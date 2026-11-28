@@ -85,6 +85,60 @@ function harness(overrides = {}) {
 
 const card = (id = 'w-eau', wordId = id, extra = false) => ({ id, wordId, extra, fr: 'texte-neutre' });
 
+let statSequence = 0;
+const statEntry = (day, source, mode, wordIds) => {
+  statSequence += 1;
+  const ts = new Date(`${day}T12:00:00`).getTime();
+  return {
+    id: `u-${ts}-${statSequence.toString(16).padStart(8, '0')}`,
+    ts,
+    day,
+    wordIds,
+    source,
+    mode,
+    lang: 'dr',
+    page: mode === 'phrase' ? 'phrase' : 'base:manger',
+    session: null,
+  };
+};
+
+const statCards = [
+  { id: 'c-stat-eau', wordId: 'w-eau', fr: 'Libellé neutre eau', lexicon: { wordId: 'w-eau', fr: 'Libellé neutre eau', fonction: 'commentaire' } },
+  { id: 'c-stat-vouloir', wordId: 'w-vouloir', fr: 'Libellé neutre vouloir', lexicon: { wordId: 'w-vouloir', fr: 'Libellé neutre vouloir', fonction: 'demande' } },
+  { id: 'c-stat-pain', wordId: 'w-pain', fr: 'Libellé neutre pain', lexicon: { wordId: 'w-pain', fr: 'Libellé neutre pain', fonction: 'demande' } },
+  { id: 'c-stat-non', wordId: 'w-non', fr: 'Libellé neutre non', lexicon: { wordId: 'w-non', fr: 'Libellé neutre non', fonction: 'refus' } },
+  { id: 'c-stat-bonjour', wordId: 'w-bonjour', fr: 'Libellé neutre bonjour', lexicon: { wordId: 'w-bonjour', fr: 'Libellé neutre bonjour', fonction: 'social' } },
+  { id: 'c-stat-ou', wordId: 'w-ou', fr: 'Libellé neutre ou', lexicon: { wordId: 'w-ou', fr: 'Libellé neutre ou', fonction: 'question' } },
+  { id: 'c-stat-dormir', wordId: 'w-dormir', fr: 'Libellé neutre dormir', lexicon: { wordId: 'w-dormir', fr: 'Libellé neutre dormir', fonction: 'commentaire' } },
+  { id: 'c-stat-perdu', wordId: 'w-perdu', fr: 'Libellé neutre perdu', lexicon: { wordId: 'w-perdu', fr: 'Libellé neutre perdu', fonction: 'demande' } },
+  { id: 'w-eau', wordId: 'w-eau', fr: 'Conflit neutre', fonction: 'refus' },
+  { id: 'c-stat-local', wordId: 'w-local', fr: 'Libellé neutre local' },
+];
+
+const fixtureEntries = [
+  statEntry('2026-10-20', 'enfant', 'carte', ['w-dormir']),
+  statEntry('2026-10-20', 'modele', 'carte', ['w-dormir']),
+  statEntry('2026-11-10', 'enfant', 'phrase', ['w-eau']),
+  statEntry('2026-11-15', 'enfant', 'carte', ['w-pain']),
+  statEntry('2026-10-01', 'enfant', 'carte', ['w-perdu']),
+  statEntry('2026-11-10', 'modele', 'carte', ['w-vouloir']),
+  statEntry('2026-11-05', 'enfant', 'carte', ['w-absent']),
+  statEntry('2026-11-22', 'enfant', 'carte', ['w-eau']),
+  statEntry('2026-11-22', 'enfant', 'phrase', ['w-vouloir', 'w-eau']),
+  statEntry('2026-11-23', 'enfant', 'carte', ['w-pain']),
+  statEntry('2026-11-24', 'enfant', 'phrase', ['w-vouloir', 'w-pain']),
+  statEntry('2026-11-25', 'enfant', 'carte', ['w-non']),
+  statEntry('2026-11-26', 'enfant', 'phrase', ['w-bonjour', 'w-eau']),
+  statEntry('2026-11-27', 'enfant', 'carte', ['w-ou']),
+  statEntry('2026-11-28', 'enfant', 'phrase', ['w-vouloir', 'w-ou']),
+  statEntry('2026-11-28', 'enfant', 'carte', ['w-absent']),
+  statEntry('2026-11-22', 'modele', 'carte', ['w-vouloir']),
+  statEntry('2026-11-23', 'modele', 'phrase', ['w-bonjour', 'w-pain']),
+  statEntry('2026-11-25', 'modele', 'carte', ['w-non']),
+  statEntry('2026-11-27', 'modele', 'phrase', ['w-vouloir', 'w-eau']),
+];
+
+
 await check('le schéma supprime les champs inconnus et conserve exactement les neuf champs', () => {
   const raw = {
     id: 'u-1764000000000-a1b2c3d4', ts: 1764000000000, day: '2026-11-24',
@@ -293,6 +347,163 @@ await check('la base cible est v12 avec store utterance_log et index day/ts', as
   assert.match(db, /createIndex\('day', 'day'\)/);
   assert.match(db, /createIndex\('ts', 'ts'\)/);
   assert.ok(db.indexOf('if (oldVersion < 11 && transaction)') < db.indexOf("createObjectStore('utterance_log'"));
+});
+
+await check('4b — état du réglage lisible sans changer la file', async () => {
+  const h = harness();
+  assert.equal(h.controller.enabled(), true);
+  await h.controller.setEnabled(false);
+  assert.equal(h.controller.enabled(), false);
+  await h.controller.setEnabled(true);
+  assert.equal(h.controller.enabled(), true);
+});
+
+let statsApi;
+await check('4b — périodes 7, 30 et Tout sur le calendrier local', async () => {
+  statsApi = await import('../modules/utterance-stats.js');
+  const date = new Date(2026, 10, 28, 12);
+  assert.deepEqual(statsApi.periodBounds('7', date), { startDay: '2026-11-22', endDay: '2026-11-28' });
+  assert.deepEqual(statsApi.periodBounds('30', date), { startDay: '2026-10-30', endDay: '2026-11-28' });
+  assert.deepEqual(statsApi.periodBounds('all', date), { startDay: null, endDay: '2026-11-28' });
+});
+
+const statDate = new Date(2026, 10, 28, 12);
+const fixedStats = () => statsApi.calculateUtteranceStats(fixtureEntries, { period: '7', date: statDate, cards: statCards });
+
+await check('4b — jeu fixe enfant : messages, cartes, phrases, distincts, nouveaux et occurrences', () => {
+  const stats = fixedStats();
+  assert.equal(stats.startDay, '2026-11-22');
+  assert.equal(stats.endDay, '2026-11-28');
+  assert.deepEqual({
+    messages: stats.enfant.messages,
+    cards: stats.enfant.cards,
+    phrases: stats.enfant.phrases,
+    distinct: stats.enfant.distinct,
+    newWords: stats.enfant.newWords,
+    occurrences: stats.enfant.occurrences,
+  }, { messages: 9, cards: 5, phrases: 4, distinct: 7, newWords: 4, occurrences: 13 });
+});
+
+await check('4b — jeu fixe modèle : messages, cartes, phrases, distincts, nouveaux et occurrences', () => {
+  const stats = fixedStats();
+  assert.deepEqual({
+    messages: stats.modele.messages,
+    cards: stats.modele.cards,
+    phrases: stats.modele.phrases,
+    distinct: stats.modele.distinct,
+    newWords: stats.modele.newWords,
+    occurrences: stats.modele.occurrences,
+  }, { messages: 4, cards: 2, phrases: 2, distinct: 5, newWords: 4, occurrences: 6 });
+});
+
+await check('4b — top enfant trié par occurrences puis identifiant', () => {
+  const top = fixedStats().enfant.topWords.map(({ wordId, count }) => [wordId, count]);
+  assert.deepEqual(top, [
+    ['w-eau', 3], ['w-vouloir', 3], ['w-ou', 2], ['w-pain', 2],
+    ['w-absent', 1], ['w-bonjour', 1], ['w-non', 1],
+  ]);
+});
+
+await check('4b — top modèle trié par occurrences puis identifiant', () => {
+  const top = fixedStats().modele.topWords.map(({ wordId, count }) => [wordId, count]);
+  assert.deepEqual(top, [
+    ['w-vouloir', 2], ['w-bonjour', 1], ['w-eau', 1], ['w-non', 1], ['w-pain', 1],
+  ]);
+});
+
+await check('4b — mots non dits depuis au moins 30 jours, séparément par source', () => {
+  const stats = fixedStats();
+  assert.deepEqual(stats.enfant.unusedWords.map((word) => word.wordId), ['w-dormir', 'w-perdu']);
+  assert.deepEqual(stats.modele.unusedWords.map((word) => word.wordId), ['w-dormir']);
+});
+
+await check('4b — fonctions enfant comptées par occurrence', () => {
+  assert.deepEqual(fixedStats().enfant.functions, {
+    demande: 5, commentaire: 3, refus: 1, social: 1, question: 2, 'non classé': 1,
+  });
+});
+
+await check('4b — fonctions modèle comptées par occurrence', () => {
+  assert.deepEqual(fixedStats().modele.functions, {
+    demande: 3, commentaire: 1, refus: 1, social: 1, question: 0, 'non classé': 0,
+  });
+});
+
+await check('4b — huit barres enfant du lundi, semaine courante incluse', () => {
+  const stats = fixedStats();
+  assert.deepEqual(stats.weeks.map((week) => week.startDay), [
+    '2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26',
+    '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23',
+  ]);
+  assert.deepEqual(stats.weeks.map((week) => week.count), [0, 0, 1, 0, 1, 2, 2, 7]);
+  assert.deepEqual(statsApi.weeklyUtteranceBars(fixtureEntries, statDate).map((week) => week.count), [0, 0, 1, 0, 1, 2, 2, 7]);
+  for (const week of stats.weeks) assert.equal(new Date(`${week.startDay}T12:00:00`).getDay(), 1);
+});
+
+await check('4b — frontière 30 jours et seuil strict des mots inactifs', () => {
+  const entries = [
+    statEntry('2026-10-29', 'enfant', 'carte', ['w-ancien']),
+    statEntry('2026-10-30', 'enfant', 'carte', ['w-seuil']),
+    statEntry('2026-11-28', 'enfant', 'carte', ['w-courant']),
+  ];
+  const stats = statsApi.calculateUtteranceStats(entries, { period: '30', date: statDate, cards: statCards });
+  assert.equal(stats.startDay, '2026-10-30');
+  assert.equal(stats.enfant.messages, 2);
+  assert.deepEqual(stats.enfant.unusedWords.map((word) => word.wordId), ['w-ancien']);
+  assert.equal(stats.enfant.topWords.some((word) => word.wordId === 'w-ancien'), false);
+});
+
+await check('4b — Tout traite chaque mot distinct retenu comme une première apparition', () => {
+  const stats = statsApi.calculateUtteranceStats(fixtureEntries, { period: 'all', date: statDate, cards: statCards });
+  assert.equal(stats.enfant.newWords, 9);
+  assert.equal(stats.modele.newWords, 6);
+  assert.equal(stats.enfant.messages, 14);
+  assert.equal(stats.modele.messages, 6);
+});
+
+await check('4b — top limité à 20 avec départage alphabétique', () => {
+  const ids = Array.from({ length: 22 }, (_, i) => `w-top-${String(22 - i).padStart(2, '0')}`);
+  const stats = statsApi.calculateUtteranceStats([
+    statEntry('2026-11-28', 'enfant', 'phrase', ids),
+  ], { period: '7', date: statDate, cards: [] });
+  assert.equal(stats.enfant.topWords.length, 20);
+  assert.deepEqual(
+    stats.enfant.topWords.map((word) => word.wordId),
+    Array.from({ length: 20 }, (_, i) => `w-top-${String(i + 1).padStart(2, '0')}`),
+  );
+});
+
+await check('4b — résolution lexicale prioritaire, repli local et carte supprimée', () => {
+  const resolved = statsApi.resolveWordCards(statCards);
+  assert.equal(resolved.get('w-eau').label, 'Libellé neutre eau');
+  assert.equal(resolved.get('w-eau').fonction, 'commentaire');
+  assert.equal(resolved.get('w-eau').available, true);
+  assert.equal(resolved.get('w-local').label, 'Libellé neutre local');
+  assert.equal(resolved.get('w-local').fonction, 'non classé');
+  const deleted = fixedStats().enfant.topWords.find((word) => word.wordId === 'w-absent');
+  assert.equal(deleted.label, 'carte indisponible');
+  assert.equal(deleted.fonction, 'non classé');
+  assert.equal(deleted.available, false);
+});
+
+await check('4b — les entrées invalides ne modifient aucun agrégat', () => {
+  const invalid = { ...fixtureEntries[0], id: 'u-1764000000000-ffffffff', ts: 1764000000000, source: 'parent' };
+  const options = { period: '7', date: statDate, cards: statCards };
+  assert.deepEqual(
+    statsApi.calculateUtteranceStats([...fixtureEntries, invalid], options),
+    statsApi.calculateUtteranceStats(fixtureEntries, options),
+  );
+});
+
+await check('4b — une entrée future ne compte pas et ne masque pas un mot inactif', () => {
+  const entries = [
+    statEntry('2026-10-29', 'enfant', 'carte', ['w-ancien']),
+    statEntry('2026-11-29', 'enfant', 'carte', ['w-ancien']),
+  ];
+  const stats = statsApi.calculateUtteranceStats(entries, { period: '30', date: statDate, cards: statCards });
+  assert.equal(stats.enfant.messages, 0);
+  assert.deepEqual(stats.enfant.unusedWords.map((word) => word.wordId), ['w-ancien']);
+  assert.deepEqual(stats.weeks.map((week) => week.count), [0, 0, 0, 1, 0, 0, 0, 0]);
 });
 
 console.log(`\n${checks} vérifications du journal : OK`);

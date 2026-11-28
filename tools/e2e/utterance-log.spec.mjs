@@ -98,6 +98,103 @@ async function unlockParent(page) {
   await expect(page.locator('body')).toHaveClass(/\bparent\b/);
 }
 
+async function seedStats(page) {
+  return page.evaluate(async () => {
+    const db = await import(new URL('db.js', location.href).href);
+    const { defaultCards } = await import(new URL('data.js', location.href).href);
+    const template = defaultCards().find((card) => card.fr === 'Pain');
+    const definitions = [
+      ['eau', 'commentaire', 'Libellé neutre eau'],
+      ['vouloir', 'demande', 'Libellé neutre vouloir'],
+      ['pain', 'demande', 'Libellé neutre pain'],
+      ['non', 'refus', 'Libellé neutre non'],
+      ['bonjour', 'social', 'Libellé neutre bonjour'],
+      ['ou', 'question', 'Libellé neutre ou'],
+      ['dormir', 'commentaire', 'Libellé neutre dormir'],
+      ['perdu', 'demande', 'Libellé neutre perdu'],
+    ];
+    for (const [name, fonction, label] of definitions) {
+      const wordId = `w-stat-${name}`;
+      await db.putCard({
+        ...template,
+        id: `c-stat-${name}`,
+        wordId,
+        lexicon: { owned: true, wordId, fonction, relecteurDr: 'TST' },
+        fr: label,
+        dr: label,
+        ar: '',
+        photo: null,
+        audios: {},
+        audioFr: null,
+        audioDr: null,
+        hidden: true,
+        extra: false,
+        order: -1,
+        gridRow: 0,
+        gridCol: 0,
+      });
+    }
+
+    const dayAt = (offset) => {
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      date.setDate(date.getDate() + offset);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    };
+    let sequence = 0;
+    const entry = (offset, source, mode, ids) => {
+      sequence += 1;
+      const day = dayAt(offset);
+      const ts = new Date(`${day}T12:00:00`).getTime();
+      return {
+        id: `u-${ts}-${sequence.toString(16).padStart(8, '0')}`,
+        ts,
+        day,
+        wordIds: ids.map((name) => `w-stat-${name}`),
+        source,
+        mode,
+        lang: 'dr',
+        page: mode === 'phrase' ? 'phrase' : 'base:manger',
+        session: null,
+      };
+    };
+    const entries = [
+      entry(-39, 'enfant', 'carte', ['dormir']),
+      entry(-39, 'modele', 'carte', ['dormir']),
+      entry(-18, 'enfant', 'phrase', ['eau']),
+      entry(-13, 'enfant', 'carte', ['pain']),
+      entry(-58, 'enfant', 'carte', ['perdu']),
+      entry(-18, 'modele', 'carte', ['vouloir']),
+      entry(-23, 'enfant', 'carte', ['absent']),
+      entry(-6, 'enfant', 'carte', ['eau']),
+      entry(-6, 'enfant', 'phrase', ['vouloir', 'eau']),
+      entry(-5, 'enfant', 'carte', ['pain']),
+      entry(-4, 'enfant', 'phrase', ['vouloir', 'pain']),
+      entry(-3, 'enfant', 'carte', ['non']),
+      entry(-2, 'enfant', 'phrase', ['bonjour', 'eau']),
+      entry(-1, 'enfant', 'carte', ['ou']),
+      entry(0, 'enfant', 'phrase', ['vouloir', 'ou']),
+      entry(0, 'enfant', 'carte', ['absent']),
+      entry(-6, 'modele', 'carte', ['vouloir']),
+      entry(-5, 'modele', 'phrase', ['bonjour', 'pain']),
+      entry(-3, 'modele', 'carte', ['non']),
+      entry(-1, 'modele', 'phrase', ['vouloir', 'eau']),
+    ];
+    await db.putUtteranceLogs(entries);
+    return entries.length;
+  });
+}
+
+async function openMotsDits(page) {
+  await unlockParent(page);
+  await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+  await expect(page.locator('.utterance-summary h3')).toHaveText('Mots dits');
+  await page.getByRole('button', { name: 'Ouvrir Mots dits', exact: true }).click();
+  await expect(page.locator('.utterance-journal')).toBeVisible();
+  await expect(page.locator('.utterance-journal')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('.utterance-counts tbody tr').first()).toBeVisible();
+}
+
 async function backToTalk(page) {
   const back = page.getByRole('button', { name: 'Revenir à mes mots', exact: true });
   if (await back.isVisible()) await back.click();
@@ -288,6 +385,178 @@ test('désactivation, réactivation, effacement et exclusions synchro/sauvegarde
   expect(privacy).not.toContain('utteranceLogs');
   expect(privacy).not.toContain('utteranceJournalEnabled');
   expect(await readLogs(page)).toEqual([]);
+});
+
+test('4b — page parent, statistiques, fonctions et graphique accessible', async ({ page }) => {
+  expect(await seedStats(page)).toBe(20);
+  await openMotsDits(page);
+  await expect(page.getByText('L’historique commence avec l’installation du journal.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '7 jours', exact: true }).click();
+
+  const expectedCounts = [
+    ['Messages', '9', '4'],
+    ['Cartes', '5', '2'],
+    ['Phrases', '4', '2'],
+    ['Mots différents', '7', '5'],
+    ['Mots nouveaux', '4', '4'],
+    ['Occurrences', '13', '6'],
+  ];
+  for (const [label, enfant, modele] of expectedCounts) {
+    const row = page.locator('.utterance-counts tbody tr').filter({ hasText: label });
+    await expect(row.locator('td').nth(0)).toHaveText(enfant);
+    await expect(row.locator('td').nth(1)).toHaveText(modele);
+  }
+
+  const childTop = page.locator('.utterance-top[data-source="enfant"] li');
+  await expect(childTop).toHaveCount(7);
+  await expect(childTop.nth(0)).toContainText('Libellé neutre eau');
+  await expect(childTop.nth(0)).toContainText('3');
+  await expect(childTop.nth(1)).toContainText('Libellé neutre vouloir');
+  await expect(childTop.nth(1)).toContainText('3');
+  await expect(childTop.nth(4)).toContainText('carte indisponible');
+  const modelTop = page.locator('.utterance-top[data-source="modele"] li');
+  await expect(modelTop).toHaveCount(5);
+  await expect(modelTop.nth(0)).toContainText('Libellé neutre vouloir');
+  await expect(modelTop.nth(0)).toContainText('2');
+
+  const childUnused = page.locator('.utterance-unused[data-source="enfant"]');
+  await expect(childUnused).toContainText('Libellé neutre dormir');
+  await expect(childUnused).toContainText('Libellé neutre perdu');
+  const modelUnused = page.locator('.utterance-unused[data-source="modele"]');
+  await expect(modelUnused).toContainText('Libellé neutre dormir');
+  await expect(modelUnused).not.toContainText('Libellé neutre perdu');
+
+  const expectedFunctions = [
+    ['Demande', '5', '3'],
+    ['Commentaire', '3', '1'],
+    ['Refus', '1', '1'],
+    ['Social', '1', '1'],
+    ['Question', '2', '0'],
+    ['Non classé', '1', '0'],
+  ];
+  for (const [label, enfant, modele] of expectedFunctions) {
+    const row = page.locator('.utterance-functions tbody tr').filter({ hasText: label });
+    await expect(row.locator('td').nth(0)).toHaveText(enfant);
+    await expect(row.locator('td').nth(1)).toHaveText(modele);
+  }
+
+  const chart = page.locator('svg.utterance-week-chart');
+  await expect(chart).toHaveAttribute('role', 'img');
+  await expect(page.getByRole('img', { name: 'Messages enfant par semaine', exact: true })).toBeVisible();
+  await expect(chart.locator('rect.utterance-week-bar')).toHaveCount(8);
+  await expect(chart).not.toContainText('Libellé neutre');
+  await expect(page.locator('.utterance-week-table tbody tr')).toHaveCount(8);
+
+  const redColors = await page.locator('.utterance-journal').evaluate((root) => {
+    const isRed = (value) => {
+      const channels = String(value || '').match(/\d+(?:\.\d+)?/g)?.slice(0, 3).map(Number);
+      return channels?.length === 3 && channels[0] > 120 && channels[0] > channels[1] * 1.25 && channels[0] > channels[2] * 1.25;
+    };
+    return [...root.querySelectorAll('*')].flatMap((node) => {
+      const style = getComputedStyle(node);
+      return [style.color, style.backgroundColor, style.borderTopColor, style.fill, style.stroke]
+        .filter((value) => isRed(value));
+    });
+  });
+  expect(redColors).toEqual([]);
+});
+
+test('4b — réglage et effacement confirmé en deux touchers', async ({ page }) => {
+  expect(await seedStats(page)).toBe(20);
+  await openMotsDits(page);
+  const enabled = page.locator('#utterance-enabled');
+  await expect(enabled).toHaveAttribute('aria-pressed', 'true');
+  await enabled.click();
+  await expect(enabled).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('utteranceJournalEnabled')))).toBe(false);
+  await enabled.click();
+  await expect(enabled).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('utteranceJournalEnabled')))).toBe(true);
+
+  const clear = page.locator('#utterance-clear');
+  await expect(clear).toHaveText('Effacer le journal');
+  await clear.click();
+  await expect(clear).toHaveText('Confirmer l’effacement');
+  expect(await readLogs(page)).toHaveLength(20);
+  await page.waitForTimeout(5200);
+  await expect(clear).toHaveText('Effacer le journal');
+  expect(await readLogs(page)).toHaveLength(20);
+
+  await clear.click();
+  await clear.click();
+  await expect(page.locator('#utterance-clear-status')).toHaveText('Journal effacé.');
+  await expect(clear).toHaveText('Effacer le journal');
+  expect(await readLogs(page)).toEqual([]);
+});
+
+test('4b — un chargement ancien ne rétablit pas un réglage récent', async ({ page }) => {
+  expect(await seedStats(page)).toBe(20);
+  await openMotsDits(page);
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.getAll;
+    window.__holdUtteranceRead = true;
+    IDBObjectStore.prototype.getAll = function (...args) {
+      const transaction = this.transaction;
+      if (window.__holdUtteranceRead && this.name === 'utterance_log') {
+        window.__holdUtteranceRead = false;
+        Object.defineProperty(transaction, 'oncomplete', {
+          configurable: true,
+          set(handler) { window.__releaseUtteranceRead = () => handler.call(transaction); },
+        });
+      }
+      return original.apply(this, args);
+    };
+  });
+
+  await page.getByRole('button', { name: '7 jours', exact: true }).click();
+  await expect(page.locator('.utterance-journal')).toHaveAttribute('aria-busy', 'true');
+  const enabled = page.locator('#utterance-enabled');
+  await enabled.click();
+  await expect(enabled).toHaveAttribute('aria-pressed', 'false');
+  await page.evaluate(() => window.__releaseUtteranceRead());
+  await expect(page.locator('.utterance-journal')).toHaveAttribute('aria-busy', 'false');
+  await expect(enabled).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('utteranceJournalEnabled')))).toBe(false);
+});
+
+test('4b — verrouillage bloquant et largeur iPhone sans débordement', async ({ page }) => {
+  expect(await seedStats(page)).toBe(20);
+  await openMotsDits(page);
+
+  const widths = await page.evaluate(() => {
+    const view = document.querySelector('.view');
+    return {
+      documentWidth: document.documentElement.scrollWidth,
+      windowWidth: window.innerWidth,
+      viewWidth: view?.scrollWidth || 0,
+      viewClientWidth: view?.clientWidth || 0,
+    };
+  });
+  expect(widths.documentWidth).toBeLessThanOrEqual(widths.windowWidth);
+  expect(widths.viewWidth).toBeLessThanOrEqual(widths.viewClientWidth);
+
+  const stalePeriod = await page.locator('.utterance-periods button[data-period="7"]').elementHandle();
+  const staleEnabled = await page.locator('#utterance-enabled').elementHandle();
+  const staleClear = await page.locator('#utterance-clear').elementHandle();
+  await page.waitForTimeout(1600);
+  await page.locator('#lock').click();
+  await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
+
+  await page.evaluate(() => {
+    window.__utteranceReads = 0;
+    const original = IDBObjectStore.prototype.getAll;
+    IDBObjectStore.prototype.getAll = function (...args) {
+      if (this.name === 'utterance_log') window.__utteranceReads += 1;
+      return original.apply(this, args);
+    };
+  });
+  await stalePeriod.evaluate((button) => button.click());
+  await staleEnabled.evaluate((button) => button.click());
+  await staleClear.evaluate((button) => button.click());
+  expect(await page.evaluate(() => window.__utteranceReads)).toBe(0);
+  expect(await readLogs(page)).toHaveLength(20);
+  expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('utteranceJournalEnabled')))).toBe(true);
+  await expect(page.getByText(/Le suivi du PEI/)).toBeVisible();
 });
 
 test('latence : 40 paires, médiane des écarts <= 20 ms', async ({ page }) => {

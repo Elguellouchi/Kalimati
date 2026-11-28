@@ -189,6 +189,7 @@ export function createUtteranceLogController(options = {}) {
     queueSize: () => queue.length,
     queueEntries: () => queue.map((entry) => ({ ...entry, wordIds: [...entry.wordIds] })),
     flushing: () => flushing,
+    enabled: () => enabled,
   };
 }
 
@@ -240,6 +241,11 @@ export async function flushUtteranceLogs() {
 export async function setUtteranceJournalEnabled(enabled) {
   if (!controller) await initUtteranceLog();
   return controller.setEnabled(enabled);
+}
+
+export async function getUtteranceJournalEnabled() {
+  if (!controller) await initUtteranceLog();
+  return controller.enabled();
 }
 
 export async function clearUtteranceLogs() {
