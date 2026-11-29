@@ -27,11 +27,15 @@ export function resolveWordCards(cards) {
   const add = (key, card) => {
     if (typeof key !== 'string' || !key || resolved.has(key) || !card || typeof card !== 'object') return;
     const lexicon = card.lexicon && typeof card.lexicon === 'object' ? card.lexicon : {};
-    const label = lexicon.fr || lexicon.dr || card.fr || card.dr || 'carte indisponible';
+    const fr = lexicon.fr || card.fr || '';
+    const dr = lexicon.dr || card.dr || '';
+    const label = fr || dr || 'carte indisponible';
     const rawFunction = lexicon.fonction ?? card.fonction;
     resolved.set(key, {
       wordId: key,
       label,
+      fr,
+      dr,
       fonction: KNOWN_FUNCTIONS.has(rawFunction) ? rawFunction : 'non classé',
       available: true,
     });
@@ -146,5 +150,58 @@ export function calculateUtteranceStats(entries, options = {}) {
     enfant: summarizeSource(validEntries, 'enfant', startDay, endDay, cutoffDay, resolved),
     modele: summarizeSource(validEntries, 'modele', startDay, endDay, cutoffDay, resolved),
     weeks: weeklyUtteranceBars(validEntries, date),
+  };
+}
+
+export function utteranceExportRows(entries, options = {}) {
+  const { startDay, endDay } = periodBounds(options.period ?? '30', options.date ?? new Date());
+  const resolved = resolveWordCards(options.cards);
+  return (Array.isArray(entries) ? entries : [])
+    .map((entry) => validateUtteranceLogEntry(entry))
+    .filter((entry) => entry && (startDay === null || entry.day >= startDay) && entry.day <= endDay)
+    .sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map((entry) => ({
+      entry,
+      words: entry.wordIds.map((wordId) => {
+        const details = wordDetails(wordId, 0, resolved);
+        return {
+          wordId,
+          label: details.available ? details.label : '',
+          fr: details.available ? details.fr : '',
+          dr: details.available ? details.dr : '',
+        };
+      }),
+    }));
+}
+
+const CSV_COLUMNS = ['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr'];
+
+function csvCell(value) {
+  let text = String(value ?? '');
+  if (/^[=+\-@\t\r\n]/.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+export function buildUtteranceCsv(entries, options = {}) {
+  const rows = utteranceExportRows(entries, options);
+  const lines = [CSV_COLUMNS.join(',')];
+  for (const { entry, words } of rows) {
+    lines.push([
+      entry.id,
+      entry.ts,
+      entry.day,
+      entry.wordIds.join('|'),
+      entry.source,
+      entry.mode,
+      entry.lang,
+      entry.page,
+      entry.session ?? '',
+      words.map((word) => word.fr).join(' | '),
+      words.map((word) => word.dr).join(' | '),
+    ].map(csvCell).join(','));
+  }
+  return {
+    filename: `kalimati-mots-${periodBounds(options.period ?? '30', options.date ?? new Date()).endDay}.csv`,
+    content: `\uFEFF${lines.join('\r\n')}\r\n`,
   };
 }

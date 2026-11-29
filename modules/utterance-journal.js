@@ -1,7 +1,7 @@
 import * as db from '../db.js';
 import { h, btn } from './util.js';
-import { calculateUtteranceStats } from './utterance-stats.js';
-import { clearUtteranceLogs, getUtteranceJournalEnabled, setUtteranceJournalEnabled } from './utterance-log.js';
+import { buildUtteranceCsv, calculateUtteranceStats, utteranceExportRows } from './utterance-stats.js';
+import { clearUtteranceLogs, flushUtteranceLogs, getUtteranceJournalEnabled, setUtteranceJournalEnabled } from './utterance-log.js';
 
 const PERIODS = [['7', '7 jours'], ['30', '30 jours'], ['all', 'Tout']];
 const FUNCTION_LABELS = {
@@ -83,6 +83,8 @@ export function utteranceJournalScreen(nav) {
   let clearArmed = false;
   let armedAt = 0;
   let clearTimer = null;
+  let exportBusy = false;
+  let printing = false;
 
   const canAct = () => nav?.state?.parent === true && root.isConnected;
   const countRows = [
@@ -105,6 +107,7 @@ export function utteranceJournalScreen(nav) {
   const status = h('p', { class: 'note', role: 'status' }, 'Chargement du journal…');
   const settingStatus = h('p', { class: 'note', role: 'status' });
   const clearStatus = h('p', { id: 'utterance-clear-status', role: 'status' });
+  const exportStatus = h('p', { id: 'utterance-export-status', class: 'note', role: 'status' });
 
   const periodButtons = PERIODS.map(([value, label]) => {
     const button = btn(label, () => {
@@ -185,6 +188,91 @@ export function utteranceJournalScreen(nav) {
   }, 'ghost');
   clearButton.id = 'utterance-clear';
 
+  const csvButton = btn('Exporter en CSV', async () => {
+    if (!canAct() || exportBusy || printing) return;
+    setExportBusy(true);
+    exportStatus.textContent = 'Préparation du CSV…';
+    try {
+      await flushUtteranceLogs();
+      if (!canAct()) return;
+      const [entries, cards] = await Promise.all([db.getAllUtteranceLogs(), db.getAllCards()]);
+      if (!canAct()) return;
+      const csv = buildUtteranceCsv(entries, { period, cards });
+      const url = URL.createObjectURL(new Blob([csv.content], { type: 'text/csv;charset=utf-8' }));
+      const link = h('a', { href: url, download: csv.filename });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (canAct()) exportStatus.textContent = 'CSV préparé.';
+    } catch {
+      if (canAct()) exportStatus.textContent = 'Export CSV impossible pour le moment.';
+    } finally {
+      setExportBusy(false);
+    }
+  }, 'ghost');
+  csvButton.id = 'utterance-csv';
+
+  const pdfButton = btn('Imprimer ou enregistrer en PDF', async () => {
+    if (!canAct() || exportBusy || printing) return;
+    setExportBusy(true);
+    exportStatus.textContent = 'Préparation de l’impression…';
+    let restorePrint = null;
+    try {
+      await flushUtteranceLogs();
+      if (!canAct()) return;
+      const [entries, cards] = await Promise.all([db.getAllUtteranceLogs(), db.getAllCards()]);
+      if (!canAct()) return;
+      const rows = utteranceExportRows(entries, { period, cards });
+      const stats = calculateUtteranceStats(entries, { period, cards });
+      const periodLabel = PERIODS.find(([value]) => value === period)?.[1] || 'Tout';
+      const sheet = h('article', { class: 'utterance-print-sheet' },
+        h('h1', {}, 'Mots dits — Kalimati'),
+        h('p', { class: 'utterance-print-summary' },
+          `Période : ${periodLabel}. ${rows.length} messages : ${stats.enfant.messages} enfant, ${stats.modele.messages} modèle.`),
+        h('div', { class: 'utterance-print-entries' }, rows.length
+          ? rows.map(({ entry, words }) => h('article', { class: 'utterance-print-entry' },
+            h('h3', {}, `${entry.day} — ${entry.source === 'enfant' ? 'Enfant' : 'Modèle'} — ${entry.mode === 'carte' ? 'Carte' : 'Phrase'}`),
+            h('p', {}, words.map((word) => [word.fr, word.dr].filter(Boolean).join(' — ') || 'carte indisponible').join(' | '))))
+          : h('p', {}, 'Aucun message sur cette période.')));
+      const printArea = document.getElementById('print-area');
+      if (!printArea) throw new TypeError('Zone d’impression manquante');
+      const previousChildren = [...printArea.childNodes];
+      const previousTitle = document.title;
+      const previousAria = printArea.getAttribute('aria-hidden');
+      printing = true;
+      const cleanup = () => {
+        if (!printing) return;
+        window.removeEventListener('afterprint', cleanup);
+        printArea.replaceChildren(...previousChildren);
+        if (previousAria === null) printArea.removeAttribute('aria-hidden');
+        else printArea.setAttribute('aria-hidden', previousAria);
+        document.title = previousTitle;
+        printing = false;
+        setExportBusy(false);
+        if (canAct()) exportStatus.textContent = '';
+      };
+      restorePrint = cleanup;
+      printArea.replaceChildren(sheet);
+      printArea.setAttribute('aria-hidden', 'false');
+      document.title = 'Mots dits — Kalimati';
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+    } catch {
+      restorePrint?.();
+      if (canAct()) exportStatus.textContent = 'Impression impossible pour le moment.';
+      setExportBusy(false);
+    }
+  }, 'ghost');
+  pdfButton.id = 'utterance-pdf';
+
+  const setExportBusy = (value) => {
+    exportBusy = value;
+    if (!canAct()) return;
+    csvButton.disabled = value;
+    pdfButton.disabled = value;
+  };
+
   const paintStats = (stats) => {
     const values = (source) => [source.messages, source.cards, source.phrases, source.distinct, source.newWords, source.occurrences];
     counts.querySelector('tbody').replaceChildren(...countRows.map(([label], index) => h('tr', {},
@@ -219,6 +307,8 @@ export function utteranceJournalScreen(nav) {
     root.setAttribute('aria-busy', 'true');
     status.textContent = 'Chargement du journal…';
     try {
+      await flushUtteranceLogs();
+      if (!canAct() || token !== revision) return;
       const [entries, cards, enabled] = await Promise.all([
         db.getAllUtteranceLogs(),
         db.getAllCards(),
@@ -245,6 +335,10 @@ export function utteranceJournalScreen(nav) {
     h('p', { class: 'note' }, 'L’historique commence avec l’installation du journal.'),
     periods,
     status,
+    h('div', { class: 'utterance-section utterance-exports' },
+      h('h3', {}, 'Exporter la période'),
+      h('div', { class: 'utterance-export-actions' }, csvButton, pdfButton),
+      exportStatus),
     h('div', { class: 'utterance-section' }, h('h3', {}, 'Résumé de la période'), counts),
     h('div', { class: 'utterance-columns' },
       h('section', { class: 'utterance-panel' }, h('h3', {}, 'Mots les plus dits — enfant'), childTop),

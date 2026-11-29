@@ -83,6 +83,27 @@ function harness(overrides = {}) {
   };
 }
 
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const source = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i];
+    if (quoted) {
+      if (char === '"' && source[i + 1] === '"') { cell += '"'; i += 1; }
+      else if (char === '"') quoted = false;
+      else cell += char;
+    } else if (char === '"') quoted = true;
+    else if (char === ',') { row.push(cell); cell = ''; }
+    else if (char === '\r' && source[i + 1] === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i += 1; }
+    else cell += char;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
 const card = (id = 'w-eau', wordId = id, extra = false) => ({ id, wordId, extra, fr: 'texte-neutre' });
 
 let statSequence = 0;
@@ -330,14 +351,19 @@ await check('les frontières de parole gardent la parole avant le journal et exc
 
 await check('Supabase et la sauvegarde par défaut excluent le journal et son réglage', async () => {
   const cloud = await readFile(new URL('../modules/cloud-sync.js', import.meta.url), 'utf8');
-  const backup = await readFile(new URL('../backup.js', import.meta.url), 'utf8');
   const backupUi = await readFile(new URL('../modules/backup-ui.js', import.meta.url), 'utf8');
   const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+  const { buildBackupFile } = await import('../backup.js');
+  const settings = { lang: 'fr', utteranceJournalEnabled: false };
+  const file = await buildBackupFile({ cards: [], settings });
+  const payload = JSON.parse(await file.text());
   assert.equal(/utterance[_A-Z]|utteranceLog/i.test(cloud), false);
-  assert.equal(/utteranceLogs/i.test(backup), false);
+  assert.equal(Object.hasOwn(payload, 'utteranceLogs'), false);
+  assert.equal(JSON.stringify(payload).includes('utteranceJournalEnabled'), false);
   assert.equal(cloud.includes('utteranceJournalEnabled'), false);
   assert.equal(app.includes('utteranceJournalEnabled'), false);
   assert.equal(backupUi.includes('utteranceJournalEnabled'), false);
+  assert.deepEqual(settings, { lang: 'fr', utteranceJournalEnabled: false });
 });
 
 await check('la base cible est v12 avec store utterance_log et index day/ts', async () => {
@@ -504,6 +530,56 @@ await check('4b — une entrée future ne compte pas et ne masque pas un mot ina
   assert.equal(stats.enfant.messages, 0);
   assert.deepEqual(stats.enfant.unusedWords.map((word) => word.wordId), ['w-ancien']);
   assert.deepEqual(stats.weeks.map((week) => week.count), [0, 0, 0, 1, 0, 0, 0, 0]);
+});
+
+await check('4c — les lignes d’export sont valides, filtrées, triées et sans texte inconnu', () => {
+  const future = statEntry('2026-11-29', 'enfant', 'carte', ['w-absent']);
+  const invalid = { ...future, source: 'parent', fr: 'texte interdit' };
+  const rows = statsApi.utteranceExportRows([...fixtureEntries, future, invalid], {
+    period: '7', date: statDate, cards: statCards,
+  });
+  assert.equal(rows.length, 13);
+  assert.equal(rows[0].entry.day, '2026-11-22');
+  assert.equal(rows.at(-1).entry.day, '2026-11-28');
+  assert.deepEqual(rows.map((row) => row.entry.ts), [...rows.map((row) => row.entry.ts)].sort((a, b) => a - b));
+  assert.equal(rows.some((row) => row.entry.day === '2026-11-29'), false);
+  assert.equal(JSON.stringify(rows).includes('texte interdit'), false);
+});
+
+await check('4c — CSV : colonnes exactes, échappement, cartes supprimées, BOM, CRLF et nom générique', () => {
+  const cards = [
+    { id: 'c-csv-eau', wordId: 'w-eau', lexicon: { wordId: 'w-eau', fr: 'Libellé, "apaisant"', dr: 'Libellé neutre DR' } },
+    { id: 'c-csv-vouloir', wordId: 'w-vouloir', fr: 'Vouloir neutre', dr: 'Vouloir neutre DR' },
+  ];
+  const csv = statsApi.buildUtteranceCsv(fixtureEntries, { period: '7', date: statDate, cards });
+  assert.equal(csv.filename, 'kalimati-mots-2026-11-28.csv');
+  assert.equal(csv.content.charCodeAt(0), 0xFEFF);
+  assert.equal(csv.content.replaceAll('\r\n', '').includes('\n'), false);
+  const [header, ...rows] = parseCsv(csv.content);
+  assert.deepEqual(header, ['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr']);
+  assert.equal(rows.length, 13);
+  for (const row of rows) assert.equal(row.length, 11);
+  const phrase = rows.find((row) => row[2] === '2026-11-22' && row[3] === 'w-vouloir|w-eau');
+  assert.equal(phrase[9], 'Vouloir neutre | Libellé, "apaisant"');
+  assert.equal(phrase[10], 'Vouloir neutre DR | Libellé neutre DR');
+  const deleted = rows.find((row) => row[2] === '2026-11-28' && row[3] === 'w-absent');
+  assert.equal(deleted[9], '');
+  assert.equal(deleted[10], '');
+  assert.equal(csv.content.includes('Libellé, ""apaisant""'), true);
+});
+
+await check('4c — CSV : les préfixes de formules de tableur sont neutralisés', () => {
+  const labels = ['=1+1', '+2', '-3', '@nom', '\ttexte', '\nligne'];
+  const wordIds = labels.map((_, index) => `w-formule-${index}`);
+  const cards = wordIds.map((wordId, index) => ({
+    id: `c-formule-${index}`, wordId, fr: labels[index], dr: `Darija neutre ${index}`,
+  }));
+  const csv = statsApi.buildUtteranceCsv([
+    statEntry('2026-11-28', 'enfant', 'phrase', wordIds),
+  ], { period: '7', date: statDate, cards });
+  const row = parseCsv(csv.content)[1];
+  assert.equal(row[9], `'${labels.join(' | ')}`);
+  assert.equal(row[10], labels.map((_, index) => `Darija neutre ${index}`).join(' | '));
 });
 
 console.log(`\n${checks} vérifications du journal : OK`);

@@ -4,6 +4,7 @@
 import { blobToDataUrl, dataUrlToBlob } from './media.js';
 import { foldLegacyAudio } from './data.js';
 import { mergeLexicalCard, sanitizeLexiconMetadata } from './modules/lexique-core.js';
+import { retentionCutoff, validateUtteranceLogEntry } from './modules/utterance-log.js';
 
 // v10.21 (Lot 1) : les voix se gardent par langue dans card.audios[code] ; photo et vidéo gardent leur champ.
 const BLOB_FIELDS = ['photo', 'video'];
@@ -74,12 +75,15 @@ export async function encryptBackupFile(file, passphrase) {
 const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // v10.5 : includeMedia = false par défaut : aucune photo, vidéo ni voix dans le fichier (elles restent dans le téléphone).
-export async function buildBackupFile({ cards, trials = [], settings = {}, visuals = [], abcLogs = [], orthoLogs = [], includeMedia = false }, onProgress = () => {}) {
+export async function buildBackupFile({ cards, trials = [], settings = {}, visuals = [], abcLogs = [], orthoLogs = [], utteranceLogs, includeMedia = false }, onProgress = () => {}) {
   if (!includeMedia) visuals = [];
   const total = cards.length + visuals.length || 1;
   let done = 0;
   const step = async () => { done += 1; onProgress(Math.min(99, Math.round((done / total) * 100))); await pause(); };
-  const head = { format: FORMAT, exportedAt: new Date().toISOString(), includesMedia: Boolean(includeMedia), trials, settings, abcLogs, orthoLogs };
+  const cleanSettings = { ...settings };
+  delete cleanSettings.utteranceJournalEnabled;
+  const head = { format: FORMAT, exportedAt: new Date().toISOString(), includesMedia: Boolean(includeMedia), trials, settings: cleanSettings, abcLogs, orthoLogs };
+  if (Array.isArray(utteranceLogs)) head.utteranceLogs = cleanUtteranceLogs(utteranceLogs);
   const parts = [JSON.stringify(head).slice(0, -1), ',"cards":['];
   for (let i = 0; i < cards.length; i += 1) {
     const copy = { ...cards[i] };
@@ -268,7 +272,26 @@ function cleanLog(raw) {
 const dayOf = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const cleanLogs = (list) => (Array.isArray(list) ? list.map(cleanLog).filter(Boolean) : []);
 
-// Renvoie { cards, trials, settings, visuals, abcLogs, orthoLogs } ; accepte les sauvegardes v1 (cartes seules), v2, v3 et v4.
+function cleanUtteranceLogs(list, date = new Date()) {
+  const cutoff = retentionCutoff(date);
+  return (Array.isArray(list) ? list : [])
+    .map((entry) => validateUtteranceLogEntry(entry))
+    .filter((entry) => entry && entry.day >= cutoff);
+}
+
+export function mergeUtteranceLogs(localLogs, backupLogs, date = new Date()) {
+  const byId = new Map();
+  for (const entry of Array.isArray(localLogs) ? localLogs : []) {
+    const valid = validateUtteranceLogEntry(entry);
+    if (valid) byId.set(valid.id, valid);
+  }
+  for (const entry of cleanUtteranceLogs(backupLogs, date)) {
+    if (!byId.has(entry.id)) byId.set(entry.id, entry);
+  }
+  return [...byId.values()].sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+// Renvoie { cards, trials, settings, visuals, abcLogs, orthoLogs, utteranceLogs } ; accepte les sauvegardes v1 (cartes seules), v2, v3 et v4.
 export async function readBackup(file, passphrase = '') {
   const text = await file.text();
   let parsed;
@@ -317,11 +340,12 @@ export async function readBackup(file, passphrase = '') {
     cards.push(card);
   }
   const trials = Array.isArray(parsed.trials) ? parsed.trials.map(cleanTrial).filter(Boolean) : [];
-  const settings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+  const settings = parsed.settings && typeof parsed.settings === 'object' ? { ...parsed.settings } : {};
+  delete settings.utteranceJournalEnabled;
   const visuals = [];
   for (const raw of Array.isArray(parsed.visuals) ? parsed.visuals : []) {
     const key = cleanKey(raw && raw.key);
     if (key && isDataUrl(raw.data, 'image')) visuals.push({ key, blob: await dataUrlToBlob(raw.data), meta: {}, ts: Number(raw.ts) || Date.now() });
   }
-  return { cards, trials, settings, visuals, abcLogs: cleanLogs(parsed.abcLogs), orthoLogs: cleanLogs(parsed.orthoLogs) };
+  return { cards, trials, settings, visuals, abcLogs: cleanLogs(parsed.abcLogs), orthoLogs: cleanLogs(parsed.orthoLogs), utteranceLogs: cleanUtteranceLogs(parsed.utteranceLogs) };
 }

@@ -202,6 +202,50 @@ async function backToTalk(page) {
   await expect(visibleCards(page).first()).toBeVisible();
 }
 
+async function openParentPanel(page) {
+  const toggle = page.locator('#pb-toggle');
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
+async function readDownloadText(download) {
+  const chunks = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(Buffer.from(chunk));
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+async function exportBackup(page) {
+  await openParentPanel(page);
+  await page.locator('#export').click();
+  await expect(page.locator('#backup-save')).toBeVisible();
+  const pending = page.waitForEvent('download');
+  await page.locator('#backup-save').click();
+  const download = await pending;
+  return { download, raw: await readDownloadText(download) };
+}
+
+function parseCsvText(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const source = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i];
+    if (quoted) {
+      if (char === '"' && source[i + 1] === '"') { cell += '"'; i += 1; }
+      else if (char === '"') quoted = false;
+      else cell += char;
+    } else if (char === '"') quoted = true;
+    else if (char === ',') { row.push(cell); cell = ''; }
+    else if (char === '\r' && source[i + 1] === '\n') {
+      row.push(cell); rows.push(row); row = []; cell = ''; i += 1;
+    } else cell += char;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name !== SANS_CACHES) await page.addInitScript(disableOfflineCache);
   await page.goto('/');
@@ -538,12 +582,22 @@ test('4b — verrouillage bloquant et largeur iPhone sans débordement', async (
   const stalePeriod = await page.locator('.utterance-periods button[data-period="7"]').elementHandle();
   const staleEnabled = await page.locator('#utterance-enabled').elementHandle();
   const staleClear = await page.locator('#utterance-clear').elementHandle();
+  const staleCsv = await page.locator('#utterance-csv').elementHandle();
+  const stalePdf = await page.locator('#utterance-pdf').elementHandle();
   await page.waitForTimeout(1600);
   await page.locator('#lock').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
 
   await page.evaluate(() => {
     window.__utteranceReads = 0;
+    window.__utteranceObjectUrls = 0;
+    window.__utterancePrintCalls = 0;
+    window.print = () => { window.__utterancePrintCalls += 1; };
+    const originalCreateObjectUrl = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (...args) => {
+      window.__utteranceObjectUrls += 1;
+      return originalCreateObjectUrl(...args);
+    };
     const original = IDBObjectStore.prototype.getAll;
     IDBObjectStore.prototype.getAll = function (...args) {
       if (this.name === 'utterance_log') window.__utteranceReads += 1;
@@ -553,10 +607,198 @@ test('4b — verrouillage bloquant et largeur iPhone sans débordement', async (
   await stalePeriod.evaluate((button) => button.click());
   await staleEnabled.evaluate((button) => button.click());
   await staleClear.evaluate((button) => button.click());
+  await staleCsv.evaluate((button) => button.click());
+  await stalePdf.evaluate((button) => button.click());
   expect(await page.evaluate(() => window.__utteranceReads)).toBe(0);
+  expect(await page.evaluate(() => window.__utteranceObjectUrls)).toBe(0);
+  expect(await page.evaluate(() => window.__utterancePrintCalls)).toBe(0);
   expect(await readLogs(page)).toHaveLength(20);
   expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('utteranceJournalEnabled')))).toBe(true);
   await expect(page.getByText(/Le suivi du PEI/)).toBeVisible();
+});
+
+test('4c — CSV : nom générique, BOM, CRLF, colonnes et libellés neutres', async ({ page }) => {
+  expect(await seedStats(page)).toBe(20);
+  await openMotsDits(page);
+  await page.getByRole('button', { name: '7 jours', exact: true }).click();
+
+  const expected = await page.evaluate(async () => {
+    const db = await import('/db.js');
+    const [entries, cards] = await Promise.all([db.getAllUtteranceLogs(), db.getAllCards()]);
+    const labels = new Map();
+    for (const card of cards) {
+      const wordId = card.lexicon?.wordId || card.wordId || card.id;
+      if (!wordId || labels.has(wordId)) continue;
+      const lexicon = card.lexicon && typeof card.lexicon === 'object' ? card.lexicon : {};
+      labels.set(wordId, { fr: lexicon.fr || card.fr || '', dr: lexicon.dr || card.dr || '' });
+    }
+    const pad = (value) => String(value).padStart(2, '0');
+    const localDay = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    const startDay = localDay(start);
+    const endDay = localDay(now);
+    return {
+      endDay,
+      entries: entries
+        .filter((entry) => entry.day >= startDay && entry.day <= endDay)
+        .sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+        .map((entry) => ({
+          ...entry,
+          fr: entry.wordIds.map((wordId) => labels.get(wordId)?.fr || '').join(' | '),
+          dr: entry.wordIds.map((wordId) => labels.get(wordId)?.dr || '').join(' | '),
+        })),
+    };
+  });
+  expect(expected.entries).toHaveLength(13);
+
+  const pending = page.waitForEvent('download');
+  await page.locator('#utterance-csv').click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe(`kalimati-mots-${expected.endDay}.csv`);
+  const raw = await readDownloadText(download);
+  expect(raw.charCodeAt(0)).toBe(0xFEFF);
+  expect(raw.endsWith('\r\n')).toBe(true);
+  expect(raw.replaceAll('\r\n', '')).not.toContain('\n');
+
+  const rows = parseCsvText(raw);
+  expect(rows[0]).toEqual(['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr']);
+  expect(rows).toHaveLength(14);
+  expect(rows.slice(1)).toEqual(expected.entries.map((entry) => [
+    entry.id,
+    String(entry.ts),
+    entry.day,
+    entry.wordIds.join('|'),
+    entry.source,
+    entry.mode,
+    entry.lang,
+    entry.page,
+    '',
+    entry.fr,
+    entry.dr,
+  ]));
+  expect(rows.slice(1).some((row) => row[3] === 'w-stat-absent' && row[9] === '' && row[10] === '')).toBe(true);
+});
+
+test('4c — PDF : feuille temporaire, titre générique et nettoyage après impression', async ({ page }) => {
+  expect(await seedStats(page)).toBe(20);
+  await openMotsDits(page);
+  await page.getByRole('button', { name: '7 jours', exact: true }).click();
+  const originalTitle = await page.title();
+  await page.evaluate(() => {
+    window.__utterancePrintCalls = 0;
+    window.print = () => { window.__utterancePrintCalls += 1; };
+  });
+
+  await page.locator('#utterance-pdf').click();
+  const sheet = page.locator('#print-area .utterance-print-sheet');
+  await expect(sheet).toHaveCount(1);
+  await expect(page).toHaveTitle('Mots dits — Kalimati');
+  await expect(sheet.locator('h1')).toHaveText('Mots dits — Kalimati');
+  const printState = await sheet.evaluate((root) => ({
+    summary: root.querySelector('.utterance-print-summary')?.textContent || '',
+    entries: root.querySelectorAll('.utterance-print-entry').length,
+    text: root.textContent,
+  }));
+  expect(printState.summary).toContain('7 jours');
+  expect(printState.summary).toContain('13');
+  expect(printState.entries).toBe(13);
+  expect(printState.text).toContain('Libellé neutre eau');
+  expect(await page.evaluate(() => window.__utterancePrintCalls)).toBe(1);
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(sheet).toBeVisible();
+  const hiddenAppNodes = await page.evaluate(() => [...document.body.children]
+    .filter((node) => !node.classList.contains('print-area'))
+    .map((node) => getComputedStyle(node).display));
+  expect(hiddenAppNodes.every((display) => display === 'none')).toBe(true);
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveTitle(originalTitle);
+  expect(await page.evaluate(() => window.__utterancePrintCalls)).toBe(1);
+});
+
+test('4c — sauvegarde : opt-in explicite et restauration fusionnée', async ({ page }) => {
+  expect(await seedStats(page)).toBe(20);
+  await openMotsDits(page);
+  const journalChoice = page.locator('#backup-utterance');
+  await expect(journalChoice).not.toBeChecked();
+
+  const defaultExport = await exportBackup(page);
+  const defaultPayload = JSON.parse(defaultExport.raw);
+  expect(Object.hasOwn(defaultPayload, 'utteranceLogs')).toBe(false);
+  expect(Object.hasOwn(defaultPayload.settings, 'utteranceJournalEnabled')).toBe(false);
+  expect(JSON.stringify(defaultPayload)).not.toContain('utteranceJournalEnabled');
+
+  await journalChoice.check();
+  const optedExport = await exportBackup(page);
+  const optedPayload = JSON.parse(optedExport.raw);
+  expect(optedPayload.utteranceLogs).toHaveLength(20);
+  expect(optedPayload.utteranceLogs.every((entry) => Object.hasOwn(entry, 'session') && entry.session === null)).toBe(true);
+  expect(Object.hasOwn(optedPayload.settings, 'utteranceJournalEnabled')).toBe(false);
+
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await unlockParent(page);
+  await openParentPanel(page);
+  await expect(journalChoice).not.toBeChecked();
+
+  const [collision, incomingOnly] = optedPayload.utteranceLogs;
+  const localCollision = { ...collision, wordIds: ['w-stat-local'] };
+  const localOnlyTs = collision.ts + 1;
+  const localOnly = {
+    ...collision,
+    id: `u-${localOnlyTs}-ffffffff`,
+    ts: localOnlyTs,
+    wordIds: ['w-stat-local-only'],
+  };
+  const cardBefore = await page.evaluate(async (id) => {
+    const card = (await (await import('/db.js')).getAllCards()).find((entry) => entry.id === id);
+    return {
+      gridRow: card?.gridRow,
+      gridCol: card?.gridCol,
+      wordId: card?.lexicon?.wordId,
+      hidden: card?.hidden,
+      photoSize: card?.photo?.size || 0,
+    };
+  }, CARD_ONE);
+  await page.evaluate(async ({ localCollision, localOnly }) => {
+    const db = await import('/db.js');
+    const journal = await import('/modules/utterance-log.js');
+    await journal.setUtteranceJournalEnabled(false);
+    await db.clearUtteranceLogs();
+    await db.putUtteranceLogs([localCollision, localOnly]);
+  }, { localCollision, localOnly });
+
+  const dialogs = [];
+  page.on('dialog', async (dialog) => {
+    dialogs.push(dialog.message());
+    await dialog.accept();
+  });
+  await page.locator('#import').setInputFiles({
+    name: 'sauvegarde-journal-neutre.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(optedPayload)),
+  });
+  await expect.poll(async () => (await readLogs(page)).length).toBe(21);
+  expect(dialogs.some((message) => message.includes('20 entrées du journal des mots'))).toBe(true);
+  const restored = await readLogs(page);
+  expect(restored.find((entry) => entry.id === collision.id)?.wordIds).toEqual(['w-stat-local']);
+  expect(restored.some((entry) => entry.id === localOnly.id)).toBe(true);
+  expect(restored.some((entry) => entry.id === incomingOnly.id)).toBe(true);
+  expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('utteranceJournalEnabled')))).toBe(false);
+  const cardAfter = await page.evaluate(async (id) => {
+    const card = (await (await import('/db.js')).getAllCards()).find((entry) => entry.id === id);
+    return {
+      gridRow: card?.gridRow,
+      gridCol: card?.gridCol,
+      wordId: card?.lexicon?.wordId,
+      hidden: card?.hidden,
+      photoSize: card?.photo?.size || 0,
+    };
+  }, CARD_ONE);
+  expect(cardAfter).toEqual(cardBefore);
 });
 
 test('latence : 40 paires, médiane des écarts <= 20 ms', async ({ page }) => {
