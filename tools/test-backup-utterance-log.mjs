@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import {
+  BACKUP_PASSWORD_MIN,
+  buildBackupFile,
+  encryptBackupFile,
+  mergeUtteranceLogs,
+  readBackup,
+} from '../backup.js';
+import { retentionCutoff } from '../modules/utterance-log.js';
+
+let checks = 0;
+async function check(name, fn) {
+  await fn();
+  checks += 1;
+  console.log(`OK ${checks} — ${name}`);
+}
+
+const entry = (day, id, wordIds = ['w-neutre-a']) => {
+  const ts = new Date(`${day}T12:00:00`).getTime();
+  return {
+    id: id.replace(/^u-\d+-/, `u-${ts}-`),
+    ts,
+    day,
+    wordIds,
+    source: 'enfant',
+    mode: 'phrase',
+    lang: 'dr',
+    page: 'phrase',
+    session: null,
+  };
+};
+
+const shiftDay = (day, amount) => {
+  const [year, month, date] = day.split('-').map(Number);
+  const shifted = new Date(year, month - 1, date);
+  shifted.setDate(shifted.getDate() + amount);
+  return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, '0')}-${String(shifted.getDate()).padStart(2, '0')}`;
+};
+
+const localDay = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const recentDay = shiftDay(localDay(new Date()), -1);
+
+await check('la sauvegarde par défaut omet le journal et ne mute pas les réglages', async () => {
+  const settings = { lang: 'fr', utteranceJournalEnabled: false };
+  const file = await buildBackupFile({ cards: [], settings });
+  const payload = JSON.parse(await file.text());
+  assert.equal(Object.hasOwn(payload, 'utteranceLogs'), false);
+  assert.equal(payload.settings.lang, 'fr');
+  assert.equal(Object.hasOwn(payload.settings, 'utteranceJournalEnabled'), false);
+  assert.deepEqual(settings, { lang: 'fr', utteranceJournalEnabled: false });
+  assert.deepEqual((await readBackup(file)).utteranceLogs, []);
+});
+
+await check('l’opt-in explicite n’exporte que des entrées contrôlées', async () => {
+  const valid = {
+    ...entry(recentDay, 'u-1764000000000-aaaaaaaa', ['w-neutre-a', 'w-neutre-b']),
+    text: 'texte interdit',
+    childName: 'donnée interdite',
+  };
+  const invalid = { ...valid, id: 'x-invalide', source: 'parent' };
+  const file = await buildBackupFile({
+    cards: [], settings: { utteranceJournalEnabled: true }, utteranceLogs: [valid, invalid],
+  });
+  const payload = JSON.parse(await file.text());
+  assert.equal(payload.utteranceLogs.length, 1);
+  assert.deepEqual(payload.utteranceLogs[0].wordIds, ['w-neutre-a', 'w-neutre-b']);
+  assert.equal(Object.hasOwn(payload.utteranceLogs[0], 'text'), false);
+  assert.equal(Object.hasOwn(payload.utteranceLogs[0], 'childName'), false);
+  assert.equal(Object.hasOwn(payload.settings, 'utteranceJournalEnabled'), false);
+  assert.deepEqual((await readBackup(file)).utteranceLogs, [payload.utteranceLogs[0]]);
+});
+
+await check('la restauration ignore les entrées invalides, anciennes et le réglage importé', async () => {
+  const cutoff = retentionCutoff();
+  const recent = entry(shiftDay(cutoff, 1), 'u-1764000000000-bbbbbbbb');
+  const old = entry(shiftDay(cutoff, -1), 'u-1764000000000-cccccccc');
+  const invalid = { ...recent, id: 'invalide', wordIds: [] };
+  const file = new File([JSON.stringify({
+    format: 'kalimati-backup-v4',
+    cards: [],
+    settings: { lang: 'fr', utteranceJournalEnabled: true },
+    utteranceLogs: [old, invalid, recent],
+  })], 'sauvegarde-neutre.json', { type: 'application/json' });
+  const restored = await readBackup(file);
+  assert.deepEqual(restored.utteranceLogs, [recent]);
+  assert.deepEqual(restored.settings, { lang: 'fr' });
+});
+
+await check('la fusion conserve les locales, écarte les anciennes et donne priorité à l’entrée locale', async () => {
+  const date = new Date(2026, 10, 28, 12);
+  const cutoff = retentionCutoff(date);
+  const localCollision = entry('2026-11-28', 'u-1764000000000-aaaaaaaa', ['w-local']);
+  const localOnly = entry('2026-11-27', 'u-1764000000000-bbbbbbbb', ['w-local-only']);
+  const incomingCollision = entry('2026-11-28', localCollision.id, ['w-entrant']);
+  const incomingOnly = entry('2026-11-26', 'u-1764000000000-cccccccc', ['w-entrant-only']);
+  const old = entry(shiftDay(cutoff, -1), 'u-1764000000000-dddddddd');
+  const invalid = { ...incomingOnly, id: 'invalide', page: 'texte libre' };
+  const merged = mergeUtteranceLogs(
+    [localCollision, { ...localOnly, id: 'invalide-local' }, localOnly],
+    [incomingCollision, incomingOnly, old, invalid],
+    date,
+  );
+  const byId = new Map(merged.map((item) => [item.id, item]));
+  assert.equal(merged.length, 3);
+  assert.deepEqual(byId.get(localCollision.id), localCollision);
+  assert.deepEqual(byId.get(localOnly.id), localOnly);
+  assert.deepEqual(byId.get(incomingOnly.id), incomingOnly);
+  assert.equal(byId.has(old.id), false);
+});
+
+await check('un fichier chiffré avec opt-in se restaure sans texte de mot en clair', async () => {
+  const password = 'mot-de-passe-neutre-2026';
+  assert.ok(password.length >= BACKUP_PASSWORD_MIN);
+  const file = await buildBackupFile({
+    cards: [], utteranceLogs: [entry(recentDay, 'u-1764000000000-eeeeeeee')],
+  });
+  const encrypted = await encryptBackupFile(file, password);
+  assert.equal((await encrypted.text()).includes('w-neutre-a'), false);
+  assert.deepEqual((await readBackup(encrypted, password)).utteranceLogs, [entry(recentDay, 'u-1764000000000-eeeeeeee')]);
+});
+
+console.log(`\n${checks} vérifications de sauvegarde du journal : OK`);

@@ -2,7 +2,8 @@
 // Code déplacé tel quel depuis app.js (v10.42, Lot 4.1) : aucun comportement ne change.
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 import * as db from '../db.js';
-import { BACKUP_PASSWORD_MIN, buildBackupFile, deliverBackup, encryptBackupFile, mergeBackupCards, mergeBackupSetting, readBackup } from '../backup.js';
+import { BACKUP_PASSWORD_MIN, buildBackupFile, deliverBackup, encryptBackupFile, mergeBackupCards, mergeBackupSetting, mergeUtteranceLogs, readBackup } from '../backup.js';
+import { flushUtteranceLogs } from './utterance-log.js';
 import { SPEECH_SETTING_KEY, setCloudSpeechAllowed, speak, unlockAudio } from '../speech.js';
 import { loadContext } from './aba.js';
 import { UPPERCASE_SETTING_KEY, applyUppercase } from './about.js';
@@ -166,6 +167,8 @@ export function createBackupUi(app) {
   }
 
   function setupParentBar() {
+    const journalChoice = $('#backup-utterance');
+    if (journalChoice) journalChoice.checked = false;
     const langSeg = document.querySelector('[data-lang-choice]')?.parentElement;
     if (langSeg) langSeg.replaceChildren(...LANGS.map((l) => h('button', { type: 'button', dataset: { langChoice: l.code }, title: l.name }, `${l.flag} ${l.short}`)));
     document.querySelectorAll('[data-lang-choice]').forEach((button) => {
@@ -279,8 +282,14 @@ export function createBackupUi(app) {
           passphrase = await askBackupPassword({ confirm: true });
           if (!passphrase) return;
         }
-        backupFile = await buildBackupFile({ cards: state.cards, trials: await db.getAllTrials(), settings: await collectSettings(),
-          visuals: includeMedia ? await db.getAllVisualOverrides() : [], abcLogs: await db.getAllAbcLogs(), orthoLogs: await db.getAllOrthoLogs(), includeMedia },
+        const backupOptions = { cards: state.cards, trials: await db.getAllTrials(), settings: await collectSettings(),
+          visuals: includeMedia ? await db.getAllVisualOverrides() : [], abcLogs: await db.getAllAbcLogs(), orthoLogs: await db.getAllOrthoLogs(), includeMedia };
+        if (journalChoice?.checked) {
+          exportBtn.textContent = '⏳ Lecture du journal…';
+          await flushUtteranceLogs();
+          backupOptions.utteranceLogs = await db.getAllUtteranceLogs();
+        }
+        backupFile = await buildBackupFile(backupOptions,
         (pct) => { exportBtn.textContent = `⏳ Préparation… ${pct} %`; });
         if (passphrase) {
           exportBtn.textContent = '🔒 Chiffrement…';
@@ -312,7 +321,8 @@ export function createBackupUi(app) {
           backup = await readBackup(file, passphrase);
         }
         const parts = [backup.trials.length && `${backup.trials.length} essais notés`, backup.abcLogs.length && `${backup.abcLogs.length} notes du journal des comportements`,
-          backup.orthoLogs.length && `${backup.orthoLogs.length} notes d’orthophonie`].filter(Boolean);
+          backup.orthoLogs.length && `${backup.orthoLogs.length} notes d’orthophonie`,
+          backup.utteranceLogs.length && `${backup.utteranceLogs.length} entrées du journal des mots`].filter(Boolean);
         const extra = parts.length ? ` et ${parts.join(', ')}` : '';
         // v10.3.2 : la restauration AJOUTE la sauvegarde sans rien effacer. Rien n'est écrit avant le « OK » du parent.
         if (!window.confirm(`Ajouter ${backup.cards.length} cartes${extra} de la sauvegarde ?\n\nRien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.`)) return;
@@ -336,6 +346,11 @@ export function createBackupUi(app) {
         }
         if (backup.abcLogs.length) await db.putAbcLogs(backup.abcLogs);
         if (backup.orthoLogs.length) await db.putOrthoLogs(backup.orthoLogs);
+        if (backup.utteranceLogs.length) {
+          await flushUtteranceLogs();
+          const localLogs = await db.getAllUtteranceLogs();
+          await db.putUtteranceLogs(mergeUtteranceLogs(localLogs, backup.utteranceLogs));
+        }
         for (const key of EXPORTED_SETTINGS) {
           if (backup.settings[key] === undefined) continue;
           await db.setSetting(key, mergeBackupSetting(key, await db.getSetting(key), backup.settings[key]));
