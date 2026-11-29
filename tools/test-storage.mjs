@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STORAGE_FILE = path.join(ROOT, 'modules/storage.js');
 assert.ok(fs.existsSync(STORAGE_FILE), 'modules/storage.js doit fournir la fonction centrale storageKey');
 const source = fs.readFileSync(STORAGE_FILE, 'utf8');
+const { recordDisplayChange } = await import(pathToFileURL(path.join(ROOT, 'modules/theme-history.js')).href);
 
 function loadStorage(pathname, store) {
   const context = { location: { pathname }, localStorage: store };
@@ -22,6 +23,8 @@ function memoryStore() {
   const values = new Map();
   return {
     values,
+    get length() { return values.size; },
+    key: (index) => [...values.keys()][index] ?? null,
     getItem: (key) => (values.has(key) ? values.get(key) : null),
     setItem: (key, value) => values.set(key, String(value)),
   };
@@ -55,10 +58,26 @@ assert.equal(trialStore.values.has('kalimati-theme'), false, 'setItem ne touche 
 assert.equal(trial.getItem('kalimati-theme'), 'contraste', 'getItem relit la clé d’essai');
 main.setItem('kalimati-pb-open', 1);
 assert.equal(mainStore.values.get('kalimati-pb-open'), '1', 'setItem conserve la conversion native en texte');
+recordDisplayChange('theme', 'doux', { storage: main, at: '2026-11-29T10:00:00.000Z' });
+recordDisplayChange('filter', 'blue', { storage: trial, at: '2026-11-29T10:01:00.000Z' });
+assert.equal(JSON.parse(mainStore.getItem('kalimati-themeHistory')).at(-1).value, 'doux', 'l’historique principal est écrit sous la clé Kalimati');
+assert.equal(JSON.parse(trialStore.getItem('essai-kalimati-themeHistory')).at(-1).value, 'blue', 'l’historique d’essai suit le préfixe physique essai-');
+assert.equal(trialStore.getItem('kalimati-themeHistory'), null, 'l’historique d’essai ne fuit pas dans la version principale');
+
+const themeOnly = loadStorage('/Kalimati/', memoryStore());
+themeOnly.setItem('kalimati-theme', 'doux');
+assert.equal(themeOnly.hasInstallationKey(), false, 'le thème seul ne prouve pas l’installation');
+const arbitraryKey = loadStorage('/Kalimati/', memoryStore());
+arbitraryKey.setItem('kalimati-rewards-v1', '{}');
+assert.equal(arbitraryKey.hasInstallationKey(), true, 'n’importe quelle clé kalimati-* existante prouve l’installation');
+const physicalTrial = loadStorage('/Kalimati/', memoryStore());
+physicalTrial.setItem('essai-kalimati-pb-open', '1');
+assert.equal(physicalTrial.hasInstallationKey(), true, 'une clé physique essai-kalimati-* est reconnue');
 
 const refusingStore = { getItem: () => null, setItem: () => { throw new Error('écriture refusée'); } };
 const refusing = loadStorage('/Kalimati/', refusingStore);
 assert.equal(refusing.setItem('kalimati-theme', 'simple'), false, 'un échec d’écriture est signalé à l’appelant');
+assert.equal(refusing.hasInstallationKey(), false, 'un stockage sans énumération ne bloque pas la détection');
 
 const blockedContext = { location: { pathname: '/Kalimati/' } };
 Object.defineProperty(blockedContext, 'localStorage', { get() { throw new Error('stockage bloqué'); } });
@@ -66,6 +85,7 @@ blockedContext.globalThis = blockedContext;
 vm.runInNewContext(source, blockedContext, { filename: STORAGE_FILE });
 assert.equal(blockedContext.KalimatiStorage.getItem('kalimati-theme'), null, 'navigation privée : lecture sans erreur');
 assert.doesNotThrow(() => blockedContext.KalimatiStorage.setItem('kalimati-theme', 'simple'), 'navigation privée : écriture sans erreur');
+assert.equal(blockedContext.KalimatiStorage.hasInstallationKey(), false, 'navigation privée : détection sans erreur');
 
 const directCall = /(?:^|[^\w$.])(?:(?:globalThis|window|self)\s*(?:\?\.\s*|\.\s*)localStorage|(?:globalThis|window|self)\s*(?:\?\.\s*)?\[\s*['"]localStorage['"]\s*\]|localStorage)\s*(?:\?\.\s*|\.\s*)(?:(?:getItem|setItem|removeItem|clear|key)\s*\(|\[)/m;
 const forbiddenSamples = [

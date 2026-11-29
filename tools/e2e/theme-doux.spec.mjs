@@ -1,0 +1,846 @@
+import { test, expect } from '@playwright/test';
+import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, visibleCards } from './support.mjs';
+
+async function observeTheme(page, { installed = false, savedTheme = null, keyPrefix = '' } = {}) {
+  await page.addInitScript(({ installed, savedTheme, keyPrefix }) => {
+    window.__themeEvents = [];
+    window.__firstVisibleTheme = null;
+    if (savedTheme) localStorage.setItem(`${keyPrefix}kalimati-theme`, savedTheme);
+    if (installed) {
+      localStorage.setItem(`${keyPrefix}kalimati-pb-open`, '1');
+      localStorage.setItem(`${keyPrefix}kalimati-rewards-v1`, '{}');
+      localStorage.setItem(`${keyPrefix}kalimati-children`, '[]');
+    }
+    const setAttribute = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (name, value) {
+      if (this === document.documentElement && name === 'data-theme') window.__themeEvents.push(String(value));
+      return setAttribute.call(this, name, value);
+    };
+    const capture = () => {
+      if (!window.__firstVisibleTheme && document.body && getComputedStyle(document.body).visibility !== 'hidden') {
+        window.__firstVisibleTheme = document.documentElement.getAttribute('data-theme');
+      }
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+      requestAnimationFrame(capture);
+      new MutationObserver(capture).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    });
+  }, { installed, savedTheme, keyPrefix });
+}
+
+// WebKit de Playwright refuse le clone des Blob : ce codec de test en conserve les octets exacts.
+function installMediaCodec() {
+  if (window.__kalimatiTestMediaCodec) return;
+  const marker = '__kalimatiTestBlob';
+  const sources = new WeakMap();
+
+  function encode(value) {
+    if (value instanceof Blob) {
+      const stored = sources.get(value);
+      if (!stored) throw new Error('Média de test non issu du décodeur');
+      return stored;
+    }
+    if (Array.isArray(value)) return value.map(encode);
+    if (value && Object.getPrototypeOf(value) === Object.prototype) {
+      return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, encode(entry)]));
+    }
+    return value;
+  }
+
+  function decode(value) {
+    if (value && value[marker]) {
+      const blob = new Blob([value.bytes], { type: value.type });
+      sources.set(blob, value);
+      return blob;
+    }
+    if (Array.isArray(value)) return value.map(decode);
+    if (value && Object.getPrototypeOf(value) === Object.prototype) {
+      return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, decode(entry)]));
+    }
+    return value;
+  }
+
+  async function encodeSeed(value) {
+    if (value instanceof Blob) return { [marker]: true, type: value.type, bytes: await value.arrayBuffer() };
+    if (Array.isArray(value)) return Promise.all(value.map(encodeSeed));
+    if (value && Object.getPrototypeOf(value) === Object.prototype) {
+      const entries = await Promise.all(Object.entries(value).map(async ([key, entry]) => [key, await encodeSeed(entry)]));
+      return Object.fromEntries(entries);
+    }
+    return value;
+  }
+
+  const nativePut = IDBObjectStore.prototype.put;
+  const nativeAdd = IDBObjectStore.prototype.add;
+  IDBObjectStore.prototype.put = function (value, key) {
+    return nativePut.call(this, this.name === 'cards' ? encode(value) : value, key);
+  };
+  IDBObjectStore.prototype.add = function (value, key) {
+    return nativeAdd.call(this, this.name === 'cards' ? encode(value) : value, key);
+  };
+
+  const resultGetter = Object.getOwnPropertyDescriptor(IDBRequest.prototype, 'result').get;
+  function decodeResult(request) {
+    let decoded;
+    let ready = false;
+    Object.defineProperty(request, 'result', {
+      configurable: true,
+      get() {
+        const value = resultGetter.call(this);
+        if (!ready) { decoded = decode(value); ready = true; }
+        return decoded;
+      },
+    });
+    return request;
+  }
+
+  const nativeGetAll = IDBObjectStore.prototype.getAll;
+  const nativeGet = IDBObjectStore.prototype.get;
+  IDBObjectStore.prototype.getAll = function (...args) {
+    const request = nativeGetAll.apply(this, args);
+    return this.name === 'cards' ? decodeResult(request) : request;
+  };
+  IDBObjectStore.prototype.get = function (...args) {
+    const request = nativeGet.apply(this, args);
+    return this.name === 'cards' ? decodeResult(request) : request;
+  };
+
+  window.__kalimatiTestMediaCodec = Object.freeze({ encodeSeed });
+}
+
+async function ensureMediaPersistence(page) {
+  const probe = await page.evaluate(async () => {
+    const name = `kalimati-e2e-blob-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const open = indexedDB.open(name, 1);
+    const db = await new Promise((resolve, reject) => {
+      open.onupgradeneeded = () => open.result.createObjectStore('probe');
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    const outcome = await new Promise((resolve) => {
+      let settled = false;
+      const finish = (value) => { if (!settled) { settled = true; clearTimeout(timer); resolve(value); } };
+      const transaction = db.transaction('probe', 'readwrite');
+      const request = transaction.objectStore('probe').put(new Blob(['ok'], { type: 'application/octet-stream' }), 'blob');
+      request.onerror = () => {};
+      transaction.oncomplete = () => finish({ supported: true, error: '' });
+      transaction.onerror = () => finish({ supported: false, error: String(request.error?.message || transaction.error?.message || 'erreur inconnue') });
+      transaction.onabort = () => finish({ supported: false, error: String(request.error?.message || transaction.error?.message || 'transaction interrompue') });
+      const timer = setTimeout(() => finish({ supported: false, error: 'délai dépassé' }), 5000);
+    });
+    db.close();
+    await new Promise((resolve) => {
+      const removal = indexedDB.deleteDatabase(name);
+      removal.onsuccess = removal.onerror = removal.onblocked = () => resolve();
+    });
+    return outcome;
+  });
+  if (!probe.supported) {
+    await page.addInitScript(installMediaCodec);
+    await page.evaluate(installMediaCodec);
+  }
+  return probe.supported ? 'native' : 'codec';
+}
+
+async function seedMediaCard(page) {
+  await ensureMediaPersistence(page);
+  await page.evaluate(async () => {
+    const db = await import('/db.js');
+    const [photoBytes, voiceBytes] = await Promise.all([
+      fetch('/icons/icon-192.png').then((response) => response.arrayBuffer()),
+      fetch('/voix/fr/c-manger-pain.mp3').then((response) => response.arrayBuffer()),
+    ]);
+    const card = {
+      id: 'test-doux-filter', wordId: 'test-doux-filter', cat: 'manger', gram: 'noun',
+      fr: 'Carte neutre filtre', dr: '', ar: '', emoji: '🙂', sub: '', sayFr: '', sayAr: '',
+      photo: new Blob([photoBytes], { type: 'image/png' }), video: null,
+      audios: { fr: new Blob([voiceBytes], { type: 'audio/mpeg' }) }, audioFr: null, audioDr: null,
+      hidden: false, order: 10000, gridRow: null, gridCol: null, positions: {},
+    };
+    const stored = window.__kalimatiTestMediaCodec ? await window.__kalimatiTestMediaCodec.encodeSeed(card) : card;
+    await db.putCard(stored);
+    await db.setSetting('lang', 'fr');
+    await db.setSetting('cols', 4);
+  });
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+}
+
+function expectNeutralMedia(snapshot) {
+  const card = snapshot.find((entry) => entry.id === 'test-doux-filter');
+  expect(card.media.photo).toMatchObject({
+    type: 'image/png', sha256: '55d2c84ab9448f8730ce26ca1190613e229689112f6d3b00e045375603a81ad2',
+  });
+  expect(card.media['audio:fr']).toMatchObject({
+    type: 'audio/mpeg', sha256: '412a587d2c1fe70de9fe3802c548f3fd020ce46b9e6582728db3f3f9efffd6d2',
+  });
+}
+
+async function seedInstalledCards(page) {
+  await page.route('**/app.js', async (route) => {
+    await page.evaluate(async () => {
+      const db = await import('/db.js');
+      const cards = Array.from({ length: 3 }, (_, index) => ({
+        id: `test-v1045-${index}`, wordId: `test-v1045-${index}`, cat: 'manger', gram: 'noun',
+        fr: `Carte neutre ${index}`, dr: '', ar: '', emoji: '🙂', hidden: false, order: index,
+        positions: { 4: { row: 1, col: index + 1 } }, gridRow: 1, gridCol: index + 1,
+      }));
+      await db.putCards(cards);
+      await db.setSetting('seeded', true);
+      await db.setSetting('lang', 'fr');
+      await db.setSetting('cols', 4);
+    });
+    await route.continue();
+  });
+}
+
+async function unlockParent(page) {
+  await page.locator('#lock').focus();
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(3100);
+  await page.keyboard.up('Space');
+  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
+}
+
+async function openDisplaySettings(page) {
+  await unlockParent(page);
+  await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+  const box = page.locator('.card-box').filter({ has: page.locator('summary', { hasText: '🎨 Thème et texte' }) });
+  await expect(box).toBeVisible();
+  await box.locator('summary').click();
+  return box;
+}
+
+async function openTalk(page) {
+  await page.locator('#spaces .space-btn').filter({ hasText: 'Parler' }).click();
+  await expect(visibleCards(page).first()).toBeVisible();
+}
+
+async function protectedCardSnapshot(page) {
+  return page.evaluate(async () => {
+    const db = await import('/db.js');
+    const cards = await db.getAllCards();
+    cards.sort((a, b) => a.id.localeCompare(b.id));
+    return Promise.all(cards.map(async (card) => {
+      const mediaEntries = [
+        ['photo', card.photo], ['video', card.video],
+        ...Object.entries(card.audios || {}).map(([lang, blob]) => [`audio:${lang}`, blob]),
+      ];
+      const media = await Promise.all(mediaEntries.map(async ([key, blob]) => [key, blob ? {
+        type: blob.type, size: blob.size,
+        sha256: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())), (byte) => byte.toString(16).padStart(2, '0')).join(''),
+      } : null]));
+      return {
+        id: card.id, wordId: card.wordId, hidden: card.hidden, positions: card.positions,
+        gridRow: card.gridRow, gridCol: card.gridCol, order: card.order, visualKey: card.visualKey,
+        cat: card.cat, gram: card.gram, emoji: card.emoji, sub: card.sub, sayFr: card.sayFr, sayAr: card.sayAr,
+        media: Object.fromEntries(media),
+      };
+    }));
+  });
+}
+
+async function assertNoHorizontalOverflow(page, label) {
+  const geometry = await page.evaluate(() => ({
+    width: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    viewWidth: document.querySelector('#view')?.clientWidth || 0,
+    viewScrollWidth: document.querySelector('#view')?.scrollWidth || 0,
+  }));
+  expect.soft(geometry.width, label).toBe(390);
+  expect.soft(geometry.scrollWidth, label).toBeLessThanOrEqual(geometry.width);
+  expect.soft(geometry.viewScrollWidth, label).toBeLessThanOrEqual(geometry.viewWidth);
+}
+
+async function auditDouxScreen(page, countHues = false) {
+  return page.evaluate((countHues) => {
+    const parseColor = (value) => {
+      const match = value.match(/rgba?\(([^)]+)\)/);
+      if (!match) return null;
+      const parts = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 };
+    };
+    const hsl = ({ r, g, b }) => {
+      const values = [r, g, b].map((channel) => channel / 255);
+      const max = Math.max(...values); const min = Math.min(...values);
+      const delta = max - min;
+      const lightness = (max + min) / 2;
+      const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1));
+      let hue = 0;
+      if (delta) {
+        if (max === values[0]) hue = 60 * (((values[1] - values[2]) / delta) % 6);
+        else if (max === values[1]) hue = 60 * ((values[2] - values[0]) / delta + 2);
+        else hue = 60 * ((values[0] - values[1]) / delta + 4);
+      }
+      return { hue: (hue + 360) % 360, saturation, lightness };
+    };
+    const name = (element) => `${element.tagName}.${element.getAttribute('class') || ''}`;
+    const isRed = (color) => {
+      const { hue, saturation } = hsl(color);
+      return (saturation >= 0.35 && (hue <= 12 || hue >= 350))
+        || (saturation >= 0.6 && (hue <= 25 || hue >= 325));
+    };
+    const visible = (element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      if (rect.width <= 0 || rect.height <= 0 || style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+      if (style.clip !== 'auto' || style.clipPath !== 'none') return false;
+      return !element.matches('.skip-link') || element.matches(':focus');
+    };
+    const layers = (value) => {
+      const result = [];
+      let depth = 0; let start = 0;
+      for (let index = 0; index <= value.length; index += 1) {
+        const character = value[index];
+        if (character === '(') depth += 1;
+        if (character === ')') depth -= 1;
+        if ((character === ',' && depth === 0) || index === value.length) {
+          const layer = value.slice(start, index).trim();
+          if (layer) result.push(layer);
+          start = index + 1;
+        }
+      }
+      return result;
+    };
+    const blend = (front, back) => {
+      const alpha = front.a;
+      return {
+        r: front.r * alpha + back.r * (1 - alpha),
+        g: front.g * alpha + back.g * (1 - alpha),
+        b: front.b * alpha + back.b * (1 - alpha),
+        a: 1,
+      };
+    };
+    const background = (element) => {
+      const stack = [];
+      let image = false;
+      for (let node = element; node; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.backgroundImage !== 'none') image = true;
+        const color = parseColor(style.backgroundColor);
+        if (color && color.a > 0) stack.push(color);
+      }
+      if (image) return null;
+      let base = { r: 244, g: 241, b: 234, a: 1 };
+      for (let index = stack.length - 1; index >= 0; index -= 1) base = blend(stack[index], base);
+      return base;
+    };
+    const luminance = ({ r, g, b }) => {
+      const channels = [r, g, b].map((channel) => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    };
+    const hues = new Set();
+    const red = []; const gradients = []; const animations = []; const saturated = []; const white = []; const shadows = []; const contrast = [];
+    const colorProperties = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'textDecorationColor'];
+    const surfaces = [document.body, ...document.querySelectorAll('body *')].filter(visible);
+    const inspect = (element, style, suffix = '') => {
+      const label = `${name(element)}${suffix}`;
+      for (const property of colorProperties) {
+        const color = parseColor(style[property]);
+        if (!color || color.a === 0) continue;
+        if (isRed(color)) red.push(`${label} ${property}: ${style[property]}`);
+        if (countHues) {
+          const colorHsl = hsl(color);
+          const neutral = colorHsl.saturation <= 0.12
+            || (colorHsl.hue >= 15 && colorHsl.hue <= 60)
+            || (colorHsl.lightness >= 0.84 && colorHsl.saturation <= 0.25);
+          if (!neutral) hues.add(Math.round(colorHsl.hue / 15) * 15 % 360);
+        }
+      }
+      if (style.backgroundImage.includes('gradient(')) gradients.push(label);
+      for (const property of ['animationDuration', 'transitionDuration']) {
+        const durations = style[property].split(',').map((value) => parseFloat(value));
+        if (durations.some((value) => value > 0)) animations.push(`${label} ${property}: ${style[property]}`);
+      }
+      if (suffix) return;
+      const rect = element.getBoundingClientRect();
+      const bg = parseColor(style.backgroundColor);
+      if (rect.width >= 48 && rect.height >= 48 && bg && bg.a > 0) {
+        if (hsl(bg).saturation > 0.45) saturated.push(`${label}: ${style.backgroundColor}`);
+        if (bg.r >= 250 && bg.g >= 250 && bg.b >= 250) white.push(`${label}: ${style.backgroundColor}`);
+      }
+      for (const layer of layers(style.boxShadow)) {
+        if (layer === 'none') continue;
+        const lengths = (layer.replace(/rgba?\([^)]*\)/g, '').match(/-?\d*\.?\d+px/g) || []).map(parseFloat);
+        const blur = lengths[2] ?? 0;
+        const color = parseColor(layer);
+        if (blur > 4) shadows.push(`${label} flou ${blur}px: ${layer}`);
+        if (!/\binset\b/.test(layer) && (!color || color.a > 0.12)) shadows.push(`${label} opacité: ${layer}`);
+      }
+      for (const node of element.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
+        const text = node.textContent.trim().replace(/\s+/g, ' ').slice(0, 50);
+        const foreground = parseColor(style.color);
+        const behind = background(element);
+        if (!foreground || foreground.a === 0 || !behind) continue;
+        const front = blend(foreground, behind);
+        const first = luminance(front); const second = luminance(behind);
+        const ratio = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+        if (ratio < 4.5) contrast.push(`${label}: ${ratio.toFixed(2)} — ${text}`);
+      }
+    };
+    for (const element of surfaces) {
+      inspect(element, getComputedStyle(element));
+      for (const pseudo of ['::before', '::after']) {
+        const style = getComputedStyle(element, pseudo);
+        if (style.content !== 'none' && style.display !== 'none' && style.visibility !== 'hidden') inspect(element, style, pseudo);
+      }
+    }
+    return { red, gradients, animations, saturated, white, shadows, contrast, hues: [...hues].sort((a, b) => a - b) };
+  }, countHues);
+}
+
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+});
+
+test('Lot 9 — un téléphone neuf démarre en Doux', async ({ page }) => {
+  await observeTheme(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
+  expect(await page.evaluate(() => window.__firstVisibleTheme)).toBe('doux');
+  expect(await page.evaluate(() => localStorage.getItem('kalimati-theme'))).toBe('doux');
+  expect(await page.evaluate(() => localStorage.getItem('kalimati-themeHistory'))).toBeNull();
+  await unlockParent(page);
+  await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+  await page.getByRole('button', { name: 'Ouvrir Mots dits', exact: true }).click();
+  const journal = page.locator('.utterance-journal');
+  await expect(journal).toHaveAttribute('aria-busy', 'false');
+  await expect(journal.locator('p[role="status"]').first()).toHaveText('');
+  await journal.locator('.utterance-history summary').click();
+  await expect(journal.locator('.utterance-history-list')).toHaveText('Aucun changement enregistré.');
+});
+
+test('Lot 9 — un téléphone v10.45 sans marqueur lexique ni thème reste en scolaire dès le premier affichage', async ({ page }) => {
+  await observeTheme(page, { installed: true });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+  const boot = await page.evaluate(() => ({
+    firstVisible: window.__firstVisibleTheme,
+    events: window.__themeEvents,
+    theme: localStorage.getItem('kalimati-theme'),
+    history: localStorage.getItem('kalimati-themeHistory'),
+    lexiqueMarker: localStorage.getItem('kalimati-lexique-v1-seen'),
+    cards: (window.__themeEvents || []).length,
+  }));
+  expect(boot.firstVisible).toBe('scolaire');
+  expect(boot.events[0]).toBe('scolaire');
+  expect(boot.events).not.toContain('doux');
+  expect(boot.theme).toBe('scolaire');
+  expect(boot.history).toBeNull();
+  expect(boot.lexiqueMarker).toBe('1');
+  expect(boot.cards).toBeGreaterThan(0);
+});
+
+test('Lot 9 — des données IndexedDB seules suffisent à reconnaître un téléphone installé', async ({ page }) => {
+  await observeTheme(page);
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+  const boot = await page.evaluate(() => ({
+    firstVisible: window.__firstVisibleTheme,
+    events: window.__themeEvents,
+    theme: localStorage.getItem('kalimati-theme'),
+    history: localStorage.getItem('kalimati-themeHistory'),
+  }));
+  expect(boot.firstVisible).toBe('scolaire');
+  expect(boot.events[0]).toBe('scolaire');
+  expect(boot.events).not.toContain('doux');
+  expect(boot.theme).toBe('scolaire');
+  expect(boot.history).toBeNull();
+});
+
+test('Lot 9 — un thème valide déjà enregistré est conservé sans historique', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'simple' });
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'simple');
+  const boot = await page.evaluate(() => ({
+    firstVisible: window.__firstVisibleTheme,
+    events: window.__themeEvents,
+    theme: localStorage.getItem('kalimati-theme'),
+    history: localStorage.getItem('kalimati-themeHistory'),
+  }));
+  expect(boot.firstVisible).toBe('simple');
+  expect(boot.events).not.toContain('doux');
+  expect(boot.theme).toBe('simple');
+  expect(boot.history).toBeNull();
+});
+
+test('Lot 9 — les clés physiques essai-kalimati-* sont reconnues', async ({ page }) => {
+  await observeTheme(page, { installed: true, keyPrefix: 'essai-' });
+  await page.goto('/essai/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+  const boot = await page.evaluate(() => ({
+    firstVisible: window.__firstVisibleTheme,
+    events: window.__themeEvents,
+    theme: localStorage.getItem('essai-kalimati-theme'),
+    mainTheme: localStorage.getItem('kalimati-theme'),
+    history: localStorage.getItem('essai-kalimati-themeHistory'),
+  }));
+  expect(boot.firstVisible).toBe('scolaire');
+  expect(boot.events).not.toContain('doux');
+  expect(boot.theme).toBe('scolaire');
+  expect(boot.mainTheme).toBeNull();
+  expect(boot.history).toBeNull();
+});
+
+test('Lot 9 — une détection indisponible retombe sur scolaire et rend l’écran visible', async ({ page }) => {
+  await observeTheme(page);
+  await page.route('**/db.js', async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const failing = source.replace('export async function hasStoredData() {', 'export async function hasStoredData() { throw new Error("detection-test");');
+    expect(failing).not.toBe(source);
+    await route.fulfill({ response, body: failing, headers: { ...response.headers(), 'content-type': 'application/javascript' } });
+  });
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+  await expect(page.locator('html')).not.toHaveClass(/theme-pending/);
+  const boot = await page.evaluate(() => ({
+    firstVisible: window.__firstVisibleTheme,
+    theme: localStorage.getItem('kalimati-theme'),
+    history: localStorage.getItem('kalimati-themeHistory'),
+  }));
+  expect(boot.firstVisible).toBe('scolaire');
+  expect(boot.theme).toBe('scolaire');
+  expect(boot.history).toBeNull();
+});
+
+test('Lot 9 — l’invitation parent propose Doux sans créer d’historique avec « Plus tard »', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'scolaire' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  const settings = await openDisplaySettings(page);
+  const notice = settings.locator('#doux-notice');
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('Nouveau : thème Doux, plus calme pour les yeux. Essayer ?');
+  await notice.getByRole('button', { name: 'Plus tard', exact: true }).click();
+  await expect(notice).toBeHidden();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kalimati-themeHistory') || '[]'))).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem('kalimati-theme-doux-notice'))).toBe('later');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+});
+
+test('Lot 9 — « Essayer » applique Doux, enregistre le vrai choix, préserve les médias et masque définitivement l’invitation', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'scolaire' });
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await seedMediaCard(page);
+  const before = await protectedCardSnapshot(page);
+  expectNeutralMedia(before);
+  const settings = await openDisplaySettings(page);
+  const notice = settings.locator('#doux-notice');
+  await expect(notice).toBeVisible();
+  await notice.getByRole('button', { name: 'Essayer', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
+  await expect(notice).toBeHidden();
+  await expect(settings.locator('input[name="ui-theme"][value="doux"]')).toBeChecked();
+  expect(await protectedCardSnapshot(page)).toEqual(before);
+  const state = await page.evaluate(() => ({
+    history: JSON.parse(localStorage.getItem('kalimati-themeHistory') || '[]'),
+    notice: localStorage.getItem('kalimati-theme-doux-notice'),
+  }));
+  expect(state.notice).toBe('tried');
+  expect(state.history).toHaveLength(1);
+  expect(state.history[0]).toMatchObject({ kind: 'theme', value: 'doux' });
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  expect(await protectedCardSnapshot(page)).toEqual(before);
+  const reopened = await openDisplaySettings(page);
+  await expect(reopened.locator('#doux-notice')).toBeHidden();
+});
+
+test('Lot 9 — chaque filtre de lecture reste à 12 %, laisse toucher les cartes et ne change aucune donnée', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'doux' });
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await seedMediaCard(page);
+  const before = await protectedCardSnapshot(page);
+  expectNeutralMedia(before);
+  const settings = await openDisplaySettings(page);
+  for (const filter of ['blue', 'green', 'grey', 'beige']) {
+    await settings.locator(`#reading-filter-choice-${filter}`).check();
+    await expect(page.locator('html')).toHaveAttribute('data-reading-filter', filter);
+    const overlay = await page.locator('#reading-filter').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { opacity: style.opacity, pointerEvents: style.pointerEvents, ariaHidden: element.getAttribute('aria-hidden'), hidden: element.hidden };
+    });
+    expect(overlay).toEqual({ opacity: '0.12', pointerEvents: 'none', ariaHidden: 'true', hidden: false });
+    await openTalk(page);
+    await page.locator('.talk-cat[data-cat="manger"]').click();
+    const card = page.locator('main .grid button.card[data-card-id="test-doux-filter"]');
+    await expect(card).toBeVisible();
+    await card.click();
+    await expect(page.locator('#editor')).toBeVisible();
+    await page.getByRole('button', { name: 'Annuler les modifications', exact: true }).click();
+    await expect(page.locator('#editor')).toBeHidden();
+    await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+    await settings.locator('summary').click();
+  }
+  await settings.locator('#reading-filter-choice-none').check();
+  await expect(page.locator('#reading-filter')).toBeHidden();
+  expect(await protectedCardSnapshot(page)).toEqual(before);
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('kalimati-themeHistory') || '[]'));
+  expect(history.map((entry) => [entry.kind, entry.value])).toEqual([
+    ['filter', 'blue'], ['filter', 'green'], ['filter', 'grey'], ['filter', 'beige'], ['filter', 'none'],
+  ]);
+});
+
+test('Lot 9 — le filtre est masqué à l’impression et l’historique apparaît sous le graphique Mots dits', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  const settings = await openDisplaySettings(page);
+  await settings.locator('#reading-filter-choice-beige').check();
+  const storedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('kalimati-themeHistory') || '[]'));
+  expect(storedHistory.map((entry) => [entry.kind, entry.value])).toEqual([['filter', 'beige']]);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#reading-filter')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+  await expect(page.locator('#reading-filter')).toBeVisible();
+  await page.getByRole('button', { name: 'Ouvrir Mots dits', exact: true }).click();
+  const journal = page.locator('.utterance-journal');
+  await expect(journal).toBeVisible();
+  await expect(journal).toHaveAttribute('aria-busy', 'false');
+  await expect(journal.locator('p[role="status"]').first()).toHaveText('');
+  await journal.locator('.utterance-history summary').click();
+  await expect(journal.locator('.utterance-history-list')).toContainText('Filtre : Beige');
+});
+
+test('Lot 9 — seuls les repères actifs sont colorés et les couleurs Doux restent cohérentes', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await unlockParent(page);
+  await openTalk(page);
+  await page.locator('.talk-cat[data-cat="manger"]').click();
+  const tabColors = await page.locator('.talk-cat').evaluateAll((tabs) => tabs.map((tab) => {
+    const style = getComputedStyle(tab);
+    return { active: tab.classList.contains('active'), background: style.backgroundColor, border: style.borderTopColor, color: style.color };
+  }));
+  for (const tab of tabColors.filter((entry) => !entry.active)) {
+    expect(tab.background).toBe('rgb(250, 248, 243)');
+    expect(tab.border).toBe('rgb(216, 209, 197)');
+    expect(tab.color).toBe('rgb(47, 42, 37)');
+  }
+  const active = tabColors.find((entry) => entry.active);
+  expect(active.background).toBe('rgb(199, 153, 108)');
+  const card = page.locator('main .grid button.card[data-card-id="test-v1045-0"]');
+  const cardColors = await card.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const band = getComputedStyle(element, '::before');
+    return { background: style.backgroundColor, border: style.borderTopColor, band: band.backgroundColor };
+  });
+  expect(cardColors.background).toBe('rgb(250, 248, 243)');
+  expect(cardColors.band).toBe('rgb(199, 153, 108)');
+  const palette = await page.evaluate(async () => {
+    const { CATEGORIES, GRAMMAR } = await import('/data.js');
+    return [...CATEGORIES.map((entry) => entry.colorSoft), ...Object.values(GRAMMAR).map((entry) => entry.colorSoft)];
+  });
+  for (const color of palette) {
+    expect.soft(color).toMatch(/^#[0-9A-Fa-f]{6}$/);
+    const hsl = await page.evaluate((hex) => {
+      const values = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255);
+      const max = Math.max(...values); const min = Math.min(...values);
+      const delta = max - min;
+      const lightness = (max + min) / 2;
+      const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1));
+      return { saturation, lightness };
+    }, color);
+    expect.soft(hsl.saturation).toBeLessThanOrEqual(0.45);
+    expect.soft(hsl.lightness).toBeLessThanOrEqual(0.8);
+  }
+});
+
+test('Lot 9 — les six espaces respectent contraste AA, absence de rouge, surfaces mates et ombres discrètes en clair et sombre', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await unlockParent(page);
+  const names = ['Accueil', 'Parler', 'Jeux', 'Ma journée', 'Émotions', 'Progrès'];
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    for (const [index, name] of names.entries()) {
+      await page.locator('#spaces .space-btn').nth(index).click();
+      await expect(page.locator('#spaces .space-btn').nth(index)).toHaveAttribute('aria-current', 'page');
+      if (name === 'Parler') await expect(visibleCards(page).first()).toBeVisible();
+      const label = `${name} (${colorScheme})`;
+      const audit = await auditDouxScreen(page, name === 'Parler');
+      expect.soft(audit.red, `${label} — rouge`).toEqual([]);
+      expect.soft(audit.gradients, `${label} — dégradés`).toEqual([]);
+      expect.soft(audit.animations, `${label} — animations`).toEqual([]);
+      expect.soft(audit.saturated, `${label} — saturation`).toEqual([]);
+      expect.soft(audit.white, `${label} — blanc`).toEqual([]);
+      expect.soft(audit.shadows, `${label} — ombres`).toEqual([]);
+      expect.soft(audit.contrast, `${label} — contraste`).toEqual([]);
+      if (name === 'Parler') expect.soft(audit.hues.length, `${label} — teintes non neutres`).toBeLessThanOrEqual(6);
+    }
+  }
+});
+
+test('Lot 9 — les impressions CAA et porte-clés utilisent les couleurs Doux sans texte peu contrasté', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await unlockParent(page);
+  await openTalk(page);
+  await page.evaluate(() => { window.__printCalls = 0; window.print = () => { window.__printCalls += 1; }; });
+  await page.getByRole('button', { name: /Imprimer \/ PDF le tableau CAA/ }).click();
+  await expect(page.locator('.print-area .aac-print-cat').first()).toBeAttached();
+  await expect.poll(() => page.evaluate(() => window.__printCalls)).toBe(1);
+  await page.emulateMedia({ media: 'print' });
+  const aac = await page.evaluate(async () => {
+    const { CATEGORIES } = await import('/data.js');
+    const rgb = (value) => {
+      const color = document.createElement('span');
+      color.style.color = value.trim();
+      document.body.append(color);
+      const computed = getComputedStyle(color).color;
+      color.remove();
+      return computed;
+    };
+    const categories = [...document.querySelectorAll('.aac-print-cat')].map((group) => {
+      const heading = group.querySelector('h3');
+      const style = getComputedStyle(heading);
+      const expected = rgb(style.getPropertyValue('--cat-soft'));
+      return {
+        title: heading.textContent.trim(),
+        color: style.color,
+        border: style.borderBottomColor,
+        expected,
+        matches: CATEGORIES.some((category) => heading.textContent.trim() === `${category.emoji || ''} ${category.fr}`.trim()),
+      };
+    });
+    const cards = [...document.querySelectorAll('.aac-print-card')].map((card) => {
+      const style = getComputedStyle(card);
+      return {
+        background: style.backgroundColor,
+        border: style.borderTopColor,
+        expected: rgb(style.getPropertyValue('--gram-soft')),
+      };
+    });
+    return { categories, cards };
+  });
+  expect(aac.categories.length).toBeGreaterThan(0);
+  expect(aac.cards.length).toBeGreaterThan(0);
+  for (const category of aac.categories) {
+    expect.soft(category.matches).toBe(true);
+    expect.soft(category.color).toBe('rgb(47, 42, 37)');
+    expect.soft(category.border).toBe(category.expected);
+  }
+  for (const card of aac.cards) {
+    expect.soft(card.background).toBe('rgb(250, 248, 243)');
+    expect.soft(card.border).toBe(card.expected);
+  }
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('.print-area:not(#print-area)')).toHaveCount(0);
+  await page.emulateMedia({ media: 'screen' });
+
+  await page.locator('.keyring-box summary').click();
+  await page.getByLabel('Cartes du porte-clés').selectOption('cat:manger');
+  await page.locator('.keyring-box').getByRole('button', { name: '🖨️ Imprimer', exact: true }).click();
+  await expect(page.locator('.print-area .keyring-card').first()).toBeAttached();
+  await expect.poll(() => page.evaluate(() => window.__printCalls)).toBe(2);
+  await page.emulateMedia({ media: 'print' });
+  const keyrings = await page.locator('.print-area .keyring-card').evaluateAll((cards) => cards.map((card) => {
+    const style = getComputedStyle(card);
+    const band = getComputedStyle(card, '::before');
+    const color = document.createElement('span');
+    color.style.color = style.getPropertyValue('--cat-soft').trim();
+    document.body.append(color);
+    const expected = getComputedStyle(color).color;
+    color.remove();
+    return { content: band.content, background: band.backgroundColor, expected, border: style.borderTopColor, grammar: style.getPropertyValue('--gram-soft').trim() };
+  }));
+  expect(keyrings.length).toBeGreaterThan(0);
+  for (const card of keyrings) {
+    expect.soft(card.content).not.toBe('none');
+    expect.soft(card.background).toBe(card.expected);
+    expect.soft(card.grammar).toMatch(/^#[0-9a-f]{6}$/i);
+  }
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('.print-area:not(#print-area)')).toHaveCount(0);
+});
+
+test('Lot 9 — les points de catégorie du Lexique reprennent exactement les couleurs Doux', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await unlockParent(page);
+  await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+  await expect(page.locator('.lexique-cat-dot')).toHaveCount(10);
+  const dots = await page.locator('.lexique-cat-dot').evaluateAll(async (elements) => {
+    const { CATEGORIES } = await import('/data.js');
+    const rgb = (value) => {
+      const color = document.createElement('span');
+      color.style.color = value;
+      document.body.append(color);
+      const computed = getComputedStyle(color).color;
+      color.remove();
+      return computed;
+    };
+    return elements.map((element) => {
+      const key = element.closest('.lexique-stat').querySelector('strong').dataset.stat;
+      const category = CATEGORIES.find((entry) => `category-${entry.id}` === key);
+      return { key, background: getComputedStyle(element).backgroundColor, expected: rgb(category.colorSoft) };
+    });
+  });
+  expect(dots).toHaveLength(10);
+  for (const dot of dots) expect.soft(dot.background, dot.key).toBe(dot.expected);
+});
+
+test('Lot 9 — les six espaces tiennent dans 390 px sans défilement horizontal sur tous les profils', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await unlockParent(page);
+  for (const [index, name] of ['Accueil', 'Parler', 'Jeux', 'Ma journée', 'Émotions', 'Progrès'].entries()) {
+    await page.locator('#spaces .space-btn').nth(index).click();
+    await expect(page.locator('#spaces .space-btn').nth(index)).toHaveAttribute('aria-current', 'page');
+    if (name === 'Parler') await expect(visibleCards(page).first()).toBeVisible();
+    await assertNoHorizontalOverflow(page, name);
+  }
+});
+
+test('Lot 9 — le mode Doux neutralise les confettis et les animations même en mouvement réduit forcé', async ({ page }) => {
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const widgets = await import('/modules/widgets.js');
+    widgets.setReducedMotionForTest(false);
+    const autoNext = widgets.autoNext(() => {});
+    const confetti = autoNext.querySelector('.auto-next-confetti');
+    const animation = document.createElement('div');
+    animation.className = 'auto-next-confetti';
+    animation.style.animation = 'spin 1s linear infinite';
+    document.body.append(autoNext, animation);
+    const style = getComputedStyle(confetti);
+    const animatedStyle = getComputedStyle(animation);
+    const snapshot = { display: style.display, animation: animatedStyle.animationName, duration: animatedStyle.animationDuration };
+    autoNext.remove(); animation.remove();
+    return snapshot;
+  });
+  expect(result.display).toBe('none');
+  expect(result.animation).toBe('none');
+  expect(result.duration).toBe('0s');
+});

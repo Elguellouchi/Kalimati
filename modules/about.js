@@ -1,6 +1,8 @@
 // v9.1 : choix du style des images (espace adulte) et « À propos » avec les crédits des ressources libres.
 import './storage.js';
-import { h } from './util.js';
+import { h, btn } from './util.js';
+import { READING_FILTERS, applyReadingFilter, currentReadingFilter } from './reading-filter.js';
+import { dismissDouxNotice, recordDisplayChange, shouldShowDouxNotice } from './theme-history.js';
 import { VISUAL_STYLES, getVisualStyle, setVisualStyle } from './visuals.js';
 import { ARASAAC_CREDIT } from './arasaac.js';
 import { uiIcon } from './ui-icons.js';
@@ -78,7 +80,8 @@ export function applyUppercase(value) {
 // « contraste » noir et blanc (sensibilité visuelle, troubles de la vision d'origine cérébrale).
 // Le choix reste dans ce téléphone (localStorage) et s'applique avant l'affichage (theme-boot.js).
 export const THEMES = [
-  { id: 'scolaire', label: '📒 Cahier d’école (post-it, ardoise, crayons)' },
+  { id: 'doux', label: 'Doux (couleurs calmes)' },
+  { id: 'scolaire', label: "Couleurs vives (pour l'enfant qui cherche les couleurs)" },
   { id: 'simple', label: '⬜ Simple, sans décor' },
   { id: 'contraste', label: '⬛ Noir et blanc, fort contraste' },
 ];
@@ -88,20 +91,42 @@ export function currentTheme() {
   return THEMES.some((x) => x.id === t) ? t : 'scolaire';
 }
 export function applyTheme(id) {
+  const previous = currentTheme();
   const theme = THEMES.some((x) => x.id === id) ? id : 'scolaire';
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'contraste' ? '#000000' : '#1F6F5C');
+  if (meta) meta.setAttribute('content', theme === 'contraste' ? '#000000' : theme === 'doux' ? '#F4F1EA' : '#1F6F5C');
   globalThis.KalimatiStorage.setItem(THEME_KEY, theme);
+  if (previous !== theme) recordDisplayChange('theme', theme);
   return theme;
 }
 
 export function textDisplayBox() {
-  const themeNote = h('p', { class: 'note' }, 'Le thème change seulement l’habillage. Les cartes, leurs couleurs de rôle et leur place ne bougent pas.');
+  const themeNote = h('p', { class: 'note' }, 'Le thème change seulement l’habillage. Les cartes, leurs images, leurs voix et leur place ne bougent pas.');
+  function paintThemeChoices() {
+    const selected = currentTheme();
+    themeChoices.forEach((choice) => { choice.querySelector('input').checked = choice.querySelector('input').value === selected; });
+  }
   const themeChoices = THEMES.map((theme) => h('label', { class: 'check' },
     h('input', { type: 'radio', name: 'ui-theme', value: theme.id, checked: currentTheme() === theme.id,
-      onchange: () => { applyTheme(theme.id); themeNote.textContent = 'Thème changé ✔'; } }),
+      onchange: () => { applyTheme(theme.id); paintThemeChoices(); themeNote.textContent = 'Thème changé ✔'; } }),
     ` ${theme.label}`));
+  const notice = h('div', { id: 'doux-notice', class: 'doux-notice', role: 'status' },
+    h('p', {}, 'Nouveau : thème Doux, plus calme pour les yeux. Essayer ?'),
+    h('div', { class: 'doux-notice-actions' },
+      btn('Essayer', () => { applyTheme('doux'); paintThemeChoices(); dismissDouxNotice('tried'); notice.hidden = true; }, 'primary'),
+      btn('Plus tard', () => { dismissDouxNotice('later'); notice.hidden = true; })));
+  if (!shouldShowDouxNotice({ theme: currentTheme() })) notice.hidden = true;
+  const filterNote = h('p', { class: 'note' }, 'Le voile reste au-dessus des images sans recevoir les touchers. Il ne change aucune carte et reste dans ce téléphone.');
+  const filterChoices = READING_FILTERS.map((filter) => h('label', { class: 'check' },
+    h('input', { type: 'radio', name: 'reading-filter', id: `reading-filter-choice-${filter.id}`, value: filter.id,
+      checked: currentReadingFilter() === filter.id,
+      onchange: () => {
+        const result = applyReadingFilter(filter.id);
+        if (result.changed) recordDisplayChange('filter', filter.id);
+        filterNote.textContent = result.changed ? 'Filtre de lecture changé ✔' : 'Filtre de lecture déjà actif.';
+      } }),
+    ` ${filter.label}`));
   const note = h('p', { class: 'note' }, 'Certains enfants reconnaissent mieux les mots en capitales. Seuls les mots des cartes et des boutons changent ; les réglages adultes restent en minuscules.');
   const box = h('input', { type: 'checkbox', onchange: async (e) => {
     applyUppercase(e.target.checked);
@@ -115,6 +140,10 @@ export function textDisplayBox() {
       h('strong', {}, 'Thème'),
       ...themeChoices,
       themeNote,
+      notice,
+      h('strong', {}, 'Filtre de lecture'),
+      ...filterChoices,
+      filterNote,
       h('strong', {}, 'Texte'),
       h('label', { class: 'check' }, box, ' TEXTE EN MAJUSCULES (AA)'),
       note));

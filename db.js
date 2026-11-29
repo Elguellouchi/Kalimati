@@ -213,6 +213,13 @@ export function putCards(cards) {
 export const getSetting = (key) => run('settings', 'readonly', (s) => s.get(key));
 export const setSetting = (key, value) => run('settings', 'readwrite', (s) => s.put(value, key));
 
+export async function hasStoredData() {
+  const connection = await openDb();
+  const stores = Array.from(connection.objectStoreNames);
+  const found = await Promise.all(stores.map(async (name) => (await run(name, 'readonly', (store) => store.count())) > 0));
+  return found.some(Boolean);
+}
+
 // Journal local des mots dits (Lot 4). Le texte des mots et les médias ne sont jamais stockés ici.
 export function putUtteranceLogs(entries) {
   return run('utterance_log', 'readwrite', (s) => { entries.forEach((entry) => s.put(entry)); return null; });
