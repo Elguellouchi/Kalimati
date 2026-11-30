@@ -2,6 +2,7 @@ import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { buildUtteranceCsv, calculateUtteranceStats, utteranceExportRows } from './utterance-stats.js';
 import { clearUtteranceLogs, flushUtteranceLogs, getUtteranceJournalEnabled, setUtteranceJournalEnabled } from './utterance-log.js';
+import { readThemeHistory } from './theme-history.js';
 
 const PERIODS = [['7', '7 jours'], ['30', '30 jours'], ['all', 'Tout']];
 const FUNCTION_LABELS = {
@@ -103,6 +104,7 @@ export function utteranceJournalScreen(nav) {
   const childUnused = wordList([], 'enfant', 'unused');
   const modelUnused = wordList([], 'modele', 'unused');
   const chartHolder = h('div', { class: 'utterance-chart-holder' });
+  const themeHistory = h('ul', { class: 'utterance-history-list' });
   const weekRows = h('tbody', {});
   const status = h('p', { class: 'note', role: 'status' }, 'Chargement du journal…');
   const settingStatus = h('p', { class: 'note', role: 'status' });
@@ -285,19 +287,29 @@ export function utteranceJournalScreen(nav) {
       h('td', {}, String(stats.modele.functions[key])))));
     childTop.replaceChildren(...(stats.enfant.topWords.length
       ? stats.enfant.topWords.map((word) => h('li', {}, h('span', {}, word.label), h('strong', {}, ` × ${word.count}`)))
-      : h('li', {}, 'Aucun mot à afficher.')));
+      : [h('li', {}, 'Aucun mot à afficher.')]));
     modelTop.replaceChildren(...(stats.modele.topWords.length
       ? stats.modele.topWords.map((word) => h('li', {}, h('span', {}, word.label), h('strong', {}, ` × ${word.count}`)))
-      : h('li', {}, 'Aucun mot à afficher.')));
+      : [h('li', {}, 'Aucun mot à afficher.')]));
     childUnused.replaceChildren(...(stats.enfant.unusedWords.length
       ? stats.enfant.unusedWords.map((word) => h('li', {}, word.label))
-      : h('li', {}, 'Aucun mot à afficher.')));
+      : [h('li', {}, 'Aucun mot à afficher.')]));
     modelUnused.replaceChildren(...(stats.modele.unusedWords.length
       ? stats.modele.unusedWords.map((word) => h('li', {}, word.label))
-      : h('li', {}, 'Aucun mot à afficher.')));
+      : [h('li', {}, 'Aucun mot à afficher.')]));
     chartHolder.replaceChildren(weeklyChart(stats.weeks));
     weekRows.replaceChildren(...stats.weeks.map((week) => h('tr', {},
       h('th', { scope: 'row' }, week.startDay), h('td', {}, String(week.count)))));
+  };
+
+  const paintThemeHistory = (entries) => {
+    const themes = { doux: 'Doux', scolaire: 'Couleurs vives', simple: 'Simple', contraste: 'Noir et blanc' };
+    const filters = { none: 'Aucun', blue: 'Bleu pâle', green: 'Vert doux', grey: 'Gris', beige: 'Beige' };
+    themeHistory.replaceChildren(...(entries.length ? entries.map((entry) => h('li', {},
+      h('time', { datetime: entry.at }, new Date(entry.at).toLocaleString('fr-FR')),
+      ' — ',
+      entry.kind === 'theme' ? `Thème : ${themes[entry.value] || entry.value}` : `Filtre : ${filters[entry.value] || entry.value}`))
+      : [h('li', {}, 'Aucun changement enregistré.')]));
   };
 
   const loadStats = async () => {
@@ -309,10 +321,11 @@ export function utteranceJournalScreen(nav) {
     try {
       await flushUtteranceLogs();
       if (!canAct() || token !== revision) return;
-      const [entries, cards, enabled] = await Promise.all([
+      const [entries, cards, enabled, displayHistory] = await Promise.all([
         db.getAllUtteranceLogs(),
         db.getAllCards(),
         getUtteranceJournalEnabled(),
+        Promise.resolve(readThemeHistory()),
       ]);
       if (!canAct() || token !== revision) return;
       if (settingToken === settingRevision) {
@@ -321,6 +334,7 @@ export function utteranceJournalScreen(nav) {
         enabledButton.textContent = journalEnabled ? 'Journal actif' : 'Journal en pause';
       }
       paintStats(calculateUtteranceStats(entries, { period, cards }));
+      paintThemeHistory(displayHistory);
       status.textContent = '';
     } catch {
       if (canAct() && token === revision) status.textContent = 'Journal indisponible pour le moment.';
@@ -354,6 +368,10 @@ export function utteranceJournalScreen(nav) {
         h('table', { class: 'utterance-table utterance-week-table' },
           h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Semaine du'), h('th', { scope: 'col' }, 'Messages enfant'))),
           weekRows))),
+    h('details', { class: 'utterance-history' },
+      h('summary', {}, 'Historique des thèmes et filtres'),
+      h('p', { class: 'note' }, 'Les 50 derniers choix, conservés seulement dans ce téléphone.'),
+      themeHistory),
     h('div', { class: 'utterance-section utterance-settings' },
       h('h3', {}, 'Réglages du journal'),
       enabledButton,

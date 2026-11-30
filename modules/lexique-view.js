@@ -146,7 +146,11 @@ export function lexiqueScreen(nav, self) {
     );
     categories.replaceChildren(
       ...[1, 2, 3, 4].map((palier) => stat(`Palier ${palier}`, `palier-${palier}`, stats.byPalier[palier])),
-      ...allCategories.map((category) => stat(categoryLabel(category.id), `category-${category.id}`, stats.byCategory[category.id] || 0)),
+      ...allCategories.map((category) => stat(h('b', { class: 'lexique-cat-label' },
+        h('i', { class: 'lexique-cat-dot', 'aria-hidden': 'true', style: {
+          '--cat': category.color,
+          '--cat-soft': category.colorSoft || '#8A8175',
+        } }), categoryLabel(category.id)), `category-${category.id}`, stats.byCategory[category.id] || 0)),
     );
     paintPlan(planLexiqueApplication({ words: LEXIQUE.words, cards, cols: nav.state.cols, revision: LEXIQUE.revision }), cards);
   };

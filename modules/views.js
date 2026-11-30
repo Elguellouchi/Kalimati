@@ -61,10 +61,10 @@ export function createViews(app) {
       const items = active.filter((c) => c.cat === cat.id);
       if (!items.length) return null;
       return h('div', { class: 'aac-print-cat' },
-        h('h3', { style: { color: cat.color } }, `${cat.emoji || ''} ${categoryName(cat, 'fr')}`.trim()),
+        h('h3', { style: { '--cat': cat.color, '--cat-soft': cat.colorSoft || '#8A8175' } }, `${cat.emoji || ''} ${categoryName(cat, 'fr')}`.trim()),
         h('div', { class: 'aac-print-grid' }, items.map((c) => {
           const gram = GRAMMAR[c.gram] || GRAMMAR.noun;
-          return h('div', { class: 'aac-print-card', style: { borderColor: gram.color } },
+          return h('div', { class: 'aac-print-card', style: { '--gram': gram.color, '--gram-soft': gram.colorSoft || '#8A8175' } },
             cardVisual(c),
             h('strong', {}, label(c, 'fr')),
             c.dr ? h('small', {}, c.dr) : null);
@@ -228,6 +228,7 @@ export function createViews(app) {
       h('span', { class: 'talk-cat-name' }, categoryName(category, state.lang)));
       tab.dataset.cat = category.id;
       tab.style.setProperty('--cat', category.color);
+      tab.style.setProperty('--cat-soft', category.colorSoft || '#8A8175');
       return tab;
     }));
     // v10.33 (pages par lieu) : un onglet de plus, à la fin des dossiers. Il ne change pas les cartes de base.
@@ -236,6 +237,7 @@ export function createViews(app) {
         onclick: () => { state.place = state.place ? null : 'pick'; renderView(); } },
       h('span', { class: 'talk-cat-emoji', 'aria-hidden': 'true' }, '📍'), h('span', { class: 'talk-cat-name' }, 'Lieux'));
       placeTab.style.setProperty('--cat', '#5E60CE');
+      placeTab.style.setProperty('--cat-soft', '#74B4AE');
       tabs.append(placeTab);
     }
     const activeCategory = allCategories.find((c) => c.id === state.cat) || allCategories[0];
@@ -244,7 +246,7 @@ export function createViews(app) {
       h('span', { class: 'talk-board-emoji', 'aria-hidden': 'true' }, activeCategory.emoji || CATEGORY_EMOJI[state.cat] || '💬'),
       h('h2', { class: 'talk-board-title' }, categoryName(activeCategory, state.lang)),
       h('span', { class: 'talk-board-count' }, `${boardCards.filter(visibleFor).length}`));
-    const grid = h('div', { class: `grid${exploring ? ' exploring' : ''}`, style: { '--cols': state.cols, '--cat-board': activeCategory.color } });
+    const grid = h('div', { class: `grid${exploring ? ' exploring' : ''}`, style: { '--cols': state.cols, '--cat-board': activeCategory.color, '--cat-soft': activeCategory.colorSoft || '#8A8175' } });
     const placeView = !state.parent && state.place ? placeBoardView(grid, tappable) : null;
     for (const card of placeView ? [] : boardCards) {
       const el = tappable(card);
@@ -336,7 +338,7 @@ export function createViews(app) {
     personnes: '👨‍👩‍👧', besoins: '🆘', emotions: '😊', decrire: '🎨', lieux: '📍',
   };
 
-  const legend = () => h('div', { class: 'legend' }, Object.values(GRAMMAR).map((g) => h('span', {}, h('i', { style: { background: g.color } }), g.label)));
+  const legend = () => h('div', { class: 'legend' }, Object.values(GRAMMAR).map((g) => h('span', {}, h('i', { style: { '--gram-soft': g.colorSoft || '#8A8175', background: g.color } }), g.label)));
 
   async function saveCards(changed) {
     // v10.10 : chaque carte modifiée porte sa date. La synchro ne remplace plus une

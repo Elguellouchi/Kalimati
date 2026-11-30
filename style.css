@@ -28,6 +28,7 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
+html.theme-pending body { visibility: hidden; }
 body {
   background: var(--bg); color: var(--text);
   font-family: "Nunito Sans", "Atkinson Hyperlegible Next", "Noto Sans Tifinagh", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -861,9 +862,9 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 /* Planche d'impression CAA (PictoTEA style) */
 .aac-print-sheet { padding: 12px; }
 .aac-print-cat { margin-bottom: 14px; break-inside: avoid; }
-.aac-print-cat h3 { margin: 0 0 6px; font-size: 15px; border-bottom: 2px solid currentColor; padding-bottom: 2px; }
+.aac-print-cat h3 { margin: 0 0 6px; font-size: 15px; color: var(--cat, var(--text)); border-bottom: 2px solid currentColor; padding-bottom: 2px; }
 .aac-print-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.aac-print-card { border: 3px solid #999; border-radius: 10px; padding: 6px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; background: #fff; break-inside: avoid; }
+.aac-print-card { border: 3px solid var(--gram, #999); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; background: #fff; break-inside: avoid; }
 .aac-print-card .visual { --vs: 48px; width: 48px; height: 48px; }
 .aac-print-card strong { font-size: 12px; line-height: 1.15; }
 .aac-print-card small { font-size: 10px; color: #555; }
@@ -2173,6 +2174,163 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="contraste"] .auto-next-confetti { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="contraste"]) .auto-next { background: linear-gradient(135deg, #3A3320 0%, #1F3A2A 50%, #1E2F40 100%); } }
 
+
+/* ============================================================
+   v10.55 — Thème Doux : neutres mats, repères de couleur discrets,
+   aucune animation vive. Les couleurs vives restent disponibles.
+   ============================================================ */
+:root[data-theme="doux"] {
+  color-scheme: light;
+  --bg: #F4F1EA;
+  --surface: #FAF8F3;
+  --surface-low: #F4F1EA;
+  --surface-mid: #E7E9E2;
+  --surface-high: #FAF8F3;
+  --text: #2F2A25;
+  --muted: #5B544A;
+  --line: #D8D1C5;
+  --brand: #4F6258;
+  --brand-dark: #3F5349;
+  --soft: #E7E9E2;
+  --danger: #6F5C48;
+  --plus: #4F6258;
+  --minus: #6F5C48;
+  --accent: #C9B273;
+  --tertiary: #7CA8C0;
+  --neutral: #5B544A;
+  --cream: #FAF8F3;
+  --terracotta: #C7996C;
+  --ochre: #665846;
+  --warning-ochre: #665846;
+  --pastel-verb: #E2EBE3;
+  --pastel-social: #EADDE0;
+  --pastel-noun: #E1ECF3;
+  --pastel-place: #E7E9E2;
+  --card: #FAF8F3;
+  --accent-soft: #E2EBE3;
+  --tile-shadow: 0 2px 4px rgb(47 42 37 / .08);
+  --tile-shadow-pressed: 0 1px 2px rgb(47 42 37 / .08);
+  --modal-shadow: 0 2px 4px rgb(47 42 37 / .12);
+  --doux-yellow: #EDE4C9;
+  --doux-blue: #E1ECF3;
+  --doux-green: #E2EBE3;
+  --doux-pink: #EADDE0;
+  --doux-lilac: #E4DFE9;
+  --doux-orange: #EDE2D2;
+}
+:root[data-theme="doux"] body { background: var(--bg); color: var(--text); }
+:root[data-theme="doux"] :is(.view, .screen, .talk-board, .home, .print-area) { background: var(--bg); color: var(--text); }
+:root[data-theme="doux"] :is(.card-box, .home-hello, .home-tile, .home-lang, .home-adult, .utterance-panel, .section-tile, .friend-banner, .big-card, .reminder, .choice, .toilet, .lock, .nour-says, dialog, .admin-summary-card) {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--line);
+  box-shadow: none;
+}
+:root[data-theme="doux"] :is(.note, small, .home-tile small, .home-hello-text small) { color: var(--muted); }
+:root[data-theme="doux"] :is(.home-tile strong, .home-hello-text strong, .friend-speech, .friend-sub, .section-tile span) { color: var(--text); }
+:root[data-theme="doux"] :is(.tile-talk, .tile-play, .tile-day, .tile-feel, .tile-clinic) { background: var(--surface); border-color: var(--line); transform: none; }
+:root[data-theme="doux"] :is(.tile-talk, .tile-day) { border-top: 5px solid #C9B273; }
+:root[data-theme="doux"] :is(.tile-play, .tile-feel, .tile-clinic) { border-top: 5px solid #80B382; }
+:root[data-theme="doux"] :is(.home-hello, .space-btn, .tab, .talk-cat, .btn, .seg button, .strip, .strip-btn, .rail-chip, .ask-pill, .calm-btn, .reminder, .choice) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:root[data-theme="doux"] .spaces { background: var(--bg); border-top-color: var(--line); }
+:root[data-theme="doux"] :is(.space-btn.active, .btn.primary, .seg button.active, .seg button[aria-pressed="true"], .strip-btn.play) {
+  background: var(--soft) !important;
+  color: var(--text) !important;
+  border-color: var(--brand) !important;
+}
+:root[data-theme="doux"] .talk-cat { border-color: var(--line); background: var(--surface); color: var(--text); transform: none; }
+:root[data-theme="doux"] .talk-cat:not(.active) { --cat: var(--line); border-color: var(--line); background: var(--surface); color: var(--text); }
+:root[data-theme="doux"] .talk-cat[data-cat="lieux"] { --cat-soft: #74B4AE; }
+:root[data-theme="doux"] .tab:not(.active) { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: none; }
+:root[data-theme="doux"] .tab.active { background: var(--soft); border-color: var(--brand); color: var(--text); background-image: none; box-shadow: none; }
+:root[data-theme="doux"] .talk-cat.active { --cat: var(--cat-soft); background: var(--cat-soft); border-color: var(--cat-soft); color: var(--text); transform: none; box-shadow: none; }
+:root[data-theme="doux"] .talk-cat.active .talk-cat-name { background: transparent; color: var(--text); }
+:root[data-theme="doux"] #btn-clear { background: var(--surface); color: var(--danger); border-color: var(--line); }
+:root[data-theme="doux"] #btn-clear.holding::after { background: rgb(122 102 80 / .12); }
+:root[data-theme="doux"] .card { background: var(--surface); border-color: var(--gram-soft, #8A8175); box-shadow: none; }
+:root[data-theme="doux"] :is(.card:focus-visible, .card.scan-active, .wiggle-soft) { outline: 3px solid var(--brand) !important; outline-offset: 2px !important; box-shadow: none !important; }
+:root[data-theme="doux"] :is(.strip-btn.play, .strip-btn.play:active) { box-shadow: none; }
+:root[data-theme="doux"] .card::before { background: var(--cat-soft, transparent); }
+:root[data-theme="doux"] .card :is(.label, .card-label, .word) { color: var(--text); }
+:root[data-theme="doux"] .grid { --cat-board: var(--cat-soft, #C9B273); }
+:root[data-theme="doux"] .talk > .grid { box-shadow: inset 0 0 0 3px var(--cat-soft, var(--line)); }
+:root[data-theme="doux"] :is(.talk-start .card.starter, .aac-print-card, .keyring-card, .keyring-badge) { background: var(--surface) !important; border-color: var(--gram-soft, #8A8175); box-shadow: none; }
+:root[data-theme="doux"] .aac-print-cat h3 { color: var(--text) !important; border-bottom-color: var(--cat-soft, var(--line)) !important; }
+:root[data-theme="doux"] .keyring-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3mm; border-radius: 4mm 4mm 0 0; background: var(--cat-soft, #8A8175); }
+:root[data-theme="doux"] .legend i { background: var(--gram-soft, #8A8175) !important; }
+:root[data-theme="doux"] :is(.place-head, .card.place-tile, .place-picker) { --place-soft: #74B4AE; border-color: var(--place-soft); box-shadow: none; }
+:root[data-theme="doux"] .place-head { background: var(--surface); color: var(--text); }
+:root[data-theme="doux"] :is(.category-chip, .cat-badge, .lex-cat, .lexique-category) { color: var(--muted); border-color: var(--line); background: var(--surface); }
+:root[data-theme="doux"] :is(.talk-rail, .rail-chip) { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: none; }
+:root[data-theme="doux"] :is(.auto-next, .auto-next-btn, .calm-field, .garden, .cab-hero) { background: var(--surface) !important; border-color: var(--line); box-shadow: none; }
+:root[data-theme="doux"] :is(.calm-bubble, .balloon, .tt-disc, .bubble-fill, .latency-bar span) { background: var(--doux-blue) !important; box-shadow: none; }
+:root[data-theme="doux"] .auto-next-confetti { display: none; }
+:root[data-theme="doux"] :is(.screen-head h2, .screen > h2) { background: none; color: var(--text); border-bottom-color: var(--line); }
+:root[data-theme="doux"] :is(.home-tile, .home-hello, .card-box, .btn, .tab, .talk-cat, .rail-chip)::before,
+:root[data-theme="doux"] :is(.home-tile, .home-hero, .cab-hero)::after { content: none; }
+:root[data-theme="doux"] :is(.tile-talk, .tile-play, .tile-day, .tile-feel, .tile-clinic, .home-hello, .home-lang, .home-adult, .card-box, .admin-summary-card, .cab-hero, .talk-start .card.starter, .calm-field, .garden, .auto-next, .scene, .scene-card, .balloon, .calm-bubble, .tt-disc, .bubble-fill, .latency-bar span, .tab.active) {
+  background-image: none !important;
+}
+:root[data-theme="doux"] :is(.error, .error-text, .danger, .warning, .invalid, [role="alert"]) { color: var(--danger) !important; background: var(--doux-orange) !important; border-color: var(--danger) !important; }
+:root[data-theme="doux"] :is(.visual.buddy, .visual > img.visual-picto, .sched-check, .photo-btn, .star-bar, .garden-btn, .clinic-canvas-wrap, .qr-wrap, .magic-url, .key-code) { background: var(--surface); }
+:root[data-theme="doux"] :is(.visual.buddy, .photo-btn, .star-bar, .garden-btn, .garden-btn:active, .skip-link, .clinic-tile, .clinic-life, .cab-patient, .invite-result-card.highlight, .wizard-dialog, .kid-modal, .echo-cue, .search-flash) { box-shadow: none; }
+:root[data-theme="doux"] .garden-btn { background: var(--soft); color: var(--brand); }
+:root[data-theme="doux"] :is(.garden-ico, .garden-num) { color: var(--brand); }
+:root[data-theme="doux"] .kid-star { color: var(--muted); opacity: 1; }
+:root[data-theme="doux"] .kid-star.on { color: #8A5A00; }
+:root[data-theme="doux"] .sched-check { color: var(--muted); border-color: var(--line); }
+:root[data-theme="doux"] .sched-row.done .sched-check { background: var(--brand); border-color: var(--brand); color: var(--surface); }
+:root[data-theme="doux"] .sched-row.current { border-color: var(--brand); outline: 3px solid var(--brand); outline-offset: -3px; box-shadow: none; }
+:root[data-theme="doux"] body .caregiver-tip { background: var(--surface); color: var(--text); border-color: var(--line); }
+:root[data-theme="doux"] :is(.toilet, .social-card, .pecs-hand) { border-color: var(--terracotta); }
+:root[data-theme="doux"] .flamingo-count { color: var(--terracotta); }
+:root[data-theme="doux"] :is(.btn.danger, .backup-age.late, .magnet.vowel, .status-pill.pending, .chip-annulled, .key-code, .chip-surprise) { color: var(--danger); }
+:root[data-theme="doux"] .btn.danger { background: var(--danger); color: var(--surface); border-color: var(--danger); }
+:root[data-theme="doux"] .magnet.vowel { border-color: var(--danger); }
+:root[data-theme="doux"] .rate-minus { background: var(--doux-orange); color: var(--danger); border-color: var(--danger); }
+:root[data-theme="doux"] .status-pill.pending { background: var(--doux-yellow); }
+:root[data-theme="doux"] .chip-annulled { background: var(--doux-orange); }
+:root[data-theme="doux"] .chip-surprise { background: var(--doux-orange); }
+:root[data-theme="doux"] .mask-mouth { background: var(--danger); }
+:root[data-theme="doux"] .sched-row.annulled { background: var(--doux-orange); border-color: var(--line); }
+:root[data-theme="doux"] .sched-row.annulled .sched-label { color: var(--muted); text-decoration-color: var(--danger); }
+:root[data-theme="doux"] .sched-row.annulled .sched-check { background: var(--surface); border-color: var(--danger); color: var(--danger); }
+:root[data-theme="doux"] :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; box-shadow: none; }
+:root[data-theme="doux"] :is(input, select, textarea) { background: var(--surface); color: var(--text); border-color: var(--line); }
+:root[data-theme="doux"] :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+:root[data-theme="doux"] .doux-notice { background: var(--doux-blue); border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
+:root[data-theme="doux"] .doux-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+:root[data-theme="doux"] .utterance-history { margin-top: 12px; }
+:root[data-theme="doux"] .utterance-history-list { margin: 0; padding-inline-start: 20px; overflow-wrap: anywhere; }
+:root[data-theme="doux"] .reading-filter {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  opacity: 0.12;
+  pointer-events: none;
+  background: transparent;
+}
+:root[data-theme="doux"][data-reading-filter="blue"] .reading-filter { background: #E1ECF3; }
+:root[data-theme="doux"][data-reading-filter="green"] .reading-filter { background: #E2EBE3; }
+:root[data-theme="doux"][data-reading-filter="grey"] .reading-filter { background: #E1E1E1; }
+:root[data-theme="doux"][data-reading-filter="beige"] .reading-filter { background: #EDE2D2; }
+.reading-filter[hidden] { display: none; }
+:root[data-theme="doux"] *, :root[data-theme="doux"] *::before, :root[data-theme="doux"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media print {
+  .reading-filter { display: none; }
+}
+
+.lexique-cat-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.lexique-cat-dot { display: inline-block; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--cat, #8A8175); }
+:root[data-theme="doux"] .lexique-cat-dot { background: var(--cat-soft, #8A8175); }
 
 /* ============================================================
    v10.25 — Thèmes : « Cahier d'école » (par défaut), « Simple », « Noir et blanc ».

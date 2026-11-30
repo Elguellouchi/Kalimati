@@ -126,6 +126,25 @@ function hasReason(result, reason) {
   console.log('test-lexique 3 en-tete : OK');
 }
 
+// 3b. Catégories : couleur Doux facultative, sans casser le format historique.
+{
+  const categoryOptions = { baseCategories: CATEGORIES, forbiddenNames: [], today: TODAY };
+  const oldFormat = validateCategoriesCsv(`${CATEGORY_HEADER}\nfixture;Fixture;Fixture;فيxtures;🙂;#112233\n`, categoryOptions);
+  assert.deepEqual(oldFormat.errors, []);
+  assert.equal(oldFormat.categories[0].colorSoft, '');
+  const softFormat = validateCategoriesCsv(`${CATEGORY_HEADER};colorSoft\nfixture;Fixture;Fixture;فيxtures;🙂;#112233;#AABBCC\n`, categoryOptions);
+  assert.deepEqual(softFormat.errors, []);
+  assert.equal(softFormat.categories[0].colorSoft, '#AABBCC');
+  const emptySoft = validateCategoriesCsv(`${CATEGORY_HEADER};colorSoft\nfixture;Fixture;Fixture;فيxtures;🙂;#112233;\n`, categoryOptions);
+  assert.deepEqual(emptySoft.errors, []);
+  const invalidSoft = validateCategoriesCsv(`${CATEGORY_HEADER};colorSoft\nfixture;Fixture;Fixture;فيxtures;🙂;#112233;rouge\n`, categoryOptions);
+  assert.ok(hasReason(invalidSoft, 'couleur_invalide'));
+  const data = buildLexiqueData({ categories: softFormat.categories, words: [] });
+  assert.equal(data.categories[0].colorSoft, '#AABBCC');
+  assert.notEqual(canonicalRevision(softFormat.categories, []), canonicalRevision([{ ...softFormat.categories[0], colorSoft: '#DDCCBB' }], []));
+  console.log('test-lexique 3b categories Doux : OK');
+}
+
 // 4. Champs : identité, énumérations, textes, date et emoji.
 {
   assert.ok(hasReason(validate([fixtureWord({ wordId: 'fixture' })]), 'wordId_invalide'));

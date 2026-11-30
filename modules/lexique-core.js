@@ -163,7 +163,7 @@ function headerErrors(header, required, optional = [], order = [...required, ...
 
 export function validateCategoriesCsv(text, { baseCategories = [], forbiddenNames = [], today = new Date().toISOString().slice(0, 10) } = {}) {
   const parsed = parseCsv(text);
-  const errors = [...parsed.errors, ...headerErrors(parsed.header, CATEGORY_COLUMNS)];
+  const errors = [...parsed.errors, ...headerErrors(parsed.header, CATEGORY_COLUMNS, ['colorSoft'])];
   for (const row of parsed.rows) {
     if (row.cells.length !== parsed.header.length) errors.push(failure(row.line, '', 'nombre_cellules_incorrect', parsed.header.length + 1));
   }
@@ -189,9 +189,10 @@ export function validateCategoriesCsv(text, { baseCategories = [], forbiddenName
     if (!validEmoji(values.emoji || '')) errors.push(failure(row.line, 'emoji', 'emoji_invalide', parsed.header.indexOf('emoji') + 1));
     if ((values.emoji || '').length > 32) errors.push(failure(row.line, 'emoji', 'emoji_trop_long', parsed.header.indexOf('emoji') + 1));
     if (!/^#[0-9a-f]{6}$/i.test(values.color || '')) errors.push(failure(row.line, 'color', 'couleur_invalide', parsed.header.indexOf('color') + 1));
+    if (values.colorSoft && !/^#[0-9a-f]{6}$/i.test(values.colorSoft)) errors.push(failure(row.line, 'colorSoft', 'couleur_invalide', parsed.header.indexOf('colorSoft') + 1));
     categories.push({
       id: values.id || '', fr: values.fr || '', dr: values.dr || '', ar: values.ar || '',
-      emoji: values.emoji || '', color: values.color || '', base: baseIds.has(values.id),
+      emoji: values.emoji || '', color: values.color || '', colorSoft: values.colorSoft || '', base: baseIds.has(values.id),
     });
   }
   return { categories, errors };
@@ -697,7 +698,7 @@ function sha256(text) {
 }
 
 function canonicalCategory(category) {
-  return { id: category.id, fr: category.fr, dr: category.dr, ar: category.ar, emoji: category.emoji, color: category.color };
+  return { id: category.id, fr: category.fr, dr: category.dr, ar: category.ar, emoji: category.emoji, color: category.color, colorSoft: category.colorSoft || '' };
 }
 
 function canonicalWord(word) {

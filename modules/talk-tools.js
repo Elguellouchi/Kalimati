@@ -2,6 +2,7 @@
 // Code déplacé tel quel depuis app.js (v10.42, Lot 4.1) : aucun comportement ne change.
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 import * as db from '../db.js';
+import { GRAMMAR } from '../data.js';
 import { resizePhoto } from '../media.js';
 import { sayCard, speak, stopSpeaking, unlockAudio } from '../speech.js';
 import { firstName } from './aba.js';
@@ -56,15 +57,22 @@ export function createTalkTools(app) {
     const cards = keyringItems(setId).slice(0, 24);
     if (!cards.length) return;
     const name = /^(mon enfant|l’enfant|l'enfant)$/i.test(String(firstName() || '').trim()) ? '' : firstName();
-    const badge = h('div', { class: 'keyring-card keyring-badge' }, h('span', { class: 'keyring-hole', 'aria-hidden': 'true' }),
+    const badge = h('div', { class: 'keyring-card keyring-badge', style: { '--cat-soft': '#D8D1C5', '--gram-soft': '#8A8175' } }, h('span', { class: 'keyring-hole', 'aria-hidden': 'true' }),
       h('strong', {}, name ? `Je m’appelle ${name}` : 'Bonjour'), h('small', {}, 'Je parle avec des images. Montrez-moi les cartes, attendez ma réponse.'));
     const area = h('div', { class: 'print-area' },
       h('div', { class: 'print-sheet keyring-sheet' },
         h('h1', {}, `Porte-clés de communication · ${title}`),
         h('p', { class: 'note' }, 'Découpez, plastifiez, percez le rond et accrochez à un anneau.'),
-        h('div', { class: 'keyring-grid' }, badge, ...cards.map((c) => h('div', { class: 'keyring-card' }, h('span', { class: 'keyring-hole', 'aria-hidden': 'true' }),
+        h('div', { class: 'keyring-grid' }, badge, ...cards.map((c) => {
+          const category = allCategories.find((entry) => entry.id === c.cat);
+          const grammar = GRAMMAR[c.gram];
+          return h('div', { class: 'keyring-card', style: {
+            '--cat-soft': category?.colorSoft || '#8A8175',
+            '--gram-soft': grammar?.colorSoft || '#8A8175',
+          } }, h('span', { class: 'keyring-hole', 'aria-hidden': 'true' }),
           c.extra ? h('span', { class: 'keyring-emoji' }, c.emoji) : cardVisual(c),
-          h('strong', {}, label(c, 'fr')), c.dr && !c.extra ? h('small', {}, c.dr) : null)))));
+          h('strong', {}, label(c, 'fr')), c.dr && !c.extra ? h('small', {}, c.dr) : null);
+        }))));
     document.body.append(area);
     const cleanup = () => { area.remove(); window.removeEventListener('afterprint', cleanup); };
     window.addEventListener('afterprint', cleanup);
@@ -87,6 +95,7 @@ export function createTalkTools(app) {
     grid.classList.add('place-grid');
     if (state.place === 'pick') {
       grid.style.setProperty('--cat-board', '#5E60CE');
+      grid.style.setProperty('--cat-soft', '#74B4AE');
       for (const board of allPlaceBoards()) {
         grid.append(h('button', { type: 'button', class: 'card place-tile', 'aria-label': board.title,
           onclick: () => { state.place = board.id; stopSpeaking(); speak(board.title, { lang: 'fr' }); renderView(); } },

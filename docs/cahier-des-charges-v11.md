@@ -351,6 +351,102 @@ Un tableau CSV (UTF-8, séparateur `;`), une ligne par mot, nommé `lexique/lexi
 
 ---
 
+## 13 bis. Lot 9 — Couleurs apaisantes (ajout du 28/11/2026)
+
+**But :** rendre Kalimati plus reposant pour les yeux d'un enfant autiste hypersensible. On baisse l'éclat des couleurs, sans changer leur sens, et sans rien déplacer. Le parent garde le choix, car certains enfants cherchent au contraire les couleurs vives. Durée estimée : 2 à 3 jours.
+
+**Position du lot :** à faire juste après la fin du Lot 4, avant le Lot 5. Aucune montée de base IndexedDB ; `DB_VERSION` reste à 12.
+
+### Ce que disent les sources (résumé fourni par Aziz, 28/11)
+
+| Idée | Ce qu'on en retient pour Kalimati | Solidité |
+|---|---|---|
+| Couleurs peu saturées, tons « rabattus » | Baisser la saturation et l'éclat des grandes surfaces | Bonne (plusieurs études et guides d'aménagement) |
+| Verts doux, beiges, bruns souvent préférés ; jaune vif souvent rejeté | Pas de jaune pur ni de fluo sur de grandes surfaces | Moyenne (Grandgeorge et Masataka 2016, petit échantillon) |
+| Rouge et orange vifs = plus d'alerte | Aucun rouge dans « Doux » ; orange vif écarté des grandes surfaces | Moyenne |
+| Zonage par couleur (bandes, encadrements) | Une couleur fixe par catégorie, en bande ou en bord, pas en fond plein | Bonne pour l'orientation (Mostafa, ASPECTSS) |
+| Blanc cassé plutôt que blanc pur ; finition mate | Pas de `#FFFFFF` en grande surface ; pas de reflets, dégradés brillants ni ombres fortes | Bonne (guides d'aménagement) |
+| Filtres colorés individuels (bleu, vert) | Filtre de lecture facultatif, éteint par défaut | Faible à moyenne (Ludlow, Wilkins, Heaton 2006-2012 ; résultats variables) |
+| Hyposensibilité : certains enfants cherchent le vif | Garder un thème « couleurs vives » au choix du parent | Bonne (le spectre est varié) |
+| Biométrie par capteurs et IA (2026) | **Hors périmètre.** Remplacé par une observation simple du parent | Source non vérifiée par Claude |
+
+Règle d'écriture : l'application ne dit jamais « prouvé » ni « validé médicalement ». Texte autorisé : « Couleurs douces. À ajuster selon votre enfant. »
+
+### Couleurs retenues
+
+La clé de couleurs grammaticale (Fitzgerald) reste la même **par teinte** : personnes = jaune, verbes = vert, noms = orange, adjectifs = bleu, social = rose. L'enfant garde donc ses repères. Seuls l'éclat et la saturation baissent.
+
+| Rôle | Couleur actuelle | Couleur « Doux » |
+|---|---|---|
+| Personnes (jaune) | `#FBC02D` | `#C9B173` |
+| Verbes (vert) | `#43A047` | `#80B382` |
+| Noms (orange) | `#F57C00` | `#C7996C` |
+| Adjectifs (bleu) | `#0288D1` | `#7CA8C0` |
+| Social (rose) | `#E91E63` | `#BD899B` |
+
+| Catégorie | Couleur actuelle | `colorSoft` « Doux » |
+|---|---|---|
+| Essentiel | `#F4B400` | `#C9B273` |
+| Manger | `#F57C00` | `#C7996C` |
+| Boire | `#0288D1` | `#7CA8C0` |
+| Jouer | `#43A047` | `#80B382` |
+| Actions | `#2E7D32` | `#6BB36E` |
+| Personnes | `#FBC02D` | `#C9B173` |
+| Besoins | `#8E24AA` | `#B388BF` |
+| Émotions | `#E91E63` | `#BD899B` |
+| Décrire | `#1565C0` | `#7C9CC0` |
+| Lieux | `#00897B` | `#74B4AE` |
+
+| Neutre « Doux » | Valeur |
+|---|---|
+| Fond de page | `#F4F1EA` |
+| Surface des cartes | `#FAF8F3` |
+| Texte principal | `#2F2A25` |
+| Texte secondaire | `#5B544A` |
+
+### Exigences
+
+| N° | Exigence |
+|---|---|
+| L9-01 | Nouveau thème `html[data-theme="doux"]`, à côté des thèmes existants (`scolaire`, `simple`, `contraste`). Choix dans Progrès > « 🎨 Thème et texte », libellé « Doux (couleurs calmes) ». |
+| L9-02 | Dans ce thème : saturation HSL de 45 % au plus pour toute surface de plus de 48 × 48 px ; 60 % au plus pour les petites touches (bords, pastilles, focus). Aucun jaune pur (`#FFFF00` à `#FFD600`), aucun fluo, aucun `#FFFFFF` en grande surface. |
+| L9-03 | Clé grammaticale gardée par teinte. Les couleurs « Doux » vivent dans `data.js` à côté des actuelles (`color` et `colorSoft`), sans remplacer les actuelles. |
+| L9-04 | **Zonage** : dans « Doux », la couleur de catégorie s'affiche en bande ou en bord (4 à 6 px) et sur l'onglet de catégorie, pas en fond plein de carte. Seul l'onglet actif est coloré ; les inactifs restent neutres. La même catégorie a la même couleur partout (Parler, porte-clés, impression, Lexique). |
+| L9-05 | **Mat** : dans « Doux », pas de dégradé brillant, pas de reflet, ombres très légères seulement (flou de 4 px au plus, opacité de 12 % au plus). Confettis et animations vives éteints. `prefers-reduced-motion` reste respecté. |
+| L9-06 | **Peu de couleurs** : un écran de l'espace Parler montre au plus 6 teintes différentes, en plus des neutres (blanc cassé, gris, beige, brun). |
+| L9-07 | **Aucun rouge dans « Doux »**, sur les grandes comme sur les petites surfaces. Les orangés restent doux et mates ; aucun rouge vif n'est ajouté. |
+| L9-08 | **Filtre de lecture** facultatif (réglage parent) : Aucun (par défaut), Bleu pâle, Vert doux, Gris, Beige. Calque transparent à exactement 12 % d'opacité au-dessus de l'écran, qui ne bloque aucun toucher (`pointer-events: none`), est masqué à l'impression et porte `aria-hidden="true"`. Il ne modifie jamais une photo, une carte ni une donnée enregistrée. |
+| L9-09 | **Couleurs vives gardées** : le thème actuel reste disponible, renommé « Couleurs vives (pour l'enfant qui cherche les couleurs) ». Rien n'est supprimé. |
+| L9-10 | **Valeur par défaut** : téléphone neuf → « Doux ». Téléphone déjà installé → le thème actuel ne change pas. Une clé `kalimati-*` autre que le thème, y compris `kalimati-pb-open`, `kalimati-rewards-v1`, `kalimati-children` et les clés physiques `essai-kalimati-*`, indique une installation. Après détection complète des enregistrements IndexedDB, un téléphone installé sans thème reçoit « scolaire », sans historique et sans jamais afficher « Doux ». En cas de détection indisponible, repli sur « scolaire ». Une fois, en mode parent, un message : « Nouveau : thème Doux, plus calme pour les yeux. Essayer ? » avec « Essayer » et « Plus tard ». |
+| L9-11 | **Observation individuelle** : à chaque changement réel de thème ou de filtre par le parent, enregistrer localement la date et le choix (`themeHistory`, réglage local, 50 entrées au plus). La page « Mots dits » (Lot 4) affiche ces dates sous le graphique, pour comparer avant et après. Aucun capteur, aucune caméra, aucune IA, aucun envoi. « Plus tard » et les décisions automatiques de démarrage ne créent aucune entrée. |
+| L9-12 | **Lisibilité** : contraste du texte de 4,5:1 au moins (WCAG AA) dans « Doux ». Étendre `tools/test-theme.mjs` à ce thème. |
+| L9-13 | Le changement de thème ou de filtre ne bouge aucune carte, ne touche aucune photo, aucune voix, aucun `hidden`, aucune position. |
+| L9-14 | Le thème, le filtre, le marqueur de notice et l'historique sont des réglages de ce téléphone. Ils ne vont ni dans la synchro Supabase, ni dans la sauvegarde. |
+
+### Critères d'acceptation
+
+- Sur iPhone (D1) et Android (D3), le thème « Doux » s'applique à Accueil, Parler, Jeux, Ma journée, Émotions et Progrès, sans défilement horizontal à 390 px.
+- `tools/test-theme.mjs` : 0 texte sous 4,5:1 dans « Doux » ; 0 grande surface au-dessus de 45 % de saturation ; 0 jaune pur ; 0 `#FFFFFF` en grande surface ; 0 rouge.
+- Un téléphone en v10.45 mis à jour garde son thème, ses cartes, ses photos, ses voix et ses places ; sans thème, il reste en « scolaire » dès le premier affichage.
+- Un téléphone neuf démarre en « Doux ».
+- Le filtre de lecture ne bloque aucun toucher (test E2E : toucher une carte avec chaque filtre).
+- `tools/test-privacy-network.mjs` toujours vert.
+
+### Fichiers concernés
+
+| Fichiers existants à modifier | Fichiers à créer |
+|---|---|
+| `style.css`, `data.js`, `modules/about.js`, `theme-boot.js`, `modules/storage.js`, `db.js`, `app.js`, `modules/views.js`, `modules/talk-tools.js`, `modules/lexique-core.js`, `modules/lexique-view.js`, `modules/utterance-journal.js`, `tools/test-theme.mjs`, `tools/test-storage.mjs`, `tools/e2e/support.mjs`, `sw.js`, `index.html`, `modules/version.js`, `package.json`, `package-lock.json` | `modules/reading-filter.js`, `modules/theme-history.js`, `tools/test-display-settings.mjs`, `tools/e2e/theme-doux.spec.mjs` |
+
+### Hors périmètre de ce lot
+
+- Mesure biométrique, capteur, caméra, analyse par IA de la préférence de couleur.
+- Changement de l'ordre, de la taille ou de la place des cartes.
+- Recoloration des photos ou des illustrations.
+- Toute phrase médicale du type « réduit l'anxiété » dans l'application.
+
+---
+
 ## 14. Décisions par défaut (si personne ne répond)
 
 | Question | Décision par défaut |
@@ -414,6 +510,7 @@ Un tableau CSV (UTF-8, séparateur `;`), une ligne par mot, nommé `lexique/lexi
 | 2 | `db.js`, `modules/grid-layout.js`, `modules/backup-ui.js`, `modules/drag.js`, `backup.js`, `modules/cloud-sync.js`, `modules/core-vocabulary-plan.js` | `modules/motor-plan.js`, `tools/test-motor-plan.mjs` |
 | 3 | `data.js`, `modules/card-migration.js`, `modules/views.js` | `lexique/lexique-exemple.csv`, `lexique/categories.csv`, `tools/import-lexique.mjs`, `modules/lexique-data.js`, `modules/lexique-view.js`, `tools/test-lexique.mjs`, `tools/prenoms-interdits.txt` |
 | 4 | `db.js`, `modules/aac-plus.js`, `modules/strip-controller.js`, `backup.js` | `modules/utterance-log.js`, `modules/words-report.js`, `tools/test-utterance-log.mjs` |
+| 9 | `style.css`, `data.js`, `modules/about.js`, `theme-boot.js`, `modules/storage.js`, `db.js`, `app.js`, `modules/views.js`, `modules/talk-tools.js`, `modules/lexique-core.js`, `modules/lexique-view.js`, `modules/utterance-journal.js`, `tools/test-theme.mjs`, `tools/test-storage.mjs`, `tools/e2e/support.mjs`, `sw.js`, `index.html`, `modules/version.js`, `package.json`, `package-lock.json` | `modules/reading-filter.js`, `modules/theme-history.js`, `tools/test-display-settings.mjs`, `tools/e2e/theme-doux.spec.mjs` |
 | 5 | `db.js` | `modules/measure-session.js`, `tools/test-measure-session.mjs` |
 | 6 | `style.css` | `modules/print-grid.js`, `tools/e2e/print.spec.mjs` |
 | 7 | `modules/views.js` | `contenu/mot-semaine.json`, `modules/word-of-week.js`, `tools/test-word-of-week.mjs` |

@@ -18,6 +18,17 @@
     getItem(nom) {
       try { const s = store(); return s ? s.getItem(storageKey(nom)) : null; } catch { return null; }
     },
+    hasInstallationKey() {
+      try {
+        const s = store();
+        if (!s || typeof s.key !== 'function') return false;
+        for (let index = 0; index < s.length; index += 1) {
+          const key = s.key(index);
+          if (/^(?:essai-)?kalimati-/.test(key || '') && key !== 'kalimati-theme' && key !== 'essai-kalimati-theme') return true;
+        }
+        return false;
+      } catch { return false; }
+    },
     setItem(nom, valeur) {
       try { const s = store(); if (!s) return false; s.setItem(storageKey(nom), String(valeur)); return true; } catch { return false; }
     },

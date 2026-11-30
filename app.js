@@ -63,6 +63,7 @@ import { allCategories, cardPassesReviewFilter } from './modules/lexique-rules.j
 import { lexiconBadge } from './modules/lexique-view.js';
 import { initLexiqueSettings } from './modules/lexique-init.js';
 import { setEmojiSkinTone } from './modules/emoji-skin-tone.js';
+import { initReadingFilter } from './modules/reading-filter.js';
 
 // Lot 1, L1-04 : départ du chronomètre au tout début du script (les imports ES sont déjà chargés ici).
 markStartupStart();
@@ -139,6 +140,8 @@ function cardElement(card, { small = false, lang = state.lang, className = '' } 
   button.dataset.cardId = card.id;
   button.style.setProperty('--gram', gram.color);
   button.style.setProperty('--cat', category ? category.color : '#999');
+  button.style.setProperty('--gram-soft', gram.colorSoft || '#8A8175');
+  button.style.setProperty('--cat-soft', category?.colorSoft || '#8A8175');
   if (state.parent && !small) {
     if (card.lexicon?.owned) button.append(lexiconBadge(card));
     const needsPhoto = card.cat === 'personnes' && !card.photo && !button.querySelector('.has-photo');
@@ -513,6 +516,8 @@ function withinStartupBudget(promise, ms) {
 }
 
 async function loadInitialState() {
+  await globalThis.KalimatiThemeBoot.resolve(db);
+  initReadingFilter();
   const lexiqueSettings = await initLexiqueSettings({ db, localStorage, rawChildren: globalThis.KalimatiStorage.getItem('kalimati-children') });
   state.onlyReviewed = lexiqueSettings.onlyReviewed;
   state.emojiSkinTone = lexiqueSettings.emojiSkinTone;
