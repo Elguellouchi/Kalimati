@@ -1,0 +1,19 @@
+[
+  {
+    "wordId": "c-base-encore",
+    "titre": "Encore",
+    "pourquoi": "Un mot court et très utile : il permet de demander la suite d’un jeu, d’un câlin ou d’une chanson.",
+    "jeux": [
+      "Faites rouler un ballon. Chaque fois que l’enfant le renvoie, dites « Encore ! » et montrez la carte.",
+      "Chantez une comptine connue, puis arrêtez-vous. Attendez un peu et montrez la carte « Encore ».",
+      "Versez quelques gouttes d’eau sur les mains. Montrez la carte avant de continuer."
+    ],
+    "phrasesModele": [
+      "Encore du ballon !",
+      "Encore la chanson.",
+      "Maman, encore, s’il te plaît."
+    ],
+    "relecteur": "",
+    "date": "2026-12-01"
+  }
+]

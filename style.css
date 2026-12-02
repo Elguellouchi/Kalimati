@@ -794,6 +794,15 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 .model-line { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 6px; border-radius: 14px; background: #FFF3E0; border: 2px solid #FFB74D; min-height: 60px; }
 .talk.modeling .grid .card, .talk.modeling .core .card { outline: 2px dashed #FFB74D; outline-offset: -4px; }
 .card.modeled { box-shadow: 0 0 0 5px #FFB74D; transform: scale(1.04); transition: transform .3s ease, box-shadow .3s ease; }
+/* Lot 7 (L7-04) : le mot de la semaine garde un contour doux de 3 px, couleur du rôle, sans clignoter. */
+.card.wow-lit, .talk.modeling .grid .card.wow-lit { outline: 3px solid var(--gram, #8A8175); outline-offset: -3px; box-shadow: none; }
+.wow-box .wow-head { display: flex; gap: 12px; align-items: center; }
+.wow-box .wow-visual { --vs: 72px; width: 72px; height: 72px; flex: none; }
+.wow-box .wow-word { font-size: 1.4rem; }
+.wow-box .wow-games { margin-block: 4px 6px; padding-inline-start: 1.1rem; }
+.wow-box .wow-pending, .wow-questions .wow-pending { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #FFF3E0; color: #8A5A00; font-size: .82rem; }
+.wow-box .wow-choose select { max-width: 100%; }
+.wow-box .wow-video input[type="file"] { max-width: 100%; }
 .touch-box summary { cursor: pointer; font-weight: 700; }
 .stories { display: flex; flex-direction: column; gap: 12px; }
 .story-page { width: 100%; gap: 10px; }

@@ -17,7 +17,7 @@ const { APP_VERSION, CACHE_VERSION, TRIAL_CACHE_VERSION } = await import(pathToF
 const expectedCache = `kalimati-${APP_VERSION.replace(/\./g, '-')}`;
 const expectedTrialCache = `kalimati-essai-${APP_VERSION.replace(/\./g, '-')}`;
 
-assert.equal(APP_VERSION, 'v10.57');
+assert.equal(APP_VERSION, 'v10.58');
 assert.match(APP_VERSION, /^v\d+\.\d+(\.\d+)?$/, `Version invalide : ${APP_VERSION}`);
 assert.equal(CACHE_VERSION, expectedCache, `CACHE_VERSION doit valoir ${expectedCache}`);
 assert.equal(TRIAL_CACHE_VERSION, expectedTrialCache, `TRIAL_CACHE_VERSION doit valoir ${expectedTrialCache}`);
@@ -27,7 +27,7 @@ assert.ok(meta, 'meta kalimati-version absente de index.html');
 assert.equal(meta[1], APP_VERSION, `index.html affiche ${meta[1]}, attendu ${APP_VERSION}`);
 
 const sw = read('sw.js');
-assert.match(sw, /const CACHE_VERSION = 'v10-57'/, 'sw.js doit utiliser la version v10-57');
+assert.match(sw, /const CACHE_VERSION = 'v10-58'/, 'sw.js doit utiliser la version v10-58');
 assert.match(sw, /const TRIAL = .*essai/, 'sw.js doit détecter le chemin d’essai');
 assert.match(sw, /const CACHE = TRIAL \? `kalimati-essai-\$\{CACHE_VERSION\}` : `kalimati-\$\{CACHE_VERSION\}`/, 'sw.js doit choisir le cache selon le chemin');
 assert.match(sw, /const AMAZIGH_VOICES = TRIAL \? 'kalimati-essai-amazigh-voices-' : 'kalimati-amazigh-voices-'/, 'sw.js doit isoler le préfixe des caches vocaux');
@@ -43,6 +43,8 @@ assert.match(sw, /\.\/modules\/utterance-log\.js/, 'modules/utterance-log.js abs
 assert.match(sw, /\.\/modules\/measure-session\.js/, 'modules/measure-session.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/measure-session-view\.js/, 'modules/measure-session-view.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/print-grid\.js/, 'modules/print-grid.js absent de la liste précachée de sw.js');
+assert.match(sw, /\.\/modules\/word-of-week\.js/, 'modules/word-of-week.js absent de la liste précachée de sw.js');
+assert.match(sw, /\.\/contenu\/mot-semaine\.json/, 'contenu/mot-semaine.json absent de la liste précachée de sw.js');
 assert.match(db, /const DB_VERSION = 13;/, 'db.js doit déclarer DB_VERSION = 13');
 
 const pkg = JSON.parse(read('package.json'));

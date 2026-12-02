@@ -30,10 +30,11 @@ Le nom du test commence par le code d'exigence (ex: `L2-04 — ajouter une carte
 | **L4** | 11 | L4-01 → L4-12 (écriture, source modèle, exclusions, batch, purge, confidentialité, stats, graphique, CSV/PDF, sauvegarde opt-in, fonctions) | `utterance-log.spec.mjs` |
 | **L5** | 8 | L5-01 → L5-09 (démarrage, minuteur, session tag, table, fin, page séances, activité/lieu, exclusion) | `measure-session.spec.mjs` |
 | **L6** | 7 | L6-01 → L6-07 (bouton, @media print A4, cases 3cm, découpage, pied de page, photos locales, E2E pdf) | `print.spec.mjs` *(à créer)* |
+| **L7** | 2 | L7-01 → L7-09 (fiche, visibilité non relue, encart parent, mot éclairé, compteur, choix, pas de notification, vos questions, vidéo locale) | `word-of-week.spec.mjs` |
 | **L8** | 5 | L8-01 → L8-05 (mode étude, espaces, pas de récompense, options éteintes, test) | `study-mode.spec.mjs` *(à créer)* |
 | **L9** | 12 | L9-01 → L9-14 (thème doux, saturation, zonage, mat, teintes, rouge, filtre, défaut, historique, contraste, CSV, isolation, impression) | `theme-doux.spec.mjs` |
 
-**Total : 80 scénarios obligatoires minimum.**
+**Total : 82 scénarios obligatoires minimum.**
 
 ---
 
@@ -337,6 +338,13 @@ Ces exigences **complètent** le cahier v11. Elles sont numérotées `LE2E-` pou
 | **LE2E-69** | Pied de page : `Kalimati – grille [catégorie] – [date]`, sans prénom (L6-05). |
 | **LE2E-70** | Photos famille : depuis téléphone, jamais envoyées (L6-06). |
 | **LE2E-71** | **E2E Playwright** : `page.pdf()` pour 2, 4, 5 colonnes + français + arabe (RTL) → PDF valides, tailles cases respectées (L6-07). |
+
+### 9.7 bis Lot 7 — Mot de la semaine
+
+| Code | Exigence |
+|---|---|
+| **LE2E-72** | Accueil parent : encart « Mot de la semaine » (mot, 3 jeux, 3 phrases), fiches non relues cachées par défaut, compteur du journal de la semaine, « Je montre ce mot » éclaire la case (contour 3 px, couleur du rôle, sans clignotement), choix dans la liste et « Mot suivant » (L7-02, L7-03, L7-04, L7-05, L7-06). |
+| **LE2E-73** | Page « Vos questions » : 4 réponses courtes avec citation complète et lien PubMed/DOI ; aucun rappel serveur ; vidéo de jeu proposée et gardée dans le téléphone (L7-07, L7-08, L7-09). |
 
 ### 9.8 Lot 8 — Mode Étude
 

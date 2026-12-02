@@ -3,6 +3,7 @@ import { h } from './util.js';
 import { voiceCachePrefix } from './voice-cache.js';
 import { VIDEO_SETTING_KEY, videoBlobKey } from './model-videos.js';
 import { SCENE_SETTING_KEY, sceneImageKey } from './scenes.js';
+import { WEEK_VIDEO_KEY } from './word-of-week.js';
 
 const MEDIA_LABELS = { video: 'Vidéo', voice: 'Voix', photo: 'Photo' };
 
@@ -51,7 +52,7 @@ async function cachedVoices() {
 }
 
 export async function collectLargestMedia() {
-  const [cards, recordings, visuals, lifeBook, onlineCache, modelVideos, scenes, stories] = await Promise.all([
+  const [cards, recordings, visuals, lifeBook, onlineCache, modelVideos, scenes, stories, weekVideo] = await Promise.all([
     read(() => db.getAllCards()),
     read(() => db.getAllRecordings()),
     read(() => db.getAllVisualOverrides()),
@@ -60,6 +61,7 @@ export async function collectLargestMedia() {
     read(() => db.getSetting(VIDEO_SETTING_KEY), []),
     read(() => db.getSetting(SCENE_SETTING_KEY), []),
     read(() => db.getSetting('stories'), []),
+    read(() => db.getSetting(WEEK_VIDEO_KEY), null),
   ]);
   const videoList = Array.isArray(modelVideos) ? modelVideos : [];
   const sceneList = Array.isArray(scenes) ? scenes : [];
@@ -91,6 +93,7 @@ export async function collectLargestMedia() {
   }
   for (const blob of videoBlobs) add('video', blob);
   for (const blob of sceneBlobs) add('photo', blob);
+  if (weekVideo && weekVideo.blob) add('video', weekVideo.blob);
   for (const story of Array.isArray(stories) ? stories : []) {
     for (const page of story?.pages || []) add('voice', page?.audio);
   }

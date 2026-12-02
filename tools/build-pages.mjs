@@ -2,7 +2,7 @@ import { access, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename,
 import { basename, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 const FILES = ['index.html', 'boot-guard.js', 'theme-boot.js', 'style.css', 'app.js', 'db.js', 'data.js', 'speech.js', 'media.js', 'editor.js', 'backup.js', 'manifest.webmanifest', 'sw.js'];
-const DIRS = ['assets', 'icons', 'locales', 'modules', 'voix'];
+const DIRS = ['assets', 'contenu', 'icons', 'locales', 'modules', 'voix'];
 const REQUIRED = ['index.html', 'app.js', 'sw.js'];
 const TEXT_FILE = /\.(?:html?|js|mjs|css|json|webmanifest|svg|xml|txt|csv)$/i;
 

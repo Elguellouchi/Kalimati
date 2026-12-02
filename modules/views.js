@@ -18,8 +18,14 @@ import { tx } from './section-i18n.js';
 import { cardsForIntent } from './talk-modes.js';
 import { twinOf } from './twin-language.js';
 import { printCategoryGrid } from './print-grid.js';
+import { flushUtteranceLogs } from './utterance-log.js';
+import {
+  CONTENT_URL, QUESTIONS, SHOW_UNREVIEWED_KEY, WEEK_VIDEO_KEY, WORD_OF_WEEK_KEY,
+  countWeek, nextSheet, parseContent, pickSheet, videoProblemForWeek, visibleSheets, weekBounds, weekSummary,
+} from './word-of-week.js';
 import { btn, h } from './util.js';
 import { APP_VERSION } from './version.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { clearVisual, setVisual } from './visuals.js';
 import { amazighAutoStep, amazighVoiceStatus, autoInstallAmazighVoicePack, retryAmazighVoicePack } from './voice-packs.js';
 import { preloadVisibleVoices } from './voice-preload.js';
@@ -177,7 +183,7 @@ export function createViews(app) {
       starterCards.map((card) => tappable(card, { className: 'starter' })));
     // L'adulte peut ouvrir les outils sans quitter la page ; rien n'est imposé à l'enfant.
     const modelToggle = state.parent ? null : h('button', { type: 'button', class: `btn ghost tiny model-toggle${state.modeling ? ' on' : ''}`,
-      onclick: () => { state.modeling = !state.modeling; state.model = []; renderView(); renderSuggestions(); } },
+      onclick: () => { state.modeling = !state.modeling; state.model = []; if (!state.modeling) state.wordLit = null; renderView(); renderSuggestions(); } },
     state.modeling ? '✋ Arrêter « Je montre »' : '🧑‍🏫 Je montre (adulte)');
     const modelLine = state.modeling ? h('div', { class: 'model-line', id: 'model-line' }) : null;
     const suggest = h('div', { class: 'suggest-row', id: 'suggest-row', hidden: true });
@@ -252,6 +258,8 @@ export function createViews(app) {
     const placeView = !state.parent && state.place ? placeBoardView(grid, tappable) : null;
     for (const card of placeView ? [] : boardCards) {
       const el = tappable(card);
+      // Lot 7 (L7-04) : le mot de la semaine garde un contour doux pendant « Je montre ».
+      if (state.modeling && state.wordLit === card.id) el.classList.add('wow-lit');
       el.style.gridRow = String(card.gridRow);
       el.style.gridColumn = String(card.gridCol);
       const revealHidden = exploring
@@ -432,6 +440,228 @@ export function createViews(app) {
     renderView();
   }
 
+  // ---------- Lot 7 : Mot de la semaine (L7-03 à L7-09) ----------
+  // Toute erreur attrapée va au journal local, sans donnée personnelle (AGENTS §4).
+  const wowDiagnostic = (detail) => { try { logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'word-of-week', sev: 'warn' }); } catch { /* journal indisponible */ } };
+  const wordCardFor = (sheet) => state.cards.find((c) => c.id === sheet.wordId || c.wordId === sheet.wordId) || null;
+
+  function openQuestions() {
+    nav.openScreen(() => questionsScreen(), homeScreen);
+  }
+
+  // L7-04 : active « Je montre » et éclaire la case du mot sans clignoter.
+  function showWordOfWeek(sheet) {
+    const card = wordCardFor(sheet);
+    state.modeling = true;
+    state.model = [];
+    state.wordLit = card ? card.id : null;
+    state.place = null;
+    if (card) state.cat = card.cat;
+    openSpace('talk');
+    if (!card) return;
+    requestAnimationFrame(() => {
+      const el = document.querySelector(`.card[data-card-id="${CSS.escape(card.id)}"]`);
+      if (!el) return;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  // L7-02 : ce réglage vaut pour les fiches et pour la page « Vos questions ».
+  const unreviewedToggle = (checked, onChange) => {
+    const box = h('input', { type: 'checkbox', checked });
+    box.onchange = () => onChange(box.checked);
+    return h('label', { class: 'check wow-unreviewed' }, box, ' Afficher les contenus non relus');
+  };
+
+  async function fillWeekCounter(node, wordId) {
+    try {
+      await flushUtteranceLogs();
+      const entries = await db.getAllUtteranceLogs();
+      if (node.isConnected) node.textContent = weekSummary(countWeek(entries, wordId, weekBounds()));
+    } catch {
+      wowDiagnostic('word_of_week_counter_failed');
+      if (node.isConnected) node.textContent = 'Compteur indisponible pour le moment.';
+    }
+  }
+
+  function weekVideoBox() {
+    const status = h('p', { class: 'note', role: 'status' });
+    const file = h('input', { type: 'file', accept: 'video/*', capture: 'environment', 'aria-label': 'Filmer 5 minutes de jeu' });
+    const play = btn('▶️ Lire la vidéo', null, 'ghost tiny');
+    const del = btn('🗑️ Supprimer', null, 'ghost tiny');
+    let armedUntil = 0;
+    let playingUrl = null;
+    const refresh = async () => {
+      const saved = await db.getSetting(WEEK_VIDEO_KEY).catch(() => null);
+      const has = Boolean(saved && saved.blob);
+      play.hidden = !has;
+      del.hidden = !has;
+    };
+    play.onclick = async () => {
+      const saved = await db.getSetting(WEEK_VIDEO_KEY).catch(() => null);
+      if (!saved?.blob) return;
+      if (playingUrl) URL.revokeObjectURL(playingUrl);
+      playingUrl = URL.createObjectURL(saved.blob);
+      const video = h('video', { src: playingUrl, controls: true, autoplay: true, playsinline: true });
+      const closeVideo = () => {
+        overlay.remove();
+        if (playingUrl) { URL.revokeObjectURL(playingUrl); playingUrl = null; }
+      };
+      const close = h('button', { type: 'button', class: 'btn primary video-close-btn', 'aria-label': 'Fermer la vidéo', onclick: closeVideo }, '✕ Fermer');
+      const overlay = h('div', { class: 'video-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Vidéo de jeu', onclick: closeVideo }, video, close);
+      video.onended = closeVideo;
+      video.onerror = closeVideo;
+      document.body.append(overlay);
+      close.focus();
+    };
+    del.onclick = async () => {
+      if (Date.now() > armedUntil) {
+        armedUntil = Date.now() + 5000;
+        del.textContent = 'Confirmer';
+        setTimeout(() => { del.textContent = '🗑️ Supprimer'; }, 5000);
+        return;
+      }
+      armedUntil = 0;
+      del.textContent = '🗑️ Supprimer';
+      try { await db.setSetting(WEEK_VIDEO_KEY, null); status.textContent = 'Vidéo supprimée.'; } catch { status.textContent = 'Vidéo non supprimée.'; }
+      await refresh();
+    };
+    const save = async () => {
+      const video = file.files && file.files[0];
+      const problem = videoProblemForWeek(video);
+      if (problem) { status.textContent = problem; return; }
+      status.textContent = 'Enregistrement…';
+      try {
+        await db.setSetting(WEEK_VIDEO_KEY, { blob: video, at: Date.now() });
+        status.textContent = 'Vidéo gardée dans ce téléphone. Jamais envoyée, jamais dans la sauvegarde.';
+        await refresh();
+      } catch {
+        wowDiagnostic('word_of_week_video_failed');
+        status.textContent = 'La vidéo n’a pas pu être gardée (place du téléphone ?).';
+      }
+    };
+    void refresh();
+    return h('details', { class: 'wow-video' },
+      h('summary', {}, '🎥 Filmer 5 minutes de jeu'),
+      h('p', { class: 'note' }, 'La vidéo reste dans ce téléphone, pour la montrer à l’orthophoniste pendant la séance. Jamais envoyée, jamais dans la sauvegarde.'),
+      file,
+      h('div', { class: 'row wrap' }, btn('Enregistrer la vidéo', save, 'primary tiny'), play, del),
+      status);
+  }
+
+  function wordOfWeekBox() {
+    const body = h('div', { class: 'wow-body stack' }, h('p', { class: 'note' }, 'Chargement du mot de la semaine…'));
+    const root = h('section', { class: 'card-box wow-box', id: 'word-of-week' }, h('h3', {}, '⭐ Mot de la semaine'), body);
+    let sheets = [];
+    let showUnreviewed = false;
+    let selected = null;
+
+    const saveSetting = (key, value) => db.setSetting(key, value).catch(() => wowDiagnostic('word_of_week_setting_failed'));
+
+    const paint = () => {
+      const visible = visibleSheets(sheets, { showUnreviewed });
+      if (!visible.length) {
+        body.replaceChildren(
+          h('p', { class: 'note' }, sheets.length
+            ? 'Cette fiche d’exemple attend la relecture d’un orthophoniste. Elle reste cachée par défaut.'
+            : 'Aucun mot de la semaine n’est disponible dans ce téléphone.'),
+          unreviewedToggle(showUnreviewed, (checked) => { showUnreviewed = checked; void saveSetting(SHOW_UNREVIEWED_KEY, checked); paint(); }));
+        return;
+      }
+      selected = pickSheet(visible, selected?.wordId);
+      const sheet = selected;
+      const card = wordCardFor(sheet);
+      const counter = h('p', { class: 'note wow-counter', role: 'status' }, 'Compteur de la semaine…');
+      const choose = h('select', { id: 'wow-word-choice', 'aria-label': 'Choisir le mot de la semaine', onchange: () => { void selectSheet(choose.value); } },
+        visible.map((item) => h('option', { value: item.wordId, selected: item.wordId === sheet.wordId }, item.titre)));
+      body.replaceChildren(
+        h('div', { class: 'wow-head' },
+          card ? h('div', { class: 'wow-visual' }, cardVisual(card)) : null,
+          h('div', { class: 'wow-text' },
+            h('strong', { class: 'wow-word' }, sheet.titre),
+            h('p', {}, sheet.pourquoi),
+            sheet.relecteur ? null : h('span', { class: 'wow-pending' }, 'En attente de relecture'))),
+        h('ul', { class: 'wow-games' }, sheet.jeux.map((jeu) => h('li', {}, jeu))),
+        h('details', { class: 'wow-phrases' }, h('summary', {}, 'Phrases à montrer'),
+          h('ul', {}, sheet.phrasesModele.map((phrase) => h('li', {}, phrase)))),
+        h('div', { class: 'row wrap' },
+          btn('👀 Je montre ce mot', () => showWordOfWeek(sheet), 'primary'),
+          btn('⏭️ Mot suivant', () => { void selectSheet(nextSheet(visible, sheet.wordId)?.wordId); }, 'ghost tiny')),
+        h('div', { class: 'row wrap wow-choose' }, h('label', { class: 'note', for: 'wow-word-choice' }, 'Choisir :'), choose),
+        counter,
+        unreviewedToggle(showUnreviewed, (checked) => { showUnreviewed = checked; void saveSetting(SHOW_UNREVIEWED_KEY, checked); paint(); }),
+        h('div', { class: 'row wrap' }, btn('❓ Vos questions', openQuestions, 'ghost tiny')),
+        weekVideoBox());
+      void fillWeekCounter(counter, sheet.wordId);
+    };
+
+    const selectSheet = async (wordId) => {
+      const visible = visibleSheets(sheets, { showUnreviewed });
+      selected = pickSheet(visible, wordId);
+      if (!selected) return;
+      await saveSetting(WORD_OF_WEEK_KEY, selected.wordId);
+      paint();
+    };
+
+    (async () => {
+      let raw = null;
+      try {
+        const response = await fetch(CONTENT_URL, { cache: 'no-cache' });
+        if (response.ok) raw = await response.json();
+      } catch {
+        wowDiagnostic('word_of_week_content_failed');
+      }
+      sheets = parseContent(raw);
+      showUnreviewed = (await db.getSetting(SHOW_UNREVIEWED_KEY).catch(() => false)) === true;
+      selected = pickSheet(visibleSheets(sheets, { showUnreviewed }), await db.getSetting(WORD_OF_WEEK_KEY).catch(() => null));
+      if (root.isConnected) paint();
+    })();
+    return root;
+  }
+
+  // LClin-15 : une source scientifique est cliquable quand un lien PubMed/DOI existe.
+  const sourceLine = (item) => (item.sourceUrl
+    ? h('p', { class: 'note wow-source' }, 'Source : ',
+      h('a', { href: item.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, item.source),
+      item.sourceKind ? ` (${item.sourceKind}).` : '')
+    : h('p', { class: 'note wow-source' }, `Source : ${item.source}`));
+
+  function questionsScreen() {
+    const list = h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Chargement…'));
+    let showUnreviewed = false;
+    const toggle = (checked) => unreviewedToggle(checked, (value) => {
+      showUnreviewed = value;
+      void db.setSetting(SHOW_UNREVIEWED_KEY, value).catch(() => wowDiagnostic('word_of_week_setting_failed'));
+      paint();
+    });
+    const paint = () => {
+      list.replaceChildren(...(showUnreviewed
+        ? [
+          ...QUESTIONS.map((item) => h('article', { class: 'card-box wow-q' },
+            h('h3', {}, item.question),
+            h('p', {}, item.answer),
+            sourceLine(item),
+            h('span', { class: 'wow-pending' }, 'En attente de relecture'))),
+          toggle(true),
+        ]
+        : [
+          h('p', { class: 'note' }, 'Ces réponses attendent la relecture d’un orthophoniste. Elles restent cachées par défaut.'),
+          toggle(false),
+        ]));
+    };
+    (async () => {
+      showUnreviewed = (await db.getSetting(SHOW_UNREVIEWED_KEY).catch(() => false)) === true;
+      if (list.isConnected) paint();
+    })();
+    return h('div', { class: 'screen wow-questions' },
+      h('div', { class: 'screen-head' },
+        h('div', { class: 'nav-btns' }, btn('← Retour', () => nav.back(), 'back-btn')),
+        h('h2', {}, '❓ Vos questions'),
+        h('p', { class: 'note' }, 'Quatre réponses courtes, chacune avec sa source.')),
+      list);
+  }
+
   // ---------- Écran d'accueil : grandes tuiles colorées, une par espace ----------
   const HOME_TILES = [
     ['talk', '🗣️', 'tTalk', 'sTalk', 'tile-talk'],
@@ -456,6 +686,8 @@ export function createViews(app) {
         type: 'button', class: 'home-tile tile-clinic',
         onclick: () => { speak(clinicT('clinic', 'fr'), { lang: 'fr' }); openSpace('clinique'); },
       }, h('span', { class: 'home-emoji' }, '🧩'), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang)))),
+      // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent.
+      state.parent ? wordOfWeekBox() : null,
       h('button', { type: 'button', class: 'home-adult', onclick: () => openSpace('progress') }, state.parent ? '📊 Progrès & Console Bêta (adultes)' : '🔒 Progrès (adultes)'),
       // v10.16 : cabinet multi-patients du psychologue / orthophoniste (fiches pseudonymisées).
       h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') }, state.parent ? '🩺 Espace thérapeute · cabinet multi-patients' : '🔒 Espace thérapeute (adultes)'),

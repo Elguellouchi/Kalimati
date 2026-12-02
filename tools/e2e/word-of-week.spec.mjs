@@ -1,0 +1,90 @@
+import { test, expect } from '@playwright/test';
+import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES } from './support.mjs';
+
+// Lot 7 : encart « Mot de la semaine », compteur du journal (L7-05), mot éclairé (L7-04),
+// réglage « Afficher les contenus non relus » (L7-02) et page « Vos questions » (L7-08).
+
+async function unlockParent(page) {
+  await page.locator('#lock').focus();
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(3100);
+  await page.keyboard.up('Space');
+  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
+}
+
+// Trois messages du journal pour aujourd'hui : 2 « montré », 1 « dit seul ».
+async function seedJournal(page) {
+  await page.evaluate(async () => {
+    const db = await import('/db.js');
+    const pad = (value) => String(value).padStart(2, '0');
+    const now = new Date();
+    const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const base = Date.now();
+    const entries = [['modele', 0], ['modele', 1], ['enfant', 2]].map(([source, index]) => {
+      const ts = base - index * 1000;
+      return { id: `u-${ts}-abc0000${index}`, ts, day, wordIds: ['c-base-encore'], source, mode: 'carte', lang: 'fr', page: 'base:base', session: null };
+    });
+    await db.putUtteranceLogs(entries);
+  });
+}
+
+for (const mode of ['contenu relu', 'contenus non relus affichés']) {
+  test(`mot de la semaine — ${mode}`, async ({ page }, testInfo) => {
+    if (testInfo.project.name !== SANS_CACHES) await page.addInitScript(disableOfflineCache);
+    await page.goto('/');
+    if (mode === 'contenus non relus affichés') {
+      await page.evaluate(async () => {
+        const db = await import('/db.js');
+        await db.setSetting('showUnreviewedContent', true);
+      });
+    }
+    await seedJournal(page);
+    await page.reload();
+    await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+    await unlockParent(page);
+
+    const box = page.locator('#word-of-week');
+    await expect(box).toBeVisible();
+    await expect(box.locator('h3')).toHaveText('⭐ Mot de la semaine');
+
+    if (mode === 'contenu relu') {
+      // Par défaut, la fiche d'exemple (relecteur vide) reste cachée (L7-02).
+      await expect(box.getByText('Cette fiche d’exemple attend la relecture d’un orthophoniste.')).toBeVisible();
+      await expect(box.locator('.wow-word')).toHaveCount(0);
+      await box.locator('.wow-unreviewed input').check();
+    }
+
+    await expect(box.locator('.wow-word')).toHaveText('Encore');
+    await expect(box.locator('.wow-games li')).toHaveCount(3);
+    await expect(box.locator('.wow-pending')).toHaveText('En attente de relecture');
+    // L7-06 : choix libre dans la liste et « Mot suivant ».
+    await expect(box.locator('#wow-word-choice')).toHaveCount(1);
+    await expect(box.getByRole('button', { name: /Mot suivant/ })).toBeVisible();
+    // L7-09 : la vidéo de jeu est proposée et reste dans le téléphone.
+    await expect(box.locator('details.wow-video summary')).toHaveText('🎥 Filmer 5 minutes de jeu');
+    // L7-05 : compteur de la semaine tiré du journal.
+    await expect(box.locator('.wow-counter')).toHaveText('Montré 2 fois, dit seul 1 fois.');
+
+    // L7-04 : « Je montre ce mot » active le mode modeling et éclaire la case du mot.
+    await box.getByRole('button', { name: /Je montre ce mot/ }).click();
+    await expect(page.locator('.talk.modeling')).toBeVisible();
+    const lit = page.locator('.card.wow-lit[data-card-id="c-base-encore"]');
+    await expect(lit).toBeVisible();
+    const outline = await lit.evaluate((el) => getComputedStyle(el).outlineWidth);
+    expect(outline).toBe('3px');
+
+    // L7-08 : la page « Vos questions » montre 4 réponses et leurs sources.
+    await page.locator('#spaces .space-btn').first().click();
+    await expect(page.locator('#word-of-week')).toBeVisible();
+    await page.locator('#word-of-week').getByRole('button', { name: /Vos questions/ }).click();
+    const questions = page.locator('.wow-questions .wow-q');
+    await expect(questions).toHaveCount(4);
+    await expect(questions.first()).toContainText('Est-ce que l’appli empêche de parler ?');
+    await expect(questions.first()).toContainText('Schlosser RW, Wendt O.');
+    // LClin-15 : la source est cliquable vers PubMed.
+    await expect(questions.first().locator('a')).toHaveAttribute('href', 'https://pubmed.ncbi.nlm.nih.gov/18663100/');
+    await expect(questions.nth(1)).toContainText('Drysdale H, van der Meer L, Kagohara D.');
+    await page.getByRole('button', { name: /Retour/ }).click();
+    await expect(page.locator('#word-of-week')).toBeVisible();
+  });
+}
