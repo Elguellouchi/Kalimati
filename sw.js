@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-56';
+const CACHE_VERSION = 'v10-57';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -18,6 +18,8 @@ const FILES = [
   './modules/section-i18n.js', './modules/section-i18n-dr.js',
   // Lot 5 : séances de mesure (100 % locales, jamais sauvegardées ni synchronisées)
   './modules/measure-session.js', './modules/measure-session-view.js',
+  // Lot 6 : grille à imprimer (A4, depuis le téléphone, jamais envoyée)
+  './modules/print-grid.js',
   // v10.24 : darija en lettres arabes et arabe standard, hors ligne eux aussi
   './modules/section-i18n-dr-ar.js', './modules/section-i18n-ar.js', './modules/clinic-i18n-dr-ar.js', './modules/clinic-i18n-ar.js',
   './modules/i18n-en.js', './modules/i18n-es.js', './modules/i18n-de.js', './modules/i18n-it.js', './modules/i18n-pt.js', './modules/i18n-nl.js', './modules/i18n-tr.js', './modules/i18n-zh.js',

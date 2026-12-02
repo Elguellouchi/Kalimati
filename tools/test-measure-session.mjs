@@ -12,6 +12,7 @@ import {
   onMeasureSessionChange,
   startMeasureSession,
   finishMeasureSession,
+  abandonMeasureSession,
   calculateMeasureSummary,
   buildMeasureSessionSeries,
   findBaselineInterventionBoundary,
@@ -340,6 +341,62 @@ await check('le CSV réutilise la protection contre les formules du journal', as
   const source = await readFile(new URL('../modules/measure-session.js', import.meta.url), 'utf8');
   assert.match(source, /\^\[=\+\\-@\\t\\r\\n\]/);
   assert.match(source, /text = `'\$\{text\}`/);
+});
+
+await check('R1 — la fin fige les comptes dans la fiche et le journal effacé ne les remet pas à zéro', async () => {
+  const writes = [];
+  const storage = { async put(session) { writes.push(session); } };
+  const start = T(15);
+  const id = `ms-${start}-00000000`;
+  await startMeasureSession(
+    { type: 'baseline', plannedMin: 10, observer: 'Az', activity: 'repas', place: 'maison' },
+    { now: () => start, random: () => 0, storage },
+  );
+  const entries = [
+    makeEntry({ session: id, ts: start + 60000, source: 'enfant', wordIds: ['w-eau', 'w-pain'] }),
+    makeEntry({ session: id, ts: start + 120000, source: 'enfant', wordIds: ['w-eau'], mode: 'phrase' }),
+    makeEntry({ session: id, ts: start + 180000, source: 'modele', wordIds: ['w-eau'] }),
+  ];
+  const finished = await finishMeasureSession({ notes: '', endTs: start + 600000 }, { entries, storage });
+  assert.equal(finished.messagesEnfant, 2);
+  assert.equal(finished.messagesModele, 1);
+  assert.equal(finished.motsDifferentsEnfant, 2);
+  assert.equal(finished.dureeReelleSec, 600);
+  assert.deepEqual(validateMeasureSession(finished), finished);
+  // Journal effacé : les comptes figés restent ceux de la séance.
+  assert.deepEqual(calculateMeasureSummary(finished, [], { now: start + 999999 }), {
+    messagesEnfant: 2,
+    messagesModele: 1,
+    motsDifferentsEnfant: 2,
+    dureeReelleSec: 600,
+  });
+  // Un résumé partiel ou négatif est refusé.
+  const partial = { ...finished };
+  delete partial.messagesEnfant;
+  assert.equal(validateMeasureSession(partial), null);
+  assert.equal(validateMeasureSession({ ...finished, messagesEnfant: -1 }), null);
+});
+
+await check('R3 — abandonMeasureSession ferme la séance même si l’horloge recule sous le début', async () => {
+  const writes = [];
+  const storage = { async put(session) { writes.push(session); } };
+  const start = T(16);
+  await startMeasureSession(
+    { type: 'suivi', plannedMin: 5, observer: 'Az', activity: 'repas', place: 'maison' },
+    { now: () => start, random: () => 0, storage },
+  );
+  assert.equal(getActiveMeasureSessionId(), `ms-${start}-00000000`);
+  const abandoned = await abandonMeasureSession({ now: () => T(15), storage });
+  assert.notEqual(abandoned, null);
+  assert.equal(abandoned.endTs, start);
+  assert.equal(getActiveMeasureSessionId(), null);
+  // Une nouvelle séance peut démarrer après l'abandon.
+  const next = await startMeasureSession(
+    { type: 'suivi', plannedMin: 5, observer: 'Az', activity: 'repas', place: 'maison' },
+    { now: () => T(17), random: () => 0, storage },
+  );
+  assert.notEqual(next, null);
+  await abandonMeasureSession({ now: () => T(18), storage });
 });
 
 console.log(`\n${checks} vérifications — test-measure-session.mjs`);

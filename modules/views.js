@@ -16,6 +16,8 @@ import { allCategories, cardPassesReviewFilter } from './lexique-rules.js';
 import { nour } from './nour.js';
 import { tx } from './section-i18n.js';
 import { cardsForIntent } from './talk-modes.js';
+import { twinOf } from './twin-language.js';
+import { printCategoryGrid } from './print-grid.js';
 import { btn, h } from './util.js';
 import { APP_VERSION } from './version.js';
 import { clearVisual, setVisual } from './visuals.js';
@@ -275,6 +277,29 @@ export function createViews(app) {
       ? h('button', { type: 'button', class: 'btn primary wide photo-cta', onclick: () => { state.space = 'emotions'; renderSpaces(); nav.openGallery(); } },
         state.cat === 'emotions' ? `📸 Personnaliser les émotions avec les vraies photos d’${firstName()}, de sa sœur, de Papa et Maman` : '📸 Mettre les vraies photos de la famille')
       : null;
+    // Lot 6 (L6-01) : impression de la catégorie affichée, aux places de la taille active (L6-02).
+    const printGridControl = () => {
+      const secondToggle = h('input', { type: 'checkbox', id: 'print-second-lang', checked: Boolean(state.twin) });
+      const secondLabel = h('label', { class: 'pb-hint print-second-lang', hidden: !state.twin }, secondToggle, ' 2e langue en petit dessous');
+      const button = btn('🖨️ Imprimer la grille', () => {
+        const secondLang = secondToggle.checked && state.twin ? twinOf(state.twin, state.lang) : null;
+        printCategoryGrid({
+          cards: boardCards.filter(visibleFor),
+          cols: state.cols,
+          categoryLabel: categoryName(activeCategory, state.lang),
+          dateLabel: new Date().toLocaleDateString('fr-FR'),
+          lang: state.lang,
+          secondLang,
+          rtl: Boolean(langInfo(state.lang).rtl),
+          secondRtl: Boolean(secondLang && langInfo(secondLang).rtl),
+          word: (card, code) => label(card, code),
+          renderVisual: (card) => cardVisual(card),
+          grammarColor: (card) => (GRAMMAR[card.gram] || GRAMMAR.noun).color,
+        });
+      }, 'ghost');
+      button.id = 'print-grid-btn';
+      return h('div', { class: 'print-grid-box' }, button, secondLabel);
+    };
     // Tous les réglages adultes sont repliés derrière un seul bouton, pour laisser la place aux mots.
     const adultTools = h('details', { class: 'talk-adult', open: state.parent || state.modeling ? true : null },
       h('summary', {}, '🧑‍🏫 Outils adulte'),
@@ -289,6 +314,7 @@ export function createViews(app) {
       state.parent ? placeEditorBox() : null,
       state.parent ? sceneEditorBox() : null,
       state.parent ? videoEditorBox() : null,
+      state.parent ? printGridControl() : null,
       state.parent ? btn('🖨️ Imprimer / PDF le tableau CAA', printAacBoard, 'ghost') : null,
       state.parent ? keyringBox() : null,
       state.parent ? twinBox() : null,

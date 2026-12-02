@@ -2,6 +2,7 @@ import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { buildUtteranceCsv, calculateUtteranceStats, utteranceExportRows } from './utterance-stats.js';
 import { clearUtteranceLogs, flushUtteranceLogs, getUtteranceJournalEnabled, setUtteranceJournalEnabled } from './utterance-log.js';
+import { getActiveMeasureSessionId } from './measure-session.js';
 import { readThemeHistory } from './theme-history.js';
 
 const PERIODS = [['7', '7 jours'], ['30', '30 jours'], ['all', 'Tout']];
@@ -141,7 +142,10 @@ export function utteranceJournalScreen(nav) {
       journalEnabled = saved;
       enabledButton.setAttribute('aria-pressed', String(journalEnabled));
       enabledButton.textContent = journalEnabled ? 'Journal actif' : 'Journal en pause';
-      settingStatus.textContent = journalEnabled ? 'Les nouveaux messages sont enregistrés.' : 'Les nouveaux messages ne sont plus enregistrés.';
+      // R1 : avertir si l'on met le journal en pause pendant une séance de mesure ouverte.
+      const measureOpen = !journalEnabled && Boolean(getActiveMeasureSessionId());
+      settingStatus.textContent = (journalEnabled ? 'Les nouveaux messages sont enregistrés.' : 'Les nouveaux messages ne sont plus enregistrés.')
+        + (measureOpen ? ' Attention : une séance de mesure est en cours ; les mots dits pendant la pause ne seront pas comptés dans cette séance.' : '');
     } catch {
       if (canAct()) settingStatus.textContent = 'Réglage non enregistré.';
     } finally {
@@ -160,6 +164,12 @@ export function utteranceJournalScreen(nav) {
   };
   const clearButton = btn('Effacer le journal', async () => {
     if (!canAct() || clearBusy) return;
+    // R1 : effacer le journal pendant une séance ouverte fausserait ses comptes. On bloque.
+    if (getActiveMeasureSessionId()) {
+      disarmClear();
+      clearStatus.textContent = 'Effacement impossible pendant une séance de mesure. Terminez ou abandonnez la séance d’abord.';
+      return;
+    }
     if (!clearArmed) {
       clearArmed = true;
       armedAt = Date.now();

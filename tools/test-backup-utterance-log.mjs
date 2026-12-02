@@ -160,4 +160,16 @@ await check('la restauration ignore des séances ajoutées à la main dans un fi
   expectNoSessionData(JSON.stringify(restored), 'restauration');
 });
 
+await check('R4 — la sauvegarde d’une entrée taguée remet session à null et la restauration suit', async () => {
+  const sessionId = 'ms-1764500400000-a1b2c3d4';
+  const tagged = { ...entry(recentDay, 'u-1764000000000-aaaaaaaa'), session: sessionId };
+  const file = await buildBackupFile({ cards: [], settings: {}, utteranceLogs: [tagged] });
+  const text = await file.text();
+  const payload = JSON.parse(text);
+  assert.equal(payload.utteranceLogs.length, 1);
+  assert.equal(payload.utteranceLogs[0].session, null);
+  assert.equal(text.includes(sessionId), false, 'aucun identifiant de séance dans le fichier');
+  assert.equal((await readBackup(file)).utteranceLogs[0].session, null);
+});
+
 console.log(`\n${checks} vérifications de sauvegarde du journal : OK`);

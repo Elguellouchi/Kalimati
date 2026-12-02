@@ -4,6 +4,7 @@ test-results/
 playwright-report/
 test.log
 e2e.log
+e2e-*.log
 bonnes-pratiques/
 *.pdf
 *.gdoc

@@ -504,6 +504,52 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
   .utterance-print-entry { break-inside: avoid; border-top: 1px solid #777; padding: 6pt 0; }
   .utterance-print-entry h3 { margin: 0 0 3pt; font-size: 11pt; }
   .utterance-print-entry p { margin: 0; font-size: 11pt; overflow-wrap: anywhere; }
+
+  /* Lot 6 — grille à imprimer : A4 portrait, une feuille par page, « page x/y » dans le pied.
+     La marge du body est retirée, sinon elle s'ajoute aux 297 mm et crée une page blanche. */
+  @page print-grid { size: A4 portrait; margin: 0; }
+  html:has(> body > .print-grid-area),
+  body:has(> .print-grid-area) { page: print-grid; margin: 0; }
+  .print-grid-area { page: print-grid; }
+  .print-grid-sheet {
+    page: print-grid;
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 12mm;
+    display: flex;
+    flex-direction: column;
+    gap: 4mm;
+    background: #fff;
+    color: #000;
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-area .print-grid-sheet:last-child { break-after: auto; page-break-after: auto; }
+  .print-grid-head h1 { margin: 0; font-size: 14pt; }
+  .print-grid { display: grid; grid-template-columns: repeat(var(--print-cols), var(--print-cell-w)); gap: 2mm; }
+  .print-cell {
+    width: var(--print-cell-w);
+    height: var(--print-cell-h);
+    box-sizing: border-box;
+    border: 2pt solid #000;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5mm;
+    padding: 2mm;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+  .print-cell-empty { border-color: transparent; }
+  .print-cell-visual { display: flex; align-items: center; justify-content: center; flex: 1 1 auto; min-height: 0; }
+  .print-cell .visual { --vs: calc(var(--print-cell-w) * 0.5); width: var(--vs); height: var(--vs); }
+  .print-cell-word { font-size: 13pt; font-weight: 700; line-height: 1.1; text-align: center; }
+  .print-cell-word-second { font-size: 9pt; font-weight: 400; color: #333; }
+  .print-grid-foot { margin-top: auto; font-size: 9pt; text-align: center; }
 }
 
 /* ---------- v4 : bandeau des 1 000 niveaux, célébration, exercices enrichis ---------- */

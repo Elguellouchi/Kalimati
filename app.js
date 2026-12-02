@@ -508,9 +508,6 @@ async function loadCards() {
 // en 6 s (Safari iPhone qui endort IndexedDB, verrou de fichier), on bascule en mode secours : cartes de
 // départ et voix intactes, jamais un écran vide.
 const DB_STARTUP_TIMEOUT_MS = 6000;
-// Lot 5 : la reprise de séance ne doit jamais retarder l'écran de l'enfant quand IndexedDB ne répond pas.
-// La promesse continue en arrière-plan : si la base répond plus tard, le minuteur se met à jour tout seul.
-const MEASURE_STARTUP_TIMEOUT_MS = 2000;
 
 function withinStartupBudget(promise, ms) {
   let timer = 0;
@@ -604,11 +601,12 @@ async function init() {
     state.cards = getFallbackCards();
   }
   // L1-07 : le mode secours n'interrompt jamais l'interface : l'enfant garde ses cartes et sa voix.
-  // Lot 5 : la séance de mesure reprend avant le journal, sans jamais bloquer le parcours enfant.
-  try {
-    await withinStartupBudget(initMeasureSession(), MEASURE_STARTUP_TIMEOUT_MS);
-  } catch {
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'measure_session_init_failed');
+  // R2 (Lot 5) : en mode secours, la base ne répond pas : on n'appelle pas la reprise de séance.
+  // Sinon elle part sans await : elle ne retarde plus l'écran de l'enfant (~2 s sur iPhone).
+  if (!isFallbackMode()) {
+    initMeasureSession().catch(() => {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'measure_session_init_failed');
+    });
   }
   await initUtteranceLog();
   initMeasureSessionTimer();

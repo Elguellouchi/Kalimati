@@ -8,6 +8,7 @@ import {
   buildMeasureSessionSeries,
   buildMeasureSessionsCsv,
   calculateMeasureSummary,
+  abandonMeasureSession,
   findBaselineInterventionBoundary,
   finishMeasureSession,
   getActiveMeasureSession,
@@ -24,7 +25,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 function svgNode(tag, props = {}, ...children) {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [key, value] of Object.entries(props)) node.setAttribute(key, String(value));
-  node.append(...children.map((child) => child instanceof Node ? child : document.createTextNode(String(child))));
+  // R6 : un marqueur absent (null) ne doit jamais produire un nœud texte « null ».
+  node.append(...children.filter((child) => child !== null && child !== undefined)
+    .map((child) => child instanceof Node ? child : document.createTextNode(String(child))));
   return node;
 }
 
@@ -40,7 +43,9 @@ function measureChart(series) {
   const maxHeight = 94;
   const span = 296;
   const step = span / Math.max(1, series.length);
-  const barWidth = Math.max(4, Math.min(24, step * 0.6));
+  // R7 : la barre ne dépasse jamais le pas. Au-delà de ~74 séances, elle restait à 4 px et
+  // les barres se chevauchaient. Elle rétrécit désormais avec le pas.
+  const barWidth = Math.min(step, Math.max(4, Math.min(24, step * 0.6)));
   const max = Math.max(1, ...series.map((s) => s.messagesEnfant));
   const bars = series.map((s, index) => {
     const height = s.messagesEnfant ? Math.max(3, Math.round((s.messagesEnfant / max) * maxHeight)) : 1;
@@ -184,15 +189,15 @@ export function measureSessionScreen(nav) {
       await flushUtteranceLogs();
       if (!canAct()) return;
       const endTs = Date.now();
-      const finished = await finishMeasureSession({ notes: notesArea.value, endTs });
+      // R1 : le journal est lu avant la fin pour figer les comptes dans la fiche.
+      const entries = await db.getAllUtteranceLogs();
+      const finished = await finishMeasureSession({ notes: notesArea.value, endTs }, { entries });
       if (!canAct()) return;
       if (!finished) {
         status.textContent = 'Fin impossible pour le moment.';
         return;
       }
       finishing = false;
-      const entries = await db.getAllUtteranceLogs();
-      if (!canAct()) return;
       const summary = calculateMeasureSummary(finished, entries, { now: endTs });
       await loadData();
       if (!canAct()) return;
@@ -205,6 +210,25 @@ export function measureSessionScreen(nav) {
         const again = document.getElementById('measure-finish-confirm');
         if (again) again.disabled = false;
       }
+    }
+  };
+
+  const abandon = async () => {
+    if (!canAct() || busy) return;
+    setBusy(true);
+    try {
+      const abandoned = await abandonMeasureSession();
+      if (!canAct()) return;
+      finishing = false;
+      await loadData();
+      if (!canAct()) return;
+      status.textContent = abandoned
+        ? 'Séance abandonnée. Vous pouvez en démarrer une nouvelle.'
+        : 'Aucune séance à abandonner.';
+    } catch {
+      if (canAct()) status.textContent = 'Abandon impossible pour le moment.';
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -242,6 +266,12 @@ export function measureSessionScreen(nav) {
           class: 'btn primary',
           onclick: () => { void confirmFinish(notesArea); },
         }, 'Confirmer la fin'),
+        h('button', {
+          id: 'measure-abandon',
+          type: 'button',
+          class: 'btn ghost',
+          onclick: () => { void abandon(); },
+        }, 'Abandonner la séance'),
         btn('Annuler', () => {
           if (!canAct()) return;
           finishing = false;
@@ -376,28 +406,36 @@ export function initMeasureSessionTimer() {
   const timer = document.getElementById('measure-timer');
   if (!timer) return;
   let interval = null;
+  let current = null;
   const stop = () => {
     if (interval !== null) clearInterval(interval);
     interval = null;
   };
+  const isParentMode = () => document.body.classList.contains('parent');
   const paint = (session) => {
-    if (!session) {
+    current = session || null;
+    // R8 : pas de minuteur en mode enfant (le parent seul le voit), et plus rien à compter sans séance.
+    if (!current || !isParentMode()) {
       timer.hidden = true;
       stop();
       return;
     }
     timer.hidden = false;
-    const duration = session.plannedMin * 60000;
+    const duration = current.plannedMin * 60000;
     timer.setAttribute('aria-valuemax', String(duration));
     const update = () => {
-      const elapsed = Math.min(duration, Math.max(0, Date.now() - session.startTs));
+      const elapsed = Math.min(duration, Math.max(0, Date.now() - current.startTs));
       timer.setAttribute('aria-valuenow', String(elapsed));
       timer.style.setProperty('--measure-fill', `${Math.round((elapsed / duration) * 360)}deg`);
+      // R8 : une fois la durée prévue atteinte, le minuteur s'arrête au lieu de tourner chaque seconde.
+      if (elapsed >= duration) stop();
     };
     update();
     stop();
-    interval = setInterval(update, 1000);
+    if (!timer.hidden) interval = setInterval(update, 1000);
   };
   paint(getActiveMeasureSession());
   onMeasureSessionChange(paint);
+  // Le mode parent peut être ouvert ou fermé sans que la séance change.
+  document.addEventListener('kalimati-parent', () => paint(current));
 }

@@ -276,6 +276,9 @@ function cleanUtteranceLogs(list, date = new Date()) {
   const cutoff = retentionCutoff(date);
   return (Array.isArray(list) ? list : [])
     .map((entry) => validateUtteranceLogEntry(entry))
+    // R4/R5 : l'identifiant de séance de mesure ne part jamais dans une sauvegarde. Le journal
+    // restauré sur un autre téléphone garde ses mots, mais aucune séance (qui n'est pas sauvegardée).
+    .map((entry) => (entry ? { ...entry, session: null } : null))
     .filter((entry) => entry && entry.day >= cutoff);
 }
 

@@ -3,7 +3,8 @@ import * as db from '../db.js';
 const MAX_NOTES = 500;
 const SESSION_ID = /^ms-\d{10,16}-[a-f0-9]{8}$/;
 const OBSERVER = /^[\p{L}]{2,4}$/u;
-const FIELDS = new Set(['id', 'type', 'startTs', 'endTs', 'plannedMin', 'observer', 'notes', 'activity', 'place']);
+const SUMMARY_FIELDS = ['messagesEnfant', 'messagesModele', 'motsDifferentsEnfant', 'dureeReelleSec'];
+const FIELDS = new Set(['id', 'type', 'startTs', 'endTs', 'plannedMin', 'observer', 'notes', 'activity', 'place', ...SUMMARY_FIELDS]);
 const CSV_COLUMNS = ['id', 'type', 'startTs', 'endTs', 'plannedMin', 'activity', 'place', 'duree_reelle_sec', 'messages_enfant', 'messages_modele', 'mots_differents_enfant'];
 const pad = (value) => String(value).padStart(2, '0');
 
@@ -29,7 +30,17 @@ export function validateMeasureSession(raw) {
   if (typeof notes !== 'string' || notes.length > MAX_NOTES) return null;
   if (!MEASURE_ACTIVITIES.includes(activity)) return null;
   if (!MEASURE_PLACES.includes(place)) return null;
-  return { id, type, startTs, endTs, plannedMin, observer, notes, activity, place };
+  const out = { id, type, startTs, endTs, plannedMin, observer, notes, activity, place };
+  // R1 : les comptes figés à la fin d'une séance voyagent avec la fiche. Soit tous présents, soit aucun.
+  const present = SUMMARY_FIELDS.filter((field) => raw[field] !== undefined);
+  if (present.length) {
+    if (present.length !== SUMMARY_FIELDS.length) return null;
+    for (const field of SUMMARY_FIELDS) {
+      if (!Number.isSafeInteger(raw[field]) || raw[field] < 0) return null;
+      out[field] = raw[field];
+    }
+  }
+  return out;
 }
 
 let activeSession = null;
@@ -105,20 +116,49 @@ export async function finishMeasureSession(input = {}, options = {}) {
   if (!activeSession) return null;
   const now = typeof options.now === 'function' ? options.now : Date.now;
   const storage = options.storage || dbStorage;
-  const finished = validateMeasureSession({
+  const base = validateMeasureSession({
     ...activeSession,
     endTs: input.endTs ?? now(),
     notes: input.notes ?? '',
   });
-  if (!finished || finished.endTs === null) return null;
+  if (!base || base.endTs === null) return null;
+  // R1 : on fige les comptes dans la fiche. Ils ne dépendront plus du journal, qui peut être
+  // effacé, purgé ou mis en pause après la séance.
+  const entries = Array.isArray(options.entries) ? options.entries : [];
+  const summary = calculateMeasureSummary(base, entries, { now: base.endTs });
+  const finished = validateMeasureSession({ ...base, ...summary });
+  if (!finished) return null;
   await storage.put(finished);
   setActive(null);
   return finished;
 }
 
+// R3 : quand l'horloge du téléphone recule sous le début de séance, la fin normale est refusée
+// et la séance ne pourrait plus jamais se fermer. L'abandon ferme toujours la séance, sans
+// attendre une date de fin valide : endTs vaut au moins startTs.
+export async function abandonMeasureSession(options = {}) {
+  if (!activeSession) return null;
+  const now = typeof options.now === 'function' ? options.now : Date.now;
+  const storage = options.storage || dbStorage;
+  const abandoned = validateMeasureSession({ ...activeSession, endTs: Math.max(now(), activeSession.startTs) });
+  if (!abandoned) return null;
+  await storage.put(abandoned);
+  setActive(null);
+  return abandoned;
+}
+
 export function calculateMeasureSummary(session, entries, options = {}) {
   const valid = validateMeasureSession(session);
   if (!valid) return { messagesEnfant: 0, messagesModele: 0, motsDifferentsEnfant: 0, dureeReelleSec: 0 };
+  // R1 : une séance terminée garde ses comptes figés. Effacer le journal ne la remet jamais à zéro.
+  if (SUMMARY_FIELDS.every((field) => typeof valid[field] === 'number')) {
+    return {
+      messagesEnfant: valid.messagesEnfant,
+      messagesModele: valid.messagesModele,
+      motsDifferentsEnfant: valid.motsDifferentsEnfant,
+      dureeReelleSec: valid.dureeReelleSec,
+    };
+  }
   const now = Number.isFinite(options.now) ? options.now : Date.now();
   const endTs = valid.endTs ?? now;
   let messagesEnfant = 0;

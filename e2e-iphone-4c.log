@@ -1,8 +1,0 @@
-
-Running 3 tests using 1 worker
-
-  ok 1 [iphone-13-webkit] › tools\e2e\utterance-log.spec.mjs:620:1 › 4c — CSV : nom générique, BOM, CRLF, colonnes et libellés neutres (12.3s)
-  ok 2 [iphone-13-webkit] › tools\e2e\utterance-log.spec.mjs:683:1 › 4c — PDF : feuille temporaire, titre générique et nettoyage après impression (13.0s)
-  ok 3 [iphone-13-webkit] › tools\e2e\utterance-log.spec.mjs:722:1 › 4c — sauvegarde : opt-in explicite et restauration fusionnée (27.7s)
-
-  3 passed (58.3s)
