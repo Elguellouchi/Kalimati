@@ -10,6 +10,7 @@ import { playClap } from '../media.js';
 import { tx, themeText } from './section-i18n.js';
 import { perChildKey } from './child-profiles.js';
 import { WARDROBE, ITEM_BY_ID, SLOTS, cleanWardrobe, coinsLeft, buyItem, toggleWear } from './wardrobe-data.js';
+import { isStudyMode } from './study-mode.js';
 
 const KEY = perChildKey('kalimati-rewards-v1'); // v10.36 : étoiles propres à chaque enfant
 const GOAL = 5;
@@ -53,6 +54,8 @@ export const rewardState = () => ({ ...load() });
 let lastStarAt = 0;
 let picking = false;
 export function addStar() {
+  // Lot 8 (L8-02) : en mode étude, étoiles, jardin et habits sont cachés ; aucune récompense ne s'ouvre.
+  if (isStudyMode()) return false;
   const now = Date.now();
   if (now - lastStarAt < 1500 || picking) return false;
   lastStarAt = now;

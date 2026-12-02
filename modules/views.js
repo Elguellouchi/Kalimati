@@ -29,6 +29,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { clearVisual, setVisual } from './visuals.js';
 import { amazighAutoStep, amazighVoiceStatus, autoInstallAmazighVoicePack, retryAmazighVoicePack } from './voice-packs.js';
 import { preloadVisibleVoices } from './voice-preload.js';
+import { isStudyMode, spaceVisibleInStudy, tileVisibleInStudy } from './study-mode.js';
 
 export function createViews(app) {
   const $ = (...args) => app.$(...args);
@@ -427,7 +428,8 @@ export function createViews(app) {
   ];
 
   function renderSpaces() {
-    $('#spaces').replaceChildren(...SPACES.map(([id, emoji, text]) => h('button', {
+    // Lot 8 (L8-02) : en mode étude, la barre ne garde que Parler, Ma journée et Émotions (et les passages).
+    $('#spaces').replaceChildren(...SPACES.filter(([id]) => spaceVisibleInStudy(id)).map(([id, emoji, text]) => h('button', {
       type: 'button', class: `space-btn${state.space === id ? ' active' : ''}`, 'aria-current': state.space === id ? 'page' : null, onclick: () => openSpace(id),
     }, h('span', { class: 'emoji' }, emoji), h('span', {}, ui(id, state.lang) || text), id === 'progress' && !state.parent ? h('span', { class: 'mini-lock' }, '🔒') : null)));
   }
@@ -678,14 +680,15 @@ export function createViews(app) {
         h('span', { class: 'home-nour' }, nour({ pose: 'wave', size: 96 })),
         h('span', { class: 'home-hello-text' }, h('strong', {}, `👋 ${hello}`), h('span', {}, ui('ask', state.lang)))),
       h('button', { type: 'button', class: 'home-lang', onclick: openLangPicker }, `${langInfo(state.lang).flag} ${langInfo(state.lang).name} · 🌍 ${tx('languagesCount', state.lang, { n: LANGS.length })}`),
-      h('div', { class: 'home-grid' }, HOME_TILES.map(([id, emoji, titleKey, subKey, cls]) => h('button', {
+      h('div', { class: 'home-grid' }, HOME_TILES.filter(([id]) => tileVisibleInStudy(id)).map(([id, emoji, titleKey, subKey, cls]) => h('button', {
         type: 'button', class: `home-tile ${cls}`, onclick: () => { sayMenu(titleKey); openSpace(id); },
       }, h('span', { class: 'home-emoji' }, emoji), h('strong', {}, ui(titleKey, state.lang)), h('small', {}, ui(subKey, state.lang)))),
       // v10.15 : les ateliers cliniques ont une grande tuile à part (séance guidée, matrices, cahier de vie…).
-      h('button', {
+      // Lot 8 (L8-02) : en mode étude, ils contiennent le ballon et le masque : la tuile est cachée.
+      !isStudyMode() ? h('button', {
         type: 'button', class: 'home-tile tile-clinic',
         onclick: () => { speak(clinicT('clinic', 'fr'), { lang: 'fr' }); openSpace('clinique'); },
-      }, h('span', { class: 'home-emoji' }, '🧩'), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang)))),
+      }, h('span', { class: 'home-emoji' }, '🧩'), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null),
       // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent.
       state.parent ? wordOfWeekBox() : null,
       h('button', { type: 'button', class: 'home-adult', onclick: () => openSpace('progress') }, state.parent ? '📊 Progrès & Console Bêta (adultes)' : '🔒 Progrès (adultes)'),

@@ -24,6 +24,7 @@ import { deliverBackup } from '../backup.js';
 import { errorLogSettingsBox } from './error-log.js';
 import { getStoragePersistedStatus, requestPersistentStorage } from './storage-persist.js';
 import { networkModeBox } from './team-mode.js';
+import { isStudyMode, studyModeBox } from './study-mode.js';
 import { followupShareBox } from './followup.js';
 import { getTimerShowNumbers, setTimerShowNumbers, TIMER_SETTING_KEY } from './timer.js';
 import { updateBox } from './app-update.js';
@@ -208,9 +209,10 @@ function amazighVoicePacksBox() {
   async function render() {
     const installed = await getInstalledVoicePacks().catch(() => ({}));
     const usage = await db.storageEstimate().catch(() => null);
+    const study = isStudyMode(); // Lot 8 (L8-04) : packs de voix grisés en mode étude
     const rows = amzLangs.map((l) => {
       const info = installed[l.code];
-      const dl = h('button', { type: 'button', class: 'btn ghost tiny' }, info ? '🔄 Mettre à jour' : '📥 Télécharger');
+      const dl = h('button', { type: 'button', class: 'btn ghost tiny', disabled: study, title: study ? 'Désactivé en mode étude' : null }, info ? '🔄 Mettre à jour' : '📥 Télécharger');
       dl.onclick = async () => {
         dl.disabled = true;
         dl.textContent = '⏳…';
@@ -465,6 +467,8 @@ export function dashboardScreen(nav) {
       // v10.8 : journal d'erreurs (dans le téléphone, anonyme), à lire avant chaque amélioration.
       safePart('Journal d’erreurs', () => errorLogSettingsBox({ onDeliverFile: deliverBackup })),
       safePart('Réseau', () => networkModeBox()),
+      // Lot 8 (L8-01) : réglage parent « Mode étude ».
+      safePart('Mode étude', () => studyModeBox()),
       safePart('Voix en ligne', () => speechCloudBox()),
       safePart('Images en ligne', () => onlineImagesBox()),
       safePart('Images', () => visualStyleBox()),

@@ -5,7 +5,6 @@ import { sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, unlockAudio
 import { clearConfirmNeeded, echoPracticeEnabled, suggestionsFor } from './aac-plus.js';
 import { isFallbackMode } from './db-fallback.js';
 import { logOrtho } from './ex-ortho.js';
-import { unlockFriendSticker } from './friends.js';
 import { isAmazighLang, isExtraLang, langInfo, zhClassifierAt } from './languages.js';
 import { getTense, inflectStrip, setTense } from './morphology.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
@@ -242,8 +241,7 @@ export function createStripController(app) {
 
   function setupStrip() {
     $('#btn-play').onclick = async () => {
-      // v9.12 : une phrase d'au moins 2 mots dite par l'enfant réveille Nour dans l'Album (sans bruit ni écran en plus).
-      if (state.strip.length >= 2 && !state.parent) unlockFriendSticker('nour').catch(() => {});
+      // Lot 8 (L8-03) : Parler ne donne aucune récompense — la communication n'est jamais un jeu.
       noteUtterance();
       const speaking = sayCards(state.strip, { onStep: (i) => { state.playing = i; renderStrip(); } });
       if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.strip.map((item) => item.card), source: state.modeling ? 'modele' : 'enfant', mode: 'phrase', lang: state.lang, page: 'phrase' });

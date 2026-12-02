@@ -47,6 +47,7 @@ import { isFallbackMode, enableFallbackMode, getFallbackCards } from './modules/
 import { requestPersistentStorage } from './modules/storage-persist.js';
 import { loadOnlineLookupSetting } from './modules/online-bank.js';
 import { loadNetworkMode } from './modules/network-policy.js';
+import { loadStudyMode, spaceVisibleInStudy } from './modules/study-mode.js';
 import { setTimerShowNumbers, TIMER_SETTING_KEY } from './modules/timer.js';
 import { setActiveLang, tx } from './modules/section-i18n.js';
 import { clinicHome, closeClinic } from './modules/clinique.js';
@@ -569,11 +570,14 @@ async function loadInitialState() {
   await loadMorphologyState().catch(() => {});
   await loadEyeTracking().catch(() => {}); // v10.1 : mode regard (désactivé par défaut)
   document.addEventListener('kalimati-friends-changed', () => { if (state.space === 'talk') renderView(); });
+  // Lot 8 : le réglage parent « Mode étude » change la barre d'espaces sans recharger.
+  window.addEventListener('kalimati-study-mode', () => { renderSpaces(); if (!spaceVisibleInStudy(state.space)) return openSpace('home'); if (['home', 'talk', 'routines', 'emotions'].includes(state.space)) renderView(); });
   // v10.1.2 : les listes d'images et de voix ne bloquent plus l'ouverture plus de 2,5 s (réseau lent = écran vide avant).
   const visualsReady = loadVisuals().catch(() => {});
   const visualsInTime = await Promise.race([visualsReady.then(() => true), new Promise((r) => setTimeout(() => r(false), 2500))]);
   if (!visualsInTime) visualsReady.then(() => { try { if (['home', 'talk'].includes(state.space)) renderView(); renderStrip(); } catch { /* écran déjà affiché */ } });
   loadDefaultVoices().catch(() => {});
+  await loadStudyMode().catch(() => {}); // Lot 8 : avant le réseau, pour que les options en ligne restent éteintes
   await loadNetworkMode().catch(() => {});
   setCloudSpeechAllowed((await db.getSetting(SPEECH_SETTING_KEY)) === true);
   await loadOnlineLookupSetting().catch(() => {});

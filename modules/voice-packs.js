@@ -16,6 +16,7 @@ import { isAmazighLang, langInfo } from './languages.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
 import { perChildKey } from './child-profiles.js';
 import { voiceCachePrefix } from './voice-cache.js';
+import { isStudyMode } from './study-mode.js';
 
 export const VOICE_CACHE_PREFIX = voiceCachePrefix();
 const PACK_STATE_KEY = 'amazighVoicePacks';
@@ -262,6 +263,8 @@ const shortText = (value) => String(value || '').replace(/[<>]/g, '').slice(0, 8
 // Télécharge le pack d'une seule variété (bouton de Progrès, ou une fois tout seul : voir autoInstallAmazighVoicePack).
 // v10.7.1 : packs d'essai publiés (voix de synthèse), à faire écouter par un locuteur natif (voix/amz-<variété>-index.json).
 export async function downloadAmazighVoicePack(lang, { onProgress, index: knownIndex = null } = {}) {
+  // Lot 8 (L8-04) : en mode étude, les packs de voix restent éteints.
+  if (isStudyMode()) throw new Error('Mode étude : le téléchargement des packs de voix est désactivé. Désactivez le mode étude dans Progrès pour le réactiver.');
   if (!isAmazighLang(lang)) throw new Error('Variété amazighe inconnue.');
   const name = langInfo(lang).name;
   const index = knownIndex && knownIndex.lang === lang ? knownIndex : await fetchPackIndex(lang);
@@ -407,6 +410,7 @@ const within = (promise, ms, fallback) => Promise.race([
   new Promise((resolve) => setTimeout(() => resolve(fallback), ms)),
 ]);
 export function autoInstallAmazighVoicePack(lang) {
+  if (isStudyMode()) return Promise.resolve(null); // Lot 8 (L8-04) : aucun téléchargement automatique en mode étude
   if (!isAmazighLang(lang)) return Promise.resolve(null);
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(null);
   const state = autoState.get(lang) || { tries: 0, at: 0, complete: false, running: false, step: '' };

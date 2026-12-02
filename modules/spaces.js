@@ -31,6 +31,7 @@ import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
 import { tx, sectionLabel, goalTitle, routineText } from './section-i18n.js';
 import { cardWord } from './languages.js';
+import { isStudyMode } from './study-mode.js';
 
 // Prochains niveaux ABLLS-R : le même jeu sert en ligne (pictos et photos du catalogue) et hors ligne (dessins).
 export const REGISTRY = { ...A, ...B, ...C, ...DE, ...FGH, ...KP, ...QRT, ...S, ...UZ, ...NEXT_EXERCISES };
@@ -129,7 +130,7 @@ export function createNavigator(app) {
     const offLevel = onLevelChange((id, state, reason) => { if (id === goalId && reason === 'levelup' && navigator.onLine && ONLINE_EXERCISES[goalId]) remount(); });
     cleanups.push(() => { unmount(); bar.cleanup(); offLevel(); });
     const title = goalTitle(goal, app.state.lang);
-    return h('div', { class: 'screen' }, header(app.state.parent ? `${goal.id} · ${title}` : title, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : undefined), starBar(app.state.lang), bar, adultClinicBar(), photoHint(), holder, missionReward(friendOfGoal(goalId)));
+    return h('div', { class: 'screen' }, header(app.state.parent ? `${goal.id} · ${title}` : title, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : undefined), isStudyMode() ? null : starBar(app.state.lang), bar, adultClinicBar(), photoHint(), holder, missionReward(friendOfGoal(goalId)));
   }
 
   function sectionScreen(sectionId) {
@@ -173,7 +174,7 @@ export function createNavigator(app) {
     const L = app.state.lang;
     return h('div', { class: 'screen' }, header(''), friendBanner('session'),
       h('div', { class: 'space-intro' }, nour({ pose: 'wave', size: 70 }), h('div', {}, h('h2', {}, tx('gamesTitle', L, { name: firstName(L) })), h('p', { class: 'note' }, tx(app.state.parent ? 'gamesParentHint' : 'gamesKidHint', L)))),
-      starBar(L),
+      isStudyMode() ? null : starBar(L),
       adultClinicBar(),
       h('button', { type: 'button', class: 'section-tile big ortho-tile', onclick: () => go(orthoHome) }, h('span', { class: 'emoji' }, '🗣️'), h('span', {}, tx('orthoTitle', L)),
         h('small', {}, tx(app.state.parent ? 'orthoSub' : 'orthoKid', L))),

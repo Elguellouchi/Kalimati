@@ -8,6 +8,8 @@ export const NETWORK_MODE_CLINIC = 'clinic';
 export const NETWORK_MODE_TEAM = 'team';
 
 let teamMode = false;
+// Lot 8 (L8-04) : le mode étude force les fonctions en ligne à l'arrêt, sans effacer le choix du parent.
+let forcedOffline = false;
 
 export async function loadNetworkMode() {
   try {
@@ -18,9 +20,17 @@ export async function loadNetworkMode() {
   return teamMode;
 }
 
-export const isTeamMode = () => teamMode;
+// Le mode étude pose ce verrou sans effacer le choix du parent : à la sortie, il se lève
+// et le mode équipe déjà enregistré revient de lui-même.
+export function setForcedOffline(value) {
+  forcedOffline = value === true;
+}
+export const isForcedOffline = () => forcedOffline;
+
+export const isTeamMode = () => teamMode && !forcedOffline;
 
 export async function setTeamMode(enabled) {
+  if (enabled === true && forcedOffline) return false;
   teamMode = enabled === true;
   try {
     await db.setSetting(NETWORK_MODE_KEY, teamMode ? NETWORK_MODE_TEAM : NETWORK_MODE_CLINIC);
@@ -31,6 +41,6 @@ export async function setTeamMode(enabled) {
 }
 
 export function requireTeamMode(feature = 'cette fonction') {
-  if (teamMode) return true;
+  if (isTeamMode()) return true;
   throw new Error(`Mode Socle Clinique (hors ligne strict) : ${feature} est désactivée. Ouvrez Progrès → Réseau et activez le « Mode équipe » pour l’autoriser explicitement.`);
 }
