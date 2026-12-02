@@ -1,4 +1,5 @@
 import * as db from '../db.js';
+import { isMeasureSessionId, getActiveMeasureSessionId } from './measure-session.js';
 
 const SETTING_KEY = 'utteranceJournalEnabled';
 const FLUSH_MS = 5000;
@@ -42,8 +43,8 @@ export function validateUtteranceLogEntry(raw) {
   if (mode === 'carte' && wordIds.length !== 1) return null;
   if (typeof lang !== 'string' || !LANG.test(lang)) return null;
   if (typeof page !== 'string' || !PAGE.test(page)) return null;
-  if (session !== null) return null;
-  return { id, ts, day, wordIds: [...wordIds], source, mode, lang, page, session: null };
+  if (session !== null && !isMeasureSessionId(session)) return null;
+  return { id, ts, day, wordIds: [...wordIds], source, mode, lang, page, session };
 }
 
 function randomHex(random) {
@@ -73,7 +74,7 @@ export function buildUtteranceEntry(context = {}, options = {}) {
     mode: context.mode,
     lang: context.lang,
     page: context.page,
-    session: null,
+    session: isMeasureSessionId(options.session) ? options.session : null,
   });
 }
 
@@ -87,6 +88,7 @@ export function createUtteranceLogController(options = {}) {
   const visibilityTarget = options.visibilityTarget ?? globalThis.document;
   const onDiagnostic = options.onDiagnostic || (() => {});
   const saveEnabled = options.saveEnabled || (async () => {});
+  const getSession = options.getSession || (() => null);
   let enabled = options.enabled !== false;
   let queue = [];
   let timer = null;
@@ -134,7 +136,11 @@ export function createUtteranceLogController(options = {}) {
   const record = (context) => {
     if (!enabled) return null;
     let entry;
-    try { entry = buildUtteranceEntry(context, { now, date: options.date, random: options.random }); } catch { return null; }
+    try {
+      let session = null;
+      try { session = getSession(); } catch { session = null; }
+      entry = buildUtteranceEntry(context, { now, date: options.date, random: options.random, session });
+    } catch { return null; }
     if (!entry) return null;
     queue.push(entry);
     armFlushTimer();
@@ -221,6 +227,7 @@ export async function initUtteranceLog() {
           purgeBefore: db.purgeUtteranceLogsBefore,
         },
         saveEnabled: (value) => db.setSetting(SETTING_KEY, value),
+        getSession: getActiveMeasureSessionId,
         onDiagnostic: (type) => { void reportDiagnostic(type); },
       });
       return controller;

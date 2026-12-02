@@ -1,0 +1,209 @@
+import * as db from '../db.js';
+
+const MAX_NOTES = 500;
+const SESSION_ID = /^ms-\d{10,16}-[a-f0-9]{8}$/;
+const OBSERVER = /^[\p{L}]{2,4}$/u;
+const FIELDS = new Set(['id', 'type', 'startTs', 'endTs', 'plannedMin', 'observer', 'notes', 'activity', 'place']);
+const CSV_COLUMNS = ['id', 'type', 'startTs', 'endTs', 'plannedMin', 'activity', 'place', 'duree_reelle_sec', 'messages_enfant', 'messages_modele', 'mots_differents_enfant'];
+const pad = (value) => String(value).padStart(2, '0');
+
+export const MEASURE_TYPES = ['baseline', 'intervention', 'suivi'];
+export const MEASURE_ACTIVITIES = ['repas', 'jeu_libre', 'livre', 'bain', 'autre'];
+export const MEASURE_PLACES = ['maison', 'ecole', 'cabinet'];
+export const MEASURE_SESSION_ID_RE = SESSION_ID;
+
+export function isMeasureSessionId(value) {
+  return typeof value === 'string' && SESSION_ID.test(value);
+}
+
+export function validateMeasureSession(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (Object.keys(raw).some((key) => !FIELDS.has(key))) return null;
+  const { id, type, startTs, endTs, plannedMin, observer, notes, activity, place } = raw;
+  if (!isMeasureSessionId(id)) return null;
+  if (!MEASURE_TYPES.includes(type)) return null;
+  if (!Number.isSafeInteger(startTs) || startTs <= 0) return null;
+  if (endTs !== null && (!Number.isSafeInteger(endTs) || endTs < startTs)) return null;
+  if (![5, 10, 15].includes(plannedMin)) return null;
+  if (typeof observer !== 'string' || !OBSERVER.test(observer)) return null;
+  if (typeof notes !== 'string' || notes.length > MAX_NOTES) return null;
+  if (!MEASURE_ACTIVITIES.includes(activity)) return null;
+  if (!MEASURE_PLACES.includes(place)) return null;
+  return { id, type, startTs, endTs, plannedMin, observer, notes, activity, place };
+}
+
+let activeSession = null;
+const listeners = new Set();
+const copy = (session) => (session ? { ...session } : null);
+
+export function getActiveMeasureSession() {
+  return copy(activeSession);
+}
+
+export function getActiveMeasureSessionId() {
+  return activeSession ? activeSession.id : null;
+}
+
+export function onMeasureSessionChange(listener) {
+  if (typeof listener !== 'function') return () => {};
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function setActive(next) {
+  activeSession = next ? validateMeasureSession(next) : null;
+  for (const listener of [...listeners]) {
+    try { listener(copy(activeSession)); } catch { /* un abonné défaillant ne casse pas la séance */ }
+  }
+}
+
+const dbStorage = {
+  put: (session) => db.putMeasureSession(session),
+  getAll: () => db.getAllMeasureSessions(),
+};
+
+function randomHex(random) {
+  const part = () => Math.min(0xffff, Math.floor(random() * 0x10000)).toString(16).padStart(4, '0');
+  return `${part()}${part()}`;
+}
+
+export async function initMeasureSession(options = {}) {
+  const storage = options.storage || dbStorage;
+  const rows = await storage.getAll();
+  const open = (Array.isArray(rows) ? rows : [])
+    .map((row) => validateMeasureSession(row))
+    .filter((session) => session && session.endTs === null)
+    .sort((a, b) => b.startTs - a.startTs)[0] || null;
+  setActive(open);
+  return getActiveMeasureSession();
+}
+
+export async function startMeasureSession(input, options = {}) {
+  if (activeSession) return null;
+  const now = typeof options.now === 'function' ? options.now : Date.now;
+  const random = typeof options.random === 'function' ? options.random : Math.random;
+  const storage = options.storage || dbStorage;
+  const startTs = now();
+  const candidate = validateMeasureSession({
+    id: `ms-${startTs}-${randomHex(random)}`,
+    type: input?.type,
+    startTs,
+    endTs: null,
+    plannedMin: input?.plannedMin,
+    observer: input?.observer,
+    notes: '',
+    activity: input?.activity,
+    place: input?.place,
+  });
+  if (!candidate) return null;
+  await storage.put(candidate);
+  setActive(candidate);
+  return getActiveMeasureSession();
+}
+
+export async function finishMeasureSession(input = {}, options = {}) {
+  if (!activeSession) return null;
+  const now = typeof options.now === 'function' ? options.now : Date.now;
+  const storage = options.storage || dbStorage;
+  const finished = validateMeasureSession({
+    ...activeSession,
+    endTs: input.endTs ?? now(),
+    notes: input.notes ?? '',
+  });
+  if (!finished || finished.endTs === null) return null;
+  await storage.put(finished);
+  setActive(null);
+  return finished;
+}
+
+export function calculateMeasureSummary(session, entries, options = {}) {
+  const valid = validateMeasureSession(session);
+  if (!valid) return { messagesEnfant: 0, messagesModele: 0, motsDifferentsEnfant: 0, dureeReelleSec: 0 };
+  const now = Number.isFinite(options.now) ? options.now : Date.now();
+  const endTs = valid.endTs ?? now;
+  let messagesEnfant = 0;
+  let messagesModele = 0;
+  const distinctWords = new Set();
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    if (!entry || entry.session !== valid.id) continue;
+    if (!Number.isFinite(entry.ts) || entry.ts < valid.startTs || entry.ts > endTs) continue;
+    if (!Array.isArray(entry.wordIds)) continue;
+    if (entry.source === 'enfant') {
+      messagesEnfant += 1;
+      for (const wordId of entry.wordIds) distinctWords.add(wordId);
+    } else if (entry.source === 'modele') {
+      messagesModele += 1;
+    }
+  }
+  return {
+    messagesEnfant,
+    messagesModele,
+    motsDifferentsEnfant: distinctWords.size,
+    dureeReelleSec: Math.max(0, Math.round((endTs - valid.startTs) / 1000)),
+  };
+}
+
+export function buildMeasureSessionSeries(sessions, entries, options = {}) {
+  const activity = options.activity;
+  if (!MEASURE_ACTIVITIES.includes(activity)) throw new TypeError('Activité de graphique inconnue');
+  const now = Number.isFinite(options.now) ? options.now : Date.now();
+  return (Array.isArray(sessions) ? sessions : [])
+    .map((session) => validateMeasureSession(session))
+    .filter((session) => session && session.endTs !== null && session.activity === activity)
+    .sort((a, b) => a.startTs - b.startTs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map((session) => ({
+      id: session.id,
+      type: session.type,
+      startTs: session.startTs,
+      endTs: session.endTs,
+      activity: session.activity,
+      ...calculateMeasureSummary(session, entries, { now }),
+    }));
+}
+
+export function findBaselineInterventionBoundary(series) {
+  if (!Array.isArray(series)) return null;
+  for (let index = 1; index < series.length; index += 1) {
+    if (series[index - 1]?.type === 'baseline' && series[index]?.type === 'intervention') return index;
+  }
+  return null;
+}
+
+function csvCell(value) {
+  let text = String(value ?? '');
+  if (/^[=+\-@\t\r\n]/.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function dayKey(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function buildMeasureSessionsCsv(sessions, entries, options = {}) {
+  const now = Number.isFinite(options.now) ? options.now : Date.now();
+  const lines = [CSV_COLUMNS.join(',')];
+  const ended = (Array.isArray(sessions) ? sessions : [])
+    .map((session) => validateMeasureSession(session))
+    .filter((session) => session && session.endTs !== null)
+    .sort((a, b) => a.startTs - b.startTs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const session of ended) {
+    const summary = calculateMeasureSummary(session, entries, { now });
+    lines.push([
+      session.id,
+      session.type,
+      session.startTs,
+      session.endTs,
+      session.plannedMin,
+      session.activity,
+      session.place,
+      summary.dureeReelleSec,
+      summary.messagesEnfant,
+      summary.messagesModele,
+      summary.motsDifferentsEnfant,
+    ].map(csvCell).join(','));
+  }
+  return {
+    filename: `kalimati-seances-${dayKey(options.date || new Date())}.csv`,
+    content: `\uFEFF${lines.join('\r\n')}\r\n`,
+  };
+}

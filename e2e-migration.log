@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 [chromium-sans-caches] › tools\e2e\lot4-migration.spec.mjs:200:1 › migration native v11 → v13 : 93 cartes, photos, voix, positions et sentinelles intactes (880ms)
+  ok 2 [chromium-sans-caches] › tools\e2e\lot5-migration.spec.mjs:206:1 › migration native v10 → v13 : 93 cartes, photo, voix, cinq essais et sentinelles intactes (610ms)
+
+  2 passed (6.6s)

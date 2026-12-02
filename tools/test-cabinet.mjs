@@ -141,7 +141,7 @@ assert.ok(spark.last.x > spark.dots[0].x);
 assert.equal(sparklinePaths([null, null]).dots.length, 0);
 
 // --- 4. Invariants statiques : local, verrouillé, branché --------------------------
-has('db.js', /DB_VERSION = 12/, 'db.js doit passer en version 12');
+has('db.js', /DB_VERSION = 13/, 'db.js doit passer en version 13');
 has('db.js', /createObjectStore\('followups'/, 'le store followups doit exister');
 has('db.js', /export const getAllFollowups/, 'les accès au cabinet doivent exister');
 has('modules/cabinet.js', /export function cabinetScreen/, 'cabinet.js doit exporter cabinetScreen');

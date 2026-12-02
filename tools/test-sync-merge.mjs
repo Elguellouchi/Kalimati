@@ -5,6 +5,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -51,4 +52,10 @@ assert.equal(added.gridRow, remote.gridRow);
 assert.equal(added.gridCol, remote.gridCol);
 assert.equal(added.order, remote.order);
 
-console.log('✅ Fusion de synchro : timestamp et layout local protégés, carte nouvelle conservée.');
+// Lot 5 : le paquet cloud ne doit jamais lire le magasin des séances de mesure (initiales, notes, identifiants).
+const cloudSource = await readFile(path.join(ROOT, 'modules/cloud-sync.js'), 'utf8');
+for (const banned of ['measureSessions', 'measure_sessions', 'getAllMeasureSessions', 'putMeasureSession']) {
+  assert.equal(cloudSource.includes(banned), false, `le paquet cloud ne doit jamais mentionner ${banned}`);
+}
+
+console.log('✅ Fusion de synchro : timestamp et layout local protégés, carte nouvelle conservée, séances de mesure exclues.');

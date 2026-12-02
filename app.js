@@ -57,6 +57,8 @@ import { migrateCards, stripNew, planPersonRename } from './modules/card-migrati
 import { createTalkTools } from './modules/talk-tools.js';
 import { createStripController } from './modules/strip-controller.js';
 import { initUtteranceLog, recordUtterance, purgeExpiredUtteranceLogs } from './modules/utterance-log.js';
+import { initMeasureSession } from './modules/measure-session.js';
+import { initMeasureSessionTimer } from './modules/measure-session-view.js';
 import { createViews } from './modules/views.js';
 import { createBackupUi } from './modules/backup-ui.js';
 import { allCategories, cardPassesReviewFilter } from './modules/lexique-rules.js';
@@ -506,6 +508,9 @@ async function loadCards() {
 // en 6 s (Safari iPhone qui endort IndexedDB, verrou de fichier), on bascule en mode secours : cartes de
 // départ et voix intactes, jamais un écran vide.
 const DB_STARTUP_TIMEOUT_MS = 6000;
+// Lot 5 : la reprise de séance ne doit jamais retarder l'écran de l'enfant quand IndexedDB ne répond pas.
+// La promesse continue en arrière-plan : si la base répond plus tard, le minuteur se met à jour tout seul.
+const MEASURE_STARTUP_TIMEOUT_MS = 2000;
 
 function withinStartupBudget(promise, ms) {
   let timer = 0;
@@ -599,7 +604,14 @@ async function init() {
     state.cards = getFallbackCards();
   }
   // L1-07 : le mode secours n'interrompt jamais l'interface : l'enfant garde ses cartes et sa voix.
+  // Lot 5 : la séance de mesure reprend avant le journal, sans jamais bloquer le parcours enfant.
+  try {
+    await withinStartupBudget(initMeasureSession(), MEASURE_STARTUP_TIMEOUT_MS);
+  } catch {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'measure_session_init_failed');
+  }
   await initUtteranceLog();
+  initMeasureSessionTimer();
   setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet();
   // Safari (iPhone) ne compte comme « geste » que la fin du toucher ou le clic, pas le début.
   ['touchend', 'click'].forEach((type) => { document.addEventListener(type, unlockAudio); document.addEventListener(type, unlockSounds); });

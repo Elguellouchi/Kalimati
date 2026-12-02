@@ -178,7 +178,7 @@ await check('le jour et la rétention utilisent le calendrier local', () => {
   assert.equal(retentionCutoff(new Date(2026, 10, 28, 23, 59)), '2025-10-25');
 });
 
-await check('la validation refuse les types, énumérations, jours, pages et sessions invalides', () => {
+await check('la validation refuse les types, énumérations, jours, pages et séances invalides', () => {
   const valid = {
     id: 'u-1764000000000-a1b2c3d4', ts: 1764000000000, day: '2026-11-24',
     wordIds: ['w-eau'], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger', session: null,
@@ -186,10 +186,30 @@ await check('la validation refuse les types, énumérations, jours, pages et ses
   for (const patch of [
     { id: 'x-1' }, { ts: 1.5 }, { day: '2026-02-30' }, { wordIds: [] },
     { source: 'parent' }, { mode: 'jeu' }, { lang: 'français' },
-    { page: 'texte libre' }, { session: 'session-1' },
+    { page: 'texte libre' }, { session: 'session-1' }, { session: 'ms-1-abcdef01' },
+    { session: 'ms-1764000000000-ABCDEF01' }, { session: 42 }, { session: undefined },
   ]) assert.equal(validateUtteranceLogEntry({ ...valid, ...patch }), null);
   assert.equal(validateUtteranceLogEntry({ ...valid, wordIds: Array(65).fill('w-eau') }), null);
   assert.equal(validateUtteranceLogEntry({ ...valid, wordIds: ['mot avec texte'] }), null);
+});
+
+await check('la validation accepte et conserve une séance de mesure valide', () => {
+  const session = 'ms-1764000000000-abcdef01';
+  const entry = validateUtteranceLogEntry({
+    id: 'u-1764000000000-a1b2c3d4', ts: 1764000000000, day: '2026-11-24',
+    wordIds: ['w-eau'], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger', session,
+  });
+  assert.equal(entry.session, session);
+  assert.deepEqual(Object.keys(entry).sort(), ['day', 'id', 'lang', 'mode', 'page', 'session', 'source', 'ts', 'wordIds']);
+});
+
+await check('la construction rattache la séance valide et reste sans séance sinon', () => {
+  const session = 'ms-1764000000000-abcdef01';
+  const context = { cards: [card()], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger' };
+  const stamp = { now: () => 1764000000000, date: () => new Date(2026, 10, 24, 12), random: () => 0.5 };
+  assert.equal(buildUtteranceEntry(context, { ...stamp, session }).session, session);
+  assert.equal(buildUtteranceEntry(context, stamp).session, null);
+  assert.equal(buildUtteranceEntry(context, { ...stamp, session: 'session-1' }).session, null);
 });
 
 await check('la construction résout wordId, exclut extra et ne conserve aucun texte de mot', () => {
@@ -218,6 +238,33 @@ await check('50 appels synchrones produisent 50 entrées sans écriture préalab
   assert.equal(h.controller.queueSize(), 50);
   assert.equal(new Set(h.controller.queueEntries().map((entry) => entry.id)).size, 50);
   assert.equal(h.writes.length, 0);
+});
+
+await check('le contrôleur lit la séance au moment de chaque parole, sans la stocker', () => {
+  let active = null;
+  const h = harness({ getSession: () => active });
+  h.controller.record({ cards: [card()], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger' });
+  active = 'ms-1764000000000-abcdef01';
+  h.controller.record({ cards: [card()], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger' });
+  const [before, after] = h.controller.queueEntries();
+  assert.equal(before.session, null);
+  assert.equal(after.session, active);
+});
+
+await check('une séance absente, invalide ou en erreur ne fait jamais perdre une parole', () => {
+  const throwing = harness({ getSession: () => { throw new Error('indisponible'); } });
+  throwing.controller.record({ cards: [card('w-pain')], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger' });
+  assert.equal(throwing.controller.queueSize(), 1);
+  assert.equal(throwing.controller.queueEntries()[0].session, null);
+  const invalid = harness({ getSession: () => 'session-1' });
+  invalid.controller.record({ cards: [card('w-pain')], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger' });
+  assert.equal(invalid.controller.queueEntries()[0].session, null);
+});
+
+await check('sans contrôleur de séance, les entrées restent sans séance', () => {
+  const h = harness();
+  h.controller.record({ cards: [card()], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger' });
+  assert.equal(h.controller.queueEntries()[0].session, null);
 });
 
 await check('le flush est groupé après 5 secondes puis au passage en arrière-plan', async () => {
@@ -366,12 +413,18 @@ await check('Supabase et la sauvegarde par défaut excluent le journal et son r�
   assert.deepEqual(settings, { lang: 'fr', utteranceJournalEnabled: false });
 });
 
-await check('la base cible est v12 avec store utterance_log et index day/ts', async () => {
+await check('la base cible est v13 avec store utterance_log, index day/ts/session et measure_sessions', async () => {
   const db = await readFile(new URL('../db.js', import.meta.url), 'utf8');
-  assert.match(db, /const DB_VERSION = 12;/);
+  assert.match(db, /const DB_VERSION = 13;/);
   assert.match(db, /createObjectStore\('utterance_log', \{ keyPath: 'id' \}\)/);
   assert.match(db, /createIndex\('day', 'day'\)/);
   assert.match(db, /createIndex\('ts', 'ts'\)/);
+  assert.match(db, /createIndex\('session', 'session'\)/);
+  assert.match(db, /createObjectStore\('measure_sessions', \{ keyPath: 'id' \}\)/);
+  const measureStore = db.slice(db.indexOf("createObjectStore('measure_sessions'"));
+  for (const index of ['startTs', 'activity', 'type']) {
+    assert.match(measureStore, new RegExp(`createIndex\\('${index}', '${index}'\\)`), `index ${index} absent de measure_sessions`);
+  }
   assert.ok(db.indexOf('if (oldVersion < 11 && transaction)') < db.indexOf("createObjectStore('utterance_log'"));
 });
 

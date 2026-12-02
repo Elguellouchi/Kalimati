@@ -67,7 +67,7 @@ async function startTalk(page) {
 
 async function readLogs(page) {
   return page.evaluate(async () => {
-    const request = indexedDB.open('kalimati', 12);
+    const request = indexedDB.open('kalimati', 13);
     const db = await new Promise((resolve, reject) => {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);

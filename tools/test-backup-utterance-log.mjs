@@ -119,4 +119,45 @@ await check('un fichier chiffré avec opt-in se restaure sans texte de mot en cl
   assert.deepEqual((await readBackup(encrypted, password)).utteranceLogs, [entry(recentDay, 'u-1764000000000-eeeeeeee')]);
 });
 
+// Lot 5 : les séances de mesure (initiales, notes, identifiants) ne doivent jamais entrer dans une sauvegarde.
+const session = {
+  id: 'ms-1764000000000-deadbeef',
+  type: 'baseline',
+  startTs: 1764000000000,
+  endTs: 1764000600000,
+  plannedMin: 10,
+  observer: 'ZZ',
+  notes: 'Note neutre mesure',
+  activity: 'repas',
+  place: 'maison',
+};
+
+const expectNoSessionData = (text, label) => {
+  assert.equal(text.includes('measureSessions'), false, `${label} : aucune liste de séances`);
+  assert.equal(text.includes('measure_sessions'), false, `${label} : aucun magasin de séances`);
+  assert.equal(text.includes(session.id), false, `${label} : aucun identifiant de séance`);
+  assert.equal(text.includes(session.notes), false, `${label} : aucune note de séance`);
+  assert.equal(text.includes('"observer"'), false, `${label} : aucune initiale d’observateur`);
+};
+
+await check('la sauvegarde ne contient jamais les séances de mesure, même si on les lui passe', async () => {
+  const file = await buildBackupFile({ cards: [], settings: {}, measureSessions: [session] });
+  const text = await file.text();
+  const payload = JSON.parse(text);
+  assert.equal(Object.hasOwn(payload, 'measureSessions'), false);
+  expectNoSessionData(text, 'sauvegarde');
+});
+
+await check('la restauration ignore des séances ajoutées à la main dans un fichier', async () => {
+  const file = new File([JSON.stringify({
+    format: 'kalimati-backup-v4',
+    cards: [],
+    settings: { lang: 'fr' },
+    measureSessions: [session],
+  })], 'sauvegarde-neutre.json', { type: 'application/json' });
+  const restored = await readBackup(file);
+  assert.equal(Object.hasOwn(restored, 'measureSessions'), false);
+  expectNoSessionData(JSON.stringify(restored), 'restauration');
+});
+
 console.log(`\n${checks} vérifications de sauvegarde du journal : OK`);

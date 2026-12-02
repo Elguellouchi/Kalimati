@@ -31,6 +31,7 @@ import { storageWarningBox } from './storage-warning.js';
 import { childrenBox } from './children-box.js';
 import { lexiqueScreen } from './lexique-view.js';
 import { utteranceJournalScreen, utteranceJournalSummaryCard } from './utterance-journal.js';
+import { measureSessionScreen, measureSessionSummaryCard } from './measure-session-view.js';
 
 function profileForm() {
   const fields = [['name', 'Prénom de l’enfant'], ['age', 'Âge (ex. 8 ans)'], ['father', 'Prénom du papa'], ['mother', 'Comment elle appelle sa maman'], ['sister', 'Prénom de la sœur ou du frère'], ['psy', 'Prénom de la psychologue / thérapeute'], ['city', 'Ville']];
@@ -457,6 +458,9 @@ export function dashboardScreen(nav) {
       safePart('Voix amazighes', () => amazighVoicePacksBox()),
       safePart('Mots dits', () => utteranceJournalSummaryCard(() => {
         if (nav.state.parent === true) nav.openScreen(() => utteranceJournalScreen(nav), self);
+      })),
+      safePart('Séances de mesure', () => measureSessionSummaryCard(() => {
+        if (nav.state.parent === true) nav.openScreen(() => measureSessionScreen(nav), self);
       })),
       // v10.8 : journal d'erreurs (dans le téléphone, anonyme), à lire avant chaque amélioration.
       safePart('Journal d’erreurs', () => errorLogSettingsBox({ onDeliverFile: deliverBackup })),

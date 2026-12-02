@@ -197,7 +197,7 @@ window.__lot4Snapshot = async () => {
 </script>
 </body>`;
 
-test('migration native v11 → v12 : 93 cartes, photos, voix, positions et sentinelles intactes', async ({ page }) => {
+test('migration native v11 → v13 : 93 cartes, photos, voix, positions et sentinelles intactes', async ({ page }) => {
   test.setTimeout(60_000);
   await page.addInitScript(disableOfflineCache);
   await page.route(`**${FIXTURE_PATH}`, (route) => route.fulfill({
@@ -237,7 +237,7 @@ test('migration native v11 → v12 : 93 cartes, photos, voix, positions et senti
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   const after = await page.evaluate(async () => {
     const db = await import('/db.js');
-    const request = indexedDB.open('kalimati', 12);
+    const request = indexedDB.open('kalimati', 13);
     const opened = await new Promise((resolve, reject) => {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
@@ -279,14 +279,19 @@ test('migration native v11 → v12 : 93 cartes, photos, voix, positions et senti
     const utteranceSchema = opened.transaction('utterance_log', 'readonly').objectStore('utterance_log');
     snapshot.utteranceIndexes = Array.from(utteranceSchema.indexNames).sort();
     snapshot.utteranceCount = await db.getAllUtteranceLogs().then((entries) => entries.length);
+    const measureSchema = opened.transaction('measure_sessions', 'readonly').objectStore('measure_sessions');
+    snapshot.measureIndexes = Array.from(measureSchema.indexNames).sort();
+    snapshot.measureCount = await db.getAllMeasureSessions().then((sessions) => sessions.length);
     opened.close();
     return snapshot;
   });
 
-  expect(after.version).toBe(12);
-  expect(after.stores).toEqual(expect.arrayContaining([...before.stores, 'utterance_log']));
-  expect(after.utteranceIndexes).toEqual(['day', 'ts']);
+  expect(after.version).toBe(13);
+  expect(after.stores).toEqual(expect.arrayContaining([...before.stores, 'utterance_log', 'measure_sessions']));
+  expect(after.utteranceIndexes).toEqual(['day', 'session', 'ts']);
   expect(after.utteranceCount).toBe(0);
+  expect(after.measureIndexes).toEqual(['activity', 'startTs', 'type']);
+  expect(after.measureCount).toBe(0);
   expect(after.cards).toEqual(before.cards);
   expect(after.cards.find((card) => card.id === 'u-migration-famille')).toEqual(familyCard);
   for (const key of ['cols', 'lang', 'seeded', 'v2migrated', 'v3migrated', 'v7migrated', 'v92migrated', 'v10.20migrated', 'onlyReviewed', 'migrationSentinel']) {

@@ -9,7 +9,8 @@ import { GRID_SIZES } from './modules/grid-layout.js';
 const DB_NAME = activeDbName();
 // v11 (Lot 2) : chaque carte garde une place par taille de grille (2, 3, 4, 5 colonnes).
 // v12 (Lot 4) : journal local des mots dits, sans texte ni média.
-const DB_VERSION = 12;
+// v13 (Lot 5) : séances de mesure (comptages locaux), index « session » sur le journal.
+const DB_VERSION = 13;
 
 let dbPromise = null;
 
@@ -79,6 +80,18 @@ function upgrade(db, transaction, oldVersion) {
     const logs = db.createObjectStore('utterance_log', { keyPath: 'id' });
     logs.createIndex('day', 'day');
     logs.createIndex('ts', 'ts');
+    logs.createIndex('session', 'session');
+  } else if (oldVersion < 13 && transaction) {
+    const logs = transaction.objectStore('utterance_log');
+    if (!logs.indexNames.contains('session')) logs.createIndex('session', 'session');
+  }
+  // v13 : séances de mesure (Lot 5). Comptages locaux uniquement ; les anciennes entrées du journal restent
+  // sans séance et measure_sessions commence vide.
+  if (oldVersion < 13 && !db.objectStoreNames.contains('measure_sessions')) {
+    const sessions = db.createObjectStore('measure_sessions', { keyPath: 'id' });
+    sessions.createIndex('startTs', 'startTs');
+    sessions.createIndex('activity', 'activity');
+    sessions.createIndex('type', 'type');
   }
 }
 
@@ -238,6 +251,12 @@ export function purgeUtteranceLogsBefore(day) {
     return null;
   });
 }
+export const getUtteranceLogsBySession = (session) => run('utterance_log', 'readonly', (s) => s.index('session').getAll(session));
+
+// Séances de mesure (Lot 5) : comptages locaux, jamais synchronisés ni sauvegardés.
+export const putMeasureSession = (session) => run('measure_sessions', 'readwrite', (s) => s.put(session));
+export const getMeasureSession = (id) => run('measure_sessions', 'readonly', (s) => s.get(id));
+export const getAllMeasureSessions = () => run('measure_sessions', 'readonly', (s) => s.getAll());
 
 // Objectifs du PEI : amorcés à la première utilisation, sans ralentir l'ouverture des cartes.
 let goalsReady = null;

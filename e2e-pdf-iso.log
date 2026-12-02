@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 [iphone-13-webkit] › tools\e2e\utterance-log.spec.mjs:683:1 › 4c — PDF : feuille temporaire, titre générique et nettoyage après impression (12.4s)
+
+  1 passed (17.6s)

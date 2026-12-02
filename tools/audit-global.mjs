@@ -146,7 +146,7 @@ else pass('Journaux, transcripts et brouillons locaux exclus du dépôt (.gitign
 const NETWORK_ALLOWED = new Set([
   'media.js', 'modules/arasaac.js', 'modules/cloud-sync.js', 'modules/darija-lexicon.js',
   'modules/ex-next.js', 'modules/ex-online.js', 'modules/online-bank.js', 'modules/visuals.js',
-  'modules/voice-packs.js', 'speech.js', 'sw.js',
+  'modules/voice-packs.js', 'modules/voice-preload.js', 'speech.js', 'sw.js',
 ]);
 const network = appFiles.filter((f) => /\bfetch\s*\(/.test(read(f)));
 const unexpected = network.filter((f) => !NETWORK_ALLOWED.has(f.replace(/^\.\//, '')));
@@ -158,8 +158,10 @@ for (const file of ['modules/clinique.js', 'modules/clinic-i18n.js', 'modules/cl
 }
 
 // ---------- 9. Modules cliniques et données locales ---------------------------------
-if (!/DB_VERSION = 12/.test(read('db.js'))) fail('db.js doit être en version 12 (plan moteur et journal local)');
-else pass('IndexedDB v12 avec plan moteur par taille de grille et journal local');
+if (!/DB_VERSION = 13/.test(read('db.js'))) fail('db.js doit être en version 13 (plan moteur, journal local et séances de mesure)');
+else pass('IndexedDB v13 avec plan moteur par taille de grille, journal local et séances de mesure');
+if (!/createObjectStore\('measure_sessions'/.test(read('db.js'))) fail('store measure_sessions absent');
+if (!/createIndex\('session', 'session'\)/.test(read('db.js'))) fail('index session absent du journal');
 if (!/createObjectStore\('life_book'/.test(read('db.js'))) fail('store life_book absent');
 if (!/createObjectStore\('followups'/.test(read('db.js'))) fail('store followups absent');
 if (!/export function clinicHome/.test(read('modules/clinique.js'))) fail('clinique.js sans clinicHome');
