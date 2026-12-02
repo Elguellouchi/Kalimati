@@ -8,6 +8,18 @@ L0-05, L0-06 et L0-12 sont implémentés et vérifiés dans la branche de travai
 
 Ne copiez pas manuellement des fichiers dans le site pour créer une version d’essai.
 
+## Mise à jour — 02/12/2026 : publications suivantes de main
+
+La première publication de `main` (Lot 9, `c54191c`) a changé la racine. Le contrôle exigeait encore l'égalité octet par octet avec le site public v10.45 : la mise en ligne a été bloquée.
+
+Règle désormais appliquée par `check-pages-root.mjs` :
+
+- racine identique au site public : publication permise ;
+- racine différente (nouvelle version de `main`, publiée après 48 h d'essai) : publication permise **seulement si** la garde G0 du nouveau worker principal est prouvée (il ignore `/essai/`) ;
+- garde G0 absente ou fautive : publication bloquée.
+
+Les tests de `tools/test-cache-scope.mjs` couvrent ces trois cas et les workers fautifs connus.
+
 ## Règles à respecter
 
 1. Tester d’abord sur la version d’essai.

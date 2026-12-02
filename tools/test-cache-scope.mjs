@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { mainWorkerIgnoresTrial } from './check-pages-root.mjs';
+import { mainWorkerIgnoresTrial, publicationDecision } from './check-pages-root.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -354,5 +354,22 @@ for (const regression of gateRegressions) {
   if (accepted) acceptedRegressions.push(regression.name);
 }
 assert.deepEqual(acceptedRegressions, [], `le contrôle G0 accepte encore : ${acceptedRegressions.join(', ')}`);
+
+// Règle de publication de la racine (02/12/2026) : une nouvelle racine de main exige la garde G0.
+assert.equal(publicationDecision({ identical: true, guarded: null, requireMainGuard: false }).ok, true,
+  'racine identique : publication permise');
+assert.equal(publicationDecision({ identical: true, guarded: false, requireMainGuard: true }).ok, false,
+  'racine identique mais G0 exigé et non prouvé : bloqué');
+assert.equal(publicationDecision({ identical: false, guarded: true, requireMainGuard: false }).ok, true,
+  'nouvelle racine avec garde G0 prouvée : publication permise');
+assert.equal(publicationDecision({ identical: false, guarded: false, requireMainGuard: false }).ok, false,
+  'nouvelle racine sans garde G0 : bloqué');
+assert.equal(publicationDecision({ identical: false, guarded: null, requireMainGuard: false }).ok, false,
+  'nouvelle racine sans contrôle G0 : bloqué');
+for (const regression of gateRegressions) {
+  const guarded = await mainWorkerIgnoresTrial(regression.source);
+  assert.equal(publicationDecision({ identical: false, guarded, requireMainGuard: false }).ok, false,
+    `nouvelle racine avec worker fautif (${regression.name}) : bloqué`);
+}
 
 console.log('test-cache-scope : OK');

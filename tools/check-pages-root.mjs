@@ -178,6 +178,23 @@ function option(name) {
   return value;
 }
 
+// Règle de publication (02/12/2026, après la première publication de main) :
+// - racine identique au site public : publication permise (avec --require-main-guard, la garde G0 est exigée en plus) ;
+// - racine différente : c'est une nouvelle version de main, publiée volontairement après 48 h d'essai.
+//   Elle n'est permise que si la garde G0 du nouveau worker principal est prouvée (il ignore /essai/).
+export function publicationDecision({ identical, guarded, requireMainGuard }) {
+  if (identical && !requireMainGuard) return { ok: true, message: 'Racine identique au site public.' };
+  if (guarded === true) {
+    return { ok: true, message: identical ? 'Racine identique et garde G0 respectée.' : 'Nouvelle racine de main : garde G0 respectée.' };
+  }
+  return {
+    ok: false,
+    message: identical
+      ? 'Publication bloquée : G0 non résolu.'
+      : 'Publication bloquée : nouvelle racine de main sans garde G0 prouvée.',
+  };
+}
+
 async function main() {
   const site = resolve(option('site'));
   const live = new URL(option('live'));
@@ -186,7 +203,7 @@ async function main() {
   }
   const requireMainGuard = process.argv.includes('--require-main-guard');
   const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
-  let different = false;
+  let identical = true;
   let mainWorker = null;
 
   for (const name of ['sw.js', 'index.html']) {
@@ -198,20 +215,21 @@ async function main() {
     const remote = Buffer.from(await response.arrayBuffer());
     if (name === 'sw.js') mainWorker = local.toString('utf8');
     const same = local.equals(remote);
-    different ||= !same;
+    identical &&= same;
     console.log(`${same ? 'OK' : 'DIFFÉRENT'} ${name} local=${local.length}/${hash(local)} public=${remote.length}/${hash(remote)}`);
   }
 
-  if (requireMainGuard) {
-    const guarded = await mainWorkerIgnoresTrial(mainWorker);
-    different ||= !guarded;
+  let guarded = null;
+  if (requireMainGuard || !identical) {
+    guarded = await mainWorkerIgnoresTrial(mainWorker);
     console.log(`${guarded ? 'OK' : 'BLOQUÉ'} G0 — comportement fetch du worker principal sur /essai/`);
   }
 
-  if (different) {
-    console.error(requireMainGuard
-      ? 'Publication bloquée : différence octet par octet ou G0 non résolu.'
-      : 'Publication bloquée : différence octet par octet.');
+  const decision = publicationDecision({ identical, guarded, requireMainGuard });
+  if (decision.ok) {
+    console.log(decision.message);
+  } else {
+    console.error(decision.message);
     process.exitCode = 1;
   }
 }
