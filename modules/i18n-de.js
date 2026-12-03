@@ -370,7 +370,7 @@ export const THEME_DE = {
 };
 export const CLINIC_DE = {
   'clinic': 'Werkstätten',
-  'clinicTitle': '🧩 Therapie-Werkstätten',
+  'clinicTitle': '🧩 Werkstätten',
   'clinicSub': 'Eine begleitete Sitzung, ruhige Spiele und meine Hilfen für den Alltag.',
   'tClinic': 'Meine Werkstätten',
   'sClinic': 'Meine 15-Minuten-Sitzung und ruhige Spiele',

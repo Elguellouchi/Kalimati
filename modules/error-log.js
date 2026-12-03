@@ -373,7 +373,7 @@ export function exportDiagnosticFile() {
 // ---------- 5. Panneau Parent dans Progrès (consultation & export en 1 toucher) ----------
 export function errorLogSettingsBox({ onDeliverFile } = {}) {
   const wrap = h('details', { class: 'card-box' },
-    h('summary', {}, '🛠️ Journal d’erreurs & Diagnostic (Amélioration continue)'));
+    h('summary', {}, '🛠️ Journal d’erreurs (Amélioration continue)'));
   const body = h('div', { class: 'stack' });
   wrap.append(body);
 
@@ -402,11 +402,11 @@ export function errorLogSettingsBox({ onDeliverFile } = {}) {
         }, h('strong', {}, `[${b.priority}] `), b.summary)))
       : null;
 
-    const copyBtn = btn('📋 Copier le diagnostic anonyme', async () => {
+    const copyBtn = btn('📋 Copier le journal anonyme', async () => {
       try {
         const { json } = exportDiagnosticFile();
         await navigator.clipboard.writeText(json);
-        statusNote.textContent = '✅ Diagnostic anonyme copié dans le presse-papiers (prêt à coller pour l’audit en amont).';
+        statusNote.textContent = '✅ Journal anonyme copié dans le presse-papiers (prêt à coller pour l’audit en amont).';
       } catch {
         statusNote.textContent = '⚠️ Copie directe non disponible sur ce navigateur : utilisez Exporter (.json).';
       }

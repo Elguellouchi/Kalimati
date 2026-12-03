@@ -13,7 +13,7 @@ export const TX_PT = {
   'gamesTitle': '🎮 Os jogos para {name}',
   'gamesParentHint': 'Para o adulto: escolha o terapeuta e o local, depois um jogo.',
   'gamesKidHint': 'Escolhe um jogo!',
-  'orthoTitle': 'Oficina de Terapia da Fala',
+  'orthoTitle': 'Oficina da Fala',
   'orthoSub': 'Articulação, frases, situações, sons',
   'orthoKid': '🔒 Com um adulto',
   'hygieneTitle': 'Higiene e Cuidados (10 rotinas)',

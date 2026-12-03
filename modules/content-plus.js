@@ -81,7 +81,7 @@ export const MORE_ASSOCIATIONS = [
   ['On met le cahier dans le…', 'cartable', '🎒', '📓', 'cahier'], ['Le bébé boit son…', 'biberon', '🍼', '👶', 'bébé'],
   ['À vélo, on roule sur la…', 'route', '🛣️', '🚲', 'vélo'], ['Le bateau navigue sur la…', 'mer', '🌊', '⛵', 'bateau'],
   ['Le train roule sur les…', 'rails', '🛤️', '🚆', 'train'], ['Le pompier éteint le…', 'feu', '🔥', '🚒', 'pompier'],
-  ['Le docteur soigne les…', 'malades', '🤒', '🩺', 'docteur'], ['Le boulanger fait le…', 'pain', '🍞', '🧑‍🍳', 'boulanger'],
+  ['Le docteur s’occupe des…', 'malades', '🤒', '🩺', 'docteur'], ['Le boulanger fait le…', 'pain', '🍞', '🧑‍🍳', 'boulanger'],
   ['La maîtresse travaille à l’…', 'école', '🏫', '👩‍🏫', 'maîtresse'], ['On achète les médicaments à la…', 'pharmacie', '💊', '🤧', 'rhume'],
   ['On fait les courses au…', 'supermarché', '🛒', '🧺', 'courses'], ['On joue au toboggan au…', 'parc', '🌳', '🛝', 'toboggan'],
   ['On fait des châteaux de sable à la…', 'plage', '🏖️', '🪣', 'seau'], ['Le soir, on met son…', 'pyjama', '👚', '🌙', 'soir'],

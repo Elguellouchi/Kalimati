@@ -369,10 +369,10 @@ export const THEME_EN = {
   'Trains': 'Trains',
 };
 export const CLINIC_EN = {
-  'clinic': 'Therapy',
-  'clinicTitle': '🧩 Therapy sessions',
+  'clinic': 'Workshops',
+  'clinicTitle': '🧩 Workshops',
   'clinicSub': 'My guided session, calm games and things that help me.',
-  'tClinic': 'My therapy',
+  'tClinic': 'My workshops',
   'sClinic': 'My 15-minute session and calm games',
   'daily': 'My session today (15 min)',
   'dailySub': '5 cards, a matching game, my voice, then balloons.',

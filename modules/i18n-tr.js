@@ -370,7 +370,7 @@ export const THEME_TR = {
 };
 export const CLINIC_TR = {
   'clinic': 'Atölyeler',
-  'clinicTitle': '🧩 Terapi atölyeleri',
+  'clinicTitle': '🧩 Atölyeler',
   'clinicSub': 'Rehberli bir oturum, sakin oyunlar ve günlük destek araçlarım.',
   'tClinic': 'Atölyelerim',
   'sClinic': '15 dakikalık oturumum ve sakin oyunlar',

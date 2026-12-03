@@ -19,6 +19,7 @@ import { applyUppercase, UPPERCASE_SETTING_KEY } from './modules/about.js';
 import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
+import { setupPause } from './modules/pause.js';
 import { logOrtho } from './modules/ex-ortho.js';
 import { LANGS, langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, cardSpeechText, categoryName, ui, spokenUi, zhClassifierAt } from './modules/languages.js';
 import { loadAmazighVoices, amazighVoiceFor, autoInstallAmazighVoicePack, amazighVoiceStatus, readAmazighPackState, retryAmazighVoicePack, amazighAutoStep } from './modules/voice-packs.js';
@@ -615,6 +616,7 @@ async function init() {
   await initUtteranceLog();
   initMeasureSessionTimer();
   setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet();
+  setupPause(); // Lot 10 (L10-04) : bouton « ⏸ Pause » du panneau parent
   // Safari (iPhone) ne compte comme « geste » que la fin du toucher ou le clic, pas le début.
   ['touchend', 'click'].forEach((type) => { document.addEventListener(type, unlockAudio); document.addEventListener(type, unlockSounds); });
   // Une photo changée dans un exercice se met aussi à jour sur les cartes de l'espace Parler.

@@ -31,6 +31,36 @@ import { amazighAutoStep, amazighVoiceStatus, autoInstallAmazighVoicePack, retry
 import { preloadVisibleVoices } from './voice-preload.js';
 import { isStudyMode, spaceVisibleInStudy, tileVisibleInStudy } from './study-mode.js';
 
+// Lot 10 (LAcc-45) : les flèches du clavier suivent la position réelle des cartes à l'écran.
+function focusableGridCards(grid) {
+  return [...grid.querySelectorAll('button.card')]
+    .filter((card) => card.tabIndex !== -1 && card.style.visibility !== 'hidden' && card.getClientRects().length > 0);
+}
+
+function arrowTarget(grid, current, key, rtl) {
+  const cards = focusableGridCards(grid);
+  if (cards.length < 2) return null;
+  const cell = (card) => ({ row: Number.parseInt(card.style.gridRow, 10) || 0, col: Number.parseInt(card.style.gridColumn, 10) || 0 });
+  const from = cell(current);
+  let [dr, dc] = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[key] || [0, 0];
+  if (rtl) dc = -dc;
+  let best = null;
+  let bestScore = Infinity;
+  for (const card of cards) {
+    if (card === current) continue;
+    const to = cell(card);
+    const rowDelta = to.row - from.row;
+    const colDelta = to.col - from.col;
+    const forward = dr ? Math.sign(rowDelta) === dr : Math.sign(colDelta) === dc;
+    if (!forward) continue;
+    const primary = Math.abs(dr ? rowDelta : colDelta);
+    const secondary = Math.abs(dr ? colDelta : rowDelta);
+    const score = primary * 10 + secondary;
+    if (score < bestScore) { best = card; bestScore = score; }
+  }
+  return best;
+}
+
 export function createViews(app) {
   const $ = (...args) => app.$(...args);
   const CORE_CAT = app.CORE_CAT;
@@ -256,6 +286,16 @@ export function createViews(app) {
       h('h2', { class: 'talk-board-title' }, categoryName(activeCategory, state.lang)),
       h('span', { class: 'talk-board-count' }, `${boardCards.filter(visibleFor).length}`));
     const grid = h('div', { class: `grid${exploring ? ' exploring' : ''}`, style: { '--cols': state.cols, '--cat-board': activeCategory.color, '--cat-soft': activeCategory.colorSoft || '#8A8175' } });
+    grid.addEventListener('keydown', (event) => {
+      const key = event.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) return;
+      const current = event.target.closest?.('button.card');
+      if (!current || !grid.contains(current)) return;
+      const target = arrowTarget(grid, current, key, getComputedStyle(grid).direction === 'rtl');
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
+    });
     const placeView = !state.parent && state.place ? placeBoardView(grid, tappable) : null;
     for (const card of placeView ? [] : boardCards) {
       const el = tappable(card);

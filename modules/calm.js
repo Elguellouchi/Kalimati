@@ -32,8 +32,11 @@ const say = (fr, ar, lang) => (lang === 'dr' && ar && hasArabicVoice() ? speak(a
 
 function calmDone(text, lang) {
   text.textContent = 'Bravo, je suis calme 🌈';
-  playClap();
+  try { playClap(); } catch { /* téléphone sans son : le coin calme reste utilisable */ }
   say('Bravo, je suis calme', 'برافو، أنا هادئة', lang);
+  // Lot 10 (L10-03) : « 😌 Je suis calme » ferme le coin calme après un court merci.
+  if (doneTimer) clearTimeout(doneTimer);
+  doneTimer = setTimeout(() => { doneTimer = 0; closeCalm(); }, 900);
 }
 
 function breathing(lang) {
@@ -126,17 +129,34 @@ function feelings(lang) {
 // === [DEBUT MODIF v10.5 : 4.22 · F08 & 4.42 · A12 — Jmimla la chamelle après 30 s, aria-modal, touche Échap et restauration du focus] ===
 let jmimlaTimer = 0;
 let calmTriggerEl = null;
+let doneTimer = 0;
+
+// Lot 10 (L10-03) : Échap ferme, Tab reste dans le coin calme, le focus revient au 🌈.
+function calmFocusables() {
+  if (!overlay) return [];
+  return [...overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.disabled && el.getClientRects().length > 0);
+}
 
 function onCalmKeyDown(e) {
   if (e.key === 'Escape') {
     e.preventDefault();
     closeCalm();
+    return;
   }
+  if (e.key !== 'Tab' || !overlay) return;
+  const list = calmFocusables();
+  if (list.length === 0) return;
+  const first = list[0];
+  const last = list[list.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
 export function closeCalm() {
   stopSpeaking();
   if (jmimlaTimer) { clearTimeout(jmimlaTimer); jmimlaTimer = 0; }
+  if (doneTimer) { clearTimeout(doneTimer); doneTimer = 0; }
   document.removeEventListener('keydown', onCalmKeyDown);
   if (overlay) { overlay.remove(); overlay = null; }
   if (calmTriggerEl && typeof calmTriggerEl.focus === 'function') {
@@ -147,7 +167,7 @@ export function closeCalm() {
 
 export function openCalm(lang = 'fr') {
   closeCalm();
-  calmTriggerEl = document.activeElement;
+  calmTriggerEl = document.getElementById('calm') || document.activeElement;
   jmimlaTimer = setTimeout(() => {
     jmimlaTimer = 0;
     if (overlay) unlockFriendSticker('jmimla').catch(() => {});
@@ -159,6 +179,8 @@ export function openCalm(lang = 'fr') {
       friendCompanionBanner('calm', { lang }),
       breathing(lang), bubbles(lang), counting(lang), feelings(lang)));
   document.addEventListener('keydown', onCalmKeyDown);
+  // Lot 10 (L10-03) : un appui à côté du panneau ferme aussi le coin calme.
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCalm(); });
   document.body.append(overlay);
   closeBtn.focus();
   say('Je me calme. On respire ensemble.', 'نهدن. نتنفسو جميع.', lang);

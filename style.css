@@ -44,10 +44,10 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 /* ---------- Barre du haut : phrase + toilettes + cadenas ---------- */
 .top { display: flex; gap: var(--gap); padding: var(--gap); align-items: stretch; }
 .strip {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 84px;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 84px;
   background: var(--surface); border-radius: var(--radius); padding: 6px; box-shadow: 0 1px 3px rgb(0 0 0 / .12);
 }
-.strip-cards { flex: 1; display: flex; gap: 6px; overflow-x: auto; }
+.strip-cards { flex: 1; display: flex; gap: 8px; overflow-x: auto; }
 .strip.empty .strip-btn:not(.lang):not(.undo) { opacity: .35; pointer-events: none; }
 .strip-btn { flex: none; width: 52px; height: 52px; border: 0; border-radius: 14px; background: var(--bg); font-size: 22px; }
 .strip-btn.play { background: var(--brand); color: #fff; }
@@ -90,7 +90,7 @@ input[type="checkbox"] { width: 20px; height: 20px; }
 
 /* ---------- Vue principale et barre des 5 espaces ---------- */
 .view { flex: 1; overflow-y: auto; min-height: 0; }
-.spaces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 6px var(--gap) var(--gap); background: var(--bg); border-top: 1px solid var(--line); }
+.spaces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 6px var(--gap) var(--gap); background: var(--bg); border-top: 1px solid var(--line); }
 .space-btn { border: 0; border-radius: 14px; background: var(--surface); padding: 6px 2px; display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 700; position: relative; min-height: 56px; }
 .space-btn .emoji { font-size: 24px; }
 .space-btn.active { background: var(--brand); color: #fff; }
@@ -473,7 +473,7 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 
 @media (max-width: 480px) {
   .strip { min-height: 72px; }
-  .strip-btn { width: 40px; height: 40px; font-size: 18px; }
+  .strip-btn { width: 44px; height: 44px; font-size: 18px; }
   .toilet { width: 66px; font-size: 24px; }
   .toilet span { font-size: 9px; }
   .lock { width: 48px; }
@@ -825,6 +825,17 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
   .calm-btn { position: fixed; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 50%; z-index: 25; box-shadow: 0 4px 14px rgb(0 0 0 / .18); font-size: 24px; }
   .calm-btn span { display: none; }
 }
+
+/* Lot 10 (L10-04) : pause parent. L'écran de l'enfant ne répond plus, le 🌈 reste au-dessus. */
+.pause-banner {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  background: rgb(244 241 234 / .88); color: var(--text); pointer-events: none;
+  font-size: clamp(56px, 18vw, 140px); font-weight: 900; letter-spacing: .04em;
+}
+.pause-banner[hidden] { display: none; }
+body.paused .talk-rail { display: none; }
+/* Double sécurité quand `inert` n'existe pas : aucune touche ne passe pendant la pause. */
+body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 
 /* v7.2 : 11 langues */
 .home-lang { align-self: center; border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 700; color: var(--brand); }
@@ -1809,7 +1820,7 @@ body.uppercase .phrase-card {
 
 /* ==== v10.15 : aides du cœur CAA (pépites 11, 16, 17, 23, 29) ==== */
 /* Pastilles d'interruption : Oui / Non / Attends / Aide / Blague. Elles parlent sans vider la phrase. */
-.quick-pills, .ask-pills { display: flex; gap: 6px; overflow-x: auto; padding: 0 var(--gap) 6px; scrollbar-width: none; }
+.quick-pills, .ask-pills { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--gap) 6px; scrollbar-width: none; }
 .quick-pills::-webkit-scrollbar, .ask-pills::-webkit-scrollbar { display: none; }
 .quick-pill, .ask-pill { flex: 0 0 auto; min-height: 44px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--brand); background: var(--surface); color: var(--brand); font: inherit; font-weight: 800; cursor: pointer; }
 .quick-pill:active, .ask-pill:active { transform: scale(.97); }
@@ -2144,21 +2155,21 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
    collante en bas de la zone de lecture : elle ne recouvre jamais la barre des espaces. */
 .talk-rail {
   position: sticky; bottom: 8px; z-index: 6;
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   margin: 0 var(--gap) 8px; padding: 8px 10px;
   background: var(--surface); border: 3px solid var(--brand); border-radius: 22px;
   box-shadow: 0 6px 16px rgb(0 0 0 / .16);
 }
 /* Les cartes rapides peuvent défiler ; les trois aides, jamais : elles portent le mot qui répare. */
-.rail-cards { display: flex; align-items: center; gap: 6px; flex: 1 1 240px; min-width: 0; overflow-x: auto; }
-.rail-help { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.rail-cards { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 0; overflow-x: auto; }
+.rail-help { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 /* Sur téléphone, le 🌈 flotte en bas à droite : la barre s'arrête avant son disque pour qu'un mot
    ne disparaisse jamais sous lui. */
 @media (max-width: 600px) { .talk-rail { padding-inline-end: 74px; } .rail-help { flex: 1 1 100%; } }
 .talk-rail .card.small.quick-card { width: 78px; height: 84px; border-width: 4px; border-radius: 16px; flex: none; }
 .talk-rail .card.small.quick-card .label { font-size: 13px; }
 .rail-chip {
-  flex: 1 1 96px; min-height: 52px; min-width: 0; max-width: 190px; padding: 6px 8px;
+  flex: 1 1 96px; min-height: 52px; min-width: 44px; max-width: 190px; padding: 6px 8px;
   display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center;
   border: 2px dashed #E0B030; border-radius: 16px; background: #FFF8E1; color: #5A4300;
   font-size: 13px; font-weight: 800; line-height: 1.15;
@@ -2501,9 +2512,9 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 
 /* ---------- Barre des mots rapides : plus compacte sur téléphone (elle cachait un tiers de l'écran) ---------- */
 @media (max-width: 600px) {
-  .talk-rail { gap: 4px; padding: 6px 70px 6px 8px; }
-  .rail-help { gap: 4px; min-width: 0; width: 100%; }
-  .rail-chip { flex: 1 1 0; min-width: 0; max-width: none; min-height: 44px; font-size: 12px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 36px; }
+  .talk-rail { gap: 8px; padding: 6px 70px 6px 8px; }
+  .rail-help { gap: 8px; min-width: 0; width: 100%; }
+  .rail-chip { flex: 1 1 0; min-width: 44px; max-width: none; min-height: 44px; font-size: 12px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 36px; }
   .talk-rail .card.small.quick-card { width: 64px; height: 66px; }
   .talk-rail .card.small.quick-card > .visual { --vs: 28px; }
 }
@@ -2554,11 +2565,11 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 /* Sur téléphone, une seule ligne à la fois : les trois aides avant la phrase, les six mots rapides pendant. */
 @media (max-width: 600px) { .talk.has-phrase .talk-rail .rail-help { display: none; } }
 @media (max-width: 600px) {
-  :root .top { flex-wrap: wrap; gap: 6px; padding: 6px 8px; align-items: stretch; }
+  :root .top { flex-wrap: wrap; gap: 8px; padding: 6px 8px; align-items: stretch; }
   :root .top > .strip { display: contents; }
   :root .top::after { content: ''; order: 3; flex: 0 0 100%; height: 0; margin-top: -6px; }
   :root .top #strip-cards {
-    order: 1; flex: 1 1 0; min-width: 0; min-height: 66px; align-items: center; gap: 6px; padding: 4px 6px;
+    order: 1; flex: 1 1 0; min-width: 0; min-height: 66px; align-items: center; gap: 8px; padding: 4px 6px;
     background: var(--surface); border: 2px solid var(--line); border-radius: 14px; box-shadow: inset 0 2px 4px rgb(0 0 0 / .06);
   }
   :root[data-theme="scolaire"] .top #strip-cards { background: var(--slate); border: 0; box-shadow: 0 0 0 3px var(--slate-edge); }
@@ -2580,12 +2591,12 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   :root .top #calm span { display: none; }
   :root .top #lock { order: 6; font-size: 20px; }
   /* La barre des mots rapides : plus de marge réservée au 🌈, six cartes sur une ligne. */
-  .talk-rail { padding: 6px 8px; gap: 6px; }
-  .talk-rail .rail-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; overflow: visible; flex: 1 1 100%; }
+  .talk-rail { padding: 6px 8px; gap: 8px; }
+  .talk-rail .rail-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; overflow: visible; flex: 1 1 100%; }
   .talk-rail .card.small.quick-card { width: auto; min-width: 0; max-width: 100%; height: 60px; padding: 2px; border-width: 3px; border-radius: 12px; overflow: hidden; }
   .talk-rail .card.small.quick-card > .visual { --vs: 26px; }
   .talk-rail .card.small.quick-card .label { font-size: 11px; }
-  .talk-rail .rail-chip { min-height: 40px; line-height: 32px; }
+  .talk-rail .rail-chip { min-height: 44px; line-height: 32px; }
   /* Temps du verbe + phrase entendue : une ligne fine au lieu de deux gros blocs. */
   .morph-slot { padding: 2px 8px 0; }
   .morph-bar { gap: 4px; }
@@ -2613,16 +2624,16 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   .talk > .friend-banner, .talk > .talk-rail, .talk > .talk-quick, .talk > .talk-board-head { display: none !important; }
   /* Mots de base : six cartes sur une ligne, même après « Je veux ». */
   .talk > .talk-start, .talk.has-phrase > .talk-start {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 0 8px 6px;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 0 8px 6px;
   }
   .talk > .talk-start .card.starter {
-    aspect-ratio: auto; height: 62px; padding: 3px 2px 2px; border-width: 3px; border-radius: 12px;
+    aspect-ratio: auto; height: 62px; min-width: 0; padding: 3px 2px 2px; border-width: 3px; border-radius: 12px;
     box-shadow: 0 2px 0 rgb(0 0 0 / .10);
   }
   .talk > .talk-start .card.starter > .visual { --vs: 28px; }
   .talk > .talk-start .card.starter .label { font-size: 11px; font-weight: 800; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   /* Dossiers de couleur : une ligne d'onglets colorés. */
-  .talk > .talk-cats { position: static; padding: 4px 8px 6px; gap: 6px; border-bottom: 0; background: transparent; }
+  .talk > .talk-cats { position: static; padding: 4px 8px 6px; gap: 8px; border-bottom: 0; background: transparent; }
   .talk > .talk-cats .talk-cat { width: 66px; min-height: 52px; padding: 3px; border-radius: 14px; }
   .talk > .talk-cats .talk-cat-emoji { font-size: 20px; }
   .talk > .talk-cats .talk-cat-name { font-size: 10.5px; }
@@ -2630,7 +2641,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   /* La grille des choix prend toute la place restante et défile seule : les choix restent visibles. */
   .talk > .grid {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-    gap: 6px; padding: 6px 8px 10px; margin: 0 6px; border-radius: 14px;
+    gap: 8px; padding: 6px 8px 10px; margin: 0 6px; border-radius: 14px;
     background: var(--surface); box-shadow: inset 0 0 0 3px var(--cat-board, var(--line));
   }
   .talk > .grid .card { aspect-ratio: 1 / 1.06; padding: 5px 3px 3px; border-width: 4px; }
@@ -2646,7 +2657,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   :root .top .strip-cards .card.small > .visual { --vs: 24px; }
   :root .top .strip-cards .card.small .label { font-size: 10px; }
   :root .top #btn-play { min-height: 58px; }
-  :root .top :is(#btn-back, #btn-clear, #btn-lang, #btn-twin, #toilet, #calm, #lock) { height: 40px; min-height: 40px; }
+  :root .top :is(#btn-back, #btn-clear, #btn-lang, #btn-twin, #toilet, #calm, #lock) { height: 44px; min-height: 44px; }
   /* Temps du verbe et phrase entendue : une seule ligne qui défile de côté. */
   .morph-slot { padding: 2px 8px 2px; }
   .morph-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -2670,7 +2681,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   .space-btn { min-height: 48px; padding: 4px 2px; line-height: 1.1; }
   .space-btn .emoji { font-size: 20px; }
 }
-@media (max-width: 360px) { .coach-sentence { display: none; } }
+@media (max-width: 360px) { .coach-sentence { display: none; } .spaces { padding-inline: 4px; } }
 
 /* v10.32 — Phrase écrite par l'adulte → images (pépite DictaPicto). */
 .picto-box .picto-input { width: 100%; min-height: 56px; font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: inherit; box-sizing: border-box; }

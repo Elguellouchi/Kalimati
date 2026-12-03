@@ -370,7 +370,7 @@ export const THEME_NL = {
 };
 export const CLINIC_NL = {
   'clinic': 'Ateliers',
-  'clinicTitle': '🧩 Therapie-ateliers',
+  'clinicTitle': '🧩 Ateliers',
   'clinicSub': 'Een begeleide sessie, rustige spelletjes en mijn hulpmiddelen voor elke dag.',
   'tClinic': 'Mijn ateliers',
   'sClinic': 'Mijn sessie van 15 minuten en rustige spelletjes',
