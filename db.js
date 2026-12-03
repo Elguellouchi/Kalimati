@@ -4,6 +4,7 @@
 import { GOALS } from './modules/goals.js';
 import { activeDbName } from './modules/child-profiles.js';
 import { GRID_SIZES } from './modules/grid-layout.js';
+import * as idbCrypto from './modules/idb-crypto.js';
 
 // v10.36 : un enfant = une base. Le premier enfant garde « kalimati » (données d'origine intactes).
 const DB_NAME = activeDbName();
@@ -211,15 +212,72 @@ function run(storeName, mode, action) {
   });
 }
 
+// Lot 11 : une seule transaction sur plusieurs magasins. Tout est écrit, ou rien :
+// indispensable pour changer la clé de chiffrement sans jamais laisser de données illisibles.
+function runStoresOnce(storeNames, mode, action) {
+  return openDb().then((db) => new Promise((resolve, reject) => {
+    const names = Array.from(new Set(storeNames));
+    const transaction = db.transaction(names, mode);
+    transaction.oncomplete = () => resolve(undefined);
+    transaction.onerror = () => reject(readableError(transaction.error, names.join(',')));
+    transaction.onabort = () => reject(readableError(transaction.error, names.join(',')));
+    try {
+      action(transaction);
+    } catch (err) {
+      try { transaction.abort(); } catch { /* rien */ }
+      reject(readableError(err, names.join(',')));
+    }
+  }));
+}
+
 // Cartes
-export const getAllCards = () => run('cards', 'readonly', (s) => s.getAll());
-export const getCard = (id) => run('cards', 'readonly', (s) => s.get(id));
-export const putCard = (card) => run('cards', 'readwrite', (s) => s.put(card));
+// Lot 11 (LSec-05 à LSec-08) : photo, vidéo et voix parentales sont chiffrées au repos.
+let localKeyPromise = null;
+function resetLocalKeyCache() { localKeyPromise = null; }
+
+// Clé locale de chiffrement, gardée dans IndexedDB settings (jamais en localStorage).
+// Si la famille a déjà une clé de synchro, elle sert de base ; sinon une clé tirée au hasard est créée.
+async function localFamilyKey() {
+  if (!localKeyPromise) {
+    localKeyPromise = (async () => {
+      const stored = await run('settings', 'readonly', (s) => s.get(idbCrypto.LOCAL_KEY_SETTING));
+      if (typeof stored === 'string' && stored.trim()) return stored.trim();
+      const shared = await run('settings', 'readonly', (s) => s.get('familyAesKey'));
+      const key = typeof shared === 'string' && shared.trim() ? shared.trim() : idbCrypto.randomFamilyKey();
+      await run('settings', 'readwrite', (s) => s.put(key, idbCrypto.LOCAL_KEY_SETTING));
+      return key;
+    })().catch((err) => { localKeyPromise = null; throw err; });
+  }
+  return localKeyPromise;
+}
+
+async function encryptFor(store, record) {
+  return idbCrypto.encryptRecord(store, record, await localFamilyKey());
+}
+async function decryptFor(store, record) {
+  if (!record) return record;
+  return idbCrypto.decryptRecord(store, record, await localFamilyKey());
+}
+// Écrit un enregistrement après chiffrement de ses champs sensibles.
+async function putEncrypted(store, record) {
+  const encrypted = await encryptFor(store, record);
+  return run(store, 'readwrite', (s) => s.put(encrypted));
+}
+
+export const getAllCards = async () => {
+  const cards = await run('cards', 'readonly', (s) => s.getAll());
+  const key = await localFamilyKey();
+  return Promise.all((cards || []).map((card) => idbCrypto.decryptRecord('cards', card, key)));
+};
+export const getCard = async (id) => decryptFor('cards', await run('cards', 'readonly', (s) => s.get(id)));
+export const putCard = (card) => putEncrypted('cards', card);
 export const deleteCard = (id) => run('cards', 'readwrite', (s) => s.delete(id));
 export const clearCards = () => run('cards', 'readwrite', (s) => s.clear());
 export const clearAllCards = clearCards;
-export function putCards(cards) {
-  return run('cards', 'readwrite', (s) => { cards.forEach((c) => s.put(c)); return null; });
+export async function putCards(cards) {
+  const key = await localFamilyKey();
+  const records = await Promise.all(cards.map((card) => idbCrypto.encryptRecord('cards', card, key)));
+  return run('cards', 'readwrite', (s) => { records.forEach((c) => s.put(c)); return null; });
 }
 
 // Réglages
@@ -284,20 +342,32 @@ export function putTrials(trials) {
   return run('trials', 'readwrite', (s) => { trials.forEach((t) => s.put(t)); return null; });
 }
 
-// Enregistrements : voix de l'enfant (jamais exportées) et vidéos modèles filmées par le parent
-export const putRecording = (rec) => run('recordings', 'readwrite', (s) => s.put(rec));
+// Enregistrements : voix de l'enfant (jamais exportées) et vidéos modèles filmées par le parent.
+// Lot 11 : le fichier (blob) est chiffré au repos.
+export const putRecording = (rec) => putEncrypted('recordings', rec);
 export const addRecording = putRecording;
 export const deleteRecording = (id) => run('recordings', 'readwrite', (s) => s.delete(id));
-export const getRecordingsOf = (key) => run('recordings', 'readonly', (s) => s.index('key').getAll(key));
-export const getAllRecordings = () => run('recordings', 'readonly', (s) => s.getAll());
+export const getRecordingsOf = async (key) => {
+  const list = await run('recordings', 'readonly', (s) => s.index('key').getAll(key));
+  return Promise.all((list || []).map((rec) => decryptFor('recordings', rec)));
+};
+export const getAllRecordings = async () => {
+  const list = await run('recordings', 'readonly', (s) => s.getAll());
+  return Promise.all((list || []).map((rec) => decryptFor('recordings', rec)));
+};
 
 // Photos personnalisées : une vraie photo par « visualKey » (émotion, personne, objet, étape de routine)
-export const getVisualOverride = (key) => run('visual_overrides', 'readonly', (s) => s.get(key));
-export const getAllVisualOverrides = () => run('visual_overrides', 'readonly', (s) => s.getAll());
-export const putVisualOverride = (key, blob, meta = {}) => run('visual_overrides', 'readwrite', (s) => s.put({ key, blob, meta, ts: Date.now() }));
+export const getVisualOverride = async (key) => decryptFor('visual_overrides', await run('visual_overrides', 'readonly', (s) => s.get(key)));
+export const getAllVisualOverrides = async () => {
+  const list = await run('visual_overrides', 'readonly', (s) => s.getAll());
+  return Promise.all((list || []).map((rec) => decryptFor('visual_overrides', rec)));
+};
+export const putVisualOverride = (key, blob, meta = {}) => putEncrypted('visual_overrides', { key, blob, meta, ts: Date.now() });
 export const deleteVisualOverride = (key) => run('visual_overrides', 'readwrite', (s) => s.delete(key));
-export function putVisualOverrides(items) {
-  return run('visual_overrides', 'readwrite', (s) => { items.forEach((i) => s.put(i)); return null; });
+export async function putVisualOverrides(items) {
+  const key = await localFamilyKey();
+  const records = await Promise.all(items.map((i) => idbCrypto.encryptRecord('visual_overrides', i, key)));
+  return run('visual_overrides', 'readwrite', (s) => { records.forEach((i) => s.put(i)); return null; });
 }
 
 // Images en ligne mises en cache : { key: <id du mot>, pictos: [Blob], photo: Blob | null, ts }
@@ -333,7 +403,7 @@ export const getOrthoLogsOfDay = (day) => run('ortho_logs', 'readonly', (s) => s
 export function putOrthoLogs(logs) {
   return run('ortho_logs', 'readwrite', (s) => { logs.forEach((l) => s.put(l)); return null; });
 }
-export const getRecording = (id) => run('recordings', 'readonly', (s) => s.get(id));
+export const getRecording = async (id) => decryptFor('recordings', await run('recordings', 'readonly', (s) => s.get(id)));
 
 // Cahier de vie : { slot, day, updatedAt, text, photoBlob, audioBlob }. Jamais exporté, jamais synchronisé.
 // Cabinet du thérapeute : { code, label(local), emoji, createdDay, updatedDay, snapshots: [fiche] }
@@ -342,9 +412,9 @@ export const getFollowup = (code) => run('followups', 'readonly', (s) => s.get(c
 export const putFollowup = (record) => run('followups', 'readwrite', (s) => s.put(record));
 export const deleteFollowup = (code) => run('followups', 'readwrite', (s) => s.delete(code));
 
-export const getLifeBook = (slot) => run('life_book', 'readonly', (s) => s.get(slot));
-export const getAllLifeBook = () => run('life_book', 'readonly', (s) => s.getAll());
-export const putLifeBook = (rec) => run('life_book', 'readwrite', (s) => s.put(rec));
+export const getLifeBook = (slot) => run('life_book', 'readonly', (s) => s.get(slot)).then((rec) => decryptFor('life_book', rec));
+export const getAllLifeBook = () => run('life_book', 'readonly', (s) => s.getAll()).then((list) => Promise.all((list || []).map((rec) => decryptFor('life_book', rec))));
+export const putLifeBook = (rec) => putEncrypted('life_book', rec);
 export const deleteLifeBook = (slot) => run('life_book', 'readwrite', (s) => s.delete(slot));
 
 // === [DEBUT MODIF v10.5 : S9 / S12 — Suppression d'un réglage et stockage de clé WebCrypto non-exportable] ===
@@ -361,3 +431,55 @@ export async function storageEstimate() {
   }
 }
 // === [FIN MODIF v10.5 : S9 / S12] ===
+
+// Lot 11 (LSec-06, LSec-08) : chiffre une fois les médias déjà présents en clair (ancienne version).
+// Ne réécrit rien de non sensible. Marque la migration dans les réglages.
+export async function encryptSensitiveAtRest({ onProgress } = {}) {
+  if (!idbCrypto.hasSubtle()) return { skipped: true };
+  const done = await run('settings', 'readonly', (s) => s.get('idbEncryptionMigrated'));
+  if (done === true) return { skipped: true };
+  const key = await localFamilyKey();
+  for (const store of idbCrypto.SENSITIVE_STORES) {
+    const records = await run(store, 'readonly', (s) => s.getAll());
+    const updates = [];
+    for (const record of records || []) {
+      const next = await idbCrypto.encryptRecord(store, record, key);
+      if (next !== record) updates.push(next);
+      if (typeof onProgress === 'function') onProgress();
+    }
+    if (updates.length) await run(store, 'readwrite', (s) => { updates.forEach((r) => s.put(r)); return null; });
+  }
+  await run('settings', 'readwrite', (s) => s.put(true, 'idbEncryptionMigrated'));
+  return { migrated: true };
+}
+
+// Lot 11 (LSec-06, LSec-34) : renouvelle la clé locale et re-chiffre tous les magasins sensibles.
+// Tout est déchiffré d'abord : si une donnée est illisible, rien n'est écrit et la clé ne change pas.
+// Les nouveaux enregistrements et la nouvelle clé sont ensuite écrits dans UNE seule transaction :
+// une coupure au milieu ne peut donc jamais rendre des données illisibles.
+export async function rotateLocalEncryptionKey({ onProgress } = {}) {
+  const oldKey = await localFamilyKey();
+  const decrypted = [];
+  for (const store of idbCrypto.SENSITIVE_STORES) {
+    const records = await run(store, 'readonly', (s) => s.getAll());
+    for (const record of records || []) {
+      decrypted.push({ store, plain: await idbCrypto.decryptRecord(store, record, oldKey) });
+      if (typeof onProgress === 'function') onProgress();
+    }
+  }
+  const newKey = idbCrypto.randomFamilyKey();
+  const updates = [];
+  for (const { store, plain: record } of decrypted) {
+    const next = await idbCrypto.encryptRecord(store, record, newKey);
+    if (next !== record) updates.push({ store, record: next });
+  }
+  const stores = [...idbCrypto.SENSITIVE_STORES, 'settings'];
+  await runStoresOnce(stores, 'readwrite', (transaction) => {
+    for (const { store, record } of updates) transaction.objectStore(store).put(record);
+    const settings = transaction.objectStore('settings');
+    settings.put(newKey, idbCrypto.LOCAL_KEY_SETTING);
+    settings.put(true, 'idbEncryptionMigrated');
+  });
+  resetLocalKeyCache();
+  return true;
+}

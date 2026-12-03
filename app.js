@@ -522,7 +522,7 @@ function withinStartupBudget(promise, ms) {
 async function loadInitialState() {
   await globalThis.KalimatiThemeBoot.resolve(db);
   initReadingFilter();
-  const lexiqueSettings = await initLexiqueSettings({ db, localStorage, rawChildren: globalThis.KalimatiStorage.getItem('kalimati-children') });
+  const lexiqueSettings = await initLexiqueSettings({ db, localStorage: globalThis.KalimatiStorage, rawChildren: globalThis.KalimatiStorage.getItem('kalimati-children') });
   state.onlyReviewed = lexiqueSettings.onlyReviewed;
   state.emojiSkinTone = lexiqueSettings.emojiSkinTone;
   setEmojiSkinTone(state.emojiSkinTone);

@@ -33,6 +33,8 @@ import { childrenBox } from './children-box.js';
 import { lexiqueScreen } from './lexique-view.js';
 import { utteranceJournalScreen, utteranceJournalSummaryCard } from './utterance-journal.js';
 import { measureSessionScreen, measureSessionSummaryCard } from './measure-session-view.js';
+import { creditsBox } from './credits.js';
+import { localEncryptionBox } from './local-encryption.js';
 
 function profileForm() {
   const fields = [['name', 'Prénom de l’enfant'], ['age', 'Âge (ex. 8 ans)'], ['father', 'Prénom du papa'], ['mother', 'Comment elle appelle sa maman'], ['sister', 'Prénom de la sœur ou du frère'], ['psy', 'Prénom de la psychologue / thérapeute'], ['city', 'Ville']];
@@ -473,6 +475,10 @@ export function dashboardScreen(nav) {
       safePart('Images en ligne', () => onlineImagesBox()),
       safePart('Images', () => visualStyleBox()),
       safePart('Affichage', () => textDisplayBox()),
+      // Lot 11 (L11-06, L11-07) : chiffrement local des photos et voix, clé renouvelable.
+      safePart('Chiffrement local', () => localEncryptionBox()),
+      // Lot 11 (L11-03) : crédits des voix (page statique, sans connexion).
+      safePart('Crédits des voix', () => creditsBox()),
       safePart('Amis', () => friendsSettingsBox()),
       // v10.1 : mode regard (dwell), suivi de tête par caméra locale, packs de cartes ARASAAC.
       safePart('Mode Regard', () => eyeTrackingAndPacksBox({ onCardsAdded: () => document.dispatchEvent(new CustomEvent('kalimati-data-updated')) })),

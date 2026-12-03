@@ -314,7 +314,10 @@ export async function readBackup(file, passphrase = '') {
       const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, b64ToBytes(parsed.ciphertext));
       parsed = JSON.parse(new TextDecoder().decode(plain));
     } catch {
-      throw new Error('Mot de passe incorrect ou sauvegarde chiffrée abîmée. Vérifiez le mot de passe et le fichier.');
+      const error = new Error('Mot de passe incorrect ou sauvegarde chiffrée abîmée. Vérifiez le mot de passe et le fichier.');
+      // Lot 11 (L11-05, LSec-14) : l'appelant sait qu'il faut redemander le mot de passe.
+      error.needsPassphrase = true;
+      throw error;
     }
   }
   if (!parsed || !FORMATS.includes(parsed.format) || !Array.isArray(parsed.cards)) {

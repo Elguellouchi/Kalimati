@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-59';
+const CACHE_VERSION = 'v10-60';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -24,6 +24,8 @@ const FILES = [
   './modules/print-grid.js',
   // Lot 7 : mot de la semaine (fiches relues par un orthophoniste, gardées dans le téléphone)
   './modules/word-of-week.js', './contenu/mot-semaine.json',
+  // Lot 11 : chiffrement au repos des photos et voix, crédits des voix, renouvellement de clé
+  './modules/idb-crypto.js', './modules/credits.js', './modules/local-encryption.js',
   // v10.24 : darija en lettres arabes et arabe standard, hors ligne eux aussi
   './modules/section-i18n-dr-ar.js', './modules/section-i18n-ar.js', './modules/clinic-i18n-dr-ar.js', './modules/clinic-i18n-ar.js',
   './modules/i18n-en.js', './modules/i18n-es.js', './modules/i18n-de.js', './modules/i18n-it.js', './modules/i18n-pt.js', './modules/i18n-nl.js', './modules/i18n-tr.js', './modules/i18n-zh.js',

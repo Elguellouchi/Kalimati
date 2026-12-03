@@ -271,12 +271,17 @@ export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = n
 
   // === [DEBUT MODIF v10.5 : 4.40 · A10 — Restauration du focus clavier à la fermeture de la modale] ===
   const triggerEl = document.activeElement;
-  const close = async () => {
+  // Lot 11 : l'écriture peut prendre quelques millisecondes de plus (chiffrement des photos et voix).
+  // On termine d'abord l'enregistrement en cours, sans fermer la fenêtre.
+  const finishVoice = async () => {
     if (state.stop) {
       const blob = await state.stop();
       setDraftVoice(draft, state.recordingLang, blob);
       state.stop = null;
     }
+  };
+  const close = async () => {
+    await finishVoice();
     stopSpeaking();
     dialog.close();
     if (triggerEl && typeof triggerEl.focus === "function") {
@@ -338,7 +343,7 @@ export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = n
     confirmMove = false;
     clearTimeout(confirmMoveTimer);
     await mediaJob;
-    await close();
+    await finishVoice();
     // v10.7 : la voix amazighe ne va jamais sur la carte ; elle est gardée à part, dans ce téléphone.
     const { isNew, amzVoice, ...rest } = draft;
     if (amzLang && amzVoice !== amzBefore) {
@@ -369,7 +374,9 @@ export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = n
       .some((field) => String(saved[field] ?? '') !== String(card[field] ?? ''))) {
       saved.lexicon = { ...saved.lexicon, customized: true };
     }
-    onSave(saved, { slot: row >= 1 && col >= 1 ? { row, col } : null, catChanged: !isNew && card.cat !== cat });
+    // Lot 11 : on attend la fin de l'écriture (désormais chiffrée) avant de fermer la fenêtre.
+    try { await onSave(saved, { slot: row >= 1 && col >= 1 ? { row, col } : null, catChanged: !isNew && card.cat !== cat }); }
+    finally { await close(); }
   };
   dialog.showModal();
 }

@@ -273,6 +273,17 @@ test('migration native v10 → v13 : 93 cartes, photo, voix, cinq essais et sent
     };
     await done;
     const settings = Object.fromEntries(values.settings.map(({ key, value }) => [key, value]));
+    // Lot 11 : photo et voix sont chiffrées au repos. On relit le contenu déchiffré pour comparer
+    // exactement les mêmes octets qu'avant la migration (la garantie est inchangée).
+    const idbCrypto = await import('/modules/idb-crypto.js');
+    const localKey = await db.getSetting('idbFamilyKey');
+    if (localKey) {
+      for (const name of idbCrypto.SENSITIVE_STORES) {
+        if (Array.isArray(values[name])) {
+          values[name] = await Promise.all(values[name].map((record) => idbCrypto.decryptRecord(name, record, localKey)));
+        }
+      }
+    }
     const snapshot = {
       version: opened.version,
       stores: Array.from(opened.objectStoreNames).sort(),
