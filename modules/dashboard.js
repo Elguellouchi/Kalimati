@@ -9,7 +9,8 @@ import { cloudSyncAndCohortBox } from './cloud-sync.js';
 import { eyeTrackingAndPacksBox } from './eye-and-packs.js';
 import { availableVoices, setPreferredVoice, speak } from '../speech.js';
 import { profile, saveProfile, firstName } from './aba.js';
-import { SECTIONS, GOALS, goalsOf } from './goals.js';
+import { SECTIONS, GOALS, goalsOf, sortedGoals } from './goals.js';
+import { formatNumber, formatTime, localeFor } from './intl-format.js';
 import { reinforcerStats, accidentStats } from './progress.js';
 import { evaluateAll, statusChip } from './spaces.js';
 import { matrixTable } from './ex-social.js';
@@ -78,13 +79,10 @@ function profileForm() {
 const PHASE = new Map(GOALS.map((g) => [g.id, g.phase === 'next' ? 'prochains niveaux' : 'PEI']));
 const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
-async function exportCsv() {
+async function exportCsv(lang = 'fr') {
   const trials = (await db.getAllTrials()).sort((a, b) => a.ts - b.ts);
   const header = ['date', 'heure', 'objectif', 'parcours', 'resultat', 'guidance', 'item', 'intervenant', 'lieu', 'renforcateur', 'details'];
-  const rows = trials.map((t) => {
-    const d = new Date(t.ts);
-    return [t.day, d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), t.goalId, PHASE.get(t.goalId) || '', t.result, t.prompt, t.item, t.intervenant, t.environment, t.reinforcer, JSON.stringify(t.meta || {})].map(csvCell).join(';');
-  });
+  const rows = trials.map((t) => [t.day, formatTime(t.ts, lang), t.goalId, PHASE.get(t.goalId) || '', t.result, t.prompt, t.item, t.intervenant, t.environment, t.reinforcer, JSON.stringify(t.meta || {})].map(csvCell).join(';'));
   const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
   const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-essais-${dayKey()}.csv` });
   link.click();
@@ -314,17 +312,17 @@ function amazighVoicePacksBox() {
   return wrap;
 }
 
-function kpiBlock(title, goals, results, today = null) {
+function kpiBlock(title, goals, results, today = null, lang = 'fr') {
   const done = goals.filter((g) => results.get(g.id).status === 'done').length;
   const started = goals.filter((g) => results.get(g.id).status === 'progress').length;
   const meanLevel = Math.round(goals.reduce((sum, g) => sum + levelOf(g.id).currentLevel, 0) / goals.length);
   return h('section', { class: 'card-box kpi-block' }, h('h3', {}, title),
     h('div', { class: 'kpis' },
-      h('div', { class: 'kpi' }, h('strong', {}, `${done}/${goals.length}`), h('span', {}, 'objectifs atteints')),
-      h('div', { class: 'kpi' }, h('strong', {}, String(started)), h('span', {}, 'en cours')),
+      h('div', { class: 'kpi' }, h('strong', {}, `${formatNumber(done, lang)}/${formatNumber(goals.length, lang)}`), h('span', {}, 'objectifs atteints')),
+      h('div', { class: 'kpi' }, h('strong', {}, formatNumber(started, lang)), h('span', {}, 'en cours')),
       today === null
-        ? h('div', { class: 'kpi' }, h('strong', {}, `${meanLevel}`), h('span', {}, 'niveau moyen / 1000'))
-        : h('div', { class: 'kpi' }, h('strong', {}, String(today)), h('span', {}, 'essais aujourd’hui'))),
+        ? h('div', { class: 'kpi' }, h('strong', {}, formatNumber(meanLevel, lang)), h('span', {}, 'niveau moyen / 1000'))
+        : h('div', { class: 'kpi' }, h('strong', {}, formatNumber(today, lang)), h('span', {}, 'essais aujourd’hui'))),
     h('div', { class: 'progress-bar big' }, h('span', { style: { width: `${percent(done, goals.length)}%` } })));
 }
 
@@ -404,6 +402,8 @@ function storageProtectionBox() {
 export function dashboardScreen(nav) {
   const body = h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Calcul en cours…'));
   const self = () => dashboardScreen(nav);
+  const lang = nav?.state?.lang || 'fr';
+  const locale = localeFor(lang);
   (async () => {
     const evaluated = await safeAsync(evaluateAll(), null);
     const all = evaluated?.all || [];
@@ -419,8 +419,8 @@ export function dashboardScreen(nav) {
     ]);
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
-      evaluated && safePart('Objectifs PEI', () => kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', GOALS.filter((g) => g.phase !== 'next'), results, today)),
-      evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results)),
+      evaluated && safePart('Objectifs PEI', () => kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', GOALS.filter((g) => g.phase !== 'next'), results, today, lang)),
+      evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang)),
       safePart('Réglages parent', () => parentBetaSettingsBox({ onRefresh: () => nav.openScreen(self) })),
       safePart('Lexique', () => lexiqueScreen(nav, self)),
       safePart('Protection du stockage', () => storageProtectionBox()),
@@ -432,16 +432,23 @@ export function dashboardScreen(nav) {
       // v10.6 (F18) : impression locale du bilan pour l'orthophoniste.
       evaluated && h('div', { class: 'row' }, btn(iconLabel('printer', 'Imprimer le bilan PEI & ATEC (orthophoniste)'), () => printPeiReport(results, atecHistory, orthoLogs, abcLogs), 'ghost')),
       // v10.6 (F14) : les 23 sections sont repliées ; on ouvre seulement celle qu'on veut.
-      ...(evaluated ? SECTIONS.map((s) => safePart(`Section ${s.id}`, () => h('details', { class: 'card-box dash-section' },
-        h('summary', {}, `${s.emoji} ${s.id}. ${s.name}`),
-        goalsOf(s.id).map((g, i, list) => {
-          const r = results.get(g.id);
-          if (!r) return null;
-          const divider = g.phase === 'next' && (i === 0 || list[i - 1].phase !== 'next') ? h('p', { class: 'phase-title small' }, '🚀 Prochains niveaux') : null;
-          return [divider, h('button', { type: 'button', class: 'dash-row', onclick: () => nav.openGoal(g.id, self) },
-            h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title, h('small', {}, `${r.detail} · ${r.count} essai(s) · 🌟 niveau ${levelOf(g.id).currentLevel}`)),
-            statusChip(r), h('div', { class: 'progress-bar' }, h('span', { style: { width: `${r.pct}%` } })))];
-        })))) : []),
+      ...(evaluated ? SECTIONS.map((s) => safePart(`Section ${s.id}`, () => {
+        const sectionGoals = goalsOf(s.id);
+        const ordered = [
+          ...sortedGoals(sectionGoals.filter((g) => g.phase !== 'next'), locale),
+          ...sortedGoals(sectionGoals.filter((g) => g.phase === 'next'), locale),
+        ];
+        return h('details', { class: 'card-box dash-section' },
+          h('summary', {}, `${s.emoji} ${s.id}. ${s.name}`),
+          ordered.map((g, i, list) => {
+            const r = results.get(g.id);
+            if (!r) return null;
+            const divider = g.phase === 'next' && (i === 0 || list[i - 1].phase !== 'next') ? h('p', { class: 'phase-title small' }, '🚀 Prochains niveaux') : null;
+            return [divider, h('button', { type: 'button', class: 'dash-row', onclick: () => nav.openGoal(g.id, self) },
+              h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title, h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`)),
+              statusChip(r), h('div', { class: 'progress-bar' }, h('span', { style: { width: `${r.pct}%` } })))];
+          }));
+      })) : []),
       safePart('Lieu × intervenant', () => h('section', { class: 'card-box' }, h('h3', {}, '🌍 P.3 Lieu × intervenant (taux de réussite)'), matrixTable(all))),
       safePart('Accidents', () => {
         const accidents = accidentStats(all.filter((t) => t.goalId === 'X.3'));
@@ -453,7 +460,7 @@ export function dashboardScreen(nav) {
         return h('section', { class: 'card-box' }, h('h3', {}, '🎁 A.2 Renforçateurs'),
           reinforcers.length ? reinforcers.map((r) => h('div', { class: `eff-row${r.effective ? ' ok' : ''}` }, h('span', {}, `${r.emoji} ${r.fr}`), h('span', {}, `${Math.round(r.rate * 100)} % · ${r.trials} essais`))) : h('p', { class: 'note' }, 'Choisissez un renforçateur en A.2 pendant les séances.'));
       }),
-      h('div', { class: 'row' }, btn(iconLabel('download', 'Exporter les essais (CSV pour la psychologue)'), exportCsv, 'ghost')),
+      h('div', { class: 'row' }, btn(iconLabel('download', 'Exporter les essais (CSV pour la psychologue)'), () => exportCsv(lang), 'ghost')),
       // v10.16 : fiche de suivi pseudonymisée pour le cabinet du thérapeute (sur toucher explicite).
       safePart('Partage thérapeute', () => followupShareBox()),
       safePart('Voix', () => voiceSettingsBox()),

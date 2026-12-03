@@ -4,6 +4,7 @@ import { buildUtteranceCsv, calculateUtteranceStats, utteranceExportRows } from 
 import { clearUtteranceLogs, flushUtteranceLogs, getUtteranceJournalEnabled, setUtteranceJournalEnabled } from './utterance-log.js';
 import { getActiveMeasureSessionId } from './measure-session.js';
 import { readThemeHistory } from './theme-history.js';
+import { formatDate, formatNumber, formatTime } from './intl-format.js';
 
 const PERIODS = [['7', '7 jours'], ['30', '30 jours'], ['all', 'Tout']];
 const FUNCTION_LABELS = {
@@ -23,7 +24,7 @@ function svgNode(tag, props = {}, ...children) {
   return node;
 }
 
-function weeklyChart(weeks) {
+function weeklyChart(weeks, lang = 'fr') {
   const width = 320;
   const baseline = 126;
   const maxHeight = 94;
@@ -40,7 +41,7 @@ function weeklyChart(weeks) {
       'aria-hidden': 'true',
     });
   });
-  const description = weeks.map((week) => `Semaine du ${week.startDay} : ${week.count} message(s) enfant`).join(' ; ');
+  const description = weeks.map((week) => `Semaine du ${formatDate(`${week.startDay}T12:00:00`, lang)} : ${week.count} message(s) enfant`).join(' ; ');
   return svgNode('svg', {
     class: 'utterance-week-chart',
     viewBox: `0 0 ${width} 144`,
@@ -54,11 +55,11 @@ function weeklyChart(weeks) {
   ...bars);
 }
 
-function comparisonTable(headers, rows, className = 'utterance-table') {
+function comparisonTable(headers, rows, className = 'utterance-table', lang = 'fr') {
   return h('table', { class: className },
     h('thead', {}, h('tr', {}, headers.map((label) => h('th', { scope: 'col' }, label)))),
     h('tbody', {}, rows.map(([label, enfant, modele]) => h('tr', {},
-      h('th', { scope: 'row' }, label), h('td', {}, String(enfant)), h('td', {}, String(modele))))));
+      h('th', { scope: 'row' }, label), h('td', {}, formatNumber(enfant, lang)), h('td', {}, formatNumber(modele, lang))))));
 }
 
 function wordList(words, source, kind) {
@@ -78,6 +79,7 @@ export function utteranceJournalSummaryCard(onOpen) {
 export function utteranceJournalScreen(nav) {
   let period = '30';
   let revision = 0;
+  const lang = () => nav?.state?.lang || 'fr';
   let settingRevision = 0;
   let journalEnabled = true;
   let settingBusy = false;
@@ -98,8 +100,8 @@ export function utteranceJournalScreen(nav) {
     ['Occurrences', 0, 0],
   ];
   const functionRows = Object.entries(FUNCTION_LABELS).map(([key, label]) => [label, 0, 0]);
-  const counts = comparisonTable(['Mesure', 'Enfant', 'Modèle'], countRows, 'utterance-table utterance-counts');
-  const functions = comparisonTable(['Fonction lexicale', 'Enfant', 'Modèle'], functionRows, 'utterance-table utterance-functions');
+  const counts = comparisonTable(['Mesure', 'Enfant', 'Modèle'], countRows, 'utterance-table utterance-counts', lang());
+  const functions = comparisonTable(['Fonction lexicale', 'Enfant', 'Modèle'], functionRows, 'utterance-table utterance-functions', lang());
   const childTop = wordList([], 'enfant', 'top');
   const modelTop = wordList([], 'modele', 'top');
   const childUnused = wordList([], 'enfant', 'unused');
@@ -209,7 +211,7 @@ export function utteranceJournalScreen(nav) {
       if (!canAct()) return;
       const [entries, cards] = await Promise.all([db.getAllUtteranceLogs(), db.getAllCards()]);
       if (!canAct()) return;
-      const csv = buildUtteranceCsv(entries, { period, cards });
+      const csv = buildUtteranceCsv(entries, { period, cards, lang: lang() });
       const url = URL.createObjectURL(new Blob([csv.content], { type: 'text/csv;charset=utf-8' }));
       const link = h('a', { href: url, download: csv.filename });
       document.body.append(link);
@@ -235,8 +237,8 @@ export function utteranceJournalScreen(nav) {
       if (!canAct()) return;
       const [entries, cards] = await Promise.all([db.getAllUtteranceLogs(), db.getAllCards()]);
       if (!canAct()) return;
-      const rows = utteranceExportRows(entries, { period, cards });
-      const stats = calculateUtteranceStats(entries, { period, cards });
+      const rows = utteranceExportRows(entries, { period, cards, lang: lang() });
+      const stats = calculateUtteranceStats(entries, { period, cards, lang: lang() });
       const periodLabel = PERIODS.find(([value]) => value === period)?.[1] || 'Tout';
       const sheet = h('article', { class: 'utterance-print-sheet' },
         h('h1', {}, 'Mots dits — Kalimati'),
@@ -289,17 +291,17 @@ export function utteranceJournalScreen(nav) {
     const values = (source) => [source.messages, source.cards, source.phrases, source.distinct, source.newWords, source.occurrences];
     counts.querySelector('tbody').replaceChildren(...countRows.map(([label], index) => h('tr', {},
       h('th', { scope: 'row' }, label),
-      h('td', {}, String(values(stats.enfant)[index])),
-      h('td', {}, String(values(stats.modele)[index])))));
+      h('td', {}, formatNumber(values(stats.enfant)[index], lang())),
+      h('td', {}, formatNumber(values(stats.modele)[index], lang())))));
     functions.querySelector('tbody').replaceChildren(...Object.entries(FUNCTION_LABELS).map(([key, label]) => h('tr', {},
       h('th', { scope: 'row' }, label),
-      h('td', {}, String(stats.enfant.functions[key])),
-      h('td', {}, String(stats.modele.functions[key])))));
+      h('td', {}, formatNumber(stats.enfant.functions[key], lang())),
+      h('td', {}, formatNumber(stats.modele.functions[key], lang())))));
     childTop.replaceChildren(...(stats.enfant.topWords.length
-      ? stats.enfant.topWords.map((word) => h('li', {}, h('span', {}, word.label), h('strong', {}, ` × ${word.count}`)))
+      ? stats.enfant.topWords.map((word) => h('li', {}, h('span', {}, word.label), h('strong', {}, ` × ${formatNumber(word.count, lang())}`)))
       : [h('li', {}, 'Aucun mot à afficher.')]));
     modelTop.replaceChildren(...(stats.modele.topWords.length
-      ? stats.modele.topWords.map((word) => h('li', {}, h('span', {}, word.label), h('strong', {}, ` × ${word.count}`)))
+      ? stats.modele.topWords.map((word) => h('li', {}, h('span', {}, word.label), h('strong', {}, ` × ${formatNumber(word.count, lang())}`)))
       : [h('li', {}, 'Aucun mot à afficher.')]));
     childUnused.replaceChildren(...(stats.enfant.unusedWords.length
       ? stats.enfant.unusedWords.map((word) => h('li', {}, word.label))
@@ -307,16 +309,16 @@ export function utteranceJournalScreen(nav) {
     modelUnused.replaceChildren(...(stats.modele.unusedWords.length
       ? stats.modele.unusedWords.map((word) => h('li', {}, word.label))
       : [h('li', {}, 'Aucun mot à afficher.')]));
-    chartHolder.replaceChildren(weeklyChart(stats.weeks));
+    chartHolder.replaceChildren(weeklyChart(stats.weeks, lang()));
     weekRows.replaceChildren(...stats.weeks.map((week) => h('tr', {},
-      h('th', { scope: 'row' }, week.startDay), h('td', {}, String(week.count)))));
+      h('th', { scope: 'row' }, formatDate(`${week.startDay}T12:00:00`, lang())), h('td', {}, formatNumber(week.count, lang())))));
   };
 
   const paintThemeHistory = (entries) => {
     const themes = { doux: 'Doux', scolaire: 'Couleurs vives', simple: 'Simple', contraste: 'Noir et blanc' };
     const filters = { none: 'Aucun', blue: 'Bleu pâle', green: 'Vert doux', grey: 'Gris', beige: 'Beige' };
     themeHistory.replaceChildren(...(entries.length ? entries.map((entry) => h('li', {},
-      h('time', { datetime: entry.at }, new Date(entry.at).toLocaleString('fr-FR')),
+      h('time', { datetime: entry.at }, `${formatDate(entry.at, lang())} ${formatTime(entry.at, lang())}`),
       ' — ',
       entry.kind === 'theme' ? `Thème : ${themes[entry.value] || entry.value}` : `Filtre : ${filters[entry.value] || entry.value}`))
       : [h('li', {}, 'Aucun changement enregistré.')]));
@@ -343,7 +345,7 @@ export function utteranceJournalScreen(nav) {
         enabledButton.setAttribute('aria-pressed', String(journalEnabled));
         enabledButton.textContent = journalEnabled ? 'Journal actif' : 'Journal en pause';
       }
-      paintStats(calculateUtteranceStats(entries, { period, cards }));
+      paintStats(calculateUtteranceStats(entries, { period, cards, lang: lang() }));
       paintThemeHistory(displayHistory);
       status.textContent = '';
     } catch {

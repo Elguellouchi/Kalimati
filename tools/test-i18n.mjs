@@ -105,5 +105,17 @@ const FRIENDS = lecture('modules/friends.js');
 check(/langEnfant \? f\.name/.test(FRIENDS) && !/textSub = \(lang === 'dr' \|\| lang === 'ar'\) \? p\.fr/.test(FRIENDS),
   'Le bandeau des Amis garde la langue de l’enfant');
 
+// Lot 12 (LI18n-05/11) : dates et nombres de la langue active, chiffres occidentaux par défaut.
+const { formatDate, formatNumber, setLocalNumbers } = await import('../modules/intl-format.js');
+const { htmlDirFor } = await import('../modules/languages.js');
+check(htmlDirFor('ar') === 'rtl', 'Arabe : sens de lecture de droite à gauche');
+const arFormat = formatNumber(1234, 'ar');
+check(/[0-9]/.test(arFormat) && !/[\u0660-\u0669]/.test(arFormat), 'Arabe : nombres en chiffres occidentaux par défaut');
+const arDay = formatDate(Date.UTC(2026, 11, 3, 12), 'ar');
+check(/[0-9]/.test(arDay) && !/[\u0660-\u0669]/.test(arDay), 'Arabe : dates en chiffres occidentaux par défaut');
+setLocalNumbers(true);
+check(/[\u0660-\u0669]/.test(formatNumber(1234, 'ar')), 'Arabe : option « Chiffres locaux » active les chiffres arabes');
+setLocalNumbers(false);
+
 if (failed) { console.error(`\n${failed} contrôle(s) darija en échec.`); process.exit(1); }
 console.log('\n🎉 Espaces Jeux, Ma journée et Émotions : parité français / darija vérifiée.');

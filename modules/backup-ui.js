@@ -11,7 +11,7 @@ import { openSetupWizard, superAdminScreen } from './admin-beta.js';
 import { dashboardScreen } from './dashboard.js';
 import { loadFriendsState } from './friends.js';
 import { assignPositions, relayout } from './grid-layout.js';
-import { LANGS, isAmazighLang, langInfo, spokenUi } from './languages.js';
+import { LANGS, getLocalNumbers, htmlDirFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
 import { loadLevels } from './levels.js';
 import { loadMorphologyState } from './morphology.js';
 import { backupAgeDays, backupReminderElement } from './backup-reminder.js';
@@ -123,6 +123,8 @@ export function createBackupUi(app) {
     const code = (langInfo(state.lang).tts || 'fr').split('-')[0];
     document.documentElement.lang = code; // v10.5 (A21)
     document.documentElement.dir = langInfo(state.lang).rtl ? 'rtl' : 'ltr'; // v10.22 (Lot 2)
+    // v10.61 (Lot 12, LI18n-02) : darija en lettres arabes = lecture de droite à gauche.
+    document.documentElement.dir = htmlDirFor(state.lang);
   }
 
   async function setLang(code) {
@@ -169,6 +171,24 @@ export function createBackupUi(app) {
   function setupParentBar() {
     const journalChoice = $('#backup-utterance');
     if (journalChoice) journalChoice.checked = false;
+    // v10.61 (Lot 12, LI18n-11) : chiffres occidentaux par défaut, chiffres locaux sur demande.
+    const localNumbersChoice = $('#local-numbers');
+    if (localNumbersChoice) {
+      localNumbersChoice.checked = getLocalNumbers();
+      localNumbersChoice.onchange = async () => {
+        const value = localNumbersChoice.checked;
+        setLocalNumbers(value);
+        renderAll();
+        try {
+          await db.setSetting('localNumbers', value);
+        } catch (error) {
+          setLocalNumbers(!value);
+          localNumbersChoice.checked = !value;
+          renderAll();
+          console.error('[Kalimati] chiffres locaux non enregistrés', error);
+        }
+      };
+    }
     const langSeg = document.querySelector('[data-lang-choice]')?.parentElement;
     if (langSeg) langSeg.replaceChildren(...LANGS.map((l) => h('button', { type: 'button', dataset: { langChoice: l.code }, title: l.name }, `${l.flag} ${l.short}`)));
     document.querySelectorAll('[data-lang-choice]').forEach((button) => {

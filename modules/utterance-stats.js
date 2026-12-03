@@ -1,3 +1,4 @@
+import { localeFor } from './intl-format.js';
 import { validateUtteranceLogEntry } from './utterance-log.js';
 
 const FUNCTION_ORDER = ['demande', 'commentaire', 'refus', 'social', 'question', 'non classé'];
@@ -54,7 +55,7 @@ function wordDetails(wordId, count, resolved) {
   };
 }
 
-function summarizeSource(entries, source, startDay, endDay, cutoffDay, resolved) {
+function summarizeSource(entries, source, startDay, endDay, cutoffDay, resolved, lang = 'fr') {
   const sourceEntries = entries.filter((entry) => entry.source === source);
   const periodEntries = sourceEntries.filter((entry) => (
     (startDay === null || entry.day >= startDay) && entry.day <= endDay
@@ -85,8 +86,14 @@ function summarizeSource(entries, source, startDay, endDay, cutoffDay, resolved)
 
   const distinct = counts.size;
   const newWords = [...counts.keys()].filter((wordId) => !previousIds.has(wordId)).length;
+  // v10.61 (Lot 12, LI18n-06) : à nombre égal, l'ordre suit l'alphabet de la langue choisie.
+  const collator = new Intl.Collator(localeFor(lang), { sensitivity: 'base', numeric: true });
+  const byLabel = (aWord, bWord) => collator.compare(
+    wordDetails(aWord, 0, resolved).label,
+    wordDetails(bWord, 0, resolved).label,
+  ) || (aWord < bWord ? -1 : aWord > bWord ? 1 : 0);
   const topWords = [...counts.entries()]
-    .sort(([aWord, aCount], [bWord, bCount]) => bCount - aCount || (aWord < bWord ? -1 : aWord > bWord ? 1 : 0))
+    .sort(([aWord, aCount], [bWord, bCount]) => bCount - aCount || byLabel(aWord, bWord))
     .slice(0, TOP_WORD_LIMIT)
     .map(([wordId, count]) => ({ ...wordDetails(wordId, count, resolved), count }));
 
@@ -99,7 +106,7 @@ function summarizeSource(entries, source, startDay, endDay, cutoffDay, resolved)
   }
   const unusedWords = [...lastUse.entries()]
     .filter(([, day]) => day < cutoffDay)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .sort(([a], [b]) => byLabel(a, b))
     .map(([wordId]) => ({ ...wordDetails(wordId, 0, resolved), count: 0 }));
 
   return {
@@ -147,8 +154,8 @@ export function calculateUtteranceStats(entries, options = {}) {
     period,
     startDay,
     endDay,
-    enfant: summarizeSource(validEntries, 'enfant', startDay, endDay, cutoffDay, resolved),
-    modele: summarizeSource(validEntries, 'modele', startDay, endDay, cutoffDay, resolved),
+    enfant: summarizeSource(validEntries, 'enfant', startDay, endDay, cutoffDay, resolved, options.lang || 'fr'),
+    modele: summarizeSource(validEntries, 'modele', startDay, endDay, cutoffDay, resolved, options.lang || 'fr'),
     weeks: weeklyUtteranceBars(validEntries, date),
   };
 }
@@ -179,12 +186,12 @@ const CSV_COLUMNS = ['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'pa
 function csvCell(value) {
   let text = String(value ?? '');
   if (/^[=+\-@\t\r\n]/.test(text)) text = `'${text}`;
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return /[";\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 export function buildUtteranceCsv(entries, options = {}) {
   const rows = utteranceExportRows(entries, options);
-  const lines = [CSV_COLUMNS.join(',')];
+  const lines = [CSV_COLUMNS.join(';')];
   for (const { entry, words } of rows) {
     lines.push([
       entry.id,
@@ -198,7 +205,7 @@ export function buildUtteranceCsv(entries, options = {}) {
       entry.session ?? '',
       words.map((word) => word.fr).join(' | '),
       words.map((word) => word.dr).join(' | '),
-    ].map(csvCell).join(','));
+    ].map(csvCell).join(';'));
   }
   return {
     filename: `kalimati-mots-${periodBounds(options.period ?? '30', options.date ?? new Date()).endDay}.csv`,

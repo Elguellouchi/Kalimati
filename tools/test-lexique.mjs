@@ -1039,4 +1039,17 @@ function memoryLocal(values = {}) {
   console.log('test-lexique 24 restauration legacy : OK');
 }
 
-console.log('test-lexique groupes 1-24 : OK');
+// 25. Darija : une seule carte, deux écritures (LI18n-09).
+{
+  const { cardWord, setDarijaScript } = await import('../modules/languages.js');
+  const card = { fr: 'Pain', ar: 'خبز', dr: 'khobz' };
+  setDarijaScript('arabe');
+  assert.equal(cardWord(card, 'dr'), 'خبز', 'lettres arabes par défaut');
+  setDarijaScript('latin');
+  assert.equal(cardWord(card, 'dr'), 'khobz', 'arabizi quand le parent le choisit');
+  setDarijaScript('arabe');
+  assert.equal(cardWord(card, 'fr'), 'Pain');
+  console.log('test-lexique 25 darija deux écritures : OK');
+}
+
+console.log('test-lexique groupes 1-25 : OK');

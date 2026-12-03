@@ -212,7 +212,7 @@ export function findBaselineInterventionBoundary(series) {
 function csvCell(value) {
   let text = String(value ?? '');
   if (/^[=+\-@\t\r\n]/.test(text)) text = `'${text}`;
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return /[";\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 function dayKey(date) {
@@ -221,7 +221,7 @@ function dayKey(date) {
 
 export function buildMeasureSessionsCsv(sessions, entries, options = {}) {
   const now = Number.isFinite(options.now) ? options.now : Date.now();
-  const lines = [CSV_COLUMNS.join(',')];
+  const lines = [CSV_COLUMNS.join(';')];
   const ended = (Array.isArray(sessions) ? sessions : [])
     .map((session) => validateMeasureSession(session))
     .filter((session) => session && session.endTs !== null)
@@ -240,7 +240,7 @@ export function buildMeasureSessionsCsv(sessions, entries, options = {}) {
       summary.messagesEnfant,
       summary.messagesModele,
       summary.motsDifferentsEnfant,
-    ].map(csvCell).join(','));
+    ].map(csvCell).join(';'));
   }
   return {
     filename: `kalimati-seances-${dayKey(options.date || new Date())}.csv`,

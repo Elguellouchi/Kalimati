@@ -4,6 +4,7 @@ import { LEXIQUE, allCategories, planLexiqueApplication, computeLexiqueStats } f
 import { layoutFingerprint } from './grid-layout.js';
 import { categoryName } from './languages.js';
 import { SKIN_TONES, SKIN_TONE_LABELS, setEmojiSkinTone } from './emoji-skin-tone.js';
+import { formatNumber, sortByLocale } from './intl-format.js';
 
 const STATUS_LABELS = {
   brouillon: '⚪ Brouillon',
@@ -17,8 +18,8 @@ export function lexiconBadge(card) {
   return h('span', { class: 'lexicon-badge', dataset: { status }, 'aria-label': label.replace(/^\S+\s/, '') }, label);
 }
 
-function stat(label, key, value) {
-  return h('div', { class: 'lexique-stat' }, h('span', {}, label), h('strong', { dataset: { stat: key } }, String(value)));
+function stat(label, key, value, lang = 'fr') {
+  return h('div', { class: 'lexique-stat' }, h('span', {}, label), h('strong', { dataset: { stat: key } }, formatNumber(value, lang)));
 }
 
 function categoryLabel(id, lang = 'fr') {
@@ -27,6 +28,7 @@ function categoryLabel(id, lang = 'fr') {
 }
 
 export function lexiqueScreen(nav, self) {
+  const lang = nav?.state?.lang || 'fr';
   const shell = h('section', { id: 'lexique', class: 'card-box lexique-box' }, h('h3', {}, '📖 Lexique relu'));
   const report = h('div', { id: 'lexique-report', class: 'stack', role: 'status' });
   const revision = h('p', { class: 'note lexique-revision' });
@@ -65,14 +67,15 @@ export function lexiqueScreen(nav, self) {
 
   const paintPlan = (plan, cards) => {
     planCounts.replaceChildren(
-      stat('Appliquées', 'applied', computeLexiqueStats(LEXIQUE.words, cards, allCategories).applied),
-      stat('Ajouts', 'additions', plan.report.additions),
-      stat('Mises à jour', 'updates', plan.report.updates),
-      stat('Conflits', 'conflicts', plan.report.conflicts),
+      stat('Appliquées', 'applied', computeLexiqueStats(LEXIQUE.words, cards, allCategories).applied, lang),
+      stat('Ajouts', 'additions', plan.report.additions, lang),
+      stat('Mises à jour', 'updates', plan.report.updates, lang),
+      stat('Conflits', 'conflicts', plan.report.conflicts, lang),
     );
   };
+  const orderedWords = sortByLocale(LEXIQUE.words, lang, (word) => word.fr);
   const words = h('div', { class: 'lexique-words' }, LEXIQUE.words.length
-    ? LEXIQUE.words.map((word) => h('div', { class: 'lexique-word' },
+    ? orderedWords.map((word) => h('div', { class: 'lexique-word' },
       h('strong', {}, word.fr), h('span', {}, word.drLat), h('span', { dir: 'rtl' }, word.drAr),
       h('span', {}, `Palier ${word.palier}`), h('span', {}, categoryLabel(word.categorie)), lexiconBadge({ lexicon: { status: word.status } })))
     : h('p', { class: 'note' }, 'Aucun mot dans le lexique embarqué.'));
@@ -141,16 +144,17 @@ export function lexiqueScreen(nav, self) {
     const revisionLabel = LEXIQUE.revision ? String(LEXIQUE.revision).slice(0, 8) : 'non renseignée';
     revision.textContent = `Révision ${revisionLabel} · ${LEXIQUE.words.length} mot${LEXIQUE.words.length > 1 ? 's' : ''}.`;
     counts.replaceChildren(
-      stat('Total', 'total', stats.total),
-      ...Object.entries(stats.byStatus).map(([key, value]) => stat(STATUS_LABELS[key], `status-${key}`, value)),
+      stat('Total', 'total', stats.total, lang),
+      ...Object.entries(stats.byStatus).map(([key, value]) => stat(STATUS_LABELS[key], `status-${key}`, value, lang)),
     );
+    const orderedCategories = sortByLocale(allCategories, lang, (category) => categoryName(category, lang));
     categories.replaceChildren(
-      ...[1, 2, 3, 4].map((palier) => stat(`Palier ${palier}`, `palier-${palier}`, stats.byPalier[palier])),
-      ...allCategories.map((category) => stat(h('b', { class: 'lexique-cat-label' },
+      ...[1, 2, 3, 4].map((palier) => stat(`Palier ${palier}`, `palier-${palier}`, stats.byPalier[palier], lang)),
+      ...orderedCategories.map((category) => stat(h('b', { class: 'lexique-cat-label' },
         h('i', { class: 'lexique-cat-dot', 'aria-hidden': 'true', style: {
           '--cat': category.color,
           '--cat-soft': category.colorSoft || '#8A8175',
-        } }), categoryLabel(category.id)), `category-${category.id}`, stats.byCategory[category.id] || 0)),
+        } }), categoryLabel(category.id)), `category-${category.id}`, stats.byCategory[category.id] || 0, lang)),
     );
     paintPlan(planLexiqueApplication({ words: LEXIQUE.words, cards, cols: nav.state.cols, revision: LEXIQUE.revision }), cards);
   };

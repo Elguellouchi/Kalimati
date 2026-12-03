@@ -1,5 +1,6 @@
 import * as db from '../db.js';
 import { h, btn } from './util.js';
+import { formatDate, formatNumber, formatTime } from './intl-format.js';
 import { flushUtteranceLogs, getUtteranceJournalEnabled } from './utterance-log.js';
 import {
   MEASURE_ACTIVITIES,
@@ -34,10 +35,10 @@ function svgNode(tag, props = {}, ...children) {
 const sessionLine = (session) =>
   `${TYPE_LABELS[session.type]} · ${ACTIVITY_LABELS[session.activity]} · ${PLACE_LABELS[session.place]} · ${session.plannedMin} min prévues`;
 
-const summaryLine = (summary) =>
-  `Séance terminée : ${summary.messagesEnfant} message(s) enfant, ${summary.messagesModele} message(s) modèle, ${summary.motsDifferentsEnfant} mot(s) différent(s) enfant, durée réelle ${summary.dureeReelleSec} s.`;
+const summaryLine = (summary, lang = 'fr') =>
+  `Séance terminée : ${formatNumber(summary.messagesEnfant, lang)} message(s) enfant, ${formatNumber(summary.messagesModele, lang)} message(s) modèle, ${formatNumber(summary.motsDifferentsEnfant, lang)} mot(s) différent(s) enfant, durée réelle ${formatNumber(summary.dureeReelleSec, lang)} s.`;
 
-function measureChart(series) {
+function measureChart(series, lang = 'fr') {
   const width = 320;
   const baseline = 126;
   const maxHeight = 94;
@@ -69,7 +70,7 @@ function measureChart(series) {
     'aria-hidden': 'true',
   });
   const description = series
-    .map((s) => `Séance du ${new Date(s.startTs).toLocaleDateString('fr-FR')} : ${s.messagesEnfant} message(s) enfant`)
+    .map((s) => `Séance du ${formatDate(s.startTs, lang)} : ${formatNumber(s.messagesEnfant, lang)} message(s) enfant`)
     .join(' ; ');
   return svgNode('svg', {
     class: 'measure-chart',
@@ -99,6 +100,7 @@ export function measureSessionScreen(nav) {
   let finishing = false;
 
   const canAct = () => nav?.state?.parent === true && root.isConnected;
+  const lang = () => nav?.state?.lang || 'fr';
   const status = h('p', { id: 'measure-status', class: 'note', role: 'status' });
   const activeHolder = h('div', { class: 'measure-actions' });
   const chartHolder = h('div', { class: 'measure-chart-holder' });
@@ -201,7 +203,7 @@ export function measureSessionScreen(nav) {
       const summary = calculateMeasureSummary(finished, entries, { now: endTs });
       await loadData();
       if (!canAct()) return;
-      status.textContent = summaryLine(summary);
+      status.textContent = summaryLine(summary, lang());
     } catch {
       if (canAct()) status.textContent = 'Fin impossible pour le moment.';
     } finally {
@@ -242,7 +244,7 @@ export function measureSessionScreen(nav) {
     endButton.id = 'measure-end';
     return h('div', { class: 'measure-active' },
       h('p', { class: 'measure-active-title' }, `Séance en cours : ${sessionLine(session)}`),
-      h('p', { class: 'note' }, `Commencée à ${new Date(session.startTs).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`),
+      h('p', { class: 'note' }, `Commencée à ${formatTime(session.startTs, lang())}.`),
       endButton);
   };
 
@@ -257,7 +259,7 @@ export function measureSessionScreen(nav) {
     return h('div', { class: 'measure-finish' },
       h('p', { class: 'measure-active-title' }, `Séance en cours : ${sessionLine(session)}`),
       h('p', { id: 'measure-finish-summary', class: 'note' },
-        `${summary.messagesEnfant} message(s) enfant · ${summary.messagesModele} message(s) modèle · ${summary.motsDifferentsEnfant} mot(s) différent(s) enfant.`),
+        `${formatNumber(summary.messagesEnfant, lang())} message(s) enfant · ${formatNumber(summary.messagesModele, lang())} message(s) modèle · ${formatNumber(summary.motsDifferentsEnfant, lang())} mot(s) différent(s) enfant.`),
       h('label', {}, 'Notes locales (500 caractères maximum)', notesArea),
       h('div', { class: 'measure-finish-actions' },
         h('button', {
@@ -298,7 +300,7 @@ export function measureSessionScreen(nav) {
       const summary = calculateMeasureSummary(session, entries);
       const realMin = Math.max(0, Math.round(summary.dureeReelleSec / 60));
       return h('li', { class: 'measure-history-item' },
-        h('p', {}, `${sessionLine(session)} · ${realMin} min réelles · ${summary.messagesEnfant} enfant · ${summary.messagesModele} modèle · ${summary.motsDifferentsEnfant} mots différents enfant`),
+        h('p', {}, `${sessionLine(session)} · ${formatNumber(realMin, lang())} min réelles · ${formatNumber(summary.messagesEnfant, lang())} enfant · ${formatNumber(summary.messagesModele, lang())} modèle · ${formatNumber(summary.motsDifferentsEnfant, lang())} mots différents enfant`),
         h('details', {}, h('summary', {}, 'Notes locales'), h('p', {}, session.notes || 'Aucune note.')));
     }) : [h('li', {}, 'Aucune séance terminée.')]));
   };
@@ -318,7 +320,7 @@ export function measureSessionScreen(nav) {
       chartHolder.replaceChildren(h('p', { class: 'note' }, 'Aucune séance terminée pour cette activité.'));
       return;
     }
-    chartHolder.replaceChildren(measureChart(series));
+    chartHolder.replaceChildren(measureChart(series, lang()));
   };
 
   const loadData = async () => {

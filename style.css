@@ -822,7 +822,7 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 .calm-star.on { background: #FFD54F; }
 /* Sur téléphone, le bouton 🌈 flotte au-dessus de la barre du bas pour laisser toute la place à la phrase. */
 @media (max-width: 600px) {
-  .calm-btn { position: fixed; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 50%; z-index: 25; box-shadow: 0 4px 14px rgb(0 0 0 / .18); font-size: 24px; }
+  .calm-btn { position: fixed; inset-inline-end: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 50%; z-index: 25; box-shadow: 0 4px 14px rgb(0 0 0 / .18); font-size: 24px; }
   .calm-btn span { display: none; }
 }
 
@@ -1449,7 +1449,7 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 .skip-link {
   position: fixed;
   top: -100px;
-  left: 12px;
+  inset-inline-start: 12px;
   z-index: 10000;
   padding: 10px 16px;
   border-radius: 14px;
@@ -1501,7 +1501,7 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 .video-close-btn {
   position: fixed;
   top: 16px;
-  right: 16px;
+  inset-inline-end: 16px;
   z-index: 10001;
   min-height: 48px;
   padding: 8px 16px;
@@ -2147,6 +2147,12 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
 [dir="rtl"] .badge.amz-voice { left: auto; right: 6px; }
 [dir="rtl"] .bubbles-overlay { right: auto; left: -28%; }
 [dir="rtl"] .nour-dressed .wear-main { left: 8%; }
+/* v10.61 (Lot 12, LI18n-03) : décors et feuilles imprimées suivent aussi le sens de lecture. */
+[dir="rtl"] .water i:nth-child(1) { left: auto; right: 22%; }
+[dir="rtl"] .water i:nth-child(2) { left: auto; right: 50%; }
+[dir="rtl"] .water i:nth-child(3) { left: auto; right: 74%; }
+[dir="rtl"] .keyring-hole { left: auto; right: 2mm; }
+[dir="rtl"] .plate .cutlery { transform: scaleX(-1); }
 
 
 /* ============ v10.23 : barre de mots rapides, langue jumelle, quadrillage des émotions ============ */
@@ -2462,7 +2468,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 
 /* --- Les grandes tuiles de l'accueil : des post-it collés de travers --- */
 :root[data-theme="scolaire"] .home-tile {
-  position: relative; border-radius: 3px 3px 18px 3px; color: #2B2B2B;
+  position: relative; border-start-start-radius: 3px; border-start-end-radius: 3px; border-end-end-radius: 18px; border-end-start-radius: 3px; color: #2B2B2B;
   box-shadow: 0 1px 1px rgb(0 0 0 / .08), 0 12px 14px -10px rgb(0 0 0 / .35);
 }
 :root[data-theme="scolaire"] .home-tile::before { /* ruban adhésif */
@@ -2470,7 +2476,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   background: rgb(255 255 255 / .55); border: 1px solid rgb(0 0 0 / .06); pointer-events: none;
 }
 :root[data-theme="scolaire"] .home-tile::after { /* coin replié */
-  content: ""; position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; border-radius: 0 0 18px 0; pointer-events: none;
+  content: ""; position: absolute; inset-inline-end: 0; bottom: 0; width: 22px; height: 22px; border-end-end-radius: 18px; pointer-events: none;
   background: linear-gradient(135deg, rgb(255 255 255 / 0) 50%, rgb(0 0 0 / .10) 50%, rgb(255 255 255 / .45) 100%);
 }
 :root[data-theme="scolaire"] .tile-talk { background: var(--pi-yellow); transform: rotate(-1.2deg); }

@@ -9,6 +9,7 @@ import { h, btn, dayKey } from './util.js';
 import { speak, playVoiceFile } from '../speech.js';
 import { tx } from './section-i18n.js';
 import { formatDarijaText } from './languages.js';
+import { sortByLocale } from './intl-format.js';
 
 // v10.24 : la phrase d'un ami suit l'écriture darija choisie au réglage parent ; l'arabe ne tombe plus en français.
 const phraseText = (p, lang) => (lang === 'dr' ? (formatDarijaText(p) || p.fr) : lang === 'ar' ? (p.ar || p.fr) : p.fr);
@@ -347,7 +348,7 @@ export async function openFriendsAlbumModal(lang = 'fr') {
   const dialog = h('dialog', { class: 'wizard-dialog album-dialog' });
   const close = () => { if (dialog.open) dialog.close(); dialog.remove(); };
 
-  const cards = FRIENDS.map((f) => {
+  const cards = sortByLocale(FRIENDS, lang, (f) => f.name).map((f) => {
     const unlocked = albumCached.unlocked.includes(f.id);
     const p = f.phrases[0];
     return h('button', {

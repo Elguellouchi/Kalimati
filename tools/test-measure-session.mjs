@@ -70,7 +70,7 @@ const parseCsv = (text) => {
       else if (char === '"') quoted = false;
       else cell += char;
     } else if (char === '"') quoted = true;
-    else if (char === ',') { row.push(cell); cell = ''; }
+    else if (char === ';') { row.push(cell); cell = ''; }
     else if (char === '\r' && source[i + 1] === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i += 1; }
     else cell += char;
   }

@@ -1,3 +1,5 @@
+import { setLocalNumbers } from './languages.js';
+
 const LOCAL_MARKER = 'kalimati-lexique-v1-seen';
 const INSTALLATION_SETTINGS = ['lang', 'cols', 'darijaScript', 'profile', 'layoutFingerprint', 'levels'];
 const EMOJI_TONES = ['default', '1', '2', '3', '4', '5'];
@@ -54,8 +56,11 @@ export async function initLexiqueSettings({ db, localStorage: storage, rawChildr
     storage.setItem(LOCAL_MARKER, '1');
     await db.setSetting('emojiSkinTone', emojiSkinTone);
     await db.setSetting('onlyReviewed', onlyReviewed);
+    // v10.61 (Lot 12, LI18n-11) : chiffres occidentaux sauf demande explicite du parent.
+    setLocalNumbers((await db.getSetting('localNumbers')) === true);
   } catch {
     onlyReviewed = false;
+    setLocalNumbers(false);
   }
   return { onlyReviewed, emojiSkinTone };
 }

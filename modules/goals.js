@@ -199,3 +199,8 @@ GOALS.push(...NEXT);
 
 export const goalById = (id) => GOALS.find((g) => g.id === id) || null;
 export const goalsOf = (sectionId) => GOALS.filter((g) => g.section === sectionId);
+// v10.61 (Lot 12, LI18n-06) : ordre alphabétique dans la langue affichée, avec le code pour départager.
+export const sortedGoals = (goals, locale = 'fr-FR') => {
+  const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
+  return [...goals].sort((a, b) => collator.compare(a.title, b.title) || String(a.id).localeCompare(String(b.id)));
+};

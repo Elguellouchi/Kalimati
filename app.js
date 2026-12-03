@@ -79,7 +79,7 @@ const REMINDER_CHECK_MS = 30000;
 const SNOOZE_MS = 10 * 60000;
 // v9.7 : la sauvegarde simple garde aussi le planning, les histoires, le bilan ATEC, les mots proposés et le toucher adapté.
 const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'clinic', 'profile', 'toiletReminder', 'levels',
-  'customSchedules', 'scheduleTempOverrides', 'stories', 'atecHistory', 'atec_history', 'aacHistory', 'touch', 'visualStyle', 'childGender', 'therapistName', 'speechCloudAllowed', 'friendsAlbum', 'hideFriends', 'timerShowNumbers', 'uppercaseText', 'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone'];
+  'customSchedules', 'scheduleTempOverrides', 'stories', 'atecHistory', 'atec_history', 'aacHistory', 'touch', 'visualStyle', 'childGender', 'therapistName', 'speechCloudAllowed', 'friendsAlbum', 'hideFriends', 'timerShowNumbers', 'uppercaseText', 'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone', 'localNumbers'];
 
 const state = { cards: [], cat: 'manger', lang: 'fr', twin: null, amazighScript: 'both', cols: 4, parent: false, strip: [], space: 'home', playing: -1, modeling: false, model: [], wordLit: null, place: null, placeBoards: [], scenes: [], videos: [], talkMode: 'coach', intent: null, onlyReviewed: false, emojiSkinTone: 'default' };
 const photoUrls = new Map();
@@ -533,13 +533,13 @@ async function loadInitialState() {
   state.scenes = cleanScenes(await db.getSetting(SCENE_SETTING_KEY).catch(() => null)); // v10.34 : scènes sur photo
   state.videos = cleanVideos(await db.getSetting(VIDEO_SETTING_KEY).catch(() => null)); // v10.39 : vidéos modèles (jamais sauvegardées)
   state.talkMode = normalizeTalkMode(await db.getSetting(TALK_MODE_KEY).catch(() => null)); // v10.37 : Simple / Aide / Coach
-  applyLangDir(); // v10.22 (Lot 2) : langue + sens de lecture (arabe = rtl)
   // v10.24 : écriture de la darija choisie par le parent (lettres arabes par défaut). Elle doit être
   // connue avant le premier écran : sinon les mots s'affichent en arabizi une seconde puis sautent.
   const savedDarijaScript = await db.getSetting('darijaScript').catch(() => null);
   setDarijaScript(isDarijaScript(savedDarijaScript) ? savedDarijaScript : 'arabe');
+  applyLangDir(); // v10.22 (Lot 2) : langue + sens de lecture (arabe et darija arabe = rtl)
   document.addEventListener('kalimati-darija-script', (e) => {
-    setDarijaScript(isDarijaScript(e?.detail) ? e.detail : 'arabe');
+    setDarijaScript(isDarijaScript(e?.detail) ? e.detail : 'arabe'); applyLangDir();
     renderAll();
   });
   // v10.7 : écriture amazighe choisie (tifinagh + latin par défaut) et voix amazighes en mémoire (sans bloquer l'ouverture).

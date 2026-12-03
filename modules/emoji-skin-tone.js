@@ -27,7 +27,13 @@ export function getEmojiSkinTone() {
 export function applySkinTone(emoji, tone) {
   const text = String(emoji || '');
   const selected = isSkinTone(tone) ? tone : 'default';
-  return text.replace(/(\p{Emoji_Modifier_Base})\p{Emoji_Modifier}/gu, `$1${MODIFIERS[selected]}`);
+  // v10.61 (Lot 12, LI18n-08) : la teinte s'ajoute à chaque personne de la séquence, même quand
+  // l'emoji d'origine n'en porte pas encore (séquences ZWJ comprises). « default » les retire.
+  const bare = text.replace(/(\p{Emoji_Modifier_Base})\p{Emoji_Modifier}/gu, '$1');
+  if (!MODIFIERS[selected]) return bare;
+  // La poignée de main 🤝 ne reçoit pas de teinte à elle seule : dans « 👩‍🤝‍👨 », ce sont
+  // les deux personnes qui portent la teinte (comportement attendu depuis le Lot 3).
+  return bare.replace(/(?!\u{1F91D})\p{Emoji_Modifier_Base}/gu, (base) => `${base}${MODIFIERS[selected]}`);
 }
 
 export function emojiForItem(item, tone = renderedSkinTone) {

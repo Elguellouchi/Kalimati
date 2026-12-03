@@ -68,6 +68,21 @@ export const LANGS = [
 ];
 
 export const langInfo = (code) => LANGS.find((l) => l.code === code) || LANGS[0];
+
+// v10.61 (Lot 12, LI18n-11) : chiffres occidentaux par défaut, chiffres locaux sur demande du parent.
+let localNumbers = false;
+export const setLocalNumbers = (value) => {
+  localNumbers = value === true;
+  return localNumbers;
+};
+export const getLocalNumbers = () => localNumbers;
+
+// v10.61 (Lot 12, LI18n-02) : la darija en lettres arabes se lit de droite à gauche, même si
+// langInfo('dr').rtl reste faux (la même langue peut aussi s'écrire en arabizi).
+export function htmlDirFor(code, scriptMode = getDarijaScript()) {
+  if (code === 'dr') return scriptMode === 'latin' ? 'ltr' : 'rtl';
+  return langInfo(code).rtl ? 'rtl' : 'ltr';
+}
 // Langues traduites par un fichier locales/<lang>.json dédié (le français et la darija utilisent les champs des cartes).
 const COLUMNS = ['ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
 export const isExtraLang = (code) => COLUMNS.includes(code);
