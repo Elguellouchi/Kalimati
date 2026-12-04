@@ -62,6 +62,7 @@ import { initMeasureSession } from './modules/measure-session.js';
 import { initMeasureSessionTimer } from './modules/measure-session-view.js';
 import { createViews } from './modules/views.js';
 import { createBackupUi } from './modules/backup-ui.js';
+import { createObfUi } from './modules/obf-ui.js';
 import { createParentLock } from './modules/parent-lock.js';
 import { allCategories, cardPassesReviewFilter } from './modules/lexique-rules.js';
 import { lexiconBadge } from './modules/lexique-view.js';
@@ -375,6 +376,7 @@ function setupLock() {
 
 // v10.42 (Lot 4.1) : Panneau adulte : sauvegarde et restauration par fusion, mot de passe, choix de la langue → modules/backup-ui.js
 Object.assign(app, createBackupUi(app));
+const obfUi = createObfUi(app); // Lot 13 : grilles au format ouvert OBF (.obf / .obz)
 const { applyLangDir, setupParentBar } = app;
 // ---------- Démarrage et passages v1 → v2 → v3 (aucune carte ni photo existante n'est perdue) ----------
 // Le chargement et les migrations vivent dans modules/app-boot.js (v10.62, Lot 17).
@@ -554,6 +556,11 @@ async function init() {
   await initUtteranceLog();
   initMeasureSessionTimer();
   setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet();
+  obfUi.setupObfBar(); // Lot 13 : boutons Exporter / Importer du panneau parent
+  // Lot 13 (C1) : en mode secours la base ne répond pas. Relire la liste des grilles importées
+  // coûterait deux attentes d'ouverture (~10 s) et retarderait l'écran de l'enfant.
+  // La reprise se fera au prochain démarrage où la base répond.
+  if (!isFallbackMode()) await obfUi.registerSavedGrids(state.cards); // les grilles importées reviennent au démarrage
   setupPause(); // Lot 10 (L10-04) : bouton « ⏸ Pause » du panneau parent
   // Safari (iPhone) ne compte comme « geste » que la fin du toucher ou le clic, pas le début.
   ['touchend', 'click'].forEach((type) => { document.addEventListener(type, unlockAudio); document.addEventListener(type, unlockSounds); });

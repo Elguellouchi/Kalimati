@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://api.arasaac.org https://static.arasaac.org https://*.wikimedia.org https://*.wikipedia.org; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://api.arasaac.org https://static.arasaac.org https://*.wikipedia.org https://*.wikimedia.org; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="theme-color" content="#1F6F5C">
-  <meta name="kalimati-version" content="v10.62">
+  <meta name="kalimati-version" content="v10.63">
   <title>Kalimati</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -65,6 +65,10 @@
     <span id="backup-age" class="pb-hint backup-age" role="status"></span>
     <div id="backup-panel" class="backup-panel" role="status" aria-live="polite" hidden></div>
     <label class="btn ghost">📂 Restaurer<input type="file" id="import" accept="application/json,.json" hidden></label>
+    <button type="button" id="obf-export-json" class="btn ghost">🌍 Exporter la grille (.obf)</button>
+    <button type="button" id="obf-export-zip" class="btn ghost">🗂️ Exporter avec les images (.obz)</button>
+    <label class="btn ghost">📥 <span id="obf-import-text">Importer une grille (format ouvert)</span><input type="file" id="obf-import" accept=".obf,.obz,application/json,application/zip" hidden></label>
+    <span id="obf-status" class="pb-hint" role="status" aria-live="polite"></span>
     <span class="pb-hint">Touchez une carte pour la modifier, ou le petit 📷 d'une image pour y mettre une vraie photo. Touchez 🔓 pour revenir au mode enfant.</span>
   </section>
 
