@@ -2936,3 +2936,26 @@ body:not(.parent) .measure-timer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .measure-timer { transition: none; }
 }
+
+/* Lot 14 — accueil guidé, fiche de réglage et lien de partage (styles doux, jamais de rouge) */
+.onboarding-callout { background: var(--soft, #E3F4EF); border: 1px solid var(--line, #DDD8CE); border-radius: 16px; padding: 14px 16px; margin-block: 6px 12px; text-align: center; }
+.onboarding-tagline { font-weight: 700; font-size: 1.05rem; margin-block: 0 4px; }
+.onboarding-privacy { opacity: .85; font-size: .9rem; margin-block: 0 10px; }
+.onboarding-start { width: 100%; }
+.onboarding-root { padding-block: 8px; }
+.onboarding-welcome { margin-block: 0 4px; }
+.onboarding-steps, .onboarding-block { display: flex; flex-direction: column; gap: 10px; }
+.onboarding-step-title { margin-block: 6px 0; }
+.onboarding-langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.onboarding-lang.active { border-color: var(--brand, #1F6F5C); background: var(--soft, #E3F4EF); }
+.onboarding-words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.onboarding-word { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--line, #DDD8CE); border-radius: 14px; background: var(--surface, #FFFFFF); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.onboarding-word.on { border-color: var(--brand, #1F6F5C); background: var(--soft, #E3F4EF); }
+.onboarding-word-emoji { font-size: 1.5rem; }
+.onboarding-count { margin-block: 0; }
+.onboarding-chosen { margin-block: 0; padding-inline-start: 1.2em; }
+.share-link-box { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-block: 6px 0; }
+.share-link-out { width: 100%; padding: 8px; border: 1px solid var(--line, #DDD8CE); border-radius: 10px; background: var(--bg, #F7F5F0); color: inherit; font-size: .85rem; resize: vertical; }
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-word, .onboarding-lang { transition: none; }
+}

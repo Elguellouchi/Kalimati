@@ -63,6 +63,8 @@ import { initMeasureSessionTimer } from './modules/measure-session-view.js';
 import { createViews } from './modules/views.js';
 import { createBackupUi } from './modules/backup-ui.js';
 import { createObfUi } from './modules/obf-ui.js';
+import { createOnboarding } from './modules/onboarding.js'; // Lot 14 : accueil guidé du premier lancement
+import { createShareUi } from './modules/share-ui.js'; // Lot 14 : fiche de réglage et lien de partage
 import { createParentLock } from './modules/parent-lock.js';
 import { allCategories, cardPassesReviewFilter } from './modules/lexique-rules.js';
 import { lexiconBadge } from './modules/lexique-view.js';
@@ -377,6 +379,10 @@ function setupLock() {
 // v10.42 (Lot 4.1) : Panneau adulte : sauvegarde et restauration par fusion, mot de passe, choix de la langue → modules/backup-ui.js
 Object.assign(app, createBackupUi(app));
 const obfUi = createObfUi(app); // Lot 13 : grilles au format ouvert OBF (.obf / .obz)
+const onboarding = createOnboarding(app); // Lot 14 : accueil guidé (3 étapes, sans compte)
+const shareUi = createShareUi(app); // Lot 14 : fiche de réglage PDF + lien de partage (structure seule)
+app.onboardingCallout = () => onboarding.callout();
+app.openOnboarding = () => onboarding.open();
 const { applyLangDir, setupParentBar } = app;
 // ---------- Démarrage et passages v1 → v2 → v3 (aucune carte ni photo existante n'est perdue) ----------
 // Le chargement et les migrations vivent dans modules/app-boot.js (v10.62, Lot 17).
@@ -469,6 +475,8 @@ async function loadInitialState() {
   setTimerShowNumbers((await db.getSetting(TIMER_SETTING_KEY)) === true);
   applyUppercase((await db.getSetting(UPPERCASE_SETTING_KEY)) === true);
   await loadLevels();
+  // Lot 14 (L14-01) : lu avant le semis pour savoir si c'est vraiment un premier lancement.
+  await onboarding.load();
   const cards = await loadCards();
   // Le délai de 6 s a pu déjà basculer en mode secours : les cartes du téléphone ne remplacent
   // alors plus les cartes de secours (elles reviendront au prochain démarrage, comme annoncé).
@@ -557,6 +565,7 @@ async function init() {
   initMeasureSessionTimer();
   setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet();
   obfUi.setupObfBar(); // Lot 13 : boutons Exporter / Importer du panneau parent
+  shareUi.setupShareBar(); // Lot 14 : fiche de réglage et lien de partage du panneau parent
   // Lot 13 (C1) : en mode secours la base ne répond pas. Relire la liste des grilles importées
   // coûterait deux attentes d'ouverture (~10 s) et retarderait l'écran de l'enfant.
   // La reprise se fera au prochain démarrage où la base répond.
@@ -576,6 +585,8 @@ async function init() {
   setTimeout(() => { if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang); }, 800);
   // Détection automatique de ?invite=KALI-XXX, ?team=KALI-XXX ou ?admin=1
   await handleUrlEntry();
+  // Lot 14 (L14-05) : un lien #grille=… propose une NOUVELLE grille, sans rien effacer.
+  await shareUi.handleShareLink();
   checkReminder();
   const reminderTimer = setInterval(checkReminder, REMINDER_CHECK_MS);
   window.addEventListener('pagehide', () => clearInterval(reminderTimer));

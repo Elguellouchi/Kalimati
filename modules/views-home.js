@@ -35,6 +35,7 @@ export function createHomeViews(app, deps) {
     const kidName = firstName(state.lang);
     const hello = `${ui('hello', state.lang)} ${kidName} !`;
     return h('div', { class: 'screen home' },
+      app.onboardingCallout?.() || null,
       h('button', { type: 'button', class: 'home-hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },
         h('span', { class: 'home-nour' }, nour({ pose: 'wave', size: 96 })),
         h('span', { class: 'home-hello-text' }, h('strong', {}, `👋 ${hello}`), h('span', {}, ui('ask', state.lang)))),
