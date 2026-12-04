@@ -1,3 +1,10 @@
+// intl-format.js — Par défaut les chiffres restent occidentaux 0-9, même en arabe, pour rester lisibles par.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : languages.js.
+// API exportée : localeFor, formatNumber, formatDate, sortByLocale, formatTime, formatDay, getLocalNumbers, setLocalNumbers.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.61 (Lot 12, LI18n-05/06/11) : dates, heures et nombres dans la langue choisie.
 // Par défaut les chiffres restent occidentaux 0-9, même en arabe, pour rester lisibles par
 // tous les parents. L'option « Chiffres locaux » du panneau parent active le système arabe.

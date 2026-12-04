@@ -1,8 +1,15 @@
+// atec.js — Bilan trimestriel ATEC (Autism Treatment Evaluation Checklist — 4 sous-échelles cliniques).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, ui-icons.js, aba.js.
+// API exportée : getAtecHistory, atecSummaryCard, atecScreen, ATEC_SECTIONS.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Bilan trimestriel ATEC (Autism Treatment Evaluation Checklist — 4 sous-échelles cliniques).
 // Permet au pédopsychiatre et aux parents de mesurer l'évolution globale tous les 90 jours.
 // Plus le score est bas, plus les difficultés diminuent (0 à 179 points). 100 % local (IndexedDB settings).
 import * as db from '../db.js';
-import { h, btn, dayKey } from './util.js';
+import { h, btn, dayKey, svgNode } from './util.js';
 import { iconLabel } from './ui-icons.js';
 import { firstName } from './aba.js';
 
@@ -178,14 +185,66 @@ function atecTrendSvg(history) {
     <text x="${p.x}" y="${Math.max(12, p.y - 8)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${p.total}</text>
     <text x="${p.x}" y="${hgt - 6}" text-anchor="middle" font-size="10" fill="currentColor">${p.label}</text>
   </g>`).join('');
-  return h('div', {
-    class: 'trend-chart',
-    html: `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Courbe ATEC">
+  return h('div', { class: 'trend-chart' },
+    svgNode(`<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Courbe ATEC">
       <line x1="${padL}" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="currentColor" stroke-opacity=".2"/>
       <path d="${path}" fill="none" stroke="#1565C0" stroke-width="3" stroke-linecap="round"/>
       ${dots}
-    </svg>`,
+    </svg>`));
+}
+
+// Historique ATEC : courbe, export CSV et suppression d'un bilan.
+function atecHistorySection(history, { onExport, onDelete }) {
+  return h('section', { class: 'card-box stack' },
+    h('div', { class: 'row between' },
+      h('h3', {}, `📈 Évolution ATEC de ${firstName()} (${history.length} bilan${history.length > 1 ? 's' : ''})`),
+      h('div', { class: 'row' },
+        history.length ? btn(iconLabel('download', 'Exporter CSV'), onExport, 'ghost') : null,
+        history.length ? btn(iconLabel('printer', 'Imprimer'), () => window.print(), 'ghost') : null)),
+    atecTrendSvg(history),
+    history.length ? h('div', { class: 'stack' }, [...history].reverse().map((e) => h('div', { class: 'abc-history-row' },
+      h('div', { class: 'row between' },
+        h('strong', {}, `${e.day} · Score total : ${e.total} / 179`),
+        btn('🗑️', () => onDelete(e), 'ghost tiny')),
+      h('p', { class: 'note' }, `Parole : ${e.scores.speech}/28 · Sociabilité : ${e.scores.social}/40 · Sensoriel : ${e.scores.sensory}/36 · Santé/Comportement : ${e.scores.behavior}/75`)))) : null);
+}
+
+// Formulaires des 4 sous-échelles, avec un badge de score par section.
+function atecFormSections(answers) {
+  return ATEC_SECTIONS.map((sec) => {
+    const scoreBadge = h('span', { class: 'chip', style: { background: `${sec.color}18`, color: sec.color } }, '');
+    const refreshBadge = () => {
+      const s = answers[sec.id].reduce((a, b) => a + b, 0);
+      scoreBadge.textContent = `${s} / ${sec.max}`;
+    };
+    refreshBadge();
+    return h('details', { class: 'card-box', open: sec.id === 'speech' },
+      h('summary', { class: 'row between' }, h('strong', {}, sec.title), scoreBadge),
+      h('p', { class: 'note' }, sec.hint),
+      h('div', { class: 'stack' }, sec.items.map((q, idx) => {
+        const row = h('div', { class: 'atec-q' }, h('span', {}, `${idx + 1}. ${q}`));
+        const pills = h('div', { class: 'chip-grid' });
+        const drawPills = () => pills.replaceChildren(...sec.options.map(([val, label]) => h('button', {
+          type: 'button',
+          class: `abc-chip${answers[sec.id][idx] === val ? ' on' : ''}`,
+          onclick: () => { answers[sec.id][idx] = val; drawPills(); refreshBadge(); },
+        }, label)));
+        drawPills();
+        row.append(pills);
+        return row;
+      })));
   });
+}
+
+// Enregistre le bilan du jour et rafraîchit l'écran.
+function atecSaveButton(answers, history, rerender) {
+  return btn('💾 Enregistrer ce bilan trimestriel ATEC', async () => {
+    const scores = Object.fromEntries(ATEC_SECTIONS.map((sec) => [sec.id, answers[sec.id].reduce((a, b) => a + b, 0)]));
+    const total = Object.values(scores).reduce((a, b) => a + b, 0);
+    const entry = { id: `atec_${Date.now()}`, ts: Date.now(), day: dayKey(), total, scores };
+    await db.setSetting(ATEC_KEY, [...history, entry]);
+    rerender();
+  }, 'primary wide');
 }
 
 export function atecScreen(nav) {
@@ -207,60 +266,16 @@ export function atecScreen(nav) {
 
   async function render() {
     const history = await getAtecHistory();
-    const historyBlock = h('section', { class: 'card-box stack' },
-      h('div', { class: 'row between' },
-        h('h3', {}, `📈 Évolution ATEC de ${firstName()} (${history.length} bilan${history.length > 1 ? 's' : ''})`),
-        h('div', { class: 'row' },
-          history.length ? btn(iconLabel('download', 'Exporter CSV'), exportAtecCsv, 'ghost') : null,
-          history.length ? btn(iconLabel('printer', 'Imprimer'), () => window.print(), 'ghost') : null)),
-      atecTrendSvg(history),
-      history.length ? h('div', { class: 'stack' }, [...history].reverse().map((e) => h('div', { class: 'abc-history-row' },
-        h('div', { class: 'row between' },
-          h('strong', {}, `${e.day} · Score total : ${e.total} / 179`),
-          btn('🗑️', async () => {
-            const next = history.filter((x) => x.id !== e.id);
-            await db.setSetting(ATEC_KEY, next);
-            render();
-          }, 'ghost tiny')),
-        h('p', { class: 'note' }, `Parole : ${e.scores.speech}/28 · Sociabilité : ${e.scores.social}/40 · Sensoriel : ${e.scores.sensory}/36 · Santé/Comportement : ${e.scores.behavior}/75`)))) : null);
-
-    const formSections = ATEC_SECTIONS.map((sec) => {
-      const scoreBadge = h('span', { class: 'chip', style: { background: `${sec.color}18`, color: sec.color } }, '');
-      const refreshBadge = () => {
-        const s = answers[sec.id].reduce((a, b) => a + b, 0);
-        scoreBadge.textContent = `${s} / ${sec.max}`;
-      };
-      refreshBadge();
-      return h('details', { class: 'card-box', open: sec.id === 'speech' },
-        h('summary', { class: 'row between' }, h('strong', {}, sec.title), scoreBadge),
-        h('p', { class: 'note' }, sec.hint),
-        h('div', { class: 'stack' }, sec.items.map((q, idx) => {
-          const row = h('div', { class: 'atec-q' }, h('span', {}, `${idx + 1}. ${q}`));
-          const pills = h('div', { class: 'chip-grid' });
-          const drawPills = () => pills.replaceChildren(...sec.options.map(([val, label]) => h('button', {
-            type: 'button',
-            class: `abc-chip${answers[sec.id][idx] === val ? ' on' : ''}`,
-            onclick: () => { answers[sec.id][idx] = val; drawPills(); refreshBadge(); },
-          }, label)));
-          drawPills();
-          row.append(pills);
-          return row;
-        })));
-    });
-
-    const saveBtn = btn('💾 Enregistrer ce bilan trimestriel ATEC', async () => {
-      const scores = Object.fromEntries(ATEC_SECTIONS.map((sec) => [sec.id, answers[sec.id].reduce((a, b) => a + b, 0)]));
-      const total = Object.values(scores).reduce((a, b) => a + b, 0);
-      const entry = { id: `atec_${Date.now()}`, ts: Date.now(), day: dayKey(), total, scores };
-      await db.setSetting(ATEC_KEY, [...history, entry]);
+    const onDelete = async (e) => {
+      const next = history.filter((x) => x.id !== e.id);
+      await db.setSetting(ATEC_KEY, next);
       render();
-    }, 'primary wide');
-
+    };
     body.replaceChildren(
       h('p', { class: 'note' }, 'Questionnaire standardisé en 4 sous-échelles (77 questions). Plus le score diminue au fil des trimestres, plus les progrès cliniques sont importants.'),
-      historyBlock,
-      ...formSections,
-      saveBtn);
+      atecHistorySection(history, { onExport: exportAtecCsv, onDelete }),
+      ...atecFormSections(answers),
+      atecSaveButton(answers, history, render));
   }
 
   render();

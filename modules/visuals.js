@@ -1,11 +1,20 @@
+// visuals.js — Système visuel unifié.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js.
+// API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // Système visuel unifié. Chaque image de l'application a une clé stable (visualKey).
 // Ordre d'affichage : 1) vraie photo mise par le parent (store visual_overrides) ;
 // 2) grande illustration (émotions, personnes, objets de B.1) ; 3) emoji en grand, remplaçable en 1 clic.
 import * as db from '../db.js';
-import { h, btn } from './util.js';
+import { h, btn, svgNode } from './util.js';
 import { resizePhoto } from '../media.js';
 import { searchPictograms, downloadPictogram, ARASAAC_CREDIT } from './arasaac.js';
 import { emojiForItem, getEmojiSkinTone } from './emoji-skin-tone.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { fetchWithTimeout } from './net-fetch.js';
 
 const PHOTO_MAX_SIDE = 800;
 const photos = new Map(); // visualKey → URL de la photo
@@ -23,7 +32,7 @@ let libreLoaded = false;
 
 async function loadJson(url) {
   try {
-    const response = await fetch(url);
+    const response = await fetchWithTimeout(url);
     return response.ok ? await response.json() : null;
   } catch { return null; }
 }
@@ -231,7 +240,7 @@ function fill(box) {
   else {
     const svg = illustration(key);
     const sources = svg ? [] : libreSources(box);
-    if (svg) content = h('span', { class: 'visual-art', html: `<svg viewBox="0 0 200 200" role="img" aria-hidden="true">${svg}</svg>` });
+    if (svg) content = h('span', { class: 'visual-art' }, svgNode(`<svg viewBox="0 0 200 200" role="img" aria-hidden="true">${svg}</svg>`));
     else if (sources.length) content = libreImage(box, sources);
     else content = h('span', { class: 'emoji' }, box.dataset.renderedEmoji || '❔');
   }
@@ -277,6 +286,30 @@ export async function clearVisual(key) {
 }
 
 // ---------- Fenêtre « Mettre une photo » : caméra, galerie, ARASAAC, retour à l'illustration ----------
+// Sources de photo de la fenêtre : appareil (avant/arrière), galerie, recherche ARASAAC.
+function photoPickerSources({ error, results, query, save }) {
+  const fileInput = (capture) => {
+    const input = h('input', { type: 'file', accept: 'image/*', hidden: true, capture });
+    input.onchange = async () => {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      try { await save(await resizePhoto(file, PHOTO_MAX_SIDE), capture ? 'camera' : 'gallery'); } catch { error.textContent = 'Cette photo ne peut pas être lue. Essayez-en une autre.'; }
+    };
+    return input;
+  };
+  const search = async () => {
+    results.textContent = 'Recherche…';
+    try {
+      const pictos = await searchPictograms(query.value);
+      results.replaceChildren(...(pictos.length ? pictos.map((p) => h('button', { type: 'button', class: 'ed-picto', onclick: async () => {
+        try { await save(await downloadPictogram(p.id), 'arasaac'); } catch (e) { error.textContent = e.message; }
+      } }, h('img', { src: p.url, alt: '', loading: 'lazy' }))) : ['Aucun pictogramme trouvé.']));
+    } catch (e) { results.textContent = e.message; }
+  };
+  return { fileInput, search };
+}
+
 export function openPhotoPickerModal(visualKey, label, onSaved) {
   let dialog = document.getElementById('photo-picker');
   if (!dialog) { dialog = h('dialog', { id: 'photo-picker' }); document.body.append(dialog); }
@@ -295,26 +328,8 @@ export function openPhotoPickerModal(visualKey, label, onSaved) {
     if (onSaved) onSaved(blob);
     dialog.close();
   };
-  const fileInput = (capture) => {
-    const input = h('input', { type: 'file', accept: 'image/*', hidden: true, capture });
-    input.onchange = async () => {
-      const file = input.files && input.files[0];
-      input.value = '';
-      if (!file) return;
-      try { await save(await resizePhoto(file, PHOTO_MAX_SIDE), capture ? 'camera' : 'gallery'); } catch { error.textContent = 'Cette photo ne peut pas être lue. Essayez-en une autre.'; }
-    };
-    return input;
-  };
   const query = h('input', { value: label || '', placeholder: 'Mot à chercher' });
-  const search = async () => {
-    results.textContent = 'Recherche…';
-    try {
-      const pictos = await searchPictograms(query.value);
-      results.replaceChildren(...(pictos.length ? pictos.map((p) => h('button', { type: 'button', class: 'ed-picto', onclick: async () => {
-        try { await save(await downloadPictogram(p.id), 'arasaac'); } catch (e) { error.textContent = e.message; }
-      } }, h('img', { src: p.url, alt: '', loading: 'lazy' }))) : ['Aucun pictogramme trouvé.']));
-    } catch (e) { results.textContent = e.message; }
-  };
+  const { fileInput, search } = photoPickerSources({ error, results, query, save });
   dialog.replaceChildren(h('div', { class: 'editor' },
     h('h2', {}, `📷 Photo${label ? ` : ${label}` : ''}`), preview,
     h('label', { class: 'btn primary' }, '📸 Prendre une photo maintenant', fileInput('environment')),
@@ -339,7 +354,7 @@ export async function fillWithArasaac(items, onProgress) {
       try {
         const [first] = await searchPictograms(item.label || item.fr);
         if (first) { await setVisual(key, await downloadPictogram(first.id), { source: 'arasaac', label: item.label || item.fr }); done += 1; }
-      } catch { /* mot introuvable ou hors ligne : on garde l'emoji */ }
+      } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_mot_introuvable_ou_hors_ligne_on_garde_l', { module: 'modules/visuals.js', sev: 'warn' }); }
     }
     if (onProgress) onProgress(done);
   }

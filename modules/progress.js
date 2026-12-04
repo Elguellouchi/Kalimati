@@ -1,3 +1,10 @@
+// progress.js — Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : content.js, aba.js, util.js.
+// API exportée : accidentStats, reinforcerStats, matrix, evaluate.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 import { REINFORCERS } from './content.js';
 import { INTERVENANTS, ENVIRONMENTS } from './aba.js';

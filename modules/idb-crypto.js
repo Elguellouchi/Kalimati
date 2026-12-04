@@ -1,3 +1,10 @@
+// idb-crypto.js — Photos, vidéos et voix (enfant et parent) ne restent jamais en clair dans la base du téléphone.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : hasSubtle, isEnvelope, encryptBlob, decryptBlob, encryptRecord, decryptRecord, randomFamilyKey, ENVELOPE_TAG, LOCAL_KEY_SETTING, SENSITIVE_FIELDS…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Lot 11 (LSec-05 à LSec-08) : chiffrement au repos des magasins sensibles d'IndexedDB.
 // Photos, vidéos et voix (enfant et parent) ne restent jamais en clair dans la base du téléphone.
 // Une clé locale dérive, par magasin, une clé AES-256-GCM (HKDF-SHA256). Rien ne quitte l'appareil.

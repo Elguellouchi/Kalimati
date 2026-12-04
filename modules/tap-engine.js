@@ -2,6 +2,13 @@
 // pour que le tableau CAA, la barre des mots rapides, le quadrillage des émotions et les jeux appliquent
 // exactement les mêmes règles (appui suffisant, doigt qui ne glisse pas, pas de double toucher).
 // Les règles viennent des réglages du parent (modules/aac-plus.js) : rien n'est imposé à l'enfant.
+// tap-engine.js — décide si un toucher est un vrai choix (appui suffisant, pas de glissement, pas de double toucher).
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ./aac-plus.js.
+// API exportée : TAP_COOLDOWN_MS, resetTapMemory, acceptTap, tapFeedback, bindTap.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-pepites.mjs, tools/test-clinique.mjs.
 import { trackPress, touchAllowed, steadyHandEnabled, TREMOR_PX } from './aac-plus.js';
 
 // Deux touchers collés sur la même chose = un seul choix.

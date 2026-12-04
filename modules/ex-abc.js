@@ -1,7 +1,14 @@
+// ex-abc.js — Journal scientifique des comportements à problème (méthode ABA / FBA : ABC + SEAT + Scatterplot).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, ui-icons.js, aba.js.
+// API exportée : suggestFunction, exportAbcCsv, abcSummaryCard, abcScreen, SETTING_EVENTS, ANTECEDENTS, BEHAVIORS, CONSEQUENCES, FUNCTIONS_SEAT, REPLACEMENTS…
+// État partagé : state.timerTick, state.timerStart, state.fn, state.fnManual, state.antecedents, state.consequences.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Journal scientifique des comportements à problème (méthode ABA / FBA : ABC + SEAT + Scatterplot).
 // Conçu pour les parents et la psychologue de la famille, dans l'espace adulte, 100 % hors ligne.
 import * as db from '../db.js';
-import { h, btn, uid, dayKey, addDays, percent } from './util.js';
+import { h, btn, uid, dayKey, addDays, percent, svgNode } from './util.js';
 import { iconLabel } from './ui-icons.js';
 import { clinic, INTERVENANTS, ENVIRONMENTS, profile } from './aba.js';
 
@@ -207,13 +214,11 @@ function abcTrendSvg(logs) {
       <text x="${x + bw / 2}" y="${hgt - 6}" text-anchor="middle" font-size="10" fill="currentColor">${c.label}</text>
     </g>`;
   }).join('');
-  return h('div', {
-    class: 'trend-chart',
-    html: `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Fréquence sur 14 jours">
+  return h('div', { class: 'trend-chart' },
+    svgNode(`<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Fréquence sur 14 jours">
       <line x1="${padL}" y1="${padT + chartH}" x2="${w - 8}" y2="${padT + chartH}" stroke="currentColor" stroke-opacity=".2"/>
       ${bars}
-    </svg>`,
-  });
+    </svg>`));
 }
 
 

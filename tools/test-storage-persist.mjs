@@ -167,8 +167,8 @@ await check('Le module est gardé hors ligne et affiché dans Progrès', () => {
   const dashboard = fs.readFileSync(path.join(ROOT, 'modules/dashboard.js'), 'utf8');
   assert.match(dashboard, /Stockage protégé/, 'dashboard.js doit afficher le statut du stockage');
   assert.match(dashboard, /Vérifier la protection du stockage/, 'dashboard.js doit proposer la vérification');
-  const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert.match(app, /requestPersistentStorage/, 'app.js doit demander la protection au déverrouillage parent');
+  const app = fs.readFileSync(path.join(ROOT, 'modules/parent-lock.js'), 'utf8');
+  assert.match(app, /requestPersistentStorage/, 'le cadenas parent doit demander la protection du stockage');
 });
 
 console.log(`\n🎉 test-storage-persist : OK (${passed} vérifications).`);

@@ -1,10 +1,15 @@
+// Fichier : modules/views.js
+// Rôle : vues de l'app — espace Parler, les 5 espaces, accueil. Version : v10.62 (Lot 17), LCode-20.
+// Dépendances : modules cœur (aba, languages, grid-layout, voice-packs, error-log…) et app.js à l'appel.
+// API exportée : createViews. État : state.* via l'objet app. Journal : LOG_TYPES.JS_RUNTIME. Tests : tools/e2e/.
 // Vues : espace Parler, les 5 espaces et l’écran d’accueil
 // Code déplacé tel quel depuis app.js (v10.42, Lot 4.1) : aucun comportement ne change.
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 import * as db from '../db.js';
+import { fetchWithTimeout } from './net-fetch.js';
 import { GRAMMAR, visualKeyOf } from '../data.js';
 import { openEditor } from '../editor.js';
-import { lastAmazighPlay, speak, stopSpeaking, unlockAudio, defaultVoiceUrl } from '../speech.js';
+import { speak, stopSpeaking, unlockAudio, defaultVoiceUrl } from '../speech.js';
 import { scanSpeed, touchSettingsBox } from './aac-plus.js';
 import { firstName } from './aba.js';
 import { tipOfDay } from './caregiver-tips.js';
@@ -13,7 +18,7 @@ import { friendCompanionBanner } from './friends.js';
 import { moveCard, nextFreeSlot } from './grid-layout.js';
 import { LANGS, categoryName, isAmazighLang, langInfo, ui } from './languages.js';
 import { allCategories, cardPassesReviewFilter } from './lexique-rules.js';
-import { nour } from './nour.js';
+import { createHomeViews } from './views-home.js';
 import { tx } from './section-i18n.js';
 import { cardsForIntent } from './talk-modes.js';
 import { twinOf } from './twin-language.js';
@@ -24,12 +29,10 @@ import {
   countWeek, nextSheet, parseContent, pickSheet, videoProblemForWeek, visibleSheets, weekBounds, weekSummary,
 } from './word-of-week.js';
 import { btn, h } from './util.js';
-import { APP_VERSION } from './version.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { clearVisual, setVisual } from './visuals.js';
-import { amazighAutoStep, amazighVoiceStatus, autoInstallAmazighVoicePack, retryAmazighVoicePack } from './voice-packs.js';
 import { preloadVisibleVoices } from './voice-preload.js';
-import { isStudyMode, spaceVisibleInStudy, tileVisibleInStudy } from './study-mode.js';
+import { spaceVisibleInStudy } from './study-mode.js';
 
 // Lot 10 (LAcc-45) : les flèches du clavier suivent la position réelle des cartes à l'écran.
 function focusableGridCards(grid) {
@@ -484,7 +487,7 @@ export function createViews(app) {
 
   // ---------- Lot 7 : Mot de la semaine (L7-03 à L7-09) ----------
   // Toute erreur attrapée va au journal local, sans donnée personnelle (AGENTS §4).
-  const wowDiagnostic = (detail) => { try { logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'word-of-week', sev: 'warn' }); } catch { /* journal indisponible */ } };
+  const wowDiagnostic = (detail) => { try { logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'word-of-week', sev: 'warn' }); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_journal_indisponible', { module: 'modules/views.js', sev: 'warn' }); } };
   const wordCardFor = (sheet) => state.cards.find((c) => c.id === sheet.wordId || c.wordId === sheet.wordId) || null;
 
   function openQuestions() {
@@ -649,7 +652,7 @@ export function createViews(app) {
     (async () => {
       let raw = null;
       try {
-        const response = await fetch(CONTENT_URL, { cache: 'no-cache' });
+        const response = await fetchWithTimeout(CONTENT_URL, { cache: 'no-cache' });
         if (response.ok) raw = await response.json();
       } catch {
         wowDiagnostic('word_of_week_content_failed');
@@ -704,92 +707,9 @@ export function createViews(app) {
       list);
   }
 
-  // ---------- Écran d'accueil : grandes tuiles colorées, une par espace ----------
-  const HOME_TILES = [
-    ['talk', '🗣️', 'tTalk', 'sTalk', 'tile-talk'],
-    ['session', '🎮', 'tPlay', 'sPlay', 'tile-play'],
-    ['routines', '📅', 'tDay', 'sDay', 'tile-day'],
-    ['emotions', '😊', 'tFeel', 'sFeel', 'tile-feel'],
-  ];
-
-  function homeScreen() {
-    const kidName = firstName(state.lang);
-    const hello = `${ui('hello', state.lang)} ${kidName} !`;
-    return h('div', { class: 'screen home' },
-      h('button', { type: 'button', class: 'home-hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },
-        h('span', { class: 'home-nour' }, nour({ pose: 'wave', size: 96 })),
-        h('span', { class: 'home-hello-text' }, h('strong', {}, `👋 ${hello}`), h('span', {}, ui('ask', state.lang)))),
-      h('button', { type: 'button', class: 'home-lang', onclick: openLangPicker }, `${langInfo(state.lang).flag} ${langInfo(state.lang).name} · 🌍 ${tx('languagesCount', state.lang, { n: LANGS.length })}`),
-      h('div', { class: 'home-grid' }, HOME_TILES.filter(([id]) => tileVisibleInStudy(id)).map(([id, emoji, titleKey, subKey, cls]) => h('button', {
-        type: 'button', class: `home-tile ${cls}`, onclick: () => { sayMenu(titleKey); openSpace(id); },
-      }, h('span', { class: 'home-emoji' }, emoji), h('strong', {}, ui(titleKey, state.lang)), h('small', {}, ui(subKey, state.lang)))),
-      // v10.15 : les ateliers cliniques ont une grande tuile à part (séance guidée, matrices, cahier de vie…).
-      // Lot 8 (L8-02) : en mode étude, ils contiennent le ballon et le masque : la tuile est cachée.
-      !isStudyMode() ? h('button', {
-        type: 'button', class: 'home-tile tile-clinic',
-        onclick: () => { speak(clinicT('clinic', 'fr'), { lang: 'fr' }); openSpace('clinique'); },
-      }, h('span', { class: 'home-emoji' }, '🧩'), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null),
-      // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent.
-      state.parent ? wordOfWeekBox() : null,
-      h('button', { type: 'button', class: 'home-adult', onclick: () => openSpace('progress') }, state.parent ? '📊 Progrès & Console Bêta (adultes)' : '🔒 Progrès (adultes)'),
-      // v10.16 : cabinet multi-patients du psychologue / orthophoniste (fiches pseudonymisées).
-      h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') }, state.parent ? '🩺 Espace thérapeute · cabinet multi-patients' : '🔒 Espace thérapeute (adultes)'),
-      amazighVoiceLine(),
-      // v9.16.2 : numéro de version visible, pour vérifier que le téléphone a bien la dernière mise à jour.
-      h('p', { class: 'app-version' }, `Kalimati ${APP_VERSION}`));
-  }
-
-  // ---------- v10.7.2 : état des voix amazighes, en petit sur l'Accueil ----------
-  // Dit au parent si les voix sont en train d'arriver, prêtes, ou pas arrivées (et pourquoi),
-  // et ce qui s'est passé au dernier toucher d'une carte. Rien n'est envoyé : tout est lu dans le téléphone.
-  function amazighVoiceLine() {
-    if (!isAmazighLang(state.lang)) return null;
-    const line = h('div', { class: 'amz-status', id: 'amz-status', role: 'status' });
-    autoInstallAmazighVoicePack(state.lang); // v10.7.3 : aussi à chaque Accueil (sans effet si déjà fait ou en cours)
-    fillAmazighVoiceLine(line);
-    return line;
-  }
-
-  function amazighPlayNote() {
-    const last = lastAmazighPlay;
-    if (!last.at || last.lang !== state.lang) return null;
-    if (last.ok) return '🔈 Dernier toucher : le son est parti.';
-    if (last.why === 'sans voix') return '🔈 Dernier toucher : cette carte n’a pas encore de voix.';
-    if (last.why === 'NotAllowedError') return '🔈 Dernier toucher : le téléphone a bloqué le son (NotAllowedError).';
-    return `🔈 Dernier toucher : le son n’est pas parti (${last.why || 'raison inconnue'}).`;
-  }
-
-  let amazighLineTimer = null;
-  function fillAmazighVoiceLine(line) {
-    if (!line || !isAmazighLang(state.lang)) return;
-    const s = amazighVoiceStatus(state.lang);
-    const name = langInfo(state.lang).name;
-    const kind = `${s.trial ? ' (voix d’essai)' : ''}${s.memoryOnly ? ', gardées pour cette ouverture (ce navigateur ne peut pas les garder : Safari le peut)' : ''}`;
-    let text;
-    let retry = false;
-    if (s.downloading) text = `⏳ Voix ${name} : ${s.done} sur ${s.total} arrivées…`;
-    else if (!s.loaded) text = `⏳ Voix ${name} : lecture dans le téléphone…`;
-    else if (s.expected && s.pack && s.pack < s.expected) { text = `🔊 Voix ${name} : ${s.pack} cartes sur ${s.expected}${kind}.`; retry = !s.declined; }
-    else if (s.ready) text = `🔊 Voix ${name} prêtes : ${s.ready} cartes${kind}.`;
-    else if (s.declined) text = `🔇 Voix ${name} : pack supprimé. Pour le remettre : Progrès › Voix amazighes.`;
-    else if (s.waiting) {
-      // v10.7.3 : si l'attente dure, on dit à quelle étape (pour comprendre un blocage) et on propose Réessayer.
-      const auto = amazighAutoStep(state.lang);
-      const waited = auto ? Math.round((Date.now() - auto.since) / 1000) : 0;
-      text = waited >= 10 ? `⏳ Voix ${name} : en attente depuis ${waited} s (étape : ${auto.step || '?'}).` : `⏳ Voix ${name} : elles arrivent dans un instant…`;
-      retry = waited >= 20;
-      if (!amazighLineTimer) amazighLineTimer = setTimeout(() => { amazighLineTimer = null; fillAmazighVoiceLine(document.getElementById('amz-status')); }, 3000);
-    }
-    else if (s.failed) { text = `⚠️ Voix ${name} pas encore arrivées : ${s.failed}.`; retry = true; }
-    else { text = `🔇 Voix ${name} pas encore dans le téléphone.`; retry = true; }
-    const note = amazighPlayNote();
-    line.replaceChildren(
-      h('p', {}, text, retry ? h('button', {
-        type: 'button', class: 'btn ghost amz-retry',
-        onclick: () => { retryAmazighVoicePack(state.lang); fillAmazighVoiceLine(line); },
-      }, '🔄 Réessayer') : null),
-      note ? h('p', {}, note) : null);
-  }
+  // ---------- Écran d'accueil et voix amazighes : déplacés dans views-home.js (Lot 17, LCode-03) ----------
+  const homeViews = createHomeViews(app, { openSpace, wordOfWeekBox });
+  const { homeScreen, fillAmazighVoiceLine } = homeViews;
 
   return { exploreActive, renderTalk, editCard, renderSpaces, openSpace, homeScreen, fillAmazighVoiceLine, showEchoCue, saveCards };
 }

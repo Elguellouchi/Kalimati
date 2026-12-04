@@ -1,3 +1,10 @@
+// mood-meter.js — Deux axes simples, dessinés avec les couleurs déjà utilisées pour les visages (Zones of Regulation) :.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, visuals.js, ex-schedule.js, widgets.js, section-i18n.js, languages.js.
+// API exportée : moodMeterView, MOOD_QUADRANTS, emotionsOf, copingFor.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.23 (pépites 6 et 4) : le quadrillage des émotions et le tableau de coping qui va avec.
 // Deux axes simples, dessinés avec les couleurs déjà utilisées pour les visages (Zones of Regulation) :
 //   en haut  = mon corps est réveillé   /  en bas = mon corps est posé

@@ -1,3 +1,10 @@
+// content-plus.js — Banques étendues pour la v4 (servent aussi hors ligne : emoji en image de secours).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : catalog.js, aba.js.
+// API exportée : MORE_COMMANDS, MORE_GESTURES, MORE_FINE_GESTURES, MORE_VERBS, MORE_RHYMES, MORE_ASSOCIATIONS, MORE_PAIRS, MORE_PHRASES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Banques étendues pour la v4 (servent aussi hors ligne : emoji en image de secours).
 // Comptines : extraits traditionnels du domaine public.
 import { CATALOG } from './catalog.js';

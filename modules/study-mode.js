@@ -1,5 +1,12 @@
 // Lot 8 (L8-01 à L8-04) : mode étude — séparer parler et jouer.
 // Réglage propre à ce téléphone : ni sauvegarde, ni synchro. Rien n'est supprimé.
+// study-mode.js — mode étude : cache les jeux et coupe le réseau pour ne garder que la communication.
+// v10.62 : les catchs vides sont maintenant journalisés (JS_RUNTIME).
+// Dépendances : ../db.js, ./util.js, ./network-policy.js, ./error-log.js.
+// API exportée : STUDY_MODE_KEY, STUDY_URL_PARAM, ESPACES_VISIBLES_ETUDE, ZONES_JEU_CACHEES_ETUDE, studyRequestedByUrl, resolveInitialStudyMode, isStudyMode, loadStudyMode, setStudyMode, spaceVisibleInStudy, tileVisibleInStudy, studyModeBox.
+// État partagé : aucun (drapeau interne studyMode, réglage « studyMode » en base).
+// Journal erreurs : JS_RUNTIME.
+// Tests : tools/test-mode-etude.mjs.
 import * as db from '../db.js';
 import { h } from './util.js';
 import { setForcedOffline } from './network-policy.js';
@@ -15,7 +22,7 @@ export const ZONES_JEU_CACHEES_ETUDE = Object.freeze(['session', 'garden', 'ward
 let studyMode = false;
 
 const noteStorage = (detail) => {
-  try { logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'study-mode', sev: 'warn' }); } catch { /* journal indisponible */ }
+  try { logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'study-mode', sev: 'warn' }); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_journal_indisponible', { module: 'modules/study-mode.js', sev: 'warn' }); }
 };
 
 export function studyRequestedByUrl(search) {
@@ -66,7 +73,7 @@ export async function setStudyMode(enabled) {
     if (w && typeof w.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
       w.dispatchEvent(new CustomEvent('kalimati-study-mode', { detail: { enabled: studyMode } }));
     }
-  } catch { /* pas de fenêtre : rien à prévenir */ }
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_fenetre_rien_a_prevenir', { module: 'modules/study-mode.js', sev: 'warn' }); }
   return studyMode;
 }
 

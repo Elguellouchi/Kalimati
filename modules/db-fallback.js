@@ -1,3 +1,10 @@
+// db-fallback.js — Lot 1 / Tâche 4 (L1-07) : mode secours si IndexedDB se bloque.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : data.js, error-log.js, grid-layout.js, util.js.
+// API exportée : isFallbackMode, enableFallbackMode, getFallbackCards, fallbackBannerElement, FALLBACK_BANNER_TEXT.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.STORAGE_QUOTA, LOG_TYPES.JS_RUNTIME.
+// Tests : tools/test-db-fallback.mjs.
 // Lot 1 / Tâche 4 (L1-07) : mode secours si IndexedDB se bloque.
 // La voix de l'enfant ne doit jamais tomber en panne : si la base du téléphone ne répond pas
 // (Safari iPhone, verrou de fichier), l'application affiche les cartes de départ et la synthèse

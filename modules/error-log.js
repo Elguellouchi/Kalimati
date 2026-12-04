@@ -1,3 +1,10 @@
+// Fichier : modules/error-log.js
+// Rôle : journal d'erreurs et de diagnostic 100 % local (tampon circulaire de 150 entrées, sans donnée personnelle).
+// Version : v10.62 (Lot 17) — documenté LCode-20 ; ne se journalise jamais lui-même.
+// Dépendances : db.js, util.js.
+// API exportée : ERROR_LOG_KEY, LOG_TYPES, setDiagnosticForbiddenNames, setDiagnosticContextProvider, loadErrorLog, logDiagnostic, flushErrorLogNow, clearErrorLog, getErrorLogSnapshot, initGlobalErrorLogger, recordRejectedTap, buildPreImprovementReport, exportDiagnosticFile, errorLogSettingsBox.
+// État partagé : aucun state.* ; réglage IndexedDB diagnosticLog.
+// Tests : tools/test-error-log.mjs.
 // 🛠️ Journal d'erreurs & de diagnostic local-first (v10.8)
 // Règle obligatoire d'ingénierie : ce journal DOIT être consulté et traité en amont
 // de toute amélioration ou nouvelle fonctionnalité de Kalimati.
@@ -212,7 +219,7 @@ export async function flushErrorLogNow() {
   }
   try {
     await db.setSetting(ERROR_LOG_KEY, memoryRing.slice(-MAX_LOG_ENTRIES));
-  } catch {}
+  } catch { /* le journal ne peut pas se journaliser lui-même */ }
 }
 
 export async function clearErrorLog() {
@@ -223,7 +230,7 @@ export async function clearErrorLog() {
   }
   try {
     await db.setSetting(ERROR_LOG_KEY, []);
-  } catch {}
+  } catch { /* le journal ne peut pas se journaliser lui-même */ }
 }
 
 export function getErrorLogSnapshot() {
@@ -275,9 +282,8 @@ export function recordRejectedTap({ cardId, space } = {}) {
 }
 
 // ---------- 4. Pré-vol obligatoire avant toute amélioration (Pre-Improvement Audit) ----------
-// Classe les incidents par priorité produit pour traitement obligatoire en amont des améliorations.
-export function buildPreImprovementReport(entries = memoryRing) {
-  const list = Array.isArray(entries) ? entries : [];
+// Regroupe les entrées par type puis les trie par nombre d'occurrences décroissant.
+function groupEntriesByType(list) {
   const byType = {
     [LOG_TYPES.JS_RUNTIME]: [],
     [LOG_TYPES.STORAGE_QUOTA]: [],
@@ -285,59 +291,41 @@ export function buildPreImprovementReport(entries = memoryRing) {
     [LOG_TYPES.SYNC_PACK]: [],
     [LOG_TYPES.UX_FRICTION]: [],
   };
-
   for (const item of list) {
     const bucket = byType[item.type] || byType[LOG_TYPES.JS_RUNTIME];
     bucket.push(item);
   }
-
   for (const k of Object.keys(byType)) {
     byType[k].sort((a, b) => (Number(b.count) || 1) - (Number(a.count) || 1));
   }
+  return byType;
+}
 
-  // Action items obligatoires à traiter en amont de la prochaine version
-  const blockersToFixFirst = [];
+// Traduit chaque type d'incident en action prioritaire pour l'adulte.
+function blockerRowsForType(priority, entries, summaryOf) {
+  return entries.map((e) => ({ priority, fp: e.fp, count: e.count, summary: summaryOf(e) }));
+}
 
-  for (const e of byType[LOG_TYPES.JS_RUNTIME].slice(0, 5)) {
-    blockersToFixFirst.push({
-      priority: 'P0-CRASH',
-      fp: e.fp,
-      count: e.count,
-      summary: `Corriger l’exception JS dans ${e.module || e.ctx?.space || 'app'} (${e.detail}) — vue ${e.count} fois.`,
-    });
-  }
-  for (const e of byType[LOG_TYPES.STORAGE_QUOTA].slice(0, 3)) {
-    blockersToFixFirst.push({
-      priority: 'P0-QUOTA',
-      fp: e.fp,
-      count: e.count,
-      summary: `Résoudre la saturation mémoire (${e.detail}) — vue ${e.count} fois.`,
-    });
-  }
-  for (const e of byType[LOG_TYPES.AUDIO_SILENT].slice(0, 10)) {
-    blockersToFixFirst.push({
-      priority: 'P1-AUDIO',
-      fp: e.fp,
-      count: e.count,
-      summary: `Ajouter ou réparer la voix manquante pour ${e.cardId || 'carte'} en « ${e.ctx?.lang || '?'} » (${e.detail}) — touchée ${e.count} fois.`,
-    });
-  }
-  for (const e of byType[LOG_TYPES.SYNC_PACK].slice(0, 5)) {
-    blockersToFixFirst.push({
-      priority: 'P1-PACK',
-      fp: e.fp,
-      count: e.count,
-      summary: `Fiabiliser le chargement du pack ${e.packId || ''} (${e.detail}) — ${e.count} occurrences.`,
-    });
-  }
-  for (const e of byType[LOG_TYPES.UX_FRICTION].slice(0, 5)) {
-    blockersToFixFirst.push({
-      priority: 'P2-UX',
-      fp: e.fp,
-      count: e.count,
-      summary: `Ajuster l’ergonomie tactile sur ${e.ctx?.space || 'grille'} (${e.detail}) — ${e.count} rafales.`,
-    });
-  }
+// Action items obligatoires à traiter en amont de la prochaine version.
+function buildBlockers(byType) {
+  return [
+    ...blockerRowsForType('P0-CRASH', byType[LOG_TYPES.JS_RUNTIME].slice(0, 5),
+      (e) => `Corriger l’exception JS dans ${e.module || e.ctx?.space || 'app'} (${e.detail}) — vue ${e.count} fois.`),
+    ...blockerRowsForType('P0-QUOTA', byType[LOG_TYPES.STORAGE_QUOTA].slice(0, 3),
+      (e) => `Résoudre la saturation mémoire (${e.detail}) — vue ${e.count} fois.`),
+    ...blockerRowsForType('P1-AUDIO', byType[LOG_TYPES.AUDIO_SILENT].slice(0, 10),
+      (e) => `Ajouter ou réparer la voix manquante pour ${e.cardId || 'carte'} en « ${e.ctx?.lang || '?'} » (${e.detail}) — touchée ${e.count} fois.`),
+    ...blockerRowsForType('P1-PACK', byType[LOG_TYPES.SYNC_PACK].slice(0, 5),
+      (e) => `Fiabiliser le chargement du pack ${e.packId || ''} (${e.detail}) — ${e.count} occurrences.`),
+    ...blockerRowsForType('P2-UX', byType[LOG_TYPES.UX_FRICTION].slice(0, 5),
+      (e) => `Ajuster l’ergonomie tactile sur ${e.ctx?.space || 'grille'} (${e.detail}) — ${e.count} rafales.`),
+  ];
+}
+
+export function buildPreImprovementReport(entries = memoryRing) {
+  const list = Array.isArray(entries) ? entries : [];
+  const byType = groupEntriesByType(list);
+  const blockersToFixFirst = buildBlockers(byType);
 
   return {
     format: ERROR_LOG_FORMAT,
@@ -371,37 +359,34 @@ export function exportDiagnosticFile() {
 }
 
 // ---------- 5. Panneau Parent dans Progrès (consultation & export en 1 toucher) ----------
+function kpiLineFor(t) {
+  return h('p', {},
+    h('strong', {}, t.uniqueIssues === 0
+      ? '✅ Aucun incident enregistré sur ce téléphone.'
+      : `📊 ${t.uniqueIssues} sujet(s) détecté(s) (${t.totalOccurrences} occurrences) : `),
+    t.uniqueIssues > 0
+      ? `${t.silentCards} carte(s) muette(s) · ${t.jsErrors} erreur(s) JS · ${t.quotaErrors} alerte(s) mémoire · ${t.packIssues} délai(s) réseau/pack · ${t.uxFrictions} friction(s) tactile(s)`
+      : '');
+}
+
+function priorityListFor(report) {
+  if (!report.blockersToFixFirst.length) return null;
+  return h('div', { class: 'stack' },
+    h('h4', { style: { margin: '6px 0 2px' } }, '🎯 Priorités à traiter en amont de la prochaine version :'),
+    ...report.blockersToFixFirst.slice(0, 8).map((b) => h('div', {
+      class: 'note',
+      style: { padding: '6px 8px', borderBottom: '1px solid var(--line)' },
+    }, h('strong', {}, `[${b.priority}] `), b.summary)));
+}
+
 export function errorLogSettingsBox({ onDeliverFile } = {}) {
   const wrap = h('details', { class: 'card-box' },
     h('summary', {}, '🛠️ Journal d’erreurs (Amélioration continue)'));
   const body = h('div', { class: 'stack' });
   wrap.append(body);
 
-  async function render() {
-    await loadErrorLog();
-    const report = buildPreImprovementReport();
-    const t = report.totals;
-
-    const statusNote = h('p', { class: 'note' },
-      'Ce journal 100 % local et anonyme (zéro prénom, zéro voix, zéro phrase) recense les blocages techniques et les cartes restées muettes. Il est obligatoirement traité en amont de chaque mise à jour.');
-
-    const kpiLine = h('p', {},
-      h('strong', {}, t.uniqueIssues === 0
-        ? '✅ Aucun incident enregistré sur ce téléphone.'
-        : `📊 ${t.uniqueIssues} sujet(s) détecté(s) (${t.totalOccurrences} occurrences) : `),
-      t.uniqueIssues > 0
-        ? `${t.silentCards} carte(s) muette(s) · ${t.jsErrors} erreur(s) JS · ${t.quotaErrors} alerte(s) mémoire · ${t.packIssues} délai(s) réseau/pack · ${t.uxFrictions} friction(s) tactile(s)`
-        : '');
-
-    const topList = report.blockersToFixFirst.length
-      ? h('div', { class: 'stack' },
-        h('h4', { style: { margin: '6px 0 2px' } }, '🎯 Priorités à traiter en amont de la prochaine version :'),
-        ...report.blockersToFixFirst.slice(0, 8).map((b) => h('div', {
-          class: 'note',
-          style: { padding: '6px 8px', borderBottom: '1px solid var(--line)' },
-        }, h('strong', {}, `[${b.priority}] `), b.summary)))
-      : null;
-
+  // Les trois actions du panneau : copier, exporter, vider (si besoin).
+  function actionButtons(statusNote) {
     const copyBtn = btn('📋 Copier le journal anonyme', async () => {
       try {
         const { json } = exportDiagnosticFile();
@@ -431,7 +416,18 @@ export function errorLogSettingsBox({ onDeliverFile } = {}) {
         statusNote.textContent = `⚠️ ${err.message || err}`;
       }
     }, 'ghost tiny');
+    return { copyBtn, exportBtn };
+  }
 
+  async function render() {
+    await loadErrorLog();
+    const report = buildPreImprovementReport();
+    const t = report.totals;
+
+    const statusNote = h('p', { class: 'note' },
+      'Ce journal 100 % local et anonyme (zéro prénom, zéro voix, zéro phrase) recense les blocages techniques et les cartes restées muettes. Il est obligatoirement traité en amont de chaque mise à jour.');
+
+    const { copyBtn, exportBtn } = actionButtons(statusNote);
     const clearBtn = t.uniqueIssues > 0 ? btn('🗑️ Vider le journal', async () => {
       await clearErrorLog();
       statusNote.textContent = '🗑️ Journal d’erreurs vidé.';
@@ -440,8 +436,8 @@ export function errorLogSettingsBox({ onDeliverFile } = {}) {
 
     body.replaceChildren(
       statusNote,
-      kpiLine,
-      topList,
+      kpiLineFor(t),
+      priorityListFor(report),
       h('div', { class: 'row wrap' }, copyBtn, exportBtn, clearBtn),
     );
   }

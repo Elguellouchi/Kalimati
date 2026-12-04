@@ -1,3 +1,11 @@
+// measure-session-view.js — écrans adultes « Séances de mesure » : démarrer/terminer une séance, graphique, historique et export CSV.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ../db.js, ./util.js, ./intl-format.js, ./utterance-log.js, ./measure-session.js.
+// API exportée : measureSessionSummaryCard, measureSessionScreen, initMeasureSessionTimer.
+// État partagé : nav.state.parent, nav.state.lang.
+// Journal erreurs : aucun.
+// Tests : tools/e2e/measure-session.spec.mjs.
+
 import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { formatDate, formatNumber, formatTime } from './intl-format.js';
@@ -426,6 +434,7 @@ export function initMeasureSessionTimer() {
     const duration = current.plannedMin * 60000;
     timer.setAttribute('aria-valuemax', String(duration));
     const update = () => {
+      if (!timer.isConnected) { stop(); return; }
       const elapsed = Math.min(duration, Math.max(0, Date.now() - current.startTs));
       timer.setAttribute('aria-valuenow', String(elapsed));
       timer.style.setProperty('--measure-fill', `${Math.round((elapsed / duration) * 360)}deg`);

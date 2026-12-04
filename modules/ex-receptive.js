@@ -1,3 +1,10 @@
+// ex-receptive.js — Section C : langage réceptif (consignes en audio pur, choix par fonction, consignes à deux éléments).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, aba.js, widgets.js, ex-visual.js, visuals.js, content.js.
+// API exportée : EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Section C : langage réceptif (consignes en audio pur, choix par fonction, consignes à deux éléments).
 import { h, btn, pick, sample, shuffle } from './util.js';
 import { speak } from '../speech.js';

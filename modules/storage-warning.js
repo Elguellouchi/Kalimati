@@ -1,3 +1,10 @@
+// storage-warning.js — repère un stockage presque plein et liste les plus gros médias du téléphone.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ../db.js, ./util.js, ./voice-cache.js, ./model-videos.js, ./scenes.js, ./word-of-week.js.
+// API exportée : isStorageNearlyFull, formatBytes, biggestMedia, collectLargestMedia, storageWarningBox.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-storage-warning.mjs, tools/e2e/lot1.spec.mjs.
 import * as db from '../db.js';
 import { h } from './util.js';
 import { voiceCachePrefix } from './voice-cache.js';

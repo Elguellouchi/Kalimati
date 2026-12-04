@@ -1,3 +1,10 @@
+// voice-packs.js — Rien ne part sur internet quand l'enfant touche une carte.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, languages.js, error-log.js, child-profiles.js, voice-cache.js, study-mode.js.
+// API exportée : loadAmazighVoices, amazighVoiceStatus, saveParentAmazighVoice, removeParentAmazighVoice, removeParentAmazighVoicesOfCard, getInstalledVoicePacks, readAmazighPackState, downloadAmazighVoicePack, removeAmazighVoicePack, autoInstallAmazighVoicePack…
+// État partagé : state.running, state.at, state.complete, state.tries, state.step.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME, LOG_TYPES.SYNC_PACK.
+// Tests : couvert par les e2e généraux.
 // v10.7 : voix amazighes (dossier Drive « kalimati-amazigh-final », relu et corrigé).
 // Rien ne part sur internet quand l'enfant touche une carte. Ordre de lecture :
 //   1) la voix enregistrée par le parent dans l'éditeur de la carte ;
@@ -78,7 +85,7 @@ function emitProgress(force = false) {
   const now = Date.now();
   if (!force && now - lastEmit < 300) return;
   lastEmit = now;
-  try { document.dispatchEvent(new CustomEvent('kalimati-amazigh-voices-progress')); } catch { /* hors navigateur */ }
+  try { document.dispatchEvent(new CustomEvent('kalimati-amazigh-voices-progress')); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_hors_navigateur', { module: 'modules/voice-packs.js', sev: 'warn' }); }
 }
 
 // Un son de pack sans type est marqué « audio/mpeg » (Safari sur iPhone refuse parfois un son sans type).
@@ -99,7 +106,7 @@ async function readCache(name, { mpeg = false } = {}) {
       const blob = await response.blob();
       if (blob && blob.size) out.set(id, mpeg ? asMpeg(blob) : blob);
     }
-  } catch { /* cache illisible : la carte reste muette */ }
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_cache_illisible_la_carte_reste_muette', { module: 'modules/voice-packs.js', sev: 'warn' }); }
   return out;
 }
 
@@ -156,7 +163,7 @@ export const packAmazighVoice = (lang, cardId) => (isAmazighLang(lang) && ensure
 export const amazighVoiceFor = (lang, cardId) => parentAmazighVoice(lang, cardId) || packAmazighVoice(lang, cardId);
 
 function announce() {
-  try { document.dispatchEvent(new CustomEvent('kalimati-amazigh-voices-changed')); } catch { /* hors navigateur */ }
+  try { document.dispatchEvent(new CustomEvent('kalimati-amazigh-voices-changed')); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_hors_navigateur', { module: 'modules/voice-packs.js', sev: 'warn' }); }
 }
 
 // ---------- Voix du parent (éditeur de carte) ----------
@@ -177,7 +184,7 @@ export async function removeParentAmazighVoice(lang, cardId) {
   if (!isAmazighLang(lang) || !hasCaches()) return;
   try {
     if (await caches.has(parentCacheName(lang))) await (await caches.open(parentCacheName(lang))).delete(parentKey(lang, cardId));
-  } catch { /* rien à effacer */ }
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien_a_effacer', { module: 'modules/voice-packs.js', sev: 'warn' }); }
   if (memory.lang === lang) memory.parent.delete(cardId);
 }
 

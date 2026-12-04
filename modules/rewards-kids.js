@@ -1,3 +1,10 @@
+// rewards-kids.js — Tout reste dans le téléphone (stockage local).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, media.js, section-i18n.js, child-profiles.js, wardrobe-data.js, study-mode.js, error-log.js.
+// API exportée : addStar, starBar, openStickerPicker, openGarden, dressedNour, openWardrobe, FRIENDS, THEMES, rewardState.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // v9.9 : récompenses pour l'enfant.
 // - Une barre de 5 étoiles en haut des jeux ABA (une étoile par réussite).
 // - Toutes les 5 étoiles : l'enfant choisit un autocollant animé (animaux, étoiles, dinosaures, trains).
@@ -11,6 +18,7 @@ import { tx, themeText } from './section-i18n.js';
 import { perChildKey } from './child-profiles.js';
 import { WARDROBE, ITEM_BY_ID, SLOTS, cleanWardrobe, coinsLeft, buyItem, toggleWear } from './wardrobe-data.js';
 import { isStudyMode } from './study-mode.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const KEY = perChildKey('kalimati-rewards-v1'); // v10.36 : étoiles propres à chaque enfant
 const GOAL = 5;
@@ -39,11 +47,11 @@ function load() {
       const data = JSON.parse(raw);
       memory = { stars: Math.max(0, Math.min(GOAL, data.stars | 0)), stickers: Array.isArray(data.stickers) ? data.stickers : [], total: data.total | 0, wardrobe: cleanWardrobe(data.wardrobe) };
     }
-  } catch { /* stockage indisponible : on garde la mémoire de la page */ }
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_stockage_indisponible_on_garde_la_memoir', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
   return memory;
 }
 function save() {
-  try { globalThis.KalimatiStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* stockage indisponible */ }
+  try { globalThis.KalimatiStorage.setItem(KEY, JSON.stringify(memory)); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_stockage_indisponible', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { ...memory } }));
 }
 load();
@@ -111,7 +119,7 @@ export function openStickerPicker() {
   picking = true;
   const lang = rewardsLang;
   const friend = FRIENDS[load().stickers.length % FRIENDS.length];
-  try { playClap(); } catch { /* pas de son */ }
+  try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_son', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
   speak(`Bravo ! ${tx('pickSay', lang)}`);
   overlay((close) => {
     const body = h('div', { class: 'picker-body' });
@@ -162,6 +170,26 @@ export function dressedNour(wardrobe, cls = 'friend') {
     SLOTS.filter((slot) => w.worn[slot]).map((slot) => h('span', { class: `wear wear-${slot}`, 'aria-hidden': 'true' }, ITEM_BY_ID.get(w.worn[slot]).emoji)));
 }
 
+function wardrobeItemButton(item, { coins, wardrobe, total, redraw }) {
+  const owned = wardrobe.owned.includes(item.id);
+  const worn = wardrobe.worn[item.slot] === item.id;
+  const short = !owned && coins < item.price;
+  const buyOrWear = () => {
+    if (owned) { memory.wardrobe = toggleWear(wardrobe, item.id); save(); speak(item.name); redraw(); return; }
+    const res = buyItem(wardrobe, item.id, total);
+    if (!res.ok) { speak(`Encore ${item.price - coins} étoiles`); redraw(`Encore ${item.price - coins} ⭐ pour ${item.name}. Continue à jouer !`); return; }
+    memory.wardrobe = res.wardrobe; save();
+    try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_son', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
+    speak(`Bravo ! ${item.name}`); redraw(`🎉 ${item.name} pour Nour !`);
+  };
+  return h('button', { type: 'button', class: `wardrobe-item${owned ? ' owned' : ''}${worn ? ' worn' : ''}${short ? ' short' : ''}`,
+    'aria-pressed': owned ? String(worn) : null,
+    'aria-label': owned ? `${item.name}${worn ? ', porté' : ''}` : `${item.name}, ${item.price} étoiles`,
+    onclick: buyOrWear },
+  h('span', { class: 'wardrobe-emoji', 'aria-hidden': 'true' }, item.emoji),
+  h('span', { class: 'wardrobe-price' }, owned ? (worn ? '✔ mis' : 'mettre') : `${item.price} ⭐`));
+}
+
 export function openWardrobe() {
   const lang = rewardsLang;
   overlay((close) => {
@@ -172,24 +200,7 @@ export function openWardrobe() {
       body.replaceChildren(
         h('div', { class: 'wardrobe-stage' }, dressedNour(wardrobe, 'friend big')),
         h('p', { class: 'wardrobe-coins', 'aria-live': 'polite' }, said || `Tu as ${coins} ⭐ à dépenser.`),
-        h('div', { class: 'wardrobe-grid' }, WARDROBE.map((item) => {
-          const owned = wardrobe.owned.includes(item.id);
-          const worn = wardrobe.worn[item.slot] === item.id;
-          const short = !owned && coins < item.price;
-          return h('button', { type: 'button', class: `wardrobe-item${owned ? ' owned' : ''}${worn ? ' worn' : ''}${short ? ' short' : ''}`,
-            'aria-pressed': owned ? String(worn) : null,
-            'aria-label': owned ? `${item.name}${worn ? ', porté' : ''}` : `${item.name}, ${item.price} étoiles`,
-            onclick: () => {
-              if (owned) { memory.wardrobe = toggleWear(wardrobe, item.id); save(); speak(item.name); draw(); return; }
-              const res = buyItem(wardrobe, item.id, total);
-              if (!res.ok) { speak(`Encore ${item.price - coins} étoiles`); draw(`Encore ${item.price - coins} ⭐ pour ${item.name}. Continue à jouer !`); return; }
-              memory.wardrobe = res.wardrobe; save();
-              try { playClap(); } catch { /* pas de son */ }
-              speak(`Bravo ! ${item.name}`); draw(`🎉 ${item.name} pour Nour !`);
-            } },
-          h('span', { class: 'wardrobe-emoji', 'aria-hidden': 'true' }, item.emoji),
-          h('span', { class: 'wardrobe-price' }, owned ? (worn ? '✔ mis' : 'mettre') : `${item.price} ⭐`));
-        })));
+        h('div', { class: 'wardrobe-grid' }, WARDROBE.map((item) => wardrobeItemButton(item, { coins, wardrobe, total, redraw: draw }))));
     };
     draw();
     return [h('div', { class: 'garden-head' }, h('h2', {}, '👕 Habiller Nour'), btn(tx('close', lang), close, 'ghost')),

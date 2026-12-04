@@ -1,8 +1,15 @@
+// ex-next.js — Prochains niveaux ABLLS-R : un jeu par objectif, même moteur et même notation que le PEI.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : ex-hygiene.js, util.js, speech.js, media.js, aba.js, widgets.js, timer.js, ex-visual.js…
+// API exportée : NEXT_EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 import { hygieneHubScreen } from './ex-hygiene.js';
 // Prochains niveaux ABLLS-R (62 objectifs, A.4 → Z.4) : un jeu par objectif, même moteur et même notation que le PEI.
 // Trois types de jeu : choisir (choiceGame), mettre dans l'ordre (orderGame), activité guidée notée par l'adulte (coachGame).
 // Les images viennent du catalogue (pictogrammes / photos en ligne, dessins hors ligne) : aucun appel réseau n'est obligatoire.
-import { h, btn, escapeHtml } from './util.js';
+import { h, btn, escapeHtml, svgNode } from './util.js';
 import { speak, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, people } from './aba.js';
@@ -20,7 +27,7 @@ import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
 const P = (goalId) => levelParams(levelOf(goalId).currentLevel);
 const pool = (goalId, filter) => conceptsForLevel(P(goalId).catalogShare, filter);
 const choicesN = (goalId, min = 2, max = 6) => Math.max(min, Math.min(max, P(goalId).choices));
-const emojiTile = (emoji, variant = 0) => { const s = h('span', { class: 'visual concept-visual' }); s.innerHTML = emojiSvg(emoji, variant); return s; };
+const emojiTile = (emoji, variant = 0) => { const s = h('span', { class: 'visual concept-visual' }); s.append(svgNode(emojiSvg(emoji, variant))); return s; };
 const pic = (c, style = 'picto') => conceptVisual(c, { style });
 const say = (text) => setTimeout(() => speak(text), 300);
 const askLine = (text) => h('p', { class: 'ask' }, text, btn('🔊', () => speak(text), 'ghost tiny'));
@@ -144,7 +151,7 @@ const a7 = coachGame('A.7', () => ({ item: 'apres-erreur', body: [bigCard('🙂'
   expected: 'Après une erreur, l’enfant continue la tâche sans cri ni refus.', labels: { plus: 'A continué calmement ✅' } }));
 
 // ---------- B : performance visuelle ----------
-const sizedEmoji = (emoji, scale) => { const s = h('span', { class: 'visual concept-visual' }); s.innerHTML = `<svg viewBox="0 0 200 200"><text x="100" y="108" font-size="${Math.round(160 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`; return s; };
+const sizedEmoji = (emoji, scale) => { const s = h('span', { class: 'visual concept-visual' }); s.append(svgNode(`<svg viewBox="0 0 200 200"><text x="100" y="108" font-size="${Math.round(160 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
 const b7 = orderGame('B.7', (rand, p) => {
   const n = Math.min(5, 3 + Math.floor(p.level / 300));
   const c = rPick(rand, pool('B.7'));
@@ -244,7 +251,7 @@ const b14 = () => {
 
 // ---------- C : langage réceptif ----------
 const TINTS = [['rose', 0], ['vert', 1]];
-const tintedEmoji = (emoji, scale, variant) => { const s = h('span', { class: 'visual concept-visual' }); const bg = ['#FDE7EF', '#E3F4EF'][variant]; s.innerHTML = `<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="34" fill="${bg}"/><text x="100" y="108" font-size="${Math.round(130 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`; return s; };
+const tintedEmoji = (emoji, scale, variant) => { const s = h('span', { class: 'visual concept-visual' }); const bg = ['#FDE7EF', '#E3F4EF'][variant]; s.append(svgNode(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="34" fill="${bg}"/><text x="100" y="108" font-size="${Math.round(130 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
 const c5 = choiceGame('C.5', (rand, p) => {
   const c = rPick(rand, pool('C.5', (x) => !['formes', 'lieux'].includes(x.cat)));
   const two = p.level > 300;
@@ -267,7 +274,7 @@ function prepScene(emoji, prep) {
     derrière: obj(150, 85, 56) + box,
   }[prep];
   const el = h('span', { class: 'visual concept-visual' });
-  el.innerHTML = `<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`;
+  el.append(svgNode(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`));
   return el;
 }
 const c6 = choiceGame('C.6', (rand, p) => {
@@ -648,7 +655,7 @@ const b15 = choiceGame('B.15', (rand, p) => {
   const renderCombo = ([glyph], [col], [scale], [deg]) => {
     const el = h('span', { class: 'visual concept-visual' });
     const fz = Math.round(92 * scale);
-    el.innerHTML = `<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#F8FAF9"/><g transform="translate(100,100) rotate(${deg})"><text x="0" y="6" font-size="${fz}" fill="${col}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(glyph)}</text></g></svg>`;
+    el.append(svgNode(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#F8FAF9"/><g transform="translate(100,100) rotate(${deg})"><text x="0" y="6" font-size="${fz}" fill="${col}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(glyph)}</text></g></svg>`));
     return el;
   };
 

@@ -2,7 +2,7 @@
 import { markStartupStart, recordFirstRender } from './modules/startup-timing.js'; // Lot 1, L1-04 : chronomètre de démarrage, le plus tôt possible
 import './modules/util.js'; // en premier : garde-fou contre les textes « null »
 import './modules/storage.js';
-import { GRAMMAR, defaultCards, visualKeyOf, TOILET_CARD_ID, SELF_CARD_ID, cardAudio, foldLegacyAudio } from './data.js';
+import { GRAMMAR, visualKeyOf, TOILET_CARD_ID, cardAudio, foldLegacyAudio } from './data.js';
 import * as db from './db.js';
 import { sayCard, sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, speak, unlockAudio, loadDefaultVoices, defaultVoiceUrl, setCloudSpeechAllowed, SPEECH_SETTING_KEY, lastAmazighPlay } from './speech.js';
 import { openEditor } from './editor.js';
@@ -12,7 +12,7 @@ import { h, btn } from './modules/util.js';
 import { loadContext, recordTrial, todayTrials, firstName, profile, saveProfile } from './modules/aba.js';
 import { listChildren, activeChildId, MAIN_ID } from './modules/child-profiles.js';
 import { nour } from './modules/nour.js';
-import { assignPositions, layoutFingerprint, layoutFingerprintMismatch, nextFreeSlot, moveCard } from './modules/grid-layout.js';
+import { nextFreeSlot, moveCard } from './modules/grid-layout.js';
 import { createNavigator } from './modules/spaces.js';
 import { dashboardScreen } from './modules/dashboard.js';
 import { applyUppercase, UPPERCASE_SETTING_KEY } from './modules/about.js';
@@ -36,16 +36,15 @@ import { TALK_MODES, TALK_MODE_KEY, normalizeTalkMode, showsHints, showsCoach, c
 import { VIDEO_SETTING_KEY, VIDEO_WHO, videoBlobKey, newVideoId, cleanVideos, videoProblem } from './modules/model-videos.js';
 import { GRID_SIZES, SCENE_SETTING_KEY, sceneImageKey, newSceneId, cleanScenes, EXPLORE_SCENES, cellBox } from './modules/scenes.js';
 import { loadVisuals, renderVisual, hasPhoto, setVisual, clearVisual } from './modules/visuals.js';
-import { uiIcon } from './modules/ui-icons.js';
 import { loadFriendsState, friendCompanionBanner, unlockFriendSticker } from './modules/friends.js';
 import { loadMorphologyState, inflectStrip, getTense, setTense } from './modules/morphology.js';
 import { loadEyeTracking } from './modules/eye-and-packs.js';
 import { initCloudSyncFromUrlAndAuto, captureMagicKeyFromUrl } from './modules/cloud-sync.js';
-import { checkUrlInvite, openSetupWizard, superAdminScreen } from './modules/admin-beta.js';
+import { superAdminScreen } from './modules/admin-beta.js';
+import { checkUrlInvite, openSetupWizard } from './modules/admin-files.js';
 import { APP_VERSION } from './modules/version.js';
 import { initGlobalErrorLogger, LOG_TYPES, logDiagnostic, recordRejectedTap, setDiagnosticForbiddenNames } from './modules/error-log.js';
 import { isFallbackMode, enableFallbackMode, getFallbackCards } from './modules/db-fallback.js';
-import { requestPersistentStorage } from './modules/storage-persist.js';
 import { loadOnlineLookupSetting } from './modules/online-bank.js';
 import { loadNetworkMode } from './modules/network-policy.js';
 import { loadStudyMode, spaceVisibleInStudy } from './modules/study-mode.js';
@@ -55,7 +54,7 @@ import { clinicHome, closeClinic } from './modules/clinique.js';
 import { clinicT } from './modules/clinic-i18n.js';
 import { cabinetScreen } from './modules/cabinet.js';
 import { startAppUpdateWatch } from './modules/app-update.js';
-import { migrateCards, stripNew, planPersonRename } from './modules/card-migration.js';
+import { createCardLoader } from './modules/app-boot.js';
 import { createTalkTools } from './modules/talk-tools.js';
 import { createStripController } from './modules/strip-controller.js';
 import { initUtteranceLog, recordUtterance, purgeExpiredUtteranceLogs } from './modules/utterance-log.js';
@@ -63,6 +62,7 @@ import { initMeasureSession } from './modules/measure-session.js';
 import { initMeasureSessionTimer } from './modules/measure-session-view.js';
 import { createViews } from './modules/views.js';
 import { createBackupUi } from './modules/backup-ui.js';
+import { createParentLock } from './modules/parent-lock.js';
 import { allCategories, cardPassesReviewFilter } from './modules/lexique-rules.js';
 import { lexiconBadge } from './modules/lexique-view.js';
 import { initLexiqueSettings } from './modules/lexique-init.js';
@@ -72,7 +72,6 @@ import { initReadingFilter } from './modules/reading-filter.js';
 // Lot 1, L1-04 : départ du chronomètre au tout début du script (les imports ES sont déjà chargés ici).
 markStartupStart();
 
-const HOLD_TO_UNLOCK_MS = 3000;
 const MAX_STRIP = 8;
 const CORE_CAT = 'base';
 const REMINDER_CHECK_MS = 30000;
@@ -85,6 +84,7 @@ const state = { cards: [], cat: 'manger', lang: 'fr', twin: null, amazighScript:
 const photoUrls = new Map();
 const $ = (selector) => document.querySelector(selector);
 const nav = createNavigator({ container: null, state, renderAll: () => renderAll(), renderAllTalk: () => { if (state.space === 'talk') renderAll(); }, goHome: () => openSpace('home') });
+const journalRenderFailure = (zone) => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'render_zone_failed', { module: `app.js:${zone}`, sev: 'error' });
 // v10.42 (Lot 4.1) : le chef d'orchestre partage l'état et ses fonctions avec les modules découpés.
 const app = { state, nav, photoUrls, CORE_CAT, EXPORTED_SETTINGS, renderAllTalk: () => { if (state.space === 'talk') renderAll(); } };
 
@@ -173,7 +173,7 @@ function playCardVideo(card) {
     closed = true;
     document.removeEventListener('keydown', onKey);
     overlay.remove(); URL.revokeObjectURL(url);
-    try { opener?.focus?.(); } catch { /* rien */ }
+    try { opener?.focus?.(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'app.js', sev: 'warn' }); }
   }
   document.addEventListener('keydown', onKey);
   video.onended = close;
@@ -231,6 +231,7 @@ const tappableCard = (card, options = {}) => {
   });
 };
 
+const { loadCards, saveLayoutFingerprint } = createCardLoader(() => state.cols);
 Object.assign(app, { $, label, sayMenu, cardElement, cardVisual, fillLabel, onCardTap, tappableCard, renderAll, renderView, loadCards, saveLayoutFingerprint, showBackupAge });
 // v10.42 (Lot 4.1) : Bande de phrase : cartes touchées, accords, temps, suggestions, lecture → modules/strip-controller.js
 Object.assign(app, createStripController(app));
@@ -287,13 +288,13 @@ function renderAll() {
   if (langBtn) langBtn.textContent = langInfo(state.lang).short;
   const colsEl = $('#cols');
   if (colsEl) colsEl.value = String(state.cols);
-  try { renderStrip(); } catch (err) { console.error('renderStrip', err); }
-  try { renderSpaces(); } catch (err) { console.error('renderSpaces', err); }
+  try { renderStrip(); } catch { journalRenderFailure('renderStrip'); }
+  try { renderSpaces(); } catch { journalRenderFailure('renderSpaces'); }
   document.dispatchEvent(new CustomEvent('kalimati-parent', { detail: { parent: state.parent, lang: state.lang } }));
   // On ne coupe pas un exercice en cours quand le parent verrouille ou déverrouille.
   try {
     if (['home', 'talk', 'progress', 'cabinet'].includes(state.space) || !$('#view').firstChild) renderView();
-  } catch (err) { console.error('renderView', err); }
+  } catch { journalRenderFailure('renderView'); }
   renderToiletCount();
 }
 
@@ -364,147 +365,19 @@ function setupParentPanel() {
   let open = false;
   try { open = globalThis.KalimatiStorage.getItem('kalimati-pb-open') === '1'; } catch { open = false; }
   const apply = () => { bar.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
-  toggle.onclick = () => { open = !open; apply(); try { globalThis.KalimatiStorage.setItem('kalimati-pb-open', open ? '1' : '0'); } catch { /* rien */ } };
+  toggle.onclick = () => { open = !open; apply(); try { globalThis.KalimatiStorage.setItem('kalimati-pb-open', open ? '1' : '0'); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'app.js', sev: 'warn' }); } };
   apply();
 }
 
 function setupLock() {
-  const lock = $('#lock');
-  lock.innerHTML = `<span class="lock-off">${uiIcon('lock', 26)}</span><span class="lock-on">${uiIcon('unlock', 26)}</span>`;
-  lock.style.touchAction = 'none'; // v10.4 : un léger glissement du doigt n'annule plus l'appui sur iPhone
-  let timer = null;
-  let unlockedAt = 0;
-  const RELOCK_GUARD_MS = 1500; // v10.4 : pas de reverrouillage accidentel juste après l'ouverture
-  const cancel = () => { clearTimeout(timer); timer = null; lock.classList.remove('holding'); };
-  // Lot 1 (L1-01) : au premier déverrouillage, demander au téléphone de garder les cartes pour de bon.
-  const unlockParent = () => {
-    state.parent = true;
-    renderAll();
-    db.getSetting('storagePersisted')
-      .then((saved) => { if (saved === null || saved === undefined) return requestPersistentStorage(); })
-      .catch(() => {});
-  };
-  lock.addEventListener('pointerdown', (e) => {
-    if (state.parent) return;
-    try { lock.setPointerCapture(e.pointerId); } catch { /* ancien navigateur */ }
-    lock.classList.add('holding');
-    timer = setTimeout(() => { cancel(); unlockedAt = Date.now(); unlockParent(); }, HOLD_TO_UNLOCK_MS);
-  });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => lock.addEventListener(type, cancel));
-  // v10.5 (A05) : au clavier, garder Entrée ou Espace enfoncé 3 secondes.
-  lock.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && !state.parent && !timer) {
-      e.preventDefault();
-      lock.classList.add('holding');
-      timer = setTimeout(() => { cancel(); unlockedAt = Date.now(); unlockParent(); }, HOLD_TO_UNLOCK_MS);
-    }
-  });
-  lock.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') cancel(); });
-  lock.addEventListener('blur', cancel);
-  lock.addEventListener('click', () => {
-    if (Date.now() - unlockedAt < RELOCK_GUARD_MS) return;
-    if (state.parent) { state.parent = false; renderAll(); }
-  });
-  lock.addEventListener('contextmenu', (e) => e.preventDefault());
+  createParentLock({ state, renderAll }).setupLock();
 }
 
 // v10.42 (Lot 4.1) : Panneau adulte : sauvegarde et restauration par fusion, mot de passe, choix de la langue → modules/backup-ui.js
 Object.assign(app, createBackupUi(app));
 const { applyLangDir, setupParentBar } = app;
 // ---------- Démarrage et passages v1 → v2 → v3 (aucune carte ni photo existante n'est perdue) ----------
-
-// Lot 2 (L2-10) : l'empreinte des places est recalculée après chaque action adulte et au démarrage.
-// Elle ne doit jamais bloquer l'adulte ; son échec reste visible au journal (L2-11).
-async function saveLayoutFingerprint(cards) {
-  try {
-    await db.setSetting('layoutFingerprint', await layoutFingerprint(cards));
-  } catch {
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'layout_fingerprint_save_failed', { module: 'app.js:saveLayoutFingerprint', sev: 'warn' });
-  }
-}
-
-// L2-11 : la vérification ne se fait qu'à la PREMIÈRE lecture de la page. Les relectures suivantes
-// (après synchro ou restauration) sont des actions adultes légitimes : on rafraîchit l'empreinte sans alerte.
-let startupLayoutAuditDone = false;
-
-async function loadCards() {
-  let cards = await db.getAllCards();
-  if (cards.length === 0 && !(await db.getSetting('seeded'))) {
-    cards = defaultCards().map(stripNew);
-    await db.setSetting('seeded', true);
-  } else if (!(await db.getSetting('v3migrated'))) {
-    cards = migrateCards(cards, (await db.getSetting('v2migrated')) ? 2 : 1, { defaults: defaultCards(), selfId: SELF_CARD_ID, firstName: profile.name });
-    const kept = new Set(cards.map((c) => c.id));
-    await Promise.all((await db.getAllCards()).filter((c) => !kept.has(c.id)).map((c) => db.deleteCard(c.id)));
-  }
-  if (!(await db.getSetting('v7migrated'))) {
-    const present = new Set(cards.map((c) => c.id));
-    const addedV7 = defaultCards().filter((c) => (c.newIn || 0) > 3 && !present.has(c.id)).map(stripNew);
-    if (addedV7.length) cards = [...cards, ...addedV7];
-    await db.setSetting('v7migrated', true);
-  }
-  // v9.2 : nouvelles cartes de départ (chips, fromage, pancake, mcdo, coca-cola, trampoline), ajoutées une seule fois.
-  if (!(await db.getSetting('v92migrated'))) {
-    const present = new Set(cards.map((c) => c.id));
-    const added = defaultCards().filter((c) => (c.newIn || 0) >= 9 && !present.has(c.id)).map(stripNew);
-    if (added.length) cards = [...cards, ...added];
-    await db.setSetting('v92migrated', true);
-  }
-  // v10.20 : les tout premiers identifiants (cartes de famille et étape « Jouer avec … ») contenaient des
-  // fragments de prénoms. On les renomme en identifiants techniques, une seule fois, sans écrire aucun prénom
-  // ici : les cartes, leurs photos partagées (visual_overrides) et les coches du planning suivent le renommage.
-  if (!(await db.getSetting('v10.20migrated'))) {
-    const { renameCardId, renameVkey } = planPersonRename(cards);
-    if (renameCardId.size || renameVkey.size) {
-      cards = cards.map((card) => {
-        const next = { ...card };
-        if (renameCardId.has(next.id)) next.id = renameCardId.get(next.id);
-        if (typeof next.visualKey === 'string' && renameVkey.has(next.visualKey)) next.visualKey = renameVkey.get(next.visualKey);
-        return next;
-      });
-      const moved = [];
-      const staleKeys = [];
-      for (const override of await db.getAllVisualOverrides()) {
-        const nextKey = renameVkey.get(override.key);
-        if (!nextKey) continue;
-        moved.push({ ...override, key: nextKey });
-        staleKeys.push(override.key);
-      }
-      if (moved.length) {
-        await db.putVisualOverrides(moved);
-        await Promise.all(staleKeys.map((key) => db.deleteVisualOverride(key)));
-      }
-      await Promise.all([...renameCardId.keys()].map((oldId) => db.deleteCard(oldId)));
-    }
-    await db.setSetting('v10.20migrated', true);
-  }
-  await db.setSetting('v2migrated', true);
-  await db.setSetting('v3migrated', true);
-  // Lot 2 (L2-11) : si les places ont changé sans action adulte depuis la dernière empreinte, on le note
-  // au journal (UX_FRICTION) sans rien corriger ni réécrire l'empreinte. La place de la taille active,
-  // si elle n'a jamais été calculée (L2-03), n'est pas une alerte : elle est ajoutée après la comparaison.
-  const firstAudit = !startupLayoutAuditDone;
-  startupLayoutAuditDone = true;
-  const storedFingerprint = firstAudit ? await db.getSetting('layoutFingerprint').catch(() => null) : null;
-  const fingerprintMismatch = firstAudit && await layoutFingerprintMismatch(cards, storedFingerprint);
-  if (fingerprintMismatch) {
-    logDiagnostic(LOG_TYPES.UX_FRICTION, 'places modifiées sans action adulte', { space: 'startup', sev: 'warn' });
-  }
-  const placed = assignPositions(cards, state.cols);
-  db.putCards(placed).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'cards_save_failed', {
-    module: 'app.js:loadCards',
-    sev: 'error',
-  }));
-  // L2-11 : la lecture de l'empreinte (audit) reste avant toute écriture ; sa réécriture, elle,
-  // ne retarde plus l'affichage de la grille (porte E2E « moins de 3 s ») et journalise son échec.
-  if (!fingerprintMismatch) {
-    setTimeout(() => saveLayoutFingerprint(placed).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'layout_fingerprint_save_failed', {
-      module: 'app.js:loadCards',
-      sev: 'warn',
-    })), 0);
-  }
-  return placed;
-}
+// Le chargement et les migrations vivent dans modules/app-boot.js (v10.62, Lot 17).
 
 // Lot 1, L1-07 : la voix de l'enfant ne doit jamais tomber en panne. Si la base du téléphone ne répond pas
 // en 6 s (Safari iPhone qui endort IndexedDB, verrou de fichier), on bascule en mode secours : cartes de
@@ -517,6 +390,34 @@ function withinStartupBudget(promise, ms) {
     timer = setTimeout(() => reject(new Error('idb_startup_timeout')), ms);
   });
   return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+
+// Écouteurs posés au démarrage : changement d'écriture/longue, voix amazighes, amis, mode étude.
+function bindStartupListeners() {
+  document.addEventListener('kalimati-darija-script', (e) => {
+    setDarijaScript(isDarijaScript(e?.detail) ? e.detail : 'arabe'); applyLangDir();
+    renderAll();
+  });
+  document.addEventListener('kalimati-amazigh-voices-progress', () => fillAmazighVoiceLine(document.getElementById('amz-status')));
+  document.addEventListener('kalimati-amazigh-script', (e) => {
+    state.amazighScript = isAmazighScript(e?.detail) ? e.detail : 'both';
+    if (!isAmazighLang(state.lang)) return;
+    // Choisi dans Progrès : la page reste ouverte (seule la phrase change) ; Parler suivra à l'ouverture.
+    if (state.space === 'progress') { try { renderStrip(); } catch { journalRenderFailure('renderStrip'); } } else renderAll();
+  });
+  document.addEventListener('kalimati-amazigh-voices-changed', () => {
+    loadAmazighVoices(state.lang).then(() => { if (isAmazighLang(state.lang) && ['talk', 'home'].includes(state.space)) renderView(); }).catch(() => {});
+  });
+  document.addEventListener('kalimati-friends-changed', () => { if (state.space === 'talk') renderView(); });
+  // Lot 8 : le réglage parent « Mode étude » change la barre d'espaces sans recharger.
+  window.addEventListener('kalimati-study-mode', () => { renderSpaces(); if (!spaceVisibleInStudy(state.space)) return openSpace('home'); if (['home', 'talk', 'routines', 'emotions'].includes(state.space)) renderView(); });
+}
+
+// v10.1.2 : les listes d'images et de voix ne bloquent plus l'ouverture plus de 2,5 s (réseau lent = écran vide avant).
+async function warmVisuals() {
+  const visualsReady = loadVisuals().catch(() => {});
+  const visualsInTime = await Promise.race([visualsReady.then(() => true), new Promise((r) => setTimeout(() => r(false), 2500))]);
+  if (!visualsInTime) visualsReady.then(() => { try { if (['home', 'talk'].includes(state.space)) renderView(); renderStrip(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ecran_deja_affiche', { module: 'app.js', sev: 'warn' }); } });
 }
 
 async function loadInitialState() {
@@ -538,25 +439,12 @@ async function loadInitialState() {
   const savedDarijaScript = await db.getSetting('darijaScript').catch(() => null);
   setDarijaScript(isDarijaScript(savedDarijaScript) ? savedDarijaScript : 'arabe');
   applyLangDir(); // v10.22 (Lot 2) : langue + sens de lecture (arabe et darija arabe = rtl)
-  document.addEventListener('kalimati-darija-script', (e) => {
-    setDarijaScript(isDarijaScript(e?.detail) ? e.detail : 'arabe'); applyLangDir();
-    renderAll();
-  });
+  bindStartupListeners();
   // v10.7 : écriture amazighe choisie (tifinagh + latin par défaut) et voix amazighes en mémoire (sans bloquer l'ouverture).
   const savedScript = await db.getSetting('amazighScript').catch(() => null);
   state.amazighScript = isAmazighScript(savedScript) ? savedScript : 'both';
   loadAmazighVoices(state.lang).catch(() => {});
   readAmazighPackState(); // v10.7.2 : pour la ligne « voix » de l'Accueil (ne bloque pas l'ouverture)
-  document.addEventListener('kalimati-amazigh-voices-progress', () => fillAmazighVoiceLine(document.getElementById('amz-status')));
-  document.addEventListener('kalimati-amazigh-script', (e) => {
-    state.amazighScript = isAmazighScript(e?.detail) ? e.detail : 'both';
-    if (!isAmazighLang(state.lang)) return;
-    // Choisi dans Progrès : la page reste ouverte (seule la phrase change) ; Parler suivra à l'ouverture.
-    if (state.space === 'progress') { try { renderStrip(); } catch (err) { console.error('renderStrip', err); } } else renderAll();
-  });
-  document.addEventListener('kalimati-amazigh-voices-changed', () => {
-    loadAmazighVoices(state.lang).then(() => { if (isAmazighLang(state.lang) && ['talk', 'home'].includes(state.space)) renderView(); }).catch(() => {});
-  });
   await loadAacPlus();
   $('#calm').onclick = () => openCalm(state.lang);
   state.cols = (await db.getSetting('cols')) || 4;
@@ -565,18 +453,12 @@ async function loadInitialState() {
   try {
     const child = listChildren().find((c) => c.id === activeChildId());
     if (child && child.id !== MAIN_ID && child.name && !profile.name) await saveProfile({ name: child.name });
-  } catch (err) { console.error('[Kalimati] prénom du nouvel enfant', err); }
-  try { setDiagnosticForbiddenNames([firstName()]); } catch { /* pas de prénom */ } // v10.8
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'child_name_restore_failed', { module: 'app.js:loadInitialState', sev: 'warn' }); }
+  try { setDiagnosticForbiddenNames([firstName()]); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_prenom', { module: 'app.js', sev: 'warn' }); } // v10.8
   await loadFriendsState().catch(() => {});
   await loadMorphologyState().catch(() => {});
   await loadEyeTracking().catch(() => {}); // v10.1 : mode regard (désactivé par défaut)
-  document.addEventListener('kalimati-friends-changed', () => { if (state.space === 'talk') renderView(); });
-  // Lot 8 : le réglage parent « Mode étude » change la barre d'espaces sans recharger.
-  window.addEventListener('kalimati-study-mode', () => { renderSpaces(); if (!spaceVisibleInStudy(state.space)) return openSpace('home'); if (['home', 'talk', 'routines', 'emotions'].includes(state.space)) renderView(); });
-  // v10.1.2 : les listes d'images et de voix ne bloquent plus l'ouverture plus de 2,5 s (réseau lent = écran vide avant).
-  const visualsReady = loadVisuals().catch(() => {});
-  const visualsInTime = await Promise.race([visualsReady.then(() => true), new Promise((r) => setTimeout(() => r(false), 2500))]);
-  if (!visualsInTime) visualsReady.then(() => { try { if (['home', 'talk'].includes(state.space)) renderView(); renderStrip(); } catch { /* écran déjà affiché */ } });
+  await warmVisuals();
   loadDefaultVoices().catch(() => {});
   await loadStudyMode().catch(() => {}); // Lot 8 : avant le réseau, pour que les options en ligne restent éteintes
   await loadNetworkMode().catch(() => {});
@@ -589,6 +471,62 @@ async function loadInitialState() {
   // Le délai de 6 s a pu déjà basculer en mode secours : les cartes du téléphone ne remplacent
   // alors plus les cartes de secours (elles reviendront au prochain démarrage, comme annoncé).
   if (!isFallbackMode()) state.cards = cards;
+}
+
+// Relecture complète après un pack de cartes ou une synchro (sans recharger la page).
+async function refreshAfterDataUpdate() {
+  try {
+    await loadContext();
+    await loadFriendsState().catch(() => {});
+    await loadMorphologyState().catch(() => {});
+    await loadVisuals().catch(() => {});
+    await loadLevels();
+    state.lang = langInfo((await db.getSetting('lang')) || state.lang).code;
+    setActiveLang(state.lang);
+    state.twin = await loadTwin(); // v10.23 (pépite 1) : le binôme de langues vient de la sauvegarde
+    loadAmazighVoices(state.lang).catch(() => {});
+    if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang);
+    state.cards = await loadCards();
+    const ids = new Set(state.cards.map((c) => c.id));
+    state.strip = state.strip.filter((item) => ids.has(item.card.id));
+    renderAll();
+  } catch {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'data_update_failed', { module: 'app.js:init', sev: 'error' });
+  }
+}
+
+// Point d'entrée par l'adresse : ?admin=1 montre la clé maître, ?invite=/?team= ouvre l'assistant.
+async function handleUrlEntry() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('admin') === '1') {
+    // v9.8 : ?admin=1 n'ouvre plus le mode parent. Il montre seulement la demande de clé maître (ou sa création).
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+    state.space = 'progress';
+    renderSpaces();
+    nav.openScreen(() => superAdminScreen(nav));
+  } else if (!isFallbackMode()) {
+    // L1-07 : en mode secours, la base ne répond pas : on n'ouvre pas l'assistant d'invitation
+    // (il lirait la base) et l'écran de secours reste affiché.
+    await checkUrlInvite({
+      onConfigured: async () => {
+        await loadContext();
+        state.lang = langInfo((await db.getSetting('lang')) || 'fr').code;
+        setActiveLang(state.lang);
+        state.cols = (await db.getSetting('cols')) || 4;
+        state.cards = await loadCards();
+        renderAll();
+      },
+    });
+  }
+}
+
+// v10.7.1 : en amazigh, le pack de voix d'essai arrive tout seul après l'ouverture (fichiers du site seulement).
+function enableAmazighPackSoon() {
+  const soon = () => { if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang); };
+  setTimeout(soon, 1500);
+  window.addEventListener('online', soon);
+  // v10.7.2 : un téléchargement coupé (appli mise en arrière-plan) reprend au retour dans l'appli.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(); });
 }
 
 async function init() {
@@ -622,26 +560,7 @@ async function init() {
   // Une photo changée dans un exercice se met aussi à jour sur les cartes de l'espace Parler.
   // v10.4 : après un pack de cartes ou une synchro, on relit les données sans recharger la page
   // (la phrase en cours et le son ne sont pas coupés).
-  document.addEventListener('kalimati-data-updated', async () => {
-    try {
-      await loadContext();
-      await loadFriendsState().catch(() => {});
-      await loadMorphologyState().catch(() => {});
-      await loadVisuals().catch(() => {});
-      await loadLevels();
-      state.lang = langInfo((await db.getSetting('lang')) || state.lang).code;
-      setActiveLang(state.lang);
-      state.twin = await loadTwin(); // v10.23 (pépite 1) : le binôme de langues vient de la sauvegarde
-      loadAmazighVoices(state.lang).catch(() => {});
-      if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang);
-      state.cards = await loadCards();
-      const ids = new Set(state.cards.map((c) => c.id));
-      state.strip = state.strip.filter((item) => ids.has(item.card.id));
-      renderAll();
-    } catch (err) {
-      console.error('[Kalimati] mise à jour des données', err);
-    }
-  });
+  document.addEventListener('kalimati-data-updated', () => { void refreshAfterDataUpdate(); });
   document.addEventListener('visual-changed', () => { if (['talk', 'home'].includes(state.space)) renderView(); renderStrip(); });
   renderAll();
   void purgeExpiredUtteranceLogs();
@@ -649,44 +568,19 @@ async function init() {
   // du démarrage, qui pouvait rester bloquée sur iPhone : « elles arrivent dans un instant » sans fin).
   setTimeout(() => { if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang); }, 800);
   // Détection automatique de ?invite=KALI-XXX, ?team=KALI-XXX ou ?admin=1
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('admin') === '1') {
-    // v9.8 : ?admin=1 n'ouvre plus le mode parent. Il montre seulement la demande de clé maître (ou sa création).
-    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-    state.space = 'progress';
-    renderSpaces();
-    nav.openScreen(() => superAdminScreen(nav));
-  } else if (!isFallbackMode()) {
-    // L1-07 : en mode secours, la base ne répond pas : on n'ouvre pas l'assistant d'invitation
-    // (il lirait la base) et l'écran de secours reste affiché.
-    await checkUrlInvite({
-      onConfigured: async () => {
-        await loadContext();
-        state.lang = langInfo((await db.getSetting('lang')) || 'fr').code;
-        setActiveLang(state.lang);
-        state.cols = (await db.getSetting('cols')) || 4;
-        state.cards = await loadCards();
-        renderAll();
-      },
-    });
-  }
+  await handleUrlEntry();
   checkReminder();
-  setInterval(checkReminder, REMINDER_CHECK_MS);
+  const reminderTimer = setInterval(checkReminder, REMINDER_CHECK_MS);
+  window.addEventListener('pagehide', () => clearInterval(reminderTimer));
   // v10.1 : lien #key=KALI-SYNC-… (clé gardée dans le téléphone) + synchro auto si le parent l'a activée. Ne bloque jamais l'ouverture.
   if (!KalimatiStorage.isTrial()) initCloudSyncFromUrlAndAuto().catch(() => {});
-  // v10.7.1 : en amazigh, le pack de voix d'essai de la variété choisie arrive tout seul, après l'ouverture
-  // (une fois par ouverture ; seulement des fichiers du site Kalimati, rien ne part du téléphone).
-  const amazighPackSoon = () => { if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang); };
-  setTimeout(amazighPackSoon, 1500);
-  window.addEventListener('online', amazighPackSoon);
-  // v10.7.2 : un téléchargement coupé (appli mise en arrière-plan) reprend au retour dans l'appli.
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') amazighPackSoon(); });
+  enableAmazighPackSoon();
   // L1-08 : la nouvelle version s'applique seulement quand l'application passe en arrière-plan.
   startAppUpdateWatch();
 }
 
-init().then(() => { window.__kalimatiStarted = true; document.getElementById('boot-help')?.remove(); }).catch((error) => {
-  window.__kalimatiStarted = true; // le message d'erreur ci-dessous remplace le filet de démarrage
+init().then(() => { document.documentElement.dataset.kalimatiStarted = '1'; document.getElementById('boot-help')?.remove(); }).catch((error) => {
+  document.documentElement.dataset.kalimatiStarted = '1'; // le message d'erreur ci-dessous remplace le filet de démarrage
   const message = document.createElement('p');
   message.className = 'fatal';
   message.textContent = `L'application n'a pas pu démarrer : ${String(error.message || error)}`;

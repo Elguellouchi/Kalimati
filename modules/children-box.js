@@ -1,3 +1,10 @@
+// children-box.js — Passer d'un enfant à l'autre rouvre Kalimati sur la mémoire de cet enfant (touche voulue par l'adulte).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, child-profiles.js, aba.js.
+// API exportée : childrenBox.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.36 : encadré « Enfants sur ce téléphone » (Progrès, mode parent).
 // Passer d'un enfant à l'autre rouvre Kalimati sur la mémoire de cet enfant (touche voulue par l'adulte).
 import { h, btn } from './util.js';

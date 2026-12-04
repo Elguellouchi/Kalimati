@@ -1,6 +1,13 @@
 // Bande de phrase : cartes touchées, accords, temps, suggestions, lecture
 // Code déplacé tel quel depuis app.js (v10.42, Lot 4.1) : aucun comportement ne change.
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
+// strip-controller.js — bande de phrase : rendu des cartes, conjugaison affichée, suggestions et lecture.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./talk-modes.js, ./twin-language.js, ./utterance-log.js, ./util.js.
+// API exportée : createStripController (renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, setupStrip).
+// État partagé : state.strip, state.playing, state.lang, state.parent, state.cards, state.space, state.modeling, state.model, state.talkMode, state.onlyReviewed, state.amazighScript, state.twin.
+// Journal erreurs : aucun type LOG_TYPES (mesures passées à logOrtho de ex-ortho.js).
+// Tests : tools/test-utterance-log.mjs, tools/test-mode-etude.mjs (lecture de source).
 import { sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, unlockAudio } from '../speech.js';
 import { clearConfirmNeeded, echoPracticeEnabled, suggestionsFor } from './aac-plus.js';
 import { isFallbackMode } from './db-fallback.js';

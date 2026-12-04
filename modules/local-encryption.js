@@ -1,3 +1,10 @@
+// local-encryption.js — Re-chiffre en arrière-plan les photos et voix gardées dans le téléphone, sans rien perdre.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, db.js, error-log.js.
+// API exportée : localEncryptionBox.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // Lot 11 (L11-07) : bouton parent « Renouveler la clé de chiffrement local ».
 // Re-chiffre en arrière-plan les photos et voix gardées dans le téléphone, sans rien perdre.
 // Deux touchers pour confirmer : aucun risque de fausse manœuvre de l'enfant.

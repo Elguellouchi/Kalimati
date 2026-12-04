@@ -1,3 +1,10 @@
+// Fichier : modules/backup-ui.js
+// Rôle : panneau adulte — sauvegarde/restauration par fusion, mot de passe, choix de la langue.
+// Version : v10.62 (Lot 17) — assistant d'accueil lu depuis admin-files.js, catch journalisés.
+// Dépendances : backup.js, db.js, aba.js, languages.js, admin-beta.js, admin-files.js, dashboard.js, friends.js, grid-layout.js, error-log.js.
+// API exportée : createBackupUi.
+// État partagé : state.parent, state.cards, state.strip (via l'objet app).
+// Journal : LOG_TYPES.JS_RUNTIME, STORAGE_QUOTA. Tests : tools/test-backup-crypto.mjs.
 // Panneau adulte : sauvegarde et restauration par fusion, mot de passe, choix de la langue
 // Code déplacé tel quel depuis app.js (v10.42, Lot 4.1) : aucun comportement ne change.
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
@@ -7,7 +14,8 @@ import { flushUtteranceLogs } from './utterance-log.js';
 import { SPEECH_SETTING_KEY, setCloudSpeechAllowed, speak, unlockAudio } from '../speech.js';
 import { loadContext } from './aba.js';
 import { UPPERCASE_SETTING_KEY, applyUppercase } from './about.js';
-import { openSetupWizard, superAdminScreen } from './admin-beta.js';
+import { superAdminScreen } from './admin-beta.js';
+import { openSetupWizard } from './admin-files.js';
 import { dashboardScreen } from './dashboard.js';
 import { loadFriendsState } from './friends.js';
 import { assignPositions, relayout } from './grid-layout.js';
@@ -17,6 +25,7 @@ import { loadMorphologyState } from './morphology.js';
 import { backupAgeDays, backupReminderElement } from './backup-reminder.js';
 import { fallbackBannerElement } from './db-fallback.js';
 import { setActiveLang } from './section-i18n.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { TIMER_SETTING_KEY, setTimerShowNumbers } from './timer.js';
 import { h } from './util.js';
 import { loadVisuals } from './visuals.js';
@@ -137,13 +146,13 @@ export function createBackupUi(app) {
     if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang);
     // v10.5.2 : l'écran change tout de suite ; l'enregistrement suit (avant, une écriture bloquée sur iPhone empêchait le changement).
     renderAll();
-    await db.setSetting('lang', state.lang).catch((err) => console.error('[Kalimati] langue non enregistrée', err));
+    await db.setSetting('lang', state.lang).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'lang_save_failed', { module: 'backup-ui.js:chooseLang', sev: 'warn' }));
   }
 
   function openLangPicker() {
     const opener = document.activeElement;
     const dialog = h('dialog', { class: 'lang-dialog', 'aria-label': 'Choisir la langue' });
-    const close = () => { if (dialog.open) dialog.close(); dialog.remove(); try { opener?.focus?.(); } catch { /* rien */ } };
+    const close = () => { if (dialog.open) dialog.close(); dialog.remove(); try { opener?.focus?.(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/backup-ui.js', sev: 'warn' }); } };
     // v10.7 : bouton 🔊 pour les parents qui ne lisent pas : il dit l'aide, et le nom de chaque langue.
     const sayHello = (code, prefix = '') => { const said = spokenUi('hello', code); return speak(`${prefix}${said.text}`, { lang: said.lang }); };
     const helpBtn = h('button', {
@@ -181,11 +190,11 @@ export function createBackupUi(app) {
         renderAll();
         try {
           await db.setSetting('localNumbers', value);
-        } catch (error) {
+        } catch {
           setLocalNumbers(!value);
           localNumbersChoice.checked = !value;
           renderAll();
-          console.error('[Kalimati] chiffres locaux non enregistrés', error);
+          logDiagnostic(LOG_TYPES.JS_RUNTIME, 'local_numbers_save_failed', { module: 'backup-ui.js:localNumbersChoice', sev: 'warn' });
         }
       };
     }

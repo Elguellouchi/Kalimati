@@ -39,7 +39,7 @@ let checks = 0;
 const check = (name, fn) => { fn(); checks += 1; console.log(`OK ${checks} — ${name}`); };
 const asyncCheck = async (name, fn) => { await fn(); checks += 1; console.log(`OK ${checks} — ${name}`); };
 
-const views = await read('modules/views.js');
+const views = (await read('modules/views.js')) + '\n' + (await read('modules/views-home.js'));
 const spaces = await read('modules/spaces.js');
 const talkTools = await read('modules/talk-tools.js');
 const stripController = await read('modules/strip-controller.js');
@@ -47,6 +47,7 @@ const voicePacks = await read('modules/voice-packs.js');
 const rewards = await read('modules/rewards-kids.js');
 const about = await read('modules/about.js');
 const cloudSync = await read('modules/cloud-sync.js');
+const cloudCohort = await read('modules/cloud-cohort.js');
 const dashboard = await read('modules/dashboard.js');
 const appAll = readSource('app.js');
 const sw = await read('sw.js');
@@ -150,7 +151,7 @@ await asyncCheck('L8-04 : en mode étude, le réseau est forcé à l’arrêt sa
 check('L8-04 : les 4 options en ligne sont grisées', () => {
   assert.match(about, /export function speechCloudBox[\s\S]*?disabled: !team/, 'voix Google grisée');
   assert.match(about, /export function onlineImagesBox[\s\S]*?disabled: !team/, 'images ARASAAC/Wikipédia grisées');
-  assert.match(cloudSync, /autoWifiChk\.disabled = !cloudAllowed\(\)/, 'synchro grisée');
+  assert.match(cloudCohort, /autoWifiChk\.disabled = !cloudAllowed\(\)/, 'synchro grisée');
   assert.match(voicePacks, /if \(isStudyMode\(\)\) throw new Error\('Mode étude : le téléchargement des packs de voix/, 'packs de voix bloqués');
   assert.match(voicePacks, /export function autoInstallAmazighVoicePack[\s\S]{0,120}if \(isStudyMode\(\)\) return Promise\.resolve\(null\)/, 'aucun pack automatique');
   assert.match(dashboard, /disabled: study, title: study \? 'Désactivé en mode étude'/, 'bouton de pack grisé');

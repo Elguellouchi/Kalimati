@@ -1,3 +1,10 @@
+// ex-visual.js — Section B : performance visuelle (matching, puzzle, modèle 3D, associations, tri) + C.4 qui partage les paires.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, aba.js, widgets.js, content.js, visuals.js.
+// API exportée : trialLoop, buildPuzzle, EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Section B : performance visuelle (matching, puzzle, modèle 3D, associations, tri) + C.4 qui partage les paires.
 import { h, btn, pick, sample, shuffle } from './util.js';
 import { speak } from '../speech.js';

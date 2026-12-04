@@ -1,12 +1,20 @@
+// online-bank.js — Banque d'images en ligne : pictogrammes ARASAAC (jusqu'à 4 par mot) et photo réelle Wikipédia.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, visuals.js, network-policy.js, net-fetch.js.
+// API exportée : loadOnlineLookupSetting, setOnlineLookupAllowed, cachedVisuals, fetchOnlineVisuals, prefetch, emojiSvg, conceptVisual, cacheSize, isOnline, ONLINE_LOOKUP_KEY…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Banque d'images en ligne : pictogrammes ARASAAC (jusqu'à 4 par mot) et photo réelle Wikipédia.
 // Seul le mot cherché part sur internet. Tout est gardé dans IndexedDB (online_cache) pour le mode hors ligne.
 // Si rien n'arrive en 1,5 s, on affiche aussitôt une image de secours (emoji dessiné), sans bloquer l'exercice.
 // v10.11 : les recherches automatiques sont éteintes par défaut. Le parent les allume dans Progrès ;
 // sinon seules les images déjà gardées sont utilisées (aucun mot n'est envoyé).
 import * as db from '../db.js';
-import { h } from './util.js';
+import { h, svgNode } from './util.js';
 import { hasPhoto, renderVisual } from './visuals.js';
 import { isTeamMode } from './network-policy.js';
+import { fetchWithTimeout } from './net-fetch.js';
 
 const ARASAAC_SEARCH = 'https://api.arasaac.org/v1/pictograms/fr/search/';
 const ARASAAC_IMAGE = (id) => `https://static.arasaac.org/pictograms/${id}/${id}_300.png`;
@@ -37,14 +45,14 @@ function withTimeout(promise, ms) {
 }
 
 async function fetchBlob(url) {
-  const response = await fetch(url);
+  const response = await fetchWithTimeout(url, {}, 15000);
   if (!response.ok) throw new Error(String(response.status));
   return response.blob();
 }
 
 async function downloadPictos(concept) {
   try {
-    const response = await fetch(`${ARASAAC_SEARCH}${encodeURIComponent(concept.fr)}`);
+    const response = await fetchWithTimeout(`${ARASAAC_SEARCH}${encodeURIComponent(concept.fr)}`);
     if (!response.ok) return [];
     const ids = (await response.json()).slice(0, MAX_PICTOS).map((p) => p._id);
     const blobs = await Promise.all(ids.map((id) => fetchBlob(ARASAAC_IMAGE(id)).catch(() => null)));
@@ -54,7 +62,7 @@ async function downloadPictos(concept) {
 
 async function downloadPhoto(concept) {
   try {
-    const response = await fetch(`${WIKI_SUMMARY}${encodeURIComponent(concept.wiki)}`);
+    const response = await fetchWithTimeout(`${WIKI_SUMMARY}${encodeURIComponent(concept.wiki)}`);
     if (!response.ok) return null;
     const data = await response.json();
     const source = data.thumbnail && data.thumbnail.source;
@@ -110,7 +118,7 @@ export function emojiSvg(emoji, variant = 0) {
 export function conceptVisual(concept, { style = 'best', variant = 0, size = '' } = {}) {
   const box = h('span', { class: `visual concept-visual ${size}`.trim(), dataset: { concept: concept.id } });
   const parentKey = `obj:${concept.id}`;
-  const showDrawing = () => { box.innerHTML = emojiSvg(concept.emoji || '❔', variant); };
+  const showDrawing = () => { box.replaceChildren(svgNode(emojiSvg(concept.emoji || '❔', variant))); };
   const show = (url) => { box.replaceChildren(h('img', { src: url, alt: '', class: 'visual-photo', loading: 'lazy' })); };
   if (style === 'best' && hasPhoto(parentKey)) return renderVisual({ vkey: parentKey, emoji: concept.emoji, label: concept.fr }, { button: false });
   showDrawing();

@@ -1,3 +1,10 @@
+// card-migration.js — Aucun prénom ni identifiant historique n'est écrit ici : l'ancienne carte « Moi » est.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : migrateCards, planPersonRename, stripNew, untouched, isLegacySelfDuplicate, NEUTRAL_PERSON_KEYS.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-card-migration.mjs.
 // v10.18 : migrations des cartes v1 → v3, sorties de app.js pour être testables hors navigateur.
 // Aucun prénom ni identifiant historique n'est écrit ici : l'ancienne carte « Moi » est
 // reconnue par sa catégorie, son absence de personnalisation et le prénom du profil local.

@@ -1,3 +1,10 @@
+// emoji-skin-tone.js — Nuances de peau des emojis : choix, lecture et application.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : isSkinTone, setEmojiSkinTone, getEmojiSkinTone, applySkinTone, emojiForItem, SKIN_TONES, SKIN_TONE_LABELS.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-emoji-skin-tone.mjs.
 export const SKIN_TONES = Object.freeze(['default', '1', '2', '3', '4', '5']);
 export const SKIN_TONE_LABELS = Object.freeze({
   default: 'Jaune par défaut',

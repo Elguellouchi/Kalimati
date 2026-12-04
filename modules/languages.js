@@ -1,3 +1,10 @@
+// languages.js — Le lexique est repéré par l'identifiant technique de la carte (cardId) : « c-base-je-veux ».
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : amazigh-lexicon.js, locales.js.
+// API exportée : formatAmazighText, formatDarijaText, htmlDirFor, cardWord, cardSpeechText, lexiconApplies, germanNoun, zhClassifierAt, categoryName, spokenUi…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.21 — Lot 1 : plus de tableau français « pivot ». Chaque langue a son fichier locales/<lang>.json
 // (menus « ui », « categories », « lexicon »), chargé hors-ligne par modules/locales.js.
 // Le lexique est repéré par l'identifiant technique de la carte (cardId) : « c-base-je-veux ».

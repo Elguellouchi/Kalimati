@@ -1,3 +1,10 @@
+// i18n-it.js — Traductions italiennes des espaces Jeux, Ma journée, Émotions et Ateliers.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : TX_IT, GOAL_IT, SECTION_IT, EMOTION_IT, SITUATION_IT, STORY_IT, ROUTINE_TEXT_IT, THEME_IT, CLINIC_IT.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Traductions italiennes des espaces Jeux, Ma journée, Émotions et Ateliers.
 // Faites par Claude le 2026-11-23 à la demande d'Aziz (crédit OpenAI épuisé), même méthode que tools/gen-world-i18n.mjs : à faire relire par un locuteur natif.
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.

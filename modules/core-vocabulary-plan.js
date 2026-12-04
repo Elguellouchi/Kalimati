@@ -1,3 +1,10 @@
+// core-vocabulary-plan.js — Ce module documente et expose la grille de vocabulaire central (Core Vocabulary) bilingue Français / Darija.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : applyProgressiveStage, CORE_MOTOR_PLAN_V1, MOTOR_STAGES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.6 (P3.f) : plan de vocabulaire de base bilingue FR / Darija, places fixes, dévoilement par paliers.
 // Ce module documente et expose la grille de vocabulaire central (Core Vocabulary) bilingue Français / Darija
 // avec planification motrice stable (chaque mot garde toujours la même ligne gridRow et la même colonne gridCol,

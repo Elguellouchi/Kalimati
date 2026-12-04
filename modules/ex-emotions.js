@@ -1,3 +1,10 @@
+// ex-emotions.js — Ce studio complète le PEI (qui n'a pas d'objectif « émotions ») : il ne note aucun essai.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, media.js, aba.js, widgets.js, ex-visual.js, visuals.js, content.js…
+// API exportée : emotionWord, emotionStudio, photoGallery.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // 😊 Émotions & famille : studio des émotions en 3 modes et écran « nos vraies photos ».
 // Ce studio complète le PEI (qui n'a pas d'objectif « émotions ») : il ne note aucun essai.
 import { h, btn, pick, sample } from './util.js';

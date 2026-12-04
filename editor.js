@@ -3,7 +3,7 @@ import { GRAMMAR, cardAudio, foldLegacyAudio } from './data.js';
 import { allCategories } from './modules/lexique-rules.js';
 import { preparePhoto, prepareVideo, startRecording, canRecord } from './media.js';
 import { searchPictograms, downloadPictogram, ARASAAC_CREDIT } from './modules/arasaac.js';
-import { escapeHtml } from './modules/util.js';
+import { escapeHtml, h, htmlFragment } from './modules/util.js';
 import { sayDefault, stopSpeaking } from './speech.js';
 import { isAmazighLang, isExtraLang, langInfo } from './modules/languages.js';
 import { moveNeedsConfirmation } from './modules/grid-layout.js';
@@ -97,10 +97,11 @@ function renderPhoto(draft) {
   const box = $('#ed-photo');
   if (draft.photo) {
     const url = URL.createObjectURL(draft.photo);
-    box.innerHTML = `<img alt="" src="${url}">`;
-    box.querySelector('img').onload = () => URL.revokeObjectURL(url);
+    const img = h('img', { alt: '', src: url });
+    box.replaceChildren(img);
+    img.onload = () => URL.revokeObjectURL(url);
   } else {
-    box.innerHTML = `<span class="emoji">${escapeHtml(draft.emoji || '🖼️')}</span>`;
+    box.replaceChildren(h('span', { class: 'emoji' }, draft.emoji || '🖼️'));
   }
   $('#ed-video-state').textContent = draft.video ? '✅ vidéo enregistrée' : '';
 }
@@ -109,7 +110,7 @@ function renderVoice(draft, lang, state) {
   const box = dialog.querySelector(`.ed-voice[data-lang="${lang}"]`);
   if (!box) return;
   const amz = isAmazighLang(lang);
-  const name = escapeHtml(langInfo(lang).name);
+  const name = langInfo(lang).name;
   const voice = draftVoice(draft, lang);
   const has = Boolean(voice);
   const recording = state.recordingLang === lang;
@@ -117,12 +118,13 @@ function renderVoice(draft, lang, state) {
   // v10.7 : en amazigh, la voix par défaut est celle du pack vocal installé ; sans pack, la carte reste muette.
   const packVoice = amz ? Boolean(packAmazighVoice(lang, draft.id)) : true;
   const status = has ? 'ma voix ✅' : (amz ? (packVoice ? 'voix du pack' : 'pas encore de voix') : 'voix par défaut');
-  box.innerHTML = `
-    <span class="voice-name">${name} : ${status}</span>
-    <button type="button" class="btn ghost" data-act="default" ${packVoice ? '' : 'disabled'}>${amz ? '▶ Voix du pack' : '▶ Voix par défaut'}</button>
-    <button type="button" class="btn ${recording ? 'danger' : ''}" data-act="rec" ${canRecord() ? '' : 'disabled'}>${recording ? '⏹ Arrêter' : (has ? '🎙️ Réenregistrer' : '🎙️ Remplacer par ma voix')}</button>
-    <button type="button" class="btn ghost" data-act="play" ${has ? '' : 'disabled'}>▶ Ma voix</button>
-    <button type="button" class="btn ghost" data-act="clear" ${has ? '' : 'disabled'} title="Revenir à la voix par défaut">✕</button>`;
+  box.replaceChildren(
+    h('span', { class: 'voice-name' }, `${name} : ${status}`),
+    h('button', { type: 'button', class: 'btn ghost', dataset: { act: 'default' }, disabled: !packVoice }, amz ? '▶ Voix du pack' : '▶ Voix par défaut'),
+    h('button', { type: 'button', class: `btn ${recording ? 'danger' : ''}`.trim(), dataset: { act: 'rec' }, disabled: !canRecord() }, recording ? '⏹ Arrêter' : (has ? '🎙️ Réenregistrer' : '🎙️ Remplacer par ma voix')),
+    h('button', { type: 'button', class: 'btn ghost', dataset: { act: 'play' }, disabled: !has }, '▶ Ma voix'),
+    h('button', { type: 'button', class: 'btn ghost', dataset: { act: 'clear' }, disabled: !has, title: 'Revenir à la voix par défaut' }, '✕'),
+  );
   box.querySelector('[data-act="default"]').onclick = () => {
     stopSpeaking();
     sayDefault({ ...draft, fr: $('#ed-fr').value.trim() || draft.fr, ar: $('#ed-ar').value.trim() }, lang);
@@ -218,12 +220,13 @@ function setupArasaac(draft) {
     results.textContent = 'Recherche…';
     try {
       const pictos = await searchPictograms($('#ed-arasaac-q').value);
-      results.innerHTML = pictos.length ? '' : 'Aucun pictogramme trouvé.';
+      results.replaceChildren();
+      if (!pictos.length) results.textContent = 'Aucun pictogramme trouvé.';
       pictos.forEach((p) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ed-picto';
-        button.innerHTML = `<img alt="" src="${p.url}" loading="lazy">`;
+        button.append(h('img', { alt: '', src: p.url, loading: 'lazy' }));
         button.onclick = async () => {
           try {
             draft.photo = await downloadPictogram(p.id);
@@ -263,7 +266,7 @@ export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = n
   const amzBefore = amzLang ? parentAmazighVoice(amzLang, draft.id) : null;
   draft.amzVoice = amzBefore;
   const state = { stop: null, recordingLang: null };
-  dialog.innerHTML = template(draft);
+  dialog.replaceChildren(htmlFragment(template(draft)));
   renderPhoto(draft);
   voiceLangs().forEach((l) => renderVoice(draft, l, state));
   setupArasaac(draft);
@@ -285,7 +288,7 @@ export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = n
     stopSpeaking();
     dialog.close();
     if (triggerEl && typeof triggerEl.focus === "function") {
-      try { triggerEl.focus(); } catch {}
+      try { triggerEl.focus(); } catch { /* le focus peut échouer sans conséquence */ }
     }
   };
   // === [FIN MODIF v10.5 : 4.40 · A10] ===

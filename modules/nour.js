@@ -1,3 +1,11 @@
+// nour.js — construit le compagnon de l'écran enfant (photo de l'enfant ou image choisie, bulles de voix) et la loutre SVG de secours.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ./visuals.js, ./aba.js.
+// API exportée : COMPANION_KEY, nourSvg, nour, setBubbleLevel.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : aucun test dédié.
+
 import { renderVisual, hasPhoto } from './visuals.js';
 import { firstName } from './aba.js';
 

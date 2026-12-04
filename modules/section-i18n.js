@@ -1,3 +1,10 @@
+// section-i18n.js — Avant, seule la darija sortait d'ici et tout le reste retombait sur le français : un parent qui.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : languages.js, section-i18n-dr.js, section-i18n-dr-ar.js, section-i18n-ar.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js…
+// API exportée : goalTitle, tx, sectionLabel, routineLabel, emotionLabel, situationLabel, storyLabel, routineText, themeText, setActiveLang…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.24 : textes des espaces Jeux, Ma journée, Émotions et Cabinet — en darija et en arabe.
 // Avant, seule la darija sortait d'ici et tout le reste retombait sur le français : un parent qui
 // choisissait « العربية » ou « Español » voyait ses mots traduits mais des titres de sections français.

@@ -65,13 +65,13 @@ const FR_ONLY = [
   ['modules/clinique.js', /speak\(`\$\{matrix\.verbFr\} \$\{item\.frSay\}\.`, \{ lang: 'fr' \}\)/, 'atelier clinique en français'],
   ['modules/friends.js', /speak\(phrase\.fr, \{ lang: 'fr' \}\)/, 'phrase française de l’ami'],
   ['modules/dashboard.js', /speak\(text, \{ lang: 'fr' \}\)/, 'aide adulte en français'],
-  ['modules/admin-beta.js', /Bonjour \$\{draft\.name\}, bienvenue dans Kalimati !`, \{ lang: 'fr' \}/, 'accueil adulte en français'],
-  ['modules/admin-beta.js', /Bienvenue \$\{draft\.name\} !`, \{ lang: 'fr' \}/, 'accueil adulte en français'],
+  ['modules/admin-files.js', /Bonjour \$\{draft\.name\}, bienvenue dans Kalimati !`, \{ lang: 'fr' \}/, 'accueil adulte en français'],
+  ['modules/admin-files.js', /Bienvenue \$\{draft\.name\} !`, \{ lang: 'fr' \}/, 'accueil adulte en français'],
   ['modules/talk-tools.js', /speak\(board\.title, \{ lang: 'fr' \}\)/, 'nom de lieu écrit en français'],
   ['modules/backup-ui.js', /speak\('Touchez votre langue\. [^']*', \{ lang: 'fr' \}\)/, 'aide adulte en français'],
   ['modules/trace-sound.js', /speak\(said, \{ lang: 'fr', rate: 0\.75 \}\)/, 'son de lettre française'],
   ['modules/clinique.js', /speak\(target\.join\(' '\), \{ lang: 'fr', rate: 0\.8 \}\)/, 'lettres françaises à retrouver'],
-  ['modules/views.js', /speak\(clinicT\('clinic', 'fr'\), \{ lang: 'fr' \}\)/, 'nom français de l’espace clinique'],
+  ['modules/views-home.js', /speak\(clinicT\('clinic', 'fr'\), \{ lang: 'fr' \}\)/, 'nom français de l’espace clinique'],
 ];
 const files = ['app.js', 'speech.js', ...fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js') && f !== 'locales-data.js').map((f) => `modules/${f}`)];
 let forced = 0;
@@ -112,4 +112,15 @@ for (const f of ['modules/talk-tools.js']) {
   for (const key of ['sceneImageKey(', 'videoBlobKey(']) assert.ok(src.includes(`db.setSetting(${key}`), `${f} : ${key} doit rester dans la base de l’enfant`);
 }
 ok('étoiles, habits, voix du parent : propres à chaque enfant ; enlever un enfant efface aussi ses voix');
+
+// ---------- 4.3 Métriques de qualité (LCode-17, Lot 17) ----------
+const { analyze, dashboard } = await import('./quality-metrics.mjs');
+const metrics = dashboard(analyze());
+assert.deepEqual(metrics.filesOver800, [], `fichier > 800 lignes : ${metrics.filesOver800.join(', ')}`);
+assert.deepEqual(metrics.deepFunctions, [], `imbrication > 4 : ${metrics.deepFunctions.join(', ')}`);
+assert.equal(metrics.consoleCount, 0, `console.* restants : ${metrics.consoleCount}`);
+assert.equal(metrics.emptyCatch, 0, `catch vides restants : ${metrics.emptyCatch}`);
+ok(`métriques LCode-17 : 0 fichier > 800 l., 0 fonction imbriquée > 4, 0 console.*, 0 catch vide (${metrics.totalFunctions} fonctions analysées)`);
+// Objectifs « verts » de l'annexe A6 : mesurés et publiés à chaque test, pour suivre la baisse.
+console.log(`  (visé vert) modules > 400 l. : ${metrics.modulesOver400.length} · fonctions > 50 l. : ${metrics.functionsOver50} · fonctions > 40 l. : ${metrics.functionsOver40}`);
 console.log('test-lot4-qualite : OK');

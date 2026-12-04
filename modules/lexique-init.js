@@ -1,3 +1,11 @@
+// lexique-init.js — initialise au démarrage les réglages du lexique (relecture obligatoire, teinte des émojis, chiffres locaux).
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ./languages.js.
+// API exportée : initLexiqueSettings.
+// État partagé : aucun (réglages lus/écrits dans db : onlyReviewed, emojiSkinTone, lexiqueV1Initialized, localNumbers).
+// Journal erreurs : aucun.
+// Tests : tools/test-lexique.mjs, tools/test-i18n-numbers.mjs, tools/e2e/lot3-lexique.spec.mjs.
+
 import { setLocalNumbers } from './languages.js';
 
 const LOCAL_MARKER = 'kalimati-lexique-v1-seen';

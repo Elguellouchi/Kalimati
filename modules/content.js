@@ -1,3 +1,10 @@
+// content.js — Contenus des exercices du PEI (images = emojis par défaut ; le parent peut filmer des modèles).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : catalog.js, content-plus.js.
+// API exportée : REINFORCERS, ACTIVITIES, NON_IDENTICAL, DISTRACTORS, FUNCTION_BASKETS, CATEGORY_BOXES, FUNCTION_QUESTIONS, TWO_STEP_OBJECTS, TWO_STEP_REAL, SONGS…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Contenus des exercices du PEI (images = emojis par défaut ; le parent peut filmer des modèles).
 import { CATALOG } from './catalog.js';
 import { MORE_COMMANDS, MORE_GESTURES, MORE_FINE_GESTURES, MORE_VERBS, MORE_RHYMES, MORE_ASSOCIATIONS, MORE_PAIRS, MORE_PHRASES } from './content-plus.js';

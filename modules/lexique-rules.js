@@ -1,3 +1,11 @@
+// lexique-rules.js — point d'entrée des règles du lexique : ré-exporte lexique-core et fusionne les catégories de base et du lexique.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ./lexique-core.js, ../data.js, ./lexique-data.js.
+// API exportée : LEXIQUE, allCategories, planLexiqueApplication, isLexicallyCustomized, matchesHistoricalCard, cardPassesReviewFilter, computeLexiqueStats, computeReviewStatus.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/e2e/lot3-lexique.spec.mjs.
+
 import * as core from './lexique-core.js';
 import { CATEGORIES as baseCategories } from '../data.js';
 import { LEXIQUE } from './lexique-data.js';

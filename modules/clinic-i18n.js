@@ -1,3 +1,10 @@
+// clinic-i18n.js — Libellés des ateliers cliniques et des ajouts au cœur de communication (v10.15).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : clinic-i18n-dr.js, clinic-i18n-dr-ar.js, clinic-i18n-ar.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js, i18n-pt.js…
+// API exportée : clinicT, CLINIC_FR.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-clinic-i18n.mjs.
 // Libellés des ateliers cliniques et des ajouts au cœur de communication (v10.15).
 // Le français est la source ; les traductions sont demandées à OpenAI hors ligne par
 // tools/gen-clinic-i18n.mjs et rangées dans clinic-i18n-dr.js (arabizi), clinic-i18n-dr-ar.js

@@ -1,3 +1,10 @@
+// wardrobe-data.js — Avec ses pièces, l'enfant achète des habits pour Nour, puis les met ou les enlève.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : cleanWardrobe, buyItem, toggleWear, WARDROBE, SLOTS, ITEM_BY_ID, coinsLeft.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.39 (pépite « Étoiles pour habiller le compagnon ») : chaque étoile gagnée devient une pièce.
 // Avec ses pièces, l'enfant achète des habits pour Nour, puis les met ou les enlève.
 // Une pièce dépensée ne fait jamais perdre d'étoile ni d'autocollant. Tout reste dans le téléphone.

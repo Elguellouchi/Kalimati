@@ -1,3 +1,10 @@
+// calm.js — Coin calme toujours accessible : respiration, compter, bulles et demande de pause.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, visuals.js, media.js, friends.js, error-log.js.
+// API exportée : closeCalm, openCalm.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // v7.1 : coin calme, toujours accessible (bouton 🌈 en haut). Inspiré des meilleurs outils d'autorégulation :
 // respiration guidée lente, compter, éclater des bulles (sans limite depuis la v9.5), dire ce que je ressens, demander une pause.
 import { h, btn } from './util.js';
@@ -5,6 +12,7 @@ import { speak, stopSpeaking, hasArabicVoice } from '../speech.js';
 import { renderVisual, EMOTIONS } from './visuals.js';
 import { playBeep, playClap } from '../media.js';
 import { friendCompanionBanner, unlockFriendSticker } from './friends.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const BREATH_SECONDS = 4;
 const FEELINGS = ['content', 'triste', 'colere', 'peur', 'fatigue', 'mal'];
@@ -32,7 +40,7 @@ const say = (fr, ar, lang) => (lang === 'dr' && ar && hasArabicVoice() ? speak(a
 
 function calmDone(text, lang) {
   text.textContent = 'Bravo, je suis calme 🌈';
-  try { playClap(); } catch { /* téléphone sans son : le coin calme reste utilisable */ }
+  try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_telephone_sans_son_le_coin_calme_reste_u', { module: 'modules/calm.js', sev: 'warn' }); }
   say('Bravo, je suis calme', 'برافو، أنا هادئة', lang);
   // Lot 10 (L10-03) : « 😌 Je suis calme » ferme le coin calme après un court merci.
   if (doneTimer) clearTimeout(doneTimer);
@@ -70,22 +78,25 @@ function counting(lang) {
   const grid = h('div', { class: 'calm-stars' });
   const title = h('p', { class: 'note' });
   const total$ = h('p', { class: 'calm-text' }, 'Touche, je compte avec toi');
-  const draw = () => {
+  let left = ROUND;
+  const tapStar = (item) => {
+    if (item.classList.contains('on')) return;
+    total += 1; left -= 1;
+    item.classList.add('on'); item.textContent = String(total);
+    speak(String(total), { rate: 0.7 });
+    total$.textContent = `J’ai compté jusqu’à ${total}`;
+    if (left === 0) { round += 1; setTimeout(() => { if (overlay) { playBeep(); draw(); } }, 1300); }
+  };
+  function draw() {
     const [emoji, name] = COUNT_THEMES[round % COUNT_THEMES.length];
     title.textContent = `Touche les ${name}, une par une, doucement.`;
-    let left = ROUND;
+    left = ROUND;
     grid.replaceChildren(...Array.from({ length: ROUND }, () => {
-      const item = h('button', { type: 'button', class: 'calm-star', onclick: () => {
-        if (item.classList.contains('on')) return;
-        total += 1; left -= 1;
-        item.classList.add('on'); item.textContent = String(total);
-        speak(String(total), { rate: 0.7 });
-        total$.textContent = `J’ai compté jusqu’à ${total}`;
-        if (left === 0) { round += 1; setTimeout(() => { if (overlay) { playBeep(); draw(); } }, 1300); }
-      } }, emoji);
+      const item = h('button', { type: 'button', class: 'calm-star' }, emoji);
+      item.onclick = () => tapStar(item);
       return item;
     }));
-  };
+  }
   draw();
   const done = () => { calmDone(total$, lang); total = 0; round = 0; setTimeout(() => { if (overlay) { draw(); total$.textContent = 'Touche, je compte avec toi'; } }, 2500); };
   return h('section', { class: 'calm-block' }, h('h3', {}, '🔢 Compter avec moi (sans fin)'), title, grid, total$, btn('😌 Je suis calme', done, 'ghost'));
@@ -110,7 +121,8 @@ function bubbles(lang) {
     bubble.addEventListener('animationend', (e) => { if (e.animationName === 'calm-float') bubble.remove(); });
     field.append(bubble);
   };
-  const start = () => { if (!timer) { add(); timer = setInterval(add, 1100); } };
+  const start = () => { if (!timer) { add(); timer = setInterval(tickBubbles, 1100); } };
+  const tickBubbles = () => { if (!field.isConnected) { clearInterval(timer); timer = null; return; } add(); };
   const done = () => { clearInterval(timer); timer = null; field.replaceChildren(); calmDone(score, lang); popped = 0; };
   setTimeout(start, 400);
   return h('section', { class: 'calm-block' }, h('h3', {}, '🫧 Bulles à éclater'), field, score,
@@ -160,7 +172,7 @@ export function closeCalm() {
   document.removeEventListener('keydown', onCalmKeyDown);
   if (overlay) { overlay.remove(); overlay = null; }
   if (calmTriggerEl && typeof calmTriggerEl.focus === 'function') {
-    try { calmTriggerEl.focus(); } catch {}
+    try { calmTriggerEl.focus(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_le_focus_peut_echouer_sans_consequence', { module: 'modules/calm.js', sev: 'warn' }); }
   }
   calmTriggerEl = null;
 }

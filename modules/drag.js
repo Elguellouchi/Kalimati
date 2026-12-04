@@ -1,3 +1,10 @@
+// drag.js — Glisser-déposer au doigt (pointer events), utilisé par le PECS, le tri, le puzzle et les syllabes.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : hitTest, draggable.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Glisser-déposer au doigt (pointer events), utilisé par le PECS, le tri, le puzzle et les syllabes.
 
 export function hitTest(x, y, elements) {

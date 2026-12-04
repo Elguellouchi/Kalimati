@@ -1,3 +1,10 @@
+// friends.js — Conforme aux règles TSA de « Les amis de Kalimati.html » et « DESIGN.md » :.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, section-i18n.js, languages.js, intl-format.js.
+// API exportée : loadFriendsState, setFriendsHidden, renderFriendSvg, sayFriendPhrase, friendCompanionBanner, unlockFriendSticker, friendCalmRewardCard, openFriendsAlbumModal, friendsSettingsBox, areFriendsHidden…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // 🌟 Les 7 Amis de Kalimati (1 compagnon par mission) + L'Album des Amis (récompense calme sans points ni chrono).
 // Conforme aux règles TSA de « Les amis de Kalimati.html » et « DESIGN.md » :
 // - Un seul ami à l'écran à la fois.
@@ -5,7 +12,7 @@
 // - Pas de bruit surprise : la voix ne sort que si l'enfant touche l'ami ou sa bulle.
 // - Le parent peut masquer/afficher les amis à tout moment dans ses réglages.
 import * as db from '../db.js';
-import { h, btn, dayKey } from './util.js';
+import { h, btn, dayKey, svgNode } from './util.js';
 import { speak, playVoiceFile } from '../speech.js';
 import { tx } from './section-i18n.js';
 import { formatDarijaText } from './languages.js';
@@ -259,11 +266,12 @@ export const FRIEND_BY_MISSION = new Map(FRIENDS.map((f) => [f.missionId, f]));
 export function renderFriendSvg(friendId = 'nour', { pose = 'neutral', size = 88 } = {}) {
   const f = FRIEND_BY_ID.get(friendId) || FRIENDS[0];
   const inner = SVG_PATHS[f.id] || SVG_PATHS.nour;
+  const svg = svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="100%" height="100%" role="img">${inner}</svg>`);
+  svg.setAttribute('aria-label', `${f.name} ${f.species}`);
   return h('span', {
     class: `friend-avatar friend-${f.id} pose-${pose}`,
     style: { width: `${size}px`, height: `${Math.round(size * 1.15)}px`, display: 'inline-flex' },
-    html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="100%" height="100%" role="img" aria-label="${f.name} ${f.species}">${inner}</svg>`,
-  });
+  }, svg);
 }
 
 // Prononce la phrase d'un ami uniquement lorsque l'enfant touche l'ami (jamais de son surprise).

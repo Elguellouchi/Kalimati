@@ -1,3 +1,10 @@
+// ortho-report.js — Dossier orthophonique (espace adulte, cadenas ouvert).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-ortho.js.
+// API exportée : orthoSummaryCard, orthoReportScreen.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v9.0 : Dossier orthophonique (espace adulte, cadenas ouvert). Lit « ortho_logs » et les voix de « recordings ».
 // Tout est calculé et généré dans le téléphone : indicateurs, profil pragmatique, matrice des sons, écoute, CSV, bilan à imprimer.
 import * as db from '../db.js';

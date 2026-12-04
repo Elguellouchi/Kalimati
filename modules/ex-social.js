@@ -1,3 +1,10 @@
+// ex-social.js — Sections K, L, M, N, P : jeu, interaction sociale, groupe, routines de classe et généralisation.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, aba.js, widgets.js, visuals.js, timer.js, nour.js…
+// API exportée : sequenceExercise, matrixTable, EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Sections K, L, M, N, P : jeu, interaction sociale, groupe, routines de classe et généralisation.
 import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';

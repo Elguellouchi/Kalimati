@@ -1,3 +1,10 @@
+// credits.js — Chaque voix utilisée par Kalimati est citée avec sa provenance et sa licence.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js.
+// API exportée : creditsBox.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Lot 11 (L11-03) : page parent « Crédits des voix ».
 // Chaque voix utilisée par Kalimati est citée avec sa provenance et sa licence.
 // Cette page est entièrement statique : aucune connexion réseau, aucun son lu.

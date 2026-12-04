@@ -2,7 +2,7 @@
 // on montre un message et un bouton « Réessayer » au lieu d'un écran vide.
 (function () {
   function showHelp(reason) {
-    if (window.__kalimatiStarted || document.getElementById('boot-help')) return;
+    if (document.documentElement.hasAttribute('data-kalimati-started') || document.getElementById('boot-help')) return;
     var box = document.createElement('div');
     box.id = 'boot-help';
     box.setAttribute('role', 'alert');
@@ -17,7 +17,9 @@
     b.onclick = function () { window.location.reload(); };
     box.appendChild(p); box.appendChild(b);
     (document.body || document.documentElement).appendChild(box);
-    try { console.error('[Kalimati] démarrage lent :', reason); } catch (e) { /* rien */ }
+    try {
+      document.dispatchEvent(new CustomEvent('kalimati-diagnostic', { detail: { type: 'JS_RUNTIME', detail: `boot_slow_${reason}`, module: 'boot-guard.js', sev: 'warn' } }));
+    } catch (e) { /* journal encore absent au démarrage */ }
   }
   setTimeout(function () { showHelp('délai'); }, 10000);
   window.addEventListener('error', function (e) {

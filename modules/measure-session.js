@@ -1,4 +1,16 @@
+// measure-session.js — logique des séances de mesure (validation, démarrage, fin, abandon, résumés, séries et CSV), sans DOM.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ../db.js ; ./error-log.js (import dynamique).
+// API exportée : MEASURE_TYPES, MEASURE_ACTIVITIES, MEASURE_PLACES, MEASURE_SESSION_ID_RE, isMeasureSessionId, validateMeasureSession, getActiveMeasureSession, getActiveMeasureSessionId, onMeasureSessionChange, initMeasureSession, startMeasureSession, finishMeasureSession, abandonMeasureSession, calculateMeasureSummary, buildMeasureSessionSeries, findBaselineInterventionBoundary, buildMeasureSessionsCsv.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (import dynamique, cas attrapés).
+// Tests : tools/test-measure-session.mjs, tools/test-i18n-csv.mjs, tools/e2e/measure-session.spec.mjs.
+
 import * as db from '../db.js';
+// Journal chargé à la demande : ce module est importé par backup.js dans Node (sans DOM).
+const journal = (detail) => import('./error-log.js')
+  .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/measure-session.js', sev: 'warn' }))
+  .catch(() => {});
 
 const MAX_NOTES = 500;
 const SESSION_ID = /^ms-\d{10,16}-[a-f0-9]{8}$/;
@@ -64,7 +76,7 @@ export function onMeasureSessionChange(listener) {
 function setActive(next) {
   activeSession = next ? validateMeasureSession(next) : null;
   for (const listener of [...listeners]) {
-    try { listener(copy(activeSession)); } catch { /* un abonné défaillant ne casse pas la séance */ }
+    try { listener(copy(activeSession)); } catch { journal('caught_un_abonne_defaillant_ne_casse_pas_la_sea'); }
   }
 }
 

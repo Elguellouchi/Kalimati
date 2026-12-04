@@ -1,3 +1,10 @@
+// aac-plus.js — Mots suivants proposés (appris localement) et toucher adapté.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js.
+// API exportée : loadAacPlus, learnTap, suggestionsFor, trackPress, touchAllowed, touchSettingsBox, resetSuggestions, TREMOR_PX, steadyHandEnabled, echoPracticeEnabled…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v7.1 / v10.5 : Mots suivants proposés (appris localement sur les phrases de l'enfant) & Toucher adapté.
 // - 4.62 · F11 : Option parentale « Demander 2 touchers sur ✕ pour tout effacer » (désactivée par défaut pour garder la croix ✕ en 1 toucher + ↩ 4 s).
 // - 4.76 · C12 : Plafonnement de la taille de l'historique bigrammes (MAX_HISTORY_KEYS = 250) pour éviter toute croissance infinie.

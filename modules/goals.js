@@ -1,3 +1,10 @@
+// goals.js — Les objectifs du PEI de 3 mois et des prochains niveaux (approche ABA, grille ABLLS-R).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : SECTIONS, GOALS, goalById, goalsOf, sortedGoals.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Les objectifs du PEI de 3 mois et des prochains niveaux (approche ABA, grille ABLLS-R).
 // Aucun nom ni donnée personnelle ici : le profil de l'enfant reste dans le téléphone.
 // Chaque objectif porte une règle chiffrée (rule) que progress.js sait évaluer à partir des essais notés.

@@ -1,3 +1,10 @@
+// ex-verbal.js — Sections F, G, H : demandes avec le PECS (phases 1-2, délai vocal), dénomination et intraverbal.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, media.js, aba.js, widgets.js, drag.js, timer.js…
+// API exportée : answerKey, EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Sections F, G, H : demandes avec le PECS (phases 1-2, délai vocal), dénomination et intraverbal.
 import * as db from '../db.js';
 import { h, btn, shuffle, pick, sample, sleep } from './util.js';
@@ -215,28 +222,31 @@ function completion(goalId, items) {
     ctx.onCleanup(() => { if (stopMic) stopMic(); });
     const reveal = (box) => { playClap(); speak(current.end); box.replaceChildren(bigCard(current.emoji, current.end, 'reveal-card', answerKey(current))); };
     const next = () => { current = pick(items.filter((i) => i !== current)); draw(); };
+    const finishTurn = async (stopFn, srPromise, answer, gauge) => {
+      if (!stopMic) return;
+      const [result, sr] = await Promise.all([stopFn(), srPromise]);
+      stopMic = null;
+      gauge.firstChild.style.width = '0%';
+      if (!(sr.match || result.voiced)) return;
+      reveal(answer);
+      if (sr.match) recordTrial(goalId, 'plus', { item: current.id, meta: { autoSpeech: sr.transcript } });
+    };
+    const voiceTurn = async (answer, gauge) => {
+      if (stopMic || !canRecord()) return;
+      try {
+        stopMic = await startListening({ onLevel: (l) => { gauge.firstChild.style.width = `${Math.round(l * 100)}%`; } });
+        const srPromise = canRecognizeSpeech() ? recognizeSpeech({ expected: current.end, lang: 'fr', timeoutMs: 3800 }) : Promise.resolve({ match: false });
+        setTimeout(() => finishTurn(stopMic, srPromise, answer, gauge), 4000);
+      } catch {
+        window.alert('Le micro est refusé. Autorisez-le dans les réglages du téléphone.');
+      }
+    };
     function draw() {
       const answer = h('div', { class: 'answer-slot' }, h('span', { class: 'mystery' }, '❓'));
       const gauge = h('div', { class: 'gauge' }, h('span'));
       const body = h('div', { class: 'stack' });
       if (mode === 'vocal') {
-        const mic = btn('🎙️ À toi !', async () => {
-          if (stopMic || !canRecord()) return;
-          try {
-            stopMic = await startListening({ onLevel: (l) => { gauge.firstChild.style.width = `${Math.round(l * 100)}%`; } });
-            const srPromise = canRecognizeSpeech() ? recognizeSpeech({ expected: current.end, lang: 'fr', timeoutMs: 3800 }) : Promise.resolve({ match: false });
-            setTimeout(async () => {
-              if (!stopMic) return;
-              const [result, sr] = await Promise.all([stopMic(), srPromise]);
-              stopMic = null;
-              gauge.firstChild.style.width = '0%';
-              if (sr.match || result.voiced) {
-                reveal(answer);
-                if (sr.match) recordTrial(goalId, 'plus', { item: current.id, meta: { autoSpeech: sr.transcript } });
-              }
-            }, 4000);
-          } catch { window.alert('Le micro est refusé. Autorisez-le dans les réglages du téléphone.'); }
-        }, 'primary');
+        const mic = btn('🎙️ À toi !', () => voiceTurn(answer, gauge), 'primary');
         body.append(h('div', { class: 'row center' }, mic, btn('✨ Montrer l’image', () => reveal(answer), 'ghost')), gauge,
           canRecognizeSpeech() ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null,
           ratingPanel(goalId, { item: () => current.id, labels: { plus: 'Mot dit seule ✅' }, onRated: next }));

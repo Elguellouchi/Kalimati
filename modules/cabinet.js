@@ -1,9 +1,16 @@
+// cabinet.js — Espace thérapeute (psychologue / orthophoniste).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js.
+// API exportée : cabinetScreen.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-cabinet.mjs.
 // v10.16 : Espace thérapeute (psychologue / orthophoniste). Un cabinet local, plusieurs patients.
 // Chaque patient arrive avec une fiche de suivi pseudonymisée (aucun prénom, photo ni voix).
 // Le tableau de bord est collectif (météo, autonomie, chaleur des sections) et individuel (objectifs, AVS, langage).
 // Tout reste dans cet appareil : aucun appel réseau, aucune donnée d'enfant dans le code.
 import * as db from '../db.js';
-import { h, btn, dayKey } from './util.js';
+import { h, btn, dayKey, svgNode } from './util.js';
 import { GOALS, SECTIONS } from './goals.js';
 import {
   summaryOf, weatherOf, sectionAverages, collectiveKpis, avsRows, sparklinePaths, seriesOf, shortDay, promptTotal, newFollowupCode, parseFollowupText,
@@ -41,7 +48,7 @@ function sparkline(values, { width = 150, height = 42 } = {}) {
   if (!paths.dots.length) return h('div', { class: 'cab-spark empty' }, h('span', {}, '—'));
   const lines = paths.segments.map((segment) => `<path d="${segment}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
   const dot = paths.last ? `<circle cx="${paths.last.x.toFixed(1)}" cy="${paths.last.y.toFixed(1)}" r="3.6" fill="currentColor"/>` : '';
-  return h('div', { class: 'cab-spark' }, h('div', { html: `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Courbe d’autonomie">${lines}${dot}</svg>` }));
+  return h('div', { class: 'cab-spark' }, h('div', {}, svgNode(`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Courbe d’autonomie">${lines}${dot}</svg>`)));
 }
 
 function ring(value) {

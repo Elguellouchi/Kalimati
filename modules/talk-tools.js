@@ -1,3 +1,10 @@
+// Fichier : modules/talk-tools.js
+// Rôle : outils adulte de Parler — lieux, scènes, vidéos modèles, porte-clés, texte en images, modes.
+// Version : v10.62 (Lot 17) — catch journalisés, en-tête documentaire LCode-20.
+// Dépendances : modules cœur (place-boards, scenes, model-videos, text-to-picto, error-log…).
+// API exportée : createTalkTools.
+// État partagé : state.* (placeBoards, scenes, videos, talkMode, strip) via l'objet app.
+// Journal : LOG_TYPES.JS_RUNTIME. Tests : tools/e2e/*.spec.mjs.
 // Outils adulte de Parler : lieux, scènes, vidéos modèles, porte-clés, texte en images, modes
 // Code déplacé tel quel depuis app.js (v10.42, Lot 4.1) : aucun comportement ne change.
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
@@ -17,6 +24,7 @@ import { bindTap } from './tap-engine.js';
 import { buildIndex, extraConcepts, matchPictos } from './text-to-picto.js';
 import { saveTwin, suggestPartner } from './twin-language.js';
 import { btn, h } from './util.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export function createTalkTools(app) {
   const cardElement = (...args) => app.cardElement(...args);
@@ -160,7 +168,7 @@ export function createTalkTools(app) {
     words.addEventListener('input', count);
     const save = async (list, msg) => {
       state.placeBoards = cleanCustomBoards(list);
-      try { await db.setSetting(PLACE_SETTING_KEY, state.placeBoards); } catch (err) { console.error('[Kalimati] tableau express non enregistré', err); }
+      try { await db.setSetting(PLACE_SETTING_KEY, state.placeBoards); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'place_board_save_failed', { module: 'talk-tools.js:savePlaceBoard', sev: 'warn' }); }
       placeEditorMsg = msg;
       renderView();
     };
@@ -307,7 +315,7 @@ export function createTalkTools(app) {
         state.scenes = cleanScenes([...state.scenes, { id, title: title.value, size: Number(size.value), cells }]);
         await db.setSetting(SCENE_SETTING_KEY, state.scenes);
         sceneEditorMsg = 'Scène enregistrée ✔ (onglet 📍 Lieux)';
-      } catch (err) { console.error('[Kalimati] scène non enregistrée', err); sceneEditorMsg = 'La scène n’a pas pu être enregistrée.'; }
+      } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'scene_save_failed', { module: 'talk-tools.js:sceneEditorBox', sev: 'warn' }); sceneEditorMsg = 'La scène n’a pas pu être enregistrée.'; }
       renderView();
     };
     const list = state.scenes.map((sc) => {
@@ -315,7 +323,7 @@ export function createTalkTools(app) {
       const del = btn('🗑️', async () => {
         if (!armed) { armed = true; del.textContent = 'Supprimer ?'; setTimeout(() => { armed = false; del.textContent = '🗑️'; }, 3000); return; }
         state.scenes = state.scenes.filter((x) => x.id !== sc.id);
-        try { await db.setSetting(SCENE_SETTING_KEY, state.scenes); await db.setSetting(sceneImageKey(sc.id), null); } catch (err) { console.error('[Kalimati] scène non supprimée', err); }
+        try { await db.setSetting(SCENE_SETTING_KEY, state.scenes); await db.setSetting(sceneImageKey(sc.id), null); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'scene_delete_failed', { module: 'talk-tools.js:sceneEditorBox', sev: 'warn' }); }
         sceneEditorMsg = 'Scène supprimée'; renderView();
       }, 'ghost tiny');
       del.setAttribute('aria-label', `Supprimer ${sc.title}`);
@@ -382,7 +390,7 @@ export function createTalkTools(app) {
         state.videos = cleanVideos([...state.videos, { id, title: title.value, word: word.value, who: who.value }]);
         await db.setSetting(VIDEO_SETTING_KEY, state.videos);
         videoEditorMsg = 'Vidéo enregistrée ✔ (onglet 📍 Lieux)';
-      } catch (err) { console.error('[Kalimati] vidéo non enregistrée', err); videoEditorMsg = 'La vidéo n’a pas pu être enregistrée (place du téléphone ?).'; }
+      } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'video_save_failed', { module: 'talk-tools.js:videoEditorBox', sev: 'warn' }); videoEditorMsg = 'La vidéo n’a pas pu être enregistrée (place du téléphone ?).'; }
       renderView();
     };
     const list = state.videos.map((v) => {
@@ -390,7 +398,7 @@ export function createTalkTools(app) {
       const del = btn('🗑️', async () => {
         if (!armed) { armed = true; del.textContent = 'Supprimer ?'; setTimeout(() => { armed = false; del.textContent = '🗑️'; }, 3000); return; }
         state.videos = state.videos.filter((x) => x.id !== v.id);
-        try { await db.setSetting(VIDEO_SETTING_KEY, state.videos); await db.setSetting(videoBlobKey(v.id), null); } catch (err) { console.error('[Kalimati] vidéo non supprimée', err); }
+        try { await db.setSetting(VIDEO_SETTING_KEY, state.videos); await db.setSetting(videoBlobKey(v.id), null); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'video_delete_failed', { module: 'talk-tools.js:videoEditorBox', sev: 'warn' }); }
         if (videoUrls.has(v.id)) { URL.revokeObjectURL(videoUrls.get(v.id)); videoUrls.delete(v.id); }
         videoEditorMsg = 'Vidéo supprimée'; renderView();
       }, 'ghost tiny');
@@ -411,7 +419,7 @@ export function createTalkTools(app) {
       TALK_MODES.map((m) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(state.talkMode === m.id), class: `talk-mode-btn${state.talkMode === m.id ? ' on' : ''}`, title: m.desc,
         onclick: async () => {
           state.talkMode = m.id;
-          try { await db.setSetting(TALK_MODE_KEY, m.id); } catch (err) { console.error('[Kalimati] mode non enregistré', err); }
+          try { await db.setSetting(TALK_MODE_KEY, m.id); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'talk_mode_save_failed', { module: 'talk-tools.js:talkModeBox', sev: 'warn' }); }
           renderMorphSlot(); renderView();
         } }, `${m.emoji} ${m.title}`)),
       h('p', { class: 'note' }, (TALK_MODES.find((m) => m.id === state.talkMode) || TALK_MODES[2]).desc));
@@ -443,7 +451,7 @@ export function createTalkTools(app) {
         if (token !== playing || !holder.isConnected) break;
         if (!items[i].card) continue;
         els.forEach((e, j) => e.classList.toggle('speaking', j === i));
-        try { await sayPicto(items[i]); } catch (err) { console.error('[Kalimati] image parlée', err); }
+        try { await sayPicto(items[i]); } catch { logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'picto_say_failed', { module: 'talk-tools.js:sayPicto', sev: 'warn' }); }
       }
       els.forEach((e) => e.classList.remove('speaking'));
     };
@@ -507,7 +515,7 @@ export function createTalkTools(app) {
       const a = pickA.value;
       const b = on && a === pickB.value ? LANGS.find((l) => l.code !== a).code : pickB.value;
       state.twin = on ? { a, b } : null;
-      try { await saveTwin(state.twin); } catch (err) { console.error('[Kalimati] langue jumelle non enregistrée', err); }
+      try { await saveTwin(state.twin); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'twin_lang_save_failed', { module: 'talk-tools.js:twinBox', sev: 'warn' }); }
       renderAll();
     };
     return h('details', { class: 'card-box twin-box' }, h('summary', {}, '🗣️ Deux langues sur la même grille'),

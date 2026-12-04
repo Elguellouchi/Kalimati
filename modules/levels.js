@@ -1,3 +1,10 @@
+// levels.js — Moteur de progression à 1 000 niveaux, un parcours par objectif du PEI.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, aba.js, speech.js, media.js.
+// API exportée : loadLevels, levelOf, onLevelChange, setLevel, seeded, nextTrialRandom, rShuffle, levelParams, levelHeader, MAX_LEVEL…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Moteur de progression à 1 000 niveaux, un parcours par objectif du PEI.
 // Chaque niveau = 5 essais réussis (✅ autonome). Le niveau suivant se débloque tout seul ; l'adulte peut sauter à n'importe quel niveau.
 // Les paramètres (nombre de choix, boîtes, pièces, quantités…) suivent une courbe de difficulté en 6 étapes.

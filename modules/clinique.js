@@ -1,3 +1,10 @@
+// Fichier : modules/clinique.js
+// Rôle : ateliers cliniques guidés (pépites 4, 12, 15, 19, 25, 27, 33, 35), 100 % hors ligne.
+// Version : v10.62 (Lot 17) — catch journalisés, en-tête documentaire LCode-20.
+// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, error-log.js.
+// API exportée : clinicHome, closeClinic.
+// État partagé : aucun state.* ; réglages et essais dans la base de l'enfant.
+// Journal : LOG_TYPES.JS_RUNTIME (audio, minuteur, nettoyage). Tests : tools/test-clinical-mode.mjs.
 // v10.15 : Ateliers cliniques (bonnes pratiques du dossier bonnes-pratiques, pépites 4, 12, 15, 19,
 // 25, 27, 33, 35). Une séance guidée, des jeux sans erreur et des supports du quotidien.
 // Tout se passe dans le téléphone : aucune photo, aucune voix, aucun mot n'est envoyé sur internet.
@@ -11,6 +18,7 @@ import { tx } from './section-i18n.js';
 import { clinicT } from './clinic-i18n.js';
 import { cardWord, formatDarijaText } from './languages.js';
 import { visualKeyOf } from '../data.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 let activeRoot = null;
 let activeCtx = null;
@@ -24,7 +32,7 @@ export function closeClinic() {
 }
 
 function clearTool() {
-  toolCleanups.splice(0).forEach((fn) => { try { fn(); } catch { /* déjà arrêté */ } });
+  toolCleanups.splice(0).forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_deja_arrete', { module: 'modules/clinique.js', sev: 'warn' }); } });
   stopSpeaking();
 }
 
@@ -260,7 +268,7 @@ function dailyTool(ctx) {
       if (finished) return;
       finished = true;
       token += 1;
-      if (stopListen) { try { await stopListen(); } catch { /* micro déjà coupé */ } stopListen = null; }
+      if (stopListen) { try { await stopListen(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_micro_deja_coupe', { module: 'modules/clinique.js', sev: 'warn' }); } stopListen = null; }
       nextBtn.hidden = false;
       if (why === 'mic') { hint.textContent = T('voiceMicOff'); return; }
       balloon.classList.add('full');
@@ -268,7 +276,7 @@ function dailyTool(ctx) {
       nextBtn.hidden = true;
       nextBtn.after(autoNext(() => go(3), { delay: 2500 }));
     };
-    ctx.onLeave(() => { token += 1; finished = true; if (stopListen) { try { stopListen(); } catch { /* rien */ } } });
+    ctx.onLeave(() => { token += 1; finished = true; if (stopListen) { try { stopListen(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/clinique.js', sev: 'warn' }); } } });
     const begin = async () => {
       startBtn.hidden = true;
       hint.textContent = T('voiceHint');
@@ -469,7 +477,7 @@ function lifeTool(ctx) {
   const root = ctx.shell(T('life'), T('lifeSub'), body);
   const records = new Map();
   const urls = new Set();
-  ctx.onLeave(() => { urls.forEach((url) => { try { URL.revokeObjectURL(url); } catch { /* rien */ } }); urls.clear(); });
+  ctx.onLeave(() => { urls.forEach((url) => { try { URL.revokeObjectURL(url); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/clinique.js', sev: 'warn' }); } }); urls.clear(); });
 
   const save = async (rec) => {
     const next = { ...rec, updatedAt: Date.now(), day: rec.day || dayKey() };
@@ -522,7 +530,7 @@ function lifeTool(ctx) {
       const voiceBtn = btn(T('lifeAddVoice'), null, 'ghost tiny');
       let stopRec = null;
       let recTimer = 0;
-      ctx.onLeave(() => { clearTimeout(recTimer); if (stopRec) { try { stopRec(); } catch { /* rien */ } } });
+      ctx.onLeave(() => { clearTimeout(recTimer); if (stopRec) { try { stopRec(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/clinique.js', sev: 'warn' }); } } });
       voiceBtn.onclick = async () => {
         if (stopRec) return;
         try {
@@ -537,7 +545,7 @@ function lifeTool(ctx) {
             try {
               const blob = await stop();
               if (blob && blob.size) { await save({ ...rec, audioBlob: blob }); render(); }
-            } catch { /* micro coupé */ }
+            } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_micro_coupe', { module: 'modules/clinique.js', sev: 'warn' }); }
           };
           recTimer = setTimeout(finish, 8000);
           voiceBtn.onclick = finish;

@@ -1,9 +1,17 @@
+// voice-mask.js — La caméra est éteinte au départ.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, media.js, voice-mask-data.js, error-log.js.
+// API exportée : voiceMaskWorkshop.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // v10.39 (pépite « Masques animés par la voix ») : l'enfant parle, le masque ouvre la bouche et grandit.
 // La caméra est éteinte au départ. Si l'adulte l'allume, l'image reste sur l'écran : rien n'est filmé,
 // rien n'est enregistré, rien n'est envoyé. Le micro mesure seulement le volume.
 import { h, btn } from './util.js';
 import { startListening } from '../media.js';
 import { MASKS, smoothMouth, maskPose } from './voice-mask-data.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export function voiceMaskWorkshop(ctx) {
   let mask = MASKS[0];
@@ -26,7 +34,7 @@ export function voiceMaskWorkshop(ctx) {
   };
   const stopMicNow = async () => {
     cancelAnimationFrame(raf); clearTimeout(timer);
-    if (stopMic) { const s = stopMic; stopMic = null; try { await s(); } catch { /* micro déjà fermé */ } }
+    if (stopMic) { const s = stopMic; stopMic = null; try { await s(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_micro_deja_ferme', { module: 'modules/voice-mask.js', sev: 'warn' }); } }
     mouth = 0; paint();
     micBtn.textContent = '🎤 Parler au masque';
   };

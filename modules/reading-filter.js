@@ -1,3 +1,14 @@
+// reading-filter.js — Journal chargé à la demande : ce module est importé par les tests Node (sans DOM).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : normalizeReadingFilter, currentReadingFilter, applyReadingFilter, initReadingFilter, READING_FILTERS, READING_FILTER_KEY, READING_FILTER_OPACITY.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
+// Journal chargé à la demande : ce module est importé par les tests Node (sans DOM).
+const journal = (detail) => import('./error-log.js')
+  .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/reading-filter.js', sev: 'warn' }))
+  .catch(() => {});
 export const READING_FILTERS = Object.freeze([
   { id: 'none', label: 'Aucun', color: null },
   { id: 'blue', label: 'Bleu pâle', color: '#E1ECF3' },
@@ -29,7 +40,7 @@ export function applyReadingFilter(value, { storage = globalThis.KalimatiStorage
     if (overlay) overlay.hidden = filter === 'none';
   }
   if (changed) {
-    try { storage?.setItem(READING_FILTER_KEY, filter); } catch { /* stockage indisponible */ }
+    try { storage?.setItem(READING_FILTER_KEY, filter); } catch { journal('caught_stockage_indisponible'); }
   }
   return { filter, changed };
 }

@@ -31,7 +31,7 @@ function load(pathname) {
   vm.runInNewContext(`${voiceSource.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nglobalThis.voiceCachePrefix = voiceCachePrefix;`, context);
   vm.runInNewContext(`${profilesSource.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testProfiles = { perChildKey };`, context);
   vm.runInNewContext(`${voicePacks.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testVoices = { VOICE_CACHE_PREFIX, packCacheName, parentCacheName };`, context);
-  vm.runInNewContext(`${admin.replace(/^import .*$/gm, '').replace(/^export \{.*\};\s*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testAdmin = { BASE_APP_URL, SESSION_KEY, buildInviteUrl, buildTeamUrl };`, context);
+  vm.runInNewContext(`${admin.replace(/^import .*$/gm, '').replace(/^export \{.*\};\s*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testAdmin = { BASE_APP_URL, buildInviteUrl, buildTeamUrl };`, context);
   return context;
 }
 
@@ -61,15 +61,14 @@ assert.equal(trial.testAdmin.BASE_APP_URL, 'https://elguellouchi.github.io/Kalim
 assert.equal(main.testAdmin.buildInviteUrl('KALI-TEST'), 'https://elguellouchi.github.io/Kalimati/?invite=KALI-TEST');
 assert.equal(trial.testAdmin.buildInviteUrl('KALI-TEST'), 'https://elguellouchi.github.io/Kalimati/essai/?invite=KALI-TEST');
 assert.equal(trial.testAdmin.buildTeamUrl('KALI-TEST-AVS'), 'https://elguellouchi.github.io/Kalimati/essai/?team=KALI-TEST-AVS');
-assert.equal(main.testAdmin.SESSION_KEY, 'kalimati_super_admin_unlocked');
-assert.equal(trial.testAdmin.SESSION_KEY, 'essai-kalimati_super_admin_unlocked');
 
 assert.match(voicePacks, /import \{ voiceCachePrefix \} from '\.\/voice-cache\.js'/);
 assert.match(voicePacks, /export const VOICE_CACHE_PREFIX = voiceCachePrefix\(\)/);
 assert.match(profilesSource, /const VOICE_PREFIX = \(\) => voiceCachePrefix\(\)/);
-assert.match(admin, /const SESSION_KEY = storageKey\('kalimati_super_admin_unlocked'\)/);
-assert.equal((admin.match(/sessionStorage\.(?:getItem|setItem|removeItem)\(SESSION_KEY/g) || []).length, 4);
-assert.doesNotMatch(admin, /sessionStorage\.(?:getItem|setItem|removeItem)\('kalimati_super_admin_unlocked'\)/);
+// LCode-18 : la Console Super-Admin ne garde aucun jeton de session dans le stockage du navigateur.
+assert.match(admin, /let superAdminUnlocked = false;/);
+assert.doesNotMatch(admin, /sessionStorage\./);
+assert.doesNotMatch(admin, /localStorage\.(?:getItem|setItem|removeItem)\('kalimati_super_admin_unlocked'\)/);
 assert.match(admin, /isTrial\(\)\s*\?\s*'https:\/\/elguellouchi\.github\.io\/Kalimati\/essai\/'/);
 assert.match(sw, /'\.\/modules\/voice-cache\.js'/);
 

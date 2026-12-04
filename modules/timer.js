@@ -1,6 +1,13 @@
 // « Mon sablier visuel » : un disque qui se remplit doucement, sans tic-tac ni clignotement.
 // Silencieux et sans chiffres par défaut ; le compte à rebours chiffré est une option parentale.
-import { h, btn, formatTime } from './util.js';
+// timer.js — sablier visuel silencieux (disque qui se remplit) et petit sablier de quelques secondes.
+// v10.62 : le chrome SVG du disque passe par svgNode au lieu de innerHTML.
+// Dépendances : ./util.js, ./nour.js, ./section-i18n.js.
+// API exportée : TIMER_SETTING_KEY, setTimerShowNumbers, getTimerShowNumbers, timerVisualState, visualTimer, hourglass.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-clinical-mode.mjs (lecture de source), tools/e2e/measure-session.spec.mjs.
+import { h, btn, formatTime, svgNode } from './util.js';
 import { nour } from './nour.js';
 import { tx, getActiveLang } from './section-i18n.js';
 
@@ -38,8 +45,8 @@ export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose =
   let startedAt = null;
 
   const disc = h('div', { class: 'timer-disc' });
-  disc.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
-    <path class="timer-sector" fill="${color}"/></svg>`;
+  disc.append(svgNode(`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+    <path class="timer-sector" fill="${color}"/></svg>`));
   const sector = disc.querySelector('.timer-sector');
   const clock = h('div', { class: 'timer-clock' }, formatTime(remaining));
   clock.hidden = !showNumbers;

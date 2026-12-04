@@ -1,3 +1,10 @@
+// print-grid.js — Grille à imprimer (L6-01 à L6-06).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : cellSizeMm, placeOf, planPrintSheets, footerText, buildPrintArea, printCategoryGrid, PRINT_PAGE, PRINT_GAP_MM, PRINT_COLS.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-print-grid.mjs.
 // Lot 6 — Grille à imprimer (L6-01 à L6-06).
 // Le plan (positions, pagination) est calculé ici sans toucher au DOM : il est testé par
 // tools/test-print-grid.mjs. Le rendu HTML est construit avec le document du navigateur.
@@ -62,6 +69,69 @@ export function footerText(categoryLabel, dateLabel, pageIndex = 0, totalPages =
   return totalPages > 1 ? `${base} — page ${pageIndex + 1}/${totalPages}` : base;
 }
 
+function buildPrintCell(doc, card, ctx) {
+  const cell = doc.createElement('div');
+  cell.className = 'print-cell';
+  cell.dataset.cardId = card.id;
+  cell.style.borderColor = ctx.grammarColor ? ctx.grammarColor(card) : '#999';
+  const visual = typeof ctx.renderVisual === 'function' ? ctx.renderVisual(card) : null;
+  if (visual) {
+    const visualBox = doc.createElement('div');
+    visualBox.className = 'print-cell-visual';
+    visualBox.append(visual);
+    cell.append(visualBox);
+  }
+  const mainWord = doc.createElement('span');
+  mainWord.className = 'print-cell-word';
+  mainWord.dir = ctx.rtl ? 'rtl' : 'ltr';
+  mainWord.textContent = ctx.word ? ctx.word(card, ctx.lang) : card.fr;
+  cell.append(mainWord);
+  if (ctx.secondLang) {
+    const other = doc.createElement('span');
+    other.className = 'print-cell-word print-cell-word-second';
+    other.dir = ctx.secondRtl ? 'rtl' : 'ltr';
+    other.textContent = ctx.word(card, ctx.secondLang);
+    cell.append(other);
+  }
+  return cell;
+}
+
+function buildPrintSheet(doc, plan, pageIndex, ctx) {
+  const sheet = doc.createElement('section');
+  sheet.className = 'print-sheet print-grid-sheet';
+  sheet.dir = ctx.rtl ? 'rtl' : 'ltr';
+  sheet.style.setProperty('--print-cols', String(ctx.cols));
+  sheet.style.setProperty('--print-cell-w', `${plan.cellWidthMm}mm`);
+  sheet.style.setProperty('--print-cell-h', `${plan.cellHeightMm}mm`);
+  const head = doc.createElement('header');
+  head.className = 'print-grid-head';
+  const title = doc.createElement('h1');
+  title.textContent = `Kalimati — ${ctx.categoryLabel}`;
+  head.append(title);
+  const grid = doc.createElement('div');
+  grid.className = 'print-grid';
+  const firstRow = pageIndex * plan.rowsPerPage + 1;
+  const lastRow = Math.min(plan.totalRows, firstRow + plan.rowsPerPage - 1);
+  for (let row = firstRow; row <= lastRow; row += 1) {
+    for (let col = 1; col <= ctx.cols; col += 1) {
+      const card = ctx.byPlace.get(`${row}:${col}`);
+      if (!card) {
+        const empty = doc.createElement('div');
+        empty.className = 'print-cell print-cell-empty';
+        empty.setAttribute('aria-hidden', 'true');
+        grid.append(empty);
+        continue;
+      }
+      grid.append(buildPrintCell(doc, card, ctx));
+    }
+  }
+  const foot = doc.createElement('footer');
+  foot.className = 'print-grid-foot';
+  foot.textContent = footerText(ctx.categoryLabel, ctx.dateLabel, pageIndex, plan.pages);
+  sheet.append(head, grid, foot);
+  return sheet;
+}
+
 // Rend la grille dans un élément détaché. `renderVisual(card)` et `word(card, lang)` viennent
 // de l'appelant : ce module ne dépend ni des langues ni des visuels, ce qui le garde testable.
 export function buildPrintArea(options) {
@@ -72,71 +142,14 @@ export function buildPrintArea(options) {
     rtl = false, secondRtl = false,
   } = options;
   const plan = planPrintSheets(cards, cols);
-  const byPlace = new Map(plan.placed.map((item) => [`${item.row}:${item.col}`, item.card]));
+  const ctx = {
+    cols, categoryLabel, dateLabel, lang, secondLang, word, renderVisual, grammarColor, rtl, secondRtl,
+    byPlace: new Map(plan.placed.map((item) => [`${item.row}:${item.col}`, item.card])),
+  };
   const area = doc.createElement('div');
   area.className = 'print-area print-grid-area';
-
   for (let pageIndex = 0; pageIndex < plan.pages; pageIndex += 1) {
-    const sheet = doc.createElement('section');
-    sheet.className = 'print-sheet print-grid-sheet';
-    sheet.dir = rtl ? 'rtl' : 'ltr';
-    sheet.style.setProperty('--print-cols', String(cols));
-    sheet.style.setProperty('--print-cell-w', `${plan.cellWidthMm}mm`);
-    sheet.style.setProperty('--print-cell-h', `${plan.cellHeightMm}mm`);
-
-    const head = doc.createElement('header');
-    head.className = 'print-grid-head';
-    const title = doc.createElement('h1');
-    title.textContent = `Kalimati — ${categoryLabel}`;
-    head.append(title);
-
-    const grid = doc.createElement('div');
-    grid.className = 'print-grid';
-    const firstRow = pageIndex * plan.rowsPerPage + 1;
-    const lastRow = Math.min(plan.totalRows, firstRow + plan.rowsPerPage - 1);
-    for (let row = firstRow; row <= lastRow; row += 1) {
-      for (let col = 1; col <= cols; col += 1) {
-        const card = byPlace.get(`${row}:${col}`);
-        if (!card) {
-          const empty = doc.createElement('div');
-          empty.className = 'print-cell print-cell-empty';
-          empty.setAttribute('aria-hidden', 'true');
-          grid.append(empty);
-          continue;
-        }
-        const cell = doc.createElement('div');
-        cell.className = 'print-cell';
-        cell.dataset.cardId = card.id;
-        cell.style.borderColor = grammarColor ? grammarColor(card) : '#999';
-        const visual = typeof renderVisual === 'function' ? renderVisual(card) : null;
-        if (visual) {
-          const visualBox = doc.createElement('div');
-          visualBox.className = 'print-cell-visual';
-          visualBox.append(visual);
-          cell.append(visualBox);
-        }
-        const mainWord = doc.createElement('span');
-        mainWord.className = 'print-cell-word';
-        mainWord.dir = rtl ? 'rtl' : 'ltr';
-        mainWord.textContent = word ? word(card, lang) : card.fr;
-        cell.append(mainWord);
-        if (secondLang) {
-          const other = doc.createElement('span');
-          other.className = 'print-cell-word print-cell-word-second';
-          other.dir = secondRtl ? 'rtl' : 'ltr';
-          other.textContent = word(card, secondLang);
-          cell.append(other);
-        }
-        grid.append(cell);
-      }
-    }
-
-    const foot = doc.createElement('footer');
-    foot.className = 'print-grid-foot';
-    foot.textContent = footerText(categoryLabel, dateLabel, pageIndex, plan.pages);
-
-    sheet.append(head, grid, foot);
-    area.append(sheet);
+    area.append(buildPrintSheet(doc, plan, pageIndex, ctx));
   }
   return area;
 }

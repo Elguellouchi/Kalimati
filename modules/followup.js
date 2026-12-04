@@ -1,3 +1,10 @@
+// followup.js — Fiche de suivi pour le thérapeute : construite uniquement sur ce téléphone, sur toucher explicite.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, aba.js, spaces.js, atec.js, backup.js, followup-schema.js.
+// API exportée : getFollowupCode, getTherapistCode, setTherapistCode, buildFollowupCard, followupFileName, followupFile, readFollowupFile, followupShareBox.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Fiche de suivi pour le thérapeute : construite uniquement sur ce téléphone, sur toucher explicite.
 // La fiche ne contient que des scores, des codes de rôle (psy, parents, teacher, avs) et des dates de jour.
 // Aucun prénom, aucune photo, aucune voix, aucun texte libre, aucune date de naissance.
@@ -55,6 +62,63 @@ const groupByRole = (trials, key) => {
   })).sort((a, b) => b.trials - a.trials);
 };
 
+// Regroupe les essais notés par jour sur les 28 derniers jours, avec autonomie par jour.
+function autonomyDaysOf(scored, cutoff28) {
+  const byDay = new Map();
+  scored.forEach((t) => {
+    if (!t.day || t.day < cutoff28) return;
+    if (!byDay.has(t.day)) byDay.set(t.day, { day: t.day, trials: 0, plus: 0 });
+    const entry = byDay.get(t.day);
+    entry.trials += 1;
+    if (t.result === 'plus') entry.plus += 1;
+  });
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day))
+    .map((entry) => ({ day: entry.day, trials: entry.trials, autonomy: percentOf(entry.plus, entry.trials) }));
+}
+
+// Jours distincts où une activité a eu lieu (essais, orthophonie, ABC, routines).
+function activityDaysOf(all, orthoLogs, abcLogs, scheduleLogs) {
+  return new Set([
+    ...all.map((t) => t.day),
+    ...orthoLogs.map((l) => l.day),
+    ...abcLogs.map((l) => l.day),
+    ...scheduleLogs.map((l) => l.day),
+  ].filter(Boolean));
+}
+
+function promptsOf(scored) {
+  const prompts = {};
+  scored.forEach((t) => { if (t.prompt) prompts[t.prompt] = (prompts[t.prompt] || 0) + 1; });
+  return prompts;
+}
+
+function goalsOf(evaluated) {
+  const goals = [];
+  for (const goal of evaluated?.results ? [...evaluated.results.entries()] : []) {
+    const [id, result] = goal;
+    if (!result || (result.count === 0 && result.status === 'todo')) continue;
+    goals.push({ id, status: result.status, pct: result.pct, count: result.count });
+  }
+  return goals;
+}
+
+function routinesSummary(routines) {
+  return {
+    logs: routines.length,
+    autonomous: routines.filter((l) => l.autonomy === 'seule').length,
+    reminded: routines.filter((l) => l.autonomy === 'rappel').length,
+    days: new Set(routines.map((l) => l.day)).size,
+  };
+}
+
+function atecSummary(atecLatest, atecFirst) {
+  return atecLatest && atecLatest.day ? {
+    day: atecLatest.day,
+    total: atecLatest.total,
+    baseline: atecFirst ? atecFirst.total : null,
+  } : null;
+}
+
 export async function buildFollowupCard() {
   const [evaluated, abcLogs, orthoLogs, scheduleLogs, atecHistory, familyCode, therapistCode] = await Promise.all([
     evaluateAll(),
@@ -70,40 +134,16 @@ export async function buildFollowupCard() {
   const cutoff28 = addDays(day, -27);
   const all = evaluated?.all || [];
   const scored = all.filter((t) => STATUSES.includes(t.result)).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-
-  const byDay = new Map();
-  scored.forEach((t) => {
-    if (!t.day || t.day < cutoff28) return;
-    if (!byDay.has(t.day)) byDay.set(t.day, { day: t.day, trials: 0, plus: 0 });
-    const entry = byDay.get(t.day);
-    entry.trials += 1;
-    if (t.result === 'plus') entry.plus += 1;
-  });
-  const days = [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day))
-    .map((entry) => ({ day: entry.day, trials: entry.trials, autonomy: percentOf(entry.plus, entry.trials) }));
-
-  const activityDays = new Set([
-    ...all.map((t) => t.day),
-    ...orthoLogs.map((l) => l.day),
-    ...abcLogs.map((l) => l.day),
-    ...scheduleLogs.map((l) => l.day),
-  ].filter(Boolean));
+  const days = autonomyDaysOf(scored, cutoff28);
+  const activityDays = activityDaysOf(all, orthoLogs, abcLogs, scheduleLogs);
   const lastDay = [...activityDays].sort().pop() || null;
-
-  const prompts = {};
-  scored.forEach((t) => { if (t.prompt) prompts[t.prompt] = (prompts[t.prompt] || 0) + 1; });
+  const prompts = promptsOf(scored);
 
   const routines = scheduleLogs.filter((l) => l.day >= cutoff28 && (l.autonomy === 'seule' || l.autonomy === 'rappel'));
   const mluLogs = orthoLogs.filter((l) => Number.isFinite(Number(l.mlu)) && Number(l.mlu) > 0).slice(-10);
   const atecLatest = atecHistory.length ? atecHistory[atecHistory.length - 1] : null;
   const atecFirst = atecHistory.length > 1 ? atecHistory[0] : null;
-
-  const goals = [];
-  for (const goal of evaluated?.results ? [...evaluated.results.entries()] : []) {
-    const [id, result] = goal;
-    if (!result || (result.count === 0 && result.status === 'todo')) continue;
-    goals.push({ id, status: result.status, pct: result.pct, count: result.count });
-  }
+  const goals = goalsOf(evaluated);
 
   const card = {
     kind: FOLLOWUP_KIND,
@@ -126,23 +166,14 @@ export async function buildFollowupCard() {
     intervenants: groupByRole(scored, 'intervenant'),
     environments: groupByRole(scored, 'environment'),
     prompts,
-    routines: {
-      logs: routines.length,
-      autonomous: routines.filter((l) => l.autonomy === 'seule').length,
-      reminded: routines.filter((l) => l.autonomy === 'rappel').length,
-      days: new Set(routines.map((l) => l.day)).size,
-    },
+    routines: routinesSummary(routines),
     abc: { total: abcLogs.length, last30: abcLogs.filter((l) => l.day >= cutoff30).length },
     ortho: {
       total: orthoLogs.length,
       last30: orthoLogs.filter((l) => l.day >= cutoff30).length,
       mlu: mluLogs.length ? mluLogs.reduce((sum, l) => sum + Number(l.mlu), 0) / mluLogs.length : null,
     },
-    atec: atecLatest && atecLatest.day ? {
-      day: atecLatest.day,
-      total: atecLatest.total,
-      baseline: atecFirst ? atecFirst.total : null,
-    } : null,
+    atec: atecSummary(atecLatest, atecFirst),
   };
   // La fiche est relue par le même validateur que celui du thérapeute.
   return normalizeFollowup(card);

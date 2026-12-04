@@ -48,7 +48,8 @@ async function main() {
   assert.match(cloudSync, /export async function syncNowWithTeam[\s\S]{0,200}requireTeamMode\('la synchronisation avec l’équipe'\)/,
     'syncNowWithTeam doit exiger le Mode équipe');
   assert.match(cloudSync, /if \(isTeamMode\(\) && cfg\.autoSyncWifi/, 'La synchro automatique doit exiger le Mode équipe');
-  assert.match(cloudSync, /async function rpcDelete[\s\S]{0,120}requireTeamMode\('la suppression de données sur le serveur'\)/,
+  const cloudCohort = read('modules/cloud-cohort.js');
+  assert.match(cloudCohort, /async function rpcDelete[\s\S]{0,120}requireTeamMode\('la suppression de données sur le serveur'\)/,
     'Les suppressions serveur doivent exiger le Mode équipe');
 
   const speech = read('speech.js');

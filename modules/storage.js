@@ -1,4 +1,11 @@
 // Lot 0, L0-10 : point unique des clés localStorage, isolées sous le chemin /essai/.
+// storage.js — point unique des clés localStorage, préfixées « essai- » dans la version d'essai.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : aucune.
+// API exportée : aucune (expose globalThis.KalimatiStorage : storageKey, isTrial, getItem, hasInstallationKey, setItem).
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-storage.mjs, tools/test-children.mjs, tools/test-children-trial.mjs.
 (function (global) {
   'use strict';
   if (global.KalimatiStorage) return;

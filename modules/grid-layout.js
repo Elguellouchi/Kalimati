@@ -1,3 +1,10 @@
+// Fichier : modules/grid-layout.js
+// Rôle : planification motrice — une place fixe par taille de grille, jamais déplacée sans action adulte.
+// Version : v10.62 (Lot 17) — en-tête documentaire LCode-20.
+// Dépendances : data.js (tailles de grille).
+// API exportée : GRID_SIZES, ensurePositions, assignPositions, nextFreeSlot, moveCard, moveNeedsConfirmation, relayout, layoutFingerprint, layoutFingerprintMismatch, mergeCardLayout.
+// État partagé : positions des cartes (card.positions), aucune mutation de state.
+// Tests : tools/test-grid-layout.mjs.
 // Planification motrice : chaque carte garde une place fixe PAR TAILLE de grille (`positions`), pour que
 // l'enfant mémorise le geste. Changer de taille ne déplace JAMAIS une carte : la place de la nouvelle
 // taille est calculée une seule fois, puis figée. Une carte masquée garde sa place (case vide invisible).

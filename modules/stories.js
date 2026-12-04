@@ -1,6 +1,13 @@
 // v7.1 : histoires sociales (inspirées de la méthode de Carol Gray) : une page à la fois, une image, une phrase simple et positive.
 // Le parent remplace les images par ses vraies photos (visual_overrides « story:<id>:<page> ») et enregistre sa voix.
 // Tout reste dans le téléphone (réglage « stories »).
+// stories.js — histoires sociales : lecture page par page, éditeur parent, photos et voix du parent.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ../db.js, ./util.js, ../speech.js, ../media.js, ./visuals.js, ./aba.js, ./friends.js, ./section-i18n.js.
+// API exportée : DEFAULT_STORIES, storiesView.
+// État partagé : aucun (reçoit ctx.isParent(), ctx.lang() et ctx.onCleanup()).
+// Journal erreurs : aucun.
+// Tests : aucun test dédié.
 import * as db from '../db.js';
 import { h, btn, uid } from './util.js';
 import { speak, playBlob, stopSpeaking } from '../speech.js';

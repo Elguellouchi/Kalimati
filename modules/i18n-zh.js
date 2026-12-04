@@ -1,3 +1,10 @@
+// i18n-zh.js — Traductions chinoises (mandarin simplifié) des espaces Jeux, Ma journée, Émotions et Ateliers.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : TX_ZH, GOAL_ZH, SECTION_ZH, EMOTION_ZH, SITUATION_ZH, STORY_ZH, ROUTINE_TEXT_ZH, THEME_ZH, CLINIC_ZH.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Traductions chinoises (mandarin simplifié) des espaces Jeux, Ma journée, Émotions et Ateliers.
 // Faites par Claude le 2026-11-23 à la demande d'Aziz (crédit OpenAI épuisé), même méthode que tools/gen-world-i18n.mjs : à faire relire par un locuteur natif.
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.

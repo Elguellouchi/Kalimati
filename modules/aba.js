@@ -1,3 +1,10 @@
+// aba.js — Collecte de données ABA : intervenant, lieu, renforçateur actif, cotation rapide de chaque essai.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, rewards-kids.js, util.js, profil.js, section-i18n.js, widgets.js, error-log.js.
+// API exportée : loadContext, onTrial, recordTrial, todayTrials, clinicBar, ratingPanel, INTERVENANTS, ENVIRONMENTS, PROMPTS, clinic…
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // Collecte de données ABA : intervenant, lieu, renforçateur actif, cotation rapide de chaque essai.
 // Machine à états de la cotation : idle → (👉) choix de la guidance → idle. Chaque essai est daté et rangé par jour.
 import * as db from '../db.js';
@@ -7,6 +14,7 @@ import { PROFIL, NEUTRAL } from './profil.js';
 import { tx } from './section-i18n.js';
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export const INTERVENANTS = [
   { id: 'psy', get label() { return profile.psy ? `👩‍⚕️ ${profile.psy} (Psychologue)` : '👩‍⚕️ Psychologue / Thérapeute'; } },
@@ -51,7 +59,7 @@ export async function loadContext() {
   // Un téléphone déjà installé garde son profil dans IndexedDB ; un téléphone neuf reste
   // neutre (NEUTRAL) jusqu'à l'assistant d'accueil ou « Progrès ➜ Profil ».
   Object.assign(profile, (await db.getSetting('profile')) || {});
-  try { await loadLotASettings(profile); } catch { /* réglages lot A : valeurs par défaut */ }
+  try { await loadLotASettings(profile); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglages_lot_a_valeurs_par_defaut', { module: 'modules/aba.js', sev: 'warn' }); }
 }
 export const saveClinic = () => db.setSetting('clinic', { ...clinic });
 export const saveProfile = (values) => { Object.assign(profile, values); syncLotAFromProfile(profile); return db.setSetting('profile', { ...profile }); };

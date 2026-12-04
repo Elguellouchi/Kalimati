@@ -1,3 +1,10 @@
+// word-of-week.js — Mot de la semaine (L7-01 à L7-09).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : cleanSheet, parseContent, visibleSheets, pickSheet, nextSheet, weekBounds, countWeek, weekSummary, videoProblemForWeek, CONTENT_URL…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-word-of-week.mjs + tools/e2e/word-of-week.spec.mjs.
 // Lot 7 — Mot de la semaine (L7-01 à L7-09).
 // Ce module ne touche ni au DOM ni à la base : il nettoie le contenu, choisit la fiche,
 // compte les mots du journal et prépare les réponses parent. Il est testé par

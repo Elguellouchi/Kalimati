@@ -1,10 +1,18 @@
 // 🔒 Réglage parent « Socle Clinique / Mode équipe » et retour au silence réseau.
+// team-mode.js — réglage parent « Socle Clinique strict / Mode équipe » et retour au silence réseau.
+// v10.62 : les catchs vides du mode clinique sont journalisés (JS_RUNTIME).
+// Dépendances : ../db.js, ./util.js, ./network-policy.js, ./online-bank.js, ../speech.js, ./cloud-sync.js, ./error-log.js.
+// API exportée : applyStrictClinicalMode, networkModeBox.
+// État partagé : aucun.
+// Journal erreurs : JS_RUNTIME.
+// Tests : tools/test-clinical-mode.mjs.
 import * as db from '../db.js';
 import { h } from './util.js';
 import { isTeamMode, setTeamMode } from './network-policy.js';
 import { setOnlineLookupAllowed } from './online-bank.js';
 import { setCloudSpeechAllowed, SPEECH_SETTING_KEY } from '../speech.js';
 import { saveCloudSyncConfig, COHORT_OPTIN_KEY } from './cloud-sync.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Repasse toutes les fonctions réseau à l'arrêt. Le mode clinique reste le défaut.
 export async function applyStrictClinicalMode() {
@@ -14,10 +22,10 @@ export async function applyStrictClinicalMode() {
   try {
     await db.setSetting(SPEECH_SETTING_KEY, false);
     await db.setSetting(COHORT_OPTIN_KEY, false);
-  } catch {}
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'strict_clinical_save_failed', { module: 'team-mode.js:applyStrictClinicalMode', sev: 'error' }); }
   try {
     await saveCloudSyncConfig({ autoSyncWifi: false });
-  } catch {}
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'strict_clinical_sync_failed', { module: 'team-mode.js:applyStrictClinicalMode', sev: 'error' }); }
 }
 
 export function networkModeBox() {

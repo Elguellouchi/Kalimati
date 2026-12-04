@@ -1,3 +1,10 @@
+// ortho-path.js — La voix (ou le souffle) de l'enfant gonfle un ballon à l'écran.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, media.js, ortho-path-data.js, error-log.js.
+// API exportée : orthoPathWorkshop, PATH_STEPS, cleanPath, isOpen, nextBalloon.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : tools/test-ortho-path.mjs.
 // v10.38 (pépites « Parcours gamifié » Maharat Tifl et « Feedback gamifié » Stug) :
 // un chemin en 5 étapes, du souffle aux mots : 1 souffle, 2 voix longue, 3 voyelles, 4 syllabes, 5 petits mots.
 // La voix (ou le souffle) de l'enfant gonfle un ballon à l'écran. Le micro sert seulement à mesurer le volume
@@ -9,6 +16,7 @@ import { speak, stopSpeaking } from '../speech.js';
 import { playClap, startListening } from '../media.js';
 
 import { PATH_SETTING_KEY, WINS_TO_OPEN, PATH_STEPS, cleanPath, isOpen, nextBalloon } from './ortho-path-data.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export { PATH_STEPS, cleanPath, isOpen, nextBalloon };
 
@@ -19,11 +27,11 @@ export function orthoPathWorkshop(ctx) {
   const root = h('div', { class: 'stack ortho-path' });
   const stopListeningNow = async () => {
     cancelAnimationFrame(raf);
-    if (stopMic) { const s = stopMic; stopMic = null; try { await s(); } catch { /* micro déjà fermé */ } }
+    if (stopMic) { const s = stopMic; stopMic = null; try { await s(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_micro_deja_ferme', { module: 'modules/ortho-path.js', sev: 'warn' }); } }
   };
   ctx.onCleanup(() => { stopListeningNow(); stopSpeaking(); });
 
-  const save = () => db.setSetting(PATH_SETTING_KEY, path).catch((err) => console.error('[Kalimati] parcours non enregistré', err));
+  const save = () => db.setSetting(PATH_SETTING_KEY, path).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'ortho_path_save_failed', { module: 'ortho-path.js:save', sev: 'warn' }));
 
   function draw() {
     const step = PATH_STEPS[stepIndex];
@@ -74,7 +82,7 @@ export function orthoPathWorkshop(ctx) {
       try {
         const { logOrtho } = await import('./ex-ortho.js');
         await logOrtho({ protocol: 'path', target: `${step.id}:${target[0]}`, result: ok ? 'exact' : 'fail', step: stepIndex + 1 });
-      } catch { /* journal facultatif */ }
+      } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_journal_facultatif', { module: 'modules/ortho-path.js', sev: 'warn' }); }
       targetIndex += 1; size = 0;
       const opened = ok && stepIndex + 1 < PATH_STEPS.length && (path.wins[step.id] === WINS_TO_OPEN);
       draw();

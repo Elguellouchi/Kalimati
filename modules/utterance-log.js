@@ -1,5 +1,16 @@
+// utterance-log.js — journal local des mots dits : validation, file d'attente, écriture différée et purge.
+// v10.62 : les catchs du diagnostic local sont journalisés à la demande (JS_RUNTIME).
+// Dépendances : ../db.js, ./measure-session.js (et ./error-log.js importé à la demande).
+// API exportée : localDay, retentionCutoff, validateUtteranceLogEntry, buildUtteranceEntry, createUtteranceLogController, initUtteranceLog, recordUtterance, flushUtteranceLogs, setUtteranceJournalEnabled, getUtteranceJournalEnabled, clearUtteranceLogs, purgeExpiredUtteranceLogs.
+// État partagé : aucun (réglage « utteranceJournalEnabled » en base).
+// Journal erreurs : JS_RUNTIME.
+// Tests : tools/test-utterance-log.mjs, tools/test-backup-utterance-log.mjs, tools/e2e/utterance-log.spec.mjs.
 import * as db from '../db.js';
 import { isMeasureSessionId, getActiveMeasureSessionId } from './measure-session.js';
+// Journal chargé à la demande : backup.js importe ce module dans Node (sans DOM).
+const journal = (detail) => import('./error-log.js')
+  .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/utterance-log.js', sev: 'warn' }))
+  .catch(() => {});
 
 const SETTING_KEY = 'utteranceJournalEnabled';
 const FLUSH_MS = 5000;
@@ -98,7 +109,7 @@ export function createUtteranceLogController(options = {}) {
   let clearPromise = null;
 
   const diagnostic = (type) => {
-    try { onDiagnostic(type); } catch { /* le diagnostic local ne doit pas casser la parole */ }
+    try { onDiagnostic(type); } catch { journal('caught_le_diagnostic_local_ne_doit_pas_casser_l'); }
   };
   const clearFlushTimer = () => {
     if (timer !== null) clearTimer(timer);
@@ -206,7 +217,7 @@ async function reportDiagnostic(type) {
   try {
     const { logDiagnostic } = await import('./error-log.js');
     logDiagnostic(type, 'journal_local');
-  } catch { /* le diagnostic local ne doit pas casser la parole */ }
+  } catch { journal('caught_le_diagnostic_local_ne_doit_pas_casser_l'); }
 }
 
 export async function initUtteranceLog() {

@@ -1,3 +1,10 @@
+// ex-coop.js — Section A : coopération et renforçateurs (sablier visuel, préférences, D'abord / Ensuite).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, aba.js, timer.js, widgets.js, progress.js, content.js…
+// API exportée : EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Section A : coopération et renforçateurs (sablier visuel, préférences, D'abord / Ensuite).
 import * as db from '../db.js';
 import { h, btn } from './util.js';

@@ -1,4 +1,11 @@
 // Petits outils partagés par tous les modules (aucune dépendance externe).
+// util.js — petits outils partagés : création d'éléments (h, btn), SVG sûr, dates, tirage aléatoire.
+// v10.62 : svgNode et htmlFragment ajoutés, la propriété innerHTML retirée de h().
+// Dépendances : aucune.
+// API exportée : h, svgNode, htmlFragment, mirrorArrows, btn, shuffle, sample, pick, sleep, uid, dayKey, weekKey, addDays, percent, isNewer, escapeHtml, formatTime.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-cloud-lexique.mjs, tools/test-lot2-langues.mjs, tools/test-sync-merge.mjs, tools/test-lot-a.mjs (imports directs).
 
 // v9.7 : garde-fou. append / replaceChildren du navigateur écrivent « null » à l'écran
 // quand on leur passe un élément absent. On ignore donc null, undefined et false partout.
@@ -36,12 +43,41 @@ export function h(tag, props = {}, ...children) {
     }
     else if (key === 'dataset') Object.assign(node.dataset, value);
     else if (key.startsWith('on') && typeof value === 'function') node[key] = value;
-    else if (key === 'html') node.innerHTML = value;
     else if (value === true) node.setAttribute(key, '');
     else node.setAttribute(key, String(value));
   }
   appendChildren(node, children);
   return node;
+}
+
+// Analyse un SVG fabriqué par l'application (icônes, courbes) sans injection de balises.
+// Les balises actives et les attributs d'événement sont retirés par sécurité.
+const INERT_TAGS = new Set(['script', 'foreignobject', 'iframe', 'object', 'embed', 'link', 'meta', 'base']);
+function sanitizeNode(root) {
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    if (INERT_TAGS.has(el.nodeName.toLowerCase())) { el.remove(); continue; }
+    for (const attr of [...el.attributes]) {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith('on') || /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
+    }
+  }
+  return root;
+}
+
+export function svgNode(markup) {
+  const doc = new DOMParser().parseFromString(String(markup || ''), 'image/svg+xml');
+  if (doc.querySelector('parsererror') || !doc.documentElement || doc.documentElement.nodeName.toLowerCase() !== 'svg') {
+    return document.createDocumentFragment();
+  }
+  return sanitizeNode(document.importNode(doc.documentElement, true));
+}
+
+// Analyse un fragment HTML fabriqué par l'application (modèle de l'éditeur), sans injection de balises.
+export function htmlFragment(markup) {
+  const doc = new DOMParser().parseFromString(String(markup || ''), 'text/html');
+  const fragment = document.createDocumentFragment();
+  for (const node of [...doc.body.children]) fragment.append(sanitizeNode(node));
+  return fragment;
 }
 
 function appendChildren(node, children) {

@@ -1,0 +1,62 @@
+// parent-lock.js — cadenas du mode parent : appui long de 3 secondes pour ouvrir, toucher pour refermer.
+// v10.62 : extrait de app.js pour garder le chef d'orchestre sous 600 lignes (LCode-01/LCode-03).
+// Dépendances : db.js, storage-persist.js, ui-icons.js, util.js, error-log.js.
+// API exportée : createParentLock.
+// État partagé : state.parent (lu et écrit).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : outils e2e du mode parent (tools/e2e/).
+import * as db from '../db.js';
+import { h, svgNode } from './util.js';
+import { uiIcon } from './ui-icons.js';
+import { requestPersistentStorage } from './storage-persist.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+const HOLD_TO_UNLOCK_MS = 3000;
+const RELOCK_GUARD_MS = 1500; // v10.4 : pas de reverrouillage accidentel juste après l'ouverture
+
+export function createParentLock({ state, renderAll }) {
+  function setupLock() {
+    const lock = document.getElementById('lock');
+    lock.replaceChildren(
+      h('span', { class: 'lock-off' }, svgNode(uiIcon('lock', 26))),
+      h('span', { class: 'lock-on' }, svgNode(uiIcon('unlock', 26))),
+    );
+    lock.style.touchAction = 'none'; // v10.4 : un léger glissement du doigt n'annule plus l'appui sur iPhone
+    let timer = null;
+    let unlockedAt = 0;
+    const cancel = () => { clearTimeout(timer); timer = null; lock.classList.remove('holding'); };
+    // Lot 1 (L1-01) : au premier déverrouillage, demander au téléphone de garder les cartes pour de bon.
+    const unlockParent = () => {
+      state.parent = true;
+      renderAll();
+      db.getSetting('storagePersisted')
+        .then((saved) => { if (saved === null || saved === undefined) return requestPersistentStorage(); })
+        .catch(() => {});
+    };
+    const holdToUnlock = () => { cancel(); unlockedAt = Date.now(); unlockParent(); };
+    lock.addEventListener('pointerdown', (e) => {
+      if (state.parent) return;
+      try { lock.setPointerCapture(e.pointerId); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ancien_navigateur', { module: 'parent-lock.js', sev: 'warn' }); }
+      lock.classList.add('holding');
+      timer = setTimeout(holdToUnlock, HOLD_TO_UNLOCK_MS);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => lock.addEventListener(type, cancel));
+    // v10.5 (A05) : au clavier, garder Entrée ou Espace enfoncé 3 secondes.
+    lock.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !state.parent && !timer) {
+        e.preventDefault();
+        lock.classList.add('holding');
+        timer = setTimeout(holdToUnlock, HOLD_TO_UNLOCK_MS);
+      }
+    });
+    lock.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') cancel(); });
+    lock.addEventListener('blur', cancel);
+    lock.addEventListener('click', () => {
+      if (Date.now() - unlockedAt < RELOCK_GUARD_MS) return;
+      if (state.parent) { state.parent = false; renderAll(); }
+    });
+    lock.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  return { setupLock };
+}

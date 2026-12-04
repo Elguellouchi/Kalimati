@@ -1,3 +1,10 @@
+// ex-hygiene.js — Couvre dans le détail : Brossage des dents (8 étapes + 4 quadrants), Lavage des mains (7 étapes OMS + 20s bulles),.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, media.js, aba.js, widgets.js, drag.js, levels.js, visuals.js…
+// API exportée : hygieneRoutineView, hygieneHubScreen, HYGIENE_ROUTINES, getHygieneRoutine.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // 🫧 Pôle Hygiène & Soins du corps (Analyse de tâches ABA / Ergothérapie TSA).
 // Couvre dans le détail : Brossage des dents (8 étapes + 4 quadrants), Lavage des mains (7 étapes OMS + 20s bulles),
 // Lavage du visage (6 étapes), Douche complète (10 étapes), Shampoing & Cheveux (8 étapes),
@@ -257,21 +264,21 @@ function nailCounterWidget(lang) {
   const done = new Set();
   const grid = h('div', { class: 'order-slots' });
   const msg = h('p', { class: 'note' }, 'Touche chaque doigt dès que son ongle est coupé calmement :');
-  const draw = () => {
-    grid.replaceChildren(...Array.from({ length: 10 }, (_, i) => {
-      const n = i + 1;
-      const isOn = done.has(n);
-      return h('button', {
-        type: 'button',
-        class: `order-slot${isOn ? ' on' : ''}`,
-        onclick: () => {
-          if (isOn) done.delete(n); else { done.add(n); playBeep(); speak(String(n), { lang: arabicVoice(lang) ? 'ar' : 'fr' }); }
-          if (done.size === 10) { playClap(); speak(arabicVoice(lang) ? 'برافو، سالينا العشرة كاملين!' : 'Bravo, les 10 ongles sont coupés !'); }
-          draw();
-        },
-      }, isOn ? '⭐' : `${mode === 'mains' ? '🖐️' : '🦶'} ${n}`);
-    }));
+  const toggleNail = (n, isOn) => {
+    if (isOn) done.delete(n); else { done.add(n); playBeep(); speak(String(n), { lang: arabicVoice(lang) ? 'ar' : 'fr' }); }
+    if (done.size === 10) { playClap(); speak(arabicVoice(lang) ? 'برافو، سالينا العشرة كاملين!' : 'Bravo, les 10 ongles sont coupés !'); }
+    draw();
   };
+  const nailButton = (n) => {
+    const isOn = done.has(n);
+    const item = h('button', { type: 'button', class: `order-slot${isOn ? ' on' : ''}` },
+      isOn ? '⭐' : `${mode === 'mains' ? '🖐️' : '🦶'} ${n}`);
+    item.onclick = () => toggleNail(n, isOn);
+    return item;
+  };
+  function draw() {
+    grid.replaceChildren(...Array.from({ length: 10 }, (_, i) => nailButton(i + 1)));
+  }
   draw();
   return h('div', { class: 'card-box stack' },
     h('div', { class: 'row between' },

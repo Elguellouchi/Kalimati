@@ -1,3 +1,10 @@
+// eye-and-packs.js — 100 % local-first, 0 $ de serveur, aucune image de la caméra ne quitte jamais l'appareil.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, arasaac.js, error-log.js.
+// API exportée : loadEyeTracking, startHeadTrackingCamera, stopHeadTrackingCamera, installThematicPack, eyeTrackingAndPacksBox, IS_IOS, THEMATIC_PACKS.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.SYNC_PACK.
+// Tests : couvert par les e2e généraux.
 // 👁️ Palier 3 (Suivi Oculaire Dwell Tap iOS 18+ & Suivi de Tête Caméra locale)
 // + 📦 Palier 1B (Explorateur de Packs Thématiques à la demande : +80 cartes bilingues FR/Darija + 10 000 pictogrammes ARASAAC).
 // 100 % local-first, 0 $ de serveur, aucune image de la caméra ne quitte jamais l'appareil.

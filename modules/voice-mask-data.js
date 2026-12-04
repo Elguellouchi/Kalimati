@@ -1,3 +1,10 @@
+// voice-mask-data.js — Le masque ouvre la bouche et grandit quand l'enfant fait du bruit avec sa voix.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : smoothMouth, countBursts, MASKS, maskPose.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.39 (pépite « Masques animés par la voix ») : logique sans écran, testable.
 // Le masque ouvre la bouche et grandit quand l'enfant fait du bruit avec sa voix.
 

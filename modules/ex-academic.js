@@ -1,3 +1,10 @@
+// ex-academic.js — Sections Q, R, T : lettres, sons, syllabes aimantées, dénombrement, chiffres, prénom et épellation.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, aba.js, widgets.js, drag.js, ex-visual.js, ex-writing.js, content.js.
+// API exportée : EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Sections Q, R, T : lettres, sons, syllabes aimantées, dénombrement, chiffres, prénom et épellation.
 import { h, btn, pick, sample, shuffle, sleep } from './util.js';
 import { speak } from '../speech.js';

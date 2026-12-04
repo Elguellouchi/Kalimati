@@ -1,3 +1,10 @@
+// child-profiles.js — Chaque enfant a sa propre mémoire (sa propre base IndexedDB) : cartes, photos, voix, essais, réglages,.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : voice-cache.js.
+// API exportée : cleanChildren, listChildren, activeChildId, setActiveChild, addChild, renameChild, removeChild, recoverChildren, MAIN_ID, dbNameFor…
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // v10.36 (pépite « Profils multiples sans abonnement », Otsimo) : plusieurs enfants sur le même téléphone.
 // Chaque enfant a sa propre mémoire (sa propre base IndexedDB) : cartes, photos, voix, essais, réglages,
 // sauvegarde et synchro. Rien n'est mélangé. Le premier enfant garde la base d'origine (« kalimati »),
@@ -6,6 +13,10 @@
 
 import './storage.js';
 import { voiceCachePrefix } from './voice-cache.js';
+// Journal chargé à la demande : error-log.js importe db.js, qui importe ce module (cycle au chargement).
+const journal = (detail) => import('./error-log.js')
+  .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/child-profiles.js', sev: 'warn' }))
+  .catch(() => {});
 
 export const MAIN_ID = 'main';
 const ACTIVE_KEY = 'kalimati-active-child';
@@ -41,7 +52,7 @@ export function listChildren() {
 }
 function saveChildren(list) {
   const s = store();
-  try { if (s) s.setItem(LIST_KEY, JSON.stringify(cleanChildren(list))); } catch { /* navigation privée */ }
+  try { if (s) s.setItem(LIST_KEY, JSON.stringify(cleanChildren(list))); } catch { journal('caught_navigation_privee'); }
 }
 
 export function activeChildId() {
@@ -78,7 +89,7 @@ export function removeChild(id) {
   // v10.42 (Lot 4.3) : ses voix enregistrées (armoires « …:<enfant> ») partent avec lui.
   try {
     if (globalThis.caches) caches.keys().then((names) => names.filter((n) => n.startsWith(VOICE_PREFIX()) && n.endsWith(`:${id}`)).forEach((n) => caches.delete(n))).catch(() => {});
-  } catch { /* pas d'armoire à voix */ }
+  } catch { journal('caught_pas_d_armoire_a_voix'); }
   return new Promise((resolve) => {
     try {
       const req = indexedDB.deleteDatabase(dbNameFor(id));

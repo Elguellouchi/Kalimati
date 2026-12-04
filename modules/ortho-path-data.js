@@ -1,3 +1,10 @@
+// ortho-path-data.js — Données et calculs du parcours souffle → mots, sans écran.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : cleanPath, nextBalloon, PATH_SETTING_KEY, WINS_TO_OPEN, PATH_STEPS, isOpen.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.38 : données et calculs du parcours souffle → mots (sans écran : testés par tools/test-ortho-path.mjs).
 export const PATH_SETTING_KEY = 'orthoPath';
 export const WINS_TO_OPEN = 3;

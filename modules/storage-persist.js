@@ -1,6 +1,13 @@
 // Lot 1 (L1-01) : demander au téléphone de ne pas effacer tout seul les cartes de l'enfant.
 // Certains systèmes (iPhone, Android) vident la mémoire d'un site peu utilisé quand le téléphone manque de place.
 // La fonction persist() du navigateur demande à garder ce stockage. Rien ne part sur internet.
+// storage-persist.js — demande au téléphone de garder le stockage de l'appli et retient la réponse du parent.
+// v10.62 : l'échec d'écriture du drapeau est journalisé (STORAGE_QUOTA).
+// Dépendances : ../db.js, ./error-log.js.
+// API exportée : STORAGE_PERSISTED_KEY, requestPersistentStorage, getStoragePersistedStatus.
+// État partagé : aucun.
+// Journal erreurs : STORAGE_QUOTA.
+// Tests : tools/test-storage-persist.mjs.
 import * as db from '../db.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
 
@@ -14,6 +21,7 @@ async function remember(value) {
     await db.setSetting(STORAGE_PERSISTED_KEY, value);
   } catch {
     // Le réglage n'a pas pu être écrit (mémoire bloquée) : l'affichage reste possible avec la valeur en main.
+    logDiagnostic(LOG_TYPES.STORAGE_QUOTA, 'storage_flag_save_failed', { module: 'storage-persist.js', sev: 'warn' });
   }
 }
 

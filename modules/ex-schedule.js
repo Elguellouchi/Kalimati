@@ -1,3 +1,10 @@
+// ex-schedule.js — Planning visuel de l'enfant, « Ma routine quotidienne » (fidèle à son tableau plastifié MATIN / SOIR).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, media.js, aba.js, visuals.js, widgets.js, timer.js…
+// API exportée : scheduleView, DEFAULT_ROUTINES, COPING_CHOICES.
+// État partagé : state.routines, state.prefs, state.overrides, state.surprise, state.logs.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v6 : Planning visuel de l'enfant, « Ma routine quotidienne » (fidèle à son tableau plastifié MATIN / SOIR).
 // Modes enfant : « Pas à pas » (ronds à cocher) et « Maintenant / Ensuite » (une étape à la fois + sablier).
 // Mode parent : éditeur des étapes (ordre, durée, masquer, supprimer, photo, voix FR / Darija), changement surprise,

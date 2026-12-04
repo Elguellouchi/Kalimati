@@ -1,3 +1,10 @@
+// utterance-journal.js — écran « Mots dits » : comptes, listes de mots, graphique des semaines et exports.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ../db.js, ./util.js, ./utterance-stats.js, ./utterance-log.js, ./measure-session.js, ./theme-history.js, ./intl-format.js.
+// API exportée : utteranceJournalSummaryCard, utteranceJournalScreen.
+// État partagé : nav.state.lang et nav.state.parent (lecture seule).
+// Journal erreurs : aucun.
+// Tests : tools/e2e/utterance-log.spec.mjs, tools/test-theme.mjs, tools/e2e/theme-doux.spec.mjs.
 import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { buildUtteranceCsv, calculateUtteranceStats, utteranceExportRows } from './utterance-stats.js';

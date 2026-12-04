@@ -1,3 +1,10 @@
+// caregiver-tips.js — Le conseil dépend seulement de réglages simples (tableau express créé ?.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : tipOfDay, TIP_COUNT.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.35 (pépite « Boussole pour l'aidant », Caregiver Compass) : un seul conseil par jour pour l'adulte.
 // Le conseil dépend seulement de réglages simples (tableau express créé ? scène créée ?) et du jour :
 // aucune phrase de l'enfant n'est lue ni analysée, rien ne part sur internet.

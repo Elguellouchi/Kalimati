@@ -1,3 +1,10 @@
+// ex-autonomy.js — Sections U à Z : habillage, repas en famille, hygiène, toilettes, motricité globale et fine.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, media.js, aba.js, widgets.js, drag.js, levels.js…
+// API exportée : logToilet, mealTitle, toiletReminder, EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Sections U à Z : habillage, repas en famille, hygiène, toilettes, motricité globale et fine.
 import * as db from '../db.js';
 import { h, btn, sleep, formatTime, shuffle } from './util.js';
@@ -232,8 +239,9 @@ function flamingo() {
 // Z.2 : « Atelier découpage » — bandes à imprimer.
 function printStrips() {
   const area = document.getElementById('print-area');
-  area.innerHTML = `<div class="print-sheet"><h1>Atelier découpage d'${firstName()}</h1>
-    ${Array.from({ length: 5 }, () => '<div class="cut-strip"><span class="cut-start">✂️</span><div class="cut-line"></div><span class="cut-end">⭐</span></div>').join('')}</div>`;
+  const strips = Array.from({ length: 5 }, () => h('div', { class: 'cut-strip' },
+    h('span', { class: 'cut-start' }, '✂️'), h('div', { class: 'cut-line' }), h('span', { class: 'cut-end' }, '⭐')));
+  area.replaceChildren(h('div', { class: 'print-sheet' }, h('h1', {}, `Atelier découpage d'${firstName()}`), ...strips));
   window.print();
 }
 

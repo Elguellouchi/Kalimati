@@ -1,3 +1,10 @@
+// ex-writing.js — Section S (+ copie de T.2) : atelier d'écriture sur <canvas> à 3 niveaux et calcul de précision du tracé.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, aba.js, widgets.js, trace-sound.js.
+// API exportée : traceScore, writingPad, workshop, copyCanvas, SHAPES, LOWER_LETTERS, EXERCISES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Section S (+ copie de T.2) : atelier d'écriture sur <canvas> à 3 niveaux et calcul de précision du tracé.
 // Niveau 1 : rail guidé avec flèches · Niveau 2 : pointillés · Niveau 3 : points repères seuls.
 import { h, btn } from './util.js';

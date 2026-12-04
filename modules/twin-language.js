@@ -3,6 +3,13 @@
 // mots sur la même carte et bascule de l'une à l'autre en un seul toucher.
 // Règle clinique : les cartes ne bougent JAMAIS. Le plan moteur (gridRow/gridCol) ne dépend que de l'id
 // de la carte, donc changer de langue ne déplace rien — c'est tout l'intérêt du code-switching précoce.
+// twin-language.js — binôme de deux langues (maison / école) avec bascule en un toucher, sans bouger les cartes.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ./languages.js, ../db.js.
+// API exportée : TWIN_SETTING_KEY, normalizeTwin, twinEnabled, twinPair, twinOf, twinSwap, suggestPartner, loadTwin, saveTwin.
+// État partagé : aucun (lit et écrit le réglage « twinLang »).
+// Journal erreurs : aucun.
+// Tests : tools/test-pepites.mjs (lecture de source).
 import { langInfo } from './languages.js';
 import * as db from '../db.js';
 

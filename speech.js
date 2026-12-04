@@ -9,6 +9,7 @@ import { amazighVoiceFor, parentAmazighVoice, packAmazighVoice } from './modules
 import { logDiagnostic, LOG_TYPES } from './modules/error-log.js';
 import { markAudioStart, recordAudioPlaying } from './modules/startup-timing.js';
 import { isTeamMode } from './modules/network-policy.js';
+import { fetchWithTimeout } from './modules/net-fetch.js';
 
 const RATE = 0.85;
 // Sur Android (Chrome), une phrase lancée juste après cancel() est perdue : on attend un court instant.
@@ -164,7 +165,7 @@ export function recordingFor(card, lang) {
 let defaultVoices = { fr: {}, dr: {} };
 export async function loadDefaultVoices() {
   try {
-    const response = await fetch('./voix/index.json');
+    const response = await fetchWithTimeout('./voix/index.json');
     if (response.ok) defaultVoices = { fr: {}, dr: {}, ...(await response.json()) };
   } catch { /* pas de voix par défaut : on garde la voix du téléphone */ }
 }
@@ -312,12 +313,12 @@ export const speakSequence = (cards, lang, onHighlight) => sayCards(cards.map((c
 let preferredVoices = { fr: '', ar: '' };
 export function setPreferredVoice(lang, name) {
   preferredVoices[lang === 'dr' ? 'ar' : lang] = name || '';
-  try { globalThis.KalimatiStorage.setItem('kalimati_voices', JSON.stringify(preferredVoices)); } catch {}
+  try { globalThis.KalimatiStorage.setItem('kalimati_voices', JSON.stringify(preferredVoices)); } catch { /* préférence non gardée : la voix par défaut reste utilisée */ }
 }
 try {
   const saved = JSON.parse(globalThis.KalimatiStorage.getItem('kalimati_voices') || '{}');
   if (saved && typeof saved === 'object') preferredVoices = { ...preferredVoices, ...saved };
-} catch {}
+} catch { /* préférence illisible : la voix par défaut reste utilisée */ }
 
 export function availableVoices(lang = 'fr') {
   const target = lang === 'dr' ? 'ar' : lang;
@@ -360,7 +361,7 @@ export function recognizeSpeech({ expected = '', lang = 'fr', timeoutMs = 4500 }
       if (done) return;
       done = true;
       clearTimeout(timer);
-      try { rec.stop(); } catch {}
+      try { rec.stop(); } catch { /* micro déjà arrêté */ }
       resolve({ supported: true, heard, transcript: best, match: matched });
     };
     const timer = setTimeout(() => finish(Boolean(best)), timeoutMs);

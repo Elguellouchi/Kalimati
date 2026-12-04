@@ -1,3 +1,10 @@
+// backup-reminder.js — Lot 1 / Tâche 2 (L1-03) : rappel de sauvegarde, uniquement en mode parent.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js.
+// API exportée : backupAgeDays, backupReminderNeeded, backupReminderElement, BACKUP_REMIND_DAYS.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Lot 1 / Tâche 2 (L1-03) : rappel de sauvegarde, uniquement en mode parent.
 // Logique pure et sans dépendance lourde : testable sous Node avec un faux DOM.
 import { h, btn } from './util.js';

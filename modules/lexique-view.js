@@ -1,3 +1,11 @@
+// lexique-view.js — écran adulte « Lexique relu » : applique le lexique aux cartes, règle la relecture obligatoire et la teinte des émojis.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ../db.js, ./util.js, ./lexique-rules.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
+// API exportée : lexiconBadge, lexiqueScreen.
+// État partagé : nav.state.lang, nav.state.cols, nav.state.cards (écrit), nav.state.onlyReviewed (écrit), nav.state.emojiSkinTone (écrit).
+// Journal erreurs : aucun.
+// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-theme.mjs.
+
 import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { LEXIQUE, allCategories, planLexiqueApplication, computeLexiqueStats } from './lexique-rules.js';
@@ -27,6 +35,54 @@ function categoryLabel(id, lang = 'fr') {
   return category ? `${category.emoji || ''} ${categoryName(category, lang)}`.trim() : id;
 }
 
+// Résumé du plan d'application, affiché dans le panneau de statut.
+function applyReportNodes(plan) {
+  return [
+    h('p', {}, `Total : ${plan.report.total} · Ajouts : ${plan.report.additions} · Mises à jour : ${plan.report.updates} · Conflits : ${plan.report.conflicts}`),
+    h('p', {}, `Déplacements : ${plan.report.moved} · Textes personnalisés conservés : ${plan.report.customizedPreserved} · Sans changement : ${plan.report.unchanged}`),
+    plan.changed.length ? h('p', {}, `${plan.changed.length} carte${plan.changed.length > 1 ? 's' : ''} enregistrée${plan.changed.length > 1 ? 's' : ''} dans une seule transaction.`) : h('p', {}, 'Aucune modification.'),
+    plan.conflicts.length ? h('ul', {}, plan.conflicts.map((conflict) => h('li', {}, `${conflict.wordId} : ${conflict.reason}`))) : null,
+  ];
+}
+
+function wordsList(orderedWords) {
+  return h('div', { class: 'lexique-words' }, orderedWords.length
+    ? orderedWords.map((word) => h('div', { class: 'lexique-word' },
+      h('strong', {}, word.fr), h('span', {}, word.drLat), h('span', { dir: 'rtl' }, word.drAr),
+      h('span', {}, `Palier ${word.palier}`), h('span', {}, categoryLabel(word.categorie)), lexiconBadge({ lexicon: { status: word.status } })))
+    : h('p', { class: 'note' }, 'Aucun mot dans le lexique embarqué.'));
+}
+
+// Choix de la teinte des émojis de personnes (réglage local, sans toucher aux cartes).
+function toneChoicesFor(nav, selectedTone, toneStatus) {
+  const choices = SKIN_TONES.map((tone) => h('label', { class: 'check' },
+    h('input', {
+      type: 'radio',
+      name: 'emoji-skin-tone',
+      value: tone,
+      checked: tone === selectedTone,
+      onchange: async (event) => {
+        const input = event.currentTarget;
+        const previous = nav.state.emojiSkinTone;
+        choices.forEach((choice) => { choice.querySelector('input').disabled = true; });
+        try {
+          await db.setSetting('emojiSkinTone', tone);
+          nav.state.emojiSkinTone = tone;
+          setEmojiSkinTone(tone);
+          nav.renderAllTalk();
+          toneStatus.textContent = 'Teinte enregistrée. Les photos, les voix et les places ne changent pas.';
+        } catch (error) {
+          input.checked = tone === previous;
+          choices.forEach((choice) => { choice.querySelector('input').checked = choice.querySelector('input').value === previous; });
+          toneStatus.textContent = `La teinte n’a pas pu être enregistrée : ${String(error?.message || error)}`;
+        } finally {
+          choices.forEach((choice) => { choice.querySelector('input').disabled = false; });
+        }
+      },
+    }), ` ${SKIN_TONE_LABELS[tone]}`));
+  return choices;
+}
+
 export function lexiqueScreen(nav, self) {
   const lang = nav?.state?.lang || 'fr';
   const shell = h('section', { id: 'lexique', class: 'card-box lexique-box' }, h('h3', {}, '📖 Lexique relu'));
@@ -48,12 +104,7 @@ export function lexiqueScreen(nav, self) {
         nav.state.cards = cards.map((card) => plan.changed.find((changed) => changed.id === card.id) || card).concat(plan.changed.filter((changed) => !cards.some((card) => card.id === changed.id)));
         await db.setSetting('layoutFingerprint', await layoutFingerprint(nav.state.cards));
       }
-      report.replaceChildren(
-        h('p', {}, `Total : ${plan.report.total} · Ajouts : ${plan.report.additions} · Mises à jour : ${plan.report.updates} · Conflits : ${plan.report.conflicts}`),
-        h('p', {}, `Déplacements : ${plan.report.moved} · Textes personnalisés conservés : ${plan.report.customizedPreserved} · Sans changement : ${plan.report.unchanged}`),
-        plan.changed.length ? h('p', {}, `${plan.changed.length} carte${plan.changed.length > 1 ? 's' : ''} enregistrée${plan.changed.length > 1 ? 's' : ''} dans une seule transaction.`) : h('p', {}, 'Aucune modification.'),
-        plan.conflicts.length ? h('ul', {}, plan.conflicts.map((conflict) => h('li', {}, `${conflict.wordId} : ${conflict.reason}`))) : null,
-      );
+      report.replaceChildren(...applyReportNodes(plan));
       paintPlan(plan, nav.state.cards);
       status.textContent = 'Application terminée.';
       nav.renderAllTalk();
@@ -74,11 +125,7 @@ export function lexiqueScreen(nav, self) {
     );
   };
   const orderedWords = sortByLocale(LEXIQUE.words, lang, (word) => word.fr);
-  const words = h('div', { class: 'lexique-words' }, LEXIQUE.words.length
-    ? orderedWords.map((word) => h('div', { class: 'lexique-word' },
-      h('strong', {}, word.fr), h('span', {}, word.drLat), h('span', { dir: 'rtl' }, word.drAr),
-      h('span', {}, `Palier ${word.palier}`), h('span', {}, categoryLabel(word.categorie)), lexiconBadge({ lexicon: { status: word.status } })))
-    : h('p', { class: 'note' }, 'Aucun mot dans le lexique embarqué.'));
+  const words = wordsList(orderedWords);
   reviewToggle.checked = nav.state.onlyReviewed;
   reviewToggle.onchange = async () => {
     reviewToggle.disabled = true;
@@ -96,31 +143,7 @@ export function lexiqueScreen(nav, self) {
   };
   const selectedTone = SKIN_TONES.includes(nav.state.emojiSkinTone) ? nav.state.emojiSkinTone : 'default';
   const toneStatus = h('p', { class: 'note', role: 'status' });
-  const toneChoices = SKIN_TONES.map((tone) => h('label', { class: 'check' },
-    h('input', {
-      type: 'radio',
-      name: 'emoji-skin-tone',
-      value: tone,
-      checked: tone === selectedTone,
-      onchange: async (event) => {
-        const input = event.currentTarget;
-        const previous = nav.state.emojiSkinTone;
-        toneChoices.forEach((choice) => { choice.querySelector('input').disabled = true; });
-        try {
-          await db.setSetting('emojiSkinTone', tone);
-          nav.state.emojiSkinTone = tone;
-          setEmojiSkinTone(tone);
-          nav.renderAllTalk();
-          toneStatus.textContent = 'Teinte enregistrée. Les photos, les voix et les places ne changent pas.';
-        } catch (error) {
-          input.checked = tone === previous;
-          toneChoices.forEach((choice) => { choice.querySelector('input').checked = choice.querySelector('input').value === previous; });
-          toneStatus.textContent = `La teinte n’a pas pu être enregistrée : ${String(error?.message || error)}`;
-        } finally {
-          toneChoices.forEach((choice) => { choice.querySelector('input').disabled = false; });
-        }
-      },
-    }), ` ${SKIN_TONE_LABELS[tone]}`));
+  const toneChoices = toneChoicesFor(nav, selectedTone, toneStatus);
   shell.append(
     revision,
     h('h4', {}, 'Mots et relecture'),

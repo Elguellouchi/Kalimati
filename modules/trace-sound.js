@@ -1,8 +1,16 @@
 // v10.38 (pépite « Tracé multisensoriel », Starfall) : pendant le tracé au doigt, un son doux et continu
 // suit le doigt (plus aigu en haut, plus grave en bas), et le son de la lettre est dit quand le doigt
 // entre dans une lettre. Volume faible, coupé en mode calme. Aucun enregistrement, rien n'est envoyé.
+// trace-sound.js — son continu du tracé au doigt et son de chaque lettre, coupé en mode calme.
+// v10.62 : les catchs du son de tracé sont journalisés (JS_RUNTIME).
+// Dépendances : ../media.js, ../speech.js, ./error-log.js.
+// API exportée : LETTER_SOUNDS, letterSound, pitchFor, humStart, humMove, humStop, sayLetter.
+// État partagé : aucun.
+// Journal erreurs : JS_RUNTIME.
+// Tests : tools/test-lot4-qualite.mjs (lecture de source).
 import { isCalmModeAudio } from '../media.js';
 import { speak } from '../speech.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Sons à dire pour chaque lettre (le son de la lettre, pas son nom : « mmm », pas « èm »).
 export const LETTER_SOUNDS = {
@@ -31,12 +39,12 @@ export function humStart() {
 }
 export function humMove(yRatio) {
   if (!osc || !ctx) return;
-  try { osc.frequency.setTargetAtTime(pitchFor(yRatio), ctx.currentTime, 0.05); } catch { /* rien */ }
+  try { osc.frequency.setTargetAtTime(pitchFor(yRatio), ctx.currentTime, 0.05); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/trace-sound.js', sev: 'warn' }); }
 }
 export function humStop() {
   if (!osc || !ctx) return;
   const o = osc; const g = gain; osc = null; gain = null;
-  try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); o.stop(ctx.currentTime + 0.25); } catch { /* rien */ }
+  try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); o.stop(ctx.currentTime + 0.25); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/trace-sound.js', sev: 'warn' }); }
 }
 export function sayLetter(letter) {
   const said = letterSound(letter);

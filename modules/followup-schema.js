@@ -1,3 +1,10 @@
+// followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : newFollowupCode, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, sectionAverages…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // Le téléphone de la famille construit la fiche ; l'espace thérapeute la valide avant de la garder.
 // Rien d'identifiant ici : ni prénom, ni photo, ni voix, ni date de naissance, ni texte libre.
@@ -43,6 +50,64 @@ const dayOrNull = (value) => (typeof value === 'string' && DAY_RE.test(value) &&
 const safeId = (value) => (typeof value === 'string' && SAFE_ID_RE.test(value) ? value : null);
 
 // Reconstruit la fiche champ par champ : tout ce qui n'est pas prévu ici est écarté.
+function normalizeGoals(list) {
+  return Array.isArray(list) ? list.slice(0, MAX_SNAPSHOT_GOALS).flatMap((g) => {
+    if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !GOAL_ID_RE.test(g.id)) return [];
+    return [{ id: g.id, status: STATUSES.has(g.status) ? g.status : 'todo', pct: pct(g.pct) ?? 0, count: int(g.count) }];
+  }) : [];
+}
+
+function normalizeDays(list) {
+  const byDay = new Map();
+  if (Array.isArray(list)) {
+    list.slice(-MAX_SNAPSHOT_DAYS * 2).forEach((d) => {
+      const dk = d && dayOrNull(d.day);
+      if (dk) byDay.set(dk, { day: dk, trials: int(d.trials), autonomy: pct(d.autonomy) });
+    });
+  }
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day)).slice(-MAX_SNAPSHOT_DAYS);
+}
+
+function normalizeRows(list, max = 12) {
+  return Array.isArray(list) ? list.slice(0, max).flatMap((row) => {
+    const id = safeId(row && row.id);
+    return id ? [{ id, trials: int(row.trials), autonomy: pct(row.autonomy), days: int(row.days, 400) }] : [];
+  }) : [];
+}
+
+function normalizePrompts(value) {
+  const out = {};
+  if (value && typeof value === 'object') {
+    for (const [key, count] of Object.entries(value).slice(0, 12)) {
+      const id = safeId(key);
+      if (id) out[id] = int(count);
+    }
+  }
+  return out;
+}
+
+function normalizeAtec(value) {
+  if (!value || typeof value !== 'object' || !dayOrNull(value.day)) return null;
+  return {
+    day: value.day,
+    total: int(value.total, 179),
+    baseline: value.baseline === null || value.baseline === undefined ? null : int(value.baseline, 179),
+  };
+}
+
+function normalizeTotals(totals) {
+  return {
+    trials: int(totals.trials),
+    scored: int(totals.scored),
+    plus: int(totals.plus),
+    prompt: int(totals.prompt),
+    minus: int(totals.minus),
+    activeDays: int(totals.activeDays, 4000),
+    lastDay: dayOrNull(totals.lastDay),
+  };
+}
+
+// Reconstruit la fiche champ par champ : tout ce qui n'est pas prévu ici est écarté.
 export function normalizeFollowup(raw) {
   if (!raw || typeof raw !== 'object') throw new Error('Fiche illisible.');
   if (raw.kind !== FOLLOWUP_KIND) throw new Error('Ce fichier n’est pas une fiche Kalimati.');
@@ -53,43 +118,12 @@ export function normalizeFollowup(raw) {
   if (!day) throw new Error('Date de fiche invalide.');
 
   const totals = raw.totals && typeof raw.totals === 'object' ? raw.totals : {};
-  const goals = Array.isArray(raw.goals) ? raw.goals.slice(0, MAX_SNAPSHOT_GOALS).flatMap((g) => {
-    if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !GOAL_ID_RE.test(g.id)) return [];
-    return [{ id: g.id, status: STATUSES.has(g.status) ? g.status : 'todo', pct: pct(g.pct) ?? 0, count: int(g.count) }];
-  }) : [];
-  const daysByDay = new Map();
-  if (Array.isArray(raw.days)) {
-    raw.days.slice(-MAX_SNAPSHOT_DAYS * 2).forEach((d) => {
-      const dk = d && dayOrNull(d.day);
-      if (dk) daysByDay.set(dk, { day: dk, trials: int(d.trials), autonomy: pct(d.autonomy) });
-    });
-  }
-  const days = [...daysByDay.values()].sort((a, b) => a.day.localeCompare(b.day)).slice(-MAX_SNAPSHOT_DAYS);
-  const rows = (list, max = 12) => (Array.isArray(list) ? list.slice(0, max).flatMap((row) => {
-    const id = safeId(row && row.id);
-    return id ? [{ id, trials: int(row.trials), autonomy: pct(row.autonomy), days: int(row.days, 400) }] : [];
-  }) : []);
-  const prompts = {};
-  if (raw.prompts && typeof raw.prompts === 'object') {
-    for (const [key, value] of Object.entries(raw.prompts).slice(0, 12)) {
-      const id = safeId(key);
-      if (id) prompts[id] = int(value);
-    }
-  }
   const group = (value) => (value && typeof value === 'object' ? value : {});
   const routines = group(raw.routines);
   const routineLogs = int(routines.logs);
   const abc = group(raw.abc);
   const ortho = group(raw.ortho);
   const mlu = Number(ortho.mlu);
-  let atec = null;
-  if (raw.atec && typeof raw.atec === 'object' && dayOrNull(raw.atec.day)) {
-    atec = {
-      day: raw.atec.day,
-      total: int(raw.atec.total, 179),
-      baseline: raw.atec.baseline === null || raw.atec.baseline === undefined ? null : int(raw.atec.baseline, 179),
-    };
-  }
 
   return {
     kind: FOLLOWUP_KIND,
@@ -97,25 +131,17 @@ export function normalizeFollowup(raw) {
     code,
     day,
     ageBand: AGE_BANDS.includes(raw.ageBand) ? raw.ageBand : null,
-    totals: {
-      trials: int(totals.trials),
-      scored: int(totals.scored),
-      plus: int(totals.plus),
-      prompt: int(totals.prompt),
-      minus: int(totals.minus),
-      activeDays: int(totals.activeDays, 4000),
-      lastDay: dayOrNull(totals.lastDay),
-    },
+    totals: normalizeTotals(totals),
     autonomy: pct(raw.autonomy),
-    goals,
-    days,
-    intervenants: rows(raw.intervenants),
-    environments: rows(raw.environments),
-    prompts,
+    goals: normalizeGoals(raw.goals),
+    days: normalizeDays(raw.days),
+    intervenants: normalizeRows(raw.intervenants),
+    environments: normalizeRows(raw.environments),
+    prompts: normalizePrompts(raw.prompts),
     routines: { logs: routineLogs, autonomous: Math.min(int(routines.autonomous), routineLogs), reminded: Math.min(int(routines.reminded), routineLogs), days: int(routines.days, 4000) },
     abc: { total: int(abc.total), last30: int(abc.last30) },
     ortho: { total: int(ortho.total), last30: int(ortho.last30), mlu: Number.isFinite(mlu) && mlu > 0 ? Math.round(mlu * 10) / 10 : null },
-    atec,
+    atec: normalizeAtec(raw.atec),
   };
 }
 

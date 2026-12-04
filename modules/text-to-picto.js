@@ -2,6 +2,13 @@
 // (« On va chez le médecin »), l'enfant la voit en images et l'entend avec les voix des cartes.
 // Tout se fait dans le téléphone : aucun mot ne part sur internet, rien n'est enregistré.
 // Ce fichier ne fait que la correspondance mot → carte (fonction pure, testée par tools/test-picto.mjs).
+// text-to-picto.js — convertit une phrase écrite en images avec les cartes du catalogue (fonctions pures).
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ./catalog.js.
+// API exportée : normWord, buildIndex, matchPictos, extraConcepts.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-picto.mjs, tools/test-scenes.mjs.
 
 import { CATALOG } from './catalog.js';
 

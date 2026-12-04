@@ -1,7 +1,15 @@
+// network-policy.js — Aucune fonction réseau (Supabase, cohorte, ARASAAC/Wikipédia, voix Google) ne part.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, error-log.js.
+// API exportée : loadNetworkMode, setForcedOffline, setTeamMode, requireTeamMode, NETWORK_MODE_KEY, NETWORK_MODE_CLINIC, NETWORK_MODE_TEAM, isForcedOffline, isTeamMode.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // 🔒 Politique réseau du Socle Clinique : hors ligne strict par défaut.
 // Aucune fonction réseau (Supabase, cohorte, ARASAAC/Wikipédia, voix Google) ne part
 // tant que le parent n'a pas activé explicitement le « Mode équipe » dans Progrès.
 import * as db from '../db.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export const NETWORK_MODE_KEY = 'networkMode';
 export const NETWORK_MODE_CLINIC = 'clinic';
@@ -36,6 +44,7 @@ export async function setTeamMode(enabled) {
     await db.setSetting(NETWORK_MODE_KEY, teamMode ? NETWORK_MODE_TEAM : NETWORK_MODE_CLINIC);
   } catch {
     // Le mode reste appliqué en mémoire même si le stockage est momentanément indisponible.
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_mode_save_failed', { module: 'network-policy.js', sev: 'warn' });
   }
   return teamMode;
 }

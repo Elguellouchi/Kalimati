@@ -1,3 +1,10 @@
+// ex-online.js — Exercices enrichis du mode connecté : ils puisent dans le catalogue de 300+ mots et suivent le niveau (1 → 1000).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, speech.js, aba.js, widgets.js, timer.js, ex-visual.js, ex-writing.js, levels.js…
+// API exportée : frPlural, ONLINE_EXERCISES, catalogSize.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // Exercices enrichis du mode connecté : ils puisent dans le catalogue de 300+ mots et suivent le niveau (1 → 1000).
 // Hors ligne, spaces.js garde les exercices d'origine (aucune erreur réseau ne coupe un exercice).
 import { h, btn } from './util.js';
@@ -12,6 +19,8 @@ import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug } from './catalog.js
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
 import { PAIRS } from './content.js';
 import { LETTERS as PEI_LETTERS } from './content.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { fetchWithTimeout } from './net-fetch.js';
 
 const params = (goalId) => levelParams(levelOf(goalId).currentLevel);
 const pool = (goalId, filter) => conceptsForLevel(params(goalId).catalogShare, filter);
@@ -81,7 +90,7 @@ function b2() {
     let source = concept.emoji;
     const visuals = await Promise.race([fetchOnlineVisuals(concept), new Promise((r) => setTimeout(() => r(null), 2500))]);
     const url = visuals && (visuals.photo || visuals.pictos[0]);
-    if (url) { try { source = await createImageBitmap(await (await fetch(url)).blob()); } catch { /* image illisible : dessin */ } }
+    if (url) { try { source = await createImageBitmap(await (await fetchWithTimeout(url, {}, 15000)).blob()); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_image_illisible_dessin', { module: 'modules/ex-online.js', sev: 'warn' }); } }
     buildPuzzle(area, source, p.pieces, () => {
       speak(`Bravo, le puzzle est fini ! ${concept.fr}`);
       const alone = h('input', { type: 'checkbox', checked: true });

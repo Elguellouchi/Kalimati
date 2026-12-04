@@ -1,3 +1,10 @@
+// scenes.js — 1) Scène sur vraie photo : le parent prend une photo (la cuisine, la chambre…), choisit un quadrillage.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : cleanScenes, cellBox, GRID_SIZES, SCENE_SETTING_KEY, sceneImageKey, newSceneId, EXPLORE_SCENES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-scenes.mjs.
 // v10.34 (pépites « Scènes visuelles » TouchChat et « Scènes d'exploration » Sago Mini).
 // 1) Scène sur vraie photo : le parent prend une photo (la cuisine, la chambre…), choisit un quadrillage
 //    de 4, 9, 12 ou 15 cases et met un mot sur les cases utiles. L'enfant touche l'objet dans la photo.

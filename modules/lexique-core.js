@@ -1,3 +1,10 @@
+// lexique-core.js — Lexique personnalisé : import CSV, validation, comparaison et fusion des cartes.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : data.js.
+// API exportée : parseCsv, normalizeForbiddenText, containsForbiddenName, validateCategoriesCsv, computeReviewStatus, isLexicallyCustomized, matchesHistoricalCard, sanitizeLexiconMetadata, mergeLexicalCard, planLexiqueApplication…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 import { CATEGORIES, defaultCards } from '../data.js';
 
 const REQUIRED_COLUMNS = 'wordId;niveau;palier;categorie;role;emoji;fr;dr_lat;dr_ar;pos_2;pos_3;pos_4;pos_5;relecteur_fr;relecteur_dr;date_relecture'.split(';');

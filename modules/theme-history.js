@@ -1,4 +1,15 @@
+// theme-history.js — historique local des thèmes et filtres de lecture, plus l'avis « thème Doux ».
+// v10.62 : les catchs de stockage sont journalisés à la demande (JS_RUNTIME).
+// Dépendances : ./reading-filter.js.
+// API exportée : THEME_HISTORY_KEY, THEME_NOTICE_KEY, MAX_THEME_HISTORY, readThemeHistory, recordDisplayChange, dismissDouxNotice, shouldShowDouxNotice.
+// État partagé : aucun.
+// Journal erreurs : JS_RUNTIME (chargé à la demande, ce module sert aussi dans Node).
+// Tests : tools/test-display-settings.mjs, tools/test-theme.mjs, tools/test-storage.mjs, tools/e2e/accessibility-autism.spec.mjs.
 import { READING_FILTERS } from './reading-filter.js';
+// Journal chargé à la demande : ce module est importé par les tests Node (sans DOM).
+const journal = (detail) => import('./error-log.js')
+  .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/theme-history.js', sev: 'warn' }))
+  .catch(() => {});
 
 export const THEME_HISTORY_KEY = 'kalimati-themeHistory';
 export const THEME_NOTICE_KEY = 'kalimati-theme-doux-notice';
@@ -37,13 +48,13 @@ export function recordDisplayChange(kind, value, { storage = globalThis.Kalimati
   const entry = validEntry({ at, kind, value: normalized });
   if (!entry) return history;
   const next = [...history, entry].slice(-MAX_THEME_HISTORY);
-  try { storage?.setItem(THEME_HISTORY_KEY, JSON.stringify(next)); } catch { /* stockage indisponible */ }
+  try { storage?.setItem(THEME_HISTORY_KEY, JSON.stringify(next)); } catch { journal('caught_stockage_indisponible'); }
   return next;
 }
 
 export function dismissDouxNotice(decision = 'later', { storage = globalThis.KalimatiStorage } = {}) {
   const value = decision === 'tried' ? 'tried' : 'later';
-  try { storage?.setItem(THEME_NOTICE_KEY, value); } catch { /* stockage indisponible */ }
+  try { storage?.setItem(THEME_NOTICE_KEY, value); } catch { journal('caught_stockage_indisponible'); }
   return value;
 }
 

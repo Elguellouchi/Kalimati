@@ -1,6 +1,13 @@
+// about.js — Choix du style d'images et « À propos » avec les crédits des ressources libres.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : util.js, reading-filter.js, theme-history.js, visuals.js, arasaac.js, ui-icons.js, db.js, speech.js…
+// API exportée : speechCloudBox, onlineImagesBox, visualStyleBox, applyUppercase, currentTheme, applyTheme, textDisplayBox, aboutBox, UPPERCASE_SETTING_KEY, THEMES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v9.1 : choix du style des images (espace adulte) et « À propos » avec les crédits des ressources libres.
 import './storage.js';
-import { h, btn } from './util.js';
+import { h, btn, svgNode } from './util.js';
 import { READING_FILTERS, applyReadingFilter, currentReadingFilter } from './reading-filter.js';
 import { dismissDouxNotice, recordDisplayChange, shouldShowDouxNotice } from './theme-history.js';
 import { VISUAL_STYLES, getVisualStyle, setVisualStyle } from './visuals.js';
@@ -161,7 +168,7 @@ const CREDITS = [
 
 export function aboutBox() {
   return h('details', { class: 'card-box about' },
-    h('summary', {}, h('span', { class: 'ui-icon-wrap', html: uiIcon('info') }), ' À propos et crédits'),
+    h('summary', {}, h('span', { class: 'ui-icon-wrap' }, svgNode(uiIcon('info'))), ' À propos et crédits'),
     h('div', { class: 'stack' },
       h('p', {}, 'Kalimati est gratuite et sans publicité. Photos, voix enregistrées et essais restent dans ce téléphone.'),
       h('p', { class: 'note' }, '🌐 Hors ligne strict par défaut. Si le « Mode équipe » est activé dans Progrès → Réseau, trois exceptions restent possibles et chacune doit être cochée : la reconnaissance automatique de la voix passe par Google ; les recherches d’images ARASAAC/Wikipédia envoient le mot affiché ; la recherche d’image ARASAAC lancée à la main dans l’éditeur envoie le mot cherché. En mode strict, aucune des trois ne peut partir.'),

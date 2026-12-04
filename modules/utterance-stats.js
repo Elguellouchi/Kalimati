@@ -1,3 +1,10 @@
+// utterance-stats.js — comptes du journal « Mots dits » : totaux, mots fréquents, non-dits, semaines et CSV.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ./intl-format.js, ./utterance-log.js.
+// API exportée : periodBounds, resolveWordCards, weeklyUtteranceBars, calculateUtteranceStats, utteranceExportRows, buildUtteranceCsv.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-i18n-csv.mjs, tools/test-utterance-log.mjs.
 import { localeFor } from './intl-format.js';
 import { validateUtteranceLogEntry } from './utterance-log.js';
 
@@ -55,6 +62,55 @@ function wordDetails(wordId, count, resolved) {
   };
 }
 
+function labelSorter(resolved, lang) {
+  // v10.61 (Lot 12, LI18n-06) : à nombre égal, l'ordre suit l'alphabet de la langue choisie.
+  const collator = new Intl.Collator(localeFor(lang), { sensitivity: 'base', numeric: true });
+  return (aWord, bWord) => collator.compare(
+    wordDetails(aWord, 0, resolved).label,
+    wordDetails(bWord, 0, resolved).label,
+  ) || (aWord < bWord ? -1 : aWord > bWord ? 1 : 0);
+}
+
+function tallyPeriod(periodEntries, resolved) {
+  const counts = new Map();
+  const functions = Object.fromEntries(FUNCTION_ORDER.map((name) => [name, 0]));
+  let cards = 0;
+  let phrases = 0;
+  let occurrences = 0;
+  for (const entry of periodEntries) {
+    if (entry.mode === 'carte') cards += 1;
+    else phrases += 1;
+    for (const wordId of entry.wordIds) {
+      counts.set(wordId, (counts.get(wordId) || 0) + 1);
+      const { fonction } = wordDetails(wordId, 0, resolved);
+      functions[fonction] += 1;
+      occurrences += 1;
+    }
+  }
+  return { counts, functions, cards, phrases, occurrences };
+}
+
+function topWordsOf(counts, resolved, byLabel) {
+  return [...counts.entries()]
+    .sort(([aWord, aCount], [bWord, bCount]) => bCount - aCount || byLabel(aWord, bWord))
+    .slice(0, TOP_WORD_LIMIT)
+    .map(([wordId, count]) => ({ ...wordDetails(wordId, count, resolved), count }));
+}
+
+function unusedWordsOf(sourceEntries, endDay, cutoffDay, resolved, byLabel) {
+  const lastUse = new Map();
+  for (const entry of sourceEntries) {
+    if (entry.day > endDay) continue;
+    for (const wordId of entry.wordIds) {
+      if (!lastUse.has(wordId) || entry.day > lastUse.get(wordId)) lastUse.set(wordId, entry.day);
+    }
+  }
+  return [...lastUse.entries()]
+    .filter(([, day]) => day < cutoffDay)
+    .sort(([a], [b]) => byLabel(a, b))
+    .map(([wordId]) => ({ ...wordDetails(wordId, 0, resolved), count: 0 }));
+}
+
 function summarizeSource(entries, source, startDay, endDay, cutoffDay, resolved, lang = 'fr') {
   const sourceEntries = entries.filter((entry) => entry.source === source);
   const periodEntries = sourceEntries.filter((entry) => (
@@ -66,58 +122,18 @@ function summarizeSource(entries, source, startDay, endDay, cutoffDay, resolved,
       if (entry.day < startDay) for (const wordId of entry.wordIds) previousIds.add(wordId);
     }
   }
-
-  const counts = new Map();
-  const functions = Object.fromEntries(FUNCTION_ORDER.map((name) => [name, 0]));
-  let cards = 0;
-  let phrases = 0;
-  let occurrences = 0;
-
-  for (const entry of periodEntries) {
-    if (entry.mode === 'carte') cards += 1;
-    else phrases += 1;
-    for (const wordId of entry.wordIds) {
-      counts.set(wordId, (counts.get(wordId) || 0) + 1);
-      const { fonction } = wordDetails(wordId, 0, resolved);
-      functions[fonction] += 1;
-      occurrences += 1;
-    }
-  }
-
-  const distinct = counts.size;
+  const { counts, functions, cards, phrases, occurrences } = tallyPeriod(periodEntries, resolved);
   const newWords = [...counts.keys()].filter((wordId) => !previousIds.has(wordId)).length;
-  // v10.61 (Lot 12, LI18n-06) : à nombre égal, l'ordre suit l'alphabet de la langue choisie.
-  const collator = new Intl.Collator(localeFor(lang), { sensitivity: 'base', numeric: true });
-  const byLabel = (aWord, bWord) => collator.compare(
-    wordDetails(aWord, 0, resolved).label,
-    wordDetails(bWord, 0, resolved).label,
-  ) || (aWord < bWord ? -1 : aWord > bWord ? 1 : 0);
-  const topWords = [...counts.entries()]
-    .sort(([aWord, aCount], [bWord, bCount]) => bCount - aCount || byLabel(aWord, bWord))
-    .slice(0, TOP_WORD_LIMIT)
-    .map(([wordId, count]) => ({ ...wordDetails(wordId, count, resolved), count }));
-
-  const lastUse = new Map();
-  for (const entry of sourceEntries) {
-    if (entry.day > endDay) continue;
-    for (const wordId of entry.wordIds) {
-      if (!lastUse.has(wordId) || entry.day > lastUse.get(wordId)) lastUse.set(wordId, entry.day);
-    }
-  }
-  const unusedWords = [...lastUse.entries()]
-    .filter(([, day]) => day < cutoffDay)
-    .sort(([a], [b]) => byLabel(a, b))
-    .map(([wordId]) => ({ ...wordDetails(wordId, 0, resolved), count: 0 }));
-
+  const byLabel = labelSorter(resolved, lang);
   return {
     messages: periodEntries.length,
     cards,
     phrases,
-    distinct,
+    distinct: counts.size,
     newWords,
     occurrences,
-    topWords,
-    unusedWords,
+    topWords: topWordsOf(counts, resolved, byLabel),
+    unusedWords: unusedWordsOf(sourceEntries, endDay, cutoffDay, resolved, byLabel),
     functions,
   };
 }

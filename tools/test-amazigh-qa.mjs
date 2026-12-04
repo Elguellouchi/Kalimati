@@ -49,7 +49,7 @@ async function main() {
   };
 
   const files = ['app.js', 'db.js', 'speech.js', 'editor.js', 'sw.js', 'style.css', 'modules/languages.js', 'modules/amazigh-lexicon.js',
-    'modules/morphology.js', 'modules/eye-and-packs.js', 'modules/voice-packs.js', 'modules/dashboard.js', 'tools/generate-amazigh-voices.py'];
+    'modules/amazigh-lexicon-data.js', 'modules/morphology.js', 'modules/morphology-data.js', 'modules/eye-and-packs.js', 'modules/voice-packs.js', 'modules/dashboard.js', 'tools/generate-amazigh-voices.py'];
 
   await check('Aucun secret dans les fichiers touchés', () => {
     const forbidden = [/service_role/i, /sb_secret_/i, /sk-proj-/i, /sk-live-/i, /OPENAI_API_KEY\s*=/, /AIza[0-9A-Za-z_-]{20}/];
@@ -62,7 +62,8 @@ async function main() {
     assert.equal(/\bkab_Latn\b|code:\s*'kab'/.test(txt), false);
   });
 
-  const lexSrc = read('modules/amazigh-lexicon.js');
+  // Lot 17 : les données ont été déplacées, le contrôle lit les deux fichiers (même vérification).
+  const lexSrc = read('modules/amazigh-lexicon.js') + read('modules/amazigh-lexicon-data.js');
   const pairRe = /\{ lat: '([^']*)', tif: '([^']*)' \}/g;
   await check('Tifinagh = lettres latines (lexique)', () => {
     const bad = [...lexSrc.matchAll(pairRe)].filter((m) => toTifinagh(m[1]) !== m[2].normalize('NFC'));
@@ -70,7 +71,8 @@ async function main() {
   });
 
   await check('Tifinagh = lettres latines (conjugaison)', () => {
-    const src = read('modules/morphology.js');
+    // Lot 17 : les tables de conjugaison amazighes vivent dans morphology-data.js.
+    const src = read('modules/morphology.js') + read('modules/morphology-data.js');
     const pairs = [...src.matchAll(pairRe), ...src.matchAll(/\['([^'\]]*)', '([ⴰ-⵿][^']*)'\]/g)];
     assert.ok(pairs.length > 100, `seulement ${pairs.length} formes trouvées`);
     const bad = pairs.filter((m) => toTifinagh(m[1]) !== m[2].normalize('NFC'));

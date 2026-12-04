@@ -1,7 +1,16 @@
+// voice-preload.js — Lot 1 / Tâche 3 (L1-06) : pré-chargement silencieux des voix de la page visible.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : net-fetch.js.
+// API exportée : preloadVisibleVoices, VOICE_PRELOAD_MAX.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-voice-preload.mjs.
 // Lot 1 / Tâche 3 (L1-06) : pré-chargement silencieux des voix de la page visible.
 // Objectif clinique : quand l'enfant touche une carte, le son est déjà dans le téléphone.
 // Rien n'est bloquant, rien n'est envoyé sur internet : on relit seulement ce que le
 // Service Worker garde hors ligne (cache: 'force-cache').
+
+import { fetchWithTimeout } from './net-fetch.js';
 
 export const VOICE_PRELOAD_MAX = 40;
 const PRELOAD_MEMORY_MAX = 200;
@@ -49,7 +58,7 @@ export function preloadVisibleVoices(cards, lang, { getDefaultUrl = null } = {})
     for (const url of urls) {
       try {
         if (typeof fetch !== 'function') { preloaded.delete(url); continue; }
-        fetch(url, { cache: 'force-cache' })
+        fetchWithTimeout(url, { cache: 'force-cache' }, 20000)
           .then((response) => { if (!response || response.ok === false) preloaded.delete(url); })
           .catch(() => { preloaded.delete(url); });
       } catch {

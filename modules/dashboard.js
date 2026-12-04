@@ -1,11 +1,18 @@
+// Fichier : modules/dashboard.js
+// Rôle : écran Progrès PEI (objectifs ABLLS-R), accès Réseau, Partage Équipe et Console Super-Admin.
+// Version : v10.62 (Lot 17) — écran de synchro lu depuis cloud-cohort.js.
+// Dépendances : aba.js, spaces.js, levels.js, ex-*.js, admin-files.js, cloud-cohort.js, voice-packs.js, error-log.js.
+// API exportée : dashboardScreen.
+// État partagé : state.* en lecture via l'objet app/nav.
+// Journal : LOG_TYPES.JS_RUNTIME (zones safePart). Tests : tools/e2e/*.spec.mjs.
 // 📊 Progrès PEI : tableau de bord ABLLS-R des objectifs + Partage Équipe & Console Super-Admin Bêta (protégé par le cadenas parent).
 import { getChildGender, setChildGender } from './morphology.js';
 import * as db from '../db.js';
-import { h, btn, dayKey, addDays, percent } from './util.js';
+import { h, btn, dayKey, addDays, percent, svgNode } from './util.js';
 import { iconLabel } from './ui-icons.js';
 import { visualStyleBox, textDisplayBox, aboutBox, speechCloudBox, onlineImagesBox } from './about.js';
 import { friendsSettingsBox } from './friends.js';
-import { cloudSyncAndCohortBox } from './cloud-sync.js';
+import { cloudSyncAndCohortBox } from './cloud-cohort.js';
 import { eyeTrackingAndPacksBox } from './eye-and-packs.js';
 import { availableVoices, setPreferredVoice, speak } from '../speech.js';
 import { profile, saveProfile, firstName } from './aba.js';
@@ -18,7 +25,7 @@ import { levelOf } from './levels.js';
 import { abcSummaryCard, abcScreen } from './ex-abc.js';
 import { orthoSummaryCard, orthoReportScreen } from './ortho-report.js';
 import { getAtecHistory, atecSummaryCard, atecScreen } from './atec.js';
-import { parentBetaSettingsBox } from './admin-beta.js';
+import { parentBetaSettingsBox } from './admin-files.js';
 import { LANGS, isAmazighLang, isAmazighScript, AMAZIGH_SCRIPTS, DARIJA_SCRIPTS, isDarijaScript } from './languages.js';
 import { getInstalledVoicePacks, downloadAmazighVoicePack, removeAmazighVoicePack, exportDouarVoicePack, importDouarVoicePack } from './voice-packs.js';
 import { deliverBackup } from '../backup.js';
@@ -28,6 +35,7 @@ import { networkModeBox } from './team-mode.js';
 import { isStudyMode, studyModeBox } from './study-mode.js';
 import { followupShareBox } from './followup.js';
 import { getTimerShowNumbers, setTimerShowNumbers, TIMER_SETTING_KEY } from './timer.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { updateBox } from './app-update.js';
 import { storageWarningBox } from './storage-warning.js';
 import { childrenBox } from './children-box.js';
@@ -118,13 +126,11 @@ function weeklyTrendChart(all) {
       <text x="${x + bw / 2}" y="${hgt - 8}" text-anchor="middle" font-size="12" fill="currentColor">${d.label}</text>
     </g>`;
   }).join('');
-  const svg = h('div', {
-    class: 'trend-chart',
-    html: `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Évolution sur 7 jours">
+  const svg = h('div', { class: 'trend-chart' },
+    svgNode(`<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Évolution sur 7 jours">
       <line x1="${padL}" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="currentColor" stroke-opacity=".2"/>
       ${bars}
-    </svg>`,
-  });
+    </svg>`));
   return h('section', { class: 'card-box' },
     h('h3', {}, '📈 Évolution sur 7 jours (essais & autonomie)'),
     svg,
@@ -358,14 +364,20 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
 // v10.3.1 : la page Progrès s'affiche toujours. Une partie en panne affiche un petit message au lieu de tout bloquer.
 const safePart = (label, build) => {
   try { return build(); } catch (err) {
-    console.error(`[Progrès] ${label}`, err);
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'progress_part_failed', { module: `dashboard.js:${label}`, sev: 'warn' });
     return h('p', { class: 'note' }, `⚠️ ${label} : indisponible pour le moment (${String(err?.message || err).slice(0, 80)}).`);
   }
 };
 const safeAsync = async (promise, fallback, ms = 8000) => {
+  let timer = 0;
   try {
-    return await Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('trop long')), ms))]);
-  } catch (err) { console.error('[Progrès]', err); return fallback; }
+    return await Promise.race([promise, new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('trop long')), ms); })]);
+  } catch {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'progress_async_failed', { module: 'dashboard.js:safeAsync', sev: 'warn' });
+    return fallback;
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 // Lot 1 (L1-02) : l'adulte voit d'un coup d'œil si les cartes sont à l'abri d'un effacement automatique du téléphone.

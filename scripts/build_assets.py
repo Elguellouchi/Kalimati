@@ -159,6 +159,8 @@ def lucide():
     write(ROOT / 'modules' / 'ui-icons.js', f"""// Icônes sobres de l'espace adulte, tirées de Lucide (https://lucide.dev, licence ISC).
 // {copyright_line}
 // Fichier fabriqué par scripts/build_assets.py : ne pas modifier à la main.
+import {{ svgNode }} from './util.js';
+
 const PATHS = {{
 {chr(10).join(lines)}
 }};
@@ -174,7 +176,7 @@ export function uiIcon(name, size = 18) {{
 export function iconLabel(name, text, size = 18) {{
   const icon = document.createElement('span');
   icon.className = 'ui-icon-wrap';
-  icon.innerHTML = uiIcon(name, size);
+  icon.append(svgNode(uiIcon(name, size)));
   return [icon, text];
 }}
 

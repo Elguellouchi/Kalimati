@@ -1,3 +1,10 @@
+// model-videos.js — L'enfant regarde le modèle dans 📍 Lieux.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : cleanVideos, videoProblem, VIDEO_SETTING_KEY, MAX_VIDEOS, MAX_VIDEO_BYTES, videoBlobKey, newVideoId, VIDEO_WHO.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.39 (pépite « Vidéos d'autres enfants », version vie privée) :
 // la famille filme un frère, une sœur, un cousin ou un parent qui fait l'action (se laver les mains, dire bonjour…).
 // L'enfant regarde le modèle dans 📍 Lieux. La vidéo reste dans ce téléphone : jamais dans la sauvegarde,

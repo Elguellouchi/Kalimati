@@ -1,6 +1,13 @@
 // Lot 1 / Tâche 3 (L1-04, L1-05) : budgets cliniques de démarrage et du son.
 // L'enfant ne doit jamais attendre la voix d'une carte. On mesure localement, en silence,
 // puis on écrit seulement des millisecondes dans le journal (aucune donnée d'enfant).
+// startup-timing.js — mesure locale et silencieuse du délai de démarrage et du départ du son d'une carte.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : ./error-log.js.
+// API exportée : STARTUP_BUDGET_OFFLINE_MS, STARTUP_BUDGET_ONLINE_MS, AUDIO_BUDGET_MS, AUDIO_SILENT_MS, markStartupStart, recordFirstRender, markAudioStart, recordAudioPlaying.
+// État partagé : aucun (chronomètres gardés dans le module).
+// Journal erreurs : UX_FRICTION, AUDIO_SILENT.
+// Tests : tools/test-startup-timing.mjs.
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
 
 // Budgets du cahier des charges : grille visible et son qui part.

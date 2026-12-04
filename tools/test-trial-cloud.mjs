@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const cloudSource = readFileSync(new URL('../modules/cloud-sync.js', import.meta.url), 'utf8');
+const cohortSource = readFileSync(new URL('../modules/cloud-cohort.js', import.meta.url), 'utf8');
 const appSource = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const magicMarker = 'KALI-NEUTRAL-TEST-MARKER';
 const refusalMessage = 'Version d’essai : synchronisation et cohorte désactivées. Les données restent sur cet appareil.';
@@ -48,6 +49,7 @@ const context = {
 context.window = context;
 vm.createContext(context);
 vm.runInContext(cloudSource.replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
+vm.runInContext(cohortSource.replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
 
 assert.equal(context.captureMagicKeyFromUrl(), null, 'La clé magique ne doit jamais être retournée en essai');
 assert.equal(context.location.hash, '', 'Le fragment #key= doit quitter l’adresse');
@@ -95,14 +97,14 @@ assert.match(appSource, /if \(!KalimatiStorage\.isTrial\(\)\) initCloudSyncFromU
 assert.match(cloudSource, /const cloudAllowed = \(\) => isTeamMode\(\) && !isTrial\(\)/,
   'Les commandes cloud doivent exiger le Mode équipe et interdire l’essai');
 for (const control of ['syncBtn', 'withdrawBtn', 'deleteRelayBtn', 'mediaChk', 'autoWifiChk', 'cohortChk']) {
-  assert.match(cloudSource, new RegExp(`${control}\\.disabled = !cloudAllowed`), `${control} est désactivé en essai`);
+  assert.match(cohortSource, new RegExp(`${control}\\.disabled = !cloudAllowed`), `${control} est désactivé en essai`);
 }
 for (const control of ['copyMagicBtn', 'copyKeyBtn', 'whatsappBtn', 'saveCloudBtn', 'keyInput', 'urlInput', 'anonInput']) {
-  assert.match(cloudSource, new RegExp(`${control}\\.disabled = isTrial\\(\\)`), `${control} est désactivé seulement en essai`);
+  assert.match(cohortSource, new RegExp(`${control}\\.disabled = isTrial\\(\\)`), `${control} est désactivé seulement en essai`);
 }
 assert.match(cloudSource, /Version d’essai : synchronisation et cohorte désactivées\. Les données restent sur cet appareil\./,
   'Le bloc Synchronisation doit afficher le message fixe d’essai');
-const exportButton = /btn\('📥 Exporter le rapport clinique pseudonymisé \(JSON\)'[\s\S]{0,180}/.exec(cloudSource);
+const exportButton = /btn\('📥 Exporter le rapport clinique pseudonymisé \(JSON\)'[\s\S]{0,180}/.exec(cohortSource);
 assert.ok(exportButton && !exportButton[0].includes('disabled'), 'l’export local reste actif');
 
 console.log('✅ Version d’essai : Supabase et la cohorte sont refusés avant lecture, écriture et transport.');

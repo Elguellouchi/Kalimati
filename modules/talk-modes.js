@@ -4,6 +4,13 @@
 // 2) Recherche par intention : l'adulte écrit « il a soif », « j'ai faim », « il est fatigué »…
 //    et Kalimati montre les cartes qui répondent à ce besoin, pas seulement le mot écrit.
 // Tout se calcule dans le téléphone.
+// talk-modes.js — les trois façons de parler (Simple, Aide, Coach) et la recherche de cartes par intention.
+// v10.62 : en-tête de documentation ajouté.
+// Dépendances : aucune.
+// API exportée : TALK_MODE_KEY, TALK_MODES, normalizeTalkMode, showsHints, showsCoach, INTENTS, cardsForIntent.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-talk-modes.mjs.
 
 export const TALK_MODE_KEY = 'talkMode';
 export const TALK_MODES = [

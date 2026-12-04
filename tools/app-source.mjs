@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const APP_PARTS = ['app.js', 'modules/strip-controller.js', 'modules/views.js', 'modules/talk-tools.js', 'modules/backup-ui.js'];
+export const APP_PARTS = ['app.js', 'modules/strip-controller.js', 'modules/views.js', 'modules/views-home.js', 'modules/parent-lock.js', 'modules/talk-tools.js', 'modules/backup-ui.js'];
 // Windows : le dépôt est parfois écrit avec des fins de ligne \r\n, ce qui casse les découpages sur '\n'.
 const text = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 export const appSource = () => APP_PARTS.map((rel) => text(rel)).join('\n');

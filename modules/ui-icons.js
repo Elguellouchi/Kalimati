@@ -1,6 +1,15 @@
 // Icônes sobres de l'espace adulte, tirées de Lucide (https://lucide.dev, licence ISC).
 // Copyright (c) 2026 Lucide Icons and Contributors
 // Fichier fabriqué par scripts/build_assets.py : ne pas modifier à la main.
+// ui-icons.js — icônes SVG sobres de l'espace adulte, reprises de Lucide (licence ISC).
+// v10.62 : innerHTML remplacé par svgNode (import de util.js).
+// Dépendances : ./util.js.
+// API exportée : uiIcon, iconLabel, UI_ICON_NAMES.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : aucun test dédié.
+import { svgNode } from './util.js';
+
 const PATHS = {
   'activity': '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',
   'clock': '<circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" />',
@@ -32,7 +41,7 @@ export function uiIcon(name, size = 18) {
 export function iconLabel(name, text, size = 18) {
   const icon = document.createElement('span');
   icon.className = 'ui-icon-wrap';
-  icon.innerHTML = uiIcon(name, size);
+  icon.append(svgNode(uiIcon(name, size)));
   return [icon, text];
 }
 

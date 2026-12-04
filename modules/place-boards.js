@@ -1,3 +1,10 @@
+// place-boards.js — Les cartes de base ne bougent pas : la ligne « Je veux, Aide-moi, Encore… » reste en haut,.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : text-to-picto.js.
+// API exportée : cleanCustomBoards, boardItems, passingCard, PLACES, PLACE_SETTING_KEY, newBoardId.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v10.33 (pépites « Pages environnementales » TD Snap et « Tableau express » Cboard) :
 // un tableau par lieu (dentiste, médecin, école…) qui remplace la grille le temps de la sortie.
 // Les cartes de base ne bougent pas : la ligne « Je veux, Aide-moi, Encore… » reste en haut,

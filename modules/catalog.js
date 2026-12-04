@@ -1,3 +1,10 @@
+// catalog.js — Méga-catalogue de mots illustrés (300+) pour le mode connecté.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : aucune.
+// API exportée : syllables, setHiddenConceptSlugs, isConceptHidden, conceptsForLevel, slug, CATEGORIES, CATALOG, conceptById, FUNCTIONS, GROUPS…
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // Méga-catalogue de mots illustrés (300+) pour le mode connecté.
 // Chaque mot : catégorie, lieu, fonction (« sert à… »), couleur, sous-groupe, première lettre, syllabes.
 // L'emoji sert d'image de secours ; en ligne, les pictogrammes ARASAAC et les photos Wikipédia le remplacent.

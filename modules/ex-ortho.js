@@ -1,3 +1,10 @@
+// ex-ortho.js — Atelier Orthophonie (4 protocoles).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, ui-icons.js, speech.js, media.js, aba.js, widgets.js, voice-mask.js…
+// API exportée : logOrtho, orthoScreen, PHONEMES, FUNCTIONS.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : couvert par les e2e généraux.
 // v9.0 : Atelier Orthophonie (4 protocoles). Tout reste dans le téléphone : journal « ortho_logs », voix dans « recordings ».
 // 1) DTTC : articulation en 4 paliers, latence de réponse, enregistrement local.
 // 2) Expansion syntaxique : construire des phrases de plus en plus longues (MLU).

@@ -1,3 +1,10 @@
+// widgets.js — Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, media.js, drag.js, nour.js, visuals.js, rewards-kids.js…
+// API exportée : setActiveGameId, getActiveGameId, stopAllChoiceTimers, setCalmMode, isCalmMode, setHintDelaySec, getHintDelaySec, normalizeTrialScore, computeHintDelayMs, setPlayableCards…
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 import * as db from '../db.js';
 import { h, btn, shuffle, uid } from './util.js';
@@ -10,6 +17,7 @@ import { addStar } from './rewards-kids.js';
 import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { tx, getActiveLang } from './section-i18n.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // === v10.9 (lot A) : réglages et moteurs (aide avant l'erreur, cartes masquées, mode calme, 2 à 4 choix, démo muette) ===
 export const HINT_DELAY_OPTIONS = [3, 5, 8, 0]; // 0 = « pas d'aide »
@@ -49,7 +57,7 @@ export function getActiveGameId() {
 
 export function stopAllChoiceTimers() {
   activeBoardCleanups.forEach((fn) => {
-    try { fn(); } catch { /* déjà arrêté */ }
+    try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_deja_arrete', { module: 'modules/widgets.js', sev: 'warn' }); }
   });
   activeBoardCleanups.clear();
 }

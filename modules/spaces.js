@@ -1,3 +1,10 @@
+// spaces.js — Espaces « Séance ABA », « Routines & autonomie » et « Émotions & famille ».
+// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// Dépendances : db.js, util.js, speech.js, aba.js, friends.js, goals.js, progress.js, nour.js…
+// API exportée : statusChip, evaluateAll, createNavigator, REGISTRY, missingExercises, routines.
+// État partagé : state.parent, state.onlyReviewed.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : couvert par les e2e généraux.
 // Espaces « Séance ABA », « Routines & autonomie » et « Émotions & famille ».
 // Machine à états de navigation : home → section → exercise (retour = état précédent).
 import * as db from '../db.js';
@@ -32,6 +39,7 @@ import { hygieneHubScreen } from './ex-hygiene.js';
 import { tx, sectionLabel, goalTitle, routineText } from './section-i18n.js';
 import { cardWord } from './languages.js';
 import { isStudyMode } from './study-mode.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Prochains niveaux ABLLS-R : le même jeu sert en ligne (pictos et photos du catalogue) et hors ligne (dessins).
 export const REGISTRY = { ...A, ...B, ...C, ...DE, ...FGH, ...KP, ...QRT, ...S, ...UZ, ...NEXT_EXERCISES };
@@ -73,7 +81,7 @@ export function createNavigator(app) {
     // === [DEBUT MODIF v10.9-lot-A : Arrêt immédiat des minuteurs d'aide et de démo en quittant l'écran] ===
     stopAllChoiceTimers();
     // === [FIN MODIF v10.9-lot-A] ===
-    cleanups.forEach((fn) => { try { fn(); } catch { /* écran déjà fermé */ } });
+    cleanups.forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ecran_deja_ferme', { module: 'modules/spaces.js', sev: 'warn' }); } });
     cleanups = [];
     stopSpeaking();
   };
@@ -121,7 +129,7 @@ export function createNavigator(app) {
       const ctx = { ...context(), goalId, onCleanup: (fn) => local.push(fn) };
       try { return exerciseFor(goalId)(ctx); } catch (error) { return h('p', { class: 'note' }, tx('exerciseUnavailable', app.state.lang, { msg: error.message })); }
     };
-    const unmount = () => { stopAllChoiceTimers(); local.forEach((fn) => { try { fn(); } catch { /* déjà fermé */ } }); local = []; stopSpeaking(); };
+    const unmount = () => { stopAllChoiceTimers(); local.forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_deja_ferme', { module: 'modules/spaces.js', sev: 'warn' }); } }); local = []; stopSpeaking(); };
     const holder = h('div', { class: 'exercise-body' }, mount());
     // Changer de niveau relance l'exercice avec les nouveaux paramètres.
     const remount = () => { unmount(); holder.replaceChildren(mount()); };
