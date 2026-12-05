@@ -145,6 +145,7 @@ test('f — remise en ordre automatique : retour visible même si les cartes son
   await expect(button).toHaveText('Toucher encore pour confirmer');
   await button.click();
   await expect(button).toHaveText('Cartes remises en ordre ✔');
+  const confirmedAt = Date.now();
 
   const positionsAfter = await page.evaluate(async () => {
     const db = await import('/db.js');
@@ -155,7 +156,11 @@ test('f — remise en ordre automatique : retour visible même si les cartes son
   });
   expect(positionsAfter).toEqual(positionsBefore);
 
-  await page.waitForTimeout(2500);
-  await expect(button).toHaveText('Cartes remises en ordre ✔');
-  await expect(button).toHaveText('Remettre en ordre automatique', { timeout: 1000 });
+  // La confirmation reste affichée environ 3 s (modules/backup-ui.js), puis le libellé revient.
+  // On mesure la durée réelle au lieu d'attendre un délai fixe : sur un PC lent, le délai fixe
+  // dépassait la fin de la fenêtre et le test échouait sans qu'il y ait de régression.
+  await expect(button).toHaveText('Remettre en ordre automatique', { timeout: 10_000 });
+  const holdMs = Date.now() - confirmedAt;
+  expect(holdMs).toBeGreaterThanOrEqual(2000);
+  expect(holdMs).toBeLessThanOrEqual(9000);
 });

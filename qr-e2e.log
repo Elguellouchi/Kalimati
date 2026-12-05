@@ -1,0 +1,23 @@
+
+Running 9 tests using 1 worker
+
+ouverture : navigation 455 ms, accueil 1446 ms, toucher 66 ms, grille 117 ms
+  ok 1 [iphone-13-webkit] › tools\e2e\qr.spec.mjs:45:1 › L15-07 a — envoyer la grille « Manger » : QR visible et texte de secours (8.6s)
+ouverture : navigation 477 ms, accueil 2992 ms, toucher 167 ms, grille 221 ms
+  ok 2 [iphone-13-webkit] › tools\e2e\qr.spec.mjs:60:1 › L15-07 b — recevoir le texte collé : même grille, rien d’effacé, gardée après redémarrage (14.9s)
+ouverture : navigation 436 ms, accueil 2963 ms, toucher 164 ms, grille 228 ms
+  ok 3 [iphone-13-webkit] › tools\e2e\qr.spec.mjs:101:1 › L15-07 c — texte abîmé ou incomplet : message calme, aucun rouge, rien ajouté (9.7s)
+ouverture : navigation 461 ms, accueil 186 ms, toucher 540 ms, grille 22 ms
+  ok 4 [pixel-5-chromium] › tools\e2e\qr.spec.mjs:45:1 › L15-07 a — envoyer la grille « Manger » : QR visible et texte de secours (6.5s)
+ouverture : navigation 417 ms, accueil 155 ms, toucher 135 ms, grille 45 ms
+  ok 5 [pixel-5-chromium] › tools\e2e\qr.spec.mjs:60:1 › L15-07 b — recevoir le texte collé : même grille, rien d’effacé, gardée après redémarrage (7.4s)
+ouverture : navigation 422 ms, accueil 173 ms, toucher 154 ms, grille 45 ms
+  ok 6 [pixel-5-chromium] › tools\e2e\qr.spec.mjs:101:1 › L15-07 c — texte abîmé ou incomplet : message calme, aucun rouge, rien ajouté (5.6s)
+ouverture : navigation 242 ms, accueil 121 ms, toucher 180 ms, grille 45 ms
+  ok 7 [chromium-sans-caches] › tools\e2e\qr.spec.mjs:45:1 › L15-07 a — envoyer la grille « Manger » : QR visible et texte de secours (5.1s)
+ouverture : navigation 447 ms, accueil 154 ms, toucher 141 ms, grille 23 ms
+  ok 8 [chromium-sans-caches] › tools\e2e\qr.spec.mjs:60:1 › L15-07 b — recevoir le texte collé : même grille, rien d’effacé, gardée après redémarrage (7.3s)
+ouverture : navigation 391 ms, accueil 157 ms, toucher 157 ms, grille 35 ms
+  ok 9 [chromium-sans-caches] › tools\e2e\qr.spec.mjs:101:1 › L15-07 c — texte abîmé ou incomplet : message calme, aucun rouge, rien ajouté (5.1s)
+
+  9 passed (1.4m)

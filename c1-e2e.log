@@ -1,0 +1,11 @@
+
+Running 3 tests using 1 worker
+
+ouverture : navigation 1520 ms, accueil 2564 ms, toucher 153 ms, grille 254 ms
+  ok 1 [iphone-13-webkit] › tools\e2e\critical-flows.spec.mjs:118:1 › f — remise en ordre automatique : retour visible même si les cartes sont déjà ordonnées (19.9s)
+ouverture : navigation 161 ms, accueil 125 ms, toucher 551 ms, grille 14 ms
+  ok 2 [pixel-5-chromium] › tools\e2e\critical-flows.spec.mjs:118:1 › f — remise en ordre automatique : retour visible même si les cartes sont déjà ordonnées (9.5s)
+ouverture : navigation 150 ms, accueil 60 ms, toucher 143 ms, grille 34 ms
+  ok 3 [chromium-sans-caches] › tools\e2e\critical-flows.spec.mjs:118:1 › f — remise en ordre automatique : retour visible même si les cartes sont déjà ordonnées (8.1s)
+
+  3 passed (48.3s)

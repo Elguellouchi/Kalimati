@@ -2959,3 +2959,20 @@ body:not(.parent) .measure-timer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .onboarding-word, .onboarding-lang { transition: none; }
 }
+
+/* Lot 15 — transfert de grille par QR (affichage calme, jamais de rouge) */
+.qr-dialog { width: min(640px, 96vw); max-height: 92dvh; border: 0; border-radius: 22px; padding: 16px; background: var(--surface, #FFFFFF); color: var(--text, inherit); overflow: auto; }
+.qr-dialog::backdrop { background: rgb(12 32 27 / .55); }
+.qr-body { display: flex; flex-direction: column; gap: 10px; }
+.qr-count { margin-block: 0; font-weight: 700; }
+.qr-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.qr-part { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.qr-canvas { width: 100%; max-width: 300px; height: auto; background: #FFFFFF; border-radius: 10px; image-rendering: pixelated; }
+.qr-text { width: 100%; padding: 8px; border: 1px solid var(--line, #DDD8CE); border-radius: 10px; background: var(--bg, #F7F5F0); color: inherit; font-size: .85rem; resize: vertical; }
+.qr-video { width: 100%; max-height: 40dvh; border-radius: 14px; background: #000000; object-fit: contain; }
+.qr-video[hidden] { display: none; }
+.qr-label { font-size: .9rem; }
+.qr-actions { margin-block: 4px 0; }
+.qr-status { min-height: 1.2em; }
+.qr-license { opacity: .8; font-size: .85rem; }
+.qr-fallback summary { cursor: pointer; }

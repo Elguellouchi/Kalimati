@@ -7,8 +7,8 @@ import {
   installMainWorkerFixture, trialCacheName,
 } from './support.mjs';
 
-const MAIN_CACHE = 'kalimati-v10-64';
-const TRIAL_CACHE = 'kalimati-essai-v10-64';
+const MAIN_CACHE = 'kalimati-v10-65';
+const TRIAL_CACHE = 'kalimati-essai-v10-65';
 const HISTORICAL_CACHE = 'kalimati-v10-45';
 const HISTORICAL_REVISION = 'c3060ab';
 const CLOUD_MARKER = 'KALI-NEUTRAL-TEST-MARKER';
@@ -417,9 +417,19 @@ test('G0 navigateur — le worker principal v10.64 ignore /essai/ sans worker d�
       return observed;
     });
     expect(statuses).toEqual(Array(6).fill(200));
-    await expect.poll(() => cacheEntries(page, MAIN_CACHE)).toEqual(before);
+    // Le préchauffage de l'application (voix, images) ajoute des fichiers statiques en arrière-plan,
+    // sans rapport avec /essai/. On l'ignore, mais tout le reste du cache principal — code, coquille,
+    // et surtout la moindre entrée /essai/ — doit rester identique.
+    const warmableAsset = (url) => {
+      const { pathname } = new URL(url);
+      return !pathname.startsWith('/essai/') && /\/(voix|assets|icons)\//.test(pathname);
+    };
+    const fixedEntries = (entries) => entries.filter((url) => !warmableAsset(url));
+    const beforeFixed = fixedEntries(before);
+    await expect.poll(async () => fixedEntries(await cacheEntries(page, MAIN_CACHE)), { timeout: 10_000 })
+      .toEqual(beforeFixed);
     expect((await cacheEntries(page, MAIN_CACHE)).some((url) => new URL(url).pathname.startsWith('/essai/'))).toBe(false);
-    console.log(`G0 Chromium : ${before.length} entrées principales inchangées, aucun worker ni cache d’essai.`);
+    console.log(`G0 Chromium : ${beforeFixed.length} entrées principales stables, aucun worker ni cache d’essai.`);
   } finally {
     cleanup();
   }

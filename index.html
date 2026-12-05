@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://api.arasaac.org https://static.arasaac.org https://*.wikimedia.org https://*.wikipedia.org; media-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://api.arasaac.org https://static.arasaac.org https://*.wikipedia.org https://*.wikimedia.org; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="theme-color" content="#1F6F5C">
-  <meta name="kalimati-version" content="v10.64">
+  <meta name="kalimati-version" content="v10.65">
   <title>Kalimati</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -77,6 +77,9 @@
       <button type="button" id="share-link-copy" class="btn ghost">Copier le lien</button>
     </div>
     <span id="share-status" class="pb-hint" role="status" aria-live="polite"></span>
+    <button type="button" id="qr-send-btn" class="btn ghost">📤 Envoyer cette grille (QR)</button>
+    <button type="button" id="qr-receive-btn" class="btn ghost">📥 Recevoir une grille (QR)</button>
+    <span id="qr-status" class="pb-hint" role="status" aria-live="polite"></span>
     <span class="pb-hint">Touchez une carte pour la modifier, ou le petit 📷 d'une image pour y mettre une vraie photo. Touchez 🔓 pour revenir au mode enfant.</span>
   </section>
 
@@ -84,6 +87,7 @@
   <nav id="spaces" class="spaces" aria-label="Espaces"></nav>
 
   <dialog id="editor" aria-label="Éditeur de carte"></dialog>
+  <dialog id="qr-dialog" class="qr-dialog" aria-label="Transfert de grille par QR"></dialog>
   <div id="print-area" class="print-area" aria-hidden="true"></div>
   <script src="boot-guard.js"></script>
   <script type="module" src="app.js"></script>

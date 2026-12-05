@@ -17,7 +17,7 @@ const { APP_VERSION, CACHE_VERSION, TRIAL_CACHE_VERSION } = await import(pathToF
 const expectedCache = `kalimati-${APP_VERSION.replace(/\./g, '-')}`;
 const expectedTrialCache = `kalimati-essai-${APP_VERSION.replace(/\./g, '-')}`;
 
-assert.equal(APP_VERSION, 'v10.64');
+assert.equal(APP_VERSION, 'v10.65');
 assert.match(APP_VERSION, /^v\d+\.\d+(\.\d+)?$/, `Version invalide : ${APP_VERSION}`);
 assert.equal(CACHE_VERSION, expectedCache, `CACHE_VERSION doit valoir ${expectedCache}`);
 assert.equal(TRIAL_CACHE_VERSION, expectedTrialCache, `TRIAL_CACHE_VERSION doit valoir ${expectedTrialCache}`);
@@ -27,7 +27,7 @@ assert.ok(meta, 'meta kalimati-version absente de index.html');
 assert.equal(meta[1], APP_VERSION, `index.html affiche ${meta[1]}, attendu ${APP_VERSION}`);
 
 const sw = read('sw.js');
-assert.match(sw, /const CACHE_VERSION = 'v10-64'/, 'sw.js doit utiliser la version v10-64');
+assert.match(sw, /const CACHE_VERSION = 'v10-65'/, 'sw.js doit utiliser la version v10-65');
 assert.match(sw, /\.\/modules\/obf\.js/, 'modules/obf.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/obf-ui\.js/, 'modules/obf-ui.js absent de la liste précachée de sw.js');
 // Lot 14 (L14-08) : les quatre nouveaux modules servis au navigateur sont mis en cache hors ligne.
@@ -35,6 +35,10 @@ assert.match(sw, /\.\/modules\/onboarding\.js/, 'modules/onboarding.js absent de
 assert.match(sw, /\.\/modules\/share-link\.js/, 'modules/share-link.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/setting-sheet\.js/, 'modules/setting-sheet.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/share-ui\.js/, 'modules/share-ui.js absent de la liste précachée de sw.js');
+// Lot 15 (L15-08) : les trois nouveaux modules du transfert QR sont mis en cache hors ligne.
+assert.match(sw, /\.\/modules\/qr-code\.js/, 'modules/qr-code.js absent de la liste précachée de sw.js');
+assert.match(sw, /\.\/modules\/qr-transfer\.js/, 'modules/qr-transfer.js absent de la liste précachée de sw.js');
+assert.match(sw, /\.\/modules\/qr-ui\.js/, 'modules/qr-ui.js absent de la liste précachée de sw.js');
 assert.match(sw, /const TRIAL = .*essai/, 'sw.js doit détecter le chemin d’essai');
 assert.match(sw, /const CACHE = TRIAL \? `kalimati-essai-\$\{CACHE_VERSION\}` : `kalimati-\$\{CACHE_VERSION\}`/, 'sw.js doit choisir le cache selon le chemin');
 assert.match(sw, /const AMAZIGH_VOICES = TRIAL \? 'kalimati-essai-amazigh-voices-' : 'kalimati-amazigh-voices-'/, 'sw.js doit isoler le préfixe des caches vocaux');

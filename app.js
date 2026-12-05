@@ -65,6 +65,7 @@ import { createBackupUi } from './modules/backup-ui.js';
 import { createObfUi } from './modules/obf-ui.js';
 import { createOnboarding } from './modules/onboarding.js'; // Lot 14 : accueil guidé du premier lancement
 import { createShareUi } from './modules/share-ui.js'; // Lot 14 : fiche de réglage et lien de partage
+import { createQrUi } from './modules/qr-ui.js'; // Lot 15 : transfert de grille par QR, sans serveur
 import { createParentLock } from './modules/parent-lock.js';
 import { allCategories, cardPassesReviewFilter } from './modules/lexique-rules.js';
 import { lexiconBadge } from './modules/lexique-view.js';
@@ -381,6 +382,7 @@ Object.assign(app, createBackupUi(app));
 const obfUi = createObfUi(app); // Lot 13 : grilles au format ouvert OBF (.obf / .obz)
 const onboarding = createOnboarding(app); // Lot 14 : accueil guidé (3 étapes, sans compte)
 const shareUi = createShareUi(app); // Lot 14 : fiche de réglage PDF + lien de partage (structure seule)
+const qrUi = createQrUi(app); // Lot 15 : envoyer / recevoir une grille par QR (aucun serveur)
 app.onboardingCallout = () => onboarding.callout();
 app.openOnboarding = () => onboarding.open();
 const { applyLangDir, setupParentBar } = app;
@@ -566,6 +568,7 @@ async function init() {
   setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet();
   obfUi.setupObfBar(); // Lot 13 : boutons Exporter / Importer du panneau parent
   shareUi.setupShareBar(); // Lot 14 : fiche de réglage et lien de partage du panneau parent
+  qrUi.setupQrBar(); // Lot 15 : transfert de grille par QR (envoi et réception)
   // Lot 13 (C1) : en mode secours la base ne répond pas. Relire la liste des grilles importées
   // coûterait deux attentes d'ouverture (~10 s) et retarderait l'écran de l'enfant.
   // La reprise se fera au prochain démarrage où la base répond.

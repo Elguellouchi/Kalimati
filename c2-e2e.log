@@ -1,0 +1,12 @@
+
+Running 3 tests using 1 worker
+
+  -  1 [iphone-13-webkit] › tools\e2e\trial-isolation.spec.mjs:369:1 › G0 navigateur — le worker principal v10.64 ignore /essai/ sans worker d’essai
+ouverture : navigation 219 ms, accueil 76 ms, toucher 388 ms, grille 13 ms
+ouverture : navigation 649 ms, accueil 261 ms, toucher 192 ms, grille 88 ms
+G0 Chromium : 162 entrées principales stables, aucun worker ni cache d’essai.
+  ok 2 [pixel-5-chromium] › tools\e2e\trial-isolation.spec.mjs:369:1 › G0 navigateur — le worker principal v10.64 ignore /essai/ sans worker d’essai (6.8s)
+  -  3 [chromium-sans-caches] › tools\e2e\trial-isolation.spec.mjs:369:1 › G0 navigateur — le worker principal v10.64 ignore /essai/ sans worker d’essai
+
+  2 skipped
+  1 passed (16.7s)
