@@ -1,12 +1,16 @@
 wordId;langue
 w-manger-uf;fr
 w-manger-uf;dr
+w-jouer-dessin-anime;dr
+w-jouer-poupee;dr
+w-jouer-balancoire;dr
 w-personnes-moi;fr
 w-personnes-moi;dr
 w-personnes-sibling;fr
 w-personnes-sibling;dr
 w-personnes-therapist;fr
 w-personnes-therapist;dr
+w-besoins-calin;dr
 w-base-c-est-quoi;fr
 w-base-c-est-quoi;dr
 w-base-ou-est;fr
@@ -1185,6 +1189,7 @@ w-emotions-fierte;fr
 w-emotions-fierte;dr
 w-emotions-jalousie;fr
 w-emotions-jalousie;dr
+w-emotions-triste;dr
 w-emotions-tristesse;fr
 w-emotions-tristesse;dr
 w-emotions-solitude;fr

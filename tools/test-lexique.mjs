@@ -1098,4 +1098,48 @@ function memoryLocal(values = {}) {
   console.log('test-lexique 26 lexique réel : OK');
 }
 
-console.log('test-lexique groupes 1-26 : OK');
+// 27. Corrections des orthophonistes du 05/12 : valeurs exactes, anciennes retirées, voix à refaire.
+{
+  const corrections = {
+    'w-jouer-dessin-anime': { drLat: 'Rossoum', drAr: 'رُسوم' },
+    'w-jouer-poupee': { drLat: 'Mounika', drAr: 'مونيكا' },
+    'w-jouer-balancoire': { drLat: 'Teyacha', drAr: 'طياشة' },
+    'w-besoins-calin': { drLat: 'T3ni9a', drAr: 'تعنيقة' },
+    'w-emotions-triste': { drLat: 'Hazine', drAr: 'حزين' },
+    'w-animaux-anon': { drLat: '7mara', drAr: 'حمارة' },
+    'w-manger-aubergine': { drLat: 'Boudenjel', drAr: 'بوضنجل' },
+    'w-manger-courgette': { drLat: 'Guer3a', drAr: 'قرعة' },
+  };
+  const oldDrLat = ['Rassoum', 'Mouna', 'Jelloula', 'Tbou9a', 'Hzin', 'Ghiyaye', 'Koussa', 'Bidnjal'];
+  const oldDrAr = ['رسوم', 'مونة', 'جلولة', 'تبوقة', 'غياية', 'كوسة', 'باذنجان'];
+  const result = importLexique({
+    sourceText: await read('lexique/lexique-v1.csv'),
+    categoriesText: await read('lexique/categories.csv'),
+    forbiddenNames: [],
+    baseCategories: CATEGORIES,
+    defaultCards: base,
+    voiceIndex: { fr: {}, dr: {}, ar: {} },
+    voiceFiles: null,
+  });
+  assert.deepEqual(result.errors, []);
+  const fromCsv = new Map(result.data.words.map((word) => [word.wordId, word]));
+  const { LEXIQUE } = await import('../modules/lexique-data.js');
+  const fromData = new Map(LEXIQUE.words.map((word) => [word.wordId, word]));
+  for (const [wordId, expected] of Object.entries(corrections)) {
+    assert.equal(fromCsv.get(wordId).drLat, expected.drLat, wordId);
+    assert.equal(fromCsv.get(wordId).drAr, expected.drAr, wordId);
+    assert.equal(fromData.get(wordId).drLat, expected.drLat, `${wordId} module`);
+    assert.equal(fromData.get(wordId).drAr, expected.drAr, `${wordId} module`);
+  }
+  for (const word of [...fromCsv.values(), ...fromData.values()]) {
+    assert.ok(!oldDrLat.includes(word.drLat), `ancien dr_lat encore présent : ${word.drLat}`);
+    assert.ok(!oldDrAr.includes(word.drAr), `ancien dr_ar encore présent : ${word.drAr}`);
+  }
+  const missing = new Set((await read('lexique/voix-manquantes.csv')).split(/\r?\n/));
+  for (const wordId of Object.keys(corrections)) {
+    assert.ok(missing.has(`${wordId};dr`), `voix darija à refaire listée : ${wordId}`);
+  }
+  console.log('test-lexique 27 corrections orthophonistes : OK');
+}
+
+console.log('test-lexique groupes 1-27 : OK');

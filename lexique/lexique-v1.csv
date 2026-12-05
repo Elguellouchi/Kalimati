@@ -29,10 +29,10 @@ w-boire-coca-cola;noyau;1;boire;noun;🥤;Coca-cola;Koka;كوكا;;;;;;2:2;2:1;1
 w-jouer-trampoline;noyau;1;jouer;noun;🤸;Trampoline;Trampoline;ترامبولين;;;;;;1:1;1:1;1:1;1:1;;;;;
 w-jouer-ballon;noyau;1;jouer;noun;⚽;Ballon;Kora;كورة;;;;;;1:2;1:2;1:2;1:2;;;;;
 w-jouer-tablette;noyau;1;jouer;noun;📱;Tablette;Tablette;طابليط;;;;;;2:1;1:3;1:3;1:3;;;;;
-w-jouer-dessin-anime;noyau;1;jouer;noun;📺;Dessin animé;Rassoum;رسوم;;;;;;2:2;2:1;1:4;1:4;;;;;
-w-jouer-poupee;noyau;1;jouer;noun;🪆;Poupée;Mouna;مونة;;;;;;3:1;2:2;2:1;1:5;;;;;
+w-jouer-dessin-anime;noyau;1;jouer;noun;📺;Dessin animé;Rossoum;رُسوم;;;;;;2:2;2:1;1:4;1:4;;;;;
+w-jouer-poupee;noyau;1;jouer;noun;🪆;Poupée;Mounika;مونيكا;;;;;;3:1;2:2;2:1;1:5;;;;;
 w-jouer-musique;noyau;1;jouer;noun;🎵;Musique;Mousi9a;موسيقى;;;;;;3:2;2:3;2:2;2:1;;;;;
-w-jouer-balancoire;noyau;1;jouer;noun;🛝;Balançoire;Jelloula;جلولة;;;;;;4:1;3:1;2:3;2:2;;;;;
+w-jouer-balancoire;noyau;1;jouer;noun;🛝;Balançoire;Teyacha;طياشة;;;;;;4:1;3:1;2:3;2:2;;;;;
 w-actions-manger;noyau;1;actions;verb;🍽️;Manger;Nakoul;ناكل;;;kla;;كلا;1:1;1:1;1:1;1:1;;;;;
 w-actions-boire;noyau;1;actions;verb;🥤;Boire;Nchreb;نشرب;;;chreb;;شرب;1:2;1:2;1:2;1:2;;;;;
 w-actions-jouer;noyau;1;actions;verb;🧸;Jouer;Nl3eb;نلعب;;;l3eb;;لعب;2:1;1:3;1:3;1:3;;;;;
@@ -53,12 +53,12 @@ w-personnes-mamie;noyau;1;personnes;person;👵;Mamie;Mima;ميمة;;;;;;4:1;3:1
 w-personnes-papi;noyau;1;personnes;person;👴;Papi;Jeddi;جدي;;;;;;4:2;3:2;2:4;2:3;;;;;
 w-besoins-toilettes;noyau;1;besoins;social;🚽;Toilettes;Bit lma;بيت الما;;;;;;1:1;1:1;1:1;1:1;;;;;
 w-besoins-dormir;noyau;1;besoins;verb;😴;Dormir;N3es;نعس;;;r9ed;;رقد;1:2;1:2;1:2;1:2;;;;;
-w-besoins-calin;noyau;1;besoins;social;🤗;Câlin;Tbou9a;تبوقة;;;;;;2:1;1:3;1:3;1:3;;;;;
+w-besoins-calin;noyau;1;besoins;social;🤗;Câlin;T3ni9a;تعنيقة;;;;;;2:1;1:3;1:3;1:3;;;;;
 w-besoins-bain;noyau;1;besoins;noun;🛁;Bain;Hammam;حمام;;;;;;2:2;2:1;1:4;1:4;;;;;
 w-besoins-changer;noyau;1;besoins;verb;👕;Changer;Nbeddel;نبدل;;;;;;3:1;2:2;2:1;1:5;;;;;
 w-besoins-calme;noyau;1;besoins;adj;🤫;Calme;Hdou2;هدوء;;;;;;3:2;2:3;2:2;2:1;;;;;
 w-emotions-content;noyau;1;emotions;adj;😊;Content;Ferhan;فرحان;;;;;;1:1;1:1;1:1;1:1;;;;;
-w-emotions-triste;noyau;1;emotions;adj;😢;Triste;Hzin;حزين;;;;;;1:2;1:2;1:2;1:2;;;;;
+w-emotions-triste;noyau;1;emotions;adj;😢;Triste;Hazine;حزين;;;;;;1:2;1:2;1:2;1:2;;;;;
 w-emotions-en-colere;noyau;1;emotions;adj;😠;En colère;Mqele9;مقلق;;;;;;2:1;1:3;1:3;1:3;;;;;
 w-emotions-peur;noyau;1;emotions;adj;😨;Peur;Khayef;خايف;;;;;;2:2;2:1;1:4;1:4;;;;;
 w-emotions-fatigue;noyau;1;emotions;adj;🥱;Fatigué;3iyan;عيان;;;;;;3:1;2:2;2:1;1:5;;;;;
@@ -396,7 +396,7 @@ w-animaux-veau;frange;3;animaux;noun;🐾;Veau;3jel;عجل;;;;;;27:2;18:3;14:2;1
 w-animaux-agneau;frange;4;animaux;noun;🐾;Agneau;7ouli;حولي;;;;;;28:1;19:1;14:3;11:5;;;;;
 w-animaux-chevreau;noyau;1;animaux;noun;🐾;Chevreau;Jdi;جدي;;;;;;28:2;19:2;14:4;12:1;;;;;
 w-animaux-poulain;noyau;2;animaux;noun;🐾;Poulain;Flo;فلو;;;;;;29:1;19:3;15:1;12:2;;;;;
-w-animaux-anon;frange;3;animaux;noun;🐾;Ânon;Ghiyaye;غياية;;;;;;29:2;20:1;15:2;12:3;;;;;
+w-animaux-anon;frange;3;animaux;noun;🐾;Ânon;7mara;حمارة;;;;;;29:2;20:1;15:2;12:3;;;;;
 w-animaux-chaton;frange;4;animaux;noun;🐾;Chaton;Bziza;بزيزة;;;;;;30:1;20:2;15:3;12:4;;;;;
 w-animaux-chiot;noyau;1;animaux;noun;🐾;Chiot;Jrow;جرو;;;;;;30:2;20:3;15:4;12:5;;;;;
 w-animaux-libellule;noyau;2;animaux;noun;🐾;Libellule;Libellule;ليبليل;;;;;;31:1;21:1;16:1;13:1;;;;;
@@ -458,8 +458,8 @@ w-manger-haricots;frange;3;manger;noun;🍽️;Haricots;Loubia;لوبيا;;;;;;4
 w-manger-pois-chiches;frange;4;manger;noun;🍽️;Pois chiches;7oumous;حمص;;;;;;42:1;28:2;21:3;17:3;;;;;
 w-manger-feves;noyau;1;manger;noun;🍽️;Fèves;Foul;فول;;;;;;42:2;28:3;21:4;17:4;;;;;
 w-manger-mais;noyau;2;manger;noun;🍽️;Maïs;Dra;درة;;;;;;43:1;29:1;22:1;17:5;;;;;
-w-manger-courgette;frange;3;manger;noun;🍽️;Courgette;Koussa;كوسة;;;;;;43:2;29:2;22:2;18:1;;;;;
-w-manger-aubergine;frange;4;manger;noun;🍽️;Aubergine;Bidnjal;باذنجان;;;;;;44:1;29:3;22:3;18:2;;;;;
+w-manger-courgette;frange;3;manger;noun;🍽️;Courgette;Guer3a;قرعة;;;;;;43:2;29:2;22:2;18:1;;;;;
+w-manger-aubergine;frange;4;manger;noun;🍽️;Aubergine;Boudenjel;بوضنجل;;;;;;44:1;29:3;22:3;18:2;;;;;
 w-manger-poivron;noyau;1;manger;noun;🍽️;Poivron;Flfla;فلفلة;;;;;;44:2;30:1;22:4;18:3;;;;;
 w-manger-radis;noyau;2;manger;noun;🍽️;Radis;Fjel;فجل;;;;;;45:1;30:2;23:1;18:4;;;;;
 w-manger-navet;frange;3;manger;noun;🍽️;Navet;Left;لفت;;;;;;45:2;30:3;23:2;18:5;;;;;
