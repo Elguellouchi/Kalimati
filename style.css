@@ -2859,6 +2859,14 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .lexique-words { display: grid; gap: 6px; }
 .lexique-word { display: grid; grid-template-columns: minmax(100px, 1.2fr) repeat(2, minmax(80px, 1fr)); align-items: center; gap: 6px; padding: 8px; border-radius: 12px; background: var(--bg); }
 .lexique-word .lexicon-badge { position: static; justify-self: start; }
+/* v10.66 (Lot 16) : formes darija affichées au parent seulement. */
+.forms-badge { position: absolute; bottom: 6px; inset-inline-start: 4px; z-index: 2; padding: 2px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
+.forms-sheet { max-width: min(420px, 92vw); max-height: 80vh; overflow: auto; padding: 18px; border-radius: 22px; background: var(--surface); color: var(--text); display: grid; gap: 8px; }
+.forms-line { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.forms-close { justify-self: end; }
+@media (prefers-reduced-motion: reduce) {
+  .forms-sheet { scroll-behavior: auto; }
+}
 #lexique-report ul { margin: 0; padding-inline-start: 20px; }
 #lexique-report li { margin: 4px 0; padding: 6px 8px; border-radius: 8px; background: var(--bg); overflow-wrap: anywhere; }
 @media (max-width: 520px) {

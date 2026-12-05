@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-65';
+const CACHE_VERSION = 'v10-66';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -46,6 +46,8 @@ const FILES = [
   './modules/lexique-init.js',
   './modules/lexique-view.js',
   './modules/lexique-data.js',
+  // v10.66 : formes darija, voix du lexique et fiche parent des formes (Lot 16)
+  './modules/lexique-forms-data.js', './modules/lexique-voices.js', './modules/lexique-forms.js',
   './modules/emoji-skin-tone.js', './modules/intl-format.js',
   // Lot 1 (L1-09) : alerte parent et inventaire anonyme des gros médias
   './modules/storage-warning.js',

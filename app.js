@@ -69,6 +69,7 @@ import { createQrUi } from './modules/qr-ui.js'; // Lot 15 : transfert de grille
 import { createParentLock } from './modules/parent-lock.js';
 import { allCategories, cardPassesReviewFilter } from './modules/lexique-rules.js';
 import { lexiconBadge } from './modules/lexique-view.js';
+import { cardForms, openCardForms } from './modules/lexique-forms.js';
 import { initLexiqueSettings } from './modules/lexique-init.js';
 import { setEmojiSkinTone } from './modules/emoji-skin-tone.js';
 import { initReadingFilter } from './modules/reading-filter.js';
@@ -152,6 +153,16 @@ function cardElement(card, { small = false, lang = state.lang, className = '' } 
   button.style.setProperty('--cat-soft', category?.colorSoft || '#8A8175');
   if (state.parent && !small) {
     if (card.lexicon?.owned) button.append(lexiconBadge(card));
+    if (cardForms(card)) {
+      const formsBadge = h('span', {
+        class: 'forms-badge', role: 'button', tabindex: '0', title: 'Pluriel et passé en darija',
+        onclick: (event) => { event.stopPropagation(); openCardForms(card); },
+        onkeydown: (event) => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); openCardForms(card); }
+        },
+      }, '📝 Formes');
+      button.append(formsBadge);
+    }
     const needsPhoto = card.cat === 'personnes' && !card.photo && !button.querySelector('.has-photo');
     if (state.lang === 'dr' && !cardAudio(card, 'dr') && !defaultVoiceUrl(card, 'dr')) button.append(h('span', { class: 'badge dr' }, '🎙️ Voix Darija à enregistrer'));
     // v10.7 : en amazigh, une carte sans voix du parent ni voix du pack reste muette : on le montre au parent

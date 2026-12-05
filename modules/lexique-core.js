@@ -6,10 +6,13 @@
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
 import { CATEGORIES, defaultCards } from '../data.js';
+import { FORM_COLUMNS, wordForms, hasForms, sanitizeForms, formProblems } from './lexique-forms-data.js';
 
 const REQUIRED_COLUMNS = 'wordId;niveau;palier;categorie;role;emoji;fr;dr_lat;dr_ar;pos_2;pos_3;pos_4;pos_5;relecteur_fr;relecteur_dr;date_relecture'.split(';');
-const OPTIONAL_COLUMNS = ['ar', 'note', 'fonction'];
-const COLUMNS = [...REQUIRED_COLUMNS.slice(0, 9), 'ar', ...REQUIRED_COLUMNS.slice(9), 'note', 'fonction'];
+// Lot 16 (L16-02) : les formes darija (pluriel, passé) sont facultatives pour rester compatibles
+// avec les CSV du Lot 3 déjà relus.
+const OPTIONAL_COLUMNS = ['ar', 'note', 'fonction', ...FORM_COLUMNS];
+const COLUMNS = [...REQUIRED_COLUMNS.slice(0, 9), 'ar', ...FORM_COLUMNS, ...REQUIRED_COLUMNS.slice(9), 'note', 'fonction'];
 const CATEGORY_COLUMNS = ['id', 'fr', 'dr', 'ar', 'emoji', 'color'];
 const LEVELS = ['noyau', 'frange'];
 const ROLES = ['person', 'verb', 'noun', 'adj', 'social'];
@@ -256,8 +259,10 @@ function reviewStatus(word) {
 function lexiconMetadata(word, card, revision, baseline) {
   const previous = card?.lexicon || {};
   const legacy = previous.legacy === true || Boolean(word.legacyId && card?.id === word.legacyId && baseline);
+  const forms = wordForms(word);
   return {
     ...previous,
+    forms,
     owned: true,
     legacy,
     customized: previous.customized === true || isLexicallyCustomized(card, baseline),
@@ -311,6 +316,8 @@ export function sanitizeLexiconMetadata(raw) {
     dateRevision,
     secondVoice,
   };
+  const forms = sanitizeForms(raw.forms, cleanLexiconText);
+  if (hasForms(forms)) metadata.forms = forms;
   return { ...metadata, status: computeReviewStatus(metadata) };
 }
 
@@ -520,7 +527,7 @@ export function planLexiqueApplication({
 
 export function cardPassesReviewFilter(card, { parent = false, onlyReviewed = false } = {}) {
   if (card.hidden === true) return false;
-  if (parent || !onlyReviewed) return true;
+  if (parent) return true;
   const lexicon = card.lexicon;
   if (!lexicon?.owned || lexicon.customized === true || lexicon.legacy === true) return true;
   if (String(card.id).startsWith('u-') || BASE_CARD_IDS.has(card.id)) return true;
@@ -530,13 +537,18 @@ export function cardPassesReviewFilter(card, { parent = false, onlyReviewed = fa
     dateRevision: lexicon.dateRevision,
     secondVoice: lexicon.secondVoice,
   });
-  return status === 'relu-langue' || status === 'relu-clinique';
+  // Décision d'Aziz du 05/12 : un mot nouveau non relu par 2 orthophonistes (statut
+  // « relu-clinique ») reste caché aux familles, même si le réglage « Afficher les
+  // contenus non relus » est activé. Les mots déjà publiés et les cartes modifiées par
+  // la famille ne sont pas concernés (legacy / customized ci-dessus).
+  return status === 'relu-clinique';
 }
 
 export function computeLexiqueStats(words = [], cards = [], categories = []) {
   const byStatus = { brouillon: 0, 'relu-langue': 0, 'relu-clinique': 0 };
   const byPalier = { 1: 0, 2: 0, 3: 0, 4: 0 };
   const byCategory = {};
+  const byFunction = {};
   const sourceIds = new Set(words.map((word) => word.wordId));
   const appliedIds = new Set();
   for (const category of categories) byCategory[category.id] = 0;
@@ -545,11 +557,13 @@ export function computeLexiqueStats(words = [], cards = [], categories = []) {
     byStatus[status] += 1;
     byPalier[word.palier] = (byPalier[word.palier] || 0) + 1;
     byCategory[word.categorie] = (byCategory[word.categorie] || 0) + 1;
+    const fonction = word.fonction || 'non-classe';
+    byFunction[fonction] = (byFunction[fonction] || 0) + 1;
   }
   for (const card of cards) {
     if (card.lexicon?.owned && sourceIds.has(card.lexicon.wordId)) appliedIds.add(card.lexicon.wordId);
   }
-  return { total: words.length, applied: appliedIds.size, byStatus, byPalier, byCategory };
+  return { total: words.length, applied: appliedIds.size, byStatus, byPalier, byCategory, byFunction };
 }
 
 function parsePosition(value, cols, line, field, errors) {
@@ -609,6 +623,11 @@ export function validateLexiqueCsv(text, { categories = [], defaultCards = [], f
       }
     }
 
+    // L16-02 : formes darija facultatives, vérifiées comme les autres textes (taille, noms interdits).
+    for (const problem of formProblems(values, textProblem, names)) {
+      errors.push(failure(row.line, problem.field, problem.reason, COLUMNS.indexOf(problem.field) + 1));
+    }
+
     for (const field of ['relecteur_fr', 'relecteur_dr']) {
       if (values[field] && !/^[A-Z]{2,4}$/.test(values[field])) {
         errors.push(failure(row.line, field, 'relecteur_invalide', COLUMNS.indexOf(field) + 1));
@@ -641,6 +660,10 @@ export function validateLexiqueCsv(text, { categories = [], defaultCards = [], f
       drLat: values.dr_lat || '',
       drAr: values.dr_ar || '',
       arStandard: values.ar || '',
+      drLatPluriel: values.dr_lat_pluriel || '',
+      drLatPasse: values.dr_lat_passe || '',
+      drArPluriel: values.dr_ar_pluriel || '',
+      drArPasse: values.dr_ar_passe || '',
       positions,
       relecteurFr: values.relecteur_fr || '',
       relecteurDr: values.relecteur_dr || '',
@@ -713,6 +736,8 @@ function canonicalWord(word) {
     wordId: word.wordId, niveau: word.niveau, palier: word.palier, categorie: word.categorie,
     role: word.role, emoji: word.emoji, fr: word.fr, drLat: word.drLat, drAr: word.drAr,
     arStandard: word.arStandard,
+    drLatPluriel: word.drLatPluriel || '', drLatPasse: word.drLatPasse || '',
+    drArPluriel: word.drArPluriel || '', drArPasse: word.drArPasse || '',
     positions: Object.fromEntries(['2', '3', '4', '5'].map((cols) => [cols, { row: word.positions[cols].row, col: word.positions[cols].col }])),
     relecteurFr: word.relecteurFr, relecteurDr: word.relecteurDr, dateRevision: word.dateRevision,
     secondVoice: word.secondVoice, fonction: word.fonction, status: word.status, legacyId: word.legacyId,
@@ -737,38 +762,14 @@ export function buildLexiqueData({ categories, words }) {
   };
 }
 
+// Fichier de données volumineux (~1 000 mots) : sortie compacte pour rester sous la limite
+// de 800 lignes du Lot 17. L'en-tête LCode-20 reste en première ligne.
 export function renderLexiqueModule(data) {
-  return `export const LEXIQUE = ${JSON.stringify(data, null, 2)};\n`;
+  return `// lexique-data.js — données statiques du lexique embarqué (schéma, révision, catégories et mots).\n// Fichier généré par tools/import-lexique.mjs — ne pas modifier à la main.\nexport const LEXIQUE = ${JSON.stringify(data)};\n`;
 }
 
-function expectedVoiceText(word, language) {
-  if (language === 'fr') return word.fr;
-  if (language === 'dr') return word.drAr;
-  if (language === 'ar') return word.arStandard;
-  return '';
-}
-
-function hasVoiceFile(voiceFiles, language, id) {
-  if (!voiceFiles) return false;
-  const path = `${language}/${id}.mp3`;
-  if (voiceFiles instanceof Set) return voiceFiles.has(path);
-  return Array.isArray(voiceFiles) && voiceFiles.includes(path);
-}
-
-export function renderMissingVoices(words, voiceIndex = {}, voiceFiles = null) {
-  const languages = Object.keys(voiceIndex);
-  const rows = [];
-  for (const word of words) {
-    for (const language of languages) {
-      const voices = voiceIndex[language] || {};
-      const expected = expectedVoiceText(word, language);
-      const ids = [word.wordId, word.legacyId].filter(Boolean);
-      const present = ids.some((id) => voices[id] === expected && hasVoiceFile(voiceFiles, language, id));
-      if (!present) rows.push([word.wordId, language]);
-    }
-  }
-  return `wordId;langue\n${rows.map((row) => row.join(';')).join('\n')}${rows.length ? '\n' : ''}`;
-}
+import { renderMissingVoices } from './lexique-voices.js';
+export { renderMissingVoices };
 
 export function importLexique({ sourceText, categoriesText, forbiddenNames = [], today = new Date().toISOString().slice(0, 10), baseCategories = [], defaultCards = [], voiceIndex = {}, voiceFiles = null }) {
   const categoryResult = validateCategoriesCsv(categoriesText, { baseCategories, forbiddenNames, today });

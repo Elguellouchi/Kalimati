@@ -8,6 +8,9 @@ const LEXIQUE_MODULES = [
   'modules/lexique-init.js',
   'modules/lexique-view.js',
   'modules/lexique-data.js',
+  'modules/lexique-forms-data.js',
+  'modules/lexique-voices.js',
+  'modules/lexique-forms.js',
   'modules/emoji-skin-tone.js',
 ];
 
@@ -204,9 +207,9 @@ test('1 — famille neuve : filtre actif, comptes exacts et badges parent seulem
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
   await expect(page.locator('main .grid button.card[data-card-id]')).toHaveCount(5);
   await expect(page.locator('main .grid .lexicon-badge')).toHaveCount(0);
-  await expect(page.locator('main .grid button.card[data-card-id]').filter({ visible: true })).toHaveCount(2);
+  await expect(page.locator('main .grid button.card[data-card-id]').filter({ visible: true })).toHaveCount(1);
   await expect(page.locator('main .grid button.card[data-card-id="w-test-brouillon"]')).toBeHidden();
-  await expect(page.locator('main .grid button.card[data-card-id="w-test-langue"]')).toBeVisible();
+  await expect(page.locator('main .grid button.card[data-card-id="w-test-langue"]')).toBeHidden();
   await expect(page.locator('main .grid button.card[data-card-id="w-test-clinique"]')).toBeVisible();
   await expect(page.locator('main .grid button.card[data-card-id="w-test-personnalise"]')).toBeHidden();
 });
@@ -325,11 +328,11 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   expect(await gridCardIds(page)).toEqual(expect.arrayContaining([
     'w-test-brouillon', 'w-test-langue', 'w-test-clinique', 'w-test-personnalise', 'u-test-family', 'w-test-hidden',
   ]));
-  await expect(cards.filter({ visible: true })).toHaveCount(4);
-  for (const id of ['w-test-langue', 'w-test-clinique', 'w-test-personnalise', 'u-test-family']) {
+  await expect(cards.filter({ visible: true })).toHaveCount(3);
+  for (const id of ['w-test-clinique', 'w-test-personnalise', 'u-test-family']) {
     await expect(page.locator(`main .grid button.card[data-card-id="${id}"]`)).toBeVisible();
   }
-  for (const id of ['w-test-brouillon', 'w-test-hidden']) {
+  for (const id of ['w-test-brouillon', 'w-test-langue', 'w-test-hidden']) {
     const card = page.locator(`main .grid button.card[data-card-id="${id}"]`);
     await expect(card).toBeHidden();
     await expect(card).toHaveAttribute('aria-hidden', 'true');
@@ -356,14 +359,12 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   await openTalkCategory(page);
   await page.locator('#lock').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
-  await page.locator(`main .grid button.card[data-card-id="w-test-langue"]`).click();
-  await page.locator(`main .grid button.card[data-card-id="w-test-brouillon"]`).click();
-  await expect(stripCards(page)).toHaveCount(2);
-  await page.locator('.talk-adult > summary').click();
-  await page.locator('.model-toggle').click();
-  await page.locator(`main .grid button.card[data-card-id="w-test-langue"]`).click();
-  await page.locator(`main .grid button.card[data-card-id="w-test-brouillon"]`).click();
-  await expect(page.locator('#model-line button.card[data-card-id]')).toHaveCount(2);
+  // Même avec le réglage « non relus » désactivé, un mot non relu cliniquement reste caché.
+  await page.locator(`main .grid button.card[data-card-id="w-test-langue"]`).evaluate((element) => element.click());
+  await page.locator(`main .grid button.card[data-card-id="w-test-brouillon"]`).evaluate((element) => element.click());
+  await expect(stripCards(page)).toHaveCount(0);
+  await expect(page.locator('#model-line [data-card-id="w-test-langue"]')).toHaveCount(0);
+  await expect(page.locator('#model-line [data-card-id="w-test-brouillon"]')).toHaveCount(0);
 
   await openParentLexique(page);
   await page.locator('#only-reviewed').check();
@@ -379,13 +380,13 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   await page.waitForTimeout(1600);
   await page.locator('#lock').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
-  await expect(stripCards(page)).toHaveCount(1);
-  await expect(page.locator('#strip-cards button.card[data-card-id="w-test-langue"]')).toHaveCount(1);
-  await expect(page.locator('#model-line button.card[data-card-id]')).toHaveCount(1);
-  await expect(page.locator('#model-line [data-card-id="w-test-langue"]')).toHaveCount(1);
+  await expect(stripCards(page)).toHaveCount(0);
+  await expect(page.locator('#strip-cards button.card[data-card-id="w-test-langue"]')).toHaveCount(0);
+  await expect(page.locator('#model-line button.card[data-card-id]')).toHaveCount(0);
+  await expect(page.locator('#model-line [data-card-id="w-test-langue"]')).toHaveCount(0);
   await expect(page.locator('#suggest-row [data-card-id="w-test-brouillon"]')).toHaveCount(0);
   await page.locator(`main .grid button.card[data-card-id="w-test-brouillon"]`).evaluate((element) => element.click());
-  await expect(stripCards(page)).toHaveCount(1);
+  await expect(stripCards(page)).toHaveCount(0);
 
   await page.locator('.place-tab').click();
   await page.getByRole('button', { name: 'Lieu test', exact: true }).click();
@@ -395,6 +396,8 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   await page.getByRole('button', { name: 'La cuisine', exact: true }).click();
   await expect(page.locator('.scene-target[aria-label="Pain"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Revenir à mes mots', exact: true }).click();
+  if (!(await page.locator('.picto-box summary').isVisible())) await page.locator('.talk-adult > summary').click();
+  await expect(page.locator('.picto-box summary')).toBeVisible();
   await page.locator('.picto-box summary').click();
   await page.getByRole('textbox', { name: 'Phrase à montrer en images' }).fill('Pain');
   await expect(page.locator('.picto-line')).toContainText('Pain');
@@ -884,7 +887,7 @@ test('9 — hors ligne : six modules précachés, Lexique chargé, aucun recharg
     const cache = await caches.open(name);
     return Promise.all(modules.map(async (module) => Boolean(await cache.match(new URL(`./${module}`, location.href).href))));
   }, LEXIQUE_MODULES);
-  expect(cachedModules, 'les six modules du Lexique doivent être précachés').toEqual(Array(6).fill(true));
+  expect(cachedModules, 'les modules du Lexique doivent être précachés').toEqual(Array(LEXIQUE_MODULES.length).fill(true));
 
   await context.setOffline(true);
   await page.reload();
@@ -892,8 +895,9 @@ test('9 — hors ligne : six modules précachés, Lexique chargé, aucun recharg
   expect(navigations).toHaveLength(2);
   await openParentLexique(page);
   await expect(page.locator('#lexique')).toBeVisible();
-  // Le service worker précache le fichier de production, pas la fixture interceptée par la page.
-  await expect(page.locator('[data-stat="total"]')).toHaveText('0');
+  // Le service worker précache le fichier de production (Lot 16 : ~1 000 mots), pas la fixture interceptée.
+  const total = Number((await page.locator('[data-stat="total"]').textContent()).replace(/\D/g, ''));
+  expect(total).toBeGreaterThanOrEqual(1000);
   await page.waitForTimeout(1200);
   expect(failedModules).toEqual([]);
   expect(navigations).toHaveLength(2);

@@ -520,10 +520,13 @@ function memoryLocal(values = {}) {
     { id: 'w-hidden', hidden: true, lexicon: { owned: true, customized: false, legacy: false, wordId: 'w-hidden', ...proofs } },
   ];
   const before = structuredClone(cards);
-  assert.deepEqual(cards.map((card) => cardPassesReviewFilter(card, { onlyReviewed: true })), [false, true, true, true, true, true, true, false]);
+  // Décision Aziz 05/12 : seuls les mots relus cliniquement passent en mode enfant, même avec
+  // « Afficher les contenus non relus ». Les cartes publiées, modifiées ou de la famille restent.
+  assert.deepEqual(cards.map((card) => cardPassesReviewFilter(card, { onlyReviewed: true })), [false, false, true, true, true, true, true, false]);
   assert.equal(cardPassesReviewFilter(cards[0], { parent: true, onlyReviewed: true }), true);
   assert.equal(cardPassesReviewFilter(cards[7], { parent: true, onlyReviewed: true }), false);
-  assert.equal(cardPassesReviewFilter(cards[0], { onlyReviewed: false }), true);
+  assert.equal(cardPassesReviewFilter(cards[0], { onlyReviewed: false }), false);
+  assert.equal(cardPassesReviewFilter(cards[2], { onlyReviewed: false }), true);
   assert.deepEqual(cards, before);
   console.log('test-lexique 17 filtre : OK');
 }
@@ -531,9 +534,9 @@ function memoryLocal(values = {}) {
 // 18. Statistiques exactes, y compris les catégories et paliers à zéro.
 {
   const words = [
-    { wordId: 'w-a', categorie: 'base', palier: 1, relecteurFr: '', relecteurDr: '' },
+    { wordId: 'w-a', categorie: 'base', palier: 1, relecteurFr: '', relecteurDr: '', fonction: 'demande' },
     { wordId: 'w-b', categorie: 'base', palier: 2, relecteurFr: '', relecteurDr: 'CD' },
-    { wordId: 'w-c', categorie: 'manger', palier: 4, relecteurFr: 'AB', relecteurDr: 'CD', dateRevision: '2026-11-01', secondVoice: 'EF' },
+    { wordId: 'w-c', categorie: 'manger', palier: 4, relecteurFr: 'AB', relecteurDr: 'CD', dateRevision: '2026-11-01', secondVoice: 'EF', fonction: 'demande' },
     { wordId: 'w-d', categorie: 'custom', palier: 4, relecteurFr: 'AB', relecteurDr: 'CD', dateRevision: '2026-11-01', secondVoice: 'EF' },
   ];
   const categories = [{ id: 'base' }, { id: 'manger' }, { id: 'custom' }, { id: 'empty' }];
@@ -548,6 +551,7 @@ function memoryLocal(values = {}) {
     byStatus: { brouillon: 1, 'relu-langue': 1, 'relu-clinique': 2 },
     byPalier: { 1: 1, 2: 1, 3: 0, 4: 2 },
     byCategory: { base: 2, manger: 1, custom: 1, empty: 0 },
+    byFunction: { demande: 2, 'non-classe': 2 },
   });
   assert.deepEqual(computeLexiqueStats([], [], []), {
     total: 0,
@@ -555,6 +559,7 @@ function memoryLocal(values = {}) {
     byStatus: { brouillon: 0, 'relu-langue': 0, 'relu-clinique': 0 },
     byPalier: { 1: 0, 2: 0, 3: 0, 4: 0 },
     byCategory: {},
+    byFunction: {},
   });
   console.log('test-lexique 18 statistiques : OK');
 }
@@ -1052,4 +1057,45 @@ function memoryLocal(values = {}) {
   console.log('test-lexique 25 darija deux écritures : OK');
 }
 
-console.log('test-lexique groupes 1-25 : OK');
+// 26. Lexique réel du Lot 16 : ~1 000 mots importés, places uniques, statuts et formes (L16-01/04/05/10).
+{
+  const sourceText = await read('lexique/lexique-v1.csv');
+  const categoriesText = await read('lexique/categories.csv');
+  const forbiddenNames = ['NOMSYNTHETIQUE', 'NOMTEMPORAIRE'];
+  const voices = { fr: {}, dr: {}, ar: {} };
+  const result = importLexique({
+    sourceText, categoriesText, forbiddenNames: [], baseCategories: CATEGORIES, defaultCards: base,
+    voiceIndex: voices, voiceFiles: null,
+  });
+  assert.deepEqual(result.errors, []);
+  const words = result.data.words;
+  assert.ok(words.length >= 950, `le brouillon doit viser ~1 000 mots (${words.length})`);
+  assert.ok(words.length <= 1100, `le brouillon reste proche de 1 000 mots (${words.length})`);
+  assert.equal(result.data.categories.length, 12);
+  assert.ok(result.data.categories.some((category) => category.id === 'animaux'));
+  assert.equal(new Set(words.map((word) => word.wordId)).size, words.length, 'wordId uniques');
+  for (const cols of ['2', '3', '4', '5']) {
+    const places = new Set();
+    for (const word of words) {
+      const place = word.positions[cols];
+      const key = `${word.categorie}|${place.row}:${place.col}`;
+      assert.ok(!places.has(key), `place unique ${key} pour ${cols} colonnes`);
+      places.add(key);
+    }
+  }
+  // Garde-fou Aziz : aucun nouveau mot n'est relu clinique, donc aucun n'est proposé aux familles.
+  assert.equal(words.filter((word) => word.status === 'relu-clinique').length, 0);
+  assert.equal(words.filter((word) => word.status === 'brouillon').length, words.length);
+  assert.ok(words.some((word) => word.drLatPluriel), 'au moins un pluriel darija');
+  assert.ok(words.some((word) => word.drLatPasse), 'au moins un passé darija');
+  const eat = words.find((word) => word.wordId === 'w-actions-manger');
+  assert.equal(eat.drLatPasse, 'kla', 'passé de manger');
+  assert.equal(eat.drArPasse, 'كلا');
+  const allText = words.map((word) => [word.fr, word.drLat, word.drAr, word.drLatPluriel, word.drLatPasse].join(' ')).join(' ');
+  assert.equal(containsForbiddenName(allText, forbiddenNames), false, 'aucun mot interdit dans le lexique');
+  assert.ok(result.missingCsv.startsWith('wordId;langue\n'));
+  assert.ok(result.missingCsv.includes('w-actions-manger;dr'), 'voix darija manquante listée');
+  console.log('test-lexique 26 lexique réel : OK');
+}
+
+console.log('test-lexique groupes 1-26 : OK');

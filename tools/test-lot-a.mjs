@@ -237,15 +237,19 @@ async function main() {
     assert.equal(catalog.isConceptHidden({ fr: 'Pomme' }), false);
   });
 
-  await check('Pépite 2 : le filtre de relecture exclut les brouillons et garde le parent en préparation', () => {
+  await check('Pépite 2 : seuls les mots relus cliniquement passent en mode enfant (décision Aziz 05/12)', () => {
     const cards = [
       { id: 'w-test-brouillon', fr: 'Marqueur brouillon', cat: 'test', hidden: false, lexicon: { owned: true, status: 'brouillon', relecteurFr: '', relecteurDr: '', dateRevision: '', secondVoice: '' } },
       { id: 'w-test-langue', fr: 'Marqueur langue', cat: 'test', hidden: false, lexicon: { owned: true, status: 'relu-langue', relecteurFr: '', relecteurDr: 'DD', dateRevision: '', secondVoice: '' } },
+      { id: 'w-test-clinique', fr: 'Marqueur clinique', cat: 'test', hidden: false, lexicon: { owned: true, status: 'relu-clinique', relecteurFr: 'AA', relecteurDr: 'DD', dateRevision: '2026-12-01', secondVoice: 'BB' } },
     ];
-    assert.deepEqual(widgets.setPlayableCards(cards, { onlyReviewed: true }).map((card) => card.id), ['w-test-langue']);
+    // Même avec « Afficher les contenus non relus », un mot non relu cliniquement reste caché.
+    assert.deepEqual(widgets.setPlayableCards(cards, { onlyReviewed: true }).map((card) => card.id), ['w-test-clinique']);
+    assert.deepEqual(widgets.setPlayableCards(cards).map((card) => card.id), ['w-test-clinique']);
     assert.equal(catalog.isConceptHidden({ fr: 'Marqueur brouillon' }), true);
+    assert.equal(catalog.isConceptHidden({ fr: 'Marqueur langue' }), true);
     assert.equal(widgets.isChoiceHidden({ label: 'Marqueur brouillon' }), true);
-    assert.deepEqual(widgets.setPlayableCards(cards, { parent: true, onlyReviewed: true }).map((card) => card.id), ['w-test-brouillon', 'w-test-langue']);
+    assert.deepEqual(widgets.setPlayableCards(cards, { parent: true, onlyReviewed: true }).map((card) => card.id), ['w-test-brouillon', 'w-test-langue', 'w-test-clinique']);
     widgets.setPlayableCards([]);
   });
 

@@ -20,6 +20,16 @@ const STATUS_LABELS = {
   'relu-clinique': '🟢 Relu cliniquement',
 };
 
+// L16-06 : répartition des mots par fonction de communication.
+const FUNCTION_LABELS = {
+  'non-classe': 'Non classé',
+  demande: 'Demande',
+  commentaire: 'Commentaire',
+  refus: 'Refus',
+  social: 'Social',
+  question: 'Question',
+};
+
 export function lexiconBadge(card) {
   const status = card?.lexicon?.status || 'brouillon';
   const label = STATUS_LABELS[status] || STATUS_LABELS.brouillon;
@@ -90,6 +100,7 @@ export function lexiqueScreen(nav, self) {
   const revision = h('p', { class: 'note lexique-revision' });
   const counts = h('div', { class: 'lexique-stats' });
   const categories = h('div', { class: 'lexique-stats' });
+  const functions = h('div', { class: 'lexique-stats' });
   const planCounts = h('div', { class: 'lexique-stats' });
   const status = h('p', { role: 'status' });
   const reviewToggle = h('input', { id: 'only-reviewed', type: 'checkbox' });
@@ -150,6 +161,8 @@ export function lexiqueScreen(nav, self) {
     counts,
     h('h4', {}, 'Paliers et catégories'),
     categories,
+    h('h4', {}, 'Fonctions de communication'),
+    functions,
     h('label', { class: 'check' }, reviewToggle, ' Afficher seulement les mots relus'),
     h('h4', {}, 'Teinte des emojis de personnes'),
     h('fieldset', { class: 'lexique-tone-choices' }, h('legend', { class: 'note' }, 'Choisir la teinte affichée'), ...toneChoices, toneStatus),
@@ -169,6 +182,10 @@ export function lexiqueScreen(nav, self) {
     counts.replaceChildren(
       stat('Total', 'total', stats.total, lang),
       ...Object.entries(stats.byStatus).map(([key, value]) => stat(STATUS_LABELS[key], `status-${key}`, value, lang)),
+    );
+    const functionOrder = ['demande', 'commentaire', 'refus', 'social', 'question', 'non-classe'];
+    functions.replaceChildren(
+      ...functionOrder.map((key) => stat(FUNCTION_LABELS[key], `fonction-${key}`, stats.byFunction[key] || 0, lang)),
     );
     const orderedCategories = sortByLocale(allCategories, lang, (category) => categoryName(category, lang));
     categories.replaceChildren(

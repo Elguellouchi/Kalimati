@@ -24,7 +24,16 @@ async function seedNeutralCards(page, { blobs = false } = {}) {
           ...template,
           id,
           wordId,
-          lexicon: { owned: true, wordId, relecteurDr: 'TST' },
+          // Décision d'Aziz du 05/12 : une carte non relu-clinique reste cachée en mode enfant.
+          // La carte de test doit donc porter une relecture complète pour être visible et touchable.
+          lexicon: {
+            owned: true,
+            wordId,
+            relecteurFr: 'TST-FR',
+            relecteurDr: 'TST-DR',
+            dateRevision: '2026-12-05',
+            secondVoice: 'TST-2',
+          },
           fr: 'Carte journal A',
           dr: 'Carte journal A',
           ar: '',

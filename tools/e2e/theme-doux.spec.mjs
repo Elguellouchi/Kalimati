@@ -784,9 +784,12 @@ test('Lot 9 — les points de catégorie du Lexique reprennent exactement les co
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await unlockParent(page);
   await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
-  await expect(page.locator('.lexique-cat-dot')).toHaveCount(10);
+  // Lot 16 (L16-06) : le Lexique affiche aussi les catégories du lexique étendu.
+  // Le nombre attendu est donc celui de toutes les catégories, base et lexique réunis.
+  const expectedDots = await page.evaluate(async () => (await import('/modules/lexique-rules.js')).allCategories.length);
+  await expect(page.locator('.lexique-cat-dot')).toHaveCount(expectedDots);
   const dots = await page.locator('.lexique-cat-dot').evaluateAll(async (elements) => {
-    const { CATEGORIES } = await import('/data.js');
+    const { allCategories } = await import('/modules/lexique-rules.js');
     const rgb = (value) => {
       const color = document.createElement('span');
       color.style.color = value;
@@ -797,11 +800,11 @@ test('Lot 9 — les points de catégorie du Lexique reprennent exactement les co
     };
     return elements.map((element) => {
       const key = element.closest('.lexique-stat').querySelector('strong').dataset.stat;
-      const category = CATEGORIES.find((entry) => `category-${entry.id}` === key);
+      const category = allCategories.find((entry) => `category-${entry.id}` === key);
       return { key, background: getComputedStyle(element).backgroundColor, expected: rgb(category.colorSoft) };
     });
   });
-  expect(dots).toHaveLength(10);
+  expect(dots).toHaveLength(expectedDots);
   for (const dot of dots) expect.soft(dot.background, dot.key).toBe(dot.expected);
 });
 

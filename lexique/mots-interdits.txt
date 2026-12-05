@@ -1,0 +1,4 @@
+# Liste des prénoms et mots interdits dans le lexique.
+# Aucun prénom réel n'est écrit dans le dépôt : le parent ajoute ici les prénoms de sa famille
+# avant de relancer tools/import-lexique.mjs. Une ligne = un mot à refuser (insensible à la casse).
+# Les lignes qui commencent par # sont ignorées.
