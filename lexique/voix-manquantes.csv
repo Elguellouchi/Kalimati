@@ -1,16 +1,12 @@
 wordId;langue
 w-manger-uf;fr
 w-manger-uf;dr
-w-jouer-dessin-anime;dr
-w-jouer-poupee;dr
-w-jouer-balancoire;dr
 w-personnes-moi;fr
 w-personnes-moi;dr
 w-personnes-sibling;fr
 w-personnes-sibling;dr
 w-personnes-therapist;fr
 w-personnes-therapist;dr
-w-besoins-calin;dr
 w-base-c-est-quoi;fr
 w-base-c-est-quoi;dr
 w-base-ou-est;fr
@@ -626,7 +622,6 @@ w-animaux-chevreau;dr
 w-animaux-poulain;fr
 w-animaux-poulain;dr
 w-animaux-anon;fr
-w-animaux-anon;dr
 w-animaux-chaton;fr
 w-animaux-chaton;dr
 w-animaux-chiot;fr
@@ -750,9 +745,7 @@ w-manger-feves;dr
 w-manger-mais;fr
 w-manger-mais;dr
 w-manger-courgette;fr
-w-manger-courgette;dr
 w-manger-aubergine;fr
-w-manger-aubergine;dr
 w-manger-poivron;fr
 w-manger-poivron;dr
 w-manger-radis;fr
@@ -1189,7 +1182,6 @@ w-emotions-fierte;fr
 w-emotions-fierte;dr
 w-emotions-jalousie;fr
 w-emotions-jalousie;dr
-w-emotions-triste;dr
 w-emotions-tristesse;fr
 w-emotions-tristesse;dr
 w-emotions-solitude;fr

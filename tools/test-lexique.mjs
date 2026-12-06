@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, statSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -1098,7 +1099,7 @@ function memoryLocal(values = {}) {
   console.log('test-lexique 26 lexique réel : OK');
 }
 
-// 27. Corrections des orthophonistes du 05/12 : valeurs exactes, anciennes retirées, voix à refaire.
+// 27. Corrections des orthophonistes du 05/12 : valeurs exactes, anciennes retirées, voix darija livrées (Lot 20).
 {
   const corrections = {
     'w-jouer-dessin-anime': { drLat: 'Rossoum', drAr: 'رُسوم' },
@@ -1135,11 +1136,29 @@ function memoryLocal(values = {}) {
     assert.ok(!oldDrLat.includes(word.drLat), `ancien dr_lat encore présent : ${word.drLat}`);
     assert.ok(!oldDrAr.includes(word.drAr), `ancien dr_ar encore présent : ${word.drAr}`);
   }
+  // Lot 20 (L20-01 à L20-04) : les 8 voix darija corrigées sont livrées.
   const missing = new Set((await read('lexique/voix-manquantes.csv')).split(/\r?\n/));
-  for (const wordId of Object.keys(corrections)) {
-    assert.ok(missing.has(`${wordId};dr`), `voix darija à refaire listée : ${wordId}`);
+  const voiceIndex = JSON.parse(await read('voix/index.json'));
+  const voixDir = new URL('../voix/dr/', import.meta.url);
+  const voiceIds = {
+    'w-jouer-dessin-anime': 'c-jouer-dessin-anime',
+    'w-jouer-poupee': 'c-jouer-poupee',
+    'w-jouer-balancoire': 'c-jouer-balancoire',
+    'w-besoins-calin': 'c-besoins-calin',
+    'w-emotions-triste': 'c-emotions-triste',
+    'w-animaux-anon': 'w-animaux-anon',
+    'w-manger-aubergine': 'w-manger-aubergine',
+    'w-manger-courgette': 'w-manger-courgette',
+  };
+  for (const [wordId, voiceId] of Object.entries(voiceIds)) {
+    const expected = corrections[wordId].drAr;
+    assert.equal(voiceIndex.dr?.[voiceId], expected, `index dr ${voiceId}`);
+    const mp3 = new URL(`${voiceId}.mp3`, voixDir);
+    assert.ok(existsSync(mp3), `mp3 darija présent : ${voiceId}`);
+    assert.ok(statSync(mp3).size > 0, `mp3 darija non vide : ${voiceId}`);
+    assert.ok(!missing.has(`${wordId};dr`), `voix darija fournie non listée : ${wordId}`);
   }
-  console.log('test-lexique 27 corrections orthophonistes : OK');
+  console.log('test-lexique 27 corrections orthophonistes et voix : OK');
 }
 
 console.log('test-lexique groupes 1-27 : OK');

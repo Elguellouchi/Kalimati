@@ -116,10 +116,10 @@
   "c-boire-jus": "عصير",
   "c-jouer-ballon": "كورة",
   "c-jouer-tablette": "طابليط",
-  "c-jouer-dessin-anime": "رسوم",
-  "c-jouer-poupee": "مونة",
+  "c-jouer-dessin-anime": "رُسوم",
+  "c-jouer-poupee": "مونيكا",
   "c-jouer-musique": "موسيقى",
-  "c-jouer-balancoire": "جلولة",
+  "c-jouer-balancoire": "طياشة",
   "c-actions-manger": "ناكل",
   "c-actions-boire": "نشرب",
   "c-actions-jouer": "نلعب",
@@ -140,7 +140,7 @@
   "c-personnes-papi": "جدي",
   "c-besoins-toilettes": "بيت الما",
   "c-besoins-dormir": "نعس",
-  "c-besoins-calin": "تبوقة",
+  "c-besoins-calin": "تعنيقة",
   "c-besoins-bain": "حمام",
   "c-besoins-changer": "نبدل",
   "c-besoins-calme": "هدوء",
@@ -184,6 +184,9 @@
   "c-manger-pancake": "بانكيك",
   "c-manger-mcdo": "ماكدو",
   "c-boire-coca-cola": "كوكا",
-  "c-jouer-trampoline": "ترامبولين"
+  "c-jouer-trampoline": "ترامبولين",
+  "w-animaux-anon": "حمارة",
+  "w-manger-aubergine": "بوضنجل",
+  "w-manger-courgette": "قرعة"
  }
 }
