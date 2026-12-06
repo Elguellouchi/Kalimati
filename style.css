@@ -2696,10 +2696,11 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   .space-btn { min-height: 48px; padding: 4px 2px; line-height: 1.1; }
   .space-btn .emoji { font-size: 20px; }
 }
-/* v10.69 : sous 400 px, la rangée des mots de base se resserre de 2 px de chaque côté
-   pour que « Aide-moi » reste entier sur une ligne, six mots toujours visibles. */
+/* v10.70 : sous 400 px, la rangée des mots de base gagne de la place sur les bords et dans les cartes,
+   jamais entre elles : 8 px entre deux cibles (TAcc-07), « Aide-moi » entier, six mots visibles. */
 @media (max-width: 400px) {
-  .talk > .talk-start, .talk.has-phrase > .talk-start { gap: 6px; padding-inline: 6px; }
+  .talk > .talk-start, .talk.has-phrase > .talk-start { gap: 8px; padding-inline: 4px; }
+  .talk > .talk-start .card.starter { padding-inline: 1px; }
 }
 @media (max-width: 360px) {
   .coach-sentence { display: none; }
