@@ -762,10 +762,28 @@ export function buildLexiqueData({ categories, words }) {
   };
 }
 
-// Fichier de données volumineux (~1 000 mots) : sortie compacte pour rester sous la limite
-// de 800 lignes du Lot 17. L'en-tête LCode-20 reste en première ligne.
+// v10.69 : le lexique (~1 000 mots, 482 Ko) est découpé en morceaux. Seuls la révision et les
+// catégories restent sur le chemin du premier écran ; les mots sont assemblés à la demande.
+// Chaque fichier reste compact (une seule ligne de données) pour tenir sous la limite du Lot 17.
+export const LEXIQUE_CHUNKS = 6;
+const GENERATED_HEADER = '// Fichier généré par tools/import-lexique.mjs — ne pas modifier à la main.\n';
+
+export function renderLexiqueBundle(data) {
+  const size = Math.ceil(data.words.length / LEXIQUE_CHUNKS);
+  const chunks = Array.from({ length: LEXIQUE_CHUNKS }, (_, index) => data.words.slice(index * size, (index + 1) * size));
+  const files = new Map();
+  files.set('lexique-categories.js', `${GENERATED_HEADER}// Catégories et empreinte : nécessaires à l'accueil, sans charger un seul mot.\nexport const LEXIQUE_SCHEMA = ${JSON.stringify(data.schema)};\nexport const LEXIQUE_REVISION = ${JSON.stringify(data.revision)};\nexport const LEXIQUE_CATEGORIES = ${JSON.stringify(data.categories)};\n`);
+  chunks.forEach((words, index) => {
+    files.set(`lexique-words-${index + 1}.js`, `${GENERATED_HEADER}export const LEXIQUE_WORDS_${index + 1} = ${JSON.stringify(words)};\n`);
+  });
+  const imports = chunks.map((_, index) => `import { LEXIQUE_WORDS_${index + 1} } from './lexique-words-${index + 1}.js';`).join('\n');
+  const words = chunks.map((_, index) => `...LEXIQUE_WORDS_${index + 1}`).join(', ');
+  files.set('lexique-data.js', `${GENERATED_HEADER}// Assemblage à la demande : un écran sans lexique ne charge aucun mot.\nimport { LEXIQUE_CATEGORIES, LEXIQUE_SCHEMA, LEXIQUE_REVISION } from './lexique-categories.js';\n${imports}\nexport const LEXIQUE = { schema: LEXIQUE_SCHEMA, revision: LEXIQUE_REVISION, categories: LEXIQUE_CATEGORIES, words: [${words}] };\n`);
+  return files;
+}
+
 export function renderLexiqueModule(data) {
-  return `// lexique-data.js — données statiques du lexique embarqué (schéma, révision, catégories et mots).\n// Fichier généré par tools/import-lexique.mjs — ne pas modifier à la main.\nexport const LEXIQUE = ${JSON.stringify(data)};\n`;
+  return renderLexiqueBundle(data).get('lexique-data.js');
 }
 
 import { renderMissingVoices } from './lexique-voices.js';

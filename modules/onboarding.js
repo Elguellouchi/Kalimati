@@ -105,11 +105,7 @@ export function createOnboarding(app) {
   // Lu une seule fois au démarrage, AVANT que les cartes de départ soient semées : « aucune grille ».
   async function load() {
     try {
-      const [doneValue, seeded, migrated] = await Promise.all([
-        db.getSetting(ONBOARDING_KEY),
-        db.getSetting('seeded'),
-        db.getSetting('v3migrated'),
-      ]);
+      const [doneValue, seeded, migrated] = await db.getSettings([ONBOARDING_KEY, 'seeded', 'v3migrated']);
       done = doneValue === true;
       fresh = !done && !seeded && !migrated;
     } catch {

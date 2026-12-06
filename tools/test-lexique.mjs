@@ -17,6 +17,7 @@ import {
   containsForbiddenName,
   canonicalRevision,
   buildLexiqueData,
+  renderLexiqueBundle,
   renderLexiqueModule,
   renderMissingVoices,
   importLexique,
@@ -241,7 +242,10 @@ try {
     assert.ok(!run.stdout.includes(forbidden));
     assert.ok(!run.stderr.includes(forbidden));
     assert.match(await readFile(output, 'utf8'), /export const LEXIQUE/);
-    console.log('test-lexique 8 liste temporaire : OK');
+    assert.match(await readFile(join(temp, 'lexique-categories.js'), 'utf8'), /export const LEXIQUE_CATEGORIES/);
+    for (let index = 1; index <= 6; index += 1) {
+      assert.match(await readFile(join(temp, `lexique-words-${index}.js`), 'utf8'), new RegExp(`export const LEXIQUE_WORDS_${index} `));
+    }
   }
 
   // 9. Validation sans écriture et restauration après panne du second remplacement.
@@ -288,8 +292,18 @@ try {
     assert.deepEqual(crlf.errors, []);
     assert.equal(lf.data.revision, crlf.data.revision);
     assert.equal(renderLexiqueModule(lf.data), renderLexiqueModule(crlf.data));
+    const lfBundle = renderLexiqueBundle(lf.data);
+    const crlfBundle = renderLexiqueBundle(crlf.data);
+    assert.deepEqual([...lfBundle.keys()], [
+      'lexique-categories.js',
+      'lexique-words-1.js', 'lexique-words-2.js', 'lexique-words-3.js',
+      'lexique-words-4.js', 'lexique-words-5.js', 'lexique-words-6.js',
+      'lexique-data.js',
+    ]);
+    assert.deepEqual([...lfBundle.entries()], [...crlfBundle.entries()]);
+    assert.equal(lfBundle.get('lexique-data.js'), renderLexiqueModule(lf.data));
     assert.ok(!('note' in lf.data.words[0]));
-    assert.ok(!renderLexiqueModule(lf.data).includes('2e_voix='));
+    assert.ok(![...lfBundle.values()].join('\n').includes('2e_voix='));
     assert.equal(lf.data.words[0].secondVoice, 'EF');
     assert.equal(await canonicalRevision(lf.data.categories, lf.data.words), lf.data.revision);
     const data = await buildLexiqueData({ categories: lf.data.categories, words: lf.data.words });

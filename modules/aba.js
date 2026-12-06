@@ -54,11 +54,12 @@ export const people = () => [
 ];
 
 export async function loadContext() {
-  Object.assign(clinic, (await db.getSetting('clinic')) || {});
+  const [savedClinic, savedProfile] = await db.getSettings(['clinic', 'profile']);
+  Object.assign(clinic, savedClinic || {});
   // v10.10 : plus aucun profil par défaut dans le code (ni prénom, ni ville).
   // Un téléphone déjà installé garde son profil dans IndexedDB ; un téléphone neuf reste
   // neutre (NEUTRAL) jusqu'à l'assistant d'accueil ou « Progrès ➜ Profil ».
-  Object.assign(profile, (await db.getSetting('profile')) || {});
+  Object.assign(profile, savedProfile || {});
   try { await loadLotASettings(profile); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglages_lot_a_valeurs_par_defaut', { module: 'modules/aba.js', sev: 'warn' }); }
 }
 export const saveClinic = () => db.setSetting('clinic', { ...clinic });

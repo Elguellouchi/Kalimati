@@ -398,12 +398,12 @@ export function consumeLastChoiceOutcome(goalId = null) {
 
 export async function loadLotASettings(profileObj = null) {
   try {
-    const [savedCalm, savedDelay, savedFixed, savedDemos, savedStats] = await Promise.all([
-      db.getSetting('calmMode'),
-      db.getSetting('hintDelaySec'),
-      db.getSetting('fixedChoiceCount'),
-      db.getSetting('lotADemosSeen'),
-      db.getSetting('lotAGameStats'),
+    const [savedCalm, savedDelay, savedFixed, savedDemos, savedStats] = await db.getSettings([
+      'calmMode',
+      'hintDelaySec',
+      'fixedChoiceCount',
+      'lotADemosSeen',
+      'lotAGameStats',
     ]);
     if (savedDemos && typeof savedDemos === 'object') demosSeenState = { ...savedDemos };
     if (savedStats && typeof savedStats === 'object') gameStatsState = { ...savedStats };

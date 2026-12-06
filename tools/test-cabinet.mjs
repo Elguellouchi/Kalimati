@@ -150,7 +150,8 @@ has('modules/followup.js', /export function followupShareBox/, 'la boîte de par
 has('modules/followup.js', /export async function buildFollowupCard/, 'la construction de fiche doit exister');
 has('modules/followup.js', /CODE_RE/, 'la fiche doit valider le code du cabinet');
 has('modules/followup.js', /deliverBackup/, 'l’envoi doit passer par le partage du téléphone');
-has('app.js', /import \{ cabinetScreen \}/, 'app.js doit importer l’espace thérapeute');
+// v10.69 : l'espace est chargé à la demande (import dynamique) ; le routage reste la preuve exigée.
+has('app.js', /import\('\.\/modules\/cabinet\.js'\)/, 'app.js doit importer l’espace thérapeute');
 has('app.js', /state\.space === 'cabinet'/, 'app.js doit router l’espace thérapeute');
 has('app.js', /Espace thérapeute/, 'l’accueil doit proposer la tuile thérapeute');
 has('modules/dashboard.js', /followupShareBox/, 'Progrès doit proposer le partage de fiche');

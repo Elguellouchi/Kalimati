@@ -1,24 +1,21 @@
 // lexique-view.js — écran adulte « Lexique relu » : applique le lexique aux cartes, règle la relecture obligatoire et la teinte des émojis.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../db.js, ./util.js, ./lexique-rules.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
-// API exportée : lexiconBadge, lexiqueScreen.
+// v10.70 : la pastille de statut vit dans ./lexicon-badge.js ; cet écran (chargé à la demande) importe les mots.
+// Dépendances : ../db.js, ./util.js, ./lexique-rules.js, ./lexique-data.js, ./lexicon-badge.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
+// API exportée : lexiqueScreen.
 // État partagé : nav.state.lang, nav.state.cols, nav.state.cards (écrit), nav.state.onlyReviewed (écrit), nav.state.emojiSkinTone (écrit).
 // Journal erreurs : aucun.
 // Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-theme.mjs.
 
 import * as db from '../db.js';
 import { h, btn } from './util.js';
-import { LEXIQUE, allCategories, planLexiqueApplication, computeLexiqueStats } from './lexique-rules.js';
+import { allCategories, planLexiqueApplication, computeLexiqueStats } from './lexique-rules.js';
+import { LEXIQUE } from './lexique-data.js';
+import { lexiconBadge, STATUS_LABELS } from './lexicon-badge.js';
 import { layoutFingerprint } from './grid-layout.js';
 import { categoryName } from './languages.js';
 import { SKIN_TONES, SKIN_TONE_LABELS, setEmojiSkinTone } from './emoji-skin-tone.js';
 import { formatNumber, sortByLocale } from './intl-format.js';
-
-const STATUS_LABELS = {
-  brouillon: '⚪ Brouillon',
-  'relu-langue': '🟡 Relu en langue',
-  'relu-clinique': '🟢 Relu cliniquement',
-};
 
 // L16-06 : répartition des mots par fonction de communication.
 const FUNCTION_LABELS = {
@@ -29,12 +26,6 @@ const FUNCTION_LABELS = {
   social: 'Social',
   question: 'Question',
 };
-
-export function lexiconBadge(card) {
-  const status = card?.lexicon?.status || 'brouillon';
-  const label = STATUS_LABELS[status] || STATUS_LABELS.brouillon;
-  return h('span', { class: 'lexicon-badge', dataset: { status }, 'aria-label': label.replace(/^\S+\s/, '') }, label);
-}
 
 function stat(label, key, value, lang = 'fr') {
   return h('div', { class: 'lexique-stat' }, h('span', {}, label), h('strong', { dataset: { stat: key } }, formatNumber(value, lang)));

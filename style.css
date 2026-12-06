@@ -2315,6 +2315,9 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   color: var(--text) !important;
   border-color: var(--brand) !important;
 }
+/* v10.69 : le thème doux posait border-color sans épaisseur — le bouton principal se fondait
+   dans le fond (même --soft). Un liseré de 2 px rend l'action à nouveau repérable, sans couleur vive. */
+:root[data-theme="doux"] .btn.primary { border: 2px solid var(--brand); font-weight: 600; }
 :root[data-theme="doux"] .talk-cat { border-color: var(--line); background: var(--surface); color: var(--text); transform: none; }
 :root[data-theme="doux"] .talk-cat:not(.active) { --cat: var(--line); border-color: var(--line); background: var(--surface); color: var(--text); }
 :root[data-theme="doux"] .talk-cat[data-cat="lieux"] { --cat-soft: #74B4AE; }
@@ -2637,7 +2640,9 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
     box-shadow: 0 2px 0 rgb(0 0 0 / .10);
   }
   .talk > .talk-start .card.starter > .visual { --vs: 28px; }
-  .talk > .talk-start .card.starter .label { font-size: 11px; font-weight: 800; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  /* v10.69 : à 11 px « Aide-moi » ne tenait pas dans les 55 px de la carte et s'affichait « Aide-… ».
+     Un demi-point et un tracking neutre rendent les six mots de base entiers, sans changer la rangée. */
+  .talk > .talk-start .card.starter .label { font-size: 10.5px; font-weight: 800; letter-spacing: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   /* Dossiers de couleur : une ligne d'onglets colorés. */
   .talk > .talk-cats { position: static; padding: 4px 8px 6px; gap: 8px; border-bottom: 0; background: transparent; }
   .talk > .talk-cats .talk-cat { width: 66px; min-height: 52px; padding: 3px; border-radius: 14px; }
@@ -2687,7 +2692,16 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   .space-btn { min-height: 48px; padding: 4px 2px; line-height: 1.1; }
   .space-btn .emoji { font-size: 20px; }
 }
-@media (max-width: 360px) { .coach-sentence { display: none; } .spaces { padding-inline: 4px; } }
+/* v10.69 : sous 400 px, la rangée des mots de base se resserre de 2 px de chaque côté
+   pour que « Aide-moi » reste entier sur une ligne, six mots toujours visibles. */
+@media (max-width: 400px) {
+  .talk > .talk-start, .talk.has-phrase > .talk-start { gap: 6px; padding-inline: 6px; }
+}
+@media (max-width: 360px) {
+  .coach-sentence { display: none; }
+  .spaces { padding-inline: 4px; }
+  .talk > .talk-start .card.starter .label { font-size: 10px; }
+}
 
 /* v10.32 — Phrase écrite par l'adulte → images (pépite DictaPicto). */
 .picto-box .picto-input { width: 100%; min-height: 56px; font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: inherit; box-sizing: border-box; }
@@ -2984,3 +2998,12 @@ body:not(.parent) .measure-timer { display: none; }
 .qr-status { min-height: 1.2em; }
 .qr-license { opacity: .8; font-size: .85rem; }
 .qr-fallback summary { cursor: pointer; }
+
+/* v10.68 — Squelettes de chargement partagés (aucun nouveau fichier : rien à ajouter au Service Worker).
+   Ils reprennent la forme réelle du contenu pour éviter le saut de mise en page et rassurer l'enfant. */
+.skeleton { display: grid; gap: 10px; padding: 8px var(--gap, 16px); }
+.skeleton-line { display: block; height: 16px; border-radius: 8px; background: color-mix(in srgb, var(--line) 70%, var(--surface)); }
+.skeleton-line:nth-child(2) { width: 84%; }
+.skeleton-line:nth-child(3) { width: 62%; }
+.skeleton-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px var(--gap, 16px); }
+.skeleton-tile { aspect-ratio: 1 / 1.12; border-radius: 18px; background: color-mix(in srgb, var(--line) 55%, var(--surface)); }

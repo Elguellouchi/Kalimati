@@ -1,6 +1,6 @@
 // mood-meter.js — Deux axes simples, dessinés avec les couleurs déjà utilisées pour les visages (Zones of Regulation) :.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, visuals.js, ex-schedule.js, widgets.js, section-i18n.js, languages.js.
+// Dépendances : util.js, speech.js, visuals.js, coping-choices.js, widgets.js, section-i18n.js, languages.js.
 // API exportée : moodMeterView, MOOD_QUADRANTS, emotionsOf, copingFor.
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -14,7 +14,7 @@
 import { h } from './util.js';
 import { speak } from '../speech.js';
 import { EMOTIONS, ZONE, renderVisual } from './visuals.js';
-import { COPING_CHOICES } from './ex-schedule.js';
+import { COPING_CHOICES } from './coping-choices.js';
 import { praise } from './widgets.js';
 import { tx } from './section-i18n.js';
 import { formatDarijaText } from './languages.js';

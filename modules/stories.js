@@ -9,7 +9,7 @@
 // Journal erreurs : aucun.
 // Tests : aucun test dédié.
 import * as db from '../db.js';
-import { h, btn, uid } from './util.js';
+import { h, btn, uid, skeletonTiles } from './util.js';
 import { speak, playBlob, stopSpeaking } from '../speech.js';
 import { playClap, canRecord, startRecording } from '../media.js';
 import { renderVisual } from './visuals.js';
@@ -84,7 +84,7 @@ function readPage(page, lang) {
 
 // ctx : { isParent(), lang(), onCleanup(fn) }
 export function storiesView(ctx) {
-  const root = h('div', { class: 'stories' }, h('p', { class: 'note' }, tx('loading', ctx.lang())));
+  const root = h('div', { class: 'stories' }, skeletonTiles(6, tx('loading', ctx.lang())));
   let stories = [];
   let boumaTimer = 0;
   const clearBoumaTimer = () => { if (boumaTimer) { clearTimeout(boumaTimer); boumaTimer = 0; } };

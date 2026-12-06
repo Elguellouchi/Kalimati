@@ -73,15 +73,16 @@ const quadrants = [...mood.matchAll(/key: '(\w+)', emotions: \[([^\]]*)\]/g)]
 assert.equal(quadrants.length, 4, 'le quadrillage doit avoir ses 4 cases (jaune, rouge, vert, bleu)');
 const placed = quadrants.flatMap((q) => q.emotions);
 assert.deepEqual([...placed].sort(), [...emotionIds].sort(), 'chaque émotion a une seule case dans le quadrillage');
-const schedule = read('modules/ex-schedule.js');
-has('modules/ex-schedule.js', /export const COPING_CHOICES/, 'les stratégies de calme doivent être partagées');
-const copingZones = [...schedule.matchAll(/^\s*\['.*', '.*', '.*', '.*', '\w+', \[([^\]]*)\]\]/gm)].map((m) => m[1]);
+const coping = read('modules/coping-choices.js');
+has('modules/coping-choices.js', /export const COPING_CHOICES/, 'les stratégies de calme doivent être partagées');
+const copingZones = [...coping.matchAll(/^\s*\['.*', '.*', '.*', '.*', '\w+', \[([^\]]*)\]\]/gm)].map((m) => m[1]);
 assert.equal(copingZones.length, 6, `chaque stratégie doit dire où elle aide (${copingZones.length}/6)`);
 for (const quadrant of ['yellow', 'red', 'green', 'blue']) {
   const helped = copingZones.filter((zones) => zones.includes(`'${quadrant}'`)).length;
   assert.ok(helped >= 2, `la case ${quadrant} doit proposer au moins 2 stratégies (${helped})`);
 }
-has('modules/ex-schedule.js', /export const COPING_CHOICES \[?/, 'le tableau d’attente garde ses stratégies');
+has('modules/ex-schedule.js', /COPING_CHOICES/, 'le tableau d’attente garde ses stratégies');
+has('modules/mood-meter.js', /from '\.\/coping-choices\.js'/, 'le quadrillage des émotions lit les mêmes stratégies que le planning');
 has('modules/ex-emotions.js', /moodMeterView\(ctx/, 'le studio des émotions doit ouvrir le quadrillage');
 has('sw.js', /\.\/modules\/mood-meter\.js/, 'sw.js doit précacher le quadrillage des émotions');
 // Le studio ne note rien : pas d'essai ABA, pas d'étoile dans ce parcours.

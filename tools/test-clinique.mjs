@@ -16,7 +16,9 @@ const lacks = (rel, pattern, message) => assert.doesNotMatch(read(rel), pattern,
 // (analyse statique : clinique.js utilise le DOM, il ne s'importe pas sous Node.)
 has('modules/clinique.js', /export function clinicHome/, 'clinique.js doit exporter clinicHome');
 has('modules/clinique.js', /export function closeClinic/, 'clinique.js doit exporter closeClinic');
-has('app.js', /import \{ clinicHome, closeClinic \} from '\.\/modules\/clinique\.js'/, 'app.js doit brancher les Ateliers cliniques');
+// v10.69 : l'atelier est chargé à la demande (import dynamique) ; le branchement reste la preuve exigée.
+has('app.js', /import\('\.\/modules\/clinique\.js'\)/, 'app.js doit brancher les Ateliers cliniques');
+has('app.js', /closeClinicRef/, 'app.js doit fermer l’atelier à la sortie quand il est chargé');
 has('app.js', /state\.space === 'clinique'/, 'app.js doit router l’espace clinique');
 has('sw.js', /\.\/modules\/clinique\.js/, 'sw.js doit précacher clinique.js');
 has('sw.js', /\.\/modules\/clinic-i18n-dr\.js/, 'sw.js doit précacher la darija des ateliers');

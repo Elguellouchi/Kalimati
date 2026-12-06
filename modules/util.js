@@ -2,7 +2,7 @@
 // util.js — petits outils partagés : création d'éléments (h, btn), SVG sûr, dates, tirage aléatoire.
 // v10.62 : svgNode et htmlFragment ajoutés, la propriété innerHTML retirée de h().
 // Dépendances : aucune.
-// API exportée : h, svgNode, htmlFragment, mirrorArrows, btn, shuffle, sample, pick, sleep, uid, dayKey, weekKey, addDays, percent, isNewer, escapeHtml, formatTime.
+// API exportée : h, svgNode, htmlFragment, mirrorArrows, btn, shuffle, sample, pick, sleep, uid, dayKey, weekKey, addDays, percent, isNewer, escapeHtml, formatTime, skeleton, skeletonTiles.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-cloud-lexique.mjs, tools/test-lot2-langues.mjs, tools/test-sync-merge.mjs, tools/test-lot-a.mjs (imports directs).
@@ -143,4 +143,18 @@ export function escapeHtml(text) {
 export function formatTime(seconds) {
   const s = Math.max(0, Math.round(seconds));
   return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+}
+
+// v10.68 : squelette de chargement partagé. Il garde la forme du contenu (lignes ou tuiles)
+// pour que l'écran ne saute pas quand les données arrivent. Le libellé reste lu par les lecteurs d'écran.
+export function skeleton(rows = 3, label = 'Chargement') {
+  const box = h('div', { class: 'skeleton', role: 'status', 'aria-busy': 'true', 'aria-label': label });
+  for (let i = 0; i < rows; i += 1) box.append(h('span', { class: 'skeleton-line' }));
+  return box;
+}
+
+export function skeletonTiles(count = 6, label = 'Chargement') {
+  const box = h('div', { class: 'skeleton-tiles', role: 'status', 'aria-busy': 'true', 'aria-label': label });
+  for (let i = 0; i < count; i += 1) box.append(h('span', { class: 'skeleton-tile' }));
+  return box;
 }

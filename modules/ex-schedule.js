@@ -1,6 +1,6 @@
 // ex-schedule.js — Planning visuel de l'enfant, « Ma routine quotidienne » (fidèle à son tableau plastifié MATIN / SOIR).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, speech.js, media.js, aba.js, visuals.js, widgets.js, timer.js…
+// Dépendances : db.js, util.js, speech.js, media.js, aba.js, visuals.js, widgets.js, timer.js, coping-choices.js…
 // API exportée : scheduleView, DEFAULT_ROUTINES, COPING_CHOICES.
 // État partagé : state.routines, state.prefs, state.overrides, state.surprise, state.logs.
 // Journal erreurs : aucun.
@@ -11,7 +11,7 @@
 // estompage des images (« Je sais déjà lire »), fiche à imprimer. Chaque coche alimente les essais ABA liés.
 // Tout reste dans le téléphone (IndexedDB : schedule_logs, schedule_config, visual_overrides).
 import * as db from '../db.js';
-import { h, btn, uid, dayKey } from './util.js';
+import { h, btn, uid, dayKey, skeleton } from './util.js';
 import { speak, sayCard, playBlob, hasArabicVoice } from '../speech.js';
 import { playClap, canRecord, startRecording } from '../media.js';
 import { recordTrial, firstName, sisterName, profile } from './aba.js';
@@ -21,6 +21,7 @@ import { getTimerShowNumbers, timerVisualState } from './timer.js';
 import { SEQUENCES } from './content.js';
 import { tx, routineLabel } from './section-i18n.js';
 import { formatDarijaText, isDarijaArabicScript, isExtraLang } from './languages.js';
+import { COPING_CHOICES } from './coping-choices.js';
 
 // ---------- Étapes et routines par défaut ----------
 const S = (id, fr, dr, ar, emoji, minutes, extra = {}) => ({ id, fr, dr, ar, emoji, minutes, hidden: false, ...extra });
@@ -110,14 +111,8 @@ const OVERRIDES_ID = 'day_overrides';
 // v7 (Aegon) : Tableau « J'attends / Je me calme » (inspiré de Choiceworks Waiting & Coping Board)
 // v10.23 (pépite 4) : la sixième colonne dit dans quelles zones du quadrillage des émotions le moyen aide
 // (modules/mood-meter.js). Rien n'est noté : c'est l'enfant qui choisit.
-export const COPING_CHOICES = [
-  ['🫁', 'Respirer doucement (3 fois)', 'Ntnffes b chwiya', 'نتنفس بشوية', 'breath', ['green', 'yellow', 'red', 'blue']],
-  ['🎧', 'Mettre mon casque anti-bruit', 'Ndir l casque', 'ندير الكاسك', 'action', ['yellow', 'red']],
-  ['🧸', 'Serrer ma peluche / un câlin', 'N3enneq l mouna', 'نعنق المونة', 'action', ['red', 'blue']],
-  ['🔢', 'Compter jusqu’à 10', 'N7seb 7ta l 3achra', 'نحسب حتى لعشرة', 'count', ['yellow', 'red']],
-  ['💧', 'Boire une gorgée d’eau', 'Nchreb chwiya d l ma', 'نشرب شوية د الما', 'action', ['yellow', 'red', 'blue']],
-  ['🎵', 'Écouter une chanson douce', 'Nsme3 mousi9a', 'نسمع موسيقى', 'action', ['green', 'blue']],
-];
+// v10.70 : le tableau vit dans ./coping-choices.js ; il est ré-exporté ici pour les appelants existants.
+export { COPING_CHOICES } from './coping-choices.js';
 
 const READING = [['0', '🖼️ Image + texte'], ['1', '🌫️ Image estompée'], ['2', '🔤 Texte seul']];
 
@@ -194,7 +189,7 @@ function openDialog(title, ...content) {
 // ctx : { isParent(), lang(), onCleanup(fn) }
 export function scheduleView(ctx) {
   const L = (key, vars) => tx(key, ctx.lang(), vars);
-  const root = h('div', { class: 'schedule' }, h('p', { class: 'note' }, L('loadingPlanning')));
+  const root = h('div', { class: 'schedule' }, skeleton(4, L('loadingPlanning')));
   let state = null;
   let view = 'child';
   let wizard = null; // v10.38 : { lang, i } pendant l'enregistrement de la voix étape par étape

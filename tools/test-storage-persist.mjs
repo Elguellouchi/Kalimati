@@ -161,6 +161,14 @@ await check('Aucun réglage et aucune API : "pas encore déterminé" (null)', as
   assert.equal(await getStoragePersistedStatus(), null);
 });
 
+await check('Réglages groupés : une transaction pour plusieurs clés', async () => {
+  reset();
+  await db.setSettings({ alpha: 1, beta: 'deux' });
+  assert.deepEqual(await db.getSettings(['alpha', 'beta', 'absent']), [1, 'deux', undefined], 'lecture groupée dans l’ordre demandé');
+  await db.setSetting('gamma', 3);
+  assert.deepEqual(await db.getSettings(['gamma']), [3], 'les écritures séparées restent lisibles');
+});
+
 await check('Le module est gardé hors ligne et affiché dans Progrès', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert.match(sw, /'\.\/modules\/storage-persist\.js'/, 'sw.js doit mettre storage-persist.js en cache');

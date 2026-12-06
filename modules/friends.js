@@ -28,10 +28,7 @@ let hideFriendsCached = false;
 let albumCached = { unlocked: ['nour'], history: [] };
 
 export async function loadFriendsState() {
-  const [hidden, savedAlbum] = await Promise.all([
-    db.getSetting(HIDE_FRIENDS_KEY),
-    db.getSetting(ALBUM_KEY),
-  ]);
+  const [hidden, savedAlbum] = await db.getSettings([HIDE_FRIENDS_KEY, ALBUM_KEY]);
   hideFriendsCached = Boolean(hidden);
   if (savedAlbum && Array.isArray(savedAlbum.unlocked)) {
     albumCached = savedAlbum;

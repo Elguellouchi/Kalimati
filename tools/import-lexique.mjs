@@ -1,8 +1,8 @@
 import { readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CATEGORIES, defaultCards } from '../data.js';
-import { importLexique, parseCsv, renderLexiqueModule } from '../modules/lexique-core.js';
+import { importLexique, parseCsv, renderLexiqueBundle } from '../modules/lexique-core.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const defaults = {
@@ -147,10 +147,24 @@ export async function runImport(args) {
     rename,
     removeIfExists: (path) => rm(path, { force: true }),
   };
+  // v10.69 : les morceaux de mots sont écrits d'abord, l'assemblage en dernier. Si l'assemblage
+  // échoue, l'ancien fichier reste lisible ; les nouveaux morceaux portent les mêmes noms fixes.
+  const bundle = renderLexiqueBundle(result.data);
+  for (const [name, text] of bundle) {
+    if (name === 'lexique-data.js') continue;
+    const target = resolve(dirname(options.output), name);
+    const temp = `${target}.tmp-${process.pid}`;
+    try {
+      await io.write(temp, text);
+      await io.rename(temp, target);
+    } finally {
+      await io.removeIfExists(temp);
+    }
+  }
   await writeOutputsAtomically({
     outputPath: options.output,
     missingOutputPath: options['missing-output'],
-    moduleText: renderLexiqueModule(result.data),
+    moduleText: bundle.get('lexique-data.js'),
     missingCsv: result.missingCsv,
     io,
   });

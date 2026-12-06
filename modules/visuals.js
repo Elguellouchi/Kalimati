@@ -83,7 +83,7 @@ function libreSources(box) {
 
 function libreImage(box, sources) {
   const [first, ...rest] = sources;
-  const img = h('img', { src: first.src, alt: '', class: first.cls, draggable: 'false' });
+  const img = h('img', { src: first.src, alt: '', class: first.cls, draggable: 'false', loading: 'lazy', decoding: 'async' });
   img.onerror = () => img.replaceWith(rest.length ? libreImage(box, rest) : h('span', { class: 'emoji' }, box.dataset.renderedEmoji || box.dataset.emoji || '❔'));
   return img;
 }
@@ -236,7 +236,7 @@ function fill(box) {
   const emoji = box.dataset.emoji || '';
   box.dataset.renderedEmoji = emojiForItem({ emoji, gram: box.dataset.gram, lexicon: { role: box.dataset.role } });
   let content;
-  if (url) content = h('img', { src: url, alt: '', class: 'visual-photo' });
+  if (url) content = h('img', { src: url, alt: '', class: 'visual-photo', loading: 'lazy', decoding: 'async' });
   else {
     const svg = illustration(key);
     const sources = svg ? [] : libreSources(box);

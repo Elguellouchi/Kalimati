@@ -1,5 +1,6 @@
 // lexique-init.js — initialise au démarrage les réglages du lexique (relecture obligatoire, teinte des émojis, chiffres locaux).
 // v10.62 : en-tête de documentation ajouté.
+// v10.68 : réglages lus et écrits en une seule transaction IndexedDB (délai d'ouverture à froid).
 // Dépendances : ./languages.js.
 // API exportée : initLexiqueSettings.
 // État partagé : aucun (réglages lus/écrits dans db : onlyReviewed, emojiSkinTone, lexiqueV1Initialized, localNumbers).
@@ -27,30 +28,49 @@ function hasRawChildren(rawChildren) {
   }
 }
 
+// v10.68 : les réglages lus ensemble au démarrage. Une seule transaction remplace jusqu'à
+// onze lectures séparées (mesuré comme un coût visible sur iPhone).
+const READ_KEYS = ['onlyReviewed', 'emojiSkinTone', 'lexiqueV1Initialized', 'seeded', ...INSTALLATION_SETTINGS, 'localNumbers'];
+
+async function readSettings(db) {
+  if (typeof db.getSettings === 'function') {
+    const values = await db.getSettings(READ_KEYS);
+    return Object.fromEntries(READ_KEYS.map((key, i) => [key, values[i]]));
+  }
+  const values = {};
+  for (const key of READ_KEYS) values[key] = await db.getSetting(key);
+  return values;
+}
+
+async function writeSettings(db, values) {
+  if (typeof db.setSettings === 'function') {
+    await db.setSettings(values);
+    return;
+  }
+  for (const [key, value] of Object.entries(values)) await db.setSetting(key, value);
+}
+
 export async function initLexiqueSettings({ db, localStorage: storage, rawChildren = null } = {}) {
   let onlyReviewed = false;
   let emojiSkinTone = 'default';
+  let localNumbers = false;
+  let stored = null;
   try {
-    const storedOnlyReviewed = await db.getSetting('onlyReviewed');
-    const storedEmojiSkinTone = await db.getSetting('emojiSkinTone');
+    stored = await readSettings(db);
+    const storedOnlyReviewed = stored.onlyReviewed;
+    const storedEmojiSkinTone = stored.emojiSkinTone;
     if (EMOJI_TONES.includes(storedEmojiSkinTone)) emojiSkinTone = storedEmojiSkinTone;
+    localNumbers = stored.localNumbers === true;
     if (typeof storedOnlyReviewed === 'boolean') {
       onlyReviewed = storedOnlyReviewed;
     } else {
-      let installed = exists(await db.getSetting('lexiqueV1Initialized'));
+      let installed = exists(stored.lexiqueV1Initialized);
       if (!installed) {
         const cards = typeof db.getAllCards === 'function' ? await db.getAllCards() : [];
         installed = cards.length > 0;
       }
-      if (!installed) installed = exists(await db.getSetting('seeded'));
-      if (!installed) {
-        for (const key of INSTALLATION_SETTINGS) {
-          if (exists(await db.getSetting(key))) {
-            installed = true;
-            break;
-          }
-        }
-      }
+      if (!installed) installed = exists(stored.seeded);
+      if (!installed) installed = INSTALLATION_SETTINGS.some((key) => exists(stored[key]));
       if (!installed) installed = hasRawChildren(rawChildren);
       if (!installed) installed = storage.getItem(LOCAL_MARKER) !== null;
       onlyReviewed = !installed;
@@ -60,12 +80,16 @@ export async function initLexiqueSettings({ db, localStorage: storage, rawChildr
   }
 
   try {
-    await db.setSetting('lexiqueV1Initialized', true);
+    // v10.69 : une ouverture ordinaire n'écrit plus ces trois clés si elles sont déjà justes.
+    // Sur iPhone, cette écriture inutile ajoutait une transaction avant le premier écran.
+    const unchanged = stored
+      && stored.lexiqueV1Initialized === true
+      && stored.emojiSkinTone === emojiSkinTone
+      && stored.onlyReviewed === onlyReviewed;
+    if (!unchanged) await writeSettings(db, { lexiqueV1Initialized: true, emojiSkinTone, onlyReviewed });
     storage.setItem(LOCAL_MARKER, '1');
-    await db.setSetting('emojiSkinTone', emojiSkinTone);
-    await db.setSetting('onlyReviewed', onlyReviewed);
     // v10.61 (Lot 12, LI18n-11) : chiffres occidentaux sauf demande explicite du parent.
-    setLocalNumbers((await db.getSetting('localNumbers')) === true);
+    setLocalNumbers(localNumbers);
   } catch {
     onlyReviewed = false;
     setLocalNumbers(false);

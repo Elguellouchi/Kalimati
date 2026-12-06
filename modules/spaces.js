@@ -8,7 +8,7 @@
 // Espaces « Séance ABA », « Routines & autonomie » et « Émotions & famille ».
 // Machine à états de navigation : home → section → exercise (retour = état précédent).
 import * as db from '../db.js';
-import { h, btn } from './util.js';
+import { h, btn, skeleton } from './util.js';
 import { stopSpeaking } from '../speech.js';
 import { clinicBar, firstName, sisterName, onTrial } from './aba.js';
 import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from './friends.js';
@@ -30,10 +30,7 @@ import { EXERCISES as QRT } from './ex-academic.js';
 import { EXERCISES as S } from './ex-writing.js';
 import { EXERCISES as UZ, mealTitle } from './ex-autonomy.js';
 import { ONLINE_EXERCISES as ONLINE_BASE } from './ex-online.js';
-import { NEXT_EXERCISES } from './ex-next.js';
 import { levelHeader, onLevelChange, levelOf } from './levels.js';
-import { scheduleView } from './ex-schedule.js';
-import { storiesView } from './stories.js';
 import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
 import { tx, sectionLabel, goalTitle, routineText } from './section-i18n.js';
@@ -42,9 +39,25 @@ import { isStudyMode } from './study-mode.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Prochains niveaux ABLLS-R : le même jeu sert en ligne (pictos et photos du catalogue) et hors ligne (dessins).
-export const REGISTRY = { ...A, ...B, ...C, ...DE, ...FGH, ...KP, ...QRT, ...S, ...UZ, ...NEXT_EXERCISES };
-const ONLINE_EXERCISES = { ...ONLINE_BASE, ...NEXT_EXERCISES };
-export const missingExercises = () => GOALS.filter((g) => !REGISTRY[g.id]).map((g) => g.id);
+// v10.70 : les prochains niveaux (49 Ko) sont chargés à la demande, à l'ouverture du premier but « next ».
+export const REGISTRY = { ...A, ...B, ...C, ...DE, ...FGH, ...KP, ...QRT, ...S, ...UZ };
+const ONLINE_EXERCISES = { ...ONLINE_BASE };
+const NEXT_IDS = new Set(GOALS.filter((goal) => goal.phase === 'next').map((goal) => goal.id));
+let nextPromise = null;
+const loadNext = () => {
+  if (!nextPromise) {
+    nextPromise = import('./ex-next.js').then(({ NEXT_EXERCISES }) => {
+      Object.assign(REGISTRY, NEXT_EXERCISES);
+      Object.assign(ONLINE_EXERCISES, NEXT_EXERCISES);
+      return NEXT_EXERCISES;
+    }).catch((error) => {
+      nextPromise = null; // un échec réseau ponctuel ne condamne pas les prochains niveaux pour la session
+      throw error;
+    });
+  }
+  return nextPromise;
+};
+export const missingExercises = () => GOALS.filter((goal) => !REGISTRY[goal.id] && !NEXT_IDS.has(goal.id)).map((goal) => goal.id);
 
 // Les routines sont ancrées dans la vraie vie de l'enfant (sa famille, sa maison, sa classe).
 export const routines = (lang = 'fr') => {
@@ -85,7 +98,25 @@ export function createNavigator(app) {
     cleanups = [];
     stopSpeaking();
   };
-  const show = (screen) => { runCleanups(); app.container.replaceChildren(screen()); app.container.scrollTop = 0; };
+  // v10.69 : un écran peut arriver après un import dynamique (ex. tableau de bord adulte).
+  // Dans ce cas on montre tout de suite un squelette stable, remplacé par la vraie vue à l'arrivée.
+  const show = (screen) => {
+    runCleanups();
+    const result = screen();
+    if (result && typeof result.then === 'function') {
+      const pending = h('div', { class: 'screen' }, skeleton(6, tx('loading', app.state.lang)));
+      app.container.replaceChildren(pending);
+      result.then((node) => {
+        if (pending.isConnected) app.container.replaceChildren(node);
+      }).catch(() => {
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: 'modules/spaces.js', sev: 'error' });
+        if (pending.isConnected) pending.replaceChildren(h('p', { class: 'ask' }, tx('exerciseUnavailable', app.state.lang, { msg: '' })));
+      });
+    } else {
+      app.container.replaceChildren(result);
+    }
+    app.container.scrollTop = 0;
+  };
   const go = (screen) => { history.push(screen); show(screen); };
   const back = () => { history.pop(); show(history[history.length - 1]); };
   // Partout : 🏠 Accueil (retour direct à l'écran d'accueil) et ← Retour (écran précédent).
@@ -121,7 +152,16 @@ export function createNavigator(app) {
   // En ligne : version enrichie (catalogue + images en ligne) quand elle existe ; hors ligne : exercice d'origine.
   const exerciseFor = (goalId) => (navigator.onLine && ONLINE_EXERCISES[goalId]) || REGISTRY[goalId];
 
-  function exerciseScreen(goalId) {
+  async function exerciseScreen(goalId) {
+    // v10.70 : seul un but « next » déclenche l'import ; les autres jeux restent déjà en mémoire.
+    if (!REGISTRY[goalId] && NEXT_IDS.has(goalId)) {
+      try {
+        await loadNext();
+      } catch {
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: 'modules/spaces.js', sev: 'error' });
+        return h('div', { class: 'screen' }, header(''), h('p', { class: 'ask' }, tx('exerciseUnavailable', app.state.lang, { msg: '' })));
+      }
+    }
     const goal = goalById(goalId);
     let local = []; // nettoyages propres à l'exercice affiché (micro, caméra, minuteurs)
     const mount = () => {
@@ -193,7 +233,9 @@ export function createNavigator(app) {
   }
 
   // « 📅 Ma journée » : le planning visuel d'abord (routine MATIN / SOIR), puis les autres activités de la journée.
-  function routinesHome() {
+  // v10.70 : le planning (44 Ko) arrive à la demande ; show() affiche un squelette en attendant.
+  async function routinesHome() {
+    const { scheduleView } = await import('./ex-schedule.js');
     const planning = scheduleView({ isParent: () => app.state.parent, lang: () => app.state.lang, onCleanup: (fn) => cleanups.push(fn) });
     const L = app.state.lang;
     return h('div', { class: 'screen' }, header(''), friendBanner('routines'),
@@ -206,13 +248,15 @@ export function createNavigator(app) {
             h('span', { class: 'emoji' }, emoji), h('span', {}, label))))))));
   }
 
-  const storiesScreen = () => {
+  // v10.69 : les histoires ne sont chargées qu'à l'ouverture de l'écran (13 Ko hors du premier écran).
+  const storiesScreen = async () => {
     // Bouma : l'autocollant arrive quand l'enfant a passé au moins 20 secondes dans ses histoires.
     const start = Date.now();
     cleanups.push(() => { if (Date.now() - start >= 20000) unlockFriendSticker('bouma').catch(() => {}); });
-    return storiesScreenBody();
+    const { storiesView } = await import('./stories.js');
+    return storiesScreenBody(storiesView);
   };
-  const storiesScreenBody = () => h('div', { class: 'screen' }, header(`📖 ${tx('storiesTitle', app.state.lang)}`), friendBanner('stories'),
+  const storiesScreenBody = (storiesView) => h('div', { class: 'screen' }, header(`📖 ${tx('storiesTitle', app.state.lang)}`), friendBanner('stories'),
     storiesView({ isParent: () => app.state.parent, lang: () => app.state.lang, onCleanup: (fn) => cleanups.push(fn) }));
   // v10.5 (G-09) : l'atelier orthophonie (notation par l'adulte) s'ouvre en mode parent seulement.
   const orthoTitle = `🗣️ ${tx('orthoTitle', app.state.lang)}`;

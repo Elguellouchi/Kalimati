@@ -284,11 +284,57 @@ export async function putCards(cards) {
 export const getSetting = (key) => run('settings', 'readonly', (s) => s.get(key));
 export const setSetting = (key, value) => run('settings', 'readwrite', (s) => s.put(value, key));
 
+// v10.68 : lecture et écriture groupées. Au démarrage, une seule transaction remplace
+// une dizaine d'ouvertures/fermetures de transaction : c'est le coût dominant sur iPhone.
+const settingsResults = (requests) => requests.map((request) => (request ? request.result : undefined));
+function runSettingsBatchOnce(mode, action) {
+  return openDb().then((db) => new Promise((resolve, reject) => {
+    const transaction = db.transaction('settings', mode);
+    let requests = null;
+    let settled = false;
+    const done = (value) => { if (!settled) { settled = true; resolve(value); } };
+    const fail = () => { if (!settled) { settled = true; reject(readableError(transaction.error, 'settings')); } };
+    transaction.oncomplete = () => done(mode === 'readonly' ? settingsResults(requests) : undefined);
+    transaction.onerror = fail;
+    transaction.onabort = fail;
+    try {
+      requests = action(transaction.objectStore('settings'));
+    } catch (err) {
+      try { transaction.abort(); } catch { /* rien */ }
+      settled = true;
+      reject(readableError(err, 'settings'));
+    }
+  }));
+}
+function runSettingsBatch(mode, action) {
+  return runSettingsBatchOnce(mode, action).catch((err) => {
+    if (!lostConnection(err)) throw err;
+    dbPromise = null;
+    return runSettingsBatchOnce(mode, action);
+  });
+}
+// getSettings(['lang', 'cols']) → [valeurLang, valeurCols], dans le même ordre.
+export const getSettings = (keys) => runSettingsBatch('readonly', (s) => keys.map((key) => s.get(key)));
+// setSettings({ lang: 'ar', cols: 3 }) → tout est écrit dans une seule transaction.
+export const setSettings = (entries) => runSettingsBatch('readwrite', (s) => {
+  for (const [key, value] of Object.entries(entries || {})) s.put(value, key);
+  return null;
+});
+
 export async function hasStoredData() {
   const connection = await openDb();
   const stores = Array.from(connection.objectStoreNames);
-  const found = await Promise.all(stores.map(async (name) => (await run(name, 'readonly', (store) => store.count())) > 0));
-  return found.some(Boolean);
+  if (!stores.length) return false;
+  // v10.68 : un seul passage sur tous les magasins. Avant, chaque magasin ouvrait sa propre
+  // transaction : sur un téléphone neuf, la détection du thème payait treize allers-retours.
+  const counts = await new Promise((resolve, reject) => {
+    const transaction = connection.transaction(stores, 'readonly');
+    const requests = stores.map((name) => transaction.objectStore(name).count());
+    transaction.oncomplete = () => resolve(requests.map((request) => request.result));
+    transaction.onerror = () => reject(readableError(transaction.error, stores.join(',')));
+    transaction.onabort = () => reject(readableError(transaction.error, stores.join(',')));
+  });
+  return counts.some(Boolean);
 }
 
 // Journal local des mots dits (Lot 4). Le texte des mots et les médias ne sont jamais stockés ici.

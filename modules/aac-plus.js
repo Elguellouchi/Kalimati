@@ -23,7 +23,7 @@ let saveTimer = 0;
 let lastTapAt = 0;
 
 export async function loadAacPlus() {
-  const [savedHistory, savedTouch] = await Promise.all([db.getSetting(HISTORY_KEY), db.getSetting(TOUCH_KEY)]);
+  const [savedHistory, savedTouch] = await db.getSettings([HISTORY_KEY, TOUCH_KEY]);
   history = { uni: {}, bi: {}, ...(savedHistory || {}) };
   touch = { ...touch, ...(savedTouch || {}) };
 }

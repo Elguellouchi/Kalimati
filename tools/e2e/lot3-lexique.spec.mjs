@@ -7,7 +7,15 @@ const LEXIQUE_MODULES = [
   'modules/lexique-rules.js',
   'modules/lexique-init.js',
   'modules/lexique-view.js',
+  'modules/lexicon-badge.js',
+  'modules/lexique-categories.js',
   'modules/lexique-data.js',
+  'modules/lexique-words-1.js',
+  'modules/lexique-words-2.js',
+  'modules/lexique-words-3.js',
+  'modules/lexique-words-4.js',
+  'modules/lexique-words-5.js',
+  'modules/lexique-words-6.js',
   'modules/lexique-forms-data.js',
   'modules/lexique-voices.js',
   'modules/lexique-forms.js',
@@ -53,7 +61,19 @@ function fixture(words = null, category = CATEGORY) {
   };
 }
 
-async function routeLexique(page, getFixture) {
+async function routeLexique(page, getFixture, { serviceWorker = false } = {}) {
+  // v10.70 : les mots sont chargés à la demande ; sans cette coupure, le service worker déjà actif
+  // servirait le fichier de production au lieu de la fixture interceptée par page.route.
+  if (!serviceWorker) await page.addInitScript(disableOfflineCache);
+  // v10.70 : deux modules au lieu d'un — les catégories sont importées par l'accueil, les mots par l'écran Lexique.
+  await page.route('**/modules/lexique-categories.js', async (route) => {
+    const data = getFixture();
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/javascript; charset=utf-8',
+      body: `export const LEXIQUE_SCHEMA = ${JSON.stringify(data.schema)};\nexport const LEXIQUE_REVISION = ${JSON.stringify(data.revision)};\nexport const LEXIQUE_CATEGORIES = ${JSON.stringify(data.categories)};\n`,
+    });
+  });
   await page.route('**/modules/lexique-data.js', async (route) => {
     await route.fulfill({
       status: 200,
@@ -863,7 +883,7 @@ test('9 — hors ligne : six modules précachés, Lexique chargé, aucun recharg
   test.skip(testInfo.project.name !== 'pixel-5-chromium',
     'service workers : Chromium seulement (décision D-2)');
   test.setTimeout(90_000);
-  await routeLexique(page, () => fixture());
+  await routeLexique(page, () => fixture(), { serviceWorker: true });
   const navigations = [];
   const failedModules = [];
   page.on('framenavigated', (frame) => {

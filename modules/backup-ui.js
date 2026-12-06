@@ -14,9 +14,7 @@ import { flushUtteranceLogs } from './utterance-log.js';
 import { SPEECH_SETTING_KEY, setCloudSpeechAllowed, speak, unlockAudio } from '../speech.js';
 import { loadContext } from './aba.js';
 import { UPPERCASE_SETTING_KEY, applyUppercase } from './about.js';
-import { superAdminScreen } from './admin-beta.js';
 import { openSetupWizard } from './admin-files.js';
-import { dashboardScreen } from './dashboard.js';
 import { loadFriendsState } from './friends.js';
 import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
@@ -243,7 +241,11 @@ export function createBackupUi(app) {
       adminBtn.onclick = () => {
         state.space = 'progress';
         renderSpaces();
-        nav.openScreen(() => superAdminScreen(nav), () => dashboardScreen(nav));
+        // v10.69 : console bêta et tableau de bord chargés à la demande (gros modules absents du premier écran).
+        nav.openScreen(
+          () => import('./admin-beta.js').then((m) => m.superAdminScreen(nav)),
+          () => import('./dashboard.js').then((m) => m.dashboardScreen(nav)),
+        );
       };
     }
     const wizardBtn = document.getElementById('wizard-btn');

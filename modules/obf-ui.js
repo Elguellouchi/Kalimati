@@ -239,17 +239,21 @@ export function createObfUi(app) {
   }
 
   // Grilles importées retrouvées au démarrage (leurs cartes sont déjà dans le téléphone).
+  // v10.68 : renvoie le nombre de dossiers ajoutés ; l'appelant décide de reposer la vue Parler.
   async function registerSavedGrids(cards) {
     try {
       const saved = await db.getSetting('obfGrids');
-      registerExtraCategoryForAll(gridCategoriesForCards(cards, saved));
+      return registerExtraCategoryForAll(gridCategoriesForCards(cards, saved));
     } catch (error) {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, `obf_grids_restore_failed:${error?.name || 'error'}`, { module: 'obf-ui.js', sev: 'warn' });
+      return 0;
     }
   }
 
   function registerExtraCategoryForAll(categories) {
-    for (const category of categories) registerExtraCategory(category);
+    let added = 0;
+    for (const category of categories) if (registerExtraCategory(category)) added += 1;
+    return added;
   }
 
   return { setupObfBar, registerSavedGrids };

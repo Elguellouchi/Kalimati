@@ -8,7 +8,8 @@
 import * as db from '../db.js';
 import { fetchWithTimeout } from './net-fetch.js';
 import { GRAMMAR, visualKeyOf } from '../data.js';
-import { openEditor } from '../editor.js';
+// editor.js n'est chargé qu'à l'ouverture de l'éditeur (v10.69) : son code n'est pas nécessaire
+// au premier écran ; l'import statique retirait 2 modules du chemin de démarrage pour rien.
 import { speak, stopSpeaking, unlockAudio, defaultVoiceUrl } from '../speech.js';
 import { scanSpeed, touchSettingsBox } from './aac-plus.js';
 import { firstName } from './aba.js';
@@ -434,6 +435,8 @@ export function createViews(app) {
     const key = card ? visualKeyOf(card) : null;
     const shared = key ? await db.getVisualOverride(key) : null;
     const before = card ? ((shared && shared.blob) || card.photo || null) : null;
+    // v10.69 : le module éditeur arrive au moment où l'adulte ouvre l'éditeur, pas au démarrage.
+    const { openEditor } = await import('../editor.js');
     openEditor(card ? { ...card, photo: before } : null, {
       defaultCat: state.cat,
       amazighLang: isAmazighLang(state.lang) ? state.lang : null, // v10.7 : ligne « voix amazighe » dans l'éditeur
