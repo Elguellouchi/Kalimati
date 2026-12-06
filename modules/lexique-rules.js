@@ -1,5 +1,5 @@
 // lexique-rules.js — point d'entrée des règles du lexique : ré-exporte lexique-core et fusionne les catégories de base et du lexique.
-// v10.70 : n'importe plus les mots (482 Ko) ; seules les catégories restent impatientes.
+// v10.69 : n'importe plus les mots (482 Ko) ; seules les catégories restent impatientes.
 // Dépendances : ./lexique-core.js, ../data.js, ./lexique-categories.js.
 // API exportée : allCategories, registerExtraCategory, planLexiqueApplication, isLexicallyCustomized, matchesHistoricalCard, cardPassesReviewFilter, computeLexiqueStats, computeReviewStatus.
 // État partagé : allCategories (muté seulement par registerExtraCategory).

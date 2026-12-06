@@ -62,10 +62,10 @@ function fixture(words = null, category = CATEGORY) {
 }
 
 async function routeLexique(page, getFixture, { serviceWorker = false } = {}) {
-  // v10.70 : les mots sont chargés à la demande ; sans cette coupure, le service worker déjà actif
+  // v10.69 : les mots sont chargés à la demande ; sans cette coupure, le service worker déjà actif
   // servirait le fichier de production au lieu de la fixture interceptée par page.route.
   if (!serviceWorker) await page.addInitScript(disableOfflineCache);
-  // v10.70 : deux modules au lieu d'un — les catégories sont importées par l'accueil, les mots par l'écran Lexique.
+  // v10.69 : deux modules au lieu d'un — les catégories sont importées par l'accueil, les mots par l'écran Lexique.
   await page.route('**/modules/lexique-categories.js', async (route) => {
     const data = getFixture();
     await route.fulfill({

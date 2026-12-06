@@ -1,5 +1,5 @@
 // lexicon-badge.js — pastille de statut de relecture d'une carte, sans dépendre des mots du lexique.
-// v10.70 : extrait de lexique-view.js pour que l'accueil n'importe pas les 482 Ko de données.
+// v10.69 : extrait de lexique-view.js pour que l'accueil n'importe pas les 482 Ko de données.
 // Dépendances : ./util.js.
 // API exportée : STATUS_LABELS, lexiconBadge.
 // État partagé : aucun.

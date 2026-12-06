@@ -1,6 +1,6 @@
 // lexique-view.js — écran adulte « Lexique relu » : applique le lexique aux cartes, règle la relecture obligatoire et la teinte des émojis.
 // v10.62 : en-tête de documentation ajouté.
-// v10.70 : la pastille de statut vit dans ./lexicon-badge.js ; cet écran (chargé à la demande) importe les mots.
+// v10.69 : la pastille de statut vit dans ./lexicon-badge.js ; cet écran (chargé à la demande) importe les mots.
 // Dépendances : ../db.js, ./util.js, ./lexique-rules.js, ./lexique-data.js, ./lexicon-badge.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
 // API exportée : lexiqueScreen.
 // État partagé : nav.state.lang, nav.state.cols, nav.state.cards (écrit), nav.state.onlyReviewed (écrit), nav.state.emojiSkinTone (écrit).

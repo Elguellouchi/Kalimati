@@ -111,7 +111,7 @@ const OVERRIDES_ID = 'day_overrides';
 // v7 (Aegon) : Tableau « J'attends / Je me calme » (inspiré de Choiceworks Waiting & Coping Board)
 // v10.23 (pépite 4) : la sixième colonne dit dans quelles zones du quadrillage des émotions le moyen aide
 // (modules/mood-meter.js). Rien n'est noté : c'est l'enfant qui choisit.
-// v10.70 : le tableau vit dans ./coping-choices.js ; il est ré-exporté ici pour les appelants existants.
+// v10.69 : le tableau vit dans ./coping-choices.js ; il est ré-exporté ici pour les appelants existants.
 export { COPING_CHOICES } from './coping-choices.js';
 
 const READING = [['0', '🖼️ Image + texte'], ['1', '🌫️ Image estompée'], ['2', '🔤 Texte seul']];

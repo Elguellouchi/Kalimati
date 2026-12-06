@@ -1,5 +1,5 @@
 // coping-choices.js — stratégies de calme partagées par le planning (ex-schedule.js) et le quadrillage des émotions (mood-meter.js).
-// v10.70 : extrait d'ex-schedule.js pour que le planning (44 Ko) ne soit plus chargé par le premier écran.
+// v10.69 : extrait d'ex-schedule.js pour que le planning (44 Ko) ne soit plus chargé par le premier écran.
 // Dépendances : aucune.
 // API exportée : COPING_CHOICES.
 // État partagé : aucun.

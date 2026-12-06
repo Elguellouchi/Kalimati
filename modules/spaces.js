@@ -39,7 +39,7 @@ import { isStudyMode } from './study-mode.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Prochains niveaux ABLLS-R : le même jeu sert en ligne (pictos et photos du catalogue) et hors ligne (dessins).
-// v10.70 : les prochains niveaux (49 Ko) sont chargés à la demande, à l'ouverture du premier but « next ».
+// v10.69 : les prochains niveaux (49 Ko) sont chargés à la demande, à l'ouverture du premier but « next ».
 export const REGISTRY = { ...A, ...B, ...C, ...DE, ...FGH, ...KP, ...QRT, ...S, ...UZ };
 const ONLINE_EXERCISES = { ...ONLINE_BASE };
 const NEXT_IDS = new Set(GOALS.filter((goal) => goal.phase === 'next').map((goal) => goal.id));
@@ -153,7 +153,7 @@ export function createNavigator(app) {
   const exerciseFor = (goalId) => (navigator.onLine && ONLINE_EXERCISES[goalId]) || REGISTRY[goalId];
 
   async function exerciseScreen(goalId) {
-    // v10.70 : seul un but « next » déclenche l'import ; les autres jeux restent déjà en mémoire.
+    // v10.69 : seul un but « next » déclenche l'import ; les autres jeux restent déjà en mémoire.
     if (!REGISTRY[goalId] && NEXT_IDS.has(goalId)) {
       try {
         await loadNext();
@@ -233,7 +233,7 @@ export function createNavigator(app) {
   }
 
   // « 📅 Ma journée » : le planning visuel d'abord (routine MATIN / SOIR), puis les autres activités de la journée.
-  // v10.70 : le planning (44 Ko) arrive à la demande ; show() affiche un squelette en attendant.
+  // v10.69 : le planning (44 Ko) arrive à la demande ; show() affiche un squelette en attendant.
   async function routinesHome() {
     const { scheduleView } = await import('./ex-schedule.js');
     const planning = scheduleView({ isParent: () => app.state.parent, lang: () => app.state.lang, onCleanup: (fn) => cleanups.push(fn) });

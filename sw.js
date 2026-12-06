@@ -48,7 +48,7 @@ const FILES = [
   './modules/lexique-init.js',
   './modules/lexique-view.js',
   './modules/lexicon-badge.js',
-  // v10.70 : catégories et empreinte à l'accueil ; les six morceaux de mots restent précachés pour l'hors ligne.
+  // v10.69 : catégories et empreinte à l'accueil ; les six morceaux de mots restent précachés pour l'hors ligne.
   './modules/lexique-categories.js',
   './modules/lexique-data.js',
   './modules/lexique-words-1.js', './modules/lexique-words-2.js', './modules/lexique-words-3.js',
