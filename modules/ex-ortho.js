@@ -130,6 +130,7 @@ function dttcWorkshop(ctx) {
       await sayWord(target, ctx.lang);
       if (s.step === 3) {
         cue.textContent = '⏳ J’attends 3 secondes…';
+        delayBar.firstChild.style.setProperty('--bubble-s', `${DELAY_MS}ms`);
         delayBar.firstChild.style.animation = 'none'; void delayBar.offsetWidth;
         delayBar.firstChild.style.animation = `bubble-drain ${DELAY_MS}ms linear forwards`;
         await pause(DELAY_MS, (id) => { wait = id; });

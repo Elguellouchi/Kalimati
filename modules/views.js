@@ -161,14 +161,16 @@ export function createViews(app) {
     renderView();
   }
 
-  // Chemin lumineux de la recherche : l'onglet clignote, puis la carte.
+  // Chemin lumineux de la recherche : un contour fixe, sans clignotement.
+  // v10.70 (lot design A) : le défilement animé respecte le mouvement réduit.
   function flashSearch(card) {
     requestAnimationFrame(() => {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const tab = document.querySelector(`.tab[data-cat="${card.cat}"]`);
       if (tab) { tab.classList.add('search-flash'); tab.scrollIntoView({ block: 'nearest', inline: 'center' }); }
       setTimeout(() => {
         const el = document.querySelector(`.card[data-card-id="${CSS.escape(card.id)}"]`);
-        if (el) { el.classList.add('search-flash'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        if (el) { el.classList.add('search-flash'); el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }
         setTimeout(() => document.querySelectorAll('.search-flash').forEach((node) => node.classList.remove('search-flash')), 3200);
       }, 400);
     });

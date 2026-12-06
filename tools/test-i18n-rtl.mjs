@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { htmlDirFor, setDarijaScript } from '../modules/languages.js';
+import { htmlDirFor, htmlLangFor, setDarijaScript } from '../modules/languages.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -56,5 +56,20 @@ assert.match(css, /\nbody \{[^}]*font-family:[^;]*"Noto Sans Tifinagh"/, 'Noto S
 // 6. La page part en français, puis change au démarrage.
 assert.match(read('index.html'), /<html lang="fr">/);
 assert.match(app, /applyLangDir\(\)/);
+
+// 7. v10.70 (lot design A) : trois corrections arabes, chacune vérifiée ici.
+// 7a. Le code de langue suit l'écriture réellement affichée (arabizi = ar-Latn).
+assert.equal(htmlLangFor('dr', 'latin'), 'ar-Latn', 'darija latine = ar-Latn, jamais ar-MA');
+assert.equal(htmlLangFor('dr', 'arabe'), 'ar-MA', 'darija arabe = ar-MA');
+assert.equal(htmlLangFor('fr'), 'fr-FR');
+assert.match(backupUi, /document\.documentElement\.lang = htmlLangFor\(state\.lang\)/, 'la page prend la langue calculée');
+assert.match(backupUi, /lang: htmlLangFor\(l\.code\)/, 'chaque bouton de langue prend la langue calculée');
+// 7b. Le sous-libellé jumeau de la carte laisse le navigateur choisir son sens.
+assert.match(app, /class: 'twin-label', dir: 'auto'/, 'twin-label en dir="auto"');
+// 7c. L'accueil guidé pose le sens de lecture sur son conteneur.
+const onboarding = read('modules/onboarding.js');
+assert.match(onboarding, /import \{[^}]*\bhtmlDirFor\b[^}]*\} from '\.\/languages\.js'/, 'onboarding.js importe htmlDirFor');
+assert.match(onboarding, /class: 'onboarding-root', dir: htmlDirFor\(chosenLang\)/, 'conteneur d’accueil guidé avec le bon sens');
+assert.match(onboarding, /mount\.setAttribute\('dir', htmlDirFor\(chosenLang\)\)/, 'le sens est reposé à chaque étape');
 
 console.log('test-i18n-rtl : sens de lecture, CSS logique et police tifinagh OK');

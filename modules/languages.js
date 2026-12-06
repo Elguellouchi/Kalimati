@@ -90,6 +90,13 @@ export function htmlDirFor(code, scriptMode = getDarijaScript()) {
   if (code === 'dr') return scriptMode === 'latin' ? 'ltr' : 'rtl';
   return langInfo(code).rtl ? 'rtl' : 'ltr';
 }
+
+// v10.70 (lot design A) : le code de langue suit l'écriture réellement affichée.
+// La darija en arabizi est de l'arabe écrit en lettres latines : « ar-Latn », jamais « ar-MA ».
+export function htmlLangFor(code, scriptMode = getDarijaScript()) {
+  if (code === 'dr') return scriptMode === 'latin' ? 'ar-Latn' : 'ar-MA';
+  return langInfo(code).tts || 'fr';
+}
 // Langues traduites par un fichier locales/<lang>.json dédié (le français et la darija utilisent les champs des cartes).
 const COLUMNS = ['ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
 export const isExtraLang = (code) => COLUMNS.includes(code);

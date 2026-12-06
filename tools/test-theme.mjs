@@ -9,13 +9,13 @@ import { CATEGORIES, GRAMMAR } from '../data.js';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOFT = {
   base: '#C9B273', manger: '#C7996C', boire: '#7CA8C0', jouer: '#80B382', actions: '#6BB36E',
-  personnes: '#C9B173', besoins: '#B388BF', emotions: '#BD899B', decrire: '#7C9CC0', lieux: '#74B4AE',
+  personnes: '#C9B173', besoins: '#B388BF', emotions: '#B98AA0', decrire: '#7C9CC0', lieux: '#74B4AE',
 };
 const VIVID = {
   base: '#F4B400', manger: '#F57C00', boire: '#0288D1', jouer: '#43A047', actions: '#2E7D32',
-  personnes: '#FBC02D', besoins: '#8E24AA', emotions: '#E91E63', decrire: '#1565C0', lieux: '#00897B',
+  personnes: '#FBC02D', besoins: '#8E24AA', emotions: '#A86386', decrire: '#1565C0', lieux: '#00897B',
 };
-const GRAMMAR_SOFT = { person: '#C9B173', verb: '#80B382', noun: '#C7996C', adj: '#7CA8C0', social: '#BD899B' };
+const GRAMMAR_SOFT = { person: '#C9B173', verb: '#80B382', noun: '#C7996C', adj: '#7CA8C0', social: '#B98AA0' };
 const TEXT = '#2F2A25';
 
 function rgb(hex) {

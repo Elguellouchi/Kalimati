@@ -73,7 +73,9 @@ assert.equal(mirrorArrows('Suivante →'), 'Suivante ←');
 assert.equal(mirrorArrows('← Retour'), '→ Retour');
 document.documentElement.dir = 'ltr';
 const app = appSource(); // v10.42 : app.js + ses modules découpés
-assert.match(app, /document\.documentElement\.dir = langInfo\(state\.lang\)\.rtl \? 'rtl' : 'ltr'/);
+assert.match(app, /document\.documentElement\.dir = htmlDirFor\(state\.lang\)/);
+// v10.70 (lot design A) : la langue de la page suit l'écriture réelle (arabizi = ar-Latn).
+assert.match(app, /document\.documentElement\.lang = htmlLangFor\(state\.lang\)/);
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 assert.ok(!/text-align:\s*left/.test(css), 'text-align: left reste dans style.css');
 assert.ok(!/(^|[;{\s])(border-left|padding-left|margin-right):/m.test(css), 'côté gauche/droit fixe dans style.css');

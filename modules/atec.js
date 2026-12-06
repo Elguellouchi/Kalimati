@@ -106,7 +106,7 @@ export const ATEC_SECTIONS = [
   {
     id: 'behavior',
     title: 'IV. Santé, Sommeil & Comportements',
-    color: '#E65100',
+    color: '#8F5A1B',
     max: 75,
     hint: '0 = Pas un problème · 1 = Léger · 2 = Modéré · 3 = Sévère',
     options: [[0, 'Aucun (0)'], [1, 'Léger (1)'], [2, 'Modéré (2)'], [3, 'Sévère (3)']],

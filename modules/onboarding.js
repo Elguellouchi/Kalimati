@@ -11,7 +11,7 @@ import * as db from '../db.js';
 import { h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { registerExtraCategory } from './lexique-rules.js';
-import { LANGS } from './languages.js';
+import { LANGS, htmlDirFor } from './languages.js';
 
 export const ONBOARDING_KEY = 'onboardingDone';
 
@@ -196,7 +196,7 @@ export function createOnboarding(app) {
     let chosenLang = (['fr', 'dr', 'ar'].includes(state.lang) ? state.lang : 'fr');
     let selection = [];
     let step = 1;
-    const mount = h('div', { class: 'onboarding-root', 'aria-label': onboardingStrings(chosenLang).welcome });
+    const mount = h('div', { class: 'onboarding-root', dir: htmlDirFor(chosenLang), 'aria-label': onboardingStrings(chosenLang).welcome });
 
     const languages = ['fr', 'dr', 'ar'].map((code) => LANGS.find((lang) => lang.code === code)).filter(Boolean);
 
@@ -262,7 +262,8 @@ export function createOnboarding(app) {
     function render() {
       const t = onboardingStrings(chosenLang);
       const body = step === 1 ? languageStep(t) : step === 2 ? wordsStep(t) : readyStep(t);
-      mount.replaceChildren(h('div', { class: 'screen onboarding', 'data-step': String(step) },
+      mount.setAttribute('dir', htmlDirFor(chosenLang));
+      mount.replaceChildren(h('div', { class: 'screen onboarding', 'data-step': String(step), dir: htmlDirFor(chosenLang) },
         h('h2', { class: 'onboarding-welcome' }, t.welcome),
         h('p', { class: 'onboarding-tagline' }, t.tagline),
         body));

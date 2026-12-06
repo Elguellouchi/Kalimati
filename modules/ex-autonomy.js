@@ -424,7 +424,7 @@ function toiletReal(ctx) {
   const bubbles = (done) => {
     let left = BUBBLE_SECONDS;
     const count = h('strong', {}, String(left));
-    const fill = h('span', { class: 'bubble-fill', style: { animationDuration: `${BUBBLE_SECONDS}s` } });
+    const fill = h('span', { class: 'bubble-fill', style: { animationDuration: `${BUBBLE_SECONDS}s`, '--bubble-s': `${BUBBLE_SECONDS}s` } });
     timer = setInterval(() => {
       if (!root.isConnected) { clearInterval(timer); return; }
       left -= 1;

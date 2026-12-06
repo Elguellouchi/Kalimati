@@ -121,12 +121,12 @@ const BROWS = {
   sad: 'M58 88 L92 76 M142 88 L108 76',
 };
 const MOUTH = {
-  smile: `<path d="M68 132 Q100 172 132 132 Z" fill="#7A2E2E"/><path d="M74 136 Q100 146 126 136 L130 132 L70 132Z" fill="#fff"/><ellipse cx="100" cy="156" rx="14" ry="7" fill="#E57373"/>`,
+  smile: `<path d="M68 132 Q100 172 132 132 Z" fill="#5A3A34"/><path d="M74 136 Q100 146 126 136 L130 132 L70 132Z" fill="#fff"/><ellipse cx="100" cy="156" rx="14" ry="7" fill="#B98A80"/>`,
   calm: `<path d="M80 140 q20 14 40 0" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
   frown: `<path d="M76 152 q24 -20 48 0" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
   gritted: `<path d="M72 150 Q100 128 128 150 Q100 160 72 150Z" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M86 141 v14 M100 138 v18 M114 141 v14" stroke="${INK}" stroke-width="3"/>`,
-  o: `<ellipse cx="100" cy="148" rx="11" ry="14" fill="#7A2E2E"/>`,
-  yawn: `<ellipse cx="100" cy="148" rx="18" ry="24" fill="#7A2E2E"/><ellipse cx="100" cy="162" rx="11" ry="7" fill="#E57373"/>`,
+  o: `<ellipse cx="100" cy="148" rx="11" ry="14" fill="#5A3A34"/>`,
+  yawn: `<ellipse cx="100" cy="148" rx="18" ry="24" fill="#5A3A34"/><ellipse cx="100" cy="162" rx="11" ry="7" fill="#B98A80"/>`,
   wince: `<path d="M76 146 l12 -8 l12 8 l12 -8 l12 8" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 const EXTRA = {

@@ -8,7 +8,7 @@ export const GRAMMAR = {
   verb: { label: 'Verbes d’action', color: '#43A047', colorSoft: '#80B382' },
   noun: { label: 'Noms / objets / aliments', color: '#F57C00', colorSoft: '#C7996C' },
   adj: { label: 'Adjectifs / couleurs / émotions', color: '#0288D1', colorSoft: '#7CA8C0' },
-  social: { label: 'Mots sociaux / urgences', color: '#E91E63', colorSoft: '#BD899B' },
+  social: { label: 'Mots sociaux / urgences', color: '#A86386', colorSoft: '#B98AA0' },
 };
 
 // v10.24 : « ar » = la même darija en lettres arabes (celle que lit la voix arabe), « dr » = lettres
@@ -21,7 +21,7 @@ export const CATEGORIES = [
   { id: 'actions', fr: 'Actions', dr: 'Af3al', ar: 'الأفعال', color: '#2E7D32', colorSoft: '#6BB36E' },
   { id: 'personnes', fr: 'Personnes', dr: 'Nas', ar: 'الناس', color: '#FBC02D', colorSoft: '#C9B173' },
   { id: 'besoins', fr: 'Besoins', dr: 'Hajat', ar: 'الحاجات', color: '#8E24AA', colorSoft: '#B388BF' },
-  { id: 'emotions', fr: 'Émotions', dr: 'Ihsas', ar: 'الإحساسات', color: '#E91E63', colorSoft: '#BD899B' },
+  { id: 'emotions', fr: 'Émotions', dr: 'Ihsas', ar: 'الإحساسات', color: '#A86386', colorSoft: '#B98AA0' },
   { id: 'decrire', fr: 'Décrire', dr: 'Wsef', ar: 'التوصيف', color: '#1565C0', colorSoft: '#7C9CC0' },
   { id: 'lieux', fr: 'Lieux', dr: 'Blayes', ar: 'البلايص', color: '#00897B', colorSoft: '#74B4AE' },
 ];

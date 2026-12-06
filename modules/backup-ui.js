@@ -16,7 +16,7 @@ import { loadContext } from './aba.js';
 import { UPPERCASE_SETTING_KEY, applyUppercase } from './about.js';
 import { loadFriendsState } from './friends.js';
 import { assignPositions, relayout } from './grid-layout.js';
-import { LANGS, getLocalNumbers, htmlDirFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
+import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
 import { loadLevels } from './levels.js';
 import { loadMorphologyState } from './morphology.js';
 import { backupAgeDays, backupReminderElement } from './backup-reminder.js';
@@ -126,10 +126,9 @@ export function createBackupUi(app) {
   // la page entière en « de droite à gauche » : menus, grilles, bande de phrase. Aucun texte n'est
   // pivoté à la main, le navigateur s'en charge dès que <html dir="rtl"> est posé.
   function applyLangDir() {
-    const code = (langInfo(state.lang).tts || 'fr').split('-')[0];
-    document.documentElement.lang = code; // v10.5 (A21)
-    document.documentElement.dir = langInfo(state.lang).rtl ? 'rtl' : 'ltr'; // v10.22 (Lot 2)
-    // v10.61 (Lot 12, LI18n-02) : darija en lettres arabes = lecture de droite à gauche.
+    // v10.70 (lot design A) : la langue du document suit l'écriture affichée.
+    // En darija arabizi, on annonce « ar-Latn » et non « ar-MA ».
+    document.documentElement.lang = htmlLangFor(state.lang);
     document.documentElement.dir = htmlDirFor(state.lang);
   }
 
@@ -160,7 +159,7 @@ export function createBackupUi(app) {
       h('div', { class: 'row spread wrap' }, h('h3', {}, '🌍 Langue / اللغة / Language'), helpBtn),
       h('div', { class: 'lang-grid' }, LANGS.map((l) => h('div', { class: 'lang-choice-row' },
         h('button', {
-          type: 'button', class: `lang-choice${l.code === state.lang ? ' active' : ''}`, lang: l.tts, dir: l.rtl ? 'rtl' : 'auto',
+          type: 'button', class: `lang-choice${l.code === state.lang ? ' active' : ''}`, lang: htmlLangFor(l.code), dir: htmlDirFor(l.code),
           onclick: () => { close(); setLang(l.code); sayHello(l.code); },
         }, h('span', { class: 'emoji' }, l.flag), h('span', { class: 'lang-names' }, h('span', {}, l.name), l.sub ? h('small', { class: 'lang-sub' }, l.sub) : null)),
         h('button', {

@@ -518,8 +518,8 @@ export function choiceBoard({
         return;
       }
       erred = true;
-      // v9.9 : jamais de croix ni de son négatif. Petit mouvement doux, puis un halo d'indice sur la bonne réponse.
-      el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
+      // v10.70 (lot design A) : jamais de secousse ni de son négatif.
+      // Seul un halo fixe indique la bonne réponse ; le choix faux s'estompe.
       buttons.forEach((b) => { if (b.choice.correct) b.el.classList.add('hint'); else b.el.classList.add('faded'); });
     };
     return { el, choice };

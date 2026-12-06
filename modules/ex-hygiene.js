@@ -400,7 +400,7 @@ function hygieneReal(routine, ctx) {
   const stepBubbles = (seconds, done) => {
     let left = seconds;
     const count = h('strong', {}, String(left));
-    const fill = h('span', { class: 'bubble-fill', style: { animationDuration: `${seconds}s` } });
+    const fill = h('span', { class: 'bubble-fill', style: { animationDuration: `${seconds}s`, '--bubble-s': `${seconds}s` } });
     timer = setInterval(() => {
       if (!root.isConnected) { clearInterval(timer); return; }
       left -= 1;

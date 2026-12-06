@@ -81,6 +81,11 @@ function applyEyeTrackingStyles() {
         background: linear-gradient(90deg, #1F6F5C, #FFD54F);
         border-radius: 0 0 18px 18px; width: 0%;
       }
+      /* v10.70 (lot design A) : en mouvement réduit, l'anneau de regard reste lisible
+         (il indique le temps de fixation, ce n'est pas un décor). */
+      @media (prefers-reduced-motion: reduce) {
+        body .dwell-ring-bar { transition: width var(--dwell-ms, 1200ms) linear !important; }
+      }
       .eye-field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
       .eye-field select { width: 100%; max-width: 100%; box-sizing: border-box; font-size: 16px; }
       .eye-ios-help ol { margin: 6px 0 0; padding-left: 20px; }
@@ -119,6 +124,7 @@ function triggerDwellOnElement(el) {
   if (rect.width < 20 || rect.height < 20) return;
 
   const bar = h('div', { class: 'dwell-ring-bar' });
+  bar.style.setProperty('--dwell-ms', `${eyeCfg.dwellMs}ms`);
   bar.style.transition = `width ${eyeCfg.dwellMs}ms linear`;
   dwellRingEl = h('div', {
     class: 'dwell-ring-overlay',

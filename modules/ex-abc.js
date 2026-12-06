@@ -51,7 +51,7 @@ export const CONSEQUENCES = [
 
 export const FUNCTIONS_SEAT = [
   { id: 'S', code: 'S', label: 'Sensoriel / Automatique', color: '#7E57C2', tip: 'Régulation interne, stimulation ou fuite d’un inconfort sensoriel' },
-  { id: 'E', code: 'E', label: 'Échappement / Évitement', color: '#E65100', tip: 'Éviter ou arrêter une tâche, consigne ou transition difficile' },
+  { id: 'E', code: 'E', label: 'Échappement / Évitement', color: '#8F5A1B', tip: 'Éviter ou arrêter une tâche, consigne ou transition difficile' },
   { id: 'A', code: 'A', label: 'Attention', color: '#1565C0', tip: 'Obtenir une réaction, du réconfort ou de l’attention sociale' },
   { id: 'T', code: 'T', label: 'Tangible / Accès', color: '#2E7D32', tip: 'Obtenir un objet, aliment, jeu ou activité souhaitée' },
 ];
@@ -70,7 +70,7 @@ export const INTENSITIES = [
   { id: 1, label: '1 · Léger', color: '#8BC34A' },
   { id: 2, label: '2 · Modéré', color: '#FFB300' },
   { id: 3, label: '3 · Élevé', color: '#F4511E' },
-  { id: 4, label: '4 · Danger', color: '#B71C1C' },
+  { id: 4, label: '4 · Danger', color: '#6F4F6E' },
 ];
 
 const SLOTS = [
@@ -209,7 +209,7 @@ function abcTrendSvg(logs) {
     const bh = Math.round((c.n / maxN) * chartH);
     const y = padT + chartH - bh;
     return `<g>
-      <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="#E65100" fill-opacity="0.85"/>
+      <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="#8F5A1B" fill-opacity="0.85"/>
       ${c.n ? `<text x="${x + bw / 2}" y="${Math.max(11, y - 3)}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${c.n}</text>` : ''}
       <text x="${x + bw / 2}" y="${hgt - 6}" text-anchor="middle" font-size="10" fill="currentColor">${c.label}</text>
     </g>`;

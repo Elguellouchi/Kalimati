@@ -100,10 +100,12 @@ export function hourglass(seconds, onEnd) {
   let timeout = 0;
   const run = () => {
     clearTimeout(timeout);
-    fill.style.transition = 'none';
+    // La durée passe par une variable CSS : le mouvement réduit peut garder le sablier.
+    fill.style.setProperty('--hourglass-s', `${seconds}s`);
+    fill.classList.add('no-anim');
     fill.style.transform = 'scaleX(1)';
     void fill.offsetWidth;
-    fill.style.transition = `transform ${seconds}s linear`;
+    fill.classList.remove('no-anim');
     fill.style.transform = 'scaleX(0)';
     timeout = setTimeout(() => { if (onEnd) onEnd(); }, seconds * 1000);
   };

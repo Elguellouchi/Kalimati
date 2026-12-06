@@ -138,7 +138,9 @@ function cardElement(card, { small = false, lang = state.lang, className = '' } 
   const ariaLabel = `${main}${showTwin ? ` · ${twinText}` : ''}${card.hidden && state.parent ? ' (carte masquée)' : ''}`;
   const button = h('button', { type: 'button', class: `card${small ? ' small' : ''}${className ? ` ${className}` : ''}${card.hidden ? ' is-hidden' : ''}`, 'aria-label': ariaLabel },
     cardVisual(card), labelElement(main, lang),
-    showTwin ? h('span', { class: 'twin-label', dir: langInfo(other).rtl ? 'rtl' : 'ltr' }, twinText) : null,
+    // v10.70 (lot design A) : le sous-libellé jumeau peut être en arabe même quand
+    // langInfo(other).rtl est faux (darija arabizi). « auto » laisse le navigateur choisir.
+    showTwin ? h('span', { class: 'twin-label', dir: 'auto' }, twinText) : null,
     card.sub && !small ? h('span', { class: 'sub' }, card.sub) : null,
     card.video ? h('span', { class: 'badge video' }, '▶') : null);
   button.dataset.cardId = card.id;
