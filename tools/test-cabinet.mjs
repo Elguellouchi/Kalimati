@@ -160,7 +160,7 @@ has('sw.js', /\.\/modules\/followup-schema\.js/, 'sw.js doit précacher le sché
 has('style.css', /\.cab-patient/, 'le style du cabinet doit exister');
 has('style.css', /\.cabinet-print/, 'le style du bilan imprimé doit exister');
 
-for (const file of ['modules/cabinet.js', 'modules/followup.js', 'modules/followup-schema.js']) {
+for (const file of ['modules/cabinet.js', 'modules/followup.js', 'modules/followup-schema.js', 'modules/pro-cabinet.js']) {
   lacks(file, /\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon|\.supabase\.co/, `${file} ne doit jamais appeler le réseau`);
 }
 lacks('modules/followup.js', /profile\.(name|father|mother|sister|psy|city)/, 'aucun prénom ni ville du profil ne doit entrer dans la fiche');

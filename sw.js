@@ -39,6 +39,8 @@ const FILES = [
   './modules/clinique.js', './modules/clinic-i18n.js', './modules/clinic-i18n-dr.js',
   // v10.16 : espace thérapeute et fiches de suivi pseudonymisées (100 % locales)
   './modules/cabinet.js', './modules/followup.js', './modules/followup-schema.js',
+  // v10.68 : Lot Pro — comptes praticiens et super-admin (réseau seulement sur action explicite)
+  './modules/pro-auth.js', './modules/pro-backend.js', './modules/pro-cabinet.js', './modules/admin-dashboard.js',
   // v10.17 : mise à jour sans rechargement automatique
   './modules/app-update.js',
   './modules/lexique-core.js',

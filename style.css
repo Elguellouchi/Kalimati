@@ -1924,6 +1924,10 @@ body.uppercase .phrase-card {
 .cab-table th, .cab-table td { padding: 8px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
 .cab-table th { background: var(--soft); color: var(--brand); font-size: 12px; }
 .cab-table td small { display: block; }
+.pro-cloud { border: 1px solid var(--line); }
+.pro-cloud h3, .pro-cloud h4 { margin: 0 0 6px; }
+.pro-cloud .row.wrap { gap: 8px; }
+.cab-kpis.small strong { font-size: 15px; }
 .cab-privacy-note { font-size: 12px; }
 .cabinet-print h1 { font-size: 20px; }
 .cabinet-print table { width: 100%; border-collapse: collapse; margin: 8px 0; }

@@ -44,6 +44,10 @@ assert.match(sw, /const CACHE = TRIAL \? `kalimati-essai-\$\{CACHE_VERSION\}` : 
 assert.match(sw, /const AMAZIGH_VOICES = TRIAL \? 'kalimati-essai-amazigh-voices-' : 'kalimati-amazigh-voices-'/, 'sw.js doit isoler le préfixe des caches vocaux');
 assert.match(sw, /!TRIAL && .*essai/, 'le worker principal doit ignorer le chemin d’essai');
 assert.match(sw, /\.\/modules\/version\.js/, 'modules/version.js absent de la liste précachée de sw.js');
+// Lot Pro (v10.68) : les modules du backend praticien et du super-admin sont servis hors ligne.
+for (const file of ['pro-auth', 'pro-backend', 'pro-cabinet', 'admin-dashboard']) {
+  assert.match(sw, new RegExp(`\\./modules/${file}\\.js`), `modules/${file}.js absent de la liste précachée de sw.js`);
+}
 
 const admin = read('modules/admin-beta.js');
 assert.equal(/export const APP_VERSION = 'v/.test(admin), false, 'admin-beta.js doit importer APP_VERSION, pas le redéfinir');
