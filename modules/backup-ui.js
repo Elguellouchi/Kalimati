@@ -1,7 +1,7 @@
 // Fichier : modules/backup-ui.js
 // Rôle : panneau adulte — sauvegarde/restauration par fusion, mot de passe, choix de la langue.
 // Version : v10.62 (Lot 17) — assistant d'accueil lu depuis admin-files.js, catch journalisés.
-// Dépendances : backup.js, db.js, aba.js, languages.js, admin-beta.js, admin-files.js, dashboard.js, friends.js, grid-layout.js, error-log.js.
+// Dépendances : backup.js, db.js, aba.js, languages.js, admin-beta.js, admin-files.js (à la demande), dashboard.js, friends.js, grid-layout.js, error-log.js.
 // API exportée : createBackupUi.
 // État partagé : state.parent, state.cards, state.strip (via l'objet app).
 // Journal : LOG_TYPES.JS_RUNTIME, STORAGE_QUOTA. Tests : tools/test-backup-crypto.mjs.
@@ -14,7 +14,6 @@ import { flushUtteranceLogs } from './utterance-log.js';
 import { SPEECH_SETTING_KEY, setCloudSpeechAllowed, speak, unlockAudio } from '../speech.js';
 import { loadContext } from './aba.js';
 import { UPPERCASE_SETTING_KEY, applyUppercase } from './about.js';
-import { openSetupWizard } from './admin-files.js';
 import { loadFriendsState } from './friends.js';
 import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
@@ -250,16 +249,37 @@ export function createBackupUi(app) {
     }
     const wizardBtn = document.getElementById('wizard-btn');
     if (wizardBtn) {
-      wizardBtn.onclick = () => openSetupWizard({
-        onDone: async () => {
-          await loadContext();
-          state.lang = langInfo((await db.getSetting('lang')) || 'fr').code;
-          setActiveLang(state.lang);
-          state.cols = (await db.getSetting('cols')) || 4;
-          state.cards = await loadCards();
-          renderAll();
-        },
-      });
+      // v10.68 : l'assistant de configuration charge admin-files.js (~60 Ko avec admin-beta.js)
+      // seulement quand le parent l'ouvre. Le bouton garde sa taille (pas de saut) et dit qu'il prépare.
+      wizardBtn.onclick = async () => {
+        if (wizardBtn.getAttribute('aria-busy') === 'true') return;
+        const label = wizardBtn.textContent;
+        wizardBtn.disabled = true;
+        wizardBtn.setAttribute('aria-busy', 'true');
+        wizardBtn.textContent = '⏳ Préparation…';
+        try {
+          const { openSetupWizard } = await import('./admin-files.js');
+          if (!wizardBtn.isConnected) return;
+          await openSetupWizard({
+            onDone: async () => {
+              await loadContext();
+              state.lang = langInfo((await db.getSetting('lang')) || 'fr').code;
+              setActiveLang(state.lang);
+              state.cols = (await db.getSetting('cols')) || 4;
+              state.cards = await loadCards();
+              renderAll();
+            },
+          });
+        } catch {
+          logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: 'modules/backup-ui.js', sev: 'error' });
+        } finally {
+          if (wizardBtn.isConnected) {
+            wizardBtn.disabled = false;
+            wizardBtn.removeAttribute('aria-busy');
+            wizardBtn.textContent = label;
+          }
+        }
+      };
     }
     // v9.10 : sauvegarde en 2 temps. L'écran reste libre, le bouton montre où on en est, et un message dit clairement le résultat.
     let backupFile = null;

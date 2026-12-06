@@ -38,7 +38,7 @@ import { loadFriendsState, friendCompanionBanner, unlockFriendSticker } from './
 import { loadMorphologyState, inflectStrip, getTense, setTense } from './modules/morphology.js';
 import { loadEyeTracking } from './modules/eye-and-packs.js';
 import { initCloudSyncFromUrlAndAuto, captureMagicKeyFromUrl } from './modules/cloud-sync.js';
-import { checkUrlInvite, openSetupWizard } from './modules/admin-files.js';
+import { checkInviteEntry } from './modules/invite-boot.js';
 import { APP_VERSION } from './modules/version.js';
 import { initGlobalErrorLogger, LOG_TYPES, logDiagnostic, recordRejectedTap, setDiagnosticForbiddenNames } from './modules/error-log.js';
 import { isFallbackMode, enableFallbackMode, getFallbackCards } from './modules/db-fallback.js';
@@ -577,7 +577,7 @@ async function handleUrlEntry() {
   } else if (!isFallbackMode()) {
     // L1-07 : en mode secours, la base ne répond pas : on n'ouvre pas l'assistant d'invitation
     // (il lirait la base) et l'écran de secours reste affiché.
-    await checkUrlInvite({
+    await checkInviteEntry({
       onConfigured: async () => {
         await loadContext();
         state.lang = langInfo((await db.getSetting('lang')) || 'fr').code;

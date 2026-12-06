@@ -2,7 +2,7 @@ import { readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CATEGORIES, defaultCards } from '../data.js';
-import { importLexique, parseCsv, renderLexiqueBundle } from '../modules/lexique-core.js';
+import { importLexique, parseCsv, renderLexiqueBundle } from '../modules/lexique-import.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const defaults = {
