@@ -273,6 +273,8 @@ function renderView() {
   const view = $('#view');
   nav.leave();
   renderMorphSlot();
+  // Lot I (P01) : sur l'accueil parent, la barre de phrase s'efface. Elle revient ailleurs.
+  document.body.classList.toggle('screen-home', state.space === 'home');
   if (state.space !== 'clinique' && closeClinicRef) closeClinicRef();
   if (state.space === 'home') { view.replaceChildren(homeScreen()); return; }
   if (state.space === 'clinique') {
@@ -346,21 +348,16 @@ function renderAll() {
 async function renderToiletCount() {
   // L1-07 : en mode secours, on n'interroge pas une base qui ne répond pas.
   const count = isFallbackMode() ? 0 : (await todayTrials('X.1')).filter((t) => t.result === 'plus').length;
-  $('#toilet-count').textContent = state.parent ? `${count}/4` : '';
+  // Lot I (E01) : la pilule montre « Toilettes 0/4 » pour l'enfant comme pour l'adulte.
+  $('#toilet-count').textContent = `${count}/4`;
   // v10.24 : l'étiquette était écrite en dur « Toilettes / Bit lma » : elle ne suivait jamais la langue.
   // Elle prend maintenant le mot de la carte dans la langue choisie — en darija, en lettres arabes.
   const card = state.cards.find((c) => c.id === TOILET_CARD_ID);
   const word = card ? label(card) : ui('toiletTime', state.lang);
   const span = $('#toilet span');
-  if (span && card) {
-    // En français, le mot darija reste en dessous : c'est ce que l'adulte apprend avec l'enfant.
-    const lines = [card.fr, label(card, 'dr')].filter((t) => t && String(t).trim());
-    const shown = state.lang === 'fr' ? lines : [word];
-    span.replaceChildren(...shown.flatMap((t, i) => (i ? [document.createElement('br'), document.createTextNode(t)] : [document.createTextNode(t)])));
-  } else if (span) {
-    span.textContent = word;
-  }
-  $('#toilet').setAttribute('aria-label', word);
+  // Lot I (E01) : une seule ligne, comme la maquette. Le mot darija n'est plus empilé dessous.
+  if (span) span.textContent = word;
+  $('#toilet').setAttribute('aria-label', `${word}, ${count} sur 4`);
 }
 
 function setupToilet() {

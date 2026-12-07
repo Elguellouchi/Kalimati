@@ -37,7 +37,10 @@
       <span class="measure-timer-dot" aria-hidden="true"></span>
     </div>
     <div class="util-rail" role="group" aria-label="Outils">
-      <button type="button" id="toilet" class="toilet util" aria-label="Toilettes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></svg><span class="util-label">Toilettes</span><b id="toilet-count" class="count"></b></button>
+      <button type="button" id="pb-toggle" class="pb-head parent-pill" aria-expanded="false" aria-controls="parent-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 7.4-2.1"/></svg><span class="pb-title">Réglages parent</span><span id="trial-badge" class="trial-badge">Version d’essai</span>
+      </button>
+      <button type="button" id="toilet" class="toilet util" aria-label="Toilettes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 5h9v6H6z"/><path d="M6 11h11a3 3 0 0 1 0 6h-1l-1 4H7l-1-4H5"/><path d="M15 5h2v4h-2"/></svg><span class="util-label">Toilettes</span><b id="toilet-count" class="count"></b></button>
       <button type="button" id="calm" class="calm-btn util" aria-label="Coin calme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span class="util-label">Calme</span></button>
       <button type="button" id="lock" class="lock util round" aria-pressed="false" aria-label="Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
       <span id="net-pill" class="util net-pill" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="2" x2="22" y1="2" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 12.55a11 11 0 0 1 5.24-2.36"/></svg><span class="util-label">Hors-ligne · tout fonctionne</span></span>
@@ -48,10 +51,27 @@
 
   <div id="reminder" class="reminder" role="status" aria-live="polite" hidden></div>
 
+  <!-- Lot I (X01) : pas d'Internet, mais tout fonctionne. Information douce, jamais une alerte. -->
+  <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12a10 10 0 0 1 13 0"/><path d="M9 15.5a5 5 0 0 1 6 0"/><path d="M12 19h.01"/><path d="M3 3l18 18"/></svg>
+    <span>Pas d’Internet. Tout marche quand même : cartes, voix, jeux.</span>
+  </div>
+
+  <!-- Lot I (X07) : une nouvelle version est prête. Le parent choisit le moment. -->
+  <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg>
+    <div class="update-text">
+      <strong>Nouvelle version prête</strong>
+      <span>Vos cartes et vos voix sont gardées.</span>
+    </div>
+    <div class="update-actions">
+      <button type="button" id="update-later" class="btn ghost tiny">Plus tard</button>
+      <button type="button" id="update-now" class="btn primary tiny">Redémarrer maintenant</button>
+    </div>
+    <p class="update-note">Sans action, la mise à jour s’applique quand l’application passe en arrière-plan.</p>
+  </div>
+
   <section id="parent-bar" class="parent-bar" aria-label="Réglages du parent">
-    <button type="button" id="pb-toggle" class="pb-head" aria-expanded="false" aria-controls="parent-bar">
-      <span class="pb-title">⚙️ Réglages parent</span><span id="trial-badge" class="trial-badge">Version d’essai</span><span class="pb-chevron" aria-hidden="true">▾</span>
-    </button>
     <div class="seg">
       <button type="button" data-lang-choice="fr">Français</button>
       <button type="button" data-lang-choice="dr">Darija</button>

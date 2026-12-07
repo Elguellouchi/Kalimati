@@ -366,8 +366,9 @@ export function createViews(app) {
       return h('div', { class: 'print-grid-box' }, button, secondLabel);
     };
     // Tous les réglages adultes sont repliés derrière un seul bouton, pour laisser la place aux mots.
+    // Lot I (I2) : une ligne discrète, sans emoji, sous les images.
     const adultTools = h('details', { class: 'talk-adult', open: state.parent || state.modeling ? true : null },
-      h('summary', {}, '🧑‍🏫 Outils adulte'),
+      h('summary', {}, 'Options adultes'),
       // v10.35 (pépite « Boussole pour l'aidant ») : un conseil par jour, sans lire les phrases de l'enfant.
       h('p', { class: 'caregiver-tip' }, h('strong', {}, '💡 Conseil du jour : '), tipOfDay(new Date(), { hasPlaceBoards: state.placeBoards.length > 0, hasScenes: state.scenes.length > 0 })),
       modelToggle, modelLine,
@@ -505,11 +506,16 @@ export function createViews(app) {
 
   function renderSpaces() {
     // Lot 8 (L8-02) : en mode étude, la barre ne garde que Parler, Ma journée et Émotions (et les passages).
-    $('#spaces').replaceChildren(...SPACES.filter(([id]) => spaceVisibleInStudy(id)).map(([id, emoji, text, icon]) => h('button', {
-      type: 'button', class: `space-btn${state.space === id ? ' active' : ''}`, 'aria-current': state.space === id ? 'page' : null,
-      'aria-label': ui(id, state.lang) || text, title: ui(id, state.lang) || text,
-      onclick: () => openSpace(id),
-    }, h('span', { class: 'space-icon', 'aria-hidden': 'true' }, appIcon(icon)), h('span', { class: 'space-text' }, ui(id, state.lang) || text), id === 'progress' && !state.parent ? h('span', { class: 'mini-lock', 'aria-hidden': 'true' }, '🔒') : null)));
+    // Lot I (E01/E16) : icône au trait, nom dessous, petit cadenas au trait sur Progrès.
+    $('#spaces').replaceChildren(...SPACES.filter(([id]) => spaceVisibleInStudy(id)).map(([id, emoji, text, icon]) => {
+      const button = h('button', {
+        type: 'button', class: `space-btn${state.space === id ? ' active' : ''}`, 'aria-current': state.space === id ? 'page' : null,
+        'aria-label': ui(id, state.lang) || text, title: ui(id, state.lang) || text,
+        onclick: () => openSpace(id),
+      }, h('span', { class: 'space-icon', 'aria-hidden': 'true' }, appIcon(icon)), h('span', { class: 'space-text' }, ui(id, state.lang) || text), id === 'progress' && !state.parent ? h('span', { class: 'mini-lock', 'aria-hidden': 'true' }, appIcon('lock')) : null);
+      button.dataset.space = id;
+      return button;
+    }));
   }
 
   function openSpace(id) {

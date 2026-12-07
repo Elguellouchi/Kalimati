@@ -18,6 +18,7 @@ import { APP_VERSION } from './version.js';
 import { isStudyMode, tileVisibleInStudy } from './study-mode.js';
 import { amazighAutoStep, amazighVoiceStatus, autoInstallAmazighVoicePack, retryAmazighVoicePack } from './voice-packs.js';
 import { firstName } from './aba.js';
+import { appIcon } from './ui-icons.js';
 import { homeNowCard } from './home-now.js';
 
 export function createHomeViews(app, deps) {
@@ -38,7 +39,7 @@ export function createHomeViews(app, deps) {
   function parentModeBanner() {
     if (!state.parent) return null;
     return h('p', { class: 'parent-mode-banner', role: 'status' },
-      h('span', { class: 'parent-mode-banner-icon', 'aria-hidden': 'true' }, '🔓'),
+      h('span', { class: 'parent-mode-banner-icon', 'aria-hidden': 'true' }, appIcon('unlock', 17)),
       h('span', {}, 'Mode parent ouvert · l’enfant peut voir cet écran'));
   }
 

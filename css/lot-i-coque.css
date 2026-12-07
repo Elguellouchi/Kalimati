@@ -31,13 +31,17 @@
   background: var(--surface);
   border: 1.5px solid var(--line);
   border-radius: 22px;
-  padding: 8px;
+  padding: 8px 10px;
   box-shadow: 0 1px 2px rgb(47 42 37 / .06);
 }
 
+/* Le vieux balisage mobile donnait `display: contents` à #strip : la carte de phrase
+   se cassait en morceaux. On rétablit une seule ligne, du plus grand au plus petit écran. */
+:root .top > .strip,
 .strip {
   min-width: 0;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
   min-height: 50px;
@@ -46,15 +50,23 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
+:root .top #strip-cards,
 .strip-cards {
+  order: 0;
   flex: 1 1 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -69,14 +81,15 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 4px;
+  inset-inline-end: 8px;
   display: flex;
   align-items: center;
-  max-width: 100%;
   color: var(--muted);
   font-size: 13.5px;
   line-height: 1.25;
 }
 
+:root .top .strip-cards .card.small,
 .strip-cards button.card {
   flex: none;
   width: 46px;
@@ -94,85 +107,128 @@
   box-shadow: none;
 }
 
+:root .top .strip-cards .card.small > .visual,
 .strip-cards button.card .visual { width: 26px; height: 26px; --vs: 26px; }
+:root .top .strip-cards .card.small .label,
 .strip-cards button.card .label { font-size: 9px; line-height: 1.1; }
 .strip-cards button.card .sub { display: none; }
 
+/* Les trois boutons de la carte : rond, 44 px, un seul vert plein. */
+:root .top :is(#btn-play, #btn-back, #btn-lang, #btn-twin, #btn-clear),
 .strip-btn {
+  order: 0;
   flex: none;
   width: 44px;
-  height: 44px;
   min-width: 44px;
+  height: 44px;
   min-height: 44px;
   padding: 0;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
   background: var(--surface);
-  color: var(--text);
+  color: var(--brand);
   font-size: 14px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 1px 2px rgb(47 42 37 / .06);
 }
 
 .strip-btn svg { width: 20px; height: 20px; }
 
+/* Bouton « Dire la phrase » : le seul aplat vert de l'écran. */
+:root .top #btn-play,
 .strip-btn.play {
-  width: 46px;
-  height: 46px;
-  min-width: 46px;
-  min-height: 46px;
-  border-radius: 14px;
+  width: 52px;
+  min-width: 52px;
+  height: 52px;
+  min-height: 52px;
+  border-radius: 50%;
   background: var(--brand);
   border-color: var(--brand);
-  color: var(--surface);
+  color: #fff;
+  font-size: 0;
+  box-shadow: 0 2px 6px rgb(31 111 92 / .28);
 }
 
+.strip-btn.play svg { width: 22px; height: 22px; }
+.strip-btn.play svg polygon { fill: currentColor; stroke: currentColor; stroke-width: .5; }
+
+/* Effacer le dernier mot : discret quand la phrase est vide, dessiné quand elle a des mots. */
+:root .top #btn-back,
+.strip-btn.undo { color: var(--muted); }
+.strip:not(.empty) #btn-back { color: var(--brand); }
+
+/* Langue : une pastille carrée à bord vert, lisible même de loin. */
+:root .top #btn-lang,
+:root .top #btn-twin,
 .strip-btn.lang {
-  width: 44px;
+  width: auto;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 10px;
   border-radius: 14px;
-  border-color: var(--brand);
-  color: var(--brand-dark);
+  border: 1.5px solid var(--brand);
+  color: var(--brand);
   background: var(--surface);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .02em;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .01em;
 }
 
-/* « Effacer » : le ✕ reste l'identifiant #btn-clear, le mot est écrit à côté. */
+/* « Effacer » : le ✕ reste l'identifiant #btn-clear, le mot est écrit à côté.
+   Il n'apparaît que quand il y a quelque chose à effacer. */
+:root .top #btn-clear,
 .strip-btn.clear {
   width: auto;
   min-width: 44px;
+  height: 44px;
   padding: 0 10px;
+  border-radius: 999px;
   gap: 6px;
-  font-size: 12px;
+  color: var(--text);
+  font-size: 13px;
   font-weight: 600;
 }
 
-.strip.empty .strip-btn.clear { display: none; }
+.strip.empty .strip-btn.clear,
+.strip.empty #btn-clear { display: none; }
+
+/* La maquette garde le bouton « Dire » vert même quand la phrase est vide.
+   Il reste inactif au toucher, mais sa couleur ne s'éteint pas. La règle de style.css
+   est plus spécifique : on reprend l'identifiant pour qu'elle ne l'emporte pas. */
+#strip.empty #btn-play { opacity: 1; }
 
 .strip-btn.clear .clear-label { white-space: nowrap; }
 
-/* ---------- 3. Rangée d'outils de l'enfant : pilules ---------- */
+/* Un bouton `hidden` doit vraiment disparaître : `display: inline-flex` l'emportait. */
+#strip [hidden],
+#spaces [hidden],
+.util-rail [hidden],
+#offline-banner[hidden],
+#update-banner[hidden] { display: none !important; }
+
+/* ---------- 3. Rangée d'outils : des pilules à la taille de leur contenu ---------- */
 .util-rail {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 0;
-  min-height: 38px;
+  min-height: 44px;
 }
 
 .util {
   flex: none;
-  height: 38px;
-  min-height: 38px;
+  width: auto;
+  height: 44px;
+  min-height: 44px;
   padding: 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
@@ -180,53 +236,75 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
-  box-shadow: none;
-  border-top-width: 1.5px;
-  border-top-style: solid;
+  box-shadow: 0 1px 2px rgb(47 42 37 / .06);
 }
 
-.util svg { width: 18px; height: 18px; }
+.util svg { width: 17px; height: 17px; color: var(--brand); }
 
 .util .util-label { white-space: nowrap; }
-.util .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; font-weight: 600; }
+.util .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; font-weight: 700; }
 
 .util.round {
-  width: 38px;
-  min-width: 38px;
+  width: 44px;
+  min-width: 44px;
   padding: 0;
 }
 
 /* Les anciens gros boutons 🚽 / 🌈 / 🔒 deviennent des pilules discrètes. */
-.top .toilet,
-.top .calm-btn,
-.top .lock {
+:root .top #toilet,
+:root .top #calm,
+:root .top .calm-btn,
+:root .top #lock {
+  order: 0;
+  position: static;
+  flex: none;
+  width: auto;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   border-radius: 999px;
   border: 1.5px solid var(--line) !important;
   background: var(--surface) !important;
-  box-shadow: none;
+  box-shadow: 0 1px 2px rgb(47 42 37 / .06);
   font-size: 13px;
   overflow: visible;
   touch-action: auto;
 }
 
-.top .toilet { width: auto; padding: 0 12px; display: inline-flex; gap: 6px; align-items: center; }
-.top .toilet span { margin: 0; font-size: 13px; font-weight: 600; text-align: start; max-height: 1.25em; overflow: hidden; }
-.top .toilet b { position: static; font-size: 12px; color: var(--muted); }
-.top .toilet svg,
-.top .calm-btn svg,
-.top .lock svg { width: 18px; height: 18px; flex: none; }
-.top .calm-btn { width: auto; padding: 0 12px; flex-direction: row; gap: 6px; }
-.top .calm-btn span { margin: 0; font-size: 13px; font-weight: 600; }
-.top .lock { width: 38px; min-width: 38px; padding: 0; border-radius: 999px; }
-.top .lock .ui-icon { margin: 0; }
+:root .top #toilet span,
+:root .top #calm span,
+:root .top .calm-btn span {
+  display: inline;
+  margin: 0;
+  max-height: none;
+  overflow: visible;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: start;
+}
+
+:root .top #toilet b { position: static; margin: 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+:root .top #toilet svg,
+:root .top #calm svg,
+:root .top .calm-btn svg,
+:root .top #lock svg { width: 17px; height: 17px; flex: none; }
+:root .top #lock { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+:root .top #lock .ui-icon { margin: 0; }
 
 .measure-timer { order: -1; }
 
 /* ---------- 4. Barre du bas : six espaces, icônes au trait, espace actif vert tendre ---------- */
 #spaces {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 2px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(44px, 1fr);
+  gap: 8px;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   min-height: 74px;
   background: var(--surface);
@@ -234,15 +312,16 @@
 }
 
 #spaces .space-btn {
+  position: relative;
   min-height: 56px;
   padding: 4px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: transparent;
   color: var(--muted);
   font-size: 10.5px;
@@ -264,16 +343,22 @@
   box-shadow: none;
 }
 
+#spaces .space-btn[aria-current="page"] svg { stroke-width: 2.2; }
+
+/* Le petit cadenas de Progrès : un trait, jamais un emoji. */
 #spaces .space-btn .mini-lock {
   position: absolute;
-  inset-block-start: 2px;
-  inset-inline-end: 6px;
-  font-size: 9px;
-  opacity: .7;
+  inset-block-start: 4px;
+  inset-inline-end: 10px;
+  display: inline-flex;
+  color: #A9761E;
+  opacity: .9;
 }
 
-/* Quatre boutons en mode étude (E16) : la grille se resserre sans jamais passer sous 44 px. */
-body.study #spaces { grid-template-columns: repeat(4, 1fr); }
+#spaces .space-btn .mini-lock svg { width: 9px; height: 9px; stroke-width: 2.4; }
+
+/* Quatre boutons en mode étude (E16) : Progrès est un passage adulte, hors de la barre. */
+body.study #spaces .space-btn[data-space="progress"] { display: none; }
 
 /* ---------- 5. Réglages d'affichage : « Texte plus grand » et « Mouvement réduit » ---------- */
 html.large-text { font-size: 112.5%; }
@@ -393,10 +478,13 @@ html.motion-reduced *::after {
 /* ---------- 8. Pilule hors-ligne (X01) : information, jamais alerte ---------- */
 .net-pill {
   background: var(--amber-fill, #FBF0D9) !important;
-  border-color: #E8CE93 !important;
-  color: #573F0B !important;
-  font-size: 12px;
+  border-color: #D8B77C !important;
+  color: var(--amber-ink, #5A3E0A) !important;
+  font-size: 12.5px;
+  font-weight: 700;
 }
+
+.net-pill svg { color: currentColor; }
 
 /* ---------- 9. Panneau parent : une barre de pilules, pas une grande plaque ---------- */
 body #parent-bar {
@@ -405,27 +493,252 @@ body #parent-bar {
   align-items: center;
 }
 
-body #parent-bar .pb-head {
+/* « Réglages parent » : une pilule prune, au même niveau que « Sauvegarde ». */
+body #pb-toggle.parent-pill {
+  display: none;
+  flex: none;
   width: auto;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 12px;
+  gap: 7px;
+  justify-content: flex-start;
+  border: 1.5px solid var(--plum);
   border-radius: 999px;
-  border: 1.5px solid var(--line);
   background: var(--surface);
+  color: var(--plum);
   font-size: 13px;
   font-weight: 600;
-  justify-content: flex-start;
-  gap: 8px;
+  box-shadow: 0 1px 2px rgb(47 42 37 / .06);
 }
 
-body #parent-bar .pb-head .pb-title { font-size: 13px; }
+body.parent #pb-toggle.parent-pill { display: inline-flex; }
+
+body #pb-toggle.parent-pill[aria-expanded="true"] {
+  background: var(--plum-fill);
+  color: var(--plum-ink);
+}
+
+body #pb-toggle.parent-pill .pb-title { font-size: 13px; color: inherit; }
+body #pb-toggle.parent-pill svg { width: 17px; height: 17px; flex: none; }
+body #pb-toggle.parent-pill .trial-badge { font-size: 11px; min-height: 22px; padding: 1px 8px; }
 
 /* Le détail des réglages s'ouvre sous la barre, sur toute la largeur. */
 body #parent-bar .hub-section,
 body #parent-bar .hub-body { flex: 1 1 100%; }
 
-body:not(.parent) #backup-pill,
-body:not(.parent) #net-pill { display: none; }
+body:not(.parent) #backup-pill { display: none; }
+
+/* E01 montre la barre de phrase sur l'accueil enfant ; P01 la cache sur l'accueil parent. */
+body.parent.screen-home .phrase { display: none; }
+
+/* Bandeau « Mode parent ouvert » (P01) : ambre doux, une seule ligne. */
+body .parent-mode-banner {
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body .parent-mode-banner-icon { display: inline-flex; }
+body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
+
+/* ---------- 11. Bandeaux X01 et X07, sous la coque ---------- */
+.offline-banner,
+.update-banner {
+  margin: 0 12px 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.offline-banner {
+  background: #E4EEF6;
+  color: #2E4A63;
+  border: 1px solid #C6D8E6;
+}
+
+.offline-banner svg,
+.update-banner > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.update-banner {
+  flex-wrap: wrap;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  border: 1px solid #C7E2D7;
+}
+
+.update-banner .update-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.update-banner .update-text strong { font-size: 14px; font-weight: 700; }
+.update-banner .update-text span { color: var(--text); }
+
+.update-banner .update-actions {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.update-banner .update-actions .btn { flex: 1 1 0; min-height: 44px; justify-content: center; }
+
+.update-banner .update-note {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
+  text-align: center;
+}
+
+:root[data-theme="doux"] .update-banner {
+  background: var(--brand-soft);
+  border-color: #C7E2D7;
+}
+
+/* ---------- 12. Sens de lecture : rien n'est codé en dur à gauche ---------- */
+[dir="rtl"] .strip,
+[dir="rtl"] .util-rail,
+[dir="rtl"] .update-banner,
+[dir="rtl"] .offline-banner { direction: rtl; }
+
+/* ---------- 13. Téléphone : on annule la mise en page mobile de style.css ---------- */
+@media (max-width: 600px) {
+  :root .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px 12px 4px;
+    align-items: stretch;
+  }
+
+  :root .top::after { content: none; display: none; }
+
+  :root .top > .strip { display: flex; }
+
+  :root .top #strip-cards {
+    order: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    gap: 8px;
+  }
+
+  /* La règle mobile de style.css réduisait la zone vide à zéro : l'invite disparaissait.
+     On lui rend la largeur de la carte et une hauteur lisible. */
+  :root .top .strip.empty #strip-cards {
+    flex-basis: auto;
+    min-height: 44px;
+  }
+  :root .top .strip.empty #strip-cards::before { font-size: 14px; }
+
+  :root .top .strip-cards .card.small {
+    width: 46px;
+    height: 52px;
+    padding: 2px;
+    border-width: 1.5px;
+    border-radius: 12px;
+  }
+
+  :root .top .strip-cards .card.small > .visual { --vs: 26px; }
+  :root .top .strip-cards .card.small .label { font-size: 9px; }
+
+  :root .top #btn-play {
+    order: 0;
+    flex: none;
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
+    min-height: 52px;
+    font-size: 0;
+    border-radius: 50%;
+  }
+
+  :root .top :is(#btn-back, #btn-clear, #btn-lang, #btn-twin) {
+    order: 0;
+    flex: none;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    position: static;
+    border-radius: 50%;
+    box-shadow: none;
+  }
+
+  :root .top :is(#btn-lang, #btn-twin) {
+    width: auto;
+    min-width: 48px;
+    border-radius: 14px;
+    border: 1.5px solid var(--brand);
+    background: var(--surface);
+    color: var(--brand);
+  }
+
+  :root .top #btn-clear {
+    width: auto;
+    min-width: 44px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  :root[data-theme] .top :is(#btn-back, #btn-clear) {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+
+  :root[data-theme] .top :is(#btn-lang, #btn-twin) {
+    background: var(--surface);
+    color: var(--brand);
+    border: 1.5px solid var(--brand);
+  }
+
+  :root .top #btn-back { color: var(--muted); }
+  .strip:not(.empty) #btn-back { color: var(--brand); }
+
+  :root .top #toilet,
+  :root .top #calm,
+  :root .top .calm-btn,
+  :root .top #lock {
+    order: 0;
+    position: static;
+    flex: none;
+    width: auto;
+    height: 44px;
+    min-height: 44px;
+    border-width: 1.5px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+
+  :root .top #toilet { width: auto; }
+  :root .top #toilet span { font-size: 13px; line-height: 1; margin: 0; }
+  :root .top #calm,
+  :root .top .calm-btn { display: inline-flex; flex-direction: row; }
+  :root .top #calm span,
+  :root .top .calm-btn span { display: inline; }
+  :root .top #lock { width: 44px; min-width: 44px; padding: 0; }
+}
 
 /* ---------- 10. X10 : le thème Doux en sombre ---------- */
 @media (prefers-color-scheme: dark) {
@@ -465,3 +778,27 @@ body:not(.parent) #net-pill { display: none; }
   :root[data-theme="doux"] .theme-tile.tile-simple .theme-swatch { background: #F2EEE6; }
   :root[data-theme="doux"] .theme-tile.tile-papier .theme-swatch { background: #1B1A17; }
 }
+
+/* ---------- 14. Vue enfant de Parler : plus de rangées d'emoji au-dessus des images ----------
+   Les rangées « Je veux / Aide-moi / Encore » et « Hier / Maintenant / Après » restent
+   dans le code (elles servent sur grand écran et aux tests), mais elles ne s'affichent
+   plus sur le téléphone de l'enfant : les mêmes mots sont déjà dans la grille. */
+@media (max-width: 600px) {
+  .talk .talk-start,
+  .talk .ask-pills { display: none; }
+}
+
+/* « Options adultes » : une ligne discrète, pas un gros bouton. */
+.talk > .talk-adult { margin: 8px 2px 6px; }
+.talk > .talk-adult > summary,
+.talk > .talk-adult:not([open]) > summary {
+  min-height: 44px;
+  padding: 4px 2px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  list-style: none;
+}
+.talk > .talk-adult > summary::-webkit-details-marker { display: none; }
