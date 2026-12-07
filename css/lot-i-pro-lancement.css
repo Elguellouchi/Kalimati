@@ -1,3 +1,211 @@
 /* css/lot-i-pro-lancement.css — Lot I (v10.79) : feuille de la zone « pro-lancement ».
    Écrite par l’agent de la zone, chargée après style.css et css/lot-i-coque.css.
-   Elle ne contient que des règles visuelles : aucune donnée, aucun identifiant de test supprimé. */
+   Elle ne contient que des règles visuelles : aucune donnée, aucun identifiant de test supprimé.
+   Vocabulaire « pro- » : composants du système « Papier & Jardin » (jetons de style.css). */
+
+/* ---------- En-tête d’écran (titre + sous-titre + actions rondes) ---------- */
+.pro-head { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 12px; }
+.pro-head .pro-titles { flex: 1; min-width: 0; }
+.pro-head h2 { margin: 0; font-size: 22px; line-height: 1.18; font-weight: 800; color: var(--text); }
+.pro-head .pro-sub { margin: 3px 0 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.pro-head-actions { display: flex; gap: 6px; flex: none; }
+.pro-round { width: 38px; height: 38px; flex: none; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); display: grid; place-items: center; padding: 0; box-shadow: var(--shadow-1); }
+.pro-round svg { width: 18px; height: 18px; }
+.pro-round:active { transform: scale(.96); }
+
+/* ---------- Cartes ---------- */
+.pro-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-1); padding: 16px; }
+.pro-card + .pro-card, .pro-card + .pro-banner, .pro-banner + .pro-card, .pro-card + .pro-section, .pro-section + .pro-card { margin-top: 12px; }
+.pro-card--tight { padding: 12px; }
+.pro-card--center { text-align: center; }
+.pro-card--guard { border: 1.5px solid var(--brand); background: var(--brand-soft); box-shadow: none; }
+.pro-card--soft { background: var(--surface-low); }
+.pro-card h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800; }
+.pro-card h4 { margin: 0; font-size: 15px; font-weight: 800; }
+.pro-card > .note { margin: 6px 0 0; }
+
+/* ---------- Pastilles ---------- */
+.pro-chip { display: inline-flex; align-items: center; gap: 5px; border-radius: var(--radius-pill); padding: 5px 10px; font-size: 12px; font-weight: 800; line-height: 1.2; white-space: nowrap; background: var(--surface-mid); color: var(--text); }
+.pro-chip svg { width: 13px; height: 13px; flex: none; }
+.pro-chip--done { background: var(--success-fill); color: var(--success-ink); }
+.pro-chip--progress { background: var(--amber-fill); color: var(--amber-ink); }
+.pro-chip--todo { background: var(--surface-mid); color: var(--text); }
+.pro-chip--info { background: var(--info-fill); color: var(--info-ink); }
+.pro-chip--warn { background: var(--peach-fill); color: var(--peach-ink); }
+.pro-chip--ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+
+/* ---------- Bandeaux ---------- */
+.pro-banner { display: flex; align-items: flex-start; gap: 8px; border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; line-height: 1.4; }
+.pro-banner svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.pro-banner--info { background: var(--info-fill); color: var(--info-ink); }
+.pro-banner--warn { background: var(--amber-fill); color: var(--amber-ink); }
+.pro-banner--soft { background: var(--peach-fill); color: var(--peach-ink); }
+.pro-banner--ok { background: var(--success-fill); color: var(--success-ink); }
+
+/* ---------- Boutons ---------- */
+.pro-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 18px; border-radius: 16px; border: 1px solid transparent; font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; }
+.pro-btn svg { width: 18px; height: 18px; flex: none; }
+.pro-btn--primary { background: var(--brand); color: var(--text-on-brand); box-shadow: var(--shadow-2); }
+.pro-btn--primary:active { background: var(--brand-dark); transform: scale(.99); }
+.pro-btn--ghost { background: var(--surface); border-color: var(--line-strong); color: var(--text); box-shadow: none; }
+.pro-btn--quiet { background: transparent; border-color: transparent; color: var(--muted); box-shadow: none; min-height: 44px; font-weight: 700; }
+.pro-btn--sm { min-height: 40px; font-size: 14px; padding: 0 14px; width: auto; }
+.pro-btn[disabled], .pro-btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+/* ---------- Mesure (barre de progression) ---------- */
+.pro-meter { height: 8px; border-radius: var(--radius-pill); background: var(--surface-mid); overflow: hidden; }
+.pro-meter > i { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+
+/* ---------- Interrupteur ---------- */
+.pro-switch-row { display: flex; align-items: center; gap: 12px; }
+.pro-switch-row .pro-switch-text { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.pro-switch-row .pro-switch-note { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.pro-switch { appearance: none; -webkit-appearance: none; position: relative; width: 48px; height: 28px; flex: none; margin: 0; border-radius: var(--radius-pill); background: var(--surface-high); border: 1px solid var(--line-strong); cursor: pointer; }
+.pro-switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-1); transition: inset-inline-start var(--motion) var(--ease-calm); }
+.pro-switch:checked { background: var(--brand); border-color: var(--brand); }
+.pro-switch:checked::after { inset-inline-start: 23px; }
+.pro-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Petits titres de section ---------- */
+.pro-section { margin: 18px 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Listes ---------- */
+.pro-list { display: flex; flex-direction: column; gap: 8px; }
+.pro-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); text-align: start; }
+.pro-row .pro-lead { flex: none; display: grid; place-items: center; width: 58px; height: 38px; border-radius: 12px; font-size: 13px; font-weight: 800; background: var(--surface-mid); color: var(--text); letter-spacing: .02em; }
+.pro-row .pro-row-main { flex: 1; min-width: 0; }
+.pro-row b { display: block; font-size: 13.5px; font-weight: 800; color: var(--text); }
+.pro-row small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.pro-row .pro-row-side { flex: none; display: flex; align-items: center; gap: 6px; }
+.pro-row--static { cursor: default; }
+
+/* ---------- Champs ---------- */
+.pro-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pro-field input, .pro-field select { min-height: 46px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 0 12px; font-family: inherit; }
+.pro-field .pro-field-help { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+
+/* ---------- Recherche ---------- */
+.pro-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 46px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); }
+.pro-search svg { width: 17px; height: 17px; flex: none; }
+.pro-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font-size: 15px; font-family: inherit; min-height: 44px; }
+
+/* ---------- Grilles ---------- */
+.pro-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pro-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+/* ---------- Divers ---------- */
+.pro-stack { display: flex; flex-direction: column; gap: 8px; }
+.pro-rowline { display: flex; align-items: center; gap: 10px; }
+.pro-rowline .pro-grow { flex: 1; min-width: 0; }
+.pro-note { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 0; }
+.pro-note--center { text-align: center; }
+.pro-avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-pill); background: var(--surface-mid); font-size: 17px; }
+.pro-gap { height: 12px; }
+
+/* ==========================================================================
+   P20 · Premier lancement (accueil guidé)
+   ========================================================================== */
+
+/* --- P20-1 : encart de première ouverture (haut de l’accueil) --- */
+.onboarding-callout--first-run { display: block; padding: 6px 2px 14px; margin: 0 0 10px; border-radius: var(--radius-lg); background: transparent; border: 0; box-shadow: none; }
+.onboarding-callout--first-run .onboarding-kicker { margin: 0; }
+.onboarding-callout--first-run h1.pro-welcome-title { margin: 14px 0 10px; font-size: 34px; line-height: 1.04; font-weight: 800; letter-spacing: -.015em; color: var(--text); }
+.onboarding-callout--first-run .onboarding-tagline { margin: 0 0 4px; font-family: var(--font-clinic); font-size: 16px; line-height: 1.5; color: var(--muted); font-weight: 400; }
+.onboarding-callout--first-run .onboarding-tagline b { color: var(--text); font-weight: 700; }
+.onboarding-callout--first-run .onboarding-preview-box { margin-top: 18px; padding: 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-1); }
+.onboarding-callout--first-run .onboarding-preview { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0; }
+.onboarding-callout--first-run .onboarding-preview-card { flex: none; display: inline-flex; flex-direction: row; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 15px; font-weight: 600; color: var(--text); }
+.onboarding-callout--first-run .onboarding-preview-emoji { font-size: 22px; line-height: 1; opacity: .55; }
+.onboarding-callout--first-run .onboarding-preview-note { margin: 10px 0 0; text-align: start; }
+.onboarding-callout--first-run .onboarding-actions { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; }
+.onboarding-callout--first-run .onboarding-actions .onboarding-start { width: 100%; min-height: 56px; padding: 0 18px; border-radius: 18px; font-size: 17px; font-weight: 800; }
+.onboarding-callout--first-run .onboarding-actions .onboarding-restore { width: 100%; min-height: 46px; border: 0; background: transparent !important; box-shadow: none; color: var(--muted); font-weight: 800; font-size: 16px; }
+.onboarding-callout--first-run .onboarding-actions .onboarding-later { width: 100%; min-height: 36px; border: 0; background: transparent !important; color: var(--muted); font-weight: 600; font-size: 13px; }
+.onboarding-callout--first-run .onboarding-privacy { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+/* Le thème doux pâlit les boutons principaux : les écrans « pro » gardent une action pleine. */
+:root[data-theme="doux"] .onboarding-callout--first-run .onboarding-actions .onboarding-start,
+:root[data-theme="doux"] .screen.onboarding .onboarding-nav .onboarding-next,
+:root[data-theme="doux"] .screen.onboarding .onboarding-block .onboarding-finish { background: var(--brand) !important; color: #FFFFFF !important; border: 0 !important; }
+
+/* --- P20-2 à P20-4 : les trois étapes --- */
+.screen.onboarding { padding-bottom: 24px; }
+.screen.onboarding .onboarding-steprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; }
+.screen.onboarding .onboarding-steprow .onboarding-stepcount { font-size: 12px; font-weight: 700; color: var(--muted); }
+.screen.onboarding .onboarding-steprow .onboarding-skip { min-height: 40px; padding: 0 10px; border: 0; background: transparent !important; color: var(--muted); font-size: 13.5px; font-weight: 700; }
+.screen.onboarding .onboarding-progress { height: 8px; border-radius: var(--radius-pill); background: var(--surface-mid); overflow: hidden; margin: 4px 0 14px; }
+.screen.onboarding .onboarding-progress > i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width var(--motion) var(--ease-calm); }
+.screen.onboarding .onboarding-title { margin: 0; font-size: 22px; line-height: 1.16; font-weight: 800; color: var(--text); }
+.screen.onboarding .onboarding-title + .onboarding-subtitle { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+.screen.onboarding .onboarding-langs, .screen.onboarding .onboarding-words { display: grid; gap: 10px; }
+.screen.onboarding .onboarding-langs { grid-template-columns: 1fr; margin-top: 12px; }
+.screen.onboarding .onboarding-lang.btn { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 62px; padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-1); color: var(--text); font-size: 15px; font-weight: 800; text-align: start; }
+.screen.onboarding .onboarding-lang.btn .onboarding-lang-flag { font-size: 24px; line-height: 1; flex: none; }
+.screen.onboarding .onboarding-lang.btn .onboarding-lang-main { flex: 1; min-width: 0; }
+.screen.onboarding .onboarding-lang.btn small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+.screen.onboarding .onboarding-lang.btn .onboarding-lang-mark { flex: none; display: grid; place-items: center; width: 20px; color: var(--muted); }
+.screen.onboarding .onboarding-lang.btn.active { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.screen.onboarding .onboarding-lang.btn.active .onboarding-lang-mark { color: var(--brand); }
+
+.screen.onboarding .onboarding-words { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+.screen.onboarding .onboarding-word { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 78px; padding: 5px 4px; border-radius: var(--radius); border: 1.5px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+.screen.onboarding .onboarding-word .onboarding-word-emoji { font-size: 25px; line-height: 1.1; }
+.screen.onboarding .onboarding-word .onboarding-word-label { font-size: 13px; font-weight: 800; text-align: center; line-height: 1.2; }
+.screen.onboarding .onboarding-word .onboarding-word-sub { font-size: 11.5px; color: var(--muted); line-height: 1.2; }
+.screen.onboarding .onboarding-word.on { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); background: var(--brand-soft); }
+.screen.onboarding .onboarding-count { display: inline-flex; align-items: center; gap: 5px; width: auto; margin: 10px 0 0; padding: 5px 10px; border-radius: var(--radius-pill); background: var(--success-fill); color: var(--success-ink); font-size: 12px; font-weight: 800; }
+.screen.onboarding .onboarding-count svg { width: 13px; height: 13px; }
+.screen.onboarding .onboarding-after { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.screen.onboarding .onboarding-hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.screen.onboarding .onboarding-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.screen.onboarding .onboarding-nav .onboarding-next { width: 100%; min-height: 50px; border-radius: 16px; font-size: 16px; font-weight: 800; }
+
+.screen.onboarding .onboarding-chosen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.screen.onboarding .onboarding-chosen li { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 88px; justify-content: center; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-low); font-size: 12.5px; font-weight: 700; text-align: center; }
+.screen.onboarding .onboarding-chosen .onboarding-chosen-emoji { font-size: 26px; line-height: 1.1; }
+.screen.onboarding .onboarding-ready, .screen.onboarding .onboarding-resume { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.screen.onboarding .onboarding-privacy.pro-note, .screen.onboarding .onboarding-privacy { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.screen.onboarding .pro-banner.onboarding-privacy { color: var(--success-ink); font-size: 13px; }
+.screen.onboarding .onboarding-finish { width: 100%; min-height: 54px; border-radius: 16px; font-size: 16px; font-weight: 800; margin-top: 14px; }
+
+/* ==========================================================================
+   T01 · Espace clinique vide / T02 · Cabinet
+   ========================================================================== */
+.pro-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 20px 14px; }
+.pro-empty .pro-empty-icon { font-size: 34px; line-height: 1; }
+.pro-empty .pro-empty-title { margin: 2px 0 0; font-size: 19px; font-weight: 800; color: var(--text); }
+.pro-empty .pro-empty-note { margin: 0; max-width: 30ch; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.pro-empty .pro-empty-actions { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 12px; }
+
+.pro-filters { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 2px; margin: 10px 0 12px; }
+.pro-filter { flex: none; min-height: 38px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; font-family: inherit; white-space: nowrap; }
+.pro-filter[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
+
+/* ==========================================================================
+   T04 · Ateliers / T05 · Détail d’un atelier
+   ========================================================================== */
+.pro-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pro-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 122px; padding: 14px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-1); text-align: start; color: var(--text); }
+.pro-tile .pro-tile-emoji { font-size: 28px; line-height: 1; }
+.pro-tile b { font-size: 15px; font-weight: 800; line-height: 1.2; }
+.pro-tile small { font-size: 11.5px; color: var(--muted); }
+.pro-tile:active { transform: scale(.985); }
+.pro-steps { counter-reset: pro-step; display: flex; flex-direction: column; gap: 8px; }
+.pro-step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-low); }
+.pro-step .pro-step-num { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark); font-size: 12.5px; font-weight: 800; }
+.pro-step p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text); }
+
+/* ==========================================================================
+   T07 · Réseau (dans les réglages parent)
+   ========================================================================== */
+.pro-network-status { margin: 0 0 4px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.pro-checkline { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--text); }
+
+/* ---------- Contraste et mouvement réduit ---------- */
+[data-theme="contraste"] .pro-card,
+[data-theme="contraste"] .pro-row,
+[data-theme="contraste"] .onboarding-callout--first-run { background: #000; border-color: #FFF; box-shadow: none; }
+[data-theme="contraste"] .pro-chip { border: 1px solid #FFF; }
+@media (prefers-reduced-motion: reduce) {
+  .pro-meter > i, .onboarding-progress > i, .pro-switch::after { transition: none; }
+}
