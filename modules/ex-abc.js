@@ -69,7 +69,7 @@ export const REPLACEMENTS = [
 export const INTENSITIES = [
   { id: 1, label: '1 · Léger', color: '#8BC34A' },
   { id: 2, label: '2 · Modéré', color: '#FFB300' },
-  { id: 3, label: '3 · Élevé', color: '#F4511E' },
+  { id: 3, label: '3 · Élevé', color: '#8F5A1B' },
   { id: 4, label: '4 · Danger', color: '#6F4F6E' },
 ];
 

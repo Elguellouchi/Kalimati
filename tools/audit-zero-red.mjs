@@ -19,7 +19,6 @@ const CONTENT_FILES = new Map([
   ['modules/friends.js', 'teints et vêtements des personnages'],
   ['modules/nour.js', 'joues du personnage Nour'],
   ['modules/clinique.js', 'nuancier des couleurs à nommer'],
-  ['modules/ex-abc.js', 'nuancier des couleurs à nommer'],
   ['modules/ex-next.js', 'nuancier des couleurs à nommer'],
   ['modules/ex-autonomy.js', 'nuancier des couleurs à nommer'],
   ['modules/ex-online.js', 'nuancier des couleurs à nommer'],

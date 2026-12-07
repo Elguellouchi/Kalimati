@@ -2640,6 +2640,13 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="doux"] .talk-cat.active { --cat: var(--cat-soft); background: var(--cat-soft); border-color: var(--cat-soft); color: var(--text); transform: none; box-shadow: none; }
 :root[data-theme="doux"] .talk-cat.active .talk-cat-name { background: transparent; color: var(--text); }
 :root[data-theme="doux"] #btn-clear { background: var(--surface); color: var(--danger); border-color: var(--line); }
+/* v10.78 : en schéma sombre du téléphone, --danger devient un prune clair et le ✕ tombait à
+   2,22 de contraste sur la surface crème. Les boutons de bande non « play » prennent donc
+   explicitement la couleur de texte du thème, lisible en clair comme en sombre. */
+:root[data-theme="doux"] #btn-clear,
+:root[data-theme="doux"] .strip-btn:not(.play) {
+  color: var(--text);
+}
 :root[data-theme="doux"] #btn-clear.holding::after { background: rgb(122 102 80 / .12); }
 :root[data-theme="doux"] .card { background: var(--surface); border-color: var(--gram-soft, #8A8175); box-shadow: none; }
 :root[data-theme="doux"] :is(.card:focus-visible, .card.scan-active, .wiggle-soft) { outline: 3px solid var(--brand) !important; outline-offset: 2px !important; box-shadow: none !important; }
