@@ -104,6 +104,27 @@ export function createHomeViews(app, deps) {
   function homeScreen() {
     const kidName = firstName(state.lang);
     const hello = `${ui('hello', state.lang)} ${kidName} !`;
+    // Lot design B : l’encart de première ouverture est construit avant la grille,
+    // pour rester hors du flux enfant même si le code de la grille est lu d’abord.
+    const firstRunCallout = app.onboardingCallout?.() || null;
+    // Quatre tuiles pastel, une par espace (E01/P01).
+    const tiles = h('div', { class: 'home-grid' }, HOME_TILES.filter(([id]) => tileVisibleInStudy(id)).map(([id, icon, subKey, cls]) => h('button', {
+      type: 'button', class: `home-tile ${cls}`, onclick: () => { sayMenu(id); openSpace(id); },
+    }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon(icon, 24)), h('strong', {}, ui(id, state.lang)), h('small', {}, ui(subKey, state.lang)))));
+    // v10.15 : les ateliers cliniques ont une grande tuile à part (séance guidée, matrices, cahier de vie…).
+    // Lot 8 (L8-02) : en mode étude, ils contiennent le ballon et le masque : la tuile est cachée.
+    const clinicTile = !isStudyMode() ? h('button', {
+      type: 'button', class: 'home-tile tile-clinic',
+      onclick: () => { speak(clinicT('clinic', 'fr'), { lang: 'fr' }); openSpace('clinique'); },
+    }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null;
+    // E16 : en mode étude, l’atelier reste visible mais derrière un cadenas : jamais les jeux seuls.
+    const studyAtelier = isStudyMode() ? h('button', {
+      type: 'button', class: 'home-tile tile-atelier',
+      onclick: () => { if (state.parent) openSpace('clinique'); },
+    },
+    h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)),
+    h('strong', {}, clinicT('tClinic', state.lang)),
+    h('small', { class: 'ht-note' }, 'Avec un adulte ', appIcon('lock', 13))) : null;
     return h('div', { class: 'screen home' },
       parentModeBanner(),
       // E16 : le mode étude se dit en une ligne douce, au-dessus de l’accueil.
@@ -111,34 +132,17 @@ export function createHomeViews(app, deps) {
         h('span', { class: 'ds-banner-icon', 'aria-hidden': 'true' }, appIcon('book', 18)),
         h('span', {}, 'Mode étude — jeux guidés seulement')) : null,
       // Lot design B : la première ouverture est un encart à part, au-dessus du flux enfant.
-      app.onboardingCallout?.() || null,
+      firstRunCallout,
       // Lot I (E01) : une seule ligne de bienvenue — la pastille verte, le prénom, la question.
       h('button', { type: 'button', class: 'home-hello hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },
         h('span', { class: 'hello-avatar avatar', 'aria-hidden': 'true' }, sproutIcon()),
         h('span', { class: 'hello-text' },
           h('strong', { class: 'hello-name' }, hello),
           h('span', { class: 'hello-sub' }, ui('ask', state.lang)))),
-      h('div', { class: 'home-grid' }, HOME_TILES.filter(([id]) => tileVisibleInStudy(id)).map(([id, icon, subKey, cls]) => h('button', {
-        type: 'button', class: `home-tile ${cls}`, onclick: () => { sayMenu(id); openSpace(id); },
-      }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon(icon, 24)), h('strong', {}, ui(id, state.lang)), h('small', {}, ui(subKey, state.lang)))),
-      // v10.15 : les ateliers cliniques ont une grande tuile à part (séance guidée, matrices, cahier de vie…).
-      // Lot 8 (L8-02) : en mode étude, ils contiennent le ballon et le masque : la tuile est cachée.
-      !isStudyMode() ? h('button', {
-        type: 'button', class: 'home-tile tile-clinic',
-        onclick: () => { speak(clinicT('clinic', 'fr'), { lang: 'fr' }); openSpace('clinique'); },
-      }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null,
-      // E16 : en mode étude, l’atelier reste visible mais derrière un cadenas : jamais les jeux seuls.
-      isStudyMode() ? h('button', {
-        type: 'button', class: 'home-tile tile-atelier',
-        onclick: () => { if (state.parent) openSpace('clinique'); },
-      },
-      h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)),
-      h('strong', {}, clinicT('tClinic', state.lang)),
-      h('small', { class: 'ht-note' }, 'Avec un adulte ', appIcon('lock', 13))) : null),
-      // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent.
-      state.parent ? wordOfWeekBox() : null,
-      // Lot I (E01) : la carte « Maintenant » lit la routine du jour dans le téléphone.
-      homeNowCard(() => openSpace('routines')),
+      tiles,
+      // Lot I (E01/P01) : la carte « Maintenant » lit la routine du jour dans le téléphone.
+      // En mode parent, la maquette P01 montre directement la ligne « Réglages et suivi ».
+      state.parent ? null : homeNowCard(() => openSpace('routines')),
       h('div', { class: 'home-adults' },
         adultDoor(),
         // v10.16 : cabinet multi-patients du psychologue / orthophoniste (fiches pseudonymisées).
@@ -146,9 +150,15 @@ export function createHomeViews(app, deps) {
         state.parent ? h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') },
           h('span', { class: 'adult-door-lock', 'aria-hidden': 'true' }, appIcon('stethoscope', 17)),
           h('span', {}, 'Espace thérapeute · cabinet multi-patients')) : null),
-      amazighVoiceLine(),
       // P01 : en mode parent, la même ligne dit aussi l’essai et le nombre d’enfants.
-      h('p', { class: 'app-version' }, state.parent ? parentVersionLine() : `Kalimati ${APP_VERSION} · tout reste dans ce téléphone`));
+      h('p', { class: 'app-version' }, state.parent ? parentVersionLine() : `Kalimati ${APP_VERSION} · tout reste dans ce téléphone`),
+      // Les ateliers cliniques restent accessibles, sous la ligne de version :
+      // les maquettes E01 et P01 montrent d'abord les quatre espaces et la porte adulte.
+      clinicTile,
+      studyAtelier,
+      // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent, sous le pli.
+      state.parent ? wordOfWeekBox() : null,
+      amazighVoiceLine());
   }
 
   // ---------- v10.7.2 : état des voix amazighes, en petit sur l'Accueil ----------

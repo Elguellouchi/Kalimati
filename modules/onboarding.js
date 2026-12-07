@@ -432,7 +432,8 @@ export function createOnboarding(app) {
         h('div', { class: 'pro-card pro-card--soft', style: 'margin-top:14px' },
           h('ul', { class: 'onboarding-chosen' }, chosen.map((word) => h('li', {},
             h('span', { class: 'onboarding-chosen-emoji', 'aria-hidden': 'true' }, word.emoji),
-            wordLabel(word, chosenLang))))),
+            wordLabel(word, chosenLang),
+            h('span', { class: 'onboarding-chosen-sub', dir: 'rtl', lang: 'ar' }, word.ar))))),
         finish,
         h('div', { class: 'pro-banner pro-banner--ok onboarding-privacy', style: 'margin-top:10px' },
           appIcon('shield', 16), t.stayNote));

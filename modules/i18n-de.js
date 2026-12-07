@@ -10,6 +10,11 @@
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
 export const TX_DE = {
+  'facesTitle': 'Die Gesichter',
+  'facesSub': 'Schau und zeige dasselbe Gesicht',
+  'showMeShort': 'ZEIGE',
+  'withAdult': 'mit einem Erwachsenen',
+  'familyPhotos': 'Familienfotos',
   'home': '🏠 Start',
   'back': '← Zurück',
   'starsOfFive': '{n} von 5 Sternen',

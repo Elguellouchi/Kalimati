@@ -10,6 +10,11 @@
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
 export const TX_TR = {
+  'facesTitle': 'Yüzler',
+  'facesSub': 'Bak ve aynı yüzü göster',
+  'showMeShort': 'GÖSTER',
+  'withAdult': 'bir yetişkinle',
+  'familyPhotos': 'aile fotoğrafları',
   'home': '🏠 Ana sayfa',
   'back': '← Geri',
   'starsOfFive': '5 üzerinden {n} yıldız',

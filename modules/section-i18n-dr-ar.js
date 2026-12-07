@@ -3,6 +3,11 @@
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
 export const TX_DRA = {
+  'facesTitle': 'الوجوه',
+  'facesSub': 'شوف و ورّي نفس الوجه',
+  'showMeShort': 'ورّي',
+  'withAdult': 'مع كبير',
+  'familyPhotos': 'تصاور العائلة',
   'home': '🏠 الدار',
   'back': '← رجوع',
   'starsOfFive': '{n} نجمة{s} من 5',

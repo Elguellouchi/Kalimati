@@ -215,7 +215,7 @@ function abcTrendSvg(logs) {
     </g>`;
   }).join('');
   return h('div', { class: 'trend-chart' },
-    svgNode(`<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Fréquence sur 14 jours">
+    svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Fréquence sur 14 jours">
       <line x1="${padL}" y1="${padT + chartH}" x2="${w - 8}" y2="${padT + chartH}" stroke="currentColor" stroke-opacity=".2"/>
       ${bars}
     </svg>`));

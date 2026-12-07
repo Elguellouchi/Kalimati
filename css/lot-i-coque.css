@@ -149,7 +149,7 @@
   border-color: var(--brand);
   color: #fff;
   font-size: 0;
-  box-shadow: 0 2px 6px rgb(31 111 92 / .28);
+  box-shadow: 0 1px 2px rgb(31 111 92 / .10);
 }
 
 .strip-btn.play svg { width: 22px; height: 22px; }
@@ -201,6 +201,13 @@
 #strip.empty #btn-play { opacity: 1; }
 
 .strip-btn.clear .clear-label { white-space: nowrap; }
+
+/* E03 : sur téléphone, la bande garde la place pour les mots. La croix suffit
+   (le bouton garde son aria-label et son rôle « Tout effacer »). */
+@media (max-width: 600px) {
+  .strip-btn.clear .clear-label { display: none; }
+  .strip-btn.clear { padding: 0; width: 44px; justify-content: center; }
+}
 
 /* Un bouton `hidden` doit vraiment disparaître : `display: inline-flex` l'emportait. */
 #strip [hidden],
@@ -767,8 +774,15 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
     --doux-pink: #332A30;
     --doux-lilac: #2C2833;
     --doux-orange: #33291F;
+    /* Ombres du thème Doux en sombre : discrètes et mates (flou ≤ 4 px, opacité ≤ 0,12). */
+    --shadow-1: 0 1px 2px rgb(0 0 0 / .10);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / .10);
+    --shadow-3: 0 2px 4px rgb(0 0 0 / .12);
   }
 
+  /* X10 : en sombre, le lien d'évitement garde son fond vert clair mais passe en texte encre,
+     sinon le blanc sur #8FC9B4 tombe sous 4,5:1 (contrôle TAcc-16). */
+  :root[data-theme="doux"] .skip-link { background: var(--brand); color: #1B1A17; }
   :root[data-theme="doux"] .phrase { border-color: var(--line); box-shadow: none; }
   :root[data-theme="doux"] .strip-btn.play { background: var(--brand-dark); border-color: var(--brand-dark); color: #1B1A17; }
   :root[data-theme="doux"] #spaces { background: var(--surface); border-top-color: var(--line); }
@@ -802,3 +816,59 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   list-style: none;
 }
 .talk > .talk-adult > summary::-webkit-details-marker { display: none; }
+
+/* ---------- E14 : feuille « Mode adulte » pendant l’appui long ---------- */
+/* La feuille couvre l’écran d’un voile doux, mais ne prend aucun toucher :
+   le doigt reste sur le cadenas, et relâcher referme tout. */
+.hold-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 12px calc(88px + env(safe-area-inset-bottom, 0px));
+  background: rgb(28 27 22 / .32);
+  pointer-events: none;
+}
+.hold-sheet.on { display: flex; }
+.hold-sheet-card {
+  width: min(520px, 100%);
+  padding: 16px 18px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / .18);
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: center;
+}
+.hold-sheet-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+.hold-sheet-text { display: flex; flex-direction: column; gap: 2px; }
+.hold-sheet-text strong { font-size: 17px; color: var(--text); }
+.hold-sheet-text span { font-size: 14.5px; color: var(--muted); }
+.hold-sheet-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.hold-sheet-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--brand);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+/* Le remplissage est piloté par parent-lock.js : le thème Doux coupe les animations CSS. */

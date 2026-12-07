@@ -186,7 +186,7 @@ function atecTrendSvg(history) {
     <text x="${p.x}" y="${hgt - 6}" text-anchor="middle" font-size="10" fill="currentColor">${p.label}</text>
   </g>`).join('');
   return h('div', { class: 'trend-chart' },
-    svgNode(`<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Courbe ATEC">
+    svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Courbe ATEC">
       <line x1="${padL}" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="currentColor" stroke-opacity=".2"/>
       <path d="${path}" fill="none" stroke="#1565C0" stroke-width="3" stroke-linecap="round"/>
       ${dots}

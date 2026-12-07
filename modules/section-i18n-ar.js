@@ -3,6 +3,11 @@
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
 export const TX_AR = {
+  'facesTitle': 'الوجوه',
+  'facesSub': 'انظر وأظهر نفس الوجه',
+  'showMeShort': 'أظهر',
+  'withAdult': 'مع شخص بالغ',
+  'familyPhotos': 'صور العائلة',
   'home': '🏠 البيت',
   'back': '← رجوع',
   'starsOfFive': '{n} نجمة{s} من ٥',

@@ -377,7 +377,9 @@ export function scheduleView(ctx) {
     // I5 : frise verticale — le point, les mots « Fait » / « Après » et la pastille MAINTENANT.
     const sub = isDone ? schedWord('done', ctx.lang()) : (isCurrent ? null : schedWord('after', ctx.lang()));
     return h('div', { class: `sched-row${isDone ? ' done' : ''}${annulled ? ' annulled' : ''}${isCurrent ? ' current' : ''}${step.surprise || step.replacedToday ? ' surprise' : ''}`, dataset: { step: step.id } },
-      h('button', { type: 'button', class: 'sched-step', onclick: () => openStep(step) }, stepVisual(step), stepLabel(step, ctx.lang()),
+      // I9 (E09) : la maquette montre des cartes sans case visible. Une étape simple
+      // se coche donc en touchant la carte ; une étape à micro-étapes ouvre son panneau.
+      h('button', { type: 'button', class: 'sched-step', onclick: () => (step.sub && step.sub.length ? openStep(step) : toggle()) }, stepVisual(step), stepLabel(step, ctx.lang()),
         sub ? h('small', { class: 'sched-sub' }, sub) : null,
         step.surprise ? h('span', { class: 'chip-surprise' }, L('chipChange')) : null,
         step.replacedToday ? h('span', { class: 'chip-surprise' }, L('insteadOf', { text: step.origFr })) : null,

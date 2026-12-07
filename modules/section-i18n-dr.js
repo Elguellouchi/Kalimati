@@ -3,6 +3,11 @@
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
 export const TX_DR = {
+  'facesTitle': 'Lwjouh',
+  'facesSub': 'Chouf w werri nafs lwjeh',
+  'showMeShort': 'WERRI',
+  'withAdult': 'm3a kbir',
+  'familyPhotos': 'tsawer l3aila',
   'home': '🏠 Dar',
   'back': '← Rj3i',
   'starsOfFive': '{n} njma{s} men 5',

@@ -386,11 +386,15 @@ export function createViews(app) {
       state.parent ? twinBox() : null,
       state.parent ? touchSettingsBox() : null, state.parent ? motorPlanBox() : null, state.parent ? legend() : null);
     // Lot I (E02) : un titre simple, puis les catégories, puis les images.
+    // E03 : le sous-titre est mis à jour à chaque mot posé par strip-controller (id talk-sub).
     const talkHead = h('div', { class: 'talk-head' },
-      h('h1', { class: 'talk-title' }, 'Parler'),
-      h('p', { class: 'talk-sub' }, 'Touche une image, puis écoute ta phrase'));
+      h('h1', { class: 'talk-title' }, state.parent ? `${ui('talk', state.lang) || 'Parler'} · grille` : (ui('talk', state.lang) || 'Parler')),
+      h('p', { class: 'talk-sub', id: 'talk-sub' }, state.parent ? 'Mode adulte — les cartes se modifient' : 'Touche une image, puis écoute ta phrase'));
+    // Lot I (E03) : la phrase en cours s’affiche en grand. Le contenu est rempli par
+    // strip-controller à chaque changement de la bande, donc il suit le toucher d’une carte.
+    const phrasePanel = h('section', { class: 'talk-phrase', id: 'talk-phrase', 'aria-label': 'Ta phrase', hidden: true });
     const view = h('div', { class: `talk${state.modeling ? ' modeling' : ''}${noPhrase ? '' : ' has-phrase'}${rail ? ' has-rail' : ''}` },
-      talkHead, friend, starterRow, placeView || tabs, boardHead, suggest, grid, adultTools, rail);
+      talkHead, phrasePanel, friend, starterRow, placeView || tabs, boardHead, suggest, grid, adultTools, rail);
     // Lot 1, L1-06 : les voix des cartes visibles partent en pré-chargement, jamais pendant le rendu.
     // Les mp3 livrés n'existent qu'en français et en darija ; les autres langues passent par la voix du téléphone.
     const visibleCards = [...starterCards, ...quickCards, ...(placeView ? [] : boardCards.filter(visibleFor))];
@@ -423,6 +427,8 @@ export function createViews(app) {
     queueMicrotask(() => {
       renderSuggestions();
       renderModel();
+      // E03 : la vue vient d’être posée ; on remplit la phrase en cours si elle existe déjà.
+      app.renderTalkPhrase?.();
       refreshTenseHints();
       document.querySelector('.talk-cat.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     });

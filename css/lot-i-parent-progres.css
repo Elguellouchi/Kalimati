@@ -399,3 +399,35 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
   .progress-screen .pg-tab { padding: 8px; font-size: 12px; }
 }
 
+
+/* ---------- E17 / P13 : voix amazighes, une carte par variété ---------- */
+.amz-pack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-1);
+}
+.amz-pack-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.amz-pack-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.amz-pack-name strong { font-size: 19px; color: var(--text); }
+.amz-pack-name .lang-sub { font-size: 13.5px; color: var(--muted); }
+.amz-chip {
+  flex: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--doux-sand, #EFE6D3);
+  color: var(--brand-dark, #165546);
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.amz-chip.ok { background: var(--brand-soft); color: var(--brand-dark); }

@@ -259,6 +259,9 @@ test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name !== SANS_CACHES) await page.addInitScript(disableOfflineCache);
   await page.goto('/');
   await page.locator(HOME_TILE_TALK).click();
+  // Lot I (E02) : « Parler » s’ouvre sur « Essentiel ». Ces tests travaillent sur la grille
+  // « Manger » (la carte Pain y est), donc on ouvre explicitement cette catégorie.
+  await page.locator('.talk-cat[data-cat="manger"]').click();
   await expect(page.locator('main .grid button.card[data-card-id="c-manger-pain"]').filter({ visible: true })).toBeVisible();
   const seeded = await seedNeutralCards(page, { blobs: testInfo.title.includes('latence') });
   expect(seeded.error).toBeUndefined();

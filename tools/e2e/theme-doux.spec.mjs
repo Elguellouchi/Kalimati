@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, visibleCards } from './support.mjs';
 
-async function observeTheme(page, { installed = false, savedTheme = null, keyPrefix = '' } = {}) {
-  await page.addInitScript(({ installed, savedTheme, keyPrefix }) => {
+async function observeTheme(page, { installed = false, savedTheme = null, keyPrefix = '', migrated = false } = {}) {
+  await page.addInitScript(({ installed, savedTheme, keyPrefix, migrated }) => {
     window.__themeEvents = [];
     window.__firstVisibleTheme = null;
+    // Lot I : la migration de thème est notée par « kalimati-theme-migrated » = 'i1'.
+    // « migrated: true » simule un parent déjà migré (il peut alors garder « scolaire »).
+    if (migrated) localStorage.setItem(`${keyPrefix}kalimati-theme-migrated`, 'i1');
     if (savedTheme) localStorage.setItem(`${keyPrefix}kalimati-theme`, savedTheme);
     if (installed) {
       localStorage.setItem(`${keyPrefix}kalimati-pb-open`, '1');
@@ -25,7 +28,7 @@ async function observeTheme(page, { installed = false, savedTheme = null, keyPre
       requestAnimationFrame(capture);
       new MutationObserver(capture).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
     });
-  }, { installed, savedTheme, keyPrefix });
+  }, { installed, savedTheme, keyPrefix, migrated });
 }
 
 // WebKit de Playwright refuse le clone des Blob : ce codec de test en conserve les octets exacts.
@@ -415,45 +418,49 @@ test('Lot 9 — un téléphone neuf démarre en Doux', async ({ page }) => {
   await expect(journal.locator('.utterance-history-list')).toHaveText('Aucun changement enregistré.');
 });
 
-test('Lot 9 — un téléphone v10.45 sans marqueur lexique ni thème reste en scolaire dès le premier affichage', async ({ page }) => {
+test('Lot 9 — un téléphone v10.45 sans marqueur lexique ni thème passe une seule fois en Doux dès le premier affichage', async ({ page }) => {
   await observeTheme(page, { installed: true });
   await seedInstalledCards(page);
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
   const boot = await page.evaluate(() => ({
     firstVisible: window.__firstVisibleTheme,
     events: window.__themeEvents,
     theme: localStorage.getItem('kalimati-theme'),
+    migrated: localStorage.getItem('kalimati-theme-migrated'),
     history: localStorage.getItem('kalimati-themeHistory'),
     lexiqueMarker: localStorage.getItem('kalimati-lexique-v1-seen'),
     cards: (window.__themeEvents || []).length,
   }));
-  expect(boot.firstVisible).toBe('scolaire');
-  expect(boot.events[0]).toBe('scolaire');
-  expect(boot.events).not.toContain('doux');
-  expect(boot.theme).toBe('scolaire');
+  expect(boot.firstVisible).toBe('doux');
+  expect(boot.events[0]).toBe('doux');
+  expect(boot.events).not.toContain('scolaire');
+  expect(boot.theme).toBe('doux');
+  expect(boot.migrated).toBe('i1');
   expect(boot.history).toBeNull();
   expect(boot.lexiqueMarker).toBe('1');
   expect(boot.cards).toBeGreaterThan(0);
 });
 
-test('Lot 9 — des données IndexedDB seules suffisent à reconnaître un téléphone installé', async ({ page }) => {
+test('Lot 9 — des données IndexedDB seules n’empêchent pas le thème Doux par défaut ni sa note de migration', async ({ page }) => {
   await observeTheme(page);
   await seedInstalledCards(page);
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
   const boot = await page.evaluate(() => ({
     firstVisible: window.__firstVisibleTheme,
     events: window.__themeEvents,
     theme: localStorage.getItem('kalimati-theme'),
+    migrated: localStorage.getItem('kalimati-theme-migrated'),
     history: localStorage.getItem('kalimati-themeHistory'),
   }));
-  expect(boot.firstVisible).toBe('scolaire');
-  expect(boot.events[0]).toBe('scolaire');
-  expect(boot.events).not.toContain('doux');
-  expect(boot.theme).toBe('scolaire');
+  expect(boot.firstVisible).toBe('doux');
+  expect(boot.events[0]).toBe('doux');
+  expect(boot.events).not.toContain('scolaire');
+  expect(boot.theme).toBe('doux');
+  expect(boot.migrated).toBe('i1');
   expect(boot.history).toBeNull();
 });
 
@@ -478,22 +485,24 @@ test('Lot 9 — les clés physiques essai-kalimati-* sont reconnues', async ({ p
   await observeTheme(page, { installed: true, keyPrefix: 'essai-' });
   await page.goto('/essai/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
   const boot = await page.evaluate(() => ({
     firstVisible: window.__firstVisibleTheme,
     events: window.__themeEvents,
     theme: localStorage.getItem('essai-kalimati-theme'),
+    migrated: localStorage.getItem('essai-kalimati-theme-migrated'),
     mainTheme: localStorage.getItem('kalimati-theme'),
     history: localStorage.getItem('essai-kalimati-themeHistory'),
   }));
-  expect(boot.firstVisible).toBe('scolaire');
-  expect(boot.events).not.toContain('doux');
-  expect(boot.theme).toBe('scolaire');
+  expect(boot.firstVisible).toBe('doux');
+  expect(boot.events).not.toContain('scolaire');
+  expect(boot.theme).toBe('doux');
+  expect(boot.migrated).toBe('i1');
   expect(boot.mainTheme).toBeNull();
   expect(boot.history).toBeNull();
 });
 
-test('Lot 9 — une détection indisponible retombe sur scolaire et rend l’écran visible', async ({ page }) => {
+test('Lot 9 — une détection indisponible n’empêche pas le thème Doux et rend l’écran visible', async ({ page }) => {
   await observeTheme(page);
   await page.route('**/db.js', async (route) => {
     const response = await route.fetch();
@@ -504,20 +513,22 @@ test('Lot 9 — une détection indisponible retombe sur scolaire et rend l’éc
   });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'scolaire');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
   await expect(page.locator('html')).not.toHaveClass(/theme-pending/);
   const boot = await page.evaluate(() => ({
     firstVisible: window.__firstVisibleTheme,
     theme: localStorage.getItem('kalimati-theme'),
-    history: localStorage.getItem('kalimati-themeHistory'),
+    changed: localStorage.getItem('kalimati-themeHistory'),
   }));
-  expect(boot.firstVisible).toBe('scolaire');
-  expect(boot.theme).toBe('scolaire');
-  expect(boot.history).toBeNull();
+  expect(boot.firstVisible).toBe('doux');
+  expect(boot.theme).toBe('doux');
+  expect(boot.changed).toBeNull();
 });
 
 test('Lot 9 — l’invitation parent propose Doux sans créer d’historique avec « Plus tard »', async ({ page }) => {
-  await observeTheme(page, { savedTheme: 'scolaire' });
+  // Lot I : après la migration, un parent qui rechoisit « scolaire » le garde ; l'invitation
+  // peut donc encore lui être proposée.
+  await observeTheme(page, { savedTheme: 'scolaire', migrated: true });
   await seedInstalledCards(page);
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
@@ -533,7 +544,7 @@ test('Lot 9 — l’invitation parent propose Doux sans créer d’historique av
 });
 
 test('Lot 9 — « Essayer » applique Doux, enregistre le vrai choix, préserve les médias et masque définitivement l’invitation', async ({ page }) => {
-  await observeTheme(page, { savedTheme: 'scolaire' });
+  await observeTheme(page, { savedTheme: 'scolaire', migrated: true });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await seedMediaCard(page);
@@ -637,7 +648,10 @@ test('Lot 9 — seuls les repères actifs sont colorés et les couleurs Doux res
     expect(tab.color).toBe('rgb(47, 42, 37)');
   }
   const active = tabColors.find((entry) => entry.active);
-  expect(active.background).toBe('rgb(199, 153, 108)');
+  // Lot I (maquette E02) : l'onglet actif est une pastille encre, texte blanc.
+  expect(active.background).toBe('rgb(46, 44, 40)');
+  expect(active.border).toBe('rgb(46, 44, 40)');
+  expect(active.color).toBe('rgb(255, 255, 255)');
   const card = page.locator('main .grid button.card[data-card-id="test-v1045-0"]');
   const cardColors = await card.evaluate((element) => {
     const style = getComputedStyle(element);

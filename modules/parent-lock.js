@@ -22,9 +22,39 @@ export function createParentLock({ state, renderAll }) {
       h('span', { class: 'lock-on' }, svgNode(uiIcon('unlock', 26))),
     );
     lock.style.touchAction = 'none'; // v10.4 : un léger glissement du doigt n'annule plus l'appui sur iPhone
+    // Lot I (E14) : pendant l’appui long, une feuille en bas dit ce qui se passe.
+    // Elle ne reçoit aucun toucher (le doigt reste sur le cadenas) et disparaît au relâchement.
+    document.getElementById('hold-sheet')?.remove();
+    const sheet = h('div', { class: 'hold-sheet', id: 'hold-sheet', 'aria-hidden': 'true' },
+      h('div', { class: 'hold-sheet-card' },
+        h('span', { class: 'hold-sheet-icon', 'aria-hidden': 'true' }, svgNode(uiIcon('lock', 22))),
+        h('div', { class: 'hold-sheet-text' },
+          h('strong', {}, 'Mode adulte'),
+          h('span', {}, 'Restez appuyé 3 secondes')),
+        h('span', { class: 'hold-sheet-track', 'aria-hidden': 'true' }, h('span', { class: 'hold-sheet-fill' }))));
+    document.body.append(sheet);
+    // Le thème « Doux » coupe toutes les animations CSS (charte sensorielle).
+    // La barre se remplit donc par petites mises à jour discrètes, sans animation.
+    let sheetTimer = null;
+    const showSheet = () => {
+      sheet.classList.add('on');
+      const fill = sheet.querySelector('.hold-sheet-fill');
+      clearInterval(sheetTimer);
+      const started = Date.now();
+      fill.style.transform = 'scaleX(0)';
+      sheetTimer = setInterval(() => {
+        const ratio = Math.min(1, (Date.now() - started) / HOLD_TO_UNLOCK_MS);
+        fill.style.transform = `scaleX(${ratio.toFixed(3)})`;
+      }, 100);
+    };
+    const hideSheet = () => {
+      sheet.classList.remove('on');
+      clearInterval(sheetTimer);
+      sheetTimer = null;
+    };
     let timer = null;
     let unlockedAt = 0;
-    const cancel = () => { clearTimeout(timer); timer = null; lock.classList.remove('holding'); };
+    const cancel = () => { clearTimeout(timer); timer = null; lock.classList.remove('holding'); hideSheet(); };
     // Lot 1 (L1-01) : au premier déverrouillage, demander au téléphone de garder les cartes pour de bon.
     const unlockParent = () => {
       state.parent = true;
@@ -38,6 +68,7 @@ export function createParentLock({ state, renderAll }) {
       if (state.parent) return;
       try { lock.setPointerCapture(e.pointerId); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ancien_navigateur', { module: 'parent-lock.js', sev: 'warn' }); }
       lock.classList.add('holding');
+      showSheet();
       timer = setTimeout(holdToUnlock, HOLD_TO_UNLOCK_MS);
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => lock.addEventListener(type, cancel));
@@ -46,6 +77,7 @@ export function createParentLock({ state, renderAll }) {
       if ((e.key === 'Enter' || e.key === ' ') && !state.parent && !timer) {
         e.preventDefault();
         lock.classList.add('holding');
+        showSheet();
         timer = setTimeout(holdToUnlock, HOLD_TO_UNLOCK_MS);
       }
     });

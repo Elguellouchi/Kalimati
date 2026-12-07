@@ -16,7 +16,7 @@
 .kid-title {
   margin: 0;
   font-family: var(--font-ui, "Nunito Sans", system-ui, sans-serif);
-  font-size: clamp(26px, 7.6vw, 34px);
+  font-size: clamp(24px, 7vw, 30px);
   font-weight: 800;
   line-height: 1.15;
   color: var(--text);
@@ -73,14 +73,15 @@
 /* ---------- 2. E05 · Jeux ---------- */
 .screen-jeux .voice-path {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 96px;
-  padding: 14px 16px;
+  min-height: 88px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 22px;
-  background: linear-gradient(120deg, var(--brand-soft, #E1F1EA), #F4FAF7);
+  border-radius: 20px;
+  background: #E7F3EC;
   box-shadow: none;
   text-align: start;
   color: var(--text);
@@ -99,8 +100,8 @@
 
 .screen-jeux .voice-path .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .screen-jeux .voice-path b { font-size: 20px; font-weight: 800; line-height: 1.2; }
-.screen-jeux .voice-path span { font-size: 15px; color: var(--muted); }
-.screen-jeux .voice-path .tile-chevron { flex: none; display: grid; place-items: center; color: var(--text); margin-inline-start: auto; }
+.screen-jeux .voice-path span { font-size: 14px; line-height: 1.3; color: var(--muted); }
+.screen-jeux .voice-path .tile-chevron { flex: none; display: grid; place-items: center; color: var(--text); margin-inline-start: auto; transform: rotate(-90deg); }
 
 /* Les six activités : deux par ligne, icône dans un carré, texte à gauche. */
 .section-grid.kid-groups {
@@ -112,11 +113,11 @@
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
-  min-height: 108px;
-  padding: 14px;
+  gap: 8px;
+  min-height: 92px;
+  padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--surface);
   box-shadow: none;
   text-align: start;
@@ -125,18 +126,18 @@
 
 .section-tile.kid-tile .ico {
   flex: none;
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   background: var(--surface-mid, #E7E9E2);
   display: grid;
   place-items: center;
-  font-size: 26px;
+  font-size: 23px;
 }
 
 .section-tile.kid-tile .tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.section-tile.kid-tile b { font-size: 19px; font-weight: 800; line-height: 1.15; color: var(--text); }
-.section-tile.kid-tile .tile-text span { font-size: 15px; color: var(--muted); }
+.section-tile.kid-tile b { font-size: 16px; font-weight: 800; line-height: 1.15; color: var(--text); }
+.section-tile.kid-tile .tile-text span { font-size: 13.5px; color: var(--muted); }
 
 .parent-shortcuts { margin-block-start: 4px; }
 .parent-shortcuts .section-tile { flex: 1 1 100%; }
@@ -155,21 +156,23 @@
 
 .kid-screen .kid-stars { display: flex; gap: 8px; }
 
+/* Cinq pastilles rondes, comme la maquette E05 : l'étoile pleine est dorée. */
 .kid-screen .kid-star {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--surface-mid, #E7E9E2);
-  color: var(--muted);
-  font-size: 15px;
+  background: #F6E9CC;
+  color: #6B6255;
+  font-size: 26px;
   line-height: 1;
   filter: none;
   opacity: 1;
 }
 
-.kid-screen .kid-star.on { background: #F9E7B5; color: #7A5A00; }
+:root[data-theme="doux"] .kid-screen .kid-star { color: #6B6255; }
+:root[data-theme="doux"] .kid-screen .kid-star.on { color: #8A5A00; }
 
 .kid-screen .star-note { font-size: 16px; color: var(--muted); }
 
@@ -251,6 +254,95 @@
   gap: 12px;
 }
 
+/* E11 · en-tête compact du studio (flèche + titre) et rangée de modes en pilules. */
+.screen-studio { gap: 8px; padding-block-start: 10px; }
+.studio-top { display: flex; align-items: center; gap: 10px; }
+.studio-back {
+  width: 46px; min-width: 46px; height: 46px; min-height: 46px; padding: 0;
+  border: 1.5px solid var(--line); border-radius: 50%;
+  background: var(--surface); color: var(--text);
+  font-size: 22px; font-weight: 700; display: grid; place-items: center;
+}
+.studio-top strong { font-size: 20px; font-weight: 800; color: var(--text); }
+.emotion-studio .seg { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding: 0 0 2px; border: 0; background: transparent; }
+.emotion-studio .seg button { flex: 0 0 auto; min-height: 44px; padding: 0 12px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; }
+.emotion-studio .seg button.active { border-color: var(--brand); background: var(--brand-soft, #E1F1EA); color: var(--brand-dark, var(--brand)); }
+
+/* E11 · Les visages : une consigne, six visages fixes (3 × 2) et deux pilules. */
+.kid-faces { gap: 8px; }
+.kid-faces .face-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 14px 6px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.face-kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  color: var(--muted);
+}
+
+.face-word {
+  margin: 0;
+  font-size: clamp(24px, 7.5vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.face-model .visual { --vs: 76px; }
+
+.face-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.face-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 108px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.face-tile .visual { --vs: clamp(48px, 14vw, 62px); }
+.face-tile .face-label { font-size: 16px; font-weight: 700; color: var(--text); text-transform: lowercase; }
+.face-tile.right { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft, #E1F1EA); }
+.face-tile.faded { opacity: .35; }
+
+.kid-face-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Les pilules sont des repères, pas des boutons : taille compacte comme la maquette. */
+.face-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--info-fill, #DEEAF2);
+  color: var(--info-ink, #24445C);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.face-pill.soft { background: var(--surface-mid, #F0EADD); color: var(--muted); }
+
 .emotion-card {
   display: flex;
   flex-direction: column;
@@ -267,9 +359,12 @@
 
 .emotion-card .face { font-size: 46px; line-height: 1; }
 .emotion-card b { font-size: 20px; font-weight: 800; }
-.emotion-card small { font-size: 15px; opacity: .8; }
+.emotion-card small { font-size: 15px; opacity: .8; color: inherit; }
+/* Le thème Doux peint tous les <small> en gris : sur les cartes pastel d'émotions,
+   le mot darija reprend la couleur de la carte (contraste AA en clair comme en sombre). */
+:root[data-theme="doux"] .emotion-card small { color: inherit; }
 
-.emotion-card.joyeux { background: #FBF0D9; color: #573F0B; }
+.emotion-card.joyeux { background: #F1EBDD; color: #573F0B; }
 .emotion-card.triste { background: #DEEAF2; color: #24445C; }
 .emotion-card.en-colere { background: #E6D6E4; color: #4A3248; }
 .emotion-card.apaise { background: #DDEFE6; color: #165546; }
@@ -286,18 +381,18 @@
 
 .calm-invite .calm-ico {
   flex: none;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--surface-mid, #E7E9E2);
   display: grid;
   place-items: center;
-  font-size: 26px;
+  font-size: 22px;
 }
 
 .calm-invite .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.calm-invite b { font-size: 19px; font-weight: 800; }
-.calm-invite small { font-size: 15px; color: var(--muted); }
+.calm-invite b { font-size: 16.5px; font-weight: 800; }
+.calm-invite small { font-size: 13.5px; color: var(--muted); }
 
 .btn.ghost.calm-open {
   flex: none;
@@ -333,30 +428,38 @@
 .kid-level-count { font-size: 15px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 
 /* ---------- 6. E09 · frise verticale de la journée ---------- */
-.screen-day .sched-wrap { gap: 10px; }
+/* Les onglets de routine, le choix du mode et les étoiles restent côté adulte. */
+body:not(.parent) .screen-day .sched-tabs,
+body:not(.parent) .screen-day .sched-top { display: none; }
+
+.screen-day .sched-wrap { gap: 8px; }
 
 .screen-day .sched-list {
   position: relative;
-  gap: 10px;
-  padding-inline-start: 24px;
+  gap: 9px;
+  padding-inline-start: 30px;
 }
 
 .screen-day .sched-list::before {
   content: "";
   position: absolute;
-  inset-block: 10px;
+  inset-block: 16px;
   inset-inline-start: 9px;
   width: 2px;
-  background: var(--line);
+  background: #E3D7C3;
 }
 
 .screen-day .sched-row {
   position: relative;
+  display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  min-height: 88px;
+  padding: 10px 14px;
+  /* Pas de « overflow: hidden » : la pastille de la frise dépasse à gauche du cadre. */
+  overflow: visible;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: none;
 }
@@ -364,51 +467,107 @@
 .screen-day .sched-row::before {
   content: "";
   position: absolute;
-  inset-inline-start: -21px;
+  inset-inline-start: -29px;
   inset-block-start: 50%;
   translate: 0 -50%;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--surface);
-  border: 2px solid var(--line-strong, var(--line));
+  border: 2px solid #C9B893;
 }
 
-.screen-day .sched-row.done::before { background: var(--brand); border-color: var(--brand); }
-.screen-day .sched-row.current::before { background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 5px var(--brand-soft, #E1F1EA); }
-.screen-day .sched-row.current { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft, #E1F1EA); }
-.screen-day .sched-row.done { background: var(--surface); border-color: var(--line); }
+.screen-day .sched-row.done::before { background: #7FA98F; border-color: #7FA98F; }
+.screen-day .sched-row.current::before {
+  background: var(--brand);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 5px var(--brand-soft, #E1F1EA);
+}
+
+.screen-day .sched-row.done,
+.screen-day .sched-row.current { background: var(--surface); }
+.screen-day .sched-row.current {
+  border-color: var(--brand);
+  outline: none !important;
+  box-shadow: 0 0 0 1.5px var(--brand) !important;
+}
+.screen-day .sched-row.done { border-color: var(--line); }
 .screen-day .sched-row.done .sched-label { text-decoration: none; color: var(--text); }
 .screen-day .sched-row.done .sched-step .visual { opacity: 1; }
 
-.screen-day .sched-step { align-items: center; gap: 12px; padding: 2px; }
-.screen-day .sched-label { font-size: 19px; font-weight: 800; gap: 2px; }
-.screen-day .sched-sub { font-size: 15px; font-weight: 400; color: var(--muted); }
+.screen-day .sched-step {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 2px;
+  flex-wrap: nowrap;
+}
+.screen-day .sched-step .visual {
+  --vs: 56px;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 16px;
+  background: var(--surface-mid, #F0EADD);
+  overflow: hidden;
+}
+.screen-day .sched-step .visual .photo-btn { display: none; }
+.screen-day .sched-step .visual img,
+.screen-day .sched-step .visual .visual-picto { width: 40px; height: 40px; object-fit: contain; }
+.screen-day .sched-label { flex: 1 1 auto; min-width: 0; font-size: 19px; font-weight: 800; gap: 2px; }
+.screen-day .sched-sub { font-size: 14px; font-weight: 600; color: var(--muted); }
+
+/* L'état est une pastille à droite, comme sur la maquette. */
+.screen-day .sched-row.done .sched-sub,
+.screen-day .sched-row:not(.done):not(.current) .sched-sub {
+  margin-inline-start: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  background: var(--surface-mid, #F0EADD);
+}
+.screen-day .sched-row.done .sched-sub {
+  background: var(--success-fill, #DDEFE6);
+  color: var(--success-ink, #1E5C48);
+}
+.screen-day .sched-row.done .sched-sub::before { content: "✓ "; }
+
+/* Le repère « petites étapes » reste dans la fiche ouverte ; la maquette
+   ne montre que le titre et l'état. */
+.screen-day .sub-hint { display: none; }
 
 .screen-day .now-pill {
   flex: none;
+  white-space: nowrap;
   background: var(--brand);
   color: #fff;
   border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 11px;
+  padding: 8px 14px;
+  font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: .06em;
+  letter-spacing: .04em;
   text-transform: uppercase;
 }
 
+/* La case reste dans le document (44 px) pour le clavier et les tests,
+   mais c'est la pastille qui porte l'état, comme sur la maquette. */
 .screen-day .sched-check {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--line-strong, var(--line));
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 18px;
-  color: #fff;
+  position: absolute;
+  inset-inline-end: 8px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  width: 112px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
 }
-
-.screen-day .sched-row.done .sched-check { background: var(--success-fill, #DDEFE6); border-color: var(--success, var(--brand)); color: var(--brand-dark, var(--brand)); }
+.screen-day .sched-row.done .sched-check { background: transparent; border: 0; }
 .screen-day .sched-tabs { gap: 8px; }
 .screen-day .sched-tab { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 15px; font-weight: 700; }
 .screen-day .sched-tab.on { border-color: var(--brand); background: var(--brand-soft, #E1F1EA); color: var(--brand-dark, var(--brand)); }
@@ -443,4 +602,138 @@
   .section-tile.kid-tile .ico { width: 48px; height: 48px; font-size: 22px; }
   .section-tile.kid-tile b { font-size: 17px; }
   .emotion-card { min-height: 140px; }
+}
+
+
+/* ---------- 4. E12 · le coin calme plein écran ---------- */
+.calm-overlay {
+  background: #E9F4EE !important;
+}
+
+.calm-overlay .calm-panel { max-width: none; }
+
+.calm-overlay.calm-focus {
+  padding-block: 46px 24px;
+}
+
+.calm-overlay .calm-circle {
+  width: min(50vw, 190px);
+  height: min(50vw, 190px);
+  font-size: 58px;
+  background: #EDF7F1;
+  border: 1.5px solid #BFDCCB;
+  box-shadow: 0 0 0 26px rgb(255 255 255 / .38), 0 0 0 58px rgb(255 255 255 / .18);
+}
+
+/* L'emoji de décor ne doit pas apparaître au centre : le cercle porte le texte. */
+.calm-overlay.calm-focus .calm-glow { display: none; }
+
+.calm-focus-note,
+.calm-focus-actions { display: none; }
+
+/* Le mode respiration (bouton Commencer) : un seul écran, comme l'image E12. */
+.calm-overlay.calm-focus .calm-head { justify-content: flex-end; }
+.calm-overlay.calm-focus .calm-head h2,
+.calm-overlay.calm-focus .friend-banner,
+.calm-overlay.calm-focus .calm-block:not(.calm-breath) { display: none !important; }
+
+.calm-overlay.calm-focus .calm-breath {
+  background: transparent;
+  border: 0;
+  padding: 10px 0 0;
+  gap: 16px;
+}
+
+.calm-overlay.calm-focus .calm-breath h3,
+.calm-overlay.calm-focus .calm-breath > .row.center { display: none; }
+
+.calm-overlay.calm-focus .calm-focus-note {
+  display: block;
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.calm-overlay.calm-focus .calm-focus-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.calm-overlay.calm-focus .calm-focus-actions .btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong, var(--line));
+  background: transparent;
+}
+
+.calm-overlay.calm-focus .calm-circle.in { transform: scale(1.12); }
+
+/* E12 — plein écran calme : le texte de respiration vit dans le cercle.
+   La maquette pose le cercle au tiers de l'écran, pas collé à « Fermer ». */
+.calm-overlay.calm-focus .calm-breath { position: relative; margin-block-start: clamp(40px, 18vh, 150px); }
+.calm-overlay.calm-focus .calm-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: transparent;              /* l'emoji de décor disparaît, le texte reste */
+}
+.calm-overlay.calm-focus .calm-circle .calm-text {
+  margin: 0;
+  padding: 0 24px;
+  color: var(--text);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.calm-overlay.calm-focus .calm-circle .note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+.calm-overlay.calm-focus .calm-close {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong, var(--line));
+  background: transparent;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Mode parent : les maquettes P01 à P19 ne montrent que « Réglages parent »
+   et « Sauvegarde » en haut. Toilettes et Calme sont des raccourcis enfant. */
+@media (max-width: 600px) {
+  body.parent #toilet,
+  body.parent #calm { display: none !important; }
+  body.parent .util-rail { flex-wrap: nowrap; }
+}
+
+/* P02 : le hub ouvert tient lieu d'écran. L'accueil derrière ne s'affiche pas,
+   mais les autres espaces (Parler, Jeux…) gardent leur vue et leurs tests. */
+body.parent #parent-bar.open ~ main#view .screen.home { display: none; }
+
+/* E13 : la pause parent est une carte calme centrée, pas un mot géant.
+   Le texte DOM reste exactement « ⏸ Pause » (vérifié par les e2e) ; le nuage
+   est un simple décor CSS, absent du texte lu par les lecteurs d'écran. */
+.pause-banner {
+  background: rgb(250 247 240 / .97);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--text);
+  align-content: center;
+  gap: 10px;
+}
+.pause-banner::before {
+  content: "☁️";
+  font-size: 56px;
+  line-height: 1;
 }

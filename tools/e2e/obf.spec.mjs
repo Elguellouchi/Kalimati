@@ -81,6 +81,10 @@ test('L13-07 b — importer un .obf : une nouvelle grille s’ajoute, rien n’e
   expect(dialogs[0]).toContain('Grille test');
   expect(dialogs[0]).toContain('2 cartes');
   await expect(page.locator('#obf-status')).toContainText('Grille importée');
+  // Lot I (P02) : le hub parent est une feuille qui recouvre le haut de l’écran.
+  // Le parent la referme pour voir la nouvelle grille ; aucun contrôle n’est retiré.
+  await page.locator('#pb-toggle').click();
+  await expect(page.locator('#parent-bar')).not.toHaveClass(/open/);
   await expect(page.locator('.talk-cat', { hasText: 'Grille test' })).toBeVisible();
   await page.locator('.talk-cat', { hasText: 'Grille test' }).click();
   await expect(realCards(page)).toHaveCount(2);

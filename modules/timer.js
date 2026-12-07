@@ -45,7 +45,7 @@ export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose =
   let startedAt = null;
 
   const disc = h('div', { class: 'timer-disc' });
-  disc.append(svgNode(`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+  disc.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
     <path class="timer-sector" fill="${color}"/></svg>`));
   const sector = disc.querySelector('.timer-sector');
   const clock = h('div', { class: 'timer-clock' }, formatTime(remaining));

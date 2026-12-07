@@ -111,6 +111,11 @@ const TX = {
     studioShow: '👉 Montre l’émotion',
     studioLife: '🏠 Dans la vie',
     studioMirror: '🪞 Miroir magique',
+    facesTitle: 'Les visages',
+    facesSub: 'Regarde et montre le même visage',
+    showMeShort: 'MONTRE',
+    withAdult: 'avec un adulte',
+    familyPhotos: 'photos de la famille',
     showMe: 'Montre-moi : {word}',
     howFeels: 'Comment se sent-elle ?',
     adultText: 'Texte pour l’adulte',
@@ -180,6 +185,11 @@ const TX = {
 // qui exige que chaque clé française existe aussi dans les tables darija et arabe générées.
 // La darija et l'arabe sont fournis juste après, dans l'écriture darija choisie.
 const EX_UI_FR = {
+  facesTitle: 'Les visages',
+  facesSub: 'Regarde et montre le même visage',
+  showMeShort: 'MONTRE',
+  withAdult: 'avec un adulte',
+  familyPhotos: 'photos de la famille',
   exShowLetter: 'Montre le {letter}',
   exAskLetter: 'Demandez : « Quelle est cette lettre ? »',
   exLetterSound: 'Quelle lettre fait ce son ?',

@@ -30,6 +30,7 @@ export function createStripController(app) {
   const showEchoCue = (...args) => app.showEchoCue(...args);
   const state = app.state;
   const tappableCard = (...args) => app.tappableCard(...args);
+  const cardVisual = (...args) => app.cardVisual(...args);
   // ---------- Bande de phrase (chaque mot garde sa langue : code-switching) ----------
   // v9.13 : le moteur hors-ligne (modules/morphology.js) conjugue et accorde la phrase. En français, en darija
   // et (v10.7) dans les 4 variétés amazighes (phrase affichée seulement : pas de voix du téléphone en amazigh).
@@ -100,7 +101,43 @@ export function createStripController(app) {
     const talk = document.querySelector('.talk');
     if (talk) talk.classList.toggle('has-phrase', state.strip.length > 0);
     renderSuggestions();
+    renderTalkPhrase();
     refreshTenseHints();
+  }
+
+  // Lot I (E03) : la phrase en cours, en grand sous le titre de Parler. Cette fonction
+  // est appelée à chaque changement de la bande (ajout, retrait, effacement), donc
+  // l’affichage suit immédiatement le toucher. Les deux boutons ne font que toucher
+  // ceux de la bande du haut : aucune logique en double, « Effacer » garde son annulation.
+  const PHRASE_COUNT_WORDS = { 1: 'Un', 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq', 6: 'Six', 7: 'Sept', 8: 'Huit' };
+  function renderTalkPhrase() {
+    const sub = document.getElementById('talk-sub');
+    if (sub) {
+      sub.textContent = state.parent
+        ? 'Mode adulte — les cartes se modifient'
+        : state.strip.length
+          ? `${PHRASE_COUNT_WORDS[state.strip.length] || state.strip.length} ${state.strip.length > 1 ? 'mots' : 'mot'} dans ta phrase`
+          : 'Touche une image, puis écoute ta phrase';
+    }
+    const panel = document.getElementById('talk-phrase');
+    if (!panel) return;
+    if (state.parent || !state.strip.length) {
+      panel.hidden = true;
+      panel.replaceChildren();
+      return;
+    }
+    panel.hidden = false;
+    panel.replaceChildren(
+      h('p', { class: 'talk-phrase-kicker' }, 'TA PHRASE'),
+      h('div', { class: 'talk-phrase-row' },
+        h('div', { class: 'talk-phrase-cards' }, state.strip.map((item) => h('span', { class: 'talk-phrase-mini', 'aria-hidden': 'true' },
+          cardVisual(item.card), h('span', { class: 'label' }, label(item.card, item.lang))))),
+        h('p', { class: 'talk-phrase-text', dir: 'auto' }, `« ${state.strip.map((item) => label(item.card, item.lang)).join(' ')} »`)),
+      h('div', { class: 'talk-phrase-actions' },
+        h('button', { type: 'button', class: 'btn primary talk-phrase-say', onclick: () => document.getElementById('btn-play')?.click() },
+          h('span', { 'aria-hidden': 'true' }, '🔊'), ' Dire la phrase'),
+        h('button', { type: 'button', class: 'btn ghost talk-phrase-clear', onclick: () => document.getElementById('btn-clear')?.click() },
+          h('span', { 'aria-hidden': 'true' }, '↩'), ' Effacer')));
   }
 
   // v10.19 : conjugaison visible là où l'enfant parle. Un verbe de la grille montre
@@ -294,5 +331,5 @@ export function createStripController(app) {
     if (twinBtn) twinBtn.onclick = () => { const next = twinSwap(state.twin, state.lang); if (next && next !== state.lang) setLang(next); };
   }
 
-  return { renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, setupStrip };
+  return { renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkPhrase, setupStrip };
 }

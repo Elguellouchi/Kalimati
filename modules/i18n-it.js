@@ -10,6 +10,11 @@
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
 export const TX_IT = {
+  'facesTitle': 'I volti',
+  'facesSub': 'Guarda e mostra la stessa faccia',
+  'showMeShort': 'MOSTRA',
+  'withAdult': 'con un adulto',
+  'familyPhotos': 'foto di famiglia',
   'home': '🏠 Home',
   'back': '← Indietro',
   'starsOfFive': '{n} stelle su 5',

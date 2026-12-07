@@ -10,6 +10,11 @@
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
 export const TX_NL = {
+  'facesTitle': 'De gezichten',
+  'facesSub': 'Kijk en wijs hetzelfde gezicht aan',
+  'showMeShort': 'WIJS AAN',
+  'withAdult': 'met een volwassene',
+  'familyPhotos': 'foto’s van de familie',
   'home': '🏠 Start',
   'back': '← Terug',
   'starsOfFive': '{n} van de 5 sterren',

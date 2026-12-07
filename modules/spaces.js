@@ -236,7 +236,8 @@ export function createNavigator(app) {
   // v10.9 (lot A, pépite 2) : les jeux ne reçoivent que les cartes non masquées dans Parler.
   const context = () => {
     setPlayableCards(app.state.cards, { parent: app.state.parent, onlyReviewed: app.state.onlyReviewed });
-    return { lang: app.state.lang, parent: app.state.parent, cards: playableCards(app.state.cards), onCleanup: (fn) => cleanups.push(fn) };
+    // Lot I (E11) : certains ateliers portent leur propre en-tête ; ils peuvent revenir en arrière.
+    return { lang: app.state.lang, parent: app.state.parent, cards: playableCards(app.state.cards), onCleanup: (fn) => cleanups.push(fn), back };
   };
   const photoHint = () => (app.state.parent ? h('p', { class: 'photo-hint' }, tx('photoHint', app.state.lang)) : null);
 
@@ -441,7 +442,9 @@ export function createNavigator(app) {
         h('p', { class: 'ask' }, '🔒 L’atelier orthophonie se fait avec un adulte.'),
         h('p', { class: 'note' }, 'Adulte : restez appuyé 3 secondes sur le cadenas en haut, puis rouvrez l’atelier.'))));
   const hygieneHome = (initialId = null) => (setActiveGameId('hygiene-hub'), h('div', { class: 'screen' }, header(`🫧 ${tx('hygieneTitle', app.state.lang)}`, tx('hygieneSub', app.state.lang)), friendBanner('hygiene'), adultClinicBar(), photoHint(), hygieneHubScreen(context(), initialId), missionReward('mchicha')));
-  const studioScreen = () => (setActiveGameId('emotions-studio'), h('div', { class: 'screen' }, header(`😊 ${tx('studioTitle', app.state.lang)}`), friendBanner('emotions'), photoHint(), emotionStudio(context()), missionReward('hmama')));
+  // Lot I (E11) : le studio porte son propre en-tête compact (flèche + titre) pour que
+  // la consigne et les six visages tiennent dans le premier écran, comme sur la maquette.
+  const studioScreen = () => (setActiveGameId('emotions-studio'), h('div', { class: 'screen kid-screen screen-studio' }, emotionStudio(context()), missionReward('hmama')));
   const galleryScreen = () => h('div', { class: 'screen' }, header(`📸 ${tx('photosTitle', app.state.lang)}`),
     app.state.parent ? photoGallery() : h('p', { class: 'ask' }, '🔒 Réservé aux adultes : restez appuyé sur le cadenas en haut à droite.'));
 

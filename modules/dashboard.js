@@ -134,7 +134,7 @@ function weeklyTrendChart(all) {
     </g>`;
   }).join('');
   const svg = h('div', { class: 'trend-chart' },
-    svgNode(`<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Évolution sur 7 jours">
+    svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Évolution sur 7 jours">
       <line x1="${padL}" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="currentColor" stroke-opacity=".2"/>
       ${bars}
     </svg>`));
@@ -256,9 +256,13 @@ function amazighVoicePacksBox() {
       // v10.7.1 : on dit clairement d'où viennent les voix (robot d'essai, accent, licence).
       const accent = info && l.code !== 'shi' && /mms-tts-shi/.test(String(info.model || '')) ? ', accent tachelhit' : '';
       const kind = info && info.trial ? ` (${info.source === 'douar' ? 'voix du Douar et ' : ''}voix d’essai, robot${accent})` : '';
-      return h('div', { class: 'row spread wrap amz-pack-row' },
-        h('div', {}, h('strong', {}, `${l.flag} ${l.name}`), h('small', { class: 'lang-sub' }, info ? `✅ ${info.count} voix gardées dans le téléphone${kind}` : l.sub)),
-        h('div', { class: 'row' }, dl, rm));
+      return h('div', { class: `amz-pack-card${info ? ' is-ready' : ''}` },
+        h('div', { class: 'amz-pack-head' },
+          h('div', { class: 'amz-pack-name' },
+            h('strong', {}, `${l.flag} ${l.name}`),
+            h('small', { class: 'lang-sub' }, info ? `${info.count} voix dans le téléphone${kind}` : `${l.sub} · non installé`)),
+          h('span', { class: `amz-chip${info ? ' ok' : ''}` }, info ? '✓ prêtes' : 'à installer')),
+        h('div', { class: 'row wrap' }, dl, rm));
     });
 
     const expLang = h('select', { 'aria-label': 'Variété à partager' }, amzLangs.map((l) => h('option', { value: l.code }, l.name)));
@@ -311,11 +315,15 @@ function amazighVoicePacksBox() {
     importBtn.onclick = () => importInput.click();
 
     body.replaceChildren(
-      h('p', { class: 'note' }, 'En amazigh, la carte dit la voix enregistrée en mode parent (éditeur de la carte). Sans voix, elle reste muette : en mode parent, elle porte la pastille « 🎙️ » suivie de la variété (par exemple 🎙️ SHI). Ces voix restent dans le téléphone : elles ne sont pas dans la sauvegarde.'),
+      h('p', { class: 'note' }, 'Sur ce téléphone, sans réseau. Ces voix ne sont pas dans la sauvegarde.'),
       h('h4', {}, '📥 Packs de voix d’essai (une variété à la fois)'),
-      h('p', { class: 'note' }, 'Voix faites par un robot, en attendant de vraies voix. Elles peuvent mal prononcer : un locuteur natif doit les écouter. Le pack de la langue choisie arrive tout seul. Votre voix enregistrée passe toujours avant.'),
-      h('p', { class: 'note' }, 'Origine : synthèse vocale Meta MMS-TTS (facebook/mms-tts), licence CC BY-NC 4.0 : usage non commercial seulement.'),
       ...rows,
+      // E17 : les explications longues restent là, mais repliées sous les cartes.
+      h('details', { class: 'amz-more' },
+        h('summary', {}, 'À savoir sur ces voix'),
+        h('p', { class: 'note' }, 'En amazigh, la carte dit la voix enregistrée en mode parent (éditeur de la carte). Sans voix, elle reste muette : en mode parent, elle porte la pastille « 🎙️ » suivie de la variété (par exemple 🎙️ SHI).'),
+        h('p', { class: 'note' }, 'Voix faites par un robot, en attendant de vraies voix. Elles peuvent mal prononcer : un locuteur natif doit les écouter. Le pack de la langue choisie arrive tout seul. Votre voix enregistrée passe toujours avant.'),
+        h('p', { class: 'note' }, 'Origine : synthèse vocale Meta MMS-TTS (facebook/mms-tts), licence CC BY-NC 4.0 : usage non commercial seulement.')),
       usage ? h('p', { class: 'note' }, `Mémoire utilisée par Kalimati : ${usage.usageMb} Mo.`) : null,
       h('h4', {}, '🤝 « Voix du Douar » : partager vos voix avec d’autres familles'),
       h('p', { class: 'note' }, 'Seules les voix d’adultes partent, jamais celle d’un enfant ni les cartes « Moi », « Sœur / Frère » ou « Thérapeute ».'),

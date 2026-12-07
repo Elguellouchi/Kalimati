@@ -240,7 +240,7 @@ function fill(box) {
   else {
     const svg = illustration(key);
     const sources = svg ? [] : libreSources(box);
-    if (svg) content = h('span', { class: 'visual-art' }, svgNode(`<svg viewBox="0 0 200 200" role="img" aria-hidden="true">${svg}</svg>`));
+    if (svg) content = h('span', { class: 'visual-art' }, svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-hidden="true">${svg}</svg>`));
     else if (sources.length) content = libreImage(box, sources);
     else content = h('span', { class: 'emoji' }, box.dataset.renderedEmoji || '❔');
   }

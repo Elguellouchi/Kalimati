@@ -151,7 +151,7 @@ const a7 = coachGame('A.7', () => ({ item: 'apres-erreur', body: [bigCard('🙂'
   expected: 'Après une erreur, l’enfant continue la tâche sans cri ni refus.', labels: { plus: 'A continué calmement ✅' } }));
 
 // ---------- B : performance visuelle ----------
-const sizedEmoji = (emoji, scale) => { const s = h('span', { class: 'visual concept-visual' }); s.append(svgNode(`<svg viewBox="0 0 200 200"><text x="100" y="108" font-size="${Math.round(160 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
+const sizedEmoji = (emoji, scale) => { const s = h('span', { class: 'visual concept-visual' }); s.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><text x="100" y="108" font-size="${Math.round(160 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
 const b7 = orderGame('B.7', (rand, p) => {
   const n = Math.min(5, 3 + Math.floor(p.level / 300));
   const c = rPick(rand, pool('B.7'));
@@ -251,7 +251,7 @@ const b14 = () => {
 
 // ---------- C : langage réceptif ----------
 const TINTS = [['rose', 0], ['vert', 1]];
-const tintedEmoji = (emoji, scale, variant) => { const s = h('span', { class: 'visual concept-visual' }); const bg = ['#FDE7EF', '#E3F4EF'][variant]; s.append(svgNode(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="34" fill="${bg}"/><text x="100" y="108" font-size="${Math.round(130 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
+const tintedEmoji = (emoji, scale, variant) => { const s = h('span', { class: 'visual concept-visual' }); const bg = ['#FDE7EF', '#E3F4EF'][variant]; s.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="34" fill="${bg}"/><text x="100" y="108" font-size="${Math.round(130 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
 const c5 = choiceGame('C.5', (rand, p) => {
   const c = rPick(rand, pool('C.5', (x) => !['formes', 'lieux'].includes(x.cat)));
   const two = p.level > 300;
@@ -274,7 +274,7 @@ function prepScene(emoji, prep) {
     derrière: obj(150, 85, 56) + box,
   }[prep];
   const el = h('span', { class: 'visual concept-visual' });
-  el.append(svgNode(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`));
+  el.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`));
   return el;
 }
 const c6 = choiceGame('C.6', (rand, p) => {
@@ -655,7 +655,7 @@ const b15 = choiceGame('B.15', (rand, p) => {
   const renderCombo = ([glyph], [col], [scale], [deg]) => {
     const el = h('span', { class: 'visual concept-visual' });
     const fz = Math.round(92 * scale);
-    el.append(svgNode(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#F8FAF9"/><g transform="translate(100,100) rotate(${deg})"><text x="0" y="6" font-size="${fz}" fill="${col}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(glyph)}</text></g></svg>`));
+    el.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#F8FAF9"/><g transform="translate(100,100) rotate(${deg})"><text x="0" y="6" font-size="${fz}" fill="${col}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(glyph)}</text></g></svg>`));
     return el;
   };
 

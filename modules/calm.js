@@ -48,28 +48,44 @@ function calmDone(text, lang) {
 }
 
 function breathing(lang) {
-  const circle = h('div', { class: 'calm-circle' }, '🌸');
-  const text = h('p', { class: 'calm-text' }, 'Touche pour respirer avec moi');
-  const count = h('p', { class: 'note' }, '');
+  // Lot I (E12) : le texte de respiration vit DANS le cercle. L'emoji de décor est une
+  // pastille à part : avant, « circle.textContent = emoji » effaçait le texte à chaque souffle.
+  const glow = h('span', { class: 'calm-glow', 'aria-hidden': 'true' }, '🌸');
+  const circle = h('div', { class: 'calm-circle' }, glow);
+  const text = h('p', { class: 'calm-text' }, 'Je respire');
+  const count = h('p', { class: 'note' }, `${BREATH_SECONDS} secondes`);
   let token = 0;
   const run = async () => {
+    // Lot I (E12) : la respiration devient un écran calme plein, sans les autres blocs.
+    overlay?.classList.add('calm-focus');
+    // Le texte de respiration passe à l'intérieur du grand cercle, comme sur la maquette.
+    if (!circle.contains(text)) circle.append(text, count);
     const me = ++token;
     for (let i = 0; overlay && me === token; i += 1) {
       const [emoji, inhale, exhale] = BREATH_THEMES[Math.floor(i / 3) % BREATH_THEMES.length];
-      circle.textContent = emoji;
-      circle.classList.add('in'); text.textContent = `${inhale}…`; say(inhale, 'نتنفس', lang);
+      glow.textContent = emoji;
+      // Le cercle grandit et diminue ; le titre reste stable, comme sur la maquette E12.
+      circle.classList.add('in'); say(inhale, 'نتنفس', lang);
       await wait(BREATH_SECONDS * 1000);
       if (!overlay || me !== token) break;
-      circle.classList.remove('in'); text.textContent = `${exhale}…`; say(exhale, 'نخرج النفس', lang);
+      circle.classList.remove('in'); say(exhale, 'نخرج النفس', lang);
       await wait(BREATH_SECONDS * 1000);
-      count.textContent = `${i + 1} respiration${i ? 's' : ''} 🌿`;
     }
     circle.classList.remove('in');
   };
   const stop = () => { token += 1; calmDone(text, lang); };
   circle.onclick = () => { if (!circle.classList.contains('in')) run(); };
-  return h('section', { class: 'calm-block' }, h('h3', {}, '🫁 Respirer (autant qu’il faut)'), circle, text, count,
-    h('div', { class: 'row center' }, btn('▶ Commencer', run, 'primary'), btn('😌 Je suis calme', stop, 'ghost')));
+  const leaveFocus = (selector) => {
+    overlay?.classList.remove('calm-focus');
+    overlay?.querySelector(selector)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  return h('section', { class: 'calm-block calm-breath' }, h('h3', {}, '🫁 Respirer (autant qu’il faut)'), circle, text, count,
+    h('p', { class: 'calm-focus-note' }, 'Tu peux rester ici aussi longtemps que tu veux. Rien ne presse.'),
+    h('div', { class: 'row center' }, btn('▶ Commencer', run, 'primary'), btn('😌 Je suis calme', stop, 'ghost')),
+    h('div', { class: 'calm-focus-actions' },
+      btn('Compter', () => leaveFocus('.calm-count'), 'ghost'),
+      btn('Bulles', () => leaveFocus('.calm-bubbles'), 'ghost'),
+      btn('Demander une pause', () => leaveFocus('.calm-feel'), 'ghost')));
 }
 
 function counting(lang) {
@@ -99,7 +115,7 @@ function counting(lang) {
   }
   draw();
   const done = () => { calmDone(total$, lang); total = 0; round = 0; setTimeout(() => { if (overlay) { draw(); total$.textContent = 'Touche, je compte avec toi'; } }, 2500); };
-  return h('section', { class: 'calm-block' }, h('h3', {}, '🔢 Compter avec moi (sans fin)'), title, grid, total$, btn('😌 Je suis calme', done, 'ghost'));
+  return h('section', { class: 'calm-block calm-count' }, h('h3', {}, '🔢 Compter avec moi (sans fin)'), title, grid, total$, btn('😌 Je suis calme', done, 'ghost'));
 }
 
 function bubbles(lang) {
@@ -125,13 +141,13 @@ function bubbles(lang) {
   const tickBubbles = () => { if (!field.isConnected) { clearInterval(timer); timer = null; return; } add(); };
   const done = () => { clearInterval(timer); timer = null; field.replaceChildren(); calmDone(score, lang); popped = 0; };
   setTimeout(start, 400);
-  return h('section', { class: 'calm-block' }, h('h3', {}, '🫧 Bulles à éclater'), field, score,
+  return h('section', { class: 'calm-block calm-bubbles' }, h('h3', {}, '🫧 Bulles à éclater'), field, score,
     h('div', { class: 'row center' }, btn('▶ Encore des bulles', start, 'primary'), btn('😌 Je suis calme', done, 'ghost')));
 }
 
 function feelings(lang) {
   const list = EMOTIONS.filter((e) => FEELINGS.includes(e.id));
-  return h('section', { class: 'calm-block' }, h('h3', {}, '💬 Je me sens…'),
+  return h('section', { class: 'calm-block calm-feel' }, h('h3', {}, '💬 Je me sens…'),
     h('div', { class: 'choices', style: { '--cols': 3 } }, list.map((e) => h('button', { type: 'button', class: 'choice', onclick: () => say(FEELING_SAY[e.id][0], FEELING_SAY[e.id][1], lang) },
       renderVisual({ vkey: e.vkey }, { button: false }), h('span', { class: 'label' }, e.fr)))),
     h('div', { class: 'choices', style: { '--cols': 2 } }, NEEDS.map(([emoji, fr, ar]) => h('button', { type: 'button', class: 'choice', onclick: () => say(fr, ar, lang) },
@@ -184,7 +200,7 @@ export function openCalm(lang = 'fr') {
     jmimlaTimer = 0;
     if (overlay) unlockFriendSticker('jmimla').catch(() => {});
   }, 30000);
-  const closeBtn = btn('✖ Fermer', closeCalm, 'ghost');
+  const closeBtn = btn('Fermer', closeCalm, 'ghost calm-close');
   overlay = h('div', { class: 'calm-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Coin calme' },
     h('div', { class: 'calm-panel' },
       h('div', { class: 'row calm-head' }, h('h2', {}, '🌈 Mon coin calme'), closeBtn),

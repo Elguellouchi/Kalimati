@@ -10,6 +10,11 @@
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
 export const TX_ZH = {
+  'facesTitle': '面孔',
+  'facesSub': '看一看，指出同样的脸',
+  'showMeShort': '指一指',
+  'withAdult': '和大人一起',
+  'familyPhotos': '家人照片',
   'home': '🏠 首页',
   'back': '← 返回',
   'starsOfFive': '{n} 颗星（共 5 颗）',

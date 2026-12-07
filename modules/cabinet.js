@@ -52,7 +52,7 @@ function sparkline(values, { width = 150, height = 42 } = {}) {
   if (!paths.dots.length) return h('div', { class: 'cab-spark empty' }, h('span', {}, '—'));
   const lines = paths.segments.map((segment) => `<path d="${segment}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
   const dot = paths.last ? `<circle cx="${paths.last.x.toFixed(1)}" cy="${paths.last.y.toFixed(1)}" r="3.6" fill="currentColor"/>` : '';
-  return h('div', { class: 'cab-spark' }, h('div', {}, svgNode(`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Courbe d’autonomie">${lines}${dot}</svg>`)));
+  return h('div', { class: 'cab-spark' }, h('div', {}, svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Courbe d’autonomie">${lines}${dot}</svg>`)));
 }
 
 function ring(value) {

@@ -106,7 +106,7 @@ function hubIntro() {
   const back = h('button', {
     type: 'button',
     class: 'hub-back',
-    'aria-label': 'Fermer les réglages et revenir à l’enfant',
+    'aria-label': 'Revenir à l’enfant',
     onclick: () => byId('pb-toggle')?.click(),
   }, appIcon('arrow-left', 18));
 

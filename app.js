@@ -84,7 +84,8 @@ const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'clinic',
 
 // Lot I (E02) : trois colonnes par défaut, comme la maquette de référence.
 // Un parent qui choisit 2, 4 ou 5 dans « Taille » garde son choix enregistré.
-const state = { cards: [], cat: 'manger', lang: 'fr', twin: null, amazighScript: 'both', cols: 3, parent: false, strip: [], space: 'home', playing: -1, modeling: false, model: [], wordLit: null, place: null, placeBoards: [], scenes: [], videos: [], talkMode: 'coach', intent: null, onlyReviewed: false, emojiSkinTone: 'default' };
+// Le dossier « Essentiel » ouvre Parler, comme « Mes mots » sur l'image E02.
+const state = { cards: [], cat: 'base', lang: 'fr', twin: null, amazighScript: 'both', cols: 3, parent: false, strip: [], space: 'home', playing: -1, modeling: false, model: [], wordLit: null, place: null, placeBoards: [], scenes: [], videos: [], talkMode: 'coach', intent: null, onlyReviewed: false, emojiSkinTone: 'default' };
 const photoUrls = new Map();
 const $ = (selector) => document.querySelector(selector);
 const nav = createNavigator({ container: null, state, renderAll: () => renderAll(), renderAllTalk: () => { if (state.space === 'talk') renderAll(); }, goHome: () => openSpace('home') });

@@ -142,7 +142,9 @@ body .screen.home .home-hello.hello {
   padding: 4px 2px 6px;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  /* style.css impose `background: var(--surface) !important` sur .home-hello ;
+     la maquette E01 pose la bienvenue directement sur le papier. */
+  background: transparent !important;
   box-shadow: none;
   text-align: start;
   min-height: 0;
@@ -269,9 +271,15 @@ body .screen.home .home-tile .ht-note svg { width: 13px; height: 13px; flex: non
 }
 
 :root[data-theme="doux"] body .screen.home .home-tile.tile-talk { --tile-bg: #DDEFE6; --tile-ink: #143F33; }
-:root[data-theme="doux"] body .screen.home .home-tile.tile-play { --tile-bg: #E3E8FA; --tile-ink: #232B4A; }
-:root[data-theme="doux"] body .screen.home .home-tile.tile-day { --tile-bg: #FBF0D9; --tile-ink: #573F0B; }
-:root[data-theme="doux"] body .screen.home .home-tile.tile-feel { --tile-bg: #FAE3D0; --tile-ink: #6B452A; }
+/* Teintes des tuiles d'accueil : pastels désaturés (S ≤ 0,45) pour rester « papier »,
+   sans aplat vif ; les encres foncées gardent le contraste AA. */
+:root[data-theme="doux"] body .screen.home .home-tile.tile-play { --tile-bg: #E4E8F2; --tile-ink: #232B4A; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-day { --tile-bg: #F1EBDD; --tile-ink: #573F0B; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-feel { --tile-bg: #F1E6DC; --tile-ink: #6B452A; }
+
+/* Légende des classes de mots (visible en mode adulte) : en Doux, les pastilles restent
+   des repères neutres. Les couleurs de grammaire vivent sur le bord des cartes. */
+:root[data-theme="doux"] .legend i { background: var(--line) !important; }
 :root[data-theme="doux"] body .screen.home .home-tile.tile-clinic,
 :root[data-theme="doux"] body .screen.home .home-tile.tile-atelier { --tile-bg: #ECE4F2; --tile-ink: #43304F; }
 
@@ -361,6 +369,23 @@ body .screen.home .home-now-chevron {
 
 body .screen.home .home-now-chevron svg { width: 18px; height: 18px; }
 
+/* Tuile « Mes ateliers » (E01) : une bande fine, pour laisser la porte adulte visible. */
+body .screen.home .home-tile.tile-clinic {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-areas: "icon title" "icon sub";
+  align-items: center;
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 1px;
+  min-height: 76px;
+  padding: 10px 14px;
+}
+
+body .screen.home .home-tile.tile-clinic .ht-icon { grid-area: icon; width: 42px; height: 42px; }
+body .screen.home .home-tile.tile-clinic strong { grid-area: title; font-size: 17px; }
+body .screen.home .home-tile.tile-clinic small { grid-area: sub; font-size: 12.5px; }
+
 /* Une seule porte adulte : pointillés discrets pour l'enfant, prune pour l'adulte. */
 body .screen.home .home-adults { display: flex; flex-direction: column; gap: 8px; }
 
@@ -385,6 +410,7 @@ body .screen.home .home-adult.adult-door {
 
 body .screen.home .adult-door-text {
   display: flex;
+  flex-direction: row;
   align-items: baseline;
   gap: 2px;
   flex-wrap: wrap;
@@ -477,7 +503,8 @@ body .screen.home .app-version {
   gap: 7px;
   width: auto;
   min-width: 0;
-  min-height: 40px;
+  /* 44 px minimum : cible tactile exigée par le test TAcc-06. */
+  min-height: 44px;
   padding: 6px 14px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
@@ -566,9 +593,65 @@ body .screen.home .app-version {
   .talk > .grid .card > .visual { --vs: clamp(34px, 12vw, 52px); }
 }
 
+/* ---------- E03 : la phrase en cours, en grand sous le titre ---------- */
+.talk > .talk-phrase {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 12px 10px;
+  padding: 14px 16px 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-1);
+}
+/* Un panneau vide ne doit jamais laisser un cadre blanc : `display: flex`
+   l’emportait sur l’attribut `hidden`. */
+.talk > .talk-phrase[hidden] { display: none; }
+
+/* E04 : en mode adulte, les cartes restent propres comme la maquette. Le cadre
+   pointillé (repère « carte modifiable ») ne s’affiche qu’au survol ou au clavier. */
+body.parent .talk > .grid .card:not(.add),
+body.parent .talk > .core .card { outline: 0; }
+/* L7-04 : « Je montre ce mot » éclaire la carte même en mode adulte.
+   Sans cette ligne, le contour des cartes adultes (juste au-dessus) efface le repère. */
+body.parent .talk > .core .card.wow-lit,
+body.parent .talk > .grid .card.wow-lit { outline: 3px solid var(--gram, #8A8175); outline-offset: -3px; }
+body.parent .talk > .grid .card:not(.add):hover,
+body.parent .talk > .grid .card:not(.add):focus-visible {
+  outline: 3px dashed var(--brand);
+  outline-offset: -9px;
+}
+.talk-phrase-kicker {
+  margin: 0;
+  font-family: var(--font-clinic);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+.talk-phrase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.talk-phrase-cards { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; min-width: 0; }
+.talk-phrase-mini { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 44px; }
+.talk-phrase-mini > .visual { --vs: 40px; }
+.talk-phrase-mini > img { width: 40px; height: 40px; object-fit: cover; border-radius: 18%; }
+.talk-phrase-mini > .label { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+.talk-phrase-text { margin: 0 0 2px auto; font-size: 14px; font-weight: 600; color: var(--muted); }
+.talk-phrase-actions { display: flex; gap: 10px; }
+.talk-phrase-actions .btn { min-height: 52px; border-radius: 999px; font-size: 16px; }
+.talk-phrase-say { flex: 1 1 60%; }
+.talk-phrase-clear { flex: 0 1 auto; white-space: nowrap; }
+
 /* SUGGESTIONS (E03) : trois pastilles lisibles sous la phrase, pas une rangée de mini-cartes. */
 .talk > .suggest-row:not([hidden]) {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin: 0 12px 2px;
@@ -578,6 +661,19 @@ body .screen.home .app-version {
   overflow-x: auto;
   scrollbar-width: none;
 }
+
+/* E03 : le titre SUGGESTIONS sur sa propre ligne, comme la maquette. La pastille 💡
+   de la rangée est décorative : la phrase « Suggestions » suffit. */
+.talk > .suggest-row:not([hidden])::before {
+  content: "SUGGESTIONS";
+  flex-basis: 100%;
+  font-family: var(--font-clinic);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+.talk > .suggest-row > .suggest-label { display: none; }
 
 .talk > .suggest-row .suggest-label {
   font-family: var(--font-clinic);
@@ -613,4 +709,21 @@ body .screen.home .app-version {
 @media (max-width: 600px) {
   /* style.css masquait la rangée sur téléphone : la maquette E03 la montre. */
   .talk > .suggest-row:not([hidden]) { display: flex !important; }
+}
+
+
+/* ---------- Rangée d'outils du haut sur téléphone : trois pilules sur une ligne (E01, E02) ---------- */
+@media (max-width: 600px) {
+  .util-rail { gap: 6px; }
+  :root .top #toilet { padding: 0 9px; gap: 5px; }
+  :root .top #toilet span { font-size: 11.5px; }
+  :root .top #toilet b { font-size: 11px; }
+  :root .top #calm { padding: 0 9px; gap: 5px; }
+  :root .top #calm span { font-size: 12px; }
+  /* Mode parent : « Réglages parent » + cadenas + « Sauvegarde · il y a N j » doivent
+     tenir dans 390 px. On resserre les deux pilules ; le libellé peut s'élider. */
+  body.parent .util-rail { min-width: 0; max-width: 100%; }
+  body.parent #pb-toggle.parent-pill { padding: 0 10px; gap: 6px; }
+  body.parent #backup-pill { min-width: 0; padding: 0 9px; gap: 5px; }
+  body.parent #backup-pill .util-label { overflow: hidden; text-overflow: ellipsis; }
 }

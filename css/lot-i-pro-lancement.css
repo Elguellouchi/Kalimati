@@ -107,7 +107,10 @@
    ========================================================================== */
 
 /* --- P20-1 : encart de première ouverture (haut de l’accueil) --- */
-.onboarding-callout--first-run { display: block; padding: 6px 2px 14px; margin: 0 0 10px; border-radius: var(--radius-lg); background: transparent; border: 0; box-shadow: none; }
+/* L’encart occupe la hauteur utile du premier écran. Rien n’est retiré :
+   les tuiles d’accueil restent dans le flux, sous le pli, et se retrouvent
+   en faisant défiler. La barre de phrase et la navigation restent visibles. */
+.onboarding-callout--first-run { display: block; padding: 10px 2px 18px; margin: 0 0 10px; min-height: calc(100svh - 178px); border-radius: var(--radius-lg); background: transparent; border: 0; box-shadow: none; }
 .onboarding-callout--first-run .onboarding-kicker { margin: 0; }
 .onboarding-callout--first-run h1.pro-welcome-title { margin: 14px 0 10px; font-size: 34px; line-height: 1.04; font-weight: 800; letter-spacing: -.015em; color: var(--text); }
 .onboarding-callout--first-run .onboarding-tagline { margin: 0 0 4px; font-family: var(--font-clinic); font-size: 16px; line-height: 1.5; color: var(--muted); font-weight: 400; }
@@ -128,14 +131,20 @@
 :root[data-theme="doux"] .screen.onboarding .onboarding-block .onboarding-finish { background: var(--brand) !important; color: #FFFFFF !important; border: 0 !important; }
 
 /* --- P20-2 à P20-4 : les trois étapes --- */
-.screen.onboarding { padding-bottom: 24px; }
+/* L’assistant est un écran plein : la barre de phrase et la navigation basse
+   restent dans le document mais hors écran tant qu’une étape est ouverte.
+   Le parcours n’a qu’un chemin (Suivant, Retour, Plus tard), donc rien ne
+   manque. Sans :has(), elles restent affichées : l’écran reste utilisable. */
+body:has(.screen.onboarding) > header.top,
+body:has(.screen.onboarding) > #spaces { display: none; }
+.screen.onboarding { padding-top: 22px; padding-bottom: 24px; }
 .screen.onboarding .onboarding-steprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; }
 .screen.onboarding .onboarding-steprow .onboarding-stepcount { font-size: 12px; font-weight: 700; color: var(--muted); }
 .screen.onboarding .onboarding-steprow .onboarding-skip { min-height: 40px; padding: 0 10px; border: 0; background: transparent !important; color: var(--muted); font-size: 13.5px; font-weight: 700; }
 .screen.onboarding .onboarding-progress { height: 8px; border-radius: var(--radius-pill); background: var(--surface-mid); overflow: hidden; margin: 4px 0 14px; }
 .screen.onboarding .onboarding-progress > i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width var(--motion) var(--ease-calm); }
-.screen.onboarding .onboarding-title { margin: 0; font-size: 22px; line-height: 1.16; font-weight: 800; color: var(--text); }
-.screen.onboarding .onboarding-title + .onboarding-subtitle { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.screen.onboarding .onboarding-title { margin: 0; font-size: 28px; line-height: 1.12; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
+.screen.onboarding .onboarding-title + .onboarding-subtitle { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 
 .screen.onboarding .onboarding-langs, .screen.onboarding .onboarding-words { display: grid; gap: 10px; }
 .screen.onboarding .onboarding-langs { grid-template-columns: 1fr; margin-top: 12px; }
@@ -148,10 +157,10 @@
 .screen.onboarding .onboarding-lang.btn.active .onboarding-lang-mark { color: var(--brand); }
 
 .screen.onboarding .onboarding-words { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
-.screen.onboarding .onboarding-word { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 78px; padding: 5px 4px; border-radius: var(--radius); border: 1.5px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
-.screen.onboarding .onboarding-word .onboarding-word-emoji { font-size: 25px; line-height: 1.1; }
-.screen.onboarding .onboarding-word .onboarding-word-label { font-size: 13px; font-weight: 800; text-align: center; line-height: 1.2; }
-.screen.onboarding .onboarding-word .onboarding-word-sub { font-size: 11.5px; color: var(--muted); line-height: 1.2; }
+.screen.onboarding .onboarding-word { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 98px; padding: 10px 6px; border-radius: var(--radius); border: 1.5px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+.screen.onboarding .onboarding-word .onboarding-word-emoji { font-size: 34px; line-height: 1.1; }
+.screen.onboarding .onboarding-word .onboarding-word-label { font-size: 16px; font-weight: 800; text-align: center; line-height: 1.2; }
+.screen.onboarding .onboarding-word .onboarding-word-sub { font-size: 12.5px; color: var(--muted); line-height: 1.2; }
 .screen.onboarding .onboarding-word.on { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); background: var(--brand-soft); }
 .screen.onboarding .onboarding-count { display: inline-flex; align-items: center; gap: 5px; width: auto; margin: 10px 0 0; padding: 5px 10px; border-radius: var(--radius-pill); background: var(--success-fill); color: var(--success-ink); font-size: 12px; font-weight: 800; }
 .screen.onboarding .onboarding-count svg { width: 13px; height: 13px; }
@@ -161,8 +170,11 @@
 .screen.onboarding .onboarding-nav .onboarding-next { width: 100%; min-height: 50px; border-radius: 16px; font-size: 16px; font-weight: 800; }
 
 .screen.onboarding .onboarding-chosen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.screen.onboarding .onboarding-chosen li { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 88px; justify-content: center; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-low); font-size: 12.5px; font-weight: 700; text-align: center; }
-.screen.onboarding .onboarding-chosen .onboarding-chosen-emoji { font-size: 26px; line-height: 1.1; }
+.screen.onboarding .onboarding-chosen li { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 106px; justify-content: center; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-low); font-size: 15px; font-weight: 700; text-align: center; }
+.screen.onboarding .onboarding-chosen .onboarding-chosen-emoji { font-size: 34px; line-height: 1.1; }
+.screen.onboarding .onboarding-chosen .onboarding-chosen-sub { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+/* Le bandeau d’information reprend la pastille ⓘ de la maquette, sans texte lu en plus. */
+.screen.onboarding .pro-banner--info::before { content: "ⓘ"; flex: none; font-size: 16px; font-weight: 700; line-height: 1; }
 .screen.onboarding .onboarding-ready, .screen.onboarding .onboarding-resume { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .screen.onboarding .onboarding-privacy.pro-note, .screen.onboarding .onboarding-privacy { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 .screen.onboarding .pro-banner.onboarding-privacy { color: var(--success-ink); font-size: 13px; }

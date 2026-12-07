@@ -11,7 +11,7 @@ import { h, btn, pick, sample } from './util.js';
 import { speak } from '../speech.js';
 import { captureVideoFrame, playClap } from '../media.js';
 import { firstName, sisterName, people } from './aba.js';
-import { choiceBoard, bigCard, praise, modeTabs, autoNext } from './widgets.js';
+import { choiceBoard, bigCard, praise, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
 import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor } from './visuals.js';
 import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TWO_STEP_OBJECTS } from './content.js';
@@ -37,15 +37,49 @@ const emotionChoices = (target, lang) => [
 const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 
 // Mode 1 : « Montre qui est contente / triste / en colère… »
+// Lot I (E11) : la maquette montre « Les visages », une carte de consigne et six
+// visages fixes (3 × 2), au lieu de quatre choix tirés au hasard. Le studio ne note
+// aucun essai : la grille sert seulement à montrer et à nommer, avec l'adulte.
+const KID_FACES = ['content', 'triste', 'colere', 'peur', 'calme', 'fatigue'];
 const receptive = (ctx) => trialLoop((next) => {
   const lang = ctx.lang;
-  const target = pick(EMOTIONS);
+  const target = pick(EMOTIONS.filter((e) => KID_FACES.includes(e.id)));
   const word = emotionWord(target, lang);
   const ask = tx('showMe', lang, { word });
-  const after = h('div', { class: 'row center' });
   setTimeout(() => speak(ask), 300);
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, btn('🔊', () => speak(ask), 'ghost'), word),
-    h('div', { class: 'emotion-choices' }, choiceBoard({ choices: emotionChoices(target, lang), cols: 3, praise: word, onAnswer: () => { playClap(); after.replaceChildren(nextBtn(next)); } })),
+  const after = h('div', { class: 'row center' });
+  let done = false;
+  const tiles = KID_FACES.map((id) => {
+    const emotion = EMOTIONS.find((e) => e.id === id);
+    const label = emotionWord(emotion, lang);
+    const tile = h('button', { type: 'button', class: 'face-tile' },
+      renderVisual({ vkey: emotion.vkey, label }, { button: false }),
+      h('span', { class: 'face-label' }, label));
+    tile.onclick = () => {
+      if (done) return;
+      if (id === target.id) {
+        done = true;
+        tile.classList.add('right');
+        // Les autres visages s'effacent doucement : jamais de rouge ni de son d'échec.
+        tiles.forEach((other) => { if (other !== tile) other.classList.add('faded'); });
+        playClap();
+        speak(word);
+        after.replaceChildren(nextBtn(next));
+        return;
+      }
+      tile.classList.add('faded');
+    };
+    return tile;
+  });
+  return h('div', { class: 'stack kid-faces' },
+    h('section', { class: 'face-prompt', 'aria-live': 'polite' },
+      h('p', { class: 'face-kicker' }, tx('showMeShort', lang)),
+      h('p', { class: 'face-word' }, word),
+      h('div', { class: 'face-model', 'aria-hidden': 'true' }, renderVisual({ vkey: target.vkey, label: word }, { button: false }))),
+    h('div', { class: 'face-grid' }, tiles),
+    h('div', { class: 'kid-face-pills' },
+      h('span', { class: 'face-pill' }, '👤 ', tx('withAdult', lang)),
+      h('span', { class: 'face-pill soft' }, '📷 ', tx('familyPhotos', lang))),
     after);
 });
 
@@ -118,7 +152,31 @@ export function emotionStudio(ctx) {
   const modes = [[tx('studioShow', L), () => receptive(ctx)], [tx('studioLife', L), () => situations(ctx)], [tx('studioMirror', L), () => mirror(ctx)],
     // v10.23 (pépites 6 et 4) : quatrième mode = le quadrillage 2×2 et les moyens de se sentir mieux.
     [tx('moodTitle', L), () => moodMeterView(ctx, { wordOf: (emotion) => emotionWord(emotion, ctx.lang) })]];
-  return h('div', { class: 'stack emotion-studio' }, modeTabs(modes));
+  // Titre de l'en-tête par mode : le premier s'appelle « Les visages », comme la maquette E11.
+  const titles = [tx('facesTitle', L), tx('studioLife', L), tx('studioMirror', L), tx('moodTitle', L)];
+  const back = h('button', {
+    type: 'button', class: 'studio-back', 'aria-label': 'Retour',
+    onclick: () => (typeof ctx.back === 'function' ? ctx.back() : null),
+  }, '←');
+  // Le titre suit l'onglet : sur « Les visages », l'en-tête dit exactement « Les visages »
+  // comme la maquette E11, sans empiler deux titres.
+  const cleanLabel = (label) => String(label).replace(/^[^\p{L}\p{N}]+\s*/u, '');
+  const title = h('strong', {});
+  const sub = h('p', { class: 'kid-sub studio-sub' });
+  const tabs = h('div', { class: 'seg' });
+  const body = h('div');
+  const show = (i) => {
+    title.textContent = cleanLabel(titles[i]);
+    sub.textContent = i === 0 ? tx('facesSub', L) : '';
+    tabs.replaceChildren(...modes.map(([label], j) => h('button', {
+      type: 'button', class: j === i ? 'active' : '', 'aria-pressed': String(j === i), onclick: () => show(j),
+    }, label)));
+    body.replaceChildren(modes[i][1]());
+  };
+  show(0);
+  return h('div', { class: 'stack emotion-studio' },
+    h('div', { class: 'studio-top' }, back, title),
+    sub, tabs, body);
 }
 
 // ---------- 📸 Personnaliser avec nos vraies photos ----------
