@@ -7,6 +7,8 @@
 // Journal erreurs : aucun type émis ici (lecture seule des statuts des voix).
 // Tests : tools/e2e/ (accueil, mot de la semaine) ; tools/test-lot4-qualite.mjs.
 import { h } from './util.js';
+import * as db from '../db.js';
+import { backupAgeDays, backupReminderNeeded } from './backup-reminder.js';
 import { lastAmazighPlay, speak } from '../speech.js';
 import { clinicT } from './clinic-i18n.js';
 import { nour } from './nour.js';
@@ -31,10 +33,52 @@ export function createHomeViews(app, deps) {
     ['emotions', '😊', 'tFeel', 'sFeel', 'tile-feel'],
   ];
 
+  // Lot design B : un seul bandeau quand le mode parent est ouvert, au-dessus du flux enfant.
+  function parentModeBanner() {
+    if (!state.parent) return null;
+    return h('p', { class: 'parent-mode-banner', role: 'status' },
+      h('span', { class: 'parent-mode-banner-icon', 'aria-hidden': 'true' }, '🔓'),
+      h('span', {}, 'Mode parent ouvert · l’enfant peut voir cet écran'));
+  }
+
+  // Lot design B : une seule porte adulte. Fermée, elle annonce le cadenas ;
+  // ouverte, elle mène aux réglages et rappelle l’âge de la sauvegarde.
+  function adultDoor() {
+    const text = state.parent ? 'Réglages et suivi' : 'Espace adulte';
+    const sub = state.parent ? '' : 'progrès · réglages · sauvegarde';
+    const note = h('small', { class: 'adult-door-note' }, sub);
+    if (state.parent) fillBackupNote(note);
+    return h('button', {
+      type: 'button', class: 'home-adult adult-door', 'aria-pressed': String(state.parent),
+      onclick: () => openSpace('progress'),
+    },
+    h('span', { class: 'adult-door-icon', 'aria-hidden': 'true' }, state.parent ? '🔓' : '🔒'),
+    h('span', { class: 'adult-door-text' }, h('strong', {}, text), note),
+    h('span', { class: 'adult-door-chevron', 'aria-hidden': 'true' }, '›'));
+  }
+
+  // La sauvegarde se lit dans le téléphone, sans réseau. Le texte se remplit dès que la base répond.
+  function fillBackupNote(node) {
+    if (!node) return;
+    db.getSetting('lastBackupAt').then((at) => {
+      if (!node.isConnected) return;
+      const days = backupAgeDays(at);
+      const text = days === null ? 'Jamais sauvegardé · pensez à sauvegarder'
+        : days === 0 ? 'Sauvegardé aujourd’hui'
+          : `Sauvegarde il y a ${days} jour${days > 1 ? 's' : ''}`;
+      node.textContent = text;
+      node.classList.toggle('late', backupReminderNeeded(days));
+    }).catch(() => {
+      if (node.isConnected) node.textContent = 'Sauvegarde : voir les réglages';
+    });
+  }
+
   function homeScreen() {
     const kidName = firstName(state.lang);
     const hello = `${ui('hello', state.lang)} ${kidName} !`;
     return h('div', { class: 'screen home' },
+      parentModeBanner(),
+      // Lot design B : la première ouverture est un encart à part, au-dessus du flux enfant.
       app.onboardingCallout?.() || null,
       h('button', { type: 'button', class: 'home-hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },
         h('span', { class: 'home-nour' }, nour({ pose: 'wave', size: 96 })),
@@ -51,9 +95,11 @@ export function createHomeViews(app, deps) {
       }, h('span', { class: 'home-emoji' }, '🧩'), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null),
       // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent.
       state.parent ? wordOfWeekBox() : null,
-      h('button', { type: 'button', class: 'home-adult', onclick: () => openSpace('progress') }, state.parent ? '📊 Progrès & Console Bêta (adultes)' : '🔒 Progrès (adultes)'),
-      // v10.16 : cabinet multi-patients du psychologue / orthophoniste (fiches pseudonymisées).
-      h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') }, state.parent ? '🩺 Espace thérapeute · cabinet multi-patients' : '🔒 Espace thérapeute (adultes)'),
+      h('div', { class: 'home-adults' },
+        adultDoor(),
+        // v10.16 : cabinet multi-patients du psychologue / orthophoniste (fiches pseudonymisées).
+        // Lot design B : visible seulement une fois le mode parent ouvert (une seule porte pour l'enfant).
+        state.parent ? h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') }, '🩺 Espace thérapeute · cabinet multi-patients') : null),
       amazighVoiceLine(),
       // v9.16.2 : numéro de version visible, pour vérifier que le téléphone a bien la dernière mise à jour.
       h('p', { class: 'app-version' }, `Kalimati ${APP_VERSION}`));

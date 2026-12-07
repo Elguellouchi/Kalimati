@@ -12,8 +12,13 @@ import { h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { registerExtraCategory } from './lexique-rules.js';
 import { LANGS, htmlDirFor } from './languages.js';
+import { ONBOARDING_DRAFT_KEY, sanitizeOnboardingDraft } from './onboarding-draft.js';
 
 export const ONBOARDING_KEY = 'onboardingDone';
+// Lot design B : « Plus tard » met l'encart en pause sans le supprimer pour toujours.
+// Il revient au bout de 7 jours, et les trois étapes reprennent où le parent s'est arrêté.
+export const ONBOARDING_SNOOZE_KEY = 'onboardingLaterAt';
+const SNOOZE_DAYS = 7;
 
 // Les 6 mots proposés au départ. Ils reprennent des cartes qui existent déjà : le parent pourra
 // les modifier ensuite avec 📷 en mode parent. Aucune photo, aucune voix n'est copiée ici.
@@ -44,6 +49,9 @@ const STRINGS = {
     ready: 'Touchez une image pour entendre le mot. Vous pourrez ajouter des photos en mode parent.',
     chosen: 'Mots choisis :',
     count: '%n% mot(s) sur 3',
+    preview: 'Voici à quoi ressemblera sa grille.',
+    restore: 'J’ai déjà une sauvegarde',
+    resume: 'Reprise : vos choix sont gardés.',
   },
   dr: {
     welcome: 'مرحبا ف كاليماتي',
@@ -62,6 +70,9 @@ const STRINGS = {
     ready: 'دوس على تصويرة باش تسمع الكلمة. تقدر تزيد تصاور فمود الوالدين.',
     chosen: 'الكلمات المختارة:',
     count: '%n% كلمة من 3',
+    preview: 'هاكا غادي تكون الشبكة ديالو.',
+    restore: 'عندي سوفجارد من قبل',
+    resume: 'كنكملو من فين وقفتي: الاختيارات محفوظة.',
   },
   ar: {
     welcome: 'مرحبًا في كاليماتي',
@@ -80,6 +91,9 @@ const STRINGS = {
     ready: 'المس صورة لتسمع الكلمة. يمكنك إضافة صور في وضع الوالدين.',
     chosen: 'الكلمات المختارة:',
     count: '%n% من 3 كلمات',
+    preview: 'هكذا ستبدو شبكته.',
+    restore: 'لديّ نسخة احتياطية',
+    resume: 'متابعة من حيث توقفت: اختياراتك محفوظة.',
   },
 };
 
@@ -101,13 +115,15 @@ export function createOnboarding(app) {
   let loaded = false;
   let done = false;
   let fresh = false;
+  let snoozedUntil = 0;
 
   // Lu une seule fois au démarrage, AVANT que les cartes de départ soient semées : « aucune grille ».
   async function load() {
     try {
-      const [doneValue, seeded, migrated] = await db.getSettings([ONBOARDING_KEY, 'seeded', 'v3migrated']);
+      const [doneValue, seeded, migrated, laterValue] = await db.getSettings([ONBOARDING_KEY, 'seeded', 'v3migrated', ONBOARDING_SNOOZE_KEY]);
       done = doneValue === true;
       fresh = !done && !seeded && !migrated;
+      snoozedUntil = Number(laterValue) || 0;
     } catch {
       done = true;
       fresh = false;
@@ -115,16 +131,44 @@ export function createOnboarding(app) {
     loaded = true;
   }
 
+  // Lot design B : l'encart reste au-dessus du flux enfant (pas dans les tuiles), avec un aperçu
+  // du résultat, une seule action principale, la reprise d'une sauvegarde et « Plus tard ».
   function callout() {
-    if (!loaded || !fresh || done) return null;
+    if (!loaded || !fresh || done || Date.now() < snoozedUntil) return null;
     const t = onboardingStrings(state.lang);
-    return h('section', { class: 'onboarding-callout', 'aria-label': t.welcome },
+    const previewWords = SUGGESTED_WORDS.slice(-3);
+    const section = h('section', { class: 'onboarding-callout onboarding-callout--first-run', 'aria-label': t.welcome },
+      h('p', { class: 'onboarding-kicker' }, `🌿 ${t.welcome}`),
       h('p', { class: 'onboarding-tagline' }, t.tagline),
       h('p', { class: 'onboarding-privacy' }, t.privacy),
-      h('button', {
-        type: 'button', class: 'btn primary onboarding-start',
-        onclick: () => open(),
-      }, t.start));
+      h('div', { class: 'onboarding-preview', 'aria-hidden': 'true' },
+        previewWords.map((word) => h('span', { class: 'onboarding-preview-card' },
+          h('span', { class: 'onboarding-preview-emoji' }, word.emoji),
+          h('small', {}, wordLabel(word, state.lang))))),
+      h('p', { class: 'onboarding-preview-note note' }, t.preview),
+      h('div', { class: 'onboarding-actions' },
+        h('button', {
+          type: 'button', class: 'btn primary onboarding-start',
+          onclick: () => { void open(); },
+        }, t.start),
+        h('button', {
+          type: 'button', class: 'btn ghost onboarding-restore',
+          onclick: () => { document.getElementById('import')?.click(); },
+        }, t.restore),
+        h('button', {
+          type: 'button', class: 'btn ghost onboarding-later',
+          onclick: () => { void snooze(); section.remove(); },
+        }, t.later)));
+    return section;
+  }
+
+  async function snooze() {
+    snoozedUntil = Date.now() + SNOOZE_DAYS * 86400000;
+    try {
+      await db.setSetting(ONBOARDING_SNOOZE_KEY, snoozedUntil);
+    } catch (error) {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, `onboarding_snooze_failed:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
+    }
   }
 
   async function markDone() {
@@ -163,7 +207,8 @@ export function createOnboarding(app) {
       const col = Math.min(index + 1, width);
       return {
         id: `onb-${now.toString(36)}-${index + 1}`,
-        wordId: null,
+        // Lot design B : la carte garde l'identité du mot choisi, même si son identifiant change.
+        wordId: word.id,
         cat: catId,
         fr: base.fr || word.fr,
         sub: '',
@@ -192,11 +237,32 @@ export function createOnboarding(app) {
     return catId;
   }
 
-  function open() {
+  async function open() {
     let chosenLang = (['fr', 'dr', 'ar'].includes(state.lang) ? state.lang : 'fr');
     let selection = [];
     let step = 1;
+    let resumed = false;
+    // Lot design B : si le parent a fermé l'application en route, ses choix reviennent.
+    try {
+      const draft = sanitizeOnboardingDraft(
+        await db.getSetting(ONBOARDING_DRAFT_KEY),
+        SUGGESTED_WORDS.map((word) => word.id),
+      );
+      if (draft) {
+        chosenLang = draft.lang;
+        selection = draft.selection;
+        step = draft.step;
+        resumed = true;
+      }
+    } catch (error) {
+      // Sans brouillon lisible, on repart de l'étape 1 ; l'incident reste dans le journal local.
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, `onboarding_draft_read_failed:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
+    }
     const mount = h('div', { class: 'onboarding-root', dir: htmlDirFor(chosenLang), 'aria-label': onboardingStrings(chosenLang).welcome });
+
+    function saveDraft() {
+      db.setSetting(ONBOARDING_DRAFT_KEY, { lang: chosenLang, selection, step, at: Date.now() }).catch(() => {});
+    }
 
     const languages = ['fr', 'dr', 'ar'].map((code) => LANGS.find((lang) => lang.code === code)).filter(Boolean);
 
@@ -206,18 +272,19 @@ export function createOnboarding(app) {
         h('div', { class: 'onboarding-langs' }, languages.map((lang) => h('button', {
           type: 'button', class: `btn ghost onboarding-lang${lang.code === chosenLang ? ' active' : ''}`,
           'data-onb-lang': lang.code, dir: lang.rtl ? 'rtl' : 'ltr',
-          onclick: () => { chosenLang = lang.code; step = 2; render(); },
+          onclick: () => { chosenLang = lang.code; step = 2; saveDraft(); render(); },
         }, `${lang.flag} ${lang.name}`))));
     }
 
     function goNext() {
-      if (selection.length >= 1) { step = 3; render(); }
+      if (selection.length >= 1) { step = 3; saveDraft(); render(); }
     }
 
     // Un seul endroit pour cocher/décocher un mot : les tuiles restent simples à lire.
     function toggleWord(id) {
       if (selection.includes(id)) selection = selection.filter((item) => item !== id);
       else if (selection.length < 3) selection = [...selection, id];
+      saveDraft();
       render();
     }
 
@@ -229,7 +296,7 @@ export function createOnboarding(app) {
         onclick: () => toggleWord(word.id),
       }, h('span', { class: 'onboarding-word-emoji', 'aria-hidden': 'true' }, word.emoji),
       h('span', { class: 'onboarding-word-label' }, wordLabel(word, chosenLang)))));
-      const back = h('button', { type: 'button', class: 'btn ghost', 'id': 'onb-back', onclick: () => { step = 1; render(); } }, t.back);
+      const back = h('button', { type: 'button', class: 'btn ghost', 'id': 'onb-back', onclick: () => { step = 1; saveDraft(); render(); } }, t.back);
       const next = h('button', {
         type: 'button', class: 'btn primary', id: 'onb-next',
         onclick: () => goNext(),
@@ -255,7 +322,7 @@ export function createOnboarding(app) {
         h('p', { class: 'onboarding-ready note' }, t.ready),
         h('p', { class: 'onboarding-privacy note' }, t.privacy),
         h('div', { class: 'row wrap' },
-          h('button', { type: 'button', class: 'btn ghost', id: 'onb-back', onclick: () => { step = 2; render(); } }, t.back),
+          h('button', { type: 'button', class: 'btn ghost', id: 'onb-back', onclick: () => { step = 2; saveDraft(); render(); } }, t.back),
           finish));
     }
 
@@ -264,14 +331,18 @@ export function createOnboarding(app) {
       const body = step === 1 ? languageStep(t) : step === 2 ? wordsStep(t) : readyStep(t);
       mount.setAttribute('dir', htmlDirFor(chosenLang));
       mount.replaceChildren(h('div', { class: 'screen onboarding', 'data-step': String(step), dir: htmlDirFor(chosenLang) },
+        h('div', { class: 'onboarding-progress', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': '3', 'aria-valuenow': String(step), 'aria-label': `${step} / 3` },
+          h('i', { style: `width:${Math.round((step / 3) * 100)}%` })),
         h('h2', { class: 'onboarding-welcome' }, t.welcome),
         h('p', { class: 'onboarding-tagline' }, t.tagline),
+        resumed && step > 1 ? h('p', { class: 'onboarding-resume note' }, t.resume) : null,
         body));
     }
 
     async function complete() {
       try {
         await markDone();
+        db.setSetting(ONBOARDING_DRAFT_KEY, null).catch(() => {});
         const catId = await createStarterGrid(selection, chosenLang);
         if (typeof app.setLang === 'function') await app.setLang(chosenLang);
         if (catId) state.cat = catId;
