@@ -11,29 +11,38 @@ import * as db from '../db.js';
 import { backupAgeDays, backupReminderNeeded } from './backup-reminder.js';
 import { lastAmazighPlay, speak } from '../speech.js';
 import { clinicT } from './clinic-i18n.js';
-import { nour } from './nour.js';
-import { LANGS, isAmazighLang, langInfo, ui } from './languages.js';
-import { tx } from './section-i18n.js';
+import { isAmazighLang, langInfo, ui } from './languages.js';
 import { APP_VERSION } from './version.js';
 import { isStudyMode, tileVisibleInStudy } from './study-mode.js';
 import { amazighAutoStep, amazighVoiceStatus, autoInstallAmazighVoicePack, retryAmazighVoicePack } from './voice-packs.js';
 import { firstName } from './aba.js';
 import { appIcon } from './ui-icons.js';
 import { homeNowCard } from './home-now.js';
+import { listChildren } from './child-profiles.js';
 
 export function createHomeViews(app, deps) {
   const { openSpace, wordOfWeekBox = () => null } = deps;
   const state = app.state;
   const sayMenu = (...args) => app.sayMenu(...args);
-  const openLangPicker = (...args) => app.openLangPicker(...args);
 
-  // ---------- Écran d'accueil : grandes tuiles colorées, une par espace ----------
+  // ---------- Écran d'accueil : quatre tuiles pastel, une par espace (E01) ----------
+  // Le nom de l'icône au trait voyage avec la tuile : les commandes de l'enfant ne sont jamais
+  // des emoji (règle du Lot I). Le nom affiché vient des fichiers de langue, jamais du code.
   const HOME_TILES = [
-    ['talk', '🗣️', 'tTalk', 'sTalk', 'tile-talk'],
-    ['session', '🎮', 'tPlay', 'sPlay', 'tile-play'],
-    ['routines', '📅', 'tDay', 'sDay', 'tile-day'],
-    ['emotions', '😊', 'tFeel', 'sFeel', 'tile-feel'],
+    ['talk', 'chat', 'sTalk', 'tile-talk'],
+    ['session', 'gamepad', 'sPlay', 'tile-play'],
+    ['routines', 'calendar', 'sDay', 'tile-day'],
+    ['emotions', 'smile', 'sFeel', 'tile-feel'],
   ];
+
+  // Le plant de la pastille : dessiné localement, même forme que la maquette E01.
+  const sproutIcon = () => h('svg', {
+    viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6',
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
+  },
+  h('path', { d: 'M12 21v-8' }),
+  h('path', { d: 'M12 13.5c0-4.1 2.7-7 7-7 0 4.1-3 7-7 7Z' }),
+  h('path', { d: 'M12 15.5c0-3.1-2.2-5.5-5.6-5.5 0 3.2 2.3 5.5 5.6 5.5Z' }));
 
   // Lot design B : un seul bandeau quand le mode parent est ouvert, au-dessus du flux enfant.
   function parentModeBanner() {
@@ -46,17 +55,25 @@ export function createHomeViews(app, deps) {
   // Lot design B : une seule porte adulte. Fermée, elle annonce le cadenas ;
   // ouverte, elle mène aux réglages et rappelle l’âge de la sauvegarde.
   function adultDoor() {
-    const text = state.parent ? 'Réglages et suivi' : 'Espace adulte';
-    const sub = state.parent ? '' : 'progrès · réglages · sauvegarde';
-    const note = h('small', { class: 'adult-door-note' }, sub);
-    if (state.parent) fillBackupNote(note);
+    if (state.parent) {
+      const note = h('span', { class: 'adult-door-note' });
+      fillBackupNote(note);
+      return h('button', {
+        type: 'button', class: 'home-adult adult-door is-parent', 'aria-pressed': String(state.parent),
+        onclick: () => openSpace('progress'),
+      },
+      h('span', { class: 'adult-door-text' },
+        h('strong', {}, 'Réglages et suivi'),
+        h('span', { class: 'adult-door-mid', 'aria-hidden': 'true' }, ' · '),
+        note),
+      h('span', { class: 'adult-door-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 17)));
+    }
     return h('button', {
       type: 'button', class: 'home-adult adult-door', 'aria-pressed': String(state.parent),
       onclick: () => openSpace('progress'),
     },
-    h('span', { class: 'adult-door-icon', 'aria-hidden': 'true' }, state.parent ? '🔓' : '🔒'),
-    h('span', { class: 'adult-door-text' }, h('strong', {}, text), note),
-    h('span', { class: 'adult-door-chevron', 'aria-hidden': 'true' }, '›'));
+    h('span', { class: 'adult-door-text' }, 'Espace adulte · progrès et réglages'),
+    h('span', { class: 'adult-door-lock', 'aria-hidden': 'true' }, appIcon('lock', 17)));
   }
 
   // La sauvegarde se lit dans le téléphone, sans réseau. Le texte se remplit dès que la base répond.
@@ -75,26 +92,49 @@ export function createHomeViews(app, deps) {
     });
   }
 
+  // P01 : la ligne du bas dit la version, l’essai et le nombre d’enfants sur ce téléphone.
+  function parentVersionLine() {
+    const parts = [`Kalimati ${APP_VERSION}`];
+    if (globalThis.KalimatiStorage?.isTrial?.()) parts.push('essai');
+    const kids = listChildren().length || 1;
+    parts.push(kids > 1 ? `${kids} enfants sur ce téléphone` : '1 enfant sur ce téléphone');
+    return parts.join(' · ');
+  }
+
   function homeScreen() {
     const kidName = firstName(state.lang);
     const hello = `${ui('hello', state.lang)} ${kidName} !`;
     return h('div', { class: 'screen home' },
       parentModeBanner(),
+      // E16 : le mode étude se dit en une ligne douce, au-dessus de l’accueil.
+      isStudyMode() ? h('p', { class: 'ds-banner ds-banner--info study-banner', role: 'status' },
+        h('span', { class: 'ds-banner-icon', 'aria-hidden': 'true' }, appIcon('book', 18)),
+        h('span', {}, 'Mode étude — jeux guidés seulement')) : null,
       // Lot design B : la première ouverture est un encart à part, au-dessus du flux enfant.
       app.onboardingCallout?.() || null,
-      // Lot I (E01) : un seul bloc de bienvenue, comme la référence.
-      h('button', { type: 'button', class: 'home-hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },
-        h('span', { class: 'home-nour', 'aria-hidden': 'true' }, nour({ pose: 'wave', size: 72 })),
-        h('span', { class: 'home-hello-text' }, h('strong', {}, hello), h('span', {}, ui('ask', state.lang)))),
-      h('div', { class: 'home-grid' }, HOME_TILES.filter(([id]) => tileVisibleInStudy(id)).map(([id, emoji, titleKey, subKey, cls]) => h('button', {
-        type: 'button', class: `home-tile ${cls}`, onclick: () => { sayMenu(titleKey); openSpace(id); },
-      }, h('span', { class: 'home-emoji', 'aria-hidden': 'true' }, emoji), h('strong', {}, ui(titleKey, state.lang)), h('small', {}, ui(subKey, state.lang)))),
+      // Lot I (E01) : une seule ligne de bienvenue — la pastille verte, le prénom, la question.
+      h('button', { type: 'button', class: 'home-hello hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },
+        h('span', { class: 'hello-avatar avatar', 'aria-hidden': 'true' }, sproutIcon()),
+        h('span', { class: 'hello-text' },
+          h('strong', { class: 'hello-name' }, hello),
+          h('span', { class: 'hello-sub' }, ui('ask', state.lang)))),
+      h('div', { class: 'home-grid' }, HOME_TILES.filter(([id]) => tileVisibleInStudy(id)).map(([id, icon, subKey, cls]) => h('button', {
+        type: 'button', class: `home-tile ${cls}`, onclick: () => { sayMenu(id); openSpace(id); },
+      }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon(icon, 24)), h('strong', {}, ui(id, state.lang)), h('small', {}, ui(subKey, state.lang)))),
       // v10.15 : les ateliers cliniques ont une grande tuile à part (séance guidée, matrices, cahier de vie…).
       // Lot 8 (L8-02) : en mode étude, ils contiennent le ballon et le masque : la tuile est cachée.
       !isStudyMode() ? h('button', {
         type: 'button', class: 'home-tile tile-clinic',
         onclick: () => { speak(clinicT('clinic', 'fr'), { lang: 'fr' }); openSpace('clinique'); },
-      }, h('span', { class: 'home-emoji' }, '🧩'), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null),
+      }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null,
+      // E16 : en mode étude, l’atelier reste visible mais derrière un cadenas : jamais les jeux seuls.
+      isStudyMode() ? h('button', {
+        type: 'button', class: 'home-tile tile-atelier',
+        onclick: () => { if (state.parent) openSpace('clinique'); },
+      },
+      h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)),
+      h('strong', {}, clinicT('tClinic', state.lang)),
+      h('small', { class: 'ht-note' }, 'Avec un adulte ', appIcon('lock', 13))) : null),
       // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent.
       state.parent ? wordOfWeekBox() : null,
       // Lot I (E01) : la carte « Maintenant » lit la routine du jour dans le téléphone.
@@ -103,12 +143,12 @@ export function createHomeViews(app, deps) {
         adultDoor(),
         // v10.16 : cabinet multi-patients du psychologue / orthophoniste (fiches pseudonymisées).
         // Lot design B : visible seulement une fois le mode parent ouvert (une seule porte pour l'enfant).
-        state.parent ? h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') }, '🩺 Espace thérapeute · cabinet multi-patients') : null),
+        state.parent ? h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') },
+          h('span', { class: 'adult-door-lock', 'aria-hidden': 'true' }, appIcon('stethoscope', 17)),
+          h('span', {}, 'Espace thérapeute · cabinet multi-patients')) : null),
       amazighVoiceLine(),
-      // Le choix de la langue reste accessible : une ligne discrète, pas une pastille de plus.
-      h('button', { type: 'button', class: 'home-lang', onclick: openLangPicker }, `${langInfo(state.lang).flag} ${langInfo(state.lang).name} · 🌍 ${tx('languagesCount', state.lang, { n: LANGS.length })}`),
-      // v9.16.2 : numéro de version visible, pour vérifier que le téléphone a bien la dernière mise à jour.
-      h('p', { class: 'app-version' }, `Kalimati ${APP_VERSION} · tout reste dans ce téléphone`));
+      // P01 : en mode parent, la même ligne dit aussi l’essai et le nombre d’enfants.
+      h('p', { class: 'app-version' }, state.parent ? parentVersionLine() : `Kalimati ${APP_VERSION} · tout reste dans ce téléphone`));
   }
 
   // ---------- v10.7.2 : état des voix amazighes, en petit sur l'Accueil ----------

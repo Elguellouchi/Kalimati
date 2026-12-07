@@ -1,3 +1,427 @@
 /* css/lot-i-accueil-parler.css — Lot I (v10.79) : feuille de la zone « accueil-parler ».
    Écrite par l’agent de la zone, chargée après style.css et css/lot-i-coque.css.
-   Elle ne contient que des règles visuelles : aucune donnée, aucun identifiant de test supprimé. */
+   Elle ne contient que des règles visuelles : aucune donnée, aucun identifiant de test supprimé.
+   Sources : maquettes E01, E02, E03, E04, E13, E14, E16, P01, X03, X04, X05.
+   Aucun rouge, aucun clignotement, sens de lecture logique pour l’arabe et la darija. */
+
+/* ==========================================================================
+   1. Petits composants de la référence, absents de style.css
+   (ils portent le préfixe .ds- du système « Papier & Jardin »)
+   ========================================================================== */
+
+.ds-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-clinic);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.ds-banner svg { width: 18px; height: 18px; flex: none; }
+.ds-banner > span { min-width: 0; }
+.ds-banner .ds-banner-action { margin-inline-start: auto; }
+
+.ds-banner--info { background: var(--info-fill); color: var(--info-ink); }
+.ds-banner--warn { background: var(--amber-fill); color: var(--amber-ink); }
+.ds-banner--ok { background: var(--success-fill); color: var(--success-ink); }
+
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-clinic);
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--surface-mid);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ds-chip svg { width: 14px; height: 14px; flex: none; }
+.ds-chip--done { background: var(--success-fill); color: var(--success-ink); }
+.ds-chip--warn { background: var(--peach-fill); color: var(--peach-ink); }
+.ds-chip--todo { background: var(--surface-mid); color: var(--text); }
+.ds-chip--info { background: var(--info-fill); color: var(--info-ink); }
+
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 15px;
+  box-shadow: var(--shadow-1);
+  text-align: center;
+}
+
+.ds-btn svg { width: 18px; height: 18px; flex: none; }
+.ds-btn--primary { background: var(--brand); color: var(--text-on-brand); }
+.ds-btn--ghost { background: transparent; border-color: var(--line-strong); box-shadow: none; color: var(--text); }
+.ds-btn--quiet { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+.ds-btn--sm { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.ds-btn[disabled] { opacity: .45; pointer-events: none; }
+.ds-btn.grow { flex: 1; }
+
+.ds-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+  text-align: start;
+}
+
+.ds-card--pad { padding: 16px; }
+
+.ds-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-mid);
+  overflow: hidden;
+}
+
+.ds-meter > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+}
+
+.ds-h-section {
+  font-family: var(--font-clinic);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+.ds-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-row.wrap { flex-wrap: wrap; }
+.ds-note {
+  font-family: var(--font-clinic);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.ds-center { text-align: center; }
+
+/* ==========================================================================
+   2. Accueil (E01) — structure commune à tous les thèmes
+   ========================================================================== */
+
+body .screen.home {
+  gap: 10px;
+  padding: 2px 10px 14px;
+}
+
+/* Une seule ligne de bienvenue : la pastille verte, le prénom, la question. */
+body .screen.home .home-hello.hello {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 2px 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: start;
+  min-height: 0;
+}
+
+body .screen.home .hello-avatar,
+body .screen.home .home-hello .avatar {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  border: 1px solid #CFE5DB;
+  color: var(--brand-dark);
+}
+
+body .screen.home .hello-avatar svg { width: 30px; height: 30px; }
+
+body .screen.home .hello-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+body .screen.home .hello-name {
+  font-family: var(--font-child);
+  font-size: 25px;
+  line-height: 1.1;
+  letter-spacing: -.015em;
+  font-weight: 800;
+  color: var(--text);
+}
+
+body .screen.home .hello-sub {
+  font-family: var(--font-clinic);
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+/* Les quatre tuiles pastel, deux par deux, icône au trait dans un carré blanc. */
+body .screen.home .home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+body .screen.home .home-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 118px;
+  padding: 13px;
+  border: 0;
+  border-radius: 22px;
+  text-align: start;
+  box-shadow: var(--shadow-1);
+  transition: transform var(--motion-fast) var(--ease-calm);
+}
+
+body .screen.home .home-tile:active { transform: var(--press-transform); }
+
+body .screen.home .home-tile .ht-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / .72);
+  display: grid;
+  place-items: center;
+  color: inherit;
+}
+
+body .screen.home .home-tile .ht-icon svg { width: 24px; height: 24px; }
+
+body .screen.home .home-tile strong {
+  font-family: var(--font-child);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+body .screen.home .home-tile small,
+body .screen.home .home-tile .ht-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-clinic);
+  font-size: 12.5px;
+  line-height: 1.25;
+  opacity: .82;
+}
+
+body .screen.home .home-tile .ht-note svg { width: 13px; height: 13px; flex: none; }
+
+/* Pastels des maquettes, pour le thème Doux (thème par défaut du Lot I). */
+:root[data-theme="doux"] body .screen.home .home-tile {
+  background: var(--tile-bg, var(--surface)) !important;
+  color: var(--tile-ink, var(--text)) !important;
+  box-shadow: var(--shadow-1) !important;
+}
+
+:root[data-theme="doux"] body .screen.home .home-tile strong {
+  color: var(--tile-ink, var(--text)) !important;
+}
+
+:root[data-theme="doux"] body .screen.home .home-tile small,
+:root[data-theme="doux"] body .screen.home .home-tile .ht-note {
+  color: var(--tile-ink, var(--muted));
+}
+
+:root[data-theme="doux"] body .screen.home .home-tile.tile-talk { --tile-bg: #DDEFE6; --tile-ink: #143F33; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-play { --tile-bg: #E3E8FA; --tile-ink: #232B4A; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-day { --tile-bg: #FBF0D9; --tile-ink: #573F0B; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-feel { --tile-bg: #FAE3D0; --tile-ink: #6B452A; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-clinic,
+:root[data-theme="doux"] body .screen.home .home-tile.tile-atelier { --tile-bg: #ECE4F2; --tile-ink: #43304F; }
+
+/* La tuile des ateliers garde toute la largeur : les quatre tuiles restent en 2 × 2. */
+body .screen.home .home-tile.tile-clinic,
+body .screen.home .home-tile.tile-atelier { grid-column: 1 / -1; }
+
+/* En mode étude, l'atelier est à part : cadre pointillé prune, cadenas, « Avec un adulte ». */
+body .screen.home .home-tile.tile-atelier {
+  background: transparent;
+  border: 1.5px dashed #8E7BA0;
+  min-height: 104px;
+}
+
+:root[data-theme="doux"] body .screen.home .home-tile.tile-atelier {
+  color: #43304F !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body .screen.home .home-tile.tile-atelier[aria-disabled="true"] { opacity: .92; }
+
+/* Bandeau « mode étude » (E16) : ciel doux, une ligne, aucune alerte. */
+body .screen.home .study-banner {
+  margin: 0 0 2px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Carte « Maintenant » (E01) : horloge, étape, chevron. */
+body .screen.home .home-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+  text-align: start;
+}
+
+body .screen.home .home-now[hidden] { display: none; }
+
+body .screen.home .home-now-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+body .screen.home .home-now-icon svg { width: 20px; height: 20px; }
+
+body .screen.home .home-now-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+body .screen.home .home-now-text strong {
+  font-family: var(--font-child);
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+body .screen.home .home-now-text small {
+  font-family: var(--font-clinic);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+body .screen.home .home-now-chevron {
+  margin-inline-start: auto;
+  display: inline-flex;
+  color: var(--muted);
+}
+
+body .screen.home .home-now-chevron svg { width: 18px; height: 18px; }
+
+/* Une seule porte adulte : pointillés discrets pour l'enfant, prune pour l'adulte. */
+body .screen.home .home-adults { display: flex; flex-direction: column; gap: 8px; }
+
+body .screen.home .home-adult.adult-door {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-clinic);
+  font-size: 12.5px;
+  font-weight: 400;
+  text-align: start;
+  box-shadow: none;
+}
+
+body .screen.home .adult-door-text {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+body .screen.home .adult-door-text strong { font-size: inherit; font-weight: 600; }
+
+body .screen.home .adult-door-note {
+  font-size: inherit;
+  color: inherit;
+}
+
+body .screen.home .adult-door-note.late { font-weight: 700; }
+
+body .screen.home .adult-door-lock,
+body .screen.home .adult-door-chevron {
+  display: inline-flex;
+  flex: none;
+  color: inherit;
+}
+
+body .screen.home .adult-door-lock svg,
+body .screen.home .adult-door-chevron svg { width: 17px; height: 17px; }
+
+/* Mode parent : la porte devient un aplat prune lisible (P01). */
+body .screen.home .home-adult.adult-door.is-parent {
+  border: 1.5px solid var(--plum);
+  background: var(--surface);
+  color: var(--plum);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:root[data-theme="doux"] body .screen.home .home-adult.adult-door.is-parent {
+  background: var(--plum-fill) !important;
+  color: var(--plum-ink) !important;
+  border-color: var(--plum) !important;
+}
+
+/* Ligne de version : discrète, centrée. */
+body.app-version,
+body .screen.home .app-version {
+  text-align: center;
+  font-family: var(--font-clinic);
+  font-size: 11px;
+  color: var(--muted);
+  margin: 2px 0 0;
+  padding: 8px 0 2px;
+}
