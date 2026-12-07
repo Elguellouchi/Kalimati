@@ -1,0 +1,1525 @@
+
+> kalimati@10.78 test
+> node tools/test-version.mjs && node tools/test-locales.mjs && node tools/test-i18n.mjs && node tools/test-clinic-i18n.mjs && node tools/test-clinique.mjs && node tools/test-cabinet.mjs && node tools/test-pro-backend.mjs && node tools/test-admin-stats.mjs && node tools/test-update.mjs && node tools/test-card-migration.mjs && node tools/test-error-log.mjs && node tools/test-sync-merge.mjs && node tools/test-trial-cloud.mjs && node tools/test-cloud-lexique.mjs && node tools/test-backup-crypto.mjs && node tools/test-lot-a.mjs && node tools/test-amazigh-qa.mjs && node tools/test-clinical-mode.mjs && node tools/test-privacy-network.mjs && node tools/test-pepites.mjs && node tools/test-theme.mjs && node tools/test-display-settings.mjs && node tools/test-i18n-ar.mjs && node tools/test-i18n-world.mjs && node tools/test-picto.mjs && node tools/test-places.mjs && node tools/test-scenes.mjs && node tools/test-keyring-tips.mjs && node tools/test-children.mjs && node tools/test-motor-plan.mjs && node tools/test-children-trial.mjs && node tools/test-voice-cache.mjs && node tools/test-talk-modes.mjs && node tools/test-ortho-path.mjs && node tools/test-pepites-finales.mjs && node tools/test-lot2-langues.mjs && node tools/test-lot3-dictionnaires.mjs && node tools/test-lexique.mjs && node tools/test-lot4-qualite.mjs && node tools/test-utterance-log.mjs && node tools/test-measure-session.mjs && node tools/test-backup-utterance-log.mjs && node tools/test-print-grid.mjs && node tools/test-word-of-week.mjs && node tools/test-auto-next.mjs && node tools/test-pluriel.mjs && node tools/test-storage.mjs && node tools/test-storage-persist.mjs && node tools/test-storage-warning.mjs && node tools/test-backup-remind.mjs && node tools/test-startup-timing.mjs && node tools/test-voice-preload.mjs && node tools/test-db-fallback.mjs && node tools/test-cache-scope.mjs && node tools/test-pages-build.mjs && node tools/test-mode-etude.mjs && node tools/test-clinical-text.mjs && node tools/test-backup-encryption-roundtrip.mjs && node tools/test-sync-zero-knowledge.mjs && node tools/test-child-media-isolation.mjs && node tools/test-idb-encryption.mjs && node tools/test-i18n-rtl.mjs && node tools/test-i18n-sort.mjs && node tools/test-i18n-csv.mjs && node tools/test-emoji-skin-tone.mjs && node tools/test-i18n-numbers.mjs && node tools/test-obf-privacy.mjs && node tools/test-obf-roundtrip.mjs && node tools/test-share-link-privacy.mjs && node tools/test-qr-privacy.mjs && node tools/test-qr-roundtrip.mjs && node tools/test-design-a.mjs && node tools/test-design-b.mjs && node tools/test-design-c.mjs && node tools/test-design-d.mjs && node tools/test-design-e.mjs && node tools/test-design-f.mjs && node tools/test-design-g.mjs && node tools/test-design-h.mjs && node tools/audit-zero-red.mjs
+
+✅ Version cohérente : v10.78 (cache kalimati-v10-78).
+✅ 15 fichiers locales/<lang>.json (15)
+✅ Le paquet charge autant de langues que de fichiers (15)
+✅ Paquet à jour (node tools/build-locales.mjs)
+✅ La liste des langues correspond aux locales
+✅ Nom et code TTS identiques (locales ↔ affichage)
+✅ Lexique complet dans les 10 langues
+✅ cardWord retrouve le mot par l’identifiant technique
+✅ Un mot sans traduction reste tel quel (jamais un faux repli)
+✅ Renommer un mot ne casse pas sa traduction
+✅ Lexique arabe : entrées { label, tts } (ou chaîne)
+✅ Tashkeel présent sur tout le lexique arabe
+✅ Arabe : mot affiché sans harakat, prononciation vocalisée
+✅ categoryName suit l’ordre des locales
+✅ Les menus viennent des locales
+✅ Mêmes clés de menus qu’en français
+✅ Plus de table française « pivot » dans modules/languages.js
+✅ isExtraLang inchangé
+
+🎉 Souveraineté multilingue : locales/<lang>.json et lexique par cardId vérifiés.
+✅ Textes français extraits (139)
+✅ Chaque texte a sa version darija
+✅ Aucune clé darija inventée
+✅ Variables {…} préservées
+✅ Emojis préservés
+✅ Jeu latin (option parent) sans caractères arabes
+✅ DRA : mêmes clés que l'interface française (139)
+✅ DRA : tous les objectifs PEI traduits (134/134)
+✅ DRA : les 23 domaines ABA ont un nom en lettres arabes
+✅ DRA : variables {…} préservées
+✅ DRA : emojis préservés
+✅ DRA interface : chaque texte s'écrit en lettres arabes
+✅ DRA interface : aucun mot latin resté (sigles admis)
+✅ DRA domaines : chaque texte s'écrit en lettres arabes
+✅ DRA domaines : aucun mot latin resté (sigles admis)
+✅ DRA objectifs : chaque texte s'écrit en lettres arabes
+✅ DRA objectifs : aucun mot latin resté (sigles admis)
+✅ AR : mêmes clés que l'interface française (139)
+✅ AR : tous les objectifs PEI traduits (134/134)
+✅ AR : les 23 domaines ABA ont un nom en arabe
+✅ AR : variables {…} préservées
+✅ AR : emojis préservés
+✅ AR interface : chaque texte s'écrit en lettres arabes
+✅ AR interface : aucun mot latin resté (sigles admis)
+✅ AR domaines : chaque texte s'écrit en lettres arabes
+✅ AR domaines : aucun mot latin resté (sigles admis)
+✅ AR objectifs : chaque texte s'écrit en lettres arabes
+✅ AR objectifs : aucun mot latin resté (sigles admis)
+✅ Darija en lettres arabes sans chiffres arabizi
+✅ Arabe standard et darija arabe couvrent les mêmes textes
+✅ Tous les objectifs PEI ont un titre darija (134)
+✅ Tous les domaines ABA ont un nom darija (23)
+✅ 8 émotions traduites (8)
+✅ 8 situations traduites (8)
+✅ 6 histoires traduites (6)
+✅ Routines d'accueil traduites (28)
+✅ 4 thèmes d'autocollants traduits (4)
+✅ Une seule écriture par valeur des données darija
+✅ Le prénom de démonstration se traduit dans la langue de l’enfant
+✅ Les prénoms de la famille viennent des cartes traduites
+✅ Le bandeau des Amis garde la langue de l’enfant
+✅ Arabe : sens de lecture de droite à gauche
+✅ Arabe : nombres en chiffres occidentaux par défaut
+✅ Arabe : dates en chiffres occidentaux par défaut
+✅ Arabe : option « Chiffres locaux » active les chiffres arabes
+
+🎉 Espaces Jeux, Ma journée et Émotions : parité français / darija vérifiée.
+✅ Textes français des ateliers (107)
+✅ Aucune clé darija inventée
+✅ Tous les textes ont leur version darija (107/107)
+✅ Variables {…} préservées
+✅ Emojis préservés
+✅ Jeu latin des ateliers (option parent)
+✅ lettres arabes : aucune clé inventée
+✅ lettres arabes : tous les ateliers traduits (107/107)
+✅ lettres arabes : chaque libellé s'écrit en lettres arabes
+✅ lettres arabes : aucun mot latin resté (sigles admis)
+✅ lettres arabes : pas de chiffres arabizi
+✅ lettres arabes : variables {…} préservées
+✅ lettres arabes : emojis préservés
+✅ arabe standard : aucune clé inventée
+✅ arabe standard : tous les ateliers traduits (107/107)
+✅ arabe standard : chaque libellé s'écrit en lettres arabes
+✅ arabe standard : aucun mot latin resté (sigles admis)
+✅ arabe standard : pas de chiffres arabizi
+✅ arabe standard : variables {…} préservées
+✅ arabe standard : emojis préservés
+✅ Aucune traduction vide
+✅ Clés CAA v10.15 présentes dans les deux langues
+
+🎉 Ateliers cliniques et cœur CAA : parité français / darija vérifiée.
+✅ Ateliers cliniques, planning annulé, cœur CAA v10.15 et page Parler v10.19 : contrôles passés.
+✅ Espace thérapeute v10.16 : schéma pseudonymisé, agrégats et invariants locaux vérifiés.
+(node:29892) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Lot Pro : clés d’appairage, fiches v1 pseudonymisées et isolation praticien vérifiées.
+✅ Super-Admin : agrégats sans nominatif, tri/filtre et garde SQL vérifiés.
+(node:36216) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mise à jour en arrière-plan uniquement (L1-08) : contrôles passés.
+(node:37272) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Migration des cartes (v10.18 → v10.20) : identifiants neutres, sans aucun prénom dans le code.
+✅ Masquage des cartes personnelles et conservation des cartes catalogue
+✅ Purge des prénoms, clés #key=, ?token= et URLs blob:/data:
+✅ Déduplication par empreinte (count++) sur carte muette répétée
+✅ Détection de rafale anti-rebond (>= 4 rejets en 2 s -> 1 entrée UX_FRICTION)
+✅ Plafond strict du tampon circulaire à 150 entrées
+✅ Rapport de pré-vol obligatoire (buildPreImprovementReport) & CLI preflight
+
+🎉 Tous les tests du journal d'erreurs ont réussi (6/6).
+(node:9152) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Fusion de synchro : timestamp et layout local protégés, carte nouvelle conservée, séances de mesure exclues.
+✅ Version d’essai : Supabase et la cohorte sont refusés avant lecture, écriture et transport.
+✅ Cloud : snapshot lexical, champs locaux absents, médias, réglages et liste blanche protégés.
+(node:29852) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Sauvegarde chiffrée : PBKDF2 310 000, mauvais mot de passe refusé, anciennes sauvegardes lisibles.
+✅ Pépite 1 : Délai d’aide réglable (3 / 5 / 8 s / pas d’aide) et estompage progressif selon les réussites
+✅ Pépite 1 : Aide avant l’erreur dans choiceBoard -> réussite notée « avec aide » (firstTry=false, score=0,5)
+✅ Pépite 2 : Filtrage strict des cartes masquées (!card.hidden) dans Parler et les jeux
+✅ Pépite 2 : seuls les mots relus cliniquement passent en mode enfant (décision Aziz 05/12)
+✅ Pépite 2 : Nombre de choix réduit automatiquement si pas assez de cartes, jamais d’écran vide
+✅ Pépite 3 : Mode calme coupe playBeep et playClap, applique body.calm-mode et garde la voix
+✅ Pépite 27 : Adaptation du nombre de choix (2..4) selon la moyenne 65 % / 80 % des 8 derniers essais et demi-réussite (0,5)
+(node:51920) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Pépite 28 : Démonstration muette de 2,5 s jouée une seule fois au 1er lancement, rejouable via « ? » et fixe avec prefers-reduced-motion
+✅ Conformité stricte : aucun chiffre interdit (« 75 % », « CNRS », « 87 % », « 2,3 fois ») ni croix rouge dans les fichiers du Lot A
+
+🎉 Tous les tests du Lot A (v10.9) ont réussi (9/9).
+✅ Aucun secret dans les fichiers touchés
+✅ 4 variétés séparées (shi / tzm / rif / zgh), aucun code kabyle
+✅ Tifinagh = lettres latines (lexique)
+✅ Tifinagh = lettres latines (conjugaison)
+✅ Un mot amazigh pour chaque carte de départ (sauf « Sœur / Frère » et « Thérapeute », personnelles)
+✅ Pack « Vie au village » : 20 cartes, mot amazigh dans les 4 variétés et les 3 écritures
+✅ Écritures : tifinagh + latin, latin seul, tifinagh seul
+✅ Conjugaison amazighe (3 temps) et français / darija inchangés
+✅ Service worker : nouvelle version, modules amazighs, police, caches des voix gardés
+✅ Liste des cartes de l’outil PC à jour (node tools/export-amazigh-cards.mjs)
+   (4 pack(s) de voix vérifié(s))
+✅ Packs de voix d’essai : un son par carte, même mot que le lexique, licence indiquée
+
+🎉 Contrôles amazighs réussis (11/11).
+(node:46100) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ v10.12 : Socle Clinique strict, sablier silencieux et aide à 5 s sans relance vocale vérifiés.
+(node:18152) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+--- 1. Audit statique des fichiers JavaScript (0 fuite photo/voix & 0 clé secrète) ---
+✅ OK : 181 fichiers JS inspectés
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\app.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\app.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\app.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\app.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\backup.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\backup.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\backup.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\backup.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\boot-guard.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\boot-guard.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\boot-guard.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\boot-guard.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\db.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\db.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\db.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\db.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\editor.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\editor.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\editor.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\editor.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\media.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\media.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\media.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\media.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\aac-plus.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\aac-plus.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\aac-plus.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\aac-plus.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\aba.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\aba.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\aba.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\aba.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\about.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\about.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\about.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\about.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-beta.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-beta.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-beta.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-beta.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-dashboard.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-dashboard.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-dashboard.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-dashboard.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-files.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-files.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-files.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\admin-files.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\amazigh-lexicon-data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\amazigh-lexicon-data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\amazigh-lexicon-data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\amazigh-lexicon-data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\amazigh-lexicon.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\amazigh-lexicon.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\amazigh-lexicon.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\amazigh-lexicon.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\app-boot.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\app-boot.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\app-boot.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\app-boot.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\app-update.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\app-update.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\app-update.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\app-update.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\arasaac.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\arasaac.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\arasaac.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\arasaac.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\atec.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\atec.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\atec.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\atec.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\backup-reminder.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\backup-reminder.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\backup-reminder.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\backup-reminder.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\backup-ui.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\backup-ui.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\backup-ui.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\backup-ui.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cabinet.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cabinet.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cabinet.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cabinet.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\calm.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\calm.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\calm.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\calm.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\card-migration.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\card-migration.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\card-migration.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\card-migration.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\caregiver-tips.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\caregiver-tips.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\caregiver-tips.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\caregiver-tips.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\catalog.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\catalog.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\catalog.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\catalog.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\child-profiles.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\child-profiles.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\child-profiles.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\child-profiles.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\children-box.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\children-box.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\children-box.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\children-box.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-ar.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-ar.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-ar.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-ar.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-dr-ar.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-dr-ar.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-dr-ar.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-dr-ar.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-dr.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-dr.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-dr.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n-dr.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinic-i18n.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinique.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinique.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinique.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\clinique.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cloud-cohort.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cloud-cohort.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cloud-cohort.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cloud-cohort.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cloud-sync.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cloud-sync.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cloud-sync.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\cloud-sync.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\content-plus.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\content-plus.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\content-plus.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\content-plus.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\content.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\content.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\content.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\content.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\coping-choices.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\coping-choices.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\coping-choices.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\coping-choices.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\core-vocabulary-plan.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\core-vocabulary-plan.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\core-vocabulary-plan.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\core-vocabulary-plan.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\credits.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\credits.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\credits.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\credits.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\darija-lexicon.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\darija-lexicon.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\darija-lexicon.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\darija-lexicon.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\dashboard.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\dashboard.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\dashboard.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\dashboard.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\db-fallback.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\db-fallback.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\db-fallback.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\db-fallback.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\drag.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\drag.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\drag.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\drag.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\emoji-skin-tone.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\emoji-skin-tone.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\emoji-skin-tone.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\emoji-skin-tone.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\error-log.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\error-log.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\error-log.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\error-log.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-abc.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-abc.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-abc.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-abc.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-academic.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-academic.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-academic.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-academic.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-autonomy.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-autonomy.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-autonomy.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-autonomy.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-coop.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-coop.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-coop.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-coop.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-emotions.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-emotions.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-emotions.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-emotions.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-hygiene.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-hygiene.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-hygiene.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-hygiene.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-imitation.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-imitation.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-imitation.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-imitation.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-next.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-next.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-next.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-next.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-online.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-online.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-online.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-online.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-ortho.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-ortho.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-ortho.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-ortho.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-receptive.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-receptive.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-receptive.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-receptive.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-schedule.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-schedule.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-schedule.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-schedule.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-social.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-social.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-social.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-social.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-verbal.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-verbal.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-verbal.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-verbal.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-visual.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-visual.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-visual.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-visual.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-writing.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-writing.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-writing.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ex-writing.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\eye-and-packs.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\eye-and-packs.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\eye-and-packs.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\eye-and-packs.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\followup-schema.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\followup-schema.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\followup-schema.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\followup-schema.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\followup.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\followup.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\followup.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\followup.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\friends.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\friends.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\friends.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\friends.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\goals.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\goals.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\goals.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\goals.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\grid-layout.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\grid-layout.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\grid-layout.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\grid-layout.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\home-now.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\home-now.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\home-now.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\home-now.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-de.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-de.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-de.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-de.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-en.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-en.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-en.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-en.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-es.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-es.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-es.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-es.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-it.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-it.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-it.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-it.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-nl.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-nl.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-nl.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-nl.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-pt.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-pt.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-pt.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-pt.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-tr.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-tr.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-tr.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-tr.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-zh.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-zh.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-zh.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\i18n-zh.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\idb-crypto.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\idb-crypto.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\idb-crypto.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\idb-crypto.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\intl-format.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\intl-format.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\intl-format.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\intl-format.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\invite-boot.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\invite-boot.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\invite-boot.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\invite-boot.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\languages.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\languages.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\languages.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\languages.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\levels.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\levels.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\levels.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\levels.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexicon-badge.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexicon-badge.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexicon-badge.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexicon-badge.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-categories.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-categories.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-categories.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-categories.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-core.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-core.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-core.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-core.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-forms-data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-forms-data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-forms-data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-forms-data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-forms.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-forms.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-forms.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-forms.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-import.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-import.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-import.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-import.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-init.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-init.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-init.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-init.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-rules.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-rules.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-rules.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-rules.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-view.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-view.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-view.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-view.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-voices.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-voices.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-voices.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-voices.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-1.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-1.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-1.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-1.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-2.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-2.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-2.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-2.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-3.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-3.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-3.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-3.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-4.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-4.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-4.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-4.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-5.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-5.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-5.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-5.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-6.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-6.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-6.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\lexique-words-6.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\local-encryption.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\local-encryption.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\local-encryption.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\local-encryption.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\locales-data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\locales-data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\locales-data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\locales-data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\locales.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\locales.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\locales.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\locales.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\measure-session-view.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\measure-session-view.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\measure-session-view.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\measure-session-view.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\measure-session.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\measure-session.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\measure-session.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\measure-session.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\model-videos.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\model-videos.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\model-videos.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\model-videos.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\mood-meter.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\mood-meter.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\mood-meter.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\mood-meter.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\morphology-data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\morphology-data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\morphology-data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\morphology-data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\morphology.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\morphology.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\morphology.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\morphology.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\net-fetch.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\net-fetch.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\net-fetch.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\net-fetch.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\network-policy.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\network-policy.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\network-policy.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\network-policy.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\nour.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\nour.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\nour.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\nour.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\obf-ui.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\obf-ui.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\obf-ui.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\obf-ui.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\obf.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\obf.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\obf.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\obf.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\onboarding-draft.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\onboarding-draft.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\onboarding-draft.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\onboarding-draft.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\onboarding.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\onboarding.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\onboarding.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\onboarding.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\online-bank.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\online-bank.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\online-bank.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\online-bank.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-path-data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-path-data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-path-data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-path-data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-path.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-path.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-path.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-path.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-report.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-report.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-report.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ortho-report.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\parent-hub.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\parent-hub.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\parent-hub.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\parent-hub.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\parent-lock.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\parent-lock.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\parent-lock.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\parent-lock.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pause.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pause.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pause.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pause.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\place-boards.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\place-boards.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\place-boards.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\place-boards.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\print-grid.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\print-grid.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\print-grid.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\print-grid.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-auth.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-auth.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-auth.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-auth.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-backend.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-backend.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-backend.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-backend.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-cabinet.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-cabinet.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-cabinet.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\pro-cabinet.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\profil.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\profil.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\profil.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\profil.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\progress.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\progress.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\progress.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\progress.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-code.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-code.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-code.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-code.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-transfer.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-transfer.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-transfer.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-transfer.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-ui.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-ui.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-ui.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\qr-ui.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\reading-filter.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\reading-filter.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\reading-filter.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\reading-filter.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\rewards-kids.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\rewards-kids.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\rewards-kids.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\rewards-kids.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\scenes.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\scenes.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\scenes.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\scenes.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-ar.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-ar.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-ar.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-ar.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-dr-ar.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-dr-ar.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-dr-ar.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-dr-ar.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-dr.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-dr.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-dr.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n-dr.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\section-i18n.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\setting-sheet.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\setting-sheet.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\setting-sheet.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\setting-sheet.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\share-link.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\share-link.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\share-link.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\share-link.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\share-ui.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\share-ui.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\share-ui.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\share-ui.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\shell-pills.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\shell-pills.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\shell-pills.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\shell-pills.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\spaces.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\spaces.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\spaces.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\spaces.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\startup-timing.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\startup-timing.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\startup-timing.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\startup-timing.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage-persist.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage-persist.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage-persist.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage-persist.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage-warning.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage-warning.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage-warning.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage-warning.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\storage.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\stories.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\stories.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\stories.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\stories.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\strip-controller.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\strip-controller.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\strip-controller.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\strip-controller.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\study-mode.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\study-mode.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\study-mode.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\study-mode.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\talk-modes.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\talk-modes.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\talk-modes.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\talk-modes.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\talk-tools.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\talk-tools.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\talk-tools.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\talk-tools.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\tap-engine.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\tap-engine.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\tap-engine.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\tap-engine.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\team-mode.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\team-mode.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\team-mode.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\team-mode.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\text-to-picto.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\text-to-picto.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\text-to-picto.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\text-to-picto.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\theme-history.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\theme-history.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\theme-history.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\theme-history.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\timer.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\timer.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\timer.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\timer.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\trace-sound.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\trace-sound.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\trace-sound.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\trace-sound.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\twin-language.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\twin-language.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\twin-language.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\twin-language.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ui-icons.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ui-icons.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ui-icons.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\ui-icons.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\util.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\util.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\util.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\util.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-journal.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-journal.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-journal.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-journal.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-log.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-log.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-log.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-log.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-stats.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-stats.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-stats.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\utterance-stats.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\version.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\version.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\version.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\version.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\views-home.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\views-home.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\views-home.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\views-home.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\views.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\views.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\views.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\views.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\visuals.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\visuals.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\visuals.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\visuals.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-cache.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-cache.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-cache.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-cache.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-mask-data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-mask-data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-mask-data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-mask-data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-mask.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-mask.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-mask.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-mask.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-packs.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-packs.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-packs.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-packs.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-preload.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-preload.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-preload.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\voice-preload.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\wardrobe-data.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\wardrobe-data.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\wardrobe-data.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\wardrobe-data.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\widgets.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\widgets.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\widgets.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\widgets.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\word-of-week.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\word-of-week.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\word-of-week.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\modules\word-of-week.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\playwright.config.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\playwright.config.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\playwright.config.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\playwright.config.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\speech.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\speech.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\speech.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\speech.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\sw.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\sw.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\sw.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\sw.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\theme-boot.js] Aucune clé secrète (/sb_secret_[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\theme-boot.js] Aucune clé secrète (/service_role/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\theme-boot.js] Aucune clé secrète (/sk-proj-[A-Za-z0-9_-]+/)
+✅ OK : [C:\Users\HP\Projets\kalimati-worktrees\lot-design-I\theme-boot.js] Aucun envoi réseau direct de photo ou de voix
+✅ OK : [modules/cloud-sync.js] Photos et voix exclues par défaut de la synchro
+--- 2. Test dynamique sur serveur local + sonde d’interception réseau ---
+✅ OK : Serveur local tools/serve.mjs sert bien app.js
+✅ OK : Paquet clinique sans média autorisé
+✅ OK : La sonde réseau bloque immédiatement toute tentative d’envoi d’une photo ou voix
+
+🎉 Tous les tests de confidentialité réseau (P2.d) sont réussis (0 fuite de photo ou voix).
+🎉 Lot v10.23 : moteur tactile central, barre de mots rapides, deux langues sur la même grille, quadrillage des émotions — contrôlé.
+✅ theme-boot.js est chargé dans <head> (aucun éclair de l’ancien thème)
+✅ theme-boot.js est gardé hors ligne (sw.js)
+✅ theme-boot.js n’envoie rien sur internet
+✅ storage.js est chargé avant theme-boot.js
+✅ theme-boot.js lit la clé centralisée et résiste à la navigation privée (try/catch)
+✅ theme-boot.js marque la version d’essai avant le premier affichage
+✅ le badge fixe « Version d’essai » est présent dans la barre parent
+✅ le badge d’essai n’est visible qu’en mode parent
+✅ theme-boot.js connaît le thème « scolaire »
+✅ theme-boot.js connaît le thème « simple »
+✅ theme-boot.js connaît le thème « contraste »
+✅ about.js propose le choix du thème
+✅ theme-boot.js connaît le thème Doux
+✅ about.js propose le thème Doux
+✅ le thème scolaire garde un libellé parent explicite
+✅ l’invitation Doux est disponible pour le parent
+✅ les filtres de lecture sont accessibles depuis Affichage
+✅ les dix catégories sont conservées
+✅ base conserve sa couleur vive
+✅ base utilise exactement sa couleur Doux acceptée
+✅ base a une saturation Doux ≤ 45 %
+✅ base conserve sa teinte en Doux
+✅ base atteint AA avec le texte Doux
+✅ manger conserve sa couleur vive
+✅ manger utilise exactement sa couleur Doux acceptée
+✅ manger a une saturation Doux ≤ 45 %
+✅ manger conserve sa teinte en Doux
+✅ manger atteint AA avec le texte Doux
+✅ boire conserve sa couleur vive
+✅ boire utilise exactement sa couleur Doux acceptée
+✅ boire a une saturation Doux ≤ 45 %
+✅ boire conserve sa teinte en Doux
+✅ boire atteint AA avec le texte Doux
+✅ jouer conserve sa couleur vive
+✅ jouer utilise exactement sa couleur Doux acceptée
+✅ jouer a une saturation Doux ≤ 45 %
+✅ jouer conserve sa teinte en Doux
+✅ jouer atteint AA avec le texte Doux
+✅ actions conserve sa couleur vive
+✅ actions utilise exactement sa couleur Doux acceptée
+✅ actions a une saturation Doux ≤ 45 %
+✅ actions conserve sa teinte en Doux
+✅ actions atteint AA avec le texte Doux
+✅ personnes conserve sa couleur vive
+✅ personnes utilise exactement sa couleur Doux acceptée
+✅ personnes a une saturation Doux ≤ 45 %
+✅ personnes conserve sa teinte en Doux
+✅ personnes atteint AA avec le texte Doux
+✅ besoins conserve sa couleur vive
+✅ besoins utilise exactement sa couleur Doux acceptée
+✅ besoins a une saturation Doux ≤ 45 %
+✅ besoins conserve sa teinte en Doux
+✅ besoins atteint AA avec le texte Doux
+✅ emotions conserve sa couleur vive
+✅ emotions utilise exactement sa couleur Doux acceptée
+✅ emotions a une saturation Doux ≤ 45 %
+✅ emotions conserve sa teinte en Doux
+✅ emotions atteint AA avec le texte Doux
+✅ decrire conserve sa couleur vive
+✅ decrire utilise exactement sa couleur Doux acceptée
+✅ decrire a une saturation Doux ≤ 45 %
+✅ decrire conserve sa teinte en Doux
+✅ decrire atteint AA avec le texte Doux
+✅ lieux conserve sa couleur vive
+✅ lieux utilise exactement sa couleur Doux acceptée
+✅ lieux a une saturation Doux ≤ 45 %
+✅ lieux conserve sa teinte en Doux
+✅ lieux atteint AA avec le texte Doux
+✅ person utilise sa couleur grammaticale Doux
+✅ person respecte saturation et contraste AA
+✅ verb utilise sa couleur grammaticale Doux
+✅ verb respecte saturation et contraste AA
+✅ noun utilise sa couleur grammaticale Doux
+✅ noun respecte saturation et contraste AA
+✅ adj utilise sa couleur grammaticale Doux
+✅ adj respecte saturation et contraste AA
+✅ social utilise sa couleur grammaticale Doux
+✅ social respecte saturation et contraste AA
+✅ Bloc CSS Doux présent
+✅ le bloc Doux reste hors du contrôle d’animation v10.25
+✅ Doux utilise les neutres mats acceptés
+✅ Doux ne réserve pas de grande surface blanche
+✅ Doux n’ajoute aucun dégradé brillant
+✅ Doux ne contient aucun rouge
+✅ les onglets de catégorie inactifs restent neutres
+✅ seul l’onglet de catégorie actif est coloré
+✅ les onglets secondaires inactifs restent neutres
+✅ le filtre de lecture est exactement à 12 % et ne capte aucun toucher
+✅ le filtre Aucun reste réellement masqué
+✅ le filtre de lecture est absent des impressions
+✅ les confettis sont désactivés en Doux
+✅ Doux désactive les animations vives et respecte le mouvement réduit
+✅ le filtre #E1ECF3 est disponible
+✅ le filtre #E2EBE3 est disponible
+✅ le filtre #E1E1E1 est disponible
+✅ le filtre #EDE2D2 est disponible
+✅ flou Doux ≤ 4 px : inset 0 0 0 3px var(--cat-soft, var(--line))
+✅ l’application initialise le filtre sans réécrire les cartes
+✅ les modules d’affichage sont gardés hors ligne
+✅ l’historique local apparaît sous le graphique Mots dits
+✅ le Lexique montre un repère de catégorie Doux discret
+✅ l’impression conserve la bordure grammaticale vive sans style inline
+✅ l’impression conserve le titre de catégorie vive
+✅ la grille mobile Doux utilise le bord de catégorie adouci
+✅ Bloc CSS v10.25 présent
+✅ Thème noir et blanc présent
+✅ Noir et blanc : contour de focus jaune visible
+✅ Aucun rouge vif dans les décors v10.25
+✅ Aucune animation dans les décors v10.25
+✅ Décor cahier v10.22 limité au thème scolaire
+✅ Décors sans image chargée sur internet
+✅ thème par défaut : un téléphone neuf démarre en Doux
+✅ thème par défaut : le choix et la migration sont écrits une fois
+✅ téléphone installé sans thème : passage en Doux, pas en cahier d’école
+✅ migration unique : un « scolaire » enregistré passe en Doux
+✅ migration unique : le thème migré et son marqueur sont écrits
+✅ le thème noir et blanc enregistré est conservé tel quel
+✅ le thème noir et blanc n’est jamais réécrit
+✅ le thème simple enregistré est conservé tel quel
+✅ après migration, un « scolaire » rechoisi par le parent reste actif
+✅ après migration, le choix du parent n’est plus réécrit
+✅ texte plus grand et mouvement réduit sont appliqués avant le premier affichage
+✅ l’écran Apparence propose « Texte plus grand » et « Mouvement réduit »
+✅ l’ancien thème reste accessible par un lien discret
+✅ l’écran Apparence montre ses trois tuiles
+🎉 Thèmes v10.25 (cahier d’école, simple, noir et blanc) : contrôlés.
+test-display-settings : OK
+✅ Textes des espaces traduits en arabe (139/139)
+✅ Mêmes variables {…} en arabe
+✅ Ateliers traduits en arabe (107/107)
+✅ Ateliers : mêmes variables {…}
+✅ Les 23 domaines ont un titre arabe
+✅ Les 134 jeux ont un titre arabe
+✅ Les textes arabes sont en lettres arabes
+✅ « Atelier Orthophonie » en arabe : ورشة الأرطوفونيا
+✅ Domaine A en arabe : التعاون والمكافآت
+✅ Titre de jeu en arabe
+✅ Ateliers en arabe : أنشطتي
+✅ Amazigh : pas de traduction inventée (français en attendant)
+✅ La darija reste traduite
+🎉 Arabe standard des espaces Jeux, Ma journée, Émotions et Ateliers : contrôlé.
+(node:47456) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ en : 139/139 textes, 107/107 ateliers, domaines et jeux
+✅ en : mêmes variables {…}
+✅ en : bonne écriture
+✅ en : l'écran n'affiche plus le français (Speech and language activities)
+✅ es : 139/139 textes, 107/107 ateliers, domaines et jeux
+✅ es : mêmes variables {…}
+✅ es : bonne écriture
+✅ es : l'écran n'affiche plus le français (Taller de logopedia)
+✅ de : 139/139 textes, 107/107 ateliers, domaines et jeux
+✅ de : mêmes variables {…}
+✅ de : bonne écriture
+✅ de : l'écran n'affiche plus le français (Logopädie-Werkstatt)
+✅ it : 139/139 textes, 107/107 ateliers, domaines et jeux
+✅ it : mêmes variables {…}
+✅ it : bonne écriture
+✅ it : l'écran n'affiche plus le français (Laboratorio di logopedia)
+✅ pt : 139/139 textes, 107/107 ateliers, domaines et jeux
+✅ pt : mêmes variables {…}
+✅ pt : bonne écriture
+✅ pt : l'écran n'affiche plus le français (Oficina da Fala)
+✅ nl : 139/139 textes, 107/107 ateliers, domaines et jeux
+✅ nl : mêmes variables {…}
+✅ nl : bonne écriture
+✅ nl : l'écran n'affiche plus le français (Logopedie-atelier)
+✅ tr : 139/139 textes, 107/107 ateliers, domaines et jeux
+✅ tr : mêmes variables {…}
+✅ tr : bonne écriture
+✅ tr : l'écran n'affiche plus le français (Dil ve Konuşma Atölyesi)
+✅ zh : 139/139 textes, 107/107 ateliers, domaines et jeux
+✅ zh : mêmes variables {…}
+✅ zh : bonne écriture
+✅ zh : l'écran n'affiche plus le français (言语训练工作坊)
+🎉 Langues du monde des espaces Jeux, Ma journée, Émotions et Ateliers : contrôlées.
+(node:38180) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ accents et ponctuation retirés
+✓ Je veux manger du pain → 3 images
+✓ On va à l'école en voiture → aller, école, voiture
+✓ J'ai mal → une seule image
+✓ groupe de deux mots (dessin animé)
+✓ verbe conjugué → infinitif
+✓ verbe irrégulier → infinitif
+✓ prénom (Moi) reconnu, mots sans image gardés
+✓ darija en lettres latines reconnue
+✓ phrase vide
+✓ mot de secours : médecin a un dessin
+✓ sortie annoncée en images
+✓ une vraie carte passe avant le mot de secours
+✓ un mot exclu ne réapparaît pas par un dessin ou un alias du catalogue
+✓ catalogue illustré disponible hors ligne
+test-picto : OK
+✓ cartes de départ chargées (93)
+✓ Chez le dentiste : 15 cases, toutes avec image
+✓ Chez le médecin : 15 cases, toutes avec image
+✓ À l’école : 15 cases, toutes avec image
+✓ Au magasin : 15 cases, toutes avec image
+✓ À la mosquée : 12 cases, toutes avec image
+✓ Au parc : 13 cases, toutes avec image
+✓ Au restaurant : 14 cases, toutes avec image
+✓ Chez le coiffeur : 12 cases, toutes avec image
+✓ En voiture : 11 cases, toutes avec image
+✓ tableau express : 5 images + 1 mot écrit
+✓ tableaux express nettoyés
+✓ réglage abîmé ignoré
+✓ mot dessiné → carte de passage (jamais enregistrée)
+✓ tableau express : les exclusions sont transmises aux mots dessinés
+test-places : OK
+✓ quadrillages 4, 9, 12 et 15 cases
+✓ 4 cases : la dernière case touche le coin
+✓ 9 cases : la dernière case touche le coin
+✓ 12 cases : la dernière case touche le coin
+✓ 15 cases : la dernière case touche le coin
+✓ scènes nettoyées (cases hors quadrillage écartées)
+✓ la liste des scènes ne contient jamais la photo
+✓ La cuisine : 11 objets, tous avec image
+✓ La chambre : 9 objets, tous avec image
+✓ La salle de bain : 9 objets, tous avec image
+✓ Le parc : 10 objets, tous avec image
+test-scenes : OK
+✓ 24 conseils
+✓ même conseil toute la journée
+✓ un autre conseil le lendemain
+✓ pas de conseil « scène » quand une scène existe déjà
+✓ conseils courts
+test-keyring-tips : OK
+✓ sans réglage : premier enfant, base d’origine « kalimati »
+✓ nouvel enfant = nouvelle base séparée
+✓ liste : premier enfant puis le nouveau
+✓ un changement d’enfant refusé n’annonce pas un succès
+✓ ouvrir le nouvel enfant change de base
+✓ étoiles propres à chaque enfant
+✓ impossible d’effacer l’enfant ouvert
+✓ premier enfant : clé d’origine inchangée
+✓ impossible d’effacer le premier enfant
+✓ identifiant invalide refusé
+✓ enfant inconnu dans le réglage : retour au premier enfant
+✓ liste nettoyée (premier enfant toujours présent)
+✓ migration v11 : chaque carte reçoit sa place pour la taille de grille actuelle
+✓ migration v11 : une place déjà écrite n’est jamais retouchée
+✓ migration v11 : une carte sans place reste à placer — wordId oui, place jamais inventée
+test-children : OK
+test-motor-plan : OK
+test-children-trial : OK
+test-voice-cache : OK
+✓ 3 modes
+✓ par défaut : Coach (comme avant)
+✓ Simple : ni aide ni coach
+✓ Aide : cartes qui brillent, pas de barre coach
+✓ Coach : tout
+✓ il a soif → Eau, Lait, Jus, Boire
+✓ j’ai faim → Manger, Pain…
+✓ fatiguée → Dormir
+✓ pipi → Toilettes
+✓ s’ennuie → Jouer
+✓ un simple mot n’est pas une intention (recherche par mot)
+✓ intention « soif » : au moins une carte
+✓ intention « faim » : au moins une carte
+✓ intention « mal » : au moins une carte
+✓ intention « dodo » : au moins une carte
+✓ intention « pipi » : au moins une carte
+✓ intention « peur » : au moins une carte
+✓ intention « colère » : au moins une carte
+✓ intention « triste » : au moins une carte
+✓ intention « content » : au moins une carte
+✓ intention « jouer » : au moins une carte
+✓ intention « dehors » : au moins une carte
+✓ intention « aide » : au moins une carte
+✓ intention « froid » : au moins une carte
+✓ intention « chaud » : au moins une carte
+✓ intention « bain » : au moins une carte
+✓ intention « fini » : au moins une carte
+✓ intention « encore » : au moins une carte
+✓ intention « bonjour » : au moins une carte
+test-talk-modes : OK
+✓ 5 étapes, du souffle aux mots
+✓ au moins 3 cibles par étape
+✓ au début : seule l’étape Souffle est ouverte
+✓ 3 réussites au souffle ouvrent la voix longue
+✓ réglage abîmé nettoyé
+✓ une voix qui dure remplit le ballon
+✓ en silence, le ballon redescend doucement
+✓ ballon plein en 179 images (~3 s de voix)
+test-ortho-path : OK
+✓ acheter un nœud coûte 3 étoiles et Nour le porte
+✓ pas assez de pièces, ou déjà acheté : rien ne change
+✓ un habit remplace celui de la même place ; retoucher l’enlève
+✓ données abîmées nettoyées, jamais de pièces négatives
+✓ liste des vidéos nettoyée
+✓ vidéo vérifiée avant enregistrement
+✓ vidéos absentes de la sauvegarde et de la synchro
+✓ la bouche s’ouvre avec la voix et se referme doucement
+✓ les paroles sont comptées une à une
+✓ le masque n’enregistre ni n’envoie rien
+test-pepites-finales : OK
+✓ fille / garçon : cansada / cansado, stanca / stanco, متعبة / متعب
+✓ un nom garde son propre genre (المعلمة)
+✓ arabe : 93 mots avec voyelles pour la voix
+✓ allemand : chaque nom commence par une majuscule
+✓ chinois : 1 + 苹果 → 个苹果, 3 + 水 → 杯水, rien après « 我要 »
+✓ arabe : page en rtl, flèches retournées, marges qui suivent le sens de lecture
+test-lot2-langues : OK
+✓ 9 langues × 93 cartes : mot, rôle et sens présents
+✓ espagnol : « Baño » (toilettes) et « Bañera » (bain) ne se confondent plus
+✓ darija et amazigh : aucun mot ajouté sans relecture humaine
+✓ « Thérapeute » traduite ; un prénom reste un prénom
+✓ dictionnaires dans l’appli, gardés hors ligne, sans les notes de relecture
+✓ vocabulaire runtime : aucune promesse de relecture clinique
+test-lot3-dictionnaires : OK
+test-lexique 1 exemple : OK
+test-lexique 2 parseur : OK
+test-lexique 3 en-tete : OK
+test-lexique 3b categories Doux : OK
+test-lexique 4 champs : OK
+test-lexique 5 positions : OK
+test-lexique 6 statuts : OK
+test-lexique 7 confidentialite : OK
+test-lexique 9 atomicite : OK
+test-lexique 10 generation : OK
+test-lexique 11 historique : OK
+test-lexique 12 correspondance stricte : OK
+test-lexique 13 personnalisation : OK
+test-lexique 14 collisions : OK
+test-lexique 15 reapplication : OK
+test-lexique 16 initialisation : OK
+test-lexique 17 filtre : OK
+test-lexique 18 statistiques : OK
+test-lexique 19 teintes : OK
+test-lexique 20 voix : OK
+test-lexique 21 sauvegarde : OK
+test-lexique 22 restauration sans lexique : OK
+test-lexique 23 restauration familiale : OK
+test-lexique 24 restauration legacy : OK
+test-lexique 25 darija deux écritures : OK
+(node:29888) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+test-lexique 26 lexique réel : OK
+test-lexique 27 corrections orthophonistes et voix : OK
+test-lexique groupes 1-27 : OK
+✓ app.js = chef d’orchestre (693 lignes) + 4 modules (bande, vues, outils adulte, sauvegarde)
+✓ 11 langues : 100 % des menus (20), des textes (139) et des 93 cartes traduits
+✓ amazigh : 4 menus, 2 cartes et 139 textes attendent un relecteur natif (liste figée)
+✓ voix : 14 appels en français, tous sur un texte français ; Toilettes et routines dites dans la langue choisie
+✓ une base par enfant : cartes, photos (visualKey), scènes, vidéos et journaux ne se croisent pas
+✓ étoiles, habits, voix du parent : propres à chaque enfant ; enlever un enfant efface aussi ses voix
+✓ métriques LCode-17 : 0 fichier > 800 l., 0 fonction imbriquée > 4, 0 console.*, 0 catch vide (1657 fonctions analysées)
+  (visé vert) modules > 400 l. : 39 · fonctions > 50 l. : 72 · fonctions > 40 l. : 104
+test-lot4-qualite : OK
+OK 1 — le schéma supprime les champs inconnus et conserve exactement les neuf champs
+OK 2 — le jour et la rétention utilisent le calendrier local
+OK 3 — la validation refuse les types, énumérations, jours, pages et séances invalides
+OK 4 — la validation accepte et conserve une séance de mesure valide
+OK 5 — la construction rattache la séance valide et reste sans séance sinon
+OK 6 — la construction résout wordId, exclut extra et ne conserve aucun texte de mot
+OK 7 — une phrase conserve les doublons et est limitée à 64 identifiants
+OK 8 — 50 appels synchrones produisent 50 entrées sans écriture préalable ni déduplication
+OK 9 — le contrôleur lit la séance au moment de chaque parole, sans la stocker
+OK 10 — une séance absente, invalide ou en erreur ne fait jamais perdre une parole
+OK 11 — sans contrôleur de séance, les entrées restent sans séance
+OK 12 — le flush est groupé après 5 secondes puis au passage en arrière-plan
+OK 13 — les écritures qui se chevauchent ne créent pas deux transactions
+OK 14 — un échec conserve la file, permet une reprise et produit un diagnostic anonyme
+OK 15 — désactiver écrit la file acceptée sans effacer l’historique, réactiver reprend
+OK 16 — la purge conserve J−399 et supprime strictement avant J−399
+OK 17 — l’effacement coordonne l’écriture en cours et conserve les entrées post-effacement
+OK 18 — recordUtterance ne dépend jamais de la résolution du stockage
+(node:33328) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK 19 — les frontières de parole gardent la parole avant le journal et excluent le parent
+OK 20 — Supabase et la sauvegarde par défaut excluent le journal et son réglage
+OK 21 — la base cible est v13 avec store utterance_log, index day/ts/session et measure_sessions
+OK 22 — 4b — état du réglage lisible sans changer la file
+OK 23 — 4b — périodes 7, 30 et Tout sur le calendrier local
+OK 24 — 4b — jeu fixe enfant : messages, cartes, phrases, distincts, nouveaux et occurrences
+OK 25 — 4b — jeu fixe modèle : messages, cartes, phrases, distincts, nouveaux et occurrences
+OK 26 — 4b — top enfant trié par occurrences puis identifiant
+OK 27 — 4b — top modèle trié par occurrences puis identifiant
+OK 28 — 4b — mots non dits depuis au moins 30 jours, séparément par source
+OK 29 — 4b — fonctions enfant comptées par occurrence
+OK 30 — 4b — fonctions modèle comptées par occurrence
+OK 31 — 4b — huit barres enfant du lundi, semaine courante incluse
+OK 32 — 4b — frontière 30 jours et seuil strict des mots inactifs
+OK 33 — 4b — Tout traite chaque mot distinct retenu comme une première apparition
+OK 34 — 4b — top limité à 20 avec départage alphabétique
+OK 35 — 4b — résolution lexicale prioritaire, repli local et carte supprimée
+OK 36 — 4b — les entrées invalides ne modifient aucun agrégat
+OK 37 — 4b — une entrée future ne compte pas et ne masque pas un mot inactif
+OK 38 — 4c — les lignes d’export sont valides, filtrées, triées et sans texte inconnu
+OK 39 — 4c — CSV : colonnes exactes, échappement, cartes supprimées, BOM, CRLF et nom générique
+OK 40 — 4c — CSV : les préfixes de formules de tableur sont neutralisés
+
+40 vérifications du journal : OK
+OK 1 — initMeasureSession reprend la séance ouverte et ignore les séances terminées
+OK 2 — initMeasureSession sans séance ouverte remet l’état actif à null
+OK 3 — les énumérations du schéma sont exactement celles de la Spec
+OK 4 — validateMeasureSession normalise exactement les neuf champs
+OK 5 — validateMeasureSession refuse les identifiants, énumérations, dates et durées invalides
+OK 6 — validateMeasureSession accepte les initiales Unicode de 2 à 4 lettres et refuse le reste
+OK 7 — validateMeasureSession accepte 500 notes et refuse 501 sans troncature
+OK 8 — isMeasureSessionId n’accepte que le format neutre ms-<horodatage>-<8 hex>
+OK 9 — startMeasureSession écrit puis active une séance neutre et prévient les abonnés
+OK 10 — startMeasureSession refuse une saisie invalide sans écrire
+OK 11 — un échec d’écriture au démarrage laisse la séance inactive
+OK 12 — finishMeasureSession sans séance active ne fait rien
+OK 13 — finishMeasureSession refuse des notes trop longues ou une fin antérieure au début
+OK 14 — calculateMeasureSummary filtre par séance et par temps et compte enfant/modèle
+OK 15 — calculateMeasureSummary plafonne une séance ouverte à l’instant fourni
+OK 16 — buildMeasureSessionSeries garde une activité, les séances terminées, triées
+OK 17 — findBaselineInterventionBoundary ne trace rien sans passage baseline → intervention
+OK 18 — buildMeasureSessionsCsv trie les séances terminées et exclut notes, initiales et mots
+(node:53760) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK 19 — le CSV réutilise la protection contre les formules du journal
+OK 20 — R1 — la fin fige les comptes dans la fiche et le journal effacé ne les remet pas à zéro
+OK 21 — R3 — abandonMeasureSession ferme la séance même si l’horloge recule sous le début
+
+21 vérifications — test-measure-session.mjs
+OK 1 — la sauvegarde par défaut omet le journal et ne mute pas les réglages
+OK 2 — l’opt-in explicite n’exporte que des entrées contrôlées
+OK 3 — la restauration ignore les entrées invalides, anciennes et le réglage importé
+OK 4 — la fusion conserve les locales, écarte les anciennes et donne priorité à l’entrée locale
+(node:47224) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK 5 — un fichier chiffré avec opt-in se restaure sans texte de mot en clair
+OK 6 — la sauvegarde ne contient jamais les séances de mesure, même si on les lui passe
+OK 7 — la restauration ignore des séances ajoutées à la main dans un fichier
+OK 8 — R4 — la sauvegarde d’une entrée taguée remet session à null et la restauration suit
+
+8 vérifications de sauvegarde du journal : OK
+OK 1 — chaque case imprimée fait au moins 3 cm × 3 cm (L6-04)
+OK 2 — placeOf lit les positions de la taille active, puis gridRow/gridCol
+OK 3 — le plan pagine selon les rangées et garde les cases vides (L6-02, L6-04)
+OK 4 — les trous de place comptent dans la pagination, pas dans le nombre de cartes
+OK 5 — le pied de page nomme la catégorie et la date, avec « page x/y » si plusieurs feuilles
+OK 6 — le pied de page ne contient aucun prénom
+
+6 vérifications — test-print-grid.mjs
+OK 1 — L7-01 : une seule fiche d’exemple, marquée relecteur vide
+OK 2 — le contenu livré ne contient aucun mot interdit (G-05)
+OK 3 — cleanSheet refuse les fiches incomplètes
+OK 4 — parseContent ignore une liste invalide et les doublons
+OK 5 — L7-02 : une fiche non relue reste cachée par défaut
+OK 6 — L7-06 : choix libre et « suivant » dans l’ordre du fichier
+OK 7 — la semaine du compteur commence le lundi et s’arrête aujourd’hui
+OK 8 — L7-05 : le compteur lit le journal, pour le mot et la semaine seulement
+OK 9 — L7-08 / LClin-15 : quatre questions, citation complète et lien vérifiable, aucun mot interdit
+OK 10 — L7-09 : la vidéo de jeu est contrôlée avant d’être gardée
+OK 11 — L7-07 / L7-09 : aucun rappel serveur, vidéo et réglages hors sauvegarde
+OK 12 — le contenu est lu sur place, jamais sur un autre site
+
+12 vérifications — test-word-of-week.mjs
+✓ 17 fichiers de jeux : plus de bouton « suivant » après une bonne réponse
+✓ pause de félicitation puis essai suivant tout seul ; rien si l’enfant a quitté le jeu
+✓ les gestes de la vraie vie (« C’est fait ! ») et les notes de l’adulte restent à toucher
+test-auto-next : OK
+✓ pluriel français du jeu Compter
+test-pluriel : OK
+test-storage : OK
+(node:28536) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ API absente -> « unsupported » enregistré
+✅ persist() accordé -> true enregistré
+✅ persist() refusé -> false enregistré
+✅ persist() en erreur -> false enregistré et signalé au journal
+✅ Statut déjà connu : relecture sans écraser le réglage (non-régression)
+✅ Aucun réglage : vérifie l’état réel du navigateur et l’enregistre
+✅ Aucun réglage et aucune API : "pas encore déterminé" (null)
+✅ Réglages groupés : une transaction pour plusieurs clés
+✅ Le module est gardé hors ligne et affiché dans Progrès
+
+🎉 test-storage-persist : OK (9 vérifications).
+OK Le seuil est strictement supérieur à 85 %
+OK Quota absent, nul ou estimation invalide : aucune alerte
+OK Les tailles sont lisibles en français
+OK Le top 3 est trié, limité et ne conserve aucun libellé personnel
+OK storageEstimate conserve les octets bruts
+OK Les inventaires de médias sont disponibles dans db.js
+OK L’alerte est réservée à Progrès et gardée hors ligne
+OK La suite npm test inclut la régression
+
+test-storage-warning : OK (8 vérifications).
+(node:26060) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Constante : rappel à partir de 14 jours
+✅ Age : null quand jamais sauvegardé, jours entiers sinon
+✅ Mode enfant : aucun rappel, même sans sauvegarde
+✅ Jamais sauvegardé (mode parent) : rappel visible avec bouton
+✅ Sauvegarde de 15 jours (mode parent) : rappel visible
+✅ Bord exact de 14 jours : rappel visible
+✅ Sauvegarde de moins de 14 jours : aucun rappel
+✅ Le bouton déclenche la logique d’export (équivalent à un clic sur #export)
+✅ Branchement : panneau parent -> #export, et module gardé hors ligne
+
+🎉 test-backup-remind : OK (9 vérifications).
+✅ Budgets du cahier des charges
+✅ Hors ligne : démarrage à 1600 ms -> UX_FRICTION startup_slow:1600ms
+✅ Hors ligne : démarrage à 1400 ms -> aucune entrée
+✅ Une seule mesure par lancement (le deuxième rendu est ignoré)
+✅ En ligne : budget 4 s (3500 ms silencieux, 4100 ms signalé)
+✅ Son sous 300 ms : aucune entrée
+✅ Son entre 300 et 800 ms : UX_FRICTION audio_slow avec la carte
+✅ Son au-delà de 800 ms : AUDIO_SILENT
+✅ « playing » sans toucher mesuré : aucune entrée
+✅ app.js : chronomètre au début et mesure au premier rendu de Parler
+✅ speech.js : toucher et « playing » mesurés, carte transmise
+✅ sw.js : les deux modules sont gardés hors ligne
+
+🎉 test-startup-timing : OK (12 vérifications).
+(node:56736) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Plafond annoncé : 40 cartes au plus
+✅ Le rendu n’attend pas : fetch part après le rendu
+✅ Carte avec voix : fetch avec cache force-cache
+✅ Carte sans voix : aucune requête
+✅ Anciens champs audioFr / audioDr encore lus
+✅ Mp3 livré retrouvé par getDefaultUrl
+✅ Voix du parent (Blob) : rien à télécharger
+✅ Erreur réseau ignorée, puis retentée au rendu suivant
+✅ 40 cartes au plus, une même adresse une seule fois
+✅ Vue Parler : pré-chargement branché juste après le rendu de la grille
+
+🎉 test-voice-preload : OK (10 vérifications).
+✅ Avant incident : mode secours inactif, aucun bandeau
+✅ enableFallbackMode() active le mode et prépare les cartes de départ
+✅ Cartes de secours prêtes pour l’affichage et la parole
+✅ Incident consigné : idb_fallback_mode, sans donnée d’enfant
+✅ Bandeau : absent en mode enfant, présent en mode parent
+✅ app.js : chargement borné à 6 s, mode secours puis interface complète
+✅ Panneau parent : le bandeau est branché ; sw.js et package.json suivent
+
+🎉 test-db-fallback : OK (7 vérifications).
+(node:5660) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+REFUSÉ G0 — commentaire seul
+REFUSÉ G0 — premier écouteur fetch non gardé
+REFUSÉ G0 — gestionnaire onfetch non gardé
+REFUSÉ G0 — transport différé dans waitUntil
+REFUSÉ G0 — branche gardée seulement hors navigateur
+REFUSÉ G0 — chemin essai non listé
+REFUSÉ G0 — interception des navigations essai
+REFUSÉ G0 — interception à la deuxième requête
+REFUSÉ G0 — TRIAL forcé à true
+test-cache-scope : OK
+✅ Artefact Pages combiné, liste blanche et routage local /essai/ vérifiés.
+(node:39800) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK 1 — L8-01 : le mode étude est éteint par défaut
+OK 2 — L8-01 : ?etude=1 active le mode à l’installation seulement
+OK 3 — L8-01 : le réglage est local, hors sauvegarde et hors synchro
+OK 4 — L8-01 : le réglage parent est branché dans Progrès
+OK 5 — L8-02 : en mode étude, seuls Parler, Ma journée et Émotions sont visibles
+OK 6 — L8-02 : jeux, jardin, habits, étoiles, masque et ballon sont dans la liste cachée
+OK 7 — L8-02 : la barre d’espaces, l’accueil et les étoiles suivent le mode (rien n’est supprimé)
+OK 8 — L8-02 : les étoiles, le jardin et les habits ne s’ouvrent pas en mode étude
+OK 9 — L8-03 : Parler ne donne ni étoile, ni confetti, ni « bravo »
+OK 10 — L8-03 : la phrase touchée ne réveille plus de récompense dans Parler
+OK 11 — L8-04 : en mode étude, le réseau est forcé à l’arrêt sans effacer le choix du parent
+OK 12 — L8-04 : les 4 options en ligne sont grisées
+OK 13 — L8-05 : sortir du mode étude remet tout en place sans rien supprimer
+OK 14 — L8-05 : le nouveau fichier est servi hors ligne
+
+14 vérifications — test-mode-etude.mjs
+✅ Textes affichés : aucun mot interdit (G-05, L10-07). 51163 textes relus.
+(node:13316) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Sauvegarde chiffrée aller-retour : 50 cartes, médias identiques, positions, wordId et lexique intacts.
+✅ Synchro zéro connaissance : paquet chiffré, room_hash et write_token dérivés, aucun média enfant.
+(node:42240) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Isolation des médias de l’enfant : voix, cahier de vie et journal jamais sauvegardés ni synchronisés.
+✅ la base s'ouvre en v13 et crée les magasins
+✅ carte : photo et voix chiffrées, texte et place en clair
+✅ relecture : les Blobs reviennent identiques, octet pour octet
+✅ voix enregistrées (recordings) : chiffrées et relues
+✅ photos personnalisées et cahier de vie : chiffrés et relus
+✅ ancienne donnée en clair : chiffrée une seule fois, sans perte
+✅ renouvellement de clé : la clé change, les données restent lisibles
+✅ mauvaise clé : erreur claire, jamais une donnée abîmée
+
+8 vérifications — test-idb-encryption.mjs
+test-i18n-rtl : sens de lecture, CSS logique et police tifinagh OK
+test-i18n-sort : tri AR, ZH, SHI et objectifs OK
+test-i18n-csv : BOM, point-virgule et aller-retour arabe/tifinagh OK
+(node:544) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+test-emoji-skin-tone : modificateurs simples et ZWJ OK
+test-i18n-numbers : dates, nombres et option chiffres locaux OK
+✓ un .obf ne contient ni photo, ni vidéo, ni voix, ni prénom, ni journal
+✓ un .obz (1564 octets) ne contient que manifest, grille et pictogrammes libres
+✓ licences : CC BY-NC-SA / Sergio Palao / ARASAAC et CC BY-SA écrites dans chaque fichier
+✓ source d’image : ARASAAC (libre) seulement ; caméra et galerie toujours refusées
+✓ import : 20 Mo, 500 boutons, mauvais format → refus calme (aucune page, aucun script exécuté)
+test-obf-privacy : OK
+✓ export : grille 2 × 4, ordre des cartes conservé, 4 images libres
+✓ .obf : export puis import = mêmes libellés, même ordre, même taille (4 colonnes)
+✓ .obz : zip lu sans dépendance (3795 octets), manifest + grille + images, mêmes cartes
+✓ taille de grille 3 : les places restent justes au retour
+✓ carte sans place : ignorée à l’export (aucune place inventée)
+test-obf-roundtrip : OK
+✅ Lien de partage privé et fiche de réglage locale : 83 vérifications (L14-04, L14-05, L14-06).
+✓ transfert : libellés, ordre et noms de pictogrammes seulement ; aucun secret de la famille
+✓ structure : seuls card.fr, les places et le nom de pictogramme sont lus
+✓ modules QR : aucun accès aux médias, aucun réseau, aucun innerHTML, mention ARASAAC
+✓ réception : 100 Ko, 500 boutons, messages calmes
+test-qr-privacy : OK
+✓ QR : matrice relue à l’identique (latin, long, ponctuation, lettres arabes)
+✓ petite grille : envoi, réception, cartes identiques (libellés, ordre, places, pictogramme)
+✓ grille longue : 3 QR, remontés dans le désordre avec doublon
+✓ caméra : QR lus un par un et assemblés (ordre inverse), grille étrangère ignorée
+✓ réception : parties manquantes, contradictoires ou trop grosses = message calme
+✓ structure : types vérifiés, 500 boutons, 20 colonnes, aucune adresse acceptée
+test-qr-roundtrip : OK
+test-design-a : jetons, zéro secousse, coquille iPhone et repères de temps OK
+✅ Lot design B : première ouverture, porte adulte unique, reprise et CTA vérifiés.
+✅ Lot design C : hub six sections, éditeur par zones, aperçu vivant et annulation vérifiés.
+✅ Lot design D : cotation adulte, choix 96 px / 2 × 2, consignes traduites et planning protégé vérifiés.
+(node:19548) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✅ Lot design E : dénominateurs, période, graphique étiqueté, squelette et cabinet pseudonymisé vérifiés.
+✅ Lot design F : écran fatal dans la coque, voile de thème borné, grille vide expliquée et mode secours vérifiés.
+✅ Lot design G : typographie par rôle, RTL arabe, chiffres alignés et thème contraste vérifiés.
+✅ Lot design H : contraste de la bande Doux, intensités ABC sans rouge et version 10.78 vérifiés.
+
+988 couleurs hexadécimales analysées dans 173 fichiers.
+Couleurs de contenu autorisées (objets, couleurs nommées, teints) :
+  modules/clinique.js : 1 — nuancier des couleurs à nommer
+  modules/ex-autonomy.js : 1 — nuancier des couleurs à nommer
+  modules/ex-next.js : 2 — nuancier des couleurs à nommer
+  modules/ex-online.js : 1 — nuancier des couleurs à nommer
+  modules/ex-visual.js : 1 — nuancier des couleurs à nommer
+  modules/friends.js : 24 — teints et vêtements des personnages
+  modules/nour.js : 1 — joues du personnage Nour
+  modules/visuals.js : 16 — pictogrammes (pomme, ballon, chaussure) et teints du visage
+Rouges non autorisés : 0

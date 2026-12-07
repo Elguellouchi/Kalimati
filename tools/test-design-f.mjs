@@ -68,6 +68,6 @@ has(index, /object-src 'none'/, 'object-src doit rester interdit');
 
 // 7. La chaîne de tests inclut ce contrôle et la version suit.
 has(pkg.scripts.test, /node tools\/test-design-f\.mjs/, 'package.json doit lancer test-design-f.mjs');
-assert.equal(pkg.version, '10.78', 'package.json doit être en version 10.78');
+assert.equal(pkg.version, '10.79', 'package.json doit être en version 10.79');
 
 console.log('✅ Lot design F : écran fatal dans la coque, voile de thème borné, grille vide expliquée et mode secours vérifiés.');
