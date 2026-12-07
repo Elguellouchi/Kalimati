@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-72';
+const CACHE_VERSION = 'v10-73';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -18,6 +18,8 @@ const FILES = [
   './modules/section-i18n.js', './modules/section-i18n-dr.js',
   // Lot 10 : pause parent (écran figé) — fichier servi au navigateur
   './modules/pause.js',
+  // Lot C (v10.73) : hub de la barre parent (six sections repliables)
+  './modules/parent-hub.js',
   // Lot 5 : séances de mesure (100 % locales, jamais sauvegardées ni synchronisées)
   './modules/measure-session.js', './modules/measure-session-view.js',
   // Lot 6 : grille à imprimer (A4, depuis le téléphone, jamais envoyée)

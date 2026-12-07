@@ -437,6 +437,8 @@ export function createViews(app) {
     const key = card ? visualKeyOf(card) : null;
     const shared = key ? await db.getVisualOverride(key) : null;
     const before = card ? ((shared && shared.blob) || card.photo || null) : null;
+    // Lot C (v10.73) : copie de la carte réellement enregistrée, pour une annulation fidèle.
+    const original = card ? { ...card } : null;
     // v10.69 : le module éditeur arrive au moment où l'adulte ouvre l'éditeur, pas au démarrage.
     const { openEditor } = await import('../editor.js');
     openEditor(card ? { ...card, photo: before } : null, {
@@ -465,6 +467,14 @@ export function createViews(app) {
         state.cards = state.cards.filter((c) => c.id !== id);
         state.strip = state.strip.filter((item) => item.card.id !== id);
         await saveLayoutFingerprint(state.cards); // Lot 2 (L2-10) : action adulte → nouvelle empreinte
+        renderAll();
+      },
+      // Lot C (v10.73) : « Annuler » remet la carte supprimée, à la place déjà enregistrée.
+      onRestore: async (restored) => {
+        const card = { ...(original || restored), updatedAt: Date.now() };
+        await db.putCards([card]);
+        state.cards = [...state.cards.filter((c) => c.id !== card.id), card];
+        await saveLayoutFingerprint(state.cards);
         renderAll();
       },
     });

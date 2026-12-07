@@ -586,6 +586,20 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 .ed-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .ed-row.end { justify-content: flex-end; }
 .ed-row label:not(.btn) { flex: 1; min-width: 120px; }
+/* Lot C (v10.73) : zones de l'éditeur + aperçu vivant de la carte. */
+.editor fieldset.ed-zone { border-color: var(--line); border-radius: 14px; padding: 4px 10px 10px; }
+.ed-zone > legend { padding-inline: 6px; font-size: 13px; font-weight: 800; color: var(--brand); }
+.ed-preview { display: flex; align-items: center; gap: 12px; padding: 8px; border: 2px solid var(--line); border-inline-start: 8px solid var(--gram, var(--line)); border-radius: 14px; background: var(--surface-low); }
+.ed-preview .ed-photo { width: 96px; height: 96px; flex: none; border-radius: 10px; }
+.ed-preview .ed-photo .emoji { font-size: 52px; }
+.ed-preview-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ed-preview-word { font-size: 20px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.ed-preview-sub { font-size: 13px; color: var(--muted); }
+/* Annulation d'une suppression : barre discrète, sans rouge, qui s'efface seule. */
+.ed-undo { position: fixed; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; gap: 10px; width: min(520px, calc(100% - 24px)); margin-inline: auto; padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.ed-undo-text { flex: 1; font-size: 14px; color: var(--text); }
+.ed-undo .btn { min-height: 44px; }
+.ed-undo-close { border: 0; background: transparent; color: var(--muted); font-size: 18px; min-width: 44px; min-height: 44px; }
 .ed-arasaac { display: flex; flex-direction: column; gap: 8px; }
 .ed-arasaac[hidden] { display: none; }
 .ed-picto-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -1288,6 +1302,28 @@ dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px
 body.parent .parent-bar.open .pb-chevron { transform: rotate(180deg); }
 body.parent .parent-bar:not(.open) > :not(.pb-head) { display: none !important; }
 body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Lot C (v10.73) : hub de la barre parent. Six sections repliables ; les réglages ne changent pas,
+   ils sont seulement rangés pour éviter un long défilement. Toutes ouvertes par défaut,
+   pour que chaque bouton reste visible comme avant (et pour les tests e2e). */
+.parent-bar { gap: 10px; }
+.hub-section { width: 100%; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.hub-head { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; cursor: pointer; list-style: none; }
+.hub-head::-webkit-details-marker { display: none; }
+.hub-head:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.hub-icon { font-size: 18px; line-height: 1; }
+.hub-title { font-weight: 800; font-size: 14px; color: var(--text); }
+.hub-note { margin-inline-start: auto; color: var(--muted); font-size: 12px; text-align: end; }
+.hub-note.late { color: inherit; font-weight: 700; }
+.hub-chevron { color: var(--muted); font-size: 16px; transition: transform .2s; }
+.hub-section[open] .hub-chevron { transform: rotate(180deg); }
+.hub-body { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px 12px; border-top: 1px solid var(--line); }
+.hub-body > label:not(.btn), .hub-body > .pb-hint, .hub-help { width: 100%; }
+.hub-help { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.backup-state-card { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 12px; background: var(--surface-low); border: 1px solid var(--line); }
+.backup-state-card strong { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.backup-state-card .pb-hint { width: auto; color: var(--text); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .hub-chevron, .hub-head { transition: none; } }
 
 /* ==========================================================================
    v9.12 : style-stitch-design.css (maquette fournie, 17/11/2026) ajouté tel quel ci-dessous.
@@ -2691,7 +2727,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="contraste"] :is(.home-hello, .home-tile, .home-lang, .home-adult, .card-box, .space-btn, .tab, .toilet, .calm-btn, .lock, .nour-says, .rail-chip, .talk-rail, .btn, .reminder, .ask-pill, .choice, .big-card, dialog, .section-tile, .friend-banner, .star-bar, .talk-start .card.starter, .seg button) {
   background: #000 !important; color: #FFF !important; border: 3px solid #FFF !important; transform: none !important;
 }
-:root[data-theme="contraste"] :is(.home-hello-text, .home-hello-text strong, .home-tile strong, .home-tile small, h2, h3, .note, .pb-title) { color: #FFF !important; }
+:root[data-theme="contraste"] :is(.home-hello-text, .home-hello-text strong, .home-tile strong, .home-tile small, h2, h3, .note, .pb-title, .hub-title) { color: #FFF !important; }
 :root[data-theme="contraste"] .home-tile small { opacity: 1; }
 :root[data-theme="contraste"] :is(.friend-speech, .friend-sub, .section-tile span) { color: #FFF !important; }
 :root[data-theme="contraste"] .friend-banner-text strong { color: #FFE600 !important; }

@@ -41,20 +41,52 @@ function template(draft) {
   return `
     <form method="dialog" class="editor">
       <h2>${draft.isNew ? 'Nouvelle carte' : 'Modifier la carte'}</h2>
-      <div class="ed-photo" id="ed-photo"></div>
-      <div class="ed-row">
-        <label class="btn primary">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" id="ed-camera" hidden></label>
-        <label class="btn">🤳 Visage<input type="file" accept="image/*" capture="user" id="ed-selfie" hidden></label>
-        <label class="btn">🖼️ Galerie<input type="file" accept="image/*" id="ed-gallery" hidden></label>
-        <button type="button" class="btn" id="ed-arasaac-open">🔍 Pictogramme (ARASAAC)</button>
-        <button type="button" class="btn ghost" id="ed-nophoto" aria-label="Retirer l'image de la carte">Retirer l'image</button>
-      </div>
-      <div class="ed-arasaac" id="ed-arasaac" hidden>
-        <div class="ed-row"><input id="ed-arasaac-q" aria-label="Mot à chercher dans ARASAAC" placeholder="Mot à chercher"><button type="button" class="btn primary" id="ed-arasaac-go">Chercher</button></div>
-        <p class="hint-muted">Seul le mot est envoyé à ARASAAC. ${ARASAAC_CREDIT}</p>
-        <div class="ed-picto-grid" id="ed-arasaac-results"></div>
-      </div>
-      <fieldset><legend>Vidéo courte (3 à 5 s, pour un verbe ou un geste)</legend>
+      <!-- Lot C (v10.73) : zones lisibles + aperçu vivant de la carte, sans changer aucun champ. -->
+      <fieldset class="ed-zone ed-zone-image">
+        <legend>Aperçu et image</legend>
+        <div class="ed-preview" id="ed-preview" aria-hidden="true">
+          <div class="ed-photo" id="ed-photo"></div>
+          <div class="ed-preview-text">
+            <span class="ed-preview-word" id="ed-preview-word"></span>
+            <span class="ed-preview-sub" id="ed-preview-sub" hidden></span>
+          </div>
+        </div>
+        <div class="ed-row">
+          <label class="btn primary">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" id="ed-camera" hidden></label>
+          <label class="btn">🤳 Visage<input type="file" accept="image/*" capture="user" id="ed-selfie" hidden></label>
+          <label class="btn">🖼️ Galerie<input type="file" accept="image/*" id="ed-gallery" hidden></label>
+          <button type="button" class="btn" id="ed-arasaac-open">🔍 Pictogramme (ARASAAC)</button>
+          <button type="button" class="btn ghost" id="ed-nophoto" aria-label="Retirer l'image de la carte">Retirer l'image</button>
+        </div>
+        <div class="ed-arasaac" id="ed-arasaac" hidden>
+          <div class="ed-row"><input id="ed-arasaac-q" aria-label="Mot à chercher dans ARASAAC" placeholder="Mot à chercher"><button type="button" class="btn primary" id="ed-arasaac-go">Chercher</button></div>
+          <p class="hint-muted">Seul le mot est envoyé à ARASAAC. ${ARASAAC_CREDIT}</p>
+          <div class="ed-picto-grid" id="ed-arasaac-results"></div>
+        </div>
+      </fieldset>
+      <fieldset class="ed-zone">
+        <legend>Mots et lecture</legend>
+        <label>Mot en français<input id="ed-fr" required maxlength="40" value="${escapeHtml(draft.fr)}"></label>
+        <label>Petit texte sous le mot (ex. « Ma sœur »)<input id="ed-sub" maxlength="30" value="${escapeHtml(draft.sub)}"></label>
+        <label>Mot en darija (lettres latines)<input id="ed-dr" maxlength="40" value="${escapeHtml(draft.dr)}"></label>
+        <label>Mot en darija (lettres arabes, pour la voix arabe)<input id="ed-ar" dir="rtl" maxlength="40" value="${escapeHtml(draft.ar)}"></label>
+        <p class="hint-muted" id="ed-lexicon"></p>
+        <label>Emoji (si pas d'image)<input id="ed-emoji" maxlength="8" value="${escapeHtml(draft.emoji)}"></label>
+      </fieldset>
+      <fieldset class="ed-zone">
+        <legend>Place et couleur</legend>
+        <div class="ed-row">
+          <label>Catégorie<select id="ed-cat">${options}</select></label>
+          <label>Couleur (rôle dans la phrase)<select id="ed-gram">${grams}</select></label>
+        </div>
+        <div class="ed-row">
+          <label>Ligne<input id="ed-row" type="number" min="1" max="30" value="${draft.gridRow || ''}"></label>
+          <label>Colonne<input id="ed-col" type="number" min="1" max="5" value="${draft.gridCol || ''}"></label>
+          <label class="check"><input type="checkbox" id="ed-hidden" ${draft.hidden ? 'checked' : ''}> Masquer (la place reste vide)</label>
+        </div>
+      </fieldset>
+      <fieldset class="ed-zone">
+        <legend>Vidéo courte (3 à 5 s, pour un verbe ou un geste)</legend>
         <div class="ed-row">
           <label class="btn">🎬 Filmer<input type="file" accept="video/*" capture="environment" id="ed-video-cam" hidden></label>
           <label class="btn">📁 Importer<input type="file" accept="video/mp4,video/webm,video/*" id="ed-video-file" hidden></label>
@@ -62,22 +94,7 @@ function template(draft) {
           <span id="ed-video-state"></span>
         </div>
       </fieldset>
-      <label>Mot en français<input id="ed-fr" required maxlength="40" value="${escapeHtml(draft.fr)}"></label>
-      <label>Petit texte sous le mot (ex. « Ma sœur »)<input id="ed-sub" maxlength="30" value="${escapeHtml(draft.sub)}"></label>
-      <label>Mot en darija (lettres latines)<input id="ed-dr" maxlength="40" value="${escapeHtml(draft.dr)}"></label>
-      <label>Mot en darija (lettres arabes, pour la voix arabe)<input id="ed-ar" dir="rtl" maxlength="40" value="${escapeHtml(draft.ar)}"></label>
-      <p class="hint-muted" id="ed-lexicon"></p>
-      <label>Emoji (si pas d'image)<input id="ed-emoji" maxlength="8" value="${escapeHtml(draft.emoji)}"></label>
-      <div class="ed-row">
-        <label>Catégorie<select id="ed-cat">${options}</select></label>
-        <label>Couleur (rôle dans la phrase)<select id="ed-gram">${grams}</select></label>
-      </div>
-      <div class="ed-row">
-        <label>Ligne<input id="ed-row" type="number" min="1" max="30" value="${draft.gridRow || ''}"></label>
-        <label>Colonne<input id="ed-col" type="number" min="1" max="5" value="${draft.gridCol || ''}"></label>
-        <label class="check"><input type="checkbox" id="ed-hidden" ${draft.hidden ? 'checked' : ''}> Masquer (la place reste vide)</label>
-      </div>
-      <fieldset><legend>Votre voix</legend>${recordHint}
+      <fieldset class="ed-zone"><legend>Votre voix</legend>${recordHint}
         ${voiceLangs().map((code) => `<div class="ed-voice" data-lang="${code}"></div>`).join('')}
         ${amzLang ? `<p class="hint-muted">Voix ${escapeHtml(langInfo(amzLang).name)} : gardée dans ce téléphone seulement (pas dans la sauvegarde). Sans elle, la carte reste muette en amazigh.</p>` : ''}
       </fieldset>
@@ -104,6 +121,22 @@ function renderPhoto(draft) {
     box.replaceChildren(h('span', { class: 'emoji' }, draft.emoji || '🖼️'));
   }
   $('#ed-video-state').textContent = draft.video ? '✅ vidéo enregistrée' : '';
+}
+
+// Lot C (v10.73) : aperçu vivant. Il lit les champs déjà présents, ne les remplace pas.
+// aria-hidden côté HTML : les champs restent la seule source lue par les lecteurs d'écran.
+function renderPreview() {
+  const root = $('#ed-preview');
+  const word = $('#ed-preview-word');
+  if (!root || !word) return;
+  const fr = $('#ed-fr')?.value.trim() || '';
+  const sub = $('#ed-sub')?.value.trim() || '';
+  const gram = GRAMMAR[$('#ed-gram')?.value] || GRAMMAR.noun;
+  word.textContent = fr || 'Nouveau mot';
+  const subEl = $('#ed-preview-sub');
+  subEl.textContent = sub;
+  subEl.hidden = !sub;
+  root.style.setProperty('--gram', gram.color || '#8A8175');
 }
 
 function renderVoice(draft, lang, state) {
@@ -256,7 +289,22 @@ function setupLexicon() {
   });
 }
 
-export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = null, lang = 'fr', cols = 4 }) {
+// Lot C (v10.73) : après une suppression confirmée, une petite barre permet d'annuler.
+// Elle ne contient pas de rouge et disparaît d'elle-même. La carte restaurée est celle du dernier
+// enregistrement : aucune modification non enregistrée n'est inventée.
+function showDeleteUndo(card, onRestore) {
+  document.getElementById('ed-undo')?.remove();
+  let timer = 0;
+  const closeUndo = () => { clearTimeout(timer); toast.remove(); };
+  const toast = h('div', { class: 'ed-undo', id: 'ed-undo', role: 'status' },
+    h('span', { class: 'ed-undo-text' }, `Carte « ${card.fr || 'sans nom'} » supprimée.`),
+    h('button', { type: 'button', class: 'btn ghost', onclick: () => { closeUndo(); onRestore(card); } }, 'Annuler'),
+    h('button', { type: 'button', class: 'ed-undo-close', 'aria-label': 'Fermer ce message', onclick: closeUndo }, '✕'));
+  timer = setTimeout(() => toast.remove(), 9000);
+  document.body.append(toast);
+}
+
+export function openEditor(card, { defaultCat, onSave, onDelete, onRestore, amazighLang = null, lang = 'fr', cols = 4 }) {
   amzLang = isAmazighLang(amazighLang) ? amazighLang : null;
   activeLang = lang || 'fr';
   const newId = `u-${Date.now()}`;
@@ -268,6 +316,7 @@ export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = n
   const state = { stop: null, recordingLang: null };
   dialog.replaceChildren(htmlFragment(template(draft)));
   renderPhoto(draft);
+  renderPreview();
   voiceLangs().forEach((l) => renderVoice(draft, l, state));
   setupArasaac(draft);
   setupLexicon();
@@ -298,6 +347,8 @@ export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = n
   $('#ed-nophoto').onclick = () => { draft.photo = null; renderPhoto(draft); };
   $('#ed-novideo').onclick = () => { draft.video = null; renderPhoto(draft); };
   $('#ed-emoji').oninput = (e) => { draft.emoji = e.target.value; if (!draft.photo) renderPhoto(draft); };
+  ['#ed-fr', '#ed-sub'].forEach((id) => $(id).addEventListener('input', renderPreview));
+  $('#ed-gram').addEventListener('change', renderPreview);
   $('#ed-cancel').onclick = close;
   const deleteButton = $('#ed-delete');
   if (deleteButton) {
@@ -318,9 +369,11 @@ export function openEditor(card, { defaultCat, onSave, onDelete, amazighLang = n
         return;
       }
       clearTimeout(confirmTimer);
+      const removed = card ? { ...card } : null;
       await close();
       removeParentAmazighVoicesOfCard(draft.id).catch(() => {});
       onDelete(draft.id);
+      if (removed && typeof onRestore === 'function') showDeleteUndo(removed, onRestore);
     };
   }
   // Lot 2 (L2-07) : déplacer une carte change le geste appris par l'enfant. Avant d'enregistrer une

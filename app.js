@@ -18,6 +18,7 @@ import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
 import { setupPause } from './modules/pause.js';
+import { setupParentHub } from './modules/parent-hub.js'; // Lot C (v10.73) : barre parent en six sections repliables
 import { logOrtho } from './modules/ex-ortho.js';
 import { LANGS, langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, cardSpeechText, categoryName, ui, spokenUi, zhClassifierAt } from './modules/languages.js';
 import { loadAmazighVoices, amazighVoiceFor, autoInstallAmazighVoicePack, amazighVoiceStatus, readAmazighPackState, retryAmazighVoicePack, amazighAutoStep } from './modules/voice-packs.js';
@@ -630,6 +631,9 @@ async function init() {
   shareUi.setupShareBar(); // Lot 14 : fiche de réglage et lien de partage du panneau parent
   qrUi.setupQrBar(); // Lot 15 : transfert de grille par QR (envoi et réception)
   setupPause(); // Lot 10 (L10-04) : bouton « ⏸ Pause » du panneau parent
+  // Lot C (v10.73) : après TOUS les branchements de la barre, on range les mêmes nœuds
+  // dans six sections repliables. Les identifiants et les écouteurs restent intacts.
+  setupParentHub();
   // Safari (iPhone) ne compte comme « geste » que la fin du toucher ou le clic, pas le début.
   ['touchend', 'click'].forEach((type) => { document.addEventListener(type, unlockAudio); document.addEventListener(type, unlockSounds); });
   // Une photo changée dans un exercice se met aussi à jour sur les cartes de l'espace Parler.
