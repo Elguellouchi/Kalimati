@@ -6,7 +6,7 @@
 // État partagé : state.lang, state.parent (lecture seule).
 // Journal erreurs : aucun type émis ici (lecture seule des statuts des voix).
 // Tests : tools/e2e/ (accueil, mot de la semaine) ; tools/test-lot4-qualite.mjs.
-import { h } from './util.js';
+import { h, svgNode } from './util.js';
 import * as db from '../db.js';
 import { backupAgeDays, backupReminderNeeded } from './backup-reminder.js';
 import { lastAmazighPlay, speak } from '../speech.js';
@@ -36,13 +36,13 @@ export function createHomeViews(app, deps) {
   ];
 
   // Le plant de la pastille : dessiné localement, même forme que la maquette E01.
-  const sproutIcon = () => h('svg', {
-    viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6',
-    'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
-  },
-  h('path', { d: 'M12 21v-8' }),
-  h('path', { d: 'M12 13.5c0-4.1 2.7-7 7-7 0 4.1-3 7-7 7Z' }),
-  h('path', { d: 'M12 15.5c0-3.1-2.2-5.5-5.6-5.5 0 3.2 2.3 5.5 5.6 5.5Z' }));
+  // Important : le SVG passe par svgNode(), qui crée un vrai élément SVG.
+  // Avec h('svg', …), le navigateur fabriquait une balise HTML inconnue : la pousse
+  // n'était jamais dessinée (constaté sur E01 avant correction).
+  // xmlns est obligatoire : sans lui, le SVG analysé n'appartient à aucun espace de noms
+  // et le navigateur le traite comme une balise HTML inconnue (donc invisible).
+  const SPROUT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13.5c0-4.1 2.7-7 7-7 0 4.1-3 7-7 7Z"/><path d="M12 15.5c0-3.1-2.2-5.5-5.6-5.5 0 3.2 2.3 5.5 5.6 5.5Z"/></svg>';
+  const sproutIcon = () => svgNode(SPROUT_SVG);
 
   // Lot design B : un seul bandeau quand le mode parent est ouvert, au-dessus du flux enfant.
   function parentModeBanner() {

@@ -161,7 +161,17 @@ body .screen.home .home-hello .avatar {
   color: var(--brand-dark);
 }
 
-body .screen.home .hello-avatar svg { width: 30px; height: 30px; }
+body .screen.home .hello-avatar svg {
+  width: 30px;
+  height: 30px;
+  /* Le SVG de la pousse est dessiné au trait : sans ces lignes il disparaît,
+     car style.css impose « stroke: none » à tous les SVG décoratifs. */
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 body .screen.home .hello-text {
   display: flex;
@@ -424,4 +434,183 @@ body .screen.home .app-version {
   color: var(--muted);
   margin: 2px 0 0;
   padding: 8px 0 2px;
+}
+
+/* ==========================================================================
+   3. Parler (E02, E03) — titre, onglets en pastilles, grille aérée
+   ========================================================================== */
+
+.talk { gap: 8px; }
+
+.talk-head {
+  padding: 6px 12px 0;
+}
+
+.talk-title {
+  margin: 0;
+  font-family: var(--font-child);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+
+.talk-sub {
+  margin: 4px 0 0;
+  font-family: var(--font-clinic);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* Onglets de catégories : de vraies pastilles, jamais des cartes à gros bord. */
+.talk > .talk-cats {
+  gap: 8px;
+  padding: 4px 12px 6px;
+}
+
+.talk > .talk-cats .talk-cat {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-clinic);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.talk > .talk-cats .talk-cat-emoji { font-size: 17px; line-height: 1; }
+.talk > .talk-cats .talk-cat-name { font-size: 14px; line-height: 1; white-space: nowrap; }
+
+.talk > .talk-cats .talk-cat.active {
+  background: #2E2C28;
+  border-color: #2E2C28;
+  color: #FFFFFF;
+  transform: none;
+}
+
+/* Le thème Doux peignait le nom de l'onglet actif en foncé : invisible sur la pastille noire. */
+:root[data-theme="doux"] .talk > .talk-cats .talk-cat.active,
+:root[data-theme="doux"] .talk > .talk-cats .talk-cat.active .talk-cat-name {
+  background: #2E2C28 !important;
+  border-color: #2E2C28 !important;
+  color: #FFFFFF !important;
+}
+
+:root[data-theme="doux"] .talk > .talk-cats .talk-cat.active .talk-cat-name {
+  background: transparent !important;
+}
+
+/* Le titre de dossier (« Manger · 12 ») n'apporte rien sous les onglets actifs. */
+.talk > .talk-board-head { display: none; }
+
+/* Le cadre épais autour de la grille disparaît : les cartes respirent sur le fond papier. */
+.talk > .grid {
+  margin: 0;
+  padding: 2px 12px 12px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-theme="doux"] .talk > .grid { box-shadow: none !important; }
+
+.talk > .grid .card {
+  border-width: 1.5px;
+  border-color: var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-1);
+}
+
+.talk > .grid .card::before {
+  height: 2px;
+  background: var(--cat-soft, var(--cat));
+  opacity: .9;
+}
+
+/* L'invite de la barre vide garde deux lignes lisibles, même avec la langue jumelle. */
+:root .top .strip.empty #strip-cards::before {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.talk > .grid .card .twin-label {
+  background: transparent;
+  padding: 0;
+  margin-top: 1px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Sur téléphone, on garde une grille calme : pas de rangée de départs en double
+   (les mêmes mots sont dans « Mes mots ») ni de mots rapides au-dessus des images. */
+@media (max-width: 600px) {
+  /* Le nom complet est nécessaire : style.css remet la rangée en grille quand une phrase existe. */
+  .talk > .talk-start,
+  .talk.has-phrase > .talk-start { display: none; }
+  .talk > .grid .card {
+    padding: 6px 4px 4px;
+    border-width: 1.5px;
+  }
+  .talk > .grid .card .label { font-size: 15px; font-weight: 800; padding-top: 2px; }
+  .talk > .grid .card > .visual { --vs: clamp(34px, 12vw, 52px); }
+}
+
+/* SUGGESTIONS (E03) : trois pastilles lisibles sous la phrase, pas une rangée de mini-cartes. */
+.talk > .suggest-row:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 12px 2px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.talk > .suggest-row .suggest-label {
+  font-family: var(--font-clinic);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.talk > .suggest-row button.card.small {
+  width: auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  box-shadow: none;
+}
+
+.talk > .suggest-row button.card.small::before { display: none; }
+.talk > .suggest-row button.card.small > .visual { display: none; }
+.talk > .suggest-row button.card.small .label {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  /* style.css masquait la rangée sur téléphone : la maquette E03 la montre. */
+  .talk > .suggest-row:not([hidden]) { display: flex !important; }
 }
