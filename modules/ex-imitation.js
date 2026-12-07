@@ -16,6 +16,10 @@ import { bigCard, videoModel, modeTabs } from './widgets.js';
 import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual } from './visuals.js';
 import { GESTURE_SEQUENCE, FINE_GESTURES, SONGS, ECHO_WORDS, ECHO_PHRASES, PHONEMES } from './content.js';
+import { tx, getActiveLang } from './section-i18n.js';
+
+// v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
+const L = (key, vars) => tx(key, getActiveLang(), vars);
 
 const itemSelect = (items, label, onPick) => h('select', { 'aria-label': label, onchange: (e) => onPick(items.find((i) => i.id === e.target.value)) },
   items.map((i) => h('option', { value: i.id }, i.fr || i.label || i.id)));
@@ -37,7 +41,7 @@ function d1(ctx) {
     cells.forEach((c) => c.classList.remove('lit'));
   };
   const video = h('video', { class: 'mirror', autoplay: true, playsinline: true, muted: true });
-  const camBox = h('div', { class: 'mirror-box' }, h('p', { class: 'note' }, 'Le miroir montre l’enfant à lui-même. Rien n’est enregistré.'));
+  const camBox = h('div', { class: 'mirror-box' }, h('p', { class: 'note' }, L('exMirrorNote')));
   let stream = null;
   const startCam = async () => {
     try {
@@ -45,7 +49,7 @@ function d1(ctx) {
       video.srcObject = stream;
       camBox.replaceChildren(video);
     } catch {
-      camBox.replaceChildren(h('p', { class: 'note' }, 'Caméra refusée ou absente. Autorisez-la dans les réglages du téléphone.'));
+      camBox.replaceChildren(h('p', { class: 'note' }, L('cameraDenied')));
     }
   };
   // === [DEBUT MODIF v10.5 : 4.77 · C13 — Arrêt propre de la caméra à la fermeture ou mise en arrière-plan] ===
@@ -54,10 +58,10 @@ function d1(ctx) {
   document.addEventListener('visibilitychange', onVis);
   ctx.onCleanup(() => { document.removeEventListener('visibilitychange', onVis); stopCam(); });
   // === [FIN MODIF v10.5 : 4.77 · C13] ===
-  const lengthSelect = h('select', { onchange: (e) => { length = Number(e.target.value); draw(); } }, h('option', { value: 3 }, '3 gestes'), h('option', { value: 2 }, '2 gestes'));
+  const lengthSelect = h('select', { onchange: (e) => { length = Number(e.target.value); draw(); } }, h('option', { value: 3 }, L('exThreeGestures')), h('option', { value: 2 }, L('exTwoGestures')));
   draw();
   return h('div', { class: 'stack' },
-    h('div', { class: 'mirror-studio' }, h('div', { class: 'stack' }, strip, h('div', { class: 'row center' }, btn('▶ Montrer la séquence', show, 'primary'), btn('🔀', () => { seq = sample(GESTURE_SEQUENCE, 3); draw(); }, 'ghost'), lengthSelect)),
+    h('div', { class: 'mirror-studio' }, h('div', { class: 'stack' }, strip, h('div', { class: 'row center' }, btn(L('exShowSequence'), show, 'primary'), btn('🔀', () => { seq = sample(GESTURE_SEQUENCE, 3); draw(); }, 'ghost'), lengthSelect)),
       h('div', { class: 'stack' }, camBox, btn('📷 Activer le miroir', startCam, 'ghost'))),
     ratingPanel('D.1', { item: () => seq.slice(0, length).map((g) => g.id).join('>'), labels: { plus: 'Séquence complète ✅' } }));
 }
@@ -106,7 +110,9 @@ function e1(ctx) {
   const pills = h('div', { class: 'syllables' });
   const otter = nour({ pose: 'bubbles', size: 110 });
   setBubbleLevel(otter, 0);
-  const micBtn = btn('🎙️ À toi !', () => toggleMic(), 'primary');
+  const yourTurn = L('exYourTurn');
+  const stopLabel = L('exStop');
+  const micBtn = btn(yourTurn, () => toggleMic(), 'primary');
   const replay = btn('▶ Réécouter', () => { if (lastVoice) playBlob(lastVoice); }, 'ghost');
   replay.disabled = true;
   const draw = () => pills.replaceChildren(renderVisual({ emoji: word.emoji, fr: word.fr }), ...word.syllables.map((s) => h('span', { class: 'pill' }, s)));
@@ -124,14 +130,14 @@ function e1(ctx) {
   async function toggleMic() {
     if (stop) {
       const result = await stop();
-      stop = null; micBtn.textContent = '🎙️ À toi !'; setBubbleLevel(otter, 0);
+      stop = null; micBtn.textContent = yourTurn; setBubbleLevel(otter, 0);
       if (result.blob) { lastVoice = result.blob; replay.disabled = false; }
       return;
     }
     if (!canRecord()) { status.textContent = 'Ce téléphone ne permet pas d’utiliser le micro ici.'; return; }
     try {
       stop = await startListening({ record: true, onLevel: (level) => setBubbleLevel(otter, level) });
-      micBtn.textContent = '⏹ Stop';
+      micBtn.textContent = stopLabel;
       setTimeout(() => { if (stop) toggleMic(); }, 5000);
     } catch { status.textContent = 'Le micro est refusé. Autorisez-le dans les réglages du téléphone.'; }
   }
@@ -140,7 +146,7 @@ function e1(ctx) {
   return h('div', { class: 'stack' },
     itemSelect(ECHO_WORDS, 'Mot', (w) => { word = w; draw(); }),
     pills,
-    h('div', { class: 'row center' }, btn('🔊 Écouter le modèle', model, 'primary'), micBtn, replay,
+    h('div', { class: 'row center' }, btn(L('exListenModel'), model, 'primary'), micBtn, replay,
       canRecognizeSpeech() ? btn('✨ Reconnaissance auto', async (ev) => {
         ev.target.disabled = true;
         const r = await recognizeSpeech({ expected: word.fr, lang: 'fr' });
@@ -169,7 +175,7 @@ function e2() {
   const options = ECHO_PHRASES.map((p) => ({ id: p.id, fr: p.words.map((w) => w[1]).join(' ') }));
   return h('div', { class: 'stack' },
     itemSelect(options, 'Phrase', (p) => { phrase = ECHO_PHRASES.find((x) => x.id === p.id); draw(); }),
-    row, btn('🔊 Écouter la phrase', play, 'primary'),
+    row, btn(L('exListenPhrase'), play, 'primary'),
     ratingPanel('E.2', { item: () => phrase.id, labels: { plus: 'Phrase reproduite ✅' } }));
 }
 

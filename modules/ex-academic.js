@@ -14,6 +14,10 @@ import { draggable, hitTest } from './drag.js';
 import { trialLoop } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
 import { LETTERS, SOUNDS, CONSONANTS, VOWELS } from './content.js';
+import { tx, getActiveLang } from './section-i18n.js';
+
+// v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
+const L = (key, vars) => tx(key, getActiveLang(), vars);
 
 const letterChoices = (answer, pool, n = 4) => [
   { emoji: answer, correct: true },
@@ -25,9 +29,9 @@ const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 const q1receptive = () => trialLoop((next) => {
   const letter = pick(LETTERS);
   const after = h('div', { class: 'row center' });
-  const ask = `Montre le ${letter}`;
-  setTimeout(() => speak(ask), 300);
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
+  const ask = L('exShowLetter', { letter });
+  setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
+  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny')),
     h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(letter, LETTERS), cols: 4, onAnswer: (first) => {
       recordTrial('Q.1', first ? 'plus' : 'prompt', { item: letter, meta: { mode: 'receptif' } });
       after.replaceChildren(nextBtn(next));
@@ -37,7 +41,7 @@ const q1receptive = () => trialLoop((next) => {
 function q1expressive() {
   let letter = pick(LETTERS);
   const card = h('div', { class: 'letter-card' }, letter);
-  return h('div', { class: 'stack' }, card, h('p', { class: 'note' }, 'Demandez : « Quelle est cette lettre ? »'),
+  return h('div', { class: 'stack' }, card, h('p', { class: 'note' }, L('exAskLetter')),
     ratingPanel('Q.1', { item: () => letter, meta: { mode: 'expressif' }, labels: { plus: 'Lettre nommée ✅' }, onRated: () => { letter = pick(LETTERS); card.textContent = letter; } }));
 }
 
@@ -49,7 +53,7 @@ const q2 = () => trialLoop((next) => {
   const after = h('div', { class: 'row center' });
   const play = () => speak(sound.say, { rate: 0.6 });
   setTimeout(play, 300);
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Quelle lettre fait ce son ?', btn('🔊', play, 'ghost')),
+  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, L('exLetterSound'), btn('🔊', play, 'ghost')),
     h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(sound.letter, LETTERS), cols: 4, onAnswer: (first) => {
       recordTrial('Q.2', first ? 'plus' : 'prompt', { item: sound.id });
       after.replaceChildren(nextBtn(next));
@@ -83,7 +87,7 @@ function q3() {
     board.replaceChildren(h('div', { class: 'magnet-row' }, consonants), h('div', { class: 'magnet-row' }, vowels));
   };
   draw();
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Glisse une consonne sur une voyelle : elles se collent et se lisent.'), board, result, btn('↺ Remettre les aimants', draw, 'ghost'));
+  return h('div', { class: 'stack' }, h('p', { class: 'note' }, L('exSlideLetter')), board, result, btn('↺ Remettre les aimants', draw, 'ghost'));
 }
 
 // R.1 : tapis de pointage un à un, chaque jeton se verrouille une fois compté.
@@ -115,7 +119,7 @@ function r1() {
   };
   const select = h('select', { onchange: (e) => { quantity = Number(e.target.value); draw(); } }, [1, 2, 3, 4, 5].map((n) => h('option', { value: n, selected: n === quantity }, `${n}`)));
   draw();
-  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, h('span', {}, 'Quantité :'), select), mat, after);
+  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, h('span', {}, L('exQuantity')), select), mat, after);
 }
 
 // R.2 : constellation → chiffre.
@@ -123,7 +127,7 @@ const r2 = () => trialLoop((next) => {
   const n = 1 + Math.floor(Math.random() * 5);
   const after = h('div', { class: 'row center' });
   const dots = h('div', { class: `dots dots-${n}` }, Array.from({ length: n }, () => h('span', { class: 'dot on' })));
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Combien ?'), dots,
+  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, L('exHowMany')), dots,
     h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(String(n), ['1', '2', '3', '4', '5']), cols: 4, onAnswer: (first) => {
       recordTrial('R.2', first ? 'plus' : 'prompt', { item: String(n) });
       after.replaceChildren(nextBtn(next));
@@ -142,7 +146,7 @@ function r3() {
     }, i < revealed ? String(i + 1) : '☁️')));
   };
   draw();
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Touchez le nuage suivant à chaque nombre dit par l’enfant.'), clouds, after,
+  return h('div', { class: 'stack' }, h('p', { class: 'note' }, L('exCloudCount')), clouds, after,
     ratingPanel('R.3', { item: 'comptine', meta: () => ({ reached: revealed }), labels: { plus: 'Récitation complète ✅', minus: 'Incomplète 🌱' }, onRated: () => { revealed = 0; after.replaceChildren(); draw(); } }));
 }
 
@@ -151,9 +155,10 @@ const t1 = () => trialLoop((next) => {
   const name = childName();
   const distractors = ['OMAR', 'SARA', 'LINA', 'ADAM'].filter((w) => w !== name).slice(0, 2);
   const after = h('div', { class: 'row center' });
-  setTimeout(() => speak('Montre ton prénom'), 300);
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Montre ton prénom'),
-    h('div', { class: 'words' }, choiceBoard({ choices: [{ emoji: name, correct: true }, ...distractors.map((w) => ({ emoji: w, correct: false }))], cols: 3, praise: 'Oui, c’est ton prénom !', onAnswer: (first) => {
+  const ask = L('exShowName');
+  setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
+  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask),
+    h('div', { class: 'words' }, choiceBoard({ choices: [{ emoji: name, correct: true }, ...distractors.map((w) => ({ emoji: w, correct: false }))], cols: 3, praise: L('exYesName'), onAnswer: (first) => {
       recordTrial('T.1', first ? 'plus' : 'prompt', { item: 'prenom' });
       after.replaceChildren(nextBtn(next));
     } })), after);
@@ -183,7 +188,7 @@ function t2() {
       return tile;
     });
     stage.replaceChildren(h('div', { class: 'model-word' }, current.word), h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles),
-      h('h3', {}, 'Copie sous le modèle'), copyCanvas(current.word, { goalId: null }),
+      h('h3', {}, L('exCopyModel')), copyCanvas(current.word, { goalId: null }),
       ratingPanel('T.2', { item: () => current.id, labels: { plus: 'Copie correcte ✅' } }));
   };
   draw();
@@ -205,7 +210,7 @@ function t3() {
     } }, letter)));
   };
   draw();
-  return h('div', { class: 'stack' }, wordSelect((w) => { current = w; draw(); }), h('p', { class: 'note' }, 'L’enfant pointe chaque lettre en la disant.'), row,
+  return h('div', { class: 'stack' }, wordSelect((w) => { current = w; draw(); }), h('p', { class: 'note' }, L('exPointLetters')), row,
     ratingPanel('T.3', { item: () => current.id, labels: { plus: 'Épelé correctement ✅' }, onRated: draw }));
 }
 

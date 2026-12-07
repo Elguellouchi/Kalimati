@@ -175,6 +175,157 @@ const TX = {
   },
 };
 
+// v10.74 (lot design D) : consignes des exercices Q, R, T, B, C, D et E.
+// Elles passent toutes par tx(). On les garde hors de TX.fr pour ne pas casser le contrôle
+// qui exige que chaque clé française existe aussi dans les tables darija et arabe générées.
+// La darija et l'arabe sont fournis juste après, dans l'écriture darija choisie.
+const EX_UI_FR = {
+  exShowLetter: 'Montre le {letter}',
+  exAskLetter: 'Demandez : « Quelle est cette lettre ? »',
+  exLetterSound: 'Quelle lettre fait ce son ?',
+  exSlideLetter: 'Glisse une consonne sur une voyelle : elles se collent et se lisent.',
+  exQuantity: 'Quantité :',
+  exHowMany: 'Combien ?',
+  exCloudCount: 'Touchez le nuage suivant à chaque nombre dit par l’enfant.',
+  exShowName: 'Montre ton prénom',
+  exYesName: 'Oui, c’est ton prénom !',
+  exCopyModel: 'Copie sous le modèle',
+  exPointLetters: 'L’enfant pointe chaque lettre en la disant.',
+  exFindSame: 'Trouve le même',
+  exCopyCubes: 'Fais pareil avec tes vrais cubes sur la table.',
+  exWhatGoesWith: 'Qu’est-ce qui va avec ?',
+  exShowGoesWith: 'Montre-moi ce qui va avec {word}',
+  exSortBoxes: 'Range chaque image dans la bonne boîte.',
+  exTouchFirstThen: 'Touche d’abord {first}, puis touche {second}',
+  exRightOrder: 'Dans le bon ordre !',
+  exTryTogether: 'On réessaie ensemble.',
+  exNextTry: '➜ Essai suivant',
+  exMirrorNote: 'Le miroir montre l’enfant à lui-même. Rien n’est enregistré.',
+  exShowSequence: '▶ Montrer la séquence',
+  exThreeGestures: '3 gestes',
+  exTwoGestures: '2 gestes',
+  exListenModel: '🔊 Écouter le modèle',
+  exYourTurn: '🎙️ À toi !',
+  exStop: '⏹ Stop',
+  exListenPhrase: '🔊 Écouter la phrase',
+  exSayInstruction: '🔊 Dire la consigne',
+  exInstruction: 'Consigne',
+  exAdultText: '👁 Texte pour l’adulte',
+  exOnScreen: '📱 Sur l’écran',
+  exInReal: '🧍 En vrai',
+};
+
+// v10.74 (lot design D) : les tables générées ne contiennent pas encore les consignes d'exercice.
+// On les garde ici, hors des fichiers marqués « ne pas modifier à la main ». La darija suit
+// l'écriture choisie dans les réglages : lettres latines ou lettres arabes.
+const EX_UI_DR_LATIN = {
+  exShowLetter: 'Wri li {letter}',
+  exAskLetter: 'Sowlo: « Chno had l7arf ? »',
+  exLetterSound: 'Chno l7arf li kaydir had sswt ?',
+  exSlideLetter: 'Jerr konsonn 3la voyelle : kaylse9o w kayt9raw.',
+  exQuantity: 'Kmiya :',
+  exHowMany: 'Ch7al ?',
+  exCloudCount: 'Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo lwld.',
+  exShowName: 'Wri li smiytek',
+  exYesName: 'Iyeh, hada smiytek !',
+  exCopyModel: 'Kteb ta7t lmodel',
+  exPointLetters: 'Lwld kaychir 3la kol 7arf w kaygolo.',
+  exFindSame: 'L9a li kif kif',
+  exCopyCubes: 'Dir kif kif b lk3bat l7a9i9iyin 3la ttabla.',
+  exWhatGoesWith: 'Chno kaymchi m3a hada ?',
+  exShowGoesWith: 'Wri li chno kaymchi m3a {word}',
+  exSortBoxes: 'Dkhel kol tsawra f sandou9 lme9ada.',
+  exTouchFirstThen: 'Kebsi 3la {first} lwel, 3ad kebsi 3la {second}',
+  exRightOrder: 'F tertib lme9ada !',
+  exTryTogether: 'N3awdo m3a b3adna.',
+  exNextTry: '➜ Mohawla jaya',
+  exMirrorNote: 'Lmraya kaywri lwld rasso. Ma kaytsjjel walo.',
+  exShowSequence: '▶ Wri t-tasalsol',
+  exThreeGestures: '3 iharat',
+  exTwoGestures: '2 iharat',
+  exListenModel: '🔊 Sme3 lmodel',
+  exYourTurn: '🎙️ Nta daba !',
+  exStop: '⏹ 7bes',
+  exListenPhrase: '🔊 Sme3 ljomla',
+  exSayInstruction: '🔊 Gol lconsigne',
+  exInstruction: 'Consigne',
+  exAdultText: '👁 Text l kbir',
+  exOnScreen: '📱 F chacha',
+  exInReal: '🧍 F l7a9i9a',
+};
+
+const EX_UI_DR_ARABE = {
+  exShowLetter: 'وري لي {letter}',
+  exAskLetter: 'سولو: « شنو هاد الحرف؟ »',
+  exLetterSound: 'شنو الحرف لي كيدير هاد الصوت؟',
+  exSlideLetter: 'جرّ كونسون على ڤواييل: كيلسقو وكيتقراو.',
+  exQuantity: 'الكمية:',
+  exHowMany: 'شحال؟',
+  exCloudCount: 'كبسي على السحابة لي جاية مع كل رقم كيڭولو الولد.',
+  exShowName: 'وري لي سميتك',
+  exYesName: 'إيه، هادا سميتك!',
+  exCopyModel: 'كتب تحت الموديل',
+  exPointLetters: 'الولد كيشير على كل حرف وكيڭولو.',
+  exFindSame: 'لقى لي كيف كيف',
+  exCopyCubes: 'دير كيف كيف بالكعبات الحقيقيين على الطابلة.',
+  exWhatGoesWith: 'شنو كيمشي مع هادا؟',
+  exShowGoesWith: 'وري لي شنو كيمشي مع {word}',
+  exSortBoxes: 'دخل كل تصويرة ف صندوق المقادة.',
+  exTouchFirstThen: 'كبسي على {first} الأول، عاد كبسي على {second}',
+  exRightOrder: 'بالترتيب المقاد!',
+  exTryTogether: 'نعاودو مع بعضنا.',
+  exNextTry: '➜ المحاولة الجاية',
+  exMirrorNote: 'المرايا كتوري الولد راسو. ما كيتسجل والو.',
+  exShowSequence: '▶ وري التسلسل',
+  exThreeGestures: '3 إشارات',
+  exTwoGestures: '2 إشارات',
+  exListenModel: '🔊 سمع الموديل',
+  exYourTurn: '🎙️ نتا دابا!',
+  exStop: '⏹ حبس',
+  exListenPhrase: '🔊 سمع الجملة',
+  exSayInstruction: '🔊 ڭول الكونسيني',
+  exInstruction: 'التعليمة',
+  exAdultText: '👁 النص للكبير',
+  exOnScreen: '📱 ف الشاشة',
+  exInReal: '🧍 ف الحقيقة',
+};
+
+const EX_UI_AR = {
+  exShowLetter: 'أرني {letter}',
+  exAskLetter: 'اسأل: « ما هذا الحرف؟ »',
+  exLetterSound: 'أي حرف يصدر هذا الصوت؟',
+  exSlideLetter: 'اسحب حرفاً ساكناً على حرف علة: يلتصقان ويُقرآن.',
+  exQuantity: 'الكمية:',
+  exHowMany: 'كم؟',
+  exCloudCount: 'المس السحابة التالية مع كل رقم يقوله الطفل.',
+  exShowName: 'أرني اسمك',
+  exYesName: 'نعم، هذا اسمك!',
+  exCopyModel: 'انسخ تحت النموذج',
+  exPointLetters: 'يشير الطفل إلى كل حرف وهو يقوله.',
+  exFindSame: 'اعثر على نفس الشيء',
+  exCopyCubes: 'افعل الشيء نفسه بمكعباتك الحقيقية على الطاولة.',
+  exWhatGoesWith: 'ما الذي يناسب هذا؟',
+  exShowGoesWith: 'أرني ما يناسب {word}',
+  exSortBoxes: 'ضع كل صورة في الصندوق المناسب.',
+  exTouchFirstThen: 'المس {first} أولاً، ثم المس {second}',
+  exRightOrder: 'بالترتيب الصحيح!',
+  exTryTogether: 'لنجرب معاً مرة أخرى.',
+  exNextTry: '➜ المحاولة التالية',
+  exMirrorNote: 'المرآة تُظهر الطفل لنفسه. لا يُسجَّل أي شيء.',
+  exShowSequence: '▶ اعرض التسلسل',
+  exThreeGestures: '3 إشارات',
+  exTwoGestures: '2 إشارتان',
+  exListenModel: '🔊 استمع إلى النموذج',
+  exYourTurn: '🎙️ دورك!',
+  exStop: '⏹ توقف',
+  exListenPhrase: '🔊 استمع إلى الجملة',
+  exSayInstruction: '🔊 قل التعليمات',
+  exInstruction: 'التعليمة',
+  exAdultText: '👁 نص للبالغ',
+  exOnScreen: '📱 على الشاشة',
+  exInReal: '🧍 في الواقع',
+};
+
 // Le pluriel darija et arabe ne prennent pas de « s » latin : les appelants passent s = '' pour elles.
 
 // Les trois fichiers générés nomment leurs tables d'après la langue : *_DR (darija latine),
@@ -229,7 +380,11 @@ export const getActiveLang = () => activeLang;
 
 export function tx(key, lang, vars) {
   const t = tablesFor(lang);
-  const raw = (t && t.ui[key]) || TX.fr[key] || key;
+  // v10.74 (lot design D) : consignes d'exercice ajoutées localement, dans l'écriture darija choisie.
+  const extra = lang === 'dr'
+    ? (getDarijaScript() === 'latin' ? EX_UI_DR_LATIN : EX_UI_DR_ARABE)
+    : (lang === 'ar' ? EX_UI_AR : null);
+  const raw = (extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key;
   return vars ? raw.replace(/\{(\w+)\}/g, (match, name) => (vars[name] === undefined ? match : String(vars[name]))) : raw;
 }
 

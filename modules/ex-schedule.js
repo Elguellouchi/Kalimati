@@ -363,7 +363,11 @@ export function scheduleView(ctx) {
         btn(L('replace'), () => replaceStepDialog(step), 'ghost tiny'),
         btn(L('notToday'), () => skipStepToday(step), 'ghost tiny')) : null,
       isDone && ctx.isParent() ? h('span', { class: 'sched-auto' }, log.autonomy === 'seule' ? L('alone') : L('withPrompt')) : null,
-      annulled ? h('button', { type: 'button', class: 'sched-check', 'aria-label': L('restoreStep'), onclick: () => restoreStep(step) }, '↩')
+      // v10.74 (lot design D) : « Rétablir » reste derrière le cadenas parent.
+      // En mode enfant, l'étape annulée garde son repère barré, mais aucune action n'est offerte.
+      annulled ? (ctx.isParent()
+        ? h('button', { type: 'button', class: 'sched-check', 'aria-label': L('restoreStep'), onclick: () => restoreStep(step) }, '↩')
+        : h('span', { class: 'sched-check locked', 'aria-hidden': 'true' }, '🔒'))
         : h('button', { type: 'button', class: 'sched-check', 'aria-label': isDone ? L('doneAria') : L('checkAria'), onclick: toggle }, isDone ? '✔' : ''));
   }
 
@@ -426,7 +430,9 @@ export function scheduleView(ctx) {
   }
 
   // Note discrète de l'adulte : la prochaine coche compte « seule » ou « avec rappel ».
+  // v10.74 (lot design D) : réservée à l'adulte. L'enfant ne peut pas se noter lui-même.
   function autonomyBar() {
+    if (!ctx.isParent()) return null;
     const choice = (value, text) => h('button', { type: 'button', class: `pill-btn${nextAutonomy === value ? ' on' : ''}`, dataset: { v: value }, onclick: () => set(value) }, text);
     const bar = h('div', { class: 'auto-bar' }, h('span', {}, L('nextCheck')), choice('seule', L('alone')), choice('rappel', L('withPrompt')));
     function set(value) { nextAutonomy = value; bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === value)); }

@@ -339,6 +339,9 @@ body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed
 /* Cotation ABA (pour l'adulte) */
 .rating { background: var(--surface); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 8px; border: 2px solid var(--soft); }
 .rating-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* v10.74 (lot design D) : la cotation reste à l'adulte. En mode enfant elle est masquée ;
+   le déverrouillage parent la fait apparaître immédiatement, sans relancer l'exercice. */
+body:not(.parent) .rating-adult { display: none !important; }
 .rate-plus { background: #E2F4EB; color: var(--plus); font-weight: 700; }
 .rate-prompt { background: #FFF1D6; color: #8A5A00; font-weight: 700; }
 .rate-minus { background: #FFF1DC; color: var(--minus); font-weight: 700; }
@@ -369,6 +372,13 @@ body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed
 .big-card.lit, .phrase-card.lit { background: var(--soft); border-color: #4FC3B8; transform: scale(1.05); }
 .social-card { border-color: var(--peach); }
 .choices { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
+/* v10.74 (lot design D) : cibles de choix jamais plus petites que 96 px, et jamais plus de
+   deux colonnes sur un téléphone étroit (2 × 2 pour quatre choix). Un choix seul prend la ligne. */
+.choices .choice { min-height: 96px; }
+@media (max-width: 430px) {
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choices > .choice:only-of-type { grid-column: 1 / -1; }
+}
 .choice { position: relative; border: 4px solid var(--line); border-radius: 20px; background: var(--surface); padding: 12px 6px; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: opacity .5s ease, border-color .3s ease; }
 .choice > .emoji { font-size: clamp(40px, 12vw, 72px); line-height: 1.1; }
 .choice .label { font-size: 15px; font-weight: 600; }
@@ -1980,6 +1990,8 @@ body.uppercase .phrase-card {
 .sched-row.annulled .sched-step .visual { opacity: .5; }
 .sched-row.annulled .sched-label { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--plum); color: var(--muted); }
 .sched-row.annulled .sched-check { border-color: var(--plum); color: var(--plum); background: #fff; }
+/* v10.74 (lot design D) : en mode enfant, l'étape annulée montre un cadenas, pas « Rétablir ». */
+.sched-row.annulled .sched-check.locked { background: transparent; border-style: dashed; font-size: 22px; }
 .chip-annulled { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: var(--plum-fill); color: var(--plum-ink); }
 @media (prefers-color-scheme: dark) {
   .sched-row.annulled { background: var(--plum-fill); border-color: var(--plum); }

@@ -469,7 +469,12 @@ export function choiceBoard({
     gameId: gId,
     fallbackChoices: fallbackN,
   });
-  const effectiveCols = Math.max(1, Math.min(Number(cols) || 2, selectedChoices.length));
+  // v10.74 (lot design D) : sur un téléphone étroit, jamais plus de deux choix par ligne.
+  // Les quatre réponses tiennent ainsi en 2 × 2 avec des cibles de 96 px.
+  const narrow = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 430px)').matches;
+  const maxCols = narrow ? 2 : 4;
+  const effectiveCols = Math.max(1, Math.min(Number(cols) || 2, selectedChoices.length, maxCols));
 
   const clearTimers = () => {
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }

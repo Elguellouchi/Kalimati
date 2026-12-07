@@ -145,7 +145,10 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   undo.disabled = true;
 
   refresh();
-  return h('div', { class: 'rating', role: 'group', 'aria-label': 'Notation de l’adulte' },
+  // v10.74 (lot design D) : la cotation est repliée hors de la vue enfant.
+  // Le CSS la masque tant que le mode parent n'est pas ouvert ; le mode parent la révèle
+  // sans re-rendre l'exercice, donc aucune note n'est perdue.
+  return h('div', { class: 'rating rating-adult', role: 'group', 'aria-label': 'Notation de l’adulte' },
     h('div', { class: 'row rating-row' },
       btn(names.plus, () => rate('plus'), 'rate-plus'),
       btn(names.prompt, () => (withPrompts ? (promptRow.hidden = !promptRow.hidden) : rate('prompt')), 'rate-prompt'),

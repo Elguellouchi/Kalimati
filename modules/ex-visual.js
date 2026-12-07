@@ -12,6 +12,10 @@ import { recordTrial, ratingPanel } from './aba.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
 import { PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES } from './content.js';
 import { B1_OBJECTS } from './visuals.js';
+import { tx, getActiveLang } from './section-i18n.js';
+
+// v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
+const L = (key, vars) => tx(key, getActiveLang(), vars);
 
 // Boucle d'essais : render(next) construit un essai ; next() passe au suivant.
 export function trialLoop(render) {
@@ -32,7 +36,7 @@ function b1() {
     const others = sample(B1_OBJECTS.filter((o) => o.id !== object.id), 3).map((o) => ({ vkey: style(o, false), correct: false }));
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, 'Trouve le même :', btn('🔊', () => speak('Trouve le même'), 'ghost tiny')),
+      h('p', { class: 'ask' }, `${L('exFindSame')} :`, btn('🔊', () => speak(L('exFindSame'), { lang: getActiveLang() }), 'ghost tiny')),
       bigCard('', '', 'model-card', style(object, true)),
       choiceBoard({ choices: [{ vkey: style(object, false), correct: true }, ...others], cols: 4, praise: object.fr, onAnswer: (first) => {
         recordTrial('B.1', first ? 'plus' : 'prompt', { item: object.id, meta: { model: realisticModel ? 'realiste' : 'pictogramme' } });
@@ -172,7 +176,7 @@ function b3() {
   };
   tower();
   return h('div', { class: 'stack' },
-    h('p', { class: 'ask' }, 'Fais pareil avec tes vrais cubes sur la table.'),
+    h('p', { class: 'ask' }, L('exCopyCubes')),
     stage,
     h('div', { class: 'row center' }, btn('🧱 Nouvelle tour', tower, 'ghost'), btn('🔺 Suite de formes', shapes, 'ghost')),
     ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' } }));
@@ -186,10 +190,10 @@ function pairsExercise(goalId, spoken) {
     const others = sample(PAIRS.filter((p) => p.id !== pair.id), 3).map((p) => ({ emoji: p.b.emoji, label: p.b.fr, correct: false }));
     // === [FIN MODIF v10.9-lot-A] ===
     const after = h('div', { class: 'row center' });
-    const ask = spoken ? `Montre-moi ce qui va avec ${pair.a.fr}` : 'Qu’est-ce qui va avec ?';
-    if (spoken) setTimeout(() => speak(ask), 300);
+    const ask = spoken ? L('exShowGoesWith', { word: pair.a.fr }) : L('exWhatGoesWith');
+    if (spoken) setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, ask, spoken ? btn('🔊', () => speak(ask), 'ghost tiny') : null),
+      h('p', { class: 'ask' }, ask, spoken ? btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny') : null),
       bigCard(pair.a.emoji, pair.a.fr),
       choiceBoard({ choices: [{ emoji: pair.b.emoji, label: pair.b.fr, correct: true }, ...others], cols: 3, onAnswer: (first) => {
         recordTrial(goalId, first ? 'plus' : 'prompt', { item: pair.id });
@@ -206,7 +210,7 @@ function sortExercise(goalId, groups, perGroup) {
     const items = groups.flatMap((g) => sample(g.items, perGroup).map((it) => ({ ...it, bin: g.id })));
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, 'Range chaque image dans la bonne boîte.'),
+      h('p', { class: 'ask' }, L('exSortBoxes')),
       sorter({
         bins: groups.map((g) => ({ id: g.id, emoji: g.emoji, fr: g.fr })), items,
         onPlace: (correct, item) => {
