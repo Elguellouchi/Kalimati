@@ -1,25 +1,52 @@
-// modules/parent-hub.js — Lot C (v10.73) : la barre parent devient un hub de six sections repliables.
+// modules/parent-hub.js — Lot C (v10.73) puis Lot I (v10.79) : la barre parent devient un hub de six sections.
 // Les réglages existants sont DÉPLACÉS (mêmes nœuds, mêmes identifiants, mêmes écouteurs) :
 // rien n'est recréé, aucun bouton ne perd son onclick déjà posé par backup-ui / obf / share / qr / pause.
-// Dépendances : modules/util.js (h), modules/error-log.js.
+// Lot I (I6, écran P02) : en-tête « Réglages parent · Sami · 1 enfant sur ce téléphone », six lignes
+// avec icône SVG locale, et un bandeau bas qui rappelle qu'aucune donnée ne part du téléphone.
+// Dépendances : modules/util.js (h, svgNode), modules/ui-icons.js (appIcon, uiIcon),
+// modules/aba.js (firstName), modules/child-profiles.js (listChildren), modules/error-log.js.
 // API exportée : setupParentHub, HUB_SECTIONS.
 // État partagé : aucun (les sections fermées sont gardées dans localStorage, préfixées « essai- »).
 // Journal erreurs : oui, sans donnée personnelle.
 // Tests : tools/test-design-c.mjs ; e2e critical-flows (barre ouverte, #cols visible).
 
-import { h } from './util.js';
+import { h, svgNode } from './util.js';
+import { appIcon } from './ui-icons.js';
+import { firstName } from './aba.js';
+import { listChildren } from './child-profiles.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
 
 const CLOSED_KEY = 'parentHubClosed';
 
+// Icônes Lucide (licence ISC, déjà créditée dans assets/LICENSE-lucide.txt) qui manquent au jeu
+// de la coque. Même trait que ui-icons.js : 24 de grille, 1,8, bouts arrondis.
+const LOCAL_PATHS = {
+  grid: '<rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" />',
+  save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" />',
+  share: '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
+  palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />',
+  'life-buoy': '<circle cx="12" cy="12" r="10" /> <path d="m4.93 4.93 4.24 4.24" /> <path d="m14.83 9.17 4.24-4.24" /> <path d="m14.83 14.83 4.24 4.24" /> <path d="m9.17 14.83-4.24 4.24" /> <circle cx="12" cy="12" r="4" />',
+};
+
+// Icône de ligne SVG (jamais un emoji pour une commande), cachée aux lecteurs d'écran.
+function rowIcon(name, size = 18) {
+  const inner = LOCAL_PATHS[name];
+  if (!inner) return appIcon(name, size);
+  return svgNode(`<svg class="hub-svg" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`);
+}
+
+function bannerIcon(markup) {
+  return svgNode(markup);
+}
+
 // Ordre volontaire : ce que le parent règle le plus souvent d'abord, l'aide à la fin.
 export const HUB_SECTIONS = [
-  { id: 'profil', icon: '🧒', title: 'Enfant et profil', note: 'Nom, visage, vraies photos' },
-  { id: 'grille', icon: '▦', title: 'Grille et cartes', note: 'Taille, ordre, pause' },
-  { id: 'sauvegarde', icon: '💾', title: 'Sauvegarde et restauration', note: 'État de la sauvegarde' },
-  { id: 'partage', icon: '🔗', title: 'Partage', note: 'Fiche, lien, QR, format ouvert' },
-  { id: 'apparence', icon: '🌗', title: 'Apparence et lecture', note: 'Langue, chiffres' },
-  { id: 'aide', icon: '❓', title: 'Aide et confidentialité', note: 'Tout reste sur ce téléphone' },
+  { id: 'profil', icon: 'user', title: 'Enfant et profil', note: 'Prénom, photos, autres enfants' },
+  { id: 'grille', icon: 'grid', title: 'Grille et cartes', note: 'Taille, ordre, mots, photos, voix' },
+  { id: 'sauvegarde', icon: 'save', title: 'Sauvegarde et restauration', note: 'JSON ou chiffré · état de la sauvegarde' },
+  { id: 'partage', icon: 'share', title: 'Partage', note: 'Lien, QR, fiche pour l’orthophoniste' },
+  { id: 'apparence', icon: 'palette', title: 'Apparence et lecture', note: 'Langue, chiffres, thème' },
+  { id: 'aide', icon: 'life-buoy', title: 'Aide et confidentialité', note: 'Tout reste sur ce téléphone' },
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -70,6 +97,26 @@ function fill(body, nodes) {
   }
 }
 
+// En-tête de l'écran P02 : titre, prénom réel et nombre d'enfants réellement enregistrés.
+function hubIntro() {
+  const name = firstName('fr');
+  let count = 1;
+  try { count = Math.max(1, listChildren().length); } catch { count = 1; }
+  const sub = `${name} · ${count} enfant${count > 1 ? 's' : ''} sur ce téléphone`;
+  const back = h('button', {
+    type: 'button',
+    class: 'hub-back',
+    'aria-label': 'Fermer les réglages et revenir à l’enfant',
+    onclick: () => byId('pb-toggle')?.click(),
+  }, appIcon('arrow-left', 18));
+
+  return h('div', { class: 'hub-intro' },
+    h('div', { class: 'hub-intro-text' },
+      h('h2', { class: 'hub-screen-title' }, 'Réglages parent'),
+      h('p', { class: 'hub-screen-sub' }, sub)),
+    back);
+}
+
 export function setupParentHub() {
   const bar = byId('parent-bar');
   if (!bar || bar.querySelector('.hub-section')) return;
@@ -117,6 +164,9 @@ export function setupParentHub() {
 
   const closed = readClosed();
 
+  const intro = hubIntro();
+  bar.append(intro);
+
   for (const section of HUB_SECTIONS) {
     const badge = h('span', { class: 'hub-note' }, section.note);
     const body = h('div', { class: 'hub-body' });
@@ -126,10 +176,11 @@ export function setupParentHub() {
       dataset: { hub: section.id },
     },
     h('summary', { class: 'hub-head' },
-      h('span', { class: 'hub-icon', 'aria-hidden': 'true' }, section.icon),
-      h('span', { class: 'hub-title' }, section.title),
-      badge,
-      h('span', { class: 'hub-chevron', 'aria-hidden': 'true' }, '▾')),
+      h('span', { class: 'hub-icon', 'aria-hidden': 'true' }, rowIcon(section.icon)),
+      h('span', { class: 'hub-grow' },
+        h('span', { class: 'hub-title' }, section.title),
+        badge),
+      h('span', { class: 'hub-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 18))),
     body);
 
     fill(body, nodes[section.id] || []);
@@ -141,4 +192,9 @@ export function setupParentHub() {
     });
     bar.append(details);
   }
+
+  // Bandeau bas de P02 : trois faits vrais, aucune promesse commerciale.
+  bar.append(h('div', { class: 'hub-privacy' },
+    appIcon('shield', 18),
+    h('span', {}, 'Aucun compte. Les données restent dans ce téléphone. La synchronisation est désactivée par défaut.')));
 }

@@ -9,7 +9,7 @@
 import { getChildGender, setChildGender } from './morphology.js';
 import * as db from '../db.js';
 import { h, btn, dayKey, addDays, percent, svgNode } from './util.js';
-import { iconLabel } from './ui-icons.js';
+import { iconLabel, uiIcon } from './ui-icons.js';
 import { visualStyleBox, textDisplayBox, aboutBox, speechCloudBox, onlineImagesBox } from './about.js';
 import { friendsSettingsBox } from './friends.js';
 import { cloudSyncAndCohortBox } from './cloud-cohort.js';
@@ -17,7 +17,8 @@ import { eyeTrackingAndPacksBox } from './eye-and-packs.js';
 import { availableVoices, setPreferredVoice, speak } from '../speech.js';
 import { profile, saveProfile, firstName } from './aba.js';
 import { SECTIONS, GOALS, goalsOf, sortedGoals } from './goals.js';
-import { formatNumber, formatTime, localeFor } from './intl-format.js';
+import { formatNumber, formatTime, formatDate, localeFor } from './intl-format.js';
+import { calculateUtteranceStats } from './utterance-stats.js';
 import { reinforcerStats, accidentStats } from './progress.js';
 import { evaluateAll, statusChip } from './spaces.js';
 import { matrixTable } from './ex-social.js';
@@ -98,6 +99,9 @@ async function exportCsv(lang = 'fr') {
 }
 
 // v7 (Aegon) : Graphique SVG d'évolution sur 7 jours (essais autonomes ✅ vs guidés 👉) + Sélecteur de voix naturelles
+// La période exacte est dite sous la courbe (voir weeklyTrendChart), pas en haut de l'écran.
+const PERIOD_NOTE = 'Période : essais du jour, courbe sur 7 jours, objectifs depuis le début du suivi.';
+
 function weeklyTrendChart(all) {
   const today = dayKey();
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
@@ -134,13 +138,14 @@ function weeklyTrendChart(all) {
       <line x1="${padL}" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="currentColor" stroke-opacity=".2"/>
       ${bars}
     </svg>`));
-  return h('section', { class: 'card-box' },
+  return h('section', { class: 'card-box trend-card' },
     h('h3', {}, '📈 Évolution sur 7 jours (essais & autonomie)'),
     hasData ? h('p', { class: 'chart-max' }, `Maximum : ${maxTotal} essai${maxTotal > 1 ? 's' : ''} sur un jour.`) : null,
     hasData
       ? svg
       : h('div', { class: 'chart-empty' }, h('span', { 'aria-hidden': 'true' }, '🌱'), h('p', {}, 'Aucun essai noté sur les 7 derniers jours.'), h('p', { class: 'note' }, 'Les barres apparaîtront dès le premier essai.')),
-    h('p', { class: 'note' }, '🟩 Essais réussis seule (✅) · 🟧 Essais avec guidance (👉) · Le nombre au-dessus de la barre indique les essais du jour et le taux d’autonomie.'));
+    h('p', { class: 'note' }, '🟩 Essais réussis seule (✅) · 🟧 Essais avec guidance (👉) · Le nombre au-dessus de la barre indique les essais du jour et le taux d’autonomie.'),
+    h('p', { class: 'note chart-period' }, PERIOD_NOTE));
 }
 
 function voiceSettingsBox() {
@@ -429,6 +434,57 @@ function progressSkeleton() {
       h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' }), h('span', { class: 'sk-line sk-line-half' })));
 }
 
+// Lot I (I7, écran P08) : en-tête « Progrès de <prénom> », onglets d'ancrage et indicateurs.
+// Aucun calcul nouveau : les quatre nombres viennent des essais, des objectifs et du journal des mots
+// déjà lus par l'écran. Aucune requête réseau.
+function progressHead(lang) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(dayKey(), i - 6));
+  const first = formatDate(days[0], lang, { day: 'numeric', month: 'short' });
+  const last = formatDate(days[6], lang, { day: 'numeric', month: 'short' });
+  const exportBtn = h('button', {
+    type: 'button',
+    class: 'pg-round',
+    'aria-label': 'Exporter les essais en CSV',
+    title: 'Exporter les essais en CSV',
+    onclick: () => exportCsv(lang),
+  }, svgNode(uiIcon('download', 18)));
+  return h('div', { class: 'pg-head', id: 'pg-overview' },
+    h('div', { class: 'pg-head-text' },
+      h('h2', {}, `Progrès de ${firstName(lang)}`),
+      h('p', { class: 'pg-sub' }, `7 derniers jours · ${first} – ${last}`)),
+    exportBtn);
+}
+
+// Les onglets mènent aux blocs déjà présents : rien n'est masqué, donc aucun test ne perd son élément.
+function progressTabs() {
+  const targets = [['Vue d’ensemble', 'pg-overview'], ['Objectifs', 'pg-objectifs'], ['Mots dits', 'pg-mots-dits'], ['Lexique', 'lexique']];
+  const bar = h('div', { class: 'pg-tabs', 'aria-label': 'Aller à une partie des progrès' });
+  targets.forEach(([label, target], index) => {
+    const tab = h('button', {
+      type: 'button',
+      class: `pg-tab${index === 0 ? ' on' : ''}`,
+      'aria-pressed': index === 0 ? 'true' : 'false',
+      onclick: () => {
+        bar.querySelectorAll('.pg-tab').forEach((node) => { node.classList.remove('on'); node.setAttribute('aria-pressed', 'false'); });
+        tab.classList.add('on');
+        tab.setAttribute('aria-pressed', 'true');
+        const node = document.getElementById(target);
+        const reduce = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+        node?.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      },
+    }, label);
+    bar.append(tab);
+  });
+  return bar;
+}
+
+function pgKpi(label, value, sub, tone = '') {
+  return h('div', { class: `pg-kpi${tone ? ` ${tone}` : ''}` },
+    h('span', { class: 'pg-k-label' }, label),
+    h('strong', { class: 'pg-k-value' }, value),
+    sub ? h('span', { class: 'pg-k-sub' }, sub) : null);
+}
+
 export function dashboardScreen(nav) {
   const body = h('div', { class: 'stack' }, progressSkeleton());
   const self = () => dashboardScreen(nav);
@@ -442,23 +498,41 @@ export function dashboardScreen(nav) {
     if (evaluated) {
       safeAsync(Promise.all(GOALS.filter((g) => results.get(g.id)).map((g) => db.putGoal({ ...g, status: results.get(g.id).status, pct: results.get(g.id).pct, updatedAt: Date.now() }))), null);
     }
-    const [abcLogs, orthoLogs, atecHistory] = await Promise.all([
+    const [abcLogs, orthoLogs, atecHistory, utteranceLogs, lastBackupAt] = await Promise.all([
       safeAsync(db.getAllAbcLogs(), []),
       safeAsync(db.getAllOrthoLogs(), []),
       safeAsync(getAtecHistory(), []),
+      safeAsync(db.getAllUtteranceLogs(), []),
+      safeAsync(db.getSetting('lastBackupAt'), null),
     ]);
+    // Lot I (I7, écran P08) : quatre indicateurs, tous calculés avec les données déjà lues.
+    const peiGoals = GOALS.filter((g) => g.phase !== 'next');
+    const doneCount = peiGoals.filter((g) => results.get(g.id)?.status === 'done').length;
+    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(dayKey(), i - 6));
+    const weekSet = new Set(weekDays);
+    const weekTotal = all.filter((t) => weekSet.has(t.day) && (t.result === 'plus' || t.result === 'prompt' || t.result === 'minus')).length;
+    let words = { occurrences: 0, distinct: 0 };
+    try { words = calculateUtteranceStats(utteranceLogs, { period: '7', lang }).enfant; } catch {
+      words = { occurrences: 0, distinct: 0 };
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'progress_kpi_words_failed', { module: 'dashboard.js:kpis', sev: 'warn' });
+    }
+    const backupDays = lastBackupAt ? Math.floor((Date.now() - lastBackupAt) / 86400000) : null;
+    const overview = h('div', { class: 'pg-overview-block' },
+      progressHead(lang),
+      progressTabs(),
+      h('div', { class: 'pg-kpis' },
+        pgKpi('Objectifs atteints', `${formatNumber(doneCount, lang)} / ${formatNumber(peiGoals.length, lang)}`, 'Trimestre en cours', 'good'),
+        pgKpi('Essais notés', formatNumber(weekTotal, lang), `${formatNumber(Math.round(weekTotal / 7), lang)} par jour en moyenne`, ''),
+        pgKpi('Mots dits', formatNumber(words.occurrences, lang), `${formatNumber(words.distinct, lang)} mots différents`, ''),
+        pgKpi('Sauvegarde',
+          backupDays === null ? 'Jamais' : backupDays === 0 ? 'Aujourd’hui' : `${formatNumber(backupDays, lang)} j`,
+          backupDays === null ? 'Sauvegarde à faire' : backupDays >= 14 ? 'À refaire bientôt' : 'Sauvegarde récente',
+          backupDays === null || backupDays >= 14 ? 'due' : '')));
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
-      evaluated && safePart('Objectifs PEI', () => kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', GOALS.filter((g) => g.phase !== 'next'), results, today, lang, 'Trimestre en cours · essais du jour')),
-      evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang, 'Depuis le début du suivi · niveau actuel')),
-      safePart('Réglages parent', () => parentBetaSettingsBox({ onRefresh: () => nav.openScreen(self) })),
-      safePart('Lexique', () => lexiqueScreen(nav, self)),
-      safePart('Protection du stockage', () => storageProtectionBox()),
-      safePart('Espace de stockage', () => storageWarningBox()),
-      safePart('Journal ABC', () => abcSummaryCard(abcLogs, () => nav.openScreen(() => abcScreen(nav), self))),
-      safePart('Orthophonie', () => orthoSummaryCard(orthoLogs, () => nav.openScreen(() => orthoReportScreen(nav), self))),
-      safePart('Bilan ATEC', () => atecSummaryCard(atecHistory, () => nav.openScreen(() => atecScreen(nav), self))),
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
+      evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Trimestre en cours · essais du jour'))),
+      evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang, 'Depuis le début du suivi · niveau actuel')),
       // v10.6 (F18) : impression locale du bilan pour l'orthophoniste.
       evaluated && h('div', { class: 'row' }, btn(iconLabel('printer', 'Imprimer le bilan PEI & ATEC (orthophoniste)'), () => printPeiReport(results, atecHistory, orthoLogs, abcLogs), 'ghost')),
       // v10.75 (lot design E) : une légende toujours visible, avec une icône et un mot (jamais la couleur seule).
@@ -496,13 +570,21 @@ export function dashboardScreen(nav) {
       h('div', { class: 'row' }, btn(iconLabel('download', 'Exporter les essais (CSV pour la psychologue)'), () => exportCsv(lang), 'ghost')),
       // v10.16 : fiche de suivi pseudonymisée pour le cabinet du thérapeute (sur toucher explicite).
       safePart('Partage thérapeute', () => followupShareBox()),
+      safePart('Réglages parent', () => parentBetaSettingsBox({ onRefresh: () => nav.openScreen(self) })),
+      // P11 : le lexique reste toujours affiché (les tests e2e le lisent sans ouvrir de section).
+      safePart('Lexique', () => lexiqueScreen(nav, self)),
+      safePart('Protection du stockage', () => storageProtectionBox()),
+      safePart('Espace de stockage', () => storageWarningBox()),
+      safePart('Journal ABC', () => abcSummaryCard(abcLogs, () => nav.openScreen(() => abcScreen(nav), self))),
+      safePart('Orthophonie', () => orthoSummaryCard(orthoLogs, () => nav.openScreen(() => orthoReportScreen(nav), self))),
+      safePart('Bilan ATEC', () => atecSummaryCard(atecHistory, () => nav.openScreen(() => atecScreen(nav), self))),
       safePart('Voix', () => voiceSettingsBox()),
       safePart('Écriture darija', () => darijaScriptBox()),
       safePart('Écriture amazighe', () => amazighScriptBox()),
       safePart('Voix amazighes', () => amazighVoicePacksBox()),
-      safePart('Mots dits', () => utteranceJournalSummaryCard(() => {
+      safePart('Mots dits', () => h('div', { id: 'pg-mots-dits', class: 'pg-anchor' }, utteranceJournalSummaryCard(() => {
         if (nav.state.parent === true) nav.openScreen(() => utteranceJournalScreen(nav), self);
-      })),
+      }))),
       safePart('Séances de mesure', () => measureSessionSummaryCard(() => {
         if (nav.state.parent === true) nav.openScreen(() => measureSessionScreen(nav), self);
       })),
@@ -529,12 +611,9 @@ export function dashboardScreen(nav) {
       safePart('Mise à jour', () => updateBox()),
       safePart('À propos', () => aboutBox()),
     ];
-    body.replaceChildren(...parts.filter(Boolean));
+    body.replaceChildren(overview, ...parts.filter(Boolean));
   })().catch((err) => {
     body.replaceChildren(h('p', { class: 'note' }, `⚠️ La page Progrès n’a pas pu s’afficher (${String(err?.message || err).slice(0, 80)}). Rouvrez Kalimati.`));
   });
-  return h('div', { class: 'screen' },
-    h('h2', {}, '📊 Progrès PEI & Réglages Adultes'),
-    h('p', { class: 'screen-sub' }, 'Période : essais du jour, courbe sur 7 jours, objectifs depuis le début du suivi.'),
-    body);
+  return h('div', { class: 'screen progress-screen' }, body);
 }

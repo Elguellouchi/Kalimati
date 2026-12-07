@@ -24,7 +24,8 @@ import { fallbackBannerElement } from './db-fallback.js';
 import { setActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { TIMER_SETTING_KEY, setTimerShowNumbers } from './timer.js';
-import { h } from './util.js';
+import { h, svgNode } from './util.js';
+import { uiIcon } from './ui-icons.js';
 import { loadVisuals } from './visuals.js';
 import { autoInstallAmazighVoicePack, loadAmazighVoices } from './voice-packs.js';
 
@@ -39,8 +40,27 @@ export function createBackupUi(app) {
   const renderView = (...args) => app.renderView(...args);
   const showBackupAge = (...args) => app.showBackupAge(...args);
   const state = app.state;
+
+  // Bandeau pêche de l'écran P02 : la règle d'affichage (14 jours, mode parent) reste celle de
+  // modules/backup-reminder.js ; seule la présentation change (icône dessinée, mot court, une action).
+  function dressReminder(reminder, days) {
+    reminder.classList.add('hub-reminder');
+    reminder.classList.remove('note');
+    const message = days === null
+      ? 'Jamais sauvegardé sur ce téléphone.'
+      : `Dernière sauvegarde il y a ${days} jour${days > 1 ? 's' : ''}.`;
+    const textNode = [...reminder.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+    if (textNode) textNode.textContent = message;
+    reminder.prepend(svgNode(uiIcon('alert-triangle', 18)));
+    const button = reminder.querySelector('button');
+    if (button) {
+      button.textContent = 'Sauvegarder';
+      button.className = 'hub-reminder-btn';
+    }
+  }
   // L1-03 : rappel de sauvegarde en mode parent (jamais en mode enfant).
-  // Le bandeau est distinct de #backup-age et précède le bouton #export existant.
+  // Lot I (P02) : même règle d'affichage (14 jours), présentation en bandeau pêche avec une seule action.
+  // Le bandeau est distinct de #backup-age et se place en tête du hub, au-dessus des six sections.
   async function refreshBackupReminder() {
     const exportBtn = $('#export');
     if (!exportBtn) return;
@@ -53,7 +73,10 @@ export function createBackupUi(app) {
       parent: true,
       onBackup: () => exportBtn.click(),
     });
-    if (reminder) exportBtn.before(reminder);
+    if (!reminder) return;
+    dressReminder(reminder, backupAgeDays(at));
+    const anchor = document.querySelector('#parent-bar .hub-section');
+    if (anchor) anchor.before(reminder); else exportBtn.before(reminder);
   }
 
   // L1-07 : en mode secours, un message discret dit au parent que les cartes reviendront
