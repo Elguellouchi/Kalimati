@@ -489,7 +489,11 @@ body:not(.parent) .screen-day .sched-top { display: none; }
 .screen-day .sched-row.current {
   border-color: var(--brand);
   outline: none !important;
-  box-shadow: 0 0 0 1.5px var(--brand) !important;
+  /* Anneau en vraie bordure : le thème Doux n'admet aucune ombre (test Lot 9).
+     3 px = l'ancien 1,5 px de bordure + 1,5 px d'anneau ; le padding compense pour ne rien décaler. */
+  border-width: 3px;
+  padding: 8.5px 12.5px;
+  box-shadow: none !important;
 }
 .screen-day .sched-row.done { border-color: var(--line); }
 .screen-day .sched-row.done .sched-label { text-decoration: none; color: var(--text); }
