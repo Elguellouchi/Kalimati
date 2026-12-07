@@ -18,6 +18,7 @@ import { APP_VERSION } from './version.js';
 import { isStudyMode, tileVisibleInStudy } from './study-mode.js';
 import { amazighAutoStep, amazighVoiceStatus, autoInstallAmazighVoicePack, retryAmazighVoicePack } from './voice-packs.js';
 import { firstName } from './aba.js';
+import { homeNowCard } from './home-now.js';
 
 export function createHomeViews(app, deps) {
   const { openSpace, wordOfWeekBox = () => null } = deps;
@@ -80,13 +81,13 @@ export function createHomeViews(app, deps) {
       parentModeBanner(),
       // Lot design B : la première ouverture est un encart à part, au-dessus du flux enfant.
       app.onboardingCallout?.() || null,
+      // Lot I (E01) : un seul bloc de bienvenue, comme la référence.
       h('button', { type: 'button', class: 'home-hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },
-        h('span', { class: 'home-nour' }, nour({ pose: 'wave', size: 96 })),
-        h('span', { class: 'home-hello-text' }, h('strong', {}, `👋 ${hello}`), h('span', {}, ui('ask', state.lang)))),
-      h('button', { type: 'button', class: 'home-lang', onclick: openLangPicker }, `${langInfo(state.lang).flag} ${langInfo(state.lang).name} · 🌍 ${tx('languagesCount', state.lang, { n: LANGS.length })}`),
+        h('span', { class: 'home-nour', 'aria-hidden': 'true' }, nour({ pose: 'wave', size: 72 })),
+        h('span', { class: 'home-hello-text' }, h('strong', {}, hello), h('span', {}, ui('ask', state.lang)))),
       h('div', { class: 'home-grid' }, HOME_TILES.filter(([id]) => tileVisibleInStudy(id)).map(([id, emoji, titleKey, subKey, cls]) => h('button', {
         type: 'button', class: `home-tile ${cls}`, onclick: () => { sayMenu(titleKey); openSpace(id); },
-      }, h('span', { class: 'home-emoji' }, emoji), h('strong', {}, ui(titleKey, state.lang)), h('small', {}, ui(subKey, state.lang)))),
+      }, h('span', { class: 'home-emoji', 'aria-hidden': 'true' }, emoji), h('strong', {}, ui(titleKey, state.lang)), h('small', {}, ui(subKey, state.lang)))),
       // v10.15 : les ateliers cliniques ont une grande tuile à part (séance guidée, matrices, cahier de vie…).
       // Lot 8 (L8-02) : en mode étude, ils contiennent le ballon et le masque : la tuile est cachée.
       !isStudyMode() ? h('button', {
@@ -95,14 +96,18 @@ export function createHomeViews(app, deps) {
       }, h('span', { class: 'home-emoji' }, '🧩'), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null),
       // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent.
       state.parent ? wordOfWeekBox() : null,
+      // Lot I (E01) : la carte « Maintenant » lit la routine du jour dans le téléphone.
+      homeNowCard(() => openSpace('routines')),
       h('div', { class: 'home-adults' },
         adultDoor(),
         // v10.16 : cabinet multi-patients du psychologue / orthophoniste (fiches pseudonymisées).
         // Lot design B : visible seulement une fois le mode parent ouvert (une seule porte pour l'enfant).
         state.parent ? h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') }, '🩺 Espace thérapeute · cabinet multi-patients') : null),
       amazighVoiceLine(),
+      // Le choix de la langue reste accessible : une ligne discrète, pas une pastille de plus.
+      h('button', { type: 'button', class: 'home-lang', onclick: openLangPicker }, `${langInfo(state.lang).flag} ${langInfo(state.lang).name} · 🌍 ${tx('languagesCount', state.lang, { n: LANGS.length })}`),
       // v9.16.2 : numéro de version visible, pour vérifier que le téléphone a bien la dernière mise à jour.
-      h('p', { class: 'app-version' }, `Kalimati ${APP_VERSION}`));
+      h('p', { class: 'app-version' }, `Kalimati ${APP_VERSION} · tout reste dans ce téléphone`));
   }
 
   // ---------- v10.7.2 : état des voix amazighes, en petit sur l'Accueil ----------

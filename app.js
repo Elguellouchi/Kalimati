@@ -18,6 +18,7 @@ import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
 import { setupPause } from './modules/pause.js';
+import { paintBackupPill, setupShellPills } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
 import { setupParentHub } from './modules/parent-hub.js'; // Lot C (v10.73) : barre parent en six sections repliables
 import { logOrtho } from './modules/ex-ortho.js';
 import { LANGS, langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, cardSpeechText, categoryName, ui, spokenUi, zhClassifierAt } from './modules/languages.js';
@@ -310,6 +311,7 @@ async function showBackupAge() {
     : days === 0 ? '✅ Sauvegardé aujourd’hui.'
       : `${days >= BACKUP_REMIND_DAYS ? '⚠️' : '✅'} Dernière sauvegarde : il y a ${days} jour${days > 1 ? 's' : ''}.`;
   span.classList.toggle('late', days === null || days >= BACKUP_REMIND_DAYS);
+  paintBackupPill(days, state.parent); // Lot I (v10.79) : même état, en trois mots, dans la rangée d'outils
 }
 
 // v10.42 (Lot 4.1) : Outils adulte de Parler : lieux, scènes, vidéos modèles, porte-clés, texte en images, modes → modules/talk-tools.js
@@ -631,6 +633,7 @@ async function init() {
   shareUi.setupShareBar(); // Lot 14 : fiche de réglage et lien de partage du panneau parent
   qrUi.setupQrBar(); // Lot 15 : transfert de grille par QR (envoi et réception)
   setupPause(); // Lot 10 (L10-04) : bouton « ⏸ Pause » du panneau parent
+  setupShellPills(); // Lot I (v10.79) : pilules « Sauvegarde » et « Hors-ligne » de la coque
   // Lot C (v10.73) : après TOUS les branchements de la barre, on range les mêmes nœuds
   // dans six sections repliables. Les identifiants et les écouteurs restent intacts.
   setupParentHub();

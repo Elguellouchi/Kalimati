@@ -3,6 +3,7 @@
 // Usage : node tools/test-theme.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { CATEGORIES, GRAMMAR } from '../data.js';
 
@@ -134,6 +135,85 @@ const naked = v22.split('\n').filter((l) => /^[.:a-z]/i.test(l) && l.includes('{
 check(naked.length === 0, `Décor cahier v10.22 limité au thème scolaire${naked.length ? ` (hors thème : ${naked.join(' | ')})` : ''}`);
 // Les décors sont dessinés dans la page (data:), jamais chargés sur internet.
 check(!/url\(["']?https?:/i.test(v25), 'Décors sans image chargée sur internet');
+
+// Lot I (v10.79) : « Doux » est le thème par défaut, et la migration « i1 » ne se fait qu'une fois.
+// Ces cas font tourner le vrai theme-boot.js dans un faux téléphone (aucun navigateur requis).
+function runThemeBoot(start = {}) {
+  const values = new Map(Object.entries(start.values || {}));
+  const attributes = new Map();
+  const classes = new Set();
+  const documentElement = {
+    setAttribute: (name, value) => { attributes.set(name, String(value)); },
+    getAttribute: (name) => attributes.get(name) ?? null,
+    classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) },
+  };
+  const storage = {
+    getItem: (key) => (values.has(key) ? values.get(key) : null),
+    setItem: (key, value) => { values.set(key, String(value)); return true; },
+    hasInstallationKey: () => start.installed === true,
+    isTrial: () => start.trial === true,
+  };
+  const window = { KalimatiStorage: storage, dispatchEvent: () => true };
+  const context = vm.createContext({
+    window,
+    document: { documentElement },
+    setTimeout,
+    clearTimeout,
+    Promise,
+    Object,
+    Boolean,
+    String,
+    CustomEvent: class { constructor() {} },
+    console,
+  });
+  vm.runInContext(boot, context, { filename: 'theme-boot.js' });
+  return { attributes, classes, values, api: window.KalimatiThemeBoot };
+}
+
+// 1. Téléphone neuf : rien d'enregistré, aucune donnée locale.
+const fresh = runThemeBoot({});
+await fresh.api.resolve({ hasStoredData: async () => false });
+check(fresh.attributes.get('data-theme') === 'doux', 'thème par défaut : un téléphone neuf démarre en Doux');
+check(fresh.values.get('kalimati-theme') === 'doux' && fresh.values.get('kalimati-theme-migrated') === 'i1',
+  'thème par défaut : le choix et la migration sont écrits une fois');
+
+// 2. Téléphone déjà installé (des données existent) mais aucun thème enregistré.
+const installed = runThemeBoot({ installed: true });
+await installed.api.resolve({ hasStoredData: async () => true });
+check(installed.attributes.get('data-theme') === 'doux', 'téléphone installé sans thème : passage en Doux, pas en cahier d’école');
+
+// 3. Un « scolaire » enregistré avant la v10.79 devient « doux ».
+const scol = runThemeBoot({ values: { 'kalimati-theme': 'scolaire', 'kalimati-backup': 'x' } });
+await scol.api.resolve({ hasStoredData: async () => true });
+check(scol.attributes.get('data-theme') === 'doux', 'migration unique : un « scolaire » enregistré passe en Doux');
+check(scol.values.get('kalimati-theme') === 'doux' && scol.values.get('kalimati-theme-migrated') === 'i1',
+  'migration unique : le thème migré et son marqueur sont écrits');
+
+// 4. « contraste » ne change jamais.
+const dark = runThemeBoot({ values: { 'kalimati-theme': 'contraste' } });
+await dark.api.resolve({ hasStoredData: async () => true });
+check(dark.attributes.get('data-theme') === 'contraste', 'le thème noir et blanc enregistré est conservé tel quel');
+check(dark.values.get('kalimati-theme') === 'contraste', 'le thème noir et blanc n’est jamais réécrit');
+const simple = runThemeBoot({ values: { 'kalimati-theme': 'simple' } });
+await simple.api.resolve({ hasStoredData: async () => true });
+check(simple.attributes.get('data-theme') === 'simple', 'le thème simple enregistré est conservé tel quel');
+
+// 5. Déjà migré, puis le parent rechoisit « scolaire » : on le garde pour de bon.
+const again = runThemeBoot({ values: { 'kalimati-theme': 'scolaire', 'kalimati-theme-migrated': 'i1' } });
+await again.api.resolve({ hasStoredData: async () => true });
+check(again.attributes.get('data-theme') === 'scolaire', 'après migration, un « scolaire » rechoisi par le parent reste actif');
+check(again.values.get('kalimati-theme') === 'scolaire', 'après migration, le choix du parent n’est plus réécrit');
+
+// 6. Les deux réglages d'affichage sont appliqués avant le premier pixel.
+const display = runThemeBoot({ values: { 'kalimati-large-text': '1', 'kalimati-motion-reduced': '1' } });
+await display.api.resolve({ hasStoredData: async () => false });
+check(display.classes.has('large-text') && display.classes.has('motion-reduced'),
+  'texte plus grand et mouvement réduit sont appliqués avant le premier affichage');
+check(about.includes('Texte plus grand') && about.includes('Mouvement réduit'),
+  'l’écran Apparence propose « Texte plus grand » et « Mouvement réduit »');
+check(about.includes('Ancien thème : cahier d’école'), 'l’ancien thème reste accessible par un lien discret');
+const coque = read('css/lot-i-coque.css');
+check(/theme-tiles/.test(coque) && /theme-tile/.test(coque), 'l’écran Apparence montre ses trois tuiles');
 
 if (failed) { console.error(`\n❌ ${failed} contrôle(s) des thèmes en échec.`); process.exit(1); }
 console.log('🎉 Thèmes v10.25 (cahier d’école, simple, noir et blanc) : contrôlés.');

@@ -3,7 +3,7 @@ const CACHE_VERSION = 'v10-78';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
-  './', './index.html', './boot-guard.js', './modules/storage.js', './modules/voice-cache.js', './theme-boot.js', './style.css', './app.js', './db.js', './data.js', './speech.js',
+  './', './index.html', './boot-guard.js', './modules/storage.js', './modules/voice-cache.js', './theme-boot.js', './style.css', './css/lot-i-coque.css', './css/lot-i-accueil-parler.css', './css/lot-i-enfant.css', './css/lot-i-parent-progres.css', './css/lot-i-pro-lancement.css', './app.js', './db.js', './data.js', './speech.js',
   './media.js', './editor.js', './backup.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './modules/util.js', './modules/drag.js', './modules/goals.js', './modules/content.js', './modules/aba.js',
@@ -17,7 +17,7 @@ const FILES = [
   './modules/ui-icons.js', './modules/about.js', './modules/rewards-kids.js', './modules/darija-lexicon.js', './modules/friends.js', './modules/morphology.js', './modules/morphology-data.js', './modules/cloud-sync.js', './modules/cloud-cohort.js', './modules/eye-and-packs.js', './modules/version.js', './modules/network-policy.js', './modules/team-mode.js', './modules/study-mode.js', './modules/utterance-log.js', './modules/utterance-stats.js', './modules/utterance-journal.js',
   './modules/section-i18n.js', './modules/section-i18n-dr.js',
   // Lot 10 : pause parent (écran figé) — fichier servi au navigateur
-  './modules/pause.js',
+  './modules/pause.js', './modules/shell-pills.js',
   // Lot C (v10.73) : hub de la barre parent (six sections repliables)
   './modules/parent-hub.js',
   // Lot 5 : séances de mesure (100 % locales, jamais sauvegardées ni synchronisées)

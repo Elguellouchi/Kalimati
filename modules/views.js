@@ -20,6 +20,7 @@ import { moveCard, nextFreeSlot } from './grid-layout.js';
 import { formatNumber } from './intl-format.js';
 import { LANGS, categoryName, isAmazighLang, langInfo, ui } from './languages.js';
 import { allCategories, cardPassesReviewFilter } from './lexique-rules.js';
+import { appIcon } from './ui-icons.js';
 import { createHomeViews } from './views-home.js';
 import { tx } from './section-i18n.js';
 import { cardsForIntent } from './talk-modes.js';
@@ -383,8 +384,12 @@ export function createViews(app) {
       state.parent ? keyringBox() : null,
       state.parent ? twinBox() : null,
       state.parent ? touchSettingsBox() : null, state.parent ? motorPlanBox() : null, state.parent ? legend() : null);
+    // Lot I (E02) : un titre simple, puis les catégories, puis les images.
+    const talkHead = h('div', { class: 'talk-head' },
+      h('h1', { class: 'talk-title' }, 'Parler'),
+      h('p', { class: 'talk-sub' }, 'Touche une image, puis écoute ta phrase'));
     const view = h('div', { class: `talk${state.modeling ? ' modeling' : ''}${noPhrase ? '' : ' has-phrase'}${rail ? ' has-rail' : ''}` },
-      friend, starterRow, placeView || tabs, boardHead, suggest, grid, adultTools, rail);
+      talkHead, friend, starterRow, placeView || tabs, boardHead, suggest, grid, adultTools, rail);
     // Lot 1, L1-06 : les voix des cartes visibles partent en pré-chargement, jamais pendant le rendu.
     // Les mp3 livrés n'existent qu'en français et en darija ; les autres langues passent par la voix du téléphone.
     const visibleCards = [...starterCards, ...quickCards, ...(placeView ? [] : boardCards.filter(visibleFor))];
@@ -490,15 +495,21 @@ export function createViews(app) {
   }
 
   // ---------- Les 5 espaces ----------
+  // Lot I (v10.79) : la barre du bas utilise les icônes au trait des images de référence
+  // (Lucide, modules/ui-icons.js). Le nom de l'icône voyage avec l'espace ; l'emoji reste
+  // dans la liste pour les anciens appels, mais n'est plus affiché.
   const SPACES = [
-    ['home', '🏠', 'Accueil'], ['talk', '🗣️', 'Parler'], ['session', '🎮', 'Jeux'], ['routines', '📅', 'Ma journée'], ['emotions', '😊', 'Émotions'], ['progress', '📊', 'Progrès'],
+    ['home', '🏠', 'Accueil', 'home'], ['talk', '🗣️', 'Parler', 'chat'], ['session', '🎮', 'Jeux', 'gamepad'],
+    ['routines', '📅', 'Ma journée', 'calendar'], ['emotions', '😊', 'Émotions', 'smile'], ['progress', '📊', 'Progrès', 'chart'],
   ];
 
   function renderSpaces() {
     // Lot 8 (L8-02) : en mode étude, la barre ne garde que Parler, Ma journée et Émotions (et les passages).
-    $('#spaces').replaceChildren(...SPACES.filter(([id]) => spaceVisibleInStudy(id)).map(([id, emoji, text]) => h('button', {
-      type: 'button', class: `space-btn${state.space === id ? ' active' : ''}`, 'aria-current': state.space === id ? 'page' : null, onclick: () => openSpace(id),
-    }, h('span', { class: 'emoji' }, emoji), h('span', {}, ui(id, state.lang) || text), id === 'progress' && !state.parent ? h('span', { class: 'mini-lock' }, '🔒') : null)));
+    $('#spaces').replaceChildren(...SPACES.filter(([id]) => spaceVisibleInStudy(id)).map(([id, emoji, text, icon]) => h('button', {
+      type: 'button', class: `space-btn${state.space === id ? ' active' : ''}`, 'aria-current': state.space === id ? 'page' : null,
+      'aria-label': ui(id, state.lang) || text, title: ui(id, state.lang) || text,
+      onclick: () => openSpace(id),
+    }, h('span', { class: 'space-icon', 'aria-hidden': 'true' }, appIcon(icon)), h('span', { class: 'space-text' }, ui(id, state.lang) || text), id === 'progress' && !state.parent ? h('span', { class: 'mini-lock', 'aria-hidden': 'true' }, '🔒') : null)));
   }
 
   function openSpace(id) {

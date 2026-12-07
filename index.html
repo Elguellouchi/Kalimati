@@ -12,26 +12,37 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/lot-i-coque.css">
+  <link rel="stylesheet" href="css/lot-i-accueil-parler.css">
+  <link rel="stylesheet" href="css/lot-i-enfant.css">
+  <link rel="stylesheet" href="css/lot-i-parent-progres.css">
+  <link rel="stylesheet" href="css/lot-i-pro-lancement.css">
   <script src="modules/storage.js"></script>
   <script src="theme-boot.js"></script>
 </head>
 <body>
   <a href="#view" class="skip-link">Aller au contenu</a>
   <header class="top">
-    <div id="strip" class="strip empty" aria-label="Phrase">
-      <div id="strip-cards" class="strip-cards" role="region" aria-label="Phrase en cours" aria-live="polite"></div>
-      <button type="button" id="btn-play" class="strip-btn play" aria-label="Dire la phrase">▶</button>
-      <button type="button" id="btn-back" class="strip-btn" aria-label="Effacer le dernier mot">⌫</button>
-      <button type="button" id="btn-clear" class="strip-btn" aria-label="Tout effacer (appui long)" title="Appui long pour tout effacer">✕</button>
-      <button type="button" id="btn-lang" class="strip-btn lang" aria-label="Choisir la langue">FR</button>
-      <button type="button" id="btn-twin" class="strip-btn lang twin" aria-label="Passer à la langue jumelle" hidden>DR</button>
+    <div class="phrase" role="group" aria-label="Barre de phrase">
+      <div id="strip" class="strip empty" aria-label="Phrase">
+        <div id="strip-cards" class="strip-cards" role="region" aria-label="Phrase en cours" aria-live="polite"></div>
+        <button type="button" id="btn-play" class="strip-btn play" aria-label="Dire la phrase" title="Dire la phrase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
+        <button type="button" id="btn-back" class="strip-btn" aria-label="Effacer le dernier mot" title="Effacer le dernier mot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+        <button type="button" id="btn-lang" class="strip-btn lang" aria-label="Choisir la langue">FR</button>
+        <button type="button" id="btn-twin" class="strip-btn lang twin" aria-label="Passer à la langue jumelle" hidden>DR</button>
+        <button type="button" id="btn-clear" class="strip-btn clear" aria-label="Tout effacer (appui long)" title="Appui long pour tout effacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="clear-label">Effacer</span></button>
+      </div>
     </div>
     <div id="measure-timer" class="measure-timer" role="progressbar" aria-label="Séance de mesure en cours" aria-valuemin="0" hidden>
       <span class="measure-timer-dot" aria-hidden="true"></span>
     </div>
-    <button type="button" id="toilet" class="toilet" aria-label="Toilettes">🚽<span>Toilettes<br>بيت الما</span><b id="toilet-count"></b></button>
-    <button type="button" id="calm" class="calm-btn" aria-label="Coin calme">🌈<span>Calme</span></button>
-    <button type="button" id="lock" class="lock" aria-pressed="false" aria-label="Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir">🔒</button>
+    <div class="util-rail" role="group" aria-label="Outils">
+      <button type="button" id="toilet" class="toilet util" aria-label="Toilettes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></svg><span class="util-label">Toilettes</span><b id="toilet-count" class="count"></b></button>
+      <button type="button" id="calm" class="calm-btn util" aria-label="Coin calme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span class="util-label">Calme</span></button>
+      <button type="button" id="lock" class="lock util round" aria-pressed="false" aria-label="Mode parent verrouillé : rester appuyé 3 secondes pour ouvrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
+      <span id="net-pill" class="util net-pill" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="2" x2="22" y1="2" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 12.55a11 11 0 0 1 5.24-2.36"/></svg><span class="util-label">Hors-ligne · tout fonctionne</span></span>
+      <button type="button" id="backup-pill" class="util backup-pill" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span class="util-label" id="backup-pill-label">Sauvegarde</span></button>
+    </div>
   </header>
   <div id="morph-slot" class="morph-slot" hidden></div>
 

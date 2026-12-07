@@ -86,24 +86,48 @@ export function applyUppercase(value) {
 // v10.25 : thème d'affichage. « scolaire » (cahier, post-it, ardoise) par défaut, « simple » sans décor,
 // « contraste » noir et blanc (sensibilité visuelle, troubles de la vision d'origine cérébrale).
 // Le choix reste dans ce téléphone (localStorage) et s'applique avant l'affichage (theme-boot.js).
+// v10.79 (Lot I) : « Doux » (Papier & Jardin) est le thème par défaut. « scolaire » (cahier, post-it,
+// ardoise) reste disponible par un lien discret, « simple » sans décor, « contraste » noir et blanc
+// (sensibilité visuelle, troubles de la vision d'origine cérébrale).
+// Le choix reste dans ce téléphone (localStorage) et s'applique avant l'affichage (theme-boot.js).
 export const THEMES = [
   { id: 'doux', label: 'Doux (couleurs calmes)' },
   { id: 'scolaire', label: "Couleurs vives (pour l'enfant qui cherche les couleurs)" },
   { id: 'simple', label: '⬜ Simple, sans décor' },
   { id: 'contraste', label: '⬛ Noir et blanc, fort contraste' },
 ];
+// Les trois tuiles de l'écran Apparence (P18). Le thème « scolaire » sort de ces tuiles : lien discret.
+export const THEME_TILES = [
+  { id: 'doux', name: 'Papier', sub: 'Couleurs calmes', swatch: 'papier' },
+  { id: 'simple', name: 'Simple', sub: 'Fond blanc, sans décor', swatch: 'simple' },
+  { id: 'contraste', name: 'Contraste', sub: 'Noir et blanc', swatch: 'contraste' },
+];
+// Réglages d'affichage appliqués avant le premier pixel par theme-boot.js.
+export const LARGE_TEXT_KEY = 'kalimati-large-text';
+export const MOTION_SETTING_KEY = 'kalimati-motion-reduced';
+export function applyLargeText(value) {
+  document.documentElement.classList.toggle('large-text', value === true);
+  globalThis.KalimatiStorage.setItem(LARGE_TEXT_KEY, value === true ? '1' : '0');
+}
+export function applyMotionReduced(value) {
+  document.documentElement.classList.toggle('motion-reduced', value === true);
+  globalThis.KalimatiStorage.setItem(MOTION_SETTING_KEY, value === true ? '1' : '0');
+}
 const THEME_KEY = 'kalimati-theme';
+const THEME_MIGRATION_KEY = 'kalimati-theme-migrated';
 export function currentTheme() {
   const t = document.documentElement.getAttribute('data-theme');
-  return THEMES.some((x) => x.id === t) ? t : 'scolaire';
+  return THEMES.some((x) => x.id === t) ? t : 'doux';
 }
 export function applyTheme(id) {
   const previous = currentTheme();
-  const theme = THEMES.some((x) => x.id === id) ? id : 'scolaire';
+  const theme = THEMES.some((x) => x.id === id) ? id : 'doux';
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme === 'contraste' ? '#000000' : theme === 'doux' ? '#F4F1EA' : '#1F6F5C');
   globalThis.KalimatiStorage.setItem(THEME_KEY, theme);
+  // Un choix fait par le parent vaut pour de bon : la migration « i1 » ne doit plus le défaire.
+  globalThis.KalimatiStorage.setItem(THEME_MIGRATION_KEY, 'i1');
   if (previous !== theme) recordDisplayChange('theme', theme);
   return theme;
 }
@@ -113,11 +137,27 @@ export function textDisplayBox() {
   function paintThemeChoices() {
     const selected = currentTheme();
     themeChoices.forEach((choice) => { choice.querySelector('input').checked = choice.querySelector('input').value === selected; });
+    ancientLink.classList.toggle('on', selected === 'scolaire');
   }
-  const themeChoices = THEMES.map((theme) => h('label', { class: 'check' },
+  // P18 : trois tuiles cliquables, chacune gardant son bouton radio « ui-theme ».
+  const themeChoices = THEME_TILES.map((theme) => h('label', { class: `theme-tile tile-${theme.swatch}` },
     h('input', { type: 'radio', name: 'ui-theme', value: theme.id, checked: currentTheme() === theme.id,
       onchange: () => { applyTheme(theme.id); paintThemeChoices(); themeNote.textContent = 'Thème changé ✔'; } }),
-    ` ${theme.label}`));
+    h('span', { class: 'theme-swatch', 'aria-hidden': 'true' }),
+    h('span', { class: 'theme-name' }, theme.name),
+    h('span', { class: 'theme-sub' }, theme.sub)));
+  const ancientLink = h('button', { type: 'button', class: 'theme-ancient', onclick: () => {
+    applyTheme('scolaire'); paintThemeChoices(); themeNote.textContent = 'Ancien thème « cahier d’école » activé ✔';
+  } }, 'Ancien thème : cahier d’école');
+  // « Texte plus grand » et « Mouvement réduit » : deux réglages propres à ce téléphone.
+  const largeTextBox = h('input', { type: 'checkbox', class: 'switch-input',
+    checked: document.documentElement.classList.contains('large-text'),
+    onchange: (e) => { applyLargeText(e.target.checked); largeTextNote.textContent = e.target.checked ? 'Textes plus grands ✔' : 'Textes à taille normale ✔'; } });
+  const largeTextNote = h('span', { class: 'switch-note' }, 'Les mots des cartes et des boutons grossissent.');
+  const motionBox = h('input', { type: 'checkbox', class: 'switch-input',
+    checked: document.documentElement.classList.contains('motion-reduced'),
+    onchange: (e) => { applyMotionReduced(e.target.checked); motionNote.textContent = e.target.checked ? 'Mouvements supprimés ✔' : 'Mouvements doux rétablis ✔'; } });
+  const motionNote = h('span', { class: 'switch-note' }, 'Aucun mouvement à l’écran.');
   const notice = h('div', { id: 'doux-notice', class: 'doux-notice', role: 'status' },
     h('p', {}, 'Nouveau : thème Doux, plus calme pour les yeux. Essayer ?'),
     h('div', { class: 'doux-notice-actions' },
@@ -141,19 +181,28 @@ export function textDisplayBox() {
     note.textContent = e.target.checked ? 'Mots affichés en MAJUSCULES ✔' : 'Mots affichés en minuscules ✔';
   } });
   db.getSetting(UPPERCASE_SETTING_KEY).then((value) => { box.checked = value === true; }).catch(() => {});
-  return h('details', { class: 'card-box' },
+  return h('details', { class: 'card-box appearance' },
     h('summary', {}, '🎨 Thème et texte'),
     h('div', { class: 'stack' },
-      h('strong', {}, 'Thème'),
-      ...themeChoices,
+      h('strong', {}, 'Apparence'),
+      h('div', { class: 'theme-tiles', role: 'radiogroup', 'aria-label': 'Thème d’affichage' }, ...themeChoices),
       themeNote,
+      ancientLink,
       notice,
+      h('strong', {}, 'Confort'),
+      h('label', { class: 'switch-row' },
+        largeTextBox,
+        h('span', { class: 'switch-text' }, h('span', { class: 'switch-label' }, 'Texte plus grand'), largeTextNote)),
+      h('label', { class: 'switch-row' },
+        motionBox,
+        h('span', { class: 'switch-text' }, h('span', { class: 'switch-label' }, 'Mouvement réduit'), motionNote)),
       h('strong', {}, 'Filtre de lecture'),
       ...filterChoices,
       filterNote,
       h('strong', {}, 'Texte'),
       h('label', { class: 'check' }, box, ' TEXTE EN MAJUSCULES (AA)'),
-      note));
+      note,
+      h('p', { class: 'theme-credits' }, 'Polices, images et icônes sous licence libre : les crédits complets sont dans « À propos et crédits » plus bas.')));
 }
 
 const CREDITS = [

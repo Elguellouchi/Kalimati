@@ -95,7 +95,11 @@ assert.notEqual(dbNameFor('abc'), dbNameFor('xyz'));
 assert.match(read('db.js'), /const DB_NAME = activeDbName\(\)/);
 ok('une base par enfant : cartes, photos (visualKey), scènes, vidéos et journaux ne se croisent pas');
 // Rien de personnel hors de la base de l'enfant : liste fermée des autres stockages.
-const LOCAL_KEYS_OK = [/KalimatiStorage\.setItem\('kalimati-pb-open'/, /KalimatiStorage\.setItem\('kalimati_voices'/, /KalimatiStorage\.setItem\(THEME_KEY/, /KalimatiStorage\.setItem\(KEY,/];
+// Lot I (v10.79) : trois clés d'affichage revues et bornées, aucune donnée d'enfant.
+//   LARGE_TEXT_KEY et MOTION_SETTING_KEY : deux réglages de confort (« 1 » ou « 0 ») ;
+//   THEME_MIGRATION_KEY : le marqueur de la migration de thème, écrit une seule fois.
+const LOCAL_KEYS_OK = [/KalimatiStorage\.setItem\('kalimati-pb-open'/, /KalimatiStorage\.setItem\('kalimati_voices'/, /KalimatiStorage\.setItem\(THEME_KEY/, /KalimatiStorage\.setItem\(KEY,/,
+  /KalimatiStorage\.setItem\(LARGE_TEXT_KEY/, /KalimatiStorage\.setItem\(MOTION_SETTING_KEY/, /KalimatiStorage\.setItem\(THEME_MIGRATION_KEY/];
 for (const f of files) {
   for (const line of read(f).split('\n')) {
     if (!/KalimatiStorage\.setItem\(/.test(line)) continue;

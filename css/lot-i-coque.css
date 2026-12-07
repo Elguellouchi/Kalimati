@@ -1,0 +1,467 @@
+/* css/lot-i-coque.css — Lot I (v10.79) : la coque commune « Papier & Jardin ».
+   Chargée APRÈS style.css, pour toutes les images avec barre du haut et barre du bas.
+   Elle ne change aucune donnée : seulement le balisage visuel autour des identifiants existants.
+   Règles de la charte : pas de rouge, pas d'ombre marquée, pas d'animation en Doux,
+   cibles tactiles de 44 px minimum, sens de lecture logique pour l'arabe et la darija. */
+
+/* ---------- 1. Teintes Papier & Jardin, seulement pour le thème Doux ---------- */
+:root[data-theme="doux"] {
+  --brand: #1F6F5C;
+  --brand-dark: #165546;
+  --brand-soft: #E1F1EA;
+  --soft: #E7EFE9;
+  --line: #D8D1C5;
+}
+
+/* ---------- 2. En-tête : une seule carte de phrase, puis la rangée d'outils ---------- */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 12px 4px;
+  align-items: stretch;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  background: var(--bg);
+}
+
+.phrase {
+  min-width: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 8px;
+  box-shadow: 0 1px 2px rgb(47 42 37 / .06);
+}
+
+.strip {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.strip-cards {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.strip-cards::-webkit-scrollbar { display: none; }
+
+/* Le texte d'invite de la barre vide : « Touchez une image pour commencer ».
+   Posé en calque : il ne pousse jamais les boutons hors de l'écran. */
+.strip-cards { position: relative; }
+.strip.empty .strip-cards::before {
+  content: "Touchez une image pour commencer";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 4px;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+
+.strip-cards button.card {
+  flex: none;
+  width: 46px;
+  height: 52px;
+  min-height: 0;
+  padding: 2px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-low, var(--bg));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-shadow: none;
+}
+
+.strip-cards button.card .visual { width: 26px; height: 26px; --vs: 26px; }
+.strip-cards button.card .label { font-size: 9px; line-height: 1.1; }
+.strip-cards button.card .sub { display: none; }
+
+.strip-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.strip-btn svg { width: 20px; height: 20px; }
+
+.strip-btn.play {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--surface);
+}
+
+.strip-btn.lang {
+  width: 44px;
+  border-radius: 14px;
+  border-color: var(--brand);
+  color: var(--brand-dark);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+/* « Effacer » : le ✕ reste l'identifiant #btn-clear, le mot est écrit à côté. */
+.strip-btn.clear {
+  width: auto;
+  min-width: 44px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.strip.empty .strip-btn.clear { display: none; }
+
+.strip-btn.clear .clear-label { white-space: nowrap; }
+
+/* ---------- 3. Rangée d'outils de l'enfant : pilules ---------- */
+.util-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  min-height: 38px;
+}
+
+.util {
+  flex: none;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none;
+  border-top-width: 1.5px;
+  border-top-style: solid;
+}
+
+.util svg { width: 18px; height: 18px; }
+
+.util .util-label { white-space: nowrap; }
+.util .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; font-weight: 600; }
+
+.util.round {
+  width: 38px;
+  min-width: 38px;
+  padding: 0;
+}
+
+/* Les anciens gros boutons 🚽 / 🌈 / 🔒 deviennent des pilules discrètes. */
+.top .toilet,
+.top .calm-btn,
+.top .lock {
+  border-radius: 999px;
+  border: 1.5px solid var(--line) !important;
+  background: var(--surface) !important;
+  box-shadow: none;
+  font-size: 13px;
+  overflow: visible;
+  touch-action: auto;
+}
+
+.top .toilet { width: auto; padding: 0 12px; display: inline-flex; gap: 6px; align-items: center; }
+.top .toilet span { margin: 0; font-size: 13px; font-weight: 600; text-align: start; max-height: 1.25em; overflow: hidden; }
+.top .toilet b { position: static; font-size: 12px; color: var(--muted); }
+.top .toilet svg,
+.top .calm-btn svg,
+.top .lock svg { width: 18px; height: 18px; flex: none; }
+.top .calm-btn { width: auto; padding: 0 12px; flex-direction: row; gap: 6px; }
+.top .calm-btn span { margin: 0; font-size: 13px; font-weight: 600; }
+.top .lock { width: 38px; min-width: 38px; padding: 0; border-radius: 999px; }
+.top .lock .ui-icon { margin: 0; }
+
+.measure-timer { order: -1; }
+
+/* ---------- 4. Barre du bas : six espaces, icônes au trait, espace actif vert tendre ---------- */
+#spaces {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  min-height: 74px;
+  background: var(--surface);
+  border-top: 1.5px solid var(--line);
+}
+
+#spaces .space-btn {
+  min-height: 56px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  box-shadow: none;
+  transform: none;
+}
+
+#spaces .space-btn .space-icon { display: inline-flex; }
+#spaces .space-btn svg { width: 22px; height: 22px; }
+#spaces .space-btn .emoji { display: none; }
+
+#spaces .space-btn[aria-current="page"],
+#spaces .space-btn.active {
+  background: var(--brand-soft) !important;
+  color: var(--brand-dark) !important;
+  border-color: transparent !important;
+  box-shadow: none;
+}
+
+#spaces .space-btn .mini-lock {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 6px;
+  font-size: 9px;
+  opacity: .7;
+}
+
+/* Quatre boutons en mode étude (E16) : la grille se resserre sans jamais passer sous 44 px. */
+body.study #spaces { grid-template-columns: repeat(4, 1fr); }
+
+/* ---------- 5. Réglages d'affichage : « Texte plus grand » et « Mouvement réduit » ---------- */
+html.large-text { font-size: 112.5%; }
+html.large-text #view .card .label,
+html.large-text #view .card .sub { font-size: 1.06em; }
+html.large-text .util-label,
+html.large-text #spaces .space-btn { font-size: 12px; }
+
+html.motion-reduced *,
+html.motion-reduced *::before,
+html.motion-reduced *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---------- 6. Écran Apparence (P18) ---------- */
+.theme-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.theme-tile {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.theme-tile input {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand);
+}
+
+.theme-tile:has(input:checked) {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
+
+.theme-tile .theme-swatch {
+  display: block;
+  width: 100%;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.theme-tile.tile-papier .theme-swatch { background: #F5F1E8; }
+.theme-tile.tile-simple .theme-swatch { background: #FFFFFF; }
+.theme-tile.tile-contraste .theme-swatch { background: #000000; }
+.theme-tile .theme-name { font-weight: 600; }
+.theme-tile .theme-sub { color: var(--muted); font-size: 11.5px; line-height: 1.25; }
+
+.theme-ancient {
+  align-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--brand-dark);
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 32px;
+  text-align: start;
+}
+
+.theme-ancient.on { font-weight: 600; }
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.switch-row:last-of-type { border-bottom: 0; }
+
+.switch-row .switch-input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--brand);
+}
+
+.switch-row .switch-text { display: grid; gap: 2px; }
+.switch-row .switch-label { font-size: 14px; font-weight: 600; }
+.switch-row .switch-note { color: var(--muted); font-size: 12px; line-height: 1.3; }
+
+.theme-credits {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+/* ---------- 7. Petit écran : la barre de phrase reste sur une ligne, sans casser ---------- */
+@media (max-width: 380px) {
+  .strip-btn.clear .clear-label { display: none; }
+  #spaces .space-btn { font-size: 10px; }
+}
+
+/* ---------- 8. Pilule hors-ligne (X01) : information, jamais alerte ---------- */
+.net-pill {
+  background: var(--amber-fill, #FBF0D9) !important;
+  border-color: #E8CE93 !important;
+  color: #573F0B !important;
+  font-size: 12px;
+}
+
+/* ---------- 9. Panneau parent : une barre de pilules, pas une grande plaque ---------- */
+body #parent-bar {
+  padding: 0 12px 8px;
+  gap: 6px;
+  align-items: center;
+}
+
+body #parent-bar .pb-head {
+  width: auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+body #parent-bar .pb-head .pb-title { font-size: 13px; }
+
+/* Le détail des réglages s'ouvre sous la barre, sur toute la largeur. */
+body #parent-bar .hub-section,
+body #parent-bar .hub-body { flex: 1 1 100%; }
+
+body:not(.parent) #backup-pill,
+body:not(.parent) #net-pill { display: none; }
+
+/* ---------- 10. X10 : le thème Doux en sombre ---------- */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="doux"] {
+    color-scheme: dark;
+    --bg: #1B1A17;
+    --surface: #232220;
+    --surface-low: #1B1A17;
+    --surface-mid: #2C2A27;
+    --surface-high: #232220;
+    --text: #F2EEE6;
+    --muted: #B5ADA1;
+    --line: #3A3733;
+    --brand: #8FC9B4;
+    --brand-dark: #B7DFD0;
+    --brand-soft: #26332E;
+    --soft: #2E332F;
+    --cream: #242322;
+    --card: #232220;
+    --tile-shadow: none;
+    --tile-shadow-pressed: none;
+    --modal-shadow: none;
+    --doux-yellow: #3A3325;
+    --doux-blue: #22303A;
+    --doux-green: #26332E;
+    --doux-pink: #332A30;
+    --doux-lilac: #2C2833;
+    --doux-orange: #33291F;
+  }
+
+  :root[data-theme="doux"] .phrase { border-color: var(--line); box-shadow: none; }
+  :root[data-theme="doux"] .strip-btn.play { background: var(--brand-dark); border-color: var(--brand-dark); color: #1B1A17; }
+  :root[data-theme="doux"] #spaces { background: var(--surface); border-top-color: var(--line); }
+  :root[data-theme="doux"] #spaces .space-btn { color: var(--muted); }
+  :root[data-theme="doux"] #spaces .space-btn[aria-current="page"],
+  :root[data-theme="doux"] #spaces .space-btn.active { background: var(--brand-soft) !important; color: var(--brand-dark) !important; }
+  :root[data-theme="doux"] .theme-tile.tile-simple .theme-swatch { background: #F2EEE6; }
+  :root[data-theme="doux"] .theme-tile.tile-papier .theme-swatch { background: #1B1A17; }
+}
