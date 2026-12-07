@@ -1,3 +1,446 @@
-/* css/lot-i-enfant.css — Lot I (v10.79) : feuille de la zone « enfant ».
-   Écrite par l’agent de la zone, chargée après style.css et css/lot-i-coque.css.
-   Elle ne contient que des règles visuelles : aucune donnée, aucun identifiant de test supprimé. */
+/* css/lot-i-enfant.css — Lot I, zone « enfant » (v10.80).
+   Reproduit les maquettes validées E05 à E12, E15, E17 et P12, P13.
+   Chargée APRÈS style.css et lot-i-coque.css : elle peut donc reprendre les règles anciennes.
+   Aucune donnée, aucun calcul, aucune voix : uniquement la mise en forme.
+   Charte : pastels, pas de rouge, pas d'ombre marquée, cibles de 44 px, sens de lecture logique. */
+
+/* ---------- 1. Cadre commun des écrans enfant ---------- */
+.screen.kid-screen {
+  gap: 14px;
+  padding-block: 14px 22px;
+  padding-inline: 16px;
+}
+
+.kid-page-head { display: flex; flex-direction: column; gap: 4px; }
+
+.kid-title {
+  margin: 0;
+  font-family: var(--font-ui, "Nunito Sans", system-ui, sans-serif);
+  font-size: clamp(26px, 7.6vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.kid-sub {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* En-tête enfant : un seul bouton rond « ← » et un titre qui respire. */
+.screen-head.kid-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.screen-head.kid-head .nav-btns { display: contents; }
+
+.btn.ghost.kid-back {
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+
+.btn.ghost.kid-back svg { width: 22px; height: 22px; }
+
+.screen-head.kid-head .head-text { min-width: 0; }
+.screen-head.kid-head h2 { margin: 0; font-size: clamp(24px, 7vw, 32px); font-weight: 800; line-height: 1.15; }
+.screen-head.kid-head .note { margin: 2px 0 0; font-size: 16px; color: var(--muted); }
+
+.level-chip {
+  align-self: start;
+  background: var(--surface-mid, #E7E9E2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ---------- 2. E05 · Jeux ---------- */
+.screen-jeux .voice-path {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 96px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(120deg, var(--brand-soft, #E1F1EA), #F4FAF7);
+  box-shadow: none;
+  text-align: start;
+  color: var(--text);
+}
+
+.screen-jeux .voice-path .ico {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+.screen-jeux .voice-path .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.screen-jeux .voice-path b { font-size: 20px; font-weight: 800; line-height: 1.2; }
+.screen-jeux .voice-path span { font-size: 15px; color: var(--muted); }
+.screen-jeux .voice-path .tile-chevron { flex: none; display: grid; place-items: center; color: var(--text); margin-inline-start: auto; }
+
+/* Les six activités : deux par ligne, icône dans un carré, texte à gauche. */
+.section-grid.kid-groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.section-tile.kid-tile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 108px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: none;
+  text-align: start;
+  font-weight: 400;
+}
+
+.section-tile.kid-tile .ico {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--surface-mid, #E7E9E2);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.section-tile.kid-tile .tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.section-tile.kid-tile b { font-size: 19px; font-weight: 800; line-height: 1.15; color: var(--text); }
+.section-tile.kid-tile .tile-text span { font-size: 15px; color: var(--muted); }
+
+.parent-shortcuts { margin-block-start: 4px; }
+.parent-shortcuts .section-tile { flex: 1 1 100%; }
+
+/* Rangée d'étoiles : cinq pastilles, puis un mot doux. */
+.kid-screen .star-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+
+.kid-screen .kid-stars { display: flex; gap: 8px; }
+
+.kid-screen .kid-star {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-mid, #E7E9E2);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  filter: none;
+  opacity: 1;
+}
+
+.kid-screen .kid-star.on { background: #F9E7B5; color: #7A5A00; }
+
+.kid-screen .star-note { font-size: 16px; color: var(--muted); }
+
+.kid-screen .garden-btn {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------- 3. E06 · liste d'objectifs ---------- */
+.kid-screen .phase-title {
+  margin: 10px 0 2px;
+  padding-inline: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kid-screen .goal-list { gap: 12px; }
+
+.kid-screen .goal-row.kid-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 84px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: none;
+  text-align: start;
+}
+
+.kid-screen .goal-row.kid-goal > strong {
+  grid-column: 1;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.kid-screen .goal-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.kid-screen .goal-main .goal-title { display: block; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.kid-screen .goal-sub { font-size: 15px; color: var(--muted); }
+
+.kid-screen .chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  background: var(--surface-mid, #E7E9E2);
+  color: var(--text);
+}
+
+.kid-screen .chip svg { width: 14px; height: 14px; }
+.kid-screen .chip.progress { background: var(--amber-fill, #F6E2BE); color: var(--amber-ink, #6B4413); }
+.kid-screen .chip.done { background: var(--success-fill, #DDEFE6); color: var(--success-ink, #165546); }
+.kid-screen .chip.todo { background: var(--surface-mid, #E7E9E2); color: var(--muted); }
+
+/* ---------- 4. E10 · Émotions ---------- */
+.emotion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.emotion-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 156px;
+  padding: 16px 12px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  color: var(--text);
+  text-align: center;
+}
+
+.emotion-card .face { font-size: 46px; line-height: 1; }
+.emotion-card b { font-size: 20px; font-weight: 800; }
+.emotion-card small { font-size: 15px; opacity: .8; }
+
+.emotion-card.joyeux { background: #FBF0D9; color: #573F0B; }
+.emotion-card.triste { background: #DEEAF2; color: #24445C; }
+.emotion-card.en-colere { background: #E6D6E4; color: #4A3248; }
+.emotion-card.apaise { background: #DDEFE6; color: #165546; }
+
+.calm-invite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.calm-invite .calm-ico {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface-mid, #E7E9E2);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.calm-invite .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.calm-invite b { font-size: 19px; font-weight: 800; }
+.calm-invite small { font-size: 15px; color: var(--muted); }
+
+.btn.ghost.calm-open {
+  flex: none;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1.5px solid var(--line-strong, var(--line));
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* ---------- 5. E07 · ligne de niveau et carte de consigne ---------- */
+.kid-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 2px;
+}
+
+.kid-level-name { font-size: 15px; color: var(--muted); white-space: nowrap; }
+
+.kid-level .track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-mid, #E7E9E2);
+  overflow: hidden;
+}
+
+.kid-level .track i { display: block; height: 100%; background: var(--brand); border-radius: inherit; transition: width .4s ease; }
+.kid-level-count { font-size: 15px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+/* ---------- 6. E09 · frise verticale de la journée ---------- */
+.screen-day .sched-wrap { gap: 10px; }
+
+.screen-day .sched-list {
+  position: relative;
+  gap: 10px;
+  padding-inline-start: 24px;
+}
+
+.screen-day .sched-list::before {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 9px;
+  width: 2px;
+  background: var(--line);
+}
+
+.screen-day .sched-row {
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.screen-day .sched-row::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -21px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--line-strong, var(--line));
+}
+
+.screen-day .sched-row.done::before { background: var(--brand); border-color: var(--brand); }
+.screen-day .sched-row.current::before { background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 5px var(--brand-soft, #E1F1EA); }
+.screen-day .sched-row.current { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft, #E1F1EA); }
+.screen-day .sched-row.done { background: var(--surface); border-color: var(--line); }
+.screen-day .sched-row.done .sched-label { text-decoration: none; color: var(--text); }
+.screen-day .sched-row.done .sched-step .visual { opacity: 1; }
+
+.screen-day .sched-step { align-items: center; gap: 12px; padding: 2px; }
+.screen-day .sched-label { font-size: 19px; font-weight: 800; gap: 2px; }
+.screen-day .sched-sub { font-size: 15px; font-weight: 400; color: var(--muted); }
+
+.screen-day .now-pill {
+  flex: none;
+  background: var(--brand);
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.screen-day .sched-check {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--line-strong, var(--line));
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 18px;
+  color: #fff;
+}
+
+.screen-day .sched-row.done .sched-check { background: var(--success-fill, #DDEFE6); border-color: var(--success, var(--brand)); color: var(--brand-dark, var(--brand)); }
+.screen-day .sched-tabs { gap: 8px; }
+.screen-day .sched-tab { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 15px; font-weight: 700; }
+.screen-day .sched-tab.on { border-color: var(--brand); background: var(--brand-soft, #E1F1EA); color: var(--brand-dark, var(--brand)); }
+.screen-day .sched-stars { background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 15px; font-weight: 700; border-radius: 999px; }
+
+.ds-banner.day-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--info-fill, #DEEAF2);
+  color: var(--info-ink, #24445C);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.ds-banner.day-hint svg { flex: none; width: 18px; height: 18px; }
+
+.more-day { margin-block-start: 6px; }
+.more-day summary { font-size: 16px; color: var(--muted); }
+
+/* ---------- 7. Respect du mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .kid-level .track i,
+  .section-tile.kid-tile { transition: none; }
+}
+
+/* ---------- 8. Écrans étroits ---------- */
+@media (max-width: 360px) {
+  .section-tile.kid-tile { min-height: 96px; padding: 12px; gap: 10px; }
+  .section-tile.kid-tile .ico { width: 48px; height: 48px; font-size: 22px; }
+  .section-tile.kid-tile b { font-size: 17px; }
+  .emotion-card { min-height: 140px; }
+}

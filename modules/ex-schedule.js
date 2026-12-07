@@ -23,6 +23,19 @@ import { tx, routineLabel } from './section-i18n.js';
 import { formatDarijaText, isDarijaArabicScript, isExtraLang } from './languages.js';
 import { COPING_CHOICES } from './coping-choices.js';
 
+// Lot I (I5, maquette E09) : petits mots de la frise verticale, dans la langue de l'enfant.
+const SCHED_WORDS = {
+  now: { fr: 'nous sommes à l’étape {n}', en: 'we are at step {n}', ar: 'نحن في الخطوة {n}' },
+  done: { fr: 'Fait', en: 'Done', ar: 'تم' },
+  after: { fr: 'Après', en: 'After', ar: 'بعد' },
+  allDone: { fr: 'tout est fini', en: 'all done', ar: 'كل شيء انتهى' },
+};
+function schedWord(key, lang, vars = {}) {
+  const table = SCHED_WORDS[key] || SCHED_WORDS.done;
+  const raw = table[lang] || table.fr;
+  return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? String(vars[name]) : match));
+}
+
 // ---------- Étapes et routines par défaut ----------
 const S = (id, fr, dr, ar, emoji, minutes, extra = {}) => ({ id, fr, dr, ar, emoji, minutes, hidden: false, ...extra });
 
@@ -282,6 +295,15 @@ export function scheduleView(ctx) {
     const { routine, steps } = todaySteps(state);
     const done = doneIds(routine.id);
     const mode = state.prefs.mode || 'steps';
+    // I5 : la ligne sous le titre dit où l'on en est (« Matin — nous sommes à l'étape 2 »).
+    if (ctx.onSummary) {
+      const active = steps.filter((s) => !s.annulled);
+      const firstOpen = active.find((s) => !done.has(s.id));
+      const where = firstOpen
+        ? schedWord('now', ctx.lang(), { n: active.indexOf(firstOpen) + 1 })
+        : schedWord('allDone', ctx.lang());
+      ctx.onSummary(`${routineLabel(routine, ctx.lang())} — ${where}`);
+    }
     return h('div', { class: `sched-wrap read-${state.prefs.reading}` },
       routineTabs(routine),
       h('div', { class: 'sched-top' },
@@ -352,12 +374,16 @@ export function scheduleView(ctx) {
     const annulled = Boolean(step.annulled);
     const isDone = Boolean(log) && !annulled;
     const toggle = () => { if (!isDone) check(step); else if (ctx.isParent()) uncheck(step); };
+    // I5 : frise verticale — le point, les mots « Fait » / « Après » et la pastille MAINTENANT.
+    const sub = isDone ? schedWord('done', ctx.lang()) : (isCurrent ? null : schedWord('after', ctx.lang()));
     return h('div', { class: `sched-row${isDone ? ' done' : ''}${annulled ? ' annulled' : ''}${isCurrent ? ' current' : ''}${step.surprise || step.replacedToday ? ' surprise' : ''}`, dataset: { step: step.id } },
       h('button', { type: 'button', class: 'sched-step', onclick: () => openStep(step) }, stepVisual(step), stepLabel(step, ctx.lang()),
+        sub ? h('small', { class: 'sched-sub' }, sub) : null,
         step.surprise ? h('span', { class: 'chip-surprise' }, L('chipChange')) : null,
         step.replacedToday ? h('span', { class: 'chip-surprise' }, L('insteadOf', { text: step.origFr })) : null,
         annulled ? h('span', { class: 'chip-annulled' }, L('annulled')) : null,
         step.sub ? h('span', { class: 'sub-hint' }, L('smallSteps')) : null),
+      isCurrent ? h('span', { class: 'now-pill' }, L('now')) : null,
       annulled && ctx.isParent() ? h('div', { class: 'row step-parent-actions' }, btn(L('restoreStep'), () => restoreStep(step), 'ghost tiny')) : null,
       !annulled && ctx.isParent() && !step.surprise ? h('div', { class: 'row step-parent-actions' },
         btn(L('replace'), () => replaceStepDialog(step), 'ghost tiny'),

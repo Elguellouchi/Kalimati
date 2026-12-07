@@ -76,14 +76,17 @@ export function addStar() {
 }
 
 // Barre des 5 étoiles (en haut des jeux).
+// Lot I (I5, maquettes E05 et E08) : cinq pastilles rondes et un mot doux, sans cadre lourd.
+const STAR_NOTE = { fr: 'bien joué !', en: 'well done!', dr: 'مبروك!', ar: 'أحسنت!' };
 let rewardsLang = 'fr';
 export function starBar(lang = 'fr') {
   rewardsLang = lang;
-  const slots = Array.from({ length: GOAL }, () => h('span', { class: 'kid-star', 'aria-hidden': 'true' }, '⭐'));
+  const slots = Array.from({ length: GOAL }, () => h('span', { class: 'kid-star', 'aria-hidden': 'true' }, '★'));
   const count = h('span', { class: 'sr-only' });
+  const note = h('span', { class: 'star-note' });
   const garden = h('button', { type: 'button', class: 'garden-btn', onclick: () => openGarden(), 'aria-label': 'Mon jardin de récompenses' },
     h('span', { class: 'garden-ico' }, '🌷'), h('span', { class: 'garden-num' }, ''));
-  const bar = h('div', { class: 'star-bar', role: 'status' }, h('div', { class: 'kid-stars' }, slots), count, garden);
+  const bar = h('div', { class: 'star-bar', role: 'status' }, h('div', { class: 'kid-stars' }, slots), note, count, garden);
   let shown = -1;
   const paint = () => {
     const { stars, stickers } = load();
@@ -92,6 +95,7 @@ export function starBar(lang = 'fr') {
       if (i === stars - 1 && stars > shown && shown >= 0) { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
     });
     shown = stars;
+    note.textContent = stars > 0 ? (STAR_NOTE[lang] || STAR_NOTE.fr) : '';
     count.textContent = tx('starsOfFive', lang, { n: stars, s: stars > 1 && !['dr', 'ar'].includes(lang) ? 's' : '' });
     garden.querySelector('.garden-num').textContent = String(stickers.length);
   };
