@@ -78,6 +78,15 @@ async function copyText(text) {
   }
 }
 
+// v10.75 (lot design E) : le cabinet garde une structure stable pendant la lecture locale des fiches.
+function cabinetSkeleton() {
+  return h('div', { class: 'sk-stack', 'aria-busy': 'true', 'aria-label': 'Chargement du cabinet' },
+    h('div', { class: 'sk-kpis' }, ...Array.from({ length: 4 }, () => h('div', { class: 'sk-card sk-pulse' },
+      h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' })))),
+    h('div', { class: 'sk-card sk-pulse sk-card-tall' },
+      h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' }), h('span', { class: 'sk-line sk-line-half' })));
+}
+
 export function cabinetScreen({ parent = false } = {}) {
   const root = h('div', { class: 'screen cabinet' });
   if (!parent) {
@@ -94,6 +103,9 @@ export function cabinetScreen({ parent = false } = {}) {
   let newFormOpen = false;
   let showAllGoals = false;
   let sharedStatus = '';
+  // v10.75 (lot design E) : recherche et tri restent locaux, sur les dossiers déjà chargés.
+  let hubQuery = '';
+  let hubSort = 'recent';
   // Lot Pro : état local de l'Espace Pro Cloud. Aucune requête au chargement de l'écran.
   const pro = { session: null, email: '', children: [], message: '', busy: false, loadedOnce: false };
   // Contexte transmis aux vues pro (pro-cabinet.js) : elles ne connaissent pas ce module.
@@ -132,7 +144,7 @@ export function cabinetScreen({ parent = false } = {}) {
 
   function draw() {
     if (!loaded) {
-      root.replaceChildren(h('p', { class: 'note' }, loadError || 'Chargement du cabinet…'));
+      root.replaceChildren(loadError ? h('p', { class: 'note' }, loadError) : cabinetSkeleton());
       return;
     }
     if (view.name === 'patient') {
@@ -149,11 +161,54 @@ export function cabinetScreen({ parent = false } = {}) {
   // ---------- Accueil du cabinet ----------
   function hubView() {
     const values = collectiveKpis(patients);
-    const sorted = [...patients].sort((a, b) => {
-      const dayA = latestOf(a)?.day || '';
-      const dayB = latestOf(b)?.day || '';
-      return dayB.localeCompare(dayA) || a.label.localeCompare(b.label);
+    // v10.75 (lot design E) : recherche et tri sur les dossiers déjà en mémoire, sans nouvelle requête.
+    const hubRows = () => {
+      const query = hubQuery.trim().toLowerCase();
+      const decorated = patients.map((record) => {
+        const latest = latestOf(record);
+        const previous = previousOf(record);
+        const summary = summaryOf(latest);
+        return { record, latest, summary, weather: weatherOf(summary, previous?.autonomy ?? null) };
+      }).filter((row) => !query
+        || row.record.code.toLowerCase().includes(query)
+        || row.record.label.toLowerCase().includes(query));
+      return decorated.sort((a, b) => {
+        if (hubSort === 'code') return a.record.code.localeCompare(b.record.code);
+        if (hubSort === 'name') return a.record.label.localeCompare(b.record.label);
+        if (hubSort === 'review') {
+          return (b.summary.daysSince ?? 9999) - (a.summary.daysSince ?? 9999)
+            || a.record.code.localeCompare(b.record.code);
+        }
+        return (b.latest?.day || '').localeCompare(a.latest?.day || '')
+          || a.record.label.localeCompare(b.record.label);
+      });
+    };
+    const listBox = h('div', { class: 'cab-grid' });
+    const countNote = h('p', { class: 'note cab-search-count' });
+    const paintList = () => {
+      const rows = hubRows();
+      countNote.textContent = `${rows.length} dossier${rows.length > 1 ? 's' : ''} affiché${rows.length > 1 ? 's' : ''} sur ${patients.length}.`;
+      listBox.replaceChildren(...(rows.length
+        ? rows.map((row) => patientCard(row.record))
+        : [h('p', { class: 'note cab-search-empty' }, 'Aucun dossier ne correspond à cette recherche.')]));
+    };
+    const search = h('input', {
+      type: 'search', class: 'cab-search', autocomplete: 'off', spellcheck: 'false',
+      placeholder: 'Chercher un code ou un surnom…', 'aria-label': 'Chercher un dossier du cabinet',
     });
+    let searchTimer = 0;
+    search.oninput = () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { hubQuery = search.value; paintList(); }, 120);
+    };
+    const sort = h('select', { 'aria-label': 'Trier les dossiers' },
+      h('option', { value: 'recent' }, 'Dernière fiche'),
+      h('option', { value: 'review' }, 'À revoir d’abord'),
+      h('option', { value: 'code' }, 'Code du dossier'),
+      h('option', { value: 'name' }, 'Surnom local'));
+    sort.value = hubSort;
+    sort.onchange = () => { hubSort = sort.value; paintList(); };
+    paintList();
     return [
       h('div', { class: 'cab-hero' },
         h('h1', {}, '🩺 Cabinet du thérapeute'),
@@ -171,7 +226,10 @@ export function cabinetScreen({ parent = false } = {}) {
         kpi('🌟', values.autonomy === null ? '—' : `${values.autonomy}%`, 'autonomie moyenne'),
         kpi('🎯', values.goalsDone, 'objectifs atteints')),
       sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
-      patients.length ? h('div', { class: 'cab-grid' }, sorted.map(patientCard)) : emptyStart(),
+      patients.length ? h('section', { class: 'card-box cab-tools' },
+        h('div', { class: 'cab-tools-row' }, search, h('label', { class: 'cab-sort' }, h('span', {}, 'Trier'), sort)),
+        countNote,
+        listBox) : emptyStart(),
       patients.length ? h('details', { class: 'card-box cab-heat-box' },
         h('summary', {}, '🌡️ Chaleur des sections (moyenne du cabinet)'),
         h('p', { class: 'note' }, 'Chaque ligne regroupe les objectifs ABLLS-R de la section. Les fiches les plus récentes de chaque enfant sont utilisées.'),
@@ -370,7 +428,7 @@ export function cabinetScreen({ parent = false } = {}) {
           h('div', { class: 'row' },
           btn('🧾 Export CSV', () => exportCsv(record), 'ghost tiny'),
           btn('🖨️ Fiche patient', () => printReport([record], record.code), 'ghost tiny'))),
-        h('div', { class: 'cab-id' },
+        h('div', { class: 'cab-id cab-id-sticky' },
           h('span', { class: 'cab-avatar big', style: { background: toneFor(record.code) }, 'aria-hidden': 'true' }, record.emoji),
           h('div', {}, h('h2', {}, record.label), h('small', {}, `Code ${record.code} · fiche du ${shortDay(latest.day)} · tranche d’âge ${latest.ageBand || 'non renseignée'}`)))),
       sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
@@ -631,9 +689,9 @@ export function cabinetScreen({ parent = false } = {}) {
     document.querySelectorAll('.print-area.cabinet-print').forEach((node) => node.remove());
 
     const collectiveTable = h('table', {},
-      h('thead', {}, h('tr', {}, h('th', {}, 'Patient'), h('th', {}, 'Code'), h('th', {}, 'Fiche'), h('th', {}, 'Autonomie'), h('th', {}, 'Objectifs atteints'), h('th', {}, 'École / AVS'), h('th', {}, 'Routines seule'))),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Dossier'), h('th', {}, 'Fiche'), h('th', {}, 'Autonomie'), h('th', {}, 'Objectifs atteints'), h('th', {}, 'École / AVS'), h('th', {}, 'Routines seule'))),
       h('tbody', {}, avsRows(records).map((row) => h('tr', {},
-        h('td', {}, row.label),
+        // v10.75 (lot design E) : l'impression ne porte que le code pseudonymisé, jamais le surnom local.
         h('td', {}, row.code),
         h('td', {}, row.summary.lastDay || '—'),
         h('td', {}, row.summary.autonomy === null ? '—' : `${row.summary.autonomy} %`),
@@ -661,7 +719,7 @@ export function cabinetScreen({ parent = false } = {}) {
 
     const area = h('div', { class: 'print-area cabinet-print' },
       h('div', { class: 'print-sheet' },
-        h('h1', {}, single ? `Fiche de suivi · ${single.label}` : `Bilan collectif du cabinet · ${dayKey()}`),
+        h('h1', {}, single ? `Fiche de suivi · ${single.code}` : `Bilan collectif du cabinet · ${dayKey()}`),
         single ? null : h('p', {}, `${records.length} patient(s) · moyenne d’autonomie ${collectiveKpis(records).autonomy ?? '—'} % · objectifs atteints ${collectiveKpis(records).goalsDone}`),
         single ? patientSheet : collectiveTable,
         h('p', { class: 'print-note' }, 'Rapport créé sur l’appareil avec Kalimati. Données pseudonymisées, rien n’a été envoyé sur internet.')));
@@ -672,6 +730,6 @@ export function cabinetScreen({ parent = false } = {}) {
   }
 
   reload().catch((err) => { loadError = `⚠️ Le cabinet n’a pas pu s’ouvrir (${String(err?.message || err).slice(0, 80)}).`; draw(); });
-  root.append(h('p', { class: 'note' }, 'Chargement du cabinet…'));
+  root.append(cabinetSkeleton());
   return root;
 }

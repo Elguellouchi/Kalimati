@@ -109,6 +109,7 @@ function weeklyTrendChart(all) {
     return { day: d, label: d.slice(8) + '/' + d.slice(5, 7), total: list.length, plus, prompt, rate };
   });
   const maxTotal = Math.max(5, ...byDay.map((x) => x.total));
+  const hasData = byDay.some((x) => x.total > 0);
   const w = 520; const hgt = 170; const padL = 32; const padB = 28; const padT = 18;
   const chartH = hgt - padB - padT;
   const colW = (w - padL - 16) / 7;
@@ -119,10 +120,12 @@ function weeklyTrendChart(all) {
     const hPrompt = Math.round((d.prompt / maxTotal) * chartH);
     const yPlus = padT + chartH - hPlus;
     const yPrompt = yPlus - hPrompt;
+    const value = d.total ? `${d.total} essai${d.total > 1 ? 's' : ''} · ${d.rate} % d’autonomie` : 'aucun essai';
     return `<g>
+      <title>${d.label} : ${value}</title>
       <rect x="${x}" y="${yPrompt}" width="${bw}" height="${hPrompt}" rx="4" fill="#FFB74D"/>
       <rect x="${x}" y="${yPlus}" width="${bw}" height="${hPlus}" rx="4" fill="#2E7D32"/>
-      ${d.total ? `<text x="${x + bw / 2}" y="${Math.max(12, yPrompt - 4)}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${d.rate}%</text>` : ''}
+      ${d.total ? `<text x="${x + bw / 2}" y="${Math.max(12, yPrompt - 4)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${d.total} · ${d.rate}%</text>` : ''}
       <text x="${x + bw / 2}" y="${hgt - 8}" text-anchor="middle" font-size="12" fill="currentColor">${d.label}</text>
     </g>`;
   }).join('');
@@ -133,8 +136,11 @@ function weeklyTrendChart(all) {
     </svg>`));
   return h('section', { class: 'card-box' },
     h('h3', {}, '📈 Évolution sur 7 jours (essais & autonomie)'),
-    svg,
-    h('p', { class: 'note' }, '🟩 Essais réussis seule (✅) · 🟧 Essais avec guidance (👉) · Pourcentage = taux d’autonomie du jour.'));
+    hasData ? h('p', { class: 'chart-max' }, `Maximum : ${maxTotal} essai${maxTotal > 1 ? 's' : ''} sur un jour.`) : null,
+    hasData
+      ? svg
+      : h('div', { class: 'chart-empty' }, h('span', { 'aria-hidden': 'true' }, '🌱'), h('p', {}, 'Aucun essai noté sur les 7 derniers jours.'), h('p', { class: 'note' }, 'Les barres apparaîtront dès le premier essai.')),
+    h('p', { class: 'note' }, '🟩 Essais réussis seule (✅) · 🟧 Essais avec guidance (👉) · Le nombre au-dessus de la barre indique les essais du jour et le taux d’autonomie.'));
 }
 
 function voiceSettingsBox() {
@@ -318,14 +324,16 @@ function amazighVoicePacksBox() {
   return wrap;
 }
 
-function kpiBlock(title, goals, results, today = null, lang = 'fr') {
+function kpiBlock(title, goals, results, today = null, lang = 'fr', period = '') {
   const done = goals.filter((g) => results.get(g.id).status === 'done').length;
   const started = goals.filter((g) => results.get(g.id).status === 'progress').length;
   const meanLevel = Math.round(goals.reduce((sum, g) => sum + levelOf(g.id).currentLevel, 0) / goals.length);
   return h('section', { class: 'card-box kpi-block' }, h('h3', {}, title),
+    period ? h('p', { class: 'kpi-period' }, period) : null,
     h('div', { class: 'kpis' },
       h('div', { class: 'kpi' }, h('strong', {}, `${formatNumber(done, lang)}/${formatNumber(goals.length, lang)}`), h('span', {}, 'objectifs atteints')),
-      h('div', { class: 'kpi' }, h('strong', {}, formatNumber(started, lang)), h('span', {}, 'en cours')),
+      // v10.75 (lot design E) : le nombre « en cours » garde son dénominateur, pour ne pas laisser croire à un total.
+      h('div', { class: 'kpi' }, h('strong', {}, `${formatNumber(started, lang)}/${formatNumber(goals.length, lang)}`), h('span', {}, 'en cours')),
       today === null
         ? h('div', { class: 'kpi' }, h('strong', {}, formatNumber(meanLevel, lang)), h('span', {}, 'niveau moyen / 1000'))
         : h('div', { class: 'kpi' }, h('strong', {}, formatNumber(today, lang)), h('span', {}, 'essais aujourd’hui'))),
@@ -411,8 +419,18 @@ function storageProtectionBox() {
   return h('section', { class: 'card-box' }, h('h3', {}, '🔒 Protection du stockage'), line, help, checkBtn);
 }
 
+// v10.75 (lot design E) : squelette stable pendant le calcul des objectifs.
+// Il reprend la forme des blocs à venir, pour éviter un écran vide ou un spinner qui décale la page.
+function progressSkeleton() {
+  return h('div', { class: 'sk-stack', 'aria-busy': 'true', 'aria-label': 'Chargement des progrès' },
+    h('div', { class: 'sk-kpis' }, ...Array.from({ length: 3 }, () => h('div', { class: 'sk-card sk-pulse' },
+      h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' })))),
+    h('div', { class: 'sk-card sk-pulse sk-card-tall' },
+      h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' }), h('span', { class: 'sk-line sk-line-half' })));
+}
+
 export function dashboardScreen(nav) {
-  const body = h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Calcul en cours…'));
+  const body = h('div', { class: 'stack' }, progressSkeleton());
   const self = () => dashboardScreen(nav);
   const lang = nav?.state?.lang || 'fr';
   const locale = localeFor(lang);
@@ -431,8 +449,8 @@ export function dashboardScreen(nav) {
     ]);
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
-      evaluated && safePart('Objectifs PEI', () => kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', GOALS.filter((g) => g.phase !== 'next'), results, today, lang)),
-      evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang)),
+      evaluated && safePart('Objectifs PEI', () => kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', GOALS.filter((g) => g.phase !== 'next'), results, today, lang, 'Trimestre en cours · essais du jour')),
+      evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang, 'Depuis le début du suivi · niveau actuel')),
       safePart('Réglages parent', () => parentBetaSettingsBox({ onRefresh: () => nav.openScreen(self) })),
       safePart('Lexique', () => lexiqueScreen(nav, self)),
       safePart('Protection du stockage', () => storageProtectionBox()),
@@ -443,6 +461,9 @@ export function dashboardScreen(nav) {
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
       // v10.6 (F18) : impression locale du bilan pour l'orthophoniste.
       evaluated && h('div', { class: 'row' }, btn(iconLabel('printer', 'Imprimer le bilan PEI & ATEC (orthophoniste)'), () => printPeiReport(results, atecHistory, orthoLogs, abcLogs), 'ghost')),
+      // v10.75 (lot design E) : une légende toujours visible, avec une icône et un mot (jamais la couleur seule).
+      evaluated ? h('p', { class: 'status-legend' },
+        h('span', {}, '✅ Atteint'), h('span', {}, '🔄 En cours'), h('span', {}, '○ À commencer')) : null,
       // v10.6 (F14) : les 23 sections sont repliées ; on ouvre seulement celle qu'on veut.
       ...(evaluated ? SECTIONS.map((s) => safePart(`Section ${s.id}`, () => {
         const sectionGoals = goalsOf(s.id);
@@ -512,5 +533,8 @@ export function dashboardScreen(nav) {
   })().catch((err) => {
     body.replaceChildren(h('p', { class: 'note' }, `⚠️ La page Progrès n’a pas pu s’afficher (${String(err?.message || err).slice(0, 80)}). Rouvrez Kalimati.`));
   });
-  return h('div', { class: 'screen' }, h('h2', {}, '📊 Progrès PEI & Réglages Adultes'), body);
+  return h('div', { class: 'screen' },
+    h('h2', {}, '📊 Progrès PEI & Réglages Adultes'),
+    h('p', { class: 'screen-sub' }, 'Période : essais du jour, courbe sur 7 jours, objectifs depuis le début du suivi.'),
+    body);
 }

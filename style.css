@@ -966,6 +966,25 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 /* v7 (Aegon) : Graphique 7 jours, Tableau d'attente / respiration apaisante & améliorations CAA */
 .trend-chart { width: 100%; overflow-x: auto; padding: 4px 0; }
 .trend-chart svg { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; color: var(--text); }
+/* v10.75 (lot design E) : période lisible, légende d'état et graphique étiqueté. */
+.screen-sub, .kpi-period { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.screen-sub { margin: -4px 0 10px; }
+.kpi-period { margin: -4px 0 8px; }
+.status-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 4px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 13px; }
+.chart-max { margin: 0 0 4px; color: var(--muted); font-size: 12px; }
+.chart-empty { text-align: center; padding: 18px 10px; color: var(--muted); }
+.chart-empty span { font-size: 30px; }
+.chart-empty p { margin: 6px 0 0; }
+.sk-stack { display: flex; flex-direction: column; gap: 10px; }
+.sk-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sk-card { display: flex; flex-direction: column; gap: 8px; min-height: 84px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.sk-card-tall { min-height: 150px; }
+.sk-line { display: block; height: 10px; border-radius: 999px; background: var(--soft); }
+.sk-line-short { width: 42%; height: 14px; }
+.sk-line-half { width: 64%; }
+.sk-pulse { animation: sk-pulse 1.4s ease-in-out infinite; }
+@keyframes sk-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sk-pulse { animation: none; opacity: .8; } }
 .wait-board { gap: 14px; }
 .breath-box { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; background: var(--soft); }
 .breath-circle { width: 110px; height: 110px; border-radius: 50%; background: #4FC3B8; color: #fff; font-size: 46px; display: grid; place-items: center; animation: calm-breath 6s ease-in-out infinite; box-shadow: 0 0 0 12px rgba(79, 195, 184, 0.2); }
@@ -2071,6 +2090,14 @@ body.uppercase .phrase-card {
 .cab-code-big { font-family: ui-monospace, monospace; font-size: clamp(22px, 6vw, 30px); letter-spacing: .18em; font-weight: 800; background: var(--soft); color: var(--brand); border-radius: 14px; padding: 10px 16px; }
 .cab-id { display: flex; align-items: center; gap: 12px; }
 .cab-id small { color: var(--muted); }
+/* v10.75 (lot design E) : l'identité du dossier reste visible pendant le défilement de la fiche. */
+.cab-id-sticky { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 8px 0; box-shadow: 0 8px 14px -12px rgb(0 0 0 / .45); }
+.cab-tools-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cab-search { flex: 1 1 220px; min-height: 44px; }
+.cab-sort { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.cab-sort select { min-height: 44px; }
+.cab-search-count { margin: 6px 0; }
+.cab-search-empty { margin: 4px 0; }
 .cab-head { display: flex; flex-direction: column; gap: 6px; }
 .cab-head h2 { margin: 0; }
 .cab-code-row { display: flex; gap: 8px; align-items: flex-end; }
@@ -2110,8 +2137,11 @@ body.uppercase .phrase-card {
 .cabinet-print h1 { font-size: 20px; }
 .cabinet-print table { width: 100%; border-collapse: collapse; margin: 8px 0; }
 .cabinet-print th, .cabinet-print td { border: 1px solid #999; padding: 4px 6px; font-size: 12px; text-align: start; }
+@media print {
+  .cab-id-sticky { position: static; box-shadow: none; }
+}
 @media (max-width: 520px) {
-  .cab-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cab-kpis, .sk-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cab-heat-row { grid-template-columns: 1fr auto; }
   .cab-heat-bar { grid-column: 1 / -1; }
   .cab-bar-row { grid-template-columns: 1fr auto; }
