@@ -670,12 +670,21 @@ async function init() {
 
 init().then(() => { document.documentElement.dataset.kalimatiStarted = '1'; document.getElementById('boot-help')?.remove(); }).catch((error) => {
   document.documentElement.dataset.kalimatiStarted = '1'; // le message d'erreur ci-dessous remplace le filet de démarrage
-  const message = document.createElement('p');
-  message.className = 'fatal';
-  message.textContent = `L'application n'a pas pu démarrer : ${String(error.message || error)}`;
+  document.documentElement.classList.remove('theme-pending');
+  document.getElementById('boot-help')?.remove();
+  logDiagnostic(LOG_TYPES.JS_RUNTIME, 'app_init_failed', { module: 'app.js:init', sev: 'error' });
+  // Lot F (v10.76) : l'écran fatal reste DANS la coque (fond, carte, bouton), jamais une page nue.
+  // Les commandes mortes sont masquées par la classe is-fatal ; aucune donnée n'est effacée.
+  document.body.classList.add('is-fatal');
   // v10.5.3 : un bouton pour réessayer, au lieu d'un écran sans issue.
-  const retry = document.createElement('button');
-  retry.type = 'button'; retry.className = 'btn primary'; retry.textContent = '🔄 Réessayer';
-  retry.onclick = () => window.location.reload();
-  document.body.replaceChildren(message, retry);
+  const retry = btn('🔄 Réessayer', () => window.location.reload(), 'primary');
+  retry.id = 'fatal-retry';
+  const panel = h('div', { class: 'fatal-screen', role: 'alert' },
+    h('span', { class: 'fatal-emoji', 'aria-hidden': 'true' }, '🌿'),
+    h('h2', {}, 'Kalimati n’a pas pu s’ouvrir'),
+    h('p', {}, 'Ce n’est pas grave : vos cartes et vos photos restent dans le téléphone.'),
+    h('p', { class: 'note' }, 'Touchez « Réessayer ». Si cela revient, fermez complètement l’application puis rouvrez-la.'),
+    retry);
+  const view = document.getElementById('view');
+  if (view) view.replaceChildren(panel); else document.body.append(panel);
 });

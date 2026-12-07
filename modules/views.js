@@ -328,6 +328,14 @@ export function createViews(app) {
       add.style.gridColumn = String(slot.gridCol);
       grid.append(add);
     }
+    // Lot F (v10.76) : jamais une grille vide devant l'enfant (maquette X04). Un adulte peut
+    // ajouter des cartes ou en recevoir d'une autre famille, sans rouge ni alerte.
+    if (!state.parent && !placeView && !boardCards.some(visibleFor)) {
+      grid.append(h('div', { class: 'grid-empty', role: 'status' },
+        h('span', { class: 'grid-empty-emoji', 'aria-hidden': 'true' }, '🧺'),
+        h('p', { class: 'grid-empty-title' }, 'Pas encore d’images ici'),
+        h('p', { class: 'note' }, 'Un adulte peut ajouter des cartes depuis le mode parent, ou en recevoir d’une autre famille.')));
+    }
     const personalise = state.parent && ['emotions', 'personnes'].includes(state.cat)
       ? h('button', { type: 'button', class: 'btn primary wide photo-cta', onclick: () => { state.space = 'emotions'; renderSpaces(); nav.openGallery(); } },
         state.cat === 'emotions' ? `📸 Personnaliser les émotions avec les vraies photos d’${firstName()}, de sa sœur, de Papa et Maman` : '📸 Mettre les vraies photos de la famille')

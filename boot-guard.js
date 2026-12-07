@@ -3,6 +3,8 @@
 (function () {
   function showHelp(reason) {
     if (document.documentElement.hasAttribute('data-kalimati-started') || document.getElementById('boot-help')) return;
+    // Lot F (v10.76) : le voile de theme ne doit pas cacher ce filet de securite.
+    document.documentElement.classList.remove('theme-pending');
     var box = document.createElement('div');
     box.id = 'boot-help';
     box.setAttribute('role', 'alert');

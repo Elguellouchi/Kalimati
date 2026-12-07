@@ -51,7 +51,10 @@ export function getFallbackCards() {
 }
 
 // Bandeau discret du mode parent. Renvoie null en mode enfant ou hors mode secours.
+// Lot F (v10.76) : même message, avec un bouton « Réessayer » qui recharge l'application.
 export function fallbackBannerElement({ parent = false } = {}) {
   if (!fallbackActive || !parent) return null;
-  return h('p', { class: 'note fallback-banner', id: 'fallback-banner', role: 'status' }, FALLBACK_BANNER_TEXT);
+  return h('div', { class: 'note fallback-banner', id: 'fallback-banner', role: 'status' },
+    h('span', {}, FALLBACK_BANNER_TEXT),
+    h('button', { type: 'button', class: 'btn ghost tiny', onclick: () => window.location.reload() }, '🔄 Réessayer'));
 }

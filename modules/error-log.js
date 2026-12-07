@@ -424,7 +424,7 @@ export function errorLogSettingsBox({ onDeliverFile } = {}) {
     const report = buildPreImprovementReport();
     const t = report.totals;
 
-    const statusNote = h('p', { class: 'note' },
+    const statusNote = h('p', { class: 'note', role: 'status', 'aria-live': 'polite' },
       'Ce journal 100 % local et anonyme (zéro prénom, zéro voix, zéro phrase) recense les blocages techniques et les cartes restées muettes. Il est obligatoirement traité en amont de chaque mise à jour.');
 
     const { copyBtn, exportBtn } = actionButtons(statusNote);

@@ -21,10 +21,21 @@
   if (needsDetection) document.documentElement.classList.add('theme-pending');
   if (storage && storage.isTrial()) document.documentElement.classList.add('trial');
 
+  // Lot F (v10.76) : le voile « theme-pending » ne doit jamais rester sur l'écran.
+  // Si la detection IndexedDB traine ou echoue (Safari iPhone endormi), on affiche la coque
+  // avec le theme « scolaire » au bout de 1,5 s ; le theme definitif s'appliquera ensuite.
+  function revealShell() {
+    document.documentElement.classList.remove('theme-pending');
+  }
+  var revealTimer = setTimeout(revealShell, 1500);
+
   function finish(value, installed) {
     apply(value);
-    storage.setItem('kalimati-theme', value);
-    document.documentElement.classList.remove('theme-pending');
+    // On retire le voile AVANT d'ecrire le reglage : un stockage plein ne doit pas
+    // laisser l'ecran cache.
+    clearTimeout(revealTimer);
+    revealShell();
+    try { storage.setItem('kalimati-theme', value); } catch (e) { /* stockage indisponible : le theme reste appliqué */ }
     return { theme: value, installed, savedTheme: validSaved ? saved : null };
   }
 

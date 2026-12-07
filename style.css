@@ -622,6 +622,61 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 .hint-muted { color: var(--muted); font-size: 12px; margin: 0; }
 .fatal { padding: 24px; font-size: 18px; }
 
+/* Lot F (v10.76) — états transverses cohérents : écran fatal dans la coque, grille vide, mode secours.
+   Aucun rouge, aucune alerte en mode enfant : le ton reste calme et rassurant. */
+.fatal-screen {
+  max-width: 520px;
+  margin: 8vh auto;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+}
+.fatal-screen .fatal-emoji { font-size: 46px; line-height: 1; }
+.fatal-screen h2 { margin: 0; }
+.fatal-screen .note { max-width: 38ch; }
+.fatal-screen .btn { margin-top: 6px; }
+body.is-fatal .top,
+body.is-fatal #parent-bar,
+body.is-fatal #spaces,
+body.is-fatal #reminder,
+body.is-fatal #morph-slot { display: none; }
+
+.grid-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 18px;
+  text-align: center;
+  background: var(--surface);
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+}
+.grid-empty-emoji { font-size: 42px; line-height: 1; }
+.grid-empty-title { margin: 0; font-size: 18px; font-weight: 800; }
+.grid-empty .note { max-width: 42ch; }
+
+.fallback-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 8px 10px;
+  color: var(--amber-ink);
+  background: var(--amber-fill);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
 @media (max-width: 480px) {
   .strip { min-height: 72px; }
   .strip-btn { width: 44px; height: 44px; font-size: 18px; }
