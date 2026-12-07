@@ -243,3 +243,159 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
 @media (prefers-reduced-motion: reduce) {
   body #parent-bar .hub-chevron { transition: none; }
 }
+
+/* ==========================================================================
+   P08 · Progrès — vue d’ensemble
+   En-tête « Progrès de <prénom> », onglets d’ancrage, quatre indicateurs.
+   Les calculs ne changent pas : seuls la forme et l’ordre changent.
+   ========================================================================== */
+
+.progress-screen .pg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.progress-screen .pg-head-text { min-width: 0; }
+
+.progress-screen .pg-head h2 {
+  margin: 0;
+  font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.progress-screen .pg-sub {
+  margin: 3px 0 0;
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.progress-screen .pg-round {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.progress-screen .pg-round svg { width: 18px; height: 18px; }
+
+.progress-screen .pg-round:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.progress-screen .pg-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.progress-screen .pg-tabs::-webkit-scrollbar { display: none; }
+
+.progress-screen .pg-tab {
+  flex: none;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.progress-screen .pg-tab.on {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+.progress-screen .pg-tab:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: -3px;
+}
+
+/* Les deux blocs PEI / ABLLS-R gardent leurs nombres et leur dénominateur,
+   mais passent au second plan derrière les quatre indicateurs. */
+.progress-screen .kpi-block h3 { font-size: 15px; }
+.progress-screen .kpi-block .kpi-period { font-size: 12px; }
+.progress-screen .kpi-block .kpis .kpi strong { font-size: 19px; }
+.progress-screen .kpi-block .progress-bar.big { height: 8px; background: var(--surface-low); }
+.progress-screen .chart-period { margin-top: 4px; }
+
+/* La carte de la courbe reste compacte, comme la maquette : titre court et notes discrètes. */
+.progress-screen .trend-card h3 { font-size: 15px; line-height: 1.25; }
+.progress-screen .trend-card .chart-max { font-size: 12px; }
+.progress-screen .trend-card .chart-empty { padding: 12px 8px; }
+.progress-screen .trend-card .chart-empty span { font-size: 26px; line-height: 1; }
+.progress-screen .trend-card .note { font-size: 12.5px; line-height: 1.45; }
+
+.progress-screen .pg-kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.progress-screen .pg-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.progress-screen .pg-k-label {
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.progress-screen .pg-k-value {
+  font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.progress-screen .pg-k-sub {
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.progress-screen .pg-kpi.good .pg-k-value { color: var(--brand); }
+.progress-screen .pg-kpi.due .pg-k-value { color: var(--amber-ink); }
+
+/* Les ancres des onglets s’arrêtent sous la barre collante. */
+.progress-screen .pg-anchor { scroll-margin-top: 72px; }
+
+/* Petit écran : les quatre indicateurs gardent deux colonnes lisibles. */
+@media (max-width: 380px) {
+  .progress-screen .pg-k-value { font-size: 22px; }
+  .progress-screen .pg-tab { padding: 8px; font-size: 12px; }
+}
+
