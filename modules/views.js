@@ -17,6 +17,7 @@ import { tipOfDay } from './caregiver-tips.js';
 import { clinicT } from './clinic-i18n.js';
 import { friendCompanionBanner } from './friends.js';
 import { moveCard, nextFreeSlot } from './grid-layout.js';
+import { formatNumber } from './intl-format.js';
 import { LANGS, categoryName, isAmazighLang, langInfo, ui } from './languages.js';
 import { allCategories, cardPassesReviewFilter } from './lexique-rules.js';
 import { createHomeViews } from './views-home.js';
@@ -290,7 +291,7 @@ export function createViews(app) {
     const boardHead = h('div', { class: 'talk-board-head' },
       h('span', { class: 'talk-board-emoji', 'aria-hidden': 'true' }, activeCategory.emoji || CATEGORY_EMOJI[state.cat] || '💬'),
       h('h2', { class: 'talk-board-title' }, categoryName(activeCategory, state.lang)),
-      h('span', { class: 'talk-board-count' }, `${boardCards.filter(visibleFor).length}`));
+      h('span', { class: 'talk-board-count' }, formatNumber(boardCards.filter(visibleFor).length, state.lang)));
     const grid = h('div', { class: `grid${exploring ? ' exploring' : ''}`, style: { '--cols': state.cols, '--cat-board': activeCategory.color, '--cat-soft': activeCategory.colorSoft || '#8A8175' } });
     grid.addEventListener('keydown', (event) => {
       const key = event.key;

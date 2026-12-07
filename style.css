@@ -62,6 +62,11 @@
   --radius-tile: 20px;
   --radius-strip: 24px;
   --gap: 10px;
+  /* Typographie (lot design G) : une seule famille par rôle, jamais de police distante. */
+  --font-child: "Nunito Sans", "Atkinson Hyperlegible Next", "Noto Sans Tifinagh", system-ui, sans-serif;
+  --font-adult: "Atkinson Hyperlegible Next", "Nunito Sans", "Noto Sans Tifinagh", system-ui, sans-serif;
+  --text-adult: 15px;
+  --leading-adult: 1.45;
   /* Ombres douces, jamais noires */
   --shadow-1: 0 1px 2px rgb(31 111 92 / .06), 0 1px 0 rgb(31 111 92 / .05);
   --shadow-2: 0 4px 10px rgb(31 111 92 / .08), 0 2px 0 rgb(31 111 92 / .06);
@@ -1881,8 +1886,13 @@ body.calm-mode .choice.choice-hint { transition-duration: .9s; }
 
 /* 1. Police : Atkinson Hyperlegible Next (b/d, p/q, I/l/1 distincts) en premier. */
 body {
-  font-family: "Atkinson Hyperlegible Next", "Nunito Sans", "Noto Sans Tifinagh", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-adult);
   line-height: 1.35;
+}
+/* Lot design G : la famille de l'enfant et des grands titres reste Nunito Sans.
+   Une seule famille par rôle, sans mélange au fil des écrans. */
+:is(.card .label, .strip-cards .card .label, .home-tile strong, .home-hello-text strong, .talk-board-title, .big-card strong) {
+  font-family: var(--font-child);
 }
 
 /* 2. Contrastes : on assombrit la couleur de catégorie sous le texte blanc. */
@@ -2420,6 +2430,41 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
 [dir="rtl"] .water i:nth-child(3) { left: auto; right: 74%; }
 [dir="rtl"] .keyring-hole { left: auto; right: 2mm; }
 [dir="rtl"] .plate .cutlery { transform: scaleX(-1); }
+
+/* ---------- Lot design G : finitions RTL, chiffres et typographie adulte ---------- */
+/* L'interlettrage latin casse la liaison cursive arabe : on l'annule sur tout libellé. */
+[dir="rtl"] :is(.label, .btn, .tab, .section-tile, .card .label, .talk-board-title, .home-tile strong, .goal-title) {
+  letter-spacing: 0;
+}
+/* Les six espaces gardent le même ordre physique dans les deux sens de lecture :
+   les cartes ne se déplacent jamais d'un changement de langue. Le texte reste RTL. */
+[dir="rtl"] #spaces { direction: ltr; }
+[dir="rtl"] #spaces > * { direction: rtl; }
+/* Chiffres alignés en colonnes et isolés du sens de lecture (12/20, 7 jours, 90 %). */
+:is(.talk-board-count, .count-badge, .kpi strong, .lexique-stat strong, .cab-kpis strong, .cab-search-count) {
+  font-variant-numeric: tabular-nums;
+}
+[dir="rtl"] :is(.talk-board-count, .count-badge, .kpi strong, .lexique-stat strong) {
+  unicode-bidi: isolate;
+}
+/* Textes d'aide adulte à 15 px et interligne 1,45 (écrans Progrès, cabinet, hub). */
+:is(.screen-sub, .kpi-period, .status-legend, .hub-help, .chart-empty, .cab-search-count, .cab-search-empty) {
+  font-size: var(--text-adult);
+  line-height: var(--leading-adult);
+}
+/* Thème contraste : les nouveaux états F restent lisibles sur fond noir, sans rouge.
+   L'ambre remplace le jaune pour une alerte douce et lisible. */
+:root[data-theme="contraste"] .fatal-screen,
+:root[data-theme="contraste"] .grid-empty {
+  background: #000 !important;
+  color: #FFF !important;
+  border-color: #FFF !important;
+}
+:root[data-theme="contraste"] .fallback-banner {
+  background: #3A2A00 !important;
+  color: #FFE600 !important;
+  border-color: #FFE600 !important;
+}
 
 
 /* ============ v10.23 : barre de mots rapides, langue jumelle, quadrillage des émotions ============ */
