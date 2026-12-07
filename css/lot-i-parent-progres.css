@@ -1,3 +1,245 @@
 /* css/lot-i-parent-progres.css — Lot I (v10.79) : feuille de la zone « parent-progres ».
    Écrite par l’agent de la zone, chargée après style.css et css/lot-i-coque.css.
    Elle ne contient que des règles visuelles : aucune donnée, aucun identifiant de test supprimé. */
+
+/* ==========================================================================
+   P02 · Réglages parent — hub de six sections
+   La barre garde tous ses identifiants ; seuls l’en-tête, les lignes et les
+   bandeaux changent de forme. Le prune et le pêche restent, aucun rouge.
+   ========================================================================== */
+
+/* Le hub respire : un peu plus haut que 45 % de l’écran, jamais plein écran. */
+body.parent .parent-bar.open {
+  max-height: min(70dvh, 680px);
+  padding-bottom: 12px;
+}
+
+/* En-tête : « Réglages parent » et le prénom réel, puis le retour à l’enfant. */
+body #parent-bar .hub-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 4px 4px;
+}
+
+body #parent-bar .hub-intro-text { min-width: 0; }
+
+body #parent-bar .hub-screen-title {
+  margin: 0;
+  font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+body #parent-bar .hub-screen-sub {
+  margin: 3px 0 0;
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+body #parent-bar .hub-back {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+body #parent-bar .hub-back svg { width: 18px; height: 18px; }
+
+body #parent-bar .hub-back:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Les six lignes : icône dans une tuile, titre, note, chevron. */
+body #parent-bar .hub-section {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+body #parent-bar .hub-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+body #parent-bar .hub-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-mid);
+  color: var(--text);
+  font-size: 0;
+}
+
+body #parent-bar .hub-icon svg { width: 18px; height: 18px; }
+
+body #parent-bar .hub-grow {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body #parent-bar .hub-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+body #parent-bar .hub-note {
+  margin: 0;
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: start;
+  color: var(--muted);
+}
+
+body #parent-bar .hub-note.late { color: var(--muted); font-weight: 700; }
+
+body #parent-bar .hub-chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: transform .2s;
+}
+
+body #parent-bar .hub-chevron svg { width: 18px; height: 18px; }
+
+body #parent-bar .hub-section[open] .hub-chevron { transform: rotate(180deg); }
+
+/* Le contenu repliable : des lignes pleine largeur, cibles de 44 px. */
+body #parent-bar .hub-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+
+body #parent-bar .hub-body > .btn,
+body #parent-bar .hub-body > label.btn {
+  flex: 1 1 100%;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-low);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+}
+
+body #parent-bar .hub-body > .btn.primary,
+body #parent-bar .hub-body > label.btn.primary {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 700;
+}
+
+body #parent-bar .hub-body > .seg { flex: 1 1 100%; }
+body #parent-bar .hub-body > .seg > button { flex: 1 1 0; min-height: 44px; }
+
+body #parent-bar .hub-body > .pb-hint,
+body #parent-bar .hub-body > .backup-panel,
+body #parent-bar .hub-help { flex: 1 1 100%; }
+
+body #parent-bar .backup-state-card { flex: 1 1 100%; }
+
+/* Bandeau pêche « Jamais sauvegardé » : un fait, une action, jamais une alerte. */
+body #parent-bar .hub-reminder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 2px 0;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: var(--peach-fill);
+  color: var(--peach-ink);
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+body #parent-bar .hub-reminder svg { width: 17px; height: 17px; flex: none; }
+
+body #parent-bar .hub-reminder-btn {
+  flex: none;
+  margin-inline-start: auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body #parent-bar .hub-reminder-btn:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Bandeau bleu ciel du bas : aucun compte, rien qui part tout seul. */
+body #parent-bar .hub-privacy {
+  display: flex;
+  width: 100%;
+  margin-top: 2px;
+  padding: 10px 12px;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 14px;
+  background: var(--info-fill);
+  color: var(--info-ink);
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margin-top: 1px; }
+
+/* Petit écran : les notes passent sous le titre sans casser la ligne. */
+@media (max-width: 380px) {
+  body #parent-bar .hub-head { gap: 10px; padding: 9px 10px; }
+  body #parent-bar .hub-screen-title { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body #parent-bar .hub-chevron { transition: none; }
+}
