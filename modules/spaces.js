@@ -9,7 +9,7 @@
 // Machine à états de navigation : home → section → exercise (retour = état précédent).
 import * as db from '../db.js';
 import { h, btn, skeleton } from './util.js';
-import { stopSpeaking } from '../speech.js';
+import { speak, stopSpeaking } from '../speech.js';
 import { clinicBar, firstName, sisterName, onTrial } from './aba.js';
 import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from './friends.js';
 import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
@@ -30,13 +30,105 @@ import { EXERCISES as QRT } from './ex-academic.js';
 import { EXERCISES as S } from './ex-writing.js';
 import { EXERCISES as UZ, mealTitle } from './ex-autonomy.js';
 import { ONLINE_EXERCISES as ONLINE_BASE } from './ex-online.js';
-import { levelHeader, onLevelChange, levelOf } from './levels.js';
+import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL } from './levels.js';
 import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
 import { tx, sectionLabel, goalTitle, routineText } from './section-i18n.js';
 import { cardWord } from './languages.js';
 import { isStudyMode } from './study-mode.js';
+import { appIcon } from './ui-icons.js';
+import { openCalm } from './calm.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+// === Lot I (exigence I5) : textes des écrans enfant ===
+// Le français suit la maquette « après ». L'anglais et l'arabe sont fournis.
+// Dans les autres langues, on retombe sur un texte déjà traduit quand la clé existe.
+const KID_COPY = {
+  fr: {
+    gamesTitle: 'Jeux', gamesSub: 'Choisis une activité avec {name}',
+    parcours: 'Mon parcours de voix', parcoursSub: 'Le ballon qui gonfle quand je parle',
+    seeTitle: 'Je regarde', seeSub: 'Reconnaître les objets de la maison',
+    imitateTitle: 'J’imite', imitateSub: 'Faire pareil',
+    talkTitle: 'Je parle', talkSub: 'Demander',
+    aloneTitle: 'Je fais seul', aloneSub: 'Routines',
+    socialTitle: 'Avec les autres', socialSub: 'Social',
+    schoolTitle: 'Lettres et nombres', schoolSub: 'École',
+    objectives: 'Objectifs du trimestre', nextGoals: 'Ensuite',
+    chipProgress: 'En cours', chipDone: 'Atteint', chipTodo: 'À faire',
+    successes: '{n} réussites sur {max}', notStarted: 'Pas encore commencé',
+    emotionsTitle: 'Comment je me sens ?', emotionsSub: 'Touche le visage qui te ressemble',
+    calmNeed: 'J’ai besoin de calme', calmNeedSub: 'Respirer, compter, demander une pause', open: 'Ouvrir',
+    dayTitle: 'Ma journée', dayParents: 'On peut changer l’ordre : demandez à un adulte.',
+    level: 'Niveau {n}',
+  },
+  en: {
+    gamesTitle: 'Games', gamesSub: 'Choose an activity with {name}',
+    parcours: 'My voice path', parcoursSub: 'The balloon that fills up when I talk',
+    seeTitle: 'I watch', seeSub: 'Recognise things at home',
+    imitateTitle: 'I copy', imitateSub: 'Do the same',
+    talkTitle: 'I talk', talkSub: 'Ask',
+    aloneTitle: 'I do it alone', aloneSub: 'Routines',
+    socialTitle: 'With others', socialSub: 'Social',
+    schoolTitle: 'Letters and numbers', schoolSub: 'School',
+    objectives: 'Goals for this term', nextGoals: 'Then',
+    chipProgress: 'Working on it', chipDone: 'Reached', chipTodo: 'To do',
+    successes: '{n} successes out of {max}', notStarted: 'Not started yet',
+    emotionsTitle: 'How do I feel?', emotionsSub: 'Touch the face that looks like you',
+    calmNeed: 'I need calm', calmNeedSub: 'Breathe, count, ask for a break', open: 'Open',
+    dayTitle: 'My day', dayParents: 'The order can change: ask an adult.',
+    level: 'Level {n}',
+  },
+  ar: {
+    gamesTitle: 'الألعاب', gamesSub: 'اختر نشاطا مع {name}',
+    parcours: 'مساري في الصوت', parcoursSub: 'البالون الذي ينتفخ عندما أتكلم',
+    seeTitle: 'أنظر', seeSub: 'أتعرّف على أشياء البيت',
+    imitateTitle: 'أقلّد', imitateSub: 'أفعل نفس الشيء',
+    talkTitle: 'أتكلم', talkSub: 'أطلب',
+    aloneTitle: 'أفعل وحدي', aloneSub: 'الروتين',
+    socialTitle: 'مع الآخرين', socialSub: 'اجتماعي',
+    schoolTitle: 'الحروف والأرقام', schoolSub: 'المدرسة',
+    objectives: 'أهداف هذا الفصل', nextGoals: 'بعد ذلك',
+    chipProgress: 'جاري', chipDone: 'تم', chipTodo: 'لم يبدأ',
+    successes: '{n} نجاحات من {max}', notStarted: 'لم يبدأ بعد',
+    emotionsTitle: 'كيف أشعر؟', emotionsSub: 'المس الوجه الذي يشبهك',
+    calmNeed: 'أحتاج إلى الهدوء', calmNeedSub: 'نتنفس، نعد، نطلب راحة', open: 'افتح',
+    dayTitle: 'يومي', dayParents: 'يمكن تغيير الترتيب: اطلب من شخص كبير.',
+    level: 'المستوى {n}',
+  },
+};
+// Clés déjà traduites (15 langues) utilisées quand la table ci-dessus n'a pas la langue.
+const KID_TX_FALLBACK = {
+  gamesTitle: 'gamesTitle', gamesSub: 'gamesKidHint', emotionsTitle: 'emotionsTitle',
+  dayTitle: 'dayTitle', parcours: 'orthoTitle', open: 'continue',
+};
+function kidText(key, lang, vars) {
+  const table = KID_COPY[lang] || (lang === 'dr' ? KID_COPY.ar : null);
+  let raw = table && table[key] !== undefined ? table[key] : undefined;
+  if (raw === undefined && KID_TX_FALLBACK[key]) raw = tx(KID_TX_FALLBACK[key], lang, vars);
+  if (raw === undefined) raw = KID_COPY.fr[key] !== undefined ? KID_COPY.fr[key] : key;
+  return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars && vars[name] !== undefined ? String(vars[name]) : match));
+}
+
+// Les six activités de l'écran « Jeux » : chaque activité regroupe les sections ABA
+// qui demandent la même chose à l'enfant. Aucun objectif n'est retiré, seulement rangé.
+const KID_GROUPS = [
+  { id: 'regarde', emoji: '👀', sections: ['B', 'C'], title: 'seeTitle', sub: 'seeSub' },
+  { id: 'imite', emoji: '🙌', sections: ['D', 'E', 'Y', 'Z'], title: 'imitateTitle', sub: 'imitateSub' },
+  { id: 'parle', emoji: '🗣️', sections: ['F', 'G', 'H'], title: 'talkTitle', sub: 'talkSub' },
+  { id: 'seul', emoji: '🍽️', sections: ['U', 'V', 'W', 'X'], title: 'aloneTitle', sub: 'aloneSub' },
+  { id: 'autres', emoji: '🤝', sections: ['A', 'K', 'L', 'M', 'N', 'P'], title: 'socialTitle', sub: 'socialSub' },
+  { id: 'ecole', emoji: '🔤', sections: ['Q', 'R', 'S', 'T'], title: 'schoolTitle', sub: 'schoolSub' },
+];
+const groupOfGoal = (goalId) => KID_GROUPS.find((g) => g.sections.includes(String(goalId || '').charAt(0)));
+
+// Les quatre visages de « Comment je me sens ? ». La darija reste sous le français,
+// comme dans les autres écrans bilingues de l'application.
+const KID_EMOTIONS = [
+  { id: 'joyeux', emoji: '😊', tone: 'joyeux', fr: 'Content', dr: 'فرحان' },
+  { id: 'triste', emoji: '😢', tone: 'triste', fr: 'Triste', dr: 'حزين' },
+  { id: 'colere', emoji: '😠', tone: 'en-colere', fr: 'En colère', dr: 'مغضوب' },
+  { id: 'apaise', emoji: '😌', tone: 'apaise', fr: 'Calme', dr: 'هادي' },
+];
 
 // Prochains niveaux ABLLS-R : le même jeu sert en ligne (pictos et photos du catalogue) et hors ligne (dessins).
 // v10.69 : les prochains niveaux (49 Ko) sont chargés à la demande, à l'ouverture du premier but « next ».
@@ -73,9 +165,17 @@ export const routines = (lang = 'fr') => {
   ];
 };
 
-export function statusChip(result, lang = 'fr') {
-  const label = tx(result.status === 'progress' ? 'statusProgress' : result.status === 'done' ? 'statusDone' : 'statusTodo', lang);
-  return h('span', { class: `chip ${result.status}` }, result.status === 'progress' ? `${label} ${result.pct} %` : label);
+// Pastille d'état d'un objectif. Enfant (I5) : icône au trait + mot seul, sans pourcentage.
+// Adulte : mêmes classes, avec le pourcentage (tableau de bord, mode parent).
+export function statusChip(result, lang = 'fr', { kid = false } = {}) {
+  const status = result.status;
+  if (kid) {
+    const label = kidText(status === 'progress' ? 'chipProgress' : status === 'done' ? 'chipDone' : 'chipTodo', lang);
+    const icon = status === 'progress' ? 'clock' : status === 'done' ? 'check' : null;
+    return h('span', { class: `chip ${status}` }, icon ? appIcon(icon, 14) : null, label);
+  }
+  const label = tx(status === 'progress' ? 'statusProgress' : status === 'done' ? 'statusDone' : 'statusTodo', lang);
+  return h('span', { class: `chip ${status}` }, status === 'progress' ? `${label} ${result.pct} %` : label);
 }
 
 export async function evaluateAll() {
@@ -120,10 +220,19 @@ export function createNavigator(app) {
   const go = (screen) => { history.push(screen); show(screen); };
   const back = () => { history.pop(); show(history[history.length - 1]); };
   // Partout : 🏠 Accueil (retour direct à l'écran d'accueil) et ← Retour (écran précédent).
-  const header = (title, sub) => h('div', { class: 'screen-head' },
-    h('div', { class: 'nav-btns' }, app.goHome ? btn(tx('home', app.state.lang), () => { runCleanups(); app.goHome(); }, 'home-btn') : null,
-      history.length > 1 ? btn(tx('back', app.state.lang), back, 'back-btn') : null),
-    title ? h('div', {}, h('h2', {}, title), sub ? h('p', { class: 'note' }, sub) : null) : null);
+  // I5 : pour l'enfant, un seul bouton rond « ← » à gauche du titre, comme sur la maquette.
+  // Le parent garde ses deux boutons texte.
+  const header = (title, sub, extra = null) => {
+    const kid = !app.state.parent;
+    const backBtn = kid
+      ? h('button', { type: 'button', class: 'btn ghost kid-back', 'aria-label': tx('back', app.state.lang), onclick: back }, appIcon('arrow-left', 22))
+      : btn(tx('back', app.state.lang), back, 'back-btn');
+    return h('div', { class: `screen-head${kid ? ' kid-head' : ''}` },
+      h('div', { class: 'nav-btns' }, !kid && app.goHome ? btn(tx('home', app.state.lang), () => { runCleanups(); app.goHome(); }, 'home-btn') : null,
+        history.length > 1 ? backBtn : null),
+      title ? h('div', { class: 'head-text' }, h('h2', {}, title), sub ? h('p', { class: 'note' }, sub) : null) : null,
+      extra);
+  };
   // v10.9 (lot A, pépite 2) : les jeux ne reçoivent que les cartes non masquées dans Parler.
   const context = () => {
     setPlayableCards(app.state.cards, { parent: app.state.parent, onlyReviewed: app.state.onlyReviewed });
@@ -173,79 +282,144 @@ export function createNavigator(app) {
     const holder = h('div', { class: 'exercise-body' }, mount());
     // Changer de niveau relance l'exercice avec les nouveaux paramètres.
     const remount = () => { unmount(); holder.replaceChildren(mount()); };
-    const bar = levelHeader(goalId, remount);
+    const kid = !app.state.parent;
+    // I5 : pour l'enfant, une ligne de niveau simple (nom, barre, « 3/5 ») remplace les outils d'adulte.
+    const paintLevel = () => {
+      const s = levelOf(goalId);
+      const done = Math.max(0, Math.min(s.starsInLevel, TRIALS_PER_LEVEL));
+      return [h('span', { class: 'kid-level-name' }, kidText('level', app.state.lang, { n: s.currentLevel })),
+        h('span', { class: 'track' }, h('i', { style: { width: `${Math.round((done / TRIALS_PER_LEVEL) * 100)}%` } })),
+        h('span', { class: 'kid-level-count' }, `${done}/${TRIALS_PER_LEVEL}`)];
+    };
+    const levelLine = h('div', { class: 'kid-level' }, paintLevel());
+    const bar = kid ? null : levelHeader(goalId, remount);
     // Montée de niveau automatique : seuls les exercices qui dépendent du niveau sont relancés (un minuteur en cours n'est jamais coupé).
-    const offLevel = onLevelChange((id, state, reason) => { if (id === goalId && reason === 'levelup' && navigator.onLine && ONLINE_EXERCISES[goalId]) remount(); });
-    cleanups.push(() => { unmount(); bar.cleanup(); offLevel(); });
+    const offLevel = onLevelChange((id, state, reason) => {
+      if (id !== goalId) return;
+      if (kid) levelLine.replaceChildren(...paintLevel());
+      if (reason === 'levelup' && navigator.onLine && ONLINE_EXERCISES[goalId]) remount();
+    });
+    cleanups.push(() => { unmount(); if (bar) bar.cleanup(); offLevel(); });
     const title = goalTitle(goal, app.state.lang);
-    return h('div', { class: 'screen' }, header(app.state.parent ? `${goal.id} · ${title}` : title, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : undefined), isStudyMode() ? null : starBar(app.state.lang), bar, adultClinicBar(), photoHint(), holder, missionReward(friendOfGoal(goalId)));
+    const group = groupOfGoal(goalId);
+    const headTitle = kid && group ? kidText(group.title, app.state.lang) : title;
+    const levelChip = kid ? h('span', { class: 'level-chip' }, kidText('level', app.state.lang, { n: levelOf(goalId).currentLevel })) : null;
+    return h('div', { class: `screen${kid ? ' kid-screen screen-exercise' : ''}` },
+      header(app.state.parent ? `${goal.id} · ${title}` : headTitle, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : title, levelChip),
+      isStudyMode() ? null : starBar(app.state.lang), kid ? levelLine : bar, adultClinicBar(), photoHint(), holder, missionReward(friendOfGoal(goalId)));
   }
 
-  function sectionScreen(sectionId) {
-    const section = SECTIONS.find((s) => s.id === sectionId);
+  // Liste d'objectifs d'une activité enfant (I5, maquette E06).
+  // Le titre passe avant tout ; le statut est une icône + un mot ; le niveau reste au parent.
+  function groupScreen(groupId) {
+    const L = app.state.lang;
+    const group = KID_GROUPS.find((g) => g.id === groupId) || KID_GROUPS[0];
+    const sectionIds = new Set(group.sections);
+    const goals = SECTIONS.filter((s) => sectionIds.has(s.id)).flatMap((s) => goalsOf(s.id));
     const list = h('div', { class: 'goal-list' });
-    const row = (g, results) => {
-      const result = results.get(g.id);
-      const level = levelOf(g.id).currentLevel;
-      const started = level > 1 || (result && result.count > 0);
-      return h('button', { type: 'button', class: 'goal-row', onclick: () => go(() => exerciseScreen(g.id)) },
-        app.state.parent ? h('strong', {}, g.id) : null, h('span', { class: 'goal-title' }, goalTitle(g, app.state.lang)),
-        app.state.parent && started ? h('span', { class: 'level-badge' }, tx('levelBadge', app.state.lang, { n: level })) : null, statusChip(result, app.state.lang));
-    };
-    // v10.6 (F14) : filtre « jeux en cours » pour l'adulte, pour moins défiler sur téléphone.
-    let onlyInProgress = false;
     let cached = null;
-    const part = (title, goals, results) => {
-      const shown = onlyInProgress ? goals.filter((g) => results.get(g.id)?.status === 'progress') : goals;
-      return shown.length ? [h('h3', { class: 'phase-title' }, title), ...shown.map((g) => row(g, results))] : [];
+    let scored = new Map();
+    // v10.6 (F14) : le filtre « jeux en cours » reste un outil d'adulte.
+    let onlyInProgress = false;
+    const row = (g) => {
+      const result = cached.get(g.id) || { status: 'todo', pct: 0 };
+      const level = levelOf(g.id);
+      const started = result.status !== 'todo' || level.currentLevel > 1;
+      const sub = result.status === 'todo' && !started
+        ? kidText('notStarted', L)
+        : kidText('successes', L, { n: Math.max(0, scored.get(g.id) || 0), max: TRIALS_PER_LEVEL });
+      return h('button', { type: 'button', class: 'goal-row kid-goal', onclick: () => go(() => exerciseScreen(g.id)) },
+        app.state.parent ? h('strong', {}, g.id) : null,
+        h('div', { class: 'goal-main' },
+          h('b', { class: 'goal-title' }, goalTitle(g, L)),
+          h('div', { class: 'goal-sub' }, app.state.parent && level.currentLevel > 1
+            ? `${sub} · ${tx('levelBadge', L, { n: level.currentLevel })}` : sub)),
+        statusChip(result, L, { kid: true }));
     };
     const renderList = () => {
       if (!cached) return;
-      const goals = goalsOf(sectionId);
-      const children = [
-        ...part(tx('peiHeading', app.state.lang), goals.filter((g) => g.phase !== 'next'), cached),
-        ...part(tx('nextHeading', app.state.lang), goals.filter((g) => g.phase === 'next'), cached)];
-      list.replaceChildren(...(children.length ? children : [h('p', { class: 'note' }, tx('noGames', app.state.lang))]));
+      const shown = (items) => (onlyInProgress ? items.filter((g) => cached.get(g.id)?.status === 'progress') : items);
+      const parts = [
+        [kidText('objectives', L), shown(goals.filter((g) => g.phase !== 'next'))],
+        [kidText('nextGoals', L), shown(goals.filter((g) => g.phase === 'next'))],
+      ];
+      const children = [];
+      parts.forEach(([title, items]) => {
+        if (!items.length) return;
+        children.push(h('h3', { class: 'phase-title' }, title), ...items.map(row));
+      });
+      list.replaceChildren(...(children.length ? children : [h('p', { class: 'note' }, tx('noGames', L))]));
     };
-    const filterBtn = app.state.parent ? btn(tx('onlyInProgress', app.state.lang), () => {
-      onlyInProgress = !onlyInProgress;
-      filterBtn.textContent = tx(onlyInProgress ? 'allGames' : 'onlyInProgress', app.state.lang);
+    evaluateAll().then(({ all, results }) => {
+      cached = results;
+      scored = new Map();
+      all.forEach((t) => { if (t.result === 'plus' && t.goalId) scored.set(t.goalId, (scored.get(t.goalId) || 0) + 1); });
       renderList();
-    }, 'ghost tiny') : null;
-    evaluateAll().then(({ results }) => { cached = results; renderList(); });
-    const name = sectionLabel(section, app.state.lang);
-    return h('div', { class: 'screen' }, header(app.state.parent ? `${section.emoji} ${section.id}. ${name}` : `${section.emoji} ${name}`),
-      filterBtn ? h('div', { class: 'row' }, filterBtn) : null, list);
+    }).catch(() => {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_liste_objectifs_indisponible', { module: 'modules/spaces.js', sev: 'warn' });
+      if (!cached) list.replaceChildren(h('p', { class: 'note' }, tx('noGames', L)));
+    });
+    return h('div', { class: 'screen kid-screen screen-section' }, header(kidText(group.title, L), kidText(group.sub, L)),
+      app.state.parent ? h('div', { class: 'row' }, (() => {
+        const filterBtn = btn(tx('onlyInProgress', L), () => {
+          onlyInProgress = !onlyInProgress;
+          filterBtn.textContent = tx(onlyInProgress ? 'allGames' : 'onlyInProgress', L);
+          renderList();
+        }, 'ghost tiny');
+        return filterBtn;
+      })()) : null,
+      list);
   }
 
+  // Écran « Jeux » enfant (I5, maquette E05).
+  // Le parcours de voix d'abord, les étoiles discrètes, puis six activités de même taille.
+  // Le bandeau de l'ami, l'atelier Orthophonie en grand et le Pôle Hygiène quittent cet écran :
+  // l'atelier reste ici (carte « Mon parcours de voix »), l'hygiène reste dans Ma journée (routine W.4)
+  // et, pour l'adulte, dans le raccourci en bas de cet écran.
   function sessionHome() {
     const L = app.state.lang;
-    return h('div', { class: 'screen' }, header(''), friendBanner('session'),
-      h('div', { class: 'space-intro' }, nour({ pose: 'wave', size: 70 }), h('div', {}, h('h2', {}, tx('gamesTitle', L, { name: firstName(L) })), h('p', { class: 'note' }, tx(app.state.parent ? 'gamesParentHint' : 'gamesKidHint', L)))),
+    return h('div', { class: 'screen kid-screen screen-jeux' },
+      h('div', { class: 'kid-page-head' },
+        h('h2', { class: 'kid-title' }, kidText('gamesTitle', L)),
+        h('p', { class: 'kid-sub' }, kidText('gamesSub', L, { name: firstName(L) }))),
+      h('button', { type: 'button', class: 'section-tile big ortho voice-path', onclick: () => go(orthoHome) },
+        h('span', { class: 'ico', 'aria-hidden': 'true' }, '🗣️'),
+        h('span', { class: 'grow' }, h('b', {}, kidText('parcours', L)), h('span', {}, kidText('parcoursSub', L))),
+        h('span', { class: 'tile-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 22))),
       isStudyMode() ? null : starBar(L),
+      h('div', { class: 'section-grid kid-groups' }, KID_GROUPS.map((g) => h('button', { type: 'button', class: 'section-tile kid-tile', onclick: () => go(() => groupScreen(g.id)) },
+        h('span', { class: 'ico', 'aria-hidden': 'true' }, g.emoji),
+        h('span', { class: 'tile-text' }, h('b', {}, kidText(g.title, L)), h('span', {}, kidText(g.sub, L)))))),
       adultClinicBar(),
-      h('button', { type: 'button', class: 'section-tile big ortho-tile', onclick: () => go(orthoHome) }, h('span', { class: 'emoji' }, '🗣️'), h('span', {}, tx('orthoTitle', L)),
-        h('small', {}, tx(app.state.parent ? 'orthoSub' : 'orthoKid', L))),
-      h('button', { type: 'button', class: 'section-tile big', onclick: () => go(() => hygieneHome()) }, h('span', { class: 'emoji' }, '🫧'), h('span', {}, tx('hygieneTitle', L)),
-        h('small', {}, tx('hygieneSub', L))),
-      h('div', { class: 'section-grid' }, SECTIONS.map((s) => h('button', { type: 'button', class: 'section-tile', onclick: () => go(() => sectionScreen(s.id)) },
-        h('span', { class: 'emoji' }, s.emoji), app.state.parent ? h('strong', {}, s.id) : null, h('span', {}, sectionLabel(s, L))))));
+      app.state.parent ? h('div', { class: 'row wrap parent-shortcuts' },
+        h('button', { type: 'button', class: 'section-tile', onclick: () => go(() => hygieneHome()) },
+          h('span', { class: 'ico', 'aria-hidden': 'true' }, '🫧'), h('span', { class: 'tile-text' }, h('b', {}, tx('hygieneTitle', L)), h('span', {}, tx('hygieneSub', L))))) : null);
   }
 
-  // « 📅 Ma journée » : le planning visuel d'abord (routine MATIN / SOIR), puis les autres activités de la journée.
+  // « Ma journée » enfant (I5, maquette E09) : le planning visuel d'abord, en une seule colonne.
+  // Le bandeau de l'ami et les grosses tuiles Matin / Soir / École / Week-end quittent le haut de l'écran :
+  // les routines restent sous « Autres activités », et les modes (étapes, d'abord/ensuite, j'attends)
+  // restent dans la rangée discrète du planning.
   // v10.69 : le planning (44 Ko) arrive à la demande ; show() affiche un squelette en attendant.
   async function routinesHome() {
     const { scheduleView } = await import('./ex-schedule.js');
-    const planning = scheduleView({ isParent: () => app.state.parent, lang: () => app.state.lang, onCleanup: (fn) => cleanups.push(fn) });
     const L = app.state.lang;
-    return h('div', { class: 'screen' }, header(''), friendBanner('routines'),
-      h('div', { class: 'space-intro' }, h('div', {}, h('h2', {}, tx('dayTitle', L, { name: firstName(L) })), h('p', { class: 'note' }, tx('daySub', L)))),
+    const summary = h('p', { class: 'kid-sub' }, '');
+    const planning = scheduleView({
+      isParent: () => app.state.parent,
+      lang: () => app.state.lang,
+      onSummary: (text) => { summary.textContent = text; },
+      onCleanup: (fn) => cleanups.push(fn),
+    });
+    return h('div', { class: 'screen kid-screen screen-day' },
+      h('div', { class: 'kid-page-head' }, h('h2', { class: 'kid-title' }, kidText('dayTitle', L)), summary),
       planning,
+      h('p', { class: 'ds-banner ds-banner--info day-hint' }, appIcon('info', 18), h('span', {}, kidText('dayParents', L))),
       h('details', { class: 'more-day' }, h('summary', {}, tx('otherActivities', L)),
         adultClinicBar(),
         routines(L).map((group) => h('section', {}, h('h3', {}, group.title),
           h('div', { class: 'section-grid' }, group.items.map(([id, emoji, label]) => h('button', { type: 'button', class: 'section-tile', onclick: () => go(() => exerciseScreen(id)) },
-            h('span', { class: 'emoji' }, emoji), h('span', {}, label))))))));
+            h('span', { class: 'ico', 'aria-hidden': 'true' }, emoji), h('span', { class: 'tile-text' }, h('b', {}, label)))))))));
   }
 
   // v10.69 : les histoires ne sont chargées qu'à l'ouverture de l'écran (13 Ko hors du premier écran).
@@ -271,22 +445,39 @@ export function createNavigator(app) {
   const galleryScreen = () => h('div', { class: 'screen' }, header(`📸 ${tx('photosTitle', app.state.lang)}`),
     app.state.parent ? photoGallery() : h('p', { class: 'ask' }, '🔒 Réservé aux adultes : restez appuyé sur le cadenas en haut à droite.'));
 
+  // Écran « Émotions » enfant (I5, maquette E10) :
+  // quatre visages pastel grands, puis la carte « J'ai besoin de calme ».
+  // Le studio, les histoires et les photos de famille restent ouverts à l'adulte.
   function emotionsHome() {
     const L = app.state.lang;
-    const head = header('');
+    const arabic = L === 'dr' || L === 'ar';
     const familyWord = (vkey, fallback) => {
       const card = app.state.cards.find((c) => c.visualKey === vkey);
       return card ? cardWord(card, L) : fallback;
     };
     const family = [['person:child', firstName(L)], ['person:sibling', familyWord('person:sibling', sisterName())],
       ['person:papa', familyWord('person:papa', 'Papa')], ['person:maman', familyWord('person:maman', 'Maman')]];
-    return h('div', { class: 'screen' },
-      head, friendBanner('emotions'), h('h2', {}, tx('emotionsTitle', L)),
-      h('div', { class: 'family-table' }, family.map(([vkey, label]) => h('div', { class: 'family-seat' }, renderVisual({ vkey, label }), h('span', {}, label)))),
-      h('div', { class: 'section-grid' },
-        h('button', { type: 'button', class: 'section-tile big', onclick: () => go(studioScreen) }, h('span', { class: 'emoji' }, '😊'), h('span', {}, tx('studioTitle', L))),
-        h('button', { type: 'button', class: 'section-tile big', onclick: () => go(storiesScreen) }, h('span', { class: 'emoji' }, '📖'), h('span', {}, tx('storiesTitle', L))),
-        h('button', { type: 'button', class: 'section-tile big', onclick: () => go(galleryScreen) }, h('span', { class: 'emoji' }, '📸'), h('span', {}, tx('photosTitle', L)), app.state.parent ? null : h('small', {}, tx('adultsOnly', L)))));
+    return h('div', { class: 'screen kid-screen screen-emotions' },
+      h('div', { class: 'kid-page-head' },
+        h('h2', { class: 'kid-title' }, kidText('emotionsTitle', L)),
+        h('p', { class: 'kid-sub' }, kidText('emotionsSub', L))),
+      h('div', { class: 'emotion-grid' }, KID_EMOTIONS.map((e) => h('button', {
+        type: 'button', class: `emotion-card ${e.tone}`,
+        onclick: () => speak(arabic ? e.dr : e.fr, { lang: arabic ? 'ar' : L }),
+      },
+      h('span', { class: 'face', 'aria-hidden': 'true' }, e.emoji),
+      h('b', {}, e.fr),
+      arabic ? null : h('small', { class: 'emotion-dr', dir: 'rtl' }, e.dr)))),
+      h('div', { class: 'calm-invite' },
+        h('span', { class: 'calm-ico', 'aria-hidden': 'true' }, '🌈'),
+        h('span', { class: 'grow' }, h('b', {}, kidText('calmNeed', L)), h('small', {}, kidText('calmNeedSub', L))),
+        h('button', { type: 'button', class: 'btn ghost calm-open', onclick: () => openCalm(L) }, kidText('open', L))),
+      app.state.parent ? h('div', { class: 'stack parent-emotions' },
+        h('div', { class: 'family-table' }, family.map(([vkey, label]) => h('div', { class: 'family-seat' }, renderVisual({ vkey, label }), h('span', {}, label)))),
+        h('div', { class: 'section-grid' },
+          h('button', { type: 'button', class: 'section-tile', onclick: () => go(studioScreen) }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '😊'), h('span', { class: 'tile-text' }, h('b', {}, tx('studioTitle', L)))),
+          h('button', { type: 'button', class: 'section-tile', onclick: () => go(storiesScreen) }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '📖'), h('span', { class: 'tile-text' }, h('b', {}, tx('storiesTitle', L)))),
+          h('button', { type: 'button', class: 'section-tile', onclick: () => go(galleryScreen) }, h('span', { class: 'ico', 'aria-hidden': 'true' }, '📸'), h('span', { class: 'tile-text' }, h('b', {}, tx('photosTitle', L)))))) : null);
   }
 
   return {
