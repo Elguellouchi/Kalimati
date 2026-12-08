@@ -899,6 +899,14 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   :root[data-theme="doux"] .screen-day .sched-step .visual {
     background: #F4F1EA;
   }
+  /* Progrès en Doux sombre : trois textes gardaient une couleur prévue pour le clair.
+     La pastille « À commencer » reprend le gris doux du thème (#4A5450 sur fond sombre : 2,2:1). */
+  :root[data-theme="doux"] .chip.todo { color: var(--muted); }
+  /* Les aperçus Simple et Contraste gardent un fond clair : leur texte redevient foncé. */
+  :root[data-theme="doux"] .theme-tile:is(.tile-simple, .tile-contraste) .theme-name { color: #2F2A25; }
+  :root[data-theme="doux"] .theme-tile:is(.tile-simple, .tile-contraste) .theme-sub { color: #5A534B; }
+  /* « ✔ ouvert » : vert éclairci, lisible sur la carte sombre (#176B62 : 2,5:1). */
+  :root[data-theme="doux"] .child-here { color: #8CCFC0; }
 }
 :root[data-theme="contraste"] .visual {
   background: #FFF;
