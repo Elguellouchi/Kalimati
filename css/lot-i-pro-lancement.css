@@ -272,3 +272,9 @@ body:has(.screen.onboarding) > #spaces { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .pro-meter > i, .onboarding-progress > i, .pro-switch::after { transition: none; }
 }
+
+/* Lot J bis — les pastilles de filtre gardent toute la largeur (les trois restent visibles),
+   le menu de tri se place juste dessous, aligné à droite, dans le même bloc. */
+.cab-filters-row { margin: 10px 0 12px; }
+.cab-filters-row .cab-filters { margin: 0; flex: 1 1 100%; }
+.cab-filters-row .cab-sort { flex: none; margin-inline-start: auto; }

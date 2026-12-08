@@ -251,23 +251,24 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         ? rows.map((row) => patientCard(row))
         : [h('p', { class: 'note cab-search-empty' }, 'Aucun dossier ne correspond à cette recherche.')]));
     };
-    const search = h('input', {
-      type: 'search', class: 'cab-search', autocomplete: 'off', spellcheck: 'false',
-      placeholder: 'Chercher un code, un objectif…', 'aria-label': 'Chercher un dossier du cabinet',
-    });
+    const search = h('input', { type: 'search', class: 'cab-search', autocomplete: 'off', spellcheck: 'false',
+      placeholder: 'Chercher un code, un objectif…', 'aria-label': 'Chercher un dossier du cabinet' });
     let searchTimer = 0;
     search.oninput = () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => { hubQuery = search.value; paintList(); }, 120);
     };
-    paintChips();
-    paintList();
+    // Lot J bis : le tri local revient à côté des pastilles Tous / À revoir / À jour.
+    const sort = h('select', { 'aria-label': 'Trier les dossiers' },
+      h('option', { value: 'recent' }, 'Dernière fiche'), h('option', { value: 'review' }, 'À revoir d’abord'), h('option', { value: 'code' }, 'Code du dossier'), h('option', { value: 'name' }, 'Surnom local'));
+    sort.value = hubSort; sort.onchange = () => { hubSort = sort.value; paintList(); };
+    paintChips(); paintList();
     return [
       hubHead('Cabinet', `${patients.length} dossier${patients.length > 1 ? 's' : ''} · ${reviewCount} à revoir`,
         closeBtn ? [h('button', { type: 'button', class: 'pro-round', 'aria-label': 'Créer un dossier', onclick: () => { newFormOpen = !newFormOpen; draw(); } }, svgNode(ICON_PLUS)), closeBtn] : null),
       newFormOpen ? newPatientForm() : null,
       h('div', { class: 'pro-search cab-search-box' }, svgNode(ICON_SEARCH), search),
-      chips,
+      h('div', { class: 'cab-tools-row cab-filters-row' }, chips, h('label', { class: 'cab-sort' }, h('span', {}, 'Trier'), sort)),
       listBox,
       countNote,
       sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,

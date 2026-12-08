@@ -33,6 +33,9 @@ const frUi = Object.keys(LOCALES.fr.ui);
 const SAME_ON_PURPOSE = new Set(['en:pauseTimer', 'de:pauseTimer', 'nl:levelBadge']);
 // Amazigh : pas de traduction sans relecture par un natif (règle du projet). Liste figée :
 // elle ne doit que diminuer. Chaque ajout de mot relu retire une ligne ici.
+// 08/12/2026 (lot J bis) : les six menus de l'écran Parler ajoutés par le lot J restent en attente
+// du relecteur natif (talkHintIdle, talkHintAdult, talkHintWord, talkHintWords, gridEmpty, adultOptions).
+// Aucune traduction inventée : ils sortiront de cette liste quand un relecteur les aura validés.
 const AMAZIGH_TO_REVIEW = { ui: ['toiletTime', 'toiletDry', 'toiletAccident', 'toiletSnooze', 'talkHintIdle', 'talkHintAdult', 'talkHintWord', 'talkHintWords', 'gridEmpty', 'adultOptions'], cards: ['c-personnes-sibling', 'c-personnes-therapist'] };
 let amazighTx = 0;
 for (const l of LANGS) {

@@ -398,6 +398,10 @@ async function auditDouxScreen(page, countHues = false) {
 
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+  // Lot J bis : la boucle de vérification peut figer l'heure (08:30 puis 17:30)
+  // sans ralentir les minuteurs réels de l'application.
+  const fixed = process.env.KALIMATI_TEST_CLOCK;
+  if (fixed) await page.clock.setFixedTime(new Date(`2026-12-08T${fixed}:00`));
 });
 
 test('Lot 9 — un téléphone neuf démarre en Doux', async ({ page }) => {
@@ -606,6 +610,45 @@ test('Lot 9 — chaque filtre de lecture reste à 12 %, laisse toucher les carte
   expect(history.map((entry) => [entry.kind, entry.value])).toEqual([
     ['filter', 'blue'], ['filter', 'green'], ['filter', 'grey'], ['filter', 'beige'], ['filter', 'none'],
   ]);
+});
+
+test('Lot J bis — en Doux sombre, la zone image d’une carte de Parler garde un fond clair', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await observeTheme(page, { savedTheme: 'doux' });
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
+  await openTalk(page);
+  // La carte « C'est quoi ? » utilise un pictogramme dessiné au trait noir :
+  // c'est le cas qui disparaissait sur le fond sombre.
+  const zone = page.locator('main .grid button.card').filter({ hasText: "C'est quoi ?" }).locator('.visual').first();
+  await expect(zone).toBeVisible();
+  const background = await zone.evaluate((element) => {
+    const color = getComputedStyle(element).backgroundColor;
+    const [red, green, blue] = (color.match(/[\d.]+/g) || []).map(Number);
+    const channel = (value) => {
+      const part = value / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    };
+    return { color, luminance: 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue) };
+  });
+  expect(background.color).not.toBe('rgba(0, 0, 0, 0)');
+  expect(background.luminance).toBeGreaterThan(0.7);
+  // L'image du pictogramme porte elle aussi un fond opaque : contrôlée à part,
+  // sinon elle recouvre la zone claire et le trait noir redevient invisible.
+  const picto = zone.locator('img.visual-picto').first();
+  await expect(picto).toBeVisible();
+  const pictoBackground = await picto.evaluate((element) => {
+    const color = getComputedStyle(element).backgroundColor;
+    const [red, green, blue] = (color.match(/[\d.]+/g) || []).map(Number);
+    const channel = (value) => {
+      const part = value / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    };
+    return { color, luminance: 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue) };
+  });
+  expect(pictoBackground.color).not.toBe('rgba(0, 0, 0, 0)');
+  expect(pictoBackground.luminance).toBeGreaterThan(0.7);
 });
 
 test('Lot 9 — le filtre est masqué à l’impression et l’historique apparaît sous le graphique Mots dits', async ({ page }) => {

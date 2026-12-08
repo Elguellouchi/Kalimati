@@ -44,6 +44,9 @@ has(cabinet, /let hubQuery = '';/, 'la recherche du cabinet doit garder son éta
 has(cabinet, /let hubSort = 'recent';/, 'le tri du cabinet doit garder son état local');
 has(cabinet, /type: 'search'/, 'le cabinet doit proposer un champ de recherche');
 has(cabinet, /Chercher un code, un objectif/, 'le champ de recherche doit dire ce qu’il cherche');
+has(cabinet, /'À revoir d’abord'/, 'le tri « à revoir » doit exister');
+has(cabinet, /'Code du dossier'/, 'le tri par code doit exister');
+has(cabinet, /h\('label', \{ class: 'cab-sort' \}, h\('span', \{\}, 'Trier'\), sort\)/, 'le tri doit rester à côté des pastilles de filtre');
 has(cabinet, /chip\('review', `⏱ À revoir · \$\{reviewCount\}`\)/, 'la pastille « À revoir » doit compter les dossiers');
 has(cabinet, /chip\('ok', `✓ À jour · \$\{okCount\}`\)/, 'la pastille « À jour » doit compter les dossiers');
 has(cabinet, /row\.record\.code\.toLowerCase\(\)\.includes\(query\)/, 'la recherche doit filtrer les codes en mémoire');

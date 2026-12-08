@@ -8,8 +8,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = 'C:/Users/HP/Projets/kalimati-qoder/pilotage/captures-lot-I';
-const PORT = 5215;
+const OUT = process.env.KALIMATI_CAPTURE_OUT || 'C:/Users/HP/Projets/kalimati-qoder/pilotage/captures-lot-I';
+const PORT = Number(process.env.KALIMATI_CAPTURE_PORT || 5215);
+// Lot J bis : la même capture peut tourner en clair ou en sombre, avec un suffixe lisible.
+const SCHEME = process.env.KALIMATI_CAPTURE_SCHEME === 'dark' ? 'dark' : 'light';
+const LABEL = process.env.KALIMATI_CAPTURE_LABEL || 'reel';
 const BASE = `http://127.0.0.1:${PORT}`;
 const only = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
@@ -54,6 +57,7 @@ await context.addInitScript(() => {
 });
 const page = await context.newPage();
 page.setDefaultTimeout(12000);
+if (SCHEME === 'dark') await page.emulateMedia({ colorScheme: 'dark' });
 
 async function reset(extra = {}) {
   await page.goto(`${BASE}/`, { waitUntil: 'load' });
@@ -127,7 +131,7 @@ async function shot(id, scrollSelector = null) {
     await page.waitForTimeout(250);
   }
   await page.waitForTimeout(350);
-  await page.screenshot({ path: path.join(OUT, `${id}-reel.png`) });
+  await page.screenshot({ path: path.join(OUT, `${id}-${LABEL}.png`) });
   console.log(`OK ${id}`);
 }
 
@@ -622,7 +626,7 @@ for (const id of wanted) {
   } catch (error) {
     failed.push(id);
     console.log(`ECHEC ${id} : ${String(error?.message || error).split('\n')[0]}`);
-    await page.screenshot({ path: path.join(OUT, `${id}-reel.png`) }).catch(() => {});
+    await page.screenshot({ path: path.join(OUT, `${id}-${LABEL}.png`) }).catch(() => {});
   }
 }
 console.log(`fin : ${wanted.length - failed.length}/${wanted.length} captures`);

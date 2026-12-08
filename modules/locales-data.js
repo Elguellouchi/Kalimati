@@ -615,12 +615,12 @@ export const LOCALES = {
       "toiletDry": "Trocken",
       "toiletAccident": "Unfall",
       "toiletSnooze": "In 10 Min.",
-      "talkHintIdle": "Touche une image, puis écoute ta phrase",
-      "talkHintAdult": "Mode adulte — les cartes se modifient",
-      "talkHintWord": "{n} mot dans ta phrase",
-      "talkHintWords": "{n} mots dans ta phrase",
-      "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "talkHintIdle": "Tippe auf ein Bild und höre deinen Satz",
+      "talkHintAdult": "Erwachsenenmodus — Karten lassen sich ändern",
+      "talkHintWord": "{n} Wort in deinem Satz",
+      "talkHintWords": "{n} Wörter in deinem Satz",
+      "gridEmpty": "Das Raster ist leer",
+      "adultOptions": "Erwachsenenoptionen"
     },
     "categories": [
       "Wichtig",
@@ -832,12 +832,12 @@ export const LOCALES = {
       "toiletDry": "Dry",
       "toiletAccident": "Accident",
       "toiletSnooze": "In 10 min",
-      "talkHintIdle": "Touche une image, puis écoute ta phrase",
-      "talkHintAdult": "Mode adulte — les cartes se modifient",
-      "talkHintWord": "{n} mot dans ta phrase",
-      "talkHintWords": "{n} mots dans ta phrase",
-      "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "talkHintIdle": "Touch an image, then listen to your sentence",
+      "talkHintAdult": "Adult mode — cards can be edited",
+      "talkHintWord": "{n} word in your sentence",
+      "talkHintWords": "{n} words in your sentence",
+      "gridEmpty": "The grid is empty",
+      "adultOptions": "Adult options"
     },
     "categories": [
       "Basics",
@@ -972,12 +972,12 @@ export const LOCALES = {
       "toiletDry": "Sin accidente",
       "toiletAccident": "Accidente",
       "toiletSnooze": "En 10 min",
-      "talkHintIdle": "Touche une image, puis écoute ta phrase",
-      "talkHintAdult": "Mode adulte — les cartes se modifient",
-      "talkHintWord": "{n} mot dans ta phrase",
-      "talkHintWords": "{n} mots dans ta phrase",
-      "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "talkHintIdle": "Toca una imagen y escucha tu frase",
+      "talkHintAdult": "Modo adulto: las tarjetas se pueden cambiar",
+      "talkHintWord": "{n} palabra en tu frase",
+      "talkHintWords": "{n} palabras en tu frase",
+      "gridEmpty": "La cuadrícula está vacía",
+      "adultOptions": "Opciones para adultos"
     },
     "categories": [
       "Básico",
@@ -1179,12 +1179,12 @@ export const LOCALES = {
       "toiletDry": "Asciutto",
       "toiletAccident": "Incidente",
       "toiletSnooze": "Tra 10 min",
-      "talkHintIdle": "Touche une image, puis écoute ta phrase",
-      "talkHintAdult": "Mode adulte — les cartes se modifient",
-      "talkHintWord": "{n} mot dans ta phrase",
-      "talkHintWords": "{n} mots dans ta phrase",
-      "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "talkHintIdle": "Tocca un'immagine e ascolta la tua frase",
+      "talkHintAdult": "Modalità adulto: le carte si possono modificare",
+      "talkHintWord": "{n} parola nella tua frase",
+      "talkHintWords": "{n} parole nella tua frase",
+      "gridEmpty": "La griglia è vuota",
+      "adultOptions": "Opzioni per adulti"
     },
     "categories": [
       "Base",
@@ -1349,12 +1349,12 @@ export const LOCALES = {
       "toiletDry": "Droog",
       "toiletAccident": "Ongelukje",
       "toiletSnooze": "Over 10 min",
-      "talkHintIdle": "Touche une image, puis écoute ta phrase",
-      "talkHintAdult": "Mode adulte — les cartes se modifient",
-      "talkHintWord": "{n} mot dans ta phrase",
-      "talkHintWords": "{n} mots dans ta phrase",
-      "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "talkHintIdle": "Tik op een afbeelding en luister naar je zin",
+      "talkHintAdult": "Volwassen modus — kaarten kunnen worden aangepast",
+      "talkHintWord": "{n} woord in je zin",
+      "talkHintWords": "{n} woorden in je zin",
+      "gridEmpty": "Het raster is leeg",
+      "adultOptions": "Opties voor volwassenen"
     },
     "categories": [
       "Basis",
@@ -1489,12 +1489,12 @@ export const LOCALES = {
       "toiletDry": "Sem acidente",
       "toiletAccident": "Acidente",
       "toiletSnooze": "Em 10 min",
-      "talkHintIdle": "Touche une image, puis écoute ta phrase",
-      "talkHintAdult": "Mode adulte — les cartes se modifient",
-      "talkHintWord": "{n} mot dans ta phrase",
-      "talkHintWords": "{n} mots dans ta phrase",
-      "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "talkHintIdle": "Toca numa imagem e ouve a tua frase",
+      "talkHintAdult": "Modo adulto — os cartões podem ser alterados",
+      "talkHintWord": "{n} palavra na tua frase",
+      "talkHintWords": "{n} palavras na tua frase",
+      "gridEmpty": "A grelha está vazia",
+      "adultOptions": "Opções para adultos"
     },
     "categories": [
       "Básico",
@@ -1721,12 +1721,12 @@ export const LOCALES = {
       "toiletDry": "Kuru",
       "toiletAccident": "Kaza",
       "toiletSnooze": "10 dakika sonra",
-      "talkHintIdle": "Touche une image, puis écoute ta phrase",
-      "talkHintAdult": "Mode adulte — les cartes se modifient",
-      "talkHintWord": "{n} mot dans ta phrase",
-      "talkHintWords": "{n} mots dans ta phrase",
-      "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "talkHintIdle": "Bir resme dokun, sonra cümleni dinle",
+      "talkHintAdult": "Yetişkin modu — kartlar değiştirilebilir",
+      "talkHintWord": "Cümlende {n} kelime",
+      "talkHintWords": "Cümlende {n} kelime",
+      "gridEmpty": "Izgara boş",
+      "adultOptions": "Yetişkin seçenekleri"
     },
     "categories": [
       "Temel",
@@ -1929,12 +1929,12 @@ export const LOCALES = {
       "toiletDry": "顺利",
       "toiletAccident": "意外",
       "toiletSnooze": "10 分钟后",
-      "talkHintIdle": "Touche une image, puis écoute ta phrase",
-      "talkHintAdult": "Mode adulte — les cartes se modifient",
-      "talkHintWord": "{n} mot dans ta phrase",
-      "talkHintWords": "{n} mots dans ta phrase",
-      "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "talkHintIdle": "点一下图片，然后听你的句子",
+      "talkHintAdult": "成人模式——卡片可以修改",
+      "talkHintWord": "你的句子里有 {n} 个词",
+      "talkHintWords": "你的句子里有 {n} 个词",
+      "gridEmpty": "网格是空的",
+      "adultOptions": "成人选项"
     },
     "categories": [
       "常用",

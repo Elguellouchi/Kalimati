@@ -52,7 +52,15 @@ const TYPES = {
 const HEADERS = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 
 function resolve(urlPath) {
-  const clean = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
+  let clean;
+  try {
+    clean = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
+  } catch {
+    // Lot J bis : une URL mal encodée ne doit pas tuer le serveur de test.
+    // Sans ce garde-fou, l'exception faisait tomber le serveur au milieu de la suite
+    // et les tests suivants échouaient en « ERR_CONNECTION_REFUSED ».
+    return null;
+  }
   let file = path.normalize(path.join(ROOT, clean));
   if (!file.startsWith(ROOT + path.sep) && file !== ROOT) return null; // hors du projet : refusé
   if (clean.endsWith('/')) file = path.join(file, 'index.html');

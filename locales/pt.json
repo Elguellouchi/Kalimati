@@ -25,12 +25,12 @@
     "toiletDry": "Sem acidente",
     "toiletAccident": "Acidente",
     "toiletSnooze": "Em 10 min",
-    "talkHintIdle": "Touche une image, puis écoute ta phrase",
-    "talkHintAdult": "Mode adulte — les cartes se modifient",
-    "talkHintWord": "{n} mot dans ta phrase",
-    "talkHintWords": "{n} mots dans ta phrase",
-    "gridEmpty": "La grille est vide",
-    "adultOptions": "Options adultes"
+    "talkHintIdle": "Toca numa imagem e ouve a tua frase",
+    "talkHintAdult": "Modo adulto — os cartões podem ser alterados",
+    "talkHintWord": "{n} palavra na tua frase",
+    "talkHintWords": "{n} palavras na tua frase",
+    "gridEmpty": "A grelha está vazia",
+    "adultOptions": "Opções para adultos"
   },
   "categories": [
     "Básico",

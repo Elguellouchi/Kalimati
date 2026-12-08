@@ -25,12 +25,12 @@
     "toiletDry": "Droog",
     "toiletAccident": "Ongelukje",
     "toiletSnooze": "Over 10 min",
-    "talkHintIdle": "Touche une image, puis écoute ta phrase",
-    "talkHintAdult": "Mode adulte — les cartes se modifient",
-    "talkHintWord": "{n} mot dans ta phrase",
-    "talkHintWords": "{n} mots dans ta phrase",
-    "gridEmpty": "La grille est vide",
-    "adultOptions": "Options adultes"
+    "talkHintIdle": "Tik op een afbeelding en luister naar je zin",
+    "talkHintAdult": "Volwassen modus — kaarten kunnen worden aangepast",
+    "talkHintWord": "{n} woord in je zin",
+    "talkHintWords": "{n} woorden in je zin",
+    "gridEmpty": "Het raster is leeg",
+    "adultOptions": "Opties voor volwassenen"
   },
   "categories": [
     "Basis",
