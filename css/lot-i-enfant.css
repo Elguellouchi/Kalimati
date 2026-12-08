@@ -741,3 +741,11 @@ body.parent #parent-bar.open ~ main#view .screen.home { display: none; }
   font-size: 56px;
   line-height: 1;
 }
+
+/* Thème Doux en mode sombre du téléphone : --brand devient un vert clair (#8FC9B4).
+   Le texte blanc de « Maintenant » et la pastille « Seule » à fond clair fixe
+   n'avaient plus de contraste (1,88 et 1,01 ; test Lot 9, contraste AA). */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="doux"] .screen-day .now-pill { color: #1B1A17; }
+  :root[data-theme="doux"] .pill-btn.on { background: var(--brand-soft); border-color: var(--brand); color: var(--text); }
+}
