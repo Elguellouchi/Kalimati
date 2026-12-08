@@ -1,10 +1,11 @@
 // Fichier : modules/admin-beta.js
 // Rôle : console Super-Admin Bêta (100 familles), invitations et météo d'usage anonyme, chiffrement familial AES-GCM.
-// Version : v10.62 (Lot 17) — écrans d'invitation, assistant et sauvegarde déplacés dans admin-files.js.
-// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, grid-layout.js, version.js, error-log.js.
+// Version : v10.79 (lot design J) — la porte (T09) et le tableau de bord (T10) sont dans admin-console-screen.js.
+// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, grid-layout.js, version.js, error-log.js, admin-console-screen.js.
 // API exportée : detectDeviceType, generateFamilyKey, encryptPayload, decryptPayload, getBetaInvites, saveBetaInvites, getBetaFeedback, addBetaFeedback, buildInviteUrl, buildTeamUrl, buildWhatsAppInviteLink, buildWhatsAppTeamLink, randomSuffix, createBetaInvite, activateInviteCode, adminSummaryCard, superAdminScreen.
 // État partagé : aucun state.* ; réglages IndexedDB (invitations, retours, clé familiale).
-// Journal : LOG_TYPES.JS_RUNTIME (copie du presse-papiers). Tests : tools/test-voice-cache.mjs, tools/test-version.mjs.
+// Journal : LOG_TYPES.JS_RUNTIME (copie du presse-papiers, lecture) et LOG_TYPES.UX_FRICTION (phrase de passe refusée).
+// Tests : tools/test-version.mjs, tools/test-voice-cache.mjs, tools/capture-lot-i.mjs (T09, T10).
 // 🛡️ Console Super-Admin Bêta (100 familles), Liens d'invitation magiques, Assistant d'accueil (Setup Wizard),
 // Lien Partage Équipe (AVS / Orthophoniste) & Sauvegarde chiffrée Zero-Knowledge AES-256 (Web Crypto API).
 import * as db from '../db.js';
@@ -18,6 +19,7 @@ import { layoutFingerprint } from './grid-layout.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 import { APP_VERSION } from './version.js';
+import { adminHead, adminIconButton, adminScopeBanner, adminEmptyState, adminGateCard, adminSetupCard, adminKpiRow, adminQuotaLine, adminInviteCard, adminFreshInvite, adminFeedbackCard, adminDetails } from './admin-console-screen.js';
 import './storage.js';
 export { APP_VERSION };
 const isTrial = () => KalimatiStorage.isTrial();
@@ -284,20 +286,28 @@ export function adminSummaryCard(openAdmin) {
 }
 
 // ---------- Écran Complet : Console Super-Admin (administrateur de l'appareil) ----------
+// v10.79 (lot design J) : la porte (T09) et le tableau de bord (T10) suivent les maquettes.
+// Aucun chiffre inventé : les trois indicateurs sont calculés sur les invitations et les
+// retours enregistrés sur CE téléphone. Aucune donnée de santé n'est lue ni affichée.
 export function superAdminScreen(nav) {
-  const container = h('div', { class: 'screen stack' });
+  const container = h('div', { class: 'screen stack admin-console' });
   let filterStatus = 'all';
   let searchQuery = '';
   let lastCreatedInvite = null;
+  let invites = [];
+  let feedbacks = [];
+  let gateAttempts = 0;    // phrases refusées depuis l'ouverture de la page (remis à zéro au rechargement)
+  let gateMode = 'unlock'; // « unlock » quand une phrase existe déjà, « setup » au premier accès
+  let problem = '';        // dernière erreur lisible, affichée en ambre
+  let showCreate = false;  // la feuille de création est ouverte
+  let inviteListHolder = null;
+  let filterButtons = [];
+  let gateBanner = null;   // bandeau ambre de la porte, mis à jour sans effacer le champ tapé
 
-  const checkUnlocked = async () => {
-    const unlocked = superAdminUnlocked;
-    const hasKey = Boolean(await db.getSetting('superAdminKeyHash'));
-    if (unlocked && hasKey) {
-      await renderConsole();
-    } else {
-      await renderLogin();
-    }
+  // Erreur attrapée : toujours une ligne de journal, jamais un texte personnel.
+  const journal = (where, err) => {
+    const name = (err && err.name) || 'Error';
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, `admin_console_${where}_failed:${name}`, { module: `admin-beta.js:${where}`, sev: 'warn' });
   };
 
   // Retour : le tableau de bord seulement si le mode parent est ouvert, sinon l'accueil.
@@ -306,138 +316,166 @@ export function superAdminScreen(nav) {
     else window.location.href = window.location.pathname;
   };
 
-  const renderLogin = async () => {
-    const savedHash = await db.getSetting('superAdminKeyHash');
-    if (!savedHash) { renderFirstSetup(); return; }
-
-    const keyInput = h('input', {
-      type: 'password',
-      placeholder: 'Clé maître Super-Admin',
-      value: '',
-      autocomplete: 'current-password',
-    });
-    const err = h('p', { class: 'note err-text' });
-
-    const unlock = async () => {
-      const typed = await sha256Hex(keyInput.value);
-      if (typed === savedHash) {
-        superAdminUnlocked = true;
-        renderConsole();
-      } else {
-        err.textContent = 'Clé maître administrateur incorrecte.';
-      }
-    };
-
-    container.replaceChildren(
-      h('div', { class: 'row spread' },
-        h('h2', {}, '🛡️ Console Super-Admin Kalimati'),
-        btn('⬅ Retour', leave, 'ghost')),
-      h('section', { class: 'card-box stack' },
-        h('h3', {}, '🔑 Console Super-Admin de ce téléphone'),
-        h('p', { class: 'note' }, 'Cet espace sert à générer les liens d’invitation de la Bêta et à suivre la météo d’usage anonyme des familles.'),
-        h('p', { class: 'note' }, 'La clé maître est choisie sur ce téléphone au premier accès. Aucune empreinte n’est publiée dans le code de l’application.'),
-        h('label', { class: 'field' }, 'Clé Maître Super-Admin', keyInput),
-        err,
-        h('div', { class: 'row wrap' },
-          btn('🔓 Déverrouiller la Console Super-Admin', unlock, 'primary'),
-          )),
-    );
+  // ---------- Lecture des données réelles ----------
+  const readAll = async () => {
+    invites = await getBetaInvites();
+    feedbacks = await getBetaFeedback();
+    problem = '';
   };
 
-  // Premier accès : l'administrateur choisit lui-même la clé. Elle n'existe nulle part ailleurs.
-  const renderFirstSetup = () => {
-    const first = h('input', { type: 'password', placeholder: `Nouvelle clé maître (${MIN_MASTER_KEY_LENGTH} caractères minimum)`, autocomplete: 'new-password' });
-    const second = h('input', { type: 'password', placeholder: 'Recopier la clé maître', autocomplete: 'new-password' });
-    const err = h('p', { class: 'note err-text' });
-    const save = async () => {
-      const value = first.value.trim();
-      if (value.length < MIN_MASTER_KEY_LENGTH) { err.textContent = `Au moins ${MIN_MASTER_KEY_LENGTH} caractères.`; first.focus(); return; }
-      if (value !== second.value.trim()) { err.textContent = 'Les deux clés ne sont pas identiques.'; second.focus(); return; }
+  const openConsole = async () => {
+    try {
+      await readAll();
+    } catch (err) {
+      invites = [];
+      feedbacks = [];
+      problem = 'Lecture des invitations impossible sur ce téléphone.';
+      journal('read', err);
+    }
+    paintConsole();
+  };
+
+  // ---------- Porte : ouverture avec la phrase de passe ----------
+  // Texte du bandeau ambre : le vrai nombre de refus de cette page, sinon le rappel de récupération.
+  const gateNote = () => (gateAttempts > 0
+    ? `${gateAttempts} phrase${gateAttempts > 1 ? 's' : ''} refusée${gateAttempts > 1 ? 's' : ''} depuis l’ouverture de cette page. La phrase de passe ne peut pas être retrouvée : notez-la en lieu sûr.`
+    : 'La phrase de passe ne peut pas être retrouvée sur ce téléphone. Notez-la en lieu sûr.');
+
+  const unlockWith = async (value) => {
+    let saved = '';
+    try {
+      saved = await db.getSetting('superAdminKeyHash');
+    } catch (err) {
+      journal('key_read', err);
+      return 'Lecture impossible sur ce téléphone.';
+    }
+    let typed = '';
+    try {
+      typed = await sha256Hex(value);
+    } catch (err) {
+      journal('hash', err);
+      return 'Vérification impossible sur ce téléphone.';
+    }
+    if (typed !== saved) {
+      gateAttempts += 1;
+      // Le bandeau ambre montre le vrai nombre de refus, sans effacer la phrase tapée.
+      if (gateBanner && gateBanner.lastElementChild) gateBanner.lastElementChild.textContent = gateNote();
+      // « Cadenas » : le journal d'erreurs garde la trace des refus, sans le texte tapé.
+      logDiagnostic(LOG_TYPES.UX_FRICTION, 'super_admin_unlock_refused', { module: 'admin-beta.js:unlockWith' });
+      return 'Phrase de passe incorrecte.';
+    }
+    gateAttempts = 0;
+    problem = '';
+    superAdminUnlocked = true;
+    await openConsole();
+    return null;
+  };
+
+  // ---------- Premier accès : l'adulte choisit lui-même la phrase de passe ----------
+  const saveFirstKey = async (first, second) => {
+    const value = String(first || '').trim();
+    if (value.length < MIN_MASTER_KEY_LENGTH) return `Au moins ${MIN_MASTER_KEY_LENGTH} caractères.`;
+    if (value !== String(second || '').trim()) return 'Les deux phrases ne sont pas identiques.';
+    try {
       await db.setSetting('superAdminKeyHash', await sha256Hex(value));
-      first.value = ''; second.value = '';
-      superAdminUnlocked = true;
-      await renderConsole();
-    };
-    container.replaceChildren(
-      h('div', { class: 'row spread' },
-        h('h2', {}, '🛡️ Console Super-Admin Kalimati'),
-        btn('⬅ Retour', leave, 'ghost')),
-      h('section', { class: 'card-box stack' },
-        h('h3', {}, '🔑 Première fois sur ce téléphone : choisir la clé maître'),
-        h('p', { class: 'note' }, 'Cette clé protège seulement l’accès à la console sur cet appareil. Elle n’est pas publiée dans le code et ne peut pas être retrouvée : notez-la en lieu sûr.'),
-        h('label', { class: 'field' }, 'Clé maître', first),
-        h('label', { class: 'field' }, 'Confirmer la clé', second),
-        err,
-        h('div', { class: 'row wrap' },
-          btn('💾 Enregistrer la clé et ouvrir la console', save, 'primary'))),
-    );
+    } catch (err) {
+      journal('key_save', err);
+      return 'Enregistrement impossible : le stockage du téléphone refuse l’écriture.';
+    }
+    problem = '';
+    superAdminUnlocked = true;
+    await openConsole();
+    return null;
   };
 
-  const renderConsole = async () => {
-    const invites = await getBetaInvites();
-    const feedbacks = await getBetaFeedback();
-    const activeCount = invites.filter((i) => i.status === 'active').length;
-    const pendingCount = invites.filter((i) => i.status === 'pending').length;
-    const suspendedCount = invites.filter((i) => i.status === 'suspended').length;
-    const totalDevices = invites.reduce((acc, i) => acc + (i.usedDevices || 0), 0);
-    const unreadFb = feedbacks.filter((f) => !f.resolved).length;
+  const paintGate = () => {
+    const card = gateMode === 'setup'
+      ? adminSetupCard({ minLength: MIN_MASTER_KEY_LENGTH, onSave: saveFirstKey, onError: journal })
+      : adminGateCard({ onSubmit: unlockWith, onError: journal });
+    gateBanner = adminScopeBanner(gateNote(), 'warn');
+    container.replaceChildren(
+      adminHead({
+        title: 'Console',
+        sub: 'Accès réservé · journalisé',
+        onBack: leave,
+        actions: [h('span', { class: 'ds-chip ds-chip--info' }, 'Verrouillé')],
+      }),
+      card,
+      gateBanner,
+      h('p', { class: 'note ac-scope' }, 'Cette porte n’ouvre aucun dossier d’enfant : ni prénom, ni photo, ni voix, ni essai. Elle donne seulement les invitations, les retours bêta et la phrase de passe de ce téléphone.'));
+  };
 
-    // 1. Création en 10 secondes
-    const labelInput = h('input', {
-      placeholder: 'Ex. Famille référée #12, ou prénom du parent…',
-      maxlength: 70,
-    });
-    const quotaSelect = h('select', {},
-      h('option', { value: '3', selected: 'selected' }, '3 appareils (Papa + Maman + AVS)'),
-      h('option', { value: '2' }, '2 appareils (Papa + Maman)'),
-      h('option', { value: '4' }, '4 appareils (Famille + AVS + Orthophoniste)'),
-      h('option', { value: '5' }, '5 appareils (Équipe complète)'),
-      h('option', { value: '1' }, '1 appareil unique'));
+  // ---------- Gestes sur une invitation (écriture locale, jamais de réseau) ----------
+  const saveInvites = async (message) => {
+    try {
+      await saveBetaInvites(invites);
+      problem = '';
+    } catch (err) {
+      problem = message;
+      logDiagnostic(LOG_TYPES.STORAGE_QUOTA, `admin_invite_save_failed:${(err && err.name) || 'Error'}`, { module: 'admin-beta.js:saveInvites', sev: 'warn' });
+    }
+    paintConsole();
+  };
 
-    const handleCreateInvite = async () => {
-      const created = await createBetaInvite({
-        label: labelInput.value.trim() || `Famille référée #${invites.length + 1}`,
-        maxDevices: Number(quotaSelect.value) || 3,
+  const createInvite = async (label, devices) => {
+    try {
+      lastCreatedInvite = await createBetaInvite({
+        label: String(label || '').trim() || `Invitation #${invites.length + 1}`,
+        maxDevices: Number(devices) || 3,
       });
-      lastCreatedInvite = created;
-      await renderConsole();
-    };
+      invites = await getBetaInvites();
+      problem = '';
+    } catch (err) {
+      problem = 'Création impossible sur ce téléphone.';
+      logDiagnostic(LOG_TYPES.STORAGE_QUOTA, `admin_invite_create_failed:${(err && err.name) || 'Error'}`, { module: 'admin-beta.js:createInvite', sev: 'warn' });
+    }
+    showCreate = false;
+    paintConsole();
+  };
 
-    // Carte du lien magique fraîchement généré
-    const highlightCard = lastCreatedInvite ? (() => {
-      const url = buildInviteUrl(lastCreatedInvite.code);
-      const waHref = buildWhatsAppInviteLink(lastCreatedInvite);
-      const copyNote = h('span', { class: 'note' });
-      return h('div', { class: 'invite-result-card highlight' },
-        
-        h('div', { class: 'stack' },
-          h('div', { class: 'row spread wrap' },
-            h('strong', {}, `✨ Lien magique prêt : ${lastCreatedInvite.label}`),
-            h('span', { class: 'status-pill pending' }, `Code ${lastCreatedInvite.code} · ${lastCreatedInvite.maxDevices} appareils`)),
-          h('code', { class: 'magic-url' }, url),
-          h('div', { class: 'row wrap' },
-            h('a', { class: 'btn primary', href: waHref, target: '_blank', rel: 'noopener' }, '📲 Envoyer sur WhatsApp (1 tap)'),
-            btn('📋 Copier le lien magique', async () => {
-              try { await navigator.clipboard.writeText(url); copyNote.textContent = 'Lien copié ✅'; } catch { copyNote.textContent = 'Sélectionnez le lien ci-dessus.'; }
-            }, 'ghost'),
-            btn('🪄 Tester l’ouverture du lien (Setup Wizard)', () => {
-              // Import différé : évite le cycle admin-beta ↔ admin-files au chargement.
-              import('./admin-files.js').then((m) => m.openSetupWizard({ inviteCode: lastCreatedInvite.code, onDone: renderConsole }));
-            }, 'ghost'),
-            copyNote)));
-    })() : null;
+  const removeInvite = async (invite) => {
+    invites = invites.filter((row) => row.code !== invite.code);
+    if (lastCreatedInvite && lastCreatedInvite.code === invite.code) lastCreatedInvite = null;
+    await saveInvites('Suppression impossible : le stockage du téléphone refuse l’écriture.');
+  };
 
-    // 2. Filtrage de la liste des invitations
-    const filteredInvites = invites.filter((inv) => {
-      if (filterStatus !== 'all' && inv.status !== filterStatus) return false;
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        return inv.code.toLowerCase().includes(q) || (inv.label || '').toLowerCase().includes(q) || (inv.deviceType || '').toLowerCase().includes(q);
-      }
+  const copyInviteUrl = async (invite) => {
+    try {
+      await navigator.clipboard.writeText(buildInviteUrl(invite.code));
       return true;
-    });
+    } catch (err) {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'clipboard_copy_failed', { module: 'admin-beta.js:copyInviteUrl', sev: 'warn' });
+      return false;
+    }
+  };
 
-    const exportInvitesCsv = () => {
+  const testInvite = (invite) => {
+    // Import différé : évite le cycle admin-beta ↔ admin-files au chargement.
+    import('./admin-files.js')
+      .then((m) => m.openSetupWizard({ inviteCode: invite.code, onDone: openConsole }))
+      .catch((err) => {
+        problem = 'L’assistant d’ouverture n’a pas pu être chargé.';
+        journal('setup_wizard', err);
+        paintConsole();
+      });
+  };
+
+  const toggleFeedback = async (feedback) => {
+    const before = feedback.resolved;
+    feedback.resolved = !before;
+    try {
+      await db.setSetting('betaFeedback', feedbacks);
+    } catch (err) {
+      feedback.resolved = before;
+      problem = 'Enregistrement impossible : le stockage du téléphone refuse l’écriture.';
+      logDiagnostic(LOG_TYPES.STORAGE_QUOTA, `admin_feedback_save_failed:${(err && err.name) || 'Error'}`, { module: 'admin-beta.js:toggleFeedback', sev: 'warn' });
+    }
+    paintConsole();
+  };
+
+  // Export CSV : mêmes colonnes qu'avant, pour ne rien retirer à l'adulte.
+  const exportInvitesCsv = () => {
+    try {
       const header = ['code', 'repere_admin', 'statut', 'appareils_utilises', 'quota_appareils', 'derniere_connexion', 'version_app', 'type_appareil', 'sous_liens_equipe'];
       const rows = invites.map((i) => [
         i.code,
@@ -451,174 +489,237 @@ export function superAdminScreen(nav) {
         (i.teamLinks || []).map((t) => `${t.role}:${t.code}`).join(' | '),
       ].join(';'));
       const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
-      const a = h('a', { href: URL.createObjectURL(blob), download: `kalimati-invitations-beta-${dayKey()}.csv` });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-invitations-beta-${dayKey()}.csv` });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    } catch (err) {
+      problem = 'Export impossible : le téléphone refuse d’écrire le fichier.';
+      logDiagnostic(LOG_TYPES.STORAGE_QUOTA, `admin_csv_failed:${(err && err.name) || 'Error'}`, { module: 'admin-beta.js:exportInvitesCsv', sev: 'warn' });
+      paintConsole();
+    }
+  };
+
+  // ---------- Liste filtrée, peinte seule (aucune relecture de la base au clavier) ----------
+  const paintInviteList = () => {
+    if (!inviteListHolder) return;
+    const query = searchQuery.trim().toLowerCase();
+    const shown = invites.filter((invite) => {
+      if (filterStatus !== 'all' && invite.status !== filterStatus) return false;
+      if (!query) return true;
+      return [invite.code, invite.label, invite.deviceType]
+        .some((field) => String(field || '').toLowerCase().includes(query));
+    });
+    for (const [value, button] of filterButtons) button.setAttribute('aria-pressed', filterStatus === value ? 'true' : 'false');
+    if (!shown.length) {
+      inviteListHolder.replaceChildren(adminEmptyState({
+        title: invites.length ? 'Aucune invitation ne correspond' : 'Aucune invitation sur ce téléphone',
+        note: invites.length ? 'Effacez la recherche ou choisissez « Toutes ».' : 'Touchez « Créer » pour générer un premier lien.',
+      }));
+      return;
+    }
+    const saveError = 'Enregistrement impossible : le stockage du téléphone refuse l’écriture.';
+    inviteListHolder.replaceChildren(...shown.map((invite) => adminInviteCard({
+      invite,
+      waHref: buildWhatsAppInviteLink(invite),
+      onCopy: copyInviteUrl,
+      onGrow: (row) => { row.maxDevices = (row.maxDevices || 3) + 1; saveInvites(saveError); },
+      onReset: (row) => { row.usedDevices = 0; row.deviceType = 'Réinitialisé (prêt pour un nouveau téléphone)'; saveInvites(saveError); },
+      onToggleStatus: (row) => { row.status = row.status === 'suspended' ? (row.activatedAt ? 'active' : 'pending') : 'suspended'; saveInvites(saveError); },
+      onRemove: (row) => { if (window.confirm(`Supprimer l’invitation ${row.code} (${row.label}) ?`)) removeInvite(row); },
+      onError: journal,
+    })));
+  };
+
+  // ---------- Tableau de bord T10 ----------
+  const paintConsole = () => {
+    const active = invites.filter((i) => i.status === 'active').length;
+    const pending = invites.filter((i) => i.status === 'pending').length;
+    const suspended = invites.filter((i) => i.status === 'suspended').length;
+    const seen = invites.filter((i) => i.lastSeen);
+    const upToDate = seen.filter((i) => i.appVersion === APP_VERSION).length;
+    const unread = feedbacks.filter((f) => !f.resolved).length;
+    const today = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+
+    // 1. Trois indicateurs réels, calculés sur ce téléphone.
+    const kpis = adminKpiRow([
+      { label: 'Invitations actives', value: String(active), sub: pending ? `${pending} en attente d’ouverture` : 'aucune en attente' },
+      { label: 'Appareils à jour', value: seen.length ? `${upToDate} / ${seen.length}` : '—', sub: seen.length ? APP_VERSION : 'aucune ouverture enregistrée' },
+      { label: 'Retours à lire', value: String(unread), sub: `${feedbacks.length} reçu${feedbacks.length > 1 ? 's' : ''} au total` },
+    ]);
+
+    // 2. Feuille de création (ouverte par « Créer »).
+    const labelInput = h('input', { placeholder: 'Ex. Famille référée 12', maxlength: 70, 'aria-label': 'Repère de l’invitation' });
+    const quotaSelect = h('select', { 'aria-label': 'Appareils autorisés' },
+      h('option', { value: '3', selected: 'selected' }, '3 appareils (Papa + Maman + AVS)'),
+      h('option', { value: '2' }, '2 appareils (Papa + Maman)'),
+      h('option', { value: '4' }, '4 appareils (Famille + AVS + Orthophoniste)'),
+      h('option', { value: '5' }, '5 appareils (Équipe complète)'),
+      h('option', { value: '1' }, '1 appareil unique'));
+    const createForm = showCreate
+      ? h('div', { class: 'ac-create' },
+        h('div', { class: 'pro-grid-2' },
+          h('label', { class: 'pro-field' }, 'Repère pour vous', labelInput),
+          h('label', { class: 'pro-field' }, 'Appareils autorisés', quotaSelect)),
+        h('button', { type: 'button', class: 'pro-btn pro-btn--primary', onclick: () => createInvite(labelInput.value, quotaSelect.value) }, 'Générer le lien'))
+      : null;
+
+    const fresh = lastCreatedInvite
+      ? adminFreshInvite({
+        invite: lastCreatedInvite,
+        url: buildInviteUrl(lastCreatedInvite.code),
+        waHref: buildWhatsAppInviteLink(lastCreatedInvite),
+        onCopy: copyInviteUrl,
+        onTest: testInvite,
+        onError: journal,
+      })
+      : null;
+
+    // 3. Filtres et recherche : la liste se repeint seule, sans relire la base.
+    filterButtons = [];
+    const filters = h('div', { class: 'pro-filters' }, ...[
+      ['all', `Toutes (${invites.length})`],
+      ['active', `Actives (${active})`],
+      ['pending', `En attente (${pending})`],
+      ['suspended', `Suspendues (${suspended})`],
+    ].map(([value, label]) => {
+      const button = h('button', {
+        type: 'button',
+        class: 'pro-filter',
+        'aria-pressed': filterStatus === value ? 'true' : 'false',
+        onclick: () => { filterStatus = value; paintInviteList(); },
+      }, label);
+      filterButtons.push([value, button]);
+      return button;
+    }));
+
+    const search = h('div', { class: 'pro-search' },
+      h('input', {
+        type: 'search',
+        value: searchQuery,
+        placeholder: 'Chercher un code',
+        'aria-label': 'Rechercher une invitation',
+        oninput: (event) => { searchQuery = event.target.value; paintInviteList(); },
+      }));
+
+    inviteListHolder = h('div', { class: 'ac-invite-list' });
+
+    const invitesCard = h('section', { class: 'ds-card ds-card--pad ac-section' },
+      h('div', { class: 'ac-section-head' },
+        h('h3', {}, 'Invitations'),
+        h('button', {
+          type: 'button',
+          class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn',
+          'aria-expanded': showCreate ? 'true' : 'false',
+          onclick: () => { showCreate = !showCreate; paintConsole(); },
+        }, showCreate ? 'Annuler' : '+ Créer')),
+      h('p', { class: 'note' }, `${invites.length} lien${invites.length > 1 ? 's' : ''} créé${invites.length > 1 ? 's' : ''} sur ce téléphone · ${active} activé${active > 1 ? 's' : ''}`),
+      createForm,
+      fresh,
+      filters,
+      search,
+      inviteListHolder,
+      h('button', { type: 'button', class: 'pro-btn pro-btn--quiet ac-btn', onclick: exportInvitesCsv }, 'Exporter les invitations (CSV)'));
+
+    // 4. Retours bêta de ce téléphone.
+    const feedbackCard = h('section', { class: 'ds-card ds-card--pad ac-section' },
+      h('div', { class: 'ac-section-head' },
+        h('h3', {}, 'Retours bêta'),
+        unread ? h('span', { class: 'ds-chip ds-chip--warn' }, `${unread} à lire`) : h('span', { class: 'ds-chip ds-chip--done' }, 'à jour')),
+      feedbacks.length
+        ? h('div', { class: 'ac-feedback-list' }, ...feedbacks.map((feedback) => adminFeedbackCard({ feedback, onToggle: toggleFeedback })))
+        : adminEmptyState({ title: 'Aucun retour pour le moment', note: 'Les retours écrits depuis ce téléphone apparaissent ici.' }));
+
+    // 5. Tableau Zero-Knowledge (contenu inchangé, replié pour laisser la console calme).
+    const zeroKnowledge = adminDetails({
+      title: 'Ce que cette console voit, et ce qu’elle ne voit pas',
+      children: [
+        h('p', { class: 'note' }, 'Cette console ne lit que ce téléphone. Elle ne reçoit rien des autres familles.'),
+        h('div', { class: 'scatter-wrap' },
+          h('table', { class: 'scatter-table zk-table' },
+            h('thead', {},
+              h('tr', {},
+                h('th', {}, 'Ce que vous pouvez piloter'),
+                h('th', {}, 'Ce qui reste dans le téléphone de la famille'))),
+            h('tbody', {},
+              h('tr', {},
+                h('td', {}, `Compteur : ${active} / ${MAX_BETA_FAMILIES} invitations activées`),
+                h('td', {}, 'Le prénom réel, les vraies photos et les vidéos de l’enfant')),
+              h('tr', {},
+                h('td', {}, 'Gestion des accès : créer, prolonger (+1 appareil), suspendre ou réinitialiser un lien si un parent change de téléphone'),
+                h('td', {}, 'Le détail des essais ABA, du journal ABC et des bilans orthophoniques')),
+              h('tr', {},
+                h('td', {}, `Météo d’usage anonyme : date de dernière connexion, version de l’app (${APP_VERSION}), type d’appareil`),
+                h('td', {}, 'Les enregistrements vocaux de l’enfant et des parents')),
+              h('tr', {},
+                h('td', {}, 'Boîte de réception des retours bêta : bugs signalés et suggestions écrites depuis ce téléphone'),
+                h('td', {}, 'Les notes cliniques personnelles des parents, de l’AVS et de l’orthophoniste'))))),
+      ],
+    });
+
+    // 6. Phrase de passe de cette console.
+    const newKeyIn = h('input', { type: 'password', autocomplete: 'new-password', placeholder: `Nouvelle phrase de passe (${MIN_MASTER_KEY_LENGTH} caractères minimum)`, 'aria-label': 'Nouvelle phrase de passe' });
+    const keyNote = h('p', { class: 'ac-error', role: 'status', 'aria-live': 'polite' });
+    const changeKey = async () => {
+      const value = newKeyIn.value.trim();
+      if (value.length < MIN_MASTER_KEY_LENGTH) { keyNote.textContent = `Au moins ${MIN_MASTER_KEY_LENGTH} caractères.`; return; }
+      try {
+        await db.setSetting('superAdminKeyHash', await sha256Hex(value));
+      } catch (err) {
+        keyNote.textContent = 'Enregistrement impossible : le stockage du téléphone refuse l’écriture.';
+        logDiagnostic(LOG_TYPES.STORAGE_QUOTA, `admin_key_save_failed:${(err && err.name) || 'Error'}`, { module: 'admin-beta.js:changeKey', sev: 'warn' });
+        return;
+      }
+      newKeyIn.value = '';
+      keyNote.textContent = 'Nouvelle phrase de passe enregistrée sur ce téléphone. L’ancienne ne marche plus ici.';
     };
-
-    // 3. Tableau de garantie Zero-Knowledge (Ce que vous pilotez vs Ce qui reste 100 % privé)
-    const zeroKnowledgeTable = h('section', { class: 'card-box' },
-      h('h3', {}, '🔐 Ce que la console voit, et ce qu’elle ne voit pas'),
-      h('p', { class: 'note' }, 'Important : cette console ne voit que les invitations et les retours créés sur CE téléphone. Elle ne reçoit rien des autres familles.'),
-      h('div', { class: 'scatter-wrap' },
-        h('table', { class: 'scatter-table zk-table' },
-          h('thead', {},
-            h('tr', {},
-              h('th', {}, '✅ Ce que vous pouvez piloter (Console Super-Admin)'),
-              h('th', {}, '🔒 Ce qui reste dans le téléphone de la famille'))),
-          h('tbody', {},
-            h('tr', {},
-              h('td', {}, `Compteur (sur ce téléphone) : ${activeCount} / ${MAX_BETA_FAMILIES} invitations activées`),
-              h('td', {}, 'Le prénom réel, les vraies photos et les vidéos de l’enfant')),
-            h('tr', {},
-              h('td', {}, 'Gestion des accès : créer, prolonger (+1 appareil), suspendre ou réinitialiser un lien si un parent change de téléphone'),
-              h('td', {}, 'Le détail des essais ABA, du journal ABC et des bilans orthophoniques')),
-            h('tr', {},
-              h('td', {}, `Météo d’usage anonyme : date de dernière connexion, version de l’app (${APP_VERSION}), type d’appareil (iOS/Android)`),
-              h('td', {}, 'Les enregistrements vocaux de l’enfant et des parents (Français / Darija)')),
-            h('tr', {},
-              h('td', {}, 'Boîte de réception des retours Bêta : bugs signalés et suggestions envoyées par les 100 familles ou leurs thérapeutes'),
-              h('td', {}, 'Les notes cliniques personnelles des parents, de l’AVS et de l’orthophoniste'))))));
-
-    // 4. Clé maître locale (aucune empreinte publiée dans le code)
-    const newKeyIn = h('input', { type: 'password', autocomplete: 'new-password', placeholder: `Nouvelle clé maître (${MIN_MASTER_KEY_LENGTH} caractères minimum)` });
-    const keyNote = h('span', { class: 'note' });
+    const keyCard = adminDetails({
+      title: 'Phrase de passe de cette console',
+      children: [
+        h('p', { class: 'note' }, 'Elle protège seulement l’accès à cette console sur cet appareil. Elle n’est jamais écrite dans le code et ne peut pas être retrouvée.'),
+        h('label', { class: 'pro-field' }, 'Changer la phrase de passe', newKeyIn),
+        h('button', { type: 'button', class: 'pro-btn pro-btn--ghost', onclick: changeKey }, 'Enregistrer la nouvelle phrase'),
+        keyNote,
+      ],
+    });
 
     container.replaceChildren(
-      h('div', { class: 'row spread wrap' },
-        h('h2', {}, '🛡️ Console Super-Admin · Bêta 100 Familles'),
-        h('div', { class: 'row wrap' },
-          btn('📥 Exporter CSV des invitations', exportInvitesCsv, 'ghost tiny'),
-          btn('🔒 Verrouiller Console', () => { superAdminUnlocked = false; renderLogin(); }, 'ghost tiny'))),
-
-      // Compteurs temps réel
-      h('section', { class: 'card-box kpi-block' },
-        h('h3', {}, `📊 Compteur Bêta sur ce téléphone (${activeCount} / ${MAX_BETA_FAMILIES})`),
-        h('div', { class: 'kpis ortho-kpis' },
-          h('div', { class: 'kpi' }, h('strong', {}, `${activeCount} / ${MAX_BETA_FAMILIES}`), h('span', {}, 'Invitations activées ✅')),
-          h('div', { class: 'kpi' }, h('strong', {}, String(pendingCount)), h('span', {}, 'En attente d’ouverture ⏳')),
-          h('div', { class: 'kpi' }, h('strong', {}, String(totalDevices)), h('span', {}, 'Appareils actifs (iOS/Android)')),
-          h('div', { class: 'kpi' }, h('strong', {}, `${unreadFb} / ${feedbacks.length}`), h('span', {}, 'Retours Bêta non lus 💡'))),
-        h('div', { class: 'progress-bar big' }, h('span', { style: { width: `${Math.min(100, Math.round((activeCount / MAX_BETA_FAMILIES) * 100))}%` } }))),
-
-      // Création d'invitation en 10 secondes
-      h('section', { class: 'card-box stack' },
-        h('h3', {}, '➕ Nouvelle invitation Bêta (Création en 10 secondes)'),
-        h('div', { class: 'wizard-grid-2' },
-          h('label', { class: 'field' }, 'Repère pour vous (ex. « Famille référée #12 »)', labelInput),
-          h('label', { class: 'field' }, 'Quota d’appareils autorisés', quotaSelect)),
-        h('div', { class: 'row wrap' },
-          btn('➕ Générer le lien d’invitation magique', handleCreateInvite, 'primary')),
-        highlightCard),
-
-      // Gestion des accès & Météo d'usage anonyme
-      h('section', { class: 'card-box stack' },
-        h('div', { class: 'row spread wrap' },
-          h('h3', {}, `🎟️ Gestion des accès & Météo d’usage anonyme (${filteredInvites.length})`),
-          h('div', { class: 'row wrap' },
-            ...[
-              ['all', `Toutes (${invites.length})`],
-              ['active', `Activées ✅ (${activeCount})`],
-              ['pending', `En attente ⏳ (${pendingCount})`],
-              ['suspended', `Suspendues ⛔ (${suspendedCount})`],
-            ].map(([st, lbl]) => h('button', {
-              type: 'button',
-              class: `pill-btn${filterStatus === st ? ' active' : ''}`,
-              onclick: () => { filterStatus = st; renderConsole(); },
-            }, lbl)))),
-        h('input', {
-          placeholder: '🔍 Rechercher un code (ex. KALI-012) ou un repère (ex. #12)…',
-          value: searchQuery,
-          oninput: (e) => { searchQuery = e.target.value; renderConsole(); },
-        }),
-        h('div', { class: 'stack' }, filteredInvites.map((inv) => {
-          const url = buildInviteUrl(inv.code);
-          const waHref = buildWhatsAppInviteLink(inv);
-          const qrHolder = h('div', { hidden: true });
-          const statusBadge = inv.status === 'active'
-            ? h('span', { class: 'status-pill ok' }, 'Activé ✅')
-            : inv.status === 'suspended'
-              ? h('span', { class: 'status-pill low' }, 'Suspendu ⛔')
-              : h('span', { class: 'status-pill pending' }, 'En attente ⏳');
-
-          const lastSeenText = inv.lastSeen
-            ? new Date(inv.lastSeen).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-            : 'Jamais connecté';
-
-          return h('div', { class: 'admin-invite-row stack' },
-            h('div', { class: 'row spread wrap' },
-              h('div', {},
-                h('strong', {}, `${inv.code} — ${inv.label}`),
-                h('p', { class: 'note' }, `📱 Appareils : ${inv.usedDevices || 0} / ${inv.maxDevices} · 🌤️ Dernière connexion : ${lastSeenText} · Version : ${inv.appVersion || '—'} · Appareil : ${inv.deviceType || '—'}`),
-                (inv.teamLinks && inv.teamLinks.length)
-                  ? h('p', { class: 'note' }, `🤝 Sous-liens équipe générés par le parent : ${inv.teamLinks.map((t) => `${t.role} (${t.code})`).join(', ')}`)
-                  : null),
-              statusBadge),
-            h('div', { class: 'row wrap' },
-              h('a', { class: 'btn primary tiny', href: waHref, target: '_blank', rel: 'noopener' }, '📲 WhatsApp'),
-              btn('📋 Copier lien', async (e) => {
-                try { await navigator.clipboard.writeText(url); e.target.textContent = 'Copié ✅'; } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'clipboard_copy_failed', { module: 'admin-beta.js:renderConsole', sev: 'warn' }); }
-              }, 'ghost tiny'),
-              btn('➕ +1 appareil', async () => {
-                inv.maxDevices = (inv.maxDevices || 3) + 1;
-                await saveBetaInvites(invites);
-                await renderConsole();
-              }, 'ghost tiny'),
-              btn('🔄 Réinitialiser téléphone', async () => {
-                inv.usedDevices = 0;
-                inv.deviceType = 'Réinitialisé (prêt pour nouveau téléphone)';
-                await saveBetaInvites(invites);
-                await renderConsole();
-              }, 'ghost tiny'),
-              btn(inv.status === 'suspended' ? '▶️ Réactiver' : '⛔ Suspendre', async () => {
-                inv.status = inv.status === 'suspended' ? (inv.activatedAt ? 'active' : 'pending') : 'suspended';
-                await saveBetaInvites(invites);
-                await renderConsole();
-              }, 'ghost tiny'),
-              btn('🗑️', async () => {
-                if (!window.confirm(`Supprimer l’invitation ${inv.code} (${inv.label}) ?`)) return;
-                await saveBetaInvites(invites.filter((x) => x.code !== inv.code));
-                await renderConsole();
-              }, 'ghost tiny')),
-            qrHolder);
-        }))),
-
-      // Boîte de réception des retours Bêta
-      h('section', { class: 'card-box stack' },
-        h('h3', {}, `📬 Boîte de réception des retours Bêta (${feedbacks.length})`),
-        feedbacks.length === 0
-          ? h('p', { class: 'note' }, 'Aucun retour ou bug signalé pour le moment.')
-          : feedbacks.map((fb) => h('div', { class: 'admin-invite-row row spread wrap' },
-            h('div', {},
-              h('strong', {}, `${fb.category} · Code ${fb.inviteCode} (${fb.role})`),
-              h('p', {}, fb.message),
-              h('small', { class: 'note' }, `${new Date(fb.createdAt).toLocaleString('fr-FR')} · ${fb.deviceType} · ${fb.appVersion}`)),
-            btn(fb.resolved ? '✅ Traité' : 'Marquer traité', async () => {
-              fb.resolved = !fb.resolved;
-              await db.setSetting('betaFeedback', feedbacks);
-              await renderConsole();
-            }, fb.resolved ? 'ghost tiny' : 'primary tiny')))),
-
-      // Tableau Zero-Knowledge
-      zeroKnowledgeTable,
-
-      // Clé maître locale
-      h('details', { class: 'card-box' },
-        h('summary', {}, '🔐 Clé maître de cette console (ce téléphone)'),
-        h('div', { class: 'stack' },
-          h('p', { class: 'note' }, 'La clé maître protège seulement l’accès à cette console sur cet appareil. Elle n’est jamais écrite dans le code et ne peut pas être retrouvée : notez-la en lieu sûr.'),
-          h('label', { class: 'field' }, 'Changer la clé maître', newKeyIn),
-          h('div', { class: 'row wrap' },
-            btn('Enregistrer la nouvelle clé', async () => {
-              if (newKeyIn.value.trim().length < MIN_MASTER_KEY_LENGTH) { keyNote.textContent = `Au moins ${MIN_MASTER_KEY_LENGTH} caractères.`; return; }
-              await db.setSetting('superAdminKeyHash', await sha256Hex(newKeyIn.value));
-              newKeyIn.value = '';
-              keyNote.textContent = 'Nouvelle clé enregistrée sur ce téléphone ✅ L’ancienne ne marche plus ici.';
-            }, 'primary'),
-            keyNote))),
+      adminHead({
+        title: 'Administration',
+        sub: `Cohorte d’essai · ${today}`,
+        onBack: leave,
+        actions: [
+          adminIconButton('refresh', 'Actualiser les invitations', () => { openConsole(); }),
+          adminIconButton('lock', 'Verrouiller la console', () => { superAdminUnlocked = false; gateAttempts = 0; paintGate(); }),
+        ],
+      }),
+      problem ? adminScopeBanner(problem, 'warn') : null,
+      kpis,
+      adminQuotaLine({ active, max: MAX_BETA_FAMILIES }),
+      invitesCard,
+      adminScopeBanner('Aucun identifiant d’enfant, aucune donnée de santé dans cette console. Seulement des accès, des versions et des retours de ce téléphone.'),
+      feedbackCard,
+      zeroKnowledge,
+      keyCard,
     );
+    paintInviteList();
+  };
+
+  const checkUnlocked = async () => {
+    let hasKey = false;
+    try {
+      hasKey = Boolean(await db.getSetting('superAdminKeyHash'));
+    } catch (err) {
+      journal('key_check', err);
+    }
+    gateMode = hasKey ? 'unlock' : 'setup';
+    if (superAdminUnlocked && hasKey) {
+      await openConsole();
+      return;
+    }
+    paintGate();
   };
 
   checkUnlocked();
   return container;
 }
+

@@ -77,7 +77,7 @@ await check('L’alerte est réservée à Progrès et gardée hors ligne', () =>
   const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert.match(dashboard, /from '\.\/storage-warning\.js'/);
-  assert.match(dashboard, /storageWarningBox\(\)/);
+  assert.match(dashboard, /storageWarningBox\(nav\)/);
   assert.doesNotMatch(app, /storage-warning/, 'aucun inventaire au démarrage de l’application');
   assert.match(sw, /'\.\/modules\/storage-warning\.js'/);
 });

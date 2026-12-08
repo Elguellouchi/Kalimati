@@ -469,8 +469,20 @@ body .screen.home .app-version {
 .talk { gap: 8px; }
 
 .talk-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   padding: 6px 12px 0;
 }
+
+.talk-head-text { flex: 1; min-width: 0; }
+.talk-search-jump { margin-top: 4px; }
+.talk-status-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 12px 4px; }
+.talk-status { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 800; }
+.talk-status--ok { background: var(--success-fill, #E4F3EE); color: var(--success-ink, #1F5F4C); }
+.talk-status--warn { background: var(--peach-fill, #FBE7E1); color: #8A4A2B; }
+.talk-status--soft { background: var(--surface-mid, #F1ECE2); color: var(--muted); }
 
 .talk-title {
   margin: 0;
@@ -648,6 +660,14 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
 .talk-phrase-say { flex: 1 1 60%; }
 .talk-phrase-clear { flex: 0 1 auto; white-space: nowrap; }
 
+/* E03 : l’accord appliqué, sous les boutons, avec sa pastille « accord ». */
+.talk-accord { display: flex; align-items: center; gap: 10px; margin-top: 2px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-low, var(--surface)); }
+.talk-accord-badge { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--info-fill); color: var(--info-ink); font-size: 12px; font-weight: 800; }
+.talk-accord-text { flex: 1; min-width: 0; }
+.talk-accord-text b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+.talk-accord-text small { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); }
+.talk-accord-chip { flex: none; border-radius: 999px; background: var(--info-fill); color: var(--info-ink); font-size: 12px; font-weight: 800; padding: 4px 10px; }
+
 /* SUGGESTIONS (E03) : trois pastilles lisibles sous la phrase, pas une rangée de mini-cartes. */
 .talk > .suggest-row:not([hidden]) {
   display: flex;
@@ -673,6 +693,8 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
   letter-spacing: .1em;
   color: var(--muted);
 }
+/* X09 : en arabe et en darija (lettres arabes), le titre passe aussi en arabe. */
+:root[dir="rtl"] .talk > .suggest-row:not([hidden])::before { content: "اقتراحات"; }
 .talk > .suggest-row > .suggest-label { display: none; }
 
 .talk > .suggest-row .suggest-label {
@@ -696,6 +718,11 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
   align-items: center;
   box-shadow: none;
 }
+
+/* E03 : la première proposition est la plus probable. Teinte douce (pas d'aplat saturé),
+   et texte vert foncé pour rester lisible même en thème Doux sombre. */
+.talk > .suggest-row button.card.small:first-of-type { background: var(--brand-soft); border-color: var(--brand); }
+.talk > .suggest-row button.card.small:first-of-type .label { color: var(--brand-dark); }
 
 .talk > .suggest-row button.card.small::before { display: none; }
 .talk > .suggest-row button.card.small > .visual { display: none; }
@@ -727,3 +754,35 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
   body.parent #backup-pill { min-width: 0; padding: 0 9px; gap: 5px; }
   body.parent #backup-pill .util-label { overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Lot I (X05) : image absente sur une carte — ambre doux, carte toujours utilisable. */
+.visual-missing-panel {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 4px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--amber-fill);
+  color: var(--amber-ink);
+}
+.visual-missing-title { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-weight: 800; font-size: 16.5px; line-height: 1.35; }
+.visual-missing-icon { flex: none; font-size: 19px; line-height: 1.3; }
+.visual-missing-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.visual-missing-actions .btn { min-height: 48px; flex: 1 1 160px; justify-content: center; }
+.visual-missing-note { margin: 0; color: var(--amber-ink); opacity: .85; text-align: center; }
+
+/* Maquette E04 : familles de mots de la vue adulte (Tout / Verbes / Noms / Lieux). */
+.talk-grams { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 12px 8px; }
+.talk-gram {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 8px 16px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--text);
+  font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer;
+}
+.talk-gram.active { background: #2E2C28; color: #FFFFFF; border-color: #2E2C28; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="doux"] .talk-gram.active { background: #EDE7DA; color: #22302A; border-color: #EDE7DA; }
+}
+.talk-gram-count { font-weight: 700; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .talk-gram { transition: none; } }

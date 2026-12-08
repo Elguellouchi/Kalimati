@@ -81,7 +81,7 @@ export const CLINIC_FR = {
   sayTouch: 'Je touche {x}',
 
   stopOpen: '🟢 Coffre ouvert : touche !',
-  stopClosed: '🔴 Coffre fermé : on s’arrête.',
+  stopClosed: '⏸️ Coffre fermé : on s’arrête.',
   stopPoints: '{n} points',
   stopEnd: 'Bravo ! Tu as su t’arrêter.',
 

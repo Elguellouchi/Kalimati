@@ -431,3 +431,51 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
   white-space: nowrap;
 }
 .amz-chip.ok { background: var(--brand-soft); color: var(--brand-dark); }
+
+/* Lot I (X02) : squelette du tableau de bord — même forme que les blocs à venir. */
+.pg-skel .sk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pg-skel .sk-tile { min-height: 96px; background: var(--soft); border-color: transparent; }
+.pg-skel .sk-row { min-height: 108px; gap: 10px; }
+.pg-skel .sk-bar { height: 56px; border-radius: 16px; background: var(--soft); }
+.pg-skel .pg-skel-note { margin: 4px auto 0; max-width: 40ch; text-align: center; color: var(--muted); }
+
+/* Lot I (X06) : écran Stockage — jauge, trois gestes de nettoyage, confirmation en deux appuis. */
+.storage-screen .storage-head { display: flex; align-items: center; gap: 12px; }
+.storage-head .pro-round { flex: none; }
+.storage-head .pro-titles { min-width: 0; }
+.storage-gauge { padding: 18px; }
+.storage-gauge-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.storage-gauge-head h3 { margin: 0; font-size: 19px; }
+.storage-bar { height: 12px; margin: 14px 0 10px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.storage-bar span { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+.storage-gauge.is-full .storage-bar span { background: var(--amber-ink); }
+.storage-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 14.5px; }
+.storage-section-label { margin: 20px 2px 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.storage-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; width: 100%; margin-bottom: 10px; padding: 14px 16px; text-align: start; }
+.storage-row-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--soft); font-size: 20px; }
+.storage-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.storage-row-text strong { font-size: 17px; color: var(--text); }
+.storage-row-chevron { color: var(--muted); }
+.storage-row.is-empty { opacity: .55; }
+.storage-row[data-armed="true"] { outline: 2px solid var(--amber-ink); outline-offset: 2px; }
+.storage-row[data-armed="true"] strong { color: var(--amber-ink); }
+.storage-note { margin: 10px 2px 0; color: var(--muted); }
+
+/* Lot I (X08) : écran Socle clinique — réseau coupé, quatre contrôles réels. */
+.socle-screen .socle-head { display: flex; align-items: center; gap: 12px; }
+.socle-head .pro-round { flex: none; }
+.socle-head .pro-titles { min-width: 0; }
+.socle-switch-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 8px; }
+.socle-switch-card.is-cut { border: 2px solid var(--brand); }
+.socle-switch-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.socle-switch-text strong { font-size: 18px; color: var(--text); }
+.socle-switch-label { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
+.socle-switch { width: 52px; height: 30px; accent-color: var(--brand); }
+.socle-section-label { margin: 18px 2px 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.socle-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-bottom: 10px; padding: 14px 16px; }
+.socle-row-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--soft); font-size: 19px; }
+.socle-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.socle-row-text strong { font-size: 17px; color: var(--text); }
+.socle-row .pro-chip { justify-self: end; white-space: nowrap; }
+.socle-note { margin: 12px 2px 0; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

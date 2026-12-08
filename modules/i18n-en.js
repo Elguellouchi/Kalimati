@@ -423,7 +423,7 @@ export const CLINIC_EN = {
   'sayTakeOff': 'I take {x} off',
   'sayTouch': 'I touch {x}',
   'stopOpen': '🟢 Box open: tap!',
-  'stopClosed': '🔴 Box closed: stop.',
+  'stopClosed': '⏸️ Box closed: stop.',
   'stopPoints': '{n} points',
   'stopEnd': 'Well done! You stopped.',
   'signsFind': 'Find the matching letters: {letters}',

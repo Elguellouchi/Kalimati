@@ -193,10 +193,61 @@ body:has(.screen.onboarding) > #spaces { display: none; }
 .pro-filter { flex: none; min-height: 38px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; font-family: inherit; white-space: nowrap; }
 .pro-filter[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
 
+/* T02 : la liste du cabinet reprend les lignes « pro », une par dossier. */
+.screen.cabinet .cab-grid { grid-template-columns: 1fr; gap: 8px; }
+.cab-filters { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; margin: 10px 0 12px; }
+.cab-filters .pro-chip { flex: none; min-height: 36px; padding: 0 12px; }
+.cab-patient.pro-row { flex-direction: row; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); }
+.cab-patient.pro-row .pro-lead { border-radius: 12px; font-size: 12px; letter-spacing: .02em; }
+.cab-patient.pro-row .pro-row-main b { font-size: 13.5px; }
+.cab-empty.cab-empty { padding: 22px 16px; }
+.cab-empty .cab-empty-emoji { font-size: 38px; line-height: 1; }
+.cab-empty h3 { margin: 4px 0 0; font-size: 19px; font-weight: 800; color: var(--text); }
+.cab-empty .note { margin: 0; max-width: 34ch; }
+.screen.cabinet > .pro-btn { width: 100%; justify-content: center; min-height: 50px; }
+.cab-search-box { margin-top: 4px; }
+
+/* T03 : fiche d’un dossier — en-tête, onglets, aperçu. */
+.cab-head--patient { flex-direction: row; align-items: center; gap: 10px; }
+.cab-head--patient .cab-title { flex: 1; min-width: 0; }
+.cab-head--patient .cab-id { gap: 8px; }
+.cab-head--patient h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .01em; }
+.cab-head--patient .note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.cab-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: 12px 0 14px; }
+.cab-tab { flex: none; min-height: 42px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.cab-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+.cab-summary { display: flex; flex-direction: column; gap: 14px; }
+.cab-summary-top, .cab-summary-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cab-summary h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.cab-summary-bottom { font-size: 14px; color: var(--muted); }
+.cab-summary-value { font-size: 15px; font-weight: 800; color: var(--text); }
+.cab-eyebrow { margin: 16px 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cab-sessions { display: flex; flex-direction: column; gap: 8px; }
+.cab-session-row { min-height: 62px; }
+.cab-session-frac { width: 62px; font-size: 13px; }
+.cab-export { width: 100%; justify-content: center; min-height: 50px; margin-top: 16px; gap: 8px; }
+.cab-stack { display: flex; flex-direction: column; gap: 12px; }
+.cab-actions { margin: 2px 0; }
+.cab-settings { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+
 /* ==========================================================================
    T04 · Ateliers / T05 · Détail d’un atelier
    ========================================================================== */
 .pro-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.clinic-hub .pro-head { align-items: flex-start; }
+.clinic-hub .clinic-title { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1; }
+.clinic-hub-intro { margin: 12px 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.clinic-local-chip { display: inline-flex; align-items: center; gap: 5px; }
+.clinic-local.pro-banner { margin-top: 14px; }
+.clinic-brief .pro-head { align-items: center; margin-bottom: 14px; }
+.clinic-brief .pro-head h2 { margin: 0; font-size: 26px; font-weight: 800; }
+.clinic-brief .pro-chip { display: inline-flex; align-items: center; gap: 5px; }
+.clinic-brief .pro-card { margin: 0 0 12px; padding: 14px; }
+.clinic-brief-text { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.clinic-brief .pro-steps { margin-bottom: 12px; }
+.clinic-brief .pro-step b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+.clinic-start { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 4px; font-size: 16px; }
+.clinic-brief-note { text-align: center; margin-top: 10px; }
 .pro-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 122px; padding: 14px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-1); text-align: start; color: var(--text); }
 .pro-tile .pro-tile-emoji { font-size: 28px; line-height: 1; }
 .pro-tile b { font-size: 15px; font-weight: 800; line-height: 1.2; }

@@ -430,7 +430,7 @@ export const CLINIC_NL = {
   'sayTakeOff': 'Ik doe {x} uit',
   'sayTouch': 'Ik raak {x} aan',
   'stopOpen': '🟢 Kist open: tik!',
-  'stopClosed': '🔴 Kist dicht: we stoppen.',
+  'stopClosed': '⏸️ Kist dicht: we stoppen.',
   'stopPoints': '{n} punten',
   'stopEnd': 'Goed zo! Je kon stoppen.',
   'signsFind': 'Vind dezelfde reeks: {letters}',

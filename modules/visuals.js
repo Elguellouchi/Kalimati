@@ -236,21 +236,32 @@ function fill(box) {
   const emoji = box.dataset.emoji || '';
   box.dataset.renderedEmoji = emojiForItem({ emoji, gram: box.dataset.gram, lexicon: { role: box.dataset.role } });
   let content;
-  if (url) content = h('img', { src: url, alt: '', class: 'visual-photo', loading: 'lazy', decoding: 'async' });
-  else {
+  const fallback = () => {
     const svg = illustration(key);
     const sources = svg ? [] : libreSources(box);
-    if (svg) content = h('span', { class: 'visual-art' }, svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-hidden="true">${svg}</svg>`));
-    else if (sources.length) content = libreImage(box, sources);
-    else content = h('span', { class: 'emoji' }, box.dataset.renderedEmoji || '❔');
+    if (svg) return h('span', { class: 'visual-art' }, svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-hidden="true">${svg}</svg>`));
+    if (sources.length) return libreImage(box, sources);
+    return h('span', { class: 'emoji' }, box.dataset.renderedEmoji || '❔');
+  };
+  if (url) {
+    const img = h('img', { src: url, alt: '', class: 'visual-photo', loading: 'lazy', decoding: 'async' });
+    // Maquette X05 : photo illisible → illustration de secours, carte utilisable, avis ambre doux.
+    img.onerror = () => {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'card_photo_missing', { module: 'modules/visuals.js', sev: 'warn' });
+      document.dispatchEvent(new CustomEvent('kalimati-visual-missing', { detail: { key, label: box.dataset.word || '' } }));
+      img.replaceWith(fallback());
+      box.classList.remove('has-photo');
+    };
+    content = img;
+  } else {
+    content = fallback();
   }
   box.classList.toggle('has-photo', Boolean(url));
   box.replaceChildren(content, ...keep);
 }
 
 // item : { visualKey | vkey, emoji, label | fr, gram, lexicon.role }. Options : button (📷 visible en mode parent), cls.
-export function renderVisual(item, { button = true, cls = '' } = {}) {
-  const key = keyFor(item);
+export function renderVisual(item, { button = true, cls = '' } = {}) {  const key = keyFor(item);
   const box = h('span', { class: `visual ${cls}`.trim(), dataset: {
     vkey: key,
     emoji: item.emoji || '',
@@ -264,6 +275,18 @@ export function renderVisual(item, { button = true, cls = '' } = {}) {
   }
   fill(box);
   return box;
+}
+
+// Maquette X05 : photo de carte illisible → illustration de secours et avis doux.
+// La carte reste utilisable ; le journal ne garde ni nom, ni photo, ni identifiant personnel.
+export function photoVisual(url, { key, item } = {}) {
+  const img = h('img', { src: url, alt: '', loading: 'lazy', decoding: 'async' });
+  img.onerror = () => {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'card_photo_missing', { module: 'modules/visuals.js', sev: 'warn' });
+    document.dispatchEvent(new CustomEvent('kalimati-visual-missing', { detail: { key, label: item?.label || item?.fr || '' } }));
+    img.replaceWith(renderVisual(item || {}, { button: false }));
+  };
+  return img;
 }
 
 function refresh(key) {

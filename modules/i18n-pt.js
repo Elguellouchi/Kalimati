@@ -430,7 +430,7 @@ export const CLINIC_PT = {
   'sayTakeOff': 'Eu tiro {x}',
   'sayTouch': 'Eu toco {x}',
   'stopOpen': '🟢 Baú aberto: toca!',
-  'stopClosed': '🔴 Baú fechado: paramos.',
+  'stopClosed': '⏸️ Baú fechado: paramos.',
   'stopPoints': '{n} pontos',
   'stopEnd': 'Muito bem! Soubeste parar.',
   'signsFind': 'Encontra a mesma sequência: {letters}',

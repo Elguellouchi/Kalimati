@@ -1,0 +1,153 @@
+// network-screen.js — écran « Réseau — mode équipe » (maquette T07).
+// Rôle : montrer le Socle clinique actif, le vrai interrupteur du Mode équipe, ce qui sort
+// du téléphone et ce qui y reste, et revenir au silence réseau d'un seul geste.
+// Aucune requête n'est émise par cet écran : tout est lu dans le téléphone.
+// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, error-log.js.
+// API exportée : networkScreen(nav).
+// État partagé : aucun (le mode réseau vit dans network-policy.js).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME si le changement de mode échoue.
+// Tests : tools/test-clinical-mode.mjs, tools/capture-lot-i.mjs (X08), tools/test-lot4-qualite.mjs.
+import * as db from '../db.js';
+import { h, skeleton } from './util.js';
+import { appIcon } from './ui-icons.js';
+import { isTeamMode, setTeamMode } from './network-policy.js';
+import { applyStrictClinicalMode } from './team-mode.js';
+import { LAST_SYNC_KEY, isTrial } from './cloud-sync.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+// Si le journal échoue lui-même (stockage saturé), on compte l'échec sans boucler.
+let journalFailures = 0;
+
+// Le salon est l'empreinte réelle de la clé familiale, écrite après un envoi (cloud-sync.js).
+async function readRoom() {
+  try {
+    const lastSync = await db.getSetting(LAST_SYNC_KEY);
+    return lastSync && typeof lastSync === 'object' ? lastSync : null;
+  } catch (error) {
+    try {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_room_read_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
+    } catch { journalFailures += 1; }
+    return null;
+  }
+}
+
+const lastSyncText = (lastSync) => {
+  if (!lastSync?.lastSyncAt) return '';
+  const day = new Date(lastSync.lastSyncAt);
+  const heure = day.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return `Dernier envoi : ${day.toLocaleDateString('fr-FR')} à ${heure}`;
+};
+
+export function networkScreen(nav) {
+  const body = h('div', { class: 'pro-stack net-body', 'aria-busy': 'true' }, skeleton(3, 'Chargement du réseau'));
+  const subtitle = h('p', { class: 'pro-sub' }, 'Lecture en cours');
+  const screen = h('div', { class: 'screen net-screen' },
+    h('div', { class: 'pro-head net-head' },
+      h('button', { type: 'button', class: 'pro-round', 'aria-label': 'Retour', onclick: () => nav?.back?.() }, appIcon('arrow-left', 18)),
+      h('div', { class: 'pro-titles' }, h('h2', {}, 'Réseau'), subtitle)),
+    body);
+
+  let busy = false;
+
+  async function switchMode(enabled, message) {
+    if (busy) return;
+    busy = true;
+    try {
+      if (enabled) await setTeamMode(true);
+      else await applyStrictClinicalMode();
+    } catch (error) {
+      try {
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_mode_switch_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
+      } catch { journalFailures += 1; }
+    }
+    busy = false;
+    await paint(message);
+  }
+
+  function socleCard(cut) {
+    return h('section', { class: `pro-card net-socle${cut ? ' is-cut' : ''}` },
+      h('div', { class: 'pro-rowline' },
+        h('div', { class: 'pro-grow' },
+          h('strong', { class: 'net-card-title' }, 'Socle clinique'),
+          h('p', { class: 'pro-note' }, cut ? 'Aucune requête réseau' : 'Réseau autorisé fonction par fonction')),
+        h('span', { class: `pro-chip pro-chip--${cut ? 'done' : 'todo'}` },
+          appIcon(cut ? 'check' : 'x', 13), cut ? 'actif' : 'désactivé')),
+      h('p', { class: 'pro-note net-sub' },
+        cut
+          ? 'Tout fonctionne sans Internet : cartes, voix, essais, sauvegardes.'
+          : 'La synchro et les images en ligne restent éteintes une par une : chaque fonction garde son propre réglage.'));
+  }
+
+  function teamCard(team) {
+    const toggle = h('input', { type: 'checkbox', class: 'pro-switch', checked: team ? 'checked' : null });
+    toggle.onchange = () => switchMode(toggle.checked, toggle.checked
+      ? 'Mode équipe activé. Les fonctions réseau restent éteintes une par une.'
+      : 'Retour au Socle clinique : la synchro, la cohorte, les images en ligne et la voix Google sont éteintes.');
+    return h('section', { class: 'pro-card' },
+      h('label', { class: 'pro-switch-row' },
+        h('span', { class: 'pro-switch-text' }, 'Partager les dossiers avec l’équipe',
+          h('span', { class: 'pro-switch-note' }, 'Facultatif et réversible à tout moment')),
+        h('span', { class: 'net-switch-label' }, toggle)),
+      h('div', { class: 'net-chips' },
+        h('span', { class: 'pro-chip pro-chip--done' }, appIcon('lock', 13), 'paquet chiffré'),
+        h('span', { class: 'pro-chip pro-chip--info' }, appIcon('x', 13), 'jamais dans /essai/')));
+  }
+
+  function whatLeavesCard() {
+    return h('section', { class: 'pro-card' },
+      h('h3', { class: 'net-card-title' }, 'Ce qui peut sortir'),
+      h('p', { class: 'pro-note' }, 'Seulement après « Synchroniser maintenant » : les cartes sans image, les essais, les notes ABA, ABC et orthophonie, les routines et les réglages partagés. Le prénom du profil en fait partie.'),
+      h('p', { class: 'pro-note net-sub' }, 'Les photos et les voix ne partent que si la case « inclure les photos et les voix » est cochée. Les enregistrements de la voix de l’enfant ne partent jamais.'),
+      h('h3', { class: 'net-card-title net-card-title--gap' }, 'Ce qui reste ici'),
+      h('p', { class: 'pro-note' }, 'La base du téléphone garde tout. Les photos, les voix, les journaux et les sauvegardes restent lisibles hors ligne.'));
+  }
+
+  async function paint(message = '') {
+    const lastSync = await readRoom();
+    const trial = isTrial();
+    const team = isTeamMode();
+    const cut = !team;
+    subtitle.textContent = team ? 'Mode équipe · réversible' : 'Socle clinique · aucune requête réseau';
+
+    const roomNote = h('p', { class: 'pro-note net-sub' },
+      lastSync?.roomHash
+        ? 'Le salon est l’empreinte de la clé familiale. Il ne contient ni prénom ni donnée de l’enfant.'
+        : 'Le salon apparaît après le premier envoi. Pour rejoindre l’équipe, on partage la clé familiale depuis Synchronisation, jamais dans un groupe.');
+    const roomBadge = lastSync?.roomHash
+      ? h('span', { class: 'pro-chip pro-chip--info' }, `Salon #${lastSync.roomHash}`)
+      : h('span', { class: 'pro-chip pro-chip--ghost' }, appIcon('x', 13), 'aucun code de salle configuré');
+    const roomCard = h('section', { class: 'pro-card' },
+      h('strong', { class: 'net-card-title' }, 'Code de salle'),
+      h('p', { class: 'pro-note' }, lastSyncText(lastSync) || 'Aucun envoi pour le moment'),
+      h('div', { class: 'net-chips' }, roomBadge),
+      roomNote);
+
+    const status = h('p', { class: 'pro-note net-status', role: 'status', 'aria-live': 'polite' }, message);
+
+    body.replaceChildren(
+      socleCard(cut),
+      h('p', { class: 'pro-section' }, 'Mode équipe'),
+      teamCard(team),
+      h('div', { class: 'pro-banner pro-banner--warn' }, appIcon('shield', 16),
+        h('span', {}, 'Activer le Mode équipe ouvre la porte aux fonctions réseau. Chacune reste éteinte jusqu’à son propre réglage, et un coup de « Revenir au Socle clinique » referme tout.')),
+      whatLeavesCard(),
+      h('p', { class: 'pro-section' }, 'Salon de l’équipe'),
+      roomCard,
+      trial ? h('div', { class: 'pro-banner pro-banner--info' }, appIcon('shield', 16),
+        h('span', {}, 'Version d’essai : la synchro et l’étude clinique restent indisponibles. Le choix du Mode équipe, lui, se règle normalement.')) : null,
+      team
+        ? h('button', { type: 'button', class: 'pro-btn pro-btn--primary net-cut', onclick: () => switchMode(false, 'Retour au Socle clinique effectué.') }, appIcon('wifi-off', 18), 'Revenir au Socle clinique')
+        : h('p', { class: 'pro-note net-status' }, 'Aucune fonction réseau n’est active. Rien ne peut sortir du téléphone.'),
+      status);
+    body.removeAttribute('aria-busy');
+  }
+
+  paint().catch((error) => {
+    body.removeAttribute('aria-busy');
+    body.replaceChildren(h('p', { class: 'note' }, 'Le réglage réseau ne peut pas être lu pour le moment.'));
+    try {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_screen_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
+    } catch { journalFailures += 1; }
+  });
+  return screen;
+}

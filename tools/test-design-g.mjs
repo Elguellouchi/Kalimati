@@ -35,7 +35,7 @@ has(css, /\[dir="rtl"\] #spaces > \* \{ direction: rtl; \}/, 'le texte des espac
 has(css, /font-variant-numeric: tabular-nums/, 'les compteurs doivent aligner leurs chiffres');
 has(css, /\[dir="rtl"\] :is\([^)]*\.talk-board-count[^)]*\) \{\s*unicode-bidi: isolate/s,
   'les chiffres doivent être isolés du sens de lecture');
-has(views, /formatNumber\(boardCards\.filter\(visibleFor\)\.length, state\.lang\)/,
+has(views, /formatNumber\(boardCards\.filter\(\(card\) => visibleFor\(card\) && grammarFor\(card\)\)\.length, state\.lang\)/,
   'le compteur du tableau doit passer par formatNumber');
 
 // 4. Thème sombre : les nouveaux états restent lisibles, sans rouge.

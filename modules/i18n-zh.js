@@ -430,7 +430,7 @@ export const CLINIC_ZH = {
   'sayTakeOff': '我脱{x}',
   'sayTouch': '我摸{x}',
   'stopOpen': '🟢 宝箱开了：点！',
-  'stopClosed': '🔴 宝箱关了：停下来。',
+  'stopClosed': '⏸️ 宝箱关了：停下来。',
   'stopPoints': '{n} 分',
   'stopEnd': '真棒！你学会了停下来。',
   'signsFind': '找出一样的排列：{letters}',

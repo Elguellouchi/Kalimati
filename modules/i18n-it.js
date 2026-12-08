@@ -430,7 +430,7 @@ export const CLINIC_IT = {
   'sayTakeOff': 'Tolgo {x}',
   'sayTouch': 'Tocco {x}',
   'stopOpen': '🟢 Forziere aperto: tocca!',
-  'stopClosed': '🔴 Forziere chiuso: ci fermiamo.',
+  'stopClosed': '⏸️ Forziere chiuso: ci fermiamo.',
   'stopPoints': '{n} punti',
   'stopEnd': 'Brava! Hai saputo fermarti.',
   'signsFind': 'Trova la stessa sequenza: {letters}',

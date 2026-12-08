@@ -6,6 +6,7 @@
 // Dépendances : util.js, error-log.js. État partagé : aucun. Tests : e2e critical-flows.
 import { h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { formatDarijaText } from './languages.js';
 
 // Texte court de la pilule, à partir du nombre de jours déjà calculé par showBackupAge().
 export function backupPillText(days) {
@@ -19,6 +20,14 @@ export function paintBackupPill(days, parent) {
   const label = document.getElementById('backup-pill-label');
   if (pill) pill.hidden = !parent;
   if (label) label.textContent = backupPillText(days);
+}
+
+// X09 : le bouton calme suit la langue choisie, comme le bouton toilettes.
+export function paintCalmLabel(lang) {
+  const label = document.querySelector('#calm span');
+  if (!label) return;
+  label.textContent = lang === 'ar' ? 'هدوء'
+    : lang === 'dr' ? formatDarijaText({ ar: 'هدوء', dr: 'Hdo2' }) : 'Calme';
 }
 
 export function setupShellPills() {

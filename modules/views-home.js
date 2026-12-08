@@ -19,6 +19,7 @@ import { firstName } from './aba.js';
 import { appIcon } from './ui-icons.js';
 import { homeNowCard } from './home-now.js';
 import { listChildren } from './child-profiles.js';
+import { amazighVoicesScreen } from './amazigh-voices-screen.js';
 
 export function createHomeViews(app, deps) {
   const { openSpace, wordOfWeekBox = () => null } = deps;
@@ -158,7 +159,22 @@ export function createHomeViews(app, deps) {
       studyAtelier,
       // L7-03 : l'encart « Mot de la semaine » ne s'affiche qu'en mode parent, sous le pli.
       state.parent ? wordOfWeekBox() : null,
-      amazighVoiceLine());
+      amazighVoiceBox());
+  }
+
+  // ---------- Lot design J (E17) : la porte discrète vers la fiche « Voix amazighes » ----------
+  // La ligne d'état garde son identifiant #amz-status et son bouton .amz-retry ;
+  // la fiche, elle, montre une carte par variété avec le vrai nombre de cartes prêtes.
+  function amazighVoiceBox() {
+    const line = amazighVoiceLine();
+    if (!line) return null;
+    return h('div', { class: 'amz-home' },
+      line,
+      h('button', {
+        type: 'button',
+        class: 'amz-open',
+        onclick: () => app.nav?.openScreen?.(() => amazighVoicesScreen(app.nav, state, homeScreen), homeScreen),
+      }, appIcon('mic', 16), 'Voir les voix amazighes'));
   }
 
   // ---------- v10.7.2 : état des voix amazighes, en petit sur l'Accueil ----------
@@ -210,6 +226,13 @@ export function createHomeViews(app, deps) {
         type: 'button', class: 'btn ghost amz-retry',
         onclick: () => { retryAmazighVoicePack(state.lang); fillAmazighVoiceLine(line); },
       }, '🔄 Réessayer') : null),
+      // Maquette E17 : la fiche complète des voix amazighes s'ouvre en pleine page.
+      h('button', {
+        type: 'button', class: 'btn ghost tiny', id: 'amz-open',
+        onclick: () => import('./amazigh-voices-screen.js')
+          .then(({ amazighVoicesScreen }) => app.nav.openScreen(() => amazighVoicesScreen(app.nav, state), () => homeScreen()))
+          .catch(() => {}),
+      }, 'Voir les voix'),
       note ? h('p', {}, note) : null);
   }
 

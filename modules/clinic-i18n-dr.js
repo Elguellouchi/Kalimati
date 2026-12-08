@@ -51,7 +51,7 @@ export const CLINIC_DR = {
   'sayTakeOff': 'Kan7eyd {x}',
   'sayTouch': 'Kanmess {x}',
   'stopOpen': '🟢 Sandou9 m7loul, messi !',
-  'stopClosed': '🔴 Sandou9 msdoud, 7bsi.',
+  'stopClosed': '⏸️ Sandou9 msdoud, 7bsi.',
   'stopPoints': '{n} no9at',
   'stopEnd': 'Mzyan bezzaf ! 3refti t7bsi.',
   'signsFind': 'L9ay nafs tartib: {letters}',

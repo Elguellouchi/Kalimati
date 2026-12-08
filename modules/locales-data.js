@@ -134,7 +134,13 @@ export const LOCALES = {
       "toiletTime": "وقت المرحاض",
       "toiletDry": "تبوّل في المرحاض",
       "toiletAccident": "حادث",
-      "toiletSnooze": "بعد 10 دقائق"
+      "toiletSnooze": "بعد 10 دقائق",
+      "talkHintIdle": "المس صورة، ثم استمع إلى جملتك",
+      "talkHintAdult": "وضع الكبار — البطاقات قابلة للتعديل",
+      "talkHintWord": "{n} كلمة في جملتك",
+      "talkHintWords": "{n} كلمات في جملتك",
+      "gridEmpty": "الشبكة فارغة",
+      "adultOptions": "خيارات الكبار"
     },
     "categories": [
       "أساسي",
@@ -608,7 +614,13 @@ export const LOCALES = {
       "toiletTime": "Toilettenzeit",
       "toiletDry": "Trocken",
       "toiletAccident": "Unfall",
-      "toiletSnooze": "In 10 Min."
+      "toiletSnooze": "In 10 Min.",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "Wichtig",
@@ -742,7 +754,13 @@ export const LOCALES = {
       "toiletTime": "وقت بيت الما",
       "toiletDry": "بلا ما",
       "toiletAccident": "الحادثة",
-      "toiletSnooze": "ف 10 دقايق"
+      "toiletSnooze": "ف 10 دقايق",
+      "talkHintIdle": "دق على تصويرة، ومن بعد سمع الجملة ديالك",
+      "talkHintAdult": "وضع الكبار — البطاقات كتتبدل",
+      "talkHintWord": "{n} كلمة ف الجملة ديالك",
+      "talkHintWords": "{n} كلمات ف الجملة ديالك",
+      "gridEmpty": "الشبكة خاوية",
+      "adultOptions": "خيارات الكبار"
     },
     "categories": [
       "الأساسيات",
@@ -813,7 +831,13 @@ export const LOCALES = {
       "toiletTime": "Toilet time",
       "toiletDry": "Dry",
       "toiletAccident": "Accident",
-      "toiletSnooze": "In 10 min"
+      "toiletSnooze": "In 10 min",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "Basics",
@@ -947,7 +971,13 @@ export const LOCALES = {
       "toiletTime": "Hora del baño",
       "toiletDry": "Sin accidente",
       "toiletAccident": "Accidente",
-      "toiletSnooze": "En 10 min"
+      "toiletSnooze": "En 10 min",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "Básico",
@@ -1105,7 +1135,13 @@ export const LOCALES = {
       "toiletTime": "C’est l’heure des toilettes",
       "toiletDry": "Passage sec",
       "toiletAccident": "Accident",
-      "toiletSnooze": "Dans 10 min"
+      "toiletSnooze": "Dans 10 min",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "Essentiel",
@@ -1142,7 +1178,13 @@ export const LOCALES = {
       "toiletTime": "Ora del bagno",
       "toiletDry": "Asciutto",
       "toiletAccident": "Incidente",
-      "toiletSnooze": "Tra 10 min"
+      "toiletSnooze": "Tra 10 min",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "Base",
@@ -1306,7 +1348,13 @@ export const LOCALES = {
       "toiletTime": "Toilettijd",
       "toiletDry": "Droog",
       "toiletAccident": "Ongelukje",
-      "toiletSnooze": "Over 10 min"
+      "toiletSnooze": "Over 10 min",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "Basis",
@@ -1440,7 +1488,13 @@ export const LOCALES = {
       "toiletTime": "Hora da casa de banho",
       "toiletDry": "Sem acidente",
       "toiletAccident": "Acidente",
-      "toiletSnooze": "Em 10 min"
+      "toiletSnooze": "Em 10 min",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "Básico",
@@ -1666,7 +1720,13 @@ export const LOCALES = {
       "toiletTime": "Tuvalet zamanı",
       "toiletDry": "Kuru",
       "toiletAccident": "Kaza",
-      "toiletSnooze": "10 dakika sonra"
+      "toiletSnooze": "10 dakika sonra",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "Temel",
@@ -1868,7 +1928,13 @@ export const LOCALES = {
       "toiletTime": "上厕所时间",
       "toiletDry": "顺利",
       "toiletAccident": "意外",
-      "toiletSnooze": "10 分钟后"
+      "toiletSnooze": "10 分钟后",
+      "talkHintIdle": "Touche une image, puis écoute ta phrase",
+      "talkHintAdult": "Mode adulte — les cartes se modifient",
+      "talkHintWord": "{n} mot dans ta phrase",
+      "talkHintWords": "{n} mots dans ta phrase",
+      "gridEmpty": "La grille est vide",
+      "adultOptions": "Options adultes"
     },
     "categories": [
       "常用",

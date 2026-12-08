@@ -1,9 +1,9 @@
 // ortho-report.js — Dossier orthophonique (espace adulte, cadenas ouvert).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-ortho.js.
+// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-ortho.js, error-log.js.
 // API exportée : orthoSummaryCard, orthoReportScreen.
 // État partagé : aucun.
-// Journal erreurs : aucun.
+// Journal erreurs : JS_RUNTIME (ouverture de l’écran Parcours).
 // Tests : couvert par les e2e généraux.
 // v9.0 : Dossier orthophonique (espace adulte, cadenas ouvert). Lit « ortho_logs » et les voix de « recordings ».
 // Tout est calculé et généré dans le téléphone : indicateurs, profil pragmatique, matrice des sons, écoute, CSV, bilan à imprimer.
@@ -13,6 +13,7 @@ import { iconLabel } from './ui-icons.js';
 import { playBlob } from '../speech.js';
 import { firstName, INTERVENANTS, ENVIRONMENTS } from './aba.js';
 import { PHONEMES, FUNCTIONS } from './ex-ortho.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const WEEK = 7;
 const MASTERED = 80;
@@ -175,7 +176,15 @@ export function orthoReportScreen(nav) {
         btn(iconLabel('printer', 'Générer Bilan Orthophonique (PDF / Impression)'), () => printReport(logs), 'primary')),
       h('p', { class: 'note' }, 'Le CSV et le bilan sont créés dans le téléphone. Ils contiennent des données de santé : partagez-les seulement avec les soignants.'));
   }).catch((error) => body.replaceChildren(h('p', { class: 'note' }, `Dossier indisponible : ${error.message}`)));
+  // Maquette T06 : le parcours des étapes a son propre écran, ouvert depuis le dossier.
+  const journeyBtn = btn(iconLabel('sparkle', 'Voir le parcours des étapes'), () => import('./ortho-journey-screen.js')
+    .then(({ orthoJourneyScreen }) => nav.openScreen(() => orthoJourneyScreen(nav), () => orthoReportScreen(nav)))
+    .catch(() => {
+      // Le module n'a pas pu être chargé : on le note sans donnée personnelle.
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'journey_screen_open_failed', { module: 'ortho-report.js:orthoReportScreen', sev: 'error' });
+    }), 'ghost');
   return h('div', { class: 'screen' },
     h('div', { class: 'screen-head' }, btn('← Retour aux Progrès', () => nav.back(), 'back-btn'), h('div', {}, h('h2', {}, '🗣️ Dossier orthophonique'))),
+    h('div', { class: 'row wrap' }, journeyBtn),
     body);
 }

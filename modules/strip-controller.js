@@ -12,7 +12,8 @@ import { sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, unlockAudio
 import { clearConfirmNeeded, echoPracticeEnabled, suggestionsFor } from './aac-plus.js';
 import { isFallbackMode } from './db-fallback.js';
 import { logOrtho } from './ex-ortho.js';
-import { isAmazighLang, isExtraLang, langInfo, zhClassifierAt } from './languages.js';
+import { isAmazighLang, isExtraLang, langInfo, ui, zhClassifierAt } from './languages.js';
+import { formatNumber } from './intl-format.js';
 import { getTense, inflectStrip, setTense } from './morphology.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { showsCoach, showsHints } from './talk-modes.js';
@@ -109,15 +110,16 @@ export function createStripController(app) {
   // est appelée à chaque changement de la bande (ajout, retrait, effacement), donc
   // l’affichage suit immédiatement le toucher. Les deux boutons ne font que toucher
   // ceux de la bande du haut : aucune logique en double, « Effacer » garde son annulation.
-  const PHRASE_COUNT_WORDS = { 1: 'Un', 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq', 6: 'Six', 7: 'Sept', 8: 'Huit' };
   function renderTalkPhrase() {
     const sub = document.getElementById('talk-sub');
     if (sub) {
+      // Lot J (X09) : le sous-titre suit la langue de l’interface, y compris en arabe et en darija.
+      const count = state.strip.length;
       sub.textContent = state.parent
-        ? 'Mode adulte — les cartes se modifient'
-        : state.strip.length
-          ? `${PHRASE_COUNT_WORDS[state.strip.length] || state.strip.length} ${state.strip.length > 1 ? 'mots' : 'mot'} dans ta phrase`
-          : 'Touche une image, puis écoute ta phrase';
+        ? ui('talkHintAdult', state.lang)
+        : count
+          ? ui(count > 1 ? 'talkHintWords' : 'talkHintWord', state.lang).replace('{n}', formatNumber(count, state.lang))
+          : ui('talkHintIdle', state.lang);
     }
     const panel = document.getElementById('talk-phrase');
     if (!panel) return;
@@ -137,7 +139,29 @@ export function createStripController(app) {
         h('button', { type: 'button', class: 'btn primary talk-phrase-say', onclick: () => document.getElementById('btn-play')?.click() },
           h('span', { 'aria-hidden': 'true' }, '🔊'), ' Dire la phrase'),
         h('button', { type: 'button', class: 'btn ghost talk-phrase-clear', onclick: () => document.getElementById('btn-clear')?.click() },
-          h('span', { 'aria-hidden': 'true' }, '↩'), ' Effacer')));
+          h('span', { 'aria-hidden': 'true' }, '↩'), ' Effacer')),
+      accordBlock());
+  }
+
+  // Maquette E03 : sous la phrase, l’accord réellement appliqué par le moteur, quand il y en a un.
+  // La forme affichée vient de inflectStrip (aucune conjugaison écrite à la main).
+  function accordBlock() {
+    if (state.lang !== 'fr' || !state.strip.length) return null;
+    const item = [...state.strip].reverse().find((entry) => entry.card.gram === 'verb');
+    if (!item) return null;
+    let shown = '';
+    try {
+      const inflected = inflectStrip([item], { tense: getTense(), lang: 'fr', scriptMode: state.amazighScript });
+      shown = String(inflected?.tokens?.[0]?.displayLabel || '').trim();
+    } catch { return null; }
+    const base = label(item.card, 'fr').trim();
+    if (!shown || !base || shown.toLowerCase() === base.toLowerCase()) return null;
+    return h('div', { class: 'talk-accord' },
+      h('span', { class: 'talk-accord-badge', 'aria-hidden': 'true' }, 'abc'),
+      h('div', { class: 'talk-accord-text' },
+        h('b', {}, `« ${base.toLowerCase()} » → « ${shown.toLowerCase()} »`),
+        h('small', {}, 'La carte parle avec la bonne forme')),
+      h('span', { class: 'talk-accord-chip' }, 'accord'));
   }
 
   // v10.19 : conjugaison visible là où l'enfant parle. Un verbe de la grille montre
@@ -244,8 +268,13 @@ export function createStripController(app) {
   function renderSuggestions() {
     const row = document.getElementById('suggest-row');
     if (!row) return;
-    const next = state.modeling || !showsHints(state.talkMode) ? [] : suggestionsFor(state.strip, state.cards.filter(passesChildFilter));
-    row.replaceChildren(...(next.length ? [h('span', { class: 'suggest-label' }, '💡'), ...next.map((card) => tappableCard(card, { small: true }))] : []));
+    const hints = state.modeling || !showsHints(state.talkMode) ? [] : suggestionsFor(state.strip, state.cards.filter(passesChildFilter));
+    // Maquette E03 : sans proposition du moteur, trois mots sûrs restent offerts, pris dans les cartes
+    // déjà présentes (rien n’est inventé). « s’il te plaît » d’abord : c’est le mot qui répare une demande.
+    const FALLBACK_IDS = ['c-base-s-il-te-plait', 'c-base-encore', 'c-base-fini'];
+    const fallback = state.modeling ? [] : FALLBACK_IDS.map((id) => state.cards.find((card) => card.id === id && passesChildFilter(card))).filter(Boolean);
+    const next = hints.length ? hints : fallback;
+    row.replaceChildren(...next.map((card) => tappableCard(card, { small: true })));
     row.hidden = !next.length;
     // v10.37 (mode Aide / Coach) : les cartes probables brillent dans la grille, sans prendre de place.
     document.querySelectorAll('.talk > .grid .card.hint-glow').forEach((el) => el.classList.remove('hint-glow', 'hint-first'));

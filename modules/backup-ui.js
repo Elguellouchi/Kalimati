@@ -84,6 +84,8 @@ export function createBackupUi(app) {
   function refreshFallbackBanner() {
     document.getElementById('fallback-banner')?.remove();
     if (!state.parent) return;
+    // Le bandeau doux de l'écran Parler (maquette X03) dit déjà la même chose : pas de doublon.
+    if (document.getElementById('fallback-notice')) return;
     const banner = fallbackBannerElement({ parent: true });
     const bar = document.getElementById('parent-bar');
     if (!banner || !bar) return;

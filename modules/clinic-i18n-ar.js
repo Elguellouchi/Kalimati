@@ -51,7 +51,7 @@ export const CLINIC_AR = {
   'sayTakeOff': 'أنا أخلع {x}',
   'sayTouch': 'أنا ألمس {x}',
   'stopOpen': '🟢 الصندوق مفتوح، المسيه',
-  'stopClosed': '🔴 الصندوق مغلق، توقفي',
+  'stopClosed': '⏸️ الصندوق مغلق، توقفي',
   'stopPoints': '{n} نقاط',
   'stopEnd': 'أحسنت، توقفت في الوقت المناسب',
   'signsFind': 'ابحثي عن نفس الترتيب {letters}',

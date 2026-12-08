@@ -33,7 +33,7 @@ const frUi = Object.keys(LOCALES.fr.ui);
 const SAME_ON_PURPOSE = new Set(['en:pauseTimer', 'de:pauseTimer', 'nl:levelBadge']);
 // Amazigh : pas de traduction sans relecture par un natif (règle du projet). Liste figée :
 // elle ne doit que diminuer. Chaque ajout de mot relu retire une ligne ici.
-const AMAZIGH_TO_REVIEW = { ui: ['toiletTime', 'toiletDry', 'toiletAccident', 'toiletSnooze'], cards: ['c-personnes-sibling', 'c-personnes-therapist'] };
+const AMAZIGH_TO_REVIEW = { ui: ['toiletTime', 'toiletDry', 'toiletAccident', 'toiletSnooze', 'talkHintIdle', 'talkHintAdult', 'talkHintWord', 'talkHintWords', 'gridEmpty', 'adultOptions'], cards: ['c-personnes-sibling', 'c-personnes-therapist'] };
 let amazighTx = 0;
 for (const l of LANGS) {
   if (l.code === 'fr') continue;

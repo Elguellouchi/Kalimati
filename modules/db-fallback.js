@@ -58,3 +58,18 @@ export function fallbackBannerElement({ parent = false } = {}) {
     h('span', {}, FALLBACK_BANNER_TEXT),
     h('button', { type: 'button', class: 'btn ghost tiny', onclick: () => window.location.reload() }, '🔄 Réessayer'));
 }
+
+// Maquette X03 : le même incident, dit à l'enfant et à l'adulte sur l'écran Parler.
+// Texte ambre (jamais rouge), aucune alerte sonore, les cartes de départ restent utilisables.
+export const FALLBACK_NOTICE_TEXT = 'La mémoire du téléphone répond lentement. On montre les cartes de départ en attendant.';
+export const FALLBACK_NOTE_TEXT = 'Aucune donnée n’est effacée. Vos cartes reviennent dès que le téléphone répond.';
+
+export function fallbackNoticeElement() {
+  if (!fallbackActive) return null;
+  // Un seul bandeau à la fois : l'ancien message du parent dit la même chose.
+  document.getElementById('fallback-banner')?.remove();
+  return h('div', { class: 'note fallback-banner fallback-notice', id: 'fallback-notice', role: 'status' },
+    h('span', { class: 'fallback-notice-icon', 'aria-hidden': 'true' }, '⚠'),
+    h('span', { class: 'fallback-notice-text' }, FALLBACK_NOTICE_TEXT),
+    h('button', { type: 'button', class: 'btn ghost tiny fallback-retry', onclick: () => window.location.reload() }, 'Réessayer'));
+}

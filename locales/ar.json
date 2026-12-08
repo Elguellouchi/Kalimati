@@ -24,7 +24,13 @@
     "toiletTime": "وقت المرحاض",
     "toiletDry": "تبوّل في المرحاض",
     "toiletAccident": "حادث",
-    "toiletSnooze": "بعد 10 دقائق"
+    "toiletSnooze": "بعد 10 دقائق",
+    "talkHintIdle": "المس صورة، ثم استمع إلى جملتك",
+    "talkHintAdult": "وضع الكبار — البطاقات قابلة للتعديل",
+    "talkHintWord": "{n} كلمة في جملتك",
+    "talkHintWords": "{n} كلمات في جملتك",
+    "gridEmpty": "الشبكة فارغة",
+    "adultOptions": "خيارات الكبار"
   },
   "categories": [
     "أساسي",

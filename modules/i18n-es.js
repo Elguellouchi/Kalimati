@@ -423,7 +423,7 @@ export const CLINIC_ES = {
   'sayTakeOff': 'Quito {x}',
   'sayTouch': 'Toco {x}',
   'stopOpen': '🟢 Caja abierta: ¡toca!',
-  'stopClosed': '🔴 Caja cerrada: paramos.',
+  'stopClosed': '⏸️ Caja cerrada: paramos.',
   'stopPoints': '{n} puntos',
   'stopEnd': '¡Bravo! Has sabido parar.',
   'signsFind': 'Busca las mismas letras: {letters}',

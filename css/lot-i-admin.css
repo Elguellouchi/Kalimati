@@ -1,0 +1,121 @@
+/* css/lot-i-admin.css — Lot design J (v10.79) : console Super-Admin (maquettes T09 et T10).
+   Écrite par l’agent de la zone, chargée après style.css, css/lot-i-coque.css,
+   css/lot-i-accueil-parler.css et css/lot-i-pro-lancement.css.
+   Elle ne contient que des règles visuelles : aucune donnée, aucun sélecteur de test supprimé.
+   Vocabulaire : « ac- » = console d’administration ; « pro- » et « ds- » sont réutilisés tels quels.
+   Aucun rouge, aucun clignotement, cibles tactiles de 44 px minimum, props logiques (arabe, darija). */
+
+.screen.admin-console { gap: 10px; padding-bottom: 28px; }
+
+/* L’en-tête et les boutons de la console ne descendent jamais sous 44 px de haut. */
+.screen.admin-console .pro-round { width: 44px; height: 44px; }
+.screen.admin-console .pro-btn--sm { min-height: 44px; }
+.screen.admin-console .pro-btn--quiet { width: 100%; min-height: 44px; }
+.screen.admin-console .ds-btn { min-height: 48px; }
+
+.ac-wide { width: 100%; }
+
+/* ==========================================================================
+   T09 · La porte : phrase de passe, portée, message ambre
+   ========================================================================== */
+
+.ac-gate { display: flex; flex-direction: column; gap: 8px; }
+.ac-gate-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-dark); }
+.ac-gate h3 { margin: 2px 0 0; font-size: 19px; font-weight: 800; }
+.ac-gate .note { margin: 0; }
+.ac-gate .pro-field { margin-top: 4px; }
+/* Les points de la phrase de passe sont espacés seulement quand l’adulte tape :
+   l’indication « Phrase de passe » reste lisible, sans lettres écartées. */
+.ac-gate input[type="password"]:not(:placeholder-shown) { letter-spacing: .16em; }
+.ac-gate .ds-btn { margin-top: 4px; }
+
+.ac-scope { margin: 0 4px; }
+
+/* Les filtres de la console passent à la ligne : rien ne dépasse de l’écran. */
+.screen.admin-console .pro-filters { flex-wrap: wrap; overflow-x: visible; }
+
+/* Message d’erreur ou de confirmation : ambre du thème, jamais de rouge. */
+.ac-error { margin: 0; min-height: 18px; font-family: var(--font-clinic); font-size: 13px; font-weight: 700; line-height: 1.35; color: var(--amber-ink); }
+
+/* ==========================================================================
+   T10 · Tableau de bord : trois indicateurs, quota, invitations
+   ========================================================================== */
+
+.ac-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ac-kpi { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 10px 11px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-1); }
+.ac-kpi-label { font-family: var(--font-clinic); font-size: 11.5px; line-height: 1.25; color: var(--muted); }
+.ac-kpi-value { font-family: var(--font-child); font-size: 22px; line-height: 1.15; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.ac-kpi-sub { font-family: var(--font-clinic); font-size: 11px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+
+.ac-quota { display: flex; align-items: center; gap: 10px; margin: 0 4px; }
+.ac-quota .pro-meter { flex: 1; min-width: 0; }
+.ac-quota-text { flex: none; font-family: var(--font-clinic); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* --- Cartes de section --- */
+.ac-section { display: flex; flex-direction: column; gap: 10px; }
+.ac-section h3 { margin: 0; font-size: 19px; font-weight: 800; }
+.ac-section > .note { margin: -4px 0 0; }
+.ac-section-head { display: flex; align-items: center; gap: 10px; }
+.ac-section-head h3 { flex: 1; min-width: 0; }
+
+/* --- Feuille de création --- */
+.ac-create { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--radius-sm); border: 1px dashed var(--line-strong); background: var(--surface-low); }
+
+/* --- Liste des invitations --- */
+.ac-invite-list { display: flex; flex-direction: column; gap: 8px; }
+.ac-invite { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-low); }
+.ac-invite-top { display: flex; align-items: flex-start; gap: 8px; }
+.ac-invite-text { flex: 1; min-width: 0; }
+.ac-invite-text b { display: block; font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.ac-invite-text small { display: block; margin-top: 2px; font-family: var(--font-clinic); font-size: 11.5px; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ac-invite-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ac-invite-actions .ac-btn { flex: 1 1 auto; }
+
+/* « Gérer » : les gestes rares restent là, sans encombrer la ligne. */
+.ac-more { flex: 1 1 100%; }
+.ac-more-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: transparent; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 700; list-style: none; cursor: pointer; }
+.ac-more-toggle::-webkit-details-marker { display: none; }
+.ac-more-toggle svg { width: 16px; height: 16px; flex: none; transition: transform var(--motion) var(--ease-calm); }
+.ac-more[open] .ac-more-toggle svg { transform: rotate(180deg); }
+.ac-more-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ac-more-actions .ac-btn { width: 100%; }
+
+/* --- Lien fraîchement créé --- */
+.ac-fresh { display: flex; flex-direction: column; gap: 8px; border-color: var(--brand); background: var(--brand-soft); }
+.ac-fresh-top { display: flex; align-items: center; gap: 8px; }
+.ac-fresh-top b { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.ac-fresh-url { margin: 0; }
+.ac-fresh .ac-invite-actions .ac-btn { flex: 1 1 100%; }
+
+/* --- Retours bêta --- */
+.ac-feedback-list { display: flex; flex-direction: column; gap: 8px; }
+.ac-feedback { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-low); }
+.ac-feedback.is-done { background: var(--surface); border-style: dashed; }
+.ac-feedback-top { display: flex; align-items: center; gap: 8px; }
+.ac-feedback-top b { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 800; color: var(--text); }
+.ac-feedback-text { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.ac-feedback-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ac-meta { flex: 1; min-width: 0; font-family: var(--font-clinic); font-size: 11.5px; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* --- Sections repliables (Zero-Knowledge, phrase de passe) --- */
+.ac-details { padding: 0; }
+.ac-summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; font-size: 14px; font-weight: 800; color: var(--text); list-style: none; cursor: pointer; }
+.ac-summary::-webkit-details-marker { display: none; }
+.ac-summary-text { flex: 1; min-width: 0; }
+.ac-summary svg { width: 16px; height: 16px; flex: none; color: var(--muted); transition: transform var(--motion) var(--ease-calm); }
+.ac-details[open] > .ac-summary svg { transform: rotate(180deg); }
+.ac-details[open] > .ac-summary { border-bottom: 1px solid var(--line); }
+.ac-details-body { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; }
+.ac-details-body .scatter-wrap { overflow-x: auto; }
+
+/* --- État vide --- */
+.ac-empty { padding: 14px 10px; }
+
+/* ==========================================================================
+   Mouvement réduit : le chevron se pose sans glisser
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-more-toggle svg,
+  .ac-summary svg { transition: none; }
+}

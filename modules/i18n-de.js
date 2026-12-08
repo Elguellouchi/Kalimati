@@ -430,7 +430,7 @@ export const CLINIC_DE = {
   'sayTakeOff': 'Ich ziehe {x} aus',
   'sayTouch': 'Ich fasse {x} an',
   'stopOpen': '🟢 Kiste offen: tippen!',
-  'stopClosed': '🔴 Kiste zu: wir hören auf.',
+  'stopClosed': '⏸️ Kiste zu: wir hören auf.',
   'stopPoints': '{n} Punkte',
   'stopEnd': 'Super! Du konntest aufhören.',
   'signsFind': 'Finde die gleiche Folge: {letters}',

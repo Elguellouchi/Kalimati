@@ -24,7 +24,13 @@
     "toiletTime": "Hora da casa de banho",
     "toiletDry": "Sem acidente",
     "toiletAccident": "Acidente",
-    "toiletSnooze": "Em 10 min"
+    "toiletSnooze": "Em 10 min",
+    "talkHintIdle": "Touche une image, puis écoute ta phrase",
+    "talkHintAdult": "Mode adulte — les cartes se modifient",
+    "talkHintWord": "{n} mot dans ta phrase",
+    "talkHintWords": "{n} mots dans ta phrase",
+    "gridEmpty": "La grille est vide",
+    "adultOptions": "Options adultes"
   },
   "categories": [
     "Básico",

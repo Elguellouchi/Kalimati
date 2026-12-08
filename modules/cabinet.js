@@ -20,6 +20,13 @@ import { readFollowupFile } from './followup.js';
 import { loadProSession } from './pro-auth.js';
 import { proCloudBox, proRightsBox } from './pro-cabinet.js';
 import { adminDashboardScreen } from './admin-dashboard.js';
+import { appIcon } from './ui-icons.js';
+import { apercuTab, monthOf } from './cabinet-patient.js';
+
+// Lot J : deux traits Lucide absents du jeu généré (plus et loupe), écrits ici pour ne pas
+// toucher au fichier fabriqué par scripts/build_assets.py.
+const ICON_PLUS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+const ICON_SEARCH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
 
 const AVATARS = ['🦊', '🐨', '🦉', '🐬', '🦋', '🐢', '🐝', '🦄', '🐙', '🐳', '🦜', '🐼', '🦁', '🐰', '🐸', '🦕'];
 const TONES = ['#E4F3EE', '#FFF1D8', '#EAE8FA', '#FBE7E1', '#E2EFF9', '#EDF5DE', '#F7E7F0', '#E8F1E1'];
@@ -87,7 +94,7 @@ function cabinetSkeleton() {
       h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' }), h('span', { class: 'sk-line sk-line-half' })));
 }
 
-export function cabinetScreen({ parent = false } = {}) {
+export function cabinetScreen({ parent = false, onClose = null } = {}) {
   const root = h('div', { class: 'screen cabinet' });
   if (!parent) {
     root.append(h('div', { class: 'screen locked' },
@@ -104,8 +111,13 @@ export function cabinetScreen({ parent = false } = {}) {
   let showAllGoals = false;
   let sharedStatus = '';
   // v10.75 (lot design E) : recherche et tri restent locaux, sur les dossiers déjà chargés.
+  // Lot J (maquettes T01/T02) : un filtre « Tous / À revoir / À jour », calculé en mémoire.
   let hubQuery = '';
   let hubSort = 'recent';
+  let hubFilter = 'all';
+  // Maquette T03 : quatre onglets dans la fiche, un seul affiché à la fois.
+  let patientTab = 'apercu';
+  let patientSettings = false;
   // Lot Pro : état local de l'Espace Pro Cloud. Aucune requête au chargement de l'écran.
   const pro = { session: null, email: '', children: [], message: '', busy: false, loadedOnce: false };
   // Contexte transmis aux vues pro (pro-cabinet.js) : elles ne connaissent pas ce module.
@@ -120,6 +132,8 @@ export function cabinetScreen({ parent = false } = {}) {
   const go = (next) => {
     view = next;
     showAllGoals = false;
+    patientTab = 'apercu';
+    patientSettings = false;
     draw();
     root.scrollTop = 0;
   };
@@ -159,20 +173,52 @@ export function cabinetScreen({ parent = false } = {}) {
   }
 
   // ---------- Accueil du cabinet ----------
+  // Maquettes T01/T02 : un en-tête simple, une recherche, trois pastilles de filtre,
+  // puis des dossiers lisibles d'un coup d'œil. Tout se calcule dans le téléphone.
+  const isToReview = (weather) => ['new', 'wait', 'watch'].includes(weather.id);
+  const hubHead = (title, sub, actions = null) => h('div', { class: 'pro-head' },
+    h('div', { class: 'pro-titles' }, h('h2', {}, title), h('p', { class: 'pro-sub' }, sub)),
+    actions ? h('div', { class: 'pro-head-actions' }, actions) : null);
+
   function hubView() {
-    const values = collectiveKpis(patients);
+    const closeBtn = onClose
+      ? h('button', { type: 'button', class: 'pro-round', 'aria-label': 'Fermer l’espace clinique', onclick: () => onClose() }, appIcon('x', 18))
+      : null;
+    if (!patients.length) return [
+      hubHead('Espace clinique', 'Sur ce téléphone · pseudonymisé', closeBtn),
+      newFormOpen ? newPatientForm() : null,
+      h('section', { class: 'pro-card pro-card--center cab-empty' },
+        h('div', { class: 'cab-empty-emoji', 'aria-hidden': 'true' }, '🗂️'),
+        h('h3', {}, 'Aucun dossier pour l’instant'),
+        h('p', { class: 'note' }, 'Créez un dossier pseudonymisé pour suivre les objectifs et les séances. Aucun nom complet n’est demandé.')),
+      h('button', { type: 'button', class: 'pro-btn pro-btn--primary', onclick: () => { newFormOpen = true; draw(); } }, '+ Créer un dossier KALI-…'),
+      h('button', { type: 'button', class: 'pro-btn pro-btn--ghost', onclick: () => go({ name: 'import' }) }, 'Importer une fiche Kalimati'),
+      h('div', { class: 'pro-banner pro-banner--info' }, appIcon('shield', 16), h('span', {}, 'Les dossiers restent dans ce téléphone. Rien ne part sans votre accord explicite.')),
+      h('div', { class: 'pro-banner pro-banner--soft' }, h('span', {}, 'Vous êtes orthophoniste ? Le mode équipe s’active dans Réseau, jamais par défaut.')),
+    ];
+
+    const decorated = () => patients.map((record) => {
+      const latest = latestOf(record);
+      const previous = previousOf(record);
+      const summary = summaryOf(latest);
+      return { record, latest, summary, weather: weatherOf(summary, previous?.autonomy ?? null) };
+    });
+    const allRows = decorated();
+    const reviewCount = allRows.filter((row) => isToReview(row.weather)).length;
+    const okCount = allRows.length - reviewCount;
+    const goalTitles = new Map(GOALS.map((goal) => [goal.id, String(goal.title).toLowerCase()]));
     // v10.75 (lot design E) : recherche et tri sur les dossiers déjà en mémoire, sans nouvelle requête.
     const hubRows = () => {
       const query = hubQuery.trim().toLowerCase();
-      const decorated = patients.map((record) => {
-        const latest = latestOf(record);
-        const previous = previousOf(record);
-        const summary = summaryOf(latest);
-        return { record, latest, summary, weather: weatherOf(summary, previous?.autonomy ?? null) };
-      }).filter((row) => !query
-        || row.record.code.toLowerCase().includes(query)
-        || row.record.label.toLowerCase().includes(query));
-      return decorated.sort((a, b) => {
+      const filtered = allRows.filter((row) => {
+        if (hubFilter === 'review' && !isToReview(row.weather)) return false;
+        if (hubFilter === 'ok' && isToReview(row.weather)) return false;
+        if (!query) return true;
+        if (row.record.code.toLowerCase().includes(query) || row.record.label.toLowerCase().includes(query)) return true;
+        const goals = row.latest?.goals || [];
+        return goals.some((goal) => (goalTitles.get(goal.id) || '').includes(query));
+      });
+      return filtered.sort((a, b) => {
         if (hubSort === 'code') return a.record.code.localeCompare(b.record.code);
         if (hubSort === 'name') return a.record.label.localeCompare(b.record.label);
         if (hubSort === 'review') {
@@ -185,80 +231,73 @@ export function cabinetScreen({ parent = false } = {}) {
     };
     const listBox = h('div', { class: 'cab-grid' });
     const countNote = h('p', { class: 'note cab-search-count' });
+    const chips = h('div', { class: 'cab-filters' });
+    const paintChips = () => {
+      const chip = (id, label) => h('button', {
+        type: 'button',
+        class: `pro-chip ${hubFilter === id ? 'pro-chip--info' : 'pro-chip--ghost'}`,
+        'aria-pressed': String(hubFilter === id),
+        onclick: () => { hubFilter = id; paintChips(); paintList(); },
+      }, label);
+      chips.replaceChildren(
+        chip('all', 'Tous'),
+        chip('review', `⏱ À revoir · ${reviewCount}`),
+        chip('ok', `✓ À jour · ${okCount}`));
+    };
     const paintList = () => {
       const rows = hubRows();
       countNote.textContent = `${rows.length} dossier${rows.length > 1 ? 's' : ''} affiché${rows.length > 1 ? 's' : ''} sur ${patients.length}.`;
       listBox.replaceChildren(...(rows.length
-        ? rows.map((row) => patientCard(row.record))
+        ? rows.map((row) => patientCard(row))
         : [h('p', { class: 'note cab-search-empty' }, 'Aucun dossier ne correspond à cette recherche.')]));
     };
     const search = h('input', {
       type: 'search', class: 'cab-search', autocomplete: 'off', spellcheck: 'false',
-      placeholder: 'Chercher un code ou un surnom…', 'aria-label': 'Chercher un dossier du cabinet',
+      placeholder: 'Chercher un code, un objectif…', 'aria-label': 'Chercher un dossier du cabinet',
     });
     let searchTimer = 0;
     search.oninput = () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => { hubQuery = search.value; paintList(); }, 120);
     };
-    const sort = h('select', { 'aria-label': 'Trier les dossiers' },
-      h('option', { value: 'recent' }, 'Dernière fiche'),
-      h('option', { value: 'review' }, 'À revoir d’abord'),
-      h('option', { value: 'code' }, 'Code du dossier'),
-      h('option', { value: 'name' }, 'Surnom local'));
-    sort.value = hubSort;
-    sort.onchange = () => { hubSort = sort.value; paintList(); };
+    paintChips();
     paintList();
     return [
-      h('div', { class: 'cab-hero' },
-        h('h1', {}, '🩺 Cabinet du thérapeute'),
-        h('p', {}, 'Le suivi collectif et individuel des enfants, et du travail de l’équipe qui les accompagne.'),
-        h('p', { class: 'cab-hero-tag' }, '✨ Simple · ludique · 100 % sur cet appareil')),
-      h('div', { class: 'cab-actions' },
-        btn('➕ Nouveau patient', () => { newFormOpen = !newFormOpen; draw(); }, 'primary'),
-        btn('📥 Importer une fiche', () => go({ name: 'import' })),
-        patients.length ? btn('🤝 Accompagnement AVS', () => go({ name: 'avs' }), 'ghost') : null,
-        patients.length ? btn('🖨️ Bilan collectif', () => printReport(patients), 'ghost') : null),
+      hubHead('Cabinet', `${patients.length} dossier${patients.length > 1 ? 's' : ''} · ${reviewCount} à revoir`,
+        closeBtn ? [h('button', { type: 'button', class: 'pro-round', 'aria-label': 'Créer un dossier', onclick: () => { newFormOpen = !newFormOpen; draw(); } }, svgNode(ICON_PLUS)), closeBtn] : null),
       newFormOpen ? newPatientForm() : null,
-      h('div', { class: 'cab-kpis' },
-        kpi('👧', values.patients, 'patients au cabinet'),
-        kpi('🔥', values.active7, 'actifs cette semaine'),
-        kpi('🌟', values.autonomy === null ? '—' : `${values.autonomy}%`, 'autonomie moyenne'),
-        kpi('🎯', values.goalsDone, 'objectifs atteints')),
+      h('div', { class: 'pro-search cab-search-box' }, svgNode(ICON_SEARCH), search),
+      chips,
+      listBox,
+      countNote,
       sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
-      patients.length ? h('section', { class: 'card-box cab-tools' },
-        h('div', { class: 'cab-tools-row' }, search, h('label', { class: 'cab-sort' }, h('span', {}, 'Trier'), sort)),
-        countNote,
-        listBox) : emptyStart(),
-      patients.length ? h('details', { class: 'card-box cab-heat-box' },
+      h('p', { class: 'note cab-privacy-note' }, 'Le code KALI-XXXX est créé ici et ne contient aucun nom. Vous seul savez à qui il correspond.'),
+      h('details', { class: 'card-box cab-heat-box' },
         h('summary', {}, '🌡️ Chaleur des sections (moyenne du cabinet)'),
         h('p', { class: 'note' }, 'Chaque ligne regroupe les objectifs ABLLS-R de la section. Les fiches les plus récentes de chaque enfant sont utilisées.'),
-        heatmap(patients)) : null,
+        heatmap(patients)),
       // Lot Pro : file active + langage collectif + Espace Pro Cloud (réseau seulement sur toucher).
-      patients.length ? activeQueueBox() : null,
-      patients.length ? languageCabinetBox() : null,
+      activeQueueBox(),
+      languageCabinetBox(),
       proCloudBox(proUi()),
       h('p', { class: 'note cab-privacy-note' }, '🔒 Aucun envoi sur internet. Les fiches restent dans cet appareil ; le prénom ou le surnom que vous notez ici n’est jamais transmis.'),
     ];
   }
 
-  function patientCard(record) {
-    const latest = latestOf(record);
-    const previous = previousOf(record);
-    const summary = summaryOf(latest);
-    const weather = weatherOf(summary, previous?.autonomy ?? null);
-    const values = latest ? seriesOf(latest, 14).map((entry) => entry.autonomy) : [];
-    return h('button', { type: 'button', class: 'cab-patient', onclick: () => go({ name: 'patient', code: record.code }) },
-      h('div', { class: 'cab-patient-top' },
-        h('span', { class: 'cab-avatar', style: { background: toneFor(record.code) }, 'aria-hidden': 'true' }, record.emoji),
-        h('div', { class: 'grow' }, h('strong', {}, record.label), h('small', {}, record.code))),
-      h('span', { class: `cab-weather ${weather.tone}` }, `${weather.emoji} ${weather.label}`),
-      h('div', { class: 'cab-patient-mid' },
-        latest ? ring(summary.autonomy) : h('div', { class: 'cab-await' }, h('span', { 'aria-hidden': 'true' }, '🕊️'), h('small', {}, 'En attente de fiche')),
-        sparkline(values, { width: 132, height: 42 })),
-      h('div', { class: 'cab-patient-foot' },
-        h('span', {}, latest ? `${summary.trials} essais` : 'Aucune fiche'),
-        h('span', {}, latest ? `MAJ ${shortDay(summary.lastDay)}` : '—')));
+  function patientCard(row) {
+    const { record, latest, summary, weather } = row;
+    const review = isToReview(weather);
+    const age = latest?.ageBand ? ` · ${latest.ageBand}` : '';
+    const when = summary.daysSince === null ? 'Aucune fiche'
+      : summary.daysSince <= 0 ? 'aujourd’hui'
+        : summary.daysSince === 1 ? 'hier' : `il y a ${summary.daysSince} j`;
+    return h('button', { type: 'button', class: 'cab-patient pro-row', onclick: () => go({ name: 'patient', code: record.code }) },
+      h('span', { class: 'pro-lead cab-avatar', style: { background: toneFor(record.code) }, 'aria-hidden': 'true' }, record.code.replace(/^KALI-/, '')),
+      h('div', { class: 'pro-row-main' },
+        h('b', {}, `${record.code}${age}`),
+        h('small', {}, `${when} · ${summary.goalsWorked} objectif${summary.goalsWorked > 1 ? 's' : ''}`)),
+      h('span', { class: `pro-row-side cab-weather ${review ? 'pro-chip pro-chip--progress' : 'pro-chip pro-chip--done'}` },
+        review ? '⏱ À revoir' : '✓ À jour'));
   }
 
   function newPatientForm() {
@@ -399,6 +438,8 @@ export function cabinetScreen({ parent = false } = {}) {
   }
 
   // ---------- Fiche individuelle ----------
+  // Maquette T03 : en-tête (retour, code, tranche d’âge, réglages), quatre onglets
+  // Aperçu / Objectifs / Séances / Notes. Chaque chiffre vient des fiches reçues ; rien n’est simulé.
   function patientView(record) {
     const latest = latestOf(record);
     const previous = previousOf(record);
@@ -419,38 +460,60 @@ export function cabinetScreen({ parent = false } = {}) {
     }
     const summary = summaryOf(latest);
     const weather = weatherOf(summary, previous?.autonomy ?? null);
+    const codeShort = record.code.replace(/^KALI-/, '');
+    const ageLine = latest.ageBand ? `${latest.ageBand}` : 'Tranche d’âge non renseignée';
+    const since = monthOf(record.createdDay) ? ` · suivi depuis ${monthOf(record.createdDay)}` : '';
+    const tabs = [
+      ['apercu', 'Aperçu'],
+      ['objectifs', 'Objectifs'],
+      ['seances', 'Séances'],
+      ['notes', 'Notes'],
+    ];
+    const tabBar = h('div', { class: 'cab-tabs', role: 'tablist', 'aria-label': 'Sections de la fiche' },
+      tabs.map(([id, label]) => h('button', {
+        type: 'button',
+        role: 'tab',
+        class: `cab-tab${patientTab === id ? ' active' : ''}`,
+        'aria-selected': String(patientTab === id),
+        onclick: () => { patientTab = id; patientSettings = false; draw(); },
+      }, label)));
+    return [
+      h('div', { class: 'cab-head cab-head--patient' },
+        h('button', { type: 'button', class: 'pro-round', 'aria-label': 'Retour au cabinet', onclick: () => go({ name: 'hub' }) }, appIcon('arrow-left', 18)),
+        h('div', { class: 'cab-title cab-id cab-id-sticky' },
+          h('div', {},
+            h('h2', {}, codeShort),
+            h('p', { class: 'note' }, `${ageLine}${since}`))),
+        h('button', {
+          type: 'button', class: 'pro-round', 'aria-label': 'Réglages du dossier',
+          'aria-expanded': String(patientSettings),
+          onclick: () => { patientSettings = !patientSettings; draw(); },
+        }, appIcon('settings', 18))),
+      tabBar,
+      sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
+      ...(patientTab === 'apercu' ? apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }) : []),
+      ...(patientTab === 'objectifs' ? [goalsBox(latest)] : []),
+      ...(patientTab === 'seances' ? [seancesTab(record, latest, summary, weather)] : []),
+      ...(patientTab === 'notes' ? [languageBox(latest), proRightsBox(proUi(), record)] : []),
+      patientSettings ? h('section', { class: 'cab-settings' }, renameBox(record), removeBox(record)) : null,
+      h('p', { class: 'note cab-privacy-note' }, '🔒 Fiche pseudonymisée : aucun prénom, photo, voix ni date de naissance.'),
+    ];
+  }
+
+  function seancesTab(record, latest, summary, weather) {
     const series = seriesOf(latest, 28);
     const daysText = summary.daysSince === null ? '' : `Dernière activité il y a ${summary.daysSince} jour${summary.daysSince > 1 ? 's' : ''}.`;
-    return [
-      h('div', { class: 'cab-head' },
-        h('div', { class: 'row spread' },
-          h('button', { type: 'button', class: 'btn ghost tiny', onclick: () => go({ name: 'hub' }) }, '← Cabinet'),
-          h('div', { class: 'row' },
-          btn('🧾 Export CSV', () => exportCsv(record), 'ghost tiny'),
-          btn('🖨️ Fiche patient', () => printReport([record], record.code), 'ghost tiny'))),
-        h('div', { class: 'cab-id cab-id-sticky' },
-          h('span', { class: 'cab-avatar big', style: { background: toneFor(record.code) }, 'aria-hidden': 'true' }, record.emoji),
-          h('div', {}, h('h2', {}, record.label), h('small', {}, `Code ${record.code} · fiche du ${shortDay(latest.day)} · tranche d’âge ${latest.ageBand || 'non renseignée'}`)))),
-      sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
-      h('div', { class: 'cab-kpis' },
-        kpi('🌟', summary.autonomy === null ? '—' : `${summary.autonomy}%`, 'autonomie'),
-        kpi('🧪', summary.trials, 'essais notés'),
-        kpi('🎯', `${summary.goalsDone}/${summary.goalsWorked || 0}`, 'objectifs atteints'),
-        kpi(weather.emoji, weather.label, 'météo de suivi')),
+    return h('div', { class: 'cab-stack' },
       h('section', { class: 'card-box' },
         h('div', { class: 'row spread' }, h('h3', {}, '📈 Autonomie sur 28 jours'), h('span', { class: `cab-weather ${weather.tone}` }, `${weather.emoji} ${weather.label}`)),
         sparkline(series.map((entry) => entry.autonomy), { width: 520, height: 120 }),
         daysText ? h('p', { class: 'note' }, daysText) : null),
+      h('div', { class: 'row wrap cab-actions' },
+        btn('🧾 Export CSV', () => exportCsv(record), 'ghost tiny'),
+        btn('🖨️ Fiche patient', () => printReport([record], record.code), 'ghost tiny')),
       historyBox(record),
       evolutionBox(record),
-      goalsBox(latest),
-      avsPatientBox(latest),
-      languageBox(latest),
-      proRightsBox(proUi(), record),
-      renameBox(record),
-      removeBox(record),
-      h('p', { class: 'note cab-privacy-note' }, '🔒 Fiche pseudonymisée : aucun prénom, photo, voix ni date de naissance.'),
-    ];
+      avsPatientBox(latest));
   }
 
   function head(title, sub) {

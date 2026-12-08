@@ -547,6 +547,11 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
   const seeded = await seedBeforeApp(page, async ({ category, withMedia }) => {
     const db = await import('/db.js');
     const { layoutFingerprint } = await import('/modules/grid-layout.js');
+    // Une vraie photo se décode toujours. La maquette X05 remplace désormais une image
+    // illisible par une illustration douce : les octets factices d'avant déclenchaient ce
+    // remplacement. On sème donc une vraie image PNG 1 × 1 pour tester la stabilité de la photo.
+    const pngBytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='), (char) => char.charCodeAt(0));
+    const photoBlob = () => new Blob([pngBytes], { type: 'image/png' });
     const positionsFor = (index) => {
       const positions = {};
       for (const cols of [2, 3, 4, 5]) positions[String(cols)] = { row: Math.floor((index - 1) / cols) + 1, col: (index - 1) % cols + 1 };
@@ -569,11 +574,11 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
       make('u-test-role-personne', 5, { fr: 'Rôle personne test', emoji: '👩🏻‍⚕️', gram: 'noun', lexicon: { role: 'person' } }),
       make('u-test-photo', 6, {
         fr: 'Personne photo test', emoji: '👩🏽‍⚕️', gram: 'person', visualKey: 'obj:personne-photo-test',
-        photo: withMedia ? new Blob(['photo-personne'], { type: 'image/png' }) : null,
+        photo: withMedia ? photoBlob() : null,
       }),
       make('u-test-illustration', 7, { fr: 'Illustration test', emoji: '👩🏽‍⚕️', gram: 'person', visualKey: 'person:therapist' }),
     ];
-    if (withMedia) await db.putVisualOverride('obj:personne-photo-test', new Blob(['photo-partagee'], { type: 'image/png' }));
+    if (withMedia) await db.putVisualOverride('obj:personne-photo-test', photoBlob());
     await db.putCards(cards);
     await db.setSetting('cols', 4);
     await db.setSetting('lang', 'fr');

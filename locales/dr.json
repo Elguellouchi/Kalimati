@@ -24,7 +24,13 @@
     "toiletTime": "وقت بيت الما",
     "toiletDry": "بلا ما",
     "toiletAccident": "الحادثة",
-    "toiletSnooze": "ف 10 دقايق"
+    "toiletSnooze": "ف 10 دقايق",
+    "talkHintIdle": "دق على تصويرة، ومن بعد سمع الجملة ديالك",
+    "talkHintAdult": "وضع الكبار — البطاقات كتتبدل",
+    "talkHintWord": "{n} كلمة ف الجملة ديالك",
+    "talkHintWords": "{n} كلمات ف الجملة ديالك",
+    "gridEmpty": "الشبكة خاوية",
+    "adultOptions": "خيارات الكبار"
   },
   "uiLatin": {
     "home": "Dar",

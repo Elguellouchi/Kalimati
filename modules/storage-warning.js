@@ -59,6 +59,17 @@ async function cachedVoices() {
 }
 
 export async function collectLargestMedia() {
+  return biggestMedia(await collectMediaItems());
+}
+
+// Lot I (X06) : la même lecture, réduite aux trois totaux utiles à l'écran Stockage.
+export async function collectMediaTotals() {
+  const totals = { video: 0, voice: 0, photo: 0 };
+  for (const item of await collectMediaItems()) totals[item.kind] += item.size;
+  return totals;
+}
+
+async function collectMediaItems() {
   const [cards, recordings, visuals, lifeBook, onlineCache, modelVideos, scenes, stories, weekVideo] = await Promise.all([
     read(() => db.getAllCards()),
     read(() => db.getAllRecordings()),
@@ -105,15 +116,22 @@ export async function collectLargestMedia() {
     for (const page of story?.pages || []) add('voice', page?.audio);
   }
   for (const size of voiceSizes) items.push({ kind: 'voice', size });
-  return biggestMedia(items);
+  return items;
 }
 
-export function storageWarningBox() {
+export function storageWarningBox(nav = null) {
   const list = h('ol', { id: 'storage-largest-media' });
+  const detail = nav ? h('button', {
+    type: 'button', class: 'btn ghost tiny storage-open',
+    onclick: () => {
+      // Chargé à la demande : l'écran Stockage n'est pas dans le chemin de démarrage.
+      import('./storage-screen.js').then(({ storageScreen }) => nav.openScreen(() => storageScreen(nav, nav.state), () => storageWarningBox(nav))).catch(() => {});
+    },
+  }, 'Voir le détail') : null;
   const box = h('section', { class: 'card-box', id: 'storage-warning', hidden: true },
     h('h3', {}, 'Espace presque plein'),
     h('p', { class: 'note' }, 'Libérez de la place avant d’ajouter des photos, voix ou vidéos.'),
-    list);
+    list, detail);
   db.storageEstimate().then(async (estimate) => {
     if (!isStorageNearlyFull(estimate)) return;
     const items = await collectLargestMedia();

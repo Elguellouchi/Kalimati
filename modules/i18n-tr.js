@@ -430,7 +430,7 @@ export const CLINIC_TR = {
   'sayTakeOff': '{x} çıkarıyorum',
   'sayTouch': '{x} dokunuyorum',
   'stopOpen': '🟢 Sandık açık: dokun!',
-  'stopClosed': '🔴 Sandık kapalı: duruyoruz.',
+  'stopClosed': '⏸️ Sandık kapalı: duruyoruz.',
   'stopPoints': '{n} puan',
   'stopEnd': 'Aferin! Durmayı başardın.',
   'signsFind': 'Aynı diziyi bul: {letters}',

@@ -658,16 +658,34 @@ body.is-fatal #morph-slot { display: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 28px 18px;
+  gap: 10px;
+  padding: 30px 20px;
   text-align: center;
   background: var(--surface);
-  border: 2px dashed var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: 24px;
 }
-.grid-empty-emoji { font-size: 42px; line-height: 1; }
-.grid-empty-title { margin: 0; font-size: 18px; font-weight: 800; }
-.grid-empty .note { max-width: 42ch; }
+.grid-empty-emoji { font-size: 46px; line-height: 1; }
+.grid-empty-title { margin: 0; font-size: 24px; font-weight: 800; }
+.grid-empty .note { max-width: 42ch; color: var(--muted); }
+/* Maquette X04 : deux portes adultes, larges et calmes, sous le texte. */
+.grid-empty .btn { width: min(100%, 340px); justify-content: center; margin-top: 2px; }
+.grid-empty .btn.ghost { border: 1px solid var(--line); }
+.grid-empty-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--info-fill);
+  color: var(--info-ink);
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: start;
+}
+.grid-empty-note-icon { flex: none; font-size: 16px; line-height: 1.45; }
 
 .fallback-banner {
   display: flex;
@@ -681,6 +699,27 @@ body.is-fatal #morph-slot { display: none; }
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
+
+/* Maquette X03 : le bandeau du mode secours, sur l'écran Parler.
+   Ambre doux, jamais rouge ; icône, phrase et « Réessayer » sur une seule rangée. */
+.fallback-notice {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 10px;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  color: var(--amber-ink);
+  background: var(--amber-fill);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.fallback-notice-icon { font-size: 20px; line-height: 1; }
+.fallback-notice-text { min-width: 0; }
+.fallback-notice .fallback-retry { min-height: 44px; font-weight: 700; white-space: nowrap; }
+.fallback-note { margin: 6px auto 12px; max-width: 46ch; text-align: center; color: var(--muted); }
 
 @media (max-width: 480px) {
   .strip { min-height: 72px; }
@@ -2501,7 +2540,7 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
 .card .twin-label {
   font-size: clamp(11px, 2.6vw, 15px); font-weight: 700; color: var(--muted);
   background: rgb(255 255 255 / .7); border-radius: 8px; padding: 1px 6px; margin-top: 2px;
-  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 100%; overflow-wrap: anywhere; white-space: normal;
 }
 @media (prefers-color-scheme: dark) { .card .twin-label { background: rgb(0 0 0 / .35); } }
 .strip-btn.twin { border-style: dashed; }
@@ -3200,6 +3239,18 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .lexique-stat span { min-width: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .lexique-stat strong { font-size: 18px; }
 .lexique-revision { overflow-wrap: anywhere; }
+/* P11 : le filtre de relecture en tête, puis chaque statut expliqué (pas de couleur seule). */
+.lexique-review-card { padding: 12px 14px; }
+.lexique-review-row { display: flex; align-items: center; gap: 12px; }
+.lexique-review-row .grow { display: grid; gap: 2px; min-width: 0; }
+.lexique-review-row b { font-size: 14px; }
+.lexique-review-row input { inline-size: 22px; block-size: 22px; flex: none; accent-color: var(--brand); }
+.lexique-status { grid-column: 1 / -1; justify-content: flex-start; padding: 8px 10px; }
+.lexique-status-lead { flex: none; font-size: 16px; }
+.lexique-status-text { display: grid; gap: 2px; }
+.lexique-status-text b span { color: var(--text); font-size: 14px; }
+.lexique-status-text small { font-size: 12px; color: var(--muted); }
+.lexique-status strong { margin-inline-start: auto; }
 .lexique-tone-choices { min-width: 0; max-width: 100%; }
 .lexique-tone-choices .check { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .lexicon-badge { position: absolute; top: 8px; inset-inline-end: 4px; z-index: 2; max-width: calc(100% - 8px); padding: 2px 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700; line-height: 1.05; text-align: end; }

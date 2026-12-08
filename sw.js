@@ -3,7 +3,7 @@ const CACHE_VERSION = 'v10-79';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
-  './', './index.html', './boot-guard.js', './modules/storage.js', './modules/voice-cache.js', './theme-boot.js', './style.css', './css/lot-i-coque.css', './css/lot-i-accueil-parler.css', './css/lot-i-enfant.css', './css/lot-i-parent-progres.css', './css/lot-i-pro-lancement.css', './app.js', './db.js', './data.js', './speech.js',
+  './', './index.html', './boot-guard.js', './modules/storage.js', './modules/voice-cache.js', './theme-boot.js', './style.css', './css/lot-i-coque.css', './css/lot-i-accueil-parler.css', './css/lot-i-enfant.css', './css/lot-i-parent-progres.css', './css/lot-i-pro-lancement.css', './css/lot-i-admin.css', './css/lot-i-mots-voix.css', './css/lot-i-reseau-parcours.css', './app.js', './db.js', './data.js', './speech.js',
   './media.js', './editor.js', './backup.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './modules/util.js', './modules/drag.js', './modules/goals.js', './modules/content.js', './modules/aba.js',
@@ -38,11 +38,13 @@ const FILES = [
   './modules/section-i18n-dr-ar.js', './modules/section-i18n-ar.js', './modules/clinic-i18n-dr-ar.js', './modules/clinic-i18n-ar.js',
   './modules/i18n-en.js', './modules/i18n-es.js', './modules/i18n-de.js', './modules/i18n-it.js', './modules/i18n-pt.js', './modules/i18n-nl.js', './modules/i18n-tr.js', './modules/i18n-zh.js',
   // v10.15 : ateliers cliniques et leurs libellés darija (générée hors ligne par OpenAI)
-  './modules/clinique.js', './modules/clinic-i18n.js', './modules/clinic-i18n-dr.js',
+  './modules/clinique.js', './modules/clinic-i18n.js', './modules/clinic-i18n-dr.js', './modules/clinic-brief.js',
   // v10.16 : espace thérapeute et fiches de suivi pseudonymisées (100 % locales)
-  './modules/cabinet.js', './modules/followup.js', './modules/followup-schema.js',
+  './modules/cabinet.js', './modules/cabinet-patient.js', './modules/followup.js', './modules/followup-schema.js',
   // v10.68 : Lot Pro — comptes praticiens et super-admin (réseau seulement sur action explicite)
   './modules/pro-auth.js', './modules/pro-backend.js', './modules/pro-cabinet.js', './modules/admin-dashboard.js',
+  // Lot design J (T09, T10) : porte et tableau de bord de la console super-admin
+  './modules/admin-console-screen.js',
   // v10.17 : mise à jour sans rechargement automatique
   './modules/app-update.js',
   './modules/lexique-core.js',
@@ -60,6 +62,22 @@ const FILES = [
   './modules/emoji-skin-tone.js', './modules/intl-format.js',
   // Lot 1 (L1-09) : alerte parent et inventaire anonyme des gros médias
   './modules/storage-warning.js',
+  // Lot I (X06) : écran Stockage — jauge et trois gestes de nettoyage confirmés
+  './modules/storage-screen.js',
+  // Lot I (X05) : erreur douce quand une image de carte manque
+  './modules/missing-visual.js',
+  // Lot I (X08) : écran Socle clinique (réseau coupé, cache, base, journal)
+  './modules/socle-clinic-screen.js',
+  // Lot design J (E04) : filtres par famille de mots, sans déplacer les cartes
+  './modules/grammar-tabs.js',
+  // Lot design J (E15, E17) : fiche du mot de la semaine et page des questions
+  './modules/word-week-screen.js',
+  // Lot design J (P13) : réglage des voix amazighes
+  './modules/amazigh-voices-screen.js',
+  // Lot design J (T06) : parcours orthophonique en chronologie
+  './modules/ortho-journey-screen.js',
+  // Lot design J (T07, T08) : réseau — mode équipe et état de la synchronisation
+  './modules/network-screen.js', './modules/sync-screen.js',
   // v10.18 : migration des cartes sans identifiant historique en dur
   './modules/card-migration.js',
   // v10.23 : moteur tactile central, langue jumelle, quadrillage des émotions

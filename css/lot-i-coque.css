@@ -89,6 +89,9 @@
   line-height: 1.25;
 }
 
+/* X09 : même invite, en arabe, quand la page est de droite à gauche. */
+:root[dir="rtl"] .strip.empty .strip-cards::before { content: "المس صورة للبدء"; }
+
 :root .top .strip-cards .card.small,
 .strip-cards button.card {
   flex: none;

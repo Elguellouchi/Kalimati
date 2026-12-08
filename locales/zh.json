@@ -24,7 +24,13 @@
     "toiletTime": "上厕所时间",
     "toiletDry": "顺利",
     "toiletAccident": "意外",
-    "toiletSnooze": "10 分钟后"
+    "toiletSnooze": "10 分钟后",
+    "talkHintIdle": "Touche une image, puis écoute ta phrase",
+    "talkHintAdult": "Mode adulte — les cartes se modifient",
+    "talkHintWord": "{n} mot dans ta phrase",
+    "talkHintWords": "{n} mots dans ta phrase",
+    "gridEmpty": "La grille est vide",
+    "adultOptions": "Options adultes"
   },
   "categories": [
     "常用",

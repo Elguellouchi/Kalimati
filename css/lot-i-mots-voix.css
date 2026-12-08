@@ -1,0 +1,96 @@
+/* Fichier : css/lot-i-mots-voix.css
+   Rôle : fiche « Le mot de la semaine » (E15), la ligne d'état des voix amazighes de l'accueil
+   et sa fiche (E17 enfant / P13 adulte).
+   Thème Doux par défaut : papiers, encre douce, un seul accent vert. Aucun rouge, aucun clignotement.
+   Cibles tactiles de 44 px minimum, propriétés logiques pour l'arabe et la darija.
+   À lier dans index.html après css/lot-i-pro-lancement.css (le propriétaire du dépôt le fait lui-même). */
+
+/* ---------- E15 : la fiche du mot de la semaine ---------- */
+.wow-fiche { display: grid; gap: 12px; justify-items: center; text-align: center; padding-block: 4px 8px; }
+.wow-chip { justify-self: start; }
+.wow-visual--hero {
+  width: 100%; min-height: 168px; display: grid; place-items: center;
+  border-radius: var(--radius-sm); background: var(--surface-low);
+  border: 1px solid var(--line); overflow: hidden; padding: 8px;
+}
+.wow-visual--hero img { display: block; max-width: 100%; max-height: 220px; width: auto; height: auto; object-fit: contain; }
+.wow-visual--hero > * { max-width: 100%; }
+.wow-word { margin: 0; font-size: clamp(24px, 6.5vw, 30px); line-height: 1.15; font-weight: 600; color: var(--text); }
+.wow-phrase { margin: 0; max-width: 34ch; font-size: 17px; line-height: 1.4; color: var(--muted); }
+.wow-listen { width: 100%; max-width: 360px; min-height: 56px; font-size: 17px; }
+.wow-listen svg { width: 20px; height: 20px; }
+.wow-pending { font-size: 13px; color: var(--muted); }
+
+/* Deux lignes d'information courtes : un titre, une précision. */
+.wow-info { display: grid; gap: 8px; width: 100%; margin-block-start: 4px; }
+.wow-info-line {
+  display: flex; align-items: flex-start; gap: 10px; text-align: start;
+  padding: 10px 12px; border-radius: var(--radius-xs);
+  background: var(--surface-low); border: 1px solid var(--line);
+}
+.wow-info-icon { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--brand-soft); color: var(--brand-dark); }
+.wow-info-icon svg { width: 15px; height: 15px; }
+.wow-info-text { display: grid; gap: 2px; min-width: 0; }
+.wow-info-text b { font-size: 14px; font-weight: 600; color: var(--text); }
+.wow-info-text small { font-size: 13px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.wow-counter { font-variant-numeric: tabular-nums; }
+
+/* Le reste de l'encart : jeux, phrases, choix, liens d'adulte. */
+.wow-games { margin: 0; padding-inline-start: 18px; font-size: 14px; line-height: 1.5; color: var(--text); }
+.wow-phrases { font-size: 14px; }
+.wow-choose, .wow-links { justify-content: center; gap: 8px; }
+.wow-choose .btn, .wow-links .btn { min-height: 44px; }
+.wow-adult-link { color: var(--muted); }
+.wow-unreviewed { font-size: 13px; min-height: 44px; }
+
+/* ---------- Accueil : ligne d'état et porte vers la fiche ---------- */
+.amz-home { display: grid; gap: 6px; justify-items: center; margin-block-start: 8px; }
+.amz-open {
+  min-height: 44px; display: inline-flex; align-items: center; gap: 8px;
+  padding: 0 16px; border-radius: var(--radius-pill);
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: color var(--motion) var(--ease-calm), border-color var(--motion) var(--ease-calm);
+}
+.amz-open svg { width: 16px; height: 16px; flex: none; }
+.amz-open:hover { color: var(--text); border-color: var(--line-strong); }
+.amz-open:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.amz-open:active { transform: scale(.98); }
+
+/* ---------- E17 / P13 : l'écran des voix amazighes ---------- */
+.amz-voices { padding: 16px; display: grid; gap: 12px; }
+.amz-voices .pro-head { align-items: flex-start; }
+.amz-back { min-width: 44px; min-height: 44px; }
+.amz-voices-body { gap: 12px; }
+/* L'icône de la variété reste visible sur le fond de la pastille, en clair comme en sombre. */
+.amz-card .pro-avatar { background: var(--brand-soft); color: var(--brand-dark); }
+.amz-card .pro-avatar svg { width: 17px; height: 17px; }
+.amz-card { display: grid; gap: 10px; }
+.amz-card-title { font-size: 16px; line-height: 1.25; font-weight: 600; display: block; }
+.amz-card-sub { margin: 2px 0 0; }
+.amz-source { margin: 0; font-size: 12.5px; line-height: 1.35; }
+.amz-action { display: block; }
+.amz-action .pro-btn { width: 100%; min-height: 44px; }
+.amz-meter { margin-block-start: 2px; }
+.amz-meter--warn > i { background: var(--amber); }
+.amz-silence { margin: 4px 0 0; font-size: 13px; line-height: 1.4; }
+.amz-storage { margin: 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.amz-card--missing { background: var(--surface-low); box-shadow: none; }
+.amz-card--declined { opacity: .72; }
+.amz-parent-link { width: auto; justify-self: start; }
+.amz-voices .pro-banner { display: flex; align-items: center; gap: 8px; }
+.amz-voices .pro-banner svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Thème contraste : traits noirs, fond blanc ---------- */
+:root[data-theme="contraste"] .wow-info-line { background: #FFF; border-color: #000; }
+:root[data-theme="contraste"] .wow-visual--hero { background: #FFF; border-color: #000; }
+:root[data-theme="contraste"] .wow-info-icon { background: #FFF; color: #000; border: 1px solid #000; }
+:root[data-theme="contraste"] .amz-open { background: #FFF; border: 1px solid #000; color: #000; }
+:root[data-theme="contraste"] .amz-card { border-color: #000; }
+:root[data-theme="contraste"] .amz-meter { background: #FFF; border: 1px solid #000; }
+
+/* ---------- Mouvement réduit : plus aucun appui qui bouge ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .amz-open:active { transform: none; }
+  .amz-open { transition: none; }
+}

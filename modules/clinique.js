@@ -19,6 +19,8 @@ import { clinicT } from './clinic-i18n.js';
 import { cardWord, formatDarijaText } from './languages.js';
 import { visualKeyOf } from '../data.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { appIcon } from './ui-icons.js';
+import { stopBrief } from './clinic-brief.js';
 
 let activeRoot = null;
 let activeCtx = null;
@@ -60,7 +62,8 @@ export function clinicHome({ lang = 'fr', cards = [], parent = false } = {}) {
   const tools = {
     daily: () => dailyTool(ctx),
     verbs: () => verbsTool(ctx),
-    stop: () => stopTool(ctx),
+    // Maquette T05 : la fiche de préparation précède le jeu, sans rien inventer.
+    stop: () => stopBrief({ onBack: () => ctx.show(clinicHub(ctx)), onStart: () => ctx.show(stopTool(ctx)) }),
     signs: () => signsTool(ctx),
     life: () => lifeTool(ctx),
     pain: () => painTool(ctx),
@@ -84,6 +87,7 @@ const TOOL_TILES = [
   ['urgent', '🆘', 'urgent', 'urgentSub'],
 ];
 
+// Maquette T04 : en-tête « Ateliers » + pastille « local », puis les ateliers en deux colonnes.
 function clinicHub(ctx) {
   const { T } = ctx;
   const done = h('p', { class: 'note' }, '');
@@ -91,17 +95,22 @@ function clinicHub(ctx) {
     if (s && s.day === dayKey() && done.isConnected) done.textContent = T('sessionDoneToday');
   }).catch(() => {});
   const tiles = TOOL_TILES.map(([id, emoji, titleKey, subKey]) => h('button', {
-    type: 'button', class: 'clinic-tile', onclick: () => ctx.open(id),
+    type: 'button', class: 'clinic-tile pro-tile', onclick: () => ctx.open(id),
   },
-  h('span', { class: 'clinic-tile-emoji', 'aria-hidden': 'true' }, emoji),
+  h('span', { class: 'clinic-tile-emoji pro-tile-emoji', 'aria-hidden': 'true' }, emoji),
   h('strong', {}, T(titleKey).replace(/^[^\p{L}\p{N}]+/u, '')),
   h('small', {}, T(subKey))));
   return h('div', { class: 'clinic-hub' },
-    h('h1', { class: 'clinic-title' }, T('clinicTitle')),
-    h('p', { class: 'note' }, T('clinicSub')),
+    h('div', { class: 'pro-head' },
+      h('div', { class: 'pro-titles' },
+        h('h1', { class: 'clinic-title' }, T('clinic')),
+        h('p', { class: 'pro-sub' }, 'Outils de séance · prêts hors-ligne')),
+      h('span', { class: 'pro-chip pro-chip--info clinic-local-chip' }, appIcon('shield', 14), 'local')),
+    h('p', { class: 'clinic-hub-intro' }, 'Choisissez un atelier. Tout se passe dans le téléphone, sans erreur ni note rouge.'),
     done,
-    h('div', { class: 'clinic-tiles' }, tiles),
-    h('p', { class: 'note clinic-local' }, T('localNote')));
+    h('div', { class: 'clinic-tiles pro-tiles' }, tiles),
+    h('div', { class: 'pro-banner pro-banner--info clinic-local' }, appIcon('shield', 16),
+      h('span', {}, 'Aucun atelier ne note l’enfant. Les essais restent dans le dossier local.')));
 }
 
 // ---------- Outils partagés ----------
@@ -374,7 +383,7 @@ function stopTool(ctx) {
         if (cycles >= 3) {
           phase = 'done';
           label.textContent = T('stopEnd');
-          againRow.replaceChildren(btn(T('again'), () => ctx.open('stop'), 'primary'));
+          againRow.replaceChildren(btn(T('again'), () => ctx.show(stopTool(ctx)), 'primary'));
           sayBravo();
         } else {
           cycle();

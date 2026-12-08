@@ -12,6 +12,8 @@ const DB_NAME = activeDbName();
 // v12 (Lot 4) : journal local des mots dits, sans texte ni média.
 // v13 (Lot 5) : séances de mesure (comptages locaux), index « session » sur le journal.
 const DB_VERSION = 13;
+// Lot I (X08) : l'écran Socle clinique affiche la version réelle de la base locale.
+export { DB_VERSION };
 
 let dbPromise = null;
 

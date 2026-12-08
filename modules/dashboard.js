@@ -45,6 +45,9 @@ import { utteranceJournalScreen, utteranceJournalSummaryCard } from './utterance
 import { measureSessionScreen, measureSessionSummaryCard } from './measure-session-view.js';
 import { creditsBox } from './credits.js';
 import { localEncryptionBox } from './local-encryption.js';
+import { amazighVoicesParentScreen } from './amazigh-voices-screen.js';
+import { orthoJourneyScreen } from './ortho-journey-screen.js';
+import { syncScreen } from './sync-screen.js';
 
 function profileForm() {
   const fields = [['name', 'Prénom de l’enfant'], ['age', 'Âge (ex. 8 ans)'], ['father', 'Prénom du papa'], ['mother', 'Comment elle appelle sa maman'], ['sister', 'Prénom de la sœur ou du frère'], ['psy', 'Prénom de la psychologue / thérapeute'], ['city', 'Ville']];
@@ -433,13 +436,21 @@ function storageProtectionBox() {
 }
 
 // v10.75 (lot design E) : squelette stable pendant le calcul des objectifs.
-// Il reprend la forme des blocs à venir, pour éviter un écran vide ou un spinner qui décale la page.
-function progressSkeleton() {
-  return h('div', { class: 'sk-stack', 'aria-busy': 'true', 'aria-label': 'Chargement des progrès' },
-    h('div', { class: 'sk-kpis' }, ...Array.from({ length: 3 }, () => h('div', { class: 'sk-card sk-pulse' },
-      h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' })))),
-    h('div', { class: 'sk-card sk-pulse sk-card-tall' },
-      h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' }), h('span', { class: 'sk-line sk-line-half' })));
+// Lot I (X02) : même forme que la maquette — titre, 2×2 cases, fiche blanche, deux barres.
+// Il évite un écran vide ou un spinner qui décale la page, et rappelle que rien n'est bloqué.
+function progressSkeleton(lang = 'fr') {
+  return h('div', { class: 'pg-skel sk-stack', 'aria-busy': 'true', 'aria-label': 'Chargement des progrès' },
+    h('div', { class: 'pg-head' },
+      h('div', { class: 'pg-head-text' },
+        h('h2', {}, `Progrès de ${firstName(lang)}`),
+        h('p', { class: 'pg-sub' }, 'Chargement des essais…'))),
+    h('div', { class: 'sk-grid' }, ...Array.from({ length: 4 }, () => h('div', { class: 'sk-card sk-tile sk-pulse' }))),
+    h('div', { class: 'sk-card sk-row sk-pulse' },
+      h('span', { class: 'sk-line sk-line-short' }), h('span', { class: 'sk-line' }),
+      h('span', { class: 'sk-line sk-line-half' }), h('span', { class: 'sk-line sk-line-half' })),
+    h('div', { class: 'sk-bar sk-pulse' }),
+    h('div', { class: 'sk-bar sk-pulse' }),
+    h('p', { class: 'note pg-skel-note' }, 'Rien n’est bloqué : les onglets restent utilisables.'));
 }
 
 // Lot I (I7, écran P08) : en-tête « Progrès de <prénom> », onglets d'ancrage et indicateurs.
@@ -494,9 +505,9 @@ function pgKpi(label, value, sub, tone = '') {
 }
 
 export function dashboardScreen(nav) {
-  const body = h('div', { class: 'stack' }, progressSkeleton());
-  const self = () => dashboardScreen(nav);
   const lang = nav?.state?.lang || 'fr';
+  const body = h('div', { class: 'stack' }, progressSkeleton(lang));
+  const self = () => dashboardScreen(nav);
   const locale = localeFor(lang);
   (async () => {
     const evaluated = await safeAsync(evaluateAll(), null);
@@ -582,14 +593,19 @@ export function dashboardScreen(nav) {
       // P11 : le lexique reste toujours affiché (les tests e2e le lisent sans ouvrir de section).
       safePart('Lexique', () => lexiqueScreen(nav, self)),
       safePart('Protection du stockage', () => storageProtectionBox()),
-      safePart('Espace de stockage', () => storageWarningBox()),
+      safePart('Espace de stockage', () => storageWarningBox(nav)),
       safePart('Journal ABC', () => abcSummaryCard(abcLogs, () => nav.openScreen(() => abcScreen(nav), self))),
-      safePart('Orthophonie', () => orthoSummaryCard(orthoLogs, () => nav.openScreen(() => orthoReportScreen(nav), self))),
+      safePart('Orthophonie', () => h('div', { class: 'stack' },
+        orthoSummaryCard(orthoLogs, () => nav.openScreen(() => orthoReportScreen(nav), self)),
+        // Maquette T06 : le parcours souffle → mots s'ouvre en chronologie.
+        btn('Voir le parcours', () => nav.openScreen(() => orthoJourneyScreen(nav), self), 'ghost tiny'))),
       safePart('Bilan ATEC', () => atecSummaryCard(atecHistory, () => nav.openScreen(() => atecScreen(nav), self))),
       safePart('Voix', () => voiceSettingsBox()),
       safePart('Écriture darija', () => darijaScriptBox()),
       safePart('Écriture amazighe', () => amazighScriptBox()),
-      safePart('Voix amazighes', () => amazighVoicePacksBox()),
+      safePart('Voix amazighes', () => h('div', { class: 'stack' },
+        btn('Ouvrir la fiche voix amazighes', () => nav.openScreen(() => amazighVoicesParentScreen(nav, nav.state), self), 'ghost tiny'),
+        amazighVoicePacksBox())),
       safePart('Mots dits', () => h('div', { id: 'pg-mots-dits', class: 'pg-anchor' }, utteranceJournalSummaryCard(() => {
         if (nav.state.parent === true) nav.openScreen(() => utteranceJournalScreen(nav), self);
       }))),
@@ -598,7 +614,7 @@ export function dashboardScreen(nav) {
       })),
       // v10.8 : journal d'erreurs (dans le téléphone, anonyme), à lire avant chaque amélioration.
       safePart('Journal d’erreurs', () => errorLogSettingsBox({ onDeliverFile: deliverBackup })),
-      safePart('Réseau', () => networkModeBox()),
+      safePart('Réseau', () => networkModeBox(nav)),
       // Lot 8 (L8-01) : réglage parent « Mode étude ».
       safePart('Mode étude', () => studyModeBox()),
       safePart('Voix en ligne', () => speechCloudBox()),
@@ -613,7 +629,10 @@ export function dashboardScreen(nav) {
       // v10.1 : mode regard (dwell), suivi de tête par caméra locale, packs de cartes ARASAAC.
       safePart('Mode Regard', () => eyeTrackingAndPacksBox({ onCardsAdded: () => document.dispatchEvent(new CustomEvent('kalimati-data-updated')) })),
       // v9.15 : synchro équipe chiffrée (Supabase) + suivi clinique. Rien ne part sans le bouton « Synchroniser ».
-      safePart('Synchronisation', () => cloudSyncAndCohortBox({ onMerged: () => document.dispatchEvent(new CustomEvent('kalimati-data-updated')) })),
+      safePart('Synchronisation', () => h('div', { class: 'stack' },
+        // Maquette T08 : l'état et la file s'ouvrent en pleine page, sans requête.
+        btn('Ouvrir l’écran Synchronisation', () => nav.openScreen(() => syncScreen(nav), self), 'ghost tiny'),
+        cloudSyncAndCohortBox({ onMerged: () => document.dispatchEvent(new CustomEvent('kalimati-data-updated')) }))),
       safePart('Enfants', () => childrenBox()),
       safePart('Profil', () => profileForm()),
       safePart('Mise à jour', () => updateBox()),

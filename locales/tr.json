@@ -24,7 +24,13 @@
     "toiletTime": "Tuvalet zamanı",
     "toiletDry": "Kuru",
     "toiletAccident": "Kaza",
-    "toiletSnooze": "10 dakika sonra"
+    "toiletSnooze": "10 dakika sonra",
+    "talkHintIdle": "Touche une image, puis écoute ta phrase",
+    "talkHintAdult": "Mode adulte — les cartes se modifient",
+    "talkHintWord": "{n} mot dans ta phrase",
+    "talkHintWords": "{n} mots dans ta phrase",
+    "gridEmpty": "La grille est vide",
+    "adultOptions": "Options adultes"
   },
   "categories": [
     "Temel",

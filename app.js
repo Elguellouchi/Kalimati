@@ -18,7 +18,7 @@ import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
 import { setupPause } from './modules/pause.js';
-import { paintBackupPill, setupShellPills } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
+import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
 import { setupParentHub } from './modules/parent-hub.js'; // Lot C (v10.73) : barre parent en six sections repliables
 import { logOrtho } from './modules/ex-ortho.js';
 import { LANGS, langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, cardSpeechText, categoryName, ui, spokenUi, zhClassifierAt } from './modules/languages.js';
@@ -35,7 +35,7 @@ import { tipOfDay } from './modules/caregiver-tips.js';
 import { TALK_MODES, TALK_MODE_KEY, normalizeTalkMode, showsHints, showsCoach, cardsForIntent } from './modules/talk-modes.js';
 import { VIDEO_SETTING_KEY, VIDEO_WHO, videoBlobKey, newVideoId, cleanVideos, videoProblem } from './modules/model-videos.js';
 import { GRID_SIZES, SCENE_SETTING_KEY, sceneImageKey, newSceneId, cleanScenes, EXPLORE_SCENES, cellBox } from './modules/scenes.js';
-import { loadVisuals, renderVisual, hasPhoto, setVisual, clearVisual } from './modules/visuals.js';
+import { loadVisuals, renderVisual, photoVisual, hasPhoto, setVisual, clearVisual } from './modules/visuals.js';
 import { loadFriendsState, friendCompanionBanner, unlockFriendSticker } from './modules/friends.js';
 import { loadMorphologyState, inflectStrip, getTense, setTense } from './modules/morphology.js';
 import { loadEyeTracking } from './modules/eye-and-packs.js';
@@ -113,10 +113,11 @@ function photoUrl(card) {
 // Image d'une carte : photo mise dans la carte, sinon photo / illustration partagée (visualKey), sinon emoji.
 function cardVisual(card) {
   const key = visualKeyOf(card);
+  const item = { visualKey: key, emoji: card.emoji || '❔', label: card.fr, gram: card.gram, lexicon: card.lexicon };
   // Une photo partagée (éditeur, « Nos vraies photos », miroir magique) passe toujours en premier.
   const url = hasPhoto(key) ? null : photoUrl(card);
-  if (url) return h('img', { src: url, alt: '', loading: 'lazy', decoding: 'async' });
-  return renderVisual({ visualKey: visualKeyOf(card), emoji: card.emoji || '❔', label: card.fr, gram: card.gram, lexicon: card.lexicon }, { button: false });
+  // Maquette X05 : une image illisible ne casse jamais la carte (voir visuals.js).
+  return url ? photoVisual(url, { key, item }) : renderVisual(item, { button: false });
 }
 
 // v10.7 : en amazigh « tifinagh + latin », le mot en lettres latines, puis le tifinagh en dessous (plus lisible sur petit écran).
@@ -136,7 +137,10 @@ function cardElement(card, { small = false, lang = state.lang, className = '' } 
   const gram = GRAMMAR[card.gram] || GRAMMAR.noun;
   // v10.23 (pépite 1) : le mot de l'autre langue du binôme, sous le mot parlé. Rien ne se déplace :
   // la position vient de l'id de la carte, donc les deux langues partagent le même plan moteur.
-  const other = small ? null : twinOf(state.twin, lang);
+  // Lot J (maquettes E02/E04) : en mode adulte sans binôme, et dans Parler en français,
+  // le mot arabe s’affiche en petit sous le mot parlé. Aucune donnée nouvelle : cardWord
+  // retombe sur le mot français quand la traduction manque, et l’écart est alors masqué.
+  const other = small ? null : (twinOf(state.twin, lang) || (lang === 'fr' && (state.parent || state.space === 'talk') ? 'dr' : null));
   const twinText = other ? cardWord(card, other, { scriptMode: state.amazighScript }) : '';
   const main = label(card, lang);
   const showTwin = twinText && twinText !== main;
@@ -146,7 +150,7 @@ function cardElement(card, { small = false, lang = state.lang, className = '' } 
     // v10.70 (lot design A) : le sous-libellé jumeau peut être en arabe même quand
     // langInfo(other).rtl est faux (darija arabizi). « auto » laisse le navigateur choisir.
     showTwin ? h('span', { class: 'twin-label', dir: 'auto' }, twinText) : null,
-    card.sub && !small ? h('span', { class: 'sub' }, card.sub) : null,
+    card.sub && !small && !showTwin ? h('span', { class: 'sub' }, card.sub) : null,
     card.video ? h('span', { class: 'badge video' }, '▶') : null);
   button.dataset.cardId = card.id;
   button.style.setProperty('--gram', gram.color);
@@ -288,7 +292,7 @@ function renderView() {
     return;
   }
   if (state.space === 'cabinet') {
-    lazyView(view, 'cabinet', () => import('./modules/cabinet.js').then(({ cabinetScreen }) => cabinetScreen({ parent: state.parent })));
+    lazyView(view, 'cabinet', () => import('./modules/cabinet.js').then(({ cabinetScreen }) => cabinetScreen({ parent: state.parent, onClose: () => openSpace('home') })));
     return;
   }
   if (state.space === 'talk') { view.replaceChildren(renderTalk()); recordFirstRender(); return; }
@@ -335,6 +339,7 @@ function renderAll() {
   // v10.6 : chaque zone est protégée ; une erreur dans l'une ne bloque plus les autres (bouton de langue, onglets, écran).
   const langBtn = $('#btn-lang');
   if (langBtn) langBtn.textContent = langInfo(state.lang).short;
+  paintCalmLabel(state.lang); // X09 : le bouton calme suit la langue choisie, comme le bouton toilettes.
   const colsEl = $('#cols');
   if (colsEl) colsEl.value = String(state.cols);
   try { renderStrip(); } catch { journalRenderFailure('renderStrip'); }

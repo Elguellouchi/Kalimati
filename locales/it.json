@@ -24,7 +24,13 @@
     "toiletTime": "Ora del bagno",
     "toiletDry": "Asciutto",
     "toiletAccident": "Incidente",
-    "toiletSnooze": "Tra 10 min"
+    "toiletSnooze": "Tra 10 min",
+    "talkHintIdle": "Touche une image, puis écoute ta phrase",
+    "talkHintAdult": "Mode adulte — les cartes se modifient",
+    "talkHintWord": "{n} mot dans ta phrase",
+    "talkHintWords": "{n} mots dans ta phrase",
+    "gridEmpty": "La grille est vide",
+    "adultOptions": "Options adultes"
   },
   "categories": [
     "Base",

@@ -4,7 +4,7 @@
 // Dépendances : util, db, ex-schedule (routines par défaut).
 // État partagé : aucun (lecture seule).
 // Journal erreurs : aucun (une lecture qui échoue laisse simplement la carte absente).
-import { h, dayKey } from './util.js';
+import { h, dayKey, svgNode } from './util.js';
 import * as db from '../db.js';
 import { DEFAULT_ROUTINES } from './ex-schedule.js';
 
@@ -27,9 +27,9 @@ function paint(card, found) {
   const { step, rest, after } = found;
   card.hidden = false;
   card.replaceChildren(
+    // v10.80 (lot J) : un vrai nœud SVG. h('svg') créait un élément HTML vide, sans tracé.
     h('span', { class: 'home-now-icon', 'aria-hidden': 'true' },
-      h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
-        h('circle', { cx: '12', cy: '12', r: '9' }), h('path', { d: 'M12 7v5l3 2' }))),
+      svgNode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>')),
     h('span', { class: 'home-now-text' },
       h('strong', {}, `Maintenant : ${step.fr}`),
       h('small', {}, `${rest} étape${rest > 1 ? 's' : ''}${after ? ` · puis ${after.fr.toLowerCase()}` : ''}`)),

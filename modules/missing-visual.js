@@ -1,0 +1,52 @@
+// missing-visual.js — erreur douce « image absente » (maquette X05).
+// Rôle : quand une image de carte ne peut pas être lue, le dire calmement (ambre, jamais rouge),
+// garder la carte utilisable, et laisser l'adulte choisir une autre image.
+// Dépendances : util.js, visuals.js, db-fallback (indirect), error-log.js.
+// API exportée : installerMissingVisual() (branche une seule écoute), signalerImageAbsente(detail).
+// État partagé : aucun. Journal erreurs : LOG_TYPES.JS_RUNTIME (sans nom ni photo).
+// Tests : tools/capture-lot-i.mjs (X05).
+import { h } from './util.js';
+import { openPhotoPickerModal } from './visuals.js';
+
+let installed = false;
+
+function panelFor() {
+  let panel = document.getElementById('visual-missing');
+  const talk = document.querySelector('#view .talk') || document.querySelector('.screen.talk');
+  if (!talk) return null;
+  if (!panel) {
+    panel = h('div', { class: 'visual-missing-panel', id: 'visual-missing', role: 'status', hidden: true });
+    const grid = talk.querySelector('.grid');
+    if (grid && grid.parentNode === talk) grid.after(panel);
+    else talk.append(panel);
+  }
+  return panel;
+}
+
+export function signalerImageAbsente({ key, label } = {}) {
+  const panel = panelFor();
+  if (!panel) return;
+  const parent = document.body.classList.contains('parent');
+  const retry = h('button', {
+    type: 'button', class: 'btn ghost',
+    onclick: () => { panel.hidden = true; document.querySelectorAll('.visual').forEach((box) => box.dispatchEvent(new CustomEvent('visual-retry'))); },
+  }, '↻ Réessayer');
+  const choose = parent && key ? h('button', {
+    type: 'button', class: 'btn primary',
+    onclick: () => { openPhotoPickerModal(key, label || ''); panel.hidden = true; },
+  }, 'Choisir une image') : null;
+  panel.replaceChildren(
+    h('p', { class: 'visual-missing-title' },
+      h('span', { class: 'visual-missing-icon', 'aria-hidden': 'true' }, '⚠'),
+      h('span', {}, 'Cette image n’est pas dans le téléphone. La carte reste utilisable.')),
+    h('div', { class: 'visual-missing-actions' }, retry, choose),
+    h('p', { class: 'note visual-missing-note' }, 'Aucune carte n’est supprimée. L’erreur est notée dans le journal, sans nom ni photo.'));
+  panel.hidden = false;
+  panel.scrollIntoView?.({ block: 'nearest' });
+}
+
+export function installerMissingVisual() {
+  if (installed) return;
+  installed = true;
+  document.addEventListener('kalimati-visual-missing', (event) => signalerImageAbsente(event.detail || {}));
+}

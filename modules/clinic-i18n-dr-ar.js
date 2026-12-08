@@ -51,7 +51,7 @@ export const CLINIC_DRA = {
   'sayTakeOff': 'أنا كنحيد {x}',
   'sayTouch': 'أنا كنلمس {x}',
   'stopOpen': '🟢 الصندوق محلول لمسيه',
-  'stopClosed': '🔴 الصندوق تسد حبسي',
+  'stopClosed': '⏸️ الصندوق تسد حبسي',
   'stopPoints': '{n} نقط',
   'stopEnd': 'مزيان بزاف، عرفتي تحبسي',
   'signsFind': 'قلبي على نفس الحروف {letters}',

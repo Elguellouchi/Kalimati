@@ -1,6 +1,6 @@
 // Capture des écrans du lot I, à comparer aux images validées (dossier de référence, lecture seule).
 // Sortie : C:\Users\HP\Projets\kalimati-qoder\pilotage\captures-lot-I\<ID>-reel.png
-// 390 × 844, WebKit iPhone 13, thème doux, français, sauf mention contraire (X09 arabe, X10 contraste).
+// 390 × 844, WebKit iPhone 13, thème doux, français, sauf mention contraire (X09 arabe, X10 Doux sombre).
 import { webkit, devices } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -239,15 +239,23 @@ const steps = {
     await shot('E14');
     await page.mouse.up();
   },
-  async E15() { await reset(); await unlock(); await shot('E15', '#word-of-week'); },
+  async E15() {
+    // E15 : fiche du mot de la semaine. L'aperçu non relu s'ouvre sur choix explicite de l'adulte.
+    await reset(); await unlock();
+    const box = page.locator('#word-of-week');
+    await box.scrollIntoViewIfNeeded();
+    const check = box.locator('.wow-unreviewed input[type="checkbox"]').first();
+    if (await check.count()) await check.check().catch(() => {});
+    await page.waitForTimeout(900);
+    await shot('E15', '#word-of-week');
+  },
   async E16() { await reset({ studyMode: true }); await shot('E16'); },
   async E17() {
-    // E17 (et P13) montrent « Voix amazighes ». Dans ce dépôt, ces réglages vivent
-    // dans Progrès (bloc replié), pas dans un écran séparé : on ouvre le vrai bloc.
-    await reset(); await unlock();
-    const box = await openAmazighVoices();
-    await box.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(400);
+    // E17 : fiche des voix amazighes, en mode enfant, sans réseau.
+    await reset({ lang: 'shi' });
+    await page.waitForTimeout(12000);
+    await page.locator('#amz-open').first().dispatchEvent('click').catch(() => {});
+    await page.waitForTimeout(1800);
     await shot('E17');
   },
   async P01() { await reset(); await unlock(); await shot('P01'); },
@@ -273,11 +281,13 @@ const steps = {
   async P11() { await reset(); await unlock(); await space('progress'); await page.waitForTimeout(900); await page.locator('.pg-tab').filter({ hasText: 'Lexique' }).click(); await page.waitForTimeout(1200); await shot('P11'); },
   async P12() { await reset(); await unlock(); await space('progress'); await page.waitForTimeout(900); await shot('P12'); },
   async P13() {
-    // P13 est le même écran réel que E17 (bloc « Voix amazighes » de Progrès).
-    await reset(); await unlock();
-    const box = await openAmazighVoices();
-    await box.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(400);
+    // P13 : réglage adulte des voix amazighes, ouvert depuis Progrès.
+    await reset(); await unlock(); await space('progress');
+    await page.waitForTimeout(1000);
+    const open = page.getByRole('button', { name: 'Ouvrir la fiche voix amazighes' }).first();
+    await open.scrollIntoViewIfNeeded().catch(() => {});
+    await open.dispatchEvent('click').catch(() => {});
+    await page.waitForTimeout(1200);
     await shot('P13');
   },
   async P14() {
@@ -370,25 +380,30 @@ const steps = {
     await shot('T05');
   },
   async T06() {
-    await reset(); await unlock(); await space('session');
-    await page.locator('.section-tile.ortho').first().dispatchEvent('click');
+    // T06 : parcours orthophonique en chronologie, ouvert depuis Progrès.
+    await reset(); await unlock(); await space('progress');
     await page.waitForTimeout(1200);
-    await page.getByRole('button', { name: /Parcours/ }).first().click().catch(() => {});
-    await page.waitForTimeout(900);
+    const open = page.getByRole('button', { name: 'Voir le parcours' }).first();
+    await open.scrollIntoViewIfNeeded().catch(() => {});
+    await open.dispatchEvent('click').catch(() => {});
+    await page.waitForTimeout(1200);
     await shot('T06');
   },
   async T07() {
+    // T07 : écran Réseau — mode équipe, ouvert depuis le repliant Réseau.
     await reset(); await unlock(); await space('progress'); await page.waitForTimeout(1400);
     const box = await openDetails('Réseau');
-    await box.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(400);
+    await box.locator('#network-open').first().dispatchEvent('click').catch(() => {});
+    await page.waitForTimeout(1200);
     await shot('T07');
   },
   async T08() {
+    // T08 : écran Synchronisation — état et file, ouvert depuis Progrès.
     await reset(); await unlock(); await space('progress'); await page.waitForTimeout(1400);
-    const box = await openDetails('Synchronisation');
-    await box.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(400);
+    const open = page.getByRole('button', { name: 'Ouvrir l’écran Synchronisation' }).first();
+    await open.scrollIntoViewIfNeeded().catch(() => {});
+    await open.dispatchEvent('click').catch(() => {});
+    await page.waitForTimeout(1200);
     await shot('T08');
   },
   // T09/T10 : l'entrée « Console » n'est plus dans le hub. On monte le vrai écran, sans données inventées.
@@ -430,11 +445,12 @@ const steps = {
     await context.setOffline(false);
   },
   // X02 : le squelette du tableau de bord ne vit que le temps du chargement local.
-  // On capture dès que [aria-busy] apparaît, sans attendre les autres blocs.
+  // On attend le squelette du Progrès lui-même (.pg-skel), pas celui du module en cours d'import,
+  // puis on capture tout de suite.
   async X02() {
     await reset(); await unlock();
     await page.locator('#spaces .space-btn[data-space="progress"]').click();
-    await page.locator('[aria-busy="true"]').first().waitFor({ timeout: 2500 }).catch(() => {});
+    await page.locator('.pg-skel[aria-busy="true"]').waitFor({ timeout: 4000 }).catch(() => {});
     await page.screenshot({ path: path.join(OUT, 'X02-reel.png') });
     console.log('OK X02');
   },
@@ -458,12 +474,8 @@ const steps = {
     await p.goto(`${BASE}/`, { waitUntil: 'load' });
     await p.locator('#spaces').waitFor({ state: 'visible', timeout: 15000 });
     await p.waitForTimeout(1200);
-    // Le bandeau de secours n'apparaît qu'en mode parent : même appui long que unlock().
-    const lock = p.locator('#lock');
-    await lock.dispatchEvent('pointerdown', { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 });
-    await p.waitForTimeout(3300);
-    await lock.dispatchEvent('pointerup', { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 });
-    await p.locator('body.parent').waitFor({ timeout: 6000 });
+    // Maquette X03 : le bandeau doux se voit chez l'enfant comme chez l'adulte.
+    // On reste en mode enfant, comme l'image (barre du bas sans « Réglages parent »).
     await p.locator('#spaces .space-btn[data-space="talk"]').click();
     await p.waitForTimeout(800);
     await p.screenshot({ path: path.join(OUT, 'X03-reel.png') });
@@ -482,6 +494,9 @@ const steps = {
     });
     const p = await fresh.newPage();
     await p.goto(`${BASE}/`, { waitUntil: 'load' });
+    // Laisse le premier démarrage finir : sinon l'ensemencement en cours réécrit les cartes
+    // juste après la suppression.
+    await p.waitForTimeout(2500);
     await p.evaluate(async () => {
       const db = await import('/db.js');
       await db.setSetting('profile', { name: 'Sami', age: 5, father: 'Papa', mother: 'Maman', sister: 'Lina', city: 'Casablanca', psy: '' });
@@ -489,20 +504,57 @@ const steps = {
       await db.setSetting('seeded', true);
       await db.setSetting('lang', 'fr');
       const cards = await db.getAllCards();
-      const first = cards[0]?.cat || 'base';
-      for (const card of cards.filter((c) => (c.cat || 'base') === first)) await db.deleteCard(card.id).catch(() => {});
+      // En mode adulte, les onglets de grammaire montrent toutes les catégories ensemble :
+      // il faut donc vider tout le téléphone pour atteindre l'état « aucune carte » de la maquette.
+      for (const card of cards) await db.deleteCard(card.id).catch(() => {});
+      await db.setSetting('seeded', true);
     });
     await p.reload({ waitUntil: 'load' });
     await p.locator('#spaces').waitFor({ state: 'visible' });
+    // L'écoute du cadenas n'est posée qu'à la fin du démarrage : sans cette attente,
+    // l'appui long de 3 s tombe dans le vide sur un contexte neuf.
+    await p.waitForTimeout(2500);
+    // Maquette X04 : la capture montre la porte parent ouverte (boutons d'ajout visibles).
+    const lock = p.locator('#lock');
+    await lock.dispatchEvent('pointerdown', { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 });
+    await p.waitForTimeout(3300);
+    await lock.dispatchEvent('pointerup', { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 });
+    await p.locator('body.parent').waitFor({ timeout: 6000 });
     await p.locator('#spaces .space-btn[data-space="talk"]').click();
     await p.waitForTimeout(900);
     await p.screenshot({ path: path.join(OUT, 'X04-reel.png') });
     console.log('OK X04');
     await fresh.close();
   },
-  // X05 : l'erreur douce « image absente » n'existe pas encore dans ce dépôt : rien à photographier.
-  async X05() { throw new Error('X05 absent : aucune erreur douce image dans le dépôt'); },
+  // X05 : une carte porte une photo abîmée : l'image ne charge pas, la carte reste utilisable
+  // et le panneau ambre « Cette image n'est pas dans le téléphone » apparaît.
+  async X05() {
+    await reset(); await unlock(); await space('talk');
+    await page.evaluate(async () => {
+      const db = await import('/db.js');
+      const { visualKeyOf } = await import('/data.js');
+      const cards = await db.getAllCards();
+      const card = cards.find((c) => (c.cat || 'base') === 'base');
+      if (!card) return;
+      const key = visualKeyOf(card);
+      window.__x05VisualKey = key;
+      // Une vraie photo de remplacement illisible : c'est le chemin que prend l'image d'une carte.
+      const broken = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
+      await db.putVisualOverride(key, broken, { source: 'capture', label: card.fr });
+    });
+    await page.reload({ waitUntil: 'load' });
+    await page.locator('#spaces').waitFor({ state: 'visible' });
+    await space('talk');
+    await page.waitForTimeout(1400);
+    await shot('X05');
+    // La photo abîmée ne doit pas rester pour les captures suivantes.
+    await page.evaluate(async () => {
+      const db = await import('/db.js');
+      if (window.__x05VisualKey) await db.deleteVisualOverride(window.__x05VisualKey).catch(() => {});
+    });
+  },
   // X06 : stockage presque plein, estimé par le navigateur (92 %), sans toucher aux vraies données.
+  // L'alerte de Progrès ouvre le vrai écran « Stockage ».
   async X06() {
     await reset(); await unlock();
     await page.evaluate(() => {
@@ -512,7 +564,9 @@ const steps = {
     });
     await space('progress');
     await page.waitForTimeout(1600);
-    await shot('X06', '#storage-warning');
+    await page.locator('#storage-warning .storage-open').first().dispatchEvent('click');
+    await page.waitForTimeout(1000);
+    await shot('X06');
   },
   async X07() {
     await reset();
@@ -523,12 +577,16 @@ const steps = {
     await page.waitForTimeout(400);
     await shot('X07');
   },
-  // X08 : même bloc « Réseau » que T07, photographié comme liste de contrôle du Socle clinique.
+  // X08 : le bloc « Réseau » ouvre la vraie page de contrôle du Socle clinique.
   async X08() {
     await reset(); await unlock(); await space('progress'); await page.waitForTimeout(1400);
-    const box = await openDetails('Réseau');
-    await box.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(400);
+    const box = page.locator('details.card-box')
+      .filter({ has: page.locator('summary', { hasText: 'Socle Clinique' }) }).first();
+    await box.scrollIntoViewIfNeeded();
+    if (!(await box.evaluate((el) => el.open))) await box.locator('summary').first().click();
+    await page.waitForTimeout(500);
+    await box.locator('#socle-open').dispatchEvent('click');
+    await page.waitForTimeout(1000);
     await shot('X08');
   },
   // X11 : la grille imprimable réelle, rendue en média « print » (l'écran normal la cache).
@@ -544,18 +602,14 @@ const steps = {
     console.log('OK X11');
   },
   async X09() { await reset({ lang: 'ar' }); await space('talk'); await shot('X09'); },
+  // X10 : le thème Doux en mode sombre (mêmes teintes, texte clair, ambre au lieu du rouge).
   async X10() {
-    await page.addInitScript(() => { try { localStorage.setItem('kalimati-theme', 'contraste'); } catch { /* rien */ } });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
     await reset();
-    await page.evaluate(() => localStorage.setItem('kalimati-theme', 'contraste'));
-    await page.reload();
-    await page.locator('#spaces').waitFor();
-    // Le thème contraste repeint après le chargement : on attend la première tuile
-    // avant la photo, sinon la capture sort sur un écran encore vide.
     await page.locator('.screen.home .home-tile').first().waitFor().catch(() => {});
     await page.waitForTimeout(800);
     await shot('X10');
-    await page.evaluate(() => localStorage.setItem('kalimati-theme', 'doux'));
+    await page.emulateMedia({ colorScheme: 'light' });
   },
 };
 

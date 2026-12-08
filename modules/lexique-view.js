@@ -27,8 +27,27 @@ const FUNCTION_LABELS = {
   question: 'Question',
 };
 
+// P11 : chaque statut de relecture est expliqué en une phrase, sans couleur seule.
+const STATUS_EXPLAIN = {
+  'relu-clinique': { lead: '✅', text: 'Relecture FR + darija + date + 2e voix' },
+  'relu-langue': { lead: '🔎', text: 'Relecture darija seulement' },
+  brouillon: { lead: '✏️', text: 'Pas encore relu' },
+};
+
 function stat(label, key, value, lang = 'fr') {
   return h('div', { class: 'lexique-stat' }, h('span', {}, label), h('strong', { dataset: { stat: key } }, formatNumber(value, lang)));
+}
+
+// P11 : une ligne « statut + définition + vrai compte », jamais une couleur seule.
+function statusRow(key, value, lang = 'fr') {
+  const explain = STATUS_EXPLAIN[key] || STATUS_EXPLAIN.brouillon;
+  const label = (STATUS_LABELS[key] || '').replace(/^\S+\s/, '');
+  return h('div', { class: 'lexique-stat lexique-status' },
+    h('span', { class: 'lexique-status-lead', 'aria-hidden': 'true' }, explain.lead),
+    h('div', { class: 'grow lexique-status-text' },
+      h('b', {}, h('span', {}, label)),
+      h('small', {}, explain.text)),
+    h('strong', { dataset: { stat: `status-${key}` } }, formatNumber(value, lang)));
 }
 
 function categoryLabel(id, lang = 'fr') {
@@ -146,15 +165,24 @@ export function lexiqueScreen(nav, self) {
   const selectedTone = SKIN_TONES.includes(nav.state.emojiSkinTone) ? nav.state.emojiSkinTone : 'default';
   const toneStatus = h('p', { class: 'note', role: 'status' });
   const toneChoices = toneChoicesFor(nav, selectedTone, toneStatus);
+  // Maquette P11 : le filtre de relecture est la première décision de l’écran, avant les chiffres.
+  const reviewCard = h('div', { class: 'ds-card ds-card--pad lexique-review-card' },
+    h('label', { class: 'row lexique-review-row' },
+      h('span', { class: 'grow' },
+        h('b', {}, 'N’afficher que les mots relus'),
+        h('span', { class: 'note' }, 'Recommandé pour la famille')),
+      reviewToggle));
   shell.append(
     revision,
-    h('h4', {}, 'Mots et relecture'),
+    reviewCard,
+    h('h4', {}, 'État des mots'),
     counts,
+    h('div', { class: 'ds-banner ds-banner--info' },
+      h('span', {}, 'Un mot non relu reste utilisable, mais peut être masqué d’un toucher.')),
     h('h4', {}, 'Paliers et catégories'),
     categories,
     h('h4', {}, 'Fonctions de communication'),
     functions,
-    h('label', { class: 'check' }, reviewToggle, ' Afficher seulement les mots relus'),
     h('h4', {}, 'Teinte des emojis de personnes'),
     h('fieldset', { class: 'lexique-tone-choices' }, h('legend', { class: 'note' }, 'Choisir la teinte affichée'), ...toneChoices, toneStatus),
     h('h4', {}, 'Application sur ce téléphone'),
@@ -171,8 +199,9 @@ export function lexiqueScreen(nav, self) {
     const revisionLabel = LEXIQUE.revision ? String(LEXIQUE.revision).slice(0, 8) : 'non renseignée';
     revision.textContent = `Révision ${revisionLabel} · ${LEXIQUE.words.length} mot${LEXIQUE.words.length > 1 ? 's' : ''}.`;
     counts.replaceChildren(
+      // Le total reste affiché : les tests et le parent y retrouvent le compte de mots du lexique.
       stat('Total', 'total', stats.total, lang),
-      ...Object.entries(stats.byStatus).map(([key, value]) => stat(STATUS_LABELS[key], `status-${key}`, value, lang)),
+      ...['relu-clinique', 'relu-langue', 'brouillon'].map((key) => statusRow(key, stats.byStatus[key] || 0, lang)),
     );
     const functionOrder = ['demande', 'commentaire', 'refus', 'social', 'question', 'non-classe'];
     functions.replaceChildren(

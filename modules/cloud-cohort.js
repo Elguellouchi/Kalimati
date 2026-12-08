@@ -1,6 +1,6 @@
 // cloud-cohort.js — Étude clinique pseudonymisée et boîte « Synchronisation Équipe & Étude Clinique ».
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, aba.js, network-policy.js, cloud-sync.js.
+// Dépendances : db.js, util.js, aba.js, network-policy.js, cloud-sync.js, sync-screen.js.
 // API exportée : withdrawClinicalCohortData, deleteEncryptedRelayBundle, syncClinicalCohort, computeClinicalCohortMetrics, exportClinicalCohortReportJson, cloudSyncAndCohortBox.
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -15,6 +15,7 @@ import * as db from '../db.js';
 import { h, btn, dayKey, percent } from './util.js';
 import { profile } from './aba.js';
 import { isTeamMode, requireTeamMode } from './network-policy.js';
+import { syncScreen, screenNavigator } from './sync-screen.js';
 import { sha256Hex, getUnifiedAtecList, getCloudSyncConfig, saveCloudSyncConfig, syncNowWithTeam, DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, SYNC_KEY_MIN_LENGTH, COHORT_OPTIN_KEY, LAST_SYNC_KEY, TRIAL_CLOUD_MESSAGE, isTrial, cloudAllowed, cloudRefusal, supabaseFetch } from './cloud-sync.js';
 
 const COHORT_RANDOM_ID_KEY = 'clinicalCohortRandomId'; // v10.5 : identifiant tiré au hasard (plus dérivé du prénom)
@@ -190,7 +191,8 @@ export async function exportClinicalCohortReportJson() {
   return report;
 }
 
-export function cloudSyncAndCohortBox({ onMerged } = {}) {
+export function cloudSyncAndCohortBox(options = {}) {
+  const { onMerged } = options;
   const wrap = h('details', { class: 'card-box' },
     h('summary', {}, '☁️ Synchronisation Équipe Zero-Knowledge (Papa · Maman · AVS · Psychologue) & Étude Clinique'));
 
@@ -379,11 +381,23 @@ export function cloudSyncAndCohortBox({ onMerged } = {}) {
     }, 'ghost tiny');
     saveCloudBtn.disabled = isTrial();
 
+    // Maquette T08 : l’état réel et la file d’envoi ont leur propre écran.
+    // Le tableau de bord ne passe pas de navigateur ici : on récupère celui de la boîte Réseau.
+    const openSyncBtn = btn('📊 Voir l’état et la file d’envoi', () => {
+      const nav = options.nav || screenNavigator();
+      if (!nav || typeof nav.openScreen !== 'function') {
+        statusMsg.textContent = '⚠️ Cet écran s’ouvre depuis Progrès, avec la boîte « Réseau » juste au-dessus.';
+        return;
+      }
+      nav.openScreen(() => syncScreen(nav), () => cloudSyncAndCohortBox({ ...options, nav }));
+    }, 'ghost tiny');
+
     body.replaceChildren(
       statusMsg,
       legacyKeyWarning,
       h('div', { class: 'row wrap' },
         syncBtn,
+        openSyncBtn,
         copyMagicBtn,
         copyKeyBtn,
         whatsappBtn),
