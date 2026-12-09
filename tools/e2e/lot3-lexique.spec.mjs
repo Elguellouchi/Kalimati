@@ -950,8 +950,15 @@ test('9 — hors ligne : six modules précachés, Lexique chargé, aucun recharg
 test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte familiale restaurée, positions locales', async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   const withMedia = testInfo.project.name !== 'iphone-13-webkit';
+  // Le WebKit de test (Playwright) ne sait pas ranger un Blob brut dans IndexedDB : la
+  // transaction échoue sans message. Les champs photo/video/audios sont chiffrés en texte
+  // par l'application, donc stockables ; les anciens champs audioFr/audioDr, non chiffrés,
+  // restent des Blobs. On les sème seulement là où le moteur les accepte (Chromium).
+  // Le même contrôle (sauvegarde puis restauration) reste joué partout ailleurs.
+  const webkitHarness = testInfo.project.name.includes('webkit') || testInfo.project.name.includes('safari-reel');
+  const seedLegacyAudio = withMedia && !webkitHarness;
   await routeLexique(page, () => fixture([], CATEGORY));
-  const seeded = await seedBeforeApp(page, async ({ category, withMedia }) => {
+  const seeded = await seedBeforeApp(page, async ({ category, withMedia, seedLegacyAudio }) => {
     const db = await import('/db.js');
     const { layoutFingerprint } = await import('/modules/grid-layout.js');
     const lexicon = (wordId, overrides = {}) => ({
@@ -967,8 +974,10 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
       photo: withMedia ? new Blob(['photo-parent-fixture'], { type: 'image/png' }) : null,
       video: withMedia ? new Blob(['video-parent-fixture'], { type: 'video/webm' }) : null,
       audios: withMedia ? { fr: new Blob(['voix-parent-fixture'], { type: 'audio/webm' }) } : {},
-      audioFr: withMedia ? new Blob(['voix-fr-legacy-fixture'], { type: 'audio/webm' }) : null,
-      audioDr: withMedia ? new Blob(['voix-dr-legacy-fixture'], { type: 'audio/webm' }) : null,
+      ...(seedLegacyAudio ? {
+        audioFr: new Blob(['voix-fr-legacy-fixture'], { type: 'audio/webm' }),
+        audioDr: new Blob(['voix-dr-legacy-fixture'], { type: 'audio/webm' }),
+      } : {}),
       lexicon: lexicon('w-test-backup-local', {
         customized: true, role: 'person', relecteurDr: 'RD', status: 'relu-langue',
         note: 'note exclue', url: 'https://neutral.invalid/', email: 'neutre@example.invalid',
@@ -1001,7 +1010,7 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
     await db.setSetting('v10.20migrated', true);
     await db.setSetting('layoutFingerprint', await layoutFingerprint(cards));
     return cards.length;
-  }, { category: CATEGORY, withMedia });
+  }, { category: CATEGORY, withMedia, seedLegacyAudio });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   expect(await seeded()).toBe(3);

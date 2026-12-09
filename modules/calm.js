@@ -130,7 +130,10 @@ function bubbles(lang) {
     // Lot K (K2) : le thème Doux coupe toutes les animations. Une bulle qui n'existe que par
     // `calm-float` restait donc sous le cadre. `--bubble-top` lui donne une place réelle dans
     // le cadre ; elle ne sert que quand l'animation est coupée (Doux ou mouvement réduit).
-    const bubble = h('button', { type: 'button', class: 'calm-bubble', style: { left: `${5 + Math.random() * 75}%`, '--bubble-top': `${8 + Math.random() * 52}%`, width: `${size}px`, height: `${size}px`, animationDuration: `${9 + Math.random() * 5}s` },
+    // K2 : `left` est borné pour que la bulle reste entière dans le cadre, même quand elle
+    // est large (jusqu'à 84 px) : 5–80 % pouvait dépasser le bord droit de 390 px.
+    const left = `clamp(4px, ${5 + Math.random() * 75}%, calc(100% - ${size + 4}px))`;
+    const bubble = h('button', { type: 'button', class: 'calm-bubble', style: { left, '--bubble-top': `${8 + Math.random() * 52}%`, width: `${size}px`, height: `${size}px`, animationDuration: `${9 + Math.random() * 5}s` },
       onclick: () => {
         popped += 1; playBeep(); bubble.classList.add('pop');
         score.textContent = `${popped} bulle${popped > 1 ? 's' : ''} éclatée${popped > 1 ? 's' : ''} 🫧`;

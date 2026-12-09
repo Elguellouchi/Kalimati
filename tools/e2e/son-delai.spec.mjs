@@ -27,6 +27,17 @@ function instrument() {
     }, { once: true });
     return nativePlay.apply(media, args);
   };
+  // K4 : les lecteurs préparés par `voice-ready.js` ne sont pas dans le DOM. On garde une
+  // trace de leur état pour attendre qu'un mp3 soit vraiment chargé avant de mesurer.
+  window.__audios = [];
+  const NativeAudio = window.Audio;
+  function TrackedAudio(...args) {
+    const audio = new NativeAudio(...args);
+    window.__audios.push(audio);
+    return audio;
+  }
+  TrackedAudio.prototype = NativeAudio.prototype;
+  window.Audio = TrackedAudio;
 }
 
 const median = (list) => {
@@ -114,7 +125,23 @@ test.describe('Lot K — délai du son', () => {
     await openTalk(page);
     await page.locator('.talk-cat[data-cat="manger"]').click();
     await expect(page.locator('main .grid button.card[data-card-id]').filter({ visible: true }).first()).toBeVisible();
-    await page.waitForTimeout(2500); // laisse le préchargement de la catégorie se faire
+    // K4 : on attend que le mp3 de la première carte soit réellement chargé (le préchargement
+    // est volontairement non bloquant). Avant, une attente fixe de 2,5 s suffisait sur une
+    // machine au repos, pas sous charge : le premier toucher payait alors le réseau ralenti.
+    const waited = await page.evaluate(async () => {
+      const first = document.querySelector('main .grid button.card[data-card-id]');
+      if (!first) return { url: null, ready: false };
+      const db = await import('/db.js');
+      const { defaultVoiceUrl } = await import('/speech.js');
+      const card = await db.getCard(first.dataset.cardId);
+      const url = defaultVoiceUrl(card, 'fr');
+      return { url, ready: false };
+    });
+    const absolute = await page.evaluate((relative) => new URL(relative, location.href).href, waited.url);
+    expect(waited.url, 'la première carte de « Manger » doit avoir un mp3 livré').toBeTruthy();
+    await expect.poll(() => page.evaluate((target) => (window.__audios || [])
+      .some((audio) => audio.src === target && audio.readyState >= 2), absolute), { timeout: 15_000 })
+      .toBe(true);
     const delays = await measureCategory(page, 'manger', 10, 80);
     console.log('K4 réseau ralenti (800 ms) :', JSON.stringify(delays));
     expect(Math.max(...delays), 'aucun toucher muet de plus de 400 ms').toBeLessThan(400);

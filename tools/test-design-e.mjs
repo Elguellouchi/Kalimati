@@ -68,6 +68,6 @@ has(cabinet, /l'impression ne porte que le code pseudonymisé/, 'la raison de l�
 
 // 5. La chaîne de tests inclut ce contrôle.
 has(pkg.scripts.test, /node tools\/test-design-e\.mjs/, 'package.json doit lancer test-design-e.mjs');
-assert.equal(pkg.version, '10.79', 'package.json doit être en version 10.79');
+assert.equal(pkg.version, '10.80', 'package.json doit être en version 10.80');
 
 console.log('✅ Lot design E : dénominateurs, période, graphique étiqueté, squelette et cabinet pseudonymisé vérifiés.');

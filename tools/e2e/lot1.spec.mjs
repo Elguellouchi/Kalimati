@@ -63,8 +63,13 @@ test('L1-10 — stockage simulé à plus de 85 % : alerte parent et trois plus g
     'scénario de stockage : Chromium seulement (décision D-2), vrai iPhone à vérifier');
   await page.addInitScript(() => {
     const estimate = async () => ({ usage: 86, quota: 100 });
-    if (navigator.storage) Object.defineProperty(navigator.storage, 'estimate', { configurable: true, value: estimate });
-    else Object.defineProperty(navigator, 'storage', { configurable: true, value: { estimate } });
+    if (navigator.storage) {
+      // WebKit (Safari réel) lit `estimate` sur le prototype : la seule propriété d'instance
+      // est ignorée. On couvre les deux, même contrôle ensuite.
+      const proto = Object.getPrototypeOf(navigator.storage);
+      if (proto) Object.defineProperty(proto, 'estimate', { configurable: true, value: estimate });
+      Object.defineProperty(navigator.storage, 'estimate', { configurable: true, value: estimate });
+    } else Object.defineProperty(navigator, 'storage', { configurable: true, value: { estimate } });
   });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();

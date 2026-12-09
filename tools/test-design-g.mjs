@@ -51,6 +51,6 @@ has(clinic, /clinic: 'Ateliers'/, 'les ateliers cliniques doivent rester « Atel
 
 // 6. La chaîne de tests inclut ce contrôle et la version suit.
 has(pkg.scripts.test, /node tools\/test-design-g\.mjs/, 'package.json doit lancer test-design-g.mjs');
-assert.equal(pkg.version, '10.79', 'package.json doit être en version 10.79');
+assert.equal(pkg.version, '10.80', 'package.json doit être en version 10.80');
 
 console.log('✅ Lot design G : typographie par rôle, RTL arabe, chiffres alignés et thème contraste vérifiés.');
