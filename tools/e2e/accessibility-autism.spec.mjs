@@ -117,10 +117,17 @@ test('TAcc-02 — le coin calme ne disparaît pas quand la grille défile (390×
   for (const size of [{ width: 390, height: 320 }, { width: 1000, height: 400 }]) {
     await page.setViewportSize(size);
     await page.waitForTimeout(80);
+    // Lot K (K1) : sur téléphone, c'est la zone `.board-scroll` qui défile (la grille,
+    // les suggestions et les options), pas la vue entière. Même contrôle : le contenu
+    // défile et le bouton Coin calme reste dans l'écran.
     const scrolled = await page.evaluate(() => {
       const view = document.querySelector('#view');
-      view.scrollTop = view.scrollHeight;
-      return { top: view.scrollTop, max: view.scrollHeight - view.clientHeight };
+      const board = document.querySelector('.talk .board-scroll');
+      const boardScrolls = board && getComputedStyle(board).overflowY === 'auto'
+        && board.scrollHeight - board.clientHeight > 0;
+      const scroller = boardScrolls ? board : view;
+      scroller.scrollTop = scroller.scrollHeight;
+      return { top: scroller.scrollTop, max: scroller.scrollHeight - scroller.clientHeight, where: boardScrolls ? 'grille' : 'vue' };
     });
     expect(scrolled.max, `${size.width}×${size.height} doit défiler`).toBeGreaterThan(0);
     expect(scrolled.top).toBeGreaterThan(0);

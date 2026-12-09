@@ -1248,8 +1248,11 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 .calm-bubble { position: absolute; bottom: -90px; border: 2px solid rgb(255 255 255 / .9); border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, rgb(179 229 252 / .75)); font-size: 26px; display: grid; place-items: center; animation: calm-float linear forwards; transition: transform .25s ease, opacity .25s ease; }
 .calm-bubble.pop { transform: scale(1.5); opacity: 0; }
 @keyframes calm-float { from { transform: translateY(0); } to { transform: translateY(-380px); } }
+/* Lot K (K2) : sans animation, la bulle apparaît à sa place finale, dans le cadre.
+   Le thème Doux coupe `calm-float` : sans `top`, la bulle restait à `bottom: -90px`. */
+:root[data-theme="doux"] .calm-bubble { animation: none; bottom: auto; top: var(--bubble-top, 40%); }
 @media (prefers-reduced-motion: reduce) {
-  .calm-bubble { animation: none; bottom: auto; top: 30%; }
+  .calm-bubble { animation: none; bottom: auto; top: var(--bubble-top, 30%); }
   .calm-circle { transition: none; }
 }
 

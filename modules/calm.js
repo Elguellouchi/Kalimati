@@ -127,7 +127,10 @@ function bubbles(lang) {
     if (!overlay || !field.isConnected) { clearInterval(timer); timer = null; return; }
     if (field.childElementCount >= MAX_BUBBLES) return;
     const size = 54 + Math.round(Math.random() * 30);
-    const bubble = h('button', { type: 'button', class: 'calm-bubble', style: { left: `${5 + Math.random() * 75}%`, width: `${size}px`, height: `${size}px`, animationDuration: `${9 + Math.random() * 5}s` },
+    // Lot K (K2) : le thème Doux coupe toutes les animations. Une bulle qui n'existe que par
+    // `calm-float` restait donc sous le cadre. `--bubble-top` lui donne une place réelle dans
+    // le cadre ; elle ne sert que quand l'animation est coupée (Doux ou mouvement réduit).
+    const bubble = h('button', { type: 'button', class: 'calm-bubble', style: { left: `${5 + Math.random() * 75}%`, '--bubble-top': `${8 + Math.random() * 52}%`, width: `${size}px`, height: `${size}px`, animationDuration: `${9 + Math.random() * 5}s` },
       onclick: () => {
         popped += 1; playBeep(); bubble.classList.add('pop');
         score.textContent = `${popped} bulle${popped > 1 ? 's' : ''} éclatée${popped > 1 ? 's' : ''} 🫧`;
