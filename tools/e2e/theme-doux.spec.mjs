@@ -749,6 +749,33 @@ test('Lot 9 — les six espaces respectent contraste AA, absence de rouge, surfa
   }
 });
 
+test('Lot K — Progrès complètement chargé : même audit Doux en clair et en sombre (K5)', async ({ page }) => {
+  // L'audit du test précédent part avant la fin du chargement asynchrone de Progrès
+  // (il passait au PC et échouait sur GitHub). Ici on attend le dernier bloc affiché.
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await unlockParent(page);
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+    await expect(page.locator('#pg-overview')).toBeAttached();
+    // Dernier bloc du tableau de bord : « À propos et crédits ».
+    await expect(page.locator('.progress-screen details.about')).toBeAttached();
+    await expect(page.locator('.progress-screen .pg-skel')).toHaveCount(0);
+    const label = `Progrès chargé (${colorScheme})`;
+    const audit = await auditDouxScreen(page);
+    expect.soft(audit.red, `${label} — rouge`).toEqual([]);
+    expect.soft(audit.gradients, `${label} — dégradés`).toEqual([]);
+    expect.soft(audit.animations, `${label} — animations`).toEqual([]);
+    expect.soft(audit.saturated, `${label} — saturation`).toEqual([]);
+    expect.soft(audit.white, `${label} — blanc`).toEqual([]);
+    expect.soft(audit.shadows, `${label} — ombres`).toEqual([]);
+    expect.soft(audit.contrast, `${label} — contraste`).toEqual([]);
+  }
+});
+
 test('Lot 9 — les impressions CAA et porte-clés utilisent les couleurs Doux sans texte peu contrasté', async ({ page }) => {
   await observeTheme(page, { savedTheme: 'doux' });
   await seedInstalledCards(page);

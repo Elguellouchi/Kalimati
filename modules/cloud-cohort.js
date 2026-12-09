@@ -336,14 +336,14 @@ export function cloudSyncAndCohortBox(options = {}) {
     cohortChk.disabled = !cloudAllowed();
 
     const atecReminderBanner = metrics.atecDue90Days
-      ? h('p', { class: 'note', style: { color: '#783006', fontWeight: '700' } },
+      ? h('p', { class: 'note note-warn' },
         metrics.daysSinceLastAtec === null
           ? '⏰ Protocole clinique J0 : pensez à remplir le 1er bilan ATEC initial dans Progrès pour établir le point de départ T0.'
           : `⏰ Protocole clinique J+90 (${metrics.daysSinceLastAtec} jours depuis le dernier bilan) : il est temps de remplir le nouveau bilan ATEC trimestriel !`)
       : null;
 
     const legacyKeyWarning = !isTrial() && cfg.familyKey.trim().length < SYNC_KEY_MIN_LENGTH
-      ? h('p', { class: 'note', style: { color: '#783006', fontWeight: '700' } },
+      ? h('p', { class: 'note note-warn' },
         `⚠️ Cette clé familiale est ancienne et courte (${cfg.familyKey.trim().length}/${SYNC_KEY_MIN_LENGTH} caractères). Remplacez-la par une clé KALI-SYNC complète ci-dessous, puis envoyez la nouvelle clé à chaque téléphone de l’équipe.`)
       : null;
 
@@ -401,7 +401,7 @@ export function cloudSyncAndCohortBox(options = {}) {
         copyMagicBtn,
         copyKeyBtn,
         whatsappBtn),
-      h('p', { class: 'note', style: { color: '#5A3A00', fontWeight: '700' } },
+      h('p', { class: 'note note-warn' },
         '⚠️ Le lien magique contient la clé secrète de la famille. Envoyez-le seulement en privé, à une personne de confiance. Jamais dans un groupe ni sur un réseau social.'),
       h('label', { class: 'check' }, autoWifiChk, ' Synchroniser automatiquement en arrière-plan à l’ouverture quand le Wi-Fi est actif'),
       h('label', { class: 'check' }, mediaChk, ' Inclure exceptionnellement les photos et voix parentales chiffrées dans cet envoi (par défaut : textes et journaux uniquement)'),

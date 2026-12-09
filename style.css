@@ -324,6 +324,9 @@ body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed
 .row.center { justify-content: center; }
 .row.between { justify-content: space-between; }
 .note { color: var(--muted); font-size: 14px; margin: 0; }
+/* Lot K (K5) : notes d'avertissement ambre, lisibles en clair comme en sombre (jamais du rouge codé en dur). */
+.note-warn { color: var(--amber-ink); font-weight: 700; }
+:root[data-theme="doux"] .note.note-warn { color: var(--amber-ink); }
 .ask { font-size: 20px; font-weight: 700; text-align: center; margin: 0; display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
 .ask.big { font-size: 26px; }
 .adult-text { color: var(--muted); text-align: center; margin: 0; font-style: italic; }

@@ -278,7 +278,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       : summary.daysSince <= 0 ? 'aujourd’hui'
         : summary.daysSince === 1 ? 'hier' : `il y a ${summary.daysSince} j`;
     return h('button', { type: 'button', class: 'cab-patient pro-row', onclick: () => go({ name: 'patient', code: record.code }) },
-      h('span', { class: 'pro-lead cab-avatar', style: { background: toneFor(record.code) }, 'aria-hidden': 'true' }, record.code.replace(/^KALI-/, '')),
+      h('span', { class: 'pro-lead cab-avatar', style: { background: toneFor(record.code), color: '#1D2421' }, 'aria-hidden': 'true' }, record.code.replace(/^KALI-/, '')),
       h('div', { class: 'pro-row-main' },
         h('b', {}, `${record.code}${age}`),
         h('small', {}, `${when} · ${summary.goalsWorked} objectif${summary.goalsWorked > 1 ? 's' : ''}`)),
