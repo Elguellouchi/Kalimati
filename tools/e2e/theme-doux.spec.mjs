@@ -373,6 +373,11 @@ async function auditDouxScreen(page, countHues = false) {
         if (blur > 4) shadows.push(`${label} flou ${blur}px: ${layer}`);
         if (!/\binset\b/.test(layer) && (!color || color.a > 0.12)) shadows.push(`${label} opacité: ${layer}`);
       }
+      // Lot K bis (KB1) : le « z » du visage « Fatigué » est un trait d'illustration SVG
+      // (fill bleu), pas un texte d'interface. Le lecteur de couleur ci-dessus lit `color`,
+      // pas `fill` : il annonçait 1,03:1 pour un dessin. On ne mesure donc le contraste
+      // que sur le vrai texte HTML ; les autres contrôles (rouge, ombres) restent entiers.
+      if (element.ownerSVGElement || element.tagName.toLowerCase() === 'svg') return;
       for (const node of element.childNodes) {
         if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
         const text = node.textContent.trim().replace(/\s+/g, ' ').slice(0, 50);
@@ -773,6 +778,54 @@ test('Lot K — Progrès complètement chargé : même audit Doux en clair et en
     expect.soft(audit.white, `${label} — blanc`).toEqual([]);
     expect.soft(audit.shadows, `${label} — ombres`).toEqual([]);
     expect.soft(audit.contrast, `${label} — contraste`).toEqual([]);
+  }
+});
+
+test('Lot K bis — coin calme, feuille « Mode adulte » : contraste, rouge et ombres en Doux clair et sombre (KB1)', async ({ page }) => {
+  // Défaut prouvé avant correction : en Doux sombre, le panneau calme restait clair
+  // (patron vert pâle) sous un texte devenu clair. Titre à 1,03:1 et « Je respire » à 1,06:1.
+  await observeTheme(page, { savedTheme: 'doux' });
+  await seedInstalledCards(page);
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+
+    // 1. Le coin calme tel qu'il s'ouvre (titre, blocs, textes de chaque activité).
+    await page.locator('#calm').click();
+    await expect(page.locator('.calm-overlay')).toBeVisible();
+    await expect(page.locator('.calm-panel .calm-head h2')).toBeVisible();
+    const openLabel = `Coin calme ouvert (${colorScheme})`;
+    const opened = await auditDouxScreen(page);
+    expect.soft(opened.red, `${openLabel} — rouge`).toEqual([]);
+    expect.soft(opened.shadows, `${openLabel} — ombres`).toEqual([]);
+    expect.soft(opened.contrast, `${openLabel} — contraste`).toEqual([]);
+
+    // 2. Après « Commencer » : le texte de respiration passe dans le cercle (écran plein).
+    await page.getByRole('button', { name: /Commencer/ }).click();
+    await expect(page.locator('.calm-overlay')).toHaveClass(/calm-focus/);
+    await expect(page.locator('.calm-focus .calm-circle .calm-text')).toBeVisible();
+    const focusLabel = `Coin calme, respiration (${colorScheme})`;
+    const focus = await auditDouxScreen(page);
+    expect.soft(focus.red, `${focusLabel} — rouge`).toEqual([]);
+    expect.soft(focus.shadows, `${focusLabel} — ombres`).toEqual([]);
+    expect.soft(focus.contrast, `${focusLabel} — contraste`).toEqual([]);
+    await page.locator('.calm-close').click();
+    await expect(page.locator('.calm-overlay')).toHaveCount(0);
+
+    // 3. La feuille « Mode adulte » pendant l'appui long sur le cadenas.
+    await page.locator('#lock').focus();
+    await page.keyboard.down('Space');
+    await expect(page.locator('#hold-sheet')).toHaveClass(/\bon\b/);
+    await expect(page.locator('#hold-sheet .hold-sheet-card')).toBeVisible();
+    const sheetLabel = `Feuille « Mode adulte » (${colorScheme})`;
+    const sheet = await auditDouxScreen(page);
+    expect.soft(sheet.red, `${sheetLabel} — rouge`).toEqual([]);
+    expect.soft(sheet.shadows, `${sheetLabel} — ombres`).toEqual([]);
+    expect.soft(sheet.contrast, `${sheetLabel} — contraste`).toEqual([]);
+    await page.keyboard.up('Space');
+    await expect(page.locator('#hold-sheet')).not.toHaveClass(/\bon\b/);
   }
 });
 

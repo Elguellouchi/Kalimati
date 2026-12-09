@@ -31,7 +31,7 @@ import { btn, h, svgNode } from './util.js';
 import { FALLBACK_NOTE_TEXT, fallbackNoticeElement, isFallbackMode } from './db-fallback.js';
 import { installerMissingVisual } from './missing-visual.js';
 import { clearVisual, setVisual } from './visuals.js';
-import { preloadVisibleVoices } from './voice-preload.js';
+import { preloadVisibleVoices, preloadCategoryVoices, preloadGridIdle, cancelIdlePreload, NEXT_IDLE_PRIME_MAX } from './voice-preload.js';
 import { spaceVisibleInStudy } from './study-mode.js';
 
 // Lot 10 (LAcc-45) : les flèches du clavier suivent la position réelle des cartes à l'écran.
@@ -97,6 +97,46 @@ export function createViews(app) { installerMissingVisual();
     || cardPassesReviewFilter(card, { parent: false, onlyReviewed: state.onlyReviewed });
   // Maquette E04 : filtre par famille de mots en mode adulte. Il masque sans déplacer les cartes.
   let grammarFilter = 'all';
+  // Lot K bis (KB2) : une seule campagne de préchargement au repos par catégorie affichée.
+  let idleScanKey = '';
+  // La première touche de clavier de l'adulte arrête le travail de fond (appui long du
+  // cadenas) ; l'écran Parler relancera sa campagne à son prochain affichage.
+  let idleKeyWired = false;
+  function stopIdleOnKey() {
+    idleKeyWired = false;
+    window.removeEventListener('keydown', stopIdleOnKey, true);
+    cancelIdleVoicePreload();
+  }
+  // Lot K bis (KB2) : dès que l'écran Parler est affiché (et tout de suite au démarrage,
+  // pendant que l'enfant regarde l'accueil), on prépare la catégorie affichée, puis le premier
+  // écran de chaque autre catégorie, une catégorie après l'autre, sans bloquer l'enfant.
+  // Une catégorie jamais ouverte est le cas lent : elle reçoit ses lecteurs avant les autres.
+  function startIdleVoiceScan() {
+    const scanKey = `${state.lang}|${state.cat}`;
+    if (scanKey === idleScanKey) return;
+    const useMp3 = state.lang === 'fr' || state.lang === 'dr';
+    const options = { getDefaultUrl: useMp3 ? defaultVoiceUrl : null };
+    idleScanKey = scanKey;
+    // La catégorie affichée est déjà préparée par le préchargement de la page visible.
+    // Les catégories qui la suivent passent devant : c'est l'onglet voisin que l'enfant
+    // touche le plus souvent ensuite.
+    const order = allCategories.map((category) => category.id);
+    const current = order.indexOf(state.cat);
+    const ids = current >= 0
+      ? [...order.slice(current + 1), ...order.slice(0, current)]
+      : order.slice();
+    // La première catégorie préparée (l'onglet voisin) reçoit deux rangées de lecteurs ;
+    // les autres une seule, pour que toutes soient prêtes pendant le repos.
+    preloadGridIdle(ids,
+      (id) => sortedCards(id).filter(visibleFor), state.lang, {
+        ...options,
+        primeMaxFor: (id) => (id === ids[0] ? NEXT_IDLE_PRIME_MAX : undefined),
+      });
+    if (!idleKeyWired) {
+      idleKeyWired = true;
+      window.addEventListener('keydown', stopIdleOnKey, true);
+    }
+  }
   const grammarFor = (card) => (state.parent ? passesGrammar(card, grammarFilter) : true);
 
   // Apport PictoTEA : impression / export PDF du tableau CAA personnalisé (avec vraies photos / pictos)
@@ -270,6 +310,12 @@ export function createViews(app) { installerMissingVisual();
         class: `tab talk-cat${category.id === state.cat ? ' active' : ''}`,
         'aria-current': category.id === state.cat ? 'true' : null,
         onclick: () => { state.cat = category.id; grammarFilter = 'all'; renderView(); requestAnimationFrame(() => document.querySelector('.talk-board-head')?.scrollIntoView({ block: 'nearest' })); },
+        // Lot K bis (KB2) : le doigt touche l'onglet ; ses douze premières voix partent aussitôt,
+        // avant même que la grille de la catégorie soit affichée.
+        onpointerdown: () => {
+          const useMp3 = state.lang === 'fr' || state.lang === 'dr';
+          preloadCategoryVoices(sortedCards(category.id).filter(visibleFor), state.lang, { getDefaultUrl: useMp3 ? defaultVoiceUrl : null });
+        },
       },
       h('span', { class: 'talk-cat-emoji', 'aria-hidden': 'true' }, category.emoji || CATEGORY_EMOJI[category.id] || '💬'),
       h('span', { class: 'talk-cat-name' }, category.id === 'base' && state.lang === 'fr' ? 'Mes mots' : categoryName(category, state.lang)));
@@ -468,6 +514,9 @@ export function createViews(app) { installerMissingVisual();
     const visibleCards = [...starterCards, ...quickCards, ...(placeView ? [] : boardCards.filter(visibleFor))];
     const useDefaultMp3 = state.lang === 'fr' || state.lang === 'dr';
     preloadVisibleVoices(visibleCards, state.lang, { getDefaultUrl: useDefaultMp3 ? defaultVoiceUrl : null });
+    // Lot K bis (KB2) : appareil au repos, on prépare le premier écran des autres catégories,
+    // une catégorie après l'autre. Rien ne bloque l'enfant ; l'arrêt suit la page en arrière-plan.
+    startIdleVoiceScan();
     const ms = scanSpeed();
     if (!state.parent && ms > 0) {
       const targets = [...grid.querySelectorAll('.card')].filter((el) => el.style.visibility !== 'hidden');
@@ -606,5 +655,12 @@ export function createViews(app) { installerMissingVisual();
   const homeViews = createHomeViews(app, { openSpace, wordOfWeekBox });
   const { homeScreen, fillAmazighVoiceLine } = homeViews;
 
-  return { exploreActive, renderTalk, editCard, renderSpaces, openSpace, homeScreen, fillAmazighVoiceLine, showEchoCue, saveCards };
+  // Lot K bis (KB2) : un geste de l'adulte arrête le travail de fond ; la campagne pourra
+  // repartir quand l'écran Parler se réaffichera (la clé est oubliée en même temps).
+  const cancelIdleVoicePreload = () => {
+    idleScanKey = '';
+    cancelIdlePreload();
+  };
+
+  return { exploreActive, renderTalk, editCard, renderSpaces, openSpace, homeScreen, fillAmazighVoiceLine, showEchoCue, saveCards, startIdleVoiceScan, cancelIdleVoicePreload };
 }

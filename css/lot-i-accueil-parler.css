@@ -678,8 +678,10 @@ body.parent .talk > .board-scroll > .grid .card:not(.add):focus-visible {
   padding: 0;
   background: transparent;
   border: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+  /* Lot K bis (KB3) : `overflow-x: auto` coupait la moitié gauche du « S » de SUGGESTIONS
+     (le titre commençait exactement sur le bord de coupe). Les pastilles passent déjà à la
+     ligne (`flex-wrap: wrap`) : aucun défilement horizontal n'est nécessaire. */
+  overflow: visible;
 }
 
 /* E03 : le titre SUGGESTIONS sur sa propre ligne, comme la maquette. La pastille 💡

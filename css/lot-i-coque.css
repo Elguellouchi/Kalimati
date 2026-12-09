@@ -750,6 +750,17 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   :root .top #lock { width: 44px; min-width: 44px; padding: 0; }
 }
 
+/* Lot K bis (KB1) : en Doux, le halo blanc du cercle calme était une ombre forte
+   (opacité 0,38 puis 0,18). On garde un halo très léger, conforme à la charte mate.
+   La version sombre ci-dessous le supprime complètement. */
+:root[data-theme="doux"] .calm-overlay .calm-circle {
+  box-shadow: 0 0 0 26px rgb(255 255 255 / .10), 0 0 0 58px rgb(255 255 255 / .05);
+}
+
+/* Lot K bis (KB1) : la feuille « Mode adulte » flottait avec une ombre de 30 px,
+   trop marquée pour Doux (et refusée par l'audit). Un cadre net suffit. */
+:root[data-theme="doux"] .hold-sheet-card { box-shadow: none; }
+
 /* ---------- 10. X10 : le thème Doux en sombre ---------- */
 @media (prefers-color-scheme: dark) {
   :root[data-theme="doux"] {
@@ -794,6 +805,23 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   :root[data-theme="doux"] #spaces .space-btn.active { background: var(--brand-soft) !important; color: var(--brand-dark) !important; }
   :root[data-theme="doux"] .theme-tile.tile-simple .theme-swatch { background: #F2EEE6; }
   :root[data-theme="doux"] .theme-tile.tile-papier .theme-swatch { background: #1B1A17; }
+
+  /* Lot K bis (KB1) : le coin calme restait clair sous un texte clair (1,03:1 pour le titre,
+     1,06:1 pour « Je respire »). Une seule ambiance pour tout le panneau : fond sombre doux,
+     blocs mats et textes clairs, comme le reste du mode sombre. Aucun autre thème n'est touché. */
+  :root[data-theme="doux"] .calm-overlay { background: var(--bg) !important; }
+  :root[data-theme="doux"] .calm-overlay .calm-block { background: var(--surface); }
+  :root[data-theme="doux"] .calm-overlay .calm-circle,
+  :root[data-theme="doux"] .calm-overlay.calm-focus .calm-circle {
+    background: var(--brand-soft);
+    border-color: var(--line);
+    box-shadow: none;
+  }
+  /* Le cercle « inspire » s'éclaircissait : le texte clair disparaissait pendant la respiration. */
+  :root[data-theme="doux"] .calm-overlay .calm-circle.in,
+  :root[data-theme="doux"] .calm-overlay.calm-focus .calm-circle.in {
+    background: var(--surface-mid);
+  }
 }
 
 /* ---------- 14. Vue enfant de Parler : plus de rangées d'emoji au-dessus des images ----------
@@ -805,12 +833,15 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   .talk .ask-pills { display: none; }
 }
 
-/* « Options adultes » : une ligne discrète, pas un gros bouton. */
-.talk > .board-scroll > .talk-adult { margin: 8px 2px 6px; }
+/* « Options adultes » : une ligne discrète, pas un gros bouton.
+   Lot K bis (KB3) : le cadre touchait presque le bord de l'écran (2 px à gauche) et le
+   texte commençait au ras du cadre. Les marges de 12 px l'alignent sur SUGGESTIONS et
+   sur les cartes ; le résumé garde 10 px de respiration à l'intérieur. */
+.talk > .board-scroll > .talk-adult { margin: 8px 12px 6px; }
 .talk > .board-scroll > .talk-adult > summary,
 .talk > .board-scroll > .talk-adult:not([open]) > summary {
   min-height: 44px;
-  padding: 4px 2px;
+  padding: 4px 10px;
   display: flex;
   align-items: center;
   color: var(--muted);

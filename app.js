@@ -550,7 +550,7 @@ async function loadInitialState() {
   const cards = await loadCards();
   // Le délai de 6 s a pu déjà basculer en mode secours : les cartes du téléphone ne remplacent
   // alors plus les cartes de secours (elles reviendront au prochain démarrage, comme annoncé).
-  if (!isFallbackMode()) state.cards = cards;
+  if (!isFallbackMode()) state.cards = cards; try { app.startIdleVoiceScan(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'voice_idle_scan_failed', { module: 'app.js:loadInitialState', sev: 'warn' }); } // Lot K bis (KB2) : prépare les voix pendant l'accueil ; une touche de clavier arrête ce travail (voir views.js).
 }
 
 // Relecture complète après un pack de cartes ou une synchro (sans recharger la page).

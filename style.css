@@ -3031,6 +3031,9 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
      après « Je veux ». Aucune hauteur fixe : tout suit la taille réelle de l'écran. */
   .view > .talk > .board-scroll {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    /* Lot K bis (KB3) : aucun défilement de côté. Sans cela, un titre ou un cadre trop
+       large décalait toute la colonne et rognait le bord gauche. */
+    overflow-x: hidden;
     overscroll-behavior: contain; display: block; padding: 0; margin: 0;
   }
   .talk > .board-scroll > .grid {
@@ -3043,7 +3046,8 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   .talk > .board-scroll > .grid .card .label { font-size: 13px; }
   /* Les suggestions ne sont plus une bande figée : elles se lisent sous la grille. */
   .talk > .board-scroll > .suggest-row:not([hidden]) { margin: 8px 12px 4px; }
-  .talk > .board-scroll > .talk-adult { margin: 4px 8px 8px; }
+  /* Lot K bis (KB3) : mêmes marges que SUGGESTIONS (12 px), cadre jamais collé au bord. */
+  .talk > .board-scroll > .talk-adult { margin: 4px 12px 8px; }
   .talk > .board-scroll > .talk-adult:not([open]) > summary { min-height: 32px; padding: 4px 10px; font-size: 12px; }
   /* Phrase en haut plus basse : une ligne de cartes, ▶ à côté. */
   :root .top #strip-cards { min-height: 58px; }

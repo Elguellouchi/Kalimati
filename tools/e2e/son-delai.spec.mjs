@@ -49,6 +49,25 @@ const median = (list) => {
 async function openTalk(page) {
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  // KB2 : on mesure le téléphone déjà installé. Au tout premier lancement, le Service Worker
+  // met en cache plus de mille fichiers en arrière-plan et sature le réseau quelques secondes ;
+  // ce n'est pas le cas visé. On attend que le cache hors ligne ne grossisse plus.
+  await page.evaluate(async () => {
+    if (!navigator.serviceWorker) return;
+    await navigator.serviceWorker.ready;
+    if (typeof caches === 'undefined') return;
+    const name = (await caches.keys()).find((key) => /^kalimati-v\d/.test(key));
+    if (!name) return;
+    let previous = -1;
+    let stable = 0;
+    const start = performance.now();
+    while (performance.now() - start < 15000 && stable < 3) {
+      const size = (await (await caches.open(name)).keys()).length;
+      stable = size === previous ? stable + 1 : 0;
+      previous = size;
+      if (stable < 3) await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+  });
   await page.locator(HOME_TILE_TALK).dispatchEvent('click');
   await expect(page.locator('main .grid button.card').filter({ visible: true }).first()).toBeVisible({ timeout: 5000 });
 }
@@ -92,6 +111,27 @@ async function measureCategory(page, category, count = 10, holdMs = 120) {
   return delays;
 }
 
+// Lot K bis (KB2) : une catégorie jamais ouverte, touchée tout de suite après son ouverture.
+async function openFreshCategory(page, category) {
+  const pill = page.locator(`.talk-cat[data-cat="${category}"]`);
+  await expect(pill).toBeVisible();
+  await pill.click();
+  const first = page.locator('main .grid button.card[data-card-id]').filter({ visible: true }).first();
+  await expect(first).toBeVisible();
+  return first;
+}
+
+async function measureFreshCategory(page, category, count = 5, holdMs = 80) {
+  await openFreshCategory(page, category);
+  const cards = page.locator('main .grid button.card[data-card-id]').filter({ visible: true });
+  const delays = [];
+  for (let i = 0; i < count; i += 1) {
+    const delay = await tapAndMeasure(page, cards, i, holdMs);
+    if (delay !== null) delays.push(delay);
+  }
+  return delays;
+}
+
 test.describe('Lot K — délai du son', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     test.skip(!PROFILES.includes(testInfo.project.name), 'mesure sur iPhone réel et Chromium Android');
@@ -114,6 +154,29 @@ test.describe('Lot K — délai du son', () => {
     expect(median(first), 'médiane au premier toucher d’une catégorie ouverte').toBeLessThan(300);
     expect(median(repeated), 'médiane au toucher répété').toBeLessThan(150);
     expect(Math.max(...repeated), 'maximum au toucher répété').toBeLessThan(300);
+  });
+
+  test('KB2 — après 3 s de repos, une catégorie jamais ouverte parle au premier toucher', async ({ page }) => {
+    await openTalk(page);
+    // L'enfant (ou l'adulte) ne touche plus rien : c'est le moment où l'appareil est au repos.
+    await page.waitForTimeout(3000);
+    const delays = await measureFreshCategory(page, 'manger', 5);
+    console.log('KB2 catégorie neuve, réseau normal :', JSON.stringify(delays));
+    expect(median(delays), 'médiane au premier toucher d’une catégorie jamais ouverte').toBeLessThan(300);
+    expect(Math.max(...delays), 'maximum au premier toucher d’une catégorie jamais ouverte').toBeLessThan(300);
+  });
+
+  test('KB2 — catégorie jamais ouverte, réseau ralenti 800 ms après 5 s de repos', async ({ page, context }) => {
+    test.skip(test.info().project.name !== 'iphone-13-safari-reel', 'condition réseau mesurée sur WebKit réel');
+    await context.route('**/voix/**/*.mp3', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      await route.continue();
+    });
+    await openTalk(page);
+    await page.waitForTimeout(5000);
+    const delays = await measureFreshCategory(page, 'boire', 5);
+    console.log('KB2 catégorie neuve, réseau ralenti (800 ms) :', JSON.stringify(delays));
+    expect(Math.max(...delays), 'maximum au premier toucher sous latence').toBeLessThan(400);
   });
 
   test('réseau ralenti (800 ms sur les mp3) : aucun toucher muet > 400 ms', async ({ page, context }) => {

@@ -77,6 +77,66 @@ async function openTalk(page) {
   await expect(page.locator('main .grid button.card').filter({ visible: true }).first()).toBeVisible({ timeout: 5000 });
 }
 
+// Lot K bis (KB3) : la langue est enregistrée dans IndexedDB, donc on recharge la page.
+async function openTalkLang(page, lang) {
+  await page.goto('/');
+  await page.evaluate(async (value) => {
+    const db = await import('/db.js');
+    await db.setSetting('lang', value);
+  }, lang);
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await page.locator(HOME_TILE_TALK).dispatchEvent('click');
+  await expect(page.locator('main .grid button.card').filter({ visible: true }).first()).toBeVisible({ timeout: 5000 });
+}
+
+// Lot K bis (KB3) : une fois la zone Parler défilée tout en bas, tout ce qui suit la grille
+// doit tenir dans l'écran, sans marge collée au bord ni titre rogné.
+function bottomOfBoard() {
+  const width = window.innerWidth;
+  const board = document.querySelector('.talk > .board-scroll');
+  if (!board) return { error: 'zone de défilement absente' };
+  board.scrollTop = board.scrollHeight;
+  const box = (el) => {
+    const rect = el.getBoundingClientRect();
+    return { left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
+  };
+  const visible = (el) => {
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+  };
+  const row = board.querySelector('.suggest-row:not([hidden])');
+  const adult = board.querySelector('.talk-adult');
+  const rowStyle = row ? getComputedStyle(row) : null;
+  const titleStyle = row ? getComputedStyle(row, '::before') : null;
+  const summary = adult ? adult.querySelector('summary') : null;
+  // Le cadre du résumé fait toute la largeur : ce qui compte, c'est où commence son texte.
+  let summaryText = null;
+  if (summary && summary.firstChild && summary.firstChild.nodeType === Node.TEXT_NODE) {
+    const range = document.createRange();
+    range.selectNodeContents(summary.firstChild);
+    const rect = range.getBoundingClientRect();
+    summaryText = { left: Math.round(rect.left), right: Math.round(rect.right) };
+  }
+  return {
+    width,
+    dir: document.documentElement.dir,
+    boardScrollWidth: board.scrollWidth,
+    boardClientWidth: board.clientWidth,
+    title: titleStyle ? { content: titleStyle.content, text: titleStyle.content.replace(/^"|"$/g, '') } : null,
+    // Le titre est un pseudo-élément : il n'a pas de rectangle propre. S'il est rogné,
+    // c'est la rangée qui le rogne. On vérifie donc qu'elle ne découpe rien et ne défile pas.
+    rowOverflowX: rowStyle ? rowStyle.overflowX : null,
+    rowScrollWidth: row ? row.scrollWidth : null,
+    rowClientWidth: row ? row.clientWidth : null,
+    row: row ? box(row) : null,
+    adult: adult && visible(adult) ? box(adult) : null,
+    summaryText,
+    pills: row ? [...row.querySelectorAll('button.card.small')].filter(visible).map((el) => ({ text: el.textContent.trim(), ...box(el) })) : [],
+  };
+}
+
 async function tapNCards(page, n) {
   const cards = page.locator('main .grid button.card[data-card-id]').filter({ visible: true });
   const labels = [];
@@ -269,5 +329,38 @@ test.describe('Lot K — vrai Safari 390 × 664', () => {
     expect(report.pageWidth).toBeLessThanOrEqual(report.width);
     expect(report.pills.filter((pill) => pill.outside)).toEqual([]);
     expect(report.cutLabels).toEqual([]);
+  });
+
+  test('h — en bas de Parler : SUGGESTIONS et « Options adultes » entiers (FR et AR)', async ({ page }) => {
+    const attendu = { fr: 'SUGGESTIONS', ar: 'اقتراحات' };
+    for (const lang of ['fr', 'ar']) {
+      await openTalkLang(page, lang);
+      const report = await page.evaluate(bottomOfBoard);
+      console.log(`KB3 — bas de Parler (${lang}) :`, JSON.stringify(report));
+
+      expect(report.boardScrollWidth, `${lang} : aucun débordement horizontal de la zone`)
+        .toBeLessThanOrEqual(report.boardClientWidth + 1);
+      expect(report.title?.text, `${lang} : titre « Suggestions » présent`).toBe(attendu[lang]);
+      // Cause du « S » coupé : une rangée qui rogne son contenu (overflow-x auto/hidden).
+      expect(report.rowOverflowX, `${lang} : la rangée des suggestions ne rogne pas son titre`).toBe('visible');
+
+      const dansLEcran = (item) => item && item.left >= 0 && item.right <= report.width;
+      const avecMarge = (item) => item && item.left >= 8 && item.right <= report.width - 8;
+
+      expect(dansLEcran(report.row), `${lang} : rangée Suggestions dans l’écran`).toBe(true);
+      expect(avecMarge(report.row), `${lang} : rangée Suggestions avec une marge de 8 px`).toBe(true);
+      expect(report.pills.length, `${lang} : au moins une suggestion`).toBeGreaterThan(0);
+      expect(report.pills.filter((pill) => !dansLEcran(pill)), `${lang} : toutes les suggestions entières`).toEqual([]);
+      expect(report.pills.filter((pill) => !avecMarge(pill)), `${lang} : suggestions avec 8 px de marge`).toEqual([]);
+
+      expect(report.adult, `${lang} : cadre « Options adultes » présent`).not.toBeNull();
+      expect(dansLEcran(report.adult), `${lang} : cadre « Options adultes » dans l’écran`).toBe(true);
+      expect(avecMarge(report.adult), `${lang} : cadre « Options adultes » avec une marge de 8 px`).toBe(true);
+      expect(report.summaryText?.left, `${lang} : texte « Options adultes » à l’intérieur du cadre`)
+        .toBeGreaterThanOrEqual(report.adult.left + 4);
+      expect(report.summaryText?.right, `${lang} : texte « Options adultes » à l’intérieur du cadre`)
+        .toBeLessThanOrEqual(report.adult.right - 4);
+      if (lang === 'ar') expect(report.dir, 'arabe : lecture de droite à gauche').toBe('rtl');
+    }
   });
 });
