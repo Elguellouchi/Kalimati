@@ -399,6 +399,15 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
   .progress-screen .pg-tab { padding: 8px; font-size: 12px; }
 }
 
+/* Lot K (K3) : à 390 px, les quatre pastilles s'enroulent au lieu d'être coupées. */
+@media (max-width: 600px) {
+  .progress-screen .pg-tabs { flex-wrap: wrap; overflow-x: visible; row-gap: 0; }
+  .progress-screen .pg-tab { flex: 0 1 auto; }
+  /* La barre du haut en mode parent passe « Sauvegarde · il y a N j » à la ligne
+     au lieu de la tronquer (« Sauvegar… »). Ce fichier charge après lot-i-enfant.css. */
+  body.parent .util-rail { flex-wrap: wrap; }
+}
+
 
 /* ---------- E17 / P13 : voix amazighes, une carte par variété ---------- */
 .amz-pack-card {

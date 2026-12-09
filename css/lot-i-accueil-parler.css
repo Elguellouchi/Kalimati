@@ -752,7 +752,10 @@ body.parent .talk > .board-scroll > .grid .card:not(.add):focus-visible {
   body.parent .util-rail { min-width: 0; max-width: 100%; }
   body.parent #pb-toggle.parent-pill { padding: 0 10px; gap: 6px; }
   body.parent #backup-pill { min-width: 0; padding: 0 9px; gap: 5px; }
-  body.parent #backup-pill .util-label { overflow: hidden; text-overflow: ellipsis; }
+  /* Lot K (K3.7) : à 390 px, « Sauvegarde · il y a N j » passe à la ligne au lieu d'être
+     tronqué au milieu d'un mot (« Sauvegar… »). Aucun texte n'est coupé. */
+  body.parent .util-rail { flex-wrap: wrap; }
+  body.parent #backup-pill .util-label { overflow: visible; text-overflow: clip; white-space: nowrap; }
 }
 
 /* Lot I (X05) : image absente sur une carte — ambre doux, carte toujours utilisable. */

@@ -40,7 +40,7 @@ const FILES = [
   // v10.15 : ateliers cliniques et leurs libellés darija (générée hors ligne par OpenAI)
   './modules/clinique.js', './modules/clinic-i18n.js', './modules/clinic-i18n-dr.js', './modules/clinic-brief.js',
   // v10.16 : espace thérapeute et fiches de suivi pseudonymisées (100 % locales)
-  './modules/cabinet.js', './modules/cabinet-patient.js', './modules/followup.js', './modules/followup-schema.js',
+  './modules/cabinet.js', './modules/cabinet-patient.js', './modules/cabinet-charts.js', './modules/followup.js', './modules/followup-schema.js',
   // v10.68 : Lot Pro — comptes praticiens et super-admin (réseau seulement sur action explicite)
   './modules/pro-auth.js', './modules/pro-backend.js', './modules/pro-cabinet.js', './modules/admin-dashboard.js',
   // Lot design J (T09, T10) : porte et tableau de bord de la console super-admin
@@ -51,6 +51,8 @@ const FILES = [
   './modules/lexique-rules.js',
   './modules/lexique-init.js',
   './modules/lexique-view.js',
+  // v10.80 (Lot K, K3) : recherche du lexique chargée à la demande.
+  './modules/lexique-search.js',
   './modules/lexicon-badge.js',
   // v10.69 : catégories et empreinte à l'accueil ; les six morceaux de mots restent précachés pour l'hors ligne.
   './modules/lexique-categories.js',

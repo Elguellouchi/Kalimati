@@ -14,7 +14,7 @@ import * as db from '../db.js';
 import { h, btn, dayKey, svgNode } from './util.js';
 import { GOALS, SECTIONS } from './goals.js';
 import {
-  summaryOf, weatherOf, sectionAverages, collectiveKpis, avsRows, sparklinePaths, seriesOf, shortDay, promptTotal, newFollowupCode, parseFollowupText,
+  summaryOf, weatherOf, sectionAverages, collectiveKpis, avsRows, seriesOf, shortDay, promptTotal, newFollowupCode, parseFollowupText,
 } from './followup-schema.js';
 import { readFollowupFile } from './followup.js';
 import { loadProSession } from './pro-auth.js';
@@ -22,6 +22,7 @@ import { proCloudBox, proRightsBox } from './pro-cabinet.js';
 import { adminDashboardScreen } from './admin-dashboard.js';
 import { appIcon } from './ui-icons.js';
 import { apercuTab, monthOf } from './cabinet-patient.js';
+import { sparkline, ring, kpi } from './cabinet-charts.js';
 
 // Lot J : deux traits Lucide absents du jeu généré (plus et loupe), écrits ici pour ne pas
 // toucher au fichier fabriqué par scripts/build_assets.py.
@@ -52,28 +53,6 @@ function mergeCard(record, card) {
   const kept = record.snapshots.filter((snap) => snap.day !== card.day);
   const snapshots = [...kept, card].sort((a, b) => a.day.localeCompare(b.day)).slice(-MAX_SNAPSHOTS);
   return { ...record, snapshots, updatedDay: [record.updatedDay, card.day].filter(Boolean).sort().pop() || card.day };
-}
-
-function sparkline(values, { width = 150, height = 42 } = {}) {
-  const paths = sparklinePaths(values, width, height);
-  if (!paths.dots.length) return h('div', { class: 'cab-spark empty' }, h('span', {}, '—'));
-  const lines = paths.segments.map((segment) => `<path d="${segment}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-  const dot = paths.last ? `<circle cx="${paths.last.x.toFixed(1)}" cy="${paths.last.y.toFixed(1)}" r="3.6" fill="currentColor"/>` : '';
-  return h('div', { class: 'cab-spark' }, h('div', {}, svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Courbe d’autonomie">${lines}${dot}</svg>`)));
-}
-
-function ring(value) {
-  const pct = value === null || value === undefined ? 0 : Math.max(0, Math.min(100, value));
-  return h('div', {
-    class: 'cab-ring',
-    style: { background: `conic-gradient(var(--brand) ${pct * 3.6}deg, var(--soft) 0deg)` },
-    role: 'img',
-    'aria-label': value === null || value === undefined ? 'Autonomie inconnue' : `Autonomie ${value} pour cent`,
-  }, h('div', { class: 'cab-ring-in' }, h('strong', {}, value === null || value === undefined ? '—' : `${value}%`), h('small', {}, 'autonomie')));
-}
-
-function kpi(emoji, value, label) {
-  return h('div', { class: 'cab-kpi' }, h('span', { class: 'cab-kpi-emoji', 'aria-hidden': 'true' }, emoji), h('strong', {}, String(value)), h('small', {}, label));
 }
 
 async function copyText(text) {
@@ -115,6 +94,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   let hubQuery = '';
   let hubSort = 'recent';
   let hubFilter = 'all';
+  // Lot K (K3.6) : au-delà de 50 dossiers, « Voir plus » évite une liste déroulée sans fin.
+  let hubVisible = 50;
   // Maquette T03 : quatre onglets dans la fiche, un seul affiché à la fois.
   let patientTab = 'apercu';
   let patientSettings = false;
@@ -237,7 +218,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         type: 'button',
         class: `pro-chip ${hubFilter === id ? 'pro-chip--info' : 'pro-chip--ghost'}`,
         'aria-pressed': String(hubFilter === id),
-        onclick: () => { hubFilter = id; paintChips(); paintList(); },
+        onclick: () => { hubFilter = id; hubVisible = 50; paintChips(); paintList(); },
       }, label);
       chips.replaceChildren(
         chip('all', 'Tous'),
@@ -246,22 +227,26 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     };
     const paintList = () => {
       const rows = hubRows();
-      countNote.textContent = `${rows.length} dossier${rows.length > 1 ? 's' : ''} affiché${rows.length > 1 ? 's' : ''} sur ${patients.length}.`;
-      listBox.replaceChildren(...(rows.length
-        ? rows.map((row) => patientCard(row))
+      const visible = rows.slice(0, hubVisible);
+      countNote.textContent = `${rows.length} dossier${rows.length > 1 ? 's' : ''} trouvé${rows.length > 1 ? 's' : ''} sur ${patients.length}.`;
+      listBox.replaceChildren(...(visible.length
+        ? visible.map((row) => patientCard(row))
         : [h('p', { class: 'note cab-search-empty' }, 'Aucun dossier ne correspond à cette recherche.')]));
+      if (rows.length > visible.length) {
+        listBox.append(btn(`Voir plus (${rows.length - visible.length})`, () => { hubVisible += 50; paintList(); }, 'ghost cab-more'));
+      }
     };
     const search = h('input', { type: 'search', class: 'cab-search', autocomplete: 'off', spellcheck: 'false',
       placeholder: 'Chercher un code, un objectif…', 'aria-label': 'Chercher un dossier du cabinet' });
     let searchTimer = 0;
     search.oninput = () => {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { hubQuery = search.value; paintList(); }, 120);
+      searchTimer = setTimeout(() => { hubQuery = search.value; hubVisible = 50; paintList(); }, 120);
     };
     // Lot J bis : le tri local revient à côté des pastilles Tous / À revoir / À jour.
     const sort = h('select', { 'aria-label': 'Trier les dossiers' },
       h('option', { value: 'recent' }, 'Dernière fiche'), h('option', { value: 'review' }, 'À revoir d’abord'), h('option', { value: 'code' }, 'Code du dossier'), h('option', { value: 'name' }, 'Surnom local'));
-    sort.value = hubSort; sort.onchange = () => { hubSort = sort.value; paintList(); };
+    sort.value = hubSort; sort.onchange = () => { hubSort = sort.value; hubVisible = 50; paintList(); };
     paintChips(); paintList();
     return [
       hubHead('Cabinet', `${patients.length} dossier${patients.length > 1 ? 's' : ''} · ${reviewCount} à revoir`,

@@ -24,6 +24,16 @@ async function openParentLexique(page) {
   await expect(page.locator('#lexique')).toBeVisible();
 }
 
+// Lot K (K3) : le bouton d'application est maintenant dans « Détails pour les pros »,
+// fermé par défaut. Le contrôle et le libellé restent identiques.
+async function openPros(page) {
+  const pros = page.locator('#lexique-pros');
+  if (!(await pros.evaluate((element) => element.open))) {
+    await page.locator('#lexique-pros > summary').click();
+  }
+  await expect(pros).toHaveJSProperty('open', true);
+}
+
 async function openTalkCategory(page, category) {
   if (!(await page.locator(HOME_TILE_TALK).isVisible())) {
     await page.locator('.space-btn').filter({ hasText: 'Accueil' }).click();
@@ -60,6 +70,7 @@ test('2 — formes darija : bouton et fiche en mode parent seulement, arabe de d
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await openParentLexique(page);
+  await openPros(page);
   await page.locator('#lexique-apply').click();
   await expect(page.locator('[data-stat="applied"]')).not.toHaveText('0', { timeout: 30_000 });
 
@@ -83,6 +94,7 @@ test('3 — garde-fou : une catégorie de mots neufs reste invisible pour l’en
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await openParentLexique(page);
+  await openPros(page);
   await page.locator('#lexique-apply').click();
   await expect(page.locator('[data-stat="applied"]')).not.toHaveText('0', { timeout: 30_000 });
 
@@ -98,6 +110,7 @@ test('4 — mouvement réduit : la fiche des formes s’ouvre sans animation', a
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await openParentLexique(page);
+  await openPros(page);
   await page.locator('#lexique-apply').click();
   await expect(page.locator('[data-stat="applied"]')).not.toHaveText('0', { timeout: 30_000 });
   await openTalkCategory(page, 'actions');

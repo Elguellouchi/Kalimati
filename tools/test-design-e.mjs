@@ -51,7 +51,8 @@ has(cabinet, /chip\('review', `⏱ À revoir · \$\{reviewCount\}`\)/, 'la pasti
 has(cabinet, /chip\('ok', `✓ À jour · \$\{okCount\}`\)/, 'la pastille « À jour » doit compter les dossiers');
 has(cabinet, /row\.record\.code\.toLowerCase\(\)\.includes\(query\)/, 'la recherche doit filtrer les codes en mémoire');
 has(cabinet, /row\.record\.label\.toLowerCase\(\)\.includes\(query\)/, 'la recherche doit filtrer les surnoms en mémoire');
-has(cabinet, /setTimeout\(\(\) => \{ hubQuery = search\.value; paintList\(\); \}, 120\)/,
+// Lot K : la temporisation remet aussi la liste à 50 lignes avant de repeindre.
+has(cabinet, /setTimeout\(\(\) => \{ hubQuery = search\.value; hubVisible = 50; paintList\(\); \}, 120\)/,
   'la recherche doit être temporisée avant de repeindre la liste');
 has(cabinet, /Aucun dossier ne correspond à cette recherche\./, 'un état vide de recherche est attendu');
 lacks(cabinet, /\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon/, 'le cabinet ne doit jamais appeler le réseau');

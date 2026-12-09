@@ -7,6 +7,7 @@ const LEXIQUE_MODULES = [
   'modules/lexique-rules.js',
   'modules/lexique-init.js',
   'modules/lexique-view.js',
+  'modules/lexique-search.js',
   'modules/lexicon-badge.js',
   'modules/lexique-categories.js',
   'modules/lexique-data.js',
@@ -95,6 +96,16 @@ async function openParentLexique(page) {
   await unlockParent(page);
   await page.locator('.space-btn').filter({ hasText: 'Progrès' }).click();
   await expect(page.locator('#lexique')).toBeVisible();
+}
+
+// Lot K (K3) : les comptes, paliers, teintes et le bouton d'application vivent maintenant
+// dans « Détails pour les pros », fermé par défaut. Les contrôles restent les mêmes.
+async function openPros(page) {
+  const pros = page.locator('#lexique-pros');
+  if (!(await pros.evaluate((element) => element.open))) {
+    await page.locator('#lexique-pros > summary').click();
+  }
+  await expect(pros).toHaveJSProperty('open', true);
 }
 
 async function openTalkCategory(page, category = CATEGORY.id) {
@@ -201,6 +212,7 @@ test('1 — famille neuve : filtre actif, comptes exacts et badges parent seulem
   expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('onlyReviewed')))).toBe(true);
 
   await openParentLexique(page);
+  await openPros(page);
   await expect(page.locator('[data-stat="total"]')).toHaveText('5');
   await expect(page.locator('[data-stat="status-brouillon"]')).toHaveText('3');
   await expect(page.locator('[data-stat="status-relu-langue"]')).toHaveText('1');
@@ -287,6 +299,7 @@ test('2 — installation v10.45 : 93 cartes neutres et une carte familiale stric
   expect(before).toHaveLength(94);
 
   await openParentLexique(page);
+  await openPros(page);
   await page.locator('#lexique-apply').click();
   await expect(page.locator('[data-stat="applied"]')).toHaveText('1');
   const after = await protectedSnapshot(page);
@@ -448,6 +461,7 @@ test('4 — collision : première place libre, existantes immobiles et seconde a
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   const existing = await seeded();
   await openParentLexique(page);
+  await openPros(page);
   await page.evaluate(() => {
     window.__lexiqueCardWrites = 0;
     const original = IDBObjectStore.prototype.put;
@@ -529,6 +543,7 @@ test('5 — personnalisation parent : texte local conservé après une révision
   await page.reload();
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await openParentLexique(page);
+  await openPros(page);
   await page.locator('#lexique-apply').click();
   await expect(page.locator('#lexique-report')).toContainText('Textes personnalisés conservés : 1');
   const after = (await protectedSnapshot(page)).find((card) => card.id === 'w-test-personnalise');
@@ -600,6 +615,7 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
   const before = await protectedSnapshot(page);
 
   await openParentLexique(page);
+  await openPros(page);
   const choices = [
     ['default', 'Jaune par défaut', '👩‍⚕️'],
     ['1', 'Claire', '👩🏻‍⚕️'],
@@ -639,6 +655,7 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
   for (const [tone, label] of choices) {
     await page.locator('.space-btn').filter({ hasText: 'Progrès' }).click();
     await expect(page.locator('#lexique')).toBeVisible();
+    await openPros(page);
     await page.getByRole('radio', { name: label, exact: true }).check();
     await expect.poll(() => page.evaluate(async () => (await (await import('/db.js')).getSetting('emojiSkinTone')))).toBe(tone);
     await openTalkCategory(page);
@@ -841,6 +858,7 @@ test('8 — Lexique iPhone : largeur 390 px, révision courte et six teintes con
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await openParentLexique(page);
+  await openPros(page);
   await expect(page.locator('[data-stat="category-base"]')).toBeVisible();
   for (const label of ['Relu en langue', 'Relu cliniquement', 'Palier 4', 'Essentiel']) {
     await expect(page.locator('.lexique-stat span').filter({ hasText: label })).toHaveCount(1);

@@ -3262,6 +3262,31 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .lexique-status strong { margin-inline-start: auto; }
 .lexique-tone-choices { min-width: 0; max-width: 100%; }
 .lexique-tone-choices .check { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+/* v10.80 (Lot K, K3) — recherche à la demande et détails repliés, fermés par défaut. */
+.lexique-search-open { width: 100%; }
+.lexique-search[hidden], #lexique-search-more[hidden] { display: none; }
+.lexique-search { display: grid; gap: 8px; }
+.lexique-search-fields { display: grid; gap: 8px; }
+.lexique-search-input, .lexique-search-cat { inline-size: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
+.lexique-search-count { margin: 0; }
+.lexique-pros { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.lexique-pros > summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; cursor: pointer; font-weight: 700; list-style: none; }
+.lexique-pros > summary::-webkit-details-marker { display: none; }
+.lexique-pros > summary::after { content: '▾'; color: var(--muted); }
+.lexique-pros[open] > summary::after { content: '▴'; }
+.lexique-pros-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+/* À 390 px, l'en-tête, le filtre, les trois niveaux, le message et « Chercher un mot »
+   tiennent dans le premier écran (Lot K, K3.5) : on resserre sans rien retirer. */
+@media (max-width: 600px) {
+  .lexique-box { gap: 6px; }
+  .lexique-box h3, .lexique-box h4 { margin: 0; }
+  .lexique-revision { margin: 0; font-size: 13px; }
+  .lexique-review-card { padding: 8px 12px; }
+  .lexique-stat { min-height: 40px; padding: 4px 10px; }
+  .lexique-status { padding: 6px 10px; }
+  .lexique-box .ds-banner { padding: 8px 10px; font-size: 13px; }
+  .lexique-search-open { min-height: 40px; }
+}
 .lexicon-badge { position: absolute; top: 8px; inset-inline-end: 4px; z-index: 2; max-width: calc(100% - 8px); padding: 2px 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700; line-height: 1.05; text-align: end; }
 .card:has(.badge.video) .lexicon-badge { top: 38px; }
 .lexicon-badge[data-status="brouillon"] { background: #F1F1F1; color: #444; }

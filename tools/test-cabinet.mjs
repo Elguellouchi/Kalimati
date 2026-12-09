@@ -145,7 +145,8 @@ has('db.js', /DB_VERSION = 13/, 'db.js doit passer en version 13');
 has('db.js', /createObjectStore\('followups'/, 'le store followups doit exister');
 has('db.js', /export const getAllFollowups/, 'les accès au cabinet doivent exister');
 has('modules/cabinet.js', /export function cabinetScreen/, 'cabinet.js doit exporter cabinetScreen');
-has('modules/cabinet.js', /role: 'img'/, 'le tableau de bord doit rester lisible par les lecteurs d’écran');
+// Lot K : l'anneau d'autonomie est dessiné dans cabinet-charts.js (extrait de cabinet.js pour rester < 800 lignes).
+has('modules/cabinet-charts.js', /role: 'img'/, 'le tableau de bord doit rester lisible par les lecteurs d’écran');
 has('modules/followup.js', /export function followupShareBox/, 'la boîte de partage famille doit exister');
 has('modules/followup.js', /export async function buildFollowupCard/, 'la construction de fiche doit exister');
 has('modules/followup.js', /CODE_RE/, 'la fiche doit valider le code du cabinet');

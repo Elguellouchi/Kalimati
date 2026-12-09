@@ -133,6 +133,11 @@ async function openLexique(page) {
   await unlockParent(page);
   await page.locator('.space-btn').filter({ hasText: 'Progrès' }).click();
   await expect(page.locator('#lexique')).toBeVisible({ timeout: 10_000 });
+  // Le Lexique vit en bas de Progrès : on emmène l'écran dessus comme le fait l'onglet
+  // « Lexique », puis on annule le défilement doux pour mesurer tout de suite.
+  await page.locator('.pg-tab').filter({ hasText: 'Lexique' }).click();
+  await page.waitForTimeout(700);
+  await page.evaluate(() => document.getElementById('lexique')?.scrollIntoView({ block: 'start', behavior: 'auto' }));
 }
 
 test.describe('Lot K — vrai Safari 390 × 664', () => {
@@ -204,5 +209,65 @@ test.describe('Lot K — vrai Safari 390 × 664', () => {
     const viewport = await page.evaluate(() => window.innerHeight);
     console.log('K0 e — bas du bouton Chercher :', bottom, 'sur', viewport);
     expect(bottom, 'le haut de l’écran tient sans défilement').toBeLessThanOrEqual(viewport);
+  });
+
+  test('f — Chercher un mot : rien avant une lettre, 50 résultats puis « Voir plus »', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+    await openLexique(page);
+    await page.getByRole('button', { name: /Chercher un mot/ }).first().click();
+    const input = page.locator('#lexique-search-input');
+    await expect(input).toBeVisible();
+    await expect(page.locator('#lexique .lexique-word')).toHaveCount(0);
+    await expect(page.locator('.lexique-search-count')).toContainText('Tape une lettre ou choisis une catégorie');
+
+    await input.fill('a');
+    await expect.poll(() => page.locator('#lexique .lexique-word').count()).toBeGreaterThan(0);
+    expect(await page.locator('#lexique .lexique-word').count()).toBeLessThanOrEqual(50);
+    const more = page.locator('#lexique-search-more');
+    await expect(more).toBeVisible();
+    await more.click();
+    expect(await page.locator('#lexique .lexique-word').count()).toBeGreaterThan(50);
+
+    const overflow = await page.evaluate(() => [...document.querySelectorAll('#lexique .lexique-word')]
+      .filter((row) => {
+        const rect = row.getBoundingClientRect();
+        return rect.left < -1 || rect.right > window.innerWidth + 1;
+      }).map((row) => row.textContent.trim()));
+    expect(overflow, 'aucune ligne de mot coupée à 390 px').toEqual([]);
+
+    await page.locator('#lexique-search-input').fill('');
+    await expect(page.locator('#lexique .lexique-word')).toHaveCount(0);
+    await page.locator('#lexique-search-cat').selectOption({ index: 1 });
+    await expect.poll(() => page.locator('#lexique .lexique-word').count()).toBeGreaterThan(0);
+  });
+
+  test('g — barre du haut en mode parent : aucune pilule ni texte coupé à 390 px', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+    await unlockParent(page);
+    await page.locator('.space-btn').filter({ hasText: 'Progrès' }).click();
+    const report = await page.evaluate(() => {
+      const width = window.innerWidth;
+      const pills = [...document.querySelectorAll('.util-rail > *:not([hidden])')]
+        .filter((el) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0)
+        .map((el) => {
+          const rect = el.getBoundingClientRect();
+          return {
+            text: el.textContent.trim().replace(/\s+/g, ' '),
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            outside: rect.left < -1 || rect.right > width + 1,
+          };
+        });
+      const cutLabels = [...document.querySelectorAll('.util-rail .util-label, .util-rail .pb-title')]
+        .filter((el) => el.scrollWidth > el.clientWidth + 1)
+        .map((el) => el.textContent.trim());
+      return { width, pageWidth: document.documentElement.scrollWidth, pills, cutLabels };
+    });
+    console.log('K0 g — barre parent :', JSON.stringify(report));
+    expect(report.pageWidth).toBeLessThanOrEqual(report.width);
+    expect(report.pills.filter((pill) => pill.outside)).toEqual([]);
+    expect(report.cutLabels).toEqual([]);
   });
 });

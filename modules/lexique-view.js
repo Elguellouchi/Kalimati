@@ -1,7 +1,8 @@
 // lexique-view.js — écran adulte « Lexique relu » : applique le lexique aux cartes, règle la relecture obligatoire et la teinte des émojis.
 // v10.62 : en-tête de documentation ajouté.
 // v10.69 : la pastille de statut vit dans ./lexicon-badge.js ; cet écran (chargé à la demande) importe les mots.
-// Dépendances : ../db.js, ./util.js, ./lexique-rules.js, ./lexique-data.js, ./lexicon-badge.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
+// v10.80 : la liste complète des mots quitte le chargement ; « Chercher un mot » la remplace (Lot K, K3).
+// Dépendances : ../db.js, ./util.js, ./lexique-rules.js, ./lexique-data.js, ./lexicon-badge.js, ./lexique-search.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
 // API exportée : lexiqueScreen.
 // État partagé : nav.state.lang, nav.state.cols, nav.state.cards (écrit), nav.state.onlyReviewed (écrit), nav.state.emojiSkinTone (écrit).
 // Journal erreurs : aucun.
@@ -11,7 +12,8 @@ import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { allCategories, planLexiqueApplication, computeLexiqueStats } from './lexique-rules.js';
 import { LEXIQUE } from './lexique-data.js';
-import { lexiconBadge, STATUS_LABELS } from './lexicon-badge.js';
+import { STATUS_LABELS } from './lexicon-badge.js';
+import { lexiqueSearch } from './lexique-search.js';
 import { layoutFingerprint } from './grid-layout.js';
 import { categoryName } from './languages.js';
 import { SKIN_TONES, SKIN_TONE_LABELS, setEmojiSkinTone } from './emoji-skin-tone.js';
@@ -63,14 +65,6 @@ function applyReportNodes(plan) {
     plan.changed.length ? h('p', {}, `${plan.changed.length} carte${plan.changed.length > 1 ? 's' : ''} enregistrée${plan.changed.length > 1 ? 's' : ''} dans une seule transaction.`) : h('p', {}, 'Aucune modification.'),
     plan.conflicts.length ? h('ul', {}, plan.conflicts.map((conflict) => h('li', {}, `${conflict.wordId} : ${conflict.reason}`))) : null,
   ];
-}
-
-function wordsList(orderedWords) {
-  return h('div', { class: 'lexique-words' }, orderedWords.length
-    ? orderedWords.map((word) => h('div', { class: 'lexique-word' },
-      h('strong', {}, word.fr), h('span', {}, word.drLat), h('span', { dir: 'rtl' }, word.drAr),
-      h('span', {}, `Palier ${word.palier}`), h('span', {}, categoryLabel(word.categorie)), lexiconBadge({ lexicon: { status: word.status } })))
-    : h('p', { class: 'note' }, 'Aucun mot dans le lexique embarqué.'));
 }
 
 // Choix de la teinte des émojis de personnes (réglage local, sans toucher aux cartes).
@@ -145,8 +139,18 @@ export function lexiqueScreen(nav, self) {
       stat('Conflits', 'conflicts', plan.report.conflicts, lang),
     );
   };
-  const orderedWords = sortByLocale(LEXIQUE.words, lang, (word) => word.fr);
-  const words = wordsList(orderedWords);
+  const orderedCategories = sortByLocale(allCategories, lang, (category) => categoryName(category, lang));
+  // Lot K (K3) : la liste complète n'est plus construite ici. La recherche la remplace.
+  const search = lexiqueSearch({ words: LEXIQUE.words, categories: orderedCategories, categoryLabel, lang });
+  const searchBtn = btn('🔎 Chercher un mot', () => {
+    const open = search.section.hidden;
+    search.section.hidden = !open;
+    searchBtn.setAttribute('aria-expanded', String(open));
+    if (open) search.focus();
+  }, 'ghost lexique-search-open');
+  searchBtn.id = 'lexique-search-open';
+  searchBtn.setAttribute('aria-controls', 'lexique-search');
+  searchBtn.setAttribute('aria-expanded', 'false');
   reviewToggle.checked = nav.state.onlyReviewed;
   reviewToggle.onchange = async () => {
     reviewToggle.disabled = true;
@@ -172,6 +176,23 @@ export function lexiqueScreen(nav, self) {
         h('b', {}, 'N’afficher que les mots relus'),
         h('span', { class: 'note' }, 'Recommandé pour la famille')),
       reviewToggle));
+  const totalCounts = h('div', { class: 'lexique-stats' });
+  // Lot K (K3) : les chiffres et les réglages adultes sont repliés, fermés par défaut.
+  const pros = h('details', { class: 'lexique-pros', id: 'lexique-pros' },
+    h('summary', {}, 'Détails pour les pros'),
+    h('div', { class: 'lexique-pros-body' },
+      totalCounts,
+      h('h4', {}, 'Paliers et catégories'),
+      categories,
+      h('h4', {}, 'Fonctions de communication'),
+      functions,
+      h('h4', {}, 'Teinte des emojis de personnes'),
+      h('fieldset', { class: 'lexique-tone-choices' }, h('legend', { class: 'note' }, 'Choisir la teinte affichée'), ...toneChoices, toneStatus),
+      h('h4', {}, 'Application sur ce téléphone'),
+      planCounts,
+      apply,
+      status,
+      report));
   shell.append(
     revision,
     reviewCard,
@@ -179,35 +200,24 @@ export function lexiqueScreen(nav, self) {
     counts,
     h('div', { class: 'ds-banner ds-banner--info' },
       h('span', {}, 'Un mot non relu reste utilisable, mais peut être masqué d’un toucher.')),
-    h('h4', {}, 'Paliers et catégories'),
-    categories,
-    h('h4', {}, 'Fonctions de communication'),
-    functions,
-    h('h4', {}, 'Teinte des emojis de personnes'),
-    h('fieldset', { class: 'lexique-tone-choices' }, h('legend', { class: 'note' }, 'Choisir la teinte affichée'), ...toneChoices, toneStatus),
-    h('h4', {}, 'Application sur ce téléphone'),
-    planCounts,
-    apply,
-    status,
-    report,
-    h('h4', {}, 'Liste des mots'),
-    words,
+    searchBtn,
+    search.section,
+    pros,
   );
 
   const paint = (cards) => {
     const stats = computeLexiqueStats(LEXIQUE.words, cards, allCategories);
     const revisionLabel = LEXIQUE.revision ? String(LEXIQUE.revision).slice(0, 8) : 'non renseignée';
     revision.textContent = `Révision ${revisionLabel} · ${LEXIQUE.words.length} mot${LEXIQUE.words.length > 1 ? 's' : ''}.`;
+    // Les trois niveaux restent visibles ; le total passe dans « Détails pour les pros ».
     counts.replaceChildren(
-      // Le total reste affiché : les tests et le parent y retrouvent le compte de mots du lexique.
-      stat('Total', 'total', stats.total, lang),
       ...['relu-clinique', 'relu-langue', 'brouillon'].map((key) => statusRow(key, stats.byStatus[key] || 0, lang)),
     );
+    totalCounts.replaceChildren(stat('Total', 'total', stats.total, lang));
     const functionOrder = ['demande', 'commentaire', 'refus', 'social', 'question', 'non-classe'];
     functions.replaceChildren(
       ...functionOrder.map((key) => stat(FUNCTION_LABELS[key], `fonction-${key}`, stats.byFunction[key] || 0, lang)),
     );
-    const orderedCategories = sortByLocale(allCategories, lang, (category) => categoryName(category, lang));
     categories.replaceChildren(
       ...[1, 2, 3, 4].map((palier) => stat(`Palier ${palier}`, `palier-${palier}`, stats.byPalier[palier], lang)),
       ...orderedCategories.map((category) => stat(h('b', { class: 'lexique-cat-label' },

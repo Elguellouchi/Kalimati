@@ -113,6 +113,8 @@ export function utteranceJournalScreen(nav) {
   const modelTop = wordList([], 'modele', 'top');
   const childUnused = wordList([], 'enfant', 'unused');
   const modelUnused = wordList([], 'modele', 'unused');
+  // Lot K (K3.6) : les mots « non dits » s'affichent par 50, avec « Voir plus ».
+  const unusedLimit = { enfant: 50, modele: 50 };
   const chartHolder = h('div', { class: 'utterance-chart-holder' });
   const themeHistory = h('ul', { class: 'utterance-history-list' });
   const weekRows = h('tbody', {});
@@ -125,6 +127,8 @@ export function utteranceJournalScreen(nav) {
     const button = btn(label, () => {
       if (!canAct()) return;
       period = value;
+      unusedLimit.enfant = 50;
+      unusedLimit.modele = 50;
       for (const candidate of periodButtons) {
         const active = candidate.dataset.period === period;
         candidate.setAttribute('aria-pressed', String(active));
@@ -310,12 +314,20 @@ export function utteranceJournalScreen(nav) {
     modelTop.replaceChildren(...(stats.modele.topWords.length
       ? stats.modele.topWords.map((word) => h('li', {}, h('span', {}, word.label), h('strong', {}, ` × ${formatNumber(word.count, lang())}`)))
       : [h('li', {}, 'Aucun mot à afficher.')]));
-    childUnused.replaceChildren(...(stats.enfant.unusedWords.length
-      ? stats.enfant.unusedWords.map((word) => h('li', {}, word.label))
-      : [h('li', {}, 'Aucun mot à afficher.')]));
-    modelUnused.replaceChildren(...(stats.modele.unusedWords.length
-      ? stats.modele.unusedWords.map((word) => h('li', {}, word.label))
-      : [h('li', {}, 'Aucun mot à afficher.')]));
+    const paintUnused = (list, words, source) => {
+      const shown = words.slice(0, unusedLimit[source]);
+      list.replaceChildren(...(shown.length
+        ? shown.map((word) => h('li', {}, word.label))
+        : [h('li', {}, 'Aucun mot à afficher.')]));
+      if (words.length > shown.length) {
+        list.append(h('li', { class: 'utterance-more' }, btn(`Voir plus (${formatNumber(words.length - shown.length, lang())})`, () => {
+          unusedLimit[source] += 50;
+          paintUnused(list, words, source);
+        }, 'ghost tiny')));
+      }
+    };
+    paintUnused(childUnused, stats.enfant.unusedWords, 'enfant');
+    paintUnused(modelUnused, stats.modele.unusedWords, 'modele');
     chartHolder.replaceChildren(weeklyChart(stats.weeks, lang()));
     weekRows.replaceChildren(...stats.weeks.map((week) => h('tr', {},
       h('th', { scope: 'row' }, formatDate(`${week.startDay}T12:00:00`, lang())), h('td', {}, formatNumber(week.count, lang())))));
