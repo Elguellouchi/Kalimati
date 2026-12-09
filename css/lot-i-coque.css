@@ -806,9 +806,9 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
 }
 
 /* « Options adultes » : une ligne discrète, pas un gros bouton. */
-.talk > .talk-adult { margin: 8px 2px 6px; }
-.talk > .talk-adult > summary,
-.talk > .talk-adult:not([open]) > summary {
+.talk > .board-scroll > .talk-adult { margin: 8px 2px 6px; }
+.talk > .board-scroll > .talk-adult > summary,
+.talk > .board-scroll > .talk-adult:not([open]) > summary {
   min-height: 44px;
   padding: 4px 2px;
   display: flex;
@@ -818,7 +818,7 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   font-weight: 600;
   list-style: none;
 }
-.talk > .talk-adult > summary::-webkit-details-marker { display: none; }
+.talk > .board-scroll > .talk-adult > summary::-webkit-details-marker { display: none; }
 
 /* ---------- E14 : feuille « Mode adulte » pendant l’appui long ---------- */
 /* La feuille couvre l’écran d’un voile doux, mais ne prend aucun toucher :

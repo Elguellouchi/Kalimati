@@ -449,15 +449,20 @@ export function createViews(app) { installerMissingVisual();
         hidden ? h('span', { class: 'talk-status talk-status--warn' }, `⚠ ${formatNumber(hidden, state.lang)} masqué${hidden > 1 ? 's' : ''}`) : null,
         voiceless ? h('span', { class: 'talk-status talk-status--soft' }, `🎙️ ${formatNumber(voiceless, state.lang)} sans voix`) : null);
     })() : null;
-    const view = h('div', { class: `talk${state.modeling ? ' modeling' : ''}${noPhrase ? '' : ' has-phrase'}${rail ? ' has-rail' : ''}` },
-      // Maquette E02 : les suggestions se lisent sous la grille, pas avant. L’ordre DOM compte
-      // aussi pour la navigation au clavier : Tab depuis les familles tombe sur la première carte.
-      talkHead, phrasePanel, fallbackNoticeElement(), friend, starterRow, placeView || tabs, boardHead, grammarBar, grid, suggest,
+    // Lot K (K1) : la grille, les suggestions et « Options adultes » vivent dans UNE seule zone
+    // qui défile. Sur téléphone, cette zone prend la hauteur restante : la grille garde ainsi
+    // toujours ses trois rangées, même après « Je veux ». Ailleurs, la zone reste transparente.
+    const board = h('div', { class: 'board-scroll' },
+      grid, suggest,
       // Filtre famille vide : un simple mot, jamais une alerte rouge.
       noGrammarCards ? h('p', { class: 'note talk-gram-empty' }, 'Aucun mot de cette famille sur ce téléphone.') : null,
       // Maquette X03 : base lente → cartes de départ utilisables, message ambre, jamais rouge.
       isFallbackMode() ? h('p', { class: 'note fallback-note' }, FALLBACK_NOTE_TEXT) : null,
       statusRow, adultTools, rail);
+    const view = h('div', { class: `talk${state.modeling ? ' modeling' : ''}${noPhrase ? '' : ' has-phrase'}${rail ? ' has-rail' : ''}` },
+      // Maquette E02 : les suggestions se lisent sous la grille, pas avant. L’ordre DOM compte
+      // aussi pour la navigation au clavier : Tab depuis les familles tombe sur la première carte.
+      talkHead, phrasePanel, fallbackNoticeElement(), friend, starterRow, placeView || tabs, boardHead, grammarBar, board);
     // Lot 1, L1-06 : les voix des cartes visibles partent en pré-chargement, jamais pendant le rendu.
     // Les mp3 livrés n'existent qu'en français et en darija ; les autres langues passent par la voix du téléphone.
     const visibleCards = [...starterCards, ...quickCards, ...(placeView ? [] : boardCards.filter(visibleFor))];

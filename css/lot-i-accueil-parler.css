@@ -553,7 +553,7 @@ body .screen.home .app-version {
 .talk > .talk-board-head { display: none; }
 
 /* Le cadre épais autour de la grille disparaît : les cartes respirent sur le fond papier. */
-.talk > .grid {
+.talk > .board-scroll > .grid {
   margin: 0;
   padding: 2px 12px 12px;
   border-radius: 0;
@@ -561,16 +561,16 @@ body .screen.home .app-version {
   box-shadow: none;
 }
 
-:root[data-theme="doux"] .talk > .grid { box-shadow: none !important; }
+:root[data-theme="doux"] .talk > .board-scroll > .grid { box-shadow: none !important; }
 
-.talk > .grid .card {
+.talk > .board-scroll > .grid .card {
   border-width: 1.5px;
   border-color: var(--line);
   border-radius: 18px;
   box-shadow: var(--shadow-1);
 }
 
-.talk > .grid .card::before {
+.talk > .board-scroll > .grid .card::before {
   height: 2px;
   background: var(--cat-soft, var(--cat));
   opacity: .9;
@@ -582,7 +582,7 @@ body .screen.home .app-version {
   line-height: 1.2;
 }
 
-.talk > .grid .card .twin-label {
+.talk > .board-scroll > .grid .card .twin-label {
   background: transparent;
   padding: 0;
   margin-top: 1px;
@@ -597,12 +597,12 @@ body .screen.home .app-version {
   /* Le nom complet est nécessaire : style.css remet la rangée en grille quand une phrase existe. */
   .talk > .talk-start,
   .talk.has-phrase > .talk-start { display: none; }
-  .talk > .grid .card {
+  .talk > .board-scroll > .grid .card {
     padding: 6px 4px 4px;
     border-width: 1.5px;
   }
-  .talk > .grid .card .label { font-size: 15px; font-weight: 800; padding-top: 2px; }
-  .talk > .grid .card > .visual { --vs: clamp(34px, 12vw, 52px); }
+  .talk > .board-scroll > .grid .card .label { font-size: 15px; font-weight: 800; padding-top: 2px; }
+  .talk > .board-scroll > .grid .card > .visual { --vs: clamp(34px, 12vw, 52px); }
 }
 
 /* ---------- E03 : la phrase en cours, en grand sous le titre ---------- */
@@ -623,14 +623,14 @@ body .screen.home .app-version {
 
 /* E04 : en mode adulte, les cartes restent propres comme la maquette. Le cadre
    pointillé (repère « carte modifiable ») ne s’affiche qu’au survol ou au clavier. */
-body.parent .talk > .grid .card:not(.add),
+body.parent .talk > .board-scroll > .grid .card:not(.add),
 body.parent .talk > .core .card { outline: 0; }
 /* L7-04 : « Je montre ce mot » éclaire la carte même en mode adulte.
    Sans cette ligne, le contour des cartes adultes (juste au-dessus) efface le repère. */
 body.parent .talk > .core .card.wow-lit,
-body.parent .talk > .grid .card.wow-lit { outline: 3px solid var(--gram, #8A8175); outline-offset: -3px; }
-body.parent .talk > .grid .card:not(.add):hover,
-body.parent .talk > .grid .card:not(.add):focus-visible {
+body.parent .talk > .board-scroll > .grid .card.wow-lit { outline: 3px solid var(--gram, #8A8175); outline-offset: -3px; }
+body.parent .talk > .board-scroll > .grid .card:not(.add):hover,
+body.parent .talk > .board-scroll > .grid .card:not(.add):focus-visible {
   outline: 3px dashed var(--brand);
   outline-offset: -9px;
 }
@@ -669,7 +669,7 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
 .talk-accord-chip { flex: none; border-radius: 999px; background: var(--info-fill); color: var(--info-ink); font-size: 12px; font-weight: 800; padding: 4px 10px; }
 
 /* SUGGESTIONS (E03) : trois pastilles lisibles sous la phrase, pas une rangée de mini-cartes. */
-.talk > .suggest-row:not([hidden]) {
+.talk > .board-scroll > .suggest-row:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -684,7 +684,7 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
 
 /* E03 : le titre SUGGESTIONS sur sa propre ligne, comme la maquette. La pastille 💡
    de la rangée est décorative : la phrase « Suggestions » suffit. */
-.talk > .suggest-row:not([hidden])::before {
+.talk > .board-scroll > .suggest-row:not([hidden])::before {
   content: "SUGGESTIONS";
   flex-basis: 100%;
   font-family: var(--font-clinic);
@@ -694,10 +694,10 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
   color: var(--muted);
 }
 /* X09 : en arabe et en darija (lettres arabes), le titre passe aussi en arabe. */
-:root[dir="rtl"] .talk > .suggest-row:not([hidden])::before { content: "اقتراحات"; }
-.talk > .suggest-row > .suggest-label { display: none; }
+:root[dir="rtl"] .talk > .board-scroll > .suggest-row:not([hidden])::before { content: "اقتراحات"; }
+.talk > .board-scroll > .suggest-row > .suggest-label { display: none; }
 
-.talk > .suggest-row .suggest-label {
+.talk > .board-scroll > .suggest-row .suggest-label {
   font-family: var(--font-clinic);
   font-size: 12.5px;
   font-weight: 800;
@@ -705,7 +705,7 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
   color: var(--muted);
 }
 
-.talk > .suggest-row button.card.small {
+.talk > .board-scroll > .suggest-row button.card.small {
   width: auto;
   min-width: 0;
   height: 38px;
@@ -721,12 +721,12 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
 
 /* E03 : la première proposition est la plus probable. Teinte douce (pas d'aplat saturé),
    et texte vert foncé pour rester lisible même en thème Doux sombre. */
-.talk > .suggest-row button.card.small:first-of-type { background: var(--brand-soft); border-color: var(--brand); }
-.talk > .suggest-row button.card.small:first-of-type .label { color: var(--brand-dark); }
+.talk > .board-scroll > .suggest-row button.card.small:first-of-type { background: var(--brand-soft); border-color: var(--brand); }
+.talk > .board-scroll > .suggest-row button.card.small:first-of-type .label { color: var(--brand-dark); }
 
-.talk > .suggest-row button.card.small::before { display: none; }
-.talk > .suggest-row button.card.small > .visual { display: none; }
-.talk > .suggest-row button.card.small .label {
+.talk > .board-scroll > .suggest-row button.card.small::before { display: none; }
+.talk > .board-scroll > .suggest-row button.card.small > .visual { display: none; }
+.talk > .board-scroll > .suggest-row button.card.small .label {
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -735,7 +735,7 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
 
 @media (max-width: 600px) {
   /* style.css masquait la rangée sur téléphone : la maquette E03 la montre. */
-  .talk > .suggest-row:not([hidden]) { display: flex !important; }
+  .talk > .board-scroll > .suggest-row:not([hidden]) { display: flex !important; }
 }
 
 
@@ -786,3 +786,39 @@ body.parent .talk > .grid .card:not(.add):focus-visible {
 }
 .talk-gram-count { font-weight: 700; opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .talk-gram { transition: none; } }
+
+/* ==========================================================================
+   Lot K (K1) — sur téléphone, la grille passe d'abord
+   La phrase reste dans la barre du haut. Le grand cadre « TA PHRASE », la bande
+   de routine et le sous-titre ne prennent plus la place des images.
+   ========================================================================== */
+@media (max-width: 600px) {
+  /* La phrase est déjà dans la barre du haut : ce cadre ne pousse plus la grille. */
+  body:not(.parent) .view:has(> .talk:not(.modeling)) .talk-phrase { display: none !important; }
+
+  /* Titre et sous-titre : une ligne chacun au plus. */
+  .talk-head { padding: 2px 12px 0; align-items: center; }
+  .talk-title { font-size: 22px; line-height: 1.1; }
+  .talk-sub {
+    margin-top: 0; font-size: 13.5px; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  /* Dès qu'un mot est posé, le sous-titre s'efface : la grille gagne une rangée. */
+  .talk.has-phrase .talk-sub { display: none; }
+
+  /* Coach « Hier / Maintenant / Après » : une seule pastille, sur la ligne des onglets. */
+  .talk > .talk-cats > .coach-inline {
+    flex: none; align-self: center; display: inline-flex; align-items: center;
+    height: 36px; max-width: 62vw; margin-inline-start: 2px; padding: 0 12px;
+    border: 1.5px solid var(--line); border-radius: 999px; background: var(--brand-soft);
+    overflow: hidden; white-space: nowrap;
+  }
+  .talk > .talk-cats > .coach-inline .coach-sentence {
+    display: inline-flex; flex-direction: row; gap: 0; min-height: 0;
+    padding: 0; border: 0; background: transparent;
+  }
+  .talk > .talk-cats > .coach-inline .coach-sentence strong {
+    font-size: 12.5px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis;
+  }
+  .talk > .talk-cats > .coach-inline .coach-sentence small { display: none; }
+}

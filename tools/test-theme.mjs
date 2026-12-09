@@ -121,7 +121,9 @@ check(read('modules/utterance-journal.js').includes('readThemeHistory()'), 'l’
 check(read('modules/lexique-view.js').includes("'--cat-soft': category.colorSoft") && /\.lexique-cat-label\s*\{[^}]*display:\s*inline-flex/s.test(css) && /\.lexique-cat-dot\s*\{[^}]*background:\s*var\(--cat/s.test(css), 'le Lexique montre un repère de catégorie Doux discret');
 check(/\.aac-print-card\s*\{[^}]*border:\s*3px solid var\(--gram/s.test(css), 'l’impression conserve la bordure grammaticale vive sans style inline');
 check(/\.aac-print-cat h3\s*\{[^}]*color:\s*var\(--cat/s.test(css.slice(0, v55Start)), 'l’impression conserve le titre de catégorie vive');
-check(/\.talk > \.grid\s*\{[^}]*box-shadow:\s*inset 0 0 0 3px var\(--cat-soft/s.test(v55), 'la grille mobile Doux utilise le bord de catégorie adouci');
+// Lot K (K1) : la grille vit désormais dans `.board-scroll` pour laisser défiler les suggestions.
+// Même contrôle, nouveau chemin.
+check(/\.talk > \.board-scroll > \.grid\s*\{[^}]*box-shadow:\s*inset 0 0 0 3px var\(--cat-soft/s.test(v55), 'la grille mobile Doux utilise le bord de catégorie adouci');
 const v25 = css.slice(css.indexOf('v10.25 — Thèmes'));
 check(v25.length > 100, 'Bloc CSS v10.25 présent');
 check(/:root\[data-theme="contraste"\]/.test(v25), 'Thème noir et blanc présent');

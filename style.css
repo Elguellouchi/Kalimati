@@ -2693,7 +2693,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="doux"] .card::before { background: var(--cat-soft, transparent); }
 :root[data-theme="doux"] .card :is(.label, .card-label, .word) { color: var(--text); }
 :root[data-theme="doux"] .grid { --cat-board: var(--cat-soft, #C9B273); }
-:root[data-theme="doux"] .talk > .grid { box-shadow: inset 0 0 0 3px var(--cat-soft, var(--line)); }
+:root[data-theme="doux"] .talk > .board-scroll > .grid { box-shadow: inset 0 0 0 3px var(--cat-soft, var(--line)); }
 :root[data-theme="doux"] :is(.talk-start .card.starter, .aac-print-card, .keyring-card, .keyring-badge) { background: var(--surface) !important; border-color: var(--gram-soft, #8A8175); box-shadow: none; }
 :root[data-theme="doux"] .aac-print-cat h3 { color: var(--text) !important; border-bottom-color: var(--cat-soft, var(--line)) !important; }
 :root[data-theme="doux"] .keyring-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3mm; border-radius: 4mm 4mm 0 0; background: var(--cat-soft, #8A8175); }
@@ -3001,7 +3001,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   body:not(.parent) .view:has(> .talk:not(.modeling)) { overflow: hidden; display: flex; flex-direction: column; }
   .view > .talk { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 4px 0 0; }
   .view > .talk > * { flex: 0 0 auto; }
-  .talk > .friend-banner, .talk > .talk-rail, .talk > .talk-quick, .talk > .talk-board-head { display: none !important; }
+  .talk > .friend-banner, .talk > .board-scroll > .talk-rail, .talk > .talk-quick, .talk > .talk-board-head { display: none !important; }
   /* Mots de base : six cartes sur une ligne, même après « Je veux ». */
   .talk > .talk-start, .talk.has-phrase > .talk-start {
     display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 0 8px 6px;
@@ -3020,19 +3020,25 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   .talk > .talk-cats .talk-cat-emoji { font-size: 20px; }
   .talk > .talk-cats .talk-cat-name { font-size: 10.5px; }
   .talk > .talk-cats .talk-cat.active { transform: none; }
-  /* La grille des choix prend toute la place restante et défile seule : les choix restent visibles. */
-  .talk > .grid {
-    flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  /* Lot K (K1) : une seule zone défile — la grille, puis les suggestions et « Options adultes ».
+     Elle prend la hauteur restante : la grille garde ainsi trois rangées complètes, même
+     après « Je veux ». Aucune hauteur fixe : tout suit la taille réelle de l'écran. */
+  .view > .talk > .board-scroll {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; display: block; padding: 0; margin: 0;
+  }
+  .talk > .board-scroll > .grid {
+    flex: none; overflow: visible;
     gap: 8px; padding: 6px 8px 10px; margin: 0 6px; border-radius: 14px;
     background: var(--surface); box-shadow: inset 0 0 0 3px var(--cat-board, var(--line));
   }
-  .talk > .grid .card { aspect-ratio: 1 / 1.06; padding: 5px 3px 3px; border-width: 4px; }
-  .talk > .grid .card > .visual { --vs: clamp(30px, 9.5vw, 48px); }
-  .talk > .grid .card .label { font-size: 13px; }
-  /* v10.31 : la rangée 💡 des mots proposés poussait la grille hors de l'écran après « Je veux » (vidéo d'Aziz). Sur téléphone, les mêmes mots sont déjà dans la grille : on la retire. */
-  .talk > .suggest-row { display: none !important; }
-  .talk > .talk-adult { margin: 4px 8px 4px; }
-  .talk > .talk-adult:not([open]) > summary { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+  .talk > .board-scroll > .grid .card { aspect-ratio: 1 / 1.06; padding: 5px 3px 3px; border-width: 4px; }
+  .talk > .board-scroll > .grid .card > .visual { --vs: clamp(30px, 9.5vw, 48px); }
+  .talk > .board-scroll > .grid .card .label { font-size: 13px; }
+  /* Les suggestions ne sont plus une bande figée : elles se lisent sous la grille. */
+  .talk > .board-scroll > .suggest-row:not([hidden]) { margin: 8px 12px 4px; }
+  .talk > .board-scroll > .talk-adult { margin: 4px 8px 8px; }
+  .talk > .board-scroll > .talk-adult:not([open]) > summary { min-height: 32px; padding: 4px 10px; font-size: 12px; }
   /* Phrase en haut plus basse : une ligne de cartes, ▶ à côté. */
   :root .top #strip-cards { min-height: 58px; }
   :root .top .strip-cards .card.small { width: 50px; height: 54px; padding: 2px; }
@@ -3114,7 +3120,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .place-head .place-btn { flex: 0 0 auto; min-width: 48px; min-height: 44px; padding: 0 10px; font-size: 20px; }
 
 /* v10.34 — Scènes sur vraie photo et grandes scènes à explorer. */
-.talk > .grid.scene-host, .grid.scene-host { display: flex; align-items: center; justify-content: center; padding: 6px; }
+.talk > .board-scroll > .grid.scene-host, .grid.scene-host { display: flex; align-items: center; justify-content: center; padding: 6px; }
 .scene-photo { position: relative; width: 100%; max-width: 100%; border-radius: 12px; overflow: hidden; background: var(--surface); }
 .scene-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
 .scene-photo.editor { aspect-ratio: 4 / 3; height: auto; margin: 6px 0; }

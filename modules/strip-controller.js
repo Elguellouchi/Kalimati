@@ -206,7 +206,7 @@ export function createStripController(app) {
 
   // v10.19 : barre « Quand ? » repensée : trois grands moments et la phrase naturelle
   // qu'on peut écouter d'un toucher. Elle reste figée sous la bande de phrase.
-  function coachBar() {
+  function coachBar({ compact = false } = {}) {
     const inflected = stripInflection();
     if (!inflected) return null;
     const amzLang = stripAmazighLang();
@@ -238,6 +238,13 @@ export function createStripController(app) {
       if (!said) await sayCards(state.strip, { onStep: (i) => { state.playing = i; renderStrip(); } });
     };
     const tenses = COACH_TENSES[lang] || COACH_TENSES.fr;
+    // Lot K (K1) : sur téléphone, la bande de routine ne prend plus de hauteur.
+    // Il reste une seule pastille « ⏰ Maintenant : … », sur la ligne des onglets.
+    if (compact) {
+      return h('div', { class: 'coach coach-inline' },
+        h('button', { type: 'button', class: 'coach-sentence', title: 'Écouter la phrase', onclick: speakCoach },
+          h('strong', {}, `⏰ ${main}`)));
+    }
     return h('div', { class: 'coach' },
       h('div', { class: 'coach-row' },
         h('span', { class: 'coach-icon', 'aria-hidden': 'true', title: 'Quand ?' }, '⏰'),
@@ -258,8 +265,20 @@ export function createStripController(app) {
   function renderMorphSlot() {
     const slot = document.getElementById('morph-slot');
     if (!slot) return;
+    // Lot K (K1) : une nouvelle vue Parler remplace la précédente ; on retire l'ancienne pastille.
+    document.querySelectorAll('.talk-cats > .coach-inline').forEach((el) => el.remove());
     const show = morphLangOk(state.strip) && ['talk', 'home'].includes(state.space) && !state.modeling && showsCoach(state.talkMode);
-    const bar = show ? coachBar() : null;
+    const phoneTalk = state.space === 'talk' && !state.parent
+      && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      && window.matchMedia('(max-width: 600px)').matches;
+    const bar = show ? coachBar({ compact: phoneTalk }) : null;
+    const cats = phoneTalk && bar ? document.querySelector('.talk-cats') : null;
+    if (cats) {
+      cats.append(bar);
+      slot.replaceChildren();
+      slot.hidden = true;
+      return;
+    }
     slot.replaceChildren(...(bar ? [bar] : []));
     slot.hidden = !bar;
   }
@@ -277,9 +296,9 @@ export function createStripController(app) {
     row.replaceChildren(...next.map((card) => tappableCard(card, { small: true })));
     row.hidden = !next.length;
     // v10.37 (mode Aide / Coach) : les cartes probables brillent dans la grille, sans prendre de place.
-    document.querySelectorAll('.talk > .grid .card.hint-glow').forEach((el) => el.classList.remove('hint-glow', 'hint-first'));
+    document.querySelectorAll('.talk .grid .card.hint-glow').forEach((el) => el.classList.remove('hint-glow', 'hint-first'));
     if (state.strip.length) {
-      next.forEach((card, i) => document.querySelectorAll(`.talk > .grid .card[data-card-id="${CSS.escape(card.id)}"]`).forEach((el) => {
+      next.forEach((card, i) => document.querySelectorAll(`.talk .grid .card[data-card-id="${CSS.escape(card.id)}"]`).forEach((el) => {
         el.classList.add('hint-glow');
         if (i === 0 && showsCoach(state.talkMode)) el.classList.add('hint-first');
       }));

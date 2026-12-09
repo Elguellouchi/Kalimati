@@ -35,6 +35,15 @@ export default defineConfig({
       name: 'chromium-sans-caches',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      // Lot K (K0) : le vrai espace utile de l'iPhone d'Aziz, barres de Safari visibles.
+      // WebKit + tactile, mais 390 × 664 au lieu des 844 px simulés : les écrans doivent
+      // tenir dans la main, pas seulement dans la fenêtre de test.
+      name: 'iphone-13-safari-reel',
+      testIgnore: ['**/lot4-migration.spec.mjs', '**/lot5-migration.spec.mjs'],
+      use: { ...devices['iPhone 13'], browserName: 'webkit', viewport: { width: 390, height: 664 } },
+      grepInvert: /latence/,
+    },
   ],
   webServer: {
     command: 'node tools/serve.mjs --artifact',
