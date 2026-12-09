@@ -26,7 +26,7 @@ import { loadAmazighVoices, amazighVoiceFor, autoInstallAmazighVoicePack, amazig
 import { MOTOR_STAGES, applyProgressiveStage } from './modules/core-vocabulary-plan.js';
 import { loadAacPlus, learnTap, suggestionsFor, touchSettingsBox, scanSpeed, clearConfirmNeeded, echoPracticeEnabled } from './modules/aac-plus.js';
 // v10.23 (Sprint 1) : un seul moteur tactile pour toute l'application (Sprint 1).
-import { bindTap, tapFeedback, resetTapMemory } from './modules/tap-engine.js';
+import { bindTap, tapFeedback, resetTapMemory } from './modules/tap-engine.js'; import { createEarlyVoice } from './modules/voice-early.js';
 // v10.23 (pépite 1) : deux langues simultanées sur la même grille, sans déplacer une seule carte.
 import { twinOf, twinSwap, saveTwin, loadTwin, suggestPartner, normalizeTwin, TWIN_SETTING_KEY } from './modules/twin-language.js';
 import { buildIndex, matchPictos, extraConcepts } from './modules/text-to-picto.js';
@@ -218,14 +218,13 @@ function journalPage() {
 // v10.23 (Sprint 1) : appui trop court, doigt qui glisse, double toucher — tout est décidé une seule fois,
 // dans modules/tap-engine.js, pour la grille, la barre de mots rapides et les suggestions.
 // Mode « Je montre » : l'adulte montre les mots sans remplir la phrase de l'enfant.
+const earlyVoice = createEarlyVoice({ sayCard: (card) => sayCard(card, state.lang), stopSpeaking, tapFeedback, passesFilter: (card) => cardPassesReviewFilter(card, { onlyReviewed: state.onlyReviewed }), isParent: () => state.parent });
 function onCardTap(card, element) {
   // v10.15 : pendant « Explorer 30 s », le parent touche une carte pour la faire parler (pas d'éditeur).
   // L1-07 : en mode secours, la base ne répond pas : on parle la carte sans ouvrir l'éditeur (lecture seule).
   if (state.parent) { if (exploreActive() || isFallbackMode()) { stopSpeaking(); sayCard(card, state.lang); return; } editCard(card); return; }
   if (!cardPassesReviewFilter(card, { onlyReviewed: state.onlyReviewed })) return;
-  tapFeedback(element);
-  stopSpeaking();
-  sayCard(card, state.lang);
+  earlyVoice.confirm(element, () => { tapFeedback(element); stopSpeaking(); sayCard(card, state.lang); });
   const journalCard = isFallbackMode() ? null : stableJournalCard(card);
   if (journalCard) recordUtterance({ cards: [journalCard], source: state.modeling ? 'modele' : 'enfant', mode: 'carte', lang: state.lang, page: journalPage() });
   if (state.modeling) {
@@ -248,6 +247,7 @@ const tappableCard = (card, options = {}) => {
   return bindTap(el, () => onCardTap(card, el), {
     key: card && card.id != null ? card.id : el,
     skip: () => state.parent,
+    onPress: () => earlyVoice.start(card, el), onCancel: () => earlyVoice.cancel(el),
     onRejected: () => recordRejectedTap({ cardId: card?.id, space: state.space }),
   });
 };

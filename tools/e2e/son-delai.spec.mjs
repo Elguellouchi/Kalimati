@@ -57,9 +57,19 @@ async function tapAndMeasure(page, cards, index, holdMs = 120) {
 }
 
 async function measureCategory(page, category, count = 10, holdMs = 120) {
+  const firstCard = page.locator('main .grid button.card[data-card-id]').filter({ visible: true }).first();
   if (category) {
-    await page.locator(`.talk-cat[data-cat="${category}"]`).click();
-    await expect(page.locator('main .grid button.card[data-card-id]').filter({ visible: true }).first()).toBeVisible();
+    const pill = page.locator(`.talk-cat[data-cat="${category}"]`);
+    // Lot K (K4) : ne pas recliquer une catégorie déjà ouverte. Un second clic relance le
+    // rendu et la grille précédente reste visible un instant : on mesurerait une carte périmée.
+    const active = await pill.evaluate((el) => el.classList.contains('active'));
+    if (!active) {
+      const beforeId = await firstCard.getAttribute('data-card-id');
+      await pill.click();
+      // On attend que la grille affiche vraiment les cartes de la nouvelle catégorie.
+      await expect.poll(() => firstCard.getAttribute('data-card-id'), { timeout: 5000 }).not.toBe(beforeId);
+    }
+    await expect(firstCard).toBeVisible();
   }
   const cards = page.locator('main .grid button.card[data-card-id]').filter({ visible: true });
   const delays = [];

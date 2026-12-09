@@ -10,6 +10,7 @@ import { logDiagnostic, LOG_TYPES } from './modules/error-log.js';
 import { markAudioStart, recordAudioPlaying } from './modules/startup-timing.js';
 import { isTeamMode } from './modules/network-policy.js';
 import { fetchWithTimeout } from './modules/net-fetch.js';
+import { takeVoice } from './modules/voice-ready.js';
 
 const RATE = 0.85;
 // Sur Android (Chrome), une phrase lancée juste après cancel() est perdue : on attend un court instant.
@@ -202,7 +203,13 @@ async function playUrl(url, cardId = null) {
 
 function playUrlDirect(url, cardId = null) {
   return new Promise((resolve) => {
-    const audio = new Audio(url);
+    // K4 : le lecteur ouvert d'avance part sans attendre l'initialisation du décodeur.
+    const kept = takeVoice(url);
+    const audio = kept || new Audio(url);
+    if (kept) {
+      audio.muted = false;
+      try { audio.playbackRate = 1; } catch { /* vitesse par défaut */ }
+    }
     currentAudio = audio;
     let started = false;
     const done = (ok) => { if (currentAudio === audio) currentAudio = null; resolve(ok); };

@@ -42,12 +42,22 @@ export function tapFeedback(el, ms = TAP_COOLDOWN_MS) {
 
 // Le même garde-fou branché sur n'importe quel élément : une carte, une vignette, un bouton de jeu.
 // skip : fonction qui, quand elle répond vrai, laisse passer le toucher sans filtre (mode adulte).
-export function bindTap(el, onPick, { key = null, debounceMs = TAP_COOLDOWN_MS, onRejected = null, skip = null } = {}) {
+// Lot K (K4) : onPress part au pointerdown (le son ne doit pas attendre le relâchement du doigt) ;
+// onCancel part si le doigt glisse de plus de TREMOR_PX (l'enfant change de carte).
+export function bindTap(el, onPick, { key = null, debounceMs = TAP_COOLDOWN_MS, onRejected = null, skip = null, onPress = null, onCancel = null } = {}) {
   const press = trackPress(el);
+  el.addEventListener('pointerdown', (event) => {
+    if (typeof event.button === 'number' && event.button > 0) return;
+    if (typeof onPress === 'function') onPress();
+  });
+  el.addEventListener('pointermove', () => {
+    if (typeof onCancel === 'function' && (el._movedPx || 0) > TREMOR_PX) onCancel();
+  });
   el.addEventListener('click', () => {
     const pressMs = press();
     if (typeof skip === 'function' && skip()) return onPick(pressMs);
     if (acceptTap({ key: key ?? el.dataset.cardId ?? el, pressMs, movedPx: el._movedPx || 0, debounceMs })) return onPick(pressMs);
+    if (typeof onCancel === 'function') onCancel();
     if (typeof onRejected === 'function') onRejected();
   });
   return el;
