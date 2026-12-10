@@ -7,12 +7,16 @@ import { HOME_TILE_TALK } from './support.mjs';
 
 const PROFILES = ['iphone-13-safari-reel', 'pixel-5-chromium'];
 
-// Instrumente la page : date du pointerdown et date du premier `playing` d'un média.
+// Instrumente la page : date du pointerdown et date du vrai début du son, par les deux chemins.
+// Lot K ter : soit l'événement `playing` d'un HTMLMediaElement, soit l'appel à
+// AudioBufferSourceNode.start (Web Audio). L'heure de départ ajoute la latence du contexte
+// (baseLatency + outputLatency) quand le navigateur la donne.
 function instrument() {
   if (window.__tapInstrumented) return;
   window.__tapInstrumented = true;
   window.__press = { at: 0, card: null };
   window.__audioStart = 0;
+  window.__bufferStarts = 0;
   document.addEventListener('pointerdown', (event) => {
     const card = event.target.closest?.('button.card[data-card-id]');
     if (!card) return;
@@ -27,6 +31,22 @@ function instrument() {
     }, { once: true });
     return nativePlay.apply(media, args);
   };
+  if (typeof AudioBufferSourceNode !== 'undefined' && AudioBufferSourceNode.prototype) {
+    const nativeStart = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function start(...args) {
+      if (window.__press.at && !window.__audioStart) {
+        const ctx = this.context;
+        let latency = 0;
+        if (ctx) {
+          if (Number.isFinite(ctx.baseLatency)) latency += ctx.baseLatency * 1000;
+          if (Number.isFinite(ctx.outputLatency)) latency += ctx.outputLatency * 1000;
+        }
+        window.__audioStart = performance.now() + latency;
+      }
+      window.__bufferStarts += 1;
+      return nativeStart.apply(this, args);
+    };
+  }
   // K4 : les lecteurs préparés par `voice-ready.js` ne sont pas dans le DOM. On garde une
   // trace de leur état pour attendre qu'un mp3 soit vraiment chargé avant de mesurer.
   window.__audios = [];
@@ -132,6 +152,32 @@ async function measureFreshCategory(page, category, count = 5, holdMs = 80) {
   return delays;
 }
 
+// Lot K ter : la première carte visible a-t-elle un mp3 livré, et ce mp3 est-il décodé en
+// mémoire ? Le contrôle ne s'applique que si le navigateur expose Web Audio (sinon on reste
+// sur HTMLMediaElement, ce qui est le comportement voulu sur un Safari iOS sans AudioSession).
+async function firstCardVoice(page) {
+  return page.evaluate(async () => {
+    const supported = typeof AudioBufferSourceNode !== 'undefined'
+      && (typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined');
+    if (!supported) return { supported: false, url: null };
+    const first = document.querySelector('main .grid button.card[data-card-id]');
+    if (!first) return { supported: true, url: null };
+    const db = await import('/db.js');
+    const { defaultVoiceUrl } = await import('/speech.js');
+    const { bufferReady } = await import('/modules/voice-audio.js');
+    const card = await db.getCard(first.dataset.cardId);
+    const url = defaultVoiceUrl(card, 'fr');
+    return { supported: true, url, ready: Boolean(url && bufferReady(url)) };
+  });
+}
+
+async function waitForBuffer(page, url) {
+  await expect.poll(() => page.evaluate(async (target) => {
+    const { bufferReady } = await import('/modules/voice-audio.js');
+    return bufferReady(target);
+  }, url), { timeout: 20_000 }).toBe(true);
+}
+
 test.describe('Lot K — délai du son', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     test.skip(!PROFILES.includes(testInfo.project.name), 'mesure sur iPhone réel et Chromium Android');
@@ -143,6 +189,13 @@ test.describe('Lot K — délai du son', () => {
     const firstBase = await measureCategory(page, null, 6);
     const firstManger = await measureCategory(page, 'manger', 6);
     const first = [...firstBase, ...firstManger];
+    // Lot K ter : on vérifie d'abord que le mp3 de la carte répétée est bien décodé en mémoire.
+    // Ce contrôle n'a de sens que là où Web Audio existe ; sinon la mesure reste celle d'hier.
+    const voice = await firstCardVoice(page);
+    if (voice.supported && voice.url) {
+      await waitForBuffer(page, voice.url);
+    }
+    const startsBefore = await page.evaluate(() => window.__bufferStarts || 0);
     const repeatedCards = page.locator('main .grid button.card[data-card-id]').filter({ visible: true });
     const repeated = [];
     for (let i = 0; i < 10; i += 1) {
@@ -151,6 +204,12 @@ test.describe('Lot K — délai du son', () => {
     }
     console.log('K4 premier toucher (froid) :', JSON.stringify(first));
     console.log('K4 toucher répété :', JSON.stringify(repeated));
+    if (voice.supported && voice.url) {
+      const startsAfter = await page.evaluate(() => window.__bufferStarts || 0);
+      console.log('K ter départs Web Audio (toucher répété) :', startsAfter - startsBefore);
+      // Le tampon est prêt : les dix touchers doivent passer par AudioBufferSourceNode.start.
+      expect(startsAfter - startsBefore, 'quand le buffer est prêt, c’est Web Audio qui joue').toBe(10);
+    }
     expect(median(first), 'médiane au premier toucher d’une catégorie ouverte').toBeLessThan(300);
     expect(median(repeated), 'médiane au toucher répété').toBeLessThan(150);
     expect(Math.max(...repeated), 'maximum au toucher répété').toBeLessThan(300);

@@ -136,7 +136,19 @@ export function createCardLoader(getCols) {
     // n'est posé qu'une fois les cartes réellement rangées. Si l'application est fermée avant la fin,
     // la prochaine ouverture resème au lieu de laisser une bibliothèque vide.
     const moved = placed.some((card, index) => card !== cards[index]);
-    if (dirty || moved) {
+    // Lot K bis (correction CI) : quand seules quelques cartes nouvelles reçoivent leur place,
+    // on enregistre ces cartes-là AVANT d'afficher l'accueil. Écrite en arrière-plan, la place
+    // arrivait parfois après l'ouverture, pendant que les voix se préparaient : une carte semblait
+    // alors changer sans action de l'adulte. Le premier rangement complet reste en arrière-plan.
+    if (moved && !dirty) {
+      const changed = placed.filter((card, index) => card !== cards[index]);
+      try {
+        await db.putCards(changed);
+        if (Object.keys(flags).length) await db.setSettings(flags);
+      } catch {
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'cards_save_failed', { module: 'app-boot.js:loadCards', sev: 'error' });
+      }
+    } else if (dirty || moved) {
       db.putCards(placed).then(async () => {
         if (seeded.seed) flags.seeded = true;
         if (Object.keys(flags).length) await db.setSettings(flags);

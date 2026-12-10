@@ -1,6 +1,8 @@
 // Photos, vidéos courtes, voix du parent, écoute du micro et petits sons doux.
 // Rien n'est envoyé sur internet : tout reste dans le téléphone.
 
+import { sharedAudioContext } from './modules/voice-audio.js';
+
 const MAX_PHOTO_SIDE = 640;
 const PHOTO_QUALITY = 0.85;
 const MAX_ANIMATED_BYTES = 3 * 1024 * 1024;
@@ -90,13 +92,19 @@ const VOICE_THRESHOLD = 0.12;
 
 export async function startListening({ onLevel, record = false } = {}) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const context = new AudioCtx();
-  // v10.38 : sur téléphone, le contexte peut naître « en pause » (créé après l'autorisation du micro) : on le réveille.
-  if (context.state === 'suspended') context.resume().catch(() => {});
+  // Lot K ter : même contexte audio que toute l'application. On ne le ferme jamais ici :
+  // d'autres voix peuvent jouer en même temps ; on débranche seulement l'analyseur.
+  const context = sharedAudioContext();
+  if (!context) {
+    stream.getTracks().forEach((track) => track.stop());
+    throw new Error('audio context indisponible');
+  }
+  // v10.38 : sur téléphone, le contexte peut naître « en pause » : on le réveille.
+  if (context.state === 'suspended') context.resume().catch(() => false);
   const analyser = context.createAnalyser();
   analyser.fftSize = 1024;
-  context.createMediaStreamSource(stream).connect(analyser);
+  const source = context.createMediaStreamSource(stream);
+  source.connect(analyser);
   const data = new Uint8Array(analyser.fftSize);
   let peak = 0;
   let voicedFrames = 0;
@@ -121,16 +129,23 @@ export async function startListening({ onLevel, record = false } = {}) {
     recorder.start();
   }
 
-  return () => new Promise((resolve) => {
-    cancelAnimationFrame(frame);
-    const finish = () => {
-      stream.getTracks().forEach((track) => track.stop());
-      context.close().catch(() => {});
-      const blob = chunks.length ? new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }) : null;
-      resolve({ blob, peak, voiced: voicedFrames >= 6 });
-    };
-    if (recorder && recorder.state !== 'inactive') { recorder.onstop = finish; recorder.stop(); } else finish();
-  });
+  let stopped = false;
+  return () => {
+    if (stopped) return Promise.resolve(null);
+    stopped = true;
+    return new Promise((resolve) => {
+      cancelAnimationFrame(frame);
+      const finish = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        // On ne ferme pas le contexte partagé : on débranche seulement le micro et l'analyseur.
+        source.disconnect();
+        analyser.disconnect();
+        const blob = chunks.length ? new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }) : null;
+        resolve({ blob, peak, voiced: voicedFrames >= 6 });
+      };
+      if (recorder && recorder.state !== 'inactive') { recorder.onstop = finish; recorder.stop(); } else finish();
+    });
+  };
 }
 
 // Petits sons doux (jamais de buzzer) : notes courtes, volume faible, attaque et fin progressives.
@@ -154,9 +169,9 @@ export function resetSoundPlayedCount() {
 }
 // === [FIN MODIF v10.9-lot-A] ===
 function soundContext() {
-  const AudioCtx = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
-  if (!AudioCtx) return null;
-  audioContext = audioContext || new AudioCtx();
+  // Lot K ter : un seul AudioContext pour toute l'application (voix, petits sons, tracé).
+  audioContext = sharedAudioContext();
+  if (!audioContext) return null;
   if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
   return audioContext;
 }

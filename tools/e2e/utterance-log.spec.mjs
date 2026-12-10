@@ -826,6 +826,15 @@ test('latence : 40 paires, médiane des écarts <= 20 ms', async ({ page }) => {
       events.push({ kind: 'media', at: performance.now() });
       return originalPlay.apply(this, args);
     };
+    // Lot K ter : quand le mp3 est déjà décodé, le son part par Web Audio sans passer par
+    // HTMLMediaElement. On date ce départ de la même façon, sans changer le seuil du test.
+    if (typeof AudioBufferSourceNode !== 'undefined' && AudioBufferSourceNode.prototype) {
+      const originalStart = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function start(...args) {
+        events.push({ kind: 'media', at: performance.now() });
+        return originalStart.apply(this, args);
+      };
+    }
     speechSynthesis.speak = (...args) => {
       events.push({ kind: 'speak', at: performance.now() });
       return originalSpeak(...args);
@@ -863,6 +872,9 @@ test('latence : 40 paires, médiane des écarts <= 20 ms', async ({ page }) => {
     });
     const id = i % 2 ? CARD_ONE : CARD_TWO;
     await journalCard(page, id).click();
+    // Lot K ter : le départ peut être joué par Web Audio, après une micro-tâche. On attend
+    // seulement que l'événement arrive ; l'heure mesurée reste celle du vrai départ.
+    await expect.poll(() => page.evaluate(() => window.__journalTiming.some((event) => event.kind === 'media')), { timeout: 2000 }).toBe(true);
     const inactive = await page.evaluate(() => {
       const events = window.__journalTiming;
       const click = events.find((event) => event.kind === 'click');
@@ -876,6 +888,7 @@ test('latence : 40 paires, médiane des écarts <= 20 ms', async ({ page }) => {
       window.__journalTiming.length = 0;
     });
     await journalCard(page, id).click();
+    await expect.poll(() => page.evaluate(() => window.__journalTiming.some((event) => event.kind === 'media')), { timeout: 2000 }).toBe(true);
     const active = await page.evaluate(() => {
       const events = window.__journalTiming;
       const click = events.find((event) => event.kind === 'click');

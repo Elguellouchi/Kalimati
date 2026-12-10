@@ -11,6 +11,7 @@ import { markAudioStart, recordAudioPlaying } from './modules/startup-timing.js'
 import { isTeamMode } from './modules/network-policy.js';
 import { fetchWithTimeout } from './modules/net-fetch.js';
 import { takeVoice } from './modules/voice-ready.js';
+import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer } from './modules/voice-audio.js';
 
 const RATE = 0.85;
 // Sur Android (Chrome), une phrase lancée juste après cancel() est perdue : on attend un court instant.
@@ -25,6 +26,8 @@ let currentUtterance = null;
 
 export function stopSpeaking() {
   queueToken += 1;
+  // Lot K ter : coupe aussi le son Web Audio, quel que soit le chemin qui l'a lancé.
+  stopVoiceBuffer();
   if (currentAudio) {
     currentAudio.pause();
     currentAudio = null;
@@ -38,8 +41,29 @@ export function stopSpeaking() {
 
 // onResult(ok, raison) : v10.7.2, pour dire sur l'Accueil pourquoi une carte amazighe est restée muette.
 // cardId (Lot 1, L1-05) : mesure du délai entre le toucher et le début du son.
+// Lot K ter : la voix enregistrée par le parent est décodée localement (depuis le Blob) et jouée
+// par Web Audio quand le téléphone le permet ; sinon on garde le lecteur HTMLAudioElement.
 export function playBlob(blob, { rate = 1, onResult = null, cardId = null } = {}) {
+  const buffered = playBlobBuffer(blob, {
+    rate,
+    beforeStart: () => markAudioStart(cardId),
+    afterStart: () => {
+      recordAudioPlaying(cardId);
+      if (onResult) onResult(true, '');
+    },
+  });
+  if (buffered) {
+    // Le décodage ou le démarrage Web Audio a échoué : on repasse au lecteur habituel,
+    // pour ne jamais rendre muette une voix qui jouait avant.
+    return buffered.then((ok) => (ok ? true : playBlobElement(blob, { rate, onResult, cardId })));
+  }
+  return playBlobElement(blob, { rate, onResult, cardId });
+}
+
+// Chemin historique : lecteur HTMLAudioElement (Chrome sans window.caches, iPhone sans AudioSession).
+function playBlobElement(blob, { rate = 1, onResult = null, cardId = null } = {}) {
   return new Promise((resolve) => {
+    stopVoiceBuffer();
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
     audio.playbackRate = rate;
@@ -197,12 +221,26 @@ async function playCachedUrlAsBlob(url, cardId = null) {
 
 // Joue un fichier son ; renvoie false s'il n'a pas pu être lu (pour passer à la voix du téléphone).
 async function playUrl(url, cardId = null) {
+  // Lot K ter : si le mp3 est déjà décodé, le son part au doigt (Web Audio).
+  const buffered = playVoiceBuffer(url, {
+    beforeStart: () => markAudioStart(cardId),
+    afterStart: () => recordAudioPlaying(cardId),
+  });
+  if (buffered) {
+    // Un échec de Web Audio repasse au lecteur habituel : jamais de carte muette.
+    return buffered.then((ok) => {
+      if (ok) return true;
+      return playUrlDirect(url, cardId).then((direct) => direct || playCachedUrlAsBlob(url, cardId));
+    });
+  }
   const ok = await playUrlDirect(url, cardId);
   return ok || playCachedUrlAsBlob(url, cardId);
 }
 
 function playUrlDirect(url, cardId = null) {
   return new Promise((resolve) => {
+    // Un nouveau toucher coupe le son précédent, même s'il venait de Web Audio.
+    stopVoiceBuffer();
     // K4 : le lecteur ouvert d'avance part sans attendre l'initialisation du décodeur.
     const kept = takeVoice(url);
     const audio = kept || new Audio(url);

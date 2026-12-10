@@ -10,6 +10,7 @@
 // Tests : tools/test-lot4-qualite.mjs (lecture de source).
 import { isCalmModeAudio } from '../media.js';
 import { speak } from '../speech.js';
+import { sharedAudioContext } from './voice-audio.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Sons à dire pour chaque lettre (le son de la lettre, pas son nom : « mmm », pas « èm »).
@@ -25,8 +26,8 @@ let ctx = null; let osc = null; let gain = null;
 export function humStart() {
   if (isCalmModeAudio()) return;
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    ctx = ctx || new AudioCtx();
+    ctx = ctx || sharedAudioContext();
+    if (!ctx) return;
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     humStop();
     osc = ctx.createOscillator(); gain = ctx.createGain();

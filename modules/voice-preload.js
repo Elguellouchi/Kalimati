@@ -14,6 +14,7 @@
 
 import { fetchWithTimeout } from './net-fetch.js';
 import { primeVoice } from './voice-ready.js';
+import { canUseVoiceBuffers, decodeVoiceBytes, pinVoiceBuffers, bufferPending } from './voice-audio.js';
 
 export const VOICE_PRELOAD_MAX = 40;
 // Lot K bis (KB2) : au repos, on prépare les mp3 du premier écran de chaque catégorie.
@@ -148,14 +149,22 @@ function remember(urls) {
   return fresh;
 }
 
+// Lot K ter : un tampon décodé peut avoir été libéré (borne mémoire) alors que l'adresse a
+// déjà été préchargée. On redemande alors les octets depuis la copie hors ligne pour le
+// reconstruire. Aucune requête réseau en plus : le Service Worker sert sa copie.
+function missingBuffers(urls) {
+  if (!canUseVoiceBuffers) return [];
+  return urls.filter((url) => !bufferPending(url));
+}
+
 // Prépare une liste : `primeMax` lecteurs au plus (la file en ouvre deux à la fois), le
 // reste seulement gardé hors ligne (`fetchUrls`). `idle` marque les lots du repos, qui ne
 // passent jamais devant un toucher.
 // Au repos, on garde d'abord les mp3 hors ligne, puis on ouvre les lecteurs depuis la copie
 // du téléphone : sur un réseau ralenti, ouvrir les lecteurs avant les fichiers les faisait
 // attendre le réseau (mesuré : une seconde par carte) et retardait toute la campagne.
-function warm(urls, { primeMax = Infinity, fetchUrls = [], idle = false } = {}) {
-  if (!urls.length) return;
+function warm(urls, { primeMax = Infinity, fetchUrls = [], idle = false, signal = null } = {}) {
+  if (!urls.length) return Promise.resolve();
   const primed = primeMax > 0 ? urls.slice(0, primeMax) : [];
   const generation = idleGeneration;
   let primedOnce = false;
@@ -175,24 +184,39 @@ function warm(urls, { primeMax = Infinity, fetchUrls = [], idle = false } = {}) 
   // La page visible ouvre tout de suite ses deux premiers lecteurs, sans attendre la frame.
   if (!idle) primeNow();
   // Asynchrone : le rendu de la grille ne l'attend jamais.
-  schedule(() => {
-    if (idle && generation !== idleGeneration) return;
-    const jobs = [];
-    fetchUrls.forEach((url) => {
-      try {
-        if (typeof fetch !== 'function') { preloaded.delete(url); return; }
-        jobs.push(fetchWithTimeout(url, { cache: 'force-cache' }, 20000)
-          .then((response) => { if (!response || response.ok === false) preloaded.delete(url); })
-          .catch(() => { preloaded.delete(url); }));
-      } catch {
-        preloaded.delete(url);
-      }
+  return new Promise((resolve) => {
+    schedule(() => {
+      if (idle && generation !== idleGeneration) { resolve(); return; }
+      const jobs = [];
+      fetchUrls.forEach((url) => {
+        try {
+          if (typeof fetch !== 'function') { preloaded.delete(url); return; }
+          jobs.push(fetchWithTimeout(url, { cache: 'force-cache', ...(signal ? { signal } : {}) }, 20000)
+            .then(async (response) => {
+              if (!response || response.ok === false) { preloaded.delete(url); return; }
+              // Lot K ter : la réponse déjà téléchargée sert aussi à préparer un tampon décodé.
+              // Aucune requête en plus : on relit seulement les octets reçus.
+              if (canUseVoiceBuffers && typeof response.arrayBuffer === 'function') {
+                try {
+                  const bytes = await response.arrayBuffer();
+                  decodeVoiceBytes(url, bytes, { front: !idle });
+                } catch {
+                  // Octets illisibles : le lecteur HTMLAudioElement reste disponible.
+                  return;
+                }
+              }
+            })
+            .catch(() => { preloaded.delete(url); }));
+        } catch {
+          preloaded.delete(url);
+        }
+      });
+      if (!idle || !jobs.length) { primeNow(); resolve(); return; }
+      // Filet de sécurité : même si un fichier est très lent, les lecteurs finissent par
+      // s'ouvrir (depuis ce qui est déjà gardé) plutôt que d'attendre indéfiniment.
+      setTimeout(primeNow, 2500);
+      Promise.allSettled(jobs).then(() => { primeNow(); resolve(); });
     });
-    if (!idle || !jobs.length) { primeNow(); return; }
-    // Filet de sécurité : même si un fichier est très lent, les lecteurs finissent par
-    // s'ouvrir (depuis ce qui est déjà gardé) plutôt que d'attendre indéfiniment.
-    setTimeout(primeNow, 2500);
-    Promise.allSettled(jobs).then(primeNow);
   });
 }
 
@@ -200,9 +224,25 @@ function warm(urls, { primeMax = Infinity, fetchUrls = [], idle = false } = {}) 
 // On retire les lots de repos encore en attente (les deux lecteurs déjà en cours finissent),
 // et on rend leurs adresses de nouveau programmables pour la campagne suivante.
 let idleGeneration = 0;
+// Lot K ter : les téléchargements de fond encore en cours sont annulés quand un doigt touche
+// une catégorie. Les deux catégories voisines n'ont pas de téléchargement séparé (leurs
+// lecteurs suffisent) : les annuler libère donc la file pour la catégorie touchée.
+let idleFetchAbort = null;
+function cancelIdleFetches() {
+  const previous = idleFetchAbort;
+  idleFetchAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  if (!previous) return;
+  try {
+    previous.abort();
+  } catch {
+    // Déjà annulé : rien à faire.
+    return;
+  }
+}
 export function cancelIdlePreload() {
   idleGeneration += 1;
   idleToken += 1;
+  cancelIdleFetches();
   for (let i = readyQueue.length - 1; i >= 0; i -= 1) {
     if (!readyQueue[i].idle) continue;
     readySeen.delete(readyQueue[i].url);
@@ -215,12 +255,14 @@ export function cancelIdlePreload() {
 // Renvoie le nombre d'adresses programmées (utile aux tests).
 export function preloadVisibleVoices(cards, lang, { getDefaultUrl = null } = {}) {
   const urls = collectUrls(cards, lang, getDefaultUrl, VOICE_PRELOAD_MAX);
+  // Lot K ter : la grille affichée garde ses tampons décodés en priorité.
+  pinVoiceBuffers(urls);
   const fresh = remember(urls);
   // On ouvre les cinq premiers lecteurs de l'écran visible ; les quarante mp3 restent
   // seulement gardés hors ligne. Ouvrir quarante lecteurs repoussait la première carte.
   warm(urls.slice(0, IDLE_FETCH_PER_CATEGORY), {
     primeMax: VISIBLE_PRIME_MAX,
-    fetchUrls: fresh,
+    fetchUrls: [...new Set([...fresh, ...missingBuffers(urls)])],
   });
   return fresh.length;
 }
@@ -229,12 +271,21 @@ export function preloadVisibleVoices(cards, lang, { getDefaultUrl = null } = {})
 // catégorie sont préparées et son premier écran gardé hors ligne, avant même son affichage.
 export function preloadCategoryVoices(cards, lang, { getDefaultUrl = null } = {}) {
   if (dataSaver()) return 0;
+  // Le doigt touche une catégorie : ses voix passent devant les lots du repos dans la file
+  // des lecteurs. Les téléchargements de fond déjà partis ne sont pas annulés ici : mesuré
+  // sur WebKit, les couper relançait des requêtes et retardait la sixième carte.
   const urls = collectUrls(cards, lang, getDefaultUrl, IDLE_CATEGORY_MAX);
+  // Lot K ter : l'onglet touché passe devant et garde ses tampons décodés.
+  pinVoiceBuffers(urls);
+  // Le doigt est déjà sur l'onglet : ses premiers lecteurs s'ouvrent tout de suite, sans
+  // attendre les deux places de la file encore occupées par une autre catégorie. Sur un
+  // réseau ralenti, attendre la place faisait dépasser 400 ms sur la deuxième carte.
+  for (const url of urls.slice(0, NEXT_IDLE_PRIME_MAX)) primeVoice(url);
   const fresh = remember(urls);
   // Deux lecteurs à la fois : les chargements restants n'accaparent pas la file.
   // Deux rangées (dix lecteurs) pour l'onglet touché : sans elles, les cartes 6 à 10
   // attendent le décodeur sur WebKit. Les autres fichiers sont seulement gardés hors ligne.
-  warm(urls, { primeMax: NEXT_IDLE_PRIME_MAX, fetchUrls: fresh });
+  warm(urls, { primeMax: NEXT_IDLE_PRIME_MAX, fetchUrls: [...new Set([...fresh, ...missingBuffers(urls)])] });
   return fresh.length;
 }
 
@@ -246,9 +297,18 @@ export function preloadCategoryVoices(cards, lang, { getDefaultUrl = null } = {}
 // La catégorie voisine, que l'enfant touche le plus souvent ensuite, peut recevoir une
 // deuxième rangée ; les autres gardent une seule rangée pour ne pas retarder tout le monde.
 const IDLE_STEP_MS = 80;
+// Lot K ter : pendant le repos, le lot des deux catégories voisines est lancé seul, puis on
+// reprend le pas normal. Sur un réseau ralenti, leurs sons sont ainsi demandés avant que les
+// autres catégories ne se disputent les six connexions. Le plafond évite d'attendre un
+// fichier perdu.
+const IDLE_SERIAL_BATCHES = 2;
+const IDLE_SERIAL_MAX_MS = 2500;
 let idleToken = 0;
 export function preloadGridIdle(categoryIds, cardsFor, lang, { getDefaultUrl = null, primeMaxFor = null } = {}) {
   if (dataSaver()) return 0;
+  // Une nouvelle campagne remplace l'ancienne : ses téléchargements en cours sont annulés.
+  cancelIdleFetches();
+  idleFetchAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const token = ++idleToken;
   const batches = [];
   let total = 0;
@@ -267,6 +327,30 @@ export function preloadGridIdle(categoryIds, cardsFor, lang, { getDefaultUrl = n
     total += room;
   }
   if (!batches.length) return 0;
+  // Lot K ter : les deux catégories voisines de celle qui est affichée sont préparées
+  // ensemble. Sous une connexion lente, le premier écran de la première et tous les sons de
+  // la deuxième sont demandés tout de suite, au lieu d'attendre que la première catégorie
+  // ait fini ses douze fichiers. Les lecteurs suffisent : pas de double téléchargement, le
+  // Service Worker garde les octets lus par le lecteur.
+  if (batches.length >= 2) {
+    const first = batches[0];
+    const second = batches[1];
+    // D'abord le premier écran de la catégorie voisine (les cartes que l'enfant voit),
+    // puis les sons de la deuxième catégorie, puis le reste de la première.
+    const mixed = [
+      ...first.urls.slice(0, IDLE_PRIME_MAX),
+      ...second.urls,
+      ...first.urls.slice(IDLE_PRIME_MAX),
+    ];
+    batches.splice(0, 2, {
+      urls: mixed,
+      // La première catégorie garde son premier écran (dix lecteurs) ; la deuxième ajoute
+      // ses quatre sons, demandés juste après, donc prêts avant le premier toucher.
+      primeMax: Math.min(first.urls.length, Math.max(first.primeMax, IDLE_PRIME_MAX)) + second.urls.length,
+      readersOnly: true,
+    });
+  }
+  let serialLeft = IDLE_SERIAL_BATCHES;
   const next = () => {
     // La page est passée en arrière-plan : on s'arrête sans lancer la catégorie suivante.
     if (typeof document !== 'undefined' && document.hidden) { idleToken += 1; return; }
@@ -275,11 +359,25 @@ export function preloadGridIdle(categoryIds, cardsFor, lang, { getDefaultUrl = n
     const fresh = remember(batch.urls);
     // KB2 : au repos, on ouvre les premiers lecteurs de la catégorie ; les douze
     // premiers mp3 sont gardés hors ligne pour que les cartes suivantes partent vite.
-    warm(fresh, {
+    const pending = warm(fresh, {
       idle: true,
       primeMax: batch.primeMax,
-      fetchUrls: fresh.slice(0, IDLE_FETCH_PER_CATEGORY),
+      fetchUrls: batch.readersOnly ? [] : fresh.slice(0, IDLE_FETCH_PER_CATEGORY),
+      signal: idleFetchAbort ? idleFetchAbort.signal : null,
     });
+    // Les deux premières catégories sont préparées l'une après l'autre, puis on reprend
+    // le pas normal : les suivantes avancent sans attendre.
+    if (serialLeft > 0) {
+      serialLeft -= 1;
+      Promise.race([
+        pending,
+        new Promise((resolve) => setTimeout(resolve, IDLE_SERIAL_MAX_MS)),
+      ]).then(() => {
+        if (token !== idleToken) return;
+        if (batches.length) setTimeout(next, IDLE_STEP_MS);
+      });
+      return;
+    }
     // Une catégorie après l'autre : la file garde deux chargements et la catégorie touchée
     // peut toujours passer devant les lots encore en attente.
     if (batches.length) setTimeout(next, IDLE_STEP_MS);
