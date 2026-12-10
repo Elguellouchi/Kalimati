@@ -274,7 +274,7 @@ test('L3-b — cocher l’étape 1 met l’étape 2 en « Maintenant » et met �
   await openSpace(page, 'routines');
   const rows = page.locator('.sched-row');
   await expect(rows.first()).toBeVisible();
-  const secondLabel = await rows.nth(1).locator('.sched-step .label, .sched-step b, .sched-step strong').first().textContent().catch(() => '');
+  const secondLabel = await rows.nth(1).locator('.sched-step .sched-label, .sched-step .label, .sched-step b, .sched-step strong').first().textContent({ timeout: 3000 }).catch(() => '');
   await rows.first().locator('.sched-check').click();
   await expect(rows.first()).toHaveClass(/done/);
   await expect(rows.nth(1).locator('.now-pill')).toHaveText(/MAINTENANT/i);
@@ -289,6 +289,7 @@ test('L3-c — la coche survit au rechargement le même jour et disparaît le le
   await openSpace(page, 'routines');
   const first = page.locator('.sched-row').first();
   await first.locator('.sched-check').click();
+  await expect(first).toHaveClass(/done/);
   await page.reload();
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
   await openSpace(page, 'routines');
@@ -301,9 +302,13 @@ test('L3-c — la coche survit au rechargement le même jour et disparaît le le
 });
 
 test('L3-d — le ciel suit l’heure du téléphone (matin, soir, nuit)', async ({ page }) => {
+  // L'heure est posée dans le fuseau du navigateur (le serveur de test peut être dans un autre fuseau).
+  await page.goto('/');
+  const offset = await page.evaluate(() => new Date(2026, 11, 8, 12, 0, 0).getTimezoneOffset());
   for (const [time, expected] of [['08:30', 'matin'], ['20:30', 'soir'], ['23:00', 'nuit']]) {
-    await page.clock.setFixedTime(new Date(`2026-12-08T${time}:00`));
-    await page.goto('/');
+    const [hour, minute] = time.split(':').map(Number);
+    await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 8, hour, minute) + offset * 60000));
+    await page.reload();
     await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
     const sky = page.locator('.sky-banner');
     await expect(sky).toBeVisible();
@@ -315,12 +320,19 @@ test('L3-e — le jardin grandit une fois par jour, jamais ne recule', async ({ 
   await page.clock.setFixedTime(new Date('2026-12-08T09:00:00'));
   await start(page);
   await openSpace(page, 'routines');
+  await expect(page.locator('.sched-check:not(.locked)').first()).toBeVisible();
   const tickAll = async () => {
-    const pending = page.locator('.sched-check:not(.locked)');
-    const count = await pending.count();
-    for (let i = 0; i < count; i += 1) {
-      if (await pending.nth(i).isVisible()) await pending.nth(i).click();
+    const total = await page.locator('.sched-row').count();
+    let done = await page.locator('.sched-row.done').count();
+    // Une coche à la fois : chaque clic écrit dans la base et redessine la liste.
+    while (done < total) {
+      const next = page.locator('.sched-row:not(.done) .sched-check:not(.locked)').first();
+      if ((await next.count()) === 0) break;
+      await next.click();
+      await expect(page.locator('.sched-row.done')).toHaveCount(done + 1);
+      done += 1;
     }
+    await expect(page.locator('.sched-row.done')).toHaveCount(total);
   };
   await tickAll();
   const stageOf = () => page.evaluate(async (key) => {
@@ -332,9 +344,12 @@ test('L3-e — le jardin grandit une fois par jour, jamais ne recule', async ({ 
   const first = await stageOf();
   expect(first).toBeGreaterThanOrEqual(1);
   // Une deuxième journée complète le même jour ne change rien.
-  const doneChecks = page.locator('.sched-row.done .sched-check');
-  const doneCount = await doneChecks.count();
-  for (let i = 0; i < doneCount; i += 1) { if (await doneChecks.nth(i).isVisible()) await doneChecks.nth(i).click(); }
+  let remaining = await page.locator('.sched-row.done').count();
+  while (remaining > 0) {
+    await page.locator('.sched-row.done .sched-check').first().click();
+    await expect(page.locator('.sched-row.done')).toHaveCount(remaining - 1);
+    remaining -= 1;
+  }
   await tickAll();
   expect(await stageOf()).toBe(first);
 });

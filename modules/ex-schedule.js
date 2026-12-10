@@ -22,6 +22,7 @@ import { SEQUENCES } from './content.js';
 import { tx, routineLabel } from './section-i18n.js';
 import { formatDarijaText, isDarijaArabicScript, isExtraLang } from './languages.js';
 import { COPING_CHOICES } from './coping-choices.js';
+import { growGardenOncePerDay } from './rewards-kids.js';
 
 // Lot I (I5, maquette E09) : petits mots de la frise verticale, dans la langue de l'enfant.
 const SCHED_WORDS = {
@@ -29,6 +30,8 @@ const SCHED_WORDS = {
   done: { fr: 'Fait', en: 'Done', ar: 'تم' },
   after: { fr: 'Après', en: 'After', ar: 'بعد' },
   allDone: { fr: 'tout est fini', en: 'all done', ar: 'كل شيء انتهى' },
+  // Lot L (L3-d) : la fin de journée se dit avec Nour, jamais avec un score.
+  dayDone: { fr: 'Bravo, ta journée est finie', en: 'Well done, your day is finished', ar: 'برافو، نهارك سالا' },
 };
 function schedWord(key, lang, vars = {}) {
   const table = SCHED_WORDS[key] || SCHED_WORDS.done;
@@ -234,13 +237,13 @@ export function scheduleView(ctx) {
     const dr = ctx.lang() === 'dr';
     const arabic = dr && hasArabicVoice();
     if (!next) {
-      speak(arabic ? 'برافو، ساليتي كلشي' : `Bravo ${firstName()}, tout est fini !`, { lang: arabic ? 'ar' : 'fr' });
+      speak(arabic ? 'تم! برافو، نهارك سالا' : `Fini ! Bravo, ta journée est finie`, { lang: voiceLang() });
       return;
     }
     const recording = dr ? next.audioDr : next.audioFr;
-    if (recording) { speak(arabic ? 'برافو' : 'Bravo !', { lang: arabic ? 'ar' : 'fr' }).then(() => playBlob(recording)); return; }
-    if (arabic && next.ar) speak(`برافو! دابا: ${next.ar}`, { lang: 'ar' });
-    else speak(`Bravo ! Maintenant : ${next.fr}`, { lang: 'fr' });
+    if (recording) { speak(arabic ? 'تم' : 'Fini', { lang: voiceLang() }).then(() => playBlob(recording)); return; }
+    if (arabic && next.ar) speak(`تم! دابا: ${next.ar}`, { lang: 'ar' });
+    else speak(`Fini ! Maintenant : ${next.fr}`, { lang: 'fr' });
   }
 
   async function check(step, { fromTimer = false } = {}) {
@@ -272,6 +275,8 @@ export function scheduleView(ctx) {
   }
 
   async function finishRoutine(routine, steps, done) {
+    // Lot L (L3-d) : le jardin grandit d'une seule étape par journée terminée, jamais ne recule.
+    growGardenOncePerDay(dayKey());
     const allAlone = steps.every((s) => done.get(s.id).autonomy === 'seule');
     const trial = await recordTrial('W.4', allAlone ? 'plus' : 'prompt', { item: routine.title, meta: { source: 'planning', routine: routine.id } });
     const last = state.logs[state.logs.length - 1];
@@ -373,7 +378,8 @@ export function scheduleView(ctx) {
   function stepRow(step, log, isCurrent) {
     const annulled = Boolean(step.annulled);
     const isDone = Boolean(log) && !annulled;
-    const toggle = () => { if (!isDone) check(step); else if (ctx.isParent()) uncheck(step); };
+    // Lot L (L3-c) : l'enfant peut décocher sans bruit (erreur de toucher), puis recocher.
+    const toggle = () => { if (!isDone) check(step); else uncheck(step); };
     // I5 : frise verticale — le point, les mots « Fait » / « Après » et la pastille MAINTENANT.
     const sub = isDone ? schedWord('done', ctx.lang()) : (isCurrent ? null : schedWord('after', ctx.lang()));
     return h('div', { class: `sched-row${isDone ? ' done' : ''}${annulled ? ' annulled' : ''}${isCurrent ? ' current' : ''}${step.surprise || step.replacedToday ? ' surprise' : ''}`, dataset: { step: step.id } },
@@ -404,7 +410,7 @@ export function scheduleView(ctx) {
     if (!active.length) return h('p', { class: 'note' }, L('noSteps'));
     const firstOpen = active.find((s) => !done.has(s.id));
     return [h('div', { class: 'sched-list' }, steps.map((step) => stepRow(step, done.get(step.id), step === firstOpen))),
-      firstOpen ? null : praise(L('allDone'))];
+      firstOpen ? null : praise(schedWord('dayDone', ctx.lang()))];
   }
 
   function firstThenView(steps, done) {

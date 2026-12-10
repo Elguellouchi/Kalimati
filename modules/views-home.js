@@ -20,6 +20,7 @@ import { appIcon } from './ui-icons.js';
 import { homeNowCard } from './home-now.js';
 import { listChildren } from './child-profiles.js';
 import { amazighVoicesScreen } from './amazigh-voices-screen.js';
+import { skyBanner } from './sky-banner.js';
 
 export function createHomeViews(app, deps) {
   const { openSpace, wordOfWeekBox = () => null } = deps;
@@ -128,6 +129,8 @@ export function createHomeViews(app, deps) {
     h('small', { class: 'ht-note' }, 'Avec un adulte ', appIcon('lock', 13))) : null;
     return h('div', { class: 'screen home' },
       parentModeBanner(),
+      // Lot L (L3-d) : le ciel du moment, sans animation, lisible dans les trois thèmes.
+      skyBanner(state.lang),
       // E16 : le mode étude se dit en une ligne douce, au-dessus de l’accueil.
       isStudyMode() ? h('p', { class: 'ds-banner ds-banner--info study-banner', role: 'status' },
         h('span', { class: 'ds-banner-icon', 'aria-hidden': 'true' }, appIcon('book', 18)),

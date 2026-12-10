@@ -39,13 +39,23 @@ export const THEMES = [
 ];
 const MOVES = ['float', 'sway', 'breathe'];
 
-let memory = { stars: 0, stickers: [], total: 0, wardrobe: cleanWardrobe(null) };
+let memory = { stars: 0, stickers: [], total: 0, wardrobe: cleanWardrobe(null), garden: { stage: 0, lastGrowDay: null } };
 function load() {
   try {
     const raw = globalThis.KalimatiStorage.getItem(KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      memory = { stars: Math.max(0, Math.min(GOAL, data.stars | 0)), stickers: Array.isArray(data.stickers) ? data.stickers : [], total: data.total | 0, wardrobe: cleanWardrobe(data.wardrobe) };
+      memory = {
+        stars: Math.max(0, Math.min(GOAL, data.stars | 0)),
+        stickers: Array.isArray(data.stickers) ? data.stickers : [],
+        total: data.total | 0,
+        wardrobe: cleanWardrobe(data.wardrobe),
+        // Lot L (L3-e) : le jardin ne fait que grandir, une étape par jour terminé.
+        garden: {
+          stage: Math.max(0, Math.min(4, data.garden?.stage | 0)),
+          lastGrowDay: typeof data.garden?.lastGrowDay === 'string' ? data.garden.lastGrowDay : null,
+        },
+      };
     }
   } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_stockage_indisponible_on_garde_la_memoir', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
   return memory;
@@ -57,6 +67,19 @@ function save() {
 load();
 
 export const rewardState = () => ({ ...load() });
+
+// Lot L (L3-e) : une journée terminée fait pousser le jardin d'une étape.
+// Le même jour ne fait rien de plus ; le jardin ne recule jamais et ne s'efface jamais.
+const GARDEN_STAGES = ['🌱', '🌿', '🌷', '🌻'];
+export function growGardenOncePerDay(day) {
+  load();
+  const garden = memory.garden || { stage: 0, lastGrowDay: null };
+  if (!day || garden.lastGrowDay === day) return garden.stage;
+  memory = { ...memory, garden: { stage: Math.min(GARDEN_STAGES.length, (garden.stage || 0) + 1), lastGrowDay: day } };
+  save();
+  return memory.garden.stage;
+}
+export const gardenStage = () => load().garden?.stage || 0;
 
 // Une réussite = une étoile. Deux signaux pour la même réussite (choix + note de l'adulte) ne comptent qu'une fois.
 let lastStarAt = 0;
@@ -98,6 +121,8 @@ export function starBar(lang = 'fr') {
     note.textContent = stars > 0 ? (STAR_NOTE[lang] || STAR_NOTE.fr) : '';
     count.textContent = tx('starsOfFive', lang, { n: stars, s: stars > 1 && !['dr', 'ar'].includes(lang) ? 's' : '' });
     garden.querySelector('.garden-num').textContent = String(stickers.length);
+    const stage = Math.max(0, Math.min(3, (load().garden?.stage || 1) - 1));
+    garden.querySelector('.garden-ico').textContent = GARDEN_STAGES[stage];
   };
   paint();
   const onChange = () => { if (bar.isConnected) paint(); else window.removeEventListener(EVENT, onChange); };
