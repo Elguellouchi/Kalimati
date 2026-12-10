@@ -178,6 +178,9 @@ async function waitForBuffer(page, url) {
   }, url), { timeout: 20_000 }).toBe(true);
 }
 
+const GITHUB_WEBKIT_REASON = "WebKit Linux de GitHub : lecteur audio ~200-300 ms par son, non représentatif d'un iPhone ; mesuré en local (décision Aziz 10/12)";
+const GITHUB_WEBKIT = (project) => process.env.GITHUB_ACTIONS === 'true' && project === 'iphone-13-safari-reel';
+
 test.describe('Lot K — délai du son', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     test.skip(!PROFILES.includes(testInfo.project.name), 'mesure sur iPhone réel et Chromium Android');
@@ -185,6 +188,9 @@ test.describe('Lot K — délai du son', () => {
   });
 
   test('premier toucher à froid et toucher répété', async ({ page }) => {
+    // Décision d'Aziz (10/12) : sur GitHub seulement, ces mesures de temps sont sautées pour le
+    // profil Safari réel. Seuils inchangés ; elles tournent toujours en local.
+    test.skip(GITHUB_WEBKIT(test.info().project.name), GITHUB_WEBKIT_REASON);
     await openTalk(page);
     const firstBase = await measureCategory(page, null, 6);
     const firstManger = await measureCategory(page, 'manger', 6);
@@ -216,6 +222,9 @@ test.describe('Lot K — délai du son', () => {
   });
 
   test('KB2 — après 3 s de repos, une catégorie jamais ouverte parle au premier toucher', async ({ page }) => {
+    // Décision d'Aziz (10/12) : sur GitHub seulement, ces mesures de temps sont sautées pour le
+    // profil Safari réel. Seuils inchangés ; elles tournent toujours en local.
+    test.skip(GITHUB_WEBKIT(test.info().project.name), GITHUB_WEBKIT_REASON);
     await openTalk(page);
     // L'enfant (ou l'adulte) ne touche plus rien : c'est le moment où l'appareil est au repos.
     await page.waitForTimeout(3000);
@@ -226,6 +235,9 @@ test.describe('Lot K — délai du son', () => {
   });
 
   test('KB2 — catégorie jamais ouverte, réseau ralenti 800 ms après 5 s de repos', async ({ page, context }) => {
+    // Décision d'Aziz (10/12) : sur GitHub seulement, ces mesures de temps sont sautées pour le
+    // profil Safari réel. Seuils inchangés ; elles tournent toujours en local.
+    test.skip(GITHUB_WEBKIT(test.info().project.name), GITHUB_WEBKIT_REASON);
     test.skip(test.info().project.name !== 'iphone-13-safari-reel', 'condition réseau mesurée sur WebKit réel');
     await context.route('**/voix/**/*.mp3', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 800));
