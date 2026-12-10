@@ -236,7 +236,8 @@ async function run(tag, browser) {
       await openSpace(page, 'emotions');
       await page.locator('.feel-circle[data-feeling="triste"]').click();
       // La rangée « un peu / beaucoup » est sous les cinq ronds : on la fait venir à l'écran.
-      await page.locator('.feel-intensity').scrollIntoViewIfNeeded();
+      // Trois rangées existent (une par intention) : on vise celle qui est visible après le toucher.
+      await page.locator('.feel-intensity').filter({ visible: true }).first().scrollIntoViewIfNeeded();
     }, '.feel-intensity'));
     push(await captureWith(browser, light, 'sur-moi-clair', async (page) => {
       await setSetting(page, 'aboutMe', {

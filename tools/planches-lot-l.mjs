@@ -48,7 +48,7 @@ const PLANCHES = [
     title: 'Émotions — « Je me sens », puis « un peu / beaucoup »',
     source: ['Mobbin', 'App 4 Emotions.jpg'],
     avant: 'je-me-sens-clair.png',
-    apres: 'un-peu-beaucoup-clair.png',
+    apres: 'je-me-sens-clair.png',
   },
   {
     file: '06-coin-calme',
@@ -78,6 +78,27 @@ const PLANCHES = [
     avant: null,
     apres: 'decouvrir-francais.png',
   },
+  {
+    file: '10-carte-pause',
+    title: 'Carte Pause — une grande demande, un accès au calme',
+    source: ['Behance', 'Behance App 1 Grandes cartes pour demander.jpg'],
+    avant: null,
+    apres: 'pause-plein-ecran-clair.png',
+  },
+  {
+    file: '11-sur-moi',
+    title: 'Sur moi — une fiche que l’enfant montre',
+    source: ['Behance', 'Behance Site 1 Trois blocs simples.jpg'],
+    avant: null,
+    apres: 'sur-moi-clair.png',
+  },
+  {
+    file: '12-un-peu-beaucoup',
+    title: 'Un peu / beaucoup — la même émotion, trois doses',
+    source: ['Mobbin', 'App 4 Emotions.jpg'],
+    avant: null,
+    apres: 'un-peu-beaucoup-clair.png',
+  },
 ];
 
 const mime = (name) => (name.endsWith('.png') ? 'image/png' : 'image/jpeg');
@@ -86,7 +107,7 @@ const uri = (file) => `data:${mime(file)};base64,${fs.readFileSync(file).toStrin
 function panel(kind, file, note) {
   const image = file
     ? `<img src="${uri(file)}" alt="${kind}">`
-    : `<div class="missing">Pas encore d’écran<br><span>la page n’existait pas avant le lot L</span></div>`;
+    : `<div class="missing">Pas encore d’écran<br><span>cet écran ou cette page n’existait pas avant le lot L</span></div>`;
   return `<figure class="panel"><figcaption><strong>${kind}</strong><span>${note}</span></figcaption>${image}</figure>`;
 }
 

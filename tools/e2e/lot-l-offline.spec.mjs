@@ -60,14 +60,18 @@ test('L8.7 — sans réseau, Parler, raccourcis, Pause, Ma journée, Je me sens,
   await page.locator('#kid-pause').click();
   await page.locator('.kid-request-calm').click();
   await expect(page.locator('.calm-close')).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.calm-sounds')).toBeVisible();
-  const rain = page.locator('.calm-sounds-row button').first();
-  await expect(rain).toBeVisible();
+  // Comme L5-a : WebKit de Playwright n'expose pas Web Audio, et la rangée « Sons »
+  // disparaît alors volontairement (repli du cahier). Sur un navigateur qui sait
+  // jouer du son, on exige la rangée, le vrai départ et l'état affiché.
   const hasAudio = await page.evaluate(() => Boolean(window.AudioContext || window.webkitAudioContext));
-  await rain.click();
-  await page.waitForTimeout(400);
   if (hasAudio) {
+    await expect(page.locator('.calm-sounds')).toBeVisible();
+    const rain = page.locator('.calm-sounds-row button').first();
+    await expect(rain).toBeVisible();
+    await rain.click();
     await expect(page.locator('.calm-sound-state')).toContainText(/pluie|rain/i);
+  } else {
+    await expect(page.locator('.calm-sounds')).toHaveCount(0);
   }
   await page.locator('.calm-close').click();
   await expect(page.locator('.calm-close')).toHaveCount(0);
