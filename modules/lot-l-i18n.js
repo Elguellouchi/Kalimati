@@ -46,7 +46,7 @@ export const LOT_L_TEXT = {
     joy: 'Happy', sad: 'Sad', angry: 'Angry', scared: 'Scared', tired: 'Tired',
     moreEmotions: 'More feelings', little: 'A little', medium: 'Medium', much: 'A lot',
     aboutMe: 'About me', readAloud: 'Read aloud', close: 'Close',
-    sounds: 'Sounds', rain: 'Rain', sea: 'Sea', silence: 'Silence', lessStuff: 'Less on the screen',
+    sounds: 'Sounds', rain: 'Rain', sea: 'Sea', silence: 'Quiet', lessStuff: 'Less on the screen',
     weekTitle: 'This week', allGoals: 'All', ongoingGoals: 'In progress', doneGoals: 'Achieved',
     plus: 'more than last week', minus: 'fewer than last week', same: 'Same as last week',
     notEnough: 'The curve will appear after 7 days of use.', already: 'Already',
@@ -55,7 +55,7 @@ export const LOT_L_TEXT = {
   es: {
     calm: 'Calma', pause: 'Pausa', help: 'Ayuda', pain: 'Me duele', drink: 'Beber',
     feelTitle: 'Cómo me siento', feelSub: 'Toca la cara que se parece a tu corazón.',
-    joy: 'Contento', sad: 'Triste', angry: 'Enfadado', scared: 'Asustado', tired: 'Cansado',
+    joy: 'Contento', sad: 'Tristeza', angry: 'Enfadado', scared: 'Asustado', tired: 'Cansado',
     moreEmotions: 'Más emociones', little: 'Un poco', medium: 'Medio', much: 'Mucho',
     aboutMe: 'Sobre mí', readAloud: 'Leer en voz alta', close: 'Cerrar',
     sounds: 'Sonidos', rain: 'Lluvia', sea: 'Mar', silence: 'Silencio', lessStuff: 'Menos cosas en la pantalla',
@@ -65,7 +65,7 @@ export const LOT_L_TEXT = {
     startNow: 'Empezar ahora', later: 'Más tarde', fini: 'Terminado', dayDone: 'Bien, tu día ha terminado',
   },
   de: {
-    calm: 'Ruhe', pause: 'Pause', help: 'Hilfe', pain: 'Es tut weh', drink: 'Trinken',
+    calm: 'Ruhe', pause: 'Auszeit', help: 'Hilfe', pain: 'Es tut weh', drink: 'Trinken',
     feelTitle: 'Wie ich mich fühle', feelSub: 'Berühre das Gesicht, das wie dein Herz aussieht.',
     joy: 'Fröhlich', sad: 'Traurig', angry: 'Wütend', scared: 'Ängstlich', tired: 'Müde',
     moreEmotions: 'Mehr Gefühle', little: 'Ein wenig', medium: 'Mittel', much: 'Sehr',
@@ -79,7 +79,7 @@ export const LOT_L_TEXT = {
   it: {
     calm: 'Calma', pause: 'Pausa', help: 'Aiuto', pain: 'Mi fa male', drink: 'Bere',
     feelTitle: 'Come mi sento', feelSub: 'Tocca la faccia che assomiglia al tuo cuore.',
-    joy: 'Felice', sad: 'Triste', angry: 'Arrabbiato', scared: 'Spaventato', tired: 'Stanco',
+    joy: 'Felice', sad: 'Tristezza', angry: 'Arrabbiato', scared: 'Spaventato', tired: 'Stanco',
     moreEmotions: 'Più emozioni', little: 'Un po’', medium: 'Medio', much: 'Molto',
     aboutMe: 'Su di me', readAloud: 'Leggi ad alta voce', close: 'Chiudi',
     sounds: 'Suoni', rain: 'Pioggia', sea: 'Mare', silence: 'Silenzio', lessStuff: 'Meno cose sullo schermo',
@@ -91,10 +91,10 @@ export const LOT_L_TEXT = {
   pt: {
     calm: 'Calma', pause: 'Pausa', help: 'Ajuda', pain: 'Dói-me', drink: 'Beber',
     feelTitle: 'Como me sinto', feelSub: 'Toca a cara que se parece com o teu coração.',
-    joy: 'Contente', sad: 'Triste', angry: 'Zangado', scared: 'Assustado', tired: 'Cansado',
+    joy: 'Contente', sad: 'Tristeza', angry: 'Zangado', scared: 'Assustado', tired: 'Cansado',
     moreEmotions: 'Mais emoções', little: 'Um pouco', medium: 'Médio', much: 'Muito',
     aboutMe: 'Sobre mim', readAloud: 'Ler em voz alta', close: 'Fechar',
-    sounds: 'Sons', rain: 'Chuva', sea: 'Mar', silence: 'Silêncio', lessStuff: 'Menos coisas no ecrã',
+    sounds: 'Sons calmos', rain: 'Chuva', sea: 'Mar', silence: 'Silêncio', lessStuff: 'Menos coisas no ecrã',
     weekTitle: 'Esta semana', allGoals: 'Todos', ongoingGoals: 'Em curso', doneGoals: 'Alcançados',
     plus: 'mais do que na semana passada', minus: 'menos do que na semana passada', same: 'Como na semana passada',
     notEnough: 'A curva aparecerá após 7 dias de uso.', already: 'Já',

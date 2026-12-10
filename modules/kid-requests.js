@@ -85,8 +85,10 @@ export function paintKidShortcuts() {
   }
   if (calm) {
     const on = visible.has('calme');
-    // Lot L : le coin calme reste toujours accessible (L5.1). La sélection le range
-    // simplement dans la rangée de l'enfant ; elle ne le cache jamais.
+    // Lot L (L1.1) : dans la rangée de l'enfant, Coin calme n'apparaît que s'il est choisi ;
+    // il reste joignable en un toucher depuis la carte Pause. En mode parent, on ne cache
+    // jamais un outil : l'adulte le garde toujours visible.
+    calm.hidden = !on && !parent;
     calm.classList.toggle('kid-shortcut', on);
     calm.style.order = String(ORDER.calme);
     calm.setAttribute('dir', rtl ? 'rtl' : 'ltr');

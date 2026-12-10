@@ -426,7 +426,17 @@ test('L4-e — la fiche « Sur moi » se remplit en mode parent et s’affiche p
 // ---------- L5 ----------
 test('L5-a — « Pluie » démarre un vrai son local, fermer l’arrête', async ({ page }) => {
   await start(page);
-  await page.locator('#calm').click();
+  // Lot L (L1.1) : dans la rangée de l'enfant, #calm n'apparaît que s'il fait partie des trois
+  // raccourcis choisis. Sinon on ouvre le Coin calme par la grande carte Pause, comme l'enfant.
+  if (await page.locator('#calm').isVisible()) {
+    await page.locator('#calm').click();
+  } else {
+    await page.locator('#kid-pause').click();
+    await expect(page.locator('.kid-request')).toBeVisible();
+    await page.locator('.kid-request-calm').click();
+    await expect(page.locator('.kid-request')).toHaveCount(0);
+  }
+  await expect(page.locator('.calm-close')).toBeVisible();
   // Le WebKit de Playwright n'expose pas Web Audio (contrairement au vrai Safari iPhone) :
   // on vérifie alors le repli voulu par le cahier — la rangée disparaît, le coin calme reste
   // utilisable. Sur un navigateur qui sait jouer du son, on vérifie le vrai départ et le vrai arrêt.

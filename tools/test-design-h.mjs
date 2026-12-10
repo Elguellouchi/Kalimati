@@ -1,6 +1,6 @@
 // Lot design H : contrastes de la bande Doux et échelle d'intensité ABC sans rouge.
 // Contrôles statiques : couleur de texte explicite des boutons non « play », valeurs
-// de INTENSITIES, fichier ex-abc retiré des exceptions rouges, version 10.80.
+// de INTENSITIES, fichier ex-abc retiré des exceptions rouges, version 10.81.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,6 +42,6 @@ has(audit, /Rouges non autorisés/, 'l’audit doit continuer à compter les rou
 
 // 4. La chaîne de tests inclut ce contrôle et la version suit.
 has(pkg.scripts.test, /node tools\/test-design-h\.mjs/, 'package.json doit lancer test-design-h.mjs');
-assert.equal(pkg.version, '10.80', 'package.json doit être en version 10.80');
+assert.equal(pkg.version, '10.81', 'package.json doit être en version 10.81');
 
-console.log('✅ Lot design H : contraste de la bande Doux, intensités ABC sans rouge et version 10.80 vérifiés.');
+console.log('✅ Lot design H : contraste de la bande Doux, intensités ABC sans rouge et version 10.81 vérifiés.');
