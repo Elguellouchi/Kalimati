@@ -44,7 +44,7 @@ const STRINGS = {
     noAccount: 'aucun compte',
     tagline: 'Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte, tout reste dans ce téléphone.',
     emphasis: 'ce soir',
-    privacy: 'Aucune donnée ne quitte ce téléphone. Vous pouvez tout sauvegarder.',
+    privacy: 'Les photos et la voix de votre enfant restent dans ce téléphone. Sans compte.',
     start: 'Commencer maintenant',
     step1: '1 sur 3 · Choisissez la langue',
     step2: '2 sur 3 · Choisissez 1 à 3 mots pour commencer',
@@ -82,7 +82,7 @@ const STRINGS = {
     noAccount: 'بلا حساب',
     tagline: 'ولدك يقدر يقول أول كلمة ديالو هاد الليلة. تلاتة د الدقايق، بلا حساب، كلشي كيبقى ف هاد التليفون.',
     emphasis: 'هاد الليلة',
-    privacy: 'حتى شي معلومة ما كتخرج من هاد التليفون. تقدر تدير سوفجارد لكولشي.',
+    privacy: 'التصاور والصوت ديال ولدك كيبقاو فهاد التليفون. بلا حساب.',
     start: 'بدا دابا',
     step1: '1 من 3 · اختار اللغة',
     step2: '2 من 3 · اختار من 1 حتى 3 كلمات',
@@ -120,7 +120,7 @@ const STRINGS = {
     noAccount: 'دون حساب',
     tagline: 'يمكن لطفلك أن يقول كلمته الأولى هذه الليلة. ثلاث دقائق، دون حساب، وكل شيء يبقى في هذا الهاتف.',
     emphasis: 'هذه الليلة',
-    privacy: 'لا تخرج أي معلومة من هذا الهاتف. يمكنك حفظ نسخة احتياطية.',
+    privacy: 'تبقى صور طفلك وصوته في هذا الهاتف. بدون حساب.',
     start: 'ابدأ الآن',
     step1: '١ من ٣ · اختر اللغة',
     step2: '٢ من ٣ · اختر من ١ إلى ٣ كلمات',
@@ -223,6 +223,13 @@ export function createOnboarding(app) {
       h('span', { class: 'pro-chip pro-chip--done onboarding-kicker' }, appIcon('shield', 13), t.noAccount),
       welcomeNode(t.welcome),
       taglineNode(t),
+      // Lot L (L6-e) : une seule action principale, large et visible sans défiler.
+      h('div', { class: 'onboarding-main-action' },
+        h('button', {
+          type: 'button', class: 'btn primary onboarding-start',
+          onclick: () => { void open(); },
+        }, t.start)),
+      h('p', { class: 'onboarding-privacy pro-note pro-note--center' }, t.privacy),
       h('div', { class: 'pro-card pro-card--soft pro-card--tight onboarding-preview-box' },
         h('div', { class: 'pro-rowline' },
           h('span', { class: 'pro-avatar', 'aria-hidden': 'true' }, '🍽️'),
@@ -233,18 +240,13 @@ export function createOnboarding(app) {
         h('p', { class: 'onboarding-preview-note pro-note' }, t.preview)),
       h('div', { class: 'onboarding-actions' },
         h('button', {
-          type: 'button', class: 'btn primary onboarding-start',
-          onclick: () => { void open(); },
-        }, t.start),
-        h('button', {
           type: 'button', class: 'btn ghost onboarding-restore',
           onclick: () => { document.getElementById('import')?.click(); },
         }, t.restore),
         h('button', {
           type: 'button', class: 'btn ghost onboarding-later',
           onclick: () => { void snooze(); section.remove(); },
-        }, t.later)),
-      h('p', { class: 'onboarding-privacy pro-note pro-note--center' }, t.privacy));
+        }, t.later)));
     return section;
   }
 

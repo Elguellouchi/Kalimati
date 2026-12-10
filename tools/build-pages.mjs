@@ -4,7 +4,7 @@ import { basename, extname, isAbsolute, relative, resolve, sep } from 'node:path
 const FILES = ['index.html', 'boot-guard.js', 'theme-boot.js', 'style.css', 'app.js', 'db.js', 'data.js', 'speech.js', 'media.js', 'editor.js', 'backup.js', 'manifest.webmanifest', 'sw.js'];
 // Lot I (v10.79) : les feuilles css/lot-i-*.css complètent style.css ; sans elles,
 // l'artefact publié et les tests Playwright servaient la coque sans le nouveau design.
-const DIRS = ['assets', 'contenu', 'css', 'icons', 'locales', 'modules', 'voix'];
+const DIRS = ['assets', 'contenu', 'css', 'decouvrir', 'icons', 'locales', 'modules', 'voix'];
 const REQUIRED = ['index.html', 'app.js', 'sw.js'];
 const TEXT_FILE = /\.(?:html?|js|mjs|css|json|webmanifest|svg|xml|txt|csv)$/i;
 

@@ -154,8 +154,100 @@ function weeklyTrendChart(all) {
     h('p', { class: 'note chart-period' }, PERIOD_NOTE));
 }
 
-function voiceSettingsBox() {
-  const frVoices = availableVoices('fr');
+// Lot L (L6-a/L6-b) : « Cette semaine » — un chiffre, une comparaison neutre, une petite courbe.
+// Le chiffre est le nombre de jours différents où l'enfant a parlé depuis lundi.
+// La courbe montre 7 jours (lundi → dimanche), la semaine dernière en gris clair derrière.
+function weekCard(logs, lang) {
+  const spoken = new Set((logs || []).map((e) => e.day).filter(Boolean));
+  const todayKey = dayKey();
+  const day = new Date().getDay();
+  const weekday = day === 0 ? 7 : day; // lundi = 1 … dimanche = 7
+  const monday = addDays(todayKey, 1 - weekday);
+  const daysSinceMonday = Array.from({ length: weekday }, (_, i) => addDays(monday, i));
+  const lastWeekDays = daysSinceMonday.map((d) => addDays(d, -7));
+  const countSpoken = (list) => list.filter((d) => spoken.has(d)).length;
+  const weekNumber = countSpoken(daysSinceMonday);
+  const lastNumber = countSpoken(lastWeekDays);
+  const diff = weekNumber - lastNumber;
+  const plural = (n) => (n > 1 ? 's' : '');
+  const compare = diff > 0
+    ? `${formatNumber(diff, lang)} jour${plural(diff)} de plus que la semaine dernière`
+    : diff < 0
+      ? `${formatNumber(-diff, lang)} jour${plural(-diff)} de moins que la semaine dernière`
+      : 'Comme la semaine dernière';
+  // Moins de 7 jours de suivi : on le dit, au lieu d'afficher une courbe presque vide.
+  const lastSeven = Array.from({ length: 7 }, (_, i) => addDays(todayKey, i - 6));
+  const dataDays = countSpoken(lastSeven);
+  if (dataDays < 7) {
+    return h('section', { class: 'card-box week-card' },
+      h('h3', {}, '📅 Cette semaine'),
+      h('div', { class: 'week-empty' },
+        h('p', {}, `La courbe arrive après 7 jours de suivi.`),
+        h('p', { class: 'note' }, `Vous avez ${formatNumber(dataDays, lang)} jour${plural(dataDays)} pour le moment.`)));
+  }
+  const perDay = (list) => list.map((d) => (logs || []).filter((e) => e.day === d).length);
+  const thisWeek = perDay(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
+  const previousWeek = perDay(Array.from({ length: 7 }, (_, i) => addDays(monday, i - 7)));
+  const max = Math.max(1, ...thisWeek, ...previousWeek);
+  const w = 280; const hgt = 64; const pad = 6;
+  const point = (list, i) => {
+    const x = pad + (i * (w - 2 * pad)) / 6;
+    const y = hgt - pad - (list[i] / max) * (hgt - 2 * pad);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  };
+  const greyLine = previousWeek.map((_, i) => point(previousWeek, i)).join(' ');
+  const greenLine = thisWeek.map((_, i) => point(thisWeek, i)).join(' ');
+  return h('section', { class: 'card-box week-card' },
+    h('h3', {}, '📅 Cette semaine'),
+    h('p', { class: 'week-line' },
+      h('strong', { class: 'week-number' }, formatNumber(weekNumber, lang)),
+      h('span', {}, ` jour${plural(weekNumber)} où votre enfant a parlé`)),
+    h('p', { class: 'week-compare' }, compare),
+    h('div', { class: 'week-chart' },
+      svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Jours où l’enfant a parlé, ces 7 derniers jours">
+        <polyline class="week-last" points="${greyLine}" fill="none" stroke="#C9C9C4" stroke-width="2" stroke-linejoin="round"/>
+        <g class="week-spark"><polyline points="${greenLine}" fill="none" stroke="#1F6F5C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+      </svg>`),
+      h('p', { class: 'note week-legend' }, '━ Cette semaine · ━ gris clair : la semaine dernière')));
+}
+
+// Lot L (L6-c/L6-d) : trois filtres d'objectifs (Tous, En cours, Atteints), « En cours » par défaut.
+// Les nombres viennent du même calcul que les objectifs affichés : le total est toujours cohérent.
+function goalFilters(results, lang) {
+  const statusOf = (g) => results.get(g.id)?.status || 'todo';
+  const done = GOALS.filter((g) => statusOf(g) === 'done').length;
+  const ongoing = GOALS.filter((g) => statusOf(g) === 'progress').length;
+  const other = GOALS.length - done - ongoing;
+  const apply = (key) => {
+    bar.dataset.goalFilter = key;
+    [...bar.querySelectorAll('.goal-filter')].forEach((b) => {
+      const on = b.dataset.filter === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.dash-row').forEach((row) => {
+      row.hidden = key !== 'all' && row.dataset.status !== key;
+    });
+  };
+  const mk = (key, label, n) => h('button', {
+    type: 'button',
+    class: `goal-filter${key === 'progress' ? ' on' : ''}`,
+    'data-filter': key,
+    'data-count': String(n),
+    'aria-pressed': key === 'progress' ? 'true' : 'false',
+    onclick: () => apply(key),
+  }, `${label} ${formatNumber(n, lang)}`);
+  const bar = h('div', { class: 'goal-filters', role: 'group', 'aria-label': 'Filtrer les objectifs', 'data-other': String(other), 'data-goal-filter': 'progress' },
+    mk('all', 'Tous', GOALS.length),
+    mk('progress', 'En cours', ongoing),
+    mk('done', 'Atteints', done),
+    h('span', { class: 'note goal-filters-other' }, `${formatNumber(other, lang)} à commencer`));
+  // Les lignes d'objectifs sont créées après cette barre : on applique « En cours » juste après.
+  requestAnimationFrame(() => apply('progress'));
+  return bar;
+}
+
+function voiceSettingsBox() {  const frVoices = availableVoices('fr');
   const arVoices = availableVoices('ar');
   const makeSelect = (lang, list) => {
     const sel = h('select', { onchange: (e) => { setPreferredVoice(lang, e.target.value); speak(lang === 'ar' ? 'سلام' : `Bonjour ${firstName()}`, { lang }); } },
@@ -552,6 +644,8 @@ export function dashboardScreen(nav) {
           backupDays === null || backupDays >= 14 ? 'due' : '')));
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
+      safePart('Cette semaine', () => weekCard(utteranceLogs, lang)),
+      evaluated && safePart('Filtres des objectifs', () => goalFilters(results, lang)),
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
       evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Trimestre en cours · essais du jour'))),
       evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang, 'Depuis le début du suivi · niveau actuel')),
@@ -578,7 +672,7 @@ export function dashboardScreen(nav) {
             const r = results.get(g.id);
             if (!r) return null;
             const divider = g.phase === 'next' && (i === 0 || list[i - 1].phase !== 'next') ? h('p', { class: 'phase-title small' }, '🚀 Prochains niveaux') : null;
-            return [divider, h('button', { type: 'button', class: 'dash-row', onclick: () => nav.openGoal(g.id, self) },
+            return [divider, h('button', { type: 'button', class: 'dash-row', 'data-status': r.status, onclick: () => nav.openGoal(g.id, self) },
               h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title, h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`)),
               statusChip(r), h('div', { class: 'progress-bar' }, h('span', { style: { width: `${r.pct}%` } })))];
           }));
