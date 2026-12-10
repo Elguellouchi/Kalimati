@@ -501,6 +501,10 @@ export function choiceBoard({
       (choice.render ? choice.render() : renderVisual(choice)), choice.label ? h('span', { class: 'label' }, choice.label) : null);
     el.onclick = () => {
       if (finished) return;
+      // Lot L (L2-d) : l'image touchée reçoit un rond vert coché, les autres s'estompent.
+      el.setAttribute('aria-pressed', 'true');
+      if (!el.querySelector('.check-dot')) el.append(h('span', { class: 'check-dot', 'aria-hidden': 'true' }, '✓'));
+      buttons.forEach((b) => { if (b.el !== el && (choice.correct || !b.choice.correct)) b.el.classList.add('faded'); });
       if (choice.correct) {
         finished = true;
         clearTimers();
