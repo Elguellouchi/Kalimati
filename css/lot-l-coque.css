@@ -7,7 +7,9 @@ body:not(.parent) .util-rail {
   gap: 6px;
 }
 
-body:not(.parent) .util-rail .kid-shortcut {
+body:not(.parent) .util-rail .kid-shortcut,
+body:not(.parent) .util-rail #toilet,
+body:not(.parent) .util-rail #calm {
   flex: 1 1 0;
   width: auto;
   min-width: 0;
@@ -16,6 +18,11 @@ body:not(.parent) .util-rail .kid-shortcut {
   padding: 0 6px;
   gap: 4px;
   font-size: 13px;
+}
+
+/* Le parent garde le compteur Toilettes 0/4 visible (L1-b), même sur téléphone. */
+body.parent .util-rail #toilet {
+  display: inline-flex !important;
 }
 
 body:not(.parent) .util-rail .kid-shortcut .util-label {

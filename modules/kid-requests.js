@@ -73,13 +73,14 @@ export function paintKidShortcuts() {
 
   // En mode parent, on ne cache jamais un outil : l'adulte garde Toilettes et Coin calme,
   // et les grandes cartes de demande ne s'affichent pas dans la rangée.
-  const visible = parent ? new Set(['toilets', 'calme']) : new Set(current);
+  const visible = parent ? new Set(['toilets']) : new Set(current);
 
   if (toilet) {
-    toilet.classList.add('kid-shortcut');
+    const on = visible.has('toilets');
+    toilet.classList.toggle('kid-shortcut', on);
     toilet.dataset.kind = 'toilets';
     toilet.style.order = String(ORDER.toilets);
-    toilet.hidden = !visible.has('toilets');
+    toilet.hidden = !on;
     toilet.setAttribute('dir', rtl ? 'rtl' : 'ltr');
   }
   if (calm) {

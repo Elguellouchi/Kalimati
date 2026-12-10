@@ -25,7 +25,7 @@ async function unlockParent(page) {
 
 async function setSetting(page, key, value) {
   await page.evaluate(async ([k, v]) => {
-    const db = await import('/db.js');
+    const db = await import(new URL('db.js', location.href).href);
     await db.setSetting(k, v);
   }, [key, value]);
 }
@@ -42,14 +42,14 @@ async function openSpace(page, id) {
 
 async function utteranceCount(page) {
   return page.evaluate(async () => {
-    const db = await import('/db.js');
+    const db = await import(new URL('db.js', location.href).href);
     return (await db.getAllUtteranceLogs()).length;
   });
 }
 
 async function seedUtteranceDays(page, days) {
   await page.evaluate(async (nbDays) => {
-    const db = await import('/db.js');
+    const db = await import(new URL('db.js', location.href).href);
     const pad = (n) => String(n).padStart(2, '0');
     const entries = [];
     const today = new Date();
@@ -157,6 +157,7 @@ test('L1-e — Fermer ramène à l’écran d’avant sans perdre la phrase', as
 });
 
 test('L1-f — carte Pause en arabe (RTL) et en Doux sombre, contraste ≥ 4,5:1', async ({ page }) => {
+  await start(page);
   await page.emulateMedia({ colorScheme: 'dark' });
   await setLang(page, 'ar');
   await page.locator('.util-rail .kid-shortcut[data-kind="aide"]').click();
@@ -236,7 +237,7 @@ test('L2-c — trois rangées complètes visibles à 390 × 664', async ({ page 
 test('L2-d — le choix touché reçoit un rond vert coché, les autres s’estompent', async ({ page }) => {
   await start(page);
   await page.evaluate(async () => {
-    const { choiceBoard } = await import('/modules/widgets.js');
+    const { choiceBoard } = await import(new URL('modules/widgets.js', location.href).href);
     const host = document.createElement('div');
     host.id = 'lot-l-choice';
     document.getElementById('view').replaceChildren(host);
@@ -323,7 +324,7 @@ test('L3-e — le jardin grandit une fois par jour, jamais ne recule', async ({ 
   };
   await tickAll();
   const stageOf = () => page.evaluate(async (key) => {
-    const { perChildKey } = await import('/modules/child-profiles.js');
+    const { perChildKey } = await import(new URL('modules/child-profiles.js', location.href).href);
     const raw = globalThis.KalimatiStorage.getItem(perChildKey(key));
     if (!raw) return -1;
     return Number(JSON.parse(raw).garden?.stage ?? 0);
@@ -410,15 +411,15 @@ test('L5-a — « Pluie » démarre un vrai son local, fermer l’arrête', asyn
   await start(page);
   await page.locator('#calm').click();
   await page.getByRole('button', { name: /Pluie/ }).click();
-  await expect.poll(() => page.evaluate(async () => (await import('/modules/calm-sounds.js')).calmSoundState())).toBe('running');
+  await expect.poll(() => page.evaluate(async () => (await import(new URL('modules/calm-sounds.js', location.href).href)).calmSoundState())).toBe('running');
   await page.locator('.calm-close').click();
-  await expect.poll(() => page.evaluate(async () => (await import('/modules/calm-sounds.js')).calmSoundState())).not.toBe('running');
+  await expect.poll(() => page.evaluate(async () => (await import(new URL('modules/calm-sounds.js', location.href).href)).calmSoundState())).not.toBe('running');
 });
 
 test('L5-b — mode « moins de choses » : aucune animation, suggestions masquées', async ({ page }) => {
   await start(page);
   await page.evaluate(async () => {
-    const { saveProfile } = await import('/modules/aba.js');
+    const { saveProfile } = await import(new URL('modules/aba.js', location.href).href);
     await saveProfile({ calmMode: true });
   });
   await page.reload();
