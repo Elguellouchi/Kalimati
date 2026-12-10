@@ -17,7 +17,7 @@ import { applyUppercase, UPPERCASE_SETTING_KEY } from './modules/about.js';
 import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
-import { setupPause } from './modules/pause.js';
+import { setupPause } from './modules/pause.js'; import { setupKidShortcuts } from './modules/kid-requests.js';
 import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
 import { setupParentHub } from './modules/parent-hub.js'; // Lot C (v10.73) : barre parent en six sections repliables
 import { logOrtho } from './modules/ex-ortho.js';
@@ -80,7 +80,7 @@ const REMINDER_CHECK_MS = 30000;
 const SNOOZE_MS = 10 * 60000;
 // v9.7 : la sauvegarde simple garde aussi le planning, les histoires, le bilan ATEC, les mots proposés et le toucher adapté.
 const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'clinic', 'profile', 'toiletReminder', 'levels',
-  'customSchedules', 'scheduleTempOverrides', 'stories', 'atecHistory', 'atec_history', 'aacHistory', 'touch', 'visualStyle', 'childGender', 'therapistName', 'speechCloudAllowed', 'friendsAlbum', 'hideFriends', 'timerShowNumbers', 'uppercaseText', 'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone', 'localNumbers'];
+  'customSchedules', 'scheduleTempOverrides', 'stories', 'atecHistory', 'atec_history', 'aacHistory', 'touch', 'visualStyle', 'childGender', 'therapistName', 'speechCloudAllowed', 'friendsAlbum', 'hideFriends', 'timerShowNumbers', 'uppercaseText', 'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone', 'localNumbers']; EXPORTED_SETTINGS.push('kidShortcuts'); // Lot L (L1.2) : les raccourcis suivent la sauvegarde simple
 
 // Lot I (E02) : trois colonnes par défaut, comme la maquette de référence.
 // Un parent qui choisit 2, 4 ou 5 dans « Taille » garde son choix enregistré.
@@ -633,7 +633,7 @@ async function init() {
   }
   await initUtteranceLog();
   initMeasureSessionTimer();
-  setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet();
+  setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet(); await setupKidShortcuts(app); // Lot L (L1.1) : raccourcis lus avant le premier rendu
   obfUi.setupObfBar(); // Lot 13 : boutons Exporter / Importer du panneau parent
   shareUi.setupShareBar(); // Lot 14 : fiche de réglage et lien de partage du panneau parent
   qrUi.setupQrBar(); // Lot 15 : transfert de grille par QR (envoi et réception)

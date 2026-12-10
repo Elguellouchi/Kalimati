@@ -1,0 +1,155 @@
+/* Lot L — coque : trois raccourcis de l'enfant et la grande carte de demande.
+   Aucune animation, aucun rouge. Cibles tactiles de 56 px pour l'enfant. */
+
+/* ---------- 1. Rangée de l'enfant : trois raccourcis + le cadenas, sur une ligne ---------- */
+body:not(.parent) .util-rail {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+body:not(.parent) .util-rail .kid-shortcut {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 6px;
+  gap: 4px;
+  font-size: 13px;
+}
+
+body:not(.parent) .util-rail .kid-shortcut .util-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body:not(.parent) .util-rail .kid-shortcut svg {
+  width: 18px;
+  height: 18px;
+}
+
+body:not(.parent) .util-rail .kid-ico {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Le compteur 0/4 reste dans la page pour le parent, jamais affiché à l'enfant. */
+body:not(.parent) #toilet-count {
+  display: none !important;
+}
+
+body:not(.parent) .util-rail #lock {
+  flex: 0 0 56px;
+  width: 56px;
+  min-width: 56px;
+  height: 56px;
+  min-height: 56px;
+}
+
+/* ---------- 2. Grande carte de demande (Pause, Aide, J'ai mal, Boire) ---------- */
+.kid-request {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+  background: var(--paper);
+  color: var(--text);
+  text-align: center;
+  overscroll-behavior: contain;
+}
+
+.kid-request-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(38vh, 280px);
+  height: min(38vh, 280px);
+  flex: 0 1 auto;
+}
+
+.kid-request-visual .visual {
+  width: 100%;
+  height: 100%;
+}
+
+.kid-request-emoji {
+  font-size: min(30vh, 180px);
+  line-height: 1;
+}
+
+.kid-request-word {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(48px, 15vw, 88px);
+  font-weight: 800;
+  line-height: 1.02;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.kid-request-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(18px, 5vw, 26px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.kid-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.kid-request-actions button {
+  flex: 1 1 120px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kid-request-actions .kid-request-say {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.kid-request-actions .kid-request-calm {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.kid-request-actions .kid-request-close {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.kid-request-actions button:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Écrans très bas (petit iPhone en paysage) : l'image rétrécit, le mot reste grand. */
+@media (max-height: 480px) {
+  .kid-request-visual { width: min(26vh, 140px); height: min(26vh, 140px); }
+  .kid-request-word { font-size: clamp(40px, 10vh, 64px); }
+}

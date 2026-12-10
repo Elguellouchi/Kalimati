@@ -38,6 +38,7 @@ import { followupShareBox } from './followup.js';
 import { getTimerShowNumbers, setTimerShowNumbers, TIMER_SETTING_KEY } from './timer.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { updateBox } from './app-update.js';
+import { kidShortcutsSettingsBox } from './kid-requests.js'; // Lot L (L1.2) : les trois raccourcis de l'enfant
 import { storageWarningBox } from './storage-warning.js';
 import { childrenBox } from './children-box.js';
 import { lexiqueScreen } from './lexique-view.js';
@@ -633,6 +634,7 @@ export function dashboardScreen(nav) {
         // Maquette T08 : l'état et la file s'ouvrent en pleine page, sans requête.
         btn('Ouvrir l’écran Synchronisation', () => nav.openScreen(() => syncScreen(nav), self), 'ghost tiny'),
         cloudSyncAndCohortBox({ onMerged: () => document.dispatchEvent(new CustomEvent('kalimati-data-updated')) }))),
+      safePart('Raccourcis enfant', () => kidShortcutsSettingsBox(nav)),
       safePart('Enfants', () => childrenBox()),
       safePart('Profil', () => profileForm()),
       safePart('Mise à jour', () => updateBox()),
