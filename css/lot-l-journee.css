@@ -1,0 +1,138 @@
+/* lot-l-journee.css — Lot L, L3 : Ma journée et le ciel de l'accueil.
+   Le ciel suit l'heure du téléphone, sans animation. Les cases « Fini » font 56 px minimum
+   même sur petit écran. Aucun rouge, aucun score. */
+
+/* ---------- Case « Fini » : 56 px minimum partout, y compris iPhone ---------- */
+.sched-check,
+.sched-row .sched-check {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 30px;
+}
+
+@media (max-width: 520px) {
+  .sched-check,
+  .sched-row .sched-check {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px;
+    min-height: 56px;
+  }
+}
+
+/* Ligne terminée : vert très pâle, jamais de rouge, jamais de barré agressif. */
+.sched-row.done {
+  background: #E2F4EB;
+  border-color: #A5D6A7;
+}
+
+/* L'enfant garde la case à droite, toujours visible même quand le libellé est long.
+   La pastille « Maintenant » et le texte se partagent la place restante. */
+body:not(.parent) .screen-day .sched-row {
+  padding-inline-end: 74px !important;
+}
+
+body:not(.parent) .screen-day .sched-check {
+  position: absolute;
+  inset-inline-end: 10px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+  width: 56px !important;
+  height: 56px !important;
+  padding: 0;
+  border: 4px solid #4FC3B8 !important;
+  border-radius: 50%;
+  background: var(--surface, #fff) !important;
+  color: var(--muted);
+  opacity: 1 !important;
+}
+
+body:not(.parent) .screen-day .sched-row.done .sched-check {
+  background: var(--brand, #1F6F5C) !important;
+  border-color: var(--brand, #1F6F5C) !important;
+  color: var(--surface, #fff) !important;
+}
+
+/* ---------- Bandeau ciel ---------- */
+.sky-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  margin: 0 0 10px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: #23302A;
+  font-weight: 700;
+  font-size: clamp(16px, 4.2vw, 20px);
+  /* Lumière douce du matin : pêche et ciel clair. */
+  background: linear-gradient(160deg, #FFF4DC 0%, #E8F3FA 60%, #DDEFF7 100%);
+}
+
+.sky-banner.sky-apres-midi {
+  background: linear-gradient(160deg, #FFF3D6 0%, #E3F0FB 55%, #D6E9F8 100%);
+}
+
+.sky-banner.sky-soir {
+  background: linear-gradient(160deg, #FBE6D4 0%, #E9DFF2 55%, #D9E2F4 100%);
+  color: #2E2A3A;
+}
+
+.sky-banner.sky-nuit {
+  background: linear-gradient(160deg, #E6E9F7 0%, #DCE3F3 55%, #D3DCEE 100%);
+  color: #232A3E;
+}
+
+.sky-icon {
+  display: inline-flex;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: currentColor;
+}
+
+.sky-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sky-word {
+  line-height: 1.2;
+}
+
+/* Doux sombre : le ciel devient profond, le texte reste clair. */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="doux"] .sky-banner,
+  :root:not([data-theme="simple"]):not([data-theme="contraste"]) .sky-banner {
+    color: #F1F6F4;
+    background: linear-gradient(160deg, #2B3A3F 0%, #223036 60%, #1E2B31 100%);
+    border-color: #3B4C50;
+  }
+  :root[data-theme="doux"] .sky-banner.sky-soir {
+    background: linear-gradient(160deg, #3A2F3B 0%, #2B2A3C 60%, #232A3A 100%);
+  }
+  :root[data-theme="doux"] .sky-banner.sky-nuit {
+    background: linear-gradient(160deg, #232A3A 0%, #1E2533 60%, #1A212D 100%);
+  }
+}
+
+/* Contraste : un simple soleil ou une lune, fond uni, bord noir ou blanc. */
+:root[data-theme="contraste"] .sky-banner {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 2px solid var(--text);
+}
+
+/* Mouvement réduit : aucune animation, rien à couper, le bandeau est déjà fixe. */
+@media (prefers-reduced-motion: reduce) {
+  .sky-banner,
+  .sky-banner * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

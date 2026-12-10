@@ -93,7 +93,9 @@ has('modules/ex-schedule.js', /h\('span', \{ class: 'sched-check locked', 'aria-
 has('modules/ex-schedule.js', /ctx\.isParent\(\) \? parentTools\(routine\) : null/, 'les outils de routine restent à l’adulte');
 has('modules/ex-schedule.js', /if \(!ctx\.isParent\(\)\) \{ view = 'child'; return childView\(\); \}/,
   'l’éditeur de routine doit se refermer pour l’enfant');
-has('modules/ex-schedule.js', /else if \(ctx\.isParent\(\)\) uncheck\(step\)/, 'décocher une étape reste à l’adulte');
+// Lot L (L3-c) : l'enfant peut décocher sans bruit une étape touchée par erreur, puis la recocher.
+// Avant : `else if (ctx.isParent()) uncheck(step)`. Après : `else uncheck(step)`.
+has('modules/ex-schedule.js', /if \(!isDone\) check\(step\); else uncheck\(step\)/, 'décocher une étape : enfant et adulte');
 has('style.css', /\.sched-row\.annulled \.sched-check\.locked \{[^}]*border-style: dashed/,
   'le cadenas doit être visible mais clairement inactif');
 
@@ -102,7 +104,8 @@ const clinical = read('tools/test-clinical-mode.mjs');
 assert.ok(clinical.includes(String.raw`getTimerShowNumbers\(\)`), 'test-clinical-mode doit toujours lire le sablier des routines');
 assert.ok(clinical.includes(String.raw`clock\.hidden = !view\.showClock;`), 'test-clinical-mode doit toujours lire le masquage des chiffres');
 const lot4 = read('tools/test-lot4-qualite.mjs');
-assert.ok(lot4.includes(String.raw`Bravo ! Maintenant : \$\{next\.fr\}`), 'test-lot4-qualite doit toujours lire la voix de routine');
+// Lot L (L3-b) : la voix dit « Fini » (avant : « Bravo ! Maintenant : … »).
+assert.ok(lot4.includes(String.raw`Fini ! Maintenant : \$\{next\.fr\}`), 'test-lot4-qualite doit toujours lire la voix de routine');
 assert.ok(!/test-design-d/.test(clinical), 'test-clinical-mode ne doit pas être contourné par le lot D');
 
 // --- 6. Chaîne de tests ------------------------------------------------------------

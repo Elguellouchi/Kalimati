@@ -64,7 +64,7 @@ const FR_ONLY = [
   ['speech.js', /speak\(card\.sayFr \|\| card\.fr, \{ lang: 'fr' \}\)/, 'mot français de la carte (dernier recours)'],
   ['speech.js', /speak\(natural, \{ lang: 'fr' \}\)/, 'phrase française accordée'],
   ['speech.js', /speak\(sentenceFr, \{ lang: 'fr' \}\)/, 'phrase française accordée'],
-  ['modules/ex-schedule.js', /speak\(`Bravo ! Maintenant : \$\{next\.fr\}`, \{ lang: 'fr' \}\)/, 'routine en français (les autres langues passent avant)'],
+  ['modules/ex-schedule.js', /speak\(`Fini ! Maintenant : \$\{next\.fr\}`, \{ lang: 'fr' \}\)/, 'routine en français (les autres langues passent avant)'],
   ['modules/clinique.js', /speak\(`\$\{matrix\.verbFr\} \$\{item\.frSay\}\.`, \{ lang: 'fr' \}\)/, 'atelier clinique en français'],
   ['modules/friends.js', /speak\(phrase\.fr, \{ lang: 'fr' \}\)/, 'phrase française de l’ami'],
   ['modules/dashboard.js', /speak\(text, \{ lang: 'fr' \}\)/, 'aide adulte en français'],
