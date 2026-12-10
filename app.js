@@ -127,9 +127,9 @@ function labelElement(text, lang) {
   return el;
 }
 function fillLabel(el, text, lang) {
-  const parts = isAmazighLang(lang) && state.amazighScript === 'both' ? String(text || '').split(' · ') : [];
-  if (parts.length === 2) el.replaceChildren(parts[0], h('span', { class: 'label-tif' }, parts[1]));
-  else el.textContent = text;
+  const safeText = String(text || '').replace(/\s*([?!:])/g, '\u00A0$1'); // L2-b : insécable avant ? ! :
+  const parts = isAmazighLang(lang) && state.amazighScript === 'both' ? safeText.split(' · ') : []; if (parts.length === 2) el.replaceChildren(parts[0], h('span', { class: 'label-tif' }, parts[1]));
+  else el.textContent = safeText;
 }
 
 function cardElement(card, { small = false, lang = state.lang, className = '' } = {}) {
