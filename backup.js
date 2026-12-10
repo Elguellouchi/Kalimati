@@ -82,6 +82,9 @@ export async function buildBackupFile({ cards, trials = [], settings = {}, visua
   const step = async () => { done += 1; onProgress(Math.min(99, Math.round((done / total) * 100))); await pause(); };
   const cleanSettings = { ...settings };
   delete cleanSettings.utteranceJournalEnabled;
+  // Lot L (L4.3) : la fiche « Sur moi » (textes privés, photo) ne part que si le parent
+  // joint aussi les photos et les voix. Sinon elle reste dans le téléphone.
+  if (!includeMedia) delete cleanSettings.aboutMe;
   const head = { format: FORMAT, exportedAt: new Date().toISOString(), includesMedia: Boolean(includeMedia), trials, settings: cleanSettings, abcLogs, orthoLogs };
   if (Array.isArray(utteranceLogs)) head.utteranceLogs = cleanUtteranceLogs(utteranceLogs);
   const parts = [JSON.stringify(head).slice(0, -1), ',"cards":['];

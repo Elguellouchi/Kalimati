@@ -102,8 +102,10 @@ export function createBackupUi(app) {
     else document.getElementById('backup-reminder')?.remove();
     refreshFallbackBanner();
   });
-  async function collectSettings() {
-    const entries = await Promise.all(EXPORTED_SETTINGS.map(async (key) => [key, await db.getSetting(key)]));
+  async function collectSettings(includeMedia = false) {
+    // Lot L (L4.3) : la fiche « Sur moi » voyage seulement avec les photos et les voix.
+    const keys = includeMedia ? [...EXPORTED_SETTINGS, 'aboutMe'] : EXPORTED_SETTINGS;
+    const entries = await Promise.all(keys.map(async (key) => [key, await db.getSetting(key)]));
     return Object.fromEntries(entries.filter(([, value]) => value !== undefined));
   }
 
@@ -357,7 +359,7 @@ export function createBackupUi(app) {
           passphrase = await askBackupPassword({ confirm: true });
           if (!passphrase) return;
         }
-        const backupOptions = { cards: state.cards, trials: await db.getAllTrials(), settings: await collectSettings(),
+        const backupOptions = { cards: state.cards, trials: await db.getAllTrials(), settings: await collectSettings(includeMedia),
           visuals: includeMedia ? await db.getAllVisualOverrides() : [], abcLogs: await db.getAllAbcLogs(), orthoLogs: await db.getAllOrthoLogs(), includeMedia };
         if (journalChoice?.checked) {
           exportBtn.textContent = '⏳ Lecture du journal…';
@@ -430,6 +432,8 @@ export function createBackupUi(app) {
           if (backup.settings[key] === undefined) continue;
           await db.setSetting(key, mergeBackupSetting(key, await db.getSetting(key), backup.settings[key]));
         }
+        // Lot L (L4.3) : une sauvegarde faite avec les photos peut ramener la fiche « Sur moi ».
+        if (backup.settings.aboutMe !== undefined) await db.setSetting('aboutMe', backup.settings.aboutMe);
         setCloudSpeechAllowed((await db.getSetting(SPEECH_SETTING_KEY)) === true);
         setTimerShowNumbers((await db.getSetting(TIMER_SETTING_KEY)) === true);
         applyUppercase((await db.getSetting(UPPERCASE_SETTING_KEY)) === true);

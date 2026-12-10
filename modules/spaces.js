@@ -38,6 +38,9 @@ import { cardWord } from './languages.js';
 import { isStudyMode } from './study-mode.js';
 import { appIcon } from './ui-icons.js';
 import { openCalm } from './calm.js';
+import { feelingsChoices } from './feelings.js';
+import { aboutMeOpenButton } from './about-me.js';
+import { LOT_L_TEXT } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // === Lot I (exigence I5) : textes des écrans enfant ===
@@ -461,16 +464,23 @@ export function createNavigator(app) {
     const family = [['person:child', firstName(L)], ['person:sibling', familyWord('person:sibling', sisterName())],
       ['person:papa', familyWord('person:papa', 'Papa')], ['person:maman', familyWord('person:maman', 'Maman')]];
     return h('div', { class: 'screen kid-screen screen-emotions' },
-      h('div', { class: 'kid-page-head' },
-        h('h2', { class: 'kid-title' }, kidText('emotionsTitle', L)),
-        h('p', { class: 'kid-sub' }, kidText('emotionsSub', L))),
-      h('div', { class: 'emotion-grid' }, KID_EMOTIONS.map((e) => h('button', {
-        type: 'button', class: `emotion-card ${e.tone}`,
-        onclick: () => speak(arabic ? e.dr : e.fr, { lang: arabic ? 'ar' : L }),
-      },
-      h('span', { class: 'face', 'aria-hidden': 'true' }, e.emoji),
-      h('b', {}, e.fr),
-      arabic ? null : h('small', { class: 'emotion-dr', dir: 'rtl' }, e.dr)))),
+      h('div', { class: 'kid-page-head feel-head' },
+        h('div', { class: 'grow' },
+          h('h2', { class: 'kid-title' }, LOT_L_TEXT[L]?.feelTitle || kidText('emotionsTitle', L)),
+          h('p', { class: 'kid-sub' }, LOT_L_TEXT[L]?.feelSub || kidText('emotionsSub', L))),
+        aboutMeOpenButton(L)),
+      // Lot L (L4.1) : cinq grands ronds en premier écran. Les jeux et anciens visages
+      // restent disponibles juste en dessous, derrière « Plus d'émotions ».
+      feelingsChoices(L, { parent: app.state.parent }),
+      h('details', { class: 'more-emotions' },
+        h('summary', { class: 'btn ghost more-emotions-btn' }, LOT_L_TEXT[L]?.moreEmotions || 'Plus d’émotions'),
+        h('div', { class: 'emotion-grid' }, KID_EMOTIONS.map((e) => h('button', {
+          type: 'button', class: `emotion-card ${e.tone}`,
+          onclick: () => speak(arabic ? e.dr : e.fr, { lang: arabic ? 'ar' : L }),
+        },
+        h('span', { class: 'face', 'aria-hidden': 'true' }, e.emoji),
+        h('b', {}, e.fr),
+        arabic ? null : h('small', { class: 'emotion-dr', dir: 'rtl' }, e.dr))))),
       h('div', { class: 'calm-invite' },
         h('span', { class: 'calm-ico', 'aria-hidden': 'true' }, '🌈'),
         h('span', { class: 'grow' }, h('b', {}, kidText('calmNeed', L)), h('small', {}, kidText('calmNeedSub', L))),
