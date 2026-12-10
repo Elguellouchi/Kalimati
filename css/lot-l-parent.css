@@ -1,0 +1,45 @@
+/* Lot L (L6, L7) — côté parent : « Cette semaine », filtres d'objectifs, premier lancement.
+   Couleurs prises dans les variables du thème : lisible en clair et en sombre, sans rouge. */
+
+/* « Cette semaine » : un chiffre, une comparaison neutre, une petite courbe. */
+.week-card .week-line { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.week-card .week-number { font-size: 44px; line-height: 1; font-weight: 800; color: var(--brand-dark); }
+.week-card .week-line span { color: var(--muted); }
+.week-card .week-compare { margin: 4px 0 8px; color: var(--text); }
+.week-card .week-chart { margin: 4px 0; }
+.week-card .week-chart svg { inline-size: 100%; block-size: auto; max-block-size: 120px; }
+.week-card .week-legend { margin: 4px 0 0; }
+.week-card .week-empty { padding: 8px 0; }
+.week-card .week-empty p { margin: 4px 0; }
+
+/* Filtres d'objectifs : trois pastilles, cible tactile 44 px. */
+.goal-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.goal-filter {
+  min-block-size: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.goal-filter.on { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
+.goal-filter:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.goal-filters-other { color: var(--muted); }
+.goal-filters[data-goal-filter="progress"] ~ * .dash-row[data-status="done"],
+.goal-filters[data-goal-filter="progress"] ~ * .dash-row[data-status="todo"] { display: none; }
+
+/* Premier lancement : une seule action principale, large, haute de 56 px. */
+.onboarding-main-action { display: flex; margin: 8px 0 4px; }
+.onboarding-callout .onboarding-start {
+  inline-size: 100%;
+  min-block-size: 56px;
+  font-size: 18px;
+  font-weight: 800;
+  justify-content: center;
+}
+.onboarding-callout .onboarding-actions { flex-wrap: wrap; gap: 8px; }
+.onboarding-callout .onboarding-actions .btn { min-block-size: 44px; }
+.onboarding-callout .onboarding-privacy { margin: 4px 0 8px; }
