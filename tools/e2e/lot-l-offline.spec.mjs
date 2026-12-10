@@ -1,0 +1,76 @@
+// Lot L (L8.7) — hors ligne sur iPhone WebKit : on recharge sans réseau, puis on vérifie que les
+// écrans du lot L marchent encore : Parler, raccourcis, carte Pause, Ma journée, Je me sens,
+// Sur moi et Coin calme (sons compris). Le scénario ne tourne que sur iphone-13-webkit.
+// Les sons : Playwright WebKit n'a pas toujours de Web Audio. Le test vérifie alors que les boutons
+// existent et que le toucher ne casse rien, sans exiger un son audible (capacité, pas seuil abaissé).
+import { test, expect } from '@playwright/test';
+import { HOME_TILE_TALK, waitCachedApp } from './support.mjs';
+
+test.beforeEach(async ({}, testInfo) => {
+  test.skip(testInfo.project.name !== 'iphone-13-webkit',
+    'hors ligne du lot L : iPhone WebKit seulement (L8.7)');
+});
+
+async function openSpace(page, id) {
+  await page.locator(`#spaces .space-btn[data-space="${id}"]`).click();
+}
+
+test('L8.7 — sans réseau, Parler, raccourcis, Pause, Ma journée, Je me sens, Sur moi et Coin calme', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await waitCachedApp(page);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 20_000 });
+  expect(await page.evaluate(() => navigator.onLine)).toBe(false);
+
+  // Les trois raccourcis et le cadenas restent là.
+  await expect(page.locator('#toilet')).toBeVisible();
+  await expect(page.locator('#kid-pause')).toBeVisible();
+  await expect(page.locator('#kid-help, #kid-aide')).toHaveCount(1);
+  await expect(page.locator('#lock')).toBeVisible();
+
+  // Parler : la grille des cartes s'ouvre encore.
+  await page.locator(HOME_TILE_TALK).click();
+  await expect(page.locator('main .grid button.card').first()).toBeVisible({ timeout: 20_000 });
+
+  // Carte Pause plein écran, puis fermeture.
+  await page.locator('#kid-pause').click();
+  await expect(page.locator('.kid-request')).toBeVisible();
+  await expect(page.locator('.kid-request-word')).toContainText(/pause/i);
+  await page.locator('.kid-request-close').click();
+  await expect(page.locator('.kid-request')).toHaveCount(0);
+
+  // Ma journée.
+  await openSpace(page, 'routines');
+  await expect(page.locator('.sched-check').first()).toBeVisible();
+
+  // Je me sens.
+  await openSpace(page, 'emotions');
+  await expect(page.locator('.feel-circle')).toHaveCount(5);
+
+  // Sur moi : la fiche s'ouvre et se ferme.
+  await page.locator('.about-me-open').click();
+  await expect(page.locator('.about-me-sheet')).toBeVisible();
+  await page.locator('.about-me-close').click();
+  await expect(page.locator('.about-me-sheet')).toHaveCount(0);
+
+  // Coin calme par la petite carte Pause, avec les sons.
+  await page.locator('#kid-pause').click();
+  await page.locator('.kid-request-calm').click();
+  await expect(page.locator('.calm-close')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.calm-sounds')).toBeVisible();
+  const rain = page.locator('.calm-sounds-row button').first();
+  await expect(rain).toBeVisible();
+  const hasAudio = await page.evaluate(() => Boolean(window.AudioContext || window.webkitAudioContext));
+  await rain.click();
+  await page.waitForTimeout(400);
+  if (hasAudio) {
+    await expect(page.locator('.calm-sound-state')).toContainText(/pluie|rain/i);
+  }
+  await page.locator('.calm-close').click();
+  await expect(page.locator('.calm-close')).toHaveCount(0);
+
+  await context.setOffline(false);
+});

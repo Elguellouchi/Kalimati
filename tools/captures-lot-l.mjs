@@ -54,7 +54,7 @@ async function shot(page, name) {
   return file;
 }
 
-async function newPage(browser, { dark = false, lang = 'fr', clock = null } = {}) {
+async function newPage(browser, { dark = false, lang = 'fr', clock = null, firstRun = false } = {}) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 664 },
     deviceScaleFactor: 2,
@@ -67,13 +67,16 @@ async function newPage(browser, { dark = false, lang = 'fr', clock = null } = {}
   const page = await context.newPage();
   if (clock) await page.clock.setFixedTime(new Date(clock));
   await page.goto(`${BASE}/`);
-  await page.locator('.home-grid .tile-talk').waitFor({ timeout: 30_000 });
-  if (lang !== 'fr') {
-    await setSetting(page, 'lang', lang);
-    await page.clock.setFixedTime(new Date(clock || '2026-12-08T10:00:00'));
+  await page.locator('body').waitFor({ timeout: 30_000 });
+  // Par défaut on capture l'application déjà installée : l'écran de premier lancement ne doit pas
+  // couvrir l'accueil. Les captures « premier lancement » se font avec firstRun: true.
+  if (!firstRun) await setSetting(page, 'onboardingDone', true);
+  if (lang !== 'fr') await setSetting(page, 'lang', lang);
+  if (!firstRun || lang !== 'fr') {
+    if (clock) await page.clock.setFixedTime(new Date(clock));
     await page.reload();
-    await page.locator('.home-grid .tile-talk').waitFor({ timeout: 30_000 });
   }
+  await page.locator(firstRun ? '.onboarding-callout' : '.home-grid .tile-talk').waitFor({ timeout: 30_000 });
   return { context, page };
 }
 
@@ -101,14 +104,16 @@ async function seedUtteranceDays(page, days) {
     const db = await import(new URL('db.js', location.href).href);
     const pad = (n) => String(n).padStart(2, '0');
     const entries = [];
-    const today = new Date();
+    // Dates calculées en UTC sur une base fixe : la capture reste la même quel que soit le jour réel.
+    const base = Date.UTC(2026, 11, 8);
     for (let i = 0; i < nbDays; i += 1) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-      const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const d = new Date(base - i * 86400000);
+      const day = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
       const ts = d.getTime() + 10 * 3600 * 1000;
       entries.push({
-        id: `u-${ts}-cap${i}a`, ts, day, wordIds: [`c-base-manger-${i}`],
-        source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:test', session: null,
+        id: `u-${ts}-${(i + 1).toString(16).padStart(8, '0')}`,
+        ts, day, wordIds: ['manger'],
+        source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:accueil', session: null,
       });
     }
     await db.putUtteranceLogs(entries);
@@ -219,46 +224,54 @@ async function run(tag, browser) {
   // Émotions : « Je me sens », intensité, « Sur moi ».
   push(await captureWith(browser, light, 'je-me-sens-clair', async (page) => {
     await openSpace(page, 'emotions');
-  }, '.feel-circle'));
+  }, after ? '.feel-circle' : null));
   push(await captureWith(browser, dark, 'je-me-sens-sombre', async (page) => {
     await openSpace(page, 'emotions');
-  }, '.feel-circle'));
+  }, after ? '.feel-circle' : null));
   push(await captureWith(browser, { ...light, lang: 'ar' }, 'je-me-sens-arabe', async (page) => {
     await openSpace(page, 'emotions');
-  }, '.feel-circle'));
-  push(await captureWith(browser, light, 'un-peu-beaucoup-clair', async (page) => {
-    await openSpace(page, 'emotions');
-    await page.locator('.feel-circle[data-feeling="triste"]').click();
-  }, '.feel-intensity'));
-  push(await captureWith(browser, light, 'sur-moi-clair', async (page) => {
-    await setSetting(page, 'aboutMe', {
-      prenom: 'Sami', age: '7 ans', oui: 'oui (pouce en haut)', non: 'non (main à plat)',
-      aime: 'les bulles', aimePas: 'le bruit du sèche-mains', calme: 'un câlin',
-      besoins: 'boire souvent', appeler: 'Maman',
-    });
-    await page.reload();
-    await page.locator('.home-grid .tile-talk').waitFor({ timeout: 30_000 });
-    await openSpace(page, 'emotions');
-    await page.locator('.about-me-open').click();
-  }, '.about-me-sheet'));
-
-  // Coin calme avec les sons : Chromium sait jouer du Web Audio, le WebKit de test non.
-  const soundBrowser = await chromium.launch();
-  try {
-    const { context, page } = await newPage(soundBrowser, light);
-    try {
-      await openCalm(page);
-      await page.locator('.calm-close').waitFor({ timeout: 15_000 });
-      const rain = page.getByRole('button', { name: /Pluie/ });
-      if (await rain.count()) await rain.click();
-      push(await shot(page, 'coin-calme-sons-clair'));
-    } finally {
-      await context.close();
-    }
-  } finally {
-    await soundBrowser.close();
+  }, after ? '.feel-circle' : null));
+  if (after) {
+    push(await captureWith(browser, light, 'un-peu-beaucoup-clair', async (page) => {
+      await openSpace(page, 'emotions');
+      await page.locator('.feel-circle[data-feeling="triste"]').click();
+      // La rangée « un peu / beaucoup » est sous les cinq ronds : on la fait venir à l'écran.
+      await page.locator('.feel-intensity').scrollIntoViewIfNeeded();
+    }, '.feel-intensity'));
+    push(await captureWith(browser, light, 'sur-moi-clair', async (page) => {
+      await setSetting(page, 'aboutMe', {
+        prenom: 'Sami', age: '7 ans', oui: 'oui (pouce en haut)', non: 'non (main à plat)',
+        aime: 'les bulles', aimePas: 'le bruit du sèche-mains', calme: 'un câlin',
+        besoins: 'boire souvent', appeler: 'Maman',
+      });
+      await page.reload();
+      await page.locator('.home-grid .tile-talk').waitFor({ timeout: 30_000 });
+      await openSpace(page, 'emotions');
+      await page.locator('.about-me-open').click();
+    }, '.about-me-sheet'));
   }
-  push(await captureWith(browser, dark, 'coin-calme-sombre', openCalm, '.calm-close'));
+
+  // Coin calme. « Après », les sons doux passent par Web Audio (Chromium) ; « avant », la même
+  // vue existe mais sans sons.
+  push(await captureWith(browser, light, 'coin-calme-clair', openCalm, after ? '.calm-close' : '.calm-block'));
+  if (after) {
+    const soundBrowser = await chromium.launch();
+    try {
+      const { context, page } = await newPage(soundBrowser, light);
+      try {
+        await openCalm(page);
+        await page.locator('.calm-close').waitFor({ timeout: 15_000 });
+        const rain = page.getByRole('button', { name: /Pluie/ });
+        if (await rain.count()) await rain.click();
+        push(await shot(page, 'coin-calme-sons-clair'));
+      } finally {
+        await context.close();
+      }
+    } finally {
+      await soundBrowser.close();
+    }
+  }
+  push(await captureWith(browser, dark, 'coin-calme-sombre', openCalm, after ? '.calm-close' : '.calm-block'));
 
   // Progrès (mode parent) : un chiffre, une comparaison, une courbe.
   const progressSetup = async (page) => {
@@ -267,12 +280,19 @@ async function run(tag, browser) {
     await unlockParent(page);
     await openSpace(page, 'progress');
   };
-  push(await captureWith(browser, { ...light, clock: morning }, 'progres-clair', progressSetup, '.week-card'));
-  push(await captureWith(browser, { ...dark, clock: morning }, 'progres-sombre', progressSetup, '.week-card'));
+  push(await captureWith(browser, { ...light, clock: morning }, 'progres-clair', progressSetup, after ? '.week-card' : null));
+  push(await captureWith(browser, { ...dark, clock: morning }, 'progres-sombre', progressSetup, after ? '.week-card' : null));
+  if (after) {
+    // La courbe est plus bas : on fait défiler pour la montrer dans une capture à 390 × 664.
+    push(await captureWith(browser, { ...light, clock: morning }, 'progres-courbe-clair', async (page) => {
+      await progressSetup(page);
+      await page.locator('.week-card').scrollIntoViewIfNeeded();
+    }, '.week-card'));
+  }
 
   // Premier lancement.
-  push(await captureWith(browser, light, 'premier-lancement-clair', async (page) => {}, '.onboarding-callout'));
-  push(await captureWith(browser, dark, 'premier-lancement-sombre', async (page) => {}, '.onboarding-callout'));
+  push(await captureWith(browser, { ...light, firstRun: true }, 'premier-lancement-clair', async (page) => {}, '.onboarding-callout'));
+  push(await captureWith(browser, { ...dark, firstRun: true }, 'premier-lancement-sombre', async (page) => {}, '.onboarding-callout'));
 
   fs.writeFileSync(path.join(OUT, `manifeste-${tag}.json`), JSON.stringify(files, null, 2));
   return files;

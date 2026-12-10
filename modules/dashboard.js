@@ -155,37 +155,41 @@ function weeklyTrendChart(all) {
 }
 
 // Lot L (L6-a/L6-b) : « Cette semaine » — un chiffre, une comparaison neutre, une petite courbe.
-// Le chiffre est le nombre de jours différents où l'enfant a parlé depuis lundi.
+// Le chiffre est le nombre de mots dits par l'enfant (source « enfant ») depuis lundi.
 // La courbe montre 7 jours (lundi → dimanche), la semaine dernière en gris clair derrière.
 function weekCard(logs, lang) {
-  const spoken = new Set((logs || []).map((e) => e.day).filter(Boolean));
+  const entries = (logs || []).filter((e) => e && e.source === 'enfant' && e.day);
   const todayKey = dayKey();
   const day = new Date().getDay();
   const weekday = day === 0 ? 7 : day; // lundi = 1 … dimanche = 7
   const monday = addDays(todayKey, 1 - weekday);
   const daysSinceMonday = Array.from({ length: weekday }, (_, i) => addDays(monday, i));
   const lastWeekDays = daysSinceMonday.map((d) => addDays(d, -7));
-  const countSpoken = (list) => list.filter((d) => spoken.has(d)).length;
-  const weekNumber = countSpoken(daysSinceMonday);
-  const lastNumber = countSpoken(lastWeekDays);
+  const countWords = (list) => {
+    const set = new Set(list);
+    return entries.filter((e) => set.has(e.day)).length;
+  };
+  const weekNumber = countWords(daysSinceMonday);
+  const lastNumber = countWords(lastWeekDays);
   const diff = weekNumber - lastNumber;
   const plural = (n) => (n > 1 ? 's' : '');
   const compare = diff > 0
-    ? `${formatNumber(diff, lang)} jour${plural(diff)} de plus que la semaine dernière`
+    ? `${formatNumber(diff, lang)} de plus que la semaine dernière`
     : diff < 0
-      ? `${formatNumber(-diff, lang)} jour${plural(-diff)} de moins que la semaine dernière`
+      ? `${formatNumber(-diff, lang)} de moins que la semaine dernière`
       : 'Comme la semaine dernière';
   // Moins de 7 jours de suivi : on le dit, au lieu d'afficher une courbe presque vide.
   const lastSeven = Array.from({ length: 7 }, (_, i) => addDays(todayKey, i - 6));
-  const dataDays = countSpoken(lastSeven);
+  const spoken = new Set(entries.map((e) => e.day));
+  const dataDays = lastSeven.filter((d) => spoken.has(d)).length;
   if (dataDays < 7) {
     return h('section', { class: 'card-box week-card' },
       h('h3', {}, '📅 Cette semaine'),
       h('div', { class: 'week-empty' },
-        h('p', {}, `La courbe arrive après 7 jours de suivi.`),
-        h('p', { class: 'note' }, `Vous avez ${formatNumber(dataDays, lang)} jour${plural(dataDays)} pour le moment.`)));
+        h('p', {}, 'La courbe apparaîtra après 7 jours d’utilisation.'),
+        h('p', { class: 'note' }, `Déjà ${formatNumber(dataDays, lang)} jour${plural(dataDays)}.`)));
   }
-  const perDay = (list) => list.map((d) => (logs || []).filter((e) => e.day === d).length);
+  const perDay = (list) => list.map((d) => entries.filter((e) => e.day === d).length);
   const thisWeek = perDay(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
   const previousWeek = perDay(Array.from({ length: 7 }, (_, i) => addDays(monday, i - 7)));
   const max = Math.max(1, ...thisWeek, ...previousWeek);
@@ -201,10 +205,10 @@ function weekCard(logs, lang) {
     h('h3', {}, '📅 Cette semaine'),
     h('p', { class: 'week-line' },
       h('strong', { class: 'week-number' }, formatNumber(weekNumber, lang)),
-      h('span', {}, ` jour${plural(weekNumber)} où votre enfant a parlé`)),
+      h('span', {}, ` mot${plural(weekNumber)} dit${plural(weekNumber)} cette semaine`)),
     h('p', { class: 'week-compare' }, compare),
     h('div', { class: 'week-chart' },
-      svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Jours où l’enfant a parlé, ces 7 derniers jours">
+      svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Mots dits par l’enfant, ces 7 derniers jours">
         <polyline class="week-last" points="${greyLine}" fill="none" stroke="#C9C9C4" stroke-width="2" stroke-linejoin="round"/>
         <g class="week-spark"><polyline points="${greenLine}" fill="none" stroke="#1F6F5C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
       </svg>`),
@@ -634,6 +638,8 @@ export function dashboardScreen(nav) {
     const overview = h('div', { class: 'pg-overview-block' },
       progressHead(lang),
       progressTabs(),
+      // Lot L (L6.1) : la carte « Cette semaine » passe en tout premier, avant les indicateurs.
+      safePart('Cette semaine', () => weekCard(utteranceLogs, lang)),
       h('div', { class: 'pg-kpis' },
         pgKpi('Objectifs atteints', `${formatNumber(doneCount, lang)} / ${formatNumber(peiGoals.length, lang)}`, 'Trimestre en cours', 'good'),
         pgKpi('Essais notés', formatNumber(weekTotal, lang), `${formatNumber(Math.round(weekTotal / 7), lang)} par jour en moyenne`, ''),
@@ -644,7 +650,6 @@ export function dashboardScreen(nav) {
           backupDays === null || backupDays >= 14 ? 'due' : '')));
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
-      safePart('Cette semaine', () => weekCard(utteranceLogs, lang)),
       evaluated && safePart('Filtres des objectifs', () => goalFilters(results, lang)),
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
       evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Trimestre en cours · essais du jour'))),
