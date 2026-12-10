@@ -68,6 +68,9 @@ export function setCalmMode(active, { persist = false } = {}) {
   setCalmModeAudio(calmModeState);
   if (typeof document !== 'undefined' && document.body) {
     document.body.classList.toggle('calm-mode', calmModeState);
+    // Lot L (L5.2) : la classe calm-screen porte le voile doux, l'arrêt des animations
+    // et le masquage des suggestions. calm-mode reste pour les règles existantes.
+    document.body.classList.toggle('calm-screen', calmModeState);
   }
   if (typeof document !== 'undefined' && typeof CustomEvent !== 'undefined') {
     document.dispatchEvent(new CustomEvent('kalimati-calm-mode', { detail: calmModeState }));

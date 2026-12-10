@@ -1,0 +1,217 @@
+/* lot-l-emotions.css — Lot L (L4, L5) : grands ronds « Je me sens », fiche « Sur moi »,
+   sons doux du coin calme et mode « moins de choses à l'écran ».
+   Couleurs douces fixes (jamais de rouge), texte sombre : contraste ≥ 4,5:1 en clair comme en sombre. */
+
+/* ---------- L4.1 : cinq grands ronds ---------- */
+.feel-head { display: flex; align-items: flex-start; gap: 12px; }
+.feel-head .about-me-open { min-height: 48px; flex: none; }
+
+.feel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+
+.feel-circle {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 1 / 1;
+  min-inline-size: 120px;
+  min-block-size: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  color: #3A3320;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgb(20 30 25 / 14%);
+}
+.feel-grid > .feel-circle:nth-child(5) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  inline-size: calc(50% - 6px);
+}
+
+.feel-content { background: #F6E7B0; }
+.feel-triste { background: #CFE3F5; }
+.feel-colere { background: #F1CBA8; }
+.feel-peur { background: #DDD0EE; }
+.feel-fatigue { background: #D5E2D0; }
+
+.feel-circle .feel-face,
+.feel-circle .visual { inline-size: 62px; block-size: 62px; flex: none; }
+.feel-circle .visual svg,
+.feel-circle .visual img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+
+.feel-label {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #23231F;
+}
+.feel-dr { display: block; font-size: 15px; line-height: 1.2; color: #3B3B34; opacity: .9; }
+
+.feel-circle .check-dot {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  background: #1F6F5C;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 30px;
+  text-align: center;
+  display: none;
+}
+.feel-circle.on .check-dot { display: block; }
+.feel-circle.on { outline: 4px solid #1F6F5C; outline-offset: -4px; }
+
+/* ---------- L4.2 : intensité et stratégies de calme ---------- */
+.feel-said {
+  margin: 6px 0 10px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text, #23231F);
+  min-height: 1.3em;
+}
+
+.feel-intensity-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0 10px;
+}
+.feel-intensity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-block-size: 54px;
+  aspect-ratio: 1 / 1;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  color: #23231F;
+  font-weight: 800;
+  cursor: pointer;
+}
+.feel-intensity span:first-child { font-size: 10px; line-height: 1; opacity: .6; }
+.feel-intensity span:last-child { font-size: 13px; line-height: 1.1; }
+.feel-intensity-peu { inline-size: 54px; }
+.feel-intensity-moyen { inline-size: 66px; }
+.feel-intensity-beaucoup { inline-size: 78px; }
+.feel-intensity.feel-zone-content { background: #F6E7B0; }
+.feel-intensity.feel-zone-triste { background: #CFE3F5; }
+.feel-intensity.feel-zone-colere { background: #F1CBA8; }
+.feel-intensity.feel-zone-peur { background: #DDD0EE; }
+.feel-intensity.feel-zone-fatigue { background: #D5E2D0; }
+
+.feel-coping {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px 0 10px;
+}
+.feel-coping-choice { min-block-size: 96px; }
+
+.more-emotions > summary.more-emotions-btn { list-style: none; margin: 8px 0; }
+.more-emotions > summary.more-emotions-btn::-webkit-details-marker { display: none; }
+
+/* ---------- L4.3 : fiche « Sur moi » ---------- */
+.about-me-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: auto;
+  background: rgb(12 18 16 / 45%);
+}
+.about-me-sheet,
+.about-me-editor {
+  background: var(--surface, #FFFFFF);
+  color: var(--text, #23231F);
+  inline-size: min(680px, 100%);
+  min-block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px 28px;
+}
+.about-me-head { justify-content: space-between; align-items: center; }
+.about-me-head h2 { margin: 0; font-size: 24px; }
+.about-me-photo { align-self: center; inline-size: 120px; block-size: 120px; }
+.about-me-photo .visual,
+.about-me-photo .visual svg,
+.about-me-photo .visual img { inline-size: 100%; block-size: 100%; }
+.about-me-scroll { display: flex; flex-direction: column; gap: 12px; }
+.about-me-row {
+  background: var(--brand-soft, #EEF6F2);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.about-me-row h3 { margin: 0 0 4px; font-size: 19px; }
+.about-me-row p { margin: 0; font-size: 21px; line-height: 1.35; overflow-wrap: anywhere; }
+.about-me-form { gap: 10px; }
+.about-me-field-row { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.about-me-field { min-block-size: 48px; font-size: 18px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line, #D8D8D0); }
+.about-me-entry .row { margin-top: 8px; }
+
+/* ---------- L5.1 : sons doux ---------- */
+.calm-sounds-row { flex-wrap: wrap; gap: 8px; }
+.calm-sounds-row .btn { min-block-size: 48px; }
+.calm-volume-row { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.calm-volume { inline-size: 100%; block-size: 44px; accent-color: #1F6F5C; }
+.calm-sound-state { text-align: center; }
+
+/* ---------- L5.2 : moins de choses à l'écran ---------- */
+.calm-mode-row { min-block-size: 48px; align-items: center; gap: 10px; font-weight: 700; }
+.calm-mode-row input { inline-size: 28px; block-size: 28px; accent-color: #1F6F5C; }
+
+body.calm-screen::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  opacity: .2;
+  pointer-events: none;
+  z-index: 9000;
+}
+body.calm-screen *,
+body.calm-screen *::before,
+body.calm-screen *::after {
+  animation: none !important;
+  transition: none !important;
+}
+body.calm-screen .suggest-row,
+body.calm-screen #suggest-row { display: none !important; }
+body.calm-screen .nour-bubbles,
+body.calm-screen .bubbles-overlay { display: none !important; }
+
+@media (max-width: 430px) {
+  .feel-circle .feel-face,
+  .feel-circle .visual { inline-size: 56px; block-size: 56px; }
+  .feel-label { font-size: 18px; }
+  .about-me-sheet,
+  .about-me-editor { padding: 14px 12px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feel-circle,
+  .feel-intensity { transition: none; }
+}

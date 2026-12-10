@@ -37,6 +37,8 @@ import { isStudyMode, studyModeBox } from './study-mode.js';
 import { followupShareBox } from './followup.js';
 import { getTimerShowNumbers, setTimerShowNumbers, TIMER_SETTING_KEY } from './timer.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { openAboutMeEditor } from './about-me.js';
+import { lotLText } from './lot-l-i18n.js';
 import { updateBox } from './app-update.js';
 import { storageWarningBox } from './storage-warning.js';
 import { childrenBox } from './children-box.js';
@@ -557,6 +559,11 @@ export function dashboardScreen(nav) {
       // v10.75 (lot design E) : une légende toujours visible, avec une icône et un mot (jamais la couleur seule).
       evaluated ? h('p', { class: 'status-legend' },
         h('span', {}, '✅ Atteint'), h('span', {}, '🔄 En cours'), h('span', {}, '○ À commencer')) : null,
+      // Lot L (L4.3) : la fiche « Sur moi » se remplit ici, en mode parent. Elle reste locale.
+      safePart('Fiche « Sur moi »', () => h('section', { class: 'card-box about-me-entry' },
+        h('h3', {}, '📝 Fiche « Sur moi »'),
+        h('p', { class: 'note' }, 'Remplie par l’adulte. L’enfant la montre quand il en a besoin ; elle ne sort jamais du téléphone.'),
+        h('div', { class: 'row' }, btn(lotLText('aboutMe', lang), () => openAboutMeEditor(lang), 'ghost')))),
       // v10.6 (F14) : les 23 sections sont repliées ; on ouvre seulement celle qu'on veut.
       ...(evaluated ? SECTIONS.map((s) => safePart(`Section ${s.id}`, () => {
         const sectionGoals = goalsOf(s.id);

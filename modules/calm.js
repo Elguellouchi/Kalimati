@@ -13,6 +13,9 @@ import { renderVisual, EMOTIONS } from './visuals.js';
 import { playBeep, playClap } from '../media.js';
 import { friendCompanionBanner, unlockFriendSticker } from './friends.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { profile, saveProfile } from './aba.js';
+import { lotLText } from './lot-l-i18n.js';
+import { calmSoundsSupported, calmSoundState, startCalmSound, stopCalmSound, setCalmVolume, getCalmVolume } from './calm-sounds.js';
 
 const BREATH_SECONDS = 4;
 const FEELINGS = ['content', 'triste', 'colere', 'peur', 'fatigue', 'mal'];
@@ -160,6 +163,41 @@ function feelings(lang) {
       h('span', { class: 'emoji' }, emoji), h('span', { class: 'label' }, fr)))));
 }
 
+// Lot L (L5.1) : sons doux fabriqués par l'appli. Aucun fichier, aucune licence.
+// La rangée disparaît d'elle-même quand Web Audio n'existe pas.
+function sounds(lang) {
+  if (!calmSoundsSupported()) return null;
+  const state = h('p', { class: 'note calm-sound-state', 'aria-live': 'polite' }, lotLText('silence', lang));
+  const choose = async (kind, label) => {
+    const ok = await startCalmSound(kind);
+    state.textContent = ok ? label : lotLText('silence', lang);
+  };
+  const slider = h('input', {
+    type: 'range', min: '0', max: '100', step: '5',
+    value: String(Math.round(getCalmVolume() * 100)),
+    class: 'calm-volume', 'aria-label': 'Volume des sons',
+    oninput: () => setCalmVolume(Number(slider.value) / 100),
+  });
+  const stop = () => { stopCalmSound(); state.textContent = lotLText('silence', lang); };
+  return h('section', { class: 'calm-block calm-sounds' },
+    h('h3', {}, `🎵 ${lotLText('sounds', lang)}`),
+    h('div', { class: 'row center calm-sounds-row' },
+      btn(`🌧️ ${lotLText('rain', lang)}`, () => choose('rain', lotLText('rain', lang)), 'primary'),
+      btn(`🌊 ${lotLText('sea', lang)}`, () => choose('sea', lotLText('sea', lang)), 'primary'),
+      btn(`🤫 ${lotLText('silence', lang)}`, stop, 'ghost')),
+    h('div', { class: 'calm-volume-row' }, slider, state));
+}
+
+// Lot L (L5.2) : le mode « moins de choses à l'écran », activable ici et dans Progrès.
+function calmModeRow(lang) {
+  const box = h('input', { type: 'checkbox', class: 'calm-mode-toggle' });
+  box.checked = Boolean(profile.calmMode);
+  box.onchange = async () => {
+    try { await saveProfile({ calmMode: box.checked }); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglage_calme_non_garde', { module: 'modules/calm.js', sev: 'warn' }); }
+  };
+  return h('label', { class: 'row calm-mode-row' }, box, h('span', {}, `🌿 ${lotLText('lessStuff', lang)}`));
+}
+
 // === [DEBUT MODIF v10.5 : 4.22 · F08 & 4.42 · A12 — Jmimla la chamelle après 30 s, aria-modal, touche Échap et restauration du focus] ===
 let jmimlaTimer = 0;
 let calmTriggerEl = null;
@@ -189,6 +227,7 @@ function onCalmKeyDown(e) {
 
 export function closeCalm() {
   stopSpeaking();
+  stopCalmSound(); // Lot L (L5.1) : fermer le coin calme coupe le son de pluie ou de mer.
   if (jmimlaTimer) { clearTimeout(jmimlaTimer); jmimlaTimer = 0; }
   if (doneTimer) { clearTimeout(doneTimer); doneTimer = 0; }
   document.removeEventListener('keydown', onCalmKeyDown);
@@ -211,6 +250,8 @@ export function openCalm(lang = 'fr') {
     h('div', { class: 'calm-panel' },
       h('div', { class: 'row calm-head' }, h('h2', {}, '🌈 Mon coin calme'), closeBtn),
       friendCompanionBanner('calm', { lang }),
+      calmModeRow(lang),
+      sounds(lang),
       breathing(lang), bubbles(lang), counting(lang), feelings(lang)));
   document.addEventListener('keydown', onCalmKeyDown);
   // Lot 10 (L10-03) : un appui à côté du panneau ferme aussi le coin calme.

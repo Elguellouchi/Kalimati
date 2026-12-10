@@ -396,7 +396,9 @@ test('L4-e — la fiche « Sur moi » se remplit en mode parent et s’affiche p
   await page.locator('[data-about="aime"]').fill('les bulles');
   await page.locator('[data-about="calme"]').fill('un câlin');
   await page.locator('[data-about="appeler"]').fill('Maman');
-  await page.getByRole('button', { name: /Enregistrer/ }).click();
+  await page.locator('.about-me-editor').getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  // La fiche se ferme seulement quand l'écriture locale est finie : on l'attend avant de recharger.
+  await expect(page.locator('.about-me-editor')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
   await openSpace(page, 'emotions');
@@ -409,6 +411,15 @@ test('L4-e — la fiche « Sur moi » se remplit en mode parent et s’affiche p
 test('L5-a — « Pluie » démarre un vrai son local, fermer l’arrête', async ({ page }) => {
   await start(page);
   await page.locator('#calm').click();
+  // Le WebKit de Playwright n'expose pas Web Audio (contrairement au vrai Safari iPhone) :
+  // on vérifie alors le repli voulu par le cahier — la rangée disparaît, le coin calme reste
+  // utilisable. Sur un navigateur qui sait jouer du son, on vérifie le vrai départ et le vrai arrêt.
+  const supported = await page.evaluate(() => Boolean(window.AudioContext || window.webkitAudioContext));
+  if (!supported) {
+    await expect(page.locator('.calm-sounds')).toHaveCount(0);
+    await expect(page.locator('.calm-close')).toBeVisible();
+    return;
+  }
   await page.getByRole('button', { name: /Pluie/ }).click();
   await expect.poll(() => page.evaluate(async () => (await import('/modules/calm-sounds.js')).calmSoundState())).toBe('running');
   await page.locator('.calm-close').click();
