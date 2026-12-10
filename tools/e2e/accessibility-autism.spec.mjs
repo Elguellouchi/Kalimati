@@ -7,14 +7,14 @@ import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, visibleCards } from '
 const CALM_TRIGGER = '#calm';
 const STRIP_CARD = '#strip-cards button.card';
 
-async function startSeeded(page, { rows = 2, theme = null } = {}) {
+async function startSeeded(page, { rows = 2, theme = null, shortcuts = null } = {}) {
   if (theme) {
     await page.addInitScript((value) => {
       try { localStorage.setItem('kalimati-theme', value); } catch { /* stockage indisponible */ }
     }, theme);
   }
   const handler = async (route) => {
-    await page.evaluate(async (count) => {
+    await page.evaluate(async ({ count, chosen }) => {
       const db = await import('/db.js');
       const cards = Array.from({ length: count }, (_, index) => {
         const row = Math.floor(index / 4) + 1;
@@ -35,7 +35,10 @@ async function startSeeded(page, { rows = 2, theme = null } = {}) {
       await db.setSetting('seeded', true);
       await db.setSetting('lang', 'fr');
       await db.setSetting('cols', 4);
-    }, rows * 4);
+      // Lot L (L1.1) : Coin calme n'est plus dans la rangée par défaut. Les tests du coin
+      // calme le remettent parmi les trois raccourcis, comme un parent peut le faire.
+      if (chosen) await db.setSetting('kidShortcuts', chosen);
+    }, { count: rows * 4, chosen: shortcuts });
     await route.continue();
   };
   await page.route('**/app.js', handler);
@@ -91,11 +94,14 @@ test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
 
-test('TAcc-01 — le coin calme reste visible et nommé dans les six espaces', async ({ page }) => {
-  await startSeeded(page);
+test('TAcc-01 — le coin calme reste visible et nommé dans les cinq espaces de l’enfant', async ({ page }) => {
+  await startSeeded(page, { shortcuts: ['toilets', 'pause', 'calme'] });
   const calm = page.locator(CALM_TRIGGER);
   await expect(calm).toHaveAttribute('aria-label', 'Coin calme');
-  for (const name of ['Accueil', 'Parler', 'Jeux', 'Ma journée', 'Émotions', 'Progrès']) {
+  // Lot L (L1.3) : Progrès n'est plus un espace de l'enfant (il ne s'ouvre qu'en mode
+  // parent). Le contrôle des six espaces devient cinq espaces enfant ; le test L1-g
+  // vérifie les cinq entrées enfant et la sixième en mode parent.
+  for (const name of ['Accueil', 'Parler', 'Jeux', 'Ma journée', 'Émotions']) {
     const button = page.locator('#spaces .space-btn').filter({ hasText: name });
     await button.click();
     await expect(button).toHaveAttribute('aria-current', 'page');
@@ -112,7 +118,7 @@ test('TAcc-01 — le coin calme reste visible et nommé dans les six espaces', a
 });
 
 test('TAcc-02 — le coin calme ne disparaît pas quand la grille défile (390×320 et 1000×400)', async ({ page }) => {
-  await startSeeded(page, { rows: 6 });
+  await startSeeded(page, { rows: 6, shortcuts: ['toilets', 'pause', 'calme'] });
   await openTalk(page);
   for (const size of [{ width: 390, height: 320 }, { width: 1000, height: 400 }]) {
     await page.setViewportSize(size);
@@ -141,7 +147,7 @@ test('TAcc-02 — le coin calme ne disparaît pas quand la grille défile (390×
 });
 
 test('TAcc-03 — le coin calme est une fenêtre nommée, Échap ferme et le focus revient', async ({ page }) => {
-  await startSeeded(page);
+  await startSeeded(page, { shortcuts: ['toilets', 'pause', 'calme'] });
   await page.locator(CALM_TRIGGER).click();
   const overlay = page.locator('.calm-overlay');
   await expect(overlay).toBeVisible();
@@ -158,7 +164,7 @@ test('TAcc-03 — le coin calme est une fenêtre nommée, Échap ferme et le foc
 });
 
 test('TAcc-04 — un appui à côté du panneau ferme le coin calme', async ({ page }) => {
-  await startSeeded(page);
+  await startSeeded(page, { shortcuts: ['toilets', 'pause', 'calme'] });
   await page.locator(CALM_TRIGGER).click();
   await expect(page.locator('.calm-overlay')).toBeVisible();
   await page.locator('.calm-overlay').click({ position: { x: 3, y: 3 } });
@@ -167,7 +173,7 @@ test('TAcc-04 — un appui à côté du panneau ferme le coin calme', async ({ p
 });
 
 test('TAcc-05 — « 😌 Je suis calme » ferme le coin calme après un court merci', async ({ page }) => {
-  await startSeeded(page);
+  await startSeeded(page, { shortcuts: ['toilets', 'pause', 'calme'] });
   await page.locator(CALM_TRIGGER).click();
   const bubbles = page.locator('.calm-block').filter({ hasText: 'Bulles à éclater' });
   await expect(bubbles).toBeVisible();
@@ -286,7 +292,7 @@ test('TAcc-08 — Tab atteint une carte et les flèches déplacent le focus avec
 });
 
 test('TAcc-09 — au clavier, Entrée ouvre le coin calme et Échap le ferme', async ({ page }) => {
-  await startSeeded(page);
+  await startSeeded(page, { shortcuts: ['toilets', 'pause', 'calme'] });
   await page.locator(CALM_TRIGGER).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.calm-overlay')).toBeVisible();

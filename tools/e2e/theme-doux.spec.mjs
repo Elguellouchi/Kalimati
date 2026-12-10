@@ -179,9 +179,9 @@ function expectNeutralMedia(snapshot) {
   });
 }
 
-async function seedInstalledCards(page) {
+async function seedInstalledCards(page, { calm = false } = {}) {
   await page.route('**/app.js', async (route) => {
-    await page.evaluate(async () => {
+    await page.evaluate(async (withCalm) => {
       const db = await import('/db.js');
       const cards = Array.from({ length: 3 }, (_, index) => ({
         id: `test-v1045-${index}`, wordId: `test-v1045-${index}`, cat: 'manger', gram: 'noun',
@@ -192,7 +192,10 @@ async function seedInstalledCards(page) {
       await db.setSetting('seeded', true);
       await db.setSetting('lang', 'fr');
       await db.setSetting('cols', 4);
-    });
+      // Lot L (L1.1) : Coin calme n'est plus dans la rangée par défaut. L'audit KB1 le
+      // remet parmi les trois raccourcis, comme un parent peut le faire.
+      if (withCalm) await db.setSetting('kidShortcuts', ['toilets', 'pause', 'calme']);
+    }, calm);
     await route.continue();
   });
 }
@@ -785,7 +788,7 @@ test('Lot K bis — coin calme, feuille « Mode adulte » : contraste, rouge et 
   // Défaut prouvé avant correction : en Doux sombre, le panneau calme restait clair
   // (patron vert pâle) sous un texte devenu clair. Titre à 1,03:1 et « Je respire » à 1,06:1.
   await observeTheme(page, { savedTheme: 'doux' });
-  await seedInstalledCards(page);
+  await seedInstalledCards(page, { calm: true });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');

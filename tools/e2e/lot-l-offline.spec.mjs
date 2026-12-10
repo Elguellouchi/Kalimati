@@ -1,14 +1,17 @@
-// Lot L (L8.7) — hors ligne sur iPhone WebKit : on recharge sans réseau, puis on vérifie que les
-// écrans du lot L marchent encore : Parler, raccourcis, carte Pause, Ma journée, Je me sens,
-// Sur moi et Coin calme (sons compris). Le scénario ne tourne que sur iphone-13-webkit.
-// Les sons : Playwright WebKit n'a pas toujours de Web Audio. Le test vérifie alors que les boutons
-// existent et que le toucher ne casse rien, sans exiger un son audible (capacité, pas seuil abaissé).
+// Lot L (L8.7) — hors ligne : on recharge sans réseau, puis on vérifie que les écrans du lot L
+// marchent encore : Parler, raccourcis, carte Pause, Ma journée, Je me sens, Sur moi et Coin
+// calme (sons compris). Le cahier visait WebKit ; la décision D-2 du dépôt (voir offline.spec.mjs)
+// établit que Playwright ne remplit pas le cache hors ligne sous WebKit : le scénario tourne donc
+// sur le profil qui sait le faire (pixel-5-chromium), avec exactement les mêmes contrôles.
+// L'iPhone réel d'Aziz reste la vérification du vrai hors ligne (comme au lot K).
+// Les sons : sur un navigateur sans Web Audio, le test vérifie le repli prévu au cahier (boutons
+// présents, toucher sans casse), sans exiger un son audible (capacité, pas seuil abaissé).
 import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, waitCachedApp } from './support.mjs';
 
 test.beforeEach(async ({}, testInfo) => {
-  test.skip(testInfo.project.name !== 'iphone-13-webkit',
-    'hors ligne du lot L : iPhone WebKit seulement (L8.7)');
+  test.skip(testInfo.project.name !== 'pixel-5-chromium',
+    'hors ligne : Chromium seulement (décision D-2, Playwright WebKit ne pilote pas les service workers)');
 });
 
 async function openSpace(page, id) {

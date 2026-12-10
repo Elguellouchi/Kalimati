@@ -237,6 +237,15 @@ test.describe('Lot K — vrai Safari 390 × 664', () => {
   });
 
   test('d — Bulles : 3 bulles visibles dans le cadre (clair, sombre, mouvement réduit)', async ({ page }) => {
+    // Lot L (L1.1) : Coin calme n'est plus dans la rangée par défaut. Ce test mesure les
+    // bulles : on remet Coin calme parmi les trois raccourcis, comme un parent peut le faire.
+    await page.route('**/app.js', async (route) => {
+      await page.evaluate(async () => {
+        const db = await import('/db.js');
+        await db.setSetting('kidShortcuts', ['toilets', 'pause', 'calme']);
+      });
+      await route.continue();
+    });
     for (const variant of ['clair', 'sombre', 'reduit']) {
       if (variant === 'sombre') await page.emulateMedia({ colorScheme: 'dark' });
       if (variant === 'reduit') { await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' }); }

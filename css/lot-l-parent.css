@@ -26,6 +26,11 @@
   cursor: pointer;
 }
 .goal-filter.on { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
+/* En sombre, la marque devient un vert clair : le texte blanc n'aurait que 1,9:1.
+   On garde la pastille et on écrit en sombre dessus (contraste mesuré ≥ 4,5:1). */
+@media (prefers-color-scheme: dark) {
+  .goal-filter.on { color: #10201A; }
+}
 .goal-filter:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .goal-filters-other { color: var(--muted); }
 .goal-filters[data-goal-filter="progress"] ~ * .dash-row[data-status="done"],

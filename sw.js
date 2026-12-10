@@ -21,7 +21,7 @@ const FILES = [
   // Lot C (v10.73) : hub de la barre parent (six sections repliables)
   './modules/parent-hub.js',
   // Lot L (v10.81) : raccourcis de l'enfant, grandes cartes de demande, textes des 11 langues
-  './modules/kid-requests.js', './modules/lot-l-i18n.js',
+  './modules/kid-requests.js', './modules/lot-l-i18n.js', './modules/boot-readiness.js',
   // Lot 5 : séances de mesure (100 % locales, jamais sauvegardées ni synchronisées)
   './modules/measure-session.js', './modules/measure-session-view.js',
   // Lot 6 : grille à imprimer (A4, depuis le téléphone, jamais envoyée)
@@ -86,7 +86,6 @@ const FILES = [
   './modules/card-migration.js',
   // v10.23 : moteur tactile central, langue jumelle, quadrillage des émotions
   './modules/tap-engine.js', './modules/twin-language.js', './modules/mood-meter.js', './modules/coping-choices.js', './modules/invite-boot.js', './modules/text-to-picto.js', './modules/place-boards.js', './modules/scenes.js', './modules/caregiver-tips.js', './modules/child-profiles.js', './modules/children-box.js', './modules/talk-modes.js', './modules/ortho-path.js', './modules/ortho-path-data.js', './modules/trace-sound.js', './modules/model-videos.js', './modules/wardrobe-data.js', './modules/voice-mask.js', './modules/voice-mask-data.js', './modules/strip-controller.js', './modules/views.js', './modules/views-home.js', './modules/home-now.js', './modules/sky-banner.js', './modules/parent-lock.js', './modules/talk-tools.js', './modules/reading-filter.js', './modules/theme-history.js', './modules/backup-ui.js', './modules/backup-reminder.js', './modules/startup-timing.js', './modules/voice-preload.js', './modules/voice-ready.js', './modules/voice-audio.js', './modules/voice-early.js',
-  './modules/tap-engine.js', './modules/twin-language.js', './modules/mood-meter.js', './modules/coping-choices.js', './modules/invite-boot.js', './modules/text-to-picto.js', './modules/place-boards.js', './modules/scenes.js', './modules/caregiver-tips.js', './modules/child-profiles.js', './modules/children-box.js', './modules/talk-modes.js', './modules/ortho-path.js', './modules/ortho-path-data.js', './modules/trace-sound.js', './modules/model-videos.js', './modules/wardrobe-data.js', './modules/voice-mask.js', './modules/voice-mask-data.js', './modules/strip-controller.js', './modules/views.js', './modules/views-home.js', './modules/home-now.js', './modules/parent-lock.js', './modules/talk-tools.js', './modules/reading-filter.js', './modules/theme-history.js', './modules/backup-ui.js', './modules/backup-reminder.js', './modules/startup-timing.js', './modules/voice-preload.js', './modules/voice-ready.js', './modules/voice-audio.js', './modules/voice-early.js',
   // Lot L (L4, L5) : « Je me sens », fiche « Sur moi », sons doux du coin calme et textes du lot.
   './css/lot-l-emotions.css', './modules/feelings.js', './modules/about-me.js', './modules/calm-sounds.js',
   // v9.14 : voix des 7 Amis (Shimmer)
@@ -144,7 +143,10 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE);
     // v10.7.2 : fichiers de l'appli redemandés au site (pas la copie du navigateur, qui pouvait être
     // l'ancienne version et mélanger deux versions du code).
-    await cache.addAll(FILES.map((file) => new Request(file, { cache: 'no-cache' })));
+    // v10.81 : cache.addAll refuse une liste contenant deux fois le même fichier
+    // (InvalidStateError) et annule toute l'installation. Un doublon dans la liste
+    // ne doit jamais casser le hors ligne : on dédoublonne avant de télécharger.
+    await cache.addAll([...new Set(FILES)].map((file) => new Request(file, { cache: 'no-cache' })));
     const missing = await warmOptionalAssets(cache);
     missing.forEach((file) => cache.add(file).catch(() => {}));
     // L1-08 : pas de skipWaiting à l'installation ; l'application demande l'activation en arrière-plan.

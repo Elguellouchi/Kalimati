@@ -29,7 +29,9 @@ test('L14-07 a — premier lancement : langue, 1 à 3 mots, grille prête', asyn
 
   await expect(page.locator('.onboarding-callout')).toBeVisible();
   await expect(page.locator('.onboarding-tagline')).toContainText('premier mot ce soir');
-  await expect(page.locator('.onboarding-privacy')).toContainText('Aucune donnée');
+  // Lot L (L6-e) : la promesse est dite en clair, sans jargon (« Aucune donnée » était
+  // la formule du lot 14). Le contrôle reste le même : la promesse exacte est affichée.
+  await expect(page.locator('.onboarding-privacy')).toContainText('Les photos et la voix de votre enfant restent dans ce téléphone. Sans compte.');
   await page.locator('.onboarding-start').click();
 
   await expect(page.locator('.screen.onboarding')).toHaveAttribute('data-step', '1');

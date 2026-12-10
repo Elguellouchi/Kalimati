@@ -70,21 +70,22 @@ body:not(.parent) .screen-day .sched-row.done .sched-check {
   color: #23302A;
   font-weight: 700;
   font-size: clamp(16px, 4.2vw, 20px);
-  /* Lumière douce du matin : pêche et ciel clair. */
-  background: linear-gradient(160deg, #FFF4DC 0%, #E8F3FA 60%, #DDEFF7 100%);
+  /* Lumière douce du matin. Un aplat, jamais un dégradé : la charte Doux
+     interdit les dégradés CSS (audit theme-doux), le soleil de l'icône suffit. */
+  background: #EEF4F8;
 }
 
 .sky-banner.sky-apres-midi {
-  background: linear-gradient(160deg, #FFF3D6 0%, #E3F0FB 55%, #D6E9F8 100%);
+  background: #ECF2F7;
 }
 
 .sky-banner.sky-soir {
-  background: linear-gradient(160deg, #FBE6D4 0%, #E9DFF2 55%, #D9E2F4 100%);
+  background: #F2E9E3;
   color: #2E2A3A;
 }
 
 .sky-banner.sky-nuit {
-  background: linear-gradient(160deg, #E6E9F7 0%, #DCE3F3 55%, #D3DCEE 100%);
+  background: #E0E5F1;
   color: #232A3E;
 }
 
@@ -110,14 +111,14 @@ body:not(.parent) .screen-day .sched-row.done .sched-check {
   :root[data-theme="doux"] .sky-banner,
   :root:not([data-theme="simple"]):not([data-theme="contraste"]) .sky-banner {
     color: #F1F6F4;
-    background: linear-gradient(160deg, #2B3A3F 0%, #223036 60%, #1E2B31 100%);
+    background: #223036;
     border-color: #3B4C50;
   }
   :root[data-theme="doux"] .sky-banner.sky-soir {
-    background: linear-gradient(160deg, #3A2F3B 0%, #2B2A3C 60%, #232A3A 100%);
+    background: #2B2A3C;
   }
   :root[data-theme="doux"] .sky-banner.sky-nuit {
-    background: linear-gradient(160deg, #232A3A 0%, #1E2533 60%, #1A212D 100%);
+    background: #1E2533;
   }
 }
 

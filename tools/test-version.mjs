@@ -49,6 +49,15 @@ for (const file of ['pro-auth', 'pro-backend', 'pro-cabinet', 'admin-dashboard']
   assert.match(sw, new RegExp(`\\./modules/${file}\\.js`), `modules/${file}.js absent de la liste précachée de sw.js`);
 }
 
+// Lot L (v10.81) : un fichier cité deux fois fait échouer cache.addAll (InvalidStateError)
+// et le navigateur supprime alors l'enregistrement du service worker : plus d'hors ligne.
+// Cette vérification a été ajoutée après une fusion qui avait dupliqué 34 modules.
+const filesLiteral = /const FILES = (\[[\s\S]*?\]);/.exec(sw);
+assert.ok(filesLiteral, 'liste FILES introuvable dans sw.js');
+const precacheFiles = Function(`return ${filesLiteral[1]}`)();
+const precacheDoubles = [...new Set(precacheFiles.filter((file, index) => precacheFiles.indexOf(file) !== index))];
+assert.deepEqual(precacheDoubles, [], `sw.js : fichiers précachés en double (cache.addAll échoue) : ${precacheDoubles.join(', ')}`);
+
 const admin = read('modules/admin-beta.js');
 assert.equal(/export const APP_VERSION = 'v/.test(admin), false, 'admin-beta.js doit importer APP_VERSION, pas le redéfinir');
 assert.match(read('app.js'), /import \{ APP_VERSION \} from '\.\/modules\/version\.js'/);

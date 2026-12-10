@@ -39,10 +39,41 @@ d'émotion, pour rester lisibles quel que soit le thème.
 | Couleur | Nom | Rôle |
 |---|---|---|
 | `#FFFFFF` | blanc | texte des pastilles actives sur le vert `--brand` (contraste ≥ 4,5:1) |
+| `#10201A` | encre sur pastille | texte de la pastille active en mode sombre, sur le vert clair (contraste ≥ 4,5:1) |
 
 Toutes les autres couleurs de `css/lot-l-parent.css` viennent des variables du thème
 (`--surface`, `--text`, `--muted`, `--brand`, `--brand-dark`, `--line`), donc elles suivent
 automatiquement les thèmes Doux, Scolaire, Simple et Contraste, en clair comme en sombre.
+
+## Journée — `css/lot-l-journee.css`
+
+Le ciel du moment est un aplat, jamais un dégradé : la charte Doux interdit les dégradés CSS.
+Les teintes restent sous 45 % de saturation et le texte garde un contraste ≥ 4,5:1.
+
+| Couleur | Nom | Rôle |
+|---|---|---|
+| `#EEF4F8` | ciel du matin | bandeau du matin |
+| `#ECF2F7` | ciel de l'après-midi | bandeau de l'après-midi |
+| `#F2E9E3` | ciel du soir | bandeau du soir |
+| `#2E2A3A` | encre du soir | texte sur le ciel du soir |
+| `#E0E5F1` | ciel de la nuit | bandeau de la nuit |
+| `#232A3E` | encre de la nuit | texte sur le ciel de la nuit |
+| `#223036` | ciel sombre | bandeau en mode sombre |
+| `#2B2A3C` | ciel du soir sombre | bandeau du soir en mode sombre |
+| `#1E2533` | ciel de nuit sombre | bandeau de la nuit en mode sombre |
+
+## Émotions — `css/lot-l-emotions.css`
+
+Pastels volontairement peu saturés (≤ 45 % HSL). Le mot écrit sur chaque pastille garde un
+contraste ≥ 4,5:1, en clair comme en sombre.
+
+| Couleur | Nom | Rôle |
+|---|---|---|
+| `#E9E3D2` | calme | pastille « calme » |
+| `#DCE7F1` | tristesse | pastille « triste » |
+| `#EADACB` | colère douce | pastille « en colère » |
+| `#DED7EE` | peur | pastille « peur » |
+| `#D5E2D0` | fatigue | pastille « fatigué » |
 
 ## Règle de vérification
 

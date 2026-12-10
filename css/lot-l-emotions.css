@@ -30,7 +30,8 @@
   color: #3A3320;
   text-align: center;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgb(20 30 25 / 14%);
+  /* Un trait, pas d'ombre : la charte Doux garde des surfaces mates (audit theme-doux). */
+  border: 2px solid rgb(35 48 42 / 12%);
 }
 .feel-grid > .feel-circle:nth-child(5) {
   grid-column: 1 / -1;
@@ -38,10 +39,12 @@
   inline-size: calc(50% - 6px);
 }
 
-.feel-content { background: #F6E7B0; }
-.feel-triste { background: #CFE3F5; }
-.feel-colere { background: #F1CBA8; }
-.feel-peur { background: #DDD0EE; }
+/* Pastels volontairement peu saturés (≤ 45 % HSL) : la charte Doux l'exige sur
+   les grandes surfaces ; le contraste du mot reste ≥ 4,5:1 (11:1 et plus). */
+.feel-content { background: #E9E3D2; }
+.feel-triste { background: #DCE7F1; }
+.feel-colere { background: #EADACB; }
+.feel-peur { background: #DED7EE; }
 .feel-fatigue { background: #D5E2D0; }
 
 .feel-circle .feel-face,

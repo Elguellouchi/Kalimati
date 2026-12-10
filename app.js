@@ -17,7 +17,7 @@ import { applyUppercase, UPPERCASE_SETTING_KEY } from './modules/about.js';
 import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
-import { setupPause } from './modules/pause.js'; import { setupKidShortcuts } from './modules/kid-requests.js';
+import { setupPause } from './modules/pause.js'; import { startReadyServices } from './modules/boot-readiness.js';
 import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
 import { setupParentHub } from './modules/parent-hub.js'; // Lot C (v10.73) : barre parent en six sections repliables
 import { logOrtho } from './modules/ex-ortho.js';
@@ -54,7 +54,7 @@ import { startAppUpdateWatch } from './modules/app-update.js';
 import { createCardLoader } from './modules/app-boot.js';
 import { createTalkTools } from './modules/talk-tools.js';
 import { createStripController } from './modules/strip-controller.js';
-import { initUtteranceLog, recordUtterance, purgeExpiredUtteranceLogs } from './modules/utterance-log.js';
+import { recordUtterance, purgeExpiredUtteranceLogs } from './modules/utterance-log.js';
 import { initMeasureSession } from './modules/measure-session.js';
 import { initMeasureSessionTimer } from './modules/measure-session-view.js';
 import { createViews } from './modules/views.js';
@@ -631,9 +631,9 @@ async function init() {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'measure_session_init_failed');
     });
   }
-  await initUtteranceLog();
   initMeasureSessionTimer();
-  setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet(); await setupKidShortcuts(app); // Lot L (L1.1) : raccourcis lus avant le premier rendu
+  setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet();
+  await startReadyServices(app); // Lot L (L8) : journal + raccourcis, sans attendre la base en secours
   obfUi.setupObfBar(); // Lot 13 : boutons Exporter / Importer du panneau parent
   shareUi.setupShareBar(); // Lot 14 : fiche de réglage et lien de partage du panneau parent
   qrUi.setupQrBar(); // Lot 15 : transfert de grille par QR (envoi et réception)
