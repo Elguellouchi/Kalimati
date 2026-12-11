@@ -222,6 +222,11 @@ test('L2-b — aucun libellé coupé au milieu d’un mot, ponctuation insécabl
 });
 
 test('L2-c — trois rangées complètes visibles à 390 × 664', async ({ page }) => {
+  // Le profil « sans caches » joue le Chrome d'iPhone (appareil D2) mais démarre dans une
+  // fenêtre de bureau (1280 × 720) : sur cette largeur, les cartes carrées sont bien plus
+  // hautes et trois rangées ne peuvent pas tenir. Le titre du test dit 390 × 664 : on impose
+  // donc la taille du téléphone sur tous les profils, sans changer le contrôle.
+  await page.setViewportSize({ width: 390, height: 664 });
   await start(page);
   await page.locator('.home-grid .tile-talk').click();
   await expect(page.locator('main .grid button.card').first()).toBeVisible();
@@ -236,13 +241,16 @@ test('L2-c — trois rangées complètes visibles à 390 × 664', async ({ page 
 
 test('L2-d — le choix touché reçoit un rond vert coché, les autres s’estompent', async ({ page }) => {
   await start(page);
+  // Le jeu mélange les réponses et, sans bonne réponse indiquée, en désigne une au hasard.
+  // On fixe donc la bonne réponse (Pomme) : quand l'enfant la touche, elle garde son
+  // image nette et l'autre choix s'estompe, comme dans la vraie partie réussie.
   await page.evaluate(async () => {
     const { choiceBoard } = await import(new URL('modules/widgets.js', location.href).href);
     const host = document.createElement('div');
     host.id = 'lot-l-choice';
     document.getElementById('view').replaceChildren(host);
     host.append(choiceBoard({
-      choices: [{ emoji: '🍎', label: 'Pomme' }, { emoji: '🚗', label: 'Voiture' }],
+      choices: [{ emoji: '🍎', label: 'Pomme', correct: true }, { emoji: '🚗', label: 'Voiture' }],
       cols: 2,
       gameId: 'lot-l-check',
       onAnswer: () => {},
@@ -250,12 +258,20 @@ test('L2-d — le choix touché reçoit un rond vert coché, les autres s’esto
   });
   const choices = page.locator('#lot-l-choice .choice');
   await expect(choices).toHaveCount(2);
-  await choices.first().click();
-  await expect(choices.first().locator('.check-dot')).toBeVisible();
-  await expect(choices.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(choices.nth(1).locator('.check-dot')).toHaveCount(0);
-  const opacity = await choices.nth(1).evaluate((el) => Number(getComputedStyle(el).opacity));
-  expect(opacity).toBeLessThanOrEqual(0.65);
+  // Les boutons sont mélangés : on les retrouve par leur mot, jamais par leur place.
+  const good = page.locator('#lot-l-choice .choice', { hasText: 'Pomme' });
+  const other = page.locator('#lot-l-choice .choice', { hasText: 'Voiture' });
+  await good.click();
+  await expect(good.locator('.check-dot')).toBeVisible();
+  await expect(good).toHaveAttribute('aria-pressed', 'true');
+  await expect(other.locator('.check-dot')).toHaveCount(0);
+  // Le CSS estompe avec une transition de 0,5 s (règle .choice existante). Une lecture
+  // immédiate prenait la valeur avant la fin sur un Chromium rapide (1 au lieu de 0,45
+  // constaté sur pixel le 10/12), alors que WebKit, plus lent, passait. On attend la
+  // valeur stabilisée : le seuil reste exactement le même (≤ 0,65).
+  await expect.poll(
+    () => other.evaluate((el) => Number(getComputedStyle(el).opacity)),
+  ).toBeLessThanOrEqual(0.65);
 });
 
 // ---------- L3 ----------
