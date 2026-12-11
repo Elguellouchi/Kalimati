@@ -44,6 +44,7 @@ const labelOf = (id, lang) => {
 };
 
 let current = [...DEFAULT_CHOICES];
+let primed = false; // v10.82 : valeur déjà lue dans la transaction de démarrage (app.js FIRST_KEYS)
 let appRef = null;
 let trigger = null;
 
@@ -125,13 +126,24 @@ export async function loadKidShortcuts() {
   } catch {
     current = [...DEFAULT_CHOICES];
   }
+  primed = true;
   return current;
+}
+
+// v10.82 : la valeur est lue avec les autres réglages du premier écran, dans la même
+// transaction (FIRST_KEYS dans app.js). Au démarrage, le semis des cartes écrit en
+// arrière-plan et bloquait une lecture de plus (~1,4 s sur WebKit) : l'accueil attendait.
+// La valeur pré-lue est utilisée telle quelle, donc les trois choix ne sautent pas.
+export function primeKidShortcuts(value) {
+  current = sanitize(value);
+  primed = true;
 }
 
 export async function setupKidShortcuts(app) {
   appRef = app;
   // Lecture terminée avant le premier rendu : les trois choix ne « sautent » pas à l'écran.
-  await loadKidShortcuts();
+  // Si la valeur vient déjà de la transaction de démarrage, on ne relit pas la base ici.
+  if (!primed) await loadKidShortcuts();
   paintKidShortcuts();
   const repaint = () => { void loadKidShortcuts().then(paintKidShortcuts); };
   document.addEventListener('kalimati-parent', paintKidShortcuts);

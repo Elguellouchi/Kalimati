@@ -17,7 +17,7 @@ import { applyUppercase, UPPERCASE_SETTING_KEY } from './modules/about.js';
 import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
-import { setupPause } from './modules/pause.js'; import { startReadyServices } from './modules/boot-readiness.js';
+import { setupPause } from './modules/pause.js'; import { startReadyServices } from './modules/boot-readiness.js'; import { primeKidShortcuts } from './modules/kid-requests.js';
 import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
 import { setupParentHub } from './modules/parent-hub.js'; // Lot C (v10.73) : barre parent en six sections repliables
 import { logOrtho } from './modules/ex-ortho.js';
@@ -488,12 +488,12 @@ async function loadInitialState() {
   // l'initialisation du lexique. Avant, chaque clé ouvrait sa propre transaction : sur iPhone,
   // c'était une part visible du délai d'ouverture à froid.
   const FIRST_KEYS = ['lang', PLACE_SETTING_KEY, SCENE_SETTING_KEY, VIDEO_SETTING_KEY, TALK_MODE_KEY,
-    'darijaScript', 'amazighScript', 'cols', TWIN_SETTING_KEY, TIMER_SETTING_KEY, UPPERCASE_SETTING_KEY];
+    'darijaScript', 'amazighScript', 'cols', TWIN_SETTING_KEY, TIMER_SETTING_KEY, UPPERCASE_SETTING_KEY, 'kidShortcuts'];
   const [lexiqueSettings, firstValues] = await Promise.all([
     initLexiqueSettings({ db, localStorage: globalThis.KalimatiStorage, rawChildren: globalThis.KalimatiStorage.getItem('kalimati-children') }),
     db.getSettings(FIRST_KEYS).catch(() => []),
   ]);
-  const saved = Object.fromEntries(FIRST_KEYS.map((key, i) => [key, firstValues[i]]));
+  const saved = Object.fromEntries(FIRST_KEYS.map((key, i) => [key, firstValues[i]])); primeKidShortcuts(saved.kidShortcuts); // v10.82 : lu avec les réglages du premier écran (une lecture de plus attendait le semis des cartes, ~1,4 s sur WebKit)
   state.onlyReviewed = lexiqueSettings.onlyReviewed;
   state.emojiSkinTone = lexiqueSettings.emojiSkinTone;
   setEmojiSkinTone(state.emojiSkinTone);
