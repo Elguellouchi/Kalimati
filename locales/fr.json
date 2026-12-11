@@ -30,7 +30,9 @@
     "talkHintWord": "{n} mot dans ta phrase",
     "talkHintWords": "{n} mots dans ta phrase",
     "gridEmpty": "La grille est vide",
-    "adultOptions": "Options adultes"
+    "adultOptions": "Options adultes",
+    "adultMode": "Mode adulte",
+    "holdAdult3s": "Restez appuyé 3 secondes"
   },
   "categories": [
     "Essentiel",

@@ -30,7 +30,9 @@
     "talkHintWord": "Cümlende {n} kelime",
     "talkHintWords": "Cümlende {n} kelime",
     "gridEmpty": "Izgara boş",
-    "adultOptions": "Yetişkin seçenekleri"
+    "adultOptions": "Yetişkin seçenekleri",
+    "adultMode": "Yetişkin modu",
+    "holdAdult3s": "3 saniye basılı tut"
   },
   "categories": [
     "Temel",

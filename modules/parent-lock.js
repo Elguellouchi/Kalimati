@@ -7,6 +7,7 @@
 // Tests : outils e2e du mode parent (tools/e2e/).
 import * as db from '../db.js';
 import { h, svgNode } from './util.js';
+import { ui } from './languages.js';
 import { uiIcon } from './ui-icons.js';
 import { requestPersistentStorage } from './storage-persist.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -29,8 +30,9 @@ export function createParentLock({ state, renderAll }) {
       h('div', { class: 'hold-sheet-card' },
         h('span', { class: 'hold-sheet-icon', 'aria-hidden': 'true' }, svgNode(uiIcon('lock', 22))),
         h('div', { class: 'hold-sheet-text' },
-          h('strong', {}, 'Mode adulte'),
-          h('span', {}, 'Restez appuyé 3 secondes')),
+          // Maquette E14 : la feuille parle la langue de l’interface, comme tout le reste.
+          h('strong', {}, ui('adultMode', state.lang) || 'Mode adulte'),
+          h('span', {}, ui('holdAdult3s', state.lang) || 'Restez appuyé 3 secondes')),
         h('span', { class: 'hold-sheet-track', 'aria-hidden': 'true' }, h('span', { class: 'hold-sheet-fill' }))));
     document.body.append(sheet);
     // Le thème « Doux » coupe toutes les animations CSS (charte sensorielle).

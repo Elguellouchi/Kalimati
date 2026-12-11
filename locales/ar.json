@@ -30,7 +30,9 @@
     "talkHintWord": "{n} كلمة في جملتك",
     "talkHintWords": "{n} كلمات في جملتك",
     "gridEmpty": "الشبكة فارغة",
-    "adultOptions": "خيارات الكبار"
+    "adultOptions": "خيارات الكبار",
+    "adultMode": "وضع الكبار",
+    "holdAdult3s": "استمر بالضغط 3 ثوانٍ"
   },
   "categories": [
     "أساسي",

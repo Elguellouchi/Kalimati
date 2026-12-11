@@ -41,8 +41,12 @@ export function signalerImageAbsente({ key, label } = {}) {
       h('span', {}, 'Cette image n’est pas dans le téléphone. La carte reste utilisable.')),
     h('div', { class: 'visual-missing-actions' }, retry, choose),
     h('p', { class: 'note visual-missing-note' }, 'Aucune carte n’est supprimée. L’erreur est notée dans le journal, sans nom ni photo.'));
+  // Le panneau ne fait défiler l'écran qu'à sa première apparition. Sinon, chaque
+  // image manquante (plusieurs cartes, ou un nouvel essai de lecture) tirait la grille
+  // hors de vue au milieu des touches : l'enfant perdait sa place (relevé Pixel 393 × 851).
+  const firstTime = panel.hidden;
   panel.hidden = false;
-  panel.scrollIntoView?.({ block: 'nearest' });
+  if (firstTime) panel.scrollIntoView?.({ block: 'nearest' });
 }
 
 export function installerMissingVisual() {

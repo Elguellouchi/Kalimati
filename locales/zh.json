@@ -30,7 +30,9 @@
     "talkHintWord": "你的句子里有 {n} 个词",
     "talkHintWords": "你的句子里有 {n} 个词",
     "gridEmpty": "网格是空的",
-    "adultOptions": "成人选项"
+    "adultOptions": "成人选项",
+    "adultMode": "成人模式",
+    "holdAdult3s": "长按 3 秒"
   },
   "categories": [
     "常用",

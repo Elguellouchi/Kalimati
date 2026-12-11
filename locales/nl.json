@@ -30,7 +30,9 @@
     "talkHintWord": "{n} woord in je zin",
     "talkHintWords": "{n} woorden in je zin",
     "gridEmpty": "Het raster is leeg",
-    "adultOptions": "Opties voor volwassenen"
+    "adultOptions": "Opties voor volwassenen",
+    "adultMode": "Volwassen modus",
+    "holdAdult3s": "Houd 3 seconden ingedrukt"
   },
   "categories": [
     "Basis",

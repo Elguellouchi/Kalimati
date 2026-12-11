@@ -61,15 +61,25 @@ if (SCHEME === 'dark') await page.emulateMedia({ colorScheme: 'dark' });
 
 async function reset(extra = {}) {
   await page.goto(`${BASE}/`, { waitUntil: 'load' });
+  // Laisser le premier démarrage finir avant d’écrire les réglages : sinon l’initialisation
+  // du lexique réécrit « onlyReviewed » après nous (constaté sur les captures E02/E03/E04).
+  // L’ouverture « premier lancement » (P20) garde son ordre d’écriture : elle veut zéro carte.
+  if (extra.onboardingDone !== false) {
+    await page.locator('#spaces').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForTimeout(400);
+  }
   await page.evaluate(async (values) => {
     const db = await import('/db.js');
     await db.setSetting('profile', { name: 'Sami', age: 5, father: 'Papa', mother: 'Maman', sister: 'Lina', city: 'Casablanca', psy: '' });
     await db.setSetting('onboardingDone', true);
-    await db.setSetting('seeded', true);
     await db.setSetting('lang', 'fr');
     await db.setSetting('cols', 3);
     // Chaque capture repart d'un enfant sans mode étude ; E16 le rallume exprès.
     await db.setSetting('studyMode', false);
+    // Une famille installée depuis longtemps a coché « tous les mots » : sans ce réglage,
+    // la première ouverture d'un téléphone neuf n'affiche que les mots relus et la grille
+    // des captures ne ressemble plus aux maquettes (E02, E03, E04).
+    await db.setSetting('onlyReviewed', false);
     // Chaque capture repart avec le panneau parent refermé : une étape qui ouvre le hub
     // ne doit pas laisser la barre ouverte dans les captures suivantes.
     localStorage.setItem('kalimati-pb-open', '0');
@@ -186,6 +196,13 @@ const steps = {
     await pick('base', "S'il te plaît");
     await pick('actions', 'Manger');
     await pick('manger', 'Chips');
+    // La rangée de suggestions vit au bas de la zone qui défile. On la remonte pour
+    // montrer, dans la même image, « TA PHRASE » et les trois mots proposés.
+    await page.evaluate(() => {
+      const board = document.querySelector('.talk > .board-scroll');
+      if (board) board.scrollTop = board.scrollHeight;
+    });
+    await page.waitForTimeout(500);
     await shot('E03');
   },
   async E04() { await reset(); await unlock(); await space('talk'); await shot('E04'); },
@@ -283,7 +300,19 @@ const steps = {
     await shot('P10');
   },
   async P11() { await reset(); await unlock(); await space('progress'); await page.waitForTimeout(900); await page.locator('.pg-tab').filter({ hasText: 'Lexique' }).click(); await page.waitForTimeout(1200); await shot('P11'); },
-  async P12() { await reset(); await unlock(); await space('progress'); await page.waitForTimeout(900); await shot('P12'); },
+  async P12() {
+    // P12 : « Vos questions » s'ouvre depuis la fiche du mot de la semaine.
+    await reset(); await unlock();
+    const box = page.locator('#word-of-week');
+    await box.scrollIntoViewIfNeeded();
+    const check = box.locator('.wow-unreviewed input[type="checkbox"]').first();
+    if (await check.count()) await check.check().catch(() => {});
+    const open = box.getByRole('button', { name: /Vos questions/ }).first();
+    await open.scrollIntoViewIfNeeded().catch(() => {});
+    await open.dispatchEvent('click');
+    await page.waitForTimeout(900);
+    await shot('P12');
+  },
   async P13() {
     // P13 : réglage adulte des voix amazighes, ouvert depuis Progrès.
     await reset(); await unlock(); await space('progress');
@@ -361,7 +390,8 @@ const steps = {
   // ---------- Lot I8/I9 : écrans professionnels et états spéciaux ----------
 
   async T01() { await reset(); await unlock(); await openCabinet(); await shot('T01'); },
-  async T02() { await reset(); await unlock(); await seedCabinet(); await openCabinet(); await shot('T02', '.cab-grid'); },
+  // T02 : la maquette montre l'en-tête « Cabinet » ; on ne fait pas défiler la liste.
+  async T02() { await reset(); await unlock(); await seedCabinet(); await openCabinet(); await shot('T02'); },
   async T03() {
     await reset(); await unlock(); await seedCabinet(); await openCabinet();
     await page.locator('.cab-patient').first().dispatchEvent('click');
@@ -396,9 +426,16 @@ const steps = {
   async T07() {
     // T07 : écran Réseau — mode équipe, ouvert depuis le repliant Réseau.
     await reset(); await unlock(); await space('progress'); await page.waitForTimeout(1400);
-    const box = await openDetails('Réseau');
-    await box.locator('#network-open').first().dispatchEvent('click').catch(() => {});
-    await page.waitForTimeout(1200);
+    // On vise le vrai bouton (le repliant peut contenir plusieurs blocs qui parlent du réseau).
+    const button = page.locator('#network-open').first();
+    await button.scrollIntoViewIfNeeded().catch(() => {});
+    const details = button.locator('xpath=ancestor::details[1]');
+    if (await details.count() && !(await details.evaluate((el) => el.open))) {
+      await details.locator('summary').first().click();
+      await page.waitForTimeout(400);
+    }
+    await button.dispatchEvent('click');
+    await page.waitForTimeout(1500);
     await shot('T07');
   },
   async T08() {
@@ -453,10 +490,43 @@ const steps = {
   // puis on capture tout de suite.
   async X02() {
     await reset(); await unlock();
+    // Le squelette disparaît en quelques millisecondes sur un petit jeu d'essais.
+    // On retarde seulement la fin des transactions IndexedDB de cet écran (jamais les données),
+    // pour photographier le vrai squelette que voit une famille sur un téléphone lent.
+    await page.evaluate(() => {
+      const proto = IDBDatabase.prototype;
+      const original = proto.transaction;
+      if (typeof original === 'function' && !original.__slowTx) {
+        const slow = function (...args) {
+          const tx = original.apply(this, args);
+          if (!window.__slowTx) return tx;
+          return new Proxy(tx, {
+            get(target, prop) {
+              if (prop === 'oncomplete' || prop === 'onerror' || prop === 'onabort') return target[prop];
+              const value = target[prop];
+              return typeof value === 'function' ? value.bind(target) : value;
+            },
+            set(target, prop, value) {
+              if (prop === 'oncomplete') {
+                target.oncomplete = () => setTimeout(value, 5000);
+                return true;
+              }
+              target[prop] = value;
+              return true;
+            },
+          });
+        };
+        slow.__slowTx = true;
+        proto.transaction = slow;
+      }
+      window.__slowTx = true;
+    });
     await page.locator('#spaces .space-btn[data-space="progress"]').click();
-    await page.locator('.pg-skel[aria-busy="true"]').waitFor({ timeout: 4000 }).catch(() => {});
-    await page.screenshot({ path: path.join(OUT, 'X02-reel.png') });
+    await page.locator('.pg-skel[aria-busy="true"]').waitFor({ timeout: 5000 });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT, `X02-${LABEL}.png`) });
     console.log('OK X02');
+    await page.evaluate(() => { window.__slowTx = false; });
   },
   // X03 : base du téléphone bloquée. Un contexte neuf casse indexedDB.open avant l'ouverture.
   async X03() {
@@ -482,7 +552,7 @@ const steps = {
     // On reste en mode enfant, comme l'image (barre du bas sans « Réglages parent »).
     await p.locator('#spaces .space-btn[data-space="talk"]').click();
     await p.waitForTimeout(800);
-    await p.screenshot({ path: path.join(OUT, 'X03-reel.png') });
+    await p.screenshot({ path: path.join(OUT, `X03-${LABEL}.png`) });
     console.log('OK X03');
     await blocked.close();
   },
@@ -526,7 +596,7 @@ const steps = {
     await p.locator('body.parent').waitFor({ timeout: 6000 });
     await p.locator('#spaces .space-btn[data-space="talk"]').click();
     await p.waitForTimeout(900);
-    await p.screenshot({ path: path.join(OUT, 'X04-reel.png') });
+    await p.screenshot({ path: path.join(OUT, `X04-${LABEL}.png`) });
     console.log('OK X04');
     await fresh.close();
   },
@@ -541,7 +611,8 @@ const steps = {
       const card = cards.find((c) => (c.cat || 'base') === 'base');
       if (!card) return;
       const key = visualKeyOf(card);
-      window.__x05VisualKey = key;
+      // La clé survit au rechargement : sans elle, la photo abîmée resterait pour X09/X10.
+      sessionStorage.setItem('__x05VisualKey', key);
       // Une vraie photo de remplacement illisible : c'est le chemin que prend l'image d'une carte.
       const broken = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
       await db.putVisualOverride(key, broken, { source: 'capture', label: card.fr });
@@ -554,7 +625,9 @@ const steps = {
     // La photo abîmée ne doit pas rester pour les captures suivantes.
     await page.evaluate(async () => {
       const db = await import('/db.js');
-      if (window.__x05VisualKey) await db.deleteVisualOverride(window.__x05VisualKey).catch(() => {});
+      const key = sessionStorage.getItem('__x05VisualKey');
+      if (key) await db.deleteVisualOverride(key).catch(() => {});
+      sessionStorage.removeItem('__x05VisualKey');
     });
   },
   // X06 : stockage presque plein, estimé par le navigateur (92 %), sans toucher aux vraies données.
@@ -601,7 +674,7 @@ const steps = {
     await page.waitForTimeout(900);
     await page.emulateMedia({ media: 'print' });
     await page.waitForTimeout(400);
-    await page.screenshot({ path: path.join(OUT, 'X11-reel.png'), fullPage: true });
+    await page.screenshot({ path: path.join(OUT, `X11-${LABEL}.png`), fullPage: true });
     await page.emulateMedia({ media: 'screen' });
     console.log('OK X11');
   },
