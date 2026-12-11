@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-81';
+const CACHE_VERSION = 'v10-82';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -20,7 +20,7 @@ const FILES = [
   './modules/pause.js', './modules/shell-pills.js',
   // Lot C (v10.73) : hub de la barre parent (six sections repliables)
   './modules/parent-hub.js',
-  // Lot L (v10.81) : raccourcis de l'enfant, grandes cartes de demande, textes des 11 langues
+  // Lot L (v10.82) : raccourcis de l'enfant, grandes cartes de demande, textes des 11 langues
   './modules/kid-requests.js', './modules/lot-l-i18n.js', './modules/boot-readiness.js',
   // Lot 5 : séances de mesure (100 % locales, jamais sauvegardées ni synchronisées)
   './modules/measure-session.js', './modules/measure-session-view.js',

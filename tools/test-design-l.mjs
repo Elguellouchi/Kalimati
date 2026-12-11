@@ -1,10 +1,10 @@
-// Lot L (v10.81) : contrôles sans navigateur du lot design « clair et calme ».
+// Lot L (v10.82) : contrôles sans navigateur du lot design « clair et calme ».
 // 1. Les nouveaux fichiers servis au navigateur existent et entrent dans le précache.
 // 2. Les nouveaux textes existent dans les 11 langues (jamais du français dans en/es/de/it/nl/pt/tr/zh).
 // 3. Aucune couleur rouge dans les nouveaux CSS, et toutes les couleurs sont dans la palette expliquée.
 // 4. La fiche « Sur moi » reste exclue du cloud, de l'OBF, du lien de partage et du QR.
 // 5. La promesse de confidentialité du premier lancement est exacte (FR, darija, arabe).
-// 6. La version du lot est 10.81.
+// 6. La version du lot est 10.82.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,6 +94,6 @@ assert.match(onboarding, /Commencer maintenant/, 'le bouton unique doit dire « 
 
 // ---------- 6. Version ----------
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '10.81', 'package.json doit être en version 10.81');
+assert.equal(pkg.version, '10.82', 'package.json doit être en version 10.82');
 
-console.log('✅ Lot L : fichiers, 11 langues, zéro rouge, palette, vie privée « Sur moi », promesse exacte et version 10.81 vérifiés.');
+console.log('✅ Lot L : fichiers, 11 langues, zéro rouge, palette, vie privée « Sur moi », promesse exacte et version 10.82 vérifiés.');

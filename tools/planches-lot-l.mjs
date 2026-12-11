@@ -140,7 +140,7 @@ try {
       <div class="row">
         ${panel('Source', sourceFile, 'image de référence')}
         ${panel('Avant', avantFile, 'v10.80')}
-        ${panel('Après', apresFile, 'v10.81')}
+        ${panel('Après', apresFile, 'v10.82')}
       </div>
     </body></html>`;
     await page.setContent(html, { waitUntil: 'load' });
