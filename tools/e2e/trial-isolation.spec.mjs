@@ -7,8 +7,8 @@ import {
   installMainWorkerFixture, trialCacheName,
 } from './support.mjs';
 
-const MAIN_CACHE = 'kalimati-v10-80';
-const TRIAL_CACHE = 'kalimati-essai-v10-80';
+const MAIN_CACHE = 'kalimati-v10-81';
+const TRIAL_CACHE = 'kalimati-essai-v10-81';
 const HISTORICAL_CACHE = 'kalimati-v10-45';
 const HISTORICAL_REVISION = 'c3060ab';
 const CLOUD_MARKER = 'KALI-NEUTRAL-TEST-MARKER';
