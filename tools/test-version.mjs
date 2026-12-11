@@ -49,7 +49,7 @@ for (const file of ['pro-auth', 'pro-backend', 'pro-cabinet', 'admin-dashboard']
   assert.match(sw, new RegExp(`\\./modules/${file}\\.js`), `modules/${file}.js absent de la liste précachée de sw.js`);
 }
 
-// Lot L (v10.81) : un fichier cité deux fois fait échouer cache.addAll (InvalidStateError)
+// Lot L (v10.82) : un fichier cité deux fois fait échouer cache.addAll (InvalidStateError)
 // et le navigateur supprime alors l'enregistrement du service worker : plus d'hors ligne.
 // Cette vérification a été ajoutée après une fusion qui avait dupliqué 34 modules.
 const filesLiteral = /const FILES = (\[[\s\S]*?\]);/.exec(sw);

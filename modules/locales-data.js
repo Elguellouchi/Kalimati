@@ -140,7 +140,9 @@ export const LOCALES = {
       "talkHintWord": "{n} كلمة في جملتك",
       "talkHintWords": "{n} كلمات في جملتك",
       "gridEmpty": "الشبكة فارغة",
-      "adultOptions": "خيارات الكبار"
+      "adultOptions": "خيارات الكبار",
+      "adultMode": "وضع الكبار",
+      "holdAdult3s": "استمر بالضغط 3 ثوانٍ"
     },
     "categories": [
       "أساسي",
@@ -620,7 +622,9 @@ export const LOCALES = {
       "talkHintWord": "{n} Wort in deinem Satz",
       "talkHintWords": "{n} Wörter in deinem Satz",
       "gridEmpty": "Das Raster ist leer",
-      "adultOptions": "Erwachsenenoptionen"
+      "adultOptions": "Erwachsenenoptionen",
+      "adultMode": "Erwachsenenmodus",
+      "holdAdult3s": "3 Sekunden gedrückt halten"
     },
     "categories": [
       "Wichtig",
@@ -760,7 +764,9 @@ export const LOCALES = {
       "talkHintWord": "{n} كلمة ف الجملة ديالك",
       "talkHintWords": "{n} كلمات ف الجملة ديالك",
       "gridEmpty": "الشبكة خاوية",
-      "adultOptions": "خيارات الكبار"
+      "adultOptions": "خيارات الكبار",
+      "adultMode": "وضع الكبار",
+      "holdAdult3s": "بقى ضاغط 3 ثواني"
     },
     "categories": [
       "الأساسيات",
@@ -795,7 +801,9 @@ export const LOCALES = {
       "toiletTime": "W9t bit lma",
       "toiletDry": "Bla ma",
       "toiletAccident": "L7adssa",
-      "toiletSnooze": "F 10 d9ayq"
+      "toiletSnooze": "F 10 d9ayq",
+      "adultMode": "Wad lkbar",
+      "holdAdult3s": "Bqa daght 3 secondes"
     },
     "categoriesLatin": [
       "Lmouhim",
@@ -837,7 +845,9 @@ export const LOCALES = {
       "talkHintWord": "{n} word in your sentence",
       "talkHintWords": "{n} words in your sentence",
       "gridEmpty": "The grid is empty",
-      "adultOptions": "Adult options"
+      "adultOptions": "Adult options",
+      "adultMode": "Adult mode",
+      "holdAdult3s": "Hold for 3 seconds"
     },
     "categories": [
       "Basics",
@@ -977,7 +987,9 @@ export const LOCALES = {
       "talkHintWord": "{n} palabra en tu frase",
       "talkHintWords": "{n} palabras en tu frase",
       "gridEmpty": "La cuadrícula está vacía",
-      "adultOptions": "Opciones para adultos"
+      "adultOptions": "Opciones para adultos",
+      "adultMode": "Modo adulto",
+      "holdAdult3s": "Mantén pulsado 3 segundos"
     },
     "categories": [
       "Básico",
@@ -1141,7 +1153,9 @@ export const LOCALES = {
       "talkHintWord": "{n} mot dans ta phrase",
       "talkHintWords": "{n} mots dans ta phrase",
       "gridEmpty": "La grille est vide",
-      "adultOptions": "Options adultes"
+      "adultOptions": "Options adultes",
+      "adultMode": "Mode adulte",
+      "holdAdult3s": "Restez appuyé 3 secondes"
     },
     "categories": [
       "Essentiel",
@@ -1184,7 +1198,9 @@ export const LOCALES = {
       "talkHintWord": "{n} parola nella tua frase",
       "talkHintWords": "{n} parole nella tua frase",
       "gridEmpty": "La griglia è vuota",
-      "adultOptions": "Opzioni per adulti"
+      "adultOptions": "Opzioni per adulti",
+      "adultMode": "Modalità adulto",
+      "holdAdult3s": "Tieni premuto 3 secondi"
     },
     "categories": [
       "Base",
@@ -1354,7 +1370,9 @@ export const LOCALES = {
       "talkHintWord": "{n} woord in je zin",
       "talkHintWords": "{n} woorden in je zin",
       "gridEmpty": "Het raster is leeg",
-      "adultOptions": "Opties voor volwassenen"
+      "adultOptions": "Opties voor volwassenen",
+      "adultMode": "Volwassen modus",
+      "holdAdult3s": "Houd 3 seconden ingedrukt"
     },
     "categories": [
       "Basis",
@@ -1494,7 +1512,9 @@ export const LOCALES = {
       "talkHintWord": "{n} palavra na tua frase",
       "talkHintWords": "{n} palavras na tua frase",
       "gridEmpty": "A grelha está vazia",
-      "adultOptions": "Opções para adultos"
+      "adultOptions": "Opções para adultos",
+      "adultMode": "Modo adulto",
+      "holdAdult3s": "Mantém premido 3 segundos"
     },
     "categories": [
       "Básico",
@@ -1726,7 +1746,9 @@ export const LOCALES = {
       "talkHintWord": "Cümlende {n} kelime",
       "talkHintWords": "Cümlende {n} kelime",
       "gridEmpty": "Izgara boş",
-      "adultOptions": "Yetişkin seçenekleri"
+      "adultOptions": "Yetişkin seçenekleri",
+      "adultMode": "Yetişkin modu",
+      "holdAdult3s": "3 saniye basılı tut"
     },
     "categories": [
       "Temel",
@@ -1934,7 +1956,9 @@ export const LOCALES = {
       "talkHintWord": "你的句子里有 {n} 个词",
       "talkHintWords": "你的句子里有 {n} 个词",
       "gridEmpty": "网格是空的",
-      "adultOptions": "成人选项"
+      "adultOptions": "成人选项",
+      "adultMode": "成人模式",
+      "holdAdult3s": "长按 3 秒"
     },
     "categories": [
       "常用",

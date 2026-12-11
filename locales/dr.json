@@ -30,7 +30,9 @@
     "talkHintWord": "{n} كلمة ف الجملة ديالك",
     "talkHintWords": "{n} كلمات ف الجملة ديالك",
     "gridEmpty": "الشبكة خاوية",
-    "adultOptions": "خيارات الكبار"
+    "adultOptions": "خيارات الكبار",
+    "adultMode": "وضع الكبار",
+    "holdAdult3s": "بقى ضاغط 3 ثواني"
   },
   "uiLatin": {
     "home": "Dar",
@@ -52,7 +54,9 @@
     "toiletTime": "W9t bit lma",
     "toiletDry": "Bla ma",
     "toiletAccident": "L7adssa",
-    "toiletSnooze": "F 10 d9ayq"
+    "toiletSnooze": "F 10 d9ayq",
+    "adultMode": "Wad lkbar",
+    "holdAdult3s": "Bqa daght 3 secondes"
   },
   "categories": [
     "الأساسيات",

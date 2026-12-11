@@ -30,7 +30,9 @@
     "talkHintWord": "{n} word in your sentence",
     "talkHintWords": "{n} words in your sentence",
     "gridEmpty": "The grid is empty",
-    "adultOptions": "Adult options"
+    "adultOptions": "Adult options",
+    "adultMode": "Adult mode",
+    "holdAdult3s": "Hold for 3 seconds"
   },
   "categories": [
     "Basics",

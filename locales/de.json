@@ -30,7 +30,9 @@
     "talkHintWord": "{n} Wort in deinem Satz",
     "talkHintWords": "{n} Wörter in deinem Satz",
     "gridEmpty": "Das Raster ist leer",
-    "adultOptions": "Erwachsenenoptionen"
+    "adultOptions": "Erwachsenenoptionen",
+    "adultMode": "Erwachsenenmodus",
+    "holdAdult3s": "3 Sekunden gedrückt halten"
   },
   "categories": [
     "Wichtig",

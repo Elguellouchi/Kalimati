@@ -1,4 +1,4 @@
-// Lot L (v10.81) — « clair et calme » : un test par exigence L1-a … L7-d.
+// Lot L (v10.82) — « clair et calme » : un test par exigence L1-a … L7-d.
 // Ces tests ont d'abord été rouges (voir pilotage/journaux-L/avant-e2e.log).
 // Ils tournent sur les 4 profils ; iphone-13-safari-reel (390 × 664) reste la référence.
 import { test, expect } from '@playwright/test';

@@ -384,6 +384,12 @@ export function createViews(app) { installerMissingVisual();
       }
       const hint = !state.parent && visibleFor(card) ? tenseHintFor(card) : '';
       if (hint) el.append(h('span', { class: 'card-tense', 'aria-hidden': 'true' }, hint));
+      // Maquette E04 : dans la vue adulte, une coche dit « ce mot est relu ».
+      // Même règle que la ligne d’état plus bas : statut de relecture du lexique, jamais une estimation.
+      if (state.parent && ['relu-clinique', 'relu-langue'].includes(card.lexicon?.status)) {
+        el.classList.add('is-reviewed');
+        el.append(h('span', { class: 'card-review', 'aria-hidden': 'true' }, '✓'));
+      }
       grid.append(el);
     }
     // Maquette X04 : la grille vide est un vrai état d'accueil, avec deux portes adultes.
@@ -499,12 +505,13 @@ export function createViews(app) { installerMissingVisual();
     // qui défile. Sur téléphone, cette zone prend la hauteur restante : la grille garde ainsi
     // toujours ses trois rangées, même après « Je veux ». Ailleurs, la zone reste transparente.
     const board = h('div', { class: 'board-scroll' },
-      grid, suggest,
+      // Maquette E04 : la ligne d’état de l’adulte se lit juste sous la grille, avant les suggestions.
+      grid, statusRow, suggest,
       // Filtre famille vide : un simple mot, jamais une alerte rouge.
       noGrammarCards ? h('p', { class: 'note talk-gram-empty' }, 'Aucun mot de cette famille sur ce téléphone.') : null,
       // Maquette X03 : base lente → cartes de départ utilisables, message ambre, jamais rouge.
       isFallbackMode() ? h('p', { class: 'note fallback-note' }, FALLBACK_NOTE_TEXT) : null,
-      statusRow, adultTools, rail);
+      adultTools, rail);
     const view = h('div', { class: `talk${state.modeling ? ' modeling' : ''}${noPhrase ? '' : ' has-phrase'}${rail ? ' has-rail' : ''}` },
       // Maquette E02 : les suggestions se lisent sous la grille, pas avant. L’ordre DOM compte
       // aussi pour la navigation au clavier : Tab depuis les familles tombe sur la première carte.

@@ -292,7 +292,9 @@ export function createStripController(app) {
     // déjà présentes (rien n’est inventé). « s’il te plaît » d’abord : c’est le mot qui répare une demande.
     const FALLBACK_IDS = ['c-base-s-il-te-plait', 'c-base-encore', 'c-base-fini'];
     const fallback = state.modeling ? [] : FALLBACK_IDS.map((id) => state.cards.find((card) => card.id === id && passesChildFilter(card))).filter(Boolean);
-    const next = hints.length ? hints : fallback;
+    // Maquette E03 : trois pastilles. Une seule proposition du moteur ne doit pas laisser
+    // la rangée presque vide : on la complète avec les mots sûrs déjà présents sur ce téléphone.
+    const next = state.modeling ? [] : [...hints, ...fallback.filter((card) => !hints.some((hint) => hint.id === card.id))].slice(0, 3);
     row.replaceChildren(...next.map((card) => tappableCard(card, { small: true })));
     row.hidden = !next.length;
     // v10.37 (mode Aide / Coach) : les cartes probables brillent dans la grille, sans prendre de place.

@@ -561,6 +561,11 @@ body .screen.home .app-version {
   box-shadow: none;
 }
 
+/* Correction Lot I : les onglets de catégories restent collés en haut de la zone
+   qui défile. Quand une carte est ramenée à l'écran (clavier, lecteur d'écran,
+   toucher guidé), elle doit s'arrêter sous ces onglets, jamais derrière. */
+.talk > .board-scroll > .grid .card { scroll-margin-block: 120px 24px; }
+
 :root[data-theme="doux"] .talk > .board-scroll > .grid { box-shadow: none !important; }
 
 .talk > .board-scroll > .grid .card {
@@ -633,6 +638,24 @@ body.parent .talk > .board-scroll > .grid .card:not(.add):hover,
 body.parent .talk > .board-scroll > .grid .card:not(.add):focus-visible {
   outline: 3px dashed var(--brand);
   outline-offset: -9px;
+}
+/* Maquette E04 : la coche « relu » en haut à droite de la carte (vert doux, jamais rouge).
+   Elle vient du statut de relecture du lexique, comme la ligne d’état sous la grille. */
+body.parent .talk > .board-scroll > .grid .card .card-review {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--brand);
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
 }
 .talk-phrase-kicker {
   margin: 0;
@@ -798,9 +821,6 @@ body.parent .talk > .board-scroll > .grid .card:not(.add):focus-visible {
    de routine et le sous-titre ne prennent plus la place des images.
    ========================================================================== */
 @media (max-width: 600px) {
-  /* La phrase est déjà dans la barre du haut : ce cadre ne pousse plus la grille. */
-  body:not(.parent) .view:has(> .talk:not(.modeling)) .talk-phrase { display: none !important; }
-
   /* Titre et sous-titre : une ligne chacun au plus. */
   .talk-head { padding: 2px 12px 0; align-items: center; }
   .talk-title { font-size: 22px; line-height: 1.1; }
@@ -808,9 +828,6 @@ body.parent .talk > .board-scroll > .grid .card:not(.add):focus-visible {
     margin-top: 0; font-size: 13.5px; line-height: 1.2;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  /* Dès qu'un mot est posé, le sous-titre s'efface : la grille gagne une rangée. */
-  .talk.has-phrase .talk-sub { display: none; }
-
   /* Coach « Hier / Maintenant / Après » : une seule pastille, sur la ligne des onglets. */
   .talk > .talk-cats > .coach-inline {
     flex: none; align-self: center; display: inline-flex; align-items: center;
@@ -826,4 +843,36 @@ body.parent .talk > .board-scroll > .grid .card:not(.add):focus-visible {
     font-size: 12.5px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis;
   }
   .talk > .talk-cats > .coach-inline .coach-sentence small { display: none; }
+}
+
+/* Lot I (E03) : le grand cadre « TA PHRASE » s'affiche quand la hauteur le permet
+   (390 × 844, application installée). Sur un écran plus court (390 × 664, barres de
+   Safari visibles ; 393 × 727, Pixel 5), il ne reste pas assez de place pour trois
+   rangées de cartes (exigence K1) : la phrase reste alors lisible dans la barre du
+   haut et le sous-titre s'efface. Mesuré : sous 800 px de haut, le cadre vide la
+   zone qui défile et la grille devient intouchable. */
+@media (max-width: 600px) and (max-height: 799px) {
+  body:not(.parent) .view:has(> .talk:not(.modeling)) .talk-phrase { display: none !important; }
+  .talk.has-phrase .talk-sub { display: none; }
+}
+
+/* Lot I (correction) : sur un téléphone, une phrase de huit mots ne doit jamais
+   repousser la grille hors de l'écran (constat Pixel 393 × 851). Les mots restent
+   sur une seule ligne qui défile, et le panneau garde une hauteur bornée. */
+@media (max-width: 600px) {
+  .talk > .talk-phrase { max-height: 42dvh; overflow-y: auto; }
+  .talk > .talk-phrase .talk-phrase-cards {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+    overscroll-behavior-x: contain;
+  }
+  .talk > .talk-phrase .talk-phrase-mini { flex: none; }
+  .talk > .talk-phrase .talk-phrase-text {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }

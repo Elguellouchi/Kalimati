@@ -1,6 +1,6 @@
 // Lot design H : contrastes de la bande Doux et échelle d'intensité ABC sans rouge.
 // Contrôles statiques : couleur de texte explicite des boutons non « play », valeurs
-// de INTENSITIES, fichier ex-abc retiré des exceptions rouges, version 10.81.
+// de INTENSITIES, fichier ex-abc retiré des exceptions rouges, version 10.82.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

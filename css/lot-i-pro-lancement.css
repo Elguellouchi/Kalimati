@@ -239,13 +239,19 @@ body:has(.screen.onboarding) > #spaces { display: none; }
 .clinic-hub-intro { margin: 12px 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .clinic-local-chip { display: inline-flex; align-items: center; gap: 5px; }
 .clinic-local.pro-banner { margin-top: 14px; }
-.clinic-brief .pro-head { align-items: center; margin-bottom: 14px; }
-.clinic-brief .pro-head h2 { margin: 0; font-size: 26px; font-weight: 800; }
-.clinic-brief .pro-chip { display: inline-flex; align-items: center; gap: 5px; }
-.clinic-brief .pro-card { margin: 0 0 12px; padding: 14px; }
-.clinic-brief-text { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--text); }
-.clinic-brief .pro-steps { margin-bottom: 12px; }
+/* Lot I (T05) : la fiche tient dans un écran de 390 × 844, bouton compris —
+   titre sur une ligne, étapes compactes, cartes blanches comme la maquette. */
+.clinic-brief .pro-head { align-items: center; margin-bottom: 8px; }
+.clinic-brief .pro-head h2 { margin: 0; font-size: 22px; line-height: 1.15; font-weight: 800; }
+.clinic-brief .pro-chip { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.clinic-brief .pro-card { margin: 0 0 8px; padding: 11px 13px; }
+.clinic-brief .cab-eyebrow { margin: 8px 0 5px; }
+.clinic-brief-text { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--text); }
+.clinic-brief .pro-steps { margin-bottom: 4px; gap: 6px; }
+.clinic-brief .pro-step { padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); }
+.clinic-brief .pro-step .pro-step-num { width: 26px; height: 26px; border-radius: 9px; background: var(--surface-low); color: var(--text); }
 .clinic-brief .pro-step b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+.clinic-brief .clinic-brief-note { margin-top: 6px; }
 .clinic-start { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 4px; font-size: 16px; }
 .clinic-brief-note { text-align: center; margin-top: 10px; }
 .pro-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 122px; padding: 14px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-1); text-align: start; color: var(--text); }
@@ -277,4 +283,6 @@ body:has(.screen.onboarding) > #spaces { display: none; }
    le menu de tri se place juste dessous, aligné à droite, dans le même bloc. */
 .cab-filters-row { margin: 10px 0 12px; }
 .cab-filters-row .cab-filters { margin: 0; flex: 1 1 100%; }
-.cab-filters-row .cab-sort { flex: none; margin-inline-start: auto; }
+.cab-filters-row .cab-sort { flex: none; margin-inline-start: auto; max-width: 100%; }
+/* Maquette T02 / X04 : le menu de tri ne dépasse jamais le bord droit du téléphone. */
+.cab-filters-row .cab-sort select { width: auto; max-width: 100%; }

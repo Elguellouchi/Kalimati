@@ -143,7 +143,7 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE);
     // v10.7.2 : fichiers de l'appli redemandés au site (pas la copie du navigateur, qui pouvait être
     // l'ancienne version et mélanger deux versions du code).
-    // v10.81 : cache.addAll refuse une liste contenant deux fois le même fichier
+    // v10.82 : cache.addAll refuse une liste contenant deux fois le même fichier
     // (InvalidStateError) et annule toute l'installation. Un doublon dans la liste
     // ne doit jamais casser le hors ligne : on dédoublonne avant de télécharger.
     await cache.addAll([...new Set(FILES)].map((file) => new Request(file, { cache: 'no-cache' })));
