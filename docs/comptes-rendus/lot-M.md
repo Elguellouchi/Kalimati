@@ -72,3 +72,10 @@ Les tests Playwright (`npm run test:e2e`) n'ont pas été lancés : le lot ne de
 2. Ordre prévu : publier v10.83 sur `essai`, puis `main` après 48 h ; chaque soignant ouvre une fois « Mes dossiers pro » ; ensuite seulement lancer le SQL. Avant, compter les surnoms restants avec `select count(*) from public.kalimati_pro_children where alias_label <> '';`.
 3. Un soignant qui n'ouvre pas « Mes dossiers pro » avant le SQL perdra les anciens surnoms du serveur : ils ne seront pas recopiés dans son téléphone. Voulez-vous un délai d'attente ou un rappel avant de lancer le SQL ?
 4. Après le SQL, un ancien téléphone qui envoie encore un surnom est accepté, mais le serveur ne le garde plus. Confirmez-vous ce comportement.
+
+## Réponses d'Aziz (13/12/2026)
+
+1. **Accord écrit donné** : le fichier SQL peut être exécuté. Aziz le lancera lui-même dans Supabase, plus tard. Qoder ne l'exécute jamais.
+2. **Ordre** : `essai` d'abord, puis `main` 48 h après. La règle du projet permet une mise à jour de `main` par semaine ; `main` a changé le 12/12/2026, donc pas avant le 19/12/2026.
+3. **Délai** : compter d'abord les surnoms restants. S'il y en a zéro, lancer le fichier après la publication sur `main`. Sinon, prévenir chaque soignant et attendre une semaine.
+4. **Après le SQL** : confirmé. Un ancien téléphone peut encore envoyer un surnom ; le serveur ne le garde pas, et rien ne casse.

@@ -1,8 +1,15 @@
 -- Lot M (v10.83) — le surnom d'un dossier pro reste dans le téléphone.
 --
--- À lancer par Aziz lui-même dans le SQL Editor de Supabase, APRÈS la publication de v10.83
--- et après que chaque soignant a ouvert une fois « Mes dossiers pro » (les surnoms anciens
--- sont alors copiés dans son téléphone).
+-- Accord écrit d'Aziz le 13/12/2026 : ce fichier peut être exécuté, mais uniquement par lui,
+-- dans le SQL Editor de Supabase. Qoder ne l'exécute jamais.
+--
+-- Ordre décidé :
+--   1. publier v10.83 sur essai, puis sur main au moins 48 h après.
+--      main a été mis à jour le 12/12/2026 : pas de nouvelle mise à jour de main avant le 19/12/2026.
+--   2. compter les surnoms encore présents avec la requête ci-dessous :
+--      - zéro : lancer ce fichier après la publication sur main ;
+--      - un ou plus : prévenir chaque soignant, attendre une semaine, puis relancer.
+--   3. un ancien téléphone peut encore envoyer un surnom : le serveur l'accepte et ne le garde pas.
 --
 -- Réexécutable : aucune ligne n'est supprimée. Seule la colonne alias_label est vidée.
 -- Avant de lancer, on peut compter les surnoms encore présents :
