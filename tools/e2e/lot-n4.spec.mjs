@@ -134,7 +134,8 @@ test('le bouton « Écouter la consigne » est présent sur les trois ateliers, 
   const miroir = page.locator('.mirror-atelier');
   await miroir.locator('summary', { hasText: 'Pour l’adulte' }).click();
   await expect(miroir).toContainText('ne reconnaît pas le visage');
-  await expect(miroir.getByRole('button', { name: 'Écouter la consigne' }).count()).toBeGreaterThan(1);
+  // Le compte se fait sur la valeur résolue : sans await, on comparait une promesse.
+  await expect(await miroir.getByRole('button', { name: 'Écouter la consigne' }).count()).toBeGreaterThan(1);
 });
 
 test('après la démonstration, un essai terminé reste jugé sur le vrai geste, jamais sur la démo', async ({ page }) => {
