@@ -2,11 +2,12 @@
 // Les mots viennent du catalogue déjà relu (modules/content.js, champ syllables). Rien de nouveau côté contenu.
 // Une pose juste prononce la syllabe, la dernière prononce le mot. Une pose fausse revient doucement,
 // sans rouge ni son d'échec : seule la fin du mot est notée (une seule ligne d'essai Q.3).
-// Dépendances : util.js, speech.js, visuals.js, content.js, drag.js, auto-rating.js, ateliers-n3-logic.js, error-log.js.
+// Dépendances : util.js, speech.js, visuals.js, content.js, drag.js, auto-rating.js, ateliers-n3-logic.js,
+//                atelier-demo.js (lot N4 : démonstration muette et consigne lue), error-log.js.
 // API exportée : wordsOfSyllables, syllablesWorkshop.
 // État partagé : aucun.
 // Journal erreurs : essai non écrit.
-// Tests : tools/test-lot-n3.mjs.
+// Tests : tools/test-lot-n3.mjs et tools/test-lot-n4.mjs.
 import { h, btn, shuffle } from './util.js';
 import { speak } from '../speech.js';
 import { renderVisual } from './visuals.js';
@@ -14,6 +15,7 @@ import { ECHO_WORDS } from './content.js';
 import { draggable, hitTest } from './drag.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { SYLLABLE_GOAL, syllableOutcome } from './ateliers-n3-logic.js';
+import { atelierConsigneRow, startAtelierDemo } from './atelier-demo.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Liste bornée : 24 mots par longueur, pour ne jamais charger « tout » d'un coup.
@@ -28,7 +30,8 @@ function noteIncident(code) {
   logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/atelier-syllabes.js', sev: 'warn' });
 }
 
-export function syllablesWorkshop() {
+export function syllablesWorkshop(ctx = {}) {
+  const lang = ctx.lang || 'fr';
   const firstPool = wordsOfSyllables(2);
   let level = 2;
   let index = 0;
@@ -131,14 +134,22 @@ export function syllablesWorkshop() {
 
   renderRound();
 
-  return h('div', { class: 'stack syllable-atelier' },
-    h('p', { class: 'note' }, 'Prends une syllabe et pose-la dans la bonne case, dans l’ordre du mot.'),
+  // Lot N4 : la démonstration désigne la zone des aimants, une seule fois, sans son ni essai.
+  // La zone est enveloppée pour que le doigt ne se glisse jamais dans le texte des aimants.
+  const demoZone = h('div', { class: 'n4-demo-zone' }, tray);
+  const root = h('div', { class: 'stack syllable-atelier' });
+  const demo = startAtelierDemo({ atelierId: 'syllabes', target: demoZone, root });
+
+  root.append(
+    atelierConsigneRow({ id: 'syllabes', lang, replay: () => demo.replay() }),
     picture,
     slots,
-    tray,
+    demoZone,
     h('div', { class: 'row center wrap atelier-actions' },
       btn('🔊 Écouter le mot', () => say(word.fr), 'ghost'),
       btn('↺ Recommencer', () => renderRound(), 'ghost'),
       nextButton),
     message);
+
+  return root;
 }

@@ -1,0 +1,73 @@
+/* lot-n4-ateliers.css — Lot N4 : démonstration muette au premier lancement des trois ateliers
+   et consigne adulte lue (français et darija).
+   Anneau doux, doigt qui désigne la zone ; aucun rouge, aucun clignotement, aucune boucle infinie.
+   Mouvement réduit : surbrillance et doigt fixes, sans animation.
+   Propriétés logiques partout : rien n'est collé à gauche ni à droite en dur (arabe et darija à droite). */
+
+/* ---------- Consigne adulte + boutons d'écoute et de relecture ---------- */
+.n4-consigne {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.n4-consigne-fr { margin: 0; font-size: 16px; color: #2C3A33; }
+.n4-consigne-dr { margin: 0; font-size: 16px; color: #3B3B34; }
+.n4-consigne-tools { gap: 8px; align-items: center; }
+.n4-consigne .btn { min-block-size: 44px; }
+.n4-consigne .btn.tiny { min-block-size: 44px; padding-block: 6px; font-size: 15px; }
+.n4-consigne .btn:focus-visible { outline: 3px solid #1F6F5C; outline-offset: 2px; }
+
+.n4-demo-replay { color: #2C3A33; }
+
+/* ---------- Démonstration muette : la zone désignée ---------- */
+.n4-demo-zone { position: relative; }
+
+.n4-demo-target {
+  position: relative;
+  border-radius: 18px;
+}
+/* Un anneau doux, deux respirations, puis plus rien : jamais de clignotement. */
+.n4-demo-target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #1F6F5C;
+  border-radius: inherit;
+  box-shadow: 0 0 0 6px rgb(31 111 92 / 12%);
+  pointer-events: none;
+  animation: n4-demo-ring 1200ms ease-in-out 2;
+}
+.n4-demo-static::after { animation: none; }
+
+@keyframes n4-demo-ring {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Le doigt : petit, doux, jamais dans le passage du toucher. */
+.n4-demo-hand {
+  position: absolute;
+  inset-block-end: 6px;
+  inset-inline-end: 10px;
+  z-index: 2;
+  font-size: 34px;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgb(35 48 42 / 22%));
+}
+.n4-demo-hand-moving { animation: n4-demo-tap 900ms ease-in-out 2; }
+.n4-demo-hand-static { animation: none; }
+
+@keyframes n4-demo-tap {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-8px); }
+}
+
+/* ---------- Mouvement réduit : préférence du téléphone et réglage de l'application ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .n4-demo-target::after { animation: none; }
+  .n4-demo-hand { animation: none; }
+}
+
+html.motion-reduced .n4-demo-target::after { animation: none; }
+html.motion-reduced .n4-demo-hand { animation: none; }
