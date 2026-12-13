@@ -221,7 +221,14 @@ export function writingPad(spec, level, tolerance = TOLERANCE, { sound = () => f
     if (box) humMove((y - box.y) / box.h);
     if (box && box.letter && (start || i !== lastLetterBox)) { lastLetterBox = i; sayLetter(box.letter); }
   };
-  canvas.onpointerdown = (e) => { if (!ready) setup(); canvas.setPointerCapture(e.pointerId); current = [point(e)]; if (sound()) { humStart(); soundAt(current[0], true); } };
+  // Lot N3 : sur iPhone (WebKit), setPointerCapture peut être refusé. Le tracé doit marcher
+  // quand même : sans cela, l'enfant dessine à l'écran et rien n'est enregistré.
+  canvas.onpointerdown = (e) => {
+    if (!ready) setup();
+    try { canvas.setPointerCapture(e.pointerId); } catch (error) { void error; /* WebKit : capture refusée, le tracé continue */ }
+    current = [point(e)];
+    if (sound()) { humStart(); soundAt(current[0], true); }
+  };
   canvas.onpointermove = (e) => { if (!current) return; const pt = point(e); current.push(pt); soundAt(pt, false); redraw(); };
   canvas.onpointerup = () => { if (current) user.push(current); current = null; humStop(); redraw(); };
   canvas.onpointercancel = () => { current = null; humStop(); redraw(); };

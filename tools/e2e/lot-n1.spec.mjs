@@ -115,7 +115,10 @@ test('la note de l’adulte reste possible à côté de la cotation automatique'
 
   const panneau = page.locator('.rating');
   await expect(panneau).toBeVisible();
-  await panneau.getByRole('button', { name: /Autonome/u }).click();
+  // Adaptation citée : le bouton de réussite de D.1 s'appelle « Séquence complète ✅ »,
+  // pas « Autonome ». Même contrôle (l'adulte note une réussite), on vise donc la classe
+  // stable .rate-plus du panneau au lieu d'un libellé propre à un autre objectif.
+  await panneau.locator('.rate-plus').click();
 
   await expect.poll(async () => (await essaisQ1(page, 'D.1')).length).toBe(1);
   const [essai] = await essaisQ1(page, 'D.1');

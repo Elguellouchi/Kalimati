@@ -135,6 +135,10 @@ test('l’écriture tolérante note un trait réussi, avec l’aide affichée', 
   await expect(canvas).toBeVisible();
   // Le pad se dimensionne dans sa première image : on attend sa vraie hauteur avant de tracer.
   await expect.poll(async () => (await canvas.boundingBox())?.height ?? 0).toBeGreaterThan(240);
+  // Adaptation citée : sur iPhone 13, la zone défile dans #view et le milieu du pad tombait
+  // sous la barre des espaces (le trait partait dans le menu). On amène d'abord le pad dans
+  // la zone visible ; le contrôle reste le même (un vrai tracé au pointeur, puis « J'ai fini »).
+  await canvas.scrollIntoViewIfNeeded();
 
   const box = await canvas.boundingBox();
   const taille = Math.min(box.width - 20, 300);
