@@ -95,6 +95,15 @@
 .pro-switch-row input.pro-switch { width: 48px; height: 28px; border-radius: var(--radius-pill); }
 .net-status { margin-block-start: 10px; }
 .net-cut { margin-block-start: 4px; }
+/* Lot N5 : effacement du relais en deux temps. « hidden » doit gagner sur l’affichage des boutons. */
+.net-relay-arm[hidden],
+.net-relay-step[hidden] { display: none; }
+.net-relay .net-relay-arm { margin-block-start: 12px; }
+.net-relay-step { display: flex; flex-direction: column; gap: 8px; margin-block-start: 12px; }
+.net-relay-confirm { border-color: var(--brand); }
+.net-relay-confirm:focus-visible,
+.net-relay-cancel:focus-visible,
+.net-relay-arm:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ---------- T08 : Synchronisation ---------- */
 .sync-card-title { display: block; font-size: 15px; line-height: 1.3; font-weight: 800; color: var(--text); }

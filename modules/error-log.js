@@ -74,6 +74,8 @@ export function sanitizeText(raw, extraForbidden = []) {
   // Purge des fragments secrets (#key=..., ?key=..., token=..., bearer)
   s = s.replace(/#[a-z0-9_-]*key=[^\s&"']+/gi, '#key=[REDACTED]');
   s = s.replace(/([?&](?:key|token|secret|password|passphrase|auth)=)[^\s&"']+/gi, '$1[REDACTED]');
+  // Lot N5 : une clé familiale recopiée par erreur dans un message ne reste jamais dans le journal.
+  s = s.replace(/KALI-SYNC-[A-Za-z0-9-]{4,}/gi, '[CLÉ]');
   // Purge des URLs blob: et data:
   s = s.replace(/\bblob:[^\s)"']+/gi, 'blob:[REDACTED]');
   s = s.replace(/\bdata:[^\s)"']+/gi, 'data:[REDACTED]');

@@ -85,6 +85,11 @@ export async function buildBackupFile({ cards, trials = [], settings = {}, visua
   // Lot L (L4.3) : la fiche « Sur moi » (textes privés, photo) ne part que si le parent
   // joint aussi les photos et les voix. Sinon elle reste dans le téléphone.
   if (!includeMedia) delete cleanSettings.aboutMe;
+  // Lot N5 : un fichier de sauvegarde ne transporte jamais la configuration de relais,
+  // ni la clé familiale. Elles se recopient à la main, de téléphone à téléphone.
+  for (const secretKey of ['cloudSyncConfig', 'cloudSyncLastState', 'familyAesKey', 'supabaseConfig']) {
+    delete cleanSettings[secretKey];
+  }
   const head = { format: FORMAT, exportedAt: new Date().toISOString(), includesMedia: Boolean(includeMedia), trials, settings: cleanSettings, abcLogs, orthoLogs };
   if (Array.isArray(utteranceLogs)) head.utteranceLogs = cleanUtteranceLogs(utteranceLogs);
   const parts = [JSON.stringify(head).slice(0, -1), ',"cards":['];
