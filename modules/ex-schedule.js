@@ -411,7 +411,8 @@ export function scheduleView(ctx) {
     const active = steps.filter((s) => !s.annulled);
     if (!active.length) return h('p', { class: 'note' }, L('noSteps'));
     const firstOpen = active.find((s) => !done.has(s.id));
-    return [h('div', { class: 'sched-list' }, steps.map((step) => stepRow(step, done.get(step.id), step === firstOpen))),
+    // Lot N2 : les étapes de la journée sont une portée du défilement pour contacteurs.
+    return [h('div', { class: 'sched-list', 'data-scan-scope': 'day' }, steps.map((step) => stepRow(step, done.get(step.id), step === firstOpen))),
       firstOpen ? null : praise(schedWord('dayDone', ctx.lang()))];
   }
 
