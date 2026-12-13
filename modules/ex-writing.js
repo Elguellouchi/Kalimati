@@ -9,7 +9,8 @@
 // Niveau 1 : rail guidé avec flèches · Niveau 2 : pointillés · Niveau 3 : points repères seuls.
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
-import { recordTrial, childName } from './aba.js';
+import { childName } from './aba.js';
+import { rateFromOutcome } from './auto-rating.js';
 import { praise } from './widgets.js';
 import { humStart, humMove, humStop, sayLetter } from './trace-sound.js';
 
@@ -251,8 +252,12 @@ export function workshop({ goalId, options, plusFromLevel, tolerance = TOLERANCE
     const score = pad.score();
     const ok = score >= PASS_SCORE;
     if (goalId) {
-      const resultType = ok ? (level >= plusFromLevel ? 'plus' : 'prompt') : 'minus';
-      await recordTrial(goalId, resultType, { item: option.id, meta: { level, score } });
+      // Lot N1 : le tracé est mesuré par le canvas, sans geste de l'adulte.
+      // Un palier encore guidé (rail, pointillés) compte comme une aide visuelle.
+      const outcome = ok
+        ? { erred: false, helped: level < plusFromLevel, prompt: 'aide-visuelle' }
+        : { erred: true, helped: false, errors: 1 };
+      await rateFromOutcome(goalId, outcome, { item: option.id, meta: { level, precision: score, outil: 'atelier-ecriture' } });
     }
     if (ok) speak('Bravo, beau tracé !');
     result.replaceChildren(ok ? praise(`Précision ${score} %`) : h('p', { class: 'note' }, `Précision ${score} %. On recommence doucement.`), btn('✏️ Nouveau tracé', build, 'primary'));

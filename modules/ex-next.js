@@ -13,6 +13,7 @@ import { h, btn, escapeHtml, svgNode } from './util.js';
 import { speak, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, people } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sequenceBoard, tokenBoard, praise, bigCard, autoNext } from './widgets.js';
 import { visualTimer, hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
@@ -43,8 +44,8 @@ function choiceGame(goalId, make) {
     if (t.ask) say(t.ask);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' }, t.ask ? askLine(t.ask) : null, t.top || null,
-      h('div', { class: t.wrap || '' }, choiceBoard({ choices: t.choices, cols: t.cols || Math.min(3, t.choices.length), praise: t.praise, onAnswer: (first) => {
-        recordTrial(goalId, first ? 'plus' : 'prompt', { item: t.item, meta: { level: p.level } });
+      h('div', { class: t.wrap || '' }, choiceBoard({ choices: t.choices, cols: t.cols || Math.min(3, t.choices.length), praise: t.praise, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level } });
         after.replaceChildren(nextBtn(next));
       } })), after);
   });
@@ -72,7 +73,7 @@ function orderGame(goalId, make) {
         if (s.label) speak(s.label);
         if (index === t.steps.length) {
           playClap();
-          recordTrial(goalId, errors ? 'prompt' : 'plus', { item: t.item, meta: { errors, level: p.level } });
+          rateFromOutcome(goalId, outcomeFromErrors(errors), { item: t.item, meta: { level: p.level, game: 'ordre' } });
           after.replaceChildren(praise('Bravo !'), nextBtn(next));
         }
       };
@@ -186,7 +187,7 @@ const b9 = () => trialLoop((next) => {
         if (e.currentTarget.classList.contains('right') || found === k) return;
         if (!shown.includes(c)) { errors += 1; e.currentTarget.classList.add('faded'); return; }
         e.currentTarget.classList.add('right'); found += 1;
-        if (found === k) { playClap(); recordTrial('B.9', errors ? 'prompt' : 'plus', { item: `${k}`, meta: { level: p.level } }); after.replaceChildren(nextBtn(next)); }
+        if (found === k) { playClap(); rateFromOutcome('B.9', outcomeFromErrors(errors), { item: `${k}`, meta: { level: p.level, game: 'memoire' } }); after.replaceChildren(nextBtn(next)); }
       } }, emojiTile(c.emoji)))), after);
   });
   stage.append(askLine('Regarde bien…'), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c.emoji))), glass.element);
@@ -242,7 +243,7 @@ const b14 = () => {
     buildPuzzle(area, c.emoji, p.level <= 300 ? 9 : 12, () => {
       const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise('Puzzle terminé !'), h('label', { class: 'check' }, alone, ' Réalisé seule, sans aide'),
-        btn('Enregistrer et puzzle suivant', async () => { await recordTrial('B.14', alone.checked ? 'plus' : 'prompt', { item: c.id }); start(); }, 'primary'));
+        btn('Enregistrer et puzzle suivant', async () => { await rateFromOutcome('B.14', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: c.id, meta: { game: 'puzzle' } }); start(); }, 'primary'));
     });
   };
   requestAnimationFrame(start);
@@ -306,7 +307,7 @@ const c8 = () => trialLoop((next) => {
     order.push(o); e.currentTarget.classList.add('picked'); e.currentTarget.dataset.order = String(order.length);
     if (order.length < 3) return;
     const ok = targets.every((t, i) => order[i] === t);
-    recordTrial('C.8', ok ? 'plus' : 'minus', { item: targets.map((t) => t.id).join('>'), meta: { level: p.level } });
+    rateFromOutcome('C.8', outcomeFromErrors(ok ? 0 : 1), { item: targets.map((t) => t.id).join('>'), meta: { level: p.level } });
     if (ok) playClap();
     after.replaceChildren(ok ? praise('Bravo !') : h('p', { class: 'note' }, 'On réessaie ensemble.'), ok ? nextBtn(next) : retryBtn(next));
   } }, pic(o)))), after);
@@ -353,7 +354,7 @@ const e4 = coachGame('E.4', (rand) => {
     e.target.disabled = true; status.textContent = 'J’écoute…';
     const res = await recognizeSpeech({ expected: w.fr, lang: 'fr' });
     e.target.disabled = false;
-    if (res.match) { playClap(); speak(`Bravo ! ${w.fr}`); status.textContent = `Entendu : « ${res.transcript} » ✅`; recordTrial('E.4', 'plus', { item: w.id, meta: { autoSpeech: res.transcript } }); }
+    if (res.match) { playClap(); speak(`Bravo ! ${w.fr}`); status.textContent = `Entendu : « ${res.transcript} » ✅`; rateFromOutcome('E.4', { erred: false, helped: false }, { item: w.id, meta: { autoSpeech: res.transcript, micro: true } }); }
     else status.textContent = res.transcript ? `Entendu : « ${res.transcript} » (à valider par l’adulte)` : 'Pas bien entendu — réessaie ou notez ci-dessous.';
   }, 'ghost') : null;
   return { item: w.id, body: [pills, h('div', { class: 'row center' }, model, autoMic), status, autoMic ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null], labels: { plus: 'Répété clairement ✅', prompt: 'Approximatif 👉' } };

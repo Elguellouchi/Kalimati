@@ -8,7 +8,8 @@
 // Section B : performance visuelle (matching, puzzle, modèle 3D, associations, tri) + C.4 qui partage les paires.
 import { h, btn, pick, sample, shuffle } from './util.js';
 import { speak } from '../speech.js';
-import { recordTrial, ratingPanel } from './aba.js';
+import { ratingPanel } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
 import { PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES } from './content.js';
 import { B1_OBJECTS } from './visuals.js';
@@ -38,8 +39,8 @@ function b1() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, `${L('exFindSame')} :`, btn('🔊', () => speak(L('exFindSame'), { lang: getActiveLang() }), 'ghost tiny')),
       bigCard('', '', 'model-card', style(object, true)),
-      choiceBoard({ choices: [{ vkey: style(object, false), correct: true }, ...others], cols: 4, praise: object.fr, onAnswer: (first) => {
-        recordTrial('B.1', first ? 'plus' : 'prompt', { item: object.id, meta: { model: realisticModel ? 'realiste' : 'pictogramme' } });
+      choiceBoard({ choices: [{ vkey: style(object, false), correct: true }, ...others], cols: 4, praise: object.fr, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome('B.1', outcome, { item: object.id, meta: { model: realisticModel ? 'realiste' : 'pictogramme' } });
         after.replaceChildren(nextButton(next));
       } }),
       after);
@@ -147,7 +148,7 @@ function b2(ctx) {
         h('label', { class: 'check' }, alone, ' Réalisé seul, sans aide physique'),
         btn('Enregistrer cet essai', async (e) => {
           e.target.disabled = true;
-          await recordTrial('B.2', alone.checked ? 'plus' : 'prompt', { item: `${countSelect.value}p`, meta: { pieces: Number(countSelect.value) } });
+          await rateFromOutcome('B.2', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: `${countSelect.value}p`, meta: { pieces: Number(countSelect.value), game: 'puzzle' } });
           e.target.textContent = 'Enregistré ✅';
         }, 'primary'));
     });
@@ -195,8 +196,8 @@ function pairsExercise(goalId, spoken) {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, spoken ? btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny') : null),
       bigCard(pair.a.emoji, pair.a.fr),
-      choiceBoard({ choices: [{ emoji: pair.b.emoji, label: pair.b.fr, correct: true }, ...others], cols: 3, onAnswer: (first) => {
-        recordTrial(goalId, first ? 'plus' : 'prompt', { item: pair.id });
+      choiceBoard({ choices: [{ emoji: pair.b.emoji, label: pair.b.fr, correct: true }, ...others], cols: 3, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome(goalId, outcome, { item: pair.id });
         after.replaceChildren(nextButton(next));
       } }),
       after);
@@ -216,7 +217,7 @@ function sortExercise(goalId, groups, perGroup) {
         onPlace: (correct, item) => {
           const key = item.emoji;
           if (!correct) { tries.set(key, true); return; }
-          recordTrial(goalId, tries.get(key) ? 'prompt' : 'plus', { item: item.bin, meta: { object: item.fr } });
+          rateFromOutcome(goalId, outcomeFromErrors(tries.get(key) ? 1 : 0), { item: item.bin, meta: { object: item.fr, game: 'tri' } });
         },
         onDone: () => { speak('Bravo, tout est rangé !'); after.replaceChildren(praise('Tout est rangé !'), autoNext(next, { delay: 2500 })); },
       }),

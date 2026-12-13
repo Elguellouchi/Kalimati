@@ -8,7 +8,8 @@
 // Section C : langage réceptif (consignes en audio pur, choix par fonction, consignes à deux éléments).
 import { h, btn, pick, sample, shuffle } from './util.js';
 import { speak } from '../speech.js';
-import { recordTrial, ratingPanel } from './aba.js';
+import { ratingPanel } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
 import { renderVisual } from './visuals.js';
@@ -45,8 +46,8 @@ function c2() {
     setTimeout(() => speak(q.ask), 300);
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, q.ask, btn('🔊', () => speak(q.ask), 'ghost tiny')),
-      choiceBoard({ choices: [{ emoji: q.answer, correct: true }, ...q.others.map((emoji) => ({ emoji, correct: false }))], cols: 2, onAnswer: (first) => {
-        recordTrial('C.2', first ? 'plus' : 'prompt', { item: q.id });
+      choiceBoard({ choices: [{ emoji: q.answer, correct: true }, ...q.others.map((emoji) => ({ emoji, correct: false }))], cols: 2, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome('C.2', outcome, { item: q.id });
         after.replaceChildren(autoNext(next));
       } }),
       after);
@@ -69,7 +70,7 @@ function c3screen() {
       e.currentTarget.dataset.order = String(clickOrder.length);
       if (clickOrder.length < 2) return;
       const ok = clickOrder[0] === target1.id && clickOrder[1] === target2.id;
-      recordTrial('C.3', ok ? 'plus' : 'minus', { item: `${target1.id}>${target2.id}`, meta: { mode: 'ecran', clickOrder: [...clickOrder] } });
+      rateFromOutcome('C.3', outcomeFromErrors(ok ? 0 : 1), { item: `${target1.id}>${target2.id}`, meta: { mode: 'ecran', clickOrder: [...clickOrder] } });
       if (ok) speak('Bravo !');
       after.replaceChildren(ok ? praise(L('exRightOrder')) : h('p', { class: 'note' }, L('exTryTogether')), ok ? autoNext(next) : btn(L('exNextTry'), next, 'primary'));
     } }, renderVisual({ emoji: o.emoji, fr: o.fr.replace(/^(la|le) /, '') })));

@@ -10,6 +10,7 @@ import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
 import { speak } from '../speech.js';
 import { recordTrial, ratingPanel, firstName, sisterName, people, ENVIRONMENTS } from './aba.js';
+import { rateFromOutcome } from './auto-rating.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { renderVisual } from './visuals.js';
 import { visualTimer, hourglass } from './timer.js';
@@ -44,14 +45,14 @@ function l1() {
     const glass = hourglass(5, () => {
       if (answered) return;
       answered = true;
-      recordTrial('L.1', 'minus', { item: who.id, meta: { mode: 'simulateur' } });
+      rateFromOutcome('L.1', { erred: true, helped: false, errors: 1 }, { item: who.id, meta: { mode: 'simulateur' } });
       stage.append(h('p', { class: 'note' }, 'Pas de réponse cette fois. On réessaie ?'));
     });
     const hello = h('button', { type: 'button', class: 'big-card social-card', onclick: () => {
       if (answered) return;
       answered = true; glass.stop();
       speak('Bonjour !');
-      recordTrial('L.1', 'plus', { item: who.id, meta: { mode: 'simulateur' } });
+      rateFromOutcome('L.1', { erred: false, helped: false }, { item: who.id, meta: { mode: 'simulateur' } });
       stage.append(praise('Bonjour !'));
     } }, h('span', { class: 'emoji' }, '👋'), h('span', { class: 'label' }, 'Bonjour / Salam'));
     stage.replaceChildren(bigCard('🙂', `${who.name} dit : « Bonjour ${firstName()} ! »`, '', who.vkey), glass.element, hello);

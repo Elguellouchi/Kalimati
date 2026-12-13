@@ -11,6 +11,7 @@ import { h, btn, shuffle, pick, sample, sleep } from './util.js';
 import { speak, sayCard, sayCards, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { startListening, canRecord, playClap } from '../media.js';
 import { recordTrial, ratingPanel, profile } from './aba.js';
+import { rateFromOutcome } from './auto-rating.js';
 import { bigCard, videoModel, praise, choiceBoard, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { hourglass } from './timer.js';
@@ -49,7 +50,8 @@ async function vocalDelay(card, ctx, box) {
     } catch { await sleep(VOCAL_DELAY_MS); }
   } else await sleep(VOCAL_DELAY_MS);
   await sayCard(card, ctx.lang);
-  let trial = await recordTrial('F.3', vocalized ? 'plus' : 'minus', { item: card.id, meta: { vocalized } });
+  // Lot N1 : le micro du téléphone mesure seul la vocalisation, sans geste de l'adulte.
+  let trial = await rateFromOutcome('F.3', { erred: !vocalized, helped: false, errors: vocalized ? 0 : 1 }, { item: card.id, meta: { vocalized, micro: true } });
   const status = h('p', { class: 'note' });
   const draw = () => { status.textContent = trial.meta.vocalized ? 'Vocalisation entendue ✅' : 'Pas de vocalisation entendue'; };
   const fix = btn('Corriger', async () => {

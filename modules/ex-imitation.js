@@ -12,6 +12,7 @@ import { h, btn, sample, sleep, uid } from './util.js';
 import { speak, playBlob, stopSpeaking, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { startListening, startRecording, canRecord, playClap } from '../media.js';
 import { recordTrial, ratingPanel } from './aba.js';
+import { rateFromOutcome } from './auto-rating.js';
 import { bigCard, videoModel, modeTabs } from './widgets.js';
 import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual } from './visuals.js';
@@ -151,7 +152,7 @@ function e1(ctx) {
         ev.target.disabled = true;
         const r = await recognizeSpeech({ expected: word.fr, lang: 'fr' });
         ev.target.disabled = false;
-        if (r.match) { playClap(); speak(`Bravo ! ${word.fr}`); recordTrial('E.1', 'plus', { item: word.id, meta: { autoSpeech: r.transcript } }); }
+        if (r.match) { playClap(); speak(`Bravo ! ${word.fr}`); rateFromOutcome('E.1', { erred: false, helped: false }, { item: word.id, meta: { autoSpeech: r.transcript, micro: true } }); }
       }, 'ghost tiny') : null),
     canRecognizeSpeech() ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null,
     otter,

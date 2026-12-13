@@ -11,6 +11,7 @@ import { h, btn, sleep, formatTime, shuffle } from './util.js';
 import { speak, hasArabicVoice } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { sequenceBoard, bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
@@ -349,7 +350,7 @@ function toiletPuzzle(ctx) {
       sayToilet(step, ctx.lang);
       if (next === steps.length) {
         playClap();
-        recordTrial('X.2', errors ? 'prompt' : 'plus', { item: `puzzle-${steps.length}`, meta: { game: 'puzzle', errors } });
+        rateFromOutcome('X.2', outcomeFromErrors(errors), { item: `puzzle-${steps.length}`, meta: { game: 'puzzle' } });
         after.replaceChildren(praise(errors ? 'Bravo, tout est dans l’ordre !' : 'Parfait, du premier coup !'), btn('🔄 Rejouer', start, 'primary'));
       }
       return true;
