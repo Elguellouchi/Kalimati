@@ -9,7 +9,8 @@
 // Hors ligne, spaces.js garde les exercices d'origine (aucune erreur réseau ne coupe un exercice).
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
-import { recordTrial, ratingPanel, childName } from './aba.js';
+import { ratingPanel, childName } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
 import { hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
@@ -68,8 +69,8 @@ function b1() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, 'Trouve le même :', btn('🔊', () => speak('Trouve le même'), 'ghost tiny')),
       h('div', { class: 'big-card model-card' }, conceptVisual(target, { style: modelStyle })),
-      choiceBoard({ choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, p.choices), praise: target.fr, onAnswer: (first) => {
-        recordTrial('B.1', first ? 'plus' : 'prompt', { item: target.id, meta: { mode, level: p.level } });
+      choiceBoard({ choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, p.choices), praise: target.fr, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome('B.1', outcome, { item: target.id, meta: { mode, level: p.level } });
         after.replaceChildren(nextBtn(next));
       } }),
       after);
@@ -97,7 +98,7 @@ function b2() {
       result.replaceChildren(praise('Puzzle terminé !'),
         h('label', { class: 'check' }, alone, ' Réalisé seule, sans aide physique'),
         btn('Enregistrer et puzzle suivant', async () => {
-          await recordTrial('B.2', alone.checked ? 'plus' : 'prompt', { item: concept.id, meta: { pieces: p.pieces, level: p.level } });
+          await rateFromOutcome('B.2', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: concept.id, meta: { pieces: p.pieces, level: p.level, game: 'puzzle' } });
           start();
         }, 'primary'));
     });
@@ -151,8 +152,8 @@ function pairsGame(goalId, spoken) {
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
       h('div', { class: 'big-card model-card' }, conceptVisual(asConcept(pair.a), { style: 'best' }), h('span', { class: 'label' }, pair.a.fr)),
       choiceBoard({ choices: [{ correct: true, label: pair.b.fr, render: visual(pair.b) }, ...others.map((o) => ({ correct: false, label: o.b.fr, render: visual(o.b) }))],
-        cols: Math.min(3, cap(p.choices, 6)), praise: pair.b.fr, onAnswer: (first) => {
-          recordTrial(goalId, first ? 'plus' : 'prompt', { item: pair.id, meta: { level: p.level } });
+        cols: Math.min(3, cap(p.choices, 6)), praise: pair.b.fr, onAnswer: (first, choice, outcome) => {
+          rateFromOutcome(goalId, outcome, { item: pair.id, meta: { level: p.level } });
           after.replaceChildren(nextBtn(next));
         } }),
       after);
@@ -175,7 +176,7 @@ function sortGame(goalId, groups) {
         bins: chosen.map((g) => ({ id: g.id, emoji: g.items[0].emoji, fr: g.label })), items,
         onPlace: (correct, item) => {
           if (!correct) { tries.set(item.fr, true); return; }
-          recordTrial(goalId, tries.get(item.fr) ? 'prompt' : 'plus', { item: item.bin, meta: { object: item.fr, level: p.level } });
+          rateFromOutcome(goalId, outcomeFromErrors(tries.get(item.fr) ? 1 : 0), { item: item.bin, meta: { object: item.fr, level: p.level, game: 'tri' } });
         },
         onDone: () => { speak('Bravo, tout est rangé !'); after.replaceChildren(praise('Tout est rangé !'), autoNext(next, { delay: 2500 })); },
       }),
@@ -210,8 +211,8 @@ function c2() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
       choiceBoard({ choices: [target, ...others].map((c) => ({ correct: c === target, render: () => conceptVisual(c, { style: 'picto' }) })),
-        cols: Math.min(3, others.length + 1), praise: target.fr, onAnswer: (first) => {
-          recordTrial('C.2', first ? 'plus' : 'prompt', { item: target.id, meta: { ask, level: p.level } });
+        cols: Math.min(3, others.length + 1), praise: target.fr, onAnswer: (first, choice, outcome) => {
+          rateFromOutcome('C.2', outcome, { item: target.id, meta: { ask, level: p.level } });
           after.replaceChildren(nextBtn(next));
         } }),
       after);
@@ -236,7 +237,7 @@ function c3() {
       e.currentTarget.dataset.order = String(order.length);
       if (order.length < targets.length) return;
       const ok = targets.every((t, i) => order[i] === t.id);
-      recordTrial('C.3', ok ? 'plus' : 'minus', { item: targets.map((t) => t.id).join('>'), meta: { mode: 'ecran', steps: targets.length, level: p.level } });
+      rateFromOutcome('C.3', outcomeFromErrors(ok ? 0 : 1), { item: targets.map((t) => t.id).join('>'), meta: { mode: 'ecran', steps: targets.length, level: p.level } });
       if (ok) speak('Bravo !');
       after.replaceChildren(ok ? praise('Dans le bon ordre !') : h('p', { class: 'note' }, 'On réessaie ensemble.'), ok ? nextBtn(next) : retryBtn(next));
     } }, conceptVisual(o, { style: 'picto' }))));
@@ -287,8 +288,8 @@ function q1() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
       concept ? h('div', { class: 'big-card' }, conceptVisual(concept, { style: 'best' })) : null,
-      h('div', { class: 'letters' }, choiceBoard({ choices: [letter, ...others].map((l) => ({ emoji: l, correct: l === letter })), cols: Math.min(4, others.length + 1), onAnswer: (first) => {
-        recordTrial('Q.1', first ? 'plus' : 'prompt', { item: letter, meta: { mode: concept ? 'initiale' : 'receptif', level: p.level } });
+      h('div', { class: 'letters' }, choiceBoard({ choices: [letter, ...others].map((l) => ({ emoji: l, correct: l === letter })), cols: Math.min(4, others.length + 1), onAnswer: (first, choice, outcome) => {
+        rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: concept ? 'initiale' : 'receptif', level: p.level } });
         after.replaceChildren(nextBtn(next));
       } })),
       after);
@@ -341,8 +342,8 @@ function r2() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, addition ? 'Combien en tout ?' : 'Combien ?'),
       addition ? h('div', { class: 'addition' }, group(a), h('span', { class: 'op' }, '+'), group(b)) : group(a),
-      h('div', { class: 'letters' }, choiceBoard({ choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total })), cols: Math.min(4, others.length + 1), praise: String(total), onAnswer: (first) => {
-        recordTrial('R.2', first ? 'plus' : 'prompt', { item: String(total), meta: { addition, level: p.level } });
+      h('div', { class: 'letters' }, choiceBoard({ choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total })), cols: Math.min(4, others.length + 1), praise: String(total), onAnswer: (first, choice, outcome) => {
+        rateFromOutcome('R.2', outcome, { item: String(total), meta: { addition, level: p.level } });
         after.replaceChildren(nextBtn(next));
       } })),
       after);

@@ -15,6 +15,7 @@ import { h, btn, uid, dayKey, skeleton } from './util.js';
 import { speak, sayCard, playBlob, hasArabicVoice } from '../speech.js';
 import { playClap, canRecord, startRecording } from '../media.js';
 import { recordTrial, firstName, sisterName, profile } from './aba.js';
+import { rateFromOutcome } from './auto-rating.js';
 import { renderVisual } from './visuals.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { getTimerShowNumbers, timerVisualState } from './timer.js';
@@ -278,7 +279,8 @@ export function scheduleView(ctx) {
     // Lot L (L3-d) : le jardin grandit d'une seule étape par journée terminée, jamais ne recule.
     growGardenOncePerDay(dayKey());
     const allAlone = steps.every((s) => done.get(s.id).autonomy === 'seule');
-    const trial = await recordTrial('W.4', allAlone ? 'plus' : 'prompt', { item: routine.title, meta: { source: 'planning', routine: routine.id } });
+    // Lot N1 : routine terminée = essai coté seul ; une étape faite avec rappel compte comme aide de l'adulte.
+    const trial = await rateFromOutcome('W.4', { erred: false, helped: !allAlone, prompt: 'adulte' }, { item: routine.title, meta: { source: 'planning', routine: routine.id } });
     const last = state.logs[state.logs.length - 1];
     if (trial && last) {
       const updated = { ...last, trials: [...last.trials, trial.id] };

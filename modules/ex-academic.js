@@ -8,7 +8,8 @@
 // Sections Q, R, T : lettres, sons, syllabes aimantées, dénombrement, chiffres, prénom et épellation.
 import { h, btn, pick, sample, shuffle, sleep } from './util.js';
 import { speak } from '../speech.js';
-import { recordTrial, ratingPanel, childName } from './aba.js';
+import { ratingPanel, childName } from './aba.js';
+import { rateFromOutcome } from './auto-rating.js';
 import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { trialLoop } from './ex-visual.js';
@@ -32,8 +33,8 @@ const q1receptive = () => trialLoop((next) => {
   const ask = L('exShowLetter', { letter });
   setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny')),
-    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(letter, LETTERS), cols: 4, onAnswer: (first) => {
-      recordTrial('Q.1', first ? 'plus' : 'prompt', { item: letter, meta: { mode: 'receptif' } });
+    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(letter, LETTERS), cols: 4, onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: 'receptif' } });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });
@@ -54,8 +55,8 @@ const q2 = () => trialLoop((next) => {
   const play = () => speak(sound.say, { rate: 0.6 });
   setTimeout(play, 300);
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, L('exLetterSound'), btn('🔊', play, 'ghost')),
-    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(sound.letter, LETTERS), cols: 4, onAnswer: (first) => {
-      recordTrial('Q.2', first ? 'plus' : 'prompt', { item: sound.id });
+    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(sound.letter, LETTERS), cols: 4, onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('Q.2', outcome, { item: sound.id });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });
@@ -128,8 +129,8 @@ const r2 = () => trialLoop((next) => {
   const after = h('div', { class: 'row center' });
   const dots = h('div', { class: `dots dots-${n}` }, Array.from({ length: n }, () => h('span', { class: 'dot on' })));
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, L('exHowMany')), dots,
-    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(String(n), ['1', '2', '3', '4', '5']), cols: 4, onAnswer: (first) => {
-      recordTrial('R.2', first ? 'plus' : 'prompt', { item: String(n) });
+    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(String(n), ['1', '2', '3', '4', '5']), cols: 4, onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('R.2', outcome, { item: String(n) });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });
@@ -158,8 +159,8 @@ const t1 = () => trialLoop((next) => {
   const ask = L('exShowName');
   setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask),
-    h('div', { class: 'words' }, choiceBoard({ choices: [{ emoji: name, correct: true }, ...distractors.map((w) => ({ emoji: w, correct: false }))], cols: 3, praise: L('exYesName'), onAnswer: (first) => {
-      recordTrial('T.1', first ? 'plus' : 'prompt', { item: 'prenom' });
+    h('div', { class: 'words' }, choiceBoard({ choices: [{ emoji: name, correct: true }, ...distractors.map((w) => ({ emoji: w, correct: false }))], cols: 3, praise: L('exYesName'), onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('T.1', outcome, { item: 'prenom' });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });

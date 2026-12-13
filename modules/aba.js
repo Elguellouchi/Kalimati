@@ -69,9 +69,11 @@ const listeners = new Set();
 export function onTrial(listener) { listeners.add(listener); return () => listeners.delete(listener); }
 
 // result : 'plus' (autonome) | 'prompt' (guidé) | 'minus' (non réussi) | 'log' (simple pointage)
-export async function recordTrial(goalId, result, { item = null, prompt = null, meta = {} } = {}) {
+// Lot N1 : skipOutcome = true quand la cotation vient déjà d'un résultat de jeu mesuré
+// (modules/auto-rating.js). L'aide en attente n'est alors pas relue, donc jamais deux fois la même aide.
+export async function recordTrial(goalId, result, { item = null, prompt = null, meta = {}, skipOutcome = false } = {}) {
   // v10.9 : réussite après l'aide visuelle (avant toute erreur) = « avec aide » ('prompt'), jamais « premier coup ».
-  const outcome = consumeLastChoiceOutcome(goalId);
+  const outcome = skipOutcome ? null : consumeLastChoiceOutcome(goalId);
   if (outcome && outcome.helped && !outcome.erred) {
     if (result === 'plus') result = 'prompt';
     prompt = prompt || 'aide-visuelle';
@@ -144,6 +146,28 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   }, 'ghost tiny');
   undo.disabled = true;
 
+  // Lot N1 : corriger le dernier essai du jour sans le supprimer. L'essai automatique garde son
+  // identifiant et meta.auto ; on ajoute meta.corrige = true et on fait tourner le résultat.
+  const NEXT_RESULT = { plus: 'prompt', prompt: 'minus', minus: 'plus' };
+  const RESULT_LABEL = { plus: 'autonome', prompt: 'avec aide', minus: 'non réussi' };
+  const correction = h('span', { class: 'note', role: 'status', 'aria-live': 'polite' }, '');
+  const fix = btn('Corriger le dernier essai', async () => {
+    const today = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const target = (lastTrial && today.find((t) => t.id === lastTrial.id)) || today[today.length - 1];
+    if (!target) { correction.textContent = 'Aucun essai à corriger aujourd’hui.'; return; }
+    const result = NEXT_RESULT[target.result] || 'plus';
+    const updated = {
+      ...target,
+      result,
+      prompt: result === 'prompt' ? (target.prompt || 'aide-visuelle') : null,
+      meta: { ...(target.meta || {}), corrige: true, corrigeLe: Date.now() },
+    };
+    await db.addTrial(updated);
+    lastTrial = updated;
+    correction.textContent = `Dernier essai corrigé : ${RESULT_LABEL[result]}.`;
+    refresh();
+  }, 'ghost tiny');
+
   refresh();
   // v10.74 (lot design D) : la cotation est repliée hors de la vue enfant.
   // Le CSS la masque tant que le mode parent n'est pas ouvert ; le mode parent la révèle
@@ -154,5 +178,5 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
       btn(names.prompt, () => (withPrompts ? (promptRow.hidden = !promptRow.hidden) : rate('prompt')), 'rate-prompt'),
       btn(names.minus, () => rate('minus'), 'rate-minus')),
     promptRow,
-    h('div', { class: 'row between' }, tally, undo));
+    h('div', { class: 'row between' }, tally, h('div', { class: 'row wrap' }, correction, fix, undo)));
 }

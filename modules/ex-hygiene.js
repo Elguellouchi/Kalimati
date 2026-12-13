@@ -16,7 +16,8 @@
 import { h, btn, shuffle } from './util.js';
 import { speak, hasArabicVoice } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
-import { recordTrial, ratingPanel, firstName } from './aba.js';
+import { ratingPanel, firstName } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
@@ -307,7 +308,7 @@ function hygienePuzzle(routine, ctx) {
       sayStep(step, ctx.lang);
       if (next === steps.length) {
         playClap();
-        recordTrial(routine.goalId, errors ? 'prompt' : 'plus', { item: `${routine.id}-puzzle-${steps.length}`, meta: { routine: routine.id, game: 'puzzle', errors } });
+        rateFromOutcome(routine.goalId, outcomeFromErrors(errors), { item: `${routine.id}-puzzle-${steps.length}`, meta: { routine: routine.id, game: 'puzzle' } });
         after.replaceChildren(praise(errors ? 'Bravo, toutes les étapes sont dans l’ordre !' : 'Parfait, sans aucune erreur !'), btn('🔄 Rejouer', start, 'primary'));
       }
       return true;
@@ -371,8 +372,8 @@ function hygieneNextStep(routine, ctx) {
           label: stepLabel(s, ctx.lang),
           render: () => stepVisual(s),
         })),
-        onAnswer: (ok) => {
-          recordTrial(routine.goalId, ok ? 'plus' : 'prompt', { item: `${routine.id}-next-${answer.id}`, meta: { routine: routine.id, game: 'next' } });
+        onAnswer: (first, choice, outcome) => {
+          rateFromOutcome(routine.goalId, outcome, { item: `${routine.id}-next-${answer.id}`, meta: { routine: routine.id, game: 'next' } });
           after.replaceChildren(autoNext(round));
         },
       }),
