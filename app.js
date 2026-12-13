@@ -19,7 +19,7 @@ import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
 import { setupPause } from './modules/pause.js'; import { startReadyServices } from './modules/boot-readiness.js'; import { primeKidShortcuts } from './modules/kid-requests.js';
 import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
-import { setupParentHub } from './modules/parent-hub.js'; // Lot C (v10.73) : barre parent en six sections repliables
+import { setupParentHub } from './modules/parent-hub.js'; import { setupSwitchScan } from './modules/switch-scan-ui.js'; // Lot C (v10.73), Lot N2
 import { logOrtho } from './modules/ex-ortho.js';
 import { LANGS, langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, cardSpeechText, categoryName, ui, spokenUi, zhClassifierAt } from './modules/languages.js';
 import { loadAmazighVoices, amazighVoiceFor, autoInstallAmazighVoicePack, amazighVoiceStatus, readAmazighPackState, retryAmazighVoicePack, amazighAutoStep } from './modules/voice-packs.js';
@@ -641,7 +641,7 @@ async function init() {
   setupShellPills(); // Lot I (v10.79) : pilules « Sauvegarde » et « Hors-ligne » de la coque
   // Lot C (v10.73) : après TOUS les branchements de la barre, on range les mêmes nœuds
   // dans six sections repliables. Les identifiants et les écouteurs restent intacts.
-  setupParentHub();
+  setupParentHub(); setupSwitchScan(app); // Lot N2 : défilement pour contacteurs, coupé par défaut, réglé dans « Grille »
   // Safari (iPhone) ne compte comme « geste » que la fin du toucher ou le clic, pas le début.
   ['touchend', 'click'].forEach((type) => { document.addEventListener(type, unlockAudio); document.addEventListener(type, unlockSounds); });
   // Une photo changée dans un exercice se met aussi à jour sur les cartes de l'espace Parler.

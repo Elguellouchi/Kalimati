@@ -573,14 +573,15 @@ export function choiceBoard({
   };
 
   // Bouton « ? » (visible en mode parent seulement) pour rejouer la démo muette.
-  const parentTools = assessment ? null : h('div', { class: 'choice-parent-tools' },
+  const parentTools = assessment ? null : h('div', { class: 'choice-parent-tools', 'data-scan-ignore': 'true' },
     h('button', {
       type: 'button', class: 'choice-demo-btn', 'aria-label': 'Rejouer la démonstration muette',
       title: 'Rejouer la démonstration muette (2,5 s)',
       onclick: (e) => { if (e) e.stopPropagation(); playSilentDemo(); },
     }, '?'));
 
-  const boardEl = h('div', { class: 'choices', style: { '--cols': effectiveCols } }, parentTools, buttons.map((b) => b.el));
+  // Lot N2 : plateau de choix = portée du défilement pour contacteurs.
+  const boardEl = h('div', { class: 'choices', 'data-scan-scope': 'games', style: { '--cols': effectiveCols } }, parentTools, buttons.map((b) => b.el));
   boardEl.cleanup = clearTimers;
   boardEl.replayDemo = playSilentDemo;
   boardEl.triggerHintNow = showHelp;

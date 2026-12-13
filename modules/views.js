@@ -345,7 +345,8 @@ export function createViews(app) { installerMissingVisual();
       h('span', { class: 'talk-board-emoji', 'aria-hidden': 'true' }, familyView ? '💬' : (activeCategory.emoji || CATEGORY_EMOJI[state.cat] || '💬')),
       h('h2', { class: 'talk-board-title' }, familyView ? FAMILY_TITLES[grammarFilter] : (activeCategory.id === 'base' && state.lang === 'fr' ? 'Mes mots' : categoryName(activeCategory, state.lang))),
       h('span', { class: 'talk-board-count' }, formatNumber(boardCards.filter((card) => visibleFor(card) && grammarFor(card)).length, state.lang)));
-    const grid = h('div', { class: `grid${exploring ? ' exploring' : ''}`, style: { '--cols': state.cols, '--cat-board': activeCategory.color, '--cat-soft': activeCategory.colorSoft || '#8A8175' } });
+    // Lot N2 : la grille est la portée du défilement pour contacteurs (l'anneau passe de carte en carte).
+    const grid = h('div', { class: `grid${exploring ? ' exploring' : ''}`, 'data-scan-scope': 'talk', style: { '--cols': state.cols, '--cat-board': activeCategory.color, '--cat-soft': activeCategory.colorSoft || '#8A8175' } });
     grid.addEventListener('keydown', (event) => {
       const key = event.key;
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) return;
@@ -524,7 +525,9 @@ export function createViews(app) { installerMissingVisual();
     // Lot K bis (KB2) : appareil au repos, on prépare le premier écran des autres catégories,
     // une catégorie après l'autre. Rien ne bloque l'enfant ; l'arrêt suit la page en arrière-plan.
     startIdleVoiceScan();
-    const ms = scanSpeed();
+    // Lot N2 : quand le défilement pour contacteurs est actif, il remplace l'ancien balayage
+    // (deux anneaux à la fois se contrediraient). Coupé, l'ancien balayage marche comme avant.
+    const ms = document.documentElement.classList.contains('switch-scan-on') ? 0 : scanSpeed();
     if (!state.parent && ms > 0) {
       const targets = [...grid.querySelectorAll('.card')].filter((el) => el.style.visibility !== 'hidden');
       if (targets.length) {

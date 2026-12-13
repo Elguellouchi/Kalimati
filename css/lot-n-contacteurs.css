@@ -1,0 +1,60 @@
+/* lot-n-contacteurs.css — Lot N2 : anneau doux du défilement pour contacteurs.
+   Aucune animation en boucle, aucun clignotement, aucune couleur rouge.
+   L'anneau fixe le contour de la cible choisie ; il change de place, il ne clignote pas.
+   Si l'appareil demande moins de mouvement, l'anneau s'affiche d'un coup, sans transition. */
+
+:root {
+  --scan-ring: var(--brand, #1F6F5C);
+  --scan-halo: rgba(31, 111, 92, 0.18);
+  --scan-thickness: 3px;
+}
+
+/* La cible surlignée par le défilement automatique. */
+.scan-focus {
+  outline: var(--scan-thickness) solid var(--scan-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--scan-halo);
+  position: relative;
+  z-index: 3;
+  /* Douceur volontairement courte : on suit l'anneau, on ne le fait pas clignoter. */
+  transition: outline-color 160ms ease, box-shadow 160ms ease;
+}
+
+/* En mode contraste, l'anneau garde la couleur de la marque du thème,
+   et le halo devient inutile : le contour seul suffit. */
+html[data-theme="contraste"] .scan-focus,
+html[data-theme="contraste"] .scan-focus * {
+  box-shadow: none;
+}
+
+/* Boîte de réglages adulte : discrète, dans l'espace parent. */
+.switch-scan-box summary {
+  cursor: pointer;
+}
+
+.switch-scan-box .check {
+  display: block;
+  margin-block: 6px;
+}
+
+.switch-scan-state {
+  font-weight: 500;
+}
+
+/* Moins de mouvement : rien ne glisse, l'anneau se pose net.
+   `motion-reduced` est la classe posée par le réglage « Mouvement réduit » (modules/about.js). */
+@media (prefers-reduced-motion: reduce) {
+  .scan-focus {
+    transition: none;
+  }
+}
+
+html.motion-reduced .scan-focus {
+  transition: none;
+}
+
+/* Défilement sonore : le nom dit n'a pas besoin d'anneau clignotant,
+   la carte garde son contour stable pendant toute la lecture. */
+.scan-focus:active {
+  transform: none;
+}
