@@ -2,17 +2,18 @@
 // Rôle : montrer le Socle clinique actif, le vrai interrupteur du Mode équipe, ce qui sort
 // du téléphone et ce qui y reste, et revenir au silence réseau d'un seul geste.
 // Aucune requête n'est émise par cet écran : tout est lu dans le téléphone.
-// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, error-log.js.
+// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, relay-erase.js, error-log.js.
 // API exportée : networkScreen(nav).
-// État partagé : aucun (le mode réseau vit dans network-policy.js).
-// Journal erreurs : LOG_TYPES.JS_RUNTIME si le changement de mode échoue.
-// Tests : tools/test-clinical-mode.mjs, tools/capture-lot-i.mjs (X08), tools/test-lot4-qualite.mjs.
+// État partagé : aucun (le mode réseau vit dans network-policy.js ; l'armement de l'effacement est local à l'écran).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME si le changement de mode ou l'effacement échoue.
+// Tests : tools/test-clinical-mode.mjs, tools/test-lot4-qualite.mjs, tools/test-lot-n5.mjs, tools/capture-lot-i.mjs (X08).
 import * as db from '../db.js';
 import { h, skeleton } from './util.js';
 import { appIcon } from './ui-icons.js';
 import { isTeamMode, setTeamMode } from './network-policy.js';
 import { applyStrictClinicalMode } from './team-mode.js';
 import { LAST_SYNC_KEY, isTrial } from './cloud-sync.js';
+import { RELAY_ARM_WINDOW_MS, eraseServerRelay, relayEraseConfirmation } from './relay-erase.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Si le journal échoue lui-même (stockage saturé), on compte l'échec sans boucler.
@@ -48,7 +49,6 @@ export function networkScreen(nav) {
     body);
 
   let busy = false;
-
   async function switchMode(enabled, message) {
     if (busy) return;
     busy = true;
@@ -62,6 +62,25 @@ export function networkScreen(nav) {
     }
     busy = false;
     await paint(message);
+  }
+
+  // Effacement du relais : un premier toucher arme, un second confirme. Aucun réseau, et
+  // aucune donnée de l'enfant touchée (relay-erase.js n'écrit que des réglages de relais).
+  async function eraseRelay() {
+    if (busy) return;
+    busy = true;
+    let report = null;
+    try {
+      report = await eraseServerRelay({ db, applyStrictClinicalMode });
+    } catch (error) {
+      try {
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'relay_erase_screen_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
+      } catch { journalFailures += 1; }
+    }
+    busy = false;
+    await paint(report && report.ok
+      ? 'Relais effacé de ce téléphone. Socle clinique actif : rien ne peut sortir.'
+      : 'Relais coupé. Un réglage n’a pas pu être effacé : réessayez dans un instant.');
   }
 
   function socleCard(cut) {
@@ -102,6 +121,78 @@ export function networkScreen(nav) {
       h('p', { class: 'pro-note' }, 'La base du téléphone garde tout. Les photos, les voix, les journaux et les sauvegardes restent lisibles hors ligne.'));
   }
 
+  // Carte « Relais serveur » : deux temps, sans rouge, avec annulation.
+  // Le premier toucher arme (confirmation affichée), le second efface.
+  // « Annuler » ou 8 secondes de silence désarment : un toucher isolé n'efface jamais rien.
+  function relayCard(lastSync) {
+    let armedAt = 0;
+    let disarmTimer = 0;
+
+    const armBtn = h('button', {
+      type: 'button', class: 'pro-btn pro-btn--ghost net-relay-arm', 'aria-describedby': 'relay-erase-note',
+      onclick: () => onEraseTap(),
+    }, appIcon('wifi-off', 18), 'Effacer le relais serveur');
+
+    const confirmBtn = h('button', {
+      type: 'button', class: 'pro-btn pro-btn--ghost net-relay-confirm',
+      onclick: () => onEraseTap(),
+    }, appIcon('check', 18), 'Oui, effacer le relais');
+
+    const cancelBtn = h('button', {
+      type: 'button', class: 'pro-btn pro-btn--quiet net-relay-cancel',
+      onclick: () => desarmer(true),
+    }, 'Annuler');
+
+    const armedBox = h('div', { class: 'net-relay-step', hidden: true },
+      h('div', { class: 'pro-banner pro-banner--warn' }, appIcon('shield', 16),
+        h('span', {}, `Encore un toucher et ce téléphone oublie la clé familiale, le salon et le dernier envoi. Annuler reste possible pendant ${Math.round(RELAY_ARM_WINDOW_MS / 1000)} secondes.`)),
+      confirmBtn,
+      cancelBtn);
+
+    function clearTimer() {
+      if (disarmTimer) { clearTimeout(disarmTimer); disarmTimer = 0; }
+    }
+
+    function desarmer(rendreLeFocus = false) {
+      armedAt = 0;
+      clearTimer();
+      armedBox.hidden = true;
+      armBtn.hidden = false;
+      if (rendreLeFocus && armBtn.isConnected) armBtn.focus();
+    }
+
+    function armer(at) {
+      armedAt = at;
+      armBtn.hidden = true;
+      armedBox.hidden = false;
+      clearTimer();
+      disarmTimer = setTimeout(() => { if (armedBox.isConnected) desarmer(); }, RELAY_ARM_WINDOW_MS);
+      if (confirmBtn.isConnected) confirmBtn.focus();
+    }
+
+    // Un seul gestionnaire pour les deux temps : la décision pure dit s'il faut armer ou effacer.
+    function onEraseTap() {
+      const decision = relayEraseConfirmation({ armedAt });
+      if (!decision.confirm) { armer(decision.armedAt); return; }
+      armedAt = 0;
+      clearTimer();
+      eraseRelay();
+    }
+
+    return h('section', { class: 'pro-card net-relay' },
+      h('h3', { class: 'net-card-title' }, 'Relais serveur'),
+      h('p', { class: 'pro-note', id: 'relay-erase-note' },
+        'Effacer retire la configuration de relais de ce téléphone seulement : la clé familiale, le salon et le dernier envoi. Les cartes, les essais, les photos et les voix restent ici.'),
+      h('p', { class: 'pro-note net-sub' },
+        'La copie déjà déposée sur le serveur ne s’efface pas d’ici : elle se retire dans « Synchronisation », avant de quitter l’équipe.'),
+      h('div', { class: 'net-chips' },
+        lastSync?.roomHash
+          ? h('span', { class: 'pro-chip pro-chip--info' }, `Salon #${lastSync.roomHash}`)
+          : h('span', { class: 'pro-chip pro-chip--ghost' }, appIcon('x', 13), 'aucun salon gardé ici')),
+      armBtn,
+      armedBox);
+  }
+
   async function paint(message = '') {
     const lastSync = await readRoom();
     const trial = isTrial();
@@ -133,6 +224,8 @@ export function networkScreen(nav) {
       whatLeavesCard(),
       h('p', { class: 'pro-section' }, 'Salon de l’équipe'),
       roomCard,
+      h('p', { class: 'pro-section' }, 'Relais serveur'),
+      relayCard(lastSync),
       trial ? h('div', { class: 'pro-banner pro-banner--info' }, appIcon('shield', 16),
         h('span', {}, 'Version d’essai : la synchro et l’étude clinique restent indisponibles. Le choix du Mode équipe, lui, se règle normalement.')) : null,
       team

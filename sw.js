@@ -82,6 +82,8 @@ const FILES = [
   './modules/ortho-journey-screen.js',
   // Lot design J (T07, T08) : réseau — mode équipe et état de la synchronisation
   './modules/network-screen.js', './modules/sync-screen.js',
+  // Lot N5 : effacement du relais serveur (deux touchers, aucune requête, aucune donnée de l'enfant)
+  './modules/relay-erase.js',
   // v10.18 : migration des cartes sans identifiant historique en dur
   './modules/card-migration.js',
   // v10.23 : moteur tactile central, langue jumelle, quadrillage des émotions
