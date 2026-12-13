@@ -190,15 +190,20 @@ export function setupSwitchScan(app = {}) {
       });
     });
 
-  // Chaque changement d'écran (Parler, Ma journée, jeux) repart de la première cible.
+  // Un vrai changement d'écran (Parler, Ma journée, jeux) repart de la première cible.
+  // La phrase qui s'allonge dans Parler change le DOM mais pas la portée : le défilement continue.
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
     const view = document.getElementById('view');
     if (view) {
       let pending = 0;
+      let lastScope = view.querySelector('[data-scan-scope]');
       const observer = new MutationObserver(() => {
         if (pending) clearTimeout(pending);
         pending = setTimeout(() => {
           pending = 0;
+          const scope = view.querySelector('[data-scan-scope]');
+          if (scope === lastScope) return;
+          lastScope = scope;
           engine.refresh();
         }, 80);
       });
