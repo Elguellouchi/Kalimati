@@ -195,7 +195,7 @@ Chemins exacts :
 ## Envoi vers `essai` et publication `main`
 
 - `origin/essai` était à `9b15fa5` (Lot L, v10.82), ancêtre de cette branche : l'envoi peut avancer sans force.
-- Envoi vers `origin/essai` : **réussi** le 13 décembre 2026, `9b15fa5..be9fa45`, sans force (`git push origin HEAD:essai`, code 0).
+- Envoi vers `origin/essai` : **réussi** le 13 décembre 2026, `9b15fa5..369684e`, sans force (deux envois : `be9fa45`, puis `369684e` pour cette ligne du rapport ; code 0).
 - `main` n'est pas touché. La règle du dépôt reste : essai d'abord, 48 h de vrais essais, puis `main`. Rien ne doit être publié sur `main` avant ce délai et l'accord d'Aziz.
 
 ## Questions pour Aziz
