@@ -1,0 +1,144 @@
+// atelier-syllabes.js — Atelier « Aimants syllabes » (objectif ABLLS-R Q.3 : assembler les syllabes d'un mot).
+// Les mots viennent du catalogue déjà relu (modules/content.js, champ syllables). Rien de nouveau côté contenu.
+// Une pose juste prononce la syllabe, la dernière prononce le mot. Une pose fausse revient doucement,
+// sans rouge ni son d'échec : seule la fin du mot est notée (une seule ligne d'essai Q.3).
+// Dépendances : util.js, speech.js, visuals.js, content.js, drag.js, auto-rating.js, ateliers-n3-logic.js, error-log.js.
+// API exportée : wordsOfSyllables, syllablesWorkshop.
+// État partagé : aucun.
+// Journal erreurs : essai non écrit.
+// Tests : tools/test-lot-n3.mjs.
+import { h, btn, shuffle } from './util.js';
+import { speak } from '../speech.js';
+import { renderVisual } from './visuals.js';
+import { ECHO_WORDS } from './content.js';
+import { draggable, hitTest } from './drag.js';
+import { rateFromOutcome } from './auto-rating.js';
+import { SYLLABLE_GOAL, syllableOutcome } from './ateliers-n3-logic.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+// Liste bornée : 24 mots par longueur, pour ne jamais charger « tout » d'un coup.
+const WORDS_PER_LENGTH = 24;
+export function wordsOfSyllables(count) {
+  return ECHO_WORDS
+    .filter((word) => Array.isArray(word.syllables) && word.syllables.length === count && word.syllables.every((s) => typeof s === 'string' && s.length))
+    .slice(0, WORDS_PER_LENGTH);
+}
+
+function noteIncident(code) {
+  logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/atelier-syllabes.js', sev: 'warn' });
+}
+
+export function syllablesWorkshop() {
+  const firstPool = wordsOfSyllables(2);
+  let level = 2;
+  let index = 0;
+  let word = firstPool[0] || wordsOfSyllables(3)[0];
+  let placed = 0;
+  let errors = 0;
+  let done = false;
+  let lastDropAt = 0;
+
+  const picture = h('div', { class: 'syllable-picture' });
+  const slots = h('div', { class: 'syllable-slots' });
+  const tray = h('div', { class: 'syllable-tray' });
+  const message = h('p', { class: 'atelier-message', role: 'status', 'aria-live': 'polite' });
+  const nextButton = btn('➡ Mot suivant', () => nextWord(), 'primary');
+  nextButton.hidden = true;
+
+  const say = (text) => speak(text);
+
+  // Retour doux : l'aimant revient à sa place, avec un petit balancement, jamais de rouge.
+  const softReturn = (magnet) => {
+    magnet.classList.add('soft-no');
+    setTimeout(() => magnet.classList.remove('soft-no'), 420);
+    message.textContent = 'On essaie une autre syllabe.';
+  };
+
+  const finish = () => {
+    done = true;
+    message.textContent = `Bravo : ${word.fr}`;
+    setTimeout(() => say(word.fr), 450);
+    nextButton.hidden = false;
+    rateFromOutcome(SYLLABLE_GOAL, syllableOutcome(errors), {
+      item: word.id,
+      meta: { atelier: 'aimants-syllabes', syllabes: word.syllables.length },
+    }).catch(() => noteIncident('caught_syllabes_essai_non_ecrit'));
+  };
+
+  // Une seule syllabe acceptée par case, dans l'ordre du mot.
+  const place = (slotEl, magnet) => {
+    if (done || !slotEl || !magnet || magnet.classList.contains('used')) return false;
+    if (Number(slotEl.dataset.index) !== placed || magnet.dataset.syllable !== word.syllables[placed]) {
+      errors += 1;
+      softReturn(magnet);
+      return false;
+    }
+    slotEl.textContent = magnet.dataset.syllable;
+    slotEl.classList.add('on');
+    magnet.classList.add('used');
+    magnet.disabled = true;
+    placed += 1;
+    say(magnet.dataset.syllable);
+    if (placed === word.syllables.length) finish();
+    return true;
+  };
+
+  const magnetFor = (syllable) => {
+    const magnet = h('button', { type: 'button', class: 'syllable-magnet', dataset: { syllable } }, syllable);
+    let moved = false;
+    draggable(magnet, {
+      onStart: () => { moved = false; },
+      onMove: () => { moved = true; },
+      onDrop: ({ x, y }) => {
+        // Un simple appui n'est pas un glisser : c'est le clic ci-dessous qui pose la syllabe.
+        if (!moved) return false;
+        lastDropAt = Date.now();
+        return place(hitTest(x, y, [...slots.children]), magnet);
+      },
+    });
+    // Le même geste au doigt, au clavier ou au pointeur : un appui pose la syllabe dans la case suivante.
+    magnet.onclick = () => {
+      if (Date.now() - lastDropAt < 400) return;
+      place(slots.children[placed], magnet);
+    };
+    return magnet;
+  };
+
+  const renderRound = () => {
+    placed = 0;
+    errors = 0;
+    done = false;
+    nextButton.hidden = true;
+    message.textContent = '';
+    picture.replaceChildren(
+      h('span', { class: 'syllable-visual' }, renderVisual({ emoji: word.emoji, label: word.fr }, { button: false })),
+      h('b', { class: 'syllable-word' }, word.fr));
+    slots.replaceChildren(...word.syllables.map((_, i) => h('div', { class: 'syllable-slot', dataset: { index: String(i) }, 'aria-label': `Syllabe ${i + 1}` })));
+    tray.replaceChildren(...shuffle(word.syllables).map((syllable) => magnetFor(syllable)));
+  };
+
+  function nextWord() {
+    const pool = wordsOfSyllables(level);
+    index += 1;
+    if (index >= pool.length) {
+      level = 3;
+      index = 0;
+    }
+    const nextPool = wordsOfSyllables(level);
+    word = nextPool[index] || wordsOfSyllables(2)[0];
+    renderRound();
+  }
+
+  renderRound();
+
+  return h('div', { class: 'stack syllable-atelier' },
+    h('p', { class: 'note' }, 'Prends une syllabe et pose-la dans la bonne case, dans l’ordre du mot.'),
+    picture,
+    slots,
+    tray,
+    h('div', { class: 'row center wrap atelier-actions' },
+      btn('🔊 Écouter le mot', () => say(word.fr), 'ghost'),
+      btn('↺ Recommencer', () => renderRound(), 'ghost'),
+      nextButton),
+    message);
+}
