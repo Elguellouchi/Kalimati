@@ -130,7 +130,7 @@ Les 9 sautés sont les sauts conditionnels déjà présents dans `trial-isolatio
 - N3 : 3 scénarios × 4 profils ;
 - N4 : 4 scénarios × 4 profils ;
 - N5 : 2 scénarios × 4 profils ;
-- isolation de l'essai : 11 scénarios, 9 sautés hors Pixel 5.
+- isolation de l'essai : 11 scénarios sur 4 profils ; 3 de ces scénarios sont sautés sur chacun des trois profils hors Pixel 5 (9 sautés au total), comme prévu par ce fichier.
 
 ### Audit « zéro rouge »
 
