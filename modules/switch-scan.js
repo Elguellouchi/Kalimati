@@ -138,20 +138,25 @@ export function createSwitchScan(options = {}) {
     return dialogOpen() || Boolean(isBlocked());
   }
 
-  function visible(el) {
+  // Une portée est un simple conteneur (div) : elle n'est jamais focusable, donc
+  // on ne lui applique pas la règle tabIndex des cibles. Sinon aucune portée n'est visible.
+  function rendered(el) {
     if (!el || !el.isConnected) return false;
-    if (el.tabIndex === -1) return false;
     if (el.getAttribute('aria-hidden') === 'true') return false;
     if (el.closest('[hidden]')) return false;
     if (el.style && el.style.visibility === 'hidden') return false;
     return typeof el.getClientRects === 'function' && el.getClientRects().length > 0;
   }
 
+  function visible(el) {
+    return rendered(el) && el.tabIndex !== -1;
+  }
+
   /** Portée visible du moment ; sans portée, pas de défilement. */
   function scope() {
     const root = getRoot();
     if (!root || !root.querySelectorAll) return null;
-    const scopes = [...root.querySelectorAll(`[${SCAN_SCOPE_ATTRIBUTE}]`)].filter(visible);
+    const scopes = [...root.querySelectorAll(`[${SCAN_SCOPE_ATTRIBUTE}]`)].filter(rendered);
     return scopes[0] || null;
   }
 

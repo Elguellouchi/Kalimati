@@ -53,14 +53,14 @@ const bonChoix = (page, lettre) => page.locator(`.choices button.choice:has(.vis
 const mauvaisChoix = (page, lettre) => page.locator(`.choices button.choice:not(:has(.visual[data-emoji="${lettre}"]))`).first();
 
 // Les essais réellement écrits dans la base de l'enfant, sans passer par l'interface.
-async function essaisQ1(page) {
-  return page.evaluate(async () => {
+async function essaisQ1(page, goalId = 'Q.1') {
+  return page.evaluate(async (goal) => {
     const db = await import(new URL('db.js', location.href).href);
-    const trials = await db.getTrialsOf('Q.1');
+    const trials = await db.getTrialsOf(goal);
     return trials.sort((a, b) => (a.ts || 0) - (b.ts || 0)).map((t) => ({
       id: t.id, result: t.result, prompt: t.prompt, item: t.item, meta: t.meta || {},
     }));
-  });
+  }, goalId);
 }
 
 test("une réussite seule s'écrit toute seule en « plus »", async ({ page }) => {
@@ -103,16 +103,22 @@ test("une erreur d'abord donne « non réussi », une seule ligne pour l'essai",
 test('la note de l’adulte reste possible à côté de la cotation automatique', async ({ page }) => {
   await preparerEssaiSansAide(page);
   await deverrouillerParent(page);
-  await ouvrirQ1(page);
 
-  // Onglet « Nomme » : c'est le panneau de notation de l'adulte, sans jeu à choix.
-  await page.locator('button', { hasText: 'Nomme' }).first().click();
+  // D.1 « J’imite » n’a pas de version connectée : son panneau de notation est toujours
+  // le même, sans jeu à choix. L’ancien test visait l’onglet « Nomme » de Q.1, remplacé
+  // en ligne par un exercice sans panneau. Même contrôle testé : la note manuelle.
+  await page.locator('#spaces .space-btn[data-space="session"]').click();
+  await page.locator('.kid-groups .kid-tile', { hasText: 'imite' }).click();
+  const ligne = page.locator('.goal-row.kid-goal').filter({ has: page.getByText('D.1', { exact: true }) });
+  await expect(ligne).toHaveCount(1);
+  await ligne.click();
+
   const panneau = page.locator('.rating');
   await expect(panneau).toBeVisible();
   await panneau.getByRole('button', { name: /Autonome/u }).click();
 
-  await expect.poll(async () => (await essaisQ1(page)).length).toBe(1);
-  const [essai] = await essaisQ1(page);
+  await expect.poll(async () => (await essaisQ1(page, 'D.1')).length).toBe(1);
+  const [essai] = await essaisQ1(page, 'D.1');
   expect(essai.result).toBe('plus');
   expect(essai.meta.auto).toBeUndefined();
 });
