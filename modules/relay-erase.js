@@ -1,28 +1,36 @@
 // Fichier : modules/relay-erase.js
-// Rôle : quitter le relais serveur d’un seul geste de l’adulte (deux touchers), sans réseau,
-//        et revenir au Socle clinique. La clé familiale, le salon et le dernier envoi sont
-//        oubliés sur CE téléphone ; les cartes, les essais, les photos et les voix restent.
+// Rôle : quitter le relais serveur d’un seul geste de l’adulte (deux touchers) et revenir au
+//        Socle clinique. Quand le Mode équipe est actif et qu’Internet répond, la copie
+//        chiffrée du serveur est effacée AVANT d’oublier la clé familiale sur ce téléphone.
+//        Sans Internet (ou hors Mode équipe), seule la copie locale est oubliée, et l’écran
+//        le dit exactement. Les cartes, les essais, les photos et les voix restent toujours.
 // Dépendances : ../db.js, ./network-policy.js, ./error-log.js.
-// API exportée : RELAY_ARM_WINDOW_MS, RELAY_SETTING_KEYS, relayResetPatch, relayEraseConfirmation,
-//        eraseServerRelay, relayStillConfigured.
+// API exportée : RELAY_ARM_WINDOW_MS, RELAY_OFFLINE_REMINDER, RELAY_SETTING_KEYS, relayResetPatch,
+//        relayEraseConfirmation, eraseOutcomeMessage, eraseServerRelay, relayStillConfigured.
 // État partagé : aucun (l’écran garde seulement l’heure d’armement, en mémoire).
-// Journal erreurs : LOG_TYPES.JS_RUNTIME (échec d’effacement ou de retour au mode strict).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (échec serveur, échec d’effacement ou de retour au mode strict).
 // Tests : tools/test-lot-n5.mjs, tools/e2e/lot-n5.spec.mjs.
 //
 // Règles tenues ici :
-// - aucun appel réseau : effacer un réglage local ne demande rien à personne. La copie déjà
-//   déposée sur le serveur se supprime depuis « Synchronisation », avant de quitter l’équipe.
+// - aucune requête réseau dans ce fichier : la suppression serveur est reçue en fonction
+//   (deleteServerCopy), injectée par l’écran Réseau. Un test vérifie l’ordre réel.
+// - si la suppression serveur échoue, rien n’est oublié localement : la clé familiale reste
+//   sur le téléphone, pour pouvoir réessayer. On ne prétend jamais que tout est effacé.
+// - sans Internet, l’oubli local se fait et l’écran affiche la phrase exacte RELAY_OFFLINE_REMINDER.
 // - aucune donnée de l’enfant n’est lue ni écrite : seuls des réglages de relais sont touchés.
 // - la clé familiale est oubliée (mise à vide). Une clé neuve, sans rapport avec l’ancienne,
 //   peut être créée plus tard par getCloudSyncConfig() : l’ancien salon devient illisible ici.
 
 import * as db from '../db.js';
-import { NETWORK_MODE_CLINIC, NETWORK_MODE_KEY } from './network-policy.js';
+import { NETWORK_MODE_CLINIC, NETWORK_MODE_KEY, NETWORK_MODE_TEAM } from './network-policy.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Deuxième toucher accepté pendant 8 secondes après le premier. Passé ce délai, il faut réarmer :
 // un toucher isolé ne peut donc jamais effacer quoi que ce soit.
 export const RELAY_ARM_WINDOW_MS = 8000;
+
+// Phrase exacte demandée par Aziz quand la copie serveur ne peut pas être effacée (pas d’Internet).
+export const RELAY_OFFLINE_REMINDER = 'La copie sur le serveur reste. Effacez-la depuis Synchronisation dès que vous avez internet.';
 
 // Clés de réglages concernées (mêmes noms que dans cloud-sync.js et team-mode.js).
 // cloud-sync.js n’exporte pas SYNC_SETTINGS_KEY : un test compare ces noms au code réel.
@@ -65,6 +73,30 @@ export function relayEraseConfirmation(state = {}, { now = Date.now(), windowMs 
     : { confirm: false, armedAt: now };
 }
 
+// Ce que l’écran dit après l’effacement, selon le vrai résultat (aucun mensonge possible).
+export function eraseOutcomeMessage(report) {
+  if (!report) return 'Le relais n’a pas pu être effacé : réessayez dans un instant.';
+  if (report.server === 'failed') {
+    return 'La copie sur le serveur n’a pas pu être effacée. La clé familiale reste sur ce téléphone : vérifiez Internet, puis réessayez. Rien n’a changé.';
+  }
+  if (!report.ok) {
+    return 'Relais coupé sur ce téléphone. Un réglage n’a pas pu être oublié : réessayez dans un instant.';
+  }
+  if (report.server === 'deleted') {
+    return 'Relais effacé du serveur et de ce téléphone. Socle clinique actif : rien ne peut sortir.';
+  }
+  if (report.server === 'empty') {
+    return 'Aucune copie n’était sur le serveur. Relais oublié de ce téléphone. Socle clinique actif.';
+  }
+  if (report.server === 'offline' || report.server === 'not-team') {
+    return RELAY_OFFLINE_REMINDER;
+  }
+  if (report.server === 'none') {
+    return 'Aucun relais n’était gardé sur ce téléphone. Rien n’est sorti.';
+  }
+  return 'Relais effacé de ce téléphone. Socle clinique actif : rien ne peut sortir.';
+}
+
 // Vrai si une configuration de relais est encore gardée dans le téléphone.
 // Lecture seule, sans générer de clé (contrairement à getCloudSyncConfig).
 export async function relayStillConfigured(store = db) {
@@ -87,10 +119,82 @@ export async function relayStillConfigured(store = db) {
   }
 }
 
-// Efface le relais : retour au Socle clinique, puis réglages de relais remis à vide.
-// L’ordre compte : applyStrictClinicalMode() peut réécrire la configuration (il repasse la
-// synchro automatique à l’arrêt), donc l’effacement vient après lui.
-export async function eraseServerRelay({ store = db, applyStrictClinicalMode = null, now = Date.now() } = {}) {
+// Efface le relais, dans cet ordre :
+//   1. lit l’état réel (lecture seule) ;
+//   2. si Mode équipe + Internet + clé présente : efface la copie serveur d’abord ;
+//   3. si le serveur échoue : s’arrête là, clé locale conservée, rien de caché ;
+//   4. sinon : retour au Socle clinique, puis réglages de relais remis à vide.
+// L’ordre 4 compte : applyStrictClinicalMode() peut réécrire la configuration (il repasse la
+// synchro automatique à l’arrêt), donc l’effacement des réglages vient après lui.
+export async function eraseServerRelay({
+  store = db,
+  applyStrictClinicalMode = null,
+  deleteServerCopy = null,
+  teamMode = null,
+  online = null,
+  trial = false,
+  now = Date.now(),
+} = {}) {
+  const [config, lastState, savedKey, storedMode] = await Promise.all([
+    store.getSetting(RELAY_SETTING_KEYS.config),
+    store.getSetting(RELAY_SETTING_KEYS.lastState),
+    store.getSetting(RELAY_SETTING_KEYS.familyKey),
+    store.getSetting(RELAY_SETTING_KEYS.networkMode),
+  ]);
+  const familyKey = String((config && config.familyKey) || savedKey || '').trim();
+  const room = lastState && typeof lastState === 'object' ? String(lastState.roomHash || '') : '';
+  const hadRelay = Boolean(familyKey || room || storedMode === NETWORK_MODE_TEAM);
+  const team = teamMode === null ? storedMode === NETWORK_MODE_TEAM : Boolean(teamMode);
+  const connected = online === null
+    ? (typeof navigator === 'undefined' || navigator.onLine !== false)
+    : Boolean(online);
+
+  // ---------- 1. La copie serveur d’abord, quand elle est joignable ----------
+  let server = 'skipped';
+  let serverError = '';
+  if (!hadRelay) {
+    server = 'none';
+  } else if (trial) {
+    // Version d’essai : aucune synchro n’a jamais eu lieu depuis ce téléphone.
+    server = 'trial';
+  } else if (!team) {
+    server = 'not-team';
+  } else if (!connected) {
+    server = 'offline';
+  } else if (typeof deleteServerCopy !== 'function') {
+    // Aucun moyen de joindre le serveur ici : on ne prétend rien.
+    server = 'unavailable';
+  } else if (!familyKey) {
+    // Pas de clé : ne jamais en générer une pour « effacer » un salon qui n’existe pas.
+    server = 'none';
+  } else {
+    try {
+      const removed = await deleteServerCopy({ familyKey });
+      server = removed === false ? 'empty' : 'deleted';
+    } catch (error) {
+      server = 'failed';
+      serverError = String((error && error.message) || error).slice(0, 120);
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'relay_server_delete_failed', {
+        module: 'modules/relay-erase.js',
+        detail: String(error && error.name || 'error'),
+        sev: 'error',
+      });
+      // Rien n’est oublié localement : la clé reste pour réessayer, et l’écran le dira.
+      return {
+        ok: false,
+        localErased: false,
+        server,
+        serverError,
+        cleared: [],
+        failed: [],
+        networkMode: storedMode === NETWORK_MODE_TEAM ? NETWORK_MODE_TEAM : NETWORK_MODE_CLINIC,
+        strictMode: 'skipped',
+        at: now,
+      };
+    }
+  }
+
+  // ---------- 2. Puis seulement l’oubli local ----------
   let strictMode = 'skipped';
   if (typeof applyStrictClinicalMode === 'function') {
     try {
@@ -126,6 +230,9 @@ export async function eraseServerRelay({ store = db, applyStrictClinicalMode = n
 
   return {
     ok: failed.length === 0,
+    localErased: true,
+    server,
+    serverError,
     cleared,
     failed,
     networkMode: NETWORK_MODE_CLINIC,

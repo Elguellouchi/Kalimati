@@ -146,16 +146,15 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   }, 'ghost tiny');
   undo.disabled = true;
 
-  // Lot N1 : corriger le dernier essai du jour sans le supprimer. L'essai automatique garde son
-  // identifiant et meta.auto ; on ajoute meta.corrige = true et on fait tourner le résultat.
-  const NEXT_RESULT = { plus: 'prompt', prompt: 'minus', minus: 'plus' };
-  const RESULT_LABEL = { plus: 'autonome', prompt: 'avec aide', minus: 'non réussi' };
+  // Lot O (réponse Aziz) : corriger le dernier essai du jour avec trois petits boutons,
+  // un seul toucher chacun, sans faire tourner le résultat (fini l'hésitation « encore ? »).
+  // L'essai automatique garde son identifiant et meta.auto ; on ajoute meta.corrige = true.
+  const RESULT_LABEL = { plus: 'seul', prompt: 'avec aide', minus: 'non réussi' };
   const correction = h('span', { class: 'note', role: 'status', 'aria-live': 'polite' }, '');
-  const fix = btn('Corriger le dernier essai', async () => {
+  const fixResult = async (result) => {
     const today = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const target = (lastTrial && today.find((t) => t.id === lastTrial.id)) || today[today.length - 1];
     if (!target) { correction.textContent = 'Aucun essai à corriger aujourd’hui.'; return; }
-    const result = NEXT_RESULT[target.result] || 'plus';
     const updated = {
       ...target,
       result,
@@ -166,7 +165,11 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     lastTrial = updated;
     correction.textContent = `Dernier essai corrigé : ${RESULT_LABEL[result]}.`;
     refresh();
-  }, 'ghost tiny');
+  };
+  const fix = h('span', { class: 'row wrap n1-fix', role: 'group', 'aria-label': 'Corriger le dernier essai' },
+    btn('Seul', () => fixResult('plus'), 'ghost tiny n1-fix-plus'),
+    btn('Avec aide', () => fixResult('prompt'), 'ghost tiny n1-fix-prompt'),
+    btn('Non réussi', () => fixResult('minus'), 'ghost tiny n1-fix-minus'));
 
   refresh();
   // v10.74 (lot design D) : la cotation est repliée hors de la vue enfant.

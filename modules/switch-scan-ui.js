@@ -29,6 +29,7 @@ const SPEED_LABELS = {
   2500: 'Confort — 2,5 s',
   3500: 'Lent — 3,5 s',
   5000: 'Très lent — 5 s',
+  7000: 'Très très lent — 7 s',
 };
 
 /** Consigne lue par le bouton 🔊, en français et en darija (lettres arabes). */

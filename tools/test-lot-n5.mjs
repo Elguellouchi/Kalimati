@@ -2,8 +2,10 @@
 /**
  * Lot N5 (Mode Équipe) — preuves automatiques côté Node.
  *
- * (a) « Effacer le relais serveur » remet la configuration de relais à vide et le mode réseau
- *     à « clinic », sans jamais lire ni écrire une carte, un essai, une photo ou une voix.
+ * (a) « Effacer le relais serveur » efface d'abord la copie serveur (quand le Mode équipe est
+ *     actif et qu'Internet répond), puis remet la configuration de relais à vide et le mode
+ *     réseau à « clinic », sans jamais lire ni écrire une carte, un essai, une photo ou une voix.
+ *     Si le serveur échoue, la clé locale reste ; sans Internet, la phrase exacte est affichée.
  * (b) La clé familiale ne sort jamais : ni dans le paquet clair de synchro, ni dans une URL ou
  *     un corps HTTP, ni dans un OBF, un lien de partage, un QR, une sauvegarde ou le journal.
  * (c) L'effacement demande deux touchers : un toucher seul n'efface rien.
@@ -45,7 +47,10 @@ if (typeof globalThis.FileReader === 'undefined') {
 }
 
 // ---------- (c) Deux touchers, jamais un seul ----------
-const { RELAY_ARM_WINDOW_MS, RELAY_SETTING_KEYS, eraseServerRelay, relayEraseConfirmation, relayResetPatch } = await load('modules/relay-erase.js');
+const {
+  RELAY_ARM_WINDOW_MS, RELAY_OFFLINE_REMINDER, RELAY_SETTING_KEYS,
+  eraseOutcomeMessage, eraseServerRelay, relayEraseConfirmation, relayResetPatch,
+} = await load('modules/relay-erase.js');
 
 assert.ok(RELAY_ARM_WINDOW_MS >= 3000 && RELAY_ARM_WINDOW_MS <= 15000,
   `fenêtre d'armement courte et utilisable (${RELAY_ARM_WINDOW_MS} ms)`);
@@ -100,6 +105,7 @@ const rapport = await eraseServerRelay({
 });
 
 assert.equal(rapport.ok, true, 'l’effacement se termine sans échec');
+assert.equal(rapport.server, 'unavailable', 'sans fonction serveur injectée, l’effacement local le dit au lieu de mentir');
 assert.equal(rapport.strictMode, 'applied', 'le retour au Socle clinique est bien demandé');
 assert.equal(rapport.networkMode, 'clinic', 'l’effacement annonce le mode clinique');
 assert.equal(rempli.order[0], 'strict', 'le mode strict passe avant la remise à zéro des réglages');
@@ -133,6 +139,86 @@ assert.equal(rapportPartiel.ok, false, 'un réglage refusé rend l’effacement 
 assert.deepEqual(rapportPartiel.failed, [RELAY_SETTING_KEYS.familyKey], 'le réglage refusé est nommé');
 assert.equal(resistant.data.get(RELAY_SETTING_KEYS.networkMode), 'clinic', 'les autres réglages sont quand même effacés');
 ok('un réglage qui refuse de s’écrire n’empêche pas le retour au Socle clinique');
+
+// ---------- (a2) Ordre réel : serveur d'abord, clé locale ensuite ----------
+// Le faux serveur lit la clé au moment de l'appel : elle doit être encore là, preuve que
+// l'effacement serveur précède l'oubli local. Aucun réseau : tout est simulé.
+function relayStore() {
+  return makeStore({
+    cloudSyncConfig: { supabaseUrl: 'https://relais.exemple', supabaseAnonKey: 'sb_publishable_x', familyKey: FAMILY_KEY, autoSyncWifi: true, includeMedia: false },
+    cloudSyncLastState: { lastSyncAt: 1700000000000, roomHash: 'abc123def456', authorRole: 'Parent' },
+    familyAesKey: FAMILY_KEY,
+    supabaseConfig: { url: 'https://relais.exemple', anonKey: 'sb_publishable_x' },
+    networkMode: 'team',
+  });
+}
+
+const ordonne = relayStore();
+let clePendantServeur = '';
+const rapportOrdonne = await eraseServerRelay({
+  store: ordonne.store,
+  applyStrictClinicalMode: async () => { ordonne.order.push('strict'); },
+  deleteServerCopy: async ({ familyKey }) => {
+    assert.equal(familyKey, FAMILY_KEY, 'le serveur reçoit la clé familiale');
+    clePendantServeur = ordonne.data.get(RELAY_SETTING_KEYS.familyKey);
+    ordonne.order.push('server');
+    return true;
+  },
+  teamMode: true,
+  online: true,
+  now: 4000,
+});
+assert.equal(rapportOrdonne.server, 'deleted', 'le serveur confirme l’effacement de la copie chiffrée');
+assert.equal(clePendantServeur, FAMILY_KEY, 'le serveur reçoit la bonne clé familiale');
+assert.equal(ordonne.order[0], 'server', 'le serveur est effacé avant toute écriture locale');
+assert.ok(ordonne.order.indexOf('server') < ordonne.order.indexOf('strict'), 'le mode strict vient après le serveur');
+const premierSet = ordonne.order.findIndex((step) => step.startsWith('set:'));
+assert.ok(premierSet === -1 || ordonne.order.indexOf('server') < premierSet, 'la clé locale n’est oubliée qu’après le serveur');
+assert.equal(ordonne.data.get(RELAY_SETTING_KEYS.familyKey), '', 'la clé locale est finalement oubliée');
+assert.equal(eraseOutcomeMessage(rapportOrdonne), 'Relais effacé du serveur et de ce téléphone. Socle clinique actif : rien ne peut sortir.');
+ok('ordre tenu : copie serveur effacée d’abord, clé familiale oubliée ensuite');
+
+// Échec serveur : rien n'est oublié, le mode équipe reste, et on ne prétend pas avoir réussi.
+const echec = relayStore();
+const rapportEchec = await eraseServerRelay({
+  store: echec.store,
+  applyStrictClinicalMode: async () => { echec.order.push('strict'); },
+  deleteServerCopy: async () => { throw Object.assign(new Error('réseau absent'), { name: 'TypeError' }); },
+  teamMode: true,
+  online: true,
+  now: 5000,
+});
+assert.equal(rapportEchec.ok, false, 'un échec serveur rend l’effacement incomplet');
+assert.equal(rapportEchec.server, 'failed', 'l’échec serveur est nommé');
+assert.equal(rapportEchec.localErased, false, 'aucun oubli local n’est fait après un échec serveur');
+assert.equal(echec.data.get(RELAY_SETTING_KEYS.familyKey), FAMILY_KEY, 'la clé familiale reste pour réessayer');
+assert.equal(echec.data.get(RELAY_SETTING_KEYS.networkMode), 'team', 'le mode équipe reste en place');
+assert.ok(!echec.order.includes('strict'), 'le Socle clinique n’est pas activé après un échec serveur');
+assert.match(eraseOutcomeMessage(rapportEchec), /n’a pas pu être effacée/u, 'le message ne prétend pas que tout est effacé');
+assert.match(eraseOutcomeMessage(rapportEchec), /clé familiale reste sur ce téléphone/u, 'le message dit que la clé reste');
+ok('échec serveur : message honnête, clé locale conservée, aucun mensonge');
+
+// Sans Internet : oubli local et phrase exacte, sans tenter le réseau.
+const horsLigne = relayStore();
+let serveurAppele = false;
+const rapportHorsLigne = await eraseServerRelay({
+  store: horsLigne.store,
+  applyStrictClinicalMode: async () => { horsLigne.order.push('strict'); },
+  deleteServerCopy: async () => { serveurAppele = true; return true; },
+  teamMode: true,
+  online: false,
+  now: 6000,
+});
+assert.equal(serveurAppele, false, 'sans Internet, le serveur n’est pas appelé');
+assert.equal(rapportHorsLigne.server, 'offline', 'l’absence d’Internet est reconnue');
+assert.equal(rapportHorsLigne.ok, true, 'l’oubli local réussit hors ligne');
+assert.equal(horsLigne.data.get(RELAY_SETTING_KEYS.familyKey), '', 'la clé locale est oubliée hors ligne');
+assert.equal(eraseOutcomeMessage(rapportHorsLigne), 'La copie sur le serveur reste. Effacez-la depuis Synchronisation dès que vous avez internet.',
+  'la phrase hors ligne est exactement celle demandée');
+assert.equal(RELAY_OFFLINE_REMINDER, 'La copie sur le serveur reste. Effacez-la depuis Synchronisation dès que vous avez internet.',
+  'la constante hors ligne ne peut pas dériver');
+assert.equal(eraseOutcomeMessage({ ...rapportOrdonne, server: 'empty' }), 'Aucune copie n’était sur le serveur. Relais oublié de ce téléphone. Socle clinique actif.');
+ok('sans Internet : oubli local, aucune requête, phrase exacte affichée');
 
 // ---------- (b1) La clé familiale n'est jamais dans le paquet clair ----------
 const cloudSource = read('modules/cloud-sync.js');
@@ -302,8 +388,14 @@ assert.equal(precache.filter((file) => file === './modules/relay-erase.js').leng
   'modules/relay-erase.js est précaché une seule fois (zéro doublon)');
 
 const ecran = read('modules/network-screen.js');
-assert.match(ecran, /import \{ RELAY_ARM_WINDOW_MS, eraseServerRelay, relayEraseConfirmation \} from '\.\/relay-erase\.js';/,
+assert.match(ecran, /import \{ RELAY_ARM_WINDOW_MS, eraseOutcomeMessage, eraseServerRelay, relayEraseConfirmation \} from '\.\/relay-erase\.js';/,
   'l’écran Réseau importe la logique testable de relay-erase.js');
+assert.match(ecran, /import \{ deleteEncryptedRelayBundle \} from '\.\/cloud-cohort\.js';/,
+  'l’écran Réseau emprunte la vraie porte d’effacement serveur');
+assert.match(ecran, /deleteServerCopy: deleteEncryptedRelayBundle,/, 'l’effacement serveur est injecté, jamais recopié');
+assert.match(ecran, /online: typeof navigator === 'undefined' \? true : navigator\.onLine !== false,/, 'l’écran dit la vraie connexion');
+assert.match(ecran, /teamMode: isTeamMode\(\),/, 'l’écran dit le vrai mode équipe');
+assert.match(ecran, /await paint\(eraseOutcomeMessage\(report\)\);/, 'l’écran affiche le message calculé par la logique testable');
 assert.match(ecran, /const decision = relayEraseConfirmation\(\{ armedAt \}\);/, 'l’écran passe par la machine à deux temps');
 assert.match(ecran, /if \(!decision\.confirm\) \{ armer\(decision\.armedAt\); return; \}/,
   'l’écran n’efface que si la décision pure confirme');
@@ -328,4 +420,4 @@ const pkg = JSON.parse(read('package.json'));
 assert.ok(String(pkg.scripts.test).includes('tools/test-lot-n5.mjs'), 'npm test lance tools/test-lot-n5.mjs');
 ok('précache, câblage de l’écran et branchement npm test vérifiés');
 
-console.log('✅ Lot N5 : effacement du relais en deux touchers, clé familiale gardée dans le téléphone.');
+console.log('✅ Lot N5 : deux touchers, copie serveur effacée d’abord, clé locale oubliée ensuite, phrase hors ligne exacte.');

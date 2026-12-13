@@ -613,6 +613,14 @@ export function dashboardScreen(nav) {
     const all = evaluated?.all || [];
     const results = evaluated?.results || new Map();
     const today = all.filter((t) => t.day === dayKey() && t.result !== 'log').length;
+    // Lot O (réponse Aziz) : repère « auto » discret pour distinguer les essais remplis par un
+    // atelier des essais cotés par l'adulte. Aucun calcul nouveau : meta.auto est déjà écrit.
+    const autoByGoal = new Map();
+    for (const t of all) {
+      if (t && t.meta && t.meta.auto === true && (t.result === 'plus' || t.result === 'prompt' || t.result === 'minus')) {
+        autoByGoal.set(t.goalId, (autoByGoal.get(t.goalId) || 0) + 1);
+      }
+    }
     if (evaluated) {
       safeAsync(Promise.all(GOALS.filter((g) => results.get(g.id)).map((g) => db.putGoal({ ...g, status: results.get(g.id).status, pct: results.get(g.id).pct, updatedAt: Date.now() }))), null);
     }
@@ -678,7 +686,11 @@ export function dashboardScreen(nav) {
             if (!r) return null;
             const divider = g.phase === 'next' && (i === 0 || list[i - 1].phase !== 'next') ? h('p', { class: 'phase-title small' }, '🚀 Prochains niveaux') : null;
             return [divider, h('button', { type: 'button', class: 'dash-row', 'data-status': r.status, onclick: () => nav.openGoal(g.id, self) },
-              h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title, h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`)),
+              h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title,
+                h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`),
+                autoByGoal.get(g.id)
+                  ? h('small', { class: 'auto-mark', title: 'Essais remplis par un atelier, sans cotation de l’adulte' }, `auto ${formatNumber(autoByGoal.get(g.id), lang)}`)
+                  : null),
               statusChip(r), h('div', { class: 'progress-bar' }, h('span', { style: { width: `${r.pct}%` } })))];
           }));
       })) : []),

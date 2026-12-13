@@ -11,8 +11,8 @@
  * Aucune couleur, aucune animation ici : le rendu est dans css/lot-n-contacteurs.css.
  */
 
-/** Vitesses proposées à l'adulte, en millisecondes. */
-export const SCAN_DELAYS_MS = [1200, 1800, 2500, 3500, 5000];
+/** Vitesses proposées à l'adulte, en millisecondes (7 s ajoutée au Lot O, réponse Aziz). */
+export const SCAN_DELAYS_MS = [1200, 1800, 2500, 3500, 5000, 7000];
 
 /** Réglages par défaut : jamais actif sans l'accord de l'adulte. */
 export const DEFAULT_SCAN_SETTINGS = Object.freeze({
@@ -85,6 +85,18 @@ function isTyping(target) {
   if (!target || !target.closest) return false;
   if (target.isContentEditable) return true;
   return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
+}
+
+/**
+ * Nom de la portée (« catégorie ») écrit par l'écran, ex. « Fruits ».
+ * Lot O : lu une fois quand l'écran change ; ensuite seuls les noms d'images sont dits.
+ */
+function scopeLabelOf(host) {
+  if (!host) return '';
+  const raw = (host.dataset && host.dataset.scanLabel)
+    || (host.getAttribute ? host.getAttribute('data-scan-label') : '')
+    || '';
+  return String(raw).replace(/\s+/g, ' ').trim().slice(0, 80);
 }
 
 /** Nom court d'une cible, pour le défilement sonore. */
@@ -313,6 +325,12 @@ export function createSwitchScan(options = {}) {
     clearTimer();
     index = -1;
     paint(null);
+    // Lot O : la catégorie est dite une seule fois à chaque entrée dans l'écran,
+    // avant le premier nom d'image. Ensuite, chaque pas ne dit que le nom de sa cible.
+    if (settings.sound) {
+      const name = scopeLabelOf(scope());
+      if (name) announce(name);
+    }
     tick();
   }
 

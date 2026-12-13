@@ -4,7 +4,8 @@
  * Vérifie :
  *  1. cotationFromOutcome : réussite seule, aide avant erreur, erreur, erreur + aide.
  *  2. Les jeux ne notent plus à la main avec « first ? 'plus' : 'prompt' ».
- *  3. La cotation manuelle de l'adulte (ratingPanel, plus/prompt/minus, annuler, corriger) reste là.
+ *  3. La cotation manuelle de l'adulte (ratingPanel, plus/prompt/minus, annuler) reste là,
+ *     avec trois boutons de correction (seul / avec aide / non réussi) et un repère « auto ».
  *  4. Le nouveau module est précaché, la chaîne npm test le lance, et aucune table n'est créée.
  */
 import assert from 'node:assert/strict';
@@ -92,9 +93,18 @@ const aba = read('modules/aba.js');
 assert.match(aba, /export function ratingPanel\(/, 'ratingPanel existe toujours');
 for (const label of ['Autonome', 'Guidé', 'Pas encore']) assert.match(aba, new RegExp(label), `le bouton ${label} reste dans le panneau`);
 assert.match(aba, /Annuler la dernière note/, 'l\u2019annulation de la dernière note reste');
-assert.match(aba, /Corriger le dernier essai/, 'la correction du dernier essai existe');
-assert.match(aba, /const NEXT_RESULT = \{ plus: 'prompt', prompt: 'minus', minus: 'plus' \}/, 'la correction fait tourner plus → prompt → minus');
+// Lot O (réponse Aziz) : trois petits boutons de correction, un toucher chacun, sans rotation.
+assert.match(aba, /'aria-label': 'Corriger le dernier essai'/, 'le groupe de correction est nommé pour les lecteurs d\u2019écran');
+for (const [label, cls] of [['Seul', 'plus'], ['Avec aide', 'prompt'], ['Non réussi', 'minus']]) {
+  assert.match(aba, new RegExp(`btn\\('${label}', \\(\\) => fixResult\\('${cls}'\\)`), `le bouton « ${label} » corrige directement en ${cls}`);
+}
+assert.equal((aba.match(/n1-fix-/g) || []).length, 3, 'exactement trois boutons de correction, un par résultat');
+assert.doesNotMatch(aba, /NEXT_RESULT/, 'la correction ne fait plus tourner le résultat');
 assert.match(aba, /corrige: true/, 'une correction est marquée meta.corrige');
+const dashboard = read('modules/dashboard.js');
+assert.match(dashboard, /t\.meta\.auto === true/, 'Progrès compte les essais venus des ateliers via meta.auto');
+assert.match(dashboard, /class: 'auto-mark'/, 'Progrès pose un repère « auto » discret');
+assert.match(read('style.css'), /\.goal-title \.auto-mark\s*\{/, 'le repère auto reste discret (petite taille)');
 assert.match(aba, /skipOutcome = false/, 'recordTrial accepte l\u2019option explicite de cotation déjà faite');
 assert.match(aba, /const outcome = skipOutcome \? null : consumeLastChoiceOutcome\(goalId\);/, 'sans option, recordTrial relit l\u2019aide comme avant');
 

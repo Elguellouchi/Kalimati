@@ -311,6 +311,8 @@ body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed
 .goal-row, .dash-row { border: 0; border-radius: 14px; background: var(--surface); padding: 10px 12px; display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; text-align: start; }
 .goal-title { display: flex; flex-direction: column; }
 .goal-title small { color: var(--muted); font-size: 12px; }
+/* Lot O : repère « auto » discret pour distinguer un essai rempli par un atelier. */
+.goal-title .auto-mark { font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .8; }
 .dash-row .progress-bar { grid-column: 1 / -1; }
 .chip { border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .chip.done { background: #E2F4EB; color: var(--plus); }

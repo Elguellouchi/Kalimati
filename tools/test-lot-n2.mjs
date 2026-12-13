@@ -41,9 +41,11 @@ const {
 const { createSwitchScan } = await import(new URL('../modules/switch-scan.js', import.meta.url).href);
 
 assert.ok(Array.isArray(SCAN_DELAYS_MS), 'SCAN_DELAYS_MS doit être une liste');
-assert.ok(SCAN_DELAYS_MS.length >= 4, 'au moins quatre vitesses doivent être proposées');
+assert.ok(SCAN_DELAYS_MS.length >= 6, 'au moins six vitesses doivent être proposées');
 assert.deepEqual([...SCAN_DELAYS_MS], [...SCAN_DELAYS_MS].sort((a, b) => a - b), 'les vitesses doivent être croissantes');
-for (const ms of [1200, 1800, 2500, 3500, 5000]) assert.ok(SCAN_DELAYS_MS.includes(ms), `${ms} ms doit être une vitesse proposée`);
+for (const ms of [1200, 1800, 2500, 3500, 5000, 7000]) assert.ok(SCAN_DELAYS_MS.includes(ms), `${ms} ms doit être une vitesse proposée`);
+assert.equal(scanDelayMs({ delayMs: 7000 }), 7000, 'la vitesse très très lente (7 s) est acceptée');
+assert.match(read('modules/switch-scan-ui.js'), /7000: 'Très très lent — 7 s'/, 'l’adulte voit le libellé de la vitesse 7 s');
 assert.equal(SCAN_SETTING_KEY, 'switchScan', 'le réglage doit s’appeler switchScan');
 assert.equal(SCAN_FOCUS_CLASS, 'scan-focus', 'la classe de surlignage doit s’appeler scan-focus');
 assert.equal(DEFAULT_SCAN_SETTINGS.enabled, false, 'le défilement doit être désactivé par défaut');
@@ -241,6 +243,15 @@ const speaking = makeWorld(1);
 speaking.engine.setSettings({ enabled: true, switches: 1, delayMs: 1200, sound: true });
 assert.deepEqual(speaking.announced, ['cible-1'], 'avec l’option sonore, le nom de la cible est annoncé');
 
+// Lot O : la catégorie est dite une seule fois quand l'écran change, puis seulement les images.
+const withCategory = makeWorld(3);
+withCategory.scope.dataset.scanLabel = 'Fruits';
+withCategory.engine.setSettings({ enabled: true, switches: 1, delayMs: 7000, sound: true });
+assert.deepEqual(withCategory.announced, ['Fruits', 'cible-1'], 'la catégorie est dite avant la première image');
+withCategory.flush();
+withCategory.flush();
+assert.deepEqual(withCategory.announced, ['Fruits', 'cible-1', 'cible-2', 'cible-3'], 'ensuite, seuls les noms d’images sont dits');
+
 // Réglage coupé : plus rien ne tourne.
 speaking.engine.setSettings({ enabled: false });
 assert.equal(speaking.engine.isActive(), false, 'couper le réglage arrête le moteur');
@@ -290,6 +301,7 @@ for (const file of colorFiles) {
 // ---------- 5. Les trois écrans demandés portent une portée ----------
 const views = read('modules/views.js');
 assert.match(views, /'data-scan-scope':\s*'talk'/, 'la grille de Parler doit être une portée de défilement');
+assert.match(views, /'data-scan-label':\s*boardTitle/, 'la grille de Parler porte le nom de la catégorie pour la voix');
 assert.match(views, /switch-scan-on/, 'views.js doit couper l’ancien balayage quand le défilement contacteurs est actif');
 const schedule = read('modules/ex-schedule.js');
 assert.match(schedule, /'data-scan-scope':\s*'day'/, 'les étapes de Ma journée doivent être une portée de défilement');

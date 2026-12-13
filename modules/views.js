@@ -341,12 +341,14 @@ export function createViews(app) { installerMissingVisual();
     const boardCards = familyView
       ? state.cards.filter((card) => passesGrammar(card, grammarFilter))
       : sortedCards(state.cat);
+    const boardTitle = familyView ? FAMILY_TITLES[grammarFilter] : (activeCategory.id === 'base' && state.lang === 'fr' ? 'Mes mots' : categoryName(activeCategory, state.lang));
     const boardHead = h('div', { class: 'talk-board-head' },
       h('span', { class: 'talk-board-emoji', 'aria-hidden': 'true' }, familyView ? '💬' : (activeCategory.emoji || CATEGORY_EMOJI[state.cat] || '💬')),
-      h('h2', { class: 'talk-board-title' }, familyView ? FAMILY_TITLES[grammarFilter] : (activeCategory.id === 'base' && state.lang === 'fr' ? 'Mes mots' : categoryName(activeCategory, state.lang))),
+      h('h2', { class: 'talk-board-title' }, boardTitle),
       h('span', { class: 'talk-board-count' }, formatNumber(boardCards.filter((card) => visibleFor(card) && grammarFor(card)).length, state.lang)));
     // Lot N2 : la grille est la portée du défilement pour contacteurs (l'anneau passe de carte en carte).
-    const grid = h('div', { class: `grid${exploring ? ' exploring' : ''}`, 'data-scan-scope': 'talk', style: { '--cols': state.cols, '--cat-board': activeCategory.color, '--cat-soft': activeCategory.colorSoft || '#8A8175' } });
+    // Lot O : data-scan-label porte le nom de la catégorie, dit une seule fois à l'entrée de l'écran.
+    const grid = h('div', { class: `grid${exploring ? ' exploring' : ''}`, 'data-scan-scope': 'talk', 'data-scan-label': boardTitle, style: { '--cols': state.cols, '--cat-board': activeCategory.color, '--cat-soft': activeCategory.colorSoft || '#8A8175' } });
     grid.addEventListener('keydown', (event) => {
       const key = event.key;
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) return;

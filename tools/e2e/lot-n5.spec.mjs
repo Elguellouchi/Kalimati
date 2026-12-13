@@ -2,10 +2,13 @@
 // Ce scénario ouvre Progrès, puis l'écran Réseau, arme l'effacement, confirme, et vérifie :
 // - qu'un seul toucher n'efface jamais rien ;
 // - que « Annuler » désarme sans rien toucher ;
-// - qu'après confirmation le téléphone revient au Socle clinique, sans requête réseau ;
+// - qu'en Mode équipe avec Internet, la copie serveur est effacée AVANT la clé locale
+//   (le faux serveur relit la clé au moment de l'appel : elle doit être encore là) ;
+// - que sans Internet, l'oubli local se fait et la phrase exacte s'affiche, sans requête ;
+// - qu'après confirmation le téléphone revient au Socle clinique ;
 // - que les données de l'enfant (cartes) restent intactes.
 // Le marqueur FAMILY_KEY_MARKER ne doit apparaître ni dans le stockage restant, ni dans une URL.
-// Aucune fixture réseau n'est installée : si l'écran osait appeler le serveur, la requête sortirait.
+// Le serveur Supabase est simulé par page.route : aucune requête réelle ne sort de la machine.
 import { test, expect } from '@playwright/test';
 import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK } from './support.mjs';
 
@@ -59,7 +62,8 @@ async function seedRelay(page) {
   await page.evaluate(async (marker) => {
     const db = await import(new URL('db.js', location.href).href);
     await db.setSetting('cloudSyncConfig', {
-      supabaseUrl: 'https://relais-n5.invalid',
+      // Hôte en *.supabase.co : autorisé par la CSP et par la politique réseau de l'app.
+      supabaseUrl: 'https://relais-n5.supabase.co',
       supabaseAnonKey: 'sb_publishable_n5',
       familyKey: marker,
       autoSyncWifi: false,
@@ -108,6 +112,44 @@ async function countCards(page) {
   });
 }
 
+// Phrase exacte demandée par Aziz quand la copie serveur reste (pas d'Internet).
+const OFFLINE_REMINDER = 'La copie sur le serveur reste. Effacez-la depuis Synchronisation dès que vous avez internet.';
+
+// Faux serveur Supabase : intercepte uniquement l'appel de suppression (aucune requête réelle).
+// Au moment de l'appel, la clé familiale doit encore être dans le téléphone : c'est la preuve
+// que la copie serveur part avant l'oubli local.
+async function fakeRelayServer(page) {
+  const calls = [];
+  const state = { keyAtCall: null };
+  // On filtre sur l'URL complète : WebKit ne fait pas correspondre les motifs `**/`
+  // de façon fiable. Tout le reste passe normalement (fallback).
+  await page.context().route('**/*', async (route) => {
+    const request = route.request();
+    if (!request.url().includes('kalimati_relay_delete')) {
+      await route.fallback();
+      return;
+    }
+    // Réponse CORS réaliste (WebKit refuse un POST JSON sans ces en-têtes).
+    const cors = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': 'POST, OPTIONS',
+    };
+    // Le prévol OPTIONS n'est pas l'appel d'effacement : on ne le compte pas.
+    if (request.method() !== 'POST') {
+      await route.fulfill({ status: 204, headers: cors });
+      return;
+    }
+    calls.push({ url: request.url(), body: request.postDataJSON() });
+    state.keyAtCall = await page.evaluate(async () => {
+      const db = await import(new URL('db.js', location.href).href);
+      return db.getSetting('familyAesKey');
+    });
+    await route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: 'true' });
+  });
+  return { calls, state };
+}
+
 const armButton = (page) => page.getByRole('button', { name: 'Effacer le relais serveur', exact: true });
 const confirmButton = (page) => page.getByRole('button', { name: 'Oui, effacer le relais', exact: true });
 const cancelButton = (page) => page.getByRole('button', { name: 'Annuler', exact: true });
@@ -128,7 +170,7 @@ test('Lot N5 — un seul toucher arme sans effacer, et Annuler désarme', async 
   await expect(confirmButton(page)).toBeVisible();
   await expect(cancelButton(page)).toBeVisible();
   await expect(armButton(page)).toBeHidden();
-  await expect(page.getByText(/Encore un toucher et ce téléphone oublie la clé familiale/)).toBeVisible();
+  await expect(page.getByText(/Encore un toucher : la copie du serveur est effacée d’abord/)).toBeVisible();
   const apresArmement = await readRelay(page);
   expect(apresArmement.familyKey).toBe(FAMILY_KEY_MARKER);
   expect(apresArmement.config?.familyKey).toBe(FAMILY_KEY_MARKER);
@@ -146,7 +188,13 @@ test('Lot N5 — un seul toucher arme sans effacer, et Annuler désarme', async 
   expect(external).toEqual([]);
 });
 
-test('Lot N5 — le second toucher efface le relais, revient au Socle clinique, sans réseau', async ({ page }) => {
+// WebKit ne laisse pas Playwright intercepter les requêtes d'une page contrôlée par le
+// Service Worker. Ce scénario vérifie l'ordre des appels, pas le hors-ligne : on bloque
+// le Service Worker uniquement ici. L'application doit fonctionner sans lui.
+test.describe('effacement avec faux serveur', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('Lot N5 — le second toucher efface d’abord la copie serveur, puis la clé locale', async ({ page }) => {
   const external = [];
   page.on('request', (request) => {
     const url = request.url();
@@ -155,9 +203,12 @@ test('Lot N5 — le second toucher efface le relais, revient au Socle clinique, 
       const parsed = new URL(url);
       if (parsed.protocol === 'data:' || parsed.protocol === 'blob:') return;
       const local = parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost' || parsed.hostname === '::1';
-      if (!local) external.push(url);
+      // Le seul hôte extérieur autorisé est le faux relais, intercepté ci-dessous.
+      const fakeRelay = parsed.hostname === 'relais-n5.supabase.co';
+      if (!local && !fakeRelay) external.push(url);
     } catch { /* URL illisible : ignorée */ }
   });
+  const server = await fakeRelayServer(page);
 
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
@@ -172,8 +223,21 @@ test('Lot N5 — le second toucher efface le relais, revient au Socle clinique, 
   await expect(confirmButton(page)).toBeVisible();
   await confirmButton(page).click();
 
+  // Le faux serveur a bien reçu un unique appel, avec des empreintes (jamais la clé).
+  await expect.poll(() => server.calls.length).toBe(1);
+  const [appel] = server.calls;
+  expect(appel.url).toContain('kalimati_relay_delete');
+  expect(appel.url).not.toContain(FAMILY_KEY_MARKER);
+  expect(appel.body.p_room_hash).toMatch(/^[0-9a-f]{64}$/);
+  expect(appel.body.p_write_token).toMatch(/^[0-9a-f]{64}$/);
+  expect(JSON.stringify(appel.body)).not.toContain(FAMILY_KEY_MARKER);
+
+  // Preuve d'ordre : au moment de l'appel serveur, la clé était encore sur le téléphone.
+  expect(server.state.keyAtCall).toBe(FAMILY_KEY_MARKER);
+
   // Retour visible au Socle clinique, avec un message doux (jamais de rouge).
-  await expect(page.locator('.net-screen [role="status"]')).toContainText('Relais effacé de ce téléphone');
+  await expect(page.locator('.net-screen [role="status"]'))
+    .toHaveText('Relais effacé du serveur et de ce téléphone. Socle clinique actif : rien ne peut sortir.');
   await expect(page.locator('.net-screen .pro-sub')).toContainText('Socle clinique · aucune requête réseau');
   await expect(page.locator('.net-socle .pro-chip')).toContainText('actif');
   await expect(page.locator('.net-socle')).toHaveClass(/is-cut/);
@@ -201,6 +265,47 @@ test('Lot N5 — le second toucher efface le relais, revient au Socle clinique, 
   ])));
   expect(reste).not.toContain(FAMILY_KEY_MARKER);
 
-  // Aucune requête n'est sortie du téléphone pendant l'effacement.
+  // Aucune autre requête n'est sortie du téléphone pendant l'effacement.
   expect(external).toEqual([]);
+  });
+});
+
+test('Lot N5 — sans Internet, l’oubli local se fait et la phrase exacte s’affiche', async ({ page }) => {
+  const tentatives = [];
+  page.on('request', (request) => {
+    if (request.url().includes('relais-n5.supabase.co')) tentatives.push(request.url());
+  });
+
+  await page.goto('/');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await seedRelayAndReload(page);
+  await openNetworkScreen(page);
+
+  // Téléphone sans Internet : le navigateur le dit, et le serveur ne doit pas être tenté.
+  await page.context().setOffline(true);
+  try {
+    expect(await page.evaluate(() => navigator.onLine)).toBe(false);
+    await armButton(page).click();
+    await expect(confirmButton(page)).toBeVisible();
+    await confirmButton(page).click();
+
+    // Phrase exacte demandée par Aziz.
+    await expect(page.locator('.net-screen [role="status"]')).toHaveText(OFFLINE_REMINDER);
+    await expect(page.locator('.net-screen .pro-sub')).toContainText('Socle clinique · aucune requête réseau');
+    await expect(page.locator('.net-socle .pro-chip')).toContainText('actif');
+    await expect(page.locator('.net-socle')).toHaveClass(/is-cut/);
+    await expect(armButton(page)).toBeVisible();
+    await expect(confirmButton(page)).toBeHidden();
+  } finally {
+    await page.context().setOffline(false);
+  }
+
+  // L'oubli local est complet, et aucune tentative serveur n'est partie.
+  const relais = await readRelay(page);
+  expect(relais.familyKey).toBe('');
+  expect(relais.config?.familyKey).toBe('');
+  expect(relais.config?.supabaseUrl).toBe('');
+  expect(relais.lastState).toBeNull();
+  expect(relais.networkMode).toBe('clinic');
+  expect(tentatives).toEqual([]);
 });
