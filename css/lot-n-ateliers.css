@@ -1,0 +1,145 @@
+/* lot-n-ateliers.css — Lot N3 : écran « Ateliers » et ses trois ateliers
+   (miroir des émotions, aimants syllabes, écriture tolérante).
+   Formes rondes, pastels, cibles ≥ 44 px, aucune couleur rouge, aucun clignotement.
+   Propriétés logiques partout : la disposition suit la direction de lecture (arabe et darija à droite). */
+
+/* ---------- Écran d'accueil des ateliers ---------- */
+.screen-ateliers .atelier-body { display: flex; flex-direction: column; gap: 12px; padding-block: 4px 16px; }
+
+/* Entrée « Ateliers » sous les six activités de l'écran « Jeux ». */
+.ateliers-entry { margin-block-start: 12px; min-block-size: 84px; }
+
+.atelier-tiles { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.atelier-tile { min-block-size: 84px; }
+.atelier-tile .ico { font-size: 30px; line-height: 1; }
+.atelier-tile b { font-size: 19px; }
+
+.atelier-top { gap: 8px; justify-content: flex-start; flex-wrap: wrap; padding-block-end: 4px; }
+.atelier-top .btn { min-block-size: 44px; }
+.atelier-name { font-size: 18px; color: #2C3A33; }
+
+/* ---------- Miroir des émotions (D.1) ---------- */
+.mirror-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+.atelier-pill {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  min-inline-size: 76px;
+  min-block-size: 76px;
+  padding: 8px;
+  border: 2px solid rgb(35 48 42 / 12%);
+  border-radius: 18px;
+  background: #F4EFE3;
+  color: #23231F;
+  cursor: pointer;
+}
+.atelier-pill b { font-size: 15px; line-height: 1.1; }
+.atelier-pill small { font-size: 13px; line-height: 1.1; color: #3B3B34; }
+.atelier-pill.on { border-color: #1F6F5C; background: #E4EFE9; }
+.atelier-pill-face { inline-size: 40px; block-size: 40px; display: grid; place-items: center; }
+.atelier-pill-face .visual,
+.atelier-pill-face .visual svg,
+.atelier-pill-face .visual img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+
+.mirror-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.atelier-model,
+.atelier-preview {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-block-size: 200px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #F7F4EC;
+  overflow: hidden;
+}
+.atelier-model .visual,
+.atelier-model .visual svg,
+.atelier-model .visual img { inline-size: 150px; block-size: 150px; object-fit: contain; }
+
+/* Le miroir est inversé comme une glace : l'enfant se reconnaît à l'endroit où il bouge. */
+.atelier-video { inline-size: 100%; block-size: 100%; max-block-size: 260px; object-fit: cover; border-radius: 14px; transform: scaleX(-1); }
+
+.mirror-actions { display: grid; gap: 8px; }
+.mirror-actions .btn { min-block-size: 52px; }
+.atelier-big { min-block-size: 68px; font-size: 21px; font-weight: 800; border-radius: 18px; }
+
+.atelier-message { min-block-size: 24px; margin: 0; font-size: 16px; color: #2C3A33; }
+.atelier-adult { border-radius: 14px; background: #F3F0E7; padding: 10px 12px; }
+.atelier-adult summary { cursor: pointer; font-weight: 700; color: #2C3A33; }
+.atelier-adult .note { margin-block: 6px 0; }
+
+/* ---------- Aimants syllabes (Q.3) ---------- */
+.syllable-picture { display: flex; align-items: center; justify-content: center; gap: 12px; padding-block: 4px; }
+.syllable-visual { inline-size: 56px; block-size: 56px; display: grid; place-items: center; }
+.syllable-visual .visual,
+.syllable-visual .visual svg,
+.syllable-visual .visual img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.syllable-word { font-size: 24px; color: #23231F; }
+
+.syllable-slots { display: flex; flex-direction: row; justify-content: center; gap: 10px; }
+
+.syllable-slot {
+  display: grid;
+  place-items: center;
+  inline-size: 68px;
+  block-size: 68px;
+  border: 2px dashed #B9C7BF;
+  border-radius: 16px;
+  background: #F7F4EC;
+  font-size: 22px;
+  font-weight: 800;
+  color: #23231F;
+}
+.syllable-slot.on { border-style: solid; border-color: #1F6F5C; background: #E4EFE9; }
+
+.syllable-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-block-size: 76px; }
+
+.syllable-magnet {
+  display: grid;
+  place-items: center;
+  min-inline-size: 68px;
+  min-block-size: 68px;
+  padding: 6px 12px;
+  border: 2px solid rgb(35 48 42 / 12%);
+  border-radius: 16px;
+  background: #F3E7CF;
+  color: #23231F;
+  font-size: 21px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.syllable-magnet:focus-visible { outline: 3px solid #1F6F5C; outline-offset: 2px; }
+/* Syllabe déjà posée : elle reste dans le plateau, invisible, pour que rien ne se décale. */
+.syllable-magnet.used { opacity: 0; pointer-events: none; transform: none; }
+/* Retour doux d'une mauvaise pose : un petit balancement, jamais de rouge ni de son d'échec. */
+.syllable-magnet.soft-no { animation: n3-soft-no 420ms ease-in-out 1; }
+@keyframes n3-soft-no {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-6px); }
+  70% { transform: translateX(6px); }
+}
+
+/* ---------- Écriture tolérante (S.1, S.2) ---------- */
+.n3-pad { display: flex; justify-content: center; }
+.n3-pad .write-pad { border-radius: 18px; }
+
+.atelier-actions { gap: 8px; }
+.atelier-actions .btn { min-block-size: 44px; }
+
+@media (max-width: 640px) {
+  .mirror-stage { grid-template-columns: 1fr; }
+  .atelier-pill { min-inline-size: 68px; min-block-size: 68px; }
+  .syllable-slot, .syllable-magnet { inline-size: 60px; min-inline-size: 60px; block-size: 60px; min-block-size: 60px; font-size: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syllable-magnet { transition: none; }
+  .syllable-magnet.soft-no { animation: none; }
+}
+
+html.motion-reduced .syllable-magnet { transition: none; }
+html.motion-reduced .syllable-magnet.soft-no { animation: none; }

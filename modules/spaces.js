@@ -33,6 +33,7 @@ import { ONLINE_EXERCISES as ONLINE_BASE } from './ex-online.js';
 import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL } from './levels.js';
 import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
+import { ateliersScreen } from './ateliers-n3.js';
 import { tx, sectionLabel, goalTitle, routineText } from './section-i18n.js';
 import { cardWord } from './languages.js';
 import { isStudyMode } from './study-mode.js';
@@ -50,6 +51,7 @@ const KID_COPY = {
   fr: {
     gamesTitle: 'Jeux', gamesSub: 'Choisis une activité avec {name}',
     parcours: 'Mon parcours de voix', parcoursSub: 'Le ballon qui gonfle quand je parle',
+    ateliers: 'Ateliers', ateliersSub: 'Miroir, syllabes, écriture',
     seeTitle: 'Je regarde', seeSub: 'Reconnaître les objets de la maison',
     imitateTitle: 'J’imite', imitateSub: 'Faire pareil',
     talkTitle: 'Je parle', talkSub: 'Demander',
@@ -67,6 +69,7 @@ const KID_COPY = {
   en: {
     gamesTitle: 'Games', gamesSub: 'Choose an activity with {name}',
     parcours: 'My voice path', parcoursSub: 'The balloon that fills up when I talk',
+    ateliers: 'Workshops', ateliersSub: 'Mirror, syllables, writing',
     seeTitle: 'I watch', seeSub: 'Recognise things at home',
     imitateTitle: 'I copy', imitateSub: 'Do the same',
     talkTitle: 'I talk', talkSub: 'Ask',
@@ -84,6 +87,7 @@ const KID_COPY = {
   ar: {
     gamesTitle: 'الألعاب', gamesSub: 'اختر نشاطا مع {name}',
     parcours: 'مساري في الصوت', parcoursSub: 'البالون الذي ينتفخ عندما أتكلم',
+    ateliers: 'ورشات', ateliersSub: 'المرآة، المقاطع، الكتابة',
     seeTitle: 'أنظر', seeSub: 'أتعرّف على أشياء البيت',
     imitateTitle: 'أقلّد', imitateSub: 'أفعل نفس الشيء',
     talkTitle: 'أتكلم', talkSub: 'أطلب',
@@ -375,6 +379,12 @@ export function createNavigator(app) {
       list);
   }
 
+  // Lot N3 : l'écran « Ateliers » garde ses trois tuiles et gère lui-même ses nettoyages (caméra du miroir).
+  const ateliersHome = () => {
+    setActiveGameId('ateliers-n3');
+    return ateliersScreen(context());
+  };
+
   // Écran « Jeux » enfant (I5, maquette E05).
   // Le parcours de voix d'abord, les étoiles discrètes, puis six activités de même taille.
   // Le bandeau de l'ami, l'atelier Orthophonie en grand et le Pôle Hygiène quittent cet écran :
@@ -394,6 +404,10 @@ export function createNavigator(app) {
       h('div', { class: 'section-grid kid-groups' }, KID_GROUPS.map((g) => h('button', { type: 'button', class: 'section-tile kid-tile', onclick: () => go(() => groupScreen(g.id)) },
         h('span', { class: 'ico', 'aria-hidden': 'true' }, g.emoji),
         h('span', { class: 'tile-text' }, h('b', {}, kidText(g.title, L)), h('span', {}, kidText(g.sub, L)))))),
+      h('button', { type: 'button', class: 'section-tile big ateliers-entry', onclick: () => go(ateliersHome) },
+        h('span', { class: 'ico', 'aria-hidden': 'true' }, '🛠️'),
+        h('span', { class: 'grow' }, h('b', {}, kidText('ateliers', L)), h('span', {}, kidText('ateliersSub', L))),
+        h('span', { class: 'tile-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 22))),
       adultClinicBar(),
       app.state.parent ? h('div', { class: 'row wrap parent-shortcuts' },
         h('button', { type: 'button', class: 'section-tile', onclick: () => go(() => hygieneHome()) },
