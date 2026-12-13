@@ -10,6 +10,8 @@ import {
   PRO_PAIRING_RE, newPairingKey, pairingKeyProblem, roomHashForKey, writeTokenForKey,
   pairingLink, snapshotOfCard, mergeSnapshotIntoRecord, normalizeProChildRow, createProChildStore,
   proAvatarFor, PRO_LIMITS, PRO_ERROR_MESSAGES, proErrorMessage,
+  proChildCreatePayload, isLocalNickname, cleanNickname, withLocalNickname,
+  applyServerNickname, localNicknameOf,
 } from '../modules/pro-backend.js';
 import { PRO_LICENSE_RE, proLicenseProblem } from '../modules/pro-auth.js';
 import { FOLLOWUP_KIND, CODE_RE } from '../modules/followup-schema.js';
@@ -252,4 +254,92 @@ assert.match(authSource, /rpps,/, 'proSignUp transmet le numéro au serveur');
 assert.match(authSource, /profile\.role === 'pedopsychiatre' \? 'pedopsychiatre' : 'orthophoniste'/,
   'le client n’envoie jamais le rôle admin');
 
+// --- 8. Lot M : le surnom d'un dossier ne part jamais (M-T1) -----------------------
+const payload = proChildCreatePayload({
+  aliasLabel: 'Prénom test',
+  patientCode: 'kali-7q4m',
+  roomHash: 'a'.repeat(64),
+  writeToken: 'b'.repeat(64),
+});
+assert.equal(payload.p_alias_label, '', 'M-01 : le serveur reçoit toujours p_alias_label vide');
+assert.equal(payload.p_patient_code, 'KALI-7Q4M', 'le code est normalisé avant l’envoi');
+assert.deepEqual(Object.keys(payload).sort(), ['p_alias_label', 'p_patient_code', 'p_room_hash', 'p_write_token'],
+  'M-01 : seuls les quatre paramètres attendus partent');
+assert.doesNotMatch(JSON.stringify(payload), /Prénom test/, 'M-01 : le surnom n’apparaît nulle part dans le JSON envoyé');
+assert.equal(proChildCreatePayload({ aliasLabel: 'Inconnu' }).p_alias_label, '', 'M-01 : même sans code, l’envoi reste vide');
+
+const backendM = read('modules/pro-backend.js');
+assert.match(backendM, /rpc\('kalimati_pro_child_create', payload\)/,
+  'M-01 : createProChildAccount doit envoyer l’objet construit par proChildCreatePayload');
+assert.doesNotMatch(backendM, /p_alias_label:\s*String\(aliasLabel/,
+  'M-01 : plus aucun chemin ne recopie le surnom vers le serveur');
+
+// --- 9. Lot M : surnom local d'abord (M-T2, M-02, M-03, M-04) -----------------------
+const localRecord = {
+  code: 'KALI-7Q4M', label: 'Tonton', emoji: '🦊', createdDay: shift(-40), updatedDay: null, snapshots: [],
+};
+assert.equal(isLocalNickname(localRecord), true, 'M-02 : « Tonton » est un surnom local');
+assert.equal(isLocalNickname({ ...localRecord, label: '' }), false, 'M-04 : une fiche vide n’a pas de surnom');
+assert.equal(isLocalNickname({ ...localRecord, label: 'Patient 1' }), false,
+  'M-04 : « Patient 1 » est le libellé automatique, pas un surnom');
+assert.equal(isLocalNickname({ ...localRecord, label: 'Patient 1', labelIsPlaceholder: true }), false);
+
+// M-T2 : un surnom local existant n'est jamais écrasé par le serveur.
+const kept = applyServerNickname(localRecord, 'Autre surnom');
+assert.equal(kept, localRecord, 'M-T2 : le surnom local est gardé tel quel (même objet)');
+assert.equal(kept.label, 'Tonton');
+
+// M-T2 : une fiche locale vide reçoit le surnom serveur, une seule fois.
+const emptyRecord = { ...localRecord, label: '', labelIsPlaceholder: true };
+const copiedOnce = applyServerNickname(emptyRecord, 'Ancien surnom');
+assert.equal(copiedOnce.label, 'Ancien surnom', 'M-T2 : la fiche vide reçoit le surnom du serveur');
+assert.equal(copiedOnce.labelIsPlaceholder, false, 'M-04 : le surnom copié n’est plus un libellé automatique');
+assert.equal(applyServerNickname(copiedOnce, 'Encore un autre'), copiedOnce,
+  'M-T2 : la copie ne se refait pas au deuxième passage');
+assert.equal(applyServerNickname(emptyRecord, '   '), emptyRecord, 'M-04 : un surnom serveur vide n’est pas copié');
+assert.equal(applyServerNickname(null, 'Ancien'), null, 'M-04 : sans fiche locale, rien n’est inventé');
+
+// M-02 : le surnom tapé est écrit dans la fiche locale, jamais par-dessus un surnom existant.
+const createdLocal = withLocalNickname(null, 'KALI-9X2B', '  Mounir  ');
+assert.equal(createdLocal.code, 'KALI-9X2B');
+assert.equal(createdLocal.label, 'Mounir', 'M-02 : le surnom est rattaché au code KALI-XXXX');
+assert.equal(createdLocal.labelIsPlaceholder, false);
+assert.deepEqual(createdLocal.snapshots, []);
+assert.equal(withLocalNickname(localRecord, localRecord.code, 'Nouveau'), localRecord,
+  'M-02 : un surnom local déjà présent n’est pas remplacé');
+assert.equal(cleanNickname('a'.repeat(60)).length, 40, 'le surnom est borné à 40 caractères');
+
+// M-03 : la liste retrouve le surnom local par le code, et retombe sur rien sinon.
+assert.equal(localNicknameOf([localRecord, createdLocal], 'KALI-7Q4M'), 'Tonton');
+assert.equal(localNicknameOf([localRecord], 'KALI-0000'), '', 'M-03 : code sans fiche locale → aucun surnom');
+assert.equal(localNicknameOf([{ ...localRecord, label: 'Patient 1' }], 'KALI-7Q4M'), '',
+  'M-03 : un libellé automatique ne s’affiche pas comme un surnom');
+
+// M-04 : le nom du serveur sert à remplir une fiche, jamais l’inverse.
+// (snapshotOfCard jette label, déjà vérifié en section 3.)
+const proCabinetM = read('modules/pro-cabinet.js');
+assert.match(proCabinetM, /localLabel \|\| 'Dossier'/,
+  'M-03 : sans surnom local, la liste affiche « Dossier » + le code');
+assert.match(proCabinetM, /Surnom \(reste dans ce téléphone\)/, 'M-05 : texte exact du champ');
+assert.match(proCabinetM, /Le serveur ne reçoit que le code KALI-XXXX et les scores\. Jamais de prénom, de surnom, de photo, de voix ni de phrase\./,
+  'M-05 : texte exact de la boîte');
+assert.match(backendM, /applyServerNickname/, 'M-04 : la synchro applique la copie unique du surnom serveur');
+assert.match(backendM, /linkProChildrenLocally/, 'M-03 : la liste des dossiers pro se relie aux fiches locales');
+
+// --- 10. Lot M : le SQL prêt pour Aziz (M-06, écrit mais jamais lancé ici) ----------
+const lotMMigration = fs.readdirSync(path.join(ROOT, 'supabase/migrations'))
+  .find((name) => name.includes('lot_m_surnom_local'));
+assert.ok(lotMMigration, 'M-06 : le fichier supabase/migrations/<date>_lot_m_surnom_local.sql doit exister');
+const lotMSql = fs.readFileSync(path.join(ROOT, 'supabase/migrations', lotMMigration), 'utf8');
+assert.match(lotMSql, /update public\.kalimati_pro_children[\s\S]*?set alias_label = ''/,
+  'M-06 : le SQL vide le surnom des lignes existantes');
+assert.match(lotMSql, /create or replace function public\.kalimati_pro_child_create\(\s*p_patient_code text,\s*p_alias_label text,\s*p_room_hash text,\s*p_write_token text\s*\)/,
+  'M-06 : la fonction garde exactement la même signature');
+assert.doesNotMatch(lotMSql, /left\(regexp_replace\(coalesce\(p_alias_label/,
+  'M-06 : le serveur ne recopie plus p_alias_label');
+assert.match(lotMSql, /v_code,\s*'',\s*v_room/, 'M-06 : alias_label est inséré vide');
+assert.doesNotMatch(lotMSql, /delete from/i, 'M-06 : aucune suppression de ligne');
+assert.doesNotMatch(lotMSql, /drop table/i, 'M-06 : aucune table supprimée');
+
 console.log('✅ Lot Pro : clés d’appairage, fiches v1 pseudonymisées et isolation praticien vérifiées.');
+console.log('✅ Lot M : surnom du dossier gardé dans le téléphone, envoi vide et SQL réexécutable vérifiés.');

@@ -12,12 +12,13 @@ import { h, btn } from './util.js';
 import { proSignIn, proSignUp, proSignOut, proEmail, proLicenseProblem } from './pro-auth.js';
 import {
   listProChildren, createProChildAccount, archiveProChild,
-  revokeProChildLink, syncProCabinetFollowups, proPairingLinkFor,
+  revokeProChildLink, syncProCabinetFollowups, proPairingLinkFor, linkProChildrenLocally,
 } from './pro-backend.js';
 
 async function refreshProChildren(pro, draw) {
   try {
-    pro.children = await listProChildren();
+    // M-03 / M-04 : la liste affiche le surnom local et copie une fois un ancien surnom serveur.
+    pro.children = await linkProChildrenLocally(await listProChildren());
     pro.loadedOnce = true;
     pro.message = pro.children.length
       ? `✅ ${pro.children.length} dossier(s) pro chargé(s).`
@@ -61,7 +62,7 @@ export function proCloudBox(ctx) {
   }, 'ghost tiny');
   const adminBtn = btn('🛡️ Super-Admin', () => ctx.openAdmin(), 'ghost tiny');
 
-  const aliasInput = h('input', { maxlength: 40, placeholder: 'Surnom local (facultatif)', 'aria-label': 'Surnom local du dossier pro' });
+  const aliasInput = h('input', { maxlength: 40, placeholder: 'Surnom (reste dans ce téléphone)', 'aria-label': 'Surnom du dossier pro (reste dans ce téléphone)' });
   const codeInput = h('input', { maxlength: 9, placeholder: 'Code imposé KALI-XXXX (facultatif)', 'aria-label': 'Code dossier imposé' });
   const createBtn = btn('➕ Créer un dossier pro', async () => {
     createBtn.disabled = true;
@@ -101,7 +102,7 @@ export function proCloudBox(ctx) {
         }
       };
       return h('div', { class: 'cab-history-row' },
-        h('strong', {}, `${child.emoji} ${child.aliasLabel || 'Dossier'} · ${child.patientCode}`),
+        h('strong', {}, `${child.emoji} ${child.localLabel || 'Dossier'} · ${child.patientCode}`),
         h('span', {}, child.status === 'archived' ? 'Archivé' : 'Actif'),
         h('span', {}, child.lastSyncAt ? `MAJ ${shortDay(String(child.lastSyncAt).slice(0, 10))}` : 'Jamais synchronisé'),
         h('div', { class: 'row' },
@@ -129,7 +130,8 @@ export function proCloudBox(ctx) {
     h('div', { class: 'row spread' },
       h('h3', {}, '☁️ Espace Pro Cloud'),
       h('div', { class: 'row' }, h('small', { class: 'note' }, pro.email || 'Connecté'), signOutBtn)),
-    h('p', { class: 'note' }, 'La synchronisation ne part que si vous la touchez. Seules les fiches pseudonymisées (scores) sont échangées : jamais de prénom, photo, voix ni phrase.'),
+    h('p', { class: 'note' }, 'Le serveur ne reçoit que le code KALI-XXXX et les scores. Jamais de prénom, de surnom, de photo, de voix ni de phrase.'),
+    h('p', { class: 'note' }, 'La synchronisation ne part que si vous la touchez.'),
     h('div', { class: 'row wrap' }, syncBtn, listBtn, adminBtn),
     h('details', { class: 'card-box' },
       h('summary', {}, '➕ Nouveau dossier pro (code + lien d’appairage)'),

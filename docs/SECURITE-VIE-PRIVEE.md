@@ -3,14 +3,32 @@
 Ce document décrit ce que l'application fait vraiment avec les données de la famille.
 Il ne remplace aucun avis officiel : il explique simplement où vont les informations.
 
-## Tout reste dans le téléphone
+## Par défaut, tout reste dans le téléphone
 
 - Les cartes, les photos, les voix enregistrées, les essais, les journaux et les séances de mesure
-  sont gardés dans la base locale du téléphone (IndexedDB). Aucun serveur ne les reçoit.
+  sont gardés dans la base locale du téléphone (IndexedDB). Aucun serveur ne les reçoit tant qu'un
+  adulte n'a pas activé une fonction réseau décrite plus bas.
+- L'application démarre en « Mode Socle Clinique » : aucune requête réseau ne part. Le « Mode équipe »
+  (Progrès → Réseau) est le seul interrupteur qui autorise ensuite certaines fonctions, une par une.
 - Les photos et les voix ne partent jamais pendant le toucher d'une carte ni pendant l'impression.
   Les feuilles à imprimer sont fabriquées dans le téléphone, à partir des images déjà présentes.
 - Le mode « séances de mesure » compte seulement des messages et des durées. Il reste local.
   Il ne part ni dans la sauvegarde, ni dans la synchronisation, ni dans le cloud.
+
+## Ce qui peut sortir, seulement si un adulte l'active
+
+Chaque ligne est une fonction précise, jamais automatique. Sans le « Mode équipe », aucune ne part.
+Le tableau dit aussi comment l'arrêter. Un surnom de dossier de l'Espace Pro ne figure dans aucune
+ligne : il reste toujours dans le téléphone.
+
+| Fonction | Ce qui part | Où | Chiffré ou non | Comment l'arrêter |
+|---|---|---|---|---|
+| Synchronisation entre adultes (Mode équipe) | Cartes (mots et réglages), essais, journaux de suivi et profil local s'il est renseigné ; photos et voix seulement si le parent coche « inclure exceptionnellement » | Supabase, projet public de Kalimati | Oui : paquet chiffré AES-256-GCM avec la clé familiale avant l'envoi | Progrès → Réseau → désactiver le « Mode équipe », ou ne pas toucher « Synchroniser » ; supprimer le paquet du serveur depuis le même écran |
+| Étude clinique (consentement séparé) | Identifiant tiré au hasard, tranche d'âge et scores (ATEC, LME/MLU, autonomie, ABC). Jamais de nom, photo, voix ni phrase | Supabase, table de l'étude | Non : données pseudonymisées, sans nom | Retirer le consentement dans l'écran de synchro ; le « Mode équipe » doit aussi être actif pour que l'envoi ait lieu |
+| Espace Pro (thérapeute connecté) | Code KALI-XXXX du dossier, scores des fiches de suivi, email et numéro professionnel du praticien, jetons de connexion | Supabase, tables de l'Espace Pro | Non : fiches pseudonymisées en clair côté serveur | Se déconnecter de l'Espace Pro, archiver ou révoquer un dossier ; désactiver le « Mode équipe » coupe tout |
+| Images ARASAAC et Wikipédia | Le mot affiché ou cherché, pour retrouver une image ; l'image revient dans le téléphone | api.arasaac.org, static.arasaac.org, Wikipédia / Wikimedia | Non : le mot voyage en clair | Éteindre la recherche d'images en ligne, ou désactiver le « Mode équipe » ; les images déjà gardées restent utilisables hors ligne |
+| Packs thématiques | Les mots des cartes du pack, pour télécharger leurs pictogrammes ARASAAC | api.arasaac.org et static.arasaac.org | Non : les mots voyagent en clair | Ne pas installer de pack ; désactiver le « Mode équipe » ; un pack déjà installé reste dans le téléphone |
+| Reconnaissance de la voix par Google | La voix de l'enfant, le temps d'être comprise en texte | Serveurs de Google, via le navigateur Chrome | Non : le son est analysé par Google | Laisser l'interrupteur « Autoriser la reconnaissance par Google » éteint (par défaut), ou désactiver le « Mode équipe » |
 
 ## Aucun prénom d'enfant dans les fichiers du projet
 
@@ -18,6 +36,9 @@ Il ne remplace aucun avis officiel : il explique simplement où vont les informa
   et aucune phrase d'enfant.
 - Les écrans réservés aux adultes n'affichent jamais de prénom sur un document destiné au partage :
   les pieds de page d'impression écrivent seulement « Kalimati », la catégorie et la date.
+- Dans l'Espace Pro, le surnom tapé par le soignant (« Surnom (reste dans ce téléphone) ») est
+  enregistré seulement dans la fiche locale du téléphone. Le serveur ne reçoit que le code
+  KALI-XXXX et les scores.
 
 ## Hors ligne
 

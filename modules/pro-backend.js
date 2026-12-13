@@ -5,7 +5,10 @@
 // API exportée (logique pure, testée sans réseau) : PRO_PAIRING_RE, newPairingKey, pairingKeyProblem,
 //   roomHashForKey, writeTokenForKey, pairingLink, snapshotOfCard, mergeSnapshotIntoRecord,
 //   normalizeProChildRow, computeAdminSummary, filterAndSortPros, adminStatusLabel,
-//   medianOf, meanOf, createProChildStore, PRO_LIMITS, PRO_ERROR_MESSAGES, proErrorMessage.
+//   medianOf, meanOf, createProChildStore, PRO_LIMITS, PRO_ERROR_MESSAGES, proErrorMessage,
+//   proChildCreatePayload, isLocalNickname, cleanNickname, withLocalNickname,
+//   applyServerNickname, localNicknameOf, PLACEHOLDER_LABEL_RE.
+// Lot M (v10.83) : le surnom d'un dossier reste dans le téléphone ; le serveur ne reçoit que le code.
 // État partagé : aucun state.* ; réglages IndexedDB (clés d'appairage par dossier, date de synchro).
 // Journal : LOG_TYPES.JS_RUNTIME (échecs RPC, codes HTTP seuls).
 // Tests : tools/test-pro-backend.mjs, tools/test-admin-stats.mjs.
@@ -17,6 +20,7 @@
 //   qui reconstruit le schéma v1 champ par champ et jette le reste ;
 // - une seconde copie blanche (cleanSnapshot) garantit qu'aucune clé inconnue n'est envoyée ;
 // - un dossier inconnu renvoyé par le serveur est ignoré : un praticien ne voit jamais les enfants d'un autre.
+// - Lot M : le surnom du dossier ne quitte jamais le téléphone (envoi p_alias_label vide, instantanés sans label).
 
 import * as db from '../db.js';
 import { newFollowupCode, normalizeFollowup, CODE_RE, FOLLOWUP_KIND, FOLLOWUP_VERSION } from './followup-schema.js';
@@ -131,6 +135,71 @@ export function normalizeProChildRow(row) {
     lastSyncAt: row.last_sync_at || null,
     emoji: proAvatarFor(code),
   };
+}
+
+// ---------------------------------------------------------------------------
+// 1 bis. Surnom du dossier (Lot M) : le téléphone d'abord, jamais le serveur
+// ---------------------------------------------------------------------------
+
+// Un libellé automatique (« Patient 1 ») n'est pas un surnom choisi par l'adulte.
+export const PLACEHOLDER_LABEL_RE = /^Patient\s+\d+$/;
+
+export function isLocalNickname(record) {
+  if (!record || typeof record !== 'object') return false;
+  if (record.labelIsPlaceholder === true) return false;
+  const label = typeof record.label === 'string' ? record.label.trim() : '';
+  return Boolean(label) && !PLACEHOLDER_LABEL_RE.test(label);
+}
+
+// Même nettoyage que le cabinet local : 40 caractères au plus, sans caractère de contrôle.
+export function cleanNickname(value) {
+  return String(value || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+}
+
+// M-01 : contenu exact envoyé à kalimati_pro_child_create. Le surnom est volontairement
+// absent : la fonction garde p_alias_label dans sa signature, mais ce client l'envoie vide.
+export function proChildCreatePayload({ aliasLabel = '', patientCode = '', roomHash = '', writeToken = '' } = {}) {
+  void aliasLabel; // reçu par compatibilité d'appel, jamais recopié dans l'envoi
+  return {
+    p_patient_code: String(patientCode || '').trim().toUpperCase(),
+    p_alias_label: '',
+    p_room_hash: String(roomHash || ''),
+    p_write_token: String(writeToken || ''),
+  };
+}
+
+// M-02 : écrit le surnom tapé dans la fiche locale liée au code. Un surnom déjà présent
+// n'est jamais remplacé (l'adulte peut le changer dans le cabinet, pas une synchro).
+export function withLocalNickname(record, code, nickname) {
+  const label = cleanNickname(nickname);
+  if (!label) return record || null;
+  const base = record && typeof record === 'object' ? record : {
+    code,
+    label: '',
+    labelIsPlaceholder: true,
+    emoji: proAvatarFor(code),
+    createdDay: null,
+    updatedDay: null,
+    snapshots: [],
+  };
+  if (isLocalNickname(base)) return base;
+  return { ...base, label, labelIsPlaceholder: false };
+}
+
+// M-04 : ancien surnom encore côté serveur. Copie UNE fois, seulement si la fiche locale
+// n'a pas de surnom ; ne renvoie rien vers le serveur et n'écrase jamais un surnom local.
+export function applyServerNickname(record, serverAlias) {
+  const alias = cleanNickname(serverAlias);
+  if (!alias || !record || typeof record !== 'object') return record;
+  if (isLocalNickname(record)) return record;
+  return { ...record, label: alias, labelIsPlaceholder: false };
+}
+
+// M-03 : surnom local retrouvé par le code, jamais celui du serveur.
+export function localNicknameOf(records, code) {
+  const list = Array.isArray(records) ? records : [];
+  const record = list.find((rec) => rec && rec.code === code);
+  return isLocalNickname(record) ? cleanNickname(record.label) : '';
 }
 
 export const meanOf = (values) => {
@@ -412,6 +481,23 @@ export async function proPairingLinkFor(childId) {
   return key ? pairingLink(key) : '';
 }
 
+// M-02 : le surnom tapé est écrit tout de suite dans la fiche locale liée au code.
+// Le serveur n'en reçoit rien (voir proChildCreatePayload) ; un échec de stockage est journalisé.
+async function saveLocalNickname(code, nickname) {
+  const label = cleanNickname(nickname);
+  if (!label) return false;
+  try {
+    const existing = await db.getFollowup(code);
+    const next = withLocalNickname(existing, code, label);
+    if (!next || next === existing) return false;
+    await db.putFollowup(next);
+    return true;
+  } catch {
+    void journal('pro_local_nickname_save_failed');
+    return false;
+  }
+}
+
 // Création d'un dossier : code KALI-XXXX, room_hash du relais, jeton d'écriture.
 // La clé d'appairage n'est affichée QU'UNE FOIS (elle permet à la famille de relier son téléphone).
 export async function createProChildAccount({ aliasLabel = '', patientCode = '', familyKey = '' } = {}) {
@@ -424,16 +510,47 @@ export async function createProChildAccount({ aliasLabel = '', patientCode = '',
 
   const roomHash = await roomHashForKey(key);
   const writeToken = await writeTokenForKey(key);
-  const rows = await rpc('kalimati_pro_child_create', {
-    p_patient_code: code,
-    p_alias_label: String(aliasLabel || '').slice(0, 40),
-    p_room_hash: roomHash,
-    p_write_token: writeToken,
-  });
+  // M-01 : l'envoi est construit par la fonction pure ; le surnom n'y entre jamais.
+  const payload = proChildCreatePayload({ aliasLabel, patientCode: code, roomHash, writeToken });
+  const rows = await rpc('kalimati_pro_child_create', payload);
   const child = normalizeProChildRow(Array.isArray(rows) ? rows[0] : rows);
   if (!child) throw new Error('Le serveur n’a pas renvoyé de dossier valide.');
   await saveChildKey(child.id, key);
+  // M-02 : le surnom reste dans ce téléphone, attaché au vrai code renvoyé par le serveur.
+  await saveLocalNickname(child.patientCode, aliasLabel);
   return { child, familyKey: key, pairingLink: pairingLink(key) };
+}
+
+// M-03 / M-04 : après lecture de la liste serveur, on affiche le surnom local (retrouvé par
+// le code) et on copie UNE fois un éventuel ancien surnom serveur dans une fiche sans surnom.
+// Une fiche absente est créée pour ne pas perdre ce surnom avant l'effacement côté serveur.
+export async function linkProChildrenLocally(children) {
+  const list = Array.isArray(children) ? children : [];
+  const records = await db.getAllFollowups().catch(() => []);
+  const byCode = new Map((Array.isArray(records) ? records : []).filter(Boolean).map((rec) => [rec.code, rec]));
+  for (const child of list) {
+    if (!child?.patientCode) continue;
+    const existing = byCode.get(child.patientCode) || null;
+    const base = existing || {
+      code: child.patientCode,
+      label: '',
+      labelIsPlaceholder: true,
+      emoji: child.emoji,
+      createdDay: String(child.createdAt || '').slice(0, 10) || null,
+      updatedDay: null,
+      snapshots: [],
+    };
+    const next = applyServerNickname(base, child.aliasLabel);
+    if (!next || next === existing) continue;
+    try {
+      await db.putFollowup(next);
+      byCode.set(next.code, next);
+    } catch {
+      void journal('pro_legacy_nickname_copy_failed');
+    }
+  }
+  const all = [...byCode.values()];
+  return list.map((child) => ({ ...child, localLabel: localNicknameOf(all, child.patientCode) }));
 }
 
 export async function listProChildren() {
@@ -490,7 +607,8 @@ export async function syncProCabinetFollowups({ onProgress } = {}) {
     const existing = localByCode.get(child.patientCode) || null;
     let record = existing || {
       code: child.patientCode,
-      label: child.aliasLabel || `Patient ${localByCode.size + 1}`,
+      label: `Patient ${localByCode.size + 1}`,
+      labelIsPlaceholder: true,
       emoji: child.emoji,
       createdDay: String(child.createdAt || '').slice(0, 10) || null,
       updatedDay: null,
@@ -502,9 +620,10 @@ export async function syncProCabinetFollowups({ onProgress } = {}) {
       record = mergeSnapshotIntoRecord(record, card);
       imported += 1;
     }
-    if (child.aliasLabel) record.label = child.aliasLabel;
+    // M-04 : ancien surnom du serveur copié une seule fois, jamais par-dessus un surnom local.
+    record = applyServerNickname(record, child.aliasLabel);
     record.emoji = record.emoji || child.emoji;
-    if (existing || cards.length) await db.putFollowup(record);
+    if (existing || cards.length || isLocalNickname(record)) await db.putFollowup(record);
 
     for (const card of record.snapshots) {
       if (serverDays.has(card.day)) continue;
