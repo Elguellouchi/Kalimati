@@ -1,16 +1,18 @@
 // atelier-ecriture.js — Atelier « Écriture tolérante » (objectifs ABLLS-R S.1 : traits, S.2 : rond et demi-cercle).
 // Même moteur que ex-writing.js (traceScore, writingPad, SHAPES), mais avec une tolérance large de 34 px
 // et une aide qui s'efface à chaque réussite. Rien d'imposé : l'enfant peut toujours revenir à l'aide.
-// Dépendances : util.js, speech.js, ex-writing.js, auto-rating.js, ateliers-n3-logic.js, error-log.js.
+// Dépendances : util.js, speech.js, ex-writing.js, auto-rating.js, ateliers-n3-logic.js,
+//                atelier-demo.js (lot N4 : démonstration muette et consigne lue), error-log.js.
 // API exportée : ATELIER_SHAPES, writingWorkshop.
 // État partagé : aucun.
 // Journal erreurs : essai non écrit.
-// Tests : tools/test-lot-n3.mjs.
+// Tests : tools/test-lot-n3.mjs et tools/test-lot-n4.mjs.
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
 import { SHAPES, writingPad } from './ex-writing.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { goalForShape, writingOutcome, fadeAfterSuccess, guideOpacity } from './ateliers-n3-logic.js';
+import { atelierConsigneRow, startAtelierDemo } from './atelier-demo.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const PASS_SCORE = 70;
@@ -24,7 +26,8 @@ function noteIncident(code) {
   logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/atelier-ecriture.js', sev: 'warn' });
 }
 
-export function writingWorkshop() {
+export function writingWorkshop(ctx = {}) {
+  const lang = ctx.lang || 'fr';
   let shapeId = ATELIER_SHAPES[0];
   let helpLevel = 1;
   let successes = 0;
@@ -97,14 +100,22 @@ export function writingWorkshop() {
   syncPills();
   requestAnimationFrame(build);
 
-  return h('div', { class: 'stack writing-atelier' },
-    h('p', { class: 'note' }, 'Choisis une forme et trace lentement. La tolérance est large : le trait peut passer à côté.'),
+  // Lot N4 : la démonstration désigne la zone de tracé, une seule fois, sans son ni essai.
+  // Le pad est enveloppé : le doigt ne se glisse jamais dans le canvas redessiné.
+  const demoZone = h('div', { class: 'n4-demo-zone' }, holder);
+  const root = h('div', { class: 'stack writing-atelier' });
+  const demo = startAtelierDemo({ atelierId: 'ecriture', target: demoZone, root });
+
+  root.append(
+    atelierConsigneRow({ id: 'ecriture', lang, replay: () => demo.replay() }),
     pills,
-    holder,
+    demoZone,
     h('div', { class: 'row center wrap atelier-actions' },
       btn('🔊 Écouter', () => speak(SPOKEN[shapeId]), 'ghost'),
       btn('🧽 Effacer', () => { if (pad) pad.clear(); }, 'ghost'),
       btn('👀 Revoir l’aide', backToHelp, 'ghost'),
       btn('✔ J’ai fini', check, 'primary')),
     result);
+
+  return root;
 }

@@ -2,17 +2,19 @@
 // L'enfant regarde un visage modèle, l'imite, puis déclare lui-même « J'ai fait le visage ».
 // L'application ne regarde pas la caméra et ne reconnaît aucun visage : la caméra ne sert
 // qu'à montrer l'enfant en direct, comme un miroir. Aucune image ne sort du flux vidéo.
-// Dépendances : util.js, speech.js, visuals.js, aba.js (panneau adulte), auto-rating.js, ateliers-n3-logic.js, error-log.js.
+// Dépendances : util.js, speech.js, visuals.js, aba.js (panneau adulte), auto-rating.js, ateliers-n3-logic.js,
+//                atelier-demo.js (lot N4 : démonstration muette et consigne lue), error-log.js.
 // API exportée : MIRROR_FACES, mirrorWorkshop.
 // État partagé : aucun.
 // Journal erreurs : caméra refusée, essai non écrit.
-// Tests : tools/test-lot-n3.mjs.
+// Tests : tools/test-lot-n3.mjs et tools/test-lot-n4.mjs.
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { MIRROR_GOAL, mirrorTrial } from './ateliers-n3-logic.js';
+import { atelierConsigneRow, startAtelierDemo } from './atelier-demo.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Quatre visages suffisent pour un premier atelier. La darija reste sous le français,
@@ -25,6 +27,12 @@ export const MIRROR_FACES = [
 ];
 
 const faceById = (id) => EMOTIONS.find((e) => e.id === id) || EMOTIONS[0];
+
+// Notes adultes, en français et en darija : le bouton 🔊 les lit dans la langue de l'atelier.
+const NOTE_ADULTE_FR = 'L’application ne reconnaît pas le visage et ne mesure rien dans la caméra. C’est l’enfant qui appuie sur « J’ai fait le visage ». Un appui = un essai D.1 noté. « Avec aide » compte comme une réussite aidée.';
+const NOTE_ADULTE_DR = 'التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الولد هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.';
+const NOTE_CAMERA_FR = 'La caméra ne sert qu’à montrer l’enfant en direct. Aucune photo, aucune vidéo n’est gardée ni envoyée.';
+const NOTE_CAMERA_DR = 'الكاميرا غير كتبيّن الولد مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.';
 
 // Écrit l'incident au journal local, sans nom, sans image.
 function noteIncident(code) {
@@ -119,15 +127,21 @@ export function mirrorWorkshop(ctx = {}) {
 
   showFace(current);
 
+  const root = h('div', { class: 'stack mirror-atelier' });
+
+  // Lot N4 : la démonstration ne fait que montrer le visage modèle, une seule fois.
+  // Elle ne démarre pas la caméra et n'écrit aucun essai.
+  const demo = startAtelierDemo({ atelierId: 'miroir', target: modelBox, root });
+
   const adultBox = h('details', { class: 'atelier-adult' },
     h('summary', {}, 'Pour l’adulte'),
-    h('p', { class: 'note' }, 'L’application ne reconnaît pas le visage et ne mesure rien dans la caméra. C’est l’enfant qui appuie sur « J’ai fait le visage ». Un appui = un essai D.1 noté. « Avec aide » compte comme une réussite aidée.'),
-    h('p', { class: 'note' }, 'La caméra ne sert qu’à montrer l’enfant en direct. Aucune photo, aucune vidéo n’est gardée ni envoyée.'),
+    atelierConsigneRow({ lang, fr: NOTE_ADULTE_FR, dr: NOTE_ADULTE_DR }),
+    atelierConsigneRow({ lang, fr: NOTE_CAMERA_FR, dr: NOTE_CAMERA_DR }),
     countNote,
     withAdultPanel ? ratingPanel(MIRROR_GOAL, { item: () => current.id, meta: { atelier: 'miroir', source: 'adulte' } }) : null);
 
-  return h('div', { class: 'stack mirror-atelier' },
-    h('p', { class: 'note' }, 'Choisis un visage, imite-le, puis touche le gros bouton.'),
+  root.append(
+    atelierConsigneRow({ id: 'miroir', lang, replay: () => demo.replay() }),
     pills,
     h('div', { class: 'mirror-stage' }, modelBox, previewBox),
     h('div', { class: 'mirror-actions' },
@@ -136,4 +150,6 @@ export function mirrorWorkshop(ctx = {}) {
       btn('👉 Avec aide', () => record(true), 'ghost')),
     message,
     adultBox);
+
+  return root;
 }
