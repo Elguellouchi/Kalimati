@@ -1,0 +1,203 @@
+/* css/lot-m-site.css — Thème « Sapin & Miel », repris du site public de Kalimati.
+   Chargée en DERNIER, seulement pour le thème Doux (le thème par défaut).
+   Les thèmes Scolaire, Simple et Contraste ne changent pas.
+
+   Idées pour l'enfant autiste :
+   - peu de couleurs : un fond crème, une encre vert sapin, un seul accent miel ;
+   - une seule grande action dorée par écran (« Dire la phrase », « Commencer ») ;
+   - l'onglet choisi se voit tout de suite (pastille sapin pleine) ;
+   - aucune animation, aucun mouvement, aucune ombre forte ;
+   - aucun rouge, nulle part : le miel et le sapin restent loin des teintes rouges ;
+   - tout le texte garde un contraste d'au moins 4,5:1.
+   Aucune donnée n'est touchée : seulement l'apparence. */
+
+/* ---------- 1. Couleurs du site, en clair ---------- */
+:root[data-theme="doux"] {
+  color-scheme: light;
+  --bg: #F7F8F2;          /* crème du site */
+  --surface: #FCFCF7;     /* papier des cartes */
+  --surface-low: #F7F8F2;
+  --surface-mid: #E9EEE4; /* sauge pâle (scène du site) */
+  --surface-high: #FCFCF7;
+  --card: #FCFCF7;
+  --cream: #FCFCF7;
+  --text: #183E35;        /* encre vert sapin */
+  --muted: #4F5E57;       /* encre douce, ≥ 4,5:1 sur le crème */
+  --line: #D6DDD3;        /* trait sauge */
+  --brand: #183E35;
+  --brand-dark: #0F2E27;
+  --brand-soft: #E3ECE4;
+  --soft: #E9EEE4;
+  --accent: #E7B954;
+  --sunshine: #E7B954;
+
+  /* Teintes propres à ce thème */
+  --m-forest: #183E35;     /* pastille choisie */
+  --m-on-forest: #F7F8F2;  /* texte sur la pastille sapin */
+  --m-gold: #E7B954;       /* miel : la grande action */
+  --m-on-gold: #183E35;    /* texte sur le miel */
+  --m-gold-soft: #F5E9C8;  /* miel très pâle */
+  --m-gold-ink: #5C4613;   /* texte sur le miel pâle */
+  --m-focus: #9B700D;      /* contour de focus, comme sur le site */
+}
+
+/* ---------- 2. Fond et texte ---------- */
+:root[data-theme="doux"] body { background: var(--bg); color: var(--text); }
+
+/* Focus clavier et contacteur : un contour miel foncé épais, toujours visible. */
+:root[data-theme="doux"] :is(button, a, [role="button"], .card, summary):focus-visible {
+  outline: 3px solid var(--m-focus) !important;
+  outline-offset: 3px !important;
+}
+
+/* ---------- 3. Bande de phrase : la grande action dorée ---------- */
+:root[data-theme="doux"] .top { background: var(--bg); }
+:root[data-theme="doux"] .phrase {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  box-shadow: none;
+}
+
+:root[data-theme="doux"] .top #btn-play,
+:root[data-theme="doux"] .strip-btn.play,
+:root[data-theme="doux"] :is(.strip-btn.play, .strip-btn.play:active) {
+  background: var(--m-gold) !important;
+  border: 2px solid var(--m-gold) !important;
+  color: var(--m-on-gold) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="doux"] .top :is(#btn-lang, #btn-twin) {
+  border: 2px solid var(--m-forest);
+  color: var(--m-forest);
+  background: var(--surface);
+}
+
+/* ---------- 4. Raccourcis de l'enfant (Toilettes, Pause, Aide, cadenas) ---------- */
+:root[data-theme="doux"] .util-rail :is(.kid-shortcut, #toilet, #calm, #lock) {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  color: var(--text);
+  box-shadow: none;
+}
+
+/* ---------- 5. Barre du bas : l'espace choisi est une pastille sapin pleine ---------- */
+:root[data-theme="doux"] #spaces,
+:root[data-theme="doux"] .spaces {
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+}
+:root[data-theme="doux"] #spaces .space-btn { color: var(--muted); }
+:root[data-theme="doux"] #spaces .space-btn[aria-current="page"],
+:root[data-theme="doux"] #spaces .space-btn.active {
+  background: var(--m-forest) !important;
+  color: var(--m-on-forest) !important;
+  border-color: var(--m-forest) !important;
+}
+
+/* ---------- 6. Accueil : quatre grandes tuiles calmes ---------- */
+:root[data-theme="doux"] body .screen.home .home-tile {
+  border: 2px solid transparent;
+  border-radius: 24px;
+  box-shadow: none !important;
+}
+:root[data-theme="doux"] body .screen.home .home-tile.tile-talk { --tile-bg: #E3ECE4; --tile-ink: #183E35; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-play { --tile-bg: #F5E9C8; --tile-ink: #5C4613; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-day  { --tile-bg: #E1EAEA; --tile-ink: #1E3D44; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-feel { --tile-bg: #EFE8DA; --tile-ink: #5A4626; }
+:root[data-theme="doux"] body .screen.home .home-tile.tile-clinic { --tile-bg: #E9EEE4; --tile-ink: #183E35; }
+
+/* ---------- 7. Parler : catégories et cartes ---------- */
+/* La catégorie choisie passe du noir au sapin du site, texte crème. */
+:root[data-theme="doux"] .talk > .talk-cats .talk-cat.active,
+:root[data-theme="doux"] .talk > .talk-cats .talk-cat.active .talk-cat-name {
+  background: var(--m-forest) !important;
+  border-color: var(--m-forest) !important;
+  color: var(--m-on-forest) !important;
+}
+:root[data-theme="doux"] .talk > .talk-cats .talk-cat.active .talk-cat-name { background: transparent !important; }
+:root[data-theme="doux"] .talk > .talk-cats .talk-cat:not(.active) {
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Les cartes : papier, bord sauge épais, mot en sapin. */
+:root[data-theme="doux"] .grid .card {
+  background: var(--surface);
+  border-width: 2px;
+  border-radius: 22px;
+  box-shadow: none;
+}
+:root[data-theme="doux"] .grid .card :is(.label, .card-label, .word) { color: var(--text); font-weight: 800; }
+
+/* Retour au toucher sans mouvement : la carte touchée se cerne de miel, rien ne bouge. */
+:root[data-theme="doux"] .grid .card:active {
+  outline: 4px solid var(--m-gold);
+  outline-offset: 0;
+  transform: none;
+}
+
+/* ---------- 8. Onglets et boutons de l'adulte ---------- */
+:root[data-theme="doux"] .tab.active {
+  background: var(--m-gold-soft);
+  border-color: var(--m-gold);
+  color: var(--m-gold-ink);
+}
+
+/* ---------- 9. Premier lancement : le même bouton miel que « Essayer Kalimati » ---------- */
+:root[data-theme="doux"] .onboarding-callout .btn.primary.onboarding-start,
+:root[data-theme="doux"] .screen.onboarding .onboarding-nav .btn.primary.onboarding-next,
+:root[data-theme="doux"] .screen.onboarding .onboarding-block .btn.primary.onboarding-finish,
+:root[data-theme="doux"] .onboarding-callout--first-run .onboarding-actions .onboarding-start,
+:root[data-theme="doux"] .screen.onboarding .onboarding-nav .onboarding-next,
+:root[data-theme="doux"] .screen.onboarding .onboarding-block .onboarding-finish {
+  background: var(--m-gold) !important;
+  color: var(--m-on-gold) !important;
+  border: 2px solid var(--m-gold) !important;
+  border-radius: 999px;
+  box-shadow: none;
+}
+:root[data-theme="doux"] .onboarding-progress > i,
+:root[data-theme="doux"] .screen.onboarding .onboarding-progress > i { background: var(--m-gold); }
+
+/* ---------- 10. Le même thème, quand le téléphone est en mode sombre ----------
+   On reprend les teintes sombres du lot I et on garde le miel comme seul accent. */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="doux"] {
+    color-scheme: dark;
+    --bg: #14211D;
+    --surface: #1C2B26;
+    --surface-low: #14211D;
+    --surface-mid: #24352F;
+    --surface-high: #1C2B26;
+    --card: #1C2B26;
+    --cream: #1C2B26;
+    --text: #F1F2EA;
+    --muted: #B8C2BA;
+    --line: #34463F;
+    --brand: #A8DCCB;
+    --brand-dark: #C4E8DB;
+    --brand-soft: #24352F;
+    --soft: #24352F;
+    --m-forest: #A8DCCB;
+    --m-on-forest: #10201A;
+    --m-gold: #E7B954;
+    --m-on-gold: #183E35;
+    --m-gold-soft: #3A3325;
+    --m-gold-ink: #F1DCA6;
+    --m-focus: #E7B954;
+  }
+  :root[data-theme="doux"] body .screen.home .home-tile.tile-talk { --tile-bg: #24352F; --tile-ink: #D4EBE1; }
+  :root[data-theme="doux"] body .screen.home .home-tile.tile-play { --tile-bg: #3A3325; --tile-ink: #F1DCA6; }
+  :root[data-theme="doux"] body .screen.home .home-tile.tile-day  { --tile-bg: #22303A; --tile-ink: #D3E2EA; }
+  :root[data-theme="doux"] body .screen.home .home-tile.tile-feel { --tile-bg: #33291F; --tile-ink: #EBDCC6; }
+  :root[data-theme="doux"] body .screen.home .home-tile.tile-clinic { --tile-bg: #24352F; --tile-ink: #D4EBE1; }
+}
+
+/* ---------- 11. Mouvement réduit : rien ne bouge, même au toucher ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="doux"] :is(.card, .home-tile, .space-btn, .talk-cat, .strip-btn) { transition: none !important; transform: none !important; }
+}
+:root.motion-reduced[data-theme="doux"] :is(.card, .home-tile, .space-btn, .talk-cat, .strip-btn) { transition: none !important; transform: none !important; }
