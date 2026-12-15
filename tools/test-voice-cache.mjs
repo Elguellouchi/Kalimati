@@ -14,12 +14,13 @@ const voiceSource = read('modules/voice-cache.js');
 const profilesSource = read('modules/child-profiles.js');
 const voicePacks = read('modules/voice-packs.js');
 const admin = read('modules/admin-beta.js');
+const appAddress = read('modules/app-address.js');
 const sw = read('sw.js');
 
-function load(pathname) {
+function load(pathname, origin) {
   const memory = new Map();
   const context = {
-    location: { pathname },
+    location: origin ? { pathname, origin } : { pathname },
     localStorage: {
       getItem: (key) => memory.get(key) ?? null,
       setItem: (key, value) => memory.set(key, String(value)),
@@ -31,6 +32,7 @@ function load(pathname) {
   vm.runInNewContext(`${voiceSource.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nglobalThis.voiceCachePrefix = voiceCachePrefix;`, context);
   vm.runInNewContext(`${profilesSource.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testProfiles = { perChildKey };`, context);
   vm.runInNewContext(`${voicePacks.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testVoices = { VOICE_CACHE_PREFIX, packCacheName, parentCacheName };`, context);
+  vm.runInNewContext(appAddress.replace(/^export /gm, ''), context);
   vm.runInNewContext(`${admin.replace(/^import .*$/gm, '').replace(/^export \{.*\};\s*$/gm, '').replace(/^export /gm, '')}\nglobalThis.testAdmin = { BASE_APP_URL, buildInviteUrl, buildTeamUrl };`, context);
   return context;
 }
@@ -38,6 +40,10 @@ function load(pathname) {
 const main = load('/Kalimati/');
 const trial = load('/Kalimati/essai/');
 const similarPath = load('/Kalimati/essai-copie/');
+// Lot Vercel : sur une autre adresse, les liens renvoient vers cette même adresse.
+const vercelMain = load('/', 'https://kalimati-app.vercel.app');
+const vercelTrial = load('/essai/', 'https://kalimati-app.vercel.app');
+const pagesWithOrigin = load('/Kalimati/essai/', 'https://elguellouchi.github.io');
 
 assert.equal(main.voiceCachePrefix(), 'kalimati-amazigh-voices-');
 assert.equal(trial.voiceCachePrefix(), 'kalimati-essai-amazigh-voices-');
@@ -61,6 +67,10 @@ assert.equal(trial.testAdmin.BASE_APP_URL, 'https://elguellouchi.github.io/Kalim
 assert.equal(main.testAdmin.buildInviteUrl('KALI-TEST'), 'https://elguellouchi.github.io/Kalimati/?invite=KALI-TEST');
 assert.equal(trial.testAdmin.buildInviteUrl('KALI-TEST'), 'https://elguellouchi.github.io/Kalimati/essai/?invite=KALI-TEST');
 assert.equal(trial.testAdmin.buildTeamUrl('KALI-TEST-AVS'), 'https://elguellouchi.github.io/Kalimati/essai/?team=KALI-TEST-AVS');
+assert.equal(pagesWithOrigin.testAdmin.BASE_APP_URL, 'https://elguellouchi.github.io/Kalimati/essai/');
+assert.equal(vercelMain.testAdmin.buildInviteUrl('KALI-TEST'), 'https://kalimati-app.vercel.app/?invite=KALI-TEST');
+assert.equal(vercelTrial.testAdmin.buildTeamUrl('KALI-TEST-AVS'), 'https://kalimati-app.vercel.app/essai/?team=KALI-TEST-AVS');
+assert.equal(vercelTrial.appBaseUrl(), 'https://kalimati-app.vercel.app/');
 
 assert.match(voicePacks, /import \{ voiceCachePrefix \} from '\.\/voice-cache\.js'/);
 assert.match(voicePacks, /export const VOICE_CACHE_PREFIX = voiceCachePrefix\(\)/);
@@ -69,7 +79,10 @@ assert.match(profilesSource, /const VOICE_PREFIX = \(\) => voiceCachePrefix\(\)/
 assert.match(admin, /let superAdminUnlocked = false;/);
 assert.doesNotMatch(admin, /sessionStorage\./);
 assert.doesNotMatch(admin, /localStorage\.(?:getItem|setItem|removeItem)\('kalimati_super_admin_unlocked'\)/);
-assert.match(admin, /isTrial\(\)\s*\?\s*'https:\/\/elguellouchi\.github\.io\/Kalimati\/essai\/'/);
+// Lot Vercel : le lien d'essai suit isTrial() ; sur GitHub Pages l'adresse reste la même (vérifié plus haut).
+assert.match(admin, /appBaseUrl\(\{ trial: isTrial\(\) \}\)/);
+assert.match(appAddress, /'https:\/\/elguellouchi\.github\.io'/);
+assert.match(sw, /'\.\/modules\/app-address\.js'/);
 assert.match(sw, /'\.\/modules\/voice-cache\.js'/);
 
 console.log('test-voice-cache : OK');

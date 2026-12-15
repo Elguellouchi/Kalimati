@@ -17,6 +17,7 @@ import { profile } from './aba.js';
 import { isTeamMode, requireTeamMode } from './network-policy.js';
 import { syncScreen, screenNavigator } from './sync-screen.js';
 import { sha256Hex, getUnifiedAtecList, getCloudSyncConfig, saveCloudSyncConfig, syncNowWithTeam, DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, SYNC_KEY_MIN_LENGTH, COHORT_OPTIN_KEY, LAST_SYNC_KEY, TRIAL_CLOUD_MESSAGE, isTrial, cloudAllowed, cloudRefusal, supabaseFetch } from './cloud-sync.js';
+import { appBaseUrl } from './app-address.js';
 
 const COHORT_RANDOM_ID_KEY = 'clinicalCohortRandomId'; // v10.5 : identifiant tiré au hasard (plus dérivé du prénom)
 const COHORT_OLD_ID_KEY = 'clinicalCohortOldIdCleaned';
@@ -308,7 +309,7 @@ export function cloudSyncAndCohortBox(options = {}) {
 
     const copyMagicHashLink = async () => {
       const k = keyInput.value.trim() || cfg.familyKey;
-      const magicUrl = `https://elguellouchi.github.io/Kalimati/#key=${encodeURIComponent(k)}`;
+      const magicUrl = `${appBaseUrl()}#key=${encodeURIComponent(k)}`;
       try {
         await navigator.clipboard.writeText(magicUrl);
         statusMsg.textContent = '🔗 Lien magique copié. ⚠️ Il contient la clé secrète : envoyez-le en privé seulement, jamais dans un groupe.';
