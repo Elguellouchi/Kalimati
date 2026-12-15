@@ -312,15 +312,17 @@ async function main() {
     assert.equal(after.state.currentLevel, 42);
   });
 
-  await check('L P-05 : jeux qui suivent le niveau (ex-next toujours, ex-online en ligne seulement)', () => {
+  await check('L P-05 / L Q-04 : jeux qui suivent le niveau (ex-next toujours, jeux du Lot Q partout)', () => {
     assert.equal(engine.followsLevel('B.8', true), true);
     assert.equal(engine.followsLevel('B.8', false), true);
     assert.equal(engine.followsLevel('Q.7', false), true);
     assert.equal(engine.followsLevel('B.4', true), true);
-    assert.equal(engine.followsLevel('B.4', false), false);
+    assert.equal(engine.followsLevel('B.4', false), true, 'L Q-04 : la version hors ligne de B.4 suit le niveau');
     assert.equal(engine.followsLevel('T.3', true), true);
-    assert.equal(engine.followsLevel('T.3', false), false);
+    assert.equal(engine.followsLevel('T.3', false), true, 'L Q-04 : la version hors ligne de T.3 suit le niveau');
     assert.equal(engine.followsLevel('C.1', true), false);
+    assert.equal(engine.followsLevel('H.2', false), true, 'L Q-21 : H.2 hors ligne suit le niveau');
+    assert.equal(engine.followsLevel('T.1', false), true, 'L Q-21 : T.1 hors ligne suit le niveau');
     assert.equal(engine.followsLevel('A.1', false), false);
     assert.equal(engine.LEVEL_FOLLOW_ONLINE_IDS.length, 15);
     assert.equal(engine.LEVEL_FOLLOW_NEXT_IDS.length, 63);

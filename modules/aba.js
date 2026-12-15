@@ -114,7 +114,7 @@ export function clinicBar() {
 const DEFAULT_LABELS = { plus: '✅ Autonome', prompt: '👉 Guidé', minus: '🌱 Pas encore' };
 
 // Panneau de cotation d'un essai. item : valeur ou fonction (ex. image affichée).
-export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPrompts = true, meta = null } = {}) {
+export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPrompts = true, meta = null, autoHelp = null } = {}) {
   const names = { ...DEFAULT_LABELS, ...labels };
   const tally = h('p', { class: 'tally', role: 'status', 'aria-live': 'polite' }, '…');
   const promptRow = h('div', { class: 'row prompt-row', hidden: true });
@@ -131,12 +131,22 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     promptRow.hidden = true;
     const currentItem = typeof item === 'function' ? item() : item;
     const extra = typeof meta === 'function' ? meta() : (meta || {});
-    lastTrial = await recordTrial(goalId, result, { item: currentItem, prompt, meta: extra });
+    let finalResult = result;
+    let finalPrompt = prompt;
+    let finalMeta = extra;
+    // Lot Q (L Q-02) : un modèle revu avec « 👀 Revoir » transforme « seul » en « avec aide »,
+    // sans étoile de premier coup. L'adulte garde la main sur les autres boutons.
+    if (result === 'plus' && typeof autoHelp === 'function' && autoHelp()) {
+      finalResult = 'prompt';
+      finalPrompt = prompt || 'aide-visuelle';
+      finalMeta = { ...extra, aide: 'avec_aide', score: 0.5 };
+    }
+    lastTrial = await recordTrial(goalId, finalResult, { item: currentItem, prompt: finalPrompt, meta: finalMeta });
     undo.disabled = false;
     await refresh();
     // v9.9 : réussite autonome = une étoile pour l'enfant.
-    if (result === 'plus') addStar();
-    if (onRated) onRated(result, lastTrial);
+    if (finalResult === 'plus') addStar();
+    if (onRated) onRated(finalResult, lastTrial);
   };
   promptRow.append(...PROMPTS.map((p) => btn(p.label, () => rate('prompt', p.id), 'ghost')));
   const undo = btn('↩︎ Annuler la dernière note', async () => {
