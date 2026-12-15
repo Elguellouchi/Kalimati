@@ -57,6 +57,15 @@ export function levelParams(level) {
   };
 }
 
+// Lot R (L R-27) : au tout début (niveaux 1 à 10) 2 images ; niveaux 11 à 50 : 3 images ;
+// ensuite le nombre d'images vient de l'étape. levelParams garde sa forme pour les anciens tests.
+export function effectiveChoices(level, choices) {
+  const l = clampLevel(level);
+  if (l <= 10) return 2;
+  if (l <= 50) return 3;
+  return Math.max(1, Math.round(Number(choices) || 2));
+}
+
 // Début de l'étape précédente (reste à 1 pour la première étape).
 export function previousStageStart(level) {
   const { index } = stageOf(level);
@@ -114,7 +123,7 @@ export function normalizeLevelState(raw) {
 // Applique un essai à l'état d'un objectif. Fonction pure : l'état d'entrée n'est jamais modifié.
 // result : 'plus' (autonome) | 'prompt' (avec aide) | 'minus' (non réussi) | 'log' (simple pointage).
 // options.fastClimb : false quand le réglage « Montée rapide » est coupé (toujours +1, pas de filet).
-export function applyLevelTrial(currentState, result, { fastClimb = true } = {}) {
+export function applyLevelTrial(currentState, result, { fastClimb = true, canFinishLevel = true, hardDay = false } = {}) {
   const state = normalizeLevelState(currentState);
   if (result !== 'plus' && result !== 'prompt' && result !== 'minus') {
     return { state, event: 'ignored' };
@@ -127,7 +136,7 @@ export function applyLevelTrial(currentState, result, { fastClimb = true } = {})
     const safety = state.safety;
     const seen = (safety.seen || 0) + 1;
     const nonAlone = (safety.nonAlone || 0) + (result !== 'plus' ? 1 : 0);
-    if (nonAlone >= 3) {
+    if (nonAlone >= 3 && !hardDay) {
       const fromLevel = clampLevel(safety.fromLevel);
       state.currentLevel = fromLevel;
       state.starsInLevel = 0;
@@ -162,6 +171,12 @@ export function applyLevelTrial(currentState, result, { fastClimb = true } = {})
   if (stars < TRIALS_PER_LEVEL) {
     state.starsInLevel = stars;
     return { state, event: 'star' };
+  }
+  // Lot R (L R-15) : 5 étoiles ne suffisent plus sans 80 % d'autonomes sur les 10 derniers essais.
+  // L'adulte voit le niveau tenir tranquillement en attendant les essais suivants.
+  if (!canFinishLevel) {
+    state.starsInLevel = TRIALS_PER_LEVEL;
+    return { state, event: 'hold' };
   }
 
   // 5e réussite du niveau : le niveau est terminé.

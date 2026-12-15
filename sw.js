@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-87';
+const CACHE_VERSION = 'v10-88';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -15,6 +15,8 @@ const FILES = [
   './modules/level-engine.js',
   // Lot Q (v10.87) : outils partagés (distracteurs proches, modèle caché, aide par étape).
   './modules/lot-q.js',
+  // Lot R (v10.88) : moteur d'essais fondé sur les études, séances, graphiques et consignes traduites.
+  './modules/trial-engine.js', './modules/choice-trial.js', './modules/session-plan.js', './modules/goal-charts.js', './modules/goal-report.js', './modules/ex-i18n.js', './modules/lot-r-exercices.js',
   './modules/levels.js', './modules/catalog.js', './modules/content-plus.js', './modules/online-bank.js', './modules/ex-online.js', './modules/ex-next.js', './modules/ex-schedule.js', './modules/aac-plus.js', './modules/stories.js', './modules/calm.js', './modules/languages.js', './modules/locales.js', './modules/locales-data.js', './modules/amazigh-lexicon.js', './modules/amazigh-lexicon-data.js', './modules/voice-packs.js', './modules/error-log.js', './modules/db-fallback.js', './modules/storage-persist.js', './modules/app-boot.js', './modules/net-fetch.js',
   './modules/ex-coop.js', './modules/ex-visual.js', './modules/ex-receptive.js', './modules/ex-imitation.js',
   './modules/ex-verbal.js', './modules/ex-social.js', './modules/ex-academic.js', './modules/ex-writing.js',

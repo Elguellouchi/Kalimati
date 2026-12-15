@@ -3490,3 +3490,18 @@ body:not(.parent) .measure-timer { display: none; }
 .count-token.count-other { border-style: dashed; opacity: .8; }
 .count-token.count-gone { opacity: .38; filter: grayscale(1); }
 .count-token.count-crossed::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--muted); pointer-events: none; }
+
+/* Lot R (v10.88) : aides, célébrations adaptées, séance et graphiques par objectif. */
+.choice.masked { visibility: hidden; }
+.auto-next-soft .auto-next-confetti, .auto-next-none .auto-next-confetti,
+.auto-next-soft .auto-next-stars, .auto-next-none .auto-next-stars { display: none; }
+.auto-next-soft .auto-next-burst, .auto-next-none .auto-next-burst { opacity: 0; }
+.auto-next-none .auto-next-burst { opacity: .55; }
+.session-end-card { position: fixed; inset-inline: 12px; bottom: 16px; margin-inline: auto; max-width: 420px; background: #FFFDF7; border: 2px solid #B8D8BA; border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); z-index: 60; text-align: center; }
+.session-end-title { font-weight: 800; font-size: 1.1rem; margin: 0 0 4px; }
+.session-announce { position: fixed; top: 12px; inset-inline: 0; margin-inline: auto; width: fit-content; max-width: 90%; background: #FFF8E1; color: #4A4A4A; padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); z-index: 61; }
+.goal-chart { width: 100%; height: auto; max-height: 190px; }
+.goal-chart-card { overflow-x: auto; }
+.g1-wait { visibility: hidden; }
+/* Les lettres et syllabes latines gardent leur sens de lecture même quand l'interface est en arabe. */
+[dir="rtl"] .letters, [dir="rtl"] .spell-row { direction: ltr; unicode-bidi: isolate; }

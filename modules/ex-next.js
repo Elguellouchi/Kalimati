@@ -19,13 +19,20 @@ import { visualTimer, hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop, SHAPES, LOWER_LETTERS } from './ex-writing.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
+import { effectiveChoices } from './level-engine.js';
 import { CATALOG, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { conceptVisual, emojiSvg, prefetch } from './online-bank.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
+import { exTx } from './ex-i18n.js';
+import { getActiveLang } from './section-i18n.js';
 
 // ---------- Outils communs ----------
-const P = (goalId) => levelParams(levelOf(goalId).currentLevel);
+const P = (goalId) => {
+  const l = levelOf(goalId).currentLevel;
+  const base = levelParams(l);
+  return { ...base, choices: effectiveChoices(l, base.choices) };
+};
 const pool = (goalId, filter) => conceptsForLevel(P(goalId).catalogShare, filter);
 // choicesN : nombre de choix du niveau, borné par min/max (max 8 par défaut).
 // choicesWant : images à fournir au plateau, nombre du niveau + 1 de marge (plafonné à 8) pour la règle des 8 essais.
@@ -36,7 +43,7 @@ const pic = (c, style = 'picto') => conceptVisual(c, { style });
 const say = (text) => setTimeout(() => speak(text), 300);
 const askLine = (text) => h('p', { class: 'ask' }, text, btn('🔊', () => speak(text), 'ghost tiny'));
 const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
-const retryBtn = (next) => btn('➜ Essai suivant', next, 'primary'); // après une erreur, l'adulte aide puis continue
+const retryBtn = (next) => btn('➜ ' + exTx('Essai suivant', getActiveLang()), next, 'primary'); // après une erreur, l'adulte aide puis continue
 const items = (n, emoji) => h('div', { class: 'object-group' }, Array.from({ length: n }, () => h('span', {}, emoji)));
 
 // Choisir la bonne image. make(rand, p) → { ask, top?, choices: [{ correct, render | emoji | label }], item, cols? }
@@ -44,10 +51,13 @@ function choiceGame(goalId, make) {
   return () => trialLoop((next) => {
     const p = P(goalId);
     const t = make(nextTrialRandom(goalId), p);
-    if (t.ask) say(t.ask);
+    const lang = getActiveLang();
+    const ask = t.ask ? exTx(t.ask, lang) : '';
+    const praiseTx = t.praise ? exTx(t.praise, lang) : undefined;
+    if (ask) say(ask);
     const after = h('div', { class: 'row center' });
-    return h('div', { class: 'stack' }, t.ask ? askLine(t.ask) : null, t.top || null,
-      h('div', { class: t.wrap || '' }, choiceBoard({ choices: t.choices, cols: t.cols || Math.min(4, t.choices.length), praise: t.praise, onAnswer: (first, choice, outcome) => {
+    return h('div', { class: 'stack' }, ask ? askLine(ask) : null, t.top || null,
+      h('div', { class: t.wrap || '' }, choiceBoard({ choices: t.choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTx, onAnswer: (first, choice, outcome) => {
         rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level } });
         after.replaceChildren(nextBtn(next));
       } })), after);
@@ -64,7 +74,9 @@ function orderGame(goalId, make) {
     let errors = 0;
     const after = h('div', { class: 'row center' });
     const slots = h('div', { class: 'order-slots' }, t.steps.map((_, i) => h('span', { class: 'order-slot' }, String(i + 1))));
-    if (t.ask) say(t.ask);
+    const lang = getActiveLang();
+    const ask = t.ask ? exTx(t.ask, lang) : '';
+    if (ask) say(ask);
     const buttons = rShuffle(rand, t.steps.map((s, i) => ({ s, i }))).map(({ s, i }) => {
       const el = h('button', { type: 'button', class: 'choice' }, s.render ? s.render() : emojiTile(s.emoji, s.variant || 0), s.label ? h('span', { class: 'label' }, s.label) : null);
       el.onclick = () => {
@@ -77,12 +89,12 @@ function orderGame(goalId, make) {
         if (index === t.steps.length) {
           playClap();
           rateFromOutcome(goalId, outcomeFromErrors(errors), { item: t.item, meta: { level: p.level, game: 'ordre' } });
-          after.replaceChildren(praise('Bravo !'), nextBtn(next));
+          after.replaceChildren(praise(exTx('Bravo !', getActiveLang())), nextBtn(next));
         }
       };
       return el;
     });
-    return h('div', { class: 'stack' }, t.ask ? askLine(t.ask) : null, slots,
+    return h('div', { class: 'stack' }, ask ? askLine(ask) : null, slots,
       h('div', { class: 'choices', style: { '--cols': Math.min(4, t.steps.length) } }, buttons), after);
   });
 }
@@ -94,11 +106,13 @@ function coachGame(goalId, make) {
     const draw = () => {
       const p = P(goalId);
       const t = make(nextTrialRandom(goalId), p);
-      if (t.ask) say(t.ask);
-      stage.replaceChildren(t.ask ? askLine(t.ask) : null, ...[].concat(t.body || []),
-        t.expected ? h('details', {}, h('summary', {}, 'Réponse attendue (pour l’adulte)'), h('p', { class: 'adult-text' }, t.expected)) : null,
+      const lang = getActiveLang();
+      const ask = t.ask ? exTx(t.ask, lang) : '';
+      if (ask) say(ask);
+      stage.replaceChildren(ask ? askLine(ask) : null, ...[].concat(t.body || []),
+        t.expected ? h('details', {}, h('summary', {}, exTx('Réponse attendue (pour l’adulte)', getActiveLang())), h('p', { class: 'adult-text' }, t.expected)) : null,
         ratingPanel(goalId, { item: t.item, meta: { level: p.level }, labels: t.labels || {}, onRated: () => setTimeout(draw, 400) }),
-        btn('🔀 Autre exemple', draw, 'ghost tiny'));
+        btn(exTx('🔀 Autre exemple', getActiveLang()), draw, 'ghost tiny'));
     };
     draw();
     return stage;
@@ -192,7 +206,7 @@ const b9 = () => trialLoop((next) => {
   const glass = hourglass(3, () => {
     let found = 0; let errors = 0;
     const after = h('div', { class: 'row center' });
-    stage.replaceChildren(askLine(k > 1 ? `Retrouve les ${k} images` : 'Retrouve l’image'),
+    stage.replaceChildren(askLine(k > 1 ? (getActiveLang() === 'fr' ? `Retrouve les ${k} images` : exTx('Retrouve les images', getActiveLang())) : exTx('Retrouve l’image', getActiveLang())),
       h('div', { class: 'choices', style: { '--cols': 3 } }, rShuffle(rand, all).map((c) => h('button', { type: 'button', class: 'choice', onclick: (e) => {
         if (e.currentTarget.classList.contains('right') || found === k) return;
         if (!shown.includes(c)) { errors += 1; e.currentTarget.classList.add('faded'); return; }
@@ -200,7 +214,7 @@ const b9 = () => trialLoop((next) => {
         if (found === k) { playClap(); rateFromOutcome('B.9', outcomeFromErrors(errors), { item: `${k}`, meta: { level: p.level, game: 'memoire' } }); after.replaceChildren(nextBtn(next)); }
       } }, emojiTile(c.emoji)))), after);
   });
-  stage.append(askLine('Regarde bien…'), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c.emoji))), glass.element);
+  stage.append(askLine(exTx('Regarde bien…', getActiveLang())), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c.emoji))), glass.element);
   setTimeout(() => glass.run(), 50);
   return stage;
 });
@@ -313,7 +327,7 @@ const c8 = () => trialLoop((next) => {
   const rand = nextTrialRandom('C.8');
   const objects = rSample(rand, pool('C.8', (c) => !['lieux', 'formes'].includes(c.cat)), p.level <= 300 ? 4 : 6);
   const targets = rSample(rand, objects, 3);
-  const ask = `Touche « ${targets[0].fr} », puis « ${targets[1].fr} », puis « ${targets[2].fr} »`;
+  const ask = exTx(`Touche « ${targets[0].fr} », puis « ${targets[1].fr} », puis « ${targets[2].fr} »`, getActiveLang());
   const order = [];
   const after = h('div', { class: 'stack' });
   say(ask);

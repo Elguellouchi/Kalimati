@@ -223,6 +223,11 @@ const EX_UI_FR = {
   exAdultText: '👁 Texte pour l’adulte',
   exOnScreen: '📱 Sur l’écran',
   exInReal: '🧍 En vrai',
+  sessionEnd: 'C’est fini pour aujourd’hui',
+  sessionDoneNote: '{n} essais faits ensemble',
+  sessionEncore: 'Encore',
+  sessionFini: 'Fini',
+  sessionRemaining: 'Encore {n} essais et on s’arrête',
 };
 
 // v10.74 (lot design D) : les tables générées ne contiennent pas encore les consignes d'exercice.
@@ -262,6 +267,11 @@ const EX_UI_DR_LATIN = {
   exAdultText: '👁 Text l kbir',
   exOnScreen: '📱 F chacha',
   exInReal: '🧍 F l7a9i9a',
+  sessionEnd: 'Sali lyoum',
+  sessionDoneNote: '{n} essais m3a b3adna',
+  sessionEncore: 'Zid merra',
+  sessionFini: 'Sali',
+  sessionRemaining: 'Baqi {n} essais w n7ebso',
 };
 
 const EX_UI_DR_ARABE = {
@@ -298,6 +308,11 @@ const EX_UI_DR_ARABE = {
   exAdultText: '👁 النص للكبير',
   exOnScreen: '📱 ف الشاشة',
   exInReal: '🧍 ف الحقيقة',
+  sessionEnd: 'خلصنا لليوم',
+  sessionDoneNote: '{n} محاولات مع بعضنا',
+  sessionEncore: 'زيد مرة',
+  sessionFini: 'كملت',
+  sessionRemaining: 'باقي {n} محاولات ونحبسو',
 };
 
 const EX_UI_AR = {
@@ -334,6 +349,11 @@ const EX_UI_AR = {
   exAdultText: '👁 نص للبالغ',
   exOnScreen: '📱 على الشاشة',
   exInReal: '🧍 في الواقع',
+  sessionEnd: 'انتهينا لهذا اليوم',
+  sessionDoneNote: '{n} محاولات معاً',
+  sessionEncore: 'مرة أخرى',
+  sessionFini: 'انتهى',
+  sessionRemaining: 'بقيت {n} محاولات ثم نتوقف',
 };
 
 // Le pluriel darija et arabe ne prennent pas de « s » latin : les appelants passent s = '' pour elles.

@@ -105,6 +105,8 @@ async function choiceEmojis(page) {
 async function clickChoiceByLabel(page, label) {
   const idx = await page.locator('.exercise-body .choices .choice .label').evaluateAll((els, wanted) => els.findIndex((el) => el.textContent.trim() === wanted), label);
   expect(idx).toBeGreaterThanOrEqual(0);
+  // Lot R (L R-29) : au-delà des 400 ms anti-tremblement après l'affichage du plateau.
+  await page.waitForTimeout(450);
   await page.locator('.exercise-body .choices .choice').nth(idx).click();
 }
 
@@ -184,6 +186,8 @@ test('L Q-10 — B.1 : dessin, puis picto, puis photo, et pièges proches dès l
   const answer = async (mode, stage) => {
     const id = await targetConcept();
     const expectedCount = (await trialsOf(page, 'B.1')).length + 1;
+    // Lot R (L R-29) : respecter le délai anti-tremblement de 400 ms après l'affichage.
+    await page.waitForTimeout(450);
     await page.locator('.exercise-body .choices .choice').filter({ has: page.locator(`.concept-visual[data-concept="${id}"]`) }).click();
     await waitTrialCount(page, 'B.1', expectedCount);
     const trials = await trialsOf(page, 'B.1');
@@ -303,10 +307,21 @@ test('L Q-03 — aide de l’adulte +2 s étape 4, +4 s étape 5 (base 3 s)', as
   await boot(page);
   await openGoal(page, 'B.1');
   await callWidgets(page, 'setHintDelaySec', 3, { persist: false });
+  const hand = page.locator('.exercise-body .choice-hand-hint.help-hand');
+
+  // Lot R (L R-05) : sur une cible nouvelle (2 premières présentations), la main arrive tout de suite.
+  await setLevel(page, 301);
+  await expect(hand).toBeVisible({ timeout: 1500 });
+
+  // Cible déjà vue 4 fois : les délais de l'adulte s'appliquent (+2 s étape 4, +4 s étape 5).
+  // On marque la cible du générateur B.1 (identifiant interne « _ ») comme déjà présentée 4 fois.
+  await page.evaluate(async () => {
+    const ct = await import(new URL('modules/choice-trial.js', location.href).href);
+    ct.setTrialState('B.1', { targets: { _: { presentations: 4 } }, trialCount: 4 });
+  });
 
   // Étape 4 : 3 s + 2 s = 5 s. Pas de main à 3,4 s, puis main vers 5 s.
-  await setLevel(page, 301);
-  const hand = page.locator('.exercise-body .choice-hand-hint.help-hand');
+  await setLevel(page, 302);
   await page.waitForTimeout(3400);
   await expect(hand).toHaveCount(0);
   await page.waitForTimeout(1900);
@@ -398,6 +413,20 @@ test('L Q-13 — C.4 étape 4 : plus d’image ni de texte du mot, 🔊 ne compt
   const choices3 = await page.locator('.exercise-body .choices .choice .label').evaluateAll((els) => els.map((e) => e.textContent.trim()));
   const famByB = await familyByAnswer(page);
   expect(choices3.filter((b) => b !== pair3.b && famByB.get(b) === pair3.fam).length).toBeGreaterThanOrEqual(1);
+
+  // Lot R (L R-05) : pour vérifier que 🔊 n'est pas une aide, la cible ne doit pas être « nouvelle »
+  // (sinon la main d'aide arrive tout de suite). On la marque déjà vue 4 fois au niveau 301.
+  await page.evaluate(async () => {
+    const levels = await import(new URL('modules/levels.js', location.href).href);
+    const engine = await import(new URL('modules/level-engine.js', location.href).href);
+    const content = await import(new URL('modules/content.js', location.href).href);
+    const ct = await import(new URL('modules/choice-trial.js', location.href).href);
+    const p = engine.levelParams(301);
+    const rand = levels.seeded('C.4|301|0');
+    const reachable = content.PAIRS.slice(0, Math.max(12, Math.round(content.PAIRS.length * p.catalogShare)));
+    const pair = levels.rPick(rand, reachable);
+    ct.setTrialState('C.4', { targets: { [pair.b.fr]: { presentations: 4 } }, trialCount: 4 });
+  });
 
   // Étape 4 (301) : aucune image de départ, aucun texte du mot, le bouton 🔊 reste.
   await setLevel(page, 301);

@@ -15,6 +15,7 @@ import { tx } from './section-i18n.js';
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { consumeBoardMeta, observeRecordedTrial, sessionMeta, previewCelebration } from './choice-trial.js';
 
 export const INTERVENANTS = [
   { id: 'psy', get label() { return profile.psy ? `👩‍⚕️ ${profile.psy} (Psychologue)` : '👩‍⚕️ Psychologue / Thérapeute'; } },
@@ -33,6 +34,15 @@ export const PROMPTS = [
 
 // Contexte clinique courant (gardé dans le téléphone).
 export const clinic = { intervenant: 'parents', environment: 'home', reinforcer: null };
+
+// Lot R (L R-31) : interrupteur « journée difficile » (valable pour le jour en cours seulement).
+let hardDayDay = null;
+export const isHardDay = () => hardDayDay === dayKey();
+export function setHardDay(on) {
+  hardDayDay = on ? dayKey() : null;
+  return db.setSetting('hardDayDay', hardDayDay).then(() => hardDayDay).catch(() => hardDayDay);
+}
+// La lecture se fait dans loadContext(), avant tout essai.
 
 // Profil de l'enfant : pré-rempli depuis profil.js, modifiable dans Progrès ➜ Profil.
 export const profile = { name: PROFIL.name, age: PROFIL.age, father: PROFIL.father, mother: PROFIL.mother, sister: PROFIL.sister, city: PROFIL.city, psy: PROFIL.psy };
@@ -54,7 +64,8 @@ export const people = () => [
 ];
 
 export async function loadContext() {
-  const [savedClinic, savedProfile] = await db.getSettings(['clinic', 'profile']);
+  const [savedClinic, savedProfile, savedHardDay] = await db.getSettings(['clinic', 'profile', 'hardDayDay']);
+  if (savedHardDay) hardDayDay = savedHardDay;
   Object.assign(clinic, savedClinic || {});
   // v10.10 : plus aucun profil par défaut dans le code (ni prénom, ni ville).
   // Un téléphone déjà installé garde son profil dans IndexedDB ; un téléphone neuf reste
@@ -67,6 +78,9 @@ export const saveProfile = (values) => { Object.assign(profile, values); syncLot
 
 const listeners = new Set();
 export function onTrial(listener) { listeners.add(listener); return () => listeners.delete(listener); }
+// Lot R (L R-02) : la correction d'un essai est signalée pour recalculer le niveau une seule fois.
+const correctionListeners = new Set();
+export function onTrialCorrection(listener) { correctionListeners.add(listener); return () => correctionListeners.delete(listener); }
 
 // result : 'plus' (autonome) | 'prompt' (guidé) | 'minus' (non réussi) | 'log' (simple pointage)
 // Lot N1 : skipOutcome = true quand la cotation vient déjà d'un résultat de jeu mesuré
@@ -80,11 +94,34 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
     meta = { ...meta, aide: 'avec_aide', score: 0.5 };
   }
   const now = new Date();
+  const day = dayKey(now);
+  // Lot R (L R-01) : méta complètes de l'essai (cible, position, latence, aide, séance, jour difficile).
+  const bm = consumeBoardMeta(goalId) || {};
+  const sm = sessionMeta(goalId, day);
+  const hd = isHardDay();
+  const mergedMeta = {
+    ...meta,
+    engine: 'R1',
+    kind: meta.kind || bm.kind || 'target',
+    target: meta.target !== undefined ? meta.target : (bm.targetId || (typeof item === 'string' || typeof item === 'number' ? item : null)),
+    pos: bm.pos !== undefined ? bm.pos : (meta.pos !== undefined ? meta.pos : null),
+    boardSize: bm.n !== undefined ? bm.n : (meta.boardSize !== undefined ? meta.boardSize : null),
+    latencyMs: bm.latencyMs !== undefined ? (bm.continued ? null : bm.latencyMs) : (meta.latencyMs !== undefined ? meta.latencyMs : null),
+    wrongTaps: bm.wrongTaps !== undefined ? bm.wrongTaps : (meta.wrongTaps !== undefined ? meta.wrongTaps : 0),
+    helpDelayMs: bm.helpDelayMs !== undefined ? (bm.helpDelayMs < 0 ? null : bm.helpDelayMs) : (meta.helpDelayMs !== undefined ? meta.helpDelayMs : null),
+    helpType: bm.helpType || meta.helpType || null,
+    stage: bm.stage || meta.stage || null,
+    session: sm.session,
+    firstOfDay: sm.firstOfDay,
+  };
+  if (hd) mergedMeta.hardDay = true;
   const trial = {
-    id: uid('t'), goalId, ts: now.getTime(), day: dayKey(now), week: weekKey(now),
-    result, prompt, item, meta: { ...meta },
+    id: uid('t'), goalId, ts: now.getTime(), day, week: weekKey(now),
+    result, prompt, item, meta: mergedMeta,
     intervenant: clinic.intervenant, environment: clinic.environment, reinforcer: clinic.reinforcer,
   };
+  // État de la cible et célébration calculés tout de suite (avant l'attente de la base).
+  observeRecordedTrial(trial);
   await db.addTrial(trial);
   listeners.forEach((listener) => listener(trial));
   return trial;
@@ -172,6 +209,8 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
       meta: { ...(target.meta || {}), corrige: true, corrigeLe: Date.now() },
     };
     await db.addTrial(updated);
+    const correctionInfo = { trial: updated, previous: target };
+    correctionListeners.forEach((listener) => listener(correctionInfo));
     lastTrial = updated;
     correction.textContent = `Dernier essai corrigé : ${RESULT_LABEL[result]}.`;
     refresh();

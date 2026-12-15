@@ -18,6 +18,7 @@ import { hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
+import { effectiveChoices } from './level-engine.js';
 import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
 import { PAIRS } from './content.js';
@@ -25,8 +26,16 @@ import { LETTERS as PEI_LETTERS, VERBS } from './content.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
 import { pickCloseDistractors, modelMemory, confusableLetters, letterCasing, applyCase } from './lot-q.js';
+import { letterPoolForLevel, g1ModelDelayMs } from './lot-r-exercices.js';
+import { getTrialState } from './choice-trial.js';
+import { exTx } from './ex-i18n.js';
+import { getActiveLang } from './section-i18n.js';
 
-const params = (goalId) => levelParams(levelOf(goalId).currentLevel);
+const params = (goalId) => {
+  const l = levelOf(goalId).currentLevel;
+  const base = levelParams(l);
+  return { ...base, choices: effectiveChoices(l, base.choices) };
+};
 const pool = (goalId, filter) => conceptsForLevel(params(goalId).catalogShare, filter);
 // Nombre de choix demandé par le jeu : suit le niveau (2 à 8), sans minimum forcé à 4.
 // Le jeu fournit un candidat de marge (+1, plafonné à 8) pour que la règle des 8 essais puisse ajouter une image.
@@ -93,7 +102,7 @@ function b1() {
     } });
     chainCleanup(boardEl, memory);
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, 'Trouve le même :', btn('🔊', () => speak('Trouve le même'), 'ghost tiny')),
+      h('p', { class: 'ask' }, exTx('Trouve le même :', getActiveLang()), btn('🔊', () => speak(exTx('Trouve le même', getActiveLang())), 'ghost tiny')),
       modelEl,
       boardEl,
       after);
@@ -135,7 +144,7 @@ function b2(ctx) {
     buildPuzzle(area, source, p.pieces, () => {
       speak(`Bravo, le puzzle est fini ! ${concept.fr}`);
       const alone = h('input', { type: 'checkbox', checked: true });
-      result.replaceChildren(praise('Puzzle terminé !'),
+      result.replaceChildren(praise(exTx('Puzzle terminé !', getActiveLang())),
         h('label', { class: 'check' }, alone, ' Réalisé seule, sans aide physique'),
         btn('Enregistrer et puzzle suivant', async () => {
           const helped = !alone.checked || replayed;
@@ -183,7 +192,7 @@ function b3(ctx) {
   };
   draw();
   return h('div', { class: 'stack' },
-    h('p', { class: 'ask' }, 'Fais pareil avec tes vrais cubes sur la table.'), stage,
+    h('p', { class: 'ask' }, exTx('Fais pareil avec tes vrais cubes sur la table.', getActiveLang())), stage,
     btn('🔀 Nouveau modèle', draw, 'ghost'),
     ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, onRated: draw, autoHelp: () => replayed }));
 }
@@ -200,7 +209,7 @@ function pairsGame(goalId, spoken) {
     const poolPairs = PAIRS.filter((x) => { if (seenB.has(x.b.fr)) return false; seenB.add(x.b.fr); return true; });
     const others = pickCloseDistractors(poolPairs, { count: wantChoices(p) - 1, correct: pair, key: (x) => x.id, family: (x) => x.fam, stage: stageN, rand });
     const visual = (x) => () => conceptVisual(asConcept(x), { style: 'picto' });
-    const ask = spoken ? `Montre-moi ce qui va avec : ${pair.a.fr}` : 'Qu’est-ce qui va avec ?';
+    const ask = exTx(spoken ? `Montre-moi ce qui va avec : ${pair.a.fr}` : 'Qu’est-ce qui va avec ?', getActiveLang());
     // C.4 étape 4 et plus : consigne seulement entendue, aucun texte ni image de départ (L Q-13).
     const askMasked = spoken && stageN >= 4;
     if (spoken) setTimeout(() => speak(ask), 300);
@@ -277,14 +286,14 @@ function sortGame(goalId, groups) {
     prefetch(chosen.flatMap((g) => g.items));
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, 'Range chaque image dans la bonne boîte.'),
+      h('p', { class: 'ask' }, exTx('Range chaque image dans la bonne boîte.', getActiveLang())),
       sorter({
         bins: chosen.map((g) => ({ id: g.id, emoji: g.items[0].emoji, fr: g.label })), items,
         onPlace: (correct, item) => {
           if (!correct) { tries.set(item.fr, true); return; }
           rateFromOutcome(goalId, outcomeFromErrors(tries.get(item.fr) ? 1 : 0), { item: item.bin, meta: { object: item.fr, level: p.level, stage: stageN, game: 'tri' } });
         },
-        onDone: () => { speak('Bravo, tout est rangé !'); after.replaceChildren(praise('Tout est rangé !'), autoNext(next, { delay: 2500 })); },
+        onDone: () => { speak(exTx('Bravo, tout est rangé !', getActiveLang())); after.replaceChildren(praise(exTx('Tout est rangé !', getActiveLang())), autoNext(next, { delay: 2500 })); },
       }),
       after);
   });
@@ -335,6 +344,7 @@ function c2() {
     const others = kind === 'notEat'
       ? rSample(rand, wrong, wantChoices(p) - 1)
       : pickCloseDistractors(wrong, { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: closeFamily, stage: stageN, rand });
+    ask = exTx(ask, getActiveLang());
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
@@ -358,7 +368,7 @@ function c3() {
     const gridSize = p.gridSize;
     const objects = rSample(rand, pool('C.3', (c) => c.cat !== 'lieux' && c.cat !== 'formes'), gridSize);
     const targets = rSample(rand, objects, steps);
-    const ask = `Touche d'abord l'image « ${targets[0].fr} », ${targets.slice(1).map((t) => `puis « ${t.fr} »`).join(', ')}`;
+    const ask = exTx(`Touche d'abord l'image « ${targets[0].fr} », ${targets.slice(1).map((t) => `puis « ${t.fr} »`).join(', ')}`, getActiveLang());
     const order = [];
     const after = h('div', { class: 'stack' });
     setTimeout(() => speak(ask), 300);
@@ -370,8 +380,8 @@ function c3() {
       if (order.length < targets.length) return;
       const ok = targets.every((t, i) => order[i] === t.id);
       rateFromOutcome('C.3', outcomeFromErrors(ok ? 0 : 1), { item: targets.map((t) => t.id).join('>'), meta: { mode: 'ecran', steps: targets.length, level: p.level, stage: stageN } });
-      if (ok) speak('Bravo !');
-      after.replaceChildren(ok ? praise('Dans le bon ordre !') : h('p', { class: 'note' }, 'On réessaie ensemble.'), ok ? nextBtn(next) : retryBtn(next));
+      if (ok) speak(exTx('Bravo !', getActiveLang()));
+      after.replaceChildren(ok ? praise(exTx('Dans le bon ordre !', getActiveLang())) : h('p', { class: 'note' }, exTx('On réessaie ensemble.', getActiveLang())), ok ? nextBtn(next) : retryBtn(next));
     } }, conceptVisual(o, { style: 'picto' }))));
     // Étape 5 et plus (L Q-16) : plus de consigne écrite ; l'enfant entend seulement la consigne.
     const askLine = h('p', { class: 'ask' }, stageN >= 5 ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny'));
@@ -420,7 +430,15 @@ function g1() {
     const expected = expectedFor(p, item, rand);
     progress.textContent = `Image ${index + 1}/${G1_ROUND}`;
     const visual = item.verb ? h('span', { class: 'emoji' }, item.emoji) : conceptVisual(item, { style: 'best' });
-    stage.replaceChildren(h('div', { class: 'big-card' }, visual), glass.element,
+    const bigCard = h('div', { class: 'big-card' }, visual);
+    // Lot R (L R-26) : modèle immédiat aux présentations 1-2, puis 2 s, 4 s, puis sablier 5 s ; aucun chrono bloquant.
+    const g1Presentations = (getTrialState('G.1').targets[item.id] || {}).presentations || 0;
+    const revealDelay = g1ModelDelayMs(g1Presentations);
+    if (revealDelay > 0) {
+      bigCard.classList.add('g1-wait');
+      setTimeout(() => { bigCard.classList.remove('g1-wait'); }, revealDelay);
+    }
+    stage.replaceChildren(bigCard, glass.element,
       h('details', {}, h('summary', {}, expected.label), h('p', { class: 'adult-text' }, expected.text)),
       ratingPanel('G.1', { item: item.id, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: () => { index += 1; draw(); } }));
     glass.run();
@@ -440,18 +458,27 @@ function q1() {
     const p = params('Q.1');
     const stageN = p.stage;
     const rand = nextTrialRandom('Q.1');
-    const letters = p.level <= 100 ? PEI_LETTERS : ALPHABET;
+    // Lot R (L R-25) : ordre fixe (a, m, s, i, r, puis o, l, u, f, n, v, puis b, p, d, t...), avec révision.
+    const fixedPool = letterPoolForLevel(p.level).map((l) => l.toUpperCase());
+    const letters = fixedPool;
     const initial = p.level > 300 && rand() < 0.5;
     const concept = initial ? rPick(rand, pool('Q.1', (c) => ALPHABET.includes(c.letter) && !c.fr.includes(' '))) : null;
-    const letter = concept ? concept.letter : rPick(rand, letters);
+    const q1State = getTrialState('Q.1');
+    // Ordre fixe (L R-25) : on repart de « a » au début de chaque étape, puis chaque niveau de
+    // l'étape décale la lettre de départ pour travailler tout le vivier ; les essais avancent ensuite
+    // d'une lettre à chaque fois.
+    const stageStarts = [1, 1, 51, 151, 301, 501, 751];
+    const stageOffset = Math.max(0, Math.round(Number(p.level) || 1) - (stageStarts[stageN] || 1));
+    const letter = concept ? concept.letter : letters[((q1State.trialCount || 0) + stageOffset) % letters.length];
     const casing = letterCasing(stageN, rand);
     const basePool = letters.includes(letter) ? letters : ALPHABET;
     const count = wantChoices(p) - 1;
     const others = stageN >= 3
       ? pickCloseDistractors(basePool, { count, correct: letter, key: (l) => l, family: letterFamily, stage: stageN, rand })
       : rSample(rand, basePool.filter((l) => l !== letter), count);
+    if (!others.length && basePool.length > 1) others.push(...rSample(rand, basePool.filter((l) => l !== letter), 1));
     // La consigne suit la casse du modèle affiché (L Q-18).
-    const ask = concept ? `Par quelle lettre commence « ${concept.fr} » ?` : `Montre le ${applyCase(letter, casing.model)}`;
+    const ask = exTx(concept ? `Par quelle lettre commence « ${concept.fr} » ?` : `Montre le ${applyCase(letter, casing.model)}`, getActiveLang());
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
@@ -481,9 +508,9 @@ function r1() {
       : [];
     const other = otherPool.length ? rPick(rand, otherPool) : null;
     // Étape 4 et plus : on ne compte qu'une seule sorte d'objet (L Q-19).
-    const ask = withOthers && other
+    const ask = exTx(withOthers && other
       ? `Compte seulement les ${frPlural(thing.fr).toLowerCase()}`
-      : `Compte les ${frPlural(thing.fr).toLowerCase()}`;
+      : `Compte les ${frPlural(thing.fr).toLowerCase()}`, getActiveLang());
     let counted = 0;
     const after = h('div', { class: 'stack' });
     const makeToken = (isOther) => {
@@ -531,17 +558,17 @@ function r2() {
       const start = rInt(rand, 2, Math.max(2, max));
       remove = rInt(rand, 1, start - 1);
       total = start - remove;
-      ask = 'Il en reste combien ?';
+      ask = exTx('Il en reste combien ?', getActiveLang());
       visual = group(start, remove);
     } else if (addition) {
       const a = rInt(rand, 1, Math.max(1, Math.floor(max / 2)));
       const b = rInt(rand, 1, Math.max(1, max - a));
       total = a + b;
-      ask = 'Combien en tout ?';
+      ask = exTx('Combien en tout ?', getActiveLang());
       visual = h('div', { class: 'addition' }, group(a), h('span', { class: 'op' }, '+'), group(b));
     } else {
       total = rInt(rand, 1, max);
-      ask = 'Combien ?';
+      ask = exTx('Combien ?', getActiveLang());
       visual = group(total);
     }
     // R.2 : 5 nombres proches au plus (total - 2, - 1, + 1, + 2, + 3), donc 6 images au plus.

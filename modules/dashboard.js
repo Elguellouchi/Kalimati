@@ -38,6 +38,7 @@ import { followupShareBox } from './followup.js';
 import { getTimerShowNumbers, setTimerShowNumbers, TIMER_SETTING_KEY } from './timer.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { openAboutMeEditor } from './about-me.js';
+import { goalReportsBox, lotRSettingsBox } from './goal-report.js';
 import { lotLText } from './lot-l-i18n.js';
 import { updateBox } from './app-update.js';
 import { kidShortcutsSettingsBox } from './kid-requests.js'; // Lot L (L1.2) : les trois raccourcis de l'enfant
@@ -101,8 +102,9 @@ const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 async function exportCsv(lang = 'fr') {
   const trials = (await db.getAllTrials()).sort((a, b) => a.ts - b.ts);
-  const header = ['date', 'heure', 'objectif', 'parcours', 'resultat', 'guidance', 'item', 'intervenant', 'lieu', 'renforcateur', 'details'];
-  const rows = trials.map((t) => [t.day, formatTime(t.ts, lang), t.goalId, PHASE.get(t.goalId) || '', t.result, t.prompt, t.item, t.intervenant, t.environment, t.reinforcer, JSON.stringify(t.meta || {})].map(csvCell).join(';'));
+  // Lot R (L R-01) : colonnes séparées pour la cible, la position, la latence, les erreurs, l'aide, la séance et le moteur.
+  const header = ['date', 'heure', 'objectif', 'parcours', 'resultat', 'guidance', 'item', 'intervenant', 'lieu', 'renforcateur', 'cible', 'position', 'latence_ms', 'erreurs', 'aide_type', 'aide_delai_ms', 'seance', 'jour_difficile', 'moteur', 'details'];
+  const rows = trials.map((t) => { const m = t.meta || {}; return [t.day, formatTime(t.ts, lang), t.goalId, PHASE.get(t.goalId) || '', t.result, t.prompt, t.item, t.intervenant, t.environment, t.reinforcer, m.target ?? '', m.pos ?? '', m.latencyMs ?? '', m.wrongTaps ?? '', m.helpType ?? '', m.helpDelayMs ?? '', m.session ?? '', m.hardDay ? 'oui' : '', m.engine ?? '', JSON.stringify(m)]; }).map((r) => r.map(csvCell).join(';'));
   const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
   const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-essais-${dayKey()}.csv` });
   link.click();
@@ -665,6 +667,7 @@ export function dashboardScreen(nav) {
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
       evaluated && safePart('Filtres des objectifs', () => goalFilters(results, lang)),
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
+      safePart('Progrès par objectif', () => goalReportsBox(all)),
       evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Trimestre en cours · essais du jour'))),
       evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang, 'Depuis le début du suivi · niveau actuel')),
       // v10.6 (F18) : impression locale du bilan pour l'orthophoniste.
@@ -760,6 +763,7 @@ export function dashboardScreen(nav) {
       safePart('Raccourcis enfant', () => kidShortcutsSettingsBox(nav)),
       safePart('Enfants', () => childrenBox()),
       safePart('Profil', () => profileForm()),
+      safePart('Exercices (séance et changements)', () => lotRSettingsBox()),
       safePart('Mise à jour', () => updateBox()),
       safePart('À propos', () => aboutBox()),
     ];
