@@ -4,7 +4,7 @@
 // 3. Aucune couleur rouge dans les nouveaux CSS, et toutes les couleurs sont dans la palette expliquée.
 // 4. La fiche « Sur moi » reste exclue du cloud, de l'OBF, du lien de partage et du QR.
 // 5. La promesse de confidentialité du premier lancement est exacte (FR, darija, arabe).
-// 6. La version de l'application suit la version courante (10.86).
+// 6. La version de l'application suit la version courante (10.87).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,6 +94,6 @@ assert.match(onboarding, /Commencer maintenant/, 'le bouton unique doit dire « 
 
 // ---------- 6. Version ----------
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '10.86', 'package.json doit être en version 10.86');
+assert.equal(pkg.version, '10.87', 'package.json doit être en version 10.87');
 
-console.log('✅ Lot L : fichiers, 11 langues, zéro rouge, palette, vie privée « Sur moi », promesse exacte et version 10.86 vérifiés.');
+console.log('✅ Lot L : fichiers, 11 langues, zéro rouge, palette, vie privée « Sur moi », promesse exacte et version 10.87 vérifiés.');
