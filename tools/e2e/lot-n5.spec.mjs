@@ -120,7 +120,8 @@ const OFFLINE_REMINDER = 'La copie sur le serveur reste. Effacez-la depuis Synch
 // que la copie serveur part avant l'oubli local.
 async function fakeRelayServer(page) {
   const calls = [];
-  const state = { keyAtCall: null };
+  // Sentinelle : distingue « clé pas encore lue » de « clé déjà effacée » (chaîne vide).
+  const state = { keyAtCall: 'pas-encore-lu' };
   // On filtre sur l'URL complète : WebKit ne fait pas correspondre les motifs `**/`
   // de façon fiable. Tout le reste passe normalement (fallback).
   await page.context().route('**/*', async (route) => {
@@ -140,11 +141,13 @@ async function fakeRelayServer(page) {
       await route.fulfill({ status: 204, headers: cors });
       return;
     }
-    calls.push({ url: request.url(), body: request.postDataJSON() });
+    // Lire la clé d'abord, puis seulement compter l'appel : sinon le test peut lire
+    // la valeur de départ avant que la lecture WebKit soit finie.
     state.keyAtCall = await page.evaluate(async () => {
       const db = await import(new URL('db.js', location.href).href);
       return db.getSetting('familyAesKey');
     });
+    calls.push({ url: request.url(), body: request.postDataJSON() });
     await route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: 'true' });
   });
   return { calls, state };
