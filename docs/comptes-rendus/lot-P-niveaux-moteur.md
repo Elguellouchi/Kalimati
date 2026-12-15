@@ -83,6 +83,18 @@ Running 8 tests using 1 worker
   8 passed (45.9s)
 ```
 
+- Suite E2E complète, lancée sur les 4 profils Playwright l'un après l'autre (`npx playwright test --project=...`) : aucun échec, aucune correction de code ou de test nécessaire. Aucun `test.skip` n'a été ajouté ni modifié ; les tests ignorés le sont par les conditions déjà présentes dans la suite existante.
+
+| Profil | Réussis | Ignorés | Échecs | Durée | Code de sortie |
+|---|---:|---:|---:|---:|---:|
+| `iphone-13-webkit` | 141 | 27 | 0 | 15,9 min | 0 |
+| `pixel-5-chromium` | 157 | 12 | 0 | 9,7 min | 0 |
+| `chromium-sans-caches` | 150 | 21 | 0 | 8,6 min | 0 |
+| `iphone-13-safari-reel` | 153 | 15 | 0 | 17,7 min | 0 |
+| **Total** | **601** | **75** | **0** | | |
+
+Les deux tests du Lot P ont réussi sur chacun des 4 profils. `npm test` relancé après la suite E2E : code de sortie 0, `Rouges non autorisés : 0`.
+
 ## Vérifié sur quels appareils
 
 - Ordinateur de développement Windows : tous les tests Node (`npm test`).
