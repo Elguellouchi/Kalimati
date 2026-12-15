@@ -18,7 +18,7 @@ import { nour } from './nour.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
 // v10.9 (lot A) : jeux = cartes non masquées seulement ; minuteurs d'aide coupés en quittant l'écran.
-import { setPlayableCards, playableCards, setActiveGameId, stopAllChoiceTimers } from './widgets.js';
+import { setPlayableCards, playableCards, setActiveGameId, stopAllChoiceTimers, setLevelChoiceProvider, getFixedChoiceCount } from './widgets.js';
 import { emotionStudio, photoGallery } from './ex-emotions.js';
 import { EXERCISES as A } from './ex-coop.js';
 import { EXERCISES as B } from './ex-visual.js';
@@ -30,7 +30,7 @@ import { EXERCISES as QRT } from './ex-academic.js';
 import { EXERCISES as S } from './ex-writing.js';
 import { EXERCISES as UZ, mealTitle } from './ex-autonomy.js';
 import { ONLINE_EXERCISES as ONLINE_BASE } from './ex-online.js';
-import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL } from './levels.js';
+import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL, levelParams, followsLevel } from './levels.js';
 import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
 import { ateliersScreen } from './ateliers-n3.js';
@@ -43,6 +43,15 @@ import { feelingsChoices } from './feelings.js';
 import { aboutMeOpenButton } from './about-me.js';
 import { LOT_L_TEXT } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+// v10.86 (Lot P) : le niveau pilote le nombre d'images des jeux qui le suivent.
+// Les objectifs hors liste retournent null : le mode enfant ne change pas pour eux.
+setLevelChoiceProvider((goalId) => {
+  const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+  if (!followsLevel(goalId, online)) return null;
+  const level = levelOf(goalId).currentLevel;
+  return { level, choices: levelParams(level).choices };
+});
 
 // === Lot I (exigence I5) : textes des écrans enfant ===
 // Le français suit la maquette « après ». L'anglais et l'arabe sont fournis.
@@ -300,12 +309,14 @@ export function createNavigator(app) {
         h('span', { class: 'kid-level-count' }, `${done}/${TRIALS_PER_LEVEL}`)];
     };
     const levelLine = h('div', { class: 'kid-level' }, paintLevel());
-    const bar = kid ? null : levelHeader(goalId, remount);
-    // Montée de niveau automatique : seuls les exercices qui dépendent du niveau sont relancés (un minuteur en cours n'est jamais coupé).
+    const bar = kid ? null : levelHeader(goalId, remount, { fixedChoices: getFixedChoiceCount() });
+    // Montée de niveau automatique : tout jeu qui suit le niveau repart avec les nouveaux paramètres.
+    // Le retour à un niveau précédent reste silencieux : la barre adulte et la ligne enfant se mettent à jour seules.
     const offLevel = onLevelChange((id, state, reason) => {
       if (id !== goalId) return;
       if (kid) levelLine.replaceChildren(...paintLevel());
-      if (reason === 'levelup' && navigator.onLine && ONLINE_EXERCISES[goalId]) remount();
+      const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+      if (reason === 'levelup' && followsLevel(goalId, online)) remount();
     });
     cleanups.push(() => { unmount(); if (bar) bar.cleanup(); offLevel(); });
     const title = goalTitle(goal, app.state.lang);

@@ -1,7 +1,7 @@
 // widgets.js — Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, speech.js, media.js, drag.js, nour.js, visuals.js, rewards-kids.js…
-// API exportée : setActiveGameId, getActiveGameId, stopAllChoiceTimers, setCalmMode, isCalmMode, setHintDelaySec, getHintDelaySec, normalizeTrialScore, computeHintDelayMs, setPlayableCards…
+// API exportée : setActiveGameId, getActiveGameId, stopAllChoiceTimers, setCalmMode, isCalmMode, setHintDelaySec, getHintDelaySec, normalizeTrialScore, computeHintDelayMs, setPlayableCards, setLevelChoiceProvider…
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : couvert par les e2e généraux.
@@ -18,19 +18,24 @@ import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import {
+  MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
+  normalizeTrialScore, computeAdaptiveChoiceCount as computeAdaptiveChoiceCountPure,
+} from './choice-level.js';
 
-// === v10.9 (lot A) : réglages et moteurs (aide avant l'erreur, cartes masquées, mode calme, 2 à 4 choix, démo muette) ===
+// === v10.9 (lot A) : réglages et moteurs (aide avant l'erreur, cartes masquées, mode calme, démo muette) ===
+// === Lot P (v10.86) : le nombre d'images suit le niveau (L P-02), de 2 à 8 choix ===
+export {
+  MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
+  normalizeTrialScore,
+} from './choice-level.js';
 export const HINT_DELAY_OPTIONS = [3, 5, 8, 0]; // 0 = « pas d'aide »
 export const DEFAULT_HINT_DELAY_SEC = 5;
 export const DEMO_DURATION_MS = 2500;
-export const MIN_CHOICES = 2;
-export const MAX_CHOICES = 4;
-export const ADAPT_WINDOW_SIZE = 8;
-export const ADAPT_UP_THRESHOLD = 0.80;
-export const ADAPT_DOWN_THRESHOLD = 0.65;
 
 let hintDelaySecState = DEFAULT_HINT_DELAY_SEC;
-let fixedChoiceCountState = 'auto'; // 'auto' | 2 | 3 | 4
+let fixedChoiceCountState = 'auto'; // 'auto' | 2 | 3 | 4 (réglage fixe « Toujours N », prioritaire sur le niveau)
+let levelChoiceProvider = null; // fournisseur branché par spaces.js : (gameId) => { level, choices } | null
 let calmModeState = false;
 let activeGameId = 'default';
 let catalogCardsState = [];
@@ -103,27 +108,6 @@ export function getHintDelaySec() {
   return hintDelaySecState;
 }
 
-export function normalizeTrialScore(entry) {
-  if (typeof entry === 'number') {
-    if (entry >= 1) return 1;
-    if (entry > 0) return 0.5;
-    return 0;
-  }
-  if (typeof entry === 'boolean') return entry ? 1 : 0;
-  if (typeof entry === 'string') {
-    if (entry === 'plus' || entry === 'premier_coup' || entry === 'autonomous') return 1;
-    if (entry === 'avec_aide' || entry === 'helped' || entry === 'prompt') return 0.5;
-    return 0;
-  }
-  if (entry && typeof entry === 'object') {
-    if (typeof entry.score === 'number') return normalizeTrialScore(entry.score);
-    if (entry.erred) return 0;
-    if (entry.helped || entry.status === 'avec_aide' || entry.result === 'prompt') return 0.5;
-    if (entry.firstTry || entry.result === 'plus') return 1;
-  }
-  return 0;
-}
-
 // Calcule le délai d'aide en millisecondes (0 si « pas d'aide »).
 // Estompage progressif : chaque paire de réussites autonomes récentes ajoute +1 s (jusqu'à +4 s).
 export function computeHintDelayMs({ baseSec = hintDelaySecState, recentScores = [], streak = 0 } = {}) {
@@ -186,7 +170,32 @@ export function filterPlayableChoices(choices = []) {
   return list.filter((c) => !isChoiceHidden(c));
 }
 
-// ---------- Pépite 27 : Adaptation 2..4 choix sur les 8 derniers essais ----------
+// ---------- Pépite 27 : Adaptation 2..8 choix sur les 8 derniers essais, guidée par le niveau (Lot P) ----------
+// Branche le fournisseur de contexte niveau (appelé avec l'id du jeu en texte). Sans fournisseur, rien ne change.
+export function setLevelChoiceProvider(provider) {
+  levelChoiceProvider = typeof provider === 'function' ? provider : null;
+  return levelChoiceProvider;
+}
+
+// Contexte niveau d'un jeu : { level, choices } borné 2..8, ou null si le jeu ne suit pas le niveau.
+function currentLevelContext(gameId) {
+  if (typeof levelChoiceProvider !== 'function') return null;
+  try {
+    const c = levelChoiceProvider(String(gameId || activeGameId || 'default'));
+    if (!c || typeof c !== 'object') return null;
+    const level = Number(c.level);
+    const choices = Number(c.choices);
+    if (!Number.isFinite(level) || !Number.isFinite(choices)) return null;
+    return {
+      level,
+      choices: Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(choices))),
+    };
+  } catch {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_contexte_niveau_jeu', { module: 'modules/widgets.js', sev: 'warn' });
+    return null;
+  }
+}
+
 export function setFixedChoiceCount(mode, { persist = false } = {}) {
   if (mode === 'auto' || mode === null || mode === undefined || mode === '' || mode === 0 || mode === '0') {
     fixedChoiceCountState = 'auto';
@@ -204,53 +213,41 @@ export function getFixedChoiceCount() {
   return fixedChoiceCountState;
 }
 
-export function computeAdaptiveChoiceCount({
-  recentScores = [],
-  currentChoices = 2,
-  fixedChoices = fixedChoiceCountState,
-  availableCount = MAX_CHOICES,
-} = {}) {
-  const clampCount = (n) => Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(Number(n) || MIN_CHOICES)));
-  const capByAvailable = (n) => {
-    if (Number.isFinite(availableCount) && availableCount >= 0) {
-      return Math.min(n, Math.max(1, availableCount));
-    }
-    return n;
-  };
-
-  if (fixedChoices !== 'auto' && fixedChoices !== null && fixedChoices !== undefined && [2, 3, 4].includes(Number(fixedChoices))) {
-    return capByAvailable(clampCount(fixedChoices));
-  }
-
-  let next = clampCount(currentChoices);
-  const windowScores = Array.isArray(recentScores)
-    ? recentScores.slice(-ADAPT_WINDOW_SIZE).map(normalizeTrialScore)
-    : [];
-
-  if (windowScores.length >= ADAPT_WINDOW_SIZE) {
-    const avg = windowScores.reduce((sum, s) => sum + s, 0) / windowScores.length;
-    if (avg > ADAPT_UP_THRESHOLD) {
-      next = clampCount(next + 1);
-    } else if (avg < ADAPT_DOWN_THRESHOLD) {
-      next = clampCount(next - 1);
-    }
-  }
-
-  return capByAvailable(next);
+// Enveloppe locale : sans « fixedChoices » fourni, on lit le réglage courant du parent.
+export function computeAdaptiveChoiceCount(options = {}) {
+  return computeAdaptiveChoiceCountPure({ fixedChoices: fixedChoiceCountState, ...options });
 }
 
-function ensureGameStat(gameId, initialChoices = 2) {
-  const key = String(gameId || activeGameId || 'default');
+// Crée ou met à jour la stat du jeu. Au changement de niveau, le nombre de choix repart du niveau
+// et la fenêtre des 8 essais repart à zéro ; l'historique des scores et la série d'aide sont gardés.
+function ensureGameStatWithContext(key, initialChoices, ctx) {
+  const clampStart = (n) => Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(Number(n) || 2)));
+  const start = ctx ? ctx.choices : clampStart(initialChoices);
   if (!gameStatsState[key]) {
-    const start = Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(Number(initialChoices) || 2)));
     gameStatsState[key] = {
       currentChoices: start,
       scores: [],
       windowScores: [],
       streak: 0,
+      level: ctx ? ctx.level : null,
+      baseChoices: start,
     };
+  } else if (ctx && gameStatsState[key].level !== ctx.level) {
+    const stat = gameStatsState[key];
+    stat.level = ctx.level;
+    stat.baseChoices = ctx.choices;
+    stat.currentChoices = ctx.choices;
+    stat.windowScores = [];
+    if (!Array.isArray(stat.scores)) stat.scores = [];
+    if (!Number.isFinite(stat.streak)) stat.streak = 0;
   }
   return gameStatsState[key];
+}
+
+function ensureGameStat(gameId, initialChoices = 2) {
+  const key = String(gameId || activeGameId || 'default');
+  const ctx = currentLevelContext(key);
+  return ensureGameStatWithContext(key, initialChoices, ctx);
 }
 
 export function setGameChoiceCount(gameId, count) {
@@ -262,7 +259,8 @@ export function setGameChoiceCount(gameId, count) {
 
 export function recordGameTrialScore(gameId, outcome, { initialChoices = 2, persist = true } = {}) {
   const key = String(gameId || activeGameId || 'default');
-  const stat = ensureGameStat(key, initialChoices);
+  const ctx = currentLevelContext(key);
+  const stat = ensureGameStatWithContext(key, initialChoices, ctx);
   const score = normalizeTrialScore(outcome);
   stat.scores.push(score);
   if (stat.scores.length > 24) stat.scores = stat.scores.slice(-24);
@@ -273,8 +271,9 @@ export function recordGameTrialScore(gameId, outcome, { initialChoices = 2, pers
     stat.currentChoices = computeAdaptiveChoiceCount({
       recentScores: stat.windowScores.slice(-ADAPT_WINDOW_SIZE),
       currentChoices: stat.currentChoices,
-      fixedChoices: 'auto',
+      fixedChoices: fixedChoiceCountState,
       availableCount: MAX_CHOICES,
+      levelChoices: ctx ? ctx.choices : null,
     });
     stat.windowScores = [];
   }
@@ -293,12 +292,14 @@ export function recordGameTrialScore(gameId, outcome, { initialChoices = 2, pers
 
 export function getGameChoiceCount(gameId, { availableCount = MAX_CHOICES, fallbackChoices = 2 } = {}) {
   const key = String(gameId || activeGameId || 'default');
-  const stat = ensureGameStat(key, fallbackChoices);
+  const ctx = currentLevelContext(key);
+  const stat = ensureGameStatWithContext(key, fallbackChoices, ctx);
   return computeAdaptiveChoiceCount({
     recentScores: stat.windowScores,
     currentChoices: stat.currentChoices,
     fixedChoices: fixedChoiceCountState,
     availableCount,
+    levelChoices: ctx ? ctx.choices : null,
   });
 }
 
@@ -442,7 +443,8 @@ export const bigCard = (emoji, label, cls = '', vkey = null) => h('div', { class
 // Choix avec apprentissage sans erreur : position mélangée, et si erreur les distracteurs s'estompent (opacité 0,25).
 // onAnswer(firstTry, choice, outcome) est appelé une fois la bonne réponse touchée.
 // v10.9 (lot A) : aide douce AVANT l'erreur (3/5/8 s), démo muette 2,5 s au 1er lancement d'un jeu,
-// cartes masquées exclues, nombre de choix adapté (2 à 4) sur les 8 derniers essais.
+// cartes masquées exclues, nombre de choix adapté (2 à 8) sur les 8 derniers essais.
+// Lot P (v10.86) : le nombre d'images suit le niveau (L P-02), borné à ±1 par la règle des 8 essais.
 // assessment : true pour les cotations d'adulte (atelier ortho) : ni aide automatique, ni démo, ni adaptation.
 export function choiceBoard({
   choices,
@@ -462,18 +464,17 @@ export function choiceBoard({
 
   const raw = Array.isArray(choices) ? choices.filter(Boolean) : [];
   const gId = String(gameId || activeGameId || 'default');
-  // Point de départ = le nombre d'images que le jeu propose (2 à 4) ; ensuite la règle des 8 essais ajuste de ±1.
-  const fallbackN = Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, raw.length || MIN_CHOICES));
-  const stat = ensureGameStat(gId, fallbackN);
-  // Plus de 4 choix = c'est le palier du jeu qui le demande : on le respecte (on retire seulement les cartes masquées).
-  const keepAll = assessment || raw.length > MAX_CHOICES;
+  const ctx = currentLevelContext(gId);
+  // Point de départ = le nombre d'images du niveau quand le jeu le suit, sinon le nombre proposé (2 à 8).
+  const fallbackN = ctx ? ctx.choices : Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, raw.length || MIN_CHOICES));
+  const stat = ensureGameStatWithContext(gId, fallbackN, ctx);
   const selectedChoices = preparePlayableChoices(raw, {
-    targetCount: keepAll ? Math.max(1, raw.length) : null,
+    targetCount: assessment ? Math.max(1, raw.length) : null,
     gameId: gId,
     fallbackChoices: fallbackN,
   });
   // v10.74 (lot design D) : sur un téléphone étroit, jamais plus de deux choix par ligne.
-  // Les quatre réponses tiennent ainsi en 2 × 2 avec des cibles de 96 px.
+  // Les réponses tiennent ainsi en colonnes de deux avec des cibles de 96 px.
   const narrow = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     && window.matchMedia('(max-width: 430px)').matches;
   const maxCols = narrow ? 2 : 4;
