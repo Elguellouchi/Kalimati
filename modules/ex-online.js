@@ -25,9 +25,10 @@ import { fetchWithTimeout } from './net-fetch.js';
 
 const params = (goalId) => levelParams(levelOf(goalId).currentLevel);
 const pool = (goalId, filter) => conceptsForLevel(params(goalId).catalogShare, filter);
-// === [DEBUT MODIF v10.9-lot-A : Pépite 27 — Fournir 4 candidats à choiceBoard pour l’adaptation 2..4] ===
-const cap = (n, max) => Math.max(4, Math.min(max, n));
-// === [FIN MODIF v10.9-lot-A] ===
+// Nombre de choix demandé par le jeu : suit le niveau (2 à 8), sans minimum forcé à 4.
+// Le jeu fournit un candidat de marge (+1, plafonné à 8) pour que la règle des 8 essais puisse ajouter une image.
+const cap = (n, max) => Math.max(2, Math.min(max, n));
+const wantChoices = (p) => cap(p.choices + 1, 8);
 // v10.45 : « Compte les voitures » (et non « les voiture »). Pluriel français simple ; dans « pomme de terre », seul le 1er mot change.
 const IRREGULAR_PLURAL = { oeil: 'yeux', œil: 'yeux', bal: 'bals', pneu: 'pneus', bleu: 'bleus', chou: 'choux', genou: 'genoux', bijou: 'bijoux', caillou: 'cailloux', hibou: 'hiboux', jouet: 'jouets' };
 export function frPlural(word = '') {
@@ -61,7 +62,7 @@ function b1() {
     const answerVariant = mode === 'dessin' ? rInt(rand, 1, 5) : 0;
     const close = items.filter((c) => c.cat === target.cat && c.id !== target.id);
     const far = items.filter((c) => c.cat !== target.cat);
-    const candN = Math.max(4, p.choices) - 1;
+    const candN = wantChoices(p) - 1; // images du niveau + 1 image de marge
     const others = rSample(rand, p.closeDistractors && close.length >= candN ? close : far, candN);
     prefetch([target, ...others]);
     const choice = (c, correct) => ({ correct, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant }) });
@@ -69,7 +70,7 @@ function b1() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, 'Trouve le même :', btn('🔊', () => speak('Trouve le même'), 'ghost tiny')),
       h('div', { class: 'big-card model-card' }, conceptVisual(target, { style: modelStyle })),
-      choiceBoard({ choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, p.choices), praise: target.fr, onAnswer: (first, choice, outcome) => {
+      choiceBoard({ choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choice, outcome) => {
         rateFromOutcome('B.1', outcome, { item: target.id, meta: { mode, level: p.level } });
         after.replaceChildren(nextBtn(next));
       } }),
@@ -136,14 +137,14 @@ function b3() {
     ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, onRated: draw }));
 }
 
-// ---------- B.4 / C.4 : 80 paires logiques, de 2 à 6 choix ----------
+// ---------- B.4 / C.4 : 80 paires logiques, de 2 à 8 choix ----------
 function pairsGame(goalId, spoken) {
   return () => trialLoop((next) => {
     const p = params(goalId);
     const rand = nextTrialRandom(goalId);
     const reachable = PAIRS.slice(0, Math.max(12, Math.round(PAIRS.length * p.catalogShare)));
     const pair = rPick(rand, reachable);
-    const others = rSample(rand, PAIRS.filter((x) => x.id !== pair.id && x.b.fr !== pair.b.fr), cap(p.choices, 6) - 1);
+    const others = rSample(rand, PAIRS.filter((x) => x.id !== pair.id && x.b.fr !== pair.b.fr), wantChoices(p) - 1);
     const visual = (x) => () => conceptVisual(asConcept(x), { style: 'picto' });
     const ask = spoken ? `Montre-moi ce qui va avec : ${pair.a.fr}` : 'Qu’est-ce qui va avec ?';
     if (spoken) setTimeout(() => speak(ask), 300);
@@ -152,7 +153,7 @@ function pairsGame(goalId, spoken) {
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
       h('div', { class: 'big-card model-card' }, conceptVisual(asConcept(pair.a), { style: 'best' }), h('span', { class: 'label' }, pair.a.fr)),
       choiceBoard({ choices: [{ correct: true, label: pair.b.fr, render: visual(pair.b) }, ...others.map((o) => ({ correct: false, label: o.b.fr, render: visual(o.b) }))],
-        cols: Math.min(3, cap(p.choices, 6)), praise: pair.b.fr, onAnswer: (first, choice, outcome) => {
+        cols: Math.min(4, others.length + 1), praise: pair.b.fr, onAnswer: (first, choice, outcome) => {
           rateFromOutcome(goalId, outcome, { item: pair.id, meta: { level: p.level } });
           after.replaceChildren(nextBtn(next));
         } }),
@@ -201,17 +202,18 @@ function c2() {
       if (kind === 'color' && t.color) { target = t; test = (c) => c.color === t.color; ask = `Montre-moi quelque chose de couleur ${t.color}`; }
       if (kind === 'catColor' && t.color) { target = t; test = (c) => c.cat === t.cat && c.color === t.color; ask = `Montre-moi ${t.catLabel} de couleur ${t.color}`; }
     }
+    if (!test) { target = rPick(rand, items); test = (c) => c.cat === target.cat; ask = `Montre-moi ${target.catLabel}`; }
     // Distracteurs : aux niveaux avancés, certains partagent un des deux critères (plus difficile).
     const wrong = items.filter((c) => !test(c));
     const near = wrong.filter((c) => c.cat === target.cat || c.color === target.color);
     const others = rShuffle(rand, [...rSample(rand, near, p.criteria > 1 ? 2 : 0), ...rSample(rand, wrong, 8)])
-      .filter((c, i, a) => a.indexOf(c) === i).slice(0, cap(p.choices, 6) - 1);
+      .filter((c, i, a) => a.indexOf(c) === i).slice(0, wantChoices(p) - 1);
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
       choiceBoard({ choices: [target, ...others].map((c) => ({ correct: c === target, render: () => conceptVisual(c, { style: 'picto' }) })),
-        cols: Math.min(3, others.length + 1), praise: target.fr, onAnswer: (first, choice, outcome) => {
+        cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choice, outcome) => {
           rateFromOutcome('C.2', outcome, { item: target.id, meta: { ask, level: p.level } });
           after.replaceChildren(nextBtn(next));
         } }),
@@ -281,7 +283,7 @@ function q1() {
     const initial = p.level > 300 && rand() < 0.5;
     const concept = initial ? rPick(rand, pool('Q.1', (c) => ALPHABET.includes(c.letter) && !c.fr.includes(' '))) : null;
     const letter = concept ? concept.letter : rPick(rand, letters);
-    const others = rSample(rand, (letters.includes(letter) ? letters : ALPHABET).filter((l) => l !== letter), cap(p.choices, 6) - 1);
+    const others = rSample(rand, (letters.includes(letter) ? letters : ALPHABET).filter((l) => l !== letter), wantChoices(p) - 1);
     const ask = concept ? `Par quelle lettre commence « ${concept.fr} » ?` : `Montre le ${letter}`;
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
@@ -336,8 +338,9 @@ function r2() {
     const b = addition ? rInt(rand, 1, Math.max(1, max - a)) : 0;
     const total = a + b;
     const group = (k) => h('div', { class: 'object-group' }, Array.from({ length: k }, () => h('span', {}, thing.emoji)));
+    // R.2 : 5 nombres proches au plus (total - 2, - 1, + 1, + 2, + 3), donc 6 images au plus.
     const near = [total - 2, total - 1, total + 1, total + 2, total + 3].filter((x) => x >= 1 && x <= 20);
-    const others = rSample(rand, near, cap(p.choices, 6) - 1);
+    const others = rSample(rand, near, wantChoices(p) - 1);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, addition ? 'Combien en tout ?' : 'Combien ?'),
