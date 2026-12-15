@@ -20,3 +20,7 @@ _pages-site/
 .pages-build/
 .pages-main/
 .pages-essai/
+
+# Lot Vercel : dossier publié, reconstruit à chaque déploiement
+.vercel-site*/
+.vercel

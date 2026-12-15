@@ -19,13 +19,13 @@ import { layoutFingerprint } from './grid-layout.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 import { APP_VERSION } from './version.js';
+import { appBaseUrl } from './app-address.js';
 import { adminHead, adminIconButton, adminScopeBanner, adminEmptyState, adminGateCard, adminSetupCard, adminKpiRow, adminQuotaLine, adminInviteCard, adminFreshInvite, adminFeedbackCard, adminDetails } from './admin-console-screen.js';
 import './storage.js';
 export { APP_VERSION };
 const isTrial = () => KalimatiStorage.isTrial();
-export const BASE_APP_URL = isTrial()
-  ? 'https://elguellouchi.github.io/Kalimati/essai/'
-  : 'https://elguellouchi.github.io/Kalimati/';
+// Lot Vercel : même adresse que celle où l'appli est ouverte (GitHub Pages inchangé).
+export const BASE_APP_URL = appBaseUrl({ trial: isTrial() });
 // v10.62 : le déverrouillage de la Console Super-Admin vit seulement en mémoire.
 // Rien n'est écrit dans localStorage/sessionStorage (LCode-18) : recharger la page reverrouille.
 let superAdminUnlocked = false;
