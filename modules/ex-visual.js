@@ -1,18 +1,21 @@
 // ex-visual.js — Section B : performance visuelle (matching, puzzle, modèle 3D, associations, tri) + C.4 qui partage les paires.
-// v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, aba.js, widgets.js, content.js, visuals.js.
+// v10.87 (Lot Q) : difficulté par étape (modèle caché, distracteurs proches, tri voisin, pièces 4 à 20).
+// Dépendances : util.js, speech.js, aba.js, widgets.js, content.js, visuals.js, catalog.js, levels.js, lot-q.js.
 // API exportée : trialLoop, buildPuzzle, EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Tests : couvert par les e2e généraux et les tests Node du Lot Q.
 // Section B : performance visuelle (matching, puzzle, modèle 3D, associations, tri) + C.4 qui partage les paires.
 import { h, btn, pick, sample, shuffle } from './util.js';
 import { speak } from '../speech.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
-import { PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES } from './content.js';
+import { PAIRS } from './content.js';
+import { FUNCTIONS, GROUPS } from './catalog.js';
 import { B1_OBJECTS } from './visuals.js';
+import { levelOf, levelParams, nextTrialRandom, rSample } from './levels.js';
+import { pickCloseDistractors, modelMemory } from './lot-q.js';
 import { tx, getActiveLang } from './section-i18n.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
@@ -28,26 +31,50 @@ export function trialLoop(render) {
 
 const nextButton = (next) => autoNext(next); // v10.43 : passage automatique
 
-// B.1 : associer deux représentations différentes du MÊME objet (illustration réaliste ou photo ↔ pictogramme).
+// B.1 : associer deux représentations différentes du MÊME objet.
+// Hors ligne, seules les deux illustrations historiques existent (a = réaliste, b = pictogramme) :
+// l'étape choisit donc le modèle et la réponse dans ces deux styles, avec distracteurs proches
+// et modèle caché à partir de l'étape 4 (L Q-01, L Q-02, L Q-10).
+const B1_FAMILY = { pomme: 'cuisine', tasse: 'cuisine', chaise: 'maison', chaussure: 'vetements', chien: 'animaux', ballon: 'jouets' };
 function b1() {
   return trialLoop((next) => {
+    const p = levelParams(levelOf('B.1').currentLevel);
+    const stage = p.stage;
+    const rand = nextTrialRandom('B.1');
     const object = pick(B1_OBJECTS);
-    const realisticModel = Math.random() < 0.5;
-    const style = (o, isModel) => (isModel === realisticModel ? o.a : o.b);
-    const others = sample(B1_OBJECTS.filter((o) => o.id !== object.id), 3).map((o) => ({ vkey: style(o, false), correct: false }));
+    const modelStyle = stage <= 2 ? 'a' : 'b';
+    const answerStyle = modelStyle === 'a' ? 'b' : 'a';
+    const want = Math.max(2, Math.min(B1_OBJECTS.length, p.choices));
+    const distractors = pickCloseDistractors(B1_OBJECTS, {
+      count: Math.min(want - 1, B1_OBJECTS.length - 1), correct: object,
+      key: (o) => o.id, family: (o) => B1_FAMILY[o.id], stage, rand,
+    });
+    const others = distractors.map((o) => ({ vkey: o[modelStyle === 'a' ? 'b' : 'a'], correct: false }));
     const after = h('div', { class: 'row center' });
+    let boardEl = null;
+    const modelCard = bigCard('', '', 'model-card', object[modelStyle]);
+    const memory = stage >= 4 ? modelMemory({
+      stage, model: modelCard, onReveal: () => { if (boardEl) boardEl.markHelped(); },
+    }) : null;
+    const board = choiceBoard({
+      gameId: 'B.1',
+      choices: [{ vkey: object[answerStyle], correct: true }, ...others], cols: 4, praise: object.fr,
+      onAnswer: (first, choice, outcome) => {
+        if (memory) memory.cleanup();
+        rateFromOutcome('B.1', outcome, { item: object.id, meta: { model: modelStyle === 'a' ? 'realiste' : 'pictogramme', stage } });
+        after.replaceChildren(nextButton(next));
+      },
+    });
+    boardEl = board;
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, `${L('exFindSame')} :`, btn('🔊', () => speak(L('exFindSame'), { lang: getActiveLang() }), 'ghost tiny')),
-      bigCard('', '', 'model-card', style(object, true)),
-      choiceBoard({ choices: [{ vkey: style(object, false), correct: true }, ...others], cols: 4, praise: object.fr, onAnswer: (first, choice, outcome) => {
-        rateFromOutcome('B.1', outcome, { item: object.id, meta: { model: realisticModel ? 'realiste' : 'pictogramme' } });
-        after.replaceChildren(nextButton(next));
-      } }),
+      memory ? memory.element : modelCard,
+      board,
       after);
   });
 }
 
-// B.2 : puzzle découpé sur <canvas> en 6 (2×3) ou 8 (2×4) pièces, aimantation à 24 px.
+// B.2 : puzzle découpé sur <canvas> en 4, 6, 9, 12, 16 ou 20 pièces selon l'étape, aimantation à 24 px.
 const SNAP = 24;
 const SCENES = ['🐱', '🐶', '🐢', '🏠', '🚗', '🦁', '🌷', '🐘'];
 
@@ -70,21 +97,23 @@ function sceneCanvas(source, width, height) {
   return canvas;
 }
 
-// Grilles possibles : 4 (2×2), 6 (2×3), 8 (2×4), 9 (3×3), 12 (3×4) pièces.
-const GRIDS = { 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 12: [3, 4] };
+// Grilles possibles : 4 (2×2), 6 (2×3), 8 (2×4), 9 (3×3), 12 (3×4), 16 (4×4), 20 (4×5) pièces.
+const GRIDS = { 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 12: [3, 4], 16: [4, 4], 20: [4, 5] };
 
 export function buildPuzzle(area, source, pieces, onDone) {
-  const [rows, cols] = GRIDS[pieces] || GRIDS[6];
+  const askedPieces = Number(pieces) || 6;
+  const safePieces = GRIDS[askedPieces] ? askedPieces : 6;
+  const [rows, cols] = GRIDS[safePieces];
   const width = Math.min(area.clientWidth || 360, 480) - 8;
-  const height = Math.round(width * (rows === 3 ? 0.8 : 0.62));
+  const height = Math.round(width * (rows === 3 ? 0.8 : (rows >= 4 ? 0.78 : 0.62)));
   const pw = width / cols; const ph = height / rows;
   const image = sceneCanvas(source, width, height);
   const frame = h('div', { class: 'puzzle-frame', style: { width: `${width}px`, height: `${height}px`, left: '4px', top: '4px' } });
   area.style.height = `${height + rows * (ph + 6) + 40}px`;
   area.replaceChildren(frame);
   let placed = 0;
-  const slots = shuffle(Array.from({ length: pieces }, (_, i) => i));
-  for (let i = 0; i < pieces; i += 1) {
+  const slots = shuffle(Array.from({ length: safePieces }, (_, i) => i));
+  for (let i = 0; i < safePieces; i += 1) {
     const r = Math.floor(i / cols); const c = i % cols;
     const piece = document.createElement('canvas');
     piece.width = Math.round(pw); piece.height = Math.round(ph);
@@ -116,7 +145,7 @@ export function buildPuzzle(area, source, pieces, onDone) {
         piece.style.left = `${x}px`; piece.style.top = `${y}px`;
         piece.classList.add('locked');
         placed += 1;
-        if (placed === pieces) onDone();
+        if (placed === safePieces) onDone();
       }
     };
     piece.style.touchAction = 'none';
@@ -126,98 +155,169 @@ export function buildPuzzle(area, source, pieces, onDone) {
 
 function b2(ctx) {
   const area = h('div', { class: 'puzzle-area' });
+  const modelBox = h('div', { class: 'stack' });
   const result = h('div', { class: 'stack' });
   // === [DEBUT MODIF v10.9-lot-A : Pépite 2 — Exclure les cartes masquées] ===
   const photos = (ctx.cards || []).filter((c) => !c.hidden && c.photo && !String(c.photo.type).includes('gif'));
   // === [FIN MODIF v10.9-lot-A] ===
   const sourceSelect = h('select', {}, SCENES.map((s) => h('option', { value: `e:${s}` }, `${s} Image`)),
     photos.map((c) => h('option', { value: `p:${c.id}` }, `📷 ${c.fr}`)));
-  const countSelect = h('select', {}, h('option', { value: 6 }, '6 pièces (2×3)'), h('option', { value: 8 }, '8 pièces (2×4)'));
+  let memory = null;
   const start = async () => {
+    if (memory) memory.cleanup();
     result.replaceChildren();
+    modelBox.replaceChildren();
+    const p = levelParams(levelOf('B.2').currentLevel);
+    const stage = p.stage;
+    const pieces = p.pieces;
     const value = sourceSelect.value;
     let source = value.slice(2);
     if (value.startsWith('p:')) {
       const card = photos.find((c) => c.id === source);
       source = await createImageBitmap(card.photo);
     }
-    buildPuzzle(area, source, Number(countSelect.value), () => {
+    let replayed = false;
+    const preview = sceneCanvas(source, 220, 150);
+    preview.className = 'puzzle-model';
+    memory = stage >= 4 ? modelMemory({ stage, model: preview, onReveal: () => { replayed = true; } }) : null;
+    modelBox.append(memory ? memory.element : preview);
+    buildPuzzle(area, source, pieces, () => {
       speak('Bravo, le puzzle est fini !');
       const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise('Puzzle terminé !'),
         h('label', { class: 'check' }, alone, ' Réalisé seul, sans aide physique'),
         btn('Enregistrer cet essai', async (e) => {
           e.target.disabled = true;
-          await rateFromOutcome('B.2', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: `${countSelect.value}p`, meta: { pieces: Number(countSelect.value), game: 'puzzle' } });
+          await rateFromOutcome('B.2', { erred: false, helped: !alone.checked || replayed, prompt: replayed ? 'aide-visuelle' : 'physique' }, { item: `${pieces}p`, meta: { pieces, game: 'puzzle', stage } });
           e.target.textContent = 'Enregistré ✅';
         }, 'primary'));
     });
   };
   requestAnimationFrame(start);
-  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, sourceSelect, countSelect, btn('🔀 Nouveau puzzle', start, 'primary')), area, result);
+  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, sourceSelect, btn('🔀 Nouveau puzzle', start, 'primary')), modelBox, area, result);
 }
 
-// B.3 : modèle 2D à reproduire avec de vrais cubes.
+// B.3 : modèle 2D à reproduire avec de vrais cubes. Étape 5+ : le modèle se cache (L Q-12).
 const CUBE_COLORS = [['#E57373', 'rouge'], ['#64B5F6', 'bleu'], ['#FFD54F', 'jaune'], ['#81C784', 'vert']];
 const SHAPES = [['●', 'rond'], ['▲', 'triangle'], ['■', 'carré']];
 
 function b3() {
   const stage = h('div', { class: 'model-stage' });
   let current = '';
+  let memory = null;
+  let replayed = false;
+  const replaceModel = (el, levelStage) => {
+    if (memory) memory.cleanup();
+    memory = levelStage >= 5 ? modelMemory({ stage: levelStage, model: el, onReveal: () => { replayed = true; } }) : null;
+    stage.replaceChildren(memory ? memory.element : el);
+  };
+  const levelStage = () => levelParams(levelOf('B.3').currentLevel).stage;
   const tower = () => {
+    replayed = false;
     const n = 3 + Math.floor(Math.random() * 2);
     const cubes = Array.from({ length: n }, () => pick(CUBE_COLORS));
     current = `tour:${cubes.map((c) => c[1]).join('-')}`;
-    stage.replaceChildren(h('div', { class: 'tower' }, [...cubes].reverse().map(([color]) => h('div', { class: 'cube', style: { background: color } }))));
+    replaceModel(h('div', { class: 'tower' }, [...cubes].reverse().map(([color]) => h('div', { class: 'cube', style: { background: color } }))), levelStage());
   };
   const shapes = () => {
+    replayed = false;
     const seq = Array.from({ length: 4 }, () => [pick(SHAPES), pick(CUBE_COLORS)]);
     current = `formes:${seq.map(([s, c]) => `${s[1]}-${c[1]}`).join('/')}`;
-    stage.replaceChildren(h('div', { class: 'shape-seq' }, seq.map(([[glyph], [color]]) => h('span', { style: { color } }, glyph))));
+    replaceModel(h('div', { class: 'shape-seq' }, seq.map(([[glyph], [color]]) => h('span', { style: { color } }, glyph))), levelStage());
   };
   tower();
   return h('div', { class: 'stack' },
     h('p', { class: 'ask' }, L('exCopyCubes')),
     stage,
     h('div', { class: 'row center' }, btn('🧱 Nouvelle tour', tower, 'ghost'), btn('🔺 Suite de formes', shapes, 'ghost')),
-    ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' } }));
+    ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, autoHelp: () => replayed }));
 }
 
 // B.4 (visuel) et C.4 (réceptif, avec consigne vocale) : « ce qui va avec ».
 function pairsExercise(goalId, spoken) {
   return () => trialLoop((next) => {
+    const p = levelParams(levelOf(goalId).currentLevel);
+    const stage = p.stage;
+    const rand = nextTrialRandom(goalId);
     const pair = pick(PAIRS);
-    // === [DEBUT MODIF v10.9-lot-A : Pépite 27 — 4 candidats pour adaptation 2..4 dans choiceBoard] ===
-    const others = sample(PAIRS.filter((p) => p.id !== pair.id), 3).map((p) => ({ emoji: p.b.emoji, label: p.b.fr, correct: false }));
-    // === [FIN MODIF v10.9-lot-A] ===
+    const othersPool = PAIRS.filter((x) => x.id !== pair.id && x.b.fr !== pair.b.fr && x.b.emoji !== pair.b.emoji);
+    const want = Math.max(2, Math.min(8, p.choices));
+    const picked = pickCloseDistractors(othersPool, {
+      count: want - 1, correct: pair, key: (x) => x.id, family: (x) => x.fam, stage, rand,
+    });
+    const others = picked.map((x) => ({ emoji: x.b.emoji, label: x.b.fr, correct: false }));
     const after = h('div', { class: 'row center' });
     const ask = spoken ? L('exShowGoesWith', { word: pair.a.fr }) : L('exWhatGoesWith');
     if (spoken) setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
-    return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, ask, spoken ? btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny') : null),
-      bigCard(pair.a.emoji, pair.a.fr),
-      choiceBoard({ choices: [{ emoji: pair.b.emoji, label: pair.b.fr, correct: true }, ...others], cols: 3, onAnswer: (first, choice, outcome) => {
-        rateFromOutcome(goalId, outcome, { item: pair.id });
+    const spokenHidden = spoken && stage >= 4;
+    let boardEl = null;
+    const modelCard = stage < 4 || !spoken ? bigCard(pair.a.emoji, pair.a.fr) : null;
+    const memory = !spoken && stage >= 4 && modelCard ? modelMemory({
+      stage, model: modelCard, onReveal: () => { if (boardEl) boardEl.markHelped(); },
+    }) : null;
+    const board = choiceBoard({
+      gameId: goalId,
+      choices: [{ emoji: pair.b.emoji, label: pair.b.fr, correct: true }, ...others], cols: 3,
+      onAnswer: (first, choice, outcome) => {
+        if (memory) memory.cleanup();
+        rateFromOutcome(goalId, outcome, { item: pair.id, meta: { stage } });
         after.replaceChildren(nextButton(next));
-      } }),
+      },
+    });
+    boardEl = board;
+    return h('div', { class: 'stack' },
+      spokenHidden
+        ? h('p', { class: 'ask' }, btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny'))
+        : h('p', { class: 'ask' }, ask, spoken ? btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny') : null),
+      spokenHidden ? null : (memory ? memory.element : modelCard),
+      board,
       after);
   });
 }
 
 // B.5 et B.6 : tri. Un objet bien rangé du premier coup = réussite autonome.
-function sortExercise(goalId, groups, perGroup) {
+// L Q-14 : boîtes 2,3,3,4,4,5 ; objets par boîte 2,3,3,4,4,4 ; boîtes voisines dès l'étape 3.
+const FUNCTION_ORDER = ['manger', 'boire', 'cuire', 'couper', 'écrire', 'peindre', 'laver', 'brosser', 'coiffer', 'essuyer', 'dormir', 's’asseoir', 'ouvrir', 'ranger', 'jouer', 'rouler', 'voler', 'naviguer', 'nager'];
+function orderedGroups(useFunctions) {
+  if (!useFunctions) return GROUPS;
+  const map = new Map(FUNCTIONS.map((f) => [f.id, f]));
+  const ordered = FUNCTION_ORDER.map((id) => map.get(id)).filter(Boolean);
+  for (const f of FUNCTIONS) if (!ordered.includes(f)) ordered.push(f);
+  return ordered;
+}
+function pickSortGroups(useFunctions, stage, boxes, perBox, rand) {
+  const base = orderedGroups(useFunctions);
+  const withEnough = base.filter((g) => g.items && g.items.length >= perBox);
+  const pool = withEnough.length >= boxes ? withEnough : base.filter((g) => g.items && g.items.length >= 2);
+  if (pool.length <= boxes) return pool;
+  if (stage <= 2) {
+    // Étapes 1-2 : boîtes éloignées dans la liste.
+    const step = pool.length / boxes;
+    return Array.from({ length: boxes }, (_, i) => pool[Math.min(pool.length - 1, Math.floor(i * step + (step > 1 ? Math.floor(rand() * Math.max(1, step - 1)) : 0)))]);
+  }
+  // Étape 3+ : fenêtre de boîtes voisines (fruits/légumes, ferme/sauvages…).
+  const start = Math.floor(rand() * pool.length);
+  return Array.from({ length: boxes }, (_, i) => pool[(start + i) % pool.length]);
+}
+function sortExercise(goalId, useFunctions) {
   return () => trialLoop((next) => {
+    const p = levelParams(levelOf(goalId).currentLevel);
+    const stage = p.stage;
+    const rand = nextTrialRandom(goalId);
     const tries = new Map();
-    const items = groups.flatMap((g) => sample(g.items, perGroup).map((it) => ({ ...it, bin: g.id })));
+    const groups = pickSortGroups(useFunctions, stage, p.boxes, p.perBox, rand);
+    const perBox = Math.max(1, Math.min(p.perBox, 4));
+    const items = groups.flatMap((g) => rSample(rand, g.items, perBox).map((it) => ({ ...it, bin: g.id })));
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, L('exSortBoxes')),
       sorter({
-        bins: groups.map((g) => ({ id: g.id, emoji: g.emoji, fr: g.fr })), items,
+        bins: groups.map((g) => ({ id: g.id, emoji: g.emoji || (g.items[0] && g.items[0].emoji) || '📦', fr: g.label || g.fr })),
+        items,
         onPlace: (correct, item) => {
           const key = item.emoji;
           if (!correct) { tries.set(key, true); return; }
-          rateFromOutcome(goalId, outcomeFromErrors(tries.get(key) ? 1 : 0), { item: item.bin, meta: { object: item.fr, game: 'tri' } });
+          rateFromOutcome(goalId, outcomeFromErrors(tries.get(key) ? 1 : 0), { item: item.bin, meta: { object: item.fr, game: 'tri', stage } });
         },
         onDone: () => { speak('Bravo, tout est rangé !'); after.replaceChildren(praise('Tout est rangé !'), autoNext(next, { delay: 2500 })); },
       }),
@@ -228,7 +328,7 @@ function sortExercise(goalId, groups, perGroup) {
 export const EXERCISES = {
   'B.1': b1, 'B.2': b2, 'B.3': b3,
   'B.4': pairsExercise('B.4', false),
-  'B.5': sortExercise('B.5', FUNCTION_BASKETS, 2),
-  'B.6': sortExercise('B.6', CATEGORY_BOXES, 2),
+  'B.5': sortExercise('B.5', true),
+  'B.6': sortExercise('B.6', false),
   'C.4': pairsExercise('C.4', true),
 };
