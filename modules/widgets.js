@@ -18,6 +18,8 @@ import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { levelParams } from './level-engine.js';
+import { applyStageHelpDelay, autoHelpAllowed } from './lot-q.js';
 import {
   MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
   normalizeTrialScore, computeAdaptiveChoiceCount as computeAdaptiveChoiceCountPure,
@@ -455,6 +457,7 @@ export function choiceBoard({
   hintDelaySec = undefined,
   demoDurationMs = DEMO_DURATION_MS,
   assessment = false,
+  targetCount = null,
 } = {}) {
   let erred = false;
   let helped = false;
@@ -469,7 +472,9 @@ export function choiceBoard({
   const fallbackN = ctx ? ctx.choices : Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, raw.length || MIN_CHOICES));
   const stat = ensureGameStatWithContext(gId, fallbackN, ctx);
   const selectedChoices = preparePlayableChoices(raw, {
-    targetCount: assessment ? Math.max(1, raw.length) : null,
+    // Lot Q (L Q-21) : un jeu peut imposer son nombre exact de choix (T.1 : 2, 2, 3, 4, 5, 5 distracteurs).
+    targetCount: assessment ? Math.max(1, raw.length)
+      : (targetCount !== null && targetCount !== undefined ? Math.max(1, Number(targetCount) || 1) : null),
     gameId: gId,
     fallbackChoices: fallbackN,
   });
@@ -550,11 +555,15 @@ export function choiceBoard({
   const scheduleHelp = () => {
     if (finished || assessment) return;
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
-    const delayMs = computeHintDelayMs({
+    const delayBase = computeHintDelayMs({
       baseSec: hintDelaySec !== undefined ? hintDelaySec : hintDelaySecState,
       recentScores: stat.scores,
       streak: stat.streak,
     });
+    // Lot Q (L Q-03) : main plus tardive aux étapes 4 et 5, jamais automatique à l'étape 6.
+    // Un délai de base nul (« Pas d'aide ») reste nul.
+    const stage = ctx ? levelParams(ctx.level).stage : 1;
+    const delayMs = applyStageHelpDelay(delayBase, stage);
     if (delayMs > 0) hintTimer = setTimeout(showHelp, delayMs);
   };
   const playSilentDemo = () => {
@@ -586,9 +595,17 @@ export function choiceBoard({
   boardEl.cleanup = clearTimers;
   boardEl.replayDemo = playSilentDemo;
   boardEl.triggerHintNow = showHelp;
+  // Lot Q (L Q-02) : un modèle revu avec « 👀 Revoir » compte comme une aide.
+  boardEl.markHelped = () => { if (!finished) helped = true; };
   if (!assessment) {
     activeBoardCleanups.add(clearTimers);
-    if (!hasSeenGameDemo(gId)) { markGameDemoSeen(gId); playSilentDemo(); } else scheduleHelp();
+    const stage = ctx ? levelParams(ctx.level).stage : 1;
+    if (!hasSeenGameDemo(gId)) {
+      markGameDemoSeen(gId);
+      // Étape 6 (maîtrise) : aucune main automatique, même à la première ouverture du jeu.
+      if (autoHelpAllowed(stage)) playSilentDemo();
+      else scheduleHelp();
+    } else scheduleHelp();
   }
   return boardEl;
 }

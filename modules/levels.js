@@ -4,7 +4,7 @@
 // API exportée : loadLevels, levelOf, onLevelChange, setLevel, seeded, nextTrialRandom, rShuffle,
 //   rPick, rSample, rInt, levelHeader, isFastClimbEnabled, setFastClimb,
 //   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, JUMPS, clampLevel, stageOf, levelParams,
-//   previousStageStart, nextStageStart, LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, followsLevel,
+//   previousStageStart, nextStageStart, LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, LEVEL_FOLLOW_ALWAYS_IDS, followsLevel,
 //   defaultLevelState, normalizeLevelState, applyLevelTrial, jumpLevelState.
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -21,7 +21,7 @@ import {
 
 export {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, JUMPS, clampLevel, stageOf, levelParams,
-  previousStageStart, nextStageStart, LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, followsLevel,
+  previousStageStart, nextStageStart, LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, LEVEL_FOLLOW_ALWAYS_IDS, followsLevel,
   defaultLevelState, normalizeLevelState, applyLevelTrial, jumpLevelState,
 } from './level-engine.js';
 

@@ -205,6 +205,13 @@ export const LETTERS = ['A', 'B', 'I', 'R', 'M', 'P', 'S', 'L', 'O', 'U'];
 export const SOUNDS = [
   { id: 'a', letter: 'A', say: 'aaa' }, { id: 'm', letter: 'M', say: 'mmmm' }, { id: 's', letter: 'S', say: 'ssss' },
   { id: 'i', letter: 'I', say: 'iii' }, { id: 'r', letter: 'R', say: 'rrrr' },
+  // Lot Q (Q.2) : sons proches b/p, d/t, f/v, m/n pour les distracteurs de l'étape 3 et plus.
+  // b, p, d, t sont dits en syllabe courte (« be », « pe », « de », « te ») : répéter la lettre
+  // (« bbb », « ttt ») sonne faux ou est épelé par la voix du téléphone.
+  { id: 'b', letter: 'B', say: 'be' }, { id: 'p', letter: 'P', say: 'pe' },
+  { id: 'd', letter: 'D', say: 'de' }, { id: 't', letter: 'T', say: 'te' },
+  { id: 'f', letter: 'F', say: 'fff' }, { id: 'v', letter: 'V', say: 'vvv' },
+  { id: 'n', letter: 'N', say: 'nnn' },
 ];
 export const CONSONANTS = ['M', 'P', 'S', 'L', 'R'];
 export const VOWELS = ['A', 'I', 'O', 'U'];
@@ -263,7 +270,23 @@ export const SEQUENCES = {
 };
 
 // ---------- Banques étendues (v4) : les exemples d'origine d'abord, puis les nouveaux ----------
-export const PAIRS = [...BASE_PAIRS, ...MORE_PAIRS];
+// Lot Q (L Q-13) : famille de chaque paire existante (même famille = distracteur proche).
+// Aucune nouvelle paire n'est ajoutée ; chaque paire reçoit seulement son champ fam.
+const PAIR_FAMILIES = {
+  dents: 'hygiene', mains: 'hygiene', poupee: 'jouets',
+  pied: 'vetements', froid: 'vetements', bol: 'cuisine', eau: 'cuisine', ecrire: 'ecole',
+  porte: 'maison', lit: 'maison', menage: 'maison', foot: 'sport',
+  p13: 'cuisine', p14: 'cuisine', p15: 'maison', p16: 'hygiene', p17: 'hygiene', p18: 'hygiene', p19: 'vetements', p20: 'vetements',
+  p21: 'hygiene', p22: 'meteo', p23: 'meteo', p24: 'meteo', p25: 'sport', p26: 'sport', p27: 'sport', p28: 'ecole',
+  p29: 'maison', p30: 'fete', p31: 'fete', p32: 'cuisine', p33: 'hygiene', p34: 'transport', p35: 'transport', p36: 'transport',
+  p37: 'transport', p38: 'maison', p39: 'maison', p40: 'maison', p41: 'maison', p42: 'ecole', p43: 'ecole', p44: 'vetements',
+  p45: 'animaux', p46: 'animaux', p47: 'animaux', p48: 'animaux', p49: 'animaux', p50: 'animaux', p51: 'animaux', p52: 'animaux',
+  p53: 'animaux', p54: 'animaux', p55: 'animaux', p56: 'animaux', p57: 'animaux', p58: 'animaux', p59: 'animaux', p60: 'animaux',
+  p61: 'animaux', p62: 'animaux', p63: 'metiers', p64: 'metiers', p65: 'metiers', p66: 'metiers', p67: 'metiers', p68: 'metiers',
+  p69: 'metiers', p70: 'metiers', p71: 'metiers', p72: 'metiers', p73: 'metiers', p74: 'metiers', p75: 'metiers', p76: 'metiers',
+  p77: 'metiers', p78: 'metiers', p79: 'metiers', p80: 'metiers',
+};
+export const PAIRS = [...BASE_PAIRS, ...MORE_PAIRS].map((p) => ({ ...p, fam: p.fam || PAIR_FAMILIES[p.id] || 'quotidien' }));
 export const COMMANDS = [...BASE_COMMANDS, ...MORE_COMMANDS.map((fr, i) => ({ id: `cmd${i + 11}`, fr }))];
 export const GESTURE_SEQUENCE = [...BASE_GESTURE_SEQUENCE, ...MORE_GESTURES];
 export const FINE_GESTURES = [...BASE_FINE_GESTURES, ...MORE_FINE_GESTURES];

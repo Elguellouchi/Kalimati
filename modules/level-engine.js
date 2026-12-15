@@ -3,7 +3,7 @@
 // L P-04 (montée rapide avec filet de sécurité) et listes « suit le niveau » de L P-05.
 // API exportée : MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, JUMPS,
 //   clampLevel, stageOf, levelParams, previousStageStart, nextStageStart,
-//   LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, followsLevel,
+//   LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, LEVEL_FOLLOW_ALWAYS_IDS, followsLevel,
 //   defaultLevelState, normalizeLevelState, applyLevelTrial, jumpLevelState.
 // État partagé : aucun. Journal erreurs : aucun.
 
@@ -13,11 +13,11 @@ export const TRIALS_PER_LEVEL = 5;
 // Les 6 étapes du parcours. Les choix montent par paliers nets : 2, 3, 4, puis 5→6, 6→7, 8.
 export const STAGES = [
   { upTo: 50, name: 'Initiation', choices: [2, 2], boxes: 2, perBox: 2, pieces: 4, steps: 2, maxCount: 3, criteria: 1, catalog: 0.15 },
-  { upTo: 150, name: 'Exploration', choices: [3, 3], boxes: 2, perBox: 3, pieces: 6, steps: 3, maxCount: 5, criteria: 1, catalog: 0.35 },
-  { upTo: 300, name: 'Consolidation', choices: [4, 4], boxes: 2, perBox: 3, pieces: 6, steps: 3, maxCount: 7, criteria: 1, catalog: 0.55 },
-  { upTo: 500, name: 'Discrimination fine', choices: [5, 6], boxes: 3, perBox: 3, pieces: 8, steps: 4, maxCount: 10, criteria: 1, catalog: 0.75 },
-  { upTo: 750, name: 'Généralisation avancée', choices: [6, 7], boxes: 4, perBox: 3, pieces: 9, steps: 5, maxCount: 15, criteria: 2, catalog: 0.9 },
-  { upTo: 1000, name: 'Maîtrise', choices: [8, 8], boxes: 4, perBox: 3, pieces: 12, steps: 5, maxCount: 20, criteria: 2, catalog: 1 },
+  { upTo: 150, name: 'Exploration', choices: [3, 3], boxes: 3, perBox: 3, pieces: 6, steps: 2, maxCount: 5, criteria: 1, catalog: 0.35 },
+  { upTo: 300, name: 'Consolidation', choices: [4, 4], boxes: 3, perBox: 3, pieces: 9, steps: 2, maxCount: 7, criteria: 1, catalog: 0.55 },
+  { upTo: 500, name: 'Discrimination fine', choices: [5, 6], boxes: 4, perBox: 4, pieces: 12, steps: 3, maxCount: 10, criteria: 1, catalog: 0.75 },
+  { upTo: 750, name: 'Généralisation avancée', choices: [6, 7], boxes: 4, perBox: 4, pieces: 16, steps: 3, maxCount: 15, criteria: 2, catalog: 0.9 },
+  { upTo: 1000, name: 'Maîtrise', choices: [8, 8], boxes: 5, perBox: 4, pieces: 20, steps: 4, maxCount: 20, criteria: 2, catalog: 1 },
 ];
 
 // Début de chaque étape (niveaux 1 à 1000).
@@ -53,7 +53,7 @@ export function levelParams(level) {
     catalogShare: stage.catalog, // part du catalogue utilisée (0,15 = mots du quotidien immédiat … 1 = tout)
     closeDistractors: l > 150, // distracteurs de la même famille à partir de la consolidation
     gridSize: l <= 150 ? 4 : (l <= 500 ? 6 : 8),
-    commandSteps: l > 500 ? 3 : 2,
+    commandSteps: stage.steps,
   };
 }
 
@@ -75,10 +75,16 @@ export const LEVEL_FOLLOW_ONLINE_IDS = ['B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'B.6'
 // Les 63 objectifs de ex-next.js : ils suivent toujours le niveau. Lot Q complétera cette liste.
 export const LEVEL_FOLLOW_NEXT_IDS = ['A.4', 'A.5', 'A.6', 'A.7', 'B.7', 'B.8', 'B.9', 'B.10', 'B.11', 'B.12', 'B.13', 'B.14', 'B.15', 'C.5', 'C.6', 'C.7', 'C.8', 'C.9', 'C.10', 'D.4', 'D.5', 'D.6', 'E.4', 'E.5', 'E.6', 'F.4', 'F.5', 'F.6', 'F.7', 'G.4', 'G.5', 'G.6', 'G.7', 'H.4', 'H.5', 'H.6', 'H.7', 'K.2', 'K.3', 'L.4', 'L.5', 'L.6', 'M.4', 'N.4', 'P.4', 'Q.4', 'Q.5', 'Q.6', 'Q.7', 'R.4', 'R.5', 'R.6', 'R.7', 'R.8', 'S.4', 'S.5', 'T.4', 'U.4', 'V.4', 'W.4', 'X.4', 'Y.4', 'Z.4'];
 
-// Vrai si ce jeu suit le niveau (en ligne / hors ligne selon le type de jeu).
+// Jeux traités par le Lot Q qui suivent le niveau partout, même hors ligne (L Q-04).
+// Les jeux en ligne du Lot P gardent leur liste ; les jeux hors ligne ont la leur, séparée.
+export const LEVEL_FOLLOW_ALWAYS_IDS = ['B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'B.6', 'C.2', 'C.3', 'C.4', 'G.1', 'Q.1', 'R.1', 'R.2', 'T.1', 'T.2', 'T.3', 'Q.2', 'Q.3', 'R.3', 'H.2', 'H.3'];
+
+// Vrai si ce jeu suit le niveau. Les jeux du Lot Q suivent partout ; les jeux en ligne du
+// Lot P suivent seulement quand la connexion est là.
 export function followsLevel(goalId, online = true) {
   if (typeof goalId !== 'string') return false;
   if (LEVEL_FOLLOW_NEXT_IDS.includes(goalId)) return true;
+  if (LEVEL_FOLLOW_ALWAYS_IDS.includes(goalId)) return true;
   return online !== false && LEVEL_FOLLOW_ONLINE_IDS.includes(goalId);
 }
 
@@ -167,7 +173,8 @@ export function applyLevelTrial(currentState, result, { fastClimb = true } = {})
     if (streak >= 2) {
       // Deux montées rapides de suite : on saute au début de l'étape suivante.
       const stageStart = nextStageStart(fromLevel);
-      next = stageStart > fromLevel ? Math.min(MAX_LEVEL, stageStart) : MAX_LEVEL; // dernière étape : plafonne à 1000
+      // Dernière étape : +10 comme une montée rapide simple (L Q-05), jamais un saut sec à 1000.
+      next = stageStart > fromLevel ? Math.min(MAX_LEVEL, stageStart) : Math.min(MAX_LEVEL, fromLevel + 10);
       state.fastStreak = 0;
     } else {
       next = Math.min(MAX_LEVEL, fromLevel + 10);

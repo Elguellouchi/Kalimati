@@ -1,12 +1,13 @@
 // ex-academic.js — Sections Q, R, T : lettres, sons, syllabes aimantées, dénombrement, chiffres, prénom et épellation.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, aba.js, widgets.js, drag.js, ex-visual.js, ex-writing.js, content.js.
+// Lot Q (v10.87) : chaque essai lit l'étape du niveau (levelParams) et adapte la difficulté.
+// Dépendances : util.js, speech.js, aba.js, widgets.js, drag.js, ex-visual.js, ex-writing.js, content.js, levels.js, lot-q.js.
 // API exportée : EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
 // Sections Q, R, T : lettres, sons, syllabes aimantées, dénombrement, chiffres, prénom et épellation.
-import { h, btn, pick, sample, shuffle, sleep } from './util.js';
+import { h, btn, sleep } from './util.js';
 import { speak } from '../speech.js';
 import { ratingPanel, childName } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
@@ -16,93 +17,204 @@ import { trialLoop } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
 import { LETTERS, SOUNDS, CONSONANTS, VOWELS } from './content.js';
 import { tx, getActiveLang } from './section-i18n.js';
+import { levelOf, levelParams, nextTrialRandom, rPick, rInt, rShuffle, rSample } from './levels.js';
+import { pickCloseDistractors, modelMemory, confusableLetters, confusableSounds, letterCasing, applyCase, soundForStage } from './lot-q.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
 const L = (key, vars) => tx(key, getActiveLang(), vars);
 
-const letterChoices = (answer, pool, n = 4) => [
-  { emoji: answer, correct: true },
-  ...sample(pool.filter((l) => l !== answer), n - 1).map((l) => ({ emoji: l, correct: false })),
-];
+// Étape et paramètres du niveau, relus au début de chaque essai (L Q-04).
+const levelFor = (goalId) => {
+  const state = levelOf(goalId);
+  const p = levelParams(state.currentLevel);
+  return { p, stage: p.stage };
+};
+
+// Famille de lettres proches d'une lettre (L Q-18) : B/D/P/Q, M/N, E/F, O/Q.
+const letterFamilyFor = (answer) => {
+  const key = String(answer || '').toUpperCase();
+  const close = new Set([key, ...confusableLetters(key)]);
+  if (key === 'O') close.add('Q');
+  if (key === 'Q') { ['D', 'P', 'O'].forEach((x) => close.add(x)); }
+  const tag = [...close].sort().join('');
+  return (l) => (close.has(String(l || '').toUpperCase()) ? tag : null);
+};
+
+// Famille de sons proches (L Q-21 Q.2) : B/P, D/T, F/V, M/N.
+const soundFamilyFor = (answer) => {
+  const key = String(answer || '').toUpperCase();
+  const close = new Set([key, ...confusableSounds(key)]);
+  const tag = [...close].sort().join('');
+  return (l) => (close.has(String(l || '').toUpperCase()) ? tag : null);
+};
+
+// Choix d'une lettre : la bonne réponse d'abord, puis les distracteurs proches selon l'étape.
+const letterChoices = (answer, { pool = [], family = () => null, stage = 1, count = 2, rand = Math.random, caseMode = 'upper' } = {}) => {
+  const want = Math.max(1, Math.min(8, Math.round(Number(count) || 2)));
+  const source = [...new Set([answer, ...(Array.isArray(pool) ? pool : [])])];
+  const distractors = pickCloseDistractors(source, { count: want - 1, correct: answer, family, stage, rand });
+  return [{ emoji: applyCase(answer, caseMode), correct: true }, ...distractors.map((l) => ({ emoji: applyCase(l, caseMode), correct: false }))];
+};
 const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 
 // Q.1 : réceptif (montre le M) et expressif (comment s'appelle cette lettre ?).
+// L Q-18 : étape 3 distracteurs proches, étape 4 minuscules, étapes 5-6 casses opposées.
 const q1receptive = () => trialLoop((next) => {
-  const letter = pick(LETTERS);
+  const { p, stage } = levelFor('Q.1');
+  const rand = nextTrialRandom('Q.1');
+  const casing = letterCasing(stage, rand);
+  const letter = rPick(rand, LETTERS);
   const after = h('div', { class: 'row center' });
-  const ask = L('exShowLetter', { letter });
+  const ask = L('exShowLetter', { letter: applyCase(letter, casing.model) });
   setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
+  const pool = [...new Set([...LETTERS, ...confusableLetters(letter)])];
+  const choices = letterChoices(letter, {
+    pool, family: letterFamilyFor(letter), stage, count: Math.min(8, p.choices + 1), rand, caseMode: casing.answer,
+  });
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny')),
-    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(letter, LETTERS), cols: 4, onAnswer: (first, choice, outcome) => {
-      rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: 'receptif' } });
+    h('div', { class: 'letters' }, choiceBoard({ choices, cols: 4, onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: 'receptif', level: p.level, stage } });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });
 
 function q1expressive() {
-  let letter = pick(LETTERS);
-  const card = h('div', { class: 'letter-card' }, letter);
+  let letter = rPick(nextTrialRandom('Q.1'), LETTERS);
+  const card = h('div', { class: 'letter-card' });
+  const show = () => {
+    const { stage } = levelFor('Q.1');
+    const casing = letterCasing(stage, nextTrialRandom('Q.1'));
+    card.textContent = applyCase(letter, casing.model);
+  };
+  show();
   return h('div', { class: 'stack' }, card, h('p', { class: 'note' }, L('exAskLetter')),
-    ratingPanel('Q.1', { item: () => letter, meta: { mode: 'expressif' }, labels: { plus: 'Lettre nommée ✅' }, onRated: () => { letter = pick(LETTERS); card.textContent = letter; } }));
+    ratingPanel('Q.1', {
+      item: () => letter, meta: { mode: 'expressif' }, labels: { plus: 'Lettre nommée ✅' },
+      onRated: () => { letter = rPick(nextTrialRandom('Q.1'), LETTERS); show(); },
+    }));
 }
 
 const q1 = () => modeTabs([['👉 Montre-moi', q1receptive], ['🗣️ Nomme', q1expressive]]);
 
-// Q.2 : son pur → lettre.
+// Q.2 : son pur → lettre. L Q-21 : le nombre de choix suit le niveau, sons proches dès l'étape 3.
+// Correction : étapes 1-2 le son à trouver vient seulement des 5 sons d'origine ; étape 3+ les 12 sons.
 const q2 = () => trialLoop((next) => {
-  const sound = pick(SOUNDS);
+  const { p, stage } = levelFor('Q.2');
+  const rand = nextTrialRandom('Q.2');
+  const sound = soundForStage(rand, stage, SOUNDS);
   const after = h('div', { class: 'row center' });
   const play = () => speak(sound.say, { rate: 0.6 });
   setTimeout(play, 300);
+  const pool = [...new Set([...LETTERS, ...SOUNDS.map((s) => s.letter), ...confusableSounds(sound.letter)])];
+  const choices = letterChoices(sound.letter, {
+    pool, family: soundFamilyFor(sound.letter), stage, count: Math.min(8, p.choices + 1), rand,
+  });
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, L('exLetterSound'), btn('🔊', play, 'ghost')),
-    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(sound.letter, LETTERS), cols: 4, onAnswer: (first, choice, outcome) => {
-      rateFromOutcome('Q.2', outcome, { item: sound.id });
+    h('div', { class: 'letters' }, choiceBoard({ choices, cols: 4, onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('Q.2', outcome, { item: sound.id, meta: { level: p.level, stage } });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });
 
 // Q.3 : aimants syllabiques — glisser la consonne sur la voyelle.
+// Étapes 1-2 : jeu libre inchangé. Dès l'étape 3 : consigne « Fais MA », seule la bonne syllabe est acceptée.
 function q3() {
   let syllable = '';
+  const prompt = h('div', { class: 'stack' });
   const result = h('div', { class: 'stack' });
   const board = h('div', { class: 'magnets' });
   const draw = () => {
+    const { stage } = levelFor('Q.3');
+    const rand = nextTrialRandom('Q.3');
+    const target = stage >= 3 ? `${rPick(rand, CONSONANTS)}${rPick(rand, VOWELS)}` : null;
+    syllable = '';
     result.replaceChildren();
-    const vowels = VOWELS.map((v) => h('div', { class: 'magnet vowel', dataset: { v } }, v));
+    prompt.replaceChildren(target
+      ? h('p', { class: 'ask' }, `Fais ${target}`, btn('🔊', () => speak(target.toLowerCase(), { rate: 0.7 }), 'ghost tiny'))
+      : h('p', { class: 'note' }, L('exSlideLetter')));
+    if (target) setTimeout(() => speak(target.toLowerCase(), { rate: 0.7 }), 300);
+    let picked = null;
+    const resolve = (c, vowelEl, tile) => {
+      const attempt = `${c}${vowelEl.dataset.v}`;
+      if (target && attempt !== target) {
+        // Mauvaise combinaison : simple retour doux, sans rouge ni son d'échec.
+        tile.classList.add('wiggle-soft');
+        setTimeout(() => tile.classList.remove('wiggle-soft'), 400);
+        return false;
+      }
+      syllable = attempt;
+      vowelEl.classList.add('merged');
+      vowelEl.textContent = syllable;
+      tile.style.visibility = 'hidden';
+      speak(syllable.toLowerCase(), { rate: 0.7 });
+      result.replaceChildren(h('p', { class: 'ask big' }, syllable),
+        ratingPanel('Q.3', { item: syllable, labels: { plus: 'Syllabe lue ✅' }, onRated: draw }));
+      return true;
+    };
+    const vowels = VOWELS.map((v) => {
+      const el = h('div', { class: 'magnet vowel', dataset: { v } }, v);
+      if (target) el.onclick = () => {
+        if (!picked || syllable) return;
+        const tile = picked;
+        picked = null;
+        tile.classList.remove('picked');
+        resolve(tile.dataset.c, el, tile);
+      };
+      return el;
+    });
     const consonants = CONSONANTS.map((c) => {
-      const tile = h('div', { class: 'magnet consonant' }, c);
+      const tile = h('div', { class: 'magnet consonant', dataset: { c } }, c);
       draggable(tile, { onDrop: ({ x, y }) => {
-        const target = hitTest(x, y, vowels);
-        if (!target) return false;
-        syllable = `${c}${target.dataset.v}`;
-        target.classList.add('merged');
-        target.textContent = syllable;
-        tile.style.visibility = 'hidden';
-        speak(syllable.toLowerCase(), { rate: 0.7 });
-        result.replaceChildren(h('p', { class: 'ask big' }, syllable),
-          ratingPanel('Q.3', { item: syllable, labels: { plus: 'Syllabe lue ✅' }, onRated: draw }));
-        return true;
+        if (syllable) return false;
+        const vowelEl = hitTest(x, y, vowels);
+        if (!vowelEl) return false;
+        return resolve(c, vowelEl, tile);
       } });
+      if (target) tile.onclick = () => {
+        if (syllable) return;
+        if (picked === tile) { tile.classList.remove('picked'); picked = null; return; }
+        if (picked) picked.classList.remove('picked');
+        picked = tile;
+        tile.classList.add('picked');
+      };
       return tile;
     });
     board.replaceChildren(h('div', { class: 'magnet-row' }, consonants), h('div', { class: 'magnet-row' }, vowels));
   };
   draw();
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, L('exSlideLetter')), board, result, btn('↺ Remettre les aimants', draw, 'ghost'));
+  return h('div', { class: 'stack' }, prompt, board, result, btn('↺ Remettre les aimants', draw, 'ghost'));
 }
 
 // R.1 : tapis de pointage un à un, chaque jeton se verrouille une fois compté.
+// L Q-19 : maximum par étape (3 à 20) ; étape 3 jetons éparpillés ; étape 4+ intrus à ignorer.
 function r1() {
   const mat = h('div', { class: 'count-mat' });
   const after = h('div', { class: 'stack' });
+  const ask = h('p', { class: 'ask' });
   let quantity = 3;
-  const draw = () => {
+  const select = h('select', { onchange: (e) => { quantity = Number(e.target.value) || 1; draw(false); } });
+  const draw = (fresh = true) => {
+    const { p, stage } = levelFor('R.1');
+    const rand = nextTrialRandom('R.1');
+    const max = Math.max(1, p.maxCount);
+    if (fresh) quantity = rInt(rand, 1, max);
+    quantity = Math.max(1, Math.min(max, quantity));
+    select.replaceChildren(...Array.from({ length: max }, (_, i) => h('option', { value: i + 1, selected: i + 1 === quantity }, `${i + 1}`)));
+    mat.classList.toggle('scattered', stage >= 3);
+    ask.textContent = stage >= 4 ? 'Compte seulement les pommes.' : '';
+    ask.hidden = stage < 4;
     after.replaceChildren();
     let counted = 0;
-    const tokens = Array.from({ length: quantity }, () => {
+    const makeToken = (emoji, isTarget) => {
       const token = { counted: false };
-      const el = h('button', { type: 'button', class: 'count-token' }, '🍎');
+      const el = h('button', { type: 'button', class: `count-token${isTarget ? '' : ' distractor'}` }, emoji);
       el.onclick = () => {
+        if (!isTarget) {
+          // Intrus : il ne se compte pas, simple retour doux sans son d'échec.
+          el.classList.add('wiggle-soft');
+          setTimeout(() => el.classList.remove('wiggle-soft'), 400);
+          return;
+        }
         if (token.counted) return;
         token.counted = true;
         counted += 1;
@@ -111,108 +223,297 @@ function r1() {
         speak(String(counted));
         if (counted === quantity) {
           setTimeout(() => speak(`Il y en a ${quantity}`), 700);
-          after.replaceChildren(ratingPanel('R.1', { item: String(quantity), labels: { plus: 'Compté juste à voix haute ✅' }, onRated: () => { quantity = 1 + Math.floor(Math.random() * 5); draw(); } }));
+          after.replaceChildren(ratingPanel('R.1', {
+            item: String(quantity), meta: { level: p.level, stage }, labels: { plus: 'Compté juste à voix haute ✅' },
+            onRated: () => draw(true),
+          }));
         }
       };
       return el;
-    });
+    };
+    const tokens = [];
+    const extras = stage >= 4 ? (stage >= 5 ? 2 : 1 + Math.floor(rand() * 2)) : 0;
+    const mid = Math.floor(quantity / 2);
+    for (let i = 0; i < quantity; i += 1) {
+      if (i === mid && extras > 0) for (let k = 0; k < extras; k += 1) tokens.push(makeToken('🍌', false));
+      tokens.push(makeToken('🍎', true));
+    }
     mat.replaceChildren(...tokens);
   };
-  const select = h('select', { onchange: (e) => { quantity = Number(e.target.value); draw(); } }, [1, 2, 3, 4, 5].map((n) => h('option', { value: n, selected: n === quantity }, `${n}`)));
   draw();
-  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, h('span', {}, L('exQuantity')), select), mat, after);
+  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, h('span', {}, L('exQuantity')), select), ask, mat, after);
 }
 
-// R.2 : constellation → chiffre.
+// Chiffres proches d'une réponse, puis complément dans 1..20 (assez de choix pour tous les niveaux).
+const nearDigits = (answer) => [answer - 2, answer - 1, answer + 1, answer + 2, answer + 3].filter((x) => x >= 1 && x <= 20);
+const numberChoices = (answer, { count = 2, near = [], rand = Math.random } = {}) => {
+  const want = Math.max(1, Math.min(8, Math.round(Number(count) || 2)));
+  const picked = [];
+  const push = (v) => {
+    if (picked.length < want - 1 && Number.isInteger(v) && v >= 1 && v <= 20 && v !== answer && !picked.includes(v)) picked.push(v);
+  };
+  near.forEach(push);
+  rShuffle(rand, Array.from({ length: 20 }, (_, i) => i + 1)).forEach(push);
+  return [{ emoji: String(answer), correct: true }, ...picked.map((v) => ({ emoji: String(v), correct: false }))];
+};
+
+// R.2 : constellation → chiffre. L Q-19 : maximum par étape (3 à 20).
+// Étape 5 : petite addition. Étape 6 : « Il en reste combien ? » avec des objets barrés en gris (jamais rouges).
 const r2 = () => trialLoop((next) => {
-  const n = 1 + Math.floor(Math.random() * 5);
+  const { p, stage } = levelFor('R.2');
+  const rand = nextTrialRandom('R.2');
+  const max = Math.min(20, Math.max(1, p.maxCount));
   const after = h('div', { class: 'row center' });
-  const dots = h('div', { class: `dots dots-${n}` }, Array.from({ length: n }, () => h('span', { class: 'dot on' })));
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, L('exHowMany')), dots,
-    h('div', { class: 'letters' }, choiceBoard({ choices: letterChoices(String(n), ['1', '2', '3', '4', '5']), cols: 4, onAnswer: (first, choice, outcome) => {
-      rateFromOutcome('R.2', outcome, { item: String(n) });
+  let answer;
+  let askText = L('exHowMany');
+  let visual;
+  let addition = false;
+  if (stage >= 6) {
+    const total = rInt(rand, 2, max);
+    const gone = rInt(rand, 1, total - 1);
+    answer = total - gone;
+    askText = 'Il en reste combien ?';
+    visual = h('div', { class: `dots dots-${total}` }, Array.from({ length: total }, (_, i) => h('span', {
+      class: `dot on${i >= answer ? ' count-gone count-crossed' : ''}`,
+    })));
+  } else if (stage === 5) {
+    addition = true;
+    const a = rInt(rand, 1, Math.max(1, Math.floor(max / 2)));
+    const b = rInt(rand, 1, Math.max(1, max - a));
+    answer = a + b;
+    askText = 'Combien en tout ?';
+    const group = (k) => h('div', { class: 'dots' }, Array.from({ length: k }, () => h('span', { class: 'dot on' })));
+    visual = h('div', { class: 'addition' }, group(a), h('span', { class: 'op' }, '+'), group(b));
+  } else {
+    answer = rInt(rand, 1, max);
+    visual = h('div', { class: `dots dots-${answer}` }, Array.from({ length: answer }, () => h('span', { class: 'dot on' })));
+  }
+  const choices = numberChoices(answer, { count: Math.min(8, p.choices + 1), near: nearDigits(answer), rand });
+  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, askText), visual,
+    h('div', { class: 'letters' }, choiceBoard({ choices, cols: 4, onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('R.2', outcome, { item: String(answer), meta: { addition, level: p.level, stage } });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });
 
-// R.3 : comptine jusqu'à 10, chiffres cachés sous des nuages, dévoilés après validation de l'adulte.
+// R.3 : comptine avec des nuages. L Q-21 : étapes 1-3 jusqu'à 10 ; étape 4 jusqu'à 20 ;
+// étape 5 départ à un nombre au hasard puis jusqu'à 20 ; étape 6 compte à rebours de 10 à 1.
 function r3() {
   let revealed = 0;
+  let sequence = [];
+  let currentStage = 1;
+  const lead = h('div');
   const clouds = h('div', { class: 'clouds' });
   const after = h('div');
+  const paint = () => {
+    clouds.replaceChildren(...sequence.map((value, i) => h('button', {
+      type: 'button',
+      class: `cloud${i < revealed ? ' open' : ''}${i === revealed ? ' next' : ''}`,
+      onclick: () => {
+        if (i !== revealed) return;
+        revealed += 1;
+        speak(String(value));
+        paint();
+        if (revealed === sequence.length) {
+          const end = sequence[sequence.length - 1];
+          const countdown = currentStage >= 6;
+          speak(countdown ? 'Bravo, compte à rebours terminé !' : `Bravo, jusqu’à ${end} !`);
+          after.replaceChildren(praise(countdown ? 'Compte à rebours terminé !' : `Jusqu’à ${end} !`));
+        }
+      },
+    }, i < revealed ? String(value) : '☁️')));
+  };
   const draw = () => {
-    clouds.replaceChildren(...Array.from({ length: 10 }, (_, i) => h('button', {
-      type: 'button', class: `cloud${i < revealed ? ' open' : ''}${i === revealed ? ' next' : ''}`,
-      onclick: () => { if (i !== revealed) return; revealed += 1; draw(); if (revealed === 10) { speak('Bravo, jusqu’à 10 !'); after.replaceChildren(praise('Jusqu’à 10 !')); } },
-    }, i < revealed ? String(i + 1) : '☁️')));
+    const { stage } = levelFor('R.3');
+    const rand = nextTrialRandom('R.3');
+    currentStage = stage;
+    revealed = 0;
+    if (stage <= 3) sequence = Array.from({ length: 10 }, (_, i) => i + 1);
+    else if (stage === 4) sequence = Array.from({ length: 20 }, (_, i) => i + 1);
+    else if (stage === 5) {
+      const max = 20;
+      const start = rInt(rand, 2, max - 2);
+      sequence = Array.from({ length: max - start + 1 }, (_, i) => start + i);
+    } else sequence = Array.from({ length: 10 }, (_, i) => 10 - i);
+    lead.replaceChildren(
+      stage >= 5 ? h('p', { class: 'ask' }, stage >= 6 ? 'Compte à rebours depuis 10' : `Commence à ${sequence[0]}`) : null,
+      h('p', { class: 'note' }, L('exCloudCount')),
+    );
+    after.replaceChildren();
+    paint();
   };
   draw();
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, L('exCloudCount')), clouds, after,
-    ratingPanel('R.3', { item: 'comptine', meta: () => ({ reached: revealed }), labels: { plus: 'Récitation complète ✅', minus: 'Incomplète 🌱' }, onRated: () => { revealed = 0; after.replaceChildren(); draw(); } }));
+  return h('div', { class: 'stack' }, lead, clouds, after,
+    ratingPanel('R.3', {
+      item: 'comptine',
+      meta: () => ({ reached: revealed, total: sequence.length, stage: currentStage }),
+      labels: { plus: 'Récitation complète ✅', minus: 'Incomplète 🌱' },
+      onRated: () => { revealed = 0; draw(); },
+    }));
 }
 
-// T.1 : reconnaître son prénom parmi 3 mots.
+// T.1 : reconnaître son prénom. L Q-21 : 2, 2, 3, 4, 5, 5 distracteurs selon l'étape ;
+// dès l'étape 3, noms inventés de même initiale ou de même longueur que l'enfant (jamais son vrai prénom).
+const FICTIONAL_NAMES = [
+  'OMAR', 'SARA', 'LINA', 'ADAM', 'NOUR', 'ANIS', 'SALMA', 'RAYAN', 'IMANE', 'YOUSSEF', 'AMIRA', 'KARIM',
+  'LEILA', 'HAMZA', 'ZINEB', 'MEHDI', 'SOFIA', 'ILYAS', 'NADA', 'TARIK', 'AMINE', 'HANANE', 'WALID', 'RANIA',
+  'BILAL', 'SORAYA', 'NADIR', 'MALAK', 'MOUNA', 'AHLAM', 'YASMINE', 'JIHAD', 'ALI', 'AYA', 'INA', 'LEO', 'TOM',
+  'MAX', 'ZOE', 'INES', 'JADE', 'NORA', 'EMMA', 'HUGO', 'ISSA', 'MARIAM', 'YASSIN', 'ASSIA', 'LOUIS', 'SIRINE', 'ANAYA', 'ILIAN',
+  // Prénoms inventés en plus pour que l'étape 5-6 garde assez de proches (même initiale ou longueur).
+  'MILO', 'MAYA', 'MANEL', 'MOUAD', 'MELINA',
+];
+const T1_DISTRACTORS = [2, 2, 3, 4, 5, 5];
+const nameDistractors = (name, stage, rand) => {
+  const key = String(name || '').trim().toUpperCase();
+  const pool = FICTIONAL_NAMES.filter((w) => w.toUpperCase() !== key);
+  const count = T1_DISTRACTORS[Math.max(0, Math.min(T1_DISTRACTORS.length - 1, stage - 1))];
+  if (stage < 3) return rShuffle(rand, pool).slice(0, count);
+  const near = pool.filter((w) => (key && w[0] === key[0]) || w.length === key.length);
+  const far = pool.filter((w) => !near.includes(w));
+  return [...rShuffle(rand, near), ...rShuffle(rand, far)].slice(0, count);
+};
 const t1 = () => trialLoop((next) => {
+  const { p, stage } = levelFor('T.1');
+  const rand = nextTrialRandom('T.1');
   const name = childName();
-  const distractors = ['OMAR', 'SARA', 'LINA', 'ADAM'].filter((w) => w !== name).slice(0, 2);
+  const distractors = nameDistractors(name, stage, rand);
   const after = h('div', { class: 'row center' });
   const ask = L('exShowName');
   setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask),
-    h('div', { class: 'words' }, choiceBoard({ choices: [{ emoji: name, correct: true }, ...distractors.map((w) => ({ emoji: w, correct: false }))], cols: 3, praise: L('exYesName'), onAnswer: (first, choice, outcome) => {
-      rateFromOutcome('T.1', outcome, { item: 'prenom' });
+    h('div', { class: 'words' }, choiceBoard({ choices: [{ emoji: name, correct: true }, ...distractors.map((w) => ({ emoji: w, correct: false }))], cols: 3, targetCount: distractors.length + 1, praise: L('exYesName'), onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('T.1', outcome, { item: 'prenom', meta: { level: p.level, stage } });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });
 
-const familiarWords = () => [{ id: 'papa', word: 'PAPA' }, { id: 'mama', word: 'MAMA' }, { id: 'prenom', word: childName() }];
+const familiarWords = () => [
+  { id: 'papa', word: 'PAPA', emoji: '👨' },
+  { id: 'mama', word: 'MAMA', emoji: '👩' },
+  { id: 'prenom', word: childName(), emoji: '🧒' },
+];
 const wordSelect = (onPick) => h('select', { onchange: (e) => onPick(familiarWords().find((w) => w.id === e.target.value)) },
   familiarWords().map((w) => h('option', { value: w.id }, w.word)));
+const wordImage = (w) => h('div', { class: 'big-card' }, h('span', { class: 'emoji' }, w.emoji));
+
+// L Q-20 : lettres pièges (étape 3 : 1 ou 2 ; étape 5 et plus : 3), toujours hors du mot.
+const TRAP_ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const trapCount = (stage, rand) => {
+  if (stage === 3) return 1 + Math.floor(rand() * 2);
+  return stage >= 5 ? 3 : 0;
+};
+const trapLetters = (word, stage, rand) => {
+  const n = trapCount(stage, rand);
+  if (!n) return [];
+  const used = new Set([...word].map((c) => c.toUpperCase()));
+  return rSample(rand, TRAP_ALPHABET.filter((c) => !used.has(c)), n);
+};
 
 // T.2 : reconstituer le mot avec des lettres mobiles, puis le copier sous le modèle.
+// L Q-20 : étape 3 lettres pièges ; étape 4 modèle caché après 5 s avec « 👀 Revoir » (compte comme aide) ;
+// étape 5+ uniquement l'image, sans modèle écrit, avec 3 lettres pièges.
 function t2() {
   let current = familiarWords()[0];
+  let cleanupModel = null;
   const stage = h('div', { class: 'stack' });
   const draw = () => {
+    if (cleanupModel) { cleanupModel(); cleanupModel = null; }
+    const { stage: s } = levelFor('T.2');
+    const rand = nextTrialRandom('T.2');
+    let replayed = false;
+    const word = current.word;
     let filled = 0;
-    const slots = [...current.word].map(() => h('span', { class: 'slot' }, ''));
-    const tiles = shuffle([...current.word].map((letter, i) => ({ letter, i }))).map(({ letter }) => {
-      const tile = h('button', { type: 'button', class: 'magnet' }, letter);
+    const slots = [...word].map(() => h('span', { class: 'slot' }, ''));
+    const entries = [...word].map((letter) => ({ letter, trap: false }));
+    trapLetters(word, s, rand).forEach((letter) => entries.push({ letter, trap: true }));
+    const tiles = rShuffle(rand, entries).map(({ letter, trap }) => {
+      const tile = h('button', { type: 'button', class: `magnet${trap ? ' trap' : ''}` }, letter);
       tile.onclick = () => {
-        if (letter !== current.word[filled]) { tile.classList.add('wiggle-soft'); setTimeout(() => tile.classList.remove('wiggle-soft'), 400); return; }
-        slots[filled].textContent = letter; slots[filled].classList.add('on');
+        if (trap || letter !== word[filled]) {
+          tile.classList.add('wiggle-soft');
+          setTimeout(() => tile.classList.remove('wiggle-soft'), 400);
+          return;
+        }
+        slots[filled].textContent = letter;
+        slots[filled].classList.add('on');
         tile.style.visibility = 'hidden';
         filled += 1;
         speak(letter);
-        if (filled === current.word.length) setTimeout(() => speak(current.word.toLowerCase()), 600);
+        if (filled === word.length) setTimeout(() => speak(word.toLowerCase()), 600);
       };
       return tile;
     });
-    stage.replaceChildren(h('div', { class: 'model-word' }, current.word), h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles),
-      h('h3', {}, L('exCopyModel')), copyCanvas(current.word, { goalId: null }),
-      ratingPanel('T.2', { item: () => current.id, labels: { plus: 'Copie correcte ✅' } }));
+    let modelPart = null;
+    if (s === 4) {
+      const mem = modelMemory({
+        stage: s, model: h('div', { class: 'model-word' }, word), onReveal: () => { replayed = true; },
+      });
+      cleanupModel = mem.cleanup;
+      modelPart = mem.element;
+    } else if (s <= 3) {
+      modelPart = h('div', { class: 'model-word' }, word);
+    }
+    const copyPart = s <= 3 ? [h('h3', {}, L('exCopyModel')), copyCanvas(word, { goalId: null })] : [];
+    stage.replaceChildren(wordImage(current), modelPart, h('div', { class: 'slots' }, slots),
+      h('div', { class: 'magnet-row' }, tiles), ...copyPart,
+      ratingPanel('T.2', {
+        item: () => current.id, labels: { plus: 'Copie correcte ✅' }, autoHelp: () => replayed,
+      }));
   };
   draw();
   return h('div', { class: 'stack' }, wordSelect((w) => { current = w; draw(); }), stage);
 }
 
-// T.3 : épeler en pointant chaque lettre.
+// T.3 : épeler en pointant chaque lettre. Même progression que T.2 (lettres pièges et modèle caché).
 function t3() {
   let current = familiarWords()[0];
+  let cleanupModel = null;
   const row = h('div', { class: 'spell-row' });
+  const extra = h('div', { class: 'stack' });
   const draw = () => {
+    if (cleanupModel) { cleanupModel(); cleanupModel = null; }
+    const { stage: s } = levelFor('T.3');
+    const rand = nextTrialRandom('T.3');
+    let replayed = false;
+    const word = current.word;
     let index = 0;
-    row.replaceChildren(...[...current.word].map((letter, i) => h('button', { type: 'button', class: 'letter-card small', onclick: async (e) => {
-      if (i !== index) return;
-      index += 1;
-      e.currentTarget.classList.add('lit');
-      await speak(letter);
-      if (index === current.word.length) { await sleep(300); speak(current.word.toLowerCase()); }
-    } }, letter)));
+    const entries = [...word].map((letter, i) => ({ letter, i, trap: false }));
+    trapLetters(word, s, rand).forEach((letter) => entries.push({ letter, trap: true }));
+    row.replaceChildren(...rShuffle(rand, entries).map(({ letter, i, trap }) => h('button', {
+      type: 'button',
+      class: `letter-card small${trap ? ' trap' : ''}`,
+      onclick: async (event) => {
+        const el = event.currentTarget;
+        if (trap) {
+          el.classList.add('wiggle-soft');
+          setTimeout(() => el.classList.remove('wiggle-soft'), 400);
+          return;
+        }
+        if (i !== index) return;
+        index += 1;
+        el.classList.add('lit');
+        await speak(letter);
+        if (index === word.length) { await sleep(300); speak(word.toLowerCase()); }
+      },
+    }, letter)));
+    let modelPart = null;
+    if (s === 4) {
+      const mem = modelMemory({
+        stage: s, model: h('div', { class: 'model-word' }, word), onReveal: () => { replayed = true; },
+      });
+      cleanupModel = mem.cleanup;
+      modelPart = mem.element;
+    } else if (s <= 3) {
+      modelPart = h('div', { class: 'model-word' }, word);
+    }
+    extra.replaceChildren(wordImage(current), modelPart, h('p', { class: 'note' }, L('exPointLetters')), row,
+      ratingPanel('T.3', {
+        item: () => current.id, labels: { plus: 'Épelé correctement ✅' },
+        autoHelp: () => replayed, onRated: draw,
+      }));
   };
   draw();
-  return h('div', { class: 'stack' }, wordSelect((w) => { current = w; draw(); }), h('p', { class: 'note' }, L('exPointLetters')), row,
-    ratingPanel('T.3', { item: () => current.id, labels: { plus: 'Épelé correctement ✅' }, onRated: draw }));
+  return h('div', { class: 'stack' }, wordSelect((w) => { current = w; draw(); }), extra);
 }
 
 export const EXERCISES = { 'Q.1': q1, 'Q.2': q2, 'Q.3': q3, 'R.1': r1, 'R.2': r2, 'R.3': r3, 'T.1': t1, 'T.2': t2, 'T.3': t3 };

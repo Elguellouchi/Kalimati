@@ -3479,3 +3479,14 @@ body:not(.parent) .measure-timer { display: none; }
 .skeleton-line:nth-child(3) { width: 62%; }
 .skeleton-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px var(--gap, 16px); }
 .skeleton-tile { aspect-ratio: 1 / 1.12; border-radius: 18px; background: color-mix(in srgb, var(--line) 55%, var(--surface)); }
+
+/* Lot Q (v10.87) : modèle caché avec 👀 Revoir, comptage éparpillé ou avec objets en trop. */
+.model-hidden { display: none !important; }
+.model-memory { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.puzzle-model { max-width: min(100%, 240px); height: auto; border-radius: 16px; border: 3px solid var(--soft); background: var(--surface); }
+.count-mat.scattered { align-items: center; justify-content: center; gap: 24px 30px; padding: 28px 16px; max-width: 480px; }
+.count-mat.scattered .count-token:nth-child(2n) { transform: translateY(22px); }
+.count-mat.scattered .count-token:nth-child(3n) { transform: translateY(-14px) translateX(8px); }
+.count-token.count-other { border-style: dashed; opacity: .8; }
+.count-token.count-gone { opacity: .38; filter: grayscale(1); }
+.count-token.count-crossed::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--muted); pointer-events: none; }
