@@ -147,10 +147,13 @@ async function allPairs(page) {
 async function q2Target(page) {
   return page.evaluate(async () => {
     const levels = await import(new URL('modules/levels.js', location.href).href);
+    const lotQ = await import(new URL('modules/lot-q.js', location.href).href);
     const content = await import(new URL('modules/content.js', location.href).href);
     const level = levels.levelOf('Q.2').currentLevel;
+    const stage = levels.levelParams(level).stage;
     const rand = levels.seeded(`Q.2|${level}|0`);
-    const sound = levels.rPick(rand, content.SOUNDS);
+    // Même tirage que l'application : 5 sons d'origine aux étapes 1-2, 12 sons dès l'étape 3.
+    const sound = lotQ.soundForStage(rand, stage, content.SOUNDS);
     return { id: sound.id, letter: sound.letter };
   });
 }

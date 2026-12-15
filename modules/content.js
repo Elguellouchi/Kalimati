@@ -206,8 +206,10 @@ export const SOUNDS = [
   { id: 'a', letter: 'A', say: 'aaa' }, { id: 'm', letter: 'M', say: 'mmmm' }, { id: 's', letter: 'S', say: 'ssss' },
   { id: 'i', letter: 'I', say: 'iii' }, { id: 'r', letter: 'R', say: 'rrrr' },
   // Lot Q (Q.2) : sons proches b/p, d/t, f/v, m/n pour les distracteurs de l'étape 3 et plus.
-  { id: 'b', letter: 'B', say: 'bbb' }, { id: 'p', letter: 'P', say: 'ppp' },
-  { id: 'd', letter: 'D', say: 'ddd' }, { id: 't', letter: 'T', say: 'ttt' },
+  // b, p, d, t sont dits en syllabe courte (« be », « pe », « de », « te ») : répéter la lettre
+  // (« bbb », « ttt ») sonne faux ou est épelé par la voix du téléphone.
+  { id: 'b', letter: 'B', say: 'be' }, { id: 'p', letter: 'P', say: 'pe' },
+  { id: 'd', letter: 'D', say: 'de' }, { id: 't', letter: 'T', say: 'te' },
   { id: 'f', letter: 'F', say: 'fff' }, { id: 'v', letter: 'V', say: 'vvv' },
   { id: 'n', letter: 'N', say: 'nnn' },
 ];

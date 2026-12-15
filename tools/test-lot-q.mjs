@@ -322,6 +322,67 @@ async function main() {
     }
   });
 
+  // Générateur déterministe pour tirer 200 sons sans dépendre du hasard du téléphone.
+  const prng = (seed) => {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const baseSounds = ['a', 'm', 's', 'i', 'r'];
+
+  await check('Q.2 : niveaux 1 et 51, 200 essais tirés restent sur a, m, s, i ou r', () => {
+    for (const level of [1, 51]) {
+      const stage = engine.levelParams(level).stage;
+      assert.ok(stage === 1 || stage === 2, `niveau ${level} : étape 1 ou 2`);
+      const rand = prng(level * 7919);
+      const seen = new Set();
+      for (let i = 0; i < 200; i += 1) {
+        const sound = q.soundForStage(rand, stage, content.SOUNDS);
+        assert.ok(sound, `niveau ${level}, essai ${i + 1} : un son est tiré`);
+        const id = String(sound.id).toLowerCase();
+        assert.ok(baseSounds.includes(id), `niveau ${level}, essai ${i + 1} : son ${id} hors des 5 sons d’origine`);
+        seen.add(id);
+      }
+      assert.ok(seen.size >= 2, `niveau ${level} : plusieurs sons d’origine sont tirés`);
+    }
+  });
+
+  await check('Q.2 : niveau 151 (étape 3), au moins un essai sur 200 tire un son ajouté', () => {
+    const level = 151;
+    const stage = engine.levelParams(level).stage;
+    assert.equal(stage, 3);
+    assert.equal(q.soundPoolForStage(stage, content.SOUNDS).length, 12);
+    const rand = prng(level * 7919);
+    const added = new Set();
+    for (let i = 0; i < 200; i += 1) {
+      const sound = q.soundForStage(rand, stage, content.SOUNDS);
+      const id = String(sound.id).toLowerCase();
+      if (!baseSounds.includes(id)) added.add(id);
+    }
+    assert.ok(added.size >= 1, 'au moins un son ajouté (b, p, d, t, f, v, n) est tiré à l’étape 3');
+  });
+
+  await check('Q.2 : aucun son de SOUNDS ne répète la consonne b, p, d ou t dans son say', () => {
+    for (const sound of content.SOUNDS) {
+      const letter = String(sound.letter || sound.id || '').toUpperCase();
+      const say = String(sound.say || '').toLowerCase();
+      if (['B', 'P', 'D', 'T'].includes(letter)) {
+        assert.ok(!new RegExp(`^${letter.toLowerCase()}+$`).test(say), `son ${sound.id} : say « ${sound.say} » répète la lettre`);
+      }
+    }
+    const byId = new Map(content.SOUNDS.map((s) => [String(s.id).toLowerCase(), s]));
+    for (const [id, say] of [['b', 'be'], ['p', 'pe'], ['d', 'de'], ['t', 'te']]) {
+      assert.equal(String(byId.get(id).say).toLowerCase(), say, `le son ${id} se dit « ${say} »`);
+    }
+    for (const [id, say] of [['f', 'fff'], ['v', 'vvv'], ['n', 'nnn']]) {
+      assert.equal(String(byId.get(id).say).toLowerCase(), say, `le son ${id} reste tenu « ${say} »`);
+    }
+  });
+
   await check('L Q-13 : chaque paire de PAIRS a une famille (80 paires, aucune nouvelle paire)', () => {
     assert.equal(content.PAIRS.length, 80);
     for (const pair of content.PAIRS) {

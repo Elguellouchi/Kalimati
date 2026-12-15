@@ -2,7 +2,8 @@
 // modèle caché avec bouton « 👀 Revoir », aide plus tardive et lettres/sons proches.
 // Dépendances : level-engine.js (fonctions pures). Aucun réseau, aucune donnée personnelle.
 // API exportée : pickCloseDistractors, modelHideDelayMs, helpDelayBonusMs, autoHelpAllowed,
-//   applyStageHelpDelay, modelMemory, confusableLetters, confusableSounds, applyCase, letterCasing.
+//   applyStageHelpDelay, modelMemory, confusableLetters, confusableSounds, applyCase, letterCasing,
+//   soundPoolForStage, soundForStage.
 // État partagé : aucun. Journal erreurs : aucun.
 
 import { levelParams } from './level-engine.js';
@@ -203,6 +204,24 @@ export function confusableSounds(sound) {
   const group = SOUND_GROUPS.find((g) => g.includes(c));
   if (!group) return [];
   return group.filter((x) => x !== c);
+}
+
+// Sons à trouver de Q.2 : aux étapes 1-2, seulement les 5 sons d'origine (a, m, s, i, r) ;
+// à partir de l'étape 3, les 12 sons (les sons ajoutés peuvent aussi être à trouver).
+// La liste des sons est passée par l'appelant (pas d'import de content.js ici : cycle évité).
+const BASE_SOUND_IDS = ['a', 'm', 's', 'i', 'r'];
+export function soundPoolForStage(stage, sounds = []) {
+  const s = Number(stage) || 1;
+  const list = Array.isArray(sounds) ? sounds : [];
+  if (s >= 3) return [...list];
+  return list.filter((x) => x && BASE_SOUND_IDS.includes(String(x.id).toLowerCase()));
+}
+
+// Tire le son à trouver dans le pool de l'étape (un seul appel au hasard, comme rPick).
+export function soundForStage(rand, stage, sounds = []) {
+  const pool = soundPoolForStage(stage, sounds);
+  const r = Math.max(0, Math.min(0.999999, Number(rand()) || 0));
+  return pool[Math.floor(r * pool.length)];
 }
 
 // Écriture des lettres selon l'étape (L Q-18) :

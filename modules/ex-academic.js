@@ -18,7 +18,7 @@ import { copyCanvas } from './ex-writing.js';
 import { LETTERS, SOUNDS, CONSONANTS, VOWELS } from './content.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rInt, rShuffle, rSample } from './levels.js';
-import { pickCloseDistractors, modelMemory, confusableLetters, confusableSounds, letterCasing, applyCase } from './lot-q.js';
+import { pickCloseDistractors, modelMemory, confusableLetters, confusableSounds, letterCasing, applyCase, soundForStage } from './lot-q.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
 const L = (key, vars) => tx(key, getActiveLang(), vars);
@@ -97,10 +97,11 @@ function q1expressive() {
 const q1 = () => modeTabs([['👉 Montre-moi', q1receptive], ['🗣️ Nomme', q1expressive]]);
 
 // Q.2 : son pur → lettre. L Q-21 : le nombre de choix suit le niveau, sons proches dès l'étape 3.
+// Correction : étapes 1-2 le son à trouver vient seulement des 5 sons d'origine ; étape 3+ les 12 sons.
 const q2 = () => trialLoop((next) => {
   const { p, stage } = levelFor('Q.2');
   const rand = nextTrialRandom('Q.2');
-  const sound = rPick(rand, SOUNDS);
+  const sound = soundForStage(rand, stage, SOUNDS);
   const after = h('div', { class: 'row center' });
   const play = () => speak(sound.say, { rate: 0.6 });
   setTimeout(play, 300);
