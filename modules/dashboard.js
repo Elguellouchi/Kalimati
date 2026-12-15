@@ -60,13 +60,17 @@ function profileForm() {
   const calm = h('input', { type: 'checkbox' });
   calm.checked = Boolean(profile.calmMode);
   calm.onchange = () => saveProfile({ calmMode: calm.checked });
+  // v10.86 (Lot P) : montée rapide des niveaux (oui par défaut quand le réglage est absent).
+  const fastClimb = h('input', { type: 'checkbox' });
+  fastClimb.checked = profile.fastClimb !== false;
+  fastClimb.onchange = () => saveProfile({ fastClimb: fastClimb.checked });
   const options = (list, current) => list.map(([value, label]) => {
     const o = h('option', { value }, label);
     if (String(current) === String(value)) o.selected = true;
     return o;
   });
   const hintSel = h('select', {}, options([['3', '3 secondes'], ['5', '5 secondes (conseillé)'], ['8', '8 secondes'], ['0', 'Pas d’aide']], profile.hintDelaySec ?? 5));
-  const choiceSel = h('select', {}, options([['auto', 'Automatique (2 à 4 selon les 8 derniers essais)'], ['2', 'Toujours 2'], ['3', 'Toujours 3'], ['4', 'Toujours 4']], profile.fixedChoiceCount ?? 'auto'));
+  const choiceSel = h('select', {}, options([['auto', 'Automatique (selon le niveau et les 8 derniers essais)'], ['2', 'Toujours 2'], ['3', 'Toujours 3'], ['4', 'Toujours 4']], profile.fixedChoiceCount ?? 'auto'));
   const timerSel = h('select', {}, options([['silent', 'Silencieux : le disque se remplit doucement, sans chiffres'], ['numbers', 'Compte à rebours chiffré (option parentale)']], getTimerShowNumbers() ? 'numbers' : 'silent'));
   timerSel.onchange = async () => {
     const on = timerSel.value === 'numbers';
@@ -76,12 +80,13 @@ function profileForm() {
   // v10.40 (Lot 2.2) : fille ou garçon, pour accorder les mots (« Cansada » / « Cansado », « تعبانة » / « تعبان »).
   const genderSel = h('select', { 'aria-label': 'L’enfant est' }, options([['girl', 'Une fille'], ['boy', 'Un garçon']], getChildGender()));
   genderSel.onchange = async () => { await setChildGender(genderSel.value); saved.textContent = 'Accords mis à jour ✅'; };
-  const lotA = () => ({ calmMode: calm.checked, hintDelaySec: Number(hintSel.value), fixedChoiceCount: choiceSel.value === 'auto' ? 'auto' : Number(choiceSel.value) });
+  const lotA = () => ({ calmMode: calm.checked, fastClimb: fastClimb.checked, hintDelaySec: Number(hintSel.value), fixedChoiceCount: choiceSel.value === 'auto' ? 'auto' : Number(choiceSel.value) });
   return h('details', { class: 'card-box' },
     h('summary', {}, '👧 Profil de l’enfant (reste dans ce téléphone)'),
     h('div', { class: 'stack' }, fields.map(([key, label]) => h('label', { class: 'field' }, label, inputs[key])),
       h('label', { class: 'field' }, '⚧ L’enfant est (pour accorder « fatigué / fatiguée » dans toutes les langues)', genderSel),
       h('label', { class: 'row' }, calm, ' 🌿 Mode calme (pas de petits sons, animations lentes ; la voix reste)'),
+      h('label', { class: 'row' }, fastClimb, ' ⚡ Montée rapide (5 réussites seule d’affilée : +10 niveaux ; deux fois de suite : début de l’étape suivante)'),
       h('label', { class: 'field' }, '👆 Aide avant l’erreur dans les jeux (la bonne image grossit doucement)', hintSel),
       h('label', { class: 'field' }, '🎯 Nombre d’images à choisir dans les jeux', choiceSel),
       h('label', { class: 'field' }, '⏳ Sablier (jeux et routines)', timerSel),

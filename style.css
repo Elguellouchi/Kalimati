@@ -383,7 +383,8 @@ body:not(.parent) .rating-adult { display: none !important; }
 .social-card { border-color: var(--peach); }
 .choices { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
 /* v10.74 (lot design D) : cibles de choix jamais plus petites que 96 px, et jamais plus de
-   deux colonnes sur un téléphone étroit (2 × 2 pour quatre choix). Un choix seul prend la ligne. */
+   deux colonnes sur un téléphone étroit (2 × 2 pour quatre choix). Un choix seul prend la ligne.
+   v10.86 (Lot P) : avec 8 images, cela fait 4 lignes de 2 sur un téléphone étroit. */
 .choices .choice { min-height: 96px; }
 @media (max-width: 430px) {
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -825,6 +826,16 @@ body.is-fatal #morph-slot { display: none; }
 .level-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .level-tools input { width: 84px; padding: 5px 8px; }
 .level-tools select { padding: 5px 8px; }
+/* v10.86 (Lot P) : notes adultes du bandeau de niveau, douces et lisibles dans les trois thèmes. */
+.level-fixed-note { margin: 0; font-size: 13px; color: var(--muted); }
+.level-return-note {
+  margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  background: var(--amber-fill); color: var(--amber-ink); border: 1px solid var(--amber);
+}
+.level-not-following {
+  margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 13px;
+  background: var(--surface-mid); color: var(--muted); border: 1px solid var(--line);
+}
 .level-toast {
   position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 30; max-width: 90vw; text-align: center;
   background: var(--surface); color: var(--brand); border: 3px solid #FFD54F; border-radius: 22px; padding: 16px 22px;
