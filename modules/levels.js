@@ -151,14 +151,6 @@ function applyOne(goalId, trial, { corrected = false } = {}) {
   if (event === 'levelup' || event === 'stepdown') trialsSinceChange.set(goalId, 0);
   save();
   if (event === 'levelup') celebrate(from, next);
-  if (event === 'stepdown') {
-    try {
-      const toast = h('div', { class: 'level-toast', role: 'status' }, `🌱 On consolide au niveau ${state.currentLevel}, sans se presser.`);
-      document.body.append(toast);
-      setTimeout(() => toast.classList.add('out'), 2600);
-      setTimeout(() => toast.remove(), 3400);
-    } catch (e) { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_toast_niveau_sans_dom', { module: 'modules/levels.js', sev: 'warn' }); }
-  }
   notify(goalId, event);
 }
 

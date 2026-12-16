@@ -219,6 +219,36 @@ test('Lot R-bis défaut 2 : sans erreur à 100 %, toucher le piège puis réussi
   expect(res.trial.meta.status).toBe('apres_erreur');
 });
 
+test('Lot R-bis défaut 4 : en mode enfant, la descente d’un niveau ne montre aucun message', async ({ page }) => {
+  await boot(page);
+  const res = await page.evaluate(async () => {
+    const levels = await import(new URL('modules/levels.js', location.href).href);
+    const aba = await import(new URL('modules/aba.js', location.href).href);
+    levels.setLevel('B.1', 200);
+    const meta = { kind: 'target', target: 'cible-descente', stage: 4 };
+    for (let i = 0; i < 10; i += 1) {
+      await aba.recordTrial('B.1', 'plus', { item: null, meta, skipOutcome: true });
+      await aba.recordTrial('B.1', 'minus', { item: null, meta, skipOutcome: true });
+    }
+    for (let i = 0; i < 3; i += 1) {
+      await aba.recordTrial('B.1', 'minus', { item: null, meta, skipOutcome: true });
+    }
+    await aba.recordTrial('B.1', 'plus', { item: null, meta, skipOutcome: true });
+    await new Promise((r) => setTimeout(r, 60));
+    const state = levels.levelOf('B.1');
+    return {
+      parent: document.body.classList.contains('parent'),
+      level: state.currentLevel,
+      returnedTo: state.returnedTo,
+      toasts: document.querySelectorAll('.level-toast').length,
+    };
+  });
+  expect(res.parent).toBe(false);
+  expect(res.level).toBe(199);
+  expect(res.returnedTo).toBe(199);
+  expect(res.toasts).toBe(0);
+});
+
 test('Lot R : toucher < 400 ms ignoré, réussite seule = célébration pleine, après erreur = sobre sans étoile', async ({ page }) => {
   await boot(page);
   const res = await page.evaluate(async () => {

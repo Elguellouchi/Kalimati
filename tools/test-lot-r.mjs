@@ -210,7 +210,8 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
     ...Array.from({ length: 6 }, (_, i) => ({ result: 'minus', ts: 10 + i })),
   ];
   assert.equal(stepDown(weak, { currentLevel: 80, stageStart: 51, trialsSinceChange: 12 }).down, true);
-  assert.equal(stepDown(weak, { currentLevel: 55, stageStart: 51, trialsSinceChange: 12 }).to, 51);
+  assert.equal(stepDown(weak, { currentLevel: 80, stageStart: 51, trialsSinceChange: 12 }).to, 79, 'R-bis défaut 4 : descente d’un seul niveau');
+  assert.equal(stepDown(weak, { currentLevel: 55, stageStart: 51, trialsSinceChange: 12 }).to, 54);
   assert.equal(stepDown(weak, { currentLevel: 51, stageStart: 51, trialsSinceChange: 12 }).down, false, 'jamais sous le début d’étape');
   assert.equal(stepDown(weak, { currentLevel: 80, stageStart: 51, trialsSinceChange: 4 }).down, false, 'délai de 10 essais');
   assert.equal(stepDown(weak, { currentLevel: 80, stageStart: 51, trialsSinceChange: 12, afterImageWithdrawal: true }).down, false);

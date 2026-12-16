@@ -427,7 +427,7 @@ export function stageGate(trialsByDay, { targetsInGame = 5 } = {}) {
 
 // Retour en arrière doux (LR-20) : < 50 % d'autonomes sur 10 essais et au moins 4 échecs,
 // hors jours difficiles, jamais juste après un retrait d'image, jamais sous le début d'étape,
-// avec un délai de 10 essais entre deux changements.
+// avec un délai de 10 essais entre deux changements. R-bis défaut 4 : on descend d'un seul niveau.
 export function stepDown(recentTrials, ctx = {}) {
   const list = scored(recentTrials).slice(-10);
   const total = list.length;
@@ -438,7 +438,7 @@ export function stepDown(recentTrials, ctx = {}) {
   const notJustWithdrawn = !ctx.afterImageWithdrawal;
   const currentLevel = Number(ctx.currentLevel) || 1;
   const stageStart = Math.max(1, Number(ctx.stageStart) || 1);
-  const candidate = Math.max(stageStart, currentLevel - 10);
+  const candidate = Math.max(stageStart, currentLevel - 1);
   const downTo = candidate < currentLevel ? candidate : null;
   const down = Boolean(conditions && cooldownOk && notJustWithdrawn && downTo !== null);
   return { down, to: downTo, plus, minus, total };
