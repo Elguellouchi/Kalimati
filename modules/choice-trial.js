@@ -64,13 +64,15 @@ import { dayKey } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import {
   defaultTrialState, normalizeTrialState, balancedPosition, notePosition, helpDelayFor,
-  applyTrial, errorlessOpacity, adjustErrorless,
+  applyTrial, errorlessOpacity, adjustErrorless, planNextTrial,
 } from './trial-engine.js';
 
 const states = new Map();
 const loaded = new Set();
 const boards = new Map();
 const lastTap = new Map();
+const pendingKinds = new Map();
+const pendingRands = new Map();
 const KEY = (goalId) => `trialState:${goalId}`;
 let sessionLengthCache = 12;
 try { db.getSetting('sessionLength').then((v) => { if (v !== undefined && v !== null) sessionLengthCache = Number(v) || 0; }).catch(() => { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_duree_seance_illisible', { module: 'modules/choice-trial.js', sev: 'warn' }); }); } catch (e) { sessionLengthCache = 12; }
@@ -100,6 +102,75 @@ export function setHelpTypeFor(goalId, type, { persist = true } = {}) {
     db.setSetting('helpTypes', { ...helpTypesCache }).catch(() => {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_aide_jeu_non_enregistree', { module: 'modules/choice-trial.js', sev: 'warn' });
     });
+  }
+  return clean;
+}
+
+// ---------- Contrat Lot S (L S-03, S-05, S-07) : réglages partagés par jeu et par enfant ----------
+// Six interrupteurs par jeu, tous actifs par défaut. Noms du journal des changements (goal-charts.js).
+export const TRIAL_SWITCHES = Object.freeze({
+  fadeHelp: 'aide-efface',
+  errorBlock: 'apres-erreur',
+  soloPraise: 'grand-bravo-seul',
+  gates: 'portes-reussite',
+  reviews: 'revisions',
+  probes: 'sondes',
+});
+const DEFAULT_SWITCHES = () => ({ fadeHelp: true, errorBlock: true, soloPraise: true, gates: true, reviews: true, probes: true });
+let trialSwitchesCache = {};
+let equalPraiseCache = false;
+async function readLotSSettings() {
+  try {
+    const raw = await db.getSetting('lotSSwitches');
+    if (raw && typeof raw === 'object') trialSwitchesCache = { ...raw };
+    const eq = await db.getSetting('equalPraise');
+    equalPraiseCache = eq === true;
+  } catch (e) {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglages_lot_s_illisibles', { module: 'modules/choice-trial.js', sev: 'warn' });
+  }
+}
+readLotSSettings();
+export async function refreshTrialSwitches() {
+  await readLotSSettings();
+  return { switches: trialSwitchesCache, equalPraise: equalPraiseCache };
+}
+export function trialSwitchesFor(goalId) {
+  const row = trialSwitchesCache[String(goalId || '')] || {};
+  const out = DEFAULT_SWITCHES();
+  Object.keys(out).forEach((k) => { if (typeof row[k] === 'boolean') out[k] = row[k]; });
+  return out;
+}
+export function equalPraiseFor() {
+  return equalPraiseCache === true;
+}
+export async function setEqualPraise(on, { persist = true } = {}) {
+  const clean = on === true;
+  equalPraiseCache = clean;
+  if (persist) {
+    try {
+      await db.setSetting('equalPraise', clean);
+      const gc = await import('./goal-charts.js').catch(() => null);
+      if (gc && typeof gc.recordSwitch === 'function') await gc.recordSwitch(db, 'bravo-egal', clean, dayKey());
+    } catch (e) {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_bravo_egal_non_enregistre', { module: 'modules/choice-trial.js', sev: 'warn' });
+    }
+  }
+  return clean;
+}
+export async function setTrialSwitchFor(goalId, key, value, { persist = true } = {}) {
+  const id = String(goalId || '');
+  if (!Object.prototype.hasOwnProperty.call(TRIAL_SWITCHES, key) || !id) return false;
+  const clean = value === true;
+  const row = { ...(trialSwitchesCache[id] || {}), [key]: clean };
+  trialSwitchesCache = { ...trialSwitchesCache, [id]: row };
+  if (persist) {
+    try {
+      await db.setSetting('lotSSwitches', { ...trialSwitchesCache });
+      const gc = await import('./goal-charts.js').catch(() => null);
+      if (gc && typeof gc.recordSwitch === 'function') await gc.recordSwitch(db, `${TRIAL_SWITCHES[key]}:${id}`, clean, dayKey());
+    } catch (e) {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_interrupteur_lot_s_non_enregistre', { module: 'modules/choice-trial.js', sev: 'warn' });
+    }
   }
   return clean;
 }
@@ -172,18 +243,22 @@ export const targetKeyOf = (choice, fallbackTargetId = null) => {
 
 // Réordonne un plateau pour équilibrer la position de la bonne réponse (LR-04).
 // Retourne un nouveau tableau ; ne déplace jamais les cartes de la grille de communication.
-export function prepareBoardChoices(goalId, choices, correctIndex, { assessment = false, stage = 1, kind = 'target', targetId = null } = {}) {
+export function prepareBoardChoices(goalId, choices, correctIndex, { assessment = false, stage = 1, kind = null, targetId = null } = {}) {
   const id = String(goalId || 'default');
   const list = Array.isArray(choices) ? choices.slice() : [];
   const correct = correctOf(list, correctIndex);
   if (!list.length) return list;
   const cIdx = list.indexOf(correct);
   const resolvedTargetId = targetKeyOf(correct, targetId);
+  const resolvedKind = kind || pendingKinds.get(id) || 'target';
+  pendingKinds.delete(id);
   let ordered = list;
   let pos = cIdx;
   if (!assessment && cIdx >= 0 && list.length > 1) {
     let state = getTrialState(id);
-    pos = balancedPosition(state, list.length, { rand: Math.random });
+    const rand = pendingRands.get(id) || Math.random;
+    pendingRands.delete(id);
+    pos = balancedPosition(state, list.length, { rand });
     const others = list.filter((_, i) => i !== cIdx);
     const rest = others.slice();
     ordered = [];
@@ -195,7 +270,7 @@ export function prepareBoardChoices(goalId, choices, correctIndex, { assessment 
     states.set(id, state);
   }
   boards.set(id, {
-    targetId: resolvedTargetId, pos, n: list.length, stage, kind, helpType: helpTypeFor(id),
+    targetId: resolvedTargetId, pos, n: list.length, stage, kind: resolvedKind, helpType: helpTypeFor(id),
     shownAt: now(), startedAt: now(), wrongTaps: 0, helped: false, helpDelayMs: 0, assessment,
   });
   return ordered;
@@ -296,6 +371,29 @@ export function consumeBoardMeta(goalId) {
   return finishBoard(goalId);
 }
 
+// Genre du plateau en cours (target, transfer, warmup, review, sonde) pour widgets.js.
+export function boardKind(goalId) {
+  const b = boards.get(String(goalId || 'default'));
+  return b && b.kind ? b.kind : 'target';
+}
+
+// Contrat Lot S (L S-06) : pont pour les générateurs. Choisit la cible du prochain essai
+// dans un pool d'ids, lit et écrit trialState:<goalId>, appelle planNextTrial, puis transmet
+// kind et le hasard graine au plateau (prepareBoardChoices).
+export function pickTarget(goalId, pool, rand = Math.random) {
+  const id = String(goalId || 'default');
+  const state = getTrialState(id);
+  const settings = { ...trialSwitchesFor(id), equalPraise: equalPraiseFor() };
+  const res = planNextTrial(state, pool, { rand, day: dayKey(), settings });
+  if (res && res.state) setTrialState(id, res.state);
+  const kind = (res && res.kind) || 'target';
+  if (res && res.targetId !== null && res.targetId !== undefined) {
+    pendingKinds.set(id, kind);
+    if (typeof rand === 'function') pendingRands.set(id, rand);
+  }
+  return { targetId: res && res.targetId !== undefined ? res.targetId : null, kind };
+}
+
 // Aperçu synchrone de la célébration pour le plateau (utilisé avant l'écriture en base).
 export function previewCelebration(goalId, trial) {
   const res = applyTrial(getTrialState(goalId), trial);
@@ -354,5 +452,5 @@ export function currentSessionCount(goalId) {
 }
 
 export function resetChoiceTrialCache() {
-  states.clear(); loaded.clear(); boards.clear(); lastTap.clear();
+  states.clear(); loaded.clear(); boards.clear(); lastTap.clear(); pendingKinds.clear(); pendingRands.clear();
 }

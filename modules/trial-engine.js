@@ -4,6 +4,13 @@
 // API exportée : defaultTrialState, normalizeTrialState, nextTarget, balancedPosition, notePosition,
 //   helpDelayFor, isNewTarget, applyTrial, levelGate, stageGate, stepDown, reviewDue, probeDue,
 //   errorlessOpacity, adjustErrorless, trialTargetId, countDistinctTargets, MAX_TARGETS.
+// Lot S (v10.89) : contrat figé — planNextTrial, scheduleTransfer, celebrationFor.
+//   planNextTrial(state, pool, { rand, day, settings }) -> { targetId, kind, state }
+//     kind : 'target' | 'transfer' | 'warmup' | 'review' | 'probe-maintien' | 'probe-generalisation'
+//     settings : { reviews, probes, errorBlock, fadeHelp, soloPraise, gates } (booléens)
+//   scheduleTransfer(state, targetId, { rand }) -> state ; pendingTransfer = { targetId, dueIn } distinct
+//     de pendingGeneralisation (l'ancien nom avec champ form reste relu comme généralisation).
+//   celebrationFor(result, stage, { kind, hadError, equalPraise, nthAlone }) -> celebration
 // État partagé : aucun. Journal erreurs : aucun.
 
 export const MAX_TARGETS = 200;
@@ -36,12 +43,14 @@ export function defaultTrialState() {
     recentTargets: [],
     recentPositions: [],
     pendingGeneralisation: null,
+    pendingTransfer: null,
     recentOutcomes: [],
     session: { day: null, n: 0 },
     trialCount: 0,
     stagePassDays: [],
     stagePassedDay: null,
     hardDay: false,
+    celebrationCount: 0,
   };
 }
 
@@ -98,15 +107,27 @@ export function normalizeTrialState(raw) {
   out.recentPositions = Array.isArray(raw.recentPositions)
     ? raw.recentPositions.filter((p) => p && typeof p === 'object').map((p) => ({ n: Math.round(Number(p.n) || 0), pos: Math.round(Number(p.pos) || 0) })).slice(-RECENT_KEEP)
     : [];
-  // R-bis défaut 5 : le champ s'appelle désormais pendingGeneralisation (généralisation acquise).
-  // L'ancien nom pendingTransfer est relu puis converti, sans perte pour les téléphones déjà mis à jour.
+  // R-bis défaut 5 : le champ s'appelle pendingGeneralisation (généralisation acquise).
+  // Lot S (L S-02) : pendingTransfer devient le transfert après erreur, distinct de la généralisation.
+  // Un ancien pendingTransfer (v10.88 ou avant) porte toujours un champ form : il est relu comme
+  // pendingGeneralisation, sans perte. Un nouvel objet sans form reste pendingTransfer.
+  const rawPT = raw.pendingTransfer && typeof raw.pendingTransfer === 'object' ? raw.pendingTransfer : null;
+  const legacyPT = rawPT && Object.prototype.hasOwnProperty.call(rawPT, 'form') ? rawPT : null;
   const pendingGen = raw.pendingGeneralisation && typeof raw.pendingGeneralisation === 'object'
     ? raw.pendingGeneralisation
-    : (raw.pendingTransfer && typeof raw.pendingTransfer === 'object' ? raw.pendingTransfer : null);
+    : legacyPT;
   out.pendingGeneralisation = pendingGen
     ? { targetId: String(pendingGen.targetId || ''), dueIn: Math.max(0, Math.round(Number(pendingGen.dueIn) || 0)), form: pendingGen.form || null }
     : null;
-  delete out.pendingTransfer;
+  const newPT = rawPT && rawPT !== legacyPT ? rawPT : null;
+  if (newPT && String(newPT.targetId || '').trim()) {
+    out.pendingTransfer = { targetId: String(newPT.targetId), dueIn: Math.max(1, Math.min(3, Math.round(Number(newPT.dueIn) || 1))) };
+  } else if (legacyPT) {
+    // Compatibilité R-bis : un ancien pendingTransfer converti ne laisse pas de champ vide.
+    delete out.pendingTransfer;
+  } else {
+    out.pendingTransfer = null;
+  }
   out.recentOutcomes = Array.isArray(raw.recentOutcomes) ? raw.recentOutcomes.slice(-OUTCOMES_KEEP) : [];
   out.session = raw.session && typeof raw.session === 'object'
     ? { day: raw.session.day || null, n: Math.max(0, Math.round(Number(raw.session.n) || 0)) }
@@ -114,6 +135,7 @@ export function normalizeTrialState(raw) {
   out.trialCount = Math.max(0, Math.round(Number(raw.trialCount) || 0));
   out.stagePassDays = Array.isArray(raw.stagePassDays) ? [...new Set(raw.stagePassDays.map(String))].slice(-14) : [];
   out.hardDay = raw.hardDay === true;
+  out.celebrationCount = Math.max(0, Math.round(Number(raw.celebrationCount) || 0));
   return out;
 }
 
@@ -245,9 +267,12 @@ export function adjustErrorless(state, targetId, delta) {
   return s;
 }
 
-// Célébration (LR-09, LR-11) : plein = confettis + étoile ; demie = moitié des confettis + étoile (étapes 5–6) ;
+// Célébration (LR-09, LR-11 ; Lot S L S-04, S-05) : plein = confettis + étoile ; demie = moitié des confettis + étoile ;
 // sobre = petite validation sans confetti ni étoile (avec aide, après erreur, révision, sonde) ; aucune = non réussi.
-function celebrationFor(result, stage, { kind, hadError }) {
+// Contrat figé Lot S : exportée avec kind, hadError, equalPraise, nthAlone.
+// (Stub de contrat : le comportement Lot S est branché par le paquet A.)
+export function celebrationFor(result, stage, { kind = 'target', hadError = false, equalPraise = false, nthAlone = 0 } = {}) {
+  void equalPraise; void nthAlone;
   if (result !== 'plus' && result !== 'prompt') return { type: 'none', star: false, banner: false, confetti: 0 };
   if (kind === 'review' || kind === 'probe-maintien' || kind === 'probe-generalisation') {
     return { type: 'soft', star: false, banner: false, confetti: 0 };
@@ -255,6 +280,22 @@ function celebrationFor(result, stage, { kind, hadError }) {
   if (result === 'prompt' || hadError) return { type: 'soft', star: false, banner: false, confetti: 0 };
   if (Number(stage) >= 5) return { type: 'half', star: true, banner: true, confetti: 9 };
   return { type: 'full', star: true, banner: true, confetti: 18 };
+}
+
+// Contrat Lot S (L S-01) : plan de l'essai suivant.
+// Ordre : transfert dû > 2 essais d'échauffement > sonde due > révision due (1 sur 5 max) > rotation.
+// Stub de contrat : le paquet A branche la règle complète.
+export function planNextTrial(state, pool, { rand = Math.random, day = null, settings = {} } = {}) {
+  void rand; void day; void settings;
+  const s = normalizeTrialState(state);
+  return { targetId: null, kind: 'target', state: s };
+}
+
+// Contrat Lot S (L S-02) : après une erreur, un seul transfert de la même cible dans 1 à 3 essais.
+// Stub de contrat : le paquet A branche la règle complète.
+export function scheduleTransfer(state, targetId, { rand = Math.random } = {}) {
+  void targetId; void rand;
+  return normalizeTrialState(state);
 }
 
 // Applique un essai à l'état (fonction pure). Retourne { state, celebration, generalisationDue, generalisationDueIn }.
@@ -345,7 +386,7 @@ export function applyTrial(state, trial = {}) {
 
   // Célébration : étape fournie par l'appelant (trial.stage) ou déduite du niveau si fournie.
   const stage = Number(trial.stage) || 1;
-  const celebration = celebrationFor(result, stage, { kind, hadError: Boolean(trial.hadError) && result === 'plus' });
+  const celebration = celebrationFor(result, stage, { kind, hadError: Boolean(trial.hadError) && result === 'plus', equalPraise: Boolean(trial.equalPraise), nthAlone: Number(trial.nthAlone) || 0 });
 
   // File des essais récents (bornée) pour les portes de niveau et de palier.
   s.recentOutcomes.push({ day, result, kind, targetId: targetId || null, ts: trial.ts || null, hardDay: trial.hardDay === true || s.hardDay === true, alone: result === 'plus' });
