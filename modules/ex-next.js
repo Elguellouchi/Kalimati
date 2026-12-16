@@ -54,11 +54,13 @@ function choiceGame(goalId, make) {
     const lang = getActiveLang();
     const ask = t.ask ? exTx(t.ask, lang) : '';
     const praiseTx = t.praise ? exTx(t.praise, lang) : undefined;
+    const target = t.item !== undefined && t.item !== null ? String(t.item) : null;
+    const choices = (t.choices || []).map((c) => (c && c.correct && c.targetId === undefined && target ? { ...c, targetId: target } : c));
     if (ask) say(ask);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' }, ask ? askLine(ask) : null, t.top || null,
-      h('div', { class: t.wrap || '' }, choiceBoard({ choices: t.choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTx, onAnswer: (first, choice, outcome) => {
-        rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level } });
+      h('div', { class: t.wrap || '' }, choiceBoard({ gameId: goalId, targetId: target, choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTx, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level, ...(target ? { target } : {}) } });
         after.replaceChildren(nextBtn(next));
       } })), after);
   });
@@ -88,7 +90,7 @@ function orderGame(goalId, make) {
         if (s.label) speak(s.label);
         if (index === t.steps.length) {
           playClap();
-          rateFromOutcome(goalId, outcomeFromErrors(errors), { item: t.item, meta: { level: p.level, game: 'ordre' } });
+          rateFromOutcome(goalId, outcomeFromErrors(errors), { item: t.item, meta: { level: p.level, game: 'ordre', ...(t.item !== undefined && t.item !== null ? { target: String(t.item) } : {}) } });
           after.replaceChildren(praise(exTx('Bravo !', getActiveLang())), nextBtn(next));
         }
       };

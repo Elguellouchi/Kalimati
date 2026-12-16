@@ -314,10 +314,19 @@ test('L Q-03 — aide de l’adulte +2 s étape 4, +4 s étape 5 (base 3 s)', as
   await expect(hand).toBeVisible({ timeout: 1500 });
 
   // Cible déjà vue 4 fois : les délais de l'adulte s'appliquent (+2 s étape 4, +4 s étape 5).
-  // On marque la cible du générateur B.1 (identifiant interne « _ ») comme déjà présentée 4 fois.
+  // R-bis : on marque les vraies cibles de B.1 aux niveaux 302 et 501, jamais « _ ».
   await page.evaluate(async () => {
+    const levels = await import(new URL('modules/levels.js', location.href).href);
+    const engine = await import(new URL('modules/level-engine.js', location.href).href);
+    const catalog = await import(new URL('modules/catalog.js', location.href).href);
     const ct = await import(new URL('modules/choice-trial.js', location.href).href);
-    ct.setTrialState('B.1', { targets: { _: { presentations: 4 } }, trialCount: 4 });
+    const targetFor = (level) => {
+      const p = engine.levelParams(level);
+      return levels.rPick(levels.seeded(`B.1|${level}|0`), catalog.conceptsForLevel(p.catalogShare));
+    };
+    const t302 = targetFor(302);
+    const t501 = targetFor(501);
+    ct.setTrialState('B.1', { targets: { [t302.id]: { presentations: 4 }, [t501.id]: { presentations: 4 } }, trialCount: 4 });
   });
 
   // Étape 4 : 3 s + 2 s = 5 s. Pas de main à 3,4 s, puis main vers 5 s.
@@ -425,7 +434,7 @@ test('L Q-13 — C.4 étape 4 : plus d’image ni de texte du mot, 🔊 ne compt
     const rand = levels.seeded('C.4|301|0');
     const reachable = content.PAIRS.slice(0, Math.max(12, Math.round(content.PAIRS.length * p.catalogShare)));
     const pair = levels.rPick(rand, reachable);
-    ct.setTrialState('C.4', { targets: { [pair.b.fr]: { presentations: 4 } }, trialCount: 4 });
+    ct.setTrialState('C.4', { targets: { [pair.id]: { presentations: 4 } }, trialCount: 4 });
   });
 
   // Étape 4 (301) : aucune image de départ, aucun texte du mot, le bouton 🔊 reste.

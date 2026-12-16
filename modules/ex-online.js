@@ -92,10 +92,10 @@ function b1() {
     let boardEl = null;
     const model = h('div', { class: 'big-card model-card' }, conceptVisual(target, { style: modelStyle }));
     const { element: modelEl, memory } = memoryModel(stageN, model, () => { if (boardEl && boardEl.markHelped) boardEl.markHelped(); });
-    const choice = (c, correct) => ({ correct, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant }) });
+    const choice = (c, correct) => ({ correct, targetId: c.id, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant }) });
     const after = h('div', { class: 'row center' });
     const mode = stageN <= 1 ? 'dessin' : (stageN === 2 ? 'picto' : 'photo');
-    boardEl = choiceBoard({ gameId: 'B.1', choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choiceTaken, outcome) => {
+    boardEl = choiceBoard({ gameId: 'B.1', targetId: target.id, choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choiceTaken, outcome) => {
       if (memory) memory.cleanup();
       rateFromOutcome('B.1', outcome, { item: target.id, meta: { mode, level: p.level, stage: stageN } });
       after.replaceChildren(nextBtn(next));
@@ -227,7 +227,7 @@ function pairsGame(goalId, spoken) {
       modelBlock = h('div', { class: 'big-card model-card' }, conceptVisual(asConcept(pair.a), { style: 'best' }), h('span', { class: 'label' }, pair.a.fr));
     }
     // C.4 à partir de l'étape 4 : aucune image de départ, l'enfant entend seulement le mot (L Q-13).
-    boardEl = choiceBoard({ gameId: goalId, choices: [{ correct: true, label: pair.b.fr, render: visual(pair.b) }, ...others.map((o) => ({ correct: false, label: o.b.fr, render: visual(o.b) }))],
+    boardEl = choiceBoard({ gameId: goalId, targetId: pair.id, choices: [{ correct: true, targetId: pair.id, label: pair.b.fr, render: visual(pair.b) }, ...others.map((o) => ({ correct: false, targetId: o.id, label: o.b.fr, render: visual(o.b) }))],
       cols: Math.min(4, others.length + 1), praise: pair.b.fr, onAnswer: (first, choice, outcome) => {
         if (memory) memory.cleanup();
         rateFromOutcome(goalId, outcome, { item: pair.id, meta: { level: p.level, stage: stageN } });
@@ -349,7 +349,7 @@ function c2() {
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
-      choiceBoard({ gameId: 'C.2', choices: [target, ...others].map((c) => ({ correct: c === target, render: () => conceptVisual(c, { style: 'picto' }) })),
+      choiceBoard({ gameId: 'C.2', targetId: target.id, choices: [target, ...others].map((c) => ({ correct: c === target, targetId: c.id, render: () => conceptVisual(c, { style: 'picto' }) })),
         cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choice, outcome) => {
           rateFromOutcome('C.2', outcome, { item: target.id, meta: { ask, kind, level: p.level, stage: stageN } });
           after.replaceChildren(nextBtn(next));
@@ -484,7 +484,7 @@ function q1() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
       concept ? h('div', { class: 'big-card' }, conceptVisual(concept, { style: 'best' })) : null,
-      h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', choices: [letter, ...others].map((l) => ({ emoji: applyCase(l, casing.answer), correct: l === letter })), cols: Math.min(4, others.length + 1), onAnswer: (first, choice, outcome) => {
+      h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', targetId: letter, choices: [letter, ...others].map((l) => ({ emoji: applyCase(l, casing.answer), correct: l === letter, targetId: l })), cols: Math.min(4, others.length + 1), onAnswer: (first, choice, outcome) => {
         rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: concept ? 'initiale' : 'receptif', level: p.level, stage: stageN, modelCase: casing.model, answerCase: casing.answer } });
         after.replaceChildren(nextBtn(next));
       } })),
@@ -578,7 +578,7 @@ function r2() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask),
       visual,
-      h('div', { class: 'letters' }, choiceBoard({ gameId: 'R.2', choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total })), cols: Math.min(4, others.length + 1), praise: String(total), onAnswer: (first, choice, outcome) => {
+      h('div', { class: 'letters' }, choiceBoard({ gameId: 'R.2', targetId: String(total), choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total, targetId: String(x) })), cols: Math.min(4, others.length + 1), praise: String(total), onAnswer: (first, choice, outcome) => {
         rateFromOutcome('R.2', outcome, { item: String(total), meta: { addition, remain, remove, level: p.level, stage: stageN } });
         after.replaceChildren(nextBtn(next));
       } })),

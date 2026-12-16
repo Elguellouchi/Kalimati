@@ -15,7 +15,7 @@ import { tx } from './section-i18n.js';
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { consumeBoardMeta, observeRecordedTrial, sessionMeta, previewCelebration } from './choice-trial.js';
+import { consumeBoardMeta, observeRecordedTrial, sessionMeta, previewCelebration, cleanTargetId } from './choice-trial.js';
 
 export const INTERVENANTS = [
   { id: 'psy', get label() { return profile.psy ? `👩‍⚕️ ${profile.psy} (Psychologue)` : '👩‍⚕️ Psychologue / Thérapeute'; } },
@@ -97,13 +97,15 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
   const day = dayKey(now);
   // Lot R (L R-01) : méta complètes de l'essai (cible, position, latence, aide, séance, jour difficile).
   const bm = consumeBoardMeta(goalId) || {};
+  const target = cleanTargetId(meta.target) || cleanTargetId(bm.targetId)
+    || cleanTargetId(typeof item === 'string' || typeof item === 'number' ? item : null);
   const sm = sessionMeta(goalId, day);
   const hd = isHardDay();
   const mergedMeta = {
     ...meta,
     engine: 'R1',
     kind: meta.kind || bm.kind || 'target',
-    target: meta.target !== undefined ? meta.target : (bm.targetId || (typeof item === 'string' || typeof item === 'number' ? item : null)),
+    target,
     pos: bm.pos !== undefined ? bm.pos : (meta.pos !== undefined ? meta.pos : null),
     boardSize: bm.n !== undefined ? bm.n : (meta.boardSize !== undefined ? meta.boardSize : null),
     latencyMs: bm.latencyMs !== undefined ? (bm.continued ? null : bm.latencyMs) : (meta.latencyMs !== undefined ? meta.latencyMs : null),

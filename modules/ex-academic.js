@@ -53,7 +53,7 @@ const letterChoices = (answer, { pool = [], family = () => null, stage = 1, coun
   const want = Math.max(1, Math.min(8, Math.round(Number(count) || 2)));
   const source = [...new Set([answer, ...(Array.isArray(pool) ? pool : [])])];
   const distractors = pickCloseDistractors(source, { count: want - 1, correct: answer, family, stage, rand });
-  return [{ emoji: applyCase(answer, caseMode), correct: true }, ...distractors.map((l) => ({ emoji: applyCase(l, caseMode), correct: false }))];
+  return [{ emoji: applyCase(answer, caseMode), targetId: answer, correct: true }, ...distractors.map((l) => ({ emoji: applyCase(l, caseMode), targetId: l, correct: false }))];
 };
 const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 
@@ -72,7 +72,7 @@ const q1receptive = () => trialLoop((next) => {
     pool, family: letterFamilyFor(letter), stage, count: Math.min(8, p.choices + 1), rand, caseMode: casing.answer,
   });
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny')),
-    h('div', { class: 'letters' }, choiceBoard({ choices, cols: 4, onAnswer: (first, choice, outcome) => {
+    h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', targetId: letter, choices, cols: 4, onAnswer: (first, choice, outcome) => {
       rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: 'receptif', level: p.level, stage } });
       after.replaceChildren(nextBtn(next));
     } })), after);
@@ -110,8 +110,8 @@ const q2 = () => trialLoop((next) => {
     pool, family: soundFamilyFor(sound.letter), stage, count: Math.min(8, p.choices + 1), rand,
   });
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, L('exLetterSound'), btn('🔊', play, 'ghost')),
-    h('div', { class: 'letters' }, choiceBoard({ choices, cols: 4, onAnswer: (first, choice, outcome) => {
-      rateFromOutcome('Q.2', outcome, { item: sound.id, meta: { level: p.level, stage } });
+    h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.2', targetId: sound.letter, choices, cols: 4, onAnswer: (first, choice, outcome) => {
+      rateFromOutcome('Q.2', outcome, { item: sound.id, meta: { level: p.level, stage, target: sound.letter } });
       after.replaceChildren(nextBtn(next));
     } })), after);
 });
@@ -254,7 +254,7 @@ const numberChoices = (answer, { count = 2, near = [], rand = Math.random } = {}
   };
   near.forEach(push);
   rShuffle(rand, Array.from({ length: 20 }, (_, i) => i + 1)).forEach(push);
-  return [{ emoji: String(answer), correct: true }, ...picked.map((v) => ({ emoji: String(v), correct: false }))];
+  return [{ emoji: String(answer), targetId: String(answer), correct: true }, ...picked.map((v) => ({ emoji: String(v), targetId: String(v), correct: false }))];
 };
 
 // R.2 : constellation → chiffre. L Q-19 : maximum par étape (3 à 20).
@@ -290,7 +290,7 @@ const r2 = () => trialLoop((next) => {
   }
   const choices = numberChoices(answer, { count: Math.min(8, p.choices + 1), near: nearDigits(answer), rand });
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, askText), visual,
-    h('div', { class: 'letters' }, choiceBoard({ choices, cols: 4, onAnswer: (first, choice, outcome) => {
+    h('div', { class: 'letters' }, choiceBoard({ gameId: 'R.2', targetId: String(answer), choices, cols: 4, onAnswer: (first, choice, outcome) => {
       rateFromOutcome('R.2', outcome, { item: String(answer), meta: { addition, level: p.level, stage } });
       after.replaceChildren(nextBtn(next));
     } })), after);
@@ -381,7 +381,7 @@ const t1 = () => trialLoop((next) => {
   const ask = L('exShowName');
   setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask),
-    h('div', { class: 'words' }, choiceBoard({ choices: [{ emoji: name, correct: true }, ...distractors.map((w) => ({ emoji: w, correct: false }))], cols: 3, targetCount: distractors.length + 1, praise: L('exYesName'), onAnswer: (first, choice, outcome) => {
+    h('div', { class: 'words' }, choiceBoard({ gameId: 'T.1', targetId: 'prenom', choices: [{ emoji: name, targetId: 'prenom', correct: true }, ...distractors.map((w) => ({ emoji: w, targetId: w, correct: false }))], cols: 3, targetCount: distractors.length + 1, praise: L('exYesName'), onAnswer: (first, choice, outcome) => {
       rateFromOutcome('T.1', outcome, { item: 'prenom', meta: { level: p.level, stage } });
       after.replaceChildren(nextBtn(next));
     } })), after);

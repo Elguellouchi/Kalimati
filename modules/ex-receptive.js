@@ -91,8 +91,8 @@ function c2() {
     setTimeout(() => speak(q.ask), 300);
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, q.ask, btn('🔊', () => speak(q.ask), 'ghost tiny')),
-      choiceBoard({ choices: emojis.map((emoji) => ({ emoji, correct: emoji === q.answer })), cols: 2, onAnswer: (first, choice, outcome) => {
-        rateFromOutcome('C.2', outcome, { item: q.id, meta: { stage: p.stage, level: p.level } });
+      choiceBoard({ gameId: 'C.2', targetId: q.answer, choices: emojis.map((emoji) => ({ emoji, targetId: emoji, correct: emoji === q.answer })), cols: 2, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome('C.2', outcome, { item: q.id, meta: { stage: p.stage, level: p.level, target: q.answer } });
         after.replaceChildren(autoNext(next));
       } }),
       after);

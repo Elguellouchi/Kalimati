@@ -130,8 +130,11 @@ export function isNewTarget(state, targetId) {
 }
 
 const targetKey = (value) => {
-  if (value && typeof value === 'object') return String(value.id || value.targetId || value.vkey || value.label || value.fr || value.emoji || '');
-  return String(value || '');
+  let raw;
+  if (value && typeof value === 'object') raw = value.id ?? value.targetId ?? value.vkey ?? value.label ?? value.fr ?? value.emoji ?? '';
+  else raw = value ?? '';
+  const s = String(raw).trim();
+  return !s || s === '_' ? '' : s;
 };
 
 // Choisit la cible suivante dans le pool : rotation équitable, jamais 3 fois de suite la même,
@@ -228,7 +231,9 @@ export function errorlessOpacity(level) {
 
 export function adjustErrorless(state, targetId, delta) {
   const s = normalizeTrialState(state);
-  const t = ensureTarget(s, targetId);
+  const key = targetKey(targetId);
+  if (!key) return s;
+  const t = ensureTarget(s, key);
   t.errorless = Math.max(0, Math.min(2, (t.errorless || 0) + (delta < 0 ? -1 : 1)));
   return s;
 }
@@ -249,77 +254,80 @@ function celebrationFor(result, stage, { kind, hadError }) {
 // trial : { targetId, result: 'plus'|'prompt'|'minus', day, kind, hardDay, hadError, form }.
 export function applyTrial(state, trial = {}) {
   const s = normalizeTrialState(state);
-  if (!trial || trial.ignored) return { state: s, celebration: { type: 'none', star: false, banner: false, confetti: 0 }, scheduleTransfer: false };
+  const none = { type: 'none', star: false, banner: false, confetti: 0 };
+  if (!trial || trial.ignored) return { state: s, celebration: none, scheduleTransfer: false };
   const result = trial.result;
   if (!['plus', 'prompt', 'minus'].includes(result)) {
-    return { state: s, celebration: { type: 'none', star: false, banner: false, confetti: 0 }, scheduleTransfer: false };
+    return { state: s, celebration: none, scheduleTransfer: false };
   }
   const day = trial.day || s.session.day || null;
   const kind = trial.kind || 'target';
   const isProbe = kind === 'probe-maintien' || kind === 'probe-generalisation';
   const isRevision = kind === 'review';
   const targetId = targetKey(trial.targetId);
-  const t = ensureTarget(s, targetId || '_');
-  if (s.hardDay || trial.hardDay) t.hardDayTouched = day;
-
-  t.presentations += 1;
-  t.lastSeenDay = day;
-  if (trial.form && !t.forms.includes(trial.form)) t.forms.push(String(trial.form));
-
+  const t = targetId ? ensureTarget(s, targetId) : null;
   let newlyAcquired = false;
-  if (result === 'plus') {
-    t.aloneStreak += 1;
-    t.aloneTotal += 1;
-    t.consecutiveErrors = 0;
-    if (t.aloneStreak >= 3 && !t.acquired) {
-      t.acquired = true;
-      t.acquiredDay = day;
-      t.reviewStage = 0;
-      t.nextReviewDay = addDays(day, 1);
-      t.probeDueDay = addDays(day, 7);
-      newlyAcquired = true;
-    }
-  } else if (result === 'prompt') {
-    t.aloneStreak = 0;
-    t.consecutiveErrors = 0;
-  } else {
-    t.aloneStreak = 0;
-    t.errorStreak += 1;
-    t.consecutiveErrors += 1;
-    // Deux erreurs consécutives : la cible repart comme neuve (aide immédiate, pas de pénalité).
-    if (t.consecutiveErrors >= 2) {
-      t.presentations = 0;
-      t.acquired = false;
-      t.nextReviewDay = null;
-      t.forms = [];
-      t.consecutiveErrors = 0;
-    }
-  }
 
-  // Révision (LR-18) :réussie → on espace (1 jour, 3 jours, 7 jours) ; sinon on revoit demain.
-  if (isRevision) {
+  if (t) {
+    if (s.hardDay || trial.hardDay) t.hardDayTouched = day;
+    t.presentations += 1;
+    t.lastSeenDay = day;
+    if (trial.form && !t.forms.includes(trial.form)) t.forms.push(String(trial.form));
+
     if (result === 'plus') {
-      t.reviewStage = Math.min(t.reviewStage + 1, 4);
-      const delays = [1, 3, 7, 14, 30];
-      t.nextReviewDay = addDays(day, delays[Math.min(t.reviewStage, delays.length - 1)]);
+      t.aloneStreak += 1;
+      t.aloneTotal += 1;
+      t.consecutiveErrors = 0;
+      if (t.aloneStreak >= 3 && !t.acquired) {
+        t.acquired = true;
+        t.acquiredDay = day;
+        t.reviewStage = 0;
+        t.nextReviewDay = addDays(day, 1);
+        t.probeDueDay = addDays(day, 7);
+        newlyAcquired = true;
+      }
+    } else if (result === 'prompt') {
+      t.aloneStreak = 0;
+      t.consecutiveErrors = 0;
     } else {
-      t.nextReviewDay = addDays(day, 1);
+      t.aloneStreak = 0;
+      t.errorStreak += 1;
+      t.consecutiveErrors += 1;
+      // Deux erreurs consécutives : la cible repart comme neuve (aide immédiate, pas de pénalité).
+      if (t.consecutiveErrors >= 2) {
+        t.presentations = 0;
+        t.acquired = false;
+        t.nextReviewDay = null;
+        t.forms = [];
+        t.consecutiveErrors = 0;
+      }
     }
-  }
-  // Sondes (LR-19) : maintien tous les 7 jours, généralisation une fois après 3 jours.
-  if (kind === 'probe-maintien') {
-    t.lastProbeDay = day;
-    t.probeDueDay = addDays(day, 7);
-  }
-  if (kind === 'probe-generalisation') {
-    t.lastProbeDay = day;
-    t.generalisationDone = true;
+
+    // Révision (LR-18) : réussie → on espace (1 jour, 3 jours, 7 jours) ; sinon on revoit demain.
+    if (isRevision) {
+      if (result === 'plus') {
+        t.reviewStage = Math.min(t.reviewStage + 1, 4);
+        const delays = [1, 3, 7, 14, 30];
+        t.nextReviewDay = addDays(day, delays[Math.min(t.reviewStage, delays.length - 1)]);
+      } else {
+        t.nextReviewDay = addDays(day, 1);
+      }
+    }
+    // Sondes (LR-19) : maintien tous les 7 jours, généralisation une fois après 3 jours.
+    if (kind === 'probe-maintien') {
+      t.lastProbeDay = day;
+      t.probeDueDay = addDays(day, 7);
+    }
+    if (kind === 'probe-generalisation') {
+      t.lastProbeDay = day;
+      t.generalisationDone = true;
+    }
   }
 
   // Transfert (LR-17) : après 3 réussites seules consécutives, on propose un autre exemplaire dans 1 à 3 essais.
   let scheduleTransfer = false;
   let transferDueIn = null;
-  if (newlyAcquired && kind === 'target' && !s.pendingTransfer) {
+  if (newlyAcquired && t && kind === 'target' && !s.pendingTransfer) {
     transferDueIn = 1 + (s.trialCount % 3);
     s.pendingTransfer = { targetId, dueIn: transferDueIn, form: null };
     scheduleTransfer = true;
@@ -332,7 +340,7 @@ export function applyTrial(state, trial = {}) {
   const celebration = celebrationFor(result, stage, { kind, hadError: Boolean(trial.hadError) && result === 'plus' });
 
   // File des essais récents (bornée) pour les portes de niveau et de palier.
-  s.recentOutcomes.push({ day, result, kind, targetId, ts: trial.ts || null, hardDay: trial.hardDay === true || s.hardDay === true, alone: result === 'plus' });
+  s.recentOutcomes.push({ day, result, kind, targetId: targetId || null, ts: trial.ts || null, hardDay: trial.hardDay === true || s.hardDay === true, alone: result === 'plus' });
   if (s.recentOutcomes.length > OUTCOMES_KEEP) s.recentOutcomes = s.recentOutcomes.slice(-OUTCOMES_KEEP);
 
   // Séance : compteur du jour.

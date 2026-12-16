@@ -389,4 +389,24 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   ok('consignes : « Montre le … » et « , puis … » traduits');
 }
 
+// 21. R-bis défaut 1 : une cible inconnue vaut null, jamais « _ » ; le plateau transmet targetId.
+{
+  const ct = await import(pathToFileURL(path.join(ROOT, 'modules/choice-trial.js')).href);
+  const render = () => {};
+  assert.equal(ct.targetKeyOf({ correct: true, render }), null, 'sans identifiant : null');
+  assert.equal(ct.targetKeyOf({ correct: true, targetId: '_', render }), null, '« _ » refusé');
+  assert.equal(ct.targetKeyOf({ correct: true, render }, 'cible-1'), 'cible-1', 'cible du plateau reprise');
+  assert.equal(ct.targetKeyOf({ id: 'a', correct: true }), 'a');
+  assert.equal(ct.targetKeyOf({ vkey: 'v', correct: true, targetId: '_' }, 'b'), 'b', '« _ » remplacé par la cible du plateau');
+  assert.equal(ct.cleanTargetId('  _  '), null);
+  assert.equal(ct.cleanTargetId(''), null);
+  const online = read('modules/ex-online.js');
+  assert.match(online, /gameId: 'B\.1', targetId: target\.id/);
+  assert.match(online, /gameId: 'C\.2', targetId: target\.id/);
+  const next = read('modules/ex-next.js');
+  assert.match(next, /gameId: goalId, targetId: target/);
+  assert.match(next, /c\.targetId === undefined && target \? \{ \.\.\.c, targetId: target \}/);
+  ok('cible : jamais « _ » ; choiceBoard, choiceGame et les jeux en ligne reçoivent targetId');
+}
+
 console.log('test-lot-r : OK');

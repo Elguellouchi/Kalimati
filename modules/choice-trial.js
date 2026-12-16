@@ -97,22 +97,35 @@ const correctOf = (choices, index) => {
   return choices.find((c) => c && c.correct) || null;
 };
 
-const targetKeyOf = (choice) => {
-  if (!choice) return '_';
-  const raw = choice.targetId !== undefined ? choice.targetId
-    : (choice.id !== undefined ? choice.id : (choice.vkey !== undefined ? choice.vkey : (choice.label || choice.fr || choice.emoji || '')));
-  return String(raw || '_');
+// Identifiant de cible propre : jamais la chaîne « _ » ni un texte vide.
+export const cleanTargetId = (value) => {
+  if (value === undefined || value === null) return null;
+  const s = String(value).trim();
+  return !s || s === '_' ? null : s;
+};
+
+// Clé de cible d'un choix : targetId, id, vkey, label, fr ou emoji ; sinon la cible passée par le plateau, sinon null.
+export const targetKeyOf = (choice, fallbackTargetId = null) => {
+  if (choice) {
+    const raw = choice.targetId !== undefined && choice.targetId !== null ? choice.targetId
+      : (choice.id !== undefined && choice.id !== null ? choice.id
+        : (choice.vkey !== undefined && choice.vkey !== null ? choice.vkey
+          : (choice.label || choice.fr || choice.emoji || '')));
+    const key = cleanTargetId(raw);
+    if (key) return key;
+  }
+  return cleanTargetId(fallbackTargetId);
 };
 
 // Réordonne un plateau pour équilibrer la position de la bonne réponse (LR-04).
 // Retourne un nouveau tableau ; ne déplace jamais les cartes de la grille de communication.
-export function prepareBoardChoices(goalId, choices, correctIndex, { assessment = false, stage = 1, kind = 'target' } = {}) {
+export function prepareBoardChoices(goalId, choices, correctIndex, { assessment = false, stage = 1, kind = 'target', targetId = null } = {}) {
   const id = String(goalId || 'default');
   const list = Array.isArray(choices) ? choices.slice() : [];
   const correct = correctOf(list, correctIndex);
   if (!list.length) return list;
   const cIdx = list.indexOf(correct);
-  const targetId = targetKeyOf(correct);
+  const resolvedTargetId = targetKeyOf(correct, targetId);
   let ordered = list;
   let pos = cIdx;
   if (!assessment && cIdx >= 0 && list.length > 1) {
@@ -129,7 +142,7 @@ export function prepareBoardChoices(goalId, choices, correctIndex, { assessment 
     states.set(id, state);
   }
   boards.set(id, {
-    targetId, pos, n: list.length, stage, kind, helpType: helpTypeFor(id),
+    targetId: resolvedTargetId, pos, n: list.length, stage, kind, helpType: helpTypeFor(id),
     shownAt: now(), startedAt: now(), wrongTaps: 0, helped: false, helpDelayMs: 0, assessment,
   });
   return ordered;
@@ -163,9 +176,14 @@ export function boardWrongTap(goalId) {
   if (!b) return null;
   b.wrongTaps += 1;
   if (b.helpType === 'sans-erreur') {
-    const state = adjustErrorless(getTrialState(id), b.targetId, -1);
-    states.set(id, state);
-    return { targetId: b.targetId, level: state.targets[b.targetId] ? state.targets[b.targetId].errorless : 0 };
+    const prev = b.targetId ? ((getTrialState(id).targets[b.targetId] || {}).errorless || 0) : 0;
+    let level = prev;
+    if (b.targetId) {
+      const state = adjustErrorless(getTrialState(id), b.targetId, -1);
+      states.set(id, state);
+      level = state.targets[b.targetId] ? state.targets[b.targetId].errorless : 0;
+    }
+    return { targetId: b.targetId, level, protected: prev < 2 };
   }
   return null;
 }
@@ -176,6 +194,7 @@ export function boardCorrect(goalId) {
   const id = String(goalId || 'default');
   const b = boards.get(id);
   if (!b || b.helpType !== 'sans-erreur') return null;
+  if (!b.targetId) return 0;
   const hesitated = b.shownAt && (now() - b.shownAt) > 6000;
   const state = adjustErrorless(getTrialState(id), b.targetId, hesitated ? -1 : +1);
   setTrialState(id, state);
@@ -183,8 +202,9 @@ export function boardCorrect(goalId) {
 }
 
 export function boardErrorlessOpacity(goalId, targetId) {
-  const state = getTrialState(goalId);
-  const t = state.targets[targetId];
+  const key = cleanTargetId(targetId);
+  if (!key) return errorlessOpacity(0);
+  const t = getTrialState(goalId).targets[key];
   return errorlessOpacity(t ? t.errorless : 0);
 }
 
@@ -192,7 +212,7 @@ export function boardErrorlessOpacity(goalId, targetId) {
 export function boardHelpDelay(goalId, { baseMs = 0, stage = 1, scanning = false } = {}) {
   const id = String(goalId || 'default');
   const b = boards.get(id);
-  const targetId = b ? b.targetId : '_';
+  const targetId = b ? b.targetId : null;
   const baseSec = baseMs > 0 ? baseMs / 1000 : null;
   const delay = helpDelayFor(getTrialState(id), targetId, { baseSec, stage, scanning });
   if (b) b.helpDelayMs = delay === null ? -1 : delay;
@@ -210,7 +230,7 @@ export function finishBoard(goalId, { choice = null } = {}) {
   if (!b) return null;
   const t = now();
   const latencyMs = Math.max(0, Math.round(t - b.shownAt));
-  const targetId = choice ? targetKeyOf(choice) || b.targetId : b.targetId;
+  const targetId = choice ? targetKeyOf(choice, b.targetId) : b.targetId;
   const out = {
     targetId, pos: b.pos, n: b.n, latencyMs, wrongTaps: b.wrongTaps,
     helpType: b.helpType, helpDelayMs: b.helpDelayMs, stage: b.stage, kind: b.kind,
@@ -241,8 +261,7 @@ export function observeRecordedTrial(trial) {
   if (!trial || !trial.goalId) return null;
   const meta = trial.meta || {};
   const id = String(trial.goalId);
-  const targetId = meta.target !== undefined && meta.target !== null ? String(meta.target)
-    : (trial.item !== null && trial.item !== undefined ? String(trial.item) : '_');
+  const targetId = cleanTargetId(meta.target) || cleanTargetId(trial.item);
   const day = trial.day || dayKey();
   const kind = meta.kind || 'target';
   const stage = Number(meta.stage) || 1;

@@ -13,6 +13,112 @@ async function boot(page) {
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
 }
 
+const SECTIONS = {
+  B: 'B. Performance visuelle',
+};
+
+async function unlockParent(page) {
+  await page.locator('#lock').focus();
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(3100);
+  await page.keyboard.up('Space');
+  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
+}
+
+async function openGoal(page, goalId) {
+  await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
+  const all = page.locator('.goal-filter[data-filter="all"]');
+  await expect(all).toBeVisible();
+  await all.click();
+  const section = page.locator('details.dash-section').filter({ hasText: SECTIONS[goalId[0]] });
+  await expect(section).toBeVisible();
+  if (await section.getAttribute('open') === null) await section.locator('summary').click();
+  const exactId = new RegExp(`^${goalId.replace('.', '\.')}$`);
+  const row = section.locator('.dash-row').filter({ has: page.locator('strong', { hasText: exactId }) });
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(page.locator('.exercise-body')).toBeVisible();
+  await expect(page.locator('.level-bar')).toBeVisible();
+}
+
+async function trialsOf(page, goalId) {
+  return page.evaluate(async (id) => {
+    const db = await import(new URL('db.js', location.href).href);
+    const rows = await db.getTrialsOf(id);
+    return rows.sort((a, b) => (a.ts || 0) - (b.ts || 0)).map((t) => ({
+      result: t.result, item: t.item, meta: t.meta || {},
+    }));
+  }, goalId);
+}
+
+test('Lot R-bis défaut 1 : 5 essais B.1 enregistrent la vraie cible affichée, jamais « _ »', async ({ page }) => {
+  await boot(page);
+  await unlockParent(page);
+  await page.evaluate(async () => {
+    const widgets = await import(new URL('modules/widgets.js', location.href).href);
+    widgets.markGameDemoSeen('B.1', { persist: false });
+    widgets.setHintDelaySec(0, { persist: false });
+  });
+  await openGoal(page, 'B.1');
+  const shown = [];
+  for (let i = 0; i < 5; i += 1) {
+    const model = page.locator('.exercise-body .model-card .concept-visual[data-concept]').first();
+    await expect(model).toBeVisible();
+    const target = await model.getAttribute('data-concept');
+    shown.push(target);
+    // Anti-tremblement (L R-29) : attendre plus de 400 ms après l'affichage.
+    await page.waitForTimeout(460);
+    await page.locator('.exercise-body .choices .choice').filter({ has: page.locator(`.concept-visual[data-concept="${target}"]`) }).click();
+    await expect.poll(async () => (await trialsOf(page, 'B.1')).length).toBe(i + 1);
+    if (i < 4) {
+      // Le passage automatique remplace le plateau après 2 s.
+      await page.waitForTimeout(2200);
+    }
+  }
+  const trials = await trialsOf(page, 'B.1');
+  expect(trials.length).toBe(5);
+  const recorded = trials.map((t) => t.meta.target);
+  expect(recorded).toEqual(shown);
+  expect(recorded.every((id) => typeof id === 'string' && id.length > 0 && id !== '_')).toBe(true);
+});
+
+test('Lot R-bis défaut 1 : une nouvelle cible reçoit la main tout de suite après 10 essais d’autres cibles', async ({ page }) => {
+  await boot(page);
+  const res = await page.evaluate(async () => {
+    const widgets = await import(new URL('modules/widgets.js', location.href).href);
+    const ct = await import(new URL('modules/choice-trial.js', location.href).href);
+    widgets.setHintDelaySec(3, { persist: false });
+    widgets.markGameDemoSeen('R-HAND', { persist: false });
+    const targets = {};
+    for (let i = 0; i < 10; i += 1) targets[`cible-${i}`] = { presentations: 8, errorless: 2 };
+    // Ancien défaut : toutes les cibles partageaient « _ » déjà vu 8 fois.
+    targets._ = { presentations: 8, errorless: 2 };
+    ct.setTrialState('R-HAND', { targets, trialCount: 10 });
+    const board = widgets.choiceBoard({
+      gameId: 'R-HAND',
+      targetId: 'nouvelle-cible',
+      cols: 2,
+      choices: [
+        { correct: true, render: () => document.createElement('span') },
+        { correct: false, render: () => document.createElement('span') },
+      ],
+      onAnswer: () => {},
+    });
+    document.body.append(board);
+    const start = performance.now();
+    let elapsed = null;
+    for (let i = 0; i < 60; i += 1) {
+      if (board.querySelector('.choice-hand-hint.help-hand')) { elapsed = performance.now() - start; break; }
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    board.cleanup?.();
+    board.remove();
+    return { elapsed, state: ct.getTrialState('R-HAND') };
+  });
+  expect(res.elapsed).not.toBeNull();
+  expect(res.elapsed).toBeLessThan(1200);
+});
+
 test('Lot R : toucher < 400 ms ignoré, réussite seule = célébration pleine, après erreur = sobre sans étoile', async ({ page }) => {
   await boot(page);
   const res = await page.evaluate(async () => {

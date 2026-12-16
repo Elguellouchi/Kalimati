@@ -49,7 +49,7 @@ function b1() {
       count: Math.min(want - 1, B1_OBJECTS.length - 1), correct: object,
       key: (o) => o.id, family: (o) => B1_FAMILY[o.id], stage, rand,
     });
-    const others = distractors.map((o) => ({ vkey: o[modelStyle === 'a' ? 'b' : 'a'], correct: false }));
+    const others = distractors.map((o) => ({ vkey: o[modelStyle === 'a' ? 'b' : 'a'], targetId: o.id, correct: false }));
     const after = h('div', { class: 'row center' });
     let boardEl = null;
     const modelCard = bigCard('', '', 'model-card', object[modelStyle]);
@@ -58,7 +58,8 @@ function b1() {
     }) : null;
     const board = choiceBoard({
       gameId: 'B.1',
-      choices: [{ vkey: object[answerStyle], correct: true }, ...others], cols: 4, praise: object.fr,
+      targetId: object.id,
+      choices: [{ vkey: object[answerStyle], targetId: object.id, correct: true }, ...others], cols: 4, praise: object.fr,
       onAnswer: (first, choice, outcome) => {
         if (memory) memory.cleanup();
         rateFromOutcome('B.1', outcome, { item: object.id, meta: { model: modelStyle === 'a' ? 'realiste' : 'pictogramme', stage } });
@@ -245,7 +246,7 @@ function pairsExercise(goalId, spoken) {
     const picked = pickCloseDistractors(othersPool, {
       count: want - 1, correct: pair, key: (x) => x.id, family: (x) => x.fam, stage, rand,
     });
-    const others = picked.map((x) => ({ emoji: x.b.emoji, label: x.b.fr, correct: false }));
+    const others = picked.map((x) => ({ emoji: x.b.emoji, label: x.b.fr, targetId: x.id, correct: false }));
     const after = h('div', { class: 'row center' });
     const ask = spoken ? L('exShowGoesWith', { word: pair.a.fr }) : L('exWhatGoesWith');
     if (spoken) setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
@@ -257,7 +258,8 @@ function pairsExercise(goalId, spoken) {
     }) : null;
     const board = choiceBoard({
       gameId: goalId,
-      choices: [{ emoji: pair.b.emoji, label: pair.b.fr, correct: true }, ...others], cols: 3,
+      targetId: pair.id,
+      choices: [{ emoji: pair.b.emoji, label: pair.b.fr, targetId: pair.id, correct: true }, ...others], cols: 3,
       onAnswer: (first, choice, outcome) => {
         if (memory) memory.cleanup();
         rateFromOutcome(goalId, outcome, { item: pair.id, meta: { stage } });

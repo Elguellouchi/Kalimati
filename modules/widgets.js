@@ -20,7 +20,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed } from './lot-q.js';
-import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration } from './choice-trial.js';
+import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf } from './choice-trial.js';
 import { maybeSessionUI } from './session-plan.js';
 import {
   MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
@@ -441,6 +441,7 @@ export function choiceBoard({
   demoDurationMs = DEMO_DURATION_MS,
   assessment = false,
   targetCount = null,
+  targetId = null,
 } = {}) {
   let erred = false;
   let helped = false;
@@ -487,9 +488,9 @@ export function choiceBoard({
   };
 
   const correctIndex = selectedChoices.findIndex((c) => c && c.correct);
-  const boardChoices = prepareBoardChoices(gId, selectedChoices, correctIndex, { assessment, stage: ctx ? levelParams(ctx.level).stage : 1 });
+  const boardChoices = prepareBoardChoices(gId, selectedChoices, correctIndex, { assessment, stage: ctx ? levelParams(ctx.level).stage : 1, targetId });
   const helpType = assessment ? 'main' : helpTypeFor(gId);
-  const errTargetId = correctIndex >= 0 ? String(selectedChoices[correctIndex].targetId ?? selectedChoices[correctIndex].id ?? selectedChoices[correctIndex].label ?? selectedChoices[correctIndex].fr ?? '') : '';
+  const errTargetId = targetKeyOf(correctIndex >= 0 ? selectedChoices[correctIndex] : null, targetId);
   const buttons = boardChoices.map((choice) => {
     const el = h('button', { type: 'button', class: 'choice' },
       (choice.render ? choice.render() : renderVisual(choice)), choice.label ? h('span', { class: 'label' }, choice.label) : null);
