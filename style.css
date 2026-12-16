@@ -311,6 +311,8 @@ body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed
 .goal-row, .dash-row { border: 0; border-radius: 14px; background: var(--surface); padding: 10px 12px; display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; text-align: start; }
 .goal-title { display: flex; flex-direction: column; }
 .goal-title small { color: var(--muted); font-size: 12px; }
+/* Lot O : repère « auto » discret pour distinguer un essai rempli par un atelier. */
+.goal-title .auto-mark { font-size: 11px; font-weight: 600; letter-spacing: .02em; opacity: .8; }
 .dash-row .progress-bar { grid-column: 1 / -1; }
 .chip { border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .chip.done { background: #E2F4EB; color: var(--plus); }
@@ -381,7 +383,8 @@ body:not(.parent) .rating-adult { display: none !important; }
 .social-card { border-color: var(--peach); }
 .choices { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
 /* v10.74 (lot design D) : cibles de choix jamais plus petites que 96 px, et jamais plus de
-   deux colonnes sur un téléphone étroit (2 × 2 pour quatre choix). Un choix seul prend la ligne. */
+   deux colonnes sur un téléphone étroit (2 × 2 pour quatre choix). Un choix seul prend la ligne.
+   v10.86 (Lot P) : avec 8 images, cela fait 4 lignes de 2 sur un téléphone étroit. */
 .choices .choice { min-height: 96px; }
 @media (max-width: 430px) {
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -823,6 +826,16 @@ body.is-fatal #morph-slot { display: none; }
 .level-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .level-tools input { width: 84px; padding: 5px 8px; }
 .level-tools select { padding: 5px 8px; }
+/* v10.86 (Lot P) : notes adultes du bandeau de niveau, douces et lisibles dans les trois thèmes. */
+.level-fixed-note { margin: 0; font-size: 13px; color: var(--muted); }
+.level-return-note {
+  margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  background: var(--amber-fill); color: var(--amber-ink); border: 1px solid var(--amber);
+}
+.level-not-following {
+  margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 13px;
+  background: var(--surface-mid); color: var(--muted); border: 1px solid var(--line);
+}
 .level-toast {
   position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 30; max-width: 90vw; text-align: center;
   background: var(--surface); color: var(--brand); border: 3px solid #FFD54F; border-radius: 22px; padding: 16px 22px;
@@ -3466,3 +3479,29 @@ body:not(.parent) .measure-timer { display: none; }
 .skeleton-line:nth-child(3) { width: 62%; }
 .skeleton-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px var(--gap, 16px); }
 .skeleton-tile { aspect-ratio: 1 / 1.12; border-radius: 18px; background: color-mix(in srgb, var(--line) 55%, var(--surface)); }
+
+/* Lot Q (v10.87) : modèle caché avec 👀 Revoir, comptage éparpillé ou avec objets en trop. */
+.model-hidden { display: none !important; }
+.model-memory { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.puzzle-model { max-width: min(100%, 240px); height: auto; border-radius: 16px; border: 3px solid var(--soft); background: var(--surface); }
+.count-mat.scattered { align-items: center; justify-content: center; gap: 24px 30px; padding: 28px 16px; max-width: 480px; }
+.count-mat.scattered .count-token:nth-child(2n) { transform: translateY(22px); }
+.count-mat.scattered .count-token:nth-child(3n) { transform: translateY(-14px) translateX(8px); }
+.count-token.count-other { border-style: dashed; opacity: .8; }
+.count-token.count-gone { opacity: .38; filter: grayscale(1); }
+.count-token.count-crossed::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--muted); pointer-events: none; }
+
+/* Lot R (v10.88) : aides, célébrations adaptées, séance et graphiques par objectif. */
+.choice.masked { visibility: hidden; }
+.auto-next-soft .auto-next-confetti, .auto-next-none .auto-next-confetti,
+.auto-next-soft .auto-next-stars, .auto-next-none .auto-next-stars { display: none; }
+.auto-next-soft .auto-next-burst, .auto-next-none .auto-next-burst { opacity: 0; }
+.auto-next-none .auto-next-burst { opacity: .55; }
+.session-end-card { position: fixed; inset-inline: 12px; bottom: 16px; margin-inline: auto; max-width: 420px; background: #FFFDF7; border: 2px solid #B8D8BA; border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); z-index: 60; text-align: center; }
+.session-end-title { font-weight: 800; font-size: 1.1rem; margin: 0 0 4px; }
+.session-announce { position: fixed; top: 12px; inset-inline: 0; margin-inline: auto; width: fit-content; max-width: 90%; background: #FFF8E1; color: #4A4A4A; padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); z-index: 61; }
+.goal-chart { width: 100%; height: auto; max-height: 190px; }
+.goal-chart-card { overflow-x: auto; }
+.g1-wait { visibility: hidden; }
+/* Les lettres et syllabes latines gardent leur sens de lecture même quand l'interface est en arabe. */
+[dir="rtl"] .letters, [dir="rtl"] .spell-row { direction: ltr; unicode-bidi: isolate; }

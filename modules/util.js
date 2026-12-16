@@ -10,6 +10,8 @@
 // v9.7 : garde-fou. append / replaceChildren du navigateur écrivent « null » à l'écran
 // quand on leur passe un élément absent. On ignore donc null, undefined et false partout.
 (() => {
+  // Sous Node (tests sans navigateur), Element n'existe pas : rien à protéger.
+  if (typeof Element === 'undefined' || typeof DocumentFragment === 'undefined' || typeof Document === 'undefined') return;
   const keep = (items) => items.filter((x) => x !== null && x !== undefined && x !== false);
   for (const proto of [Element.prototype, DocumentFragment.prototype, Document.prototype]) {
     for (const name of ['append', 'prepend', 'replaceChildren']) {

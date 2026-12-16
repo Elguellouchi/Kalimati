@@ -38,6 +38,7 @@ import { followupShareBox } from './followup.js';
 import { getTimerShowNumbers, setTimerShowNumbers, TIMER_SETTING_KEY } from './timer.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { openAboutMeEditor } from './about-me.js';
+import { goalReportsBox, lotRSettingsBox } from './goal-report.js';
 import { lotLText } from './lot-l-i18n.js';
 import { updateBox } from './app-update.js';
 import { kidShortcutsSettingsBox } from './kid-requests.js'; // Lot L (L1.2) : les trois raccourcis de l'enfant
@@ -60,13 +61,17 @@ function profileForm() {
   const calm = h('input', { type: 'checkbox' });
   calm.checked = Boolean(profile.calmMode);
   calm.onchange = () => saveProfile({ calmMode: calm.checked });
+  // v10.86 (Lot P) : montée rapide des niveaux (oui par défaut quand le réglage est absent).
+  const fastClimb = h('input', { type: 'checkbox' });
+  fastClimb.checked = profile.fastClimb !== false;
+  fastClimb.onchange = () => saveProfile({ fastClimb: fastClimb.checked });
   const options = (list, current) => list.map(([value, label]) => {
     const o = h('option', { value }, label);
     if (String(current) === String(value)) o.selected = true;
     return o;
   });
   const hintSel = h('select', {}, options([['3', '3 secondes'], ['5', '5 secondes (conseillé)'], ['8', '8 secondes'], ['0', 'Pas d’aide']], profile.hintDelaySec ?? 5));
-  const choiceSel = h('select', {}, options([['auto', 'Automatique (2 à 4 selon les 8 derniers essais)'], ['2', 'Toujours 2'], ['3', 'Toujours 3'], ['4', 'Toujours 4']], profile.fixedChoiceCount ?? 'auto'));
+  const choiceSel = h('select', {}, options([['auto', 'Automatique (selon le niveau et les 8 derniers essais)'], ['2', 'Toujours 2'], ['3', 'Toujours 3'], ['4', 'Toujours 4']], profile.fixedChoiceCount ?? 'auto'));
   const timerSel = h('select', {}, options([['silent', 'Silencieux : le disque se remplit doucement, sans chiffres'], ['numbers', 'Compte à rebours chiffré (option parentale)']], getTimerShowNumbers() ? 'numbers' : 'silent'));
   timerSel.onchange = async () => {
     const on = timerSel.value === 'numbers';
@@ -76,12 +81,13 @@ function profileForm() {
   // v10.40 (Lot 2.2) : fille ou garçon, pour accorder les mots (« Cansada » / « Cansado », « تعبانة » / « تعبان »).
   const genderSel = h('select', { 'aria-label': 'L’enfant est' }, options([['girl', 'Une fille'], ['boy', 'Un garçon']], getChildGender()));
   genderSel.onchange = async () => { await setChildGender(genderSel.value); saved.textContent = 'Accords mis à jour ✅'; };
-  const lotA = () => ({ calmMode: calm.checked, hintDelaySec: Number(hintSel.value), fixedChoiceCount: choiceSel.value === 'auto' ? 'auto' : Number(choiceSel.value) });
+  const lotA = () => ({ calmMode: calm.checked, fastClimb: fastClimb.checked, hintDelaySec: Number(hintSel.value), fixedChoiceCount: choiceSel.value === 'auto' ? 'auto' : Number(choiceSel.value) });
   return h('details', { class: 'card-box' },
     h('summary', {}, '👧 Profil de l’enfant (reste dans ce téléphone)'),
     h('div', { class: 'stack' }, fields.map(([key, label]) => h('label', { class: 'field' }, label, inputs[key])),
       h('label', { class: 'field' }, '⚧ L’enfant est (pour accorder « fatigué / fatiguée » dans toutes les langues)', genderSel),
       h('label', { class: 'row' }, calm, ' 🌿 Mode calme (pas de petits sons, animations lentes ; la voix reste)'),
+      h('label', { class: 'row' }, fastClimb, ' ⚡ Montée rapide (5 réussites seule d’affilée : +10 niveaux ; deux fois de suite : début de l’étape suivante)'),
       h('label', { class: 'field' }, '👆 Aide avant l’erreur dans les jeux (la bonne image grossit doucement)', hintSel),
       h('label', { class: 'field' }, '🎯 Nombre d’images à choisir dans les jeux', choiceSel),
       h('label', { class: 'field' }, '⏳ Sablier (jeux et routines)', timerSel),
@@ -96,8 +102,9 @@ const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 async function exportCsv(lang = 'fr') {
   const trials = (await db.getAllTrials()).sort((a, b) => a.ts - b.ts);
-  const header = ['date', 'heure', 'objectif', 'parcours', 'resultat', 'guidance', 'item', 'intervenant', 'lieu', 'renforcateur', 'details'];
-  const rows = trials.map((t) => [t.day, formatTime(t.ts, lang), t.goalId, PHASE.get(t.goalId) || '', t.result, t.prompt, t.item, t.intervenant, t.environment, t.reinforcer, JSON.stringify(t.meta || {})].map(csvCell).join(';'));
+  // Lot R (L R-01) : colonnes séparées pour la cible, la position, la latence, les erreurs, l'aide, la séance et le moteur.
+  const header = ['date', 'heure', 'objectif', 'parcours', 'resultat', 'guidance', 'item', 'intervenant', 'lieu', 'renforcateur', 'cible', 'position', 'latence_ms', 'erreurs', 'aide_type', 'aide_delai_ms', 'seance', 'jour_difficile', 'moteur', 'details'];
+  const rows = trials.map((t) => { const m = t.meta || {}; return [t.day, formatTime(t.ts, lang), t.goalId, PHASE.get(t.goalId) || '', t.result, t.prompt, t.item, t.intervenant, t.environment, t.reinforcer, m.target ?? '', m.pos ?? '', m.latencyMs ?? '', m.wrongTaps ?? '', m.helpType ?? '', m.helpDelayMs ?? '', m.session ?? '', m.hardDay ? 'oui' : '', m.engine ?? '', JSON.stringify(m)]; }).map((r) => r.map(csvCell).join(';'));
   const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
   const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-essais-${dayKey()}.csv` });
   link.click();
@@ -613,6 +620,14 @@ export function dashboardScreen(nav) {
     const all = evaluated?.all || [];
     const results = evaluated?.results || new Map();
     const today = all.filter((t) => t.day === dayKey() && t.result !== 'log').length;
+    // Lot O (réponse Aziz) : repère « auto » discret pour distinguer les essais remplis par un
+    // atelier des essais cotés par l'adulte. Aucun calcul nouveau : meta.auto est déjà écrit.
+    const autoByGoal = new Map();
+    for (const t of all) {
+      if (t && t.meta && t.meta.auto === true && (t.result === 'plus' || t.result === 'prompt' || t.result === 'minus')) {
+        autoByGoal.set(t.goalId, (autoByGoal.get(t.goalId) || 0) + 1);
+      }
+    }
     if (evaluated) {
       safeAsync(Promise.all(GOALS.filter((g) => results.get(g.id)).map((g) => db.putGoal({ ...g, status: results.get(g.id).status, pct: results.get(g.id).pct, updatedAt: Date.now() }))), null);
     }
@@ -652,6 +667,7 @@ export function dashboardScreen(nav) {
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
       evaluated && safePart('Filtres des objectifs', () => goalFilters(results, lang)),
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
+      safePart('Progrès par objectif', () => goalReportsBox(all)),
       evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Trimestre en cours · essais du jour'))),
       evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang, 'Depuis le début du suivi · niveau actuel')),
       // v10.6 (F18) : impression locale du bilan pour l'orthophoniste.
@@ -678,7 +694,11 @@ export function dashboardScreen(nav) {
             if (!r) return null;
             const divider = g.phase === 'next' && (i === 0 || list[i - 1].phase !== 'next') ? h('p', { class: 'phase-title small' }, '🚀 Prochains niveaux') : null;
             return [divider, h('button', { type: 'button', class: 'dash-row', 'data-status': r.status, onclick: () => nav.openGoal(g.id, self) },
-              h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title, h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`)),
+              h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title,
+                h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`),
+                autoByGoal.get(g.id)
+                  ? h('small', { class: 'auto-mark', title: 'Essais remplis par un atelier, sans cotation de l’adulte' }, `auto ${formatNumber(autoByGoal.get(g.id), lang)}`)
+                  : null),
               statusChip(r), h('div', { class: 'progress-bar' }, h('span', { style: { width: `${r.pct}%` } })))];
           }));
       })) : []),
@@ -743,6 +763,7 @@ export function dashboardScreen(nav) {
       safePart('Raccourcis enfant', () => kidShortcutsSettingsBox(nav)),
       safePart('Enfants', () => childrenBox()),
       safePart('Profil', () => profileForm()),
+      safePart('Exercices (séance et changements)', () => lotRSettingsBox()),
       safePart('Mise à jour', () => updateBox()),
       safePart('À propos', () => aboutBox()),
     ];

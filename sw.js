@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-82';
+const CACHE_VERSION = 'v10-88';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -10,6 +10,13 @@ const FILES = [
   './modules/progress.js', './modules/nour.js', './modules/timer.js', './modules/widgets.js',
   './modules/grid-layout.js', './modules/arasaac.js', './modules/spaces.js', './modules/dashboard.js',
   './modules/profil.js', './modules/visuals.js', './modules/ex-emotions.js',
+  // Lot P (v10.86) : moteur pur des paliers et de la montée rapide, servi au navigateur.
+  './modules/choice-level.js',
+  './modules/level-engine.js',
+  // Lot Q (v10.87) : outils partagés (distracteurs proches, modèle caché, aide par étape).
+  './modules/lot-q.js',
+  // Lot R (v10.88) : moteur d'essais fondé sur les études, séances, graphiques et consignes traduites.
+  './modules/trial-engine.js', './modules/choice-trial.js', './modules/session-plan.js', './modules/goal-charts.js', './modules/goal-report.js', './modules/ex-i18n.js', './modules/lot-r-exercices.js',
   './modules/levels.js', './modules/catalog.js', './modules/content-plus.js', './modules/online-bank.js', './modules/ex-online.js', './modules/ex-next.js', './modules/ex-schedule.js', './modules/aac-plus.js', './modules/stories.js', './modules/calm.js', './modules/languages.js', './modules/locales.js', './modules/locales-data.js', './modules/amazigh-lexicon.js', './modules/amazigh-lexicon-data.js', './modules/voice-packs.js', './modules/error-log.js', './modules/db-fallback.js', './modules/storage-persist.js', './modules/app-boot.js', './modules/net-fetch.js',
   './modules/ex-coop.js', './modules/ex-visual.js', './modules/ex-receptive.js', './modules/ex-imitation.js',
   './modules/ex-verbal.js', './modules/ex-social.js', './modules/ex-academic.js', './modules/ex-writing.js',
@@ -82,12 +89,22 @@ const FILES = [
   './modules/ortho-journey-screen.js',
   // Lot design J (T07, T08) : réseau — mode équipe et état de la synchronisation
   './modules/network-screen.js', './modules/sync-screen.js',
+  // Lot N5 : effacement du relais serveur (deux touchers, aucune requête, aucune donnée de l'enfant)
+  './modules/relay-erase.js',
   // v10.18 : migration des cartes sans identifiant historique en dur
   './modules/card-migration.js',
   // v10.23 : moteur tactile central, langue jumelle, quadrillage des émotions
   './modules/tap-engine.js', './modules/twin-language.js', './modules/mood-meter.js', './modules/coping-choices.js', './modules/invite-boot.js', './modules/text-to-picto.js', './modules/place-boards.js', './modules/scenes.js', './modules/caregiver-tips.js', './modules/child-profiles.js', './modules/children-box.js', './modules/talk-modes.js', './modules/ortho-path.js', './modules/ortho-path-data.js', './modules/trace-sound.js', './modules/model-videos.js', './modules/wardrobe-data.js', './modules/voice-mask.js', './modules/voice-mask-data.js', './modules/strip-controller.js', './modules/views.js', './modules/views-home.js', './modules/home-now.js', './modules/sky-banner.js', './modules/parent-lock.js', './modules/talk-tools.js', './modules/reading-filter.js', './modules/theme-history.js', './modules/backup-ui.js', './modules/backup-reminder.js', './modules/startup-timing.js', './modules/voice-preload.js', './modules/voice-ready.js', './modules/voice-audio.js', './modules/voice-early.js',
   // Lot L (L4, L5) : « Je me sens », fiche « Sur moi », sons doux du coin calme et textes du lot.
   './css/lot-l-emotions.css', './modules/feelings.js', './modules/about-me.js', './modules/calm-sounds.js',
+  // Lot N1 : cotation automatique des essais (autonome / avec aide / non réussi), un seul fichier de plus
+  './modules/auto-rating.js',
+  // Lot N2 : défilement automatique pour contacteurs (anneau doux, réglages adulte).
+  './css/lot-n-contacteurs.css', './modules/switch-scan.js', './modules/switch-scan-ui.js',
+  // Lot N3 : écran « Ateliers » (miroir D.1, aimants syllabes Q.3, écriture tolérante S.1 et S.2) et sa feuille de styles
+  './css/lot-n-ateliers.css', './modules/ateliers-n3-logic.js', './modules/ateliers-n3.js', './modules/atelier-miroir.js', './modules/atelier-syllabes.js', './modules/atelier-ecriture.js',
+  // Lot N4 : démonstration muette au premier lancement des trois ateliers, consignes lues en français et en darija
+  './css/lot-n4-ateliers.css', './modules/atelier-demo.js',
   // v9.14 : voix des 7 Amis (Shimmer)
   './voix/dr/ami-nour-1.mp3', './voix/dr/ami-nour-2.mp3', './voix/dr/ami-fennou-1.mp3', './voix/dr/ami-fennou-2.mp3', './voix/dr/ami-fakroun-1.mp3', './voix/dr/ami-fakroun-2.mp3', './voix/dr/ami-hmama-1.mp3', './voix/dr/ami-hmama-2.mp3', './voix/dr/ami-jmimla-1.mp3', './voix/dr/ami-jmimla-2.mp3', './voix/dr/ami-mchicha-1.mp3', './voix/dr/ami-mchicha-2.mp3', './voix/dr/ami-bouma-1.mp3', './voix/dr/ami-bouma-2.mp3', './voix/fr/ami-nour-1.mp3', './voix/fr/ami-nour-2.mp3', './voix/fr/ami-fennou-1.mp3', './voix/fr/ami-fennou-2.mp3', './voix/fr/ami-fakroun-1.mp3', './voix/fr/ami-fakroun-2.mp3', './voix/fr/ami-hmama-1.mp3', './voix/fr/ami-hmama-2.mp3', './voix/fr/ami-jmimla-1.mp3', './voix/fr/ami-jmimla-2.mp3', './voix/fr/ami-mchicha-1.mp3', './voix/fr/ami-mchicha-2.mp3', './voix/fr/ami-bouma-1.mp3', './voix/fr/ami-bouma-2.mp3',
   './assets/manifest.json', './assets/mulberry/index.json', './assets/emoji/index.json', './assets/darija-lexicon.json',

@@ -18,7 +18,7 @@ import { nour } from './nour.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
 // v10.9 (lot A) : jeux = cartes non masquées seulement ; minuteurs d'aide coupés en quittant l'écran.
-import { setPlayableCards, playableCards, setActiveGameId, stopAllChoiceTimers } from './widgets.js';
+import { setPlayableCards, playableCards, setActiveGameId, stopAllChoiceTimers, setLevelChoiceProvider, getFixedChoiceCount } from './widgets.js';
 import { emotionStudio, photoGallery } from './ex-emotions.js';
 import { EXERCISES as A } from './ex-coop.js';
 import { EXERCISES as B } from './ex-visual.js';
@@ -30,18 +30,29 @@ import { EXERCISES as QRT } from './ex-academic.js';
 import { EXERCISES as S } from './ex-writing.js';
 import { EXERCISES as UZ, mealTitle } from './ex-autonomy.js';
 import { ONLINE_EXERCISES as ONLINE_BASE } from './ex-online.js';
-import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL } from './levels.js';
+import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL, levelParams, followsLevel } from './levels.js';
 import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
+import { ateliersScreen } from './ateliers-n3.js';
 import { tx, sectionLabel, goalTitle, routineText } from './section-i18n.js';
 import { cardWord } from './languages.js';
 import { isStudyMode } from './study-mode.js';
+import { effectiveChoices } from './level-engine.js';
 import { appIcon } from './ui-icons.js';
 import { openCalm } from './calm.js';
 import { feelingsChoices } from './feelings.js';
 import { aboutMeOpenButton } from './about-me.js';
 import { LOT_L_TEXT } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+// v10.86 (Lot P) : le niveau pilote le nombre d'images des jeux qui le suivent.
+// Les objectifs hors liste retournent null : le mode enfant ne change pas pour eux.
+setLevelChoiceProvider((goalId) => {
+  const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+  if (!followsLevel(goalId, online)) return null;
+  const level = levelOf(goalId).currentLevel;
+  return { level, choices: effectiveChoices(level, levelParams(level).choices) };
+});
 
 // === Lot I (exigence I5) : textes des écrans enfant ===
 // Le français suit la maquette « après ». L'anglais et l'arabe sont fournis.
@@ -50,6 +61,7 @@ const KID_COPY = {
   fr: {
     gamesTitle: 'Jeux', gamesSub: 'Choisis une activité avec {name}',
     parcours: 'Mon parcours de voix', parcoursSub: 'Le ballon qui gonfle quand je parle',
+    ateliers: 'Ateliers', ateliersSub: 'Miroir, syllabes, écriture',
     seeTitle: 'Je regarde', seeSub: 'Reconnaître les objets de la maison',
     imitateTitle: 'J’imite', imitateSub: 'Faire pareil',
     talkTitle: 'Je parle', talkSub: 'Demander',
@@ -67,6 +79,7 @@ const KID_COPY = {
   en: {
     gamesTitle: 'Games', gamesSub: 'Choose an activity with {name}',
     parcours: 'My voice path', parcoursSub: 'The balloon that fills up when I talk',
+    ateliers: 'Workshops', ateliersSub: 'Mirror, syllables, writing',
     seeTitle: 'I watch', seeSub: 'Recognise things at home',
     imitateTitle: 'I copy', imitateSub: 'Do the same',
     talkTitle: 'I talk', talkSub: 'Ask',
@@ -84,6 +97,7 @@ const KID_COPY = {
   ar: {
     gamesTitle: 'الألعاب', gamesSub: 'اختر نشاطا مع {name}',
     parcours: 'مساري في الصوت', parcoursSub: 'البالون الذي ينتفخ عندما أتكلم',
+    ateliers: 'ورشات', ateliersSub: 'المرآة، المقاطع، الكتابة',
     seeTitle: 'أنظر', seeSub: 'أتعرّف على أشياء البيت',
     imitateTitle: 'أقلّد', imitateSub: 'أفعل نفس الشيء',
     talkTitle: 'أتكلم', talkSub: 'أطلب',
@@ -251,7 +265,11 @@ export function createNavigator(app) {
     const holder = h('div', { class: 'friend-reward-slot' });
     let count = 0;
     const off = onTrial((trial) => {
-      if (trial.result === 'log' || ++count !== MISSION_TRIALS) return;
+      // Lot R (L R-10) : l'ami arrive après 3 réussites seules (avec aide et échecs ne comptent pas).
+      if (trial.result !== 'plus') return;
+      if (!trial.meta || trial.meta.engine !== 'R1') return; // seules les réussites seules du moteur comptent (LR-13)
+      count += 1;
+      if (count !== MISSION_TRIALS) return;
       unlockFriendSticker(friendId).then(() => holder.replaceChildren(...[friendCalmRewardCard(friendId, { lang: app.state.lang })].filter(Boolean))).catch(() => {});
     });
     cleanups.push(off);
@@ -296,12 +314,14 @@ export function createNavigator(app) {
         h('span', { class: 'kid-level-count' }, `${done}/${TRIALS_PER_LEVEL}`)];
     };
     const levelLine = h('div', { class: 'kid-level' }, paintLevel());
-    const bar = kid ? null : levelHeader(goalId, remount);
-    // Montée de niveau automatique : seuls les exercices qui dépendent du niveau sont relancés (un minuteur en cours n'est jamais coupé).
+    const bar = kid ? null : levelHeader(goalId, remount, { fixedChoices: getFixedChoiceCount() });
+    // Montée de niveau automatique : tout jeu qui suit le niveau repart avec les nouveaux paramètres.
+    // Le retour à un niveau précédent reste silencieux : la barre adulte et la ligne enfant se mettent à jour seules.
     const offLevel = onLevelChange((id, state, reason) => {
       if (id !== goalId) return;
       if (kid) levelLine.replaceChildren(...paintLevel());
-      if (reason === 'levelup' && navigator.onLine && ONLINE_EXERCISES[goalId]) remount();
+      const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+      if (reason === 'levelup' && followsLevel(goalId, online)) remount();
     });
     cleanups.push(() => { unmount(); if (bar) bar.cleanup(); offLevel(); });
     const title = goalTitle(goal, app.state.lang);
@@ -375,6 +395,12 @@ export function createNavigator(app) {
       list);
   }
 
+  // Lot N3 : l'écran « Ateliers » garde ses trois tuiles et gère lui-même ses nettoyages (caméra du miroir).
+  const ateliersHome = () => {
+    setActiveGameId('ateliers-n3');
+    return ateliersScreen(context());
+  };
+
   // Écran « Jeux » enfant (I5, maquette E05).
   // Le parcours de voix d'abord, les étoiles discrètes, puis six activités de même taille.
   // Le bandeau de l'ami, l'atelier Orthophonie en grand et le Pôle Hygiène quittent cet écran :
@@ -394,6 +420,10 @@ export function createNavigator(app) {
       h('div', { class: 'section-grid kid-groups' }, KID_GROUPS.map((g) => h('button', { type: 'button', class: 'section-tile kid-tile', onclick: () => go(() => groupScreen(g.id)) },
         h('span', { class: 'ico', 'aria-hidden': 'true' }, g.emoji),
         h('span', { class: 'tile-text' }, h('b', {}, kidText(g.title, L)), h('span', {}, kidText(g.sub, L)))))),
+      h('button', { type: 'button', class: 'section-tile big ateliers-entry', onclick: () => go(ateliersHome) },
+        h('span', { class: 'ico', 'aria-hidden': 'true' }, '🛠️'),
+        h('span', { class: 'grow' }, h('b', {}, kidText('ateliers', L)), h('span', {}, kidText('ateliersSub', L))),
+        h('span', { class: 'tile-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 22))),
       adultClinicBar(),
       app.state.parent ? h('div', { class: 'row wrap parent-shortcuts' },
         h('button', { type: 'button', class: 'section-tile', onclick: () => go(() => hygieneHome()) },

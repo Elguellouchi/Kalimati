@@ -1,6 +1,8 @@
 // ex-online.js — Exercices enrichis du mode connecté : ils puisent dans le catalogue de 300+ mots et suivent le niveau (1 → 1000).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, aba.js, widgets.js, timer.js, ex-visual.js, ex-writing.js, levels.js…
+// Lot Q (v10.87) : distracteurs proches par étape, modèle caché avec « 👀 Revoir », lettres pièges,
+// consignes négatives ou en plusieurs critères (L Q-01, Q-02, Q-10 à Q-20).
+// Dépendances : util.js, speech.js, aba.js, widgets.js, timer.js, ex-visual.js, ex-writing.js, levels.js, lot-q.js…
 // API exportée : frPlural, ONLINE_EXERCISES, catalogSize.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -9,24 +11,36 @@
 // Hors ligne, spaces.js garde les exercices d'origine (aucune erreur réseau ne coupe un exercice).
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
-import { recordTrial, ratingPanel, childName } from './aba.js';
+import { ratingPanel, childName } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
 import { hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
+import { effectiveChoices } from './level-engine.js';
 import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
 import { PAIRS } from './content.js';
-import { LETTERS as PEI_LETTERS } from './content.js';
+import { LETTERS as PEI_LETTERS, VERBS } from './content.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
+import { pickCloseDistractors, modelMemory, confusableLetters, letterCasing, applyCase } from './lot-q.js';
+import { letterPoolForLevel, g1ModelDelayMs } from './lot-r-exercices.js';
+import { getTrialState } from './choice-trial.js';
+import { exTx } from './ex-i18n.js';
+import { getActiveLang } from './section-i18n.js';
 
-const params = (goalId) => levelParams(levelOf(goalId).currentLevel);
+const params = (goalId) => {
+  const l = levelOf(goalId).currentLevel;
+  const base = levelParams(l);
+  return { ...base, choices: effectiveChoices(l, base.choices) };
+};
 const pool = (goalId, filter) => conceptsForLevel(params(goalId).catalogShare, filter);
-// === [DEBUT MODIF v10.9-lot-A : Pépite 27 — Fournir 4 candidats à choiceBoard pour l’adaptation 2..4] ===
-const cap = (n, max) => Math.max(4, Math.min(max, n));
-// === [FIN MODIF v10.9-lot-A] ===
+// Nombre de choix demandé par le jeu : suit le niveau (2 à 8), sans minimum forcé à 4.
+// Le jeu fournit un candidat de marge (+1, plafonné à 8) pour que la règle des 8 essais puisse ajouter une image.
+const cap = (n, max) => Math.max(2, Math.min(max, n));
+const wantChoices = (p) => cap(p.choices + 1, 8);
 // v10.45 : « Compte les voitures » (et non « les voiture »). Pluriel français simple ; dans « pomme de terre », seul le 1er mot change.
 const IRREGULAR_PLURAL = { oeil: 'yeux', œil: 'yeux', bal: 'bals', pneu: 'pneus', bleu: 'bleus', chou: 'choux', genou: 'genoux', bijou: 'bijoux', caillou: 'cailloux', hibou: 'hiboux', jouet: 'jouets' };
 export function frPlural(word = '') {
@@ -47,46 +61,82 @@ const retryBtn = (next) => btn('➜ Essai suivant', next, 'primary'); // après 
 const asConcept = (x) => ({ id: slug(x.fr), fr: x.fr, emoji: x.emoji, wiki: x.fr.charAt(0).toUpperCase() + x.fr.slice(1) });
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-// ---------- B.1 : même objet, deux représentations différentes (photo ↔ picto, picto ↔ autre picto, dessins variés) ----------
+// Modèle à mémoriser (L Q-02) : visible aux étapes 1 à 3 ; à partir de l'étape 4, il disparaît après un délai
+// et le bouton « 👀 Revoir » le réaffiche en comptant l'essai comme aidé.
+function memoryModel(stage, modelEl, onReveal) {
+  if (stage < 4) return { element: modelEl, memory: null };
+  const memory = modelMemory({ stage, model: modelEl, onReveal });
+  return { element: memory.element, memory };
+}
+// Chaîne le nettoyage du minuteur du modèle avec celui du plateau de choix.
+function chainCleanup(boardEl, memory) {
+  if (!boardEl || !memory) return;
+  const prev = boardEl.cleanup;
+  boardEl.cleanup = () => { if (typeof prev === 'function') prev(); memory.cleanup(); };
+}
+
+// ---------- B.1 : même objet, deux représentations différentes selon l'étape (L Q-01, Q-02, Q-10) ----------
 function b1() {
   return trialLoop((next) => {
     const p = params('B.1');
+    const stageN = p.stage;
     const rand = nextTrialRandom('B.1');
     const items = pool('B.1');
     const target = rPick(rand, items);
-    const modes = p.level <= 50 ? ['dessin'] : (p.level <= 150 ? ['dessin', 'picto'] : ['photo', 'picto', 'dessin']);
-    const mode = rPick(rand, modes);
-    const [modelStyle, answerStyle] = { photo: ['photo', 'picto'], picto: ['picto', 'picto2'], dessin: ['drawing', 'drawing'] }[mode];
-    const answerVariant = mode === 'dessin' ? rInt(rand, 1, 5) : 0;
-    const close = items.filter((c) => c.cat === target.cat && c.id !== target.id);
-    const far = items.filter((c) => c.cat !== target.cat);
-    const candN = Math.max(4, p.choices) - 1;
-    const others = rSample(rand, p.closeDistractors && close.length >= candN ? close : far, candN);
+    // Étape 1 : dessin ↔ dessin ; étape 2 : pictogramme ↔ autre pictogramme ; étape 3 et plus : photo ↔ picto.
+    const [modelStyle, answerStyle] = stageN <= 1 ? ['drawing', 'drawing']
+      : (stageN === 2 ? ['picto', 'picto2'] : ['photo', 'picto']);
+    const answerVariant = stageN <= 1 ? rInt(rand, 1, 5) : 0;
+    const others = pickCloseDistractors(items, { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: (c) => c.cat, stage: stageN, rand });
     prefetch([target, ...others]);
-    const choice = (c, correct) => ({ correct, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant }) });
+    let boardEl = null;
+    const model = h('div', { class: 'big-card model-card' }, conceptVisual(target, { style: modelStyle }));
+    const { element: modelEl, memory } = memoryModel(stageN, model, () => { if (boardEl && boardEl.markHelped) boardEl.markHelped(); });
+    const choice = (c, correct) => ({ correct, targetId: c.id, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant }) });
     const after = h('div', { class: 'row center' });
+    const mode = stageN <= 1 ? 'dessin' : (stageN === 2 ? 'picto' : 'photo');
+    boardEl = choiceBoard({ gameId: 'B.1', targetId: target.id, choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choiceTaken, outcome) => {
+      if (memory) memory.cleanup();
+      rateFromOutcome('B.1', outcome, { item: target.id, meta: { mode, level: p.level, stage: stageN } });
+      after.replaceChildren(nextBtn(next));
+    } });
+    chainCleanup(boardEl, memory);
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, 'Trouve le même :', btn('🔊', () => speak('Trouve le même'), 'ghost tiny')),
-      h('div', { class: 'big-card model-card' }, conceptVisual(target, { style: modelStyle })),
-      choiceBoard({ choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, p.choices), praise: target.fr, onAnswer: (first) => {
-        recordTrial('B.1', first ? 'plus' : 'prompt', { item: target.id, meta: { mode, level: p.level } });
-        after.replaceChildren(nextBtn(next));
-      } }),
+      h('p', { class: 'ask' }, exTx('Trouve le même :', getActiveLang()), btn('🔊', () => speak(exTx('Trouve le même', getActiveLang())), 'ghost tiny')),
+      modelEl,
+      boardEl,
       after);
   });
 }
 
-// ---------- B.2 : puzzle d'une vraie photo ou d'un pictogramme, de 4 à 12 pièces ----------
-function b2() {
+// ---------- B.2 : puzzle d'une vraie photo ou d'un pictogramme, de 4 à 20 pièces (L Q-11) ----------
+function b2(ctx) {
   const area = h('div', { class: 'puzzle-area' });
   const result = h('div', { class: 'stack' });
   const title = h('p', { class: 'ask' });
+  const previewBox = h('div', { class: 'row center' });
+  let memory = null;
+  const clearMemory = () => { if (memory) { memory.cleanup(); memory = null; } };
+  if (ctx && typeof ctx.onCleanup === 'function') ctx.onCleanup(clearMemory);
   const start = async () => {
+    clearMemory();
     result.replaceChildren();
+    previewBox.replaceChildren();
+    let replayed = false;
     const p = params('B.2');
+    const stageN = p.stage;
     const rand = nextTrialRandom('B.2');
     const concept = rPick(rand, pool('B.2', (c) => ['ferme', 'sauvages', 'vehicules', 'fruits', 'jouets', 'lieux', 'nature'].includes(c.cat)));
     title.textContent = `Puzzle : ${concept.fr}`;
+    // Aperçu du puzzle : toujours visible aux étapes 1 à 3 ; à partir de l'étape 4, il se cache (L Q-02).
+    const preview = h('div', { class: 'big-card model-card' }, conceptVisual(concept, { style: 'best' }));
+    if (stageN >= 4) {
+      const block = memoryModel(stageN, preview, () => { replayed = true; });
+      memory = block.memory;
+      previewBox.replaceChildren(block.element);
+    } else {
+      previewBox.replaceChildren(preview);
+    }
     let source = concept.emoji;
     const visuals = await Promise.race([fetchOnlineVisuals(concept), new Promise((r) => setTimeout(() => r(null), 2500))]);
     const url = visuals && (visuals.photo || visuals.pictos[0]);
@@ -94,25 +144,34 @@ function b2() {
     buildPuzzle(area, source, p.pieces, () => {
       speak(`Bravo, le puzzle est fini ! ${concept.fr}`);
       const alone = h('input', { type: 'checkbox', checked: true });
-      result.replaceChildren(praise('Puzzle terminé !'),
+      result.replaceChildren(praise(exTx('Puzzle terminé !', getActiveLang())),
         h('label', { class: 'check' }, alone, ' Réalisé seule, sans aide physique'),
         btn('Enregistrer et puzzle suivant', async () => {
-          await recordTrial('B.2', alone.checked ? 'plus' : 'prompt', { item: concept.id, meta: { pieces: p.pieces, level: p.level } });
+          const helped = !alone.checked || replayed;
+          const prompt = !alone.checked ? 'physique' : (replayed ? 'aide-visuelle' : null);
+          await rateFromOutcome('B.2', { erred: false, helped, prompt }, { item: concept.id, meta: { pieces: p.pieces, level: p.level, stage: stageN, game: 'puzzle' } });
           start();
         }, 'primary'));
     });
   };
   requestAnimationFrame(start);
-  return h('div', { class: 'stack' }, title, area, result, btn('🔀 Autre puzzle', start, 'ghost'));
+  return h('div', { class: 'stack' }, title, previewBox, area, result, btn('🔀 Autre puzzle', start, 'ghost'));
 }
 
-// ---------- B.3 : 1 000 modèles procéduraux (tours, alignements, alternances, pyramides) ----------
+// ---------- B.3 : 1 000 modèles procéduraux (tours, alignements, alternances, pyramides) (L Q-02, Q-12) ----------
 const CUBE_COLORS = [['#E57373', 'rouge'], ['#64B5F6', 'bleu'], ['#FFD54F', 'jaune'], ['#81C784', 'vert'], ['#BA68C8', 'violet'], ['#FFB74D', 'orange']];
-function b3() {
+function b3(ctx) {
   const stage = h('div', { class: 'model-stage' });
   let current = '';
+  let replayed = false;
+  let memory = null;
+  const clearMemory = () => { if (memory) { memory.cleanup(); memory = null; } };
+  if (ctx && typeof ctx.onCleanup === 'function') ctx.onCleanup(clearMemory);
   const draw = () => {
+    clearMemory();
+    replayed = false;
     const p = params('B.3');
+    const stageN = p.stage;
     const rand = nextTrialRandom('B.3');
     const count = Math.min(6, 2 + Math.floor(p.level / 200) + rInt(rand, 0, 1));
     const palette = CUBE_COLORS.slice(0, Math.min(6, 2 + Math.floor(p.level / 150)));
@@ -126,144 +185,261 @@ function b3() {
     if (shape === 'tour') model = h('div', { class: 'tower' }, [...cubes].reverse().map(cube));
     else if (shape === 'pyramide') model = h('div', { class: 'pyramid' }, [cubes.slice(5, 6), cubes.slice(3, 5), cubes.slice(0, 3)].map((row) => h('div', { class: 'cube-row' }, row.map(cube))));
     else model = h('div', { class: 'cube-row' }, cubes.map(cube));
-    stage.replaceChildren(model);
+    // Etape 5 et plus seulement : le modele de cubes se cache (L Q-12).
+    const block = stageN >= 5 ? memoryModel(stageN, model, () => { replayed = true; }) : { element: model, memory: null };
+    memory = block.memory;
+    stage.replaceChildren(block.element);
   };
   draw();
   return h('div', { class: 'stack' },
-    h('p', { class: 'ask' }, 'Fais pareil avec tes vrais cubes sur la table.'), stage,
+    h('p', { class: 'ask' }, exTx('Fais pareil avec tes vrais cubes sur la table.', getActiveLang())), stage,
     btn('🔀 Nouveau modèle', draw, 'ghost'),
-    ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, onRated: draw }));
+    ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, onRated: draw, autoHelp: () => replayed }));
 }
 
-// ---------- B.4 / C.4 : 80 paires logiques, de 2 à 6 choix ----------
+// ---------- B.4 / C.4 : 80 paires logiques, de 2 à 8 choix, familles proches (L Q-01, Q-02, Q-13) ----------
 function pairsGame(goalId, spoken) {
   return () => trialLoop((next) => {
     const p = params(goalId);
+    const stageN = p.stage;
     const rand = nextTrialRandom(goalId);
     const reachable = PAIRS.slice(0, Math.max(12, Math.round(PAIRS.length * p.catalogShare)));
     const pair = rPick(rand, reachable);
-    const others = rSample(rand, PAIRS.filter((x) => x.id !== pair.id && x.b.fr !== pair.b.fr), cap(p.choices, 6) - 1);
+    const seenB = new Set([pair.b.fr]);
+    const poolPairs = PAIRS.filter((x) => { if (seenB.has(x.b.fr)) return false; seenB.add(x.b.fr); return true; });
+    const others = pickCloseDistractors(poolPairs, { count: wantChoices(p) - 1, correct: pair, key: (x) => x.id, family: (x) => x.fam, stage: stageN, rand });
     const visual = (x) => () => conceptVisual(asConcept(x), { style: 'picto' });
-    const ask = spoken ? `Montre-moi ce qui va avec : ${pair.a.fr}` : 'Qu’est-ce qui va avec ?';
+    const ask = exTx(spoken ? `Montre-moi ce qui va avec : ${pair.a.fr}` : 'Qu’est-ce qui va avec ?', getActiveLang());
+    // C.4 étape 4 et plus : consigne seulement entendue, aucun texte ni image de départ (L Q-13).
+    const askMasked = spoken && stageN >= 4;
     if (spoken) setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
+    let boardEl = null;
+    let memory = null;
+    let modelBlock = null;
+    if (!spoken) {
+      // B.4 : image de départ visible, puis cachée à partir de l'étape 4 avec « 👀 Revoir ».
+      const model = h('div', { class: 'big-card model-card' }, conceptVisual(asConcept(pair.a), { style: 'best' }), h('span', { class: 'label' }, pair.a.fr));
+      const block = memoryModel(stageN, model, () => { if (boardEl && boardEl.markHelped) boardEl.markHelped(); });
+      modelBlock = block.element;
+      memory = block.memory;
+    } else if (stageN < 4) {
+      modelBlock = h('div', { class: 'big-card model-card' }, conceptVisual(asConcept(pair.a), { style: 'best' }), h('span', { class: 'label' }, pair.a.fr));
+    }
+    // C.4 à partir de l'étape 4 : aucune image de départ, l'enfant entend seulement le mot (L Q-13).
+    boardEl = choiceBoard({ gameId: goalId, targetId: pair.id, choices: [{ correct: true, targetId: pair.id, label: pair.b.fr, render: visual(pair.b) }, ...others.map((o) => ({ correct: false, targetId: o.id, label: o.b.fr, render: visual(o.b) }))],
+      cols: Math.min(4, others.length + 1), praise: pair.b.fr, onAnswer: (first, choice, outcome) => {
+        if (memory) memory.cleanup();
+        rateFromOutcome(goalId, outcome, { item: pair.id, meta: { level: p.level, stage: stageN } });
+        after.replaceChildren(nextBtn(next));
+      } });
+    chainCleanup(boardEl, memory);
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
-      h('div', { class: 'big-card model-card' }, conceptVisual(asConcept(pair.a), { style: 'best' }), h('span', { class: 'label' }, pair.a.fr)),
-      choiceBoard({ choices: [{ correct: true, label: pair.b.fr, render: visual(pair.b) }, ...others.map((o) => ({ correct: false, label: o.b.fr, render: visual(o.b) }))],
-        cols: Math.min(3, cap(p.choices, 6)), praise: pair.b.fr, onAnswer: (first) => {
-          recordTrial(goalId, first ? 'plus' : 'prompt', { item: pair.id, meta: { level: p.level } });
-          after.replaceChildren(nextBtn(next));
-        } }),
+      h('p', { class: 'ask' }, askMasked ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny')),
+      modelBlock,
+      boardEl,
       after);
   });
 }
 
-// ---------- B.5 / B.6 : tri en 2 à 4 boîtes (19 fonctions, 23 catégories) ----------
+// ---------- B.5 / B.6 : tri en 2 à 5 boîtes, boîtes voisines à partir de l'étape 3 (L Q-14) ----------
+// Ordre sémantique des boîtes : deux boîtes voisines dans cette liste se ressemblent.
+const SORT_NEIGHBORS = {
+  'B.5': ['manger', 'boire', 'cuire', 'laver', 'brosser', 'coiffer', 'essuyer', 'dormir', 's’asseoir', 'ouvrir', 'ranger', 'jouer', 'écrire', 'peindre', 'couper', 'rouler', 'voler', 'naviguer', 'nager'],
+  'B.6': ['fruits', 'legumes', 'repas', 'tag-boisson', 'ferme', 'sauvages', 'tag-marin', 'nature', 'tag-insecte', 'corps', 'vetements', 'tag-pieds', 'maison', 'tag-meuble', 'cuisine', 'hygiene', 'ecole', 'jouets', 'tag-musique', 'formes', 'vehicules', 'tag-ciel', 'tag-secours', 'metiers', 'lieux'],
+};
+// Deux boîtes ne doivent pas partager le même objet (les sous-groupes recoupent les catégories).
+const groupsDisjoint = (groups) => {
+  const seen = new Set();
+  for (const g of groups) {
+    for (const item of g.items) {
+      const key = item.fr || item.emoji;
+      if (seen.has(key)) return false;
+      seen.add(key);
+    }
+  }
+  return true;
+};
 function sortGame(goalId, groups) {
   return () => trialLoop((next) => {
     const p = params(goalId);
+    const stageN = p.stage;
     const rand = nextTrialRandom(goalId);
-    const chosen = rSample(rand, groups.filter((g) => g.items.length >= Math.min(p.perBox, 2)), p.boxes);
+    const order = SORT_NEIGHBORS[goalId] || [];
+    const ordered = [...order.map((id) => groups.find((g) => g.id === id)).filter(Boolean), ...groups.filter((g) => !order.includes(g.id))];
+    let eligible = ordered.filter((g) => g.items.length >= p.perBox);
+    if (eligible.length < p.boxes) eligible = ordered.filter((g) => g.items.length >= Math.min(p.perBox, 2));
+    if (eligible.length < p.boxes) eligible = ordered.filter((g) => g.items.length >= 2);
+    if (!eligible.length) eligible = ordered;
+    let chosen;
+    if (stageN >= 3 && eligible.length >= p.boxes) {
+      // Fenêtres de boîtes voisines, sans objet en double entre deux boîtes.
+      const windows = [];
+      for (let i = 0; i + p.boxes <= eligible.length; i += 1) windows.push(eligible.slice(i, i + p.boxes));
+      const clean = windows.filter(groupsDisjoint);
+      chosen = rPick(rand, clean.length ? clean : windows);
+    } else {
+      chosen = rSample(rand, eligible, p.boxes);
+    }
     const tries = new Map();
     const items = chosen.flatMap((g) => rSample(rand, g.items, p.perBox).map((c) => ({ emoji: c.emoji, fr: c.fr, bin: g.id, render: () => conceptVisual(c, { style: 'picto' }) })));
     prefetch(chosen.flatMap((g) => g.items));
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, 'Range chaque image dans la bonne boîte.'),
+      h('p', { class: 'ask' }, exTx('Range chaque image dans la bonne boîte.', getActiveLang())),
       sorter({
         bins: chosen.map((g) => ({ id: g.id, emoji: g.items[0].emoji, fr: g.label })), items,
         onPlace: (correct, item) => {
           if (!correct) { tries.set(item.fr, true); return; }
-          recordTrial(goalId, tries.get(item.fr) ? 'prompt' : 'plus', { item: item.bin, meta: { object: item.fr, level: p.level } });
+          rateFromOutcome(goalId, outcomeFromErrors(tries.get(item.fr) ? 1 : 0), { item: item.bin, meta: { object: item.fr, level: p.level, stage: stageN, game: 'tri' } });
         },
-        onDone: () => { speak('Bravo, tout est rangé !'); after.replaceChildren(praise('Tout est rangé !'), autoNext(next, { delay: 2500 })); },
+        onDone: () => { speak(exTx('Bravo, tout est rangé !', getActiveLang())); after.replaceChildren(praise(exTx('Tout est rangé !', getActiveLang())), autoNext(next, { delay: 2500 })); },
       }),
       after);
   });
 }
 
-// ---------- C.2 : désigner par catégorie, fonction, couleur, puis 2 critères ----------
+// ---------- C.2 : désigner par catégorie, fonction, couleur, négation, lieu, puis 2 critères (L Q-01, Q-15) ----------
 const FN_LABEL = Object.fromEntries(FUNCTIONS.map((f) => [f.id, f.label.toLowerCase()]));
+// Lieu du catalogue → début de phrase naturel (le mot du lieu reste toujours présent).
+const PLACE_PHRASE = { cuisine: 'dans la cuisine', ferme: 'dans la ferme', savane: 'dans la savane', dehors: 'dehors', chambre: 'dans la chambre', maison: 'dans la maison', 'salle de bain': 'dans la salle de bain', école: "à l'école" };
+// Ce qui se mange : fruits, légumes et plats (les boissons ne se mangent pas).
+const isEdible = (c) => ['fruits', 'legumes', 'repas'].includes(c.cat) && c.fn !== 'boire';
 function c2() {
   return trialLoop((next) => {
     const p = params('C.2');
+    const stageN = p.stage;
     const rand = nextTrialRandom('C.2');
     const items = pool('C.2');
-    const kinds = p.criteria > 1 ? ['catColor', 'fn', 'cat'] : (p.level > 150 ? ['cat', 'fn', 'color'] : ['cat', 'fn']);
-    let target; let test; let ask;
+    // Étape 1-2 : catégorie ou fonction ; étape 3 : + couleur ; étape 4 : + consigne négative ;
+    // étape 5 (2 critères) : catégorie + couleur ; étape 6 : + lieu.
+    const kinds = stageN >= 6 ? ['place', 'catColor']
+      : (stageN === 5 ? ['catColor']
+        : (stageN === 4 ? ['cat', 'fn', 'color', 'notEat'] : (stageN === 3 ? ['cat', 'fn', 'color'] : ['cat', 'fn'])));
+    let target; let test; let ask; let kind = 'cat';
     for (let i = 0; i < 20 && !test; i += 1) {
       const t = rPick(rand, items);
-      const kind = rPick(rand, kinds);
-      if (kind === 'cat') { target = t; test = (c) => c.cat === t.cat; ask = `Montre-moi ${t.catLabel}`; }
-      if (kind === 'fn' && FN_LABEL[t.fn]) { target = t; test = (c) => c.fn === t.fn; ask = `Montre-moi ce qui ${FN_LABEL[t.fn]}`; }
-      if (kind === 'color' && t.color) { target = t; test = (c) => c.color === t.color; ask = `Montre-moi quelque chose de couleur ${t.color}`; }
-      if (kind === 'catColor' && t.color) { target = t; test = (c) => c.cat === t.cat && c.color === t.color; ask = `Montre-moi ${t.catLabel} de couleur ${t.color}`; }
+      const k = rPick(rand, kinds);
+      if (k === 'cat') { target = t; test = (c) => c.cat === t.cat; ask = `Montre-moi ${t.catLabel}`; kind = k; }
+      if (k === 'fn' && FN_LABEL[t.fn]) { target = t; test = (c) => c.fn === t.fn; ask = `Montre-moi ce qui ${FN_LABEL[t.fn]}`; kind = k; }
+      if (k === 'color' && t.color) { target = t; test = (c) => c.color === t.color; ask = `Montre-moi quelque chose de couleur ${t.color}`; kind = k; }
+      if (k === 'catColor' && t.color) { target = t; test = (c) => c.cat === t.cat && c.color === t.color; ask = `Montre-moi ${t.catLabel} de couleur ${t.color}`; kind = k; }
+      if (k === 'place' && t.place) { target = t; test = (c) => c.place === t.place; ask = `Montre-moi ce qu'on trouve ${PLACE_PHRASE[t.place] || `dans ${t.place}`}`; kind = k; }
+      if (k === 'notEat') {
+        const food = items.filter(isEdible);
+        const nonFood = items.filter((c) => !isEdible(c));
+        // Une seule image ne se mange pas (la bonne réponse) ; tous les autres choix se mangent.
+        if (food.length >= wantChoices(p) - 1 && nonFood.length) {
+          target = rPick(rand, nonFood);
+          test = (c) => !isEdible(c);
+          ask = 'Montre-moi ce qui ne se mange pas';
+          kind = k;
+        }
+      }
     }
-    // Distracteurs : aux niveaux avancés, certains partagent un des deux critères (plus difficile).
+    if (!test) { target = rPick(rand, items); test = (c) => c.cat === target.cat; ask = `Montre-moi ${target.catLabel}`; kind = 'cat'; }
+    // Distracteurs proches selon l'étape (L Q-01) : même fonction pour une catégorie, même catégorie sinon.
     const wrong = items.filter((c) => !test(c));
-    const near = wrong.filter((c) => c.cat === target.cat || c.color === target.color);
-    const others = rShuffle(rand, [...rSample(rand, near, p.criteria > 1 ? 2 : 0), ...rSample(rand, wrong, 8)])
-      .filter((c, i, a) => a.indexOf(c) === i).slice(0, cap(p.choices, 6) - 1);
+    const closeFamily = kind === 'cat' ? (c) => c.fn || null : (c) => c.cat;
+    const others = kind === 'notEat'
+      ? rSample(rand, wrong, wantChoices(p) - 1)
+      : pickCloseDistractors(wrong, { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: closeFamily, stage: stageN, rand });
+    ask = exTx(ask, getActiveLang());
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
-      choiceBoard({ choices: [target, ...others].map((c) => ({ correct: c === target, render: () => conceptVisual(c, { style: 'picto' }) })),
-        cols: Math.min(3, others.length + 1), praise: target.fr, onAnswer: (first) => {
-          recordTrial('C.2', first ? 'plus' : 'prompt', { item: target.id, meta: { ask, level: p.level } });
+      choiceBoard({ gameId: 'C.2', targetId: target.id, choices: [target, ...others].map((c) => ({ correct: c === target, targetId: c.id, render: () => conceptVisual(c, { style: 'picto' }) })),
+        cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choice, outcome) => {
+          rateFromOutcome('C.2', outcome, { item: target.id, meta: { ask, kind, level: p.level, stage: stageN } });
           after.replaceChildren(nextBtn(next));
         } }),
       after);
   });
 }
 
-// ---------- C.3 : consignes à 2 éléments (3 au-delà du niveau 500) sur 4, 6 ou 8 images ----------
+// ---------- C.3 : consignes à 2 à 4 éléments sur 4, 6 ou 8 images (L Q-16) ----------
 function c3() {
   return trialLoop((next) => {
     const p = params('C.3');
+    const stageN = p.stage;
     const rand = nextTrialRandom('C.3');
-    const objects = rSample(rand, pool('C.3', (c) => c.cat !== 'lieux' && c.cat !== 'formes'), p.gridSize);
-    const targets = rSample(rand, objects, p.commandSteps);
-    const ask = `Touche d'abord l'image « ${targets[0].fr} », ${targets.slice(1).map((t) => `puis « ${t.fr} »`).join(', ')}`;
+    const steps = p.steps || p.commandSteps;
+    const gridSize = p.gridSize;
+    const objects = rSample(rand, pool('C.3', (c) => c.cat !== 'lieux' && c.cat !== 'formes'), gridSize);
+    const targets = rSample(rand, objects, steps);
+    const ask = exTx(`Touche d'abord l'image « ${targets[0].fr} », ${targets.slice(1).map((t) => `puis « ${t.fr} »`).join(', ')}`, getActiveLang());
     const order = [];
     const after = h('div', { class: 'stack' });
     setTimeout(() => speak(ask), 300);
-    const grid = h('div', { class: 'choices', style: { '--cols': p.gridSize > 4 ? 4 : 2 } }, objects.map((o) => h('button', { type: 'button', class: 'choice', onclick: (e) => {
+    const grid = h('div', { class: 'choices', style: { '--cols': gridSize > 4 ? 4 : 2 } }, objects.map((o) => h('button', { type: 'button', class: 'choice', onclick: (e) => {
       if (order.length >= targets.length) return;
       order.push(o.id);
       e.currentTarget.classList.add('picked');
       e.currentTarget.dataset.order = String(order.length);
       if (order.length < targets.length) return;
       const ok = targets.every((t, i) => order[i] === t.id);
-      recordTrial('C.3', ok ? 'plus' : 'minus', { item: targets.map((t) => t.id).join('>'), meta: { mode: 'ecran', steps: targets.length, level: p.level } });
-      if (ok) speak('Bravo !');
-      after.replaceChildren(ok ? praise('Dans le bon ordre !') : h('p', { class: 'note' }, 'On réessaie ensemble.'), ok ? nextBtn(next) : retryBtn(next));
+      rateFromOutcome('C.3', outcomeFromErrors(ok ? 0 : 1), { item: targets.map((t) => t.id).join('>'), meta: { mode: 'ecran', steps: targets.length, level: p.level, stage: stageN } });
+      if (ok) speak(exTx('Bravo !', getActiveLang()));
+      after.replaceChildren(ok ? praise(exTx('Dans le bon ordre !', getActiveLang())) : h('p', { class: 'note' }, exTx('On réessaie ensemble.', getActiveLang())), ok ? nextBtn(next) : retryBtn(next));
     } }, conceptVisual(o, { style: 'picto' }))));
-    return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')), grid, after);
+    // Étape 5 et plus (L Q-16) : plus de consigne écrite ; l'enfant entend seulement la consigne.
+    const askLine = h('p', { class: 'ask' }, stageN >= 5 ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny'));
+    return h('div', { class: 'stack' }, askLine, grid, after);
   });
 }
 
-// ---------- G.1 : 15 nouvelles images à dénommer, sans question (critère 12/15 du PEI) ----------
+// ---------- G.1 : 15 nouvelles images à dénommer, sans question (critère 12/15 du PEI) (L Q-17) ----------
+const G1_ROUND = 15;
+const G1_SHORT_VERBS = VERBS.filter((v) => v.fr && !v.fr.includes(' '));
 function g1() {
   const stage = h('div', { class: 'stack' });
   const progress = h('p', { class: 'note' });
-  let order = [];
   let index = 0;
-  const newRound = () => {
-    const rand = nextTrialRandom('G.1');
-    order = rSample(rand, pool('G.1', (c) => c.cat !== 'formes'), 15);
-    prefetch(order);
-    index = 0;
-    draw();
+  let used = new Set();
+  // Attendu pour l'adulte selon l'étape : mot, verbe, catégorie ou petite phrase de 3 mots.
+  const expectedFor = (p, item, rand) => {
+    const stageN = p.stage;
+    if (stageN <= 3) return { label: 'Mot attendu (pour l’adulte)', text: item.fr };
+    if (stageN === 4) return { label: 'Verbe attendu (pour l’adulte)', text: item.fr };
+    if (stageN === 5) return { label: 'Catégorie attendue (pour l’adulte)', text: item.catLabel || item.cat || item.fr };
+    const verb = rPick(rand, G1_SHORT_VERBS.length ? G1_SHORT_VERBS : VERBS);
+    const fem = /^une\b/.test(item.catLabel || '');
+    return { label: 'Phrase attendue (pour l’adulte)', text: `${fem ? 'la' : 'le'} ${item.fr} ${verb.fr}` };
   };
+  const pickItem = (p, rand) => {
+    const stageN = p.stage;
+    let candidates;
+    if (stageN <= 2) candidates = pool('G.1', (c) => c.cat !== 'formes'); // mots fréquents du niveau
+    else if (stageN === 3) candidates = CATALOG.filter((c) => c.emoji); // tout le catalogue
+    else if (stageN === 4) candidates = VERBS.map((v) => ({ id: `verb:${v.id}`, fr: v.fr, emoji: v.emoji, verb: true })); // actions
+    else candidates = CATALOG.filter((c) => c.emoji && c.cat !== 'formes' && !c.fr.includes(' ')); // objets pour catégorie / phrase
+    const base = candidates.length ? candidates : CATALOG;
+    const fresh = base.filter((c) => !used.has(c.id));
+    return rPick(rand, fresh.length ? fresh : base);
+  };
+  const newRound = () => { index = 0; used = new Set(); draw(); };
   const draw = () => {
-    if (index >= order.length) { progress.textContent = ''; stage.replaceChildren(praise('Toutes les images sont passées !'), btn('🔀 Nouvelles images', newRound, 'primary')); return; }
-    const item = order[index];
+    if (index >= G1_ROUND) { progress.textContent = ''; stage.replaceChildren(praise('Toutes les images sont passées !'), btn('🔀 Nouvelles images', newRound, 'primary')); return; }
+    const p = params('G.1');
+    const rand = nextTrialRandom('G.1');
+    const item = pickItem(p, rand);
+    used.add(item.id);
+    if (!item.verb) prefetch([item]);
     const glass = hourglass(5);
-    progress.textContent = `Image ${index + 1}/${order.length}`;
-    stage.replaceChildren(h('div', { class: 'big-card' }, conceptVisual(item, { style: 'best' })), glass.element,
-      h('details', {}, h('summary', {}, 'Mot attendu (pour l’adulte)'), h('p', { class: 'adult-text' }, item.fr)),
+    const expected = expectedFor(p, item, rand);
+    progress.textContent = `Image ${index + 1}/${G1_ROUND}`;
+    const visual = item.verb ? h('span', { class: 'emoji' }, item.emoji) : conceptVisual(item, { style: 'best' });
+    const bigCard = h('div', { class: 'big-card' }, visual);
+    // Lot R (L R-26) : modèle immédiat aux présentations 1-2, puis 2 s, 4 s, puis sablier 5 s ; aucun chrono bloquant.
+    const g1Presentations = (getTrialState('G.1').targets[item.id] || {}).presentations || 0;
+    const revealDelay = g1ModelDelayMs(g1Presentations);
+    if (revealDelay > 0) {
+      bigCard.classList.add('g1-wait');
+      setTimeout(() => { bigCard.classList.remove('g1-wait'); }, revealDelay);
+    }
+    stage.replaceChildren(bigCard, glass.element,
+      h('details', {}, h('summary', {}, expected.label), h('p', { class: 'adult-text' }, expected.text)),
       ratingPanel('G.1', { item: item.id, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: () => { index += 1; draw(); } }));
     glass.run();
   };
@@ -271,41 +447,75 @@ function g1() {
   return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Ne posez pas de question : attendez que l’enfant nomme l’image.'), progress, stage);
 }
 
-// ---------- Q.1 : 10 lettres du PEI, puis les 26 ; aux hauts niveaux, l'initiale d'un mot illustré ----------
+// ---------- Q.1 : 10 lettres du PEI, puis les 26 ; lettres proches, casses et initiale (L Q-01, Q-18) ----------
+// Famille de lettres proches : b/d/p/q, m/n, e/f, o/q.
+const letterFamily = (letter) => {
+  const close = confusableLetters(letter);
+  return close.length ? [letter, ...close].sort().join('') : null;
+};
 function q1() {
   return trialLoop((next) => {
     const p = params('Q.1');
+    const stageN = p.stage;
     const rand = nextTrialRandom('Q.1');
-    const letters = p.level <= 100 ? PEI_LETTERS : ALPHABET;
+    // Lot R (L R-25) : ordre fixe (a, m, s, i, r, puis o, l, u, f, n, v, puis b, p, d, t...), avec révision.
+    const fixedPool = letterPoolForLevel(p.level).map((l) => l.toUpperCase());
+    const letters = fixedPool;
     const initial = p.level > 300 && rand() < 0.5;
     const concept = initial ? rPick(rand, pool('Q.1', (c) => ALPHABET.includes(c.letter) && !c.fr.includes(' '))) : null;
-    const letter = concept ? concept.letter : rPick(rand, letters);
-    const others = rSample(rand, (letters.includes(letter) ? letters : ALPHABET).filter((l) => l !== letter), cap(p.choices, 6) - 1);
-    const ask = concept ? `Par quelle lettre commence « ${concept.fr} » ?` : `Montre le ${letter}`;
+    const q1State = getTrialState('Q.1');
+    // Ordre fixe (L R-25) : on repart de « a » au début de chaque étape, puis chaque niveau de
+    // l'étape décale la lettre de départ pour travailler tout le vivier ; les essais avancent ensuite
+    // d'une lettre à chaque fois.
+    const stageStarts = [1, 1, 51, 151, 301, 501, 751];
+    const stageOffset = Math.max(0, Math.round(Number(p.level) || 1) - (stageStarts[stageN] || 1));
+    const letter = concept ? concept.letter : letters[((q1State.trialCount || 0) + stageOffset) % letters.length];
+    const casing = letterCasing(stageN, rand);
+    const basePool = letters.includes(letter) ? letters : ALPHABET;
+    const count = wantChoices(p) - 1;
+    const others = stageN >= 3
+      ? pickCloseDistractors(basePool, { count, correct: letter, key: (l) => l, family: letterFamily, stage: stageN, rand })
+      : rSample(rand, basePool.filter((l) => l !== letter), count);
+    if (!others.length && basePool.length > 1) others.push(...rSample(rand, basePool.filter((l) => l !== letter), 1));
+    // La consigne suit la casse du modèle affiché (L Q-18).
+    const ask = exTx(concept ? `Par quelle lettre commence « ${concept.fr} » ?` : `Montre le ${applyCase(letter, casing.model)}`, getActiveLang());
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
       concept ? h('div', { class: 'big-card' }, conceptVisual(concept, { style: 'best' })) : null,
-      h('div', { class: 'letters' }, choiceBoard({ choices: [letter, ...others].map((l) => ({ emoji: l, correct: l === letter })), cols: Math.min(4, others.length + 1), onAnswer: (first) => {
-        recordTrial('Q.1', first ? 'plus' : 'prompt', { item: letter, meta: { mode: concept ? 'initiale' : 'receptif', level: p.level } });
+      h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', targetId: letter, choices: [letter, ...others].map((l) => ({ emoji: applyCase(l, casing.answer), correct: l === letter, targetId: l })), cols: Math.min(4, others.length + 1), onAnswer: (first, choice, outcome) => {
+        rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: concept ? 'initiale' : 'receptif', level: p.level, stage: stageN, modelCase: casing.model, answerCase: casing.answer } });
         after.replaceChildren(nextBtn(next));
       } })),
       after);
   });
 }
 
-// ---------- R.1 : dénombrer de 1 à 20 objets variés, pointage un à un ----------
+// ---------- R.1 : dénombrer de 1 à 20 objets variés, pointage un à un (L Q-19) ----------
 function r1() {
   return trialLoop((next) => {
     const p = params('R.1');
+    const stageN = p.stage;
     const rand = nextTrialRandom('R.1');
     const n = rInt(rand, 1, Math.min(20, p.maxCount));
-    const thing = rPick(rand, pool('R.1', (c) => ['fruits', 'jouets', 'ferme', 'vehicules', 'legumes'].includes(c.cat)));
+    const categories = ['fruits', 'jouets', 'ferme', 'vehicules', 'legumes'];
+    const thing = rPick(rand, pool('R.1', (c) => categories.includes(c.cat)));
+    const scattered = stageN >= 3;
+    const withOthers = stageN >= 4;
+    const otherPool = withOthers
+      ? pool('R.1', (c) => categories.includes(c.cat) && c.id !== thing.id && c.emoji !== thing.emoji)
+      : [];
+    const other = otherPool.length ? rPick(rand, otherPool) : null;
+    // Étape 4 et plus : on ne compte qu'une seule sorte d'objet (L Q-19).
+    const ask = exTx(withOthers && other
+      ? `Compte seulement les ${frPlural(thing.fr).toLowerCase()}`
+      : `Compte les ${frPlural(thing.fr).toLowerCase()}`, getActiveLang());
     let counted = 0;
     const after = h('div', { class: 'stack' });
-    const tokens = Array.from({ length: n }, () => {
-      const el = h('button', { type: 'button', class: 'count-token' }, thing.emoji);
+    const makeToken = (isOther) => {
+      const el = h('button', { type: 'button', class: `count-token${isOther ? ' count-other' : ''}` }, (isOther ? other : thing).emoji);
+      if (isOther) return el; // un objet d'une autre sorte ne compte pas, sans rouge ni son d'échec
       el.onclick = () => {
         if (el.classList.contains('counted')) return;
         counted += 1;
@@ -314,42 +524,69 @@ function r1() {
         speak(String(counted));
         if (counted === n) {
           setTimeout(() => speak(`Il y en a ${n}`), 700);
-          after.replaceChildren(ratingPanel('R.1', { item: String(n), meta: { level: p.level, objet: thing.fr }, labels: { plus: 'Compté juste à voix haute ✅' }, onRated: next }));
+          after.replaceChildren(ratingPanel('R.1', { item: String(n), meta: { level: p.level, stage: stageN, objet: thing.fr, autres: other ? other.fr : null }, labels: { plus: 'Compté juste à voix haute ✅' }, onRated: next }));
         }
       };
       return el;
-    });
-    return h('div', { class: 'stack' }, h('p', { class: 'ask' }, `Compte les ${frPlural(thing.fr).toLowerCase()}`), h('div', { class: 'count-mat' }, tokens), after);
+    };
+    const tokens = Array.from({ length: n }, () => makeToken(false));
+    if (withOthers && other) {
+      const distractN = Math.min(n >= 2 ? 2 : 1, rInt(rand, 1, 2));
+      for (let i = 0; i < distractN; i += 1) {
+        const middle = Math.max(0, Math.min(tokens.length, Math.floor(tokens.length / 2)));
+        tokens.splice(middle, 0, makeToken(true)); // au milieu des objets à compter
+      }
+    }
+    return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask), h('div', { class: `count-mat${scattered ? ' scattered' : ''}` }, tokens), after);
   });
 }
 
-// ---------- R.2 : chiffre ↔ quantité jusqu'à 20, petites additions au-delà du niveau 500 ----------
+// ---------- R.2 : chiffre ↔ quantité jusqu'à 20, additions (étape 5), « Il en reste combien ? » (étape 6) (L Q-19) ----------
 function r2() {
   return trialLoop((next) => {
     const p = params('R.2');
+    const stageN = p.stage;
     const rand = nextTrialRandom('R.2');
     const max = Math.min(20, p.maxCount);
     const thing = rPick(rand, pool('R.2', (c) => ['fruits', 'jouets', 'ferme', 'legumes'].includes(c.cat)));
-    const addition = p.level > 500 && rand() < 0.5;
-    const a = rInt(rand, 1, addition ? Math.max(1, Math.floor(max / 2)) : max);
-    const b = addition ? rInt(rand, 1, Math.max(1, max - a)) : 0;
-    const total = a + b;
-    const group = (k) => h('div', { class: 'object-group' }, Array.from({ length: k }, () => h('span', {}, thing.emoji)));
+    const remain = stageN >= 6;
+    const addition = !remain && p.level > 500 && rand() < 0.5;
+    let total; let ask; let visual; let remove = 0;
+    // Objets restants barrés en gris (classes neutres, jamais de rouge).
+    const group = (k, gone = 0) => h('div', { class: 'object-group' }, Array.from({ length: k }, (_, i) => (i < gone ? h('span', { class: 'count-gone count-crossed' }, thing.emoji) : h('span', {}, thing.emoji))));
+    if (remain) {
+      const start = rInt(rand, 2, Math.max(2, max));
+      remove = rInt(rand, 1, start - 1);
+      total = start - remove;
+      ask = exTx('Il en reste combien ?', getActiveLang());
+      visual = group(start, remove);
+    } else if (addition) {
+      const a = rInt(rand, 1, Math.max(1, Math.floor(max / 2)));
+      const b = rInt(rand, 1, Math.max(1, max - a));
+      total = a + b;
+      ask = exTx('Combien en tout ?', getActiveLang());
+      visual = h('div', { class: 'addition' }, group(a), h('span', { class: 'op' }, '+'), group(b));
+    } else {
+      total = rInt(rand, 1, max);
+      ask = exTx('Combien ?', getActiveLang());
+      visual = group(total);
+    }
+    // R.2 : 5 nombres proches au plus (total - 2, - 1, + 1, + 2, + 3), donc 6 images au plus.
     const near = [total - 2, total - 1, total + 1, total + 2, total + 3].filter((x) => x >= 1 && x <= 20);
-    const others = rSample(rand, near, cap(p.choices, 6) - 1);
+    const others = rSample(rand, near, wantChoices(p) - 1);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, addition ? 'Combien en tout ?' : 'Combien ?'),
-      addition ? h('div', { class: 'addition' }, group(a), h('span', { class: 'op' }, '+'), group(b)) : group(a),
-      h('div', { class: 'letters' }, choiceBoard({ choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total })), cols: Math.min(4, others.length + 1), praise: String(total), onAnswer: (first) => {
-        recordTrial('R.2', first ? 'plus' : 'prompt', { item: String(total), meta: { addition, level: p.level } });
+      h('p', { class: 'ask' }, ask),
+      visual,
+      h('div', { class: 'letters' }, choiceBoard({ gameId: 'R.2', targetId: String(total), choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total, targetId: String(x) })), cols: Math.min(4, others.length + 1), praise: String(total), onAnswer: (first, choice, outcome) => {
+        rateFromOutcome('R.2', outcome, { item: String(total), meta: { addition, remain, remove, level: p.level, stage: stageN } });
         after.replaceChildren(nextBtn(next));
       } })),
       after);
   });
 }
 
-// ---------- T.2 / T.3 : mots illustrés de plus en plus longs (PAPA, MAMA et le prénom d'abord) ----------
+// ---------- T.2 / T.3 : mots illustrés de plus en plus longs (PAPA, MAMA et le prénom d'abord) (L Q-02, Q-20) ----------
 const plain = (word) => word.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 function wordFor(goalId, rand) {
   const p = params(goalId);
@@ -357,17 +594,38 @@ function wordFor(goalId, rand) {
   const maxLen = p.level <= 150 ? 4 : (p.level <= 500 ? 6 : 10);
   return rPick(rand, pool(goalId, (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && plain(c.fr).length <= maxLen && plain(c.fr).length >= 3));
 }
+// Lettres pièges (L Q-20) : 1 ou 2 à l'étape 3, 2 à l'étape 4, 3 aux étapes 5 et 6.
+function trapLetterCount(stage, rand) {
+  if (stage <= 2) return 0;
+  if (stage === 3) return rInt(rand, 1, 2);
+  if (stage === 4) return 2;
+  return 3;
+}
+const trapsFor = (word, stage, rand) => {
+  const n = trapLetterCount(stage, rand);
+  if (!n) return [];
+  return rSample(rand, ALPHABET.filter((l) => !word.includes(l)), n);
+};
 
-function t2() {
+function t2(ctx) {
   const stage = h('div', { class: 'stack' });
+  let memory = null;
+  const clearMemory = () => { if (memory) { memory.cleanup(); memory = null; } };
+  if (ctx && typeof ctx.onCleanup === 'function') ctx.onCleanup(clearMemory);
   const draw = () => {
+    clearMemory();
+    const p = params('T.2');
+    const stageN = p.stage;
     const rand = nextTrialRandom('T.2');
     const concept = wordFor('T.2', rand);
     const word = plain(concept.fr);
     let filled = 0;
+    let replayed = false;
+    const traps = trapsFor(word, stageN, rand);
     const slots = [...word].map(() => h('span', { class: 'slot' }, ''));
-    const tiles = rShuffle(rand, [...word]).map((letter) => {
-      const tile = h('button', { type: 'button', class: 'magnet' }, letter);
+    // Les lettres pièges portent la classe « trap » (comme la version hors ligne), sans style rouge.
+    const tiles = rShuffle(rand, [...[...word].map((letter) => ({ letter, trap: false })), ...traps.map((letter) => ({ letter, trap: true }))]).map(({ letter, trap }) => {
+      const tile = h('button', { type: 'button', class: `magnet${trap ? ' trap' : ''}` }, letter);
       tile.onclick = () => {
         if (letter !== word[filled]) { tile.classList.add('wiggle-soft'); setTimeout(() => tile.classList.remove('wiggle-soft'), 400); return; }
         slots[filled].textContent = letter; slots[filled].classList.add('on');
@@ -378,32 +636,64 @@ function t2() {
       };
       return tile;
     });
-    stage.replaceChildren(h('div', { class: 'big-card' }, concept.id ? conceptVisual(concept, { style: 'best' }) : h('span', { class: 'emoji' }, concept.emoji)),
-      h('div', { class: 'model-word' }, word), h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles),
-      h('details', {}, h('summary', {}, 'Copie sous le modèle'), copyCanvas(word)),
-      ratingPanel('T.2', { item: concept.fr, labels: { plus: 'Mot reconstitué ✅' }, onRated: draw }));
+    const visual = h('div', { class: 'big-card' }, concept.id ? conceptVisual(concept, { style: 'best' }) : h('span', { class: 'emoji' }, concept.emoji));
+    // Modèle écrit : visible aux étapes 1 à 3, caché à l'étape 4 avec « 👀 Revoir », absent à l'étape 5 et plus.
+    let modelEl = null;
+    if (stageN <= 3) modelEl = h('div', { class: 'model-word' }, word);
+    else if (stageN === 4) {
+      const block = memoryModel(stageN, h('div', { class: 'model-word' }, word), () => { replayed = true; });
+      modelEl = block.element;
+      memory = block.memory;
+    }
+    const copyBox = stageN <= 3 ? h('details', {}, h('summary', {}, 'Copie sous le modèle'), copyCanvas(word)) : null;
+    stage.replaceChildren(...[
+      visual, modelEl, h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles), copyBox,
+      ratingPanel('T.2', { item: concept.fr, labels: { plus: 'Mot reconstitué ✅' }, onRated: draw, autoHelp: () => replayed }),
+    ].filter(Boolean));
   };
   draw();
   return stage;
 }
 
-function t3() {
+function t3(ctx) {
   const stage = h('div', { class: 'stack' });
+  let memory = null;
+  const clearMemory = () => { if (memory) { memory.cleanup(); memory = null; } };
+  if (ctx && typeof ctx.onCleanup === 'function') ctx.onCleanup(clearMemory);
   const draw = () => {
+    clearMemory();
+    const p = params('T.3');
+    const stageN = p.stage;
     const rand = nextTrialRandom('T.3');
     const concept = wordFor('T.3', rand);
     const word = plain(concept.fr);
     let index = 0;
-    const row = h('div', { class: 'spell-row' }, [...word].map((letter, i) => h('button', { type: 'button', class: 'letter-card small', onclick: async (e) => {
+    let replayed = false;
+    const traps = trapsFor(word, stageN, rand);
+    const entries = [...word].map((letter, i) => ({ letter, i, trap: false })).concat(traps.map((letter) => ({ letter, i: -1, trap: true })));
+    // Étape 3 et plus : les lettres sont mélangées avec les pièges ; les pièges ne font pas avancer.
+    const rowEntries = stageN >= 3 ? rShuffle(rand, entries) : entries;
+    const row = h('div', { class: 'spell-row' }, rowEntries.map(({ letter, i, trap }) => h('button', { type: 'button', class: `letter-card small${trap ? ' trap' : ''}`, onclick: async (e) => {
+      if (i < 0) { e.currentTarget.classList.add('wiggle-soft'); setTimeout(() => e.currentTarget.classList.remove('wiggle-soft'), 400); return; }
       if (i !== index) return;
       index += 1;
       e.currentTarget.classList.add('lit');
       await speak(letter);
       if (index === word.length) speak(concept.fr);
     } }, letter)));
-    stage.replaceChildren(h('div', { class: 'big-card' }, concept.id ? conceptVisual(concept, { style: 'best' }) : h('span', { class: 'emoji' }, concept.emoji)),
-      h('p', { class: 'note' }, 'L’enfant pointe chaque lettre en la disant.'), row,
-      ratingPanel('T.3', { item: concept.fr, labels: { plus: 'Épelé correctement ✅' }, onRated: draw }));
+    const visual = h('div', { class: 'big-card' }, concept.id ? conceptVisual(concept, { style: 'best' }) : h('span', { class: 'emoji' }, concept.emoji));
+    // Même règle de modèle écrit que T.2 : visible étapes 1-3, caché étape 4, absent étape 5 et plus.
+    let modelEl = null;
+    if (stageN <= 3) modelEl = h('div', { class: 'model-word' }, word);
+    else if (stageN === 4) {
+      const block = memoryModel(stageN, h('div', { class: 'model-word' }, word), () => { replayed = true; });
+      modelEl = block.element;
+      memory = block.memory;
+    }
+    stage.replaceChildren(...[
+      visual, modelEl, h('p', { class: 'note' }, 'L’enfant pointe chaque lettre en la disant.'), row,
+      ratingPanel('T.3', { item: concept.fr, labels: { plus: 'Épelé correctement ✅' }, onRated: draw, autoHelp: () => replayed }),
+    ].filter(Boolean));
   };
   draw();
   return stage;

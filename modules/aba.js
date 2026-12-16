@@ -15,6 +15,7 @@ import { tx } from './section-i18n.js';
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { consumeBoardMeta, observeRecordedTrial, sessionMeta, previewCelebration, cleanTargetId } from './choice-trial.js';
 
 export const INTERVENANTS = [
   { id: 'psy', get label() { return profile.psy ? `👩‍⚕️ ${profile.psy} (Psychologue)` : '👩‍⚕️ Psychologue / Thérapeute'; } },
@@ -33,6 +34,15 @@ export const PROMPTS = [
 
 // Contexte clinique courant (gardé dans le téléphone).
 export const clinic = { intervenant: 'parents', environment: 'home', reinforcer: null };
+
+// Lot R (L R-31) : interrupteur « journée difficile » (valable pour le jour en cours seulement).
+let hardDayDay = null;
+export const isHardDay = () => hardDayDay === dayKey();
+export function setHardDay(on) {
+  hardDayDay = on ? dayKey() : null;
+  return db.setSetting('hardDayDay', hardDayDay).then(() => hardDayDay).catch(() => hardDayDay);
+}
+// La lecture se fait dans loadContext(), avant tout essai.
 
 // Profil de l'enfant : pré-rempli depuis profil.js, modifiable dans Progrès ➜ Profil.
 export const profile = { name: PROFIL.name, age: PROFIL.age, father: PROFIL.father, mother: PROFIL.mother, sister: PROFIL.sister, city: PROFIL.city, psy: PROFIL.psy };
@@ -54,7 +64,8 @@ export const people = () => [
 ];
 
 export async function loadContext() {
-  const [savedClinic, savedProfile] = await db.getSettings(['clinic', 'profile']);
+  const [savedClinic, savedProfile, savedHardDay] = await db.getSettings(['clinic', 'profile', 'hardDayDay']);
+  if (savedHardDay) hardDayDay = savedHardDay;
   Object.assign(clinic, savedClinic || {});
   // v10.10 : plus aucun profil par défaut dans le code (ni prénom, ni ville).
   // Un téléphone déjà installé garde son profil dans IndexedDB ; un téléphone neuf reste
@@ -67,22 +78,52 @@ export const saveProfile = (values) => { Object.assign(profile, values); syncLot
 
 const listeners = new Set();
 export function onTrial(listener) { listeners.add(listener); return () => listeners.delete(listener); }
+// Lot R (L R-02) : la correction d'un essai est signalée pour recalculer le niveau une seule fois.
+const correctionListeners = new Set();
+export function onTrialCorrection(listener) { correctionListeners.add(listener); return () => correctionListeners.delete(listener); }
 
 // result : 'plus' (autonome) | 'prompt' (guidé) | 'minus' (non réussi) | 'log' (simple pointage)
-export async function recordTrial(goalId, result, { item = null, prompt = null, meta = {} } = {}) {
+// Lot N1 : skipOutcome = true quand la cotation vient déjà d'un résultat de jeu mesuré
+// (modules/auto-rating.js). L'aide en attente n'est alors pas relue, donc jamais deux fois la même aide.
+export async function recordTrial(goalId, result, { item = null, prompt = null, meta = {}, skipOutcome = false } = {}) {
   // v10.9 : réussite après l'aide visuelle (avant toute erreur) = « avec aide » ('prompt'), jamais « premier coup ».
-  const outcome = consumeLastChoiceOutcome(goalId);
+  const outcome = skipOutcome ? null : consumeLastChoiceOutcome(goalId);
   if (outcome && outcome.helped && !outcome.erred) {
     if (result === 'plus') result = 'prompt';
     prompt = prompt || 'aide-visuelle';
     meta = { ...meta, aide: 'avec_aide', score: 0.5 };
   }
   const now = new Date();
+  const day = dayKey(now);
+  // Lot R (L R-01) : méta complètes de l'essai (cible, position, latence, aide, séance, jour difficile).
+  const bm = consumeBoardMeta(goalId) || {};
+  const target = cleanTargetId(meta.target) || cleanTargetId(bm.targetId)
+    || cleanTargetId(typeof item === 'string' || typeof item === 'number' ? item : null);
+  const sm = sessionMeta(goalId, day, target);
+  const hd = isHardDay();
+  const mergedMeta = {
+    ...meta,
+    engine: 'R1',
+    kind: meta.kind || bm.kind || 'target',
+    target,
+    pos: bm.pos !== undefined ? bm.pos : (meta.pos !== undefined ? meta.pos : null),
+    boardSize: bm.n !== undefined ? bm.n : (meta.boardSize !== undefined ? meta.boardSize : null),
+    latencyMs: bm.latencyMs !== undefined ? (bm.continued ? null : bm.latencyMs) : (meta.latencyMs !== undefined ? meta.latencyMs : null),
+    wrongTaps: bm.wrongTaps !== undefined ? bm.wrongTaps : (meta.wrongTaps !== undefined ? meta.wrongTaps : 0),
+    helpDelayMs: bm.helpDelayMs !== undefined ? (bm.helpDelayMs < 0 ? null : bm.helpDelayMs) : (meta.helpDelayMs !== undefined ? meta.helpDelayMs : null),
+    helpType: bm.helpType || meta.helpType || null,
+    stage: bm.stage || meta.stage || null,
+    session: sm.session,
+    firstOfDay: sm.firstOfDay,
+  };
+  if (hd) mergedMeta.hardDay = true;
   const trial = {
-    id: uid('t'), goalId, ts: now.getTime(), day: dayKey(now), week: weekKey(now),
-    result, prompt, item, meta: { ...meta },
+    id: uid('t'), goalId, ts: now.getTime(), day, week: weekKey(now),
+    result, prompt, item, meta: mergedMeta,
     intervenant: clinic.intervenant, environment: clinic.environment, reinforcer: clinic.reinforcer,
   };
+  // État de la cible et célébration calculés tout de suite (avant l'attente de la base).
+  observeRecordedTrial(trial);
   await db.addTrial(trial);
   listeners.forEach((listener) => listener(trial));
   return trial;
@@ -112,7 +153,7 @@ export function clinicBar() {
 const DEFAULT_LABELS = { plus: '✅ Autonome', prompt: '👉 Guidé', minus: '🌱 Pas encore' };
 
 // Panneau de cotation d'un essai. item : valeur ou fonction (ex. image affichée).
-export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPrompts = true, meta = null } = {}) {
+export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPrompts = true, meta = null, autoHelp = null } = {}) {
   const names = { ...DEFAULT_LABELS, ...labels };
   const tally = h('p', { class: 'tally', role: 'status', 'aria-live': 'polite' }, '…');
   const promptRow = h('div', { class: 'row prompt-row', hidden: true });
@@ -129,12 +170,22 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     promptRow.hidden = true;
     const currentItem = typeof item === 'function' ? item() : item;
     const extra = typeof meta === 'function' ? meta() : (meta || {});
-    lastTrial = await recordTrial(goalId, result, { item: currentItem, prompt, meta: extra });
+    let finalResult = result;
+    let finalPrompt = prompt;
+    let finalMeta = extra;
+    // Lot Q (L Q-02) : un modèle revu avec « 👀 Revoir » transforme « seul » en « avec aide »,
+    // sans étoile de premier coup. L'adulte garde la main sur les autres boutons.
+    if (result === 'plus' && typeof autoHelp === 'function' && autoHelp()) {
+      finalResult = 'prompt';
+      finalPrompt = prompt || 'aide-visuelle';
+      finalMeta = { ...extra, aide: 'avec_aide', score: 0.5 };
+    }
+    lastTrial = await recordTrial(goalId, finalResult, { item: currentItem, prompt: finalPrompt, meta: finalMeta });
     undo.disabled = false;
     await refresh();
     // v9.9 : réussite autonome = une étoile pour l'enfant.
-    if (result === 'plus') addStar();
-    if (onRated) onRated(result, lastTrial);
+    if (finalResult === 'plus') addStar();
+    if (onRated) onRated(finalResult, lastTrial);
   };
   promptRow.append(...PROMPTS.map((p) => btn(p.label, () => rate('prompt', p.id), 'ghost')));
   const undo = btn('↩︎ Annuler la dernière note', async () => {
@@ -143,6 +194,33 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     lastTrial = null; undo.disabled = true; refresh();
   }, 'ghost tiny');
   undo.disabled = true;
+
+  // Lot O (réponse Aziz) : corriger le dernier essai du jour avec trois petits boutons,
+  // un seul toucher chacun, sans faire tourner le résultat (fini l'hésitation « encore ? »).
+  // L'essai automatique garde son identifiant et meta.auto ; on ajoute meta.corrige = true.
+  const RESULT_LABEL = { plus: 'seul', prompt: 'avec aide', minus: 'non réussi' };
+  const correction = h('span', { class: 'note', role: 'status', 'aria-live': 'polite' }, '');
+  const fixResult = async (result) => {
+    const today = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const target = (lastTrial && today.find((t) => t.id === lastTrial.id)) || today[today.length - 1];
+    if (!target) { correction.textContent = 'Aucun essai à corriger aujourd’hui.'; return; }
+    const updated = {
+      ...target,
+      result,
+      prompt: result === 'prompt' ? (target.prompt || 'aide-visuelle') : null,
+      meta: { ...(target.meta || {}), corrige: true, corrigeLe: Date.now() },
+    };
+    await db.addTrial(updated);
+    const correctionInfo = { trial: updated, previous: target };
+    correctionListeners.forEach((listener) => listener(correctionInfo));
+    lastTrial = updated;
+    correction.textContent = `Dernier essai corrigé : ${RESULT_LABEL[result]}.`;
+    refresh();
+  };
+  const fix = h('span', { class: 'row wrap n1-fix', role: 'group', 'aria-label': 'Corriger le dernier essai' },
+    btn('Seul', () => fixResult('plus'), 'ghost tiny n1-fix-plus'),
+    btn('Avec aide', () => fixResult('prompt'), 'ghost tiny n1-fix-prompt'),
+    btn('Non réussi', () => fixResult('minus'), 'ghost tiny n1-fix-minus'));
 
   refresh();
   // v10.74 (lot design D) : la cotation est repliée hors de la vue enfant.
@@ -154,5 +232,5 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
       btn(names.prompt, () => (withPrompts ? (promptRow.hidden = !promptRow.hidden) : rate('prompt')), 'rate-prompt'),
       btn(names.minus, () => rate('minus'), 'rate-minus')),
     promptRow,
-    h('div', { class: 'row between' }, tally, undo));
+    h('div', { class: 'row between' }, tally, h('div', { class: 'row wrap' }, correction, fix, undo)));
 }

@@ -535,7 +535,13 @@ export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
       ...(iosHelp ? [iosHelp] : []),
       h('label', { class: 'eye-field' }, h('span', {}, 'Choisir une carte en la fixant :'), dwellSelect),
       h('label', { class: 'check' }, gapChk, ' Espacement élargi (18 px) et grandes cibles anti-erreur de regard'),
-      ...(IS_IOS ? [] : [h('label', { class: 'check' }, camChk, ' Curseur guidé par la tête avec la caméra avant (essai, 100 % dans l’appareil, Android / PC)')]),
+      ...(IS_IOS
+        ? [h('p', { class: 'note eye-ios-help' }, 'Sur iPhone, utilisez Réglages › Accessibilité › Suivi des yeux ou Suivi de la tête. Si l’iPhone choisit déjà au regard, laissez le Mode Regard de Kalimati éteint.')]
+        : [
+          // Lot M (M-08) : la caméra est un essai fragile, dit clairement à l'adulte.
+          h('label', { class: 'check' }, camChk, ' Suivi de tête par caméra (expérimental)'),
+          h('p', { class: 'note' }, 'Marche mal avec peu de lumière. À essayer avec un adulte.'),
+        ]),
       h('h3', {}, '📦 2. Packs Thématiques à la demande (ARASAAC + Darija)'),
       h('p', { class: 'note' }, 'Téléchargez un pack thématique en 1 clic : ses cartes bilingues (FR + Darija) et leurs pictogrammes ARASAAC sont rangés dans le téléphone pour marcher ensuite sans internet.'),
       h('div', { class: 'stack' }, ...packRows),

@@ -1,7 +1,7 @@
 // widgets.js — Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, speech.js, media.js, drag.js, nour.js, visuals.js, rewards-kids.js…
-// API exportée : setActiveGameId, getActiveGameId, stopAllChoiceTimers, setCalmMode, isCalmMode, setHintDelaySec, getHintDelaySec, normalizeTrialScore, computeHintDelayMs, setPlayableCards…
+// API exportée : setActiveGameId, getActiveGameId, stopAllChoiceTimers, setCalmMode, isCalmMode, setHintDelaySec, getHintDelaySec, normalizeTrialScore, computeHintDelayMs, setPlayableCards, setLevelChoiceProvider…
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : couvert par les e2e généraux.
@@ -18,19 +18,28 @@ import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { levelParams, effectiveChoices } from './level-engine.js';
+import { applyStageHelpDelay, autoHelpAllowed } from './lot-q.js';
+import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf } from './choice-trial.js';
+import { maybeSessionUI } from './session-plan.js';
+import {
+  MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
+  normalizeTrialScore, computeAdaptiveChoiceCount as computeAdaptiveChoiceCountPure,
+} from './choice-level.js';
 
-// === v10.9 (lot A) : réglages et moteurs (aide avant l'erreur, cartes masquées, mode calme, 2 à 4 choix, démo muette) ===
+// === v10.9 (lot A) : réglages et moteurs (aide avant l'erreur, cartes masquées, mode calme, démo muette) ===
+// === Lot P (v10.86) : le nombre d'images suit le niveau (L P-02), de 2 à 8 choix ===
+export {
+  MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
+  normalizeTrialScore,
+} from './choice-level.js';
 export const HINT_DELAY_OPTIONS = [3, 5, 8, 0]; // 0 = « pas d'aide »
 export const DEFAULT_HINT_DELAY_SEC = 5;
 export const DEMO_DURATION_MS = 2500;
-export const MIN_CHOICES = 2;
-export const MAX_CHOICES = 4;
-export const ADAPT_WINDOW_SIZE = 8;
-export const ADAPT_UP_THRESHOLD = 0.80;
-export const ADAPT_DOWN_THRESHOLD = 0.65;
 
 let hintDelaySecState = DEFAULT_HINT_DELAY_SEC;
-let fixedChoiceCountState = 'auto'; // 'auto' | 2 | 3 | 4
+let fixedChoiceCountState = 'auto'; // 'auto' | 2 | 3 | 4 (réglage fixe « Toujours N », prioritaire sur le niveau)
+let levelChoiceProvider = null; // fournisseur branché par spaces.js : (gameId) => { level, choices } | null
 let calmModeState = false;
 let activeGameId = 'default';
 let catalogCardsState = [];
@@ -62,14 +71,11 @@ export function stopAllChoiceTimers() {
   activeBoardCleanups.clear();
 }
 
-// ---------- Pépite 3 : Mode calme ----------
 export function setCalmMode(active, { persist = false } = {}) {
   calmModeState = Boolean(active);
   setCalmModeAudio(calmModeState);
   if (typeof document !== 'undefined' && document.body) {
     document.body.classList.toggle('calm-mode', calmModeState);
-    // Lot L (L5.2) : la classe calm-screen porte le voile doux, l'arrêt des animations
-    // et le masquage des suggestions. calm-mode reste pour les règles existantes.
     document.body.classList.toggle('calm-screen', calmModeState);
   }
   if (typeof document !== 'undefined' && typeof CustomEvent !== 'undefined') {
@@ -85,7 +91,6 @@ export function isCalmMode() {
   return Boolean(calmModeState || isCalmModeAudio());
 }
 
-// ---------- Pépite 1 : Délai d'aide avant l'erreur & estompage progressif ----------
 export function setHintDelaySec(sec, { persist = false } = {}) {
   if (sec === 'off' || sec === false || sec === null || sec === '0' || Number(sec) <= 0) {
     hintDelaySecState = 0;
@@ -103,29 +108,6 @@ export function getHintDelaySec() {
   return hintDelaySecState;
 }
 
-export function normalizeTrialScore(entry) {
-  if (typeof entry === 'number') {
-    if (entry >= 1) return 1;
-    if (entry > 0) return 0.5;
-    return 0;
-  }
-  if (typeof entry === 'boolean') return entry ? 1 : 0;
-  if (typeof entry === 'string') {
-    if (entry === 'plus' || entry === 'premier_coup' || entry === 'autonomous') return 1;
-    if (entry === 'avec_aide' || entry === 'helped' || entry === 'prompt') return 0.5;
-    return 0;
-  }
-  if (entry && typeof entry === 'object') {
-    if (typeof entry.score === 'number') return normalizeTrialScore(entry.score);
-    if (entry.erred) return 0;
-    if (entry.helped || entry.status === 'avec_aide' || entry.result === 'prompt') return 0.5;
-    if (entry.firstTry || entry.result === 'plus') return 1;
-  }
-  return 0;
-}
-
-// Calcule le délai d'aide en millisecondes (0 si « pas d'aide »).
-// Estompage progressif : chaque paire de réussites autonomes récentes ajoute +1 s (jusqu'à +4 s).
 export function computeHintDelayMs({ baseSec = hintDelaySecState, recentScores = [], streak = 0 } = {}) {
   if (baseSec === 'off' || baseSec === false || baseSec === null || Number(baseSec) <= 0) {
     return 0;
@@ -145,7 +127,6 @@ export function computeHintDelayMs({ baseSec = hintDelaySecState, recentScores =
   return (base + bonusSec) * 1000;
 }
 
-// ---------- Pépite 2 : Cartes jouables non masquées ----------
 export function setPlayableCards(cards = [], { parent = false, onlyReviewed = false } = {}) {
   catalogCardsState = Array.isArray(cards) ? cards : [];
   playableReviewState = { parent, onlyReviewed };
@@ -186,7 +167,29 @@ export function filterPlayableChoices(choices = []) {
   return list.filter((c) => !isChoiceHidden(c));
 }
 
-// ---------- Pépite 27 : Adaptation 2..4 choix sur les 8 derniers essais ----------
+export function setLevelChoiceProvider(provider) {
+  levelChoiceProvider = typeof provider === 'function' ? provider : null;
+  return levelChoiceProvider;
+}
+
+function currentLevelContext(gameId) {
+  if (typeof levelChoiceProvider !== 'function') return null;
+  try {
+    const c = levelChoiceProvider(String(gameId || activeGameId || 'default'));
+    if (!c || typeof c !== 'object') return null;
+    const level = Number(c.level);
+    const choices = Number(c.choices);
+    if (!Number.isFinite(level) || !Number.isFinite(choices)) return null;
+    return {
+      level,
+      choices: Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(choices))),
+    };
+  } catch {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_contexte_niveau_jeu', { module: 'modules/widgets.js', sev: 'warn' });
+    return null;
+  }
+}
+
 export function setFixedChoiceCount(mode, { persist = false } = {}) {
   if (mode === 'auto' || mode === null || mode === undefined || mode === '' || mode === 0 || mode === '0') {
     fixedChoiceCountState = 'auto';
@@ -204,53 +207,38 @@ export function getFixedChoiceCount() {
   return fixedChoiceCountState;
 }
 
-export function computeAdaptiveChoiceCount({
-  recentScores = [],
-  currentChoices = 2,
-  fixedChoices = fixedChoiceCountState,
-  availableCount = MAX_CHOICES,
-} = {}) {
-  const clampCount = (n) => Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(Number(n) || MIN_CHOICES)));
-  const capByAvailable = (n) => {
-    if (Number.isFinite(availableCount) && availableCount >= 0) {
-      return Math.min(n, Math.max(1, availableCount));
-    }
-    return n;
-  };
-
-  if (fixedChoices !== 'auto' && fixedChoices !== null && fixedChoices !== undefined && [2, 3, 4].includes(Number(fixedChoices))) {
-    return capByAvailable(clampCount(fixedChoices));
-  }
-
-  let next = clampCount(currentChoices);
-  const windowScores = Array.isArray(recentScores)
-    ? recentScores.slice(-ADAPT_WINDOW_SIZE).map(normalizeTrialScore)
-    : [];
-
-  if (windowScores.length >= ADAPT_WINDOW_SIZE) {
-    const avg = windowScores.reduce((sum, s) => sum + s, 0) / windowScores.length;
-    if (avg > ADAPT_UP_THRESHOLD) {
-      next = clampCount(next + 1);
-    } else if (avg < ADAPT_DOWN_THRESHOLD) {
-      next = clampCount(next - 1);
-    }
-  }
-
-  return capByAvailable(next);
+export function computeAdaptiveChoiceCount(options = {}) {
+  return computeAdaptiveChoiceCountPure({ fixedChoices: fixedChoiceCountState, ...options });
 }
 
-function ensureGameStat(gameId, initialChoices = 2) {
-  const key = String(gameId || activeGameId || 'default');
+function ensureGameStatWithContext(key, initialChoices, ctx) {
+  const clampStart = (n) => Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(Number(n) || 2)));
+  const start = ctx ? ctx.choices : clampStart(initialChoices);
   if (!gameStatsState[key]) {
-    const start = Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(Number(initialChoices) || 2)));
     gameStatsState[key] = {
       currentChoices: start,
       scores: [],
       windowScores: [],
       streak: 0,
+      level: ctx ? ctx.level : null,
+      baseChoices: start,
     };
+  } else if (ctx && gameStatsState[key].level !== ctx.level) {
+    const stat = gameStatsState[key];
+    stat.level = ctx.level;
+    stat.baseChoices = ctx.choices;
+    stat.currentChoices = ctx.choices;
+    stat.windowScores = [];
+    if (!Array.isArray(stat.scores)) stat.scores = [];
+    if (!Number.isFinite(stat.streak)) stat.streak = 0;
   }
   return gameStatsState[key];
+}
+
+function ensureGameStat(gameId, initialChoices = 2) {
+  const key = String(gameId || activeGameId || 'default');
+  const ctx = currentLevelContext(key);
+  return ensureGameStatWithContext(key, initialChoices, ctx);
 }
 
 export function setGameChoiceCount(gameId, count) {
@@ -262,7 +250,8 @@ export function setGameChoiceCount(gameId, count) {
 
 export function recordGameTrialScore(gameId, outcome, { initialChoices = 2, persist = true } = {}) {
   const key = String(gameId || activeGameId || 'default');
-  const stat = ensureGameStat(key, initialChoices);
+  const ctx = currentLevelContext(key);
+  const stat = ensureGameStatWithContext(key, initialChoices, ctx);
   const score = normalizeTrialScore(outcome);
   stat.scores.push(score);
   if (stat.scores.length > 24) stat.scores = stat.scores.slice(-24);
@@ -273,8 +262,9 @@ export function recordGameTrialScore(gameId, outcome, { initialChoices = 2, pers
     stat.currentChoices = computeAdaptiveChoiceCount({
       recentScores: stat.windowScores.slice(-ADAPT_WINDOW_SIZE),
       currentChoices: stat.currentChoices,
-      fixedChoices: 'auto',
+      fixedChoices: fixedChoiceCountState,
       availableCount: MAX_CHOICES,
+      levelChoices: ctx ? ctx.choices : null,
     });
     stat.windowScores = [];
   }
@@ -293,13 +283,18 @@ export function recordGameTrialScore(gameId, outcome, { initialChoices = 2, pers
 
 export function getGameChoiceCount(gameId, { availableCount = MAX_CHOICES, fallbackChoices = 2 } = {}) {
   const key = String(gameId || activeGameId || 'default');
-  const stat = ensureGameStat(key, fallbackChoices);
-  return computeAdaptiveChoiceCount({
+  const ctx = currentLevelContext(key);
+  const stat = ensureGameStatWithContext(key, fallbackChoices, ctx);
+  const adaptive = computeAdaptiveChoiceCount({
     recentScores: stat.windowScores,
     currentChoices: stat.currentChoices,
     fixedChoices: fixedChoiceCountState,
     availableCount,
+    levelChoices: ctx ? ctx.choices : null,
   });
+  // Lot R (L R-27) : 2 images aux niveaux 1 à 10, 3 images de 11 à 50, sans marge adaptative.
+  if (ctx && ctx.level <= 50 && Number(ctx.choices) <= 3) return effectiveChoices(ctx.level, adaptive);
+  return adaptive;
 }
 
 export function getGameStats(gameId) {
@@ -319,7 +314,6 @@ export function preparePlayableChoices(choices = [], { targetCount = null, gameI
   const rawList = Array.isArray(choices) ? choices.filter(Boolean) : [];
   let playable = filterPlayableChoices(rawList);
 
-  // Cas limite obligatoire : si toutes les cartes sont masquées, repli sur la bonne carte ou une carte de secours (jamais d'écran vide).
   if (playable.length === 0) {
     const rawCorrect = rawList.find((c) => c && c.correct) || rawList[0];
     playable = [rawCorrect ? { ...rawCorrect, hidden: false, correct: true } : { emoji: '🌟', label: 'Continuer', correct: true }];
@@ -346,7 +340,6 @@ export function preparePlayableChoices(choices = [], { targetCount = null, gameI
   return [correctChoice, ...distractors.slice(0, Math.max(0, finalCount - 1))];
 }
 
-// ---------- Pépite 28 : Démonstration muette de 2,5 s au 1er lancement + prefers-reduced-motion ----------
 export function setReducedMotionForTest(val) {
   reducedMotionOverride = val === null || val === undefined ? null : Boolean(val);
 }
@@ -435,15 +428,9 @@ export function syncLotAFromProfile(profileObj = {}) {
 }
 // === [FIN MODIF v10.9-lot-A : Fonctions d'état et moteurs Lot A] ===
 
-// Grande carte : vraie photo si le parent en a mis une, sinon illustration, sinon emoji.
 export const bigCard = (emoji, label, cls = '', vkey = null) => h('div', { class: `big-card ${cls}`.trim() },
   renderVisual({ emoji, label, vkey }), label ? h('span', { class: 'label' }, label) : null);
 
-// Choix avec apprentissage sans erreur : position mélangée, et si erreur les distracteurs s'estompent (opacité 0,25).
-// onAnswer(firstTry, choice, outcome) est appelé une fois la bonne réponse touchée.
-// v10.9 (lot A) : aide douce AVANT l'erreur (3/5/8 s), démo muette 2,5 s au 1er lancement d'un jeu,
-// cartes masquées exclues, nombre de choix adapté (2 à 4) sur les 8 derniers essais.
-// assessment : true pour les cotations d'adulte (atelier ortho) : ni aide automatique, ni démo, ni adaptation.
 export function choiceBoard({
   choices,
   cols = 2,
@@ -453,27 +440,27 @@ export function choiceBoard({
   hintDelaySec = undefined,
   demoDurationMs = DEMO_DURATION_MS,
   assessment = false,
+  targetCount = null,
+  targetId = null,
 } = {}) {
   let erred = false;
   let helped = false;
   let finished = false;
   let hintTimer = 0;
   let demoTimer = 0;
+  let targetTimer = 0;
 
   const raw = Array.isArray(choices) ? choices.filter(Boolean) : [];
   const gId = String(gameId || activeGameId || 'default');
-  // Point de départ = le nombre d'images que le jeu propose (2 à 4) ; ensuite la règle des 8 essais ajuste de ±1.
-  const fallbackN = Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, raw.length || MIN_CHOICES));
-  const stat = ensureGameStat(gId, fallbackN);
-  // Plus de 4 choix = c'est le palier du jeu qui le demande : on le respecte (on retire seulement les cartes masquées).
-  const keepAll = assessment || raw.length > MAX_CHOICES;
+  const ctx = currentLevelContext(gId);
+  const fallbackN = ctx ? effectiveChoices(ctx.level, ctx.choices) : Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, raw.length || MIN_CHOICES));
+  const stat = ensureGameStatWithContext(gId, fallbackN, ctx);
   const selectedChoices = preparePlayableChoices(raw, {
-    targetCount: keepAll ? Math.max(1, raw.length) : null,
+    targetCount: assessment ? Math.max(1, raw.length)
+      : (targetCount !== null && targetCount !== undefined ? Math.max(1, Number(targetCount) || 1) : null),
     gameId: gId,
     fallbackChoices: fallbackN,
   });
-  // v10.74 (lot design D) : sur un téléphone étroit, jamais plus de deux choix par ligne.
-  // Les quatre réponses tiennent ainsi en 2 × 2 avec des cibles de 96 px.
   const narrow = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     && window.matchMedia('(max-width: 430px)').matches;
   const maxCols = narrow ? 2 : 4;
@@ -481,6 +468,7 @@ export function choiceBoard({
 
   const clearTimers = () => {
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+    if (targetTimer) { clearTimeout(targetTimer); targetTimer = 0; }
     if (demoTimer) { clearTimeout(demoTimer); demoTimer = 0; }
   };
 
@@ -499,68 +487,107 @@ export function choiceBoard({
     btnEl.querySelectorAll('.choice-hand-hint').forEach((n) => n.remove());
   };
 
-  const buttons = shuffle(selectedChoices).map((choice) => {
+  const correctIndex = selectedChoices.findIndex((c) => c && c.correct);
+  const boardChoices = prepareBoardChoices(gId, selectedChoices, correctIndex, { assessment, stage: ctx ? levelParams(ctx.level).stage : 1, targetId });
+  const helpType = assessment ? 'main' : helpTypeFor(gId);
+  const errTargetId = targetKeyOf(correctIndex >= 0 ? selectedChoices[correctIndex] : null, targetId);
+  const buttons = boardChoices.map((choice) => {
     const el = h('button', { type: 'button', class: 'choice' },
       (choice.render ? choice.render() : renderVisual(choice)), choice.label ? h('span', { class: 'label' }, choice.label) : null);
     el.onclick = () => {
       if (finished) return;
-      // Lot L (L2-d) : l'image touchée reçoit un rond vert coché, les autres s'estompent.
+      if (!assessment && ignoreBoardTap(gId, el)) return;
       el.setAttribute('aria-pressed', 'true');
       if (!el.querySelector('.check-dot')) el.append(h('span', { class: 'check-dot', 'aria-hidden': 'true' }, '✓'));
       buttons.forEach((b) => { if (b.el !== el && (choice.correct || !b.choice.correct)) b.el.classList.add('faded'); });
       if (choice.correct) {
         finished = true;
         clearTimers();
-        activeBoardCleanups.delete(clearTimers);
         removeHands(el);
         el.classList.remove('hint', 'choice-hint');
         el.classList.add('right');
         speak(praise);
+        const targetWord = choice.word || choice.label || choice.fr || choice.spoken || null;
+        if (targetWord) targetTimer = setTimeout(() => { targetTimer = 0; speak(String(targetWord)); }, 300);
+        if (helped) markBoardHelped(gId);
+        if (!assessment) boardCorrect(gId);
         const firstTry = !erred && !helped;
         const outcome = {
           gameId: gId, ts: Date.now(), firstTry, helped: helped && !erred, erred,
+          helpType: helped && !erred ? helpType : null,
           score: erred ? 0 : (helped ? 0.5 : 1),
           status: erred ? 'apres_erreur' : (helped ? 'avec_aide' : 'premier_coup'),
         };
         lastChoiceOutcome = outcome;
+        // Lot R : aperçu immédiat de la célébration pour autoNext (pleine, demie, sobre, aucune).
+        if (!assessment) {
+          const previewResult = firstTry ? 'plus' : (erred ? 'minus' : 'prompt');
+          const preview = previewCelebration(gId, { targetId: errTargetId, result: previewResult, day: new Date().toISOString().slice(0, 10), kind: 'target', stage: ctx ? levelParams(ctx.level).stage : 1, hadError: erred });
+          if (typeof globalThis !== 'undefined') globalThis.__kaliCelebration = preview;
+          setTimeout(() => maybeSessionUI(gId, getActiveLang()), 450);
+        }
         if (!assessment) recordGameTrialScore(gId, outcome, { initialChoices: fallbackN });
-        // v9.9 : une étoile seulement pour la réussite du premier coup, SANS aide (v10.9).
         if (firstTry) addStar();
         if (onAnswer) onAnswer(firstTry, choice, outcome);
         return;
       }
-      erred = true;
-      // v10.70 (lot design A) : jamais de secousse ni de son négatif.
-      // Seul un halo fixe indique la bonne réponse ; le choix faux s'estompe.
+      const errless = assessment ? null : boardWrongTap(gId);
+      // Sans erreur à 35/65 % : le piège protège l'essai (noté avec aide). À 100 % : règle normale.
+      if (!errless || errless.protected === false) erred = true;
+      if (errless) {
+        buttons.forEach((b) => { if (!b.choice.correct) b.el.style.opacity = String(boardErrorlessOpacity(gId, errTargetId)); });
+      }
       buttons.forEach((b) => { if (b.choice.correct) b.el.classList.add('hint'); else b.el.classList.add('faded'); });
     };
     return { el, choice };
   });
 
   const correctEntry = buttons.find((b) => b.choice.correct) || null;
+  if (!assessment && helpType === 'sans-erreur') {
+    const op = boardErrorlessOpacity(gId, errTargetId);
+    buttons.forEach((b) => { if (!b.choice.correct) b.el.style.opacity = String(op); });
+    // Tant que les pièges ne sont pas à 100 %, l'essai est noté « avec aide ».
+    if (op < 1) { helped = true; markBoardHelped(gId, 'sans-erreur'); }
+  }
 
   const showHelp = () => {
     hintTimer = 0;
     if (finished || !correctEntry) return;
     helped = true;
+    markBoardHelped(gId, helpType);
     correctEntry.el.classList.add('hint', 'choice-hint');
     attachHand(correctEntry.el, false);
+    if (helpType === 'moins-images' && buttons.length > 2) {
+      let keptWrong = 0;
+      buttons.forEach((b) => {
+        if (b.choice.correct) return;
+        if (keptWrong < 1) { keptWrong += 1; return; }
+        b.el.classList.add('masked');
+      });
+    }
   };
   const scheduleHelp = () => {
     if (finished || assessment) return;
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
-    const delayMs = computeHintDelayMs({
+    const delayBase = computeHintDelayMs({
       baseSec: hintDelaySec !== undefined ? hintDelaySec : hintDelaySecState,
       recentScores: stat.scores,
       streak: stat.streak,
     });
-    if (delayMs > 0) hintTimer = setTimeout(showHelp, delayMs);
+    const stage = ctx ? levelParams(ctx.level).stage : 1;
+    const delayMs = applyStageHelpDelay(delayBase, stage);
+    if (delayMs > 0) {
+      const engineDelay = boardHelpDelay(gId, { baseMs: delayMs, stage });
+      if (engineDelay === null) return;
+      hintTimer = setTimeout(showHelp, engineDelay > 0 ? engineDelay : 0);
+    }
   };
   const playSilentDemo = () => {
     if (finished || !correctEntry) return false;
     clearTimers();
     activeBoardCleanups.add(clearTimers);
     helped = true; // toucher pendant la démo = réussite « avec aide »
+    markBoardHelped(gId, 'demo');
     correctEntry.el.classList.add('choice-demo');
     attachHand(correctEntry.el, true);
     demoTimer = setTimeout(() => {
@@ -572,29 +599,33 @@ export function choiceBoard({
     return true;
   };
 
-  // Bouton « ? » (visible en mode parent seulement) pour rejouer la démo muette.
-  const parentTools = assessment ? null : h('div', { class: 'choice-parent-tools' },
+  const parentTools = assessment ? null : h('div', { class: 'choice-parent-tools', 'data-scan-ignore': 'true' },
     h('button', {
       type: 'button', class: 'choice-demo-btn', 'aria-label': 'Rejouer la démonstration muette',
       title: 'Rejouer la démonstration muette (2,5 s)',
       onclick: (e) => { if (e) e.stopPropagation(); playSilentDemo(); },
     }, '?'));
 
-  const boardEl = h('div', { class: 'choices', style: { '--cols': effectiveCols } }, parentTools, buttons.map((b) => b.el));
+  const boardEl = h('div', { class: 'choices', 'data-scan-scope': 'games', style: { '--cols': effectiveCols } }, parentTools, buttons.map((b) => b.el));
   boardEl.cleanup = clearTimers;
   boardEl.replayDemo = playSilentDemo;
   boardEl.triggerHintNow = showHelp;
+  boardEl.markHelped = () => { if (!finished) { helped = true; markBoardHelped(gId); } };
   if (!assessment) {
     activeBoardCleanups.add(clearTimers);
-    if (!hasSeenGameDemo(gId)) { markGameDemoSeen(gId); playSilentDemo(); } else scheduleHelp();
+    const stage = ctx ? levelParams(ctx.level).stage : 1;
+    if (!hasSeenGameDemo(gId)) {
+      markGameDemoSeen(gId);
+      if (autoHelpAllowed(stage)) playSilentDemo();
+      else scheduleHelp();
+    } else scheduleHelp();
   }
+  markBoardShown(gId);
   return boardEl;
 }
 
-// Séquence d'étapes (analyse de tâche) cochées une à une par l'enfant. fade : masque les images (estompage).
 export function sequenceBoard(steps, { fade = false, onComplete, onStep } = {}) {
   let index = 0;
-  // Une étape peut porter un 3e élément { vkey } : sa photo personnalisée (ex. « toilet:essuyer »).
   const cards = steps.map(([emoji, label, extra], i) => h('button', { type: 'button', class: `step${i === 0 ? ' current' : ''}${fade ? ' faded-img' : ''}` },
     h('span', { class: 'step-num' }, String(i + 1)), renderVisual({ emoji, label, vkey: extra && extra.vkey }), h('span', { class: 'label' }, label)));
   cards.forEach((card, i) => {
@@ -620,7 +651,6 @@ export function sequenceBoard(steps, { fade = false, onComplete, onStep } = {}) 
   };
 }
 
-// Économie de jetons : l'adulte donne une étoile à chaque effort.
 export function tokenBoard({ count = 5, onFull } = {}) {
   let filled = 0;
   const stars = h('div', { class: 'tokens' });
@@ -644,7 +674,6 @@ export function tokenBoard({ count = 5, onFull } = {}) {
   };
 }
 
-// Tri vers des boîtes (glisser ou toucher l'image puis la boîte). onPlace(correct, item, bin).
 export function sorter({ bins, items, onPlace, onDone }) {
   let selected = null;
   let remaining = items.length;
@@ -676,7 +705,6 @@ export function sorter({ bins, items, onPlace, onDone }) {
   return h('div', { class: 'sorter' }, h('div', { class: 'bins', style: { '--cols': Math.min(bins.length, 5) } }, binEls), pile);
 }
 
-// Compteur simple (passes de ballon, initiations…).
 export function counter(label, { start = 0, onChange } = {}) {
   let value = start;
   const out = h('span', { class: 'counter-value' }, String(value));
@@ -684,7 +712,6 @@ export function counter(label, { start = 0, onChange } = {}) {
     btn('＋', () => { value += 1; out.textContent = String(value); if (onChange) onChange(value); }, 'primary'));
 }
 
-// Vidéo modèle filmée par le parent (gestes, verbes), avec ralenti 0,5x. Sinon l'emoji.
 export function videoModel(key, emoji, { canEdit = false } = {}) {
   const stage = h('div', { class: 'video-model' }, h('span', { class: 'emoji' }, emoji));
   let current = null;
@@ -720,7 +747,6 @@ export function videoModel(key, emoji, { canEdit = false } = {}) {
   return h('div', { class: 'video-model-box' }, stage, controls);
 }
 
-// Onglets simples : modes = [[libellé, () => élément], ...]
 export function modeTabs(modes, start = 0) {
   const body = h('div');
   const tabs = h('div', { class: 'seg' });
@@ -734,18 +760,18 @@ export function modeTabs(modes, start = 0) {
 
 export const praise =(text = 'Bravo !') => h('div', { class: 'praise' }, nour({ pose: 'wave', size: 70, says: text }));
 
-// v10.43 : après une bonne réponse, l'essai suivant arrive tout seul (plus de bouton « Essai suivant »).
-// Un court temps pour la félicitation, puis on continue. Rien ne se passe si l'écran a changé entre-temps.
 export const AUTO_NEXT_MS = 2000;
-// v10.44 : bravo plus festif. Grand bandeau coloré, applaudissement qui rebondit une fois,
-// confettis doux qui tombent une seule fois (pas de clignotement, pas de rouge),
-// petite barre qui se remplit jusqu'à la question suivante. Mode calme / mouvement réduit : bravo fixe.
 const CONFETTI_COLORS = ['#FFD54F', '#81C784', '#64B5F6', '#BA68C8', '#FFB74D', '#4DD0E1'];
-export function autoNext(next, { delay = AUTO_NEXT_MS } = {}) {
+export function autoNext(next, { delay = AUTO_NEXT_MS, celebration = null } = {}) {
+  const mode = celebration || (typeof globalThis !== 'undefined' && globalThis.__kaliCelebration) || null;
+  if (!celebration && mode && typeof globalThis !== 'undefined') { try { globalThis.__kaliCelebration = null; } catch (e) { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_celebration_non_effacee', { module: 'modules/widgets.js', sev: 'warn' }); } }
+  const kind = mode && mode.type ? mode.type : 'full';
+  const count = mode && Number.isFinite(mode.confetti) ? Math.max(0, Math.min(18, mode.confetti)) : 18;
   const confetti = h('div', { class: 'auto-next-confetti', 'aria-hidden': 'true' },
-    Array.from({ length: 18 }, (_, i) => {
+    Array.from({ length: count }, (_, i) => {
       const piece = h('i', {});
-      piece.style.setProperty('--x', `${Math.round((i / 17) * 92 + 4 + (Math.random() * 6 - 3))}%`);
+      const span = Math.max(1, count - 1);
+      piece.style.setProperty('--x', `${Math.round((i / span) * 92 + 4 + (Math.random() * 6 - 3))}%`);
       piece.style.setProperty('--d', `${Math.round(Math.random() * 350)}ms`);
       piece.style.setProperty('--r', `${Math.round(Math.random() * 360)}deg`);
       piece.style.setProperty('--c', CONFETTI_COLORS[i % CONFETTI_COLORS.length]);
@@ -753,7 +779,8 @@ export function autoNext(next, { delay = AUTO_NEXT_MS } = {}) {
     }));
   const bar = h('span', { class: 'auto-next-bar', 'aria-hidden': 'true' }, h('span', {}));
   bar.firstChild.style.setProperty('--t', `${delay}ms`);
-  const el = h('div', { class: 'auto-next', role: 'status', 'aria-label': '👏' },
+  const cls = kind === 'full' ? 'auto-next' : `auto-next auto-next-${kind}`;
+  const el = h('div', { class: cls, role: 'status', 'aria-label': '👏' },
     confetti,
     h('div', { class: 'auto-next-burst' },
       h('span', { class: 'auto-next-side' }, '🎉'),

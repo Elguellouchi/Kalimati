@@ -297,8 +297,9 @@ async function main() {
     widgets.setCalmMode(false);
   });
 
-  // 5. Pépite 27 : Règle 65 % / 80 % sur les 8 derniers essais (2..4 choix, demi-réussite 0,5, verrouillage parent)
-  await check('Pépite 27 : Adaptation du nombre de choix (2..4) selon la moyenne 65 % / 80 % des 8 derniers essais et demi-réussite (0,5)', () => {
+  // 5. Pépite 27 : Règle 65 % / 80 % sur les 8 derniers essais (2..8 choix, demi-réussite 0,5, verrouillage parent)
+  // Lot P (v10.86) : le plafond général passe de 4 à 8 choix ; autour d'un niveau, la règle reste bornée à ±1.
+  await check('Pépite 27 : Adaptation du nombre de choix (2..8) selon la moyenne 65 % / 80 % des 8 derniers essais et demi-réussite (0,5)', () => {
     widgets.resetGameStats();
     widgets.setFixedChoiceCount('auto');
 
@@ -322,14 +323,15 @@ async function main() {
       4,
     );
 
-    // Plafond à 4 choix maximum même à 100 %
+    // Lot P (v10.86) : sans niveau, le plafond général est 8 ; à 100 % sur 8 essais, 4 -> 5.
+    // Avant le Lot P, cette attente était 4 (plafond général à 4 choix).
     assert.equal(
       widgets.computeAdaptiveChoiceCount({
         currentChoices: 4,
         recentScores: [1, 1, 1, 1, 1, 1, 1, 1],
         fixedChoices: 'auto',
       }),
-      4,
+      5,
     );
 
     // Entre 65 % et 80 % (6 / 8 = 75 %) : nombre de choix stable (reste à 3)

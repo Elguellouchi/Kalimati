@@ -13,26 +13,37 @@ import { h, btn, escapeHtml, svgNode } from './util.js';
 import { speak, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, people } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sequenceBoard, tokenBoard, praise, bigCard, autoNext } from './widgets.js';
 import { visualTimer, hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop, SHAPES, LOWER_LETTERS } from './ex-writing.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
+import { effectiveChoices } from './level-engine.js';
 import { CATALOG, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { conceptVisual, emojiSvg, prefetch } from './online-bank.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
+import { exTx } from './ex-i18n.js';
+import { getActiveLang } from './section-i18n.js';
 
 // ---------- Outils communs ----------
-const P = (goalId) => levelParams(levelOf(goalId).currentLevel);
+const P = (goalId) => {
+  const l = levelOf(goalId).currentLevel;
+  const base = levelParams(l);
+  return { ...base, choices: effectiveChoices(l, base.choices) };
+};
 const pool = (goalId, filter) => conceptsForLevel(P(goalId).catalogShare, filter);
-const choicesN = (goalId, min = 2, max = 6) => Math.max(min, Math.min(max, P(goalId).choices));
+// choicesN : nombre de choix du niveau, borné par min/max (max 8 par défaut).
+// choicesWant : images à fournir au plateau, nombre du niveau + 1 de marge (plafonné à 8) pour la règle des 8 essais.
+const choicesN = (goalId, min = 2, max = 8) => Math.max(min, Math.min(max, P(goalId).choices));
+const choicesWant = (goalId) => Math.min(8, P(goalId).choices + 1);
 const emojiTile = (emoji, variant = 0) => { const s = h('span', { class: 'visual concept-visual' }); s.append(svgNode(emojiSvg(emoji, variant))); return s; };
 const pic = (c, style = 'picto') => conceptVisual(c, { style });
 const say = (text) => setTimeout(() => speak(text), 300);
 const askLine = (text) => h('p', { class: 'ask' }, text, btn('🔊', () => speak(text), 'ghost tiny'));
 const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
-const retryBtn = (next) => btn('➜ Essai suivant', next, 'primary'); // après une erreur, l'adulte aide puis continue
+const retryBtn = (next) => btn('➜ ' + exTx('Essai suivant', getActiveLang()), next, 'primary'); // après une erreur, l'adulte aide puis continue
 const items = (n, emoji) => h('div', { class: 'object-group' }, Array.from({ length: n }, () => h('span', {}, emoji)));
 
 // Choisir la bonne image. make(rand, p) → { ask, top?, choices: [{ correct, render | emoji | label }], item, cols? }
@@ -40,11 +51,16 @@ function choiceGame(goalId, make) {
   return () => trialLoop((next) => {
     const p = P(goalId);
     const t = make(nextTrialRandom(goalId), p);
-    if (t.ask) say(t.ask);
+    const lang = getActiveLang();
+    const ask = t.ask ? exTx(t.ask, lang) : '';
+    const praiseTx = t.praise ? exTx(t.praise, lang) : undefined;
+    const target = t.item !== undefined && t.item !== null ? String(t.item) : null;
+    const choices = (t.choices || []).map((c) => (c && c.correct && c.targetId === undefined && target ? { ...c, targetId: target } : c));
+    if (ask) say(ask);
     const after = h('div', { class: 'row center' });
-    return h('div', { class: 'stack' }, t.ask ? askLine(t.ask) : null, t.top || null,
-      h('div', { class: t.wrap || '' }, choiceBoard({ choices: t.choices, cols: t.cols || Math.min(3, t.choices.length), praise: t.praise, onAnswer: (first) => {
-        recordTrial(goalId, first ? 'plus' : 'prompt', { item: t.item, meta: { level: p.level } });
+    return h('div', { class: 'stack' }, ask ? askLine(ask) : null, t.top || null,
+      h('div', { class: t.wrap || '' }, choiceBoard({ gameId: goalId, targetId: target, choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTx, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level, ...(target ? { target } : {}) } });
         after.replaceChildren(nextBtn(next));
       } })), after);
   });
@@ -60,7 +76,9 @@ function orderGame(goalId, make) {
     let errors = 0;
     const after = h('div', { class: 'row center' });
     const slots = h('div', { class: 'order-slots' }, t.steps.map((_, i) => h('span', { class: 'order-slot' }, String(i + 1))));
-    if (t.ask) say(t.ask);
+    const lang = getActiveLang();
+    const ask = t.ask ? exTx(t.ask, lang) : '';
+    if (ask) say(ask);
     const buttons = rShuffle(rand, t.steps.map((s, i) => ({ s, i }))).map(({ s, i }) => {
       const el = h('button', { type: 'button', class: 'choice' }, s.render ? s.render() : emojiTile(s.emoji, s.variant || 0), s.label ? h('span', { class: 'label' }, s.label) : null);
       el.onclick = () => {
@@ -72,13 +90,13 @@ function orderGame(goalId, make) {
         if (s.label) speak(s.label);
         if (index === t.steps.length) {
           playClap();
-          recordTrial(goalId, errors ? 'prompt' : 'plus', { item: t.item, meta: { errors, level: p.level } });
-          after.replaceChildren(praise('Bravo !'), nextBtn(next));
+          rateFromOutcome(goalId, outcomeFromErrors(errors), { item: t.item, meta: { level: p.level, game: 'ordre', ...(t.item !== undefined && t.item !== null ? { target: String(t.item) } : {}) } });
+          after.replaceChildren(praise(exTx('Bravo !', getActiveLang())), nextBtn(next));
         }
       };
       return el;
     });
-    return h('div', { class: 'stack' }, t.ask ? askLine(t.ask) : null, slots,
+    return h('div', { class: 'stack' }, ask ? askLine(ask) : null, slots,
       h('div', { class: 'choices', style: { '--cols': Math.min(4, t.steps.length) } }, buttons), after);
   });
 }
@@ -90,11 +108,13 @@ function coachGame(goalId, make) {
     const draw = () => {
       const p = P(goalId);
       const t = make(nextTrialRandom(goalId), p);
-      if (t.ask) say(t.ask);
-      stage.replaceChildren(t.ask ? askLine(t.ask) : null, ...[].concat(t.body || []),
-        t.expected ? h('details', {}, h('summary', {}, 'Réponse attendue (pour l’adulte)'), h('p', { class: 'adult-text' }, t.expected)) : null,
+      const lang = getActiveLang();
+      const ask = t.ask ? exTx(t.ask, lang) : '';
+      if (ask) say(ask);
+      stage.replaceChildren(ask ? askLine(ask) : null, ...[].concat(t.body || []),
+        t.expected ? h('details', {}, h('summary', {}, exTx('Réponse attendue (pour l’adulte)', getActiveLang())), h('p', { class: 'adult-text' }, t.expected)) : null,
         ratingPanel(goalId, { item: t.item, meta: { level: p.level }, labels: t.labels || {}, onRated: () => setTimeout(draw, 400) }),
-        btn('🔀 Autre exemple', draw, 'ghost tiny'));
+        btn(exTx('🔀 Autre exemple', getActiveLang()), draw, 'ghost tiny'));
     };
     draw();
     return stage;
@@ -161,11 +181,17 @@ const b7 = orderGame('B.7', (rand, p) => {
 const b8 = choiceGame('B.8', (rand, p) => {
   const patterns = p.level <= 150 ? ['ABAB'] : (p.level <= 500 ? ['ABAB', 'AABB'] : ['ABAB', 'AABB', 'ABC', 'ABBA']);
   const pattern = rPick(rand, patterns);
-  const symbols = rSample(rand, pool('B.8'), 3);
-  const unit = [...pattern].map((ch) => symbols[ch.charCodeAt(0) - 65]);
+  const poolB8 = pool('B.8');
+  const symbols = rSample(rand, poolB8, 3);
+  // Si le vivier est minuscule, on réutilise le symbole disponible plutôt que de laisser un trou.
+  const unit = [...pattern].map((ch) => symbols[ch.charCodeAt(0) - 65] || symbols[0]);
   const line = [...unit, ...unit, ...unit].slice(0, pattern === 'ABC' ? 8 : 7);
   const missing = line[line.length - 1];
-  const others = symbols.filter((s) => s !== missing).concat(rSample(rand, pool('B.8').filter((c) => !symbols.includes(c)), 2)).slice(0, choicesN('B.8') - 1);
+  const want = choicesWant('B.8');
+  const extraNeed = Math.max(0, want - 1 - (symbols.length - 1));
+  const others = symbols.filter((s) => s !== missing)
+    .concat(rSample(rand, poolB8.filter((c) => !symbols.includes(c)), extraNeed))
+    .slice(0, want - 1);
   return { ask: 'Qu’est-ce qui vient après ?', item: pattern,
     top: h('div', { class: 'pattern-row' }, line.slice(0, -1).map((c) => emojiTile(c.emoji)), h('span', { class: 'mystery' }, '❓')),
     choices: [missing, ...others].map((c) => ({ correct: c === missing, render: () => emojiTile(c.emoji) })) };
@@ -175,21 +201,22 @@ const b9 = () => trialLoop((next) => {
   const p = P('B.9');
   const rand = nextTrialRandom('B.9');
   const k = Math.min(3, 1 + Math.floor(p.level / 250));
-  const all = rSample(rand, pool('B.9'), k + Math.max(2, choicesN('B.9') - 1));
+  // Jeu de mémoire (pas choiceBoard) : le nombre d'images du plateau reste borné à 6 comme avant.
+  const all = rSample(rand, pool('B.9'), k + Math.max(2, choicesN('B.9', 2, 6) - 1));
   const shown = all.slice(0, k);
   const stage = h('div', { class: 'stack' });
   const glass = hourglass(3, () => {
     let found = 0; let errors = 0;
     const after = h('div', { class: 'row center' });
-    stage.replaceChildren(askLine(k > 1 ? `Retrouve les ${k} images` : 'Retrouve l’image'),
+    stage.replaceChildren(askLine(k > 1 ? (getActiveLang() === 'fr' ? `Retrouve les ${k} images` : exTx('Retrouve les images', getActiveLang())) : exTx('Retrouve l’image', getActiveLang())),
       h('div', { class: 'choices', style: { '--cols': 3 } }, rShuffle(rand, all).map((c) => h('button', { type: 'button', class: 'choice', onclick: (e) => {
         if (e.currentTarget.classList.contains('right') || found === k) return;
         if (!shown.includes(c)) { errors += 1; e.currentTarget.classList.add('faded'); return; }
         e.currentTarget.classList.add('right'); found += 1;
-        if (found === k) { playClap(); recordTrial('B.9', errors ? 'prompt' : 'plus', { item: `${k}`, meta: { level: p.level } }); after.replaceChildren(nextBtn(next)); }
+        if (found === k) { playClap(); rateFromOutcome('B.9', outcomeFromErrors(errors), { item: `${k}`, meta: { level: p.level, game: 'memoire' } }); after.replaceChildren(nextBtn(next)); }
       } }, emojiTile(c.emoji)))), after);
   });
-  stage.append(askLine('Regarde bien…'), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c.emoji))), glass.element);
+  stage.append(askLine(exTx('Regarde bien…', getActiveLang())), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c.emoji))), glass.element);
   setTimeout(() => glass.run(), 50);
   return stage;
 });
@@ -197,9 +224,10 @@ const b9 = () => trialLoop((next) => {
 const b10 = choiceGame('B.10', (rand) => {
   const groups = GROUPS.filter((g) => g.items.length >= 5);
   const [g1, g2] = rSample(rand, groups, 2);
-  const same = rSample(rand, g1.items, Math.min(5, Math.max(3, choicesN('B.10', 4) - 1)));
-  const odd = rPick(rand, g2.items.filter((c) => !g1.items.includes(c)));
-  return { ask: 'Trouve l’intrus', item: `${g1.id}/${odd.id}`, cols: 3,
+  const same = rSample(rand, g1.items, choicesWant('B.10') - 1);
+  const outside = g2.items.filter((c) => !g1.items.includes(c));
+  const odd = rPick(rand, outside.length ? outside : CATALOG.filter((c) => !g1.items.includes(c)));
+  return { ask: 'Trouve l’intrus', item: `${g1.id}/${odd.id}`,
     choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
 
@@ -220,13 +248,13 @@ const b12 = choiceGame('B.12', (rand, p) => {
   const r = rInt(rand, 0, n - 1); const c = rInt(rand, 0, n - 1);
   const grid = h('div', { class: 'matrix-grid', style: { '--n': n } }, shapes.flatMap((s, i) => colors.map((col, j) => (i === r && j === c ? h('span', { class: 'mystery' }, '❓') : shapeTile(s, col)))));
   const answer = [shapes[r], colors[c]];
-  const wrong = rShuffle(rand, MATRIX_SHAPES.flatMap((s) => MATRIX_COLORS.map((col) => [s, col])).filter(([s, col]) => !(s === answer[0] && col === answer[1]))).slice(0, choicesN('B.12', 3) - 1);
+  const wrong = rShuffle(rand, MATRIX_SHAPES.flatMap((s) => MATRIX_COLORS.map((col) => [s, col])).filter(([s, col]) => !(s === answer[0] && col === answer[1]))).slice(0, choicesWant('B.12') - 1);
   return { ask: 'Qu’est-ce qui manque ?', item: `${answer[0][1]}-${answer[1][1]}`, top: grid,
     choices: [answer, ...wrong].map(([s, col]) => ({ correct: s === answer[0] && col === answer[1], render: () => shapeTile(s, col) })) };
 });
 
 const b13 = choiceGame('B.13', (rand) => {
-  const set = rSample(rand, pool('B.13', (c) => !['formes', 'lieux', 'corps'].includes(c.cat)), choicesN('B.13', 3));
+  const set = rSample(rand, pool('B.13', (c) => !['formes', 'lieux', 'corps'].includes(c.cat)), choicesWant('B.13'));
   const target = set[0];
   const shadow = h('div', { class: 'big-card model-card silhouette' }, emojiTile(target.emoji));
   return { ask: 'À qui est cette ombre ?', item: target.id, top: shadow, choices: set.map((c) => ({ correct: c === target, render: () => emojiTile(c.emoji) })) };
@@ -242,7 +270,7 @@ const b14 = () => {
     buildPuzzle(area, c.emoji, p.level <= 300 ? 9 : 12, () => {
       const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise('Puzzle terminé !'), h('label', { class: 'check' }, alone, ' Réalisé seule, sans aide'),
-        btn('Enregistrer et puzzle suivant', async () => { await recordTrial('B.14', alone.checked ? 'plus' : 'prompt', { item: c.id }); start(); }, 'primary'));
+        btn('Enregistrer et puzzle suivant', async () => { await rateFromOutcome('B.14', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: c.id, meta: { game: 'puzzle' } }); start(); }, 'primary'));
     });
   };
   requestAnimationFrame(start);
@@ -255,6 +283,7 @@ const tintedEmoji = (emoji, scale, variant) => { const s = h('span', { class: 'v
 const c5 = choiceGame('C.5', (rand, p) => {
   const c = rPick(rand, pool('C.5', (x) => !['formes', 'lieux'].includes(x.cat)));
   const two = p.level > 300;
+  // C.5 : 2 tailles, puis 2 tailles × 2 fonds au-delà du niveau 300, donc 2 puis 4 images au plus.
   const sizes = [['grand', 1], ['petit', 0.45]];
   const options = two ? sizes.flatMap(([s, k]) => TINTS.map(([t, v]) => ({ s, k, t, v }))) : sizes.map(([s, k]) => ({ s, k, t: '', v: 0 }));
   const target = rPick(rand, options);
@@ -281,14 +310,17 @@ const c6 = choiceGame('C.6', (rand, p) => {
   const c = rPick(rand, pool('C.6', (x) => ['ferme', 'jouets', 'fruits'].includes(x.cat)));
   const preps = PREPS.slice(0, p.level <= 150 ? 3 : 5);
   const target = rPick(rand, preps);
-  const shown = [target, ...rSample(rand, preps.filter((x) => x !== target), choicesN('C.6', 2, 4) - 1)];
+  // C.6 : 5 prépositions au plus (3 avant le niveau 151), donc 5 images au plus.
+  const want = Math.min(preps.length, choicesWant('C.6'));
+  const shown = [target, ...rSample(rand, preps.filter((x) => x !== target), want - 1)];
   return { ask: `Montre : ${c.fr} ${target} la boîte`, item: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c.emoji, x) })) };
 });
 
 const c7 = choiceGame('C.7', (rand) => {
-  const g = rPick(rand, GROUPS.filter((x) => x.items.length >= 5));
+  const want = choicesWant('C.7');
+  const g = rPick(rand, GROUPS.filter((x) => x.items.length >= Math.max(5, want - 1)));
   const odd = rPick(rand, CATALOG.filter((c) => !g.items.includes(c) && c.cat !== 'formes'));
-  const same = rSample(rand, g.items, choicesN('C.7', 3) - 1);
+  const same = rSample(rand, g.items, want - 1);
   return { ask: `Montre celui qui n’est PAS : ${g.label.toLowerCase()}`, item: g.id, choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
 
@@ -297,7 +329,7 @@ const c8 = () => trialLoop((next) => {
   const rand = nextTrialRandom('C.8');
   const objects = rSample(rand, pool('C.8', (c) => !['lieux', 'formes'].includes(c.cat)), p.level <= 300 ? 4 : 6);
   const targets = rSample(rand, objects, 3);
-  const ask = `Touche « ${targets[0].fr} », puis « ${targets[1].fr} », puis « ${targets[2].fr} »`;
+  const ask = exTx(`Touche « ${targets[0].fr} », puis « ${targets[1].fr} », puis « ${targets[2].fr} »`, getActiveLang());
   const order = [];
   const after = h('div', { class: 'stack' });
   say(ask);
@@ -306,21 +338,22 @@ const c8 = () => trialLoop((next) => {
     order.push(o); e.currentTarget.classList.add('picked'); e.currentTarget.dataset.order = String(order.length);
     if (order.length < 3) return;
     const ok = targets.every((t, i) => order[i] === t);
-    recordTrial('C.8', ok ? 'plus' : 'minus', { item: targets.map((t) => t.id).join('>'), meta: { level: p.level } });
+    rateFromOutcome('C.8', outcomeFromErrors(ok ? 0 : 1), { item: targets.map((t) => t.id).join('>'), meta: { level: p.level } });
     if (ok) playClap();
     after.replaceChildren(ok ? praise('Bravo !') : h('p', { class: 'note' }, 'On réessaie ensemble.'), ok ? nextBtn(next) : retryBtn(next));
   } }, pic(o)))), after);
 });
 
 const c9 = choiceGame('C.9', (rand) => {
-  const set = rSample(rand, VERBS, choicesN('C.9', 3, 4));
+  const set = rSample(rand, VERBS, choicesWant('C.9'));
   return { ask: `Qui ${set[0].fr} ?`, item: set[0].id, choices: set.map((v) => ({ correct: v === set[0], render: () => emojiTile(v.emoji) })) };
 });
 
 const PRONOUNS = [['il', '👦'], ['elle', '👧'], ['ils', '👦👦'], ['elles', '👧👧']];
-const c10 = choiceGame('C.10', (rand, p) => {
+const c10 = choiceGame('C.10', (rand) => {
   const verb = rPick(rand, VERBS.slice(0, 20));
-  const set = PRONOUNS.slice(0, p.level <= 150 ? 2 : 4);
+  // C.10 : 4 pronoms seulement, donc 4 images au plus.
+  const set = rSample(rand, PRONOUNS, Math.min(PRONOUNS.length, choicesWant('C.10')));
   const target = rPick(rand, set);
   const tile = ([, who]) => h('span', { class: 'pronoun-tile' }, who, h('small', {}, verb.emoji));
   return { ask: `Montre : ${target[0]} ${verb.fr}`, item: target[0], choices: set.map((x) => ({ correct: x === target, render: () => tile(x) })) };
@@ -353,7 +386,7 @@ const e4 = coachGame('E.4', (rand) => {
     e.target.disabled = true; status.textContent = 'J’écoute…';
     const res = await recognizeSpeech({ expected: w.fr, lang: 'fr' });
     e.target.disabled = false;
-    if (res.match) { playClap(); speak(`Bravo ! ${w.fr}`); status.textContent = `Entendu : « ${res.transcript} » ✅`; recordTrial('E.4', 'plus', { item: w.id, meta: { autoSpeech: res.transcript } }); }
+    if (res.match) { playClap(); speak(`Bravo ! ${w.fr}`); status.textContent = `Entendu : « ${res.transcript} » ✅`; rateFromOutcome('E.4', { erred: false, helped: false }, { item: w.id, meta: { autoSpeech: res.transcript, micro: true } }); }
     else status.textContent = res.transcript ? `Entendu : « ${res.transcript} » (à valider par l’adulte)` : 'Pas bien entendu — réessaie ou notez ci-dessous.';
   }, 'ghost') : null;
   return { item: w.id, body: [pills, h('div', { class: 'row center' }, model, autoMic), status, autoMic ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null], labels: { plus: 'Répété clairement ✅', prompt: 'Approximatif 👉' } };
@@ -415,7 +448,7 @@ const g7 = coachGame('G.7', (rand) => {
 const WH_WHERE = [['Où on dort ?', '🛏️', 'lit'], ['Où on se lave ?', '🛁', 'baignoire'], ['Où on fait les courses ?', '🛒', 'supermarché'], ['Où vivent les poissons ?', '🌊', 'mer'], ['Où on met les habits ?', '🚪', 'armoire'], ['Qui conduit le bus ?', '🧑‍✈️', 'chauffeur'], ['Qui s’occupe des malades ?', '🧑‍⚕️', 'docteur'], ['Qui éteint le feu ?', '🧑‍🚒', 'pompier'], ['Qui fait le pain ?', '🥖', 'boulanger'], ['Qui travaille à l’école ?', '👩‍🏫', 'maîtresse']];
 const WH_WHEN = [['Quand est-ce qu’on dort ?', '🌙', 'la nuit'], ['Quand prend-on le petit-déjeuner ?', '🌅', 'le matin'], ['Quand met-on un manteau ?', '❄️', 'quand il fait froid'], ['Pourquoi prend-on un parapluie ?', '🌧️', 'parce qu’il pleut'], ['Pourquoi on mange ?', '😋', 'parce qu’on a faim'], ['Pourquoi on boit ?', '🥵', 'parce qu’on a soif'], ['Pourquoi va-t-on au lit ?', '🥱', 'parce qu’on est fatigué'], ['Pourquoi se lave-t-on les mains ?', '🦠', 'parce qu’elles sont sales']];
 const whGame = (goalId, list) => choiceGame(goalId, (rand) => {
-  const set = rSample(rand, list, choicesN(goalId, 2, 4));
+  const set = rSample(rand, list, Math.min(list.length, choicesWant(goalId)));
   return { ask: set[0][0], item: set[0][2], choices: set.map(([, emoji, label]) => ({ correct: label === set[0][2], label, render: () => emojiTile(emoji) })) };
 });
 const h6 = coachGame('H.6', (rand) => {
@@ -429,7 +462,7 @@ const h6 = coachGame('H.6', (rand) => {
 });
 const OPPOSITES = [['🔥', 'chaud', '🧊', 'froid'], ['🐘', 'grand', '🐭', 'petit'], ['🚪', 'ouvert', '🔒', 'fermé'], ['☀️', 'jour', '🌙', 'nuit'], ['😊', 'content', '😢', 'triste'], ['⬆️', 'haut', '⬇️', 'bas'], ['🐇', 'rapide', '🐢', 'lent'], ['💡', 'allumé', '🌑', 'éteint'], ['🧼', 'propre', '🟫', 'sale'], ['🍽️', 'plein', '🥣', 'vide']];
 const h7 = choiceGame('H.7', (rand) => {
-  const set = rSample(rand, OPPOSITES, choicesN('H.7', 2, 4));
+  const set = rSample(rand, OPPOSITES, choicesWant('H.7'));
   const [e, w, oe, ow] = set[0];
   return { ask: `Le contraire de « ${w} », c’est…`, item: w, top: bigCard(e, w), choices: [{ correct: true, label: ow, render: () => emojiTile(oe) }, ...set.slice(1).map(([, , xe, xw]) => ({ correct: false, label: xw, render: () => emojiTile(xe) }))] };
 });
@@ -465,8 +498,8 @@ const k3 = coachGame('K.3', (rand, p) => ({ item: 'memory', ask: 'Memory : chacu
 const l4 = choiceGame('L.4', (rand) => {
   const s = rPick(rand, SITUATIONS);
   const who = rPick(rand, [sisterName(), 'Papa', 'Maman']);
-  const target = EMOTIONS.find((e) => e.id === s.emotion);
-  const others = rSample(rand, EMOTIONS.filter((e) => e !== target), choicesN('L.4', 2, 3) - 1);
+  const target = EMOTIONS.find((e) => e.id === s.emotion) || rPick(rand, EMOTIONS);
+  const others = rSample(rand, EMOTIONS.filter((e) => e !== target), Math.min(EMOTIONS.length, choicesWant('L.4')) - 1);
   const text = s.text.replace('{sister}', sisterName()).replace('{name}', who);
   return { ask: `${text}. Comment se sent ${who} ?`, item: s.id, top: bigCard(s.scene, ''), choices: [target, ...others].map((e) => ({ correct: e === target, label: e.fr, render: () => renderVisual({ vkey: e.vkey }, { button: false }) })) };
 });
@@ -489,7 +522,7 @@ const m4 = () => {
 };
 const n4 = coachGame('N.4', () => ({ item: 'ranger', body: [sequenceBoard([['🖍️', 'Ranger les crayons'], ['👝', 'Fermer la trousse'], ['📓', 'Ranger le cahier'], ['🎒', 'Tout mettre dans le sac']]).element], labels: { plus: 'A tout rangé seule ✅' } }));
 const p4 = choiceGame('P.4', (rand) => {
-  const set = rSample(rand, pool('P.4', (c) => c.cat !== 'formes'), choicesN('P.4', 2, 4));
+  const set = rSample(rand, pool('P.4', (c) => c.cat !== 'formes'), choicesWant('P.4'));
   prefetch(set);
   return { ask: 'Trouve le même en dessin', item: set[0].id, top: h('div', { class: 'big-card model-card' }, pic(set[0], 'photo')), choices: set.map((c) => ({ correct: c === set[0], render: () => conceptVisual(c, { style: 'drawing', variant: 2 }) })) };
 });
@@ -498,23 +531,23 @@ const p4 = choiceGame('P.4', (rand) => {
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const q4 = choiceGame('Q.4', (rand, p) => {
   const letters = p.level <= 150 ? 'AEIOUMLPST'.split('') : ABC;
-  const set = rSample(rand, letters, choicesN('Q.4', 2, 6));
+  const set = rSample(rand, letters, Math.min(letters.length, choicesWant('Q.4')));
   return { ask: `Trouve la petite lettre de ${set[0]}`, item: set[0], wrap: 'letters', top: h('div', { class: 'letter-card' }, set[0]), choices: set.map((l) => ({ correct: l === set[0], emoji: l.toLowerCase() })) };
 });
 const SYLLABLES = ['AR', 'AL', 'OR', 'IL', 'UR', 'AS', 'OS', 'MAR', 'SOL', 'PAR', 'LIR', 'MOR', 'SAL', 'POL', 'RAS', 'MUR', 'BOL', 'SAC', 'LAC', 'PIC'];
 const q5 = choiceGame('Q.5', (rand, p) => {
   const list = p.level <= 300 ? SYLLABLES.slice(0, 7) : SYLLABLES;
-  const set = rSample(rand, list, choicesN('Q.5', 2, 5));
+  const set = rSample(rand, list, Math.min(list.length, choicesWant('Q.5')));
   return { ask: `Montre « ${set[0].toLowerCase()} »`, item: set[0], wrap: 'words', choices: set.map((s) => ({ correct: s === set[0], emoji: s })) };
 });
 const q6 = choiceGame('Q.6', (rand, p) => {
   const maxLen = p.level <= 150 ? 4 : 7;
-  const set = rSample(rand, pool('Q.6', (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && c.fr.length <= maxLen), choicesN('Q.6', 2, 4));
+  const set = rSample(rand, pool('Q.6', (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && c.fr.length <= maxLen), choicesWant('Q.6'));
   return { item: set[0].id, top: h('div', { class: 'model-word' }, set[0].fr.toUpperCase()), ask: 'Quelle image va avec ce mot ?', choices: set.map((c) => ({ correct: c === set[0], render: () => pic(c) })) };
 });
 const SENTENCES = [['Le chat dort', '🐱', '😴'], ['Le chien mange', '🐶', '🍖'], ['Papa lit', '👨', '📖'], ['Maman boit', '👩', '🥛'], ['La fille court', '👧', '🏃'], ['Le bébé pleure', '👶', '😭'], ['Le poisson nage', '🐟', '🌊'], ['L’oiseau vole', '🐦', '☁️']];
 const q7 = choiceGame('Q.7', (rand) => {
-  const set = rSample(rand, SENTENCES, choicesN('Q.7', 2, 4));
+  const set = rSample(rand, SENTENCES, Math.min(SENTENCES.length, choicesWant('Q.7')));
   return { item: set[0][0], top: h('div', { class: 'model-word small' }, set[0][0].toUpperCase()), ask: 'Lis la phrase et montre l’image', choices: set.map(([text, a, b]) => ({ correct: text === set[0][0], render: () => h('span', { class: 'pronoun-tile' }, a, h('small', {}, b)) })) };
 });
 const thingFor = (goalId, rand) => rPick(rand, pool(goalId, (c) => ['fruits', 'jouets', 'ferme', 'legumes'].includes(c.cat))).emoji;
@@ -530,6 +563,7 @@ const r4 = coachGame('R.4', (rand, p) => {
   return { item: String(n), ask: 'Compte en touchant chaque objet', body: [mat], expected: String(n), labels: { plus: 'Compté juste ✅' } };
 });
 const r5 = choiceGame('R.5', (rand, p) => {
+  // R.5 : comparaison de 2 groupes seulement (2 images), le niveau règle le mode et la taille des groupes.
   const max = Math.min(10, Math.max(5, p.maxCount));
   const mode = rPick(rand, p.level <= 150 ? ['plus', 'moins'] : ['plus', 'moins', 'autant']);
   const emoji = thingFor('R.5', rand);
@@ -552,7 +586,8 @@ const mathGame = (goalId, minus) => choiceGame(goalId, (rand, p) => {
   const top = minus
     ? h('div', { class: 'object-group' }, Array.from({ length: a }, (_, i) => h('span', { class: i >= a - b ? 'crossed' : '' }, emoji)))
     : h('div', { class: 'addition' }, items(a, emoji), h('span', { class: 'op' }, '+'), items(b, emoji));
-  const others = rSample(rand, [total - 2, total - 1, total + 1, total + 2].filter((x) => x >= 0 && x <= 20), choicesN(goalId, 2, 4) - 1);
+  // R.6 / R.7 : 4 nombres proches au plus, donc 5 images au plus.
+  const others = rSample(rand, [total - 2, total - 1, total + 1, total + 2].filter((x) => x >= 0 && x <= 20), choicesWant(goalId) - 1);
   return { ask: minus ? `${a} moins ${b}, combien il en reste ?` : `${a} plus ${b}, combien en tout ?`, item: `${a}${minus ? '-' : '+'}${b}`, top, wrap: 'letters', choices: [total, ...others].map((x) => ({ correct: x === total, emoji: String(x) })) };
 });
 const r8 = choiceGame('R.8', (rand, p) => {
@@ -560,7 +595,8 @@ const r8 = choiceGame('R.8', (rand, p) => {
   const start = rInt(rand, 1, max - 4);
   const seq = [start, start + 1, start + 2, start + 3, start + 4];
   const hole = rInt(rand, 1, 3);
-  const others = rSample(rand, [seq[hole] - 2, seq[hole] + 2, seq[hole] + 3, seq[hole] - 3].filter((x) => x > 0), choicesN('R.8', 2, 4) - 1);
+  // R.8 : 4 nombres proches au plus, donc 5 images au plus.
+  const others = rSample(rand, [seq[hole] - 2, seq[hole] + 2, seq[hole] + 3, seq[hole] - 3].filter((x) => x > 0), choicesWant('R.8') - 1);
   return { ask: 'Quel nombre manque ?', item: String(seq[hole]), wrap: 'letters', top: h('div', { class: 'pattern-row number-line' }, seq.map((n, i) => h('span', { class: 'num' }, i === hole ? '❓' : String(n)))), choices: [seq[hole], ...others].map((x) => ({ correct: x === seq[hole], emoji: String(x) })) };
 });
 const shapeOptions = (ids) => ids.map((id) => ({ id, label: SHAPES[id].label, spec: () => ({ strokes: SHAPES[id].strokes }) }));
@@ -607,6 +643,7 @@ const t4 = coachGame('T.4', (rand, p) => {
 // ---------- U à Z : autonomie et motricité ----------
 const WEATHER = [['☀️', 'Il fait chaud', ['👕', '🩳', '🧢'], ['🧥', '🧤']], ['❄️', 'Il fait froid', ['🧥', '🧤', '🧣'], ['🩳', '🩴']], ['🌧️', 'Il pleut', ['☂️', '👢', '🧥'], ['🩴', '🕶️']]];
 const u4 = choiceGame('U.4', (rand) => {
+  // U.4 : 2 mauvais choix par météo, donc 3 images au plus.
   const [emoji, text, good, bad] = rPick(rand, WEATHER);
   const right = rPick(rand, good);
   return { ask: `${text}. Qu’est-ce qu’on met ?`, item: text, top: bigCard(emoji, text), choices: [{ correct: true, render: () => emojiTile(right) }, ...rSample(rand, bad, 2).map((b) => ({ correct: false, render: () => emojiTile(b) }))] };
@@ -660,16 +697,22 @@ const b15 = choiceGame('B.15', (rand, p) => {
   };
 
   const target = { s: s0, c: c0, z: z0, f: f0, ok: true };
-  // Distracteurs proches : un seul attribut diffère pour obliger l'enfant à croiser tous les critères !
-  const d1 = { s: rPick(rand, shapes.filter((x) => x !== s0)), c: c0, z: z0, f: f0, ok: false };
-  const d2 = { s: s0, c: rPick(rand, colors.filter((x) => x !== c0)), z: z0, f: f0, ok: false };
-  const d3 = { s: s0, c: c0, z: sizes.find((x) => x !== z0), f: useFlip ? flips.find((x) => x !== f0) : f0, ok: false };
+  // Distracteurs proches : classés par nombre d'attributs qui changent (un seul attribut d'abord).
+  // 4 formes × 4 couleurs × 2 tailles × 2 orientations : le vivier permet jusqu'à 8 images.
+  const flipsList = useFlip ? flips : [flips[0]];
+  const all = [];
+  for (const s of shapes) for (const c of colors) for (const z of sizes) for (const f of flipsList) {
+    if (s === s0 && c === c0 && z === z0 && f === f0) continue;
+    const diff = (s !== s0 ? 1 : 0) + (c !== c0 ? 1 : 0) + (z !== z0 ? 1 : 0) + (f !== f0 ? 1 : 0);
+    all.push({ s, c, z, f, ok: false, diff });
+  }
+  const near = rShuffle(rand, all).sort((a, b) => a.diff - b.diff).slice(0, choicesWant('B.15') - 1);
 
   const ask = `Montre le ${z0[1]} ${s0[1]} ${c0[1]}${useFlip && f0[0] ? ' à l’envers' : ''}`;
   return {
     ask,
     item: `${z0[1]}-${s0[1]}-${c0[1]}-${f0[1]}`,
-    choices: rShuffle(rand, [target, d1, d2, d3]).map((o) => ({ correct: o.ok, render: () => renderCombo(o.s, o.c, o.z, o.f) })),
+    choices: rShuffle(rand, [target, ...near]).map((o) => ({ correct: o.ok, render: () => renderCombo(o.s, o.c, o.z, o.f) })),
   };
 });
 

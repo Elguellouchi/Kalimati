@@ -9,7 +9,8 @@
 // Niveau 1 : rail guidé avec flèches · Niveau 2 : pointillés · Niveau 3 : points repères seuls.
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
-import { recordTrial, childName } from './aba.js';
+import { childName } from './aba.js';
+import { rateFromOutcome } from './auto-rating.js';
 import { praise } from './widgets.js';
 import { humStart, humMove, humStop, sayLetter } from './trace-sound.js';
 
@@ -220,7 +221,14 @@ export function writingPad(spec, level, tolerance = TOLERANCE, { sound = () => f
     if (box) humMove((y - box.y) / box.h);
     if (box && box.letter && (start || i !== lastLetterBox)) { lastLetterBox = i; sayLetter(box.letter); }
   };
-  canvas.onpointerdown = (e) => { if (!ready) setup(); canvas.setPointerCapture(e.pointerId); current = [point(e)]; if (sound()) { humStart(); soundAt(current[0], true); } };
+  // Lot N3 : sur iPhone (WebKit), setPointerCapture peut être refusé. Le tracé doit marcher
+  // quand même : sans cela, l'enfant dessine à l'écran et rien n'est enregistré.
+  canvas.onpointerdown = (e) => {
+    if (!ready) setup();
+    try { canvas.setPointerCapture(e.pointerId); } catch (error) { void error; /* WebKit : capture refusée, le tracé continue */ }
+    current = [point(e)];
+    if (sound()) { humStart(); soundAt(current[0], true); }
+  };
   canvas.onpointermove = (e) => { if (!current) return; const pt = point(e); current.push(pt); soundAt(pt, false); redraw(); };
   canvas.onpointerup = () => { if (current) user.push(current); current = null; humStop(); redraw(); };
   canvas.onpointercancel = () => { current = null; humStop(); redraw(); };
@@ -251,8 +259,12 @@ export function workshop({ goalId, options, plusFromLevel, tolerance = TOLERANCE
     const score = pad.score();
     const ok = score >= PASS_SCORE;
     if (goalId) {
-      const resultType = ok ? (level >= plusFromLevel ? 'plus' : 'prompt') : 'minus';
-      await recordTrial(goalId, resultType, { item: option.id, meta: { level, score } });
+      // Lot N1 : le tracé est mesuré par le canvas, sans geste de l'adulte.
+      // Un palier encore guidé (rail, pointillés) compte comme une aide visuelle.
+      const outcome = ok
+        ? { erred: false, helped: level < plusFromLevel, prompt: 'aide-visuelle' }
+        : { erred: true, helped: false, errors: 1 };
+      await rateFromOutcome(goalId, outcome, { item: option.id, meta: { level, precision: score, outil: 'atelier-ecriture' } });
     }
     if (ok) speak('Bravo, beau tracé !');
     result.replaceChildren(ok ? praise(`Précision ${score} %`) : h('p', { class: 'note' }, `Précision ${score} %. On recommence doucement.`), btn('✏️ Nouveau tracé', build, 'primary'));

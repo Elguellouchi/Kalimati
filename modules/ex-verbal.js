@@ -11,6 +11,7 @@ import { h, btn, shuffle, pick, sample, sleep } from './util.js';
 import { speak, sayCard, sayCards, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { startListening, canRecord, playClap } from '../media.js';
 import { recordTrial, ratingPanel, profile } from './aba.js';
+import { rateFromOutcome } from './auto-rating.js';
 import { bigCard, videoModel, praise, choiceBoard, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { hourglass } from './timer.js';
@@ -18,6 +19,8 @@ import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual, slugKey } from './visuals.js';
 import { visualKeyOf } from '../data.js';
 import { TACT_ITEMS, VERBS, PERSONAL_QUESTIONS, RHYMES, ASSOCIATIONS } from './content.js';
+import { CATALOG } from './catalog.js';
+import { levelOf, levelParams } from './levels.js';
 
 const VOCAL_DELAY_MS = 2500;
 const PECS_CATS = ['manger', 'boire', 'jouer', 'besoins', 'lieux'];
@@ -49,7 +52,8 @@ async function vocalDelay(card, ctx, box) {
     } catch { await sleep(VOCAL_DELAY_MS); }
   } else await sleep(VOCAL_DELAY_MS);
   await sayCard(card, ctx.lang);
-  let trial = await recordTrial('F.3', vocalized ? 'plus' : 'minus', { item: card.id, meta: { vocalized } });
+  // Lot N1 : le micro du téléphone mesure seul la vocalisation, sans geste de l'adulte.
+  let trial = await rateFromOutcome('F.3', { erred: !vocalized, helped: false, errors: vocalized ? 0 : 1 }, { item: card.id, meta: { vocalized, micro: true } });
   const status = h('p', { class: 'note' });
   const draw = () => { status.textContent = trial.meta.vocalized ? 'Vocalisation entendue ✅' : 'Pas de vocalisation entendue'; };
   const fix = btn('Corriger', async () => {
@@ -137,23 +141,82 @@ function f3(ctx) {
     f1(ctx));
 }
 
-// G.1 : chaque image en grand, sans son ni question, fenêtre de 5 s.
+// G.1 (Lot Q, L Q-17) : chaque image en grand, sans son ni question, fenêtre de 5 s.
+// L'étape du niveau est relue au début de chaque essai : mots fréquents (1-2), tout le catalogue (3),
+// actions (4), catégorie attendue (5), courte phrase de 2-3 mots (6). L'enfant ne voit que l'image ;
+// le texte attendu (mot, action, catégorie ou phrase) est réservé à l'adulte.
+const G1_PHRASE_CATS = ['ferme', 'sauvages', 'jouets'];
+const G1_PHRASE_VERBS = VERBS.filter((v) => ['court', 'mange', 'boit', 'dort', 'saute', 'joue', 'nage'].includes(v.id));
+const g1WithArticle = (label) => {
+  const text = String(label || '').trim();
+  return /^(un|une|le|la|les|des|du|de|quelque)\b/i.test(text) ? text : `un ${text}`;
+};
+const g1Phrase = (item, verb) => {
+  const word = String(item.fr || '').split(' ')[0];
+  const art = /^[aeiouyàâäéèêëîïôöùûüh]/i.test(word) ? `l’${word}` : `le ${word}`;
+  return `${art} ${verb.fr}`;
+};
+const g1Pools = new Map();
+function g1Pool(step) {
+  if (g1Pools.has(step)) return g1Pools.get(step);
+  const catalog = CATALOG.filter((c) => c.emoji);
+  let pool;
+  if (step <= 2) pool = TACT_ITEMS;
+  else if (step === 3) pool = [...TACT_ITEMS, ...catalog.filter((c) => !TACT_ITEMS.some((t) => t.fr === c.fr))];
+  else if (step === 4) pool = VERBS.map((v) => ({ id: v.id, fr: v.fr, emoji: v.emoji, action: true }));
+  else if (step === 5) pool = catalog;
+  else pool = catalog.filter((c) => G1_PHRASE_CATS.includes(c.cat));
+  g1Pools.set(step, pool);
+  return pool;
+}
+function g1Summary(step) {
+  if (step === 4) return 'Action attendue (pour l’adulte)';
+  if (step === 5) return 'Catégorie attendue (pour l’adulte)';
+  if (step === 6) return 'Phrase attendue (pour l’adulte)';
+  return 'Mot attendu (pour l’adulte)';
+}
+function g1Note(step) {
+  if (step === 4) return 'Ne posez pas de question : attendez que l’enfant nomme l’action.';
+  if (step === 5) return 'Ne posez pas de question : attendez que l’enfant nomme la catégorie (« un fruit »).';
+  if (step === 6) return 'Ne posez pas de question : attendez que l’enfant dise une courte phrase (« le chien mange »).';
+  return 'Ne posez pas de question : attendez que l’enfant nomme l’image.';
+}
 function g1() {
-  let order = shuffle(TACT_ITEMS);
-  let index = 0;
-  const stage = h('div', { class: 'stack' });
+  const stageEl = h('div', { class: 'stack' });
   const progress = h('p', { class: 'note' });
+  const note = h('p', { class: 'note' });
+  const seen = new Map(); // étape -> identifiants déjà montrés dans le tour
   const draw = () => {
-    if (index >= order.length) { stage.replaceChildren(praise('Les 15 images sont passées !'), btn('🔀 Recommencer', () => { order = shuffle(TACT_ITEMS); index = 0; draw(); }, 'primary')); progress.textContent = ''; return; }
-    const item = order[index];
+    const p = levelParams(levelOf('G.1').currentLevel);
+    const step = p.stage;
+    const pool = g1Pool(step);
+    let shown = seen.get(step);
+    if (!shown) { shown = new Set(); seen.set(step, shown); }
+    const remaining = pool.filter((x) => !shown.has(x.id));
+    if (!remaining.length) {
+      progress.textContent = '';
+      stageEl.replaceChildren(praise(`Les ${pool.length} images sont passées !`), btn('🔀 Recommencer', () => { seen.delete(step); draw(); }, 'primary'));
+      return;
+    }
+    const item = pick(remaining);
+    shown.add(item.id);
+    const verb = step === 6 ? pick(G1_PHRASE_VERBS) : null;
+    const expected = step === 4 ? item.fr
+      : (step === 5 ? g1WithArticle(item.catLabel || item.cat) : (step === 6 ? g1Phrase(item, verb) : item.fr));
+    const itemId = step === 6 ? `${item.id}|${verb.id}` : item.id;
+    const meta = step === 6 ? { stage: step, verbe: verb.id, attendu: expected } : { stage: step, attendu: expected };
     const glass = hourglass(5);
-    progress.textContent = `Image ${index + 1}/${order.length}`;
-    stage.replaceChildren(bigCard(item.emoji, ''), glass.element,
-      ratingPanel('G.1', { item: item.id, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: () => { index += 1; draw(); } }));
+    progress.textContent = `Image ${shown.size}/${pool.length}`;
+    note.textContent = g1Note(step);
+    stageEl.replaceChildren(
+      bigCard(item.emoji, '', '', item.action ? `verb:${item.id}` : null),
+      glass.element,
+      h('details', {}, h('summary', {}, g1Summary(step)), h('p', { class: 'adult-text' }, expected)),
+      ratingPanel('G.1', { item: itemId, meta, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: () => { draw(); } }));
     glass.run();
   };
   draw();
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Ne posez pas de question : attendez que l’enfant nomme l’image.'), progress, stage);
+  return h('div', { class: 'stack' }, note, progress, stageEl);
 }
 
 function g2(ctx) {
@@ -251,8 +314,11 @@ function completion(goalId, items) {
           canRecognizeSpeech() ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null,
           ratingPanel(goalId, { item: () => current.id, labels: { plus: 'Mot dit seule ✅' }, onRated: next }));
       } else {
-        const others = sample(items.filter((i) => i !== current), 2).map((i) => ({ emoji: i.emoji, vkey: answerKey(i), fr: i.end, correct: false }));
-        body.append(choiceBoard({ choices: [{ emoji: current.emoji, vkey: answerKey(current), fr: current.end, correct: true }, ...others], cols: 3, praise: current.end, onAnswer: (first) => {
+        // Lot Q (L Q-21) : le nombre d'images du mode choix suit le niveau (2 à 8), relu à chaque essai.
+        const p = levelParams(levelOf(goalId).currentLevel);
+        const othersCount = Math.max(1, Math.min(items.length - 1, p.choices - 1));
+        const others = sample(items.filter((i) => i !== current), othersCount).map((i) => ({ emoji: i.emoji, vkey: answerKey(i), targetId: i.id, fr: i.end, correct: false }));
+        body.append(choiceBoard({ gameId: goalId, targetId: current.id, choices: [{ emoji: current.emoji, vkey: answerKey(current), targetId: current.id, fr: current.end, correct: true }, ...others], cols: 3, praise: current.end, onAnswer: (first) => {
           playClap();
           answer.replaceChildren(bigCard(current.emoji, current.end, 'reveal-card', answerKey(current)));
           recordTrial(goalId, 'prompt', { item: current.id, prompt: 'visuel', meta: { aide: 'choix-visuel', first } });

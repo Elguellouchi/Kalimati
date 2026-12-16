@@ -11,6 +11,7 @@ import { h, btn, sleep, formatTime, shuffle } from './util.js';
 import { speak, hasArabicVoice } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName } from './aba.js';
+import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { sequenceBoard, bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
@@ -349,7 +350,7 @@ function toiletPuzzle(ctx) {
       sayToilet(step, ctx.lang);
       if (next === steps.length) {
         playClap();
-        recordTrial('X.2', errors ? 'prompt' : 'plus', { item: `puzzle-${steps.length}`, meta: { game: 'puzzle', errors } });
+        rateFromOutcome('X.2', outcomeFromErrors(errors), { item: `puzzle-${steps.length}`, meta: { game: 'puzzle' } });
         after.replaceChildren(praise(errors ? 'Bravo, tout est dans l’ordre !' : 'Parfait, du premier coup !'), btn('🔄 Rejouer', start, 'primary'));
       }
       return true;
@@ -401,8 +402,8 @@ function toiletNextStep(ctx) {
       h('p', { class: 'ask' }, ctx.lang === 'dr' ? darija : question, btn('🔊', ask, 'ghost tiny')),
       ctx.lang === 'dr' && !isDarijaArabicScript() ? h('p', { class: 'note', dir: 'rtl' }, darijaAr) : null,
       h('div', { class: 'big-card model-card' }, toiletVisual(current), h('span', { class: 'label' }, toiletLabel(current, ctx.lang))),
-      choiceBoard({ cols: 2, praise: 'Bravo !',
-        choices: [answer, ...distractors].map((s) => ({ correct: s === answer, label: toiletLabel(s, ctx.lang), render: () => toiletVisual(s) })),
+      choiceBoard({ cols: 2, praise: 'Bravo !', targetId: answer.id,
+        choices: [answer, ...distractors].map((s) => ({ correct: s === answer, targetId: s.id, label: toiletLabel(s, ctx.lang), render: () => toiletVisual(s) })),
         onAnswer: () => after.replaceChildren(autoNext(round)) }),
       after);
   };

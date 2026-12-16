@@ -77,10 +77,14 @@ export async function withdrawClinicalCohortData() {
   return removed;
 }
 
-export async function deleteEncryptedRelayBundle() {
+// Efface la copie chiffrée de la famille sur le serveur (porte SQL v10.5).
+// familyKey peut venir de l’écran Réseau : on n’en génère jamais une nouvelle pour « effacer »
+// un salon qui n’existe pas. Une clé absente est une erreur claire, pas un faux succès.
+export async function deleteEncryptedRelayBundle({ familyKey = '' } = {}) {
   if (isTrial()) throw cloudRefusal();
   const cfg = await getCloudSyncConfig();
-  const key = String(cfg.familyKey || '').trim();
+  const key = String(familyKey || cfg.familyKey || '').trim();
+  if (!key) throw new Error('Aucune clé familiale à effacer sur le serveur.');
   const removed = await rpcDelete('kalimati_relay_delete', {
     p_room_hash: await sha256Hex(`kalimati-room-v1:${key}`),
     p_write_token: await sha256Hex(`kalimati-relay-write-v1:${key}`),
