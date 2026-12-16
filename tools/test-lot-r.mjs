@@ -409,4 +409,28 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   ok('cible : jamais « _ » ; choiceBoard, choiceGame et les jeux en ligne reçoivent targetId');
 }
 
+// 22. R-bis défaut 2 : en mode sans erreur, pièges < 100 % = essai avec aide ; à 100 %, règle normale.
+{
+  const ar = await import(pathToFileURL(path.join(ROOT, 'modules/auto-rating.js')).href);
+  const ct = await import(pathToFileURL(path.join(ROOT, 'modules/choice-trial.js')).href);
+  const assisted = { firstTry: false, helped: true, erred: false, score: 0.5, status: 'avec_aide', helpType: 'sans-erreur' };
+  const c1 = ar.cotationFromOutcome(assisted);
+  assert.equal(c1.result, 'prompt', 'pièges 35/65 % : avec aide');
+  assert.equal(c1.prompt, 'aide-visuelle');
+  assert.equal(c1.meta.aide, 'avec_aide');
+  assert.equal(c1.meta.score, 0.5);
+  const cel = ct.previewCelebration('R-SE', { targetId: 'cible', result: 'prompt', day: '2026-12-16', kind: 'target', stage: 1 });
+  assert.equal(cel.type, 'soft', 'bravo doux, sans confettis');
+  assert.equal(cel.star, false, 'pas d’étoile');
+  const erred = { firstTry: false, helped: false, erred: true, score: 0, status: 'apres_erreur' };
+  const c2 = ar.cotationFromOutcome(erred);
+  assert.equal(c2.result, 'minus', 'piège touché à 100 % : non réussi');
+  assert.equal(c2.meta.erred, true);
+  const widgets = read('modules/widgets.js');
+  assert.match(widgets, /if \(op < 1\) \{ helped = true; markBoardHelped\(gId, 'sans-erreur'\); \}/);
+  assert.match(widgets, /if \(!errless \|\| errless\.protected === false\) erred = true;/);
+  assert.match(read('modules/choice-trial.js'), /export function markBoardHelped\(goalId, how = null\)/);
+  ok('sans erreur : pièges 35/65 % = avec aide sans étoile ; 100 % = règle normale');
+}
+
 console.log('test-lot-r : OK');

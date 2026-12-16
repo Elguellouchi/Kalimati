@@ -219,9 +219,9 @@ export function boardHelpDelay(goalId, { baseMs = 0, stage = 1, scanning = false
   return delay;
 }
 
-export function markBoardHelped(goalId, how = 'main') {
+export function markBoardHelped(goalId, how = null) {
   const b = boards.get(String(goalId || 'default'));
-  if (b) { b.helped = true; b.helpType = how || b.helpType; }
+  if (b) { b.helped = true; if (how) b.helpType = how; }
 }
 
 export function finishBoard(goalId, { choice = null } = {}) {

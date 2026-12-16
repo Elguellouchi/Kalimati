@@ -119,6 +119,106 @@ test('Lot R-bis défaut 1 : une nouvelle cible reçoit la main tout de suite apr
   expect(res.elapsed).toBeLessThan(1200);
 });
 
+test('Lot R-bis défaut 2 : sans erreur à 35 %, la bonne réponse = avec aide, bravo doux sans étoile', async ({ page }) => {
+  await boot(page);
+  const res = await page.evaluate(async () => {
+    const widgets = await import(new URL('modules/widgets.js', location.href).href);
+    const ct = await import(new URL('modules/choice-trial.js', location.href).href);
+    const ar = await import(new URL('modules/auto-rating.js', location.href).href);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    widgets.setHintDelaySec(0, { persist: false });
+    ct.setHelpTypeFor('R-SE1', 'sans-erreur', { persist: false });
+    widgets.markGameDemoSeen('R-SE1', { persist: false });
+    ct.setTrialState('R-SE1', { targets: { cible: { presentations: 4, errorless: 0 } }, trialCount: 4 });
+    let outcome = null;
+    const board = widgets.choiceBoard({
+      gameId: 'R-SE1', targetId: 'cible', cols: 2,
+      choices: [
+        { correct: true, label: 'Bon', targetId: 'cible' },
+        { correct: false, label: 'Trap', targetId: 'trap' },
+      ],
+      onAnswer: (first, choice, o) => { outcome = o; },
+    });
+    document.body.append(board);
+    const buttons = Array.from(board.querySelectorAll('.choice'));
+    const trap = buttons.find((b) => (b.textContent || '').includes('Trap'));
+    const good = buttons.find((b) => (b.textContent || '').includes('Bon'));
+    const opacity = trap.style.opacity;
+    await wait(460);
+    good.click();
+    const celebration = { ...(globalThis.__kaliCelebration || {}) };
+    const trial = await ar.rateFromOutcome('R-SE1', outcome, { item: 'cible' });
+    board.cleanup?.();
+    board.remove();
+    document.querySelector('.session-announce')?.remove();
+    document.querySelector('.session-end-card')?.remove();
+    return { opacity, outcome, celebration, trial: { result: trial.result, meta: trial.meta } };
+  });
+  expect(res.opacity).toBe('0.35');
+  expect(res.outcome.helped).toBe(true);
+  expect(res.outcome.erred).toBe(false);
+  expect(res.outcome.firstTry).toBe(false);
+  expect(res.outcome.status).toBe('avec_aide');
+  expect(res.outcome.helpType).toBe('sans-erreur');
+  expect(res.celebration.type).toBe('soft');
+  expect(res.celebration.star).toBe(false);
+  expect(res.celebration.confetti).toBe(0);
+  expect(res.trial.result).toBe('prompt');
+  expect(res.trial.meta.helpType).toBe('sans-erreur');
+  expect(res.trial.meta.aide).toBe('avec_aide');
+});
+
+test('Lot R-bis défaut 2 : sans erreur à 100 %, toucher le piège puis réussir = non réussi, sans signal négatif', async ({ page }) => {
+  await boot(page);
+  const res = await page.evaluate(async () => {
+    const widgets = await import(new URL('modules/widgets.js', location.href).href);
+    const ct = await import(new URL('modules/choice-trial.js', location.href).href);
+    const ar = await import(new URL('modules/auto-rating.js', location.href).href);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    widgets.setHintDelaySec(0, { persist: false });
+    ct.setHelpTypeFor('R-SE2', 'sans-erreur', { persist: false });
+    widgets.markGameDemoSeen('R-SE2', { persist: false });
+    ct.setTrialState('R-SE2', { targets: { cible: { presentations: 4, errorless: 2 } }, trialCount: 4 });
+    let outcome = null;
+    const board = widgets.choiceBoard({
+      gameId: 'R-SE2', targetId: 'cible', cols: 2,
+      choices: [
+        { correct: true, label: 'Bon', targetId: 'cible' },
+        { correct: false, label: 'Trap', targetId: 'trap' },
+      ],
+      onAnswer: (first, choice, o) => { outcome = o; },
+    });
+    document.body.append(board);
+    const buttons = Array.from(board.querySelectorAll('.choice'));
+    const trap = buttons.find((b) => (b.textContent || '').includes('Trap'));
+    const good = buttons.find((b) => (b.textContent || '').includes('Bon'));
+    const opacity = trap.style.opacity;
+    await wait(460);
+    trap.click();
+    const negativeUi = board.querySelectorAll('.choice.error, .choice.wrong, .choice.shake').length;
+    const trapHasNegativeClass = /error|wrong|shake/.test(trap.className);
+    await wait(10);
+    good.click();
+    const celebration = { ...(globalThis.__kaliCelebration || {}) };
+    const trial = await ar.rateFromOutcome('R-SE2', outcome, { item: 'cible' });
+    board.cleanup?.();
+    board.remove();
+    document.querySelector('.session-announce')?.remove();
+    document.querySelector('.session-end-card')?.remove();
+    return { opacity, negativeUi, trapHasNegativeClass, outcome, celebration, trial: { result: trial.result, meta: trial.meta } };
+  });
+  expect(res.opacity).toBe('1');
+  expect(res.negativeUi).toBe(0);
+  expect(res.trapHasNegativeClass).toBe(false);
+  expect(res.outcome.erred).toBe(true);
+  expect(res.outcome.helped).toBe(false);
+  expect(res.outcome.status).toBe('apres_erreur');
+  expect(res.celebration.type).toBe('none');
+  expect(res.celebration.star).toBe(false);
+  expect(res.trial.result).toBe('minus');
+  expect(res.trial.meta.status).toBe('apres_erreur');
+});
+
 test('Lot R : toucher < 400 ms ignoré, réussite seule = célébration pleine, après erreur = sobre sans étoile', async ({ page }) => {
   await boot(page);
   const res = await page.evaluate(async () => {

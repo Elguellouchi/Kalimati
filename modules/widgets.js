@@ -514,6 +514,7 @@ export function choiceBoard({
         const firstTry = !erred && !helped;
         const outcome = {
           gameId: gId, ts: Date.now(), firstTry, helped: helped && !erred, erred,
+          helpType: helped && !erred ? helpType : null,
           score: erred ? 0 : (helped ? 0.5 : 1),
           status: erred ? 'apres_erreur' : (helped ? 'avec_aide' : 'premier_coup'),
         };
@@ -531,7 +532,8 @@ export function choiceBoard({
         return;
       }
       const errless = assessment ? null : boardWrongTap(gId);
-      if (!errless) erred = true; // aide sans-erreur : le mauvais toucher ne compte pas comme erreur
+      // Sans erreur à 35/65 % : le piège protège l'essai (noté avec aide). À 100 % : règle normale.
+      if (!errless || errless.protected === false) erred = true;
       if (errless) {
         buttons.forEach((b) => { if (!b.choice.correct) b.el.style.opacity = String(boardErrorlessOpacity(gId, errTargetId)); });
       }
@@ -544,6 +546,8 @@ export function choiceBoard({
   if (!assessment && helpType === 'sans-erreur') {
     const op = boardErrorlessOpacity(gId, errTargetId);
     buttons.forEach((b) => { if (!b.choice.correct) b.el.style.opacity = String(op); });
+    // Tant que les pièges ne sont pas à 100 %, l'essai est noté « avec aide ».
+    if (op < 1) { helped = true; markBoardHelped(gId, 'sans-erreur'); }
   }
 
   const showHelp = () => {
