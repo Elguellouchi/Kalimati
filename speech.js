@@ -308,6 +308,25 @@ export const sayDefault = (card, lang) => {
 let cardCatalog = [];
 export function setCardCatalog(cards) { cardCatalog = Array.isArray(cards) ? cards : []; }
 
+// Lot S (L S-09) : retrouve la carte CAA d'un mot cible pour utiliser sa voix enregistrée (sayCard),
+// sinon la synthèse du téléphone. Aucune voix disponible : le mot reste affiché, rien ne casse.
+export function findCardForTarget(targetId, word, cards = []) {
+  const keys = [targetId, word].filter((v) => v !== undefined && v !== null && String(v).trim()).map(String);
+  if (!keys.length) return null;
+  const pools = [Array.isArray(cards) ? cards : [], Array.isArray(cardCatalog) ? cardCatalog : []];
+  for (const pool of pools) {
+    const found = pool.find((c) => c && (keys.includes(String(c.id || '')) || keys.includes(String(c.vkey || '')) || keys.includes(String(c.fr || ''))));
+    if (found) return found;
+  }
+  return null;
+}
+export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
+  const card = findCardForTarget(targetId, word, cards);
+  if (card) return sayCard(card, lang);
+  if (word) return speak(String(word), { lang });
+  return undefined;
+}
+
 
 // items : [{ card, lang }] — chaque mot garde sa langue (code-switching).
 export async function sayCards(items, { onStep } = {}) {

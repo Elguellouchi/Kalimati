@@ -64,7 +64,7 @@ import { dayKey } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import {
   defaultTrialState, normalizeTrialState, balancedPosition, notePosition, helpDelayFor,
-  applyTrial, errorlessOpacity, adjustErrorless, planNextTrial,
+  applyTrial, errorlessOpacity, adjustErrorless, planNextTrial, scheduleTransfer,
 } from './trial-engine.js';
 
 const states = new Map();
@@ -342,7 +342,12 @@ export function boardHelpDelay(goalId, { baseMs = 0, stage = 1, scanning = false
   const b = boards.get(id);
   const targetId = b ? b.targetId : null;
   const baseSec = baseMs > 0 ? baseMs / 1000 : null;
-  const delay = helpDelayFor(getTrialState(id), targetId, { baseSec, stage, scanning });
+  // Lot S : le genre d'essai (transfert, sonde, révision) et l'interrupteur « Aide qui s'efface »
+  // sont transmis au moteur. Par défaut l'aide s'efface normalement.
+  const kind = b ? b.kind : (pendingKinds.get(id) || 'target');
+  let fadeHelp = true;
+  try { fadeHelp = trialSwitchesFor(id).fadeHelp !== false; } catch { fadeHelp = true; }
+  const delay = helpDelayFor(getTrialState(id), targetId, { baseSec, stage, scanning, kind, fadeHelp });
   if (b) b.helpDelayMs = delay === null ? -1 : delay;
   return delay;
 }
@@ -377,6 +382,21 @@ export function boardKind(goalId) {
   return b && b.kind ? b.kind : 'target';
 }
 
+// Étoile cumulée du plateau (L S-02, L S-04, deadlock §5) : seule une réussite seule (firstTry)
+// d'un essai de type 'target' donne l'étoile cumulée. L'échauffement, la révision, la sonde et
+// le transfert ne comptent jamais pour les étoiles, les portes ni la descente, même si le
+// transfert réussi seul garde son grand bravo (celebration.star true selon L S-02).
+export function boardAwardsStar(goalId, firstTry) {
+  if (!firstTry) return false;
+  return boardKind(goalId) === 'target';
+}
+
+// Suggestion « Revoir l'étape X ? » pour la barre adulte (L S-08), sans changer le niveau.
+export function reviewSuggestionFor(goalId) {
+  const st = getTrialState(goalId);
+  return st && st.stageReviewSuggestion ? { ...st.stageReviewSuggestion } : null;
+}
+
 // Contrat Lot S (L S-06) : pont pour les générateurs. Choisit la cible du prochain essai
 // dans un pool d'ids, lit et écrit trialState:<goalId>, appelle planNextTrial, puis transmet
 // kind et le hasard graine au plateau (prepareBoardChoices).
@@ -395,8 +415,12 @@ export function pickTarget(goalId, pool, rand = Math.random) {
 }
 
 // Aperçu synchrone de la célébration pour le plateau (utilisé avant l'écriture en base).
+// L S-05 : le bravo égal est lu dans les réglages de l'enfant et transmis au moteur.
 export function previewCelebration(goalId, trial) {
-  const res = applyTrial(getTrialState(goalId), trial);
+  const base = trial && typeof trial === 'object' ? trial : {};
+  const kind = base.kind || boardKind(goalId);
+  const equalPraise = equalPraiseFor() || trialSwitchesFor(goalId).soloPraise === false;
+  const res = applyTrial(getTrialState(goalId), { ...base, kind, equalPraise });
   return res.celebration;
 }
 
@@ -416,20 +440,30 @@ export function sessionMeta(goalId, day, targetId = null) {
 // Enregistre l'essai dans l'état de la cible et calcule la célébration (LR-09, R-11).
 export function observeRecordedTrial(trial) {
   if (!trial || !trial.goalId) return null;
-  const meta = trial.meta || {};
+  const meta = trial.meta && typeof trial.meta === 'object' ? trial.meta : {};
   const id = String(trial.goalId);
   const targetId = cleanTargetId(meta.target) || cleanTargetId(trial.item);
   const day = trial.day || dayKey();
   const kind = meta.kind || 'target';
   const stage = Number(meta.stage) || 1;
-  const hadError = meta.erred === true || meta.status === 'apres_erreur' || meta.afterError === true;
+  const hadError = meta.erred === true || meta.status === 'apres_erreur' || meta.afterError === true || meta.hadError === true;
   const res = applyTrial(getTrialState(id), {
     targetId, result: trial.result, day, kind, stage, hadError,
     hardDay: meta.hardDay === true,
     form: meta.form || null,
+    equalPraise: equalPraiseFor() || trialSwitchesFor(id).soloPraise === false,
   });
-  states.set(id, res.state);
-  db.setSetting(KEY(id), res.state).catch(() => {
+  let nextState = res.state;
+  // L S-02 : erreur suivie de la bonne image dans un jeu → un seul transfert de la même cible
+  // dans 1 à 3 essais, si l'interrupteur « après erreur » du jeu est actif et hors types exclus.
+  const afterErrorInGame = trial.result === 'minus' && (meta.erred === true || meta.status === 'apres_erreur'
+    || meta.afterError === true || meta.auto === true || meta.hadError === true);
+  const transferExcluded = kind === 'transfer' || kind === 'review' || kind === 'probe-maintien' || kind === 'probe-generalisation';
+  if (afterErrorInGame && targetId && !transferExcluded && trialSwitchesFor(id).errorBlock !== false) {
+    nextState = scheduleTransfer(nextState, targetId);
+  }
+  states.set(id, nextState);
+  db.setSetting(KEY(id), nextState).catch(() => {
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_etat_essais_non_enregistre', { module: 'modules/choice-trial.js', sev: 'warn' });
   });
   const celebration = res.celebration || { type: 'full', star: true, banner: true, confetti: 18 };
@@ -441,7 +475,7 @@ export function observeRecordedTrial(trial) {
 export function restartSession(goalId) {
   const id = String(goalId || 'default');
   const state = normalizeTrialState(getTrialState(id));
-  state.session = { day: dayKey(), n: 0 };
+  state.session = { day: dayKey(), n: 0, warmup: 0, probeDay: null, planned: 0, lastReviewPlanned: null };
   setTrialState(id, state);
   return state;
 }

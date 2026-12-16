@@ -11,7 +11,7 @@
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
-import { ratingPanel } from './aba.js';
+import { ratingPanel, profile } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { MIRROR_GOAL, mirrorTrial } from './ateliers-n3-logic.js';
 import { atelierConsigneRow, startAtelierDemo } from './atelier-demo.js';
@@ -29,10 +29,18 @@ export const MIRROR_FACES = [
 const faceById = (id) => EMOTIONS.find((e) => e.id === id) || EMOTIONS[0];
 
 // Notes adultes, en français et en darija : le bouton 🔊 les lit dans la langue de l'atelier.
+// L S-11 : le prénom actif remplace l'ancien mot générique ; sans prénom, on dit « الطفل ».
 const NOTE_ADULTE_FR = 'L’application ne reconnaît pas le visage et ne mesure rien dans la caméra. C’est l’enfant qui appuie sur « J’ai fait le visage ». Un appui = un essai D.1 noté. « Avec aide » compte comme une réussite aidée.';
-const NOTE_ADULTE_DR = 'التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الولد هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.';
+const NOTE_ADULTE_DR = 'التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. {name} هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.';
 const NOTE_CAMERA_FR = 'La caméra ne sert qu’à montrer l’enfant en direct. Aucune photo, aucune vidéo n’est gardée ni envoyée.';
-const NOTE_CAMERA_DR = 'الكاميرا غير كتبيّن الولد مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.';
+const NOTE_CAMERA_DR = 'الكاميرا غير كتبيّن {name} مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.';
+
+// Remplace {name} par le prénom du profil actif, ou par le mot neutre en arabe.
+function drNote(text) {
+  let name = '';
+  try { name = String((profile && profile.name) || '').trim(); } catch { name = ''; }
+  return text.replace(/\{name\}/g, name || 'الطفل');
+}
 
 // Écrit l'incident au journal local, sans nom, sans image.
 function noteIncident(code) {
@@ -135,8 +143,8 @@ export function mirrorWorkshop(ctx = {}) {
 
   const adultBox = h('details', { class: 'atelier-adult' },
     h('summary', {}, 'Pour l’adulte'),
-    atelierConsigneRow({ lang, fr: NOTE_ADULTE_FR, dr: NOTE_ADULTE_DR }),
-    atelierConsigneRow({ lang, fr: NOTE_CAMERA_FR, dr: NOTE_CAMERA_DR }),
+    atelierConsigneRow({ lang, fr: NOTE_ADULTE_FR, dr: drNote(NOTE_ADULTE_DR) }),
+    atelierConsigneRow({ lang, fr: NOTE_CAMERA_FR, dr: drNote(NOTE_CAMERA_DR) }),
     countNote,
     withAdultPanel ? ratingPanel(MIRROR_GOAL, { item: () => current.id, meta: { atelier: 'miroir', source: 'adulte' } }) : null);
 

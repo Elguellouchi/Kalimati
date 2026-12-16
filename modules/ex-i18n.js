@@ -1,9 +1,15 @@
 // ex-i18n.js — Traduction des consignes d'exercices (Lot R, L R-13).
+// Lot S (L S-11 et L S-13) : consignes et bravos traduits, variantes par étape.
 // Les consignes restent en français si aucune traduction n'est encore relue : jamais de texte vide.
+// L S-13 : les clés sans traduction sont notées une seule fois dans le journal local, sans donnée
+// personnelle, et restent consultables via missingExTranslations() pour la relecture native.
 // Dépendances : section-i18n.js (getDarijaScript, tx).
+// Lot S : dépend aussi de hasTxTranslation, childDisplayName et error-log.js.
 // API exportée : exTx.
-import { tx } from './section-i18n.js';
+// Lot S : exporte aussi exInstruction, exPraise, missingExTranslations, clearMissingExTranslations.
+import { tx, hasTxTranslation, childDisplayName } from './section-i18n.js';
 import { getDarijaScript } from './languages.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Dictionnaire court : consignes très fréquentes des jeux (FR → darija latine, darija arabe, arabe).
 // Les textes darija et arabe sont à faire relire par un locuteur natif (question au rapport).
@@ -22,7 +28,8 @@ const DICT = {
   'Bravo !': { dr: 'Bravo !', dra: 'برافو!', ar: 'أحسنت!' },
   'On réessaie ensemble.': { dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
   'Dans le bon ordre !': { dr: 'F tertib lme9ada !', dra: 'بالترتيب المقاد!', ar: 'بالترتيب الصحيح!' },
-  'Ne posez pas de question : attendez que l’enfant nomme l’image.': { dr: 'Ma tsewwlch : tsenn lwld isemmi tsawra.', dra: 'ما تسولش: تسنى الولد يسمي التصويرة.', ar: 'لا تسأل: انتظر أن يسمي الطفل الصورة.' },
+  // L S-11 : plus de mot générique pour désigner l'enfant ; le prénom actif est remplacé par exTx().
+  'Ne posez pas de question : attendez que l’enfant nomme l’image.': { dr: 'Ma tsewwlch : tsenn {name} isemmi tsawra.', dra: 'ما تسولش: تسنى {name} يسمي التصويرة.', ar: 'لا تسأل: انتظر أن يسمي الطفل الصورة.' },
   'Toutes les images sont passées !': { dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
   'Nouvelles images': { dr: 'Tsawer jdad', dra: 'تصاور جداد', ar: 'صور جديدة' },
   '🔀 Nouvelles images': { dr: '🔀 Tsawer jdad', dra: '🔀 تصاور جداد', ar: '🔀 صور جديدة' },
@@ -45,16 +52,90 @@ const DICT = {
   'Montre-moi ce qui ne se mange pas': { dr: 'Wri li ma kayttekelsch', dra: 'وري لي ما كيتاكلش', ar: 'أرني ما لا يؤكل' },
   'Toutes les images sont passées !': { dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
   '🔀 Autre exemple': { dr: '🔀 Mital akhor', dra: '🔀 مثال آخر', ar: '🔀 مثال آخر' },
+  // L S-13 : consignes fixes des générateurs ex-next.js et ex-online.js.
+  'Du plus petit au plus grand': { dr: 'Men sghir l kbir', dra: 'من صغير لكبير', ar: 'من الأصغر إلى الأكبر' },
+  'À qui est cette ombre ?': { dr: 'Lmen had ddel ?', dra: 'لمن هاد الضل؟', ar: 'لمن هذا الظل؟' },
+  'Regarde ce que je fais avec les objets': { dr: 'Chouf chno kandir b l7wayej', dra: 'شوف شنو كندير بالحوايج', ar: 'انظر ماذا أفعل بالأشياء' },
+  'Comment on appelle tout ça ?': { dr: 'Chno smiyat hadchi kaml ?', dra: 'شنو سميات هادشي كامل؟', ar: 'ماذا نسمي كل هذا؟' },
+  'Memory : chacun son tour !': { dr: 'Memory : kol wa7ed b dor !', dra: 'ميموري: كل واحد بدور!', ar: 'لعبة الذاكرة: كل واحد بدوره!' },
+  'Trouve le même en dessin': { dr: 'L9a li kif kif f rrasm', dra: 'لقى لي كيف كيف فالرسم', ar: 'اعثر على نفس الشيء في الرسم' },
+  'Quelle image va avec ce mot ?': { dr: 'Chno tsawra li katmchi m3a had lkelma ?', dra: 'شنو التصويرة لي كتمشي مع هاد الكلمة؟', ar: 'أي صورة تناسب هذه الكلمة؟' },
+  'Lis la phrase et montre l’image': { dr: '9ra ljomla w wri tsawra', dra: 'قرا الجملة ووري التصويرة', ar: 'اقرأ الجملة وأرني الصورة' },
+  'Compte en touchant chaque objet': { dr: '7seb w kebsi 3la kol 7aja', dra: 'عد وكبسي على كل حاجة', ar: 'عدّ ولمس كل شيء' },
+  'Montre le groupe qui en a autant': { dr: 'Wri li 3ndo b7al hada', dra: 'وري لي عنده بحال هادا', ar: 'أرني المجموعة التي لها نفس العدد' },
+  'Quel nombre manque ?': { dr: 'Chno ra9m n9ess ?', dra: 'شنو الرقم الناقص؟', ar: 'ما الرقم الناقص؟' },
+  'On met la table : assiette, verre, cuillère, fourchette': { dr: 'N7etto tabla : plat, kass, m3el9a, forchita', dra: 'نحطو الطابلة: طبق، كاس، معلقة، فرشيتة', ar: 'نضع الطاولة: طبق، كأس، ملعقة، شوكة' },
+  'Bravo, tout est trouvé !': { dr: 'Bravo, kolchi twjjed !', dra: 'برافو، كلشي تلقى!', ar: 'أحسنت، كل شيء وُجد!' },
+  'La table est mise !': { dr: 'Tabla wjdat !', dra: 'الطابلة وجدت!', ar: 'الطاولة جاهزة!' },
+  // Questions de compréhension (ex-next.js, jeu H.2) : le libellé des choix reste celui du vocabulaire.
+  'Où on dort ?': { dr: 'Fin kanemchiw n3esso ?', dra: 'فين كانمشيو نعسو؟', ar: 'أين ننام؟' },
+  'Où on se lave ?': { dr: 'Fin kanghasslo ?', dra: 'فين كانغسلو؟', ar: 'أين نغتسل؟' },
+  'Où on fait les courses ?': { dr: 'Fin kandiro chra ?', dra: 'فين كنديرو الشراء؟', ar: 'أين نتسوق؟' },
+  'Où vivent les poissons ?': { dr: 'Fin kay3icho l7out ?', dra: 'فين كيعيشو الحوت؟', ar: 'أين تعيش الأسماك؟' },
+  'Où on met les habits ?': { dr: 'Fin kan7etto l7wayej ?', dra: 'فين كنحطو الحوايج؟', ar: 'أين نضع الملابس؟' },
+  'Qui conduit le bus ?': { dr: 'Chkoun kayso9 ttobis ?', dra: 'شكون كيسوق الطوبيس؟', ar: 'من يقود الحافلة؟' },
+  'Qui s’occupe des malades ?': { dr: 'Chkoun kay3ellej lmrda ?', dra: 'شكون كيعالج المرضى؟', ar: 'من يعتني بالمرضى؟' },
+  'Qui éteint le feu ?': { dr: 'Chkoun kaytfi n-nar ?', dra: 'شكون كيطفي النار؟', ar: 'من يطفئ النار؟' },
+  'Qui fait le pain ?': { dr: 'Chkoun kaydir lkhobz ?', dra: 'شكون كيدير الخبز؟', ar: 'من يصنع الخبز؟' },
+  'Qui travaille à l’école ?': { dr: 'Chkoun kaykhdem f lmdrassa ?', dra: 'شكون كيخدم ف المدرسة؟', ar: 'من يعمل في المدرسة؟' },
+  'Quand est-ce qu’on dort ?': { dr: 'Fu9ach kanemchiw n3esso ?', dra: 'فوقاش كانمشيو نعسو؟', ar: 'متى ننام؟' },
+  'Quand prend-on le petit-déjeuner ?': { dr: 'Fu9ach kanftro ?', dra: 'فوقاش كنفتو؟', ar: 'متى نفطر؟' },
+  'Quand met-on un manteau ?': { dr: 'Fu9ach kanelbsso manto ?', dra: 'فوقاش كنلبسو المانطو؟', ar: 'متى نلبس معطفاً؟' },
+  'Pourquoi prend-on un parapluie ?': { dr: '3lach kanakhdo paraphuie ?', dra: 'علاش كناخدو البارابلي؟', ar: 'لماذا نأخذ مظلة؟' },
+  'Pourquoi on mange ?': { dr: '3lach kanaklo ?', dra: 'علاش كناكلو؟', ar: 'لماذا نأكل؟' },
+  'Pourquoi on boit ?': { dr: '3lach kancharbou ?', dra: 'علاش كنشربو؟', ar: 'لماذا نشرب؟' },
+  'Pourquoi va-t-on au lit ?': { dr: '3lach kanemchiw l lito ?', dra: 'علاش كانمشيو للليتو؟', ar: 'لماذا نذهب إلى السرير؟' },
+  'Pourquoi se lave-t-on les mains ?': { dr: '3lach kanghasslo yedina ?', dra: 'علاش كنغسلو يدينا؟', ar: 'لماذا نغسل أيدينا؟' },
 };
 
-export function exTx(fr, lang) {
-  if (!fr || lang === 'fr' || !lang) return fr;
-  const key = String(fr);
+// L S-13 : clés manquantes notées une seule fois par session (langue + clé), pour la relecture.
+const missingKeys = new Set();
+function noteMissing(kind, lang, key) {
+  const code = `${kind}:${lang || '?'}:${String(key || '').slice(0, 120)}`;
+  if (missingKeys.has(code)) return;
+  missingKeys.add(code);
+  try {
+    // Le journal anonymise déjà les prénoms et coupe les textes trop longs.
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, `ex_i18n_manquant ${code}`, { module: 'modules/ex-i18n.js', sev: 'info' });
+  } catch {
+    // Journal indisponible : la clé reste dans la liste exportée pour la relecture.
+    missingKeys.add(code);
+  }
+}
+
+export function missingExTranslations() {
+  return [...missingKeys];
+}
+
+export function clearMissingExTranslations() {
+  missingKeys.clear();
+}
+
+// Remplace {name} (prénom actif ou mot neutre) et les variables passées.
+function withVars(text, lang, vars) {
+  let out = String(text === undefined || text === null ? '' : text);
+  const use = vars ? { ...vars } : {};
+  if (use.name === undefined && /\{name\}/.test(out)) use.name = childDisplayName(lang || 'fr');
+  if (!Object.keys(use).length) return out;
+  return out.replace(/\{(\w+)\}/g, (match, name) => (use[name] === undefined ? match : String(use[name])));
+}
+
+function pickLang(obj, lang) {
+  if (!obj) return null;
+  if (lang === 'dr') return getDarijaScript() === 'latin' ? obj.dr : obj.dra;
+  if (lang === 'ar') return obj.ar;
+  return null;
+}
+
+// L S-13 : exTx(fr, lang, vars?) reste compatible avec les appels à deux arguments.
+export function exTx(fr, lang, vars) {
+  const raw = fr === undefined || fr === null ? fr : String(fr);
+  if (!raw || lang === 'fr' || !lang) return withVars(raw, lang || 'fr', vars);
+  const key = withVars(raw, lang, vars);
   const entry = DICT[key];
   if (entry) {
-    if (lang === 'dr') return getDarijaScript() === 'latin' ? entry.dr : entry.dra;
-    if (lang === 'ar') return entry.ar;
-    return fr;
+    const out = pickLang(entry, lang);
+    if (out !== null && out !== undefined) return withVars(out, lang, vars);
   }
   const templates = [
     [/^Montre-moi ce qui va avec : (.+)$/, (x) => ({ dr: 'Wri li chno kaymchi m3a : ' + x, dra: 'وري لي شنو كيمشي مع: ' + x, ar: 'أرني ما يتوافق مع: ' + x })],
@@ -69,20 +150,263 @@ export function exTx(fr, lang) {
       const tr = (word) => rest.replace(/, puis «/g, word);
       return { dr: '9iss « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس « ' + x + '»' + tr('، من بعد «'), ar: 'المس « ' + x + '»' + tr('، ثم «') };
     }],
+    [/^Montre : (.+)$/, (x) => ({ dr: 'Wri : ' + x, dra: 'وري: ' + x, ar: 'أرني: ' + x })],
+    [/^Montre « (.+) »$/, (x) => ({ dr: 'Wri « ' + x + ' »', dra: 'وري « ' + x + '»', ar: 'أرني « ' + x + '»' })],
+    [/^Montre celui qui n’est PAS : (.+)$/, (x) => ({ dr: 'Wri li machi howa : ' + x, dra: 'وري لي ماشي هو: ' + x, ar: 'أرني الذي ليس: ' + x })],
+    [/^Montre et dis les parties : (.+)$/, (x) => ({ dr: 'Wri w gol l7wayej : ' + x, dra: 'وري وڭول الحوايج: ' + x, ar: 'أرني وسمِّ الأجزاء: ' + x })],
     [/^Montre le (.+)$/, (x) => ({ dr: 'Wri ' + x, dra: 'وري ' + x, ar: 'أرني ' + x })],
     [/^Montre-moi (.+)$/, (x) => ({ dr: 'Wri li ' + x, dra: 'وري لي ' + x, ar: 'أرني ' + x })],
+    [/^Trouve la petite lettre de (.+)$/, (x) => ({ dr: 'L9a l7erf sghir dyal ' + x, dra: 'لقى الحرف الصغير ديال ' + x, ar: 'اعثر على الحرف الصغير لـ ' + x })],
     [/^Trouve (.+)$/, (x) => ({ dr: 'L9a ' + x, dra: 'لقى ' + x, ar: 'اعثر على ' + x })],
     [/^Retrouve les (.+) images$/, (x) => ({ dr: 'L9a ' + x + ' tsawer', dra: 'لقى ' + x + ' تصاور', ar: 'اعثر على ' + x + ' صور' })],
     [/^Regarde bien(.+)$/, () => ({ dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'انظر جيداً…' })],
     [/^Combien (.+)$/, () => ({ dr: 'Ch7al ?', dra: 'شحال؟', ar: 'كم؟' })],
+    [/^Qui (.+) \?$/, (x) => ({ dr: 'Chkoun ' + x + ' ?', dra: 'شكون ' + x + '؟', ar: 'من ' + x + '؟' })],
+    [/^Fais comme moi : (.+)$/, (x) => ({ dr: 'Dir b7al meni : ' + x, dra: 'دير بحال مني: ' + x, ar: 'افعل مثلي: ' + x })],
+    [/^Dis « Bonjour » avec une (.+)$/, (x) => ({ dr: 'Gol « Sbah lkhir » b ' + x, dra: 'ڭول « صباح الخير » ب ' + x, ar: 'قل « صباح الخير » بـ ' + x })],
+    [/^Tu veux (.+) \?$/, (x) => ({ dr: 'Bghiti ' + x + ' ?', dra: 'بغيتي ' + x + '؟', ar: 'هل تريد ' + x + '؟' })],
+    [/^Dis-moi 3 mots : (.+)$/, (x) => ({ dr: 'Gol liya 3 klmat : ' + x, dra: 'ڭول ليا 3 كلمات: ' + x, ar: 'قل لي 3 كلمات: ' + x })],
+    [/^Le contraire de « (.+) », c’est…$/, (x) => ({ dr: '3aks « ' + x + ' » howa…', dra: 'عكس « ' + x + ' » هو…', ar: 'عكس « ' + x + '» هو…' })],
+    [/^On joue : (.+)$/, (x) => ({ dr: 'Nl3bo : ' + x, dra: 'نلعبو: ' + x, ar: 'نلعب: ' + x })],
+    [/^(.+)\. Comment se sent (.+) \?$/, (x, y) => ({ dr: x + '. Chno kay7ess ' + y + ' ?', dra: x + '. شنو كيحس ' + y + '؟', ar: x + '. كيف يشعر ' + y + '؟' })],
+    [/^On partage avec (.+), chacun son tour$/, (x) => ({ dr: 'Nt9asmo m3a ' + x + ', kol wa7ed b dor', dra: 'نتقاسمو مع ' + x + '، كل واحد بدور', ar: 'نتقاسم مع ' + x + '، كل واحد بدوره' })],
+    [/^Où y en a-t-il le (.+) \?$/, (x) => ({ dr: 'Fin kaynin kter ' + x + ' ?', dra: 'فين كاينين كتر ' + x + '؟', ar: 'أين يوجد أكثر ' + x + '؟' })],
+    [/^(.+) moins (.+), combien il en reste \?$/, (x, y) => ({ dr: x + ' na9es ' + y + ', ch7al b9a ?', dra: x + ' ناقص ' + y + '، شحال بقى؟', ar: x + ' ناقص ' + y + '، كم بقي؟' })],
+    [/^(.+) plus (.+), combien en tout \?$/, (x, y) => ({ dr: x + ' zayed ' + y + ', ch7al b koll ?', dra: x + ' زايد ' + y + '، شحال بالكل؟', ar: x + ' زائد ' + y + '، كم في المجموع؟' })],
+    [/^Écris le mot : (.+)$/, (x) => ({ dr: 'Kteb lkelma : ' + x, dra: 'كتب الكلمة: ' + x, ar: 'اكتب الكلمة: ' + x })],
+    [/^(.+)\. Qu’est-ce qu’on met \?$/, (x) => ({ dr: x + '. Chno kan7etto ?', dra: x + '. شنو كنحطو؟', ar: x + '. ماذا نضع؟' })],
+    [/^On gagne (.+) étoiles, puis la récompense !$/, (x) => ({ dr: 'Kanrba7o ' + x + ' njom, w men ba3d lmo9ada !', dra: 'كنربحو ' + x + ' نجوم، ومن بعد المكافأة!', ar: 'نربح ' + x + ' نجمة، ثم المكافأة!' })],
   ];
   for (const [re, make] of templates) {
     const m = key.match(re);
     if (m) {
       const out = make(...m.slice(1));
-      if (lang === 'dr') return getDarijaScript() === 'latin' ? out.dr : out.dra;
-      if (lang === 'ar') return out.ar;
+      const translated = pickLang(out, lang);
+      if (translated !== null && translated !== undefined) return withVars(translated, lang, vars);
     }
   }
-  return tx(key, lang);
+  // L S-13 : pas de traduction trouvée → on note la clé et on garde la phrase française.
+  if (!hasTxTranslation(raw, lang)) {
+    noteMissing('consigne', lang, raw);
+    return key;
+  }
+  const translated = tx(raw, lang, vars);
+  if (!translated || translated === raw) {
+    noteMissing('consigne', lang, raw);
+    return key;
+  }
+  return withVars(translated, lang, vars);
+}
+
+// L S-13 : variantes de consignes et de bravos selon l'étape (1-2 courtes, 3-4 normales, 5-6 trois formulations).
+// Les textes darija et arabe sont proposés et restent à relire par un locuteur natif.
+const INSTRUCTION_VARIANTS = {
+  'Trouve le même': {
+    short: { fr: 'Trouve le même', dr: 'L9a li kif kif', dra: 'لقى لي كيف كيف', ar: 'اعثر على نفس الشيء' },
+    normal: { fr: 'Trouve le même :', dr: 'L9a li kif kif :', dra: 'لقى لي كيف كيف :', ar: 'اعثر على نفس الشيء:' },
+    long: [
+      { fr: 'Cherche la même image', dr: '9elleb 3la nafs tsawra', dra: 'قلب على نفس التصويرة', ar: 'ابحث عن الصورة نفسها' },
+      { fr: 'Montre-moi la même image', dr: 'Wri liya nafs tsawra', dra: 'وري ليا نفس التصويرة', ar: 'أرني الصورة نفسها' },
+      { fr: 'Où est la même image ?', dr: 'Fin kayna nafs tsawra ?', dra: 'فين كاينة نفس التصويرة؟', ar: 'أين الصورة نفسها؟' },
+    ],
+  },
+  'Montre-moi': {
+    short: { fr: 'Montre', dr: 'Wri', dra: 'وري', ar: 'أرني' },
+    normal: { fr: 'Montre-moi', dr: 'Wri li', dra: 'وري لي', ar: 'أرني' },
+    long: [
+      { fr: 'Montre-moi l’image', dr: 'Wri li tsawra', dra: 'وري لي التصويرة', ar: 'أرني الصورة' },
+      { fr: 'Montre bien avec ton doigt', dr: 'Wri mzyan b seba3ek', dra: 'وري مزيان بصباعك', ar: 'أرني جيداً بإصبعك' },
+      { fr: 'Où est l’image ?', dr: 'Fin kayna tsawra ?', dra: 'فين كاينة التصويرة؟', ar: 'أين الصورة؟' },
+    ],
+  },
+  'Regarde bien…': {
+    short: { fr: 'Regarde', dr: 'Chouf', dra: 'شوف', ar: 'انظر' },
+    normal: { fr: 'Regarde bien…', dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'انظر جيداً…' },
+    long: [
+      { fr: 'Regarde bien l’image', dr: 'Chouf tsawra mzyan', dra: 'شوف التصويرة مزيان', ar: 'انظر إلى الصورة جيداً' },
+      { fr: 'Prends ton temps et regarde', dr: 'Khoud wa9tek w chouf', dra: 'خود وقتك وشوف', ar: 'خذ وقتك وانظر' },
+      { fr: 'Observe bien avant de choisir', dr: 'Chouf mzyan 9bel ma tkhtar', dra: 'شوف مزيان قبل ما تختار', ar: 'انظر جيداً قبل أن تختار' },
+    ],
+  },
+  'Qu’est-ce qui vient après ?': {
+    short: { fr: 'Et après ?', dr: 'W men ba3d ?', dra: 'ومن بعد؟', ar: 'ثم ماذا؟' },
+    normal: { fr: 'Qu’est-ce qui vient après ?', dr: 'Chno kayji men ba3d ?', dra: 'شنو كيجي من بعد؟', ar: 'ما الذي يأتي بعد؟' },
+    long: [
+      { fr: 'Quelle image vient après ?', dr: 'Chno tsawra li kayji men ba3d ?', dra: 'شنو التصويرة لي كتجي من بعد؟', ar: 'أي صورة تأتي بعد ذلك؟' },
+      { fr: 'Continue la suite : et ensuite ?', dr: 'Kemmel : w men ba3d chno ?', dra: 'كمل: ومن بعد شنو؟', ar: 'أكمل المتتالية: ثم ماذا؟' },
+      { fr: 'Que se passe-t-il ensuite ?', dr: 'Chno kaywe9e3 men ba3d ?', dra: 'شنو كيوقع من بعد؟', ar: 'ماذا يحدث بعد ذلك؟' },
+    ],
+  },
+  'Qu’est-ce qui manque ?': {
+    short: { fr: 'Il manque quoi ?', dr: 'Chno n9ess ?', dra: 'شنو نقص؟', ar: 'ما الناقص؟' },
+    normal: { fr: 'Qu’est-ce qui manque ?', dr: 'Chno n9ess ?', dra: 'شنو نقص؟', ar: 'ما الناقص؟' },
+    long: [
+      { fr: 'Quelle image manque ?', dr: 'Chno tsawra n9essa ?', dra: 'شنو التصويرة الناقصة؟', ar: 'أي صورة ناقصة؟' },
+      { fr: 'Cherche ce qui manque', dr: '9elleb 3la li n9ess', dra: 'قلب على لي نقص', ar: 'ابحث عن الناقص' },
+      { fr: 'Qu’est-ce qu’on a oublié ?', dr: 'Chno nsina ?', dra: 'شنو نسينا؟', ar: 'ماذا نسينا؟' },
+    ],
+  },
+  'Qu’est-ce qui va avec ?': {
+    short: { fr: 'Avec quoi ?', dr: 'M3a chno ?', dra: 'مع شنو؟', ar: 'مع ماذا؟' },
+    normal: { fr: 'Qu’est-ce qui va avec ?', dr: 'Chno kaymchi m3a ?', dra: 'شنو كيمشي مع؟', ar: 'ما الذي يتوافق معها؟' },
+    long: [
+      { fr: 'Quelle image va avec celle-ci ?', dr: 'Chno tsawra li katmchi m3a hadi ?', dra: 'شنو التصويرة لي كتمشي مع هادي؟', ar: 'أي صورة تناسب هذه؟' },
+      { fr: 'Trouve ce qui va ensemble', dr: 'L9a li kaymchio b jouj', dra: 'لقى لي كيمشيو بجوج', ar: 'اعثر على ما يناسب بعضه' },
+      { fr: 'Montre-moi ce qui va avec', dr: 'Wri li chno kaymchi m3a', dra: 'وري لي شنو كيمشي مع', ar: 'أرني ما يتوافق معه' },
+    ],
+  },
+  'Range chaque image dans la bonne boîte.': {
+    short: { fr: 'Range les images', dr: 'Dkhel tsawer', dra: 'دخل التصاور', ar: 'رتب الصور' },
+    normal: { fr: 'Range chaque image dans la bonne boîte.', dr: '7ett kol tsawra f sandou9 lme9ada.', dra: 'حط كل تصويرة ف الصندوق المقاد.', ar: 'ضع كل صورة في الصندوق الصحيح.' },
+    long: [
+      { fr: 'Mets chaque image dans la boîte qui lui convient.', dr: '7ett kol tsawra f sandou9 li kaymchi m3aha.', dra: 'حط كل تصويرة ف الصندوق لي كيمشي معاها.', ar: 'ضع كل صورة في الصندوق المناسب لها.' },
+      { fr: 'Classe les images une par une dans les boîtes.', dr: 'Retteb tsawer wa7da wa7da f snade9.', dra: 'رتب التصاور واحدة واحدة ف الصنادق.', ar: 'صنف الصور واحدة واحدة في الصناديق.' },
+      { fr: 'Chaque image va dans sa boîte.', dr: 'Kol tsawra katmchi f sandou9ha.', dra: 'كل تصويرة كتمشي ف الصندوق ديالها.', ar: 'كل صورة تذهب إلى صندوقها.' },
+    ],
+  },
+  'Regarde, puis fais pareil': {
+    short: { fr: 'Fais pareil', dr: 'Dir kif kif', dra: 'دير كيف كيف', ar: 'افعل مثله' },
+    normal: { fr: 'Regarde, puis fais pareil', dr: 'Chouf, w dir kif kif', dra: 'شوف، ودير كيف كيف', ar: 'انظر ثم افعل مثله' },
+    long: [
+      { fr: 'Regarde bien, puis reproduis la même chose.', dr: 'Chouf mzyan, w men ba3d dir nafs chi.', dra: 'شوف مزيان، ومن بعد دير نفس الشي.', ar: 'انظر جيداً ثم أعد الشيء نفسه.' },
+      { fr: 'Observe le modèle et imite-le.', dr: 'Chouf lmodel w dir b7alo.', dra: 'شوف الموديل ودير بحالو.', ar: 'راقب النموذج وقلده.' },
+      { fr: 'À ton tour de faire comme moi.', dr: 'Daba nta dir b7al meni.', dra: 'دابا نتا دير بحال مني.', ar: 'الآن دورك لتفعل مثلي.' },
+    ],
+  },
+  'Retrouve l’image': {
+    short: { fr: 'Trouve l’image', dr: 'L9a tsawra', dra: 'لقى التصويرة', ar: 'اعثر على الصورة' },
+    normal: { fr: 'Retrouve l’image', dr: 'L9a tsawra', dra: 'لقى التصويرة', ar: 'اعثر على الصورة' },
+    long: [
+      { fr: 'Retrouve la même image', dr: 'L9a nafs tsawra', dra: 'لقى نفس التصويرة', ar: 'اعثر على الصورة نفسها' },
+      { fr: 'Cherche l’image parmi les autres', dr: '9elleb 3la tsawra bin lkhrin', dra: 'قلب على التصويرة بين الآخرين', ar: 'ابحث عن الصورة بين الأخريات' },
+      { fr: 'Montre-moi où est l’image', dr: 'Wri liya fin kayna tsawra', dra: 'وري ليا فين كاينة التصويرة', ar: 'أرني أين الصورة' },
+    ],
+  },
+  'Dans le bon ordre !': {
+    short: { fr: 'Dans l’ordre !', dr: 'F tertib !', dra: 'ف الترتيب!', ar: 'بالترتيب!' },
+    normal: { fr: 'Dans le bon ordre !', dr: 'F tertib lme9ada !', dra: 'بالترتيب المقاد!', ar: 'بالترتيب الصحيح!' },
+    long: [
+      { fr: 'Mets-les dans le bon ordre !', dr: '7ettom f tertib lme9ada !', dra: 'حطهم ف الترتيب المقاد!', ar: 'ضعها بالترتيب الصحيح!' },
+      { fr: 'Remets la suite dans l’ordre.', dr: 'Rj3 t-tasalsol f tertibo.', dra: 'رجع التسلسل ف ترتيبو.', ar: 'أعد المتتالية إلى ترتيبها.' },
+      { fr: 'Place chaque image au bon moment.', dr: '7ett kol tsawra f wa9tha.', dra: 'حط كل تصويرة ف وقتها.', ar: 'ضع كل صورة في وقتها الصحيح.' },
+    ],
+  },
+  // Utilisée comme consigne de reprise par certains jeux (ex-online C.3).
+  'On réessaie ensemble.': {
+    short: { fr: 'On réessaie.', dr: 'N3awdo.', dra: 'نعاودو.', ar: 'لنجرب من جديد.' },
+    normal: { fr: 'On réessaie ensemble.', dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
+    long: [
+      { fr: 'On réessaie ensemble.', dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
+      { fr: 'Pas grave, on recommence ensemble.', dr: 'Ma3lihch, n3awdo m3a b3adna.', dra: 'ماعليش، نعاودو مع بعضنا.', ar: 'لا بأس، لنعد معاً.' },
+      { fr: 'On refait un essai ensemble.', dr: 'N3awdo wa7d lmo7awala m3a b3adna.', dra: 'نعاودو وحدة المحاولة مع بعضنا.', ar: 'لنعد محاولة معاً.' },
+    ],
+  },
+};
+
+const PRAISE_VARIANTS = {
+  'Bravo !': {
+    short: { fr: 'Bravo !', dr: 'Bravo !', dra: 'برافو!', ar: 'أحسنت!' },
+    normal: { fr: 'Bravo !', dr: 'Bravo !', dra: 'برافو!', ar: 'أحسنت!' },
+    long: [
+      { fr: 'Bravo, c’est bien !', dr: 'Bravo, mzyan !', dra: 'برافو، مزيان!', ar: 'أحسنت، هذا جيد!' },
+      { fr: 'Très bien !', dr: 'Mzyan bzzaf !', dra: 'مزيان بزاف!', ar: 'ممتاز!' },
+      { fr: 'Super !', dr: 'Zwin !', dra: 'زوين!', ar: 'رائع!' },
+    ],
+  },
+  'Bravo': {
+    short: { fr: 'Bravo', dr: 'Bravo', dra: 'برافو', ar: 'أحسنت' },
+    normal: { fr: 'Bravo', dr: 'Bravo', dra: 'برافو', ar: 'أحسنت' },
+    long: [
+      { fr: 'Bravo, tu as réussi', dr: 'Bravo, mzyan', dra: 'برافو، مزيان', ar: 'أحسنت، نجحت' },
+      { fr: 'C’est bien', dr: 'Mzyan', dra: 'مزيان', ar: 'هذا جيد' },
+      { fr: 'Joli travail', dr: '3mel zwin', dra: 'عمل زوين', ar: 'عمل جميل' },
+    ],
+  },
+  'Puzzle terminé !': {
+    short: { fr: 'Fini !', dr: 'Kmelt !', dra: 'كملت!', ar: 'انتهى!' },
+    normal: { fr: 'Puzzle terminé !', dr: 'Puzzle kmel !', dra: 'البازل كمل!', ar: 'اكتمل اللغز!' },
+    long: [
+      { fr: 'Le puzzle est terminé !', dr: 'Lpuzzle kmel !', dra: 'البازل كمل!', ar: 'اكتمل اللغز!' },
+      { fr: 'Tu as complété le puzzle !', dr: 'Kemmelti lpuzzle !', dra: 'كملتي البازل!', ar: 'أكملت اللغز!' },
+      { fr: 'Toutes les pièces sont en place !', dr: 'Kol l9et3at f blasthom !', dra: 'كل القطع ف بلاصتهم!', ar: 'كل القطع في مكانها!' },
+    ],
+  },
+  'Tout est rangé !': {
+    short: { fr: 'Bien rangé !', dr: 'Mrtteb !', dra: 'مرتب!', ar: 'مرتب!' },
+    normal: { fr: 'Tout est rangé !', dr: 'Kolchi terta7 !', dra: 'كلشي ترتب!', ar: 'كل شيء مرتب!' },
+    long: [
+      { fr: 'Tout est bien rangé !', dr: 'Kolchi mrtteb mzyan !', dra: 'كلشي مرتب مزيان!', ar: 'كل شيء مرتب جيداً!' },
+      { fr: 'Chaque chose est à sa place !', dr: 'Kol chi f blasto !', dra: 'كل شي ف بلاصتو!', ar: 'كل شيء في مكانه!' },
+      { fr: 'Le rangement est terminé !', dr: 'Trettab kolchi !', dra: 'ترتب كلشي!', ar: 'انتهى الترتيب!' },
+    ],
+  },
+  'Bravo, tout est rangé !': {
+    short: { fr: 'Bravo, rangé !', dr: 'Bravo, mrtteb !', dra: 'برافو، مرتب!', ar: 'أحسنت، مرتب!' },
+    normal: { fr: 'Bravo, tout est rangé !', dr: 'Bravo, kolchi terta7 !', dra: 'برافو، كلشي ترتب!', ar: 'أحسنت، كل شيء مرتب!' },
+    long: [
+      { fr: 'Bravo, tout est bien rangé !', dr: 'Bravo, kolchi mrtteb mzyan !', dra: 'برافو، كلشي مرتب مزيان!', ar: 'أحسنت، كل شيء مرتب جيداً!' },
+      { fr: 'Bravo, chaque chose est à sa place !', dr: 'Bravo, kol chi f blasto !', dra: 'برافو، كل شي ف بلاصتو!', ar: 'أحسنت، كل شيء في مكانه!' },
+      { fr: 'Bravo, le rangement est terminé !', dr: 'Bravo, trettab kolchi !', dra: 'برافو، ترتب كلشي!', ar: 'أحسنت، انتهى الترتيب!' },
+    ],
+  },
+  'Toutes les images sont passées !': {
+    short: { fr: 'Toutes passées !', dr: 'Dazoo kolhom !', dra: 'دازو كاملهم!', ar: 'كلها مرت!' },
+    normal: { fr: 'Toutes les images sont passées !', dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
+    long: [
+      { fr: 'Toutes les images sont passées !', dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
+      { fr: 'Tu as vu toutes les images !', dr: 'Chofti kollhom tsawer !', dra: 'شفتي كاملهم التصاور!', ar: 'رأيت كل الصور!' },
+      { fr: 'Toutes les images sont terminées !', dr: 'Kollhom tsawer kmlo !', dra: 'كاملهم التصاور كملو!', ar: 'انتهت كل الصور!' },
+    ],
+  },
+  'On réessaie ensemble.': {
+    short: { fr: 'On réessaie', dr: 'N3awdo', dra: 'نعاودو', ar: 'لنجرب مرة أخرى' },
+    normal: { fr: 'On réessaie ensemble.', dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
+    long: [
+      { fr: 'On réessaie ensemble.', dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
+      { fr: 'On recommence tranquillement.', dr: 'N3awdo 3la mahlena.', dra: 'نعاودو على مهلنا.', ar: 'لنعد بهدوء.' },
+      { fr: 'On refait avec plaisir.', dr: 'N3awdo b mzyan.', dra: 'نعاودو بمزيان.', ar: 'لنعد من جديد برحابة صدر.' },
+    ],
+  },
+};
+
+// L S-13 : applique les variantes selon l'étape. À défaut, retombe sur exTx() en notant la clé.
+// Quelques consignes proches partagent les mêmes variantes (apostrophe ou deux-points en plus).
+const VARIANT_ALIASES = {
+  instruction: { 'Trouve le même :': 'Trouve le même' },
+};
+
+function variantTx(kind, table, fr, lang, stage, turn) {
+  const key = String(fr === undefined || fr === null ? '' : fr);
+  if (!key) return key;
+  const alias = VARIANT_ALIASES[kind] && VARIANT_ALIASES[kind][key];
+  const entry = table[key] || (alias ? table[alias] : null);
+  if (!entry) {
+    // Pas de variantes par étape : on traduit la phrase telle quelle. exTx note la clé
+    // seulement si la traduction manque vraiment (jamais de faux manque).
+    return exTx(key, lang);
+  }
+  const s = Math.max(1, Math.min(6, Math.round(Number(stage) || 1)));
+  let chosen;
+  if (s <= 2) chosen = entry.short;
+  else if (s <= 4) chosen = entry.normal;
+  else {
+    const list = Array.isArray(entry.long) && entry.long.length ? entry.long : [entry.normal];
+    const t = Math.abs(Math.round(Number(turn) || 0));
+    chosen = list[t % list.length];
+  }
+  // En français aussi, la variante courte / normale / longue doit s'appliquer.
+  const out = !lang || lang === 'fr' ? chosen.fr : pickLang(chosen, lang);
+  if (out !== null && out !== undefined) return String(out);
+  if (lang && lang !== 'fr') noteMissing(`${kind}-variante`, lang, `${key} (étape ${s})`);
+  return exTx(key, lang);
+}
+
+// L S-13 : consigne adaptée à l'étape (1-2 courte, 3-4 normale, 5-6 trois formulations qui tournent).
+export function exInstruction(fr, lang, { stage = 1, turn = 0 } = {}) {
+  return variantTx('instruction', INSTRUCTION_VARIANTS, fr, lang, stage, turn);
+}
+
+// L S-13 : bravo adapté à l'étape (même principe : court, normal, puis trois formulations).
+export function exPraise(fr, lang, { stage = 1, turn = 0 } = {}) {
+  return variantTx('bravo', PRAISE_VARIANTS, fr, lang, stage, turn);
 }

@@ -17,6 +17,8 @@
 // Les tables sont lues par nom (« TX_DRA », « GOAL_AR »…) : une langue qui en manque une reste
 // silencieuse plutôt que de casser l'ouverture de l'application.
 import { getDarijaScript } from './languages.js';
+// L S-11 : prénom actif de l'enfant pour les consignes. Repli neutre si le profil n'a pas de prénom.
+import { profile } from './aba.js';
 import * as DR_LATIN from './section-i18n-dr.js';
 import * as DR_ARABE from './section-i18n-dr-ar.js';
 import * as ARABE from './section-i18n-ar.js';
@@ -228,6 +230,16 @@ const EX_UI_FR = {
   sessionEncore: 'Encore',
   sessionFini: 'Fini',
   sessionRemaining: 'Encore {n} essais et on s’arrête',
+  // Lot S (L S-05, L S-07) : libellés adultes des six interrupteurs et du bravo égal.
+  lotSSwitchFadeHelp: 'Aide qui s’efface',
+  lotSSwitchErrorBlock: 'Après une erreur',
+  lotSSwitchSoloPraise: 'Grand bravo réservé aux réussites seules',
+  lotSSwitchGates: 'Portes de réussite',
+  lotSSwitchReviews: 'Révisions',
+  lotSSwitchProbes: 'Sondes',
+  lotSEqualPraise: 'Bravo égal pour tous les essais',
+  lotSEqualPraiseWhy: 'Certains enfants supportent mal la différence entre une réussite seule et une réussite avec aide. Avec cette option, chaque essai reçoit le même bravo. L’étoile reste réservée aux réussites seules.',
+  lotSJournalEmpty: 'Aucun changement noté pour l’instant.',
 };
 
 // v10.74 (lot design D) : les tables générées ne contiennent pas encore les consignes d'exercice.
@@ -240,11 +252,11 @@ const EX_UI_DR_LATIN = {
   exSlideLetter: 'Jerr konsonn 3la voyelle : kaylse9o w kayt9raw.',
   exQuantity: 'Kmiya :',
   exHowMany: 'Ch7al ?',
-  exCloudCount: 'Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo lwld.',
+  exCloudCount: 'Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo {name}.',
   exShowName: 'Wri li smiytek',
   exYesName: 'Iyeh, hada smiytek !',
   exCopyModel: 'Kteb ta7t lmodel',
-  exPointLetters: 'Lwld kaychir 3la kol 7arf w kaygolo.',
+  exPointLetters: '{name} kaychir 3la kol 7arf w kaygolo.',
   exFindSame: 'L9a li kif kif',
   exCopyCubes: 'Dir kif kif b lk3bat l7a9i9iyin 3la ttabla.',
   exWhatGoesWith: 'Chno kaymchi m3a hada ?',
@@ -254,7 +266,7 @@ const EX_UI_DR_LATIN = {
   exRightOrder: 'F tertib lme9ada !',
   exTryTogether: 'N3awdo m3a b3adna.',
   exNextTry: '➜ Mohawla jaya',
-  exMirrorNote: 'Lmraya kaywri lwld rasso. Ma kaytsjjel walo.',
+  exMirrorNote: 'Lmraya kaywri {name} rasso. Ma kaytsjjel walo.',
   exShowSequence: '▶ Wri t-tasalsol',
   exThreeGestures: '3 iharat',
   exTwoGestures: '2 iharat',
@@ -267,11 +279,21 @@ const EX_UI_DR_LATIN = {
   exAdultText: '👁 Text l kbir',
   exOnScreen: '📱 F chacha',
   exInReal: '🧍 F l7a9i9a',
-  sessionEnd: 'Sali lyoum',
-  sessionDoneNote: '{n} essais m3a b3adna',
+  sessionEnd: 'Salina lyoum',
+  sessionDoneNote: '{n} mo7awalat m3a b3dna',
   sessionEncore: 'Zid merra',
-  sessionFini: 'Sali',
-  sessionRemaining: 'Baqi {n} essais w n7ebso',
+  sessionFini: 'Salina',
+  sessionRemaining: 'Ba9i {n} mo7awalat w nweqfo',
+  // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
+  lotSSwitchFadeHelp: 'L3awn li kaytlf',
+  lotSSwitchErrorBlock: 'Men ba3d ghelta',
+  lotSSwitchSoloPraise: 'Bravo kbir ghir l najah bo7do',
+  lotSSwitchGates: 'Biban n-najah',
+  lotSSwitchReviews: 'Moraja3at',
+  lotSSwitchProbes: 'Ikhtibarat sri3a',
+  lotSEqualPraise: 'Bravo kif kif l kol l mo7awalat',
+  lotSEqualPraiseWhy: 'Ba3d l wlad kay7ess bih l far9 bin najah bo7do w najah b l3awn. M3a had l option, kol mo7awala katakhod nafs l bravo. N-najma katb9a ghir l najah bo7do.',
+  lotSJournalEmpty: 'Ma kayn 7ta taghyir msejjel daba.',
 };
 
 const EX_UI_DR_ARABE = {
@@ -281,11 +303,11 @@ const EX_UI_DR_ARABE = {
   exSlideLetter: 'جرّ كونسون على ڤواييل: كيلسقو وكيتقراو.',
   exQuantity: 'الكمية:',
   exHowMany: 'شحال؟',
-  exCloudCount: 'كبسي على السحابة لي جاية مع كل رقم كيڭولو الولد.',
+  exCloudCount: 'كبسي على السحابة لي جاية مع كل رقم كيڭولو {name}.',
   exShowName: 'وري لي سميتك',
   exYesName: 'إيه، هادا سميتك!',
   exCopyModel: 'كتب تحت الموديل',
-  exPointLetters: 'الولد كيشير على كل حرف وكيڭولو.',
+  exPointLetters: '{name} كيشير على كل حرف وكيڭولو.',
   exFindSame: 'لقى لي كيف كيف',
   exCopyCubes: 'دير كيف كيف بالكعبات الحقيقيين على الطابلة.',
   exWhatGoesWith: 'شنو كيمشي مع هادا؟',
@@ -295,7 +317,7 @@ const EX_UI_DR_ARABE = {
   exRightOrder: 'بالترتيب المقاد!',
   exTryTogether: 'نعاودو مع بعضنا.',
   exNextTry: '➜ المحاولة الجاية',
-  exMirrorNote: 'المرايا كتوري الولد راسو. ما كيتسجل والو.',
+  exMirrorNote: 'المرايا كتوري {name} راسو. ما كيتسجل والو.',
   exShowSequence: '▶ وري التسلسل',
   exThreeGestures: '3 إشارات',
   exTwoGestures: '2 إشارات',
@@ -308,11 +330,21 @@ const EX_UI_DR_ARABE = {
   exAdultText: '👁 النص للكبير',
   exOnScreen: '📱 ف الشاشة',
   exInReal: '🧍 ف الحقيقة',
-  sessionEnd: 'خلصنا لليوم',
+  sessionEnd: 'سالينا ليوم',
   sessionDoneNote: '{n} محاولات مع بعضنا',
   sessionEncore: 'زيد مرة',
-  sessionFini: 'كملت',
-  sessionRemaining: 'باقي {n} محاولات ونحبسو',
+  sessionFini: 'سالينا',
+  sessionRemaining: 'باقي {n} محاولات ونوقفو',
+  // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
+  lotSSwitchFadeHelp: 'المساعدة لي كتخف',
+  lotSSwitchErrorBlock: 'من بعد الغلط',
+  lotSSwitchSoloPraise: 'برافو كبير غير للنجاح بوحدو',
+  lotSSwitchGates: 'بيبان النجاح',
+  lotSSwitchReviews: 'مراجعات',
+  lotSSwitchProbes: 'اختبارات سريعة',
+  lotSEqualPraise: 'برافو كيف كيف لكل المحاولات',
+  lotSEqualPraiseWhy: 'بعض الولاد كيحس بالفرق بين النجاح بوحدو والنجاح بالمساعدة. مع هاد الاختيار، كل محاولة كتاخد نفس البرافو. النجمة كتبقى غير للنجاح بوحدو.',
+  lotSJournalEmpty: 'ما كاين حتى تغيير مسجل دابا.',
 };
 
 const EX_UI_AR = {
@@ -354,6 +386,16 @@ const EX_UI_AR = {
   sessionEncore: 'مرة أخرى',
   sessionFini: 'انتهى',
   sessionRemaining: 'بقيت {n} محاولات ثم نتوقف',
+  // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
+  lotSSwitchFadeHelp: 'مساعدة تتلاشى',
+  lotSSwitchErrorBlock: 'بعد الخطأ',
+  lotSSwitchSoloPraise: 'تشجيع كبير للنجاح منفرداً فقط',
+  lotSSwitchGates: 'بوابات النجاح',
+  lotSSwitchReviews: 'المراجعات',
+  lotSSwitchProbes: 'اختبارات سريعة',
+  lotSEqualPraise: 'تشجيع متساوٍ لكل المحاولات',
+  lotSEqualPraiseWhy: 'بعض الأطفال يشعرون بالفرق بين النجاح منفرداً والنجاح بمساعدة. مع هذا الخيار، كل محاولة تأخذ نفس التشجيع. النجمة تبقى للنجاح منفرداً فقط.',
+  lotSJournalEmpty: 'لا يوجد أي تغيير مسجل الآن.',
 };
 
 // Le pluriel darija et arabe ne prennent pas de « s » latin : les appelants passent s = '' pour elles.
@@ -408,6 +450,19 @@ let activeLang = 'fr';
 export const setActiveLang = (code) => { activeLang = code || 'fr'; };
 export const getActiveLang = () => activeLang;
 
+// L S-11 : consignes qui désignaient l'enfant par un mot générique utilisent maintenant le prénom actif.
+const NAME_KEYS = new Set(['exCloudCount', 'exPointLetters', 'exMirrorNote']);
+
+// Prénom de l'enfant pour l'affichage, ou mot neutre si le profil n'a pas de prénom.
+export function childDisplayName(lang = 'fr') {
+  let name = '';
+  try { name = String((profile && profile.name) || '').trim(); } catch { name = ''; }
+  if (name) return name;
+  if (lang === 'ar') return 'الطفل';
+  if (lang === 'dr') return getDarijaScript() === 'latin' ? 'ttfl' : 'الطفل';
+  return 'l’enfant';
+}
+
 export function tx(key, lang, vars) {
   const t = tablesFor(lang);
   // v10.74 (lot design D) : consignes d'exercice ajoutées localement, dans l'écriture darija choisie.
@@ -415,7 +470,21 @@ export function tx(key, lang, vars) {
     ? (getDarijaScript() === 'latin' ? EX_UI_DR_LATIN : EX_UI_DR_ARABE)
     : (lang === 'ar' ? EX_UI_AR : null);
   const raw = (extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key;
-  return vars ? raw.replace(/\{(\w+)\}/g, (match, name) => (vars[name] === undefined ? match : String(vars[name]))) : raw;
+  const useVars = vars ? { ...vars } : {};
+  if (NAME_KEYS.has(key) && useVars.name === undefined) useVars.name = childDisplayName(lang);
+  return Object.keys(useVars).length
+    ? raw.replace(/\{(\w+)\}/g, (match, name) => (useVars[name] === undefined ? match : String(useVars[name])))
+    : raw;
+}
+
+// L S-13 : indique si une clé a une vraie traduction pour cette langue (sinon tx() retombe sur le français).
+export function hasTxTranslation(key, lang) {
+  if (!lang || lang === 'fr') return true;
+  const t = tablesFor(lang);
+  const extra = lang === 'dr'
+    ? (getDarijaScript() === 'latin' ? EX_UI_DR_LATIN : EX_UI_DR_ARABE)
+    : (lang === 'ar' ? EX_UI_AR : null);
+  return Boolean((extra && extra[key]) || (t && t.ui && t.ui[key]));
 }
 
 export function sectionLabel(section, lang) {

@@ -27,8 +27,8 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
 import { pickCloseDistractors, modelMemory, confusableLetters, letterCasing, applyCase } from './lot-q.js';
 import { letterPoolForLevel, g1ModelDelayMs } from './lot-r-exercices.js';
-import { getTrialState } from './choice-trial.js';
-import { exTx } from './ex-i18n.js';
+import { getTrialState, pickTarget } from './choice-trial.js';
+import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
 
 const params = (goalId) => {
@@ -74,6 +74,26 @@ function chainCleanup(boardEl, memory) {
   const prev = boardEl.cleanup;
   boardEl.cleanup = () => { if (typeof prev === 'function') prev(); memory.cleanup(); };
 }
+// Lot S (L S-06) : lit la cible décidée par le moteur (pickTarget) puis retombe sur l'ancien
+// tirage si le moteur ne répond rien (pool vide ou erreur). Jamais de cible « _ ».
+function engineTarget(goalId, ids, rand, fallback) {
+  try {
+    const res = pickTarget(goalId, ids, rand);
+    const raw = res && typeof res === 'object' ? res.targetId : res;
+    const id = raw !== null && raw !== undefined ? String(raw).trim() : '';
+    const kind = res && typeof res === 'object' && res.kind ? String(res.kind) : 'target';
+    if (id && id !== '_' && ids.includes(id)) return { id, kind, picked: true };
+  } catch (e) {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_cible_moteur_illisible', { module: 'modules/ex-online.js', sev: 'warn' });
+  }
+  const fb = typeof fallback === 'function' ? fallback() : fallback;
+  const fid = fb !== null && fb !== undefined ? String(fb).trim() : '';
+  return { id: fid && fid !== '_' ? fid : null, kind: 'target', picked: false };
+}
+// Lot S (L S-13) : consignes et félicitations traduites, avec l'étape et un tour déterministe.
+const turnFor = (goalId) => { try { return Math.max(0, Math.round(Number(getTrialState(goalId).trialCount) || 0)); } catch (e) { return 0; } };
+const askTx = (goalId, fr, p) => exInstruction(fr, getActiveLang(), { stage: (p && p.stage) || 1, turn: turnFor(goalId) });
+const praiseTx = (goalId, fr, p) => exPraise(fr, getActiveLang(), { stage: (p && p.stage) || 1, turn: turnFor(goalId) });
 
 // ---------- B.1 : même objet, deux représentations différentes selon l'étape (L Q-01, Q-02, Q-10) ----------
 function b1() {
@@ -82,27 +102,38 @@ function b1() {
     const stageN = p.stage;
     const rand = nextTrialRandom('B.1');
     const items = pool('B.1');
-    const target = rPick(rand, items);
+    // L S-06 : le moteur choisit la cible (rotation, échauffement, transfert, sonde, révision).
+    const picked = engineTarget('B.1', items.map((c) => c.id), rand, () => rPick(rand, items).id);
+    const target = items.find((c) => c.id === picked.id) || rPick(rand, items);
     // Étape 1 : dessin ↔ dessin ; étape 2 : pictogramme ↔ autre pictogramme ; étape 3 et plus : photo ↔ picto.
-    const [modelStyle, answerStyle] = stageN <= 1 ? ['drawing', 'drawing']
+    const stageStyles = stageN <= 1 ? ['drawing', 'drawing']
       : (stageN === 2 ? ['picto', 'picto2'] : ['photo', 'picto']);
+    // Sonde de généralisation : une autre forme d'image (dessin, photo, picto) quand elle existe.
+    let styles = stageStyles;
+    if (picked.kind === 'probe-generalisation') {
+      const seenForms = (((getTrialState('B.1').targets || {})[target.id]) || {}).forms || [];
+      const options = [['drawing', 'photo'], ['picto', 'drawing'], ['photo', 'picto2']];
+      styles = options.find((o) => !seenForms.includes(o[1])) || rPick(rand, options);
+    }
+    const [modelStyle, answerStyle] = styles;
     const answerVariant = stageN <= 1 ? rInt(rand, 1, 5) : 0;
     const others = pickCloseDistractors(items, { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: (c) => c.cat, stage: stageN, rand });
     prefetch([target, ...others]);
     let boardEl = null;
     const model = h('div', { class: 'big-card model-card' }, conceptVisual(target, { style: modelStyle }));
     const { element: modelEl, memory } = memoryModel(stageN, model, () => { if (boardEl && boardEl.markHelped) boardEl.markHelped(); });
-    const choice = (c, correct) => ({ correct, targetId: c.id, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant }) });
+    const choice = (c, correct) => ({ correct, targetId: c.id, word: c.fr, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant }) });
     const after = h('div', { class: 'row center' });
     const mode = stageN <= 1 ? 'dessin' : (stageN === 2 ? 'picto' : 'photo');
-    boardEl = choiceBoard({ gameId: 'B.1', targetId: target.id, choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choiceTaken, outcome) => {
+    const ask = askTx('B.1', 'Trouve le même :', p);
+    boardEl = choiceBoard({ gameId: 'B.1', targetId: target.id, targetWord: target.fr, choices: [choice(target, true), ...others.map((o) => choice(o, false))], cols: Math.min(4, others.length + 1), praise: praiseTx('B.1', 'Bravo !', p), onAnswer: (first, choiceTaken, outcome) => {
       if (memory) memory.cleanup();
-      rateFromOutcome('B.1', outcome, { item: target.id, meta: { mode, level: p.level, stage: stageN } });
+      rateFromOutcome('B.1', outcome, { item: target.id, meta: { mode, level: p.level, stage: stageN, form: answerStyle } });
       after.replaceChildren(nextBtn(next));
     } });
     chainCleanup(boardEl, memory);
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, exTx('Trouve le même :', getActiveLang()), btn('🔊', () => speak(exTx('Trouve le même', getActiveLang())), 'ghost tiny')),
+      h('p', { class: 'ask' }, ask, btn('🔊', () => speak(askTx('B.1', 'Trouve le même', p)), 'ghost tiny')),
       modelEl,
       boardEl,
       after);
@@ -204,12 +235,14 @@ function pairsGame(goalId, spoken) {
     const stageN = p.stage;
     const rand = nextTrialRandom(goalId);
     const reachable = PAIRS.slice(0, Math.max(12, Math.round(PAIRS.length * p.catalogShare)));
-    const pair = rPick(rand, reachable);
+    // L S-06 : le moteur choisit la paire-cible ; repli sur l'ancien tirage si sa réponse est vide.
+    const pickedPair = engineTarget(goalId, reachable.map((x) => x.id), rand, () => rPick(rand, reachable).id);
+    const pair = reachable.find((x) => x.id === pickedPair.id) || rPick(rand, reachable);
     const seenB = new Set([pair.b.fr]);
     const poolPairs = PAIRS.filter((x) => { if (seenB.has(x.b.fr)) return false; seenB.add(x.b.fr); return true; });
     const others = pickCloseDistractors(poolPairs, { count: wantChoices(p) - 1, correct: pair, key: (x) => x.id, family: (x) => x.fam, stage: stageN, rand });
     const visual = (x) => () => conceptVisual(asConcept(x), { style: 'picto' });
-    const ask = exTx(spoken ? `Montre-moi ce qui va avec : ${pair.a.fr}` : 'Qu’est-ce qui va avec ?', getActiveLang());
+    const ask = askTx(goalId, spoken ? `Montre-moi ce qui va avec : ${pair.a.fr}` : 'Qu’est-ce qui va avec ?', p);
     // C.4 étape 4 et plus : consigne seulement entendue, aucun texte ni image de départ (L Q-13).
     const askMasked = spoken && stageN >= 4;
     if (spoken) setTimeout(() => speak(ask), 300);
@@ -227,8 +260,8 @@ function pairsGame(goalId, spoken) {
       modelBlock = h('div', { class: 'big-card model-card' }, conceptVisual(asConcept(pair.a), { style: 'best' }), h('span', { class: 'label' }, pair.a.fr));
     }
     // C.4 à partir de l'étape 4 : aucune image de départ, l'enfant entend seulement le mot (L Q-13).
-    boardEl = choiceBoard({ gameId: goalId, targetId: pair.id, choices: [{ correct: true, targetId: pair.id, label: pair.b.fr, render: visual(pair.b) }, ...others.map((o) => ({ correct: false, targetId: o.id, label: o.b.fr, render: visual(o.b) }))],
-      cols: Math.min(4, others.length + 1), praise: pair.b.fr, onAnswer: (first, choice, outcome) => {
+    boardEl = choiceBoard({ gameId: goalId, targetId: pair.id, targetWord: pair.b.fr, choices: [{ correct: true, targetId: pair.id, label: pair.b.fr, render: visual(pair.b) }, ...others.map((o) => ({ correct: false, targetId: o.id, label: o.b.fr, render: visual(o.b) }))],
+      cols: Math.min(4, others.length + 1), praise: praiseTx(goalId, 'Bravo !', p), onAnswer: (first, choice, outcome) => {
         if (memory) memory.cleanup();
         rateFromOutcome(goalId, outcome, { item: pair.id, meta: { level: p.level, stage: stageN } });
         after.replaceChildren(nextBtn(next));
@@ -286,14 +319,14 @@ function sortGame(goalId, groups) {
     prefetch(chosen.flatMap((g) => g.items));
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, exTx('Range chaque image dans la bonne boîte.', getActiveLang())),
+      h('p', { class: 'ask' }, askTx(goalId, 'Range chaque image dans la bonne boîte.', p)),
       sorter({
         bins: chosen.map((g) => ({ id: g.id, emoji: g.items[0].emoji, fr: g.label })), items,
         onPlace: (correct, item) => {
           if (!correct) { tries.set(item.fr, true); return; }
           rateFromOutcome(goalId, outcomeFromErrors(tries.get(item.fr) ? 1 : 0), { item: item.bin, meta: { object: item.fr, level: p.level, stage: stageN, game: 'tri' } });
         },
-        onDone: () => { speak(exTx('Bravo, tout est rangé !', getActiveLang())); after.replaceChildren(praise(exTx('Tout est rangé !', getActiveLang())), autoNext(next, { delay: 2500 })); },
+        onDone: () => { speak(praiseTx(goalId, 'Bravo, tout est rangé !', p)); after.replaceChildren(praise(praiseTx(goalId, 'Tout est rangé !', p)), autoNext(next, { delay: 2500 })); },
       }),
       after);
   });
@@ -317,41 +350,41 @@ function c2() {
       : (stageN === 5 ? ['catColor']
         : (stageN === 4 ? ['cat', 'fn', 'color', 'notEat'] : (stageN === 3 ? ['cat', 'fn', 'color'] : ['cat', 'fn'])));
     let target; let test; let ask; let kind = 'cat';
-    for (let i = 0; i < 20 && !test; i += 1) {
-      const t = rPick(rand, items);
-      const k = rPick(rand, kinds);
-      if (k === 'cat') { target = t; test = (c) => c.cat === t.cat; ask = `Montre-moi ${t.catLabel}`; kind = k; }
-      if (k === 'fn' && FN_LABEL[t.fn]) { target = t; test = (c) => c.fn === t.fn; ask = `Montre-moi ce qui ${FN_LABEL[t.fn]}`; kind = k; }
-      if (k === 'color' && t.color) { target = t; test = (c) => c.color === t.color; ask = `Montre-moi quelque chose de couleur ${t.color}`; kind = k; }
-      if (k === 'catColor' && t.color) { target = t; test = (c) => c.cat === t.cat && c.color === t.color; ask = `Montre-moi ${t.catLabel} de couleur ${t.color}`; kind = k; }
-      if (k === 'place' && t.place) { target = t; test = (c) => c.place === t.place; ask = `Montre-moi ce qu'on trouve ${PLACE_PHRASE[t.place] || `dans ${t.place}`}`; kind = k; }
-      if (k === 'notEat') {
+    // L S-06 : le moteur choisit la cible ; on choisit ensuite une question applicable à cette cible.
+    const pickedC2 = engineTarget('C.2', items.map((c) => c.id), rand, () => rPick(rand, items).id);
+    target = items.find((c) => c.id === pickedC2.id) || rPick(rand, items);
+    for (const k of rShuffle(rand, kinds)) {
+      if (test) break;
+      if (k === 'cat') { test = (c) => c.cat === target.cat; ask = `Montre-moi ${target.catLabel}`; kind = k; }
+      if (k === 'fn' && FN_LABEL[target.fn]) { test = (c) => c.fn === target.fn; ask = `Montre-moi ce qui ${FN_LABEL[target.fn]}`; kind = k; }
+      if (k === 'color' && target.color) { test = (c) => target.color && c.color === target.color; ask = `Montre-moi quelque chose de couleur ${target.color}`; kind = k; }
+      if (k === 'catColor' && target.color) { test = (c) => c.cat === target.cat && c.color === target.color; ask = `Montre-moi ${target.catLabel} de couleur ${target.color}`; kind = k; }
+      if (k === 'place' && target.place) { test = (c) => c.place === target.place; ask = `Montre-moi ce qu'on trouve ${PLACE_PHRASE[target.place] || `dans ${target.place}`}`; kind = k; }
+      if (k === 'notEat' && !isEdible(target)) {
         const food = items.filter(isEdible);
-        const nonFood = items.filter((c) => !isEdible(c));
         // Une seule image ne se mange pas (la bonne réponse) ; tous les autres choix se mangent.
-        if (food.length >= wantChoices(p) - 1 && nonFood.length) {
-          target = rPick(rand, nonFood);
+        if (food.length >= wantChoices(p) - 1) {
           test = (c) => !isEdible(c);
           ask = 'Montre-moi ce qui ne se mange pas';
           kind = k;
         }
       }
     }
-    if (!test) { target = rPick(rand, items); test = (c) => c.cat === target.cat; ask = `Montre-moi ${target.catLabel}`; kind = 'cat'; }
+    if (!test) { test = (c) => c.cat === target.cat; ask = `Montre-moi ${target.catLabel}`; kind = 'cat'; }
     // Distracteurs proches selon l'étape (L Q-01) : même fonction pour une catégorie, même catégorie sinon.
     const wrong = items.filter((c) => !test(c));
     const closeFamily = kind === 'cat' ? (c) => c.fn || null : (c) => c.cat;
     const others = kind === 'notEat'
       ? rSample(rand, wrong, wantChoices(p) - 1)
       : pickCloseDistractors(wrong, { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: closeFamily, stage: stageN, rand });
-    ask = exTx(ask, getActiveLang());
+    ask = askTx('C.2', ask, p);
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
-      choiceBoard({ gameId: 'C.2', targetId: target.id, choices: [target, ...others].map((c) => ({ correct: c === target, targetId: c.id, render: () => conceptVisual(c, { style: 'picto' }) })),
-        cols: Math.min(4, others.length + 1), praise: target.fr, onAnswer: (first, choice, outcome) => {
-          rateFromOutcome('C.2', outcome, { item: target.id, meta: { ask, kind, level: p.level, stage: stageN } });
+      choiceBoard({ gameId: 'C.2', targetId: target.id, targetWord: target.fr, choices: [target, ...others].map((c) => ({ correct: c === target, targetId: c.id, word: c.fr, render: () => conceptVisual(c, { style: 'picto' }) })),
+        cols: Math.min(4, others.length + 1), praise: praiseTx('C.2', 'Bravo !', p), onAnswer: (first, choice, outcome) => {
+          rateFromOutcome('C.2', outcome, { item: target.id, meta: { ask, question: kind, level: p.level, stage: stageN } });
           after.replaceChildren(nextBtn(next));
         } }),
       after);
@@ -368,7 +401,7 @@ function c3() {
     const gridSize = p.gridSize;
     const objects = rSample(rand, pool('C.3', (c) => c.cat !== 'lieux' && c.cat !== 'formes'), gridSize);
     const targets = rSample(rand, objects, steps);
-    const ask = exTx(`Touche d'abord l'image « ${targets[0].fr} », ${targets.slice(1).map((t) => `puis « ${t.fr} »`).join(', ')}`, getActiveLang());
+    const ask = askTx('C.3', `Touche d'abord l'image « ${targets[0].fr} », ${targets.slice(1).map((t) => `puis « ${t.fr} »`).join(', ')}`, p);
     const order = [];
     const after = h('div', { class: 'stack' });
     setTimeout(() => speak(ask), 300);
@@ -380,8 +413,8 @@ function c3() {
       if (order.length < targets.length) return;
       const ok = targets.every((t, i) => order[i] === t.id);
       rateFromOutcome('C.3', outcomeFromErrors(ok ? 0 : 1), { item: targets.map((t) => t.id).join('>'), meta: { mode: 'ecran', steps: targets.length, level: p.level, stage: stageN } });
-      if (ok) speak(exTx('Bravo !', getActiveLang()));
-      after.replaceChildren(ok ? praise(exTx('Dans le bon ordre !', getActiveLang())) : h('p', { class: 'note' }, exTx('On réessaie ensemble.', getActiveLang())), ok ? nextBtn(next) : retryBtn(next));
+      if (ok) speak(praiseTx('C.3', 'Bravo !', p));
+      after.replaceChildren(ok ? praise(praiseTx('C.3', 'Dans le bon ordre !', p)) : h('p', { class: 'note' }, askTx('C.3', 'On réessaie ensemble.', p)), ok ? nextBtn(next) : retryBtn(next));
     } }, conceptVisual(o, { style: 'picto' }))));
     // Étape 5 et plus (L Q-16) : plus de consigne écrite ; l'enfant entend seulement la consigne.
     const askLine = h('p', { class: 'ask' }, stageN >= 5 ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny'));
@@ -478,13 +511,13 @@ function q1() {
       : rSample(rand, basePool.filter((l) => l !== letter), count);
     if (!others.length && basePool.length > 1) others.push(...rSample(rand, basePool.filter((l) => l !== letter), 1));
     // La consigne suit la casse du modèle affiché (L Q-18).
-    const ask = exTx(concept ? `Par quelle lettre commence « ${concept.fr} » ?` : `Montre le ${applyCase(letter, casing.model)}`, getActiveLang());
+    const ask = askTx('Q.1', concept ? `Par quelle lettre commence « ${concept.fr} » ?` : `Montre le ${applyCase(letter, casing.model)}`, p);
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
       concept ? h('div', { class: 'big-card' }, conceptVisual(concept, { style: 'best' })) : null,
-      h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', targetId: letter, choices: [letter, ...others].map((l) => ({ emoji: applyCase(l, casing.answer), correct: l === letter, targetId: l })), cols: Math.min(4, others.length + 1), onAnswer: (first, choice, outcome) => {
+      h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', targetId: letter, targetWord: applyCase(letter, casing.answer), choices: [letter, ...others].map((l) => ({ emoji: applyCase(l, casing.answer), correct: l === letter, targetId: l })), cols: Math.min(4, others.length + 1), praise: praiseTx('Q.1', 'Bravo !', p), onAnswer: (first, choice, outcome) => {
         rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: concept ? 'initiale' : 'receptif', level: p.level, stage: stageN, modelCase: casing.model, answerCase: casing.answer } });
         after.replaceChildren(nextBtn(next));
       } })),
@@ -508,9 +541,9 @@ function r1() {
       : [];
     const other = otherPool.length ? rPick(rand, otherPool) : null;
     // Étape 4 et plus : on ne compte qu'une seule sorte d'objet (L Q-19).
-    const ask = exTx(withOthers && other
+    const ask = askTx('R.1', withOthers && other
       ? `Compte seulement les ${frPlural(thing.fr).toLowerCase()}`
-      : `Compte les ${frPlural(thing.fr).toLowerCase()}`, getActiveLang());
+      : `Compte les ${frPlural(thing.fr).toLowerCase()}`, p);
     let counted = 0;
     const after = h('div', { class: 'stack' });
     const makeToken = (isOther) => {
@@ -554,21 +587,27 @@ function r2() {
     let total; let ask; let visual; let remove = 0;
     // Objets restants barrés en gris (classes neutres, jamais de rouge).
     const group = (k, gone = 0) => h('div', { class: 'object-group' }, Array.from({ length: k }, (_, i) => (i < gone ? h('span', { class: 'count-gone count-crossed' }, thing.emoji) : h('span', {}, thing.emoji))));
+    // L S-06 : le moteur choisit le nombre-cible (la quantité) ; repli sur l'ancien tirage sinon.
+    const totalsPool = [];
+    const minTotal = remain ? 1 : (addition ? 2 : 1);
+    const maxTotal = remain ? Math.max(1, max - 1) : (addition ? Math.max(2, max) : Math.max(1, max));
+    for (let x = minTotal; x <= maxTotal; x += 1) totalsPool.push(String(x));
+    const fallbackTotal = remain ? String(rInt(rand, 1, maxTotal)) : (addition ? String(rInt(rand, 2, Math.max(2, maxTotal))) : String(rInt(rand, 1, maxTotal)));
+    const pickedTotal = engineTarget('R.2', totalsPool, rand, () => fallbackTotal);
+    total = Number(pickedTotal.id);
+    if (!Number.isFinite(total) || total < minTotal || total > maxTotal) total = Number(fallbackTotal);
     if (remain) {
-      const start = rInt(rand, 2, Math.max(2, max));
-      remove = rInt(rand, 1, start - 1);
-      total = start - remove;
-      ask = exTx('Il en reste combien ?', getActiveLang());
+      const start = rInt(rand, total + 1, Math.max(total + 1, max));
+      remove = start - total;
+      ask = askTx('R.2', 'Il en reste combien ?', p);
       visual = group(start, remove);
     } else if (addition) {
-      const a = rInt(rand, 1, Math.max(1, Math.floor(max / 2)));
-      const b = rInt(rand, 1, Math.max(1, max - a));
-      total = a + b;
-      ask = exTx('Combien en tout ?', getActiveLang());
+      const a = rInt(rand, 1, Math.max(1, Math.min(Math.floor(max / 2), total - 1)));
+      const b = total - a;
+      ask = askTx('R.2', 'Combien en tout ?', p);
       visual = h('div', { class: 'addition' }, group(a), h('span', { class: 'op' }, '+'), group(b));
     } else {
-      total = rInt(rand, 1, max);
-      ask = exTx('Combien ?', getActiveLang());
+      ask = askTx('R.2', 'Combien ?', p);
       visual = group(total);
     }
     // R.2 : 5 nombres proches au plus (total - 2, - 1, + 1, + 2, + 3), donc 6 images au plus.
@@ -578,7 +617,7 @@ function r2() {
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask),
       visual,
-      h('div', { class: 'letters' }, choiceBoard({ gameId: 'R.2', targetId: String(total), choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total, targetId: String(x) })), cols: Math.min(4, others.length + 1), praise: String(total), onAnswer: (first, choice, outcome) => {
+      h('div', { class: 'letters' }, choiceBoard({ gameId: 'R.2', targetId: String(total), targetWord: String(total), choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total, targetId: String(x), word: String(x) })), cols: Math.min(4, others.length + 1), praise: praiseTx('R.2', 'Bravo !', p), onAnswer: (first, choice, outcome) => {
         rateFromOutcome('R.2', outcome, { item: String(total), meta: { addition, remain, remove, level: p.level, stage: stageN } });
         after.replaceChildren(nextBtn(next));
       } })),
