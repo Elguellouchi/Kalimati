@@ -20,7 +20,7 @@ import {
   previousStageStart, nextStageStart, followsLevel, normalizeLevelState, applyLevelTrial, jumpLevelState,
   stageOf, defaultLevelState,
 } from './level-engine.js';
-import { levelGate, stageGate, stepDown } from './trial-engine.js';
+import { levelGate, stageGate, stepDown, countDistinctTargets } from './trial-engine.js';
 
 export {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, JUMPS, clampLevel, stageOf, levelParams,
@@ -119,7 +119,8 @@ function applyOne(goalId, trial, { corrected = false } = {}) {
     if (afterStage > beforeStage) {
       const byDay = {};
       list.forEach((t) => { if (t && t.day) (byDay[t.day] = byDay[t.day] || []).push(t); });
-      const targetsInGame = new Set(list.map((t) => (t.item !== null && t.item !== undefined ? String(t.item) : '_'))).size;
+      // R-bis défaut 3 : cibles réelles vues sur 30 jours (meta.target), au moins 1.
+      const targetsInGame = countDistinctTargets(list, { days: 30, day: trial.day || null });
       if (!stageGate(byDay, { targetsInGame }).canChangeStage) {
         state = { ...state, currentLevel: current.currentLevel, starsInLevel: TRIALS_PER_LEVEL, fastStreak: 0, safety: null };
         event = 'hold-stage';

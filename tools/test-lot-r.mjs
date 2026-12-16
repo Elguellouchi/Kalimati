@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   defaultTrialState, normalizeTrialState, nextTarget, balancedPosition, notePosition,
   helpDelayFor, isNewTarget, applyTrial, levelGate, stageGate, stepDown, reviewDue, probeDue,
-  errorlessOpacity, adjustErrorless, MAX_TARGETS,
+  errorlessOpacity, adjustErrorless, trialTargetId, countDistinctTargets, MAX_TARGETS,
 } from '../modules/trial-engine.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -431,6 +431,42 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   assert.match(widgets, /if \(!errless \|\| errless\.protected === false\) erred = true;/);
   assert.match(read('modules/choice-trial.js'), /export function markBoardHelped\(goalId, how = null\)/);
   ok('sans erreur : pièges 35/65 % = avec aide sans étoile ; 100 % = règle normale');
+}
+
+// 23. R-bis défaut 3 : porte d'étape sur meta.target, cibles vues sur 30 jours, premier essai du jour par cible.
+{
+  const dayMeta = (day, n = 10, failFirst = true) => Array.from({ length: n }, (_, i) => ({
+    day, ts: i + 1, goalId: 'B.1', item: null,
+    result: failFirst && i === 0 ? 'minus' : 'plus',
+    meta: { target: `c${i}` },
+  }));
+  const onePerDay = (day) => [{ day, ts: 1, goalId: 'B.1', item: null, result: 'plus', meta: { target: 'c0' } }];
+  assert.equal(stageGate({ '2026-12-14': onePerDay('2026-12-14'), '2026-12-15': onePerDay('2026-12-15') }, { targetsInGame: 8 }).canChangeStage, false, 'une seule cible sur 2 jours : refusé');
+  const twoGood = { '2026-12-14': dayMeta('2026-12-14'), '2026-12-15': dayMeta('2026-12-15') };
+  assert.equal(stageGate(twoGood, { targetsInGame: 8 }).canChangeStage, true, '10 cibles à 90 % sur 2 jours : permis');
+  // meta.target prime sur item (sinon tous les essais automatiques finissaient sous une seule clé).
+  const sameItem = (day) => dayMeta(day).map((t) => ({ ...t, item: 'meme-item' }));
+  assert.equal(stageGate({ '2026-12-14': sameItem('2026-12-14'), '2026-12-15': sameItem('2026-12-15') }, { targetsInGame: 8 }).canChangeStage, true, 'groupement par meta.target');
+  assert.equal(trialTargetId({ item: 'x', meta: { target: 'y' } }), 'y');
+  assert.equal(trialTargetId({ item: 'x', meta: { target: '_' } }), 'x');
+  const recent = [
+    ...Array.from({ length: 8 }, (_, i) => ({ day: '2026-12-14', result: 'plus', item: null, meta: { target: `t${i}` } })),
+    { day: '2026-11-01', result: 'plus', item: null, meta: { target: 'vieux' } },
+  ];
+  assert.equal(countDistinctTargets(recent, { days: 30, day: '2026-12-14' }), 8, 'cibles des 30 derniers jours seulement');
+  assert.equal(countDistinctTargets([], { days: 30, day: '2026-12-14' }), 1, 'au moins 1');
+  assert.match(read('modules/levels.js'), /countDistinctTargets\(list, \{ days: 30, day: trial\.day \|\| null \}\)/);
+  const ct = await import(pathToFileURL(path.join(ROOT, 'modules/choice-trial.js')).href);
+  ct.resetChoiceTrialCache();
+  ct.setTrialState('R-FOD', {});
+  assert.equal(ct.sessionMeta('R-FOD', '2026-12-16', 'a').firstOfDay, true, 'premier essai du jour pour a');
+  ct.observeRecordedTrial({ goalId: 'R-FOD', result: 'plus', day: '2026-12-16', meta: { target: 'a' } });
+  assert.equal(ct.sessionMeta('R-FOD', '2026-12-16', 'a').firstOfDay, false, 'deuxième essai du jour pour a');
+  assert.equal(ct.sessionMeta('R-FOD', '2026-12-16', 'b').firstOfDay, true, 'premier essai du jour pour b');
+  assert.equal(ct.sessionMeta('R-FOD', '2026-12-17', 'a').firstOfDay, true, 'nouveau jour pour a');
+  assert.match(read('modules/aba.js'), /sessionMeta\(goalId, day, target\)/);
+  ct.resetChoiceTrialCache();
+  ok('porte d’étape : meta.target, 30 jours, premier essai du jour par cible');
 }
 
 console.log('test-lot-r : OK');

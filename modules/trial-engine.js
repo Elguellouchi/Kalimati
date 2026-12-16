@@ -3,7 +3,7 @@
 // Exigences : L R-03, R-04, R-05, R-06, R-07, R-09, R-10, R-11, R-12, R-15, R-16, R-17, R-18, R-19, R-20, R-29, R-30, R-32.
 // API exportée : defaultTrialState, normalizeTrialState, nextTarget, balancedPosition, notePosition,
 //   helpDelayFor, isNewTarget, applyTrial, levelGate, stageGate, stepDown, reviewDue, probeDue,
-//   errorlessOpacity, adjustErrorless, MAX_TARGETS.
+//   errorlessOpacity, adjustErrorless, trialTargetId, countDistinctTargets, MAX_TARGETS.
 // État partagé : aucun. Journal erreurs : aucun.
 
 export const MAX_TARGETS = 200;
@@ -367,6 +367,35 @@ export function levelGate(recentTrials) {
   return { canFinishLevel: total >= 10 && accuracy >= 0.8, accuracy, alone, total };
 }
 
+// Cible d'un essai enregistré : meta.target d'abord (R-bis défaut 1), puis item en secours ; jamais « _ ».
+export function trialTargetId(trial) {
+  if (!trial || typeof trial !== 'object') return '';
+  const meta = trial.meta && typeof trial.meta === 'object' ? trial.meta : null;
+  return targetKey(meta && meta.target !== undefined ? meta.target : null) || targetKey(trial.item);
+}
+
+// Nombre de cibles différentes vues dans les derniers jours (30 par défaut), au moins 1.
+export function countDistinctTargets(trials, { days = 30, day = null } = {}) {
+  const list = Array.isArray(trials) ? trials : [];
+  let ref = day ? String(day) : null;
+  if (!ref) {
+    list.forEach((t) => {
+      if (t && t.day && (!ref || String(t.day) > ref)) ref = String(t.day);
+    });
+  }
+  const seen = new Set();
+  list.forEach((t) => {
+    if (!t) return;
+    if (ref && t.day) {
+      const diff = daysBetween(String(t.day), ref);
+      if (!Number.isFinite(diff) || diff < 0 || diff > Number(days)) return;
+    }
+    const id = trialTargetId(t);
+    if (id) seen.add(id);
+  });
+  return Math.max(1, seen.size);
+}
+
 // Porte de palier (LR-16) : ≥ 90 % de réussites seules sur le premier essai du jour par cible,
 // sur 2 jours différents, avec au moins min(5, cibles du jeu) cibles vues.
 export function stageGate(trialsByDay, { targetsInGame = 5 } = {}) {
@@ -385,7 +414,7 @@ export function stageGate(trialsByDay, { targetsInGame = 5 } = {}) {
     const list = scored(byDay[day]).sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const first = new Map();
     list.forEach((t) => {
-      const id = t.item !== null && t.item !== undefined ? String(t.item) : String(t.goalId || '');
+      const id = trialTargetId(t) || String(t.goalId || '');
       if (!first.has(id)) first.set(id, t);
     });
     const total = first.size;

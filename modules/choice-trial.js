@@ -249,11 +249,17 @@ export function previewCelebration(goalId, trial) {
   return res.celebration;
 }
 
-// Numéro de séance du jour et premier essai du jour (LR-01, LR-21).
-export function sessionMeta(goalId, day) {
+// Numéro de séance du jour et premier essai du jour pour cette cible (LR-01, LR-21).
+export function sessionMeta(goalId, day, targetId = null) {
   const state = getTrialState(goalId);
   const same = state.session && state.session.day === day;
-  return { session: same ? state.session.n + 1 : 1, firstOfDay: !same || state.session.n === 0 };
+  const session = same ? state.session.n + 1 : 1;
+  const key = cleanTargetId(targetId);
+  if (key) {
+    const t = state.targets[key];
+    return { session, firstOfDay: !t || t.lastSeenDay !== day };
+  }
+  return { session, firstOfDay: !same || state.session.n === 0 };
 }
 
 // Enregistre l'essai dans l'état de la cible et calcule la célébration (LR-09, R-11).

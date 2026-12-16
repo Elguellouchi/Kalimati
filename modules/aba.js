@@ -99,7 +99,7 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
   const bm = consumeBoardMeta(goalId) || {};
   const target = cleanTargetId(meta.target) || cleanTargetId(bm.targetId)
     || cleanTargetId(typeof item === 'string' || typeof item === 'number' ? item : null);
-  const sm = sessionMeta(goalId, day);
+  const sm = sessionMeta(goalId, day, target);
   const hd = isHardDay();
   const mergedMeta = {
     ...meta,
