@@ -6,6 +6,59 @@
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (lecture/écriture du réglage seulement).
 // Tests : tools/test-lot-r.mjs (partie pure) et e2e Lot R.
 
+// ---------- Commentaires utiles conservés depuis modules/widgets.js (R-bis défaut 5) ----------
+// widgets.js doit rester sous 800 lignes ; ces repères de comportement vivent ici, dans le module
+// qui branche les plateaux, les aides, les positions et les célébrations.
+// ---------- Pépite 3 : Mode calme ----------
+// Lot L (L5.2) : la classe calm-screen porte le voile doux, l'arrêt des animations
+// et le masquage des suggestions. calm-mode reste pour les règles existantes.
+// ---------- Pépite 1 : Délai d'aide avant l'erreur & estompage progressif ----------
+// Calcule le délai d'aide en millisecondes (0 si « pas d'aide »).
+// Estompage progressif : chaque paire de réussites autonomes récentes ajoute +1 s (jusqu'à +4 s).
+// ---------- Pépite 2 : Cartes jouables non masquées ----------
+// ---------- Pépite 27 : Adaptation 2..8 choix sur les 8 derniers essais, guidée par le niveau (Lot P) ----------
+// Branche le fournisseur de contexte niveau (appelé avec l'id du jeu en texte). Sans fournisseur, rien ne change.
+// Contexte niveau d'un jeu : { level, choices } borné 2..8, ou null si le jeu ne suit pas le niveau.
+// Enveloppe locale : sans « fixedChoices » fourni, on lit le réglage courant du parent.
+// Crée ou met à jour la stat du jeu. Au changement de niveau, le nombre de choix repart du niveau
+// et la fenêtre des 8 essais repart à zéro ; l'historique des scores et la série d'aide sont gardés.
+// Cas limite obligatoire : si toutes les cartes sont masquées, repli sur la bonne carte ou une carte de secours (jamais d'écran vide).
+// ---------- Pépite 28 : Démonstration muette de 2,5 s au 1er lancement + prefers-reduced-motion ----------
+// Grande carte : vraie photo si le parent en a mis une, sinon illustration, sinon emoji.
+// Choix avec apprentissage sans erreur : position mélangée, et si erreur les distracteurs s'estompent
+// (pièges à 35 %, 65 %, puis 100 % ; R-bis défaut 2). onAnswer(firstTry, choice, outcome) est appelé
+// une fois la bonne réponse touchée.
+// v10.9 (lot A) : aide douce AVANT l'erreur (3/5/8 s), démo muette 2,5 s au 1er lancement d'un jeu,
+// cartes masquées exclues, nombre de choix adapté (2 à 8) sur les 8 derniers essais.
+// Lot P (v10.86) : le nombre d'images suit le niveau (L P-02), borné à ±1 par la règle des 8 essais.
+// assessment : true pour les cotations d'adulte (atelier ortho) : ni aide automatique, ni démo, ni adaptation.
+// Point de départ = le nombre d'images du niveau quand le jeu le suit, sinon le nombre proposé (2 à 8).
+// Lot Q (L Q-21) : un jeu peut imposer son nombre exact de choix (T.1 : 2, 2, 3, 4, 5, 5 distracteurs).
+// v10.74 (lot design D) : sur un téléphone étroit, jamais plus de deux choix par ligne.
+// Les réponses tiennent ainsi en colonnes de deux avec des cibles de 96 px.
+// Lot L (L2-d) : l'image touchée reçoit un rond vert coché, les autres s'estompent.
+// v9.9 : une étoile seulement pour la réussite du premier coup, SANS aide (v10.9).
+// v10.70 (lot design A) : jamais de secousse ni de son négatif.
+// Seul un halo fixe indique la bonne réponse ; le choix faux s'estompe.
+// Lot Q (L Q-03) : main plus tardive aux étapes 4 et 5, jamais automatique à l'étape 6.
+// Un délai de base nul (« Pas d'aide ») reste nul.
+// Bouton « ? » (visible en mode parent seulement) pour rejouer la démo muette.
+// Lot N2 : plateau de choix = portée du défilement pour contacteurs.
+// Lot Q (L Q-02) : un modèle revu avec « 👀 Revoir » compte comme une aide.
+// Étape 6 (maîtrise) : aucune main automatique, même à la première ouverture du jeu.
+// Séquence d'étapes (analyse de tâche) cochées une à une par l'enfant. fade : masque les images (estompage).
+// Une étape peut porter un 3e élément { vkey } : sa photo personnalisée (ex. « toilet:essuyer »).
+// Économie de jetons : l'adulte donne une étoile à chaque effort.
+// Tri vers des boîtes (glisser ou toucher l'image puis la boîte). onPlace(correct, item, bin).
+// Compteur simple (passes de ballon, initiations…).
+// Vidéo modèle filmée par le parent (gestes, verbes), avec ralenti 0,5x. Sinon l'emoji.
+// Onglets simples : modes = [[libellé, () => élément], ...]
+// v10.43 : après une bonne réponse, l'essai suivant arrive tout seul (plus de bouton « Essai suivant »).
+// Un court temps pour la félicitation, puis on continue. Rien ne se passe si l'écran a changé entre-temps.
+// v10.44 : bravo plus festif. Grand bandeau coloré, applaudissement qui rebondit une fois,
+// confettis doux qui tombent une seule fois (pas de clignotement, pas de rouge),
+// petite barre qui se remplit jusqu'à la question suivante. Mode calme / mouvement réduit : bravo fixe.
+
 import * as db from '../db.js';
 import { dayKey } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';

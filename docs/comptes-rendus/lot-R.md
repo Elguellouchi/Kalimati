@@ -7,7 +7,7 @@ Branche : `lot-r-essais-fondes-etudes`, partie de `origin/essai` e18816f (v10.87
 - Les essais notent maintenant la cible, la place de la bonne image, le temps de réponse, les erreurs, l'aide reçue, le numéro de séance et la journée difficile. Le CSV détaillé et les graphiques par objectif le montrent à l'adulte.
 - Les places des réponses sont équilibrées : la bonne image ne revient jamais trois fois de suite au même endroit, sans jamais déplacer les cartes de la grille Parler.
 - L'aide suit la cible : immédiate pour une cible nouvelle, puis 2 s, 4 s et le délai choisi par l'adulte. L'adulte choisit le type d'aide : main, moins d'images ou sans erreur (pièges à 35 %, 65 %, 100 %).
-- Après une erreur, l'enfant retouche la même cible : phrase douce avec le mot cible, sans confettis ni étoile. Deux erreurs de suite remettent la cible à l'état « nouvelle ».
+- Après une erreur : bravo doux, sans confettis ni étoile. Le nouvel essai de la même cible viendra dans un prochain lot. Deux erreurs de suite remettent la cible à l'état « nouvelle ».
 - Le grand bravo (confettis, bandeau, étoile) est réservé à la réussite seule. Avec aide ou après erreur : « Bien ! » et le mot cible, sans fête. Aux étapes 5 et 6, la fête est plus rare. Le mot cible est redit après un court silence de 300 ms. L'ami n'est gagné qu'après 3 réussites seules.
 - Un niveau se termine avec 80 % de réussites seules sur les 10 derniers essais. Un changement d'étape demande 90 % sur 2 jours différents. Si c'est trop dur, le niveau redescend doucement, jamais un jour marqué « journée difficile ».
 - Une séance fait 12 essais (réglage 8 / 12 / 20 / sans fin), annonce la fin 2 essais avant, puis propose « Encore » et « Fini ». Le bouton « Fini » est là pour s'arrêter sans que ce soit un échec.
@@ -27,7 +27,7 @@ Branche : `lot-r-essais-fondes-etudes`, partie de `origin/essai` e18816f (v10.87
 - L R-10 — Autocollant « ami » après 3 réussites seules de moteur R1 uniquement (un « plus » noté à la main par l'adulte ne compte plus).
 - L R-12 — Le mot cible est redit après le bravo avec une pause de 300 ms (minuteur annulé si le plateau se ferme). Sans synthèse vocale, rien ne casse.
 - L R-15 — Fin de niveau avec 80 % de réussites seules sur les 10 derniers essais notés, jours difficiles exclus.
-- L R-16 — Changement d'étape avec 90 % sur 2 jours différents, premiers essais du jour par cible, minimum de cibles ; sinon arrêt au dernier niveau de l'étape.
+- L R-16 — Changement d'étape avec 90 % sur 2 jours différents, premiers essais du jour par cible réelle (`meta.target`, sinon `item`), minimum de cibles vues sur 30 jours ; sinon arrêt au dernier niveau de l'étape.
 - L R-17 — Retour en arrière doux : moins de 50 % de réussites seules et au moins 4 échecs sur 10 essais, jamais sous le début de l'étape, délai de 10 essais, hors journée difficile.
 - L R-22 — Séance de 12 essais par défaut (8 / 12 / 20 / sans fin), annonce 2 essais avant la fin, carte « Encore / Fini » sans rouge.
 - L R-23 — Graphique par objectif dans le tableau adulte : parts seul / avec aide / non réussi, filtres lieu et intervenant, ligne verticale « moteur R1 », journées difficiles grisées.
@@ -42,7 +42,7 @@ Branche : `lot-r-essais-fondes-etudes`, partie de `origin/essai` e18816f (v10.87
 ## Exigences non faites et pourquoi
 
 - L R-03 — La rotation des cibles existe dans le moteur pur (`nextTarget`, testée sur 200 tirages) mais n'est pas branchée sur les 63 générateurs d'exercices, qui gardent leur tirage actuel. Brancher ce moteur demande de reprendre chaque générateur un par un ; reporté pour ne pas casser les exercices existants dans ce lot.
-- L R-07 (partie transfert) — Le calcul du transfert est dans le moteur pur (`scheduleTransfer`, testé) mais l'essai de transfert automatique de la même cible dans les 1 à 3 essais suivants n'est pas enchaîné par les générateurs. La correction d'erreur elle-même (sans confettis ni étoile) est faite.
+- L R-07 (nouvel essai après erreur) — Le calcul de la généralisation d'acquisition (autre exemplaire après 3 réussites seules, `generalisationDue`, testé) est dans le moteur pur, mais le nouvel essai automatique de la même cible après une erreur n'est pas enchaîné par les générateurs. Après une erreur : bravo doux, sans confettis ni étoile. Le nouvel essai de la même cible viendra dans un prochain lot.
 - L R-11 — La fête réduite aux étapes 5 et 6 est dans le moteur et testée ; le réglage adulte pour couper cette réduction n'est pas ajouté.
 - L R-13 — Les consignes principales de `ex-online.js` et `ex-next.js` passent par `exTx` (35 entrées + 12 modèles), mais plusieurs consignes et félicitations propres à certains objectifs restent en français. La liste des textes traduits est plus bas pour relecture native.
 - L R-14 — La consigne courte aux étapes 1-2 et les 3 tournures des étapes 5-6 ne sont pas toutes branchées.
@@ -54,21 +54,58 @@ Branche : `lot-r-essais-fondes-etudes`, partie de `origin/essai` e18816f (v10.87
 - L R-32 — Le passage automatique en aide immédiate et 2 images après 3 « non réussi » de suite n'est pas codé.
 - L R-33 — Les 5 interrupteurs de blocs (aide, erreur, bravo, réussite, révision) ne sont pas tous ajoutés ; seuls les réglages nouveaux (journée difficile, durée de séance, type d'aide par jeu) et les interrupteurs existants sont journalisés.
 - L R-09 / L R-11 (réglages adultes) — Le réglage « Bravo égal pour tous les essais » et la note adulte unique ne sont pas ajoutés.
-- L R-16 (nuance) — La porte d'étape reçoit les essais groupés par jour ; la règle « premier essai du jour par cible » est testée dans le moteur pur mais le branchement transmet le groupe brut du jour.
 - L R-25 (suite) — La règle « lettre suivante à 90 % de premiers essais du jour seuls » n'est pas branchée.
+
+## Correction R-bis (même branche, même version v10.88)
+
+Cinq défauts signalés avant fusion ont été corrigés sur la même branche `lot-r-essais-fondes-etudes`, avec un commit par défaut corrigé. Pas de nouvelle version, pas de nouvelle table, aucun nouveau fichier servi au navigateur, aucun changement Supabase, aucun commit sur `main` ni sur `essai`.
+
+### Défaut 1 — la cible valait « _ » dans au moins 24 jeux
+
+- `choiceBoard` accepte un `targetId` explicite. `choiceGame` et `orderGame` (`ex-next.js`) ainsi que les jeux en ligne (`ex-online.js`) transmettent la vraie cible, et chaque bonne réponse porte son `targetId` quand le générateur la connaît. Les autres générateurs (`ex-visual`, `ex-academic`, `ex-receptive`, `ex-hygiene`, `ex-autonomy`, `ex-verbal`, `ex-emotions`, `ex-ortho`) ont reçu le même branchement.
+- `recordTrial` (`aba.js`) ne considère jamais « _ » comme une cible : il prend `meta.target`, puis la cible du plateau si elle n'est pas « _ », puis `item`, sinon `null`.
+- Preuves Node (`tools/test-lot-r.mjs`) : `targetKeyOf({ correct: true, render })` sans cible renvoie `null`, jamais « _ » ; contrôle des sources B.1, C.2, `choiceGame` et jeux en ligne ; le test L Q-03 ne fabrique plus de cible « _ ».
+- Preuves E2E : « Lot R-bis défaut 1 : 5 essais B.1 enregistrent la vraie cible affichée, jamais « _ » » (5 essais, 5 `meta.target` égaux aux cibles affichées) et « Lot R-bis défaut 1 : une nouvelle cible reçoit la main tout de suite après 10 essais d’autres cibles ».
+
+### Défaut 2 — « Sans erreur » comptait les réussites assistées comme seules
+
+- En mode sans erreur, quand les pièges sont à 35 % ou 65 % d'opacité, l'essai est noté « avec aide » (`helped = true`, `helpType: 'sans-erreur'`) et devient `prompt` dans `auto-rating.js`, sans étoile, avec bravo doux. À 100 %, la règle normale s'applique.
+- Un piège touché garde le halo fixe et l'estompage, sans secousse, son négatif ni classe d'erreur ; l'essai est numériquement « non réussi » (`minus`).
+- Preuves Node : `auto-rating` transforme un résultat assisté en `prompt` avec `meta.aide = 'avec_aide'`, `meta.helpType = 'sans-erreur'`, `score = 0.5`, et un résultat après erreur en `minus` ; contrôle des sources `if (op < 1) { helped = true; markBoardHelped(gId, 'sans-erreur'); }` et `if (!errless || errless.protected === false) erred = true;`.
+- Preuves E2E : « Lot R-bis défaut 2 : sans erreur à 35 %, la bonne réponse = avec aide, bravo doux sans étoile » et « Lot R-bis défaut 2 : sans erreur à 100 %, toucher le piège puis réussir = non réussi, sans signal négatif ».
+
+### Défaut 3 — la porte d'étape était trop facile
+
+- `stageGate` regroupe par `meta.target` (secours `item`). `countDistinctTargets` compte les cibles différentes vues sur les 30 derniers jours, au moins 1. `sessionMeta` calcule le premier essai du jour pour chaque cible.
+- Preuves Node : deux jours avec une seule cible réussie et un jeu de 8 cibles refusent le passage d'étape ; deux jours avec 5 cibles réussies à 90 % l'autorisent ; `sessionMeta` donne `firstOfDay` vrai pour une cible jamais vue le jour même, faux pour la même cible déjà vue, vrai à nouveau le lendemain.
+- Preuve E2E : le test L Q-03 sème les vraies cibles B.1 des niveaux 302 et 501 au lieu de « _ ».
+
+### Défaut 4 — la descente de niveau s'affichait à l'enfant
+
+- `stepDown` descend d'un seul niveau, jamais sous le début de l'étape. Le message « On consolide » n'est plus un bandeau `level-toast` ajouté à la page : il reste dans la note adulte existante `.level-return-note`, déjà absente du mode enfant.
+- Preuves Node : `stepDown` de 80 vers 79, de 55 vers 54, refus au plancher 51.
+- Preuve E2E : « Lot R-bis défaut 4 : en mode enfant, la descente d’un niveau ne montre aucun message » vérifie que le niveau passe de 200 à 199 et qu'aucun `.level-toast` n'existe.
+- Question pour Aziz : la descente est maintenant de 1 niveau (au lieu de 10). Si tu préfères une descente de 10 niveaux, dis-le et on la remettra, toujours sans message à l'enfant.
+
+### Défaut 5 — le compte rendu disait plus que le code
+
+- La phrase sur l'erreur est corrigée : « Après une erreur : bravo doux, sans confettis ni étoile. Le nouvel essai de la même cible viendra dans un prochain lot. »
+- Dans `trial-engine.js`, le transfert d'acquisition s'appelle maintenant `generalisationDue` (`generalisationDueIn`, `pendingGeneralisation`, type `generalisation`) pour ne pas être confondu avec l'essai de la même cible après erreur (L R-07). L'ancien champ `pendingTransfer` déjà enregistré sur un téléphone est relu et converti sans perte.
+- Les commentaires utiles retirés de `widgets.js` pour tenir sous 800 lignes sont restaurés dans l'en-tête de `choice-trial.js` (mode calme, délai d'aide, adaptation des choix, lecture de l'énoncé, aide sans erreur, séquence, jetons, tri, compteur, vidéo modèle, onglets, passage automatique et célébration).
+- Preuves Node : le test de généralisation vérifie `generalisationDue` une seule fois dans 1 à 3 essais après 3 réussites seules, `pendingGeneralisation` vidé après service, et la relecture sans perte de l'ancien nom `pendingTransfer`.
 
 ## Tests lancés et résultat
 
-### npm test (dernières 20 lignes réelles, sortie de `lot-r-test-final.log`, code de sortie 0)
+### npm test (dernières 20 lignes réelles de `test.log`, code de sortie 0)
 
 ```
-✓ séance : 12 par défaut, 8/20/sans limite, annonce 2 avant, carte de fin
-✓ graphiques par objectif : filtres, ligne moteur R1, jour difficile, conseils sans mot banni
-✓ lettres : ordre fixe et révision ; modèle G.1 : 0/0/2 s/4 s/5 s
 ✓ choix effectifs : 2 jusqu’à 10, 3 de 11 à 50 ; jour difficile sans baisse de niveau
 ✓ consignes : « Montre le … » et « , puis … » traduits
+✓ cible : jamais « _ » ; choiceBoard, choiceGame et les jeux en ligne reçoivent targetId
+✓ sans erreur : pièges 35/65 % = avec aide sans étoile ; 100 % = règle normale
+✓ porte d’étape : meta.target, 30 jours, premier essai du jour par cible
 test-lot-r : OK
-(node:39952) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:35116) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 997 couleurs hexadécimales analysées dans 217 fichiers.
@@ -84,7 +121,7 @@ Couleurs de contenu autorisées (objets, couleurs nommées, teints) :
 Rouges non autorisés : 0
 ```
 
-Résumé : `npm test` vert, code de sortie 0, y compris `tools/test-lot-r.mjs` (20 contrôles), `test-lot-p`, `test-version`, `test-cache-scope`, `test-lot4-qualite` et `audit-zero-red`.
+Résumé : `npm test` vert, code de sortie 0, y compris `tools/test-lot-r.mjs` (23 contrôles), `test-lot-p`, `test-version`, `test-cache-scope`, `test-lot4-qualite` et `audit-zero-red`.
 
 ### Audit des couleurs
 
@@ -100,20 +137,21 @@ Ces fichiers ne sont pas modifiés par le Lot R (absents du diff). Aucun nouveau
 
 ### E2E Playwright
 
-`npm run test:e2e` sur les 4 profils (`iphone-13-webkit`, `pixel-5-chromium`, `chromium-sans-caches`, `iphone-13-safari-reel`) :
+Un premier lancement groupé `npm run test:e2e` a été arrêté par la limite de 2 heures de l'outil avant le résumé final. Les quatre profils ont donc été relancés séparément sur le port standard 4173 (`npx playwright test --project=<profil> --reporter=line`). Sorties réelles après la correction R-bis :
 
 ```
-  75 skipped
-  709 passed (1.2h)
-EXIT:0
+iphone-13-webkit :     27 skipped, 173 passed (26.3m), EXIT=0
+pixel-5-chromium :     12 skipped, 189 passed (15.6m), EXIT=0
+chromium-sans-caches : 21 skipped, 182 passed (16.4m), EXIT=0
+iphone-13-safari-reel : 15 skipped, 185 passed (22.8m), EXIT=0
 ```
 
-0 échec. Les 75 tests sautés sont les tests conditionnels déjà ignorés par profil avant le lot (migrations anciennes, essais, hors ligne d'essai sur certains profils). Le nouveau fichier `tools/e2e/lot-r-essais-etudes.spec.mjs` passe sur les 4 profils (toucher < 400 ms ignoré, célébration pleine/sobre, fin de séance 12 essais avec Encore/Fini en arabe, graphiques par objectif).
+Total : 729 réussis, 75 sautés, 0 échec. Les 75 tests sautés sont les tests conditionnels déjà ignorés par profil avant le lot (migrations anciennes, essais, hors ligne d'essai sur certains profils). Le fichier `tools/e2e/lot-r-essais-etudes.spec.mjs` passe sur les 4 profils avec ses 3 tests Lot R et ses 5 tests R-bis (toucher < 400 ms ignoré, célébration pleine/sobre, fin de séance 12 essais avec Encore/Fini en arabe, graphiques par objectif, cible réelle B.1, main sur nouvelle cible, sans erreur 35 % et 100 %, descente sans message en mode enfant). Les 5 tests R-bis sont aussi présents dans les journaux des quatre profils.
 
 Adaptations de tests anciens, sans affaiblissement des contrôles :
 - `lot-n1`, `lot-l-design`, `lot-q` : attente de 450 ms avant le premier toucher d'un plateau, conforme à la nouvelle règle L R-29 (les touchers < 400 ms sont ignorés). Toutes les assertions sont conservées.
-- L Q-03 : vérifie d'abord que la main arrive tout de suite sur une cible nouvelle (L R-05), puis marque la cible B.1 comme déjà vue 4 fois pour vérifier les délais adultes +2 s étape 4 et +4 s étape 5 (base 3 s), inchangés.
-- L Q-13 : marque la cible C.4 comme déjà vue 4 fois pour vérifier que 🔊 ne compte pas comme aide ; sinon la main immédiate d'une cible nouvelle (L R-05) aurait transformé l'essai en « avec aide » avant le toucher.
+- L Q-03 : vérifie d'abord que la main arrive tout de suite sur une cible nouvelle (L R-05), puis marque les vraies cibles B.1 des niveaux 302 et 501 comme déjà vues 4 fois (jamais « _ ») pour vérifier les délais adultes +2 s étape 4 et +4 s étape 5 (base 3 s), inchangés.
+- L Q-13 : marque la vraie cible C.4 (identifiant de la paire) comme déjà vue 4 fois pour vérifier que 🔊 ne compte pas comme aide ; sinon la main immédiate d'une cible nouvelle (L R-05) aurait transformé l'essai en « avec aide » avant le toucher.
 
 ## Vérifié sur quels appareils
 
@@ -127,7 +165,7 @@ Adaptations de tests anciens, sans affaiblissement des contrôles :
 3. Qui peut relire les textes darija et arabes (tableau ci-dessous) ?
 4. Veux-tu un lot plus tard pour l'atelier de préférences par paires (CARE, MSWO) ?
 5. Veux-tu un lot plus tard pour les lettres arabes ?
-6. Le Lot R branche les règles sur une partie des exercices : veux-tu un lot de suite pour brancher la rotation des cibles, les révisions 1/3/7 jours, les sondes et le transfert sur les 63 générateurs ?
+6. Le Lot R branche les règles sur une partie des exercices : veux-tu un lot de suite pour brancher la rotation des cibles, les révisions 1/3/7 jours, les sondes et la généralisation sur les 63 générateurs ?
 7. Les 5 interrupteurs de blocs et le réglage « Bravo égal pour tous les essais » doivent-ils être ajoutés au prochain lot ?
 8. Faut-il corriger les 2 erreurs de l'audit global (import lexique et modules réseau existants) dans un lot séparé ?
 

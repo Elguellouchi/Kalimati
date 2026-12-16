@@ -117,32 +117,39 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   ok('deux erreurs consécutives : cible remise à neuf');
 }
 
-// 6. Transfert : proposé une seule fois, dans 1 à 3 essais, après 3 réussites seules consécutives.
+// 6. Généralisation (generalisationDue, ex-« transfert » d'acquisition) : proposée une seule fois,
+// dans 1 à 3 essais, après 3 réussites seules consécutives. Ce n'est pas l'essai après erreur (L R-07).
 {
   let s = defaultTrialState();
   const id = 'chat';
   for (let i = 0; i < 3; i += 1) {
     const r = applyTrial(s, { targetId: id, result: 'plus', day: '2026-12-15', kind: 'target', stage: 1 });
     s = r.state;
-    if (i < 2) assert.equal(r.scheduleTransfer, false);
+    if (i < 2) assert.equal(r.generalisationDue, false);
     else {
-      assert.equal(r.scheduleTransfer, true);
-      assert.ok(r.transferDueIn >= 1 && r.transferDueIn <= 3);
+      assert.equal(r.generalisationDue, true);
+      assert.ok(r.generalisationDueIn >= 1 && r.generalisationDueIn <= 3);
     }
   }
-  assert.ok(s.pendingTransfer && s.pendingTransfer.targetId === id);
+  assert.ok(s.pendingGeneralisation && s.pendingGeneralisation.targetId === id);
   let served = null;
   for (let i = 0; i < 4 && !served; i += 1) {
     const r = nextTarget(s, ['chat', 'chien', 'oiseau'], { rand: seeded(3) });
-    if (r.kind === 'transfer') served = r;
+    if (r.kind === 'generalisation') served = r;
     else {
       s = r.state;
       ({ state: s } = applyTrial(s, { targetId: 'chien', result: 'plus', day: '2026-12-15' }));
     }
   }
-  assert.ok(served && served.targetId === id, 'transfert servi dans 1 à 3 essais');
-  assert.equal(served.state.pendingTransfer, null, 'un seul transfert à la fois');
-  ok('transfert : un seul, dans 1 à 3 essais, après 3 réussites seules');
+  assert.ok(served && served.targetId === id, 'généralisation servie dans 1 à 3 essais');
+  assert.equal(served.state.pendingGeneralisation, null, 'une seule généralisation à la fois');
+  // Ancien état déjà enregistré sur un téléphone : pendingTransfer relu sans perte.
+  const oldState = normalizeTrialState({ targets: {}, pendingTransfer: { targetId: 'chat', dueIn: 0, form: 'photo' } });
+  assert.equal(oldState.pendingGeneralisation.targetId, 'chat');
+  assert.equal(oldState.pendingGeneralisation.dueIn, 0);
+  assert.equal(oldState.pendingGeneralisation.form, 'photo');
+  assert.equal(Object.prototype.hasOwnProperty.call(oldState, 'pendingTransfer'), false);
+  ok('generalisationDue : une seule, dans 1 à 3 essais, après 3 réussites seules, ancien nom relu');
 }
 
 // 7. Célébration : plein / demie (étapes 5–6) / sobre / aucune.

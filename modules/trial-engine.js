@@ -35,7 +35,7 @@ export function defaultTrialState() {
     targetOrder: [],
     recentTargets: [],
     recentPositions: [],
-    pendingTransfer: null,
+    pendingGeneralisation: null,
     recentOutcomes: [],
     session: { day: null, n: 0 },
     trialCount: 0,
@@ -98,9 +98,15 @@ export function normalizeTrialState(raw) {
   out.recentPositions = Array.isArray(raw.recentPositions)
     ? raw.recentPositions.filter((p) => p && typeof p === 'object').map((p) => ({ n: Math.round(Number(p.n) || 0), pos: Math.round(Number(p.pos) || 0) })).slice(-RECENT_KEEP)
     : [];
-  out.pendingTransfer = raw.pendingTransfer && typeof raw.pendingTransfer === 'object'
-    ? { targetId: String(raw.pendingTransfer.targetId || ''), dueIn: Math.max(0, Math.round(Number(raw.pendingTransfer.dueIn) || 0)), form: raw.pendingTransfer.form || null }
+  // R-bis défaut 5 : le champ s'appelle désormais pendingGeneralisation (généralisation acquise).
+  // L'ancien nom pendingTransfer est relu puis converti, sans perte pour les téléphones déjà mis à jour.
+  const pendingGen = raw.pendingGeneralisation && typeof raw.pendingGeneralisation === 'object'
+    ? raw.pendingGeneralisation
+    : (raw.pendingTransfer && typeof raw.pendingTransfer === 'object' ? raw.pendingTransfer : null);
+  out.pendingGeneralisation = pendingGen
+    ? { targetId: String(pendingGen.targetId || ''), dueIn: Math.max(0, Math.round(Number(pendingGen.dueIn) || 0)), form: pendingGen.form || null }
     : null;
+  delete out.pendingTransfer;
   out.recentOutcomes = Array.isArray(raw.recentOutcomes) ? raw.recentOutcomes.slice(-OUTCOMES_KEEP) : [];
   out.session = raw.session && typeof raw.session === 'object'
     ? { day: raw.session.day || null, n: Math.max(0, Math.round(Number(raw.session.n) || 0)) }
@@ -138,17 +144,18 @@ const targetKey = (value) => {
 };
 
 // Choisit la cible suivante dans le pool : rotation équitable, jamais 3 fois de suite la même,
-// et respecte un transfert en attente (LR-17).
+// et respecte une généralisation en attente (LR-17). Ce n'est pas le nouvel essai de la même cible
+// après erreur (L R-07).
 export function nextTarget(state, pool, { rand = Math.random, kind = 'target' } = {}) {
   const s = normalizeTrialState(state);
   const choices = [...new Set((Array.isArray(pool) ? pool : []).map(targetKey).filter(Boolean))];
   if (!choices.length) return { targetId: null, kind };
 
-  // Transfert dû (un seul à la fois) : on le sert avant la rotation normale.
-  if (kind === 'target' && s.pendingTransfer && s.pendingTransfer.dueIn <= 0 && choices.includes(s.pendingTransfer.targetId)) {
-    const targetId = s.pendingTransfer.targetId;
-    s.pendingTransfer = null;
-    return { targetId, kind: 'transfer', state: s };
+  // Généralisation due (un seul à la fois) : on la sert avant la rotation normale.
+  if (kind === 'target' && s.pendingGeneralisation && s.pendingGeneralisation.dueIn <= 0 && choices.includes(s.pendingGeneralisation.targetId)) {
+    const targetId = s.pendingGeneralisation.targetId;
+    s.pendingGeneralisation = null;
+    return { targetId, kind: 'generalisation', state: s };
   }
 
   const recent = s.recentTargets.slice(-RECENT_KEEP);
@@ -172,7 +179,7 @@ export function nextTarget(state, pool, { rand = Math.random, kind = 'target' } 
   s.recentTargets.push(targetId);
   if (s.recentTargets.length > RECENT_KEEP) s.recentTargets = s.recentTargets.slice(-RECENT_KEEP);
   const t = ensureTarget(s, targetId);
-  if (kind === 'transfer' && t.forms.indexOf(kind) === -1) t.forms.push('transfer');
+  if (kind === 'generalisation' && t.forms.indexOf(kind) === -1) t.forms.push('generalisation');
   return { targetId, kind, state: s };
 }
 
@@ -250,15 +257,15 @@ function celebrationFor(result, stage, { kind, hadError }) {
   return { type: 'full', star: true, banner: true, confetti: 18 };
 }
 
-// Applique un essai à l'état (fonction pure). Retourne { state, celebration, scheduleTransfer, transferDueIn }.
+// Applique un essai à l'état (fonction pure). Retourne { state, celebration, generalisationDue, generalisationDueIn }.
 // trial : { targetId, result: 'plus'|'prompt'|'minus', day, kind, hardDay, hadError, form }.
 export function applyTrial(state, trial = {}) {
   const s = normalizeTrialState(state);
   const none = { type: 'none', star: false, banner: false, confetti: 0 };
-  if (!trial || trial.ignored) return { state: s, celebration: none, scheduleTransfer: false };
+  if (!trial || trial.ignored) return { state: s, celebration: none, generalisationDue: false };
   const result = trial.result;
   if (!['plus', 'prompt', 'minus'].includes(result)) {
-    return { state: s, celebration: none, scheduleTransfer: false };
+    return { state: s, celebration: none, generalisationDue: false };
   }
   const day = trial.day || s.session.day || null;
   const kind = trial.kind || 'target';
@@ -324,15 +331,16 @@ export function applyTrial(state, trial = {}) {
     }
   }
 
-  // Transfert (LR-17) : après 3 réussites seules consécutives, on propose un autre exemplaire dans 1 à 3 essais.
-  let scheduleTransfer = false;
-  let transferDueIn = null;
-  if (newlyAcquired && t && kind === 'target' && !s.pendingTransfer) {
-    transferDueIn = 1 + (s.trialCount % 3);
-    s.pendingTransfer = { targetId, dueIn: transferDueIn, form: null };
-    scheduleTransfer = true;
-  } else if (s.pendingTransfer && kind !== 'review' && !isProbe) {
-    s.pendingTransfer.dueIn = Math.max(0, s.pendingTransfer.dueIn - 1);
+  // Généralisation (LR-17) : après 3 réussites seules consécutives, on propose un autre exemplaire dans 1 à 3 essais.
+  // Nommée generalisationDue pour ne pas être confondue avec le nouvel essai de la même cible après erreur (L R-07).
+  let generalisationDue = false;
+  let generalisationDueIn = null;
+  if (newlyAcquired && t && kind === 'target' && !s.pendingGeneralisation) {
+    generalisationDueIn = 1 + (s.trialCount % 3);
+    s.pendingGeneralisation = { targetId, dueIn: generalisationDueIn, form: null };
+    generalisationDue = true;
+  } else if (s.pendingGeneralisation && kind !== 'review' && !isProbe) {
+    s.pendingGeneralisation.dueIn = Math.max(0, s.pendingGeneralisation.dueIn - 1);
   }
 
   // Célébration : étape fournie par l'appelant (trial.stage) ou déduite du niveau si fournie.
@@ -348,7 +356,7 @@ export function applyTrial(state, trial = {}) {
   if (!isProbe) s.session.n += 1;
   s.trialCount += 1;
 
-  return { state: s, celebration, scheduleTransfer, transferDueIn };
+  return { state: s, celebration, generalisationDue, generalisationDueIn };
 }
 
 // Filtre les essais utilisables pour les portes : cotés, hors révision, sonde, jour difficile.
