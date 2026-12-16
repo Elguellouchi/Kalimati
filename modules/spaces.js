@@ -37,6 +37,7 @@ import { ateliersScreen } from './ateliers-n3.js';
 import { tx, sectionLabel, goalTitle, routineText } from './section-i18n.js';
 import { cardWord } from './languages.js';
 import { isStudyMode } from './study-mode.js';
+import { effectiveChoices } from './level-engine.js';
 import { appIcon } from './ui-icons.js';
 import { openCalm } from './calm.js';
 import { feelingsChoices } from './feelings.js';
@@ -50,7 +51,7 @@ setLevelChoiceProvider((goalId) => {
   const online = typeof navigator === 'undefined' ? true : navigator.onLine;
   if (!followsLevel(goalId, online)) return null;
   const level = levelOf(goalId).currentLevel;
-  return { level, choices: levelParams(level).choices };
+  return { level, choices: effectiveChoices(level, levelParams(level).choices) };
 });
 
 // === Lot I (exigence I5) : textes des écrans enfant ===
@@ -264,7 +265,11 @@ export function createNavigator(app) {
     const holder = h('div', { class: 'friend-reward-slot' });
     let count = 0;
     const off = onTrial((trial) => {
-      if (trial.result === 'log' || ++count !== MISSION_TRIALS) return;
+      // Lot R (L R-10) : l'ami arrive après 3 réussites seules (avec aide et échecs ne comptent pas).
+      if (trial.result !== 'plus') return;
+      if (!trial.meta || trial.meta.engine !== 'R1') return; // seules les réussites seules du moteur comptent (LR-13)
+      count += 1;
+      if (count !== MISSION_TRIALS) return;
       unlockFriendSticker(friendId).then(() => holder.replaceChildren(...[friendCalmRewardCard(friendId, { lang: app.state.lang })].filter(Boolean))).catch(() => {});
     });
     cleanups.push(off);

@@ -367,8 +367,11 @@ function hygieneNextStep(routine, ctx) {
       choiceBoard({
         cols: 2,
         praise: 'Bravo !',
+        gameId: routine.goalId,
+        targetId: answer.id,
         choices: [answer, ...distractors].map((s) => ({
           correct: s === answer,
+          targetId: s.id,
           label: stepLabel(s, ctx.lang),
           render: () => stepVisual(s),
         })),

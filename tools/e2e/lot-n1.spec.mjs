@@ -39,6 +39,9 @@ async function ouvrirQ1(page) {
   await expect(ligne).toHaveCount(1);
   await ligne.click();
   await expect(page.locator('.ask')).toBeVisible();
+  // Lot R (L R-29) : un toucher dans les 400 ms qui suivent l'affichage du plateau est ignoré
+  // (anti-tremblement). On laisse passer ce délai comme le ferait un enfant qui regarde l'écran.
+  await page.waitForTimeout(450);
 }
 
 // D.1 « J'imite » n'a pas de version connectée : son panneau de notation est toujours

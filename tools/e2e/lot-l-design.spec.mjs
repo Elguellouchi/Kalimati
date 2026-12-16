@@ -261,6 +261,8 @@ test('L2-d — le choix touché reçoit un rond vert coché, les autres s’esto
   // Les boutons sont mélangés : on les retrouve par leur mot, jamais par leur place.
   const good = page.locator('#lot-l-choice .choice', { hasText: 'Pomme' });
   const other = page.locator('#lot-l-choice .choice', { hasText: 'Voiture' });
+  // Lot R (L R-29) : attendre plus de 400 ms après l'affichage du plateau avant de toucher.
+  await page.waitForTimeout(450);
   await good.click();
   await expect(good.locator('.check-dot')).toBeVisible();
   await expect(good).toHaveAttribute('aria-pressed', 'true');

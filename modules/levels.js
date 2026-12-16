@@ -11,13 +11,16 @@
 // Tests : couvert par les e2e généraux et les tests Node du moteur pur.
 import * as db from '../db.js';
 import { h, btn } from './util.js';
-import { onTrial, profile } from './aba.js';
+import { onTrial, onTrialCorrection, profile } from './aba.js';
 import { speak } from '../speech.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { playClap } from '../media.js';
 import {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, levelParams,
   previousStageStart, nextStageStart, followsLevel, normalizeLevelState, applyLevelTrial, jumpLevelState,
+  stageOf, defaultLevelState,
 } from './level-engine.js';
+import { levelGate, stageGate, stepDown, countDistinctTargets } from './trial-engine.js';
 
 export {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, JUMPS, clampLevel, stageOf, levelParams,
@@ -28,8 +31,27 @@ export {
 let levels = {};
 const attempts = new Map(); // essais lancés dans le niveau en cours (pour varier sans répéter)
 const listeners = new Set();
+// Lot R (L R-02, R-15, R-16, R-20) : mémoire des essais récents, instantanés avant essai et compteurs de changement.
+const recentByGoal = new Map();
+const snapshotBefore = new Map();
+const correctionApplied = new Set();
+const trialsSinceChange = new Map();
 
-export async function loadLevels() { levels = (await db.getSetting('levels')) || {}; }
+export async function loadLevels() {
+  levels = (await db.getSetting('levels')) || {};
+  try {
+    const all = await db.getAllTrials();
+    const last = new Map();
+    (all || []).forEach((t) => {
+      if (!t || !t.goalId) return;
+      const list = last.get(t.goalId) || [];
+      list.push(t);
+      if (list.length > 60) list.shift();
+      last.set(t.goalId, list);
+    });
+    last.forEach((list, goalId) => recentByGoal.set(goalId, list.sort((a, b) => (a.ts || 0) - (b.ts || 0))));
+  } catch (e) { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_essais_recents_illisibles', { module: 'modules/levels.js', sev: 'warn' }); }
+}
 const save = () => db.setSetting('levels', JSON.parse(JSON.stringify(levels)));
 
 export function levelOf(goalId) {
@@ -42,6 +64,7 @@ const notify = (goalId, reason) => listeners.forEach((fn) => fn(goalId, levelOf(
 export function setLevel(goalId, level) {
   levels = { ...levels, [goalId]: jumpLevelState(levelOf(goalId), level) };
   attempts.set(goalId, 0);
+  trialsSinceChange.set(goalId, 0);
   save();
   notify(goalId, 'jump');
 }
@@ -66,18 +89,96 @@ function celebrate(fromLevel, nextLevel) {
 }
 
 // Chaque essai (autonome, avec aide ou non réussi) passe par le moteur pur.
-onTrial((trial) => {
-  if (!trial || !trial.goalId) return;
+// Lot R : porte de niveau (80 % sur 10 essais), porte de palier (90 % sur 2 jours),
+// retour en arrière doux (LR-20) et correction d'un essai comptée une seule fois (LR-02).
+function remember(goalId, trial) {
+  const list = (recentByGoal.get(goalId) || []).filter((t) => t.id !== trial.id);
+  list.push(trial);
+  if (list.length > 60) list.shift();
+  recentByGoal.set(goalId, list.sort((a, b) => (a.ts || 0) - (b.ts || 0)));
+  return list;
+}
+
+function applyOne(goalId, trial, { corrected = false } = {}) {
   const result = trial.result;
   if (result !== 'plus' && result !== 'prompt' && result !== 'minus') return;
-  const current = levelOf(trial.goalId);
-  const outcome = applyLevelTrial(current, result, { fastClimb: isFastClimbEnabled() });
+  const current = levelOf(goalId);
+  if (!corrected) snapshotBefore.set(`${goalId}|${trial.id}`, JSON.parse(JSON.stringify(current)));
+  const list = remember(goalId, trial);
+  const gate = levelGate(list);
+  const outcome = applyLevelTrial(current, result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gate.canFinishLevel, hardDay: Boolean(trial.meta && trial.meta.hardDay === true) });
   if (!outcome || outcome.event === 'ignored') return;
-  levels = { ...levels, [trial.goalId]: outcome.state };
-  if (outcome.event === 'levelup' || outcome.event === 'return') attempts.set(trial.goalId, 0);
+  let state = outcome.state;
+  let event = outcome.event;
+  let from = outcome.from;
+  let next = outcome.next;
+  // Porte de palier (LR-16) : on ne monte pas d'étape sans 90 % seul sur 2 jours différents.
+  if (event === 'levelup') {
+    const beforeStage = stageOf(current.currentLevel).index;
+    const afterStage = stageOf(state.currentLevel).index;
+    if (afterStage > beforeStage) {
+      const byDay = {};
+      list.forEach((t) => { if (t && t.day) (byDay[t.day] = byDay[t.day] || []).push(t); });
+      // R-bis défaut 3 : cibles réelles vues sur 30 jours (meta.target), au moins 1.
+      const targetsInGame = countDistinctTargets(list, { days: 30, day: trial.day || null });
+      if (!stageGate(byDay, { targetsInGame }).canChangeStage) {
+        state = { ...state, currentLevel: current.currentLevel, starsInLevel: TRIALS_PER_LEVEL, fastStreak: 0, safety: null };
+        event = 'hold-stage';
+      }
+    }
+  }
+  // Retour en arrière doux (LR-20), jamais un jour difficile.
+  const hardDay = Boolean(trial.meta && trial.meta.hardDay === true);
+  if (event === 'star' || event === 'hold' || event === 'levelup') {
+    if (!hardDay && !(state.safety && state.safety.active)) {
+      const since = (trialsSinceChange.get(goalId) || 0) + 1;
+      trialsSinceChange.set(goalId, since);
+      const down = stepDown(list, {
+        currentLevel: state.currentLevel,
+        stageStart: stageOf(state.currentLevel).start,
+        trialsSinceChange: since,
+        afterImageWithdrawal: false,
+      });
+      if (down.down) {
+        state = { ...state, currentLevel: down.to, starsInLevel: 0, cleanRun: 0, fastStreak: 0, safety: null, returnedTo: down.to };
+        event = 'stepdown';
+        trialsSinceChange.set(goalId, 0);
+      }
+    }
+  }
+  levels = { ...levels, [goalId]: state };
+  if (event === 'levelup' || event === 'return' || event === 'stepdown' || event === 'hold-stage') attempts.set(goalId, 0);
+  if (event === 'levelup' || event === 'stepdown') trialsSinceChange.set(goalId, 0);
+  save();
+  if (event === 'levelup') celebrate(from, next);
+  notify(goalId, event);
+}
+
+onTrial((trial) => {
+  if (!trial || !trial.goalId) return;
+  const key = `${trial.goalId}|${trial.id}|${trial.meta && trial.meta.corrigeLe}`;
+  if (trial.meta && trial.meta.corrige && correctionApplied.has(key)) return;
+  if (trial.meta && trial.meta.corrige) correctionApplied.add(key);
+  applyOne(trial.goalId, trial, { corrected: Boolean(trial.meta && trial.meta.corrige) });
+});
+
+// Correction d'un essai (LR-02) : on repart de l'état d'avant l'essai et on réapplique la nouvelle note, une seule fois.
+onTrialCorrection(({ trial }) => {
+  if (!trial || !trial.goalId) return;
+  const goalId = trial.goalId;
+  const key = `${goalId}|${trial.id}|${trial.meta && trial.meta.corrigeLe}`;
+  if (correctionApplied.has(key)) return;
+  correctionApplied.add(key);
+  const before = snapshotBefore.get(`${goalId}|${trial.id}`);
+  if (before) levels = { ...levels, [goalId]: normalizeLevelState(before) };
+  const list = remember(goalId, trial);
+  const gate = levelGate(list);
+  const outcome = applyLevelTrial(levelOf(goalId), trial.result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gate.canFinishLevel, hardDay: Boolean(trial.meta && trial.meta.hardDay === true) });
+  if (!outcome || outcome.event === 'ignored') { save(); return; }
+  levels = { ...levels, [goalId]: outcome.state };
   save();
   if (outcome.event === 'levelup') celebrate(outcome.from, outcome.next);
-  notify(trial.goalId, outcome.event);
+  notify(goalId, outcome.event);
 });
 
 // ---------- Hasard déterministe : (objectif, niveau, essai) donne toujours la même combinaison ----------

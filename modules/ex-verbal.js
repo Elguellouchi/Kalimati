@@ -317,8 +317,8 @@ function completion(goalId, items) {
         // Lot Q (L Q-21) : le nombre d'images du mode choix suit le niveau (2 à 8), relu à chaque essai.
         const p = levelParams(levelOf(goalId).currentLevel);
         const othersCount = Math.max(1, Math.min(items.length - 1, p.choices - 1));
-        const others = sample(items.filter((i) => i !== current), othersCount).map((i) => ({ emoji: i.emoji, vkey: answerKey(i), fr: i.end, correct: false }));
-        body.append(choiceBoard({ choices: [{ emoji: current.emoji, vkey: answerKey(current), fr: current.end, correct: true }, ...others], cols: 3, praise: current.end, onAnswer: (first) => {
+        const others = sample(items.filter((i) => i !== current), othersCount).map((i) => ({ emoji: i.emoji, vkey: answerKey(i), targetId: i.id, fr: i.end, correct: false }));
+        body.append(choiceBoard({ gameId: goalId, targetId: current.id, choices: [{ emoji: current.emoji, vkey: answerKey(current), targetId: current.id, fr: current.end, correct: true }, ...others], cols: 3, praise: current.end, onAnswer: (first) => {
           playClap();
           answer.replaceChildren(bigCard(current.emoji, current.end, 'reveal-card', answerKey(current)));
           recordTrial(goalId, 'prompt', { item: current.id, prompt: 'visuel', meta: { aide: 'choix-visuel', first } });

@@ -29,7 +29,7 @@ export function emotionWord(emotion, lang) {
   return dictFr ? cardWord({ fr: dictFr }, lang) : emotionLabel(emotion, lang);
 }
 const emotionChoices = (target, lang) => [
-  { vkey: target.vkey, label: emotionWord(target, lang), correct: true },
+  { vkey: target.vkey, targetId: target.id, label: emotionWord(target, lang), correct: true },
   // === [DEBUT MODIF v10.9-lot-A : Pépite 27 — 4 candidats pour adaptation 2..4 dans choiceBoard] ===
   ...sample(EMOTIONS.filter((e) => e.id !== target.id), 3).map((e) => ({ vkey: e.vkey, label: emotionWord(e, lang), correct: false })),
   // === [FIN MODIF v10.9-lot-A] ===
