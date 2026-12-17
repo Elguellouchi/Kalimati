@@ -4,10 +4,10 @@
 // L S-13 : les clés sans traduction sont notées une seule fois dans le journal local, sans donnée
 // personnelle, et restent consultables via missingExTranslations() pour la relecture native.
 // Dépendances : section-i18n.js (getDarijaScript, tx).
-// Lot S : dépend aussi de hasTxTranslation, childDisplayName et error-log.js.
+// Lot S : dépend aussi de hasTxTranslation et error-log.js.
 // API exportée : exTx.
 // Lot S : exporte aussi exInstruction, exPraise, missingExTranslations, clearMissingExTranslations.
-import { tx, hasTxTranslation, childDisplayName } from './section-i18n.js';
+import { tx, hasTxTranslation } from './section-i18n.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -28,8 +28,8 @@ const DICT = {
   'Bravo !': { dr: 'Bravo !', dra: 'برافو!', ar: 'أحسنت!' },
   'On réessaie ensemble.': { dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
   'Dans le bon ordre !': { dr: 'F tertib lme9ada !', dra: 'بالترتيب المقاد!', ar: 'بالترتيب الصحيح!' },
-  // L S-11 : plus de mot générique pour désigner l'enfant ; le prénom actif est remplacé par exTx().
-  'Ne posez pas de question : attendez que l’enfant nomme l’image.': { dr: 'Ma tsewwlch : tsenn {name} isemmi tsawra.', dra: 'ما تسولش: تسنى {name} يسمي التصويرة.', ar: 'لا تسأل: انتظر أن يسمي الطفل الصورة.' },
+  // L S-11 (Lot S-bis) : mot neutre fixe « ttfel » / « الطفل », sans prénom, pour garder l'accord des verbes.
+  'Ne posez pas de question : attendez que l’enfant nomme l’image.': { dr: 'Ma tsewwlch : tsenn ttfel isemmi tsawra.', dra: 'ما تسولش: تسنى الطفل يسمي التصويرة.', ar: 'لا تسأل: انتظر أن يسمي الطفل الصورة.' },
   'Toutes les images sont passées !': { dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
   'Nouvelles images': { dr: 'Tsawer jdad', dra: 'تصاور جداد', ar: 'صور جديدة' },
   '🔀 Nouvelles images': { dr: '🔀 Tsawer jdad', dra: '🔀 تصاور جداد', ar: '🔀 صور جديدة' },
@@ -111,11 +111,10 @@ export function clearMissingExTranslations() {
   missingKeys.clear();
 }
 
-// Remplace {name} (prénom actif ou mot neutre) et les variables passées.
+// Remplace les variables passées (lettre, mot, nombre…).
 function withVars(text, lang, vars) {
   let out = String(text === undefined || text === null ? '' : text);
   const use = vars ? { ...vars } : {};
-  if (use.name === undefined && /\{name\}/.test(out)) use.name = childDisplayName(lang || 'fr');
   if (!Object.keys(use).length) return out;
   return out.replace(/\{(\w+)\}/g, (match, name) => (use[name] === undefined ? match : String(use[name])));
 }

@@ -824,10 +824,13 @@ await check('fin de séance : darija latine et arabe (5 textes identiques), arab
   }
 });
 
-// 18. exTx : compatible 2 et 3 arguments, remplace le prénom, sans « lwld »/« الولد », arabe standard gardé.
-await check('exTx : compatible 2/3 arguments, {name} remplacé, sans lwld/الولد, arabe standard inchangé', async () => {
+// 18. Lot S-bis défaut 2 : mots neutres ttfel / الطفل, jamais {name}, même avec un prénom dans le profil.
+await check('exTx et tx darija : ttfel / الطفل, jamais {name} ni lwld/الولد, même avec un prénom', async () => {
   const originalScript = lang.getDarijaScript();
+  const aba = await load('modules/aba.js');
+  const originalName = aba.profile.name;
   try {
+    aba.profile.name = 'Lina';
     assert.equal(exI18n.exTx('Trouve le même :', 'fr'), 'Trouve le même :', '2 arguments en français');
     assert.equal(exI18n.exTx('Trouve le même :', 'ar'), 'اعثر على نفس الشيء:', 'arabe standard inchangé');
     assert.equal(exI18n.exTx('Trouve le même', 'ar'), 'اعثر على نفس الشيء');
@@ -838,19 +841,33 @@ await check('exTx : compatible 2/3 arguments, {name} remplacé, sans lwld/الو
     const key = 'Ne posez pas de question : attendez que l’enfant nomme l’image.';
     for (const script of ['latin', 'arabe']) {
       lang.setDarijaScript(script);
-      const withName = exI18n.exTx(key, 'dr', { name: 'Yassine' });
-      assert.ok(withName.includes('Yassine'), `prénom remplacé (${script})`);
-      assert.ok(!/\{name\}/.test(withName), 'aucun {name} restant');
-      const neutral = exI18n.exTx(key, 'dr');
-      assert.ok(!/\{name\}/.test(neutral), 'aucun {name} restant sans prénom');
-      assert.ok(neutral.trim().length > 0);
-      for (const text of [withName, neutral]) {
-        assert.ok(!/lwld/i.test(text) && !text.includes('الولد'), `pas de lwld/الولد (${script}) : ${text}`);
+      const expectedWord = script === 'latin' ? 'ttfel' : 'الطفل';
+      for (const args of [[], [{ name: 'Lina' }]]) {
+        const text = exI18n.exTx(key, 'dr', ...args);
+        assert.ok(text.includes(expectedWord), `mot neutre ${expectedWord} (${script})`);
+        assert.ok(!text.includes('Lina') && !/\{name\}/.test(text), 'ni prénom ni {name}');
+        assert.ok(!/lwld/i.test(text) && !text.includes('الولد'), `pas de lwld/الولد (${script})`);
       }
+      for (const k of ['exCloudCount', 'exPointLetters', 'exMirrorNote']) {
+        const text = i18n.tx(k, 'dr');
+        assert.ok(text.includes(expectedWord), `${k} : ${expectedWord} (${script})`);
+        assert.ok(!text.includes('Lina') && !/\{name\}/.test(text), `${k} : ni prénom ni {name}`);
+        assert.ok(!/lwld/i.test(text) && !text.includes('الولد'), `${k} : pas de lwld/الولد`);
+      }
+      assert.equal(i18n.tx('exCloudCount', 'dr'), script === 'latin'
+        ? 'Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo ttfel.'
+        : 'كبسي على السحابة لي جاية مع كل رقم كيڭولو الطفل.', `exCloudCount exact (${script})`);
+      assert.equal(i18n.tx('exPointLetters', 'dr'), script === 'latin'
+        ? 'ttfel kaychir 3la kol 7arf w kaygolo.'
+        : 'الطفل كيشير على كل حرف وكيڭولو.', `exPointLetters exact (${script})`);
+      assert.equal(i18n.tx('exMirrorNote', 'dr'), script === 'latin'
+        ? 'Lmraya kaywri ttfel rasso. Ma kaytsjjel walo.'
+        : 'المرايا كتوري الطفل راسو. ما كيتسجل والو.', `exMirrorNote exact (${script})`);
     }
     const ar = exI18n.exTx(key, 'ar');
     assert.equal(ar, 'لا تسأل: انتظر أن يسمي الطفل الصورة.', 'arabe standard inchangé');
   } finally {
+    aba.profile.name = originalName;
     lang.setDarijaScript(originalScript);
   }
 });
@@ -934,8 +951,8 @@ await check('exInstruction/exPraise : variantes françaises (étape 3–4 normal
   assert.deepEqual(praiseLong6, praiseLong, 'français étape 6 : mêmes trois bravos');
 });
 
-// 21. Aucun « lwld » / « الولد » dans les modules ciblés.
-await check('aucun texte « lwld » / « الولد » dans les modules ciblés', async () => {
+// 21. Aucun « lwld » / « الولد » dans les modules ciblés ; aucun {name} dans les textes darija/arabes ciblés.
+await check('aucun texte « lwld » / « الولد » ni {name} dans les textes darija/arabes ciblés', async () => {
   const files = [
     'modules/trial-engine.js', 'modules/choice-trial.js', 'modules/levels.js',
     'modules/ex-next.js', 'modules/ex-online.js', 'modules/goal-charts.js',
@@ -946,9 +963,16 @@ await check('aucun texte « lwld » / « الولد » dans les modules ciblés'
   const found = [];
   for (const rel of files) {
     const src = read(rel);
-    if (/lwld/i.test(src) || src.includes('الولد')) found.push(rel);
+    if (/lwld/i.test(src) || src.includes('الولد') || /\bttfl\b/.test(src)) found.push(rel);
   }
   assert.deepEqual(found, [], `mots interdits trouvés dans : ${found.join(', ')}`);
+  const i18nSrc = read('modules/section-i18n.js');
+  assert.ok(!/ex(?:CloudCount|PointLetters|MirrorNote):[^\n]*\{name\}/.test(i18nSrc), 'aucun {name} dans les 3 consignes darija/arabe');
+  const mirrorSrc = read('modules/atelier-miroir.js');
+  assert.ok(!/NOTE_(?:ADULTE|CAMERA)_DR[^\n]*\{name\}/.test(mirrorSrc), 'aucun {name} dans les notes du miroir');
+  const exSrc = read('modules/ex-i18n.js');
+  assert.ok(!/Ne posez pas de question[^\n]*\{name\}/.test(exSrc), 'aucun {name} dans la consigne « Ne posez pas de question »');
+  assert.ok(!/childDisplayName|NAME_KEYS/.test(i18nSrc + exSrc), 'childDisplayName et NAME_KEYS supprimés');
 });
 
 // 22. Générateurs branchés : pickTarget, exInstruction/exPraise, pas de Math.random dans ex-next/ex-online.

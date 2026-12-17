@@ -17,8 +17,6 @@
 // Les tables sont lues par nom (« TX_DRA », « GOAL_AR »…) : une langue qui en manque une reste
 // silencieuse plutôt que de casser l'ouverture de l'application.
 import { getDarijaScript } from './languages.js';
-// L S-11 : prénom actif de l'enfant pour les consignes. Repli neutre si le profil n'a pas de prénom.
-import { profile } from './aba.js';
 import * as DR_LATIN from './section-i18n-dr.js';
 import * as DR_ARABE from './section-i18n-dr-ar.js';
 import * as ARABE from './section-i18n-ar.js';
@@ -252,11 +250,11 @@ const EX_UI_DR_LATIN = {
   exSlideLetter: 'Jerr konsonn 3la voyelle : kaylse9o w kayt9raw.',
   exQuantity: 'Kmiya :',
   exHowMany: 'Ch7al ?',
-  exCloudCount: 'Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo {name}.',
+  exCloudCount: 'Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo ttfel.',
   exShowName: 'Wri li smiytek',
   exYesName: 'Iyeh, hada smiytek !',
   exCopyModel: 'Kteb ta7t lmodel',
-  exPointLetters: '{name} kaychir 3la kol 7arf w kaygolo.',
+  exPointLetters: 'ttfel kaychir 3la kol 7arf w kaygolo.',
   exFindSame: 'L9a li kif kif',
   exCopyCubes: 'Dir kif kif b lk3bat l7a9i9iyin 3la ttabla.',
   exWhatGoesWith: 'Chno kaymchi m3a hada ?',
@@ -266,7 +264,7 @@ const EX_UI_DR_LATIN = {
   exRightOrder: 'F tertib lme9ada !',
   exTryTogether: 'N3awdo m3a b3adna.',
   exNextTry: '➜ Mohawla jaya',
-  exMirrorNote: 'Lmraya kaywri {name} rasso. Ma kaytsjjel walo.',
+  exMirrorNote: 'Lmraya kaywri ttfel rasso. Ma kaytsjjel walo.',
   exShowSequence: '▶ Wri t-tasalsol',
   exThreeGestures: '3 iharat',
   exTwoGestures: '2 iharat',
@@ -303,11 +301,11 @@ const EX_UI_DR_ARABE = {
   exSlideLetter: 'جرّ كونسون على ڤواييل: كيلسقو وكيتقراو.',
   exQuantity: 'الكمية:',
   exHowMany: 'شحال؟',
-  exCloudCount: 'كبسي على السحابة لي جاية مع كل رقم كيڭولو {name}.',
+  exCloudCount: 'كبسي على السحابة لي جاية مع كل رقم كيڭولو الطفل.',
   exShowName: 'وري لي سميتك',
   exYesName: 'إيه، هادا سميتك!',
   exCopyModel: 'كتب تحت الموديل',
-  exPointLetters: '{name} كيشير على كل حرف وكيڭولو.',
+  exPointLetters: 'الطفل كيشير على كل حرف وكيڭولو.',
   exFindSame: 'لقى لي كيف كيف',
   exCopyCubes: 'دير كيف كيف بالكعبات الحقيقيين على الطابلة.',
   exWhatGoesWith: 'شنو كيمشي مع هادا؟',
@@ -317,7 +315,7 @@ const EX_UI_DR_ARABE = {
   exRightOrder: 'بالترتيب المقاد!',
   exTryTogether: 'نعاودو مع بعضنا.',
   exNextTry: '➜ المحاولة الجاية',
-  exMirrorNote: 'المرايا كتوري {name} راسو. ما كيتسجل والو.',
+  exMirrorNote: 'المرايا كتوري الطفل راسو. ما كيتسجل والو.',
   exShowSequence: '▶ وري التسلسل',
   exThreeGestures: '3 إشارات',
   exTwoGestures: '2 إشارات',
@@ -450,19 +448,6 @@ let activeLang = 'fr';
 export const setActiveLang = (code) => { activeLang = code || 'fr'; };
 export const getActiveLang = () => activeLang;
 
-// L S-11 : consignes qui désignaient l'enfant par un mot générique utilisent maintenant le prénom actif.
-const NAME_KEYS = new Set(['exCloudCount', 'exPointLetters', 'exMirrorNote']);
-
-// Prénom de l'enfant pour l'affichage, ou mot neutre si le profil n'a pas de prénom.
-export function childDisplayName(lang = 'fr') {
-  let name = '';
-  try { name = String((profile && profile.name) || '').trim(); } catch { name = ''; }
-  if (name) return name;
-  if (lang === 'ar') return 'الطفل';
-  if (lang === 'dr') return getDarijaScript() === 'latin' ? 'ttfl' : 'الطفل';
-  return 'l’enfant';
-}
-
 export function tx(key, lang, vars) {
   const t = tablesFor(lang);
   // v10.74 (lot design D) : consignes d'exercice ajoutées localement, dans l'écriture darija choisie.
@@ -471,7 +456,6 @@ export function tx(key, lang, vars) {
     : (lang === 'ar' ? EX_UI_AR : null);
   const raw = (extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key;
   const useVars = vars ? { ...vars } : {};
-  if (NAME_KEYS.has(key) && useVars.name === undefined) useVars.name = childDisplayName(lang);
   return Object.keys(useVars).length
     ? raw.replace(/\{(\w+)\}/g, (match, name) => (useVars[name] === undefined ? match : String(useVars[name])))
     : raw;

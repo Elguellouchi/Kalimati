@@ -520,8 +520,9 @@ test('Lot S : étape 6 — main pour une cible nouvelle, aucune aide pour une ci
   expect(res.hasSayCard).toBe(true);
 });
 
-// 6. Mouvement réduit : la main d'aide reste fixe ; aucun texte « lwld » / « الولد ».
-test('Lot S : mouvement réduit — main fixe, et aucun texte « lwld » / « الولد »', async ({ page }) => {
+// 6. Mouvement réduit : la main d'aide reste fixe ; aucun texte « lwld » / « الولد »,
+// aucun {name} affiché, et les phrases darija gardent ttfel / الطفل même avec un prénom de profil.
+test('Lot S : mouvement réduit — main fixe, sans « lwld » / « الولد » ni {name}, ttfel / الطفل avec prénom', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await boot(page);
   const res = await page.evaluate(async () => {
@@ -531,6 +532,8 @@ test('Lot S : mouvement réduit — main fixe, et aucun texte « lwld » / « ا
     const i18n = await import(new URL('modules/section-i18n.js', location.href).href);
     const lang = await import(new URL('modules/languages.js', location.href).href);
     const exI18n = await import(new URL('modules/ex-i18n.js', location.href).href);
+    const aba = await import(new URL('modules/aba.js', location.href).href);
+    const mirror = await import(new URL('modules/atelier-miroir.js', location.href).href);
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const reduced = widgets.isReducedMotion();
     widgets.setHintDelaySec(3, { persist: false });
@@ -555,32 +558,57 @@ test('Lot S : mouvement réduit — main fixe, et aucun texte « lwld » / « ا
     const movingHand = board.querySelectorAll('.choice-hand-moving').length;
     board.cleanup?.();
     board.remove();
-    // Textes rendus ou générés dans les deux écritures du darija et en arabe standard.
+    // Textes rendus ou générés avec un prénom de profil : les mots darija restent neutres.
     const original = lang.getDarijaScript();
+    const originalName = aba.profile.name;
     const texts = [];
+    const targets = [];
     const add = (label, text) => { if (text) texts.push({ label, text: String(text) }); };
+    const addTarget = (label, text, word) => {
+      add(label, text);
+      targets.push({ label, text: String(text || ''), word });
+    };
     add('body', document.body.innerText || '');
+    let mirrorCleanup = null;
+    let mirrorRoot = null;
     try {
+      aba.profile.name = 'Lina';
       for (const script of ['latin', 'arabe']) {
         lang.setDarijaScript(script);
-        for (const key of ['sessionEnd', 'sessionDoneNote', 'sessionEncore', 'sessionFini', 'sessionRemaining']) {
-          add(`tx ${script} ${key}`, i18n.tx(key, 'dr', { n: 3 }));
+        const word = script === 'latin' ? 'ttfel' : 'الطفل';
+        for (const key of ['exCloudCount', 'exPointLetters', 'exMirrorNote']) {
+          addTarget(`tx ${script} ${key}`, i18n.tx(key, 'dr'), word);
         }
-        const card = sp.sessionEndCard({ length: 3, lang: 'dr' });
-        add(`card ${script}`, card.innerText);
-        add(`ask ${script}`, exI18n.exTx('Ne posez pas de question : attendez que l’enfant nomme l’image.', 'dr'));
+        addTarget(`ask ${script}`, exI18n.exTx('Ne posez pas de question : attendez que l’enfant nomme l’image.', 'dr'), word);
+        addTarget(`ask prénom ${script}`, exI18n.exTx('Ne posez pas de question : attendez que l’enfant nomme l’image.', 'dr', { name: 'Lina' }), word);
       }
+      mirrorRoot = mirror.mirrorWorkshop({ lang: 'dr', parent: false, onCleanup: (fn) => { mirrorCleanup = fn; } });
+      document.body.append(mirrorRoot);
+      const mirrorNotes = Array.from(mirrorRoot.querySelectorAll('.atelier-adult .n4-consigne-dr')).map((n) => n.textContent);
+      for (let i = 0; i < mirrorNotes.length; i += 1) addTarget(`mirror note ${i}`, mirrorNotes[i], 'الطفل');
       add('ask ar', exI18n.exTx('Trouve le même :', 'ar'));
+      // Textes de séance inchangés.
+      for (const key of ['sessionEnd', 'sessionDoneNote', 'sessionEncore', 'sessionFini', 'sessionRemaining']) {
+        add(`session ${key}`, i18n.tx(key, 'dr', { n: 3 }));
+      }
+      const card = sp.sessionEndCard({ length: 3, lang: 'dr' });
+      add('card', card.innerText);
     } finally {
+      if (typeof mirrorCleanup === 'function') mirrorCleanup();
+      mirrorRoot?.remove();
+      aba.profile.name = originalName;
       lang.setDarijaScript(original);
     }
-    const bad = texts.filter(({ text }) => /lwld/i.test(text) || text.includes('الولد'));
+    const bad = texts.filter(({ text }) => /lwld/i.test(text) || text.includes('الولد') || /\{name\}/.test(text));
+    const neutralBad = targets.filter(({ text, word }) => !text.includes(word) || text.includes('Lina') || /\{name\}/.test(text));
     document.querySelectorAll('.session-announce, .session-end-card').forEach((n) => n.remove());
-    return { reduced, staticHand, movingHand, bad, count: texts.length };
+    return { reduced, staticHand, movingHand, bad, neutralBad, count: texts.length, targetCount: targets.length };
   });
   expect(res.reduced).toBe(true);
   expect(res.staticHand).toBe(true);
   expect(res.movingHand).toBe(0);
   expect(res.bad).toEqual([]);
+  expect(res.neutralBad).toEqual([]);
   expect(res.count).toBeGreaterThan(6);
+  expect(res.targetCount).toBeGreaterThanOrEqual(11);
 });
