@@ -10,6 +10,7 @@
 
 import { h, btn } from './util.js';
 import { proSignIn, proSignUp, proSignOut, proEmail, proLicenseProblem } from './pro-auth.js';
+import { isNativeApp } from './native-bridge.js';
 import {
   listProChildren, createProChildAccount, archiveProChild,
   revokeProChildLink, syncProCabinetFollowups, proPairingLinkFor, linkProChildrenLocally,
@@ -209,7 +210,9 @@ function proSignInBox(ctx) {
     h('p', { class: 'note' }, 'Facultatif et réversible. Suppose le « Mode équipe » (Progrès → Réseau). Le cabinet local fonctionne sans compte.'),
     h('div', { class: 'row wrap' }, emailInput, passInput, signInBtn),
     status,
-    h('details', { class: 'card-box' },
+    // Lot V : dans l'appli des stores, aucun compte ne se crée (sinon Apple et Google exigent la
+    // suppression du compte dans l'appli). La connexion reste possible ; l'inscription se fait sur le web.
+    isNativeApp() ? h('p', { class: 'note pro-signup-web' }, 'Pas encore de compte praticien ? Il se crée depuis la version web de Kalimati, puis vous vous connectez ici.') : h('details', { class: 'card-box' },
       h('summary', {}, '🆕 Créer un compte praticien'),
       h('p', { class: 'note' }, 'La confirmation d’email est obligatoire. Le compte démarre « en attente » : un administrateur vérifie le numéro professionnel et l’active. Aucun dossier ne peut être créé avant.'),
       h('div', { class: 'row wrap' }, roleSelect, specialtyInput, licenseInput, signUpPass),
