@@ -29,10 +29,11 @@ export const MIRROR_FACES = [
 const faceById = (id) => EMOTIONS.find((e) => e.id === id) || EMOTIONS[0];
 
 // Notes adultes, en français et en darija : le bouton 🔊 les lit dans la langue de l'atelier.
+// L S-11 (Lot S-bis) : mot neutre fixe « الطفل », sans prénom, pour garder l'accord des verbes.
 const NOTE_ADULTE_FR = 'L’application ne reconnaît pas le visage et ne mesure rien dans la caméra. C’est l’enfant qui appuie sur « J’ai fait le visage ». Un appui = un essai D.1 noté. « Avec aide » compte comme une réussite aidée.';
-const NOTE_ADULTE_DR = 'التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الولد هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.';
+const NOTE_ADULTE_DR = 'التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.';
 const NOTE_CAMERA_FR = 'La caméra ne sert qu’à montrer l’enfant en direct. Aucune photo, aucune vidéo n’est gardée ni envoyée.';
-const NOTE_CAMERA_DR = 'الكاميرا غير كتبيّن الولد مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.';
+const NOTE_CAMERA_DR = 'الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.';
 
 // Écrit l'incident au journal local, sans nom, sans image.
 function noteIncident(code) {

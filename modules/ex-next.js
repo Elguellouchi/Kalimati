@@ -24,8 +24,10 @@ import { CATALOG, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { conceptVisual, emojiSvg, prefetch } from './online-bank.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
-import { exTx } from './ex-i18n.js';
+import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
+import { getTrialState, pickTarget } from './choice-trial.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // ---------- Outils communs ----------
 const P = (goalId) => {
@@ -45,22 +47,50 @@ const askLine = (text) => h('p', { class: 'ask' }, text, btn('🔊', () => speak
 const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 const retryBtn = (next) => btn('➜ ' + exTx('Essai suivant', getActiveLang()), next, 'primary'); // après une erreur, l'adulte aide puis continue
 const items = (n, emoji) => h('div', { class: 'object-group' }, Array.from({ length: n }, () => h('span', {}, emoji)));
-
+// Lot S (L S-06) : lit la cible décidée par le moteur (pickTarget) ; repli sur l'ancien tirage, jamais « _ ».
+function engineTarget(goalId, ids, rand, fallback) {
+  try {
+    const res = pickTarget(goalId, ids, rand);
+    const raw = res && typeof res === 'object' ? res.targetId : res;
+    const id = raw !== null && raw !== undefined ? String(raw).trim() : '';
+    const kind = res && typeof res === 'object' && res.kind ? String(res.kind) : 'target';
+    if (id && id !== '_' && ids.includes(id)) return { id, kind, picked: true };
+  } catch (e) {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_cible_moteur_illisible', { module: 'modules/ex-next.js', sev: 'warn' });
+  }
+  const fb = typeof fallback === 'function' ? fallback() : fallback;
+  const fid = fb !== null && fb !== undefined ? String(fb).trim() : '';
+  return { id: fid && fid !== '_' ? fid : null, kind: 'target', picked: false };
+}
+// Lot S (L S-13) : tour déterministe pour les consignes et félicitations traduites.
+const turnFor = (goalId) => { try { return Math.max(0, Math.round(Number(getTrialState(goalId).trialCount) || 0)); } catch (e) { return 0; } };
+// Cible du moteur puis liste [cible, ...autres] de taille want, prête pour le plateau.
+const pickSet = (pick, rand, list, idOf, want, fallback) => {
+  const ids = list.map(idOf);
+  const pk = pick(ids, fallback || (() => idOf(rPick(rand, list))));
+  const target = list.find((x) => idOf(x) === pk.id) || rPick(rand, list);
+  return { target, set: [target, ...rSample(rand, list.filter((x) => x !== target), Math.max(0, want - 1))], kind: pk.kind };
+};
 // Choisir la bonne image. make(rand, p) → { ask, top?, choices: [{ correct, render | emoji | label }], item, cols? }
 function choiceGame(goalId, make) {
   return () => trialLoop((next) => {
     const p = P(goalId);
-    const t = make(nextTrialRandom(goalId), p);
+    const rand = nextTrialRandom(goalId);
+    const pick = (ids, fallback) => engineTarget(goalId, ids.map(String), rand, fallback);
+    const t = make(rand, p, pick);
     const lang = getActiveLang();
-    const ask = t.ask ? exTx(t.ask, lang) : '';
-    const praiseTx = t.praise ? exTx(t.praise, lang) : undefined;
-    const target = t.item !== undefined && t.item !== null ? String(t.item) : null;
+    const turn = turnFor(goalId);
+    const ask = t.ask ? exInstruction(t.ask, lang, { stage: p.stage, turn }) : '';
+    const praiseTxt = exPraise(t.praise || 'Bravo !', lang, { stage: p.stage, turn });
+    const target = t.target !== undefined && t.target !== null ? String(t.target)
+      : (t.item !== undefined && t.item !== null ? String(t.item) : null);
+    const correctChoice = (t.choices || []).find((c) => c && c.correct) || null; // L S-09 : mot cible après le bravo (jeu ou bon choix).
     const choices = (t.choices || []).map((c) => (c && c.correct && c.targetId === undefined && target ? { ...c, targetId: target } : c));
     if (ask) say(ask);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' }, ask ? askLine(ask) : null, t.top || null,
-      h('div', { class: t.wrap || '' }, choiceBoard({ gameId: goalId, targetId: target, choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTx, onAnswer: (first, choice, outcome) => {
-        rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level, ...(target ? { target } : {}) } });
+      h('div', { class: t.wrap || '' }, choiceBoard({ gameId: goalId, targetId: target, targetWord: t.word || (correctChoice && (correctChoice.word || correctChoice.label || correctChoice.fr || correctChoice.spoken)) || null, choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTxt, onAnswer: (first, choice, outcome) => {
+        rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level, stage: p.stage, ...(target ? { target } : {}), ...(t.form ? { form: t.form } : {}) } });
         after.replaceChildren(nextBtn(next));
       } })), after);
   });
@@ -77,7 +107,7 @@ function orderGame(goalId, make) {
     const after = h('div', { class: 'row center' });
     const slots = h('div', { class: 'order-slots' }, t.steps.map((_, i) => h('span', { class: 'order-slot' }, String(i + 1))));
     const lang = getActiveLang();
-    const ask = t.ask ? exTx(t.ask, lang) : '';
+    const ask = t.ask ? exInstruction(t.ask, lang, { stage: p.stage, turn: turnFor(goalId) }) : '';
     if (ask) say(ask);
     const buttons = rShuffle(rand, t.steps.map((s, i) => ({ s, i }))).map(({ s, i }) => {
       const el = h('button', { type: 'button', class: 'choice' }, s.render ? s.render() : emojiTile(s.emoji, s.variant || 0), s.label ? h('span', { class: 'label' }, s.label) : null);
@@ -91,7 +121,7 @@ function orderGame(goalId, make) {
         if (index === t.steps.length) {
           playClap();
           rateFromOutcome(goalId, outcomeFromErrors(errors), { item: t.item, meta: { level: p.level, game: 'ordre', ...(t.item !== undefined && t.item !== null ? { target: String(t.item) } : {}) } });
-          after.replaceChildren(praise(exTx('Bravo !', getActiveLang())), nextBtn(next));
+          after.replaceChildren(praise(exPraise('Bravo !', getActiveLang(), { stage: p.stage, turn: turnFor(goalId) })), nextBtn(next));
         }
       };
       return el;
@@ -109,7 +139,7 @@ function coachGame(goalId, make) {
       const p = P(goalId);
       const t = make(nextTrialRandom(goalId), p);
       const lang = getActiveLang();
-      const ask = t.ask ? exTx(t.ask, lang) : '';
+      const ask = t.ask ? exInstruction(t.ask, lang, { stage: p.stage, turn: turnFor(goalId) }) : '';
       if (ask) say(ask);
       stage.replaceChildren(ask ? askLine(ask) : null, ...[].concat(t.body || []),
         t.expected ? h('details', {}, h('summary', {}, exTx('Réponse attendue (pour l’adulte)', getActiveLang())), h('p', { class: 'adult-text' }, t.expected)) : null,
@@ -178,21 +208,28 @@ const b7 = orderGame('B.7', (rand, p) => {
   return { ask: 'Du plus petit au plus grand', item: c.id, steps: Array.from({ length: n }, (_, i) => ({ render: () => sizedEmoji(c.emoji, 0.3 + (0.7 * i) / (n - 1)) })) };
 });
 
-const b8 = choiceGame('B.8', (rand, p) => {
+const b8 = choiceGame('B.8', (rand, p, pick) => {
   const patterns = p.level <= 150 ? ['ABAB'] : (p.level <= 500 ? ['ABAB', 'AABB'] : ['ABAB', 'AABB', 'ABC', 'ABBA']);
   const pattern = rPick(rand, patterns);
   const poolB8 = pool('B.8');
-  const symbols = rSample(rand, poolB8, 3);
+  // L S-06 : le symbole manquant vient du moteur ; on construit la suite autour de lui.
+  const len = pattern === 'ABC' ? 8 : 7;
+  const slotIdx = pattern.charCodeAt((len - 1) % pattern.length) - 65;
+  const missing = pickSet(pick, rand, poolB8, (c) => c.id, 1).target;
+  const othersPool = poolB8.filter((c) => c !== missing);
+  const symbols = [null, null, null];
+  symbols[slotIdx] = missing;
+  const fill = rShuffle(rand, othersPool);
+  [0, 1, 2].filter((i) => i !== slotIdx).forEach((i, k) => { symbols[i] = fill[k] || missing; });
   // Si le vivier est minuscule, on réutilise le symbole disponible plutôt que de laisser un trou.
   const unit = [...pattern].map((ch) => symbols[ch.charCodeAt(0) - 65] || symbols[0]);
-  const line = [...unit, ...unit, ...unit].slice(0, pattern === 'ABC' ? 8 : 7);
-  const missing = line[line.length - 1];
+  const line = [...unit, ...unit, ...unit].slice(0, len);
   const want = choicesWant('B.8');
   const extraNeed = Math.max(0, want - 1 - (symbols.length - 1));
   const others = symbols.filter((s) => s !== missing)
     .concat(rSample(rand, poolB8.filter((c) => !symbols.includes(c)), extraNeed))
     .slice(0, want - 1);
-  return { ask: 'Qu’est-ce qui vient après ?', item: pattern,
+  return { ask: 'Qu’est-ce qui vient après ?', item: missing.id, word: missing.fr,
     top: h('div', { class: 'pattern-row' }, line.slice(0, -1).map((c) => emojiTile(c.emoji)), h('span', { class: 'mystery' }, '❓')),
     choices: [missing, ...others].map((c) => ({ correct: c === missing, render: () => emojiTile(c.emoji) })) };
 });
@@ -221,13 +258,16 @@ const b9 = () => trialLoop((next) => {
   return stage;
 });
 
-const b10 = choiceGame('B.10', (rand) => {
+const b10 = choiceGame('B.10', (rand, p, pick) => {
   const groups = GROUPS.filter((g) => g.items.length >= 5);
   const [g1, g2] = rSample(rand, groups, 2);
   const same = rSample(rand, g1.items, choicesWant('B.10') - 1);
   const outside = g2.items.filter((c) => !g1.items.includes(c));
-  const odd = rPick(rand, outside.length ? outside : CATALOG.filter((c) => !g1.items.includes(c)));
-  return { ask: 'Trouve l’intrus', item: `${g1.id}/${odd.id}`,
+  const oddPool = outside.length ? outside : CATALOG.filter((c) => !g1.items.includes(c));
+  // L S-06 : le moteur choisit l'intrus (clé « groupe/intrus » comme item enregistré).
+  const pickedOdd = pick(oddPool.map((c) => `${g1.id}/${c.id}`), () => `${g1.id}/${rPick(rand, oddPool).id}`);
+  const odd = oddPool.find((c) => `${g1.id}/${c.id}` === pickedOdd.id) || rPick(rand, oddPool);
+  return { ask: 'Trouve l’intrus', item: `${g1.id}/${odd.id}`, word: odd.fr,
     choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
 
@@ -241,23 +281,27 @@ const b11 = orderGame('B.11', (rand, p) => {
 const MATRIX_SHAPES = [['●', 'rond'], ['▲', 'triangle'], ['■', 'carré'], ['★', 'étoile']];
 const MATRIX_COLORS = [['#E57373', 'rouge'], ['#64B5F6', 'bleu'], ['#FFD54F', 'jaune'], ['#81C784', 'vert']];
 const shapeTile = ([glyph], [color]) => h('span', { class: 'shape-tile', style: { color } }, glyph);
-const b12 = choiceGame('B.12', (rand, p) => {
+const b12 = choiceGame('B.12', (rand, p, pick) => {
   const n = p.level <= 300 ? 2 : 3;
+  // L S-06 : le moteur choisit la case manquante (clé « forme-couleur ») ; la grille se construit autour.
+  const combos = MATRIX_SHAPES.flatMap((s) => MATRIX_COLORS.map((col) => ({ s, col, id: `${s[1]}-${col[1]}` })));
+  const answer = pickSet(pick, rand, combos, (x) => x.id, 1).target;
   const shapes = rSample(rand, MATRIX_SHAPES, n);
   const colors = rSample(rand, MATRIX_COLORS, n);
-  const r = rInt(rand, 0, n - 1); const c = rInt(rand, 0, n - 1);
+  if (!shapes.includes(answer.s)) shapes[rInt(rand, 0, n - 1)] = answer.s;
+  if (!colors.includes(answer.col)) colors[rInt(rand, 0, n - 1)] = answer.col;
+  const r = shapes.indexOf(answer.s); const c = colors.indexOf(answer.col);
   const grid = h('div', { class: 'matrix-grid', style: { '--n': n } }, shapes.flatMap((s, i) => colors.map((col, j) => (i === r && j === c ? h('span', { class: 'mystery' }, '❓') : shapeTile(s, col)))));
-  const answer = [shapes[r], colors[c]];
-  const wrong = rShuffle(rand, MATRIX_SHAPES.flatMap((s) => MATRIX_COLORS.map((col) => [s, col])).filter(([s, col]) => !(s === answer[0] && col === answer[1]))).slice(0, choicesWant('B.12') - 1);
-  return { ask: 'Qu’est-ce qui manque ?', item: `${answer[0][1]}-${answer[1][1]}`, top: grid,
-    choices: [answer, ...wrong].map(([s, col]) => ({ correct: s === answer[0] && col === answer[1], render: () => shapeTile(s, col) })) };
+  const wrong = rShuffle(rand, combos.filter((x) => x !== answer)).slice(0, choicesWant('B.12') - 1);
+  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: `${answer.s[1]} ${answer.col[1]}`, top: grid,
+    choices: [answer, ...wrong].map(({ s, col }) => ({ correct: s === answer.s && col === answer.col, render: () => shapeTile(s, col) })) };
 });
 
-const b13 = choiceGame('B.13', (rand) => {
-  const set = rSample(rand, pool('B.13', (c) => !['formes', 'lieux', 'corps'].includes(c.cat)), choicesWant('B.13'));
-  const target = set[0];
+const b13 = choiceGame('B.13', (rand, p, pick) => {
+  const allB13 = pool('B.13', (c) => !['formes', 'lieux', 'corps'].includes(c.cat));
+  const { target, set } = pickSet(pick, rand, allB13, (c) => c.id, choicesWant('B.13'));
   const shadow = h('div', { class: 'big-card model-card silhouette' }, emojiTile(target.emoji));
-  return { ask: 'À qui est cette ombre ?', item: target.id, top: shadow, choices: set.map((c) => ({ correct: c === target, render: () => emojiTile(c.emoji) })) };
+  return { ask: 'À qui est cette ombre ?', item: target.id, word: target.fr, top: shadow, choices: set.map((c) => ({ correct: c === target, render: () => emojiTile(c.emoji) })) };
 });
 
 const b14 = () => {
@@ -280,15 +324,17 @@ const b14 = () => {
 // ---------- C : langage réceptif ----------
 const TINTS = [['rose', 0], ['vert', 1]];
 const tintedEmoji = (emoji, scale, variant) => { const s = h('span', { class: 'visual concept-visual' }); const bg = ['#FDE7EF', '#E3F4EF'][variant]; s.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="34" fill="${bg}"/><text x="100" y="108" font-size="${Math.round(130 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
-const c5 = choiceGame('C.5', (rand, p) => {
+const c5 = choiceGame('C.5', (rand, p, pick) => {
   const c = rPick(rand, pool('C.5', (x) => !['formes', 'lieux'].includes(x.cat)));
   const two = p.level > 300;
   // C.5 : 2 tailles, puis 2 tailles × 2 fonds au-delà du niveau 300, donc 2 puis 4 images au plus.
   const sizes = [['grand', 1], ['petit', 0.45]];
   const options = two ? sizes.flatMap(([s, k]) => TINTS.map(([t, v]) => ({ s, k, t, v }))) : sizes.map(([s, k]) => ({ s, k, t: '', v: 0 }));
-  const target = rPick(rand, options);
+  // L S-06 : le moteur choisit l'image-cible (taille + fond, clé identique à l'item enregistré).
+  const optId = (o) => `${o.s}${o.t}`;
+  const target = pickSet(pick, rand, options, optId, 1).target;
   const ask = `Montre le ${target.s} ${c.fr}${two ? ` sur fond ${target.t}` : ''}`;
-  return { ask, item: `${target.s}${target.t}`, choices: rShuffle(rand, options).map((o) => ({ correct: o === target, render: () => tintedEmoji(c.emoji, o.k, o.v) })) };
+  return { ask, word: c.fr, item: optId(target), choices: rShuffle(rand, options).map((o) => ({ correct: o === target, render: () => tintedEmoji(c.emoji, o.k, o.v) })) };
 });
 
 const PREPS = ['sur', 'sous', 'dans', 'devant', 'derrière'];
@@ -306,22 +352,25 @@ function prepScene(emoji, prep) {
   el.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`));
   return el;
 }
-const c6 = choiceGame('C.6', (rand, p) => {
+const c6 = choiceGame('C.6', (rand, p, pick) => {
   const c = rPick(rand, pool('C.6', (x) => ['ferme', 'jouets', 'fruits'].includes(x.cat)));
   const preps = PREPS.slice(0, p.level <= 150 ? 3 : 5);
-  const target = rPick(rand, preps);
+  // L S-06 : le moteur choisit la préposition-cible.
+  const target = pickSet(pick, rand, preps, (x) => x, 1).target;
   // C.6 : 5 prépositions au plus (3 avant le niveau 151), donc 5 images au plus.
   const want = Math.min(preps.length, choicesWant('C.6'));
   const shown = [target, ...rSample(rand, preps.filter((x) => x !== target), want - 1)];
-  return { ask: `Montre : ${c.fr} ${target} la boîte`, item: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c.emoji, x) })) };
+  return { ask: `Montre : ${c.fr} ${target} la boîte`, item: target, word: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c.emoji, x) })) };
 });
 
-const c7 = choiceGame('C.7', (rand) => {
+const c7 = choiceGame('C.7', (rand, p, pick) => {
   const want = choicesWant('C.7');
-  const g = rPick(rand, GROUPS.filter((x) => x.items.length >= Math.max(5, want - 1)));
+  // L S-06 : le moteur choisit le groupe-cible (item enregistré = identifiant du groupe).
+  const eligible = GROUPS.filter((x) => x.items.length >= Math.max(5, want - 1));
+  const g = pickSet(pick, rand, eligible, (x) => x.id, 1).target;
   const odd = rPick(rand, CATALOG.filter((c) => !g.items.includes(c) && c.cat !== 'formes'));
   const same = rSample(rand, g.items, want - 1);
-  return { ask: `Montre celui qui n’est PAS : ${g.label.toLowerCase()}`, item: g.id, choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
+  return { ask: `Montre celui qui n’est PAS : ${g.label.toLowerCase()}`, item: g.id, word: odd.fr, choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
 
 const c8 = () => trialLoop((next) => {
@@ -344,19 +393,20 @@ const c8 = () => trialLoop((next) => {
   } }, pic(o)))), after);
 });
 
-const c9 = choiceGame('C.9', (rand) => {
-  const set = rSample(rand, VERBS, choicesWant('C.9'));
-  return { ask: `Qui ${set[0].fr} ?`, item: set[0].id, choices: set.map((v) => ({ correct: v === set[0], render: () => emojiTile(v.emoji) })) };
+const c9 = choiceGame('C.9', (rand, p, pick) => {
+  // L S-06 : le moteur choisit le verbe-cible.
+  const { target: verb, set } = pickSet(pick, rand, VERBS, (v) => v.id, choicesWant('C.9'));
+  return { ask: `Qui ${verb.fr} ?`, item: verb.id, word: verb.fr, choices: set.map((v) => ({ correct: v === verb, render: () => emojiTile(v.emoji) })) };
 });
 
 const PRONOUNS = [['il', '👦'], ['elle', '👧'], ['ils', '👦👦'], ['elles', '👧👧']];
-const c10 = choiceGame('C.10', (rand) => {
+const c10 = choiceGame('C.10', (rand, p, pick) => {
   const verb = rPick(rand, VERBS.slice(0, 20));
   // C.10 : 4 pronoms seulement, donc 4 images au plus.
-  const set = rSample(rand, PRONOUNS, Math.min(PRONOUNS.length, choicesWant('C.10')));
-  const target = rPick(rand, set);
+  // L S-06 : le moteur choisit le pronom-cible.
+  const { target, set } = pickSet(pick, rand, PRONOUNS, (x) => x[0], Math.min(PRONOUNS.length, choicesWant('C.10')));
   const tile = ([, who]) => h('span', { class: 'pronoun-tile' }, who, h('small', {}, verb.emoji));
-  return { ask: `Montre : ${target[0]} ${verb.fr}`, item: target[0], choices: set.map((x) => ({ correct: x === target, render: () => tile(x) })) };
+  return { ask: `Montre : ${target[0]} ${verb.fr}`, item: target[0], word: `${target[0]} ${verb.fr}`, choices: set.map((x) => ({ correct: x === target, render: () => tile(x) })) };
 });
 
 // ---------- D, E : imitation ----------
@@ -447,9 +497,10 @@ const g7 = coachGame('G.7', (rand) => {
 });
 const WH_WHERE = [['Où on dort ?', '🛏️', 'lit'], ['Où on se lave ?', '🛁', 'baignoire'], ['Où on fait les courses ?', '🛒', 'supermarché'], ['Où vivent les poissons ?', '🌊', 'mer'], ['Où on met les habits ?', '🚪', 'armoire'], ['Qui conduit le bus ?', '🧑‍✈️', 'chauffeur'], ['Qui s’occupe des malades ?', '🧑‍⚕️', 'docteur'], ['Qui éteint le feu ?', '🧑‍🚒', 'pompier'], ['Qui fait le pain ?', '🥖', 'boulanger'], ['Qui travaille à l’école ?', '👩‍🏫', 'maîtresse']];
 const WH_WHEN = [['Quand est-ce qu’on dort ?', '🌙', 'la nuit'], ['Quand prend-on le petit-déjeuner ?', '🌅', 'le matin'], ['Quand met-on un manteau ?', '❄️', 'quand il fait froid'], ['Pourquoi prend-on un parapluie ?', '🌧️', 'parce qu’il pleut'], ['Pourquoi on mange ?', '😋', 'parce qu’on a faim'], ['Pourquoi on boit ?', '🥵', 'parce qu’on a soif'], ['Pourquoi va-t-on au lit ?', '🥱', 'parce qu’on est fatigué'], ['Pourquoi se lave-t-on les mains ?', '🦠', 'parce qu’elles sont sales']];
-const whGame = (goalId, list) => choiceGame(goalId, (rand) => {
-  const set = rSample(rand, list, Math.min(list.length, choicesWant(goalId)));
-  return { ask: set[0][0], item: set[0][2], choices: set.map(([, emoji, label]) => ({ correct: label === set[0][2], label, render: () => emojiTile(emoji) })) };
+const whGame = (goalId, list) => choiceGame(goalId, (rand, p, pick) => {
+  // L S-06 : le moteur choisit la réponse-cible (item enregistré = libellé de la réponse).
+  const { target: first, set } = pickSet(pick, rand, list, (x) => x[2], Math.min(list.length, choicesWant(goalId)));
+  return { ask: first[0], item: first[2], choices: set.map(([, emoji, label]) => ({ correct: label === first[2], label, render: () => emojiTile(emoji) })) };
 });
 const h6 = coachGame('H.6', (rand) => {
   const g = rPick(rand, GROUPS.filter((x) => x.items.length >= 6 && !x.id.startsWith('tag')));
@@ -461,9 +512,10 @@ const h6 = coachGame('H.6', (rand) => {
   return { item: g.id, ask: `Dis-moi 3 mots : ${g.label.toLowerCase()}`, body: [slots, h('p', { class: 'note' }, 'Touchez une case à chaque mot dit.')], expected: rSample(rand, g.items, 6).map((c) => c.fr).join(', '), labels: { plus: '3 mots cités ✅' } };
 });
 const OPPOSITES = [['🔥', 'chaud', '🧊', 'froid'], ['🐘', 'grand', '🐭', 'petit'], ['🚪', 'ouvert', '🔒', 'fermé'], ['☀️', 'jour', '🌙', 'nuit'], ['😊', 'content', '😢', 'triste'], ['⬆️', 'haut', '⬇️', 'bas'], ['🐇', 'rapide', '🐢', 'lent'], ['💡', 'allumé', '🌑', 'éteint'], ['🧼', 'propre', '🟫', 'sale'], ['🍽️', 'plein', '🥣', 'vide']];
-const h7 = choiceGame('H.7', (rand) => {
-  const set = rSample(rand, OPPOSITES, choicesWant('H.7'));
-  const [e, w, oe, ow] = set[0];
+const h7 = choiceGame('H.7', (rand, p, pick) => {
+  // L S-06 : le moteur choisit le mot-cible (premier mot de la paire, comme item enregistré).
+  const { target: first, set } = pickSet(pick, rand, OPPOSITES, (x) => x[1], Math.min(OPPOSITES.length, choicesWant('H.7')));
+  const [e, w, oe, ow] = first;
   return { ask: `Le contraire de « ${w} », c’est…`, item: w, top: bigCard(e, w), choices: [{ correct: true, label: ow, render: () => emojiTile(oe) }, ...set.slice(1).map(([, , xe, xw]) => ({ correct: false, label: xw, render: () => emojiTile(xe) }))] };
 });
 
@@ -495,8 +547,9 @@ function memoryGame(rand, pairs) {
   return [grid, out];
 }
 const k3 = coachGame('K.3', (rand, p) => ({ item: 'memory', ask: 'Memory : chacun son tour !', body: memoryGame(rand, rSample(rand, pool('K.3', (c) => c.emoji), Math.min(8, 3 + Math.floor(p.level / 150)))), labels: { plus: 'A respecté les règles et les tours ✅' } }));
-const l4 = choiceGame('L.4', (rand) => {
-  const s = rPick(rand, SITUATIONS);
+const l4 = choiceGame('L.4', (rand, p, pick) => {
+  // L S-06 : le moteur choisit la situation-cible (item enregistré).
+  const s = pickSet(pick, rand, SITUATIONS, (x) => x.id, 1).target;
   const who = rPick(rand, [sisterName(), 'Papa', 'Maman']);
   const target = EMOTIONS.find((e) => e.id === s.emotion) || rPick(rand, EMOTIONS);
   const others = rSample(rand, EMOTIONS.filter((e) => e !== target), Math.min(EMOTIONS.length, choicesWant('L.4')) - 1);
@@ -521,34 +574,42 @@ const m4 = () => {
   return h('div', { class: 'stack' }, timer.element, out, h('details', {}, h('summary', {}, 'Noter sans le sablier'), ratingPanel('M.4', { item: 'groupe-10min' })));
 };
 const n4 = coachGame('N.4', () => ({ item: 'ranger', body: [sequenceBoard([['🖍️', 'Ranger les crayons'], ['👝', 'Fermer la trousse'], ['📓', 'Ranger le cahier'], ['🎒', 'Tout mettre dans le sac']]).element], labels: { plus: 'A tout rangé seule ✅' } }));
-const p4 = choiceGame('P.4', (rand) => {
-  const set = rSample(rand, pool('P.4', (c) => c.cat !== 'formes'), choicesWant('P.4'));
+const p4 = choiceGame('P.4', (rand, p, pick) => {
+  // L S-06 : le moteur choisit la cible ; sonde de généralisation = modèle en picto au lieu de la photo.
+  const allP4 = pool('P.4', (c) => c.cat !== 'formes');
+  const { target, set, kind } = pickSet(pick, rand, allP4, (c) => c.id, choicesWant('P.4'));
   prefetch(set);
-  return { ask: 'Trouve le même en dessin', item: set[0].id, top: h('div', { class: 'big-card model-card' }, pic(set[0], 'photo')), choices: set.map((c) => ({ correct: c === set[0], render: () => conceptVisual(c, { style: 'drawing', variant: 2 }) })) };
+  const modelStyle = kind === 'probe-generalisation' ? 'picto' : 'photo';
+  return { ask: 'Trouve le même en dessin', item: target.id, word: target.fr, form: modelStyle, top: h('div', { class: 'big-card model-card' }, pic(target, modelStyle)), choices: set.map((c) => ({ correct: c === target, render: () => conceptVisual(c, { style: 'drawing', variant: 2 }) })) };
 });
 
 // ---------- Q, R, S, T : académique ----------
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const q4 = choiceGame('Q.4', (rand, p) => {
+const q4 = choiceGame('Q.4', (rand, p, pick) => {
   const letters = p.level <= 150 ? 'AEIOUMLPST'.split('') : ABC;
-  const set = rSample(rand, letters, Math.min(letters.length, choicesWant('Q.4')));
-  return { ask: `Trouve la petite lettre de ${set[0]}`, item: set[0], wrap: 'letters', top: h('div', { class: 'letter-card' }, set[0]), choices: set.map((l) => ({ correct: l === set[0], emoji: l.toLowerCase() })) };
+  // L S-06 : le moteur choisit la lettre-cible.
+  const { target: letter, set } = pickSet(pick, rand, letters, (l) => l, Math.min(letters.length, choicesWant('Q.4')));
+  return { ask: `Trouve la petite lettre de ${letter}`, item: letter, word: letter, wrap: 'letters', top: h('div', { class: 'letter-card' }, letter), choices: set.map((l) => ({ correct: l === letter, emoji: l.toLowerCase() })) };
 });
 const SYLLABLES = ['AR', 'AL', 'OR', 'IL', 'UR', 'AS', 'OS', 'MAR', 'SOL', 'PAR', 'LIR', 'MOR', 'SAL', 'POL', 'RAS', 'MUR', 'BOL', 'SAC', 'LAC', 'PIC'];
-const q5 = choiceGame('Q.5', (rand, p) => {
+const q5 = choiceGame('Q.5', (rand, p, pick) => {
   const list = p.level <= 300 ? SYLLABLES.slice(0, 7) : SYLLABLES;
-  const set = rSample(rand, list, Math.min(list.length, choicesWant('Q.5')));
-  return { ask: `Montre « ${set[0].toLowerCase()} »`, item: set[0], wrap: 'words', choices: set.map((s) => ({ correct: s === set[0], emoji: s })) };
+  // L S-06 : le moteur choisit la syllabe-cible.
+  const { target: syl, set } = pickSet(pick, rand, list, (x) => x, Math.min(list.length, choicesWant('Q.5')));
+  return { ask: `Montre « ${syl.toLowerCase()} »`, item: syl, word: syl, wrap: 'words', choices: set.map((s) => ({ correct: s === syl, emoji: s })) };
 });
-const q6 = choiceGame('Q.6', (rand, p) => {
+const q6 = choiceGame('Q.6', (rand, p, pick) => {
   const maxLen = p.level <= 150 ? 4 : 7;
-  const set = rSample(rand, pool('Q.6', (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && c.fr.length <= maxLen), choicesWant('Q.6'));
-  return { item: set[0].id, top: h('div', { class: 'model-word' }, set[0].fr.toUpperCase()), ask: 'Quelle image va avec ce mot ?', choices: set.map((c) => ({ correct: c === set[0], render: () => pic(c) })) };
+  // L S-06 : le moteur choisit le mot-cible (image attendue).
+  const poolQ6 = pool('Q.6', (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && c.fr.length <= maxLen);
+  const { target, set } = pickSet(pick, rand, poolQ6, (c) => c.id, choicesWant('Q.6'));
+  return { item: target.id, word: target.fr, top: h('div', { class: 'model-word' }, target.fr.toUpperCase()), ask: 'Quelle image va avec ce mot ?', choices: set.map((c) => ({ correct: c === target, render: () => pic(c) })) };
 });
 const SENTENCES = [['Le chat dort', '🐱', '😴'], ['Le chien mange', '🐶', '🍖'], ['Papa lit', '👨', '📖'], ['Maman boit', '👩', '🥛'], ['La fille court', '👧', '🏃'], ['Le bébé pleure', '👶', '😭'], ['Le poisson nage', '🐟', '🌊'], ['L’oiseau vole', '🐦', '☁️']];
-const q7 = choiceGame('Q.7', (rand) => {
-  const set = rSample(rand, SENTENCES, Math.min(SENTENCES.length, choicesWant('Q.7')));
-  return { item: set[0][0], top: h('div', { class: 'model-word small' }, set[0][0].toUpperCase()), ask: 'Lis la phrase et montre l’image', choices: set.map(([text, a, b]) => ({ correct: text === set[0][0], render: () => h('span', { class: 'pronoun-tile' }, a, h('small', {}, b)) })) };
+const q7 = choiceGame('Q.7', (rand, p, pick) => {
+  // L S-06 : le moteur choisit la phrase-cible (item enregistré = texte de la phrase).
+  const { target: first, set } = pickSet(pick, rand, SENTENCES, (x) => x[0], Math.min(SENTENCES.length, choicesWant('Q.7')));
+  return { item: first[0], word: first[0], top: h('div', { class: 'model-word small' }, first[0].toUpperCase()), ask: 'Lis la phrase et montre l’image', choices: set.map(([text, a, b]) => ({ correct: text === first[0], render: () => h('span', { class: 'pronoun-tile' }, a, h('small', {}, b)) })) };
 });
 const thingFor = (goalId, rand) => rPick(rand, pool(goalId, (c) => ['fruits', 'jouets', 'ferme', 'legumes'].includes(c.cat))).emoji;
 const r4 = coachGame('R.4', (rand, p) => {
@@ -562,10 +623,11 @@ const r4 = coachGame('R.4', (rand, p) => {
   }));
   return { item: String(n), ask: 'Compte en touchant chaque objet', body: [mat], expected: String(n), labels: { plus: 'Compté juste ✅' } };
 });
-const r5 = choiceGame('R.5', (rand, p) => {
+const r5 = choiceGame('R.5', (rand, p, pick) => {
   // R.5 : comparaison de 2 groupes seulement (2 images), le niveau règle le mode et la taille des groupes.
   const max = Math.min(10, Math.max(5, p.maxCount));
-  const mode = rPick(rand, p.level <= 150 ? ['plus', 'moins'] : ['plus', 'moins', 'autant']);
+  // L S-06 : le moteur choisit le mode-cible (item enregistré).
+  const mode = pickSet(pick, rand, p.level <= 150 ? ['plus', 'moins'] : ['plus', 'moins', 'autant'], (x) => x, 1).target;
   const emoji = thingFor('R.5', rand);
   const a = rInt(rand, 1, max);
   if (mode === 'autant') {
@@ -577,27 +639,33 @@ const r5 = choiceGame('R.5', (rand, p) => {
   const ok = (x, y) => (mode === 'plus' ? x > y : x < y);
   return { ask: `Où y en a-t-il le ${mode} ?`, item: mode, choices: [[a, ok(a, b)], [b, ok(b, a)]].map(([n, good]) => ({ correct: good, render: () => items(n, emoji) })) };
 });
-const mathGame = (goalId, minus) => choiceGame(goalId, (rand, p) => {
+const mathGame = (goalId, minus) => choiceGame(goalId, (rand, p, pick) => {
   const max = Math.min(10, Math.max(4, p.maxCount));
   const emoji = thingFor(goalId, rand);
-  const a = rInt(rand, 2, minus ? max : max - 1);
-  const b = minus ? rInt(rand, 1, a - 1) : rInt(rand, 1, max - a);
-  const total = minus ? a - b : a + b;
+  // L S-06 : le moteur choisit le résultat-cible ; on tire une opération qui donne ce résultat.
+  const minTotal = minus ? 1 : 3;
+  const maxTotal = minus ? max - 1 : max;
+  const totals = []; for (let x = minTotal; x <= maxTotal; x += 1) totals.push(String(x));
+  const fbTotal = String(rInt(rand, minTotal, Math.max(minTotal, maxTotal)));
+  const pickedM = pick(totals, () => fbTotal);
+  const total = totals.includes(pickedM.id) ? Number(pickedM.id) : Number(fbTotal);
+  const a = minus ? total + rInt(rand, 1, Math.max(1, max - total)) : rInt(rand, 2, Math.max(2, total - 1));
+  const b = minus ? a - total : total - a;
   const top = minus
     ? h('div', { class: 'object-group' }, Array.from({ length: a }, (_, i) => h('span', { class: i >= a - b ? 'crossed' : '' }, emoji)))
     : h('div', { class: 'addition' }, items(a, emoji), h('span', { class: 'op' }, '+'), items(b, emoji));
   // R.6 / R.7 : 4 nombres proches au plus, donc 5 images au plus.
   const others = rSample(rand, [total - 2, total - 1, total + 1, total + 2].filter((x) => x >= 0 && x <= 20), choicesWant(goalId) - 1);
-  return { ask: minus ? `${a} moins ${b}, combien il en reste ?` : `${a} plus ${b}, combien en tout ?`, item: `${a}${minus ? '-' : '+'}${b}`, top, wrap: 'letters', choices: [total, ...others].map((x) => ({ correct: x === total, emoji: String(x) })) };
+  return { ask: minus ? `${a} moins ${b}, combien il en reste ?` : `${a} plus ${b}, combien en tout ?`, item: `${a}${minus ? '-' : '+'}${b}`, target: String(total), word: String(total), top, wrap: 'letters', choices: [total, ...others].map((x) => ({ correct: x === total, emoji: String(x) })) };
 });
-const r8 = choiceGame('R.8', (rand, p) => {
+const r8 = choiceGame('R.8', (rand, p, pick) => {
   const max = Math.min(20, Math.max(10, p.maxCount));
-  const start = rInt(rand, 1, max - 4);
+  const missing = Number(pick(Array.from({ length: max - 3 }, (_, i) => String(i + 2)), () => String(rInt(rand, 2, max - 2))).id); // L S-06 : nombre manquant choisi par le moteur
+  const hole = Math.max(1, Math.min(3, missing - 1)), start = missing - hole;
   const seq = [start, start + 1, start + 2, start + 3, start + 4];
-  const hole = rInt(rand, 1, 3);
   // R.8 : 4 nombres proches au plus, donc 5 images au plus.
   const others = rSample(rand, [seq[hole] - 2, seq[hole] + 2, seq[hole] + 3, seq[hole] - 3].filter((x) => x > 0), choicesWant('R.8') - 1);
-  return { ask: 'Quel nombre manque ?', item: String(seq[hole]), wrap: 'letters', top: h('div', { class: 'pattern-row number-line' }, seq.map((n, i) => h('span', { class: 'num' }, i === hole ? '❓' : String(n)))), choices: [seq[hole], ...others].map((x) => ({ correct: x === seq[hole], emoji: String(x) })) };
+  return { ask: 'Quel nombre manque ?', item: String(seq[hole]), word: String(seq[hole]), wrap: 'letters', top: h('div', { class: 'pattern-row number-line' }, seq.map((n, i) => h('span', { class: 'num' }, i === hole ? '❓' : String(n)))), choices: [seq[hole], ...others].map((x) => ({ correct: x === seq[hole], emoji: String(x) })) };
 });
 const shapeOptions = (ids) => ids.map((id) => ({ id, label: SHAPES[id].label, spec: () => ({ strokes: SHAPES[id].strokes }) }));
 const lowerOptions = Object.keys(LOWER_LETTERS).map((ch) => ({
@@ -642,11 +710,12 @@ const t4 = coachGame('T.4', (rand, p) => {
 
 // ---------- U à Z : autonomie et motricité ----------
 const WEATHER = [['☀️', 'Il fait chaud', ['👕', '🩳', '🧢'], ['🧥', '🧤']], ['❄️', 'Il fait froid', ['🧥', '🧤', '🧣'], ['🩳', '🩴']], ['🌧️', 'Il pleut', ['☂️', '👢', '🧥'], ['🩴', '🕶️']]];
-const u4 = choiceGame('U.4', (rand) => {
+const u4 = choiceGame('U.4', (rand, p, pick) => {
   // U.4 : 2 mauvais choix par météo, donc 3 images au plus.
-  const [emoji, text, good, bad] = rPick(rand, WEATHER);
+  const pw = pick(WEATHER.map((w) => w[1]), () => rPick(rand, WEATHER)[1]);
+  const [emoji, text, good, bad] = WEATHER.find((w) => w[1] === pw.id) || rPick(rand, WEATHER);
   const right = rPick(rand, good);
-  return { ask: `${text}. Qu’est-ce qu’on met ?`, item: text, top: bigCard(emoji, text), choices: [{ correct: true, render: () => emojiTile(right) }, ...rSample(rand, bad, 2).map((b) => ({ correct: false, render: () => emojiTile(b) }))] };
+  return { ask: `${text}. Qu’est-ce qu’on met ?`, item: text, word: right[1], top: bigCard(emoji, text), choices: [{ correct: true, render: () => emojiTile(right) }, ...rSample(rand, bad, 2).map((b) => ({ correct: false, render: () => emojiTile(b) }))] };
 });
 const v4 = () => {
   const order = ['🍽️', '🥛', '🥄', '🍴'];
@@ -676,19 +745,20 @@ const x4 = () => {
 const y4 = coachGame('Y.4', () => ({ item: 'parcours-5', body: [sequenceBoard([['🦩', 'Cloche-pied'], ['⭕', 'Sauter dans les cerceaux'], ['🤸', 'Rouler'], ['🪵', 'Marcher en équilibre'], ['🏀', 'Lancer dans le panier']]).element], labels: { plus: 'Parcours complet seule ✅' } }));
 const z4 = () => workshop({ goalId: 'Z.4', options: shapeOptions(['vague', 'rond', 'boucles']), plusFromLevel: 3, tolerance: 13 });
 
-
 // B.15 (inspiré de MITA) : Synthèse mentale multi-critères (combiner simultanément forme + couleur + taille + orientation)
-const b15 = choiceGame('B.15', (rand, p) => {
+const b15 = choiceGame('B.15', (rand, p, pick) => {
   const shapes = [['●', 'rond'], ['▲', 'triangle'], ['■', 'carré'], ['★', 'étoile']];
   const colors = [['#E53935', 'rouge'], ['#1E88E5', 'bleu'], ['#43A047', 'vert'], ['#FB8C00', 'orange']];
   const sizes = [[1, 'grand'], [0.55, 'petit']];
   const flips = [[0, 'droit'], [180, 'à l’envers']];
   const useFlip = p.level > 250;
-  const s0 = rPick(rand, shapes);
-  const c0 = rPick(rand, colors);
-  const z0 = rPick(rand, sizes);
-  const f0 = useFlip ? rPick(rand, flips) : flips[0];
-
+  const flipsList = useFlip ? flips : [flips[0]];
+  // L S-06 : le moteur choisit la combinaison-cible (item = identifiant de la combinaison).
+  const combos = [];
+  for (const s of shapes) for (const c of colors) for (const z of sizes) for (const f of flipsList) combos.push({ s, c, z, f, id: `${z[1]}-${s[1]}-${c[1]}-${f[1]}` });
+  const pickedId = pick(combos.map((o) => o.id), () => { const rr = [rPick(rand, shapes), rPick(rand, colors), rPick(rand, sizes), useFlip ? rPick(rand, flips) : flips[0]]; return `${rr[2][1]}-${rr[0][1]}-${rr[1][1]}-${rr[3][1]}`; }).id;
+  const chosen = combos.find((o) => o.id === pickedId) || rPick(rand, combos);
+  const [s0, c0, z0, f0] = [chosen.s, chosen.c, chosen.z, chosen.f];
   const renderCombo = ([glyph], [col], [scale], [deg]) => {
     const el = h('span', { class: 'visual concept-visual' });
     const fz = Math.round(92 * scale);
@@ -699,7 +769,6 @@ const b15 = choiceGame('B.15', (rand, p) => {
   const target = { s: s0, c: c0, z: z0, f: f0, ok: true };
   // Distracteurs proches : classés par nombre d'attributs qui changent (un seul attribut d'abord).
   // 4 formes × 4 couleurs × 2 tailles × 2 orientations : le vivier permet jusqu'à 8 images.
-  const flipsList = useFlip ? flips : [flips[0]];
   const all = [];
   for (const s of shapes) for (const c of colors) for (const z of sizes) for (const f of flipsList) {
     if (s === s0 && c === c0 && z === z0 && f === f0) continue;
@@ -711,7 +780,7 @@ const b15 = choiceGame('B.15', (rand, p) => {
   const ask = `Montre le ${z0[1]} ${s0[1]} ${c0[1]}${useFlip && f0[0] ? ' à l’envers' : ''}`;
   return {
     ask,
-    item: `${z0[1]}-${s0[1]}-${c0[1]}-${f0[1]}`,
+    item: `${z0[1]}-${s0[1]}-${c0[1]}-${f0[1]}`, word: `${z0[1]} ${s0[1]} ${c0[1]}${useFlip && f0[0] ? ' à l’envers' : ''}`,
     choices: rShuffle(rand, [target, ...near]).map((o) => ({ correct: o.ok, render: () => renderCombo(o.s, o.c, o.z, o.f) })),
   };
 });

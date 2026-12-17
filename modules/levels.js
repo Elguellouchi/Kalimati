@@ -20,7 +20,8 @@ import {
   previousStageStart, nextStageStart, followsLevel, normalizeLevelState, applyLevelTrial, jumpLevelState,
   stageOf, defaultLevelState,
 } from './level-engine.js';
-import { levelGate, stageGate, stepDown, countDistinctTargets } from './trial-engine.js';
+import { levelGate, stageGate, stepDown, countDistinctTargets, stageReviewSuggestion } from './trial-engine.js';
+import { getTrialState, trialSwitchesFor, loadTrialState } from './choice-trial.js';
 
 export {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, JUMPS, clampLevel, stageOf, levelParams,
@@ -36,6 +37,18 @@ const recentByGoal = new Map();
 const snapshotBefore = new Map();
 const correctionApplied = new Set();
 const trialsSinceChange = new Map();
+// Lot S (L S-08) : échauffement, transfert, révision et sonde ne comptent jamais pour les étoiles,
+// les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
+const NON_COUNTED_KINDS = new Set(['warmup', 'transfer', 'review', 'probe-maintien', 'probe-generalisation']);
+const countsForLevel = (trial) => !(trial && trial.meta && NON_COUNTED_KINDS.has(trial.meta.kind));
+const gatesEnabledFor = (goalId) => {
+  try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_portes_reussite_illisibles', { module: 'modules/levels.js', sev: 'warn' });
+    return true;
+  }
+};
+// Suggestion adulte « À essayer en vrai… » après un passage d'étape réussi (jamais en mode enfant).
+const realWorldByGoal = new Map();
 
 export async function loadLevels() {
   levels = (await db.getSetting('levels')) || {};
@@ -43,7 +56,7 @@ export async function loadLevels() {
     const all = await db.getAllTrials();
     const last = new Map();
     (all || []).forEach((t) => {
-      if (!t || !t.goalId) return;
+      if (!t || !t.goalId || !countsForLevel(t)) return;
       const list = last.get(t.goalId) || [];
       list.push(t);
       if (list.length > 60) list.shift();
@@ -63,6 +76,7 @@ const notify = (goalId, reason) => listeners.forEach((fn) => fn(goalId, levelOf(
 
 export function setLevel(goalId, level) {
   levels = { ...levels, [goalId]: jumpLevelState(levelOf(goalId), level) };
+  realWorldByGoal.delete(goalId);
   attempts.set(goalId, 0);
   trialsSinceChange.set(goalId, 0);
   save();
@@ -102,19 +116,22 @@ function remember(goalId, trial) {
 function applyOne(goalId, trial, { corrected = false } = {}) {
   const result = trial.result;
   if (result !== 'plus' && result !== 'prompt' && result !== 'minus') return;
+  // Lot S (L S-08) : échauffement, transfert, révision et sonde restent hors étoiles, portes et descente.
+  if (!countsForLevel(trial)) return;
   const current = levelOf(goalId);
   if (!corrected) snapshotBefore.set(`${goalId}|${trial.id}`, JSON.parse(JSON.stringify(current)));
   const list = remember(goalId, trial);
+  const gatesOn = gatesEnabledFor(goalId);
   const gate = levelGate(list);
-  const outcome = applyLevelTrial(current, result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gate.canFinishLevel, hardDay: Boolean(trial.meta && trial.meta.hardDay === true) });
+  const outcome = applyLevelTrial(current, result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gatesOn ? gate.canFinishLevel : true, hardDay: Boolean(trial.meta && trial.meta.hardDay === true) });
   if (!outcome || outcome.event === 'ignored') return;
   let state = outcome.state;
   let event = outcome.event;
   let from = outcome.from;
   let next = outcome.next;
+  const beforeStage = stageOf(current.currentLevel).index;
   // Porte de palier (LR-16) : on ne monte pas d'étape sans 90 % seul sur 2 jours différents.
-  if (event === 'levelup') {
-    const beforeStage = stageOf(current.currentLevel).index;
+  if (gatesOn && event === 'levelup') {
     const afterStage = stageOf(state.currentLevel).index;
     if (afterStage > beforeStage) {
       const byDay = {};
@@ -128,8 +145,9 @@ function applyOne(goalId, trial, { corrected = false } = {}) {
     }
   }
   // Retour en arrière doux (LR-20), jamais un jour difficile.
+  // Lot S : coupé quand les portes sont désactivées.
   const hardDay = Boolean(trial.meta && trial.meta.hardDay === true);
-  if (event === 'star' || event === 'hold' || event === 'levelup') {
+  if (gatesOn && (event === 'star' || event === 'hold' || event === 'levelup')) {
     if (!hardDay && !(state.safety && state.safety.active)) {
       const since = (trialsSinceChange.get(goalId) || 0) + 1;
       trialsSinceChange.set(goalId, since);
@@ -146,6 +164,10 @@ function applyOne(goalId, trial, { corrected = false } = {}) {
       }
     }
   }
+  // Passage d'étape réussi : on garde une suggestion pour la barre adulte, sans rien changer d'autre.
+  if (event === 'levelup' && stageOf(state.currentLevel).index > beforeStage) {
+    realWorldByGoal.set(goalId, { at: Date.now(), stage: stageOf(state.currentLevel).index + 1 });
+  }
   levels = { ...levels, [goalId]: state };
   if (event === 'levelup' || event === 'return' || event === 'stepdown' || event === 'hold-stage') attempts.set(goalId, 0);
   if (event === 'levelup' || event === 'stepdown') trialsSinceChange.set(goalId, 0);
@@ -156,6 +178,7 @@ function applyOne(goalId, trial, { corrected = false } = {}) {
 
 onTrial((trial) => {
   if (!trial || !trial.goalId) return;
+  if (!countsForLevel(trial)) { notify(trial.goalId, 'suggestion'); return; } // L S-08 : hors étoiles, portes et descente.
   const key = `${trial.goalId}|${trial.id}|${trial.meta && trial.meta.corrigeLe}`;
   if (trial.meta && trial.meta.corrige && correctionApplied.has(key)) return;
   if (trial.meta && trial.meta.corrige) correctionApplied.add(key);
@@ -165,6 +188,7 @@ onTrial((trial) => {
 // Correction d'un essai (LR-02) : on repart de l'état d'avant l'essai et on réapplique la nouvelle note, une seule fois.
 onTrialCorrection(({ trial }) => {
   if (!trial || !trial.goalId) return;
+  if (!countsForLevel(trial)) { notify(trial.goalId, 'suggestion'); return; } // L S-08 : hors étoiles, portes et descente.
   const goalId = trial.goalId;
   const key = `${goalId}|${trial.id}|${trial.meta && trial.meta.corrigeLe}`;
   if (correctionApplied.has(key)) return;
@@ -172,9 +196,14 @@ onTrialCorrection(({ trial }) => {
   const before = snapshotBefore.get(`${goalId}|${trial.id}`);
   if (before) levels = { ...levels, [goalId]: normalizeLevelState(before) };
   const list = remember(goalId, trial);
+  const gatesOn = gatesEnabledFor(goalId);
   const gate = levelGate(list);
-  const outcome = applyLevelTrial(levelOf(goalId), trial.result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gate.canFinishLevel, hardDay: Boolean(trial.meta && trial.meta.hardDay === true) });
+  const beforeStage = stageOf(levelOf(goalId).currentLevel).index;
+  const outcome = applyLevelTrial(levelOf(goalId), trial.result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gatesOn ? gate.canFinishLevel : true, hardDay: Boolean(trial.meta && trial.meta.hardDay === true) });
   if (!outcome || outcome.event === 'ignored') { save(); return; }
+  if (outcome.event === 'levelup' && stageOf(outcome.state.currentLevel).index > beforeStage) {
+    realWorldByGoal.set(goalId, { at: Date.now(), stage: stageOf(outcome.state.currentLevel).index + 1 });
+  }
   levels = { ...levels, [goalId]: outcome.state };
   save();
   if (outcome.event === 'levelup') celebrate(outcome.from, outcome.next);
@@ -218,7 +247,16 @@ export const rInt = (rand, min, max) => min + Math.floor(rand() * (max - min + 1
 // ---------- Bandeau « 🌟 Niveau X / 1000 » en haut de chaque exercice ----------
 export function levelHeader(goalId, onChange, options = {}) {
   const box = h('div', { class: 'level-bar' });
+  let hydrated = false;
+  let closed = false;
   const draw = () => {
+    // L S-08 : relit l'état d'essais enregistré (suggestion de révision) une fois au premier rendu.
+    if (!hydrated) {
+      hydrated = true;
+      loadTrialState(goalId).then(() => { if (!closed) draw(); }).catch(() => {
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_etat_essais_illisible', { module: 'modules/levels.js', sev: 'warn' });
+      });
+    }
     const s = levelOf(goalId);
     const p = levelParams(s.currentLevel);
     const online = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
@@ -247,6 +285,20 @@ export function levelHeader(goalId, onChange, options = {}) {
       children.push(h('div', { class: 'level-tools' },
         h('small', { class: 'note level-not-following' }, 'Ce jeu ne change pas encore avec le niveau.')));
     }
+    // L S-08 : suggestions adultes, dans la barre de niveau (jamais rendue en mode enfant).
+    let review = null;
+    try { review = stageReviewSuggestion(getTrialState(goalId)); } catch (e) {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_suggestion_revision_illisible', { module: 'modules/levels.js', sev: 'warn' });
+    }
+    if (review && review.stage) {
+      const st = Math.max(1, Math.min(STAGES.length, Number(review.stage) || 1));
+      children.push(h('div', { class: 'level-tools level-review-suggestion' },
+        h('small', { class: 'note' }, `Revoir l’étape ${st} ?`),
+        btn('◀ Palier précédent', () => jump(STAGE_STARTS[st - 1]), 'ghost tiny')));
+    }
+    if (realWorldByGoal.has(goalId)) {
+      children.push(h('small', { class: 'note level-real-world' }, 'À essayer en vrai : montrer le vrai objet pendant un jeu ensemble.'));
+    }
     const fixed = Number(options && options.fixedChoices);
     if ([2, 3, 4].includes(fixed)) {
       children.push(h('small', { class: 'note level-fixed-note' }, `Nombre d'images fixé à ${fixed} dans les réglages.`));
@@ -261,6 +313,6 @@ export function levelHeader(goalId, onChange, options = {}) {
   const net = () => draw();
   window.addEventListener('online', net);
   window.addEventListener('offline', net);
-  box.cleanup = () => { off(); window.removeEventListener('online', net); window.removeEventListener('offline', net); };
+  box.cleanup = () => { closed = true; off(); window.removeEventListener('online', net); window.removeEventListener('offline', net); };
   return box;
 }
