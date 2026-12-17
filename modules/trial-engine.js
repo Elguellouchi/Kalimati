@@ -4,6 +4,14 @@
 // API exportée : defaultTrialState, normalizeTrialState, nextTarget, balancedPosition, notePosition,
 //   helpDelayFor, isNewTarget, applyTrial, levelGate, stageGate, stepDown, reviewDue, probeDue,
 //   errorlessOpacity, adjustErrorless, trialTargetId, countDistinctTargets, MAX_TARGETS.
+// Lot S (v10.89) : contrat figé — planNextTrial, scheduleTransfer, celebrationFor.
+//   planNextTrial(state, pool, { rand, day, settings }) -> { targetId, kind, state }
+//     kind : 'target' | 'transfer' | 'warmup' | 'review' | 'probe-maintien' | 'probe-generalisation'
+//     settings : { reviews, probes, errorBlock, fadeHelp, soloPraise, gates } (booléens)
+//   scheduleTransfer(state, targetId, { rand }) -> state ; pendingTransfer = { targetId, dueIn } distinct
+//     de pendingGeneralisation (l'ancien nom avec champ form reste relu comme généralisation).
+//   celebrationFor(result, stage, { kind, hadError, equalPraise, nthAlone }) -> celebration
+// Lot S (paquet A) : ajout de stageReviewSuggestion(state) pour lire la suggestion « Revoir l'étape X ? ».
 // État partagé : aucun. Journal erreurs : aucun.
 
 export const MAX_TARGETS = 200;
@@ -36,12 +44,17 @@ export function defaultTrialState() {
     recentTargets: [],
     recentPositions: [],
     pendingGeneralisation: null,
+    pendingTransfer: null,
     recentOutcomes: [],
-    session: { day: null, n: 0 },
+    session: { day: null, n: 0, warmup: 0, probeDay: null, planned: 0, lastReviewPlanned: null },
     trialCount: 0,
     stagePassDays: [],
     stagePassedDay: null,
     hardDay: false,
+    celebrationCount: 0,
+    stage: 1,
+    probeFailStreak: 0,
+    stageReviewSuggestion: null,
   };
 }
 
@@ -100,21 +113,58 @@ export function normalizeTrialState(raw) {
     : [];
   // R-bis défaut 5 : le champ s'appelle désormais pendingGeneralisation (généralisation acquise).
   // L'ancien nom pendingTransfer est relu puis converti, sans perte pour les téléphones déjà mis à jour.
+  // R-bis défaut 5 : le champ s'appelle pendingGeneralisation (généralisation acquise).
+  // Lot S (L S-02) : pendingTransfer devient le transfert après erreur, distinct de la généralisation.
+  // Un ancien pendingTransfer (v10.88 ou avant) porte toujours un champ form : il est relu comme
+  // pendingGeneralisation, sans perte. Un nouvel objet sans form reste pendingTransfer.
+  const rawPT = raw.pendingTransfer && typeof raw.pendingTransfer === 'object' ? raw.pendingTransfer : null;
+  const legacyPT = rawPT && Object.prototype.hasOwnProperty.call(rawPT, 'form') ? rawPT : null;
   const pendingGen = raw.pendingGeneralisation && typeof raw.pendingGeneralisation === 'object'
     ? raw.pendingGeneralisation
-    : (raw.pendingTransfer && typeof raw.pendingTransfer === 'object' ? raw.pendingTransfer : null);
+    : legacyPT;
   out.pendingGeneralisation = pendingGen
     ? { targetId: String(pendingGen.targetId || ''), dueIn: Math.max(0, Math.round(Number(pendingGen.dueIn) || 0)), form: pendingGen.form || null }
     : null;
-  delete out.pendingTransfer;
+  const newPT = rawPT && rawPT !== legacyPT ? rawPT : null;
+  if (newPT && String(newPT.targetId || '').trim()) {
+    out.pendingTransfer = { targetId: String(newPT.targetId), dueIn: Math.max(0, Math.min(3, Math.round(Number(newPT.dueIn) || 0))) };
+  } else if (legacyPT) {
+    // Compatibilité R-bis : un ancien pendingTransfer converti ne laisse pas de champ vide.
+    delete out.pendingTransfer;
+  } else {
+    out.pendingTransfer = null;
+  }
   out.recentOutcomes = Array.isArray(raw.recentOutcomes) ? raw.recentOutcomes.slice(-OUTCOMES_KEEP) : [];
-  out.session = raw.session && typeof raw.session === 'object'
-    ? { day: raw.session.day || null, n: Math.max(0, Math.round(Number(raw.session.n) || 0)) }
-    : { day: null, n: 0 };
+  const rawSession = raw.session && typeof raw.session === 'object' ? raw.session : {};
+  out.session = {
+    ...clone(rawSession),
+    day: rawSession.day || null,
+    n: Math.max(0, Math.round(Number(rawSession.n) || 0)),
+    warmup: Math.max(0, Math.min(2, Math.round(Number(rawSession.warmup) || 0))),
+    probeDay: rawSession.probeDay || null,
+    planned: Math.max(0, Math.round(Number(rawSession.planned) || 0)),
+    lastReviewPlanned: rawSession.lastReviewPlanned === null || rawSession.lastReviewPlanned === undefined || !Number.isFinite(Number(rawSession.lastReviewPlanned))
+      ? null
+      : Math.max(0, Math.round(Number(rawSession.lastReviewPlanned))),
+  };
   out.trialCount = Math.max(0, Math.round(Number(raw.trialCount) || 0));
   out.stagePassDays = Array.isArray(raw.stagePassDays) ? [...new Set(raw.stagePassDays.map(String))].slice(-14) : [];
   out.hardDay = raw.hardDay === true;
+  out.celebrationCount = Math.max(0, Math.round(Number(raw.celebrationCount) || 0));
+  out.stage = Math.max(1, Math.min(6, Math.round(Number(raw.stage) || 1)));
+  out.probeFailStreak = Math.max(0, Math.round(Number(raw.probeFailStreak) || 0));
+  const suggestion = raw.stageReviewSuggestion && typeof raw.stageReviewSuggestion === 'object' ? raw.stageReviewSuggestion : null;
+  out.stageReviewSuggestion = suggestion && suggestion.stage
+    ? { stage: Math.max(1, Math.min(6, Math.round(Number(suggestion.stage) || 1))), day: suggestion.day || null }
+    : null;
   return out;
+}
+
+// Suggestion pour la barre adulte (L S-08) : deux échecs consécutifs de sonde de maintien
+// hors jour difficile. Ne change jamais le niveau automatiquement.
+export function stageReviewSuggestion(state) {
+  const s = normalizeTrialState(state);
+  return s.stageReviewSuggestion ? { ...s.stageReviewSuggestion } : null;
 }
 
 const ensureTarget = (state, id) => {
@@ -216,13 +266,22 @@ export function notePosition(state, nChoices, pos) {
 // 5e et plus : délai de base réglé par l'adulte. `null` = pas d'aide.
 // Étape 6 : plus d'aide automatique, sauf cible nouvelle (0 ms).
 // `scanning` (contacteurs) : l'appelant gère un tour complet de balayage, le moteur ne chronomètre pas.
-export function helpDelayFor(state, targetId, { baseSec = null, stage = 1, scanning = false } = {}) {
+// Lot S (L S-02, S-07, S-08) : le type d'essai et l'interrupteur « Aide qui s'efface » modifient le délai.
+// - sonde (maintien ou généralisation) : jamais d'aide automatique ;
+// - transfert après erreur : aide au bout de 2 s (sauf étape 6 ou cible toute nouvelle) ;
+// - « Aide qui s'efface » éteint : l'aide reste immédiate aux étapes 1 à 5 (elle n'est plus espacée) ;
+// - étape 6 : aucune main automatique, sauf cible nouvelle (deux premières présentations).
+export function helpDelayFor(state, targetId, { baseSec = null, stage = 1, scanning = false, kind = 'target', fadeHelp = true } = {}) {
   if (scanning) return null;
+  const k = String(kind || 'target');
+  if (k === 'probe-maintien' || k === 'probe-generalisation') return null;
   const s = state && state.targets ? state.targets : {};
   const t = s[targetId];
   const presentations = t ? (t.presentations || 0) : 0;
   if (presentations < 2) return 0; // cible nouvelle : aide tout de suite
   if (Number(stage) >= 6) return null; // maîtrise : aide automatique coupée
+  if (k === 'transfer') return 2000; // transfert après erreur : même cible, aide au bout de 2 s
+  if (fadeHelp === false) return 0; // aide qui ne s'efface plus : main disponible tout de suite
   if (presentations === 2) return 2000;
   if (presentations === 3) return 4000;
   const base = Number(baseSec);
@@ -245,16 +304,219 @@ export function adjustErrorless(state, targetId, delta) {
   return s;
 }
 
-// Célébration (LR-09, LR-11) : plein = confettis + étoile ; demie = moitié des confettis + étoile (étapes 5–6) ;
+// Célébration (LR-09, LR-11 ; Lot S L S-04, S-05) : plein = confettis + étoile ; demie = moitié des confettis + étoile ;
 // sobre = petite validation sans confetti ni étoile (avec aide, après erreur, révision, sonde) ; aucune = non réussi.
-function celebrationFor(result, stage, { kind, hadError }) {
-  if (result !== 'plus' && result !== 'prompt') return { type: 'none', star: false, banner: false, confetti: 0 };
+// Contrat figé Lot S : exportée avec kind, hadError, equalPraise, nthAlone.
+// Célébration (LR-09, LR-11) : plein = confettis + étoile ; demie = moitié des confettis + étoile (étapes 5–6) ;
+// Lot S (L S-02, S-04, S-05, S-08) :
+// - réussite seule d'un transfert = grand bravo complet (full) avec star true ;
+// - étapes 5–6 : une réussite seule sur deux a la demi-fête (half), l'autre garde sa phrase
+//   de bravo côté widgets sans fête (type 'none', banner false, confetti 0, star true) ;
+// - aide ou après erreur sans equalPraise = sobre ; avec equalPraise = même calcul festif que
+//   seule mais star false ; révision et sonde = sobre sans étoile ; échauffement = bravo normal
+//   mais jamais d'étoile.
+export function celebrationFor(result, stage, { kind = 'target', hadError = false, equalPraise = false, nthAlone = 0 } = {}) {
+  // L S-05 : après une erreur suivie de la bonne image, le bravo égal s'affiche comme pour un essai seul (sans étoile).
+  const afterErrorEqual = result === 'minus' && hadError === true && equalPraise === true;
+  if (result !== 'plus' && result !== 'prompt' && !afterErrorEqual) return { type: 'none', star: false, banner: false, confetti: 0 };
   if (kind === 'review' || kind === 'probe-maintien' || kind === 'probe-generalisation') {
     return { type: 'soft', star: false, banner: false, confetti: 0 };
   }
-  if (result === 'prompt' || hadError) return { type: 'soft', star: false, banner: false, confetti: 0 };
-  if (Number(stage) >= 5) return { type: 'half', star: true, banner: true, confetti: 9 };
-  return { type: 'full', star: true, banner: true, confetti: 18 };
+  const helpedOrErred = result === 'prompt' || hadError === true;
+  if (helpedOrErred && !equalPraise) return { type: 'soft', star: false, banner: false, confetti: 0 };
+  const soloStar = !helpedOrErred && kind !== 'warmup';
+  if (kind === 'transfer' && !helpedOrErred) return { type: 'full', star: true, banner: true, confetti: 18 };
+  const s = Number(stage) || 1;
+  const nth = Math.max(1, Math.round(Number(nthAlone) || 0));
+  if (s >= 5) {
+    if (nth % 2 === 0) return { type: 'none', star: soloStar, banner: false, confetti: 0 };
+    return { type: 'half', star: soloStar, banner: true, confetti: 9 };
+  }
+  return { type: 'full', star: soloStar, banner: true, confetti: 18 };
+}
+
+const clampRand = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(0, Math.min(0.999999, n)) : 0;
+};
+
+// Choisit une cible en rotation équitable : jamais 3 fois de suite la même quand une autre
+// cible est possible, la moins récemment servie d'abord, avec le hasard injecté.
+function chooseRotation(s, candidates, rand) {
+  const recent = s.recentTargets.slice(-RECENT_KEEP);
+  let allowed = candidates;
+  if (recent.length >= 2 && recent[recent.length - 1] === recent[recent.length - 2]) {
+    const last = recent[recent.length - 1];
+    const filtered = candidates.filter((id) => id !== last);
+    if (filtered.length) allowed = filtered;
+  }
+  const lastUsed = (id) => {
+    for (let i = recent.length - 1; i >= 0; i -= 1) if (recent[i] === id) return i;
+    return -1;
+  };
+  const scores = allowed.map((id) => lastUsed(id));
+  const minScore = Math.min(...scores);
+  const best = allowed.filter((_, i) => scores[i] === minScore);
+  const r = clampRand(rand());
+  return best[Math.min(best.length - 1, Math.floor(r * best.length))];
+}
+
+// Contrat Lot S (L S-01, Lot S-bis défaut 1) : plan de l'essai suivant.
+// Ordre strict : sonde d'entretien due > transfert dû > 2 essais d'échauffement > sonde de
+// généralisation due > révision due (1 sur 5 max) > rotation. La cible sondée le jour est exclue
+// de l'échauffement ; s'il ne reste aucune autre cible réussie, l'échauffement est sauté.
+// settings : { reviews, probes, errorBlock, fadeHelp, soloPraise, gates, stage } ; seuls reviews,
+// probes et errorBlock changent le plan. L'étape vient de settings.stage puis de state.stage (défaut 1).
+export function planNextTrial(state, pool, { rand = Math.random, day = null, settings = {} } = {}) {
+  const s = normalizeTrialState(state);
+  const rnd = typeof rand === 'function' ? rand : Math.random;
+  const cfg = settings && typeof settings === 'object' ? settings : {};
+  const choices = [...new Set((Array.isArray(pool) ? pool : []).map(targetKey).filter(Boolean))];
+  if (!choices.length) return { targetId: null, kind: 'target', state: s };
+  const choiceSet = new Set(choices);
+  const today = day || s.session.day || null;
+  const todayNum = dayNumber(today);
+  if (today && s.session.day !== today) {
+    s.session = { ...s.session, day: today, n: 0, warmup: 0, probeDay: null, probeTarget: null, planned: 0, lastReviewPlanned: null };
+  }
+  const stage = Math.max(1, Math.min(6, Math.round(Number(cfg.stage) || Number(s.stage) || 1)));
+  const reviewsOn = cfg.reviews !== false;
+  const probesOn = cfg.probes !== false;
+  const errorBlockOn = cfg.errorBlock !== false;
+  s.session.planned = Math.max(0, Math.round(Number(s.session.planned) || 0)) + 1;
+  const remember = (targetId) => {
+    if (!targetId) return;
+    ensureTarget(s, targetId);
+    s.recentTargets.push(targetId);
+    if (s.recentTargets.length > RECENT_KEEP) s.recentTargets = s.recentTargets.slice(-RECENT_KEEP);
+  };
+
+  // 1. Sonde d'entretien due (Lot S-bis défaut 1) : tout premier essai du jour, avant transfert et échauffement.
+  if (probesOn && todayNum > 0 && s.session.probeDay !== today) {
+    let maintId = null;
+    for (const id of s.targetOrder) {
+      if (!choiceSet.has(id)) continue;
+      const t = s.targets[id];
+      if (!t || !t.acquired) continue;
+      if (t.probeDueDay && dayNumber(t.probeDueDay) && dayNumber(t.probeDueDay) <= todayNum) {
+        maintId = id;
+        break;
+      }
+    }
+    if (maintId) {
+      s.session.probeDay = today;
+      s.session.probeTarget = maintId;
+      remember(maintId);
+      return { targetId: maintId, kind: 'probe-maintien', state: s };
+    }
+  }
+
+  // 2. Transfert dû (L S-02) : la même cible, une seule fois, jamais en chaîne.
+  // dueIn = nombre d'essais avant le transfert : 1 = dès le prochain essai, 3 = au troisième.
+  if (errorBlockOn && s.pendingTransfer) {
+    if (s.pendingTransfer.dueIn > 0) {
+      s.pendingTransfer.dueIn = Math.max(0, s.pendingTransfer.dueIn - 1);
+    }
+    if (s.pendingTransfer.dueIn <= 0) {
+      const id = s.pendingTransfer.targetId;
+      if (choiceSet.has(id)) {
+        s.pendingTransfer = null;
+        remember(id);
+        return { targetId: id, kind: 'transfer', state: s };
+      }
+    }
+  }
+
+  // Sonde de généralisation due (servie après l'échauffement) : sa cible est aussi exclue de l'échauffement.
+  let genProbeId = null;
+  if (probesOn && todayNum > 0 && s.session.probeDay !== today && stage >= 3) {
+    for (const id of s.targetOrder) {
+      if (!choiceSet.has(id)) continue;
+      const t = s.targets[id];
+      if (!t || !t.acquired || t.generalisationDone || !t.acquiredDay) continue;
+      if (daysBetween(t.acquiredDay, today) >= 5) {
+        genProbeId = id;
+        break;
+      }
+    }
+  }
+  const probeExcluded = new Set();
+  if (s.session.probeDay === today && s.session.probeTarget) probeExcluded.add(s.session.probeTarget);
+  if (genProbeId) probeExcluded.add(genProbeId);
+
+  // 3. Échauffement : les 2 premiers essais du jour portent sur des cibles déjà réussies seules,
+  // sauf la cible sondée ce jour-là. Sans autre cible réussie, l'échauffement est sauté.
+  if (s.session.warmup < 2) {
+    const eligible = choices.filter((id) => {
+      if (probeExcluded.has(id)) return false;
+      const t = s.targets[id];
+      return Boolean(t && (t.acquired === true || (Number(t.aloneTotal) || 0) > 0));
+    });
+    if (eligible.length) {
+      const targetId = chooseRotation(s, eligible, rnd);
+      s.session.warmup += 1;
+      remember(targetId);
+      return { targetId, kind: 'warmup', state: s };
+    }
+    // Aucune cible déjà réussie disponible : l'échauffement est sauté pour la journée, sans bloquer.
+    s.session.warmup = 2;
+  }
+
+  // 4. Sonde de généralisation due : servie après l'échauffement, une seule par jour.
+  if (genProbeId) {
+    s.session.probeDay = today;
+    s.session.probeTarget = genProbeId;
+    remember(genProbeId);
+    return { targetId: genProbeId, kind: 'probe-generalisation', state: s };
+  }
+
+  // 5. Révision due : au plus une révision sur cinq essais (aucune dans les 5 derniers essais).
+  if (reviewsOn && todayNum > 0) {
+    const recentFive = s.recentOutcomes.slice(-5);
+    const reviewedRecently = recentFive.some((o) => o && (o.kind === 'review' || (o.meta && o.meta.kind === 'review')));
+    const lastReview = s.session.lastReviewPlanned;
+    const spaced = lastReview === null || lastReview === undefined || s.session.planned - Number(lastReview) >= 5;
+    if (!reviewedRecently && spaced) {
+      let dueId = null;
+      for (const id of s.targetOrder) {
+        if (!choiceSet.has(id)) continue;
+        const t = s.targets[id];
+        if (t && t.acquired && t.nextReviewDay && dayNumber(t.nextReviewDay) && dayNumber(t.nextReviewDay) <= todayNum) {
+          dueId = id;
+          break;
+        }
+      }
+      if (dueId) {
+        s.session.lastReviewPlanned = s.session.planned;
+        remember(dueId);
+        return { targetId: dueId, kind: 'review', state: s };
+      }
+    }
+  }
+
+  // Généralisation acquise (LR-17) : même place que l'ancienne rotation, avant le tirage normal.
+  if (s.pendingGeneralisation && s.pendingGeneralisation.dueIn <= 0 && choiceSet.has(s.pendingGeneralisation.targetId)) {
+    const targetId = s.pendingGeneralisation.targetId;
+    s.pendingGeneralisation = null;
+    return { targetId, kind: 'generalisation', state: s };
+  }
+
+  // 6. Rotation normale.
+  const targetId = chooseRotation(s, choices, rnd);
+  remember(targetId);
+  return { targetId, kind: 'target', state: s };
+}
+
+// Contrat Lot S (L S-02) : après une erreur, un seul transfert de la même cible dans 1 à 3 essais.
+// Un transfert déjà en attente n'est jamais remplacé (pas de chaîne).
+export function scheduleTransfer(state, targetId, { rand = Math.random } = {}) {
+  const s = normalizeTrialState(state);
+  const id = targetKey(targetId);
+  if (!id || s.pendingTransfer) return s;
+  const rnd = typeof rand === 'function' ? rand : Math.random;
+  const dueIn = 1 + Math.floor(clampRand(rnd()) * 3);
+  s.pendingTransfer = { targetId: id, dueIn };
+  return s;
 }
 
 // Applique un essai à l'état (fonction pure). Retourne { state, celebration, generalisationDue, generalisationDueIn }.
@@ -273,61 +535,94 @@ export function applyTrial(state, trial = {}) {
   const isRevision = kind === 'review';
   const targetId = targetKey(trial.targetId);
   const t = targetId ? ensureTarget(s, targetId) : null;
+  const hardDay = s.hardDay === true || trial.hardDay === true;
+  const equalPraise = Boolean(trial.equalPraise);
+  const stageInput = Number(trial.stage);
+  const stage = Number.isFinite(stageInput) && stageInput >= 1
+    ? Math.max(1, Math.min(6, Math.round(stageInput)))
+    : Math.max(1, Math.min(6, Math.round(Number(s.stage) || 1)));
+  s.stage = stage;
   let newlyAcquired = false;
+  const reviewDelays = [1, 3, 7, 14, 30];
 
   if (t) {
-    if (s.hardDay || trial.hardDay) t.hardDayTouched = day;
-    t.presentations += 1;
-    t.lastSeenDay = day;
-    if (trial.form && !t.forms.includes(trial.form)) t.forms.push(String(trial.form));
-
-    if (result === 'plus') {
-      t.aloneStreak += 1;
-      t.aloneTotal += 1;
-      t.consecutiveErrors = 0;
-      if (t.aloneStreak >= 3 && !t.acquired) {
-        t.acquired = true;
-        t.acquiredDay = day;
-        t.reviewStage = 0;
-        t.nextReviewDay = addDays(day, 1);
+    if (hardDay) t.hardDayTouched = day;
+    if (isProbe) {
+      // Sondes (LR-19) : maintien tous les 7 jours, généralisation une fois après 3 jours.
+      // Sonde (L S-08) : notée sans toucher à l'acquisition, à la révision ni aux portes.
+      t.presentations += 1;
+      t.lastSeenDay = day;
+      if (trial.form && !t.forms.includes(trial.form)) t.forms.push(String(trial.form));
+      if (kind === 'probe-maintien') {
+        t.lastProbeDay = day;
         t.probeDueDay = addDays(day, 7);
-        newlyAcquired = true;
-      }
-    } else if (result === 'prompt') {
-      t.aloneStreak = 0;
-      t.consecutiveErrors = 0;
-    } else {
-      t.aloneStreak = 0;
-      t.errorStreak += 1;
-      t.consecutiveErrors += 1;
-      // Deux erreurs consécutives : la cible repart comme neuve (aide immédiate, pas de pénalité).
-      if (t.consecutiveErrors >= 2) {
-        t.presentations = 0;
-        t.acquired = false;
-        t.nextReviewDay = null;
-        t.forms = [];
-        t.consecutiveErrors = 0;
-      }
-    }
-
-    // Révision (LR-18) : réussie → on espace (1 jour, 3 jours, 7 jours) ; sinon on revoit demain.
-    if (isRevision) {
-      if (result === 'plus') {
-        t.reviewStage = Math.min(t.reviewStage + 1, 4);
-        const delays = [1, 3, 7, 14, 30];
-        t.nextReviewDay = addDays(day, delays[Math.min(t.reviewStage, delays.length - 1)]);
+        if (result === 'plus') {
+          s.probeFailStreak = 0;
+          s.stageReviewSuggestion = null;
+        } else if (result === 'minus' && !hardDay) {
+          // Deux échecs consécutifs de maintien hors jour difficile : simple suggestion pour l'adulte.
+          s.probeFailStreak = Math.max(0, Math.round(Number(s.probeFailStreak) || 0)) + 1;
+          if (s.probeFailStreak >= 2) s.stageReviewSuggestion = { stage, day };
+        }
       } else {
+        t.lastProbeDay = day;
+        t.generalisationDone = true;
+        if (result === 'plus') {
+          s.probeFailStreak = 0;
+          s.stageReviewSuggestion = null;
+        }
+      }
+    } else if (isRevision) {
+      // Révision (LR-18) : réussie → on espace (1 jour, 3 jours, 7 jours) ; sinon on revoit demain.
+      // L S-03 : même règle, sans effet sur l'étoile, le niveau ni les portes.
+      t.presentations += 1;
+      t.lastSeenDay = day;
+      if (trial.form && !t.forms.includes(trial.form)) t.forms.push(String(trial.form));
+      if (result === 'plus') {
+        t.aloneStreak += 1;
+        t.aloneTotal += 1;
+        t.consecutiveErrors = 0;
+        t.reviewStage = Math.min(t.reviewStage + 1, 4);
+        t.nextReviewDay = addDays(day, reviewDelays[Math.min(t.reviewStage, reviewDelays.length - 1)]);
+      } else {
+        t.aloneStreak = 0;
+        if (result === 'prompt') t.consecutiveErrors = 0;
+        else t.errorStreak += 1;
         t.nextReviewDay = addDays(day, 1);
       }
-    }
-    // Sondes (LR-19) : maintien tous les 7 jours, généralisation une fois après 3 jours.
-    if (kind === 'probe-maintien') {
-      t.lastProbeDay = day;
-      t.probeDueDay = addDays(day, 7);
-    }
-    if (kind === 'probe-generalisation') {
-      t.lastProbeDay = day;
-      t.generalisationDone = true;
+    } else {
+      t.presentations += 1;
+      t.lastSeenDay = day;
+      if (trial.form && !t.forms.includes(trial.form)) t.forms.push(String(trial.form));
+
+      if (result === 'plus') {
+        t.aloneStreak += 1;
+        t.aloneTotal += 1;
+        t.consecutiveErrors = 0;
+        if (t.aloneStreak >= 3 && !t.acquired) {
+          t.acquired = true;
+          t.acquiredDay = day;
+          t.reviewStage = 0;
+          t.nextReviewDay = addDays(day, 1);
+          t.probeDueDay = addDays(day, 7);
+          newlyAcquired = true;
+        }
+      } else if (result === 'prompt') {
+        t.aloneStreak = 0;
+        t.consecutiveErrors = 0;
+      } else {
+        t.aloneStreak = 0;
+        t.errorStreak += 1;
+        t.consecutiveErrors += 1;
+        // Deux erreurs consécutives : la cible repart comme neuve (aide immédiate, pas de pénalité).
+        if (t.consecutiveErrors >= 2) {
+          t.presentations = 0;
+          t.acquired = false;
+          t.nextReviewDay = null;
+          t.forms = [];
+          t.consecutiveErrors = 0;
+        }
+      }
     }
   }
 
@@ -344,25 +639,40 @@ export function applyTrial(state, trial = {}) {
   }
 
   // Célébration : étape fournie par l'appelant (trial.stage) ou déduite du niveau si fournie.
-  const stage = Number(trial.stage) || 1;
-  const celebration = celebrationFor(result, stage, { kind, hadError: Boolean(trial.hadError) && result === 'plus' });
+  // L S-04 : compteur dans l'état (aucun hasard), une fête réduite sur deux aux étapes 5–6.
+  const celebrationHadError = Boolean(trial.hadError) && (result === 'plus' || result === 'minus');
+  const festive = !isRevision && !isProbe && (
+    (result === 'plus' && !celebrationHadError)
+    || (equalPraise && (result === 'prompt' || celebrationHadError))
+  );
+  if (festive) s.celebrationCount += 1;
+  const nthAlone = festive ? s.celebrationCount : Math.max(0, s.celebrationCount);
+  const celebration = celebrationFor(result, stage, {
+    kind,
+    hadError: celebrationHadError,
+    equalPraise,
+    nthAlone,
+  });
 
   // File des essais récents (bornée) pour les portes de niveau et de palier.
   s.recentOutcomes.push({ day, result, kind, targetId: targetId || null, ts: trial.ts || null, hardDay: trial.hardDay === true || s.hardDay === true, alone: result === 'plus' });
   if (s.recentOutcomes.length > OUTCOMES_KEEP) s.recentOutcomes = s.recentOutcomes.slice(-OUTCOMES_KEEP);
 
   // Séance : compteur du jour.
-  if (s.session.day !== day) s.session = { day, n: 0 };
+  if (s.session.day !== day) s.session = { day, n: 0, warmup: 0, probeDay: null, planned: 0, lastReviewPlanned: null };
   if (!isProbe) s.session.n += 1;
+  if (isProbe) s.session.probeDay = day;
   s.trialCount += 1;
 
   return { state: s, celebration, generalisationDue, generalisationDueIn };
 }
 
 // Filtre les essais utilisables pour les portes : cotés, hors révision, sonde, jour difficile.
+// Lot S : exclut aussi échauffement et transfert.
+const NON_SCORED_KINDS = ['review', 'probe-maintien', 'probe-generalisation', 'warmup', 'transfer'];
 function scored(trials) {
   return (Array.isArray(trials) ? trials : []).filter((t) => t && ['plus', 'prompt', 'minus'].includes(t.result)
-    && !(t.meta && (t.meta.kind === 'review' || t.meta.kind === 'probe-maintien' || t.meta.kind === 'probe-generalisation'))
+    && !NON_SCORED_KINDS.includes((t.meta && t.meta.kind) || t.kind || 'target')
     && !(t.meta && t.meta.hardDay === true) && !t.hardDay);
 }
 

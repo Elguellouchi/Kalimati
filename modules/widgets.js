@@ -8,7 +8,7 @@
 // Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 import * as db from '../db.js';
 import { h, btn, shuffle, uid } from './util.js';
-import { speak } from '../speech.js';
+import { speak, sayTargetWord } from '../speech.js';
 import { prepareVideo, setCalmModeAudio, isCalmModeAudio } from '../media.js';
 import { draggable, hitTest } from './drag.js';
 import { nour } from './nour.js';
@@ -20,7 +20,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed } from './lot-q.js';
-import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf } from './choice-trial.js';
+import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf, boardKind, boardAwardsStar } from './choice-trial.js';
 import { maybeSessionUI } from './session-plan.js';
 import {
   MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
@@ -435,13 +435,14 @@ export function choiceBoard({
   choices,
   cols = 2,
   onAnswer,
-  praise = 'Bravo',
+  praise = 'Bravo !',
   gameId = null,
   hintDelaySec = undefined,
   demoDurationMs = DEMO_DURATION_MS,
   assessment = false,
   targetCount = null,
   targetId = null,
+  targetWord = null,
 } = {}) {
   let erred = false;
   let helped = false;
@@ -488,6 +489,9 @@ export function choiceBoard({
   };
 
   const correctIndex = selectedChoices.findIndex((c) => c && c.correct);
+  const winChoice = correctIndex >= 0 ? selectedChoices[correctIndex] : null;
+  // L S-09 : mot cible pour la voix, déduit du bon choix si le jeu ne l'a pas fourni.
+  if (!targetWord && winChoice) targetWord = winChoice.word || winChoice.label || winChoice.fr || winChoice.spoken || null;
   const boardChoices = prepareBoardChoices(gId, selectedChoices, correctIndex, { assessment, stage: ctx ? levelParams(ctx.level).stage : 1, targetId });
   const helpType = assessment ? 'main' : helpTypeFor(gId);
   const errTargetId = targetKeyOf(correctIndex >= 0 ? selectedChoices[correctIndex] : null, targetId);
@@ -506,9 +510,12 @@ export function choiceBoard({
         removeHands(el);
         el.classList.remove('hint', 'choice-hint');
         el.classList.add('right');
-        speak(praise);
-        const targetWord = choice.word || choice.label || choice.fr || choice.spoken || null;
-        if (targetWord) targetTimer = setTimeout(() => { targetTimer = 0; speak(String(targetWord)); }, 300);
+        speak(praise, { lang: getActiveLang() });
+        // L S-09 : « Bravo ! », puis 300 ms plus tard le mot cible (voix enregistrée de la carte sinon synthèse).
+        // Sans aucune voix, le mot reste affiché sur la bonne image : rien ne casse.
+        const spokenWord = choice.word || choice.label || choice.fr || choice.spoken || targetWord || null;
+        if (spokenWord && !el.querySelector('.label')) el.append(h('span', { class: 'label target-word' }, String(spokenWord)));
+        if (targetWord) targetTimer = setTimeout(() => { targetTimer = 0; sayTargetWord(errTargetId, String(targetWord), getActiveLang(), catalogCardsState); }, 300);
         if (helped) markBoardHelped(gId);
         if (!assessment) boardCorrect(gId);
         const firstTry = !erred && !helped;
@@ -522,12 +529,12 @@ export function choiceBoard({
         // Lot R : aperçu immédiat de la célébration pour autoNext (pleine, demie, sobre, aucune).
         if (!assessment) {
           const previewResult = firstTry ? 'plus' : (erred ? 'minus' : 'prompt');
-          const preview = previewCelebration(gId, { targetId: errTargetId, result: previewResult, day: new Date().toISOString().slice(0, 10), kind: 'target', stage: ctx ? levelParams(ctx.level).stage : 1, hadError: erred });
+          const preview = previewCelebration(gId, { targetId: errTargetId, result: previewResult, day: new Date().toISOString().slice(0, 10), kind: boardKind(gId), stage: ctx ? levelParams(ctx.level).stage : 1, hadError: erred });
           if (typeof globalThis !== 'undefined') globalThis.__kaliCelebration = preview;
           setTimeout(() => maybeSessionUI(gId, getActiveLang()), 450);
         }
         if (!assessment) recordGameTrialScore(gId, outcome, { initialChoices: fallbackN });
-        if (firstTry) addStar();
+        if (boardAwardsStar(gId, firstTry)) addStar();
         if (onAnswer) onAnswer(firstTry, choice, outcome);
         return;
       }
@@ -567,17 +574,13 @@ export function choiceBoard({
     }
   };
   const scheduleHelp = () => {
-    if (finished || assessment) return;
+    if (finished || assessment || boardKind(gId).startsWith('probe')) return;
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
-    const delayBase = computeHintDelayMs({
-      baseSec: hintDelaySec !== undefined ? hintDelaySec : hintDelaySecState,
-      recentScores: stat.scores,
-      streak: stat.streak,
-    });
-    const stage = ctx ? levelParams(ctx.level).stage : 1;
-    const delayMs = applyStageHelpDelay(delayBase, stage);
-    if (delayMs > 0) {
-      const engineDelay = boardHelpDelay(gId, { baseMs: delayMs, stage });
+    const baseSec = hintDelaySec !== undefined ? hintDelaySec : hintDelaySecState;
+    const delayBase = computeHintDelayMs({ baseSec, recentScores: stat.scores, streak: stat.streak });
+    const stage = ctx ? levelParams(ctx.level).stage : 1; const delayMs = applyStageHelpDelay(delayBase, stage);
+    if (delayMs > 0 || (stage >= 6 && Number(baseSec) > 0)) {
+      const engineDelay = boardHelpDelay(gId, { baseMs: delayMs > 0 ? delayMs : Math.round(Number(baseSec) * 1000), stage });
       if (engineDelay === null) return;
       hintTimer = setTimeout(showHelp, engineDelay > 0 ? engineDelay : 0);
     }
@@ -606,7 +609,7 @@ export function choiceBoard({
       onclick: (e) => { if (e) e.stopPropagation(); playSilentDemo(); },
     }, '?'));
 
-  const boardEl = h('div', { class: 'choices', 'data-scan-scope': 'games', style: { '--cols': effectiveCols } }, parentTools, buttons.map((b) => b.el));
+  const boardEl = h('div', { class: 'choices', 'data-scan-scope': 'games', 'data-target-id': targetId || '', style: { '--cols': effectiveCols } }, parentTools, buttons.map((b) => b.el));
   boardEl.cleanup = clearTimers;
   boardEl.replayDemo = playSilentDemo;
   boardEl.triggerHintNow = showHelp;
@@ -616,7 +619,7 @@ export function choiceBoard({
     const stage = ctx ? levelParams(ctx.level).stage : 1;
     if (!hasSeenGameDemo(gId)) {
       markGameDemoSeen(gId);
-      if (autoHelpAllowed(stage)) playSilentDemo();
+      if (autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) playSilentDemo();
       else scheduleHelp();
     } else scheduleHelp();
   }

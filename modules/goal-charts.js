@@ -17,42 +17,130 @@ function addDays(key, delta) {
 
 const scored = (t) => t && ['plus', 'prompt', 'minus'].includes(t.result);
 
+// L S-08 : les sondes (maintien, généralisation) restent séparées des essais normaux.
+const PROBE_KINDS = ['probe-maintien', 'probe-generalisation'];
+const probeKindOf = (t) => (t && t.meta && PROBE_KINDS.includes(t.meta.kind) ? t.meta.kind : null);
+const zeroCounts = () => ({ plus: 0, prompt: 0, minus: 0, total: 0 });
+const countInto = (c, t) => {
+  c.total += 1;
+  if (t.result === 'plus') c.plus += 1;
+  else if (t.result === 'prompt') c.prompt += 1;
+  else if (t.result === 'minus') c.minus += 1;
+};
+const emptyProbes = () => ({ maintien: zeroCounts(), generalisation: zeroCounts(), total: 0 });
+
+// L S-07 : petits repères de changement d'interrupteur, sans texte technique.
+const SWITCH_LABELS = {
+  'montee-rapide': 'Montée rapide',
+  'aide-visuelle': 'Aide visuelle',
+  'nombre-images': 'Nombre d’images',
+  'duree-seance': 'Durée de séance',
+  'journee-difficile': 'Journée difficile',
+  'aide-efface': 'Aide qui s’efface',
+  'apres-erreur': 'Après une erreur',
+  'grand-bravo-seul': 'Grand bravo réservé aux réussites seules',
+  'portes-reussite': 'Portes de réussite',
+  'revisions': 'Révisions',
+  'sondes': 'Sondes',
+  'bravo-egal': 'Bravo égal pour tous les essais',
+};
+const switchLabel = (name) => {
+  const base = String(name || '').split(':')[0];
+  return SWITCH_LABELS[base] || String(name || '');
+};
+
+function escapeXml(value) {
+  return String(value === undefined || value === null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 // Prépare les points du graphique d'un objectif sur `days` jours (par défaut 14).
 // Filtres : lieu (environment) et intervenant. Les jours difficiles sont marqués pour un fond gris.
-export function goalChartData(trials, goalId, { days = 14, environment = null, intervenant = null, today = null } = {}) {
+// L S-08 : les sondes sont comptées à part (probes, probeCounts), jamais dans les barres normales.
+// L S-07 : `switchLog` (journal des changements) place de petits repères aux dates de changement.
+export function goalChartData(trials, goalId, { days = 14, environment = null, intervenant = null, today = null, switchLog: changes = [], switches = [], decisionSwitchLog = null, log = null } = {}) {
   const end = today || (trials.reduce((m, t) => (t && t.day && t.day > m ? t.day : m), '')) || '';
+  // Filtrage local unique avant la boucle des jours (pas de requête, pas de N+1).
+  const pool = trials.filter((t) => scored(t) && (!goalId || t.goalId === goalId)
+    && (!environment || t.environment === environment) && (!intervenant || t.intervenant === intervenant));
   const list = Array.from({ length: days }, (_, i) => {
     const day = end ? addDays(end, i - (days - 1)) : '';
-    const all = trials.filter((t) => scored(t) && t.day === day && (!goalId || t.goalId === goalId)
-      && (!environment || t.environment === environment) && (!intervenant || t.intervenant === intervenant));
-    const plus = all.filter((t) => t.result === 'plus').length;
-    const prompt = all.filter((t) => t.result === 'prompt').length;
-    const minus = all.filter((t) => t.result === 'minus').length;
-    const total = all.length;
+    const all = pool.filter((t) => t.day === day);
+    const normal = all.filter((t) => !probeKindOf(t));
+    const plus = normal.filter((t) => t.result === 'plus').length;
+    const prompt = normal.filter((t) => t.result === 'prompt').length;
+    const minus = normal.filter((t) => t.result === 'minus').length;
+    const total = normal.length;
     const hardDay = all.some((t) => t.meta && t.meta.hardDay === true);
     const accuracy = total ? Math.round((plus / total) * 100) : 0;
-    return { day, plus, prompt, minus, total, accuracy, hardDay };
+    const probes = emptyProbes();
+    all.forEach((t) => {
+      const kind = probeKindOf(t);
+      if (!kind) return;
+      if (kind === 'probe-maintien') countInto(probes.maintien, t);
+      else countInto(probes.generalisation, t);
+      probes.total += 1;
+    });
+    return { day, plus, prompt, minus, total, accuracy, hardDay, probes };
   });
   // Jour où le moteur R1 a commencé à écrire les méta (ligne verticale demandée par L R-23).
   const r1Day = trials.filter((t) => t && t.meta && t.meta.engine === 'R1' && (!goalId || t.goalId === goalId))
     .map((t) => t.day).filter(Boolean).sort()[0] || null;
-  return { goalId, days: list, r1Day, total: list.reduce((n, d) => n + d.total, 0) };
+  const probeCounts = { maintien: zeroCounts(), generalisation: zeroCounts(), total: 0 };
+  list.forEach((d) => {
+    ['maintien', 'generalisation'].forEach((k) => {
+      const add = d.probes[k];
+      if (!add.total) return;
+      probeCounts[k].plus += add.plus;
+      probeCounts[k].prompt += add.prompt;
+      probeCounts[k].minus += add.minus;
+      probeCounts[k].total += add.total;
+      probeCounts.total += add.total;
+    });
+  });
+  const probes = list.filter((d) => d.probes.total > 0).flatMap((d) => ['maintien', 'generalisation']
+    .filter((k) => d.probes[k].total > 0)
+    .map((k) => ({ day: d.day, kind: `probe-${k}`, ...d.probes[k] })));
+  const firstDay = list[0] && list[0].day;
+  const lastDay = list[list.length - 1] && list[list.length - 1].day;
+  const rawChanges = Array.isArray(decisionSwitchLog) ? decisionSwitchLog
+    : (Array.isArray(changes) && changes.length ? changes
+      : (Array.isArray(log) && log.length ? log : (Array.isArray(switches) ? switches : [])));
+  const goalSwitchOk = (name) => {
+    const n = String(name || '');
+    if (!goalId) return true;
+    if (n === `aide-${goalId}`) return true;
+    if (n.includes(':')) return n.endsWith(`:${goalId}`);
+    return true; // interrupteurs généraux : journée difficile, durée, bravo égal.
+  };
+  const switchMarks = rawChanges
+    .filter((e) => e && e.day && (!firstDay || (e.day >= firstDay && e.day <= lastDay)) && goalSwitchOk(e.name))
+    .map((e) => ({ day: e.day, name: String(e.name || ''), value: e.value === undefined ? null : e.value, ts: Number(e.ts) || 0 }))
+    .sort((a, b) => (a.day === b.day ? a.ts - b.ts : (a.day < b.day ? -1 : 1)));
+  return { goalId, days: list, r1Day, total: list.reduce((n, d) => n + d.total, 0), probes, probeCounts, switches: switchMarks };
 }
 
 // Graphique SVG simple : barres par jour (vert = seul, orange = avec aide, gris = non réussi),
 // fond gris clair les jours difficiles, ligne verticale au jour de départ du moteur R1.
+// L S-08 : les sondes sont dessinées dans une petite bande à part, sous les barres.
+// L S-07 : les changements d'interrupteur sont de petits traits en haut du graphique.
 export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
   const days = (data && data.days) || [];
-  const padL = 30; const padB = 26; const padT = 16;
+  const padL = 30; const padT = 16;
+  const hasProbes = days.some((d) => d && d.probes && d.probes.total > 0);
+  const probeH = hasProbes ? 20 : 0;
+  const padB = 26 + probeH;
   const chartH = height - padB - padT;
   const colW = (width - padL - 12) / Math.max(1, days.length);
   const maxTotal = Math.max(3, ...days.map((d) => d.total));
+  const y0 = padT + chartH;
   let r1Line = '';
   if (data && data.r1Day) {
     const idx = days.findIndex((d) => d.day >= data.r1Day);
     if (idx >= 0) {
       const x = padL + idx * colW;
-      r1Line = `<line x1="${x}" y1="${padT}" x2="${x}" y2="${height - padB}" stroke="#64B5F6" stroke-width="2" stroke-dasharray="4 3"/><text x="${x + 4}" y="${padT - 3}" font-size="10" fill="currentColor">moteur R1</text>`;
+      r1Line = `<line x1="${x}" y1="${padT}" x2="${x}" y2="${y0}" stroke="#64B5F6" stroke-width="2" stroke-dasharray="4 3"/><text x="${x + 4}" y="${padT - 3}" font-size="10" fill="currentColor">moteur R1</text>`;
     }
   }
   const bars = days.map((d, i) => {
@@ -61,27 +149,56 @@ export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
     const hp = Math.round((d.plus / maxTotal) * chartH);
     const ha = Math.round((d.prompt / maxTotal) * chartH);
     const hm = Math.round((d.minus / maxTotal) * chartH);
-    const y0 = padT + chartH;
     const label = d.day ? `${d.day.slice(8)}/${d.day.slice(5, 7)}` : '';
-    const title = d.total ? `${label} : ${d.plus} seul, ${d.prompt} avec aide, ${d.minus} non réussi${d.hardDay ? ' (journée difficile)' : ''}` : `${label} : aucun essai`;
+    const pr = d.probes || emptyProbes();
+    const probeTxt = pr.total
+      ? ` ; sondes : ${pr.maintien.total} maintien, ${pr.generalisation.total} généralisation`
+      : '';
+    const title = d.total ? `${label} : ${d.plus} seul, ${d.prompt} avec aide, ${d.minus} non réussi${d.hardDay ? ' (journée difficile)' : ''}${probeTxt}` : `${label} : aucun essai${probeTxt}`;
+    let probeMarks = '';
+    if (pr.maintien.total > 0) {
+      const cx = x + bw / 2 - 5;
+      const cy = y0 + 10;
+      probeMarks += `<g><circle cx="${cx}" cy="${cy}" r="3" fill="#5E35B1"/><title>${label} : sonde maintien ${pr.maintien.total} (${pr.maintien.plus} seul, ${pr.maintien.prompt} avec aide, ${pr.maintien.minus} non réussi)</title></g>`;
+    }
+    if (pr.generalisation.total > 0) {
+      const cx = x + bw / 2 + 5;
+      const cy = y0 + 10;
+      probeMarks += `<g><rect x="${cx - 3}" y="${cy - 3}" width="6" height="6" fill="#00838F"/><title>${label} : sonde généralisation ${pr.generalisation.total} (${pr.generalisation.plus} seul, ${pr.generalisation.prompt} avec aide, ${pr.generalisation.minus} non réussi)</title></g>`;
+    }
     return `<g>
       ${d.hardDay ? `<rect x="${x - 2}" y="${padT}" width="${bw + 4}" height="${chartH}" fill="#90A4AE" opacity="0.18"/>` : ''}
       <rect x="${x}" y="${y0 - hp}" width="${bw}" height="${hp}" rx="3" fill="#2E7D32"/>
       <rect x="${x}" y="${y0 - hp - ha}" width="${bw}" height="${ha}" rx="3" fill="#FFB74D"/>
       <rect x="${x}" y="${y0 - hp - ha - hm}" width="${bw}" height="${hm}" rx="3" fill="#90A4AE"/>
       <title>${title}</title>
-      <text x="${x + bw / 2}" y="${height - 8}" text-anchor="middle" font-size="10" fill="currentColor">${label}</text>
+      ${probeMarks}
+      <text x="${x + bw / 2}" y="${y0 + probeH + 18}" text-anchor="middle" font-size="10" fill="currentColor">${label}</text>
     </g>`;
   }).join('');
-  const empty = days.every((d) => d.total === 0) ? `<text x="${width / 2}" y="${padT + chartH / 2}" text-anchor="middle" font-size="13" fill="currentColor">Pas encore d’essai sur cette période</text>` : '';
-  return `<svg class="goal-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Essais par jour pour cet objectif">${r1Line}${bars}${empty}</svg>`;
+  const probeLegend = hasProbes
+    ? `<text x="2" y="${y0 + 13}" font-size="9" fill="currentColor">sondes</text>`
+    : '';
+  const switchMarks = (data && Array.isArray(data.switches) ? data.switches : []).map((s) => {
+    let idx = days.findIndex((d) => d.day === s.day);
+    if (idx < 0) idx = days.findIndex((d) => d.day >= s.day);
+    if (idx < 0) return '';
+    const x = padL + idx * colW + colW / 2;
+    const label = s.day ? `${s.day.slice(8)}/${s.day.slice(5, 7)}` : '';
+    const val = s.value === true ? 'oui' : (s.value === false ? 'non' : String(s.value));
+    return `<g><line x1="${x}" y1="3" x2="${x}" y2="${padT + 6}" stroke="#4527A0" stroke-width="2"/><circle cx="${x}" cy="3" r="2.5" fill="#4527A0"/><title>${escapeXml(s.day || label)} : changement « ${escapeXml(switchLabel(s.name))} » = ${escapeXml(val)}</title></g>`;
+  }).join('');
+  const switchGroup = switchMarks ? `<g class="goal-switch-marks" aria-label="Changements de réglage">${switchMarks}</g>` : '';
+  const empty = days.every((d) => d.total === 0 && !(d.probes && d.probes.total > 0)) ? `<text x="${width / 2}" y="${padT + chartH / 2}" text-anchor="middle" font-size="13" fill="currentColor">Pas encore d’essai sur cette période</text>` : '';
+  return `<svg class="goal-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Essais par jour pour cet objectif (sondes et changements séparés)">${r1Line}${bars}${probeLegend}${switchGroup}${empty}</svg>`;
 }
 
 // Conseils de décision (L R-24) : phrases simples, sans mot interdit, sans diagnostic.
 export function decisionTips(trials, { goalId = null, hardDay = false } = {}) {
   const tips = [];
   if (hardDay) tips.push('Journée difficile : on garde le même niveau et les mêmes images aujourd’hui.');
-  const list = trials.filter((t) => scored(t) && (!goalId || t.goalId === goalId) && !(t.meta && t.meta.hardDay === true)).slice(-10);
+  // Les sondes restent hors du calcul de tendance des essais normaux (L S-08).
+  const list = trials.filter((t) => scored(t) && !probeKindOf(t) && (!goalId || t.goalId === goalId) && !(t.meta && t.meta.hardDay === true)).slice(-10);
   if (list.length >= 10) {
     const plus = list.filter((t) => t.result === 'plus').length;
     const prompt = list.filter((t) => t.result === 'prompt').length;
@@ -100,7 +217,12 @@ export function decisionTips(trials, { goalId = null, hardDay = false } = {}) {
 }
 
 // Journal des changements (L R-33) : un seul réglage change à la fois, chaque décision est notée.
-export const SWITCH_NAMES = ['montee-rapide', 'aide-visuelle', 'nombre-images', 'duree-seance'];
+// Lot S (L S-05, L S-07) : ajout des six interrupteurs par jeu et du bravo égal.
+export const SWITCH_NAMES = [
+  'montee-rapide', 'aide-visuelle', 'nombre-images', 'duree-seance',
+  'journee-difficile', 'aide-efface', 'apres-erreur', 'grand-bravo-seul',
+  'portes-reussite', 'revisions', 'sondes', 'bravo-egal',
+];
 
 export async function recordSwitch(db, name, value, day) {
   try {

@@ -127,14 +127,18 @@ async function familyByAnswer(page) {
 
 async function pairForGoal(page, goalId) {
   return page.evaluate(async (id) => {
-    const levels = await import(new URL('modules/levels.js', location.href).href);
-    const engine = await import(new URL('modules/level-engine.js', location.href).href);
     const content = await import(new URL('modules/content.js', location.href).href);
-    const level = levels.levelOf(id).currentLevel;
-    const p = engine.levelParams(level);
-    const rand = levels.seeded(`${id}|${level}|0`);
-    const reachable = content.PAIRS.slice(0, Math.max(12, Math.round(content.PAIRS.length * p.catalogShare)));
-    const pair = levels.rPick(rand, reachable);
+    // L S-06 : la cible vient maintenant du moteur (pickTarget), plus du tirage direct.
+    // On lit la cible réellement affichée sur le plateau, puis sa paire dans le contenu.
+    const board = document.querySelector('.exercise-body .choices');
+    const targetId = board && board.dataset ? board.dataset.targetId : '';
+    let pair = targetId ? content.PAIRS.find((p) => p.id === targetId) : null;
+    if (!pair) {
+      const label = document.querySelector('.exercise-body .model-card .label');
+      const a = label ? label.textContent.trim() : '';
+      pair = content.PAIRS.find((p) => p.a.fr === a) || null;
+    }
+    if (!pair) throw new Error(`paire introuvable pour ${id}`);
     return { id: pair.id, a: pair.a.fr, b: pair.b.fr, fam: pair.fam };
   }, goalId);
 }
@@ -314,19 +318,13 @@ test('L Q-03 — aide de l’adulte +2 s étape 4, +4 s étape 5 (base 3 s)', as
   await expect(hand).toBeVisible({ timeout: 1500 });
 
   // Cible déjà vue 4 fois : les délais de l'adulte s'appliquent (+2 s étape 4, +4 s étape 5).
-  // R-bis : on marque les vraies cibles de B.1 aux niveaux 302 et 501, jamais « _ ».
+  // L S-06 : la cible vient du moteur ; on marque comme connues toutes les cibles possibles de B.1.
   await page.evaluate(async () => {
-    const levels = await import(new URL('modules/levels.js', location.href).href);
-    const engine = await import(new URL('modules/level-engine.js', location.href).href);
     const catalog = await import(new URL('modules/catalog.js', location.href).href);
     const ct = await import(new URL('modules/choice-trial.js', location.href).href);
-    const targetFor = (level) => {
-      const p = engine.levelParams(level);
-      return levels.rPick(levels.seeded(`B.1|${level}|0`), catalog.conceptsForLevel(p.catalogShare));
-    };
-    const t302 = targetFor(302);
-    const t501 = targetFor(501);
-    ct.setTrialState('B.1', { targets: { [t302.id]: { presentations: 4 }, [t501.id]: { presentations: 4 } }, trialCount: 4 });
+    const targets = {};
+    catalog.CATALOG.forEach((c) => { targets[c.id] = { presentations: 4 }; });
+    ct.setTrialState('B.1', { targets, targetOrder: [], trialCount: 4 });
   });
 
   // Étape 4 : 3 s + 2 s = 5 s. Pas de main à 3,4 s, puis main vers 5 s.
@@ -349,9 +347,18 @@ test('L Q-03 — étape 6 sans main automatique et « Pas d’aide » ne montre 
   await openGoal(page, 'B.1');
   await callWidgets(page, 'setHintDelaySec', 3, { persist: false });
 
-  // Étape 6, comme première ouverture (démo remise à zéro) : ni démo, ni main, même au-delà de 7 s.
+  // Étape 6, comme première ouverture (démo remise à zéro) : ni démo, ni main pour une cible connue, même au-delà de 7 s.
+  // L S-10 : l'aide immédiate reste permise pour une cible vraiment nouvelle (2 premières présentations),
+  // cas couvert par le test Lot S dédié ; ici la cible est marquée connue.
   await setLevel(page, 751);
   await callWidgets(page, 'resetGameDemos', 'B.1');
+  await page.evaluate(async () => {
+    const catalog = await import(new URL('modules/catalog.js', location.href).href);
+    const ct = await import(new URL('modules/choice-trial.js', location.href).href);
+    const targets = {};
+    catalog.CATALOG.forEach((c) => { targets[c.id] = { presentations: 4 }; });
+    ct.setTrialState('B.1', { targets, targetOrder: [], trialCount: 4 });
+  });
   await setLevel(page, 760);
   await expect(page.locator('.level-badge')).toHaveText(/Niveau 760\b/);
   await page.waitForTimeout(7300);
@@ -424,17 +431,13 @@ test('L Q-13 — C.4 étape 4 : plus d’image ni de texte du mot, 🔊 ne compt
   expect(choices3.filter((b) => b !== pair3.b && famByB.get(b) === pair3.fam).length).toBeGreaterThanOrEqual(1);
 
   // Lot R (L R-05) : pour vérifier que 🔊 n'est pas une aide, la cible ne doit pas être « nouvelle »
-  // (sinon la main d'aide arrive tout de suite). On la marque déjà vue 4 fois au niveau 301.
+  // (sinon la main d'aide arrive tout de suite). On marque déjà vues 4 fois toutes les paires au niveau 301.
   await page.evaluate(async () => {
-    const levels = await import(new URL('modules/levels.js', location.href).href);
-    const engine = await import(new URL('modules/level-engine.js', location.href).href);
     const content = await import(new URL('modules/content.js', location.href).href);
     const ct = await import(new URL('modules/choice-trial.js', location.href).href);
-    const p = engine.levelParams(301);
-    const rand = levels.seeded('C.4|301|0');
-    const reachable = content.PAIRS.slice(0, Math.max(12, Math.round(content.PAIRS.length * p.catalogShare)));
-    const pair = levels.rPick(rand, reachable);
-    ct.setTrialState('C.4', { targets: { [pair.id]: { presentations: 4 } }, trialCount: 4 });
+    const targets = {};
+    content.PAIRS.forEach((p) => { targets[p.id] = { presentations: 4 }; });
+    ct.setTrialState('C.4', { targets, targetOrder: [], trialCount: 4 });
   });
 
   // Étape 4 (301) : aucune image de départ, aucun texte du mot, le bouton 🔊 reste.
