@@ -73,6 +73,8 @@ const boards = new Map();
 const lastTap = new Map();
 const pendingKinds = new Map();
 const pendingRands = new Map();
+// Lot S-bis : tirage graine du jeu conservé pour programmer le transfert de façon reproductible.
+const trialRands = new Map();
 const KEY = (goalId) => `trialState:${goalId}`;
 let sessionLengthCache = 12;
 try { db.getSetting('sessionLength').then((v) => { if (v !== undefined && v !== null) sessionLengthCache = Number(v) || 0; }).catch(() => { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_duree_seance_illisible', { module: 'modules/choice-trial.js', sev: 'warn' }); }); } catch (e) { sessionLengthCache = 12; }
@@ -382,13 +384,14 @@ export function boardKind(goalId) {
   return b && b.kind ? b.kind : 'target';
 }
 
-// Étoile cumulée du plateau (L S-02, L S-04, deadlock §5) : seule une réussite seule (firstTry)
-// d'un essai de type 'target' donne l'étoile cumulée. L'échauffement, la révision, la sonde et
-// le transfert ne comptent jamais pour les étoiles, les portes ni la descente, même si le
-// transfert réussi seul garde son grand bravo (celebration.star true selon L S-02).
+// Étoile cumulée du plateau (L S-02, L S-04, deadlock §5, Lot S-bis défaut 3) : une réussite
+// seule (firstTry) de type 'target' ou 'transfer' donne l'étoile cumulée. Le transfert reste
+// exclu des portes de niveau et d'étape et de la descente ; l'échauffement, la révision et
+// les sondes ne donnent jamais d'étoile.
 export function boardAwardsStar(goalId, firstTry) {
   if (!firstTry) return false;
-  return boardKind(goalId) === 'target';
+  const kind = boardKind(goalId);
+  return kind === 'target' || kind === 'transfer';
 }
 
 // Suggestion « Revoir l'étape X ? » pour la barre adulte (L S-08), sans changer le niveau.
@@ -409,7 +412,10 @@ export function pickTarget(goalId, pool, rand = Math.random) {
   const kind = (res && res.kind) || 'target';
   if (res && res.targetId !== null && res.targetId !== undefined) {
     pendingKinds.set(id, kind);
-    if (typeof rand === 'function') pendingRands.set(id, rand);
+    if (typeof rand === 'function') {
+      pendingRands.set(id, rand);
+      trialRands.set(id, rand);
+    }
   }
   return { targetId: res && res.targetId !== undefined ? res.targetId : null, kind };
 }
@@ -460,7 +466,8 @@ export function observeRecordedTrial(trial) {
     || meta.afterError === true || meta.auto === true || meta.hadError === true);
   const transferExcluded = kind === 'transfer' || kind === 'review' || kind === 'probe-maintien' || kind === 'probe-generalisation';
   if (afterErrorInGame && targetId && !transferExcluded && trialSwitchesFor(id).errorBlock !== false) {
-    nextState = scheduleTransfer(nextState, targetId);
+    const rand = trialRands.get(id);
+    nextState = scheduleTransfer(nextState, targetId, rand ? { rand } : undefined);
   }
   states.set(id, nextState);
   db.setSetting(KEY(id), nextState).catch(() => {
@@ -486,5 +493,5 @@ export function currentSessionCount(goalId) {
 }
 
 export function resetChoiceTrialCache() {
-  states.clear(); loaded.clear(); boards.clear(); lastTap.clear(); pendingKinds.clear(); pendingRands.clear();
+  states.clear(); loaded.clear(); boards.clear(); lastTap.clear(); pendingKinds.clear(); pendingRands.clear(); trialRands.clear();
 }

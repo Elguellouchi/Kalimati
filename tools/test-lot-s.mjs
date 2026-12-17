@@ -667,11 +667,12 @@ await check('celebrationFor : bravo égal (aide et après erreur) = même fête 
   assert.deepEqual(p2.celebration, { type: 'none', star: false, banner: false, confetti: 0 });
 });
 
-// 14. Étoile cumulée : boardAwardsStar réserve l'étoile au type 'target' réussi seul.
-await check('boardAwardsStar : étoile cumulée seulement pour une réussite seule de type target', async () => {
+// 14. Étoile cumulée (Lot S-bis défaut 3) : réussite seule de type target ou transfer ;
+// échauffement, révision et sondes sans étoile ; transfert toujours exclu des portes.
+await check('boardAwardsStar : étoile pour target ou transfer réussi seul, transfert exclu des portes', async () => {
   const ct = await load('modules/choice-trial.js');
   const choices = [{ targetId: 'a', correct: true }, { targetId: 'b', correct: false }];
-  for (const kind of ['warmup', 'transfer', 'review', 'probe-maintien', 'probe-generalisation']) {
+  for (const kind of ['warmup', 'review', 'probe-maintien', 'probe-generalisation']) {
     ct.prepareBoardChoices(`LS-STAR-${kind}`, choices, 0, { kind, assessment: true });
     assert.equal(ct.boardKind(`LS-STAR-${kind}`), kind);
     assert.equal(ct.boardAwardsStar(`LS-STAR-${kind}`, true), false, `${kind} : aucune étoile cumulée`);
@@ -680,6 +681,29 @@ await check('boardAwardsStar : étoile cumulée seulement pour une réussite seu
   ct.prepareBoardChoices('LS-STAR-target', choices, 0, { kind: 'target', assessment: true });
   assert.equal(ct.boardAwardsStar('LS-STAR-target', true), true, 'target réussi seul : étoile cumulée');
   assert.equal(ct.boardAwardsStar('LS-STAR-target', false), false, 'target avec aide : pas d’étoile');
+  ct.prepareBoardChoices('LS-STAR-transfer', choices, 0, { kind: 'transfer', assessment: true });
+  assert.equal(ct.boardAwardsStar('LS-STAR-transfer', true), true, 'transfert réussi seul : étoile cumulée');
+  assert.equal(ct.boardAwardsStar('LS-STAR-transfer', false), false, 'transfert avec aide ou après erreur : pas d’étoile');
+  const transferTrials = Array.from({ length: 10 }, (_, i) => ({
+    day: '2026-12-16', ts: i + 1, result: 'plus', meta: { target: `t${i}`, kind: 'transfer' },
+  }));
+  assert.equal(levelGate(transferTrials).total, 0, 'transfert exclu de la porte de niveau');
+  assert.equal(levelGate(transferTrials).canFinishLevel, false);
+  const sg = stageGate({ '2026-12-15': transferTrials, '2026-12-16': transferTrials }, { targetsInGame: 5 });
+  assert.equal(sg.canChangeStage, false, 'transfert exclu de la porte de palier');
+  // Petit point Lot S-bis : le transfert reprend le tirage graine du jeu, même graine = même délai.
+  const runSeededTransfer = () => {
+    ct.resetChoiceTrialCache();
+    ct.setTrialState('LS-SEED-TR', defaultTrialState());
+    ct.pickTarget('LS-SEED-TR', ['a', 'b'], seeded(42));
+    ct.prepareBoardChoices('LS-SEED-TR', choices, 0, { kind: 'target' });
+    ct.observeRecordedTrial({ goalId: 'LS-SEED-TR', result: 'minus', day: '2026-12-16', meta: { target: 'a', kind: 'target', erred: true, status: 'apres_erreur' } });
+    return ct.getTrialState('LS-SEED-TR').pendingTransfer;
+  };
+  const seededOne = runSeededTransfer();
+  const seededTwo = runSeededTransfer();
+  assert.deepEqual(seededOne, seededTwo, 'même graine du jeu : même transfert programmé');
+  assert.equal(seededOne && seededOne.targetId, 'a');
   ct.resetChoiceTrialCache();
 });
 
