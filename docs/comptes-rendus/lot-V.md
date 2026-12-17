@@ -33,7 +33,7 @@ L V-01, L V-02, L V-03, L V-04, L V-05, L V-06, L V-07, L V-08, L V-09.
 
 Construction sur GitHub (workflow « Applications iOS et Android ») :
 - Android : `BUILD SUCCESSFUL in 1m 30s`, `app-debug.apk` de 12 Mo.
-- iOS (simulateur, sans signature) : voir la ligne « iOS » du rapport de la tâche.
+- iOS (simulateur, sans signature, Xcode 26.6) : `** BUILD SUCCEEDED **`. Premier essai annulé faute de Mac libre chez GitHub, relancé une fois.
 
 ## Vérifié sur quels appareils
 - Construction Android et iOS sur les machines de GitHub.
