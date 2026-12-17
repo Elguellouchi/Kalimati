@@ -12,13 +12,13 @@ Branche : `lot-s-essais-branches`, partie de `origin/essai` b292163 (v10.88, Lot
 - Sondes : entretien 7 jours après l'acquisition puis tous les 7 jours, au premier essai du jeu ce jour-là, sans aide automatique. Généralisation une fois par cible acquise, à partir de l'étape 3, jamais avec la forme d'image déjà utilisée quand le jeu en a plusieurs, sans aide automatique. Une sonde réussie donne un bravo doux ; une sonde ratée ne donne aucun signal négatif, aucune aide forcée et ne change ni étoile ni niveau. Après deux sondes d'entretien ratées de suite (hors journées difficiles), la barre adulte propose « Revoir l'étape X ? » avec le bouton de palier existant, jamais automatiquement. Après un passage d'étape, la barre adulte affiche « À essayer en vrai : montrer le vrai objet pendant un jeu ensemble. ».
 - Après une bonne réponse, le jeu dit « Bravo ! », attend 300 ms, puis dit le mot cible. Si une carte CAA a une voix enregistrée, le jeu utilise cette voix (`sayCard`), sinon la synthèse du téléphone. Sans aucune voix, le mot reste affiché et rien ne casse.
 - Les textes de fin de séance ont une version darija latine et une version darija en lettres arabes identiques (tableau plus bas). Le bouton « Fini » reste choisi par l'enfant, sans reproche. Les consignes et félicitations des jeux `ex-next.js` et `ex-online.js` passent par le traducteur avec des tournures adaptées aux étapes 1-2, 3-4 et 5-6.
-- Les lignes de constat qui parlaient de « lwld » / « الولد » utilisent maintenant `{name}` (prénom du profil actif) ou un mot neutre sans prénom. La liste avant/après est plus bas pour relecture native.
+- Les lignes de constat qui parlaient de « lwld » / « الولد » utilisent maintenant un mot neutre fixe, `ttfel` en darija latine et `الطفل` en darija en lettres arabes, sans prénom (corrigé au Lot S-bis, défaut 2). La liste avant/après est plus bas pour relecture native.
 - Les jeux branchés sont 24 jeux de `ex-next.js` et 5 jeux de `ex-online.js`. Les autres gardent leur fonctionnement actuel ; leur liste exacte et la raison sont plus bas.
 
 ## Exigences faites
 
-- L S-01 — `planNextTrial` applique l'ordre transfert dû > échauffement (2 par jour au plus) > sonde due > révision due (1 essai sur 5 au plus, seulement si `reviewDue`) > rotation normale. La rotation ne répète jamais 3 fois la même cible sauf transfert, et l'écart reste ≤ 2 sur 12 quand le vivier a ≥ 3 cibles. Le hasard est déterministe avec la graine ; un vivier de 1 ou 2 cibles ne casse rien. Testé sur 200 tirages.
-- L S-02 — `scheduleTransfer` programme un seul transfert de la même cible dans 1 à 3 essais, jamais en chaîne. Réussite seule = grand bravo + étoile ; échec = pas de transfert enchaîné, règle des deux erreurs. L'interrupteur « Après une erreur » coupé supprime le transfert. Les types échauffement, transfert, révision et sonde ne comptent ni pour les étoiles, ni pour les portes, ni pour la descente. « Bravo égal » ne donne jamais d'étoile à un essai aidé.
+- L S-01 — `planNextTrial` applique l'ordre : sonde d'entretien due > transfert dû > échauffement (2 par jour au plus) > sonde de généralisation due > révision due (1 essai sur 5 au plus, seulement si `reviewDue`) > rotation normale. La sonde d'entretien due est servie au tout premier essai du jour, avant l'échauffement ; l'échauffement exclut la cible sondée (et la cible de la sonde de généralisation du jour), et si aucune autre cible déjà réussie n'est disponible, l'échauffement est sauté pour la journée (corrigé au Lot S-bis, défaut 1). La rotation ne répète jamais 3 fois la même cible sauf transfert, et l'écart reste ≤ 2 sur 12 quand le vivier a ≥ 3 cibles. Le hasard est déterministe avec la graine ; un vivier de 1 ou 2 cibles ne casse rien. Testé sur 200 tirages.
+- L S-02 — `scheduleTransfer` programme un seul transfert de la même cible dans 1 à 3 essais, jamais en chaîne. Réussite seule = grand bravo + étoile cumulée, y compris pour un transfert réussi seul (corrigé au Lot S-bis, défaut 3) ; échec = pas de transfert enchaîné, règle des deux erreurs. L'interrupteur « Après une erreur » coupé supprime le transfert. Les types échauffement, transfert, révision et sonde ne comptent ni pour les portes ni pour la descente ; le transfert reste exclu des portes de niveau et d'étape (`NON_COUNTED_KINDS` et `scored()` inchangés). Échauffement, révision et sondes ne donnent jamais d'étoile. « Bravo égal » ne donne jamais d'étoile à un essai aidé.
 - L S-03 — Révisions servies par `planNextTrial` à 1, 3, 7, 14 et 30 jours ; une révision ratée revient le lendemain ; aucun effet sur étoiles, niveau ou portes ; interrupteur adulte « Révisions » Oui/Non dans les interrupteurs par jeu.
 - L S-04 — Aux étapes 5-6, fête une réussite seule sur deux avec compteur dans l'état (test avec `Math.random` bloqué) ; la félicitation reste dite à chaque réussite seule ; étapes 1-4 inchangées.
 - L S-05 — Réglage « Bravo égal pour tous les essais » désactivé par défaut par enfant ; activé, même bravo (confettis, bandeau) pour un essai aidé ou après erreur, étoile seulement pour une réussite seule ; choix daté dans `decisionSwitchLog` ; raison affichée à l'adulte.
@@ -27,7 +27,7 @@ Branche : `lot-s-essais-branches`, partie de `origin/essai` b292163 (v10.88, Lot
 - L S-08 — Sondes d'entretien (7 jours après acquisition, puis tous les 7 jours, premier essai du jeu du jour, sans aide automatique) et sonde de généralisation (une fois par cible acquise, à partir de l'étape 3, sans réutiliser la forme d'image déjà vue quand il y en a plusieurs, sans aide automatique). Réussite = bravo doux ; échec = aucun signal négatif, aucune aide forcée, aucun effet étoile/niveau. Deux échecs consécutifs d'entretien (hors journée difficile) = suggestion adulte « Revoir l'étape X ? » avec le bouton existant, jamais automatique. Après passage d'étape = phrase « À essayer en vrai : montrer le vrai objet pendant un jeu ensemble. ». Graphiques adultes séparés pour les sondes.
 - L S-09 — Après bonne réponse : « Bravo ! », pause de 300 ms, puis mot cible. `speech.js` cherche la carte CAA (`findCardForTarget`) et `sayTargetWord` utilise `sayCard` si une voix est enregistrée, sinon la synthèse vocale. Le mot reste affiché sans voix et rien ne casse.
 - L S-10 — Étape 6 : aucune aide automatique pour une cible connue (3 présentations ou plus) ; aide immédiate seulement pour une cible vraiment nouvelle (2 premières présentations). Le réglage « Pas d'aide » reste prioritaire.
-- L S-11 — « lwld » / « الولد » remplacés dans les lignes de constat par `{name}` avec repli neutre `ttfl` / `الطفل` ou « l’enfant » selon la langue. Le sens est gardé et les phrases s'adressent à l'adulte. Liste avant/après plus bas pour relecture native.
+- L S-11 — « lwld » / « الولد » remplacés dans les lignes de constat par le mot neutre fixe `ttfel` / `الطفل` selon le script, sans prénom (correction Lot S-bis, défaut 2). Le sens est gardé et les phrases s'adressent à l'adulte. `childDisplayName` et `NAME_KEYS` sont supprimés ; aucun texte affiché ne contient `{name}`. Liste avant/après plus bas pour relecture native.
 - L S-12 — 5 textes de fin de séance identiques en darija latine et darija en lettres arabes ; le français et l'arabe standard gardent leurs formes actuelles (`مرة أخرى`, `انتهى`). Tableau plus bas.
 - L S-13 — Consignes et félicitations de `ex-online.js` et `ex-next.js` passent par `exTx` / `exInstruction` / `exPraise`. Étapes 1-2 : consigne courte identique ; étapes 3-4 : phrase normale ; étapes 5-6 : 3 tournures qui tournent. Traduction manquante : repli en français, clé notée dans le journal d'erreurs (code `ex_i18n_manquant`). Contrôle des clés littérales et du dictionnaire : aucune clé manquante (liste vide).
 - L S-14 — Tests Node dans `tools/test-lot-s.mjs` (26 contrôles) et 6 tests navigateur dans `tools/e2e/lot-s-essais-branches.spec.mjs` (jeu branché sur 12 essais sans 3 fois la même cible, erreur puis même cible en 3 essais, bravo égal et journal, textes de fin de séance latin/arabe, étape 6 et voix CAA, mouvement réduit et absence de « lwld »). La liste Playwright passe de 804 tests / 30 fichiers à 828 tests / 31 fichiers.
@@ -53,18 +53,20 @@ Jeux non branchés dans `ex-online.js` (10) :
 
 ### L S-11 — Textes avant / après pour relecture native
 
-| Clé / texte | Avant | Après |
+| Clé / texte | Avant | Après (Lot S-bis) |
 |---|---|---|
-| `exCloudCount` (darija latine) | `Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo lwld.` | `Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo {name}.` |
-| `exCloudCount` (darija arabe) | `كبسي على السحابة لي جاية مع كل رقم كيڭولو الولد.` | `كبسي على السحابة لي جاية مع كل رقم كيڭولو {name}.` |
-| `exPointLetters` (darija latine) | `Lwld kaychir 3la kol 7arf w kaygolo.` | `{name} kaychir 3la kol 7arf w kaygolo.` |
-| `exPointLetters` (darija arabe) | `الولد كيشير على كل حرف وكيڭولو.` | `{name} كيشير على كل حرف وكيڭولو.` |
-| `exMirrorNote` (darija latine) | `Lmraya kaywri lwld rasso. Ma kaytsjjel walo.` | `Lmraya kaywri {name} rasso. Ma kaytsjjel walo.` |
-| `exMirrorNote` (darija arabe) | `المرايا كتوري الولد راسو. ما كيتسجل والو.` | `المرايا كتوري {name} راسو. ما كيتسجل والو.` |
-| `ex-i18n.js` — « Ne posez pas de question : attendez que l’enfant nomme l’image. » (darija latine) | `Ma tsewwlch : tsenn lwld isemmi tsawra.` | `Ma tsewwlch : tsenn {name} isemmi tsawra.` |
-| Même consigne (darija arabe) | `ما تسولش: تسنى الولد يسمي التصويرة.` | `ما تسولش: تسنى {name} يسمي التصويرة.` |
+| `exCloudCount` (darija latine) | `Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo lwld.` | `Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo ttfel.` |
+| `exCloudCount` (darija arabe) | `كبسي على السحابة لي جاية مع كل رقم كيڭولو الولد.` | `كبسي على السحابة لي جاية مع كل رقم كيڭولو الطفل.` |
+| `exPointLetters` (darija latine) | `Lwld kaychir 3la kol 7arf w kaygolo.` | `ttfel kaychir 3la kol 7arf w kaygolo.` |
+| `exPointLetters` (darija arabe) | `الولد كيشير على كل حرف وكيڭولو.` | `الطفل كيشير على كل حرف وكيڭولو.` |
+| `exMirrorNote` (darija latine) | `Lmraya kaywri lwld rasso. Ma kaytsjjel walo.` | `Lmraya kaywri ttfel rasso. Ma kaytsjjel walo.` |
+| `exMirrorNote` (darija arabe) | `المرايا كتوري الولد راسو. ما كيتسجل والو.` | `المرايا كتوري الطفل راسو. ما كيتسجل والو.` |
+| `ex-i18n.js` — « Ne posez pas de question : attendez que l’enfant nomme l’image. » (darija latine) | `Ma tsewwlch : tsenn lwld isemmi tsawra.` | `Ma tsewwlch : tsenn ttfel isemmi tsawra.` |
+| Même consigne (darija arabe) | `ما تسولش: تسنى الولد يسمي التصويرة.` | `ما تسولش: تسنى الطفل يسمي التصويرة.` |
+| Notes adultes du miroir, `NOTE_ADULTE_DR` (darija arabe) | prénom du profil actif | `التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.` |
+| Notes adultes du miroir, `NOTE_CAMERA_DR` (darija arabe) | prénom du profil actif | `الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.` |
 
-Le français et l'arabe standard de ces lignes gardent leurs formulations actuelles (déjà neutres). Dans `childDisplayName`, `{name}` prend le prénom du profil actif s'il existe, sinon le mot neutre `ttfl` / `الطفل` / « l’enfant ».
+Le français et l'arabe standard de ces lignes gardent leurs formulations actuelles (déjà neutres). Le masculin générique `ttfel` / `الطفل` est la forme normale pour « l'enfant » en darija. Aucun prénom n'est inséré dans ces phrases darija, même quand le profil actif a un prénom.
 
 ### L S-12 — Textes de fin de séance
 
@@ -86,21 +88,31 @@ Contrôle automatique des clés littérales de consigne et de félicitation dans
 - L S-03/S-08 (portée) — Les révisions et les sondes sont branchées pour les jeux qui passent par `pickTarget` (les 29 jeux branchés). Les jeux non branchés ne les déclenchent pas encore, pour la même raison que L S-06.
 - Aucune autre exigence du lot n'est laissée de côté. Aucune nouvelle table, `DB_VERSION` reste à 13.
 
+## Lot S-bis — 3 défauts corrigés (v10.89 inchangée)
+
+Trois commits sur la même branche `lot-s-essais-branches`, sans nouvelle version, sans nouvelle table (`DB_VERSION` reste 13), sans toucher `modules/ex-next.js` ni `modules/widgets.js` :
+
+1. **Défaut 1 — La sonde d'entretien arrive après l'échauffement, parfois sur la même cible.** `4fbe556` — Dans `modules/trial-engine.js`, le jour où une sonde d'entretien est due, elle est servie en tout premier essai du jour, avant le transfert et l'échauffement ; elle porte sur une cible déjà réussie. L'échauffement du jour exclut la cible sondée. La sonde de généralisation garde sa place après l'échauffement et sa cible est aussi exclue de l'échauffement. S'il ne reste aucune autre cible déjà réussie, l'échauffement est sauté. Ordre final : sonde d'entretien due > transfert dû > échauffement > sonde de généralisation > révision > rotation. Sans sonde due, l'ordre précédent ne change pas. Tests ajoutés dans `tools/test-lot-s.mjs` : sonde d'entretien due → premier `planNextTrial` du jour renvoie `probe-maintien` ; aucun échauffement du même jour ne porte sur la cible sondée ; échauffement sauté quand la seule cible réussie est sondée ; sonde de généralisation servie après l'échauffement ; ordre inchangé sans sonde due.
+2. **Défaut 2 — Le prénom casse l'accord des verbes en darija.** `45dce59` — Dans `modules/section-i18n.js`, `modules/ex-i18n.js` et `modules/atelier-miroir.js`, le prénom n'est plus mis dans les phrases darija : mot neutre fixe `ttfel` (darija latine) et `الطفل` (darija en lettres arabes), masculin générique normal pour « l'enfant ». `childDisplayName` et `NAME_KEYS` sont supprimés ; aucun texte affiché ne contient `{name}`, `lwld` ni `الولد`. Le français et l'arabe standard gardent leur forme actuelle. Tableau avant/après pour relecture native plus haut (L S-11). Tests ajoutés : avec un profil qui a un prénom (`Lina`), les phrases darija gardent `ttfel` / `الطفل` et refusent `Lina`, `{name}`, `lwld`, `الولد` ; E2E « mouvement réduit » adapté pour vérifier l'absence de `lwld` / `الولد` / `{name}` et la présence de `ttfel` / `الطفل` avec un prénom.
+3. **Défaut 3 — Le transfert réussi seul ne donne pas l'étoile.** `5a1abfe` — Dans `modules/choice-trial.js`, `boardAwardsStar` donne l'étoile cumulée pour une réussite seule (`firstTry`) de type `target` ou `transfer`. Le transfert reste exclu des portes de niveau et d'étape et de la descente (`NON_COUNTED_KINDS` et `scored()` inchangés). Échauffement, révision et sondes : toujours aucune étoile. Tests ajoutés dans `tools/test-lot-s.mjs` : transfert réussi seul → étoile, essai absent des portes de niveau et de palier ; transfert réussi avec aide ou après erreur → pas d'étoile ; `target`, `warmup`, `review`, `probe-maintien`, `probe-generalisation` vérifiés.
+4. **Petit point facultatif — tirage du transfert reproductible.** Dans `modules/choice-trial.js`, le tirage graine du jeu (`rand`) est conservé par cible dans `trialRands` lors de `pickTarget`, puis transmis à `scheduleTransfer` dans `observeRecordedTrial` ; `resetChoiceTrialCache` vide aussi `trialRands`. Test ajouté : même graine du jeu = même `pendingTransfer` programmable.
+
 ## Tests lancés et résultat
 
 ### `npm test > test.log 2>&1`
 
-Résultat : code de sortie 0 (`NPM_EXIT:0`). `test-lot-s : OK` (26 contrôles). `audit-zero-red.mjs` : `Rouges non autorisés : 0`.
+Résultat après Lot S-bis : code de sortie 0. `test-lot-s : OK` (26 contrôles), `test-lot-r : OK`. `audit-zero-red.mjs` : `Rouges non autorisés : 0`.
 
-Dernières 20 lignes réelles de `test.log` :
+Dernières 20 lignes réelles de `test.log` (après Lot S-bis, défaut 3) :
 
 ```text
+✓ générateurs : wiring pickTarget/exInstruction/exPraise et aucun Math.random dans ex-next/ex-online
 ✓ pickTarget/planNextTrial exposés ; pickTarget + prepareBoardChoices n’appellent pas Math.random
 ✓ voix carte CAA : findCardForTarget (id/vkey/fr), sayTargetWord → sayCard câblé dans speech.js et widgets.js
 ✓ étape 6 : aide immédiate cible nouvelle, aucune aide automatique cible connue
 ✓ taille des modules modifiés : aucun fichier au-delà de 800 lignes
 test-lot-s : OK
-(node:25032) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:11400) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 1001 couleurs hexadécimales analysées dans 217 fichiers.
@@ -126,21 +138,22 @@ Le code de sortie de la commande (`echo NPM_EXIT:$?`) est `NPM_EXIT:0` (affiché
 
 ### Tests navigateur complets (Playwright)
 
-Commande : `npx playwright test --reporter=line > e2e-full.log 2>&1; echo "E2E_EXIT:$?" >> e2e-full.log` (port 4173 par défaut, les 4 profils).
+Commande : `npm run test:e2e > e2e.log 2>&1; echo "E2E_EXIT:$?" >> e2e.log` (port 4173 par défaut, les 4 profils).
 
-Résultat réel final : 828 tests, 753 réussis, 75 sautés, 0 échec, durée 1,2 h, code de sortie `E2E_EXIT:0`.
+Résultat réel final après Lot S-bis : 828 tests, 753 réussis, 75 sautés, 0 échec, durée 1,4 h, code de sortie `E2E_EXIT=0`.
 
 ```text
   75 skipped
-  753 passed (1.2h)
-E2E_EXIT:0
+  753 passed (1.4h)
+E2E_EXIT=0
 ```
 
-Avant le lot : 804 tests dans 30 fichiers. Après le lot : 828 tests dans 31 fichiers. Les 24 tests ajoutés (6 tests du Lot S × 4 profils) passent tous ; les 75 tests sautés sont ceux déjà sautés avant le lot (mêmes conditions et profils existants).
+Avant le lot : 804 tests dans 30 fichiers. Après le lot : 828 tests dans 31 fichiers. Les 24 tests ajoutés (6 tests du Lot S × 4 profils) passent tous ; les 75 tests sautés sont ceux déjà sautés avant le lot (mêmes conditions et profils existants, notamment sur `iphone-13-safari-reel`).
 
-Contrôles ciblés complémentaires avant la suite complète :
-- `npx playwright test tools/e2e/lot-q-niveaux-exercices.spec.mjs tools/e2e/lot-s-essais-branches.spec.mjs --project=iphone-13-webkit --reporter=line` : 29 réussis, 1 échec (L Q-03), corrigé ensuite en gardant toutes les cibles connues dans l'état de test (plafond de 200 cibles) ;
-- `npx playwright test tools/e2e/lot-q-niveaux-exercices.spec.mjs --grep "L Q-03" --reporter=line` : 8 réussis sur les 4 profils.
+Contrôles ciblés complémentaires :
+- `npx playwright test tools/e2e/lot-s-essais-branches.spec.mjs --reporter=line` après Lot S-bis : 24 réussis (4,4 min), 0 échec, sur les 4 profils.
+- Avant Lot S-bis : `npx playwright test tools/e2e/lot-s-essais-branches.spec.mjs -g "mouvement réduit" --reporter=line` : 4 réussis (13,4 s) pour le défaut 2.
+- Plus tôt dans le Lot S : 29 réussis puis 1 échec (L Q-03) corrigé en gardant toutes les cibles connues dans l'état de test (plafond de 200 cibles), puis 8 réussis sur les 4 profils pour « L Q-03 ».
 
 ## Vérifié sur quels appareils
 
@@ -150,7 +163,7 @@ Contrôles ciblés complémentaires avant la suite complète :
 
 ## Questions pour Aziz
 
-1. Mot neutre sans prénom en darija : garder `ttfl` / `الطفل` (choix actuel quand le profil n'a pas de prénom), préférer `lwld wla lbent` / `الولد ولا البنت`, ou un autre mot ?
+1. Mot neutre sans prénom en darija (Lot S-bis) : `ttfel` / `الطفل` convient-il pour relire les phrases du tableau L S-11, ou préférez-vous une autre tournure ?
 2. Les 5 textes de fin de séance proposés (tableau S-12 : « Salina lyoum », « {n} mo7awalat m3a b3dna », « Zid merra », « Salina », « Ba9i {n} mo7awalat w nweqfo » et leurs équivalents en lettres arabes) vous conviennent-ils ?
 3. Révisions : garder au maximum 1 essai sur 5 (20 %) ou descendre à moins ?
 4. Parmi les jeux non branchés listés plus haut, lesquels garder en priorité pour un prochain lot ?
