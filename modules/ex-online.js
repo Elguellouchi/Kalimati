@@ -350,9 +350,13 @@ function c2() {
       : (stageN === 5 ? ['catColor']
         : (stageN === 4 ? ['cat', 'fn', 'color', 'notEat'] : (stageN === 3 ? ['cat', 'fn', 'color'] : ['cat', 'fn'])));
     let target; let test; let ask; let kind = 'cat';
-    // L S-06 : le moteur choisit la cible ; on choisit ensuite une question applicable à cette cible.
-    const pickedC2 = engineTarget('C.2', items.map((c) => c.id), rand, () => rPick(rand, items).id);
-    target = items.find((c) => c.id === pickedC2.id) || rPick(rand, items);
+    // L S-06 : le moteur choisit la cible parmi celles qui acceptent la question de l'étape
+    // (étape 5 : couleur obligatoire ; étape 6 : lieu ou couleur), puis on choisit une question applicable.
+    const targetItems = stageN >= 6 ? items.filter((c) => c.color || c.place)
+      : (stageN === 5 ? items.filter((c) => c.color) : items);
+    const targetPool = targetItems.length ? targetItems : items;
+    const pickedC2 = engineTarget('C.2', targetPool.map((c) => c.id), rand, () => rPick(rand, targetPool).id);
+    target = targetPool.find((c) => c.id === pickedC2.id) || rPick(rand, targetPool);
     for (const k of rShuffle(rand, kinds)) {
       if (test) break;
       if (k === 'cat') { test = (c) => c.cat === target.cat; ask = `Montre-moi ${target.catLabel}`; kind = k; }

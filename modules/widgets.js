@@ -609,7 +609,7 @@ export function choiceBoard({
       onclick: (e) => { if (e) e.stopPropagation(); playSilentDemo(); },
     }, '?'));
 
-  const boardEl = h('div', { class: 'choices', 'data-scan-scope': 'games', style: { '--cols': effectiveCols } }, parentTools, buttons.map((b) => b.el));
+  const boardEl = h('div', { class: 'choices', 'data-scan-scope': 'games', 'data-target-id': targetId || '', style: { '--cols': effectiveCols } }, parentTools, buttons.map((b) => b.el));
   boardEl.cleanup = clearTimers;
   boardEl.replayDemo = playSilentDemo;
   boardEl.triggerHintNow = showHelp;
