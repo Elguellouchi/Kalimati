@@ -1,6 +1,7 @@
 // Lot U (v10.91) : dans un vrai navigateur — démarrage propre à chaque profil professionnel,
 // accueil adapté, profil modifiable en mode adulte. Aucun réseau, aucun compte.
 import { test, expect } from '@playwright/test';
+import { openTalkGrid } from './support.mjs';
 
 async function unlockParent(page) {
   await page.locator('#lock').focus();
@@ -64,17 +65,19 @@ test('L U-e2e c — AVS / école : jeux cachés par défaut, grille ouverte', as
   await page.locator('#profile-next').click();
   await page.locator('#profile-finish').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
-  const study = await page.evaluate(async () => (await (await import('/db.js')).getSetting('studyMode')));
-  expect(study).toBe(true);
+  // Le réglage est écrit pendant la fin du démarrage : on attend qu'il soit en base.
+  await expect.poll(() => page.evaluate(async () => (await (await import('/db.js')).getSetting('studyMode'))), { timeout: 10_000 }).toBe(true);
   await page.goto('/');
   await expect(page.locator('.profile-home[data-profile="ecole"]')).toBeVisible();
 });
 
 test('L U-e2e d — mode adulte : la ligne « Profil de cet appareil » change le profil sans rien effacer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  // Comme les autres parcours adultes : application prête (grille ouverte), puis cadenas, puis Accueil.
+  await openTalkGrid(page);
   const before = await page.evaluate(async () => (await (await import('/db.js')).getAllCards?.())?.length ?? null);
   await unlockParent(page);
+  await page.locator('#spaces [data-space="home"]').click();
   const line = page.locator('.profile-line');
   await expect(line).toContainText('Parent ou famille');
   await line.click();
