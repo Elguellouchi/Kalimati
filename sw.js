@@ -38,7 +38,7 @@ const FILES = [
   // Lot 13 : grilles au format ouvert OBF (.obf / .obz), import et export 100 % locaux
   './modules/obf.js', './modules/obf-ui.js',
   // Lot 14 : accueil guidé, fiche de réglage PDF et lien de partage (structure seule, aucun envoi)
-  './modules/onboarding.js', './modules/onboarding-draft.js', './modules/profile-data.js', './modules/profile-journey.js', './modules/share-link.js', './modules/setting-sheet.js', './modules/share-ui.js',
+  './modules/onboarding.js', './modules/onboarding-draft.js', './modules/profile-data.js', './modules/profile-journey.js', './modules/native-bridge.js', './modules/share-link.js', './modules/setting-sheet.js', './modules/share-ui.js',
   // Lot 15 : transfert d'une grille entre deux téléphones par QR (sans serveur, jamais photo ni voix)
   './modules/qr-code.js', './modules/qr-transfer.js', './modules/qr-ui.js',
   // Lot 11 : chiffrement au repos des photos et voix, crédits des voix, renouvellement de clé
