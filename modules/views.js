@@ -33,6 +33,7 @@ import { installerMissingVisual } from './missing-visual.js';
 import { clearVisual, setVisual } from './visuals.js';
 import { preloadVisibleVoices, preloadCategoryVoices, preloadGridIdle, cancelIdlePreload, NEXT_IDLE_PRIME_MAX } from './voice-preload.js';
 import { spaceVisibleInStudy } from './study-mode.js';
+import { installProfileJourney } from './profile-journey.js'; // Lot U : démarrage et accueil par profil
 
 // Lot 10 (LAcc-45) : les flèches du clavier suivent la position réelle des cartes à l'écran.
 function focusableGridCards(grid) {
@@ -65,6 +66,7 @@ function arrowTarget(grid, current, key, rtl) {
 }
 
 export function createViews(app) { installerMissingVisual();
+  installProfileJourney(app); // Lot U : app.profileProRow, app.profileHomeStrip, app.profileLine
   const $ = (...args) => app.$(...args);
   const CORE_CAT = app.CORE_CAT;
   const cardVisual = (...args) => app.cardVisual(...args);
