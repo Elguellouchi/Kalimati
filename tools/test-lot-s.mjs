@@ -88,29 +88,57 @@ await check('planNextTrial : 200 tirages, jamais 3 fois de suite, écart ≤ 2 p
   }
 });
 
-// 2. Priorité du plan : transfert dû > échauffement > sonde due > révision due > rotation.
-await check('planNextTrial : priorité transfert > échauffement > sonde > révision > rotation', async () => {
+// 2. Priorité du plan (Lot S-bis défaut 1) : sonde d'entretien > transfert > échauffement >
+// généralisation > révision > rotation. La cible sondée est exclue de l'échauffement du jour.
+await check('planNextTrial : sonde d’entretien > transfert > échauffement > sonde de généralisation > révision > rotation', async () => {
+  const settings = { probes: true, reviews: false };
   const s0 = acquiredState('a', '2026-12-01', 3);
   s0.pendingGeneralisation = null;
-  // Transfert dû alors qu'une cible acquise permettrait l'échauffement.
-  const withTransfer = { ...s0, pendingTransfer: { targetId: 'b', dueIn: 1 } };
-  const t1 = planNextTrial(withTransfer, ['a', 'b'], { day: '2026-12-02', rand: seeded(1), settings: { probes: false, reviews: false } });
-  assert.equal(t1.kind, 'transfer', 'le transfert dû passe avant l’échauffement');
-  assert.equal(t1.targetId, 'b');
-  // Échauffement puis sonde puis révision, tous deux dus le même jour.
   const dueDay = '2026-12-08';
-  const sDue = { ...s0, targets: { ...s0.targets, a: { ...s0.targets.a, nextReviewDay: '2026-12-02', probeDueDay: dueDay } } };
-  const p1 = planNextTrial(sDue, ['a'], { day: dueDay, rand: seeded(2), settings: { probes: true, reviews: true } });
-  assert.equal(p1.kind, 'warmup', '1er essai du jour : échauffement');
-  const p2 = planNextTrial(p1.state, ['a'], { day: dueDay, rand: seeded(2), settings: { probes: true, reviews: true } });
-  assert.equal(p2.kind, 'warmup', '2e essai du jour : échauffement');
-  const p3 = planNextTrial(p2.state, ['a'], { day: dueDay, rand: seeded(2), settings: { probes: true, reviews: true } });
-  assert.equal(p3.kind, 'probe-maintien', 'sonde due avant révision due');
-  assert.equal(p3.targetId, 'a');
-  const p4 = planNextTrial(p3.state, ['a'], { day: dueDay, rand: seeded(2), settings: { probes: true, reviews: true } });
-  assert.equal(p4.kind, 'review', 'révision servie après la sonde du jour');
-  const p5 = planNextTrial(p4.state, ['a'], { day: dueDay, rand: seeded(2), settings: { probes: false, reviews: false } });
-  assert.equal(p5.kind, 'target', 'sinon rotation normale');
+  // Sonde d'entretien due : servie en tout premier essai du jour, même avec un transfert dû.
+  const withProbeAndTransfer = { ...s0, pendingTransfer: { targetId: 'b', dueIn: 1 } };
+  const p1 = planNextTrial(withProbeAndTransfer, ['a', 'b'], { day: dueDay, rand: seeded(2), settings });
+  assert.equal(p1.kind, 'probe-maintien', 'sonde d’entretien due : premier essai du jour');
+  assert.equal(p1.targetId, 'a');
+  const p2 = planNextTrial(p1.state, ['a', 'b'], { day: dueDay, rand: seeded(2), settings });
+  assert.equal(p2.kind, 'transfer', 'le transfert dû vient après la sonde, avant l’échauffement');
+  assert.equal(p2.targetId, 'b');
+  // Deux cibles réussies : la cible sondée est exclue de l'échauffement du jour.
+  let two = acquiredState('a', '2026-12-01', 3);
+  for (let i = 0; i < 3; i += 1) ({ state: two } = applyTrial(two, { targetId: 'b', result: 'plus', day: '2026-12-01', kind: 'target' }));
+  two.pendingGeneralisation = null;
+  const first = planNextTrial(two, ['a', 'b'], { day: dueDay, rand: seeded(2), settings });
+  assert.equal(first.kind, 'probe-maintien');
+  const probedId = first.targetId;
+  const w1 = planNextTrial(first.state, ['a', 'b'], { day: dueDay, rand: seeded(2), settings });
+  assert.equal(w1.kind, 'warmup', 'échauffement servi après la sonde');
+  assert.notEqual(w1.targetId, probedId, 'aucun échauffement du jour sur la cible sondée');
+  const w2 = planNextTrial(w1.state, ['a', 'b'], { day: dueDay, rand: seeded(2), settings });
+  assert.equal(w2.kind, 'warmup');
+  assert.notEqual(w2.targetId, probedId, '2e échauffement hors cible sondée');
+  // Une seule cible réussie, sondée : plus aucune cible pour l'échauffement, il est sauté.
+  const lone = planNextTrial(first.state, [probedId], { day: dueDay, rand: seeded(2), settings: { ...settings, probes: true } });
+  assert.notEqual(lone.kind, 'warmup', 'sans autre cible réussie, l’échauffement est sauté');
+  assert.equal(lone.state.session.warmup, 2);
+  // Sans sonde due : l'ordre actuel ne change pas (transfert dû > échauffement).
+  const noProbeDay = '2026-12-02';
+  const withTransfer = { ...s0, pendingTransfer: { targetId: 'b', dueIn: 1 } };
+  const t1 = planNextTrial(withTransfer, ['a', 'b'], { day: noProbeDay, rand: seeded(1), settings: { probes: false, reviews: false } });
+  assert.equal(t1.kind, 'transfer', 'sans sonde due, le transfert dû passe avant l’échauffement');
+  assert.equal(t1.targetId, 'b');
+  const t2 = planNextTrial(t1.state, ['a', 'b'], { day: noProbeDay, rand: seeded(1), settings: { probes: false, reviews: false } });
+  assert.equal(t2.kind, 'warmup', 'sans sonde due, l’échauffement suit le transfert');
+  // Échauffement puis sonde de généralisation puis révision, tous dus le même jour.
+  const sDue = { ...s0, targets: { ...s0.targets, a: { ...s0.targets.a, nextReviewDay: '2026-12-02', acquiredDay: '2026-12-01', probeDueDay: '2026-12-20' } } };
+  const gDay = '2026-12-08';
+  const g1 = planNextTrial(sDue, ['a'], { day: gDay, rand: seeded(2), settings: { probes: true, reviews: true } });
+  assert.equal(g1.kind, 'probe-generalisation', 'généralisation due : seule cible réussie exclue de l’échauffement, servie tout de suite');
+  const gWarm = afterWarmup(
+    { ...sDue, targets: { ...sDue.targets, a: { ...sDue.targets.a, acquiredDay: '2026-12-05' } } },
+    ['a'], gDay, { settings: { probes: true, reviews: true } },
+  );
+  const gAfterWarm = planNextTrial(gWarm, ['a'], { day: gDay, rand: seeded(2), settings: { probes: true, reviews: true } });
+  assert.equal(gAfterWarm.kind, 'review', 'sans sonde due (acquisition récente), révision due après l’échauffement');
 });
 
 // 3. Petits pools 1 et 2 : le plan ne bloque pas et ne renvoie jamais null.
@@ -420,12 +448,11 @@ await check('sondes : maintien 7 jours, généralisation étape ≥ 3, une seule
   const wBefore = afterWarmup({ ...s, session: { ...s.session, day: dBefore, warmup: 0 } }, ['x'], dBefore, { settings });
   const before = planNextTrial(wBefore, ['x'], { day: dBefore, rand: seeded(14), settings });
   assert.ok(!String(before.kind).startsWith('probe'), 'pas de sonde avant +7 jours');
-  // Au 7e jour : sonde de maintien servie après les 2 échauffements.
+  // Au 7e jour : sonde de maintien servie en tout premier essai, avant l'échauffement.
   const d7 = '2026-12-08';
   assert.notEqual(probeDue(s, '2026-12-07') && probeDue(s, '2026-12-07').kind, 'probe-maintien', 'pas de sonde de maintien avant +7 jours');
   assert.deepEqual(probeDue(s, d7), { kind: 'probe-maintien', targetId: 'x' });
-  const w7 = afterWarmup({ ...s, session: { ...s.session, day: d7, warmup: 0 } }, ['x'], d7, { settings });
-  const p7 = planNextTrial(w7, ['x'], { day: d7, rand: seeded(14), settings });
+  const p7 = planNextTrial({ ...s, session: { ...s.session, day: d7, warmup: 0, planned: 0 } }, ['x'], { day: d7, rand: seeded(14), settings });
   assert.equal(p7.kind, 'probe-maintien');
   assert.equal(p7.targetId, 'x');
   assert.equal(p7.state.session.probeDay, d7);
@@ -452,10 +479,23 @@ await check('sondes : maintien 7 jours, généralisation étape ≥ 3, une seule
   const w4 = afterWarmup({ ...g, session: { ...g.session, day: '2026-12-05', warmup: 0 } }, ['x'], '2026-12-05', { settings });
   const r4 = planNextTrial(w4, ['x'], { day: '2026-12-05', rand: seeded(14), settings });
   assert.ok(!String(r4.kind).startsWith('probe'), 'généralisation : pas à +4 jours');
-  const wg = afterWarmup({ ...g, session: { ...g.session, day: dGen, warmup: 0 } }, ['x'], dGen, { settings });
-  const gen = planNextTrial(wg, ['x'], { day: dGen, rand: seeded(14), settings });
+  const gen = planNextTrial({ ...g, session: { ...g.session, day: dGen, warmup: 0, planned: 0 } }, ['x'], { day: dGen, rand: seeded(14), settings });
   assert.equal(gen.kind, 'probe-generalisation', 'généralisation servie à l’étape 3 après 5 jours');
   assert.equal(gen.targetId, 'x');
+  // Généralisation avec une autre cible réussie : l'échauffement passe d'abord, hors cible sondée.
+  let gTwo = { ...g };
+  for (let i = 0; i < 3; i += 1) ({ state: gTwo } = applyTrial(gTwo, { targetId: 'y', result: 'plus', day: '2026-12-01', kind: 'target' }));
+  gTwo.pendingGeneralisation = null;
+  const gs = { ...gTwo, session: { ...gTwo.session, day: dGen, warmup: 0, planned: 0 } };
+  const gw1 = planNextTrial(gs, ['x', 'y'], { day: dGen, rand: seeded(14), settings });
+  assert.equal(gw1.kind, 'warmup');
+  assert.notEqual(gw1.targetId, 'x', 'la cible de généralisation est exclue de l’échauffement');
+  const gw2 = planNextTrial(gw1.state, ['x', 'y'], { day: dGen, rand: seeded(14), settings });
+  assert.equal(gw2.kind, 'warmup');
+  assert.notEqual(gw2.targetId, 'x');
+  const gw3 = planNextTrial(gw2.state, ['x', 'y'], { day: dGen, rand: seeded(14), settings });
+  assert.equal(gw3.kind, 'probe-generalisation', 'généralisation servie après l’échauffement');
+  assert.equal(gw3.targetId, 'x');
   const genPlus = applyTrial(gen.state, { targetId: 'x', result: 'plus', day: dGen, kind: 'probe-generalisation' });
   assert.equal(genPlus.state.targets.x.generalisationDone, true, 'généralisation faite une seule fois');
   assert.equal(genPlus.state.targets.x.acquired, true);
@@ -474,22 +514,22 @@ await check('sondes : maintien 7 jours, généralisation étape ≥ 3, une seule
   let two = acquiredState('x', '2026-12-01', 3);
   for (let i = 0; i < 3; i += 1) ({ state: two } = applyTrial(two, { targetId: 'y', result: 'plus', day: '2026-12-01', kind: 'target' }));
   two.pendingGeneralisation = null;
-  const wTwo = afterWarmup({ ...two, session: { ...two.session, day: d7, warmup: 0 } }, ['x', 'y'], d7, { settings });
-  const pFirst = planNextTrial(wTwo, ['x', 'y'], { day: d7, rand: seeded(14), settings });
+  const startTwo = { ...two, session: { ...two.session, day: d7, warmup: 0, probeDay: null, planned: 0 } };
+  const pFirst = planNextTrial(startTwo, ['x', 'y'], { day: d7, rand: seeded(14), settings });
   assert.equal(pFirst.kind, 'probe-maintien');
   const firstTarget = pFirst.targetId;
   let pState = pFirst.state;
   let extraProbes = 0;
   for (let i = 0; i < 4; i += 1) {
     const r = planNextTrial(pState, ['x', 'y'], { day: d7, rand: seeded(14), settings });
+    if (r.kind === 'warmup') assert.notEqual(r.targetId, firstTarget, 'échauffement hors cible sondée');
     pState = r.state;
     if (String(r.kind).startsWith('probe')) extraProbes += 1;
   }
   assert.equal(extraProbes, 0, 'une seule sonde par jour et par jeu');
   const afterFirst = applyTrial(pState, { targetId: firstTarget, result: 'plus', day: d7, kind: 'probe-maintien' }).state;
   const d8 = '2026-12-09';
-  const w8 = afterWarmup({ ...afterFirst, session: { ...afterFirst.session, day: d8, warmup: 0 } }, ['x', 'y'], d8, { settings });
-  const pSecond = planNextTrial(w8, ['x', 'y'], { day: d8, rand: seeded(14), settings });
+  const pSecond = planNextTrial({ ...afterFirst, session: { ...afterFirst.session, day: d8, warmup: 0, probeDay: null, planned: 0 } }, ['x', 'y'], { day: d8, rand: seeded(14), settings });
   assert.equal(pSecond.kind, 'probe-maintien', 'le lendemain, l’autre cible due est sondée');
   assert.notEqual(pSecond.targetId, firstTarget, 'l’autre cible (la première n’est plus due)');
   // Interrupteur probes coupé : aucune sonde, dates inchangées.

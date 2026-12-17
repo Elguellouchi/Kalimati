@@ -361,8 +361,10 @@ function chooseRotation(s, candidates, rand) {
   return best[Math.min(best.length - 1, Math.floor(r * best.length))];
 }
 
-// Contrat Lot S (L S-01) : plan de l'essai suivant.
-// Ordre strict : transfert dû > 2 essais d'échauffement > sonde due > révision due (1 sur 5 max) > rotation.
+// Contrat Lot S (L S-01, Lot S-bis défaut 1) : plan de l'essai suivant.
+// Ordre strict : sonde d'entretien due > transfert dû > 2 essais d'échauffement > sonde de
+// généralisation due > révision due (1 sur 5 max) > rotation. La cible sondée le jour est exclue
+// de l'échauffement ; s'il ne reste aucune autre cible réussie, l'échauffement est sauté.
 // settings : { reviews, probes, errorBlock, fadeHelp, soloPraise, gates, stage } ; seuls reviews,
 // probes et errorBlock changent le plan. L'étape vient de settings.stage puis de state.stage (défaut 1).
 export function planNextTrial(state, pool, { rand = Math.random, day = null, settings = {} } = {}) {
@@ -375,7 +377,7 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
   const today = day || s.session.day || null;
   const todayNum = dayNumber(today);
   if (today && s.session.day !== today) {
-    s.session = { ...s.session, day: today, n: 0, warmup: 0, probeDay: null, planned: 0, lastReviewPlanned: null };
+    s.session = { ...s.session, day: today, n: 0, warmup: 0, probeDay: null, probeTarget: null, planned: 0, lastReviewPlanned: null };
   }
   const stage = Math.max(1, Math.min(6, Math.round(Number(cfg.stage) || Number(s.stage) || 1)));
   const reviewsOn = cfg.reviews !== false;
@@ -389,7 +391,27 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
     if (s.recentTargets.length > RECENT_KEEP) s.recentTargets = s.recentTargets.slice(-RECENT_KEEP);
   };
 
-  // 1. Transfert dû (L S-02) : la même cible, une seule fois, jamais en chaîne.
+  // 1. Sonde d'entretien due (Lot S-bis défaut 1) : tout premier essai du jour, avant transfert et échauffement.
+  if (probesOn && todayNum > 0 && s.session.probeDay !== today) {
+    let maintId = null;
+    for (const id of s.targetOrder) {
+      if (!choiceSet.has(id)) continue;
+      const t = s.targets[id];
+      if (!t || !t.acquired) continue;
+      if (t.probeDueDay && dayNumber(t.probeDueDay) && dayNumber(t.probeDueDay) <= todayNum) {
+        maintId = id;
+        break;
+      }
+    }
+    if (maintId) {
+      s.session.probeDay = today;
+      s.session.probeTarget = maintId;
+      remember(maintId);
+      return { targetId: maintId, kind: 'probe-maintien', state: s };
+    }
+  }
+
+  // 2. Transfert dû (L S-02) : la même cible, une seule fois, jamais en chaîne.
   // dueIn = nombre d'essais avant le transfert : 1 = dès le prochain essai, 3 = au troisième.
   if (errorBlockOn && s.pendingTransfer) {
     if (s.pendingTransfer.dueIn > 0) {
@@ -405,9 +427,28 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
     }
   }
 
-  // 2. Échauffement : les 2 premiers essais du jour portent sur des cibles déjà réussies seules.
+  // Sonde de généralisation due (servie après l'échauffement) : sa cible est aussi exclue de l'échauffement.
+  let genProbeId = null;
+  if (probesOn && todayNum > 0 && s.session.probeDay !== today && stage >= 3) {
+    for (const id of s.targetOrder) {
+      if (!choiceSet.has(id)) continue;
+      const t = s.targets[id];
+      if (!t || !t.acquired || t.generalisationDone || !t.acquiredDay) continue;
+      if (daysBetween(t.acquiredDay, today) >= 5) {
+        genProbeId = id;
+        break;
+      }
+    }
+  }
+  const probeExcluded = new Set();
+  if (s.session.probeDay === today && s.session.probeTarget) probeExcluded.add(s.session.probeTarget);
+  if (genProbeId) probeExcluded.add(genProbeId);
+
+  // 3. Échauffement : les 2 premiers essais du jour portent sur des cibles déjà réussies seules,
+  // sauf la cible sondée ce jour-là. Sans autre cible réussie, l'échauffement est sauté.
   if (s.session.warmup < 2) {
     const eligible = choices.filter((id) => {
+      if (probeExcluded.has(id)) return false;
       const t = s.targets[id];
       return Boolean(t && (t.acquired === true || (Number(t.aloneTotal) || 0) > 0));
     });
@@ -417,41 +458,19 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
       remember(targetId);
       return { targetId, kind: 'warmup', state: s };
     }
-    // Aucune cible déjà réussie : l'échauffement est sauté pour la journée, sans bloquer.
+    // Aucune cible déjà réussie disponible : l'échauffement est sauté pour la journée, sans bloquer.
     s.session.warmup = 2;
   }
 
-  // 3. Sonde due : maintien tous les 7 jours, généralisation seulement à partir de l'étape 3.
-  if (probesOn && todayNum > 0 && s.session.probeDay !== today) {
-    let probe = null;
-    for (const id of s.targetOrder) {
-      if (!choiceSet.has(id)) continue;
-      const t = s.targets[id];
-      if (!t || !t.acquired) continue;
-      if (t.probeDueDay && dayNumber(t.probeDueDay) && dayNumber(t.probeDueDay) <= todayNum) {
-        probe = { kind: 'probe-maintien', targetId: id };
-        break;
-      }
-    }
-    if (!probe && stage >= 3) {
-      for (const id of s.targetOrder) {
-        if (!choiceSet.has(id)) continue;
-        const t = s.targets[id];
-        if (!t || !t.acquired || t.generalisationDone || !t.acquiredDay) continue;
-        if (daysBetween(t.acquiredDay, today) >= 5) {
-          probe = { kind: 'probe-generalisation', targetId: id };
-          break;
-        }
-      }
-    }
-    if (probe) {
-      s.session.probeDay = today;
-      remember(probe.targetId);
-      return { targetId: probe.targetId, kind: probe.kind, state: s };
-    }
+  // 4. Sonde de généralisation due : servie après l'échauffement, une seule par jour.
+  if (genProbeId) {
+    s.session.probeDay = today;
+    s.session.probeTarget = genProbeId;
+    remember(genProbeId);
+    return { targetId: genProbeId, kind: 'probe-generalisation', state: s };
   }
 
-  // 4. Révision due : au plus une révision sur cinq essais (aucune dans les 5 derniers essais).
+  // 5. Révision due : au plus une révision sur cinq essais (aucune dans les 5 derniers essais).
   if (reviewsOn && todayNum > 0) {
     const recentFive = s.recentOutcomes.slice(-5);
     const reviewedRecently = recentFive.some((o) => o && (o.kind === 'review' || (o.meta && o.meta.kind === 'review')));
@@ -482,7 +501,7 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
     return { targetId, kind: 'generalisation', state: s };
   }
 
-  // 5. Rotation normale.
+  // 6. Rotation normale.
   const targetId = chooseRotation(s, choices, rnd);
   remember(targetId);
   return { targetId, kind: 'target', state: s };
