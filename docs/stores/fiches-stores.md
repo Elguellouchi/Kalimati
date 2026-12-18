@@ -1,6 +1,7 @@
 # Brouillon — fiches App Store et Google Play
 
-Statut : brouillon du Lot V. Rien n'est envoyé. Textes arabes à faire relire par un locuteur natif.
+Statut : brouillon du Lot V, complété au Lot Y. Rien n'est envoyé.
+Détail par store : `docs/stores/google-play.md`, `docs/stores/app-store.md`, captures : `docs/stores/captures.md`. Textes arabes à faire relire par un locuteur natif.
 Règle : aucun mot « soigne », « diagnostic », « thérapie », « validé médicalement ».
 
 ## Identité
