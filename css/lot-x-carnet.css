@@ -1,0 +1,276 @@
+/* Lot X — carnet du jour et cotation détaillée. */
+
+.carnet-quick-btn {
+  min-height: 44px;
+  min-width: 44px;
+  font-weight: 700;
+}
+
+.carnet-overlay,
+.lotx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12px;
+  padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+  background: rgba(25, 35, 45, 0.45);
+  overflow-y: auto;
+}
+
+.carnet-panel,
+.lotx-panel {
+  width: min(640px, 100%);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card, #fffdf8);
+  color: var(--text, #20262b);
+  box-shadow: 0 12px 32px rgba(20, 30, 40, 0.22);
+  text-align: start;
+}
+
+.carnet-head,
+.carnet-screen-head,
+.lotx-head {
+  gap: 10px;
+  align-items: flex-start;
+  margin-block-end: 8px;
+}
+
+.carnet-close,
+.lotx-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.carnet-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-block: 8px 12px;
+}
+
+.carnet-choice,
+.carnet-tag,
+.carnet-mark,
+.carnet-who-btn,
+.carnet-saved .btn,
+.carnet-screen .btn {
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgba(47, 111, 106, 0.25);
+  background: #f4f8f6;
+  color: #24322f;
+  padding: 8px 12px;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.carnet-choice:hover,
+.carnet-tag:hover,
+.carnet-mark:hover,
+.carnet-who-btn:hover {
+  background: #e6f0ec;
+}
+
+.carnet-who-btn.active,
+.carnet-choice.active {
+  border-color: #2f6f6a;
+  background: #dcebe6;
+  font-weight: 700;
+}
+
+.carnet-choice--mark,
+.carnet-choices--marks .carnet-mark {
+  background: #f7f2e8;
+  border-color: rgba(170, 130, 60, 0.28);
+}
+
+.carnet-chooser,
+.carnet-saved {
+  display: grid;
+  gap: 6px;
+}
+
+.carnet-mark-title,
+.carnet-saved-line {
+  font-weight: 700;
+  margin-block: 4px;
+}
+
+.carnet-field {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+  font-size: 0.95rem;
+}
+
+.carnet-field input,
+.carnet-note-input,
+.carnet-edit-input,
+.carnet-filter,
+.carnet-date {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(40, 60, 70, 0.22);
+  background: #fff;
+  color: #20262b;
+  font: inherit;
+}
+
+.carnet-screen {
+  display: grid;
+  gap: 10px;
+}
+
+.carnet-tools {
+  gap: 10px;
+  align-items: center;
+}
+
+.carnet-include {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.carnet-days {
+  display: grid;
+  gap: 12px;
+}
+
+.carnet-day {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #f7faf8;
+}
+
+.carnet-day h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.carnet-entry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgba(47, 111, 106, 0.16);
+}
+
+.carnet-entry--mark {
+  background: #fbf7ee;
+  border-color: rgba(170, 130, 60, 0.24);
+}
+
+.carnet-entry-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.carnet-entry-tag {
+  font-size: 0.98rem;
+}
+
+.carnet-entry-who {
+  color: #52615c;
+}
+
+.carnet-entry-note {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.carnet-entry-actions,
+.carnet-entry-edit {
+  gap: 6px;
+  align-items: center;
+}
+
+.carnet-empty {
+  padding: 12px;
+  border-radius: 12px;
+  background: #f7faf8;
+}
+
+/* Cotation détaillée (L X-05) */
+.rating-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.rating-detail-row,
+.rating-simple-row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rating-detail-row .btn,
+.rating-simple-row .btn,
+.last-help-fix .btn {
+  min-height: 44px;
+}
+
+.rating-detail-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+
+.rating-detail-check {
+  width: 22px;
+  height: 22px;
+}
+
+.last-help-fix {
+  gap: 6px;
+  align-items: center;
+  margin-block: 4px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: #f4f8f6;
+}
+
+/* Carte « Carnet du jour » dans le hub parent */
+.hub-lotx {
+  display: grid;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.hub-carnet-open {
+  min-height: 44px;
+  justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carnet-panel,
+  .lotx-panel {
+    scroll-behavior: auto;
+  }
+}
+
+[dir="rtl"] .carnet-choice,
+[dir="rtl"] .carnet-field,
+[dir="rtl"] .carnet-panel,
+[dir="rtl"] .carnet-screen {
+  text-align: start;
+}

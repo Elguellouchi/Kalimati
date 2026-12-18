@@ -1,0 +1,188 @@
+/* Lot X — résumé pour le rendez-vous (écran, feuille et impression A4). */
+
+.brief-view {
+  display: grid;
+  gap: 10px;
+}
+
+.brief-toolbar {
+  gap: 8px;
+  align-items: center;
+}
+
+.brief-toolbar .btn,
+.brief-name-toggle {
+  min-height: 44px;
+}
+
+.brief-name-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brief-show-name-check {
+  width: 22px;
+  height: 22px;
+}
+
+.brief-sheet-holder {
+  display: grid;
+  justify-items: center;
+}
+
+.brief-sheet {
+  width: min(820px, 100%);
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f2529;
+  border: 1px solid rgba(40, 60, 70, 0.14);
+  line-height: 1.35;
+  text-align: start;
+}
+
+.brief-sheet-title {
+  margin: 0 0 2px;
+  font-size: 1.25rem;
+}
+
+.brief-sheet-head {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: #46555a;
+}
+
+.brief-minis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-block: 8px;
+}
+
+.brief-mini {
+  padding: 8px;
+  border-radius: 12px;
+  background: #f7faf8;
+  border: 1px solid rgba(47, 111, 106, 0.14);
+}
+
+.brief-mini-title {
+  display: block;
+  font-size: 0.86rem;
+  margin-block-end: 4px;
+}
+
+.brief-mini-chart {
+  width: 100%;
+}
+
+.brief-mini-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 90px;
+}
+
+.brief-mini-caption,
+.brief-caption {
+  margin: 4px 0 0;
+  font-size: 0.74rem;
+  color: #4b5a5e;
+}
+
+.brief-block {
+  margin-block: 8px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.brief-block h3 {
+  margin: 0 0 2px;
+  font-size: 0.95rem;
+}
+
+.brief-list {
+  margin: 2px 0 4px;
+  padding-inline-start: 18px;
+  font-size: 0.88rem;
+}
+
+.brief-list li {
+  margin-block: 1px;
+}
+
+.brief-trend,
+.brief-encouragement {
+  margin: 2px 0;
+  font-size: 0.86rem;
+}
+
+.brief-footer {
+  margin: 10px 0 0;
+  padding-block-start: 6px;
+  border-block-start: 1px solid rgba(40, 60, 70, 0.18);
+  font-size: 0.78rem;
+  color: #46555a;
+}
+
+.cab-brief .brief-sheet {
+  border: 0;
+  padding: 0;
+}
+
+/* Impression : une page A4, noir et blanc, sans couleur de fond. */
+@media print {
+  .print-area .brief-print-sheet {
+    width: auto;
+    max-width: 19cm;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none;
+    font-size: 10.5pt;
+    line-height: 1.28;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-area .brief-print-sheet * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .print-area .brief-print-sheet .brief-mini {
+    border: 1px solid #000;
+    padding: 4px;
+  }
+  .print-area .brief-print-sheet .brief-mini-svg {
+    max-height: 62px;
+    filter: grayscale(1);
+  }
+  .print-area .brief-print-sheet .brief-sheet-title {
+    font-size: 15pt;
+  }
+  .print-area .brief-print-sheet .brief-mini-title {
+    font-size: 9pt;
+  }
+  .print-area .brief-print-sheet .brief-mini-caption,
+  .print-area .brief-print-sheet .brief-caption,
+  .print-area .brief-print-sheet .brief-footer {
+    font-size: 8pt;
+  }
+  .print-area .brief-print-sheet .brief-list {
+    font-size: 9.5pt;
+  }
+  .print-area .brief-print-sheet .brief-mini-chart svg line {
+    stroke: #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brief-view {
+    scroll-behavior: auto;
+  }
+}
