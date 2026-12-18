@@ -230,6 +230,9 @@ export function createOnboarding(app) {
           onclick: () => { void open(); },
         }, t.start)),
       h('p', { class: 'onboarding-privacy pro-note pro-note--center' }, t.privacy),
+      // Lot U : les professionnels (orthophoniste, pédopsy, AVS/école) ont leur propre démarrage.
+      // Boutons discrets : l'action principale reste celle du parent.
+      typeof app.profileProRow === 'function' ? app.profileProRow() : null,
       h('div', { class: 'pro-card pro-card--soft pro-card--tight onboarding-preview-box' },
         h('div', { class: 'pro-rowline' },
           h('span', { class: 'pro-avatar', 'aria-hidden': 'true' }, '🍽️'),

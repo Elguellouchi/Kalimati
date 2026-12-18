@@ -137,6 +137,8 @@ export function createHomeViews(app, deps) {
         h('span', {}, 'Mode étude — jeux guidés seulement')) : null,
       // Lot design B : la première ouverture est un encart à part, au-dessus du flux enfant.
       firstRunCallout,
+      // Lot U : un profil professionnel voit d'abord ses propres portes (cabinet, ateliers, école).
+      app.profileHomeStrip?.() || null,
       // Lot I (E01) : une seule ligne de bienvenue — la pastille verte, le prénom, la question.
       h('button', { type: 'button', class: 'home-hello hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },
         h('span', { class: 'hello-avatar avatar', 'aria-hidden': 'true' }, sproutIcon()),
@@ -153,7 +155,9 @@ export function createHomeViews(app, deps) {
         // Lot design B : visible seulement une fois le mode parent ouvert (une seule porte pour l'enfant).
         state.parent ? h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') },
           h('span', { class: 'adult-door-lock', 'aria-hidden': 'true' }, appIcon('stethoscope', 17)),
-          h('span', {}, 'Espace thérapeute · cabinet multi-patients')) : null),
+          h('span', {}, 'Espace thérapeute · cabinet multi-patients')) : null,
+        // Lot U : en mode adulte, le profil de l'appareil se lit et se change ici.
+        app.profileLine?.() || null),
       // P01 : en mode parent, la même ligne dit aussi l’essai et le nombre d’enfants.
       h('p', { class: 'app-version' }, state.parent ? parentVersionLine() : `Kalimati ${APP_VERSION} · tout reste dans ce téléphone`),
       // Les ateliers cliniques restent accessibles, sous la ligne de version :

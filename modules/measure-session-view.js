@@ -24,6 +24,7 @@ import {
   onMeasureSessionChange,
   startMeasureSession,
 } from './measure-session.js';
+import { readUsageProfile, defaultMeasurePlace } from './profile-data.js';
 
 const TYPE_LABELS = { baseline: 'Ligne de base', intervention: 'Intervention', suivi: 'Suivi' };
 const ACTIVITY_LABELS = { repas: 'Repas', jeu_libre: 'Jeu libre', livre: 'Livre', bain: 'Bain', autre: 'Autre' };
@@ -144,6 +145,10 @@ export function measureSessionScreen(nav) {
     const placeSelect = h('select', { id: 'measure-place', 'aria-label': 'Lieu' },
       h('option', { value: '' }, 'Choisir…'),
       MEASURE_PLACES.map((value) => h('option', { value }, PLACE_LABELS[value])));
+    // Lot U : pour un profil professionnel, le lieu habituel est déjà choisi (école ou cabinet).
+    // Le parent garde « Choisir… » : rien ne change pour lui.
+    const usual = readUsageProfile();
+    if (usual !== 'parent') placeSelect.value = defaultMeasurePlace(usual);
     const startButton = btn('Démarrer la séance', () => { void start(); }, 'primary');
     startButton.id = 'measure-start';
 
