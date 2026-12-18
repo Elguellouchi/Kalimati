@@ -14,6 +14,9 @@ import { profile } from './aba.js';
 import { evaluateAll } from './spaces.js';
 import { getAtecHistory } from './atec.js';
 import { deliverBackup } from '../backup.js';
+import { activityDaysOf as sharedActivityDaysOf, buildBrief } from './brief-data.js';
+import { CARNET_KEY } from './carnet.js';
+import { FOCUS_KEY, PINNED_KEY } from './focus-goals.js';
 import {
   FOLLOWUP_KIND, FOLLOWUP_VERSION, CODE_RE, ageBandOf, normalizeFollowup, newFollowupCode, parseFollowupText, percentOf,
 } from './followup-schema.js';
@@ -77,13 +80,9 @@ function autonomyDaysOf(scored, cutoff28) {
 }
 
 // Jours distincts où une activité a eu lieu (essais, orthophonie, ABC, routines).
-function activityDaysOf(all, orthoLogs, abcLogs, scheduleLogs) {
-  return new Set([
-    ...all.map((t) => t.day),
-    ...orthoLogs.map((l) => l.day),
-    ...abcLogs.map((l) => l.day),
-    ...scheduleLogs.map((l) => l.day),
-  ].filter(Boolean));
+// Lot X (L X-09) : une seule définition, partagée avec brief-data.js.
+export function activityDaysOf(all, orthoLogs, abcLogs, scheduleLogs) {
+  return sharedActivityDaysOf(all, orthoLogs, abcLogs, scheduleLogs);
 }
 
 function promptsOf(scored) {
@@ -120,7 +119,7 @@ function atecSummary(atecLatest, atecFirst) {
 }
 
 export async function buildFollowupCard() {
-  const [evaluated, abcLogs, orthoLogs, scheduleLogs, atecHistory, familyCode, therapistCode] = await Promise.all([
+  const [evaluated, abcLogs, orthoLogs, scheduleLogs, atecHistory, familyCode, therapistCode, carnet, focus, pinned] = await Promise.all([
     evaluateAll(),
     db.getAllAbcLogs(),
     db.getAllOrthoLogs(),
@@ -128,6 +127,9 @@ export async function buildFollowupCard() {
     getAtecHistory(),
     getFollowupCode(),
     getTherapistCode(),
+    db.getSetting(CARNET_KEY).catch(() => []),
+    db.getSetting(FOCUS_KEY).catch(() => []),
+    db.getSetting(PINNED_KEY).catch(() => []),
   ]);
   const day = dayKey();
   const cutoff30 = addDays(day, -30);
@@ -174,6 +176,11 @@ export async function buildFollowupCard() {
       mlu: mluLogs.length ? mluLogs.reduce((sum, l) => sum + Number(l.mlu), 0) / mluLogs.length : null,
     },
     atec: atecSummary(atecLatest, atecFirst),
+    // Lot X (L X-08, L X-16) : résumé 60 secondes joint à la fiche (comptes et repères seulement).
+    brief: buildBrief({
+      trials: all, abcLogs, carnet, focus, pinned,
+      goalResults: evaluated?.results || null, day, orthoLogs, scheduleLogs,
+    }),
   };
   // La fiche est relue par le même validateur que celui du thérapeute.
   return normalizeFollowup(card);

@@ -37,6 +37,13 @@ export function createProfileJourney(app) {
   // Ouvre une destination : un espace de l'application, ou l'écran « Séances de mesure ».
   async function goTo(dest) {
     try {
+      if (dest.id === 'resume') {
+        // Lot X (L X-08) : porte adulte « Résumé pour le rendez-vous » (profils psy et ortho).
+        if (state.parent !== true) return;
+        const { openBriefScreen } = await import('./brief-view.js');
+        await openBriefScreen({ lang: state.lang });
+        return;
+      }
       if (dest.id === 'seance') {
         app.openSpace('progress');
         const { measureSessionScreen } = await import('./measure-session-view.js');

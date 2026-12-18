@@ -23,6 +23,9 @@ import { mergeCardLayout } from './grid-layout.js';
 import { mergeLexicalCard, sanitizeLexiconMetadata } from './lexique-core.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import './storage.js';
+// Lot X (L X-04, L X-14) : carnet du jour (avec notes), objectifs de période et fiches épinglées voyagent et fusionnent.
+import { mergeCarnet } from './carnet.js';
+import { normalizeFocus, normalizePinned, mergeById as mergeFocusById } from './focus-goals.js';
 
 export const DEFAULT_SUPABASE_URL = 'https://ytemnsbigymgvogarzzp.supabase.co';
 export const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8jLXfni_FP6x_NAqGKiRMQ_E3aOkKSV';
@@ -44,7 +47,16 @@ const SHARED_SETTING_KEYS = [
   'atec_history', 'atecHistory', 'aacHistory', 'touch',
   'visualStyle', 'hideFriends', 'friendsAlbum', 'morphAuto', 'childGender',
   'onlyReviewed', 'emojiSkinTone',
+  'carnetJour', 'focusGoals', 'pinnedTips', // Lot X
 ];
+
+// Lot X (L X-04, L X-14) : fusion sans perte des réglages partagés du lot (carnet avec notes, période, fiches).
+export function mergeSyncedSetting(key, localValue, remoteValue) {
+  if (key === 'carnetJour') return mergeCarnet(localValue, remoteValue);
+  if (key === 'focusGoals') return normalizeFocus(mergeFocusById(localValue, remoteValue));
+  if (key === 'pinnedTips') return normalizePinned(mergeFocusById(localValue, remoteValue));
+  return remoteValue;
+}
 
 function bufToB64(buf) {
   const bytes = new Uint8Array(buf);
@@ -542,6 +554,9 @@ export async function mergeRemoteSyncPayload(remote) {
       } else if (k === 'onlyReviewed' || k === 'emojiSkinTone') {
         const localValue = await db.getSetting(k);
         if (localValue === undefined || localValue === null) await db.setSetting(k, val);
+      } else if (k === 'carnetJour' || k === 'focusGoals' || k === 'pinnedTips') {
+        const localValue = (await db.getSetting(k)) || [];
+        await db.setSetting(k, mergeSyncedSetting(k, localValue, val));
       } else {
         await db.setSetting(k, val);
       }

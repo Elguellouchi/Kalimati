@@ -6,6 +6,9 @@ import { isNativeApp, nativeSaveFile } from './modules/native-bridge.js'; // Lot
 import { foldLegacyAudio } from './data.js';
 import { mergeLexicalCard, sanitizeLexiconMetadata } from './modules/lexique-core.js';
 import { retentionCutoff, validateUtteranceLogEntry } from './modules/utterance-log.js';
+// Lot X (L X-04) : le carnet, les objectifs de période et les fiches épinglées suivent la sauvegarde.
+import { mergeCarnet } from './modules/carnet.js';
+import { normalizeFocus, normalizePinned, mergeById as mergeFocusById } from './modules/focus-goals.js';
 
 // v10.21 (Lot 1) : les voix se gardent par langue dans card.audios[code] ; photo et vidéo gardent leur champ.
 const BLOB_FIELDS = ['photo', 'video'];
@@ -235,6 +238,10 @@ export function mergeBackupCards(localCards, backupCards) {
 }
 
 export function mergeBackupSetting(key, local, incoming) {
+  // Lot X (L X-04) : fusion par identifiant, sans perte (une sauvegarde v10.91 sans ces clés reste lisible).
+  if (key === 'carnetJour') return mergeCarnet(local, incoming);
+  if (key === 'focusGoals') return normalizeFocus(mergeFocusById(local, incoming));
+  if (key === 'pinnedTips') return normalizePinned(mergeFocusById(local, incoming));
   if (local === undefined || local === null) return incoming;
   if (key === 'onlyReviewed' || key === 'emojiSkinTone') return local;
 

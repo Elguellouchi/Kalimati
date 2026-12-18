@@ -1,6 +1,6 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : aucune.
+// Dépendances : brief-data.js (Lot X : résumé facultatif de la fiche).
 // API exportée : newFollowupCode, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -8,6 +8,10 @@
 // Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // Le téléphone de la famille construit la fiche ; l'espace thérapeute la valide avant de la garder.
 // Rien d'identifiant ici : ni prénom, ni photo, ni voix, ni date de naissance, ni texte libre.
+
+import { normalizeBrief } from './brief-data.js';
+
+export { normalizeBrief };
 
 export const FOLLOWUP_KIND = 'kalimati-followup';
 export const FOLLOWUP_VERSION = 1;
@@ -142,6 +146,8 @@ export function normalizeFollowup(raw) {
     abc: { total: int(abc.total), last30: int(abc.last30) },
     ortho: { total: int(ortho.total), last30: int(ortho.last30), mlu: Number.isFinite(mlu) && mlu > 0 ? Math.round(mlu * 10) / 10 : null },
     atec: normalizeAtec(raw.atec),
+    // Lot X (L X-08, L X-16) : le résumé est facultatif ; une fiche sans résumé reste identique.
+    ...(raw.brief !== undefined && raw.brief !== null ? { brief: normalizeBrief(raw.brief) } : {}),
   };
 }
 

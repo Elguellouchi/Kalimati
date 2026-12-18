@@ -5,7 +5,7 @@
 // 4. La fiche « Sur moi » reste exclue du cloud, de l'OBF, du lien de partage et du QR.
 // 5. La promesse de confidentialité du premier lancement est exacte (FR, darija, arabe).
 // 6. La version de l'application suit la version courante (10.88).
-// Lot U : version courante 10.91.
+// Lot U : version courante 10.93.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -95,6 +95,6 @@ assert.match(onboarding, /Commencer maintenant/, 'le bouton unique doit dire « 
 
 // ---------- 6. Version ----------
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '10.91', 'package.json doit être en version 10.91');
+assert.equal(pkg.version, '10.93', 'package.json doit être en version 10.93');
 
-console.log('✅ Lot L : fichiers, 11 langues, zéro rouge, palette, vie privée « Sur moi », promesse exacte et version 10.91 vérifiés.');
+console.log('✅ Lot L : fichiers, 11 langues, zéro rouge, palette, vie privée « Sur moi », promesse exacte et version 10.93 vérifiés.');

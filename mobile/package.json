@@ -1,6 +1,6 @@
 {
   "name": "kalimati-mobile",
-  "version": "10.91.0",
+  "version": "10.93.0",
   "private": true,
   "description": "Coque iOS et Android de Kalimati (Capacitor). L'application web reste sans dépendance : ce dossier seul en a.",
   "license": "UNLICENSED",

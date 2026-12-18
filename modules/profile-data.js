@@ -54,8 +54,16 @@ export function profileDestinations(id) {
   return (DESTINATIONS[cleanProfileId(id)] || []).map((item) => ({ ...item }));
 }
 
-// Les portes montrées sur l'Accueil pour un profil professionnel : les mêmes que les départs.
-export const profileHomeDoors = (id) => profileDestinations(id);
+// Lot X (L X-08) : porte supplémentaire « Résumé pour le rendez-vous » pour les profils psy et ortho.
+// Elle ne change pas les départs (DESTINATIONS) : elle s'ajoute seulement aux portes de l'Accueil.
+const HOME_EXTRA = {
+  ortho: [{ id: 'resume', space: 'resume', adult: true, icon: 'printer' }],
+  psy: [{ id: 'resume', space: 'resume', adult: true, icon: 'printer' }],
+};
+export const profileHomeDoors = (id) => [
+  ...profileDestinations(id),
+  ...(HOME_EXTRA[cleanProfileId(id)] || []).map((item) => ({ ...item })),
+];
 
 export const defaultMeasurePlace = (id) => PROFILES[cleanProfileId(id)].measurePlace;
 
@@ -91,6 +99,8 @@ const STRINGS = {
     destNote_journee: 'Routine et étapes de la classe.',
     dest_seance: 'Noter une séance à l’école',
     destNote_seance: 'Compter les demandes, lieu « école » déjà choisi.',
+    dest_resume: 'Résumé pour le rendez-vous',
+    destNote_resume: 'Une feuille A4 sur 8 semaines, à imprimer ou montrer.',
     studyLabel: 'Cacher les jeux pendant la classe',
     studyNote: 'Seules la grille, la journée et les émotions restent visibles.',
     privacy: 'Tout reste sur cet appareil. Aucun compte n’est créé.',
@@ -139,6 +149,8 @@ const STRINGS = {
     destNote_journee: 'الروتين والمراحل ديال القسم.',
     dest_seance: 'نسجل حصة ف المدرسة',
     destNote_seance: 'نحسبو الطلبات، المكان « المدرسة » مختار من قبل.',
+    dest_resume: 'ملخص للموعد',
+    destNote_resume: 'ورقة A4 على 8 أسابيع، للطبع ولا للعرض.',
     studyLabel: 'خبي اللعب ف وقت القسم',
     studyNote: 'غير الشبكة، النهار والمشاعر اللي كيبقاو باينين.',
     privacy: 'كلشي كيبقى ف هاد الجهاز. ما كيتصاوب حتى حساب.',
@@ -187,6 +199,8 @@ const STRINGS = {
     destNote_journee: 'روتين القسم ومراحله.',
     dest_seance: 'تسجيل حصة في المدرسة',
     destNote_seance: 'عدّ الطلبات، والمكان « المدرسة » مختار مسبقًا.',
+    dest_resume: 'ملخص للموعد',
+    destNote_resume: 'ورقة A4 عن ثمانية أسابيع، للطباعة أو العرض.',
     studyLabel: 'إخفاء الألعاب أثناء القسم',
     studyNote: 'تبقى الشبكة واليوم والمشاعر فقط ظاهرة.',
     privacy: 'كل شيء يبقى على هذا الجهاز. لا يُنشأ أي حساب.',

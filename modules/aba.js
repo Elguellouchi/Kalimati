@@ -16,6 +16,8 @@ import { tx } from './section-i18n.js';
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { consumeBoardMeta, observeRecordedTrial, sessionMeta, previewCelebration, cleanTargetId } from './choice-trial.js';
+// Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
+import { readUsageProfile } from './profile-data.js';
 
 export const INTERVENANTS = [
   { id: 'psy', get label() { return profile.psy ? `👩‍⚕️ ${profile.psy} (Psychologue)` : '👩‍⚕️ Psychologue / Thérapeute'; } },
@@ -152,19 +154,53 @@ export function clinicBar() {
 
 const DEFAULT_LABELS = { plus: '✅ Autonome', prompt: '👉 Guidé', minus: '🌱 Pas encore' };
 
+// Lot X (L X-05) : réglage adulte « Cotation détaillée » (IndexedDB), jamais imposé au parent.
+export const RATING_DETAIL_KEY = 'ratingDetail';
+export const DETAIL_HELP_LABELS = {
+  verbal: '🗣️ Aide verbale',
+  gestuel: '👋 Aide gestuelle',
+  partiel: '✋ Aide partielle',
+  physique: '🤲 Aide physique',
+};
+// Lot X (L X-05, L X-18) : un toucher = un essai, avec le résultat et le type d'aide exacts.
+export const DETAIL_RATING = [
+  { id: 'seul', label: '✅ Seul', result: 'plus', prompt: null },
+  { id: 'verbal', label: DETAIL_HELP_LABELS.verbal, result: 'prompt', prompt: 'verbal' },
+  { id: 'gestuel', label: DETAIL_HELP_LABELS.gestuel, result: 'prompt', prompt: 'gestuel' },
+  { id: 'partiel', label: DETAIL_HELP_LABELS.partiel, result: 'prompt', prompt: 'partiel' },
+  { id: 'physique', label: DETAIL_HELP_LABELS.physique, result: 'prompt', prompt: 'physique' },
+  { id: 'pas_encore', label: '🌱 Pas encore', result: 'minus', prompt: null },
+];
+export const defaultRatingDetail = () => readUsageProfile() !== 'parent';
+export async function readRatingDetail() {
+  try {
+    const saved = await db.getSetting(RATING_DETAIL_KEY);
+    if (typeof saved === 'boolean') return saved;
+  } catch (error) { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_cotation_detaislee_lecture', { module: 'modules/aba.js', sev: 'warn' }); }
+  return defaultRatingDetail();
+}
+export async function setRatingDetail(on) {
+  const value = Boolean(on);
+  await db.setSetting(RATING_DETAIL_KEY, value);
+  return value;
+}
+
 // Panneau de cotation d'un essai. item : valeur ou fonction (ex. image affichée).
 export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPrompts = true, meta = null, autoHelp = null } = {}) {
   const names = { ...DEFAULT_LABELS, ...labels };
   const tally = h('p', { class: 'tally', role: 'status', 'aria-live': 'polite' }, '…');
   const promptRow = h('div', { class: 'row prompt-row', hidden: true });
   let lastTrial = null;
+  let latestTrial = null;
 
   const refresh = async () => {
-    const trials = (await todayTrials(goalId)).filter((t) => t.result !== 'log');
+    const trials = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const plus = trials.filter((t) => t.result === 'plus').length;
     tally.textContent = trials.length
       ? `Aujourd'hui : ${trials.length} essai${trials.length > 1 ? 's' : ''} · ${plus} ✅ (${percent(plus, trials.length)} %)`
       : "Aujourd'hui : aucun essai noté";
+    latestTrial = trials[trials.length - 1] || null;
+    paintHelpFix();
   };
   const rate = async (result, prompt = null) => {
     promptRow.hidden = true;
@@ -222,15 +258,74 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     btn('Avec aide', () => fixResult('prompt'), 'ghost tiny n1-fix-prompt'),
     btn('Non réussi', () => fixResult('minus'), 'ghost tiny n1-fix-minus'));
 
+  // Lot X (L X-05) : quand le dernier essai est « avec aide », préciser le type d'aide en un toucher.
+  const helpFix = h('span', { class: 'row wrap last-help-fix', hidden: true, role: 'group', 'aria-label': 'Préciser le type d’aide du dernier essai' });
+  const paintHelpFix = () => {
+    const target = lastTrial || latestTrial;
+    const show = Boolean(target && target.result === 'prompt' && !['verbal', 'gestuel', 'partiel', 'physique'].includes(String(target.prompt || '')));
+    helpFix.hidden = !show;
+    if (!show) { helpFix.replaceChildren(); return; }
+    helpFix.replaceChildren(
+      h('span', { class: 'note' }, 'Dernier essai avec aide : préciser'),
+      ...PROMPTS.map((p) => btn(p.label, () => fixHelpType(p.id), 'ghost tiny last-help-type')),
+      h('span', { class: 'note', role: 'status', 'aria-live': 'polite' }, correction.textContent || ''));
+  };
+  const fixHelpType = async (promptId) => {
+    const today = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const target = (lastTrial && today.find((t) => t.id === lastTrial.id)) || today[today.length - 1];
+    if (!target || target.result !== 'prompt') return;
+    const updated = {
+      ...target,
+      prompt: promptId,
+      meta: { ...(target.meta || {}), corrige: true, corrigeLe: Date.now() },
+    };
+    await db.addTrial(updated);
+    const correctionInfo = { trial: updated, previous: target };
+    correctionListeners.forEach((listener) => listener(correctionInfo));
+    lastTrial = updated;
+    correction.textContent = `Dernier essai : ${DETAIL_HELP_LABELS[promptId]}.`;
+    await refresh();
+    paintHelpFix();
+  };
+
+  // Lot X (L X-05) : rangée détaillée à un toucher (un essai par bouton), activée par défaut
+  // pour ortho / psy / école, désactivée pour le parent qui garde ses trois boutons simples.
+  const detailRow = h('div', { class: 'row wrap rating-row rating-detail-row', role: 'group', 'aria-label': 'Cotation détaillée' },
+    ...DETAIL_RATING.map((action) => btn(action.label, () => rate(action.result, action.prompt),
+      action.id === 'seul' ? 'rate-plus detail-seul' : action.id === 'pas_encore' ? 'rate-minus detail-pas-encore' : `detail-help detail-help-${action.id}`)));
+  const simpleRow = h('div', { class: 'row rating-row rating-simple-row' },
+    btn(names.plus, () => rate('plus'), 'rate-plus'),
+    btn(names.prompt, () => (withPrompts ? (promptRow.hidden = !promptRow.hidden) : rate('prompt')), 'rate-prompt'),
+    btn(names.minus, () => rate('minus'), 'rate-minus'));
+  let detailEnabled = defaultRatingDetail();
+  const rowsBox = h('div', { class: 'rating-rows' }, simpleRow);
+  const detailToggleBox = h('input', { type: 'checkbox', class: 'rating-detail-check' });
+  detailToggleBox.checked = detailEnabled;
+  const applyDetail = () => {
+    const wanted = detailEnabled ? detailRow : simpleRow;
+    if (rowsBox.firstChild !== wanted) rowsBox.replaceChildren(wanted);
+    if (detailEnabled) promptRow.hidden = true;
+    detailToggleBox.checked = detailEnabled;
+  };
+  detailToggleBox.onchange = async () => {
+    detailEnabled = detailToggleBox.checked;
+    try { await setRatingDetail(detailEnabled); } catch (error) {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_cotation_detaislee_non_enregistree:${error?.name || 'error'}`, { module: 'modules/aba.js', sev: 'warn' });
+    }
+    applyDetail();
+  };
+  const detailToggle = h('label', { class: 'row rating-detail-toggle' }, detailToggleBox, ' Cotation détaillée');
+  applyDetail();
+  readRatingDetail().then((value) => { detailEnabled = value; applyDetail(); }).catch(() => {});
+
   refresh();
   // v10.74 (lot design D) : la cotation est repliée hors de la vue enfant.
   // Le CSS la masque tant que le mode parent n'est pas ouvert ; le mode parent la révèle
   // sans re-rendre l'exercice, donc aucune note n'est perdue.
   return h('div', { class: 'rating rating-adult', role: 'group', 'aria-label': 'Notation de l’adulte' },
-    h('div', { class: 'row rating-row' },
-      btn(names.plus, () => rate('plus'), 'rate-plus'),
-      btn(names.prompt, () => (withPrompts ? (promptRow.hidden = !promptRow.hidden) : rate('prompt')), 'rate-prompt'),
-      btn(names.minus, () => rate('minus'), 'rate-minus')),
+    rowsBox,
     promptRow,
-    h('div', { class: 'row between' }, tally, h('div', { class: 'row wrap' }, correction, fix, undo)));
+    helpFix,
+    h('div', { class: 'row between' }, tally, detailToggle),
+    h('div', { class: 'row wrap' }, correction, fix, undo));
 }
