@@ -1,8 +1,8 @@
 # Lot T — Compteur anonyme des installations (v10.90)
 
-Branche : `lot-t-compteur-installations`, partie de `origin/essai` `2b099e3` (v10.89, Lot S fusionné). Aucun commit sur `main` ni sur `essai`. Aucune nouvelle table, `DB_VERSION` reste à 13 : l'état du compteur vit dans le réglage IndexedDB existant `installCount` (`db.setSetting`). Aucun fichier existant de `supabase/` modifié, aucun SQL exécuté. Aucun service d'analyse, aucun cookie, aucun script externe, aucun changement de la CSP.
+Branche : `lot-t-compteur-installations`, partie de `origin/essai` `2b099e3` (v10.89, Lot S fusionné). Aucun commit sur `main` ni sur `essai`. Aucune nouvelle table, `DB_VERSION` reste à 13 : l'état du compteur vit dans le réglage IndexedDB existant `installCount` (`db.setSetting`). Aucun fichier existant de `supabase/` modifié ; la seule écriture dans `supabase/` est la copie autorisée de la migration ci-dessous. Aucun SQL exécuté. Aucun service d'analyse, aucun cookie, aucun script externe, aucun changement de la CSP.
 
-**Fichier SQL attendu absent.** `SQL_LOT_T_compteur_installations.sql` a été cherché dans le projet, le dépôt principal et `C:/Users/HP/Downloads` : introuvable. Conformément à la consigne, il n'a pas été inventé, aucun SQL n'a été exécuté et `supabase/` n'a pas été modifié. Tout le reste du lot est fait ; ce qui reste bloqué par ce fichier est décrit dans « Exigences non faites et pourquoi ».
+**Fichier SQL copié tel quel.** `SQL_LOT_T_compteur_installations.sql` a été déposé par Aziz dans le worktree (sous le nom `SQL_LOT_T_compteur_installations.txt`). Il a été copié sans aucune modification dans `supabase/migrations/20261217090000_lot_t_compteur_installations.sql` (comparaison octet par octet identique, SHA-256 `f910b1d908495a8e8328b1188df407ef8e0b68804c10c171128c1d10f037de05`), dans le commit `ac9aa4e2ddb0b06fcba2a09bd3ed7f432146f8cf`. Aucun SQL n'a été exécuté : la migration reste à lancer par Aziz dans Supabase avant de publier la v10.90.
 
 ## Ce qui change pour la famille
 
@@ -26,7 +26,7 @@ Branche : `lot-t-compteur-installations`, partie de `origin/essai` `2b099e3` (v1
 - L T-09 — Textes vrais des écrans liés : `team-mode.js`, `sync-screen.js`, `relay-erase.js` et `socle-clinic-screen.js` ne disent plus « aucune requête réseau » / « rien ne sort du téléphone » et citent le compteur anonyme d'installations. Le message du Socle clinique reste « Kalimati fonctionne hors ligne. Seule exception : le compteur anonyme d'installations, avec son propre interrupteur dans Progrès → Réseau. Aucune synchro ni envoi vers ARASAAC, Wikipédia ou Google. ». Les attentes de `test-lot-n5.mjs` et `e2e/lot-n5.spec.mjs` sont alignées sur les nouveaux textes exacts.
 - L T-10 — Page de vie privée : `docs/SECURITE-VIE-PRIVEE.md` contient la phrase d'exception exacte avant le tableau et la ligne §5.1 « Compteur d'installations (anonyme, actif par défaut) » en première ligne, avec le bon contenu, l'arrêt dans Progrès → Réseau → décocher « Compter cette installation ». Le paragraphe « Par défaut » est corrigé sans effacer les mots déjà vérifiés par les garde-fous.
 - L T-11 — Textes fr/ar/darija : `modules/install-count-texts.js` exporte exactement 7 clés (`title`, `label`, `note`, `sent`, `pending`, `stopped`, `socle`) en français, arabe standard, darija en lettres arabes et darija latine, avec repli français pour les autres langues. Darija neutre `ttfel` / `الطفل`, jamais `{name}`, `lwld` ni `الولد`. La faute de graphie de la darija arabe a été corrigée en `والو`. L'affichage utilise `dir`/`lang` et les propriétés CSS logiques ; les textes nouveaux sont présentés plus bas.
-- L T-12 — Tests Node : `tools/test-lot-t.mjs` (12 groupes de contrôles, 127 assertions) couvre `platformOf`, `originOf`, `isStandalone`, `buildPing` (4 clés, valeurs permises, jour local, jour d'événement conservé pour un envoi différé `ouverture` et `ecranAccueil`, contextes nuls), la forme de l'état, les textes exacts des 4 langues, la graphie darija, la ligne de vie privée, l'absence de SQL inventé, les garde-fous statiques, la sauvegarde/synchro, les écrans corrigés et le branchement (écran Réseau, `team-mode` intact, `app.js` 698 lignes, précache sans doublon). Ajouté à `npm test` avant `audit-zero-red.mjs`.
+- L T-12 — Tests Node : `tools/test-lot-t.mjs` (12 groupes de contrôles, 127 assertions) couvre `platformOf`, `originOf`, `isStandalone`, `buildPing` (4 clés, valeurs permises, jour local, jour d'événement conservé pour un envoi différé `ouverture` et `ecranAccueil`, contextes nuls), la forme de l'état, les textes exacts des 4 langues, la graphie darija, la ligne de vie privée, le contrôle du fichier SQL (`20261217090000_lot_t_compteur_installations.sql` présent et seul fichier SQL du Lot T, `enable row level security`, `revoke all on public.kalimati_install_counts from public, anon, authenticated`, `security_invoker = true`, colonnes `ip`, `user_agent` et `device` absentes de la table), les garde-fous statiques, la sauvegarde/synchro, les écrans corrigés et le branchement (écran Réseau, `team-mode` intact, `app.js` 698 lignes, précache sans doublon). Ajouté à `npm test` avant `audit-zero-red.mjs`.
 - L T-13 — Garde-fous et version : `tools/test-network-allowlist.mjs` vérifie `install-count.js` (seul RPC, `fetchWithTimeout`, aucun `fetch()` brut, aucune URL en dur), garde la CSP exacte et la liste des fetchers ; `tools/audit-global.mjs` reçoit un contrôle ciblé du compteur sans ajouter `install-count.js` à `NETWORK_ALLOWED`. Version v10.90 alignée dans `modules/version.js` (`APP_VERSION`, `CACHE_VERSION`, `TRIAL_CACHE_VERSION`), `sw.js` (`CACHE_VERSION` v10-90 et précache unique des deux nouveaux modules), `index.html`, `package.json`, `package-lock.json` et les tests qui citent la version en dur. `DB_VERSION` reste 13. Aucune ligne `app.js` ajoutée au-delà de 3 (diff +2/-2).
 - L T-14 — Tests navigateur : `tools/e2e/lot-t-compteur.spec.mjs` contient 19 scénarios (voir plus bas).
 
@@ -68,26 +68,26 @@ Branche : `lot-t-compteur-installations`, partie de `origin/essai` `2b099e3` (v1
 
 ## Exigences non faites et pourquoi
 
-- **Contrat §3.1 / §8 — copie et exécution du SQL : bloquées par le fichier absent.** Le fichier `SQL_LOT_T_compteur_installations.sql` n'est ni dans le dépôt, ni dans le dossier principal, ni dans `Téléchargements`. Je ne l'ai pas inventé et je n'ai touché à aucun fichier de `supabase/`. Restent donc à faire par Aziz avant publication, dans cet ordre : déposer le fichier SQL fourni à part, le copier tel quel dans `supabase/migrations/20261217090000_lot_t_compteur_installations.sql`, vérifier qu'il crée bien la table `kalimati_install_counts`, la fonction `kalimati_install_ping(p_kind, p_platform, p_origin, p_day)`, la vue `kalimati_installs_by_day` et la fonction `kalimati_admin_install_stats()`, puis l'exécuter sur Supabase avant de publier l'application. La copie n'étant pas présente, les vérifications RLS du SQL ne sont pas faites ; le test Node `test-lot-t.mjs` le signale par un avertissement non bloquant et aucun SQL n'est généré.
-- Aucune autre exigence applicative du lot (L T-01 à L T-14) n'est laissée de côté. `DB_VERSION` reste 13, aucune nouvelle table, aucun fichier existant de `supabase/` modifié.
+- **Contrat §3.1 / §8 — copie faite, exécution à faire par Aziz.** Le fichier SQL a été copié tel quel dans `supabase/migrations/20261217090000_lot_t_compteur_installations.sql` (commit `ac9aa4e2ddb0b06fcba2a09bd3ed7f432146f8cf`), sans modifier aucun autre fichier de `supabase/`. Conformément aux règles, Qoder n'a exécuté aucun SQL. Avant de publier la v10.90, Aziz doit lancer cette migration une fois dans le SQL Editor de Supabase : elle crée la table `kalimati_install_counts`, la fonction `kalimati_install_ping(p_kind, p_platform, p_origin, p_day)`, la vue `kalimati_installs_by_day` et la fonction `kalimati_admin_install_stats()`. Le contrôle statique Node (RLS, revoke, security_invoker, aucune colonne IP/user_agent/device) passe ; la vérification réelle côté serveur reste à faire avec ce lancement.
+- Aucune exigence applicative du lot (L T-01 à L T-14) n'est laissée de côté. `DB_VERSION` reste 13, aucune nouvelle table dans IndexedDB, aucun fichier existant de `supabase/` modifié.
 - Point préexistant hors Lot T : `node tools/audit-global.mjs` sort encore en code 1 sur deux erreurs déjà présentes avant ce lot dans des fichiers non touchés (`modules/lexique-import.js` → `./lexique-words-${index + 1}.js` introuvable, et appels `fetch()` dans `modules/net-fetch.js`, `modules/obf-ui.js`, `modules/pro-auth.js`, `modules/pro-backend.js`). Le Lot T n'ajoute aucune erreur à cet audit ; son contrôle ciblé du compteur passe.
 
 ## Tests lancés et résultat
 
 ### `npm test > test.log 2>&1`
 
-Code de sortie 0 (vert). `test-lot-t` passe avec l'avertissement attendu sur le SQL absent ; `audit-zero-red.mjs` affiche `Rouges non autorisés : 0`.
+Code de sortie 0 (vert). `test-lot-t` passe avec le contrôle SQL (RLS, revoke, security_invoker, colonnes sans IP/UA/appareil) ; `audit-zero-red.mjs` affiche `Rouges non autorisés : 0`.
 
 Dernières 20 lignes réelles de `test.log` :
 
 ```text
-⏳ SQL Lot T absent : vérifications RLS reportées (voir docs/comptes-rendus/lot-T.md)
-✓ SQL Lot T : absent, aucun fichier SQL inventé (RLS reportée)
+✓ docs/SECURITE-VIE-PRIVEE.md : compteur, exception, ligne §5.1 et ancienne phrase corrigée
+✓ SQL Lot T : RLS, revoke, security_invoker et colonnes sans IP/UA/appareil vérifiés
 ✓ textes des écrans : affirmations fausses retirées, compteur anonyme cité (team-mode, sync-screen, relay-erase, socle-clinic-screen)
 ✓ audit-global : contrôle ciblé install-count.js présent, NETWORK_ALLOWED inchangé, aucun fetch() brut
 ✓ branchements : écran Réseau, team-mode intact, app.js (698 lignes), précache sans doublon
 ✅ Lot T : compteur anonyme d’installations vérifié (plateforme, origine, ping 4 champs, textes, vie privée, garde-fous).
-(node:34216) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:36248) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 1001 couleurs hexadécimales analysées dans 219 fichiers.
@@ -105,7 +105,7 @@ Rouges non autorisés : 0
 
 ### Contrôles Node ciblés
 
-- `node tools/test-lot-t.mjs` : vert (exit 0), y compris les ajouts QA (SQL absent signalé, textes exacts, écrans corrigés, garde-fous).
+- `node tools/test-lot-t.mjs` : vert (exit 0), contrôle SQL actif (fichier présent, RLS, revoke, security_invoker, aucune colonne IP/user_agent/device), textes exacts, écrans corrigés, garde-fous.
 - `node tools/test-version.mjs` : `✅ Version cohérente : v10.90 (cache kalimati-v10-90).`
 - `node tools/test-network-allowlist.mjs` : vert, CSP exacte inchangée, M-T5 avec le compteur.
 - `node tools/audit-global.mjs` : 12 contrôles passés, 0 avertissement, 2 erreurs préexistantes hors Lot T (voir ci-dessus) ; le contrôle ciblé « Compteur d'installations : un seul RPC anonyme via fetchWithTimeout, aucun fetch() brut » passe.
@@ -151,4 +151,4 @@ E2E_SANS_CACHES_EXIT=0
 1. Relecture native des 7 textes du tableau L T-11 (arabe standard, darija en lettres arabes et darija latine) : les tournures conviennent-elles, en particulier `3eddad dial tatbit`, `7seb had tatbit (bla smiya)` et `Mw9ef. Walou ma kaykhrej.` ?
 2. Le total des installations doit-il aussi s'afficher dans la console d'administration (`kalimati_admin_install_stats` est prévue côté serveur) ? Par défaut, ce lot ne l'affiche pas.
 3. Point préexistant observé en arabe/darija dans l'écran Réseau : le reste de l'écran et la carte « Socle clinique » (hors nouveaux textes du compteur) restent en français et la ponctuation de la phrase existante peut se placer au début en RTL. Faut-il le corriger dans un lot séparé ?
-4. Rappel de déploiement (§8) : lancer le SQL fourni à part sur Supabase avant de publier. Les téléphones déjà installés enverront leur premier « +1 » à la première ouverture après mise à jour, d'où un pic le premier jour ; ensuite un seul « +1 » par appareil (et un second unique pour l'écran d'accueil).
+4. Rappel de déploiement (§8) : lancer la migration SQL copiée dans `supabase/migrations/20261217090000_lot_t_compteur_installations.sql` sur Supabase avant de publier. Les téléphones déjà installés enverront leur premier « +1 » à la première ouverture après mise à jour, d'où un pic le premier jour ; ensuite un seul « +1 » par appareil (et un second unique pour l'écran d'accueil).
