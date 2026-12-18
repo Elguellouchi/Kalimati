@@ -50,6 +50,9 @@ const GATES = [
   { file: 'network-policy.js', reason: 'Mode équipe exigé' },
   { file: 'pro-auth.js', reason: 'proGuard (Mode équipe + essai refusé)' },
   { file: 'cloud-sync.js', reason: 'synchronisation chiffrée, déjà gardée par network-policy' },
+  // Lot T (v10.90) : le compteur anonyme n'appelle pas fetch() directement ; il passe par
+  // fetchWithTimeout et son propre interrupteur (Progrès → Réseau), hors Mode équipe.
+  { file: 'install-count.js', reason: 'compteur anonyme d\'installations, interrupteur propre, 4 champs' },
 ];
 
 const moduleFiles = fs.readdirSync(path.join(ROOT, 'modules'))
@@ -83,14 +86,39 @@ for (const rel of fetchers) {
   assert.ok(gate, `M-T4 : ${rel} appelle fetch() sans passer par une porte connue (${GATES.map((g) => g.file).join(', ')})`);
 }
 
+// --- Lot T (v10.90) : la porte du compteur anonyme d'installations ---------------------
+// Elle n'apparaît pas dans la liste M-T4 ci-dessus car elle n'appelle jamais fetch() brut :
+// elle passe par fetchWithTimeout et n'a qu'une seule destination, le RPC kalimati_install_ping.
+const installGate = GATES.find((entry) => entry.file === 'install-count.js');
+assert.ok(installGate, 'GATES doit documenter la porte install-count.js');
+assert.match(installGate.reason, /compteur anonyme d'installations, interrupteur propre, 4 champs/,
+  'la raison de la porte install-count.js doit rester exacte');
+const installCountSource = read('modules/install-count.js');
+assert.match(installCountSource, /import\s*\{[^}]*\bfetchWithTimeout\b[^}]*\}\s*from\s*'\.\/net-fetch\.js'/,
+  'install-count.js doit passer par fetchWithTimeout de ./net-fetch.js');
+assert.doesNotMatch(installCountSource, /\bfetch\s*\(/,
+  'install-count.js ne doit pas appeler fetch() directement');
+assert.match(installCountSource, /kalimati_install_ping/, 'la destination attendue est le RPC kalimati_install_ping');
+assert.equal((installCountSource.match(/\/rest\/v1\/rpc\//g) || []).length, 1,
+  'install-count.js ne doit avoir qu’une seule destination RPC');
+assert.equal(/https?:\/\//.test(installCountSource), false,
+  'install-count.js ne doit contenir aucune adresse en dur (DEFAULT_SUPABASE_URL importé)');
+assert.match(installCountSource, /`\$\{DEFAULT_SUPABASE_URL\}\$\{RPC_PATH\}`/,
+  'l’adresse du RPC est construite avec DEFAULT_SUPABASE_URL importé');
+assert.equal(fetchers.includes('modules/install-count.js'), false,
+  'install-count.js ne doit pas rejoindre la liste des appels fetch() bruts');
+
 // --- M-T5 : la page de vie privée suit les fonctions réseau -------------------------
 const privacy = read('docs/SECURITE-VIE-PRIVEE.md');
 assert.match(privacy, /Ce qui peut sortir, seulement si un adulte l'active/,
   'M-07 : la nouvelle partie doit exister avec son titre exact');
-for (const word of ['Mode équipe', 'Espace Pro', 'étude clinique', 'ARASAAC', 'Wikipédia', 'Google']) {
+for (const word of ['Mode équipe', 'Espace Pro', 'étude clinique', 'ARASAAC', 'Wikipédia', 'Google', 'Compteur d\'installations']) {
   assert.match(privacy, new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'),
     `M-T5 : la page de vie privée doit citer « ${word} »`);
 }
+// Lot T (v10.90) : l'exception du compteur anonyme est écrite en toutes lettres.
+assert.ok(privacy.includes('Exception : le compteur d\'installations part par défaut ; un adulte peut l\'arrêter.'),
+  'M-T5 : la phrase d’exception du compteur d’installations doit figurer dans la page de vie privée');
 assert.doesNotMatch(privacy, /Aucun serveur ne les reçoit\s*\./,
   'M-07 : la phrase « Aucun serveur ne les reçoit » doit être corrigée pour rester exacte');
 
