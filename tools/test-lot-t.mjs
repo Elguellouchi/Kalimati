@@ -308,7 +308,7 @@ for (const needle of [
 assert.equal(/aucune requête réseau ne part/i.test(privacy), false, 'la page ne doit plus dire « aucune requête réseau ne part »');
 ok('docs/SECURITE-VIE-PRIVEE.md : compteur, exception, ligne §5.1 et ancienne phrase corrigée');
 
-// ---------- 7. SQL de la table (absent aujourd'hui : avertissement, jamais d'échec) ----------
+// ---------- 7. SQL de la table (copiée telle quelle, jamais exécutée par Qoder) ----------
 const walkFiles = (dir) => {
   const abs = path.join(ROOT, dir);
   if (!fs.existsSync(abs)) return [];
@@ -320,27 +320,22 @@ const walkFiles = (dir) => {
 const SQL_T = 'supabase/migrations/20261217090000_lot_t_compteur_installations.sql';
 const sqlFiles = walkFiles('supabase').filter((file) => file.endsWith('.sql'));
 const lotTSql = sqlFiles.filter((file) => /lot[-_ ]?t(?![a-z0-9])|compteur|install[-_]?count/i.test(path.basename(file)));
-if (!fs.existsSync(path.join(ROOT, SQL_T))) {
-  console.log('⏳ SQL Lot T absent : vérifications RLS reportées (voir docs/comptes-rendus/lot-T.md)');
-  assert.deepEqual(lotTSql, [], `aucun fichier SQL Lot T ne doit être inventé : ${lotTSql.join(', ')}`);
-  ok('SQL Lot T : absent, aucun fichier SQL inventé (RLS reportée)');
-} else {
-  assert.deepEqual(lotTSql, [SQL_T], `seul le fichier SQL Lot T prévu doit exister : ${lotTSql.join(', ')}`);
-  const sqlRaw = read(SQL_T);
-  const sqlLower = sqlRaw.toLowerCase();
-  const sqlFlat = sqlLower.replace(/\s+/g, ' ');
-  assert.ok(sqlFlat.includes('enable row level security'), 'RLS obligatoire (enable row level security)');
-  assert.ok(sqlFlat.includes('revoke all on public.kalimati_install_counts from public, anon, authenticated'),
-    'accès direct révoqué pour public, anon et authenticated');
-  assert.ok(sqlFlat.includes('security_invoker = true'), 'vue ou fonction en security_invoker = true');
-  const tableBlock = (/create table[^;]*kalimati_install_counts[^;]*;/i.exec(sqlRaw.replace(/--[^\n]*/g, '')) || [''])[0].toLowerCase();
-  assert.ok(tableBlock.length > 0, 'définition de table kalimati_install_counts introuvable');
-  for (const column of ['ip', 'user_agent', 'device']) {
-    assert.equal(new RegExp(`(^|[\\s,(])${column}([\\s,]|$)`).test(tableBlock), false,
-      `la table ne doit pas contenir de colonne ${column}`);
-  }
-  ok('SQL Lot T : RLS, revoke, security_invoker et colonnes sans IP/UA/appareil vérifiés');
+assert.ok(fs.existsSync(path.join(ROOT, SQL_T)), `migration SQL Lot T attendue : ${SQL_T}`);
+assert.deepEqual(lotTSql, [SQL_T], `seul le fichier SQL Lot T prévu doit exister : ${lotTSql.join(', ')}`);
+const sqlRaw = read(SQL_T);
+const sqlLower = sqlRaw.toLowerCase();
+const sqlFlat = sqlLower.replace(/\s+/g, ' ');
+assert.ok(sqlFlat.includes('enable row level security'), 'RLS obligatoire (enable row level security)');
+assert.ok(sqlFlat.includes('revoke all on public.kalimati_install_counts from public, anon, authenticated'),
+  'accès direct révoqué pour public, anon et authenticated');
+assert.ok(sqlFlat.includes('security_invoker = true'), 'vue ou fonction en security_invoker = true');
+const tableBlock = (/create table[^;]*kalimati_install_counts[^;]*;/i.exec(sqlRaw.replace(/--[^\n]*/g, '')) || [''])[0].toLowerCase();
+assert.ok(tableBlock.length > 0, 'définition de table kalimati_install_counts introuvable');
+for (const column of ['ip', 'user_agent', 'device']) {
+  assert.equal(new RegExp(`(^|[\\s,(])${column}([\\s,]|$)`).test(tableBlock), false,
+    `la table ne doit pas contenir de colonne ${column}`);
 }
+ok('SQL Lot T : RLS, revoke, security_invoker et colonnes sans IP/UA/appareil vérifiés');
 
 // ---------- 8. Garde-fous de branchement (écran, application, précache) ----------
 const screenSrc = read('modules/network-screen.js');
