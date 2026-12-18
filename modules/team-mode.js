@@ -49,7 +49,7 @@ export function networkModeBox(nav = null) {
     teamChk.checked = on;
     status.textContent = on
       ? '🟠 Mode équipe activé. Les fonctions réseau restent ensuite allumées une par une : synchro Supabase, cohorte d’étude, images ARASAAC/Wikipédia et reconnaissance vocale Google. Rien ne part tant que la fonction concernée n’est pas aussi cochée.'
-      : '🟢 Mode Socle Clinique strict (par défaut) : Kalimati fonctionne entièrement hors ligne. Aucune synchro, aucun envoi à Supabase, ARASAAC, Wikipédia ou Google. Les images et voix déjà gardées dans le téléphone restent disponibles.';
+      : '🟢 Mode Socle Clinique strict (par défaut) : Kalimati fonctionne hors ligne. Seule exception : le compteur anonyme d’installations, avec son propre interrupteur dans Progrès → Réseau. Aucune synchro ni envoi vers ARASAAC, Wikipédia ou Google. Les images et voix déjà gardées dans le téléphone restent disponibles.';
   }
   render();
 

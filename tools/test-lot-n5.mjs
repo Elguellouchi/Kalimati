@@ -175,7 +175,7 @@ assert.ok(ordonne.order.indexOf('server') < ordonne.order.indexOf('strict'), 'le
 const premierSet = ordonne.order.findIndex((step) => step.startsWith('set:'));
 assert.ok(premierSet === -1 || ordonne.order.indexOf('server') < premierSet, 'la clé locale n’est oubliée qu’après le serveur');
 assert.equal(ordonne.data.get(RELAY_SETTING_KEYS.familyKey), '', 'la clé locale est finalement oubliée');
-assert.equal(eraseOutcomeMessage(rapportOrdonne), 'Relais effacé du serveur et de ce téléphone. Socle clinique actif : rien ne peut sortir.');
+assert.equal(eraseOutcomeMessage(rapportOrdonne), 'Relais effacé du serveur et de ce téléphone. Socle clinique actif : seul le compteur anonyme d’installations peut encore partir.');
 ok('ordre tenu : copie serveur effacée d’abord, clé familiale oubliée ensuite');
 
 // Échec serveur : rien n'est oublié, le mode équipe reste, et on ne prétend pas avoir réussi.
