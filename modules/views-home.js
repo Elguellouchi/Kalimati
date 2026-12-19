@@ -21,6 +21,7 @@ import { homeNowCard } from './home-now.js';
 import { listChildren } from './child-profiles.js';
 import { amazighVoicesScreen } from './amazigh-voices-screen.js';
 import { skyBanner } from './sky-banner.js';
+import { periodHomeCard } from './focus-goals-ui.js';
 
 export function createHomeViews(app, deps) {
   const { openSpace, wordOfWeekBox = () => null } = deps;
@@ -137,6 +138,8 @@ export function createHomeViews(app, deps) {
         h('span', {}, 'Mode étude — jeux guidés seulement')) : null,
       // Lot design B : la première ouverture est un encart à part, au-dessus du flux enfant.
       firstRunCallout,
+      // Lot X (L X-15) : carte « Pour cette période » en mode adulte seulement.
+      state.parent ? periodHomeCard({ lang: state.lang }) : null,
       // Lot U : un profil professionnel voit d'abord ses propres portes (cabinet, ateliers, école).
       app.profileHomeStrip?.() || null,
       // Lot I (E01) : une seule ligne de bienvenue — la pastille verte, le prénom, la question.
