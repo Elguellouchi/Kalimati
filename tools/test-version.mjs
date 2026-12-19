@@ -17,7 +17,7 @@ const { APP_VERSION, CACHE_VERSION, TRIAL_CACHE_VERSION } = await import(pathToF
 const expectedCache = `kalimati-${APP_VERSION.replace(/\./g, '-')}`;
 const expectedTrialCache = `kalimati-essai-${APP_VERSION.replace(/\./g, '-')}`;
 
-assert.equal(APP_VERSION, 'v10.90');
+assert.equal(APP_VERSION, 'v10.94');
 assert.match(APP_VERSION, /^v\d+\.\d+(\.\d+)?$/, `Version invalide : ${APP_VERSION}`);
 assert.equal(CACHE_VERSION, expectedCache, `CACHE_VERSION doit valoir ${expectedCache}`);
 assert.equal(TRIAL_CACHE_VERSION, expectedTrialCache, `TRIAL_CACHE_VERSION doit valoir ${expectedTrialCache}`);
@@ -27,7 +27,11 @@ assert.ok(meta, 'meta kalimati-version absente de index.html');
 assert.equal(meta[1], APP_VERSION, `index.html affiche ${meta[1]}, attendu ${APP_VERSION}`);
 
 const sw = read('sw.js');
-assert.match(sw, /const CACHE_VERSION = 'v10-90'/, 'sw.js doit utiliser la version v10-90');
+assert.match(sw, /const CACHE_VERSION = 'v10-94'/, 'sw.js doit utiliser la version v10-94');
+// Lot U (v10.93) : les deux modules des profils sont précachés pour l'hors ligne.
+for (const file of ['profile-data', 'profile-journey']) {
+  assert.match(sw, new RegExp(`\\./modules/${file}\\.js`), `modules/${file}.js absent de la liste précachée de sw.js`);
+}
 // Lot P (v10.86) : le moteur pur des paliers est précaché pour l'hors ligne.
 assert.match(sw, /\.\/modules\/level-engine\.js/, 'modules/level-engine.js absent de la liste précachée de sw.js');
 // Lot R (v10.88) : les sept nouveaux modules servis au navigateur sont précachés.

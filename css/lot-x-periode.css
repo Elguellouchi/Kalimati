@@ -1,0 +1,309 @@
+/* Lot X — objectifs de la période, fiches épinglées, plans et graphiques d'aide. */
+
+.period-marker {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--soft, #e8f1ec);
+  color: var(--text, #24564f);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.period-goals-box {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-block-end: 10px;
+  border-radius: 14px;
+  background: var(--surface-low, #f2f8f5);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.2));
+}
+
+.period-goals-box h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.period-goal-row,
+.period-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+
+.period-goal-row .btn,
+.period-row .btn,
+.period-open,
+.period-add,
+.period-undo-btn,
+.period-home-open,
+.period-home-tips,
+.period-home-tip,
+.tip-pin,
+.tip-unpin,
+.tips-open {
+  min-height: 44px;
+}
+
+.period-undo {
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-mid, #fbf7ee);
+  border: 1px solid var(--line, rgba(170, 130, 60, 0.25));
+}
+
+.period-panel,
+.tip-panel,
+.tips-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.period-list {
+  display: grid;
+  gap: 8px;
+}
+
+.period-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.period-sentence {
+  overflow-wrap: anywhere;
+}
+
+.period-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+.period-picker select {
+  min-height: 44px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(40, 60, 70, 0.22));
+  padding: 6px 8px;
+  background: var(--surface, #fff);
+  color: var(--text, #20262b);
+  font: inherit;
+}
+
+/* Graphiques d'aide par objectif (L X-06) */
+.goal-help-box {
+  margin-block-start: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--surface-low, #f7faf8);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.14));
+}
+
+.goal-help-weekly {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.goal-help-bars {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+}
+
+.goal-help-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-block: 6px;
+}
+
+.goal-help-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+}
+
+.goal-help-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.goal-help-trend,
+.goal-help-encourage {
+  margin-block: 3px;
+}
+
+.goal-carnet-mark line {
+  stroke: #2f6f6a;
+}
+
+/* Fiches conseils (L X-13) */
+.tips-list {
+  display: grid;
+  gap: 10px;
+}
+
+.tip-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-low, #f7faf8);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.16));
+}
+
+.tip-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tip-card-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.tip-icon {
+  font-size: 1.4rem;
+}
+
+.tip-points {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 0.92rem;
+}
+
+.tip-example {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.12));
+  font-size: 0.88rem;
+}
+
+.tip-pin.active {
+  background: var(--soft, #dcebe6);
+  border-color: var(--brand, #2f6f6a);
+  font-weight: 700;
+}
+
+.tips-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Carte « Pour cette période » sur l'accueil */
+.period-home-card {
+  display: grid;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.period-home-head {
+  gap: 8px;
+  align-items: center;
+}
+
+.period-home-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.period-home-line {
+  margin: 4px 0;
+}
+
+.period-home-pinned {
+  display: grid;
+  gap: 4px;
+}
+
+.period-home-pinned .note {
+  margin: 0;
+}
+
+.period-home-carnet {
+  margin-block-start: 4px;
+}
+
+.period-home-empty {
+  margin: 0;
+}
+
+/* Plan de période : envoi cabinet et réception famille (L X-14) */
+.cab-plan-box,
+.plan-import-box {
+  display: grid;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.cab-plan-send,
+.plan-receive-btn {
+  min-height: 44px;
+  justify-self: start;
+}
+
+.plan-preview {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-low, #f2f8f5);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.2));
+}
+
+.plan-preview h4 {
+  margin: 0;
+}
+
+.plan-preview ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.plan-apply,
+.plan-cancel {
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .period-panel,
+  .tip-panel,
+  .tips-panel {
+    scroll-behavior: auto;
+  }
+}
+
+/* Cotation détaillée : le groupe « préciser le type d'aide » reste caché quand il n'a rien à demander. */
+.last-help-fix[hidden] {
+  display: none;
+}
+
+[dir="rtl"] .period-goal-row,
+[dir="rtl"] .period-row,
+[dir="rtl"] .period-goals-box,
+[dir="rtl"] .tip-card,
+[dir="rtl"] .plan-preview {
+  text-align: start;
+}

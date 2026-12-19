@@ -152,3 +152,7 @@ E2E_SANS_CACHES_EXIT=0
 2. Le total des installations doit-il aussi s'afficher dans la console d'administration (`kalimati_admin_install_stats` est prévue côté serveur) ? Par défaut, ce lot ne l'affiche pas.
 3. Point préexistant observé en arabe/darija dans l'écran Réseau : le reste de l'écran et la carte « Socle clinique » (hors nouveaux textes du compteur) restent en français et la ponctuation de la phrase existante peut se placer au début en RTL. Faut-il le corriger dans un lot séparé ?
 4. Rappel de déploiement (§8) : lancer la migration SQL copiée dans `supabase/migrations/20261217090000_lot_t_compteur_installations.sql` sur Supabase avant de publier. Les téléphones déjà installés enverront leur premier « +1 » à la première ouverture après mise à jour, d'où un pic le premier jour ; ensuite un seul « +1 » par appareil (et un second unique pour l'écran d'accueil).
+
+Mise à jour : la branche `lot-t-compteur-installations` a été fusionnée sur `origin/essai` `17efe8a` (v10.93, Lots U, V et X), sans rebase ni `--force`.
+Version portée à 10.94 : `v10.94`, cache `kalimati-v10-94` / `kalimati-essai-v10-94`, `sw.js` `v10-94`, appli mobile `10.94` / `1094`, `test-lot-t.mjs` ajouté juste avant `audit-zero-red.mjs`.
+Tests réels après fusion : `npm test` vert (code 0, `Rouges non autorisés : 0`) ; suite E2E complète 894 réussis, 78 sautés, 0 échec (1,7 h), code de sortie 0.

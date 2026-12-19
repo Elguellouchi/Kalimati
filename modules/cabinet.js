@@ -23,6 +23,7 @@ import { adminDashboardScreen } from './admin-dashboard.js';
 import { appIcon } from './ui-icons.js';
 import { apercuTab, monthOf } from './cabinet-patient.js';
 import { sparkline, ring, kpi } from './cabinet-charts.js';
+import { sendPlanButton } from './cabinet-plan.js'; // Lot X (L X-14) : envoyer un plan à la famille.
 
 // Lot J : deux traits Lucide absents du jeu généré (plus et loupe), écrits ici pour ne pas
 // toucher au fichier fabriqué par scripts/build_assets.py.
@@ -477,7 +478,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         }, appIcon('settings', 18))),
       tabBar,
       sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
-      ...(patientTab === 'apercu' ? apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }) : []),
+      ...(patientTab === 'apercu' ? [...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), sendPlanButton({ code: record.code, latest })] : []),
       ...(patientTab === 'objectifs' ? [goalsBox(latest)] : []),
       ...(patientTab === 'seances' ? [seancesTab(record, latest, summary, weather)] : []),
       ...(patientTab === 'notes' ? [languageBox(latest), proRightsBox(proUi(), record)] : []),

@@ -12,6 +12,7 @@ import { isTeamMode } from './modules/network-policy.js';
 import { fetchWithTimeout } from './modules/net-fetch.js';
 import { takeVoice } from './modules/voice-ready.js';
 import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer } from './modules/voice-audio.js';
+import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
 
 const RATE = 0.85;
 // Sur Android (Chrome), une phrase lancée juste après cancel() est perdue : on attend un court instant.
@@ -32,6 +33,7 @@ export function stopSpeaking() {
     currentAudio.pause();
     currentAudio = null;
   }
+  nativeStopSpeaking(); // Lot V : sans effet dans un navigateur
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
   if (synth && (synth.speaking || synth.pending)) {
     synth.cancel();
@@ -155,6 +157,11 @@ export function unlockAudio() {
 // Dit un texte avec la voix du téléphone. lang : 'fr' ou 'ar'.
 export function speak(text, { lang = 'fr', rate = RATE } = {}) {
   return new Promise((resolve) => {
+    // Lot V : la WebView Android n'a pas de speechSynthesis ; l'application native passe par son plugin.
+    if (text && !('speechSynthesis' in window) && nativeTtsAvailable()) {
+      nativeSpeak(text, { lang, tts: lang === 'ar' ? 'ar-MA' : langInfo(lang).tts, rate }).then(() => resolve(), () => resolve());
+      return;
+    }
     if (!text || !('speechSynthesis' in window)) { resolve(); return; }
     const synth = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(text);

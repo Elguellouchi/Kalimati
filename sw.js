@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-90';
+const CACHE_VERSION = 'v10-94';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -40,7 +40,7 @@ const FILES = [
   // Lot 13 : grilles au format ouvert OBF (.obf / .obz), import et export 100 % locaux
   './modules/obf.js', './modules/obf-ui.js',
   // Lot 14 : accueil guidé, fiche de réglage PDF et lien de partage (structure seule, aucun envoi)
-  './modules/onboarding.js', './modules/onboarding-draft.js', './modules/share-link.js', './modules/setting-sheet.js', './modules/share-ui.js',
+  './modules/onboarding.js', './modules/onboarding-draft.js', './modules/profile-data.js', './modules/profile-journey.js', './modules/native-bridge.js', './modules/share-link.js', './modules/setting-sheet.js', './modules/share-ui.js',
   // Lot 15 : transfert d'une grille entre deux téléphones par QR (sans serveur, jamais photo ni voix)
   './modules/qr-code.js', './modules/qr-transfer.js', './modules/qr-ui.js',
   // Lot 11 : chiffrement au repos des photos et voix, crédits des voix, renouvellement de clé
@@ -107,6 +107,12 @@ const FILES = [
   './css/lot-n-ateliers.css', './modules/ateliers-n3-logic.js', './modules/ateliers-n3.js', './modules/atelier-miroir.js', './modules/atelier-syllabes.js', './modules/atelier-ecriture.js',
   // Lot N4 : démonstration muette au premier lancement des trois ateliers, consignes lues en français et en darija
   './css/lot-n4-ateliers.css', './modules/atelier-demo.js',
+  // Lot X (v10.93) : carnet du jour, résumé 60 secondes, objectifs de période et fiches conseils.
+  './css/lot-x-carnet.css', './css/lot-x-resume.css', './css/lot-x-periode.css',
+  './modules/lot-x-i18n.js', './modules/carnet.js', './modules/carnet-i18n.js', './modules/carnet-ui.js',
+  './modules/brief-data.js', './modules/brief-i18n.js', './modules/brief-view.js',
+  './modules/focus-goals.js', './modules/focus-goals-ui.js', './modules/tips-cards.js',
+  './modules/plan-file.js', './modules/cabinet-plan.js',
   // v9.14 : voix des 7 Amis (Shimmer)
   './voix/dr/ami-nour-1.mp3', './voix/dr/ami-nour-2.mp3', './voix/dr/ami-fennou-1.mp3', './voix/dr/ami-fennou-2.mp3', './voix/dr/ami-fakroun-1.mp3', './voix/dr/ami-fakroun-2.mp3', './voix/dr/ami-hmama-1.mp3', './voix/dr/ami-hmama-2.mp3', './voix/dr/ami-jmimla-1.mp3', './voix/dr/ami-jmimla-2.mp3', './voix/dr/ami-mchicha-1.mp3', './voix/dr/ami-mchicha-2.mp3', './voix/dr/ami-bouma-1.mp3', './voix/dr/ami-bouma-2.mp3', './voix/fr/ami-nour-1.mp3', './voix/fr/ami-nour-2.mp3', './voix/fr/ami-fennou-1.mp3', './voix/fr/ami-fennou-2.mp3', './voix/fr/ami-fakroun-1.mp3', './voix/fr/ami-fakroun-2.mp3', './voix/fr/ami-hmama-1.mp3', './voix/fr/ami-hmama-2.mp3', './voix/fr/ami-jmimla-1.mp3', './voix/fr/ami-jmimla-2.mp3', './voix/fr/ami-mchicha-1.mp3', './voix/fr/ami-mchicha-2.mp3', './voix/fr/ami-bouma-1.mp3', './voix/fr/ami-bouma-2.mp3',
   './assets/manifest.json', './assets/mulberry/index.json', './assets/emoji/index.json', './assets/darija-lexicon.json',

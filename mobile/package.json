@@ -1,0 +1,26 @@
+{
+  "name": "kalimati-mobile",
+  "version": "10.94.0",
+  "private": true,
+  "description": "Coque iOS et Android de Kalimati (Capacitor). L'application web reste sans dépendance : ce dossier seul en a.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:www": "node scripts/build-www.mjs",
+    "sync": "node scripts/build-www.mjs && cap sync",
+    "test": "node ../tools/test-lot-v.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "9.0.0",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

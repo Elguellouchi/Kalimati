@@ -9,6 +9,7 @@
 import { APP_VERSION } from './version.js';
 import { h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { isNativeApp } from './native-bridge.js';
 
 let registration = null;
 let applying = false;
@@ -24,6 +25,12 @@ function activateWaiting() {
 
 export function startAppUpdateWatch() {
   if (!('serviceWorker' in navigator)) return;
+  // Lot V : l'application des stores embarque ses fichiers et se met à jour par le store.
+  // Un ancien cache hors ligne servirait des fichiers périmés : on n'en installe aucun.
+  if (isNativeApp()) {
+    navigator.serviceWorker.getRegistrations?.().then((regs) => regs.forEach((reg) => reg.unregister())).catch(() => {});
+    return;
+  }
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!applying) return;
     applying = false;

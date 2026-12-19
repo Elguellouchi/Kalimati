@@ -1,0 +1,42 @@
+// Fichier : modules/lot-x-i18n.js
+// Rôle : Lot X — choix de la variante de langue (fr, dr latine, dr arabe, ar) et remplacement des variables.
+// Version : v10.93 (Lot X, L X-17).
+// Dépendances : aucune (module pur).
+// API exportée : variantFor, formatVars, makeText.
+// État partagé : aucun.
+// Journal erreurs : aucune écriture ici ; le module appelant note une clé manquante si besoin.
+// Tests : tools/test-lot-x.mjs.
+// Règle : une traduction manquante affiche le français (jamais de vide).
+
+export function variantFor(lang, script = 'arabe') {
+  if (lang === 'dr-latin') return 'dr';
+  if (lang === 'dr-ar') return 'dr-ar';
+  if (lang === 'ar') return 'ar';
+  if (lang === 'dr') return script === 'latin' ? 'dr' : 'dr-ar';
+  return 'fr';
+}
+
+export function formatVars(text, vars = {}) {
+  if (typeof text !== 'string') return '';
+  if (!vars || typeof vars !== 'object') return text;
+  return text.replace(/\{(\w+)\}/g, (whole, key) => (vars[key] === undefined || vars[key] === null ? whole : String(vars[key])));
+}
+
+// Fabrique une fonction t(key, lang, script, vars) branchée sur une table à quatre langues.
+export function makeText(table, moduleName = 'modules/lot-x-i18n.js') {
+  return function t(key, lang = 'fr', script = 'arabe', vars = {}) {
+    const row = table[key];
+    if (!row) {
+      // Clé absente : on note seulement le nom de la clé, sans donnée personnelle.
+      if (typeof document !== 'undefined') {
+        void import('./error-log.js').then(({ LOG_TYPES, logDiagnostic }) => {
+          logDiagnostic(LOG_TYPES.JS_RUNTIME, `lot_x_i18n_missing:${String(key).slice(0, 60)}`, { module: moduleName, sev: 'warn' });
+        }).catch(() => undefined);
+      }
+      return key;
+    }
+    const variant = variantFor(lang, script);
+    const value = row[variant] ?? row.fr ?? key;
+    return formatVars(value, vars);
+  };
+}

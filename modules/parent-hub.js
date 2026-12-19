@@ -15,6 +15,8 @@ import { appIcon } from './ui-icons.js';
 import { firstName } from './aba.js';
 import { listChildren } from './child-profiles.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
+import { openCarnetScreen } from './carnet-ui.js';
+import { planImportBox } from './cabinet-plan.js';
 
 const CLOSED_KEY = 'parentHubClosed';
 
@@ -129,7 +131,17 @@ export function setupParentHub() {
     : null;
 
   const nodes = {
-    profil: [byId('wizard-btn'), byId('photos')],
+    profil: [
+      byId('wizard-btn'),
+      byId('photos'),
+      // Lot X : carnet du jour et réception d'un plan de période, hors ligne par défaut.
+      h('div', { class: 'hub-lotx' },
+        h('button', {
+          type: 'button', class: 'btn ghost hub-carnet-open', 'data-lotx': 'hub-carnet',
+          onclick: () => { void openCarnetScreen({}); },
+        }, 'Carnet du jour'),
+        planImportBox({})),
+    ],
     grille: [labelFor('cols'), byId('relayout'), byId('pause')],
     sauvegarde: [
       byId('backup-reminder'),
