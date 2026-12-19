@@ -30,7 +30,7 @@
   border-radius: 18px;
   background: var(--card, #fffdf8);
   color: var(--text, #20262b);
-  box-shadow: 0 12px 32px rgba(20, 30, 40, 0.22);
+  box-shadow: var(--modal-shadow, 0 2px 4px rgba(20, 30, 40, 0.12));
   text-align: start;
 }
 
@@ -63,9 +63,9 @@
 .carnet-screen .btn {
   min-height: 44px;
   border-radius: 14px;
-  border: 1px solid rgba(47, 111, 106, 0.25);
-  background: #f4f8f6;
-  color: #24322f;
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.25));
+  background: var(--surface-low, #f4f8f6);
+  color: var(--text, #24322f);
   padding: 8px 12px;
   font: inherit;
   text-align: start;
@@ -76,20 +76,20 @@
 .carnet-tag:hover,
 .carnet-mark:hover,
 .carnet-who-btn:hover {
-  background: #e6f0ec;
+  background: var(--soft, #e6f0ec);
 }
 
 .carnet-who-btn.active,
 .carnet-choice.active {
-  border-color: #2f6f6a;
-  background: #dcebe6;
+  border-color: var(--brand, #2f6f6a);
+  background: var(--soft, #dcebe6);
   font-weight: 700;
 }
 
 .carnet-choice--mark,
 .carnet-choices--marks .carnet-mark {
-  background: #f7f2e8;
-  border-color: rgba(170, 130, 60, 0.28);
+  background: var(--surface-mid, #f7f2e8);
+  border-color: var(--line, rgba(170, 130, 60, 0.28));
 }
 
 .carnet-chooser,
@@ -121,9 +121,9 @@
   box-sizing: border-box;
   padding: 8px 10px;
   border-radius: 12px;
-  border: 1px solid rgba(40, 60, 70, 0.22);
-  background: #fff;
-  color: #20262b;
+  border: 1px solid var(--line, rgba(40, 60, 70, 0.22));
+  background: var(--surface, #fff);
+  color: var(--text, #20262b);
   font: inherit;
 }
 
@@ -154,7 +154,7 @@
   gap: 6px;
   padding: 10px;
   border-radius: 14px;
-  background: #f7faf8;
+  background: var(--surface-low, #f7faf8);
 }
 
 .carnet-day h4 {
@@ -169,13 +169,13 @@
   gap: 8px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: #fff;
-  border: 1px solid rgba(47, 111, 106, 0.16);
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.16));
 }
 
 .carnet-entry--mark {
-  background: #fbf7ee;
-  border-color: rgba(170, 130, 60, 0.24);
+  background: var(--surface-mid, #fbf7ee);
+  border-color: var(--line, rgba(170, 130, 60, 0.24));
 }
 
 .carnet-entry-main {
@@ -189,7 +189,7 @@
 }
 
 .carnet-entry-who {
-  color: #52615c;
+  color: var(--muted, #52615c);
 }
 
 .carnet-entry-note {
@@ -206,7 +206,7 @@
 .carnet-empty {
   padding: 12px;
   border-radius: 12px;
-  background: #f7faf8;
+  background: var(--surface-low, #f7faf8);
 }
 
 /* Cotation détaillée (L X-05) */
@@ -246,7 +246,7 @@
   margin-block: 4px;
   padding: 6px 8px;
   border-radius: 12px;
-  background: #f4f8f6;
+  background: var(--surface-low, #f4f8f6);
 }
 
 /* Carte « Carnet du jour » dans le hub parent */

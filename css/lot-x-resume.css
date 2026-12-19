@@ -36,9 +36,9 @@
   box-sizing: border-box;
   padding: 16px 18px;
   border-radius: 16px;
-  background: #fff;
-  color: #1f2529;
-  border: 1px solid rgba(40, 60, 70, 0.14);
+  background: var(--surface, #fff);
+  color: var(--text, #1f2529);
+  border: 1px solid var(--line, rgba(40, 60, 70, 0.14));
   line-height: 1.35;
   text-align: start;
 }
@@ -51,7 +51,7 @@
 .brief-sheet-head {
   margin: 0 0 8px;
   font-size: 0.9rem;
-  color: #46555a;
+  color: var(--muted, #46555a);
 }
 
 .brief-minis {
@@ -64,8 +64,8 @@
 .brief-mini {
   padding: 8px;
   border-radius: 12px;
-  background: #f7faf8;
-  border: 1px solid rgba(47, 111, 106, 0.14);
+  background: var(--surface-low, #f7faf8);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.14));
 }
 
 .brief-mini-title {
@@ -89,7 +89,7 @@
 .brief-caption {
   margin: 4px 0 0;
   font-size: 0.74rem;
-  color: #4b5a5e;
+  color: var(--muted, #4b5a5e);
 }
 
 .brief-block {
@@ -122,9 +122,9 @@
 .brief-footer {
   margin: 10px 0 0;
   padding-block-start: 6px;
-  border-block-start: 1px solid rgba(40, 60, 70, 0.18);
+  border-block-start: 1px solid var(--line, rgba(40, 60, 70, 0.18));
   font-size: 0.78rem;
-  color: #46555a;
+  color: var(--muted, #46555a);
 }
 
 .cab-brief .brief-sheet {

@@ -4,8 +4,8 @@
   display: inline-block;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #e8f1ec;
-  color: #24564f;
+  background: var(--soft, #e8f1ec);
+  color: var(--text, #24564f);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -16,8 +16,8 @@
   padding: 10px 12px;
   margin-block-end: 10px;
   border-radius: 14px;
-  background: #f2f8f5;
-  border: 1px solid rgba(47, 111, 106, 0.2);
+  background: var(--surface-low, #f2f8f5);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.2));
 }
 
 .period-goals-box h4 {
@@ -34,7 +34,7 @@
   gap: 8px;
   padding: 6px 8px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .period-goal-row .btn,
@@ -56,8 +56,8 @@
   align-items: center;
   padding: 8px 10px;
   border-radius: 12px;
-  background: #fbf7ee;
-  border: 1px solid rgba(170, 130, 60, 0.25);
+  background: var(--surface-mid, #fbf7ee);
+  border: 1px solid var(--line, rgba(170, 130, 60, 0.25));
 }
 
 .period-panel,
@@ -95,10 +95,10 @@
   min-height: 44px;
   width: 100%;
   border-radius: 12px;
-  border: 1px solid rgba(40, 60, 70, 0.22);
+  border: 1px solid var(--line, rgba(40, 60, 70, 0.22));
   padding: 6px 8px;
-  background: #fff;
-  color: #20262b;
+  background: var(--surface, #fff);
+  color: var(--text, #20262b);
   font: inherit;
 }
 
@@ -107,8 +107,8 @@
   margin-block-start: 8px;
   padding: 10px;
   border-radius: 14px;
-  background: #f7faf8;
-  border: 1px solid rgba(47, 111, 106, 0.14);
+  background: var(--surface-low, #f7faf8);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.14));
 }
 
 .goal-help-weekly {
@@ -165,8 +165,8 @@
   gap: 6px;
   padding: 12px;
   border-radius: 14px;
-  background: #f7faf8;
-  border: 1px solid rgba(47, 111, 106, 0.16);
+  background: var(--surface-low, #f7faf8);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.16));
 }
 
 .tip-card-head {
@@ -193,14 +193,14 @@
 .tip-example {
   padding: 8px 10px;
   border-radius: 10px;
-  background: #fff;
-  border: 1px solid rgba(47, 111, 106, 0.12);
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.12));
   font-size: 0.88rem;
 }
 
 .tip-pin.active {
-  background: #dcebe6;
-  border-color: #2f6f6a;
+  background: var(--soft, #dcebe6);
+  border-color: var(--brand, #2f6f6a);
   font-weight: 700;
 }
 
@@ -269,8 +269,8 @@
   gap: 6px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: #f2f8f5;
-  border: 1px solid rgba(47, 111, 106, 0.2);
+  background: var(--surface-low, #f2f8f5);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.2));
 }
 
 .plan-preview h4 {

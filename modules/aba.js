@@ -267,8 +267,7 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     if (!show) { helpFix.replaceChildren(); return; }
     helpFix.replaceChildren(
       h('span', { class: 'note' }, 'Dernier essai avec aide : préciser'),
-      ...PROMPTS.map((p) => btn(p.label, () => fixHelpType(p.id), 'ghost tiny last-help-type')),
-      h('span', { class: 'note', role: 'status', 'aria-live': 'polite' }, correction.textContent || ''));
+      ...PROMPTS.map((p) => btn(p.label, () => fixHelpType(p.id), 'ghost tiny last-help-type')));
   };
   const fixHelpType = async (promptId) => {
     const today = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
