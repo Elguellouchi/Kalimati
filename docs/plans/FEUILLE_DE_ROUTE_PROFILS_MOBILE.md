@@ -59,10 +59,37 @@ Il manquait : un démarrage pour les professionnels, et un accueil qui change se
 
 ## 5. Les lots suivants
 
-1. **Lot W — essais sur vrais téléphones.** APK Android installé à la main, iPhone par TestFlight. Vérifier voix, micro, photos, sauvegarde, darija en arabe. Corriger ce qui bloque.
+1. **Lot W — essais sur vrais téléphones.** APK Android installé à la main, iPhone par TestFlight. Parcours automatiques avec Maestro. Vérifier voix, micro, photos, sauvegarde, darija en arabe. Corriger ce qui bloque.
 2. **Lot X — usage plus profond par profil.** Pédopsy : bilan trimestriel en un toucher depuis l'accueil. Ortho : plan de séance. École : modèle de journée de classe. Relecture des textes darija et arabe par un locuteur natif.
-3. **Lot Y — fiches des stores.** Page « Confidentialité » publiée sur kalimati.ma (obligatoire pour les deux stores). Textes FR et AR, captures d'écran, réponses « confidentialité » (Apple) et « sécurité des données » (Google).
-4. **Lot Z — signature et envoi.** Clés de signature gardées dans les secrets GitHub, envoi automatique vers TestFlight et vers les tests fermés de Google Play.
+3. **Lot Y — fiches des stores.** Textes notés avec aso-skills, captures avec GlotShot. Page « Confidentialité » publiée sur kalimati.ma (obligatoire pour les deux stores). Textes FR et AR, captures d'écran, réponses « confidentialité » (Apple) et « sécurité des données » (Google).
+4. **Lot Z — signature et envoi.** Avec fastlane : clés de signature gardées dans les secrets GitHub (collées par Aziz), envoi automatique vers TestFlight et vers les tests fermés de Google Play. Aziz seul touche « Envoyer pour examen ».
+5. **Après le lancement.** Suivi des classements et des mots-clés avec AsoBeast et aso-keyword-toolkit.
+
+## 5 bis. Outils pour les stores (choisis par Aziz le 19 décembre 2026)
+
+Décision : on garde Capacitor (pas d'Expo). Aucun de ces outils n'entre dans l'appli : ce sont des outils de travail.
+Rien n'est installé sur le PC d'Aziz sans son accord. Aucune clé de store n'est écrite dans le dépôt : elles iront dans les secrets GitHub, collées par Aziz.
+
+### Avant le dépôt
+
+| Outil | Licence | Ce qu'il fera pour Kalimati | Lot | Ce qu'il demande |
+|---|---|---|---|---|
+| fastlane (fastlane/fastlane) | MIT | Envoyer l'appli et les fiches aux deux stores depuis GitHub : `deliver` (App Store), `supply` (Google Play), `match` (certificats iOS). Les textes des fiches restent versionnés dans le dépôt. | Z | Ruby ; un Mac pour iOS (les machines Mac de GitHub suffisent) ; clé App Store Connect et compte de service Google Play d'Aziz |
+| Maestro (mobile-dev-inc/Maestro) | Apache-2.0 | Tester 3 parcours clés sur un faux téléphone avant chaque envoi : démarrage parent, démarrage orthophoniste, grille qui parle. Complète les 766 tests navigateur. | W | Émulateur Android et simulateur iPhone (iPhone réel pas encore pris en charge). La partie « Maestro Cloud » est payante : on ne s'en sert pas. |
+| aso-skills (appeeky/aso-skills) | MIT | Écrire et noter les textes des fiches (titre, sous-titre, mots-clés, Google Play), avec comptage exact des caractères. | Y | Utilisé sans compte Appeeky (les données en ligne demandent une clé payante). Relecture : jamais de mot médical. |
+| GlotShot (hooosberg/GlotShot) | à vérifier (page GitHub non lue, limite du service de lecture) | Captures d'écran en français, arabe et darija, cadres d'appareil, icônes. Tourne sur l'ordinateur, sans envoi en ligne. | Y | Vérifier la licence et l'affichage de l'arabe de droite à gauche avant usage. Logiciel à installer : sur accord d'Aziz. |
+
+### Après le lancement
+
+| Outil | Licence | Ce qu'il fera pour Kalimati | Ce qu'il demande |
+|---|---|---|---|
+| AsoBeast (AsoBeast/asobeast) | AGPL-3.0 | Suivre chaque jour le classement de Kalimati et de ses mots-clés, sur l'App Store et Google Play, avec avis et alertes. | Un serveur à héberger (Docker, environ 2,5 Go de mémoire) ou leur service en ligne payant (10 USD par mois). Licence AGPL : outil séparé, jamais mélangé au code de l'appli. |
+| aso-keyword-toolkit (ggapp1/aso-keyword-toolkit) | MIT | Chercher les mots-clés App Store dans 60 pays (Maroc, France, Belgique…). | App Store seulement (pas Google Play). Python 3.9 ou plus. Petit projet (10 étoiles) : à utiliser comme aide, pas comme référence. |
+
+### Écartés
+- asofast et Packpour : fastlane fait déjà leur travail.
+- app-store-screenshots et appscreen-studio : doublons de GlotShot.
+- Gingiris (playbook) : bon guide à lire, rien à installer.
 
 ## 6. Points à trancher avant les stores
 
