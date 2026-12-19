@@ -31,11 +31,11 @@ export const TIPS = [
   {
     id: 'attendre',
     icon: '⏳',
-    title: t('Attendre 5 secondes en silence', 'Tsenna 5 d9ay9 b skout', 'تسنى 5 دقايق بسكوت', 'انتظر 5 ثوانٍ بصمت'),
+    title: t('Attendre 5 secondes en silence', 'Tsenna 5 tawani b skat', 'تسنى 5 ثواني بسكات', 'انتظر 5 ثوانٍ بصمت'),
     points: {
       fr: ['Posez la question avec vos images.', 'Comptez 5 secondes sans rien dire.', 'Puis aidez seulement si besoin.'],
-      dr: ['Sowel b tsawer dyalek.', '7seb 5 d9ay9 bla kelma.', 'Men be3d 3awen ghir ila 7taj.'],
-      'dr-ar': ['سول بالتصاور ديالك.', 'حسب 5 دقايق بلا كلمة.', 'من بعد عاون غير الا حتاج.'],
+      dr: ['Sowel b tsawer dyalek.', '7seb 5 tawani bla ma thder.', 'Men be3d 3awen ghir ila 7taj.'],
+      'dr-ar': ['سول بالتصاور ديالك.', 'حسب 5 ثواني بلا ما تهضر.', 'من بعد عاون غير الا حتاج.'],
       ar: ['اطرح السؤال بصورك.', 'عدّ خمس ثوانٍ دون كلام.', 'ثم ساعد فقط إن احتاج.'],
     },
     example: t(
@@ -48,7 +48,7 @@ export const TIPS = [
   {
     id: 'feliciter',
     icon: '👏',
-    title: t('Féliciter tout de suite et précisément', 'Barrer f l-hin b kelma wad7a', 'برّر فالحين بكلمة واضحة', 'امدح فوراً وبوضوح'),
+    title: t('Féliciter tout de suite et précisément', 'Chejje3 f l-7in b kelma wad7a', 'شجّع فالحين بكلمة واضحة', 'امدح فوراً وبوضوح'),
     points: {
       fr: ['Dites tout de suite ce qui est réussi.', 'Montrez le mot ou l’image utilisée.', 'Une voix douce suffit, sans surplus.'],
       dr: ['9oul daba chno nje7.', 'Wri l-kelma wla tswira.', 'Sout hani kafi, bla zyada.'],
@@ -57,8 +57,8 @@ export const TIPS = [
     },
     example: t(
       'Quand il touche « Encore », dites : « Tu as demandé encore, bravo ! »',
-      'Melli i9iss « Encore », 9oul: « Tlebti encore, bravo! »',
-      'ملي يقيس « Encore »، قول: « طلبتي encore، bravo! »',
+      'Melli i9iss « Zid », 9oul : « Tlebti zid, mzyan ! »',
+      'ملي يقيس « زيد »، قول: « طلبتي زيد، مزيان! »',
       'عندما يلمس « المزيد »، قل: « طلبت المزيد، أحسنت! »',
     ),
   },
@@ -75,7 +75,7 @@ export const TIPS = [
     example: t(
       'Il touche « Eau » : dites « Je veux de l’eau ».',
       'Ki9iss « Lma », 9oul « Bghit lma ».',
-      'كيقيّس « الماء »، قول « بغيت الماء ».',
+      'كيقيس « الماء »، قول « بغيت الماء ».',
       'يلمس « الماء »: قل « أريد الماء ».',
     ),
   },
@@ -91,8 +91,8 @@ export const TIPS = [
     },
     example: t(
       'Avant de quitter le parc : montrez « Maison » et dites « On rentre ».',
-      '9bel ma tkhrou mn l-mchich: wri « Dar » w 9oul « Ghadi nrj3ou ».',
-      'قبل ما تخرجو من المشي: وري « الدار » و قول « غادي نرجعو ».',
+      '9bel ma tkhrou mn l-jarda: wri « Dar » w 9oul « Ghadi nrj3ou ».',
+      'قبل ما تخرجو من الجردة: وري « الدار » و قول « غادي نرجعو ».',
       'قبل مغادرة الحديقة: أظهر « البيت » وقل « نعود ».',
     ),
   },
@@ -102,14 +102,14 @@ export const TIPS = [
     title: t('Pendant un moment difficile', 'F wa9t sa3ib', 'فوقت صعيب', 'خلال لحظة صعبة'),
     points: {
       fr: ['Parlez moins et baissez la voix.', 'Proposez le coin calme.', 'Reprenez ensemble après un temps.'],
-      dr: ['Hder 9lil w n9ess sout.', '3red l-coin calm.', 'Rj3ou b jouj men be3d chwiya.'],
-      'dr-ar': ['هضر قليل و نقص الصوت.', 'عرض الكوان كالم.', 'رجعو بجوج من بعد شوية.'],
+      dr: ['Hder 9lil w n9ess sout.', '3red rokn l-hdou2.', 'Rj3ou b jouj men be3d chwiya.'],
+      'dr-ar': ['هضر قليل و نقص الصوت.', 'عرض ركن الهدوء.', 'رجعو بجوج من بعد شوية.'],
       ar: ['تكلم أقل واخفض صوتك.', 'اعرض الركن الهادئ.', 'ثم عودا معاً بعد قليل.'],
     },
     example: t(
       'Il crie : montrez le coin calme, restez près, puis reprenez doucement.',
-      'Ila srekh: wri l-coin calm, b9a 7dah, men be3d rj3ou b chwiya.',
-      'إلا صرخ: وري الكوان كالم، بقا حداه، من بعد رجعو بشوية.',
+      'Ila srekh: wri rokn l-hdou2, b9a 7dah, men be3d rj3ou b chwiya.',
+      'إلا صرخ: وري ركن الهدوء، بقا حداه، من بعد رجعو بشوية.',
       'إذا صرخ: أظهر الركن الهادئ، ابقَ قريباً، ثم عودا بهدوء.',
     ),
   },
@@ -119,14 +119,14 @@ export const TIPS = [
     title: t('Utiliser le même mot partout', 'Kheddem nafs l-kelma f koul blasa', 'خدم نفس الكلمة فكل بلاصة', 'استخدم الكلمة نفسها في كل مكان'),
     points: {
       fr: ['Choisissez le mot des cartes.', 'Dites-le à la maison, à l’école.', 'Le même mot aide à comprendre.'],
-      dr: ['Khtar l-kelma dyal l-karart.', '9oulha f dar w f l-mdrasa.', 'Nafs l-kelma kat3awen 3la l-fhem.'],
+      dr: ['Khtar l-kelma dyal l-kartat.', '9oulha f dar w f l-mdrasa.', 'Nafs l-kelma kat3awen 3la l-fhem.'],
       'dr-ar': ['ختار الكلمة ديال الكارطات.', 'قولها ف الدار و ف المدرسة.', 'نفس الكلمة كتعاون على الفهم.'],
       ar: ['اختر كلمة البطاقات.', 'قلها في البيت والمدرسة.', 'الكلمة نفسها تساعد على الفهم.'],
     },
     example: t(
       'Si la carte dit « Toilettes », dites « toilettes » partout.',
       'Ila l-karata katgoul « Toilettes », 9oul « toilettes » f koul blasa.',
-      'إلا الكارطة كتقول « Toilettes »، قول « toilettes » فكل بلاصة.',
+      'إلا الكارطة كتقول « بيت الما »، قول « بيت الما » فكل بلاصة.',
       'إذا قالت البطاقة « الحمام »، قل « الحمام » في كل مكان.',
     ),
   },

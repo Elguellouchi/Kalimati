@@ -24,7 +24,7 @@ export const CARNET_TEXT = {
   who_teacher: t('École / AVS', 'L-mdrasa / l-murafik', 'المدرسة / المرافق', 'المدرسة / المرافق'),
   who_doctor: t('Santé', 'S-s7a', 'الصحة', 'الصحة'),
   who_other: t('Autre', 'Akhor', 'آخر', 'آخر'),
-  tag_sommeil_bien: t('Bien dormi', 'R9a mzyan', 'رقا مزيان', 'نام جيداً'),
+  tag_sommeil_bien: t('Bien dormi', 'N3es mzyan', 'نعس مزيان', 'نام جيداً'),
   tag_sommeil_dur: t('Nuit difficile', 'Lila s3iba', 'ليلة صعيبة', 'ليلة صعبة'),
   tag_moment_difficile: t('Moment difficile', 'Lahda s3iba', 'لحظة صعيبة', 'لحظة صعبة'),
   tag_nouveau_mot: t('Nouveau mot', 'Kelma jdida', 'كلمة جديدة', 'كلمة جديدة'),

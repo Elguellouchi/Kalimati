@@ -494,6 +494,25 @@ for (const tip of tips.TIPS) {
   assert.equal(/[؀-ۿ]/.test(tip.example.dr), false, `tip ${tip.id} : exemple darija latine`);
   for (const point of tip.points.dr) assert.equal(/[؀-ۿ]/.test(point), false, `tip ${tip.id} : point darija latine`);
 }
+// Aucune lettre latine dans les textes darija arabe et arabe, sauf jetons autorisés.
+const allowedLatin = /\{[^}]*\}|\b(?:ABC|CSV|PDF|A4|KALI)\b/g;
+const assertNoLatin = (label, value) => {
+  assert.equal(typeof value, 'string', `${label} : texte attendu`);
+  assert.equal(/[A-Za-z]/.test(value.replace(allowedLatin, '')), false, `${label} : lettre latine interdite (${value})`);
+};
+for (const tip of tips.TIPS) {
+  for (const variant of ['dr-ar', 'ar']) {
+    assertNoLatin(`tip ${tip.id}.title.${variant}`, tip.title[variant]);
+    assertNoLatin(`tip ${tip.id}.example.${variant}`, tip.example[variant]);
+    tip.points[variant].forEach((point, i) => assertNoLatin(`tip ${tip.id}.points.${variant}[${i}]`, point));
+  }
+}
+for (const [name, table] of Object.entries(tables)) {
+  for (const [key, row] of Object.entries(table)) {
+    assertNoLatin(`${name}.${key}.dr-ar`, row['dr-ar']);
+    assertNoLatin(`${name}.${key}.ar`, row.ar);
+  }
+}
 assert.equal(i18nBase.variantFor('dr', 'latin'), 'dr');
 assert.equal(i18nBase.variantFor('dr', 'arabe'), 'dr-ar');
 assert.equal(i18nBase.variantFor('ar'), 'ar');
