@@ -158,7 +158,7 @@ export function createHomeViews(app, deps) {
         // Lot design B : visible seulement une fois le mode parent ouvert (une seule porte pour l'enfant).
         state.parent ? h('button', { type: 'button', class: 'home-adult home-therapist', onclick: () => openSpace('cabinet') },
           h('span', { class: 'adult-door-lock', 'aria-hidden': 'true' }, appIcon('stethoscope', 17)),
-          h('span', {}, 'Espace thérapeute · cabinet multi-patients')) : null,
+          h('span', {}, 'Espace thérapeute · cabinet de plusieurs enfants')) : null,
         // Lot U : en mode adulte, le profil de l'appareil se lit et se change ici.
         app.profileLine?.() || null),
       // P01 : en mode parent, la même ligne dit aussi l’essai et le nombre d’enfants.

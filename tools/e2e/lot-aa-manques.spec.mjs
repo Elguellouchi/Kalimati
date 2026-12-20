@@ -173,6 +173,11 @@ test('L AA-e2e a — mode enfant : aucun élément du Lot AA sur l’accueil', a
   await expect(page.locator('[data-lotaa]:visible')).toHaveCount(0);
   await expect(page.locator('.brief-mini-chart')).toHaveCount(0);
   await expect(page.locator('.cab-plan-panel')).toHaveCount(0);
+  // Accueil adulte : le mot retiré n’apparaît nulle part, le bouton du cabinet est en mots simples.
+  await gotoHomeAdult(page);
+  await expect(page.locator('.home-therapist')).toContainText('Espace thérapeute · cabinet de plusieurs enfants');
+  const adultHome = await page.locator('.screen.home').innerText();
+  expect(adultHome).not.toMatch(new RegExp(`\\b${WORD_TO_REMOVE}s?\\b`, 'i'));
 });
 
 test('L AA-e2e b — cabinet : import avec dossiers existants, AVS, bilan collectif, aucun mot à retirer', async ({ page }) => {

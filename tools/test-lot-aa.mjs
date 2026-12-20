@@ -146,6 +146,10 @@ assert.equal(proBackend.includes('un de vos patients'), false, 'pro-backend : me
 assert.equal(proBackend.includes('label: `Patient ${'), false, 'pro-backend : libellé automatique sans « Patient »');
 assert.ok(proBackend.includes('label: `Enfant ${localByCode.size + 1}`'), 'pro-backend : libellé automatique « Enfant »');
 assert.ok(proBackend.includes('PLACEHOLDER_LABEL_RE = /^(?:Patient|Enfant)') && proBackend.includes('+$/;'), 'pro-backend : anciens et nouveaux libellés reconnus');
+const viewsHome = raw('modules/views-home.js');
+const viewsHomeCode = viewsHome.split('\n').filter((line) => !line.trimStart().startsWith('//')).join('\n');
+assert.equal(/patient/i.test(viewsHomeCode), false, 'views-home : plus aucun texte ni code avec le mot retiré');
+assert.ok(viewsHome.includes("'Espace thérapeute · cabinet de plusieurs enfants'"), 'views-home : bouton du cabinet en mots simples');
 ok('L AA-12 — le mot « patient » n’est plus affiché dans le cabinet ni dans les droits du dossier');
 
 // 5. Rôle psychologue : liste fermée côté client, jamais admin.
@@ -235,6 +239,11 @@ for (const key of newKeys) {
 }
 assert.equal(briefI18n.includes('patientImport'), false, 'clé renommée sans le mot interdit');
 assert.equal(/بّا/.test(briefI18n), false, 'darija arabe : jamais « بّا »');
+assert.ok(briefI18n.includes("'Dakhkhel wer9a dyal Kalimati'"), 'darija latine : « Dakhkhel » aligné sur « دخّل »');
+assert.ok(briefI18n.includes("'L-khitta tsajjlat f {day}.'") && briefI18n.includes('الخطة تسجّلات ف {day}.'), 'darija : plan gardé avec le jour, même sens dans les deux écritures');
+assert.ok(briefI18n.includes("'Sajjel had l-khitta'") && briefI18n.includes('سجّل هاد الخطة'), 'darija : garder le plan, même sens dans les deux écritures');
+assert.ok(briefI18n.includes("'L-khitta tsajjlat f had t-tilifoun.'") && briefI18n.includes('الخطة تسجّلات فهاد التيليفون.'), 'darija : plan gardé sur ce téléphone, même sens dans les deux écritures');
+assert.equal(/tkhebbat|Khebbi had/i.test(briefI18n), false, 'darija : plus de « cacher » pour garder un plan');
 ok('L AA-13 — dix nouveaux textes fr / darija latine / darija arabe / arabe complets, sans mot interdit');
 
 // 9. Graphiques du résumé : xmlns sur le SVG, barres réelles, repères datés.

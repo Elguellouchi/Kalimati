@@ -29,7 +29,7 @@
 
 ## Exigences non faites et pourquoi
 - Aucune exigence du Lot AA n’est laissée de côté.
-- Le SQL du Lot AA est volontairement écrit mais non exécuté : aucune requête n’a été faite sur Supabase pendant le lot. Sans ce SQL, le formulaire accepte « Psychologue », mais le serveur refuse encore ce rôle à l’inscription ; en attendant, le rôle « Orthophoniste » avec spécialité « Psychologue » reste la solution de repli.
+- Le SQL du Lot AA est volontairement écrit mais non exécuté : aucune requête n’a été faite sur Supabase pendant le lot. Sans ce SQL, l’inscription d’un psychologue marche quand même : le serveur range le compte en « orthophoniste », avec « Psychologue » en spécialité (envoyée par l’appli). Après le SQL, le rôle « psychologue » est gardé tel quel.
 - Les nouveaux textes darija et arabe doivent être relus par un locuteur natif avant publication (liste plus bas).
 - Les vérifications ont été faites dans des navigateurs simulés (Playwright), pas sur un vrai téléphone.
 
@@ -80,6 +80,18 @@ Vraie fin de `e2e.log` :
 E2E_EXIT=0
 ```
 
+### Vérification AA-bis (20 décembre 2026)
+
+- Bouton de l’accueil adulte corrigé : « Espace thérapeute · cabinet de plusieurs enfants » (plus aucun texte affiché avec le mot « patient » sur l’accueil adulte).
+- Darija alignée : `Dakhkhel` / `sajjel` / `tsajjlat` dans les deux écritures pour `hubImport`, `planFromDraft`, `planSave`, `planSaved`.
+- Phrase du compte rendu sur le SQL corrigée : sans le SQL, l’inscription d’un psychologue marche quand même (rôle rangé en « orthophoniste », spécialité « Psychologue »).
+- `npm test > test.log 2>&1` : vert, code de sortie 0 ; `✅ Lot AA : 11 paquets de contrôles réussis.`
+- E2E ciblé `lot-aa-manques.spec.mjs` + `lot-x-outils-pro.spec.mjs` sur les 4 profils : **84 tests, 81 réussis, 3 ignorés, 0 échec**, code de sortie 0 (14,4 min). Vraie fin :
+  ```
+  3 skipped
+  81 passed (14.4m)
+  ```
+
 ### Fichiers de tests modifiés — pour transparence
 
 - `tools/test-pro-backend.mjs` : le message 409 attendu devient « Ce code dossier est déjà utilisé dans un de vos dossiers. » (même contrôle, mot « patient » retiré) et un contrôle vérifie qu’« Enfant 1 » est bien reconnu comme libellé automatique. L’ancien contrôle « Patient 1 » est conservé pour la compatibilité des dossiers déjà enregistrés.
@@ -115,16 +127,16 @@ Colonnes : français (référence), darija en lettres latines (`dr`), darija en 
 
 | Clé | Français | Darija latine | Darija arabe | Arabe |
 |---|---|---|---|---|
-| `hubImport` | Importer une fiche Kalimati | Dkhel wer9a dyal Kalimati | دخّل ورقة ديال كاليماتي | استيراد ورقة كاليماتي |
+| `hubImport` | Importer une fiche Kalimati | Dakhkhel wer9a dyal Kalimati | دخّل ورقة ديال كاليماتي | استيراد ورقة كاليماتي |
 | `hubAvs` | 🤝 Accompagnement AVS | 🤝 L-mrafa9a f l-mdrasa | 🤝 المرافقة فالمدرسة | 🤝 المرافقة المدرسية |
 | `hubBilan` | 🖨️ Bilan collectif du cabinet | 🖨️ L-7ssila dyal l-3iyada kamla | 🖨️ الحصيلة ديال العيادة كاملة | 🖨️ الحصيلة الجماعية للعيادة |
 | `ficheImport` | 📥 Nouvelle fiche reçue | 📥 Wer9a jdida wsslat | 📥 ورقة جديدة وصلات | 📥 وصلت ورقة جديدة |
 | `planPrepare` | 📤 Préparer le plan pour la famille | 📤 Wajjed l-khitta l l-3aila | 📤 وجّد الخطة للعائلة | 📤 أعدّ الخطة للعائلة |
 | `planFromFiche` | Choix repris de la dernière fiche reçue. Vous pouvez les changer. | L-ikhtiyarat jaw mn akhir wer9a wsslat. T9der tbeddelhom. | الاختيارات جاو من آخر ورقة وصلات. تقدر تبدلهم. | الاختيارات مأخوذة من آخر ورقة وصلت. يمكنك تغييرها. |
-| `planFromDraft` | Plan gardé le {day}. | L-khitta tkhebbat f {day}. | الخطة محفوظة ف {day}. | حُفظت الخطة في {day}. |
+| `planFromDraft` | Plan gardé le {day}. | L-khitta tsajjlat f {day}. | الخطة تسجّلات ف {day}. | حُفظت الخطة في {day}. |
 | `planAllGoals` | Voir tous les objectifs | Chouf ga3 l-ahdaf | شوف كاع الأهداف | عرض كل الأهداف |
-| `planSave` | Garder ce plan | Khebbi had l-khitta | خبّي هاد الخطة | احفظ هذه الخطة |
-| `planSaved` | Plan gardé sur ce téléphone. | L-khitta tkhebbat f had t-tilifoun. | الخطة محفوظة فهاد التيليفون. | حُفظت الخطة في هذا الهاتف. |
+| `planSave` | Garder ce plan | Sajjel had l-khitta | سجّل هاد الخطة | احفظ هذه الخطة |
+| `planSaved` | Plan gardé sur ce téléphone. | L-khitta tsajjlat f had t-tilifoun. | الخطة تسجّلات فهاد التيليفون. | حُفظت الخطة في هذا الهاتف. |
 
 #### Porte Ateliers guidés — `modules/clinic-i18n*.js` (1 clé)
 
