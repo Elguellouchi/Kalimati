@@ -1,7 +1,7 @@
 // Kalimati v10.27 (darija en lettres arabes par défaut ; arabe standard sur les écrans enfant ; thèmes cahier d’école, simple, noir et blanc).
 import { markStartupStart, recordFirstRender } from './modules/startup-timing.js'; // Lot 1, L1-04 : chronomètre de démarrage, le plus tôt possible
 import './modules/util.js'; // en premier : garde-fou contre les textes « null »
-import './modules/storage.js';
+import './modules/storage.js'; import { startInstallCount } from './modules/install-count.js'; // Lot T (v10.90) : compteur anonyme d'installations
 import { GRAMMAR, visualKeyOf, TOILET_CARD_ID, cardAudio, foldLegacyAudio } from './data.js';
 import * as db from './db.js';
 import { sayCard, sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, speak, unlockAudio, loadDefaultVoices, defaultVoiceUrl, setCloudSpeechAllowed, SPEECH_SETTING_KEY, lastAmazighPlay } from './speech.js';
@@ -676,7 +676,7 @@ async function init() {
   startAppUpdateWatch();
 }
 
-init().then(() => { document.documentElement.dataset.kalimatiStarted = '1'; document.getElementById('boot-help')?.remove(); }).catch((error) => {
+init().then(() => { startInstallCount(); document.documentElement.dataset.kalimatiStarted = '1'; document.getElementById('boot-help')?.remove(); }).catch((error) => {
   document.documentElement.dataset.kalimatiStarted = '1'; // le message d'erreur ci-dessous remplace le filet de démarrage
   document.documentElement.classList.remove('theme-pending');
   document.getElementById('boot-help')?.remove();

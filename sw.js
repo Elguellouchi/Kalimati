@@ -18,6 +18,8 @@ const FILES = [
   // Lot R (v10.88) : moteur d'essais fondé sur les études, séances, graphiques et consignes traduites.
   './modules/trial-engine.js', './modules/choice-trial.js', './modules/session-plan.js', './modules/goal-charts.js', './modules/goal-report.js', './modules/ex-i18n.js', './modules/lot-r-exercices.js',
   './modules/levels.js', './modules/catalog.js', './modules/content-plus.js', './modules/online-bank.js', './modules/ex-online.js', './modules/ex-next.js', './modules/ex-schedule.js', './modules/aac-plus.js', './modules/stories.js', './modules/calm.js', './modules/languages.js', './modules/locales.js', './modules/locales-data.js', './modules/amazigh-lexicon.js', './modules/amazigh-lexicon-data.js', './modules/voice-packs.js', './modules/error-log.js', './modules/db-fallback.js', './modules/storage-persist.js', './modules/app-boot.js', './modules/net-fetch.js',
+  // Lot T (v10.90) : compteur anonyme d'installations (un seul ping différé, aucune donnée personnelle)
+  './modules/install-count.js', './modules/install-count-texts.js',
   './modules/ex-coop.js', './modules/ex-visual.js', './modules/ex-receptive.js', './modules/ex-imitation.js',
   './modules/ex-verbal.js', './modules/ex-social.js', './modules/ex-academic.js', './modules/ex-writing.js',
   './modules/ex-autonomy.js', './modules/ex-hygiene.js', './modules/ex-abc.js', './modules/ex-ortho.js', './modules/ortho-report.js', './modules/atec.js', './modules/admin-beta.js', './modules/admin-files.js', './modules/core-vocabulary-plan.js',

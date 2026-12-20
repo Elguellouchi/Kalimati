@@ -83,7 +83,7 @@ export function eraseOutcomeMessage(report) {
     return 'Relais coupé sur ce téléphone. Un réglage n’a pas pu être oublié : réessayez dans un instant.';
   }
   if (report.server === 'deleted') {
-    return 'Relais effacé du serveur et de ce téléphone. Socle clinique actif : rien ne peut sortir.';
+    return 'Relais effacé du serveur et de ce téléphone. Socle clinique actif : seul le compteur anonyme d’installations peut encore partir.';
   }
   if (report.server === 'empty') {
     return 'Aucune copie n’était sur le serveur. Relais oublié de ce téléphone. Socle clinique actif.';
@@ -92,9 +92,9 @@ export function eraseOutcomeMessage(report) {
     return RELAY_OFFLINE_REMINDER;
   }
   if (report.server === 'none') {
-    return 'Aucun relais n’était gardé sur ce téléphone. Rien n’est sorti.';
+    return 'Aucun relais n’était gardé sur ce téléphone. Rien n’a été envoyé pour le relais.';
   }
-  return 'Relais effacé de ce téléphone. Socle clinique actif : rien ne peut sortir.';
+  return 'Relais effacé de ce téléphone. Socle clinique actif : seul le compteur anonyme d’installations peut encore partir.';
 }
 
 // Vrai si une configuration de relais est encore gardée dans le téléphone.

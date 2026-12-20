@@ -92,6 +92,11 @@ E2E_EXIT=0
   81 passed (14.4m)
   ```
 
+### Mise à jour après le Lot T (20 décembre 2026)
+- La branche `lot-aa-manques-guides` a été mise à jour avec `git merge origin/essai` après la fusion du Lot T dans `essai`. Les 20 conflits portaient seulement sur la version, les listes de tests ou le précache ; tout le contenu du Lot T (`modules/install-count.js`, `modules/install-count-texts.js`, leur CSS/modules, leurs tests et leur migration) a été gardé en même temps que le contenu du Lot AA.
+- Version conservée : **v10.95** (`kalimati-v10-95`, `kalimati-essai-v10-95`, `10.95` / `1095` dans les fichiers mobiles ; les commentaires d’historique « v10.94 (Lot T) » restent inchangés).
+- Tests après la mise à jour : `npm test` vert, code de sortie 0 (`✅ Lot AA : 11 paquets de contrôles réussis.` puis `Rouges non autorisés : 0`) ; suite E2E complète sur les 4 profils : **1004 tests listés, 926 réussis, 78 ignorés, 0 échec**, code de sortie 0 (`926 passed (1.5h)`).
+
 ### Fichiers de tests modifiés — pour transparence
 
 - `tools/test-pro-backend.mjs` : le message 409 attendu devient « Ce code dossier est déjà utilisé dans un de vos dossiers. » (même contrôle, mot « patient » retiré) et un contrôle vérifie qu’« Enfant 1 » est bien reconnu comme libellé automatique. L’ancien contrôle « Patient 1 » est conservé pour la compatibilité des dossiers déjà enregistrés.

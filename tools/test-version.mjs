@@ -40,6 +40,9 @@ for (const file of ['trial-engine', 'choice-trial', 'session-plan', 'goal-charts
 }
 assert.match(sw, /\.\/modules\/obf\.js/, 'modules/obf.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/obf-ui\.js/, 'modules/obf-ui.js absent de la liste précachée de sw.js');
+// Lot T (v10.90) : le compteur anonyme d'installations et ses textes sont précachés.
+assert.match(sw, /\.\/modules\/install-count\.js/, 'modules/install-count.js absent de la liste précachée de sw.js');
+assert.match(sw, /\.\/modules\/install-count-texts\.js/, 'modules/install-count-texts.js absent de la liste précachée de sw.js');
 // Lot 14 (L14-08) : les quatre nouveaux modules servis au navigateur sont mis en cache hors ligne.
 assert.match(sw, /\.\/modules\/onboarding\.js/, 'modules/onboarding.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/share-link\.js/, 'modules/share-link.js absent de la liste précachée de sw.js');

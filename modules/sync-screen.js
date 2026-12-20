@@ -53,7 +53,7 @@ function lastSendCard(lastSync) {
   if (!lastSync?.lastSyncAt) {
     return h('section', { class: 'pro-card' },
       h('h3', { class: 'sync-card-title' }, 'Dernier envoi'),
-      h('p', { class: 'pro-note' }, 'Aucun envoi pour le moment. Kalimati n’envoie que lorsque vous touchez « Synchroniser maintenant ».'));
+      h('p', { class: 'pro-note' }, 'Aucun envoi synchronisé pour le moment. À part le compteur anonyme d’installations, Kalimati n’envoie que lorsque vous touchez « Synchroniser maintenant ».'));
   }
   const when = `${formatDate(lastSync.lastSyncAt, 'fr')} à ${formatTime(lastSync.lastSyncAt, 'fr')}`;
   const merged = mergedCount(lastSync);
