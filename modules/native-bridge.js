@@ -9,7 +9,7 @@
 // Version : v10.91 (Lot V).
 // Dépendances : error-log.js (journal sans donnée personnelle).
 // API exportée : isNativeApp, nativePlatform, nativeTtsAvailable, nativeSpeak, nativeStopSpeaking,
-//   nativeSaveFile, installNativeBridge.
+//   nativeTapFeedback (Lot AB), nativeSaveFile, installNativeBridge.
 // État partagé : aucun. Le pont n'utilise que window.Capacitor, injecté par la coque native :
 //   aucune bibliothèque chargée dans la page, aucune requête réseau.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -66,6 +66,22 @@ export async function nativeSpeak(text, { lang = 'fr', tts = '', rate = 1 } = {}
 export function nativeStopSpeaking() {
   if (!nativeTtsAvailable()) return;
   call('TextToSpeech', 'stop').catch(() => {});
+}
+
+// ---------- Lot AB (v10.96) : petit retour au toucher d'une carte ----------
+// Une vibration très légère (« Light ») quand l'enfant touche une carte, dans l'appli des stores
+// seulement. Rien si « mouvement réduit » est choisi (réglage Kalimati ou réglage du téléphone).
+function motionReduced() {
+  try {
+    if (globalThis.document?.documentElement?.classList?.contains('motion-reduced')) return true;
+    return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  } catch { return false; }
+}
+
+export function nativeTapFeedback() {
+  if (!hasPlugin('Haptics') || motionReduced()) return false;
+  call('Haptics', 'impact', { style: 'LIGHT' }).catch((error) => warn('native_haptics_failed', error));
+  return true;
 }
 
 // ---------- Fichiers : sauvegarde, exports ----------

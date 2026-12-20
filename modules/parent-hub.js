@@ -4,7 +4,7 @@
 // Lot I (I6, écran P02) : en-tête « Réglages parent · Sami · 1 enfant sur ce téléphone », six lignes
 // avec icône SVG locale, et un bandeau bas qui rappelle qu'aucune donnée ne part du téléphone.
 // Dépendances : modules/util.js (h, svgNode), modules/ui-icons.js (appIcon, uiIcon),
-// modules/aba.js (firstName), modules/child-profiles.js (listChildren), modules/error-log.js.
+// modules/aba.js (firstName), modules/child-profiles.js (listChildren), modules/error-log.js, modules/store-app.js (Lot AB).
 // API exportée : setupParentHub, HUB_SECTIONS.
 // État partagé : aucun (les sections fermées sont gardées dans localStorage, préfixées « essai- »).
 // Journal erreurs : oui, sans donnée personnelle.
@@ -12,6 +12,7 @@
 
 import { h, svgNode } from './util.js';
 import { appIcon } from './ui-icons.js';
+import { STORE_PRIVACY_URL, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96) : lien confidentialité
 import { firstName } from './aba.js';
 import { listChildren } from './child-profiles.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
@@ -50,6 +51,15 @@ export const HUB_SECTIONS = [
   { id: 'apparence', icon: 'palette', title: 'Apparence et lecture', note: 'Langue, chiffres, thème' },
   { id: 'aide', icon: 'life-buoy', title: 'Aide et confidentialité', note: 'Tout reste sur ce téléphone' },
 ];
+
+// Lot AB (v10.96) : la page « Politique de confidentialité » doit être joignable depuis l'appli
+// (exigence App Store et Google Play). Un simple lien : rien ne part tant que l'adulte ne le touche pas.
+function privacyLink() {
+  const texts = storeTextsForPage();
+  return h('p', { class: 'hub-help hub-privacy-link' },
+    h('a', { href: STORE_PRIVACY_URL, target: '_blank', rel: 'noopener noreferrer', id: 'privacy-policy-link' }, texts.privacy),
+    ' · ', texts.privacyNote);
+}
 
 const byId = (id) => document.getElementById(id);
 const labelFor = (id) => byId(id)?.closest('label') || byId(id);
@@ -171,6 +181,7 @@ export function setupParentHub() {
     aide: [
       trailingHint,
       h('p', { class: 'hub-help' }, 'Aucune donnée ne part sans vous. Sauvegardez régulièrement : photos et voix vivent seulement dans ce téléphone.'),
+      privacyLink(),
     ],
   };
 

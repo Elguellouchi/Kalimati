@@ -6,7 +6,7 @@
 // du serveur quand le Mode équipe est actif et qu'Internet répond. Sans Internet, rien ne sort.
 // Le compteur d'installations n'envoie rien depuis cet écran : la case à cocher écrit seulement
 // le refus (install-count.js fait le reste, une seule fois).
-// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, cloud-cohort.js, relay-erase.js, error-log.js, languages.js, install-count.js, install-count-texts.js.
+// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, cloud-cohort.js, relay-erase.js, error-log.js, languages.js, install-count.js, install-count-texts.js, store-app.js (Lot AB).
 // API exportée : networkScreen(nav).
 // État partagé : aucun (le mode réseau vit dans network-policy.js ; l'armement de l'effacement est local à l'écran).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME si le changement de mode, l'effacement ou l'interrupteur du compteur échoue.
@@ -23,6 +23,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { installCountTexts } from './install-count-texts.js';
 import { readInstallCountState, setInstallCountRefused } from './install-count.js';
 import { getDarijaScript, isDarijaScript, htmlDirFor, htmlLangFor } from './languages.js';
+import { isStoreApp, storeAppTexts } from './store-app.js'; // Lot AB (v10.96)
 
 // Si le journal échoue lui-même (stockage saturé), on compte l'échec sans boucler.
 let journalFailures = 0;
@@ -126,7 +127,18 @@ export function networkScreen(nav) {
   // Carte « Compteur d'installations » : un seul interrupteur, un texte vrai, aucun rouge ni alerte.
   // La case n'envoie rien elle-même : elle enregistre seulement le refus (ou l'accord) dans
   // install-count.js, puis l'écran se redessine avec le statut réel. Désactivée dans /essai/.
+  // Lot AB (v10.96) : textes de l'application des stores, posés à chaque dessin de l'écran.
+  let storeTexts = storeAppTexts('fr');
+  let storeDir = 'ltr';
+  let storeLang = 'fr';
+
   function installCountCard(installState, texts, dir, langAttr, trial) {
+    // Lot AB : dans l'appli des stores, aucun compteur ne part ; on le dit sans case à cocher.
+    if (isStoreApp()) {
+      return h('section', { class: 'pro-card net-install-count net-store-app', dir, lang: langAttr },
+        h('h3', { class: 'net-card-title' }, texts.title),
+        h('p', { class: 'pro-note' }, storeTexts.counter));
+    }
     const checked = !trial && !installState?.refused;
     const toggle = h('input', {
       type: 'checkbox', class: 'install-count-toggle',
@@ -151,6 +163,11 @@ export function networkScreen(nav) {
   }
 
   function teamCard(team) {
+    // Lot AB : dans l'appli des stores, le Mode équipe reste sur la version web (pas d'interrupteur).
+    if (isStoreApp()) {
+      return h('section', { class: 'pro-card net-store-app', dir: storeDir, lang: storeLang },
+        h('p', { class: 'pro-note net-store-note' }, storeTexts.team));
+    }
     const toggle = h('input', { type: 'checkbox', class: 'pro-switch', checked: team ? 'checked' : null });
     toggle.onchange = () => switchMode(toggle.checked, toggle.checked
       ? 'Mode équipe activé. Les fonctions réseau restent éteintes une par une.'
@@ -262,6 +279,9 @@ export function networkScreen(nav) {
     const texts = installCountTexts(lang || 'fr', script);
     const dir = htmlDirFor(lang || 'fr', script);
     const langAttr = htmlLangFor(lang || 'fr', script);
+    storeTexts = storeAppTexts(lang || 'fr', script);
+    storeDir = dir;
+    storeLang = langAttr;
     subtitle.textContent = team ? 'Mode équipe · réversible' : 'Socle clinique · une seule exception';
 
     const roomNote = h('p', { class: 'pro-note net-sub' },
@@ -295,7 +315,7 @@ export function networkScreen(nav) {
         h('span', {}, 'Version d’essai : la synchro et l’étude clinique restent indisponibles. Le choix du Mode équipe, lui, se règle normalement.')) : null,
       team
         ? h('button', { type: 'button', class: 'pro-btn pro-btn--primary net-cut', onclick: () => switchMode(false, 'Retour au Socle clinique effectué.') }, appIcon('wifi-off', 18), 'Revenir au Socle clinique')
-        : h('p', { class: 'pro-note net-status' }, 'Seul le compteur anonyme peut sortir du téléphone, et rien d’autre.'),
+        : (isStoreApp() ? null : h('p', { class: 'pro-note net-status' }, 'Seul le compteur anonyme peut sortir du téléphone, et rien d’autre.')),
       status);
     body.removeAttribute('aria-busy');
   }
