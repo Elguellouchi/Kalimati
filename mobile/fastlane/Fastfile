@@ -1,0 +1,58 @@
+# Lot AC — construire l'app iPhone signée et l'envoyer à TestFlight.
+#
+# Tourne seulement sur la machine Apple de GitHub (workflow ios-testflight.yml).
+# La signature est faite par Xcode lui-même (« signature automatique ») avec la clé
+# App Store Connect d'Aziz. Aucun certificat n'est rangé dans le dépôt.
+#
+# Variables attendues (posées par le workflow à partir des secrets GitHub d'Aziz) :
+#   ASC_KEY_ID, ASC_ISSUER_ID   identifiants de la clé App Store Connect
+#   ASC_KEY_P8                   contenu du fichier .p8, encodé en base64
+#   ASC_KEY_PATH                 chemin du fichier .p8 décodé (dossier temporaire de la machine)
+#   KALIMATI_BUILD_NUMBER        numéro de build unique pour TestFlight (ex. 1096.4)
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Construit Kalimati pour l'App Store et l'envoie à TestFlight (pas de soumission à l'examen)"
+  lane :testflight_kalimati do
+    %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 ASC_KEY_PATH KALIMATI_BUILD_NUMBER].each do |name|
+      UI.user_error!("Variable manquante : #{name}") if ENV[name].to_s.strip.empty?
+    end
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_content: ENV["ASC_KEY_P8"],
+      is_key_content_base64: true,
+      in_house: false
+    )
+
+    auth = [
+      "-allowProvisioningUpdates",
+      "-authenticationKeyPath #{ENV['ASC_KEY_PATH']}",
+      "-authenticationKeyID #{ENV['ASC_KEY_ID']}",
+      "-authenticationKeyIssuerID #{ENV['ASC_ISSUER_ID']}"
+    ].join(" ")
+
+    build_app(
+      project: "ios/App/App.xcodeproj",
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build",
+      output_name: "Kalimati.ipa",
+      clean: true,
+      xcargs: "#{auth} DEVELOPMENT_TEAM=U4W58XWXKA CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=#{ENV['KALIMATI_BUILD_NUMBER']}",
+      export_xcargs: auth,
+      export_options: { signingStyle: "automatic", teamID: "U4W58XWXKA", uploadSymbols: true }
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: "build/Kalimati.ipa",
+      skip_submission: true,
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+  end
+end
