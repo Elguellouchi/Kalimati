@@ -556,10 +556,10 @@ const indexHtml = read('index.html');
 for (const css of ['css/lot-x-carnet.css', 'css/lot-x-resume.css', 'css/lot-x-periode.css']) {
   assert.ok(indexHtml.includes(css), `${css} chargé dans index.html`);
 }
-assert.ok(indexHtml.includes('v10.93'));
+assert.ok(indexHtml.includes('v10.94'));
 const version = await load('modules/version.js');
-assert.equal(version.APP_VERSION, 'v10.93');
-assert.match(read('sw.js'), /CACHE_VERSION = 'v10-93'/);
+assert.equal(version.APP_VERSION, 'v10.94');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v10-94'/);
 assert.ok(read('app.js').split('\n').length < 700, 'app.js sous 700 lignes');
 assert.ok(read('modules/dashboard.js').split('\n').length <= 800);
 assert.ok(read('modules/cabinet.js').split('\n').length <= 800);
@@ -571,6 +571,6 @@ assert.match(read('modules/cabinet-patient.js'), /briefSummaryCard/);
 assert.match(read('modules/profile-data.js'), /dest_resume/);
 const packageJson = JSON.parse(read('package.json'));
 assert.ok(packageJson.scripts.test.includes('tools/test-lot-x.mjs'));
-ok('L X-18 — fichiers branchés, précachés, version v10.93 alignée, app.js sous 700 lignes');
+ok('L X-18 — fichiers branchés, précachés, version v10.94 alignée, app.js sous 700 lignes');
 
 console.log('✅ Lot X : carnet, cotation détaillée, résumé 60 secondes, période et fiches vérifiés.');

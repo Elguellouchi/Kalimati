@@ -17,7 +17,7 @@ const { APP_VERSION, CACHE_VERSION, TRIAL_CACHE_VERSION } = await import(pathToF
 const expectedCache = `kalimati-${APP_VERSION.replace(/\./g, '-')}`;
 const expectedTrialCache = `kalimati-essai-${APP_VERSION.replace(/\./g, '-')}`;
 
-assert.equal(APP_VERSION, 'v10.93');
+assert.equal(APP_VERSION, 'v10.94');
 assert.match(APP_VERSION, /^v\d+\.\d+(\.\d+)?$/, `Version invalide : ${APP_VERSION}`);
 assert.equal(CACHE_VERSION, expectedCache, `CACHE_VERSION doit valoir ${expectedCache}`);
 assert.equal(TRIAL_CACHE_VERSION, expectedTrialCache, `TRIAL_CACHE_VERSION doit valoir ${expectedTrialCache}`);
@@ -27,7 +27,7 @@ assert.ok(meta, 'meta kalimati-version absente de index.html');
 assert.equal(meta[1], APP_VERSION, `index.html affiche ${meta[1]}, attendu ${APP_VERSION}`);
 
 const sw = read('sw.js');
-assert.match(sw, /const CACHE_VERSION = 'v10-93'/, 'sw.js doit utiliser la version v10-93');
+assert.match(sw, /const CACHE_VERSION = 'v10-94'/, 'sw.js doit utiliser la version v10-94');
 // Lot U (v10.93) : les deux modules des profils sont précachés pour l'hors ligne.
 for (const file of ['profile-data', 'profile-journey']) {
   assert.match(sw, new RegExp(`\\./modules/${file}\\.js`), `modules/${file}.js absent de la liste précachée de sw.js`);
@@ -40,6 +40,9 @@ for (const file of ['trial-engine', 'choice-trial', 'session-plan', 'goal-charts
 }
 assert.match(sw, /\.\/modules\/obf\.js/, 'modules/obf.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/obf-ui\.js/, 'modules/obf-ui.js absent de la liste précachée de sw.js');
+// Lot T (v10.90) : le compteur anonyme d'installations et ses textes sont précachés.
+assert.match(sw, /\.\/modules\/install-count\.js/, 'modules/install-count.js absent de la liste précachée de sw.js');
+assert.match(sw, /\.\/modules\/install-count-texts\.js/, 'modules/install-count-texts.js absent de la liste précachée de sw.js');
 // Lot 14 (L14-08) : les quatre nouveaux modules servis au navigateur sont mis en cache hors ligne.
 assert.match(sw, /\.\/modules\/onboarding\.js/, 'modules/onboarding.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/share-link\.js/, 'modules/share-link.js absent de la liste précachée de sw.js');

@@ -49,7 +49,7 @@ export function socleClinicScreen(nav) {
       h('button', { type: 'button', class: 'pro-round', 'aria-label': 'Retour', onclick: () => nav?.back?.() }, appIcon('arrow-left', 18)),
       h('div', { class: 'pro-titles' },
         h('h2', {}, 'Socle clinique'),
-        h('p', { class: 'pro-sub' }, 'Aucune donnée ne sort du téléphone'))),
+        h('p', { class: 'pro-sub' }, 'Une seule exception : le compteur anonyme'))),
     body);
 
   async function paint() {
@@ -81,9 +81,9 @@ export function socleClinicScreen(nav) {
     const cut = !isTeamMode();
     const switchCard = h('div', { class: `pro-card socle-switch-card${cut ? ' is-cut' : ''}` },
       h('div', { class: 'socle-switch-text' },
-        h('strong', {}, cut ? 'Réseau coupé pour l’application' : 'Mode équipe activé'),
+        h('strong', {}, cut ? 'Réseau coupé, hors compteur anonyme' : 'Mode équipe activé'),
         h('span', { class: 'pro-sub' }, cut ? 'Le mode le plus protecteur, actif par défaut' : 'Les fonctions réseau restent éteintes une par une')),
-      h('label', { class: 'socle-switch-label' }, toggle, h('span', { class: 'sr-only' }, 'Réseau coupé')));
+      h('label', { class: 'socle-switch-label' }, toggle, h('span', { class: 'sr-only' }, 'Réseau coupé, hors compteur anonyme')));
 
     body.replaceChildren(
       switchCard,

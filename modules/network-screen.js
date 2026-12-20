@@ -1,13 +1,16 @@
 // network-screen.js — écran « Réseau — mode équipe » (maquette T07).
-// Rôle : montrer le Socle clinique actif, le vrai interrupteur du Mode équipe, ce qui sort
+// Rôle : montrer le Socle clinique actif, le vrai interrupteur du Mode équipe, le compteur
+// anonyme d'installations (seule exception réseau par défaut, interruptible), ce qui sort
 // du téléphone et ce qui y reste, et revenir au silence réseau d'un seul geste.
-// Une seule requête est possible : après deux touchers, effacer la copie chiffrée du serveur
-// quand le Mode équipe est actif et qu'Internet répond. Sans Internet, rien ne sort.
-// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, cloud-cohort.js, relay-erase.js, error-log.js.
+// Une seule requête est possible depuis cet écran : après deux touchers, effacer la copie chiffrée
+// du serveur quand le Mode équipe est actif et qu'Internet répond. Sans Internet, rien ne sort.
+// Le compteur d'installations n'envoie rien depuis cet écran : la case à cocher écrit seulement
+// le refus (install-count.js fait le reste, une seule fois).
+// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, cloud-cohort.js, relay-erase.js, error-log.js, languages.js, install-count.js, install-count-texts.js.
 // API exportée : networkScreen(nav).
 // État partagé : aucun (le mode réseau vit dans network-policy.js ; l'armement de l'effacement est local à l'écran).
-// Journal erreurs : LOG_TYPES.JS_RUNTIME si le changement de mode ou l'effacement échoue.
-// Tests : tools/test-clinical-mode.mjs, tools/test-lot4-qualite.mjs, tools/test-lot-n5.mjs, tools/capture-lot-i.mjs (X08).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME si le changement de mode, l'effacement ou l'interrupteur du compteur échoue.
+// Tests : tools/test-clinical-mode.mjs, tools/test-lot4-qualite.mjs, tools/test-lot-n5.mjs, tools/capture-lot-i.mjs (X08), tests du Lot T.
 import * as db from '../db.js';
 import { h, skeleton } from './util.js';
 import { appIcon } from './ui-icons.js';
@@ -17,6 +20,9 @@ import { LAST_SYNC_KEY, isTrial } from './cloud-sync.js';
 import { deleteEncryptedRelayBundle } from './cloud-cohort.js';
 import { RELAY_ARM_WINDOW_MS, eraseOutcomeMessage, eraseServerRelay, relayEraseConfirmation } from './relay-erase.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { installCountTexts } from './install-count-texts.js';
+import { readInstallCountState, setInstallCountRefused } from './install-count.js';
+import { getDarijaScript, isDarijaScript, htmlDirFor, htmlLangFor } from './languages.js';
 
 // Si le journal échoue lui-même (stockage saturé), on compte l'échec sans boucler.
 let journalFailures = 0;
@@ -40,6 +46,18 @@ const lastSyncText = (lastSync) => {
   const heure = day.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   return `Dernier envoi : ${day.toLocaleDateString('fr-FR')} à ${heure}`;
 };
+
+// Statut affiché sous la case du compteur : toujours l'état réel, jamais une promesse.
+// Version d'essai ou refus : arrêté. Un envoi encore dû : en attente d'Internet.
+// Sinon, un « +1 » déjà parti : déjà compté. Sinon : arrêté.
+function installCountStatus(installState, trial, texts) {
+  const ouverture = installState?.ouverture || {};
+  const accueil = installState?.ecranAccueil || {};
+  if (trial || installState?.refused) return texts.stopped;
+  if (ouverture.status === 'a_envoyer' || accueil.status === 'a_envoyer') return texts.pending;
+  if (ouverture.status === 'envoye' || accueil.status === 'envoye') return texts.sent;
+  return texts.stopped;
+}
 
 export function networkScreen(nav) {
   const body = h('div', { class: 'pro-stack net-body', 'aria-busy': 'true' }, skeleton(3, 'Chargement du réseau'));
@@ -91,18 +109,45 @@ export function networkScreen(nav) {
     await paint(eraseOutcomeMessage(report));
   }
 
-  function socleCard(cut) {
+  function socleCard(cut, texts) {
     return h('section', { class: `pro-card net-socle${cut ? ' is-cut' : ''}` },
       h('div', { class: 'pro-rowline' },
         h('div', { class: 'pro-grow' },
           h('strong', { class: 'net-card-title' }, 'Socle clinique'),
-          h('p', { class: 'pro-note' }, cut ? 'Aucune requête réseau' : 'Réseau autorisé fonction par fonction')),
+          h('p', { class: 'pro-note' }, cut ? texts.socle : 'Réseau autorisé fonction par fonction')),
         h('span', { class: `pro-chip pro-chip--${cut ? 'done' : 'todo'}` },
           appIcon(cut ? 'check' : 'x', 13), cut ? 'actif' : 'désactivé')),
       h('p', { class: 'pro-note net-sub' },
         cut
           ? 'Tout fonctionne sans Internet : cartes, voix, essais, sauvegardes.'
           : 'La synchro et les images en ligne restent éteintes une par une : chaque fonction garde son propre réglage.'));
+  }
+
+  // Carte « Compteur d'installations » : un seul interrupteur, un texte vrai, aucun rouge ni alerte.
+  // La case n'envoie rien elle-même : elle enregistre seulement le refus (ou l'accord) dans
+  // install-count.js, puis l'écran se redessine avec le statut réel. Désactivée dans /essai/.
+  function installCountCard(installState, texts, dir, langAttr, trial) {
+    const checked = !trial && !installState?.refused;
+    const toggle = h('input', {
+      type: 'checkbox', class: 'install-count-toggle',
+      checked: checked ? true : null, disabled: trial ? true : null,
+    });
+    toggle.onchange = async () => {
+      try {
+        await setInstallCountRefused(!toggle.checked);
+      } catch (error) {
+        try {
+          logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_install_count_toggle_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
+        } catch { journalFailures += 1; }
+      }
+      await paint();
+    };
+    return h('section', { class: 'pro-card net-install-count', dir, lang: langAttr },
+      h('h3', { class: 'net-card-title' }, texts.title),
+      h('label', { class: 'check' }, toggle, ' ', texts.label),
+      h('p', { class: 'pro-note' }, texts.note),
+      // Sans role="status" : le statut doux de l'écran (role="status") reste unique pour les tests.
+      h('p', { class: 'pro-note net-install-status' }, installCountStatus(installState, trial, texts)));
   }
 
   function teamCard(team) {
@@ -123,7 +168,7 @@ export function networkScreen(nav) {
   function whatLeavesCard() {
     return h('section', { class: 'pro-card' },
       h('h3', { class: 'net-card-title' }, 'Ce qui peut sortir'),
-      h('p', { class: 'pro-note' }, 'Seulement après « Synchroniser maintenant » : les cartes sans image, les essais, les notes ABA, ABC et orthophonie, les routines et les réglages partagés. Le prénom du profil en fait partie.'),
+      h('p', { class: 'pro-note' }, 'Le compteur anonyme ci-dessus est la seule exception par défaut. Pour le reste, seulement après « Synchroniser maintenant » : les cartes sans image, les essais, les notes ABA, ABC et orthophonie, les routines et les réglages partagés. Le prénom du profil en fait partie.'),
       h('p', { class: 'pro-note net-sub' }, 'Les photos et les voix ne partent que si la case « inclure les photos et les voix » est cochée. Les enregistrements de la voix de l’enfant ne partent jamais.'),
       h('h3', { class: 'net-card-title net-card-title--gap' }, 'Ce qui reste ici'),
       h('p', { class: 'pro-note' }, 'La base du téléphone garde tout. Les photos, les voix, les journaux et les sauvegardes restent lisibles hors ligne.'));
@@ -194,7 +239,7 @@ export function networkScreen(nav) {
       h('p', { class: 'pro-note net-sub' },
         team
           ? 'La copie chiffrée déposée sur le serveur est effacée d’abord. Sans Internet, elle reste : « Synchronisation » permet de la retirer plus tard.'
-          : 'Le serveur n’est pas joint depuis le Socle clinique : la copie qui y reste se retire dans « Synchronisation », avant de quitter l’équipe.'),
+          : 'Le relais n’est pas joint depuis le Socle clinique : la copie qui y reste se retire dans « Synchronisation », avant de quitter l’équipe.'),
       h('div', { class: 'net-chips' },
         lastSync?.roomHash
           ? h('span', { class: 'pro-chip pro-chip--info' }, `Salon #${lastSync.roomHash}`)
@@ -208,7 +253,16 @@ export function networkScreen(nav) {
     const trial = isTrial();
     const team = isTeamMode();
     const cut = !team;
-    subtitle.textContent = team ? 'Mode équipe · réversible' : 'Socle clinique · aucune requête réseau';
+    const [lang, darijaRaw, installState] = await Promise.all([
+      db.getSetting('lang').catch(() => null),
+      db.getSetting('darijaScript').catch(() => null),
+      readInstallCountState(),
+    ]);
+    const script = isDarijaScript(darijaRaw) ? darijaRaw : getDarijaScript();
+    const texts = installCountTexts(lang || 'fr', script);
+    const dir = htmlDirFor(lang || 'fr', script);
+    const langAttr = htmlLangFor(lang || 'fr', script);
+    subtitle.textContent = team ? 'Mode équipe · réversible' : 'Socle clinique · une seule exception';
 
     const roomNote = h('p', { class: 'pro-note net-sub' },
       lastSync?.roomHash
@@ -226,11 +280,12 @@ export function networkScreen(nav) {
     const status = h('p', { class: 'pro-note net-status', role: 'status', 'aria-live': 'polite' }, message);
 
     body.replaceChildren(
-      socleCard(cut),
+      socleCard(cut, texts),
+      installCountCard(installState, texts, dir, langAttr, trial),
       h('p', { class: 'pro-section' }, 'Mode équipe'),
       teamCard(team),
       h('div', { class: 'pro-banner pro-banner--warn' }, appIcon('shield', 16),
-        h('span', {}, 'Activer le Mode équipe ouvre la porte aux fonctions réseau. Chacune reste éteinte jusqu’à son propre réglage, et un coup de « Revenir au Socle clinique » referme tout.')),
+        h('span', {}, 'Activer le Mode équipe ouvre la porte aux fonctions réseau. Chacune reste éteinte jusqu’à son propre réglage, et un coup de « Revenir au Socle clinique » referme ces fonctions ; le compteur anonyme garde son propre interrupteur.')),
       whatLeavesCard(),
       h('p', { class: 'pro-section' }, 'Salon de l’équipe'),
       roomCard,
@@ -240,7 +295,7 @@ export function networkScreen(nav) {
         h('span', {}, 'Version d’essai : la synchro et l’étude clinique restent indisponibles. Le choix du Mode équipe, lui, se règle normalement.')) : null,
       team
         ? h('button', { type: 'button', class: 'pro-btn pro-btn--primary net-cut', onclick: () => switchMode(false, 'Retour au Socle clinique effectué.') }, appIcon('wifi-off', 18), 'Revenir au Socle clinique')
-        : h('p', { class: 'pro-note net-status' }, 'Aucune fonction réseau n’est active. Rien ne peut sortir du téléphone.'),
+        : h('p', { class: 'pro-note net-status' }, 'Seul le compteur anonyme peut sortir du téléphone, et rien d’autre.'),
       status);
     body.removeAttribute('aria-busy');
   }

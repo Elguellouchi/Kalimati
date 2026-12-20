@@ -91,7 +91,7 @@ export async function buildBackupFile({ cards, trials = [], settings = {}, visua
   if (!includeMedia) delete cleanSettings.aboutMe;
   // Lot N5 : un fichier de sauvegarde ne transporte jamais la configuration de relais,
   // ni la clé familiale. Elles se recopient à la main, de téléphone à téléphone.
-  for (const secretKey of ['cloudSyncConfig', 'cloudSyncLastState', 'familyAesKey', 'supabaseConfig']) {
+  for (const secretKey of ['cloudSyncConfig', 'cloudSyncLastState', 'familyAesKey', 'supabaseConfig', 'installCount']) {
     delete cleanSettings[secretKey];
   }
   const head = { format: FORMAT, exportedAt: new Date().toISOString(), includesMedia: Boolean(includeMedia), trials, settings: cleanSettings, abcLogs, orthoLogs };
@@ -370,6 +370,7 @@ export async function readBackup(file, passphrase = '') {
   const trials = Array.isArray(parsed.trials) ? parsed.trials.map(cleanTrial).filter(Boolean) : [];
   const settings = parsed.settings && typeof parsed.settings === 'object' ? { ...parsed.settings } : {};
   delete settings.utteranceJournalEnabled;
+  delete settings.installCount; // Lot T : le compteur d'installations reste propre à chaque téléphone
   const visuals = [];
   for (const raw of Array.isArray(parsed.visuals) ? parsed.visuals : []) {
     const key = cleanKey(raw && raw.key);
