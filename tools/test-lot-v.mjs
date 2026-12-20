@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lot V (v10.93) — coque iOS / Android (Capacitor, dossier mobile/). Tests sans navigateur ni téléphone.
+// Lot V (v10.95) — coque iOS / Android (Capacitor, dossier mobile/). Tests sans navigateur ni téléphone.
 // Vérifie : le pont natif ne fait rien dans un navigateur ; dans l'appli, la voix et les fichiers passent
 // par les plugins ; la coque garde la vie privée (pas de sauvegarde Google, permissions expliquées) ;
 // l'application web reste sans dépendance ; versions alignées.
@@ -108,9 +108,9 @@ for (const permission of ['INTERNET', 'RECORD_AUDIO', 'CAMERA']) assert.match(ma
 assert.doesNotMatch(manifest, /ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_CONTACTS|AD_ID/, 'aucune permission de localisation, contacts ou publicité');
 assert.match(manifest, /android.intent.action.TTS_SERVICE/);
 const gradle = read('mobile/android/app/build.gradle');
-assert.match(gradle, /versionName "10\.93"/);
-assert.match(gradle, /versionCode 1093/);
-ok('L V-07 — Android : pas de sauvegarde Google, permissions micro et caméra seulement, version 10.93');
+assert.match(gradle, /versionName "10\.95"/);
+assert.match(gradle, /versionCode 1095/);
+ok('L V-07 — Android : pas de sauvegarde Google, permissions micro et caméra seulement, version 10.95');
 
 // L V-08 : iOS — chaque permission est expliquée en français, version alignée.
 const plist = read('mobile/ios/App/App/Info.plist');
@@ -118,9 +118,9 @@ for (const key of ['NSMicrophoneUsageDescription', 'NSCameraUsageDescription', '
   assert.match(plist, new RegExp(`<key>${key}</key>\\s*<string>[^<]{20,}</string>`), `${key} doit être expliqué`);
 }
 const pbx = read('mobile/ios/App/App.xcodeproj/project.pbxproj');
-assert.equal((pbx.match(/MARKETING_VERSION = 10.93;/g) || []).length, 2);
+assert.equal((pbx.match(/MARKETING_VERSION = 10.95;/g) || []).length, 2);
 assert.match(pbx, /PRODUCT_BUNDLE_IDENTIFIER = ma\.kalimati\.app;/);
-ok('L V-08 — iOS : micro, caméra et photos expliqués, version 10.93');
+ok('L V-08 — iOS : micro, caméra et photos expliqués, version 10.95');
 
 // L V-09 : le dossier www est fabriqué depuis la même liste que le site publié, jamais commité.
 const build = await import(pathToFileURL(path.join(ROOT, 'mobile/scripts/build-www.mjs')).href);
@@ -128,7 +128,7 @@ const lists = await build.webFileLists();
 assert.ok(lists.files.includes('index.html') && lists.files.includes('app.js'));
 assert.ok(lists.dirs.includes('modules') && lists.dirs.includes('voix'));
 assert.match(read('mobile/.gitignore'), /^www\/$/m);
-assert.equal(rootPkg.version, '10.93');
+assert.equal(rootPkg.version, '10.95');
 assert.ok(exists('.github/workflows/mobile.yml'), 'la fabrication Android et iOS tourne sur GitHub');
 assert.match(read('modules/pro-cabinet.js'), /isNativeApp\(\) \? h\('p', \{ class: 'note pro-signup-web' \}/, 'pas de création de compte dans l’appli des stores');
 ok('L V-09 — www fabriqué depuis la liste du site, construction Android/iOS sur GitHub, pas d’inscription Espace Pro dans l’appli');

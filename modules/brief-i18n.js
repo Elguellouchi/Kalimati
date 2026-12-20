@@ -108,6 +108,17 @@ export const BRIEF_TEXT = {
   planFileLabel: t('Choisir le fichier reçu', 'Khtar l-milf li tawassalt bih', 'ختار الملف اللي توصلت بيه', 'اختر الملف المستلم'),
   planFrom: t('Envoyé le {day}', 'Tseftet f {day}', 'تصيفط ف {day}', 'أُرسل في {day}'),
   planLoadError: t('Le plan n’a pas pu être lu.', 'Ma 9derch l-khitta t9ra.', 'ما قدرش الخطة تتقرا.', 'تعذّرت قراءة الخطة.'),
+  // Lot AA (v10.95) : actions du cabinet et préparation du plan.
+  hubImport: t('Importer une fiche Kalimati', 'Dkhel wer9a dyal Kalimati', 'دخّل ورقة ديال كاليماتي', 'استيراد ورقة كاليماتي'),
+  hubAvs: t('🤝 Accompagnement AVS', '🤝 L-mrafa9a f l-mdrasa', '🤝 المرافقة فالمدرسة', '🤝 المرافقة المدرسية'),
+  hubBilan: t('🖨️ Bilan collectif du cabinet', '🖨️ L-7ssila dyal l-3iyada kamla', '🖨️ الحصيلة ديال العيادة كاملة', '🖨️ الحصيلة الجماعية للعيادة'),
+  ficheImport: t('📥 Nouvelle fiche reçue', '📥 Wer9a jdida wsslat', '📥 ورقة جديدة وصلات', '📥 وصلت ورقة جديدة'),
+  planPrepare: t('📤 Préparer le plan pour la famille', '📤 Wajjed l-khitta l l-3aila', '📤 وجّد الخطة للعائلة', '📤 أعدّ الخطة للعائلة'),
+  planFromFiche: t('Choix repris de la dernière fiche reçue. Vous pouvez les changer.', 'L-ikhtiyarat jaw mn akhir wer9a wsslat. T9der tbeddelhom.', 'الاختيارات جاو من آخر ورقة وصلات. تقدر تبدلهم.', 'الاختيارات مأخوذة من آخر ورقة وصلت. يمكنك تغييرها.'),
+  planFromDraft: t('Plan gardé le {day}.', 'L-khitta tkhebbat f {day}.', 'الخطة محفوظة ف {day}.', 'حُفظت الخطة في {day}.'),
+  planAllGoals: t('Voir tous les objectifs', 'Chouf ga3 l-ahdaf', 'شوف كاع الأهداف', 'عرض كل الأهداف'),
+  planSave: t('Garder ce plan', 'Khebbi had l-khitta', 'خبّي هاد الخطة', 'احفظ هذه الخطة'),
+  planSaved: t('Plan gardé sur ce téléphone.', 'L-khitta tkhebbat f had t-tilifoun.', 'الخطة محفوظة فهاد التيليفون.', 'حُفظت الخطة في هذا الهاتف.'),
 };
 
 export const briefT = makeText(BRIEF_TEXT, 'modules/brief-i18n.js');

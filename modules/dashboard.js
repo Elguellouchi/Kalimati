@@ -586,7 +586,7 @@ function progressHead(lang) {
 
 // Les onglets mènent aux blocs déjà présents : rien n'est masqué, donc aucun test ne perd son élément.
 function progressTabs() {
-  const targets = [['Vue d’ensemble', 'pg-overview'], ['Résumé 60 s', 'pg-resume'], ['Objectifs', 'pg-objectifs'], ['Mots dits', 'pg-mots-dits'], ['Lexique', 'lexique']];
+  const targets = [['Résumé 60 s', 'pg-resume'], ['Vue d’ensemble', 'pg-overview'], ['Objectifs', 'pg-objectifs'], ['Mots dits', 'pg-mots-dits'], ['Lexique', 'lexique']];
   const bar = h('div', { class: 'pg-tabs', 'aria-label': 'Aller à une partie des progrès' });
   targets.forEach(([label, target], index) => {
     const tab = h('button', {
@@ -662,6 +662,7 @@ export function dashboardScreen(nav) {
     const overview = h('div', { class: 'pg-overview-block' },
       progressHead(lang),
       progressTabs(),
+      safePart('Résumé 60 s', () => briefProgressSection({ lang, trials: all, abcLogs, orthoLogs, scheduleLogs, goalResults: results })),
       // Lot L (L6.1) : la carte « Cette semaine » passe en tout premier, avant les indicateurs.
       safePart('Cette semaine', () => weekCard(utteranceLogs, lang)),
       h('div', { class: 'pg-kpis' },
@@ -676,7 +677,6 @@ export function dashboardScreen(nav) {
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
       evaluated && safePart('Filtres des objectifs', () => goalFilters(results, lang)),
-      safePart('Résumé 60 s', () => briefProgressSection({ lang, trials: all, abcLogs, orthoLogs, scheduleLogs, goalResults: results })),
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
       safePart('Progrès par objectif', () => goalReportsBox(all)),
       evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Trimestre en cours · essais du jour'))),

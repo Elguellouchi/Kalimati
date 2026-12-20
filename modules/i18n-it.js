@@ -459,6 +459,7 @@ export const CLINIC_IT = {
   'pain3': 'forte',
   'pain4': 'molto forte',
   'pain5': 'fortissimo',
+  'clinicMoreInGames': 'Lo specchio, le calamite delle sillabe e la scrittura sono in {jeux} › {ateliers}.',
   'drawHint': 'Disegna con il dito.',
   'drawClear': '🧽 Cancella',
   'drawSave': '💾 Tieni il disegno',
