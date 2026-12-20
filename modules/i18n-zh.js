@@ -459,6 +459,7 @@ export const CLINIC_ZH = {
   'pain3': '很疼',
   'pain4': '非常疼',
   'pain5': '特别特别疼',
+  'clinicMoreInGames': '镜子、音节磁铁和书写在 {jeux} › {ateliers} 里。',
   'drawHint': '用手指画画。',
   'drawClear': '🧽 擦掉',
   'drawSave': '💾 保存图画',

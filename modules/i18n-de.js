@@ -459,6 +459,7 @@ export const CLINIC_DE = {
   'pain3': 'stark',
   'pain4': 'sehr stark',
   'pain5': 'ganz, ganz stark',
+  'clinicMoreInGames': 'Der Spiegel, die Silbenmagnete und das Schreiben sind in {jeux} › {ateliers}.',
   'drawHint': 'Mal mit deinem Finger.',
   'drawClear': '🧽 Löschen',
   'drawSave': '💾 Bild behalten',

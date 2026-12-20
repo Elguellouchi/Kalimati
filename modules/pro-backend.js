@@ -143,7 +143,8 @@ export function normalizeProChildRow(row) {
 // ---------------------------------------------------------------------------
 
 // Un libellé automatique (« Patient 1 ») n'est pas un surnom choisi par l'adulte.
-export const PLACEHOLDER_LABEL_RE = /^Patient\s+\d+$/;
+// Lot AA (L AA-12) : les nouveaux libellés automatiques disent « Enfant », les anciens « Patient » restent reconnus.
+export const PLACEHOLDER_LABEL_RE = /^(?:Patient|Enfant)\s+\d+$/;
 
 export function isLocalNickname(record) {
   if (!record || typeof record !== 'object') return false;
@@ -365,7 +366,7 @@ export const PRO_ERROR_MESSAGES = Object.freeze({
 function rpcErrorFor(status) {
   if (status === 401) return 'Session expirée : reconnectez-vous.';
   if (status === 403) return 'Action refusée : compte non autorisé.';
-  if (status === 409) return 'Ce code dossier est déjà utilisé par un de vos patients.';
+  if (status === 409) return 'Ce code dossier est déjà utilisé dans un de vos dossiers.';
   if (status === 429) return 'Trop de requêtes. Réessayez dans un instant.';
   if (status >= 500) return 'Le serveur ne répond pas pour le moment. Réessayez plus tard.';
   return `Opération impossible (code ${status}).`;
@@ -634,7 +635,7 @@ export async function syncProCabinetFollowups({ onProgress } = {}) {
     const existing = localByCode.get(child.patientCode) || null;
     let record = existing || {
       code: child.patientCode,
-      label: `Patient ${localByCode.size + 1}`,
+      label: `Enfant ${localByCode.size + 1}`,
       labelIsPlaceholder: true,
       emoji: child.emoji,
       createdDay: String(child.createdAt || '').slice(0, 10) || null,

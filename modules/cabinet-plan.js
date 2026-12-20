@@ -52,16 +52,30 @@ function tipTitleOf(tipId, lang, script) {
 }
 
 // ---------- Cabinet : bouton « Envoyer un plan à la famille » ----------
-export function sendPlanButton({ code, latest = null, lang = 'fr', onStatus = null } = {}) {
+// Lot AA (L AA-04) : getLists permet au panneau de préparation de fournir les choix gardés ;
+// sans cette option, le bouton reprend exactement les choix de la dernière fiche reçue.
+export function sendPlanButton({ code, latest = null, lang = 'fr', onStatus = null, getLists = null } = {}) {
   const t = (key, vars) => briefT(key, lang, getDarijaScript(), vars);
   const status = h('p', { class: 'note plan-status', role: 'status' });
   const report = (text) => { status.textContent = text; if (onStatus) onStatus(text); };
   const button = h('button', {
     type: 'button', class: 'pro-btn pro-btn--ghost cab-plan-send', 'data-lotx': 'plan-send',
     onclick: async () => {
-      const brief = latest?.brief || null;
-      const focus = Array.isArray(brief?.focus) ? brief.focus : [];
-      const pinned = Array.isArray(brief?.pinned) ? brief.pinned : [];
+      let focus = null;
+      let pinned = null;
+      if (typeof getLists === 'function') {
+        const lists = getLists();
+        if (lists && typeof lists === 'object') {
+          focus = Array.isArray(lists.focus) ? lists.focus : [];
+          pinned = Array.isArray(lists.pinned) ? lists.pinned : [];
+        }
+      }
+      if (!Array.isArray(focus)) {
+        const brief = latest?.brief || null;
+        focus = Array.isArray(brief?.focus) ? brief.focus : [];
+        pinned = Array.isArray(brief?.pinned) ? brief.pinned : [];
+      }
+      if (!Array.isArray(pinned)) pinned = [];
       if (!focus.length && !pinned.length) { report(t('planNoGoal')); return; }
       try {
         const day = dayKey();

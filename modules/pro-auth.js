@@ -1,8 +1,8 @@
 // pro-auth.js — Connexion des professionnels de santé (Supabase Auth email + mot de passe).
 // Lot Pro. Dépendances : db.js ; cloud-sync.js, network-policy.js et error-log.js chargés à la demande.
-// API exportée : PRO_SESSION_KEY, proSignIn, proSignUp, proSignOut, loadProSession, getProSession,
-//   proAccessToken, proAuthHeaders, proEmail, proIsSignedIn, proSessionProblem, proGuard,
-//   PRO_LICENSE_RE, proLicenseProblem.
+// API exportée : PRO_SESSION_KEY, PRO_ROLES, cleanProRole, proSignIn, proSignUp, proSignOut,
+//   loadProSession, getProSession, proAccessToken, proAuthHeaders, proEmail, proIsSignedIn,
+//   proSessionProblem, proGuard, PRO_LICENSE_RE, proLicenseProblem.
 // État partagé : aucun state.* ; session gardée dans les réglages IndexedDB (jamais localStorage).
 // Journal : LOG_TYPES.JS_RUNTIME (échecs d'authentification, sans email ni mot de passe).
 // Tests : tools/test-pro-backend.mjs.
@@ -27,6 +27,13 @@ const EXPIRY_MARGIN_MS = 60000;
 // Numéro d'identification professionnelle (RPPS, n° d'ordre ou INPE) : 8 à 20 chiffres.
 // Obligatoire à l'inscription ; le serveur re-vérifie le même format via le trigger.
 export const PRO_LICENSE_RE = /^[0-9]{8,20}$/;
+
+// Lot AA (L AA-08) : trois rôles praticiens acceptés, jamais « admin » depuis le client.
+export const PRO_ROLES = ['orthophoniste', 'pedopsychiatre', 'psychologue'];
+export function cleanProRole(value) {
+  const role = String(value || '').trim().toLowerCase();
+  return PRO_ROLES.includes(role) ? role : 'orthophoniste';
+}
 
 export function proLicenseProblem(value) {
   const clean = String(value || '').replace(/[\s-]/g, '');
@@ -182,12 +189,14 @@ export async function proSignUp(email, password, profile = {}) {
   const licenseProblem = proLicenseProblem(profile.rpps);
   if (licenseProblem) throw new Error(licenseProblem);
   const rpps = String(profile.rpps || '').replace(/[\s-]/g, '');
-  const specialty = String(profile.specialty || '').trim().slice(0, 60);
+  const role = cleanProRole(profile.role);
+  const specialtyRaw = String(profile.specialty || '').trim().slice(0, 60);
+  const specialty = specialtyRaw || (role === 'psychologue' ? 'Psychologue' : '');
   const json = await authFetch('/auth/v1/signup', {
     email: cleanEmail,
     password: String(password),
     data: {
-      role: profile.role === 'pedopsychiatre' ? 'pedopsychiatre' : 'orthophoniste',
+      role,
       rpps,
       ...(specialty ? { specialty } : {}),
     },

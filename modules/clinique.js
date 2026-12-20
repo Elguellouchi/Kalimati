@@ -107,6 +107,7 @@ function clinicHub(ctx) {
         h('p', { class: 'pro-sub' }, 'Outils de séance · prêts hors-ligne')),
       h('span', { class: 'pro-chip pro-chip--info clinic-local-chip' }, appIcon('shield', 14), 'local')),
     h('p', { class: 'clinic-hub-intro' }, 'Choisissez un atelier. Tout se passe dans le téléphone, sans erreur ni note rouge.'),
+    h('p', { class: 'note clinic-more-games' }, T('clinicMoreInGames')),
     done,
     h('div', { class: 'clinic-tiles pro-tiles' }, tiles),
     h('div', { class: 'pro-banner pro-banner--info clinic-local' }, appIcon('shield', 16),

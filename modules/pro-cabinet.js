@@ -168,14 +168,15 @@ function proSignInBox(ctx) {
 
   const roleSelect = h('select', { 'aria-label': 'Rôle professionnel' },
     h('option', { value: 'orthophoniste' }, 'Orthophoniste'),
-    h('option', { value: 'pedopsychiatre' }, 'Pédopsychiatre'));
+    h('option', { value: 'pedopsychiatre' }, 'Pédopsychiatre'),
+    h('option', { value: 'psychologue' }, 'Psychologue'));
   const specialtyInput = h('input', { maxlength: 60, placeholder: 'Spécialité (facultatif)', 'aria-label': 'Spécialité' });
   const licenseInput = h('input', {
     required: '',
     inputmode: 'numeric',
     maxlength: 20,
-    placeholder: 'N° RPPS, d’ordre ou INPE (obligatoire)',
-    'aria-label': 'Numéro RPPS, numéro d’ordre ou INPE',
+    placeholder: 'N° RPPS, ADELI, d’ordre ou INPE (obligatoire)',
+    'aria-label': 'Numéro RPPS, ADELI, numéro d’ordre ou INPE',
   });
   const signUpPass = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Mot de passe (6 caractères minimum)', 'aria-label': 'Nouveau mot de passe' });
   const signUpBtn = btn('Créer mon compte praticien', async () => {
@@ -206,7 +207,7 @@ function proSignInBox(ctx) {
   }, 'ghost');
 
   return h('section', { class: 'card-box stack pro-cloud' },
-    h('h3', {}, '☁️ Espace Pro Cloud (orthophonistes, pédopsychiatres)'),
+    h('h3', {}, '☁️ Espace Pro Cloud (orthophonistes, pédopsychiatres, psychologues)'),
     h('p', { class: 'note' }, 'Facultatif et réversible. Suppose le « Mode équipe » (Progrès → Réseau). Le cabinet local fonctionne sans compte.'),
     h('div', { class: 'row wrap' }, emailInput, passInput, signInBtn),
     status,
@@ -231,7 +232,7 @@ export function proRightsBox(ctx, record) {
   if (!child) {
     return h('details', { class: 'card-box' },
       h('summary', {}, '🔑 Droits du dossier pro'),
-      h('p', { class: 'note' }, 'Ce patient n’est pas lié à un dossier pro de ce compte. Touchez « Mes dossiers pro » dans le cabinet.'));
+      h('p', { class: 'note' }, 'Cet enfant n’est pas lié à un dossier pro de ce compte. Touchez « Mes dossiers pro » dans le cabinet.'));
   }
   const revokeBtn = h('button', { type: 'button', class: 'btn ghost tiny' }, '🔓 Révoquer le lien');
   let armed = false;

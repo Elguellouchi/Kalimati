@@ -459,6 +459,7 @@ export const CLINIC_NL = {
   'pain3': 'erg',
   'pain4': 'heel erg',
   'pain5': 'heel, heel erg',
+  'clinicMoreInGames': 'De spiegel, de lettergreepmagneten en het schrijven staan in {jeux} › {ateliers}.',
   'drawHint': 'Teken met je vinger.',
   'drawClear': '🧽 Wissen',
   'drawSave': '💾 Tekening bewaren',

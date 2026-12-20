@@ -5,7 +5,7 @@
 // Dépendances : db.js, util.js, ui-icons.js, languages.js, error-log.js, goals.js, brief-data.js,
 //   brief-i18n.js, carnet-i18n.js, focus-goals.js, followup.js (code KALI), aba.js (profil),
 //   spaces.js (evaluateAll), native-bridge.js (partage dans l'application du store).
-// API exportée : briefProgressSection, briefSummaryCard, openBriefScreen, renderBriefSheet, printBriefSheet.
+// API exportée : briefProgressSection, briefSummaryCard, openBriefScreen, renderBriefSheet, printBriefSheet, miniChartSvg.
 // État partagé : aucun (lecture seule des réglages du carnet, des objectifs et des fiches conseils).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, jamais de texte libre ni de prénom.
 // Tests : tools/test-lot-x.mjs, tools/e2e/lot-x-outils-pro.spec.mjs.
@@ -86,7 +86,7 @@ async function readSetting(key, fallback) {
 }
 
 // ---------- Mini-graphique 8 semaines avec les repères du carnet ----------
-function miniChartSvg({ values, max, weekKeys, marks, label, kind }) {
+export function miniChartSvg({ values, max, weekKeys, marks, label, kind }) {
   const width = 164;
   const height = 92;
   const padL = 6;
@@ -121,7 +121,7 @@ function miniChartSvg({ values, max, weekKeys, marks, label, kind }) {
     const x = padL + idx * colW + colW / 2 + offset;
     return `<g class="brief-mark"><line x1="${x.toFixed(1)}" y1="3" x2="${x.toFixed(1)}" y2="${y0}" stroke="#2F6F6A" stroke-width="1.3" stroke-dasharray="2 2"/><rect x="${(x - 2).toFixed(1)}" y="1" width="4" height="4" rx="1" fill="#2F6F6A"/><title>${escapeXml(shortDay(mark.day))} : ${escapeXml(mark.label || '')}</title></g>`;
   }).join('');
-  return `<svg class="brief-mini-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(label || '')}"><line x1="${padL}" y1="${y0}" x2="${width - padR}" y2="${y0}" stroke="#9E9E9E" stroke-width="1"/>${bars}${markLines ? `<g class="brief-marks">${markLines}</g>` : ''}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="brief-mini-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(label || '')}"><line x1="${padL}" y1="${y0}" x2="${width - padR}" y2="${y0}" stroke="#9E9E9E" stroke-width="1"/>${bars}${markLines ? `<g class="brief-marks">${markLines}</g>` : ''}</svg>`;
 }
 
 function buildMarks(marks, lang, script) {

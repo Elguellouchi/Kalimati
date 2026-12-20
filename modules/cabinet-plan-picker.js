@@ -1,0 +1,286 @@
+// Fichier : modules/cabinet-plan-picker.js
+// Rôle : Lot AA — préparer le plan envoyé à la famille depuis le dossier (choix des objectifs et fiches).
+// Version : v10.95 (Lot AA, L AA-03 à L AA-05).
+// Dépendances : db.js, util.js, languages.js, error-log.js, goals.js, focus-goals.js,
+//   tips-cards.js, brief-i18n.js, plan-draft.js, cabinet-plan.js.
+// API exportée : planPanel, forgetPlanDraft.
+// État partagé : réglage IndexedDB « cabinetPlanDrafts ». Journal : LOG_TYPES.JS_RUNTIME.
+// Tests : tools/test-lot-aa.mjs, tools/e2e/lot-aa-manques.spec.mjs.
+// Aucun texte libre : seulement des objectifs, fréquences, lieux et fiches connus.
+
+import * as db from '../db.js';
+import { h, dayKey, skeleton } from './util.js';
+import { getDarijaScript } from './languages.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { GOALS, SECTIONS } from './goals.js';
+import { FOCUS_FREQ, FOCUS_PLACE, MAX_FOCUS, MAX_PINNED, normalizeFocus, normalizePinned } from './focus-goals.js';
+import { TIPS, tipText } from './tips-cards.js';
+import { briefT } from './brief-i18n.js';
+import { DRAFTS_KEY, normalizeDrafts, draftFor, setDraft, removeDraft, listsForPlan } from './plan-draft.js';
+import { sendPlanButton } from './cabinet-plan.js';
+
+function warn(code, error) {
+  logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'cabinet-plan-picker.js', sev: 'warn' });
+}
+
+function dirOf(lang) {
+  if (lang === 'ar') return 'rtl';
+  if (lang === 'dr' && getDarijaScript() !== 'latin') return 'rtl';
+  return 'ltr';
+}
+
+const goalById = new Map(GOALS.map((goal) => [goal.id, goal]));
+const goalTitleOf = (goalId) => goalById.get(goalId)?.title || goalId;
+const dayOfStamp = (stamp) => {
+  const date = new Date(Number(stamp) || Date.now());
+  return Number.isNaN(date.getTime()) ? dayKey() : dayKey(date);
+};
+const variantOf = (lang, script) => (lang === 'ar' ? 'ar' : (lang === 'dr' ? (script === 'latin' ? 'dr' : 'dr-ar') : 'fr'));
+
+export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
+  const script = getDarijaScript();
+  const t = (key, vars) => briefT(key, lang, script, vars);
+  const variant = variantOf(lang, script);
+  const bodyId = `plan-body-${String(code || 'KALI')}`;
+  const state = {
+    busy: true,
+    error: false,
+    drafts: {},
+    draft: null,
+    focus: [],
+    pinned: [],
+    source: 'none',
+    showAll: false,
+    message: '',
+  };
+  let loaded = false;
+  let expanded = false;
+
+  // Le bouton d'envoi reste visible même replié : sans feuille ouverte, il reprend la fiche reçue.
+  const sendBox = sendPlanButton({
+    code, latest, lang,
+    getLists: () => (loaded ? { focus: state.focus, pinned: state.pinned } : null),
+  });
+  const body = h('div', { class: 'cab-plan-body', id: bodyId, hidden: true });
+  const toggle = h('button', {
+    type: 'button', class: 'pro-btn pro-btn--ghost cab-plan-toggle', 'data-lotaa': 'plan-toggle',
+    'aria-expanded': 'false', 'aria-controls': bodyId,
+    onclick: () => {
+      expanded = !expanded;
+      body.hidden = !expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      if (expanded) paint();
+    },
+  }, t('planPrepare'));
+
+  const section = h('section', { class: 'card-box cab-plan-panel', 'data-lotaa': 'plan-panel', 'data-code': String(code || '') },
+    h('div', { class: 'row wrap cab-plan-actions' }, toggle, sendBox),
+    body);
+  section.dir = dirOf(lang);
+
+  const latestGoalIds = () => {
+    const raw = Array.isArray(latest?.goals) ? latest.goals : [];
+    const seen = new Set();
+    const ordered = [...raw].sort((a, b) => (a?.status === 'done' ? 1 : 0) - (b?.status === 'done' ? 1 : 0));
+    const out = [];
+    for (const goal of ordered) {
+      const id = typeof goal?.id === 'string' ? goal.id : '';
+      if (!goalById.has(id) || seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+    }
+    return out;
+  };
+
+  const goalOptions = () => {
+    const ficheGoals = latestGoalIds();
+    if (ficheGoals.length && !state.showAll) {
+      return ficheGoals.map((id) => h('option', { value: id }, `${id} — ${goalTitleOf(id)}`));
+    }
+    return SECTIONS.map((section) => {
+      const goals = GOALS.filter((goal) => goal.id.startsWith(`${section.id}.`));
+      if (!goals.length) return null;
+      return h('optgroup', { label: `${section.id} — ${section.name}` },
+        goals.map((goal) => h('option', { value: goal.id }, `${goal.id} — ${goal.title}`)));
+    }).filter(Boolean);
+  };
+
+  const removeGoal = (goalId) => {
+    state.focus = state.focus.filter((item) => item.goalId !== goalId);
+    state.message = '';
+    paint();
+  };
+
+  const addGoal = (goalId, freq, place) => {
+    if (!goalById.has(goalId)) return;
+    const exists = state.focus.some((item) => item.goalId === goalId);
+    if (!exists && state.focus.length >= MAX_FOCUS) {
+      state.message = t('periodFull');
+      paint();
+      return;
+    }
+    const item = { goalId, freq, place, since: dayKey(), updatedAt: Date.now() };
+    const cleaned = normalizeFocus([...state.focus.filter((entry) => entry.goalId !== goalId), item]);
+    state.focus = cleaned.filter((entry) => !entry.deleted);
+    state.message = '';
+    paint();
+  };
+
+  const toggleTip = (tipId) => {
+    const has = state.pinned.some((item) => item.tipId === tipId);
+    if (has) {
+      state.pinned = state.pinned.filter((item) => item.tipId !== tipId);
+    } else {
+      if (state.pinned.length >= MAX_PINNED) {
+        state.message = t('tipMax');
+        paint();
+        return;
+      }
+      state.pinned = normalizePinned([...state.pinned, { tipId, since: dayKey(), updatedAt: Date.now() }])
+        .filter((item) => !item.deleted);
+    }
+    state.message = '';
+    paint();
+  };
+
+  const saveDraft = async () => {
+    try {
+      const next = setDraft(state.drafts, code, { focus: state.focus, pinned: state.pinned }, Date.now());
+      await db.setSetting(DRAFTS_KEY, next);
+      state.drafts = next;
+      const saved = draftFor(next, code);
+      if (saved) {
+        state.focus = saved.focus;
+        state.pinned = saved.pinned;
+        state.source = saved.focus.length || saved.pinned.length ? 'draft' : 'none';
+        state.draft = saved;
+      }
+      state.message = t('planSaved');
+    } catch (error) {
+      warn('plan_draft_save_failed', error);
+      state.message = t('planLoadError');
+    }
+    paint();
+  };
+
+  const paint = () => {
+    if (state.busy) {
+      body.replaceChildren(skeleton(2, t('planPrepare')));
+      return;
+    }
+    if (state.error) {
+      body.replaceChildren(h('p', { class: 'note cab-plan-error', role: 'status' }, t('planLoadError')));
+      return;
+    }
+    const sourceText = state.source === 'draft' && state.draft
+      ? t('planFromDraft', { day: dayOfStamp(state.draft.updatedAt) })
+      : (state.source === 'fiche' ? t('planFromFiche') : '');
+    const selected = state.focus.map((item) => {
+      const freqSel = h('select', { class: 'cab-plan-freq', 'aria-label': t('periodFreq') },
+        FOCUS_FREQ.map((freq) => h('option', { value: freq }, t(`freq_${freq}`))));
+      freqSel.value = item.freq;
+      freqSel.onchange = () => { item.freq = freqSel.value; };
+      const placeSel = h('select', { class: 'cab-plan-place', 'aria-label': t('periodPlace') },
+        FOCUS_PLACE.map((place) => h('option', { value: place }, t(`place_${place}`))));
+      placeSel.value = item.place;
+      placeSel.onchange = () => { item.place = placeSel.value; };
+      return h('div', { class: 'period-row cab-plan-goal', 'data-goal': item.goalId },
+        h('div', { class: 'period-row-main' },
+          h('span', { class: 'period-sentence' }, `${item.goalId} — ${goalTitleOf(item.goalId)}`)),
+        h('div', { class: 'row wrap cab-plan-goal-controls' },
+          freqSel, placeSel,
+          h('button', {
+            type: 'button', class: 'btn ghost tiny cab-plan-remove', 'data-lotaa': 'plan-goal-remove',
+            onclick: () => removeGoal(item.goalId),
+          }, t('periodRemove'))));
+    });
+
+    const goalSel = h('select', { class: 'period-goal-select', 'aria-label': t('periodPick') },
+      h('option', { value: '' }, t('periodPick')), ...goalOptions());
+    const freqSel = h('select', { class: 'period-freq-select', 'aria-label': t('periodFreq') },
+      FOCUS_FREQ.map((freq) => h('option', { value: freq }, t(`freq_${freq}`))));
+    const placeSel = h('select', { class: 'period-place-select', 'aria-label': t('periodPlace') },
+      FOCUS_PLACE.map((place) => h('option', { value: place }, t(`place_${place}`))));
+    placeSel.value = 'partout';
+    const picker = h('div', { class: 'period-picker cab-plan-picker' },
+      h('label', { class: 'field' }, h('span', {}, t('periodPick')), goalSel),
+      h('label', { class: 'field' }, h('span', {}, t('periodFreq')), freqSel),
+      h('label', { class: 'field' }, h('span', {}, t('periodPlace')), placeSel),
+      h('button', {
+        type: 'button', class: 'btn primary period-add', 'data-lotaa': 'plan-goal-add',
+        onclick: () => addGoal(goalSel.value, freqSel.value, placeSel.value),
+      }, t('periodAdd')));
+    const moreBtn = latestGoalIds().length && !state.showAll
+      ? h('button', {
+        type: 'button', class: 'btn ghost tiny cab-plan-all', 'data-lotaa': 'plan-all-goals',
+        onclick: () => { state.showAll = true; paint(); },
+      }, t('planAllGoals'))
+      : null;
+
+    const tipRows = TIPS.map((tip) => {
+      const data = tipText(tip, variant);
+      const isPinned = state.pinned.some((item) => item.tipId === tip.id);
+      return h('div', { class: 'cab-plan-tip', 'data-tip': tip.id },
+        h('span', { class: 'cab-plan-tip-title' }, `${tip.icon} ${data.title}`),
+        h('button', {
+          type: 'button', class: `btn ghost tiny tip-pin${isPinned ? ' active' : ''}`, 'data-lotaa': 'plan-tip-toggle',
+          'data-pin': tip.id, 'aria-pressed': String(isPinned),
+          onclick: () => toggleTip(tip.id),
+        }, isPinned ? t('tipPinned') : t('tipPin')));
+    });
+
+    body.replaceChildren(
+      sourceText ? h('p', { class: 'note cab-plan-source', 'data-lotaa': 'plan-source' }, sourceText) : null,
+      h('div', { class: 'cab-plan-list' }, selected.length
+        ? selected
+        : [h('p', { class: 'note cab-plan-empty' }, t('noFocus'))]),
+      h('p', { class: 'note cab-plan-full' }, t('periodFull')),
+      picker,
+      moreBtn,
+      h('div', { class: 'cab-plan-tips' },
+        h('h4', {}, t('tipsTitle')),
+        h('p', { class: 'note' }, t('tipMax')),
+        h('div', { class: 'cab-plan-tip-list' }, tipRows)),
+      state.message ? h('p', { class: 'note cab-plan-status', role: 'status', 'data-lotaa': 'plan-status' }, state.message) : null,
+      h('button', {
+        type: 'button', class: 'btn primary cab-plan-save', 'data-lotaa': 'plan-save',
+        onclick: () => { void saveDraft(); },
+      }, t('planSave')));
+  };
+
+  paint();
+  (async () => {
+    try {
+      const raw = await db.getSetting(DRAFTS_KEY);
+      state.drafts = normalizeDrafts(raw);
+      const draft = draftFor(state.drafts, code);
+      const lists = listsForPlan(draft, latest?.brief || null);
+      state.focus = lists.focus;
+      state.pinned = lists.pinned;
+      state.source = lists.source;
+      state.draft = lists.source === 'draft' ? draft : null;
+      state.busy = false;
+      loaded = true;
+      if (expanded) paint();
+    } catch (error) {
+      warn('plan_draft_read_failed', error);
+      state.busy = false;
+      state.error = true;
+      loaded = false;
+      if (expanded) paint();
+    }
+  })();
+
+  return section;
+}
+
+export async function forgetPlanDraft(code) {
+  try {
+    const raw = await db.getSetting(DRAFTS_KEY);
+    const drafts = normalizeDrafts(raw);
+    if (!draftFor(drafts, code)) return;
+    await db.setSetting(DRAFTS_KEY, removeDraft(drafts, code));
+  } catch (error) {
+    warn('plan_draft_forget_failed', error);
+  }
+}
