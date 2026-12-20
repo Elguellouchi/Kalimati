@@ -13,6 +13,7 @@ import { fetchWithTimeout } from './net-fetch.js';
 import { isForcedOffline } from './network-policy.js';
 import { isFallbackMode } from './db-fallback.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { isNativeApp } from './native-bridge.js'; // Lot AB (v10.96) : aucun compteur dans l'appli des stores
 
 export const INSTALL_COUNT_KEY = 'installCount';
 export const INSTALL_COUNT_MAX_DAYS = 30;
@@ -244,6 +245,8 @@ function contextAllowed(env, hostname) {
   if ((options.trial ?? isTrial()) === true) return false;
   if ((options.forcedOffline ?? isForcedOffline()) === true) return false;
   if (options.study === true) return false;
+  // Lot AB (v10.96) : l'application des stores n'envoie aucun compteur (le store compte déjà).
+  if ((options.native ?? isNativeApp()) === true) return false;
   if ((options.fallback ?? isFallbackMode()) === true) return false;
   if (!originOf(hostname)) return false;
   const nav = currentNavigator();

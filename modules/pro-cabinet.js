@@ -11,6 +11,7 @@
 import { h, btn } from './util.js';
 import { proSignIn, proSignUp, proSignOut, proEmail, proLicenseProblem } from './pro-auth.js';
 import { isNativeApp } from './native-bridge.js';
+import { isStoreApp, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96)
 import {
   listProChildren, createProChildAccount, archiveProChild,
   revokeProChildLink, syncProCabinetFollowups, proPairingLinkFor, linkProChildrenLocally,
@@ -30,7 +31,16 @@ async function refreshProChildren(pro, draw) {
   draw();
 }
 
+// Lot AB (v10.96) : dans l'appli des stores, l'Espace Pro Cloud reste sur la version web.
+// Le cabinet local, lui, marche comme avant, sans compte et sans réseau.
+function storeAppProNote() {
+  return h('section', { class: 'card-box stack pro-cloud pro-store-app' },
+    h('h3', {}, '☁️ Espace Pro Cloud'),
+    h('p', { class: 'note pro-store-note' }, storeTextsForPage().team));
+}
+
 export function proCloudBox(ctx) {
+  if (isStoreApp()) return storeAppProNote();
   const { pro, draw, reload, copyText, shortDay } = ctx;
   if (!pro.session) return proSignInBox(ctx);
   const status = h('p', { class: 'note', role: 'status' }, pro.message);
@@ -221,6 +231,7 @@ function proSignInBox(ctx) {
 }
 
 export function proRightsBox(ctx, record) {
+  if (isStoreApp()) return null;
   const { pro, draw, notify } = ctx;
   const child = (pro.children || []).find((row) => row.patientCode === record.code);
   const claim = (text) => notify(text);

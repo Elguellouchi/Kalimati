@@ -4,12 +4,13 @@
 // Les règles viennent des réglages du parent (modules/aac-plus.js) : rien n'est imposé à l'enfant.
 // tap-engine.js — décide si un toucher est un vrai choix (appui suffisant, pas de glissement, pas de double toucher).
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ./aac-plus.js.
+// Dépendances : ./aac-plus.js, ./native-bridge.js (Lot AB).
 // API exportée : TAP_COOLDOWN_MS, resetTapMemory, acceptTap, tapFeedback, bindTap.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-pepites.mjs, tools/test-clinique.mjs.
 import { trackPress, touchAllowed, steadyHandEnabled, TREMOR_PX } from './aac-plus.js';
+import { nativeTapFeedback } from './native-bridge.js'; // Lot AB (v10.96) : retour au toucher dans l'appli des stores
 
 // Deux touchers collés sur la même chose = un seul choix.
 export const TAP_COOLDOWN_MS = 400;
@@ -38,6 +39,7 @@ export function tapFeedback(el, ms = TAP_COOLDOWN_MS) {
   el.classList.add('pressed', 'card-just-tapped');
   clearTimeout(el._tapFeedbackTimer);
   el._tapFeedbackTimer = setTimeout(() => el.classList.remove('card-just-tapped'), ms);
+  nativeTapFeedback();
 }
 
 // Le même garde-fou branché sur n'importe quel élément : une carte, une vignette, un bouton de jeu.

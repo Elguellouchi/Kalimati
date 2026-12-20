@@ -6,7 +6,7 @@ Règle : aucun mot « soigne », « diagnostic », « thérapie », « validé m
 ## Identité
 - Nom : Kalimati
 - Identifiant : `ma.kalimati.app` (iOS et Android)
-- Version : 10.91 (code de version Android 1091)
+- Version : 10.96 (code de version Android 1096, build iOS 1096)
 - Catégorie conseillée : Éducation
 - Prix : gratuit, sans achat dans l'appli
 
@@ -37,15 +37,16 @@ Tout reste sur l'appareil. Pas de compte, pas de publicité. Marche sans interne
 Kalimati est un outil de communication. Il ne remplace pas l'avis d'un professionnel.
 
 ## Questionnaire Apple « Confidentialité de l'app »
+- Déclaration de chiffrement : Info.plist dit « ITSAppUsesNonExemptEncryption = false » (chiffrement du système seulement). À confirmer par Aziz.
 - Données collectées par le développeur : aucune pour l'usage normal (les données traitées sur l'appareil ne comptent pas comme collectées).
-- Espace Pro (facultatif) : adresse e-mail et identifiants du praticien, liés à son identité, pour faire marcher le compte. Pas de suivi publicitaire.
+- Depuis le Lot AB (v10.96) : l'appli des stores n'a ni Espace Pro, ni Mode équipe, ni compteur. Réponse : « Aucune donnée collectée ». Le fichier PrivacyInfo.xcprivacy dit la même chose.
 - Suivi (tracking) : non.
 
 ## Questionnaire Google « Sécurité des données »
 - Données partagées avec des tiers : non.
-- Données collectées : aucune pour l'usage normal ; Espace Pro facultatif : e-mail et identifiants du praticien.
-- Chiffrement en transit : oui (HTTPS) pour l'Espace Pro et le Mode équipe.
-- Suppression des données : supprimer l'appli efface tout ; compte Espace Pro : page à fournir.
+- Données collectées : aucune (Lot AB : pas d'Espace Pro, pas de Mode équipe, pas de compteur dans l'appli des stores).
+- Chiffrement en transit : sans objet (rien ne part de l'appli des stores).
+- Suppression des données : supprimer l'appli efface tout. Aucun compte dans l'appli des stores.
 - Déclaration « applis de santé » : obligatoire pour toutes les applis ; réponse à choisir par Aziz.
 
 ## Âge et public

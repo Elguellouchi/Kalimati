@@ -15,6 +15,7 @@ import { applyStrictClinicalMode } from './team-mode.js';
 import { CACHE_VERSION, TRIAL_CACHE_VERSION } from './version.js';
 import { listChildren } from './child-profiles.js';
 import { LOG_TYPES, loadErrorLog, getErrorLogSnapshot, logDiagnostic } from './error-log.js';
+import { isStoreApp, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96)
 
 const isTrial = () => globalThis.KalimatiStorage?.isTrial?.() === true;
 const cacheName = () => (isTrial() ? TRIAL_CACHE_VERSION : CACHE_VERSION);
@@ -64,7 +65,8 @@ export function socleClinicScreen(nav) {
     const kids = listChildren().length || 1;
 
     // La case dit « réseau coupé » : cochée quand le Socle clinique est actif, jamais l’inverse.
-    const toggle = h('input', { type: 'checkbox', class: 'socle-switch', checked: isTeamMode() ? null : 'checked' });
+    // Lot AB (v10.96) : dans l'appli des stores, le réseau reste coupé (case figée).
+    const toggle = h('input', { type: 'checkbox', class: 'socle-switch', checked: isTeamMode() ? null : 'checked', disabled: isStoreApp() ? true : null });
     let busy = false;
     toggle.onchange = async () => {
       if (busy) return;
@@ -92,7 +94,7 @@ export function socleClinicScreen(nav) {
       controlRow({ icon: '📦', title: 'Cache', sub: cacheName(), chip: cacheOk === true ? '✓ à jour' : cacheOk === false ? 'à préparer' : 'non mesurable', tone: cacheOk === true ? 'ok' : 'warn' }),
       controlRow({ icon: '🗄️', title: 'Base locale', sub: `version 13 · ${kids} enfant${kids > 1 ? 's' : ''}`, chip: dbOk ? '✓ ok' : 'à vérifier', tone: dbOk ? 'ok' : 'warn' }),
       controlRow({ icon: '📋', title: 'Journal d’erreurs', sub: '150 entrées max · sans données personnelles', chip: soft ? `${soft} douce${soft > 1 ? 's' : ''}` : '✓ aucune', tone: 'info' }),
-      h('p', { class: 'note socle-note' }, 'La synchro d’équipe est un choix séparé. Elle ne s’active jamais par accident.'));
+      h('p', { class: 'note socle-note' }, isStoreApp() ? storeTextsForPage().team : 'La synchro d’équipe est un choix séparé. Elle ne s’active jamais par accident.'));
     body.removeAttribute('aria-busy');
   }
 
