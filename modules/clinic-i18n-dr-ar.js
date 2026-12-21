@@ -109,4 +109,5 @@ export const CLINIC_DRA = {
   'tremor': '🖐️ ضد الرعشة: اللمس ملي ترفعي صبعك',
   'tremorOn': 'ضد الرعشة خدام',
   'tremorOff': 'ضد الرعشة واقف',
+  'clinicMoreInGames': 'المراية، مغناطيس المقاطع و الكتابة كاينين ف {jeux} › {ateliers}.',
 };

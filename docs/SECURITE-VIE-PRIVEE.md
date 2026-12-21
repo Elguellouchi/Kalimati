@@ -8,8 +8,9 @@ Il ne remplace aucun avis officiel : il explique simplement où vont les informa
 - Les cartes, les photos, les voix enregistrées, les essais, les journaux et les séances de mesure
   sont gardés dans la base locale du téléphone (IndexedDB). Aucun serveur ne les reçoit tant qu'un
   adulte n'a pas activé une fonction réseau décrite plus bas.
-- L'application démarre en « Mode Socle Clinique » : aucune requête réseau ne part. Le « Mode équipe »
-  (Progrès → Réseau) est le seul interrupteur qui autorise ensuite certaines fonctions, une par une.
+- L'application démarre en « Mode Socle Clinique » : une seule requête part, le compteur anonyme
+  d'installations décrit plus bas ; elle ne contient rien sur la famille. Le « Mode équipe »
+  (Progrès → Réseau) autorise ensuite certaines fonctions, une par une.
 - Les photos et les voix ne partent jamais pendant le toucher d'une carte ni pendant l'impression.
   Les feuilles à imprimer sont fabriquées dans le téléphone, à partir des images déjà présentes.
 - Le mode « séances de mesure » compte seulement des messages et des durées. Il reste local.
@@ -17,12 +18,15 @@ Il ne remplace aucun avis officiel : il explique simplement où vont les informa
 
 ## Ce qui peut sortir, seulement si un adulte l'active
 
-Chaque ligne est une fonction précise, jamais automatique. Sans le « Mode équipe », aucune ne part.
+Sauf l'exception signalée ci-dessus, chaque ligne est une fonction précise, jamais automatique. Sans le « Mode équipe », aucune de ces fonctions ne part.
 Le tableau dit aussi comment l'arrêter. Un surnom de dossier de l'Espace Pro ne figure dans aucune
 ligne : il reste toujours dans le téléphone.
 
+Exception : le compteur d'installations part par défaut ; un adulte peut l'arrêter.
+
 | Fonction | Ce qui part | Où | Chiffré ou non | Comment l'arrêter |
 |---|---|---|---|---|
+| Compteur d'installations (anonyme, actif par défaut) | Un « +1 », une seule fois par appareil, et un second une seule fois si l'appli est ouverte depuis l'écran d'accueil. Il contient seulement : le jour, le type d'appareil (iPhone, Android, ordinateur) et l'adresse utilisée (app.kalimati.ma ou l'ancienne adresse). Aucun identifiant d'appareil, aucun prénom, aucune photo, aucune voix, aucune donnée sur l'enfant. Le serveur garde un total par jour, pas une ligne par téléphone, et pas l'adresse IP | Supabase, projet public de Kalimati, table de totaux | Connexion https ; le « +1 » n'est pas chiffré car il ne dit rien de la famille | Progrès → Réseau → décocher « Compter cette installation » |
 | Synchronisation entre adultes (Mode équipe) | Cartes (mots et réglages), essais, journaux de suivi et profil local s'il est renseigné ; photos et voix seulement si le parent coche « inclure exceptionnellement » | Supabase, projet public de Kalimati | Oui : paquet chiffré AES-256-GCM avec la clé familiale avant l'envoi | Progrès → Réseau → désactiver le « Mode équipe », ou ne pas toucher « Synchroniser » ; supprimer le paquet du serveur depuis le même écran |
 | Étude clinique (consentement séparé) | Identifiant tiré au hasard, tranche d'âge et scores (ATEC, LME/MLU, autonomie, ABC). Jamais de nom, photo, voix ni phrase | Supabase, table de l'étude | Non : données pseudonymisées, sans nom | Retirer le consentement dans l'écran de synchro ; le « Mode équipe » doit aussi être actif pour que l'envoi ait lieu |
 | Espace Pro (thérapeute connecté) | Code KALI-XXXX du dossier, scores des fiches de suivi, email et numéro professionnel du praticien, jetons de connexion | Supabase, tables de l'Espace Pro | Non : fiches pseudonymisées en clair côté serveur | Se déconnecter de l'Espace Pro, archiver ou révoquer un dossier ; désactiver le « Mode équipe » coupe tout |

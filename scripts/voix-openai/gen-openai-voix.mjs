@@ -5,6 +5,9 @@
 //   node gen-openai-darija.mjs --env "C:\Users\HP\Projets\b2b-contact-platform\.env" --essais   -> 8 mots x 3 voix dans essais/
 //   node gen-openai-darija.mjs --env "..." --tout --voix shimmer --langue fr   -> toutes les cartes en français dans fr/
 //   node gen-openai-darija.mjs --env "..." --tout --voix coral                                     -> toutes les cartes dans dr/
+//   node gen-openai-voix.mjs --env "..." --jeux     -> Lot AD : les 304 mots darija des jeux (voix shimmer) dans jeux-dr/,
+//                                                      puis un seul fichier voix-jeux-dr.json à envoyer à Claude.
+//   ... --jeux --mots jeu-foret,jeu-radis            -> refait seulement ces mots.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,9 +23,17 @@ const rawFile = !envText.includes('=') && /^sk-[\w-]+$/.test(envText.trim()) ? e
 const key = (process.env.OPENAI_API_KEY || fromEnv || rawFile || '').trim();
 if (!key) { console.error('Clé OpenAI introuvable (OPENAI_API_KEY dans ' + envPath + ').'); process.exit(1); }
 
-const LANGUE = opt('--langue', 'dr');  // 'dr' (darija) ou 'fr' (français)
-const index = JSON.parse(fs.readFileSync(path.join(here, 'index.json'), 'utf8'))[LANGUE];
 const pron = JSON.parse(fs.readFileSync(path.join(here, 'prononciation.json'), 'utf8'));
+const LANGUE = opt('--langue', 'dr');  // 'dr' (darija) ou 'fr' (français)
+// Lot AD : en mode --jeux, la liste vient de jeux-dr.json (fabriqué par tools/preparer-voix-jeux-dr.mjs).
+// --mots jeu-foret,jeu-radis : refait seulement ces mots (et le fichier à envoyer ne contient qu'eux).
+const SEULS = opt('--mots', '') ? new Set(opt('--mots', '').split(',').map((m) => m.trim()).filter(Boolean)) : null;
+const JEUX = args.includes('--jeux') ? JSON.parse(fs.readFileSync(path.join(here, 'jeux-dr.json'), 'utf8')).mots.filter((m) => !SEULS || SEULS.has(m.id)) : null;
+const indexFile = path.join(here, 'index.json');
+const index = JEUX ? Object.fromEntries(JEUX.map((m) => [m.id, m.texte]))
+  : JSON.parse(fs.readFileSync(fs.existsSync(indexFile) ? indexFile : path.join(here, '..', '..', 'voix', 'index.json'), 'utf8'))[LANGUE];
+if (JEUX) for (const m of JEUX) if (m.latin) pron[m.id] = m.latin;
+
 const MODEL = opt('--modele', 'gpt-4o-mini-tts');
 
 const consigneFr = () => [
@@ -73,6 +84,26 @@ if (args.includes('--essais')) {
     if (await say(id, voice, target)) ok += 1; else ko.push(id);
   }
   console.log(`${ok} voix prêtes, ${ko.length} échecs ${ko.join(' ')}`);
+} else if (JEUX) {
+  // Lot AD : mots darija des jeux. Les fichiers déjà faits sont gardés (relancer reprend où il s'est arrêté).
+  const voice = opt('--voix', 'shimmer');
+  const dir = path.join(here, 'jeux-dr'); fs.mkdirSync(dir, { recursive: true });
+  let ok = 0; const ko = [];
+  for (const m of JEUX) {
+    const target = path.join(dir, `${m.id}.mp3`);
+    if (fs.existsSync(target) && fs.statSync(target).size > 1000 && !args.includes('--refaire') && !SEULS) { ok += 1; continue; }
+    if (await say(m.id, voice, target)) { ok += 1; console.log(`ok ${ok}/${JEUX.length} ${m.texte}`); } else ko.push(m.id);
+  }
+  // Un seul fichier à envoyer : les sons et le mot dit pour chacun (aucune clé dedans).
+  const mots = {};
+  for (const m of JEUX) {
+    const file = path.join(dir, `${m.id}.mp3`);
+    if (fs.existsSync(file) && fs.statSync(file).size > 1000) mots[m.id] = { texte: m.texte, mp3: fs.readFileSync(file).toString('base64') };
+  }
+  const pack = path.join(here, 'voix-jeux-dr.json');
+  fs.writeFileSync(pack, JSON.stringify({ voix: voice, modele: MODEL, fait: new Date().toISOString(), mots }));
+  console.log(`${ok} voix prêtes, ${ko.length} échecs ${ko.join(' ')}`);
+  console.log(`Fichier à envoyer à Claude : ${pack}`);
 } else {
-  console.log('Préciser --essais ou --tout');
+  console.log('Préciser --essais, --tout ou --jeux');
 }

@@ -271,6 +271,8 @@ export function notePosition(state, nChoices, pos) {
 // - transfert après erreur : aide au bout de 2 s (sauf étape 6 ou cible toute nouvelle) ;
 // - « Aide qui s'efface » éteint : l'aide reste immédiate aux étapes 1 à 5 (elle n'est plus espacée) ;
 // - étape 6 : aucune main automatique, sauf cible nouvelle (deux premières présentations).
+// Lot AD (retour d'Aziz sur iPhone) : plus d'aide à 0 s. L'enfant a toujours FIRST_LOOK_MS pour essayer seul.
+export const FIRST_LOOK_MS = 3000;
 export function helpDelayFor(state, targetId, { baseSec = null, stage = 1, scanning = false, kind = 'target', fadeHelp = true } = {}) {
   if (scanning) return null;
   const k = String(kind || 'target');
@@ -278,11 +280,11 @@ export function helpDelayFor(state, targetId, { baseSec = null, stage = 1, scann
   const s = state && state.targets ? state.targets : {};
   const t = s[targetId];
   const presentations = t ? (t.presentations || 0) : 0;
-  if (presentations < 2) return 0; // cible nouvelle : aide tout de suite
+  if (presentations < 2) return FIRST_LOOK_MS; // cible nouvelle : aide après 3 s (plus jamais à 0 s)
   if (Number(stage) >= 6) return null; // maîtrise : aide automatique coupée
   if (k === 'transfer') return 2000; // transfert après erreur : même cible, aide au bout de 2 s
   if (fadeHelp === false) return 0; // aide qui ne s'efface plus : main disponible tout de suite
-  if (presentations === 2) return 2000;
+  if (presentations === 2) return FIRST_LOOK_MS;
   if (presentations === 3) return 4000;
   const base = Number(baseSec);
   if (!Number.isFinite(base) || base <= 0) return null;

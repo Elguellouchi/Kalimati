@@ -240,8 +240,8 @@ test.describe('effacement avec faux serveur', () => {
 
   // Retour visible au Socle clinique, avec un message doux (jamais de rouge).
   await expect(page.locator('.net-screen [role="status"]'))
-    .toHaveText('Relais effacé du serveur et de ce téléphone. Socle clinique actif : rien ne peut sortir.');
-  await expect(page.locator('.net-screen .pro-sub')).toContainText('Socle clinique · aucune requête réseau');
+    .toHaveText('Relais effacé du serveur et de ce téléphone. Socle clinique actif : seul le compteur anonyme d’installations peut encore partir.');
+  await expect(page.locator('.net-screen .pro-sub')).toContainText('Socle clinique · une seule exception');
   await expect(page.locator('.net-socle .pro-chip')).toContainText('actif');
   await expect(page.locator('.net-socle')).toHaveClass(/is-cut/);
   await expect(page.getByRole('checkbox', { name: /Partager les dossiers avec l’équipe/ })).not.toBeChecked();
@@ -294,7 +294,7 @@ test('Lot N5 — sans Internet, l’oubli local se fait et la phrase exacte s’
 
     // Phrase exacte demandée par Aziz.
     await expect(page.locator('.net-screen [role="status"]')).toHaveText(OFFLINE_REMINDER);
-    await expect(page.locator('.net-screen .pro-sub')).toContainText('Socle clinique · aucune requête réseau');
+    await expect(page.locator('.net-screen .pro-sub')).toContainText('Socle clinique · une seule exception');
     await expect(page.locator('.net-socle .pro-chip')).toContainText('actif');
     await expect(page.locator('.net-socle')).toHaveClass(/is-cut/);
     await expect(armButton(page)).toBeVisible();

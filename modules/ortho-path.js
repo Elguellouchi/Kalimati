@@ -15,6 +15,7 @@ import { h, btn } from './util.js';
 import { speak, stopSpeaking } from '../speech.js';
 import { playClap, startListening } from '../media.js';
 
+import { spokenWord } from './word-lang.js';
 import { PATH_SETTING_KEY, WINS_TO_OPEN, PATH_STEPS, cleanPath, isOpen, nextBalloon } from './ortho-path-data.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -71,7 +72,14 @@ export function orthoPathWorkshop(ctx) {
         status.textContent = 'Micro non disponible : l’adulte touche « Gonfler » quand l’enfant souffle ou parle.';
       }
     };
-    const model = () => { stopSpeaking(); speak(target[1], { lang: lang === 'fr' ? 'fr' : 'fr', rate: 0.7 }); };
+    // Lot AD : en darija, un mot du lexique (« pain » → « خبز ») est dit en darija par la voix arabe ;
+    // les sons et syllabes (« aaaa », « ba ») restent dits par la voix française.
+    const model = () => {
+      stopSpeaking();
+      const said = lang === 'dr' ? spokenWord(target[0], 'dr') : null;
+      if (said && said.translated) speak(said.text, { lang: 'ar', rate: 0.7 });
+      else speak(target[1], { lang: 'fr', rate: 0.7 });
+    };
     const rate = async (ok) => {
       await stopListeningNow();
       if (ok) {

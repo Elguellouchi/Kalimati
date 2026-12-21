@@ -109,4 +109,5 @@ export const CLINIC_DR = {
   'tremor': '🖐️ Dedd r3cha (lmess mlli t7eydi sb3ek)',
   'tremorOn': 'Dedd r3cha khddam.',
   'tremorOff': 'Dedd r3cha ma khddamch.',
+  'clinicMoreInGames': 'L-mraya, l-maghnatis dyal l-maqati3 w l-ktaba kaynin f {jeux} › {ateliers}.',
 };

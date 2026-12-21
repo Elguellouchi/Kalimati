@@ -231,9 +231,14 @@ test.describe('Lot K — vrai Safari 390 × 664', () => {
 
   test('c — chaque carte visible a son image et son libellé, aucune coupée en haut', async ({ page }) => {
     await openTalk(page);
-    const faults = await page.evaluate(cardsLookWhole);
+    // Les images se chargent après l'affichage de la première carte : on attend (8 s au plus)
+    // au lieu de lire une seule fois. Les règles de cardsLookWhole() ne changent pas.
+    let faults = [];
+    await expect.poll(async () => {
+      faults = await page.evaluate(cardsLookWhole);
+      return faults;
+    }, { timeout: 8000, intervals: [250, 500, 1000] }).toEqual([]);
     console.log('K0 c — cartes incomplètes :', JSON.stringify(faults));
-    expect(faults).toEqual([]);
   });
 
   test('d — Bulles : 3 bulles visibles dans le cadre (clair, sombre, mouvement réduit)', async ({ page }) => {

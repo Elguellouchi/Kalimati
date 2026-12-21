@@ -452,6 +452,7 @@ export const CLINIC_ES = {
   'pain3': 'bastante',
   'pain4': 'mucho',
   'pain5': 'muchísimo',
+  'clinicMoreInGames': 'El espejo, los imanes de sílabas y la escritura están en {jeux} › {ateliers}.',
   'drawHint': 'Dibuja con el dedo.',
   'drawClear': '🧽 Borrar',
   'drawSave': '💾 Guardar imagen',

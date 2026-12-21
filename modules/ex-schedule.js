@@ -12,7 +12,7 @@
 // Tout reste dans le téléphone (IndexedDB : schedule_logs, schedule_config, visual_overrides).
 import * as db from '../db.js';
 import { h, btn, uid, dayKey, skeleton } from './util.js';
-import { speak, sayCard, playBlob, hasArabicVoice } from '../speech.js';
+import { speak, sayCard, playBlob, arabicVoiceLikely } from '../speech.js';
 import { playClap, canRecord, startRecording } from '../media.js';
 import { recordTrial, firstName, sisterName, profile } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
@@ -20,7 +20,7 @@ import { renderVisual } from './visuals.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { getTimerShowNumbers, timerVisualState } from './timer.js';
 import { SEQUENCES } from './content.js';
-import { tx, routineLabel } from './section-i18n.js';
+import { tx, routineLabel, getActiveLang } from './section-i18n.js';
 import { formatDarijaText, isDarijaArabicScript, isExtraLang } from './languages.js';
 import { COPING_CHOICES } from './coping-choices.js';
 import { growGardenOncePerDay } from './rewards-kids.js';
@@ -196,7 +196,7 @@ function todaySteps(state) {
 function openDialog(title, ...content) {
   const dialog = h('dialog', { class: 'sched-dialog' });
   const close = () => { if (dialog.open) dialog.close(); dialog.remove(); };
-  dialog.append(h('div', { class: 'stack pad' }, h('h3', {}, title), ...content, btn('Fermer', close, 'ghost')));
+  dialog.append(h('div', { class: 'stack pad' }, h('h3', {}, title), ...content, btn(tx('close', getActiveLang()), close, 'ghost'))); // Lot AD : « سدي » en darija
   document.body.append(dialog);
   dialog.showModal();
   return close;
@@ -236,7 +236,7 @@ export function scheduleView(ctx) {
       return;
     }
     const dr = ctx.lang() === 'dr';
-    const arabic = dr && hasArabicVoice();
+    const arabic = dr && arabicVoiceLikely();
     if (!next) {
       speak(arabic ? 'تم! برافو، نهارك سالا' : `Fini ! Bravo, ta journée est finie`, { lang: voiceLang() });
       return;

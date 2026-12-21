@@ -454,7 +454,10 @@ export function tx(key, lang, vars) {
   const extra = lang === 'dr'
     ? (getDarijaScript() === 'latin' ? EX_UI_DR_LATIN : EX_UI_DR_ARABE)
     : (lang === 'ar' ? EX_UI_AR : null);
-  const raw = (extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key;
+  // Lot AD (règle d'Aziz) : darija en lettres arabes sans traduction → arabe classique, jamais le français.
+  const arabe = lang === 'dr' && getDarijaScript() !== 'latin' && !((extra && extra[key]) || (t && t.ui[key]))
+    ? (EX_UI_AR[key] || (tablesFor('ar') && tablesFor('ar').ui[key])) : null;
+  const raw = arabe || ((extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key);
   const useVars = vars ? { ...vars } : {};
   return Object.keys(useVars).length
     ? raw.replace(/\{(\w+)\}/g, (match, name) => (useVars[name] === undefined ? match : String(useVars[name])))

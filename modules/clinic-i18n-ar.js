@@ -109,4 +109,5 @@ export const CLINIC_AR = {
   'tremor': '🖐️ لمسة ثابتة (عند رفع الإصبع)',
   'tremorOn': 'تم تشغيل اللمسة الثابتة',
   'tremorOff': 'تم إيقاف اللمسة الثابتة',
+  'clinicMoreInGames': 'المرآة ومغناطيس المقاطع والكتابة موجودة في {jeux} › {ateliers}.',
 };

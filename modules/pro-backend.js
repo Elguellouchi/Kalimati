@@ -7,7 +7,7 @@
 //   normalizeProChildRow, computeAdminSummary, filterAndSortPros, adminStatusLabel,
 //   medianOf, meanOf, createProChildStore, PRO_LIMITS, PRO_ERROR_MESSAGES, proErrorMessage,
 //   proChildCreatePayload, isLocalNickname, cleanNickname, withLocalNickname,
-//   applyServerNickname, localNicknameOf, PLACEHOLDER_LABEL_RE.
+//   applyServerNickname, localNicknameOf, PLACEHOLDER_LABEL_RE, pushFollowupBatch, isBriefRefusal.
 // Lot M (v10.83) : le surnom d'un dossier reste dans le téléphone ; le serveur ne reçoit que le code.
 // État partagé : aucun state.* ; réglages IndexedDB (clés d'appairage par dossier, date de synchro).
 // Journal : LOG_TYPES.JS_RUNTIME (échecs RPC, codes HTTP seuls).
@@ -43,6 +43,7 @@ export const PRO_PAIRING_RE = /^KALI-PRO-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-
 const SNAPSHOT_ALLOWED = new Set([
   'kind', 'v', 'code', 'day', 'ageBand', 'autonomy', 'totals', 'goals', 'days',
   'intervenants', 'environments', 'prompts', 'routines', 'abc', 'ortho', 'atec',
+  'brief', // Lot X (L X-14) : résumé 60 secondes facultatif ; le serveur peut le refuser.
 ]);
 const AVATARS = ['🦊', '🐨', '🦉', '🐬', '🦋', '🐢', '🐝', '🦄', '🐙', '🐳', '🦜', '🐼', '🦁', '🐰', '🐸', '🦕'];
 
@@ -142,7 +143,8 @@ export function normalizeProChildRow(row) {
 // ---------------------------------------------------------------------------
 
 // Un libellé automatique (« Patient 1 ») n'est pas un surnom choisi par l'adulte.
-export const PLACEHOLDER_LABEL_RE = /^Patient\s+\d+$/;
+// Lot AA (L AA-12) : les nouveaux libellés automatiques disent « Enfant », les anciens « Patient » restent reconnus.
+export const PLACEHOLDER_LABEL_RE = /^(?:Patient|Enfant)\s+\d+$/;
 
 export function isLocalNickname(record) {
   if (!record || typeof record !== 'object') return false;
@@ -364,7 +366,7 @@ export const PRO_ERROR_MESSAGES = Object.freeze({
 function rpcErrorFor(status) {
   if (status === 401) return 'Session expirée : reconnectez-vous.';
   if (status === 403) return 'Action refusée : compte non autorisé.';
-  if (status === 409) return 'Ce code dossier est déjà utilisé par un de vos patients.';
+  if (status === 409) return 'Ce code dossier est déjà utilisé dans un de vos dossiers.';
   if (status === 429) return 'Trop de requêtes. Réessayez dans un instant.';
   if (status >= 500) return 'Le serveur ne répond pas pour le moment. Réessayez plus tard.';
   return `Opération impossible (code ${status}).`;
@@ -429,6 +431,7 @@ async function rpc(name, params = {}, { retryAuth = true } = {}) {
     }
     const error = new Error(proErrorMessage(response.status, serverMessage));
     error.code = response.status;
+    error.serverMessage = serverMessage; // Lot X : le message brut sert au repli sans « brief ».
     throw error;
   }
   return parseRpcBody(await response.text());
@@ -437,6 +440,31 @@ async function rpc(name, params = {}, { retryAuth = true } = {}) {
 function parseRpcBody(text) {
   if (!text) return null;
   try { return JSON.parse(text); } catch { return null; }
+}
+
+// Lot X (L X-14) : ancien serveur sans « brief » → un seul nouvel essai sans le résumé.
+export function isBriefRefusal(error) {
+  const text = `${error?.serverMessage || ''} ${error?.message || ''}`.toLowerCase();
+  return /champ de fiche non autoris/.test(text);
+}
+
+export async function pushFollowupBatch(batch, { call = rpc, onLog = journal } = {}) {
+  const items = Array.isArray(batch) ? batch : [];
+  const hasBrief = items.some((item) => item && item.snapshot && Object.prototype.hasOwnProperty.call(item.snapshot, 'brief'));
+  try {
+    return await call('kalimati_pro_followup_put_many', { p_items: items });
+  } catch (error) {
+    if (!hasBrief || !isBriefRefusal(error)) throw error;
+    // Journal anonyme : seul le nom de l'événement est noté, jamais de donnée d'enfant.
+    void onLog('lot_x_pro_brief_refuse');
+    const stripped = items.map((item) => {
+      if (!item || !item.snapshot || !Object.prototype.hasOwnProperty.call(item.snapshot, 'brief')) return item;
+      const copy = { ...item.snapshot };
+      delete copy.brief;
+      return { ...item, snapshot: copy };
+    });
+    return call('kalimati_pro_followup_put_many', { p_items: stripped });
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -607,7 +635,7 @@ export async function syncProCabinetFollowups({ onProgress } = {}) {
     const existing = localByCode.get(child.patientCode) || null;
     let record = existing || {
       code: child.patientCode,
-      label: `Patient ${localByCode.size + 1}`,
+      label: `Enfant ${localByCode.size + 1}`,
       labelIsPlaceholder: true,
       emoji: child.emoji,
       createdDay: String(child.createdAt || '').slice(0, 10) || null,
@@ -636,7 +664,7 @@ export async function syncProCabinetFollowups({ onProgress } = {}) {
   let pushed = 0;
   for (let start = 0; start < pushes.length; start += MAX_PUSH_BATCH) {
     const chunk = pushes.slice(start, start + MAX_PUSH_BATCH);
-    const count = await rpc('kalimati_pro_followup_put_many', { p_items: chunk });
+    const count = await pushFollowupBatch(chunk);
     pushed += Number(count) || chunk.length;
   }
 

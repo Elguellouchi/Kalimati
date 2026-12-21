@@ -59,7 +59,7 @@ function escapeXml(value) {
 // Filtres : lieu (environment) et intervenant. Les jours difficiles sont marqués pour un fond gris.
 // L S-08 : les sondes sont comptées à part (probes, probeCounts), jamais dans les barres normales.
 // L S-07 : `switchLog` (journal des changements) place de petits repères aux dates de changement.
-export function goalChartData(trials, goalId, { days = 14, environment = null, intervenant = null, today = null, switchLog: changes = [], switches = [], decisionSwitchLog = null, log = null } = {}) {
+export function goalChartData(trials, goalId, { days = 14, environment = null, intervenant = null, today = null, switchLog: changes = [], switches = [], decisionSwitchLog = null, log = null, marks = [] } = {}) {
   const end = today || (trials.reduce((m, t) => (t && t.day && t.day > m ? t.day : m), '')) || '';
   // Filtrage local unique avant la boucle des jours (pas de requête, pas de N+1).
   const pool = trials.filter((t) => scored(t) && (!goalId || t.goalId === goalId)
@@ -118,7 +118,12 @@ export function goalChartData(trials, goalId, { days = 14, environment = null, i
     .filter((e) => e && e.day && (!firstDay || (e.day >= firstDay && e.day <= lastDay)) && goalSwitchOk(e.name))
     .map((e) => ({ day: e.day, name: String(e.name || ''), value: e.value === undefined ? null : e.value, ts: Number(e.ts) || 0 }))
     .sort((a, b) => (a.day === b.day ? a.ts - b.ts : (a.day < b.day ? -1 : 1)));
-  return { goalId, days: list, r1Day, total: list.reduce((n, d) => n + d.total, 0), probes, probeCounts, switches: switchMarks };
+  // Lot X (L X-03, L X-07) : repères du carnet du jour, dessinés à part des interrupteurs du Lot S.
+  const carnetMarks = (Array.isArray(marks) ? marks : [])
+    .filter((m) => m && m.day && (!firstDay || (m.day >= firstDay && m.day <= lastDay)))
+    .map((m) => ({ day: m.day, kind: String(m.kind || ''), label: String(m.label || m.kind || '') }))
+    .sort((a, b) => (a.day === b.day ? a.kind.localeCompare(b.kind) : (a.day < b.day ? -1 : 1)));
+  return { goalId, days: list, r1Day, total: list.reduce((n, d) => n + d.total, 0), probes, probeCounts, switches: switchMarks, marks: carnetMarks };
 }
 
 // Graphique SVG simple : barres par jour (vert = seul, orange = avec aide, gris = non réussi),
@@ -189,8 +194,21 @@ export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
     return `<g><line x1="${x}" y1="3" x2="${x}" y2="${padT + 6}" stroke="#4527A0" stroke-width="2"/><circle cx="${x}" cy="3" r="2.5" fill="#4527A0"/><title>${escapeXml(s.day || label)} : changement « ${escapeXml(switchLabel(s.name))} » = ${escapeXml(val)}</title></g>`;
   }).join('');
   const switchGroup = switchMarks ? `<g class="goal-switch-marks" aria-label="Changements de réglage">${switchMarks}</g>` : '';
+  // Lot X : chaque repère du carnet est un trait vertical discret avec un petit carré (icône différente du rond
+  // des interrupteurs), placé plus bas pour ne jamais se superposer aux traits du Lot S.
+  const carnetMarks = (data && Array.isArray(data.marks) ? data.marks : []).map((m) => {
+    let idx = days.findIndex((d) => d.day === m.day);
+    if (idx < 0) idx = days.findIndex((d) => d.day >= m.day);
+    if (idx < 0) return '';
+    const x = padL + idx * colW + colW / 2;
+    const label = m.day ? `${m.day.slice(8)}/${m.day.slice(5, 7)}` : '';
+    const yTop = padT + 12;
+    const yBottom = Math.max(yTop + 4, y0 - 1);
+    return `<g class="goal-carnet-mark" data-mark-day="${escapeXml(m.day)}"><line x1="${x}" y1="${yTop}" x2="${x}" y2="${yBottom}" stroke="#2F6F6A" stroke-width="1.5" stroke-dasharray="2 2"/><rect x="${x - 2.5}" y="${yTop - 2.5}" width="5" height="5" rx="1" fill="#2F6F6A"/><title>${escapeXml(label)} : ${escapeXml(m.label)}</title></g>`;
+  }).join('');
+  const carnetGroup = carnetMarks ? `<g class="goal-carnet-marks" aria-label="Repères du carnet">${carnetMarks}</g>` : '';
   const empty = days.every((d) => d.total === 0 && !(d.probes && d.probes.total > 0)) ? `<text x="${width / 2}" y="${padT + chartH / 2}" text-anchor="middle" font-size="13" fill="currentColor">Pas encore d’essai sur cette période</text>` : '';
-  return `<svg class="goal-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Essais par jour pour cet objectif (sondes et changements séparés)">${r1Line}${bars}${probeLegend}${switchGroup}${empty}</svg>`;
+  return `<svg class="goal-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Essais par jour pour cet objectif (sondes, changements et repères du carnet séparés)">${r1Line}${bars}${probeLegend}${switchGroup}${carnetGroup}${empty}</svg>`;
 }
 
 // Conseils de décision (L R-24) : phrases simples, sans mot interdit, sans diagnostic.

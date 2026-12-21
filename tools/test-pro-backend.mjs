@@ -13,7 +13,7 @@ import {
   proChildCreatePayload, isLocalNickname, cleanNickname, withLocalNickname,
   applyServerNickname, localNicknameOf,
 } from '../modules/pro-backend.js';
-import { PRO_LICENSE_RE, proLicenseProblem } from '../modules/pro-auth.js';
+import { PRO_LICENSE_RE, proLicenseProblem, PRO_ROLES, cleanProRole } from '../modules/pro-auth.js';
 import { FOLLOWUP_KIND, CODE_RE } from '../modules/followup-schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -76,7 +76,7 @@ assert.match(PRO_ERROR_MESSAGES.quota_snapshot_64k, /64 Ko/);
 assert.match(proErrorMessage(400, 'quota_dossiers_50'), /50 dossiers actifs/);
 assert.match(proErrorMessage(400, 'quota_snapshot_64k'), /64 Ko/);
 assert.match(proErrorMessage(400, 'rpps_requis_activation'), /numéro RPPS/);
-assert.equal(proErrorMessage(409, 'message inconnu'), 'Ce code dossier est déjà utilisé par un de vos patients.',
+assert.equal(proErrorMessage(409, 'message inconnu'), 'Ce code dossier est déjà utilisé dans un de vos dossiers.',
   'un code serveur inconnu retombe sur le message HTTP');
 assert.equal(proErrorMessage(500, ''), 'Le serveur ne répond pas pour le moment. Réessayez plus tard.');
 assert.equal(proErrorMessage(400, ''), 'Opération impossible (code 400).');
@@ -251,8 +251,11 @@ assert.match(proCabinet, /rpps/, 'le numéro part dans les métadonnées d’ins
 const authSource = read('modules/pro-auth.js');
 assert.match(authSource, /PRO_LICENSE_RE/, 'le format du numéro est validé côté client');
 assert.match(authSource, /rpps,/, 'proSignUp transmet le numéro au serveur');
-assert.match(authSource, /profile\.role === 'pedopsychiatre' \? 'pedopsychiatre' : 'orthophoniste'/,
-  'le client n’envoie jamais le rôle admin');
+assert.match(authSource, /cleanProRole\(profile\.role\)/, 'le client nettoie le rôle avant l’envoi');
+assert.deepEqual(PRO_ROLES, ['orthophoniste', 'pedopsychiatre', 'psychologue'], 'trois rôles praticiens acceptés');
+assert.equal(cleanProRole('psychologue'), 'psychologue', 'le rôle psychologue est accepté');
+assert.equal(cleanProRole('admin'), 'orthophoniste', 'le rôle admin est refusé côté client');
+assert.equal(cleanProRole(''), 'orthophoniste', 'un rôle vide retombe sur orthophoniste');
 
 // --- 8. Lot M : le surnom d'un dossier ne part jamais (M-T1) -----------------------
 const payload = proChildCreatePayload({
@@ -283,6 +286,8 @@ assert.equal(isLocalNickname({ ...localRecord, label: '' }), false, 'M-04 : une 
 assert.equal(isLocalNickname({ ...localRecord, label: 'Patient 1' }), false,
   'M-04 : « Patient 1 » est le libellé automatique, pas un surnom');
 assert.equal(isLocalNickname({ ...localRecord, label: 'Patient 1', labelIsPlaceholder: true }), false);
+assert.equal(isLocalNickname({ ...localRecord, label: 'Enfant 1' }), false,
+  'M-04 : « Enfant 1 » est le nouveau libellé automatique, pas un surnom');
 
 // M-T2 : un surnom local existant n'est jamais écrasé par le serveur.
 const kept = applyServerNickname(localRecord, 'Autre surnom');

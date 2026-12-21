@@ -473,7 +473,7 @@ test('Lot S : étape 6 — main pour une cible nouvelle, aucune aide pour une ci
       document.body.append(board);
       const start = performance.now();
       let helpAt = null;
-      for (let i = 0; i < 70; i += 1) {
+      for (let i = 0; i < 250; i += 1) { // Lot AD : l'aide arrive après 3 s, plus jamais à 0 s
         if (board.querySelector('.choice-hand-hint.help-hand')) {
           helpAt = Math.round(performance.now() - start);
           break;
@@ -507,7 +507,8 @@ test('Lot S : étape 6 — main pour une cible nouvelle, aucune aide pour une ci
     };
   });
   expect(res.fresh.helpAt).not.toBeNull();
-  expect(res.fresh.helpAt).toBeLessThan(1200);
+  expect(res.fresh.helpAt).toBeGreaterThanOrEqual(2800); // Lot AD : l'enfant a 3 s pour essayer
+  expect(res.fresh.helpAt).toBeLessThan(4500);
   expect(res.fresh.helpHand).toBe(1);
   expect(res.fresh.hintOnCorrect).toBe(1);
   expect(res.known.helpAt).toBeNull();
@@ -549,7 +550,7 @@ test('Lot S : mouvement réduit — main fixe, sans « lwld » / « الولد �
     });
     document.body.append(board);
     let hand = null;
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < 250; i += 1) { // Lot AD : aide après 3 s
       hand = board.querySelector('.choice-hand-hint.help-hand');
       if (hand) break;
       await wait(20);

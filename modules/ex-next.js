@@ -10,7 +10,7 @@ import { hygieneHubScreen } from './ex-hygiene.js';
 // Trois types de jeu : choisir (choiceGame), mettre dans l'ordre (orderGame), activité guidée notée par l'adulte (coachGame).
 // Les images viennent du catalogue (pictogrammes / photos en ligne, dessins hors ligne) : aucun appel réseau n'est obligatoire.
 import { h, btn, escapeHtml, svgNode } from './util.js';
-import { speak, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
+import { speak, sayWordIn, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, people } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
@@ -117,7 +117,7 @@ function orderGame(goalId, make) {
         el.classList.add('right');
         slots.children[index].classList.add('on');
         index += 1;
-        if (s.label) speak(s.label);
+        if (s.label) sayWordIn(s.label, getActiveLang()); // Lot AD
         if (index === t.steps.length) {
           playClap();
           rateFromOutcome(goalId, outcomeFromErrors(errors), { item: t.item, meta: { level: p.level, game: 'ordre', ...(t.item !== undefined && t.item !== null ? { target: String(t.item) } : {}) } });

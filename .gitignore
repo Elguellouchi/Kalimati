@@ -24,3 +24,9 @@ _pages-site/
 # Lot Vercel : dossier publié, reconstruit à chaque déploiement
 .vercel-site*/
 .vercel
+/store-shots/
+
+# Lot AD : voix des jeux faites sur le PC familial (le paquet est déballé dans voix/dr par tools/preparer-voix-jeux-dr.mjs)
+scripts/voix-openai/jeux-dr/
+scripts/voix-openai/voix-jeux-dr.json
+scripts/voix-openai/.env

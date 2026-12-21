@@ -7,6 +7,7 @@
 // État partagé : aucun. Journal erreurs : aucun.
 
 import { levelParams } from './level-engine.js';
+export { FIRST_LOOK_MS } from './trial-engine.js'; // Lot AD : temps laissé à l'enfant avant toute aide
 
 // Étape 1 à 6 d'un niveau (même calcul que partout : levelParams(level).stage).
 export function stageOfLevel(level) {

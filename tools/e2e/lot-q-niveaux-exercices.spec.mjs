@@ -313,9 +313,9 @@ test('L Q-03 — aide de l’adulte +2 s étape 4, +4 s étape 5 (base 3 s)', as
   await callWidgets(page, 'setHintDelaySec', 3, { persist: false });
   const hand = page.locator('.exercise-body .choice-hand-hint.help-hand');
 
-  // Lot R (L R-05) : sur une cible nouvelle (2 premières présentations), la main arrive tout de suite.
+  // Lot R (L R-05) puis Lot AD : sur une cible nouvelle, la main arrive après 3 s (plus jamais à 0 s).
   await setLevel(page, 301);
-  await expect(hand).toBeVisible({ timeout: 1500 });
+  await expect(hand).toBeVisible({ timeout: 5000 });
 
   // Cible déjà vue 4 fois : les délais de l'adulte s'appliquent (+2 s étape 4, +4 s étape 5).
   // L S-06 : la cible vient du moteur ; on marque comme connues toutes les cibles possibles de B.1.

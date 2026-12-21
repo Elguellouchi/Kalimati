@@ -2,7 +2,7 @@
 // util.js — petits outils partagés : création d'éléments (h, btn), SVG sûr, dates, tirage aléatoire.
 // v10.62 : svgNode et htmlFragment ajoutés, la propriété innerHTML retirée de h().
 // Dépendances : aucune.
-// API exportée : h, svgNode, htmlFragment, mirrorArrows, btn, shuffle, sample, pick, sleep, uid, dayKey, weekKey, addDays, percent, isNewer, escapeHtml, formatTime, skeleton, skeletonTiles.
+// API exportée : h, svgNode, withSvgNamespace, htmlFragment, mirrorArrows, btn, shuffle, sample, pick, sleep, uid, dayKey, weekKey, addDays, percent, isNewer, escapeHtml, formatTime, skeleton, skeletonTiles.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-cloud-lexique.mjs, tools/test-lot2-langues.mjs, tools/test-sync-merge.mjs, tools/test-lot-a.mjs (imports directs).
@@ -66,8 +66,20 @@ function sanitizeNode(root) {
   return root;
 }
 
+// Lot AA (L AA-15) : un SVG sans xmlns n'est pas analysé par DOMParser et ses barres restent invisibles.
+// Fonction pure, sans DOM : ajoute xmlns sur la balise ouvrante <svg> si elle ne le porte pas déjà.
+export function withSvgNamespace(markup) {
+  const text = String(markup || '');
+  const match = /^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg\b[^>]*>/i.exec(text);
+  if (!match) return text;
+  const tag = match[0];
+  if (/\bxmlns\s*=/.test(tag)) return text;
+  const openAt = match.index + tag.search(/<svg\b/i);
+  return `${text.slice(0, openAt + 4)} xmlns="http://www.w3.org/2000/svg"${text.slice(openAt + 4)}`;
+}
+
 export function svgNode(markup) {
-  const doc = new DOMParser().parseFromString(String(markup || ''), 'image/svg+xml');
+  const doc = new DOMParser().parseFromString(withSvgNamespace(markup), 'image/svg+xml');
   if (doc.querySelector('parsererror') || !doc.documentElement || doc.documentElement.nodeName.toLowerCase() !== 'svg') {
     return document.createDocumentFragment();
   }
