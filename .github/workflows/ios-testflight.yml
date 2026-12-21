@@ -6,7 +6,7 @@ name: iPhone vers TestFlight
 # Pour lancer : pousser une étiquette ios-v… (ex. ios-v10.97) ou le commit voulu sur la branche ios-testflight,
 # ou bouton « Run workflow » une fois ce fichier présent sur la branche principale.
 # Secrets à coller par Aziz (Settings > Secrets and variables > Actions) :
-#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (le fichier .p8 en base64).
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (le fichier .p8 collé tel quel, ou en base64).
 on:
   push:
     tags: ['ios-v*']
