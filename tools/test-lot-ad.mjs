@@ -39,6 +39,12 @@ const knownAr = new Set([...LEXIQUE.words.map((w) => w.drAr), ...corrections.map
 for (const [key, [ar]] of Object.entries(GAME_WORDS_DR)) assert.ok(knownAr.has(ar), `mot darija inventé pour « ${key} »`);
 assert.equal(wl.darijaOf('coq').ar, 'فروج', 'le choix d’Aziz passe avant le lexique');
 assert.equal(wl.darijaOf('poisson rouge').ar, 'حوتة', 'mot ajouté par Aziz');
+assert.equal(wl.darijaOf('orange', 'orange').ar, 'ليمون', 'le fruit orange');
+assert.equal(wl.darijaOf('orange', 'formes-orange').ar, 'ليموني', 'la couleur orange (choix d’Aziz)');
+assert.equal(wl.displayWord('orange', 'dr', 'arabe', 'formes-orange'), 'ليموني');
+assert.equal(wl.darijaOf('tableau').ar, 'صبورة', 'tableau de l’école');
+assert.equal(wl.darijaOf('nuage').ar, 'سحابة');
+assert.equal(wl.darijaOf('maîtresse').ar, 'أستاذة', 'féminin');
 assert.deepEqual(wl.darijaOf('facteur'), { ar: 'فاكتور', lat: 'Faktour' });
 assert.deepEqual(wl.darijaOf('Chèvre'), { ar: 'معزة', lat: 'm3za' }, 'majuscules et accents ignorés');
 assert.equal(wl.darijaOf('verre').ar, 'كاس');
@@ -114,8 +120,8 @@ ok('L AD-06 — consigne « Montre : verre » → « وري: كاس » ; le mot 
 // L AD-07 : branchements dans l'appli.
 const widgets = read('modules/widgets.js');
 assert.match(widgets, /import \{ boardWords \} from '\.\/word-lang\.js'/);
-assert.match(widgets, /words\.label\(choice\.label\)/, 'étiquettes des choix traduites');
-assert.match(widgets, /words\.label\(String\(shownWord\)\)/, 'mot affiché après la bonne réponse traduit');
+assert.match(widgets, /words\.label\(choice\.label, choice\.targetId\)/, 'étiquettes des choix traduites');
+assert.match(widgets, /words\.label\(String\(shownWord\), choice\.targetId \|\| targetId\)/, 'mot affiché après la bonne réponse traduit');
 assert.match(widgets, /sayTargetWord\(errTargetId, String\(sayWord\), words\.wordLang, catalogCardsState\)/);
 assert.match(widgets, /localizeWords = true/);
 const ortho = read('modules/ex-ortho.js');

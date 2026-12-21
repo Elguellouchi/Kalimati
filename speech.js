@@ -367,7 +367,7 @@ export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   const card = findCardForTarget(targetId, word, cards);
   if (card) return sayCard(card, lang);
   if (!word) return undefined;
-  const said = spokenWord(word, lang);
+  const said = spokenWord(word, lang, targetId);
   if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
   return speak(said.text, { lang: said.lang });
 }

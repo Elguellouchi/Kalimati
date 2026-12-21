@@ -59,10 +59,12 @@ export function scriptRuns(text, lang = 'fr') {
 }
 
 // Mot darija d'un mot français du lexique : { ar, lat } ou null. Jamais inventé.
-export function darijaOf(fr) {
+// id : identifiant du mot dans le jeu (catalogue). Un même mot français peut avoir deux sens :
+// « orange » le fruit (ليمون) et la couleur (#formes-orange → ليموني) ; l'entrée « #id » passe avant.
+export function darijaOf(fr, id = '') {
   const key = normWord(fr);
   if (!key || hasArabicScript(key)) return null;
-  const entry = GAME_WORDS_DR[key];
+  const entry = (id && GAME_WORDS_DR[`#${normWord(id)}`]) || GAME_WORDS_DR[key];
   if (!entry || !entry[0]) return null;
   return { ar: entry[0], lat: entry[1] || '' };
 }
@@ -71,10 +73,10 @@ const missing = new Set();
 export const missingDarijaWords = () => [...missing];
 
 // Mot à afficher sous l'image, dans la langue de l'enfant. script : 'arabe' ou 'latin' (darija).
-export function displayWord(fr, lang = 'fr', script = 'arabe') {
+export function displayWord(fr, lang = 'fr', script = 'arabe', id = '') {
   const text = fr === undefined || fr === null ? '' : String(fr);
   if (lang !== 'dr' || !text || hasArabicScript(text)) return text;
-  const d = darijaOf(text);
+  const d = darijaOf(text, id);
   if (!d) return text;
   return script === 'latin' ? (d.lat || d.ar) : d.ar;
 }
@@ -82,11 +84,11 @@ export function displayWord(fr, lang = 'fr', script = 'arabe') {
 // Mot à dire : { text, lang, translated, missing }. En darija, le mot darija en lettres arabes
 // (la voix arabe le lit bien, quelle que soit l'écriture affichée). Sinon, le mot tel quel, avec la
 // voix de son écriture.
-export function spokenWord(fr, lang = 'fr') {
+export function spokenWord(fr, lang = 'fr', id = '') {
   const text = fr === undefined || fr === null ? '' : String(fr).trim();
   if (!text) return { text: '', lang: lang || 'fr', translated: false, missing: false };
   if (lang === 'dr' && !hasArabicScript(text)) {
-    const d = darijaOf(text);
+    const d = darijaOf(text, id);
     if (d) return { text: d.ar, lang: 'ar', translated: true, missing: false };
     // Lettres seules et nombres : pas un « mot manquant ».
     const isWord = /[A-Za-z\u00C0-\u024F]{2,}/.test(text);
@@ -103,7 +105,7 @@ export function boardWords(lang = 'fr', localize = true) {
   return {
     wordLang,
     // Étiquette sous l'image : « verre » → « كاس » en darija quand le lexique le connaît.
-    label: (text) => (localize ? displayWord(text, wordLang, getDarijaScript()) : text),
+    label: (text, id = '') => (localize ? displayWord(text, wordLang, getDarijaScript(), id) : text),
     // Bravo qui est un mot du catalogue (« pomme ») : dit en darija s'il existe.
     praise: (text) => { const d = wordLang === 'dr' ? darijaOf(text) : null; return d ? d.ar : text; },
     // Mot dit après le bravo : le mot arabe du choix s'il le porte, sinon le mot cible.

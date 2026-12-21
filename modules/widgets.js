@@ -500,7 +500,7 @@ export function choiceBoard({
   const words = boardWords(getActiveLang(), localizeWords); // Lot AD : étiquettes et mots en darija si connus
   const buttons = boardChoices.map((choice) => {
     const el = h('button', { type: 'button', class: 'choice' },
-      (choice.render ? choice.render() : renderVisual(choice)), choice.label ? h('span', { class: 'label' }, words.label(choice.label)) : null);
+      (choice.render ? choice.render() : renderVisual(choice)), choice.label ? h('span', { class: 'label' }, words.label(choice.label, choice.targetId)) : null);
     el.onclick = () => {
       if (finished) return;
       if (!assessment && ignoreBoardTap(gId, el)) return;
@@ -516,7 +516,7 @@ export function choiceBoard({
         speak(words.praise(praise), { lang: getActiveLang() });
         // L S-09 : « Bravo ! », puis le mot cible 300 ms plus tard ; sans voix, le mot reste affiché sur l'image.
         const shownWord = choice.word || choice.label || choice.fr || choice.spoken || targetWord || null;
-        if (shownWord && !el.querySelector('.label')) el.append(h('span', { class: 'label target-word' }, words.label(String(shownWord))));
+        if (shownWord && !el.querySelector('.label')) el.append(h('span', { class: 'label target-word' }, words.label(String(shownWord), choice.targetId || targetId)));
         const sayWord = words.spoken(winChoice, targetWord); if (sayWord) targetTimer = setTimeout(() => { targetTimer = 0; sayTargetWord(errTargetId, String(sayWord), words.wordLang, catalogCardsState); }, 300);
         if (helped) markBoardHelped(gId);
         if (!assessment) boardCorrect(gId);
