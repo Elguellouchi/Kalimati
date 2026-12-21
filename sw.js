@@ -22,7 +22,7 @@ const FILES = [
   './modules/install-count.js', './modules/install-count-texts.js',
   './modules/ex-coop.js', './modules/ex-visual.js', './modules/puzzle-scene.js', './modules/arabe-repli.js', './modules/ex-receptive.js', './modules/ex-imitation.js',
   './modules/ex-verbal.js', './modules/ex-social.js', './modules/ex-academic.js', './modules/ex-writing.js',
-  './modules/ex-autonomy.js', './modules/ex-hygiene.js', './modules/ex-abc.js', './modules/ex-ortho.js', './modules/ortho-report.js', './modules/atec.js', './modules/admin-beta.js', './modules/admin-files.js', './modules/core-vocabulary-plan.js',
+  './modules/ex-autonomy.js', './modules/ex-hygiene.js', './modules/ex-abc.js', './modules/ex-ortho.js', './modules/ortho-report.js', './modules/atec.js', './modules/admin-beta.js', './modules/app-address.js', './modules/admin-files.js', './modules/core-vocabulary-plan.js',
   './modules/ui-icons.js', './modules/about.js', './modules/rewards-kids.js', './modules/darija-lexicon.js', './modules/friends.js', './modules/morphology.js', './modules/morphology-data.js', './modules/cloud-sync.js', './modules/cloud-cohort.js', './modules/eye-and-packs.js', './modules/version.js', './modules/network-policy.js', './modules/team-mode.js', './modules/study-mode.js', './modules/utterance-log.js', './modules/utterance-stats.js', './modules/utterance-journal.js',
   './modules/section-i18n.js', './modules/section-i18n-dr.js',
   // Lot 10 : pause parent (écran figé) — fichier servi au navigateur
