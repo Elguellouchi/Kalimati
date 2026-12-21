@@ -43,22 +43,22 @@ assert.deepEqual(wl.darijaOf('facteur'), { ar: 'فاكتور', lat: 'Faktour' })
 assert.deepEqual(wl.darijaOf('Chèvre'), { ar: 'معزة', lat: 'm3za' }, 'majuscules et accents ignorés');
 assert.equal(wl.darijaOf('verre').ar, 'كاس');
 assert.equal(wl.darijaOf('orange').ar, 'ليمون', 'le fruit garde son mot (la couleur a sa propre entrée)');
-assert.equal(wl.darijaOf('dinde'), null, 'mot absent : rien d’inventé');
+assert.equal(wl.darijaOf('licorne'), null, 'mot absent : rien d’inventé');
 assert.equal(wl.darijaOf('كاس'), null);
 const covered = CATALOG.filter((c) => wl.darijaOf(c.fr)).length;
-assert.ok(covered >= 285, `catalogue des jeux : ${covered} mots darija sur ${CATALOG.length}`);
+assert.ok(covered >= 300, `catalogue des jeux : ${covered} mots darija sur ${CATALOG.length}`);
 ok(`L AD-02 — ${Object.keys(GAME_WORDS_DR).length} mots darija (lexique + ${corrections.length} choix d’Aziz, aucun inventé) ; catalogue des jeux couvert à ${covered}/${CATALOG.length}`);
 
 // L AD-03 : mot montré et mot dit dans la langue de l'enfant.
 assert.equal(wl.displayWord('facteur', 'dr', 'arabe'), 'فاكتور');
 assert.equal(wl.displayWord('facteur', 'dr', 'latin'), 'Faktour');
 assert.equal(wl.displayWord('facteur', 'fr', 'arabe'), 'facteur', 'en français rien ne change');
-assert.equal(wl.displayWord('dinde', 'dr', 'arabe'), 'dinde', 'sans mot darija, le mot reste affiché');
+assert.equal(wl.displayWord('licorne', 'dr', 'arabe'), 'licorne', 'sans mot darija, le mot reste affiché');
 assert.deepEqual(wl.spokenWord('verre', 'dr'), { text: 'كاس', lang: 'ar', translated: true, missing: false });
 assert.deepEqual(wl.spokenWord('verre', 'fr'), { text: 'verre', lang: 'fr', translated: false, missing: false });
-assert.deepEqual(wl.spokenWord('dinde', 'dr'), { text: 'dinde', lang: 'fr', translated: false, missing: true }, 'mot manquant : voix française, jamais la voix arabe');
+assert.deepEqual(wl.spokenWord('licorne', 'dr'), { text: 'licorne', lang: 'fr', translated: false, missing: true }, 'mot manquant : voix française, jamais la voix arabe');
 assert.equal(wl.spokenWord('A', 'dr').missing, false, 'une lettre seule n’est pas un mot manquant');
-assert.ok(wl.missingDarijaWords().includes('dinde'));
+assert.ok(wl.missingDarijaWords().includes('licorne'));
 const b = wl.boardWords('dr', true);
 assert.equal(b.label('verre'), 'كاس');
 assert.equal(b.praise('pomme'), wl.darijaOf('pomme').ar);
@@ -94,7 +94,7 @@ await speech.sayTargetWord('chevre', 'chèvre', 'dr', []);
 assert.deepEqual(take(), [{ text: 'معزة', voice: 'Majed', lang: 'ar-SA' }], 'chèvre en darija : معزة, voix arabe');
 await speech.sayTargetWord('chevre', 'chèvre', 'fr', []);
 assert.deepEqual(take(), [{ text: 'chèvre', voice: 'Thomas', lang: 'fr-FR' }], 'en français : chèvre, voix française');
-await speech.sayTargetWord('dinde', 'dinde', 'dr', []);
+await speech.sayTargetWord('licorne', 'licorne', 'dr', []);
 assert.equal(take()[0].voice, 'Thomas', 'mot sans darija : voix française, jamais la voix arabe');
 const card = { id: 'c-metiers-facteur', fr: 'Facteur', ar: 'فاكتور', dr: 'Faktour', audios: {} };
 assert.equal(speech.findCardForTarget('facteur', 'facteur', [card]), card, 'la carte « Facteur » est retrouvée depuis le mot du jeu « facteur »');
