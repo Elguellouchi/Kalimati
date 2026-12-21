@@ -92,7 +92,8 @@ Conditions d'utilisation : contrat de licence standard d'Apple (EULA).
 - Catégorie principale : **Éducation**. Secondaire : **Style de vie** ou aucune. Jamais « Médecine » ni « Santé et forme ».
 - Prix : gratuit. Aucun achat intégré.
 - Appareils : **iPhone et iPad** (conseillé, voir §5).
-- URL d'assistance : https://www.kalimati.ma (doit montrer un moyen de contact : adresse e-mail à confirmer par Aziz).
+- URL d'assistance : https://www.kalimati.ma/confidentialite (elle montre l'adresse contact@kalimati.ma).
+- Adresse de contact : contact@kalimati.ma (donnée par Aziz le 21 déc. 2026).
 - URL marketing : https://www.kalimati.ma
 - URL de confidentialité : https://www.kalimati.ma/confidentialite (en ligne seulement après le « Publie » d'Aziz).
 - Copyright : « 2026 » suivi du nom du vendeur affiché par Apple (nom légal d'Aziz). À confirmer par Aziz.
@@ -140,7 +141,7 @@ Kalimati is a free picture-communication app (AAC) for children who do not speak
 - No ads, no tracking, no in-app purchase.
 - The app does not give medical advice and does not diagnose anything. It is a communication tool.
 
-Contact : adresse e-mail et téléphone d'Aziz, à remplir par lui dans le champ « Coordonnées » de la révision.
+Coordonnées pour la révision : e-mail contact@kalimati.ma ; nom et téléphone à remplir par Aziz.
 
 ## 7. Captures d'écran
 
@@ -153,7 +154,7 @@ Fabriquées par le workflow « Captures pour les stores » depuis la vraie app 1
 ## 8. Ce qui reste à Aziz (ses clics)
 
 1. Dire oui aux textes et aux captures.
-2. Confirmer l'adresse de contact, puis « Publie » pour la page confidentialité.
+2. « Publie » pour la page confidentialité (adresse contact@kalimati.ma déjà mise).
 3. Créer la clé App Store Connect et coller les trois secrets GitHub (voir `docs/stores/testflight.md`).
 4. Remplir les questionnaires : âge, confidentialité, chiffrement (déjà « non »).
 5. Cliquer « Envoyer pour examen ».
