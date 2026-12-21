@@ -363,11 +363,18 @@ export function sayWordIn(word, lang = 'fr') {
 }
 // Lot AD : sans carte, le mot est dit dans la langue de l'enfant. En darija, le mot darija du lexique
 // avec la voix arabe ; s'il manque, le mot français avec la voix française (noté dans le journal).
+// Lot AD (voix Shimmer des jeux) : en darija, le mot du jeu passe par sayCard avec l'identifiant « jeu-<id> »,
+// donc voix/dr/jeu-<id>.mp3 s'il est livré avec le même mot (voix/index.json), sinon la voix du téléphone.
+// Une carte CAA garde la main si sa voix dit déjà ce mot, ou si le parent l'a enregistrée.
 export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   const card = findCardForTarget(targetId, word, cards);
+  const said = word ? spokenWord(word, lang, targetId) : null;
+  const gameId = /^[a-z0-9-]+$/.test(String(targetId || '')) ? `jeu-${targetId}` : '';
+  const gameCard = lang === 'dr' && said?.translated && gameId ? { id: gameId, fr: String(word), ar: said.text, audios: {} } : null;
+  const cardSaysIt = card && ((card.sayAr || card.ar) === said?.text || recordingFor(card, lang));
+  if (gameCard && !cardSaysIt) return sayCard(gameCard, lang);
   if (card) return sayCard(card, lang);
   if (!word) return undefined;
-  const said = spokenWord(word, lang, targetId);
   if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
   return speak(said.text, { lang: said.lang });
 }

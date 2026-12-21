@@ -135,4 +135,33 @@ assert.ok(fs.existsSync(path.join(ROOT, 'docs/comptes-rendus/lot-AD.md')), 'comp
 assert.match(read('package.json'), /tools\/test-lot-ad\.mjs/);
 ok('L AD-07 — plateau de choix, ateliers d’orthophonie et parcours branchés ; fichiers précachés ; compte rendu');
 
-console.log('\n🎉 test-lot-ad : OK (7 vérifications).');
+// L AD-08 : voix enregistrées (Shimmer) des mots des jeux, faites sur le PC familial, jouées avant la voix du téléphone.
+const prep = await load('tools/preparer-voix-jeux-dr.mjs');
+const list = prep.buildList();
+assert.equal(read('scripts/voix-openai/jeux-dr.json'), prep.renderList(list), 'jeux-dr.json doit être régénéré (node tools/preparer-voix-jeux-dr.mjs)');
+assert.ok(list.mots.length >= 300, `${list.mots.length} mots à enregistrer`);
+assert.deepEqual(list.mots.find((m) => m.id === 'jeu-formes-orange'), { id: 'jeu-formes-orange', fr: 'orange', texte: 'ليموني', latin: 'limouni' }, 'la couleur orange garde son mot');
+assert.ok(list.mots.every((m) => /^jeu-[a-z0-9-]+$/.test(m.id) && knownAr.has(m.texte)), 'identifiants sûrs, aucun mot inventé');
+const gen2 = read('scripts/voix-openai/gen-openai-voix.mjs');
+assert.match(gen2, /--jeux/);
+assert.match(gen2, /opt\('--voix', 'shimmer'\)/, 'voix Shimmer par défaut pour les jeux');
+assert.ok(!/sk-[A-Za-z0-9]{10,}/.test(gen2), 'aucune clé dans le script');
+const fakeMp3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(2000, 1)]).toString('base64');
+const { kept, skipped } = prep.unpack({ mots: {
+  'jeu-chevre': { texte: 'معزة', mp3: fakeMp3 },
+  'jeu-pomme': { texte: 'ancien mot', mp3: fakeMp3 },
+  'jeu-banane': { texte: 'بنان', mp3: Buffer.from('pas un son').toString('base64') },
+  '../sw': { texte: 'x', mp3: fakeMp3 },
+} }, list);
+assert.deepEqual(kept.map((k) => k.id), ['jeu-chevre'], 'seul le son au bon mot, vrai mp3, est gardé');
+assert.deepEqual(skipped.sort(), ['../sw', 'jeu-banane', 'jeu-pomme'].sort());
+globalThis.fetch = async () => new Response(JSON.stringify({ fr: {}, dr: { 'jeu-chevre': 'معزة' } }), { status: 200 });
+await speech.loadDefaultVoices();
+assert.equal(speech.defaultVoiceUrl({ id: 'jeu-chevre', fr: 'chèvre', ar: 'معزة' }, 'dr'), './voix/dr/jeu-chevre.mp3', 'son livré : il est joué');
+assert.equal(speech.defaultVoiceUrl({ id: 'jeu-chevre', fr: 'chèvre', ar: 'عتروس' }, 'dr'), null, 'mot changé : pas de vieux son');
+const spch = read('speech.js');
+assert.match(spch, /`jeu-\$\{targetId\}`/, 'le mot du jeu cherche sa voix « jeu-<id> »');
+assert.match(spch, /if \(gameCard && !cardSaysIt\) return sayCard\(gameCard, lang\);/);
+ok(`L AD-08 — ${list.mots.length} mots prêts pour la voix Shimmer ; un son n'est gardé que s'il dit le mot actuel ; joué avant la voix du téléphone`);
+
+console.log('\n🎉 test-lot-ad : OK (8 vérifications).');
