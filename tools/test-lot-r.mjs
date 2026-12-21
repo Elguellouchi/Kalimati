@@ -81,15 +81,15 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   ok('positions : 200 plateaux par taille, jamais 3 fois de suite, écart ≤ 2 par 12');
 }
 
-// 4. Délais d'aide : 0, 0, 2 s, 4 s, puis délai de base ; étape 6 sans aide sauf cible nouvelle.
+// 4. Délais d'aide (Lot AD : jamais à 0 s) : 3 s, 3 s, 3 s, 4 s, puis délai de base ; étape 6 sans aide sauf cible nouvelle.
 {
   let s = defaultTrialState();
   const id = 'chat';
-  assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1 }), 0, '1re présentation : immédiat');
+  assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1 }), 3000, '1re présentation : 3 s pour essayer');
   ({ state: s } = applyTrial(s, { targetId: id, result: 'prompt', day: '2026-12-15', kind: 'target' }));
-  assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1 }), 0, '2e présentation : immédiat');
+  assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1 }), 3000, '2e présentation : 3 s');
   ({ state: s } = applyTrial(s, { targetId: id, result: 'prompt', day: '2026-12-15', kind: 'target' }));
-  assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1 }), 2000, '3e : 2 s');
+  assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1 }), 3000, '3e : 3 s');
   ({ state: s } = applyTrial(s, { targetId: id, result: 'prompt', day: '2026-12-15', kind: 'target' }));
   assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1 }), 4000, '4e : 4 s');
   ({ state: s } = applyTrial(s, { targetId: id, result: 'prompt', day: '2026-12-15', kind: 'target' }));
@@ -97,13 +97,13 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   assert.equal(helpDelayFor(s, id, { baseSec: 0, stage: 1 }), null, 'pas d’aide');
   assert.equal(helpDelayFor(s, id, { baseSec: null, stage: 1 }), null, 'base nulle : pas d’aide');
   assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 6 }), null, 'étape 6 : plus d’aide automatique');
-  assert.equal(helpDelayFor(s, 'nouveau', { baseSec: 5, stage: 6 }), 0, 'étape 6 : cible nouvelle aider tout de suite');
+  assert.equal(helpDelayFor(s, 'nouveau', { baseSec: 5, stage: 6 }), 3000, 'étape 6 : cible nouvelle aidée après 3 s');
   assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1, scanning: true }), null, 'balayage géré par l’appelant');
   assert.equal(isNewTarget(s, 'jamais-vu'), true);
   ok('délais d’aide : 0, 0, 2 s, 4 s, base ; pas d’aide et étape 6 respectés');
 }
 
-// 5. Deux erreurs consécutives : la cible repart comme neuve (aide immédiate).
+// 5. Deux erreurs consécutives : la cible repart comme neuve (aide après 3 s, Lot AD).
 {
   let s = defaultTrialState();
   const id = 'chien';

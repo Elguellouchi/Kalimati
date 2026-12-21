@@ -1067,16 +1067,16 @@ await check('voix carte CAA : findCardForTarget (id/vkey/fr), sayTargetWord → 
   assert.match(widgetsCode, /sayTargetWord\(\s*errTargetId\s*,\s*String\((?:targetWord|spokenWord|sayWord)\)\s*,\s*(?:getActiveLang\(\)|words\.wordLang)\s*,\s*catalogCardsState\s*\)/, 'widgets appelle sayTargetWord avec le catalogue de cartes');
 });
 
-// 25. Étape 6 : aide immédiate pour une cible nouvelle, aucune aide automatique pour une cible connue.
-await check('étape 6 : aide immédiate cible nouvelle, aucune aide automatique cible connue', async () => {
+// 25. Étape 6 : aide après 3 s (Lot AD) pour une cible nouvelle, aucune aide automatique pour une cible connue.
+await check('étape 6 : aide après 3 s cible nouvelle, aucune aide automatique cible connue', async () => {
   let s = defaultTrialState();
   for (let i = 0; i < 2; i += 1) ({ state: s } = applyTrial(s, { targetId: 'connue', result: 'prompt', day: '2026-12-16', kind: 'target', stage: 6 }));
   ({ state: s } = applyTrial(s, { targetId: 'connue', result: 'prompt', day: '2026-12-16', kind: 'target', stage: 6 }));
   assert.equal(helpDelayFor(s, 'connue', { baseSec: 3, stage: 6 }), null, 'cible connue (3 présentations) : plus d’aide auto à l’étape 6');
-  assert.equal(helpDelayFor(s, 'nouvelle', { baseSec: 3, stage: 6 }), 0, 'cible jamais vue : aide immédiate à l’étape 6');
+  assert.equal(helpDelayFor(s, 'nouvelle', { baseSec: 3, stage: 6 }), 3000, 'cible jamais vue : aide après 3 s à l’étape 6');
   let s1 = defaultTrialState();
   ({ state: s1 } = applyTrial(s1, { targetId: 'nouvelle', result: 'prompt', day: '2026-12-16', kind: 'target', stage: 6 }));
-  assert.equal(helpDelayFor(s1, 'nouvelle', { baseSec: 3, stage: 6 }), 0, 'cible vue 1 fois (< 2 présentations) : aide immédiate');
+  assert.equal(helpDelayFor(s1, 'nouvelle', { baseSec: 3, stage: 6 }), 3000, 'cible vue 1 fois (< 2 présentations) : aide après 3 s');
   const s2 = applyTrial(s1, { targetId: 'nouvelle', result: 'prompt', day: '2026-12-16', kind: 'target', stage: 6 }).state;
   assert.equal(helpDelayFor(s2, 'nouvelle', { baseSec: 3, stage: 6 }), null, 'cible à 2 présentations : plus d’aide auto à l’étape 6');
 });

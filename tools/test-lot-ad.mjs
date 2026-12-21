@@ -183,4 +183,13 @@ assert.match(scene, /createElementNS\(SVG_NS, 'text'\)/);
 assert.ok(read('sw.js').includes("'./modules/puzzle-scene.js'"), 'puzzle-scene.js précaché');
 ok('L AD-09 — puzzle : le dessin (emoji) est fait en SVG dans la page, image et pièces ; la photo reste découpée sur canvas');
 
-console.log('\n🎉 test-lot-ad : OK (9 vérifications).');
+// L AD-10 : l'aide ne montre jamais la réponse dès l'ouverture : l'enfant a 3 s pour essayer.
+const te = await load('modules/trial-engine.js');
+assert.equal(te.FIRST_LOOK_MS, 3000);
+assert.equal(te.helpDelayFor(te.defaultTrialState(), 'tout-neuf', { baseSec: 5, stage: 1 }), 3000, 'mot nouveau : main après 3 s');
+assert.equal(te.helpDelayFor(te.defaultTrialState(), 'tout-neuf', { baseSec: 0, stage: 1 }), 3000, 'le moteur seul ; « pas d’aide » est géré par le plateau');
+assert.match(read('modules/widgets.js'), /demoTimer = setTimeout\(playSilentDemo, Math\.max\(0, Number\(demoDelayMs\) \|\| 0\)\)/, 'la démo attend aussi');
+assert.match(read('modules/widgets.js'), /demoDelayMs = FIRST_LOOK_MS/);
+ok('L AD-10 — aide et démo : 3 s pour que l’enfant essaie avant de voir la réponse');
+
+console.log('\n🎉 test-lot-ad : OK (10 vérifications).');

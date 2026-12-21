@@ -20,7 +20,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { boardWords } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { levelParams, effectiveChoices } from './level-engine.js';
-import { applyStageHelpDelay, autoHelpAllowed } from './lot-q.js';
+import { applyStageHelpDelay, autoHelpAllowed, FIRST_LOOK_MS } from './lot-q.js';
 import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf, boardKind, boardAwardsStar } from './choice-trial.js';
 import { maybeSessionUI } from './session-plan.js';
 import {
@@ -439,7 +439,7 @@ export function choiceBoard({
   praise = 'Bravo !',
   gameId = null,
   hintDelaySec = undefined,
-  demoDurationMs = DEMO_DURATION_MS,
+  demoDurationMs = DEMO_DURATION_MS, demoDelayMs = FIRST_LOOK_MS, // Lot AD : la démo attend 3 s que l'enfant essaie
   assessment = false,
   targetCount = null,
   targetId = null,
@@ -621,7 +621,7 @@ export function choiceBoard({
     const stage = ctx ? levelParams(ctx.level).stage : 1;
     if (!hasSeenGameDemo(gId)) {
       markGameDemoSeen(gId);
-      if (autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) playSilentDemo();
+      if (autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) demoTimer = setTimeout(playSilentDemo, Math.max(0, Number(demoDelayMs) || 0));
       else scheduleHelp();
     } else scheduleHelp();
   }
