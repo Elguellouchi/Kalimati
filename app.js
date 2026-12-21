@@ -1,7 +1,7 @@
 // Kalimati v10.27 (darija en lettres arabes par défaut ; arabe standard sur les écrans enfant ; thèmes cahier d’école, simple, noir et blanc).
 import { markStartupStart, recordFirstRender } from './modules/startup-timing.js'; // Lot 1, L1-04 : chronomètre de démarrage, le plus tôt possible
 import './modules/util.js'; // en premier : garde-fou contre les textes « null »
-import './modules/storage.js';
+import './modules/storage.js'; import { startInstallCount } from './modules/install-count.js'; // Lot T (v10.90) : compteur anonyme d'installations
 import { GRAMMAR, visualKeyOf, TOILET_CARD_ID, cardAudio, foldLegacyAudio } from './data.js';
 import * as db from './db.js';
 import { sayCard, sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, speak, unlockAudio, loadDefaultVoices, defaultVoiceUrl, setCloudSpeechAllowed, SPEECH_SETTING_KEY, lastAmazighPlay } from './speech.js';
@@ -80,7 +80,7 @@ const REMINDER_CHECK_MS = 30000;
 const SNOOZE_MS = 10 * 60000;
 // v9.7 : la sauvegarde simple garde aussi le planning, les histoires, le bilan ATEC, les mots proposés et le toucher adapté.
 const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'clinic', 'profile', 'toiletReminder', 'levels',
-  'customSchedules', 'scheduleTempOverrides', 'stories', 'atecHistory', 'atec_history', 'aacHistory', 'touch', 'visualStyle', 'childGender', 'therapistName', 'speechCloudAllowed', 'friendsAlbum', 'hideFriends', 'timerShowNumbers', 'uppercaseText', 'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone', 'localNumbers']; EXPORTED_SETTINGS.push('kidShortcuts'); // Lot L (L1.2) : les raccourcis suivent la sauvegarde simple
+  'customSchedules', 'scheduleTempOverrides', 'stories', 'atecHistory', 'atec_history', 'aacHistory', 'touch', 'visualStyle', 'childGender', 'therapistName', 'speechCloudAllowed', 'friendsAlbum', 'hideFriends', 'timerShowNumbers', 'uppercaseText', 'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone', 'localNumbers']; EXPORTED_SETTINGS.push('kidShortcuts', 'carnetJour', 'focusGoals', 'pinnedTips'); // Lot L (L1.2), Lot X (L X-04, L X-12, L X-13) : ces réglages suivent la sauvegarde simple
 
 // Lot I (E02) : trois colonnes par défaut, comme la maquette de référence.
 // Un parent qui choisit 2, 4 ou 5 dans « Taille » garde son choix enregistré.
@@ -647,7 +647,7 @@ async function init() {
   // Une photo changée dans un exercice se met aussi à jour sur les cartes de l'espace Parler.
   // v10.4 : après un pack de cartes ou une synchro, on relit les données sans recharger la page
   // (la phrase en cours et le son ne sont pas coupés).
-  document.addEventListener('kalimati-data-updated', () => { void refreshAfterDataUpdate(); });
+  document.addEventListener('kalimati-data-updated', () => { void refreshAfterDataUpdate(); }); window.addEventListener('kalimati-open-abc', async () => { if (state.parent !== true) return; try { const { abcScreen } = await import('./modules/ex-abc.js'); nav.openScreen(() => abcScreen(nav)); } catch (error) { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'lot_x_abc_ouverture', { module: 'app.js', sev: 'warn' }); } }); window.addEventListener('kalimati-period-changed', () => { if (state.space === 'home') renderView(); }); // Lot X : lien ABC depuis le carnet, et carte « Pour cette période »
   document.addEventListener('visual-changed', () => { if (['talk', 'home'].includes(state.space)) renderView(); renderStrip(); });
   renderAll();
   // Lot 13 (C1) : les grilles importées reviennent au démarrage, sans retenir le premier écran.
@@ -676,7 +676,7 @@ async function init() {
   startAppUpdateWatch();
 }
 
-init().then(() => { document.documentElement.dataset.kalimatiStarted = '1'; document.getElementById('boot-help')?.remove(); }).catch((error) => {
+init().then(() => { startInstallCount(); document.documentElement.dataset.kalimatiStarted = '1'; document.getElementById('boot-help')?.remove(); }).catch((error) => {
   document.documentElement.dataset.kalimatiStarted = '1'; // le message d'erreur ci-dessous remplace le filet de démarrage
   document.documentElement.classList.remove('theme-pending');
   document.getElementById('boot-help')?.remove();

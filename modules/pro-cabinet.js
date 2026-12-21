@@ -10,6 +10,8 @@
 
 import { h, btn } from './util.js';
 import { proSignIn, proSignUp, proSignOut, proEmail, proLicenseProblem } from './pro-auth.js';
+import { isNativeApp } from './native-bridge.js';
+import { isStoreApp, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96)
 import {
   listProChildren, createProChildAccount, archiveProChild,
   revokeProChildLink, syncProCabinetFollowups, proPairingLinkFor, linkProChildrenLocally,
@@ -29,7 +31,16 @@ async function refreshProChildren(pro, draw) {
   draw();
 }
 
+// Lot AB (v10.96) : dans l'appli des stores, l'Espace Pro Cloud reste sur la version web.
+// Le cabinet local, lui, marche comme avant, sans compte et sans réseau.
+function storeAppProNote() {
+  return h('section', { class: 'card-box stack pro-cloud pro-store-app' },
+    h('h3', {}, '☁️ Espace Pro Cloud'),
+    h('p', { class: 'note pro-store-note' }, storeTextsForPage().team));
+}
+
 export function proCloudBox(ctx) {
+  if (isStoreApp()) return storeAppProNote();
   const { pro, draw, reload, copyText, shortDay } = ctx;
   if (!pro.session) return proSignInBox(ctx);
   const status = h('p', { class: 'note', role: 'status' }, pro.message);
@@ -167,14 +178,15 @@ function proSignInBox(ctx) {
 
   const roleSelect = h('select', { 'aria-label': 'Rôle professionnel' },
     h('option', { value: 'orthophoniste' }, 'Orthophoniste'),
-    h('option', { value: 'pedopsychiatre' }, 'Pédopsychiatre'));
+    h('option', { value: 'pedopsychiatre' }, 'Pédopsychiatre'),
+    h('option', { value: 'psychologue' }, 'Psychologue'));
   const specialtyInput = h('input', { maxlength: 60, placeholder: 'Spécialité (facultatif)', 'aria-label': 'Spécialité' });
   const licenseInput = h('input', {
     required: '',
     inputmode: 'numeric',
     maxlength: 20,
-    placeholder: 'N° RPPS, d’ordre ou INPE (obligatoire)',
-    'aria-label': 'Numéro RPPS, numéro d’ordre ou INPE',
+    placeholder: 'N° RPPS, ADELI, d’ordre ou INPE (obligatoire)',
+    'aria-label': 'Numéro RPPS, ADELI, numéro d’ordre ou INPE',
   });
   const signUpPass = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Mot de passe (6 caractères minimum)', 'aria-label': 'Nouveau mot de passe' });
   const signUpBtn = btn('Créer mon compte praticien', async () => {
@@ -205,11 +217,13 @@ function proSignInBox(ctx) {
   }, 'ghost');
 
   return h('section', { class: 'card-box stack pro-cloud' },
-    h('h3', {}, '☁️ Espace Pro Cloud (orthophonistes, pédopsychiatres)'),
+    h('h3', {}, '☁️ Espace Pro Cloud (orthophonistes, pédopsychiatres, psychologues)'),
     h('p', { class: 'note' }, 'Facultatif et réversible. Suppose le « Mode équipe » (Progrès → Réseau). Le cabinet local fonctionne sans compte.'),
     h('div', { class: 'row wrap' }, emailInput, passInput, signInBtn),
     status,
-    h('details', { class: 'card-box' },
+    // Lot V : dans l'appli des stores, aucun compte ne se crée (sinon Apple et Google exigent la
+    // suppression du compte dans l'appli). La connexion reste possible ; l'inscription se fait sur le web.
+    isNativeApp() ? h('p', { class: 'note pro-signup-web' }, 'Pas encore de compte praticien ? Il se crée depuis la version web de Kalimati, puis vous vous connectez ici.') : h('details', { class: 'card-box' },
       h('summary', {}, '🆕 Créer un compte praticien'),
       h('p', { class: 'note' }, 'La confirmation d’email est obligatoire. Le compte démarre « en attente » : un administrateur vérifie le numéro professionnel et l’active. Aucun dossier ne peut être créé avant.'),
       h('div', { class: 'row wrap' }, roleSelect, specialtyInput, licenseInput, signUpPass),
@@ -217,6 +231,7 @@ function proSignInBox(ctx) {
 }
 
 export function proRightsBox(ctx, record) {
+  if (isStoreApp()) return null;
   const { pro, draw, notify } = ctx;
   const child = (pro.children || []).find((row) => row.patientCode === record.code);
   const claim = (text) => notify(text);
@@ -228,7 +243,7 @@ export function proRightsBox(ctx, record) {
   if (!child) {
     return h('details', { class: 'card-box' },
       h('summary', {}, '🔑 Droits du dossier pro'),
-      h('p', { class: 'note' }, 'Ce patient n’est pas lié à un dossier pro de ce compte. Touchez « Mes dossiers pro » dans le cabinet.'));
+      h('p', { class: 'note' }, 'Cet enfant n’est pas lié à un dossier pro de ce compte. Touchez « Mes dossiers pro » dans le cabinet.'));
   }
   const revokeBtn = h('button', { type: 'button', class: 'btn ghost tiny' }, '🔓 Révoquer le lien');
   let armed = false;

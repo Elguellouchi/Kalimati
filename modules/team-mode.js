@@ -1,7 +1,7 @@
 // 🔒 Réglage parent « Socle Clinique / Mode équipe » et retour au silence réseau.
 // team-mode.js — réglage parent « Socle Clinique strict / Mode équipe » et retour au silence réseau.
 // v10.62 : les catchs vides du mode clinique sont journalisés (JS_RUNTIME).
-// Dépendances : ../db.js, ./util.js, ./network-policy.js, ./online-bank.js, ../speech.js, ./cloud-sync.js, ./sync-screen.js, ./error-log.js.
+// Dépendances : ../db.js, ./util.js, ./network-policy.js, ./online-bank.js, ../speech.js, ./cloud-sync.js, ./sync-screen.js, ./error-log.js, ./store-app.js (Lot AB).
 // API exportée : applyStrictClinicalMode, networkModeBox.
 // État partagé : aucun.
 // Journal erreurs : JS_RUNTIME.
@@ -14,6 +14,7 @@ import { setCloudSpeechAllowed, SPEECH_SETTING_KEY } from '../speech.js';
 import { saveCloudSyncConfig, COHORT_OPTIN_KEY } from './cloud-sync.js';
 import { rememberScreenNavigator } from './sync-screen.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { isStoreApp, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96)
 
 // Repasse toutes les fonctions réseau à l'arrêt. Le mode clinique reste le défaut.
 export async function applyStrictClinicalMode() {
@@ -47,9 +48,15 @@ export function networkModeBox(nav = null) {
   function render() {
     const on = isTeamMode();
     teamChk.checked = on;
+    // Lot AB : dans l'appli des stores, la case reste fermée et le texte dit où trouver le Mode équipe.
+    if (isStoreApp()) {
+      teamChk.disabled = true;
+      status.textContent = storeTextsForPage().team;
+      return;
+    }
     status.textContent = on
       ? '🟠 Mode équipe activé. Les fonctions réseau restent ensuite allumées une par une : synchro Supabase, cohorte d’étude, images ARASAAC/Wikipédia et reconnaissance vocale Google. Rien ne part tant que la fonction concernée n’est pas aussi cochée.'
-      : '🟢 Mode Socle Clinique strict (par défaut) : Kalimati fonctionne entièrement hors ligne. Aucune synchro, aucun envoi à Supabase, ARASAAC, Wikipédia ou Google. Les images et voix déjà gardées dans le téléphone restent disponibles.';
+      : '🟢 Mode Socle Clinique strict (par défaut) : Kalimati fonctionne hors ligne. Seule exception : le compteur anonyme d’installations, avec son propre interrupteur dans Progrès → Réseau. Aucune synchro ni envoi vers ARASAAC, Wikipédia ou Google. Les images et voix déjà gardées dans le téléphone restent disponibles.';
   }
   render();
 

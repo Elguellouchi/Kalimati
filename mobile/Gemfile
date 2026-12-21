@@ -1,0 +1,4 @@
+# Lot AC — outils de la machine Apple de GitHub pour signer et envoyer l'app iPhone à TestFlight.
+source "https://rubygems.org"
+
+gem "fastlane", "~> 2.228"

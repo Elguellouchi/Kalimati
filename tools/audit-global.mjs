@@ -152,6 +152,16 @@ const network = appFiles.filter((f) => /\bfetch\s*\(/.test(read(f)));
 const unexpected = network.filter((f) => !NETWORK_ALLOWED.has(f.replace(/^\.\//, '')));
 if (unexpected.length) fail(`Appels réseau dans des modules non prévus : ${unexpected.join(', ')}`);
 else pass(`Réseau limité à ${network.length} modules connus (banques d’images, voix, synchro opt-in, service worker)`);
+// Lot T (v10.90) : le compteur anonyme passe par fetchWithTimeout, un seul RPC, jamais fetch() nu.
+const installCountSrc = read('modules/install-count.js');
+const installCountOk = /import\s*\{[^}]*\bfetchWithTimeout\b[^}]*\}\s*from\s*'\.\/net-fetch\.js'/.test(installCountSrc)
+  && !/\bfetch\s*\(/.test(installCountSrc)
+  && (installCountSrc.match(/\/rest\/v1\/rpc\//g) || []).length === 1
+  && installCountSrc.includes('kalimati_install_ping')
+  && /import\s*\{[^}]*DEFAULT_SUPABASE_URL[^}]*\}\s*from\s*'\.\/cloud-sync\.js'/.test(installCountSrc)
+  && !/https?:\/\//.test(installCountSrc);
+if (!installCountOk) fail('Compteur d’installations : doit passer par fetchWithTimeout vers le seul RPC kalimati_install_ping');
+else pass('Compteur d’installations : un seul RPC anonyme via fetchWithTimeout, aucun fetch() brut');
 for (const file of ['modules/clinique.js', 'modules/clinic-i18n.js', 'modules/clinic-i18n-dr.js',
   'modules/cabinet.js', 'modules/followup.js', 'modules/followup-schema.js']) {
   if (/\bfetch\s*\(/.test(read(file))) fail(`Module clinique avec réseau : ${file}`);

@@ -16,6 +16,79 @@ import {
 import { GOALS } from './goals.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+// Lot X (L X-03, L X-06, L X-07, L X-12) : repères du carnet, barres d'aide sur 8 semaines, objectifs de la période.
+import { CARNET_KEY, marksOf } from './carnet.js';
+import { FOCUS_KEY, activeFocus, removeFocus } from './focus-goals.js';
+import { helpWeeksFor, promptTrend } from './brief-data.js';
+import { briefT } from './brief-i18n.js';
+import { carnetT } from './carnet-i18n.js';
+import { getDarijaScript } from './languages.js';
+
+const LANG = () => getActiveLang() || 'fr';
+const briefLabel = (key, vars = {}) => briefT(key, LANG(), getDarijaScript(), vars);
+const carnetLabel = (key) => carnetT(key, LANG(), getDarijaScript());
+const escapeHtml = (value) => String(value === undefined || value === null ? '' : value)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// Couleurs douces des barres empilées d'aide (L X-06) : jamais de rouge.
+const HELP_COLORS = {
+  plus: '#4E8F6D', verbal: '#5B7FA3', gestuel: '#7C9A6D',
+  partiel: '#C2A35A', physique: '#B07D62', appli: '#8A7FA8',
+};
+const HELP_KEYS = ['plus', 'verbal', 'gestuel', 'partiel', 'physique', 'appli'];
+
+function goalTitle(goalId) {
+  const goal = GOALS.find((g) => g.id === goalId);
+  return goal && goal.title ? goal.title : goalId;
+}
+
+// Petites barres empilées par semaine (8 semaines, de la plus ancienne à la plus récente).
+function helpWeeksSvg(weeks) {
+  const width = 360;
+  const height = 104;
+  const padL = 6;
+  const baseY = 86;
+  const maxH = 68;
+  const colW = (width - padL - 6) / 8;
+  const maxTotal = Math.max(1, ...weeks.map((w) => w.plus + w.verbal + w.gestuel + w.partiel + w.physique + w.appli));
+  const bars = weeks.map((w, i) => {
+    const x = padL + i * colW + 4;
+    const bw = Math.max(10, colW - 8);
+    let y = baseY;
+    const parts = [];
+    for (const key of HELP_KEYS) {
+      const value = Number(w[key]) || 0;
+      if (!value) continue;
+      const hgt = Math.max(2, Math.round((value / maxTotal) * maxH));
+      y -= hgt;
+      const label = briefLabel(`prompt_${key}`);
+      parts.push(`<rect x="${x}" y="${y}" width="${bw}" height="${hgt}" rx="2" fill="${HELP_COLORS[key]}"><title>${escapeHtml(label)} : ${value}</title></rect>`);
+    }
+    const weekLabel = escapeHtml(String(w.week || '').split('-W').pop());
+    return `<g>${parts.join('')}<text x="${x + bw / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" fill="currentColor">S${weekLabel}</text></g>`;
+  }).join('');
+  return `<svg class="goal-help-bars" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(briefLabel('sectionPrompts'))}">${bars}</svg>`;
+}
+
+function helpLegend() {
+  return h('div', { class: 'row wrap goal-help-legend' },
+    ...HELP_KEYS.map((key) => h('span', { class: 'goal-help-key' },
+      h('span', { class: 'goal-help-swatch', style: `background:${HELP_COLORS[key]}`, 'aria-hidden': 'true' }),
+      ' ',
+      briefLabel(`prompt_${key}`))));
+}
+
+// Phrase simple de tendance, traduite, seulement si quelque chose bouge (L X-06).
+function helpTrendSentence(weeks) {
+  const trend = promptTrend(weeks);
+  if (!trend.changes.length) return null;
+  const top = trend.changes[0];
+  return briefLabel('trendSentence', {
+    help: briefLabel(`trendHelp_${top.key}`),
+    from: top.from,
+    to: top.to,
+  });
+}
 
 const ENV_FR = { home: 'Maison', clinic: 'Cabinet', school: 'École' };
 const INT_FR = { parents: 'Papa / Maman', psy: 'Psychologue / Thérapeute', teacher: 'Enseignant(e)' };
@@ -73,22 +146,100 @@ export function goalReportsBox(allTrials = []) {
   let env = '';
   let intervenant = '';
   let changes = [];
+  let focusItems = [];
+  let carnetList = [];
+  let previousFocus = null;
+  let undoTimer = null;
   const body = h('div', { class: 'stack' });
+  const undoBar = h('div', { class: 'period-undo', role: 'status', 'aria-live': 'polite', hidden: true });
   const selEnv = h('select', { 'aria-label': 'Filtrer par lieu' },
     h('option', { value: '' }, 'Tous les lieux'),
     Object.entries(ENV_FR).map(([v, l]) => h('option', { value: v }, l)));
   const selInt = h('select', { 'aria-label': 'Filtrer par intervenant' },
     h('option', { value: '' }, 'Tous les intervenants'),
     Object.entries(INT_FR).map(([v, l]) => h('option', { value: v }, l)));
-  const counts = new Map();
-  trials.forEach((t) => { if (t && t.goalId) counts.set(t.goalId, (counts.get(t.goalId) || 0) + 1); });
-  const goals = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id]) => id);
   const today = dayKey();
+
+  const showUndo = (goalId, before) => {
+    previousFocus = before;
+    if (undoTimer) clearTimeout(undoTimer);
+    undoBar.hidden = false;
+    undoBar.replaceChildren(
+      h('span', {}, briefLabel('periodRemoved')),
+      ' ',
+      btn(briefLabel('periodUndo'), async () => {
+        if (!previousFocus) return;
+        focusItems = previousFocus;
+        previousFocus = null;
+        undoBar.hidden = true;
+        try { await db.setSetting(FOCUS_KEY, focusItems); } catch { /* réglage local */ }
+        window.dispatchEvent(new CustomEvent('kalimati-period-changed'));
+        draw();
+      }, 'ghost tiny period-undo-btn'));
+    undoTimer = setTimeout(() => { undoBar.hidden = true; previousFocus = null; }, 5000);
+  };
+
+  const removePeriodGoal = async (goalId) => {
+    const before = focusItems;
+    const next = removeFocus(focusItems, goalId, { ts: Date.now() });
+    if (next === focusItems) return;
+    focusItems = next;
+    try { await db.setSetting(FOCUS_KEY, focusItems); } catch { /* réglage local */ }
+    showUndo(goalId, before);
+    window.dispatchEvent(new CustomEvent('kalimati-period-changed'));
+    draw();
+  };
+
   const draw = () => {
-    if (!goals.length) { body.replaceChildren(h('p', { class: 'note' }, 'Pas encore d’essai noté. Les graphiques arriveront après les premiers essais.')); return; }
+    const filtered = trials.filter((t) => (!env || t.environment === env) && (!intervenant || t.intervenant === intervenant));
+    const counts = new Map();
+    filtered.forEach((t) => { if (t && t.goalId) counts.set(t.goalId, (counts.get(t.goalId) || 0) + 1); });
+    const active = activeFocus(focusItems);
+    const focusIds = active.map((item) => item.goalId);
+    const baseGoals = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id]) => id);
+    const goals = [...new Set([...focusIds, ...baseGoals])];
+    const script = getDarijaScript();
+    const localizedMarks = marksOf(carnetList).map((m) => ({
+      day: m.day,
+      kind: m.kind,
+      label: carnetT(`mark_${m.kind}`, LANG(), script),
+    }));
+    const periodBlock = h('div', { class: 'period-goals-box', 'data-lotx': 'period-goals' },
+      h('div', { class: 'row wrap between' },
+        h('strong', {}, briefLabel('periodTitle')),
+        btn(briefLabel('periodOpen'), async () => {
+          try {
+            const { openPeriodScreen } = await import('./focus-goals-ui.js');
+            await openPeriodScreen({
+              onChanged: () => {
+                db.getSetting(FOCUS_KEY).then((value) => { focusItems = Array.isArray(value) ? value : []; draw(); }).catch(() => {});
+              },
+            });
+            const value = await db.getSetting(FOCUS_KEY);
+            focusItems = Array.isArray(value) ? value : [];
+            draw();
+          } catch {
+            logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_objectifs_periode_ouverture', { module: 'modules/goal-report.js', sev: 'warn' });
+          }
+        }, 'ghost tiny period-open')),
+      ...(active.length
+        ? active.map((item) => h('div', { class: 'row wrap between period-goal-row', 'data-goal': item.goalId },
+          h('span', {}, `${briefLabel('periodMarker')} · ${briefLabel('periodSentence', {
+            goal: goalTitle(item.goalId),
+            freq: briefLabel(`freq_${item.freq}`),
+            place: briefLabel(`place_${item.place}`),
+          })}`),
+          btn(briefLabel('periodRemove'), () => removePeriodGoal(item.goalId), 'ghost tiny period-remove')))
+        : [h('p', { class: 'note' }, briefLabel('noFocus'))]),
+      undoBar);
+    if (!goals.length) {
+      body.replaceChildren(periodBlock, h('p', { class: 'note' }, 'Pas encore d’essai noté. Les graphiques arriveront après les premiers essais.'));
+      return;
+    }
     const blocks = goals.map((goalId) => {
-      const filtered = trials.filter((t) => (!env || t.environment === env) && (!intervenant || t.intervenant === intervenant));
-      const data = goalChartData(filtered, goalId, { days: 14, today, switchLog: changes });
+      const isFocus = focusIds.includes(goalId);
+      const focusItem = active.find((item) => item.goalId === goalId);
+      const data = goalChartData(filtered, goalId, { days: 14, today, switchLog: changes, marks: localizedMarks });
       const tips = decisionTips(filtered, { goalId, hardDay: isHardDay() });
       const wrap = h('div', { class: 'goal-chart-card' });
       wrap.innerHTML = goalChartSvg(data);
@@ -110,19 +261,46 @@ export function goalReportsBox(allTrials = []) {
           logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglage_aide_non_enregistre', { module: 'modules/goal-report.js', sev: 'warn' });
         }
       };
-      return h('div', { class: 'stack' }, h('strong', {}, `Objectif ${goalId}`), wrap,
+      // L X-06 : petites barres d'aide par semaine (8 semaines), légende écrite et phrase de tendance.
+      const weeks = helpWeeksFor(filtered, goalId, { day: today });
+      const helpWrap = h('div', { class: 'goal-help-weekly' });
+      helpWrap.innerHTML = helpWeeksSvg(weeks);
+      const trend = helpTrendSentence(weeks);
+      const helps = h('div', { class: 'stack goal-help-box' },
+        h('strong', {}, briefLabel('sectionPrompts')),
+        helpWrap,
+        helpLegend(),
+        trend ? h('p', { class: 'note goal-help-trend' }, trend) : null,
+        h('p', { class: 'note goal-help-encourage' }, briefLabel('encouragement')));
+      return h('div', { class: 'stack', 'data-goal': goalId },
+        h('strong', {}, `Objectif ${goalId}`,
+          isFocus ? h('span', { class: 'period-marker' }, ` · ${briefLabel('periodMarker')}`) : null,
+          isFocus && focusItem ? h('span', { class: 'note' }, ` · ${briefLabel('periodSentence', {
+            goal: goalTitle(goalId),
+            freq: briefLabel(`freq_${focusItem.freq}`),
+            place: briefLabel(`place_${focusItem.place}`),
+          })}`) : null),
+        wrap,
         probeNote,
+        helps,
         h('label', { class: 'field' }, helpSel),
         h('ul', { class: 'note' }, tips.map((t) => h('li', {}, t))));
     });
-    body.replaceChildren(...blocks);
+    body.replaceChildren(periodBlock, ...blocks);
   };
   selEnv.onchange = () => { env = selEnv.value; draw(); };
   selInt.onchange = () => { intervenant = selInt.value; draw(); };
   draw();
-  // Charge le journal des changements une seule fois, puis redessine les graphiques.
+  // Charge une seule fois le journal des changements, les objectifs de la période et le carnet, puis redessine.
   switchLog(db).then((list) => { changes = Array.isArray(list) ? list : []; draw(); }).catch(() => {
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_journal_changements_illisible', { module: 'modules/goal-report.js', sev: 'warn' });
+  });
+  db.getSettings([FOCUS_KEY, CARNET_KEY]).then(([savedFocus, savedCarnet]) => {
+    focusItems = Array.isArray(savedFocus) ? savedFocus : [];
+    carnetList = Array.isArray(savedCarnet) ? savedCarnet : [];
+    draw();
+  }).catch(() => {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_carnet_periode_illisible', { module: 'modules/goal-report.js', sev: 'warn' });
   });
   return h('section', { class: 'card-box' }, h('h3', {}, '📈 Progrès par objectif (14 jours)'),
     h('div', { class: 'row wrap' }, selEnv, selInt), body);

@@ -1,0 +1,81 @@
+# Lot AC — construire l'app iPhone signée et l'envoyer à TestFlight.
+#
+# Tourne seulement sur la machine Apple de GitHub (workflow ios-testflight.yml).
+# La signature est faite par Xcode lui-même (« signature automatique ») avec la clé
+# App Store Connect d'Aziz. Aucun certificat n'est rangé dans le dépôt.
+#
+# Variables attendues (posées par le workflow à partir des secrets GitHub d'Aziz) :
+#   ASC_KEY_ID, ASC_ISSUER_ID   identifiants de la clé App Store Connect
+#   ASC_KEY_PATH                 chemin du fichier .p8 (posé par le workflow dans un dossier temporaire)
+#   KALIMATI_BUILD_NUMBER        numéro de build unique pour TestFlight (ex. 1098.4)
+
+require "shellwords"
+require "fileutils"
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Construit Kalimati pour l'App Store et l'envoie à TestFlight (pas de soumission à l'examen)"
+  lane :testflight_kalimati do
+    %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_PATH KALIMATI_BUILD_NUMBER].each do |name|
+      UI.user_error!("Variable manquante : #{name}") if ENV[name].to_s.strip.empty?
+    end
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_filepath: ENV["ASC_KEY_PATH"],
+      in_house: false
+    )
+
+    root = File.expand_path("..", __dir__) # dossier mobile/
+    build_dir = File.join(root, "build")
+    archive = File.join(build_dir, "Kalimati.xcarchive")
+    FileUtils.mkdir_p(build_dir)
+    auth = [
+      "-allowProvisioningUpdates",
+      "-authenticationKeyPath #{ENV['ASC_KEY_PATH'].shellescape}",
+      "-authenticationKeyID #{ENV['ASC_KEY_ID'].shellescape}",
+      "-authenticationKeyIssuerID #{ENV['ASC_ISSUER_ID'].shellescape}"
+    ].join(" ")
+
+    # 1. Archive sans signature : l'équipe n'a aucun iPhone enregistré, donc pas de profil « développement ».
+    sh([
+      "xcodebuild archive",
+      "-project #{File.join(root, 'ios/App/App.xcodeproj').shellescape}",
+      "-scheme App -configuration Release",
+      "-destination 'generic/platform=iOS'",
+      "-archivePath #{archive.shellescape}",
+      "DEVELOPMENT_TEAM=U4W58XWXKA",
+      "CURRENT_PROJECT_VERSION=#{ENV['KALIMATI_BUILD_NUMBER'].shellescape}",
+      "CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=''"
+    ].join(" "))
+
+    # 2. Export pour l'App Store : Xcode signe avec un certificat « distribution » géré par Apple
+    #    (signature dans le nuage, clé App Store Connect en accès Admin). Aucun appareil nécessaire.
+    options = File.join(build_dir, "ExportOptions.plist")
+    File.write(options, <<~PLIST)
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0"><dict>
+        <key>method</key><string>app-store-connect</string>
+        <key>destination</key><string>export</string>
+        <key>signingStyle</key><string>automatic</string>
+        <key>teamID</key><string>U4W58XWXKA</string>
+        <key>uploadSymbols</key><true/>
+        <key>manageAppVersionAndBuildNumber</key><false/>
+      </dict></plist>
+    PLIST
+    sh("xcodebuild -exportArchive -archivePath #{archive.shellescape} -exportOptionsPlist #{options.shellescape} -exportPath #{build_dir.shellescape} #{auth}")
+    ipa = Dir[File.join(build_dir, "*.ipa")].first
+    UI.user_error!("Aucun fichier .ipa produit par l'export") unless ipa
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: ipa,
+      skip_submission: true,
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+  end
+end

@@ -147,10 +147,29 @@ export const CLINIC_FR = {
   tremor: '🖐️ Anti-tremblement (toucher au relâchement)',
   tremorOn: 'Anti-tremblement activé.',
   tremorOff: 'Anti-tremblement désactivé.',
+  clinicMoreInGames: 'Le miroir, les aimants syllabes et l’écriture sont dans {jeux} › {ateliers}.',
+};
+
+// Noms réels des deux portes de l'enfant (mêmes libellés que spaces.js).
+const KID_LABELS = {
+  fr: { jeux: 'Jeux', ateliers: 'Ateliers' },
+  en: { jeux: 'Games', ateliers: 'Workshops' },
+  es: { jeux: 'Juegos', ateliers: 'Talleres' },
+  de: { jeux: 'Spiele', ateliers: 'Werkstätten' },
+  it: { jeux: 'Giochi', ateliers: 'Laboratori' },
+  pt: { jeux: 'Jogos', ateliers: 'Oficinas' },
+  nl: { jeux: 'Spellen', ateliers: 'Ateliers' },
+  tr: { jeux: 'Oyunlar', ateliers: 'Atölyeler' },
+  zh: { jeux: '游戏', ateliers: '工作坊' },
+  ar: { jeux: 'الألعاب', ateliers: 'ورشات' },
+  dr: { jeux: 'الألعاب', ateliers: 'ورشات' },
 };
 
 export function clinicT(key, lang = 'fr', vars) {
   const table = TABLES[lang] ? TABLES[lang]() : CLINIC_FR;
   const raw = table[key] ?? CLINIC_FR[key] ?? key;
-  return vars ? raw.replace(/\{(\w+)\}/g, (m, name) => (vars[name] === undefined ? m : String(vars[name]))) : raw;
+  const values = key === 'clinicMoreInGames'
+    ? { ...(KID_LABELS[lang] || KID_LABELS.fr), ...(vars || {}) }
+    : vars;
+  return values ? raw.replace(/\{(\w+)\}/g, (m, name) => (values[name] === undefined ? m : String(values[name]))) : raw;
 }

@@ -1,6 +1,6 @@
 // network-policy.js — Aucune fonction réseau (Supabase, cohorte, ARASAAC/Wikipédia, voix Google) ne part.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, error-log.js.
+// Dépendances : db.js, error-log.js, native-bridge.js (Lot AB, v10.96 : Mode équipe fermé dans l'appli des stores).
 // API exportée : loadNetworkMode, setForcedOffline, setTeamMode, requireTeamMode, NETWORK_MODE_KEY, NETWORK_MODE_CLINIC, NETWORK_MODE_TEAM, isForcedOffline, isTeamMode.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -10,6 +10,8 @@
 // tant que le parent n'a pas activé explicitement le « Mode équipe » dans Progrès.
 import * as db from '../db.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+// Lot AB (v10.96) : dans l'application des stores, le Mode équipe reste fermé (tout reste sur le téléphone).
+import { isNativeApp } from './native-bridge.js';
 
 export const NETWORK_MODE_KEY = 'networkMode';
 export const NETWORK_MODE_CLINIC = 'clinic';
@@ -35,10 +37,12 @@ export function setForcedOffline(value) {
 }
 export const isForcedOffline = () => forcedOffline;
 
-export const isTeamMode = () => teamMode && !forcedOffline;
+// Lot AB : l'application des stores ne s'ouvre jamais au réseau d'équipe, même si un ancien choix est enregistré.
+export const isTeamMode = () => teamMode && !forcedOffline && !isNativeApp();
 
 export async function setTeamMode(enabled) {
   if (enabled === true && forcedOffline) return false;
+  if (enabled === true && isNativeApp()) return false;
   teamMode = enabled === true;
   try {
     await db.setSetting(NETWORK_MODE_KEY, teamMode ? NETWORK_MODE_TEAM : NETWORK_MODE_CLINIC);

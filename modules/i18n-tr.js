@@ -459,6 +459,7 @@ export const CLINIC_TR = {
   'pain3': 'çok',
   'pain4': 'çok fazla',
   'pain5': 'çok çok fazla',
+  'clinicMoreInGames': 'Ayna, hece mıknatısları ve yazma {jeux} › {ateliers} içinde.',
   'drawHint': 'Parmağınla çiz.',
   'drawClear': '🧽 Sil',
   'drawSave': '💾 Resmi sakla',

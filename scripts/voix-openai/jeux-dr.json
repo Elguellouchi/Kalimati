@@ -1,0 +1,1829 @@
+{
+  "note": "Lot AD — mots darija des jeux à dire avec la voix Shimmer (gen-openai-voix.mjs --jeux).",
+  "mots": [
+    {
+      "id": "jeu-pomme",
+      "fr": "pomme",
+      "texte": "تفاح",
+      "latin": "Teffah"
+    },
+    {
+      "id": "jeu-banane",
+      "fr": "banane",
+      "texte": "بنان",
+      "latin": "Banan"
+    },
+    {
+      "id": "jeu-orange",
+      "fr": "orange",
+      "texte": "ليمون",
+      "latin": "limoun"
+    },
+    {
+      "id": "jeu-fraise",
+      "fr": "fraise",
+      "texte": "فريز",
+      "latin": "friz"
+    },
+    {
+      "id": "jeu-raisin",
+      "fr": "raisin",
+      "texte": "عنب",
+      "latin": "3neb"
+    },
+    {
+      "id": "jeu-poire",
+      "fr": "poire",
+      "texte": "بوعويد",
+      "latin": "bou3ouid"
+    },
+    {
+      "id": "jeu-pasteque",
+      "fr": "pastèque",
+      "texte": "دلاح",
+      "latin": "dla7"
+    },
+    {
+      "id": "jeu-melon",
+      "fr": "melon",
+      "texte": "منون",
+      "latin": "mnoun"
+    },
+    {
+      "id": "jeu-peche",
+      "fr": "pêche",
+      "texte": "خوخ",
+      "latin": "khoukh"
+    },
+    {
+      "id": "jeu-abricot",
+      "fr": "abricot",
+      "texte": "مشماش",
+      "latin": "Mochmach"
+    },
+    {
+      "id": "jeu-cerise",
+      "fr": "cerise",
+      "texte": "حب لملوك",
+      "latin": "7blmlouk"
+    },
+    {
+      "id": "jeu-citron",
+      "fr": "citron",
+      "texte": "حامض",
+      "latin": "7amd"
+    },
+    {
+      "id": "jeu-ananas",
+      "fr": "ananas",
+      "texte": "أناناس",
+      "latin": "Ananas"
+    },
+    {
+      "id": "jeu-kiwi",
+      "fr": "kiwi",
+      "texte": "كيوي",
+      "latin": "Kiwi"
+    },
+    {
+      "id": "jeu-mangue",
+      "fr": "mangue",
+      "texte": "مانڭ",
+      "latin": "mang"
+    },
+    {
+      "id": "jeu-datte",
+      "fr": "datte",
+      "texte": "تمر",
+      "latin": "tmr"
+    },
+    {
+      "id": "jeu-figue",
+      "fr": "figue",
+      "texte": "كرموس",
+      "latin": "krmous"
+    },
+    {
+      "id": "jeu-grenade",
+      "fr": "grenade",
+      "texte": "رمان",
+      "latin": "Remman"
+    },
+    {
+      "id": "jeu-clementine",
+      "fr": "clémentine",
+      "texte": "ماندرينا",
+      "latin": "Mandarina"
+    },
+    {
+      "id": "jeu-framboise",
+      "fr": "framboise",
+      "texte": "فرامبواز",
+      "latin": "Frambouaz"
+    },
+    {
+      "id": "jeu-carotte",
+      "fr": "carotte",
+      "texte": "خيزو",
+      "latin": "khizo"
+    },
+    {
+      "id": "jeu-tomate",
+      "fr": "tomate",
+      "texte": "مطيشة",
+      "latin": "maticha"
+    },
+    {
+      "id": "jeu-pomme-de-terre",
+      "fr": "pomme de terre",
+      "texte": "بطاطا",
+      "latin": "btata"
+    },
+    {
+      "id": "jeu-brocoli",
+      "fr": "brocoli",
+      "texte": "بروكولي",
+      "latin": "brocoli"
+    },
+    {
+      "id": "jeu-concombre",
+      "fr": "concombre",
+      "texte": "خيار",
+      "latin": "khyar"
+    },
+    {
+      "id": "jeu-salade",
+      "fr": "salade",
+      "texte": "خص",
+      "latin": "khoss"
+    },
+    {
+      "id": "jeu-oignon",
+      "fr": "oignon",
+      "texte": "بصلة",
+      "latin": "bsla"
+    },
+    {
+      "id": "jeu-courgette",
+      "fr": "courgette",
+      "texte": "قرعة",
+      "latin": "Guer3a"
+    },
+    {
+      "id": "jeu-aubergine",
+      "fr": "aubergine",
+      "texte": "دنجال",
+      "latin": "dnjal"
+    },
+    {
+      "id": "jeu-poivron",
+      "fr": "poivron",
+      "texte": "فلفلة",
+      "latin": "Flfla"
+    },
+    {
+      "id": "jeu-petits-pois",
+      "fr": "petits pois",
+      "texte": "جلبانا",
+      "latin": "Jelbana"
+    },
+    {
+      "id": "jeu-haricot",
+      "fr": "haricot",
+      "texte": "لوبيا",
+      "latin": "loubia"
+    },
+    {
+      "id": "jeu-mais",
+      "fr": "maïs",
+      "texte": "درة",
+      "latin": "Dra"
+    },
+    {
+      "id": "jeu-citrouille",
+      "fr": "citrouille",
+      "texte": "ڭرعة",
+      "latin": "gar3a"
+    },
+    {
+      "id": "jeu-radis",
+      "fr": "radis",
+      "texte": "فجل",
+      "latin": "Fjel"
+    },
+    {
+      "id": "jeu-chou-fleur",
+      "fr": "chou-fleur",
+      "texte": "شيفلور",
+      "latin": "chiflour"
+    },
+    {
+      "id": "jeu-navet",
+      "fr": "navet",
+      "texte": "لفت",
+      "latin": "Left"
+    },
+    {
+      "id": "jeu-olive",
+      "fr": "olive",
+      "texte": "زيتون",
+      "latin": "zitoun"
+    },
+    {
+      "id": "jeu-pain",
+      "fr": "pain",
+      "texte": "خبز",
+      "latin": "Khobz"
+    },
+    {
+      "id": "jeu-lait",
+      "fr": "lait",
+      "texte": "حليب",
+      "latin": "Hlib"
+    },
+    {
+      "id": "jeu-eau",
+      "fr": "eau",
+      "texte": "ماء",
+      "latin": "ma2"
+    },
+    {
+      "id": "jeu-jus",
+      "fr": "jus",
+      "texte": "عصير",
+      "latin": "3assir"
+    },
+    {
+      "id": "jeu-yaourt",
+      "fr": "yaourt",
+      "texte": "دانون",
+      "latin": "Danone"
+    },
+    {
+      "id": "jeu-fromage",
+      "fr": "fromage",
+      "texte": "فرماج",
+      "latin": "Frmaj"
+    },
+    {
+      "id": "jeu-uf",
+      "fr": "œuf",
+      "texte": "بيضة",
+      "latin": "Bida"
+    },
+    {
+      "id": "jeu-poulet",
+      "fr": "poulet",
+      "texte": "دجاجة",
+      "latin": "djaja"
+    },
+    {
+      "id": "jeu-poisson",
+      "fr": "poisson",
+      "texte": "حوتة",
+      "latin": "7outa"
+    },
+    {
+      "id": "jeu-viande",
+      "fr": "viande",
+      "texte": "لحم",
+      "latin": "l7m"
+    },
+    {
+      "id": "jeu-riz",
+      "fr": "riz",
+      "texte": "روز",
+      "latin": "Rouz"
+    },
+    {
+      "id": "jeu-pates",
+      "fr": "pâtes",
+      "texte": "شعرية",
+      "latin": "ch3ria"
+    },
+    {
+      "id": "jeu-couscous",
+      "fr": "couscous",
+      "texte": "كسكس",
+      "latin": "Kskou"
+    },
+    {
+      "id": "jeu-soupe",
+      "fr": "soupe",
+      "texte": "حريرة",
+      "latin": "7rira"
+    },
+    {
+      "id": "jeu-gateau",
+      "fr": "gâteau",
+      "texte": "كيكا",
+      "latin": "kika"
+    },
+    {
+      "id": "jeu-biscuit",
+      "fr": "biscuit",
+      "texte": "بيسكوي",
+      "latin": "Biskwi"
+    },
+    {
+      "id": "jeu-chocolat",
+      "fr": "chocolat",
+      "texte": "شوكولا",
+      "latin": "Chokolat"
+    },
+    {
+      "id": "jeu-miel",
+      "fr": "miel",
+      "texte": "عسل",
+      "latin": "3sel"
+    },
+    {
+      "id": "jeu-beurre",
+      "fr": "beurre",
+      "texte": "زبدة",
+      "latin": "zbda"
+    },
+    {
+      "id": "jeu-crepe",
+      "fr": "crêpe",
+      "texte": "كريپ",
+      "latin": "Crêpe"
+    },
+    {
+      "id": "jeu-glace",
+      "fr": "glace",
+      "texte": "لاڭلاس",
+      "latin": "laglas"
+    },
+    {
+      "id": "jeu-confiture",
+      "fr": "confiture",
+      "texte": "كونفيتير",
+      "latin": "Konfitir"
+    },
+    {
+      "id": "jeu-chat",
+      "fr": "chat",
+      "texte": "مش",
+      "latin": "mch"
+    },
+    {
+      "id": "jeu-chien",
+      "fr": "chien",
+      "texte": "كلب",
+      "latin": "klb"
+    },
+    {
+      "id": "jeu-lapin",
+      "fr": "lapin",
+      "texte": "قنيونة",
+      "latin": "9niwna"
+    },
+    {
+      "id": "jeu-cheval",
+      "fr": "cheval",
+      "texte": "عاود",
+      "latin": "3awd"
+    },
+    {
+      "id": "jeu-vache",
+      "fr": "vache",
+      "texte": "بڭرة",
+      "latin": "bgra"
+    },
+    {
+      "id": "jeu-mouton",
+      "fr": "mouton",
+      "texte": "خروف",
+      "latin": "khrouf"
+    },
+    {
+      "id": "jeu-chevre",
+      "fr": "chèvre",
+      "texte": "معزة",
+      "latin": "m3za"
+    },
+    {
+      "id": "jeu-poule",
+      "fr": "poule",
+      "texte": "دجاجة",
+      "latin": "Djaja"
+    },
+    {
+      "id": "jeu-coq",
+      "fr": "coq",
+      "texte": "فروج",
+      "latin": "Frrrouj"
+    },
+    {
+      "id": "jeu-poussin",
+      "fr": "poussin",
+      "texte": "كتكوت",
+      "latin": "Katkout"
+    },
+    {
+      "id": "jeu-canard",
+      "fr": "canard",
+      "texte": "بطة",
+      "latin": "Btta"
+    },
+    {
+      "id": "jeu-ane",
+      "fr": "âne",
+      "texte": "حمار",
+      "latin": "7mar"
+    },
+    {
+      "id": "jeu-dinde",
+      "fr": "dinde",
+      "texte": "بيبي",
+      "latin": "bibi"
+    },
+    {
+      "id": "jeu-oie",
+      "fr": "oie",
+      "texte": "وزة",
+      "latin": "Wazza"
+    },
+    {
+      "id": "jeu-cochon",
+      "fr": "cochon",
+      "texte": "حلّوف",
+      "latin": "7llouf"
+    },
+    {
+      "id": "jeu-tortue",
+      "fr": "tortue",
+      "texte": "فكرون",
+      "latin": "fkroun"
+    },
+    {
+      "id": "jeu-oiseau",
+      "fr": "oiseau",
+      "texte": "طويير",
+      "latin": "Twiyer"
+    },
+    {
+      "id": "jeu-poisson-rouge",
+      "fr": "poisson rouge",
+      "texte": "حوتة",
+      "latin": "7outa"
+    },
+    {
+      "id": "jeu-hamster",
+      "fr": "hamster",
+      "texte": "هامستر",
+      "latin": "hamster"
+    },
+    {
+      "id": "jeu-perroquet",
+      "fr": "perroquet",
+      "texte": "ببغاء",
+      "latin": "Babbgha"
+    },
+    {
+      "id": "jeu-lion",
+      "fr": "lion",
+      "texte": "سبع",
+      "latin": "sb3"
+    },
+    {
+      "id": "jeu-elephant",
+      "fr": "éléphant",
+      "texte": "فيل",
+      "latin": "fil"
+    },
+    {
+      "id": "jeu-girafe",
+      "fr": "girafe",
+      "texte": "زرافة",
+      "latin": "Zarafa"
+    },
+    {
+      "id": "jeu-singe",
+      "fr": "singe",
+      "texte": "قرد",
+      "latin": "9rd"
+    },
+    {
+      "id": "jeu-zebre",
+      "fr": "zèbre",
+      "texte": "حمار وحشي",
+      "latin": "7mar wa7chi"
+    },
+    {
+      "id": "jeu-tigre",
+      "fr": "tigre",
+      "texte": "نمر",
+      "latin": "Nmer"
+    },
+    {
+      "id": "jeu-ours",
+      "fr": "ours",
+      "texte": "دب",
+      "latin": "Dobb"
+    },
+    {
+      "id": "jeu-loup",
+      "fr": "loup",
+      "texte": "ديب",
+      "latin": "dib"
+    },
+    {
+      "id": "jeu-renard",
+      "fr": "renard",
+      "texte": "تعلب",
+      "latin": "Ta3leb"
+    },
+    {
+      "id": "jeu-crocodile",
+      "fr": "crocodile",
+      "texte": "تمساح",
+      "latin": "Timsa7"
+    },
+    {
+      "id": "jeu-hippopotame",
+      "fr": "hippopotame",
+      "texte": "فرس النهر",
+      "latin": "faras nna8r"
+    },
+    {
+      "id": "jeu-rhinoceros",
+      "fr": "rhinocéros",
+      "texte": "وحيد لقرن",
+      "latin": "wa7id l9arn"
+    },
+    {
+      "id": "jeu-kangourou",
+      "fr": "kangourou",
+      "texte": "كنغر",
+      "latin": "Kanghar"
+    },
+    {
+      "id": "jeu-panda",
+      "fr": "panda",
+      "texte": "پاندا",
+      "latin": "panda"
+    },
+    {
+      "id": "jeu-chameau",
+      "fr": "chameau",
+      "texte": "جمل",
+      "latin": "jml"
+    },
+    {
+      "id": "jeu-dauphin",
+      "fr": "dauphin",
+      "texte": "دلفين",
+      "latin": "dlfin"
+    },
+    {
+      "id": "jeu-baleine",
+      "fr": "baleine",
+      "texte": "حوت كبير",
+      "latin": "7out kbir"
+    },
+    {
+      "id": "jeu-requin",
+      "fr": "requin",
+      "texte": "قرش",
+      "latin": "9arch"
+    },
+    {
+      "id": "jeu-pieuvre",
+      "fr": "pieuvre",
+      "texte": "أُخطبوط",
+      "latin": "okhToboT"
+    },
+    {
+      "id": "jeu-crabe",
+      "fr": "crabe",
+      "texte": "سرطان",
+      "latin": "Saratan"
+    },
+    {
+      "id": "jeu-etoile-de-mer",
+      "fr": "étoile de mer",
+      "texte": "نجمة البحر",
+      "latin": "Najmat alba7r"
+    },
+    {
+      "id": "jeu-grenouille",
+      "fr": "grenouille",
+      "texte": "جرانة",
+      "latin": "Jrana"
+    },
+    {
+      "id": "jeu-papillon",
+      "fr": "papillon",
+      "texte": "فراشة",
+      "latin": "faracha"
+    },
+    {
+      "id": "jeu-abeille",
+      "fr": "abeille",
+      "texte": "نحلة",
+      "latin": "n7la"
+    },
+    {
+      "id": "jeu-coccinelle",
+      "fr": "coccinelle",
+      "texte": "بخوشة",
+      "latin": "Bekhoucha"
+    },
+    {
+      "id": "jeu-fourmi",
+      "fr": "fourmi",
+      "texte": "نملة",
+      "latin": "nmla"
+    },
+    {
+      "id": "jeu-escargot",
+      "fr": "escargot",
+      "texte": "بربوش",
+      "latin": "brbouch"
+    },
+    {
+      "id": "jeu-araignee",
+      "fr": "araignée",
+      "texte": "رتيلة",
+      "latin": "rtila"
+    },
+    {
+      "id": "jeu-arbre",
+      "fr": "arbre",
+      "texte": "شجرة",
+      "latin": "chjra"
+    },
+    {
+      "id": "jeu-fleur",
+      "fr": "fleur",
+      "texte": "وردة",
+      "latin": "Warda"
+    },
+    {
+      "id": "jeu-feuille",
+      "fr": "feuille",
+      "texte": "ورقة",
+      "latin": "Feuille"
+    },
+    {
+      "id": "jeu-herbe",
+      "fr": "herbe",
+      "texte": "ڭازو",
+      "latin": "gazo"
+    },
+    {
+      "id": "jeu-soleil",
+      "fr": "soleil",
+      "texte": "شمش",
+      "latin": "chmch"
+    },
+    {
+      "id": "jeu-lune",
+      "fr": "lune",
+      "texte": "قمر",
+      "latin": "9amar"
+    },
+    {
+      "id": "jeu-etoile",
+      "fr": "étoile",
+      "texte": "نجمة",
+      "latin": "njma"
+    },
+    {
+      "id": "jeu-nuage",
+      "fr": "nuage",
+      "texte": "سحابة",
+      "latin": "S7aaba"
+    },
+    {
+      "id": "jeu-pluie",
+      "fr": "pluie",
+      "texte": "شتا",
+      "latin": "chta"
+    },
+    {
+      "id": "jeu-tee-shirt",
+      "fr": "tee-shirt",
+      "texte": "تيشورت",
+      "latin": "tee-shirt"
+    },
+    {
+      "id": "jeu-pantalon",
+      "fr": "pantalon",
+      "texte": "سروال",
+      "latin": "srwal"
+    },
+    {
+      "id": "jeu-robe",
+      "fr": "robe",
+      "texte": "كسوة",
+      "latin": "kswa"
+    },
+    {
+      "id": "jeu-jupe",
+      "fr": "jupe",
+      "texte": "صايا",
+      "latin": "Saya"
+    },
+    {
+      "id": "jeu-pull",
+      "fr": "pull",
+      "texte": "تريكو",
+      "latin": "trikko"
+    },
+    {
+      "id": "jeu-manteau",
+      "fr": "manteau",
+      "texte": "كبّوط",
+      "latin": "kbbot"
+    },
+    {
+      "id": "jeu-veste",
+      "fr": "veste",
+      "texte": "تجاكيطة",
+      "latin": "tjakiTa"
+    },
+    {
+      "id": "jeu-pyjama",
+      "fr": "pyjama",
+      "texte": "پيجامة",
+      "latin": "pijama"
+    },
+    {
+      "id": "jeu-chaussettes",
+      "fr": "chaussettes",
+      "texte": "تقاشر",
+      "latin": "t9achr"
+    },
+    {
+      "id": "jeu-chaussures",
+      "fr": "chaussures",
+      "texte": "صباط",
+      "latin": "Sbat"
+    },
+    {
+      "id": "jeu-bottes",
+      "fr": "bottes",
+      "texte": "بوط",
+      "latin": "Bottes"
+    },
+    {
+      "id": "jeu-sandales",
+      "fr": "sandales",
+      "texte": "صندل",
+      "latin": "Sandala"
+    },
+    {
+      "id": "jeu-chaussons",
+      "fr": "chaussons",
+      "texte": "بابوش",
+      "latin": "Babbouches"
+    },
+    {
+      "id": "jeu-casquette",
+      "fr": "casquette",
+      "texte": "كسكيطة",
+      "latin": "kaskita"
+    },
+    {
+      "id": "jeu-bonnet",
+      "fr": "bonnet",
+      "texte": "بونيه",
+      "latin": "Bonnet"
+    },
+    {
+      "id": "jeu-echarpe",
+      "fr": "écharpe",
+      "texte": "شال",
+      "latin": "Chal"
+    },
+    {
+      "id": "jeu-gants",
+      "fr": "gants",
+      "texte": "ليڭات",
+      "latin": "ligat"
+    },
+    {
+      "id": "jeu-lunettes",
+      "fr": "lunettes",
+      "texte": "نضاضر",
+      "latin": "nDadr"
+    },
+    {
+      "id": "jeu-sac-a-dos",
+      "fr": "sac à dos",
+      "texte": "ساكادو",
+      "latin": "Sac à dos"
+    },
+    {
+      "id": "jeu-parapluie",
+      "fr": "parapluie",
+      "texte": "مضلّ",
+      "latin": "mDll"
+    },
+    {
+      "id": "jeu-tete",
+      "fr": "tête",
+      "texte": "راس",
+      "latin": "ras"
+    },
+    {
+      "id": "jeu-cheveux",
+      "fr": "cheveux",
+      "texte": "شعر",
+      "latin": "ch3r"
+    },
+    {
+      "id": "jeu-yeux",
+      "fr": "yeux",
+      "texte": "عينين",
+      "latin": "3inine"
+    },
+    {
+      "id": "jeu-nez",
+      "fr": "nez",
+      "texte": "نيف",
+      "latin": "nif"
+    },
+    {
+      "id": "jeu-bouche",
+      "fr": "bouche",
+      "texte": "فم",
+      "latin": "fom"
+    },
+    {
+      "id": "jeu-dents",
+      "fr": "dents",
+      "texte": "سنان",
+      "latin": "Snaan"
+    },
+    {
+      "id": "jeu-langue",
+      "fr": "langue",
+      "texte": "لسان",
+      "latin": "lsan"
+    },
+    {
+      "id": "jeu-oreilles",
+      "fr": "oreilles",
+      "texte": "ودن",
+      "latin": "Wden"
+    },
+    {
+      "id": "jeu-joues",
+      "fr": "joues",
+      "texte": "لعب",
+      "latin": "L3ab"
+    },
+    {
+      "id": "jeu-cou",
+      "fr": "cou",
+      "texte": "عنق",
+      "latin": "3on9"
+    },
+    {
+      "id": "jeu-epaules",
+      "fr": "épaules",
+      "texte": "كتف",
+      "latin": "Ktef"
+    },
+    {
+      "id": "jeu-bras",
+      "fr": "bras",
+      "texte": "دراع",
+      "latin": "dra3"
+    },
+    {
+      "id": "jeu-coude",
+      "fr": "coude",
+      "texte": "مرفق",
+      "latin": "mrf9"
+    },
+    {
+      "id": "jeu-main",
+      "fr": "main",
+      "texte": "يدّ",
+      "latin": "yedd"
+    },
+    {
+      "id": "jeu-doigts",
+      "fr": "doigts",
+      "texte": "صبع",
+      "latin": "Ssba3"
+    },
+    {
+      "id": "jeu-ventre",
+      "fr": "ventre",
+      "texte": "كرش",
+      "latin": "Karch"
+    },
+    {
+      "id": "jeu-genou",
+      "fr": "genou",
+      "texte": "ركبة",
+      "latin": "Rkba"
+    },
+    {
+      "id": "jeu-pied",
+      "fr": "pied",
+      "texte": "رجل",
+      "latin": "rjl"
+    },
+    {
+      "id": "jeu-lit",
+      "fr": "lit",
+      "texte": "ناموسية",
+      "latin": "namousia"
+    },
+    {
+      "id": "jeu-oreiller",
+      "fr": "oreiller",
+      "texte": "مخدة",
+      "latin": "Mkhadda"
+    },
+    {
+      "id": "jeu-couverture",
+      "fr": "couverture",
+      "texte": "ملايا",
+      "latin": "mlaya"
+    },
+    {
+      "id": "jeu-armoire",
+      "fr": "armoire",
+      "texte": "ماريو",
+      "latin": "Mareyo"
+    },
+    {
+      "id": "jeu-lampe",
+      "fr": "lampe",
+      "texte": "بولا",
+      "latin": "BoLa"
+    },
+    {
+      "id": "jeu-table",
+      "fr": "table",
+      "texte": "طبلة",
+      "latin": "tabla"
+    },
+    {
+      "id": "jeu-chaise",
+      "fr": "chaise",
+      "texte": "كرسي",
+      "latin": "korsi"
+    },
+    {
+      "id": "jeu-fauteuil",
+      "fr": "fauteuil",
+      "texte": "فوتوي",
+      "latin": "Fauteuil"
+    },
+    {
+      "id": "jeu-canape",
+      "fr": "canapé",
+      "texte": "كانابي",
+      "latin": "Canapé"
+    },
+    {
+      "id": "jeu-tapis",
+      "fr": "tapis",
+      "texte": "زربية",
+      "latin": "Zarbia"
+    },
+    {
+      "id": "jeu-television",
+      "fr": "télévision",
+      "texte": "تلفازة",
+      "latin": "tlfaza"
+    },
+    {
+      "id": "jeu-telephone",
+      "fr": "téléphone",
+      "texte": "تيليفون",
+      "latin": "tilifoun"
+    },
+    {
+      "id": "jeu-porte",
+      "fr": "porte",
+      "texte": "باب",
+      "latin": "bab"
+    },
+    {
+      "id": "jeu-fenetre",
+      "fr": "fenêtre",
+      "texte": "شرجم",
+      "latin": "chrjm"
+    },
+    {
+      "id": "jeu-cle",
+      "fr": "clé",
+      "texte": "ساروت",
+      "latin": "sarout"
+    },
+    {
+      "id": "jeu-escalier",
+      "fr": "escalier",
+      "texte": "دروج",
+      "latin": "drouj"
+    },
+    {
+      "id": "jeu-horloge",
+      "fr": "horloge",
+      "texte": "ماڭانة",
+      "latin": "magana"
+    },
+    {
+      "id": "jeu-miroir",
+      "fr": "miroir",
+      "texte": "مراية",
+      "latin": "mraya"
+    },
+    {
+      "id": "jeu-rideau",
+      "fr": "rideau",
+      "texte": "خامية",
+      "latin": "khamia"
+    },
+    {
+      "id": "jeu-coussin",
+      "fr": "coussin",
+      "texte": "مخدة",
+      "latin": "Mkhadda"
+    },
+    {
+      "id": "jeu-refrigerateur",
+      "fr": "réfrigérateur",
+      "texte": "تلاجة",
+      "latin": "tllaja"
+    },
+    {
+      "id": "jeu-four",
+      "fr": "four",
+      "texte": "فران",
+      "latin": "frran"
+    },
+    {
+      "id": "jeu-assiette",
+      "fr": "assiette",
+      "texte": "طبسيل",
+      "latin": "Tbsil"
+    },
+    {
+      "id": "jeu-bol",
+      "fr": "bol",
+      "texte": "جبانيا",
+      "latin": "Jbbaania"
+    },
+    {
+      "id": "jeu-verre",
+      "fr": "verre",
+      "texte": "كاس",
+      "latin": "kas"
+    },
+    {
+      "id": "jeu-tasse",
+      "fr": "tasse",
+      "texte": "كاس",
+      "latin": "kas"
+    },
+    {
+      "id": "jeu-gourde",
+      "fr": "gourde",
+      "texte": "قرعة",
+      "latin": "9ar3a"
+    },
+    {
+      "id": "jeu-bouteille",
+      "fr": "bouteille",
+      "texte": "قرعة",
+      "latin": "9r3a"
+    },
+    {
+      "id": "jeu-cuillere",
+      "fr": "cuillère",
+      "texte": "معيلقة",
+      "latin": "m3il9a"
+    },
+    {
+      "id": "jeu-fourchette",
+      "fr": "fourchette",
+      "texte": "فرشيطة",
+      "latin": "frchiTa"
+    },
+    {
+      "id": "jeu-couteau",
+      "fr": "couteau",
+      "texte": "موس",
+      "latin": "mous"
+    },
+    {
+      "id": "jeu-casserole",
+      "fr": "casserole",
+      "texte": "كاصرونا",
+      "latin": "Casserona"
+    },
+    {
+      "id": "jeu-poele",
+      "fr": "poêle",
+      "texte": "مقلة",
+      "latin": "Poêle"
+    },
+    {
+      "id": "jeu-plateau",
+      "fr": "plateau",
+      "texte": "بلاطو",
+      "latin": "Plateau"
+    },
+    {
+      "id": "jeu-serviette",
+      "fr": "serviette",
+      "texte": "فوطة",
+      "latin": "foTa"
+    },
+    {
+      "id": "jeu-eponge",
+      "fr": "éponge",
+      "texte": "سفنجة",
+      "latin": "Eponge"
+    },
+    {
+      "id": "jeu-poubelle",
+      "fr": "poubelle",
+      "texte": "طارو",
+      "latin": "Tarou"
+    },
+    {
+      "id": "jeu-balai",
+      "fr": "balai",
+      "texte": "شطابة",
+      "latin": "chTTaba"
+    },
+    {
+      "id": "jeu-savon",
+      "fr": "savon",
+      "texte": "صابون",
+      "latin": "Sabon"
+    },
+    {
+      "id": "jeu-shampoing",
+      "fr": "shampoing",
+      "texte": "شامبو",
+      "latin": "Champouing"
+    },
+    {
+      "id": "jeu-brosse-a-dents",
+      "fr": "brosse à dents",
+      "texte": "شيتة سنان",
+      "latin": "Chita d snan"
+    },
+    {
+      "id": "jeu-dentifrice",
+      "fr": "dentifrice",
+      "texte": "معجون الأسنان",
+      "latin": "Dentifrice"
+    },
+    {
+      "id": "jeu-serviette-de-bain",
+      "fr": "serviette de bain",
+      "texte": "فوطة",
+      "latin": "Fouta"
+    },
+    {
+      "id": "jeu-gant-de-toilette",
+      "fr": "gant de toilette",
+      "texte": "كيس",
+      "latin": "Kiss"
+    },
+    {
+      "id": "jeu-peigne",
+      "fr": "peigne",
+      "texte": "مشط",
+      "latin": "Mchta"
+    },
+    {
+      "id": "jeu-brosse-a-cheveux",
+      "fr": "brosse à cheveux",
+      "texte": "مشطة",
+      "latin": "Mechta"
+    },
+    {
+      "id": "jeu-mouchoir",
+      "fr": "mouchoir",
+      "texte": "مناديل",
+      "latin": "Mouchoir"
+    },
+    {
+      "id": "jeu-papier-toilette",
+      "fr": "papier toilette",
+      "texte": "باپيجينيك",
+      "latin": "papijinik"
+    },
+    {
+      "id": "jeu-baignoire",
+      "fr": "baignoire",
+      "texte": "بانيوار",
+      "latin": "Baignoire"
+    },
+    {
+      "id": "jeu-douche",
+      "fr": "douche",
+      "texte": "دوش",
+      "latin": "Douche"
+    },
+    {
+      "id": "jeu-lavabo",
+      "fr": "lavabo",
+      "texte": "لافابو",
+      "latin": "Lavabo"
+    },
+    {
+      "id": "jeu-robinet",
+      "fr": "robinet",
+      "texte": "روبان",
+      "latin": "Robinet"
+    },
+    {
+      "id": "jeu-couches",
+      "fr": "couches",
+      "texte": "ليكوش",
+      "latin": "likouch"
+    },
+    {
+      "id": "jeu-crayon",
+      "fr": "crayon",
+      "texte": "قلم",
+      "latin": "9alam"
+    },
+    {
+      "id": "jeu-stylo",
+      "fr": "stylo",
+      "texte": "ستيلو",
+      "latin": "stilo"
+    },
+    {
+      "id": "jeu-feutre",
+      "fr": "feutre",
+      "texte": "فوتر",
+      "latin": "Foutr"
+    },
+    {
+      "id": "jeu-gomme",
+      "fr": "gomme",
+      "texte": "ممحاة",
+      "latin": "mim7at"
+    },
+    {
+      "id": "jeu-taille-crayon",
+      "fr": "taille-crayon",
+      "texte": "منجرة",
+      "latin": "Minjara"
+    },
+    {
+      "id": "jeu-regle",
+      "fr": "règle",
+      "texte": "مسطرة",
+      "latin": "misTara"
+    },
+    {
+      "id": "jeu-ciseaux",
+      "fr": "ciseaux",
+      "texte": "مقص",
+      "latin": "m9S"
+    },
+    {
+      "id": "jeu-colle",
+      "fr": "colle",
+      "texte": "كول",
+      "latin": "Colle"
+    },
+    {
+      "id": "jeu-pinceau",
+      "fr": "pinceau",
+      "texte": "شيتا",
+      "latin": "chita"
+    },
+    {
+      "id": "jeu-peinture",
+      "fr": "peinture",
+      "texte": "صبغ",
+      "latin": "Sbegh"
+    },
+    {
+      "id": "jeu-cahier",
+      "fr": "cahier",
+      "texte": "دفتر",
+      "latin": "dftar"
+    },
+    {
+      "id": "jeu-livre",
+      "fr": "livre",
+      "texte": "كتاب",
+      "latin": "ktab"
+    },
+    {
+      "id": "jeu-feuille-de-papier",
+      "fr": "feuille de papier",
+      "texte": "ورقة",
+      "latin": "wr9a"
+    },
+    {
+      "id": "jeu-cartable",
+      "fr": "cartable",
+      "texte": "كارطابل",
+      "latin": "Cartable"
+    },
+    {
+      "id": "jeu-trousse",
+      "fr": "trousse",
+      "texte": "طروس",
+      "latin": "Trous"
+    },
+    {
+      "id": "jeu-tableau",
+      "fr": "tableau",
+      "texte": "صبورة",
+      "latin": "Saboura"
+    },
+    {
+      "id": "jeu-craie",
+      "fr": "craie",
+      "texte": "طباشير",
+      "latin": "Craie"
+    },
+    {
+      "id": "jeu-bureau",
+      "fr": "bureau",
+      "texte": "بيرو",
+      "latin": "Bureau"
+    },
+    {
+      "id": "jeu-voiture",
+      "fr": "voiture",
+      "texte": "طوموبيل",
+      "latin": "Tomobil"
+    },
+    {
+      "id": "jeu-bus",
+      "fr": "bus",
+      "texte": "طوبيس",
+      "latin": "Tobis"
+    },
+    {
+      "id": "jeu-camion",
+      "fr": "camion",
+      "texte": "كاميو",
+      "latin": "kamio"
+    },
+    {
+      "id": "jeu-velo",
+      "fr": "vélo",
+      "texte": "بيكالا",
+      "latin": "pikala"
+    },
+    {
+      "id": "jeu-trottinette",
+      "fr": "trottinette",
+      "texte": "تروتينيت",
+      "latin": "Trottinette"
+    },
+    {
+      "id": "jeu-moto",
+      "fr": "moto",
+      "texte": "موتور",
+      "latin": "motor"
+    },
+    {
+      "id": "jeu-train",
+      "fr": "train",
+      "texte": "تران",
+      "latin": "Tran"
+    },
+    {
+      "id": "jeu-tramway",
+      "fr": "tramway",
+      "texte": "طرامواي",
+      "latin": "Tramway"
+    },
+    {
+      "id": "jeu-avion",
+      "fr": "avion",
+      "texte": "طيارة",
+      "latin": "Tiyara"
+    },
+    {
+      "id": "jeu-helicoptere",
+      "fr": "hélicoptère",
+      "texte": "هيليكوبتر",
+      "latin": "Hélicoptère"
+    },
+    {
+      "id": "jeu-bateau",
+      "fr": "bateau",
+      "texte": "باطو",
+      "latin": "Bateau"
+    },
+    {
+      "id": "jeu-voilier",
+      "fr": "voilier",
+      "texte": "باطو شيراعي",
+      "latin": "Bato Chira3i"
+    },
+    {
+      "id": "jeu-ambulance",
+      "fr": "ambulance",
+      "texte": "لابيلانص",
+      "latin": "labilanS"
+    },
+    {
+      "id": "jeu-camion-de-pompiers",
+      "fr": "camion de pompiers",
+      "texte": "بومبيا",
+      "latin": "Boumbia"
+    },
+    {
+      "id": "jeu-tracteur",
+      "fr": "tracteur",
+      "texte": "تراكتور",
+      "latin": "Tracteur"
+    },
+    {
+      "id": "jeu-fusee",
+      "fr": "fusée",
+      "texte": "صاروخ",
+      "latin": "Saroukh"
+    },
+    {
+      "id": "jeu-ballon",
+      "fr": "ballon",
+      "texte": "كورة",
+      "latin": "Kora"
+    },
+    {
+      "id": "jeu-balle",
+      "fr": "balle",
+      "texte": "كورة",
+      "latin": "kora"
+    },
+    {
+      "id": "jeu-poupee",
+      "fr": "poupée",
+      "texte": "مونيكا",
+      "latin": "Mounika"
+    },
+    {
+      "id": "jeu-peluche",
+      "fr": "peluche",
+      "texte": "نونوس",
+      "latin": "Nounnous"
+    },
+    {
+      "id": "jeu-puzzle",
+      "fr": "puzzle",
+      "texte": "پازل",
+      "latin": "Puzzle"
+    },
+    {
+      "id": "jeu-cubes",
+      "fr": "cubes",
+      "texte": "مكعب",
+      "latin": "moka3ab"
+    },
+    {
+      "id": "jeu-petites-voitures",
+      "fr": "petites voitures",
+      "texte": "طوموبيلا صغيرة",
+      "latin": "Tomobila sghira"
+    },
+    {
+      "id": "jeu-train-electrique",
+      "fr": "train électrique",
+      "texte": "تران ديال الضو",
+      "latin": "Train dial do"
+    },
+    {
+      "id": "jeu-toboggan",
+      "fr": "toboggan",
+      "texte": "زلايقة",
+      "latin": "Zlay9a"
+    },
+    {
+      "id": "jeu-balancoire",
+      "fr": "balançoire",
+      "texte": "طياشة",
+      "latin": "Teyacha"
+    },
+    {
+      "id": "jeu-cerceau",
+      "fr": "cerceau",
+      "texte": "سيرسو",
+      "latin": "Circeau"
+    },
+    {
+      "id": "jeu-corde-a-sauter",
+      "fr": "corde à sauter",
+      "texte": "حبل",
+      "latin": "7bel"
+    },
+    {
+      "id": "jeu-bulles-de-savon",
+      "fr": "bulles de savon",
+      "texte": "فواقة",
+      "latin": "Fowa9a"
+    },
+    {
+      "id": "jeu-pate-a-modeler",
+      "fr": "pâte à modeler",
+      "texte": "عجينة",
+      "latin": "3ajina"
+    },
+    {
+      "id": "jeu-tambour",
+      "fr": "tambour",
+      "texte": "طبل",
+      "latin": "Tbel"
+    },
+    {
+      "id": "jeu-piano",
+      "fr": "piano",
+      "texte": "پيانو",
+      "latin": "piano"
+    },
+    {
+      "id": "jeu-guitare",
+      "fr": "guitare",
+      "texte": "ڭيتار",
+      "latin": "guitar"
+    },
+    {
+      "id": "jeu-flute",
+      "fr": "flûte",
+      "texte": "الناي",
+      "latin": "alnay"
+    },
+    {
+      "id": "jeu-rond",
+      "fr": "rond",
+      "texte": "دوّارة",
+      "latin": "dwwara"
+    },
+    {
+      "id": "jeu-carre",
+      "fr": "carré",
+      "texte": "مربع",
+      "latin": "Murab3a"
+    },
+    {
+      "id": "jeu-triangle",
+      "fr": "triangle",
+      "texte": "موتلّات",
+      "latin": "motllat"
+    },
+    {
+      "id": "jeu-formes-etoile",
+      "fr": "étoile",
+      "texte": "نجمة",
+      "latin": "njma"
+    },
+    {
+      "id": "jeu-c-ur",
+      "fr": "cœur",
+      "texte": "قلب",
+      "latin": "9elb"
+    },
+    {
+      "id": "jeu-losange",
+      "fr": "losange",
+      "texte": "دياموندي",
+      "latin": "Diamondi"
+    },
+    {
+      "id": "jeu-rouge",
+      "fr": "rouge",
+      "texte": "حمر",
+      "latin": "Hmer"
+    },
+    {
+      "id": "jeu-bleu",
+      "fr": "bleu",
+      "texte": "زرق",
+      "latin": "Zre9"
+    },
+    {
+      "id": "jeu-jaune",
+      "fr": "jaune",
+      "texte": "صفر",
+      "latin": "Sfer"
+    },
+    {
+      "id": "jeu-vert",
+      "fr": "vert",
+      "texte": "خضر",
+      "latin": "Khder"
+    },
+    {
+      "id": "jeu-formes-orange",
+      "fr": "orange",
+      "texte": "ليموني",
+      "latin": "limouni"
+    },
+    {
+      "id": "jeu-violet",
+      "fr": "violet",
+      "texte": "بنفسجي",
+      "latin": "banafsaji"
+    },
+    {
+      "id": "jeu-noir",
+      "fr": "noir",
+      "texte": "كحل",
+      "latin": "k7l"
+    },
+    {
+      "id": "jeu-blanc",
+      "fr": "blanc",
+      "texte": "بيض",
+      "latin": "byed"
+    },
+    {
+      "id": "jeu-marron",
+      "fr": "marron",
+      "texte": "قهوي",
+      "latin": "9hwi"
+    },
+    {
+      "id": "jeu-rose",
+      "fr": "rose",
+      "texte": "فانيدي",
+      "latin": "fanidi"
+    },
+    {
+      "id": "jeu-docteur",
+      "fr": "docteur",
+      "texte": "طبيب",
+      "latin": "Tbib"
+    },
+    {
+      "id": "jeu-pompier",
+      "fr": "pompier",
+      "texte": "بومبيي",
+      "latin": "Pompiye"
+    },
+    {
+      "id": "jeu-policier",
+      "fr": "policier",
+      "texte": "بوليس",
+      "latin": "Bouliss"
+    },
+    {
+      "id": "jeu-cuisinier",
+      "fr": "cuisinier",
+      "texte": "طيّب",
+      "latin": "Tyyb"
+    },
+    {
+      "id": "jeu-boulanger",
+      "fr": "boulanger",
+      "texte": "مول الخبز",
+      "latin": "Moul lkhobz"
+    },
+    {
+      "id": "jeu-maitresse",
+      "fr": "maîtresse",
+      "texte": "أستاذة",
+      "latin": "Oustada"
+    },
+    {
+      "id": "jeu-pilote",
+      "fr": "pilote",
+      "texte": "طيار",
+      "latin": "Tayaar"
+    },
+    {
+      "id": "jeu-facteur",
+      "fr": "facteur",
+      "texte": "فاكتور",
+      "latin": "Faktour"
+    },
+    {
+      "id": "jeu-jardinier",
+      "fr": "jardinier",
+      "texte": "بستاني",
+      "latin": "Bastani"
+    },
+    {
+      "id": "jeu-coiffeur",
+      "fr": "coiffeur",
+      "texte": "حلاق",
+      "latin": "7allag"
+    },
+    {
+      "id": "jeu-dentiste",
+      "fr": "dentiste",
+      "texte": "طبيب سنان",
+      "latin": "Tbib snan"
+    },
+    {
+      "id": "jeu-peintre",
+      "fr": "peintre",
+      "texte": "صباغ",
+      "latin": "Sbbagh"
+    },
+    {
+      "id": "jeu-mecanicien",
+      "fr": "mécanicien",
+      "texte": "ميكانيسيان",
+      "latin": "Mekanisyen"
+    },
+    {
+      "id": "jeu-astronaute",
+      "fr": "astronaute",
+      "texte": "رائد فضاء",
+      "latin": "Ra2id Fada2"
+    },
+    {
+      "id": "jeu-maison",
+      "fr": "maison",
+      "texte": "دار",
+      "latin": "Dar"
+    },
+    {
+      "id": "jeu-ecole",
+      "fr": "école",
+      "texte": "المدرسة",
+      "latin": "Lmadrasa"
+    },
+    {
+      "id": "jeu-classe",
+      "fr": "classe",
+      "texte": "قسم",
+      "latin": "9issm"
+    },
+    {
+      "id": "jeu-cour-de-recreation",
+      "fr": "cour de récréation",
+      "texte": "ايستيراحا",
+      "latin": "Istira7a"
+    },
+    {
+      "id": "jeu-parc",
+      "fr": "parc",
+      "texte": "جردة",
+      "latin": "Jarda"
+    },
+    {
+      "id": "jeu-plage",
+      "fr": "plage",
+      "texte": "بحر",
+      "latin": "B7ar"
+    },
+    {
+      "id": "jeu-mer",
+      "fr": "mer",
+      "texte": "بحر",
+      "latin": "b7er"
+    },
+    {
+      "id": "jeu-foret",
+      "fr": "forêt",
+      "texte": "غابة",
+      "latin": "Ghba"
+    },
+    {
+      "id": "jeu-supermarche",
+      "fr": "supermarché",
+      "texte": "سوبيرمارشي",
+      "latin": "supermarché"
+    },
+    {
+      "id": "jeu-boulangerie",
+      "fr": "boulangerie",
+      "texte": "المخبزة",
+      "latin": "Boulangerie"
+    },
+    {
+      "id": "jeu-pharmacie",
+      "fr": "pharmacie",
+      "texte": "فرماسيان",
+      "latin": "frmasian"
+    },
+    {
+      "id": "jeu-hopital",
+      "fr": "hôpital",
+      "texte": "سبيطار",
+      "latin": "sbiTar"
+    },
+    {
+      "id": "jeu-mosquee",
+      "fr": "mosquée",
+      "texte": "جامع",
+      "latin": "Jama3"
+    },
+    {
+      "id": "jeu-gare",
+      "fr": "gare",
+      "texte": "المحطة",
+      "latin": "alma7ata"
+    }
+  ]
+}

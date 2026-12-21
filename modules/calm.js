@@ -8,7 +8,7 @@
 // v7.1 : coin calme, toujours accessible (bouton 🌈 en haut). Inspiré des meilleurs outils d'autorégulation :
 // respiration guidée lente, compter, éclater des bulles (sans limite depuis la v9.5), dire ce que je ressens, demander une pause.
 import { h, btn } from './util.js';
-import { speak, stopSpeaking, hasArabicVoice } from '../speech.js';
+import { speak, stopSpeaking, arabicVoiceLikely } from '../speech.js';
 import { renderVisual, EMOTIONS } from './visuals.js';
 import { playBeep, playClap } from '../media.js';
 import { friendCompanionBanner, unlockFriendSticker } from './friends.js';
@@ -39,7 +39,7 @@ const MAX_BUBBLES = 7;
 let overlay = null;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const say = (fr, ar, lang) => (lang === 'dr' && ar && hasArabicVoice() ? speak(ar, { lang: 'ar', rate: 0.75 }) : speak(fr, { rate: 0.75 }));
+const say = (fr, ar, lang) => (lang === 'dr' && ar && arabicVoiceLikely() ? speak(ar, { lang: 'ar', rate: 0.75 }) : speak(fr, { rate: 0.75 }));
 
 function calmDone(text, lang) {
   text.textContent = 'Bravo, je suis calme 🌈';
@@ -245,7 +245,7 @@ export function openCalm(lang = 'fr') {
     jmimlaTimer = 0;
     if (overlay) unlockFriendSticker('jmimla').catch(() => {});
   }, 30000);
-  const closeBtn = btn('Fermer', closeCalm, 'ghost calm-close');
+  const closeBtn = btn(lotLText('close', lang), closeCalm, 'ghost calm-close'); // Lot AD : jamais « Fermer » en darija
   overlay = h('div', { class: 'calm-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Coin calme' },
     h('div', { class: 'calm-panel' },
       h('div', { class: 'row calm-head' }, h('h2', {}, '🌈 Mon coin calme'), closeBtn),

@@ -82,7 +82,7 @@ test('Lot R-bis défaut 1 : 5 essais B.1 enregistrent la vraie cible affichée, 
   expect(recorded.every((id) => typeof id === 'string' && id.length > 0 && id !== '_')).toBe(true);
 });
 
-test('Lot R-bis défaut 1 : une nouvelle cible reçoit la main tout de suite après 10 essais d’autres cibles', async ({ page }) => {
+test('Lot R-bis défaut 1 : une nouvelle cible reçoit la main après 3 s (Lot AD) après 10 essais d’autres cibles', async ({ page }) => {
   await boot(page);
   const res = await page.evaluate(async () => {
     const widgets = await import(new URL('modules/widgets.js', location.href).href);
@@ -107,7 +107,7 @@ test('Lot R-bis défaut 1 : une nouvelle cible reçoit la main tout de suite apr
     document.body.append(board);
     const start = performance.now();
     let elapsed = null;
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < 250; i += 1) { // Lot AD : aide après 3 s
       if (board.querySelector('.choice-hand-hint.help-hand')) { elapsed = performance.now() - start; break; }
       await new Promise((r) => setTimeout(r, 20));
     }
@@ -116,7 +116,8 @@ test('Lot R-bis défaut 1 : une nouvelle cible reçoit la main tout de suite apr
     return { elapsed, state: ct.getTrialState('R-HAND') };
   });
   expect(res.elapsed).not.toBeNull();
-  expect(res.elapsed).toBeLessThan(1200);
+  expect(res.elapsed).toBeGreaterThanOrEqual(2800); // Lot AD : 3 s pour essayer, jamais à 0 s
+  expect(res.elapsed).toBeLessThan(4500);
 });
 
 test('Lot R-bis défaut 2 : sans erreur à 35 %, la bonne réponse = avec aide, bravo doux sans étoile', async ({ page }) => {

@@ -392,8 +392,12 @@ async function main() {
       gameId: 'game-demo-1',
       choices: makeChoices(),
       demoDurationMs: 80,
+      demoDelayMs: 40,
     });
     assert.equal(widgets.hasSeenGameDemo('game-demo-1'), true, 'Le jeu doit être marqué comme ayant vu la démo dès le 1er lancement');
+    // Lot AD : la démo attend que l'enfant ait eu le temps d'essayer (3 s par défaut, 40 ms ici).
+    assert.equal(board1.querySelector('.choice-demo'), null, 'La démo ne montre pas la réponse dès l’ouverture');
+    await sleep(60);
 
     const demoCard1 = board1.querySelector('.choice-demo');
     assert.ok(demoCard1, 'Au 1er lancement, la bonne carte doit afficher la démonstration muette (.choice-demo)');

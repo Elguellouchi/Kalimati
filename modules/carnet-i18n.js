@@ -1,0 +1,82 @@
+// Fichier : modules/carnet-i18n.js
+// Rôle : Lot X — textes du carnet du jour en français, darija latine, darija arabe et arabe.
+// Version : v10.93 (Lot X, L X-17).
+// Dépendances : lot-x-i18n.js.
+// API exportée : CARNET_TEXT, carnetT.
+// État partagé : aucun.
+// Journal erreurs : via lot-x-i18n.js si une clé manque.
+// Tests : tools/test-lot-x.mjs.
+// Textes darija et arabe : à relire par un locuteur natif avant publication.
+
+import { makeText } from './lot-x-i18n.js';
+
+const t = (fr, dr, drAr, ar) => ({ fr, dr, 'dr-ar': drAr, ar });
+
+export const CARNET_TEXT = {
+  quickBtn: t('＋ Noter', '＋ Sajjel', '＋ سجل', '＋ سجّل'),
+  quickAria: t('Noter un moment du jour', 'Sajjel lahda mn nhar', 'سجل لحظة من النهار', 'سجّل لحظة من اليوم'),
+  chooseTitle: t('Que voulez-vous noter ?', 'Chno bghiti tsajjel?', 'شنو بغيتي تسجل؟', 'ماذا تريد أن تسجّل؟'),
+  sectionTags: t('Le quotidien, en un toucher', 'Nhar, b lamsa wa7da', 'النهار، بلمسة واحدة', 'اليوم، بلمسة واحدة'),
+  sectionMarks: t('Un changement (repère sur les graphiques)', 'Taghyir (3alama f l-mibayanat)', 'تغيير (علامة فالمبيانات)', 'تغيير (علامة على الرسوم)'),
+  whoLabel: t('Qui note ?', 'Chkoun kaysajjel?', 'شكون كيسجل؟', 'من يسجّل؟'),
+  who_parents: t('Parents', 'L-walidin', 'الوالدين', 'الوالدان'),
+  who_psy: t('Psy', 'Ikhtissai', 'أخصائي', 'أخصائي'),
+  who_teacher: t('École / AVS', 'L-mdrasa / l-murafik', 'المدرسة / المرافق', 'المدرسة / المرافق'),
+  who_doctor: t('Santé', 'S-s7a', 'الصحة', 'الصحة'),
+  who_other: t('Autre', 'Akhor', 'آخر', 'آخر'),
+  tag_sommeil_bien: t('Bien dormi', 'N3es mzyan', 'نعس مزيان', 'نام جيداً'),
+  tag_sommeil_dur: t('Nuit difficile', 'Lila s3iba', 'ليلة صعيبة', 'ليلة صعبة'),
+  tag_moment_difficile: t('Moment difficile', 'Lahda s3iba', 'لحظة صعيبة', 'لحظة صعبة'),
+  tag_nouveau_mot: t('Nouveau mot', 'Kelma jdida', 'كلمة جديدة', 'كلمة جديدة'),
+  tag_echange: t('Bel échange', 'Tawassol mzyan', 'تواصل مزيان', 'تواصل جميل'),
+  tag_ecole: t('École', 'L-mdrasa', 'المدرسة', 'المدرسة'),
+  tag_repas: t('Repas', 'L-makla', 'الماكلة', 'الوجبة'),
+  tag_sante: t('Santé', 'S-s7a', 'الصحة', 'الصحة'),
+  mark_repere_sante: t('Changement santé (médicament, rythme)', 'Taghyir f s-s7a (dwa, routin)', 'تغيير فالصحة (دوا، روتين)', 'تغيير صحي (دواء، روتين)'),
+  mark_repere_ecole: t('Changement école (rentrée, nouvelle AVS)', 'Taghyir f l-mdrasa (dokhoul, murafik jdid)', 'تغيير فالمدرسة (دخول، مرافق جديد)', 'تغيير مدرسي (دخول، مرافق جديد)'),
+  mark_repere_maison: t('Changement maison (déménagement, naissance, voyage)', 'Taghyir f dar (naqla, mawloud, safar)', 'تغيير فالدار (نقلة، مولود، سفر)', 'تغيير في البيت (انتقال، مولود، سفر)'),
+  mark_repere_vacances: t('Vacances', 'L-3otla', 'العطلة', 'العطلة'),
+  mark_repere_autre: t('Autre changement', 'Taghyir akhor', 'تغيير آخر', 'تغيير آخر'),
+  saved: t('Noté.', 'Tsajjel.', 'تسجل.', 'تم التسجيل.'),
+  addWord: t('Ajouter un mot ?', 'Tzid kelma?', 'تزيد كلمة؟', 'إضافة كلمة؟'),
+  addWordOptional: t('Ajouter un mot (facultatif)', 'Zid kelma (ikhtiyari)', 'زيد كلمة (اختياري)', 'أضف كلمة (اختياري)'),
+  notePlaceholder: t('Un mot sur ce moment', 'Kelma 3la had lahda', 'كلمة على هاد اللحظة', 'كلمة عن هذه اللحظة'),
+  saveNote: t('Enregistrer le mot', 'Sajjel l-kelma', 'سجل الكلمة', 'احفظ الكلمة'),
+  skip: t('Non merci', 'La chokran', 'لا شكرا', 'لا شكراً'),
+  abcLink: t('Remplir l’ABC complet', 'Kemmel l-ABC kamel', 'كمل الـ ABC كامل', 'أكمل سجل ABC كاملاً'),
+  markDateTitle: t('Quel jour ?', 'Achmen nhar?', 'أشمن نهار؟', 'أي يوم؟'),
+  today: t('Aujourd’hui', 'L-youm', 'اليوم', 'اليوم'),
+  pastDay: t('Un jour passé', 'Nhar fat', 'نهار فات', 'يوم سابق'),
+  dayLabel: t('Date du repère', 'Tarikh l-3alama', 'تاريخ العلامة', 'تاريخ العلامة'),
+  maxDays: t('Jusqu’à 120 jours en arrière.', '7ta 120 nhar l-lour.', 'حتى 120 نهار للور.', 'حتى 120 يوماً للخلف.'),
+  confirm: t('Valider', 'Akked', 'أكد', 'تأكيد'),
+  cancel: t('Annuler', 'Ilgha', 'إلغاء', 'إلغاء'),
+  close: t('Fermer', 'Sed', 'سد', 'إغلاق'),
+  screenTitle: t('Carnet du jour', 'Daftar nhar', 'دفتر النهار', 'دفتر اليوم'),
+  screenSub: t('Les 14 derniers jours, sur cet appareil.', 'Akhir 14 nhar, f had jihaz.', 'آخر 14 نهار، فهاد الجهاز.', 'آخر 14 يوماً، على هذا الجهاز.'),
+  filterLabel: t('Filtrer par élément', 'Filter 7asab l-3onsor', 'فلتر حسب العنصر', 'تصفية حسب العنصر'),
+  filterAll: t('Tous', 'Koulchi', 'الكل', 'الكل'),
+  filterMarks: t('Changements', 'T-taghyirat', 'التغييرات', 'التغييرات'),
+  exportCsv: t('Exporter en CSV', 'Sadder CSV', 'صدّر CSV', 'تصدير CSV'),
+  includeNotes: t('Inclure les notes', 'Zid l-mola7adat', 'زيد الملاحظات', 'تضمين الملاحظات'),
+  exported: t('Export CSV préparé.', 'Tasdir CSV wajed.', 'تصدير CSV واجد.', 'تم تجهيز ملف CSV.'),
+  empty: t('Rien de noté sur ces 14 jours.', 'Ma kayn chi 7aja f had 14 nhar.', 'ما كاين شي حاجة فهاد 14 نهار.', 'لا شيء مسجلاً في هذه الأيام الـ14.'),
+  edit: t('Modifier le mot', 'Beddel l-kelma', 'بدل الكلمة', 'تعديل الكلمة'),
+  delete: t('Retirer', '7ayyed', 'حيّد', 'إزالة'),
+  deleted: t('Retiré.', 'T7ayyad.', 'تحيّد.', 'تمت الإزالة.'),
+  notedBy: t('noté par {who}', 'sajjlo {who}', 'سجلو {who}', 'سجّله {who}'),
+  csvDate: t('date', 'Tarikh', 'التاريخ', 'التاريخ'),
+  csvElement: t('élément', 'L-3onsor', 'العنصر', 'العنصر'),
+  csvType: t('type', 'N-no3', 'النوع', 'النوع'),
+  csvWho: t('qui', 'Chkoun', 'شكون', 'من'),
+  csvNote: t('note', 'Mola7ada', 'ملاحظة', 'ملاحظة'),
+  typeTag: t('note du jour', 'Mola7adat n-nhar', 'ملاحظة النهار', 'ملاحظة اليوم'),
+  typeMark: t('repère', '3alama', 'علامة', 'علامة'),
+  noteMax: t('140 caractères au plus', '140 7arf 3la l-akther', '140 حرف على الأكثر', '140 حرفاً كحد أقصى'),
+  save: t('Enregistrer', 'Sajjel', 'سجل', 'حفظ'),
+  changed: t('Carnet mis à jour.', 'Daftar tbeddel.', 'الدفتر تبدل.', 'تم تحديث الدفتر.'),
+  loadError: t('Le carnet n’a pas pu s’ouvrir.', 'Ma 9derch daftar yt7al.', 'ما قدرش الدفتر يتحل.', 'تعذّر فتح الدفتر.'),
+  intervenant: t('Intervenant', 'L-motadakhil', 'المتدخل', 'المتدخل'),
+};
+
+export const carnetT = makeText(CARNET_TEXT, 'modules/carnet-i18n.js');

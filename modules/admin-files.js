@@ -21,6 +21,7 @@ import { setChildGender } from './morphology.js';
 import { layoutFingerprint } from './grid-layout.js';
 import { APP_VERSION } from './version.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { isStoreApp } from './store-app.js';
 import {
   getBetaInvites, saveBetaInvites, detectDeviceType, generateFamilyKey,
   encryptPayload, decryptPayload, activateInviteCode, buildTeamUrl,
@@ -102,6 +103,7 @@ function showTeamWelcomeModal(roleLabel, code, onDone) {
 
 // ---------- Assistant de configuration (Onboarding Setup Wizard en 5 étapes) ----------
 export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
+  const store = isStoreApp();
   const currentCode = inviteCode || (await db.getSetting('activeInviteCode')) || '';
   let familyKey = await db.getSetting('familyEncryptionKey');
   if (!familyKey) {
@@ -150,22 +152,27 @@ export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
       const errNote = h('p', { class: 'note err-text' });
       content.replaceChildren(
         header,
-        h('h2', {}, '👋 Bienvenue dans Kalimati Bêta !'),
-        h('p', {}, 'Votre lien d’invitation a bien été détecté. Configurons ensemble l’espace sur-mesure de votre enfant en moins d’une minute.'),
-        h('label', { class: 'field' }, '🎟️ Votre code d’invitation Bêta', codeInput),
+        // Lot AC : l'appli des stores n'a ni programme Bêta ni code d'invitation (règle Apple 2.2).
+        store ? h('h2', {}, '👋 Bienvenue dans Kalimati !') : h('h2', {}, '👋 Bienvenue dans Kalimati Bêta !'),
+        store
+          ? h('p', {}, 'Configurons ensemble l’espace sur mesure de votre enfant en moins d’une minute.')
+          : h('p', {}, 'Votre lien d’invitation a bien été détecté. Configurons ensemble l’espace sur-mesure de votre enfant en moins d’une minute.'),
+        ...(store ? [] : [h('label', { class: 'field' }, '🎟️ Votre code d’invitation Bêta', codeInput)]),
         h('div', { class: 'card-box soft-green' },
           h('strong', {}, '🛡️ Vie privée'),
           h('ul', { class: 'wizard-list' },
             h('li', {}, '📱 100 % Local-First : le prénom, les vraies photos, les vidéos et la voix de votre enfant restent uniquement dans votre téléphone.'),
             h('li', {}, '🔐 Chiffrement AES-256 : vos sauvegardes sont chiffrées avec votre clé familiale privée avant tout export.'),
-            h('li', {}, '📊 Rien n’est envoyé automatiquement : le code d’invitation et les retours Bêta restent aussi sur ce téléphone.'))),
+            h('li', {}, store
+              ? '📊 Rien n’est envoyé : tout reste sur ce téléphone.'
+              : '📊 Rien n’est envoyé automatiquement : le code d’invitation et les retours Bêta restent aussi sur ce téléphone.'))),
         h('label', { class: 'wizard-check' }, consentChk, h('span', {}, 'J’accepte en tant que parent / représentant légal l’utilisation locale de Kalimati pour mon enfant.')),
         errNote,
         h('div', { class: 'row spread' },
           btn('Plus tard', closeWizard, 'ghost'),
           btn('Continuer ➔', () => {
             if (!consentChk.checked) { errNote.textContent = 'Merci de cocher la case de consentement parental pour continuer.'; return; }
-            draft.inviteCode = codeInput.value.trim().toUpperCase() || 'KALI-BETA';
+            draft.inviteCode = store ? (draft.inviteCode || 'KALI-LOCAL') : (codeInput.value.trim().toUpperCase() || 'KALI-BETA');
             draft.consentCndp = true;
             step = 2;
             renderStep();
@@ -280,7 +287,7 @@ export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
           `🔐 CLÉ DE CHIFFREMENT FAMILIALE KALIMATI (AES-256-GCM)`,
           `==========================================================`,
           `Enfant : ${draft.name} (${draft.city})`,
-          `Code d'invitation Bêta : ${draft.inviteCode}`,
+          ...(isStoreApp() ? [] : [`Code d'invitation Bêta : ${draft.inviteCode}`]),
           `Clé secrète AES-256 : ${draft.familyKey}`,
           `Date de création : ${new Date().toLocaleString('fr-FR')}`,
           ``,
@@ -567,6 +574,21 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
         if (f) await importEncryptedBackup(f, onRefresh);
       },
     });
+
+    if (isStoreApp()) {
+      // Lot AC : appli des stores. Pas de sous-lien d'équipe (le Mode équipe reste sur la version web),
+      // pas de code d'invitation ni de retour « Bêta » (règle Apple 2.2). Il reste la sauvegarde chiffrée.
+      wrap.replaceChildren(
+        h('h3', {}, '🔐 Sauvegarde chiffrée'),
+        h('p', { class: 'note' }, 'La sauvegarde est chiffrée avec la clé de ce téléphone. Gardez la clé : elle sert à ouvrir la sauvegarde sur un autre appareil.'),
+        h('div', { class: 'row wrap' },
+          btn('🔐 Exporter la sauvegarde chiffrée', exportEncryptedBackup, 'ghost'),
+          h('label', { class: 'btn ghost' }, '🔓 Restaurer une sauvegarde chiffrée', fileInput),
+          btn('🪄 Assistant de configuration', () => openSetupWizard({ inviteCode: activeCode, onDone: onRefresh }), 'ghost')),
+        h('p', { class: 'note' }, `Clé de ce téléphone : ${familyKey}`),
+      );
+      return;
+    }
 
     wrap.replaceChildren(
       h('div', { class: 'row spread wrap' },

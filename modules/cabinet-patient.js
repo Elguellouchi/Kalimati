@@ -8,6 +8,7 @@
 import { h } from './util.js';
 import { appIcon } from './ui-icons.js';
 import { summaryOf, shortDay } from './followup-schema.js';
+import { briefSummaryCard } from './brief-view.js';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 export const monthOf = (day) => {
@@ -35,7 +36,13 @@ export function snapRow(snap, isLatest) {
 
 export function apercuTab({ record, summary, weather, onExport }) {
   const recent = [...record.snapshots].slice(-3).reverse();
+  const latest = record.snapshots[record.snapshots.length - 1] || null;
+  // Lot X (L X-08, L X-14) : le résumé 60 secondes s'affiche en tête de l'Aperçu quand la fiche en contient un.
+  const briefCard = latest && latest.brief
+    ? briefSummaryCard({ brief: latest.brief, code: record.code, receivedDay: latest.day, lang: 'fr' })
+    : null;
   return [
+    ...(briefCard ? [briefCard] : []),
     h('section', { class: 'pro-card cab-summary' },
       h('div', { class: 'cab-summary-top' },
         h('h3', {}, 'Autonomie'),

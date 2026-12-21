@@ -102,7 +102,7 @@ export function openAboutMeSheet(lang = 'fr') {
   const overlay = h('div', { class: 'about-me-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': lotLText('aboutMe', lang) });
   const sheet = h('div', { class: 'about-me-sheet' });
   let closeOverlay = () => overlay.remove();
-  const close = btn('Fermer', () => closeOverlay(), 'ghost about-me-close');
+  const close = btn(lotLText('close', lang), () => closeOverlay(), 'ghost about-me-close'); // Lot AD
   const read = btn(lotLText('readAloud', lang), () => {
     const text = [...sheet.querySelectorAll('.about-me-row')].map((row) => `${row.querySelector('h3').textContent}. ${row.querySelector('p').textContent}`).join(' ');
     speak(text, { lang: voiceLang(lang), rate: 0.85 });

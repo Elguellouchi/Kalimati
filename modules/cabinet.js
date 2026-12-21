@@ -23,6 +23,8 @@ import { adminDashboardScreen } from './admin-dashboard.js';
 import { appIcon } from './ui-icons.js';
 import { apercuTab, monthOf } from './cabinet-patient.js';
 import { sparkline, ring, kpi } from './cabinet-charts.js';
+import { planPanel, forgetPlanDraft } from './cabinet-plan-picker.js'; // Lot AA : préparer le plan pour la famille.
+import { hubActionsRow } from './cabinet-hub-actions.js'; // Lot AA : import, AVS et bilan depuis l'accueil.
 
 // Lot J : deux traits Lucide absents du jeu généré (plus et loupe), écrits ici pour ne pas
 // toucher au fichier fabriqué par scripts/build_assets.py.
@@ -254,6 +256,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       newFormOpen ? newPatientForm() : null,
       h('div', { class: 'pro-search cab-search-box' }, svgNode(ICON_SEARCH), search),
       h('div', { class: 'cab-tools-row cab-filters-row' }, chips, h('label', { class: 'cab-sort' }, h('span', {}, 'Trier'), sort)),
+      hubActionsRow({ onImport: () => go({ name: 'import' }), onAvs: () => go({ name: 'avs' }), onBilan: () => printReport(patients) }),
       listBox,
       countNote,
       sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
@@ -287,7 +290,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   }
 
   function newPatientForm() {
-    const input = h('input', { maxlength: 40, placeholder: 'Surnom local (facultatif)', 'aria-label': 'Surnom local du patient' });
+    const input = h('input', { maxlength: 40, placeholder: 'Surnom local (facultatif)', 'aria-label': 'Surnom local de l’enfant' });
     const note = h('p', { class: 'note' });
     const create = async () => {
       createBtn.disabled = true;
@@ -297,7 +300,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         const today = dayKey();
         const record = {
           code,
-          label: cleanLabel(input.value) || `Patient ${patients.length + 1}`,
+          label: cleanLabel(input.value) || `Enfant ${patients.length + 1}`,
           emoji: avatarFor(code),
           createdDay: today,
           updatedDay: null,
@@ -305,7 +308,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         };
         await db.putFollowup(record);
         newFormOpen = false;
-        sharedStatus = `✅ Patient créé. Donnez le code ${code} à la famille : Progrès › Partage avec le thérapeute.`;
+        sharedStatus = `✅ Dossier créé. Donnez le code ${code} à la famille : Progrès › Partage avec le thérapeute.`;
         await reload();
         go({ name: 'patient', code });
       } catch (err) {
@@ -314,24 +317,12 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         createBtn.disabled = false;
       }
     };
-    const createBtn = btn('Créer le patient', create, 'primary');
+    const createBtn = btn('Créer le dossier', create, 'primary');
     return h('section', { class: 'card-box cab-new' },
-      h('h3', {}, '➕ Nouveau patient'),
+      h('h3', {}, '➕ Nouveau dossier'),
       h('p', { class: 'note' }, 'Un code KALI-XXXX est créé pour relier la fiche de la famille à ce cabinet. Le surnom reste uniquement ici.'),
       h('div', { class: 'row wrap' }, input, createBtn),
       note);
-  }
-
-  function emptyStart() {
-    return h('section', { class: 'card-box cab-empty' },
-      h('div', { class: 'cab-empty-emoji', 'aria-hidden': 'true' }, '🌱'),
-      h('h3', {}, 'Le cabinet est prêt à accueillir ses premiers patients'),
-      h('ol', {},
-        h('li', {}, '➕ Créez un patient : Kalimati fabrique un code KALI-XXXX.'),
-        h('li', {}, '👨‍👧 Sur le téléphone de la famille : Progrès › Partage avec le thérapeute, puis saisir ce code.'),
-        h('li', {}, '📥 Importez la fiche reçue : le tableau de bord se remplit tout seul.')),
-      h('div', { class: 'row wrap' }, btn('➕ Nouveau patient', () => { newFormOpen = true; draw(); }, 'primary'), btn('📥 Importer une fiche', () => go({ name: 'import' }), 'ghost')),
-      h('p', { class: 'note' }, 'Aucun nom d’enfant n’est nécessaire : le code relie la fiche, le surnom reste local.'));
   }
 
   function heatmap(list) {
@@ -477,7 +468,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         }, appIcon('settings', 18))),
       tabBar,
       sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
-      ...(patientTab === 'apercu' ? apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }) : []),
+      ...(patientTab === 'apercu' ? [...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planPanel({ code: record.code, latest })] : []),
       ...(patientTab === 'objectifs' ? [goalsBox(latest)] : []),
       ...(patientTab === 'seances' ? [seancesTab(record, latest, summary, weather)] : []),
       ...(patientTab === 'notes' ? [languageBox(latest), proRightsBox(proUi(), record)] : []),
@@ -496,7 +487,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         daysText ? h('p', { class: 'note' }, daysText) : null),
       h('div', { class: 'row wrap cab-actions' },
         btn('🧾 Export CSV', () => exportCsv(record), 'ghost tiny'),
-        btn('🖨️ Fiche patient', () => printReport([record], record.code), 'ghost tiny')),
+        h('button', { type: 'button', class: 'btn ghost tiny', 'data-lotaa': 'fiche-import', onclick: () => go({ name: 'import', code: record.code }) }, '📥 Nouvelle fiche reçue'),
+        btn('🖨️ Fiche de suivi', () => printReport([record], record.code), 'ghost tiny')),
       historyBox(record),
       evolutionBox(record),
       avsPatientBox(latest));
@@ -510,7 +502,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   }
 
   function renameBox(record) {
-    const input = h('input', { value: record.label, maxlength: 40, 'aria-label': 'Surnom local du patient' });
+    const input = h('input', { value: record.label, maxlength: 40, 'aria-label': 'Surnom local de l’enfant' });
     const save = async () => {
       const label = cleanLabel(input.value) || record.label;
       record.label = label;
@@ -519,7 +511,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     };
     return h('details', { class: 'card-box' },
       h('summary', {}, '✏️ Surnom local'),
-      h('p', { class: 'note' }, 'Le surnom vous aide à reconnaître le patient. Il n’est jamais inclus dans une fiche et ne quitte pas cet appareil.'),
+      h('p', { class: 'note' }, 'Le surnom vous aide à reconnaître l’enfant. Il n’est jamais inclus dans une fiche et ne quitte pas cet appareil.'),
       h('div', { class: 'row wrap' }, input, btn('Enregistrer', save)));
   }
 
@@ -535,7 +527,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         return;
       }
       await db.deleteFollowup(record.code);
-      sharedStatus = 'Patient retiré du cabinet. La famille garde ses données sur son téléphone.';
+      await forgetPlanDraft(record.code);
+      sharedStatus = 'Dossier retiré du cabinet. La famille garde ses données sur son téléphone.';
       view = { name: 'hub' };
       await reload();
     };
@@ -663,7 +656,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const rows = avsRows(patients);
     const table = h('table', { class: 'cab-table' },
       h('thead', {}, h('tr', {},
-        h('th', {}, 'Patient'), h('th', {}, 'Fiche'), h('th', {}, '🏫 École / AVS'), h('th', {}, '🏠 Maison'), h('th', {}, '📅 Routines seule'), h('th', {}, '🧭 Aides'), h('th', {}, 'Météo'))),
+        h('th', {}, 'Enfant'), h('th', {}, 'Fiche'), h('th', {}, '🏫 École / AVS'), h('th', {}, '🏠 Maison'), h('th', {}, '📅 Routines seule'), h('th', {}, '🧭 Aides'), h('th', {}, 'Météo'))),
       h('tbody', {}, rows.map((row) => h('tr', {},
         h('td', {}, h('strong', {}, `${row.emoji} ${row.label}`), h('small', { class: 'cab-code' }, row.code)),
         h('td', {}, row.summary.lastDay ? shortDay(row.summary.lastDay) : '—'),
@@ -675,7 +668,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     return [
       head('🤝 Accompagnement AVS', 'Le travail de l’équipe, enfant par enfant.'),
       h('p', { class: 'note' }, '« École / AVS » regroupe les essais notés quand l’accompagnant était présent. « Routines seule » compare les étapes réussies seule aux étapes avec rappel.'),
-      patients.length ? h('div', { class: 'cab-table-scroll' }, table) : h('p', { class: 'note' }, 'Aucun patient dans le cabinet pour le moment.'),
+      patients.length ? h('div', { class: 'cab-table-scroll' }, table) : h('p', { class: 'note' }, 'Aucun dossier dans le cabinet pour le moment.'),
       patients.length ? h('div', { class: 'row' }, btn('🖨️ Imprimer ce tableau', () => printReport(patients), 'ghost')) : null,
       h('p', { class: 'note cab-privacy-note' }, '🔒 Ces chiffres restent sur cet appareil.'),
     ];
@@ -691,7 +684,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       const today = dayKey();
       const record = existing
         ? mergeCard(existing, card)
-        : { code: card.code, label: `Patient ${patients.length + 1}`, emoji: avatarFor(card.code), createdDay: today, updatedDay: card.day, snapshots: [card] };
+        : { code: card.code, label: `Enfant ${patients.length + 1}`, emoji: avatarFor(card.code), createdDay: today, updatedDay: card.day, snapshots: [card] };
       await db.putFollowup(record);
       sharedStatus = `✅ Fiche du ${shortDay(card.day)} importée pour ${record.label} (${card.code}).`;
       await reload();
@@ -769,7 +762,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const area = h('div', { class: 'print-area cabinet-print' },
       h('div', { class: 'print-sheet' },
         h('h1', {}, single ? `Fiche de suivi · ${single.code}` : `Bilan collectif du cabinet · ${dayKey()}`),
-        single ? null : h('p', {}, `${records.length} patient(s) · moyenne d’autonomie ${collectiveKpis(records).autonomy ?? '—'} % · objectifs atteints ${collectiveKpis(records).goalsDone}`),
+        single ? null : h('p', {}, `${records.length} dossier(s) · moyenne d’autonomie ${collectiveKpis(records).autonomy ?? '—'} % · objectifs atteints ${collectiveKpis(records).goalsDone}`),
         single ? patientSheet : collectiveTable,
         h('p', { class: 'print-note' }, 'Rapport créé sur l’appareil avec Kalimati. Données pseudonymisées, rien n’a été envoyé sur internet.')));
     document.body.append(area);

@@ -27,7 +27,7 @@ import { abcSummaryCard, abcScreen } from './ex-abc.js';
 import { orthoSummaryCard, orthoReportScreen } from './ortho-report.js';
 import { getAtecHistory, atecSummaryCard, atecScreen } from './atec.js';
 import { parentBetaSettingsBox } from './admin-files.js';
-import { LANGS, isAmazighLang, isAmazighScript, AMAZIGH_SCRIPTS, DARIJA_SCRIPTS, isDarijaScript } from './languages.js';
+import { LANGS, isAmazighLang, isAmazighScript, AMAZIGH_SCRIPTS, DARIJA_SCRIPTS, isDarijaScript, getDarijaScript } from './languages.js';
 import { getInstalledVoicePacks, downloadAmazighVoicePack, removeAmazighVoicePack, exportDouarVoicePack, importDouarVoicePack } from './voice-packs.js';
 import { deliverBackup } from '../backup.js';
 import { errorLogSettingsBox } from './error-log.js';
@@ -52,6 +52,10 @@ import { localEncryptionBox } from './local-encryption.js';
 import { amazighVoicesParentScreen } from './amazigh-voices-screen.js';
 import { orthoJourneyScreen } from './ortho-journey-screen.js';
 import { syncScreen } from './sync-screen.js';
+// Lot X (L X-08, L X-09) : onglet « Résumé 60 s » et régularité (jours avec activité).
+import { briefProgressSection } from './brief-view.js';
+import { activityDaysOf } from './brief-data.js';
+import { briefT } from './brief-i18n.js';
 
 function profileForm() {
   const fields = [['name', 'Prénom de l’enfant'], ['age', 'Âge (ex. 8 ans)'], ['father', 'Prénom du papa'], ['mother', 'Comment elle appelle sa maman'], ['sister', 'Prénom de la sœur ou du frère'], ['psy', 'Prénom de la psychologue / thérapeute'], ['city', 'Ville']];
@@ -582,7 +586,7 @@ function progressHead(lang) {
 
 // Les onglets mènent aux blocs déjà présents : rien n'est masqué, donc aucun test ne perd son élément.
 function progressTabs() {
-  const targets = [['Vue d’ensemble', 'pg-overview'], ['Objectifs', 'pg-objectifs'], ['Mots dits', 'pg-mots-dits'], ['Lexique', 'lexique']];
+  const targets = [['Résumé 60 s', 'pg-resume'], ['Vue d’ensemble', 'pg-overview'], ['Objectifs', 'pg-objectifs'], ['Mots dits', 'pg-mots-dits'], ['Lexique', 'lexique']];
   const bar = h('div', { class: 'pg-tabs', 'aria-label': 'Aller à une partie des progrès' });
   targets.forEach(([label, target], index) => {
     const tab = h('button', {
@@ -631,13 +635,18 @@ export function dashboardScreen(nav) {
     if (evaluated) {
       safeAsync(Promise.all(GOALS.filter((g) => results.get(g.id)).map((g) => db.putGoal({ ...g, status: results.get(g.id).status, pct: results.get(g.id).pct, updatedAt: Date.now() }))), null);
     }
-    const [abcLogs, orthoLogs, atecHistory, utteranceLogs, lastBackupAt] = await Promise.all([
+    const [abcLogs, orthoLogs, atecHistory, utteranceLogs, lastBackupAt, scheduleLogs] = await Promise.all([
       safeAsync(db.getAllAbcLogs(), []),
       safeAsync(db.getAllOrthoLogs(), []),
       safeAsync(getAtecHistory(), []),
       safeAsync(db.getAllUtteranceLogs(), []),
       safeAsync(db.getSetting('lastBackupAt'), null),
+      safeAsync(db.getAllScheduleLogs(), []),
     ]);
+    // Lot X (L X-09) : même définition que le résumé et followup.js (activityDaysOf).
+    const activityDays = activityDaysOf(all, orthoLogs, abcLogs, scheduleLogs);
+    const activeWeek = Array.from({ length: 7 }, (_, i) => addDays(dayKey(), i - 6)).filter((d) => activityDays.has(d)).length;
+    const briefLabel = (key, vars = {}) => briefT(key, lang, getDarijaScript(), vars);
     // Lot I (I7, écran P08) : quatre indicateurs, tous calculés avec les données déjà lues.
     const peiGoals = GOALS.filter((g) => g.phase !== 'next');
     const doneCount = peiGoals.filter((g) => results.get(g.id)?.status === 'done').length;
@@ -653,11 +662,13 @@ export function dashboardScreen(nav) {
     const overview = h('div', { class: 'pg-overview-block' },
       progressHead(lang),
       progressTabs(),
+      safePart('Résumé 60 s', () => briefProgressSection({ lang, trials: all, abcLogs, orthoLogs, scheduleLogs, goalResults: results })),
       // Lot L (L6.1) : la carte « Cette semaine » passe en tout premier, avant les indicateurs.
       safePart('Cette semaine', () => weekCard(utteranceLogs, lang)),
       h('div', { class: 'pg-kpis' },
         pgKpi('Objectifs atteints', `${formatNumber(doneCount, lang)} / ${formatNumber(peiGoals.length, lang)}`, 'Trimestre en cours', 'good'),
         pgKpi('Essais notés', formatNumber(weekTotal, lang), `${formatNumber(Math.round(weekTotal / 7), lang)} par jour en moyenne`, ''),
+        pgKpi(briefLabel('regularity'), `${formatNumber(activeWeek, lang)} / 7`, briefLabel('regularityLine', { n: formatNumber(activeWeek, lang) }), ''),
         pgKpi('Mots dits', formatNumber(words.occurrences, lang), `${formatNumber(words.distinct, lang)} mots différents`, ''),
         pgKpi('Sauvegarde',
           backupDays === null ? 'Jamais' : backupDays === 0 ? 'Aujourd’hui' : `${formatNumber(backupDays, lang)} j`,

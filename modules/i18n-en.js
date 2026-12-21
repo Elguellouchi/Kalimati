@@ -452,6 +452,7 @@ export const CLINIC_EN = {
   'pain3': 'a lot',
   'pain4': 'very bad',
   'pain5': 'really bad',
+  'clinicMoreInGames': 'The mirror, syllable magnets and writing are in {jeux} › {ateliers}.',
   'drawHint': 'Draw with your finger.',
   'drawClear': '🧽 Clear',
   'drawSave': '💾 Save picture',

@@ -1,0 +1,149 @@
+/* Lot AA — préparation du plan et actions du cabinet. */
+
+.cab-hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+
+.cab-hub-actions .cab-hub-action {
+  min-height: 44px;
+  flex: 1 1 200px;
+  justify-content: center;
+}
+
+.cab-plan-panel {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 10px;
+}
+
+.cab-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cab-plan-toggle,
+.cab-plan-save {
+  min-height: 44px;
+}
+
+.cab-plan-body {
+  display: grid;
+  gap: 10px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--line, rgba(40, 60, 70, 0.16));
+}
+
+.cab-plan-body[hidden] {
+  display: none;
+}
+
+.cab-plan-list,
+.cab-plan-tip-list {
+  display: grid;
+  gap: 8px;
+}
+
+.cab-plan-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, rgba(40, 60, 70, 0.14));
+}
+
+.cab-plan-goal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cab-plan-goal-controls select,
+.cab-plan-picker select {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(40, 60, 70, 0.22));
+  padding: 6px 8px;
+  background: var(--surface, #fff);
+  color: var(--text, #20262b);
+  font: inherit;
+}
+
+.cab-plan-remove,
+.cab-plan-all {
+  min-height: 44px;
+}
+
+.cab-plan-full {
+  margin: 0;
+  color: var(--muted, #5a6663);
+}
+
+.cab-plan-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+.cab-plan-picker .period-add {
+  min-height: 44px;
+}
+
+.cab-plan-tips h4 {
+  margin-block: 4px;
+}
+
+.cab-plan-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-low, #f2f8f5);
+  border: 1px solid var(--line, rgba(47, 111, 106, 0.16));
+}
+
+.cab-plan-tip-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cab-plan-tip .tip-pin {
+  min-height: 44px;
+}
+
+.cab-plan-tip .tip-pin.active {
+  background: var(--surface-mid, #eaf3ef);
+  border-color: var(--line-strong, rgba(47, 111, 106, 0.35));
+}
+
+.cab-plan-status {
+  margin: 0;
+}
+
+.cab-plan-save {
+  justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cab-plan-panel,
+  .cab-hub-actions {
+    scroll-behavior: auto;
+  }
+}
+
+[dir="rtl"] .cab-plan-save {
+  justify-self: end;
+}

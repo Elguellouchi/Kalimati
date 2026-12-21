@@ -1,0 +1,3 @@
+# Lot AC — identité de l'app Kalimati chez Apple (aucun secret ici).
+app_identifier("ma.kalimati.app")
+team_id("U4W58XWXKA")

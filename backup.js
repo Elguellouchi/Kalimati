@@ -2,9 +2,13 @@
 // Les enregistrements de la voix de l'enfant ne sont jamais mis dans la sauvegarde : ils restent dans le téléphone.
 // v9.8 : la sauvegarde garde aussi le journal des comportements (ABC) et le journal d'orthophonie (texte seulement).
 import { blobToDataUrl, dataUrlToBlob } from './media.js';
+import { isNativeApp, nativeSaveFile } from './modules/native-bridge.js'; // Lot V : sauvegarde dans l'appli iOS / Android
 import { foldLegacyAudio } from './data.js';
 import { mergeLexicalCard, sanitizeLexiconMetadata } from './modules/lexique-core.js';
 import { retentionCutoff, validateUtteranceLogEntry } from './modules/utterance-log.js';
+// Lot X (L X-04) : le carnet, les objectifs de période et les fiches épinglées suivent la sauvegarde.
+import { mergeCarnet } from './modules/carnet.js';
+import { normalizeFocus, normalizePinned, mergeById as mergeFocusById } from './modules/focus-goals.js';
 
 // v10.21 (Lot 1) : les voix se gardent par langue dans card.audios[code] ; photo et vidéo gardent leur champ.
 const BLOB_FIELDS = ['photo', 'video'];
@@ -87,7 +91,7 @@ export async function buildBackupFile({ cards, trials = [], settings = {}, visua
   if (!includeMedia) delete cleanSettings.aboutMe;
   // Lot N5 : un fichier de sauvegarde ne transporte jamais la configuration de relais,
   // ni la clé familiale. Elles se recopient à la main, de téléphone à téléphone.
-  for (const secretKey of ['cloudSyncConfig', 'cloudSyncLastState', 'familyAesKey', 'supabaseConfig']) {
+  for (const secretKey of ['cloudSyncConfig', 'cloudSyncLastState', 'familyAesKey', 'supabaseConfig', 'installCount']) {
     delete cleanSettings[secretKey];
   }
   const head = { format: FORMAT, exportedAt: new Date().toISOString(), includesMedia: Boolean(includeMedia), trials, settings: cleanSettings, abcLogs, orthoLogs };
@@ -125,6 +129,12 @@ export async function buildBackupFile({ cards, trials = [], settings = {}, visua
 
 // Renvoie 'shared', 'downloaded' ou 'cancelled'. Doit être appelée juste après un toucher du parent.
 export async function deliverBackup(file) {
+  // Lot V : dans l'application installée depuis un store, les téléchargements de page ne marchent pas.
+  // Le fichier part par la feuille de partage du téléphone (Fichiers, Drive, e-mail…).
+  if (isNativeApp()) {
+    const outcome = await nativeSaveFile(file, { title: 'Sauvegarde Kalimati' });
+    if (outcome !== 'failed') return outcome === 'shared' ? 'shared' : 'cancelled';
+  }
   if (navigator.canShare && navigator.share) {
     let shareable = false;
     try { shareable = navigator.canShare({ files: [file] }); } catch { shareable = false; }
@@ -228,6 +238,10 @@ export function mergeBackupCards(localCards, backupCards) {
 }
 
 export function mergeBackupSetting(key, local, incoming) {
+  // Lot X (L X-04) : fusion par identifiant, sans perte (une sauvegarde v10.91 sans ces clés reste lisible).
+  if (key === 'carnetJour') return mergeCarnet(local, incoming);
+  if (key === 'focusGoals') return normalizeFocus(mergeFocusById(local, incoming));
+  if (key === 'pinnedTips') return normalizePinned(mergeFocusById(local, incoming));
   if (local === undefined || local === null) return incoming;
   if (key === 'onlyReviewed' || key === 'emojiSkinTone') return local;
 
@@ -356,6 +370,7 @@ export async function readBackup(file, passphrase = '') {
   const trials = Array.isArray(parsed.trials) ? parsed.trials.map(cleanTrial).filter(Boolean) : [];
   const settings = parsed.settings && typeof parsed.settings === 'object' ? { ...parsed.settings } : {};
   delete settings.utteranceJournalEnabled;
+  delete settings.installCount; // Lot T : le compteur d'installations reste propre à chaque téléphone
   const visuals = [];
   for (const raw of Array.isArray(parsed.visuals) ? parsed.visuals : []) {
     const key = cleanKey(raw && raw.key);
