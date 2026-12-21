@@ -9,6 +9,7 @@ on:
     paths:
       - 'tools/store-shots/**'
       - '.github/workflows/captures-stores.yml'
+      - 'modules/version.js'
   workflow_dispatch:
 
 permissions:
