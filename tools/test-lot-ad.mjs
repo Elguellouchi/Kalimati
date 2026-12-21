@@ -159,9 +159,17 @@ globalThis.fetch = async () => new Response(JSON.stringify({ fr: {}, dr: { 'jeu-
 await speech.loadDefaultVoices();
 assert.equal(speech.defaultVoiceUrl({ id: 'jeu-chevre', fr: 'chèvre', ar: 'معزة' }, 'dr'), './voix/dr/jeu-chevre.mp3', 'son livré : il est joué');
 assert.equal(speech.defaultVoiceUrl({ id: 'jeu-chevre', fr: 'chèvre', ar: 'عتروس' }, 'dr'), null, 'mot changé : pas de vieux son');
+const shipped = Object.entries(JSON.parse(read('voix/index.json')).dr).filter(([id]) => id.startsWith('jeu-'));
+const want = new Map(list.mots.map((m) => [m.id, m.texte]));
+for (const [id, texte] of shipped) {
+  assert.equal(want.get(id), texte, `voix ${id} : elle doit dire le mot actuel`);
+  const file = path.join(ROOT, 'voix/dr', `${id}.mp3`);
+  assert.ok(fs.existsSync(file) && fs.statSync(file).size > 1000, `voix ${id} : fichier présent`);
+}
+assert.ok(shipped.length >= 300, `${shipped.length} voix Shimmer livrées`);
 const spch = read('speech.js');
 assert.match(spch, /`jeu-\$\{targetId\}`/, 'le mot du jeu cherche sa voix « jeu-<id> »');
 assert.match(spch, /if \(gameCard && !cardSaysIt\) return sayCard\(gameCard, lang\);/);
-ok(`L AD-08 — ${list.mots.length} mots prêts pour la voix Shimmer ; un son n'est gardé que s'il dit le mot actuel ; joué avant la voix du téléphone`);
+ok(`L AD-08 — ${shipped.length}/${list.mots.length} voix Shimmer livrées ; un son n'est gardé que s'il dit le mot actuel ; joué avant la voix du téléphone`);
 
 console.log('\n🎉 test-lot-ad : OK (8 vérifications).');

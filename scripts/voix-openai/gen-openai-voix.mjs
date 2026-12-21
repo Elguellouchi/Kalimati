@@ -7,6 +7,7 @@
 //   node gen-openai-darija.mjs --env "..." --tout --voix coral                                     -> toutes les cartes dans dr/
 //   node gen-openai-voix.mjs --env "..." --jeux     -> Lot AD : les 304 mots darija des jeux (voix shimmer) dans jeux-dr/,
 //                                                      puis un seul fichier voix-jeux-dr.json à envoyer à Claude.
+//   ... --jeux --mots jeu-foret,jeu-radis            -> refait seulement ces mots.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +26,9 @@ if (!key) { console.error('Clé OpenAI introuvable (OPENAI_API_KEY dans ' + envP
 const pron = JSON.parse(fs.readFileSync(path.join(here, 'prononciation.json'), 'utf8'));
 const LANGUE = opt('--langue', 'dr');  // 'dr' (darija) ou 'fr' (français)
 // Lot AD : en mode --jeux, la liste vient de jeux-dr.json (fabriqué par tools/preparer-voix-jeux-dr.mjs).
-const JEUX = args.includes('--jeux') ? JSON.parse(fs.readFileSync(path.join(here, 'jeux-dr.json'), 'utf8')).mots : null;
+// --mots jeu-foret,jeu-radis : refait seulement ces mots (et le fichier à envoyer ne contient qu'eux).
+const SEULS = opt('--mots', '') ? new Set(opt('--mots', '').split(',').map((m) => m.trim()).filter(Boolean)) : null;
+const JEUX = args.includes('--jeux') ? JSON.parse(fs.readFileSync(path.join(here, 'jeux-dr.json'), 'utf8')).mots.filter((m) => !SEULS || SEULS.has(m.id)) : null;
 const indexFile = path.join(here, 'index.json');
 const index = JEUX ? Object.fromEntries(JEUX.map((m) => [m.id, m.texte]))
   : JSON.parse(fs.readFileSync(fs.existsSync(indexFile) ? indexFile : path.join(here, '..', '..', 'voix', 'index.json'), 'utf8'))[LANGUE];
@@ -88,7 +91,7 @@ if (args.includes('--essais')) {
   let ok = 0; const ko = [];
   for (const m of JEUX) {
     const target = path.join(dir, `${m.id}.mp3`);
-    if (fs.existsSync(target) && fs.statSync(target).size > 1000 && !args.includes('--refaire')) { ok += 1; continue; }
+    if (fs.existsSync(target) && fs.statSync(target).size > 1000 && !args.includes('--refaire') && !SEULS) { ok += 1; continue; }
     if (await say(m.id, voice, target)) { ok += 1; console.log(`ok ${ok}/${JEUX.length} ${m.texte}`); } else ko.push(m.id);
   }
   // Un seul fichier à envoyer : les sons et le mot dit pour chacun (aucune clé dedans).
