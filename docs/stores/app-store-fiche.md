@@ -129,7 +129,7 @@ Conseil : **garder l'iPad**.
 
 ## 6. Notes pour le testeur Apple (anglais, à coller tel quel)
 
-Kalimati is a free picture-communication app (AAC) for children who do not speak yet, in French, Moroccan Arabic (Darija) and Arabic. It is made by a parent for families, speech therapists and schools.
+Kalimati is a free picture-communication app (AAC) for children who do not speak yet, in French, Moroccan Arabic (Darija) and Arabic. It is made by a parent for families, speech and language professionals and schools.
 
 - No account is needed. There is no sign-in screen in this version.
 - The app works fully offline. All data (cards, photos, recorded voices, notes) stays on the device. Nothing is sent to a server.
@@ -147,6 +147,7 @@ Coordonnées pour la révision : e-mail contact@kalimati.ma ; nom et téléphone
 
 Fabriquées par le workflow « Captures pour les stores » depuis la vraie app 10.97, branche `captures-stores` :
 - iPhone 6,9 pouces : 1290 × 2796, 5 captures FR + 5 captures AR.
+- iPhone 6,1/6,3 pouces : 1179 × 2556 (même image réduite). C'est la taille qu'App Store Connect demande en premier depuis 2026 ; mise en ligne le 21 déc. (FR).
 - iPad 13 pouces : 2064 × 2752, 5 captures FR + 5 captures AR.
 - Écrans : accueil, grille « Parler » avec une phrase, ma journée, je me sens, progrès (données d'exemple).
 - Aucune photo d'enfant, aucun prénom réel, aucun mot « gratuit » ou « promo » sur les images.
@@ -158,3 +159,11 @@ Fabriquées par le workflow « Captures pour les stores » depuis la vraie app 1
 3. Créer la clé App Store Connect et coller les trois secrets GitHub (voir `docs/stores/testflight.md`).
 4. Remplir les questionnaires : âge, confidentialité, chiffrement (déjà « non »).
 5. Cliquer « Envoyer pour examen ».
+
+## 9. Rempli dans App Store Connect le 21 déc. 2026 (sur le oui d'Aziz)
+
+- Version 10.97 : texte promotionnel, description, mots-clés, URL d'assistance et marketing, notes pour le testeur, sortie manuelle.
+- Captures FR : 5 iPhone (1179 × 2556) et 5 iPad 13 pouces (2064 × 2752).
+- Infos de l'app : sous-titre, catégorie Éducation.
+- Confidentialité : URL https://www.kalimati.ma/confidentialite (les étiquettes « données » ne sont pas remplies).
+- Pas fait : arabe (attend la relecture), copyright, coordonnées du testeur (nom, téléphone), questionnaires, prix et pays.
