@@ -9,9 +9,25 @@ import { LEXIQUE } from '../modules/lexique-data.js';
 import { normWord } from '../modules/word-key.js';
 
 const OUT = fileURLToPath(new URL('../modules/game-words-dr.js', import.meta.url));
+const CORRECTIONS = fileURLToPath(new URL('../lexique/darija-jeux-corrections.csv', import.meta.url));
 
-export function buildMap(words) {
+// Lot AD : mots choisis par Aziz (locuteur natif) dans la feuille comparée au DODa.
+// Fichier lexique/darija-jeux-corrections.csv : fr,dr_ar,dr_lat,source. Ils passent avant le lexique.
+export function readCorrections(text) {
+  const lines = String(text || '').split(/\r?\n/).filter((l) => l.trim());
+  return lines.slice(1).map((line) => {
+    const [fr = '', ar = '', lat = '', source = ''] = line.split(',');
+    return { fr: fr.trim(), drAr: ar.trim(), drLat: lat.trim(), source: source.trim() };
+  }).filter((c) => c.fr && c.drAr);
+}
+export const loadCorrections = () => readCorrections(readFileSync(CORRECTIONS, 'utf8'));
+
+export function buildMap(words, corrections = []) {
   const exact = new Map();
+  for (const c of corrections) {
+    const key = normWord(c.fr);
+    if (key) exact.set(key, [c.drAr, c.drLat || '']);
+  }
   for (const w of words) {
     if (!w || !w.fr || !w.drAr) continue;
     const key = normWord(w.fr);
@@ -29,8 +45,8 @@ export function buildMap(words) {
 
 export function renderModule(map) {
   return `// game-words-dr.js — Lot AD : mots darija des jeux, tirés du lexique (NE PAS MODIFIER À LA MAIN).
-// Fabriqué par tools/generer-mots-jeux-dr.mjs depuis modules/lexique-words-*.js (statut « brouillon »,
-// relecture darija par un locuteur natif à prévoir). Clé : mot français normalisé (minuscules, sans accent).
+// Fabriqué par tools/generer-mots-jeux-dr.mjs : d'abord les mots choisis par Aziz
+// (lexique/darija-jeux-corrections.csv), puis modules/lexique-words-*.js (statut « brouillon »). Clé : mot français normalisé (minuscules, sans accent).
 // Valeur : [écriture arabe, écriture latine].
 export const GAME_WORDS_DR = ${JSON.stringify(map)};
 `;
@@ -38,7 +54,7 @@ export const GAME_WORDS_DR = ${JSON.stringify(map)};
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
-  const text = renderModule(buildMap(LEXIQUE.words));
+  const text = renderModule(buildMap(LEXIQUE.words, loadCorrections()));
   if (process.argv.includes('--check')) {
     const current = readFileSync(OUT, 'utf8');
     if (current !== text) { console.error('modules/game-words-dr.js n’est pas à jour : lancer node tools/generer-mots-jeux-dr.mjs'); process.exit(1); }
