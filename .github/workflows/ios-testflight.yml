@@ -73,7 +73,13 @@ jobs:
             printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' > "$key"
           else
             printf '%s' "$ASC_KEY_P8" | tr -d ' \r\n\t' | base64 --decode 2>/dev/null | tr -d '\r' > "$key"; [ "${PIPESTATUS[2]}" = 0 ] || {
-              echo "::error::Le secret ASC_KEY_P8 n'est ni le fichier .p8 collé tel quel, ni ce fichier en base64."
+              # Indice sans montrer la valeur : à quoi ressemble ce qui a été collé.
+              v=$(printf '%s' "$ASC_KEY_P8" | tr -d ' \r\n\t')
+              hint="forme inconnue"
+              printf '%s' "$v" | grep -Eq '^[A-Z0-9]{10}$' && hint="ressemble à l'ID de la clé (10 caractères)"
+              printf '%s' "$v" | grep -Eqi '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' && hint="ressemble à l'ID de l'émetteur"
+              printf '%s' "$v" | grep -qi '\.p8' && hint="contient « .p8 » : ressemble à un nom de fichier ou à la commande"
+              echo "::error::Le secret ASC_KEY_P8 n'est ni le fichier .p8 collé tel quel, ni ce fichier en base64 (${#v} caractères, $hint)."
               exit 1
             }
           fi
