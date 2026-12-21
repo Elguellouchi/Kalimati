@@ -12,7 +12,7 @@ export default defineConfig({
   timeout: 120_000,
   workers: 1,
   reporter: [['list']],
-  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'off', video: 'off' },
+  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'off', video: 'off', timezoneId: 'Africa/Casablanca', locale: 'fr-MA' },
   projects: [
     {
       name: 'iphone-6-9',

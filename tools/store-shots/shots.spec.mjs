@@ -17,6 +17,9 @@ async function setSetting(page, key, value) {
 }
 
 async function start(page, lang) {
+  // Heure fixe 10 h (Casablanca) : « Matin » partout, pas de bandeau « Bonne nuit ».
+  const now = new Date();
+  await page.clock.setSystemTime(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 10, 0, 0)));
   await page.goto('/');
   await expect(page.locator(TALK)).toBeVisible();
   await setSetting(page, 'lang', lang);
@@ -40,7 +43,7 @@ async function seedDays(page, days) {
   await page.evaluate(async (nb) => {
     const db = await import(new URL('db.js', location.href).href);
     const pad = (n) => String(n).padStart(2, '0');
-    const words = ['manger', 'boire', 'encore', 'jouer', 'aide-moi', 'fini'];
+    const words = ['je-veux', 'encore', 'aide-moi', 'fini', 'oui', 'non', 'bonjour', 'viens-jouer'];
     const entries = [];
     const today = new Date();
     for (let i = 0; i < nb; i += 1) {
@@ -97,6 +100,9 @@ for (const lang of ['fr', 'ar']) {
     await seedDays(page, 14);
     await unlockParent(page);
     await openSpace(page, 'progress');
+    await page.waitForTimeout(800);
+    // Partie « Vue d'ensemble » : le graphique de la semaine plutôt que la feuille vide du rendez-vous.
+    await page.locator('.pg-tabs .pg-tab').nth(1).click();
     await page.waitForTimeout(1200);
     await shot(page, testInfo, lang, '05-progres');
   });
