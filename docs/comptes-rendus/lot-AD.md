@@ -29,8 +29,8 @@ Branche : `lot-ad-voix-ortho-darija`, partie de `ios-testflight` / `lot-ac-apple
 
 ## Exigences non faites et pourquoi
 
-- Voix Shimmer : 304 sons faits par Aziz sur son PC le 21/12 à 14:21. 301 sont livrés dans l'appli (`voix/dr/jeu-<id>.mp3`), silences du début et de la fin coupés, 64 kbit/s comme les autres voix (3,2 Mo en tout). 3 sons étaient muets : forêt (غابة), pyjama (پيجامة), radis (فجل). Ils sont retirés ; la voix du téléphone dit ces mots. Pour les refaire : `node gen-openai-voix.mjs --env "..." --jeux --mots jeu-foret,jeu-pyjama,jeu-radis`.
-- Personne n'a encore écouté les 301 sons : à écouter sur iPhone.
+- Voix Shimmer : 304 sons faits par Aziz sur son PC le 21/12. Les 304 sont livrés dans l'appli (`voix/dr/jeu-<id>.mp3`), silences du début et de la fin coupés, 64 kbit/s comme les autres voix. Forêt (غابة), pyjama (پيجامة) et radis (فجل) étaient muets au premier essai ; refaits à 15:48.
+- Personne n'a encore écouté les 304 sons : à écouter sur iPhone.
 - Les textes d'orthophonie écrits seulement en français (questions des « Situations », mauvais choix, sons du « Parcours », mélodie de la voix) restent en français, avec la voix française. Les traduire demande de nouveaux textes darija relus par un locuteur natif.
 - Le bandeau « Mode parent : touchez le petit 📷… » et d'autres textes restent en français en mode arabe et darija : c'est le lot déjà ouvert sur les textes français en mode AR.
 - Arabe standard : le lexique n'a pas encore de mots en arabe standard. En mode arabe, un mot de jeu français est dit par la voix française (plus jamais par la voix arabe).
@@ -46,7 +46,7 @@ Voir la PR : sortie de `npm test` (100 % vert) et de `node tools/test-lot-ad.mjs
 
 ## Questions pour Aziz
 
-1. Refaire les 3 sons muets (commande ci-dessus), puis écouter les sons sur iPhone.
+1. Écouter les sons sur iPhone (nouveau build TestFlight, sur ton oui).
 2. Ensuite : fusion dans essai et nouveau build TestFlight, sur ton oui.
 
 ## Étapes sur le PC familial (PowerShell)
