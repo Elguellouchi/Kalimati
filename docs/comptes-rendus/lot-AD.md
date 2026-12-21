@@ -45,5 +45,17 @@ Voir la PR : sortie de `npm test` (100 % vert) et de `node tools/test-lot-ad.mjs
 
 ## Questions pour Aziz
 
-1. Faire les sons Shimmer sur ton PC (étapes dans la PR #25), puis m'envoyer `voix-jeux-dr.json`.
+1. Faire les sons Shimmer sur ton PC (étapes ci-dessous), puis m'envoyer `voix-jeux-dr.json`.
 2. Ensuite : fusion dans essai et nouveau build TestFlight, sur ton oui.
+
+## Étapes sur le PC familial (PowerShell)
+
+```powershell
+cd $HOME\Downloads
+Invoke-WebRequest https://github.com/Elguellouchi/Kalimati/archive/refs/heads/lot-ad-voix-ortho-darija.zip -OutFile kalimati-voix.zip
+Expand-Archive kalimati-voix.zip -DestinationPath kalimati-voix -Force
+cd kalimati-voix\Kalimati-lot-ad-voix-ortho-darija\scripts\voix-openai
+node gen-openai-voix.mjs --env "C:\Users\HP\Projets\b2b-contact-platform\.env" --jeux
+```
+
+Le fichier à envoyer est `voix-jeux-dr.json`, dans ce même dossier. Il ne contient pas la clé. Si la commande s'arrête, la relancer : les mots déjà faits sont gardés.
