@@ -119,7 +119,7 @@ ok('L AD-06 — consigne « Montre : verre » → « وري: كاس » ; le mot 
 
 // L AD-07 : branchements dans l'appli.
 const widgets = read('modules/widgets.js');
-assert.match(widgets, /import \{ boardWords \} from '\.\/word-lang\.js'/);
+assert.match(widgets, /import \{ boardWords, stepIn \} from '\.\/word-lang\.js'/);
 assert.match(widgets, /words\.label\(choice\.label, choice\.targetId\)/, 'étiquettes des choix traduites');
 assert.match(widgets, /words\.label\(String\(shownWord\), choice\.targetId \|\| targetId\)/, 'mot affiché après la bonne réponse traduit');
 assert.match(widgets, /sayTargetWord\(errTargetId, String\(sayWord\), words\.wordLang, catalogCardsState\)/);
@@ -192,4 +192,37 @@ assert.match(read('modules/widgets.js'), /demoTimer = setTimeout\(playSilentDemo
 assert.match(read('modules/widgets.js'), /demoDelayMs = FIRST_LOOK_MS/);
 ok('L AD-10 — aide et démo : 3 s pour que l’enfant essaie avant de voir la réponse');
 
-console.log('\n🎉 test-lot-ad : OK (10 vérifications).');
+// L AD-11 : règle d'Aziz — en darija (lettres arabes), jamais un mot français dans une consigne ou une étape.
+const rep = await load('modules/arabe-repli.js');
+const ex2 = await load('modules/ex-i18n.js');
+const content = await load('modules/content.js');
+const noLatin = (t) => !rep.hasLatinWords(t);
+assert.equal(ex2.exTx('Montre-moi quelque chose de la nature', 'dr'), 'وري لي شيئاً من الطبيعة', 'capture d’Aziz : plus de « quelque chose de la nature »');
+const cats = [...new Set(CATALOG.map((c) => c.catLabel))];
+const { FUNCTIONS } = await load('modules/catalog.js');
+const colors = [...new Set(CATALOG.map((c) => c.color).filter(Boolean))];
+const asks = [
+  ...cats.map((c) => `Montre-moi ${c}`),
+  ...FUNCTIONS.map((f) => `Montre-moi ce qui ${f.label.toLowerCase()}`),
+  ...colors.map((c) => `Montre-moi quelque chose de couleur ${c}`),
+  ...colors.flatMap((c) => cats.map((k) => `Montre-moi ${k} de couleur ${c}`)),
+  ...['dans la cuisine', 'dans la ferme', 'dans la savane', 'dehors', 'dans la chambre', 'dans la maison', 'dans la salle de bain', "à l'école"].map((p) => `Montre-moi ce qu'on trouve ${p}`),
+  ...CATALOG.flatMap((c) => [`Montre le grand ${c.fr}`, `Montre le petit ${c.fr} sur fond rose`, `Montre : ${c.fr} derrière la boîte`]),
+];
+for (const a of asks) assert.ok(noLatin(ex2.exTx(a, 'dr')), `consigne mélangée : « ${a} » → « ${ex2.exTx(a, 'dr')} »`);
+const steps = [...new Set(Object.values(content.SEQUENCES).flat().map((s) => s[1]))];
+const sched = read('modules/ex-schedule.js');
+const schedSteps = [...sched.slice(sched.indexOf('const WUDU'), sched.indexOf('const toilets')).matchAll(/\['[^']*', (['"])(.*?)\1\]/g)].map((m) => m[2]);
+for (const st of [...steps, ...schedSteps]) {
+  const extra = Object.values(content.SEQUENCES).flat().find((s) => s[1] === st)?.[2];
+  assert.ok(noLatin(rep.stepWord(st, extra, 'dr', 'arabe')), `étape encore en français : « ${st} »`);
+}
+assert.equal(rep.stepWord('Baisser le pantalon', content.TOILET_STEPS[0], 'dr', 'arabe'), 'هبط السروال', 'toilettes : la darija existante garde la main');
+assert.equal(rep.stepWord('Prendre la cuillère', null, 'fr'), 'Prendre la cuillère', 'en français rien ne change');
+assert.match(read('modules/ex-schedule.js'), /btn\(tx\('close', getActiveLang\(\)\), close, 'ghost'\)/, 'bouton « Fermer » traduit (سدي)');
+assert.match(read('modules/calm.js'), /btn\(lotLText\('close', lang\), closeCalm/);
+assert.ok(fs.existsSync(path.join(ROOT, 'docs/comptes-rendus/lot-AD-arabe-classique.md')), 'liste à relire par Aziz');
+assert.ok(read('sw.js').includes("'./modules/arabe-repli.js'"), 'arabe-repli.js précaché');
+ok(`L AD-11 — ${asks.length} consignes et ${steps.length + schedSteps.length} étapes sans mot français en darija (arabe classique à relire par Aziz)`);
+
+console.log('\n🎉 test-lot-ad : OK (11 vérifications).');

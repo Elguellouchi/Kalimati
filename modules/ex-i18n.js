@@ -11,6 +11,7 @@ import { tx, hasTxTranslation } from './section-i18n.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { displayWord } from './word-lang.js';
+import { hasLatinWords, arabicFallback, arabicPart } from './arabe-repli.js';
 
 // Dictionnaire court : consignes très fréquentes des jeux (FR → darija latine, darija arabe, arabe).
 // Les textes darija et arabe sont à faire relire par un locuteur natif (question au rapport).
@@ -135,6 +136,19 @@ const OBJECT_TEMPLATES = new Set([
   '^Montre le (.+)$', '^Montre-moi (.+)$', '^Trouve (.+)$', '^Tu veux (.+) \\?$', '^Le contraire de « (.+) », c’est…$',
 ]);
 
+// Lot AD (règle d'Aziz, 21/12) : en darija écrite en lettres arabes, jamais un mot français au milieu.
+// Darija si elle existe, sinon arabe classique (arabe-repli.js), sinon le français, noté pour la relecture.
+const arabeScript = (lang) => lang === 'dr' && getDarijaScript() !== 'latin';
+const nounAr = (word) => { const d = displayWord(word, 'dr', 'arabe'); return hasLatinWords(d) ? null : d; };
+function noFrench(text, lang, raw, entry = null) {
+  if (!arabeScript(lang) || !hasLatinWords(text)) return text;
+  if (entry && entry.ar && !hasLatinWords(entry.ar)) return entry.ar;
+  const classic = arabicFallback(raw);
+  if (classic) return classic;
+  noteMissing('melange', lang, raw);
+  return text;
+}
+
 export function exTx(fr, lang, vars) {
   const raw = fr === undefined || fr === null ? fr : String(fr);
   if (!raw || lang === 'fr' || !lang) return withVars(raw, lang || 'fr', vars);
@@ -142,7 +156,7 @@ export function exTx(fr, lang, vars) {
   const entry = DICT[key];
   if (entry) {
     const out = pickLang(entry, lang);
-    if (out !== null && out !== undefined) return withVars(out, lang, vars);
+    if (out !== null && out !== undefined) return noFrench(withVars(out, lang, vars), lang, key, entry);
   }
   const templates = [
     [/^Montre-moi ce qui va avec : (.+)$/, (x) => ({ dr: 'Wri li chno kaymchi m3a : ' + x, dra: 'وري لي شنو كيمشي مع: ' + x, ar: 'أرني ما يتوافق مع: ' + x })],
@@ -190,14 +204,21 @@ export function exTx(fr, lang, vars) {
       // Lot AD : en darija, le nom d'objet glissé dans la consigne (« Montre : verre ») devient son mot
       // darija (« وري: كاس ») quand le lexique le connaît. Jamais pour un prénom, une lettre à écrire
       // ou un mot à épeler : seulement les consignes de la liste OBJECT_TEMPLATES.
-      const parts = m.slice(1).map((part) => (lang === 'dr' && OBJECT_TEMPLATES.has(re.source) ? displayWord(part, 'dr', getDarijaScript()) : part));
+      const parts = m.slice(1).map((part) => {
+        if (lang !== 'dr' || !OBJECT_TEMPLATES.has(re.source)) return part;
+        const word = displayWord(part, 'dr', getDarijaScript());
+        // Lot AD : « quelque chose de la nature », « ce qui sert à manger »… → arabe classique, jamais en français.
+        return arabeScript(lang) && hasLatinWords(word) ? (arabicPart(part, nounAr) || word) : word;
+      });
       const out = make(...parts);
       const translated = pickLang(out, lang);
-      if (translated !== null && translated !== undefined) return withVars(translated, lang, vars);
+      if (translated !== null && translated !== undefined) return noFrench(withVars(translated, lang, vars), lang, key, out);
     }
   }
   // L S-13 : pas de traduction trouvée → on note la clé et on garde la phrase française.
   if (!hasTxTranslation(raw, lang)) {
+    if (arabeScript(lang) && arabicFallback(key)) return arabicFallback(key);
+    if (arabeScript(lang) && hasTxTranslation(raw, 'ar')) return withVars(tx(raw, 'ar', vars), lang, vars);
     noteMissing('consigne', lang, raw);
     return key;
   }

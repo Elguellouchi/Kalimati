@@ -8,19 +8,22 @@
 //   3) en darija, un mot de jeu tiré du catalogue français est remplacé par son mot darija du lexique
 //      (modules/game-words-dr.js). S'il n'y en a pas, le mot français reste, dit par la voix française.
 // Dépendances : word-key.js, game-words-dr.js.
-// API exportée : hasArabicScript, voiceLangFor, scriptRuns, darijaOf, displayWord, spokenWord, boardWords, missingDarijaWords.
+// API exportée : stepIn, hasArabicScript, voiceLangFor, scriptRuns, darijaOf, displayWord, spokenWord, boardWords, missingDarijaWords.
 // État partagé : liste des mots sans darija rencontrés (pour le journal, sans donnée personnelle).
 // Journal erreurs : aucun ici (speech.js note les mots manquants).
 // Tests : tools/test-lot-ad.mjs.
 import { normWord } from './word-key.js';
 import { GAME_WORDS_DR } from './game-words-dr.js';
 import { getDarijaScript } from './languages.js';
+import { stepWord } from './arabe-repli.js';
 
 const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const LATIN_RE = /[A-Za-z\u00C0-\u024F]/;
 // Langues dont la voix du téléphone est une voix arabe.
 const ARABIC_VOICE_LANGS = new Set(['dr', 'ar']);
 
+// Lot AD : étape de séquence dans la langue de l'enfant (darija, sinon arabe classique ; jamais un mélange).
+export const stepIn = (fr, extra, lang) => stepWord(fr, extra, lang, getDarijaScript());
 export const hasArabicScript = (text) => ARABIC_RE.test(String(text || ''));
 const hasLatinLetters = (text) => LATIN_RE.test(String(text || ''));
 

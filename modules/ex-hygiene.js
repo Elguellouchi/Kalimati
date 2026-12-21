@@ -230,6 +230,7 @@ export const HYGIENE_ROUTINES = [
 export const getHygieneRoutine = (id) => HYGIENE_ROUTINES.find((r) => r.id === id) || HYGIENE_ROUTINES[0];
 
 const arabicVoice = (lang) => (lang === 'dr' || lang === 'ar') && arabicVoiceLikely();
+const arabicAsk = (lang) => lang === 'ar' || (lang === 'dr' && isDarijaArabicScript());
 const stepLabel = (step, lang) => (lang === 'dr'
   ? (formatDarijaText(step) || step.fr)
   : lang === 'ar' ? (step.ar || step.fr) : step.fr);
@@ -334,7 +335,9 @@ function hygienePuzzle(routine, ctx) {
       return card;
     }));
     root.replaceChildren(
-      h('p', { class: 'ask' }, `Remets les étapes de « ${routine.title} » dans l’ordre`, btn('🔊', () => speak(`Remets les étapes dans l’ordre`), 'ghost tiny')),
+      // Lot AD : en darija (lettres arabes) ou en arabe, consigne en arabe classique, jamais en français.
+      h('p', { class: 'ask' }, arabicAsk(ctx.lang) ? `رتّب خطوات « ${routineTitle(routine, ctx.lang)} »` : `Remets les étapes de « ${routine.title} » dans l’ordre`,
+        btn('🔊', () => (arabicAsk(ctx.lang) ? speak('رتّب الخطوات بالترتيب', { lang: 'ar' }) : speak('Remets les étapes dans l’ordre')), 'ghost tiny')),
       h('div', { class: 'puzzle-slots', style: { '--cols': Math.min(steps.length, 3) } }, slots),
       tray,
       after);
@@ -424,7 +427,7 @@ function hygieneReal(routine, ctx) {
       // === [DEBUT MODIF v10.5 : 4.19 · F05, 4.21 · F07 & 4.22 · F08 — Récompense Mchicha immédiate pour l'enfant, cotation adulte repliée] ===
       unlockFriendSticker('mchicha').catch(() => {});
       root.replaceChildren(
-        praise(`${routine.emoji} ${routine.title} terminé ! Bravo !`),
+        praise(arabicAsk(ctx.lang) ? `${routine.emoji} ${routineTitle(routine, ctx.lang)}: برافو!` : `${routine.emoji} ${routine.title} terminé ! Bravo !`),
         btn('🔄 Recommencer la routine', () => { index = 0; show(); }, 'primary'),
         h('details', { open: Boolean(ctx.parent) },
           h('summary', {}, '📝 Note de l’adulte'),

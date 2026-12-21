@@ -245,7 +245,7 @@ export function openCalm(lang = 'fr') {
     jmimlaTimer = 0;
     if (overlay) unlockFriendSticker('jmimla').catch(() => {});
   }, 30000);
-  const closeBtn = btn('Fermer', closeCalm, 'ghost calm-close');
+  const closeBtn = btn(lotLText('close', lang), closeCalm, 'ghost calm-close'); // Lot AD : jamais « Fermer » en darija
   overlay = h('div', { class: 'calm-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Coin calme' },
     h('div', { class: 'calm-panel' },
       h('div', { class: 'row calm-head' }, h('h2', {}, '🌈 Mon coin calme'), closeBtn),

@@ -20,7 +20,7 @@ import { renderVisual } from './visuals.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { getTimerShowNumbers, timerVisualState } from './timer.js';
 import { SEQUENCES } from './content.js';
-import { tx, routineLabel } from './section-i18n.js';
+import { tx, routineLabel, getActiveLang } from './section-i18n.js';
 import { formatDarijaText, isDarijaArabicScript, isExtraLang } from './languages.js';
 import { COPING_CHOICES } from './coping-choices.js';
 import { growGardenOncePerDay } from './rewards-kids.js';
@@ -196,7 +196,7 @@ function todaySteps(state) {
 function openDialog(title, ...content) {
   const dialog = h('dialog', { class: 'sched-dialog' });
   const close = () => { if (dialog.open) dialog.close(); dialog.remove(); };
-  dialog.append(h('div', { class: 'stack pad' }, h('h3', {}, title), ...content, btn('Fermer', close, 'ghost')));
+  dialog.append(h('div', { class: 'stack pad' }, h('h3', {}, title), ...content, btn(tx('close', getActiveLang()), close, 'ghost'))); // Lot AD : « سدي » en darija
   document.body.append(dialog);
   dialog.showModal();
   return close;

@@ -17,7 +17,7 @@ import { addStar } from './rewards-kids.js';
 import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { tx, getActiveLang } from './section-i18n.js';
-import { boardWords } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
+import { boardWords, stepIn } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed, FIRST_LOOK_MS } from './lot-q.js';
@@ -630,15 +630,15 @@ export function choiceBoard({
 }
 
 export function sequenceBoard(steps, { fade = false, onComplete, onStep } = {}) {
-  let index = 0;
+  let index = 0; const texts = steps.map(([, fr, extra]) => stepIn(fr, extra, getActiveLang())); // Lot AD : darija ou arabe classique
   const cards = steps.map(([emoji, label, extra], i) => h('button', { type: 'button', class: `step${i === 0 ? ' current' : ''}${fade ? ' faded-img' : ''}` },
-    h('span', { class: 'step-num' }, String(i + 1)), renderVisual({ emoji, label, vkey: extra && extra.vkey }), h('span', { class: 'label' }, label)));
+    h('span', { class: 'step-num' }, String(i + 1)), renderVisual({ emoji, label, vkey: extra && extra.vkey }), h('span', { class: 'label' }, texts[i])));
   cards.forEach((card, i) => {
     card.onclick = () => {
       if (i !== index) return;
       card.classList.remove('current');
       card.classList.add('done');
-      speak(steps[i][1]);
+      speak(texts[i]);
       index += 1;
       if (onStep) onStep(i);
       if (index < cards.length) cards[index].classList.add('current');
