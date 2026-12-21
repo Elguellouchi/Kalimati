@@ -8,7 +8,7 @@
 // Section A : coopération et renforçateurs (sablier visuel, préférences, D'abord / Ensuite).
 import * as db from '../db.js';
 import { h, btn } from './util.js';
-import { speak } from '../speech.js';
+import { speak, sayWordIn } from '../speech.js';
 import { clinic, saveClinic, recordTrial, ratingPanel } from './aba.js';
 import { visualTimer } from './timer.js';
 import { tokenBoard, bigCard } from './widgets.js';
@@ -16,7 +16,7 @@ import { reinforcerStats } from './progress.js';
 import { REINFORCERS, ACTIVITIES } from './content.js';
 import { nour } from './nour.js';
 import { renderVisual } from './visuals.js';
-import { tx } from './section-i18n.js';
+import { tx, getActiveLang } from './section-i18n.js';
 
 const VALID_MINUTES = 10;
 
@@ -74,7 +74,7 @@ function a2() {
   const choose = async (r) => {
     clinic.reinforcer = r.id;
     saveClinic();
-    speak(r.fr);
+    sayWordIn(r.fr, getActiveLang()); // Lot AD
     await recordTrial('A.2', 'log', { item: r.id, meta: { choice: true } });
     const recent = (await db.getTrialsOf('A.2')).sort((a, b) => a.ts - b.ts).slice(-4);
     const satiety = recent.length === 4 && recent.every((t) => t.item === r.id);

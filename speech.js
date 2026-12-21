@@ -13,6 +13,8 @@ import { fetchWithTimeout } from './modules/net-fetch.js';
 import { takeVoice } from './modules/voice-ready.js';
 import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer } from './modules/voice-audio.js';
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
+import { scriptRuns, spokenWord } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
+import { normWord } from './modules/word-key.js';
 
 const RATE = 0.85;
 // Sur Android (Chrome), une phrase lancée juste après cancel() est perdue : on attend un court instant.
@@ -137,6 +139,9 @@ function pickVoice(lang) {
 }
 
 export const hasArabicVoice = () => Boolean(pickVoice('ar'));
+// Lot AD : vrai si une voix arabe est trouvée, ou si le téléphone n'a pas encore donné sa liste de voix
+// (iPhone au premier toucher) : la darija est alors tentée avec la voix arabe plutôt que remplacée par le français.
+export const arabicVoiceLikely = () => hasArabicVoice() || voices().length === 0 || (!('speechSynthesis' in window) && nativeTtsAvailable());
 
 // iPhone et Android ne parlent qu'après un premier toucher : on y dit une phrase muette pour débloquer la voix.
 let unlocked = false;
@@ -154,19 +159,33 @@ export function unlockAudio() {
   }
 }
 
-// Dit un texte avec la voix du téléphone. lang : 'fr' ou 'ar'.
-export function speak(text, { lang = 'fr', rate = RATE } = {}) {
+// Dit un texte avec la voix du téléphone. lang : langue de l'enfant ('fr', 'dr', 'ar', 'en'…).
+// Lot AD : la voix suit l'écriture du texte. Lettres arabes → voix arabe ; lettres latines en darija
+// ou en arabe → voix française (jamais un mot français lu avec l'accent de la voix arabe).
+// Un texte qui mélange les deux écritures est dit en morceaux, chacun avec sa voix.
+export async function speak(text, { lang = 'fr', rate = RATE } = {}) {
+  const runs = scriptRuns(text, lang);
+  if (!runs.length) return speakOne(text, lang, rate);
+  for (const run of runs) await speakOne(run.text, run.lang, rate);
+  return undefined;
+}
+
+// Une seule voix pour tout le texte. 'dr' et 'ar' prennent une voix arabe du téléphone (ar-MA, sinon
+// toute voix arabe : sur iPhone, Majed ar-SA), choisie explicitement pour ne pas retomber sur la voix française.
+function speakOne(text, lang = 'fr', rate = RATE) {
+  const code = lang === 'dr' ? 'ar' : (lang || 'fr');
+  const tts = code === 'ar' ? 'ar-MA' : langInfo(code).tts;
   return new Promise((resolve) => {
     // Lot V : la WebView Android n'a pas de speechSynthesis ; l'application native passe par son plugin.
     if (text && !('speechSynthesis' in window) && nativeTtsAvailable()) {
-      nativeSpeak(text, { lang, tts: lang === 'ar' ? 'ar-MA' : langInfo(lang).tts, rate }).then(() => resolve(), () => resolve());
+      nativeSpeak(text, { lang: code, tts, rate }).then(() => resolve(), () => resolve());
       return;
     }
     if (!text || !('speechSynthesis' in window)) { resolve(); return; }
     const synth = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(text);
-    const voice = pickVoice(lang);
-    utterance.lang = voice ? voice.lang.replace('_', '-') : (lang === 'ar' ? 'ar-MA' : langInfo(lang).tts);
+    const voice = pickVoice(code);
+    utterance.lang = voice ? voice.lang.replace('_', '-') : tts;
     if (voice) utterance.voice = voice;
     utterance.rate = rate;
     utterance.volume = 1;
@@ -275,7 +294,7 @@ export function playVoiceFile(url) {
 // Voix du téléphone : voix arabe pour la darija (si graphie arabe), sinon français.
 function sayWithPhoneVoice(card, lang) {
   const arabic = card.sayAr || card.ar;
-  if (lang === 'dr' && arabic && hasArabicVoice()) return speak(arabic, { lang: 'ar' });
+  if (lang === 'dr' && arabic && arabicVoiceLikely()) return speak(arabic, { lang: 'ar' });
   return speak(card.sayFr || card.fr, { lang: 'fr' });
 }
 
@@ -320,18 +339,37 @@ export function setCardCatalog(cards) { cardCatalog = Array.isArray(cards) ? car
 export function findCardForTarget(targetId, word, cards = []) {
   const keys = [targetId, word].filter((v) => v !== undefined && v !== null && String(v).trim()).map(String);
   if (!keys.length) return null;
+  // Lot AD : « facteur » (catalogue des jeux) retrouve aussi la carte « Facteur » (majuscule, accents).
+  const wordKey = word !== undefined && word !== null ? normWord(word) : '';
   const pools = [Array.isArray(cards) ? cards : [], Array.isArray(cardCatalog) ? cardCatalog : []];
   for (const pool of pools) {
     const found = pool.find((c) => c && (keys.includes(String(c.id || '')) || keys.includes(String(c.vkey || '')) || keys.includes(String(c.fr || ''))));
     if (found) return found;
   }
+  if (wordKey.length >= 2) {
+    for (const pool of pools) {
+      const found = pool.find((c) => c && c.fr && normWord(c.fr) === wordKey);
+      if (found) return found;
+    }
+  }
   return null;
 }
+// Lot AD : dit un seul mot de jeu dans la langue de l'enfant (darija du lexique s'il existe, sinon le mot
+// tel quel avec la voix de son écriture). Pour les tris et les choix, pas pour les exercices d'épellation.
+export function sayWordIn(word, lang = 'fr') {
+  const said = spokenWord(word, lang);
+  if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
+  return speak(said.text, { lang: said.lang });
+}
+// Lot AD : sans carte, le mot est dit dans la langue de l'enfant. En darija, le mot darija du lexique
+// avec la voix arabe ; s'il manque, le mot français avec la voix française (noté dans le journal).
 export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   const card = findCardForTarget(targetId, word, cards);
   if (card) return sayCard(card, lang);
-  if (word) return speak(String(word), { lang });
-  return undefined;
+  if (!word) return undefined;
+  const said = spokenWord(word, lang);
+  if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
+  return speak(said.text, { lang: said.lang });
 }
 
 
@@ -477,7 +515,7 @@ export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', lan
   // v10.7 : pas de voix du téléphone en amazigh : l'appelant rejoue les mots un par un (voix du parent ou du pack).
   if (isAmazighLang(lang)) return false;
   if (lang === 'dr') {
-    if (!sentenceAr || !hasArabicVoice()) return false;
+    if (!sentenceAr || !arabicVoiceLikely()) return false;
     stopSpeaking();
     await speak(sentenceAr, { lang: 'ar' });
     return true;

@@ -76,6 +76,7 @@ const FR_ONLY = [
   ['modules/trace-sound.js', /speak\(said, \{ lang: 'fr', rate: 0\.75 \}\)/, 'son de lettre française'],
   ['modules/clinique.js', /speak\(target\.join\(' '\), \{ lang: 'fr', rate: 0\.8 \}\)/, 'lettres françaises à retrouver'],
   ['modules/views-home.js', /speak\(clinicT\('clinic', 'fr'\), \{ lang: 'fr' \}\)/, 'nom français de l’espace clinique'],
+  ['modules/ortho-path.js', /else speak\(target\[1\], \{ lang: 'fr', rate: 0\.7 \}\);/, 'sons et syllabes français du parcours (Lot AD : le mot darija du lexique passe avant)'],
 ];
 const files = ['app.js', 'speech.js', ...fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js') && f !== 'locales-data.js').map((f) => `modules/${f}`)];
 let forced = 0;

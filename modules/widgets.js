@@ -8,7 +8,7 @@
 // Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 import * as db from '../db.js';
 import { h, btn, shuffle, uid } from './util.js';
-import { speak, sayTargetWord } from '../speech.js';
+import { speak, sayTargetWord, sayWordIn } from '../speech.js';
 import { prepareVideo, setCalmModeAudio, isCalmModeAudio } from '../media.js';
 import { draggable, hitTest } from './drag.js';
 import { nour } from './nour.js';
@@ -17,6 +17,7 @@ import { addStar } from './rewards-kids.js';
 import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { tx, getActiveLang } from './section-i18n.js';
+import { boardWords } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed } from './lot-q.js';
@@ -443,6 +444,7 @@ export function choiceBoard({
   targetCount = null,
   targetId = null,
   targetWord = null,
+  localizeWords = true, // Lot AD : false si le mot français EST l'exercice (paires minimales)
 } = {}) {
   let erred = false;
   let helped = false;
@@ -495,9 +497,10 @@ export function choiceBoard({
   const boardChoices = prepareBoardChoices(gId, selectedChoices, correctIndex, { assessment, stage: ctx ? levelParams(ctx.level).stage : 1, targetId });
   const helpType = assessment ? 'main' : helpTypeFor(gId);
   const errTargetId = targetKeyOf(correctIndex >= 0 ? selectedChoices[correctIndex] : null, targetId);
+  const words = boardWords(getActiveLang(), localizeWords); // Lot AD : étiquettes et mots en darija si connus
   const buttons = boardChoices.map((choice) => {
     const el = h('button', { type: 'button', class: 'choice' },
-      (choice.render ? choice.render() : renderVisual(choice)), choice.label ? h('span', { class: 'label' }, choice.label) : null);
+      (choice.render ? choice.render() : renderVisual(choice)), choice.label ? h('span', { class: 'label' }, words.label(choice.label)) : null);
     el.onclick = () => {
       if (finished) return;
       if (!assessment && ignoreBoardTap(gId, el)) return;
@@ -510,12 +513,11 @@ export function choiceBoard({
         removeHands(el);
         el.classList.remove('hint', 'choice-hint');
         el.classList.add('right');
-        speak(praise, { lang: getActiveLang() });
-        // L S-09 : « Bravo ! », puis 300 ms plus tard le mot cible (voix enregistrée de la carte sinon synthèse).
-        // Sans aucune voix, le mot reste affiché sur la bonne image : rien ne casse.
-        const spokenWord = choice.word || choice.label || choice.fr || choice.spoken || targetWord || null;
-        if (spokenWord && !el.querySelector('.label')) el.append(h('span', { class: 'label target-word' }, String(spokenWord)));
-        if (targetWord) targetTimer = setTimeout(() => { targetTimer = 0; sayTargetWord(errTargetId, String(targetWord), getActiveLang(), catalogCardsState); }, 300);
+        speak(words.praise(praise), { lang: getActiveLang() });
+        // L S-09 : « Bravo ! », puis le mot cible 300 ms plus tard ; sans voix, le mot reste affiché sur l'image.
+        const shownWord = choice.word || choice.label || choice.fr || choice.spoken || targetWord || null;
+        if (shownWord && !el.querySelector('.label')) el.append(h('span', { class: 'label target-word' }, words.label(String(shownWord))));
+        const sayWord = words.spoken(winChoice, targetWord); if (sayWord) targetTimer = setTimeout(() => { targetTimer = 0; sayTargetWord(errTargetId, String(sayWord), words.wordLang, catalogCardsState); }, 300);
         if (helped) markBoardHelped(gId);
         if (!assessment) boardCorrect(gId);
         const firstTry = !erred && !helped;
@@ -692,7 +694,7 @@ export function sorter({ bins, items, onPlace, onDone }) {
     itemEl.classList.remove('selected');
     itemEl.onclick = null;
     binEl.querySelector('.bin-content').append(itemEl);
-    speak(item.fr);
+    sayWordIn(item.fr, getActiveLang()); // Lot AD : darija si le mot est au lexique, jamais avec la mauvaise voix
     remaining -= 1;
     if (remaining === 0 && onDone) onDone();
     return true;

@@ -1064,7 +1064,7 @@ await check('voix carte CAA : findCardForTarget (id/vkey/fr), sayTargetWord → 
   assert.match(speechCode, /if \(card\) return sayCard\(card, lang\);/, 'sayTargetWord utilise sayCard quand la carte existe');
   const widgetsCode = read('modules/widgets.js');
   assert.match(widgetsCode, /import \{[^}]*\bsayTargetWord\b[^}]*\} from '\.\.\/speech\.js'/, 'widgets importe sayTargetWord');
-  assert.match(widgetsCode, /sayTargetWord\(\s*errTargetId\s*,\s*String\((?:targetWord|spokenWord)\)\s*,\s*getActiveLang\(\)\s*,\s*catalogCardsState\s*\)/, 'widgets appelle sayTargetWord avec le catalogue de cartes');
+  assert.match(widgetsCode, /sayTargetWord\(\s*errTargetId\s*,\s*String\((?:targetWord|spokenWord|sayWord)\)\s*,\s*(?:getActiveLang\(\)|words\.wordLang)\s*,\s*catalogCardsState\s*\)/, 'widgets appelle sayTargetWord avec le catalogue de cartes');
 });
 
 // 25. Étape 6 : aide immédiate pour une cible nouvelle, aucune aide automatique pour une cible connue.

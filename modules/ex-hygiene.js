@@ -14,7 +14,7 @@
 // Chaque routine propose 3 modes : 🧩 Puzzle d'ordre · 🤔 Étape suivante ? · ✅ En vrai (avec photos personnalisables,
 // minuteur sensoriel, conseils d'adaptation sensorielle pour l'adulte et cotation ABA reliée au PEI).
 import { h, btn, shuffle } from './util.js';
-import { speak, hasArabicVoice } from '../speech.js';
+import { speak, arabicVoiceLikely } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
 import { ratingPanel, firstName } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
@@ -229,7 +229,7 @@ export const HYGIENE_ROUTINES = [
 
 export const getHygieneRoutine = (id) => HYGIENE_ROUTINES.find((r) => r.id === id) || HYGIENE_ROUTINES[0];
 
-const arabicVoice = (lang) => (lang === 'dr' || lang === 'ar') && hasArabicVoice();
+const arabicVoice = (lang) => (lang === 'dr' || lang === 'ar') && arabicVoiceLikely();
 const stepLabel = (step, lang) => (lang === 'dr'
   ? (formatDarijaText(step) || step.fr)
   : lang === 'ar' ? (step.ar || step.fr) : step.fr);

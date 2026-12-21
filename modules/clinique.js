@@ -9,7 +9,7 @@
 // 25, 27, 33, 35). Une séance guidée, des jeux sans erreur et des supports du quotidien.
 // Tout se passe dans le téléphone : aucune photo, aucune voix, aucun mot n'est envoyé sur internet.
 import { h, btn, pick, sample, shuffle, dayKey } from './util.js';
-import { speak, sayCard, stopSpeaking, playBlob, hasArabicVoice } from '../speech.js';
+import { speak, sayCard, stopSpeaking, playBlob, arabicVoiceLikely } from '../speech.js';
 import { choiceBoard, stopAllChoiceTimers, autoNext } from './widgets.js';
 import { renderVisual } from './visuals.js';
 import { startListening, startRecording, canRecord, resizePhoto, playBeep } from '../media.js';
@@ -179,7 +179,7 @@ function itemLabel(item, lang) {
 }
 
 function speakPhrase(ctx, matrix, item) {
-  if (ctx.lang === 'dr' && hasArabicVoice()) {
+  if (ctx.lang === 'dr' && arabicVoiceLikely()) {
     speak(matrix.sayAr.replace('{x}', item.ar), { lang: 'ar' });
     return;
   }
@@ -619,7 +619,7 @@ function painTool(ctx) {
         h('span', { class: 'clinic-big-emoji', 'aria-hidden': 'true' }, zone.emoji),
         h('span', { class: 'label' }, T(zone.key)));
       b.onclick = () => {
-        if (ctx.lang === 'dr' && hasArabicVoice()) speak(zone.ar, { lang: 'ar' });
+        if (ctx.lang === 'dr' && arabicVoiceLikely()) speak(zone.ar, { lang: 'ar' });
         else speak(`J’ai mal : ${T(zone.key)}.`);
         drawFaces(zone);
       };
@@ -636,7 +636,7 @@ function painTool(ctx) {
         h('small', {}, T(face.key)));
       b.onclick = () => {
         const sentenceFr = `J’ai mal : ${T(zone.key)}. C’est ${T(face.key)}.`;
-        if (ctx.lang === 'dr' && hasArabicVoice()) speak(`${zone.ar}. ${face.ar}.`, { lang: 'ar' });
+        if (ctx.lang === 'dr' && arabicVoiceLikely()) speak(`${zone.ar}. ${face.ar}.`, { lang: 'ar' });
         else speak(sentenceFr);
         stage.replaceChildren(
           h('h3', {}, T('painSaid')),
@@ -763,7 +763,7 @@ function urgentTool(ctx) {
       h('span', { class: 'clinic-big-emoji', 'aria-hidden': 'true' }, emoji),
       h('span', { class: 'label' }, ctx.lang === 'dr' ? (formatDarijaText({ ar, dr }) || fr) : ctx.lang === 'ar' ? (ar || fr) : fr));
     b.onclick = () => {
-      if (ctx.lang === 'dr' && hasArabicVoice()) speak(ar, { lang: 'ar' });
+      if (ctx.lang === 'dr' && arabicVoiceLikely()) speak(ar, { lang: 'ar' });
       else speak(fr);
     };
     return b;

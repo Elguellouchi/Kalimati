@@ -7,7 +7,7 @@
 # Variables attendues (posées par le workflow à partir des secrets GitHub d'Aziz) :
 #   ASC_KEY_ID, ASC_ISSUER_ID   identifiants de la clé App Store Connect
 #   ASC_KEY_PATH                 chemin du fichier .p8 (posé par le workflow dans un dossier temporaire)
-#   KALIMATI_BUILD_NUMBER        numéro de build unique pour TestFlight (ex. 1097.4)
+#   KALIMATI_BUILD_NUMBER        numéro de build unique pour TestFlight (ex. 1098.4)
 
 require "shellwords"
 require "fileutils"

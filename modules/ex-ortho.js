@@ -14,7 +14,7 @@
 import * as db from '../db.js';
 import { h, btn, uid, dayKey, shuffle, pick } from './util.js';
 import { iconLabel } from './ui-icons.js';
-import { speak, stopSpeaking, hasArabicVoice } from '../speech.js';
+import { speak, stopSpeaking, arabicVoiceLikely } from '../speech.js';
 import { playClap, playBeep, startListening, canRecord } from '../media.js';
 import { clinic, firstName, sisterName } from './aba.js';
 import { choiceBoard, modeTabs, autoNext } from './widgets.js';
@@ -29,7 +29,9 @@ export function logOrtho(fields) {
   });
 }
 
-const useArabic = (lang) => lang === 'dr' && hasArabicVoice();
+// Lot AD : sur iPhone, la liste des voix arrive en retard ; tant qu'elle est vide on tente la voix arabe
+// (la darija est alors bien dite) au lieu de retomber sur le mot français.
+const useArabic = (lang) => lang === 'dr' && arabicVoiceLikely();
 const sayWord = (item, lang, rate = 0.85) => (useArabic(lang) && item.ar ? speak(item.ar, { lang: 'ar', rate }) : speak(item.fr, { rate }));
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 
@@ -313,7 +315,7 @@ function phonoWorkshop(ctx) {
     const [word, other] = Math.random() < 0.5 ? [a, b] : [b, a];
     speak(word[0], { rate: 0.75 });
     root.replaceChildren(tabs(), h('p', { class: 'ask' }, 'Écoute bien. Montre l’image du mot.', btn('🔊 Réécouter', () => speak(word[0], { rate: 0.75 }), 'ghost tiny')),
-      choiceBoard({ cols: 2, praise: 'Bravo !', assessment: true, targetId: word[0], choices: [word, other].map((w) => ({ correct: w === word, targetId: w[0], label: w[0], render: () => h('span', { class: 'emoji dttc-emoji' }, w[1]) })),
+      choiceBoard({ cols: 2, praise: 'Bravo !', assessment: true, localizeWords: false, targetId: word[0], choices: [word, other].map((w) => ({ correct: w === word, targetId: w[0], label: w[0], render: () => h('span', { class: 'emoji dttc-emoji' }, w[1]) })),
         onAnswer: (first) => { logOrtho({ protocol: 'phono', target: word[0], phoneme: contrast, result: first ? 'exact' : 'fail' }); nextBtn(); } }), after);
   }
   round();

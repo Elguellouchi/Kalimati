@@ -1,0 +1,112 @@
+// word-lang.js — Lot AD : chaque mot est dit par la voix de sa langue, et montré dans la langue de l'enfant.
+// Problème corrigé (iPhone, mode darija) : un mot français (« facteur ») était lu par la voix arabe,
+// et une consigne darija en lettres arabes était lue par la voix française.
+// Règles :
+//   1) un texte en lettres arabes est toujours dit par une voix arabe ;
+//   2) un texte en lettres latines n'est jamais dit par la voix arabe (en darija ou en arabe, il passe
+//      à la voix française, comme l'arabizi ailleurs dans l'appli) ;
+//   3) en darija, un mot de jeu tiré du catalogue français est remplacé par son mot darija du lexique
+//      (modules/game-words-dr.js). S'il n'y en a pas, le mot français reste, dit par la voix française.
+// Dépendances : word-key.js, game-words-dr.js.
+// API exportée : hasArabicScript, voiceLangFor, scriptRuns, darijaOf, displayWord, spokenWord, boardWords, missingDarijaWords.
+// État partagé : liste des mots sans darija rencontrés (pour le journal, sans donnée personnelle).
+// Journal erreurs : aucun ici (speech.js note les mots manquants).
+// Tests : tools/test-lot-ad.mjs.
+import { normWord } from './word-key.js';
+import { GAME_WORDS_DR } from './game-words-dr.js';
+import { getDarijaScript } from './languages.js';
+
+const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const LATIN_RE = /[A-Za-z\u00C0-\u024F]/;
+// Langues dont la voix du téléphone est une voix arabe.
+const ARABIC_VOICE_LANGS = new Set(['dr', 'ar']);
+
+export const hasArabicScript = (text) => ARABIC_RE.test(String(text || ''));
+const hasLatinLetters = (text) => LATIN_RE.test(String(text || ''));
+
+// Voix à utiliser pour un texte : 'ar' pour les lettres arabes, 'fr' pour des lettres latines
+// demandées en darija ou en arabe, sinon la langue demandée (anglais, espagnol, chinois…).
+export function voiceLangFor(text, lang = 'fr') {
+  const code = lang || 'fr';
+  if (hasArabicScript(text)) return 'ar';
+  if (ARABIC_VOICE_LANGS.has(code)) return 'fr';
+  return code;
+}
+
+// Découpe un texte qui mélange lettres arabes et lettres latines en morceaux dits chacun par sa voix.
+// « وري: facteur » → [{ text: 'وري:', lang: 'ar' }, { text: 'facteur', lang: 'fr' }].
+// Les espaces, chiffres et signes restent collés au morceau en cours. Un texte d'une seule écriture
+// donne un seul morceau.
+export function scriptRuns(text, lang = 'fr') {
+  const raw = String(text || '');
+  if (!raw.trim()) return [];
+  if (!hasArabicScript(raw) || !hasLatinLetters(raw)) return [{ text: raw.trim(), lang: voiceLangFor(raw, lang) }];
+  const latinLang = ARABIC_VOICE_LANGS.has(lang) ? 'fr' : (lang || 'fr');
+  const runs = [];
+  let current = '';
+  let currentLang = null;
+  for (const ch of raw) {
+    const chLang = ARABIC_RE.test(ch) ? 'ar' : (LATIN_RE.test(ch) ? latinLang : null);
+    if (chLang && currentLang && chLang !== currentLang) {
+      runs.push({ text: current, lang: currentLang });
+      current = '';
+    }
+    if (chLang) currentLang = chLang;
+    current += ch;
+  }
+  if (current) runs.push({ text: current, lang: currentLang || voiceLangFor(current, lang) });
+  return runs.map((r) => ({ text: r.text.trim(), lang: r.lang })).filter((r) => r.text && /[\p{L}\p{N}]/u.test(r.text));
+}
+
+// Mot darija d'un mot français du lexique : { ar, lat } ou null. Jamais inventé.
+export function darijaOf(fr) {
+  const key = normWord(fr);
+  if (!key || hasArabicScript(key)) return null;
+  const entry = GAME_WORDS_DR[key];
+  if (!entry || !entry[0]) return null;
+  return { ar: entry[0], lat: entry[1] || '' };
+}
+
+const missing = new Set();
+export const missingDarijaWords = () => [...missing];
+
+// Mot à afficher sous l'image, dans la langue de l'enfant. script : 'arabe' ou 'latin' (darija).
+export function displayWord(fr, lang = 'fr', script = 'arabe') {
+  const text = fr === undefined || fr === null ? '' : String(fr);
+  if (lang !== 'dr' || !text || hasArabicScript(text)) return text;
+  const d = darijaOf(text);
+  if (!d) return text;
+  return script === 'latin' ? (d.lat || d.ar) : d.ar;
+}
+
+// Mot à dire : { text, lang, translated, missing }. En darija, le mot darija en lettres arabes
+// (la voix arabe le lit bien, quelle que soit l'écriture affichée). Sinon, le mot tel quel, avec la
+// voix de son écriture.
+export function spokenWord(fr, lang = 'fr') {
+  const text = fr === undefined || fr === null ? '' : String(fr).trim();
+  if (!text) return { text: '', lang: lang || 'fr', translated: false, missing: false };
+  if (lang === 'dr' && !hasArabicScript(text)) {
+    const d = darijaOf(text);
+    if (d) return { text: d.ar, lang: 'ar', translated: true, missing: false };
+    // Lettres seules et nombres : pas un « mot manquant ».
+    const isWord = /[A-Za-z\u00C0-\u024F]{2,}/.test(text);
+    if (isWord) missing.add(normWord(text));
+    return { text, lang: 'fr', translated: false, missing: isWord };
+  }
+  return { text, lang: voiceLangFor(text, lang), translated: false, missing: false };
+}
+
+// Mots d'un plateau de choix (widgets.js) dans la langue de l'enfant. localize = false pour un jeu dont
+// le mot français EST l'exercice (paires minimales, lettres) : tout reste en français, voix française.
+export function boardWords(lang = 'fr', localize = true) {
+  const wordLang = localize ? (lang || 'fr') : 'fr';
+  return {
+    wordLang,
+    // Étiquette sous l'image : « verre » → « كاس » en darija quand le lexique le connaît.
+    label: (text) => (localize ? displayWord(text, wordLang, getDarijaScript()) : text),
+    // Bravo qui est un mot du catalogue (« pomme ») : dit en darija s'il existe.
+    praise: (text) => { const d = wordLang === 'dr' ? darijaOf(text) : null; return d ? d.ar : text; },
+    // Mot dit après le bravo : le mot arabe du choix s'il le porte, sinon le mot cible.
+    spoken: (choice, fallback) => (wordLang === 'dr' && choice && choice.ar ? choice.ar : fallback),
+  };
+}

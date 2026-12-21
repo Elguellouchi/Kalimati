@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Lot AD (v10.98) — en darija, les jeux et les ateliers d'orthophonie disent chaque mot avec la voix de sa
+// langue : plus de mot français (« facteur ») lu par la voix arabe, plus de consigne darija lue par la
+// voix française. Tests sans navigateur : voix du téléphone simulée.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const load = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+const ok = (msg) => console.log(`✅ ${msg}`);
+
+const wl = await load('modules/word-lang.js');
+const { GAME_WORDS_DR } = await load('modules/game-words-dr.js');
+const { LEXIQUE } = await load('modules/lexique-data.js');
+const { CATALOG } = await load('modules/catalog.js');
+const gen = await load('tools/generer-mots-jeux-dr.mjs');
+const { normWord } = await load('modules/word-key.js');
+
+// L AD-01 : la voix suit l'écriture du texte.
+assert.equal(wl.voiceLangFor('facteur', 'dr'), 'fr', 'mot français en darija : voix française');
+assert.equal(wl.voiceLangFor('facteur', 'ar'), 'fr', 'mot français en arabe : voix française');
+assert.equal(wl.voiceLangFor('لقى لي كيف كيف', 'fr'), 'ar', 'consigne en lettres arabes : voix arabe même sans langue donnée');
+assert.equal(wl.voiceLangFor('لقى لي كيف كيف', 'dr'), 'ar');
+assert.equal(wl.voiceLangFor('Hello', 'en'), 'en', 'les autres langues gardent leur voix');
+assert.equal(wl.voiceLangFor('chèvre', 'fr'), 'fr');
+assert.deepEqual(wl.scriptRuns('وري: facteur', 'dr'), [{ text: 'وري:', lang: 'ar' }, { text: 'facteur', lang: 'fr' }], 'texte mélangé dit en deux morceaux');
+assert.deepEqual(wl.scriptRuns('عد 3 تفاحات', 'dr'), [{ text: 'عد 3 تفاحات', lang: 'ar' }], 'un chiffre ne coupe pas la phrase arabe');
+assert.deepEqual(wl.scriptRuns('   ', 'dr'), []);
+ok('L AD-01 — lettres arabes → voix arabe ; lettres latines en darija ou en arabe → voix française ; texte mélangé coupé en morceaux');
+
+// L AD-02 : mots darija des jeux = mots du lexique existant, rien d'inventé, fichier à jour.
+assert.equal(read('modules/game-words-dr.js'), gen.renderModule(gen.buildMap(LEXIQUE.words)), 'game-words-dr.js doit être régénéré (node tools/generer-mots-jeux-dr.mjs)');
+const lexAr = new Set(LEXIQUE.words.map((w) => w.drAr).filter(Boolean));
+for (const [key, [ar]] of Object.entries(GAME_WORDS_DR)) assert.ok(lexAr.has(ar), `mot darija inventé pour « ${key} »`);
+assert.deepEqual(wl.darijaOf('facteur'), { ar: 'فاكتور', lat: 'Faktour' });
+assert.deepEqual(wl.darijaOf('Chèvre'), { ar: 'معزة', lat: 'm3za' }, 'majuscules et accents ignorés');
+assert.equal(wl.darijaOf('verre').ar, 'كاس');
+assert.equal(wl.darijaOf('orange').ar, 'ليمون', 'le fruit garde son mot (la couleur a sa propre entrée)');
+assert.equal(wl.darijaOf('raisin'), null, 'mot absent du lexique : rien d’inventé');
+assert.equal(wl.darijaOf('كاس'), null);
+const covered = CATALOG.filter((c) => wl.darijaOf(c.fr)).length;
+assert.ok(covered >= 250, `catalogue des jeux : ${covered} mots darija sur ${CATALOG.length}`);
+ok(`L AD-02 — ${Object.keys(GAME_WORDS_DR).length} mots darija tirés du lexique (aucun inventé) ; catalogue des jeux couvert à ${covered}/${CATALOG.length}`);
+
+// L AD-03 : mot montré et mot dit dans la langue de l'enfant.
+assert.equal(wl.displayWord('facteur', 'dr', 'arabe'), 'فاكتور');
+assert.equal(wl.displayWord('facteur', 'dr', 'latin'), 'Faktour');
+assert.equal(wl.displayWord('facteur', 'fr', 'arabe'), 'facteur', 'en français rien ne change');
+assert.equal(wl.displayWord('raisin', 'dr', 'arabe'), 'raisin', 'sans mot darija, le mot reste affiché');
+assert.deepEqual(wl.spokenWord('verre', 'dr'), { text: 'كاس', lang: 'ar', translated: true, missing: false });
+assert.deepEqual(wl.spokenWord('verre', 'fr'), { text: 'verre', lang: 'fr', translated: false, missing: false });
+assert.deepEqual(wl.spokenWord('raisin', 'dr'), { text: 'raisin', lang: 'fr', translated: false, missing: true }, 'mot manquant : voix française, jamais la voix arabe');
+assert.equal(wl.spokenWord('A', 'dr').missing, false, 'une lettre seule n’est pas un mot manquant');
+assert.ok(wl.missingDarijaWords().includes('raisin'));
+const b = wl.boardWords('dr', true);
+assert.equal(b.label('verre'), 'كاس');
+assert.equal(b.praise('pomme'), wl.darijaOf('pomme').ar);
+assert.equal(b.spoken({ ar: 'الودن' }, 'Lwden'), 'الودن', 'un choix qui porte son mot arabe est dit tel quel');
+const keepFr = wl.boardWords('dr', false);
+assert.equal(keepFr.label('pain'), 'pain', 'paires minimales : le mot français reste');
+assert.equal(keepFr.wordLang, 'fr');
+ok('L AD-03 — en darija : « facteur » → « فاكتور » sous l’image et dit « فاكتور » ; mot manquant gardé en français, voix française');
+
+// L AD-04 : speak() choisit la voix par l'écriture (voix du téléphone simulée).
+const speech = await load('speech.js');
+const spoken = [];
+const VOICES = [{ lang: 'fr-FR', name: 'Thomas', localService: true }, { lang: 'ar-SA', name: 'Majed', localService: true }];
+globalThis.window = globalThis.window || {};
+globalThis.window.speechSynthesis = {
+  speaking: false, pending: false, getVoices: () => VOICES, resume() {}, cancel() {}, addEventListener() {},
+  speak(u) { spoken.push({ text: u.text, voice: u.voice ? u.voice.name : null, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 0); },
+};
+globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+const take = () => spoken.splice(0, spoken.length);
+await speech.speak('facteur', { lang: 'dr' });
+assert.deepEqual(take(), [{ text: 'facteur', voice: 'Thomas', lang: 'fr-FR' }], 'mot français en darija : voix française');
+await speech.speak('لقى لي كيف كيف');
+assert.deepEqual(take(), [{ text: 'لقى لي كيف كيف', voice: 'Majed', lang: 'ar-SA' }], 'consigne darija sans langue donnée : voix arabe');
+await speech.speak('برافو', { lang: 'dr' });
+assert.equal(take()[0].voice, 'Majed', 'darija : une voix arabe est choisie explicitement (pas de repli sur la voix française)');
+await speech.speak('وري: facteur', { lang: 'dr' });
+assert.deepEqual(take().map((u) => u.voice), ['Majed', 'Thomas'], 'phrase mélangée : chaque morceau a sa voix');
+ok('L AD-04 — voix du téléphone : « facteur » en darija → voix française ; « لقى لي كيف كيف » → voix arabe ; phrase mélangée en deux voix');
+
+// L AD-05 : mot cible du jeu (« Trouve le même ») dit en darija.
+await speech.sayTargetWord('chevre', 'chèvre', 'dr', []);
+assert.deepEqual(take(), [{ text: 'معزة', voice: 'Majed', lang: 'ar-SA' }], 'chèvre en darija : معزة, voix arabe');
+await speech.sayTargetWord('chevre', 'chèvre', 'fr', []);
+assert.deepEqual(take(), [{ text: 'chèvre', voice: 'Thomas', lang: 'fr-FR' }], 'en français : chèvre, voix française');
+await speech.sayTargetWord('raisin', 'raisin', 'dr', []);
+assert.equal(take()[0].voice, 'Thomas', 'mot sans darija : voix française, jamais la voix arabe');
+const card = { id: 'c-metiers-facteur', fr: 'Facteur', ar: 'فاكتور', dr: 'Faktour', audios: {} };
+assert.equal(speech.findCardForTarget('facteur', 'facteur', [card]), card, 'la carte « Facteur » est retrouvée depuis le mot du jeu « facteur »');
+await speech.sayTargetWord('facteur', 'facteur', 'dr', [card]);
+assert.deepEqual(take(), [{ text: 'فاكتور', voice: 'Majed', lang: 'ar-SA' }], 'carte retrouvée : sa darija est dite');
+await speech.sayWordIn('verre', 'dr');
+assert.equal(take()[0].text, 'كاس');
+ok('L AD-05 — mot cible : « chèvre » → « معزة » en darija, « chèvre » en français ; carte « Facteur » retrouvée malgré la majuscule');
+
+// L AD-06 : consignes avec un nom d'objet traduites en darija, jamais un prénom ni un mot à écrire.
+const exI18n = await load('modules/ex-i18n.js');
+assert.equal(exI18n.exTx('Montre : verre', 'dr'), 'وري: كاس');
+assert.equal(exI18n.exTx('Écris le mot : chat', 'dr'), 'كتب الكلمة: chat', 'mot à écrire : il reste en français');
+assert.equal(exI18n.exTx('Montre : verre', 'fr'), 'Montre : verre');
+ok('L AD-06 — consigne « Montre : verre » → « وري: كاس » ; le mot à écrire reste tel quel');
+
+// L AD-07 : branchements dans l'appli.
+const widgets = read('modules/widgets.js');
+assert.match(widgets, /import \{ boardWords \} from '\.\/word-lang\.js'/);
+assert.match(widgets, /words\.label\(choice\.label\)/, 'étiquettes des choix traduites');
+assert.match(widgets, /words\.label\(String\(shownWord\)\)/, 'mot affiché après la bonne réponse traduit');
+assert.match(widgets, /sayTargetWord\(errTargetId, String\(sayWord\), words\.wordLang, catalogCardsState\)/);
+assert.match(widgets, /localizeWords = true/);
+const ortho = read('modules/ex-ortho.js');
+assert.match(ortho, /assessment: true, localizeWords: false, targetId: word\[0\]/, 'paires minimales françaises gardées en français');
+assert.match(ortho, /const useArabic = \(lang\) => lang === 'dr' && arabicVoiceLikely\(\);/, 'darija tentée même si l’iPhone n’a pas encore donné ses voix');
+assert.match(read('modules/ortho-path.js'), /spokenWord\(target\[0\], 'dr'\)/, 'parcours : mot darija du lexique');
+assert.match(read('speech.js'), /const said = spokenWord\(word, lang\);/);
+const sw = read('sw.js');
+for (const f of ['word-key.js', 'word-lang.js', 'game-words-dr.js']) assert.ok(sw.includes(`'./modules/${f}'`), `${f} précaché`);
+assert.ok(fs.existsSync(path.join(ROOT, 'docs/comptes-rendus/lot-AD.md')), 'compte rendu présent');
+assert.match(read('package.json'), /tools\/test-lot-ad\.mjs/);
+ok('L AD-07 — plateau de choix, ateliers d’orthophonie et parcours branchés ; fichiers précachés ; compte rendu');
+
+console.log('\n🎉 test-lot-ad : OK (7 vérifications).');

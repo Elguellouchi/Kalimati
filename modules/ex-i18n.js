@@ -10,6 +10,7 @@
 import { tx, hasTxTranslation } from './section-i18n.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { displayWord } from './word-lang.js';
 
 // Dictionnaire court : consignes très fréquentes des jeux (FR → darija latine, darija arabe, arabe).
 // Les textes darija et arabe sont à faire relire par un locuteur natif (question au rapport).
@@ -127,6 +128,13 @@ function pickLang(obj, lang) {
 }
 
 // L S-13 : exTx(fr, lang, vars?) reste compatible avec les appels à deux arguments.
+// Lot AD : consignes dont la partie variable est un nom d'objet du catalogue (traduisible en darija).
+const OBJECT_TEMPLATES = new Set([
+  '^Montre-moi ce qui va avec : (.+)$', '^Compte seulement les (.+)$', '^Compte les (.+)$',
+  '^Montre : (.+)$', '^Montre « (.+) »$', '^Montre celui qui n’est PAS : (.+)$', '^Montre et dis les parties : (.+)$',
+  '^Montre le (.+)$', '^Montre-moi (.+)$', '^Trouve (.+)$', '^Tu veux (.+) \\?$', '^Le contraire de « (.+) », c’est…$',
+]);
+
 export function exTx(fr, lang, vars) {
   const raw = fr === undefined || fr === null ? fr : String(fr);
   if (!raw || lang === 'fr' || !lang) return withVars(raw, lang || 'fr', vars);
@@ -179,7 +187,11 @@ export function exTx(fr, lang, vars) {
   for (const [re, make] of templates) {
     const m = key.match(re);
     if (m) {
-      const out = make(...m.slice(1));
+      // Lot AD : en darija, le nom d'objet glissé dans la consigne (« Montre : verre ») devient son mot
+      // darija (« وري: كاس ») quand le lexique le connaît. Jamais pour un prénom, une lettre à écrire
+      // ou un mot à épeler : seulement les consignes de la liste OBJECT_TEMPLATES.
+      const parts = m.slice(1).map((part) => (lang === 'dr' && OBJECT_TEMPLATES.has(re.source) ? displayWord(part, 'dr', getDarijaScript()) : part));
+      const out = make(...parts);
       const translated = pickLang(out, lang);
       if (translated !== null && translated !== undefined) return withVars(translated, lang, vars);
     }
