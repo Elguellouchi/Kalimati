@@ -17,6 +17,7 @@ import { B1_OBJECTS } from './visuals.js';
 import { levelOf, levelParams, nextTrialRandom, rSample } from './levels.js';
 import { pickCloseDistractors, modelMemory } from './lot-q.js';
 import { tx, getActiveLang } from './section-i18n.js';
+import { sceneNode, pieceNode } from './puzzle-scene.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
 const L = (key, vars) => tx(key, getActiveLang(), vars);
@@ -75,28 +76,11 @@ function b1() {
   });
 }
 
-// B.2 : puzzle découpé sur <canvas> en 4, 6, 9, 12, 16 ou 20 pièces selon l'étape, aimantation à 24 px.
+// B.2 : puzzle découpé en 4, 6, 9, 12, 16 ou 20 pièces selon l'étape, aimantation à 24 px.
 const SNAP = 24;
 const SCENES = ['🐱', '🐶', '🐢', '🏠', '🚗', '🦁', '🌷', '🐘'];
 
-function sceneCanvas(source, width, height) {
-  const canvas = document.createElement('canvas');
-  canvas.width = width; canvas.height = height;
-  const g = canvas.getContext('2d');
-  if (source instanceof ImageBitmap) {
-    const scale = Math.max(width / source.width, height / source.height);
-    const w = source.width * scale; const hgt = source.height * scale;
-    g.drawImage(source, (width - w) / 2, (height - hgt) / 2, w, hgt);
-  } else {
-    const grad = g.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, '#CDEFEA'); grad.addColorStop(1, '#FFF3D6');
-    g.fillStyle = grad; g.fillRect(0, 0, width, height);
-    g.font = `${Math.round(height * 0.7)}px system-ui, "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(source, width / 2, height / 2 + height * 0.04);
-  }
-  return canvas;
-}
+// Lot AD : l'image et les pièces viennent de puzzle-scene.js (emoji en SVG : sur iPhone, un emoji sur canvas restait invisible).
 
 // Grilles possibles : 4 (2×2), 6 (2×3), 8 (2×4), 9 (3×3), 12 (3×4), 16 (4×4), 20 (4×5) pièces.
 const GRIDS = { 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 12: [3, 4], 16: [4, 4], 20: [4, 5] };
@@ -108,7 +92,7 @@ export function buildPuzzle(area, source, pieces, onDone) {
   const width = Math.min(area.clientWidth || 360, 480) - 8;
   const height = Math.round(width * (rows === 3 ? 0.8 : (rows >= 4 ? 0.78 : 0.62)));
   const pw = width / cols; const ph = height / rows;
-  const image = sceneCanvas(source, width, height);
+  const image = sceneNode(source, width, height);
   const frame = h('div', { class: 'puzzle-frame', style: { width: `${width}px`, height: `${height}px`, left: '4px', top: '4px' } });
   area.style.height = `${height + rows * (ph + 6) + 40}px`;
   area.replaceChildren(frame);
@@ -116,9 +100,7 @@ export function buildPuzzle(area, source, pieces, onDone) {
   const slots = shuffle(Array.from({ length: safePieces }, (_, i) => i));
   for (let i = 0; i < safePieces; i += 1) {
     const r = Math.floor(i / cols); const c = i % cols;
-    const piece = document.createElement('canvas');
-    piece.width = Math.round(pw); piece.height = Math.round(ph);
-    piece.getContext('2d').drawImage(image, c * pw, r * ph, pw, ph, 0, 0, pw, ph);
+    const piece = pieceNode(source, image, { c, r, pw, ph, width, height });
     piece.className = 'puzzle-piece';
     const target = { x: 4 + c * pw, y: 4 + r * ph };
     const slot = slots[i];
@@ -178,7 +160,7 @@ function b2(ctx) {
       source = await createImageBitmap(card.photo);
     }
     let replayed = false;
-    const preview = sceneCanvas(source, 220, 150);
+    const preview = sceneNode(source, 220, 150);
     preview.className = 'puzzle-model';
     memory = stage >= 4 ? modelMemory({ stage, model: preview, onReveal: () => { replayed = true; } }) : null;
     modelBox.append(memory ? memory.element : preview);

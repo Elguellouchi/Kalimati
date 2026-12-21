@@ -172,4 +172,15 @@ assert.match(spch, /`jeu-\$\{targetId\}`/, 'le mot du jeu cherche sa voix « jeu
 assert.match(spch, /if \(gameCard && !cardSaysIt\) return sayCard\(gameCard, lang\);/);
 ok(`L AD-08 — ${shipped.length}/${list.mots.length} voix Shimmer livrées ; un son n'est gardé que s'il dit le mot actuel ; joué avant la voix du téléphone`);
 
-console.log('\n🎉 test-lot-ad : OK (8 vérifications).');
+// L AD-09 : puzzle — l'emoji n'est plus écrit sur un canvas (pièces vides sur iPhone, build 1098.7).
+const vis = read('modules/ex-visual.js');
+assert.ok(!/fillText/.test(vis), 'ex-visual : plus d’emoji écrit sur un canvas');
+assert.match(vis, /pieceNode\(source, image, \{ c, r, pw, ph, width, height \}\)/);
+assert.match(vis, /const preview = sceneNode\(source, 220, 150\);/);
+const scene = read('modules/puzzle-scene.js');
+assert.ok(!/fillText/.test(scene), 'puzzle-scene : emoji en SVG');
+assert.match(scene, /createElementNS\(SVG_NS, 'text'\)/);
+assert.ok(read('sw.js').includes("'./modules/puzzle-scene.js'"), 'puzzle-scene.js précaché');
+ok('L AD-09 — puzzle : le dessin (emoji) est fait en SVG dans la page, image et pièces ; la photo reste découpée sur canvas');
+
+console.log('\n🎉 test-lot-ad : OK (9 vérifications).');
