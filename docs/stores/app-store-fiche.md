@@ -1,4 +1,4 @@
-# Fiche App Store « Kalimati Autisme » — version 10.96 (Lot AC)
+# Fiche App Store « Kalimati Autisme » — version 10.97 (Lot AC)
 
 Statut : prêt à relire. Rien n'est rempli dans App Store Connect tant qu'Aziz n'a pas dit oui.
 Arabe : à faire relire par un locuteur natif avant l'envoi.
@@ -82,7 +82,7 @@ Conditions d'utilisation : contrat de licence standard d'Apple (EULA).
 
 الخصوصية: https://www.kalimati.ma/ar/confidentialite
 
-### Nouveautés de la version 10.96
+### Nouveautés de la version 10.97
 - FR : Première version sur l'App Store.
 - AR : أول إصدار على App Store.
 
@@ -144,7 +144,7 @@ Contact : adresse e-mail et téléphone d'Aziz, à remplir par lui dans le champ
 
 ## 7. Captures d'écran
 
-Fabriquées par le workflow « Captures pour les stores » depuis la vraie app 10.96, branche `captures-stores` :
+Fabriquées par le workflow « Captures pour les stores » depuis la vraie app 10.97, branche `captures-stores` :
 - iPhone 6,9 pouces : 1290 × 2796, 5 captures FR + 5 captures AR.
 - iPad 13 pouces : 2064 × 2752, 5 captures FR + 5 captures AR.
 - Écrans : accueil, grille « Parler » avec une phrase, ma journée, je me sens, progrès (données d'exemple).
