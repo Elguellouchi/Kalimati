@@ -49,7 +49,7 @@ async function seedDays(page, days) {
     for (let i = 0; i < nb; i += 1) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-      const count = 2 + ((i * 7) % 5);
+      const count = (i < 7 ? 6 : 3) + ((i * 7) % 3); // un peu plus cette semaine que la précédente
       for (let k = 0; k < count; k += 1) {
         const ts = d.getTime() + (9 + k) * 3600 * 1000;
         entries.push({ id: `u-${ts}-${i}${k}a1b2c3`, ts, day, wordIds: [`c-base-${words[(i + k) % words.length]}`], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:exemple', session: null });
@@ -101,8 +101,8 @@ for (const lang of ['fr', 'ar']) {
     await unlockParent(page);
     await openSpace(page, 'progress');
     await page.waitForTimeout(800);
-    // Partie « Vue d'ensemble » : le graphique de la semaine plutôt que la feuille vide du rendez-vous.
-    await page.locator('.pg-tabs .pg-tab').nth(1).click();
+    // Carte « Cette semaine » : le graphique plutôt que la feuille vide du rendez-vous.
+    await page.locator('.week-card').first().evaluate((node) => node.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(1200);
     await shot(page, testInfo, lang, '05-progres');
   });
