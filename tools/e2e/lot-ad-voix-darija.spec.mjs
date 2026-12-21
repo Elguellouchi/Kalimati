@@ -9,6 +9,9 @@ test.beforeEach(async ({ page }, testInfo) => {
 });
 
 test('Lot AD : « Trouve le même » en darija dit « كاس » (voix arabe), en français « verre » (voix française)', async ({ page }) => {
+  // Lot AD (voix Shimmer) : en darija, le mot peut être dit par le son livré voix/dr/jeu-verre.mp3.
+  const mp3 = [];
+  page.on('request', (r) => { if (r.url().includes('/voix/dr/jeu-verre.mp3')) mp3.push(r.url()); });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   const res = await page.evaluate(async () => {
@@ -55,17 +58,21 @@ test('Lot AD : « Trouve le même » en darija dit « كاس » (voix arabe), en
     };
     lang.setDarijaScript('arabe');
     const dr = await play('LAD-DR', 'dr');
+    const shimmerUrl = speech.defaultVoiceUrl({ id: 'jeu-verre', fr: 'verre', ar: 'كاس' }, 'dr');
     const fr = await play('LAD-FR', 'fr');
     said.length = 0;
     await speech.speak('لقى لي كيف كيف');
     const ask = said.slice();
     i18n.setActiveLang(originalLang);
     lang.setDarijaScript(originalScript);
-    return { dr, fr, ask };
+    return { dr, fr, ask, shimmerUrl };
   });
   // Darija : mot darija sous l'image, dit par la voix arabe ; aucun « verre » dit par la voix arabe.
   expect(res.dr.label).toBe('كاس');
-  expect(res.dr.said.some((u) => u.text === 'كاس' && u.lang.startsWith('ar'))).toBe(true);
+  // Dit par le son Shimmer livré (index chargé et fichier demandé), sinon par la voix arabe du navigateur.
+  const byShimmer = res.shimmerUrl === './voix/dr/jeu-verre.mp3' && mp3.length > 0;
+  const byPhone = res.dr.said.some((u) => u.text === 'كاس' && u.lang.startsWith('ar'));
+  expect(byShimmer || byPhone).toBe(true);
   expect(res.dr.said.some((u) => /[A-Za-z]/.test(u.text) && u.lang.startsWith('ar'))).toBe(false);
   // Français : « verre » par la voix française.
   expect(res.fr.label).toBe('verre');
