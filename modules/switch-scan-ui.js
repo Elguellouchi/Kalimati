@@ -70,7 +70,7 @@ export function buildSwitchScanBox({ engine, getLang, persist }) {
     status.textContent = stateText(next);
     if (next.sound && !before.sound && typeof window !== 'undefined' && 'speechSynthesis' in window) {
       // Le navigateur n'autorise la voix qu'après un geste : ce changement vient d'un clic.
-      speak('Défilement sonore activé', { lang: getLang() === 'dr' ? 'ar' : 'fr' });
+      speak('Défilement sonore activé'); // Lot AE : speak() lit en arabe si l'enfant est en darija ou en arabe
     }
     persist(next);
     return next;
@@ -108,7 +108,7 @@ export function buildSwitchScanBox({ engine, getLang, persist }) {
     onclick: () => {
       const lang = getLang();
       const text = lang === 'dr' ? INSTRUCTIONS.dr : INSTRUCTIONS.fr;
-      speak(text, { lang: lang === 'dr' ? 'ar' : 'fr' });
+      speak(text, lang === 'dr' ? { lang: 'ar' } : {}); // Lot AE
     },
   }, '🔊 Écouter la consigne');
 
@@ -155,7 +155,7 @@ export function setupSwitchScan(app = {}) {
   const getLang = () => (app.state && app.state.lang) || 'fr';
   const engine = createSwitchScan({
     isBlocked: () => Boolean(app.state && app.state.parent),
-    announce: (text) => speak(text, { lang: getLang() === 'dr' ? 'ar' : 'fr' }),
+    announce: (text) => speak(text),
   });
 
   const persist = (settings) => {

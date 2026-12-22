@@ -6,6 +6,7 @@
 import * as db from '../db.js';
 import { h, btn, dayKey } from './util.js';
 import { profile, saveProfile, isHardDay, setHardDay } from './aba.js';
+import { arabicText as enArabe } from './ecran-arabe.js';
 import { goalChartData, goalChartSvg, decisionTips, recordSwitch, switchLog } from './goal-charts.js';
 import { SESSION_LENGTHS, sessionLength } from './session-plan.js';
 import {
@@ -120,6 +121,7 @@ const LOG_LABEL_KEYS = {
 };
 
 // Journal lisible : date, heure locale si connue, nom du réglage et valeur (L S-05, L S-07).
+const HELP_LABELS = { main: 'Aide : Main (défaut)', 'moins-images': 'Aide : Moins d’images', 'sans-erreur': 'Aide : Sans erreur' };
 function formatSwitchEntry(e) {
   let time = '';
   if (e && e.ts) {
@@ -129,6 +131,9 @@ function formatSwitchEntry(e) {
     }
   }
   const rawName = String((e && e.name) || '');
+  // Lot AE : « aide-B.2 : moins-images » se lit « B.2 · Aide : Moins d’images ».
+  const help = /^aide-([A-Z]\.\d+)$/.exec(rawName);
+  if (help) return `${e.day}${time} · ${help[1]} · ${enArabe(HELP_LABELS[e.value] || HELP_LABELS.main)}`;
   const [base, suffix] = rawName.split(':');
   const labelKey = LOG_LABEL_KEYS[base];
   // « journee-difficile » n'a pas de clé dédiée : on garde un libellé simple en français.
