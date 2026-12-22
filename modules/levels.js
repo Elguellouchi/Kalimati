@@ -13,6 +13,8 @@ import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { onTrial, onTrialCorrection, profile } from './aba.js';
 import { speak } from '../speech.js';
+import { wantsArabic } from './ecran-arabe.js';
+import { getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { playClap } from '../media.js';
 import {
@@ -97,7 +99,8 @@ function celebrate(fromLevel, nextLevel) {
   const toast = h('div', { class: 'level-toast', role: 'status' }, `🌟 Niveau ${fromLevel} terminé ! Passage au niveau ${nextLevel}`);
   document.body.append(toast);
   playClap();
-  speak(`Bravo ! Niveau ${fromLevel} terminé.`);
+  // Lot AF : en darija et en arabe, phrase sans numéro, donc enregistrée une fois pour les mille niveaux.
+  speak(wantsArabic(getActiveLang()) ? 'أحسنت! انتهى المستوى.' : `Bravo ! Niveau ${fromLevel} terminé.`);
   setTimeout(() => toast.classList.add('out'), 2600);
   setTimeout(() => toast.remove(), 3400);
 }

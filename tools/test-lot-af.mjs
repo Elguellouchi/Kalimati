@@ -53,6 +53,8 @@ assert.equal(dit('كملت: نغسل وجهي. شنو ندير من بعد؟'), 
 assert.equal(dit('وري لي تفاحة'), 'AA');
 assert.equal(dit('وري لي كلب'), 'T', 'un mot sans son : la phrase reste entière');
 assert.equal(dit('و تفاحة'), 'T', 'pas de lettre seule dans une phrase');
+assert.equal(dit('وري لي و'), 'AA', 'la lettre demandée à la fin');
+assert.deepEqual(morceauxDarija('وري لي تفاحة يا آدم!', (t) => (/^يا$/.test(t) ? 'x' : find(t)), ['آدم']).map((x) => (x.file ? 'A' : 'T')).join(''), 'AAAT', 'seul le prénom est dit par le téléphone');
 ok('L AF-03 — phrases en morceaux Achird');
 
 // L AF-04 : speech.js en vrai, avec un faux téléphone. La voix du téléphone ne parle jamais si le son Achird existe,

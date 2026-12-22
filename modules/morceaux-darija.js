@@ -1,15 +1,16 @@
 // morceaux-darija.js — Lot AF : dire une phrase darija avec les sons enregistrés, morceau par morceau.
 // « كملت: نغسل وجهي. شنو ندير من بعد؟ » = trois sons déjà enregistrés, pas la voix du téléphone.
 // Règles : la phrase entière si elle existe ; sinon les morceaux entre les signes ; sinon, dans un morceau,
-// au plus trois sons qui couvrent tous les mots (« وري لي » + « تفاحة »). Jamais un mot oublié.
+// au plus quatre sons qui couvrent tous les mots (« وري لي » + « تفاحة »). Jamais un mot oublié.
+// Un prénom ne peut pas être enregistré : il est dit par le téléphone, le reste de la phrase par la vraie voix.
 // Dépendances : word-lang.js (nombres en darija).
-// API exportée : morceauxDarija.
-// État partagé : aucun.
+// API exportée : morceauxDarija, setNomsProfil.
+// État partagé : la fonction qui donne les prénoms du profil (posée par aba.js).
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-af.mjs.
 import { numbersInDarija } from './word-lang.js';
 
-const SONS_MAX = 3;
+const SONS_MAX = 4;
 const PAROLE = /[\p{L}\p{N}]/u;
 
 // Coupe `words` en sons connus, les plus longs d'abord. Renvoie null si un seul mot n'est pas couvert.
@@ -18,7 +19,7 @@ function couvrir(words, find, left) {
   if (!left) return null;
   for (let n = words.length; n >= 1; n -= 1) {
     const said = words.slice(0, n).join(' ');
-    // Une lettre seule (« و », « ف ») a un son de lettre : collée à une phrase, elle serait mal dite.
+    // Une lettre seule (« و », « ف ») a un son de lettre : au milieu d'une phrase, elle serait mal dite.
     if (n === 1 && words.length > 1 && said.replace(/[^\p{L}]/gu, '').length < 2) return null;
     const file = find(said);
     if (!file) continue;
@@ -28,12 +29,28 @@ function couvrir(words, find, left) {
   return null;
 }
 
-// find(texte) → adresse du son ou null. Renvoie [{ said, file }] ; file null = voix du téléphone.
-export function morceauxDarija(text, find) {
+let nomsProfil = () => [];
+export function setNomsProfil(read) { nomsProfil = read; }
+
+// Isole les prénoms de l'enfant et de ses proches.
+function sansNoms(part, noms) {
+  const words = part.split(/\s+/);
+  const isNom = (w) => noms.includes(w.replace(/[^\p{L}]/gu, ''));
+  if (!words.some(isNom) || words.every(isNom)) return [part];
+  const out = [];
+  for (const w of words) {
+    const last = out[out.length - 1];
+    if (last && !isNom(w) && !last.nom) last.words.push(w); else out.push({ nom: isNom(w), words: [w] });
+  }
+  return out.map((x) => x.words.join(' '));
+}
+
+// find(texte) → adresse du son ou null. noms : prénoms du profil. Renvoie [{ said, file }] ; file null = voix du téléphone.
+export function morceauxDarija(text, find, noms = nomsProfil()) {
   const said = numbersInDarija(text);
   const whole = find(text) || find(said);
   if (whole) return [{ said: text, file: whole }];
-  const parts = said.split(/(?<=[.!?؟،؛:…])\s+|\s*[«»"]\s*|\s+[—–-]\s+/).map((x) => x.trim()).filter((x) => PAROLE.test(x));
+  const parts = said.split(/(?<=[.!?؟،؛:…])\s+|\s*[«»"]\s*|\s+[—–-]\s+/).map((x) => x.trim()).filter((x) => PAROLE.test(x)).flatMap((x) => (find(x) ? [x] : sansNoms(x, noms)));
   const out = [];
   for (const part of parts) {
     const file = find(part);

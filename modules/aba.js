@@ -19,6 +19,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { consumeBoardMeta, observeRecordedTrial, sessionMeta, previewCelebration, cleanTargetId } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
+import { setNomsProfil } from './morceaux-darija.js'; // Lot AF : un prénom écrit en arabe est dit à part
 
 export const INTERVENANTS = [
   { id: 'psy', get label() { return profile.psy ? `👩‍⚕️ ${profile.psy} (Psychologue)` : '👩‍⚕️ Psychologue / Thérapeute'; } },
@@ -52,6 +53,7 @@ export const profile = { name: PROFIL.name, age: PROFIL.age, father: PROFIL.fath
 export const childName = () => (profile.name || pickContent(NEUTRAL.name, 'طفلي')).toUpperCase();
 // v10.24 : sans prénom renseigné par le parent, l'écran enfant doit rester dans sa langue —
 // « Mon enfant » en français sinon se lisait sur chaque titre en darija comme en arabe.
+setNomsProfil(() => [profile.name, profile.sister, profile.psy, profile.father].filter(Boolean).flatMap((x) => String(x).split(/\s+/)));
 export const firstName = (lang = 'fr') => profile.name || (lang === 'fr' ? NEUTRAL.name : tx('childPlaceholder', lang));
 // Lot AE : le prénom dans une phrase. Sans prénom : « avec mon enfant », « de mon enfant » (avant : « d'Mon enfant »).
 export const midName = (lang = 'fr') => (profile.name || lang !== 'fr' ? firstName(lang) : 'mon enfant');
