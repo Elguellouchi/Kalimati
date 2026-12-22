@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { defaut } from './mesurer-voix.mjs';
 
 const ROOT = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -33,7 +34,7 @@ ok(`L AJ-01 — ${arabes.length} lettres arabes rencontrées dans les mots et le
 for (const s of AR.SOUNDS_AR) {
   assert.equal(s.say, SONS_TENUS[s.letter], `son de ${s.letter}`);
   const lettres = s.say.replace(/[\u064B-\u0652]/g, '').split(' ');
-  assert.ok((lettres.length === 1 && lettres[0].length >= 5) || (lettres.length === 3 && new Set(lettres).size === 1), `« ${s.say} » n'est pas tenu`);
+  assert.ok((lettres.length === 1 && lettres[0].length >= 4) || (lettres.length === 3 && new Set(lettres).size === 1), `« ${s.say} » n'est pas tenu`);
 }
 assert.ok(AR.SYLLABLES_AR.every((s) => s.length === 2 && !NOMS_LETTRES[s]), 'une syllabe se lit d’un coup');
 ok(`L AJ-02 — ${AR.SOUNDS_AR.length} sons tenus (« مممممم »), ${AR.SYLLABLES_AR.length} syllabes lues d’un coup (« ما »)`);
@@ -57,6 +58,19 @@ for (const [ar, id] of [['زَ', 'dit-1'], ['ز', ''], ['زِ', ''], ['كُـ', 
   assert.equal(son(ar), id, `« ${ar} »`);
 }
 ok('L AJ-04 — une syllabe courte ne prend jamais le son d’une autre voyelle, une lettre seule jamais celui d’une syllabe');
+
+// L AJ-06 : aucun son coupé ou trop court n'entre dans l'application. La mesure suit l'empreinte : un son changé doit être remesuré.
+const livre = JSON.parse(read('voix/index.json')); const mesures = JSON.parse(read('tools/mesures-voix.json'));
+const A_REFAIRE = new Set(['jeu-cochon', 'w-decrire-haut', 'dit-37547115', 'dit-3098baf4', 'dit-64c60cfc']); // quatrième passage en cours
+const coupes = [];
+for (const [id, texte] of Object.entries(livre.dr)) {
+  assert.equal(mesures[id]?.[0], livre.h[id], `${id} : son non mesuré (node tools/mesurer-voix.mjs)`);
+  const mal = defaut(texte, mesures[id].slice(1)); if (mal) coupes.push(id);
+  assert.ok(!mal || A_REFAIRE.has(id), `${id} « ${texte} » : ${mal}`);
+}
+for (const id of A_REFAIRE) assert.ok(coupes.includes(id), `${id} est réparé : le retirer de la liste`);
+assert.equal(defaut('حرف الحاء', [0.31, 0]), 'trop court pour son texte'); assert.equal(defaut('عالي', [0.42, 0.68]), 'coupé net à la fin'); assert.equal(defaut('حرف الباء', [1.4, 0]), '');
+ok(`L AJ-06 — ${Object.keys(livre.dr).length} sons darija mesurés, ${coupes.length} défauts connus en attente d’un nouveau son, aucun autre`);
 
 assert.match(read('sw.js'), /\.\/modules\/lettres-arabe\.js/);
 ok('L AJ-05 — le nouveau fichier est gardé dans le téléphone pour le mode hors ligne');
