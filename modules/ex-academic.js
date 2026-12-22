@@ -9,6 +9,7 @@
 // Sections Q, R, T : lettres, sons, syllabes aimantées, dénombrement, chiffres, prénom et épellation.
 import { h, btn, sleep, wordDir } from './util.js';
 import { speak } from '../speech.js';
+import { nomLettre } from './lettres-arabe.js'; // Lot AJ
 import { ratingPanel, childName } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
@@ -68,12 +69,13 @@ const q1receptive = () => trialLoop((next) => {
   const letter = rPick(rand, LETTERS);
   const after = h('div', { class: 'row center' });
   const ask = L('exShowLetter', { letter: applyCase(letter, casing.model) });
-  setTimeout(() => speak(ask, { lang: getActiveLang() }), 300);
+  const dire = () => speak(L('exShowLetter', { letter: nomLettre(applyCase(letter, casing.model)) }), { lang: getActiveLang() }); // Lot AJ : « وري لي حرف اللام »
+  setTimeout(dire, 300);
   const pool = [...new Set([...LETTERS, ...confusableLetters(letter)])];
   const choices = letterChoices(letter, {
     pool, family: letterFamilyFor(letter), stage, count: Math.min(8, p.choices + 1), rand, caseMode: casing.answer,
   });
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask, { lang: getActiveLang() }), 'ghost tiny')),
+  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask, btn('🔊', dire, 'ghost tiny')),
     h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', targetId: letter, choices, cols: 4, onAnswer: (first, choice, outcome) => {
       rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: 'receptif', level: p.level, stage } });
       after.replaceChildren(nextBtn(next));
@@ -445,8 +447,8 @@ function t2() {
         slots[filled].classList.add('on');
         tile.style.visibility = 'hidden';
         filled += 1;
-        speak(letter);
-        if (filled === word.length) setTimeout(() => speak(word.toLowerCase()), 600);
+        const nom = speak(nomLettre(letter)); // Lot AJ : le nom en entier, puis le mot
+        if (filled === word.length) nom.then(() => speak(word.toLowerCase()));
       };
       return tile;
     });
@@ -500,7 +502,7 @@ function t3() {
         if (i !== index) return;
         index += 1;
         el.classList.add('lit');
-        await speak(letter);
+        await speak(nomLettre(letter));
         if (index === word.length) { await sleep(300); speak(word.toLowerCase()); }
       },
     }, letter)));

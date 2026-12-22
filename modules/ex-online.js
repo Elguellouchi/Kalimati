@@ -11,6 +11,7 @@
 // Hors ligne, spaces.js garde les exercices d'origine (aucune erreur réseau ne coupe un exercice).
 import { h, btn, wordDir } from './util.js';
 import { speak, sayWordIn } from '../speech.js';
+import { nomLettre } from './lettres-arabe.js'; // Lot AJ
 import { ratingPanel, childName } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
@@ -521,12 +522,13 @@ function q1() {
     if (!others.length && basePool.length > 1) others.push(...rSample(rand, basePool.filter((l) => l !== letter), 1));
     // La consigne suit la casse du modèle affiché (L Q-18).
     const ask = askTx('Q.1', concept ? `Par quelle lettre commence « ${arabicText(concept.fr)} » ?` : `Montre le ${applyCase(letter, casing.model)}`, p);
-    setTimeout(() => speak(ask), 300);
+    const askSay = concept ? ask : askTx('Q.1', `Montre le ${nomLettre(applyCase(letter, casing.model))}`, p); // Lot AJ : « وري حرف الميم »
+    setTimeout(() => speak(askSay), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
+      h('p', { class: 'ask' }, ask, btn('🔊', () => speak(askSay), 'ghost tiny')),
       concept ? h('div', { class: 'big-card' }, conceptVisual(concept, { style: 'best' })) : null,
-      h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', targetId: letter, targetWord: applyCase(letter, casing.answer), choices: [letter, ...others].map((l) => ({ emoji: applyCase(l, casing.answer), correct: l === letter, targetId: l })), cols: Math.min(4, others.length + 1), praise: praiseTx('Q.1', 'Bravo !', p), onAnswer: (first, choice, outcome) => {
+      h('div', { class: 'letters' }, choiceBoard({ gameId: 'Q.1', targetId: letter, targetWord: nomLettre(applyCase(letter, casing.answer)), choices: [letter, ...others].map((l) => ({ emoji: applyCase(l, casing.answer), word: applyCase(l, casing.answer), correct: l === letter, targetId: l })), cols: Math.min(4, others.length + 1), praise: praiseTx('Q.1', 'Bravo !', p), onAnswer: (first, choice, outcome) => {
         rateFromOutcome('Q.1', outcome, { item: letter, meta: { mode: concept ? 'initiale' : 'receptif', level: p.level, stage: stageN, modelCase: casing.model, answerCase: casing.answer } });
         after.replaceChildren(nextBtn(next));
       } })),
@@ -682,8 +684,8 @@ function t2(ctx) {
         slots[filled].textContent = letter; slots[filled].classList.add('on');
         tile.style.visibility = 'hidden';
         filled += 1;
-        speak(letter);
-        if (filled === word.length) setTimeout(() => speak(concept.fr), 600);
+        const nom = speak(nomLettre(letter)); // Lot AJ : le nom en entier, puis le mot
+        if (filled === word.length) nom.then(() => speak(concept.fr));
       };
       return tile;
     });
@@ -730,7 +732,7 @@ function t3(ctx) {
       if (i !== index) return;
       index += 1;
       card.classList.add('lit');
-      await speak(letter);
+      await speak(nomLettre(letter));
       if (index === word.length) speak(concept.fr);
     } }, letter)));
     const visual = h('div', { class: 'big-card' }, concept.id ? conceptVisual(concept, { style: 'best' }) : h('span', { class: 'emoji' }, concept.emoji));

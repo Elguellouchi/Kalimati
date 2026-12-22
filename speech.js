@@ -292,9 +292,19 @@ const voiceFile = (lang, id) => {
   const mark = lang === 'dr' ? defaultVoices.h?.[id] : '';
   return `./voix/${lang}/${encodeURIComponent(id)}.mp3${mark ? `?h=${mark}` : ''}`;
 };
+// Lot AJ : « كُـ », « كِـ » et « ك » ne sont pas le même son. Écrit pareil = ce son-là. Sinon, une syllabe courte
+// ne prend jamais le son d'une autre voyelle, ni une lettre seule celui d'une syllabe (« ز » / « زَ »).
+let darijaExact = new Map();
+const VOYELLES = /[\u064B-\u0652]/;
+const exactText = (text) => String(text || '').replace(/[\u0640.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
 const darijaFile = (text) => {
+  const exact = darijaExact.get(exactText(text));
+  if (exact) return voiceFile('dr', exact);
   const id = darijaByText.get(bareText(text)) || darijaByText.get(looseText(text));
-  return id ? voiceFile('dr', id) : null;
+  if (!id) return null;
+  const court = bareText(text).length;
+  if (court <= 2 && VOYELLES.test(defaultVoices.dr[id]) && (court === 1 || VOYELLES.test(text))) return null;
+  return voiceFile('dr', id);
 };
 let voicesLoading = null;
 let voicesLoaded = false;
@@ -306,7 +316,9 @@ export function loadDefaultVoices() {
       if (!response.ok) return;
       defaultVoices = { fr: {}, dr: {}, ...(await response.json()) };
       const list = Object.entries(defaultVoices.dr);
-      darijaByText = new Map([...list.map(([id, text]) => [looseText(text), id]), ...list.map(([id, text]) => [bareText(text), id])]);
+      darijaExact = new Map(list.map(([id, text]) => [exactText(text), id]));
+      const parVoyelles = [...list.filter(([, text]) => VOYELLES.test(text)), ...list.filter(([, text]) => !VOYELLES.test(text))]; // le mot sans voyelle écrite gagne
+      darijaByText = new Map([...parVoyelles.map(([id, text]) => [looseText(text), id]), ...parVoyelles.map(([id, text]) => [bareText(text), id])]);
       voicesLoaded = true;
     } catch { /* pas de voix par défaut : on garde la voix du téléphone, et on réessaiera au prochain mot */ }
   })().finally(() => { voicesLoading = null; });

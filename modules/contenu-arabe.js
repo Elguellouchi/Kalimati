@@ -8,6 +8,7 @@
 // en arabe classique simple (celui de l'école), avec les voyelles écrites quand l'enfant lit une syllabe.
 import { getActiveLang } from './section-i18n.js';
 import { arabicText, wantsArabic } from './ecran-arabe.js';
+import { SONS_TENUS } from './lettres-arabe.js'; // Lot AJ
 
 export const inArabic = () => wantsArabic(getActiveLang());
 export const pickContent = (french, arabic) => (inArabic() ? arabic : french);
@@ -17,11 +18,11 @@ export const LETTERS_AR = ['ا', 'ب', 'م', 'ر', 'س', 'ل', 'د', 'ن', 'ك',
 // Ordre d'apprentissage : lettres très différentes d'abord, lettres qui se ressemblent ensuite.
 export const ALPHABET_AR = [...'ابمرسلدنكوتفيحجشعقصهخطزذثضظغ'];
 export const SOUNDS_AR = [
-  { id: 'a', letter: 'ا', say: 'آ' }, { id: 'm', letter: 'م', say: 'مَ' }, { id: 's', letter: 'س', say: 'سَ' },
-  { id: 'i', letter: 'ي', say: 'إي' }, { id: 'r', letter: 'ر', say: 'رَ' }, { id: 'b', letter: 'ب', say: 'بَ' },
-  { id: 't', letter: 'ت', say: 'تَ' }, { id: 'd', letter: 'د', say: 'دَ' }, { id: 'n', letter: 'ن', say: 'نَ' },
-  { id: 'l', letter: 'ل', say: 'لَ' }, { id: 'f', letter: 'ف', say: 'فَ' }, { id: 'k', letter: 'ك', say: 'كَ' },
-];
+  // Lot AJ : le son tenu (« مممممم »), plus la syllabe (« مَ »).
+  { id: 'a', letter: 'ا' }, { id: 'm', letter: 'م' }, { id: 's', letter: 'س' }, { id: 'i', letter: 'ي' },
+  { id: 'r', letter: 'ر' }, { id: 'b', letter: 'ب' }, { id: 't', letter: 'ت' }, { id: 'd', letter: 'د' },
+  { id: 'n', letter: 'ن' }, { id: 'l', letter: 'ل' }, { id: 'f', letter: 'ف' }, { id: 'k', letter: 'ك' },
+].map((s) => ({ ...s, say: SONS_TENUS[s.letter] }));
 // Q.3 : consonne + voyelle longue → با، بو، بي.
 export const CONSONANTS_AR = ['م', 'ب', 'س', 'ل', 'ن'];
 export const VOWELS_AR = ['ا', 'و', 'ي'];
@@ -69,7 +70,7 @@ export const RHYMES_AR = [
 // Parcours du souffle aux mots (ortho-path.js) : [texte montré, texte dit, image].
 export const PATH_TARGETS_AR = {
   souffle: [['انفخ!', 'انفخ', '🌬️'], ['شمعة', 'انفخ الشمعة', '🕯️'], ['ريشة', 'انفخ الريشة', '🪶']],
-  voix: [['آآآآ', 'آآآ', '😮'], ['ممممم', 'مممم', '😌'], ['ووووو', 'أووو', '😯']],
+  voix: [['آآآآ', SONS_TENUS.ا, '😮'], ['ممممم', SONS_TENUS.م, '😌'], ['ووووو', SONS_TENUS.و, '😯']],
   voyelles: [['آ', 'آ', '😮'], ['إي', 'إي', '😁'], ['أو', 'أو', '😗']],
   syllabes: [['با', 'با', '👄'], ['ما', 'ما', '👄'], ['تا', 'تا', '👅'], ['دا', 'دا', '👅'], ['مو', 'مو', '👄'], ['بي', 'بي', '👄']],
   mots: [['ماما', 'ماما', '👩'], ['بابا', 'بابا', '👨'], ['ماء', 'ماء', '💧'], ['خبز', 'خبز', '🍞'], ['كرة', 'كرة', '⚽'], ['باب', 'باب', '🚪']],

@@ -7,6 +7,6 @@
 // Tests : tools/test-version.mjs.
 // Source unique de la version : écran « Progrès », journal d'erreurs et cache hors-ligne.
 // sw.js ne peut pas importer de module : son CACHE est vérifié par tools/test-version.mjs.
-export const APP_VERSION = 'v11.04';
-export const CACHE_VERSION = 'kalimati-v11-04';
-export const TRIAL_CACHE_VERSION = 'kalimati-essai-v11-04';
+export const APP_VERSION = 'v11.05';
+export const CACHE_VERSION = 'kalimati-v11-05';
+export const TRIAL_CACHE_VERSION = 'kalimati-essai-v11-05';
