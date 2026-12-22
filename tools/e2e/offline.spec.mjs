@@ -27,3 +27,26 @@ test('e — réseau coupé : l’application s’ouvre encore', async ({ page, c
 
   await context.setOffline(false);
 });
+
+// Lot AJ : les images d'étapes choisies par Aziz s'affichent, avec et sans réseau.
+test('les images d’étapes (robinet fermé, mains sous l’eau) s’affichent aussi réseau coupé', async ({ page, context }) => {
+  await openTalkGrid(page);
+  await waitCachedApp(page);
+  const images = () => page.evaluate(async () => {
+    const { sequenceBoard } = await import('/modules/widgets.js');
+    const pas = [['🛑', 'Fermer le robinet'], ['🛑', 'Fermer le robinet sans gaspiller l’eau'], ['🙌', 'Se laver les mains'], ['🪥', 'Mettre un petit pois de dentifrice']];
+    const board = sequenceBoard(pas); board.element.style.cssText = 'position:fixed;inset:0;z-index:900;background:#fff;overflow:auto';
+    document.body.append(board.element);
+    await new Promise((r) => { setTimeout(r, 1500); });
+    const vues = [...board.element.querySelectorAll('.step img')].map((i) => `${i.src.split('/').pop()} ${i.naturalWidth > 0 ? 'vue' : 'absente'}`);
+    board.element.remove();
+    return vues;
+  });
+  const attendu = ['tap_closed.svg vue', 'tap_closed.svg vue', 'wash_hands___to.svg vue', 'toothpaste.svg vue'];
+  expect(await images()).toEqual(attendu);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 20_000 });
+  expect(await images()).toEqual(attendu);
+  await context.setOffline(false);
+});
