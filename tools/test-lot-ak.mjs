@@ -85,3 +85,18 @@ const urgence = [...clinique.match(/const URGENT_CARDS = \[([\s\S]*?)\n\];/)[1].
 assert.equal(urgence.length, 24);
 for (const [fr, ar] of urgence) assert.ok(textes.has(ar), `urgence « ${fr} » : ${ar} sans enregistrement`);
 ok(`L AK-08 — ${urgence.length} cartes d'urgence, toutes avec leur enregistrement`);
+
+// L AK-09 : à tous les niveaux, une consigne ou un bravo dit à voix haute a son enregistrement (les formulations longues n'arrivent qu'à partir du niveau 501).
+const { exInstruction, exPraise } = await import('../modules/ex-i18n.js');
+const { morceauxDarija } = await import('../modules/morceaux-darija.js');
+const nu = (t) => String(t).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
+const nus = new Set([...textes].map(nu));
+const muet = (t) => morceauxDarija(t, (x) => (nus.has(nu(x)) ? 'son' : null), []).some((x) => !x.file);
+let dites = 0;
+for (const [dire, cles] of [[exInstruction, ['Trouve le même :', 'Qu’est-ce qui va avec ?', 'Qu’est-ce qui vient après ?', 'Qu’est-ce qui manque ?', 'Regarde, puis fais pareil']], [exPraise, ['Bravo !', 'Bravo', 'Bravo, tout est rangé !']]]) {
+  for (const cle of cles) for (let stage = 1; stage <= 6; stage += 1) for (let turn = 0; turn < 3; turn += 1) {
+    const dit = dire(cle, 'dr', { stage, turn });
+    assert.ok(/[\u0621-\u064A]/.test(dit) && !muet(dit), `« ${cle} », étape ${stage}, tour ${turn} : ${dit} sans enregistrement`); dites += 1;
+  }
+}
+ok(`L AK-09 — ${dites} consignes et bravos vérifiés, à toutes les étapes`);

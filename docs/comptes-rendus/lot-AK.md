@@ -21,3 +21,4 @@
 
 ## Défauts connus
 - Sans enregistrement : حزينة et لدار (aucun essai reçu), فدان (mot à valider par Aziz). La voix du téléphone les dit.
+- 8 formulations de consignes et de bravos n'ont pas d'enregistrement : en darija, l'application en dit une autre à leur place (`SANS_SON` dans ex-i18n.js).

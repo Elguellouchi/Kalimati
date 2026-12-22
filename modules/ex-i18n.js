@@ -417,6 +417,9 @@ const VARIANT_ALIASES = {
   instruction: { 'Trouve le même :': 'Trouve le même' },
 };
 
+// Lot AK : formulations dites à voix haute qui attendent leur enregistrement. L'enlever d'ici quand le son arrive (test L AK-09).
+const SANS_SON = new Set(['شنو التصويرة لي كتمشي مع هادي؟', 'شوف النموذج ودير بحالو.', 'عمل زوين',
+  'برافو، مرتب!', 'برافو، كلشي ترتب!', 'برافو، كلشي مرتب مزيان!', 'برافو، كل شي ف بلاصتو!', 'برافو، ترتب كلشي!']);
 function variantTx(kind, table, fr, langue, stage, turn) {
   const lang = langueEcran(langue);
   const key = String(fr === undefined || fr === null ? '' : fr);
@@ -436,6 +439,10 @@ function variantTx(kind, table, fr, langue, stage, turn) {
     const list = Array.isArray(entry.long) && entry.long.length ? entry.long : [entry.normal];
     const t = Math.abs(Math.round(Number(turn) || 0));
     chosen = list[t % list.length];
+  }
+  // Lot AK : en darija, une formulation sans enregistrement laisse la place à une autre, déjà dite par la vraie voix.
+  if (lang === 'dr' && SANS_SON.has(chosen.dra)) {
+    chosen = [entry.normal, ...(entry.long || []), entry.short].find((v) => !SANS_SON.has(v.dra)) || PRAISE_VARIANTS['Bravo !'].normal;
   }
   // En français aussi, la variante courte / normale / longue doit s'appliquer.
   const out = !lang || lang === 'fr' ? chosen.fr : pickLang(chosen, lang);
