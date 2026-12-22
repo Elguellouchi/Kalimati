@@ -57,7 +57,7 @@ export const BRIEF_TEXT = {
   printUnavailable: t('L’impression n’est pas disponible ici. Utilisez la fiche de suivi.', 'T-tab3a ma moutawafrach hna. Khdem b bita9at t-tatabbo3.', 'الطبع ما متوفرش هنا. خدم ببطاقة التتبع.', 'الطباعة غير متاحة هنا. استخدم بطاقة المتابعة.'),
   showName: t('Afficher le prénom sur la feuille', 'Bayyen s-smiya f l-war9a', 'بين السمية فالورقة', 'إظهار الاسم على الورقة'),
   firstLine: t('Résumé pour le rendez-vous · {who} · {day}', 'Melkhas l-maw3id · {who} · {day}', 'ملخص للموعد · {who} · {day}', 'ملخص للموعد · {who} · {day}'),
-  codeLabel: t('Code {code}', 'L-kod {code}', 'الكود {code}', 'الرمز {code}'),
+  codeLabel: t('Code {code}', 'L-kod {code}', 'الرمز {code}', 'الرمز {code}'),
   printFooter: t('Résumé sur une page A4. Noir et blanc lisible.', 'Melkhas f saf7a A4. Abyad w k7el wadeh.', 'ملخص ف صفحة A4. أبيض وأسود واضح.', 'ملخص في صفحة A4. أبيض وأسود واضح.'),
   close: t('Fermer', 'Sed', 'سد', 'إغلاق'),
   regularityLine: t('Régularité : {n} jours sur 7 cette semaine', 'L-intidam: {n} ayyam 3la 7 had l-osbou3', 'الانتظام: {n} أيام على 7 هاد الأسبوع', 'الانتظام: {n} أيام من 7 هذا الأسبوع'),

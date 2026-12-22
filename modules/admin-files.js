@@ -241,7 +241,7 @@ export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
           class: `lang-choice${draft.lang === l.code ? ' active' : ''}`,
           onclick: () => {
             draft.lang = l.code;
-            speak(l.code === 'dr' || l.code === 'ar' ? `سلام ${draft.name}` : `Bonjour ${draft.name}`, { lang: l.code === 'dr' || l.code === 'ar' ? 'ar' : 'fr' });
+            speak(l.code === 'dr' || l.code === 'ar' ? `سلام ${draft.name}` : `Bonjour ${draft.name}`, { lang: l.code === 'dr' || l.code === 'ar' ? 'ar' : 'fr', enFrancais: l.code === 'fr' });
             renderStep();
           },
         }, h('span', { class: 'emoji' }, l.flag), h('span', {}, l.name)))),

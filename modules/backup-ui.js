@@ -24,6 +24,7 @@ import { fallbackBannerElement } from './db-fallback.js';
 import { setActiveLang } from './section-i18n.js';
 import { syncArabicScreen } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { twinOf } from './twin-language.js';
 import { TIMER_SETTING_KEY, setTimerShowNumbers } from './timer.js';
 import { h, svgNode } from './util.js';
 import { uiIcon } from './ui-icons.js';
@@ -162,7 +163,10 @@ export function createBackupUi(app) {
   }
 
   async function setLang(code) {
+    const avant = state.lang;
     state.lang = langInfo(code).code;
+    // Lot AG : la bande suit la langue choisie. Seul le binôme de langues garde chaque mot dans la sienne.
+    if (twinOf(state.twin, avant) !== state.lang) for (const item of [...(state.strip || []), ...(state.model || [])]) if (item.lang === avant) item.lang = state.lang;
     setActiveLang(state.lang);
     applyLangDir();
     // v10.7 : voix amazighes de la variété choisie, gardées en mémoire (le son part tout de suite au toucher).
@@ -179,7 +183,7 @@ export function createBackupUi(app) {
     const dialog = h('dialog', { class: 'lang-dialog', 'aria-label': 'Choisir la langue' });
     const close = () => { if (dialog.open) dialog.close(); dialog.remove(); try { opener?.focus?.(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/backup-ui.js', sev: 'warn' }); } };
     // v10.7 : bouton 🔊 pour les parents qui ne lisent pas : il dit l'aide, et le nom de chaque langue.
-    const sayHello = (code, prefix = '') => { const said = spokenUi('hello', code); return speak(`${prefix}${said.text}`, { lang: said.lang }); };
+    const sayHello = (code, prefix = '') => { const said = spokenUi('hello', code); return speak(`${prefix}${said.text}`, { lang: said.lang, enFrancais: said.lang === 'fr' }); };
     const helpBtn = h('button', {
       type: 'button', class: 'audio-help-btn', 'aria-label': 'Écouter l’aide pour choisir la langue',
       onclick: () => { unlockAudio(); speak('Touchez votre langue. Le petit haut-parleur dit le nom de chaque langue.'); },

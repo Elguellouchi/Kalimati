@@ -7,7 +7,7 @@
 // Lot S : dépend aussi de hasTxTranslation et error-log.js.
 // API exportée : exTx.
 // Lot S : exporte aussi exInstruction, exPraise, missingExTranslations, clearMissingExTranslations.
-import { tx, hasTxTranslation } from './section-i18n.js';
+import { tx, hasTxTranslation, langueEcran } from './section-i18n.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { displayWord } from './word-lang.js';
@@ -153,7 +153,8 @@ function noFrench(text, lang, raw, entry = null) {
 
 const serre = (text) => text.replace(/«\s+/g, '«').replace(/\s+»/g, '»'); // guillemets arabes collés au mot
 
-export function exTx(fr, lang, vars) {
+export function exTx(fr, langue, vars) {
+  const lang = langueEcran(langue); // Lot AG : une langue oubliée ne donne plus du français en darija ou en arabe
   const raw = fr === undefined || fr === null ? fr : String(fr);
   if (!raw || lang === 'fr' || !lang) return withVars(raw, lang || 'fr', vars);
   const key = withVars(raw, lang, vars);
@@ -306,7 +307,7 @@ const INSTRUCTION_VARIANTS = {
     normal: { fr: 'Regarde, puis fais pareil', dr: 'Chouf, w dir kif kif', dra: 'شوف، ودير كيف كيف', ar: 'انظر ثم افعل مثله' },
     long: [
       { fr: 'Regarde bien, puis reproduis la même chose.', dr: 'Chouf mzyan, w men ba3d dir nafs chi.', dra: 'شوف مزيان، ومن بعد دير نفس الشي.', ar: 'انظر جيداً ثم أعد الشيء نفسه.' },
-      { fr: 'Observe le modèle et imite-le.', dr: 'Chouf lmodel w dir b7alo.', dra: 'شوف الموديل ودير بحالو.', ar: 'راقب النموذج وقلده.' },
+      { fr: 'Observe le modèle et imite-le.', dr: 'Chouf lmodel w dir b7alo.', dra: 'شوف النموذج ودير بحالو.', ar: 'راقب النموذج وقلده.' },
       { fr: 'À ton tour de faire comme moi.', dr: 'Daba nta dir b7al meni.', dra: 'دابا نتا دير بحال مني.', ar: 'الآن دورك لتفعل مثلي.' },
     ],
   },
@@ -412,7 +413,8 @@ const VARIANT_ALIASES = {
   instruction: { 'Trouve le même :': 'Trouve le même' },
 };
 
-function variantTx(kind, table, fr, lang, stage, turn) {
+function variantTx(kind, table, fr, langue, stage, turn) {
+  const lang = langueEcran(langue);
   const key = String(fr === undefined || fr === null ? '' : fr);
   if (!key) return key;
   const alias = VARIANT_ALIASES[kind] && VARIANT_ALIASES[kind][key];
@@ -447,3 +449,5 @@ export function exInstruction(fr, lang, { stage = 1, turn = 0 } = {}) {
 export function exPraise(fr, lang, { stage = 1, turn = 0 } = {}) {
   return variantTx('bravo', PRAISE_VARIANTS, fr, lang, stage, turn);
 }
+
+export const EX_TABLES = { DICT, INSTRUCTION_VARIANTS, PRAISE_VARIANTS }; // Lot AG : lu par filet-arabe.js

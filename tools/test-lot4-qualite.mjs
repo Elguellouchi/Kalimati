@@ -65,7 +65,7 @@ ok(`amazigh : ${AMAZIGH_TO_REVIEW.ui.length} menus, ${AMAZIGH_TO_REVIEW.cards.le
 const FR_ONLY = [
   ['speech.js', /speak\(natural, \{ lang: 'fr' \}\)/, 'phrase française accordée'],
   ['speech.js', /speak\(sentenceFr, \{ lang: 'fr' \}\)/, 'phrase française accordée'],
-  ['modules/trace-sound.js', /speak\(said, \{ lang: 'fr', rate: 0\.75 \}\)/, 'son de lettre française'],
+  ['modules/trace-sound.js', /speak\(said, \{ lang: 'fr', rate: 0\.75, enFrancais: true \}\)/, 'son de lettre française'],
 ];
 const files = ['app.js', 'speech.js', ...fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js') && f !== 'locales-data.js').map((f) => `modules/${f}`)];
 let forced = 0;

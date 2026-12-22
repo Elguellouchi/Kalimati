@@ -21,6 +21,7 @@ import { CLINIC_NL } from './i18n-nl.js';
 import { CLINIC_TR } from './i18n-tr.js';
 import { CLINIC_ZH } from './i18n-zh.js';
 import { getDarijaScript } from './languages.js';
+import { langueEcran } from './section-i18n.js';
 
 // v10.24 : l'atelier se lit dans l'écriture choisie au réglage parent, et l'arabe ne tombe plus en français.
 const TABLES = { dr: () => (getDarijaScript() === 'latin' ? CLINIC_DR : CLINIC_DRA), ar: () => CLINIC_AR,
@@ -165,7 +166,8 @@ const KID_LABELS = {
   dr: { jeux: 'الألعاب', ateliers: 'ورشات' },
 };
 
-export function clinicT(key, lang = 'fr', vars) {
+export function clinicT(key, langue = 'fr', vars) {
+  const lang = langueEcran(langue); // Lot AG : jamais de français par défaut en darija ou en arabe
   const table = TABLES[lang] ? TABLES[lang]() : CLINIC_FR;
   const raw = table[key] ?? CLINIC_FR[key] ?? key;
   const values = key === 'clinicMoreInGames'
@@ -173,3 +175,7 @@ export function clinicT(key, lang = 'fr', vars) {
     : vars;
   return values ? raw.replace(/\{(\w+)\}/g, (m, name) => (values[name] === undefined ? m : String(values[name]))) : raw;
 }
+
+// Lot AG : filet de sécurité de texte-arabe.js (voir section-i18n.js).
+export const phrasesTraduites = () => Object.entries(CLINIC_FR).filter(([key]) => CLINIC_DRA[key] || CLINIC_AR[key])
+  .map(([key, fr]) => [fr, CLINIC_DRA[key] || CLINIC_AR[key], CLINIC_AR[key] || CLINIC_DRA[key]]);

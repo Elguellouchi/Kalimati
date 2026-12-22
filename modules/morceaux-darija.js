@@ -4,7 +4,7 @@
 // au plus huit sons qui couvrent tous les mots (« وري لي » + « تفاحة »). Jamais un mot oublié.
 // Un prénom ne peut pas être enregistré : il est dit par le téléphone, le reste de la phrase par la vraie voix.
 // Dépendances : word-lang.js (nombres en darija).
-// API exportée : morceauxDarija, setNomsProfil.
+// API exportée : morceauxDarija, setNomsProfil, nomsDuProfil.
 // État partagé : la fonction qui donne les prénoms du profil (posée par aba.js).
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-af.mjs.
@@ -31,6 +31,7 @@ function couvrir(words, find, left) {
 
 let nomsProfil = () => [];
 export function setNomsProfil(read) { nomsProfil = read; }
+export const nomsDuProfil = () => nomsProfil();
 
 // Isole les prénoms de l'enfant et de ses proches.
 function sansNoms(part, noms) {

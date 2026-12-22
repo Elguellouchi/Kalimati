@@ -3,6 +3,8 @@
 // API exportée : LOT_L_LANGS, LOT_L_TEXT, lotLText.
 export const LOT_L_LANGS = ['fr', 'dr', 'ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
 
+import { langueEcran } from './section-i18n.js';
+
 export const LOT_L_TEXT = {
   fr: {
     calm: 'Calme', pause: 'Pause', help: 'Aide', pain: 'J’ai mal', drink: 'Boire',
@@ -138,7 +140,12 @@ export const LOT_L_TEXT = {
   },
 };
 
-export function lotLText(key, lang = 'fr') {
+export function lotLText(key, langue = 'fr') {
+  const lang = langueEcran(langue);
   const table = LOT_L_TEXT[lang] || LOT_L_TEXT.fr;
   return table[key] ?? LOT_L_TEXT.fr[key] ?? '';
 }
+
+// Lot AG : filet de sécurité de texte-arabe.js (voir section-i18n.js).
+export const phrasesTraduites = () => Object.entries(LOT_L_TEXT.fr).filter(([key]) => LOT_L_TEXT.dr[key] && LOT_L_TEXT.ar[key])
+  .map(([key, fr]) => [fr, LOT_L_TEXT.dr[key], LOT_L_TEXT.ar[key]]);

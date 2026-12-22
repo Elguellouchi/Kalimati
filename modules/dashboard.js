@@ -265,7 +265,7 @@ function goalFilters(results, lang) {
 function voiceSettingsBox() {  const frVoices = availableVoices('fr');
   const arVoices = availableVoices('ar');
   const makeSelect = (lang, list) => {
-    const sel = h('select', { onchange: (e) => { setPreferredVoice(lang, e.target.value); speak(lang === 'ar' ? 'سلام' : `Bonjour ${firstName()}`, { lang }); } },
+    const sel = h('select', { onchange: (e) => { setPreferredVoice(lang, e.target.value); speak(lang === 'ar' ? 'سلام' : `Bonjour ${firstName()}`, { lang, enFrancais: lang === 'fr' }); } },
       h('option', { value: '' }, '🌟 Automatique (meilleure voix naturelle)'),
       ...list.map((v) => h('option', { value: v.name }, `${v.name} (${v.lang})`)));
     return sel;

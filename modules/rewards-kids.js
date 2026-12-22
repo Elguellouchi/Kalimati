@@ -14,7 +14,7 @@ import './storage.js';
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
 import { playClap } from '../media.js';
-import { tx, themeText } from './section-i18n.js';
+import { tx, themeText, getActiveLang } from './section-i18n.js';
 import { perChildKey } from './child-profiles.js';
 import { WARDROBE, ITEM_BY_ID, SLOTS, cleanWardrobe, coinsLeft, buyItem, toggleWear } from './wardrobe-data.js';
 import { isStudyMode } from './study-mode.js';
@@ -101,9 +101,9 @@ export function addStar() {
 // Barre des 5 étoiles (en haut des jeux).
 // Lot I (I5, maquettes E05 et E08) : cinq pastilles rondes et un mot doux, sans cadre lourd.
 const STAR_NOTE = { fr: 'bien joué !', en: 'well done!', dr: 'مبروك!', ar: 'أحسنت!' };
-let rewardsLang = 'fr';
-export function starBar(lang = 'fr') {
-  rewardsLang = lang;
+// Lot AG : la langue est lue au moment d'afficher. Avant, elle venait de la barre d'étoiles d'un jeu : une étoile gagnée
+// ailleurs (routine, atelier) ouvrait les autocollants en français.
+export function starBar(lang = getActiveLang()) {
   const slots = Array.from({ length: GOAL }, () => h('span', { class: 'kid-star', 'aria-hidden': 'true' }, '★'));
   const count = h('span', { class: 'sr-only' });
   const note = h('span', { class: 'star-note' });
@@ -146,7 +146,7 @@ function overlay(content, onClose) {
 export function openStickerPicker() {
   if (picking || document.querySelector('.kid-overlay')) return;
   picking = true;
-  const lang = rewardsLang;
+  const lang = getActiveLang();
   const friend = FRIENDS[load().stickers.length % FRIENDS.length];
   try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_son', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
   speak('Bravo !', { bravo: false }).then(() => speak(tx('pickSay', lang)));
@@ -179,7 +179,7 @@ export function openStickerPicker() {
 
 // Le jardin : tous les autocollants gagnés, avec les trois amis.
 export function openGarden() {
-  const lang = rewardsLang;
+  const lang = getActiveLang();
   const { stickers, total } = load();
   overlay((close) => [
     h('div', { class: 'garden-head' }, h('h2', {}, `🌷 ${tx('gardenTitle', lang)}`), btn(tx('close', lang), close, 'ghost')),
@@ -220,7 +220,7 @@ function wardrobeItemButton(item, { coins, wardrobe, total, redraw }) {
 }
 
 export function openWardrobe() {
-  const lang = rewardsLang;
+  const lang = getActiveLang();
   overlay((close) => {
     const body = h('div', { class: 'wardrobe' });
     const draw = (said = '') => {

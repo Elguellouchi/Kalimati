@@ -49,5 +49,5 @@ export function humStop() {
 }
 export function sayLetter(letter) {
   const said = letterSound(letter);
-  if (said && !isCalmModeAudio()) speak(said, { lang: 'fr', rate: 0.75 });
+  if (said && !isCalmModeAudio()) speak(said, { lang: 'fr', rate: 0.75, enFrancais: true });
 }

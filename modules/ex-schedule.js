@@ -12,7 +12,7 @@
 // Tout reste dans le téléphone (IndexedDB : schedule_logs, schedule_config, visual_overrides).
 import * as db from '../db.js';
 import { h, btn, uid, dayKey, skeleton } from './util.js';
-import { speak, sayCard, playBlob, arabicVoiceLikely } from '../speech.js';
+import { speak, sayCard, playBlob, arabicVoiceLikely, noterEtapesDuParent } from '../speech.js';
 import { playClap, canRecord, startRecording } from '../media.js';
 import { recordTrial, firstName, profile, midSister } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
@@ -148,6 +148,8 @@ async function loadState() {
     db.getScheduleConfig(OVERRIDES_ID),
     db.getScheduleLogsOfDay(dayKey()),
   ]);
+  if (config) etapesEcrites(config.routines);
+  noterEtapesDuParent(Object.values((overrides && overrides.map) || {}).flatMap((r) => Object.values(r || {}).map((o) => o?.step?.fr)));
   return {
     routines: config ? withDefaultSubSteps(config.routines) : DEFAULT_ROUTINES(),
     prefs: { routineId: 'matin', mode: 'steps', reading: '0', ...(prefs || {}) },
@@ -156,7 +158,8 @@ async function loadState() {
     logs,
   };
 }
-const saveRoutines = (routines) => db.putScheduleConfig({ id: CONFIG_ID, routines, updatedAt: Date.now() });
+const etapesEcrites = (routines) => noterEtapesDuParent((routines || []).flatMap((r) => (r.steps || []).map((s) => s.fr))); // Lot AG : les mots du parent restent dits
+const saveRoutines = (routines) => etapesEcrites(routines) || db.putScheduleConfig({ id: CONFIG_ID, routines, updatedAt: Date.now() });
 const savePrefs = (prefs) => db.putScheduleConfig({ ...prefs, id: PREFS_ID });
 
 // v10.21 (Lot 1) : l'étape parle via la même carte que le reste (voix par langue dans audios[code]).
@@ -518,6 +521,7 @@ export function scheduleView(ctx) {
     const customMin = h('input', { type: 'number', value: String(step.minutes || 30), min: 1, max: 300, style: { width: '80px' } });
 
     const applyReplacement = async (emoji, fr, dr, ar, minutes) => {
+      noterEtapesDuParent([fr]);
       if (onPermanent || scope === 'perm') {
         const updatedSteps = routine.steps.map((s) => (s.id === step.id ? { ...s, emoji, fr, dr, ar, minutes, sub: null } : s));
         const routines = state.routines.map((r) => (r.id === routine.id ? { ...r, steps: updatedSteps } : r));

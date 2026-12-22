@@ -1,0 +1,85 @@
+// textes-ar-11.js — Lot AG (v11.02) : phrases trouvées par le contrôle du code, jamais traduites avant (partie 11 sur 11).
+// Dépendances : aucune.
+// API exportée : TEXTES (texte français, texte arabe, et texte darija quand il est différent ; {0}, {1}… = morceaux variables).
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-lot-ag-francais.mjs.
+// Traductions à faire relire par une personne de langue maternelle arabe (docs/comptes-rendus/).
+export const TEXTES = [
+  // Masques animés par la voix (voice-mask.js)
+  ['Choisis un masque, puis touche « 🎤 Parler au masque ».', 'نختار قناعا، ثم نلمس «🎤 التحدث مع القناع».', 'نختارو قناع، ومن بعد نكبسو على «🎤 نهضر مع القناع».'],
+  ['Parler au masque', 'التحدث مع القناع', 'نهضر مع القناع'],
+  ['Choisir un masque', 'اختيار قناع', 'نختارو قناع'],
+  ['Fini ! {0} parole{1}. Bravo !', 'انتهينا! عدد الكلمات: {0}. أحسنت!', 'سالينا! عدد الكلمات: {0}. برافو!'],
+  ['Micro non disponible. Autorisez le micro dans les réglages du téléphone.', 'الميكروفون غير متاح. اسمحوا باستعماله في إعدادات الهاتف.', 'الميكرو ما خدامش. سمحو ليه يخدم من إعدادات التليفون.'],
+  ["Parle, chante ou fais « aaa » : le {0} t'écoute !", 'نتكلم أو نغني أو نقول «آآآ»: {0} يستمع!', 'نهضرو ولا نغنيو ولا نقولو «آآآ»: {0} كيسمع!'],
+  ['Le masque se repose. {0} parole{1} !', 'القناع يستريح. عدد الكلمات: {0}!', 'القناع كيرتاح. عدد الكلمات: {0}!'],
+  ['Allumer la caméra', 'تشغيل الكاميرا', 'نشعلو الكاميرا'],
+  ['Éteindre la caméra', 'إطفاء الكاميرا', 'نطفيو الكاميرا'],
+  ["Mets ton visage derrière le masque. L'image n'est pas enregistrée.", 'نضع الوجه خلف القناع. الصورة لا تُسجَّل.', 'نحطو الوجه مورا القناع. التصويرة ما كتسجلش.'],
+  ['Caméra non disponible : le masque marche aussi sans caméra.', 'الكاميرا غير متاحة: القناع يعمل أيضا بدون كاميرا.', 'الكاميرا ما خدامش: القناع كيخدم حتى بلا كاميرا.'],
+  ["La caméra est éteinte au départ. Allumée, l'image reste sur l'écran : rien n'est filmé ni envoyé.", 'الكاميرا مطفأة في البداية. عند تشغيلها تبقى الصورة على الشاشة: لا تصوير ولا إرسال.', 'الكاميرا طافية فالبداية. ملي تشعل، التصويرة كتبقى فالشاشة: والو ما كيتصور وما كيتصيفط.'],
+  ['Licorne', 'وحيد القرن'],
+  // Situations de vie (content.js, studio des émotions)
+  ['{0} partage son jouet avec {1}', '{0} تتقاسم لعبتها مع {1}', '{0} كتلعب بلعبتها مع {1}'],
+  ['{0} joue avec le nouveau jouet', '{0} مع اللعبة الجديدة', '{0} مع اللعبة الجديدة'],
+  ['La glace {0} est tombée par terre', 'سقطت المثلجات على الأرض: {0}', 'لاگلاص طاحت فالأرض: {0}'],
+  ['{0} entend un très gros bruit', '{0}: هناك صوت قوي جدا', '{0}: كاين صداع كبير بزاف'],
+  ['{0} bâille et veut dormir', '{0}: حان وقت النوم', '{0}: وصل وقت النعاس'],
+  ["Quelqu'un a cassé le puzzle {0}", 'شخص ما أفسد الأحجية: {0}', 'شي واحد خسر البازل: {0}'],
+  ['{0} a fini son travail sans aide', '{0}: انتهى العمل بدون مساعدة', '{0}: سالينا الخدمة بلا مساعدة'],
+  ['{0} écoute une musique douce sur le canapé', '{0}: موسيقى هادئة على الأريكة', '{0}: موسيقى هادية فوق الكنبة'],
+  ['Bravo {0} !', 'أحسنت {0}!', 'برافو {0}!'], ['Bravo {0}', 'أحسنت {0}', 'برافو {0}'],
+  // Jeux et ateliers
+  ['Atelier découpage {0}', 'ورشة القص: {0}'],
+  ['Imprimer : Atelier découpage {0}', 'طباعة ورشة القص: {0}'],
+  ['Tour {0}', 'دور {0}'],
+  ['Au tour {0} !', 'دور {0}!'],
+  ['Mettez les vraies photos {0}, de {1}, de Papa ou de Maman.', 'ضعوا الصور الحقيقية: {0}، {1}، بابا أو ماما.', 'حطو التصاور الحقيقيين: {0}، {1}، بابا ولا ماما.'],
+  ["L'image qui accompagne {0} sur l'accueil et dans les jeux. Choisissez une image de votre téléphone (par exemple son personnage préféré). Sans image, c'est la photo {1}.", 'الصورة التي ترافق {0} في الصفحة الأولى وفي الألعاب. اختاروا صورة من هاتفكم (مثلا الشخصية المفضلة). بدون صورة، تظهر صورة {1}.', 'التصويرة اللي كترافق {0} فالصفحة اللولة وفاللعبات. ختارو تصويرة من التليفون (مثلا الشخصية المفضلة). بلا تصويرة، كتبان تصويرة {1}.'],
+  ['Personnaliser les émotions avec les vraies photos {0}, de sa sœur, de Papa et Maman', 'المشاعر بالصور الحقيقية: {0}، الأخت، بابا وماما', 'الأحاسيس بالتصاور الحقيقيين: {0}، الأخت، بابا وماما'],
+  ['{0} (étape {1})', '{0} (المرحلة {1})', '{0} (المرحلة {1})'],
+  ['Œuf (cuisine)', 'بيضة (المطبخ)', 'بيضة (الكوزينة)'],
+  ['{0} sur {1}', '{0} من {1}', '{0} من {1}'],
+  ['Sans aide', 'بدون مساعدة', 'بلا مساعدة'],
+  ['Voir {0}', 'عرض {0}', 'نشوفو {0}'],
+  // Parler : outils de phrase
+  ['sans image : {0}', 'بدون صورة: {0}', 'بلا تصويرة: {0}'],
+  ['Case {0}', 'الخانة {0}', 'الخانة {0}'],
+  ['Semaine du {0}', 'أسبوع {0}', 'سيمانة {0}'],
+  // Voix téléchargées et voix de la famille (voice-packs.js, dashboard.js)
+  ['Mémoire du téléphone pleine. Supprimez un pack vocal ou des vidéos, puis réessayez.', 'ذاكرة الهاتف ممتلئة. احذفوا حزمة صوتية أو بعض الفيديوهات، ثم أعيدوا المحاولة.', 'الذاكرة د التليفون عامرة. مسحو شي أصوات ولا شي فيديوهات، وعاودو جربو.'],
+  ['Ce navigateur ne peut pas garder la voix amazighe.', 'هذا المتصفح لا يستطيع حفظ الصوت الأمازيغي.'],
+  ['Mode étude : le téléchargement des packs de voix est désactivé. Désactivez le mode étude dans Progrès pour le réactiver.', 'وضع الدراسة: تنزيل الأصوات متوقف. أوقفوا وضع الدراسة في صفحة التقدم لتشغيله من جديد.'],
+  ['Variété amazighe inconnue.', 'لهجة أمازيغية غير معروفة.'],
+  ["Pas encore de pack vocal {0} (ou pas d'internet). En attendant : enregistrez votre voix sur les cartes, ou importez un fichier « Voix du Douar ».", 'لا توجد بعد أصوات {0} (أو لا يوجد إنترنت). في انتظار ذلك: سجلوا صوتكم على البطاقات، أو أضيفوا ملف «صوت الدوار».'],
+  ['Les voix {0} arrivent déjà. Patientez un peu.', 'أصوات {0} في الطريق. انتظروا قليلا.'],
+  ['Téléchargement arrêté : pack supprimé.', 'توقف التنزيل: حُذفت الأصوات.'],
+  ["Le téléchargement n'a pas marché (internet coupé ?). Réessayez plus tard.", 'لم ينجح التنزيل (انقطع الإنترنت؟). أعيدوا المحاولة لاحقا.'],
+  ['départ', 'البداية'], ['voix gardées', 'الأصوات المحفوظة'], ['téléchargement', 'التنزيل'],
+  ["pas d'internet, ou site injoignable", 'لا يوجد إنترنت، أو الموقع لا يجيب'], ["pas d'internet", 'لا يوجد إنترنت'],
+  ['Lecture du son impossible.', 'لا يمكن تشغيل الصوت.'],
+  ['Choisissez une variété amazighe.', 'اختاروا لهجة أمازيغية.'],
+  ["Aucune voix {0} à partager. Enregistrez d'abord votre voix sur des cartes (mode parent).", 'لا توجد أصوات {0} للمشاركة. سجلوا أولا صوتكم على البطاقات (وضع الوالدين).'],
+  ['Fichier trop gros pour « Voix du Douar » ({0} Mo au plus).', 'الملف كبير جدا على «صوت الدوار» (الحد الأقصى {0} ميغا).'],
+  ['Ce navigateur ne peut pas garder de voix hors ligne.', 'هذا المتصفح لا يستطيع حفظ الأصوات بدون إنترنت.'],
+  ["Ce fichier n'est pas un fichier « Voix du Douar ».", 'هذا الملف ليس ملف «صوت الدوار».'],
+  ['Aucune voix utilisable dans ce fichier.', 'لا يوجد صوت صالح في هذا الملف.'],
+  ['{0} voix {1} ajoutées{2}. Vos propres voix passent toujours avant.', 'أضيفت {0} من أصوات {1}{2}. أصواتكم أنتم تأتي دائما أولا.'],
+  // Suivi des progrès, graphiques lus par le lecteur d'écran
+  ['Évolution sur {0} jours', 'التطور خلال {0} أيام'], ['Fréquence sur {0} jours', 'التكرار خلال {0} يوما'],
+  ['Évolution ATEC {0} ({1} bilan{2})', 'تطور ATEC: {0} (عدد التقييمات: {1})'],
+  ['stable', 'مستقر'],
+  ['{0} fiche(s) reçue(s), {1} envoyée(s){2}.', 'البطاقات المستلمة: {0}، المرسلة: {1}{2}.'], ['{0} ignorée(s)', 'المتروكة: {0}'],
+  ['Langue / اللغة / Language', 'اللغة'],
+  // Tableau de bord de l'administrateur et espace professionnel
+  ['Praticien', 'المختص'], ["N° d'ordre", 'رقم الهيئة'], ['Inscription', 'التسجيل'], ['Dossiers', 'الملفات'], ['Action', 'الإجراء'],
+  ['Chargement impossible.', 'تعذر التحميل.'], ['Action impossible.', 'تعذر تنفيذ الإجراء.'], ['Manquant', 'ناقص'], ['Suspendre', 'إيقاف مؤقت'], ['Activer', 'تفعيل'],
+  ['Actifs', 'المفعلون'], ['Suspendu', 'موقوف'], ['Suspendus', 'الموقوفون'], ['Active', 'مفعلة'], ['Suspendue', 'موقوفة'], ['Inconnue', 'غير معروفة'],
+  ['Recopier', 'نسخ من جديد'], ['Copier', 'نسخ'], ["Tester l'ouverture", 'تجربة الفتح'], ['Rouvrir', 'إعادة الفتح'],
+  ['Navigateur Web', 'متصفح الإنترنت'], ['Suggestion', 'اقتراح'], ["Suggestion d'amélioration", 'اقتراح للتحسين'], ['Administration', 'الإدارة'], ['Console', 'لوحة التحكم'],
+  ['Invitation #{0}', 'دعوة رقم {0}'], ["Supprimer l'invitation {0} ({1}) ?", 'حذف الدعوة {0} ({1})؟'], ['Invitations actives', 'الدعوات المفعلة'], ['Invitations', 'الدعوات'],
+  ['Toutes ({0})', 'الكل ({0})'], ['Actives ({0})', 'المفعلة ({0})'], ['Suspendues ({0})', 'الموقوفة ({0})'],
+  ['Dossier manquant.', 'الملف ناقص.'], ['Compte manquant.', 'الحساب ناقص.'], ['Statut invalide.', 'حالة غير صالحة.'],
+  ['délai', 'المهلة'], ['sans voix', 'بدون صوت'],
+];

@@ -304,7 +304,7 @@ const EX_UI_DR_ARABE = {
   exCloudCount: 'كبسي على السحابة لي جاية مع كل رقم كيڭولو الطفل.',
   exShowName: 'وري لي سميتك',
   exYesName: 'إيه، هادا سميتك!',
-  exCopyModel: 'كتب تحت الموديل',
+  exCopyModel: 'كتب تحت النموذج',
   exPointLetters: 'الطفل كيشير على كل حرف وكيڭولو.',
   exFindSame: 'لقى لي كيف كيف',
   exCopyCubes: 'دير كيف كيف بالكعبات الحقيقيين على الطابلة.',
@@ -319,11 +319,11 @@ const EX_UI_DR_ARABE = {
   exShowSequence: '▶ وري التسلسل',
   exThreeGestures: '3 إشارات',
   exTwoGestures: '2 إشارات',
-  exListenModel: '🔊 سمع الموديل',
+  exListenModel: '🔊 سمع النموذج',
   exYourTurn: '🎙️ نتا دابا!',
   exStop: '⏹ حبس',
   exListenPhrase: '🔊 سمع الجملة',
-  exSayInstruction: '🔊 ڭول الكونسيني',
+  exSayInstruction: '🔊 سمع السؤال',
   exInstruction: 'التعليمة',
   exAdultText: '👁 النص للكبير',
   exOnScreen: '📱 ف الشاشة',
@@ -448,7 +448,12 @@ let activeLang = 'fr';
 export const setActiveLang = (code) => { activeLang = code || 'fr'; };
 export const getActiveLang = () => activeLang;
 
-export function tx(key, lang, vars) {
+// Lot AG : un écran ouvert sans langue (autocollants, fenêtres communes) recevait « fr » par défaut et parlait français
+// à un enfant en darija ou en arabe. Dans ces deux modes, le français n'est jamais une réponse.
+export const langueEcran = (lang) => ((!lang || lang === 'fr') && (activeLang === 'ar' || (activeLang === 'dr' && getDarijaScript() !== 'latin')) ? activeLang : lang);
+
+export function tx(key, langue, vars) {
+  const lang = langueEcran(langue);
   const t = tablesFor(lang);
   // v10.74 (lot design D) : consignes d'exercice ajoutées localement, dans l'écriture darija choisie.
   const extra = lang === 'dr'
@@ -485,7 +490,7 @@ export function routineLabel(routine, lang) {
   if (routine.id === 'weekend') {
     const city = /^Week-end à (.+)$/.exec(routine.title || '');
     // Le nom de la ville est un mot que la famille a tapé : on le garde tel quel, seule la formule change.
-    if (city) return ecritureLatine(lang) ? `Week-end f ${city[1]}` : `ويكاند ف ${city[1]}`;
+    if (city) return ecritureLatine(lang) ? `Week-end f ${city[1]}` : `آخر السيمانة ف ${city[1]}`;
     return tx('routineWeekend', lang);
   }
   return tx(ROUTINE_KEYS[routine.id] || 'routineMorning', lang);
@@ -524,3 +529,12 @@ export function themeText(lang, fr) {
   return t.theme[fr] || fr;
 }
 export const TX_FR_KEYS = Object.keys(TX.fr);
+
+// Lot AG : filet de sécurité pour texte-arabe.js. Toute phrase française de ces tables, même arrivée ici par erreur, a sa version arabe.
+export function phrasesTraduites() {
+  const out = [];
+  const add = (fr, dr, ar) => { if (fr && (dr || ar)) out.push([fr, dr || ar, ar || dr]); };
+  const [d, a] = [tablesFor('dr'), tablesFor('ar')];
+  for (const [key, fr] of Object.entries({ ...TX.fr, ...EX_UI_FR })) add(fr, EX_UI_DR_ARABE[key] || (getDarijaScript() !== 'latin' && d?.ui[key]), EX_UI_AR[key] || a?.ui[key]);
+  return out;
+}

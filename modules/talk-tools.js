@@ -432,7 +432,7 @@ export function createTalkTools(app) {
     let items = [];
     let playing = 0;
     // Carte de Kalimati : sa voix (parent, livrée ou téléphone). Mot de secours : le mot écrit, dit par la voix du téléphone.
-    const sayPicto = (item) => (item.card.extra ? speak(item.text, { lang: state.lang === 'dr' || isAmazighLang(state.lang) ? 'fr' : state.lang }) : sayCard(item.card, state.lang));
+    const sayPicto = (item) => (item.card.extra ? speak(item.text, { lang: state.lang === 'dr' || isAmazighLang(state.lang) ? 'fr' : state.lang, duParent: true }) : sayCard(item.card, state.lang));
     const pictoEl = (item, big) => {
       if (!item.card) return h('span', { class: `picto-word${big ? ' big' : ''}` }, item.text);
       if (item.card.extra) {

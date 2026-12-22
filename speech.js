@@ -15,7 +15,7 @@ import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer, bufferReady, decodeVo
 import { direDansOrdre, viderFile, estBravo } from './modules/file-voix.js'; // Lot AF : un son après l'autre, le mot puis le bravo
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
 import { scriptRuns, spokenWord } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
-import { morceauxDarija } from './modules/morceaux-darija.js'; // Lot AF : la vraie voix, phrase entière ou morceaux
+import { morceauxDarija, nomsDuProfil } from './modules/morceaux-darija.js'; // Lot AF : la vraie voix, phrase entière ou morceaux
 import { normWord } from './modules/word-key.js';
 import { APP_VERSION } from './modules/version.js';
 import { getActiveLang } from './modules/section-i18n.js';
@@ -176,23 +176,29 @@ export function unlockAudio() {
 // Lot AE : en darija et en arabe, une phrase restée en français est dite en arabe. lang: 'fr' écrit
 // exprès par l'appelant garde le français (lettres à lire, liste des langues, deuxième langue du binôme).
 // Lot AF : chaque texte prend son tour. « Bravo » passe après les mots demandés en même temps.
-export function speak(words, { lang, rate = RATE, bravo = estBravo(words) } = {}) {
-  return direDansOrdre(() => direTexte(words, { lang, rate }), { key: `t|${lang || ''}|${rate}|${words}`, bravo });
+// Lot AG : en darija et en arabe, un « lang: 'fr' » reçu par défaut ne suffit plus pour parler français. Il faut le demander
+// exprès (enFrancais: true : le bouton « Écouter en français » des amis, une lettre latine à tracer) ou dire un texte écrit par
+// le parent (duParent: true). Tout autre texte resté en français n'est pas dit : il est noté dans la liste des manques.
+export function speak(words, { lang, rate = RATE, bravo = estBravo(words), enFrancais = false, duParent = false } = {}) {
+  return direDansOrdre(() => direTexte(words, { lang, rate, enFrancais, duParent }), { key: `t|${lang || ''}|${rate}|${words}`, bravo });
 }
 // Lot AF : en darija, la vraie voix (Achird) passe avant celle du téléphone. Une phrase qui n'est pas
 // enregistrée d'un bloc est dite morceau par morceau (« قيس التصويرة » + « بوط ») avec les sons qui existent.
-async function direTexte(words, { lang, rate = RATE } = {}) {
+async function direTexte(words, { lang: demande, rate = RATE, enFrancais = false, duParent = false } = {}) {
   if (!/[\p{L}\p{N}]/u.test(String(words || ''))) return undefined; // Lot AF : un dessin seul ne se lit pas
   const token = queueToken;
   if (!voicesLoaded && getActiveLang() === 'dr') await voicesReady();
   if (token !== queueToken) return undefined;
   const child = getActiveLang();
+  const arabe = wantsArabic(child) && !enFrancais;
+  const lang = arabe && demande === 'fr' ? undefined : demande;
   const text = lang === 'fr' ? words : arabicText(words, child);
   // Lot AE : un nombre seul n'a pas de lettres ; en darija et en arabe, il est dit par la voix arabe.
   const plain = wantsArabic(child) && !/[A-Za-z\u00C0-\u024F]/.test(text);
   const runs = scriptRuns(text, lang || (text !== words || plain ? 'ar' : 'fr'));
   if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
   for (const run of runs) {
+    if (arabe && run.lang === 'fr' && !duParent && !texteDuParent(run.text)) { noterFrancais(run.text, child); continue; }
     const dr = child === 'dr' && run.lang !== 'fr';
     const pieces = dr ? morceauxDarija(run.text, darijaFile) : [{ said: run.text, file: null }];
     for (const { said, file } of pieces) {
@@ -203,6 +209,24 @@ async function direTexte(words, { lang, rate = RATE } = {}) {
     }
   }
   return undefined;
+}
+
+// Prénoms de la famille, cartes et étapes écrites par le parent : ce sont ses mots, ils sont dits tels quels.
+const etapesDuParent = new Set();
+export const noterEtapesDuParent = (list) => { for (const text of list || []) if (text) etapesDuParent.add(looseText(text)); };
+function texteDuParent(text) {
+  const noms = nomsDuProfil().map(looseText);
+  const mots = looseText(text).split(' ').filter(Boolean);
+  if (mots.length && mots.every((mot) => noms.includes(mot))) return true;
+  const tout = mots.join(' ');
+  return etapesDuParent.has(tout) || cardCatalog.some((card) => looseText(card.fr) === tout);
+}
+const francaisNonDits = new Set();
+export const textesFrancaisNonDits = () => [...francaisNonDits];
+function noterFrancais(text, child) {
+  if (francaisNonDits.has(text)) return;
+  francaisNonDits.add(text);
+  logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_arabic_text', { ctx: { lang: child } });
 }
 
 // Une seule voix pour tout le texte. 'dr' et 'ar' prennent une voix arabe du téléphone (ar-MA, sinon
@@ -378,7 +402,8 @@ function playUrlDirect(url, cardId = null) {
 }
 
 // v9.14 : joue un fichier son livré avec l'app (voix des Amis). Renvoie false si le fichier manque.
-export function playVoiceFile(url) {
+export function playVoiceFile(adresse) {
+  const url = wantsArabic(getActiveLang()) ? adresse.replace('/voix/fr/', '/voix/dr/') : adresse; // Lot AG : jamais la voix française par défaut
   stopSpeaking();
   return direDansOrdre(() => playUrl(url), { key: `f|${url}` });
 }
@@ -387,7 +412,8 @@ export function playVoiceFile(url) {
 function sayWithPhoneVoice(card, lang) {
   const arabic = card.sayAr || card.ar;
   if (lang === 'dr' && arabic) return direTexte(arabic, { lang: 'ar' });
-  return direTexte(card.sayFr || card.fr); // Lot AE : sans mot arabe sur la carte, speak() cherche le texte en arabe (darija, arabe)
+  if (lang === 'fr') return direTexte(card.sayFr || card.fr, { lang, enFrancais: true }); // le parent écoute la voix française de la carte
+  return direTexte(card.sayFr || card.fr, { duParent: true }); // Lot AE : sans mot arabe sur la carte, speak() cherche le texte en arabe (darija, arabe)
 }
 
 // Ordre : 1) voix enregistrée par le parent ; 2) voix par défaut livrée avec l'app ; 3) voix du téléphone.
@@ -411,8 +437,8 @@ async function direCarte(card, lang) {
   if (recording) return lireBlob(recording, { cardId: card.id });
   // v10.22 (Lot 2) : la voix du téléphone dit la forme vocale (Tashkeel arabe), pas le mot affiché.
   // Lot AE : en arabe, une carte ou une étape sans mot dans le lexique est cherchée dans les textes arabes (avant : dite en français).
-  if (isExtraLang(lang) && wantsArabic(lang) && !hasWord(card, lang)) { const ar = arabicText(card.fr, lang); return direTexte(ar === card.fr && card.ar ? card.ar : ar); }
-  if (isExtraLang(lang)) return direTexte(cardSpeechText(card, lang), { lang: hasWord(card, lang) ? lang : 'fr' });
+  if (isExtraLang(lang) && wantsArabic(lang) && !hasWord(card, lang)) { const ar = arabicText(card.fr, lang); return direTexte(ar === card.fr && card.ar ? card.ar : ar, { duParent: true }); }
+  if (isExtraLang(lang)) return direTexte(cardSpeechText(card, lang), { lang: hasWord(card, lang) ? lang : 'fr', duParent: true });
   const token = queueToken;
   const url = defaultVoiceUrl(card, lang);
   if (url && await playUrl(url, card.id)) return undefined;

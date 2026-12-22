@@ -6,7 +6,9 @@
 // État partagé : aucun.
 // Journal erreurs : aucune écriture ici ; le module appelant note une clé manquante si besoin.
 // Tests : tools/test-lot-x.mjs.
-// Règle : une traduction manquante affiche le français (jamais de vide).
+// Règle : une traduction manquante affiche le français (jamais de vide) ; tools/test-lot-ag-francais.mjs refuse une ligne sans arabe.
+
+import { langueEcran } from './section-i18n.js';
 
 export function variantFor(lang, script = 'arabe') {
   if (lang === 'dr-latin') return 'dr';
@@ -35,7 +37,7 @@ export function makeText(table, moduleName = 'modules/lot-x-i18n.js') {
       }
       return key;
     }
-    const variant = variantFor(lang, script);
+    const variant = variantFor(langueEcran(lang), script); // Lot AG : jamais de français par défaut en darija ou en arabe
     const value = row[variant] ?? row.fr ?? key;
     return formatVars(value, vars);
   };

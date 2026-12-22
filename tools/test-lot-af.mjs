@@ -124,7 +124,7 @@ const muet = { speaking: false, pending: false, paused: false, getVoices: () => 
 window.speechSynthesis = muet;
 F.viderFile();
 let debut = performance.now();
-await S.speak('Phrase longue sans son enregistré, dite par le téléphone', { lang: 'fr' });
+await S.speak('Phrase longue sans son enregistré, dite par le téléphone', { lang: 'fr', enFrancais: true });
 let attendu = performance.now() - debut;
 assert.ok(attendu >= 490 && attendu < 1600, `fin de voix vue sans signal (${Math.round(attendu)} ms)`);
 muet.speak = () => {};
