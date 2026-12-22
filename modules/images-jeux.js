@@ -8,8 +8,8 @@
 import { h, escapeHtml, svgNode } from './util.js';
 import { freePicture } from './visuals.js';
 
-// Accepte un emoji seul ou un mot du catalogue ({ emoji, fr }).
-export const asPicture = (item) => (item && typeof item === 'object' ? { emoji: item.emoji || '❔', word: item.fr || item.label || '' } : { emoji: String(item || '❔'), word: '' });
+// Accepte un emoji seul ou un mot du catalogue ({ emoji, fr }). `mot` : le mot du catalogue quand `fr` porte déjà sa traduction.
+export const asPicture = (item) => (item && typeof item === 'object' ? { emoji: item.emoji || '❔', word: item.mot || item.fr || item.label || '' } : { emoji: String(item || '❔'), word: '' });
 
 // Dessin centré en (x, y) dans un SVG : le pictogramme, sinon l'emoji. `size` = taille de l'emoji équivalent.
 export function drawMark(item, x, y, size) {

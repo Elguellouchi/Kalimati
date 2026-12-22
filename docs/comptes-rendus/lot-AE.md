@@ -68,3 +68,6 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - Le bouton « Retour » (tous les écrans) et le chevron du parcours de voix pointaient à gauche en arabe : ils pointent du bon côté.
 - Deux textes : « قبل، فالوسط، من بعد » (B.11) et « أخذ لسان الحذاء » (la languette de la chaussure).
 - Contrôle : L AE-09 dans `tools/test-lot-ae.mjs`.
+- T.2 et T.3 en arabe : l'image du mot est gardée (« صابون » montrait des mains sous l'eau, pas un savon). Contrôle L AE-10.
+- « Bulles de savon » : de vraies bulles, plus la bouteille.
+- H.5 : « علاش كانمشيو للناموسية؟ » (« لليتو » n'est pas de la darija).

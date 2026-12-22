@@ -137,3 +137,10 @@ for (const file of ['modules/ex-next.js', 'modules/ex-coop.js', 'modules/ex-verb
 assert.match(read('style.css'), /\[dir="rtl"\] \.app-icon\.icone-retour \{ transform: scaleX\(-1\)/);
 assert.match(read('modules/ui-icons.js'), /icone-retour/);
 ok('L AE-09 — lettres et flèches dans le sens de lecture');
+
+// L AE-10 : en arabe, « construire » et « épeler un mot » gardent l'image du mot (savon = un savon, pas des mains).
+const { asPicture } = await load('modules/images-jeux.js');
+assert.deepEqual(asPicture({ emoji: '🧼', mot: 'savon', fr: 'صابون' }), { emoji: '🧼', word: 'savon' });
+assert.deepEqual(asPicture({ emoji: '🧼', fr: 'savon' }), { emoji: '🧼', word: 'savon' });
+assert.match(read('modules/ex-online.js'), /mot: c\.fr, fr: AR\.arabicOneWord/);
+ok('L AE-10 — image du mot gardée en arabe');

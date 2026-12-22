@@ -642,7 +642,7 @@ function wordFor(goalId, rand) {
   const p = params(goalId);
   if (p.level <= 25) return rPick(rand, [{ fr: AR.pickContent('papa', 'بابا'), emoji: '👨' }, { fr: AR.pickContent('mama', 'ماما'), emoji: '👩' }, { fr: childName().toLowerCase(), emoji: '👧' }].filter((x) => !/\s/.test(x.fr.trim()))); // « mon enfant » (sans prénom) : une lettre vide
   const maxLen = p.level <= 150 ? 4 : (p.level <= 500 ? 6 : 10);
-  if (AR.inArabic()) { const c = rPick(rand, pool(goalId, (x) => AR.arabicOneWord(x, 3, maxLen))); return { ...c, fr: AR.arabicOneWord(c, 3, maxLen) }; }
+  if (AR.inArabic()) { const c = rPick(rand, pool(goalId, (x) => AR.arabicOneWord(x, 3, maxLen))); return { ...c, mot: c.fr, fr: AR.arabicOneWord(c, 3, maxLen) }; }
   return rPick(rand, pool(goalId, (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && plain(c.fr).length <= maxLen && plain(c.fr).length >= 3));
 }
 // Lettres pièges (L Q-20) : 1 ou 2 à l'étape 3, 2 à l'étape 4, 3 aux étapes 5 et 6.

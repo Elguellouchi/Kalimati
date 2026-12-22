@@ -88,7 +88,7 @@ const DICT = {
   'Pourquoi prend-on un parapluie ?': { dr: '3lach kanakhdo paraphuie ?', dra: 'علاش كناخدو البارابلي؟', ar: 'لماذا نأخذ مظلة؟' },
   'Pourquoi on mange ?': { dr: '3lach kanaklo ?', dra: 'علاش كناكلو؟', ar: 'لماذا نأكل؟' },
   'Pourquoi on boit ?': { dr: '3lach kancharbou ?', dra: 'علاش كنشربو؟', ar: 'لماذا نشرب؟' },
-  'Pourquoi va-t-on au lit ?': { dr: '3lach kanemchiw l lito ?', dra: 'علاش كانمشيو للليتو؟', ar: 'لماذا نذهب إلى السرير؟' },
+  'Pourquoi va-t-on au lit ?': { dr: '3lach kanemchiw l namousia ?', dra: 'علاش كانمشيو للناموسية؟', ar: 'لماذا نذهب إلى السرير؟' },
   'Pourquoi se lave-t-on les mains ?': { dr: '3lach kanghasslo yedina ?', dra: 'علاش كنغسلو يدينا؟', ar: 'لماذا نغسل أيدينا؟' },
 };
 
