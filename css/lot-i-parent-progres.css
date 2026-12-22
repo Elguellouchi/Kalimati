@@ -14,9 +14,13 @@ body.parent .parent-bar.open {
   padding-bottom: 12px;
 }
 
-/* Lot AE — depuis l'accueil, le hub tient lieu d'écran : il va jusqu'en bas, sans bande vide. */
-body.parent:has(#parent-bar.open ~ main#view .screen.home) #parent-bar.open { max-height: none; flex: 1 1 0; min-height: 0; }
-body.parent:has(#parent-bar.open ~ main#view .screen.home) main#view { flex: 0 0 0; min-height: 0; padding-block: 0; }
+/* Lot AE — partout sauf dans Parler (où la grille change sous les yeux du parent), le hub tient lieu d’écran : il va jusqu'en bas, sans bande vide. */
+body.parent:has(#parent-bar.open ~ main#view .screen) #parent-bar.open { max-height: none; flex: 1 1 0; min-height: 0; }
+body.parent:has(#parent-bar.open ~ main#view .screen) main#view { flex: 0 0 0; min-height: 0; padding-block: 0; }
+@media (max-height: 900px) {
+  body.parent:has(#parent-bar.open) #parent-bar.open { max-height: none; flex: 1 1 0; min-height: 0; }
+  body.parent:has(#parent-bar.open) main#view { flex: 0 0 0; min-height: 0; padding-block: 0; }
+}
 
 /* En-tête : « Réglages parent » et le prénom réel, puis le retour à l’enfant. */
 body #parent-bar .hub-intro {

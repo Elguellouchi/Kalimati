@@ -171,6 +171,7 @@ function sounds(lang) {
   const choose = async (kind, label) => {
     const ok = await startCalmSound(kind);
     state.textContent = ok ? label : lotLText('silence', lang);
+    mark(ok ? kind : 'silence');
   };
   const slider = h('input', {
     type: 'range', min: '0', max: '100', step: '5',
@@ -178,13 +179,25 @@ function sounds(lang) {
     class: 'calm-volume', 'aria-label': 'Volume des sons',
     oninput: () => setCalmVolume(Number(slider.value) / 100),
   });
-  const stop = () => { stopCalmSound(); state.textContent = lotLText('silence', lang); };
+  const stop = () => { stopCalmSound(); state.textContent = lotLText('silence', lang); mark('silence'); };
+  // Lot AE : le bouton rempli est le son choisi (avant, Pluie et Mer semblaient toujours actifs).
+  const buttons = {
+    rain: btn(`🌧️ ${lotLText('rain', lang)}`, () => choose('rain', lotLText('rain', lang)), 'ghost'),
+    sea: btn(`🌊 ${lotLText('sea', lang)}`, () => choose('sea', lotLText('sea', lang)), 'ghost'),
+    silence: btn(`🤫 ${lotLText('silence', lang)}`, stop, 'ghost'),
+  };
+  function mark(kind) {
+    Object.entries(buttons).forEach(([id, el]) => {
+      el.classList.toggle('primary', id === kind);
+      el.classList.toggle('ghost', id !== kind);
+      el.setAttribute('aria-pressed', String(id === kind));
+    });
+  }
+  mark('silence');
   return h('section', { class: 'calm-block calm-sounds' },
     h('h3', {}, `🎵 ${lotLText('sounds', lang)}`),
     h('div', { class: 'row center calm-sounds-row' },
-      btn(`🌧️ ${lotLText('rain', lang)}`, () => choose('rain', lotLText('rain', lang)), 'primary'),
-      btn(`🌊 ${lotLText('sea', lang)}`, () => choose('sea', lotLText('sea', lang)), 'primary'),
-      btn(`🤫 ${lotLText('silence', lang)}`, stop, 'ghost')),
+      ...Object.values(buttons)),
     h('div', { class: 'calm-volume-row' }, slider, state));
 }
 
