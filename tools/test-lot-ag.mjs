@@ -38,4 +38,8 @@ ok('L AG-03 — étoiles et coin calme : phrases justes, dites en entier');
 // L AG-04 : une carte sans mot arabe ne demande plus un fichier son qui n'existe pas.
 assert.match(read('speech.js'), /const text = spokenText\(card, key\);\n\s+if \(!text\) return null;/);
 ok('L AG-04 — jamais de son demandé pour une carte sans mot arabe');
+// L AG-05 : « ختي / خويا » se dit avec deux sons enregistrés.
+const { morceauxDarija } = await import('../modules/morceaux-darija.js');
+assert.deepEqual(morceauxDarija('ختي / خويا', (x) => (/^(ختي|خويا)$/.test(x) ? `${x}.mp3` : null), []).map((x) => x.file), ['ختي.mp3', 'خويا.mp3']);
+ok('L AG-05 — une carte à deux mots (sœur / frère) prend deux sons');
 process.exit(0);

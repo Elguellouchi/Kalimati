@@ -1,7 +1,7 @@
 // morceaux-darija.js — Lot AF : dire une phrase darija avec les sons enregistrés, morceau par morceau.
 // « كملت: نغسل وجهي. شنو ندير من بعد؟ » = trois sons déjà enregistrés, pas la voix du téléphone.
 // Règles : la phrase entière si elle existe ; sinon les morceaux entre les signes ; sinon, dans un morceau,
-// au plus quatre sons qui couvrent tous les mots (« وري لي » + « تفاحة »). Jamais un mot oublié.
+// au plus huit sons qui couvrent tous les mots (« وري لي » + « تفاحة »). Jamais un mot oublié.
 // Un prénom ne peut pas être enregistré : il est dit par le téléphone, le reste de la phrase par la vraie voix.
 // Dépendances : word-lang.js (nombres en darija).
 // API exportée : morceauxDarija, setNomsProfil.
@@ -10,7 +10,7 @@
 // Tests : tools/test-lot-af.mjs.
 import { numbersInDarija } from './word-lang.js';
 
-const SONS_MAX = 4;
+const SONS_MAX = 8; // Lot AG : une longue phrase composée par l’enfant garde la vraie voix (avant : 4)
 const PAROLE = /[\p{L}\p{N}]/u;
 
 // Coupe `words` en sons connus, les plus longs d'abord. Renvoie null si un seul mot n'est pas couvert.
@@ -50,7 +50,7 @@ export function morceauxDarija(text, find, noms = nomsProfil()) {
   const said = numbersInDarija(text);
   const whole = find(text) || find(said);
   if (whole) return [{ said: text, file: whole }];
-  const parts = said.split(/(?<=[.!?؟،؛:…])\s+|\s*[«»"]\s*|\s+[—–-]\s+/).map((x) => x.trim()).filter((x) => PAROLE.test(x)).flatMap((x) => (find(x) ? [x] : sansNoms(x, noms)));
+  const parts = said.split(/(?<=[.!?؟،؛:…])\s+|\s*[«»"]\s*|\s+[—–/-]\s+/).map((x) => x.trim()).filter((x) => PAROLE.test(x)).flatMap((x) => (find(x) ? [x] : sansNoms(x, noms)));
   const out = [];
   for (const part of parts) {
     const file = find(part);

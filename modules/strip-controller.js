@@ -237,7 +237,7 @@ export function createStripController(app) {
       : (amzActive || (lang === 'dr' && getDarijaScript() === 'latin') ? `FR · ${inflected.sentenceFr}` : '');
     const speakCoach = async () => {
       unlockAudio();
-      const natural = sayNaturalSentence(sentences);
+      const natural = sayNaturalSentence({ ...sentences, cards: state.strip });
       if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.strip.map((item) => item.card), source: 'enfant', mode: 'phrase', lang, page: 'phrase' });
       const said = await natural;
       if (!said) await sayCards(state.strip, { onStep: (i) => { state.playing = i; renderStrip(); } });

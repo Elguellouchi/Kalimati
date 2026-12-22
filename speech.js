@@ -619,11 +619,15 @@ export function buildNaturalSentence(items, lang = 'fr') {
 
 // v9.13 : dit la phrase conjuguée entière (bouton « ✨ » sous la bande). Voix du téléphone.
 // Darija : seulement si le téléphone a une voix arabe. Sinon on renvoie false et l'appelant rejoue les mots un par un (fichiers sons).
-export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', lang = 'fr' } = {}) {
+export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', lang = 'fr', cards = [] } = {}) {
   // v10.7 : pas de voix du téléphone en amazigh : l'appelant rejoue les mots un par un (voix du parent ou du pack).
   if (isAmazighLang(lang)) return false;
   if (lang === 'dr') {
     if (!sentenceAr || !arabicVoiceLikely()) return false;
+    // Lot AG : phrase égale aux cartes mises bout à bout, avec un morceau sans son : l'appelant dit les cartes une par une
+    // (vraie voix), au lieu de donner toute la phrase à la voix du téléphone.
+    const mots = cards.map(({ card }) => (card && (card.sayAr || card.ar)) || '').join(' ');
+    if (looseText(mots) === looseText(sentenceAr) && morceauxDarija(sentenceAr, darijaFile).some((x) => !x.file)) return false;
     stopSpeaking();
     await speak(sentenceAr, { lang: 'ar' });
     return true;
