@@ -640,7 +640,7 @@ function r2() {
 const plain = (word) => word.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 function wordFor(goalId, rand) {
   const p = params(goalId);
-  if (p.level <= 25) return rPick(rand, [{ fr: AR.pickContent('papa', 'بابا'), emoji: '👨' }, { fr: AR.pickContent('mama', 'ماما'), emoji: '👩' }, { fr: childName().toLowerCase(), emoji: '👧' }]);
+  if (p.level <= 25) return rPick(rand, [{ fr: AR.pickContent('papa', 'بابا'), emoji: '👨' }, { fr: AR.pickContent('mama', 'ماما'), emoji: '👩' }, { fr: childName().toLowerCase(), emoji: '👧' }].filter((x) => !/\s/.test(x.fr.trim()))); // « mon enfant » (sans prénom) : une lettre vide
   const maxLen = p.level <= 150 ? 4 : (p.level <= 500 ? 6 : 10);
   if (AR.inArabic()) { const c = rPick(rand, pool(goalId, (x) => AR.arabicOneWord(x, 3, maxLen))); return { ...c, fr: AR.arabicOneWord(c, 3, maxLen) }; }
   return rPick(rand, pool(goalId, (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && plain(c.fr).length <= maxLen && plain(c.fr).length >= 3));

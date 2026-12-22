@@ -774,3 +774,6 @@ select { max-width: 100%; text-overflow: ellipsis; }
 .gesture .step-num { z-index: 1; top: 2px; left: 5px; }
 .gesture:not(.mot-seul) { padding-top: 24px; }
 [dir="rtl"] .gesture .step-num { left: auto; right: 5px; }
+
+/* Lot AE — barre de choix qui passe à la ligne (W.1) : chaque bouton remplit sa ligne. */
+.seg > button { flex: 1 1 auto; }
