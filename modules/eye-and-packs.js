@@ -276,7 +276,7 @@ export const THEMATIC_PACKS = [
       { id: 'c-pack-ciseaux', cat: 'jouer', gram: 'noun', emoji: '✂️', fr: 'Ciseaux', dr: 'Mqess', ar: 'مقص', q: 'ciseaux' },
       { id: 'c-pack-colle', cat: 'jouer', gram: 'noun', emoji: '🧴', fr: 'Colle', dr: 'Colle', ar: 'كول', q: 'colle' },
       { id: 'c-pack-gomme', cat: 'jouer', gram: 'noun', emoji: '🧽', fr: 'Gomme', dr: 'mim7at', ar: 'ممحاة', q: 'gomme' },
-      { id: 'c-pack-ecouter-maitresse', cat: 'actions', gram: 'verb', emoji: '👂', fr: 'Écouter la maîtresse', dr: 'Nsme3 l-mo3allima', ar: 'نسمع للمعلمة', q: 'ecouter' },
+      { id: 'c-pack-ecouter-maitresse', cat: 'actions', gram: 'verb', emoji: '👂', fr: 'Écouter la maîtresse', dr: 'Nsme3 l-oustada', ar: 'نسمع للأستاذة', q: 'ecouter' },
       { id: 'c-pack-lever-main', cat: 'actions', gram: 'verb', emoji: '✋', fr: 'Lever la main', dr: 'Nhez yeddi', ar: 'نهز يدي', q: 'lever la main' },
     ],
   },

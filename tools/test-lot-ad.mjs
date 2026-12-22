@@ -199,7 +199,7 @@ const rep = await load('modules/arabe-repli.js');
 const ex2 = await load('modules/ex-i18n.js');
 const content = await load('modules/content.js');
 const noLatin = (t) => !rep.hasLatinWords(t);
-assert.equal(ex2.exTx('Montre-moi quelque chose de la nature', 'dr'), 'وري لي شيئاً من الطبيعة', 'capture d’Aziz : plus de « quelque chose de la nature »');
+assert.equal(ex2.exTx('Montre-moi quelque chose de la nature', 'dr'), 'وري لي شي حاجة من الطبيعة', 'capture d’Aziz : plus de « quelque chose de la nature »');
 const cats = [...new Set(CATALOG.map((c) => c.catLabel))];
 const { FUNCTIONS } = await load('modules/catalog.js');
 const colors = [...new Set(CATALOG.map((c) => c.color).filter(Boolean))];

@@ -49,14 +49,14 @@ w-personnes-papa;noyau;1;personnes;person;👨;Papa;Baba;بابا;;;;;;2:1;1:3;1
 w-personnes-maman;noyau;1;personnes;person;👩;Maman;Mama;ماما;;;;;;2:2;2:1;1:4;1:4;;;;;
 w-personnes-therapist;noyau;1;personnes;person;👩‍⚕️;Thérapeute;Tbiba;الطبيبة;;;;;;3:1;2:2;2:1;1:5;;;;;
 w-personnes-maitresse;noyau;1;personnes;person;👩‍🏫;Maîtresse;Oustada;أستاذة;;;;;;3:2;2:3;2:2;2:1;;;;;
-w-personnes-mamie;noyau;1;personnes;person;👵;Mamie;Mima;ميمة;;;;;;4:1;3:1;2:3;2:2;;;;;
+w-personnes-mamie;noyau;1;personnes;person;👵;Mamie;Jedda;جدّة;;;;;;4:1;3:1;2:3;2:2;;;;;
 w-personnes-papi;noyau;1;personnes;person;👴;Papi;Jeddi;جدي;;;;;;4:2;3:2;2:4;2:3;;;;;
-w-besoins-toilettes;noyau;1;besoins;social;🚽;Toilettes;Bit lma;بيت الما;;;;;;1:1;1:1;1:1;1:1;;;;;
-w-besoins-dormir;noyau;1;besoins;verb;😴;Dormir;N3es;نعس;;;r9ed;;رقد;1:2;1:2;1:2;1:2;;;;;
+w-besoins-toilettes;noyau;1;besoins;social;🚽;Toilettes;Twalit;طواليط;;;;;;1:1;1:1;1:1;1:1;;;;;
+w-besoins-dormir;noyau;1;besoins;verb;😴;Dormir;Nn3ess;ننعس;;;r9ed;;رقد;1:2;1:2;1:2;1:2;;;;;
 w-besoins-calin;noyau;1;besoins;social;🤗;Câlin;T3ni9a;تعنيقة;;;;;;2:1;1:3;1:3;1:3;;;;;
 w-besoins-bain;noyau;1;besoins;noun;🛁;Bain;Hammam;حمام;;;;;;2:2;2:1;1:4;1:4;;;;;
 w-besoins-changer;noyau;1;besoins;verb;👕;Changer;Nbeddel;نبدل;;;;;;3:1;2:2;2:1;1:5;;;;;
-w-besoins-calme;noyau;1;besoins;adj;🤫;Calme;Hdou2;هدوء;;;;;;3:2;2:3;2:2;2:1;;;;;
+w-besoins-calme;noyau;1;besoins;adj;🤫;Calme;Nthedden;نتهدّن;;;;;;3:2;2:3;2:2;2:1;;;;;
 w-emotions-content;noyau;1;emotions;adj;😊;Content;Ferhan;فرحان;;;;;;1:1;1:1;1:1;1:1;;;;;
 w-emotions-triste;noyau;1;emotions;adj;😢;Triste;Hazine;حزين;;;;;;1:2;1:2;1:2;1:2;;;;;
 w-emotions-en-colere;noyau;1;emotions;adj;😠;En colère;Mqele9;مقلق;;;;;;2:1;1:3;1:3;1:3;;;;;
@@ -253,7 +253,7 @@ w-base-ici;frange;3;base;social;🙋;Ici;Hna;هنا;;;;;;13:1;9:1;7:1;5:5;;;;;
 w-base-la-bas;frange;4;base;social;🙋;Là-bas;Temma;تما;;;;;;13:2;9:2;7:2;6:1;;;;;
 w-base-vite;noyau;1;base;social;🙋;Vite;Bzerba;بزربة;;;;;;14:1;9:3;7:3;6:2;;;;;
 w-base-doucement;noyau;2;base;social;🙋;Doucement;Bchwiya;بشوية;;;;;;14:2;10:1;7:4;6:3;;;;;
-w-base-assez;frange;3;base;social;🙋;Assez;Kafi;كافي;;;;;;15:1;10:2;8:1;6:4;;;;;refus
+w-base-assez;frange;3;base;social;🙋;Assez;Baraka;باراكا;;;;;;15:1;10:2;8:1;6:4;;;;;refus
 w-base-trop;frange;4;base;social;🙋;Trop;Bezzaf;بزاف;;;;;;15:2;10:3;8:2;6:5;;;;;
 w-base-regarde;noyau;1;base;social;🙋;Regarde;Chouf;شوف;;;;;;16:1;11:1;8:3;7:1;;;;;
 w-base-ecoute;noyau;2;base;social;🙋;Écoute;Sme3;سمع;;;;;;16:2;11:2;8:4;7:2;;;;;
@@ -272,7 +272,7 @@ w-base-comment;noyau;2;base;social;🙋;Comment ?;Kifach;كيفاش;;;;;;22:2;15
 w-base-combien;frange;3;base;social;🙋;Combien ?;Bch7al;بشحال;;;;;;23:1;15:3;12:1;9:5;;;;;question
 w-base-ou;frange;4;base;social;🙋;Où ?;Fin;فين;;;;;;23:2;16:1;12:2;10:1;;;;;
 w-base-lequel;noyau;1;base;social;🙋;Lequel ?;Ach men wa7ed;أش من واحد;;;;;;24:1;16:2;12:3;10:2;;;;;question
-w-base-moi-aussi;noyau;2;base;social;🙋;Moi aussi;Ana tani;أنا تاني;;;;;;24:2;16:3;12:4;10:3;;;;;
+w-base-moi-aussi;noyau;2;base;social;🙋;Moi aussi;7ta ana;حتى أنا;;;;;;24:2;16:3;12:4;10:3;;;;;
 w-base-toi;frange;3;base;social;🙋;Toi;Nta;نتا;;;;;;25:1;17:1;13:1;10:4;;;;;
 w-base-lui;frange;4;base;social;🙋;Lui;Howa;هوا;;;;;;25:2;17:2;13:2;10:5;;;;;
 w-base-elle;noyau;1;base;social;🙋;Elle;Hiya;هيا;;;;;;26:1;17:3;13:3;11:1;;;;;
@@ -283,14 +283,14 @@ w-base-mon;noyau;1;base;social;🙋;Mon;Dyali;ديالي;;;;;;28:1;19:1;14:3;11:
 w-base-ton;noyau;2;base;social;🙋;Ton;Dyalk;ديالك;;;;;;28:2;19:2;14:4;12:1;;;;;
 w-base-son;frange;3;base;social;🙋;Son;Dyalou;ديالو;;;;;;29:1;19:3;15:1;12:2;;;;;
 w-base-celui-ci;frange;4;base;social;🙋;Celui-ci;Hada;هذا;;;;;;29:2;20:1;15:2;12:3;;;;;
-w-base-celui-la;noyau;1;base;social;🙋;Celui-là;Dak;داك;;;;;;30:1;20:2;15:3;12:4;;;;;
+w-base-celui-la;noyau;1;base;social;🙋;Celui-là;Hadak;هاداك;;;;;;30:1;20:2;15:3;12:4;;;;;
 w-base-bon-appetit;noyau;2;base;social;🙋;Bon appétit;Bssa7a;بالصحة;;;;;;30:2;20:3;15:4;12:5;;;;;
 w-base-bonne-nuit;frange;3;base;social;🙋;Bonne nuit;Tsbe7 3la khir;تصبح على خير;;;;;;31:1;21:1;16:1;13:1;;;;;
 w-base-bravo;frange;4;base;social;🙋;Bravo;Bravo;برافو;;;;;;31:2;21:2;16:2;13:2;;;;;social
 w-base-je-t-aime;noyau;1;base;social;🙋;Je t'aime;Kanbghik;كنبغيك;;;;;;32:1;21:3;16:3;13:3;;;;;social
 w-base-je-suis-la;noyau;2;base;social;🙋;Je suis là;Ana hna;أنا هنا;;;;;;32:2;22:1;16:4;13:4;;;;;
 w-base-attends-moi;frange;3;base;social;🙋;Attends-moi;Tsennawni;تسناني;;;;;;33:1;22:2;17:1;13:5;;;;;
-w-base-je-veux-encore;frange;4;base;social;🙋;Je veux encore;Bghit zid;بغيت زيد;;;;;;33:2;22:3;17:2;14:1;;;;;
+w-base-je-veux-encore;frange;4;base;social;🙋;Je veux encore;Bghit nzid;بغيت نزيد;;;;;;33:2;22:3;17:2;14:1;;;;;
 w-base-c-est-fini;noyau;1;base;social;🙋;C'est fini;Safi;صافي;;;;;;34:1;23:1;17:3;14:2;;;;;
 w-base-c-est-bon;noyau;2;base;social;🙋;C'est bon;Mezyan;مزيان;;;;;;34:2;23:2;17:4;14:3;;;;;
 w-base-c-est-pas-bon;frange;3;base;social;🙋;C'est pas bon;Machi mezyan;ماشي مزيان;;;;;;35:1;23:3;18:1;14:4;;;;;
@@ -298,12 +298,12 @@ w-base-je-suis-pret;frange;4;base;social;🙋;Je suis prêt;Ana wajed;أنا و�
 w-base-je-voudrais;noyau;1;base;social;🙋;Je voudrais;Bghit;بغيت;;;;;;36:1;24:2;18:3;15:1;;;;;
 w-base-je-peux;noyau;2;base;social;🙋;Je peux;N9der;نقدر;;;;;;36:2;24:3;18:4;15:2;;;;;
 w-base-pas-encore;frange;3;base;social;🙋;Pas encore;Mazal;مازال;;;;;;37:1;25:1;19:1;15:3;;;;;
-w-base-plus-tard;frange;4;base;social;🙋;Plus tard;Mba3d;مبعد;;;;;;37:2;25:2;19:2;15:4;;;;;
+w-base-plus-tard;frange;4;base;social;🙋;Plus tard;Mn be3d;من بعد;;;;;;37:2;25:2;19:2;15:4;;;;;
 w-base-maintenant;noyau;1;base;social;🙋;Maintenant;Daba;دابا;;;;;;38:1;25:3;19:3;15:5;;;;;
 w-base-debout;noyau;2;base;social;🙋;Debout;W9ef;وقف;;;;;;38:2;26:1;19:4;16:1;;;;;
 w-base-assis;frange;3;base;social;🙋;Assis;Gles;گلس;;;;;;39:1;26:2;20:1;16:2;;;;;
 w-base-tout-a-l-heure;frange;4;base;social;🙋;Tout à l'heure;Chwiya;شوية;;;;;;39:2;26:3;20:2;16:3;;;;;
-w-base-encore-un-peu;noyau;1;base;social;🙋;Encore un peu;Chwiya zid;شوية زيد;;;;;;40:1;27:1;20:3;16:4;;;;;
+w-base-encore-un-peu;noyau;1;base;social;🙋;Encore un peu;Zid chwiya;زيد شوية;;;;;;40:1;27:1;20:3;16:4;;;;;
 w-personnes-frere;noyau;1;personnes;person;👨‍👩‍👧;Frère;Khoya;خويا;;;;;;8:2;6:1;4:4;4:1;;;;;
 w-personnes-tante;noyau;2;personnes;person;👨‍👩‍👧;Tante;3amti;عمتي;;;;;;9:1;6:2;5:1;4:2;;;;;
 w-personnes-oncle;frange;3;personnes;person;👨‍👩‍👧;Oncle;3ammi;عمي;;;;;;9:2;6:3;5:2;4:3;;;;;
@@ -330,7 +330,7 @@ w-personnes-agriculteur;frange;4;personnes;person;👨‍👩‍👧;Agriculteur
 w-personnes-directeur;noyau;1;personnes;person;👨‍👩‍👧;Directeur;Mudir;مدير;;;;;;20:1;13:3;10:3;8:4;;;;;
 w-personnes-nourrice;noyau;2;personnes;person;👨‍👩‍👧;Nourrice;Daya;داية;;;;;;20:2;14:1;10:4;8:5;;;;;
 w-personnes-jumeau;frange;3;personnes;person;👨‍👩‍👧;Jumeau;Tawam;توأم;;;;;;21:1;14:2;11:1;9:1;;;;;
-w-personnes-grands-parents;frange;4;personnes;person;👨‍👩‍👧;Grands-parents;Jeddi w mima;جدي وميمة;;;;;;21:2;14:3;11:2;9:2;;;;;
+w-personnes-grands-parents;frange;4;personnes;person;👨‍👩‍👧;Grands-parents;Jeddi w jedda;جدي وجدّة;;;;;;21:2;14:3;11:2;9:2;;;;;
 w-corps-dent;frange;4;corps;noun;🖐️;Dent;Senna;سنة;;;;;;7:2;5:2;4:2;3:4;;;;;
 w-corps-genou;noyau;2;corps;noun;🖐️;Genou;Rkba;ركبة;;;;;;8:1;5:3;4:3;3:5;;;;;
 w-corps-ventre;frange;4;corps;noun;🖐️;Ventre;Karch;كرش;;;;;;8:2;6:1;4:4;4:1;;;;;
@@ -353,7 +353,7 @@ w-metiers-menuisier;noyau;1;metiers;person;🧑‍🔧;Menuisier;Njar;نجار;;
 w-metiers-electricien;noyau;2;metiers;person;🧑‍🔧;Électricien;Kahrbaoui;كهرباوي;;;;;;5:2;4:1;3:2;2:5;;;;;
 w-metiers-plombier;frange;3;metiers;person;🧑‍🔧;Plombier;Sbab;سبّاك;;;;;;6:1;4:2;3:3;3:1;;;;;
 w-metiers-couturiere;frange;4;metiers;person;🧑‍🔧;Couturière;Khayyata;خياطة;;;;;;6:2;4:3;3:4;3:2;;;;;
-w-metiers-caissier;noyau;1;metiers;person;🧑‍🔧;Caissier;Kassay;كاصّي;;;;;;7:1;5:1;4:1;3:3;;;;;
+w-metiers-caissier;noyau;1;metiers;person;🧑‍🔧;Caissier;Caissier;كيسيي;;;;;;7:1;5:1;4:1;3:3;;;;;
 w-metiers-bibliothecaire;noyau;2;metiers;person;🧑‍🔧;Bibliothécaire;Amine lmaktaba;أمين المكتبة;;;;;;7:2;5:2;4:2;3:4;;;;;
 w-metiers-pecheur;frange;3;metiers;person;🧑‍🔧;Pêcheur;Syyad;صياد;;;;;;8:1;5:3;4:3;3:5;;;;;
 w-metiers-berger;frange;4;metiers;person;🧑‍🔧;Berger;Ra3i;راعي;;;;;;8:2;6:1;4:4;4:1;;;;;
@@ -388,7 +388,7 @@ w-animaux-herisson;frange;3;animaux;noun;🐾;Hérisson;9onfod;قنفذ;;;;;;23:
 w-animaux-ecureuil;frange;4;animaux;noun;🐾;Écureuil;Sinjab;سنجاب;;;;;;24:1;16:2;12:3;10:2;;;;;
 w-animaux-chauve-souris;noyau;1;animaux;noun;🐾;Chauve-souris;Khfach;خفاش;;;;;;24:2;16:3;12:4;10:3;;;;;
 w-animaux-paon;noyau;2;animaux;noun;🐾;Paon;Taous;طاووس;;;;;;25:1;17:1;13:1;10:4;;;;;
-w-animaux-pingouin;frange;3;animaux;noun;🐾;Pingouin;Pingwin;بنغوين;;;;;;25:2;17:2;13:2;10:5;;;;;
+w-animaux-pingouin;frange;3;animaux;noun;🐾;Pingouin;Bitri9;بطريق;;;;;;25:2;17:2;13:2;10:5;;;;;
 w-animaux-phoque;frange;4;animaux;noun;🐾;Phoque;Fokma;فقمة;;;;;;26:1;17:3;13:3;11:1;;;;;
 w-animaux-pintade;noyau;1;animaux;noun;🐾;Pintade;Dindy;دندي;;;;;;26:2;18:1;13:4;11:2;;;;;
 w-animaux-poussin;noyau;2;animaux;noun;🐾;Poussin;Ktiti;كتيوت;;;;;;27:1;18:2;14:1;11:3;;;;;
@@ -701,20 +701,20 @@ w-besoins-repos;frange;4;besoins;social;🛁;Repos;Ra7a;راحة;;;;;;5:2;4:1;3:
 w-besoins-pipi;noyau;1;besoins;social;🛁;Pipi;Pipi;بيبي;;;;;;6:1;4:2;3:3;3:1;;;;;
 w-besoins-caca;noyau;2;besoins;social;🛁;Caca;Caca;كاكا;;;;;;6:2;4:3;3:4;3:2;;;;;
 w-besoins-proprete;frange;3;besoins;social;🛁;Propreté;Nadafa;نظافة;;;;;;7:1;5:1;4:1;3:3;;;;;
-w-besoins-chaleur;frange;4;besoins;social;🛁;Chaleur;Skhana;سخانة;;;;;;7:2;5:2;4:2;3:4;;;;;
+w-besoins-chaleur;frange;4;besoins;social;🛁;Chaleur;Sehd;الصهد;;;;;;7:2;5:2;4:2;3:4;;;;;
 w-besoins-fraicheur;noyau;1;besoins;social;🛁;Fraîcheur;Brouda;برودة;;;;;;8:1;5:3;4:3;3:5;;;;;
 w-besoins-lumiere;noyau;2;besoins;social;🛁;Lumière;Daw;ضو;;;;;;8:2;6:1;4:4;4:1;;;;;
 w-besoins-obscurite;frange;3;besoins;social;🛁;Obscurité;Dlam;ظلام;;;;;;9:1;6:2;5:1;4:2;;;;;
-w-besoins-silence;frange;4;besoins;social;🛁;Silence;Sokout;سكوت;;;;;;9:2;6:3;5:2;4:3;;;;;
+w-besoins-silence;frange;4;besoins;social;🛁;Silence;Skat;السكات;;;;;;9:2;6:3;5:2;4:3;;;;;
 w-besoins-bruit;noyau;1;besoins;social;🛁;Bruit;Sda3;صداع;;;;;;10:1;7:1;5:3;4:4;;;;;
 w-besoins-mouvement;noyau;2;besoins;social;🛁;Mouvement;7araka;حركة;;;;;;10:2;7:2;5:4;4:5;;;;;
 w-besoins-bisou;frange;3;besoins;social;🛁;Bisou;Boussa;بوسة;;;;;;11:1;7:3;6:1;5:1;;;;;
 w-besoins-compagnie;frange;4;besoins;social;🛁;Compagnie;Sohba;صحبة;;;;;;11:2;8:1;6:2;5:2;;;;;
 w-besoins-aide;noyau;1;besoins;social;🛁;Aide;3awn;عون;;;;;;12:1;8:2;6:3;5:3;;;;;
-w-besoins-attention;noyau;2;besoins;social;🛁;Attention;Intibah;انتباه;;;;;;12:2;8:3;6:4;5:4;;;;;
+w-besoins-attention;noyau;2;besoins;social;🛁;Attention;Redd lbal;رد البال;;;;;;12:2;8:3;6:4;5:4;;;;;
 w-besoins-encouragement;frange;3;besoins;social;🛁;Encouragement;Tachji3;تشجيع;;;;;;13:1;9:1;7:1;5:5;;;;;
-w-besoins-pause;frange;4;besoins;social;🛁;Pause;Reste;ريست;;;;;;13:2;9:2;7:2;6:1;;;;;
-w-besoins-promenade;noyau;1;besoins;social;🛁;Promenade;Tmour;تمشور;;;;;;14:1;9:3;7:3;6:2;;;;;
+w-besoins-pause;frange;4;besoins;social;🛁;Pause;Istira7a;استراحة;;;;;;13:2;9:2;7:2;6:1;;;;;
+w-besoins-promenade;noyau;1;besoins;social;🛁;Promenade;Mssarya;مسارية;;;;;;14:1;9:3;7:3;6:2;;;;;
 w-besoins-air;noyau;2;besoins;social;🛁;Air;Hawa;هوا;;;;;;14:2;10:1;7:4;6:3;;;;;
 w-hygiene-shampoing;noyau;2;hygiene;noun;🧼;Shampoing;Champouing;شامبو;;;;;;1:1;1:1;1:1;1:1;;;;;
 w-hygiene-dentifrice;frange;3;hygiene;noun;🧼;Dentifrice;Dentifrice;معجون الأسنان;;;;;;1:2;1:2;1:2;1:2;;;;;

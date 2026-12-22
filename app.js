@@ -357,7 +357,7 @@ async function renderToiletCount() {
   const count = isFallbackMode() ? 0 : (await todayTrials('X.1')).filter((t) => t.result === 'plus').length;
   // Lot I (E01) : la pilule montre « Toilettes 0/4 » pour l'enfant comme pour l'adulte.
   $('#toilet-count').textContent = `${count}/4`;
-  // v10.24 : l'étiquette était écrite en dur « Toilettes / Bit lma » : elle ne suivait jamais la langue.
+  // v10.24 : l'étiquette était écrite en dur « Toilettes / Twalit » : elle ne suivait jamais la langue.
   // Elle prend maintenant le mot de la carte dans la langue choisie — en darija, en lettres arabes.
   const card = state.cards.find((c) => c.id === TOILET_CARD_ID);
   const word = card ? label(card) : ui('toiletTime', state.lang);
@@ -376,7 +376,7 @@ function setupToilet() {
       sayCard(card, state.lang);
       if (!state.parent && !isFallbackMode()) recordUtterance({ cards: [card], source: 'enfant', mode: 'carte', lang: state.lang, page: 'toilet' });
     } else if (isExtraLang(state.lang)) speak(cardSpeechText({ id: 'c-besoins-toilettes', fr: 'Toilettes', gram: 'social' }, state.lang), { lang: state.lang });
-    else speak(state.lang === 'dr' ? 'بيت الما' : 'Toilettes', { lang: state.lang === 'dr' ? 'ar' : 'fr' });
+    else speak(state.lang === 'dr' ? 'طواليط' : 'Toilettes', { lang: state.lang === 'dr' ? 'ar' : 'fr' });
     await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'bouton' } });
     $('#toilet').classList.add('pressed');
     setTimeout(() => $('#toilet').classList.remove('pressed'), 600);

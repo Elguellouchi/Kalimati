@@ -219,7 +219,7 @@ export const VOWELS = ['A', 'I', 'O', 'U'];
 // Toilettes (X.2) : la séquence complète, en français et en darija (lettres latines et arabes pour la voix du téléphone).
 export const TOILET_STEPS = [
   ['baisser', '🩲', 'Baisser le pantalon', 'Hbbet s-serwal', 'هبط السروال'],
-  ['asseoir', '🚽', 'S’asseoir sur les toilettes', 'Gles f bit l ma', 'جلس فبيت الما'],
+  ['asseoir', '🚽', 'S’asseoir sur les toilettes', 'Gles f twalit', 'جلس فالطواليط'],
   ['essuyer', '🧻', 'S’essuyer avec du papier', 'Msa7 b l papier', 'مسح بالورق'],
   ['remonter', '👖', 'Remonter son pantalon', 'Tle3 s-serwal', 'طلع السروال'],
   ['chasse', '💦', 'Tirer la chasse d’eau', 'Tiri l chasse', 'تيري الشاس'],

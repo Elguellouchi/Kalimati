@@ -126,7 +126,7 @@ export const TIPS = [
     example: t(
       'Si la carte dit « Toilettes », dites « toilettes » partout.',
       'Ila l-karata katgoul « Toilettes », 9oul « toilettes » f koul blasa.',
-      'إلا الكارطة كتقول « بيت الما »، قول « بيت الما » فكل بلاصة.',
+      'إلا الكارطة كتقول « طواليط »، قول « طواليط » فكل بلاصة.',
       'إذا قالت البطاقة « الحمام »، قل « الحمام » في كل مكان.',
     ),
   },

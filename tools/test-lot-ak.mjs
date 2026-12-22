@@ -56,9 +56,8 @@ for (const mot of DEUX_MOTS) assert.ok(differents.some((c) => normWord(c.fr) ===
 ok(`L AK-05 — ${cartes.length} cartes comparées aux jeux, ${DEUX_MOTS.length} mots différents gardés exprès`);
 
 // L AK-06 : chaque carte a un enregistrement avec exactement son texte. Aucune nouvelle carte ne peut arriver sans son.
-// Défaut connu : ces 20 cartes des packs à ajouter sont dites par la voix du téléphone. Elles attendent leur son (huitième passage).
-const PACKS_SANS_SON = ['ecouter-maitresse', 'lever-main', 'mal-ventre', 'mal-oreilles', 'medicament', 'pansement', 'thermometre', 'casque-bruit', 'msemen', 'poisson', 'piscine', 'plage', 'promener'].map((x) => `c-pack-${x}`)
-  .concat(['aghrum', 'zzit', 'tamment', 'aghi', 'tala', 'anu', 'iger'].map((x) => `c-rural-${x}`));
+// Défaut connu : cette carte est dite par la voix du téléphone. Son mot attend l’avis d’Aziz.
+const PACKS_SANS_SON = ['c-rural-iger'];
 // « ختي / خويا » : la voix dit les deux mots l'un après l'autre, chacun avec son enregistrement.
 const SANS_SON = [...PACKS_SANS_SON, 'c-personnes-sibling', 'w-personnes-sibling'];
 const textes = new Set(Object.values(JSON.parse(read('voix/index.json')).dr));

@@ -9,7 +9,7 @@
 
 // Phrases que l'enfant entend le plus, avec des mots darija déjà choisis par Aziz (بغيت، عافاك، عاوني، برافو).
 export const DARIJA = [
-  ['Bravo !', 'برافو!'], ['Bravo', 'برافو'], ['Ma journée', 'نهاري'], ['Parler', 'نهضر'], ["Aide-moi, s'il te plaît", 'عاوني عافاك'],
+  ['Bravo !', 'برافو!'], ['Bravo', 'برافو'], ['La maîtresse', 'الأستاذة'], ['Ma journée', 'نهاري'], ['Parler', 'نهضر'], ["Aide-moi, s'il te plaît", 'عاوني عافاك'],
   // Mots à deux sens, ou mieux connus de l'enfant : « Montre » est ici le verbe, pas la montre au poignet.
   ['Montre', 'وري'], ['Pause', 'استراحة'], ['Fermé', 'مسدود'], ['Console', 'لوحة'], ['Oreilles', 'ودنين'], ['Aide', 'مساعدة'], ["C'est quoi ?", 'شنو هادا؟'], ['Encore quelques étoiles', 'مازال خاصك نجوم'],
   // Lot AG : petites étapes des routines (ablutions, cheveux, douche, ongles, lit, dents), avec les phrases darija déjà écrites dans l'hygiène.
@@ -25,7 +25,7 @@ export const DARIJA = [
   ["S'installer au calme après le bain", 'نجلس بشوية من بعد الدوش'], ['Prendre le coupe-ongles et la lime', 'نوجد مقص الضفار'],
   ['Couper les 5 ongles de la première main (1 à 5)', 'نقطع خمسة د الصباع د اليد اللولة'], ["Couper les 5 ongles de l'autre main (6 à 10)", 'نقطع خمسة د الصباع د اليد التانية'],
   ['Couper les ongles des pieds si besoin', 'نقطع ضفار رجليا'], ['Passer la lime douce', 'نبرد ضفاري بشوية'], ['Jeter les petits bouts et laver mes mains', 'نلوح فالزبل ونغسل يديا'],
-  ['Tirer la couverture', 'نجبد الغطا'], ['Poser le coussin', 'نحط المخدة'], ['Lisser avec les mains', 'نقاد الفراش بيديا'],
+  ['Tirer la couverture', 'نجبد الملايا'], ['Poser le coussin', 'نحط المخدة'], ['Lisser avec les mains', 'نقاد الفراش بيديا'],
   ['Prendre et mouiller ma brosse à dents', 'ناخد الشيتة د السنان ونفزكها'], ['Mettre un petit pois de dentifrice', 'ندير شوية د معجون الأسنان'],
   ['Brosser les dents du haut', 'نحك السنان د الفوق'], ['Brosser les dents du bas', 'نحك السنان د التحت'], ['Brosser les dents de devant et la langue', 'نحك السنان د القدام ولساني'],
   ['Cracher la mousse dans le lavabo', 'نبزق الرغوة فلافابو'], ["Rincer la bouche avec de l'eau", 'نشلل فمي بالما'], ['Rincer la brosse et essuyer ma bouche', 'نشلل الشيتة ونمسح فمي'],

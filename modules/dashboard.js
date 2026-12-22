@@ -305,7 +305,7 @@ function amazighScriptBox() {
 }
 
 // v10.24 : écriture de la darija. Par défaut les lettres arabes — c'est ce que lit la voix arabe du
-// téléphone, et ce que reconnaît un enfant marocain scolarisé. Les lettres latines (« Bit lma »)
+// téléphone, et ce que reconnaît un enfant marocain scolarisé. Les lettres latines (« Twalit »)
 // restent choisissables pour les familles qui les utilisent à la maison.
 function darijaScriptBox() {
   const select = h('select', {

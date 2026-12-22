@@ -12,7 +12,7 @@
 export const COPING_CHOICES = [
   ['🫁', 'Respirer doucement (3 fois)', 'Ntnffes b chwiya', 'نتنفس بشوية', 'breath', ['green', 'yellow', 'red', 'blue']],
   ['🎧', 'Mettre mon casque anti-bruit', 'Ndir l casque', 'ندير الكاسك', 'action', ['yellow', 'red']],
-  ['🧸', 'Serrer ma peluche / un câlin', 'N3enneq l mouna', 'نعنق المونة', 'action', ['red', 'blue']],
+  ['🧸', 'Serrer ma peluche / un câlin', 'N3enneq n-nounnous', 'نعنق النونوس', 'action', ['red', 'blue']],
   ['🔢', 'Compter jusqu’à 10', 'N7seb 7ta l 3achra', 'نحسب حتى لعشرة', 'count', ['yellow', 'red']],
   ['💧', 'Boire une gorgée d’eau', 'Nchreb chwiya d l ma', 'نشرب شوية د الما', 'action', ['yellow', 'red', 'blue']],
   ['🎵', 'Écouter une chanson douce', 'Nsme3 mousi9a', 'نسمع موسيقى', 'action', ['green', 'blue']],

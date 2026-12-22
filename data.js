@@ -72,11 +72,11 @@ const RAW = [
   PSY ? ['personnes', PSY, PSY, '👩‍⚕️', 'person', PSY, 3, { slug: 'therapist', vkey: 'person:therapist' }]
     : ['personnes', 'Thérapeute', 'Tbiba', '👩‍⚕️', 'person', 'الطبيبة', 3, { slug: 'therapist', vkey: 'person:therapist' }],
   ['personnes', 'Maîtresse', 'Oustada', '👩‍🏫', 'person', 'أستاذة', 3, { vkey: 'person:maitresse' }],
-  ['personnes', 'Mamie', 'Mima', '👵', 'person', 'ميمة', 0, { vkey: 'person:mamie' }],
+  ['personnes', 'Mamie', 'Jedda', '👵', 'person', 'جدّة', 0, { vkey: 'person:mamie' }],
   ['personnes', 'Papi', 'Jeddi', '👴', 'person', 'جدي', 0, { vkey: 'person:papi' }],
-  ['besoins', 'Toilettes', 'Bit lma', '🚽', 'social', 'بيت الما'], ['besoins', 'Dormir', 'N3es', '😴', 'verb', 'نعس'],
+  ['besoins', 'Toilettes', 'Twalit', '🚽', 'social', 'طواليط'], ['besoins', 'Dormir', 'Nn3ess', '😴', 'verb', 'ننعس'],
   ['besoins', 'Câlin', 'T3ni9a', '🤗', 'social', 'تعنيقة'], ['besoins', 'Bain', 'Hammam', '🛁', 'noun', 'حمام'],
-  ['besoins', 'Changer', 'Nbeddel', '👕', 'verb', 'نبدل'], ['besoins', 'Calme', 'Hdou2', '🤫', 'adj', 'هدوء', 0, { vkey: 'emotion:calme' }],
+  ['besoins', 'Changer', 'Nbeddel', '👕', 'verb', 'نبدل'], ['besoins', 'Calme', 'Nthedden', '🤫', 'adj', 'نتهدّن', 0, { vkey: 'emotion:calme' }],
   // Émotions : de vrais visages expressifs (ou les photos de la famille), jamais un petit emoji
   ['emotions', 'Content', 'Ferhan', '😊', 'adj', 'فرحان', 0, { vkey: 'emotion:content' }],
   ['emotions', 'Triste', 'Hzin', '😢', 'adj', 'حزين', 0, { vkey: 'emotion:triste' }],
@@ -102,7 +102,7 @@ const RAW = [
   ['actions', 'Écrire', 'Nkteb', '✏️', 'verb', 'نكتب', 7],
   ['actions', 'Regarder', 'Nchouf', '👀', 'verb', 'نشوف', 7],
   ['actions', 'Écouter', 'Nsme3', '👂', 'verb', 'نسمع', 7],
-  ['actions', 'Dormir', 'N3es', '😴', 'verb', 'نعس', 7],
+  ['actions', 'Dormir', 'Nn3ess', '😴', 'verb', 'ننعس', 7],
   ['decrire', 'Dans', 'F', '📥', 'adj', 'ف', 7],
   ['decrire', 'Sur', 'Fouq', '⬆️', 'adj', 'فوق', 7],
   ['decrire', 'Sous', 'Te7t', '⬇️', 'adj', 'تحت', 7],

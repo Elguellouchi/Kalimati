@@ -196,7 +196,7 @@ export const routines = (lang = 'fr') => {
     { title: `🍽️ ${mealTitle()}`, items: [['V.1', '🥄', L('Je mange à la cuillère', 'Kanakol b lm3el9a')], ['V.2', '🍴', L('Je pique à la fourchette', 'Kanachk b lfourchita')], ['V.3', '🥛', L('Je bois au verre', 'Kanchreb f kass')]] },
     { title: L('🏠 Maison & Habillage', '🏠 Dar w lbas'), items: [['U.1', '👕', L('Je m’habille', 'Kanlbess')], ['U.2', '🧥', L('Je ferme mon vêtement', 'Kansedd lbasi')], ['U.3', '👟', L('Mes chaussures', 'Sbbati')], ['U.4', '🌦️', L('Habits selon la météo', 'Lbas 3la 7sab t-t9s')]] },
     { title: L('🫧 Hygiène & Soins du corps (10 routines)', '🫧 Nadafa w soins (10 routines)'), items: [['W.4', '🫧', L('Toutes mes routines hygiène (Douche, Ongles, Shampoing…)', 'Routines d nadafa (douche, dfar, shampoing…)')], ['W.1', '🧼', L('Je me lave les mains (7 étapes)', 'Kanġsel yeddiya (7 khatwat)')], ['W.2', '😊', L('Je me lave le visage (6 étapes)', 'Kanġsel wejhi (6 khatwat)')], ['W.3', '🪥', L('Je me brosse les dents (8 étapes)', 'Kann99i snani (8 khatwat)')]] },
-    { title: L('🚽 Toilettes', '🚽 Bit l ma'), items: [['X.3', '⏰', L('Rappel et journal', 'T-tnimma w l journal')], ['X.2', '🧻', L('Après les toilettes', 'Men be3d bit l ma')], ['X.1', '🌟', L('Mes demandes', 'Talabat dyali')]] },
+    { title: L('🚽 Toilettes', '🚽 Twalit'), items: [['X.3', '⏰', L('Rappel et journal', 'T-tnimma w l journal')], ['X.2', '🧻', L('Après les toilettes', 'Men be3d twalit')], ['X.1', '🌟', L('Mes demandes', 'Talabat dyali')]] },
     { title: L('✂️ Ateliers', '✂️ Ateliers'), items: [['Z.2', '✂️', L(`Atelier découpage ${ofName()}`, `Atelier d 9ta3 d ${firstName('dr')}`)], ['Z.3', '📿', L('J’enfile des perles', 'Kandkhel l7beb')]] },
   ];
 };

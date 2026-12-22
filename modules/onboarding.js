@@ -28,7 +28,7 @@ export const SUGGESTED_WORDS = [
   { id: 'c-personnes-maman', fr: 'Maman', dr: 'Mama', ar: 'ماما', emoji: '👩', cat: 'personnes' },
   { id: 'c-actions-manger', fr: 'Manger', dr: 'Nakoul', ar: 'ناكل', emoji: '🍽️', cat: 'actions' },
   { id: 'c-actions-boire', fr: 'Boire', dr: 'Nchreb', ar: 'نشرب', emoji: '🥤', cat: 'actions' },
-  { id: 'c-besoins-toilettes', fr: 'Toilettes', dr: 'Bit lma', ar: 'بيت الما', emoji: '🚽', cat: 'besoins' },
+  { id: 'c-besoins-toilettes', fr: 'Toilettes', dr: 'Twalit', ar: 'طواليط', emoji: '🚽', cat: 'besoins' },
   { id: 'c-actions-jouer', fr: 'Jouer', dr: 'Nl3eb', ar: 'نلعب', emoji: '🧸', cat: 'actions' },
   { id: 'c-base-fini', fr: 'Fini', dr: 'Safi', ar: 'صافي', emoji: '✋', cat: 'base' },
 ];

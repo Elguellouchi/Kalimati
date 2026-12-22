@@ -34,7 +34,7 @@ export function formatAmazighText({ tif = '', lat = '' } = {}, scriptMode = 'bot
   return l || t;
 }
 
-// v10.24 : la darija s'affiche en lettres arabes, comme elle se dit. Les lettres latines (« Bit lma »)
+// v10.24 : la darija s'affiche en lettres arabes, comme elle se dit. Les lettres latines (« Twalit »)
 // restent un choix du réglage parent pour les familles qui les préfèrent. Même mécanique que le double
 // écrit amazigh, mais le réglage est global : il touche aussi les titres des espaces (section-i18n.js),
 // qui ne reçoivent pas d'option à chaque appel.

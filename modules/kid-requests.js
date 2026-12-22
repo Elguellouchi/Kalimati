@@ -38,7 +38,7 @@ export const REQUESTS = {
 };
 
 const labelOf = (id, lang) => {
-  if (id === 'toilets') return lang === 'dr' ? 'بيت الما' : lang === 'ar' ? 'الحمام' : 'Toilettes';
+  if (id === 'toilets') return lang === 'dr' ? 'طواليط' : lang === 'ar' ? 'الحمام' : 'Toilettes';
   if (id === 'calme') return lotLText('calm', lang);
   return lotLText(id === 'pause' ? 'pause' : id === 'aide' ? 'help' : id === 'mal' ? 'pain' : 'drink', lang);
 };

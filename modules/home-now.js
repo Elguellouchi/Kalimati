@@ -23,7 +23,7 @@ function nextStep(routines, routineId, doneIds) {
   return { routine, step: steps[index], rest, after: steps[index + 1] || null, total: steps.length };
 }
 
-// Lot AE : en darija, l'étape porte le même nom que dans Ma journée (« نمشي لبيت الما »).
+// Lot AE : en darija, l'étape porte le même nom que dans Ma journée (« نمشي للطواليط »).
 function nowTexts({ step, rest, after }) {
   if (getActiveLang() === 'dr') {
     const name = (one) => formatDarijaText(one) || one.fr;

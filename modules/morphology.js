@@ -62,7 +62,7 @@ const SUBJECTS = {
   'c-personnes-sibling': { person: '3fs', gender: () => 'f', fr: 'Sœur / Frère', dr: 'Khti / Khoya', ar: 'ختي / خويا' },
   'c-personnes-therapist': { person: '3fs', gender: () => 'f', fr: 'Thérapeute', dr: 'Psy', ar: 'المعالج' },
   'c-personnes-maitresse': { person: '3fs', gender: () => 'f', fr: 'La maîtresse', dr: 'L-oustada', ar: 'الأستاذة' },
-  'c-personnes-mamie': { person: '3fs', gender: () => 'f', fr: 'Mamie', dr: 'Mima', ar: 'ميمة' },
+  'c-personnes-mamie': { person: '3fs', gender: () => 'f', fr: 'Mamie', dr: 'Jedda', ar: 'جدّة' },
 };
 
 // ---------- 3. Accord en genre ET en temps des émotions & adjectifs (Français + Darija) ----------

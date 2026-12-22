@@ -24,7 +24,7 @@ export const LOT_L_TEXT = {
     joy: 'فرحان', sad: 'حزين', angry: 'معصب', scared: 'خايف', tired: 'عيان',
     moreEmotions: 'زيادة المشاعر', little: 'شوية', medium: 'متوسط', much: 'بزاف',
     aboutMe: 'عليا', readAloud: 'قرا بصوت عالي', close: 'سد',
-    sounds: 'الأصوات', rain: 'الشتا', sea: 'البحر', silence: 'سكوت', lessStuff: 'قل شي حاجة فالشاشة',
+    sounds: 'الأصوات', rain: 'الشتا', sea: 'البحر', silence: 'السكات', lessStuff: 'قل شي حاجة فالشاشة',
     weekTitle: 'هاد السيمانة', allGoals: 'كولشي', ongoingGoals: 'جاري', doneGoals: 'تحقق',
     plus: 'زيادة على السيمانة اللي فاتت', minus: 'ناقص على السيمانة اللي فاتت', same: 'بحال السيمانة اللي فاتت',
     notEnough: 'الخط غادي يبان من بعد 7 أيام ديال الاستعمال.', already: 'دابا',

@@ -14,10 +14,10 @@
 - Les 24 cartes d'urgence de l'espace clinique prennent aussi ces mots en darija.
 - `tools/test-lot-ak.mjs` échoue si une carte et un jeu donnent deux mots, ou si une nouvelle carte arrive sans son.
 
-## Défauts connus
-- Bouton « phrase » de Parler : 105 formes de verbes et 27 mots accordés ou avec article n'ont pas d'enregistrement. La voix du téléphone les dit.
-- 20 cartes des packs à ajouter n'ont pas d'enregistrement : la voix du téléphone les dit.
+## Septième passage de voix (22/12, 285 sons)
+- Premiers choix, contrôlés par mesure (durée, fin, silence au milieu). Pas encore écoutés par Aziz : ceux qu'il refuse seront remplacés.
+- Textes activés avec leurs sons (`activer7.py`) : 40 mots, طواليط à la place de بيت الما, بطريق, كيسيي, 64 consignes de jeux, 6 phrases avec les mots d'Aziz (مضلّ، ملايا، نونوس، مناديل), « je dors » كننعس.
+- Un même mot rangé sous deux noms (carte et jeu) prend le même son : 14 mots.
 
-## Reste (attend le septième passage de voix)
-- Pingouin : بطريق. Caissier : كيسيي (écriture à valider par Aziz). Gants : ليڭات, avec un vrai « g ».
-- Jeu des couleurs D.2 : neuf phrases sans son.
+## Défauts connus
+- Sans enregistrement : حزينة et لدار (aucun essai reçu), فدان (mot à valider par Aziz). La voix du téléphone les dit.

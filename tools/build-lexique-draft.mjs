@@ -60,7 +60,7 @@ Ici|Hna|هنا
 Là-bas|Temma|تما
 Vite|Bzerba|بزربة
 Doucement|Bchwiya|بشوية
-Assez|Kafi|كافي
+Assez|Baraka|باراكا
 Trop|Bezzaf|بزاف
 Regarde|Chouf|شوف
 Écoute|Sme3|سمع
@@ -79,7 +79,7 @@ Comment ?|Kifach|كيفاش
 Combien ?|Bch7al|بشحال
 Où ?|Fin|فين
 Lequel ?|Ach men wa7ed|أش من واحد
-Moi aussi|Ana tani|أنا تاني
+Moi aussi|7ta ana|حتى أنا
 Toi|Nta|نتا
 Lui|Howa|هوا
 Elle|Hiya|هيا
@@ -90,14 +90,14 @@ Mon|Dyali|ديالي
 Ton|Dyalk|ديالك
 Son|Dyalou|ديالو
 Celui-ci|Hada|هذا
-Celui-là|Dak|داك
+Celui-là|Hadak|هاداك
 Bon appétit|Bssa7a|بالصحة
 Bonne nuit|Tsbe7 3la khir|تصبح على خير
 Bravo|Bravo|برافو
 Je t'aime|Kanbghik|كنبغيك
 Je suis là|Ana hna|أنا هنا
 Attends-moi|Tsennawni|تسناني
-Je veux encore|Bghit zid|بغيت زيد
+Je veux encore|Bghit nzid|بغيت نزيد
 C'est fini|Safi|صافي
 C'est bon|Mezyan|مزيان
 C'est pas bon|Machi mezyan|ماشي مزيان
@@ -105,12 +105,12 @@ Je suis prêt|Ana wajed|أنا واجد
 Je voudrais|Bghit|بغيت
 Je peux|N9der|نقدر
 Pas encore|Mazal|مازال
-Plus tard|Mba3d|مبعد
+Plus tard|Mn be3d|من بعد
 Maintenant|Daba|دابا
 Debout|W9ef|وقف
 Assis|Gles|گلس
 Tout à l'heure|Chwiya|شوية
-Encore un peu|Chwiya zid|شوية زيد
+Encore un peu|Zid chwiya|زيد شوية
 `,
   personnes: `
 Frère|Khoya|خويا
@@ -141,7 +141,7 @@ Agriculteur|Fellah|فلاح
 Directeur|Mudir|مدير
 Nourrice|Daya|داية
 Jumeau|Tawam|توأم
-Grands-parents|Jeddi w mima|جدي وميمة
+Grands-parents|Jeddi w jedda|جدي وجدّة
 Élève|Telmiz|تلميذ
 `,
   corps: `
@@ -183,7 +183,7 @@ Menuisier|Njar|نجار
 Électricien|Kahrbaoui|كهرباوي
 Plombier|Sbab|سبّاك
 Couturière|Khayyata|خياطة
-Caissier|Kassay|كاصّي
+Caissier|Caissier|كيسيي
 Bibliothécaire|Amine lmaktaba|أمين المكتبة
 Pêcheur|Syyad|صياد
 Berger|Ra3i|راعي
@@ -240,7 +240,7 @@ Hérisson|9onfod|قنفذ
 Écureuil|Sinjab|سنجاب
 Chauve-souris|Khfach|خفاش
 Paon|Taous|طاووس
-Pingouin|Pingwin|بنغوين
+Pingouin|Bitri9|بطريق
 Phoque|Fokma|فقمة
 Pintade|Dindy|دندي
 Poussin|Ktiti|كتيوت
@@ -606,20 +606,20 @@ Repos|Ra7a|راحة
 Pipi|Pipi|بيبي
 Caca|Caca|كاكا
 Propreté|Nadafa|نظافة
-Chaleur|Skhana|سخانة
+Chaleur|Sehd|الصهد
 Fraîcheur|Brouda|برودة
 Lumière|Daw|ضو
 Obscurité|Dlam|ظلام
-Silence|Sokout|سكوت
+Silence|Skat|السكات
 Bruit|Sda3|صداع
 Mouvement|7araka|حركة
 Bisou|Boussa|بوسة
 Compagnie|Sohba|صحبة
 Aide|3awn|عون
-Attention|Intibah|انتباه
+Attention|Redd lbal|رد البال
 Encouragement|Tachji3|تشجيع
-Pause|Reste|ريست
-Promenade|Tmour|تمشور
+Pause|Istira7a|استراحة
+Promenade|Mssarya|مسارية
 Air|Hawa|هوا
 `,
   hygiene: `

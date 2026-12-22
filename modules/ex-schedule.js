@@ -56,7 +56,7 @@ const NAILS = [['🛁', 'S’installer au calme après le bain'], ['✂️', 'Pr
 const BED = [['🛏️', 'Tirer la couverture'], ['🧸', 'Poser le coussin'], ['🙌', 'Lisser avec les mains']];
 const BAG = [['📓', 'Mettre le cahier'], ['🖍️', 'Mettre la trousse'], ['🥪', 'Mettre le goûter'], ['🎒', 'Fermer le cartable']];
 
-const toilets = (id) => S(id, 'Aller aux toilettes', 'Nemchi l bit l ma', 'نمشي لبيت الما', '🚽', 5, { goalId: 'X.2', sub: TOILET });
+const toilets = (id) => S(id, 'Aller aux toilettes', 'Nemchi l twalit', 'نمشي للطواليط', '🚽', 5, { goalId: 'X.2', sub: TOILET });
 const prayer = (id) => S(id, 'Faire les ablutions et la prière', 'Ndir l wudu w nsalli', 'ندير الوضوء ونصلي', '🤲', 10, { sub: WUDU });
 const breakfast = (id) => S(id, 'Prendre le petit-déjeuner', 'Nfter', 'نفطر', '🥣', 15, { goalId: 'V.4' });
 const dress = (id) => S(id, 'S’habiller', 'Nlbes hwayji', 'نلبس حوايجي', '👕', 10, { goalId: 'U.4', sub: DRESS });
@@ -76,9 +76,9 @@ export const DEFAULT_ROUTINES = () => [
     S('s-jouer', 'Jouer / Ranger sa chambre', 'Nl3eb w nrettab bit', 'نلعب ونرتب بيتي', '🧸', 30),
     S('s-douche', 'Prendre sa douche', 'Ndouwech', 'ندوش', '🚿', 15, { goalId: 'W.4', sub: SHOWER }),
     S('s-diner', 'Dîner', 'Nt3echa', 'نتعشى', '🍽️', 20, { goalId: 'V.4' }),
-    S('s-dents', 'Se brosser les dents / Aller aux toilettes', 'Nghsel snani w nemchi l bit l ma', 'نغسل سناني ونمشي لبيت الما', '🪥', 5, { goalId: 'W.3', sub: [...TEETH, ...TOILET] }),
+    S('s-dents', 'Se brosser les dents / Aller aux toilettes', 'Nghsel snani w nemchi l twalit', 'نغسل سناني ونمشي للطواليط', '🪥', 5, { goalId: 'W.3', sub: [...TEETH, ...TOILET] }),
     prayer('s-priere'), story('s-histoire'),
-    S('s-coucher', 'Se coucher', 'N3es', 'نعس', '😴', 5),
+    S('s-coucher', 'Se coucher', 'Nn3ess', 'ننعس', '😴', 5),
   ] },
   { id: 'ecole', title: 'Journée d’école', emoji: '🏫', steps: [
     S('e-lever', 'Se lever', 'Nfiq', 'نفيق', '⏰', 5), toilets('e-toilettes'), dress('e-habiller'), breakfast('e-petitdej'), teeth('e-dents'),
@@ -142,7 +142,11 @@ function withDefaultSubSteps(routines) {
 }
 // v11.05 : une activité choisie avant la correction du mot garde son ancien texte dans le téléphone. Elle est relue avec le nouveau, comme le son.
 const ANCIENS = { 'نلعب البوزل فالدار': '🧩', 'نرسم ونلون': '🎨', 'ننكز فالترامبولين': '🤸‍♀️' };
+// Lot AK : « Toilettes » se dit طواليط, « dormir » se dit ننعس.
+const TEXTES_CORRIGES = { 'نمشي لبيت الما': ['Nemchi l twalit', 'نمشي للطواليط'], 'نغسل سناني ونمشي لبيت الما': ['Nghsel snani w nemchi l twalit', 'نغسل سناني ونمشي للطواليط'], نعس: ['Nn3ess', 'ننعس'] };
 export const motAJour = (step) => {
+  const direct = step && TEXTES_CORRIGES[step.ar];
+  if (direct) return { ...step, dr: direct[0], ar: direct[1] };
   const neuf = step && ANCIENS[step.ar] && STEP_REPLACEMENTS.find((r) => r[0] === ANCIENS[step.ar]);
   return neuf ? { ...step, dr: neuf[2], ar: neuf[3] } : step;
 };
