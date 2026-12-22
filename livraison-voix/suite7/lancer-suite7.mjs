@@ -1,4 +1,4 @@
-// lancer-suite7.mjs — Septième passage : mots refusés, pingouin et caissier, phrases des jeux, envoyés bruts (wav) à Claude, qui les nettoie.
+// lancer-suite7.mjs — Septième passage : mots refusés, pingouin et caissier, phrases des jeux, puis textes de Parler et des packs, envoyés bruts (wav) à Claude, qui les nettoie.
 // Aucune conversion sur ce PC. Lance : node lancer-suite7.mjs   (relançable : un essai déjà fait n'est jamais refait)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,24 +21,33 @@ const lire = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').f
 const voix = (genre, consignes, graines = '11,22') => lancer(process.execPath, [...env, 'fabriquer-suite7.mjs', '--liste', 'textes-suite7.json', '--sortie', 'suite7', '--voies', '3', '--genre', genre, '--consignes', consignes, '--graines', graines, '--essais', '1']);
 
 fs.mkdirSync(DEPOT, { recursive: true });
-const index = [];
-// 1) Nouveaux essais, avec des réglages différents à chaque fois.
+// Copie les essais réussis dans le dossier d'envoi, puis envoie tout. Rend le nombre d'essais, ou -1 si l'envoi n'est pas passé.
+function envoyer(message) {
+  const index = [];
+  const faits = new Map(lire(path.join(SORTIE, 'journal.jsonl')).map((j) => [j.fichier, j])); // un essai repris compte une seule fois
+  for (const j of faits.values()) {
+    const son = path.join(SORTIE, 'sons', j.fichier || '-');
+    if (j.statut === 'ÉCHEC' || !fs.existsSync(son) || fs.statSync(son).size > 700000) continue;
+    fs.copyFileSync(son, path.join(DEPOT, j.fichier));
+    index.push({ texte: j.texte, ids: j.ids, fichier: j.fichier, transcription: j.transcription, parlee: j.parlee, alertes: j.alertes });
+  }
+  console.log(`Essais avec du son : ${index.length}`);
+  fs.writeFileSync(path.join(DEPOT, 'index.json'), JSON.stringify(index, null, 1), 'utf8');
+  git('add', 'livraison-voix/suite7-bruts');
+  git('commit', '-q', '-m', message);
+  return git('push', 'origin', 'HEAD:voix-achird-2') === 0 ? index.length : -1;
+}
+
+// 1) Les 138 premières lignes, envoyées tout de suite : elles ne dépendent pas de la suite.
 if (voix('motg', 'V7,V8') === 3) process.exit(3); // code 3 : clé refusée
 voix('motf', 'V8');
 voix('phrase', 'V0,V7');
 voix('motq', 'V7,V8');
-let neufs = 0;
-for (const j of lire(path.join(SORTIE, 'journal.jsonl'))) {
-  const son = path.join(SORTIE, 'sons', j.fichier || '-');
-  if (j.statut === 'ÉCHEC' || !fs.existsSync(son) || fs.statSync(son).size > 700000) continue;
-  fs.copyFileSync(son, path.join(DEPOT, j.fichier)); neufs += 1;
-  index.push({ texte: j.texte, ids: j.ids, fichier: j.fichier, transcription: j.transcription, parlee: j.parlee, alertes: j.alertes });
-}
-console.log(`Nouveaux essais avec du son : ${neufs}`);
+const partie1 = envoyer('Voix Achird : septième passage, essais bruts, première partie');
+console.log(partie1 >= 0 ? `\nPREMIÈRE PARTIE ENVOYÉE : ${partie1} essais. Ne ferme pas la fenêtre, la suite continue.\n` : '\nPremière partie faite, pas encore envoyée. Ne ferme pas la fenêtre, elle partira avec la suite.\n');
 
-// 2) Envoi.
-fs.writeFileSync(path.join(DEPOT, 'index.json'), JSON.stringify(index, null, 1), 'utf8');
-git('add', 'livraison-voix/suite7-bruts');
-git('commit', '-q', '-m', 'Voix Achird : septième passage, essais bruts');
-const ok = git('push', 'origin', 'HEAD:voix-achird-2') === 0;
-console.log(ok ? `\nENVOI OK : ${index.length} essais\nTERMINÉ. Tu peux fermer la fenêtre.` : "\nL'envoi n'est pas passé. Colle les dernières lignes à Claude.");
+// 2) Phrases corrigées, cartes des packs, mots et verbes de Parler.
+voix('motr', 'V7,V8');
+voix('motv', 'V8', '11,22,33');
+const total = envoyer('Voix Achird : septième passage, essais bruts, deuxième partie');
+console.log(total >= 0 ? `\nENVOI OK : ${total} essais\nTERMINÉ. Tu peux fermer la fenêtre.` : "\nL'envoi n'est pas passé. Colle les dernières lignes à Claude.");

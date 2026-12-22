@@ -2071,6 +2071,2361 @@
    "types": [
     "refaire"
    ]
+  },
+  {
+   "cle": "s1",
+   "texte": "علاش كناخدو المضلّ؟",
+   "dire": "علاش كناخدو المْضَلّ؟",
+   "guide": "3lach kanakhdou l-mdell, a question, \"why do we take the umbrella?\"; the last word is l-mdell, emphatic D (ض), doubled l, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-31c76987"
+   ],
+   "fr": "Pourquoi prend-on un parapluie ?",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "s2",
+   "texte": "نجبد الملايا",
+   "dire": "نجبد الملايا",
+   "guide": "nejbed l-mlaya, \"I pull the bed cover\"; the verb ends on d, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-48b65e35"
+   ],
+   "fr": "Tirer la couverture",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "s3",
+   "texte": "نعنق النونوس",
+   "dire": "نعنّق النّونوس",
+   "guide": "n3enneq n-nounous, \"I hug the teddy bear\"; nounous like the French word; the verb ends on q, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-1e5f45da"
+   ],
+   "fr": "Serrer ma peluche / un câlin",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "s4",
+   "texte": "ناخد مناديل نقيين",
+   "dire": "ناخد مناديل نقيّين",
+   "guide": "nakhoud mnadel nqiyyin, \"I take clean tissues\"; the verb ends on d, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-54ece78b"
+   ],
+   "fr": "Prendre un mouchoir propre dans la boîte",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "s5",
+   "texte": "نحط المناديل على نيفي",
+   "dire": "نحط المناديل على نيفي",
+   "guide": "nhett l-mnadel 3la nifi, \"I put the tissues on my nose\"; the verb ends on t, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-590bbdbe"
+   ],
+   "fr": "Plier et poser le mouchoir sur mon nez",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "s6",
+   "texte": "نلوح المناديل فالزبل",
+   "dire": "نلوح المناديل فالزبل",
+   "guide": "nlouh l-mnadel f z-zbel, \"I throw the tissues in the bin\"; the verb ends on ح, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-60469ec3"
+   ],
+   "fr": "Jeter le mouchoir sale dans la poubelle",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t01",
+   "texte": "نسمع للأستاذة",
+   "dire": "نسمع للأُستادة",
+   "guide": "nesme3 l l-oustada, \"I listen to the teacher\"; the verb ends on ع, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-ecouter-maitresse"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t02",
+   "texte": "نهز يدي",
+   "dire": "نهزّ يدّي",
+   "guide": "nhezz yeddi, \"I raise my hand\"; doubled z, doubled d, no \"oo\" after the verb, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-lever-main"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t03",
+   "texte": "كرشي كتضرني",
+   "dire": "كرشي كتضرّني",
+   "guide": "kerchi katderrni, \"my tummy hurts\"; emphatic D (ض), rolled r, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-mal-ventre"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t04",
+   "texte": "ودني كتضرني",
+   "dire": "ودني كتضرّني",
+   "guide": "wedni katderrni, \"my ear hurts\"; emphatic D (ض), rolled r, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-mal-oreilles"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t05",
+   "texte": "دوا",
+   "dire": "دوا",
+   "guide": "dwa, \"medicine\", one short syllable, no vowel between d and w, never \"dawaa\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-medicament"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t06",
+   "texte": "فاصما",
+   "dire": "فاصما",
+   "guide": "fasma, \"plaster\", emphatic S (ص), said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-pansement"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t07",
+   "texte": "ميزان السخانة",
+   "dire": "ميزان السّخانة",
+   "guide": "mizan s-skhana, \"thermometer\"; doubled s at the start of the second word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-thermometre"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t08",
+   "texte": "كاسك",
+   "dire": "كاسك",
+   "guide": "kask, like the French word \"casque\", one syllable, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-casque-bruit"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t09",
+   "texte": "مسمن",
+   "dire": "مْسَمّن",
+   "guide": "msemmen, the Moroccan square pancake; doubled m, never \"mousman\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-msemen"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t10",
+   "texte": "حوت",
+   "dire": "حوت",
+   "guide": "hout, \"fish\", strong ح, long \"oo\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-poisson"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t11",
+   "texte": "لابيسين",
+   "dire": "لاپيسين",
+   "guide": "lapissine, like the French words \"la piscine\", with a p, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-piscine"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t12",
+   "texte": "البحر",
+   "dire": "لْبحر",
+   "guide": "l-bhar, \"the sea\"; starts directly on l, strong ح, never \"al-bahru\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-plage"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t13",
+   "texte": "نتسارى",
+   "dire": "نتسّارى",
+   "guide": "ntssara, \"I go for a walk\"; doubled s, ends on a long \"a\", never \"oo\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-pack-promener"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t14",
+   "texte": "خبز الفران",
+   "dire": "خبز الفرّان",
+   "guide": "khobz l-ferran, \"bread from the oven\"; doubled r, never \"firaan\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-rural-aghrum"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t15",
+   "texte": "زيت العود",
+   "dire": "زيت العود",
+   "guide": "zit l-3oud, \"olive oil\"; clear ع, long \"oo\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-rural-zzit"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t16",
+   "texte": "العسل",
+   "dire": "لْعسل",
+   "guide": "l-3sel, \"honey\"; starts directly on l, clear ع directly followed by s, never \"al-3asalu\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-rural-tamment"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t17",
+   "texte": "اللبن",
+   "dire": "اللّبن",
+   "guide": "l-lben, \"buttermilk\"; doubled l at the start, never \"al-labanu\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-rural-aghi"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t18",
+   "texte": "العين",
+   "dire": "لْعين",
+   "guide": "l-3in, \"the water spring\"; starts directly on l, clear ع, long \"ee\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-rural-tala"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "t19",
+   "texte": "البير",
+   "dire": "لْبير",
+   "guide": "l-bir, \"the well\"; starts directly on l, long \"ee\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "c-rural-anu"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u01",
+   "texte": "فرحانة",
+   "dire": "فرحانة",
+   "guide": "ferhana, \"happy\" (she), strong ح; feminine form, ends on a short \"a\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-d9f2a498"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u02",
+   "texte": "حزينة",
+   "dire": "حْزينة",
+   "guide": "hzina, \"sad\" (she), strong ح directly followed by z; feminine form, ends on a short \"a\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-fb38c2c7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u03",
+   "texte": "مقلقة",
+   "dire": "مْقلّقة",
+   "guide": "mqellqa, \"upset\" (she), deep q twice, doubled l; feminine form, ends on a short \"a\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-a4b47077"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u04",
+   "texte": "عيانة",
+   "dire": "عيّانة",
+   "guide": "3eyyana, \"tired\" (she), clear ع, doubled y; feminine form, ends on a short \"a\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-56c7a417"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u05",
+   "texte": "فخورة",
+   "dire": "فْخورة",
+   "guide": "fkhoura, \"proud\" (she), no vowel between f and kh; feminine form, ends on a short \"a\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-f46210d7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u06",
+   "texte": "حمرا",
+   "dire": "حمرا",
+   "guide": "hemra, \"red\" (feminine), strong ح, never \"hamraa2\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-daccedda"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u07",
+   "texte": "زرقا",
+   "dire": "زرقا",
+   "guide": "zerqa, \"blue\" (feminine), deep q, never \"zarqaa2\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-ea8de8b9"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u08",
+   "texte": "صفرا",
+   "dire": "صفرا",
+   "guide": "sefra, \"yellow\" (feminine), emphatic S (ص), never \"safraa2\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-4cb27d76"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u09",
+   "texte": "خضرا",
+   "dire": "خضرا",
+   "guide": "khedra, \"green\" (feminine), emphatic D (ض), never \"khadraa2\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-421aadfd"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u10",
+   "texte": "سخونة",
+   "dire": "سْخونة",
+   "guide": "skhouna, \"hot\" (feminine), starts s-kh with no vowel between; feminine form, ends on a short \"a\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-769ddd80"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u11",
+   "texte": "مدورة",
+   "dire": "مْدوّرة",
+   "guide": "mdewwra, \"round\" (feminine), doubled w; feminine form, ends on a short \"a\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-11bfd99c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u12",
+   "texte": "بنانة",
+   "dire": "بنانة",
+   "guide": "banana, \"one banana\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-be7cdd31"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u13",
+   "texte": "الگاطو",
+   "dire": "لْگاطو",
+   "guide": "l-gato, \"the cake\", like the French word \"gâteau\"; the letter گ is a hard \"g\" as in \"go\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-ad159034"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u14",
+   "texte": "الروز",
+   "dire": "الرّوز",
+   "guide": "r-rouz, \"the rice\"; the article is a doubled r, never \"al-rouz\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-148d4b66"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u15",
+   "texte": "الفرماج",
+   "dire": "لْفرماج",
+   "guide": "l-fermaj, \"the cheese\", like the French word \"fromage\" with a Moroccan accent; ends on j as in \"je\", said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-a9f727ef"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u16",
+   "texte": "ف الترامبولين",
+   "dire": "فالتّرامبولين",
+   "guide": "f t-trampoline, \"on the trampoline\", like the French word \"trampoline\"; f is glued to the next word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-e5afb2a8"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u17",
+   "texte": "بالكورة",
+   "dire": "بالكورة",
+   "guide": "b l-koura, \"with the ball\"; one single word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-bfbef00f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u18",
+   "texte": "ف الطابليط",
+   "dire": "فالطّابليط",
+   "guide": "f t-tablit, \"on the tablet\", like the French word \"tablette\"; f is glued to the next word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-1b5146a7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u19",
+   "texte": "الرسوم",
+   "dire": "الرُّسوم",
+   "guide": "r-rousoum, \"the cartoons\"; the article is a doubled r, ends on m, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-8bf5e54f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u20",
+   "texte": "بالمونيكا",
+   "dire": "بالمونيكا",
+   "guide": "b l-mounika, \"with the doll\"; one single word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-77636cd1"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u21",
+   "texte": "ف الطياشة",
+   "dire": "فالطّيّاشة",
+   "guide": "f t-teyyacha, \"on the swing\"; emphatic T (ط), doubled y; f is glued to the next word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-13944bac"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u22",
+   "texte": "لدار",
+   "dire": "لدّار",
+   "guide": "l d-dar, \"to the house\"; doubled d, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-2c685ee3"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u23",
+   "texte": "ف الطوموبيل",
+   "dire": "فالطّوموبيل",
+   "guide": "f t-tomobil, \"in the car\"; emphatic T (ط); f is glued to the next word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-83e03b30"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u24",
+   "texte": "للجردة",
+   "dire": "للجردة",
+   "guide": "lel-jerda, \"to the park\"; one single word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-e9622171"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u25",
+   "texte": "للمدرسة",
+   "dire": "للمدرسة",
+   "guide": "lel-medrasa, \"to school\"; one single word, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-3e2b3001"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u26",
+   "texte": "للحمام",
+   "dire": "للحمّام",
+   "guide": "lel-hemmam, \"to the bath\"; strong ح, doubled m, never \"hmam\" (pigeons), said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-a686826f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u27",
+   "texte": "الأستاذة",
+   "dire": "الأُستادة",
+   "guide": "l-oustada, \"the teacher\" (woman); starts directly on l, said in one single breath with no gap",
+   "groupe": "motr",
+   "son": false,
+   "ids": [
+    "dit-5a0a9162"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v001",
+   "texte": "كناكل",
+   "dire": "كناكل",
+   "guide": "kanakoul, \"I am eating\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-e46064fa"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v002",
+   "texte": "كياكل",
+   "dire": "كياكل",
+   "guide": "kayakoul, \"he is eating\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-87e3f0bb"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v003",
+   "texte": "كليت",
+   "dire": "كْليت",
+   "guide": "klit, \"I ate\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-b0d7f85f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v004",
+   "texte": "كلات",
+   "dire": "كْلات",
+   "guide": "klat, \"she ate\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-9b03d2b1"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v005",
+   "texte": "كنشرب",
+   "dire": "كنشرب",
+   "guide": "kanchreb, \"I am drinking\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-34fed021"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v006",
+   "texte": "كتشرب",
+   "dire": "كتشرب",
+   "guide": "katchreb, \"she is drinking\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-37a5f60a"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v007",
+   "texte": "شربت",
+   "dire": "شْرَبْت",
+   "guide": "chrebt, \"I drank\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-678d6195"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v008",
+   "texte": "شربات",
+   "dire": "شَرْبات",
+   "guide": "cherbat, \"she drank\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-d2fb6b35"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v009",
+   "texte": "كيلعب",
+   "dire": "كيلعب",
+   "guide": "kayl3eb, \"he is playing\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-8eba9da6"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v010",
+   "texte": "كتلعب",
+   "dire": "كتلعب",
+   "guide": "katl3eb, \"she is playing\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-838b0afb"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v011",
+   "texte": "لعبت",
+   "dire": "لْعَبْت",
+   "guide": "l3ebt, \"I played\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-6254a06c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v012",
+   "texte": "لعبات",
+   "dire": "لَعْبات",
+   "guide": "le3bat, \"she played\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-819223ed"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v013",
+   "texte": "كنجري",
+   "dire": "كنجري",
+   "guide": "kanjri, \"I am running\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-c3a9418c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v014",
+   "texte": "كيجري",
+   "dire": "كيجري",
+   "guide": "kayjri, \"he is running\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-cd69447a"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v015",
+   "texte": "كتجري",
+   "dire": "كتجري",
+   "guide": "katjri, \"she is running\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-30e3f665"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v016",
+   "texte": "جريت",
+   "dire": "جْريت",
+   "guide": "jrit, \"I ran\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-173d7014"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v017",
+   "texte": "جرى",
+   "dire": "جْرى",
+   "guide": "jra, \"he ran\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-4180b770"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v018",
+   "texte": "جرات",
+   "dire": "جْرات",
+   "guide": "jrat, \"she ran\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-94cd2513"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v019",
+   "texte": "نعطي",
+   "dire": "نعطي",
+   "guide": "ne3ti, \"I give\"; no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-13d11b24"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v020",
+   "texte": "تعطي",
+   "dire": "تعطي",
+   "guide": "te3ti, \"she gives\"; no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-fb5ca487"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v021",
+   "texte": "كيعطي",
+   "dire": "كيعطي",
+   "guide": "kay3ti, \"he is giving\"; no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-9edbffd4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v022",
+   "texte": "كتعطي",
+   "dire": "كتعطي",
+   "guide": "kat3ti, \"she is giving\"; no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-28ae1c40"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v023",
+   "texte": "عطيت",
+   "dire": "عْطيت",
+   "guide": "3tit, \"I gave\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-6a0f8338"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v024",
+   "texte": "عطات",
+   "dire": "عْطات",
+   "guide": "3tat, \"she gave\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-455432ee"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v025",
+   "texte": "تقطع",
+   "dire": "تقطع",
+   "guide": "teqte3, \"she cuts\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-8022a32b"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v026",
+   "texte": "كنقطع",
+   "dire": "كنقطع",
+   "guide": "kanqte3, \"I am cutting\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-9736b856"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v027",
+   "texte": "كيقطع",
+   "dire": "كيقطع",
+   "guide": "kayqte3, \"he is cutting\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-d9c384ec"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v028",
+   "texte": "كتقطع",
+   "dire": "كتقطع",
+   "guide": "katqte3, \"she is cutting\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-710c393e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v029",
+   "texte": "قطعت",
+   "dire": "قْطَعْت",
+   "guide": "qte3t, \"I cut\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-e93a8daa"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v030",
+   "texte": "قطعات",
+   "dire": "قَطْعات",
+   "guide": "qet3at, \"she cut\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-f685e9ec"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v031",
+   "texte": "ينقز",
+   "dire": "ينقّز",
+   "guide": "yneqqez, \"he jumps\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-97c0f172"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v032",
+   "texte": "تنقز",
+   "dire": "تنقّز",
+   "guide": "tneqqez, \"she jumps\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-ffb1e99c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v033",
+   "texte": "كننقز",
+   "dire": "كننقّز",
+   "guide": "kanneqqez, \"I am jumping\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-72ddc474"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v034",
+   "texte": "كينقز",
+   "dire": "كينقّز",
+   "guide": "kayneqqez, \"he is jumping\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-dc7df4d4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v035",
+   "texte": "كتنقز",
+   "dire": "كتنقّز",
+   "guide": "katneqqez, \"she is jumping\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-99f473f4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v036",
+   "texte": "نقزت",
+   "dire": "نقّزت",
+   "guide": "neqqezt, \"I jumped\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-87d8d866"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v037",
+   "texte": "نقز",
+   "dire": "نقّز",
+   "guide": "neqqez, \"he jumped\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-fa751606"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v038",
+   "texte": "نقزات",
+   "dire": "نقّزات",
+   "guide": "neqqzat, \"she jumped\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-2173ee6c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v039",
+   "texte": "تغسل",
+   "dire": "تغسل",
+   "guide": "teghsel, \"she washes\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-1e9c5506"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v040",
+   "texte": "كنغسل",
+   "dire": "كنغسل",
+   "guide": "kanghsel, \"I am washing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-74b02b9e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v041",
+   "texte": "كيغسل",
+   "dire": "كيغسل",
+   "guide": "kayghsel, \"he is washing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-3e358c56"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v042",
+   "texte": "كتغسل",
+   "dire": "كتغسل",
+   "guide": "katghsel, \"she is washing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-719377cf"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v043",
+   "texte": "غسلت",
+   "dire": "غْسَلْت",
+   "guide": "ghselt, \"I washed\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-c9f79ba3"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v044",
+   "texte": "غسلات",
+   "dire": "غَسْلات",
+   "guide": "gheslat, \"she washed\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-5707b2de"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v045",
+   "texte": "كنرسم",
+   "dire": "كنرسم",
+   "guide": "kanrsem, \"I am drawing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-f72c678d"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v046",
+   "texte": "كيرسم",
+   "dire": "كيرسم",
+   "guide": "kayrsem, \"he is drawing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-8633b441"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v047",
+   "texte": "كترسم",
+   "dire": "كترسم",
+   "guide": "katrsem, \"she is drawing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-37ec87db"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v048",
+   "texte": "رسمت",
+   "dire": "رْسَمْت",
+   "guide": "rsemt, \"I drew\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-e0bb784e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v049",
+   "texte": "رسمات",
+   "dire": "رَسْمات",
+   "guide": "resmat, \"she drew\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-86bebc4d"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v050",
+   "texte": "يحل",
+   "dire": "يحلّ",
+   "guide": "yhell, \"he opens\"; ends on its last consonant, no \"oo\" at the end; strong ح, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-d7ed81c0"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v051",
+   "texte": "تحل",
+   "dire": "تحلّ",
+   "guide": "thell, \"she opens\"; ends on its last consonant, no \"oo\" at the end; strong ح, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-f96d582f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v052",
+   "texte": "كنحل",
+   "dire": "كنحلّ",
+   "guide": "kanhell, \"I am opening\"; ends on its last consonant, no \"oo\" at the end; strong ح, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-913e136e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v053",
+   "texte": "كيحل",
+   "dire": "كيحلّ",
+   "guide": "kayhell, \"he is opening\"; ends on its last consonant, no \"oo\" at the end; strong ح, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-e2f01134"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v054",
+   "texte": "كتحل",
+   "dire": "كتحلّ",
+   "guide": "kathell, \"she is opening\"; ends on its last consonant, no \"oo\" at the end; strong ح, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-2cc847f7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v055",
+   "texte": "حليت",
+   "dire": "حلّيت",
+   "guide": "hellit, \"I opened\"; ends on its last consonant, no \"oo\" at the end; strong ح, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-322cae53"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v056",
+   "texte": "حلات",
+   "dire": "حلّات",
+   "guide": "hellat, \"she opened\"; ends on its last consonant, no \"oo\" at the end; strong ح, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-0c47d27c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v057",
+   "texte": "ينعس",
+   "dire": "ينعس",
+   "guide": "yen3es, \"he sleeps\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-ccf537fe"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v058",
+   "texte": "تنعس",
+   "dire": "تنعس",
+   "guide": "ten3es, \"she sleeps\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-c235b5b5"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v059",
+   "texte": "كننعس",
+   "dire": "كننعس",
+   "guide": "kann3es, \"I am sleeping\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-0ad7ae24"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v060",
+   "texte": "كينعس",
+   "dire": "كينعس",
+   "guide": "kayn3es, \"he is sleeping\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-fc852f47"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v061",
+   "texte": "كتنعس",
+   "dire": "كتنعس",
+   "guide": "katn3es, \"she is sleeping\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-6b3a8438"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v062",
+   "texte": "نعست",
+   "dire": "نْعَسْت",
+   "guide": "n3est, \"I slept\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-52a43a3e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v063",
+   "texte": "نعس",
+   "dire": "نْعَس",
+   "guide": "n3es, \"he slept\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-28da1028"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v064",
+   "texte": "نعسات",
+   "dire": "نَعْسات",
+   "guide": "ne3sat, \"she slept\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-3f72160e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v065",
+   "texte": "يبدل",
+   "dire": "يبدّل",
+   "guide": "ybeddel, \"he changes\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-9fcf2c88"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v066",
+   "texte": "تبدل",
+   "dire": "تبدّل",
+   "guide": "tbeddel, \"she changes\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-9f296e3d"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v067",
+   "texte": "كنبدل",
+   "dire": "كنبدّل",
+   "guide": "kanbeddel, \"I am changing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-c4fe4439"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v068",
+   "texte": "كيبدل",
+   "dire": "كيبدّل",
+   "guide": "kaybeddel, \"he is changing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-56f1c3ba"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v069",
+   "texte": "كتبدل",
+   "dire": "كتبدّل",
+   "guide": "katbeddel, \"she is changing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-06f17730"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v070",
+   "texte": "بدلت",
+   "dire": "بدّلت",
+   "guide": "beddelt, \"I changed\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-9cdb683f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v071",
+   "texte": "بدل",
+   "dire": "بدّل",
+   "guide": "beddel, \"he changed\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-83b35523"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v072",
+   "texte": "بدلات",
+   "dire": "بدّلات",
+   "guide": "beddlat, \"she changed\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-2b31d4c5"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v073",
+   "texte": "يقرا",
+   "dire": "يقرا",
+   "guide": "yeqra, \"he reads\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-27530276"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v074",
+   "texte": "تقرا",
+   "dire": "تقرا",
+   "guide": "teqra, \"she reads\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-4b2ca278"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v075",
+   "texte": "كنقرا",
+   "dire": "كنقرا",
+   "guide": "kanqra, \"I am reading\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-616e16e2"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v076",
+   "texte": "كيقرا",
+   "dire": "كيقرا",
+   "guide": "kayqra, \"he is reading\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-8cfee014"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v077",
+   "texte": "قريت",
+   "dire": "قْريت",
+   "guide": "qrit, \"I read\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-c65f6e6d"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v078",
+   "texte": "قرات",
+   "dire": "قْرات",
+   "guide": "qrat, \"she read\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-ae92e3e5"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v079",
+   "texte": "تكتب",
+   "dire": "تكتب",
+   "guide": "tekteb, \"she writes\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-eb925893"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v080",
+   "texte": "كنكتب",
+   "dire": "كنكتب",
+   "guide": "kankteb, \"I am writing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-9f7bd6bc"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v081",
+   "texte": "كيكتب",
+   "dire": "كيكتب",
+   "guide": "kaykteb, \"he is writing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-c6967c38"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v082",
+   "texte": "كتكتب",
+   "dire": "كتكتب",
+   "guide": "katkteb, \"she is writing\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-bfcaf434"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v083",
+   "texte": "كتبت",
+   "dire": "كْتَبْت",
+   "guide": "ktebt, \"I wrote\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-880b337b"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v084",
+   "texte": "كتب",
+   "dire": "كْتَب",
+   "guide": "kteb, \"he wrote\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-7dec143e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v085",
+   "texte": "كتبات",
+   "dire": "كَتْبات",
+   "guide": "ketbat, \"she wrote\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-42bd73f4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v086",
+   "texte": "يشوف",
+   "dire": "يشوف",
+   "guide": "ychouf, \"he looks\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-e76f0796"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v087",
+   "texte": "تشوف",
+   "dire": "تشوف",
+   "guide": "tchouf, \"she looks\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-58ad5393"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v088",
+   "texte": "كنشوف",
+   "dire": "كنشوف",
+   "guide": "kanchouf, \"I am looking\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-5438c7ef"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v089",
+   "texte": "كيشوف",
+   "dire": "كيشوف",
+   "guide": "kaychouf, \"he is looking\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-abb96b7f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v090",
+   "texte": "كتشوف",
+   "dire": "كتشوف",
+   "guide": "katchouf, \"she is looking\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-ff048b22"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v091",
+   "texte": "شفت",
+   "dire": "شَفْت",
+   "guide": "cheft, \"I looked\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-d86c1d75"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v092",
+   "texte": "شافت",
+   "dire": "شافت",
+   "guide": "chafet, \"she looked\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-77c60363"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v093",
+   "texte": "يسمع",
+   "dire": "يسمع",
+   "guide": "yesme3, \"he listens\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-d52adf24"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v094",
+   "texte": "تسمع",
+   "dire": "تسمع",
+   "guide": "tesme3, \"she listens\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-a1db4f3b"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v095",
+   "texte": "كنسمع",
+   "dire": "كنسمع",
+   "guide": "kansme3, \"I am listening\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-af22887c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v096",
+   "texte": "كيسمع",
+   "dire": "كيسمع",
+   "guide": "kaysme3, \"he is listening\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-73dca2ff"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v097",
+   "texte": "كتسمع",
+   "dire": "كتسمع",
+   "guide": "katsme3, \"she is listening\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-0a393462"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v098",
+   "texte": "سمعت",
+   "dire": "سْمَعْت",
+   "guide": "sme3t, \"I listened\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-8460fa1c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v099",
+   "texte": "سمعات",
+   "dire": "سَمْعات",
+   "guide": "sem3at, \"she listened\"; ends on its last consonant, no \"oo\" at the end; clear ع, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-c84f11c8"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v100",
+   "texte": "تمشي",
+   "dire": "تمشي",
+   "guide": "temchi, \"she goes\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-0c2a7418"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v101",
+   "texte": "كنمشي",
+   "dire": "كنمشي",
+   "guide": "kanmchi, \"I am going\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-03b56be4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v102",
+   "texte": "كيمشي",
+   "dire": "كيمشي",
+   "guide": "kaymchi, \"he is going\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-d85bf5c4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v103",
+   "texte": "كتمشي",
+   "dire": "كتمشي",
+   "guide": "katmchi, \"she is going\"; no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-b83195d7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v104",
+   "texte": "مشيت",
+   "dire": "مْشيت",
+   "guide": "mchit, \"I went\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-ba8fbb55"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v105",
+   "texte": "مشات",
+   "dire": "مْشات",
+   "guide": "mchat, \"she went\"; ends on its last consonant, no \"oo\" at the end, said in one single breath with no gap",
+   "groupe": "motv",
+   "son": false,
+   "ids": [
+    "dit-30202a19"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
   }
  ]
 }
