@@ -45,3 +45,10 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - Darija : deux images d'un même jeu n'ont jamais le même mot (balle et ballon : كورة).
 - « Trouve l'intrus » : au moins trois images, même au niveau 1.
 - Phrases réécrites : E.6 (voix douce), G.5 (parties), C.7 (« n'est pas »), guillemets de C.3 et C.8.
+
+### AE-12 — Dernier passage bouton par bouton
+- Nombres : en darija, « 1, 2, 3 » étaient dits « un, deux, trois » par la voix française ; ils sont dits واحد، جوج، تلاتة (0 à 20), et par la voix arabe en arabe classique.
+- Arabe classique : les étapes de la journée étaient écrites en darija et dites en français ; elles sont écrites et dites en arabe classique.
+- Français : « d'Mon enfant » → « de mon enfant » ; épeler le prénom absent ne donne plus une lettre vide.
+- Réglages parent : le panneau occupe tout l'écran ; coin calme : seul le son choisi est rempli.
+- Image du coussin (faire le lit) : c'était une peluche.

@@ -13,7 +13,7 @@ import { fetchWithTimeout } from './modules/net-fetch.js';
 import { takeVoice } from './modules/voice-ready.js';
 import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer } from './modules/voice-audio.js';
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
-import { scriptRuns, spokenWord } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
+import { scriptRuns, spokenWord, numbersInDarija } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
 import { normWord } from './modules/word-key.js';
 import { getActiveLang } from './modules/section-i18n.js';
 import { arabicText, wantsArabic } from './modules/ecran-arabe.js'; // Lot AE : plus de français en darija ni en arabe
@@ -170,11 +170,15 @@ export function unlockAudio() {
 export async function speak(words, { lang, rate = RATE } = {}) {
   const child = getActiveLang();
   const text = lang === 'fr' ? words : arabicText(words, child);
-  const runs = scriptRuns(text, lang || (text !== words ? 'ar' : 'fr'));
+  // Lot AE : un nombre seul n'a pas de lettres ; en darija et en arabe, il est dit par la voix arabe.
+  const plain = wantsArabic(child) && !/[A-Za-z\u00C0-\u024F]/.test(text);
+  const runs = scriptRuns(text, lang || (text !== words || plain ? 'ar' : 'fr'));
   if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
   for (const run of runs) {
-    const file = child === 'dr' && run.lang !== 'fr' ? darijaFile(run.text) : null;
-    if (!file || !await playUrl(file)) await speakOne(run.text, run.lang, rate);
+    const dr = child === 'dr' && run.lang !== 'fr';
+    const said = dr ? numbersInDarija(run.text) : run.text;
+    const file = dr ? darijaFile(run.text) || darijaFile(said) : null;
+    if (!file || !await playUrl(file)) await speakOne(said, run.lang, rate);
   }
   return undefined;
 }

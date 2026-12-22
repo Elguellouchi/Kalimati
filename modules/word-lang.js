@@ -8,7 +8,7 @@
 //   3) en darija, un mot de jeu tiré du catalogue français est remplacé par son mot darija du lexique
 //      (modules/game-words-dr.js). S'il n'y en a pas, le mot français reste, dit par la voix française.
 // Dépendances : word-key.js, game-words-dr.js.
-// API exportée : stepIn, hasArabicScript, voiceLangFor, scriptRuns, darijaOf, displayWord, spokenWord, boardWords, missingDarijaWords.
+// API exportée : stepIn, hasArabicScript, voiceLangFor, scriptRuns, darijaOf, numbersInDarija, displayWord, spokenWord, boardWords, missingDarijaWords.
 // État partagé : liste des mots sans darija rencontrés (pour le journal, sans donnée personnelle).
 // Journal erreurs : aucun ici (speech.js note les mots manquants).
 // Tests : tools/test-lot-ad.mjs.
@@ -32,7 +32,7 @@ const hasLatinLetters = (text) => LATIN_RE.test(String(text || ''));
 export function voiceLangFor(text, lang = 'fr') {
   const code = lang || 'fr';
   if (hasArabicScript(text)) return 'ar';
-  if (ARABIC_VOICE_LANGS.has(code)) return 'fr';
+  if (ARABIC_VOICE_LANGS.has(code)) return hasLatinLetters(text) ? 'fr' : 'ar'; // Lot AE : un nombre seul suit la langue de l'enfant
   return code;
 }
 
@@ -71,6 +71,10 @@ export function darijaOf(fr, id = '') {
   if (!entry || !entry[0]) return null;
   return { ar: entry[0], lat: entry[1] || '' };
 }
+
+// Lot AE : les nombres se disent en darija (« 2 » → جوج), jamais « deux » par la voix française.
+const NUMBERS_DR = 'زيرو واحد جوج تلاتة ربعة خمسة ستة سبعة تمنية تسعود عشرة حداش طناش تلاتاش ربعتاش خمستاش ستاش سبعتاش تمنتاش تسعتاش عشرين'.split(' ');
+export const numbersInDarija = (text) => String(text || '').replace(/(^|[^\d.,/%])(\d{1,2})(?![\d%/]|[.,]\d)/g, (all, before, n) => (NUMBERS_DR[Number(n)] ? before + NUMBERS_DR[Number(n)] : all));
 
 const missing = new Set();
 export const missingDarijaWords = () => [...missing];

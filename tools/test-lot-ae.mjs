@@ -110,3 +110,11 @@ assert.equal(new Set(uniques).size, uniques.length);
 assert.ok(uniques.length < CATALOG.length && uniques.length > CATALOG.length - 20);
 assert.equal(sansHomonymes(CATALOG, 'fr'), CATALOG);
 ok(`L AE-06 — ${uniques.length} mots darija tous différents dans les jeux`);
+
+// L AE-07 : les nombres se disent en darija, jamais par la voix française.
+const { numbersInDarija } = await load('modules/word-lang.js');
+assert.equal(numbersInDarija('2'), 'جوج');
+assert.equal(numbersInDarija('2 زايد 1، شحال بالكل؟'), 'جوج زايد واحد، شحال بالكل؟');
+assert.equal(numbersInDarija('20'), 'عشرين');
+assert.equal(numbersInDarija('v10.99 · 35 · 12:30 · 0,5 · 10%'), 'v10.99 · 35 · طناش:30 · 0,5 · 10%');
+ok('L AE-07 — nombres de 0 à 20 dits en darija');
