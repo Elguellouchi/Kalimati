@@ -1,0 +1,1491 @@
+[
+ {
+  "texte": "عادي تكون حزين",
+  "ids": [
+   "ami-hmama-2",
+   "dit-5928d079"
+  ],
+  "fichier": "ancien-suite3-t0013__repris.wav",
+  "transcription": "عادي تكون حزين",
+  "parlee": 3.34,
+  "alertes": []
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "ancien-suite3-s0034__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e1.wav",
+  "transcription": "رَ",
+  "parlee": 0.33,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "ancien-suite3-s0034__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e2.wav",
+  "transcription": "رَ",
+  "parlee": 0.33,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "ancien-suite3-s0034__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e3.wav",
+  "transcription": "رَ",
+  "parlee": 0.33,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "ancien-suite3-s0034__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e4.wav",
+  "transcription": "رَ",
+  "parlee": 0.33,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "ancien-suite3-s0034__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e5.wav",
+  "transcription": "رَ",
+  "parlee": 0.33,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "ancien-suite3-s0059__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e1.wav",
+  "transcription": "بَ",
+  "parlee": 0.45,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "ancien-suite3-s0059__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e2.wav",
+  "transcription": "بَ",
+  "parlee": 0.38,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "ancien-suite3-s0059__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e3.wav",
+  "transcription": "بَ",
+  "parlee": 0.38,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "ancien-suite3-s0059__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e4.wav",
+  "transcription": "بَ",
+  "parlee": 0.38,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "ancien-suite3-s0059__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e5.wav",
+  "transcription": "بَ",
+  "parlee": 0.45,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "ancien-suite3-s0059__2.5-flash-na-latest_Achird_V4_tdef_gx_seul__e6.wav",
+  "transcription": "بَ",
+  "parlee": 0.45,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "ancien-suite3-s0034__2.5-flash-na-latest_Achird_V4_tdef_gx_guillemets__e1.wav",
+  "transcription": "رَ",
+  "parlee": 0.32,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "ancien-suite3-s0045__2.5-flash-na-latest_Achird_V4_tdef_gx_guillemets__e1.wav",
+  "transcription": "حَه",
+  "parlee": 0.39,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "ancien-suite3-s0045__2.5-flash-na-latest_Achird_V4_tdef_gx_guillemets__e2.wav",
+  "transcription": "حَه",
+  "parlee": 0.39,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "ancien-suite3-s0045__2.5-flash-na-latest_Achird_V4_tdef_gx_guillemets__e3.wav",
+  "transcription": "حَه",
+  "parlee": 0.39,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "ancien-suite3-s0045__2.5-flash-na-latest_Achird_V4_tdef_gx_guillemets__e4.wav",
+  "transcription": "حَه",
+  "parlee": 0.39,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "رررررر",
+  "ids": [
+   "dit-73158cef"
+  ],
+  "fichier": "ancien-suite3-s0064__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e1.wav",
+  "transcription": "ررررر",
+  "parlee": 0.22,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "سسسسسس",
+  "ids": [
+   "dit-fd4f6c26"
+  ],
+  "fichier": "ancien-suite3-s0063__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e2.wav",
+  "transcription": "سسسسس",
+  "parlee": 5.1,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "سسسسسس",
+  "ids": [
+   "dit-fd4f6c26"
+  ],
+  "fichier": "ancien-suite3-s0063__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e3.wav",
+  "transcription": "سسسسس",
+  "parlee": 5.1,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "سسسسسس",
+  "ids": [
+   "dit-fd4f6c26"
+  ],
+  "fichier": "ancien-suite3-s0063__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e4.wav",
+  "transcription": "سسسسس",
+  "parlee": 10.14,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "ancien-suite3-s0066__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e1.wav",
+  "transcription": "ل",
+  "parlee": 11.36,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "سسسسسس",
+  "ids": [
+   "dit-fd4f6c26"
+  ],
+  "fichier": "ancien-suite3-s0063__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e5.wav",
+  "transcription": "سسسسس",
+  "parlee": 5.1,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "سسسسسس",
+  "ids": [
+   "dit-fd4f6c26"
+  ],
+  "fichier": "ancien-suite3-s0063__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e6.wav",
+  "transcription": "سسسسس",
+  "parlee": 5.1,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "ancien-suite3-s0066__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e5.wav",
+  "transcription": "ل",
+  "parlee": 11.36,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "تْ تْ تْ",
+  "ids": [
+   "dit-c33b087a"
+  ],
+  "fichier": "ancien-suite3-s0071__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e1.wav",
+  "transcription": "تْ تْ تْ",
+  "parlee": 0.07,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "بْ بْ بْ",
+  "ids": [
+   "dit-fb17306b"
+  ],
+  "fichier": "ancien-suite3-s0070__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e1.wav",
+  "transcription": "بْ بْ بْ",
+  "parlee": 5.78,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "تْ تْ تْ",
+  "ids": [
+   "dit-c33b087a"
+  ],
+  "fichier": "ancien-suite3-s0071__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e2.wav",
+  "transcription": "تْ تْ تْ",
+  "parlee": 0.07,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "تْ تْ تْ",
+  "ids": [
+   "dit-c33b087a"
+  ],
+  "fichier": "ancien-suite3-s0071__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e3.wav",
+  "transcription": "تْ تْ تْ",
+  "parlee": 0.07,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "بْ بْ بْ",
+  "ids": [
+   "dit-fb17306b"
+  ],
+  "fichier": "ancien-suite3-s0070__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e2.wav",
+  "transcription": "بْ بْ بْ",
+  "parlee": 6.1,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "بْ بْ بْ",
+  "ids": [
+   "dit-fb17306b"
+  ],
+  "fichier": "ancien-suite3-s0070__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e4.wav",
+  "transcription": "بْ بْ بْ",
+  "parlee": 5.78,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "بْ بْ بْ",
+  "ids": [
+   "dit-fb17306b"
+  ],
+  "fichier": "ancien-suite3-s0070__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e5.wav",
+  "transcription": "بْ بْ بْ",
+  "parlee": 5.94,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "بْ بْ بْ",
+  "ids": [
+   "dit-fb17306b"
+  ],
+  "fichier": "ancien-suite3-s0070__2.5-flash-na-latest_Achird_V5_tdef_gx_seul__e6.wav",
+  "transcription": "بْ بْ بْ",
+  "parlee": 6.42,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "ancien-suite3-s0066__2.5-flash-na-latest_Achird_V5_tdef_gx_guillemets__e1.wav",
+  "transcription": "الللللل",
+  "parlee": 7.99,
+  "alertes": [
+   "trop long",
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "ancien-suite3-s0066__2.5-flash-na-latest_Achird_V5_tdef_gx_guillemets__e2.wav",
+  "transcription": "الللللل",
+  "parlee": 5.99,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "ancien-suite3-s0066__2.5-flash-na-latest_Achird_V5_tdef_gx_guillemets__e3.wav",
+  "transcription": "الللللل",
+  "parlee": 7.99,
+  "alertes": [
+   "trop long",
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بْ بْ بْ",
+  "ids": [
+   "dit-fb17306b"
+  ],
+  "fichier": "ancien-suite3-s0070__2.5-flash-na-latest_Achird_V5_tdef_gx_guillemets__e2.wav",
+  "transcription": "بْ بْ بْ",
+  "parlee": 0.27,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "تْ تْ تْ",
+  "ids": [
+   "dit-c33b087a"
+  ],
+  "fichier": "ancien-suite3-s0071__2.5-flash-na-latest_Achird_V5_tdef_gx_guillemets__e2.wav",
+  "transcription": "تْ تْ تْ",
+  "parlee": 0.09,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "تْ تْ تْ",
+  "ids": [
+   "dit-c33b087a"
+  ],
+  "fichier": "ancien-suite3-s0071__2.5-flash-na-latest_Achird_V5_tdef_gx_guillemets__e4.wav",
+  "transcription": "تْ تْ تْ",
+  "parlee": 0.09,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "الكلب يأكل",
+  "ids": [
+   "dit-3098baf4"
+  ],
+  "fichier": "ancien-suite-s0411__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e1.wav",
+  "transcription": "الكلب يأكل",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
+  "texte": "الكلب يأكل",
+  "ids": [
+   "dit-3098baf4"
+  ],
+  "fichier": "ancien-suite-s0411__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e2.wav",
+  "transcription": "الكلب يأكل",
+  "parlee": 2.06,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "الكلب يأكل",
+  "ids": [
+   "dit-3098baf4"
+  ],
+  "fichier": "ancien-suite-s0411__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e3.wav",
+  "transcription": "الكلب يأكل",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البرتقالي",
+  "ids": [
+   "dit-64c60cfc"
+  ],
+  "fichier": "ancien-suite-s0617__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e1.wav",
+  "transcription": "باللون البرتقالي .",
+  "parlee": 1.68,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البرتقالي",
+  "ids": [
+   "dit-64c60cfc"
+  ],
+  "fichier": "ancien-suite-s0617__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e2.wav",
+  "transcription": "باللون البرتقالي .",
+  "parlee": 1.68,
+  "alertes": []
+ },
+ {
+  "texte": "عادي تكون حزين",
+  "ids": [
+   "ami-hmama-2",
+   "dit-5928d079"
+  ],
+  "fichier": "ancien-suite-s0716__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e1.wav",
+  "transcription": "عادي تكون حزين",
+  "parlee": 3.34,
+  "alertes": []
+ },
+ {
+  "texte": "عادي تكون حزين",
+  "ids": [
+   "ami-hmama-2",
+   "dit-5928d079"
+  ],
+  "fichier": "ancien-suite-s0716__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e2.wav",
+  "transcription": "عادي تكون حزين",
+  "parlee": 3.34,
+  "alertes": []
+ },
+ {
+  "texte": "الحمد…",
+  "ids": [
+   "dit-37547115"
+  ],
+  "fichier": "ancien-suite-s1221__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e1.wav",
+  "transcription": "الحمد…",
+  "parlee": 0.32,
+  "alertes": []
+ },
+ {
+  "texte": "الحمد…",
+  "ids": [
+   "dit-37547115"
+  ],
+  "fichier": "ancien-suite-s1221__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e2.wav",
+  "transcription": "الحمد…",
+  "parlee": 0.32,
+  "alertes": []
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "ancien-suite-s1476__2.5-flash-na-latest_Achird_V2_tdef_gx_guillemets__e1.wav",
+  "transcription": "حة",
+  "parlee": 0.41,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "ancien-suite-s1476__2.5-flash-na-latest_Achird_V2_tdef_gx_guillemets__e2.wav",
+  "transcription": "حة",
+  "parlee": 0.41,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "عالي",
+  "ids": [
+   "w-decrire-haut"
+  ],
+  "fichier": "ancien-complet-t0605__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e1.wav",
+  "transcription": "عالي",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "عالي",
+  "ids": [
+   "w-decrire-haut"
+  ],
+  "fichier": "ancien-complet-t0605__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e2.wav",
+  "transcription": "عالي",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "عالي",
+  "ids": [
+   "w-decrire-haut"
+  ],
+  "fichier": "ancien-complet-t0605__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e3.wav",
+  "transcription": "عالي",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "عالي",
+  "ids": [
+   "w-decrire-haut"
+  ],
+  "fichier": "ancien-complet-t0605__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e4.wav",
+  "transcription": "عالي",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "حلّوف",
+  "ids": [
+   "jeu-cochon"
+  ],
+  "fichier": "ancien-complet-t0992__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e1.wav",
+  "transcription": "حلّوف",
+  "parlee": 0.36,
+  "alertes": []
+ },
+ {
+  "texte": "حلّوف",
+  "ids": [
+   "jeu-cochon"
+  ],
+  "fichier": "ancien-complet-t0992__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e2.wav",
+  "transcription": "حلّوف",
+  "parlee": 0.36,
+  "alertes": []
+ },
+ {
+  "texte": "حلّوف",
+  "ids": [
+   "jeu-cochon"
+  ],
+  "fichier": "ancien-complet-t0992__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e3.wav",
+  "transcription": "حلّوف",
+  "parlee": 0.36,
+  "alertes": []
+ },
+ {
+  "texte": "حلّوف",
+  "ids": [
+   "jeu-cochon"
+  ],
+  "fichier": "ancien-complet-t0992__2.5-flash-na-latest_Achird_V0_tdef_gx_seul__e4.wav",
+  "transcription": "حلّوف",
+  "parlee": 0.36,
+  "alertes": []
+ },
+ {
+  "texte": "الحمد…",
+  "ids": [
+   "dit-37547115"
+  ],
+  "fichier": "m03__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الحمد",
+  "parlee": 0.86,
+  "alertes": []
+ },
+ {
+  "texte": "حلّوف",
+  "ids": [
+   "jeu-cochon"
+  ],
+  "fichier": "m02__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "حلّوف",
+  "parlee": 1.07,
+  "alertes": []
+ },
+ {
+  "texte": "حرف الحاء",
+  "ids": [
+   "dit-166258e2"
+  ],
+  "fichier": "m01__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "حرف الحاء",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "texte": "الحمد…",
+  "ids": [
+   "dit-37547115"
+  ],
+  "fichier": "m03__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الحمد",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "حلّوف",
+  "ids": [
+   "jeu-cochon"
+  ],
+  "fichier": "m02__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "حلّوف",
+  "parlee": 1.07,
+  "alertes": []
+ },
+ {
+  "texte": "حرف الحاء",
+  "ids": [
+   "dit-166258e2"
+  ],
+  "fichier": "m01__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "حرف الحاء",
+  "parlee": 2.56,
+  "alertes": []
+ },
+ {
+  "texte": "حلّوف",
+  "ids": [
+   "jeu-cochon"
+  ],
+  "fichier": "m02__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "حلّوف",
+  "parlee": 1.17,
+  "alertes": []
+ },
+ {
+  "texte": "الحمد…",
+  "ids": [
+   "dit-37547115"
+  ],
+  "fichier": "m03__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "الحمد",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "حرف الحاء",
+  "ids": [
+   "dit-166258e2"
+  ],
+  "fichier": "m01__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "حرف الحاء",
+  "parlee": 1.52,
+  "alertes": []
+ },
+ {
+  "texte": "حلّوف",
+  "ids": [
+   "jeu-cochon"
+  ],
+  "fichier": "m02__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "حلّوف",
+  "parlee": 1.02,
+  "alertes": []
+ },
+ {
+  "texte": "الحمد…",
+  "ids": [
+   "dit-37547115"
+  ],
+  "fichier": "m03__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "الحمد",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "عالي",
+  "ids": [
+   "w-decrire-haut"
+  ],
+  "fichier": "m04__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "عالي",
+  "parlee": 0.9,
+  "alertes": []
+ },
+ {
+  "texte": "الكلب يأكل",
+  "ids": [
+   "dit-3098baf4"
+  ],
+  "fichier": "m05__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الكلب يأكل",
+  "parlee": 2.11,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البرتقالي",
+  "ids": [
+   "dit-64c60cfc"
+  ],
+  "fichier": "m06__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون البرتقالي",
+  "parlee": 2.42,
+  "alertes": []
+ },
+ {
+  "texte": "عالي",
+  "ids": [
+   "w-decrire-haut"
+  ],
+  "fichier": "m04__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "عالي",
+  "parlee": 0.79,
+  "alertes": []
+ },
+ {
+  "texte": "الكلب يأكل",
+  "ids": [
+   "dit-3098baf4"
+  ],
+  "fichier": "m05__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الكلب يأكل",
+  "parlee": 2.12,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البرتقالي",
+  "ids": [
+   "dit-64c60cfc"
+  ],
+  "fichier": "m06__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون البرتقالي",
+  "parlee": 2.54,
+  "alertes": []
+ },
+ {
+  "texte": "عالي",
+  "ids": [
+   "w-decrire-haut"
+  ],
+  "fichier": "m04__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "عالي",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "الكلب يأكل",
+  "ids": [
+   "dit-3098baf4"
+  ],
+  "fichier": "m05__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "الكلب يأكل",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البرتقالي",
+  "ids": [
+   "dit-64c60cfc"
+  ],
+  "fichier": "m06__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "باللون البرتقالي",
+  "parlee": 2.19,
+  "alertes": []
+ },
+ {
+  "texte": "عالي",
+  "ids": [
+   "w-decrire-haut"
+  ],
+  "fichier": "m04__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "عالي",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "الكلب يأكل",
+  "ids": [
+   "dit-3098baf4"
+  ],
+  "fichier": "m05__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "الكلب يأكل",
+  "parlee": 1.58,
+  "alertes": []
+ },
+ {
+  "texte": "عادي تكون حزين",
+  "ids": [
+   "ami-hmama-2",
+   "dit-5928d079"
+  ],
+  "fichier": "m07__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "عادي تكون حزين",
+  "parlee": 2.84,
+  "alertes": []
+ },
+ {
+  "texte": "عادي تكون حزين",
+  "ids": [
+   "ami-hmama-2",
+   "dit-5928d079"
+  ],
+  "fichier": "m07__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "عادي تكون حزين",
+  "parlee": 2.81,
+  "alertes": []
+ },
+ {
+  "texte": "عادي تكون حزين",
+  "ids": [
+   "ami-hmama-2",
+   "dit-5928d079"
+  ],
+  "fichier": "m07__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "عادي تكون حزين",
+  "parlee": 1.16,
+  "alertes": []
+ },
+ {
+  "texte": "عادي تكون حزين",
+  "ids": [
+   "ami-hmama-2",
+   "dit-5928d079"
+  ],
+  "fichier": "m07__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "عادي تكون حزين",
+  "parlee": 1.4,
+  "alertes": []
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "y01__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "رَه",
+  "parlee": 0.51,
+  "alertes": []
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "y02__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "حَه",
+  "parlee": 0.38,
+  "alertes": []
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "y03__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "بَه",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "y01__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "رَه",
+  "parlee": 0.03,
+  "alertes": [
+   "trop court ou muet"
+  ]
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "y03__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "بَه",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "y01__2.5-flash-na-latest_Achird_V4_tdef_g11_seul__e1.wav",
+  "transcription": "رَ",
+  "parlee": 0.33,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "y02__2.5-flash-na-latest_Achird_V4_tdef_g11_seul__e1.wav",
+  "transcription": "حَ",
+  "parlee": 0.57,
+  "alertes": []
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "y03__2.5-flash-na-latest_Achird_V4_tdef_g11_seul__e1.wav",
+  "transcription": "بَ",
+  "parlee": 0.47,
+  "alertes": []
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "y02__2.5-flash-na-latest_Achird_V4_tdef_g22_seul__e1.wav",
+  "transcription": "حَ",
+  "parlee": 0.33,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "y03__2.5-flash-na-latest_Achird_V4_tdef_g22_seul__e1.wav",
+  "transcription": "بَ",
+  "parlee": 0.49,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "رَة",
+  "ids": [
+   "dit-5ba8d36f"
+  ],
+  "fichier": "y01__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "رَه",
+  "parlee": 0.45,
+  "alertes": []
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "y02__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "حَه",
+  "parlee": 0.34,
+  "alertes": []
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "y03__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "بَه",
+  "parlee": 0.38,
+  "alertes": []
+ },
+ {
+  "texte": "حَة",
+  "ids": [
+   "dit-9af03f43"
+  ],
+  "fichier": "y02__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "حَه",
+  "parlee": 0.35,
+  "alertes": []
+ },
+ {
+  "texte": "بَة",
+  "ids": [
+   "dit-0877f9ff"
+  ],
+  "fichier": "y03__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "بَه",
+  "parlee": 0.69,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "طا",
+  "ids": [
+   "dit-ff3c83ba"
+  ],
+  "fichier": "y04__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "طَا",
+  "parlee": 0.41,
+  "alertes": []
+ },
+ {
+  "texte": "طا",
+  "ids": [
+   "dit-ff3c83ba"
+  ],
+  "fichier": "y04__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "طَا",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "طا",
+  "ids": [
+   "dit-ff3c83ba"
+  ],
+  "fichier": "y04__2.5-flash-na-latest_Achird_V4_tdef_g22_seul__e1.wav",
+  "transcription": "طَا",
+  "parlee": 0.67,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "طا",
+  "ids": [
+   "dit-ff3c83ba"
+  ],
+  "fichier": "y04__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "طَا",
+  "parlee": 0.44,
+  "alertes": []
+ },
+ {
+  "texte": "طا",
+  "ids": [
+   "dit-ff3c83ba"
+  ],
+  "fichier": "y04__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "طَا",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "نننننن",
+  "ids": [
+   "dit-acf6ef86"
+  ],
+  "fichier": "h12__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "إنننننننن",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "نننننن",
+  "ids": [
+   "dit-acf6ef86"
+  ],
+  "fichier": "h13__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "آنننننننن",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "نننننن",
+  "ids": [
+   "dit-acf6ef86"
+  ],
+  "fichier": "h12__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "إنننننننن",
+  "parlee": 1.41,
+  "alertes": []
+ },
+ {
+  "texte": "نننننن",
+  "ids": [
+   "dit-acf6ef86"
+  ],
+  "fichier": "h13__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "آنننننننن",
+  "parlee": 3.57,
+  "alertes": []
+ },
+ {
+  "texte": "نننننن",
+  "ids": [
+   "dit-acf6ef86"
+  ],
+  "fichier": "h11__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "نننننننن",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "texte": "نننننن",
+  "ids": [
+   "dit-acf6ef86"
+  ],
+  "fichier": "h12__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "إنننننننن",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "texte": "نننننن",
+  "ids": [
+   "dit-acf6ef86"
+  ],
+  "fichier": "h13__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "آنننننننن",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h21__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "فففففففف",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h22__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "أُففففففف",
+  "parlee": 0.47,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h21__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "فففففففف",
+  "parlee": 4.72,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h22__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "أُفففففففف",
+  "parlee": 0.56,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h22__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "أُفففففففف",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h21__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "فففففففف",
+  "parlee": 0.96,
+  "alertes": []
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h22__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "أُفففففففف",
+  "parlee": 0.5,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h21__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "فففففففف",
+  "parlee": 0.44,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h23__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "آفففففففف",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h22__2.5-flash-na-latest_Achird_V5_tdef_g22_seul__e1.wav",
+  "transcription": "فففففففف",
+  "parlee": 5,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h23__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "آفففففففف",
+  "parlee": 1.23,
+  "alertes": []
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "h31__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "لللللللل",
+  "parlee": 2.54,
+  "alertes": []
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h23__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "آفففففففف",
+  "parlee": 0.58,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "h31__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "لبس",
+  "parlee": 0.77,
+  "alertes": [
+   "autre son entendu: لبس"
+  ]
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h23__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "آفففففففف",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "h32__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "آلللللللل",
+  "parlee": 12.79,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "فففففف",
+  "ids": [
+   "dit-10843a49"
+  ],
+  "fichier": "h23__2.5-flash-na-latest_Achird_V5_tdef_g22_seul__e1.wav",
+  "transcription": "ففففففف",
+  "parlee": 0.04,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "h31__2.5-flash-na-latest_Achird_V5_tdef_g11_seul__e1.wav",
+  "transcription": "ل ۚ",
+  "parlee": 5.59,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "رررررر",
+  "ids": [
+   "dit-73158cef"
+  ],
+  "fichier": "h41__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "رررررررر",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "texte": "لللللل",
+  "ids": [
+   "dit-bc36f0cc"
+  ],
+  "fichier": "h32__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "آلللللللل",
+  "parlee": 1.76,
+  "alertes": []
+ },
+ {
+  "texte": "رررررر",
+  "ids": [
+   "dit-73158cef"
+  ],
+  "fichier": "h41__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "رررررررر",
+  "parlee": 0.95,
+  "alertes": []
+ },
+ {
+  "texte": "رررررر",
+  "ids": [
+   "dit-73158cef"
+  ],
+  "fichier": "h41__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "رررررررر",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "texte": "رررررر",
+  "ids": [
+   "dit-73158cef"
+  ],
+  "fichier": "h42__2.5-flash-na-latest_Achird_V2_tdef_g11_seul__e1.wav",
+  "transcription": "آرررررررر",
+  "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "texte": "رررررر",
+  "ids": [
+   "dit-73158cef"
+  ],
+  "fichier": "h41__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "رررررررر",
+  "parlee": 0.52,
+  "alertes": [
+   "son trop court"
+  ]
+ },
+ {
+  "texte": "رررررر",
+  "ids": [
+   "dit-73158cef"
+  ],
+  "fichier": "h42__2.5-flash-na-latest_Achird_V2_tdef_g22_seul__e1.wav",
+  "transcription": "آرررررررر",
+  "parlee": 0.02,
+  "alertes": [
+   "son trop court"
+  ]
+ }
+]
