@@ -415,6 +415,7 @@ function setupParentPanel() {
   try { open = globalThis.KalimatiStorage.getItem('kalimati-pb-open') === '1'; } catch { open = false; }
   const apply = () => { bar.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
   toggle.onclick = () => { open = !open; apply(); try { globalThis.KalimatiStorage.setItem('kalimati-pb-open', open ? '1' : '0'); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'app.js', sev: 'warn' }); } };
+  document.addEventListener('click', (event) => { if (open && event.target?.closest?.('#spaces .space-btn')) toggle.click(); }, true); // Lot AE : un onglet du bas montre son écran, plus caché par les réglages
   apply();
 }
 

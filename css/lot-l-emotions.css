@@ -39,6 +39,12 @@
   inline-size: calc(50% - 6px);
 }
 
+/* Lot AE — tablette et ordinateur : les cinq émotions tiennent sur une rangée, sans défiler. */
+@media (min-width: 700px) {
+  .feel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .feel-grid > .feel-circle:nth-child(5) { grid-column: auto; inline-size: 100%; }
+}
+
 /* Pastels volontairement peu saturés (≤ 45 % HSL) : la charte Doux l'exige sur
    les grandes surfaces ; le contraste du mot reste ≥ 4,5:1 (11:1 et plus). */
 .feel-content { background: #E9E3D2; }
