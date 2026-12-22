@@ -1,5 +1,5 @@
 // texte-arabe.js — Lot AE (v10.99) : met en arabe tout texte resté en français quand l'enfant est en darija ou en arabe.
-// Dépendances : word-lang.js (lexique darija), textes-ar-1..N.js (chargés seulement en darija / arabe).
+// Dépendances : word-lang.js (lexique darija), textes-ar-1..9.js (chargés seulement en darija / arabe).
 // API exportée : loadArabicTexts, arabicTextsReady, toArabic, hasFrench, arabicMissing.
 // État partagé : tables chargées une fois, cache des textes déjà traduits.
 // Journal erreurs : aucun (un texte inconnu reste tel quel et entre dans arabicMissing).
@@ -8,7 +8,7 @@
 // (lexique, choix d'Aziz), sinon l'arabe classique. Ce fichier ne fait que chercher, il n'invente rien.
 import { darijaOf } from './word-lang.js';
 
-const PARTS = 8;
+const PARTS = 9;
 const LATIN = /[A-Za-z\u00C0-\u024F]/;
 const FRENCH_WORD = /[A-Za-z\u00C0-\u024F]{2,}/;
 const ARABIC = /[\u0600-\u06FF]/;
@@ -22,7 +22,9 @@ const missing = new Set();
 
 // Phrases que l'enfant entend le plus, avec des mots darija déjà choisis par Aziz (بغيت، عافاك، عاوني، برافو).
 const DARIJA = [
-  ['Bravo !', 'برافو!'], ['Bravo', 'برافو'], ['Ma journée', 'نهاري'], ['Parler', 'نهضر'], ["Aide-moi, s'il te plaît", 'عاوني عافاك'], ["C'est quoi ?", 'شنو هادا؟'],
+  ['Bravo !', 'برافو!'], ['Bravo', 'برافو'], ['Ma journée', 'نهاري'], ['Parler', 'نهضر'], ["Aide-moi, s'il te plaît", 'عاوني عافاك'],
+  // Mots à deux sens, ou mieux connus de l'enfant : « Montre » est ici le verbe, pas la montre au poignet.
+  ['Montre', 'وري'], ['Pause', 'استراحة'], ['Fermé', 'مسدود'], ['Console', 'لوحة'], ['Oreilles', 'ودنين'], ['Aide', 'مساعدة'], ["C'est quoi ?", 'شنو هادا؟'],
 ];
 const darija = new Map(DARIJA.map(([fr, ar]) => [fr.toLowerCase(), ar]));
 const clean = (text) => String(text).replace(/[’‘]/g, "'").replace(/[\u00a0\u202f\s]+/g, ' ').trim();
@@ -159,6 +161,8 @@ function localize(text, lang, depth = 0) {
   if (!source || !hasFrench(source) || depth > 5) return source;
   const size = /^(~?[\d.,\s]+) ?(Mo|Ko|Go)$/.exec(source);
   if (size) return `${size[1].trim()} ${{ Mo: 'ميغا', Ko: 'كيلو', Go: 'جيغا' }[size[2]]}`;
+  const show = /^Montre ?: (.+)$/.exec(source);
+  if (show) return `${lang === 'dr' ? 'وري' : 'أرني'}: ${localize(show[1], lang, depth + 1)}`;
   if (lang === 'dr') {
     const said = darija.get(source.toLowerCase());
     if (said) return said;

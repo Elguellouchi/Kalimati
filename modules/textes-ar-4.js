@@ -1,4 +1,4 @@
-// textes-ar-4.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 4 sur 8).
+// textes-ar-4.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 4 sur 9).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.

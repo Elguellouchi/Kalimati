@@ -1,4 +1,4 @@
-// textes-ar-8.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 8 sur 8).
+// textes-ar-8.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 8 sur 9).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -701,4 +701,9 @@ export const TEXTES = [
   ["{0} contacteurs","{0} أزرار مساعدة"],
   ["Échap","خروج"],
   ["Licence :","الرخصة:"],
+  ["Dernier essai : {0}.","آخر محاولة: {0}."],
+  ["Fini ! Maintenant : {0}","انتهينا! الآن: {0}"],
+  ["Maintenant : {0}","الآن: {0}"],
+  ["Langue : {0}","اللغة: {0}"],
+  ["Masque {0}","القناع {0}"],
 ];
