@@ -134,4 +134,6 @@ assert.deepEqual(['ماما', 'MAMAN', 'نحلة'].map(wordDir), ['rtl', 'ltr', 
 assert.doesNotMatch(read('style.css'), /\.spell-row \{ direction: ltr/);
 for (const file of ['modules/ex-online.js', 'modules/ex-academic.js']) assert.match(read(file), /wordDir\(word\)/);
 for (const file of ['modules/ex-next.js', 'modules/ex-coop.js', 'modules/ex-verbal.js']) assert.match(read(file), /fleche-sens/);
+assert.match(read('style.css'), /\[dir="rtl"\] \.app-icon\.icone-retour \{ transform: scaleX\(-1\)/);
+assert.match(read('modules/ui-icons.js'), /icone-retour/);
 ok('L AE-09 — lettres et flèches dans le sens de lecture');

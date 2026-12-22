@@ -86,7 +86,7 @@ const APP_PATHS = {
 export function appIconMarkup(name, size = 20) {
   const inner = APP_PATHS[name];
   if (!inner) return '';
-  return `<svg class="app-icon" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
+  return `<svg class="app-icon${name === 'arrow-left' ? ' icone-retour' : ''}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
 }
 
 // Nœud SVG prêt à poser dans un bouton (même dessin que appIconMarkup).

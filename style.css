@@ -3512,6 +3512,8 @@ body:not(.parent) .measure-timer { display: none; }
 /* La flèche entre deux images (« d'abord ➜ ensuite ») suit le sens de lecture ; sur téléphone elle reste tournée vers le bas. */
 .fleche-sens { display: inline-block; }
 [dir="rtl"] .fleche-sens { transform: scaleX(-1); }
+/* « Retour » montre le côté d'où l'on vient : à droite en arabe. */
+[dir="rtl"] .app-icon.icone-retour { transform: scaleX(-1); }
 @media (max-width: 480px) { [dir="rtl"] .ft-arrow .fleche-sens { transform: none; } }
 [dir="rtl"] .hourglass-fill, [dir="rtl"] .auto-next-bar > span { transform-origin: right center; }
 
