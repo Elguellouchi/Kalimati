@@ -60,3 +60,24 @@ for (const lang of ['dr', 'ar']) {
     }
   });
 }
+
+test('une carte déjà rangée prend le mot corrigé, une carte changée par la famille reste comme elle est', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  const { MOTS } = await page.evaluate(async () => { const { MOTS_CORRIGES } = await import('/modules/app-boot.js'); return { MOTS: MOTS_CORRIGES }; });
+  expect(MOTS.length).toBeGreaterThan(0);
+  await page.waitForTimeout(1500);
+  await page.evaluate(async (mots) => {
+    const db = await import('/db.js'); const [modele] = await db.getAllCards();
+    await db.putCards(mots.map((m) => ({ ...modele, id: m.id, fr: 'essai', dr: m.de[0], ar: m.de[1] })));
+  }, MOTS);
+  await page.reload();
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  const lire = () => page.evaluate(async (mots) => { const db = await import('/db.js'); const cartes = await db.getAllCards(); return mots.map((m) => { const c = cartes.find((x) => x.id === m.id); return [c.dr, c.ar]; }); }, MOTS);
+  await expect.poll(lire).toEqual(MOTS.map((m) => m.vers));
+  await page.evaluate(async (id) => { const db = await import('/db.js'); const c = (await db.getAllCards()).find((x) => x.id === id); await db.putCards([{ ...c, dr: 'mot de la famille', ar: 'كلمة العائلة' }]); }, MOTS[0].id);
+  await page.reload();
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await page.waitForTimeout(800);
+  expect((await lire())[0]).toEqual(['mot de la famille', 'كلمة العائلة']);
+});

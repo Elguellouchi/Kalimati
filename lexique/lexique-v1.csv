@@ -968,7 +968,7 @@ w-lieux-quartier;noyau;1;lieux;noun;🏠;Quartier;7ouma;الحومة;;;;;;15:1;1
 w-lieux-route;noyau;2;lieux;noun;🏠;Route;Triq;الطريق;;;;;;15:2;10:3;8:2;6:5;;;;;
 w-lieux-autoroute;frange;3;lieux;noun;🏠;Autoroute;Autoroute;الأوتوروت;;;;;;16:1;11:1;8:3;7:1;;;;;
 w-lieux-pont;frange;4;lieux;noun;🏠;Pont;9antra;القنطرة;;;;;;16:2;11:2;8:4;7:2;;;;;
-w-lieux-tunnel;noyau;1;lieux;noun;🏠;Tunnel;Tunnel;التونيل;;;;;;17:1;11:3;9:1;7:3;;;;;
+w-lieux-tunnel;noyau;1;lieux;noun;🏠;Tunnel;Nafa9;نفق;;;;;;17:1;11:3;9:1;7:3;;;;;
 w-lieux-gare;noyau;2;lieux;noun;🏠;Gare;Gare;الگار;;;;;;17:2;12:1;9:2;7:4;;;;;
 w-lieux-aeroport;frange;3;lieux;noun;🏠;Aéroport;Aéroport;المطار;;;;;;18:1;12:2;9:3;7:5;;;;;
 w-lieux-port;frange;4;lieux;noun;🏠;Port;Port;الميناء;;;;;;18:2;12:3;9:4;8:1;;;;;

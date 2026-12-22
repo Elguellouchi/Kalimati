@@ -11,6 +11,7 @@
 // Dépend de : db.js, data.js, aba.js, card-migration.js, grid-layout.js, error-log.js.
 // Aucune donnée personnelle en dur. Version : v10.62 (Lot 17).
 
+import { GAME_WORDS_DR } from './game-words-dr.js';
 import * as db from '../db.js';
 import { defaultCards, SELF_CARD_ID } from '../data.js';
 import { profile } from './aba.js';
@@ -95,6 +96,23 @@ async function renamePersonCards(cards, settings) {
   return { cards: next, changed: next !== cards };
 }
 
+// v11.05 (Lot AJ) : un mot de départ corrigé par Aziz est aussi corrigé dans les cartes déjà rangées sur le téléphone,
+// sinon l'écran garde l'ancien mot et la voix dit le nouveau. Une carte modifiée par la famille n'est jamais touchée.
+export const MOTS_CORRIGES = [ // le nouveau mot vient de la liste des jeux : une seule source
+  { id: 'w-lieux-tunnel', de: ['Tunnel', 'التونيل'], mot: 'tunnel' },
+].map((m) => ({ ...m, vers: [GAME_WORDS_DR[m.mot][1], GAME_WORDS_DR[m.mot][0]] }));
+export function corrigerMots(cards) {
+  const corriges = [];
+  const next = cards.map((card) => {
+    const mot = MOTS_CORRIGES.find((m) => m.id === card.id && card.ar === m.de[1]);
+    if (!mot) return card;
+    const copie = { ...card, ar: mot.vers[1], dr: card.dr === mot.de[0] ? mot.vers[0] : card.dr };
+    corriges.push(copie);
+    return copie;
+  });
+  return { cards: corriges.length ? next : cards, corriges };
+}
+
 // v10.69 : toutes les clés lues au démarrage, en une seule transaction (avant : une par drapeau).
 const LOAD_KEYS = ['seeded', 'v2migrated', 'v3migrated', 'v7migrated', 'v92migrated', 'v10.20migrated', 'layoutFingerprint'];
 const FLAG_KEYS = ['v2migrated', 'v3migrated', 'v7migrated', 'v92migrated', 'v10.20migrated'];
@@ -116,6 +134,9 @@ export function createCardLoader(getCols) {
     cards = v92.cards; dirty = dirty || v92.changed;
     const renamed = await renamePersonCards(cards, settings);
     cards = renamed.cards; dirty = dirty || renamed.changed;
+    const corrections = corrigerMots(cards);
+    cards = corrections.cards;
+    if (corrections.corriges.length && !dirty) await db.putCards(corrections.corriges).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'cards_save_failed', { module: 'app-boot.js:corrigerMots', sev: 'error' }));
     // Drapeaux manquants : posés après l'écriture réussie des cartes, dans la même transaction.
     const flags = {};
     for (const key of FLAG_KEYS) if (!settings[key]) flags[key] = true;
