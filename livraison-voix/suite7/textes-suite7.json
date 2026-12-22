@@ -1395,6 +1395,682 @@
    "types": [
     "refaire"
    ]
+  },
+  {
+   "cle": "qA46",
+   "texte": "هاداك",
+   "dire": "هاداك",
+   "guide": "hadak. It means \"Celui-là\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-celui-la"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA53",
+   "texte": "بغيت نزيد",
+   "dire": "بغيت نزيد",
+   "guide": "bghit nzid, two words with no pause. It means \"Je veux encore\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-je-veux-encore"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA59",
+   "texte": "من بعد",
+   "dire": "من بعد",
+   "guide": "men be3d, ending on 3ayn then d. It means \"Plus tard\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-plus-tard"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA62",
+   "texte": "زيد شوية",
+   "dire": "زيد شوية",
+   "guide": "zid chwiya, two words with no pause. It means \"Encore un peu\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-encore-un-peu"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA64",
+   "texte": "باراكا",
+   "dire": "باراكا",
+   "guide": "baraka. It means \"Assez\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-assez"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qF3",
+   "texte": "أستاذة",
+   "dire": "أُستادة",
+   "guide": "oustada. It means \"Maîtresse\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-personnes-maitresse"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qF4",
+   "texte": "جدّة",
+   "dire": "جدّة",
+   "guide": "jedda, doubled d. It means \"Mamie\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-personnes-mamie"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG2",
+   "texte": "ننعس",
+   "dire": "ننعس",
+   "guide": "nn3es, \"I sleep\", ends on s. It means \"Dormir\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-besoins-dormir",
+    "c-actions-dormir"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG6",
+   "texte": "نتهدّن",
+   "dire": "نتهدّن",
+   "guide": "nthedden, \"I calm down\", doubled d. It means \"Calme\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-besoins-calme"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG12",
+   "texte": "الصهد",
+   "dire": "الصهد",
+   "guide": "es-sehd, emphatic, the h is heard. It means \"Chaleur\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-besoins-chaleur"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG14",
+   "texte": "السكات",
+   "dire": "السكات",
+   "guide": "es-skat, doubled s, ends on t. It means \"Silence\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-besoins-silence"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG19",
+   "texte": "رد البال",
+   "dire": "ردّ البال",
+   "guide": "redd lbal, two words with no pause. It means \"Attention\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-besoins-attention"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG21",
+   "texte": "استراحة",
+   "dire": "استراحة",
+   "guide": "istiraha. It means \"Pause\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-besoins-pause"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG22",
+   "texte": "مسارية",
+   "dire": "مْسّارية",
+   "guide": "mssarya, starts with m directly followed by a doubled s, no vowel in between; \"a walk\". It means \"Promenade\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-besoins-promenade"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA6",
+   "texte": "عاوني",
+   "dire": "عاوْنّي",
+   "guide": "3awenni, stress on -wen-, doubled n. It means \"Aide-moi\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-base-aide-moi"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA49",
+   "texte": "برافو",
+   "dire": "برافو",
+   "guide": "bravo, like the French word. It means \"Bravo\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-bravo"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA51",
+   "texte": "أنا هنا",
+   "dire": "أنا هنا",
+   "guide": "ana hna, two words said together with no pause, h-na with no vowel between h and n. It means \"Je suis là\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-je-suis-la"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA60",
+   "texte": "دابا",
+   "dire": "دابا",
+   "guide": "daba, short light a at the end. It means \"Maintenant\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-maintenant"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA61",
+   "texte": "وقف",
+   "dire": "وقف",
+   "guide": "wqef, one syllable, no vowel after the w. It means \"Debout\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-debout"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qB1",
+   "texte": "خبز",
+   "dire": "خبز",
+   "guide": "khobz, one syllable, ends on bz with no vowel. It means \"Pain\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-manger-pain"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qB3",
+   "texte": "بنان",
+   "dire": "بنان",
+   "guide": "banan, like the French word \"banane\". It means \"Banane\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-manger-banane"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qB4",
+   "texte": "دانون",
+   "dire": "دانون",
+   "guide": "danone, like the French yogurt brand. It means \"Yaourt\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-manger-yaourt"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qB6",
+   "texte": "بيسكوي",
+   "dire": "بيسكوي",
+   "guide": "biskwi, like the French word \"biscuit\". It means \"Biscuit\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-manger-biscuit"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qB10",
+   "texte": "بانكيك",
+   "dire": "پانكيك",
+   "guide": "pancake, like the French say it: \"pan-kek\", with a p. It means \"Pancake\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-manger-pancake"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qC2",
+   "texte": "حليب",
+   "dire": "حليب",
+   "guide": "hlib, one syllable, strong ح directly followed by l, never \"halib\". It means \"Lait\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-boire-lait"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qC3",
+   "texte": "عصير",
+   "dire": "عصير",
+   "guide": "3asir, with emphatic S. It means \"Jus\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-boire-jus"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qD4",
+   "texte": "مونيكا",
+   "dire": "مونيكا",
+   "guide": "mounika. It means \"Poupée\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-jouer-poupee"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qD5",
+   "texte": "موسيقى",
+   "dire": "موسيقا",
+   "guide": "mousiqa, one single word with no pause. It means \"Musique\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-jouer-musique"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qE1",
+   "texte": "نشرب",
+   "dire": "نشرب",
+   "guide": "nchreb, \"I drink\", starts n-ch with no vowel, ends on b. It means \"Boire\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-actions-boire"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qE6",
+   "texte": "نرسم",
+   "dire": "نرسم",
+   "guide": "nersem, \"I draw\", ends on m, no \"oo\" at the end. It means \"Dessiner\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-actions-dessiner"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG1",
+   "texte": "طواليط",
+   "dire": "طواليط",
+   "guide": "twalit, the French word \"toilettes\" said the way young Moroccans say it, one single word. It means \"Toilettes\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-besoins-toilettes"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG4",
+   "texte": "حمام",
+   "dire": "حمّام",
+   "guide": "hemmam, doubled m (bath), never \"hmam\" (pigeons). It means \"Bain\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-besoins-bain"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qG23",
+   "texte": "ضو",
+   "dire": "ضو",
+   "guide": "do, one short syllable with an emphatic d (ض). It means \"Lumière\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-besoins-lumiere"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qH6",
+   "texte": "فخور",
+   "dire": "فخور",
+   "guide": "fkhour, one breath, no vowel between f and kh. It means \"Fier\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-emotions-fier"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qI5",
+   "texte": "صفر",
+   "dire": "صفر",
+   "guide": "sfer, the colour yellow, emphatic S, never \"sifr\". It means \"Jaune\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-decrire-jaune"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qI9",
+   "texte": "مدور",
+   "dire": "مدوّر",
+   "guide": "mdewwer, doubled w. It means \"Rond\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-decrire-rond"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qJ4",
+   "texte": "جردة",
+   "dire": "جردة",
+   "guide": "jerda. It means \"Parc\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-lieux-parc"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qJ5",
+   "texte": "المدرسة",
+   "dire": "المدرسة",
+   "guide": "lmedrasa, starts directly with l, no pause. It means \"École\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "c-lieux-ecole"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA39",
+   "texte": "حتى أنا",
+   "dire": "حتى أنا",
+   "guide": "hta ana, two words with no pause. It means \"Moi aussi\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-moi-aussi"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "qA41",
+   "texte": "هيا",
+   "dire": "هِيَّا",
+   "guide": "hiyya, first vowel is \"i\" as in \"he\", never \"haya\". It means \"Elle\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-base-elle"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "r1",
+   "texte": "نمشي للطواليط",
+   "dire": "نمشي للطواليط",
+   "guide": "nemchi l twalit, \"I go to the toilet\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "dit-bd66c905"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "r2",
+   "texte": "نغسل سناني ونمشي للطواليط",
+   "dire": "نغسل سناني ونمشي للطواليط",
+   "guide": "neghsel snani w nemchi l twalit, \"I brush my teeth and I go to the toilet\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "dit-e4f99790"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "r3",
+   "texte": "جلس فالطواليط",
+   "dire": "جلس فالطواليط",
+   "guide": "gles f twalit, \"sit on the toilet\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "dit-84957410"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "r4",
+   "texte": "جدي وجدّة",
+   "dire": "جدي وجدّة",
+   "guide": "jeddi w jedda, \"grandpa and grandma\", two words with no pause",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "w-personnes-grands-parents"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "r5",
+   "texte": "نتقاسمو مع الأستاذة،",
+   "dire": "نتقاسمو مع الأستاذة",
+   "guide": "netqasmou m3a l-oustada, \"we share with the teacher\"",
+   "groupe": "motq",
+   "son": false,
+   "ids": [
+    "dit-d86d99b4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
   }
  ]
 }

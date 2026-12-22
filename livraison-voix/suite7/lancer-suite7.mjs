@@ -26,6 +26,7 @@ const index = [];
 if (voix('motg', 'V7,V8') === 3) process.exit(3); // code 3 : clé refusée
 voix('motf', 'V8');
 voix('phrase', 'V0,V7');
+voix('motq', 'V7,V8');
 let neufs = 0;
 for (const j of lire(path.join(SORTIE, 'journal.jsonl'))) {
   const son = path.join(SORTIE, 'sons', j.fichier || '-');
