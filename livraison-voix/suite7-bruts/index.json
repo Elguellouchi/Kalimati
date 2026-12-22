@@ -5429,5 +5429,4819 @@
   "transcription": "نتقاسمو مع الأستاذة",
   "parlee": 2.66,
   "alertes": []
+ },
+ {
+  "texte": "علاش كناخدو المضلّ؟",
+  "ids": [
+   "dit-31c76987"
+  ],
+  "fichier": "s1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "علاش كناخدو المْضَلّ؟",
+  "parlee": 1.3,
+  "alertes": []
+ },
+ {
+  "texte": "نجبد الملايا",
+  "ids": [
+   "dit-48b65e35"
+  ],
+  "fichier": "s2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نجبد الملايا",
+  "parlee": 1.58,
+  "alertes": []
+ },
+ {
+  "texte": "نعنق النونوس",
+  "ids": [
+   "dit-1e5f45da"
+  ],
+  "fichier": "s3__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نعنّق النّونوس",
+  "parlee": 1.84,
+  "alertes": []
+ },
+ {
+  "texte": "علاش كناخدو المضلّ؟",
+  "ids": [
+   "dit-31c76987"
+  ],
+  "fichier": "s1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "علاش كناخدو المْضَلّ؟",
+  "parlee": 1.38,
+  "alertes": []
+ },
+ {
+  "texte": "نجبد الملايا",
+  "ids": [
+   "dit-48b65e35"
+  ],
+  "fichier": "s2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نجبد الملايا",
+  "parlee": 1.02,
+  "alertes": []
+ },
+ {
+  "texte": "نعنق النونوس",
+  "ids": [
+   "dit-1e5f45da"
+  ],
+  "fichier": "s3__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نعنّق النّونوس",
+  "parlee": 1.47,
+  "alertes": []
+ },
+ {
+  "texte": "علاش كناخدو المضلّ؟",
+  "ids": [
+   "dit-31c76987"
+  ],
+  "fichier": "s1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "علاش كناخدو المْضَلّ؟",
+  "parlee": 1.35,
+  "alertes": []
+ },
+ {
+  "texte": "نعنق النونوس",
+  "ids": [
+   "dit-1e5f45da"
+  ],
+  "fichier": "s3__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نعنّق النّونوس",
+  "parlee": 1.57,
+  "alertes": []
+ },
+ {
+  "texte": "علاش كناخدو المضلّ؟",
+  "ids": [
+   "dit-31c76987"
+  ],
+  "fichier": "s1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "علاش كناخدو المْضَلّ؟",
+  "parlee": 1.43,
+  "alertes": []
+ },
+ {
+  "texte": "ناخد مناديل نقيين",
+  "ids": [
+   "dit-54ece78b"
+  ],
+  "fichier": "s4__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ناخد مناديل",
+  "parlee": 2.54,
+  "alertes": [
+   "mots manquants: نقيين"
+  ]
+ },
+ {
+  "texte": "نعنق النونوس",
+  "ids": [
+   "dit-1e5f45da"
+  ],
+  "fichier": "s3__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نعنّق النّونوس",
+  "parlee": 1.47,
+  "alertes": []
+ },
+ {
+  "texte": "نحط المناديل على نيفي",
+  "ids": [
+   "dit-590bbdbe"
+  ],
+  "fichier": "s5__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحط المناديل على نيفي.",
+  "parlee": 2.38,
+  "alertes": []
+ },
+ {
+  "texte": "ناخد مناديل نقيين",
+  "ids": [
+   "dit-54ece78b"
+  ],
+  "fichier": "s4__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ناخد مناديل نقيّين",
+  "parlee": 1.85,
+  "alertes": []
+ },
+ {
+  "texte": "نلوح المناديل فالزبل",
+  "ids": [
+   "dit-60469ec3"
+  ],
+  "fichier": "s6__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نلوح المناديل فالزبل",
+  "parlee": 2.32,
+  "alertes": []
+ },
+ {
+  "texte": "نحط المناديل على نيفي",
+  "ids": [
+   "dit-590bbdbe"
+  ],
+  "fichier": "s5__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحط المناديل على نيفي",
+  "parlee": 2.36,
+  "alertes": []
+ },
+ {
+  "texte": "ناخد مناديل نقيين",
+  "ids": [
+   "dit-54ece78b"
+  ],
+  "fichier": "s4__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ناخد مناديل نقيّين",
+  "parlee": 2.43,
+  "alertes": []
+ },
+ {
+  "texte": "نلوح المناديل فالزبل",
+  "ids": [
+   "dit-60469ec3"
+  ],
+  "fichier": "s6__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نلوح المناديل فالزبل",
+  "parlee": 1.88,
+  "alertes": []
+ },
+ {
+  "texte": "ناخد مناديل نقيين",
+  "ids": [
+   "dit-54ece78b"
+  ],
+  "fichier": "s4__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ناخد مناديل",
+  "parlee": 1.22,
+  "alertes": [
+   "mots manquants: نقيين"
+  ]
+ },
+ {
+  "texte": "نحط المناديل على نيفي",
+  "ids": [
+   "dit-590bbdbe"
+  ],
+  "fichier": "s5__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحط المناديل على نيفي",
+  "parlee": 3.27,
+  "alertes": []
+ },
+ {
+  "texte": "نلوح المناديل فالزبل",
+  "ids": [
+   "dit-60469ec3"
+  ],
+  "fichier": "s6__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نلوح المناديل فالزبل",
+  "parlee": 2.58,
+  "alertes": []
+ },
+ {
+  "texte": "نسمع للأستاذة",
+  "ids": [
+   "c-pack-ecouter-maitresse"
+  ],
+  "fichier": "t01__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نسمع للأُستادة",
+  "parlee": 1.81,
+  "alertes": []
+ },
+ {
+  "texte": "نحط المناديل على نيفي",
+  "ids": [
+   "dit-590bbdbe"
+  ],
+  "fichier": "s5__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحط المناديل على نيفي.",
+  "parlee": 2.34,
+  "alertes": []
+ },
+ {
+  "texte": "نلوح المناديل فالزبل",
+  "ids": [
+   "dit-60469ec3"
+  ],
+  "fichier": "s6__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نلوح المناديل فالزبل",
+  "parlee": 2.14,
+  "alertes": []
+ },
+ {
+  "texte": "نهز يدي",
+  "ids": [
+   "c-pack-lever-main"
+  ],
+  "fichier": "t02__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نهزّ يدّي",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "نسمع للأستاذة",
+  "ids": [
+   "c-pack-ecouter-maitresse"
+  ],
+  "fichier": "t01__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نسمع للأُستادة",
+  "parlee": 1.89,
+  "alertes": []
+ },
+ {
+  "texte": "كرشي كتضرني",
+  "ids": [
+   "c-pack-mal-ventre"
+  ],
+  "fichier": "t03__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "كرشي كتضرّني",
+  "parlee": 1.11,
+  "alertes": []
+ },
+ {
+  "texte": "نهز يدي",
+  "ids": [
+   "c-pack-lever-main"
+  ],
+  "fichier": "t02__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نهزّ يدّي",
+  "parlee": 1.59,
+  "alertes": []
+ },
+ {
+  "texte": "نسمع للأستاذة",
+  "ids": [
+   "c-pack-ecouter-maitresse"
+  ],
+  "fichier": "t01__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نسمع للأُستادة",
+  "parlee": 1.02,
+  "alertes": []
+ },
+ {
+  "texte": "كرشي كتضرني",
+  "ids": [
+   "c-pack-mal-ventre"
+  ],
+  "fichier": "t03__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "كرشي كتضرّني",
+  "parlee": 1.29,
+  "alertes": []
+ },
+ {
+  "texte": "نهز يدي",
+  "ids": [
+   "c-pack-lever-main"
+  ],
+  "fichier": "t02__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نهزّ يدّي",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "texte": "نسمع للأستاذة",
+  "ids": [
+   "c-pack-ecouter-maitresse"
+  ],
+  "fichier": "t01__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نسمع للأُستادة",
+  "parlee": 1.71,
+  "alertes": []
+ },
+ {
+  "texte": "كرشي كتضرني",
+  "ids": [
+   "c-pack-mal-ventre"
+  ],
+  "fichier": "t03__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كرشي كتضرّني",
+  "parlee": 1.11,
+  "alertes": []
+ },
+ {
+  "texte": "ودني كتضرني",
+  "ids": [
+   "c-pack-mal-oreilles"
+  ],
+  "fichier": "t04__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ودني كتضرّني",
+  "parlee": 1.3,
+  "alertes": []
+ },
+ {
+  "texte": "نهز يدي",
+  "ids": [
+   "c-pack-lever-main"
+  ],
+  "fichier": "t02__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نهزّ يدّي",
+  "parlee": 1.49,
+  "alertes": []
+ },
+ {
+  "texte": "دوا",
+  "ids": [
+   "c-pack-medicament"
+  ],
+  "fichier": "t05__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "دوا",
+  "parlee": 0.41,
+  "alertes": []
+ },
+ {
+  "texte": "كرشي كتضرني",
+  "ids": [
+   "c-pack-mal-ventre"
+  ],
+  "fichier": "t03__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كرشي كتضرّني",
+  "parlee": 1.07,
+  "alertes": []
+ },
+ {
+  "texte": "ودني كتضرني",
+  "ids": [
+   "c-pack-mal-oreilles"
+  ],
+  "fichier": "t04__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ودني كتضرّني",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "texte": "دوا",
+  "ids": [
+   "c-pack-medicament"
+  ],
+  "fichier": "t05__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "دوا",
+  "parlee": 0.38,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "ودني كتضرني",
+  "ids": [
+   "c-pack-mal-oreilles"
+  ],
+  "fichier": "t04__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ودني كتضرّني",
+  "parlee": 1.25,
+  "alertes": []
+ },
+ {
+  "texte": "فاصما",
+  "ids": [
+   "c-pack-pansement"
+  ],
+  "fichier": "t06__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "فاصما",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "دوا",
+  "ids": [
+   "c-pack-medicament"
+  ],
+  "fichier": "t05__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "دوا",
+  "parlee": 0.43,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "ودني كتضرني",
+  "ids": [
+   "c-pack-mal-oreilles"
+  ],
+  "fichier": "t04__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ودني كتضرني",
+  "parlee": 1.25,
+  "alertes": []
+ },
+ {
+  "texte": "فاصما",
+  "ids": [
+   "c-pack-pansement"
+  ],
+  "fichier": "t06__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "فاصما",
+  "parlee": 0.62,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "ميزان السخانة",
+  "ids": [
+   "c-pack-thermometre"
+  ],
+  "fichier": "t07__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ميزان س سخانة",
+  "parlee": 1.67,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: س سخانه",
+   "mots manquants: السخانه"
+  ]
+ },
+ {
+  "texte": "كاسك",
+  "ids": [
+   "c-pack-casque-bruit"
+  ],
+  "fichier": "t08__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "كاسك",
+  "parlee": 0.42,
+  "alertes": []
+ },
+ {
+  "texte": "فاصما",
+  "ids": [
+   "c-pack-pansement"
+  ],
+  "fichier": "t06__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "فاصما",
+  "parlee": 0.65,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "كاسك",
+  "ids": [
+   "c-pack-casque-bruit"
+  ],
+  "fichier": "t08__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "كاسك",
+  "parlee": 0.47,
+  "alertes": []
+ },
+ {
+  "texte": "ميزان السخانة",
+  "ids": [
+   "c-pack-thermometre"
+  ],
+  "fichier": "t07__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ميزان السّخانة",
+  "parlee": 1.96,
+  "alertes": []
+ },
+ {
+  "texte": "كاسك",
+  "ids": [
+   "c-pack-casque-bruit"
+  ],
+  "fichier": "t08__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كاسك",
+  "parlee": 0.43,
+  "alertes": []
+ },
+ {
+  "texte": "مسمن",
+  "ids": [
+   "c-pack-msemen"
+  ],
+  "fichier": "t09__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "مْسَمّن",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "كاسك",
+  "ids": [
+   "c-pack-casque-bruit"
+  ],
+  "fichier": "t08__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كاسك",
+  "parlee": 0.45,
+  "alertes": []
+ },
+ {
+  "texte": "مسمن",
+  "ids": [
+   "c-pack-msemen"
+  ],
+  "fichier": "t09__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "مْسَمّن",
+  "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "texte": "ميزان السخانة",
+  "ids": [
+   "c-pack-thermometre"
+  ],
+  "fichier": "t07__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ميزان السّخانة",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "texte": "مسمن",
+  "ids": [
+   "c-pack-msemen"
+  ],
+  "fichier": "t09__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مْسَمّن",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "ميزان السخانة",
+  "ids": [
+   "c-pack-thermometre"
+  ],
+  "fichier": "t07__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ميزان السّخانة",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "texte": "حوت",
+  "ids": [
+   "c-pack-poisson"
+  ],
+  "fichier": "t10__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "حوت",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "لابيسين",
+  "ids": [
+   "c-pack-piscine"
+  ],
+  "fichier": "t11__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "لاپيسين",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "حوت",
+  "ids": [
+   "c-pack-poisson"
+  ],
+  "fichier": "t10__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "حوت",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "مسمن",
+  "ids": [
+   "c-pack-msemen"
+  ],
+  "fichier": "t09__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مْسَمّن",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "البحر",
+  "ids": [
+   "c-pack-plage"
+  ],
+  "fichier": "t12__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "لْبحر",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "لابيسين",
+  "ids": [
+   "c-pack-piscine"
+  ],
+  "fichier": "t11__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "لاپيسين",
+  "parlee": 1.21,
+  "alertes": []
+ },
+ {
+  "texte": "نتسارى",
+  "ids": [
+   "c-pack-promener"
+  ],
+  "fichier": "t13__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نتسّارى",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "البحر",
+  "ids": [
+   "c-pack-plage"
+  ],
+  "fichier": "t12__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "لْبحر",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "لابيسين",
+  "ids": [
+   "c-pack-piscine"
+  ],
+  "fichier": "t11__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "لاپيسين",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "نتسارى",
+  "ids": [
+   "c-pack-promener"
+  ],
+  "fichier": "t13__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نتسّارى",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "لابيسين",
+  "ids": [
+   "c-pack-piscine"
+  ],
+  "fichier": "t11__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لاپيسين",
+  "parlee": 1.14,
+  "alertes": []
+ },
+ {
+  "texte": "نتسارى",
+  "ids": [
+   "c-pack-promener"
+  ],
+  "fichier": "t13__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نتسّارى",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "البحر",
+  "ids": [
+   "c-pack-plage"
+  ],
+  "fichier": "t12__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لْبحر",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "خبز الفران",
+  "ids": [
+   "c-rural-aghrum"
+  ],
+  "fichier": "t14__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "خبز الفرّان",
+  "parlee": 1.37,
+  "alertes": []
+ },
+ {
+  "texte": "نتسارى",
+  "ids": [
+   "c-pack-promener"
+  ],
+  "fichier": "t13__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نتسّارى",
+  "parlee": 0.71,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "زيت العود",
+  "ids": [
+   "c-rural-zzit"
+  ],
+  "fichier": "t15__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "زيت العود",
+  "parlee": 1.45,
+  "alertes": []
+ },
+ {
+  "texte": "خبز الفران",
+  "ids": [
+   "c-rural-aghrum"
+  ],
+  "fichier": "t14__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "خبز الفرّان",
+  "parlee": 1.52,
+  "alertes": []
+ },
+ {
+  "texte": "العسل",
+  "ids": [
+   "c-rural-tamment"
+  ],
+  "fichier": "t16__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "لْعسل",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "زيت العود",
+  "ids": [
+   "c-rural-zzit"
+  ],
+  "fichier": "t15__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "زيت العود",
+  "parlee": 1.3,
+  "alertes": []
+ },
+ {
+  "texte": "خبز الفران",
+  "ids": [
+   "c-rural-aghrum"
+  ],
+  "fichier": "t14__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "خبز الفرّان",
+  "parlee": 1.33,
+  "alertes": []
+ },
+ {
+  "texte": "العسل",
+  "ids": [
+   "c-rural-tamment"
+  ],
+  "fichier": "t16__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "لْعسل",
+  "parlee": 0.89,
+  "alertes": []
+ },
+ {
+  "texte": "خبز الفران",
+  "ids": [
+   "c-rural-aghrum"
+  ],
+  "fichier": "t14__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "خبز الفرّان",
+  "parlee": 1.09,
+  "alertes": []
+ },
+ {
+  "texte": "العسل",
+  "ids": [
+   "c-rural-tamment"
+  ],
+  "fichier": "t16__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "لْعسل",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "زيت العود",
+  "ids": [
+   "c-rural-zzit"
+  ],
+  "fichier": "t15__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "زيت العود",
+  "parlee": 1.15,
+  "alertes": []
+ },
+ {
+  "texte": "اللبن",
+  "ids": [
+   "c-rural-aghi"
+  ],
+  "fichier": "t17__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "اللّبن",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "العسل",
+  "ids": [
+   "c-rural-tamment"
+  ],
+  "fichier": "t16__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لْعسل",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "اللبن",
+  "ids": [
+   "c-rural-aghi"
+  ],
+  "fichier": "t17__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "اللّبن",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "العين",
+  "ids": [
+   "c-rural-tala"
+  ],
+  "fichier": "t18__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "لْعين",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "البير",
+  "ids": [
+   "c-rural-anu"
+  ],
+  "fichier": "t19__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "لْبير",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "اللبن",
+  "ids": [
+   "c-rural-aghi"
+  ],
+  "fichier": "t17__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "اللّبن",
+  "parlee": 0.86,
+  "alertes": []
+ },
+ {
+  "texte": "العين",
+  "ids": [
+   "c-rural-tala"
+  ],
+  "fichier": "t18__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "لْعين",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "البير",
+  "ids": [
+   "c-rural-anu"
+  ],
+  "fichier": "t19__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "لْبير",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "اللبن",
+  "ids": [
+   "c-rural-aghi"
+  ],
+  "fichier": "t17__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "اللّبن",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "العين",
+  "ids": [
+   "c-rural-tala"
+  ],
+  "fichier": "t18__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "لْعين",
+  "parlee": 0.95,
+  "alertes": []
+ },
+ {
+  "texte": "فرحانة",
+  "ids": [
+   "dit-d9f2a498"
+  ],
+  "fichier": "u01__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "فرحانة",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "العين",
+  "ids": [
+   "c-rural-tala"
+  ],
+  "fichier": "t18__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لْعين",
+  "parlee": 0.03,
+  "alertes": [
+   "trop court ou muet"
+  ]
+ },
+ {
+  "texte": "البير",
+  "ids": [
+   "c-rural-anu"
+  ],
+  "fichier": "t19__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لْبير",
+  "parlee": 0.57,
+  "alertes": []
+ },
+ {
+  "texte": "فرحانة",
+  "ids": [
+   "dit-d9f2a498"
+  ],
+  "fichier": "u01__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "فرحانة",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "مقلقة",
+  "ids": [
+   "dit-a4b47077"
+  ],
+  "fichier": "u03__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "مْقلّقة",
+  "parlee": 0.9,
+  "alertes": []
+ },
+ {
+  "texte": "فرحانة",
+  "ids": [
+   "dit-d9f2a498"
+  ],
+  "fichier": "u01__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "فرحانة",
+  "parlee": 0.86,
+  "alertes": []
+ },
+ {
+  "texte": "مقلقة",
+  "ids": [
+   "dit-a4b47077"
+  ],
+  "fichier": "u03__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "مْقلّقة",
+  "parlee": 1.05,
+  "alertes": []
+ },
+ {
+  "texte": "مقلقة",
+  "ids": [
+   "dit-a4b47077"
+  ],
+  "fichier": "u03__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مْقلّقة",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "فخورة",
+  "ids": [
+   "dit-f46210d7"
+  ],
+  "fichier": "u05__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "فْخورة",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "عيانة",
+  "ids": [
+   "dit-56c7a417"
+  ],
+  "fichier": "u04__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عيّانة",
+  "parlee": 0.98,
+  "alertes": []
+ },
+ {
+  "texte": "مقلقة",
+  "ids": [
+   "dit-a4b47077"
+  ],
+  "fichier": "u03__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مْقلّقة",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "فخورة",
+  "ids": [
+   "dit-f46210d7"
+  ],
+  "fichier": "u05__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "فْخورة",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "عيانة",
+  "ids": [
+   "dit-56c7a417"
+  ],
+  "fichier": "u04__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عيّانة",
+  "parlee": 1.25,
+  "alertes": []
+ },
+ {
+  "texte": "حمرا",
+  "ids": [
+   "dit-daccedda"
+  ],
+  "fichier": "u06__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "حمرا",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "فخورة",
+  "ids": [
+   "dit-f46210d7"
+  ],
+  "fichier": "u05__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "فْخورة",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "عيانة",
+  "ids": [
+   "dit-56c7a417"
+  ],
+  "fichier": "u04__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عيّانة",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "حمرا",
+  "ids": [
+   "dit-daccedda"
+  ],
+  "fichier": "u06__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "حمرا",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "فخورة",
+  "ids": [
+   "dit-f46210d7"
+  ],
+  "fichier": "u05__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "فْخورة",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "عيانة",
+  "ids": [
+   "dit-56c7a417"
+  ],
+  "fichier": "u04__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عيّانة",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "حمرا",
+  "ids": [
+   "dit-daccedda"
+  ],
+  "fichier": "u06__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "حمرا",
+  "parlee": 0.51,
+  "alertes": []
+ },
+ {
+  "texte": "زرقا",
+  "ids": [
+   "dit-ea8de8b9"
+  ],
+  "fichier": "u07__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "زرقا",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "صفرا",
+  "ids": [
+   "dit-4cb27d76"
+  ],
+  "fichier": "u08__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "صفرا",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "خضرا",
+  "ids": [
+   "dit-421aadfd"
+  ],
+  "fichier": "u09__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "خضرا",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "زرقا",
+  "ids": [
+   "dit-ea8de8b9"
+  ],
+  "fichier": "u07__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "زرقا",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "صفرا",
+  "ids": [
+   "dit-4cb27d76"
+  ],
+  "fichier": "u08__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "صفرا",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "خضرا",
+  "ids": [
+   "dit-421aadfd"
+  ],
+  "fichier": "u09__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "خضرا",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "زرقا",
+  "ids": [
+   "dit-ea8de8b9"
+  ],
+  "fichier": "u07__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "زرقا",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "صفرا",
+  "ids": [
+   "dit-4cb27d76"
+  ],
+  "fichier": "u08__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "صفرا",
+  "parlee": 0.47,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "خضرا",
+  "ids": [
+   "dit-421aadfd"
+  ],
+  "fichier": "u09__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "خضرا",
+  "parlee": 0.48,
+  "alertes": []
+ },
+ {
+  "texte": "صفرا",
+  "ids": [
+   "dit-4cb27d76"
+  ],
+  "fichier": "u08__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "صفرا",
+  "parlee": 0.6,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "سخونة",
+  "ids": [
+   "dit-769ddd80"
+  ],
+  "fichier": "u10__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "سْخونة",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "خضرا",
+  "ids": [
+   "dit-421aadfd"
+  ],
+  "fichier": "u09__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "خضرا",
+  "parlee": 0.54,
+  "alertes": []
+ },
+ {
+  "texte": "سخونة",
+  "ids": [
+   "dit-769ddd80"
+  ],
+  "fichier": "u10__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "سْخونة",
+  "parlee": 0.79,
+  "alertes": []
+ },
+ {
+  "texte": "بنانة",
+  "ids": [
+   "dit-be7cdd31"
+  ],
+  "fichier": "u12__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بنانة",
+  "parlee": 1.09,
+  "alertes": []
+ },
+ {
+  "texte": "سخونة",
+  "ids": [
+   "dit-769ddd80"
+  ],
+  "fichier": "u10__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "سْخونة",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "مدورة",
+  "ids": [
+   "dit-11bfd99c"
+  ],
+  "fichier": "u11__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مْدوّرة",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "texte": "بنانة",
+  "ids": [
+   "dit-be7cdd31"
+  ],
+  "fichier": "u12__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بنانة",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "texte": "سخونة",
+  "ids": [
+   "dit-769ddd80"
+  ],
+  "fichier": "u10__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "سْخونة",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "مدورة",
+  "ids": [
+   "dit-11bfd99c"
+  ],
+  "fichier": "u11__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مْدوّرة",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "بنانة",
+  "ids": [
+   "dit-be7cdd31"
+  ],
+  "fichier": "u12__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بنانة",
+  "parlee": 0.81,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "الروز",
+  "ids": [
+   "dit-148d4b66"
+  ],
+  "fichier": "u14__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "رْروز",
+  "parlee": 0.69,
+  "alertes": [
+   "mots en plus: رروز",
+   "mots manquants: الروز"
+  ]
+ },
+ {
+  "texte": "الگاطو",
+  "ids": [
+   "dit-ad159034"
+  ],
+  "fichier": "u13__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "لْگاطو",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "بنانة",
+  "ids": [
+   "dit-be7cdd31"
+  ],
+  "fichier": "u12__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بنانة",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
+  "texte": "الروز",
+  "ids": [
+   "dit-148d4b66"
+  ],
+  "fichier": "u14__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "الرّوز",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "الفرماج",
+  "ids": [
+   "dit-a9f727ef"
+  ],
+  "fichier": "u15__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "لْفرماج",
+  "parlee": 0.99,
+  "alertes": []
+ },
+ {
+  "texte": "الروز",
+  "ids": [
+   "dit-148d4b66"
+  ],
+  "fichier": "u14__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "رّوز",
+  "parlee": 0.47,
+  "alertes": [
+   "mots en plus: روز",
+   "mots manquants: الروز"
+  ]
+ },
+ {
+  "texte": "الفرماج",
+  "ids": [
+   "dit-a9f727ef"
+  ],
+  "fichier": "u15__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "لْفرماج",
+  "parlee": 1.09,
+  "alertes": []
+ },
+ {
+  "texte": "الروز",
+  "ids": [
+   "dit-148d4b66"
+  ],
+  "fichier": "u14__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "الرّوز",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "ف الترامبولين",
+  "ids": [
+   "dit-e5afb2a8"
+  ],
+  "fichier": "u16__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "فالتّرامبولين",
+  "parlee": 1.24,
+  "alertes": []
+ },
+ {
+  "texte": "الفرماج",
+  "ids": [
+   "dit-a9f727ef"
+  ],
+  "fichier": "u15__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "لْفرماج",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "بالكورة",
+  "ids": [
+   "dit-bfbef00f"
+  ],
+  "fichier": "u17__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بالكورة",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "الفرماج",
+  "ids": [
+   "dit-a9f727ef"
+  ],
+  "fichier": "u15__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لْفرماج",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "ف الترامبولين",
+  "ids": [
+   "dit-e5afb2a8"
+  ],
+  "fichier": "u16__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "فالتّرامبولين",
+  "parlee": 1.25,
+  "alertes": []
+ },
+ {
+  "texte": "بالكورة",
+  "ids": [
+   "dit-bfbef00f"
+  ],
+  "fichier": "u17__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بالكورة",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطابليط",
+  "ids": [
+   "dit-1b5146a7"
+  ],
+  "fichier": "u18__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "فالطّابليط",
+  "parlee": 0.95,
+  "alertes": []
+ },
+ {
+  "texte": "بالكورة",
+  "ids": [
+   "dit-bfbef00f"
+  ],
+  "fichier": "u17__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بالكورة",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "الرسوم",
+  "ids": [
+   "dit-8bf5e54f"
+  ],
+  "fichier": "u19__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "رُّسوم",
+  "parlee": 0.76,
+  "alertes": [
+   "mots en plus: رسوم",
+   "mots manquants: الرسوم"
+  ]
+ },
+ {
+  "texte": "ف الطابليط",
+  "ids": [
+   "dit-1b5146a7"
+  ],
+  "fichier": "u18__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "فالطّابليط",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "بالكورة",
+  "ids": [
+   "dit-bfbef00f"
+  ],
+  "fichier": "u17__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بالكورة",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "الرسوم",
+  "ids": [
+   "dit-8bf5e54f"
+  ],
+  "fichier": "u19__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "رْوصوم",
+  "parlee": 0.73,
+  "alertes": [
+   "mots en plus: روصوم",
+   "mots manquants: الرسوم"
+  ]
+ },
+ {
+  "texte": "ف الطابليط",
+  "ids": [
+   "dit-1b5146a7"
+  ],
+  "fichier": "u18__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "فالطّابليط",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "بالمونيكا",
+  "ids": [
+   "dit-77636cd1"
+  ],
+  "fichier": "u20__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بالمونيكا",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطابليط",
+  "ids": [
+   "dit-1b5146a7"
+  ],
+  "fichier": "u18__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "فالطّابليط",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "الرسوم",
+  "ids": [
+   "dit-8bf5e54f"
+  ],
+  "fichier": "u19__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "الرُّسوم",
+  "parlee": 1,
+  "alertes": []
+ },
+ {
+  "texte": "بالمونيكا",
+  "ids": [
+   "dit-77636cd1"
+  ],
+  "fichier": "u20__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بالمونيكا",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطياشة",
+  "ids": [
+   "dit-13944bac"
+  ],
+  "fichier": "u21__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "فالطّيّاشة",
+  "parlee": 1.2,
+  "alertes": []
+ },
+ {
+  "texte": "بالمونيكا",
+  "ids": [
+   "dit-77636cd1"
+  ],
+  "fichier": "u20__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بالمونيكا",
+  "parlee": 1.05,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطياشة",
+  "ids": [
+   "dit-13944bac"
+  ],
+  "fichier": "u21__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "فالطّيّاشة",
+  "parlee": 1.32,
+  "alertes": []
+ },
+ {
+  "texte": "بالمونيكا",
+  "ids": [
+   "dit-77636cd1"
+  ],
+  "fichier": "u20__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بالمونيكا",
+  "parlee": 0.97,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطياشة",
+  "ids": [
+   "dit-13944bac"
+  ],
+  "fichier": "u21__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "فالطّيّاشة",
+  "parlee": 0.98,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطوموبيل",
+  "ids": [
+   "dit-83e03b30"
+  ],
+  "fichier": "u23__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "فالطّوموبيل",
+  "parlee": 0.96,
+  "alertes": []
+ },
+ {
+  "texte": "للجردة",
+  "ids": [
+   "dit-e9622171"
+  ],
+  "fichier": "u24__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "للجردة",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطوموبيل",
+  "ids": [
+   "dit-83e03b30"
+  ],
+  "fichier": "u23__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "فالطّوموبيل",
+  "parlee": 1.22,
+  "alertes": []
+ },
+ {
+  "texte": "للمدرسة",
+  "ids": [
+   "dit-3e2b3001"
+  ],
+  "fichier": "u25__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "للمدرسة",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطوموبيل",
+  "ids": [
+   "dit-83e03b30"
+  ],
+  "fichier": "u23__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "فالطّوموبيل",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "texte": "للحمام",
+  "ids": [
+   "dit-a686826f"
+  ],
+  "fichier": "u26__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "للحمّام",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "ف الطوموبيل",
+  "ids": [
+   "dit-83e03b30"
+  ],
+  "fichier": "u23__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "فالطّوموبيل",
+  "parlee": 0.86,
+  "alertes": []
+ },
+ {
+  "texte": "للمدرسة",
+  "ids": [
+   "dit-3e2b3001"
+  ],
+  "fichier": "u25__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "للمدرسة",
+  "parlee": 1.18,
+  "alertes": []
+ },
+ {
+  "texte": "للحمام",
+  "ids": [
+   "dit-a686826f"
+  ],
+  "fichier": "u26__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "للحمّام",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "الأستاذة",
+  "ids": [
+   "dit-5a0a9162"
+  ],
+  "fichier": "u27__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "l-oustada",
+  "parlee": 0.83,
+  "alertes": [
+   "mots manquants: الاستاده",
+   "lettres latines"
+  ]
+ },
+ {
+  "texte": "للمدرسة",
+  "ids": [
+   "dit-3e2b3001"
+  ],
+  "fichier": "u25__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "للمدرسة",
+  "parlee": 0.79,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "الأستاذة",
+  "ids": [
+   "dit-5a0a9162"
+  ],
+  "fichier": "u27__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "l-oustada",
+  "parlee": 1.32,
+  "alertes": [
+   "mots manquants: الاستاده",
+   "lettres latines"
+  ]
+ },
+ {
+  "texte": "للحمام",
+  "ids": [
+   "dit-a686826f"
+  ],
+  "fichier": "u26__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "للحمّام",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "الأستاذة",
+  "ids": [
+   "dit-5a0a9162"
+  ],
+  "fichier": "u27__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "الأُستادة",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "texte": "للحمام",
+  "ids": [
+   "dit-a686826f"
+  ],
+  "fichier": "u26__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "للحمّام",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كناكل",
+  "ids": [
+   "dit-e46064fa"
+  ],
+  "fichier": "v001__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كناكل",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "كياكل",
+  "ids": [
+   "dit-87e3f0bb"
+  ],
+  "fichier": "v002__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كياكل",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "كليت",
+  "ids": [
+   "dit-b0d7f85f"
+  ],
+  "fichier": "v003__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كْليت",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "كناكل",
+  "ids": [
+   "dit-e46064fa"
+  ],
+  "fichier": "v001__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كناكل",
+  "parlee": 0.96,
+  "alertes": []
+ },
+ {
+  "texte": "كياكل",
+  "ids": [
+   "dit-87e3f0bb"
+  ],
+  "fichier": "v002__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كياكل",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "كليت",
+  "ids": [
+   "dit-b0d7f85f"
+  ],
+  "fichier": "v003__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كْليت",
+  "parlee": 0.54,
+  "alertes": []
+ },
+ {
+  "texte": "كناكل",
+  "ids": [
+   "dit-e46064fa"
+  ],
+  "fichier": "v001__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كناكل",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "كليت",
+  "ids": [
+   "dit-b0d7f85f"
+  ],
+  "fichier": "v003__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كْليت",
+  "parlee": 0.51,
+  "alertes": []
+ },
+ {
+  "texte": "كياكل",
+  "ids": [
+   "dit-87e3f0bb"
+  ],
+  "fichier": "v002__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كياكل",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "كلات",
+  "ids": [
+   "dit-9b03d2b1"
+  ],
+  "fichier": "v004__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كْلات",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "كنشرب",
+  "ids": [
+   "dit-34fed021"
+  ],
+  "fichier": "v005__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنشرب",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "كتشرب",
+  "ids": [
+   "dit-37a5f60a"
+  ],
+  "fichier": "v006__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتشرب",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "كنشرب",
+  "ids": [
+   "dit-34fed021"
+  ],
+  "fichier": "v005__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنشرب",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "texte": "كلات",
+  "ids": [
+   "dit-9b03d2b1"
+  ],
+  "fichier": "v004__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كْلات",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
+  "texte": "كتشرب",
+  "ids": [
+   "dit-37a5f60a"
+  ],
+  "fichier": "v006__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتشرب",
+  "parlee": 0.65,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "كنشرب",
+  "ids": [
+   "dit-34fed021"
+  ],
+  "fichier": "v005__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنشرب",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "كلات",
+  "ids": [
+   "dit-9b03d2b1"
+  ],
+  "fichier": "v004__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كْلات",
+  "parlee": 0.5,
+  "alertes": []
+ },
+ {
+  "texte": "كتشرب",
+  "ids": [
+   "dit-37a5f60a"
+  ],
+  "fichier": "v006__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتشرب",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "شربت",
+  "ids": [
+   "dit-678d6195"
+  ],
+  "fichier": "v007__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "شْرَبْت",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "شربات",
+  "ids": [
+   "dit-d2fb6b35"
+  ],
+  "fichier": "v008__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "شَرْبات",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "كيلعب",
+  "ids": [
+   "dit-8eba9da6"
+  ],
+  "fichier": "v009__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيلعب",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "شربات",
+  "ids": [
+   "dit-d2fb6b35"
+  ],
+  "fichier": "v008__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "شَرْبات",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "كيلعب",
+  "ids": [
+   "dit-8eba9da6"
+  ],
+  "fichier": "v009__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيلعب",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "شربت",
+  "ids": [
+   "dit-678d6195"
+  ],
+  "fichier": "v007__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "شْرَبْت",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "شربات",
+  "ids": [
+   "dit-d2fb6b35"
+  ],
+  "fichier": "v008__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "شَرْبات",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "شربت",
+  "ids": [
+   "dit-678d6195"
+  ],
+  "fichier": "v007__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "شْرَبْت",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "كيلعب",
+  "ids": [
+   "dit-8eba9da6"
+  ],
+  "fichier": "v009__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيلعب",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "كتلعب",
+  "ids": [
+   "dit-838b0afb"
+  ],
+  "fichier": "v010__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتلعب",
+  "parlee": 0.69,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "لعبات",
+  "ids": [
+   "dit-819223ed"
+  ],
+  "fichier": "v012__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "لَعْبات",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "كتلعب",
+  "ids": [
+   "dit-838b0afb"
+  ],
+  "fichier": "v010__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتلعب",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "لعبت",
+  "ids": [
+   "dit-6254a06c"
+  ],
+  "fichier": "v011__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لْعَبْت",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "لعبات",
+  "ids": [
+   "dit-819223ed"
+  ],
+  "fichier": "v012__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لَعْبات",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "كتلعب",
+  "ids": [
+   "dit-838b0afb"
+  ],
+  "fichier": "v010__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتلعب",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "لعبت",
+  "ids": [
+   "dit-6254a06c"
+  ],
+  "fichier": "v011__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "لْعَبْت",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "لعبات",
+  "ids": [
+   "dit-819223ed"
+  ],
+  "fichier": "v012__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "لَعْبات",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "كنجري",
+  "ids": [
+   "dit-c3a9418c"
+  ],
+  "fichier": "v013__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنجري",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "كيجري",
+  "ids": [
+   "dit-cd69447a"
+  ],
+  "fichier": "v014__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيجري",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "كنجري",
+  "ids": [
+   "dit-c3a9418c"
+  ],
+  "fichier": "v013__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنجري",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "كيجري",
+  "ids": [
+   "dit-cd69447a"
+  ],
+  "fichier": "v014__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيجري",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
+  "texte": "كتجري",
+  "ids": [
+   "dit-30e3f665"
+  ],
+  "fichier": "v015__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتجري",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "كنجري",
+  "ids": [
+   "dit-c3a9418c"
+  ],
+  "fichier": "v013__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنجري",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "كيجري",
+  "ids": [
+   "dit-cd69447a"
+  ],
+  "fichier": "v014__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيجري",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "كتجري",
+  "ids": [
+   "dit-30e3f665"
+  ],
+  "fichier": "v015__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتجري",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "جرى",
+  "ids": [
+   "dit-4180b770"
+  ],
+  "fichier": "v017__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جْرى",
+  "parlee": 0.46,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "جريت",
+  "ids": [
+   "dit-173d7014"
+  ],
+  "fichier": "v016__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جْريت",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
+  "texte": "جرات",
+  "ids": [
+   "dit-94cd2513"
+  ],
+  "fichier": "v018__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جْرات",
+  "parlee": 0.68,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "جريت",
+  "ids": [
+   "dit-173d7014"
+  ],
+  "fichier": "v016__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "جْريت",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "جرى",
+  "ids": [
+   "dit-4180b770"
+  ],
+  "fichier": "v017__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "جْرى",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "جريت",
+  "ids": [
+   "dit-173d7014"
+  ],
+  "fichier": "v016__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "جْريت",
+  "parlee": 0.57,
+  "alertes": []
+ },
+ {
+  "texte": "جرى",
+  "ids": [
+   "dit-4180b770"
+  ],
+  "fichier": "v017__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "جْرى",
+  "parlee": 0.44,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "جرات",
+  "ids": [
+   "dit-94cd2513"
+  ],
+  "fichier": "v018__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "جرات",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "نعطي",
+  "ids": [
+   "dit-13d11b24"
+  ],
+  "fichier": "v019__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نعطي",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
+  "texte": "تعطي",
+  "ids": [
+   "dit-fb5ca487"
+  ],
+  "fichier": "v020__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تعطي",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "كيعطي",
+  "ids": [
+   "dit-9edbffd4"
+  ],
+  "fichier": "v021__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيعطي",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "تعطي",
+  "ids": [
+   "dit-fb5ca487"
+  ],
+  "fichier": "v020__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تعطي",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "نعطي",
+  "ids": [
+   "dit-13d11b24"
+  ],
+  "fichier": "v019__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نعطي",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "كيعطي",
+  "ids": [
+   "dit-9edbffd4"
+  ],
+  "fichier": "v021__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيعطي",
+  "parlee": 0.57,
+  "alertes": []
+ },
+ {
+  "texte": "تعطي",
+  "ids": [
+   "dit-fb5ca487"
+  ],
+  "fichier": "v020__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تعطي",
+  "parlee": 0.46,
+  "alertes": []
+ },
+ {
+  "texte": "كيعطي",
+  "ids": [
+   "dit-9edbffd4"
+  ],
+  "fichier": "v021__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيعطي",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "نعطي",
+  "ids": [
+   "dit-13d11b24"
+  ],
+  "fichier": "v019__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نعطي",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "كتعطي",
+  "ids": [
+   "dit-28ae1c40"
+  ],
+  "fichier": "v022__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتعطي",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "عطات",
+  "ids": [
+   "dit-455432ee"
+  ],
+  "fichier": "v024__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عْطات",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "عطيت",
+  "ids": [
+   "dit-6a0f8338"
+  ],
+  "fichier": "v023__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عْطيت",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "كتعطي",
+  "ids": [
+   "dit-28ae1c40"
+  ],
+  "fichier": "v022__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتعطي",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "عطات",
+  "ids": [
+   "dit-455432ee"
+  ],
+  "fichier": "v024__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عْطات",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "عطيت",
+  "ids": [
+   "dit-6a0f8338"
+  ],
+  "fichier": "v023__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عْطيت",
+  "parlee": 1.05,
+  "alertes": []
+ },
+ {
+  "texte": "كتعطي",
+  "ids": [
+   "dit-28ae1c40"
+  ],
+  "fichier": "v022__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتعطي",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "عطات",
+  "ids": [
+   "dit-455432ee"
+  ],
+  "fichier": "v024__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "عْطات",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "عطيت",
+  "ids": [
+   "dit-6a0f8338"
+  ],
+  "fichier": "v023__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "عْطيت",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كنقطع",
+  "ids": [
+   "dit-9736b856"
+  ],
+  "fichier": "v026__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنقطع",
+  "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "texte": "تقطع",
+  "ids": [
+   "dit-8022a32b"
+  ],
+  "fichier": "v025__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تقطع",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "كيقطع",
+  "ids": [
+   "dit-d9c384ec"
+  ],
+  "fichier": "v027__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيقطع",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "كنقطع",
+  "ids": [
+   "dit-9736b856"
+  ],
+  "fichier": "v026__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنقطع",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "تقطع",
+  "ids": [
+   "dit-8022a32b"
+  ],
+  "fichier": "v025__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تقطع",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كيقطع",
+  "ids": [
+   "dit-d9c384ec"
+  ],
+  "fichier": "v027__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيقطع",
+  "parlee": 1.2,
+  "alertes": []
+ },
+ {
+  "texte": "كنقطع",
+  "ids": [
+   "dit-9736b856"
+  ],
+  "fichier": "v026__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنقطع",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "تقطع",
+  "ids": [
+   "dit-8022a32b"
+  ],
+  "fichier": "v025__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تقطع",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "كيقطع",
+  "ids": [
+   "dit-d9c384ec"
+  ],
+  "fichier": "v027__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيقطع",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "texte": "كتقطع",
+  "ids": [
+   "dit-710c393e"
+  ],
+  "fichier": "v028__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتقطع",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "قطعت",
+  "ids": [
+   "dit-e93a8daa"
+  ],
+  "fichier": "v029__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "قْطَعْت",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "قطعات",
+  "ids": [
+   "dit-f685e9ec"
+  ],
+  "fichier": "v030__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "قَطْعات",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "كتقطع",
+  "ids": [
+   "dit-710c393e"
+  ],
+  "fichier": "v028__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتقطع",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "قطعات",
+  "ids": [
+   "dit-f685e9ec"
+  ],
+  "fichier": "v030__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "قَطْعات",
+  "parlee": 0.85,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "قطعت",
+  "ids": [
+   "dit-e93a8daa"
+  ],
+  "fichier": "v029__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "قْطَعْت",
+  "parlee": 0.57,
+  "alertes": []
+ },
+ {
+  "texte": "كتقطع",
+  "ids": [
+   "dit-710c393e"
+  ],
+  "fichier": "v028__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتقطع",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "قطعات",
+  "ids": [
+   "dit-f685e9ec"
+  ],
+  "fichier": "v030__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "قَطْعات",
+  "parlee": 0.89,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "تنقز",
+  "ids": [
+   "dit-ffb1e99c"
+  ],
+  "fichier": "v032__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تنقّز",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كننقز",
+  "ids": [
+   "dit-72ddc474"
+  ],
+  "fichier": "v033__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كننقّز",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "ينقز",
+  "ids": [
+   "dit-97c0f172"
+  ],
+  "fichier": "v031__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ينقّز",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "كننقز",
+  "ids": [
+   "dit-72ddc474"
+  ],
+  "fichier": "v033__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كننقّز",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "تنقز",
+  "ids": [
+   "dit-ffb1e99c"
+  ],
+  "fichier": "v032__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تنقّز",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "ينقز",
+  "ids": [
+   "dit-97c0f172"
+  ],
+  "fichier": "v031__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ينقّز",
+  "parlee": 0.96,
+  "alertes": []
+ },
+ {
+  "texte": "كننقز",
+  "ids": [
+   "dit-72ddc474"
+  ],
+  "fichier": "v033__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كننقّز",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "texte": "تنقز",
+  "ids": [
+   "dit-ffb1e99c"
+  ],
+  "fichier": "v032__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تنقّز",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "ينقز",
+  "ids": [
+   "dit-97c0f172"
+  ],
+  "fichier": "v031__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ينقّز",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "كتنقز",
+  "ids": [
+   "dit-99f473f4"
+  ],
+  "fichier": "v035__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتنقّز",
+  "parlee": 0.06,
+  "alertes": [
+   "trop court ou muet"
+  ]
+ },
+ {
+  "texte": "كينقز",
+  "ids": [
+   "dit-dc7df4d4"
+  ],
+  "fichier": "v034__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كينقّز",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "نقزت",
+  "ids": [
+   "dit-87d8d866"
+  ],
+  "fichier": "v036__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نقّزت",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "كتنقز",
+  "ids": [
+   "dit-99f473f4"
+  ],
+  "fichier": "v035__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتنقّز",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "كينقز",
+  "ids": [
+   "dit-dc7df4d4"
+  ],
+  "fichier": "v034__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كينقّز",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "نقزت",
+  "ids": [
+   "dit-87d8d866"
+  ],
+  "fichier": "v036__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نقّزت",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "كتنقز",
+  "ids": [
+   "dit-99f473f4"
+  ],
+  "fichier": "v035__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتنقّز",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "texte": "كينقز",
+  "ids": [
+   "dit-dc7df4d4"
+  ],
+  "fichier": "v034__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كينقّز",
+  "parlee": 0.89,
+  "alertes": []
+ },
+ {
+  "texte": "نقزت",
+  "ids": [
+   "dit-87d8d866"
+  ],
+  "fichier": "v036__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقّزت",
+  "parlee": 0.79,
+  "alertes": []
+ },
+ {
+  "texte": "نقز",
+  "ids": [
+   "dit-fa751606"
+  ],
+  "fichier": "v037__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نقّز",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "نقزات",
+  "ids": [
+   "dit-2173ee6c"
+  ],
+  "fichier": "v038__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نقّزات",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "تغسل",
+  "ids": [
+   "dit-1e9c5506"
+  ],
+  "fichier": "v039__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تغسل",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
+  "texte": "نقز",
+  "ids": [
+   "dit-fa751606"
+  ],
+  "fichier": "v037__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نقّز",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "نقزات",
+  "ids": [
+   "dit-2173ee6c"
+  ],
+  "fichier": "v038__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نقّزات",
+  "parlee": 1.12,
+  "alertes": []
+ },
+ {
+  "texte": "تغسل",
+  "ids": [
+   "dit-1e9c5506"
+  ],
+  "fichier": "v039__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تغسل",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "نقز",
+  "ids": [
+   "dit-fa751606"
+  ],
+  "fichier": "v037__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقّز",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "نقزات",
+  "ids": [
+   "dit-2173ee6c"
+  ],
+  "fichier": "v038__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقّزات",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "تغسل",
+  "ids": [
+   "dit-1e9c5506"
+  ],
+  "fichier": "v039__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تغسل",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "كنغسل",
+  "ids": [
+   "dit-74b02b9e"
+  ],
+  "fichier": "v040__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنغسل",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كيغسل",
+  "ids": [
+   "dit-3e358c56"
+  ],
+  "fichier": "v041__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيغسل",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "كتغسل",
+  "ids": [
+   "dit-719377cf"
+  ],
+  "fichier": "v042__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتغسل",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كيغسل",
+  "ids": [
+   "dit-3e358c56"
+  ],
+  "fichier": "v041__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيغسل",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "كتغسل",
+  "ids": [
+   "dit-719377cf"
+  ],
+  "fichier": "v042__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتغسل",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كنغسل",
+  "ids": [
+   "dit-74b02b9e"
+  ],
+  "fichier": "v040__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنغسل",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كيغسل",
+  "ids": [
+   "dit-3e358c56"
+  ],
+  "fichier": "v041__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيغسل",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "كتغسل",
+  "ids": [
+   "dit-719377cf"
+  ],
+  "fichier": "v042__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتغسل",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "غسلت",
+  "ids": [
+   "dit-c9f79ba3"
+  ],
+  "fichier": "v043__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "غْسَلْت",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "غسلات",
+  "ids": [
+   "dit-5707b2de"
+  ],
+  "fichier": "v044__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "غَسْلات",
+  "parlee": 0.79,
+  "alertes": []
+ },
+ {
+  "texte": "كنرسم",
+  "ids": [
+   "dit-f72c678d"
+  ],
+  "fichier": "v045__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنرسم",
+  "parlee": 0.95,
+  "alertes": []
+ },
+ {
+  "texte": "غسلت",
+  "ids": [
+   "dit-c9f79ba3"
+  ],
+  "fichier": "v043__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "غْسَلْت",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "texte": "كنرسم",
+  "ids": [
+   "dit-f72c678d"
+  ],
+  "fichier": "v045__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنرسم",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "غسلات",
+  "ids": [
+   "dit-5707b2de"
+  ],
+  "fichier": "v044__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "غَسْلات",
+  "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "texte": "كنرسم",
+  "ids": [
+   "dit-f72c678d"
+  ],
+  "fichier": "v045__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنرسم",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "كيرسم",
+  "ids": [
+   "dit-8633b441"
+  ],
+  "fichier": "v046__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيرسم",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "رسمت",
+  "ids": [
+   "dit-e0bb784e"
+  ],
+  "fichier": "v048__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "رْسَمْت",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كترسم",
+  "ids": [
+   "dit-37ec87db"
+  ],
+  "fichier": "v047__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كترسم",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كيرسم",
+  "ids": [
+   "dit-8633b441"
+  ],
+  "fichier": "v046__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيرسم",
+  "parlee": 0.79,
+  "alertes": []
+ },
+ {
+  "texte": "رسمت",
+  "ids": [
+   "dit-e0bb784e"
+  ],
+  "fichier": "v048__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "رْسَمْت",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "كترسم",
+  "ids": [
+   "dit-37ec87db"
+  ],
+  "fichier": "v047__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كترسم",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "رسمات",
+  "ids": [
+   "dit-86bebc4d"
+  ],
+  "fichier": "v049__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "رَسْمات",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "رسمت",
+  "ids": [
+   "dit-e0bb784e"
+  ],
+  "fichier": "v048__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "رْسَمْت",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "يحل",
+  "ids": [
+   "dit-d7ed81c0"
+  ],
+  "fichier": "v050__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "يحلّ",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "رسمات",
+  "ids": [
+   "dit-86bebc4d"
+  ],
+  "fichier": "v049__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "رَسْمات",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "تحل",
+  "ids": [
+   "dit-f96d582f"
+  ],
+  "fichier": "v051__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تحلّ",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "يحل",
+  "ids": [
+   "dit-d7ed81c0"
+  ],
+  "fichier": "v050__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "يحلّ",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "رسمات",
+  "ids": [
+   "dit-86bebc4d"
+  ],
+  "fichier": "v049__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "رَسْمات",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "texte": "تحل",
+  "ids": [
+   "dit-f96d582f"
+  ],
+  "fichier": "v051__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تحلّ",
+  "parlee": 0.45,
+  "alertes": []
+ },
+ {
+  "texte": "كنحل",
+  "ids": [
+   "dit-913e136e"
+  ],
+  "fichier": "v052__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنحلّ",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "تحل",
+  "ids": [
+   "dit-f96d582f"
+  ],
+  "fichier": "v051__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تحلّ",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
+  "texte": "كيحل",
+  "ids": [
+   "dit-e2f01134"
+  ],
+  "fichier": "v053__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيحلّ",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "كنحل",
+  "ids": [
+   "dit-913e136e"
+  ],
+  "fichier": "v052__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنحلّ",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "كيحل",
+  "ids": [
+   "dit-e2f01134"
+  ],
+  "fichier": "v053__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيحلّ",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "texte": "كتحل",
+  "ids": [
+   "dit-2cc847f7"
+  ],
+  "fichier": "v054__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتحلّ",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "كنحل",
+  "ids": [
+   "dit-913e136e"
+  ],
+  "fichier": "v052__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنحلّ",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "كتحل",
+  "ids": [
+   "dit-2cc847f7"
+  ],
+  "fichier": "v054__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتحلّ",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "كيحل",
+  "ids": [
+   "dit-e2f01134"
+  ],
+  "fichier": "v053__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيحلّ",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "حليت",
+  "ids": [
+   "dit-322cae53"
+  ],
+  "fichier": "v055__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "حلّيت",
+  "parlee": 0.95,
+  "alertes": []
+ },
+ {
+  "texte": "كتحل",
+  "ids": [
+   "dit-2cc847f7"
+  ],
+  "fichier": "v054__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتحلّ",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "حليت",
+  "ids": [
+   "dit-322cae53"
+  ],
+  "fichier": "v055__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "حلّيت",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "حلات",
+  "ids": [
+   "dit-0c47d27c"
+  ],
+  "fichier": "v056__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "حلّات",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "ينعس",
+  "ids": [
+   "dit-ccf537fe"
+  ],
+  "fichier": "v057__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ينعس",
+  "parlee": 0.92,
+  "alertes": []
+ },
+ {
+  "texte": "حلات",
+  "ids": [
+   "dit-0c47d27c"
+  ],
+  "fichier": "v056__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "حلّات",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "texte": "حليت",
+  "ids": [
+   "dit-322cae53"
+  ],
+  "fichier": "v055__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "حلّيت",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "ينعس",
+  "ids": [
+   "dit-ccf537fe"
+  ],
+  "fichier": "v057__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ينعس",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "حلات",
+  "ids": [
+   "dit-0c47d27c"
+  ],
+  "fichier": "v056__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "حلّات",
+  "parlee": 1.08,
+  "alertes": []
+ },
+ {
+  "texte": "تنعس",
+  "ids": [
+   "dit-c235b5b5"
+  ],
+  "fichier": "v058__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تنعس",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "ينعس",
+  "ids": [
+   "dit-ccf537fe"
+  ],
+  "fichier": "v057__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ينعس",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "كننعس",
+  "ids": [
+   "dit-0ad7ae24"
+  ],
+  "fichier": "v059__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كننعس",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "تنعس",
+  "ids": [
+   "dit-c235b5b5"
+  ],
+  "fichier": "v058__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تنعس",
+  "parlee": 0.54,
+  "alertes": []
+ },
+ {
+  "texte": "كينعس",
+  "ids": [
+   "dit-fc852f47"
+  ],
+  "fichier": "v060__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كينعس",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "تنعس",
+  "ids": [
+   "dit-c235b5b5"
+  ],
+  "fichier": "v058__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تنعس",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "كننعس",
+  "ids": [
+   "dit-0ad7ae24"
+  ],
+  "fichier": "v059__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كننعس",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كينعس",
+  "ids": [
+   "dit-fc852f47"
+  ],
+  "fichier": "v060__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كينعس",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "كتنعس",
+  "ids": [
+   "dit-6b3a8438"
+  ],
+  "fichier": "v061__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتنعس",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "كننعس",
+  "ids": [
+   "dit-0ad7ae24"
+  ],
+  "fichier": "v059__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كننعس",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "كينعس",
+  "ids": [
+   "dit-fc852f47"
+  ],
+  "fichier": "v060__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كينعس",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "كتنعس",
+  "ids": [
+   "dit-6b3a8438"
+  ],
+  "fichier": "v061__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتنعس",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "نعست",
+  "ids": [
+   "dit-52a43a3e"
+  ],
+  "fichier": "v062__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نْعَسْت",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كتنعس",
+  "ids": [
+   "dit-6b3a8438"
+  ],
+  "fichier": "v061__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتنعس",
+  "parlee": 1.01,
+  "alertes": []
+ },
+ {
+  "texte": "نعست",
+  "ids": [
+   "dit-52a43a3e"
+  ],
+  "fichier": "v062__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نْعَسْت",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "نعس",
+  "ids": [
+   "dit-28da1028"
+  ],
+  "fichier": "v063__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نْعَس",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "نعسات",
+  "ids": [
+   "dit-3f72160e"
+  ],
+  "fichier": "v064__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نَعْسات",
+  "parlee": 0.86,
+  "alertes": []
+ },
+ {
+  "texte": "نعست",
+  "ids": [
+   "dit-52a43a3e"
+  ],
+  "fichier": "v062__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نْعَسْت",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "نعس",
+  "ids": [
+   "dit-28da1028"
+  ],
+  "fichier": "v063__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نْعَس",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "يبدل",
+  "ids": [
+   "dit-9fcf2c88"
+  ],
+  "fichier": "v065__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "يبدّل",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "نعسات",
+  "ids": [
+   "dit-3f72160e"
+  ],
+  "fichier": "v064__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نَعْسات",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "نعس",
+  "ids": [
+   "dit-28da1028"
+  ],
+  "fichier": "v063__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نْعَس",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "يبدل",
+  "ids": [
+   "dit-9fcf2c88"
+  ],
+  "fichier": "v065__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "يبدّل",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "تبدل",
+  "ids": [
+   "dit-9f296e3d"
+  ],
+  "fichier": "v066__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تبدّل",
+  "parlee": 0.65,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "كنبدل",
+  "ids": [
+   "dit-c4fe4439"
+  ],
+  "fichier": "v067__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنبدّل",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "يبدل",
+  "ids": [
+   "dit-9fcf2c88"
+  ],
+  "fichier": "v065__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "يبدّل",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "texte": "تبدل",
+  "ids": [
+   "dit-9f296e3d"
+  ],
+  "fichier": "v066__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تبدّل",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "كنبدل",
+  "ids": [
+   "dit-c4fe4439"
+  ],
+  "fichier": "v067__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنبدّل",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كيبدل",
+  "ids": [
+   "dit-56f1c3ba"
+  ],
+  "fichier": "v068__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيبدّل",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "تبدل",
+  "ids": [
+   "dit-9f296e3d"
+  ],
+  "fichier": "v066__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تبدّل",
+  "parlee": 0.6,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "كنبدل",
+  "ids": [
+   "dit-c4fe4439"
+  ],
+  "fichier": "v067__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنبدّل",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "كيبدل",
+  "ids": [
+   "dit-56f1c3ba"
+  ],
+  "fichier": "v068__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيبدّل",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "كتبدل",
+  "ids": [
+   "dit-06f17730"
+  ],
+  "fichier": "v069__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتبدّل",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "بدلت",
+  "ids": [
+   "dit-9cdb683f"
+  ],
+  "fichier": "v070__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بدّلت",
+  "parlee": 0.89,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "كيبدل",
+  "ids": [
+   "dit-56f1c3ba"
+  ],
+  "fichier": "v068__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيبدّل",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "كتبدل",
+  "ids": [
+   "dit-06f17730"
+  ],
+  "fichier": "v069__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتبدّل",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "بدلت",
+  "ids": [
+   "dit-9cdb683f"
+  ],
+  "fichier": "v070__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بدّلت",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "بدل",
+  "ids": [
+   "dit-83b35523"
+  ],
+  "fichier": "v071__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بدّل",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "كتبدل",
+  "ids": [
+   "dit-06f17730"
+  ],
+  "fichier": "v069__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتبدّل",
+  "parlee": 1.02,
+  "alertes": []
+ },
+ {
+  "texte": "بدلت",
+  "ids": [
+   "dit-9cdb683f"
+  ],
+  "fichier": "v070__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "بدّلت",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "بدل",
+  "ids": [
+   "dit-83b35523"
+  ],
+  "fichier": "v071__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بدّل",
+  "parlee": 0.65,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بدلات",
+  "ids": [
+   "dit-2b31d4c5"
+  ],
+  "fichier": "v072__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بدّلات",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "يقرا",
+  "ids": [
+   "dit-27530276"
+  ],
+  "fichier": "v073__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "يقرا",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "بدل",
+  "ids": [
+   "dit-83b35523"
+  ],
+  "fichier": "v071__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "بدّل",
+  "parlee": 0.73,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "يقرا",
+  "ids": [
+   "dit-27530276"
+  ],
+  "fichier": "v073__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "يقرا",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "texte": "بدلات",
+  "ids": [
+   "dit-2b31d4c5"
+  ],
+  "fichier": "v072__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بدّلات",
+  "parlee": 1.18,
+  "alertes": []
+ },
+ {
+  "texte": "تقرا",
+  "ids": [
+   "dit-4b2ca278"
+  ],
+  "fichier": "v074__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تقرا",
+  "parlee": 0.45,
+  "alertes": []
+ },
+ {
+  "texte": "يقرا",
+  "ids": [
+   "dit-27530276"
+  ],
+  "fichier": "v073__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "يقرا",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "بدلات",
+  "ids": [
+   "dit-2b31d4c5"
+  ],
+  "fichier": "v072__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "بدّلات",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "texte": "تقرا",
+  "ids": [
+   "dit-4b2ca278"
+  ],
+  "fichier": "v074__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تقرا",
+  "parlee": 0.45,
+  "alertes": []
+ },
+ {
+  "texte": "كنقرا",
+  "ids": [
+   "dit-616e16e2"
+  ],
+  "fichier": "v075__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنقرا",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "تقرا",
+  "ids": [
+   "dit-4b2ca278"
+  ],
+  "fichier": "v074__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تقرا",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "كيقرا",
+  "ids": [
+   "dit-8cfee014"
+  ],
+  "fichier": "v076__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيقرا",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "كنقرا",
+  "ids": [
+   "dit-616e16e2"
+  ],
+  "fichier": "v075__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنقرا",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "كيقرا",
+  "ids": [
+   "dit-8cfee014"
+  ],
+  "fichier": "v076__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيقرا",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "قريت",
+  "ids": [
+   "dit-c65f6e6d"
+  ],
+  "fichier": "v077__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "قْريت",
+  "parlee": 0.5,
+  "alertes": []
+ },
+ {
+  "texte": "كنقرا",
+  "ids": [
+   "dit-616e16e2"
+  ],
+  "fichier": "v075__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنقرا",
+  "parlee": 0.64,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "كيقرا",
+  "ids": [
+   "dit-8cfee014"
+  ],
+  "fichier": "v076__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيقرا",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "قريت",
+  "ids": [
+   "dit-c65f6e6d"
+  ],
+  "fichier": "v077__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "قْريت",
+  "parlee": 0.55,
+  "alertes": []
+ },
+ {
+  "texte": "قرات",
+  "ids": [
+   "dit-ae92e3e5"
+  ],
+  "fichier": "v078__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "قْرات",
+  "parlee": 0.52,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "تكتب",
+  "ids": [
+   "dit-eb925893"
+  ],
+  "fichier": "v079__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تكتب",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "قريت",
+  "ids": [
+   "dit-c65f6e6d"
+  ],
+  "fichier": "v077__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "قْريت",
+  "parlee": 0.48,
+  "alertes": []
+ },
+ {
+  "texte": "تكتب",
+  "ids": [
+   "dit-eb925893"
+  ],
+  "fichier": "v079__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تكتب",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "كنكتب",
+  "ids": [
+   "dit-9f7bd6bc"
+  ],
+  "fichier": "v080__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنكتب",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "قرات",
+  "ids": [
+   "dit-ae92e3e5"
+  ],
+  "fichier": "v078__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "قْرات",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "تكتب",
+  "ids": [
+   "dit-eb925893"
+  ],
+  "fichier": "v079__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تكتب",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "كيكتب",
+  "ids": [
+   "dit-c6967c38"
+  ],
+  "fichier": "v081__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيكتب",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "كنكتب",
+  "ids": [
+   "dit-9f7bd6bc"
+  ],
+  "fichier": "v080__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنكتب",
+  "parlee": 0.96,
+  "alertes": []
+ },
+ {
+  "texte": "كتكتب",
+  "ids": [
+   "dit-bfcaf434"
+  ],
+  "fichier": "v082__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتكتب",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "كيكتب",
+  "ids": [
+   "dit-c6967c38"
+  ],
+  "fichier": "v081__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيكتب",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "كنكتب",
+  "ids": [
+   "dit-9f7bd6bc"
+  ],
+  "fichier": "v080__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنكتب",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "كتكتب",
+  "ids": [
+   "dit-bfcaf434"
+  ],
+  "fichier": "v082__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتكتب",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "كتبت",
+  "ids": [
+   "dit-880b337b"
+  ],
+  "fichier": "v083__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كْتَبْت",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
+  "texte": "كتب",
+  "ids": [
+   "dit-7dec143e"
+  ],
+  "fichier": "v084__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كْتَب",
+  "parlee": 0.51,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "كتكتب",
+  "ids": [
+   "dit-bfcaf434"
+  ],
+  "fichier": "v082__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتكتب",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كتبت",
+  "ids": [
+   "dit-880b337b"
+  ],
+  "fichier": "v083__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كْتَبْت",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "كتب",
+  "ids": [
+   "dit-7dec143e"
+  ],
+  "fichier": "v084__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كْتَب",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "كتبات",
+  "ids": [
+   "dit-42bd73f4"
+  ],
+  "fichier": "v085__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كَتْبات",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "texte": "كتبت",
+  "ids": [
+   "dit-880b337b"
+  ],
+  "fichier": "v083__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كْتَبْت",
+  "parlee": 0.55,
+  "alertes": []
+ },
+ {
+  "texte": "كتبات",
+  "ids": [
+   "dit-42bd73f4"
+  ],
+  "fichier": "v085__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كَتْبات",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "يشوف",
+  "ids": [
+   "dit-e76f0796"
+  ],
+  "fichier": "v086__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "يشوف",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "تشوف",
+  "ids": [
+   "dit-58ad5393"
+  ],
+  "fichier": "v087__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تشوف",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "كتبات",
+  "ids": [
+   "dit-42bd73f4"
+  ],
+  "fichier": "v085__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كَتْبات",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "يشوف",
+  "ids": [
+   "dit-e76f0796"
+  ],
+  "fichier": "v086__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "يشوف",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "تشوف",
+  "ids": [
+   "dit-58ad5393"
+  ],
+  "fichier": "v087__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تشوف",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "يشوف",
+  "ids": [
+   "dit-e76f0796"
+  ],
+  "fichier": "v086__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "يشوف",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "تشوف",
+  "ids": [
+   "dit-58ad5393"
+  ],
+  "fichier": "v087__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تشوف",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "كنشوف",
+  "ids": [
+   "dit-5438c7ef"
+  ],
+  "fichier": "v088__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنشوف",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كيشوف",
+  "ids": [
+   "dit-abb96b7f"
+  ],
+  "fichier": "v089__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيشوف",
+  "parlee": 0.89,
+  "alertes": []
+ },
+ {
+  "texte": "كتشوف",
+  "ids": [
+   "dit-ff048b22"
+  ],
+  "fichier": "v090__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتشوف",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "كنشوف",
+  "ids": [
+   "dit-5438c7ef"
+  ],
+  "fichier": "v088__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنشوف",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "texte": "كيشوف",
+  "ids": [
+   "dit-abb96b7f"
+  ],
+  "fichier": "v089__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيشوف",
+  "parlee": 0.98,
+  "alertes": []
+ },
+ {
+  "texte": "كتشوف",
+  "ids": [
+   "dit-ff048b22"
+  ],
+  "fichier": "v090__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتشوف",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "كنشوف",
+  "ids": [
+   "dit-5438c7ef"
+  ],
+  "fichier": "v088__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنشوف",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "كتشوف",
+  "ids": [
+   "dit-ff048b22"
+  ],
+  "fichier": "v090__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتشوف",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "شفت",
+  "ids": [
+   "dit-d86c1d75"
+  ],
+  "fichier": "v091__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "شَفْت",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كيشوف",
+  "ids": [
+   "dit-abb96b7f"
+  ],
+  "fichier": "v089__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيشوف",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "شافت",
+  "ids": [
+   "dit-77c60363"
+  ],
+  "fichier": "v092__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "شافت",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "شفت",
+  "ids": [
+   "dit-d86c1d75"
+  ],
+  "fichier": "v091__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "شَفْت",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "يسمع",
+  "ids": [
+   "dit-d52adf24"
+  ],
+  "fichier": "v093__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "يسمع",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "شافت",
+  "ids": [
+   "dit-77c60363"
+  ],
+  "fichier": "v092__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "شافت",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
+  "texte": "شفت",
+  "ids": [
+   "dit-d86c1d75"
+  ],
+  "fichier": "v091__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "شَفْت",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "يسمع",
+  "ids": [
+   "dit-d52adf24"
+  ],
+  "fichier": "v093__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "يسمع",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "شافت",
+  "ids": [
+   "dit-77c60363"
+  ],
+  "fichier": "v092__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "شافت",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "يسمع",
+  "ids": [
+   "dit-d52adf24"
+  ],
+  "fichier": "v093__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "يسمع",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "تسمع",
+  "ids": [
+   "dit-a1db4f3b"
+  ],
+  "fichier": "v094__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تسمع",
+  "parlee": 0.6,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "كنسمع",
+  "ids": [
+   "dit-af22887c"
+  ],
+  "fichier": "v095__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنسمع",
+  "parlee": 0.95,
+  "alertes": []
+ },
+ {
+  "texte": "كيسمع",
+  "ids": [
+   "dit-73dca2ff"
+  ],
+  "fichier": "v096__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيسمع",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "تسمع",
+  "ids": [
+   "dit-a1db4f3b"
+  ],
+  "fichier": "v094__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تسمع",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "كنسمع",
+  "ids": [
+   "dit-af22887c"
+  ],
+  "fichier": "v095__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنسمع",
+  "parlee": 1.08,
+  "alertes": []
+ },
+ {
+  "texte": "كيسمع",
+  "ids": [
+   "dit-73dca2ff"
+  ],
+  "fichier": "v096__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيسمع",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "تسمع",
+  "ids": [
+   "dit-a1db4f3b"
+  ],
+  "fichier": "v094__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تسمع",
+  "parlee": 0.55,
+  "alertes": []
+ },
+ {
+  "texte": "كنسمع",
+  "ids": [
+   "dit-af22887c"
+  ],
+  "fichier": "v095__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنسمع",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "كيسمع",
+  "ids": [
+   "dit-73dca2ff"
+  ],
+  "fichier": "v096__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كيسمع",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "سمعت",
+  "ids": [
+   "dit-8460fa1c"
+  ],
+  "fichier": "v098__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "سْمَعْت",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "سمعات",
+  "ids": [
+   "dit-c84f11c8"
+  ],
+  "fichier": "v099__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "سَمْعات",
+  "parlee": 0.89,
+  "alertes": []
+ },
+ {
+  "texte": "كتسمع",
+  "ids": [
+   "dit-0a393462"
+  ],
+  "fichier": "v097__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتسمع",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "سمعات",
+  "ids": [
+   "dit-c84f11c8"
+  ],
+  "fichier": "v099__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "سَمْعات",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "سمعت",
+  "ids": [
+   "dit-8460fa1c"
+  ],
+  "fichier": "v098__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "سْمَعْت",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "كتسمع",
+  "ids": [
+   "dit-0a393462"
+  ],
+  "fichier": "v097__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتسمع",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "texte": "سمعات",
+  "ids": [
+   "dit-c84f11c8"
+  ],
+  "fichier": "v099__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "سَمْعات",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "سمعت",
+  "ids": [
+   "dit-8460fa1c"
+  ],
+  "fichier": "v098__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "سْمَعْت",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "تمشي",
+  "ids": [
+   "dit-0c2a7418"
+  ],
+  "fichier": "v100__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تمشي",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "كنمشي",
+  "ids": [
+   "dit-03b56be4"
+  ],
+  "fichier": "v101__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كنمشي",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "كيمشي",
+  "ids": [
+   "dit-d85bf5c4"
+  ],
+  "fichier": "v102__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيمشي",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "تمشي",
+  "ids": [
+   "dit-0c2a7418"
+  ],
+  "fichier": "v100__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تمشي",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "كيمشي",
+  "ids": [
+   "dit-d85bf5c4"
+  ],
+  "fichier": "v102__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كيمشي",
+  "parlee": 0.92,
+  "alertes": []
+ },
+ {
+  "texte": "كنمشي",
+  "ids": [
+   "dit-03b56be4"
+  ],
+  "fichier": "v101__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كنمشي",
+  "parlee": 0.57,
+  "alertes": []
+ },
+ {
+  "texte": "تمشي",
+  "ids": [
+   "dit-0c2a7418"
+  ],
+  "fichier": "v100__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تمشي",
+  "parlee": 0.4,
+  "alertes": []
+ },
+ {
+  "texte": "كتمشي",
+  "ids": [
+   "dit-b83195d7"
+  ],
+  "fichier": "v103__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كتمشي",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كنمشي",
+  "ids": [
+   "dit-03b56be4"
+  ],
+  "fichier": "v101__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كنمشي",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "مشيت",
+  "ids": [
+   "dit-ba8fbb55"
+  ],
+  "fichier": "v104__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مْشيت",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "كتمشي",
+  "ids": [
+   "dit-b83195d7"
+  ],
+  "fichier": "v103__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كتمشي",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "مشات",
+  "ids": [
+   "dit-30202a19"
+  ],
+  "fichier": "v105__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مْشات",
+  "parlee": 0.76,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "مشيت",
+  "ids": [
+   "dit-ba8fbb55"
+  ],
+  "fichier": "v104__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مْشيت",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "كتمشي",
+  "ids": [
+   "dit-b83195d7"
+  ],
+  "fichier": "v103__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كتمشي",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "مشات",
+  "ids": [
+   "dit-30202a19"
+  ],
+  "fichier": "v105__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مْشات",
+  "parlee": 0.71,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "مشيت",
+  "ids": [
+   "dit-ba8fbb55"
+  ],
+  "fichier": "v104__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "مْشيت",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "مشات",
+  "ids": [
+   "dit-30202a19"
+  ],
+  "fichier": "v105__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "مْشات",
+  "parlee": 0.72,
+  "alertes": []
  }
 ]
