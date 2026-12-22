@@ -98,7 +98,7 @@ function l3() {
   const nextTurn = () => {
     if (!childTurn) exchanges = Math.min(3, exchanges + 1);
     childTurn = !childTurn;
-    speak(exchanges >= 3 && childTurn ? 'Gagné !' : (childTurn ? 'À toi !' : `À ${partner} !`));
+    speak(exchanges >= 3 && childTurn ? 'Gagné !' : (childTurn ? 'À toi !' : `Au tour de ${partner} !`));
     draw();
   };
   draw();
