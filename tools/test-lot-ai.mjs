@@ -36,7 +36,7 @@ ok(`L AI-01 — ${DARIJA.length} phrases darija : elles passent avant l'arabe cl
 const fautes = Object.entries(repli.PHRASES_AR).filter(([fr, ar]) => phraseDarija(fr) && (repli.arabicFallback(fr, 'dr') === ar || exTx(fr, 'dr') === ar));
 assert.deepEqual(fautes, [], 'arabe classique rendu alors que la darija existe');
 const couvertes = Object.keys(repli.PHRASES_AR).filter((fr) => phraseDarija(fr)).length;
-assert.ok(couvertes >= 43, `phrases de repli couvertes par la darija : ${couvertes}`);
+assert.ok(couvertes === Object.keys(repli.PHRASES_AR).length, `phrases de repli couvertes par la darija : ${couvertes}`);
 ok(`L AI-02 — ${couvertes} phrases sur ${Object.keys(repli.PHRASES_AR).length} du repli classique sortent en darija`);
 
 // L AI-03 : en arabe classique (langue choisie), rien ne change.
@@ -63,11 +63,12 @@ assert.ok(read('sw.js').includes("'./modules/phrases-darija.js'"), 'phrases-dari
 ok('L AI-05 — les tables classiques ne se lisent que par la règle « darija d\'abord »');
 
 // L AI-06 : la voix. Chaque phrase darija d'une étape a son enregistrement, sauf la liste connue (en fabrication).
-const EN_FABRICATION = new Set(['ناخد المشطة والباندات']);
+const EN_FABRICATION = new Set(JSON.parse(read('tools/voix-en-fabrication.json')));
 const nu = (t) => String(t).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"()]/g, ' ').replace(/\s+/g, ' ').trim();
 const sons = new Set(Object.values(JSON.parse(read('voix/index.json')).dr).map(nu));
 const muettes = Object.keys(repli.STEPS_AR).map(phraseDarija).filter((dr) => dr && !sons.has(nu(dr)) && !EN_FABRICATION.has(dr));
 assert.deepEqual(muettes, [], 'étape en darija sans son enregistré');
-ok('L AI-06 — les étapes passées en darija ont leur son Achird (1 en fabrication)');
+for (const dr of EN_FABRICATION) assert.ok(!Object.values(JSON.parse(read('voix/index.json')).dr).includes(dr), `« ${dr} » a son son : le retirer de tools/voix-en-fabrication.json`);
+ok(`L AI-06 — les étapes passées en darija ont leur son Achird (${EN_FABRICATION.size} textes en fabrication)`);
 assert.equal(cleDarija('  L’EAU  '), "l'eau");
 console.log('\n🎉 test-lot-ai : OK (6 vérifications).');

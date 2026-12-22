@@ -29,6 +29,23 @@ export const DARIJA = [
   ['Prendre et mouiller ma brosse à dents', 'ناخد الشيتة د السنان ونفزكها'], ['Mettre un petit pois de dentifrice', 'ندير شوية د معجون الأسنان'],
   ['Brosser les dents du haut', 'نحك السنان د الفوق'], ['Brosser les dents du bas', 'نحك السنان د التحت'], ['Brosser les dents de devant et la langue', 'نحك السنان د القدام ولساني'],
   ['Cracher la mousse dans le lavabo', 'نبزق الرغوة فلافابو'], ["Rincer la bouche avec de l'eau", 'نشلل فمي بالما'], ['Rincer la brosse et essuyer ma bouche', 'نشلل الشيتة ونمسح فمي'],
+  // Lot AJ : les 47 phrases relues par Aziz, avec son accord, le 22/12/2026 (hygiène, habits, chaussures, cartable, poupée, parcours).
+  ['Fermer', 'سد'], ['Se brosser les dents', 'نغسل سناني'], ['Prendre sa douche', 'ندوش'],
+  ['Laver les cheveux (Shampoing)', 'نغسل شعري بالشامبوان'], ['Couper ses ongles', 'نقطع ضفاري'], ['Se laver les mains (complet)', 'نغسل يديا مزيان'],
+  ['Se moucher le nez', 'نمسح نيفي'], ['Se coiffer et démêler', 'نمشط شعري'], ['Faire les ablutions (Wudu)', 'ندير الوضوء'],
+  ['Oreilles, lèvres & corps propre', 'نمسح ودنيا وعنقي'], ['Remets les étapes dans l’ordre', 'رتب الخطوات'], ['Prendre la cuillère', 'ناخد المعلقة'],
+  ['Nourrir la poupée', 'نوكل المونيكة'], ['La coucher avec sa couverture', 'ننعس المونيكة ونغطيها'], ['Ranger son sac au porte-manteau', 'نعلق الشكارة ديالي'],
+  ["S'asseoir à sa place", 'نجلس فبلاصتي'], ['Ranger le dessin', 'نرتب الرسم ديالي'], ['Sortir le cahier', 'نخرج الدفتر'],
+  ['Prendre le tee-shirt', 'ناخد التيشورت'], ['Passer la tête', 'ندخل راسي'], ['Passer un bras', 'ندخل يد وحدة'],
+  ["Passer l'autre bras", 'ندخل اليد الأخرى'], ['Tirer en bas', 'نجبد التيشورت للتحت'], ['Prendre la languette', 'نشد لسان الصباط'],
+  ['Tirer le scratch', 'نجبد السكراتش'], ['Appuyer pour fermer', 'نورك باش نسد'], ["S'asseoir", 'نجلس'],
+  ['Ouvrir la chaussure', 'نحل الصباط'], ['Mettre le pied', 'ندخل رجلي'], ['Fermer le scratch', 'نسد السكراتش'],
+  ['Ouvrir l’eau et mouiller mes mains', 'نحل الروبيني ونفزك يديا'], ['Mettre le savon', 'ندير الصابون فيدي'], ['Frotter les paumes ensemble', 'نحك يدي مع يدي'],
+  ['Frotter le dos des mains et entre les doigts', 'نحك بين الصباع والفوق د يدي'], ['Bien sécher mes mains avec la serviette', 'ننشف يديا بالفوطة'], ['Mouiller mes mains ou mon gant à l’eau tiède', 'نفزك يديا ولا الفوطة بما دافي'],
+  ['Fermer les yeux et laver le coin des yeux', 'نسد عينيا ونمسحهم بشوية'], ['Laver le front, les joues et le menton', 'نغسل جبهتي وحناكي ودقني'], ['Nettoyer autour de la bouche et du nez', 'نغسل داير بفمي ونيفي'],
+  ['Tamponner mon visage avec la serviette', 'ننشف وجهي بالفوطة بشوية'], ['Sauter dans les cerceaux', 'ننقز فالدواور'], ['Ramper sous le tunnel', 'نحبي تحت النفق'],
+  ['Lancer la balle dans le panier', 'نرمي الكرة فالسلة'], ['Mettre le cahier', 'ندير الدفتر'], ['Mettre la trousse', 'ندير الطروس'],
+  ['Mettre le goûter', 'ندير الڭوتي'], ['Fermer le cartable', 'نسد المحفظة'],
 ];
 
 // Même phrase, quelle que soit l'apostrophe, l'espace ou la majuscule (« l’eau » = « l'eau »).
