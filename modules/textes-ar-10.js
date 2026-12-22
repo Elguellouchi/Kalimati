@@ -204,4 +204,5 @@ export const TEXTES = [
   ["cette semaine : {0}","هذا الأسبوع: {0}"],
   ["baisse {0} %","انخفاض {0} %"],
   ["Aujourd'hui : {0}/{1}","اليوم: {0}/{1}"],
+  ["Touchez d'abord une case de la photo, puis écrivez son mot.","المسوا أولًا خانة من الصورة، ثم اكتبوا كلمتها."],
 ];

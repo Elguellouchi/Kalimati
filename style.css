@@ -160,6 +160,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Lot AE : ce que le code cache reste caché, même avec un style de bouton ou de rangée. */
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100vh; height: 100svh; }
 html.theme-pending body { visibility: hidden; }
 body {

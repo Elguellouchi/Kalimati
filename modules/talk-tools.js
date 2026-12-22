@@ -297,7 +297,7 @@ export function createTalkTools(app) {
     };
     size.onchange = () => { for (const k of Object.keys(cells)) if (Number(k) >= Number(size.value)) delete cells[k]; selected = -1; draw(); };
     const putWord = () => {
-      if (selected < 0) return;
+      if (selected < 0) { msg.textContent = photoBlob ? 'Touchez d’abord une case de la photo, puis écrivez son mot.' : 'Choisissez une photo, puis touchez une case et écrivez son mot.'; return; }
       const w = word.value.trim();
       if (w) {
         const card = sceneWordCard(w);
