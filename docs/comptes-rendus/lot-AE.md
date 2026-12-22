@@ -52,3 +52,8 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - Français : « d'Mon enfant » → « de mon enfant » ; épeler le prénom absent ne donne plus une lettre vide.
 - Réglages parent : le panneau occupe tout l'écran ; coin calme : seul le son choisi est rempli.
 - Image du coussin (faire le lit) : c'était une peluche.
+
+### AE-13 — Version 11.00 : boutons cachés et derniers textes adultes
+- Six éléments que le code cachait restaient visibles (ex. « Envoyer au thérapeute » avant de préparer la fiche). Une règle générale les cache vraiment.
+- Scène sur une vraie photo : « Mettre ce mot » sans case choisie ne disait rien ; il explique quoi faire.
+- Arabe : voix amazighes, contacteurs, étapes de la voix, lignes de suivi des objectifs, journal des aides.

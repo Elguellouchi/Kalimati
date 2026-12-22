@@ -83,17 +83,17 @@ assert.match(fiche, /https:\/\/www\.kalimati\.ma\/confidentialite/);
 assert.ok(exists('docs/stores/testflight.md'));
 ok('L AC-05 — fiche App Store : nom, sous-titre, mots-clés dans les limites, aucun mot médical, notes pour Apple');
 
-// L AC-06 : version 10.99 partout, test branché, compte rendu.
+// L AC-06 : version 11.00 partout, test branché, compte rendu.
 const { APP_VERSION, CACHE_VERSION } = await import(pathToFileURL(path.join(ROOT, 'modules/version.js')).href);
-assert.equal(APP_VERSION, 'v10.99');
-assert.equal(CACHE_VERSION, 'kalimati-v10-99');
-assert.match(read('sw.js'), /const CACHE_VERSION = 'v10-99';/);
-assert.equal(JSON.parse(read('package.json')).version, '10.99');
-assert.equal(JSON.parse(read('mobile/package.json')).version, '10.99.0');
+assert.equal(APP_VERSION, 'v11.00');
+assert.equal(CACHE_VERSION, 'kalimati-v11-00');
+assert.match(read('sw.js'), /const CACHE_VERSION = 'v11-00';/);
+assert.equal(JSON.parse(read('package.json')).version, '11.00');
+assert.equal(JSON.parse(read('mobile/package.json')).version, '11.0.0');
 const pbx = read('mobile/ios/App/App.xcodeproj/project.pbxproj');
-assert.equal((pbx.match(/MARKETING_VERSION = 10\.99;/g) || []).length, 2);
-assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1099;/g) || []).length, 2);
-assert.match(read('mobile/android/app/build.gradle'), /versionCode 1099\n\s+versionName "10\.99"/);
+assert.equal((pbx.match(/MARKETING_VERSION = 11\.00;/g) || []).length, 2);
+assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1100;/g) || []).length, 2);
+assert.match(read('mobile/android/app/build.gradle'), /versionCode 1100\n\s+versionName "11\.00"/);
 assert.ok(JSON.parse(read('package.json')).scripts.test.includes('node tools/test-lot-ac.mjs'));
 assert.ok(exists('docs/comptes-rendus/lot-AC.md'));
-ok('L AC-06 — version 10.99 alignée (web, Android 1099, iOS 10.99 build 1099), test branché, compte rendu');
+ok('L AC-06 — version 11.00 alignée (web, Android 1100, iOS 11.00 build 1100), test branché, compte rendu');
