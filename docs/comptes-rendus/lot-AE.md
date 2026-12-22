@@ -71,3 +71,10 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - T.2 et T.3 en arabe : l'image du mot est gardée (« صابون » montrait des mains sous l'eau, pas un savon). Contrôle L AE-10.
 - « Bulles de savon » : de vraies bulles, plus la bouteille.
 - H.5 : « علاش كانمشيو للناموسية؟ » (« لليتو » n'est pas de la darija).
+
+### AE-15 — Voix darija Achird
+- Fabriquées par Aziz avec Google (1 073 textes, 4 essais chacun). Un son n'est pris que si sa transcription automatique dit exactement le texte, et si sa durée est normale.
+- 1 039 fichiers mis dans l'application (665 mots n'avaient aucune voix darija, 340 textes changent de voix) ; volume aligné à -21 LUFS.
+- 61 textes sans son valable : l'ancienne voix reste (20), ou celle du téléphone (41). Les 10 sons choisis à part ne changent pas.
+- Téléphones déjà installés : `sw.js` redemande une fois les voix darija à la version 11.00 ; l'ancienne sert en attendant.
+- Non vérifié : la qualité à l'oreille.

@@ -149,6 +149,7 @@ async function voiceFiles() {
   }
 }
 
+const VOIX_DARIJA_REFAITES = /v11\.00$/;
 async function warmOptionalAssets(cache) {
   const missing = [];
   const reuse = async (file) => {
@@ -162,6 +163,9 @@ async function warmOptionalAssets(cache) {
     missing.push(file);
   };
   await Promise.all((await voiceFiles()).map(reuse));
+  // Lot AE (v11.00) : les voix darija ont été refaites. L'ancienne sert tant que la nouvelle n'est pas arrivée,
+  // puis chaque son est redemandé une fois au site (seulement pour cette version).
+  if (VOIX_DARIJA_REFAITES.test(CACHE)) missing.push(...(await voiceFiles()).filter((f) => f.startsWith('./voix/dr/') && !missing.includes(f)));
   await Promise.all((await assetFiles()).map(reuse));
   await reuse('./assets/fonts/NotoSansTifinagh-Regular.woff2');
   return missing;
