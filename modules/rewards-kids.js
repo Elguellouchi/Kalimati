@@ -149,7 +149,7 @@ export function openStickerPicker() {
   const lang = rewardsLang;
   const friend = FRIENDS[load().stickers.length % FRIENDS.length];
   try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_son', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
-  speak(`Bravo ! ${tx('pickSay', lang)}`);
+  speak('Bravo !', { bravo: false }).then(() => speak(tx('pickSay', lang)));
   overlay((close) => {
     const body = h('div', { class: 'picker-body' });
     const themeLabel = (t) => themeText(lang, t.label);
@@ -209,7 +209,7 @@ function wardrobeItemButton(item, { coins, wardrobe, total, redraw }) {
     if (!res.ok) { speak(`Encore ${item.price - coins} étoiles`); redraw(`Encore ${item.price - coins} ⭐ pour ${item.name}. Continue à jouer !`); return; }
     memory.wardrobe = res.wardrobe; save();
     try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_son', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
-    speak(`Bravo ! ${item.name}`); redraw(`🎉 ${item.name} pour Nour !`);
+    speak(item.name); speak('Bravo !'); redraw(`🎉 ${item.name} pour Nour !`);
   };
   return h('button', { type: 'button', class: `wardrobe-item${owned ? ' owned' : ''}${worn ? ' worn' : ''}${short ? ' short' : ''}`,
     'aria-pressed': owned ? String(worn) : null,

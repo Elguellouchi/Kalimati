@@ -442,7 +442,7 @@ const e4 = coachGame('E.4', (rand) => {
     e.target.disabled = true; status.textContent = 'J’écoute…';
     const res = await recognizeSpeech({ expected: w.fr, lang: 'fr' });
     e.target.disabled = false;
-    if (res.match) { playClap(); speak(`Bravo ! ${w.fr}`); status.textContent = `Entendu : « ${res.transcript} » ✅`; rateFromOutcome('E.4', { erred: false, helped: false }, { item: w.id, meta: { autoSpeech: res.transcript, micro: true } }); }
+    if (res.match) { playClap(); speak(w.fr); speak('Bravo !'); status.textContent = `Entendu : « ${res.transcript} » ✅`; rateFromOutcome('E.4', { erred: false, helped: false }, { item: w.id, meta: { autoSpeech: res.transcript, micro: true } }); }
     else status.textContent = res.transcript ? `Entendu : « ${res.transcript} » (à valider par l’adulte)` : 'Pas bien entendu — réessaie ou notez ci-dessous.';
   }, 'ghost') : null;
   return { item: w.id, body: [pills, h('div', { class: 'row center' }, model, autoMic), status, autoMic ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null], labels: { plus: 'Répété clairement ✅', prompt: 'Approximatif 👉' } };

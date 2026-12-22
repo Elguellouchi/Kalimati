@@ -10,7 +10,7 @@
 // Exercices enrichis du mode connecté : ils puisent dans le catalogue de 300+ mots et suivent le niveau (1 → 1000).
 // Hors ligne, spaces.js garde les exercices d'origine (aucune erreur réseau ne coupe un exercice).
 import { h, btn, wordDir } from './util.js';
-import { speak } from '../speech.js';
+import { speak, sayWordIn } from '../speech.js';
 import { ratingPanel, childName } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
@@ -175,7 +175,7 @@ function b2(ctx) {
     const url = visuals && (visuals.photo || visuals.pictos[0]);
     if (url) { try { source = await createImageBitmap(await (await fetchWithTimeout(url, {}, 15000)).blob()); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_image_illisible_dessin', { module: 'modules/ex-online.js', sev: 'warn' }); } }
     buildPuzzle(area, source, p.pieces, () => {
-      speak(`Bravo, le puzzle est fini ! ${concept.fr}`);
+      sayWordIn(concept.fr, getActiveLang()); speak('Bravo, le puzzle est fini !'); // Lot AF : le mot, puis le bravo
       const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise(exTx('Puzzle terminé !', getActiveLang())),
         h('label', { class: 'check' }, alone, ' Réalisé sans aide physique'),

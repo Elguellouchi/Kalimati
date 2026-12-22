@@ -145,10 +145,12 @@ assert.deepEqual(asPicture({ emoji: '🧼', fr: 'savon' }), { emoji: '🧼', wor
 assert.match(read('modules/ex-online.js'), /mot: c\.fr, fr: AR\.arabicOneWord/);
 ok('L AE-10 — image du mot gardée en arabe');
 
-// L AE-11 : les voix darija refaites sont redemandées une fois sur les téléphones déjà installés, à la version 11.00.
+// L AE-11, puis Lot AF : chaque son darija a son empreinte dans l'adresse ; un son refait n'est jamais remplacé par l'ancien.
 const swText = read('sw.js');
-const refaites = new RegExp(swText.match(/VOIX_DARIJA_REFAITES = \/(.+)\/;/)[1]);
-assert.ok(refaites.test('kalimati-v11-00') && refaites.test('kalimati-essai-v11-00') && !refaites.test('kalimati-v11-01'));
+const { empreintesDarija } = await load('tools/empreintes-voix.mjs');
+assert.deepEqual(voices.h, empreintesDarija(voices), 'empreintes à refaire : node tools/empreintes-voix.mjs');
+assert.match(swText, /\?h=\$\{index\.h\[id\]\}/);
+assert.match(read('speech.js'), /\?h=\$\{mark\}/);
 ok('L AE-11 — voix darija renouvelées sur les téléphones installés');
 
 // L AE-12 : aucun mot arabe ne contient de lettre russe ou latine (« plafond » s'écrivait « بلاфон »).

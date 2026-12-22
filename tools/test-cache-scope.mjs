@@ -12,6 +12,7 @@ const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const VOICE = './voix/fr/carte-test.mp3';
 const SECOND_VOICE = './voix/fr/carte-test-2.mp3';
 const VOICE_INDEX = './voix/index.json';
+const VOICE_LIST = './voix/index.json?v=v11.01'; // Lot AF : la liste des voix de cette version
 const IMAGE = './assets/mulberry/carte-test.svg';
 const SECOND_IMAGE = './assets/mulberry/carte-test-2.svg';
 const MISSING_IMAGE = './assets/emoji/image-manquante.svg';
@@ -33,20 +34,26 @@ function runInstall({ pathname = '/Kalimati/sw.js', old = {}, put, add } = {}) {
   const copies = [];
   const downloads = [];
   const opened = [];
+  const kept = [];
   const cache = {
     addAll: async () => {},
     put(file, response) {
       copies.push({ file, response });
-      return put ? put(file, response) : Promise.resolve();
+      return (put ? put(file, response) : Promise.resolve()).then(() => { kept.push(file); });
     },
-    add(file) {
+    add(request) {
+      const file = request.file || request;
+      if (file === VOICE_LIST) return Promise.resolve();
       downloads.push(file);
       return add ? add(file) : Promise.resolve();
     },
+    // Lot AF : fillVoices() regarde ce qui est déjà gardé avant de redemander un son.
+    keys: async () => kept.map((file) => ({ url: new URL(file, 'http://127.0.0.1:4173/').href })),
   };
   const context = {
+    URL,
     self: {
-      location: { origin: 'http://127.0.0.1:4173', pathname },
+      location: { origin: 'http://127.0.0.1:4173', pathname, href: 'http://127.0.0.1:4173/sw.js' },
       addEventListener: (name, handler) => listeners.set(name, handler),
     },
     caches: {
@@ -136,11 +143,11 @@ assert.equal(copying.copies.find((copy) => copy.file === VOICE).response, cached
 assert.equal(copying.copies.find((copy) => copy.file === SECOND_VOICE).response, cachedSecondVoice, 'la seconde voix vient aussi de l’ancien cache');
 assert.equal(copying.copies.find((copy) => copy.file === IMAGE).response, cachedImage, 'l’image vient de l’ancien cache sans nouveau téléchargement');
 assert.equal(copying.copies.find((copy) => copy.file === SECOND_IMAGE).response, cachedSecondImage, 'la seconde image vient aussi de l’ancien cache');
-assert.deepEqual(copying.opened, ['kalimati-v11-00'], 'le worker principal installe son cache v10.87');
+assert.deepEqual([...new Set(copying.opened)], ['kalimati-v11-01'], 'le worker principal installe son cache v10.87');
 
 const trialInstalling = runInstall({ pathname: '/Kalimati/essai/sw.js' });
 await trialInstalling.install;
-assert.deepEqual(trialInstalling.opened, ['kalimati-essai-v11-00'], 'le worker d’essai installe son cache séparé v10.86');
+assert.deepEqual([...new Set(trialInstalling.opened)], ['kalimati-essai-v11-01'], 'le worker d’essai installe son cache séparé v10.86');
 
 const fallbackDownloads = [];
 const fallback = runInstall({
@@ -154,7 +161,8 @@ const fallback = runInstall({
   },
 });
 await fallback.install;
-assert.deepEqual(fallbackDownloads, [VOICE, MISSING_IMAGE], 'une recopie locale ratée rejoint les téléchargements réseau pour ne pas perdre la voix');
+await new Promise((resolve) => setTimeout(resolve, 20));
+assert.deepEqual([...fallbackDownloads].sort(), [VOICE, MISSING_IMAGE].sort(), 'une recopie locale ratée rejoint les téléchargements réseau pour ne pas perdre la voix');
 
 const networkStarted = deferred();
 const networkDownload = deferred();
@@ -198,9 +206,9 @@ function activateWorker(pathname, keys) {
 }
 
 const mainKeys = [
-  'kalimati-v11-00',
+  'kalimati-v11-01',
   'kalimati-v10-46',
-  'kalimati-essai-v11-00',
+  'kalimati-essai-v11-01',
   'kalimati-essai-v10-46',
   'kalimati-amazigh-voices-fr',
   'autre-cache',
@@ -209,9 +217,9 @@ const main = await activateWorker('/Kalimati/sw.js', mainKeys);
 assert.deepEqual(main.deleted, ['kalimati-v10-46'], 'la version principale conserve le cache d’essai, les voix amazighes et les caches étrangers');
 
 const trialKeys = [
-  'kalimati-essai-v11-00',
+  'kalimati-essai-v11-01',
   'kalimati-essai-v10-46',
-  'kalimati-v11-00',
+  'kalimati-v11-01',
   'kalimati-v10-46',
   'kalimati-essai-amazigh-voices-fr',
   'autre-cache',

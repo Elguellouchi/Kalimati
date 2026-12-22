@@ -70,9 +70,11 @@ test('Lot AD : « Trouve le même » en darija dit « كاس » (voix arabe), en
   // Darija : mot darija sous l'image, dit par la voix arabe ; aucun « verre » dit par la voix arabe.
   expect(res.dr.label).toBe('كاس');
   // Dit par le son Shimmer livré (index chargé et fichier demandé), sinon par la voix arabe du navigateur.
-  const byShimmer = res.shimmerUrl === './voix/dr/jeu-verre.mp3' && mp3.length > 0;
+  // Lot AF : l'adresse porte l'empreinte du son ; la voix du téléphone n'est plus admise quand le son existe.
+  const byShimmer = /^\.\/voix\/dr\/jeu-verre\.mp3\?h=[0-9a-f]{8}$/.test(res.shimmerUrl) && mp3.length > 0;
   const byPhone = res.dr.said.some((u) => u.text === 'كاس' && u.lang.startsWith('ar'));
-  expect(byShimmer || byPhone).toBe(true);
+  expect(byShimmer).toBe(true);
+  expect(byPhone).toBe(false);
   expect(res.dr.said.some((u) => /[A-Za-z]/.test(u.text) && u.lang.startsWith('ar'))).toBe(false);
   // Français : « verre » par la voix française.
   expect(res.fr.label).toBe('verre');

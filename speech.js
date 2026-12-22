@@ -11,10 +11,13 @@ import { markAudioStart, recordAudioPlaying } from './modules/startup-timing.js'
 import { isTeamMode } from './modules/network-policy.js';
 import { fetchWithTimeout } from './modules/net-fetch.js';
 import { takeVoice } from './modules/voice-ready.js';
-import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer } from './modules/voice-audio.js';
+import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer, bufferReady, decodeVoiceNow, canUseVoiceBuffers } from './modules/voice-audio.js';
+import { direDansOrdre, viderFile, estBravo } from './modules/file-voix.js'; // Lot AF : un son après l'autre, le mot puis le bravo
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
-import { scriptRuns, spokenWord, numbersInDarija } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
+import { scriptRuns, spokenWord } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
+import { morceauxDarija } from './modules/morceaux-darija.js'; // Lot AF : la vraie voix, phrase entière ou morceaux
 import { normWord } from './modules/word-key.js';
+import { APP_VERSION } from './modules/version.js';
 import { getActiveLang } from './modules/section-i18n.js';
 import { arabicText, wantsArabic } from './modules/ecran-arabe.js'; // Lot AE : plus de français en darija ni en arabe
 
@@ -31,6 +34,7 @@ let currentUtterance = null;
 
 export function stopSpeaking() {
   queueToken += 1;
+  viderFile(); // Lot AF : rien de ce qui attendait ne sera dit
   // Lot K ter : coupe aussi le son Web Audio, quel que soit le chemin qui l'a lancé.
   stopVoiceBuffer();
   if (currentAudio) {
@@ -49,7 +53,10 @@ export function stopSpeaking() {
 // cardId (Lot 1, L1-05) : mesure du délai entre le toucher et le début du son.
 // Lot K ter : la voix enregistrée par le parent est décodée localement (depuis le Blob) et jouée
 // par Web Audio quand le téléphone le permet ; sinon on garde le lecteur HTMLAudioElement.
-export function playBlob(blob, { rate = 1, onResult = null, cardId = null } = {}) {
+export function playBlob(blob, options = {}) {
+  return direDansOrdre(() => lireBlob(blob, options));
+}
+function lireBlob(blob, { rate = 1, onResult = null, cardId = null } = {}) {
   const buffered = playBlobBuffer(blob, {
     rate,
     beforeStart: () => markAudioStart(cardId),
@@ -143,7 +150,8 @@ function pickVoice(lang) {
 export const hasArabicVoice = () => Boolean(pickVoice('ar'));
 // Lot AD : vrai si une voix arabe est trouvée, ou si le téléphone n'a pas encore donné sa liste de voix
 // (iPhone au premier toucher) : la darija est alors tentée avec la voix arabe plutôt que remplacée par le français.
-export const arabicVoiceLikely = () => hasArabicVoice() || voices().length === 0 || (!('speechSynthesis' in window) && nativeTtsAvailable());
+// Lot AF : en darija, les sons Achird n'ont pas besoin d'une voix arabe installée sur le téléphone.
+export const arabicVoiceLikely = () => (voicesLoaded && getActiveLang() === 'dr') || hasArabicVoice() || voices().length === 0 || (!('speechSynthesis' in window) && nativeTtsAvailable());
 
 // iPhone et Android ne parlent qu'après un premier toucher : on y dit une phrase muette pour débloquer la voix.
 let unlocked = false;
@@ -167,7 +175,16 @@ export function unlockAudio() {
 // Un texte qui mélange les deux écritures est dit en morceaux, chacun avec sa voix.
 // Lot AE : en darija et en arabe, une phrase restée en français est dite en arabe. lang: 'fr' écrit
 // exprès par l'appelant garde le français (lettres à lire, liste des langues, deuxième langue du binôme).
-export async function speak(words, { lang, rate = RATE } = {}) {
+// Lot AF : chaque texte prend son tour. « Bravo » passe après les mots demandés en même temps.
+export function speak(words, { lang, rate = RATE, bravo = estBravo(words) } = {}) {
+  return direDansOrdre(() => direTexte(words, { lang, rate }), { key: `t|${lang || ''}|${rate}|${words}`, bravo });
+}
+// Lot AF : en darija, la vraie voix (Achird) passe avant celle du téléphone. Une phrase qui n'est pas
+// enregistrée d'un bloc est dite morceau par morceau (« قيس التصويرة » + « بوط ») avec les sons qui existent.
+async function direTexte(words, { lang, rate = RATE } = {}) {
+  const token = queueToken;
+  if (!voicesLoaded && getActiveLang() === 'dr') await voicesReady();
+  if (token !== queueToken) return undefined;
   const child = getActiveLang();
   const text = lang === 'fr' ? words : arabicText(words, child);
   // Lot AE : un nombre seul n'a pas de lettres ; en darija et en arabe, il est dit par la voix arabe.
@@ -176,9 +193,13 @@ export async function speak(words, { lang, rate = RATE } = {}) {
   if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
   for (const run of runs) {
     const dr = child === 'dr' && run.lang !== 'fr';
-    const said = dr ? numbersInDarija(run.text) : run.text;
-    const file = dr ? darijaFile(run.text) || darijaFile(said) : null;
-    if (!file || !await playUrl(file)) await speakOne(said, run.lang, rate);
+    const pieces = dr ? morceauxDarija(run.text, darijaFile) : [{ said: run.text, file: null }];
+    for (const { said, file } of pieces) {
+      if (token !== queueToken) return undefined; // coupé pendant la phrase : la suite n'est pas dite
+      if (file && await playUrl(file)) continue;
+      if (token !== queueToken) return undefined;
+      await speakOne(said, run.lang, rate);
+    }
   }
   return undefined;
 }
@@ -230,17 +251,36 @@ let defaultVoices = { fr: {}, dr: {} };
 // Lot AE : un texte darija déjà enregistré garde sa vraie voix partout (consigne, réponse, liste), pas seulement sur sa carte.
 let darijaByText = new Map();
 const bareText = (text) => String(text || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
-const darijaFile = (text) => {
-  const id = darijaByText.get(bareText(text));
-  return id ? `./voix/dr/${encodeURIComponent(id)}.mp3` : null;
+// Lot AF : même mot, autre façon de l'écrire (أ إ آ ا · ى ي · point d'exclamation) : c'est le même son.
+const looseText = (text) => bareText(text).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+// Lot AF : l'adresse d'un son darija porte son empreinte. Un son refait change d'adresse : l'ancien, gardé
+// dans le téléphone, n'est plus jamais joué à sa place après une mise à jour.
+const voiceFile = (lang, id) => {
+  const mark = lang === 'dr' ? defaultVoices.h?.[id] : '';
+  return `./voix/${lang}/${encodeURIComponent(id)}.mp3${mark ? `?h=${mark}` : ''}`;
 };
-export async function loadDefaultVoices() {
-  try {
-    const response = await fetchWithTimeout('./voix/index.json');
-    if (response.ok) defaultVoices = { fr: {}, dr: {}, ...(await response.json()) };
-    darijaByText = new Map(Object.entries(defaultVoices.dr).map(([id, text]) => [bareText(text), id]));
-  } catch { /* pas de voix par défaut : on garde la voix du téléphone */ }
+const darijaFile = (text) => {
+  const id = darijaByText.get(bareText(text)) || darijaByText.get(looseText(text));
+  return id ? voiceFile('dr', id) : null;
+};
+let voicesLoading = null;
+let voicesLoaded = false;
+export function loadDefaultVoices() {
+  if (voicesLoaded) return Promise.resolve();
+  voicesLoading = voicesLoading || (async () => {
+    try {
+      const response = await fetchWithTimeout(`./voix/index.json?v=${APP_VERSION}`); // la liste de cette version, jamais celle d'avant
+      if (!response.ok) return;
+      defaultVoices = { fr: {}, dr: {}, ...(await response.json()) };
+      const list = Object.entries(defaultVoices.dr);
+      darijaByText = new Map([...list.map(([id, text]) => [looseText(text), id]), ...list.map(([id, text]) => [bareText(text), id])]);
+      voicesLoaded = true;
+    } catch { /* pas de voix par défaut : on garde la voix du téléphone, et on réessaiera au prochain mot */ }
+  })().finally(() => { voicesLoading = null; });
+  return voicesLoading;
 }
+// Lot AF : un mot demandé avant l'arrivée de la liste des voix l'attend, au lieu de partir avec la voix du téléphone.
+const voicesReady = () => Promise.race([loadDefaultVoices(), new Promise((resolve) => { setTimeout(resolve, 4000); })]);
 
 const spokenText = (card, lang) => (lang === 'dr' ? (card.sayAr || card.ar) : (card.sayFr || card.fr));
 
@@ -250,7 +290,7 @@ export function defaultVoiceUrl(card, lang) {
   const text = spokenText(card, key);
   const ids = [card?.lexicon?.wordId, card?.wordId, card?.id].filter(Boolean);
   for (const id of new Set(ids)) {
-    if (defaultVoices[key][id] === text) return `./voix/${key}/${encodeURIComponent(id)}.mp3`;
+    if (defaultVoices[key][id] === text) return voiceFile(key, id);
   }
   return key === 'dr' ? darijaFile(text) : null;
 }
@@ -262,12 +302,28 @@ async function playCachedUrlAsBlob(url, cardId = null) {
     const hit = await caches.match(url, { ignoreSearch: true });
     if (!hit || !hit.ok) return false;
     const blob = await hit.blob();
-    return blob && blob.size > 0 ? await playBlob(blob, { cardId }) : false;
+    return blob && blob.size > 0 ? await lireBlob(blob, { cardId }) : false;
   } catch { return false; }
 }
 
 // Joue un fichier son ; renvoie false s'il n'a pas pu être lu (pour passer à la voix du téléphone).
+// Lot AF : un son pas encore chargé est attendu (Web Audio, donc aussi hors du geste sur iPhone).
+// Avant, l'iPhone refusait ce son-là et la voix du téléphone parlait à la place d'Achird.
+const SOUND_WAIT_MS = 5000;
+async function prepareUrl(url) {
+  try {
+    const response = await Promise.race([fetchWithTimeout(url), new Promise((resolve) => { setTimeout(() => resolve(null), SOUND_WAIT_MS); })]);
+    if (response && response.ok) await decodeVoiceNow(url, await response.arrayBuffer());
+  } catch { /* hors ligne : les lecteurs suivants essaient la copie gardée dans le téléphone */ }
+}
 async function playUrl(url, cardId = null) {
+  const token = queueToken;
+  if (canUseVoiceBuffers && !bufferReady(url)) {
+    const kept = takeVoice(url);
+    if (kept && kept.readyState >= 3) { if (await playUrlDirect(url, cardId)) return true; }
+    if (!bufferReady(url)) await prepareUrl(url);
+    if (token !== queueToken) return true; // l'enfant a touché autre chose : rien à rattraper
+  }
   // Lot K ter : si le mp3 est déjà décodé, le son part au doigt (Web Audio).
   const buffered = playVoiceBuffer(url, {
     beforeStart: () => markAudioStart(cardId),
@@ -297,8 +353,13 @@ function playUrlDirect(url, cardId = null) {
     }
     currentAudio = audio;
     let started = false;
-    const done = (ok) => { if (currentAudio === audio) currentAudio = null; resolve(ok); };
-    audio.onplaying = () => { started = true; recordAudioPlaying(cardId); };
+    let guard = 0;
+    const done = (ok) => { clearTimeout(guard); if (currentAudio === audio) currentAudio = null; resolve(ok); };
+    guard = setTimeout(() => { if (!started) { audio.pause(); done(false); } }, SOUND_WAIT_MS);
+    audio.onplaying = () => {
+      started = true; recordAudioPlaying(cardId);
+      clearTimeout(guard); guard = setTimeout(() => done(true), (Number.isFinite(audio.duration) ? audio.duration * 1000 : 12000) + 1500);
+    };
     audio.onended = () => done(true);
     audio.onerror = () => done(started);
     markAudioStart(cardId);
@@ -309,37 +370,43 @@ function playUrlDirect(url, cardId = null) {
 // v9.14 : joue un fichier son livré avec l'app (voix des Amis). Renvoie false si le fichier manque.
 export function playVoiceFile(url) {
   stopSpeaking();
-  return playUrl(url);
+  return direDansOrdre(() => playUrl(url), { key: `f|${url}` });
 }
 
 // Voix du téléphone : voix arabe pour la darija (si graphie arabe), sinon français.
 function sayWithPhoneVoice(card, lang) {
   const arabic = card.sayAr || card.ar;
-  if (lang === 'dr' && arabic && arabicVoiceLikely()) return speak(arabic, { lang: 'ar' });
-  return speak(card.sayFr || card.fr); // Lot AE : sans mot arabe sur la carte, speak() cherche le texte en arabe (darija, arabe)
+  if (lang === 'dr' && arabic) return direTexte(arabic, { lang: 'ar' });
+  return direTexte(card.sayFr || card.fr); // Lot AE : sans mot arabe sur la carte, speak() cherche le texte en arabe (darija, arabe)
 }
 
 // Ordre : 1) voix enregistrée par le parent ; 2) voix par défaut livrée avec l'app ; 3) voix du téléphone.
 // sayFr / sayAr : phrase à dire quand elle diffère du mot affiché (ex. « Sœur, ma sœur »).
-export async function sayCard(card, lang) {
+export function sayCard(card, lang) {
+  return direDansOrdre(() => direCarte(card, lang), { key: `c|${lang}|${card.id || card.fr}` });
+}
+async function direCarte(card, lang) {
+  if (!voicesLoaded) await voicesReady();
   // v10.7 : amazigh. 1) voix du parent ; 2) pack vocal installé ; 3) silence. Jamais la voix du téléphone
   // (elle lirait l'amazigh avec un accent faux, et pas du tout le tifinagh). Rien ne part sur internet.
   if (isAmazighLang(lang)) {
     const voice = amazighVoiceFor(lang, card.id);
     if (!voice) { noteAmazighPlay(lang, false, 'sans voix', card.id); return false; }
-    return playBlob(voice, { cardId: card.id, onResult: (ok, why) => noteAmazighPlay(lang, ok, why, card.id) });
+    return lireBlob(voice, { cardId: card.id, onResult: (ok, why) => noteAmazighPlay(lang, ok, why, card.id) });
   }
   // v10.21 (Lot 1) : ordre du cahier des charges — 1) voix du parent enregistrée pour cette langue,
   // 2) voix par défaut livrée avec l'appli, 3) mot traduit dit par la voix du téléphone (TTS BCP-47
   // exact de la langue, jamais un repli muet vers le français).
   const recording = recordingFor(card, lang);
-  if (recording) return playBlob(recording, { cardId: card.id });
+  if (recording) return lireBlob(recording, { cardId: card.id });
   // v10.22 (Lot 2) : la voix du téléphone dit la forme vocale (Tashkeel arabe), pas le mot affiché.
   // Lot AE : en arabe, une carte ou une étape sans mot dans le lexique est cherchée dans les textes arabes (avant : dite en français).
-  if (isExtraLang(lang) && wantsArabic(lang) && !hasWord(card, lang)) { const ar = arabicText(card.fr, lang); return speak(ar === card.fr && card.ar ? card.ar : ar); }
-  if (isExtraLang(lang)) return speak(cardSpeechText(card, lang), { lang: hasWord(card, lang) ? lang : 'fr' });
+  if (isExtraLang(lang) && wantsArabic(lang) && !hasWord(card, lang)) { const ar = arabicText(card.fr, lang); return direTexte(ar === card.fr && card.ar ? card.ar : ar); }
+  if (isExtraLang(lang)) return direTexte(cardSpeechText(card, lang), { lang: hasWord(card, lang) ? lang : 'fr' });
+  const token = queueToken;
   const url = defaultVoiceUrl(card, lang);
   if (url && await playUrl(url, card.id)) return undefined;
+  if (token !== queueToken) return undefined;
   return sayWithPhoneVoice(card, lang);
 }
 

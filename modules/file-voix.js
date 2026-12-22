@@ -1,0 +1,118 @@
+// file-voix.js — Lot AF : une seule voix à la fois. Le mot est dit en entier, puis vient le bravo.
+// Problème corrigé (entendu par le parent le 22/12) : les sons enregistrés ne s'attendaient pas entre eux.
+// Le « bravo » partait, le mot partait 0,3 s après et l'un coupait ou couvrait l'autre.
+// Règles :
+//   1) un son attend toujours la fin du précédent ; il part tout de suite si rien ne parle ;
+//   2) « bravo » et petites notes passent après les mots demandés au même moment ;
+//   3) un seul bravo par réussite : le plus récent remplace celui qui attend encore ;
+//   4) toucher deux fois le même haut-parleur ne fait pas dire deux fois la même chose ;
+//   5) enfant très rapide : au plus deux mots en attente, les plus anciens sont oubliés ;
+//   6) stopSpeaking() (changement de carte ou d'écran) vide tout.
+// Dépendances : aucune (utilisable dans les tests Node).
+// API exportée : direDansOrdre, jouerApresMots, jouerSiSilence, viderFile, voixOccupee, attendreSilence, estBravo.
+// État partagé : une file unique pour toute l'application.
+// Journal erreurs : aucun.
+// Tests : tools/test-lot-af.mjs, tools/e2e/lot-af-ordre-des-sons.spec.mjs.
+
+const GRACE_MS = 60; // le temps que le jeu demande son mot après la petite musique
+const MEME_REUSSITE_MS = 800; // au-delà, un nouveau son est une nouvelle consigne : il attend le bravo
+const ATTENTE_MAX = 2;
+const DUREE_MAX_MS = 20000; // un son bloqué ne rend jamais l'application muette
+
+const BRAVO = /^\s*(bravo\b|برافو|أحسنت|مزيان|super\b|gagné|well done|great job|muy bien|¡)/i;
+export const estBravo = (text) => BRAVO.test(String(text || ''));
+
+let attente = []; // { run, key, bravo, at, fini }
+let enCours = null;
+let reveil = 0;
+const silences = new Set();
+
+const maintenant = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+function silence() {
+  if (enCours || attente.length) return;
+  for (const ok of [...silences]) { silences.delete(ok); ok(true); }
+}
+
+function suivant() {
+  if (enCours || !attente.length) { silence(); return; }
+  const item = attente[0];
+  // Un bravo laisse au jeu le temps de demander le mot.
+  const reste = item.bravo ? GRACE_MS - (maintenant() - item.at) : 0;
+  if (reste > 0) {
+    clearTimeout(reveil);
+    reveil = setTimeout(suivant, reste);
+    return;
+  }
+  attente.shift();
+  enCours = item;
+  let clos = false;
+  const fin = (value) => {
+    if (clos) return;
+    clos = true;
+    clearTimeout(garde);
+    item.fini(value);
+    if (enCours === item) { enCours = null; suivant(); }
+  };
+  item.couper = fin;
+  const garde = setTimeout(() => fin(false), DUREE_MAX_MS);
+  let result;
+  try { result = item.run(); } catch { fin(false); return; }
+  Promise.resolve(result).then(fin, () => fin(false));
+}
+
+// Ajoute un son à la file. Renvoie une promesse tenue quand il est fini (ou abandonné).
+export function direDansOrdre(run, { key = '', bravo = false } = {}) {
+  if (key) {
+    const same = enCours?.key === key ? enCours : attente.find((x) => x.key === key);
+    if (same) return same.promise;
+  }
+  const item = { run, key, bravo, at: maintenant() };
+  item.promise = new Promise((resolve) => { item.fini = resolve; });
+  if (bravo) {
+    // Un seul bravo parlé à la fois : la phrase du jeu remplace le « Bravo ! » général.
+    if (key) attente = attente.filter((x) => { if (x.bravo && x.key) { x.fini(false); return false; } return true; });
+    attente.push(item);
+  } else {
+    const firstBravo = attente.findIndex((x) => x.bravo && maintenant() - x.at < MEME_REUSSITE_MS);
+    if (firstBravo >= 0) attente.splice(firstBravo, 0, item); else attente.push(item);
+    const mots = attente.filter((x) => !x.bravo);
+    while (mots.length > ATTENTE_MAX) { const old = mots.shift(); attente.splice(attente.indexOf(old), 1); old.fini(false); }
+  }
+  suivant();
+  return item.promise;
+}
+
+// Petite musique de réussite : après les mots. `run` renvoie sa durée en millisecondes.
+export function jouerApresMots(run) {
+  return direDansOrdre(() => new Promise((resolve) => { setTimeout(resolve, Number(run()) || 0); }), { bravo: true });
+}
+
+// Petit bip : seulement si personne ne parle et si aucun mot n'est demandé juste après.
+export function jouerSiSilence(run) {
+  if (enCours || attente.length) return;
+  setTimeout(() => { if (!enCours && !attente.length) run(); }, GRACE_MS);
+}
+
+export function viderFile() {
+  clearTimeout(reveil);
+  const old = attente;
+  attente = [];
+  const current = enCours;
+  enCours = null;
+  for (const item of old) item.fini(false);
+  if (current?.couper) current.couper(false);
+  silence();
+}
+
+export const voixOccupee = () => Boolean(enCours || attente.length);
+
+// Attend que tout ce qui est demandé soit dit (au plus `maxMs`), pour ne pas passer au jeu suivant sur un mot.
+export function attendreSilence(maxMs = 6000) {
+  if (!voixOccupee()) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const ok = (value) => { clearTimeout(garde); silences.delete(ok); resolve(value); };
+    const garde = setTimeout(() => ok(false), maxMs);
+    silences.add(ok);
+  });
+}

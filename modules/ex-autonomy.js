@@ -8,7 +8,7 @@
 // Sections U à Z : habillage, repas en famille, hygiène, toilettes, motricité globale et fine.
 import * as db from '../db.js';
 import { h, btn, sleep, formatTime, shuffle } from './util.js';
-import { speak, hasArabicVoice } from '../speech.js';
+import { speak, arabicVoiceLikely } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, ofName, sisterName, midName, midSister } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
@@ -327,7 +327,7 @@ function toiletSteps() {
 const toiletVisual = (step, button = false) => renderVisual({ vkey: step.vkey, emoji: step.emoji, label: step.fr }, { button });
 const toiletLabel = (step, lang) => (lang === 'dr' ? formatDarijaText(step) || step.fr
   : lang === 'ar' ? step.ar || step.fr : step.fr);
-const arabicVoice = (lang) => (lang === 'dr' || lang === 'ar') && hasArabicVoice();
+const arabicVoice = (lang) => (lang === 'dr' || lang === 'ar') && arabicVoiceLikely();
 const sayToilet = (step, lang) => (arabicVoice(lang) && step.ar ? speak(step.ar, { lang: 'ar' }) : speak(step.fr));
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 const toiletCard = (step, lang) => h('button', { type: 'button', class: 'choice toilet-card' }, toiletVisual(step), h('span', { class: 'label' }, toiletLabel(step, lang)));

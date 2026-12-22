@@ -38,7 +38,7 @@ Ensuite, garder le fichier `.p8` en lieu sûr, hors du dépôt.
 - Le workflow s'appelle « iPhone vers TestFlight » (`.github/workflows/ios-testflight.yml`).
 - Il démarre quand une étiquette `ios-v…` est poussée (exemple : `ios-v10.96`), ou avec « Run workflow » une fois le fichier sur `main`.
 - Il refait les tests de l'app avant de construire.
-- Chaque envoi reçoit un numéro de build unique : `1100.<numéro du lancement>`.
+- Chaque envoi reçoit un numéro de build unique : `1101.<numéro du lancement>`.
 - Après environ 15 à 30 minutes de traitement chez Apple, la version apparaît dans TestFlight.
 
 ## Si ça échoue

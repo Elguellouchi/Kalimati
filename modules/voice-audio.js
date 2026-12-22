@@ -5,7 +5,7 @@
 // lecteur HTMLAudioElement habituel : on ne rend jamais une carte muette.
 // Dépendances : aucune (modules autonome, utilisable aussi dans les tests Node).
 // API exportée : canUseVoiceBuffers, sharedAudioContext, unlockVoiceAudio, prepareAudioSession,
-// decodeVoiceBytes, pinVoiceBuffers, bufferReady, bufferPending, playVoiceBuffer, playBlobBuffer,
+// decodeVoiceBytes, decodeVoiceNow, pinVoiceBuffers, bufferReady, bufferPending, playVoiceBuffer, playBlobBuffer,
 // stopVoiceBuffer, voiceBufferCount, voiceBufferBytes.
 // État partagé : un seul AudioContext pour toute l'application, un cache borné de tampons.
 // Journal erreurs : JS_RUNTIME (échec de décodage ou de lecture, sans donnée personnelle).
@@ -186,6 +186,15 @@ export function decodeVoiceBytes(url, bytes, { front = false } = {}) {
   return job;
 }
 
+// Lot AF : décode tout de suite, hors file, un son demandé maintenant. Vrai si le tampon est prêt à jouer.
+export async function decodeVoiceNow(url, bytes) {
+  const context = canUseVoiceBuffers ? sharedAudioContext() : null;
+  if (!context || !url || !bytes) return false;
+  if (buffers.has(url)) return true;
+  try { rememberBuffer(url, await decodeBytes(context, bytes)); } catch { noteFailure('decode_failed'); }
+  return buffers.has(url);
+}
+
 // ---------- Lecture ----------
 // Coupe le son Web Audio en cours. Incrémente aussi le jeton : une voix encore en décodage
 // pour un toucher précédent ne démarrera pas après coup.
@@ -216,10 +225,14 @@ function startBuffer(buffer, { rate = 1, beforeStart = null, afterStart = null, 
   }
   currentSource = source;
   const ended = new Promise((resolve) => {
-    source.onended = () => {
+    const over = () => {
+      clearTimeout(guard);
       if (currentSource === source) currentSource = null;
       resolve(true);
     };
+    // Lot AF : contexte endormi (appel, écran verrouillé) = « onended » ne vient jamais. La suite n'est pas bloquée.
+    const guard = setTimeout(over, (Number(buffer.duration) || 3) * 1000 / (rate || 1) + 1200);
+    source.onended = over;
   });
   if (typeof beforeStart === 'function') { try { beforeStart(); } catch (err) { noteFailure('timing_failed'); } }
   try {

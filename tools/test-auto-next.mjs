@@ -32,7 +32,7 @@ ok(`${games.length} fichiers de jeux : plus de bouton « suivant » après une b
 const widgets = read('modules/widgets.js');
 const code = widgets.slice(widgets.indexOf('export const AUTO_NEXT_MS'), widgets.indexOf('\n}\n', widgets.indexOf('export function autoNext')) + 3).replace(/export /g, '');
 const h = (tag, attrs, ...kids) => ({ isConnected: true, attrs, kids: kids.flat(), style: { setProperty() {} }, get firstChild() { return this.kids[0]; } });
-const { autoNext, AUTO_NEXT_MS } = new Function('h', 'setTimeout', `${code}; return { autoNext, AUTO_NEXT_MS };`)(h, setTimeout);
+const { autoNext, AUTO_NEXT_MS } = new Function('h', 'setTimeout', 'attendreSilence', `${code}; return { autoNext, AUTO_NEXT_MS };`)(h, setTimeout, async () => true);
 assert.ok(AUTO_NEXT_MS >= 1500 && AUTO_NEXT_MS <= 3000, 'pause courte');
 let calls = 0;
 const el = autoNext(() => { calls += 1; }, { delay: 20 });

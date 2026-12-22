@@ -130,7 +130,7 @@ function mirror(ctx) {
     const label = word(emotion);
     try {
       await setVisual(emotion.vkey, await captureVideoFrame(video), { source: 'miroir', label });
-      playClap(); speak(`Bravo ! ${label}`);
+      playClap(); speak(label); speak('Bravo !');
       message.replaceChildren(praise(tx('mirrorPhoto', lang, { word: label })));
     } catch (e) { message.replaceChildren(h('p', { class: 'note' }, `${e.message} ${tx('openMirror', lang)}`)); }
   };

@@ -702,7 +702,7 @@ function memoryLocal(values = {}) {
     globalThis.Audio = FakeAudio;
     globalThis.SpeechSynthesisUtterance = FakeUtterance;
     globalThis.fetch = async (url) => {
-      assert.equal(url, './voix/index.json');
+      assert.match(url, /^\.\/voix\/index\.json\?v=v\d+\.\d+$/, 'la liste des voix est celle de cette version'); // Lot AF
       fetchCalls += 1;
       return { ok: true, json: async () => index };
     };
@@ -712,7 +712,7 @@ function memoryLocal(values = {}) {
     assert.equal(defaultVoiceUrl({ id: 'u-fixture', wordId: 'c-base-oui', sayFr: 'Oui' }, 'fr'), './voix/fr/c-base-oui.mp3');
     assert.equal(defaultVoiceUrl({ id: 'c-base-oui', fr: 'Oui' }, 'fr'), './voix/fr/c-base-oui.mp3');
     assert.equal(defaultVoiceUrl({ id: 'c-base-oui', sayFr: 'Texte modifié' }, 'fr'), null);
-    assert.equal(defaultVoiceUrl({ id: 'u-fixture', lexicon: { wordId: 'c-base-oui' }, sayAr: index.dr['c-base-oui'] }, 'dr'), './voix/dr/c-base-oui.mp3');
+    assert.equal(defaultVoiceUrl({ id: 'u-fixture', lexicon: { wordId: 'c-base-oui' }, sayAr: index.dr['c-base-oui'] }, 'dr'), `./voix/dr/c-base-oui.mp3?h=${index.h['c-base-oui']}`);
 
     await sayCard({ id: 'u-parent', lexicon: { wordId: 'c-base-oui' }, sayFr: 'Oui', audios: { fr: new Blob(['voix parent']) } }, 'fr');
     assert.equal(audioStarts.length, 1);

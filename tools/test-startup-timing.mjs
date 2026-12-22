@@ -184,7 +184,7 @@ await check('speech.js : toucher et « playing » mesurés, carte transmise', ()
   assert.match(speech, /from '\.\/modules\/startup-timing\.js'/);
   assert.match(speech, /markAudioStart\(cardId\)/);
   assert.match(speech, /recordAudioPlaying\(cardId\)/);
-  assert.match(speech, /playBlob\(recording, \{ cardId: card\.id \}\)/);
+  assert.match(speech, /lireBlob\(recording, \{ cardId: card\.id \}\)/);
   assert.match(speech, /playUrl\(url, card\.id\)/);
 });
 

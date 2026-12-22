@@ -17,6 +17,7 @@ import { iconLabel } from './ui-icons.js';
 import { speak, stopSpeaking, arabicVoiceLikely } from '../speech.js';
 import { playClap, playBeep, startListening, canRecord } from '../media.js';
 import { clinic, firstName, sisterName } from './aba.js';
+import { arabicText } from './ecran-arabe.js';
 import { choiceBoard, modeTabs, autoNext } from './widgets.js';
 import { voiceMaskWorkshop } from './voice-mask.js';
 import { orthoPathWorkshop } from './ortho-path.js';
@@ -289,8 +290,9 @@ const TONE_DELAY_MS = 160;
 function sayTone(tone) {
   if (!('speechSynthesis' in window)) return;
   stopSpeaking();
-  const utterance = new SpeechSynthesisUtterance(tone.text);
-  utterance.lang = 'fr-FR'; utterance.pitch = tone.pitch; utterance.rate = tone.rate;
+  const said = arabicText(tone.text); // Lot AF : pas de phrase française pour un enfant en darija ou en arabe
+  const utterance = new SpeechSynthesisUtterance(said);
+  utterance.lang = said === tone.text ? 'fr-FR' : 'ar-MA'; utterance.pitch = tone.pitch; utterance.rate = tone.rate;
   setTimeout(() => window.speechSynthesis.speak(utterance), TONE_DELAY_MS);
 }
 

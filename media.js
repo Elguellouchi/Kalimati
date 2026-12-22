@@ -2,6 +2,7 @@
 // Rien n'est envoyé sur internet : tout reste dans le téléphone.
 
 import { sharedAudioContext } from './modules/voice-audio.js';
+import { jouerApresMots, jouerSiSilence } from './modules/file-voix.js'; // Lot AF : jamais une petite musique sur un mot
 
 const MAX_PHOTO_SIDE = 640;
 const PHOTO_QUALITY = 0.85;
@@ -186,10 +187,8 @@ export function unlockSounds() {
 }
 function softNote(frequency, start, duration) {
   // === [DEBUT MODIF v10.9-lot-A : Pépite 3 — Mode calme coupe les petits sons et musiques] ===
-  if (calmModeMuted) return false;
-  soundPlayedCount += 1;
   // === [FIN MODIF v10.9-lot-A] ===
-  if (!soundContext()) return true;
+  if (calmModeMuted || !soundContext()) return;
   const t = audioContext.currentTime + start;
   const osc = audioContext.createOscillator();
   const gain = audioContext.createGain();
@@ -203,12 +202,23 @@ function softNote(frequency, start, duration) {
   osc.stop(t + duration + 0.02);
   return true;
 }
-export const playBeep = () => softNote(523, 0, 0.25);
+// Lot AF : le bip se tait si un mot est dit ; la petite musique de réussite attend la fin du mot.
+export const playBeep = () => {
+  if (calmModeMuted) return false;
+  soundPlayedCount += 1;
+  jouerSiSilence(() => softNote(523, 0, 0.25));
+  return true;
+};
 export const playClap = () => {
-  const a = softNote(523, 0, 0.2);
-  const b = softNote(659, 0.16, 0.2);
-  const c = softNote(784, 0.32, 0.35);
-  return Boolean(a || b || c);
+  if (calmModeMuted) return false;
+  soundPlayedCount += 3;
+  jouerApresMots(() => {
+    softNote(523, 0, 0.2);
+    softNote(659, 0.16, 0.2);
+    softNote(784, 0.32, 0.35);
+    return 700;
+  });
+  return true;
 };
 
 export function blobToDataUrl(blob) {

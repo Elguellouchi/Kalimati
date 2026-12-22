@@ -8,7 +8,7 @@
 // Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 import * as db from '../db.js';
 import { h, btn, shuffle, uid } from './util.js';
-import { speak, sayTargetWord, sayWordIn } from '../speech.js';
+import { speak, sayTargetWord, sayWordIn } from '../speech.js'; import { attendreSilence } from './file-voix.js';
 import { prepareVideo, setCalmModeAudio, isCalmModeAudio } from '../media.js';
 import { draggable, hitTest } from './drag.js';
 import { nour } from './nour.js';
@@ -451,7 +451,6 @@ export function choiceBoard({
   let finished = false;
   let hintTimer = 0;
   let demoTimer = 0;
-  let targetTimer = 0;
 
   const raw = Array.isArray(choices) ? choices.filter(Boolean) : [];
   const gId = String(gameId || activeGameId || 'default');
@@ -471,7 +470,6 @@ export function choiceBoard({
 
   const clearTimers = () => {
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
-    if (targetTimer) { clearTimeout(targetTimer); targetTimer = 0; }
     if (demoTimer) { clearTimeout(demoTimer); demoTimer = 0; }
   };
 
@@ -513,11 +511,12 @@ export function choiceBoard({
         removeHands(el);
         el.classList.remove('hint', 'choice-hint');
         el.classList.add('right');
-        speak(words.praise(praise), { lang: getActiveLang() });
-        // L S-09 : « Bravo ! », puis le mot cible 300 ms plus tard ; sans voix, le mot reste affiché sur l'image.
+        // L S-09, puis Lot AF : le mot cible d'abord, en entier, puis « Bravo ! ». Sans voix, le mot reste affiché sur l'image.
         const shownWord = choice.word || choice.label || choice.fr || choice.spoken || targetWord || null;
         if (shownWord && !el.querySelector('.label')) el.append(h('span', { class: 'label target-word' }, words.label(String(shownWord), choice.targetId || targetId)));
-        const sayWord = words.spoken(winChoice, targetWord); if (sayWord) targetTimer = setTimeout(() => { targetTimer = 0; sayTargetWord(errTargetId, String(sayWord), words.wordLang, catalogCardsState); }, 300);
+        const sayWord = words.spoken(winChoice, targetWord); if (sayWord) sayTargetWord(errTargetId, String(sayWord), words.wordLang, catalogCardsState);
+        const sameWord = sayWord && [praise, words.praise(praise)].some((x) => String(x).toLowerCase() === String(sayWord).toLowerCase());
+        speak(sameWord ? 'Bravo !' : words.praise(praise), { lang: getActiveLang(), bravo: true });
         if (helped) markBoardHelped(gId);
         if (!assessment) boardCorrect(gId);
         const firstTry = !erred && !helped;
@@ -794,6 +793,7 @@ export function autoNext(next, { delay = AUTO_NEXT_MS, celebration = null } = {}
     h('div', { class: 'auto-next-stars', 'aria-hidden': 'true' }, '⭐ 🌟 ⭐'),
     bar);
   let done = false;
-  setTimeout(() => { if (!done && el.isConnected) { done = true; next(); } }, delay);
+  // Lot AF : le jeu suivant attend la fin du mot et du bravo (6 s au plus).
+  setTimeout(async () => { await attendreSilence(); if (!done && el.isConnected) { done = true; next(); } }, delay);
   return el;
 }

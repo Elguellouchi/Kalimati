@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v11-00';
+const CACHE_VERSION = 'v11-01';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -98,7 +98,7 @@ const FILES = [
   // v10.18 : migration des cartes sans identifiant historique en dur
   './modules/card-migration.js',
   // v10.23 : moteur tactile central, langue jumelle, quadrillage des émotions
-  './modules/tap-engine.js', './modules/twin-language.js', './modules/mood-meter.js', './modules/coping-choices.js', './modules/invite-boot.js', './modules/text-to-picto.js', './modules/place-boards.js', './modules/scenes.js', './modules/caregiver-tips.js', './modules/child-profiles.js', './modules/children-box.js', './modules/talk-modes.js', './modules/ortho-path.js', './modules/ortho-path-data.js', './modules/trace-sound.js', './modules/model-videos.js', './modules/wardrobe-data.js', './modules/voice-mask.js', './modules/voice-mask-data.js', './modules/strip-controller.js', './modules/views.js', './modules/views-home.js', './modules/home-now.js', './modules/sky-banner.js', './modules/parent-lock.js', './modules/talk-tools.js', './modules/reading-filter.js', './modules/theme-history.js', './modules/backup-ui.js', './modules/backup-reminder.js', './modules/startup-timing.js', './modules/voice-preload.js', './modules/voice-ready.js', './modules/voice-audio.js', './modules/voice-early.js',
+  './modules/tap-engine.js', './modules/twin-language.js', './modules/mood-meter.js', './modules/coping-choices.js', './modules/invite-boot.js', './modules/text-to-picto.js', './modules/place-boards.js', './modules/scenes.js', './modules/caregiver-tips.js', './modules/child-profiles.js', './modules/children-box.js', './modules/talk-modes.js', './modules/ortho-path.js', './modules/ortho-path-data.js', './modules/trace-sound.js', './modules/model-videos.js', './modules/wardrobe-data.js', './modules/voice-mask.js', './modules/voice-mask-data.js', './modules/strip-controller.js', './modules/views.js', './modules/views-home.js', './modules/home-now.js', './modules/sky-banner.js', './modules/parent-lock.js', './modules/talk-tools.js', './modules/reading-filter.js', './modules/theme-history.js', './modules/backup-ui.js', './modules/backup-reminder.js', './modules/startup-timing.js', './modules/voice-preload.js', './modules/voice-ready.js', './modules/voice-audio.js', './modules/voice-early.js', './modules/file-voix.js', './modules/morceaux-darija.js',
   // Lot L (L4, L5) : « Je me sens », fiche « Sur moi », sons doux du coin calme et textes du lot.
   './css/lot-l-emotions.css', './modules/feelings.js', './modules/about-me.js', './modules/calm-sounds.js',
   // Lot N1 : cotation automatique des essais (autonome / avec aide / non réussi), un seul fichier de plus
@@ -143,13 +143,29 @@ async function voiceFiles() {
     const response = await fetch('./voix/index.json', { cache: 'no-cache' });
     if (!response.ok) return [];
     const index = await response.json();
-    return ['./voix/index.json', ...Object.entries(index).flatMap(([lang, ids]) => Object.keys(ids).map((id) => `./voix/${lang}/${encodeURIComponent(id)}.mp3`))];
+    // Lot AF : mêmes adresses que speech.js. Un son darija porte son empreinte (?h=…) : refait, il a une nouvelle
+    // adresse, et la copie de l'ancien n'est pas reprise.
+    const mark = (lang, id) => (lang === 'dr' && index.h && index.h[id] ? `?h=${index.h[id]}` : '');
+    return ['fr', 'dr'].flatMap((lang) => Object.keys(index[lang] || {}).map((id) => `./voix/${lang}/${encodeURIComponent(id)}.mp3${mark(lang, id)}`));
   } catch {
     return [];
   }
 }
 
-const VOIX_DARIJA_REFAITES = /v11-00$/;
+const VOICE_LIST = `./voix/index.json?v=${CACHE_VERSION.replace('-', '.')}`;
+// Lot AF : le téléphone arrête souvent le travail de fond avant la fin. À chaque ouverture, les sons
+// qui manquent encore sont redemandés, six à la fois.
+let filling = null;
+function fillVoices() {
+  filling = filling || (async () => {
+    const cache = await caches.open(CACHE);
+    const have = new Set((await cache.keys()).map((r) => r.url));
+    const missing = (await voiceFiles()).filter((f) => !have.has(new URL(f, self.location.href).href));
+    const next = async () => { while (missing.length) { const f = missing.shift(); await cache.add(new Request(f, { cache: 'no-cache' })).catch(() => {}); } };
+    await Promise.all(Array.from({ length: 6 }, next));
+  })().catch(() => {}).finally(() => { filling = null; });
+  return filling;
+}
 async function warmOptionalAssets(cache) {
   const missing = [];
   const reuse = async (file) => {
@@ -163,9 +179,6 @@ async function warmOptionalAssets(cache) {
     missing.push(file);
   };
   await Promise.all((await voiceFiles()).map(reuse));
-  // Lot AE (v11.00) : les voix darija ont été refaites. L'ancienne sert tant que la nouvelle n'est pas arrivée,
-  // puis chaque son est redemandé une fois au site (seulement pour cette version).
-  if (VOIX_DARIJA_REFAITES.test(CACHE)) missing.push(...(await voiceFiles()).filter((f) => f.startsWith('./voix/dr/') && !missing.includes(f)));
   await Promise.all((await assetFiles()).map(reuse));
   await reuse('./assets/fonts/NotoSansTifinagh-Regular.woff2');
   return missing;
@@ -180,8 +193,10 @@ self.addEventListener('install', (event) => {
     // (InvalidStateError) et annule toute l'installation. Un doublon dans la liste
     // ne doit jamais casser le hors ligne : on dédoublonne avant de télécharger.
     await cache.addAll([...new Set(FILES)].map((file) => new Request(file, { cache: 'no-cache' })));
+    await cache.add(new Request(VOICE_LIST, { cache: 'no-cache' })).catch(() => {});
     const missing = await warmOptionalAssets(cache);
-    missing.forEach((file) => cache.add(file).catch(() => {}));
+    missing.filter((file) => !file.startsWith('./voix/')).forEach((file) => cache.add(file).catch(() => {}));
+    fillVoices();
     // L1-08 : pas de skipWaiting à l'installation ; l'application demande l'activation en arrière-plan.
   })());
 });
@@ -225,8 +240,14 @@ function saveCopy(request, response) {
 
 // v10.5 : l'iPhone demande les sons « par morceaux » (en-tête Range). On répond avec le morceau
 // pris dans la copie gardée : les voix marchent aussi sans internet. Sans copie, le réseau répond.
+// Lot AF : sans l'adresse exacte, un son daté (?h=…) vient du site ; une autre copie ne sert que hors ligne.
+async function otherCopy(url) {
+  if (/[?&]h=/.test(url) && self.navigator.onLine !== false) return null;
+  return caches.match(url, { ignoreSearch: true }).catch(() => null);
+}
+
 async function rangeFromCache(request) {
-  const hit = await caches.match(request.url, { ignoreSearch: true }).catch(() => null);
+  const hit = await caches.match(request.url).catch(() => null) || await otherCopy(request.url);
   if (!hit || hit.status !== 200) return fetch(request);
   try {
     const buf = await hit.clone().arrayBuffer();
@@ -264,12 +285,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (isStatic(url)) {
+    if (/\/voix\/index\.json$/.test(url.pathname)) event.waitUntil(fillVoices());
     event.respondWith((async () => {
       const hit = await caches.match(request);
+      if (hit && /[?&]h=/.test(url.search)) return hit; // l'empreinte garantit que c'est le bon son
       const fresh = fetch(request, { cache: 'no-cache' }).then((r) => saveCopy(request, r));
       if (hit) { event.waitUntil(fresh.catch(() => {})); return hit; }
       // v10.5 : un son ou une image manquante hors ligne renvoie une vraie erreur (plus la page d'accueil à la place).
-      return fresh.catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      return fresh.catch(async () => (await caches.match(request, { ignoreSearch: true }).catch(() => null)) || new Response('', { status: 503, statusText: 'Offline' }));
     })());
     return;
   }
