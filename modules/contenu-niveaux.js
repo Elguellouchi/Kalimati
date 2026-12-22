@@ -17,7 +17,7 @@ export const OPPOSITES = [['🔥', 'chaud', '🧊', 'froid'], ['🐘', 'grand', 
 export const PLAYS = { 'Le docteur': [['🩺', 'Écouter le cœur'], ['🌡️', 'Prendre la température'], ['🩹', 'Mettre un pansement'], ['💊', 'Donner le médicament']], 'La cuisine': [['🥕', 'Couper les légumes'], ['🍲', 'Mettre dans la casserole'], ['🥄', 'Tourner'], ['🍽️', 'Servir la poupée']], 'L’école': [['🎒', 'Poser le cartable'], ['✏️', 'Écrire'], ['📖', 'Lire une histoire'], ['👏', 'Dire bravo']] };
 export const SYLLABLES = ['AR', 'AL', 'OR', 'IL', 'UR', 'AS', 'OS', 'MAR', 'SOL', 'PAR', 'LIR', 'MOR', 'SAL', 'POL', 'RAS', 'MUR', 'BOL', 'SAC', 'LAC', 'PIC'];
 export const SENTENCES = [['Le chat dort', '🐱', '😴'], ['Le chien mange', '🐶', '🍖'], ['Papa lit', '👨', '📖'], ['Maman boit', '👩', '🥛'], ['La fille court', '👧', '🏃'], ['Le bébé pleure', '👶', '😭'], ['Le poisson nage', '🐟', '🌊'], ['L’oiseau vole', '🐦', '☁️']];
-export const WEATHER = [['☀️', 'Il fait chaud', ['👕', '🩳', '🧢'], ['🧥', '🧤']], ['❄️', 'Il fait froid', ['🧥', '🧤', '🧣'], ['🩳', '🩴']], ['🌧️', 'Il pleut', ['☂️', '👢', '🧥'], ['🩴', '🕶️']]];
+export const WEATHER = [['☀️', 'Il fait chaud', ['👕', '🩴', '🧢'], ['🧥', '🧤']], ['❄️', 'Il fait froid', ['🧥', '🧤', '🧣'], ['🩳', '🩴']], ['🌧️', 'Il pleut', ['☂️', '👢', '🧥'], ['🩴', '🕶️']]];
 // C.10 : « elles tirent ». Au pluriel, verbe en -e + -nt ; les autres ont leur forme écrite ici.
 const PLURALS = { court: 'courent', boit: 'boivent', dort: 'dorment', lit: 'lisent', rit: 'rient', écrit: 'écrivent', conduit: 'conduisent' };
 export const pronounVerb = (pronoun, verb) => (pronoun.endsWith('s') ? `${pronoun} ${PLURALS[verb] || verb.replace(/^(se \S*e|\S*e)\b/, '$1nt')}` : `${pronoun} ${verb}`);

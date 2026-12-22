@@ -709,12 +709,12 @@ const t4 = coachGame('T.4', (rand, p) => {
 });
 
 // ---------- U à Z : autonomie et motricité ----------
+const CLOTHES = { // Lot AF : le jeu dit le nom de l'habit (avant : une moitié d'emoji)
+  '👕': 'tee-shirt', '🩴': 'sandales', '🧢': 'casquette', '🧥': 'manteau', '🧤': 'gants', '🧣': 'écharpe', '☂️': 'parapluie', '👢': 'bottes' };
 const u4 = choiceGame('U.4', (rand, p, pick) => {
-  // U.4 : 2 mauvais choix par météo, donc 3 images au plus.
   const pw = pick(WEATHER.map((w) => w[1]), () => rPick(rand, WEATHER)[1]);
   const [emoji, text, good, bad] = WEATHER.find((w) => w[1] === pw.id) || rPick(rand, WEATHER);
-  const right = rPick(rand, good);
-  return { ask: `${text}. Qu’est-ce qu’on met ?`, item: text, word: right[1], top: bigCard(emoji, text), choices: [{ correct: true, render: () => emojiTile(right) }, ...rSample(rand, bad, 2).map((b) => ({ correct: false, render: () => emojiTile(b) }))] };
+  const right = rPick(rand, good); return { ask: `${text}. Qu’est-ce qu’on met ?`, item: text, word: CLOTHES[right] || text, top: bigCard(emoji, text), choices: [{ correct: true, render: () => emojiTile(right) }, ...rSample(rand, bad, 2).map((b) => ({ correct: false, render: () => emojiTile(b) }))] }; // 2 mauvais choix par météo
 });
 const v4 = () => {
   const order = ['🍽️', '🥛', '🥄', '🍴'];

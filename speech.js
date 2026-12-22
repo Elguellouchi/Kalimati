@@ -182,6 +182,7 @@ export function speak(words, { lang, rate = RATE, bravo = estBravo(words) } = {}
 // Lot AF : en darija, la vraie voix (Achird) passe avant celle du téléphone. Une phrase qui n'est pas
 // enregistrée d'un bloc est dite morceau par morceau (« قيس التصويرة » + « بوط ») avec les sons qui existent.
 async function direTexte(words, { lang, rate = RATE } = {}) {
+  if (!/[\p{L}\p{N}]/u.test(String(words || ''))) return undefined; // Lot AF : un dessin seul ne se lit pas
   const token = queueToken;
   if (!voicesLoaded && getActiveLang() === 'dr') await voicesReady();
   if (token !== queueToken) return undefined;

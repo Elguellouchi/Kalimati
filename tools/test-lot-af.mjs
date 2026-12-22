@@ -101,4 +101,12 @@ assert.equal(parle.length, 1, 'sans son enregistré, la voix du téléphone parl
 ok(`L AF-04 — ${Object.keys(index.dr).length} textes darija : toujours la vraie voix, jamais celle du téléphone`);
 assert.match(read('modules/ex-imitation.js'), /const validate = btn\(/, 'E.3 : le bouton de relecture ne plante plus');
 ok('L AF-05 — E.3 : le bouton « Progrès relu par l’orthophoniste » marche');
+// U.4 : chaque habit a un nom, et ce nom a un son ; un dessin seul n'est jamais lu.
+const { WEATHER } = await import('../modules/contenu-niveaux.js');
+const habits = read('modules/ex-next.js').match(/const CLOTHES = \{[^\n]*\n([^}]*)\}/)[1];
+for (const [, , good] of WEATHER) for (const emoji of good) assert.ok(habits.includes(`'${emoji}': '`), `U.4 : ${emoji} n'a pas de nom`);
+const avant = parle.length + joue.length;
+await S.speak('🧥'); await S.speak('🧥'[1]);
+assert.equal(parle.length + joue.length, avant, 'un dessin seul ne se lit pas');
+ok('L AF-06 — U.4 dit le nom de l’habit ; un dessin seul n’est jamais lu');
 process.exit(0);
