@@ -56,8 +56,8 @@ const toucher = (page, selector, n = 0) => page.locator(selector).nth(n).dispatc
 const parle = async (page) => expect.poll(() => page.evaluate(() => window.dits.length + window.sons.length)).toBeGreaterThan(0);
 
 for (const lang of ['dr', 'ar']) {
-  test(`${lang} : un jeu joué jusqu’à cinq étoiles, erreurs comprises`, async ({ page }) => {
-    test.setTimeout(90000);
+  test(`${lang} : un jeu joué jusqu’à la cinquième étoile, erreurs comprises`, async ({ page }) => {
+    test.setTimeout(150000);
     await poser(page);
     await accueil(page, lang);
     await page.evaluate(async (l) => {
@@ -65,10 +65,15 @@ for (const lang of ['dr', 'ar']) {
       const holder = document.createElement('div'); holder.id = 'essai'; holder.style.cssText = 'position:fixed;inset:0;overflow:auto;z-index:900;background:#fff';
       document.body.append(holder);
       (await import('/modules/widgets.js')).markGameDemoSeen('B.1', { persist: false });
+      // Quatre étoiles déjà gagnées : la cinquième demande une bonne réponse du premier coup dans le jeu.
+      const { addStar } = await import('/modules/rewards-kids.js');
+      for (let i = 0; i < 4; i += 1) { addStar(); await new Promise((r) => { setTimeout(r, 1550); }); }
       spaces.createNavigator({ container: holder, state: { lang: l, parent: false, cards: await db.getAllCards(), onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal('B.1');
     }, lang);
     // On touche les images une par une : les mauvaises réponses et l'aide passent aussi devant le témoin.
-    for (let i = 0; i < 90 && !(await page.locator('.kid-overlay .theme-tile').count()); i += 1) {
+    // Une limite de temps, pas de touchers : en darija chaque manche attend la fin du vrai son (54 s pour cinq étoiles, 38 s en arabe).
+    const fin = Date.now() + 90000;
+    for (let i = 0; Date.now() < fin && !(await page.locator('.kid-overlay .theme-tile').count()); i += 1) {
       await page.evaluate((n) => {
         const list = [...document.querySelectorAll('#essai .choices .choice:not(.right):not(.wrong)')].filter((el) => el.offsetParent);
         const next = [...document.querySelectorAll('#essai .next-btn, #essai .btn.next')].find((el) => el.offsetParent);
