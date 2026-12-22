@@ -59,8 +59,8 @@ async function cleanOverlays(page) {
 }
 
 async function waitNextBoard(page) {
-  // Le passage automatique remplace le plateau après 2 s (AUTO_NEXT_MS).
-  await expect(page.locator('.exercise-body .choices .choice.right')).toHaveCount(0, { timeout: 8000 });
+  // Le passage automatique remplace le plateau après 2 s (AUTO_NEXT_MS), et après la fin du mot et du bravo (Lot AF).
+  await expect(page.locator('.exercise-body .choices .choice.right')).toHaveCount(0, { timeout: 12_000 });
 }
 
 async function dismissStickerPicker(page) {

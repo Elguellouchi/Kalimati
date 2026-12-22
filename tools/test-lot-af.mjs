@@ -119,4 +119,18 @@ await F.direDansOrdre(() => { ordre.push('mot', performance.now()); return Promi
 assert.equal(ordre[0], 'bip'); assert.equal(ordre[2], 'mot');
 assert.ok(ordre[3] - ordre[1] >= 230, 'le mot attend la fin du bip');
 ok('L AF-07 — une phrase ne part jamais sur le petit bip');
+// Téléphone qui ne signale jamais la fin d'une voix : on voit qu'elle ne parle plus, et le jeu continue.
+const muet = { speaking: false, pending: false, paused: false, getVoices: () => [], addEventListener() {}, removeEventListener() {}, resume() {}, cancel() {}, speak() { this.speaking = true; setTimeout(() => { this.speaking = false; }, 500); } };
+window.speechSynthesis = muet;
+F.viderFile();
+let debut = performance.now();
+await S.speak('Phrase longue sans son enregistré, dite par le téléphone', { lang: 'fr' });
+let attendu = performance.now() - debut;
+assert.ok(attendu >= 490 && attendu < 1600, `fin de voix vue sans signal (${Math.round(attendu)} ms)`);
+muet.speak = () => {};
+debut = performance.now();
+await S.speak('Une autre phrase longue que le téléphone ne dit pas du tout, jamais', { lang: 'fr' });
+attendu = performance.now() - debut;
+assert.ok(attendu < 3200, `voix qui ne part jamais (${Math.round(attendu)} ms)`);
+ok('L AF-08 — un téléphone qui ne signale pas la fin d’une voix ne bloque pas le jeu');
 process.exit(0);
