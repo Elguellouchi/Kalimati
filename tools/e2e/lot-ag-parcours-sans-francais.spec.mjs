@@ -200,4 +200,41 @@ for (const lang of ['dr', 'ar']) {
     for (const b of await page.locator('#essai button').all()) { await b.dispatchEvent('click'); await page.waitForTimeout(80); }
     await verdict(page, 'atelier des masques');
   });
+  test(`${lang} : aide, pause, toilettes, coin calme, bande de phrase et cadenas`, async ({ page }) => {
+    test.setTimeout(90000);
+    await poser(page);
+    await accueil(page, lang);
+    const ouverts = 'dialog[open] button, [role="dialog"] button, .calm button, .calm-overlay button';
+    const raccourcis = await page.locator('.util:visible').count();
+    expect(raccourcis).toBeGreaterThan(2);
+    // Chaque bouton du haut, puis tout ce que sa fenêtre propose.
+    for (let r = 0; r < raccourcis; r += 1) {
+      const bouton = page.locator('.util:visible').nth(r);
+      const id = (await bouton.getAttribute('data-kind')) || (await bouton.getAttribute('id')) || `raccourci ${r + 1}`;
+      await bouton.dispatchEvent('click');
+      await page.waitForTimeout(500);
+      for (let i = 0; i < 14; i += 1) {
+        const reste = await page.evaluate(([sel, n]) => {
+          const list = [...document.querySelectorAll(sel)].filter((el) => el.offsetParent && !el.disabled);
+          list[n]?.click();
+          return n < list.length;
+        }, [ouverts, i]);
+        if (!reste) break;
+        await page.waitForTimeout(120);
+      }
+      await verdict(page, id);
+      await page.goto('/');
+      await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+      await page.waitForTimeout(600);
+      await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; window.temoin = true; });
+    }
+    // Parler : phrase composée, dite, effacée, reprise.
+    await toucher(page, '.home-grid .tile-talk');
+    await expect(page.locator('#grid .card, .grid .card').first()).toBeVisible();
+    for (let i = 0; i < 4; i += 1) { await toucher(page, '#grid .card, .grid .card', i); await page.waitForTimeout(200); }
+    await page.evaluate(async () => {
+      for (const b of document.querySelectorAll('.strip-btn, #strip button')) { if (b.id !== 'btn-lang' && b.offsetParent) { b.click(); await new Promise((r) => { setTimeout(r, 250); }); } }
+    });
+    await verdict(page, 'bande de phrase');
+  });
 }
