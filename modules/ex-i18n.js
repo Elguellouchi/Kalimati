@@ -12,6 +12,7 @@ import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { displayWord } from './word-lang.js';
 import { hasLatinWords, arabicFallback, arabicPart } from './arabe-repli.js';
+import { phraseDarija } from './phrases-darija.js';
 import { arabicText } from './ecran-arabe.js';
 const nounMsa = (word) => { const found = arabicText(word, 'ar'); return hasLatinWords(found) ? null : found; };
 
@@ -144,8 +145,10 @@ const arabeScript = (lang) => lang === 'dr' && getDarijaScript() !== 'latin';
 const nounAr = (word) => { const d = displayWord(word, 'dr', 'arabe'); return hasLatinWords(d) ? null : d; };
 function noFrench(text, lang, raw, entry = null) {
   if (!arabeScript(lang) || !hasLatinWords(text)) return text;
+  const said = phraseDarija(raw); // Lot AI : la darija avant l'arabe classique, toujours
+  if (said) return said;
   if (entry && entry.ar && !hasLatinWords(entry.ar)) return entry.ar;
-  const classic = arabicFallback(raw);
+  const classic = arabicFallback(raw, lang);
   if (classic) return classic;
   noteMissing('melange', lang, raw);
   return text;
@@ -223,7 +226,7 @@ export function exTx(fr, langue, vars) {
   }
   // L S-13 : pas de traduction trouvée → on note la clé et on garde la phrase française.
   if (!hasTxTranslation(raw, lang)) {
-    if (arabeScript(lang) && arabicFallback(key)) return arabicFallback(key);
+    if (arabeScript(lang) && arabicFallback(key, lang)) return arabicFallback(key, lang);
     if (arabeScript(lang) && hasTxTranslation(raw, 'ar')) return withVars(tx(raw, 'ar', vars), lang, vars);
     noteMissing('consigne', lang, raw);
     return key;

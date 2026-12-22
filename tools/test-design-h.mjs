@@ -42,6 +42,6 @@ has(audit, /Rouges non autorisés/, 'l’audit doit continuer à compter les rou
 
 // 4. La chaîne de tests inclut ce contrôle et la version suit.
 has(pkg.scripts.test, /node tools\/test-design-h\.mjs/, 'package.json doit lancer test-design-h.mjs');
-assert.equal(pkg.version, '11.03', 'package.json doit être en version 11.03');
+assert.equal(pkg.version, '11.04', 'package.json doit être en version 11.04');
 
-console.log('✅ Lot design H : contraste de la bande Doux, intensités ABC sans rouge et version 11.03 vérifiés.');
+console.log('✅ Lot design H : contraste de la bande Doux, intensités ABC sans rouge et version 11.04 vérifiés.');

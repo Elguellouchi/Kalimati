@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v11-03';
+const CACHE_VERSION = 'v11-04';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -22,7 +22,7 @@ const FILES = [
   './modules/texte-arabe.js', './modules/filet-arabe.js', './modules/ecran-arabe.js', './modules/contenu-arabe.js', './modules/contenu-niveaux.js', './modules/textes-ar-1.js', './modules/textes-ar-2.js', './modules/textes-ar-3.js', './modules/textes-ar-4.js', './modules/textes-ar-5.js', './modules/textes-ar-6.js', './modules/textes-ar-7.js', './modules/textes-ar-8.js', './modules/textes-ar-9.js', './modules/textes-ar-10.js', './modules/textes-ar-11.js',
   // Lot T (v10.90) : compteur anonyme d'installations (un seul ping différé, aucune donnée personnelle)
   './modules/install-count.js', './modules/install-count-texts.js',
-  './modules/ex-coop.js', './modules/ex-visual.js', './modules/puzzle-scene.js', './modules/images-jeux.js', './modules/articles-fr.js', './modules/arabe-repli.js', './modules/ex-receptive.js', './modules/ex-imitation.js',
+  './modules/ex-coop.js', './modules/ex-visual.js', './modules/puzzle-scene.js', './modules/images-jeux.js', './modules/articles-fr.js', './modules/arabe-repli.js', './modules/phrases-darija.js', './modules/ex-receptive.js', './modules/ex-imitation.js',
   './modules/ex-verbal.js', './modules/ex-social.js', './modules/ex-academic.js', './modules/ex-writing.js',
   './modules/ex-autonomy.js', './modules/ex-hygiene.js', './modules/ex-abc.js', './modules/ex-ortho.js', './modules/ortho-report.js', './modules/atec.js', './modules/admin-beta.js', './modules/app-address.js', './modules/admin-files.js', './modules/core-vocabulary-plan.js',
   './modules/ui-icons.js', './modules/about.js', './modules/rewards-kids.js', './modules/darija-lexicon.js', './modules/friends.js', './modules/morphology.js', './modules/morphology-data.js', './modules/cloud-sync.js', './modules/cloud-cohort.js', './modules/eye-and-packs.js', './modules/version.js', './modules/network-policy.js', './modules/team-mode.js', './modules/study-mode.js', './modules/utterance-log.js', './modules/utterance-stats.js', './modules/utterance-journal.js',

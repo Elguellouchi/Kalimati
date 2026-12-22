@@ -19,7 +19,7 @@ const faute = (ou, quoi) => fautes.push(`${ou} · ${quoi}`);
 const { loadArabicTexts, toArabic, hasFrench } = await charger('texte-arabe.js');
 await loadArabicTexts();
 const repli = await charger('arabe-repli.js').then((m) => m.arabicFallback).catch(() => null);
-const enArabe = (t, l) => { const r = toArabic(t, l); return hasFrench(r) && repli ? repli(t) || r : r; };
+const enArabe = (t, l) => { const r = toArabic(t, l); return hasFrench(r) && repli ? repli(t, l) || r : r; };
 const LANGUES = [['dr', 'darija'], ['ar', 'arabe']];
 
 // ---------- 1. Toutes les phrases du code ----------

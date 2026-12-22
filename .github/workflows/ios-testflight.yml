@@ -93,7 +93,7 @@ jobs:
       - name: Construire, signer et envoyer à TestFlight
         working-directory: mobile
         env:
-          KALIMATI_BUILD_NUMBER: 1103.${{ github.run_number }}
+          KALIMATI_BUILD_NUMBER: 1104.${{ github.run_number }}
         run: bundle exec fastlane ios testflight_kalimati
       - name: Effacer la clé
         if: always()

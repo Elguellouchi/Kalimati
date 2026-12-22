@@ -2,11 +2,14 @@
 // Règle d'Aziz (21/12/2026) : « darija fiable, sinon arabe classique ». Les textes ci-dessous sont en
 // arabe classique (étapes au nom d'action : « أخذ الملعقة »), tous à relire par Aziz
 // (liste : docs/comptes-rendus/lot-AD-arabe-classique.md). Les mots darija des jeux restent ceux d'Aziz.
-// Dépendances : aucune.
+// Lot AI (22/12/2026) : la phrase darija de phrases-darija.js passe toujours avant l'arabe classique d'ici.
+// Dépendances : phrases-darija.js.
 // API exportée : hasLatinWords, arabicFallback, arabicPart, stepWord, STEPS_AR, PHRASES_AR, CAT_AR, FN_AR, PLACE_AR, COLOR_AR, PREP_AR.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ad.mjs (L AD-11).
+
+import { phraseDarija } from './phrases-darija.js';
 
 // Étapes des séquences (content.js SEQUENCES, ex-schedule.js) : français → arabe classique.
 export const STEPS_AR = {
@@ -172,19 +175,20 @@ export function arabicPart(part, nounAr = () => null) {
   return null;
 }
 
-// Texte entier en arabe classique, ou null.
-export function arabicFallback(fr) {
-  return lookup(PHRASES_AR, fr);
+// Texte entier dans la langue de l'enfant : en darija, la phrase darija d'abord ; sinon l'arabe classique, ou null.
+export function arabicFallback(fr, lang) {
+  return (lang === 'dr' && phraseDarija(fr)) || lookup(PHRASES_AR, fr);
 }
 
 // Étape de séquence dans la langue de l'enfant. extra : objet de l'étape (toilettes : dr / ar en darija).
-// En darija : darija de l'étape si elle existe, sinon arabe classique, sinon le français (noté par le test).
+// En darija : darija de l'étape, puis phrase darija, sinon arabe classique, sinon le français (noté par le test).
 export function stepWord(fr, extra, lang, script = 'arabe') {
   const text = String(fr || '');
   if (lang !== 'dr' && lang !== 'ar') return text;
-  if (lang === 'dr' && extra && typeof extra === 'object') {
-    const dr = script === 'latin' ? extra.dr : extra.ar;
-    if (dr) return dr;
+  if (lang === 'dr') {
+    const own = extra && typeof extra === 'object' ? (script === 'latin' ? extra.dr : extra.ar) : null;
+    const said = own || phraseDarija(text);
+    if (said) return said;
   }
   return lookup(STEPS_AR, text) || text;
 }

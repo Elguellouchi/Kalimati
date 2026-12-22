@@ -127,13 +127,13 @@ const pbx = read('mobile/ios/App/App.xcodeproj/project.pbxproj');
 assert.match(pbx, /\/\* PrivacyInfo\.xcprivacy in Resources \*\/ = \{isa = PBXBuildFile;/);
 assert.match(pbx, /\/\* PrivacyInfo\.xcprivacy \*\/ = \{isa = PBXFileReference; lastKnownFileType = text\.xml; path = PrivacyInfo\.xcprivacy;/);
 assert.equal((pbx.match(/PrivacyInfo\.xcprivacy in Resources \*\/,/g) || []).length, 1, 'copié une fois dans l’appli');
-assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1103;/g) || []).length, 2, 'numéro de build 1103');
+assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1104;/g) || []).length, 2, 'numéro de build 1104');
 const plist = read('mobile/ios/App/App/Info.plist');
 assert.match(plist, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/);
 assert.match(plist, /<key>UIRequiredDeviceCapabilities<\/key>\s*<array>\s*<string>arm64<\/string>/);
 assert.doesNotMatch(plist, /armv7/);
 assert.match(plist, /<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<true\/>/);
-ok('L AB-07 — iOS : confidentialité Apple (aucun suivi, aucune donnée), chiffrement déclaré, arm64, build 1103');
+ok('L AB-07 — iOS : confidentialité Apple (aucun suivi, aucune donnée), chiffrement déclaré, arm64, build 1104');
 
 // L AB-08 : briques natives gratuites (MIT) — barre d'état, écran de lancement, retour haptique.
 const mobilePkg = JSON.parse(read('mobile/package.json'));
@@ -157,20 +157,20 @@ for (const [product, module] of [['CapacitorStatusBar', 'capacitor-status-bar'],
 }
 ok('L AB-08 — barre d’état, écran de lancement et retour haptique branchés sur iOS et Android');
 
-// L AB-09 : version 11.03 alignée, fichier précaché, test branché.
+// L AB-09 : version 11.04 alignée, fichier précaché, test branché.
 const { APP_VERSION, CACHE_VERSION, TRIAL_CACHE_VERSION } = await load('modules/version.js');
-assert.equal(APP_VERSION, 'v11.03');
-assert.equal(CACHE_VERSION, 'kalimati-v11-03');
-assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-03');
+assert.equal(APP_VERSION, 'v11.04');
+assert.equal(CACHE_VERSION, 'kalimati-v11-04');
+assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-04');
 const sw = read('sw.js');
-assert.match(sw, /const CACHE_VERSION = 'v11-03';/);
+assert.match(sw, /const CACHE_VERSION = 'v11-04';/);
 assert.ok(sw.includes("'./modules/store-app.js'"), 'store-app.js précaché');
-assert.equal(rootPkg.version, '11.03');
+assert.equal(rootPkg.version, '11.04');
 assert.equal(mobilePkg.version, '11.1.0');
-assert.match(read('mobile/android/app/build.gradle'), /versionCode 1103\n\s+versionName "11\.03"/);
+assert.match(read('mobile/android/app/build.gradle'), /versionCode 1104\n\s+versionName "11\.04"/);
 assert.ok(rootPkg.scripts.test.includes('node tools/test-lot-ab.mjs'));
 assert.ok(exists('docs/comptes-rendus/lot-AB.md'), 'compte rendu du lot');
 assert.ok(read('app.js').split('\n').length < 700, 'app.js reste sous 700 lignes');
-ok('L AB-09 — version 11.03 alignée (web, Android, iOS), store-app.js précaché, test branché');
+ok('L AB-09 — version 11.04 alignée (web, Android, iOS), store-app.js précaché, test branché');
 
 console.log('✅ Lot AB : appli des stores conforme (confidentialité, chiffrement, Mode équipe fermé, briques natives), navigateur inchangé.');
