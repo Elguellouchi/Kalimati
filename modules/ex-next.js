@@ -29,8 +29,7 @@ import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, W
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
 import { arabicText, sansHomonymes } from './ecran-arabe.js';
-import * as AR from './contenu-arabe.js'; // Lot AE
-import { nomLettre } from './lettres-arabe.js'; // Lot AJ
+import * as AR from './contenu-arabe.js'; import { nomLettre } from './lettres-arabe.js'; // Lots AE, AJ
 import { leMot, unMot, leGrand, horsGroupe, personne, dePersonne, enTete } from './articles-fr.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -92,8 +91,7 @@ function choiceGame(goalId, make) {
       : (t.item !== undefined && t.item !== null ? String(t.item) : null);
     const correctChoice = (t.choices || []).find((c) => c && c.correct) || null; // L S-09 : mot cible après le bravo (jeu ou bon choix).
     const choices = (t.choices || []).map((c) => (c && c.correct && c.targetId === undefined && target ? { ...c, targetId: target } : c));
-    const dit = t.dit || ask;
-    if (ask) say(dit);
+    const dit = t.dit || ask; if (ask) say(dit);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' }, ask ? askLine(ask, dit) : null, t.top || null,
       h('div', { class: t.wrap || '' }, choiceBoard({ gameId: goalId, targetId: target, targetCount: t.count, targetWord: t.word || (correctChoice && (correctChoice.word || correctChoice.label || correctChoice.fr || correctChoice.spoken)) || null, choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTxt, onAnswer: (first, choice, outcome) => {
@@ -586,13 +584,11 @@ const p4 = choiceGame('P.4', (rand, p, pick) => {
 // ---------- Q, R, S, T : académique ----------
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const q4 = choiceGame('Q.4', (rand, p, pick) => {
-  const ar = AR.inArabic(); const low = (l) => (ar ? AR.startForm(l) : l.toLowerCase());
+  const ar = AR.inArabic(); const low = (l) => (ar ? AR.startForm(l) : l.toLowerCase()); const ou = getActiveLang() === 'dr' ? 'فين' : 'أين'; // Lot AJ : question en darija, lettre dite par son nom
   const letters = ar ? AR.LETTER_FORMS_AR.slice(0, p.level <= 150 ? 8 : 16) : (p.level <= 150 ? 'AEIOUMLPST'.split('') : ABC);
   // L S-06 : le moteur choisit la lettre-cible.
   const { target: letter, set } = pickSet(pick, rand, letters, (l) => l, Math.min(letters.length, choicesWant('Q.4')));
-  // Lot AJ : la lettre est dite par son nom ; en darija, la question est en darija.
-  const [ou, le] = getActiveLang() === 'dr' ? ['فين', 'في أول الكلمة؟'] : ['أين', 'في أول الكلمة؟'];
-  return { ask: ar ? `${ou} حرف ${letter} ${le}` : `Trouve la petite lettre de ${letter}`, dit: ar ? `${ou} ${nomLettre(letter)} ${le}` : null, item: letter, word: nomLettre(letter), wrap: 'letters', top: h('div', { class: 'letter-card' }, letter), choices: set.map((l) => ({ correct: l === letter, emoji: low(l), word: l })) };
+  return { ask: ar ? `${ou} حرف ${letter} في أول الكلمة؟` : `Trouve la petite lettre de ${letter}`, dit: ar ? `${ou} ${nomLettre(letter)} في أول الكلمة؟` : null, item: letter, word: nomLettre(letter), wrap: 'letters', top: h('div', { class: 'letter-card' }, letter), choices: set.map((l) => ({ correct: l === letter, emoji: low(l), word: l })) };
 });
 const q5 = choiceGame('Q.5', (rand, p, pick) => {
   const syllables = AR.pickContent(SYLLABLES, AR.SYLLABLES_AR);

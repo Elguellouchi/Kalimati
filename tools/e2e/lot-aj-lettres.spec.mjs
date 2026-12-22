@@ -1,0 +1,62 @@
+// Lot AJ : règle des lettres d'Aziz, jouée dans les vrais jeux. Nom quand l'enfant épelle ou montre une lettre, son tenu dans Q.2.
+import { test, expect } from '@playwright/test';
+
+test.use({ serviceWorkers: 'block' });
+const JEUX = ['Q.1', 'Q.2', 'Q.3', 'Q.4', 'Q.5', 'T.2', 'T.3'];
+
+const jouer = async (page, lang) => {
+  await page.addInitScript(() => {
+    window.voix = [];
+    const fake = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speak(u) { if (/\p{L}/u.test(u.text || '')) window.voix.push(`téléphone:${u.text}`); setTimeout(() => u.onend?.(), 5); } };
+    Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+    window.AudioContext = undefined; window.webkitAudioContext = undefined;
+    window.Audio = class { constructor(url = '') { this.src = url; } load() {} addEventListener() {} removeEventListener() {} play() { const m = /voix\/(\w+\/[^?]+)\.mp3/.exec(this.src || ''); if (m) window.voix.push(m[1]); setTimeout(() => this.onended?.(), 5); return Promise.resolve(); } pause() {} };
+  });
+  await page.goto('/');
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await page.evaluate(async (code) => { const db = await import('/db.js'); await db.setSetting('lang', code); await db.setSetting('darijaScript', 'arabe'); }, lang);
+  await page.reload();
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await page.waitForTimeout(500);
+  return page.evaluate(async ([jeux, code]) => {
+    const W = (ms) => new Promise((r) => { setTimeout(r, ms); });
+    const sp = await import('/modules/spaces.js'); const db = await import('/db.js'); const w = await import('/modules/widgets.js'); const lv = await import('/modules/levels.js');
+    const { stopSpeaking } = await import('/speech.js');
+    const index = (await (await fetch('/voix/index.json')).json()).dr;
+    const out = {};
+    for (const id of jeux) for (const niveau of [1, 200]) {
+      lv.setLevel(id, niveau); w.markGameDemoSeen(id, { persist: false });
+      window.voix.length = 0;
+      const boite = document.createElement('div'); boite.style.cssText = 'position:fixed;inset:0;overflow:auto;background:#fff;z-index:99999'; document.body.append(boite);
+      const nav = sp.createNavigator({ container: boite, state: { lang: code, parent: true, cards: await db.getAllCards(), onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} });
+      nav.openGoal(id); await W(900);
+      const corps = boite.querySelector('.exercise-body') || boite;
+      const consigne = (corps.querySelector('.ask') || {}).textContent || '';
+      // Tout toucher, plusieurs fois : les bonnes lettres avancent dans l'ordre, les autres ne font rien.
+      for (let tour = 0; tour < 8; tour += 1) for (const el of corps.querySelectorAll('.magnet,.letter-card,.choice')) if (el.offsetParent && el.style.visibility !== 'hidden') { el.click(); await W(40); }
+      await W(700);
+      out[`${id}@${niveau}`] = { consigne, dit: window.voix.map((s) => (s.startsWith('téléphone:') ? s : index[s.replace('dr/', '')] || s)) };
+      boite.remove(); await W(1200); // l’essai suivant déjà prêt ne parle pas dans le jeu d’après
+      stopSpeaking(); await W(100);
+      document.querySelectorAll('.kid-overlay').forEach((el) => el.remove());
+    }
+    return out;
+  }, [JEUX, lang]);
+};
+const mots = (e) => e.dit.map((d) => d.replace('téléphone:', '')).join(' | ');
+const NOM = /حرف ال|تاء مربوطة|ألف مقصورة/;
+
+for (const lang of ['dr', 'ar']) {
+  test(`${lang} : la voix dit le nom de la lettre, la syllabe d’un coup, ou le son tenu`, async ({ page }) => {
+    test.setTimeout(150000);
+    const jeux = await jouer(page, lang);
+    if (process.env.LISTE) console.log(JSON.stringify(jeux, null, 1));
+    for (const [id, e] of Object.entries(jeux)) {
+      if (id !== 'Q.3@1') expect.soft(e.dit.length, `${id} parle`).toBeGreaterThan(0); // Q.3 au début : l’enfant glisse, sans consigne parlée
+      for (const d of e.dit) expect.soft(d.replace('téléphone:', '').trim(), `${id} : lettre nue`).not.toMatch(/^[\u0621-\u064A][\u064B-\u0652]?$/);
+      if (/^(Q\.4|T\.2|T\.3)/.test(id) || id === 'Q.1@1') expect.soft(mots(e), `${id} : nom de lettre`).toMatch(NOM);
+      if (/^Q\.2/.test(id)) { expect.soft(mots(e), `${id} : son tenu`).toMatch(/([\u0621-\u064A])\1{3}|([بتدك])ْ \2ْ \2ْ/); expect.soft(mots(e)).not.toMatch(NOM); }
+      if (lang === 'dr' && /^Q\.4/.test(id)) expect.soft(e.consigne).toMatch(/^فين حرف/);
+    }
+  });
+}
