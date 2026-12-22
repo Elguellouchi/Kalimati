@@ -316,7 +316,7 @@ const b14 = () => {
     result.replaceChildren();
     const p = P('B.14');
     const c = rPick(nextTrialRandom('B.14'), pool('B.14', (x) => ['ferme', 'sauvages', 'vehicules', 'fruits'].includes(x.cat)));
-    buildPuzzle(area, c, p.level <= 300 ? 9 : 12, () => {
+    buildPuzzle(area, c, p.level <= 300 ? 9 : 12, () => { speak(c.fr); speak('Bravo, le puzzle est fini !'); // Lot AF : avant, aucun son
       const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise('Puzzle terminé !'), h('label', { class: 'check' }, alone, ' Réalisé sans aide'),
         btn('Enregistrer et puzzle suivant', async () => { await rateFromOutcome('B.14', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: c.id, meta: { game: 'puzzle' } }); start(); }, 'primary'));

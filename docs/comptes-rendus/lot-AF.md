@@ -19,7 +19,9 @@ Branche : `lot-af-son`, partie de `main` (d184c23, v11.00).
 - AF-05 — sons manquants repris à chaque ouverture (`sw.js`, `fillVoices`).
 - AF-06 — E.3 : le bouton « Progrès relu par l'orthophoniste » ne répondait pas (`validate` n'était pas défini). Réparé.
 - AF-07 — U.4 (habits et météo) : après la bonne réponse, le jeu lisait une moitié de dessin, donc un son bizarre. Il dit maintenant le nom de l'habit. Un dessin seul n'est plus jamais lu à voix haute.
-- AF-08 — phrase de niveau dite sans numéro ; intonation d'orthophonie sans français en darija et en arabe.
+- AF-08 — B.14 (grand puzzle) : aucun son à la fin. Le nom de l'image puis le bravo sont dits.
+- AF-09 — V.3 : la phrase « Ce n'est pas grave » partait sur le petit bip ; elle attend sa fin.
+- AF-10 — phrase de niveau dite sans numéro ; intonation d'orthophonie sans français en darija et en arabe.
 
 ## Exigences non faites et pourquoi
 
