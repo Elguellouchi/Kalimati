@@ -611,7 +611,7 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
           h('div', { class: 'row wrap' }, fbCat, fbInput),
           h('div', { class: 'row' },
             btn('📨 Envoyer mon retour Bêta', async () => {
-              if (!fbInput.value.trim()) return;
+              if (!fbInput.value.trim()) { fbSent.textContent = 'Écrivez d’abord votre message.'; return; }
               await addBetaFeedback({ category: fbCat.value, message: fbInput.value });
               fbInput.value = '';
               fbSent.textContent = 'Merci ! Votre retour est enregistré sur ce téléphone ✅ Pour l’envoyer, partagez-le aussi par WhatsApp.';
