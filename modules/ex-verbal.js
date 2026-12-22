@@ -330,7 +330,7 @@ function completion(goalId, items) {
       }
       const say = () => speak(current.start);
       stage.replaceChildren(
-        h('div', { class: 'scene' }, bigCard(current.scene, current.sceneLabel || '', 'scene-card', `scene:${current.id}`), h('span', { class: 'scene-plus' }, '➜'), answer),
+        h('div', { class: 'scene' }, bigCard(current.scene, current.sceneLabel || '', 'scene-card', `scene:${current.id}`), h('span', { class: 'scene-plus fleche-sens' }, '➜'), answer),
         h('div', { class: 'row center' }, btn('🔊 Écouter', say, 'primary')),
         body,
         h('details', {}, h('summary', {}, 'Texte pour l’adulte'), h('p', { class: 'adult-text' }, `${arabicText(current.start)} ${arabicText(current.end)}`)));

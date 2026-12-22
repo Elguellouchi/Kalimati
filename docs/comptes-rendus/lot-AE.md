@@ -61,3 +61,9 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - L.4 : la situation parle de la même personne que la question (« Quelqu'un a cassé le puzzle de Maman. Comment se sent Maman ? »).
 - Atelier d'écriture : toucher « Effacer » ou « Vérifier » avant l'apparition de la page n'arrête plus le jeu. Bulles : « Encore des bulles » en ajoute une tout de suite.
 - Petits mots français (`modules/articles-fr.js`) : « Tu veux du jus ? », « C'est une tomate », « Au tour du thérapeute » au lieu de « Tu veux jus ? », « C'est tomate », « Au tour de Thérapeute ».
+
+### AE-14 — Lettres et flèches dans le sens de lecture
+- T.3 « épeler un mot » : en darija et en arabe, les lettres de « ماما » étaient rangées de gauche à droite (le mot se lisait « امام »). La rangée suit maintenant l'écriture du mot (`wordDir`).
+- Flèches « d'abord ➜ ensuite » (A.3, A.6), « scène ➜ réponse » (H.2, H.3), « ➜ essai suivant » : elles montrent la bonne direction en arabe ; sur téléphone la flèche entre deux cases empilées reste vers le bas.
+- Deux textes : « قبل، فالوسط، من بعد » (B.11) et « أخذ لسان الحذاء » (la languette de la chaussure).
+- Contrôle : L AE-09 dans `tools/test-lot-ae.mjs`.

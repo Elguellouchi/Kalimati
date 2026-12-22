@@ -8,7 +8,7 @@
 // Sections D et E : imitation motrice (miroir, gestes fins, chansons) et vocale (écho, phrases, atelier /t/ /d/ /k/).
 // La caméra du miroir n'enregistre rien. Les voix de l'enfant restent dans le téléphone et ne sont jamais exportées.
 import * as db from '../db.js';
-import { h, btn, sample, sleep, uid } from './util.js';
+import { h, btn, mirrorArrows, sample, sleep, uid } from './util.js';
 import { speak, playBlob, stopSpeaking, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { startListening, startRecording, canRecord, playClap } from '../media.js';
 import { recordTrial, ratingPanel } from './aba.js';
@@ -168,7 +168,7 @@ function e1(ctx) {
 function e2() {
   let phrase = ECHO_PHRASES[0];
   const row = h('div', { class: 'phrase-row' });
-  const draw = () => row.replaceChildren(...phrase.words.map(([emoji, text]) => bigCard(emoji, text, 'phrase-card')));
+  const draw = () => row.replaceChildren(...phrase.words.map(([emoji, text]) => bigCard(mirrorArrows(emoji), text, 'phrase-card')));
   const play = async () => {
     const cards = [...row.children];
     for (let i = 0; i < cards.length; i += 1) {

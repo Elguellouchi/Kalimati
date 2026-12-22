@@ -195,7 +195,7 @@ const a5 = coachGame('A.5', (rand, p) => {
 const a6 = coachGame('A.6', (rand) => {
   const [first, then, other] = rSample(rand, ACTIVITY_CARDS, 3);
   const board = h('div', { class: 'first-then' });
-  const draw = (a, b) => board.replaceChildren(h('div', { class: 'ft-cell' }, h('span', { class: 'ft-title' }, 'D’abord'), bigCard(a[0], a[1])), h('div', { class: 'ft-arrow' }, '➜'), h('div', { class: 'ft-cell' }, h('span', { class: 'ft-title' }, 'Ensuite'), bigCard(b[0], b[1])));
+  const draw = (a, b) => board.replaceChildren(h('div', { class: 'ft-cell' }, h('span', { class: 'ft-title' }, 'D’abord'), bigCard(a[0], a[1])), h('div', { class: 'ft-arrow' }, h('span', { class: 'fleche-sens' }, '➜')), h('div', { class: 'ft-cell' }, h('span', { class: 'ft-title' }, 'Ensuite'), bigCard(b[0], b[1])));
   draw(first, then);
   const change = btn('🔄 Changement !', () => { draw(first, other); speak(`Changement : ensuite, ${other[1]}`); }, 'ghost');
   return { item: `${first[1]}>${other[1]}`, body: [board, change], labels: { plus: 'A accepté le changement ✅', minus: 'Opposition 🌱' } };

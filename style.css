@@ -3505,8 +3505,15 @@ body:not(.parent) .measure-timer { display: none; }
 .goal-chart { width: 100%; height: auto; max-height: 190px; }
 .goal-chart-card { overflow-x: auto; }
 .g1-wait { visibility: hidden; }
-/* Les lettres et syllabes latines gardent leur sens de lecture même quand l'interface est en arabe. */
-[dir="rtl"] .letters, [dir="rtl"] .spell-row { direction: ltr; unicode-bidi: isolate; }
+/* Les choix de lettres et de nombres gardent leur place habituelle quand l'interface est en arabe.
+   Une rangée qui épelle un mot suit l'écriture de ce mot : son sens est posé par l'exercice (attribut dir). */
+[dir="rtl"] .letters { direction: ltr; unicode-bidi: isolate; }
+.spell-row { unicode-bidi: isolate; }
+/* La flèche entre deux images (« d'abord ➜ ensuite ») suit le sens de lecture ; sur téléphone elle reste tournée vers le bas. */
+.fleche-sens { display: inline-block; }
+[dir="rtl"] .fleche-sens { transform: scaleX(-1); }
+@media (max-width: 480px) { [dir="rtl"] .ft-arrow .fleche-sens { transform: none; } }
+[dir="rtl"] .hourglass-fill, [dir="rtl"] .auto-next-bar > span { transform-origin: right center; }
 
 /* Lot U (v10.91) — démarrage et accueil par profil (orthophoniste, pédopsy, AVS/école). Jamais de rouge. */
 .profile-pro-row { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }

@@ -22,7 +22,7 @@ export const STEPS_AR = {
   'Passer un bras': 'إدخال ذراع',
   "Passer l'autre bras": 'إدخال الذراع الأخرى',
   'Tirer en bas': 'السحب إلى الأسفل',
-  'Prendre la languette': 'أخذ اللسان',
+  'Prendre la languette': 'أخذ لسان الحذاء',
   'Tirer le scratch': 'سحب اللاصق',
   'Appuyer pour fermer': 'الضغط للإغلاق',
   "S'asseoir": 'الجلوس',

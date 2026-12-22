@@ -107,7 +107,7 @@ function a3() {
   const draw = () => {
     const left = h('button', { type: 'button', class: 'ft-cell' }, h('span', { class: 'ft-title' }, "D'abord"), bigCard(first.emoji, first.fr), h('span', { class: 'ft-check' }, '✅'));
     left.onclick = () => { left.classList.add('finished'); speak(`Fini ! Maintenant, ${then.fr}`); };
-    board.replaceChildren(left, h('div', { class: 'ft-arrow' }, '➜'),
+    board.replaceChildren(left, h('div', { class: 'ft-arrow' }, h('span', { class: 'fleche-sens' }, '➜')),
       h('div', { class: 'ft-cell' }, h('span', { class: 'ft-title' }, 'Ensuite'), bigCard(then.emoji, then.fr)));
   };
   draw();

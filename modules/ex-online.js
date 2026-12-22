@@ -9,7 +9,7 @@
 // Tests : couvert par les e2e généraux.
 // Exercices enrichis du mode connecté : ils puisent dans le catalogue de 300+ mots et suivent le niveau (1 → 1000).
 // Hors ligne, spaces.js garde les exercices d'origine (aucune erreur réseau ne coupe un exercice).
-import { h, btn } from './util.js';
+import { h, btn, wordDir } from './util.js';
 import { speak } from '../speech.js';
 import { ratingPanel, childName } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
@@ -724,7 +724,7 @@ function t3(ctx) {
     const entries = [...word].map((letter, i) => ({ letter, i, trap: false })).concat(traps.map((letter) => ({ letter, i: -1, trap: true })));
     // Étape 3 et plus : les lettres sont mélangées avec les pièges ; les pièges ne font pas avancer.
     const rowEntries = stageN >= 3 ? rShuffle(rand, entries) : entries;
-    const row = h('div', { class: 'spell-row' }, rowEntries.map(({ letter, i, trap }) => h('button', { type: 'button', class: `letter-card small${trap ? ' trap' : ''}`, onclick: async (e) => {
+    const row = h('div', { class: 'spell-row', dir: wordDir(word) }, rowEntries.map(({ letter, i, trap }) => h('button', { type: 'button', class: `letter-card small${trap ? ' trap' : ''}`, onclick: async (e) => {
       const card = e.currentTarget; // gardé : le navigateur l'efface dès la fin du toucher
       if (i < 0) { card.classList.add('wiggle-soft'); setTimeout(() => card.classList.remove('wiggle-soft'), 400); return; }
       if (i !== index) return;

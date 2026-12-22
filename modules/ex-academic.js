@@ -7,7 +7,7 @@
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
 // Sections Q, R, T : lettres, sons, syllabes aimantées, dénombrement, chiffres, prénom et épellation.
-import { h, btn, sleep } from './util.js';
+import { h, btn, sleep, wordDir } from './util.js';
 import { speak } from '../speech.js';
 import { ratingPanel, childName } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
@@ -486,6 +486,7 @@ function t3() {
     let index = 0;
     const entries = [...word].map((letter, i) => ({ letter, i, trap: false }));
     trapLetters(word, s, rand).forEach((letter) => entries.push({ letter, trap: true }));
+    row.dir = wordDir(word);
     row.replaceChildren(...rShuffle(rand, entries).map(({ letter, i, trap }) => h('button', {
       type: 'button',
       class: `letter-card small${trap ? ' trap' : ''}`,

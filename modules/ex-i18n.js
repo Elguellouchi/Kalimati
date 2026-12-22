@@ -22,7 +22,7 @@ const DICT = {
   'Trouve le même': { dr: 'L9a li kif kif', dra: 'لقى لي كيف كيف', ar: 'اعثر على نفس الشيء' },
   'Qu’est-ce qui vient après ?': { dr: 'Chno kayji men ba3d ?', dra: 'شنو كيجي من بعد؟', ar: 'ما الذي يأتي بعد؟' },
   'Trouve l’intrus': { dr: 'L9a li mkhalef', dra: 'لقى لي مخالف', ar: 'اعثر على المختلف' },
-  'Remets dans l’ordre : avant, pendant, après': { dr: 'Rj3hom f tertib : 9bel, 7in, men ba3d', dra: 'رجعهم ف الترتيب: قبل، حين، من بعد', ar: 'أعدها بالترتيب: قبل، أثناء، بعد' },
+  'Remets dans l’ordre : avant, pendant, après': { dr: 'Rj3hom f tertib : 9bel, f lwest, men b3d', dra: 'رجعهم ف الترتيب: قبل، فالوسط، من بعد', ar: 'أعدها بالترتيب: قبل، أثناء، بعد' },
   'Qu’est-ce qui manque ?': { dr: 'Chno n9ess ?', dra: 'شنو نقص؟', ar: 'ما الناقص؟' },
   'Regarde, puis fais pareil': { dr: 'Chouf, w dir kif kif', dra: 'شوف، ودير كيف كيف', ar: 'انظر ثم افعل مثله' },
   'Qu’est-ce qui se passe ?': { dr: 'Chno kaywe9e3 ?', dra: 'شنو كيوقع؟', ar: 'ماذا يحدث؟' },

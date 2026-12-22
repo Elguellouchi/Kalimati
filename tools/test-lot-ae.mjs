@@ -127,3 +127,11 @@ assert.deepEqual(['âne', 'hamster', 'horloge', 'lunettes', 'vache'].map((x) => 
 assert.deepEqual(['le thérapeute', 'Maman', 'Amira'].map(dePersonne), ['du thérapeute', 'de Maman', 'd’Amira']);
 for (const file of ['modules/content.js', 'modules/goals.js', 'modules/ex-next.js', 'modules/ex-ortho.js', 'modules/atec.js', 'modules/section-i18n.js']) assert.doesNotMatch(read(file), /toute seule|est tombée sur le genou|sent-elle|Elle a dit/, file);
 ok('L AE-08 — articles français justes, phrases neutres fille ou garçon');
+
+// L AE-09 : un mot arabe s'épelle de droite à gauche ; les flèches entre deux images suivent la lecture.
+const { wordDir } = await load('modules/util.js');
+assert.deepEqual(['ماما', 'MAMAN', 'نحلة'].map(wordDir), ['rtl', 'ltr', 'rtl']);
+assert.doesNotMatch(read('style.css'), /\.spell-row \{ direction: ltr/);
+for (const file of ['modules/ex-online.js', 'modules/ex-academic.js']) assert.match(read(file), /wordDir\(word\)/);
+for (const file of ['modules/ex-next.js', 'modules/ex-coop.js', 'modules/ex-verbal.js']) assert.match(read(file), /fleche-sens/);
+ok('L AE-09 — lettres et flèches dans le sens de lecture');
