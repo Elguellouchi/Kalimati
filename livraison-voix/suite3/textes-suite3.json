@@ -1,0 +1,1195 @@
+{
+ "note": "Troisième liste (Kalimati) : textes sans son Achird après les deux premières.",
+ "textes": [
+  {
+   "texte": "نختارو ملصق.",
+   "fr": "",
+   "types": [
+    "reste"
+   ],
+   "ids": [
+    "dit-9433834b"
+   ],
+   "cle": "t0001",
+   "prio": 0,
+   "son": false
+  },
+  {
+   "texte": "دير الصابون",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-fcd57e22"
+   ],
+   "cle": "t0002",
+   "prio": 0,
+   "son": false
+  },
+  {
+   "texte": "ناخد المشطة والباندات",
+   "fr": "",
+   "types": [
+    "ex-hygiene.js"
+   ],
+   "ids": [
+    "dit-e00c84a9"
+   ],
+   "cle": "t0003",
+   "prio": 0,
+   "son": false
+  },
+  {
+   "texte": "نوجد المحفظة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-fec50568"
+   ],
+   "cle": "t0004",
+   "prio": 0,
+   "son": false
+  },
+  {
+   "texte": "الإصبع على الفم",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-017074b4"
+   ],
+   "cle": "t0005",
+   "prio": 0,
+   "son": false
+  },
+  {
+   "texte": "ضم الإبهام والسبابة",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-54193cf7"
+   ],
+   "cle": "t0006",
+   "prio": 0,
+   "son": false
+  },
+  {
+   "texte": "اكتملت الصورة!",
+   "fr": "",
+   "types": [
+    "reste"
+   ],
+   "ids": [
+    "dit-fdf61e72"
+   ],
+   "cle": "t0007",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "جوج ناقص واحد،",
+   "fr": "",
+   "types": [
+    "reste"
+   ],
+   "ids": [
+    "dit-9aead974"
+   ],
+   "cle": "t0008",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "هناك تلاتة",
+   "fr": "",
+   "types": [
+    "reste"
+   ],
+   "ids": [
+    "dit-c4b57c97"
+   ],
+   "cle": "t0009",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "تفاحة كاملة",
+   "fr": "",
+   "types": [
+    "reste"
+   ],
+   "ids": [
+    "dit-c196ba69"
+   ],
+   "cle": "t0010",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "بصوت خافت",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-ae4276a3"
+   ],
+   "cle": "t0011",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "بعد غدا",
+   "fr": "Après-demain",
+   "types": [
+    "à refaire"
+   ],
+   "ids": [
+    "w-temps-apres-demain"
+   ],
+   "cle": "t0012",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "عادي تكون حزين",
+   "fr": "",
+   "types": [
+    "amis"
+   ],
+   "ids": [
+    "ami-hmama-2",
+    "dit-5928d079"
+   ],
+   "cle": "t0013",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "ضم دميتي عناق",
+   "fr": "",
+   "types": [
+    "ex-schedule.js"
+   ],
+   "ids": [
+    "dit-e64f089f"
+   ],
+   "cle": "t0014",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "العد حتى عشرة",
+   "fr": "",
+   "types": [
+    "ex-schedule.js"
+   ],
+   "ids": [
+    "dit-fa0ab90f"
+   ],
+   "cle": "t0015",
+   "prio": 1,
+   "original": "العد حتى 10",
+   "son": false
+  },
+  {
+   "texte": "السمكة تعيش في",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-92408b25"
+   ],
+   "cle": "t0016",
+   "prio": 1,
+   "original": "السمكة تعيش في…",
+   "son": false
+  },
+  {
+   "texte": "الطائر يطير في",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-7caac4e1"
+   ],
+   "cle": "t0017",
+   "prio": 1,
+   "original": "الطائر يطير في…",
+   "son": false
+  },
+  {
+   "texte": "نضع الملابس في",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-31dfc537"
+   ],
+   "cle": "t0018",
+   "prio": 1,
+   "original": "نضع الملابس في…",
+   "son": false
+  },
+  {
+   "texte": "دجاجة فوق الحائط تنقر خبزا",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-e45776eb"
+   ],
+   "cle": "t0019",
+   "prio": 1,
+   "original": "دجاجة فوق الحائط تنقر خبزا…",
+   "son": false
+  },
+  {
+   "texte": "المصاصة لا تدخل",
+   "fr": "",
+   "types": [
+    "contenu-niveaux.js"
+   ],
+   "ids": [
+    "dit-8eb86500"
+   ],
+   "cle": "t0020",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "متى ننام؟",
+   "fr": "",
+   "types": [
+    "contenu-niveaux.js"
+   ],
+   "ids": [
+    "dit-899738e9"
+   ],
+   "cle": "t0021",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "المقاطع",
+   "fr": "",
+   "types": [
+    "ortho-path.js"
+   ],
+   "ids": [
+    "dit-54f9bcb2"
+   ],
+   "cle": "t0022",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "الماء",
+   "fr": "",
+   "types": [
+    "ortho-path.js"
+   ],
+   "ids": [
+    "dit-bfaebf1c"
+   ],
+   "cle": "t0023",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "طلب المساعدة",
+   "fr": "",
+   "types": [
+    "ex-ortho.js"
+   ],
+   "ids": [
+    "dit-28877b59"
+   ],
+   "cle": "t0024",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "الحمام",
+   "fr": "",
+   "types": [
+    "scenes.js"
+   ],
+   "ids": [
+    "dit-6f6c3c22"
+   ],
+   "cle": "t0025",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "الحوايج",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-e7c850de"
+   ],
+   "cle": "t0026",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "الأعداد",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-0a0f97ad"
+   ],
+   "cle": "t0027",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "ما هذا؟",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-fb2374b0"
+   ],
+   "cle": "t0028",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "كم العدد؟",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-b1c8b4d1"
+   ],
+   "cle": "t0029",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "بابا يخفي شيئا وراء ظهره.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-db78d245"
+   ],
+   "cle": "t0030",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "يأكل",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-d63a2089"
+   ],
+   "cle": "t0031",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "يفتح",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-abb44169"
+   ],
+   "cle": "t0032",
+   "prio": 1,
+   "son": false,
+   "neuf": true
+  },
+  {
+   "texte": "طيخ",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-6aa7b418"
+   ],
+   "cle": "t0033",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "عطى",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-cb97f3f1"
+   ],
+   "cle": "t0034",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "ديور",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-5586f883"
+   ],
+   "cle": "t0035",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "قطاط",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-894012c1"
+   ],
+   "cle": "t0036",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "كلاب",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-73d0cbe1"
+   ],
+   "cle": "t0037",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "شجار",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-7139d569"
+   ],
+   "cle": "t0038",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "متى؟",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-4ea79cb1"
+   ],
+   "cle": "t0039",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "لوحة",
+   "fr": "",
+   "types": [
+    "lexique-data.js"
+   ],
+   "ids": [
+    "dit-34948aed"
+   ],
+   "cle": "t0040",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "ڭول",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-0666fe8e"
+   ],
+   "cle": "t0041",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "ما",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-8e4f3303"
+   ],
+   "cle": "t0042",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "قف",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-f31417e9"
+   ],
+   "cle": "t0043",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "يا",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-75d0d356"
+   ],
+   "cle": "t0044",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "أو",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-f08cdec9"
+   ],
+   "cle": "t0045",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "هي",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-9fc06f72"
+   ],
+   "cle": "t0046",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "هن",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-022b75da"
+   ],
+   "cle": "t0047",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "سالا",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-92453cae"
+   ],
+   "cle": "t0048",
+   "prio": 1,
+   "son": false
+  },
+  {
+   "texte": "ووووو",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-79892f15"
+   ],
+   "cle": "t0049",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "لَحْـ",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-933d971c"
+   ],
+   "cle": "t0050",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "سسسس",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-60900596"
+   ],
+   "cle": "t0051",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "كُـ",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-854a312a"
+   ],
+   "cle": "t0052",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ن",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-cb92a8b0"
+   ],
+   "cle": "t0053",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "رَة",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-5ba8d36f"
+   ],
+   "cle": "t0054",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ا",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-be0fa08b"
+   ],
+   "cle": "t0055",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "را",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-4809641c"
+   ],
+   "cle": "t0056",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "در،",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-c22490ba"
+   ],
+   "cle": "t0057",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "نو",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-59a40c26"
+   ],
+   "cle": "t0058",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "بو",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-4bb7f4bb"
+   ],
+   "cle": "t0059",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ر",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-36a9d753"
+   ],
+   "cle": "t0060",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ش",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-119c5451"
+   ],
+   "cle": "t0061",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ق",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-c67f042d"
+   ],
+   "cle": "t0062",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ج",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-51c9a584"
+   ],
+   "cle": "t0063",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ت",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-6a9b00bf"
+   ],
+   "cle": "t0064",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ي",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-68a74b81"
+   ],
+   "cle": "t0065",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "لو",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-d25cf89f"
+   ],
+   "cle": "t0066",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "فا",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-45a83ae1"
+   ],
+   "cle": "t0067",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "لَة",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-2778f149"
+   ],
+   "cle": "t0068",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "سا",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-3efb8400"
+   ],
+   "cle": "t0069",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ح",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-56750292"
+   ],
+   "cle": "t0070",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ع",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-a0f49047"
+   ],
+   "cle": "t0071",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "زَ",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-a83185c0"
+   ],
+   "cle": "t0072",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "ص",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-1f694036"
+   ],
+   "cle": "t0073",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "شَة",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-0ba9eb9f"
+   ],
+   "cle": "t0074",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "حَة",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-9af03f43"
+   ],
+   "cle": "t0075",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "فَة",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-349b44fd"
+   ],
+   "cle": "t0076",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "كا",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-6cf0ce10"
+   ],
+   "cle": "t0077",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "جَة",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-fa7a8ba7"
+   ],
+   "cle": "t0078",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "طَـ",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-a55da129"
+   ],
+   "cle": "t0079",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "مي",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-b7b00c32"
+   ],
+   "cle": "t0080",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "سَة",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-933fb200"
+   ],
+   "cle": "t0081",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "طَة",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-0f4744b3"
+   ],
+   "cle": "t0082",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "وَرْ",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-7c1a1451"
+   ],
+   "cle": "t0083",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "دَة",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-ae7dfe4b"
+   ],
+   "cle": "t0084",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "زَة",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-4044c86f"
+   ],
+   "cle": "t0085",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "عَة",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-a4068848"
+   ],
+   "cle": "t0086",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "مَر",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-ae392b88"
+   ],
+   "cle": "t0087",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "قَة",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-1cd03de9"
+   ],
+   "cle": "t0088",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "بَة",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-0877f9ff"
+   ],
+   "cle": "t0089",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "طا",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-ff3c83ba"
+   ],
+   "cle": "t0090",
+   "prio": 2,
+   "son": true
+  },
+  {
+   "texte": "تا",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-b1e00064"
+   ],
+   "cle": "t0091",
+   "prio": 2,
+   "son": true
+  }
+ ]
+}
