@@ -10,6 +10,7 @@ import { GAME_WORDS_DR } from './game-words-dr.js';
 import { normWord } from './word-key.js';
 
 // [identifiant, français, ancien latin, ancien arabe]. Le nouveau mot vient de la liste des jeux : une seule source.
+// Une phrase, absente des jeux, écrit aussi son nouveau latin et son nouvel arabe.
 const ANCIENS = [
   ['w-lieux-tunnel', 'Tunnel', 'Tunnel', 'التونيل'],
   ['c-actions-sauter', 'Sauter', 'N9fez', 'نقفز'],
@@ -94,7 +95,7 @@ const ANCIENS = [
   ['c-pack-bulles', 'Bulles de savon', 'Bwawaq', 'فقاعات الصابون'],
   ['c-pack-supermarche', 'Supermarché', 'Marjane / Souq', 'سوبرمارشي'],
 ];
-export const MOTS_CORRIGES = ANCIENS.map(([id, fr, dr, ar]) => { const [neufAr, neufDr] = GAME_WORDS_DR[normWord(fr)]; return { id, fr, de: [dr, ar], vers: [neufDr, neufAr] }; });
+export const MOTS_CORRIGES = ANCIENS.map(([id, fr, dr, ar, latin, arabe]) => { const [neufAr, neufDr] = arabe ? [arabe, latin] : GAME_WORDS_DR[normWord(fr)]; return { id, fr, de: [dr, ar], vers: [neufDr, neufAr] }; });
 
 export function corrigerMots(cards) {
   const corriges = [];
