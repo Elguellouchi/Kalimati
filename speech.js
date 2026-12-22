@@ -331,6 +331,8 @@ export async function sayCard(card, lang) {
   const recording = recordingFor(card, lang);
   if (recording) return playBlob(recording, { cardId: card.id });
   // v10.22 (Lot 2) : la voix du téléphone dit la forme vocale (Tashkeel arabe), pas le mot affiché.
+  // Lot AE : en arabe, une carte ou une étape sans mot dans le lexique est cherchée dans les textes arabes (avant : dite en français).
+  if (isExtraLang(lang) && wantsArabic(lang) && !hasWord(card, lang)) { const ar = arabicText(card.fr, lang); return speak(ar === card.fr && card.ar ? card.ar : ar); }
   if (isExtraLang(lang)) return speak(cardSpeechText(card, lang), { lang: hasWord(card, lang) ? lang : 'fr' });
   const url = defaultVoiceUrl(card, lang);
   if (url && await playUrl(url, card.id)) return undefined;

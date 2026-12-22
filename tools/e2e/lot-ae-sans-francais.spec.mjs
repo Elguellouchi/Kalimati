@@ -108,3 +108,23 @@ test('« Trouve l’intrus » : au moins trois images, même au premier niveau',
   await openGame(page, 'B.10');
   await expect.poll(() => page.locator('#essai-jeu .choices .choice').count()).toBeGreaterThanOrEqual(3);
 });
+
+for (const lang of ['dr', 'ar']) {
+  test(`${lang} : une étape de la journée n’est jamais dite en français`, async ({ page }) => {
+    await page.addInitScript(() => {
+      window.dits = [];
+      const fake = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speak(u) { window.dits.push(u.text); setTimeout(() => u.onend && u.onend(), 0); } };
+      Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+      window.Audio = class { play() { return Promise.reject(new Error('muet')); } pause() {} };
+    });
+    await open(page, lang);
+    await page.evaluate(async () => {
+      const { sayCard } = await import('/speech.js');
+      const { getActiveLang } = await import('/modules/section-i18n.js');
+      await sayCard({ id: 'step-x', fr: 'Faire le lit', dr: 'Nrettab', ar: 'نرتب النموسية', audios: {} }, getActiveLang());
+    });
+    const said = (await page.evaluate(() => window.dits)).filter((x) => x.trim());
+    expect(said.length).toBeGreaterThan(0);
+    expect(said.join(' ')).not.toMatch(/[A-Za-z]{2}/);
+  });
+}

@@ -22,6 +22,7 @@ import { getTimerShowNumbers, timerVisualState } from './timer.js';
 import { SEQUENCES } from './content.js';
 import { tx, routineLabel, getActiveLang } from './section-i18n.js';
 import { formatDarijaText, isDarijaArabicScript, isExtraLang } from './languages.js';
+import { arabicText as enArabe } from './ecran-arabe.js';
 import { COPING_CHOICES } from './coping-choices.js';
 import { growGardenOncePerDay } from './rewards-kids.js';
 
@@ -167,11 +168,13 @@ const stepCard = (step) => {
 };
 const sayStep = (step, lang) => (step ? sayCard(stepCard(step), lang) : Promise.resolve());
 const stepVisual = (step, button = true) => renderVisual({ vkey: `step:${step.id}`, emoji: step.emoji, label: step.fr }, { button });
+// Lot AE : en arabe classique, l'étape est écrite en arabe classique (avant : en darija) ; une étape du parent garde son texte.
+const arabicStep = (step) => { const t = enArabe(step.fr, 'ar'); return t !== step.fr ? t : (step.ar || step.fr); };
 const stepLabel = (step, lang) => (lang === 'dr'
   ? h('span', { class: 'sched-label' }, formatDarijaText(step) || step.fr,
     isDarijaArabicScript() ? null : (step.ar ? h('small', { class: 'ar', dir: 'rtl' }, step.ar) : null))
-  : lang === 'ar' && step.ar
-    ? h('span', { class: 'sched-label', dir: 'rtl' }, step.ar)
+  : lang === 'ar'
+    ? h('span', { class: 'sched-label', dir: 'rtl' }, arabicStep(step))
     : h('span', { class: 'sched-label' }, step.fr));
 
 // Étapes visibles aujourd'hui : routine du parent (sans les masquées) + l'imprévu du jour, inséré là où il a été annoncé.
@@ -267,7 +270,7 @@ export function scheduleView(ctx) {
     // v10.6 (G-01) : petit encouragement doux à la moitié de la routine.
     const half = Math.max(1, Math.ceil(active.length / 2));
     if (active.length >= 4 && done.size === half) {
-      speak(arabicText() ? 'برافو، نص الطريق!' : 'Bravo, tu es à la moitié !', { lang: voiceLang() });
+      speak(ctx.lang() === 'ar' ? 'أحسنت، أنت في منتصف الطريق!' : arabicText() ? 'برافو، نص الطريق!' : 'Bravo, tu es à la moitié !', { lang: voiceLang() });
     }
     if (!active.some((s) => !done.has(s.id))) await finishRoutine(routine, active, done);
     rerender();
@@ -340,17 +343,17 @@ export function scheduleView(ctx) {
         t.element,
         btn(L('waitedCalm'), async () => {
           playClap();
-          speak(arabicText() ? 'برافو، تسنيتي مزيان' : `Bravo ${firstName()}, tu as très bien attendu !`, { lang: voiceLang() });
+          speak(ctx.lang() === 'ar' ? 'أحسنت، انتظرت جيدا' : arabicText() ? 'برافو، تسنيتي مزيان' : `Bravo ${firstName()}, tu as très bien attendu !`, { lang: voiceLang() });
           await recordTrial('A.5', nextAutonomy === 'seule' ? 'plus' : 'prompt', { item: `attente-${waitMin}min`, meta: { source: 'waiting-board' } });
           stage.append(praise(L('waitedCalm')));
         }, 'primary wide'));
     };
     const openCoping = ([emoji, fr, dr, ar, kind]) => {
-      speak(arabicText() ? ar : fr, { lang: voiceLang() });
+      speak(ctx.lang() === 'ar' ? enArabe(fr, 'ar') : arabicText() ? ar : fr, { lang: voiceLang() });
       if (kind === 'breath') {
         activityBox.replaceChildren(h('div', { class: 'card-box breath-box' },
           h('div', { class: 'breath-circle' }, '🫁'),
-          h('p', { class: 'ask' }, arabicText() ? 'طلع النفس… هبط النفس…' : L('breathText'))));
+          h('p', { class: 'ask' }, ctx.lang() === 'dr' ? 'طلع النفس… هبط النفس…' : L('breathText'))));
       } else if (kind === 'count') {
         const nums = h('div', { class: 'order-slots' }, Array.from({ length: 10 }, (_, i) => {
           const b = h('button', { type: 'button', class: 'order-slot', onclick: () => { b.classList.add('on'); speak(String(i + 1), { lang: voiceLang() }); } }, String(i + 1));
@@ -462,7 +465,7 @@ export function scheduleView(ctx) {
     if (!step.sub || !step.sub.length) return;
     let close = () => {};
     const board = sequenceBoard(step.sub, { onComplete: () => { close(); check(step); } });
-    const label = ctx.lang() === 'dr' ? (formatDarijaText(step) || step.fr) : ctx.lang() === 'ar' && step.ar ? step.ar : step.fr;
+    const label = ctx.lang() === 'dr' ? (formatDarijaText(step) || step.fr) : ctx.lang() === 'ar' ? arabicStep(step) : step.fr;
     close = openDialog(`${step.emoji} ${label}`, h('p', { class: 'note' }, L('touchSub')), board.element);
   }
 
@@ -532,7 +535,7 @@ export function scheduleView(ctx) {
       }
       close();
       rerender();
-      speak(ctx.lang() === 'dr' && ar ? `اليوم غانديرو: ${ar}` : `Aujourd’hui, on remplace par : ${fr}`, { lang: voiceLang() });
+      speak(ctx.lang() === 'ar' ? `اليوم سنفعل: ${enArabe(fr, 'ar')}` : ctx.lang() === 'dr' && ar ? `اليوم غانديرو: ${ar}` : `Aujourd’hui, on remplace par : ${fr}`, { lang: voiceLang() });
     };
 
     const scopeBar = onPermanent ? null : h('div', { class: 'seg' },
@@ -584,7 +587,7 @@ export function scheduleView(ctx) {
       state = { ...state, surprise };
       close();
       rerender();
-      speak(arabicText() ? `تبديل! دابا ${ar}` : `Changement ! Maintenant : ${fr}`, { lang: voiceLang() });
+      speak(ctx.lang() === 'ar' ? `تغيير! الآن: ${enArabe(fr, 'ar')}` : arabicText() ? `تبديل! دابا ${ar}` : `Changement ! Maintenant : ${fr}`, { lang: voiceLang() });
     };
     const clear = async () => { await db.deleteScheduleConfig(SURPRISE_ID); state = { ...state, surprise: null }; close(); rerender(); };
     close = openDialog('🔀 Un changement aujourd’hui',
