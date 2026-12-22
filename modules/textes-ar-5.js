@@ -1,4 +1,4 @@
-// textes-ar-5.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 5 sur 9).
+// textes-ar-5.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 5 sur 10).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -49,7 +49,7 @@ export const TEXTES = [
   ["Mettre une photo","وضع صورة"],
   ["Cette photo ne peut pas être lue. Essayez-en une autre.","لا يمكن قراءة هذه الصورة. جربوا صورة أخرى."],
   ["Aucun pictogramme trouvé.","لم يتم العثور على أي رمز."],
-  ["Mot à chercher","الكلمة المراد البحث عنها"],
+  ["Mot à chercher","الكلمة التي نبحث عنها"],
   ["📷 Photo{0}","📷 صورة{0}"],
   ["📸 Prendre une photo maintenant","📸 التقاط صورة الآن"],
   ["🤳 Photo du visage (caméra avant)","🤳 صورة الوجه (الكاميرا الأمامية)"],
@@ -378,7 +378,7 @@ export const TEXTES = [
   ["Saisissez le mot de passe choisi au moment de la sauvegarde.","اكتبوا كلمة السر التي اخترتموها عند إنشاء النسخة الاحتياطية."],
   ["🔒 Chiffrer","🔒 قفل"],
   ["🔓 Déverrouiller","🔓 فتح"],
-  ["Annuler","إلغاء"],
+  ["Annuler","تراجع"],
   ["Choisir la langue","اختيار اللغة"],
   ["Écouter l'aide pour choisir la langue","الاستماع إلى المساعدة لاختيار اللغة"],
   ["Touchez votre langue. Le petit haut-parleur dit le nom de chaque langue.","اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة."],
@@ -436,7 +436,7 @@ export const TEXTES = [
   ["Dernières fiches","آخر الأوراق"],
   ["Exporter la fiche pseudonymisée","تصدير الورقة بدون اسم الطفل"],
   ["Psychologue / thérapeute","الأخصائي النفسي / الأخصائي"],
-  ["École / AVS","المدرسة / المرافق المدرسي"],
+  ["École / AVS","المدرسة / المرافق"],
   ["Auxiliaire de vie (AVS)","المرافق المدرسي"],
   ["Chargement du cabinet","جارٍ تحميل المكتب"],
   ["🔒 L'espace thérapeute est réservé aux adultes.","🔒 فضاء الأخصائي مخصص للكبار."],
@@ -447,7 +447,7 @@ export const TEXTES = [
   ["Aucun dossier pour l'instant","لا يوجد أي ملف حاليا"],
   ["Créez un dossier pseudonymisé pour suivre les objectifs et les séances. Aucun nom complet n'est demandé.","أنشئوا ملفا بدون اسم الطفل لمتابعة الأهداف والحصص. لا نطلب أي اسم كامل."],
   ["+ Créer un dossier KALI-…","+ إنشاء ملف كالي-…"],
-  ["Importer une fiche Kalimati","استيراد ورقة كلماتي"],
+  ["Importer une fiche Kalimati","استيراد ورقة كاليماتي"],
   ["Les dossiers restent dans ce téléphone. Rien ne part sans votre accord explicite.","الملفات تبقى في هذا الهاتف. لا يُرسل أي شيء بدون موافقتكم الواضحة."],
   ["Vous êtes orthophoniste ? Le mode équipe s'active dans Réseau, jamais par défaut.","هل أنتم أخصائي النطق؟ وضع الفريق يتم تشغيله من الشبكة، ولا يعمل أبدا من تلقاء نفسه."],
   ["Tous","الكل"],
@@ -564,7 +564,7 @@ export const TEXTES = [
   ["🧭 Aides","🧭 المساعدات"],
   ["Météo","المؤشر العام"],
   ["{0}% · {1} essais","{0}% · {1} محاولة"],
-  ["🤝 Accompagnement AVS","🤝 مرافقة المرافق المدرسي"],
+  ["🤝 Accompagnement AVS","🤝 المرافقة المدرسية"],
   ["Le travail de l'équipe, enfant par enfant.","عمل الفريق، طفلا بطفل."],
   ["« École / AVS » regroupe les essais notés quand l'accompagnant était présent. « Routines seule » compare les étapes réussies seule aux étapes avec rappel.","« المدرسة / المرافق المدرسي » يجمع المحاولات المسجلة بحضور المرافق. « روتينات بمفرده » يقارن بين الخطوات التي نجح فيها الطفل بمفرده والخطوات التي احتاج فيها إلى تذكير."],
   ["Aucun dossier dans le cabinet pour le moment.","لا يوجد أي ملف في المكتب حاليا."],

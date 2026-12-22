@@ -1,4 +1,4 @@
-// textes-ar-6.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 6 sur 9).
+// textes-ar-6.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 6 sur 10).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -132,7 +132,7 @@ export const TEXTES = [
   ["Rien n'est bloqué : les onglets restent utilisables.","لا شيء متوقف: يمكنكم استعمال الأقسام الأخرى."],
   ["Exporter les essais en CSV","تصدير المحاولات في جدول"],
   ["7 derniers jours · {0} – {1}","آخر 7 أيام · {0} – {1}"],
-  ["Résumé 60 s","ملخص في 60 ثانية"],
+  ["Résumé 60 s","ملخص 60 ثانية"],
   ["Vue d'ensemble","نظرة عامة"],
   ["Mots dits","الكلمات المنطوقة"],
   ["Lexique","قائمة الكلمات"],
@@ -463,7 +463,7 @@ export const TEXTES = [
   ["🤝 Profil pragmatique","🤝 التواصل في المواقف"],
   ["🔤 Matrice des sons","🔤 جدول الأصوات"],
   ["🎧 Dernières voix enregistrées","🎧 آخر الأصوات المسجلة"],
-  ["Exporter en CSV","تصدير كملف جدول"],
+  ["Exporter en CSV","تصدير CSV"],
   ["Générer Bilan Orthophonique (PDF / Impression)","إنشاء حصيلة النطق (PDF / طباعة)"],
   ["Le CSV et le bilan sont créés dans le téléphone. Ils contiennent des données de santé : partagez-les seulement avec les soignants.","ينشأ ملف الجدول والحصيلة داخل الهاتف. يحتويان على معلومات خاصة وحساسة عن الطفل: شاركوهما فقط مع الأخصائيين الذين يتابعونه."],
   ["Voir le parcours des étapes","عرض مسار الخطوات"],

@@ -1,4 +1,4 @@
-// textes-ar-1.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 1 sur 9).
+// textes-ar-1.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 1 sur 10).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -35,7 +35,7 @@ export const TEXTES = [
   ["Aucun essai à corriger aujourd'hui.","لا توجد محاولة لتصحيحها اليوم."],
   ["Dernier essai corrigé : {0}.","تم تصحيح آخر محاولة: {0}."],
   ["Corriger le dernier essai","تصحيح آخر محاولة"],
-  ["Seul","بمفرده"],
+  ["Seul","منفرداً"],
   ["Avec aide","بمساعدة"],
   ["Non réussi","لم ينجح بعد"],
   ["Préciser le type d'aide du dernier essai","تحديد نوع المساعدة في آخر محاولة"],
@@ -459,7 +459,7 @@ export const TEXTES = [
   ["Gommettes","ملصقات صغيرة"],
   ["Jeu libre","لعب حر"],
   ["Travail à table","عمل على الطاولة"],
-  ["Repas","وجبة"],
+  ["Repas","الوجبة"],
   ["Dodo","النوم"],
   ["même catégorie","نفس النوع"],
   ["même couleur","نفس اللون"],

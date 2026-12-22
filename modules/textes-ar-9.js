@@ -1,4 +1,4 @@
-// textes-ar-9.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 9 sur 9).
+// textes-ar-9.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 9 sur 10).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -676,4 +676,34 @@ export const TEXTES = [
   ["⏹️ Arrêter","⏹️ إيقاف"],
   ["Choisir :","اختر:"],
   ["MONTRE","أظهروا"],
+  ["Ce que montrent les 8 dernières semaines, en un coup d'œil.","ما تظهره الأسابيع الثمانية الأخيرة بنظرة واحدة."],
+  ["Régularité","الانتظام"],
+  ["jours avec activité sur 7","أيام مع نشاط من 7"],
+  ["Réussite seul","النجاح منفرداً"],
+  ["essais réussis seul","محاولات نجح فيها منفرداً"],
+  ["Moments difficiles notés","لحظات صعبة مسجلة"],
+  ["par semaine","في الأسبوع"],
+  ["Pas encore de données","لا توجد بيانات بعد"],
+  ["8 dernières semaines","الأسابيع الثمانية الأخيرة"],
+  ["Traits verticaux : changements notés au carnet","خطوط عمودية: تغييرات مسجلة في الدفتر"],
+  ["Chaque barre = une semaine. Vide = jour sans donnée.","كل عمود = أسبوع. فارغ = يوم بلا بيانات."],
+  ["Objectifs de la période","أهداف الفترة"],
+  ["Derniers objectifs atteints","آخر الأهداف المحققة"],
+  ["À regarder ensemble","لننظر فيها معاً"],
+  ["Type d'aide","نوع المساعدة"],
+  ["Carnet des 28 derniers jours","دفتر الأيام الـ28 الأخيرة"],
+  ["Peu d'avancée ces 2 semaines : à regarder ensemble.","تقدّم قليل في هذين الأسبوعين: لننظر فيها معاً."],
+  ["atteint le {0}","تحقق في {0}"],
+  ["Aide verbale","مساعدة لفظية"],
+  ["Aide gestuelle","مساعدة بالإيماء"],
+  ["Aide partielle","مساعدة جزئية"],
+  ["Aide physique","مساعدة جسدية"],
+  ["Aide de l'appli","مساعدة التطبيق"],
+  ["L'aide verbale","المساعدة اللفظية"],
+  ["L'aide gestuelle","المساعدة بالإيماء"],
+  ["L'aide partielle","المساعدة الجزئية"],
+  ["L'aide physique","المساعدة الجسدية"],
+  ["Passer de l'aide physique à l'aide verbale est un progrès, même sans réussite seul.","الانتقال من المساعدة الجسدية إلى اللفظية تقدّم، حتى دون نجاح منفرد."],
+  ["Aucun objectif atteint pour l'instant.","لا هدف محقق حتى الآن."],
+  ["Rien à signaler ces 2 semaines.","لا شيء يستدعي الانتباه في هذين الأسبوعين."],
 ];

@@ -113,7 +113,8 @@ Tout à l'heure|Chwiya|شوية
 Encore un peu|Chwiya zid|شوية زيد
 `,
   personnes: `
-Frère|Khoya|خوياSœur|Khti|ختي
+Frère|Khoya|خويا
+Sœur|Khti|ختي
 Tante|3amti|عمتي
 Oncle|3ammi|عمي
 Cousin|Weld 3ammi|ولد عمي

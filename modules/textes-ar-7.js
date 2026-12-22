@@ -1,4 +1,4 @@
-// textes-ar-7.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 7 sur 9).
+// textes-ar-7.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 7 sur 10).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -206,7 +206,7 @@ export const TEXTES = [
   ["Ce navigateur ne permet pas d'enregistrer la voix.","هذا المتصفح لا يسمح بتسجيل الصوت."],
   ["Nouvelle carte","بطاقة جديدة"],
   ["Modifier la carte","تعديل البطاقة"],
-  ["Voix {0} : gardée dans ce téléphone seulement (pas dans la sauvegarde). Sans elle, la carte reste muette en amazigh.","صوت {0}: محفوظ في هذا الهاتف فقط (وليس في النسخة الاحتياطية). بدونه تبقى البطاقة صامتة بالأمازيغية."],
+  ["Voix {0} : gardée dans ce téléphone seulement (pas dans la sauvegarde). Sans elle, la carte reste muette en amazigh.","صوت {0}: محفوظ في هذا الهاتف فقط (ليس في النسخة الاحتياطية). بدونه تبقى البطاقة صامتة بالأمازيغية."],
   ["{0} Aperçu et image 📷 Prendre une photo 🤳 Visage 🖼️ Galerie 🔍 Pictogramme (ARASAAC) Retirer l'image Chercher Seul le mot est envoyé à ARASAAC. {1} Mots et lecture Mot en français Petit texte sous le mot (ex. « Ma sœur ») Mot en darija (lettres latines) Mot en darija (lettres arabes, pour la voix arabe) Emoji (si pas d'image) Place et couleur Catégorie {7} Couleur (rôle dans la phrase) {8} Ligne Colonne Masquer (la place reste vide) Vidéo courte (3 à 5 s, pour un verbe ou un geste) 🎬 Filmer 📁 Importer Retirer Votre voix {12} {13} {14} {15} Annuler Enregistrer","{0} معاينة وصورة 📷 التقاط صورة 🤳 الوجه 🖼️ معرض الصور 🔍 رمز (ARASAAC) إزالة الصورة بحث تُرسل الكلمة فقط إلى ARASAAC. {1} الكلمات والقراءة الكلمة بالفرنسية نص صغير تحت الكلمة (مثال: « أختي ») الكلمة بالدارجة (بالحروف اللاتينية) الكلمة بالدارجة (بالحروف العربية، للصوت العربي) رمز تعبيري (إذا لم توجد صورة) المكان واللون الفئة {7} اللون (الدور في الجملة) {8} السطر العمود إخفاء (يبقى المكان فارغا) فيديو قصير (من 3 إلى 5 ث، لفعل أو حركة) 🎬 تصوير 📁 استيراد إزالة صوتكم {12} {13} {14} {15} إلغاء حفظ"],
   ["✅ vidéo enregistrée","✅ تم حفظ الفيديو"],
   ["Nouveau mot","كلمة جديدة"],

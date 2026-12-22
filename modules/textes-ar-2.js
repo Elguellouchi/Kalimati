@@ -1,4 +1,4 @@
-// textes-ar-2.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 2 sur 9).
+// textes-ar-2.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 2 sur 10).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -46,7 +46,7 @@ export const TEXTES = [
   ["Saisie rapide en 4 étapes selon le protocole ABA d'évaluation fonctionnelle (Antécédent · Comportement · Conséquence · Fonction SEAT).","تسجيل سريع في 4 خطوات لفهم سبب السلوك (ما قبله · السلوك · ما بعده · السبب)."],
   ["1. Contexte & Facteurs déclenchants (Setting Events)","1. الظروف والعوامل المؤثرة"],
   ["Lieu","المكان"],
-  ["Intervenant","المرافق"],
+  ["Intervenant","المتدخل"],
   ["2. A — Antécédent (juste avant)","2. قبل — ما حدث قبل السلوك مباشرة"],
   ["3. B — Comportement observable, Intensité & Durée","3. السلوك — ما رأيتموه، الشدة والمدة"],
   ["Intensité (1 = léger à 4 = danger)","الشدة (1 = خفيف إلى 4 = خطر)"],
@@ -510,7 +510,7 @@ export const TEXTES = [
   ["A demandé de l'aide ✅","طلب المساعدة ✅"],
   ["Tu veux {0} ?","هل تريد {0}؟"],
   ["🙅 Non merci","🙅 لا شكرا"],
-  ["Non merci","لا شكرا"],
+  ["Non merci","لا شكراً"],
   ["⏳ Attends","⏳ انتظر"],
   ["Refus poli ou « Attends » ✅","رفض بأدب أو قال «انتظر» ✅"],
   ["C'est {0}","هذا {0}"],

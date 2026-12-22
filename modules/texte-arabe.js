@@ -1,5 +1,5 @@
 // texte-arabe.js — Lot AE (v10.99) : met en arabe tout texte resté en français quand l'enfant est en darija ou en arabe.
-// Dépendances : word-lang.js (lexique darija), textes-ar-1..9.js (chargés seulement en darija / arabe).
+// Dépendances : word-lang.js (lexique darija), textes-ar-1..10.js (chargés seulement en darija / arabe).
 // API exportée : loadArabicTexts, arabicTextsReady, toArabic, hasFrench, arabicMissing.
 // État partagé : tables chargées une fois, cache des textes déjà traduits.
 // Journal erreurs : aucun (un texte inconnu reste tel quel et entre dans arabicMissing).
@@ -8,7 +8,7 @@
 // (lexique, choix d'Aziz), sinon l'arabe classique. Ce fichier ne fait que chercher, il n'invente rien.
 import { darijaOf } from './word-lang.js';
 
-const PARTS = 9;
+const PARTS = 10;
 const LATIN = /[A-Za-z\u00C0-\u024F]/;
 const FRENCH_WORD = /[A-Za-z\u00C0-\u024F]{2,}/;
 const ARABIC = /[\u0600-\u06FF]/;
@@ -202,6 +202,8 @@ function localize(text, lang, depth = 0) {
   }
   const split = bySplit(core, lang, depth);
   if (split !== null) return dress(split);
+  const full = source === core ? null : bySplit(source, lang, depth);
+  if (full !== null) return full;
   if (ARABIC.test(source)) return mixed(source, lang);
   const count = /^(.*[\p{L}»)]) (\(?\d[\d.,/ %]*\)?)$/u.exec(source); // « Atteints 0 »
   if (count) { const head = localize(count[1], lang, depth + 1); if (!hasFrench(head)) return `${head} ${count[2]}`; }

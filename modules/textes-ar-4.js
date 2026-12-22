@@ -1,4 +1,4 @@
-// textes-ar-4.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 4 sur 9).
+// textes-ar-4.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 4 sur 10).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -49,14 +49,14 @@ export const TEXTES = [
   ["Moduler sa voix (douce / forte, lente / rapide)","تغيير الصوت (منخفض / مرتفع، بطيء / سريع)"],
   ["Demande complète (« Je veux … s'il te plaît »)","طلب كامل (« أريد … من فضلك »)"],
   ["Demander de l'aide devant un obstacle","طلب المساعدة أمام صعوبة"],
-  ["Refuser poliment ou dire « Attends »","الرفض بأدب أو قول « انتظر »"],
+  ["Refuser poliment ou dire « Attends »","الرفض بلطف أو قول « تسنى »"],
   ["Poser une question (« C'est quoi ? », « Où est… ? »)","طرح سؤال (« ما هذا؟ »، « أين…؟ »)"],
   ["Dénommer un objet avec sa couleur ou sa taille","تسمية شيء مع لونه أو حجمه"],
   ["Dénommer les parties d'un objet ou d'un animal","تسمية أجزاء شيء أو حيوان"],
   ["Dénommer la catégorie d'un groupe d'images","تسمية الفئة التي تجمع عدة صور"],
   ["Décrire une image d'action (qui + fait + quoi)","وصف صورة فيها فعل (من + يفعل + ماذا)"],
-  ["Répondre à « Où ? » et « Qui ? »","الإجابة عن « أين؟ » و« من؟ »"],
-  ["Répondre à « Quand ? » et « Pourquoi ? »","الإجابة عن « متى؟ » و« لماذا؟ »"],
+  ["Répondre à « Où ? » et « Qui ? »","الإجابة عن « فين؟ » و« شكون؟ »"],
+  ["Répondre à « Quand ? » et « Pourquoi ? »","الإجابة عن « فوقاش؟ » و« علاش؟ »"],
   ["Citer 3 éléments d'une catégorie","ذكر 3 أشياء من نفس الفئة"],
   ["Trouver les contraires (chaud / froid…)","إيجاد الأضداد (ساخن / بارد…)"],
   ["Jeu symbolique à plusieurs étapes","اللعب التخيلي بعدة خطوات"],
@@ -69,7 +69,7 @@ export const TEXTES = [
   ["Généraliser : photo ↔ dessin","التعميم: صورة حقيقية ↔ رسم"],
   ["8 compétences réussies à la maison","8 مهارات ناجحة في البيت"],
   ["Associer capitales et minuscules","مطابقة الحروف الكبيرة مع الحروف الصغيرة"],
-  ["Lire des syllabes AR, AL, MAR, SOL…","قراءة مقاطع: أر، أل، مار، صول…"],
+  ["Lire des syllabes AR, AL, MAR, SOL…","قراءة مقاطع مثل با، مار، بيت…"],
   ["Lire un mot et trouver son image","قراءة كلمة وإيجاد صورتها"],
   ["Lire une courte phrase illustrée","قراءة جملة قصيرة مع صورة"],
   ["Dénombrer de 6 à 20 objets","عد من 6 إلى 20 شيئا"],
@@ -119,7 +119,7 @@ export const TEXTES = [
   ["Ligne de base","نقطة البداية"],
   ["Intervention","فترة العمل"],
   ["Suivi","المتابعة"],
-  ["Autre","نشاط آخر"],
+  ["Autre","آخر"],
   ["Cet outil sert seulement à compter. Il ne remplace pas l'avis d'un professionnel.","هذه الأداة للعد فقط. وهي لا تعوض رأي المختص."],
   ["{0} · {1} · {2} · {3} min prévues","{0} · {1} · {2} · {3} دقيقة مقررة"],
   ["Séance terminée : {0} message(s) enfant, {1} message(s) modèle, {2} mot(s) différent(s) enfant, durée réelle {3} s.","انتهت الحصة: رسائل الطفل {0}، رسائل البالغ كنموذج {1}، كلمات الطفل المختلفة {2}، المدة الفعلية {3} ثانية."],

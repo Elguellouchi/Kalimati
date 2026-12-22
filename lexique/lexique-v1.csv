@@ -304,7 +304,7 @@ w-base-debout;noyau;2;base;social;🙋;Debout;W9ef;وقف;;;;;;38:2;26:1;19:4;16
 w-base-assis;frange;3;base;social;🙋;Assis;Gles;گلس;;;;;;39:1;26:2;20:1;16:2;;;;;
 w-base-tout-a-l-heure;frange;4;base;social;🙋;Tout à l'heure;Chwiya;شوية;;;;;;39:2;26:3;20:2;16:3;;;;;
 w-base-encore-un-peu;noyau;1;base;social;🙋;Encore un peu;Chwiya zid;شوية زيد;;;;;;40:1;27:1;20:3;16:4;;;;;
-w-personnes-frere;noyau;1;personnes;person;👨‍👩‍👧;Frère;Khoya;خوياSœur;;;;;;8:2;6:1;4:4;4:1;;;;;
+w-personnes-frere;noyau;1;personnes;person;👨‍👩‍👧;Frère;Khoya;خويا;;;;;;8:2;6:1;4:4;4:1;;;;;
 w-personnes-tante;noyau;2;personnes;person;👨‍👩‍👧;Tante;3amti;عمتي;;;;;;9:1;6:2;5:1;4:2;;;;;
 w-personnes-oncle;frange;3;personnes;person;👨‍👩‍👧;Oncle;3ammi;عمي;;;;;;9:2;6:3;5:2;4:3;;;;;
 w-personnes-cousin;frange;4;personnes;person;👨‍👩‍👧;Cousin;Weld 3ammi;ولد عمي;;;;;;10:1;7:1;5:3;4:4;;;;;

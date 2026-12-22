@@ -1,4 +1,4 @@
-// textes-ar-3.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 3 sur 9).
+// textes-ar-3.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 3 sur 10).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -640,7 +640,7 @@ export const TEXTES = [
   ["8/10 pour chacun des 10 mots","8/10 لكل كلمة من الكلمات العشر"],
   ["Imiter une phrase de 2-3 mots","تقليد جملة من 2-3 كلمات"],
   ["4/5 pour 5 phrases","4/5 في 5 جمل"],
-  ["Clarté de /t/, /d/, /k/","وضوح نطق /ت/، /د/، /ك/"],
+  ["Clarté de /t/, /d/, /k/","وضوح أصوات ت، د، ك"],
   ["Relu par l'orthophoniste","يراجعه أخصائي النطق"],
   ["PECS phase 1 : échanger une image","PECS المرحلة 1: تبادل صورة"],
   ["8/10, 5 images, 3 séances","8/10، 5 صور، 3 حصص"],
