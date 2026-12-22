@@ -1,0 +1,2372 @@
+{
+ "note": "Liste complémentaire : routines, histoires, ateliers, tests (Kalimati 11.02).",
+ "textes": [
+  {
+   "cle": "r0001",
+   "texte": "نمضمض فمي",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-ad8f41aa"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0002",
+   "texte": "نستنشق الما",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-3faf0828"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0003",
+   "texte": "نغسل يديا حتى للمرفق",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-bab1e754"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0004",
+   "texte": "نغسل رجليا",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-ddced84f"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0005",
+   "texte": "نصلي على الزربية",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-bc1b43ae"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0006",
+   "texte": "نجبد الغطا",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-15876817"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0007",
+   "texte": "نحط المخدة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-891b0ded"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0008",
+   "texte": "نقاد الفراش بيديا",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-53a248b7"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0009",
+   "texte": "نفطر",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-8d20fadb"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0010",
+   "texte": "ندير الواجبات",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-1ed51878"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0011",
+   "texte": "نلعب ونرتب بيتي",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-06adec71"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0012",
+   "texte": "نتعشى",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-09d34c88"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0013",
+   "texte": "نغسل سناني ونمشي لبيت الما",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-cfc4c00f"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0014",
+   "texte": "نقرا قصة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-001830b0"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0015",
+   "texte": "نوجد المحفظة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-fec50568"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0016",
+   "texte": "نمشي للمدرسة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-0610320d"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0017",
+   "texte": "نرجع للدار",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-c6029e3a"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0018",
+   "texte": "ناكل شي حاجة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-ca973501"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0019",
+   "texte": "نفطر مع العائلة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-bd9a6ce9"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0020",
+   "texte": "نرتب بيتي",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-c30912bd"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0021",
+   "texte": "نتسارا حدا البحر",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-a79f220c"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0022",
+   "texte": "نلعب مع ختي",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-8a5ecd05"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0023",
+   "texte": "نتغدى",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-d14d9e06"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0024",
+   "texte": "نجلس بشوية من بعد الدوش",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-de7bb90f"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0025",
+   "texte": "نرتاح",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-c9ef192a"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0026",
+   "texte": "حنا ف المرحلة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-4fb1c968"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0027",
+   "texte": "سالينا",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-ad5641b5"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0028",
+   "texte": "كلشي سالا",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-f03127d1"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0029",
+   "texte": "برافو، نهارك سالا",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-34b36c6b"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0030",
+   "texte": "نخرجو فالطوموبيل",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-1c4c59d4"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0031",
+   "texte": "نزورو العائلة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-a8dfd10f"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0032",
+   "texte": "نمشي للطبيب",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-aeee4b64"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0033",
+   "texte": "نتقداو",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-fcafc056"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0034",
+   "texte": "الحفلة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-353d873b"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0035",
+   "texte": "نعيطو فالتيليفون",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-3092dce4"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0036",
+   "texte": "نمشيو للجردة",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-d503561e"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0037",
+   "texte": "نلعب البوزل فالدار",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-ebfeed37"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0038",
+   "texte": "نرسم ونلون",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-fcef08e7"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0039",
+   "texte": "نصاوبو الحلوى",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-edf91969"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0040",
+   "texte": "نتقداو فمرجان",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-bd8a7ef7"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0041",
+   "texte": "نتفرج فالرسوم",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-b9979868"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0042",
+   "texte": "ننكز فالترامبولين",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-92890d76"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0043",
+   "texte": "نتساراو فالطوموبيل",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-52d2e0e1"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0044",
+   "texte": "نقرا كتاب فالصالون",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-ded92a6c"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0045",
+   "texte": "برافو، تسنيتي مزيان",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-522eadd1"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0046",
+   "texte": "طلع النفس…",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-49b23b51"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0047",
+   "texte": "هبط النفس…",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-3a20f80a"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0048",
+   "texte": "اليوم غادي نمشي للطبيب.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-57a24d63"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0049",
+   "texte": "نتسنى فالكرسي.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-1a3bd054"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0050",
+   "texte": "الطبيب كيسمع لقلبي.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-fe636584"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0051",
+   "texte": "نحل فمي.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-79b6f23e"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0052",
+   "texte": "الطبيب كيعاوني.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-0105b207"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0053",
+   "texte": "برافو عليا!",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-766893d7"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0054",
+   "texte": "غادي نقص شعري.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-fe954b8e"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0055",
+   "texte": "نجلس فالكرسي.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-69ea0d41"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0056",
+   "texte": "المقص كيدير صوت صغير.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-74a90ec2"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0057",
+   "texte": "نسد عينيا.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-8a8c2a0a"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0058",
+   "texte": "شعري زوين!",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-ab2a4c76"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0059",
+   "texte": "غادي نتقداو.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-da9aa4dd"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0060",
+   "texte": "نبقى حدا ماما.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-51aa455b"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0061",
+   "texte": "إلا كان الصداع، نلبس الكاسك.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-5bc481f6"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0062",
+   "texte": "نختار فاكية.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-232a3164"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0063",
+   "texte": "نتسناو ونرجعو للدار.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-a524ab1b"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0064",
+   "texte": "مرات كاين صداع كبير.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-bb00f5a3"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0065",
+   "texte": "نحط يديا على ودنيا.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-1f75f1af"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0066",
+   "texte": "نقول: عاوني.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-ebc89af7"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0067",
+   "texte": "الصداع سالا.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-add3f5ea"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0068",
+   "texte": "أنا لاباس.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-91cb7781"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0069",
+   "texte": "فالمدرسة، كنهضر بالتصاور.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-beea8273"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0070",
+   "texte": "إلا كان الصداع، كندير الكاسك.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-dbde5c04"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0071",
+   "texte": "البرنامج كيعاوني نعرف شنو جاي.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-c07eb1d7"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0072",
+   "texte": "صحابي كيتسناوني بشوية.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-c6b19704"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0073",
+   "texte": "مجموعين، حنا فرقة زوينة فالقسم!",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-c291fdcb"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0074",
+   "texte": "أنا وختي كنلعبو بجوج.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-a627e214"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0075",
+   "texte": "مرة ليك، مرة ليا.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-eb7ec31f"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0076",
+   "texte": "إلا بغيت شي حاجة، كنطلبها بالكارطة.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-b2d043f7"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0077",
+   "texte": "كنحتارمو بعضياتنا.",
+   "fr": "",
+   "types": [
+    "histoires"
+   ],
+   "ids": [
+    "dit-f01a7e16"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0078",
+   "texte": "اختاري أوتوكولان.",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-b6474231"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0079",
+   "texte": "غادي يمشي لجنينتك!",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-1d193c21"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0080",
+   "texte": "قريتي القصة كاملة.",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-981d3c9d"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0081",
+   "texte": "مازال خاصك نجوم",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-9ee9e071"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0082",
+   "texte": "برافو، أنا هادئة",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-db5c764c"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0083",
+   "texte": "أنا هادئة",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-62e0f647"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0084",
+   "texte": "ولدي",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-c84fb5a2"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0085",
+   "texte": "بنتي",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-3a9671d2"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0086",
+   "texte": "إحساس",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-edb9a132"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0087",
+   "texte": "نهاري",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-33d66edc"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0088",
+   "texte": "ختي",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-4a017ed7"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0089",
+   "texte": "النجوم",
+   "fr": "",
+   "types": [
+    "accueil"
+   ],
+   "ids": [
+    "dit-df1ebd2e"
+   ],
+   "prio": 1
+  },
+  {
+   "cle": "r0090",
+   "texte": "الأساسيات",
+   "fr": "",
+   "types": [
+    "parler"
+   ],
+   "ids": [
+    "dit-e984461e"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0091",
+   "texte": "الماكلة",
+   "fr": "",
+   "types": [
+    "parler"
+   ],
+   "ids": [
+    "dit-a7bde7bb"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0092",
+   "texte": "اللعب",
+   "fr": "",
+   "types": [
+    "parler"
+   ],
+   "ids": [
+    "dit-ab9eab84"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0093",
+   "texte": "الأفعال",
+   "fr": "",
+   "types": [
+    "parler"
+   ],
+   "ids": [
+    "dit-37db9497"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0094",
+   "texte": "الحاجات",
+   "fr": "",
+   "types": [
+    "parler"
+   ],
+   "ids": [
+    "dit-e372bf41"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0095",
+   "texte": "الإحساسات",
+   "fr": "",
+   "types": [
+    "parler"
+   ],
+   "ids": [
+    "dit-59f4d02b"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0096",
+   "texte": "التوصيف",
+   "fr": "",
+   "types": [
+    "parler"
+   ],
+   "ids": [
+    "dit-234e7f33"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0097",
+   "texte": "البلايص",
+   "fr": "",
+   "types": [
+    "parler"
+   ],
+   "ids": [
+    "dit-5a9a610f"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0098",
+   "texte": "نهارك سالا",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-dee2f065"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0099",
+   "texte": "تسنيتي مزيان",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-d478756e"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0100",
+   "texte": "القطارات",
+   "fr": "",
+   "types": [
+    "routines"
+   ],
+   "ids": [
+    "dit-c924ee7b"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0101",
+   "texte": "نقول بسم الله ونغسل يديا تلاتة مرات",
+   "fr": "",
+   "types": [
+    "hygiene"
+   ],
+   "ids": [
+    "dit-8eadf336"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0102",
+   "texte": "نمضمض فمي تلاتة مرات",
+   "fr": "",
+   "types": [
+    "hygiene"
+   ],
+   "ids": [
+    "dit-c5219e60"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0103",
+   "texte": "نستنشق الما تلاتة مرات",
+   "fr": "",
+   "types": [
+    "hygiene"
+   ],
+   "ids": [
+    "dit-12d5a7fb"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0104",
+   "texte": "نغسل وجهي تلاتة مرات",
+   "fr": "",
+   "types": [
+    "hygiene"
+   ],
+   "ids": [
+    "dit-bfba0792"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0105",
+   "texte": "سالينا العشرة كاملين!",
+   "fr": "",
+   "types": [
+    "hygiene"
+   ],
+   "ids": [
+    "dit-57638527"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0106",
+   "texte": "غسل يديك",
+   "fr": "",
+   "types": [
+    "hygiene"
+   ],
+   "ids": [
+    "dit-852ddab1"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0107",
+   "texte": "الديناصورات",
+   "fr": "",
+   "types": [
+    "recompenses"
+   ],
+   "ids": [
+    "dit-6aa87c17"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0108",
+   "texte": "المكان الذي ذهبت إليه:",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-76ffef5d"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0109",
+   "texte": "ما أعجبني:",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-a40f5583"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0110",
+   "texte": "الكاسك",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-3ce73f9f"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0111",
+   "texte": "ماكلة",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-255957f5"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0112",
+   "texte": "سالا",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-92453cae"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0113",
+   "texte": "ساعدوني",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-634d55c1"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0114",
+   "texte": "رتاح",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-95bffed4"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0115",
+   "texte": "عناق",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-5f0bae88"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0116",
+   "texte": "الطبيب",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-03115e6a"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0117",
+   "texte": "ودنيا كيضروني",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-56fae66b"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0118",
+   "texte": "راسي كيضرني",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-caaade95"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0119",
+   "texte": "كرشي كيضرني",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-f774aa5a"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0120",
+   "texte": "سناني كيضروني",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-ff281c3e"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0121",
+   "texte": "التقاشر",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-303c0817"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0122",
+   "texte": "كانحيد التقاشر",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-cd390b20"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0123",
+   "texte": "الموسيقى",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-01f800ce"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0124",
+   "texte": "كانلعب بالموسيقى",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-37230a9b"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0125",
+   "texte": "ما أكلته:",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-b3cc9152"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0126",
+   "texte": "حلقي كيضرني",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-19e51a18"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0127",
+   "texte": "رجلي كيضرني",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-6ac3b370"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0128",
+   "texte": "الدمية",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-73a021d2"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0129",
+   "texte": "كانلعب بالدمية",
+   "fr": "",
+   "types": [
+    "tests"
+   ],
+   "ids": [
+    "dit-9585fc20"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0130",
+   "texte": "كاناكل الخبز",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-0f7d7b8d"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0131",
+   "texte": "كاناكل التفاحة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-871b1865"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0132",
+   "texte": "كاناكل الموزة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-49744193"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0133",
+   "texte": "الموزة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-7b6ef48e"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0134",
+   "texte": "كانشرب الماء",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-4b7c9b47"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0135",
+   "texte": "كانشرب الحليب",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-397be341"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0136",
+   "texte": "كانشرب العصير",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-a9ff5443"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0137",
+   "texte": "العصير",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-a4f92dcf"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0138",
+   "texte": "كانلعب بالكرة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-c750cb4a"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0139",
+   "texte": "كانحط الصباط",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-2b707a47"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0140",
+   "texte": "الصباط",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-5b61b916"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0141",
+   "texte": "كانحط الجاكيط",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-84fd4fb6"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0142",
+   "texte": "الجاكيط",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-8af8485b"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0143",
+   "texte": "كانحط القبعة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-c855b148"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0144",
+   "texte": "القبعة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-5ac24d04"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0145",
+   "texte": "كانحيد البونية",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-bdcd69d6"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0146",
+   "texte": "البونية",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-e16da17b"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0147",
+   "texte": "كانحيد الجاكيط",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-db75b1ac"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0148",
+   "texte": "كانمس النيف",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-1cb02066"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0149",
+   "texte": "النيف",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-7808cd67"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0150",
+   "texte": "كانمس الودن",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-e8435e81"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0151",
+   "texte": "الودن",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-31feaf40"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0152",
+   "texte": "كانمس الرجل",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-63cdf8a4"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0153",
+   "texte": "الرجل",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-07d5f5f1"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0154",
+   "texte": "علبة الفقاعات مغلقة.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-3ae76ad4"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0155",
+   "texte": "لا أستطيع فتحها.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-9dd9ce3b"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0156",
+   "texte": "دميتي في مكان عال جدا على الرف.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-f07ca8e3"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0157",
+   "texte": "طائرة تمر في السماء!",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-3326a0ad"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0158",
+   "texte": "قط صغير يدخل إلى الحديقة.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-0765891c"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0159",
+   "texte": "أعطوني البروكلي.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-6f1d0487"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0160",
+   "texte": "أنا لا أريده.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-578d8f19"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0161",
+   "texte": "بابا يخفي شيئا وراء ظهره.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-db78d245"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0162",
+   "texte": "لا أجد حذائي.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-ea13f6d2"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0163",
+   "texte": "أطلب الماء.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-c01eb55f"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0164",
+   "texte": "ماما لم تفهم وتعطيني الخبز.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-be4fe592"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0165",
+   "texte": "أقول «كرة».",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-9c80ef72"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0166",
+   "texte": "بابا يقول: «ماذا؟",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-f0536fe7"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0167",
+   "texte": "لم أسمع.»",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-d26e8e14"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0168",
+   "texte": "هل تأتي إلى الحديقة؟",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-bcabacf3"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0169",
+   "texte": "أنت تأتي إلى الحديقة.",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-5876fb63"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0170",
+   "texte": "شا",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-22229cd7"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0171",
+   "texte": "شمس",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-91db13c0"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0172",
+   "texte": "رمانة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-dffc7c86"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0173",
+   "texte": "ليمونة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-22e2565d"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0174",
+   "texte": "كتاكل",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-c88a421c"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0175",
+   "texte": "الحمرا",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-09bff635"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0176",
+   "texte": "فالدار",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-2d2ae14d"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0177",
+   "texte": "كيشرب",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-d254d19d"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0178",
+   "texte": "السخون",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-4ec3eae2"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0179",
+   "texte": "فالكوزينة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-6aed8496"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0180",
+   "texte": "كتقرا",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-ad056e47"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0181",
+   "texte": "الزرق",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-2c370892"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0182",
+   "texte": "فالصالون",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-98581d4b"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0183",
+   "texte": "كتلوح",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-e656d9be"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0184",
+   "texte": "الصفرا",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-dc717166"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0185",
+   "texte": "فالجردة",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-a65fbef2"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0186",
+   "texte": "المش",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-44e8ea96"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0187",
+   "texte": "البارد",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-3e5adfa2"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0188",
+   "texte": "فين صباطي؟",
+   "fr": "",
+   "types": [
+    "ateliers"
+   ],
+   "ids": [
+    "dit-27526cc5"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0189",
+   "texte": "نسمع",
+   "fr": "",
+   "types": [
+    "ancienne voix"
+   ],
+   "ids": [
+    "dit-d3f7e490",
+    "c-actions-ecouter"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0190",
+   "texte": "تحت",
+   "fr": "",
+   "types": [
+    "ancienne voix"
+   ],
+   "ids": [
+    "dit-98b91e23",
+    "c-decrire-sous"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0191",
+   "texte": "گاطو",
+   "fr": "",
+   "types": [
+    "ancienne voix"
+   ],
+   "ids": [
+    "dit-c0bf0109",
+    "c-manger-gateau"
+   ],
+   "prio": 2
+  },
+  {
+   "cle": "r0192",
+   "texte": "ماذا أفعل بعد ذلك؟",
+   "fr": "",
+   "types": [
+    "sans bon essai"
+   ],
+   "ids": [
+    "dit-8f885d8d"
+   ],
+   "prio": 3
+  },
+  {
+   "cle": "r0193",
+   "texte": "قول أحسنت",
+   "fr": "",
+   "types": [
+    "sans bon essai"
+   ],
+   "ids": [
+    "dit-8b919ee0"
+   ],
+   "prio": 3
+  },
+  {
+   "cle": "r0194",
+   "texte": "أطفئ الضوء",
+   "fr": "",
+   "types": [
+    "sans bon essai"
+   ],
+   "ids": [
+    "dit-df43a058"
+   ],
+   "prio": 3
+  },
+  {
+   "cle": "r0195",
+   "texte": "مطفأ",
+   "fr": "",
+   "types": [
+    "sans bon essai"
+   ],
+   "ids": [
+    "dit-16143c04"
+   ],
+   "prio": 3
+  },
+  {
+   "cle": "r0196",
+   "texte": "مشماش تحت الصندوق",
+   "fr": "",
+   "types": [
+    "sans bon essai"
+   ],
+   "ids": [
+    "dit-33ba2e10"
+   ],
+   "prio": 3
+  },
+  {
+   "cle": "r0197",
+   "texte": "افتح الباب",
+   "fr": "",
+   "types": [
+    "sans bon essai"
+   ],
+   "ids": [
+    "dit-8e902bda"
+   ],
+   "prio": 3
+  }
+ ]
+}
