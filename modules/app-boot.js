@@ -100,6 +100,9 @@ async function renamePersonCards(cards, settings) {
 // sinon l'écran garde l'ancien mot et la voix dit le nouveau. Une carte modifiée par la famille n'est jamais touchée.
 export const MOTS_CORRIGES = [ // le nouveau mot vient de la liste des jeux : une seule source
   { id: 'w-lieux-tunnel', de: ['Tunnel', 'التونيل'], mot: 'tunnel' },
+  { id: 'c-actions-sauter', de: ['N9fez', 'نقفز'], mot: 'sauter' },
+  { id: 'w-actions-sauter', de: ['N9fez', 'نقفز'], mot: 'sauter' },
+  { id: 'w-actions-casser', de: ['Nhbes', 'نحطم'], mot: 'casser' },
 ].map((m) => ({ ...m, vers: [GAME_WORDS_DR[m.mot][1], GAME_WORDS_DR[m.mot][0]] }));
 export function corrigerMots(cards) {
   const corriges = [];

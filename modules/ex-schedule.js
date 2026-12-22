@@ -109,7 +109,7 @@ const SURPRISES = [
 const STEP_REPLACEMENTS = [
   ['🌳', 'Sortie au parc / jardin', 'Nemchiw l jarda', 'نمشيو للجردة', 45],
   ['🧩', 'Jeu calme / Puzzle à la maison', 'Nl3bou puzzle f dar', 'نلعبو البوزل فالدار', 30],
-  ['🎨', 'Dessin, peinture et coloriage', 'Nrsem w nlewwen', 'نرسم ونلون', 30],
+  ['🎨', 'Dessin, peinture et coloriage', 'Nresmou w nlewwnou', 'نرسمو ونلونو', 30],
   ['👩‍🍳', 'Faire un gâteau / pâtisserie en famille', 'Nsawbo l 7elwa', 'نصاوبو الحلوى', 45],
   ['🧕', 'Visite chez les grands-parents / famille', 'Nzouro l3a2ila', 'نزورو العائلة', 60],
   ['🛒', 'Courses au supermarché (Marjane)', 'Ntqdaw f Marjane', 'نتقداو فمرجان', 45],
@@ -140,6 +140,13 @@ function withDefaultSubSteps(routines) {
   const defaults = new Map(DEFAULT_ROUTINES().flatMap((r) => r.steps).map((s) => [s.id, s.sub]));
   return routines.map((r) => ({ ...r, steps: r.steps.map((s) => (defaults.get(s.id) ? { ...s, sub: defaults.get(s.id) } : s)) }));
 }
+// v11.05 : une activité choisie avant la correction du mot garde son ancien texte dans le téléphone. Elle est relue avec le nouveau, comme le son.
+const ANCIENS = { 'نلعب البوزل فالدار': '🧩', 'نرسم ونلون': '🎨', 'ننكز فالترامبولين': '🤸‍♀️' };
+export const motAJour = (step) => {
+  const neuf = step && ANCIENS[step.ar] && STEP_REPLACEMENTS.find((r) => r[0] === ANCIENS[step.ar]);
+  return neuf ? { ...step, dr: neuf[2], ar: neuf[3] } : step;
+};
+const joursAJour = (map) => Object.fromEntries(Object.entries(map).map(([r, o]) => [r, Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, v?.step ? { ...v, step: motAJour(v.step) } : v]))]));
 async function loadState() {
   const [config, prefs, surprise, overrides, logs] = await Promise.all([
     db.getScheduleConfig(CONFIG_ID),
@@ -151,10 +158,10 @@ async function loadState() {
   if (config) etapesEcrites(config.routines);
   noterEtapesDuParent(Object.values((overrides && overrides.map) || {}).flatMap((r) => Object.values(r || {}).map((o) => o?.step?.fr)));
   return {
-    routines: config ? withDefaultSubSteps(config.routines) : DEFAULT_ROUTINES(),
+    routines: config ? withDefaultSubSteps(config.routines).map((r) => ({ ...r, steps: r.steps.map(motAJour) })) : DEFAULT_ROUTINES(),
     prefs: { routineId: 'matin', mode: 'steps', reading: '0', ...(prefs || {}) },
     surprise: surprise && surprise.day === dayKey() ? surprise : null,
-    overrides: overrides && overrides.day === dayKey() ? (overrides.map || {}) : {},
+    overrides: overrides && overrides.day === dayKey() ? joursAJour(overrides.map || {}) : {},
     logs,
   };
 }

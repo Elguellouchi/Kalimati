@@ -39,7 +39,7 @@ w-actions-jouer;noyau;1;actions;verb;🧸;Jouer;Nl3eb;نلعب;;;l3eb;;لعب;2:
 w-actions-courir;frange;3;actions;verb;🏃;Courir;Njri;نجري;;;jra;;جرا;2:2;2:1;1:4;1:4;;;;;
 w-actions-donner;noyau;1;actions;verb;🫴;Donner;3tini;عطيني;;;3ta;;عطى;3:1;2:2;2:1;1:5;;;;;
 w-actions-couper;frange;3;actions;verb;✂️;Couper;N9te3;نقطع;;;9te3;;قطع;3:2;2:3;2:2;2:1;;;;;
-w-actions-sauter;frange;3;actions;verb;🦘;Sauter;N9fez;نقفز;;;;;;4:1;3:1;2:3;2:2;;;;;
+w-actions-sauter;frange;3;actions;verb;🦘;Sauter;Nneqqez;ننقز;;;;;;4:1;3:1;2:3;2:2;;;;;
 w-actions-laver;noyau;2;actions;verb;🧼;Laver;Nghsel;نغسل;;;ghesl;;غسل;4:2;3:2;2:4;2:3;;;;;
 w-actions-dessiner;frange;3;actions;verb;🖍️;Dessiner;Nrsem;نرسم;;;rsem;;رسم;5:1;3:3;3:1;2:4;;;;;
 w-actions-ouvrir;noyau;2;actions;verb;🚪;Ouvrir;Nhel;نحل;;;7ell;;حل;5:2;4:1;3:2;2:5;;;;;
@@ -616,7 +616,7 @@ w-actions-coller;frange;4;actions;verb;🏃;Coller;Nlse9;نلصق;;;;;;60:1;40:2
 w-actions-decouper;noyau;1;actions;verb;🏃;Découper;N9te3;نقطع;;;;;;60:2;40:3;30:4;24:5;;;;;
 w-actions-plier;noyau;2;actions;verb;🏃;Plier;Ntiwi;نطوي;;;;;;61:1;41:1;31:1;25:1;;;;;
 w-actions-construire;frange;3;actions;verb;🏃;Construire;Nbni;نبني;;;;;;61:2;41:2;31:2;25:2;;;;;
-w-actions-casser;frange;4;actions;verb;🏃;Casser;Nhbes;نحطم;;;;;;62:1;41:3;31:3;25:3;;;;;
+w-actions-casser;frange;4;actions;verb;🏃;Casser;Nherres;نهرّس;;;;;;62:1;41:3;31:3;25:3;;;;;
 w-actions-reparer;noyau;1;actions;verb;🏃;Réparer;Nssewwab;نصلح;;;;;;62:2;42:1;31:4;25:4;;;;;
 w-actions-partager;noyau;2;actions;verb;🏃;Partager;Nqassem;نقاسم;;;;;;63:1;42:2;32:1;25:5;;;;;
 w-actions-preter;frange;3;actions;verb;🏃;Prêter;N3ir;نعير;;;;;;63:2;42:3;32:2;26:1;;;;;

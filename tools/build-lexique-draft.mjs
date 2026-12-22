@@ -495,7 +495,7 @@ Coller|Nlse9|نلصق
 Découper|N9te3|نقطع
 Plier|Ntiwi|نطوي
 Construire|Nbni|نبني
-Casser|Nhbes|نحطم
+Casser|Nherres|نهرّس
 Réparer|Nssewwab|نصلح
 Partager|Nqassem|نقاسم
 Prêter|N3ir|نعير

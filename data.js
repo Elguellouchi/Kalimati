@@ -59,7 +59,7 @@ const RAW = [
   ['actions', 'Manger', 'Nakoul', '🍽️', 'verb', 'ناكل', 2], ['actions', 'Boire', 'Nchreb', '🥤', 'verb', 'نشرب', 2],
   ['actions', 'Jouer', 'Nl3eb', '🧸', 'verb', 'نلعب', 2], ['actions', 'Courir', 'Njri', '🏃', 'verb', 'نجري', 2],
   ['actions', 'Donner', '3tini', '🫴', 'verb', 'عطيني', 2], ['actions', 'Couper', 'N9te3', '✂️', 'verb', 'نقطع', 2],
-  ['actions', 'Sauter', 'N9fez', '🦘', 'verb', 'نقفز', 2], ['actions', 'Laver', 'Nghsel', '🧼', 'verb', 'نغسل', 2],
+  ['actions', 'Sauter', 'Nneqqez', '🦘', 'verb', 'ننقز', 2], ['actions', 'Laver', 'Nghsel', '🧼', 'verb', 'نغسل', 2],
   ['actions', 'Dessiner', 'Nrsem', '🖍️', 'verb', 'نرسم', 2], ['actions', 'Ouvrir', 'Nhel', '🚪', 'verb', 'نحل', 2],
   // La famille et les proches (prénoms remplis par le parent, jamais écrits dans le code)
   // v10.20 : identifiants techniques neutres (child / sibling / therapist). Aucun fragment de prénom

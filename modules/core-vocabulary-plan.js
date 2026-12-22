@@ -38,7 +38,7 @@ export const CORE_MOTOR_PLAN_V1 = [
   { id: 'c-actions-ouvrir', cat: 'actions', order: 5, gridRow: 2, gridCol: 1, gram: 'verb', fr: 'Ouvrir', dr: 'Nhel', ar: 'نحل', stage: 2 },
   { id: 'c-actions-laver', cat: 'actions', order: 6, gridRow: 2, gridCol: 2, gram: 'verb', fr: 'Laver', dr: 'Nghsel', ar: 'نغسل', stage: 2 },
   { id: 'c-actions-courir', cat: 'actions', order: 7, gridRow: 2, gridCol: 3, gram: 'verb', fr: 'Courir', dr: 'Njri', ar: 'نجري', stage: 3 },
-  { id: 'c-actions-sauter', cat: 'actions', order: 8, gridRow: 2, gridCol: 4, gram: 'verb', fr: 'Sauter', dr: 'N9fez', ar: 'نقفز', stage: 3 },
+  { id: 'c-actions-sauter', cat: 'actions', order: 8, gridRow: 2, gridCol: 4, gram: 'verb', fr: 'Sauter', dr: 'Nneqqez', ar: 'ننقز', stage: 3 },
   { id: 'c-actions-couper', cat: 'actions', order: 9, gridRow: 3, gridCol: 1, gram: 'verb', fr: 'Couper', dr: 'N9te3', ar: 'نقطع', stage: 3 },
   { id: 'c-actions-dessiner', cat: 'actions', order: 10, gridRow: 3, gridCol: 2, gram: 'verb', fr: 'Dessiner', dr: 'Nrsem', ar: 'نرسم', stage: 3 },
 ];

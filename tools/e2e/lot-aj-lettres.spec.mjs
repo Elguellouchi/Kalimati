@@ -81,3 +81,19 @@ test('une carte déjà rangée prend le mot corrigé, une carte changée par la 
   await page.waitForTimeout(800);
   expect((await lire())[0]).toEqual(['mot de la famille', 'كلمة العائلة']);
 });
+
+test('texte et son vont ensemble : casser, sauter, dessin, puzzle, trampoline, aussi pour une activité déjà choisie', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  const vu = await page.evaluate(async () => {
+    const db = await import('/db.js'); const { motAJour } = await import('/modules/ex-schedule.js'); const { GAME_WORDS_DR } = await import('/modules/game-words-dr.js');
+    const speech = await import('/speech.js'); await speech.loadDefaultVoices(); const index = (await (await fetch('/voix/index.json')).json()).dr;
+    const son = (o) => index[(speech.defaultVoiceUrl(o, 'dr') || '').replace(/.*\/|\.mp3.*/g, '')] || 'aucun son';
+    const etapes = ['نلعب البوزل فالدار', 'نرسم ونلون', 'ننكز فالترامبولين', 'نغسل وجهي'].map((ar) => motAJour({ id: 'x', fr: 'essai', dr: 'x', ar }));
+    const sauter = (await db.getAllCards()).find((c) => c.id === 'c-actions-sauter');
+    return { etapes: etapes.map((e) => [e.ar, son({ fr: 'essai', ar: e.ar })]), casser: [GAME_WORDS_DR.casser[0], son({ fr: 'x', ar: GAME_WORDS_DR.casser[0] })], sauter: [sauter.ar, son(sauter)] };
+  });
+  expect(vu.etapes).toEqual([['نلعبو البوزل فالدار', 'نلعبو البوزل فالدار'], ['نرسمو ونلونو', 'نرسمو ونلونو'], ['ننقز فالترامبولين', 'ننقز فالترامبولين'], ['نغسل وجهي', 'نغسل وجهي']]);
+  expect(vu.casser).toEqual(['نهرّس', 'نهرّس']);
+  expect(vu.sauter).toEqual(['ننقز', 'ننقز']);
+});

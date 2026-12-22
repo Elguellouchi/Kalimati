@@ -233,6 +233,7 @@ export const TEXTES = [
   ["Nl3bou puzzle f dar","لعبة التركيب في البيت"],
   ["Dessin, peinture et coloriage","الرسم والصباغة والتلوين"],
   ["Nrsem w nlewwen","الرسم والتلوين"],
+  ["Nresmou w nlewwnou","الرسم والتلوين"],
   ["Faire un gâteau / pâtisserie en famille","تحضير كعكة / حلوى مع العائلة"],
   ["Nsawbo l 7elwa","تحضير الحلوى"],
   ["Visite chez les grands-parents / famille","زيارة الأجداد / العائلة"],

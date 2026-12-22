@@ -16,12 +16,13 @@ Règle d'Aziz du 22/12/2026 : « م = حرف الميم », « م + ا = ما »
 - Dents 2 : tube de dentifrice. Toilettes 9 et ablutions 1 : mains sous le robinet. Mains, « fermer le robinet » : `tap_closed.svg`, le robinet de Mulberry sans les gouttes (CC BY-SA 4.0, modification citée).
 - Toilettes 8 : image gardée, au choix d'Aziz.
 
+## Mots corrigés par Aziz
+- Casser : نهرّس. Sauter : ننقز. Puzzle et dessin : « nous » (نلعبو, نرسمو ونلونو).
+- Une carte ou une activité déjà rangée sur le téléphone prend le nouveau mot. Une carte changée par la famille n'est pas touchée.
+
 ## Sons
-- 167 nouveaux sons Achird (troisième, quatrième et cinquième passages), tous au même volume. Plus aucune étape sans son.
+- 167 nouveaux sons Achird (troisième, quatrième et cinquième passages), puis 72 refaits au sixième : verbes avec « je », noms de lettres, mots coupés en deux, tous au même volume. Plus aucune étape sans son.
 - `tools/mesurer-voix.mjs` et `tools/mesures-voix.json` : chaque son est mesuré. Un son coupé ou trop court fait échouer `tools/test-lot-aj.mjs`. La transcription de Google ne voit pas un son coupé.
 
 ## Reste
-- 40 mots seuls coupés en deux par un silence (`tools/voix-a-refaire.json`) : le contrôle les connaît et refuse tout nouveau cas. Sixième passage en cours.
-- 18 verbes sont dits « nous » au lieu de « je » (écoute d'Aziz) : 16 à refaire. Puzzle et dessin passent à « nous » dans le texte, au choix d'Aziz ; le dessin attend son nouveau son. Le contrôle de durée ne voit pas ce défaut.
-- « رررر » : garder l'ancien tant qu'Aziz n'a pas écouté le nouveau.
 - Aucune écoute par une personne n'a été faite pour ce lot.
