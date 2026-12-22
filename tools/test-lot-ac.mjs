@@ -38,7 +38,7 @@ assert.match(wf, /secrets\.ASC_KEY_ID/);
 assert.match(wf, /secrets\.ASC_ISSUER_ID/);
 assert.match(wf, /secrets\.ASC_KEY_P8/);
 assert.match(wf, /npm test/);
-assert.match(wf, /KALIMATI_BUILD_NUMBER: 1098\.\$\{\{ github\.run_number \}\}/);
+assert.match(wf, /KALIMATI_BUILD_NUMBER: 1100\.\$\{\{ github\.run_number \}\}/);
 assert.match(fast, /skip_submission: true/);
 assert.match(fast, /distribute_external: false/);
 assert.doesNotMatch(fast + wf, /submit_for_review|upload_to_app_store|deliver\(/);
