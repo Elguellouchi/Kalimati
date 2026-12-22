@@ -89,9 +89,13 @@ export function jouerApresMots(run) {
 }
 
 // Petit bip : seulement si personne ne parle et si aucun mot n'est demandé juste après.
-export function jouerSiSilence(run) {
+// Il garde sa place (0,25 s) : une phrase demandée pendant le bip attend sa fin (V.3).
+export function jouerSiSilence(run, duree = 250) {
   if (enCours || attente.length) return;
-  setTimeout(() => { if (!enCours && !attente.length) run(); }, GRACE_MS);
+  setTimeout(() => {
+    if (enCours || attente.length) return;
+    direDansOrdre(() => new Promise((resolve) => { run(); setTimeout(resolve, duree); }));
+  }, GRACE_MS);
 }
 
 export function viderFile() {

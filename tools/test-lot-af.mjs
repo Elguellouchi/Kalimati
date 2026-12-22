@@ -109,4 +109,14 @@ const avant = parle.length + joue.length;
 await S.speak('🧥'); await S.speak('🧥'[1]);
 assert.equal(parle.length + joue.length, avant, 'un dessin seul ne se lit pas');
 ok('L AF-06 — U.4 dit le nom de l’habit ; un dessin seul n’est jamais lu');
+// V.3 : une phrase demandée pendant le petit bip attend la fin du bip.
+const F = await import('../modules/file-voix.js');
+F.viderFile();
+const ordre = [];
+F.jouerSiSilence(() => ordre.push('bip', performance.now()));
+await new Promise((r) => { setTimeout(r, 120); });
+await F.direDansOrdre(() => { ordre.push('mot', performance.now()); return Promise.resolve(); });
+assert.equal(ordre[0], 'bip'); assert.equal(ordre[2], 'mot');
+assert.ok(ordre[3] - ordre[1] >= 230, 'le mot attend la fin du bip');
+ok('L AF-07 — une phrase ne part jamais sur le petit bip');
 process.exit(0);
