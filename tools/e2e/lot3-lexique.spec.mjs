@@ -618,7 +618,7 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
   await openPros(page);
   const choices = [
     ['default', 'Jaune par défaut', '👩‍⚕️'],
-    ['1', 'Claire', '👩🏻‍⚕️'],
+    ['1', 'Peau claire', '👩🏻‍⚕️'],
     ['2', 'Moyennement claire', '👩🏼‍⚕️'],
     ['3', 'Moyenne', '👩🏽‍⚕️'],
     ['4', 'Moyennement foncée', '👩🏾‍⚕️'],

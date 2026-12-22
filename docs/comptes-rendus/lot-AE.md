@@ -13,18 +13,21 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 
 ## Exigences faites
 
-- AE-01 — dictionnaire français → arabe de l'interface (`modules/textes-ar-1..8.js`, chargé seulement en darija ou en arabe) et fonction `toArabic` (`modules/texte-arabe.js`) : textes entiers, textes avec un nom ou un nombre, textes coupés.
+- AE-01 — dictionnaire français → arabe de l'interface (`modules/textes-ar-1..10.js`, chargé seulement en darija ou en arabe) et fonction `toArabic` (`modules/texte-arabe.js`) : textes entiers, textes avec un nom ou un nombre, textes coupés.
 - AE-02 — couche d'écran (`modules/ecran-arabe.js`) : chaque texte affiché, étiquette, liste et fenêtre passe par le dictionnaire. Les zones `translate="no"` (noms de langues, contenu saisi) ne sont jamais touchées.
 - AE-03 — voix : `speak()` traduit un texte français avant de le dire, sauf demande explicite en français. La reconnaissance vocale écoute l'arabe marocain.
 - AE-04 — contenu arabe des jeux de langue (`modules/contenu-arabe.js`), listes françaises rangées dans `modules/contenu-niveaux.js`.
 - AE-05 — pannes réparées : T.3 et D.5 (jeu arrêté), V.3 (étoiles non remises), E.1 (message absent), B.13 (ombre remplacée par un carré noir), C.10 (accord du verbe), B.11 (« pousse » ambigu), R.5 (« كتر moins »), étoile vide sur iPhone, guillemets « x », trois sons annoncés sans fichier.
+- AE-05 bis — défauts vus écran par écran : lettres arabes coupées sur les cartes, carte « Frère » (texte « خوياSœur »), phrases illogiques de E.5, éditeur de cartes en français, phrase du haut en deux alphabets, titres collés dans Jeux, pastille grise vide dans Réglages.
+- AE-05 ter — Ma journée côté parent : la case « Fini », invisible, était posée sur « Remplacer » et « Pas aujourd'hui ». Elle est de nouveau visible et les deux boutons ont leur ligne.
+- AE-07 — un texte darija déjà enregistré est lu par sa vraie voix partout dans l'application (`darijaByText`, speech.js). Dix sons Achird ajoutés ou refaits : abeille, araignée, aide-moi, orange, amande, air, s'habiller, douche, « même visage », « Choisis un jeu ».
 - AE-06 — version 10.99 partout (web, Android 1099, iOS build 1099).
 
 ## Exigences non faites et pourquoi
 
 - Relecture par un locuteur natif : les nouveaux textes arabes sont écrits sans relecture humaine. Liste à relire dans le dossier partagé du projet.
 - Paires minimales (pain / bain) : exercice de sons français, voir le jeu.
-- Nouvelles voix Achird : la fabrication tourne sur le PC d'Aziz. Aucune voix qui marche n'est remplacée par une voix absente.
+- Nouvelles voix Achird : 10 sons livrés ; le grand lot (dont « agneau ») se fabrique sur le PC d'Aziz. Aucune voix qui marche n'est remplacée par une voix absente.
 - iPhone (App Store) : un nouveau build TestFlight est nécessaire, sur le oui d'Aziz.
 
 ## Tests lancés et résultat

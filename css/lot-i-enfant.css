@@ -135,6 +135,9 @@
   font-size: 23px;
 }
 
+.section-tile > .grow,
+.section-tile .tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-status:empty { display: none; }
 .section-tile.kid-tile .tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .section-tile.kid-tile b { font-size: 16px; font-weight: 800; line-height: 1.15; color: var(--text); }
 .section-tile.kid-tile .tile-text span { font-size: 13.5px; color: var(--muted); }

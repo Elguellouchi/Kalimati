@@ -58,9 +58,10 @@ for (const item of CASES) {
 
     // Pied de page : « Kalimati – grille … – date », et « page x/y » si plusieurs feuilles (L6-04, L6-05).
     const firstFoot = sheets.first().locator('.print-grid-foot');
-    await expect(firstFoot).toContainText('Kalimati');
-    await expect(firstFoot).toContainText('grille');
-    if (sheetCount > 1) await expect(firstFoot).toContainText('page 1/');
+    // Lot AE : en arabe, le pied de page est en arabe lui aussi.
+    await expect(firstFoot).toContainText(item.rtl ? 'كلماتي' : 'Kalimati');
+    await expect(firstFoot).toContainText(item.rtl ? 'شبكة' : 'grille');
+    if (sheetCount > 1) await expect(firstFoot).toContainText(item.rtl ? 'صفحة 1/' : 'page 1/');
 
     // Mise en page d'impression : on mesure en média « print ».
     await page.emulateMedia({ media: 'print' });
