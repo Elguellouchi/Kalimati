@@ -61,7 +61,7 @@ ok('L AJ-04 — une syllabe courte ne prend jamais le son d’une autre voyelle,
 
 // L AJ-06 : aucun son coupé ou trop court n'entre dans l'application. La mesure suit l'empreinte : un son changé doit être remesuré.
 const livre = JSON.parse(read('voix/index.json')); const mesures = JSON.parse(read('tools/mesures-voix.json'));
-const A_REFAIRE = new Set(['jeu-cochon', 'w-decrire-haut', 'dit-37547115', 'dit-3098baf4', 'dit-64c60cfc']); // quatrième passage en cours
+const A_REFAIRE = new Set([]); // un son abîmé attend ici son remplaçant ; vide depuis le quatrième passage
 const coupes = [];
 for (const [id, texte] of Object.entries(livre.dr)) {
   assert.equal(mesures[id]?.[0], livre.h[id], `${id} : son non mesuré (node tools/mesurer-voix.mjs)`);

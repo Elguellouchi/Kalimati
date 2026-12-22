@@ -26,6 +26,6 @@ export function nomLettre(lettre) {
 // Q.2 : le son tenu avec force. ب ت د ك ne peuvent pas être tenus : trois coups nets.
 // L'écriture est celle du son enregistré : les plus longs et les plus stables ont été retenus (tools/mesures-voix.json).
 export const SONS_TENUS = {
-  ا: 'آآآآآ', م: 'ممممم', س: 'سسسس', ي: 'إييي', ر: 'رررر', ن: 'نننننن', ل: 'لللللل', ف: 'فففففف', و: 'أووووو',
+  ا: 'آآآآآ', م: 'ممممم', س: 'سسسسسس', ي: 'إييي', ر: 'رررر', ن: 'نننننن', ل: 'لللللل', ف: 'فففففف', و: 'أووووو',
   ب: 'بْ بْ بْ', ت: 'تْ تْ تْ', د: 'دْ دْ دْ', ك: 'كْ كْ كْ',
 };
