@@ -10,6 +10,7 @@
 // La voix (ou le souffle) de l'enfant gonfle un ballon à l'écran. Le micro sert seulement à mesurer le volume
 // pendant l'exercice : rien n'est enregistré, rien n'est envoyé. Sans micro, l'adulte gonfle le ballon d'un toucher.
 // L'étape suivante s'ouvre quand l'adulte note « Réussi » 3 fois (rien n'est jamais bloqué pour l'adulte).
+import { inArabic, pickContent, PATH_TARGETS_AR } from './contenu-arabe.js';
 import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { speak, stopSpeaking } from '../speech.js';
@@ -36,7 +37,8 @@ export function orthoPathWorkshop(ctx) {
 
   function draw() {
     const step = PATH_STEPS[stepIndex];
-    const target = step.targets[targetIndex % step.targets.length];
+    const targets = pickContent(step.targets, PATH_TARGETS_AR[step.id] || step.targets); // Lot AE
+    const target = targets[targetIndex % targets.length];
     const map = h('div', { class: 'path-map', role: 'list', 'aria-label': 'Les 5 étapes' }, PATH_STEPS.map((s, i) => {
       const open = isOpen(path, i);
       const wins = path.wins[s.id] || 0;
@@ -78,7 +80,7 @@ export function orthoPathWorkshop(ctx) {
       stopSpeaking();
       const said = lang === 'dr' ? spokenWord(target[0], 'dr') : null;
       if (said && said.translated) speak(said.text, { lang: 'ar', rate: 0.7 });
-      else speak(target[1], { lang: 'fr', rate: 0.7 });
+      else speak(target[1], { lang: inArabic() ? 'ar' : 'fr', rate: 0.7 });
     };
     const rate = async (ok) => {
       await stopListeningNow();

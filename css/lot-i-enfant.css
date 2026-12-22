@@ -55,7 +55,7 @@
 
 .btn.ghost.kid-back svg { width: 22px; height: 22px; }
 
-.screen-head.kid-head .head-text { min-width: 0; }
+.screen-head.kid-head .head-text { min-width: 0; grid-column: 2; }
 .screen-head.kid-head h2 { margin: 0; font-size: clamp(24px, 7vw, 32px); font-weight: 800; line-height: 1.15; }
 .screen-head.kid-head .note { margin: 2px 0 0; font-size: 16px; color: var(--muted); }
 

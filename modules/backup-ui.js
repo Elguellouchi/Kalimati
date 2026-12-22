@@ -22,6 +22,7 @@ import { loadMorphologyState } from './morphology.js';
 import { backupAgeDays, backupReminderElement } from './backup-reminder.js';
 import { fallbackBannerElement } from './db-fallback.js';
 import { setActiveLang } from './section-i18n.js';
+import { syncArabicScreen } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { TIMER_SETTING_KEY, setTimerShowNumbers } from './timer.js';
 import { h, svgNode } from './util.js';
@@ -153,6 +154,7 @@ export function createBackupUi(app) {
   // la page entière en « de droite à gauche » : menus, grilles, bande de phrase. Aucun texte n'est
   // pivoté à la main, le navigateur s'en charge dès que <html dir="rtl"> est posé.
   function applyLangDir() {
+    syncArabicScreen(state.lang); // Lot AE : textes en arabe (darija, arabe) ou d'origine (autres langues)
     // v10.70 (lot design A) : la langue du document suit l'écriture affichée.
     // En darija arabizi, on annonce « ar-Latn » et non « ar-MA ».
     document.documentElement.lang = htmlLangFor(state.lang);
@@ -180,7 +182,7 @@ export function createBackupUi(app) {
     const sayHello = (code, prefix = '') => { const said = spokenUi('hello', code); return speak(`${prefix}${said.text}`, { lang: said.lang }); };
     const helpBtn = h('button', {
       type: 'button', class: 'audio-help-btn', 'aria-label': 'Écouter l’aide pour choisir la langue',
-      onclick: () => { unlockAudio(); speak('Touchez votre langue. Le petit haut-parleur dit le nom de chaque langue.', { lang: 'fr' }); },
+      onclick: () => { unlockAudio(); speak('Touchez votre langue. Le petit haut-parleur dit le nom de chaque langue.'); },
     }, '🔊 Aide');
     dialog.append(h('div', { class: 'stack pad' },
       h('div', { class: 'row spread wrap' }, h('h3', {}, '🌍 Langue / اللغة / Language'), helpBtn),
@@ -188,7 +190,7 @@ export function createBackupUi(app) {
         h('button', {
           type: 'button', class: `lang-choice${l.code === state.lang ? ' active' : ''}`, lang: htmlLangFor(l.code), dir: htmlDirFor(l.code),
           onclick: () => { close(); setLang(l.code); sayHello(l.code); },
-        }, h('span', { class: 'emoji' }, l.flag), h('span', { class: 'lang-names' }, h('span', {}, l.name), l.sub ? h('small', { class: 'lang-sub' }, l.sub) : null)),
+        }, h('span', { class: 'emoji' }, l.flag), h('span', { class: 'lang-names', translate: 'no' }, h('span', {}, l.name), l.sub ? h('small', { class: 'lang-sub' }, l.sub) : null)),
         h('button', {
           type: 'button', class: 'audio-help-btn tiny', 'aria-label': `Écouter : ${l.name}`,
           onclick: (e) => { e.stopPropagation(); unlockAudio(); sayHello(l.code, `${l.name}. `); },

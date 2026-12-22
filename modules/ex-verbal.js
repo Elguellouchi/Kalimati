@@ -21,6 +21,8 @@ import { visualKeyOf } from '../data.js';
 import { TACT_ITEMS, VERBS, PERSONAL_QUESTIONS, RHYMES, ASSOCIATIONS } from './content.js';
 import { CATALOG } from './catalog.js';
 import { levelOf, levelParams } from './levels.js';
+import { arabicText } from './ecran-arabe.js';
+import { inArabic, nounVerb, pickContent, verbLabel, RHYMES_AR } from './contenu-arabe.js'; // Lot AE
 
 const VOCAL_DELAY_MS = 2500;
 const PECS_CATS = ['manger', 'boire', 'jouer', 'besoins', 'lieux'];
@@ -152,6 +154,7 @@ const g1WithArticle = (label) => {
   return /^(un|une|le|la|les|des|du|de|quelque)\b/i.test(text) ? text : `un ${text}`;
 };
 const g1Phrase = (item, verb) => {
+  if (inArabic()) return nounVerb(item.fr, verb);
   const word = String(item.fr || '').split(' ')[0];
   const art = /^[aeiouyàâäéèêëîïôöùûüh]/i.test(word) ? `l’${word}` : `le ${word}`;
   return `${art} ${verb.fr}`;
@@ -163,7 +166,7 @@ function g1Pool(step) {
   let pool;
   if (step <= 2) pool = TACT_ITEMS;
   else if (step === 3) pool = [...TACT_ITEMS, ...catalog.filter((c) => !TACT_ITEMS.some((t) => t.fr === c.fr))];
-  else if (step === 4) pool = VERBS.map((v) => ({ id: v.id, fr: v.fr, emoji: v.emoji, action: true }));
+  else if (step === 4) pool = VERBS.map((v) => ({ id: v.id, fr: verbLabel(v), emoji: v.emoji, action: true }));
   else if (step === 5) pool = catalog;
   else pool = catalog.filter((c) => G1_PHRASE_CATS.includes(c.cat));
   g1Pools.set(step, pool);
@@ -222,10 +225,10 @@ function g1() {
 function g2(ctx) {
   let verb = VERBS[0];
   const stage = h('div');
-  const draw = () => stage.replaceChildren(videoModel(`verb:${verb.id}`, verb.emoji, { canEdit: ctx.parent }), h('p', { class: 'adult-text' }, `Réponse attendue : « ${verb.fr} »`));
+  const draw = () => stage.replaceChildren(videoModel(`verb:${verb.id}`, verb.emoji, { canEdit: ctx.parent }), h('p', { class: 'adult-text' }, `Réponse attendue : « ${verbLabel(verb)} »`));
   draw();
   return h('div', { class: 'stack' },
-    h('select', { onchange: (e) => { verb = VERBS.find((v) => v.id === e.target.value); draw(); } }, VERBS.map((v, i) => h('option', { value: v.id }, `${i + 1}. ${v.fr}`))),
+    h('select', { onchange: (e) => { verb = VERBS.find((v) => v.id === e.target.value); draw(); } }, VERBS.map((v, i) => h('option', { value: v.id }, `${i + 1}. ${verbLabel(v)}`))),
     stage,
     ratingPanel('G.2', { item: () => verb.id, onRated: () => { verb = VERBS[(VERBS.indexOf(verb) + 1) % VERBS.length]; stage.parentElement.querySelector('select').value = verb.id; draw(); } }));
 }
@@ -330,7 +333,7 @@ function completion(goalId, items) {
         h('div', { class: 'scene' }, bigCard(current.scene, current.sceneLabel || '', 'scene-card', `scene:${current.id}`), h('span', { class: 'scene-plus' }, '➜'), answer),
         h('div', { class: 'row center' }, btn('🔊 Écouter', say, 'primary')),
         body,
-        h('details', {}, h('summary', {}, 'Texte pour l’adulte'), h('p', { class: 'adult-text' }, `${current.start} ${current.end}`)));
+        h('details', {}, h('summary', {}, 'Texte pour l’adulte'), h('p', { class: 'adult-text' }, `${arabicText(current.start)} ${arabicText(current.end)}`)));
       setTimeout(say, 400);
     }
     const tabs = h('div', { class: 'seg' });
@@ -344,5 +347,5 @@ function completion(goalId, items) {
 
 export const EXERCISES = {
   'F.1': f1, 'F.2': f2, 'F.3': f3, 'G.1': g1, 'G.2': g2, 'G.3': g3,
-  'H.1': h1, 'H.2': completion('H.2', RHYMES), 'H.3': completion('H.3', ASSOCIATIONS),
+  'H.1': h1, 'H.2': (ctx) => completion('H.2', pickContent(RHYMES, RHYMES_AR))(ctx), 'H.3': completion('H.3', ASSOCIATIONS),
 };

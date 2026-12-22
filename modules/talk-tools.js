@@ -106,7 +106,7 @@ export function createTalkTools(app) {
       grid.style.setProperty('--cat-soft', '#74B4AE');
       for (const board of allPlaceBoards()) {
         grid.append(h('button', { type: 'button', class: 'card place-tile', 'aria-label': board.title,
-          onclick: () => { state.place = board.id; stopSpeaking(); speak(board.title, { lang: 'fr' }); renderView(); } },
+          onclick: () => { state.place = board.id; stopSpeaking(); speak(board.title); renderView(); } },
         h('span', { class: 'place-emoji', 'aria-hidden': 'true' }, board.emoji), h('span', { class: 'label' }, board.title)));
       }
       // v10.34 : les scènes (photo du parent, puis grandes scènes dessinées) se choisissent au même endroit.

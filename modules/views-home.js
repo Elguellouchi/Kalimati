@@ -118,7 +118,7 @@ export function createHomeViews(app, deps) {
     // Lot 8 (L8-02) : en mode étude, ils contiennent le ballon et le masque : la tuile est cachée.
     const clinicTile = !isStudyMode() ? h('button', {
       type: 'button', class: 'home-tile tile-clinic',
-      onclick: () => { speak(clinicT('clinic', 'fr'), { lang: 'fr' }); openSpace('clinique'); },
+      onclick: () => { speak(clinicT('clinic', 'fr')); openSpace('clinique'); },
     }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null;
     // E16 : en mode étude, l’atelier reste visible mais derrière un cadenas : jamais les jeux seuls.
     const studyAtelier = isStudyMode() ? h('button', {

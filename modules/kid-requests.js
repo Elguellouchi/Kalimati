@@ -20,19 +20,19 @@ const ORDER = { toilets: 1, pause: 2, aide: 3, mal: 4, calme: 5, boire: 6 };
 // leur comportement existant (comptage, coin calme) : on ne les duplique pas.
 export const REQUESTS = {
   pause: {
-    label: 'Pause', dr: 'Pause', ar: 'استراحة', emoji: '⏸️',
+    label: 'Pause', dr: 'نرتاح', ar: 'استراحة', emoji: '⏸️',
     say: ['J’ai besoin d’une pause', 'بغيت نرتاح', 'أحتاج إلى استراحة'],
   },
   aide: {
-    label: 'Aide', dr: '3awen', ar: 'مساعدة', emoji: '🤝',
-    say: ['Aide-moi, s’il te plaît', '3awenni 3afak', 'ساعدني من فضلك'],
+    label: 'Aide', dr: 'عاوني', ar: 'مساعدة', emoji: '🤝',
+    say: ['Aide-moi, s’il te plaît', 'عاوني عفاك', 'ساعدني من فضلك'],
   },
   mal: {
-    label: 'J’ai mal', dr: 'Kayderni', ar: 'يوجعني', emoji: '🤕',
+    label: 'J’ai mal', dr: 'كيضرني', ar: 'يوجعني', emoji: '🤕',
     say: ['J’ai mal', 'كيضرني', 'يوجعني'],
   },
   boire: {
-    label: 'Boire', dr: 'Chrab', ar: 'الشرب', emoji: '💧',
+    label: 'Boire', dr: 'نشرب', ar: 'الشرب', emoji: '💧',
     say: ['Je veux boire', 'بغيت نشرب', 'أريد أن أشرب'],
   },
 };
@@ -191,7 +191,7 @@ export function openRequestCard(kind, from = null) {
 
   let touchY = null;
   const layer = h('div', {
-    class: 'kid-request', role: 'dialog', 'aria-modal': 'true', 'aria-label': request.label,
+    class: 'kid-request', role: 'dialog', 'aria-modal': 'true', 'aria-label': word,
     dir: rtl ? 'rtl' : 'ltr',
     ontouchstart: (e) => { touchY = e.touches?.[0]?.clientY ?? null; },
     ontouchend: (e) => {
@@ -204,7 +204,7 @@ export function openRequestCard(kind, from = null) {
     card ? renderVisual({ visualKey: card.visualKey, emoji: card.emoji, label: card.fr, gram: card.gram, lexicon: card.lexicon }, { button: false })
       : h('span', { class: 'kid-request-emoji' }, request.emoji)),
   h('p', { class: 'kid-request-word' }, word),
-  h('p', { class: 'kid-request-sub', dir: 'rtl', lang: 'ar' }, request.dr),
+  request.dr === word ? null : h('p', { class: 'kid-request-sub', dir: 'rtl', lang: 'ar' }, request.dr),
   h('div', { class: 'kid-request-actions' },
     h('button', { type: 'button', class: 'kid-request-say', onclick: say }, `🔊 ${lang === 'ar' ? 'أعد' : lang === 'dr' ? 'عاود' : 'Redire'}`),
     kind === 'pause' ? h('button', { type: 'button', class: 'kid-request-calm', onclick: () => { close(); openCalm(lang); } }, `🌈 ${lotLText('calm', lang)}`) : null,

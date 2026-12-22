@@ -61,22 +61,11 @@ ok(`amazigh : ${AMAZIGH_TO_REVIEW.ui.length} menus, ${AMAZIGH_TO_REVIEW.cards.le
 
 // ---------- 4.2 Voix : jamais le français forcé sur un texte d'une autre langue ----------
 // Seuls ces appels disent « fr » en dur, et leur texte est toujours français. Tout nouvel appel fait échouer le test.
+// Lot AE (v10.99) : les textes d'écran ne forcent plus le français ; speak() cherche l'arabe en darija et en arabe.
 const FR_ONLY = [
-  ['speech.js', /speak\(card\.sayFr \|\| card\.fr, \{ lang: 'fr' \}\)/, 'mot français de la carte (dernier recours)'],
   ['speech.js', /speak\(natural, \{ lang: 'fr' \}\)/, 'phrase française accordée'],
   ['speech.js', /speak\(sentenceFr, \{ lang: 'fr' \}\)/, 'phrase française accordée'],
-  ['modules/ex-schedule.js', /speak\(`Fini ! Maintenant : \$\{next\.fr\}`, \{ lang: 'fr' \}\)/, 'routine en français (les autres langues passent avant)'],
-  ['modules/clinique.js', /speak\(`\$\{matrix\.verbFr\} \$\{item\.frSay\}\.`, \{ lang: 'fr' \}\)/, 'atelier clinique en français'],
-  ['modules/friends.js', /speak\(phrase\.fr, \{ lang: 'fr' \}\)/, 'phrase française de l’ami'],
-  ['modules/dashboard.js', /speak\(text, \{ lang: 'fr' \}\)/, 'aide adulte en français'],
-  ['modules/admin-files.js', /Bonjour \$\{draft\.name\}, bienvenue dans Kalimati !`, \{ lang: 'fr' \}/, 'accueil adulte en français'],
-  ['modules/admin-files.js', /Bienvenue \$\{draft\.name\} !`, \{ lang: 'fr' \}/, 'accueil adulte en français'],
-  ['modules/talk-tools.js', /speak\(board\.title, \{ lang: 'fr' \}\)/, 'nom de lieu écrit en français'],
-  ['modules/backup-ui.js', /speak\('Touchez votre langue\. [^']*', \{ lang: 'fr' \}\)/, 'aide adulte en français'],
   ['modules/trace-sound.js', /speak\(said, \{ lang: 'fr', rate: 0\.75 \}\)/, 'son de lettre française'],
-  ['modules/clinique.js', /speak\(target\.join\(' '\), \{ lang: 'fr', rate: 0\.8 \}\)/, 'lettres françaises à retrouver'],
-  ['modules/views-home.js', /speak\(clinicT\('clinic', 'fr'\), \{ lang: 'fr' \}\)/, 'nom français de l’espace clinique'],
-  ['modules/ortho-path.js', /else speak\(target\[1\], \{ lang: 'fr', rate: 0\.7 \}\);/, 'sons et syllabes français du parcours (Lot AD : le mot darija du lexique passe avant)'],
 ];
 const files = ['app.js', 'speech.js', ...fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js') && f !== 'locales-data.js').map((f) => `modules/${f}`)];
 let forced = 0;
@@ -90,6 +79,7 @@ for (const f of files) {
 assert.equal(forced, FR_ONLY.length);
 assert.doesNotMatch(read('app.js'), /'بيت الما' : '[^']*' \}|state\.lang === 'ar' \? 'الحمام' : 'بيت الما'/, 'le mot Toilettes ne doit plus tomber en darija pour une autre langue');
 assert.match(read('app.js'), /isExtraLang\(state\.lang\)\) speak\(cardSpeechText\(\{ id: 'c-besoins-toilettes'/);
+assert.match(read('modules/ex-schedule.js'), /speak\(`Fini ! Maintenant : \$\{next\.fr\}`\)/, 'voix de routine : texte français, dit en arabe si besoin');
 assert.match(read('modules/ex-schedule.js'), /if \(isExtraLang\(lang\)\) \{\s*if \(!next\) \{ speak\(tx\('allDone', lang\), \{ lang \}\)/);
 ok(`voix : ${forced} appels en français, tous sur un texte français ; Toilettes et routines dites dans la langue choisie`);
 

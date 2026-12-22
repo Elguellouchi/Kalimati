@@ -30,6 +30,8 @@ import { letterPoolForLevel, g1ModelDelayMs } from './lot-r-exercices.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
+import { arabicText } from './ecran-arabe.js';
+import * as AR from './contenu-arabe.js'; // Lot AE
 
 const params = (goalId) => {
   const l = levelOf(goalId).currentLevel;
@@ -442,14 +444,14 @@ function g1() {
     if (stageN === 5) return { label: 'Catégorie attendue (pour l’adulte)', text: item.catLabel || item.cat || item.fr };
     const verb = rPick(rand, G1_SHORT_VERBS.length ? G1_SHORT_VERBS : VERBS);
     const fem = /^une\b/.test(item.catLabel || '');
-    return { label: 'Phrase attendue (pour l’adulte)', text: `${fem ? 'la' : 'le'} ${item.fr} ${verb.fr}` };
+    return { label: 'Phrase attendue (pour l’adulte)', text: AR.inArabic() ? AR.nounVerb(item.fr, verb) : `${fem ? 'la' : 'le'} ${item.fr} ${verb.fr}` };
   };
   const pickItem = (p, rand) => {
     const stageN = p.stage;
     let candidates;
     if (stageN <= 2) candidates = pool('G.1', (c) => c.cat !== 'formes'); // mots fréquents du niveau
     else if (stageN === 3) candidates = CATALOG.filter((c) => c.emoji); // tout le catalogue
-    else if (stageN === 4) candidates = VERBS.map((v) => ({ id: `verb:${v.id}`, fr: v.fr, emoji: v.emoji, verb: true })); // actions
+    else if (stageN === 4) candidates = VERBS.map((v) => ({ id: `verb:${v.id}`, fr: AR.verbLabel(v), emoji: v.emoji, verb: true })); // actions
     else candidates = CATALOG.filter((c) => c.emoji && c.cat !== 'formes' && !c.fr.includes(' ')); // objets pour catégorie / phrase
     const base = candidates.length ? candidates : CATALOG;
     const fresh = base.filter((c) => !used.has(c.id));
@@ -496,10 +498,13 @@ function q1() {
     const stageN = p.stage;
     const rand = nextTrialRandom('Q.1');
     // Lot R (L R-25) : ordre fixe (a, m, s, i, r, puis o, l, u, f, n, v, puis b, p, d, t...), avec révision.
-    const fixedPool = letterPoolForLevel(p.level).map((l) => l.toUpperCase());
+    const latinPool = letterPoolForLevel(p.level).map((l) => l.toUpperCase());
+    const alphabet = AR.pickContent(ALPHABET, AR.ALPHABET_AR);
+    const fixedPool = AR.pickContent(latinPool, AR.ALPHABET_AR.slice(0, latinPool.length + (latinPool.length >= 26 ? 2 : 0)));
     const letters = fixedPool;
     const initial = p.level > 300 && rand() < 0.5;
-    const concept = initial ? rPick(rand, pool('Q.1', (c) => ALPHABET.includes(c.letter) && !c.fr.includes(' '))) : null;
+    const found = initial ? rPick(rand, pool('Q.1', (c) => (AR.inArabic() ? AR.arabicOneWord(c, 2, 9) && alphabet.includes(AR.arabicOneWord(c, 2, 9)[0]) : ALPHABET.includes(c.letter) && !c.fr.includes(' ')))) : null;
+    const concept = found && AR.inArabic() ? { ...found, letter: arabicText(found.fr)[0] } : found;
     const q1State = getTrialState('Q.1');
     // Ordre fixe (L R-25) : on repart de « a » au début de chaque étape, puis chaque niveau de
     // l'étape décale la lettre de départ pour travailler tout le vivier ; les essais avancent ensuite
@@ -508,14 +513,14 @@ function q1() {
     const stageOffset = Math.max(0, Math.round(Number(p.level) || 1) - (stageStarts[stageN] || 1));
     const letter = concept ? concept.letter : letters[((q1State.trialCount || 0) + stageOffset) % letters.length];
     const casing = letterCasing(stageN, rand);
-    const basePool = letters.includes(letter) ? letters : ALPHABET;
+    const basePool = letters.includes(letter) ? letters : alphabet;
     const count = wantChoices(p) - 1;
     const others = stageN >= 3
       ? pickCloseDistractors(basePool, { count, correct: letter, key: (l) => l, family: letterFamily, stage: stageN, rand })
       : rSample(rand, basePool.filter((l) => l !== letter), count);
     if (!others.length && basePool.length > 1) others.push(...rSample(rand, basePool.filter((l) => l !== letter), 1));
     // La consigne suit la casse du modèle affiché (L Q-18).
-    const ask = askTx('Q.1', concept ? `Par quelle lettre commence « ${concept.fr} » ?` : `Montre le ${applyCase(letter, casing.model)}`, p);
+    const ask = askTx('Q.1', concept ? `Par quelle lettre commence « ${arabicText(concept.fr)} » ?` : `Montre le ${applyCase(letter, casing.model)}`, p);
     setTimeout(() => speak(ask), 300);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
@@ -545,7 +550,9 @@ function r1() {
       : [];
     const other = otherPool.length ? rPick(rand, otherPool) : null;
     // Étape 4 et plus : on ne compte qu'une seule sorte d'objet (L Q-19).
-    const ask = askTx('R.1', withOthers && other
+    // « شحال من » et « كم » demandent le singulier : pas de pluriel à deviner en arabe.
+    const word = arabicText(thing.fr);
+    const ask = AR.inArabic() ? (withOthers && other ? `عد فقط: ${word}` : (getActiveLang() === 'dr' ? `شحال من ${word}؟` : `كم ${word} هنا؟`)) : askTx('R.1', withOthers && other
       ? `Compte seulement les ${frPlural(thing.fr).toLowerCase()}`
       : `Compte les ${frPlural(thing.fr).toLowerCase()}`, p);
     let counted = 0;
@@ -633,8 +640,9 @@ function r2() {
 const plain = (word) => word.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 function wordFor(goalId, rand) {
   const p = params(goalId);
-  if (p.level <= 25) return rPick(rand, [{ fr: 'papa', emoji: '👨' }, { fr: 'mama', emoji: '👩' }, { fr: childName().toLowerCase(), emoji: '👧' }]);
+  if (p.level <= 25) return rPick(rand, [{ fr: AR.pickContent('papa', 'بابا'), emoji: '👨' }, { fr: AR.pickContent('mama', 'ماما'), emoji: '👩' }, { fr: childName().toLowerCase(), emoji: '👧' }]);
   const maxLen = p.level <= 150 ? 4 : (p.level <= 500 ? 6 : 10);
+  if (AR.inArabic()) { const c = rPick(rand, pool(goalId, (x) => AR.arabicOneWord(x, 3, maxLen))); return { ...c, fr: AR.arabicOneWord(c, 3, maxLen) }; }
   return rPick(rand, pool(goalId, (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && plain(c.fr).length <= maxLen && plain(c.fr).length >= 3));
 }
 // Lettres pièges (L Q-20) : 1 ou 2 à l'étape 3, 2 à l'étape 4, 3 aux étapes 5 et 6.
@@ -647,7 +655,7 @@ function trapLetterCount(stage, rand) {
 const trapsFor = (word, stage, rand) => {
   const n = trapLetterCount(stage, rand);
   if (!n) return [];
-  return rSample(rand, ALPHABET.filter((l) => !word.includes(l)), n);
+  return rSample(rand, AR.pickContent(ALPHABET, AR.TRAP_LETTERS_AR).filter((l) => !word.includes(l)), n);
 };
 
 function t2(ctx) {
@@ -717,10 +725,11 @@ function t3(ctx) {
     // Étape 3 et plus : les lettres sont mélangées avec les pièges ; les pièges ne font pas avancer.
     const rowEntries = stageN >= 3 ? rShuffle(rand, entries) : entries;
     const row = h('div', { class: 'spell-row' }, rowEntries.map(({ letter, i, trap }) => h('button', { type: 'button', class: `letter-card small${trap ? ' trap' : ''}`, onclick: async (e) => {
-      if (i < 0) { e.currentTarget.classList.add('wiggle-soft'); setTimeout(() => e.currentTarget.classList.remove('wiggle-soft'), 400); return; }
+      const card = e.currentTarget; // gardé : le navigateur l'efface dès la fin du toucher
+      if (i < 0) { card.classList.add('wiggle-soft'); setTimeout(() => card.classList.remove('wiggle-soft'), 400); return; }
       if (i !== index) return;
       index += 1;
-      e.currentTarget.classList.add('lit');
+      card.classList.add('lit');
       await speak(letter);
       if (index === word.length) speak(concept.fr);
     } }, letter)));

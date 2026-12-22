@@ -298,7 +298,7 @@ const EX_UI_DR_ARABE = {
   exShowLetter: 'وري لي {letter}',
   exAskLetter: 'سولو: « شنو هاد الحرف؟ »',
   exLetterSound: 'شنو الحرف لي كيدير هاد الصوت؟',
-  exSlideLetter: 'جرّ كونسون على ڤواييل: كيلسقو وكيتقراو.',
+  exSlideLetter: 'جر حرف على ا ولا و ولا ي: كيتلاصقو وكيتقراو.',
   exQuantity: 'الكمية:',
   exHowMany: 'شحال؟',
   exCloudCount: 'كبسي على السحابة لي جاية مع كل رقم كيڭولو الطفل.',

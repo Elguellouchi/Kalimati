@@ -1,0 +1,32 @@
+# Lot AE — Darija et arabe complets, sans français (v10.99)
+
+Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
+
+## Ce qui change pour la famille
+
+- En darija et en arabe, l'écran n'affiche plus de français : ni dans les jeux, ni dans les réglages, ni dans les espaces adultes.
+- La règle d'Aziz (21/12) est appliquée partout : la darija quand elle est connue, sinon l'arabe classique. Jamais un mélange.
+- La voix ne lit plus de français en darija ou en arabe (61 jeux concernés avant, 0 après).
+- Les jeux de lettres, de syllabes, de mots, de rimes et de comptines ont un contenu arabe (lettres arabes, mots darija ou arabes). En français, rien ne change.
+- Écriture : l'enfant trace des lettres arabes en darija et en arabe.
+- Plusieurs vraies pannes trouvées en ouvrant les 134 jeux sont réparées (liste plus bas).
+
+## Exigences faites
+
+- AE-01 — dictionnaire français → arabe de l'interface (`modules/textes-ar-1..8.js`, chargé seulement en darija ou en arabe) et fonction `toArabic` (`modules/texte-arabe.js`) : textes entiers, textes avec un nom ou un nombre, textes coupés.
+- AE-02 — couche d'écran (`modules/ecran-arabe.js`) : chaque texte affiché, étiquette, liste et fenêtre passe par le dictionnaire. Les zones `translate="no"` (noms de langues, contenu saisi) ne sont jamais touchées.
+- AE-03 — voix : `speak()` traduit un texte français avant de le dire, sauf demande explicite en français. La reconnaissance vocale écoute l'arabe marocain.
+- AE-04 — contenu arabe des jeux de langue (`modules/contenu-arabe.js`), listes françaises rangées dans `modules/contenu-niveaux.js`.
+- AE-05 — pannes réparées : T.3 et D.5 (jeu arrêté), V.3 (étoiles non remises), E.1 (message absent), B.13 (ombre remplacée par un carré noir), C.10 (accord du verbe), B.11 (« pousse » ambigu), R.5 (« كتر moins »), étoile vide sur iPhone, guillemets « x », trois sons annoncés sans fichier.
+- AE-06 — version 10.99 partout (web, Android 1099, iOS build 1099).
+
+## Exigences non faites et pourquoi
+
+- Relecture par un locuteur natif : les nouveaux textes arabes sont écrits sans relecture humaine. Liste à relire dans le dossier partagé du projet.
+- Paires minimales (pain / bain) : exercice de sons français, voir le jeu.
+- Nouvelles voix Achird : la fabrication tourne sur le PC d'Aziz. Aucune voix qui marche n'est remplacée par une voix absente.
+- iPhone (App Store) : un nouveau build TestFlight est nécessaire, sur le oui d'Aziz.
+
+## Tests lancés et résultat
+
+`npm test` complet, dont `tools/test-lot-ae.mjs` ; navigateur : `tools/e2e/lot-ae-sans-francais.spec.mjs` (Chromium et WebKit) dans la CI GitHub.

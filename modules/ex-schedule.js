@@ -27,16 +27,16 @@ import { growGardenOncePerDay } from './rewards-kids.js';
 
 // Lot I (I5, maquette E09) : petits mots de la frise verticale, dans la langue de l'enfant.
 const SCHED_WORDS = {
-  now: { fr: 'nous sommes à l’étape {n}', en: 'we are at step {n}', ar: 'نحن في الخطوة {n}' },
-  done: { fr: 'Fait', en: 'Done', ar: 'تم' },
-  after: { fr: 'Après', en: 'After', ar: 'بعد' },
-  allDone: { fr: 'tout est fini', en: 'all done', ar: 'كل شيء انتهى' },
+  now: { fr: 'nous sommes à l’étape {n}', en: 'we are at step {n}', dr: 'حنا ف المرحلة {n}', ar: 'نحن في الخطوة {n}' },
+  done: { fr: 'Fait', en: 'Done', dr: 'سالينا', ar: 'تم' },
+  after: { fr: 'Après', en: 'After', dr: 'من بعد', ar: 'بعد' },
+  allDone: { fr: 'tout est fini', en: 'all done', dr: 'كلشي سالا', ar: 'كل شيء انتهى' },
   // Lot L (L3-d) : la fin de journée se dit avec Nour, jamais avec un score.
-  dayDone: { fr: 'Bravo, ta journée est finie', en: 'Well done, your day is finished', ar: 'برافو، نهارك سالا' },
+  dayDone: { fr: 'Bravo, ta journée est finie', en: 'Well done, your day is finished', dr: 'برافو، نهارك سالا', ar: 'أحسنت، انتهى يومك' },
 };
 function schedWord(key, lang, vars = {}) {
   const table = SCHED_WORDS[key] || SCHED_WORDS.done;
-  const raw = table[lang] || table.fr;
+  const raw = (lang === 'dr' && !isDarijaArabicScript() ? '' : table[lang]) || table.fr;
   return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? String(vars[name]) : match));
 }
 
@@ -244,7 +244,7 @@ export function scheduleView(ctx) {
     const recording = dr ? next.audioDr : next.audioFr;
     if (recording) { speak(arabic ? 'تم' : 'Fini', { lang: voiceLang() }).then(() => playBlob(recording)); return; }
     if (arabic && next.ar) speak(`تم! دابا: ${next.ar}`, { lang: 'ar' });
-    else speak(`Fini ! Maintenant : ${next.fr}`, { lang: 'fr' });
+    else speak(`Fini ! Maintenant : ${next.fr}`);
   }
 
   async function check(step, { fromTimer = false } = {}) {

@@ -15,6 +15,8 @@ import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer } from './modules/voic
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
 import { scriptRuns, spokenWord } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
 import { normWord } from './modules/word-key.js';
+import { getActiveLang } from './modules/section-i18n.js';
+import { arabicText, wantsArabic } from './modules/ecran-arabe.js'; // Lot AE : plus de français en darija ni en arabe
 
 const RATE = 0.85;
 // Sur Android (Chrome), une phrase lancée juste après cancel() est perdue : on attend un court instant.
@@ -163,9 +165,13 @@ export function unlockAudio() {
 // Lot AD : la voix suit l'écriture du texte. Lettres arabes → voix arabe ; lettres latines en darija
 // ou en arabe → voix française (jamais un mot français lu avec l'accent de la voix arabe).
 // Un texte qui mélange les deux écritures est dit en morceaux, chacun avec sa voix.
-export async function speak(text, { lang = 'fr', rate = RATE } = {}) {
-  const runs = scriptRuns(text, lang);
-  if (!runs.length) return speakOne(text, lang, rate);
+// Lot AE : en darija et en arabe, une phrase restée en français est dite en arabe. lang: 'fr' écrit
+// exprès par l'appelant garde le français (lettres à lire, liste des langues, deuxième langue du binôme).
+export async function speak(words, { lang, rate = RATE } = {}) {
+  const child = getActiveLang();
+  const text = lang === 'fr' ? words : arabicText(words, child);
+  const runs = scriptRuns(text, lang || (text !== words ? 'ar' : 'fr'));
+  if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
   for (const run of runs) await speakOne(run.text, run.lang, rate);
   return undefined;
 }
@@ -295,7 +301,7 @@ export function playVoiceFile(url) {
 function sayWithPhoneVoice(card, lang) {
   const arabic = card.sayAr || card.ar;
   if (lang === 'dr' && arabic && arabicVoiceLikely()) return speak(arabic, { lang: 'ar' });
-  return speak(card.sayFr || card.fr, { lang: 'fr' });
+  return speak(card.sayFr || card.fr); // Lot AE : sans mot arabe sur la carte, speak() cherche le texte en arabe (darija, arabe)
 }
 
 // Ordre : 1) voix enregistrée par le parent ; 2) voix par défaut livrée avec l'app ; 3) voix du téléphone.
@@ -359,7 +365,7 @@ export function findCardForTarget(targetId, word, cards = []) {
 export function sayWordIn(word, lang = 'fr') {
   const said = spokenWord(word, lang);
   if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
-  return speak(said.text, { lang: said.lang });
+  return speak(said.text, said.missing || (wantsArabic(lang) && said.lang === 'fr') ? {} : { lang: said.lang });
 }
 // Lot AD : sans carte, le mot est dit dans la langue de l'enfant. En darija, le mot darija du lexique
 // avec la voix arabe ; s'il manque, le mot français avec la voix française (noté dans le journal).
@@ -376,7 +382,7 @@ export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   if (card) return sayCard(card, lang);
   if (!word) return undefined;
   if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
-  return speak(said.text, { lang: said.lang });
+  return speak(said.text, wantsArabic(lang) && said.lang === 'fr' ? {} : { lang: said.lang });
 }
 
 
@@ -466,13 +472,14 @@ export function recognizeSpeech({ expected = '', lang = 'fr', timeoutMs = 4500 }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR || !cloudSpeechAllowed || !isTeamMode()) { resolve({ supported: false, heard: false, transcript: '', match: false }); return; }
     const rec = new SR();
-    rec.lang = lang === 'dr' || lang === 'ar' ? 'ar-MA' : 'fr-FR';
+    const arabic = lang === 'dr' || lang === 'ar' || wantsArabic(getActiveLang()); // Lot AE : l'enfant répond en arabe
+    rec.lang = arabic ? 'ar-MA' : 'fr-FR';
     rec.interimResults = true;
     rec.maxAlternatives = 5;
     let best = '';
     let matched = false;
     let done = false;
-    const target = normSpeech(expected);
+    const target = normSpeech(arabic ? arabicText(expected, getActiveLang()) : expected);
     const finish = (heard) => {
       if (done) return;
       done = true;

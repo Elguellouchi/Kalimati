@@ -280,7 +280,7 @@ export function sayFriendPhrase(friendId, { index = 0, lang = 'fr' } = {}) {
   const phrase = f.phrases[phraseIdx];
   if (!phrase) return;
   const darija = lang === 'dr' || lang === 'ar';
-  const phoneVoice = () => (darija ? speak(phrase.ar || phrase.dr, { lang: 'ar' }) : speak(phrase.fr, { lang: 'fr' }));
+  const phoneVoice = () => (darija ? speak(phrase.ar || phrase.dr, { lang: 'ar' }) : speak(phrase.fr));
   // v9.14 : voix Shimmer préparée à l'avance (2 phrases par ami), sinon voix du téléphone.
   const n = f.phrases[index] ? index + 1 : 1;
   if (n > 2) { phoneVoice(); return; }

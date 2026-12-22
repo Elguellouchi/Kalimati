@@ -48,7 +48,7 @@ import { loadOnlineLookupSetting } from './modules/online-bank.js';
 import { loadNetworkMode } from './modules/network-policy.js';
 import { loadStudyMode, spaceVisibleInStudy } from './modules/study-mode.js';
 import { setTimerShowNumbers, TIMER_SETTING_KEY } from './modules/timer.js';
-import { setActiveLang, tx } from './modules/section-i18n.js';
+import { setActiveLang, tx } from './modules/section-i18n.js'; import { arabicScreenReady } from './modules/ecran-arabe.js';
 import { clinicT } from './modules/clinic-i18n.js';
 import { startAppUpdateWatch } from './modules/app-update.js';
 import { createCardLoader } from './modules/app-boot.js';
@@ -508,7 +508,7 @@ async function loadInitialState() {
   // connue avant le premier écran : sinon les mots s'affichent en arabizi une seconde puis sautent.
   const savedDarijaScript = saved.darijaScript;
   setDarijaScript(isDarijaScript(savedDarijaScript) ? savedDarijaScript : 'arabe');
-  applyLangDir(); // v10.22 (Lot 2) : langue + sens de lecture (arabe et darija arabe = rtl)
+  const arabicReady = arabicScreenReady(state.lang); applyLangDir(); // Lot AE : textes arabes prêts avant le premier écran ; v10.22 (Lot 2) : langue + sens de lecture (arabe et darija arabe = rtl)
   bindStartupListeners();
   // v10.7 : écriture amazighe choisie (tifinagh + latin par défaut) et voix amazighes en mémoire (sans bloquer l'ouverture).
   state.amazighScript = isAmazighScript(saved.amazighScript) ? saved.amazighScript : 'both';
@@ -547,7 +547,7 @@ async function loadInitialState() {
   await loadOnlineLookupSetting().catch(() => {});
   await aacReady;
   await Promise.all([friendsReady, morphologyReady, eyeReady, levelsReady, onboardingReady]);
-  const cards = await loadCards();
+  await arabicReady; const cards = await loadCards();
   // Le délai de 6 s a pu déjà basculer en mode secours : les cartes du téléphone ne remplacent
   // alors plus les cartes de secours (elles reviendront au prochain démarrage, comme annoncé).
   if (!isFallbackMode()) state.cards = cards; try { app.startIdleVoiceScan(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'voice_idle_scan_failed', { module: 'app.js:loadInitialState', sev: 'warn' }); } // Lot K bis (KB2) : prépare les voix pendant l'accueil ; une touche de clavier arrête ce travail (voir views.js).

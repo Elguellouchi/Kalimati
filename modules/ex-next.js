@@ -12,7 +12,7 @@ import { hygieneHubScreen } from './ex-hygiene.js';
 import { h, btn, escapeHtml, svgNode } from './util.js';
 import { speak, sayWordIn, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { playClap } from '../media.js';
-import { recordTrial, ratingPanel, firstName, sisterName, people } from './aba.js';
+import { recordTrial, ratingPanel, firstName, sisterName, people, profile } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sequenceBoard, tokenBoard, praise, bigCard, autoNext } from './widgets.js';
 import { visualTimer, hourglass } from './timer.js';
@@ -24,8 +24,11 @@ import { CATALOG, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { conceptVisual, emojiSvg, prefetch } from './online-bank.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
+import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, SYLLABLES, SENTENCES, WEATHER, pronounVerb } from './contenu-niveaux.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
+import { arabicText } from './ecran-arabe.js';
+import * as AR from './contenu-arabe.js'; // Lot AE
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -187,7 +190,6 @@ const a5 = coachGame('A.5', (rand, p) => {
   return { item: `${count}-jetons`, ask: `On gagne ${count} étoiles, puis la récompense !`, body: [tokenBoard({ count }).element], labels: { plus: 'A attendu sa récompense ✅' } };
 });
 
-const ACTIVITY_CARDS = [['🧸', 'Jeu'], ['🪑', 'Table'], ['🧩', 'Puzzle'], ['🖍️', 'Dessin'], ['📖', 'Livre'], ['🍽️', 'Repas'], ['🛁', 'Bain'], ['🌳', 'Dehors']];
 const a6 = coachGame('A.6', (rand) => {
   const [first, then, other] = rSample(rand, ACTIVITY_CARDS, 3);
   const board = h('div', { class: 'first-then' });
@@ -271,7 +273,7 @@ const b10 = choiceGame('B.10', (rand, p, pick) => {
     choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
 
-const NATURAL = [[['🥚', 'œuf'], ['🐣', 'poussin'], ['🐔', 'poule']], [['🌱', 'graine'], ['🌿', 'pousse'], ['🌻', 'fleur']], [['🥣', 'préparer'], ['🍰', 'gâteau'], ['😋', 'manger']], [['😴', 'dormir'], ['⏰', 'réveil'], ['🥐', 'petit-déjeuner']], [['🍎', 'pomme entière'], ['🔪', 'couper'], ['🍽️', 'manger']]];
+const NATURAL = [[['🥚', 'œuf'], ['🐣', 'poussin'], ['🐔', 'poule']], [['🌱', 'graine'], ['🌿', 'jeune plante'], ['🌻', 'fleur']], [['🥣', 'préparer'], ['🍰', 'gâteau'], ['😋', 'manger']], [['😴', 'dormir'], ['⏰', 'réveil'], ['🥐', 'petit-déjeuner']], [['🍎', 'pomme entière'], ['🔪', 'couper'], ['🍽️', 'manger']]];
 const b11 = orderGame('B.11', (rand, p) => {
   const routines = Object.values(SEQUENCES).filter((s) => s.length >= 3);
   const steps = p.level <= 150 || rand() < 0.4 ? rPick(rand, NATURAL) : rPick(rand, routines).slice(0, Math.min(4, 3 + Math.floor(p.level / 400)));
@@ -293,14 +295,14 @@ const b12 = choiceGame('B.12', (rand, p, pick) => {
   const r = shapes.indexOf(answer.s); const c = colors.indexOf(answer.col);
   const grid = h('div', { class: 'matrix-grid', style: { '--n': n } }, shapes.flatMap((s, i) => colors.map((col, j) => (i === r && j === c ? h('span', { class: 'mystery' }, '❓') : shapeTile(s, col)))));
   const wrong = rShuffle(rand, combos.filter((x) => x !== answer)).slice(0, choicesWant('B.12') - 1);
-  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: `${answer.s[1]} ${answer.col[1]}`, top: grid,
+  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: AR.inArabic() ? AR.shapeWords(answer.s[1], answer.col[1]) : `${answer.s[1]} ${answer.col[1]}`, top: grid,
     choices: [answer, ...wrong].map(({ s, col }) => ({ correct: s === answer.s && col === answer.col, render: () => shapeTile(s, col) })) };
 });
 
 const b13 = choiceGame('B.13', (rand, p, pick) => {
   const allB13 = pool('B.13', (c) => !['formes', 'lieux', 'corps'].includes(c.cat));
   const { target, set } = pickSet(pick, rand, allB13, (c) => c.id, choicesWant('B.13'));
-  const shadow = h('div', { class: 'big-card model-card silhouette' }, emojiTile(target.emoji));
+  const shadow = h('div', { class: 'big-card model-card silhouette' }, h('span', { class: 'visual concept-visual emoji' }, target.emoji)); // Lot AE : l'image seule ; avant, son fond coloré donnait un carré tout noir
   return { ask: 'À qui est cette ombre ?', item: target.id, word: target.fr, top: shadow, choices: set.map((c) => ({ correct: c === target, render: () => emojiTile(c.emoji) })) };
 });
 
@@ -396,17 +398,18 @@ const c8 = () => trialLoop((next) => {
 const c9 = choiceGame('C.9', (rand, p, pick) => {
   // L S-06 : le moteur choisit le verbe-cible.
   const { target: verb, set } = pickSet(pick, rand, VERBS, (v) => v.id, choicesWant('C.9'));
-  return { ask: `Qui ${verb.fr} ?`, item: verb.id, word: verb.fr, choices: set.map((v) => ({ correct: v === verb, render: () => emojiTile(v.emoji) })) };
+  return { ask: `Qui ${AR.verbLabel(verb)} ?`, item: verb.id, word: AR.verbLabel(verb), choices: set.map((v) => ({ correct: v === verb, render: () => emojiTile(v.emoji) })) };
 });
 
 const PRONOUNS = [['il', '👦'], ['elle', '👧'], ['ils', '👦👦'], ['elles', '👧👧']];
 const c10 = choiceGame('C.10', (rand, p, pick) => {
-  const verb = rPick(rand, VERBS.slice(0, 20));
+  const verb = rPick(rand, VERBS.slice(0, 20)); const vAr = AR.inArabic() ? rPick(rand, AR.PRONOUN_VERBS_AR) : null;
   // C.10 : 4 pronoms seulement, donc 4 images au plus.
   // L S-06 : le moteur choisit le pronom-cible.
   const { target, set } = pickSet(pick, rand, PRONOUNS, (x) => x[0], Math.min(PRONOUNS.length, choicesWant('C.10')));
-  const tile = ([, who]) => h('span', { class: 'pronoun-tile' }, who, h('small', {}, verb.emoji));
-  return { ask: `Montre : ${target[0]} ${verb.fr}`, item: target[0], word: `${target[0]} ${verb.fr}`, choices: set.map((x) => ({ correct: x === target, render: () => tile(x) })) };
+  const tile = ([, who]) => h('span', { class: 'pronoun-tile' }, who, h('small', {}, vAr ? vAr[0] : verb.emoji));
+  const phrase = vAr ? `${AR.PRONOUNS_AR[target[0]]} ${vAr[1 + PRONOUNS.indexOf(target)]}` : pronounVerb(target[0], verb.fr);
+  return { ask: `Montre : ${phrase}`, item: target[0], word: phrase, choices: set.map((x) => ({ correct: x === target, render: () => tile(x) })) };
 });
 
 // ---------- D, E : imitation ----------
@@ -416,17 +419,17 @@ const d4 = coachGame('D.4', (rand) => {
 });
 const FACES = ['content', 'triste', 'colere', 'peur'];
 const d5 = coachGame('D.5', (rand) => {
-  const e = EMOTIONS.find((x) => x.id === rPick(rand, FACES));
+  const id = rPick(rand, FACES); // tiré une seule fois : avant, il changeait à chaque comparaison et le jeu pouvait planter
+  const e = EMOTIONS.find((x) => x.id === id);
   return { item: e.id, ask: `Fais comme moi : ${e.fr}`, body: [h('div', { class: 'big-card' }, renderVisual({ vkey: e.vkey, label: e.fr }))], labels: { plus: 'Expression imitée ✅' } };
 });
-const OBJECT_ACTIONS = [['🥄', 'Tourner la cuillère dans le bol'], ['🥁', 'Taper sur le tambour'], ['🧸', 'Faire un câlin à la peluche'], ['🚗', 'Faire rouler la voiture'], ['🧱', 'Poser un cube sur un autre'], ['📖', 'Ouvrir le livre'], ['🎩', 'Mettre le chapeau'], ['🔔', 'Secouer la clochette']];
 const d6 = coachGame('D.6', (rand) => {
   const pair = rSample(rand, OBJECT_ACTIONS, 2);
   const [row, show] = showSequence(pair);
   const hide = btn('⏳ Cacher et attendre 5 s', () => { row.style.visibility = 'hidden'; setTimeout(() => speak('À toi !'), 5000); }, 'ghost');
   return { item: pair.map((a) => a[1]).join('>'), ask: 'Regarde ce que je fais avec les objets', body: [row, show, hide], labels: { plus: 'Les 2 actions, plus tard ✅' } };
 });
-const longWords = () => CATALOG.filter((c) => !c.fr.includes(' ') && c.syllables.length >= 3 && c.syllables.length <= 4);
+const longWords = () => (AR.inArabic() ? AR.LONG_WORDS_AR : CATALOG).filter((c) => !c.fr.includes(' ') && c.syllables.length >= 3 && c.syllables.length <= 4);
 const e4 = coachGame('E.4', (rand) => {
   const w = rPick(rand, longWords());
   const pills = h('div', { class: 'syllables' }, emojiTile(w.emoji), w.syllables.map((s) => h('span', { class: 'pill' }, s)));
@@ -446,11 +449,11 @@ const LONG_PHRASES = () => CATALOG.filter((c) => ['fruits', 'repas', 'jouets'].i
   { id: `joue-${c.id}`, words: ['Je', 'joue', 'avec', 'le', c.fr], emoji: c.emoji },
 ]);
 const e5 = coachGame('E.5', (rand, p) => {
-  const ph = rPick(rand, LONG_PHRASES());
+  const ph = { ...rPick(rand, LONG_PHRASES()) };
+  if (AR.inArabic()) ph.words = AR.longPhraseWords(ph.id.split('-')[0], arabicText(ph.words[4]));
   const words = p.level <= 300 ? ph.words.slice(1) : ph.words;
   return { item: ph.id, body: [emojiTile(ph.emoji), ...showSequence(words.map((w) => ['💬', w]))], labels: { plus: 'Phrase répétée ✅' } };
 });
-const VOICES = [['🤫', 'Voix douce', { rate: 0.8 }], ['📢', 'Voix forte', { rate: 0.85 }], ['🐢', 'Voix lente', { rate: 0.5 }], ['🐇', 'Voix rapide', { rate: 1.3 }]];
 const e6 = coachGame('E.6', (rand) => {
   const [emoji, text, opts] = rPick(rand, VOICES);
   return { item: text, body: [bigCard(emoji, text), btn('🔊 Exemple', () => speak(`${text}. Bonjour !`, opts), 'primary')], ask: `Dis « Bonjour » avec une ${text.toLowerCase()}`, labels: { plus: 'Voix adaptée ✅' } };
@@ -461,7 +464,6 @@ const f4 = coachGame('F.4', (rand) => {
   const c = rPick(rand, pool('F.4', (x) => ['repas', 'fruits', 'jouets'].includes(x.cat)));
   return { item: c.id, body: showSequence([['🙋', 'Je veux'], [c.emoji, c.fr], ['🙏', 's’il te plaît']]), expected: `« Je veux ${c.fr}, s’il te plaît »`, labels: { plus: 'Demande complète ✅' } };
 });
-const OBSTACLES = [['🍾', 'La bouteille est fermée'], ['📦', 'La boîte ne s’ouvre pas'], ['🧸', 'La peluche est trop haute'], ['👟', 'Le lacet est défait'], ['🧥', 'La fermeture est coincée'], ['🧃', 'La paille ne rentre pas']];
 const f5 = coachGame('F.5', (rand) => {
   const [emoji, text] = rPick(rand, OBSTACLES);
   return { item: text, body: [bigCard(emoji, text), h('button', { type: 'button', class: 'big-card social-card', onclick: () => speak('Aide-moi, s’il te plaît') }, h('span', { class: 'emoji' }, '🤝'), h('span', { class: 'label' }, 'Aide-moi'))], labels: { plus: 'A demandé de l’aide ✅' } };
@@ -481,22 +483,19 @@ const f7 = coachGame('F.7', (rand) => {
 // ---------- G, H : dénomination et intraverbal ----------
 const g4 = coachGame('G.4', (rand) => {
   const c = rPick(rand, pool('G.4', (x) => x.color && !['formes', 'corps'].includes(x.cat)));
-  return { item: c.id, body: [h('div', { class: 'big-card' }, pic(c, 'best'))], expected: `« ${c.fr} ${c.color} »`, labels: { plus: 'Nom + couleur ✅' } };
+  return { item: c.id, body: [h('div', { class: 'big-card' }, pic(c, 'best'))], expected: AR.inArabic() ? `${arabicText(c.fr)} + ${arabicText(c.color)}` : `« ${c.fr} ${c.color} »`, labels: { plus: 'Nom + couleur ✅' } };
 });
-const PARTS = [['🐶', 'chien', 'la tête, la queue, les pattes, les oreilles'], ['🐱', 'chat', 'les moustaches, la queue, les pattes'], ['🚗', 'voiture', 'les roues, les portes, le volant'], ['🐟', 'poisson', 'les nageoires, la queue'], ['🌳', 'arbre', 'le tronc, les branches, les feuilles'], ['🪑', 'chaise', 'le dossier, les pieds'], ['🐘', 'éléphant', 'la trompe, les oreilles'], ['🐦', 'oiseau', 'le bec, les ailes, les plumes'], ['🏠', 'maison', 'le toit, la porte, les fenêtres'], ['🧒', 'enfant', 'la tête, les bras, les jambes']];
 const g5 = coachGame('G.5', (rand) => { const [emoji, name, parts] = rPick(rand, PARTS); return { item: name, body: [bigCard(emoji, name)], ask: `Montre et dis les parties : ${name}`, expected: parts, labels: { plus: 'Parties nommées ✅' } }; });
 const g6 = coachGame('G.6', (rand) => {
   const g = rPick(rand, GROUPS.filter((x) => x.items.length >= 4));
   return { item: g.id, ask: 'Comment on appelle tout ça ?', body: [h('div', { class: 'choices', style: { '--cols': 4 } }, rSample(rand, g.items, 4).map((c) => h('div', { class: 'choice' }, pic(c))))], expected: g.label, labels: { plus: 'Catégorie dite ✅' } };
 });
-const G7_ACTIONS = [['mange', '🍎', 'une pomme'], ['boit', '🥛', 'du lait'], ['lit', '📖', 'un livre'], ['lance', '⚽', 'le ballon'], ['coupe', '✂️', 'le papier'], ['lave', '🧼', 'ses mains'], ['dessine', '🖍️', 'une fleur'], ['porte', '🎒', 'le sac']];
 const g7 = coachGame('G.7', (rand) => {
+  if (AR.inArabic()) { const [em, him, her] = rPick(rand, AR.G7_AR); const dad = rand() < 0.5; const said = dad ? `بابا ${him}` : `ماما ${her}`; return { item: said, body: [h('div', { class: 'pattern-row big' }, h('span', {}, dad ? '👨' : '👩'), h('span', {}, em))], ask: 'Qu’est-ce qui se passe ?', expected: `«${said}»`, labels: { plus: 'Qui + fait + quoi ✅' } }; }
   const who = rPick(rand, [['👨', 'Papa'], ['👩', 'Maman'], ['👧', sisterName()], ['🧒', firstName()]]);
   const [verb, emoji, obj] = rPick(rand, G7_ACTIONS);
   return { item: `${who[1]}-${verb}`, body: [h('div', { class: 'pattern-row big' }, h('span', {}, who[0]), h('span', {}, emoji))], ask: 'Qu’est-ce qui se passe ?', expected: `« ${who[1]} ${verb} ${obj} »`, labels: { plus: 'Qui + fait + quoi ✅' } };
 });
-const WH_WHERE = [['Où on dort ?', '🛏️', 'lit'], ['Où on se lave ?', '🛁', 'baignoire'], ['Où on fait les courses ?', '🛒', 'supermarché'], ['Où vivent les poissons ?', '🌊', 'mer'], ['Où on met les habits ?', '🚪', 'armoire'], ['Qui conduit le bus ?', '🧑‍✈️', 'chauffeur'], ['Qui s’occupe des malades ?', '🧑‍⚕️', 'docteur'], ['Qui éteint le feu ?', '🧑‍🚒', 'pompier'], ['Qui fait le pain ?', '🥖', 'boulanger'], ['Qui travaille à l’école ?', '👩‍🏫', 'maîtresse']];
-const WH_WHEN = [['Quand est-ce qu’on dort ?', '🌙', 'la nuit'], ['Quand prend-on le petit-déjeuner ?', '🌅', 'le matin'], ['Quand met-on un manteau ?', '❄️', 'quand il fait froid'], ['Pourquoi prend-on un parapluie ?', '🌧️', 'parce qu’il pleut'], ['Pourquoi on mange ?', '😋', 'parce qu’on a faim'], ['Pourquoi on boit ?', '🥵', 'parce qu’on a soif'], ['Pourquoi va-t-on au lit ?', '🥱', 'parce qu’on est fatigué'], ['Pourquoi se lave-t-on les mains ?', '🦠', 'parce qu’elles sont sales']];
 const whGame = (goalId, list) => choiceGame(goalId, (rand, p, pick) => {
   // L S-06 : le moteur choisit la réponse-cible (item enregistré = libellé de la réponse).
   const { target: first, set } = pickSet(pick, rand, list, (x) => x[2], Math.min(list.length, choicesWant(goalId)));
@@ -511,7 +510,6 @@ const h6 = coachGame('H.6', (rand) => {
   }));
   return { item: g.id, ask: `Dis-moi 3 mots : ${g.label.toLowerCase()}`, body: [slots, h('p', { class: 'note' }, 'Touchez une case à chaque mot dit.')], expected: rSample(rand, g.items, 6).map((c) => c.fr).join(', '), labels: { plus: '3 mots cités ✅' } };
 });
-const OPPOSITES = [['🔥', 'chaud', '🧊', 'froid'], ['🐘', 'grand', '🐭', 'petit'], ['🚪', 'ouvert', '🔒', 'fermé'], ['☀️', 'jour', '🌙', 'nuit'], ['😊', 'content', '😢', 'triste'], ['⬆️', 'haut', '⬇️', 'bas'], ['🐇', 'rapide', '🐢', 'lent'], ['💡', 'allumé', '🌑', 'éteint'], ['🧼', 'propre', '🟫', 'sale'], ['🍽️', 'plein', '🥣', 'vide']];
 const h7 = choiceGame('H.7', (rand, p, pick) => {
   // L S-06 : le moteur choisit le mot-cible (premier mot de la paire, comme item enregistré).
   const { target: first, set } = pickSet(pick, rand, OPPOSITES, (x) => x[1], Math.min(OPPOSITES.length, choicesWant('H.7')));
@@ -520,7 +518,6 @@ const h7 = choiceGame('H.7', (rand, p, pick) => {
 });
 
 // ---------- K, L, M, N, P ----------
-const PLAYS = { 'Le docteur': [['🩺', 'Écouter le cœur'], ['🌡️', 'Prendre la température'], ['🩹', 'Mettre un pansement'], ['💊', 'Donner le médicament']], 'La cuisine': [['🥕', 'Couper les légumes'], ['🍲', 'Mettre dans la casserole'], ['🥄', 'Tourner'], ['🍽️', 'Servir la poupée']], 'L’école': [['🎒', 'Poser le cartable'], ['✏️', 'Écrire'], ['📖', 'Lire une histoire'], ['👏', 'Dire bravo']] };
 const k2 = coachGame('K.2', (rand) => { const name = rPick(rand, Object.keys(PLAYS)); return { item: name, ask: `On joue : ${name}`, body: [sequenceBoard(PLAYS[name]).element], labels: { plus: 'Toutes les étapes, seule ✅' } }; });
 function memoryGame(rand, pairs) {
   const deck = rShuffle(rand, pairs.flatMap((c) => [c, c]));
@@ -554,7 +551,8 @@ const l4 = choiceGame('L.4', (rand, p, pick) => {
   const target = EMOTIONS.find((e) => e.id === s.emotion) || rPick(rand, EMOTIONS);
   const others = rSample(rand, EMOTIONS.filter((e) => e !== target), Math.min(EMOTIONS.length, choicesWant('L.4')) - 1);
   const text = s.text.replace('{sister}', sisterName()).replace('{name}', who);
-  return { ask: `${text}. Comment se sent ${who} ?`, item: s.id, top: bigCard(s.scene, ''), choices: [target, ...others].map((e) => ({ correct: e === target, label: e.fr, render: () => renderVisual({ vkey: e.vkey }, { button: false }) })) };
+  const ask = AR.inArabic() ? `${AR.SITUATIONS_AR[s.id] || arabicText(text)}. ما هو الشعور؟` : `${text}. Comment se sent ${who} ?`;
+  return { ask, item: s.id, top: bigCard(s.scene, ''), choices: [target, ...others].map((e) => ({ correct: e === target, label: e.fr, render: () => renderVisual({ vkey: e.vkey }, { button: false }) })) };
 });
 const l5 = coachGame('L.5', (rand) => {
   const partner = rPick(rand, people()).name;
@@ -565,7 +563,7 @@ const l5 = coachGame('L.5', (rand) => {
   return { item: partner, ask: `On partage avec ${partner}, chacun son tour`, body: [dots, btn('🔄 Un échange de plus', () => { n = Math.min(5, n + 1); draw(); speak(n === 5 ? 'Bravo, cinq échanges !' : String(n)); }, 'primary')], labels: { plus: '5 échanges réussis ✅' } };
 });
 const l6 = coachGame('L.6', (rand) => {
-  const q = rPick(rand, [`${sisterName()} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${sisterName()} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu es fatiguée ? »', 'Maman demande : « On va dehors ? »']);
+  const q = AR.inArabic() ? rPick(rand, AR.ASKS_AR) : rPick(rand, [`${sisterName()} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${sisterName()} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu es fatiguée ? »', 'Maman demande : « On va dehors ? »']);
   return { item: q, ask: q, body: [h('div', { class: 'row center' }, btn('👍 Oui', () => speak('Oui'), 'rate-plus'), btn('👎 Non', () => speak('Non'), 'rate-minus'))], labels: { plus: 'A répondu ✅' } };
 });
 const m4 = () => {
@@ -586,14 +584,15 @@ const p4 = choiceGame('P.4', (rand, p, pick) => {
 // ---------- Q, R, S, T : académique ----------
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const q4 = choiceGame('Q.4', (rand, p, pick) => {
-  const letters = p.level <= 150 ? 'AEIOUMLPST'.split('') : ABC;
+  const ar = AR.inArabic(); const low = (l) => (ar ? AR.startForm(l) : l.toLowerCase());
+  const letters = ar ? AR.LETTER_FORMS_AR.slice(0, p.level <= 150 ? 8 : 16) : (p.level <= 150 ? 'AEIOUMLPST'.split('') : ABC);
   // L S-06 : le moteur choisit la lettre-cible.
   const { target: letter, set } = pickSet(pick, rand, letters, (l) => l, Math.min(letters.length, choicesWant('Q.4')));
-  return { ask: `Trouve la petite lettre de ${letter}`, item: letter, word: letter, wrap: 'letters', top: h('div', { class: 'letter-card' }, letter), choices: set.map((l) => ({ correct: l === letter, emoji: l.toLowerCase() })) };
+  return { ask: ar ? `أين حرف ${letter} في أول الكلمة؟` : `Trouve la petite lettre de ${letter}`, item: letter, word: letter, wrap: 'letters', top: h('div', { class: 'letter-card' }, letter), choices: set.map((l) => ({ correct: l === letter, emoji: low(l) })) };
 });
-const SYLLABLES = ['AR', 'AL', 'OR', 'IL', 'UR', 'AS', 'OS', 'MAR', 'SOL', 'PAR', 'LIR', 'MOR', 'SAL', 'POL', 'RAS', 'MUR', 'BOL', 'SAC', 'LAC', 'PIC'];
 const q5 = choiceGame('Q.5', (rand, p, pick) => {
-  const list = p.level <= 300 ? SYLLABLES.slice(0, 7) : SYLLABLES;
+  const syllables = AR.pickContent(SYLLABLES, AR.SYLLABLES_AR);
+  const list = p.level <= 300 ? syllables.slice(0, 7) : syllables;
   // L S-06 : le moteur choisit la syllabe-cible.
   const { target: syl, set } = pickSet(pick, rand, list, (x) => x, Math.min(list.length, choicesWant('Q.5')));
   return { ask: `Montre « ${syl.toLowerCase()} »`, item: syl, word: syl, wrap: 'words', choices: set.map((s) => ({ correct: s === syl, emoji: s })) };
@@ -601,14 +600,14 @@ const q5 = choiceGame('Q.5', (rand, p, pick) => {
 const q6 = choiceGame('Q.6', (rand, p, pick) => {
   const maxLen = p.level <= 150 ? 4 : 7;
   // L S-06 : le moteur choisit le mot-cible (image attendue).
-  const poolQ6 = pool('Q.6', (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && c.fr.length <= maxLen);
+  const poolQ6 = pool('Q.6', (c) => (AR.inArabic() ? AR.arabicOneWord(c, 2, maxLen) : /^[a-zà-ÿœ]+$/i.test(c.fr) && c.fr.length <= maxLen));
   const { target, set } = pickSet(pick, rand, poolQ6, (c) => c.id, choicesWant('Q.6'));
-  return { item: target.id, word: target.fr, top: h('div', { class: 'model-word' }, target.fr.toUpperCase()), ask: 'Quelle image va avec ce mot ?', choices: set.map((c) => ({ correct: c === target, render: () => pic(c) })) };
+  return { item: target.id, word: target.fr, top: h('div', { class: 'model-word' }, AR.inArabic() ? arabicText(target.fr) : target.fr.toUpperCase()), ask: 'Quelle image va avec ce mot ?', choices: set.map((c) => ({ correct: c === target, render: () => pic(c) })) };
 });
-const SENTENCES = [['Le chat dort', '🐱', '😴'], ['Le chien mange', '🐶', '🍖'], ['Papa lit', '👨', '📖'], ['Maman boit', '👩', '🥛'], ['La fille court', '👧', '🏃'], ['Le bébé pleure', '👶', '😭'], ['Le poisson nage', '🐟', '🌊'], ['L’oiseau vole', '🐦', '☁️']];
 const q7 = choiceGame('Q.7', (rand, p, pick) => {
   // L S-06 : le moteur choisit la phrase-cible (item enregistré = texte de la phrase).
-  const { target: first, set } = pickSet(pick, rand, SENTENCES, (x) => x[0], Math.min(SENTENCES.length, choicesWant('Q.7')));
+  const phrases = AR.pickContent(SENTENCES, AR.SENTENCES_AR);
+  const { target: first, set } = pickSet(pick, rand, phrases, (x) => x[0], Math.min(phrases.length, choicesWant('Q.7')));
   return { item: first[0], word: first[0], top: h('div', { class: 'model-word small' }, first[0].toUpperCase()), ask: 'Lis la phrase et montre l’image', choices: set.map(([text, a, b]) => ({ correct: text === first[0], render: () => h('span', { class: 'pronoun-tile' }, a, h('small', {}, b)) })) };
 });
 const thingFor = (goalId, rand) => rPick(rand, pool(goalId, (c) => ['fruits', 'jouets', 'ferme', 'legumes'].includes(c.cat))).emoji;
@@ -677,23 +676,24 @@ const s4 = () => workshop({
   goalId: 'S.4',
   options: [
     ...shapeOptions(['zigzag', 'creneaux', 'boucles']),
-    ...lowerOptions,
-    { id: 'prenom-min', label: `✏️ ${firstName().toLowerCase()} (minuscules)`, spec: () => ({ word: firstName().toLowerCase(), preserveCase: true }) },
+    ...(AR.inArabic() ? AR.LETTER_FORMS_AR.map((l) => ({ id: `ar-${l}`, label: `🔤 ${l}`, spec: () => ({ word: l }) })) : [...lowerOptions, { id: 'prenom-min', label: `✏️ ${firstName().toLowerCase()} (minuscules)`, spec: () => ({ word: firstName().toLowerCase(), preserveCase: true }) }]),
   ],
   plusFromLevel: 2,
 });
+const childWord = () => (profile.name || 'طفلي');
 const s5 = () => {
-  const baseWords = [firstName(), sisterName(), 'Papa', 'Maman', ...CATALOG.filter((c) => /^[a-z]{4,6}$/.test(c.fr)).slice(0, 20).map((c) => c.fr)];
+  const baseWords = AR.inArabic() ? [childWord(), 'بابا', 'ماما', ...AR.ECHO_WORDS_AR.slice(2).map((w) => w.fr)] : [firstName(), sisterName(), 'Papa', 'Maman', ...CATALOG.filter((c) => /^[a-z]{4,6}$/.test(c.fr)).slice(0, 20).map((c) => c.fr)];
   const options = [
-    ...baseWords.map((w) => ({ id: `maj-${slug(w)}`, label: `${w.toUpperCase()} (MAJ)`, spec: () => ({ word: w.toUpperCase() }) })),
-    ...baseWords.slice(0, 12).map((w) => ({ id: `min-${slug(w)}`, label: `${w.toLowerCase()} (min)`, spec: () => ({ word: w.toLowerCase(), preserveCase: true }) })),
+    ...baseWords.map((w) => ({ id: `maj-${slug(w)}`, label: AR.inArabic() ? w : `${w.toUpperCase()} (MAJ)`, spec: () => ({ word: w.toUpperCase() }) })),
+    ...(AR.inArabic() ? [] : baseWords.slice(0, 12)).map((w) => ({ id: `min-${slug(w)}`, label: `${w.toLowerCase()} (min)`, spec: () => ({ word: w.toLowerCase(), preserveCase: true }) })),
   ];
   return workshop({ goalId: 'S.5', options, plusFromLevel: 2 });
 };
 const t4 = coachGame('T.4', (rand, p) => {
   const maxLen = p.level <= 150 ? 4 : 6;
-  const c = rPick(rand, pool('T.4', (x) => /^[a-z]+$/.test(x.fr) && x.fr.length >= 3 && x.fr.length <= maxLen));
-  const word = c.fr.toUpperCase();
+  const ar = AR.inArabic();
+  const c = rPick(rand, pool('T.4', (x) => (ar ? AR.arabicOneWord(x, 3, maxLen) : /^[a-z]+$/.test(x.fr) && x.fr.length >= 3 && x.fr.length <= maxLen)));
+  const word = ar ? arabicText(c.fr) : c.fr.toUpperCase();
   let filled = 0;
   const slots = [...word].map(() => h('span', { class: 'slot' }, ''));
   const tiles = rShuffle(rand, [...word]).map((letter) => {
@@ -709,7 +709,6 @@ const t4 = coachGame('T.4', (rand, p) => {
 });
 
 // ---------- U à Z : autonomie et motricité ----------
-const WEATHER = [['☀️', 'Il fait chaud', ['👕', '🩳', '🧢'], ['🧥', '🧤']], ['❄️', 'Il fait froid', ['🧥', '🧤', '🧣'], ['🩳', '🩴']], ['🌧️', 'Il pleut', ['☂️', '👢', '🧥'], ['🩴', '🕶️']]];
 const u4 = choiceGame('U.4', (rand, p, pick) => {
   // U.4 : 2 mauvais choix par météo, donc 3 images au plus.
   const pw = pick(WEATHER.map((w) => w[1]), () => rPick(rand, WEATHER)[1]);
@@ -734,7 +733,6 @@ const v4 = () => {
   }));
   return h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'On met la table : assiette, verre, cuillère, fourchette'), table, out, ratingPanel('V.4', { item: 'table', labels: { plus: 'Table mise seule ✅' } }));
 };
-const W4 = { Matin: [['⏰', 'Se lever'], ['🚽', 'Toilettes'], ['🧼', 'Se laver'], ['👕', 'S’habiller'], ['🥣', 'Petit-déjeuner'], ['🪥', 'Brosser les dents']], Soir: [['🛁', 'Bain'], ['👚', 'Pyjama'], ['🪥', 'Brosser les dents'], ['📖', 'Histoire'], ['😴', 'Dormir']] };
 const w4 = (ctx) => hygieneHubScreen(ctx);
 const x4 = () => {
   const status = h('p', { class: 'note' }, 'Touchez à chaque fois qu’elle va seule aux toilettes, sans qu’on le lui rappelle.');
@@ -777,10 +775,12 @@ const b15 = choiceGame('B.15', (rand, p, pick) => {
   }
   const near = rShuffle(rand, all).sort((a, b) => a.diff - b.diff).slice(0, choicesWant('B.15') - 1);
 
-  const ask = `Montre le ${z0[1]} ${s0[1]} ${c0[1]}${useFlip && f0[0] ? ' à l’envers' : ''}`;
+  const flipped = Boolean(useFlip && f0[0]);
+  const named = AR.inArabic() ? AR.shapeWords(s0[1], c0[1], z0[1], flipped) : `${z0[1]} ${s0[1]} ${c0[1]}${flipped ? ' à l’envers' : ''}`;
+  const ask = `Montre le ${named}`;
   return {
     ask,
-    item: `${z0[1]}-${s0[1]}-${c0[1]}-${f0[1]}`, word: `${z0[1]} ${s0[1]} ${c0[1]}${useFlip && f0[0] ? ' à l’envers' : ''}`,
+    item: `${z0[1]}-${s0[1]}-${c0[1]}-${f0[1]}`, word: named,
     choices: rShuffle(rand, [target, ...near]).map((o) => ({ correct: o.ok, render: () => renderCombo(o.s, o.c, o.z, o.f) })),
   };
 });

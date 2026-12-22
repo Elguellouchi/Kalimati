@@ -189,7 +189,7 @@ export function modelMemory({ stage, model, onReveal = null, label = '👀 Revoi
 }
 
 // Lettres proches (L Q-18) : b/d/p/q, m/n, e/f, o/q.
-const LETTER_GROUPS = ['BDPQ', 'MN', 'EF', 'OQ'];
+const LETTER_GROUPS = ['BDPQ', 'MN', 'EF', 'OQ', 'بتثني', 'جحخ', 'دذ', 'رزو', 'سش', 'صض', 'طظ', 'عغ', 'فق', 'لاك']; // Lot AE : lettres arabes qui se ressemblent
 export function confusableLetters(letter) {
   const c = String(letter || '').toUpperCase();
   const group = LETTER_GROUPS.find((g) => g.includes(c));
@@ -198,10 +198,10 @@ export function confusableLetters(letter) {
 }
 
 // Sons proches (L Q-21 Q.2) : b/p, d/t, f/v, m/n.
-const SOUND_GROUPS = [['B', 'P'], ['D', 'T'], ['F', 'V'], ['M', 'N']];
+const SOUND_GROUPS = [['B', 'P'], ['D', 'T'], ['F', 'V'], ['M', 'N'], ['د', 'ت'], ['م', 'ن'], ['س', 'ش'], ['ل', 'ر']];
 export function confusableSounds(sound) {
   const raw = typeof sound === 'string' ? sound : (sound && (sound.letter || sound.id)) || '';
-  const c = String(raw).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
+  const c = String(raw).toUpperCase().replace(/[^A-Z\u0621-\u064A]/g, '').slice(0, 1);
   const group = SOUND_GROUPS.find((g) => g.includes(c));
   if (!group) return [];
   return group.filter((x) => x !== c);

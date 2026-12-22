@@ -103,7 +103,7 @@ function mealGlass() {
   const glass = h('button', { type: 'button', class: 'glass', 'aria-label': 'Une gorgée' }, water);
   const draw = () => { water.style.height = `${(level / SIPS) * 100}%`; };
   glass.onclick = () => {
-    if (level === 0) { level = SIPS; draw(); return; }
+    if (level === 0) { level = SIPS; stars.reset(); draw(); return; } // verre rempli : la rangée d'étoiles repart aussi
     level -= 1; draw();
     glass.classList.remove('bubbling'); void glass.offsetWidth; glass.classList.add('bubbling');
     stars.add();

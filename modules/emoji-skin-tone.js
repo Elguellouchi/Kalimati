@@ -8,7 +8,7 @@
 export const SKIN_TONES = Object.freeze(['default', '1', '2', '3', '4', '5']);
 export const SKIN_TONE_LABELS = Object.freeze({
   default: 'Jaune par défaut',
-  1: 'Claire',
+  1: 'Peau claire',
   2: 'Moyennement claire',
   3: 'Moyenne',
   4: 'Moyennement foncée',

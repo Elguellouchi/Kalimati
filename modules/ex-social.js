@@ -17,6 +17,7 @@ import { visualTimer, hourglass } from './timer.js';
 import { nour } from './nour.js';
 import { matrix } from './progress.js';
 import { GOALS } from './goals.js';
+import { goalTitle, getActiveLang } from './section-i18n.js';
 import { SEQUENCES } from './content.js';
 
 // Séquence cochable par l'enfant + cotation par l'adulte.
@@ -134,7 +135,7 @@ function n2() {
 function generalisation(goalId, env) {
   return () => {
     const list = h('div', { class: 'stack' });
-    const select = h('select', {}, GOALS.filter((g) => !g.id.startsWith('P.')).map((g) => h('option', { value: g.id }, `${g.id} ${g.title}`)));
+    const select = h('select', {}, GOALS.filter((g) => !g.id.startsWith('P.')).map((g) => h('option', { value: g.id }, `${g.id} ${goalTitle(g, getActiveLang())}`)));
     const draw = async () => {
       const all = await db.getAllTrials();
       const auto = new Set(all.filter((t) => t.result === 'plus' && t.environment === env && !t.goalId.startsWith('P.')).map((t) => t.goalId));
@@ -142,7 +143,7 @@ function generalisation(goalId, env) {
       const skills = new Set([...auto, ...confirmed]);
       const label = ENVIRONMENTS.find((e) => e.id === env).label;
       list.replaceChildren(h('p', { class: 'ask' }, `${skills.size}/5 compétences généralisées — ${label}`),
-        ...[...skills].map((id) => h('div', { class: 'eff-row ok' }, h('span', {}, id), h('span', {}, (GOALS.find((g) => g.id === id) || {}).title || ''))));
+        ...[...skills].map((id) => h('div', { class: 'eff-row ok' }, h('span', {}, id), h('span', {}, GOALS.some((g) => g.id === id) ? goalTitle(GOALS.find((g) => g.id === id), getActiveLang()) : ''))));
     };
     draw();
     return h('div', { class: 'stack' },

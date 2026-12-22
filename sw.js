@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v10-98';
+const CACHE_VERSION = 'v10-99';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -18,6 +18,8 @@ const FILES = [
   // Lot R (v10.88) : moteur d'essais fondé sur les études, séances, graphiques et consignes traduites.
   './modules/trial-engine.js', './modules/choice-trial.js', './modules/session-plan.js', './modules/goal-charts.js', './modules/goal-report.js', './modules/ex-i18n.js', './modules/lot-r-exercices.js',
   './modules/levels.js', './modules/catalog.js', './modules/content-plus.js', './modules/online-bank.js', './modules/ex-online.js', './modules/ex-next.js', './modules/ex-schedule.js', './modules/aac-plus.js', './modules/stories.js', './modules/calm.js', './modules/languages.js', './modules/locales.js', './modules/locales-data.js', './modules/amazigh-lexicon.js', './modules/amazigh-lexicon-data.js', './modules/voice-packs.js', './modules/error-log.js', './modules/db-fallback.js', './modules/storage-persist.js', './modules/app-boot.js', './modules/net-fetch.js',
+  // Lot AE (v10.99) : textes et contenus arabes (chargés seulement en darija et en arabe, disponibles hors ligne).
+  './modules/texte-arabe.js', './modules/ecran-arabe.js', './modules/contenu-arabe.js', './modules/contenu-niveaux.js', './modules/textes-ar-1.js', './modules/textes-ar-2.js', './modules/textes-ar-3.js', './modules/textes-ar-4.js', './modules/textes-ar-5.js', './modules/textes-ar-6.js', './modules/textes-ar-7.js', './modules/textes-ar-8.js',
   // Lot T (v10.90) : compteur anonyme d'installations (un seul ping différé, aucune donnée personnelle)
   './modules/install-count.js', './modules/install-count-texts.js',
   './modules/ex-coop.js', './modules/ex-visual.js', './modules/puzzle-scene.js', './modules/arabe-repli.js', './modules/ex-receptive.js', './modules/ex-imitation.js',

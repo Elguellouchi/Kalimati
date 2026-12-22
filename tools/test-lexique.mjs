@@ -593,7 +593,7 @@ function memoryLocal(values = {}) {
   assert.deepEqual(SKIN_TONES, ['default', '1', '2', '3', '4', '5']);
   assert.deepEqual(SKIN_TONE_LABELS, {
     default: 'Jaune par défaut',
-    1: 'Claire',
+    1: 'Peau claire',
     2: 'Moyennement claire',
     3: 'Moyenne',
     4: 'Moyennement foncée',

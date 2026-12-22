@@ -16,6 +16,8 @@ import { startListening, startRecording, canRecord, resizePhoto, playBeep } from
 import { setSetting, getSetting, getAllLifeBook, putLifeBook } from '../db.js';
 import { tx } from './section-i18n.js';
 import { clinicT } from './clinic-i18n.js';
+import { arabicText } from './ecran-arabe.js';
+import { inArabic, pickContent } from './contenu-arabe.js'; // Lot AE
 import { cardWord, formatDarijaText } from './languages.js';
 import { visualKeyOf } from '../data.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -175,15 +177,15 @@ const MATRICES = [
 
 // v10.24 : les libellés des ateliers suivent l'écriture darija choisie au réglage parent.
 function itemLabel(item, lang) {
-  return lang === 'dr' ? (formatDarijaText(item) || item.fr) : lang === 'ar' ? (item.ar || item.fr) : item.fr;
+  return lang === 'dr' ? (formatDarijaText(item) || item.fr) : lang === 'ar' ? arabicText(item.fr, 'ar') : item.fr;
 }
 
 function speakPhrase(ctx, matrix, item) {
-  if (ctx.lang === 'dr' && arabicVoiceLikely()) {
-    speak(matrix.sayAr.replace('{x}', item.ar), { lang: 'ar' });
+  if (inArabic()) { // Lot AE : darija, sinon arabe classique ; jamais le français
+    speak(ctx.lang === 'dr' ? matrix.sayAr.replace('{x}', item.ar) : `${arabicText(matrix.verbFr, 'ar')}: ${arabicText(item.fr, 'ar')}`, { lang: 'ar' });
     return;
   }
-  speak(`${matrix.verbFr} ${item.frSay}.`, { lang: 'fr' });
+  speak(`${matrix.verbFr} ${item.frSay}.`);
 }
 
 function matrixRound(stage, ctx, onNext) {
@@ -415,7 +417,7 @@ function stopTool(ctx) {
 }
 
 // ---------- Pépite 27 : l'Attrape-Signes ----------
-const SIGN_LETTERS = ['A', 'B', 'D', 'M', 'N', 'T', 'S', 'K', 'Z', 'R'];
+const signLetters = () => pickContent(['A', 'B', 'D', 'M', 'N', 'T', 'S', 'K', 'Z', 'R'], ['ا', 'ب', 'د', 'م', 'ن', 'ت', 'س', 'ك', 'ز', 'ر']);
 const SIGN_ROUNDS = 5;
 
 function signVariants(target) {
@@ -424,7 +426,7 @@ function signVariants(target) {
   while (variants.length < 3) {
     const copy = [...target];
     const at = Math.floor(Math.random() * copy.length);
-    const next = pick(SIGN_LETTERS.filter((l) => l !== copy[at]));
+    const next = pick(signLetters().filter((l) => l !== copy[at]));
     copy[at] = next;
     const key = copy.join('');
     if (!seen.has(key)) { seen.add(key); variants.push(copy); }
@@ -448,7 +450,7 @@ function signsTool(ctx) {
       return;
     }
     const length = 2 + Math.floor(Math.random() * 3);
-    const target = Array.from({ length }, () => pick(SIGN_LETTERS));
+    const target = Array.from({ length }, () => pick(signLetters()));
     const board = choiceBoard({
       choices: [{ letters: target, id: `s-${round}`, correct: true }, ...signVariants(target).map((letters, i) => ({ letters, id: `v-${round}-${i}`, correct: false }))]
         .map((c) => ({ ...c, render: () => h('span', { class: 'clinic-signs' }, c.letters.join(' ')) })),
@@ -467,7 +469,7 @@ function signsTool(ctx) {
       h('h3', {}, T('signsFind', { letters: target.join(' ') })),
       board,
       nextRow);
-    speak(target.join(' '), { lang: 'fr', rate: 0.8 });
+    speak(target.join(' '), { lang: inArabic() ? 'ar' : 'fr', rate: 0.8 });
   };
 
   drawRound();

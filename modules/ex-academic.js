@@ -15,7 +15,8 @@ import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { trialLoop } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
-import { LETTERS, SOUNDS, CONSONANTS, VOWELS } from './content.js';
+import { LETTERS as LETTERS_FR, SOUNDS as SOUNDS_FR, CONSONANTS as CONSONANTS_FR, VOWELS as VOWELS_FR } from './content.js';
+import { pickContent, LETTERS_AR, SOUNDS_AR, CONSONANTS_AR, VOWELS_AR, FICTIONAL_NAMES_AR, TRAP_LETTERS_AR } from './contenu-arabe.js'; // Lot AE
 import { tx, getActiveLang } from './section-i18n.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rInt, rShuffle, rSample } from './levels.js';
 import { pickCloseDistractors, modelMemory, confusableLetters, confusableSounds, letterCasing, applyCase, soundForStage } from './lot-q.js';
@@ -63,6 +64,7 @@ const q1receptive = () => trialLoop((next) => {
   const { p, stage } = levelFor('Q.1');
   const rand = nextTrialRandom('Q.1');
   const casing = letterCasing(stage, rand);
+  const LETTERS = pickContent(LETTERS_FR, LETTERS_AR);
   const letter = rPick(rand, LETTERS);
   const after = h('div', { class: 'row center' });
   const ask = L('exShowLetter', { letter: applyCase(letter, casing.model) });
@@ -79,6 +81,7 @@ const q1receptive = () => trialLoop((next) => {
 });
 
 function q1expressive() {
+  const LETTERS = pickContent(LETTERS_FR, LETTERS_AR);
   let letter = rPick(nextTrialRandom('Q.1'), LETTERS);
   const card = h('div', { class: 'letter-card' });
   const show = () => {
@@ -101,6 +104,8 @@ const q1 = () => modeTabs([['👉 Montre-moi', q1receptive], ['🗣️ Nomme', q
 const q2 = () => trialLoop((next) => {
   const { p, stage } = levelFor('Q.2');
   const rand = nextTrialRandom('Q.2');
+  const LETTERS = pickContent(LETTERS_FR, LETTERS_AR);
+  const SOUNDS = pickContent(SOUNDS_FR, SOUNDS_AR);
   const sound = soundForStage(rand, stage, SOUNDS);
   const after = h('div', { class: 'row center' });
   const play = () => speak(sound.say, { rate: 0.6 });
@@ -119,6 +124,8 @@ const q2 = () => trialLoop((next) => {
 // Q.3 : aimants syllabiques — glisser la consonne sur la voyelle.
 // Étapes 1-2 : jeu libre inchangé. Dès l'étape 3 : consigne « Fais MA », seule la bonne syllabe est acceptée.
 function q3() {
+  const CONSONANTS = pickContent(CONSONANTS_FR, CONSONANTS_AR);
+  const VOWELS = pickContent(VOWELS_FR, VOWELS_AR);
   let syllable = '';
   const prompt = h('div', { class: 'stack' });
   const result = h('div', { class: 'stack' });
@@ -365,7 +372,7 @@ const FICTIONAL_NAMES = [
 const T1_DISTRACTORS = [2, 2, 3, 4, 5, 5];
 const nameDistractors = (name, stage, rand) => {
   const key = String(name || '').trim().toUpperCase();
-  const pool = FICTIONAL_NAMES.filter((w) => w.toUpperCase() !== key);
+  const pool = (/[\u0600-\u06FF]/.test(name) ? FICTIONAL_NAMES_AR : FICTIONAL_NAMES).filter((w) => w.toUpperCase() !== key);
   const count = T1_DISTRACTORS[Math.max(0, Math.min(T1_DISTRACTORS.length - 1, stage - 1))];
   if (stage < 3) return rShuffle(rand, pool).slice(0, count);
   const near = pool.filter((w) => (key && w[0] === key[0]) || w.length === key.length);
@@ -388,8 +395,8 @@ const t1 = () => trialLoop((next) => {
 });
 
 const familiarWords = () => [
-  { id: 'papa', word: 'PAPA', emoji: '👨' },
-  { id: 'mama', word: 'MAMA', emoji: '👩' },
+  { id: 'papa', word: pickContent('PAPA', 'بابا'), emoji: '👨' },
+  { id: 'mama', word: pickContent('MAMA', 'ماما'), emoji: '👩' },
   { id: 'prenom', word: childName(), emoji: '🧒' },
 ];
 const wordSelect = (onPick) => h('select', { onchange: (e) => onPick(familiarWords().find((w) => w.id === e.target.value)) },
@@ -406,7 +413,7 @@ const trapLetters = (word, stage, rand) => {
   const n = trapCount(stage, rand);
   if (!n) return [];
   const used = new Set([...word].map((c) => c.toUpperCase()));
-  return rSample(rand, TRAP_ALPHABET.filter((c) => !used.has(c)), n);
+  return rSample(rand, (/[\u0600-\u06FF]/.test(word) ? TRAP_LETTERS_AR : TRAP_ALPHABET).filter((c) => !used.has(c)), n);
 };
 
 // T.2 : reconstituer le mot avec des lettres mobiles, puis le copier sous le modèle.

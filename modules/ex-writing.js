@@ -131,6 +131,32 @@ function layout(spec, width) {
   return { height: size + 20, boxes: [{ x: (width - size) / 2, y: 10, w: size, h: size, strokes: spec.strokes }] };
 }
 
+// Lot AE : lettres et mots arabes. Les lettres s'attachent : le modèle est le vrai mot écrit par la police
+// du téléphone, et la précision compare le doigt aux points de ce modèle (même seuil que les autres tracés).
+const isArabicWord = (spec) => Boolean(spec.word && /[\u0600-\u06FF]/.test(spec.word));
+function arabicModel(word, width) {
+  const size = Math.min(150, (width - 30) / Math.max(1, word.length * 0.5));
+  const height = Math.round(size * 1.7);
+  const font = `400 ${Math.round(size)}px "Noto Naskh Arabic", "Geeza Pro", "Noto Sans Arabic", Tahoma, sans-serif`;
+  const plan = document.createElement('canvas');
+  plan.width = width; plan.height = height;
+  const g = plan.getContext('2d', { willReadFrequently: true });
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+  g.fillText(word, width / 2, height / 2);
+  const data = g.getImageData(0, 0, width, height).data;
+  const points = [];
+  for (let y = 0; y < height; y += 6) for (let x = 0; x < width; x += 6) if (data[(y * width + x) * 4 + 3] > 120) points.push([x, y]);
+  return { height, font, points };
+}
+function drawArabicGuide(g, word, model, width, level) {
+  g.save();
+  g.font = model.font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+  if (level === 1) { g.fillStyle = 'rgba(79,195,184,.45)'; g.fillText(word, width / 2, model.height / 2); }
+  else if (level === 2) { g.strokeStyle = 'rgba(94,107,102,.8)'; g.lineWidth = 2; g.setLineDash([3, 6]); g.strokeText(word, width / 2, model.height / 2); }
+  else { g.fillStyle = 'rgba(67,160,71,.6)'; model.points.filter((_, i) => i % 9 === 0).forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); }); }
+  g.restore();
+}
+
 // Convertit les traits unitaires de chaque case en pixels (marge de 15 %).
 function targetStrokes(boxes) {
   return boxes.flatMap((b) => b.strokes.map((stroke) => stroke.map(([u, v]) => [b.x + b.w * (0.15 + 0.7 * u), b.y + b.h * (0.1 + 0.8 * v)])));
@@ -162,8 +188,10 @@ function drawGuides(g, strokes, level, tolerance) {
     g.fillStyle = '#43A047';
     g.beginPath(); g.arc(stroke[0][0], stroke[0][1], 8, 0, Math.PI * 2); g.fill();
     const end = stroke[stroke.length - 1];
-    g.font = '22px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('⭐', end[0], end[1]);
+    // Étoile dessinée au trait : un émoji peut manquer sur un canvas (iPhone), l'arrivée doit toujours se voir.
+    g.fillStyle = '#F2B705'; g.beginPath();
+    for (let i = 0; i < 10; i += 1) { const r = i % 2 ? 5 : 12; const a = (Math.PI * i) / 5 - Math.PI / 2; g.lineTo(end[0] + r * Math.cos(a), end[1] + r * Math.sin(a)); }
+    g.closePath(); g.fill();
   }
 }
 
@@ -187,9 +215,13 @@ export function writingPad(spec, level, tolerance = TOLERANCE, { sound = () => f
   let target = [];
   let current = null;
   let ready = false;
+  let arabic = null;
+  let padWidth = 340;
   const setup = () => {
     const width = Math.min(canvas.parentElement ? canvas.parentElement.clientWidth : 340, 560) || 340;
-    const laid = layout(spec, width);
+    padWidth = width;
+    arabic = isArabicWord(spec) ? arabicModel(spec.word, Math.round(width)) : null;
+    const laid = arabic ? { height: arabic.height, boxes: [] } : layout(spec, width);
     const { height } = laid;
     boxes = laid.boxes;
     const dpr = window.devicePixelRatio || 1;
@@ -198,14 +230,14 @@ export function writingPad(spec, level, tolerance = TOLERANCE, { sound = () => f
     const g = canvas.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     strokes = targetStrokes(boxes);
-    target = strokes.flatMap((s) => densify(s));
+    target = arabic ? arabic.points : strokes.flatMap((s) => densify(s));
     ready = true;
     redraw();
   };
   const redraw = () => {
     const g = canvas.getContext('2d');
     g.clearRect(0, 0, canvas.width, canvas.height);
-    drawGuides(g, strokes, level, tolerance);
+    if (arabic) drawArabicGuide(g, spec.word, arabic, padWidth, level); else drawGuides(g, strokes, level, tolerance);
     g.strokeStyle = '#1F6F5C'; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([]);
     for (const line of [...user, current].filter(Boolean)) {
       g.beginPath(); line.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();

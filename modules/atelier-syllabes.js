@@ -12,6 +12,7 @@ import { h, btn, shuffle } from './util.js';
 import { speak } from '../speech.js';
 import { renderVisual } from './visuals.js';
 import { ECHO_WORDS } from './content.js';
+import { pickContent, ECHO_WORDS_AR } from './contenu-arabe.js'; // Lot AE
 import { draggable, hitTest } from './drag.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { SYLLABLE_GOAL, syllableOutcome } from './ateliers-n3-logic.js';
@@ -21,7 +22,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 // Liste bornée : 24 mots par longueur, pour ne jamais charger « tout » d'un coup.
 const WORDS_PER_LENGTH = 24;
 export function wordsOfSyllables(count) {
-  return ECHO_WORDS
+  return pickContent(ECHO_WORDS, ECHO_WORDS_AR)
     .filter((word) => Array.isArray(word.syllables) && word.syllables.length === count && word.syllables.every((s) => typeof s === 'string' && s.length))
     .slice(0, WORDS_PER_LENGTH);
 }

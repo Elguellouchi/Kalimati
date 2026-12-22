@@ -12,6 +12,7 @@ import { addStar } from './rewards-kids.js';
 import { h, btn, uid, dayKey, weekKey, percent } from './util.js';
 import { PROFIL, NEUTRAL } from './profil.js';
 import { tx } from './section-i18n.js';
+import { pickContent } from './contenu-arabe.js'; // Lot AE
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -48,11 +49,11 @@ export function setHardDay(on) {
 
 // Profil de l'enfant : pré-rempli depuis profil.js, modifiable dans Progrès ➜ Profil.
 export const profile = { name: PROFIL.name, age: PROFIL.age, father: PROFIL.father, mother: PROFIL.mother, sister: PROFIL.sister, city: PROFIL.city, psy: PROFIL.psy };
-export const childName = () => (profile.name || NEUTRAL.name).toUpperCase();
+export const childName = () => (profile.name || pickContent(NEUTRAL.name, 'طفلي')).toUpperCase();
 // v10.24 : sans prénom renseigné par le parent, l'écran enfant doit rester dans sa langue —
 // « Mon enfant » en français sinon se lisait sur chaque titre en darija comme en arabe.
 export const firstName = (lang = 'fr') => profile.name || (lang === 'fr' ? NEUTRAL.name : tx('childPlaceholder', lang));
-export const sisterName = () => profile.sister || NEUTRAL.sister;
+export const sisterName = () => profile.sister || pickContent(NEUTRAL.sister, 'أخي أو أختي');
 export const psyName = () => profile.psy || NEUTRAL.psy;
 
 // Les vraies personnes de la vie de l'enfant (partenaires des jeux sociaux, salutations, repas).

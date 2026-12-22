@@ -172,7 +172,7 @@ assert.match(spch, /`jeu-\$\{targetId\}`/, 'le mot du jeu cherche sa voix « jeu
 assert.match(spch, /if \(gameCard && !cardSaysIt\) return sayCard\(gameCard, lang\);/);
 ok(`L AD-08 — ${shipped.length}/${list.mots.length} voix Shimmer livrées ; un son n'est gardé que s'il dit le mot actuel ; joué avant la voix du téléphone`);
 
-// L AD-09 : puzzle — l'emoji n'est plus écrit sur un canvas (pièces vides sur iPhone, build 1098.7).
+// L AD-09 : puzzle — l'emoji n'est plus écrit sur un canvas (pièces vides sur iPhone, build 1099.7).
 const vis = read('modules/ex-visual.js');
 assert.ok(!/fillText/.test(vis), 'ex-visual : plus d’emoji écrit sur un canvas');
 assert.match(vis, /pieceNode\(source, image, \{ c, r, pw, ph, width, height \}\)/);

@@ -16,6 +16,7 @@ import { trialLoop } from './ex-visual.js';
 import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor } from './visuals.js';
 import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TWO_STEP_OBJECTS } from './content.js';
 import { answerKey } from './ex-verbal.js';
+import { verbLabel } from './contenu-arabe.js';
 import { cardWord } from './languages.js';
 import { tx, emotionLabel, situationLabel } from './section-i18n.js';
 import { moodMeterView } from './mood-meter.js';
@@ -193,7 +194,7 @@ function groups() {
     { title: '🍽️ Le repas', items: [{ vkey: 'meal:plat', emoji: '🍛', label: 'Mon plat' }, { vkey: 'obj:prise-tripode', emoji: '✏️', label: 'Prise du crayon' }] },
     { title: '🧼 Les étapes des routines', items: routines, arasaac: true },
     { title: '🏷️ Les objets à nommer', items: TACT_ITEMS.map((t) => ({ emoji: t.emoji, label: t.fr })), arasaac: true },
-    { title: '🏃 Les verbes', items: VERBS.map((v) => ({ emoji: v.emoji, label: v.fr })), arasaac: true },
+    { title: '🏃 Les verbes', items: VERBS.map((v) => ({ emoji: v.emoji, label: verbLabel(v) })), arasaac: true },
     { title: '🔗 Ce qui va ensemble (B.4, C.4)', items: uniqueByKey(PAIRS.flatMap((p) => [p.a, p.b]).map((x) => ({ emoji: x.emoji, label: x.fr }))), arasaac: true },
     { title: '🧺 Tri par fonction et par catégorie (B.5, B.6)', items: uniqueByKey([...FUNCTION_BASKETS, ...CATEGORY_BOXES].flatMap((g) => g.items).map((x) => ({ emoji: x.emoji, label: x.fr }))), arasaac: true },
     { title: '👉 Consignes et gestes (C.3, D.1)', items: uniqueByKey([...TWO_STEP_OBJECTS.map((o) => ({ emoji: o.emoji, label: o.fr.replace(/^(la|le) /, '') })), ...GESTURE_SEQUENCE.map((g) => ({ emoji: g.emoji, label: g.fr }))]), arasaac: true },

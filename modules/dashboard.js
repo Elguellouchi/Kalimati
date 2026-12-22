@@ -282,7 +282,7 @@ function voiceSettingsBox() {  const frVoices = availableVoices('fr');
 function helpSpeaker(text) {
   return h('button', {
     type: 'button', class: 'audio-help-btn tiny', 'aria-label': 'Écouter l’aide',
-    onclick: (e) => { e.preventDefault(); e.stopPropagation(); speak(text, { lang: 'fr' }); },
+    onclick: (e) => { e.preventDefault(); e.stopPropagation(); speak(text); },
   }, '🔊');
 }
 

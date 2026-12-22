@@ -247,7 +247,7 @@ export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
         }, h('span', { class: 'emoji' }, l.flag), h('span', {}, l.name)))),
         h('div', { class: 'row' },
           btn(`🔊 Tester la voix pour ${draft.name}`, () => {
-            speak(`Bonjour ${draft.name}, bienvenue dans Kalimati !`, { lang: 'fr' });
+            speak(`Bonjour ${draft.name}, bienvenue dans Kalimati !`);
           }, 'ghost')),
         h('div', { class: 'row spread' },
           btn('⬅ Retour', () => { step = 2; renderStep(); }, 'ghost'),
@@ -351,7 +351,7 @@ export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
             }
 
             closeWizard();
-            speak(`Bienvenue ${draft.name} !`, { lang: 'fr' });
+            speak(`Bienvenue ${draft.name} !`);
             if (onDone) onDone(draft);
           }, 'primary')),
       );

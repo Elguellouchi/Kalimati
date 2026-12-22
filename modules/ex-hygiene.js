@@ -517,7 +517,7 @@ export function hygieneHubScreen(ctx = {}, initialRoutineId = null) {
           type: 'button',
           class: `abc-chip${r.id === activeId ? ' on' : ''}`,
           onclick: () => { activeId = r.id; render(); },
-        }, `${r.emoji} ${r.title.split(' ')[0]}`)))),
+        }, `${r.emoji} ${routineShort(r, c.lang)}`)))),
       hygieneRoutineView(activeId, c));
   };
 

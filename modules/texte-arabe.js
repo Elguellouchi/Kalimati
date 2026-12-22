@@ -1,0 +1,215 @@
+// texte-arabe.js — Lot AE (v10.99) : met en arabe tout texte resté en français quand l'enfant est en darija ou en arabe.
+// Dépendances : word-lang.js (lexique darija), textes-ar-1..N.js (chargés seulement en darija / arabe).
+// API exportée : loadArabicTexts, arabicTextsReady, toArabic, hasFrench, arabicMissing.
+// État partagé : tables chargées une fois, cache des textes déjà traduits.
+// Journal erreurs : aucun (un texte inconnu reste tel quel et entre dans arabicMissing).
+// Tests : tools/test-lot-ae.mjs.
+// Règle d'Aziz (21 déc. 2026) : en darija, jamais de français mélangé. Le mot darija s'il est sûr
+// (lexique, choix d'Aziz), sinon l'arabe classique. Ce fichier ne fait que chercher, il n'invente rien.
+import { darijaOf } from './word-lang.js';
+
+const PARTS = 8;
+const LATIN = /[A-Za-z\u00C0-\u024F]/;
+const FRENCH_WORD = /[A-Za-z\u00C0-\u024F]{2,}/;
+const ARABIC = /[\u0600-\u06FF]/;
+const exact = new Map();
+const loose = new Map();
+let patterns = [];
+let ready = null;
+let loaded = false;
+const cache = new Map();
+const missing = new Set();
+
+// Phrases que l'enfant entend le plus, avec des mots darija déjà choisis par Aziz (بغيت، عافاك، عاوني، برافو).
+const DARIJA = [
+  ['Bravo !', 'برافو!'], ['Bravo', 'برافو'], ["Aide-moi, s'il te plaît", 'عاوني عافاك'], ["C'est quoi ?", 'شنو هادا؟'],
+];
+const darija = new Map(DARIJA.map(([fr, ar]) => [fr.toLowerCase(), ar]));
+const clean = (text) => String(text).replace(/[’‘]/g, "'").replace(/[\u00a0\u202f\s]+/g, ' ').trim();
+const lower = (text) => clean(text).toLowerCase().replace(/ ([!?:;»])/g, '$1').replace(/« /g, '«');
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export const hasFrench = (text) => FRENCH_WORD.test(String(text || ''));
+export const arabicTextsReady = () => loaded;
+export const arabicMissing = () => [...missing];
+
+function addPattern(fr, ar) {
+  const literal = fr.replace(/\{\d\}/g, '');
+  const weight = (literal.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
+  if (weight < 3) return;
+  const order = [...fr.matchAll(/\{(\d)\}/g)].map((m) => Number(m[1]));
+  const source = fr.split(/\{\d\}/).map((bit) => escapeRe(bit).replace(/ ([!?:;»])/g, ' ?$1').replace(/« /g, '« ?')).join('(.*?)');
+  patterns.push({ re: new RegExp(`^${source}$`, 'i'), order, ar, weight });
+}
+
+export function addArabicTexts(pairs) {
+  for (const [fr, ar] of pairs) {
+    if (/\{\d\}/.test(fr)) { addPattern(fr, ar); continue; }
+    if (!exact.has(fr)) exact.set(fr, ar);
+    const key = lower(fr);
+    if (!loose.has(key)) loose.set(key, ar);
+  }
+  patterns.sort((a, b) => b.weight - a.weight);
+  cache.clear();
+}
+
+// Charge les tables une seule fois. Une partie absente (hors ligne, vieux cache) n'empêche pas les autres.
+export function loadArabicTexts() {
+  if (!ready) {
+    ready = Promise.all(Array.from({ length: PARTS }, (_, i) => import(`./textes-ar-${i + 1}.js`)
+      .then((m) => m.TEXTES).catch(() => [])))
+      .then((parts) => {
+        addArabicTexts(parts.flat());
+        loaded = exact.size > 0;
+        if (!loaded) ready = null;
+        return loaded;
+      });
+  }
+  return ready;
+}
+
+const arabicMarks = (text) => text.replace(/\?/g, '؟').replace(/,/g, '،').replace(/;/g, '؛');
+// Un prénom ou un sigle : reste en lettres latines, ce n'est pas un texte à traduire.
+const isName = (text) => /^(?:[A-Z\u00C0-\u00DE][\w\u00C0-\u024F'-]*)(?: [A-Z\u00C0-\u00DE][\w\u00C0-\u024F'-]*)*$/.test(text);
+const allCaps = (text) => /^[^a-z\u00DF-\u00FF]+$/.test(text);
+
+// « À toi ! » dans un jeu veut dire « à ton tour » (دورك), pas « c'est à toi » (ديالك).
+const NOT_WORDS = new Set(['à toi', 'a toi']);
+function word(core, lang) {
+  if (lang !== 'dr' || NOT_WORDS.has(lower(core))) return null;
+  const found = darijaOf(core);
+  return found ? found.ar : null;
+}
+
+// Jusqu'à quatre mots : peut être une carte du lexique (« Je veux », « S'il te plaît »).
+const SHORT = /^[\p{L}'-]+(?: [\p{L}'-]+){0,3}$/u;
+// Phrase ou mot entier. Un mot seul en darija : le lexique d'abord, puis l'arabe classique.
+function whole(core, lang) {
+  if (!core) return null;
+  if (SHORT.test(core) && !allCaps(core)) {
+    const direct = word(core, lang);
+    if (direct) return direct;
+  }
+  if (exact.has(core)) return exact.get(core);
+  if (allCaps(core) && core.length > 1 && !core.includes(' ')) return null; // PAPA, MA : lettres à lire
+  const hit = loose.get(lower(core));
+  if (hit) return hit;
+  return word(core, lang);
+}
+
+function withPattern(core, lang, depth, strict) {
+  for (const { re, order, ar, weight } of patterns) {
+    if (!strict && weight < 8) return null;
+    const m = re.exec(core);
+    if (!m) continue;
+    const values = [];
+    let good = true;
+    order.forEach((slot, i) => {
+      const raw = (m[i + 1] || '').trim();
+      let value = raw;
+      if (/^(?:s|x|es|e|nt|aux|ées?|és?)$/.test(raw)) value = '';
+      else if (hasFrench(raw)) {
+        value = localize(raw, lang, depth + 1);
+        if (hasFrench(value) && !isName(value)) good = false;
+      }
+      values[slot] = value;
+    });
+    if (strict && !good) continue;
+    return ar.replace(/\{(\d)\}/g, (all, slot) => (values[slot] === undefined ? '' : values[slot])).replace(/ {2,}/g, ' ').trim();
+  }
+  return null;
+}
+
+const SPLITS = [/( · )/, /( — | – )/, /(\n+)/, /( \/ )/, /(\. )/, /( ?: )/, /([!?] )/, /( ?; )/, /(, )/, /( - )/, /( \()/, /( → | ➡️ )/, /( \+ )/, /( et )/];
+
+function bySplit(core, lang, depth) {
+  for (const re of SPLITS) {
+    const bits = core.split(re);
+    if (bits.length < 3) continue;
+    let ok = true;
+    const out = bits.map((bit, i) => {
+      if (i % 2) return bit === ' et ' ? ' و' : arabicMarks(bit);
+      if (!hasFrench(bit)) return bit;
+      const value = localize(bit, lang, depth + 1);
+      if (hasFrench(value) && !(isName(value) && value === bit.trim() && i > 0 && !loose.has(lower(value)))) ok = false;
+      return value;
+    });
+    if (ok) return out.join('');
+  }
+  return null;
+}
+
+// Texte déjà en partie arabe : chaque morceau en lettres latines est cherché à part.
+function mixed(text, lang) {
+  return text.replace(/[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’ -]*[A-Za-z\u00C0-\u024F]/g, (run) => {
+    const hit = whole(clean(run), lang) || article(clean(run), lang);
+    return hit || run;
+  });
+}
+
+function article(core, lang) {
+  const m = /^(?:le |la |les |l'|un |une |des |du |de la |de l'|mon |ma |mes )(.+)$/i.exec(core);
+  return m ? whole(m[1], lang) : null;
+}
+
+function localize(text, lang, depth = 0) {
+  const source = clean(text);
+  if (!source || !hasFrench(source) || depth > 5) return source;
+  if (lang === 'dr') {
+    const said = darija.get(source.toLowerCase());
+    if (said) return said;
+    const m = /^Bravo ?([!,]) ?(.+)$/.exec(source);
+    if (m) { const rest = localize(m[2], lang, depth + 1); if (!hasFrench(rest) || isName(rest)) return `برافو${m[1] === ',' ? '،' : '!'} ${rest}`; }
+    const want = /^« ?Je veux (.+), s'il te plaît ?»$/.exec(source);
+    if (want) return `«بغيت ${localize(want[1], lang, depth + 1)} عافاك»`;
+  }
+  const direct = exact.get(source);
+  if (direct && !(lang === 'dr' && SHORT.test(source))) return direct;
+  // Décor autour du texte (émojis, guillemets, points) : gardé, seul le texte change.
+  const m = /^([^\p{L}\d(]*)([\s\S]*?)([^\p{L}\d)%]*)$/u.exec(source);
+  const [lead, core, tail] = m ? [m[1], m[2], m[3]] : ['', source, ''];
+  const dress = (value) => `${lead}${value}${arabicMarks(tail)}`;
+  if (tail) {
+    const spoken = exact.get(core + tail) || loose.get(lower(core + tail));
+    if (spoken) return lead + spoken;
+    const mark = /^( ?[!?.…:]+)(.*)$/u.exec(tail);
+    if (mark && mark[2]) {
+      const phrase = loose.get(lower(core + mark[1]));
+      if (phrase) return lead + phrase + mark[2];
+    }
+  }
+  const hit = whole(core, lang);
+  if (hit) return dress(hit);
+  const strict = withPattern(source, lang, depth, true);
+  if (strict !== null) return strict;
+  if (source !== core) {
+    const inner = withPattern(core, lang, depth, true);
+    if (inner !== null) return dress(inner);
+  }
+  const plain = article(core, lang);
+  if (plain) return dress(plain);
+  if (ARABIC.test(source)) {
+    const done = mixed(source, lang);
+    if (!hasFrench(done)) return done;
+  }
+  const split = bySplit(core, lang, depth);
+  if (split !== null) return dress(split);
+  if (ARABIC.test(source)) return mixed(source, lang);
+  const wide = withPattern(source, lang, depth, false);
+  return wide === null ? source : wide;
+}
+
+// Texte à montrer ou à dire. Sans table chargée ou sans mot français : le texte revient tel quel.
+export function toArabic(text, lang = 'dr') {
+  const source = text === undefined || text === null ? '' : String(text);
+  if (!loaded || !LATIN.test(source) || !hasFrench(source)) return source;
+  const key = `${lang}|${source}`;
+  if (cache.has(key)) return cache.get(key);
+  const lead = /^\s*/.exec(source)[0];
+  const tail = /\s*$/.exec(source)[0];
+  const result = lead + localize(source, lang) + tail;
+  if (hasFrench(result) && !isName(result.trim())) missing.add(result.trim());
+  if (cache.size > 6000) cache.clear();
+  cache.set(key, result);
+  return result;
+}

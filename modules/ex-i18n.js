@@ -12,6 +12,8 @@ import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { displayWord } from './word-lang.js';
 import { hasLatinWords, arabicFallback, arabicPart } from './arabe-repli.js';
+import { arabicText } from './ecran-arabe.js';
+const nounMsa = (word) => { const found = arabicText(word, 'ar'); return hasLatinWords(found) ? null : found; };
 
 // Dictionnaire court : consignes très fréquentes des jeux (FR → darija latine, darija arabe, arabe).
 // Les textes darija et arabe sont à faire relire par un locuteur natif (question au rapport).
@@ -81,7 +83,7 @@ const DICT = {
   'Qui fait le pain ?': { dr: 'Chkoun kaydir lkhobz ?', dra: 'شكون كيدير الخبز؟', ar: 'من يصنع الخبز؟' },
   'Qui travaille à l’école ?': { dr: 'Chkoun kaykhdem f lmdrassa ?', dra: 'شكون كيخدم ف المدرسة؟', ar: 'من يعمل في المدرسة؟' },
   'Quand est-ce qu’on dort ?': { dr: 'Fu9ach kanemchiw n3esso ?', dra: 'فوقاش كانمشيو نعسو؟', ar: 'متى ننام؟' },
-  'Quand prend-on le petit-déjeuner ?': { dr: 'Fu9ach kanftro ?', dra: 'فوقاش كنفتو؟', ar: 'متى نفطر؟' },
+  'Quand prend-on le petit-déjeuner ?': { dr: 'Fu9ach kanftro ?', dra: 'فوقاش كنفطرو؟', ar: 'متى نفطر؟' },
   'Quand met-on un manteau ?': { dr: 'Fu9ach kanelbsso manto ?', dra: 'فوقاش كنلبسو المانطو؟', ar: 'متى نلبس معطفاً؟' },
   'Pourquoi prend-on un parapluie ?': { dr: '3lach kanakhdo paraphuie ?', dra: 'علاش كناخدو البارابلي؟', ar: 'لماذا نأخذ مظلة؟' },
   'Pourquoi on mange ?': { dr: '3lach kanaklo ?', dra: 'علاش كناكلو؟', ar: 'لماذا نأكل؟' },
@@ -160,19 +162,19 @@ export function exTx(fr, lang, vars) {
   }
   const templates = [
     [/^Montre-moi ce qui va avec : (.+)$/, (x) => ({ dr: 'Wri li chno kaymchi m3a : ' + x, dra: 'وري لي شنو كيمشي مع: ' + x, ar: 'أرني ما يتوافق مع: ' + x })],
-    [/^Par quelle lettre commence « (.+) » \?$/, (x) => ({ dr: 'Bina 7erf kaybda « ' + x + ' » ?', dra: 'بينا حرف كيبدا « ' + x + '»؟', ar: 'بأي حرف تبدأ « ' + x + '»؟' })],
+    [/^Par quelle lettre commence « (.+) » \?$/, (x) => ({ dr: 'Bina 7erf kaybda « ' + x + ' » ?', dra: 'بينا حرف كيبدا «' + x + '»؟', ar: 'بأي حرف تبدأ «' + x + '»؟' })],
     [/^Compte seulement les (.+)$/, (x) => ({ dr: '7seb ghir ' + x, dra: 'عد غير ' + x, ar: 'عد فقط ' + x })],
     [/^Compte les (.+)$/, (x) => ({ dr: '7seb ' + x, dra: 'عد ' + x, ar: 'عد ' + x })],
     [/^Touche d'abord l'image « (.+?) »(.*)$/, (x, rest) => {
       const tr = (word) => rest.replace(/, puis «/g, word);
-      return { dr: '9iss lwel tsawra « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس الأول التصويرة « ' + x + '»' + tr('، من بعد «'), ar: 'المس أولاً الصورة « ' + x + '»' + tr('، ثم «') };
+      return { dr: '9iss lwel tsawra « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس الأول التصويرة «' + x + '»' + tr('، من بعد «'), ar: 'المس أولاً الصورة « ' + x + '»' + tr('، ثم «') };
     }],
     [/^Touche « (.+?) »(.*)$/, (x, rest) => {
       const tr = (word) => rest.replace(/, puis «/g, word);
-      return { dr: '9iss « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس « ' + x + '»' + tr('، من بعد «'), ar: 'المس « ' + x + '»' + tr('، ثم «') };
+      return { dr: '9iss « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس «' + x + '»' + tr('، من بعد «'), ar: 'المس «' + x + '»' + tr('، ثم «') };
     }],
     [/^Montre : (.+)$/, (x) => ({ dr: 'Wri : ' + x, dra: 'وري: ' + x, ar: 'أرني: ' + x })],
-    [/^Montre « (.+) »$/, (x) => ({ dr: 'Wri « ' + x + ' »', dra: 'وري « ' + x + '»', ar: 'أرني « ' + x + '»' })],
+    [/^Montre « (.+) »$/, (x) => ({ dr: 'Wri « ' + x + ' »', dra: 'وري «' + x + '»', ar: 'أرني «' + x + '»' })],
     [/^Montre celui qui n’est PAS : (.+)$/, (x) => ({ dr: 'Wri li machi howa : ' + x, dra: 'وري لي ماشي هو: ' + x, ar: 'أرني الذي ليس: ' + x })],
     [/^Montre et dis les parties : (.+)$/, (x) => ({ dr: 'Wri w gol l7wayej : ' + x, dra: 'وري وڭول الحوايج: ' + x, ar: 'أرني وسمِّ الأجزاء: ' + x })],
     [/^Montre le (.+)$/, (x) => ({ dr: 'Wri ' + x, dra: 'وري ' + x, ar: 'أرني ' + x })],
@@ -187,11 +189,11 @@ export function exTx(fr, lang, vars) {
     [/^Dis « Bonjour » avec une (.+)$/, (x) => ({ dr: 'Gol « Sbah lkhir » b ' + x, dra: 'ڭول « صباح الخير » ب ' + x, ar: 'قل « صباح الخير » بـ ' + x })],
     [/^Tu veux (.+) \?$/, (x) => ({ dr: 'Bghiti ' + x + ' ?', dra: 'بغيتي ' + x + '؟', ar: 'هل تريد ' + x + '؟' })],
     [/^Dis-moi 3 mots : (.+)$/, (x) => ({ dr: 'Gol liya 3 klmat : ' + x, dra: 'ڭول ليا 3 كلمات: ' + x, ar: 'قل لي 3 كلمات: ' + x })],
-    [/^Le contraire de « (.+) », c’est…$/, (x) => ({ dr: '3aks « ' + x + ' » howa…', dra: 'عكس « ' + x + ' » هو…', ar: 'عكس « ' + x + '» هو…' })],
+    [/^Le contraire de « (.+) », c’est…$/, (x) => ({ dr: '3aks « ' + x + ' » howa…', dra: 'عكس «' + x + '» هو…', ar: 'عكس «' + x + '» هو…' })],
     [/^On joue : (.+)$/, (x) => ({ dr: 'Nl3bo : ' + x, dra: 'نلعبو: ' + x, ar: 'نلعب: ' + x })],
     [/^(.+)\. Comment se sent (.+) \?$/, (x, y) => ({ dr: x + '. Chno kay7ess ' + y + ' ?', dra: x + '. شنو كيحس ' + y + '؟', ar: x + '. كيف يشعر ' + y + '؟' })],
     [/^On partage avec (.+), chacun son tour$/, (x) => ({ dr: 'Nt9asmo m3a ' + x + ', kol wa7ed b dor', dra: 'نتقاسمو مع ' + x + '، كل واحد بدور', ar: 'نتقاسم مع ' + x + '، كل واحد بدوره' })],
-    [/^Où y en a-t-il le (.+) \?$/, (x) => ({ dr: 'Fin kaynin kter ' + x + ' ?', dra: 'فين كاينين كتر ' + x + '؟', ar: 'أين يوجد أكثر ' + x + '؟' })],
+    [/^Où y en a-t-il le (.+) \?$/, (x) => (x === 'moins' ? { dr: 'Fin kayn 9ell ?', dra: 'فين كاين قل؟', ar: 'أين يوجد عدد أقل؟' } : { dr: 'Fin kayn kter ?', dra: 'فين كاين كتر؟', ar: 'أين يوجد عدد أكبر؟' })],
     [/^(.+) moins (.+), combien il en reste \?$/, (x, y) => ({ dr: x + ' na9es ' + y + ', ch7al b9a ?', dra: x + ' ناقص ' + y + '، شحال بقى؟', ar: x + ' ناقص ' + y + '، كم بقي؟' })],
     [/^(.+) plus (.+), combien en tout \?$/, (x, y) => ({ dr: x + ' zayed ' + y + ', ch7al b koll ?', dra: x + ' زايد ' + y + '، شحال بالكل؟', ar: x + ' زائد ' + y + '، كم في المجموع؟' })],
     [/^Écris le mot : (.+)$/, (x) => ({ dr: 'Kteb lkelma : ' + x, dra: 'كتب الكلمة: ' + x, ar: 'اكتب الكلمة: ' + x })],
@@ -205,6 +207,7 @@ export function exTx(fr, lang, vars) {
       // darija (« وري: كاس ») quand le lexique le connaît. Jamais pour un prénom, une lettre à écrire
       // ou un mot à épeler : seulement les consignes de la liste OBJECT_TEMPLATES.
       const parts = m.slice(1).map((part) => {
+        if (lang === 'ar' && hasLatinWords(part)) { const word = arabicText(part, 'ar'); return hasLatinWords(word) ? (arabicPart(part, nounMsa) || word) : word; } // Lot AE
         if (lang !== 'dr' || !OBJECT_TEMPLATES.has(re.source)) return part;
         const word = displayWord(part, 'dr', getDarijaScript());
         // Lot AD : « quelque chose de la nature », « ce qui sert à manger »… → arabe classique, jamais en français.

@@ -18,6 +18,8 @@ import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual } from './visuals.js';
 import { GESTURE_SEQUENCE, FINE_GESTURES, SONGS, ECHO_WORDS, ECHO_PHRASES, PHONEMES } from './content.js';
 import { tx, getActiveLang } from './section-i18n.js';
+import { arabicText } from './ecran-arabe.js';
+import { inArabic, pickContent, ECHO_WORDS_AR, SONGS_AR, PHONEME_WORDS_AR } from './contenu-arabe.js'; // Lot AE
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
 const L = (key, vars) => tx(key, getActiveLang(), vars);
@@ -81,7 +83,8 @@ function d2(ctx) {
 
 // D.3 : chansons à gestes, un geste en grand à chaque ligne.
 function d3() {
-  let song = SONGS[0];
+  const songs = pickContent(SONGS, SONGS_AR);
+  let song = songs[0];
   let token = 0;
   const stage = h('div', { class: 'song-stage' }, nour({ pose: 'sit', size: 90 }));
   let slow = false;
@@ -98,16 +101,18 @@ function d3() {
   };
   const slowBtn = btn('🐢 Plus lent', () => { slow = !slow; slowBtn.classList.toggle('active', slow); }, 'ghost');
   return h('div', { class: 'stack' },
-    h('div', { class: 'row center' }, itemSelect(SONGS, 'Chanson', (s) => { song = s; token += 1; stopSpeaking(); }), btn('▶ Chanter', play, 'primary'), slowBtn),
+    h('div', { class: 'row center' }, itemSelect(songs, 'Chanson', (s) => { song = s; token += 1; stopSpeaking(); }), btn('▶ Chanter', play, 'primary'), slowBtn),
     stage,
     ratingPanel('D.3', { item: () => song.id, labels: { plus: 'A imité les gestes ✅' } }));
 }
 
 // E.1 : Écho-Studio bisyllabique ; la loutre souffle des bulles quand l'enfant vocalise.
 function e1(ctx) {
-  let word = ECHO_WORDS[0];
+  const words = pickContent(ECHO_WORDS, ECHO_WORDS_AR);
+  let word = words[0];
   let stop = null;
   let lastVoice = null;
+  const status = h('p', { class: 'note', role: 'status' }); // Lot AE : sans lui, un micro refusé ne disait rien
   const pills = h('div', { class: 'syllables' });
   const otter = nour({ pose: 'bubbles', size: 110 });
   setBubbleLevel(otter, 0);
@@ -145,7 +150,7 @@ function e1(ctx) {
   ctx.onCleanup(() => { if (stop) stop(); });
   draw();
   return h('div', { class: 'stack' },
-    itemSelect(ECHO_WORDS, 'Mot', (w) => { word = w; draw(); }),
+    itemSelect(words, 'Mot', (w) => { word = w; draw(); }),
     pills,
     h('div', { class: 'row center' }, btn(L('exListenModel'), model, 'primary'), micBtn, replay,
       canRecognizeSpeech() ? btn('✨ Reconnaissance auto', async (ev) => {
@@ -155,7 +160,7 @@ function e1(ctx) {
         if (r.match) { playClap(); speak(`Bravo ! ${word.fr}`); rateFromOutcome('E.1', { erred: false, helped: false }, { item: word.id, meta: { autoSpeech: r.transcript, micro: true } }); }
       }, 'ghost tiny') : null),
     canRecognizeSpeech() ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null,
-    otter,
+    status, otter,
     ratingPanel('E.1', { item: () => word.id, withPrompts: false, labels: { plus: 'Intelligible ✅', prompt: 'Approximatif 👉', minus: 'Pas encore 🌱' } }));
 }
 
@@ -173,7 +178,7 @@ function e2() {
     cards.forEach((c) => c.classList.remove('lit'));
   };
   draw();
-  const options = ECHO_PHRASES.map((p) => ({ id: p.id, fr: p.words.map((w) => w[1]).join(' ') }));
+  const options = ECHO_PHRASES.map((p) => ({ id: p.id, fr: p.words.map((w) => arabicText(w[1])).join(' ') }));
   return h('div', { class: 'stack' },
     itemSelect(options, 'Phrase', (p) => { phrase = ECHO_PHRASES.find((x) => x.id === p.id); draw(); }),
     row, btn(L('exListenPhrase'), play, 'primary'),
@@ -207,7 +212,7 @@ function phonemeTab(phoneme) {
   };
   list.append(
     h('div', { class: 'phon-cue' }, renderVisual({ emoji: phoneme.emoji, vkey: `phoneme:${phoneme.id}`, label: `bouche son ${phoneme.id}` }), h('p', {}, phoneme.cue)),
-    ...phoneme.words.map(wordRow),
+    ...(inArabic() ? PHONEME_WORDS_AR[phoneme.id] || phoneme.words : phoneme.words).map(wordRow),
     btn('✅ Progrès relu par l’orthophoniste', async (e) => {
       if (!validate._confirmed) {
         validate._confirmed = true;

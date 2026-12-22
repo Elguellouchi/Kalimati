@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+// Lot AE (v10.99) — en darija et en arabe, plus un mot de français : ni à l'écran, ni dans la voix.
+// Tests sans navigateur : moteur de texte, contenus arabes des jeux de lettres et de mots, précache.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const load = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+const ok = (msg) => console.log(`✅ ${msg}`);
+const LATIN = /[A-Za-z\u00C0-\u024F]{2,}/;
+
+const t = await load('modules/texte-arabe.js');
+assert.equal(t.toArabic('Retour'), 'Retour', 'sans les tables chargées, rien ne change');
+assert.equal(await t.loadArabicTexts(), true);
+
+// L AE-01 : phrases entières, décor gardé, morceaux variables, pluriels français retirés.
+const cases = [
+  ['À toi !', 'دورك!'], ['← Retour', '← رجوع'], ['🖨️ Imprimer', '🖨️ طباعة'],
+  ['2 bulles éclatées 🫧', 'الفقاعات التي فرقعتها: 2 🫧'], ['وري: facteur', 'وري: فاكتور'], ['Je veux', 'بغيت'], ['Bravo ! pomme', 'برافو! تفاح'], ['abeille', 'نحلة'],
+];
+for (const [fr, ar] of cases) assert.equal(t.toArabic(fr, 'dr'), ar, fr);
+for (const fr of ['Papa · Maman', 'Bravo ! pomme', 'Précision 80 %. On recommence doucement, la forme reste la même.', 'Prochain passage dans 5 min', 'Aide-moi', 'Choisis une activité avec Lina']) {
+  const said = t.toArabic(fr, 'dr').replace('Lina', '');
+  assert.ok(!LATIN.test(said), `reste du français : ${fr} → ${said}`);
+}
+assert.equal(t.toArabic('PAPA', 'dr'), 'PAPA', 'un mot en capitales à épeler reste tel quel');
+assert.equal(t.toArabic('Lina', 'dr'), 'Lina', 'un prénom reste tel quel');
+ok('L AE-01 — textes français → arabe : phrases, émojis gardés, nombres, prénoms et lettres à lire respectés');
+
+// L AE-02 : tables saines (aucun français dans la réponse, mêmes morceaux variables, aucune clé en double).
+const ALLOWED = /\b(?:PDF|QR|PECS|WhatsApp|GitHub|Wi-Fi|WiFi|iPhone|iPad|Android|Chrome|Safari|ARASAAC|iOS|[A-Z]\.\d+)\b/g;
+const seen = new Set();
+let total = 0;
+const parts = fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => /^textes-ar-\d+\.js$/.test(f));
+for (const file of parts) {
+  const { TEXTES } = await load(`modules/${file}`);
+  for (const [fr, ar] of TEXTES) {
+    total += 1;
+    assert.ok(!seen.has(fr), `en double : ${fr}`); seen.add(fr);
+    assert.ok(/[\u0600-\u06FF]/.test(ar) || !/[\p{L}]/u.test(ar.replace(/\{\d\}/g, '')), `pas d’arabe : ${fr} → ${ar}`);
+    assert.ok(!LATIN.test(ar.replace(ALLOWED, '').replace(/\{\d\}/g, '')), `français dans la traduction : ${fr} → ${ar}`);
+    const marks = (s) => new Set(s.match(/\{\d\}/g) || []);
+    for (const m of marks(ar)) assert.ok(marks(fr).has(m), `morceau variable inventé : ${fr} → ${ar}`);
+    // Seul un « s » de pluriel (« mot{1} ») peut disparaître en arabe.
+    for (const m of marks(fr)) assert.ok(marks(ar).has(m) || new RegExp(`[\\p{L})]\\${m.replace('}', '\\}')}`, 'u').test(fr), `morceau variable perdu : ${fr} → ${ar}`);
+  }
+  assert.ok(read('sw.js').includes(`'./modules/${file}'`), `${file} précaché`);
+}
+assert.match(read('modules/texte-arabe.js'), new RegExp(`const PARTS = ${parts.length};`), 'nombre de parties à jour');
+ok(`L AE-02 — ${total} textes arabes sains, dans ${parts.length} fichiers précachés`);
+
+// L AE-03 : dans les langues sans arabe, rien ne bouge.
+const { setActiveLang } = await load('modules/section-i18n.js');
+const { setDarijaScript } = await load('modules/languages.js');
+const screen = await load('modules/ecran-arabe.js');
+assert.equal(screen.arabicText('Retour', 'fr'), 'Retour');
+assert.equal(screen.arabicText('Retour', 'en'), 'Retour');
+setDarijaScript('latin');
+assert.equal(screen.wantsArabic('dr'), false, 'darija en lettres latines : écran inchangé');
+setDarijaScript('arabe');
+assert.equal(screen.arabicText('Retour', 'dr'), 'رجوع');
+ok('L AE-03 — français, autres langues et darija en lettres latines : aucun changement');
+
+// L AE-04 : jeux de langue avec un vrai contenu arabe.
+const c = await load('modules/contenu-arabe.js');
+setActiveLang('fr');
+assert.equal(c.inArabic(), false);
+assert.equal(c.pickContent('a', 'b'), 'a');
+setActiveLang('dr');
+assert.equal(c.inArabic(), true);
+const strip = (s) => s.replace(/[\u064B-\u0652ـ]/g, '').replace(/أ|إ|آ/g, 'ا');
+for (const w of c.ECHO_WORDS_AR) assert.ok(w.syllables.length >= 2 && w.syllables.every((s) => /^[\u0621-\u0652ـ]+$/.test(s)) && w.emoji, w.id);
+for (const w of c.ECHO_WORDS_AR) {
+  const joined = strip(w.syllables.join('')); const word = strip(w.fr);
+  const dedupe = (s) => s.replace(/(.)\1/g, '$1');
+  assert.equal(dedupe(joined), dedupe(word), `syllabes de ${w.fr}`);
+}
+assert.ok(c.LONG_WORDS_AR.length >= 12);
+assert.equal(new Set(c.ALPHABET_AR).size, 28, '28 lettres');
+assert.equal(c.shapeWords('rond', 'rouge', 'grand'), 'دائرة حمراء كبيرة', 'accord au féminin');
+assert.equal(c.shapeWords('carré', 'rouge', 'petit', true), 'مربع أحمر صغير مقلوب');
+const { ECHO_WORDS } = await load('modules/content.js');
+const { wordsOfSyllables } = await load('modules/atelier-syllabes.js').catch(() => ({ wordsOfSyllables: null }));
+if (wordsOfSyllables) assert.ok(wordsOfSyllables(3).every((w) => c.ECHO_WORDS_AR.includes(w)));
+assert.ok(ECHO_WORDS.length > 50);
+setActiveLang('fr');
+ok(`L AE-04 — lettres, syllabes, ${c.ECHO_WORDS_AR.length} mots, phrases et formes : contenu arabe accordé`);
+
+// L AE-05 : pannes réparées pendant la vérification bouton par bouton.
+const { pronounVerb } = await load('modules/contenu-niveaux.js');
+assert.equal(pronounVerb('elles', 'tire'), 'elles tirent');
+assert.equal(pronounVerb('ils', 'se lave'), 'ils se lavent');
+assert.equal(pronounVerb('ils', 'court'), 'ils courent');
+assert.equal(pronounVerb('il', 'mange'), 'il mange');
+assert.ok(!/EMOTIONS\.find\(\(x\) => x\.id === rPick/.test(read('modules/ex-next.js')), 'D.5 : émotion tirée une seule fois');
+assert.ok(!/setTimeout\(\(\) => e\.currentTarget/.test(read('modules/ex-online.js')), 'T.3 : carte gardée avant le délai');
+const voices = JSON.parse(read('voix/index.json'));
+for (const l of ['fr', 'dr']) for (const id of Object.keys(voices[l])) assert.ok(fs.existsSync(path.join(ROOT, `voix/${l}/${id}.mp3`)), `son annoncé mais absent : ${l}/${id}`);
+ok('L AE-05 — pluriels de C.10, D.5, T.3 et sons absents : réparés');
