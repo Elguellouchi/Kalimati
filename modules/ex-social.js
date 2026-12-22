@@ -10,6 +10,7 @@ import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
 import { speak } from '../speech.js';
 import { recordTrial, ratingPanel, firstName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
+import { inArabic } from './contenu-arabe.js';
 import { personne, dePersonne } from './articles-fr.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
@@ -87,7 +88,7 @@ function l2() {
 function l3() {
   const persons = people();
   const partners = persons.map((p) => p.name);
-  const turnOf = () => (getActiveLang() !== 'fr' ? `de ${partner}` : dePersonne(personne(persons[partners.indexOf(partner)])));
+  const turnOf = () => (inArabic() ? `de ${partner}` : dePersonne(personne(persons[partners.indexOf(partner)])));
   let partner = partners[0];
   let childTurn = true;
   let exchanges = 0;
