@@ -1,0 +1,1344 @@
+{
+ "note": "Sixième passage : verbes à dire avec « je », phrases refusées par Aziz, noms de lettres sans coup de glotte, mots coupés en deux.",
+ "textes": [
+  {
+   "cle": "v01",
+   "texte": "نلعب",
+   "dire": "نَلْعَبْ",
+   "guide": "nel3eb",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "c-actions-jouer"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w01",
+   "texte": "نلعب",
+   "dire": "نلعب",
+   "guide": "nel3eb",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "c-actions-jouer"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v02",
+   "texte": "نقفز",
+   "dire": "نَقْفَزْ",
+   "guide": "neqfez",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "c-actions-sauter"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w02",
+   "texte": "نقفز",
+   "dire": "نقفز",
+   "guide": "neqfez",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "c-actions-sauter"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v03",
+   "texte": "نطلق",
+   "dire": "نَطْلَقْ",
+   "guide": "netleq",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "w-actions-lacher"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w03",
+   "texte": "نطلق",
+   "dire": "نطلق",
+   "guide": "netleq",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "w-actions-lacher"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v04",
+   "texte": "نحلم",
+   "dire": "نَحْلَمْ",
+   "guide": "neHlem",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "w-actions-rever"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w04",
+   "texte": "نحلم",
+   "dire": "نحلم",
+   "guide": "neHlem",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "w-actions-rever"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v05",
+   "texte": "نبتسم",
+   "dire": "نَبْتَسَمْ",
+   "guide": "nebtasem",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "w-actions-sourire"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w05",
+   "texte": "نبتسم",
+   "dire": "نبتسم",
+   "guide": "nebtasem",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "w-actions-sourire"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v06",
+   "texte": "نلصق",
+   "dire": "نَلْصَقْ",
+   "guide": "nelseq",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "w-actions-coller"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w06",
+   "texte": "نلصق",
+   "dire": "نلصق",
+   "guide": "nelseq",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "w-actions-coller"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v07",
+   "texte": "نحطم",
+   "dire": "نْحَطَّمْ",
+   "guide": "nHettem",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "w-actions-casser"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w07",
+   "texte": "نحطم",
+   "dire": "نحطم",
+   "guide": "nHettem",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "w-actions-casser"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v08",
+   "texte": "نسلّم",
+   "dire": "نْسَلَّمْ",
+   "guide": "nsellem",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "w-actions-saluer"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w08",
+   "texte": "نسلّم",
+   "dire": "نسلّم",
+   "guide": "nsellem",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "w-actions-saluer"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v09",
+   "texte": "نرتب النموسية",
+   "dire": "نْرَتَّبْ النَّمُوسِيَّة",
+   "guide": "nretteb n-namousiya",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-db3927d4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w09",
+   "texte": "نرتب النموسية",
+   "dire": "نرتب النموسية",
+   "guide": "nretteb n-namousiya",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-db3927d4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v10",
+   "texte": "نستنشق الما",
+   "dire": "نَسْتَنْشَقْ الْمَا",
+   "guide": "nstensheq l-ma",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-3faf0828"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w10",
+   "texte": "نستنشق الما",
+   "dire": "نستنشق الما",
+   "guide": "nstensheq l-ma",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-3faf0828"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v11",
+   "texte": "نلعب ونرتب بيتي",
+   "dire": "نَلْعَبْ وْنْرَتَّبْ بِيتِي",
+   "guide": "nel3eb w nretteb biti",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-06adec71"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w11",
+   "texte": "نلعب ونرتب بيتي",
+   "dire": "نلعب ونرتب بيتي",
+   "guide": "nel3eb w nretteb biti",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-06adec71"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v12",
+   "texte": "نتنفس بشوية",
+   "dire": "نْتْنَفَّسْ بْشْوِيَّة",
+   "guide": "ntneffes b-shwiya",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-d085eca2"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w12",
+   "texte": "نتنفس بشوية",
+   "dire": "نتنفس بشوية",
+   "guide": "ntneffes b-shwiya",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-d085eca2"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v13",
+   "texte": "نبزق الرغوة فلافابو.",
+   "dire": "نَبْزَقْ الرَّغْوَة فْلَافَابُو",
+   "guide": "nebzeq r-reghwa f lavabo",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-9b956477"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w13",
+   "texte": "نبزق الرغوة فلافابو.",
+   "dire": "نبزق الرغوة فلافابو",
+   "guide": "nebzeq r-reghwa f lavabo",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-9b956477"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v14",
+   "texte": "نستنشق الما تلاتة مرات",
+   "dire": "نَسْتَنْشَقْ الْمَا تْلَاتَة مَرَّاتْ",
+   "guide": "nstensheq l-ma tlata marrat",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-12d5a7fb",
+    "dit-bcda7475"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w14",
+   "texte": "نستنشق الما تلاتة مرات",
+   "dire": "نستنشق الما تلاتة مرات",
+   "guide": "nstensheq l-ma tlata marrat",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-12d5a7fb",
+    "dit-bcda7475"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v15",
+   "texte": "نمسح ودنيا بجوج",
+   "dire": "نَمْسَحْ وْدْنِيَّا بْجُوجْ",
+   "guide": "nemseH wedniyya b-jouj",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-219cd669"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w15",
+   "texte": "نمسح ودنيا بجوج",
+   "dire": "نمسح ودنيا بجوج",
+   "guide": "nemseH wedniyya b-jouj",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-219cd669"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v16",
+   "texte": "نخرج الدفتر",
+   "dire": "نْخَرَّجْ الدَّفْتَرْ",
+   "guide": "nkherrej d-defter, with a double r, meaning \"I take out the notebook\"",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-787199a3"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w16",
+   "texte": "نخرج الدفتر",
+   "dire": "نخرج الدفتر",
+   "guide": "nkherrej d-defter, with a double r, meaning \"I take out the notebook\"",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-787199a3"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v17",
+   "texte": "نورك باش نسد",
+   "dire": "نْوَرَّكْ بَاشْ نْسَدّْ",
+   "guide": "nwerrek bash nsedd, with a double r, meaning \"I press to close\"",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-4f78dd28"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w17",
+   "texte": "نورك باش نسد",
+   "dire": "نورك باش نسد",
+   "guide": "nwerrek bash nsedd, with a double r, meaning \"I press to close\"",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "dit-4f78dd28"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v18",
+   "texte": "ناكل",
+   "dire": "نَاكُلْ",
+   "guide": "nakoul, one single word with no gap",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "c-actions-manger"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w18",
+   "texte": "ناكل",
+   "dire": "ناكل",
+   "guide": "nakoul, one single word with no gap",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "c-actions-manger"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "v19",
+   "texte": "نشوف",
+   "dire": "نْشُوفْ",
+   "guide": "nshouf, one single word with no gap, short n",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "c-actions-regarder"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "w19",
+   "texte": "نشوف",
+   "dire": "نشوف",
+   "guide": "nshouf, one single word with no gap, short n",
+   "groupe": "verbeb",
+   "son": false,
+   "ids": [
+    "c-actions-regarder"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "n01",
+   "texte": "نرسمو ونلونو",
+   "dire": "نَرْسْمُو وْنْلَوّْنُو",
+   "guide": "nresmou w nlewwnou, meaning \"we draw and colour\"",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "dit-5784a3d6"
+   ],
+   "fr": "",
+   "types": [
+    "choix"
+   ]
+  },
+  {
+   "cle": "n02",
+   "texte": "نهرّس",
+   "dire": "نْهَرَّسْ",
+   "guide": "nherres, meaning \"I break\"",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "alt-casser"
+   ],
+   "fr": "",
+   "types": [
+    "choix"
+   ]
+  },
+  {
+   "cle": "n03",
+   "texte": "ننقز",
+   "dire": "نْنَقَّزْ",
+   "guide": "nneqqez, meaning \"I jump\"",
+   "groupe": "verbe",
+   "son": false,
+   "ids": [
+    "alt-sauter"
+   ],
+   "fr": "",
+   "types": [
+    "choix"
+   ]
+  },
+  {
+   "cle": "l01",
+   "texte": "حرف الباء",
+   "dire": "حَرْفْ الْبَا",
+   "guide": "Harf l-ba, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-24352f6f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l02",
+   "texte": "حرف التاء",
+   "dire": "حَرْفْ التَّا",
+   "guide": "Harf t-ta, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-6d28df8c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l03",
+   "texte": "حرف الثاء",
+   "dire": "حَرْفْ الثَّا",
+   "guide": "Harf th-tha, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-3b7ebd59"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l04",
+   "texte": "حرف الحاء",
+   "dire": "حَرْفْ الْحَا",
+   "guide": "Harf l-Ha, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-166258e2"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l05",
+   "texte": "حرف الخاء",
+   "dire": "حَرْفْ الْخَا",
+   "guide": "Harf l-kha, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-4cedf072"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l06",
+   "texte": "حرف الراء",
+   "dire": "حَرْفْ الرَّا",
+   "guide": "Harf r-ra, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-7fed0a44"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l07",
+   "texte": "حرف الطاء",
+   "dire": "حَرْفْ الطَّا",
+   "guide": "Harf T-Ta, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-c410c0d1"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l08",
+   "texte": "حرف الظاء",
+   "dire": "حَرْفْ الظَّا",
+   "guide": "Harf DH-DHa, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-da312b72"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l09",
+   "texte": "حرف الفاء",
+   "dire": "حَرْفْ الْفَا",
+   "guide": "Harf l-fa, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-c71de79b"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l10",
+   "texte": "حرف الهاء",
+   "dire": "حَرْفْ الْهَا",
+   "guide": "Harf l-ha, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-967b9cec"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "l11",
+   "texte": "حرف الياء",
+   "dire": "حَرْفْ الْيَا",
+   "guide": "Harf l-ya, two words said together, ending on a long open \"aa\" that fades out softly, with no glottal stop",
+   "groupe": "lettre",
+   "son": false,
+   "ids": [
+    "dit-5d841b68"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m01",
+   "texte": "موتو",
+   "dire": "موتو",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-transport-moto"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m02",
+   "texte": "انتهى!",
+   "dire": "انتهى",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "dit-3213e8b6"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m03",
+   "texte": "گاطو",
+   "dire": "گاطو",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "c-manger-gateau",
+    "dit-c0bf0109",
+    "w-manger-gateau"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m04",
+   "texte": "غنى",
+   "dire": "غنى",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-jouer-chanson"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m05",
+   "texte": "ليڭات",
+   "dire": "ليڭات",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "jeu-gants"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m06",
+   "texte": "هامبورغر",
+   "dire": "هامبورغر",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-manger-hamburger"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m07",
+   "texte": "سيلو",
+   "dire": "سيلو",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-maison-seau"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m08",
+   "texte": "كيوي",
+   "dire": "كيوي",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "jeu-kiwi"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m09",
+   "texte": "بروكولي",
+   "dire": "بروكولي",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "jeu-brocoli"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m10",
+   "texte": "خيزران",
+   "dire": "خيزران",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "dit-e97b08d3"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m11",
+   "texte": "بوقريل",
+   "dire": "بوقريل",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-animaux-grillon"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m12",
+   "texte": "تيرموس",
+   "dire": "تيرموس",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-maison-thermos"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m13",
+   "texte": "سنجاب",
+   "dire": "سنجاب",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-animaux-ecureuil"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m14",
+   "texte": "ليكوش",
+   "dire": "ليكوش",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "jeu-couches"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m15",
+   "texte": "كاوكاو",
+   "dire": "كاوكاو",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-manger-cacahuete"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m16",
+   "texte": "شابو",
+   "dire": "شابو",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-vetements-chapeau"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m17",
+   "texte": "بنغوين",
+   "dire": "بنغوين",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-animaux-pingouin"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m18",
+   "texte": "يلعبن",
+   "dire": "يلعبن",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "dit-b4ee2453"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m19",
+   "texte": "كاصّي",
+   "dire": "كاصّي",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-metiers-caissier"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m20",
+   "texte": "قطة",
+   "dire": "قطة",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "dit-df97da85"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m21",
+   "texte": "كتيوت",
+   "dire": "كتيوت",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-animaux-poussin"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m22",
+   "texte": "حانوت",
+   "dire": "حانوت",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-lieux-magasin"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m23",
+   "texte": "يونيو",
+   "dire": "يونيو",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-temps-juin"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m24",
+   "texte": "كاكا",
+   "dire": "كاكا",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-besoins-caca"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m25",
+   "texte": "ماڭانة",
+   "dire": "ماڭانة",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "jeu-horloge"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m26",
+   "texte": "أجي",
+   "dire": "أجي",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-base-viens"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m27",
+   "texte": "كيضرني",
+   "dire": "كيضرني",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "c-base-j-ai-mal"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m28",
+   "texte": "أكتوبر",
+   "dire": "أكتوبر",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-temps-octobre"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m29",
+   "texte": "منزلق",
+   "dire": "منزلق",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-decrire-glissant"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m30",
+   "texte": "إشارة",
+   "dire": "إشارة",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "dit-57cf01c0"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m31",
+   "texte": "مطرح",
+   "dire": "مطرح",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-maison-matelas"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m32",
+   "texte": "يأكلن",
+   "dire": "يأكلن",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "dit-32561c6e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m33",
+   "texte": "قرا",
+   "dire": "قرا",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "dit-2b3af1cf"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m34",
+   "texte": "كاميو",
+   "dire": "كاميو",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "jeu-camion"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m35",
+   "texte": "دندي",
+   "dire": "دندي",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "w-animaux-pintade"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m36",
+   "texte": "مرفق",
+   "dire": "مرفق",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "jeu-coude"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m37",
+   "texte": "بطة",
+   "dire": "بطة",
+   "guide": "one single word, said in one go with no gap inside",
+   "groupe": "motb",
+   "son": false,
+   "ids": [
+    "jeu-canard"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  }
+ ]
+}
