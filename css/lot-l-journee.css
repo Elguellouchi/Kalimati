@@ -56,6 +56,15 @@ body:not(.parent) .screen-day .sched-row.done .sched-check {
   color: var(--surface, #fff) !important;
 }
 
+/* Téléphone : « Maintenant » et « Après » passent sous le nom de l'étape, au lieu de le couvrir. */
+@media (max-width: 600px) {
+  .screen-day .sched-row { flex-wrap: wrap; row-gap: 6px; }
+  .screen-day .sched-step { flex: 1 1 100%; flex-wrap: wrap; row-gap: 6px; }
+  .screen-day .sched-label { flex: 1 1 calc(100% - 72px); }
+  .screen-day .now-pill { margin-inline-start: 72px; padding-block: 5px; }
+  .screen-day .sched-row:is(.done, :not(.current)) .sched-sub { margin-inline: 70px auto; padding-block: 4px; }
+}
+
 /* Côté parent : la case « Fini » était invisible et posée sur « Remplacer » / « Pas aujourd'hui ».
    Elle redevient visible sur la première ligne ; les deux boutons passent dessous, sur leur ligne. */
 body.parent .screen-day .sched-row {

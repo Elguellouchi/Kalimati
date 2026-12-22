@@ -320,7 +320,7 @@ export const TEXTES = [
   ["Beaucoup","كثيرا"],
   ["Sœur / Frère","أخ أو أخت"],
   ["Peau claire","فاتحة"],
-  ["Fennou le petit fennec","الثعلب فنو"],
+  ["Fennou le petit fennec","فنو، ثعلب الصحراء الصغير"],
   ["High-five","اضرب كفي"],
   ["Changement : ensuite, {0}","تغيير: بعد ذلك، {0}"],
   ["Estompage :","تخفيف المساعدة:"],

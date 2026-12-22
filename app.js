@@ -129,7 +129,7 @@ function labelElement(text, lang) {
 function fillLabel(el, text, lang) {
   const safeText = String(text || '').replace(/\s*([?!:])/g, '\u00A0$1'); // L2-b : insécable avant ? ! :
   const parts = isAmazighLang(lang) && state.amazighScript === 'both' ? safeText.split(' · ') : []; if (parts.length === 2) el.replaceChildren(parts[0], h('span', { class: 'label-tif' }, parts[1]));
-  else el.textContent = safeText;
+  else { el.textContent = safeText; const n = Math.max(...safeText.split(/[\s\u00A0-]/).map((mot) => mot.length)); el.classList.toggle('long', n > 7); el.classList.toggle('tres-long', n > 9); } // Lot AE : « Trampoline » entier
 }
 
 function cardElement(card, { small = false, lang = state.lang, className = '' } = {}) {

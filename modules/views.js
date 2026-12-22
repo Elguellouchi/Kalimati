@@ -563,9 +563,18 @@ export function createViews(app) { installerMissingVisual();
       // E03 : la vue vient d’être posée ; on remplit la phrase en cours si elle existe déjà.
       app.renderTalkPhrase?.();
       refreshTenseHints();
-      document.querySelector('.talk-cat.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+      centerActiveTab();
     });
     return view;
+  }
+  // Lot AE : seule la rangée des onglets glisse. scrollIntoView descendait aussi la page sur ordinateur,
+  // et le haut des premières cartes passait sous la barre.
+  function centerActiveTab() {
+    const tab = document.querySelector('.talk-cat.active');
+    const row = tab?.parentElement;
+    if (!row || typeof row.scrollBy !== 'function') return;
+    const a = tab.getBoundingClientRect(); const b = row.getBoundingClientRect();
+    row.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2), top: 0 });
   }
   const CATEGORY_EMOJI = {
     base: '⭐', manger: '🍽️', boire: '🥤', jouer: '🧸', actions: '🏃',

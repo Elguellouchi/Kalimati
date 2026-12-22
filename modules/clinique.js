@@ -659,6 +659,7 @@ function drawTool(ctx) {
   const { T } = ctx;
   const canvas = h('canvas', { class: 'clinic-canvas', width: 900, height: 620 });
   const colors = ['#222222', '#E53935', '#1E88E5', '#43A047', '#FDD835', '#D81B60'];
+  const colorNames = ['Noir', 'Rouge', 'Bleu', 'Vert', 'Jaune', 'Rose']; // lus par les lecteurs d'écran, jamais « #FDD835 »
   let color = colors[0];
   let drawing = false;
   let last = null;
@@ -699,8 +700,8 @@ function drawTool(ctx) {
   canvas.onpointercancel = () => { drawing = false; last = null; };
   canvas.onpointerleave = () => { if (!drawing) last = null; };
 
-  const swatches = h('div', { class: 'clinic-colors' }, colors.map((c) => {
-    const b = h('button', { type: 'button', class: `clinic-swatch${c === color ? ' active' : ''}`, 'aria-label': c });
+  const swatches = h('div', { class: 'clinic-colors' }, colors.map((c, index) => {
+    const b = h('button', { type: 'button', class: `clinic-swatch${c === color ? ' active' : ''}`, 'aria-label': colorNames[index] });
     b.style.background = c;
     b.onclick = () => {
       color = c;

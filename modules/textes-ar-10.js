@@ -150,4 +150,10 @@ export const TEXTES = [
   ["Lettres latines (Arabizi)","الحروف اللاتينية"],
   ["{0} jours de suite","{0} أيام متتالية"],
   ["{0}/{1} jours de suite","{0}/{1} أيام متتالية"],
+  ["Nour la petite loutre","نور، ثعلب الماء الصغير"],
+  ["Fakroun la tortue","السلحفاة فكرون"],
+  ["Hmama la colombe","الحمامة"],
+  ["Jmimla la petite chamelle","الناقة الصغيرة جميملة"],
+  ["Mchicha la petite chatte","القطة الصغيرة مشيشة"],
+  ["Bouma le petit hibou","البومة الصغيرة"],
 ];
