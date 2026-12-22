@@ -14,7 +14,8 @@ const JOURNAL = path.join(SORTIE, 'journal.jsonl');
 for (const f of ['textes-suite3.json', 'fabriquer-suite3.mjs', 'consignes-suite3.mjs', 'livrer-suite.mjs']) if (!fs.existsSync(path.join(ICI, f))) { console.log(`Fichier absent : ${f}. Recolle le bloc complet.`); process.exit(1); }
 if (!fs.existsSync(path.join(ENVOI, '.git'))) { console.log(`Dossier d'envoi absent : ${ENVOI}. Dis-le à Claude.`); process.exit(1); }
 const textes = JSON.parse(fs.readFileSync(path.join(ICI, 'textes-suite3.json'), 'utf8')).textes;
-console.log(`LISTE OK : ${textes.length} textes`);
+const nb = (g) => textes.filter((t) => t.groupe === g).length;
+console.log(`LISTE OK : ${textes.length} textes (${nb('lettre')} noms de lettres, ${nb('syllabe')} syllabes, ${nb('son')} sons, ${nb('mot')} mots et phrases)`);
 
 const lancer = (cmd, args, cwd = ICI) => spawnSync(cmd, args, { cwd, stdio: 'inherit' }).status;
 const git = (...args) => lancer('git', ['-c', 'user.name=Voix Kalimati', '-c', 'user.email=voix@kalimati.invalid', ...args], ENVOI);
@@ -49,8 +50,9 @@ for (const t of textes) {
 console.log(`Sons repris sur ce PC, sans rien payer : ${repris}`);
 
 function envoyer(etape) {
-  if (lancer(process.execPath, ['livrer-suite.mjs', '--sortie', 'suite3']) !== 0) { console.log('Conversion en mp3 impossible : dis-le à Claude.'); process.exit(1); }
-  fs.mkdirSync(DEPOT, { recursive: true });
+  fs.rmSync(path.join(SORTIE, 'livraison'), { recursive: true, force: true }); // dossier refait à chaque envoi
+  if (lancer(process.execPath, ['livrer-suite.mjs', '--sortie', 'suite3', '--liste', 'textes-suite3.json']) !== 0) { console.log('Conversion en mp3 impossible : dis-le à Claude.'); process.exit(1); }
+  fs.rmSync(DEPOT, { recursive: true, force: true }); fs.mkdirSync(DEPOT, { recursive: true });
   fs.cpSync(path.join(SORTIE, 'livraison'), DEPOT, { recursive: true, force: true });
   fs.copyFileSync(JOURNAL, path.join(DEPOT, 'journal.jsonl'));
   git('add', 'livraison-voix');
@@ -60,14 +62,20 @@ function envoyer(etape) {
   return ok;
 }
 
-console.log('\n===== Étape 1 sur 2 : mots et phrases =====');
-if (voix('mot', 'V0', 'seul', 4) === 3) process.exit(3);
-for (const c of ['V3', 'V2', 'V1']) voix('mot', c, 'guillemets', 3);
+console.log('\n===== Étape 1 sur 2 : lettres, syllabes et sons =====');
+if (voix('lettre', 'V0', 'seul', 4) === 3) process.exit(3);
+for (const c of ['V3', 'V2']) voix('lettre', c, 'guillemets', 3);
+voix('syllabe', 'V4', 'seul', 6);
+voix('syllabe', 'V4', 'guillemets', 4);
+voix('son', 'V5', 'seul', 6);
+voix('son', 'V5', 'guillemets', 4);
 envoyer(1);
-console.log('\n===== Étape 2 sur 2 : lettres et syllabes =====');
-voix('son', 'V4', 'seul', 5);
-voix('son', 'V4', 'guillemets', 4);
+console.log('\n===== Étape 2 sur 2 : mots et phrases =====');
+voix('mot', 'V0', 'seul', 4);
+for (const c of ['V3', 'V2', 'V1']) voix('mot', c, 'guillemets', 3);
 const ok = envoyer(2);
 const bons = new Set(lire(JOURNAL).filter((j) => j.statut === 'ok').map((j) => j.cle));
-console.log(`\nSons prêts : ${textes.filter((t) => bons.has(t.cle)).length} sur ${textes.length}`);
-console.log(ok ? 'TERMINÉ. Tu peux fermer la fenêtre.' : "Sons faits, mais pas envoyés. Colle les dernières lignes à Claude.");
+const manque = textes.filter((t) => !bons.has(t.cle));
+console.log(`\nSons prêts : ${textes.length - manque.length} sur ${textes.length}`);
+if (manque.length) console.log(`Encore sans bon son : ${manque.map((t) => t.texte).join(' | ')}`);
+console.log(ok ? 'TERMINÉ. Tu peux fermer la fenêtre.' : 'Sons faits, mais pas envoyés. Colle les dernières lignes à Claude.');

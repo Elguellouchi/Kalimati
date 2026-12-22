@@ -25,7 +25,10 @@ const journal = path.join(SORTIE, 'journal.jsonl');
 if (!fs.existsSync(journal)) { console.error(`Pas de journal dans ${SORTIE}. Lance d'abord fabriquer.mjs.`); process.exit(1); }
 const parFichier = new Map();
 for (const l of fs.readFileSync(journal, 'utf8').split('\n')) { if (l.trim()) { try { const j = JSON.parse(l); parFichier.set(j.fichier, j); } catch { /* */ } } }
-const bons = [...parFichier.values()].filter((l) => l.statut !== 'ÉCHEC' && fs.existsSync(path.join(SONS, l.fichier)));
+// --liste : ne livre que les textes de la liste du jour (un ancien essai resté dans le journal n'est jamais livré).
+const LISTE = opt('liste', '');
+const voulus = LISTE ? new Set(JSON.parse(fs.readFileSync(path.join(ICI, LISTE), 'utf8')).textes.map((t) => t.cle)) : null;
+const bons = [...parFichier.values()].filter((l) => (!voulus || voulus.has(l.cle)) && l.statut !== 'ÉCHEC' && fs.existsSync(path.join(SONS, l.fichier)));
 
 // Choix : fichier choix.csv de la page choix.html, sinon proposition automatique.
 const choix = new Map();

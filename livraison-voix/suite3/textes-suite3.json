@@ -1,6 +1,1189 @@
 {
- "note": "Troisième liste (Kalimati) : textes sans son Achird après les deux premières.",
+ "note": "Troisième liste (Kalimati). Règle d’Aziz : une lettre seule se dit par son nom (حرف الميم) ; consonne + voyelle se lit d’un coup (ما) ; dans un jeu de sons, le son se tient avec force (مممممم).",
  "textes": [
+  {
+   "texte": "حرف الألف",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-18844fd2"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0001"
+  },
+  {
+   "texte": "حرف الباء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-24352f6f"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0002"
+  },
+  {
+   "texte": "حرف التاء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-6d28df8c"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0003"
+  },
+  {
+   "texte": "حرف الثاء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-3b7ebd59"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0004"
+  },
+  {
+   "texte": "حرف الجيم",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-451118ca"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0005"
+  },
+  {
+   "texte": "حرف الحاء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-166258e2"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0006"
+  },
+  {
+   "texte": "حرف الخاء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-4cedf072"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0007"
+  },
+  {
+   "texte": "حرف الدال",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-8125349e"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0008"
+  },
+  {
+   "texte": "حرف الذال",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-425ee333"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0009"
+  },
+  {
+   "texte": "حرف الراء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-7fed0a44"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0010"
+  },
+  {
+   "texte": "حرف الزاي",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-afe4aaff"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0011"
+  },
+  {
+   "texte": "حرف السين",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-e46d9b5f"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0012"
+  },
+  {
+   "texte": "حرف الشين",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-3df2b8d6"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0013"
+  },
+  {
+   "texte": "حرف الصاد",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-795afaee"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0014"
+  },
+  {
+   "texte": "حرف الضاد",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-d1d04e57"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0015"
+  },
+  {
+   "texte": "حرف الطاء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-c410c0d1"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0016"
+  },
+  {
+   "texte": "حرف الظاء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-da312b72"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0017"
+  },
+  {
+   "texte": "حرف العين",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-0dd4096e"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0018"
+  },
+  {
+   "texte": "حرف الغين",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-6a27126c"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0019"
+  },
+  {
+   "texte": "حرف الفاء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-c71de79b"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0020"
+  },
+  {
+   "texte": "حرف القاف",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-59d0d99b"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0021"
+  },
+  {
+   "texte": "حرف الكاف",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-f1645f51"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0022"
+  },
+  {
+   "texte": "حرف اللام",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-a0c0a16e"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0023"
+  },
+  {
+   "texte": "حرف الميم",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-88e18231"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0024"
+  },
+  {
+   "texte": "حرف النون",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-4318de5a"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0025"
+  },
+  {
+   "texte": "حرف الهاء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-967b9cec"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0026"
+  },
+  {
+   "texte": "حرف الواو",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-236061e2"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0027"
+  },
+  {
+   "texte": "حرف الياء",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-5d841b68"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0028"
+  },
+  {
+   "texte": "حرف الهمزة",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-8e607609"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0029"
+  },
+  {
+   "texte": "تاء مربوطة",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-af517d4b"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0030"
+  },
+  {
+   "texte": "ألف مقصورة",
+   "fr": "nom de lettre",
+   "types": [
+    "lettre"
+   ],
+   "ids": [
+    "dit-a27b90a5"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": false,
+   "groupe": "lettre",
+   "cle": "s0031"
+  },
+  {
+   "texte": "لَحْـ",
+   "dire": "لَحْ",
+   "guide": "\"laH\", short a closed by the breathy throat H",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-933d971c"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0032"
+  },
+  {
+   "texte": "كُـ",
+   "dire": "كُ",
+   "guide": "\"ku\", short",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-854a312a"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0033"
+  },
+  {
+   "texte": "رَة",
+   "dire": "رَه",
+   "guide": "\"ra\", short",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-5ba8d36f"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0034"
+  },
+  {
+   "texte": "را",
+   "dire": "رَا",
+   "guide": "\"raa\", long a",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-4809641c"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0035"
+  },
+  {
+   "texte": "در،",
+   "dire": "دُرْ",
+   "guide": "\"dur\", the word \"turn!\"",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-c22490ba"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0036"
+  },
+  {
+   "texte": "نو",
+   "dire": "نُو",
+   "guide": "\"noo\", long",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-59a40c26"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0037"
+  },
+  {
+   "texte": "بو",
+   "dire": "بُو",
+   "guide": "\"boo\", long",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-4bb7f4bb"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0038"
+  },
+  {
+   "texte": "لو",
+   "dire": "لُو",
+   "guide": "\"loo\", long",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-d25cf89f"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0039"
+  },
+  {
+   "texte": "فا",
+   "dire": "فَا",
+   "guide": "\"faa\", long a",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-45a83ae1"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0040"
+  },
+  {
+   "texte": "لَة",
+   "dire": "لَه",
+   "guide": "\"la\", short",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-2778f149"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0041"
+  },
+  {
+   "texte": "سا",
+   "dire": "سَا",
+   "guide": "\"saa\", long a",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-3efb8400"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0042"
+  },
+  {
+   "texte": "زَ",
+   "dire": "زَ",
+   "guide": "\"za\", short",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-a83185c0"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0043"
+  },
+  {
+   "texte": "شَة",
+   "dire": "شَه",
+   "guide": "\"sha\", short",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-0ba9eb9f"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0044"
+  },
+  {
+   "texte": "حَة",
+   "dire": "حَه",
+   "guide": "\"Ha\", short, breathy throat H",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-9af03f43"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0045"
+  },
+  {
+   "texte": "فَة",
+   "dire": "فَه",
+   "guide": "\"fa\", short",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-349b44fd"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0046"
+  },
+  {
+   "texte": "كا",
+   "dire": "كَا",
+   "guide": "\"kaa\", long a",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-6cf0ce10"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0047"
+  },
+  {
+   "texte": "جَة",
+   "dire": "جَه",
+   "guide": "\"ja\", short, soft j as in French \"je\"",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-fa7a8ba7"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0048"
+  },
+  {
+   "texte": "طَـ",
+   "dire": "طَ",
+   "guide": "\"Ta\", short, heavy T",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-a55da129"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0049"
+  },
+  {
+   "texte": "مي",
+   "dire": "مِي",
+   "guide": "\"mee\", long",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-b7b00c32"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0050"
+  },
+  {
+   "texte": "سَة",
+   "dire": "سَه",
+   "guide": "\"sa\", short",
+   "fr": "",
+   "types": [
+    "jeu"
+   ],
+   "ids": [
+    "dit-933fb200"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0051"
+  },
+  {
+   "texte": "طَة",
+   "dire": "طَه",
+   "guide": "\"Ta\", short, heavy T",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-0f4744b3"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0052"
+  },
+  {
+   "texte": "وَرْ",
+   "dire": "وَرْ",
+   "guide": "\"war\", short a closed by r",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-7c1a1451"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0053"
+  },
+  {
+   "texte": "دَة",
+   "dire": "دَه",
+   "guide": "\"da\", short",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-ae7dfe4b"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0054"
+  },
+  {
+   "texte": "زَة",
+   "dire": "زَه",
+   "guide": "\"za\", short",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-4044c86f"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0055"
+  },
+  {
+   "texte": "عَة",
+   "dire": "عَه",
+   "guide": "\"3a\", short, from the throat (ayn)",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-a4068848"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0056"
+  },
+  {
+   "texte": "مَر",
+   "dire": "مَرْ",
+   "guide": "\"mar\", short a closed by r",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-ae392b88"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0057"
+  },
+  {
+   "texte": "قَة",
+   "dire": "قَه",
+   "guide": "\"qa\", short, deep q",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-1cd03de9"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0058"
+  },
+  {
+   "texte": "بَة",
+   "dire": "بَه",
+   "guide": "\"ba\", short",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-0877f9ff"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0059"
+  },
+  {
+   "texte": "طا",
+   "dire": "طَا",
+   "guide": "\"Taa\", long a, heavy T",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-ff3c83ba"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0060"
+  },
+  {
+   "texte": "تا",
+   "dire": "تَا",
+   "guide": "\"taa\", long a",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-b1e00064"
+   ],
+   "prio": 0,
+   "son": true,
+   "groupe": "syllabe",
+   "cle": "s0061"
+  },
+  {
+   "texte": "مممممم",
+   "dire": "مممممم",
+   "guide": "a strong, long humming \"mmmmmm\", lips closed, held about two seconds",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-68f277f2"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0062"
+  },
+  {
+   "texte": "سسسسسس",
+   "dire": "سسسسسس",
+   "guide": "a strong, long hissing \"ssssss\", held about two seconds",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-fd4f6c26"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0063"
+  },
+  {
+   "texte": "رررررر",
+   "dire": "رررررر",
+   "guide": "a strong, long rolled \"rrrrrr\", held about one and a half seconds",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-73158cef"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0064"
+  },
+  {
+   "texte": "نننننن",
+   "dire": "نننننن",
+   "guide": "a strong, long \"nnnnnn\", tongue behind the teeth, held about two seconds",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-acf6ef86"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0065"
+  },
+  {
+   "texte": "لللللل",
+   "dire": "لللللل",
+   "guide": "a strong, long \"llllll\", held about two seconds",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-bc36f0cc"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0066"
+  },
+  {
+   "texte": "فففففف",
+   "dire": "فففففف",
+   "guide": "a strong, long blowing \"ffffff\", held about two seconds",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-10843a49"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0067"
+  },
+  {
+   "texte": "آآآآآآ",
+   "dire": "آآآآآآ",
+   "guide": "a strong, long open \"aaaaaa\", held about two seconds",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-dde9c1ef"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0068"
+  },
+  {
+   "texte": "إيييييي",
+   "dire": "إيييييي",
+   "guide": "a strong, long \"eeeeee\", smiling lips, held about two seconds",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-585b8216"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0069"
+  },
+  {
+   "texte": "بْ بْ بْ",
+   "dire": "بْ بْ بْ",
+   "guide": "three short strong bursts \"b, b, b\", lips popping open, no vowel after",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-fb17306b"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0070"
+  },
+  {
+   "texte": "تْ تْ تْ",
+   "dire": "تْ تْ تْ",
+   "guide": "three short strong bursts \"t, t, t\", no vowel after",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-c33b087a"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0071"
+  },
+  {
+   "texte": "دْ دْ دْ",
+   "dire": "دْ دْ دْ",
+   "guide": "three short strong bursts \"d, d, d\", no vowel after",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-63abad32"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0072"
+  },
+  {
+   "texte": "كْ كْ كْ",
+   "dire": "كْ كْ كْ",
+   "guide": "three short strong bursts \"k, k, k\", no vowel after",
+   "fr": "",
+   "types": [
+    "son"
+   ],
+   "ids": [
+    "dit-e3ba5ce7"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0073"
+  },
+  {
+   "texte": "ووووو",
+   "dire": "أووووو",
+   "guide": "a strong, long \"oooooo\", rounded lips, held about two seconds",
+   "fr": "",
+   "types": [
+    "contenu-arabe.js"
+   ],
+   "ids": [
+    "dit-79892f15"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0074"
+  },
+  {
+   "texte": "سسسس",
+   "dire": "سسسس",
+   "guide": "a long hissing \"sssss\", held about two seconds",
+   "fr": "",
+   "types": [
+    "content.js"
+   ],
+   "ids": [
+    "dit-60900596"
+   ],
+   "prio": 0,
+   "neuf": true,
+   "son": true,
+   "groupe": "son",
+   "cle": "s0075"
+  },
   {
    "texte": "نختارو ملصق.",
    "fr": "",
@@ -12,7 +1195,8 @@
    ],
    "cle": "t0001",
    "prio": 0,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "دير الصابون",
@@ -25,7 +1209,8 @@
    ],
    "cle": "t0002",
    "prio": 0,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "ناخد المشطة والباندات",
@@ -38,7 +1223,8 @@
    ],
    "cle": "t0003",
    "prio": 0,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "نوجد المحفظة",
@@ -51,7 +1237,8 @@
    ],
    "cle": "t0004",
    "prio": 0,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "الإصبع على الفم",
@@ -64,7 +1251,8 @@
    ],
    "cle": "t0005",
    "prio": 0,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "ضم الإبهام والسبابة",
@@ -77,7 +1265,8 @@
    ],
    "cle": "t0006",
    "prio": 0,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "اكتملت الصورة!",
@@ -90,7 +1279,8 @@
    ],
    "cle": "t0007",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "جوج ناقص واحد،",
@@ -103,7 +1293,8 @@
    ],
    "cle": "t0008",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "هناك تلاتة",
@@ -116,7 +1307,8 @@
    ],
    "cle": "t0009",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "تفاحة كاملة",
@@ -129,7 +1321,8 @@
    ],
    "cle": "t0010",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "بصوت خافت",
@@ -142,7 +1335,8 @@
    ],
    "cle": "t0011",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "بعد غدا",
@@ -155,7 +1349,8 @@
    ],
    "cle": "t0012",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "عادي تكون حزين",
@@ -169,7 +1364,8 @@
    ],
    "cle": "t0013",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "ضم دميتي عناق",
@@ -182,7 +1378,8 @@
    ],
    "cle": "t0014",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "العد حتى عشرة",
@@ -196,7 +1393,8 @@
    "cle": "t0015",
    "prio": 1,
    "original": "العد حتى 10",
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "السمكة تعيش في",
@@ -210,7 +1408,8 @@
    "cle": "t0016",
    "prio": 1,
    "original": "السمكة تعيش في…",
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "الطائر يطير في",
@@ -224,7 +1423,8 @@
    "cle": "t0017",
    "prio": 1,
    "original": "الطائر يطير في…",
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "نضع الملابس في",
@@ -238,7 +1438,8 @@
    "cle": "t0018",
    "prio": 1,
    "original": "نضع الملابس في…",
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "دجاجة فوق الحائط تنقر خبزا",
@@ -252,7 +1453,8 @@
    "cle": "t0019",
    "prio": 1,
    "original": "دجاجة فوق الحائط تنقر خبزا…",
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "المصاصة لا تدخل",
@@ -265,7 +1467,8 @@
    ],
    "cle": "t0020",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "متى ننام؟",
@@ -278,7 +1481,8 @@
    ],
    "cle": "t0021",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "المقاطع",
@@ -291,7 +1495,8 @@
    ],
    "cle": "t0022",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "الماء",
@@ -304,7 +1509,8 @@
    ],
    "cle": "t0023",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "طلب المساعدة",
@@ -317,7 +1523,8 @@
    ],
    "cle": "t0024",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "الحمام",
@@ -330,7 +1537,8 @@
    ],
    "cle": "t0025",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "الحوايج",
@@ -343,7 +1551,8 @@
    ],
    "cle": "t0026",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "الأعداد",
@@ -356,7 +1565,8 @@
    ],
    "cle": "t0027",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "ما هذا؟",
@@ -369,7 +1579,8 @@
    ],
    "cle": "t0028",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "كم العدد؟",
@@ -382,7 +1593,8 @@
    ],
    "cle": "t0029",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "بابا يخفي شيئا وراء ظهره.",
@@ -395,7 +1607,8 @@
    ],
    "cle": "t0030",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "يأكل",
@@ -408,7 +1621,8 @@
    ],
    "cle": "t0031",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "يفتح",
@@ -422,7 +1636,8 @@
    "cle": "t0032",
    "prio": 1,
    "son": false,
-   "neuf": true
+   "neuf": true,
+   "groupe": "mot"
   },
   {
    "texte": "طيخ",
@@ -435,7 +1650,8 @@
    ],
    "cle": "t0033",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "عطى",
@@ -448,7 +1664,8 @@
    ],
    "cle": "t0034",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "ديور",
@@ -461,7 +1678,8 @@
    ],
    "cle": "t0035",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "قطاط",
@@ -474,7 +1692,8 @@
    ],
    "cle": "t0036",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "كلاب",
@@ -487,7 +1706,8 @@
    ],
    "cle": "t0037",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "شجار",
@@ -500,7 +1720,8 @@
    ],
    "cle": "t0038",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "متى؟",
@@ -513,7 +1734,8 @@
    ],
    "cle": "t0039",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "لوحة",
@@ -526,7 +1748,8 @@
    ],
    "cle": "t0040",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "ڭول",
@@ -539,7 +1762,8 @@
    ],
    "cle": "t0041",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "ما",
@@ -552,7 +1776,8 @@
    ],
    "cle": "t0042",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "قف",
@@ -565,7 +1790,8 @@
    ],
    "cle": "t0043",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "يا",
@@ -578,7 +1804,8 @@
    ],
    "cle": "t0044",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "أو",
@@ -591,7 +1818,8 @@
    ],
    "cle": "t0045",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "هي",
@@ -604,7 +1832,8 @@
    ],
    "cle": "t0046",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "هن",
@@ -617,7 +1846,8 @@
    ],
    "cle": "t0047",
    "prio": 1,
-   "son": false
+   "son": false,
+   "groupe": "mot"
   },
   {
    "texte": "سالا",
@@ -630,566 +1860,8 @@
    ],
    "cle": "t0048",
    "prio": 1,
-   "son": false
-  },
-  {
-   "texte": "ووووو",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-79892f15"
-   ],
-   "cle": "t0049",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "لَحْـ",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-933d971c"
-   ],
-   "cle": "t0050",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "سسسس",
-   "fr": "",
-   "types": [
-    "content.js"
-   ],
-   "ids": [
-    "dit-60900596"
-   ],
-   "cle": "t0051",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "كُـ",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-854a312a"
-   ],
-   "cle": "t0052",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ن",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-cb92a8b0"
-   ],
-   "cle": "t0053",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "رَة",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-5ba8d36f"
-   ],
-   "cle": "t0054",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ا",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-be0fa08b"
-   ],
-   "cle": "t0055",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "را",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-4809641c"
-   ],
-   "cle": "t0056",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "در،",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-c22490ba"
-   ],
-   "cle": "t0057",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "نو",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-59a40c26"
-   ],
-   "cle": "t0058",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "بو",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-4bb7f4bb"
-   ],
-   "cle": "t0059",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ر",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-36a9d753"
-   ],
-   "cle": "t0060",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ش",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-119c5451"
-   ],
-   "cle": "t0061",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ق",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-c67f042d"
-   ],
-   "cle": "t0062",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ج",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-51c9a584"
-   ],
-   "cle": "t0063",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ت",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-6a9b00bf"
-   ],
-   "cle": "t0064",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ي",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-68a74b81"
-   ],
-   "cle": "t0065",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "لو",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-d25cf89f"
-   ],
-   "cle": "t0066",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "فا",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-45a83ae1"
-   ],
-   "cle": "t0067",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "لَة",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-2778f149"
-   ],
-   "cle": "t0068",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "سا",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-3efb8400"
-   ],
-   "cle": "t0069",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ح",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-56750292"
-   ],
-   "cle": "t0070",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ع",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-a0f49047"
-   ],
-   "cle": "t0071",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "زَ",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-a83185c0"
-   ],
-   "cle": "t0072",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "ص",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-1f694036"
-   ],
-   "cle": "t0073",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "شَة",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-0ba9eb9f"
-   ],
-   "cle": "t0074",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "حَة",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-9af03f43"
-   ],
-   "cle": "t0075",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "فَة",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-349b44fd"
-   ],
-   "cle": "t0076",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "كا",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-6cf0ce10"
-   ],
-   "cle": "t0077",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "جَة",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-fa7a8ba7"
-   ],
-   "cle": "t0078",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "طَـ",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-a55da129"
-   ],
-   "cle": "t0079",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "مي",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-b7b00c32"
-   ],
-   "cle": "t0080",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "سَة",
-   "fr": "",
-   "types": [
-    "jeu"
-   ],
-   "ids": [
-    "dit-933fb200"
-   ],
-   "cle": "t0081",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "طَة",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-0f4744b3"
-   ],
-   "cle": "t0082",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "وَرْ",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-7c1a1451"
-   ],
-   "cle": "t0083",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "دَة",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-ae7dfe4b"
-   ],
-   "cle": "t0084",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "زَة",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-4044c86f"
-   ],
-   "cle": "t0085",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "عَة",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-a4068848"
-   ],
-   "cle": "t0086",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "مَر",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-ae392b88"
-   ],
-   "cle": "t0087",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "قَة",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-1cd03de9"
-   ],
-   "cle": "t0088",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "بَة",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-0877f9ff"
-   ],
-   "cle": "t0089",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "طا",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-ff3c83ba"
-   ],
-   "cle": "t0090",
-   "prio": 2,
-   "son": true
-  },
-  {
-   "texte": "تا",
-   "fr": "",
-   "types": [
-    "contenu-arabe.js"
-   ],
-   "ids": [
-    "dit-b1e00064"
-   ],
-   "cle": "t0091",
-   "prio": 2,
-   "son": true
+   "son": false,
+   "groupe": "mot"
   }
  ]
 }

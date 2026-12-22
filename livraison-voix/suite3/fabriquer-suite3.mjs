@@ -42,7 +42,7 @@ if (!CLE) { console.error('Clé absente. Copie .env.example en .env et colle ta 
 for (const c of NOMS_CONSIGNES) if (!CONSIGNES[c]) { console.error(`Consigne inconnue : ${c}. Choix : ${Object.keys(CONSIGNES).join(', ')}`); process.exit(1); }
 
 const brut = JSON.parse(fs.readFileSync(path.join(ICI, FICHIER_LISTE), 'utf8'));
-let textes = (Array.isArray(brut) ? brut : brut.textes).filter((t) => opt('genre', '') === '' || (opt('genre', '') === 'son') === Boolean(t.son)).map((t, i) => ({ ...t, cle: t.cle || t.id || `t${i + 1}` }));
+let textes = (Array.isArray(brut) ? brut : brut.textes).filter((t) => opt('genre', '') === '' || opt('genre', '') === (t.groupe || 'mot')).map((t, i) => ({ ...t, cle: t.cle || t.id || `t${i + 1}` }));
 if (LIMITE > 0) textes = textes.slice(0, LIMITE);
 
 const SORTIE = path.join(ICI, 'sortie', NOM_SORTIE);
@@ -90,7 +90,20 @@ const MARQUEURS_REPONSE = ['واخا', 'ممكن', 'نشوفو', 'رايك', 'ش
 const MARQUEURS_LATINS = /\b(wakha|wa5a|momkin|mumkin|nchoufou|chnou|chno|ra2yek|rayek|wach|marhba|salam|yallah|nl3bo|bghiti)\b/i;
 
 // Renvoie { alertes, reponse } : reponse = true quand le son ressemble à une réponse et pas à une lecture.
-function verifier(texte, transcription, m, son = false) {
+function verifier(texte, transcription, m, son = false, groupe = '') {
+  // Son pur : l'écriture de la transcription varie (« ممم », « امم », « mmm ») ; on regarde la lettre et surtout la durée.
+  if (groupe === 'son') {
+    const LAT = { م: 'mh', س: 's', ر: 'r', ن: 'nh', ل: 'l', ف: 'fv', ا: 'aeh', ي: 'iey', ب: 'b', ت: 't', د: 'd', ك: 'kqc', و: 'ouwh' };
+    const lettre = simplifier(texte).replace(/\s/g, '').slice(-1);
+    const entendu = simplifier(transcription).replace(/\s/g, ''); const latin = String(transcription || '').toLowerCase().replace(/[^a-z]/g, '');
+    const juste = [...entendu].every((x) => x === lettre || 'اهء'.includes(x)) && [...latin].every((x) => (LAT[lettre] || '').includes(x));
+    const alertes = [];
+    if (!juste) alertes.push(`autre son entendu: ${transcription}`);
+    if (m.parlee < 0.6) alertes.push('son trop court');
+    if (m.parlee > 4) alertes.push('trop long');
+    if (m.saturation) alertes.push('son saturé');
+    return { alertes, reponse: !juste && (entendu.length + latin.length) > 8 };
+  }
   const a = simplifier(texte).split(' ').filter(Boolean);
   const e = simplifier(transcription).split(' ').filter(Boolean);
   const alertes = [];
@@ -100,6 +113,8 @@ function verifier(texte, transcription, m, son = false) {
   // Lettre ou syllabe : « ن » entendu « نا » ou « نه » est juste.
   if (son) { const uni = (x) => (x || '').replace(/(.)\1+/g, '$1'); a[0] = uni(a[0]); e[0] = uni(e[0]); }
   if (son && e.length === 1 && [a[0], `${a[0]}ا`, `${a[0]}ه`, a[0]?.replace(/ه$/, ''), a[0]?.replace(/ه$/, 'ا')].includes(e[0])) { ajoutes.length = 0; manquants.length = 0; }
+  // « كُ » entendu « كو » est juste aussi. Un son tenu (سسسس, أووووو) s'écrit de plusieurs façons.
+  if (son && e.length === 1 && e[0] === `${a[0]}و` && /\u064F$/.test(texte)) { ajoutes.length = 0; manquants.length = 0; }
   const marqueurs = MARQUEURS_REPONSE.map(simplifier).filter((mq) => e.includes(mq) && !a.includes(mq));
   if (!String(transcription || '').trim()) alertes.push('pas de transcription : écoute obligatoire');
   else {
@@ -121,13 +136,13 @@ function verifier(texte, transcription, m, son = false) {
 }
 
 // ---------- Un son = une session neuve ----------
-async function fabriquer(texte, c) {
+async function fabriquer(texte, c, guide = '') {
   const morceaux = []; let transcription = ''; let fini; let echec;
   const termine = new Promise((res, rej) => { fini = res; echec = rej; });
   const config = {
     responseModalities: [Modality.AUDIO],
     speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: c.voix } } },
-    systemInstruction: { parts: [{ text: CONSIGNES[c.consigne] + (c.env === 'guillemets' ? NOTE_GUILLEMETS : '') }] },
+    systemInstruction: { parts: [{ text: CONSIGNES[c.consigne].replace('{guide}', guide || 'exactly what is written') + (c.env === 'guillemets' ? NOTE_GUILLEMETS : '') }] },
     outputAudioTranscription: {},
   };
   if (c.temperature !== 'defaut') config.temperature = Number(c.temperature);
@@ -173,11 +188,11 @@ async function voie(numero) {
       if (dejaFaits.has(fichier)) continue;
   const ligne = { cle: t.cle, texte: t.texte, fr: t.fr || '', ids: t.ids || [], reglage: c.etiquette, ...c, essai, fichier };
   try {
-    const { pcm, transcription } = await fabriquer(t.texte, c);
+    const { pcm, transcription } = await fabriquer(t.dire || t.texte, c, t.guide);
     if (!pcm.length) throw new Error('aucun son reçu');
     ecrireWav(path.join(SONS, fichier), pcm);
     const m = mesurer(pcm);
-    const { alertes, reponse } = verifier(t.texte, transcription, m, t.son);
+    const { alertes, reponse } = verifier(t.dire || t.texte, transcription, m, t.son, t.groupe);
     Object.assign(ligne, { transcription, parlee: Number(m.parlee.toFixed(2)), totale: Number(m.totale.toFixed(2)), alertes, statut: reponse ? 'REJETÉ' : (alertes.length ? 'À ÉCOUTER' : 'ok') });
     echecsSuite = 0;
     if (ligne.statut === 'ok') okParTexte.set(t.cle, (okParTexte.get(t.cle) || 0) + 1);
