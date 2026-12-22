@@ -479,7 +479,7 @@ const f7 = coachGame('F.7', (rand) => {
 // ---------- G, H : dénomination et intraverbal ----------
 const g4 = coachGame('G.4', (rand) => {
   const c = rPick(rand, pool('G.4', (x) => x.color && !['formes', 'corps'].includes(x.cat)));
-  return { item: c.id, body: [h('div', { class: 'big-card' }, pic(c, 'best'))], expected: AR.inArabic() ? `${arabicText(c.fr)} + ${arabicText(c.color)}` : `« ${c.fr} ${c.color} »`, labels: { plus: 'Nom + couleur ✅' } };
+  return { item: c.id, body: [h('div', { class: 'big-card' }, pic(c, 'best'))], expected: AR.inArabic() ? `${arabicText(c.fr)} + ${arabicText(c.color)}` : `« ${c.fr} » + « ${c.color} »`, labels: { plus: 'Nom + couleur ✅' } };
 });
 const g5 = coachGame('G.5', (rand) => { const [emoji, name, parts] = rPick(rand, PARTS); return { item: name, body: [bigCard(emoji, name)], ask: `Montre et dis les parties : ${name}`, expected: parts, labels: { plus: 'Parties nommées ✅' } }; });
 const g6 = coachGame('G.6', (rand) => {

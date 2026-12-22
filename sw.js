@@ -131,7 +131,7 @@ async function assetFiles() {
     const response = await fetch('./assets/manifest.json', { cache: 'no-cache' });
     if (!response.ok) return [];
     const list = await response.json();
-    return [...(list.mulberry || []), ...(list.emoji || [])].map((file) => `./assets/${file}`);
+    return [...(list.mulberry || []), ...(list.kalimati || []), ...(list.emoji || [])].map((file) => `./assets/${file}`);
   } catch {
     return [];
   }

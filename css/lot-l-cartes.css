@@ -96,3 +96,8 @@
 @media (min-width: 900px) {
   .talk > .talk-start { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+/* Lot AE — choix de la langue sur grand écran : « Português » entier dans son bouton. */
+@media (min-width: 700px) {
+  .lang-grid:has(.lang-choice-row) { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
+}

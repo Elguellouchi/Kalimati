@@ -133,8 +133,7 @@ function fillLabel(el, text, lang) {
 }
 
 function cardElement(card, { small = false, lang = state.lang, className = '' } = {}) {
-  const category = allCategories.find((c) => c.id === card.cat);
-  const gram = GRAMMAR[card.gram] || GRAMMAR.noun;
+  const category = allCategories.find((c) => c.id === card.cat); const gram = GRAMMAR[card.gram] || GRAMMAR.noun;
   // v10.23 (pépite 1) : le mot de l'autre langue du binôme, sous le mot parlé. Rien ne se déplace :
   // la position vient de l'id de la carte, donc les deux langues partagent le même plan moteur.
   // Lot J (maquettes E02/E04) : en mode adulte sans binôme, et dans Parler en français,
