@@ -225,12 +225,20 @@ function speakOne(text, lang = 'fr', rate = RATE) {
     utterance.rate = rate;
     utterance.volume = 1;
     // Certains Android ne déclenchent jamais onend : on libère la file au bout d'un délai raisonnable.
-    const safety = setTimeout(resolve, 1500 + text.length * 180);
-    const done = () => { clearTimeout(safety); if (currentUtterance === utterance) currentUtterance = null; resolve(); };
+    const safety = setTimeout(() => done(), 1500 + text.length * 180);
+    // Lot AF : certains téléphones ne signalent pas la fin. On regarde aussi si la voix parle encore, pour ne pas faire attendre l'enfant.
+    let started = false; let quiet = 0; let since = Date.now();
+    const watch = setInterval(() => {
+      if (synth.speaking) { started = true; quiet = 0; return; }
+      quiet += 1;
+      if ((started && quiet > 1) || Date.now() - since > 2500) done();
+    }, 150);
+    const done = () => { clearTimeout(safety); clearInterval(watch); if (currentUtterance === utterance) currentUtterance = null; resolve(); };
+    utterance.onstart = () => { started = true; };
     utterance.onend = done;
     utterance.onerror = done;
     currentUtterance = utterance;
-    const go = () => { synth.resume(); synth.speak(utterance); };
+    const go = () => { since = Date.now(); synth.resume(); synth.speak(utterance); };
     const wait = AFTER_CANCEL_MS - (Date.now() - lastCancel);
     if (wait > 0) setTimeout(go, wait); else go();
   });

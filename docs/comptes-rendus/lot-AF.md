@@ -21,7 +21,8 @@ Branche : `lot-af-son`, partie de `main` (d184c23, v11.00).
 - AF-07 — U.4 (habits et météo) : après la bonne réponse, le jeu lisait une moitié de dessin, donc un son bizarre. Il dit maintenant le nom de l'habit. Un dessin seul n'est plus jamais lu à voix haute.
 - AF-08 — B.14 (grand puzzle) : aucun son à la fin. Le nom de l'image puis le bravo sont dits.
 - AF-09 — V.3 : la phrase « Ce n'est pas grave » partait sur le petit bip ; elle attend sa fin.
-- AF-10 — phrase de niveau dite sans numéro ; intonation d'orthophonie sans français en darija et en arabe.
+- AF-10 — Un téléphone qui ne signale pas la fin d'une voix faisait attendre jusqu'à 10 s avant le jeu suivant (vu par les tests en ligne, moteur Safari). L'application regarde maintenant si la voix parle encore.
+- AF-11 — phrase de niveau dite sans numéro ; intonation d'orthophonie sans français en darija et en arabe.
 
 ## Exigences non faites et pourquoi
 

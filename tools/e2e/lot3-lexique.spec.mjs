@@ -691,7 +691,7 @@ test('7 — voix : parent prioritaire, MP3 exacts, texte modifié et repli local
   page.on('request', (request) => {
     if (/^https?:/.test(request.url())) requests.push(request.url());
   });
-  await page.route('**/voix/index.json', async (route) => {
+  await page.route('**/voix/index.json*', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json; charset=utf-8',
@@ -704,7 +704,7 @@ test('7 — voix : parent prioritaire, MP3 exacts, texte modifié et repli local
       }),
     });
   });
-  await page.route('**/voix/**/*.mp3', async (route) => {
+  await page.route('**/voix/**/*.mp3*', async (route) => {
     await route.fulfill({ status: 200, contentType: 'audio/mpeg', body: '' });
   });
   await page.addInitScript(() => {

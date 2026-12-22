@@ -71,8 +71,8 @@ test('Lot R-bis défaut 1 : 5 essais B.1 enregistrent la vraie cible affichée, 
     await page.locator('.exercise-body .choices .choice').filter({ has: page.locator(`.concept-visual[data-concept="${target}"]`) }).click();
     await expect.poll(async () => (await trialsOf(page, 'B.1')).length).toBe(i + 1);
     if (i < 4) {
-      // Le passage automatique remplace le plateau après 2 s.
-      await page.waitForTimeout(2200);
+      // Le jeu suivant arrive après 2 s, et après la fin du mot et du bravo (Lot AF).
+      await expect(page.locator('.exercise-body .choices .choice.right')).toHaveCount(0, { timeout: 12_000 });
     }
   }
   const trials = await trialsOf(page, 'B.1');
