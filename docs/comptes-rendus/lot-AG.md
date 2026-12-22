@@ -47,3 +47,9 @@ Contrôles ajoutés :
 - 61 textes parlent à l'enfant comme à une fille (36 en darija, 25 en arabe). Liste donnée au parent, qui choisit.
 
 - L'écoute par une personne.
+
+## v11.03 — Étape 4 des voix Achird
+
+- 456 sons de plus (étape 4 de la première liste). 2 681 textes darija ont maintenant un son enregistré.
+- Aucun autre changement dans l'application.
+- Mis de côté : « يفتح », dite avec une hauteur de voix différente.

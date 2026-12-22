@@ -1,4 +1,4 @@
-// textes-ar-11.js — Lot AG (v11.02) : phrases trouvées par le contrôle du code, jamais traduites avant (partie 11 sur 11).
+// textes-ar-11.js — Lot AG (v11.03) : phrases trouvées par le contrôle du code, jamais traduites avant (partie 11 sur 11).
 // Dépendances : aucune.
 // API exportée : TEXTES (texte français, texte arabe, et texte darija quand il est différent ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.

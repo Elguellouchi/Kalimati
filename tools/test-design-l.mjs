@@ -95,6 +95,6 @@ assert.match(onboarding, /Commencer maintenant/, 'le bouton unique doit dire « 
 
 // ---------- 6. Version ----------
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '11.02', 'package.json doit être en version 11.02');
+assert.equal(pkg.version, '11.03', 'package.json doit être en version 11.03');
 
-console.log('✅ Lot L : fichiers, 11 langues, zéro rouge, palette, vie privée « Sur moi », promesse exacte et version 11.02 vérifiés.');
+console.log('✅ Lot L : fichiers, 11 langues, zéro rouge, palette, vie privée « Sur moi », promesse exacte et version 11.03 vérifiés.');
