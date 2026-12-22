@@ -30,7 +30,7 @@ const AUTRE_LANGUE = /^(?:en|es|de|it|nl|pt|tr|zh|zgh|shi|tzm|rif|dr|ar|dra|drSa
 const AFFICHE = /^(?:label|title|fr|frSay|sayFr|say|ask|hint|sub|who|text|note|help|desc|aria-label|placeholder|alt)$/;
 const PETITS_MOTS = /(?:^|[\s'’«(])(?:le|la|les|un|une|des|du|de|mon|ma|mes|ton|ta|tes|son|sa|ses|je|tu|il|elle|on|nous|est|et|ou|pour|avec|dans|sur|sans|au|aux|ce|cette|pas|vous|votre|vos|plus|que|qui)(?=[\s,.!?:)])/i;
 const phraseFrancaise = (t) => (/ /.test(t) && PETITS_MOTS.test(t)) || /[éèàêçôûîœ’]/.test(t) || /^\P{L}*[A-ZÀ-Ý][a-zà-ÿ]{2,}/u.test(t);
-const code = (t) => /^caught|^\.{0,2}\/|^https?:|^[#.][\w-]+$|=>|^<<|[{};]\s*\n|^\d+px|^[\w-]+\/[\w.-]+$/.test(t);
+const code = (t) => /^caught|^\.{0,2}\/|^https?:|^[#.][\w-]+$|=>|^<<|[{};]\s*\n|^\d+px|^[\w-]+\/[\w.-]+$|:error$|2-digit|count-gone/.test(t);
 
 // Laissés tels quels, avec la raison. Une ligne qui ne sert plus fait échouer le contrôle.
 const PERMIS = [
@@ -55,6 +55,10 @@ const PERMIS = [
   [/^(?:Voici (?:votre|le) lien|🔑 Code d'accès|🔒 \*Confidentialité|Touchez simplement|En ouvrant ce lien)/, 'modules/admin-beta.js', 'message WhatsApp de l’administrateur, envoyé hors de l’application'],
   [/^(?:past|present|future)$/, 'modules/strip-controller.js', 'clé de table'],
   [/^(?:Montre : 5 5 la boîte|Montre celui qui 5)$/, 'modules/ex-next.js', 'consigne assemblée : contrôlée plus bas avec tous les mots du catalogue'],
+  [/^(?:Corriger l’exception JS|Ajuster l’ergonomie tactile sur grille)/, 'modules/error-log.js', 'rapport technique : nom du fichier en cause'],
+  [/^Sami marahil/, 'modules/home-now.js', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
+  [/^Montre 5 sur fond 5$/, 'modules/ex-next.js', 'consigne assemblée : contrôlée plus bas avec tous les mots du catalogue'],
+  [/^Sami Dossier · 5$/, 'modules/pro-cabinet.js', 'le premier trou est un dessin, pas un prénom'],
   [/^contente$/, 'modules/visuals.js', 'mot de l’exercice français'],
 ];
 // Phrases dont un trou ne reçoit jamais un prénom (nombre, verbe) : essayées avec un nombre seulement.
@@ -97,13 +101,29 @@ for (const f of fichiers) {
       const mot = AFFICHE.test(champ) && !/^[a-z]+(?:[A-Z_]\w*)+$/.test(t); // « seeTitle » est une clé de table, pas un mot
       if (!mot && !phraseFrancaise(t)) continue;
       vues.add(t); lues += 1;
-      const reste = LANGUES.filter(([l]) => hasFrench(enArabe(t, l)) || (!SANS_PRENOM.test(t) && trous.slice(1).some((_, n) => hasFrench(enArabe(avec(n), l).replaceAll('Sami', '')))));
+      const reste = LANGUES.filter(([l]) => hasFrench(enArabe(t, l)) || (/[←→]/.test(t) && hasFrench(enArabe(t.replace(/[←→]/g, (f) => (f === '←' ? '→' : '←')), l))) || (!SANS_PRENOM.test(t) && trous.slice(1).some((_, n) => hasFrench(enArabe(avec(n), l).replaceAll('Sami', '')))));
       if (!reste.length || permis(t, f)) continue;
       // Darija en lettres latines, avec sa version arabe à côté : jamais le premier texte de la liste, qui est le français.
       if (avecArabe.has(p.boite) && premier.get(p.boite) !== p) continue;
       faute(`${f}:${p.ligne}`, `« ${t.slice(0, 140)} » reste en français en ${reste.map(([, n]) => n).join(' et en ')}`);
     }
   }
+}
+
+// Phrases assemblées : « ${nom}${mis ? ', porté' : ''} » est essayée avec chaque bout écrit dans ses trous.
+let assemblees = 0;
+for (const f of fichiers) for (const p of phrases(lire(f))) {
+  if (!p.options?.some((list) => list.some((o) => /[A-Za-zà-ÿ]{3}/.test(o))) || p.champs.some((c) => AUTRE_LANGUE.test(c)) || /<[a-z]/i.test(p.text)) continue;
+  if (/inArabic\(\)\s*\?/.test(p.avant)) continue; // branche française d'un choix fait par le code
+  const bouts = p.text.split(TROU);
+  p.options.forEach((list, n) => list.forEach((option) => {
+    if (!/[A-Za-zà-ÿ]{3}/.test(option) || /[\u0600-\u06FF]/.test(option) || code(option)) return;
+    const t = bouts.reduce((dit, bout, i) => dit + (i - 1 === n ? option.replaceAll(TROU, '5') : (/[\p{L})]$/u.test(dit) ? '' : (i === 1 && !bouts[0] ? 'Sami' : '5'))) + bout).trim();
+    if (!phraseFrancaise(t) || code(t)) return;
+    assemblees += 1;
+    const reste = LANGUES.filter(([l]) => hasFrench(enArabe(t, l).replaceAll('Sami', '')));
+    if (reste.length && !permis(t, f)) faute(`${f}:${p.ligne}`, `assemblée « ${t.slice(0, 140)} » reste en français en ${reste.map(([, n1]) => n1).join(' et en ')} : ${enArabe(t, reste[0][0]).slice(0, 80)}`);
+  }));
 }
 
 // ---------- 2. Toutes les tables de langue ----------
@@ -177,6 +197,6 @@ for (const f of modules) if (/enFrancais/.test(textesModules[f]) && !VOULUS.incl
 
 if (ROOT === ICI) PERMIS.forEach(([re, f, pourquoi], i) => { if (!servis.has(i)) faute('contrôle', `exception inutile : ${re} (${f}, ${pourquoi})`); });
 if (LISTE) console.log(fautes.join('\n'));
-console.log(`${lues} phrases lues dans ${fichiers.length} fichiers, ${entrees} lectures de tables.`);
+console.log(`${lues} phrases et ${assemblees} phrases assemblées lues dans ${fichiers.length} fichiers, ${entrees} lectures de tables.`);
 if (fautes.length) { console.error(`❌ ${fautes.length} défaut(s) : du français peut sortir en darija ou en arabe :\n${fautes.slice(0, 40).join('\n')}`); process.exit(1); }
 console.log('✅ Aucune phrase du code ne sort en français en darija ni en arabe.');

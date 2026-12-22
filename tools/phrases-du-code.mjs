@@ -1,7 +1,8 @@
 // phrases-du-code.mjs — lit un fichier JavaScript et rend toutes les phrases qu'il contient, même celles d'un écran jamais ouvert.
 // Outil des contrôles (tools/test-lot-ag-francais.mjs). Aucune dépendance : pas de module à installer.
 // Une phrase à trous `Montre ${mot}` est rendue avec le signe TROU à la place du trou. Les phrases écrites dans un trou sont rendues à part.
-// Chaque phrase porte les noms de champs qui la contiennent : { fr: '…', en: '…' } donne ['fr'] et ['en']. « boite » : même numéro = même liste ou même objet.
+// Chaque phrase porte les noms de champs qui la contiennent : { fr: '…', en: '…' } donne ['fr'] et ['en']. « options » : pour chaque trou, les textes écrits dedans.
+// « boite » : même numéro = même liste ou même objet.
 export const TROU = '\uE000';
 const REGEX_AVANT = /(?:^|[(,=:[!&|?{};+\-*%~^<>]|\b(?:return|typeof|case|in|of|delete|void|throw|new|else|do))$/;
 const ECHAPPE = { n: '\n', t: '\t', r: '', b: '', f: '', v: '', 0: '' };
@@ -47,7 +48,9 @@ export function phrases(code, decalage = 1) {
         text += code[j]; j += 1;
       }
       i = j + 1; noter(decode(text), debut);
-      for (const [trou, l] of dedans) for (const p of phrases(trou, l)) out.push({ ...p, champs: [...champs(), ...p.champs], trou: true, boite: `${boite}t${p.boite}` });
+      const contenus = dedans.map(([trou, l]) => phrases(trou, l));
+      if (text && out.length) out.at(-1).options = contenus.map((list) => list.filter((p) => !/(?:[!=]==?|\()\s*$/.test(p.avant)).map((p) => p.text));
+      for (const list of contenus) for (const p of list) out.push({ ...p, champs: [...champs(), ...p.champs], trou: true, boite: `${boite}t${p.boite}` });
       avant += '`x`'; continue;
     }
     if (c === '/' && REGEX_AVANT.test(avant.trimEnd())) {

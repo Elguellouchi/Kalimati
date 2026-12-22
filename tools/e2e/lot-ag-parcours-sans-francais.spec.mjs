@@ -1,0 +1,203 @@
+// Lot AG (v11.02) — tout ce qui n'apparaît qu'après une action, en darija et en arabe : aucun mot français, écrit ou dit.
+// Défaut du parent (22/12) : « quand on gagne un autocollant, le message est en français ». Les contrôles d'avant ouvraient
+// toujours un jeu d'abord, ce qui mettait la bonne langue. Ici, on part de l'accueil, sans passer par un jeu.
+// Le témoin regarde chaque image dessinée : un message qui passe une demi-seconde est vu aussi.
+import { test, expect } from '@playwright/test';
+
+test.use({ serviceWorkers: 'block' });
+
+// Faux téléphone et témoin, posés avant l'application.
+const poser = (page) => page.addInitScript(() => {
+  window.dits = []; window.sons = []; window.vus = new Set();
+  const fake = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speak(u) { window.dits.push(`${u.lang} | ${u.text}`); setTimeout(() => u.onend && u.onend(), 0); } };
+  Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+  window.AudioContext = undefined; window.webkitAudioContext = undefined;
+  window.Audio = class { constructor(url = '') { this.src = url; } load() {} addEventListener() {} removeEventListener() {} play() { window.sons.push(this.src || ''); setTimeout(() => this.onended && this.onended(), 0); return Promise.resolve(); } pause() {} };
+  const NOMS = /\b(?:Kalimati|Lina|KALI-[\w-]*|ABC|PDF|QR|ARASAAC)\b/g;
+  const lire = () => {
+    if (window.temoin && document.body) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const text = walker.currentNode.nodeValue.trim();
+        const el = walker.currentNode.parentElement;
+        if (!el || !/[A-Za-z\u00C0-\u024F]{2,}/.test(text.replace(NOMS, '')) || el.closest('style,script,[translate="no"]')) continue;
+        const box = el.getBoundingClientRect();
+        if (box.width && box.height && getComputedStyle(el).visibility !== 'hidden') window.vus.add(text);
+      }
+      for (const el of document.querySelectorAll('[aria-label]')) if (el.offsetParent && !el.closest('[translate="no"]') && /[A-Za-z\u00C0-\u024F]{2,}/.test(el.getAttribute('aria-label').replace(NOMS, ''))) window.vus.add(`aria : ${el.getAttribute('aria-label')}`);
+    }
+    requestAnimationFrame(lire);
+  };
+  requestAnimationFrame(lire);
+});
+
+const accueil = async (page, lang) => {
+  await page.goto('/');
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await page.evaluate(async (code) => {
+    const db = await import('/db.js');
+    await db.setSetting('lang', code); await db.setSetting('darijaScript', 'arabe');
+  }, lang);
+  await page.reload();
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; window.temoin = true; });
+};
+
+const verdict = async (page, etape) => {
+  await page.waitForTimeout(400);
+  const { vus, dits, sons } = await page.evaluate(() => ({ vus: [...window.vus], dits: window.dits.filter((x) => /\| .*[A-Za-z\u00C0-\u024F]{2}/.test(x)), sons: window.sons.filter((x) => x.includes('voix/fr/')) }));
+  expect.soft(vus, `${etape} : français à l’écran`).toEqual([]);
+  expect.soft(dits, `${etape} : français dit`).toEqual([]);
+  expect.soft(sons, `${etape} : enregistrement français`).toEqual([]);
+  await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; });
+};
+const toucher = (page, selector, n = 0) => page.locator(selector).nth(n).dispatchEvent('click');
+const parle = async (page) => expect.poll(() => page.evaluate(() => window.dits.length + window.sons.length)).toBeGreaterThan(0);
+
+for (const lang of ['dr', 'ar']) {
+  test(`${lang} : un jeu joué jusqu’à cinq étoiles, erreurs comprises`, async ({ page }) => {
+    test.setTimeout(90000);
+    await poser(page);
+    await accueil(page, lang);
+    await page.evaluate(async (l) => {
+      const spaces = await import('/modules/spaces.js'); const db = await import('/db.js');
+      const holder = document.createElement('div'); holder.id = 'essai'; holder.style.cssText = 'position:fixed;inset:0;overflow:auto;z-index:900;background:#fff';
+      document.body.append(holder);
+      (await import('/modules/widgets.js')).markGameDemoSeen('B.1', { persist: false });
+      spaces.createNavigator({ container: holder, state: { lang: l, parent: false, cards: await db.getAllCards(), onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal('B.1');
+    }, lang);
+    // On touche les images une par une : les mauvaises réponses et l'aide passent aussi devant le témoin.
+    for (let i = 0; i < 90 && !(await page.locator('.kid-overlay .theme-tile').count()); i += 1) {
+      await page.evaluate((n) => {
+        const list = [...document.querySelectorAll('#essai .choices .choice:not(.right):not(.wrong)')].filter((el) => el.offsetParent);
+        const next = [...document.querySelectorAll('#essai .next-btn, #essai .btn.next')].find((el) => el.offsetParent);
+        (list[n % Math.max(1, list.length)] || next)?.click();
+      }, i);
+      await page.waitForTimeout(450);
+    }
+    await expect(page.locator('.kid-overlay .theme-tile').first()).toBeVisible();
+    await verdict(page, 'jeu gagné, autocollant');
+  });
+
+  test(`${lang} : cinq étoiles hors des jeux, autocollant, jardin, habits de Nour, fin de la routine`, async ({ page }) => {
+    test.setTimeout(90000);
+    await poser(page);
+    await accueil(page, lang);
+    await toucher(page, '.home-grid .tile-day');
+    await expect(page.locator('.sched-check').first()).toBeVisible();
+    await verdict(page, 'Ma journée');
+    // Cinq étoiles gagnées hors des écrans de jeu (ateliers, soins, tableaux) : la barre d'étoiles n'a jamais été affichée.
+    await page.evaluate(async () => {
+      const { addStar } = await import('/modules/rewards-kids.js');
+      for (let i = 0; i < 5; i += 1) { addStar(); await new Promise((r) => { setTimeout(r, 1550); }); }
+    });
+    await expect(page.locator('.kid-overlay .theme-tile').first()).toBeVisible();
+    await parle(page);
+    await verdict(page, 'choisir un thème');
+    await toucher(page, '.kid-overlay .theme-tile');
+    await expect(page.locator('.kid-overlay .sticker-pick').first()).toBeVisible();
+    await verdict(page, 'choisir un autocollant');
+    await toucher(page, '.kid-overlay .sticker-pick');
+    await expect(page.locator('.kid-overlay .sticker-new')).toBeVisible();
+    await verdict(page, 'autocollant gagné');
+    await toucher(page, '.kid-overlay .btn.primary');
+    await expect(page.locator('.kid-overlay .garden')).toBeVisible();
+    await verdict(page, 'jardin');
+    await toucher(page, '.kid-overlay .btn.primary');
+    await expect(page.locator('.kid-overlay .wardrobe-item').first()).toBeVisible();
+    await verdict(page, 'habiller Nour');
+    const habits = await page.locator('.kid-overlay .wardrobe-item').count();
+    for (let i = 0; i < habits; i += 1) { await toucher(page, '.kid-overlay .wardrobe-item', i); await page.waitForTimeout(60); }
+    await verdict(page, 'choisir un habit, ou pas assez d’étoiles');
+    await toucher(page, '.kid-overlay .garden-head .btn');
+    for (let i = 0; i < 25 && await page.locator('.sched-row:not(.done) .sched-check').count(); i += 1) {
+      await page.locator('.sched-row:not(.done) .sched-check').first().dispatchEvent('click');
+      await page.waitForTimeout(350);
+      if (await page.locator('.kid-overlay').count()) await page.evaluate(() => document.querySelector('.kid-overlay').click());
+    }
+    await page.waitForTimeout(1500);
+    await verdict(page, 'routine finie');
+  });
+
+  test(`${lang} : histoire jusqu’à la fin, ami gagné, album, jardin vide`, async ({ page }) => {
+    test.setTimeout(90000);
+    await poser(page);
+    await accueil(page, lang);
+    await page.evaluate(async () => { (await import('/modules/rewards-kids.js')).openGarden(); });
+    await expect(page.locator('.kid-overlay')).toBeVisible();
+    await verdict(page, 'jardin vide');
+    await page.evaluate(async (l) => {
+      document.querySelector('.kid-overlay').click();
+      const holder = document.createElement('div'); holder.id = 'essai'; holder.style.cssText = 'position:fixed;inset:0;overflow:auto;z-index:900;background:#fff';
+      document.body.append(holder);
+      const { storiesView } = await import('/modules/stories.js');
+      const view = storiesView({ isParent: () => false, lang: () => l, onCleanup() {} });
+      holder.append(view.element || await view);
+    }, lang);
+    await expect(page.locator('#essai .section-tile').first()).toBeVisible();
+    await toucher(page, '#essai .section-tile');
+    for (let i = 0; i < 12 && await page.locator('#essai .story-page').count(); i += 1) {
+      await toucher(page, '#essai .story-page');
+      await page.waitForTimeout(120);
+      await page.locator('#essai .btn.primary').last().dispatchEvent('click');
+      await page.waitForTimeout(250);
+    }
+    await verdict(page, 'histoire finie');
+    await page.evaluate(async (l) => {
+      const spaces = await import('/modules/spaces.js'); const db = await import('/db.js');
+      const { recordTrial } = await import('/modules/aba.js');
+      const holder = document.getElementById('essai'); holder.replaceChildren();
+      (await import('/modules/widgets.js')).markGameDemoSeen('B.1', { persist: false });
+      spaces.createNavigator({ container: holder, state: { lang: l, parent: false, cards: await db.getAllCards(), onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal('B.1');
+      await new Promise((r) => { setTimeout(r, 500); });
+      for (let i = 0; i < 3; i += 1) await recordTrial('B.1', 'plus', { item: `i${i}`, meta: { engine: 'R1' } });
+    }, lang);
+    await expect(page.locator('.friend-reward-card')).toBeVisible();
+    await verdict(page, 'ami gagné');
+    await toucher(page, '.friend-reward-card .btn.ghost');
+    await parle(page);
+    await toucher(page, '.friend-reward-card .btn.primary');
+    await expect(page.locator('.album-dialog')).toBeVisible();
+    await toucher(page, '.album-friend-card.is-unlocked');
+    await verdict(page, 'album des amis');
+  });
+
+  test(`${lang} : langue changée sans recharger, puis autocollant, album et masque`, async ({ page }) => {
+    await poser(page);
+    await accueil(page, 'fr');
+    await page.evaluate(() => { window.temoin = false; });
+    await toucher(page, `[data-lang-choice="${lang}"]`).catch(() => {});
+    await page.evaluate(async (l) => {
+      const { getActiveLang } = await import('/modules/section-i18n.js');
+      if (getActiveLang() !== l) document.getElementById('btn-lang')?.click();
+    }, lang);
+    const choix = page.locator('.lang-dialog .lang-choice');
+    if (await choix.count()) await page.locator(`.lang-dialog .lang-choice[lang^="ar"]`).nth(lang === 'dr' ? 0 : 1).dispatchEvent('click');
+    await expect.poll(() => page.evaluate(async () => (await import('/modules/section-i18n.js')).getActiveLang())).toBe(lang);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; window.temoin = true; });
+    await verdict(page, 'accueil après le changement');
+    await page.evaluate(async () => { (await import('/modules/rewards-kids.js')).openStickerPicker(); });
+    await expect(page.locator('.kid-overlay .theme-tile').first()).toBeVisible();
+    await verdict(page, 'autocollant après le changement');
+    // Écrans ouverts avec la valeur par défaut des fonctions (« fr ») : c'était la cause du défaut.
+    await page.evaluate(async () => {
+      document.querySelector('.kid-overlay').click();
+      const friends = await import('/modules/friends.js');
+      await friends.unlockFriendSticker('nour');
+      await friends.openFriendsAlbumModal();
+    });
+    await toucher(page, '.album-friend-card.is-unlocked');
+    await verdict(page, 'album ouvert sans langue');
+    await page.evaluate(async () => {
+      document.querySelector('.album-dialog').remove();
+      const holder = document.createElement('div'); holder.id = 'essai'; holder.style.cssText = 'position:fixed;inset:0;overflow:auto;z-index:900;background:#fff';
+      document.body.append(holder);
+      holder.append((await import('/modules/voice-mask.js')).voiceMaskWorkshop({ onCleanup() {} }));
+    });
+    await expect(page.locator('#essai .voice-mask')).toBeVisible();
+    for (const b of await page.locator('#essai button').all()) { await b.dispatchEvent('click'); await page.waitForTimeout(80); }
+    await verdict(page, 'atelier des masques');
+  });
+}

@@ -17,6 +17,9 @@ const loose = new Map();
 let patterns = [];
 let ready = null;
 let loaded = false;
+// Sur un écran arabe, util.js retourne les flèches avant la traduction : « ← Autres thèmes » arrive ici en « → Autres thèmes ».
+const FLIP = { '←': '→', '→': '←', '⬅': '➡', '➡': '⬅' };
+const flip = (text) => text.replace(/[←→⬅➡]/g, (c) => FLIP[c]);
 const cache = new Map();
 const missing = new Set();
 
@@ -205,6 +208,8 @@ function localize(text, lang, depth = 0) {
   if (size) return `${size[1].trim()} ${{ Mo: 'ميغا', Ko: 'كيلو', Go: 'جيغا' }[size[2]]}`;
   const show = /^Montre ?: (.+)$/.exec(source);
   if (show) return `${lang === 'dr' ? 'وري' : 'أرني'}: ${localize(show[1], lang, depth + 1)}`;
+  // « Pain (carte masquée) » : le morceau entre parenthèses arrive avec sa parenthèse fermante.
+  if (/^[^(]+\)$/.test(source)) { const inside = localize(source.slice(0, -1), lang, depth + 1); if (!hasFrench(inside)) return `${inside})`; }
   // « d'Amina », « de Sami » : la phrase arabe porte déjà la liaison, il ne reste que le prénom.
   const owner = /^(?:de |d')(.+)$/.exec(source);
   if (owner) { const who = localize(owner[1], lang, depth + 1); if (!hasFrench(who) || isName(who)) return who; }
@@ -275,7 +280,9 @@ export function toArabic(text, lang = 'dr') {
   if (cache.has(key)) return cache.get(key);
   const lead = /^\s*/.exec(source)[0];
   const tail = /\s*$/.exec(source)[0];
-  const result = lead + localize(source, lang) + tail;
+  let said = localize(source, lang);
+  if (hasFrench(said) && flip(source) !== source) { const turned = localize(flip(source), lang); if (!hasFrench(turned)) said = flip(turned); }
+  const result = lead + said + tail;
   if (hasFrench(result) && !nameLike(result)) missing.add(result.trim());
   if (cache.size > 6000) cache.clear();
   cache.set(key, result);

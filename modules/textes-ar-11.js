@@ -31,6 +31,7 @@ export const TEXTES = [
   ['{0} écoute une musique douce sur le canapé', '{0}: موسيقى هادئة على الأريكة', '{0}: موسيقى هادية فوق الكنبة'],
   ['Bravo {0} !', 'أحسنت {0}!', 'برافو {0}!'], ['Bravo {0}', 'أحسنت {0}', 'برافو {0}'],
   // Jeux et ateliers
+  ['{0}, porté', '{0}، يلبسه نور الآن', '{0}، لابسها نور دابا'],
   ['Atelier découpage {0}', 'ورشة القص: {0}'],
   ['Imprimer : Atelier découpage {0}', 'طباعة ورشة القص: {0}'],
   ['Tour {0}', 'دور {0}'],
@@ -66,6 +67,8 @@ export const TEXTES = [
   ["Ce fichier n'est pas un fichier « Voix du Douar ».", 'هذا الملف ليس ملف «صوت الدوار».'],
   ['Aucune voix utilisable dans ce fichier.', 'لا يوجد صوت صالح في هذا الملف.'],
   ['{0} voix {1} ajoutées{2}. Vos propres voix passent toujours avant.', 'أضيفت {0} من أصوات {1}{2}. أصواتكم أنتم تأتي دائما أولا.'],
+  ['chiffrée par mot de passe', 'مشفرة بكلمة مرور'], ['journée difficile', 'يوم صعب'], ['mieux', 'أفضل', 'حسن'], ['carte masquée', 'بطاقة مخفية', 'بطاقة مخبية'],
+  ["voix d'essai", 'أصوات تجريبية'], ['gardées pour cette ouverture', 'محفوظة لهذه المرة فقط'], ['ce navigateur ne peut pas les garder : Safari le peut', 'هذا المتصفح لا يستطيع حفظها: Safari يستطيع'],
   // Suivi des progrès, graphiques lus par le lecteur d'écran
   ['Évolution sur {0} jours', 'التطور خلال {0} أيام'], ['Fréquence sur {0} jours', 'التكرار خلال {0} يوما'],
   ['Évolution ATEC {0} ({1} bilan{2})', 'تطور ATEC: {0} (عدد التقييمات: {1})'],
