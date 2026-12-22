@@ -58,7 +58,7 @@ const BASE_PAIRS = [
   { id: 'poupee', a: { emoji: '🍼', fr: 'biberon' }, b: { emoji: '🪆', fr: 'poupée' } },
   { id: 'foot', a: { emoji: '⚽', fr: 'ballon' }, b: { emoji: '🦶', fr: 'pied' } },
   { id: 'froid', a: { emoji: '🧥', fr: 'manteau' }, b: { emoji: '🧢', fr: 'bonnet' } },
-  { id: 'menage', a: { emoji: '🧹', fr: 'balai' }, b: { emoji: '🗑️', fr: 'pelle' } },
+  { id: 'menage', a: { emoji: '🧹', fr: 'balai' }, b: { emoji: '🗑️', fr: 'poubelle' } },
 ];
 
 // B.5 : paniers fonctionnels

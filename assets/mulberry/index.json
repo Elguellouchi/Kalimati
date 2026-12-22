@@ -262,7 +262,21 @@
 "gomme": "../kalimati/gomme.svg",
 "pharmacie": "../kalimati/pharmacie.svg",
 "boulangerie": "../kalimati/boulangerie.svg",
-"foret": "../kalimati/foret.svg"
+"foret": "../kalimati/foret.svg",
+"telecommande": "remote_control.svg",
+"dattes": "dates.svg",
+"amandes": "almond.svg",
+"se-balance": "swing___to.svg",
+"tire": "pull___to.svg",
+"se-coiffe": "brush_hair___to.svg",
+"chauffeur": "taxi_driver_1a.svg",
+"huile-d-olive": "olive_oil.svg",
+"glisse": "slide.svg",
+"figues": "fig.svg",
+"brosse": "hairbrush.svg",
+"gant": "flannel.svg",
+"lit|📖": "read_book___to.svg",
+"porte|🧺": "carry___to.svg"
 },
 "emoji": {
 "🚽": "toilet.svg",
@@ -277,6 +291,9 @@
 "🏠": "house.svg",
 "🚗": "car.svg",
 "🎒": "school_bag.svg",
-"🧸": "teddy_bear.svg"
+"🧸": "teddy_bear.svg",
+"🍾": "../kalimati/bouteille.svg",
+"🫃": "stomach_1.svg",
+"🪮": "hairbrush.svg"
 }
 }

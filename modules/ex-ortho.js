@@ -277,7 +277,7 @@ function pragmaticWorkshop(ctx) {
 const PAIRS = [
   ['p/b', ['pain', '🍞'], ['bain', '🛁']], ['ʃ/ʒ', ['chou', '🥬'], ['joue', '😊']], ['p/b', ['pull', '🧥'], ['bulle', '🫧']],
   ['p/b', ['pont', '🌉'], ['bon', '😋']], ['k/g', ['cou', '🦒'], ['goût', '👅']], ['p/b', ['poisson', '🐟'], ['boisson', '🥤']],
-  ['t/d', ['thé', '🍵'], ['dé', '🎲']], ['f/v', ['faim', '🍽️'], ['vin', '🍇']], ['s/z', ['coussin', '🛋️'], ['cousin', '👦']],
+  ['t/d', ['thé', '🍵'], ['dé', '🎲']], ['f/v', ['fil', '🧵'], ['ville', '🏙️']], ['s/z', ['coussin', '🛋️'], ['cousin', '👦']],
 ];
 const TONES = [
   { id: 'question', emoji: '❓', label: 'Une question', text: 'Tu viens au parc ?', pitch: 1.15, rate: 0.85 },

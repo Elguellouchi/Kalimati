@@ -44,22 +44,24 @@
   overflow-wrap: normal;
 }
 
-/* Lot AE — un mot de deux lignes (« Viens jouer ») reste entier : l'image se serre un peu.
-   Petit téléphone ou 5 colonnes : la carte est plus haute, pour toutes les cartes à la fois. */
+/* Lot AE — un mot de deux lignes (« Viens jouer ») reste entier, et l'image garde la même taille
+   sur toutes les cartes : la carte est un peu plus haute, le mot de deux lignes un peu plus petit. */
 .card > .label { flex-shrink: 0; padding-bottom: .1em; }
-.grid > .card:not(.small) > .visual { flex-shrink: 1; min-height: 28px; }
-
-@media (max-width: 380px) {
-  .talk > .board-scroll > .grid .card { aspect-ratio: 1 / 1.24; }
-}
 
 @media (max-width: 600px) {
-  .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card { aspect-ratio: 1 / 1.5; }
-  .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .label { font-size: 13px; letter-spacing: 0; }
+  .talk > .board-scroll > .grid .card { aspect-ratio: 1 / 1.15; }
+  .talk > .board-scroll > .grid .card > .visual { flex: 0 0 42px; height: 42px; }
   .talk > .board-scroll > .grid .card .label.long { font-size: 13.5px; letter-spacing: 0; }
   .talk > .board-scroll > .grid .card .label.tres-long { font-size: 12.5px; }
+  .talk > .board-scroll > .grid .card .label.deux { font-size: 13px; letter-spacing: 0; }
+  .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card { aspect-ratio: 1 / 1.5; }
+  .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .label { font-size: 13px; letter-spacing: 0; }
   .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .label.long { font-size: 11px; }
   .talk > .board-scroll > .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .label.tres-long { font-size: 9.5px; }
+}
+
+@media (max-width: 380px) {
+  .talk > .board-scroll > .grid:not(:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"])) .card { aspect-ratio: 1 / 1.29; }
 }
 
 /* ---------- 3. Choix d'exercice : rond vert coché sur l'image touchée ---------- */

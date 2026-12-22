@@ -73,7 +73,8 @@ function libreSources(box) {
   if (visualStyle === 'mulberry') {
     const file = exactOnly
       ? libre.mulberry.emoji[renderedEmoji] || libre.mulberry.emoji[plain]
-      : libre.mulberry.words[box.dataset.word] || libre.mulberry.emoji[emoji] || libre.mulberry.emoji[emoji.replace(/️/g, '')];
+      // Lot AE : « mot|emoji » d'abord, pour les mots à deux sens (« lit » : meuble ou verbe lire).
+      : libre.mulberry.words[`${box.dataset.word}|${emoji}`] || libre.mulberry.words[box.dataset.word] || libre.mulberry.emoji[emoji] || libre.mulberry.emoji[emoji.replace(/️/g, '')];
     if (file) sources.push({ src: `./assets/mulberry/${file}`, cls: 'visual-picto' });
   }
   const moji = exactOnly ? libre.emoji[renderedEmoji] || libre.emoji[plain] : libre.emoji[emoji] || libre.emoji[emoji.replace(/️/g, '')];

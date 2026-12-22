@@ -23,6 +23,10 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - AE-07 — un texte darija déjà enregistré est lu par sa vraie voix partout dans l'application (`darijaByText`, speech.js). Dix sons Achird ajoutés ou refaits : abeille, araignée, aide-moi, orange, amande, air, s'habiller, douche, « même visage », « Choisis un jeu ».
 - AE-06 — version 10.99 partout (web, Android 1099, iOS build 1099).
 
+- AE-08 — images : les 304 mots des jeux et les 93 cartes de Parler ont été regardés un par un. 70 images ne montraient pas le bon objet (réfrigérateur = glaçon, tapis = carré rouge, bouteille = champagne, coussin et fauteuil identiques…). Elles viennent maintenant de Mulberry (même licence), sauf 8 dessinées pour Kalimati (`assets/kalimati/`).
+- AE-09 — couleurs : 150 couleurs du catalogue ne correspondaient pas à l'image (« voiture rouge » montrée bleue). Elles suivent l'image ; vide quand la couleur est douteuse.
+- AE-10 — affichage : mots de deux lignes entiers sur les cartes (« Viens jouer »), 5 colonnes et petits téléphones, « Maintenant / Après » sous le nom de l'étape, page Parler qui s'ouvrait décalée sur ordinateur, six mots de départ sur une rangée, cinq émotions sur une rangée, réglages parent jusqu'en bas, un onglet du bas ferme les réglages.
+
 ## Exigences non faites et pourquoi
 
 - Relecture par un locuteur natif : les nouveaux textes arabes sont écrits sans relecture humaine. Liste à relire dans le dossier partagé du projet.
