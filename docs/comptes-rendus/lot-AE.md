@@ -60,3 +60,4 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - Français : l'application parlait toujours d'une fille (« toute seule », « est tombée », « Elle a dit »). Les phrases sont neutres (« sans aide »), et le coin calme suit le réglage fille / garçon.
 - L.4 : la situation parle de la même personne que la question (« Quelqu'un a cassé le puzzle de Maman. Comment se sent Maman ? »).
 - Atelier d'écriture : toucher « Effacer » ou « Vérifier » avant l'apparition de la page n'arrête plus le jeu. Bulles : « Encore des bulles » en ajoute une tout de suite.
+- Petits mots français (`modules/articles-fr.js`) : « Tu veux du jus ? », « C'est une tomate », « Au tour du thérapeute » au lieu de « Tu veux jus ? », « C'est tomate », « Au tour de Thérapeute ».

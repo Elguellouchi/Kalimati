@@ -118,3 +118,12 @@ assert.equal(numbersInDarija('2 زايد 1، شحال بالكل؟'), 'جوج ز
 assert.equal(numbersInDarija('20'), 'عشرين');
 assert.equal(numbersInDarija('v10.99 · 35 · 12:30 · 0,5 · 10%'), 'v10.99 · 35 · طناش:30 · 0,5 · 10%');
 ok('L AE-07 — nombres de 0 à 20 dits en darija');
+
+// L AE-08 : en français, chaque mot du catalogue garde le bon petit mot, et rien ne suppose une fille.
+const { unMot, leMot, dePersonne } = await load('modules/articles-fr.js');
+const word = (fr) => CATALOG.find((c) => c.fr === fr);
+assert.deepEqual(['jus', 'eau', 'tomate', 'petits pois', 'yaourt', 'soleil', 'rouge'].map((x) => unMot(word(x))), ['du jus', 'de l’eau', 'une tomate', 'des petits pois', 'un yaourt', 'le soleil', 'rouge']);
+assert.deepEqual(['âne', 'hamster', 'horloge', 'lunettes', 'vache'].map((x) => leMot(word(x))), ['l’âne', 'le hamster', 'l’horloge', 'les lunettes', 'la vache']);
+assert.deepEqual(['le thérapeute', 'Maman', 'Amira'].map(dePersonne), ['du thérapeute', 'de Maman', 'd’Amira']);
+for (const file of ['modules/content.js', 'modules/goals.js', 'modules/ex-next.js', 'modules/ex-ortho.js', 'modules/atec.js', 'modules/section-i18n.js']) assert.doesNotMatch(read(file), /toute seule|est tombée sur le genou|sent-elle|Elle a dit/, file);
+ok('L AE-08 — articles français justes, phrases neutres fille ou garçon');

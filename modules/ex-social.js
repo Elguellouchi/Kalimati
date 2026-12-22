@@ -10,6 +10,7 @@ import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
 import { speak } from '../speech.js';
 import { recordTrial, ratingPanel, firstName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
+import { personne, dePersonne } from './articles-fr.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { renderVisual } from './visuals.js';
@@ -84,7 +85,9 @@ function l2() {
 
 // L.3 : « À qui le tour ? »
 function l3() {
-  const partners = people().map((p) => p.name);
+  const persons = people();
+  const partners = persons.map((p) => p.name);
+  const turnOf = () => (getActiveLang() !== 'fr' ? `de ${partner}` : dePersonne(personne(persons[partners.indexOf(partner)])));
   let partner = partners[0];
   let childTurn = true;
   let exchanges = 0;
@@ -92,13 +95,13 @@ function l3() {
   const draw = () => {
     board.replaceChildren(
       h('div', { class: `turn${childTurn ? ' on' : ''}` }, '🟢', h('span', {}, `Tour ${ofName()}`)),
-      h('div', { class: `turn${childTurn ? '' : ' on'}` }, '🔵', h('span', {}, `Tour de ${partner}`)),
+      h('div', { class: `turn${childTurn ? '' : ' on'}` }, '🔵', h('span', {}, `Tour ${turnOf()}`)),
       h('div', { class: 'exchanges' }, [1, 2, 3].map((n) => h('span', { class: `dot${n <= exchanges ? ' on' : ''}` }, String(n))), exchanges >= 3 ? h('strong', {}, ' Gagné !') : null));
   };
   const nextTurn = () => {
     if (!childTurn) exchanges = Math.min(3, exchanges + 1);
     childTurn = !childTurn;
-    speak(exchanges >= 3 && childTurn ? 'Gagné !' : (childTurn ? 'À toi !' : `Au tour de ${partner} !`));
+    speak(exchanges >= 3 && childTurn ? 'Gagné !' : (childTurn ? 'À toi !' : `Au tour ${turnOf()} !`));
     draw();
   };
   draw();

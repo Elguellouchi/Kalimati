@@ -30,6 +30,7 @@ import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
 import { arabicText, sansHomonymes } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
+import { leMot, unMot, leGrand, horsGroupe, personne, dePersonne, enTete } from './articles-fr.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -329,7 +330,7 @@ const b14 = () => {
 const TINTS = [['rose', 0], ['vert', 1]];
 const tintedEmoji = (c, scale, variant) => gameTile(c, { size: Math.round(130 * scale), bg: ['#FDE7EF', '#E3F4EF'][variant] });
 const c5 = choiceGame('C.5', (rand, p, pick) => {
-  const c = rPick(rand, pool('C.5', (x) => !['formes', 'lieux'].includes(x.cat)));
+  const c = rPick(rand, pool('C.5', (x) => !['formes', 'lieux'].includes(x.cat) && !/^petit/.test(x.fr)));
   const two = p.level > 300;
   // C.5 : 2 tailles, puis 2 tailles × 2 fonds au-delà du niveau 300, donc 2 puis 4 images au plus.
   const sizes = [['grand', 1], ['petit', 0.45]];
@@ -337,7 +338,7 @@ const c5 = choiceGame('C.5', (rand, p, pick) => {
   // L S-06 : le moteur choisit l'image-cible (taille + fond, clé identique à l'item enregistré).
   const optId = (o) => `${o.s}${o.t}`;
   const target = pickSet(pick, rand, options, optId, 1).target;
-  const ask = `Montre le ${target.s} ${c.fr}${two ? ` sur fond ${target.t}` : ''}`;
+  const ask = `Montre ${leGrand(target.s, c)}${two ? ` sur fond ${target.t}` : ''}`;
   return { ask, word: c.fr, item: optId(target), choices: rShuffle(rand, options).map((o) => ({ correct: o === target, render: () => tintedEmoji(c, o.k, o.v) })) };
 });
 
@@ -364,7 +365,7 @@ const c6 = choiceGame('C.6', (rand, p, pick) => {
   // C.6 : 5 prépositions au plus (3 avant le niveau 151), donc 5 images au plus.
   const want = Math.min(preps.length, choicesWant('C.6'));
   const shown = [target, ...rSample(rand, preps.filter((x) => x !== target), want - 1)];
-  return { ask: `Montre : ${c.fr} ${target} la boîte`, item: target, word: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c, x) })) };
+  return { ask: `Montre : ${leMot(c)} ${target} la boîte`, item: target, word: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c, x) })) };
 });
 
 const c7 = choiceGame('C.7', (rand, p, pick) => {
@@ -374,7 +375,7 @@ const c7 = choiceGame('C.7', (rand, p, pick) => {
   const g = pickSet(pick, rand, eligible, (x) => x.id, 1).target;
   const odd = rPick(rand, CATALOG.filter((c) => !g.items.includes(c) && c.cat !== 'formes'));
   const same = rSample(rand, g.items, want - 1);
-  return { ask: `Montre celui qui n’est PAS : ${g.label.toLowerCase()}`, item: g.id, word: odd.fr, choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
+  return { ask: `Montre celui qui ${horsGroupe(g)}`, item: g.id, word: odd.fr, choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
 
 const c8 = () => trialLoop((next) => {
@@ -460,7 +461,7 @@ const e6 = coachGame('E.6', (rand) => {
 // ---------- F : demandes ----------
 const f4 = coachGame('F.4', (rand) => {
   const c = rPick(rand, pool('F.4', (x) => ['repas', 'fruits', 'jouets'].includes(x.cat)));
-  return { item: c.id, body: showSequence([['🙋', 'Je veux'], [c, c.fr], ['🙏', 's’il te plaît']]), expected: `« Je veux ${c.fr}, s’il te plaît »`, labels: { plus: 'Demande complète ✅' } };
+  return { item: c.id, body: showSequence([['🙋', 'Je veux'], [c, unMot(c)], ['🙏', 's’il te plaît']]), expected: `« Je veux ${unMot(c)}, s’il te plaît »`, labels: { plus: 'Demande complète ✅' } };
 });
 const f5 = coachGame('F.5', (rand) => {
   const [emoji, text] = rPick(rand, OBSTACLES);
@@ -468,13 +469,13 @@ const f5 = coachGame('F.5', (rand) => {
 });
 const f6 = coachGame('F.6', (rand) => {
   const c = rPick(rand, pool('F.6', (x) => ['legumes', 'repas'].includes(x.cat)));
-  return { item: c.id, ask: `Tu veux ${c.fr} ?`, body: [bigCard(c.emoji, c.fr), h('div', { class: 'row center' },
+  return { item: c.id, ask: `Tu veux ${unMot(c)} ?`, body: [bigCard(c.emoji, c.fr), h('div', { class: 'row center' },
     btn('🙅 Non merci', () => speak('Non merci'), 'rate-minus'), btn('⏳ Attends', () => speak('Attends'), 'rate-prompt'))], labels: { plus: 'Refus poli ou « Attends » ✅' } };
 });
 const f7 = coachGame('F.7', (rand) => {
   const c = rPick(rand, pool('F.7'));
   const box = h('button', { type: 'button', class: 'big-card mystery-box' }, h('span', { class: 'emoji' }, '🎁'));
-  box.onclick = () => { box.replaceChildren(pic(c, 'best'), h('span', { class: 'label' }, c.fr)); speak(`C’est ${c.fr}`); };
+  box.onclick = () => { box.replaceChildren(pic(c, 'best'), h('span', { class: 'label' }, c.fr)); speak(`C’est ${unMot(c)}`); };
   return { item: c.id, body: [box, btn('❓ C’est quoi ?', () => speak('C’est quoi ?'), 'primary')], expected: 'L’enfant demande « C’est quoi ? » avant qu’on ouvre le cadeau.', labels: { plus: 'A posé la question ✅' } };
 });
 
@@ -549,21 +550,20 @@ const l4 = choiceGame('L.4', (rand, p, pick) => {
   const target = EMOTIONS.find((e) => e.id === s.emotion) || rPick(rand, EMOTIONS);
   const others = rSample(rand, EMOTIONS.filter((e) => e !== target), Math.min(EMOTIONS.length, choicesWant('L.4')) - 1);
   // Lot AE : la phrase parle de la même personne que la question, sans accord au féminin.
-  const said = s.who.replace('{who}', who).replace('{of}', /^[aeiouyàâéèêëîïôöùûü]/i.test(who) ? `d’${who}` : `de ${who}`);
-  const text = said[0].toUpperCase() + said.slice(1);
-  const ask = AR.inArabic() ? `${AR.SITUATIONS_AR[s.id] || arabicText(text)}. ما هو الشعور؟` : `${text}. Comment se sent ${who} ?`;
+  const said = s.who.replace('{who}', who).replace('{of}', dePersonne(who));
+  const ask = AR.inArabic() ? `${AR.SITUATIONS_AR[s.id] || arabicText(said)}. ما هو الشعور؟` : `${enTete(said)}. Comment se sent ${who} ?`;
   return { ask, item: s.id, top: bigCard(s.scene, ''), choices: [target, ...others].map((e) => ({ correct: e === target, label: e.fr, render: () => renderVisual({ vkey: e.vkey }, { button: false }) })) };
 });
 const l5 = coachGame('L.5', (rand) => {
-  const partner = rPick(rand, people()).name;
+  const partner = rPick(rand, people());
   let n = 0;
   const dots = h('div', { class: 'exchanges' });
   const draw = () => dots.replaceChildren(...[1, 2, 3, 4, 5].map((i) => h('span', { class: `dot${i <= n ? ' on' : ''}` }, String(i))));
   draw();
-  return { item: partner, ask: `On partage avec ${partner}, chacun son tour`, body: [dots, btn('🔄 Un échange de plus', () => { n = Math.min(5, n + 1); draw(); speak(n === 5 ? 'Bravo, cinq échanges !' : String(n)); }, 'primary')], labels: { plus: '5 échanges réussis ✅' } };
+  return { item: partner.name, ask: `On partage avec ${personne(partner)}, chacun son tour`, body: [dots, btn('🔄 Un échange de plus', () => { n = Math.min(5, n + 1); draw(); speak(n === 5 ? 'Bravo, cinq échanges !' : String(n)); }, 'primary')], labels: { plus: '5 échanges réussis ✅' } };
 });
 const l6 = coachGame('L.6', (rand) => {
-  const q = AR.inArabic() ? rPick(rand, AR.ASKS_AR) : rPick(rand, [`${sisterName()} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${sisterName()} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu veux te reposer ? »', 'Maman demande : « On va dehors ? »']);
+  const q = AR.inArabic() ? rPick(rand, AR.ASKS_AR) : rPick(rand, [`${enTete(midSister())} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${enTete(midSister())} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu veux te reposer ? »', 'Maman demande : « On va dehors ? »']);
   return { item: q, ask: q, body: [h('div', { class: 'row center' }, btn('👍 Oui', () => speak('Oui'), 'rate-plus'), btn('👎 Non', () => speak('Non'), 'rate-minus'))], labels: { plus: 'A répondu ✅' } };
 });
 const m4 = () => {
