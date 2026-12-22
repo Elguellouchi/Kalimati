@@ -78,3 +78,11 @@ for (const m of MOTS_CORRIGES) {
   }
 }
 ok(`L AK-07 — ${MOTS_CORRIGES.length} anciens mots corrigés sur les cartes déjà rangées, sans toucher celles de la famille`);
+
+// L AK-08 : les cartes d'urgence de l'espace clinique disent le même mot que les cartes et les jeux, avec un enregistrement.
+const clinique = read('modules/clinique.js');
+assert.match(clinique, /ctx\.lang === 'dr' && GAME_WORDS_DR\[normWord\(fr\)\]/);
+const urgence = [...clinique.match(/const URGENT_CARDS = \[([\s\S]*?)\n\];/)[1].matchAll(/\['[^']*', '([^']*)', '[^']*', '([^']*)'\]/g)].map(([, fr, ar]) => [fr, (GAME_WORDS_DR[normWord(fr)] || [ar])[0]]);
+assert.equal(urgence.length, 24);
+for (const [fr, ar] of urgence) assert.ok(textes.has(ar), `urgence « ${fr} » : ${ar} sans enregistrement`);
+ok(`L AK-08 — ${urgence.length} cartes d'urgence, toutes avec leur enregistrement`);

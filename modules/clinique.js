@@ -9,6 +9,7 @@
 // 25, 27, 33, 35). Une séance guidée, des jeux sans erreur et des supports du quotidien.
 // Tout se passe dans le téléphone : aucune photo, aucune voix, aucun mot n'est envoyé sur internet.
 import { h, btn, pick, sample, shuffle, dayKey } from './util.js';
+import { GAME_WORDS_DR } from './game-words-dr.js'; import { normWord } from './word-key.js';
 import { speak, sayCard, stopSpeaking, playBlob, arabicVoiceLikely } from '../speech.js';
 import { choiceBoard, stopAllChoiceTimers, autoNext } from './widgets.js';
 import { renderVisual } from './visuals.js';
@@ -761,13 +762,13 @@ const URGENT_CARDS = [
 
 function urgentTool(ctx) {
   const { T } = ctx;
-  const grid = h('div', { class: 'clinic-urgent' }, URGENT_CARDS.map(([emoji, fr, dr, ar]) => {
+  const grid = h('div', { class: 'clinic-urgent' }, URGENT_CARDS.map(([emoji, fr, drUrgent, arUrgent]) => {
+    const [ar, dr] = (ctx.lang === 'dr' && GAME_WORDS_DR[normWord(fr)]) || [arUrgent, drUrgent]; // Lot AK : en darija, le mot des cartes et des jeux
     const b = h('button', { type: 'button', class: 'clinic-urgent-card' },
       h('span', { class: 'clinic-big-emoji', 'aria-hidden': 'true' }, emoji),
       h('span', { class: 'label' }, ctx.lang === 'dr' ? (formatDarijaText({ ar, dr }) || fr) : ctx.lang === 'ar' ? (ar || fr) : fr));
     b.onclick = () => {
-      if (ctx.lang === 'dr' && arabicVoiceLikely()) speak(ar, { lang: 'ar' });
-      else speak(fr);
+      if (ctx.lang === 'dr') speak(ar, { lang: 'ar' }); else speak(fr);
     };
     return b;
   }));
