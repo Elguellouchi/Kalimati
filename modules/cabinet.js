@@ -621,13 +621,13 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       h('small', {}, `${row.trials} essais`)));
     return h('details', { class: 'card-box', open: true },
       h('summary', {}, '🤝 Accompagnement & AVS'),
-      h('p', { class: 'note' }, 'Essais notés selon le rôle présent (école / AVS, famille, psychologue) et routines réussies seule ou avec rappel. Ces chiffres décrivent le travail de l’équipe ; ils ne remplacent pas votre observation clinique.'),
+      h('p', { class: 'note' }, 'Essais notés selon le rôle présent (école / AVS, famille, psychologue) et routines réussies sans aide ou avec rappel. Ces chiffres décrivent le travail de l’équipe ; ils ne remplacent pas votre observation clinique.'),
       h('div', { class: 'cab-cols' },
         h('div', {}, h('h4', {}, 'Rôles'), roleRows.length ? roleRows : h('p', { class: 'note' }, 'Aucun essai par rôle.')),
         h('div', {}, h('h4', {}, 'Lieux'), envRows.length ? envRows : h('p', { class: 'note' }, 'Aucun essai par lieu.'))),
       h('div', { class: 'cab-kpis small' },
         kpi('📅', routines.logs, 'routines notées'),
-        kpi('✨', routineAutonomy === null ? '—' : `${routineAutonomy}%`, 'routines seule'),
+        kpi('✨', routineAutonomy === null ? '—' : `${routineAutonomy}%`, 'routines sans aide'),
         kpi('🧭', promptTotal(card), 'aides guidées'),
         kpi('🏫', routines.reminded, 'routines avec rappel')));
   }
@@ -656,7 +656,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const rows = avsRows(patients);
     const table = h('table', { class: 'cab-table' },
       h('thead', {}, h('tr', {},
-        h('th', {}, 'Enfant'), h('th', {}, 'Fiche'), h('th', {}, '🏫 École / AVS'), h('th', {}, '🏠 Maison'), h('th', {}, '📅 Routines seule'), h('th', {}, '🧭 Aides'), h('th', {}, 'Météo'))),
+        h('th', {}, 'Enfant'), h('th', {}, 'Fiche'), h('th', {}, '🏫 École / AVS'), h('th', {}, '🏠 Maison'), h('th', {}, '📅 Routines sans aide'), h('th', {}, '🧭 Aides'), h('th', {}, 'Météo'))),
       h('tbody', {}, rows.map((row) => h('tr', {},
         h('td', {}, h('strong', {}, `${row.emoji} ${row.label}`), h('small', { class: 'cab-code' }, row.code)),
         h('td', {}, row.summary.lastDay ? shortDay(row.summary.lastDay) : '—'),
@@ -667,7 +667,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         h('td', {}, `${row.weather.emoji}`)))));
     return [
       head('🤝 Accompagnement AVS', 'Le travail de l’équipe, enfant par enfant.'),
-      h('p', { class: 'note' }, '« École / AVS » regroupe les essais notés quand l’accompagnant était présent. « Routines seule » compare les étapes réussies seule aux étapes avec rappel.'),
+      h('p', { class: 'note' }, '« École / AVS » regroupe les essais notés quand l’accompagnant était présent. « Routines sans aide » compare les étapes réussies sans aide aux étapes avec rappel.'),
       patients.length ? h('div', { class: 'cab-table-scroll' }, table) : h('p', { class: 'note' }, 'Aucun dossier dans le cabinet pour le moment.'),
       patients.length ? h('div', { class: 'row' }, btn('🖨️ Imprimer ce tableau', () => printReport(patients), 'ghost')) : null,
       h('p', { class: 'note cab-privacy-note' }, '🔒 Ces chiffres restent sur cet appareil.'),
@@ -731,7 +731,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     document.querySelectorAll('.print-area.cabinet-print').forEach((node) => node.remove());
 
     const collectiveTable = h('table', {},
-      h('thead', {}, h('tr', {}, h('th', {}, 'Dossier'), h('th', {}, 'Fiche'), h('th', {}, 'Autonomie'), h('th', {}, 'Objectifs atteints'), h('th', {}, 'École / AVS'), h('th', {}, 'Routines seule'))),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Dossier'), h('th', {}, 'Fiche'), h('th', {}, 'Autonomie'), h('th', {}, 'Objectifs atteints'), h('th', {}, 'École / AVS'), h('th', {}, 'Routines sans aide'))),
       h('tbody', {}, avsRows(records).map((row) => h('tr', {},
         // v10.75 (lot design E) : l'impression ne porte que le code pseudonymisé, jamais le surnom local.
         h('td', {}, row.code),
@@ -755,7 +755,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
             const title = GOALS.find((entry) => entry.id === goal.id)?.title || '';
             return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goal.status === 'done' ? 'Atteint' : goal.status === 'progress' ? 'En cours' : 'À commencer'}`), h('td', {}, `${goal.pct} %`), h('td', {}, String(goal.count)));
           }))) : h('p', {}, 'Aucun objectif travaillé.'),
-        latest ? h('p', { class: 'print-note' }, `Accompagnement : ${latest.intervenants.map((row) => `${roleName(row.id)} ${row.autonomy ?? '—'} %`).join(' · ') || '—'}. Routines : ${latest.routines.autonomous}/${latest.routines.logs} réussies seule.`) : null,
+        latest ? h('p', { class: 'print-note' }, `Accompagnement : ${latest.intervenants.map((row) => `${roleName(row.id)} ${row.autonomy ?? '—'} %`).join(' · ') || '—'}. Routines : ${latest.routines.autonomous}/${latest.routines.logs} réussies sans aide.`) : null,
       ];
     })() : null;
 

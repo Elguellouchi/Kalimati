@@ -716,7 +716,7 @@ export function countDistinctTargets(trials, { days = 30, day = null } = {}) {
   return Math.max(1, seen.size);
 }
 
-// Porte de palier (LR-16) : ≥ 90 % de réussites seules sur le premier essai du jour par cible,
+// Porte de palier (LR-16) : ≥ 90 % de réussites sans aide sur le premier essai du jour par cible,
 // sur 2 jours différents, avec au moins min(5, cibles du jeu) cibles vues.
 export function stageGate(trialsByDay, { targetsInGame = 5 } = {}) {
   const byDay = {};

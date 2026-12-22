@@ -315,7 +315,7 @@ function completion(goalId, items) {
         const mic = btn('🎙️ À toi !', () => voiceTurn(answer, gauge), 'primary');
         body.append(h('div', { class: 'row center' }, mic, btn('✨ Montrer l’image', () => reveal(answer), 'ghost')), gauge,
           canRecognizeSpeech() ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null,
-          ratingPanel(goalId, { item: () => current.id, labels: { plus: 'Mot dit seule ✅' }, onRated: next }));
+          ratingPanel(goalId, { item: () => current.id, labels: { plus: 'Mot dit sans aide ✅' }, onRated: next }));
       } else {
         // Lot Q (L Q-21) : le nombre d'images du mode choix suit le niveau (2 à 8), relu à chaque essai.
         const p = levelParams(levelOf(goalId).currentLevel);

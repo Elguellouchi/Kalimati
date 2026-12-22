@@ -560,7 +560,7 @@ export const TEXTES = [
   ["Il y a un très gros bruit","هناك صوت قوي جدا"],
   ["C'est l'heure de dormir","حان وقت النوم"],
   ["Quelqu'un a cassé mon puzzle","شخص ما أفسد البازل الخاص بي"],
-  ["{0} est tombée sur le genou","سقط {0} على الركبة"],
+  ["{0} a mal au genou","سقط {0} على الركبة"],
   ["médaille","ميدالية"],
   ["Un câlin avec Maman sur le canapé","عناق مع ماما على الأريكة"],
   ["aaa","آآآ"],

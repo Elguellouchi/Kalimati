@@ -78,7 +78,7 @@ function pragmaticProfile(logs) {
     const alone = percent(mine.filter((l) => l.spontaneous).length, mine.length);
     return h('div', { class: 'fn-row' }, h('span', { class: 'fn-name' }, `${fn.emoji} ${fn.label}`),
       h('div', { class: 'progress-bar' }, h('span', { style: { width: `${alone}%` } })),
-      h('span', { class: 'fn-value' }, mine.length ? `${alone} % seule · ${mine.length} essai(s)` : 'à travailler'));
+      h('span', { class: 'fn-value' }, mine.length ? `${alone} % sans aide · ${mine.length} essai(s)` : 'à travailler'));
   }));
 }
 
@@ -149,7 +149,7 @@ function printReport(logs) {
     h('table', {}, h('tr', {}, h('th', {}, 'Son'), h('th', {}, 'Essais'), h('th', {}, 'Exact'), h('th', {}, 'Approximatif'), h('th', {}, 'État')),
       phonemeStats(logs).map((p) => h('tr', {}, h('td', {}, p.phoneme), h('td', {}, String(p.n)), h('td', {}, p.n ? `${p.exact} %` : '—'), h('td', {}, p.n ? `${p.approx} %` : '—'), h('td', {}, STATUS_TEXT[p.status])))),
     h('h2', {}, 'Fonctions de communication'),
-    h('table', {}, h('tr', {}, h('th', {}, 'Fonction'), h('th', {}, 'Essais'), h('th', {}, 'Seule')),
+    h('table', {}, h('tr', {}, h('th', {}, 'Fonction'), h('th', {}, 'Essais'), h('th', {}, 'Sans aide')),
       FUNCTIONS.map((fn) => {
         const mine = logs.filter((l) => l.protocol === 'pragmatic' && l.fn === fn.id);
         return h('tr', {}, h('td', {}, fn.label), h('td', {}, String(mine.length)), h('td', {}, mine.length ? `${percent(mine.filter((l) => l.spontaneous).length, mine.length)} %` : '—'));

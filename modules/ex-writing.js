@@ -287,7 +287,7 @@ export function workshop({ goalId, options, plusFromLevel, tolerance = TOLERANCE
     result.replaceChildren();
   };
   const check = async () => {
-    if (!pad.hasInk()) { result.replaceChildren(h('p', { class: 'note' }, 'Trace d’abord avec le doigt.')); return; }
+    if (!pad?.hasInk()) { result.replaceChildren(h('p', { class: 'note' }, 'Trace d’abord avec le doigt.')); return; }
     const score = pad.score();
     const ok = score >= PASS_SCORE;
     if (goalId) {
@@ -309,7 +309,7 @@ export function workshop({ goalId, options, plusFromLevel, tolerance = TOLERANCE
     h('div', { class: 'row center wrap' }, optionSelect, levelSelect, h('label', { class: 'check' }, soundBox, ' 🔊 Son du tracé')),
     option.spec().word ? h('div', { class: 'model-word' }, option.spec().word) : null,
     holder,
-    h('div', { class: 'row center' }, btn('🧽 Effacer', () => pad.clear(), 'ghost'), btn('✔ Vérifier', check, 'primary')),
+    h('div', { class: 'row center' }, btn('🧽 Effacer', () => pad?.clear(), 'ghost'), btn('✔ Vérifier', check, 'primary')),
     result);
 }
 

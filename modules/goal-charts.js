@@ -38,7 +38,7 @@ const SWITCH_LABELS = {
   'journee-difficile': 'Journée difficile',
   'aide-efface': 'Aide qui s’efface',
   'apres-erreur': 'Après une erreur',
-  'grand-bravo-seul': 'Grand bravo réservé aux réussites seules',
+  'grand-bravo-seul': 'Grand bravo réservé aux réussites sans aide',
   'portes-reussite': 'Portes de réussite',
   'revisions': 'Révisions',
   'sondes': 'Sondes',
@@ -222,8 +222,8 @@ export function decisionTips(trials, { goalId = null, hardDay = false } = {}) {
     const prompt = list.filter((t) => t.result === 'prompt').length;
     const minus = list.filter((t) => t.result === 'minus').length;
     const rate = plus / list.length;
-    if (rate >= 0.8) tips.push('Beaucoup de réussites seules : le niveau suivant est possible.');
-    else if (rate < 0.5 && minus >= 4) tips.push('Moins de la moitié réussies seules : rester au même niveau et aider plus tôt.');
+    if (rate >= 0.8) tips.push('Beaucoup de réussites sans aide : le niveau suivant est possible.');
+    else if (rate < 0.5 && minus >= 4) tips.push('Moins de la moitié réussies sans aide : rester au même niveau et aider plus tôt.');
     if (prompt >= 4) tips.push('L’aide est souvent utile : essayez de la proposer un peu plus tard, sans la retirer.');
     if (minus >= 2 && minus < 4) tips.push('Après une erreur, laissez l’enfant réessayer la même image tranquillement.');
   } else if (list.length > 0) {

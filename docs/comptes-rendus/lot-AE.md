@@ -57,3 +57,6 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - Six éléments que le code cachait restaient visibles (ex. « Envoyer au thérapeute » avant de préparer la fiche). Une règle générale les cache vraiment.
 - Scène sur une vraie photo : « Mettre ce mot » sans case choisie ne disait rien ; il explique quoi faire.
 - Arabe : voix amazighes, contacteurs, étapes de la voix, lignes de suivi des objectifs, journal des aides.
+- Français : l'application parlait toujours d'une fille (« toute seule », « est tombée », « Elle a dit »). Les phrases sont neutres (« sans aide »), et le coin calme suit le réglage fille / garçon.
+- L.4 : la situation parle de la même personne que la question (« Quelqu'un a cassé le puzzle de Maman. Comment se sent Maman ? »).
+- Atelier d'écriture : toucher « Effacer » ou « Vérifier » avant l'apparition de la page n'arrête plus le jeu. Bulles : « Encore des bulles » en ajoute une tout de suite.

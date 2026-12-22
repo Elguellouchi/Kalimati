@@ -14,12 +14,14 @@ import { playBeep, playClap } from '../media.js';
 import { friendCompanionBanner, unlockFriendSticker } from './friends.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { profile, saveProfile } from './aba.js';
+import { getChildGender } from './morphology.js';
 import { lotLText } from './lot-l-i18n.js';
 import { calmSoundsSupported, calmSoundState, startCalmSound, stopCalmSound, setCalmVolume, getCalmVolume } from './calm-sounds.js';
 
 const BREATH_SECONDS = 4;
 const FEELINGS = ['content', 'triste', 'colere', 'peur', 'fatigue', 'mal'];
-const FEELING_SAY = { content: ['Je suis contente', 'أنا فرحانة'], triste: ['Je suis triste', 'أنا حزينة'], colere: ['Je suis en colère', 'أنا معصبة'], peur: ['J’ai peur', 'خايفة'], fatigue: ['Je suis fatiguée', 'أنا عيانة'], mal: ['J’ai mal', 'كيضرني'] };
+// Phrases accordées : [garçon français, garçon arabe, fille française, fille arabe].
+const FEELING_SAY = { content: ['Je suis content', 'أنا فرحان', 'Je suis contente', 'أنا فرحانة'], triste: ['Je suis triste', 'أنا حزين', 'Je suis triste', 'أنا حزينة'], colere: ['Je suis en colère', 'أنا معصب', 'Je suis en colère', 'أنا معصبة'], peur: ['J’ai peur', 'خايف', 'J’ai peur', 'خايفة'], fatigue: ['Je suis fatigué', 'أنا عيان', 'Je suis fatiguée', 'أنا عيانة'], mal: ['J’ai mal', 'كيضرني'] };
 const NEEDS = [['⏸️', 'Je veux une pause', 'بغيت نرتاح'], ['🤗', 'Je veux un câlin', 'بغيت عنقة'], ['🎧', 'Je veux mon casque', 'بغيت الكاسك'], ['💧', 'Je veux de l’eau', 'بغيت الما']];
 
 // v9.5 : plus de limite. Respirer, compter et éclater des bulles continuent tant qu'il faut, avec des images qui changent.
@@ -151,13 +153,13 @@ function bubbles(lang) {
   const done = () => { clearInterval(timer); timer = null; field.replaceChildren(); calmDone(score, lang); popped = 0; };
   setTimeout(start, 400);
   return h('section', { class: 'calm-block calm-bubbles' }, h('h3', {}, '🫧 Bulles à éclater'), field, score,
-    h('div', { class: 'row center' }, btn('▶ Encore des bulles', start, 'primary'), btn('😌 Je suis calme', done, 'ghost')));
+    h('div', { class: 'row center' }, btn('▶ Encore des bulles', () => { start(); add(); }, 'primary'), btn('😌 Je suis calme', done, 'ghost')));
 }
 
 function feelings(lang) {
   const list = EMOTIONS.filter((e) => FEELINGS.includes(e.id));
   return h('section', { class: 'calm-block calm-feel' }, h('h3', {}, '💬 Je me sens…'),
-    h('div', { class: 'choices', style: { '--cols': 3 } }, list.map((e) => h('button', { type: 'button', class: 'choice', onclick: () => say(FEELING_SAY[e.id][0], FEELING_SAY[e.id][1], lang) },
+    h('div', { class: 'choices', style: { '--cols': 3 } }, list.map((e) => h('button', { type: 'button', class: 'choice', onclick: () => { const f = FEELING_SAY[e.id]; const g = getChildGender() === 'boy' || f.length < 4 ? 0 : 2; say(f[g], f[g + 1], lang); } },
       renderVisual({ vkey: e.vkey }, { button: false }), h('span', { class: 'label' }, e.fr)))),
     h('div', { class: 'choices', style: { '--cols': 2 } }, NEEDS.map(([emoji, fr, ar]) => h('button', { type: 'button', class: 'choice', onclick: () => say(fr, ar, lang) },
       h('span', { class: 'emoji' }, emoji), h('span', { class: 'label' }, fr)))));

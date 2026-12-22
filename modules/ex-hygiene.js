@@ -434,7 +434,7 @@ function hygieneReal(routine, ctx) {
           ratingPanel(routine.goalId, {
             item: `hygiene-${routine.id}`,
             meta: { routine: routine.id, mode: 'reel' },
-            labels: { plus: '✅ Seule', prompt: '👉 Avec aide / rappel', minus: '🌱 Pas encore' },
+            labels: { plus: '✅ Sans aide', prompt: '👉 Avec aide / rappel', minus: '🌱 Pas encore' },
             onRated: () => { index = 0; show(); },
           })));
       // === [FIN MODIF v10.5 : 4.19 · F05, 4.21 · F07 & 4.22 · F08] ===

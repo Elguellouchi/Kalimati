@@ -111,7 +111,7 @@ function mealGlass() {
   draw();
   return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Une gorgée : je touche mon verre !'),
     h('div', { class: 'row center' }, glass, btn('💦 Renversé', () => { stars.reset(); speak('Ce n’est pas grave. On essuie.'); }, 'ghost')), stars.element),
-  'V.3', { item: 'verre', labels: { plus: 'A bu seule sans renverser ✅' } });
+  'V.3', { item: 'verre', labels: { plus: 'A bu sans aide, sans renverser ✅' } });
 }
 
 // ---------- W.3 : « Je me brosse les dents » — minuteur par quadrants (60 ou 90 s) ----------
@@ -309,7 +309,7 @@ function pinchGame() {
     area, result,
     h('div', { class: 'row center' }, btn('↺ Recommencer', start, 'ghost'), h('label', { class: 'check' }, oneFinger, ' Mode un doigt')),
     h('h3', {}, 'Avec de vraies perles'),
-    ratingPanel('Z.3', { item: '5-perles', labels: { plus: '5 perles seule ✅' } }));
+    ratingPanel('Z.3', { item: '5-perles', labels: { plus: '5 perles sans aide ✅' } }));
 }
 
 // ---------- X.2 : toilettes en 9 étapes, 3 jeux (v6.1) ----------
@@ -442,7 +442,7 @@ function toiletReal(ctx) {
     if (index >= TOILET_STEPS.length) {
       playClap();
       root.replaceChildren(praise('Bravo, tout est fait !'),
-        ratingPanel('X.2', { item: 'en-vrai', meta: { mode: 'reel' }, labels: { plus: '✅ Seule', prompt: '👉 Avec rappel', minus: '🌱 Pas encore' }, onRated: () => { index = 0; show(); } }));
+        ratingPanel('X.2', { item: 'en-vrai', meta: { mode: 'reel' }, labels: { plus: '✅ Sans aide', prompt: '👉 Avec rappel', minus: '🌱 Pas encore' }, onRated: () => { index = 0; show(); } }));
       return;
     }
     const step = TOILET_STEPS[index];

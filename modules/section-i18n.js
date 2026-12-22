@@ -75,7 +75,7 @@ const TX = {
     allDone: 'Bravo, tout est fini !',
     noSteps: 'Aucune étape : ajoutez-en dans « ✏️ Modifier les routines ».',
     nextCheck: 'Prochaine coche :',
-    alone: '✅ Seule',
+    alone: '✅ Sans aide',
     withPrompt: '👉 Avec rappel',
     adultChoice: '🔓 Pour l’adulte (adaptation sans frustration)',
     chipChange: '🔀 Changement',
@@ -117,7 +117,7 @@ const TX = {
     withAdult: 'avec un adulte',
     familyPhotos: 'photos de la famille',
     showMe: 'Montre-moi : {word}',
-    howFeels: 'Comment se sent-elle ?',
+    howFeels: 'Comment se sent l’enfant ?',
     adultText: 'Texte pour l’adulte',
     again: '➜ Encore',
     photosStay: 'Les photos restent dans ce téléphone.',
@@ -231,12 +231,12 @@ const EX_UI_FR = {
   // Lot S (L S-05, L S-07) : libellés adultes des six interrupteurs et du bravo égal.
   lotSSwitchFadeHelp: 'Aide qui s’efface',
   lotSSwitchErrorBlock: 'Après une erreur',
-  lotSSwitchSoloPraise: 'Grand bravo réservé aux réussites seules',
+  lotSSwitchSoloPraise: 'Grand bravo réservé aux réussites sans aide',
   lotSSwitchGates: 'Portes de réussite',
   lotSSwitchReviews: 'Révisions',
   lotSSwitchProbes: 'Sondes',
   lotSEqualPraise: 'Bravo égal pour tous les essais',
-  lotSEqualPraiseWhy: 'Certains enfants supportent mal la différence entre une réussite seule et une réussite avec aide. Avec cette option, chaque essai reçoit le même bravo. L’étoile reste réservée aux réussites seules.',
+  lotSEqualPraiseWhy: 'Certains enfants supportent mal la différence entre une réussite sans aide et une réussite avec aide. Avec cette option, chaque essai reçoit le même bravo. L’étoile reste réservée aux réussites sans aide.',
   lotSJournalEmpty: 'Aucun changement noté pour l’instant.',
 };
 

@@ -308,7 +308,7 @@ export function followupShareBox() {
     therapistNote,
     h('details', { class: 'cab-privacy' }, h('summary', {}, '🔒 Ce que contient la fiche — et ce qui ne part jamais'),
       h('div', { class: 'stack' },
-        h('p', {}, '✅ Contient : tranche d’âge, scores d’autonomie, objectifs travaillés, essais par rôle (psychologue, famille, école/AVS), routines seules ou avec rappel, activité orthophonie, journal ABC, dernier score ATEC.'),
+        h('p', {}, '✅ Contient : tranche d’âge, scores d’autonomie, objectifs travaillés, essais par rôle (psychologue, famille, école/AVS), routines sans aide ou avec rappel, activité orthophonie, journal ABC, dernier score ATEC.'),
         h('p', {}, '🚫 Ne contient jamais : prénom, nom, ville, photo, voix, date de naissance, texte libre, cahier de vie.'),
         h('p', { class: 'note' }, 'La fiche reste un fichier : elle ne part sur internet que si vous choisissez vous-même de l’envoyer. Le code du cabinet ne révèle aucune identité.'))),
     h('div', { class: 'row wrap' }, prepareBtn, sendBtn, saveBtn),

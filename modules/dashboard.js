@@ -58,7 +58,7 @@ import { activityDaysOf } from './brief-data.js';
 import { briefT } from './brief-i18n.js';
 
 function profileForm() {
-  const fields = [['name', 'Prénom de l’enfant'], ['age', 'Âge (ex. 8 ans)'], ['father', 'Prénom du papa'], ['mother', 'Comment elle appelle sa maman'], ['sister', 'Prénom de la sœur ou du frère'], ['psy', 'Prénom de la psychologue / thérapeute'], ['city', 'Ville']];
+  const fields = [['name', 'Prénom de l’enfant'], ['age', 'Âge (ex. 8 ans)'], ['father', 'Prénom du papa'], ['mother', 'Comment l’enfant appelle sa maman'], ['sister', 'Prénom de la sœur ou du frère'], ['psy', 'Prénom de la psychologue / thérapeute'], ['city', 'Ville']];
   const inputs = Object.fromEntries(fields.map(([key]) => [key, h('input', { value: profile[key] || '', maxlength: 30 })]));
   const saved = h('span', { class: 'note' });
   // v10.9 (lot A) : mode calme, aide avant l'erreur et nombre de choix dans les jeux.
@@ -91,7 +91,7 @@ function profileForm() {
     h('div', { class: 'stack' }, fields.map(([key, label]) => h('label', { class: 'field' }, label, inputs[key])),
       h('label', { class: 'field' }, '⚧ L’enfant est (pour accorder « fatigué / fatiguée » dans toutes les langues)', genderSel),
       h('label', { class: 'row' }, calm, ' 🌿 Mode calme (pas de petits sons, animations lentes ; la voix reste)'),
-      h('label', { class: 'row' }, fastClimb, ' ⚡ Montée rapide (5 réussites seule d’affilée : +10 niveaux ; deux fois de suite : début de l’étape suivante)'),
+      h('label', { class: 'row' }, fastClimb, ' ⚡ Montée rapide (5 réussites sans aide d’affilée : +10 niveaux ; deux fois de suite : début de l’étape suivante)'),
       h('label', { class: 'field' }, '👆 Aide avant l’erreur dans les jeux (la bonne image grossit doucement)', hintSel),
       h('label', { class: 'field' }, '🎯 Nombre d’images à choisir dans les jeux', choiceSel),
       h('label', { class: 'field' }, '⏳ Sablier (jeux et routines)', timerSel),
@@ -161,7 +161,7 @@ function weeklyTrendChart(all) {
     hasData
       ? svg
       : h('div', { class: 'chart-empty' }, h('span', { 'aria-hidden': 'true' }, '🌱'), h('p', {}, 'Aucun essai noté sur les 7 derniers jours.'), h('p', { class: 'note' }, 'Les barres apparaîtront dès le premier essai.')),
-    h('p', { class: 'note' }, '🟩 Essais réussis seule (✅) · 🟧 Essais avec guidance (👉) · Le nombre au-dessus de la barre indique les essais du jour et le taux d’autonomie.'),
+    h('p', { class: 'note' }, '🟩 Essais réussis sans aide (✅) · 🟧 Essais avec guidance (👉) · Le nombre au-dessus de la barre indique les essais du jour et le taux d’autonomie.'),
     h('p', { class: 'note chart-period' }, PERIOD_NOTE));
 }
 

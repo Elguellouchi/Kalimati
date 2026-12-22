@@ -178,7 +178,7 @@ function b2(ctx) {
       speak(`Bravo, le puzzle est fini ! ${concept.fr}`);
       const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise(exTx('Puzzle terminé !', getActiveLang())),
-        h('label', { class: 'check' }, alone, ' Réalisé seule, sans aide physique'),
+        h('label', { class: 'check' }, alone, ' Réalisé sans aide physique'),
         btn('Enregistrer et puzzle suivant', async () => {
           const helped = !alone.checked || replayed;
           const prompt = !alone.checked ? 'physique' : (replayed ? 'aide-visuelle' : null);

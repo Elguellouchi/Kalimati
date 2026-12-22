@@ -190,14 +190,14 @@ const BASE_ASSOCIATIONS = [
 
 // Situations de vie pour le studio des émotions ({sister} = prénom de la sœur, {name} = prénom de l'enfant).
 export const SITUATIONS = [
-  { id: 'partage', label: 'jouet', scene: '🧸', text: '{sister} partage son jouet avec {name}', emotion: 'content' },
-  { id: 'glace', label: 'glace', scene: '🍦', text: 'La glace est tombée par terre', emotion: 'triste' },
-  { id: 'bruit', label: 'bruit', scene: '📢', text: 'Il y a un très gros bruit', emotion: 'peur' },
-  { id: 'dodo', label: 'dormir', scene: '🌙', text: "C'est l'heure de dormir", emotion: 'fatigue' },
-  { id: 'casse', label: 'puzzle', scene: '🧩', text: 'Quelqu’un a cassé mon puzzle', emotion: 'colere' },
-  { id: 'genou', label: 'genou', scene: '🩹', text: '{name} est tombée sur le genou', emotion: 'mal' },
-  { id: 'bravo', label: 'médaille', scene: '🏅', text: '{name} a fini son travail toute seule', emotion: 'fier' },
-  { id: 'calin', label: 'câlin', scene: '🤗', text: 'Un câlin avec Maman sur le canapé', emotion: 'calme' },
+  { id: 'partage', label: 'jouet', scene: '🧸', text: '{sister} partage son jouet avec {name}', who: '{who} joue avec le nouveau jouet', emotion: 'content' },
+  { id: 'glace', label: 'glace', scene: '🍦', text: 'La glace est tombée par terre', who: 'La glace {of} est tombée par terre', emotion: 'triste' },
+  { id: 'bruit', label: 'bruit', scene: '📢', text: 'Il y a un très gros bruit', who: '{who} entend un très gros bruit', emotion: 'peur' },
+  { id: 'dodo', label: 'dormir', scene: '🌙', text: "C'est l'heure de dormir", who: '{who} bâille et veut dormir', emotion: 'fatigue' },
+  { id: 'casse', label: 'puzzle', scene: '🧩', text: 'Quelqu’un a cassé mon puzzle', who: 'Quelqu’un a cassé le puzzle {of}', emotion: 'colere' },
+  { id: 'genou', label: 'genou', scene: '🩹', text: '{name} a mal au genou', who: '{who} a mal au genou', emotion: 'mal' },
+  { id: 'bravo', label: 'médaille', scene: '🏅', text: '{name} a fini son travail sans aide', who: '{who} a fini son travail sans aide', emotion: 'fier' },
+  { id: 'calin', label: 'câlin', scene: '🤗', text: 'Un câlin avec Maman sur le canapé', who: '{who} écoute une musique douce sur le canapé', emotion: 'calme' },
 ];
 
 // Q

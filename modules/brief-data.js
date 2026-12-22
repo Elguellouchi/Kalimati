@@ -206,7 +206,7 @@ export function buildBrief({ trials = [], abcLogs = [], carnet = [], focus = [],
 }
 
 // Objectifs en cours à regarder ensemble : 8 essais cotés sur 14 jours (hors journée difficile),
-// part de réussites seules de la dernière semaine non supérieure à la précédente et sous 50 %.
+// part de réussites sans aide de la dernière semaine non supérieure à la précédente et sous 50 %.
 export function watchGoals(trials, goalResults, { day } = {}) {
   if (!validDay(day)) return [];
   const start14 = addDays(day, -13);

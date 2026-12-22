@@ -12,7 +12,7 @@ import { hygieneHubScreen } from './ex-hygiene.js';
 import { h, btn, escapeHtml, svgNode } from './util.js';
 import { speak, sayWordIn, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { playClap } from '../media.js';
-import { recordTrial, ratingPanel, firstName, sisterName, people, profile } from './aba.js';
+import { recordTrial, ratingPanel, firstName, sisterName, midSister, people, profile } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sequenceBoard, tokenBoard, praise, bigCard, autoNext, getGameChoiceCount } from './widgets.js';
 import { visualTimer, hourglass } from './timer.js';
@@ -182,7 +182,7 @@ const a4 = () => {
     return ok ? 'Séance valide enregistrée ✅' : 'Séance enregistrée.';
   };
   const timer = visualTimer({ minutes: 3, choices: [3, 4, 5], onEnd: () => { out.textContent = finish(true); } });
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'L’adulte s’éloigne. L’enfant travaille seule jusqu’à la fin du sablier.'), timer.element,
+  return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'L’adulte s’éloigne. L’enfant travaille sans aide jusqu’à la fin du sablier.'), timer.element,
     h('div', { class: 'row center' }, btn('✅ Restée autonome', () => { out.textContent = finish(true); }, 'rate-plus'), btn('🌱 A eu besoin de l’adulte', () => { out.textContent = finish(false); }, 'rate-minus')), out);
 };
 
@@ -317,7 +317,7 @@ const b14 = () => {
     const c = rPick(nextTrialRandom('B.14'), pool('B.14', (x) => ['ferme', 'sauvages', 'vehicules', 'fruits'].includes(x.cat)));
     buildPuzzle(area, c, p.level <= 300 ? 9 : 12, () => {
       const alone = h('input', { type: 'checkbox', checked: true });
-      result.replaceChildren(praise('Puzzle terminé !'), h('label', { class: 'check' }, alone, ' Réalisé seule, sans aide'),
+      result.replaceChildren(praise('Puzzle terminé !'), h('label', { class: 'check' }, alone, ' Réalisé sans aide'),
         btn('Enregistrer et puzzle suivant', async () => { await rateFromOutcome('B.14', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: c.id, meta: { game: 'puzzle' } }); start(); }, 'primary'));
     });
   };
@@ -516,7 +516,7 @@ const h7 = choiceGame('H.7', (rand, p, pick) => {
 });
 
 // ---------- K, L, M, N, P ----------
-const k2 = coachGame('K.2', (rand) => { const name = rPick(rand, Object.keys(PLAYS)); return { item: name, ask: `On joue : ${name}`, body: [sequenceBoard(PLAYS[name]).element], labels: { plus: 'Toutes les étapes, seule ✅' } }; });
+const k2 = coachGame('K.2', (rand) => { const name = rPick(rand, Object.keys(PLAYS)); return { item: name, ask: `On joue : ${name}`, body: [sequenceBoard(PLAYS[name]).element], labels: { plus: 'Toutes les étapes, sans aide ✅' } }; });
 function memoryGame(rand, pairs) {
   const deck = rShuffle(rand, pairs.flatMap((c) => [c, c]));
   let open = [];
@@ -545,10 +545,12 @@ const k3 = coachGame('K.3', (rand, p) => ({ item: 'memory', ask: 'Memory : chacu
 const l4 = choiceGame('L.4', (rand, p, pick) => {
   // L S-06 : le moteur choisit la situation-cible (item enregistré).
   const s = pickSet(pick, rand, SITUATIONS, (x) => x.id, 1).target;
-  const who = rPick(rand, [sisterName(), 'Papa', 'Maman']);
+  const who = rPick(rand, [midSister(), 'Papa', 'Maman']);
   const target = EMOTIONS.find((e) => e.id === s.emotion) || rPick(rand, EMOTIONS);
   const others = rSample(rand, EMOTIONS.filter((e) => e !== target), Math.min(EMOTIONS.length, choicesWant('L.4')) - 1);
-  const text = s.text.replace('{sister}', sisterName()).replace('{name}', who);
+  // Lot AE : la phrase parle de la même personne que la question, sans accord au féminin.
+  const said = s.who.replace('{who}', who).replace('{of}', /^[aeiouyàâéèêëîïôöùûü]/i.test(who) ? `d’${who}` : `de ${who}`);
+  const text = said[0].toUpperCase() + said.slice(1);
   const ask = AR.inArabic() ? `${AR.SITUATIONS_AR[s.id] || arabicText(text)}. ما هو الشعور؟` : `${text}. Comment se sent ${who} ?`;
   return { ask, item: s.id, top: bigCard(s.scene, ''), choices: [target, ...others].map((e) => ({ correct: e === target, label: e.fr, render: () => renderVisual({ vkey: e.vkey }, { button: false }) })) };
 });
@@ -561,7 +563,7 @@ const l5 = coachGame('L.5', (rand) => {
   return { item: partner, ask: `On partage avec ${partner}, chacun son tour`, body: [dots, btn('🔄 Un échange de plus', () => { n = Math.min(5, n + 1); draw(); speak(n === 5 ? 'Bravo, cinq échanges !' : String(n)); }, 'primary')], labels: { plus: '5 échanges réussis ✅' } };
 });
 const l6 = coachGame('L.6', (rand) => {
-  const q = AR.inArabic() ? rPick(rand, AR.ASKS_AR) : rPick(rand, [`${sisterName()} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${sisterName()} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu es fatiguée ? »', 'Maman demande : « On va dehors ? »']);
+  const q = AR.inArabic() ? rPick(rand, AR.ASKS_AR) : rPick(rand, [`${sisterName()} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${sisterName()} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu veux te reposer ? »', 'Maman demande : « On va dehors ? »']);
   return { item: q, ask: q, body: [h('div', { class: 'row center' }, btn('👍 Oui', () => speak('Oui'), 'rate-plus'), btn('👎 Non', () => speak('Non'), 'rate-minus'))], labels: { plus: 'A répondu ✅' } };
 });
 const m4 = () => {
@@ -569,7 +571,7 @@ const m4 = () => {
   const timer = visualTimer({ minutes: 10, choices: [5, 8, 10], onEnd: () => out.replaceChildren(ratingPanel('M.4', { item: 'groupe-10min', labels: { plus: 'Attentive 10 minutes ✅' } })) });
   return h('div', { class: 'stack' }, timer.element, out, h('details', {}, h('summary', {}, 'Noter sans le sablier'), ratingPanel('M.4', { item: 'groupe-10min' })));
 };
-const n4 = coachGame('N.4', () => ({ item: 'ranger', body: [sequenceBoard([['🖍️', 'Ranger les crayons'], ['👝', 'Fermer la trousse'], ['📓', 'Ranger le cahier'], ['🎒', 'Tout mettre dans le sac']]).element], labels: { plus: 'A tout rangé seule ✅' } }));
+const n4 = coachGame('N.4', () => ({ item: 'ranger', body: [sequenceBoard([['🖍️', 'Ranger les crayons'], ['👝', 'Fermer la trousse'], ['📓', 'Ranger le cahier'], ['🎒', 'Tout mettre dans le sac']]).element], labels: { plus: 'A tout rangé sans aide ✅' } }));
 const p4 = choiceGame('P.4', (rand, p, pick) => {
   // L S-06 : le moteur choisit la cible ; sonde de généralisation = modèle en picto au lieu de la photo.
   const allP4 = pool('P.4', (c) => c.cat !== 'formes');
@@ -703,7 +705,7 @@ const t4 = coachGame('T.4', (rand, p) => {
     };
     return t;
   });
-  return { item: c.id, ask: `Écris le mot : ${c.fr}`, body: [h('div', { class: 'big-card' }, pic(c, 'best')), h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles)], labels: { plus: 'Mot reconstitué seule ✅' } };
+  return { item: c.id, ask: `Écris le mot : ${c.fr}`, body: [h('div', { class: 'big-card' }, pic(c, 'best')), h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles)], labels: { plus: 'Mot reconstitué sans aide ✅' } };
 });
 
 // ---------- U à Z : autonomie et motricité ----------
@@ -729,16 +731,16 @@ const v4 = () => {
       if (plates.every((g) => g.children.length === order.length)) { playClap(); out.replaceChildren(praise('La table est mise !')); }
     } }, h('span', { class: 'emoji' }, face), h('span', {}, name), plate);
   }));
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'On met la table : assiette, verre, cuillère, fourchette'), table, out, ratingPanel('V.4', { item: 'table', labels: { plus: 'Table mise seule ✅' } }));
+  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'On met la table : assiette, verre, cuillère, fourchette'), table, out, ratingPanel('V.4', { item: 'table', labels: { plus: 'Table mise sans aide ✅' } }));
 };
 const w4 = (ctx) => hygieneHubScreen(ctx);
 const x4 = () => {
-  const status = h('p', { class: 'note' }, 'Touchez à chaque fois qu’elle va seule aux toilettes, sans qu’on le lui rappelle.');
-  return h('div', { class: 'stack' }, bigCard('🚽', 'Toute seule, sans rappel'), status,
-    btn('🌟 Y est allée seule, sans rappel', async () => { await recordTrial('X.4', 'plus', { item: 'seule' }); status.textContent = 'Noté ✅'; playClap(); }, 'primary wide'),
+  const status = h('p', { class: 'note' }, 'Touchez à chaque fois que l’enfant va aux toilettes sans aide et sans rappel.');
+  return h('div', { class: 'stack' }, bigCard('🚽', 'Sans aide, sans rappel'), status,
+    btn('🌟 Aux toilettes sans rappel', async () => { await recordTrial('X.4', 'plus', { item: 'seule' }); status.textContent = 'Noté ✅'; playClap(); }, 'primary wide'),
     btn('Avec un rappel de l’adulte', async () => { await recordTrial('X.4', 'prompt', { item: 'rappel' }); status.textContent = 'Noté.'; }, 'ghost'));
 };
-const y4 = coachGame('Y.4', () => ({ item: 'parcours-5', body: [sequenceBoard([['🦩', 'Cloche-pied'], ['⭕', 'Sauter dans les cerceaux'], ['🤸', 'Rouler'], ['🪵', 'Marcher en équilibre'], ['🏀', 'Lancer dans le panier']]).element], labels: { plus: 'Parcours complet seule ✅' } }));
+const y4 = coachGame('Y.4', () => ({ item: 'parcours-5', body: [sequenceBoard([['🦩', 'Cloche-pied'], ['⭕', 'Sauter dans les cerceaux'], ['🤸', 'Rouler'], ['🪵', 'Marcher en équilibre'], ['🏀', 'Lancer dans le panier']]).element], labels: { plus: 'Parcours complet sans aide ✅' } }));
 const z4 = () => workshop({ goalId: 'Z.4', options: shapeOptions(['vague', 'rond', 'boucles']), plusFromLevel: 3, tolerance: 13 });
 
 // B.15 (inspiré de MITA) : Synthèse mentale multi-critères (combiner simultanément forme + couleur + taille + orientation)

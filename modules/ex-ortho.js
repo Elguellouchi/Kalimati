@@ -62,7 +62,7 @@ const TARGETS_DR = [
   D('/r/', 1, 'ra', 'را', '👄', 'ra'), D('/r/', 2, 'Rjel', 'رجل', '🦶', 'pied'), D('/r/', 3, 'Rmmana', 'رمانة', '🍎', 'grenade'),
   D('/l/', 1, 'la', 'لا', '👄', 'la'), D('/l/', 2, 'Lma', 'الما', '💧', 'eau'), D('/l/', 3, 'Limouna', 'ليمونة', '🍊', 'orange'),
 ];
-const STEPS = [[1, '① Ensemble, lentement'], [2, '② Je répète tout de suite'], [3, '③ Je répète après 3 s'], [4, '④ Je dis toute seule']];
+const STEPS = [[1, '① Ensemble, lentement'], [2, '② Je répète tout de suite'], [3, '③ Je répète après 3 s'], [4, '④ Je dis sans aide']];
 const LEVELS = [[1, 'Syllabe'], [2, 'Mot court'], [3, 'Mot long']];
 const RATINGS = [['exact', '✅ Exact', 'rate-plus'], ['approx', '〰️ Approximatif', 'rate-prompt'], ['prompt', '👉 Guidé', 'rate-prompt'], ['fail', '🌱 Pas encore', 'rate-minus']];
 const SLOW_RATE = 0.65;
@@ -103,7 +103,7 @@ function dttcWorkshop(ctx) {
     const word = target.lang === 'dr' ? target.dr : target.fr;
     const bar = h('span', {});
     const latencyText = h('strong', {}, '—');
-    const cue = h('p', { class: 'dttc-cue' }, s.step === 4 ? 'Je montre l’image. Elle dit le mot toute seule.' : 'Touchez « Modèle » pour commencer.');
+    const cue = h('p', { class: 'dttc-cue' }, s.step === 4 ? 'Je montre l’image. L’enfant dit le mot sans aide.' : 'Touchez « Modèle » pour commencer.');
     const delayBar = h('div', { class: 'bubble-bar dttc-delay', hidden: s.step !== 3 }, h('span', { class: 'bubble-fill' }));
     const stopLatency = () => { if (!t0 || latency !== null) return; latency = Date.now() - t0; clearInterval(tick); latencyText.textContent = `${(latency / 1000).toFixed(1)} s`; };
     const startLatency = async () => {
@@ -208,7 +208,7 @@ function mluWorkshop(ctx) {
         if (next < words.length) { sayWord(w, ctx.lang); return; }
         saySentence(words); playClap();
         after.replaceChildren(h('p', { class: 'model-word small' }, sentenceOf(words)), btn('🔊 Réécouter la phrase', () => saySentence(words), 'ghost'),
-          h('div', { class: 'row center' }, btn('🗣️ Elle a dit la phrase seule', done(true), 'rate-plus'), btn('👂 Elle a répété ou écouté', done(false), 'rate-prompt')));
+          h('div', { class: 'row center' }, btn('🗣️ A dit la phrase sans aide', done(true), 'rate-plus'), btn('👂 A répété ou écouté', done(false), 'rate-prompt')));
       };
       return card;
     });
@@ -230,7 +230,7 @@ export const FUNCTIONS = [
 const C = (emoji, fr, ar = '') => ({ emoji, fr, ar });
 const SCENARIOS = () => [
   { id: 'bulles', fn: 'mand', scene: '🫧', text: 'Le pot de bulles est fermé. Je n’arrive pas à l’ouvrir.', ok: C('🤝', 'Aide-moi, s’il te plaît', 'عاوني عافاك'), no: [C('😭', 'Je crie'), C('🚶', 'Je pars')] },
-  { id: 'doudou', fn: 'mand', scene: '🧸', text: 'Mon doudou est trop haut sur l’étagère.', ok: C('🤝', 'Aide-moi', 'عاوني'), no: [C('🧗', 'Je grimpe toute seule'), C('😭', 'Je pleure')] },
+  { id: 'doudou', fn: 'mand', scene: '🧸', text: 'Mon doudou est trop haut sur l’étagère.', ok: C('🤝', 'Aide-moi', 'عاوني'), no: [C('🧗', 'Je grimpe sur l’étagère'), C('😭', 'Je pleure')] },
   { id: 'avion', fn: 'tact', scene: '✈️', text: 'Un avion passe dans le ciel !', ok: C('👉', 'Regarde, un avion !', 'شوف، طيارة'), no: [C('🙈', 'Je ne dis rien'), C('🖐️', 'Au revoir')] },
   { id: 'chat', fn: 'tact', scene: '🐱', text: 'Un petit chat entre dans le jardin.', ok: C('👉', 'Regarde, un chat !', 'شوف، مش'), no: [C('🙈', 'Je ne dis rien'), C('🙏', 'Merci')] },
   { id: 'brocoli', fn: 'refusal', scene: '🥦', text: 'On me donne des brocolis. Je n’en veux pas.', ok: C('🙅', 'Non merci', 'لا شكرا'), no: [C('🤬', 'Je jette l’assiette'), C('😭', 'Je crie')] },
@@ -264,7 +264,7 @@ function pragmaticWorkshop(ctx) {
         onAnswer: (first) => {
           setTimeout(sayOk, 900);
           after.replaceChildren(h('p', { class: 'note' }, 'Pour l’adulte : et dans la vraie vie, en ce moment ?'),
-            h('div', { class: 'row center' }, btn('🗣️ Elle le fait seule', note(true, first ? 'exact' : 'approx'), 'rate-plus'),
+            h('div', { class: 'row center' }, btn('🗣️ Le fait sans aide', note(true, first ? 'exact' : 'approx'), 'rate-plus'),
               btn('👉 Avec aide', note(false, 'prompt'), 'rate-prompt'), btn('🌱 Pas encore', note(false, 'fail'), 'rate-minus')));
         } }),
       after);

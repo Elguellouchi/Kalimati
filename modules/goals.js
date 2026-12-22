@@ -136,7 +136,7 @@ export const GOALS = [
 // Prochains niveaux ABA (référentiel ABLLS-R) : la suite du parcours après le PEI de 3 mois (demande du parent, 13/11).
 const r45 = { type: 'ratio', need: 4, of: 5 };
 const NEXT = [
-  ['A.4', 'Travailler seule 3 à 5 min', '4 séances consécutives', { type: 'validSessions', n: 4 }],
+  ['A.4', 'Travailler sans aide 3 à 5 min', '4 séances consécutives', { type: 'validSessions', n: 4 }],
   ['A.5', 'Attendre un renforçateur différé (5 à 10 jetons)', '8/10 sur 3 séances consécutives', S3(0.8)],
   ['A.6', 'Accepter un changement d’ordre (D’abord / Ensuite)', '8/10 sur 3 séances consécutives', S3(0.8)],
   ['A.7', 'Continuer après une erreur, sans opposition', '4 essais sur 5', r45],
@@ -178,8 +178,8 @@ const NEXT = [
   ['L.4', 'Reconnaître les émotions en famille', '80 % sur 3 séances consécutives', S3(0.8, 5)],
   ['L.5', 'Partager ou attendre son tour sur 5 échanges', '4 essais sur 5', r45],
   ['L.6', 'Répondre à la question d’un proche', '8/10 sur 3 séances consécutives', S3(0.8)],
-  ['M.4', 'Rester attentive en groupe 10 minutes', '4 essais sur 5', r45],
-  ['N.4', 'Ranger son matériel seule', '4 essais sur 5', r45],
+  ['M.4', 'Écouter en groupe 10 minutes', '4 essais sur 5', r45],
+  ['N.4', 'Ranger son matériel sans aide', '4 essais sur 5', r45],
   ['P.4', 'Généraliser : photo ↔ dessin', '8 compétences réussies à la maison', { type: 'envSkills', env: 'home', min: 8 }],
   ['Q.4', 'Associer capitales et minuscules', '80 % sur 3 séances consécutives', S3(0.8, 5)],
   ['Q.5', 'Lire des syllabes AR, AL, MAR, SOL…', '80 % sur 3 séances consécutives', S3(0.8, 5)],
@@ -195,7 +195,7 @@ const NEXT = [
   ['T.4', 'Reconstituer un mot entendu, avec l’image', '80 % sur 3 séances consécutives', S3(0.8, 5)],
   ['U.4', 'Choisir ses habits selon la météo', '80 % sur 3 séances consécutives', S3(0.8, 5)],
   ['V.4', 'Mettre la table pour la famille', '4 essais sur 5', r45],
-  ['W.4', 'Routine du matin ou du soir, seule', '4 essais sur 5', r45],
+  ['W.4', 'Routine du matin ou du soir, sans aide', '4 essais sur 5', r45],
   ['X.4', 'Toilettes en autonomie, sans rappel', '4 fois par jour, 2 semaines', { type: 'daily', perDay: 4, days: 14 }],
   ['Y.4', 'Parcours moteur de 5 habiletés', '3 essais consécutifs', { type: 'consecutive', n: 3 }],
   ['Z.4', 'Découper des courbes, tracer dans un couloir étroit', '3 essais consécutifs', { type: 'consecutive', n: 3 }],
