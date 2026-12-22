@@ -758,3 +758,6 @@ html[dir="rtl"] :is(.card .label, .choice .label, .strip-cards button.card .labe
   flex-shrink: 0; /* l'image se serre, jamais le mot */
 }
 html[dir="rtl"] body .util-rail :is(.util-label, .kid-shortcut .util-label) { line-height: 1.6; }
+
+/* Lot AE — une longue liste déroulante ne sort jamais de l'écran (P.1, P.2). */
+select { max-width: 100%; text-overflow: ellipsis; }

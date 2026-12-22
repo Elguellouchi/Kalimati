@@ -172,7 +172,10 @@ export async function speak(words, { lang, rate = RATE } = {}) {
   const text = lang === 'fr' ? words : arabicText(words, child);
   const runs = scriptRuns(text, lang || (text !== words ? 'ar' : 'fr'));
   if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
-  for (const run of runs) await speakOne(run.text, run.lang, rate);
+  for (const run of runs) {
+    const file = child === 'dr' && run.lang !== 'fr' ? darijaFile(run.text) : null;
+    if (!file || !await playUrl(file)) await speakOne(run.text, run.lang, rate);
+  }
   return undefined;
 }
 
@@ -220,10 +223,18 @@ export function recordingFor(card, lang) {
 // v9.14 : voix des 7 Amis (voix/fr|dr/ami-<id>-<1|2>.mp3), jouées par playVoiceFile.
 // voix/index.json = { fr: { <id>: <texte dit> }, dr: { <id>: <texte dit> } } ; un mot modifié par le parent n'utilise plus le fichier.
 let defaultVoices = { fr: {}, dr: {} };
+// Lot AE : un texte darija déjà enregistré garde sa vraie voix partout (consigne, réponse, liste), pas seulement sur sa carte.
+let darijaByText = new Map();
+const bareText = (text) => String(text || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
+const darijaFile = (text) => {
+  const id = darijaByText.get(bareText(text));
+  return id ? `./voix/dr/${encodeURIComponent(id)}.mp3` : null;
+};
 export async function loadDefaultVoices() {
   try {
     const response = await fetchWithTimeout('./voix/index.json');
     if (response.ok) defaultVoices = { fr: {}, dr: {}, ...(await response.json()) };
+    darijaByText = new Map(Object.entries(defaultVoices.dr).map(([id, text]) => [bareText(text), id]));
   } catch { /* pas de voix par défaut : on garde la voix du téléphone */ }
 }
 
@@ -237,7 +248,7 @@ export function defaultVoiceUrl(card, lang) {
   for (const id of new Set(ids)) {
     if (defaultVoices[key][id] === text) return `./voix/${key}/${encodeURIComponent(id)}.mp3`;
   }
-  return null;
+  return key === 'dr' ? darijaFile(text) : null;
 }
 
 // v10.5 : si le son ne part pas (hors ligne), on le relit depuis la copie gardée dans le téléphone.

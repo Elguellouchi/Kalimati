@@ -1,9 +1,10 @@
 // contenu-niveaux.js — Lot AE (v10.99) : listes de cartes et de phrases des prochains niveaux (sorties de ex-next.js, trop long).
-// Dépendances : aucune.
-// API exportée : ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, SYLLABLES, SENTENCES, WEATHER, pronounVerb.
+// Dépendances : catalog.js.
+// API exportée : LONG_PHRASES, ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, SYLLABLES, SENTENCES, WEATHER, pronounVerb.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ae.mjs.
+import { CATALOG } from './catalog.js';
 export const ACTIVITY_CARDS = [['🧸', 'Jeu'], ['🪑', 'Table'], ['🧩', 'Puzzle'], ['🖍️', 'Dessin'], ['📖', 'Livre'], ['🍽️', 'Repas'], ['🛁', 'Bain'], ['🌳', 'Dehors']];
 export const OBJECT_ACTIONS = [['🥄', 'Tourner la cuillère dans le bol'], ['🥁', 'Taper sur le tambour'], ['🧸', 'Faire un câlin à la peluche'], ['🚗', 'Faire rouler la voiture'], ['🧱', 'Poser un cube sur un autre'], ['📖', 'Ouvrir le livre'], ['🎩', 'Mettre le chapeau'], ['🔔', 'Secouer la clochette']];
 export const VOICES = [['🤫', 'Voix douce', { rate: 0.8 }], ['📢', 'Voix forte', { rate: 0.85 }], ['🐢', 'Voix lente', { rate: 0.5 }], ['🐇', 'Voix rapide', { rate: 1.3 }]];
@@ -20,3 +21,10 @@ export const WEATHER = [['☀️', 'Il fait chaud', ['👕', '🩳', '🧢'], ['
 // C.10 : « elles tirent ». Au pluriel, verbe en -e + -nt ; les autres ont leur forme écrite ici.
 const PLURALS = { court: 'courent', boit: 'boivent', dort: 'dorment', lit: 'lisent', rit: 'rient', écrit: 'écrivent', conduit: 'conduisent' };
 export const pronounVerb = (pronoun, verb) => (pronoun.endsWith('s') ? `${pronoun} ${PLURALS[verb] || verb.replace(/^(se \S*e|\S*e)\b/, '$1nt')}` : `${pronoun} ${verb}`);
+// Lot AE : on mange un aliment, on joue avec un jouet, et chaque mot garde son article.
+const LONG_WORDS = { veux: 'une:pomme,banane,orange,fraise,poire,pêche,datte,crêpe;un:yaourt,œuf,gâteau,biscuit;du:pain,fromage,poulet,poisson,riz,couscous,miel', joue: 'le:ballon,puzzle,tambour;la:balle,poupée,peluche;les:cubes' };
+export const LONG_PHRASES = () => Object.entries(LONG_WORDS).flatMap(([kind, list]) => list.split(';').flatMap((group) => {
+  const [article, names] = group.split(':');
+  return names.split(',').map((name) => CATALOG.find((c) => c.fr === name)).filter(Boolean)
+    .map((c) => ({ id: `${kind}-${c.id}`, words: ['Je', ...(kind === 'veux' ? ['veux', 'manger'] : ['joue', 'avec']), article, c.fr], emoji: c.emoji }));
+}));

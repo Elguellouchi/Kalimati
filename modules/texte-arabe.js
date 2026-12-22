@@ -145,7 +145,8 @@ function bySplit(core, lang, depth) {
 
 // Texte déjà en partie arabe : chaque morceau en lettres latines est cherché à part.
 function mixed(text, lang) {
-  return text.replace(/[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’ -]*[A-Za-z\u00C0-\u024F]/g, (run) => {
+  // « كيضرني au ركبة » : la petite liaison française disparaît entre deux morceaux arabes.
+  return text.replace(/([\u0600-\u06FF]) (?:au|aux|à la|à l'|aller aux|aller) (?=[\u0600-\u06FF])/g, '$1 ').replace(/[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’ -]*[A-Za-z\u00C0-\u024F]/g, (run) => {
     const hit = whole(clean(run), lang) || article(clean(run), lang);
     return hit || run;
   });

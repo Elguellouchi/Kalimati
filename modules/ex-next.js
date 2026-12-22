@@ -24,7 +24,7 @@ import { CATALOG, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { conceptVisual, emojiSvg, prefetch } from './online-bank.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
-import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, SYLLABLES, SENTENCES, WEATHER, pronounVerb } from './contenu-niveaux.js';
+import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, SYLLABLES, SENTENCES, WEATHER, pronounVerb, LONG_PHRASES } from './contenu-niveaux.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
 import { arabicText } from './ecran-arabe.js';
@@ -444,10 +444,6 @@ const e4 = coachGame('E.4', (rand) => {
   }, 'ghost') : null;
   return { item: w.id, body: [pills, h('div', { class: 'row center' }, model, autoMic), status, autoMic ? h('p', { class: 'note' }, SPEECH_CLOUD_NOTE) : null], labels: { plus: 'Répété clairement ✅', prompt: 'Approximatif 👉' } };
 });
-const LONG_PHRASES = () => CATALOG.filter((c) => ['fruits', 'repas', 'jouets'].includes(c.cat)).slice(0, 30).flatMap((c) => [
-  { id: `veux-${c.id}`, words: ['Je', 'veux', 'manger', 'une', c.fr], emoji: c.emoji },
-  { id: `joue-${c.id}`, words: ['Je', 'joue', 'avec', 'le', c.fr], emoji: c.emoji },
-]);
 const e5 = coachGame('E.5', (rand, p) => {
   const ph = { ...rPick(rand, LONG_PHRASES()) };
   if (AR.inArabic()) ph.words = AR.longPhraseWords(ph.id.split('-')[0], arabicText(ph.words[4]));
