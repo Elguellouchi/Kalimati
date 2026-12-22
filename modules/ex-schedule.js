@@ -108,13 +108,13 @@ const SURPRISES = [
 // Catalogue de remplacement rapide d'une étape (ex. remplacer « Promenade au bord de la mer » s'il pleut ou si ce n'est pas prévu).
 const STEP_REPLACEMENTS = [
   ['🌳', 'Sortie au parc / jardin', 'Nemchiw l jarda', 'نمشيو للجردة', 45],
-  ['🧩', 'Jeu calme / Puzzle à la maison', 'Nl3eb puzzle f dar', 'نلعب البوزل فالدار', 30],
+  ['🧩', 'Jeu calme / Puzzle à la maison', 'Nl3bou puzzle f dar', 'نلعبو البوزل فالدار', 30],
   ['🎨', 'Dessin, peinture et coloriage', 'Nrsem w nlewwen', 'نرسم ونلون', 30],
   ['👩‍🍳', 'Faire un gâteau / pâtisserie en famille', 'Nsawbo l 7elwa', 'نصاوبو الحلوى', 45],
   ['🧕', 'Visite chez les grands-parents / famille', 'Nzouro l3a2ila', 'نزورو العائلة', 60],
   ['🛒', 'Courses au supermarché (Marjane)', 'Ntqdaw f Marjane', 'نتقداو فمرجان', 45],
   ['🎬', 'Regarder un dessin animé / cinéma', 'Ntferrej f rsoum', 'نتفرج فالرسوم', 45],
-  ['🤸‍♀️', 'Sauter au trampoline / bouger', 'Nnegguez f trampoline', 'ننكز فالترامبولين', 25],
+  ['🤸‍♀️', 'Sauter au trampoline / bouger', 'Nneqqez f trampoline', 'ننقز فالترامبولين', 25],
   ['🚿', 'Prendre une bonne douche tiède', 'Ndouwech b ma dafi', 'ندوش بما دافي', 15],
   ['💅', 'Couper ses ongles et prendre soin de soi', 'Nqette3 dfari', 'نقطع ضفاري', 10],
   ['🚗', 'Promenade en voiture', 'Ntsaraw f tomobil', 'نتساراو فالطوموبيل', 30],

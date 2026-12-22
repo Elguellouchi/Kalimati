@@ -21,6 +21,7 @@ Règle d'Aziz du 22/12/2026 : « م = حرف الميم », « م + ا = ما »
 - `tools/mesurer-voix.mjs` et `tools/mesures-voix.json` : chaque son est mesuré. Un son coupé ou trop court fait échouer `tools/test-lot-aj.mjs`. La transcription de Google ne voit pas un son coupé.
 
 ## Reste
-- 14 verbes déjà en ligne semblent dits « nous » au lieu de « je », 4 sont douteux : Aziz les écoute. Le contrôle de durée ne voit pas ce défaut.
+- 40 mots seuls coupés en deux par un silence (`tools/voix-a-refaire.json`) : le contrôle les connaît et refuse tout nouveau cas. Sixième passage en cours.
+- 18 verbes sont dits « nous » au lieu de « je » (écoute d'Aziz) : 16 à refaire. Puzzle et dessin passent à « nous » dans le texte, au choix d'Aziz ; le dessin attend son nouveau son. Le contrôle de durée ne voit pas ce défaut.
 - « رررر » : garder l'ancien tant qu'Aziz n'a pas écouté le nouveau.
 - Aucune écoute par une personne n'a été faite pour ce lot.

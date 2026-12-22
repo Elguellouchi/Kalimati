@@ -61,7 +61,7 @@ ok('L AJ-04 — une syllabe courte ne prend jamais le son d’une autre voyelle,
 
 // L AJ-06 : aucun son coupé ou trop court n'entre dans l'application. La mesure suit l'empreinte : un son changé doit être remesuré.
 const livre = JSON.parse(read('voix/index.json')); const mesures = JSON.parse(read('tools/mesures-voix.json'));
-const A_REFAIRE = new Set([]); // un son abîmé attend ici son remplaçant ; vide depuis le quatrième passage
+const A_REFAIRE = new Set(Object.keys(JSON.parse(read('tools/voix-a-refaire.json')))); // un son abîmé attend ici son remplaçant (sixième passage)
 const coupes = [];
 for (const [id, texte] of Object.entries(livre.dr)) {
   assert.equal(mesures[id]?.[0], livre.h[id], `${id} : son non mesuré (node tools/mesurer-voix.mjs)`);
@@ -70,6 +70,7 @@ for (const [id, texte] of Object.entries(livre.dr)) {
 }
 for (const id of A_REFAIRE) assert.ok(coupes.includes(id), `${id} est réparé : le retirer de la liste`);
 assert.equal(defaut('حرف الحاء', [0.31, 0]), 'trop court pour son texte'); assert.equal(defaut('عالي', [0.42, 0.68]), 'coupé net à la fin'); assert.equal(defaut('حرف الباء', [1.4, 0]), '');
+assert.equal(defaut('موتو', [0.6, 0, 1.13]), 'mot coupé en deux'); assert.equal(defaut('طلب المساعدة', [1.5, 0, 0.79]), '', 'un silence entre deux mots est normal');
 ok(`L AJ-06 — ${Object.keys(livre.dr).length} sons darija mesurés, ${coupes.length} défauts connus en attente d’un nouveau son, aucun autre`);
 
 assert.match(read('sw.js'), /\.\/modules\/lettres-arabe\.js/);
