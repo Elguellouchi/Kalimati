@@ -116,7 +116,8 @@ for (const lang of ['dr', 'ar']) {
       const fake = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speak(u) { window.dits.push(u.text); setTimeout(() => u.onend && u.onend(), 0); } };
       Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
       window.sons = []; // Lot AG : l'étape peut être dite entièrement par la voix enregistrée
-      window.Audio = class { play() { window.sons.push(this.src || ''); return Promise.reject(new Error('muet')); } pause() {} };
+      window.AudioContext = undefined; window.webkitAudioContext = undefined; // sinon le son part sans passer par Audio
+      window.Audio = class { constructor(url = '') { this.src = url; } load() {} addEventListener() {} removeEventListener() {} play() { window.sons.push(this.src || ''); return Promise.reject(new Error('muet')); } pause() {} };
     });
     await open(page, lang);
     await page.evaluate(async () => {
