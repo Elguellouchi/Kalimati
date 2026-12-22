@@ -1,0 +1,5433 @@
+[
+ {
+  "texte": "ليڭات",
+  "ids": [
+   "jeu-gants"
+  ],
+  "fichier": "ga1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ليگات",
+  "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "texte": "ڭرعة",
+  "ids": [
+   "jeu-citrouille"
+  ],
+  "fichier": "gb1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "گرعة",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "ليڭات",
+  "ids": [
+   "jeu-gants"
+  ],
+  "fichier": "ga2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ليݣات",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "ڭرعة",
+  "ids": [
+   "jeu-citrouille"
+  ],
+  "fichier": "gb1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "گرعة",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "ليڭات",
+  "ids": [
+   "jeu-gants"
+  ],
+  "fichier": "ga1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ليگات",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "ليڭات",
+  "ids": [
+   "jeu-gants"
+  ],
+  "fichier": "ga2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ليݣات",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "ليڭات",
+  "ids": [
+   "jeu-gants"
+  ],
+  "fichier": "ga2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ليݣات",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "ليڭات",
+  "ids": [
+   "jeu-gants"
+  ],
+  "fichier": "ga1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ليگات",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "ڭرعة",
+  "ids": [
+   "jeu-citrouille"
+  ],
+  "fichier": "gb1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "گرعة",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "ليڭات",
+  "ids": [
+   "jeu-gants"
+  ],
+  "fichier": "ga2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ليݣات",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "ليڭات",
+  "ids": [
+   "jeu-gants"
+  ],
+  "fichier": "ga1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ليگات",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "ڭرعة",
+  "ids": [
+   "jeu-citrouille"
+  ],
+  "fichier": "gb2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ݣرعة",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "بڭرة",
+  "ids": [
+   "jeu-vache"
+  ],
+  "fichier": "gc1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بگرة",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "ڭرعة",
+  "ids": [
+   "jeu-citrouille"
+  ],
+  "fichier": "gb2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ݣرعة",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "texte": "بڭرة",
+  "ids": [
+   "jeu-vache"
+  ],
+  "fichier": "gc2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بݣرة",
+  "parlee": 0.75,
+  "alertes": []
+ },
+ {
+  "texte": "بڭرة",
+  "ids": [
+   "jeu-vache"
+  ],
+  "fichier": "gc1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بگرة",
+  "parlee": 0.99,
+  "alertes": []
+ },
+ {
+  "texte": "ڭرعة",
+  "ids": [
+   "jeu-citrouille"
+  ],
+  "fichier": "gb2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ݣرعة",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
+  "texte": "بڭرة",
+  "ids": [
+   "jeu-vache"
+  ],
+  "fichier": "gc1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بگرة",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "texte": "بڭرة",
+  "ids": [
+   "jeu-vache"
+  ],
+  "fichier": "gc2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بݣرة",
+  "parlee": 0.94,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بڭرة",
+  "ids": [
+   "jeu-vache"
+  ],
+  "fichier": "gc1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بگرة",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "ڭازو",
+  "ids": [
+   "jeu-herbe"
+  ],
+  "fichier": "gd1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "گازو",
+  "parlee": 0.58,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "ڭازو",
+  "ids": [
+   "jeu-herbe"
+  ],
+  "fichier": "gd2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ݣازو",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "ڭازو",
+  "ids": [
+   "jeu-herbe"
+  ],
+  "fichier": "gd1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "گازو",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "ڭيتار",
+  "ids": [
+   "jeu-guitare"
+  ],
+  "fichier": "ge1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "گيتار",
+  "parlee": 1.33,
+  "alertes": []
+ },
+ {
+  "texte": "ڭازو",
+  "ids": [
+   "jeu-herbe"
+  ],
+  "fichier": "gd1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "گازو",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "ڭازو",
+  "ids": [
+   "jeu-herbe"
+  ],
+  "fichier": "gd2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ݣازو",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "ڭيتار",
+  "ids": [
+   "jeu-guitare"
+  ],
+  "fichier": "ge1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "گيتار",
+  "parlee": 0.98,
+  "alertes": []
+ },
+ {
+  "texte": "ڭازو",
+  "ids": [
+   "jeu-herbe"
+  ],
+  "fichier": "gd2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ݣازو",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "ڭازو",
+  "ids": [
+   "jeu-herbe"
+  ],
+  "fichier": "gd1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "گازو",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "ڭيتار",
+  "ids": [
+   "jeu-guitare"
+  ],
+  "fichier": "ge2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ݣيتار",
+  "parlee": 1.12,
+  "alertes": []
+ },
+ {
+  "texte": "گزار",
+  "ids": [
+   "w-metiers-boucher"
+  ],
+  "fichier": "gf1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "گزار",
+  "parlee": 0.86,
+  "alertes": []
+ },
+ {
+  "texte": "گزار",
+  "ids": [
+   "w-metiers-boucher"
+  ],
+  "fichier": "gf2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ݣزار",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "گزار",
+  "ids": [
+   "w-metiers-boucher"
+  ],
+  "fichier": "gf1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "گزار",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "ڭيتار",
+  "ids": [
+   "jeu-guitare"
+  ],
+  "fichier": "ge2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ݣيتار",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "گزار",
+  "ids": [
+   "w-metiers-boucher"
+  ],
+  "fichier": "gf2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ݣزار",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "ڭيتار",
+  "ids": [
+   "jeu-guitare"
+  ],
+  "fichier": "ge2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ݣيتار",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "گزار",
+  "ids": [
+   "w-metiers-boucher"
+  ],
+  "fichier": "gf1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "گزار",
+  "parlee": 0.92,
+  "alertes": []
+ },
+ {
+  "texte": "گزار",
+  "ids": [
+   "w-metiers-boucher"
+  ],
+  "fichier": "gf2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ݣزار",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "ڭيتار",
+  "ids": [
+   "jeu-guitare"
+  ],
+  "fichier": "ge2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ݣيتار",
+  "parlee": 1.19,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "ڭول ليا تلاتة كلمات:",
+  "ids": [
+   "dit-17b7dbff"
+  ],
+  "fichier": "gg1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "گول ليا تلاتة كلمات",
+  "parlee": 2.13,
+  "alertes": []
+ },
+ {
+  "texte": "بطريق",
+  "ids": [
+   "w-animaux-pingouin"
+  ],
+  "fichier": "p1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بِطْرِيقْ",
+  "parlee": 0.9,
+  "alertes": []
+ },
+ {
+  "texte": "ڭول ليا تلاتة كلمات:",
+  "ids": [
+   "dit-17b7dbff"
+  ],
+  "fichier": "gg2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ݣول ليا تلاتة كلمات",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "texte": "بطريق",
+  "ids": [
+   "w-animaux-pingouin"
+  ],
+  "fichier": "p1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بِطْرِيقْ",
+  "parlee": 0.96,
+  "alertes": []
+ },
+ {
+  "texte": "ڭول ليا تلاتة كلمات:",
+  "ids": [
+   "dit-17b7dbff"
+  ],
+  "fichier": "gg2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ݣول ليا تلاتة كلمات",
+  "parlee": 1.53,
+  "alertes": []
+ },
+ {
+  "texte": "بطريق",
+  "ids": [
+   "w-animaux-pingouin"
+  ],
+  "fichier": "p1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بِطْرِيقْ",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "ڭول ليا تلاتة كلمات:",
+  "ids": [
+   "dit-17b7dbff"
+  ],
+  "fichier": "gg1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "گول ليا تلاتة كلمات",
+  "parlee": 2.88,
+  "alertes": []
+ },
+ {
+  "texte": "ڭول ليا تلاتة كلمات:",
+  "ids": [
+   "dit-17b7dbff"
+  ],
+  "fichier": "gg2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ݣول ليا تلاتة كلمات",
+  "parlee": 4.17,
+  "alertes": []
+ },
+ {
+  "texte": "بطريق",
+  "ids": [
+   "w-animaux-pingouin"
+  ],
+  "fichier": "p1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بِطْرِيقْ",
+  "parlee": 1.29,
+  "alertes": []
+ },
+ {
+  "texte": "ڭول ليا تلاتة كلمات:",
+  "ids": [
+   "dit-17b7dbff"
+  ],
+  "fichier": "gg1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "گول ليا تلاتة كلمات",
+  "parlee": 3.44,
+  "alertes": []
+ },
+ {
+  "texte": "ڭول ليا تلاتة كلمات:",
+  "ids": [
+   "dit-17b7dbff"
+  ],
+  "fichier": "gg2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ݣول ليا تلاتة كلمات",
+  "parlee": 3.6,
+  "alertes": []
+ },
+ {
+  "texte": "كيسيي",
+  "ids": [
+   "w-metiers-caissier"
+  ],
+  "fichier": "c1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كيسيي",
+  "parlee": 0.57,
+  "alertes": []
+ },
+ {
+  "texte": "كيسيي",
+  "ids": [
+   "w-metiers-caissier"
+  ],
+  "fichier": "c2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "Caissier",
+  "parlee": 0.69,
+  "alertes": [
+   "lettres latines"
+  ]
+ },
+ {
+  "texte": "كيسيي",
+  "ids": [
+   "w-metiers-caissier"
+  ],
+  "fichier": "c3__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كِيسْيِي",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
+  "texte": "كيسيي",
+  "ids": [
+   "w-metiers-caissier"
+  ],
+  "fichier": "c3__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كِيسْيِي",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "كيسيي",
+  "ids": [
+   "w-metiers-caissier"
+  ],
+  "fichier": "c2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "Caissier",
+  "parlee": 0.62,
+  "alertes": [
+   "lettres latines"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتتاكل",
+  "ids": [
+   "dit-4d16e662"
+  ],
+  "fichier": "f03__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كيكة صغيرة... حلوة",
+  "parlee": 2.15,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كيكه صغيره حلوه",
+   "mots manquants: وري لي شي حاجه كتتاكل"
+  ]
+ },
+ {
+  "texte": "وري لي شي خضرة",
+  "ids": [
+   "dit-a8c6b0f2"
+  ],
+  "fichier": "f02__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الخضرة زوينة بزاف، بحال خيزو، مطيشة، البطاطا، والفلفلة.",
+  "parlee": 7.77,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus, bien trop long pour ce texte)",
+   "mots en plus: الخضره زوينه بزاف بحال خيزو مطيشه البطاطا والفلفله",
+   "mots manquants: وري لي شي خضره"
+  ]
+ },
+ {
+  "texte": "وري لي شي فاكية",
+  "ids": [
+   "dit-3bcb7995"
+  ],
+  "fichier": "f01__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الفاكية... زوينة",
+  "parlee": 1.45,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الفاكيه زوينه",
+   "mots manquants: وري لي شي فاكيه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتتاكل",
+  "ids": [
+   "dit-4d16e662"
+  ],
+  "fichier": "f03__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "شي ماكلة... بنينة... وسخونة...",
+  "parlee": 3.75,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ماكله بنينه وسخونه",
+   "mots manquants: وري لي حاجه كتتاكل"
+  ]
+ },
+ {
+  "texte": "وري لي شي خضرة",
+  "ids": [
+   "dit-a8c6b0f2"
+  ],
+  "fichier": "f02__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الخضرة... صحية... ومفيدة...",
+  "parlee": 3.83,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الخضره صحيه ومفيده",
+   "mots manquants: وري لي شي خضره"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتتاكل",
+  "ids": [
+   "dit-4d16e662"
+  ],
+  "fichier": "f03__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتتاكل",
+  "parlee": 1.69,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي فاكية",
+  "ids": [
+   "dit-3bcb7995"
+  ],
+  "fichier": "f01__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كاين التفاح، حلو وبنين. والليمون، زوين بزاف وفيه فيتامينات. والبنان، ساهل تاكلو وصحي.",
+  "parlee": 10.86,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus, bien trop long pour ce texte)",
+   "mots en plus: كاين التفاح حلو وبنين والليمون زوين بزاف وفيه فيتامينات والبنان ساهل تاكلو وصحي",
+   "mots manquants: وري لي شي فاكيه"
+  ]
+ },
+ {
+  "texte": "وري لي شي خضرة",
+  "ids": [
+   "dit-a8c6b0f2"
+  ],
+  "fichier": "f02__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي خضرة",
+  "parlee": 1.18,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتتاكل",
+  "ids": [
+   "dit-4d16e662"
+  ],
+  "fichier": "f03__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتتاكل",
+  "parlee": 2.61,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي فاكية",
+  "ids": [
+   "dit-3bcb7995"
+  ],
+  "fichier": "f01__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي فاكية",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي خضرة",
+  "ids": [
+   "dit-a8c6b0f2"
+  ],
+  "fichier": "f02__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي خضرة",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي فاكية",
+  "ids": [
+   "dit-3bcb7995"
+  ],
+  "fichier": "f01__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي فاكية",
+  "parlee": 1.94,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حيوان ديال الفيرما",
+  "ids": [
+   "dit-3fdd9918"
+  ],
+  "fichier": "f04__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كاين بزاف ديال الحيوانات في الفيرمة، بحال البقرة، والخروف، والمعزة، والدجاج.",
+  "parlee": 7,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: كاين بزاف الحيوانات في الفيرمه بحال البقره والخروف والمعزه والدجاج",
+   "mots manquants: وري لي شي حيوان الفيرما"
+  ]
+ },
+ {
+  "texte": "وري لي شي حيوان ديال الفيرما",
+  "ids": [
+   "dit-3fdd9918"
+  ],
+  "fichier": "f04__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "بقرة.",
+  "parlee": 0.8,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: بقره",
+   "mots manquants: وري لي شي حيوان ديال الفيرما"
+  ]
+ },
+ {
+  "texte": "وري لي شي حيوان ديال الفيرما",
+  "ids": [
+   "dit-3fdd9918"
+  ],
+  "fichier": "f04__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حيوان ديال الفيرما",
+  "parlee": 3.19,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة من الطبيعة",
+  "ids": [
+   "dit-8f18ed0e"
+  ],
+  "fichier": "f06__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "شوف معايا... هاد الطبيعة شحال زوينة. كولشي هادي... السحاب كيمشي بشوية... والشجر ساكت... بحال شي حلم زوين.",
+  "parlee": 10.79,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus, bien trop long pour ce texte)",
+   "mots en plus: شوف معايا هاد شحال زوينه كولشي هادي السحاب كيمشي بشويه والشجر ساكت بحال حلم زوين",
+   "mots manquants: وري لي حاجه من"
+  ]
+ },
+ {
+  "texte": "وري لي شي حيوان ديال الغابة",
+  "ids": [
+   "dit-1c7811b7"
+  ],
+  "fichier": "f05__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الثعلب حيوان ذكي، كيعيش في الغابة، وكيكون زوين بزاف.",
+  "parlee": 7.74,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: الثعلب ذكي كيعيش في وكيكون زوين بزاف",
+   "mots manquants: وري لي شي ديال",
+   "trop long"
+  ]
+ },
+ {
+  "texte": "وري لي شي حيوان ديال الفيرما",
+  "ids": [
+   "dit-3fdd9918"
+  ],
+  "fichier": "f04__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حيوان ديال الفيرما.",
+  "parlee": 3.24,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حيوان ديال الغابة",
+  "ids": [
+   "dit-1c7811b7"
+  ],
+  "fichier": "f05__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حيوان ديال الغابة",
+  "parlee": 2.13,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتتلبس",
+  "ids": [
+   "dit-3b8ccb8b"
+  ],
+  "fichier": "f07__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "هادي قميجة.",
+  "parlee": 1.61,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: هادي قميجه",
+   "mots manquants: وري لي شي حاجه كتتلبس"
+  ]
+ },
+ {
+  "texte": "وري لي شي حيوان ديال الغابة",
+  "ids": [
+   "dit-1c7811b7"
+  ],
+  "fichier": "f05__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حيوان ديال الغابة.",
+  "parlee": 2.9,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي طرف من الجسم",
+  "ids": [
+   "dit-f40ed569"
+  ],
+  "fichier": "f08__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "أنا ما نقدرش نوريك شي طرف من الجسم.",
+  "parlee": 2.88,
+  "alertes": [
+   "mots en plus: انا ما نقدرش نوريك",
+   "mots manquants: وري لي"
+  ]
+ },
+ {
+  "texte": "وري لي شي طرف من الجسم",
+  "ids": [
+   "dit-f40ed569"
+  ],
+  "fichier": "f08__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "اليد.",
+  "parlee": 0.63,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: اليد",
+   "mots manquants: وري لي شي طرف من الجسم"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتتلبس",
+  "ids": [
+   "dit-3b8ccb8b"
+  ],
+  "fichier": "f07__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "شوف... كاين واحد القميجة، بيضاء ورطبة. الثوب ديالها خفيف بزاف، ومزيانة",
+  "parlee": 7.43,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: شوف كاين واحد القميجه بيضاء ورطبه الثوب ديالها خفيف بزاف ومزيانه",
+   "mots manquants: وري لي شي حاجه كتتلبس",
+   "trop long"
+  ]
+ },
+ {
+  "texte": "وري لي شي طرف من الجسم",
+  "ids": [
+   "dit-f40ed569"
+  ],
+  "fichier": "f08__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 1.93,
+  "alertes": [
+   "mots manquants: شي طرف من الجسم"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة من الطبيعة",
+  "ids": [
+   "dit-8f18ed0e"
+  ],
+  "fichier": "f06__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة من الطبيعة.",
+  "parlee": 2.3,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتتلبس",
+  "ids": [
+   "dit-3b8ccb8b"
+  ],
+  "fichier": "f07__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتتلبس",
+  "parlee": 2.41,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي طرف من الجسم",
+  "ids": [
+   "dit-f40ed569"
+  ],
+  "fichier": "f08__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي طرف من الجسم",
+  "parlee": 1.86,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة من الطبيعة",
+  "ids": [
+   "dit-8f18ed0e"
+  ],
+  "fichier": "f06__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة من الطبيعة.",
+  "parlee": 2.36,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتتلبس",
+  "ids": [
+   "dit-3b8ccb8b"
+  ],
+  "fichier": "f07__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتتلبس",
+  "parlee": 3.04,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الدار",
+  "ids": [
+   "dit-6fdd0b83"
+  ],
+  "fichier": "f09__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الدار.",
+  "parlee": 3.16,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الكوزينة",
+  "ids": [
+   "dit-33805d93"
+  ],
+  "fichier": "f10__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "هادي طاجين زوين بزاف. كيجي فيه الماكلة بنينة، وكيطيب على خاطرو. كيحافظ على السخونية.",
+  "parlee": 8.64,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: هادي طاجين زوين بزاف كيجي فيه الماكله بنينه وكيطيب علي خاطرو كيحافظ علي السخونيه",
+   "mots manquants: وري لي شي حاجه ديال الكوزينه",
+   "trop long"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الدار",
+  "ids": [
+   "dit-6fdd0b83"
+  ],
+  "fichier": "f09__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الدار.",
+  "parlee": 3.2,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال بيت الحمام",
+  "ids": [
+   "dit-5406f3d9"
+  ],
+  "fichier": "f11__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "بيت الحمام... فيه الصابون... والشامبوان... والفوطات... تقدري ديري حتى شي مراية... ولا ديكور خفيف...",
+  "parlee": 9.34,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: فيه الصابون والشامبوان والفوطات تقدري ديري حتي مرايه ولا ديكور خفيف",
+   "mots manquants: وري لي حاجه ديال",
+   "trop long"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الدار",
+  "ids": [
+   "dit-6fdd0b83"
+  ],
+  "fichier": "f09__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الدار",
+  "parlee": 2.46,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الكوزينة",
+  "ids": [
+   "dit-33805d93"
+  ],
+  "fichier": "f10__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كاين الطاجين، الكوكوط، و شي مقالي مزيانين.",
+  "parlee": 4.25,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: كاين الطاجين الكوكوط و مقالي مزيانين",
+   "mots manquants: وري لي حاجه ديال الكوزينه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الدار",
+  "ids": [
+   "dit-6fdd0b83"
+  ],
+  "fichier": "f09__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الدار",
+  "parlee": 2.1,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال بيت الحمام",
+  "ids": [
+   "dit-5406f3d9"
+  ],
+  "fichier": "f11__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "مزيان...",
+  "parlee": 0.58,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (mots de réponse: مزيان, la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: مزيان",
+   "mots manquants: وري لي شي حاجه ديال بيت الحمام"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الكوزينة",
+  "ids": [
+   "dit-33805d93"
+  ],
+  "fichier": "f10__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الكوزينة",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الكوزينة",
+  "ids": [
+   "dit-33805d93"
+  ],
+  "fichier": "f10__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الكوزينة",
+  "parlee": 2.27,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال بيت الحمام",
+  "ids": [
+   "dit-5406f3d9"
+  ],
+  "fichier": "f11__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال بيت الحمام",
+  "parlee": 2.61,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال المدرسة",
+  "ids": [
+   "dit-fc38ceec"
+  ],
+  "fichier": "f12__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "ما نقدرش نوريك.",
+  "parlee": 1.57,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ما نقدرش نوريك",
+   "mots manquants: وري لي شي حاجه ديال المدرسه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال بيت الحمام",
+  "ids": [
+   "dit-5406f3d9"
+  ],
+  "fichier": "f11__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال بيت الحمام",
+  "parlee": 2.54,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنركبو فيها",
+  "ids": [
+   "dit-482816d5"
+  ],
+  "fichier": "f13__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الطوموبيل، كنركبو فيها باش نتنقلوا.",
+  "parlee": 2.98,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الطوموبيل باش نتنقلوا",
+   "mots manquants: وري لي شي حاجه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال المدرسة",
+  "ids": [
+   "dit-fc38ceec"
+  ],
+  "fichier": "f12__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "المدرسة هي بلاصة زوينة كنتعلمو فيها بزاف د الحوايج.",
+  "parlee": 5.69,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: هي بلاصه زوينه كنتعلمو فيها بزاف د الحوايج",
+   "mots manquants: وري لي شي حاجه ديال"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال المدرسة",
+  "ids": [
+   "dit-fc38ceec"
+  ],
+  "fichier": "f12__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال المدرسة",
+  "parlee": 1.8,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنركبو فيها",
+  "ids": [
+   "dit-482816d5"
+  ],
+  "fichier": "f13__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنركبو فيها.",
+  "parlee": 2.86,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي لعبة",
+  "ids": [
+   "dit-57edd8a0"
+  ],
+  "fichier": "f14__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "مممم... كاين واحد اللعبة زوينة بزاف، سميتها... البحث عن الكنز.",
+  "parlee": 7,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: مممم كاين واحد اللعبه زوينه بزاف سميتها البحث عن الكنز",
+   "mots manquants: وري لي شي لعبه",
+   "trop long"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنركبو فيها",
+  "ids": [
+   "dit-482816d5"
+  ],
+  "fichier": "f13__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنركبو فيها",
+  "parlee": 2.34,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال المدرسة",
+  "ids": [
+   "dit-fc38ceec"
+  ],
+  "fichier": "f12__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال المدرسة",
+  "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنركبو فيها",
+  "ids": [
+   "dit-482816d5"
+  ],
+  "fichier": "f13__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنركبو فيها",
+  "parlee": 1.98,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي لون ولا شي شكل",
+  "ids": [
+   "dit-6fd50440"
+  ],
+  "fichier": "f15__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي لون ولا شي شكل",
+  "parlee": 3.18,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي لعبة",
+  "ids": [
+   "dit-57edd8a0"
+  ],
+  "fichier": "f14__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كوتشينة... زوينة بزاف.",
+  "parlee": 2.08,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كوتشينه زوينه بزاف",
+   "mots manquants: وري لي شي لعبه"
+  ]
+ },
+ {
+  "texte": "وري لي شي لعبة",
+  "ids": [
+   "dit-57edd8a0"
+  ],
+  "fichier": "f14__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي لعبة",
+  "parlee": 1.21,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي لون ولا شي شكل",
+  "ids": [
+   "dit-6fd50440"
+  ],
+  "fichier": "f15__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "أنا كنقرا غير النص",
+  "parlee": 2.83,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: انا كنقرا غير النص",
+   "mots manquants: وري لي شي لون ولا شي شكل"
+  ]
+ },
+ {
+  "texte": "وري لي شي حرفة",
+  "ids": [
+   "dit-f23435c7"
+  ],
+  "fichier": "f16__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كاين بزاف د الحرفات زوينين. مثلا، الصنعة ديال الفخار، ولا الطرز التقليدي. فيهم راحة كبيرة وإبداع.",
+  "parlee": 9,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus, bien trop long pour ce texte)",
+   "mots en plus: كاين بزاف د الحرفات زوينين مثلا الصنعه ديال الفخار ولا الطرز التقليدي فيهم راحه كبيره وابداع",
+   "mots manquants: وري لي شي حرفه"
+  ]
+ },
+ {
+  "texte": "وري لي شي لعبة",
+  "ids": [
+   "dit-57edd8a0"
+  ],
+  "fichier": "f14__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 1.23,
+  "alertes": [
+   "mots manquants: شي لعبه"
+  ]
+ },
+ {
+  "texte": "وري لي شي لون ولا شي شكل",
+  "ids": [
+   "dit-6fd50440"
+  ],
+  "fichier": "f15__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 2.31,
+  "alertes": [
+   "mots manquants: شي لون ولا شي شكل"
+  ]
+ },
+ {
+  "texte": "وري لي شي حرفة",
+  "ids": [
+   "dit-f23435c7"
+  ],
+  "fichier": "f16__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الصناعة التقليدية، بحال النقش على الخشب، أو الطرز.",
+  "parlee": 5.05,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: الصناعه التقليديه بحال النقش علي الخشب او الطرز",
+   "mots manquants: وري لي شي حرفه"
+  ]
+ },
+ {
+  "texte": "وري لي شي لون ولا شي شكل",
+  "ids": [
+   "dit-6fd50440"
+  ],
+  "fichier": "f15__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي لون ولا شي شكل",
+  "parlee": 2.82,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي بلاصة",
+  "ids": [
+   "dit-9026f530"
+  ],
+  "fichier": "f17__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "تخيل معايا شي بلاصة هادية، بحال شي غابة خضرا، ولا البحر فنصاص الليل.",
+  "parlee": 7.04,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: تخيل معايا هاديه بحال غابه خضرا ولا البحر فنصاص الليل",
+   "mots manquants: وري لي",
+   "trop long"
+  ]
+ },
+ {
+  "texte": "وري لي شي حرفة",
+  "ids": [
+   "dit-f23435c7"
+  ],
+  "fichier": "f16__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حرفة",
+  "parlee": 1.17,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حرفة",
+  "ids": [
+   "dit-f23435c7"
+  ],
+  "fichier": "f16__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حرفة",
+  "parlee": 1.1,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الماكلة",
+  "ids": [
+   "dit-ea4b6256"
+  ],
+  "fichier": "f18__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الماكلة المغربية فيها بزاف د الأطباق اللذيذة، بحال البسطيلة، والطاجين، والرفيسة.",
+  "parlee": 7.15,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: المغربيه فيها بزاف د الاطباق اللذيذه بحال البسطيله والطاجين والرفيسه",
+   "mots manquants: وري لي شي حاجه ديال"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الشراب",
+  "ids": [
+   "dit-5d2ecd6a"
+  ],
+  "fichier": "f19__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الشراب.",
+  "parlee": 4.21,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الماكلة",
+  "ids": [
+   "dit-ea4b6256"
+  ],
+  "fichier": "f18__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كيكة صغيرة... ولا حلوة... اللي بغيتي نتا.",
+  "parlee": 3.85,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (mots de réponse: بغيتي, la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: كيكه صغيره ولا حلوه اللي بغيتي نتا",
+   "mots manquants: وري لي شي حاجه ديال الماكله"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الشراب",
+  "ids": [
+   "dit-5d2ecd6a"
+  ],
+  "fichier": "f19__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الشراب.",
+  "parlee": 2.51,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الماكلة",
+  "ids": [
+   "dit-ea4b6256"
+  ],
+  "fichier": "f18__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الماكلة",
+  "parlee": 1.9,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي بلاصة",
+  "ids": [
+   "dit-9026f530"
+  ],
+  "fichier": "f17__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي بلاصة",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الشراب",
+  "ids": [
+   "dit-5d2ecd6a"
+  ],
+  "fichier": "f19__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الشراب",
+  "parlee": 1.99,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الماكلة",
+  "ids": [
+   "dit-ea4b6256"
+  ],
+  "fichier": "f18__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 1.71,
+  "alertes": [
+   "mots manquants: شي حاجه ديال الماكله"
+  ]
+ },
+ {
+  "texte": "وري لي شي بلاصة",
+  "ids": [
+   "dit-9026f530"
+  ],
+  "fichier": "f17__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي بلاصة",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال الشراب",
+  "ids": [
+   "dit-5d2ecd6a"
+  ],
+  "fichier": "f19__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال الشراب",
+  "parlee": 1.88,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنكتبو",
+  "ids": [
+   "dit-6f615ce3"
+  ],
+  "fichier": "f21__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كنكتبو بستيلو... ولا بقلم الرصاص.",
+  "parlee": 4.1,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: بستيلو ولا بقلم الرصاص",
+   "mots manquants: وري لي شي حاجه باش"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنقطعو",
+  "ids": [
+   "dit-c29bc984"
+  ],
+  "fichier": "f20__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كنستعملو الموس أو المقص باش نقطعو.",
+  "parlee": 3.38,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كنستعملو الموس او المقص نقطعو",
+   "mots manquants: وري لي شي حاجه كنقطعو"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنغسلو",
+  "ids": [
+   "dit-42a99e00"
+  ],
+  "fichier": "f22__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنغسلو.",
+  "parlee": 5.09,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنكتبو",
+  "ids": [
+   "dit-6f615ce3"
+  ],
+  "fichier": "f21__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "ستيلو.",
+  "parlee": 0.54,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ستيلو",
+   "mots manquants: وري لي شي حاجه باش كنكتبو"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنقطعو",
+  "ids": [
+   "dit-c29bc984"
+  ],
+  "fichier": "f20__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كنقطعو ب الموس.",
+  "parlee": 1.67,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ب الموس",
+   "mots manquants: وري لي شي حاجه باش"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنكتبو",
+  "ids": [
+   "dit-6f615ce3"
+  ],
+  "fichier": "f21__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنكتبو",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنغسلو",
+  "ids": [
+   "dit-42a99e00"
+  ],
+  "fichier": "f22__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الصابون... كيغسل... مزيان.",
+  "parlee": 3.53,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (mots de réponse: مزيان, la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الصابون كيغسل مزيان",
+   "mots manquants: وري لي شي حاجه باش كنغسلو"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنقطعو",
+  "ids": [
+   "dit-c29bc984"
+  ],
+  "fichier": "f20__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنقطعو",
+  "parlee": 1.82,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنكتبو",
+  "ids": [
+   "dit-6f615ce3"
+  ],
+  "fichier": "f21__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنكتبو.",
+  "parlee": 1.95,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنغسلو",
+  "ids": [
+   "dit-42a99e00"
+  ],
+  "fichier": "f22__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنغسلو",
+  "parlee": 2.12,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنقطعو",
+  "ids": [
+   "dit-c29bc984"
+  ],
+  "fichier": "f20__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنقطعو",
+  "parlee": 2.08,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنغسلو السنان",
+  "ids": [
+   "dit-8c1a9342"
+  ],
+  "fichier": "f23__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنغسلو السنان",
+  "parlee": 3.96,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنغسلو",
+  "ids": [
+   "dit-42a99e00"
+  ],
+  "fichier": "f22__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنغسلو.",
+  "parlee": 2.7,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنمشطو الشعر",
+  "ids": [
+   "dit-ad9ef0a1"
+  ],
+  "fichier": "f24__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "مشطة.",
+  "parlee": 0.57,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: مشطه",
+   "mots manquants: وري لي شي حاجه باش كنمشطو الشعر"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنمشطو الشعر",
+  "ids": [
+   "dit-ad9ef0a1"
+  ],
+  "fichier": "f24__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كاين المشطة، وكاين الشيتة ديال الشعر.",
+  "parlee": 3.67,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كاين المشطه وكاين الشيته ديال",
+   "mots manquants: وري لي شي حاجه باش كنمشطو"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنمسحو",
+  "ids": [
+   "dit-19164d21"
+  ],
+  "fichier": "f25__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كاين الممحاة باش كنمسحو.",
+  "parlee": 2.26,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كاين الممحاه",
+   "mots manquants: وري لي شي حاجه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنمشطو الشعر",
+  "ids": [
+   "dit-ad9ef0a1"
+  ],
+  "fichier": "f24__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنمشطو الشعر",
+  "parlee": 2.68,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنغسلو السنان",
+  "ids": [
+   "dit-8c1a9342"
+  ],
+  "fichier": "f23__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنغسلو السنان",
+  "parlee": 2.89,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنمسحو",
+  "ids": [
+   "dit-19164d21"
+  ],
+  "fichier": "f25__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنمسحو",
+  "parlee": 3.55,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنمشطو الشعر",
+  "ids": [
+   "dit-ad9ef0a1"
+  ],
+  "fichier": "f24__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنمشطو الشعر",
+  "parlee": 3.07,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنغسلو السنان",
+  "ids": [
+   "dit-8c1a9342"
+  ],
+  "fichier": "f23__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنغسلو السنان",
+  "parlee": 2.78,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنمسحو",
+  "ids": [
+   "dit-19164d21"
+  ],
+  "fichier": "f25__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنمسحو",
+  "parlee": 3.61,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال النعاس",
+  "ids": [
+   "dit-128d1664"
+  ],
+  "fichier": "f26__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "يلاه، تغطاي مزيان، وسدي عينيك باش يجي النعاس.",
+  "parlee": 4.78,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (mots de réponse: يلاه مزيان, la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: يلاه تغطاي مزيان وسدي عينيك باش يجي",
+   "mots manquants: وري لي شي حاجه ديال"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنجلسو عليها",
+  "ids": [
+   "dit-0e27e8c8"
+  ],
+  "fichier": "f27__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كاين السداري.",
+  "parlee": 0.78,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كاين السداري",
+   "mots manquants: وري لي شي حاجه كنجلسو عليها"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنمسحو",
+  "ids": [
+   "dit-19164d21"
+  ],
+  "fichier": "f25__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنمسحو",
+  "parlee": 3.33,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنجلسو عليها",
+  "ids": [
+   "dit-0e27e8c8"
+  ],
+  "fichier": "f27__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنجلسو عليها.",
+  "parlee": 3.38,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنحلو",
+  "ids": [
+   "dit-af93e721"
+  ],
+  "fichier": "f28__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنحلو",
+  "parlee": 3.7,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة ديال النعاس",
+  "ids": [
+   "dit-128d1664"
+  ],
+  "fichier": "f26__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال النعاس",
+  "parlee": 2.58,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنجلسو عليها",
+  "ids": [
+   "dit-0e27e8c8"
+  ],
+  "fichier": "f27__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 2.35,
+  "alertes": [
+   "mots manquants: شي حاجه كنجلسو عليها"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة ديال النعاس",
+  "ids": [
+   "dit-128d1664"
+  ],
+  "fichier": "f26__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة ديال النعاس",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنجلسو عليها",
+  "ids": [
+   "dit-0e27e8c8"
+  ],
+  "fichier": "f27__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنجلسو عليها",
+  "parlee": 1.98,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنحلو",
+  "ids": [
+   "dit-af93e721"
+  ],
+  "fichier": "f28__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنحلو.",
+  "parlee": 3.88,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتطير فالسما",
+  "ids": [
+   "dit-b519ba76"
+  ],
+  "fichier": "f30__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الطيور كيطيرو فالسما.",
+  "parlee": 2.01,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الطيور كيطيرو",
+   "mots manquants: وري لي شي حاجه كتطير"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنحلو",
+  "ids": [
+   "dit-af93e721"
+  ],
+  "fichier": "f28__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنحلو",
+  "parlee": 2.16,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتمشي بالرويضات",
+  "ids": [
+   "dit-4d62fccd"
+  ],
+  "fichier": "f29__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "ها واحد الطوموبيلَة صغيرة، حمراء وزوينة، كتمشي بالرويضات دغيا فوق الأرض.",
+  "parlee": 6.68,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: ها واحد الطوموبيله صغيره حمراء وزوينه دغيا فوق الارض",
+   "mots manquants: وري لي شي حاجه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنحلو",
+  "ids": [
+   "dit-af93e721"
+  ],
+  "fichier": "f28__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنحلو",
+  "parlee": 2.67,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتطير فالسما",
+  "ids": [
+   "dit-b519ba76"
+  ],
+  "fichier": "f30__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتطير فالسما",
+  "parlee": 3.54,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتمشي بالرويضات",
+  "ids": [
+   "dit-4d62fccd"
+  ],
+  "fichier": "f29__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الطوموبيل، الكار، البشكيليط، كلشي هادو كيتمشاو بالرويضات.",
+  "parlee": 6.84,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: الطوموبيل الكار البشكيليط كلشي هادو كيتمشاو",
+   "mots manquants: وري لي شي حاجه كتمشي"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتطير فالسما",
+  "ids": [
+   "dit-b519ba76"
+  ],
+  "fichier": "f30__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتطير فالسما",
+  "parlee": 2.44,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتمشي فوق الما",
+  "ids": [
+   "dit-865bae94"
+  ],
+  "fichier": "f31__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتمشي فوق الما.",
+  "parlee": 4.04,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتمشي بالرويضات",
+  "ids": [
+   "dit-4d62fccd"
+  ],
+  "fichier": "f29__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 2.46,
+  "alertes": [
+   "mots manquants: شي حاجه كتمشي بالرويضات"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتطير فالسما",
+  "ids": [
+   "dit-b519ba76"
+  ],
+  "fichier": "f30__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتطير فالسما.",
+  "parlee": 2.99,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتمشي فوق الما",
+  "ids": [
+   "dit-865bae94"
+  ],
+  "fichier": "f31__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كاينين السفن الكبار، اللي كيمشيو فوق البحر، بشوية عليهم.",
+  "parlee": 5.53,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: كاينين السفن الكبار اللي كيمشيو البحر بشويه عليهم",
+   "mots manquants: وري لي شي حاجه كتمشي الما"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتمشي بالرويضات",
+  "ids": [
+   "dit-4d62fccd"
+  ],
+  "fichier": "f29__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتمشي بالرويضات",
+  "parlee": 2.89,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنطيبو",
+  "ids": [
+   "dit-2d656115"
+  ],
+  "fichier": "f32__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الطنجرة، هي باش كنطيبو الماكلة ديالنا.",
+  "parlee": 3.38,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الطنجره هي الماكله ديالنا",
+   "mots manquants: وري لي شي حاجه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتمشي فوق الما",
+  "ids": [
+   "dit-865bae94"
+  ],
+  "fichier": "f31__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 2.09,
+  "alertes": [
+   "mots manquants: شي حاجه كتمشي فوق الما"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنطيبو",
+  "ids": [
+   "dit-2d656115"
+  ],
+  "fichier": "f32__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنطيبو.",
+  "parlee": 3.12,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنصبغو",
+  "ids": [
+   "dit-80b74eed"
+  ],
+  "fichier": "f33__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كاين الصباغة... اللي كنصبغو بيها الدار... باش كتولي كلها ألوان زوينة...",
+  "parlee": 5.66,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: كاين الصباغه اللي بيها الدار كتولي كلها الوان زوينه",
+   "mots manquants: وري لي شي حاجه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتمشي فوق الما",
+  "ids": [
+   "dit-865bae94"
+  ],
+  "fichier": "f31__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتمشي فوق الما",
+  "parlee": 2.82,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنطيبو",
+  "ids": [
+   "dit-2d656115"
+  ],
+  "fichier": "f32__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 2.21,
+  "alertes": [
+   "mots manquants: شي حاجه باش كنطيبو"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنصبغو",
+  "ids": [
+   "dit-80b74eed"
+  ],
+  "fichier": "f33__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كاين الصباغة، والشيتة، والرولو.",
+  "parlee": 3.39,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كاين الصباغه والشيته والرولو",
+   "mots manquants: وري لي شي حاجه باش كنصبغو"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنطيبو",
+  "ids": [
+   "dit-2d656115"
+  ],
+  "fichier": "f32__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنطيبو",
+  "parlee": 2.28,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة فين كنرتبو",
+  "ids": [
+   "dit-e355e1fe"
+  ],
+  "fichier": "f34__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كاين البلاكار، ولا التكّافة، هادو فين كنرتبو الحوايج ديالنا.",
+  "parlee": 4.55,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: كاين البلاكار ولا التكافه هادو الحوايج ديالنا",
+   "mots manquants: وري لي شي حاجه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنصبغو",
+  "ids": [
+   "dit-80b74eed"
+  ],
+  "fichier": "f33__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنصبغو",
+  "parlee": 2.48,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنصبغو",
+  "ids": [
+   "dit-80b74eed"
+  ],
+  "fichier": "f33__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنصبغو",
+  "parlee": 2.78,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة فين كنرتبو",
+  "ids": [
+   "dit-e355e1fe"
+  ],
+  "fichier": "f34__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كاينين بزاف الحوايج... بحال البواطات، أو القجورة، ولا السلات فين كنستفو الحوايج ديالنا.",
+  "parlee": 7.94,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: كاينين بزاف الحوايج بحال البواطات او القجوره ولا السلات كنستفو الحوايج ديالنا",
+   "mots manquants: وري لي شي حاجه كنرتبو",
+   "trop long"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنلعبو",
+  "ids": [
+   "dit-e18bb6e1"
+  ],
+  "fichier": "f35__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كاين بزايد... شي لعبة... ولا... كرة صغيرة...",
+  "parlee": 5.09,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: كاين بزايد لعبه ولا كره صغيره",
+   "mots manquants: وري لي حاجه باش كنلعبو"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة فين كنرتبو",
+  "ids": [
+   "dit-e355e1fe"
+  ],
+  "fichier": "f34__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة فين كنرتبو.",
+  "parlee": 2.48,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة فين كنرتبو",
+  "ids": [
+   "dit-e355e1fe"
+  ],
+  "fichier": "f34__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة فين كنرتبو.",
+  "parlee": 2.38,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنلعبو",
+  "ids": [
+   "dit-e18bb6e1"
+  ],
+  "fichier": "f35__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنلعبو",
+  "parlee": 3.13,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالكوزينة",
+  "ids": [
+   "dit-9f74a4ba"
+  ],
+  "fichier": "f37__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "معلقة.",
+  "parlee": 0.71,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: معلقه",
+   "mots manquants: وري لي شي حاجه كنلقاوها فالكوزينه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتعوم فالما",
+  "ids": [
+   "dit-36f74a2b"
+  ],
+  "fichier": "f36__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الحوت كيعوم.",
+  "parlee": 1.89,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الحوت كيعوم",
+   "mots manquants: وري لي شي حاجه كتعوم فالما"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باش كنلعبو",
+  "ids": [
+   "dit-e18bb6e1"
+  ],
+  "fichier": "f35__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باش كنلعبو",
+  "parlee": 2.69,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالكوزينة",
+  "ids": [
+   "dit-9f74a4ba"
+  ],
+  "fichier": "f37__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كنلقاو الطنجرة فالكوزينة.",
+  "parlee": 2.07,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كنلقاو الطنجره",
+   "mots manquants: وري لي شي حاجه كنلقاوها"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كتعوم فالما",
+  "ids": [
+   "dit-36f74a2b"
+  ],
+  "fichier": "f36__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتعوم فالما",
+  "parlee": 2.43,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالفيرما",
+  "ids": [
+   "dit-9ab5a292"
+  ],
+  "fichier": "f38__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "البقر.",
+  "parlee": 0.78,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: البقر",
+   "mots manquants: وري لي شي حاجه كنلقاوها فالفيرما"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالكوزينة",
+  "ids": [
+   "dit-9f74a4ba"
+  ],
+  "fichier": "f37__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالكوزينة",
+  "parlee": 2.51,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كتعوم فالما",
+  "ids": [
+   "dit-36f74a2b"
+  ],
+  "fichier": "f36__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كتعوم فالما",
+  "parlee": 3.91,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالسافانا",
+  "ids": [
+   "dit-ed5c49ee"
+  ],
+  "fichier": "f39__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الأسد...",
+  "parlee": 0.7,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الاسد",
+   "mots manquants: وري لي شي حاجه كنلقاوها فالسافانا"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالفيرما",
+  "ids": [
+   "dit-9ab5a292"
+  ],
+  "fichier": "f38__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كنلقاو البقر، الغنم، والخضرا والفواكه فالفيرما.",
+  "parlee": 4.31,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كنلقاو البقر الغنم والخضرا والفواكه",
+   "mots manquants: وري لي شي حاجه كنلقاوها"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالكوزينة",
+  "ids": [
+   "dit-9f74a4ba"
+  ],
+  "fichier": "f37__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالكوزينة",
+  "parlee": 3.06,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها برا",
+  "ids": [
+   "dit-9111dc3d"
+  ],
+  "fichier": "f40__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الشمس",
+  "parlee": 0.65,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الشمس",
+   "mots manquants: وري لي شي حاجه كنلقاوها برا"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالفيرما",
+  "ids": [
+   "dit-9ab5a292"
+  ],
+  "fichier": "f38__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالفيرما",
+  "parlee": 2.94,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالسافانا",
+  "ids": [
+   "dit-ed5c49ee"
+  ],
+  "fichier": "f39__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الأسد كيكون فالسافانا.",
+  "parlee": 2.44,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الاسد كيكون",
+   "mots manquants: وري لي شي حاجه كنلقاوها"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها برا",
+  "ids": [
+   "dit-9111dc3d"
+  ],
+  "fichier": "f40__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "شجرة.",
+  "parlee": 0.56,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: شجره",
+   "mots manquants: وري لي شي حاجه كنلقاوها برا"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالفيرما",
+  "ids": [
+   "dit-9ab5a292"
+  ],
+  "fichier": "f38__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالفيرما",
+  "parlee": 2.31,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالسافانا",
+  "ids": [
+   "dit-ed5c49ee"
+  ],
+  "fichier": "f39__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالسافانا",
+  "parlee": 2.64,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها برا",
+  "ids": [
+   "dit-9111dc3d"
+  ],
+  "fichier": "f40__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها برا",
+  "parlee": 1.85,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فبيت النعاس",
+  "ids": [
+   "dit-d6203808"
+  ],
+  "fichier": "f41__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الناموسية كنلقاوها فبيت النعاس.",
+  "parlee": 3.26,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الناموسيه",
+   "mots manquants: وري لي شي حاجه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالسافانا",
+  "ids": [
+   "dit-ed5c49ee"
+  ],
+  "fichier": "f39__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالسافانا",
+  "parlee": 2.76,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها برا",
+  "ids": [
+   "dit-9111dc3d"
+  ],
+  "fichier": "f40__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها برا",
+  "parlee": 2.61,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فبيت النعاس",
+  "ids": [
+   "dit-d6203808"
+  ],
+  "fichier": "f41__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الناموسية.",
+  "parlee": 0.79,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الناموسيه",
+   "mots manquants: وري لي شي حاجه كنلقاوها فبيت النعاس"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالدار",
+  "ids": [
+   "dit-7ce87ed7"
+  ],
+  "fichier": "f42__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "كرسي",
+  "parlee": 0.49,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كرسي",
+   "mots manquants: وري لي شي حاجه كنلقاوها فالدار"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالدار",
+  "ids": [
+   "dit-7ce87ed7"
+  ],
+  "fichier": "f42__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "كرسي.",
+  "parlee": 0.54,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: كرسي",
+   "mots manquants: وري لي شي حاجه كنلقاوها فالدار"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فبيت الحمام",
+  "ids": [
+   "dit-03381ddd"
+  ],
+  "fichier": "f43__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الصابون.",
+  "parlee": 0.98,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الصابون",
+   "mots manquants: وري لي شي حاجه كنلقاوها فبيت الحمام"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فبيت النعاس",
+  "ids": [
+   "dit-d6203808"
+  ],
+  "fichier": "f41__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فبيت النعاس",
+  "parlee": 3.08,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فبيت الحمام",
+  "ids": [
+   "dit-03381ddd"
+  ],
+  "fichier": "f43__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 2.73,
+  "alertes": [
+   "mots manquants: شي حاجه كنلقاوها فبيت الحمام"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالدار",
+  "ids": [
+   "dit-7ce87ed7"
+  ],
+  "fichier": "f42__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالدار",
+  "parlee": 3,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فبيت النعاس",
+  "ids": [
+   "dit-d6203808"
+  ],
+  "fichier": "f41__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فبيت النعاس",
+  "parlee": 3.37,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فبيت الحمام",
+  "ids": [
+   "dit-03381ddd"
+  ],
+  "fichier": "f43__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فبيت الحمام",
+  "parlee": 2.43,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالمدرسة",
+  "ids": [
+   "dit-fb048a40"
+  ],
+  "fichier": "f44__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "السبورة.",
+  "parlee": 0.79,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: السبوره",
+   "mots manquants: وري لي شي حاجه كنلقاوها فالمدرسه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالدار",
+  "ids": [
+   "dit-7ce87ed7"
+  ],
+  "fichier": "f42__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالدار",
+  "parlee": 3.39,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الحمر",
+  "ids": [
+   "dit-964a197d"
+  ],
+  "fichier": "f45__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الحمر.",
+  "parlee": 3.7,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الصفر",
+  "ids": [
+   "dit-5eaac474"
+  ],
+  "fichier": "f46__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الصفر بحال شي وردة صفرا فشلات.",
+  "parlee": 2.62,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: بحال ورده صفرا فشلات",
+   "mots manquants: وري لي حاجه باللون"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالمدرسة",
+  "ids": [
+   "dit-fb048a40"
+  ],
+  "fichier": "f44__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الكتوبة.",
+  "parlee": 0.6,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: الكتوبه",
+   "mots manquants: وري لي شي حاجه كنلقاوها فالمدرسه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالمدرسة",
+  "ids": [
+   "dit-fb048a40"
+  ],
+  "fichier": "f44__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 2.79,
+  "alertes": [
+   "mots manquants: شي حاجه كنلقاوها فالمدرسه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الحمر",
+  "ids": [
+   "dit-964a197d"
+  ],
+  "fichier": "f45__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "أنا ما يمكنش ليا نوريك الألوان، أنا غير كنهضر معاك.",
+  "parlee": 3.95,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: انا ما يمكنش ليا نوريك الالوان انا غير كنهضر معاك",
+   "mots manquants: وري لي شي حاجه باللون الحمر"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الصفر",
+  "ids": [
+   "dit-5eaac474"
+  ],
+  "fichier": "f46__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي الصفر",
+  "parlee": 2.35,
+  "alertes": [
+   "mots manquants: شي حاجه باللون"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة كنلقاوها فالمدرسة",
+  "ids": [
+   "dit-fb048a40"
+  ],
+  "fichier": "f44__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة كنلقاوها فالمدرسة.",
+  "parlee": 3.04,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الحمر",
+  "ids": [
+   "dit-964a197d"
+  ],
+  "fichier": "f45__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي",
+  "parlee": 3.37,
+  "alertes": [
+   "mots manquants: شي حاجه باللون الحمر"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الصفر",
+  "ids": [
+   "dit-5eaac474"
+  ],
+  "fichier": "f46__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الصفر",
+  "parlee": 2.45,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الليموني",
+  "ids": [
+   "dit-a977f1d1"
+  ],
+  "fichier": "f47__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الليموني.",
+  "parlee": 4.43,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الحمر",
+  "ids": [
+   "dit-964a197d"
+  ],
+  "fichier": "f45__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الحمر",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الخضر",
+  "ids": [
+   "dit-dae742c6"
+  ],
+  "fichier": "f49__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "ما عنديش كيفاش نوريك.",
+  "parlee": 1.65,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ما عنديش كيفاش نوريك",
+   "mots manquants: وري لي شي حاجه باللون الخضر"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الليموني",
+  "ids": [
+   "dit-a977f1d1"
+  ],
+  "fichier": "f47__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "الليموني... لون دافي... وزوين",
+  "parlee": 3.03,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: لون دافي وزوين",
+   "mots manquants: وري لي شي حاجه باللون"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون البنفسجي",
+  "ids": [
+   "dit-4534f4d7"
+  ],
+  "fichier": "f48__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "تخيل معايا.. لون بنفسجي هادي، بحال شي فراشة كتحلق، ولا زربية رطبة مصبوغة بيه.",
+  "parlee": 8.61,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: تخيل معايا لون بنفسجي هادي بحال فراشه كتحلق ولا زربيه رطبه مصبوغه بيه",
+   "mots manquants: وري لي حاجه باللون البنفسجي",
+   "trop long"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الليموني",
+  "ids": [
+   "dit-a977f1d1"
+  ],
+  "fichier": "f47__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الليموني",
+  "parlee": 2.51,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون البنفسجي",
+  "ids": [
+   "dit-4534f4d7"
+  ],
+  "fichier": "f48__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "تخيل معايا شي حاجة بنفسجية زوينة وهادية.",
+  "parlee": 5.4,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: تخيل معايا بنفسجيه زوينه وهاديه",
+   "mots manquants: وري لي باللون البنفسجي"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الخضر",
+  "ids": [
+   "dit-dae742c6"
+  ],
+  "fichier": "f49__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الخضر",
+  "parlee": 3.73,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الليموني",
+  "ids": [
+   "dit-a977f1d1"
+  ],
+  "fichier": "f47__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الليموني",
+  "parlee": 3.11,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الخضر",
+  "ids": [
+   "dit-dae742c6"
+  ],
+  "fichier": "f49__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الخضر",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون البنفسجي",
+  "ids": [
+   "dit-4534f4d7"
+  ],
+  "fichier": "f48__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون البنفسجي.",
+  "parlee": 3.71,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون القهوي",
+  "ids": [
+   "dit-ba69a0b7"
+  ],
+  "fichier": "f50__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "اللون القهوي لون دافي وزوين.",
+  "parlee": 3.29,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: اللون لون دافي وزوين",
+   "mots manquants: وري لي شي حاجه باللون"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الخضر",
+  "ids": [
+   "dit-dae742c6"
+  ],
+  "fichier": "f49__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الخضر",
+  "parlee": 2.17,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون البنفسجي",
+  "ids": [
+   "dit-4534f4d7"
+  ],
+  "fichier": "f48__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون البنفسجي",
+  "parlee": 3.08,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون القهوي",
+  "ids": [
+   "dit-ba69a0b7"
+  ],
+  "fichier": "f50__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "القهوي لون دافئ بحال الأرض والشجر.",
+  "parlee": 3.45,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: لون دافئ بحال الارض والشجر",
+   "mots manquants: وري لي شي حاجه باللون"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الزرق",
+  "ids": [
+   "dit-b7f6654e"
+  ],
+  "fichier": "f52__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "الزرق لون زوين بزاف، بحال لون السما والبحر.",
+  "parlee": 3.87,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: لون زوين بزاف بحال لون السما والبحر",
+   "mots manquants: وري لي شي حاجه باللون"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون القهوي",
+  "ids": [
+   "dit-ba69a0b7"
+  ],
+  "fichier": "f50__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون القهوي",
+  "parlee": 2.08,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون البيض",
+  "ids": [
+   "dit-e0c99ed5"
+  ],
+  "fichier": "f51__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "أنا ما كنقدرش نوريك، أنا غير كنهضر معاك بالهضرة.",
+  "parlee": 5.29,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: انا ما كنقدرش نوريك انا غير كنهضر معاك بالهضره",
+   "mots manquants: وري لي شي حاجه باللون البيض"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون القهوي",
+  "ids": [
+   "dit-ba69a0b7"
+  ],
+  "fichier": "f50__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون القهوي.",
+  "parlee": 2.09,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الزرق",
+  "ids": [
+   "dit-b7f6654e"
+  ],
+  "fichier": "f52__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الزرق.",
+  "parlee": 4.18,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون البيض",
+  "ids": [
+   "dit-e0c99ed5"
+  ],
+  "fichier": "f51__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون البيض.",
+  "parlee": 2.8,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الزرق",
+  "ids": [
+   "dit-b7f6654e"
+  ],
+  "fichier": "f52__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الزرق",
+  "parlee": 2.25,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون البيض",
+  "ids": [
+   "dit-e0c99ed5"
+  ],
+  "fichier": "f51__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون البيض.",
+  "parlee": 2.85,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الزرق",
+  "ids": [
+   "dit-b7f6654e"
+  ],
+  "fichier": "f52__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الزرق",
+  "parlee": 2.85,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون البيض",
+  "ids": [
+   "dit-e0c99ed5"
+  ],
+  "fichier": "f51__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون البيض.",
+  "parlee": 3.37,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الڭري",
+  "ids": [
+   "dit-39bd9d71"
+  ],
+  "fichier": "f53__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "سمح ليا، ما نقدرش نوري ليك صور، حيت أنا غير كنهضر معاك. ولكن نقدر نوصف ليك شي حوايج باللون الگري، بحال مثلاً سما فشتا، ولا شي حيط قديم.",
+  "parlee": 12.79,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (beaucoup de mots en plus, bien trop long pour ce texte)",
+   "mots en plus: سمح ليا ما نقدرش نوري ليك صور حيت انا غير كنهضر معاك ولكن نقدر نوصف ليك حوايج بحال مثلا سما فشتا ولا حيط قديم",
+   "mots manquants: وري لي حاجه"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الفانيدي",
+  "ids": [
+   "dit-7c5c90ee"
+  ],
+  "fichier": "f54__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الفانيدي.",
+  "parlee": 3.81,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الكحل",
+  "ids": [
+   "dit-856831ca"
+  ],
+  "fichier": "f55__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "أنا ما نقدرش نوريك، حيت أنا غير كنهضر.",
+  "parlee": 4.75,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: انا ما نقدرش نوريك حيت انا غير كنهضر",
+   "mots manquants: وري لي شي حاجه باللون الكحل"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الڭري",
+  "ids": [
+   "dit-39bd9d71"
+  ],
+  "fichier": "f53__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "أنا ما يمكنش ليا نوريك شي حاجة بالصورة، حيت أنا غير نموذج لغوي.",
+  "parlee": 5.75,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: انا ما يمكنش ليا نوريك بالصوره حيت انا غير نموذج لغوي",
+   "mots manquants: وري لي باللون ال ري"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الكحل",
+  "ids": [
+   "dit-856831ca"
+  ],
+  "fichier": "f55__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "السما فالليل كتكون كحلة بزاف... بحال شي غطا كبير وهادي.",
+  "parlee": 5.63,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: السما فالليل كتكون كحله بزاف بحال غطا كبير وهادي",
+   "mots manquants: وري لي حاجه باللون الكحل"
+  ]
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الفانيدي",
+  "ids": [
+   "dit-7c5c90ee"
+  ],
+  "fichier": "f54__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الفانيدي",
+  "parlee": 4.6,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الڭري",
+  "ids": [
+   "dit-39bd9d71"
+  ],
+  "fichier": "f53__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الگري",
+  "parlee": 2.48,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الكحل",
+  "ids": [
+   "dit-856831ca"
+  ],
+  "fichier": "f55__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الكحل",
+  "parlee": 2.1,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الڭري",
+  "ids": [
+   "dit-39bd9d71"
+  ],
+  "fichier": "f53__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الگري",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الفانيدي",
+  "ids": [
+   "dit-7c5c90ee"
+  ],
+  "fichier": "f54__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الفانيدي",
+  "parlee": 3.04,
+  "alertes": []
+ },
+ {
+  "texte": "وسط الصندوق",
+  "ids": [
+   "dit-014f9ae0"
+  ],
+  "fichier": "f56__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "وسط الصندوق",
+  "parlee": 1.86,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الفانيدي",
+  "ids": [
+   "dit-7c5c90ee"
+  ],
+  "fichier": "f54__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الفانيدي",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "texte": "وري لي شي حاجة باللون الكحل",
+  "ids": [
+   "dit-856831ca"
+  ],
+  "fichier": "f55__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وري لي شي حاجة باللون الكحل",
+  "parlee": 3.2,
+  "alertes": []
+ },
+ {
+  "texte": "وسط الصندوق",
+  "ids": [
+   "dit-014f9ae0"
+  ],
+  "fichier": "f56__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "وسط الصندوق",
+  "parlee": 2.11,
+  "alertes": []
+ },
+ {
+  "texte": "قدام الصندوق",
+  "ids": [
+   "dit-0178230c"
+  ],
+  "fichier": "f57__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "قدام الصندوق",
+  "parlee": 2.49,
+  "alertes": []
+ },
+ {
+  "texte": "مور الصندوق",
+  "ids": [
+   "dit-2b155c1c"
+  ],
+  "fichier": "f58__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "مور الصندوق",
+  "parlee": 2.69,
+  "alertes": []
+ },
+ {
+  "texte": "وسط الصندوق",
+  "ids": [
+   "dit-014f9ae0"
+  ],
+  "fichier": "f56__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وسط الصندوق",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "texte": "مور الصندوق",
+  "ids": [
+   "dit-2b155c1c"
+  ],
+  "fichier": "f58__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "مور الصندوق",
+  "parlee": 1.9,
+  "alertes": []
+ },
+ {
+  "texte": "قدام الصندوق",
+  "ids": [
+   "dit-0178230c"
+  ],
+  "fichier": "f57__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "قدام الصندوق",
+  "parlee": 2.87,
+  "alertes": []
+ },
+ {
+  "texte": "وسط الصندوق",
+  "ids": [
+   "dit-014f9ae0"
+  ],
+  "fichier": "f56__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وسط الصندوق",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "texte": "مور الصندوق",
+  "ids": [
+   "dit-2b155c1c"
+  ],
+  "fichier": "f58__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "مور الصندوق",
+  "parlee": 1.2,
+  "alertes": []
+ },
+ {
+  "texte": "قدام الصندوق",
+  "ids": [
+   "dit-0178230c"
+  ],
+  "fichier": "f57__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "قدام الصندوق",
+  "parlee": 1.44,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة ديال",
+  "ids": [
+   "dit-fa794adb"
+  ],
+  "fichier": "f59__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة",
+  "parlee": 1.63,
+  "alertes": [
+   "mots manquants: ديال"
+  ]
+ },
+ {
+  "texte": "مور الصندوق",
+  "ids": [
+   "dit-2b155c1c"
+  ],
+  "fichier": "f58__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "مور الصندوق",
+  "parlee": 1.26,
+  "alertes": []
+ },
+ {
+  "texte": "قدام الصندوق",
+  "ids": [
+   "dit-0178230c"
+  ],
+  "fichier": "f57__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "قدام الصندوق",
+  "parlee": 1.1,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة ديال",
+  "ids": [
+   "dit-fa794adb"
+  ],
+  "fichier": "f59__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة",
+  "parlee": 2.67,
+  "alertes": [
+   "mots manquants: ديال"
+  ]
+ },
+ {
+  "texte": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+  "ids": [
+   "dit-2bfbf187"
+  ],
+  "fichier": "f60__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة فالكادر الفانيدي",
+  "parlee": 5.54,
+  "alertes": [
+   "mots manquants: ديال"
+  ]
+ },
+ {
+  "texte": "التصويرة الكبيرة فالكادر الخضر ديال",
+  "ids": [
+   "dit-66b20d18"
+  ],
+  "fichier": "f61__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة فالكادر الخضر ديال",
+  "parlee": 4.95,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة ديال",
+  "ids": [
+   "dit-fa794adb"
+  ],
+  "fichier": "f59__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة",
+  "parlee": 1.33,
+  "alertes": [
+   "mots manquants: ديال"
+  ]
+ },
+ {
+  "texte": "التصويرة الكبيرة فالكادر الخضر ديال",
+  "ids": [
+   "dit-66b20d18"
+  ],
+  "fichier": "f61__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة فالكادر الخضر ديال",
+  "parlee": 3.59,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+  "ids": [
+   "dit-2bfbf187"
+  ],
+  "fichier": "f60__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+  "parlee": 5.95,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة ديال",
+  "ids": [
+   "dit-fa794adb"
+  ],
+  "fichier": "f59__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة ديال",
+  "parlee": 2.33,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة فالكادر الخضر ديال",
+  "ids": [
+   "dit-66b20d18"
+  ],
+  "fichier": "f61__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة فالكادر الخضر ديال",
+  "parlee": 2.85,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+  "ids": [
+   "dit-2bfbf187"
+  ],
+  "fichier": "f60__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+  "parlee": 2.84,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة ديال",
+  "ids": [
+   "dit-8dd5f28b"
+  ],
+  "fichier": "f62__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة ديال",
+  "parlee": 3.36,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة فالكادر الخضر ديال",
+  "ids": [
+   "dit-66b20d18"
+  ],
+  "fichier": "f61__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة فالكادر الخضر ديال",
+  "parlee": 4.13,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+  "ids": [
+   "dit-2bfbf187"
+  ],
+  "fichier": "f60__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+  "parlee": 3.89,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة ديال",
+  "ids": [
+   "dit-8dd5f28b"
+  ],
+  "fichier": "f62__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة ديال",
+  "parlee": 2.57,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة ديال",
+  "ids": [
+   "dit-8dd5f28b"
+  ],
+  "fichier": "f62__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة",
+  "parlee": 1.67,
+  "alertes": [
+   "mots manquants: ديال"
+  ]
+ },
+ {
+  "texte": "التصويرة الصغيرة فالكادر الخضر ديال",
+  "ids": [
+   "dit-fd35f881"
+  ],
+  "fichier": "f64__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة فالكادر الخضر ديال",
+  "parlee": 5.3,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+  "ids": [
+   "dit-aaaab8d1"
+  ],
+  "fichier": "f63__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+  "parlee": 5.99,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة ديال",
+  "ids": [
+   "dit-8dd5f28b"
+  ],
+  "fichier": "f62__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة",
+  "parlee": 2.12,
+  "alertes": [
+   "mots manquants: ديال"
+  ]
+ },
+ {
+  "texte": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+  "ids": [
+   "dit-aaaab8d1"
+  ],
+  "fichier": "f63__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+  "parlee": 4.94,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة فالكادر الخضر ديال",
+  "ids": [
+   "dit-fd35f881"
+  ],
+  "fichier": "f64__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة فالكادر الخضر ديال",
+  "parlee": 4.42,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الحمر",
+  "ids": [
+   "dit-a7478e89"
+  ],
+  "fichier": "k45__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الحمر",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة فالكادر الخضر ديال",
+  "ids": [
+   "dit-fd35f881"
+  ],
+  "fichier": "f64__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة فالكادر الخضر ديال",
+  "parlee": 3.26,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+  "ids": [
+   "dit-aaaab8d1"
+  ],
+  "fichier": "f63__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+  "parlee": 4.25,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الحمر",
+  "ids": [
+   "dit-a7478e89"
+  ],
+  "fichier": "k45__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الحمر",
+  "parlee": 2.37,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة فالكادر الخضر ديال",
+  "ids": [
+   "dit-fd35f881"
+  ],
+  "fichier": "f64__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة فالكادر الخضر ديال",
+  "parlee": 3.6,
+  "alertes": []
+ },
+ {
+  "texte": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+  "ids": [
+   "dit-aaaab8d1"
+  ],
+  "fichier": "f63__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+  "parlee": 3.86,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الحمر",
+  "ids": [
+   "dit-a7478e89"
+  ],
+  "fichier": "k45__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الحمر",
+  "parlee": 1.95,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الحمر",
+  "ids": [
+   "dit-a7478e89"
+  ],
+  "fichier": "k45__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الحمر",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الصفر",
+  "ids": [
+   "dit-f01875c3"
+  ],
+  "fichier": "k46__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الصفر",
+  "parlee": 2.49,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الليموني",
+  "ids": [
+   "dit-abd44eae"
+  ],
+  "fichier": "k47__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الليموني",
+  "parlee": 2.07,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الليموني",
+  "ids": [
+   "dit-abd44eae"
+  ],
+  "fichier": "k47__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الليموني",
+  "parlee": 1.95,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البنفسجي",
+  "ids": [
+   "dit-b937a56c"
+  ],
+  "fichier": "k48__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون البنفسجي",
+  "parlee": 3.39,
+  "alertes": [
+   "trop long"
+  ]
+ },
+ {
+  "texte": "باللون الصفر",
+  "ids": [
+   "dit-f01875c3"
+  ],
+  "fichier": "k46__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الصفر",
+  "parlee": 2.28,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الليموني",
+  "ids": [
+   "dit-abd44eae"
+  ],
+  "fichier": "k47__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الليموني",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الصفر",
+  "ids": [
+   "dit-f01875c3"
+  ],
+  "fichier": "k46__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الصفر",
+  "parlee": 1.97,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البنفسجي",
+  "ids": [
+   "dit-b937a56c"
+  ],
+  "fichier": "k48__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون البنفسجي",
+  "parlee": 2.48,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الليموني",
+  "ids": [
+   "dit-abd44eae"
+  ],
+  "fichier": "k47__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الليموني",
+  "parlee": 1.43,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الخضر",
+  "ids": [
+   "dit-edc7314d"
+  ],
+  "fichier": "k49__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الخضر",
+  "parlee": 2.08,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البنفسجي",
+  "ids": [
+   "dit-b937a56c"
+  ],
+  "fichier": "k48__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون البنفسجي",
+  "parlee": 2.11,
+  "alertes": []
+ },
+ {
+  "texte": "باللون القهوي",
+  "ids": [
+   "dit-3b239d1c"
+  ],
+  "fichier": "k50__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون القهوي",
+  "parlee": 2.23,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الخضر",
+  "ids": [
+   "dit-edc7314d"
+  ],
+  "fichier": "k49__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الخضر",
+  "parlee": 1.73,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البيض",
+  "ids": [
+   "dit-60fcc637"
+  ],
+  "fichier": "k51__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون البيض",
+  "parlee": 1.79,
+  "alertes": []
+ },
+ {
+  "texte": "باللون القهوي",
+  "ids": [
+   "dit-3b239d1c"
+  ],
+  "fichier": "k50__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون القهوي",
+  "parlee": 2.02,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الخضر",
+  "ids": [
+   "dit-edc7314d"
+  ],
+  "fichier": "k49__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الخضر",
+  "parlee": 1.45,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البيض",
+  "ids": [
+   "dit-60fcc637"
+  ],
+  "fichier": "k51__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون البيض",
+  "parlee": 2.74,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الزرق",
+  "ids": [
+   "dit-92a634bd"
+  ],
+  "fichier": "k52__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الزرق",
+  "parlee": 2.37,
+  "alertes": []
+ },
+ {
+  "texte": "باللون القهوي",
+  "ids": [
+   "dit-3b239d1c"
+  ],
+  "fichier": "k50__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون القهوي",
+  "parlee": 1.9,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البيض",
+  "ids": [
+   "dit-60fcc637"
+  ],
+  "fichier": "k51__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون البيض",
+  "parlee": 1.81,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الزرق",
+  "ids": [
+   "dit-92a634bd"
+  ],
+  "fichier": "k52__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الزرق",
+  "parlee": 1.82,
+  "alertes": []
+ },
+ {
+  "texte": "باللون البيض",
+  "ids": [
+   "dit-60fcc637"
+  ],
+  "fichier": "k51__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون البيض",
+  "parlee": 2.16,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الڭري",
+  "ids": [
+   "dit-375cd65a"
+  ],
+  "fichier": "k53__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الگري",
+  "parlee": 2.24,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الزرق",
+  "ids": [
+   "dit-92a634bd"
+  ],
+  "fichier": "k52__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الزرق",
+  "parlee": 2.6,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الفانيدي",
+  "ids": [
+   "dit-f1c4ae28"
+  ],
+  "fichier": "k54__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الفانيدي",
+  "parlee": 2.24,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الڭري",
+  "ids": [
+   "dit-375cd65a"
+  ],
+  "fichier": "k53__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الگري",
+  "parlee": 1.83,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الزرق",
+  "ids": [
+   "dit-92a634bd"
+  ],
+  "fichier": "k52__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الزرق",
+  "parlee": 1.84,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الڭري",
+  "ids": [
+   "dit-375cd65a"
+  ],
+  "fichier": "k53__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الگري",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الفانيدي",
+  "ids": [
+   "dit-f1c4ae28"
+  ],
+  "fichier": "k54__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الفانيدي",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الڭري",
+  "ids": [
+   "dit-375cd65a"
+  ],
+  "fichier": "k53__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الگري",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الكحل",
+  "ids": [
+   "dit-232b657f"
+  ],
+  "fichier": "k55__2.5-flash-na-latest_Achird_V0_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الكحل",
+  "parlee": 2.27,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الفانيدي",
+  "ids": [
+   "dit-f1c4ae28"
+  ],
+  "fichier": "k54__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الفانيدي",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الكحل",
+  "ids": [
+   "dit-232b657f"
+  ],
+  "fichier": "k55__2.5-flash-na-latest_Achird_V0_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الكحل",
+  "parlee": 1.96,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الفانيدي",
+  "ids": [
+   "dit-f1c4ae28"
+  ],
+  "fichier": "k54__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الفانيدي",
+  "parlee": 1.72,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الكحل",
+  "ids": [
+   "dit-232b657f"
+  ],
+  "fichier": "k55__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "باللون الكحل",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "texte": "باللون الكحل",
+  "ids": [
+   "dit-232b657f"
+  ],
+  "fichier": "k55__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باللون الكحل",
+  "parlee": 1.97,
+  "alertes": []
+ },
+ {
+  "texte": "هاداك",
+  "ids": [
+   "w-base-celui-la"
+  ],
+  "fichier": "qA46__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "هاداك",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
+  "texte": "بغيت نزيد",
+  "ids": [
+   "w-base-je-veux-encore"
+  ],
+  "fichier": "qA53__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بغيت نزيد",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "من بعد",
+  "ids": [
+   "w-base-plus-tard"
+  ],
+  "fichier": "qA59__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "من بعد",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "هاداك",
+  "ids": [
+   "w-base-celui-la"
+  ],
+  "fichier": "qA46__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "هاداك",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "بغيت نزيد",
+  "ids": [
+   "w-base-je-veux-encore"
+  ],
+  "fichier": "qA53__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بغيت نزيد",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "من بعد",
+  "ids": [
+   "w-base-plus-tard"
+  ],
+  "fichier": "qA59__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "من بعد",
+  "parlee": 0.6,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "هاداك",
+  "ids": [
+   "w-base-celui-la"
+  ],
+  "fichier": "qA46__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "هاداك",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "بغيت نزيد",
+  "ids": [
+   "w-base-je-veux-encore"
+  ],
+  "fichier": "qA53__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بغيت نزيد",
+  "parlee": 1.15,
+  "alertes": []
+ },
+ {
+  "texte": "من بعد",
+  "ids": [
+   "w-base-plus-tard"
+  ],
+  "fichier": "qA59__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "من بعد",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "هاداك",
+  "ids": [
+   "w-base-celui-la"
+  ],
+  "fichier": "qA46__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "هاداك",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "بغيت نزيد",
+  "ids": [
+   "w-base-je-veux-encore"
+  ],
+  "fichier": "qA53__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بغيت نزيد",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "texte": "زيد شوية",
+  "ids": [
+   "w-base-encore-un-peu"
+  ],
+  "fichier": "qA62__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "زيد شوية",
+  "parlee": 0.9,
+  "alertes": []
+ },
+ {
+  "texte": "باراكا",
+  "ids": [
+   "w-base-assez"
+  ],
+  "fichier": "qA64__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "باراكا",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "أستاذة",
+  "ids": [
+   "c-personnes-maitresse"
+  ],
+  "fichier": "qF3__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "أُستادة",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "زيد شوية",
+  "ids": [
+   "w-base-encore-un-peu"
+  ],
+  "fichier": "qA62__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "زيد شوية",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "باراكا",
+  "ids": [
+   "w-base-assez"
+  ],
+  "fichier": "qA64__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "باراكا",
+  "parlee": 0.96,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "أستاذة",
+  "ids": [
+   "c-personnes-maitresse"
+  ],
+  "fichier": "qF3__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "أُستادة",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "زيد شوية",
+  "ids": [
+   "w-base-encore-un-peu"
+  ],
+  "fichier": "qA62__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "زيد شوية",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "أستاذة",
+  "ids": [
+   "c-personnes-maitresse"
+  ],
+  "fichier": "qF3__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "أُستادة",
+  "parlee": 0.79,
+  "alertes": []
+ },
+ {
+  "texte": "باراكا",
+  "ids": [
+   "w-base-assez"
+  ],
+  "fichier": "qA64__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "باراكا",
+  "parlee": 1.08,
+  "alertes": []
+ },
+ {
+  "texte": "زيد شوية",
+  "ids": [
+   "w-base-encore-un-peu"
+  ],
+  "fichier": "qA62__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "زيد شوية",
+  "parlee": 1.09,
+  "alertes": []
+ },
+ {
+  "texte": "أستاذة",
+  "ids": [
+   "c-personnes-maitresse"
+  ],
+  "fichier": "qF3__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "أستاذة",
+  "parlee": 0.84,
+  "alertes": [
+   "mots en plus: استاذه",
+   "mots manquants: استاده"
+  ]
+ },
+ {
+  "texte": "جدّة",
+  "ids": [
+   "c-personnes-mamie"
+  ],
+  "fichier": "qF4__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "جدّة",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
+  "texte": "نتهدّن",
+  "ids": [
+   "c-besoins-calme"
+  ],
+  "fichier": "qG6__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نتهدّن",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "texte": "جدّة",
+  "ids": [
+   "c-personnes-mamie"
+  ],
+  "fichier": "qF4__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "جدّة",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "ننعس",
+  "ids": [
+   "c-besoins-dormir",
+   "c-actions-dormir"
+  ],
+  "fichier": "qG2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ننعس",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "نتهدّن",
+  "ids": [
+   "c-besoins-calme"
+  ],
+  "fichier": "qG6__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نتهدّن",
+  "parlee": 1.05,
+  "alertes": []
+ },
+ {
+  "texte": "جدّة",
+  "ids": [
+   "c-personnes-mamie"
+  ],
+  "fichier": "qF4__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جدّة",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "ننعس",
+  "ids": [
+   "c-besoins-dormir",
+   "c-actions-dormir"
+  ],
+  "fichier": "qG2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ننعس",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "نتهدّن",
+  "ids": [
+   "c-besoins-calme"
+  ],
+  "fichier": "qG6__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نتهدّن",
+  "parlee": 1.18,
+  "alertes": []
+ },
+ {
+  "texte": "جدّة",
+  "ids": [
+   "c-personnes-mamie"
+  ],
+  "fichier": "qF4__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "جدّة",
+  "parlee": 0.65,
+  "alertes": []
+ },
+ {
+  "texte": "ننعس",
+  "ids": [
+   "c-besoins-dormir",
+   "c-actions-dormir"
+  ],
+  "fichier": "qG2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ننعس",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "نتهدّن",
+  "ids": [
+   "c-besoins-calme"
+  ],
+  "fichier": "qG6__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نتحدّن",
+  "parlee": 0.92,
+  "alertes": [
+   "mots en plus: نتحدن",
+   "mots manquants: نتهدن"
+  ]
+ },
+ {
+  "texte": "الصهد",
+  "ids": [
+   "w-besoins-chaleur"
+  ],
+  "fichier": "qG12__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "الصهد",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "الصهد",
+  "ids": [
+   "w-besoins-chaleur"
+  ],
+  "fichier": "qG12__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "الصهد",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "السكات",
+  "ids": [
+   "w-besoins-silence"
+  ],
+  "fichier": "qG14__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "السكات",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "texte": "رد البال",
+  "ids": [
+   "w-besoins-attention"
+  ],
+  "fichier": "qG19__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ردّ البال",
+  "parlee": 0.89,
+  "alertes": []
+ },
+ {
+  "texte": "الصهد",
+  "ids": [
+   "w-besoins-chaleur"
+  ],
+  "fichier": "qG12__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "الصهد",
+  "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "texte": "السكات",
+  "ids": [
+   "w-besoins-silence"
+  ],
+  "fichier": "qG14__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "السكات",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "رد البال",
+  "ids": [
+   "w-besoins-attention"
+  ],
+  "fichier": "qG19__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ردّ البال",
+  "parlee": 0.92,
+  "alertes": []
+ },
+ {
+  "texte": "الصهد",
+  "ids": [
+   "w-besoins-chaleur"
+  ],
+  "fichier": "qG12__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "الصهد",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "السكات",
+  "ids": [
+   "w-besoins-silence"
+  ],
+  "fichier": "qG14__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "السكات",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "texte": "رد البال",
+  "ids": [
+   "w-besoins-attention"
+  ],
+  "fichier": "qG19__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ردّ البال",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "استراحة",
+  "ids": [
+   "w-besoins-pause"
+  ],
+  "fichier": "qG21__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "istiraha",
+  "parlee": 1.12,
+  "alertes": [
+   "mots manquants: استراحه",
+   "lettres latines"
+  ]
+ },
+ {
+  "texte": "رد البال",
+  "ids": [
+   "w-besoins-attention"
+  ],
+  "fichier": "qG19__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ردّ البال",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "مسارية",
+  "ids": [
+   "w-besoins-promenade"
+  ],
+  "fichier": "qG22__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "مْسّارية",
+  "parlee": 1.15,
+  "alertes": []
+ },
+ {
+  "texte": "استراحة",
+  "ids": [
+   "w-besoins-pause"
+  ],
+  "fichier": "qG21__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "استراحة",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "عاوني",
+  "ids": [
+   "c-base-aide-moi"
+  ],
+  "fichier": "qA6__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عاوْنّي",
+  "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "texte": "مسارية",
+  "ids": [
+   "w-besoins-promenade"
+  ],
+  "fichier": "qG22__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مْسّارية",
+  "parlee": 0.88,
+  "alertes": []
+ },
+ {
+  "texte": "استراحة",
+  "ids": [
+   "w-besoins-pause"
+  ],
+  "fichier": "qG21__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "استراحة",
+  "parlee": 0.8,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "عاوني",
+  "ids": [
+   "c-base-aide-moi"
+  ],
+  "fichier": "qA6__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عاوْنّي",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "مسارية",
+  "ids": [
+   "w-besoins-promenade"
+  ],
+  "fichier": "qG22__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مْسّارية",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "استراحة",
+  "ids": [
+   "w-besoins-pause"
+  ],
+  "fichier": "qG21__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "استراحة",
+  "parlee": 0.91,
+  "alertes": []
+ },
+ {
+  "texte": "عاوني",
+  "ids": [
+   "c-base-aide-moi"
+  ],
+  "fichier": "qA6__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عاوْنّي",
+  "parlee": 0.67,
+  "alertes": []
+ },
+ {
+  "texte": "برافو",
+  "ids": [
+   "w-base-bravo"
+  ],
+  "fichier": "qA49__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "برافو",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "عاوني",
+  "ids": [
+   "c-base-aide-moi"
+  ],
+  "fichier": "qA6__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عاوْنّي",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "أنا هنا",
+  "ids": [
+   "w-base-je-suis-la"
+  ],
+  "fichier": "qA51__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "أنا هنا",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "برافو",
+  "ids": [
+   "w-base-bravo"
+  ],
+  "fichier": "qA49__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "برافو",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "دابا",
+  "ids": [
+   "w-base-maintenant"
+  ],
+  "fichier": "qA60__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "دابا",
+  "parlee": 0.55,
+  "alertes": []
+ },
+ {
+  "texte": "أنا هنا",
+  "ids": [
+   "w-base-je-suis-la"
+  ],
+  "fichier": "qA51__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "أنا هنا",
+  "parlee": 0.59,
+  "alertes": []
+ },
+ {
+  "texte": "برافو",
+  "ids": [
+   "w-base-bravo"
+  ],
+  "fichier": "qA49__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "برافو",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "دابا",
+  "ids": [
+   "w-base-maintenant"
+  ],
+  "fichier": "qA60__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "دابا",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "برافو",
+  "ids": [
+   "w-base-bravo"
+  ],
+  "fichier": "qA49__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "برافو",
+  "parlee": 0.6,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "دابا",
+  "ids": [
+   "w-base-maintenant"
+  ],
+  "fichier": "qA60__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "دابا",
+  "parlee": 0.75,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "وقف",
+  "ids": [
+   "w-base-debout"
+  ],
+  "fichier": "qA61__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "وقف",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "خبز",
+  "ids": [
+   "c-manger-pain"
+  ],
+  "fichier": "qB1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "خبز",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "وقف",
+  "ids": [
+   "w-base-debout"
+  ],
+  "fichier": "qA61__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "وقف",
+  "parlee": 0.62,
+  "alertes": []
+ },
+ {
+  "texte": "بنان",
+  "ids": [
+   "c-manger-banane"
+  ],
+  "fichier": "qB3__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بنان",
+  "parlee": 1.08,
+  "alertes": []
+ },
+ {
+  "texte": "خبز",
+  "ids": [
+   "c-manger-pain"
+  ],
+  "fichier": "qB1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "خبز",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "وقف",
+  "ids": [
+   "w-base-debout"
+  ],
+  "fichier": "qA61__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "وقف",
+  "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "texte": "خبز",
+  "ids": [
+   "c-manger-pain"
+  ],
+  "fichier": "qB1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "خبز",
+  "parlee": 0.55,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "وقف",
+  "ids": [
+   "w-base-debout"
+  ],
+  "fichier": "qA61__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "وقف",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "بنان",
+  "ids": [
+   "c-manger-banane"
+  ],
+  "fichier": "qB3__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بنان",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "خبز",
+  "ids": [
+   "c-manger-pain"
+  ],
+  "fichier": "qB1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "خبز",
+  "parlee": 0.47,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "بيسكوي",
+  "ids": [
+   "c-manger-biscuit"
+  ],
+  "fichier": "qB6__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بيسكوي",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "بانكيك",
+  "ids": [
+   "c-manger-pancake"
+  ],
+  "fichier": "qB10__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "بانكيك",
+  "parlee": 0.7,
+  "alertes": [
+   "mots en plus: بانكيك",
+   "mots manquants: انكيك"
+  ]
+ },
+ {
+  "texte": "دانون",
+  "ids": [
+   "c-manger-yaourt"
+  ],
+  "fichier": "qB4__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "دانون",
+  "parlee": 1.02,
+  "alertes": []
+ },
+ {
+  "texte": "بيسكوي",
+  "ids": [
+   "c-manger-biscuit"
+  ],
+  "fichier": "qB6__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بيسكوي",
+  "parlee": 0.89,
+  "alertes": []
+ },
+ {
+  "texte": "دانون",
+  "ids": [
+   "c-manger-yaourt"
+  ],
+  "fichier": "qB4__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "دانون",
+  "parlee": 0.71,
+  "alertes": []
+ },
+ {
+  "texte": "بانكيك",
+  "ids": [
+   "c-manger-pancake"
+  ],
+  "fichier": "qB10__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "بانكيك",
+  "parlee": 0.98,
+  "alertes": [
+   "mots en plus: بانكيك",
+   "mots manquants: انكيك"
+  ]
+ },
+ {
+  "texte": "بيسكوي",
+  "ids": [
+   "c-manger-biscuit"
+  ],
+  "fichier": "qB6__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بيسكوي",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "texte": "بانكيك",
+  "ids": [
+   "c-manger-pancake"
+  ],
+  "fichier": "qB10__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "بانكيك",
+  "parlee": 0.78,
+  "alertes": [
+   "mots en plus: بانكيك",
+   "mots manquants: انكيك"
+  ]
+ },
+ {
+  "texte": "حليب",
+  "ids": [
+   "c-boire-lait"
+  ],
+  "fichier": "qC2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "حليب",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "بيسكوي",
+  "ids": [
+   "c-manger-biscuit"
+  ],
+  "fichier": "qB6__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "بيسكوي",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "texte": "بانكيك",
+  "ids": [
+   "c-manger-pancake"
+  ],
+  "fichier": "qB10__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "پانكيك",
+  "parlee": 0.64,
+  "alertes": []
+ },
+ {
+  "texte": "حليب",
+  "ids": [
+   "c-boire-lait"
+  ],
+  "fichier": "qC2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "حليب",
+  "parlee": 1.1,
+  "alertes": []
+ },
+ {
+  "texte": "عصير",
+  "ids": [
+   "c-boire-jus"
+  ],
+  "fichier": "qC3__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عصير",
+  "parlee": 0.97,
+  "alertes": []
+ },
+ {
+  "texte": "مونيكا",
+  "ids": [
+   "c-jouer-poupee"
+  ],
+  "fichier": "qD4__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "مونيكا",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "texte": "حليب",
+  "ids": [
+   "c-boire-lait"
+  ],
+  "fichier": "qC2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "حليب",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "texte": "عصير",
+  "ids": [
+   "c-boire-jus"
+  ],
+  "fichier": "qC3__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عصير",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "مونيكا",
+  "ids": [
+   "c-jouer-poupee"
+  ],
+  "fichier": "qD4__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "مونيكا",
+  "parlee": 1.01,
+  "alertes": []
+ },
+ {
+  "texte": "عصير",
+  "ids": [
+   "c-boire-jus"
+  ],
+  "fichier": "qC3__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عصير",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "موسيقى",
+  "ids": [
+   "c-jouer-musique"
+  ],
+  "fichier": "qD5__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "موسيقا",
+  "parlee": 1.15,
+  "alertes": []
+ },
+ {
+  "texte": "مونيكا",
+  "ids": [
+   "c-jouer-poupee"
+  ],
+  "fichier": "qD4__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مونيكا",
+  "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "texte": "عصير",
+  "ids": [
+   "c-boire-jus"
+  ],
+  "fichier": "qC3__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عصير",
+  "parlee": 0.99,
+  "alertes": []
+ },
+ {
+  "texte": "موسيقى",
+  "ids": [
+   "c-jouer-musique"
+  ],
+  "fichier": "qD5__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "موسيقا",
+  "parlee": 1.21,
+  "alertes": []
+ },
+ {
+  "texte": "مونيكا",
+  "ids": [
+   "c-jouer-poupee"
+  ],
+  "fichier": "qD4__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مونيكا",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "نشرب",
+  "ids": [
+   "c-actions-boire"
+  ],
+  "fichier": "qE1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نشرب",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "texte": "موسيقى",
+  "ids": [
+   "c-jouer-musique"
+  ],
+  "fichier": "qD5__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "موسيقا",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "texte": "نرسم",
+  "ids": [
+   "c-actions-dessiner"
+  ],
+  "fichier": "qE6__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نرسم",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "نشرب",
+  "ids": [
+   "c-actions-boire"
+  ],
+  "fichier": "qE1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشرب",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "نرسم",
+  "ids": [
+   "c-actions-dessiner"
+  ],
+  "fichier": "qE6__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نرسم",
+  "parlee": 0.68,
+  "alertes": []
+ },
+ {
+  "texte": "طواليط",
+  "ids": [
+   "c-besoins-toilettes"
+  ],
+  "fichier": "qG1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "طواليط",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "طواليط",
+  "ids": [
+   "c-besoins-toilettes"
+  ],
+  "fichier": "qG1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "طواليط",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "نشرب",
+  "ids": [
+   "c-actions-boire"
+  ],
+  "fichier": "qE1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نشرب",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "نرسم",
+  "ids": [
+   "c-actions-dessiner"
+  ],
+  "fichier": "qE6__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نرسم",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
+  "texte": "حمام",
+  "ids": [
+   "c-besoins-bain"
+  ],
+  "fichier": "qG4__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "حمّام",
+  "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "texte": "ضو",
+  "ids": [
+   "w-besoins-lumiere"
+  ],
+  "fichier": "qG23__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ضو",
+  "parlee": 0.4,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "طواليط",
+  "ids": [
+   "c-besoins-toilettes"
+  ],
+  "fichier": "qG1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "طواليط",
+  "parlee": 0.9,
+  "alertes": []
+ },
+ {
+  "texte": "حمام",
+  "ids": [
+   "c-besoins-bain"
+  ],
+  "fichier": "qG4__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "حمّام",
+  "parlee": 0.86,
+  "alertes": []
+ },
+ {
+  "texte": "فخور",
+  "ids": [
+   "c-emotions-fier"
+  ],
+  "fichier": "qH6__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "فخور",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "حمام",
+  "ids": [
+   "c-besoins-bain"
+  ],
+  "fichier": "qG4__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "حمّام",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "فخور",
+  "ids": [
+   "c-emotions-fier"
+  ],
+  "fichier": "qH6__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "فخور",
+  "parlee": 0.55,
+  "alertes": []
+ },
+ {
+  "texte": "فخور",
+  "ids": [
+   "c-emotions-fier"
+  ],
+  "fichier": "qH6__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "فخور",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
+  "texte": "صفر",
+  "ids": [
+   "c-decrire-jaune"
+  ],
+  "fichier": "qI5__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "صفر",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
+  "texte": "حمام",
+  "ids": [
+   "c-besoins-bain"
+  ],
+  "fichier": "qG4__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "حمّام",
+  "parlee": 0.87,
+  "alertes": []
+ },
+ {
+  "texte": "صفر",
+  "ids": [
+   "c-decrire-jaune"
+  ],
+  "fichier": "qI5__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "صفر",
+  "parlee": 0.55,
+  "alertes": []
+ },
+ {
+  "texte": "فخور",
+  "ids": [
+   "c-emotions-fier"
+  ],
+  "fichier": "qH6__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "فخور",
+  "parlee": 0.76,
+  "alertes": []
+ },
+ {
+  "texte": "مدور",
+  "ids": [
+   "c-decrire-rond"
+  ],
+  "fichier": "qI9__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "مدوّر",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "texte": "جردة",
+  "ids": [
+   "c-lieux-parc"
+  ],
+  "fichier": "qJ4__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "جردة",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
+  "texte": "صفر",
+  "ids": [
+   "c-decrire-jaune"
+  ],
+  "fichier": "qI5__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "صفر",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
+  "texte": "مدور",
+  "ids": [
+   "c-decrire-rond"
+  ],
+  "fichier": "qI9__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "مدوّر",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "جردة",
+  "ids": [
+   "c-lieux-parc"
+  ],
+  "fichier": "qJ4__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "جردة",
+  "parlee": 0.54,
+  "alertes": []
+ },
+ {
+  "texte": "مدور",
+  "ids": [
+   "c-decrire-rond"
+  ],
+  "fichier": "qI9__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مدوّر",
+  "parlee": 0.74,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "صفر",
+  "ids": [
+   "c-decrire-jaune"
+  ],
+  "fichier": "qI5__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "صفر",
+  "parlee": 0.52,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "texte": "جردة",
+  "ids": [
+   "c-lieux-parc"
+  ],
+  "fichier": "qJ4__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جردة",
+  "parlee": 0.5,
+  "alertes": []
+ },
+ {
+  "texte": "مدور",
+  "ids": [
+   "c-decrire-rond"
+  ],
+  "fichier": "qI9__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مدوّر",
+  "parlee": 0.78,
+  "alertes": []
+ },
+ {
+  "texte": "المدرسة",
+  "ids": [
+   "c-lieux-ecole"
+  ],
+  "fichier": "qJ5__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "lmedrasa",
+  "parlee": 0.88,
+  "alertes": [
+   "mots manquants: المدرسه",
+   "lettres latines"
+  ]
+ },
+ {
+  "texte": "جردة",
+  "ids": [
+   "c-lieux-parc"
+  ],
+  "fichier": "qJ4__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "جردة",
+  "parlee": 0.5,
+  "alertes": []
+ },
+ {
+  "texte": "حتى أنا",
+  "ids": [
+   "w-base-moi-aussi"
+  ],
+  "fichier": "qA39__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "حتى أنا",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "المدرسة",
+  "ids": [
+   "c-lieux-ecole"
+  ],
+  "fichier": "qJ5__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "المدرسة",
+  "parlee": 0.83,
+  "alertes": []
+ },
+ {
+  "texte": "هيا",
+  "ids": [
+   "w-base-elle"
+  ],
+  "fichier": "qA41__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "هِيَّا",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "المدرسة",
+  "ids": [
+   "c-lieux-ecole"
+  ],
+  "fichier": "qJ5__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "lmedrasa",
+  "parlee": 0.97,
+  "alertes": [
+   "mots manquants: المدرسه",
+   "lettres latines"
+  ]
+ },
+ {
+  "texte": "حتى أنا",
+  "ids": [
+   "w-base-moi-aussi"
+  ],
+  "fichier": "qA39__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "حتى أنا",
+  "parlee": 1.25,
+  "alertes": []
+ },
+ {
+  "texte": "هيا",
+  "ids": [
+   "w-base-elle"
+  ],
+  "fichier": "qA41__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "هِيَّا",
+  "parlee": 0.58,
+  "alertes": []
+ },
+ {
+  "texte": "المدرسة",
+  "ids": [
+   "c-lieux-ecole"
+  ],
+  "fichier": "qJ5__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "lmedrasa",
+  "parlee": 0.9,
+  "alertes": [
+   "mots manquants: المدرسه",
+   "lettres latines"
+  ]
+ },
+ {
+  "texte": "حتى أنا",
+  "ids": [
+   "w-base-moi-aussi"
+  ],
+  "fichier": "qA39__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "حتى أنا",
+  "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "texte": "هيا",
+  "ids": [
+   "w-base-elle"
+  ],
+  "fichier": "qA41__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "هِيَّا",
+  "parlee": 0.56,
+  "alertes": []
+ },
+ {
+  "texte": "نمشي للطواليط",
+  "ids": [
+   "dit-bd66c905"
+  ],
+  "fichier": "r1__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمشي للطواليط",
+  "parlee": 1.75,
+  "alertes": []
+ },
+ {
+  "texte": "هيا",
+  "ids": [
+   "w-base-elle"
+  ],
+  "fichier": "qA41__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "هِيَّا",
+  "parlee": 0.48,
+  "alertes": []
+ },
+ {
+  "texte": "نغسل سناني ونمشي للطواليط",
+  "ids": [
+   "dit-e4f99790"
+  ],
+  "fichier": "r2__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل سناني ونمشي للطواليط.",
+  "parlee": 3.09,
+  "alertes": []
+ },
+ {
+  "texte": "نمشي للطواليط",
+  "ids": [
+   "dit-bd66c905"
+  ],
+  "fichier": "r1__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمشي للطواليط",
+  "parlee": 2.22,
+  "alertes": []
+ },
+ {
+  "texte": "جلس فالطواليط",
+  "ids": [
+   "dit-84957410"
+  ],
+  "fichier": "r3__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "جلس فالطواليط",
+  "parlee": 1.83,
+  "alertes": []
+ },
+ {
+  "texte": "نمشي للطواليط",
+  "ids": [
+   "dit-bd66c905"
+  ],
+  "fichier": "r1__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمشي للطواليط",
+  "parlee": 1.6,
+  "alertes": []
+ },
+ {
+  "texte": "نغسل سناني ونمشي للطواليط",
+  "ids": [
+   "dit-e4f99790"
+  ],
+  "fichier": "r2__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل سناني ونمشي للطواليط.",
+  "parlee": 2.81,
+  "alertes": []
+ },
+ {
+  "texte": "جلس فالطواليط",
+  "ids": [
+   "dit-84957410"
+  ],
+  "fichier": "r3__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "جلس فالطواليط",
+  "parlee": 1.37,
+  "alertes": []
+ },
+ {
+  "texte": "نمشي للطواليط",
+  "ids": [
+   "dit-bd66c905"
+  ],
+  "fichier": "r1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمشي للطواليط",
+  "parlee": 1.17,
+  "alertes": []
+ },
+ {
+  "texte": "جلس فالطواليط",
+  "ids": [
+   "dit-84957410"
+  ],
+  "fichier": "r3__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جلس فالطواليط",
+  "parlee": 1.17,
+  "alertes": []
+ },
+ {
+  "texte": "نغسل سناني ونمشي للطواليط",
+  "ids": [
+   "dit-e4f99790"
+  ],
+  "fichier": "r2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل سناني ونمشي للطواليط",
+  "parlee": 2.42,
+  "alertes": []
+ },
+ {
+  "texte": "جدي وجدّة",
+  "ids": [
+   "w-personnes-grands-parents"
+  ],
+  "fichier": "r4__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "جدي وجدّة",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "texte": "جلس فالطواليط",
+  "ids": [
+   "dit-84957410"
+  ],
+  "fichier": "r3__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "جلس فالطواليط",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "texte": "نغسل سناني ونمشي للطواليط",
+  "ids": [
+   "dit-e4f99790"
+  ],
+  "fichier": "r2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل سناني ونمشي للطواليط",
+  "parlee": 2.45,
+  "alertes": []
+ },
+ {
+  "texte": "جدي وجدّة",
+  "ids": [
+   "w-personnes-grands-parents"
+  ],
+  "fichier": "r4__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "جدي وجدّة",
+  "parlee": 1.79,
+  "alertes": []
+ },
+ {
+  "texte": "نتقاسمو مع الأستاذة،",
+  "ids": [
+   "dit-d86d99b4"
+  ],
+  "fichier": "r5__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نتقاسمو مع الأستاذة",
+  "parlee": 2.48,
+  "alertes": []
+ },
+ {
+  "texte": "جدي وجدّة",
+  "ids": [
+   "w-personnes-grands-parents"
+  ],
+  "fichier": "r4__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جدي وجدّة",
+  "parlee": 1.2,
+  "alertes": []
+ },
+ {
+  "texte": "جدي وجدّة",
+  "ids": [
+   "w-personnes-grands-parents"
+  ],
+  "fichier": "r4__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "جدي وجدّة",
+  "parlee": 1.45,
+  "alertes": []
+ },
+ {
+  "texte": "نتقاسمو مع الأستاذة،",
+  "ids": [
+   "dit-d86d99b4"
+  ],
+  "fichier": "r5__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نتقاسمو مع الأستاذة",
+  "parlee": 2.36,
+  "alertes": []
+ },
+ {
+  "texte": "نتقاسمو مع الأستاذة،",
+  "ids": [
+   "dit-d86d99b4"
+  ],
+  "fichier": "r5__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نتقاسمو مع الأستاذة",
+  "parlee": 2.25,
+  "alertes": []
+ },
+ {
+  "texte": "نتقاسمو مع الأستاذة،",
+  "ids": [
+   "dit-d86d99b4"
+  ],
+  "fichier": "r5__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نتقاسمو مع الأستاذة",
+  "parlee": 2.66,
+  "alertes": []
+ }
+]
