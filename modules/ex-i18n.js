@@ -12,6 +12,7 @@ import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { displayWord } from './word-lang.js';
 import { hasLatinWords, arabicFallback, arabicPart } from './arabe-repli.js';
+import { partieDarija } from './consignes-darija.js';
 import { phraseDarija } from './phrases-darija.js';
 import { arabicText } from './ecran-arabe.js';
 const nounMsa = (word) => { const found = arabicText(word, 'ar'); return hasLatinWords(found) ? null : found; };
@@ -217,7 +218,7 @@ export function exTx(fr, langue, vars) {
         if (lang !== 'dr' || !OBJECT_TEMPLATES.has(re.source)) return part;
         const word = displayWord(part, 'dr', getDarijaScript());
         // Lot AD : « quelque chose de la nature », « ce qui sert à manger »… → arabe classique, jamais en français.
-        return arabeScript(lang) && hasLatinWords(word) ? (arabicPart(part, nounAr) || word) : word;
+        return arabeScript(lang) && hasLatinWords(word) ? (partieDarija(part, nounAr) || arabicPart(part, nounAr) || word) : word;
       });
       const out = make(...parts);
       const translated = pickLang(out, lang);
