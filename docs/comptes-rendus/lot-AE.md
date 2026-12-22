@@ -31,7 +31,7 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 
 - Relecture par un locuteur natif : les nouveaux textes arabes sont écrits sans relecture humaine. Liste à relire dans le dossier partagé du projet.
 - Paires minimales (pain / bain) : exercice de sons français, voir le jeu.
-- Nouvelles voix Achird : 10 sons livrés ; le grand lot (dont « agneau ») se fabrique sur le PC d'Aziz. Aucune voix qui marche n'est remplacée par une voix absente.
+- Nouvelles voix Achird : 10 sons livrés d'abord, puis le grand lot (voir AE-15). Aucune voix qui marche n'est remplacée par une voix absente.
 - iPhone (App Store) : un nouveau build TestFlight est nécessaire, sur le oui d'Aziz.
 
 ## Tests lancés et résultat
@@ -75,6 +75,6 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 ### AE-15 — Voix darija Achird
 - Fabriquées par Aziz avec Google (1 073 textes, 4 essais chacun). Un son n'est pris que si sa transcription automatique dit exactement le texte, et si sa durée est normale.
 - 1 039 fichiers mis dans l'application (665 mots n'avaient aucune voix darija, 340 textes changent de voix) ; volume aligné à -21 LUFS.
-- 61 textes sans son valable : l'ancienne voix reste (20), ou celle du téléphone (41). Les 10 sons choisis à part ne changent pas.
+- 61 textes sans son valable : l'ancienne voix reste (19), ou celle du téléphone (42). Les 10 sons choisis à part ne changent pas.
 - Téléphones déjà installés : `sw.js` redemande une fois les voix darija à la version 11.00 ; l'ancienne sert en attendant.
 - Non vérifié : la qualité à l'oreille.

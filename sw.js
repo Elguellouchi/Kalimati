@@ -149,7 +149,7 @@ async function voiceFiles() {
   }
 }
 
-const VOIX_DARIJA_REFAITES = /v11\.00$/;
+const VOIX_DARIJA_REFAITES = /v11-00$/;
 async function warmOptionalAssets(cache) {
   const missing = [];
   const reuse = async (file) => {

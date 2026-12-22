@@ -144,3 +144,9 @@ assert.deepEqual(asPicture({ emoji: '🧼', mot: 'savon', fr: 'صابون' }), {
 assert.deepEqual(asPicture({ emoji: '🧼', fr: 'savon' }), { emoji: '🧼', word: 'savon' });
 assert.match(read('modules/ex-online.js'), /mot: c\.fr, fr: AR\.arabicOneWord/);
 ok('L AE-10 — image du mot gardée en arabe');
+
+// L AE-11 : les voix darija refaites sont redemandées une fois sur les téléphones déjà installés, à la version 11.00.
+const swText = read('sw.js');
+const refaites = new RegExp(swText.match(/VOIX_DARIJA_REFAITES = \/(.+)\/;/)[1]);
+assert.ok(refaites.test('kalimati-v11-00') && refaites.test('kalimati-essai-v11-00') && !refaites.test('kalimati-v11-01'));
+ok('L AE-11 — voix darija renouvelées sur les téléphones installés');
