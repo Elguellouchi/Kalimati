@@ -1,0 +1,1400 @@
+{
+ "note": "Septième passage : mots refusés par Aziz, pingouin et caissier, phrases des jeux en darija.",
+ "textes": [
+  {
+   "cle": "ga1",
+   "texte": "ليڭات",
+   "dire": "ليگات",
+   "guide": "ligaat (li-GAAT), meaning \"gloves\". The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-gants"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "ga2",
+   "texte": "ليڭات",
+   "dire": "ليݣات",
+   "guide": "ligaat (li-GAAT), meaning \"gloves\". The letter ݣ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-gants"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gb1",
+   "texte": "ڭرعة",
+   "dire": "گرعة",
+   "guide": "gar3a, meaning \"pumpkin\", with a clear ع. The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-citrouille"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gb2",
+   "texte": "ڭرعة",
+   "dire": "ݣرعة",
+   "guide": "gar3a, meaning \"pumpkin\", with a clear ع. The letter ݣ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-citrouille"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gc1",
+   "texte": "بڭرة",
+   "dire": "بگرة",
+   "guide": "bagra, meaning \"cow\". The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-vache"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gc2",
+   "texte": "بڭرة",
+   "dire": "بݣرة",
+   "guide": "bagra, meaning \"cow\". The letter ݣ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-vache"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gd1",
+   "texte": "ڭازو",
+   "dire": "گازو",
+   "guide": "gazo, like the French word \"gazon\", meaning \"grass\". The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-herbe"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gd2",
+   "texte": "ڭازو",
+   "dire": "ݣازو",
+   "guide": "gazo, like the French word \"gazon\", meaning \"grass\". The letter ݣ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-herbe"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "ge1",
+   "texte": "ڭيتار",
+   "dire": "گيتار",
+   "guide": "gitar, meaning \"guitar\". The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-guitare"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "ge2",
+   "texte": "ڭيتار",
+   "dire": "ݣيتار",
+   "guide": "gitar, meaning \"guitar\". The letter ݣ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "jeu-guitare"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gf1",
+   "texte": "گزار",
+   "dire": "گزار",
+   "guide": "gezzar, with a double z, meaning \"butcher\". The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "w-metiers-boucher"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gf2",
+   "texte": "گزار",
+   "dire": "ݣزار",
+   "guide": "gezzar, with a double z, meaning \"butcher\". The letter ݣ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "w-metiers-boucher"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gg1",
+   "texte": "ڭول ليا تلاتة كلمات:",
+   "dire": "گول ليا تلاتة كلمات",
+   "guide": "gool liya tlata kelmat, meaning \"tell me three words\". The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "dit-17b7dbff"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "gg2",
+   "texte": "ڭول ليا تلاتة كلمات:",
+   "dire": "ݣول ليا تلاتة كلمات",
+   "guide": "gool liya tlata kelmat, meaning \"tell me three words\". The letter ݣ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "dit-17b7dbff"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "p1",
+   "texte": "بطريق",
+   "dire": "بِطْرِيقْ",
+   "guide": "biTreeq (Aziz writes \"bitri9\"), meaning \"penguin\", one single word, ending on a deep q",
+   "groupe": "motg",
+   "son": false,
+   "ids": [
+    "w-animaux-pingouin"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "c1",
+   "texte": "كيسيي",
+   "dire": "كيسيي",
+   "guide": "the French word \"caissier\" (kess-YAY), said the way Moroccans say it, one single word",
+   "groupe": "motf",
+   "son": false,
+   "ids": [
+    "w-metiers-caissier"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "c2",
+   "texte": "كيسيي",
+   "dire": "Caissier",
+   "guide": "the French word \"caissier\" (kess-YAY), said the way Moroccans say it, one single word",
+   "groupe": "motf",
+   "son": false,
+   "ids": [
+    "w-metiers-caissier"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "c3",
+   "texte": "كيسيي",
+   "dire": "كِيسْيِي",
+   "guide": "the French word \"caissier\" (kess-YAY), said the way Moroccans say it, one single word",
+   "groupe": "motf",
+   "son": false,
+   "ids": [
+    "w-metiers-caissier"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f01",
+   "texte": "وري لي شي فاكية",
+   "dire": "وري لي شي فاكية",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un fruit\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3bcb7995"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f02",
+   "texte": "وري لي شي خضرة",
+   "dire": "وري لي شي خضرة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un légume\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a8c6b0f2"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f03",
+   "texte": "وري لي شي حاجة كتتاكل",
+   "dire": "وري لي شي حاجة كتتاكل",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose à manger\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4d16e662"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f04",
+   "texte": "وري لي شي حيوان ديال الفيرما",
+   "dire": "وري لي شي حيوان ديال الفيرما",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un animal de la ferme\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3fdd9918"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f05",
+   "texte": "وري لي شي حيوان ديال الغابة",
+   "dire": "وري لي شي حيوان ديال الغابة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un animal sauvage\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-1c7811b7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f06",
+   "texte": "وري لي شي حاجة من الطبيعة",
+   "dire": "وري لي شي حاجة من الطبيعة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de la nature\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8f18ed0e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f07",
+   "texte": "وري لي شي حاجة كتتلبس",
+   "dire": "وري لي شي حاجة كتتلبس",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un vêtement\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3b8ccb8b"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f08",
+   "texte": "وري لي شي طرف من الجسم",
+   "dire": "وري لي شي طرف من الجسم",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"une partie du corps\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f40ed569"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f09",
+   "texte": "وري لي شي حاجة ديال الدار",
+   "dire": "وري لي شي حاجة ديال الدار",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un objet de la maison\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6fdd0b83"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f10",
+   "texte": "وري لي شي حاجة ديال الكوزينة",
+   "dire": "وري لي شي حاجة ديال الكوزينة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un objet de la cuisine\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-33805d93"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f11",
+   "texte": "وري لي شي حاجة ديال بيت الحمام",
+   "dire": "وري لي شي حاجة ديال بيت الحمام",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un objet de la salle de bain\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5406f3d9"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f12",
+   "texte": "وري لي شي حاجة ديال المدرسة",
+   "dire": "وري لي شي حاجة ديال المدرسة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un objet de l’école\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fc38ceec"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f13",
+   "texte": "وري لي شي حاجة كنركبو فيها",
+   "dire": "وري لي شي حاجة كنركبو فيها",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un véhicule\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-482816d5"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f14",
+   "texte": "وري لي شي لعبة",
+   "dire": "وري لي شي لعبة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un jouet\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-57edd8a0"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f15",
+   "texte": "وري لي شي لون ولا شي شكل",
+   "dire": "وري لي شي لون ولا شي شكل",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"une couleur ou une forme\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6fd50440"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f16",
+   "texte": "وري لي شي حرفة",
+   "dire": "وري لي شي حرفة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un métier\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f23435c7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f17",
+   "texte": "وري لي شي بلاصة",
+   "dire": "وري لي شي بلاصة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"un lieu\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9026f530"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f18",
+   "texte": "وري لي شي حاجة ديال الماكلة",
+   "dire": "وري لي شي حاجة ديال الماكلة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à manger\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ea4b6256"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f19",
+   "texte": "وري لي شي حاجة ديال الشراب",
+   "dire": "وري لي شي حاجة ديال الشراب",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à boire\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5d2ecd6a"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f20",
+   "texte": "وري لي شي حاجة باش كنقطعو",
+   "dire": "وري لي شي حاجة باش كنقطعو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à couper\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c29bc984"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f21",
+   "texte": "وري لي شي حاجة باش كنكتبو",
+   "dire": "وري لي شي حاجة باش كنكتبو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à écrire\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6f615ce3"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f22",
+   "texte": "وري لي شي حاجة باش كنغسلو",
+   "dire": "وري لي شي حاجة باش كنغسلو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à laver\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-42a99e00"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f23",
+   "texte": "وري لي شي حاجة باش كنغسلو السنان",
+   "dire": "وري لي شي حاجة باش كنغسلو السنان",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à brosser les dents\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8c1a9342"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f24",
+   "texte": "وري لي شي حاجة باش كنمشطو الشعر",
+   "dire": "وري لي شي حاجة باش كنمشطو الشعر",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à se coiffer\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ad9ef0a1"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f25",
+   "texte": "وري لي شي حاجة باش كنمسحو",
+   "dire": "وري لي شي حاجة باش كنمسحو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à essuyer\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-19164d21"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f26",
+   "texte": "وري لي شي حاجة ديال النعاس",
+   "dire": "وري لي شي حاجة ديال النعاس",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à dormir\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-128d1664"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f27",
+   "texte": "وري لي شي حاجة كنجلسو عليها",
+   "dire": "وري لي شي حاجة كنجلسو عليها",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à s’asseoir\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-0e27e8c8"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f28",
+   "texte": "وري لي شي حاجة باش كنحلو",
+   "dire": "وري لي شي حاجة باش كنحلو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à ouvrir\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-af93e721"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f29",
+   "texte": "وري لي شي حاجة كتمشي بالرويضات",
+   "dire": "وري لي شي حاجة كتمشي بالرويضات",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à rouler\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4d62fccd"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f30",
+   "texte": "وري لي شي حاجة كتطير فالسما",
+   "dire": "وري لي شي حاجة كتطير فالسما",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui vole dans le ciel\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b519ba76"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f31",
+   "texte": "وري لي شي حاجة كتمشي فوق الما",
+   "dire": "وري لي شي حاجة كتمشي فوق الما",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui va sur l’eau\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-865bae94"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f32",
+   "texte": "وري لي شي حاجة باش كنطيبو",
+   "dire": "وري لي شي حاجة باش كنطيبو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à cuire\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2d656115"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f33",
+   "texte": "وري لي شي حاجة باش كنصبغو",
+   "dire": "وري لي شي حاجة باش كنصبغو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à peindre\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-80b74eed"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f34",
+   "texte": "وري لي شي حاجة فين كنرتبو",
+   "dire": "وري لي شي حاجة فين كنرتبو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à ranger\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e355e1fe"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f35",
+   "texte": "وري لي شي حاجة باش كنلعبو",
+   "dire": "وري لي شي حاجة باش كنلعبو",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui sert à jouer\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e18bb6e1"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f36",
+   "texte": "وري لي شي حاجة كتعوم فالما",
+   "dire": "وري لي شي حاجة كتعوم فالما",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qui nage dans l’eau\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-36f74a2b"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f37",
+   "texte": "وري لي شي حاجة كنلقاوها فالكوزينة",
+   "dire": "وري لي شي حاجة كنلقاوها فالكوزينة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qu’on trouve dans la cuisine\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9f74a4ba"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f38",
+   "texte": "وري لي شي حاجة كنلقاوها فالفيرما",
+   "dire": "وري لي شي حاجة كنلقاوها فالفيرما",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qu’on trouve dans la ferme\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9ab5a292"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f39",
+   "texte": "وري لي شي حاجة كنلقاوها فالسافانا",
+   "dire": "وري لي شي حاجة كنلقاوها فالسافانا",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qu’on trouve dans la savane\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ed5c49ee"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f40",
+   "texte": "وري لي شي حاجة كنلقاوها برا",
+   "dire": "وري لي شي حاجة كنلقاوها برا",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qu’on trouve dehors\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9111dc3d"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f41",
+   "texte": "وري لي شي حاجة كنلقاوها فبيت النعاس",
+   "dire": "وري لي شي حاجة كنلقاوها فبيت النعاس",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qu’on trouve dans la chambre\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d6203808"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f42",
+   "texte": "وري لي شي حاجة كنلقاوها فالدار",
+   "dire": "وري لي شي حاجة كنلقاوها فالدار",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qu’on trouve dans la maison\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-7ce87ed7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f43",
+   "texte": "وري لي شي حاجة كنلقاوها فبيت الحمام",
+   "dire": "وري لي شي حاجة كنلقاوها فبيت الحمام",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qu’on trouve dans la salle de bain\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-03381ddd"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f44",
+   "texte": "وري لي شي حاجة كنلقاوها فالمدرسة",
+   "dire": "وري لي شي حاجة كنلقاوها فالمدرسة",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"ce qu’on trouve à l’école\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fb048a40"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f45",
+   "texte": "وري لي شي حاجة باللون الحمر",
+   "dire": "وري لي شي حاجة باللون الحمر",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur rouge\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-964a197d"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f46",
+   "texte": "وري لي شي حاجة باللون الصفر",
+   "dire": "وري لي شي حاجة باللون الصفر",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur jaune\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5eaac474"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f47",
+   "texte": "وري لي شي حاجة باللون الليموني",
+   "dire": "وري لي شي حاجة باللون الليموني",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur orange\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a977f1d1"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f48",
+   "texte": "وري لي شي حاجة باللون البنفسجي",
+   "dire": "وري لي شي حاجة باللون البنفسجي",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur violet\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4534f4d7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f49",
+   "texte": "وري لي شي حاجة باللون الخضر",
+   "dire": "وري لي شي حاجة باللون الخضر",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur vert\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-dae742c6"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f50",
+   "texte": "وري لي شي حاجة باللون القهوي",
+   "dire": "وري لي شي حاجة باللون القهوي",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur marron\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ba69a0b7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f51",
+   "texte": "وري لي شي حاجة باللون البيض",
+   "dire": "وري لي شي حاجة باللون البيض",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur blanc\". البيض here is the colour white, \"l-byed\", not eggs",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e0c99ed5"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f52",
+   "texte": "وري لي شي حاجة باللون الزرق",
+   "dire": "وري لي شي حاجة باللون الزرق",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur bleu\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b7f6654e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f53",
+   "texte": "وري لي شي حاجة باللون الڭري",
+   "dire": "وري لي شي حاجة باللون الگري",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur gris\". The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-39bd9d71"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f54",
+   "texte": "وري لي شي حاجة باللون الفانيدي",
+   "dire": "وري لي شي حاجة باللون الفانيدي",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur rose\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-7c5c90ee"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f55",
+   "texte": "وري لي شي حاجة باللون الكحل",
+   "dire": "وري لي شي حاجة باللون الكحل",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"quelque chose de couleur noir\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-856831ca"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f56",
+   "texte": "وسط الصندوق",
+   "dire": "وسط الصندوق",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"dans la boîte\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-014f9ae0"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f57",
+   "texte": "قدام الصندوق",
+   "dire": "قدام الصندوق",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"devant la boîte\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-0178230c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f58",
+   "texte": "مور الصندوق",
+   "dire": "مور الصندوق",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"derrière la boîte\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2b155c1c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f59",
+   "texte": "التصويرة الكبيرة ديال",
+   "dire": "التصويرة الكبيرة ديال",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"la grande image de…\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fa794adb"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f60",
+   "texte": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+   "dire": "التصويرة الكبيرة فالكادر الفانيدي ديال",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"la grande image de…, fond rose\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2bfbf187"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f61",
+   "texte": "التصويرة الكبيرة فالكادر الخضر ديال",
+   "dire": "التصويرة الكبيرة فالكادر الخضر ديال",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"la grande image de…, fond vert\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-66b20d18"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f62",
+   "texte": "التصويرة الصغيرة ديال",
+   "dire": "التصويرة الصغيرة ديال",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"la petite image de…\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8dd5f28b"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f63",
+   "texte": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+   "dire": "التصويرة الصغيرة فالكادر الفانيدي ديال",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"la petite image de…, fond rose\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-aaaab8d1"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "f64",
+   "texte": "التصويرة الصغيرة فالكادر الخضر ديال",
+   "dire": "التصويرة الصغيرة فالكادر الخضر ديال",
+   "guide": "one calm sentence for a child, no long pause between words; it means \"la petite image de…, fond vert\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fd35f881"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k45",
+   "texte": "باللون الحمر",
+   "dire": "باللون الحمر",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour rouge\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a7478e89"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k46",
+   "texte": "باللون الصفر",
+   "dire": "باللون الصفر",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour jaune\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f01875c3"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k47",
+   "texte": "باللون الليموني",
+   "dire": "باللون الليموني",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour orange\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-abd44eae"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k48",
+   "texte": "باللون البنفسجي",
+   "dire": "باللون البنفسجي",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour violet\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b937a56c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k49",
+   "texte": "باللون الخضر",
+   "dire": "باللون الخضر",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour vert\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-edc7314d"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k50",
+   "texte": "باللون القهوي",
+   "dire": "باللون القهوي",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour marron\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3b239d1c"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k51",
+   "texte": "باللون البيض",
+   "dire": "باللون البيض",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour blanc\". البيض here is the colour white, \"l-byed\", not eggs",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-60fcc637"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k52",
+   "texte": "باللون الزرق",
+   "dire": "باللون الزرق",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour bleu\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-92a634bd"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k53",
+   "texte": "باللون الڭري",
+   "dire": "باللون الگري",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour gris\". The letter گ is a hard \"g\" as in the English word \"go\". It is never \"ng\", never \"gh\", never \"k\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-375cd65a"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k54",
+   "texte": "باللون الفانيدي",
+   "dire": "باللون الفانيدي",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour rose\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f1c4ae28"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "k55",
+   "texte": "باللون الكحل",
+   "dire": "باللون الكحل",
+   "guide": "two words said together, \"b l-loun\" then the colour, calm; it means \"of the colour noir\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-232b657f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  }
+ ]
+}
