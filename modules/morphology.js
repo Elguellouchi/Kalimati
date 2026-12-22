@@ -539,10 +539,10 @@ export function renderMorphologyBar(stripItems, { lang = 'fr', scriptMode = 'bot
   const textMain = extraLang
     ? (sentenceExtra || sentenceFr)
     : (amzActive ? (sentenceAmazigh || sentenceFr) : (lang === 'dr' ? (getDarijaScript() === 'latin' ? `${sentenceDr}  ·  ${sentenceAr}` : (sentenceAr || sentenceDr)) : sentenceFr));
-  const extraEcho = extraLang && sentenceFr && sentenceFr !== sentenceExtra ? `🇫🇷 ${sentenceFr}` : '';
+  const extraEcho = extraLang && extraLang !== 'ar' && sentenceFr && sentenceFr !== sentenceExtra ? `🇫🇷 ${sentenceFr}` : '';
   const textSub = extraLang
     ? extraEcho
-    : (amzActive || lang === 'dr' ? `🇫🇷 ${sentenceFr}` : '');
+    : (amzActive || (lang === 'dr' && getDarijaScript() === 'latin') ? `🇫🇷 ${sentenceFr}` : '');
 
   // v10.7 : noms des temps en amazigh (à faire relire par des locuteurs natifs).
   const tenses = amzActive

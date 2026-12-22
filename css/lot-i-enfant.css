@@ -749,3 +749,11 @@ body.parent #parent-bar.open ~ main#view .screen.home { display: none; }
   :root[data-theme="doux"] .screen-day .now-pill { color: #1B1A17; }
   :root[data-theme="doux"] .pill-btn.on { background: var(--brand-soft); border-color: var(--brand); color: var(--text); }
 }
+
+/* Lot AE — lettres arabes entières : ي ع ج و descendent plus bas que les lettres latines.
+   Avec l'interligne serré du français, leur pied était coupé sur toutes les cartes. */
+html[dir="rtl"] :is(.card .label, .choice .label, .strip-cards button.card .label, .sentence-card .label, .label.target-word) {
+  line-height: 1.4;
+  padding-bottom: .1em;
+}
+html[dir="rtl"] body .util-rail :is(.util-label, .kid-shortcut .util-label) { line-height: 1.6; }

@@ -22,14 +22,16 @@ const missing = new Set();
 
 // Phrases que l'enfant entend le plus, avec des mots darija déjà choisis par Aziz (بغيت، عافاك، عاوني، برافو).
 const DARIJA = [
-  ['Bravo !', 'برافو!'], ['Bravo', 'برافو'], ["Aide-moi, s'il te plaît", 'عاوني عافاك'], ["C'est quoi ?", 'شنو هادا؟'],
+  ['Bravo !', 'برافو!'], ['Bravo', 'برافو'], ['Ma journée', 'نهاري'], ['Parler', 'نهضر'], ["Aide-moi, s'il te plaît", 'عاوني عافاك'], ["C'est quoi ?", 'شنو هادا؟'],
 ];
 const darija = new Map(DARIJA.map(([fr, ar]) => [fr.toLowerCase(), ar]));
 const clean = (text) => String(text).replace(/[’‘]/g, "'").replace(/[\u00a0\u202f\s]+/g, ' ').trim();
 const lower = (text) => clean(text).toLowerCase().replace(/ ([!?:;»])/g, '$1').replace(/« /g, '«');
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export const hasFrench = (text) => FRENCH_WORD.test(String(text || ''));
+// Sigles, noms de produits et codes : ils s'écrivent en lettres latines dans toutes les langues.
+const PROPER = /\b(?:ARASAAC|PECS|ABA|ABLLS-R|ATEC|PEI|QR|PDF|CSV|Wi-?Fi|iPhone|iPad|iOS|Android|Safari|Chrome|Google|WhatsApp|Supabase|OpenAI|Shimmer|KALI-[\w…-]+|CC BY[A-Z0-9 .-]*|PMID|DOI)(?![\w])|\.(?:obf|obz|json|csv)\b/g;
+export const hasFrench = (text) => FRENCH_WORD.test(String(text || '').replace(PROPER, ' '));
 export const arabicTextsReady = () => loaded;
 export const arabicMissing = () => [...missing];
 
@@ -155,6 +157,8 @@ function article(core, lang) {
 function localize(text, lang, depth = 0) {
   const source = clean(text);
   if (!source || !hasFrench(source) || depth > 5) return source;
+  const size = /^(~?[\d.,\s]+) ?(Mo|Ko|Go)$/.exec(source);
+  if (size) return `${size[1].trim()} ${{ Mo: 'ميغا', Ko: 'كيلو', Go: 'جيغا' }[size[2]]}`;
   if (lang === 'dr') {
     const said = darija.get(source.toLowerCase());
     if (said) return said;
@@ -195,6 +199,8 @@ function localize(text, lang, depth = 0) {
   const split = bySplit(core, lang, depth);
   if (split !== null) return dress(split);
   if (ARABIC.test(source)) return mixed(source, lang);
+  const count = /^(.*[\p{L}»)]) (\(?\d[\d.,/ %]*\)?)$/u.exec(source); // « Atteints 0 »
+  if (count) { const head = localize(count[1], lang, depth + 1); if (!hasFrench(head)) return `${head} ${count[2]}`; }
   const wide = withPattern(source, lang, depth, false);
   return wide === null ? source : wide;
 }

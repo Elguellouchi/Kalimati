@@ -26,6 +26,6 @@ export function creditsBox() {
     h('div', { class: 'stack' },
       h('p', { class: 'note' }, 'Chaque voix de Kalimati est citée ici avec son origine et sa licence. Cette page ne fait aucune connexion : tout est dans le téléphone.'),
       h('ul', { class: 'credits' }, VOICES.map(([voice, origin, licence]) => h('li', {},
-        h('strong', {}, voice), ` : ${origin} Licence : ${licence}.`))),
+        h('strong', {}, voice), ' : ', origin, ' ', 'Licence :', ' ', licence, '.'))),
       h('p', { class: 'note' }, 'Les photos et les voix enregistrées restent dans ce téléphone. Elles ne partent jamais vers un service en ligne.')));
 }

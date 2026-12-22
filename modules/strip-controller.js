@@ -12,7 +12,7 @@ import { sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, unlockAudio
 import { clearConfirmNeeded, echoPracticeEnabled, suggestionsFor } from './aac-plus.js';
 import { isFallbackMode } from './db-fallback.js';
 import { logOrtho } from './ex-ortho.js';
-import { isAmazighLang, isExtraLang, langInfo, ui, zhClassifierAt } from './languages.js';
+import { getDarijaScript, isAmazighLang, isExtraLang, langInfo, ui, zhClassifierAt } from './languages.js';
 import { formatNumber } from './intl-format.js';
 import { getTense, inflectStrip, setTense } from './morphology.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
@@ -20,6 +20,10 @@ import { showsCoach, showsHints } from './talk-modes.js';
 import { twinOf, twinSwap } from './twin-language.js';
 import { recordUtterance } from './utterance-log.js';
 import { h } from './util.js';
+
+// Lot AE : une seule écriture à la fois. Darija en lettres arabes : la phrase arabe seule.
+const darijaSentence = ({ sentenceDr, sentenceAr }) => (getDarijaScript() === 'latin'
+  ? [sentenceDr, sentenceAr].filter(Boolean).join('  ·  ') : (sentenceAr || sentenceDr));
 
 export function createStripController(app) {
   const $ = (...args) => app.$(...args);
@@ -198,6 +202,7 @@ export function createStripController(app) {
   const COACH_TENSES = {
     fr: [['past', '⏪ Hier'], ['present', '⏺ Maintenant'], ['future', '⏩ Après']],
     dr: [['past', '⏪ Lbarah'], ['present', '⏺ Daba'], ['future', '⏩ Men b3d']],
+    'dr-ar': [['past', '⏪ البارح'], ['present', '⏺ دابا'], ['future', '⏩ من بعد']],
     shi: [['past', '⏪ Iḍelli'], ['present', '⏺ Dɣi'], ['future', '⏩ Deffir']],
     rif: [['past', '⏪ Iḍennaḍ'], ['present', '⏺ Luxa'], ['future', '⏩ Deffir']],
     tzm: [['past', '⏪ Iḍelli'], ['present', '⏺ Dɣi'], ['future', '⏩ Deffir']],
@@ -226,10 +231,10 @@ export function createStripController(app) {
       ? (inflected.sentenceExtra || inflected.sentenceFr)
       : (amzActive
         ? (inflected.sentenceAmazigh || inflected.sentenceFr)
-        : (lang === 'dr' ? [inflected.sentenceDr, inflected.sentenceAr].filter(Boolean).join('  ·  ') : inflected.sentenceFr));
+        : (lang === 'dr' ? darijaSentence(inflected) : inflected.sentenceFr));
     const sub = inflected.extraLang
-      ? (inflected.sentenceFr && inflected.sentenceFr !== inflected.sentenceExtra ? `FR · ${inflected.sentenceFr}` : '')
-      : (amzActive || lang === 'dr' ? `FR · ${inflected.sentenceFr}` : '');
+      ? (inflected.extraLang !== 'ar' && inflected.sentenceFr && inflected.sentenceFr !== inflected.sentenceExtra ? `FR · ${inflected.sentenceFr}` : '')
+      : (amzActive || (lang === 'dr' && getDarijaScript() === 'latin') ? `FR · ${inflected.sentenceFr}` : '');
     const speakCoach = async () => {
       unlockAudio();
       const natural = sayNaturalSentence(sentences);
@@ -237,7 +242,8 @@ export function createStripController(app) {
       const said = await natural;
       if (!said) await sayCards(state.strip, { onStep: (i) => { state.playing = i; renderStrip(); } });
     };
-    const tenses = COACH_TENSES[lang] || COACH_TENSES.fr;
+    const arabicDarija = getDarijaScript() !== 'latin' && (lang === 'dr' || state.lang === 'dr');
+    const tenses = COACH_TENSES[arabicDarija ? 'dr-ar' : lang] || COACH_TENSES.fr;
     // Lot K (K1) : sur téléphone, la bande de routine ne prend plus de hauteur.
     // Il reste une seule pastille « ⏰ Maintenant : … », sur la ligne des onglets.
     if (compact) {

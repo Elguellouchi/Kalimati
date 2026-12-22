@@ -31,7 +31,7 @@ assert.equal(t.toArabic('Lina', 'dr'), 'Lina', 'un prénom reste tel quel');
 ok('L AE-01 — textes français → arabe : phrases, émojis gardés, nombres, prénoms et lettres à lire respectés');
 
 // L AE-02 : tables saines (aucun français dans la réponse, mêmes morceaux variables, aucune clé en double).
-const ALLOWED = /\b(?:PDF|QR|PECS|WhatsApp|GitHub|Wi-Fi|WiFi|iPhone|iPad|Android|Chrome|Safari|ARASAAC|iOS|[A-Z]\.\d+)\b/g;
+const ALLOWED = /\b(?:PDF|QR|PECS|WhatsApp|GitHub|Wi-Fi|WiFi|iPhone|iPad|Android|Chrome|Safari|ARASAAC|iOS|ATEC|OpenAI|PMID \d+|DOI [\w./-]+|KALI(?:-[\w-]+)?|CC BY(?:-[A-Z]+)* ?[\d.]*|Sergio Palao|Meta MMS|MIT|Piper|rhasspy|[A-Z]\.\d+)\b/g;
 const seen = new Set();
 let total = 0;
 const parts = fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => /^textes-ar-\d+\.js$/.test(f));
