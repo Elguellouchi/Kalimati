@@ -72,6 +72,7 @@ test('N2-c : deux contacteurs, Espace avance puis Entrée choisit', async ({ pag
   await openTalk(page);
 
   await expect(page.locator('.scan-focus')).toHaveCount(1, { timeout: 5000 });
+  await page.waitForTimeout(250); // l'anneau se replace une fois (80 ms) après l'ouverture de l'écran
   const first = await focusedCardId(page);
   expect(first).toBeTruthy();
 
