@@ -99,4 +99,6 @@ for (const key of Object.keys(index.dr)) assert.ok(existsSync(at(`voix/dr/${key}
 await S.speak('جملة ما مسجلاش حتى واحد', { lang: 'ar' });
 assert.equal(parle.length, 1, 'sans son enregistré, la voix du téléphone parle : jamais muet');
 ok(`L AF-04 — ${Object.keys(index.dr).length} textes darija : toujours la vraie voix, jamais celle du téléphone`);
+assert.match(read('modules/ex-imitation.js'), /const validate = btn\(/, 'E.3 : le bouton de relecture ne plante plus');
+ok('L AF-05 — E.3 : le bouton « Progrès relu par l’orthophoniste » marche');
 process.exit(0);

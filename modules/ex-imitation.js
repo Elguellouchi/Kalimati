@@ -210,20 +210,21 @@ function phonemeTab(phoneme) {
       h('strong', {}, word), btn('🔊', () => speak(word, { rate: 0.7 }), 'ghost'), rec,
       grade('plus', 'Net'), grade('prompt', 'Approximatif'), grade('minus', 'Substitué / omis'), recs);
   };
+  const validate = btn('✅ Progrès relu par l’orthophoniste', async (e) => {
+    if (!validate._confirmed) {
+      validate._confirmed = true;
+      validate.textContent = 'Confirmer la validation orthophoniste ?';
+      setTimeout(() => { if (validate._confirmed) { validate._confirmed = false; validate.textContent = '✅ Progrès relu par l’orthophoniste'; } }, 4000);
+      return;
+    }
+    validate._confirmed = false;
+    await recordTrial('E.3', 'plus', { item: 'validation', meta: { validated: true, phoneme: phoneme.id } });
+    e.target.textContent = 'Validation enregistrée ✅';
+  }, 'ghost');
   list.append(
     h('div', { class: 'phon-cue' }, renderVisual({ emoji: phoneme.emoji, vkey: `phoneme:${phoneme.id}`, label: `bouche son ${phoneme.id}` }), h('p', {}, phoneme.cue)),
     ...(inArabic() ? PHONEME_WORDS_AR[phoneme.id] || phoneme.words : phoneme.words).map(wordRow),
-    btn('✅ Progrès relu par l’orthophoniste', async (e) => {
-      if (!validate._confirmed) {
-        validate._confirmed = true;
-        validate.textContent = 'Confirmer la validation orthophoniste ?';
-        setTimeout(() => { if (validate._confirmed) { validate._confirmed = false; validate.textContent = '✅ Valider avec l’orthophoniste'; } }, 4000);
-        return;
-      }
-      validate._confirmed = false;
-      await recordTrial('E.3', 'plus', { item: 'validation', meta: { validated: true, phoneme: phoneme.id } });
-      e.target.textContent = 'Validation enregistrée ✅';
-    }, 'ghost'));
+    validate);
   return list;
 }
 
