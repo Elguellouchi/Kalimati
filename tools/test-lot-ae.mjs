@@ -150,3 +150,7 @@ const swText = read('sw.js');
 const refaites = new RegExp(swText.match(/VOIX_DARIJA_REFAITES = \/(.+)\/;/)[1]);
 assert.ok(refaites.test('kalimati-v11-00') && refaites.test('kalimati-essai-v11-00') && !refaites.test('kalimati-v11-01'));
 ok('L AE-11 — voix darija renouvelées sur les téléphones installés');
+
+// L AE-12 : aucun mot arabe ne contient de lettre russe ou latine (« plafond » s'écrivait « بلاфон »).
+for (const file of ['modules/game-words-dr.js', 'modules/lexique-words-1.js', 'modules/lexique-words-2.js', 'modules/lexique-words-3.js', 'modules/lexique-words-4.js', 'modules/lexique-words-5.js', 'modules/lexique-words-6.js', 'voix/index.json']) assert.doesNotMatch(read(file), /[\u0400-\u04FF]/, file);
+ok('L AE-12 — pas de lettre étrangère dans les mots darija');

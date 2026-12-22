@@ -78,3 +78,4 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 - 61 textes sans son valable : l'ancienne voix reste (19), ou celle du téléphone (42). Les 10 sons choisis à part ne changent pas.
 - Téléphones déjà installés : `sw.js` redemande une fois les voix darija à la version 11.00 ; l'ancienne sert en attendant.
 - Non vérifié : la qualité à l'oreille.
+- « Plafond » : « بلافون » (deux lettres russes s'étaient glissées dans le mot). Contrôle L AE-12.

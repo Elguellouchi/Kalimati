@@ -781,7 +781,7 @@ w-maison-escalier;noyau;1;maison;noun;🏡;Escalier;Draj;درج;;;;;;12:1;8:2;6:
 w-maison-toit;noyau;2;maison;noun;🏡;Toit;Sath;سطح;;;;;;12:2;8:3;6:4;5:4;;;;;
 w-maison-mur;frange;3;maison;noun;🏡;Mur;7it;حيط;;;;;;13:1;9:1;7:1;5:5;;;;;
 w-maison-sol;frange;4;maison;noun;🏡;Sol;Ard;أرض;;;;;;13:2;9:2;7:2;6:1;;;;;
-w-maison-plafond;noyau;1;maison;noun;🏡;Plafond;Plafond;بلاфон;;;;;;14:1;9:3;7:3;6:2;;;;;
+w-maison-plafond;noyau;1;maison;noun;🏡;Plafond;Plafond;بلافون;;;;;;14:1;9:3;7:3;6:2;;;;;
 w-maison-matelas;noyau;2;maison;noun;🏡;Matelas;Matelas;مطرح;;;;;;14:2;10:1;7:4;6:3;;;;;
 w-maison-oreiller;frange;3;maison;noun;🏡;Oreiller;Mkhadda;مخدة;;;;;;15:1;10:2;8:1;6:4;;;;;
 w-maison-couverture;frange;4;maison;noun;🏡;Couverture;Ghatta;غطا;;;;;;15:2;10:3;8:2;6:5;;;;;
