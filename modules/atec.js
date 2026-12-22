@@ -11,7 +11,7 @@
 import * as db from '../db.js';
 import { h, btn, dayKey, svgNode } from './util.js';
 import { iconLabel } from './ui-icons.js';
-import { firstName } from './aba.js';
+import { ofName } from './aba.js';
 
 const ATEC_KEY = 'atec_history';
 
@@ -197,7 +197,7 @@ function atecTrendSvg(history) {
 function atecHistorySection(history, { onExport, onDelete }) {
   return h('section', { class: 'card-box stack' },
     h('div', { class: 'row between' },
-      h('h3', {}, `📈 Évolution ATEC de ${firstName()} (${history.length} bilan${history.length > 1 ? 's' : ''})`),
+      h('h3', {}, `📈 Évolution ATEC ${ofName()} (${history.length} bilan${history.length > 1 ? 's' : ''})`),
       h('div', { class: 'row' },
         history.length ? btn(iconLabel('download', 'Exporter CSV'), onExport, 'ghost') : null,
         history.length ? btn(iconLabel('printer', 'Imprimer'), () => window.print(), 'ghost') : null)),

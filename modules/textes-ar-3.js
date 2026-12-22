@@ -316,6 +316,7 @@ export const TEXTES = [
   ["Par exemple : inviter {0} ou un camarade à jouer.","مثلا: دعوة {0} أو أحد الأصدقاء إلى اللعب."],
   ["🌟 Initiation spontanée observée","🌟 لاحظت مبادرة تلقائية"],
   ["Tour de {0}","دور {0}"],
+  ["Tour d'{0}","دور {0}"],
   ["Gagné !","ربحت!"],
   ["🔄 Tour suivant","🔄 الدور التالي"],
   ["Tour de rôle tenu ✅","احترم الدور ✅"],

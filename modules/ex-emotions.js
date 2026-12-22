@@ -10,7 +10,7 @@
 import { h, btn, pick, sample } from './util.js';
 import { speak } from '../speech.js';
 import { captureVideoFrame, playClap } from '../media.js';
-import { firstName, sisterName, people } from './aba.js';
+import { firstName, sisterName, people, midName, ofName, midSister } from './aba.js';
 import { choiceBoard, bigCard, praise, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
 import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor } from './visuals.js';
@@ -188,8 +188,8 @@ function groups() {
     { vkey: 'person:mamie', label: 'Mamie' }, { vkey: 'person:papi', label: 'Papi' }];
   const routines = uniqueByKey(Object.values(SEQUENCES).flat().map(([emoji, label]) => ({ emoji, label })));
   return [
-    { title: '😊 Les émotions', hint: `Mettez les vraies photos d’${firstName()}, de ${sisterName()}, de Papa ou de Maman.`, items: EMOTIONS.map((e) => ({ vkey: e.vkey, label: e.fr })) },
-    { title: '🌟 Le compagnon de l’app', hint: `L’image qui accompagne ${firstName()} sur l’accueil et dans les jeux. Choisissez une image de votre téléphone (par exemple son personnage préféré). Sans image, c’est la photo d’${firstName()}.`, items: [{ vkey: 'compagnon', emoji: '🌟', label: 'Le compagnon' }] },
+    { title: '😊 Les émotions', hint: `Mettez les vraies photos ${ofName()}, de ${midSister(false)}, de Papa ou de Maman.`, items: EMOTIONS.map((e) => ({ vkey: e.vkey, label: e.fr })) },
+    { title: '🌟 Le compagnon de l’app', hint: `L’image qui accompagne ${midName()} sur l’accueil et dans les jeux. Choisissez une image de votre téléphone (par exemple son personnage préféré). Sans image, c’est la photo ${ofName()}.`, items: [{ vkey: 'compagnon', emoji: '🌟', label: 'Le compagnon' }] },
     { title: '👨‍👩‍👧‍👧 La famille et les proches', items: family },
     { title: '🍽️ Le repas', items: [{ vkey: 'meal:plat', emoji: '🍛', label: 'Mon plat' }, { vkey: 'obj:prise-tripode', emoji: '✏️', label: 'Prise du crayon' }] },
     { title: '🧼 Les étapes des routines', items: routines, arasaac: true },

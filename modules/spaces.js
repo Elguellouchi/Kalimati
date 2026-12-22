@@ -10,7 +10,7 @@
 import * as db from '../db.js';
 import { h, btn, skeleton } from './util.js';
 import { speak, stopSpeaking } from '../speech.js';
-import { clinicBar, firstName, sisterName, onTrial } from './aba.js';
+import { clinicBar, firstName, midName, ofName, sisterName, onTrial } from './aba.js';
 import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from './friends.js';
 import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
 import { evaluate } from './progress.js';
@@ -197,7 +197,7 @@ export const routines = (lang = 'fr') => {
     { title: L('🏠 Maison & Habillage', '🏠 Dar w lbas'), items: [['U.1', '👕', L('Je m’habille', 'Kanlbess')], ['U.2', '🧥', L('Je ferme mon vêtement', 'Kansedd lbasi')], ['U.3', '👟', L('Mes chaussures', 'Sbbati')], ['U.4', '🌦️', L('Habits selon la météo', 'Lbas 3la 7sab t-t9s')]] },
     { title: L('🫧 Hygiène & Soins du corps (10 routines)', '🫧 Nadafa w soins (10 routines)'), items: [['W.4', '🫧', L('Toutes mes routines hygiène (Douche, Ongles, Shampoing…)', 'Routines d nadafa (douche, dfar, shampoing…)')], ['W.1', '🧼', L('Je me lave les mains (7 étapes)', 'Kanġsel yeddiya (7 khatwat)')], ['W.2', '😊', L('Je me lave le visage (6 étapes)', 'Kanġsel wejhi (6 khatwat)')], ['W.3', '🪥', L('Je me brosse les dents (8 étapes)', 'Kann99i snani (8 khatwat)')]] },
     { title: L('🚽 Toilettes', '🚽 Bit l ma'), items: [['X.3', '⏰', L('Rappel et journal', 'T-tnimma w l journal')], ['X.2', '🧻', L('Après les toilettes', 'Men be3d bit l ma')], ['X.1', '🌟', L('Mes demandes', 'Talabat dyali')]] },
-    { title: L('✂️ Ateliers', '✂️ Ateliers'), items: [['Z.2', '✂️', L(`Atelier découpage d'${firstName()}`, `Atelier d 9ta3 d ${firstName('dr')}`)], ['Z.3', '📿', L('J’enfile des perles', 'Kandkhel l7beb')]] },
+    { title: L('✂️ Ateliers', '✂️ Ateliers'), items: [['Z.2', '✂️', L(`Atelier découpage ${ofName()}`, `Atelier d 9ta3 d ${firstName('dr')}`)], ['Z.3', '📿', L('J’enfile des perles', 'Kandkhel l7beb')]] },
   ];
 };
 
@@ -430,7 +430,7 @@ export function createNavigator(app) {
     return h('div', { class: 'screen kid-screen screen-jeux' },
       h('div', { class: 'kid-page-head' },
         h('h2', { class: 'kid-title' }, kidText('gamesTitle', L)),
-        h('p', { class: 'kid-sub' }, kidText('gamesSub', L, { name: firstName(L) }))),
+        h('p', { class: 'kid-sub' }, kidText('gamesSub', L, { name: midName(L) }))),
       h('button', { type: 'button', class: 'section-tile big ortho voice-path', onclick: () => go(orthoHome) },
         h('span', { class: 'ico', 'aria-hidden': 'true' }, '🗣️'),
         h('span', { class: 'grow' }, h('b', {}, kidText('parcours', L)), h('span', {}, kidText('parcoursSub', L))),

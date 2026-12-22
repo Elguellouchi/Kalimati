@@ -48,7 +48,7 @@ function addPattern(fr, ar) {
 
 export function addArabicTexts(pairs) {
   for (const [fr, ar] of pairs) {
-    if (/\{\d\}/.test(fr)) { addPattern(fr, ar); continue; }
+    if (/\{\d\}/.test(fr)) { addPattern(fr, ar); if (/\bd'\{/.test(fr)) addPattern(fr.replace(/\bd'(?=\{)/g, 'de '), ar); continue; } // « d'{0} » vaut aussi « de {0} »
     if (!exact.has(fr)) exact.set(fr, ar);
     const key = lower(fr);
     if (!loose.has(key)) loose.set(key, ar);

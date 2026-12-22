@@ -10,7 +10,7 @@ import * as db from '../db.js';
 import { h, btn, sleep, formatTime, shuffle } from './util.js';
 import { speak, hasArabicVoice } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
-import { recordTrial, ratingPanel, firstName, sisterName } from './aba.js';
+import { recordTrial, ratingPanel, firstName, ofName, sisterName, midName, midSister } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { sequenceBoard, bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
@@ -25,7 +25,7 @@ import { formatDarijaText, isDarijaArabicScript } from './languages.js';
 import { hygieneRoutineView } from './ex-hygiene.js';
 
 // ---------- V : « À table en famille » ----------
-export const mealTitle = () => `À table en famille (avec Papa, Maman et ${sisterName()})`;
+export const mealTitle = () => `À table en famille (avec Papa, Maman et ${midSister()})`;
 const BITES_PER_TOKEN = 5;
 
 const familyTable = () => h('div', { class: 'family-table' },
@@ -145,7 +145,7 @@ function brushing(ctx) {
   ctx.onCleanup(() => { token += 1; });
   const timerGame = () => h('div', { class: 'stack' },
     h('div', { class: 'brush-row' }, videoModel('brossage', '🪥', { canEdit: ctx.parent }), mouth), clock,
-    h('p', { class: 'note' }, `En mode parent, filmez ${firstName()} ou ${sisterName()} qui se brosse les dents : la vidéo sert de modèle.`),
+    h('p', { class: 'note' }, `En mode parent, filmez ${midName()} ou ${midSister(false)} qui se brosse les dents : la vidéo sert de modèle.`),
     h('div', { class: 'row center' }, select, btn('▶ Lancer le minuteur 4 coins', run, 'primary'), btn('⏹', () => { token += 1; }, 'ghost')),
     ratingPanel('W.3', { item: 'brossage' }));
   return hygieneRoutineView('dents', ctx, { label: '⏱️ Minuteur 4 coins', render: timerGame });
@@ -221,7 +221,7 @@ function passes() {
     if (n === 10) { playClap(); speak('Dix passes, bravo !'); }
   };
   draw();
-  return h('div', { class: 'stack' }, bigCard('⚽', `Lancer et attraper à 2 mètres (avec Papa ou ${sisterName()})`), dots,
+  return h('div', { class: 'stack' }, bigCard('⚽', `Lancer et attraper à 2 mètres (avec Papa ou ${midSister()})`), dots,
     h('div', { class: 'row center' }, btn('Attrapé à deux mains ✅', () => pass(true), 'rate-plus'), btn('Raté 🌱', () => pass(false), 'rate-minus'), btn('↺', () => { n = 0; draw(); }, 'ghost')));
 }
 
@@ -242,7 +242,7 @@ function printStrips() {
   const area = document.getElementById('print-area');
   const strips = Array.from({ length: 5 }, () => h('div', { class: 'cut-strip' },
     h('span', { class: 'cut-start' }, '✂️'), h('div', { class: 'cut-line' }), h('span', { class: 'cut-end' }, '⭐')));
-  area.replaceChildren(h('div', { class: 'print-sheet' }, h('h1', {}, `Atelier découpage d'${firstName()}`), ...strips));
+  area.replaceChildren(h('div', { class: 'print-sheet' }, h('h1', {}, `Atelier découpage ${ofName()}`), ...strips));
   window.print();
 }
 
@@ -473,7 +473,7 @@ export const EXERCISES = {
   'Y.1': sequenceExercise('Y.1', { intro: 'Parcours réel : cerceaux, tunnel, panier.' }), 'Y.2': passes, 'Y.3': flamingo,
   'Z.1': () => h('div', { class: 'stack' }, bigCard('✏️', 'Prise tripode : pouce, index, majeur', '', 'obj:prise-tripode'),
     h('p', { class: 'note' }, 'Vérifiez la prise pendant toute l’activité de graphisme.'), ratingPanel('Z.1', { item: 'seance', labels: { plus: 'Prise tenue toute l’activité ✅' } })),
-  'Z.2': () => h('div', { class: 'stack' }, bigCard('✂️', 'Découper le long de la ligne'), btn(`🖨️ Imprimer : Atelier découpage d'${firstName()}`, printStrips, 'primary'),
+  'Z.2': () => h('div', { class: 'stack' }, bigCard('✂️', 'Découper le long de la ligne'), btn(`🖨️ Imprimer : Atelier découpage ${ofName()}`, printStrips, 'primary'),
     ratingPanel('Z.2', { item: 'ligne-droite', labels: { plus: 'Ligne suivie à 80 % ✅' } })),
   'Z.3': pinchGame,
 };

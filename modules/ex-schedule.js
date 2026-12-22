@@ -14,7 +14,7 @@ import * as db from '../db.js';
 import { h, btn, uid, dayKey, skeleton } from './util.js';
 import { speak, sayCard, playBlob, arabicVoiceLikely } from '../speech.js';
 import { playClap, canRecord, startRecording } from '../media.js';
-import { recordTrial, firstName, sisterName, profile } from './aba.js';
+import { recordTrial, firstName, profile, midSister } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { renderVisual } from './visuals.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
@@ -90,7 +90,7 @@ export const DEFAULT_ROUTINES = () => [
     S('w-petitdej', 'Petit-déjeuner en famille', 'Nfter m3a l3a2ila', 'نفطر مع العائلة', '🥣', 20, { goalId: 'V.4' }), dress('w-habiller'),
     S('w-ranger', 'Ranger sa chambre', 'Nrettab bit', 'نرتب بيتي', '🧸', 15),
     S('w-mer', 'Promenade au bord de la mer', 'Ntsara 7da l b7er', 'نتسارا حدا البحر', '🌊', 60),
-    S('w-sibling', `Jouer avec ${sisterName()}`, 'Nl3eb m3a khti', 'نلعب مع ختي', '👧', 30),
+    S('w-sibling', `Jouer avec ${midSister()}`, 'Nl3eb m3a khti', 'نلعب مع ختي', '👧', 30),
     S('w-dejeuner', 'Déjeuner en famille', 'Ntghedda', 'نتغدى', '🍲', 30, { goalId: 'V.4' }),
     S('w-ongles', 'Couper ses ongles et soins', 'Nqette3 dfari', 'نقطع ضفاري', '💅', 10, { goalId: 'W.4', sub: NAILS }),
     S('w-calme', 'Temps calme', 'Nrta7', 'نرتاح', '🛋️', 30), story('w-histoire'),

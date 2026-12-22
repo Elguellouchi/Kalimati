@@ -53,6 +53,11 @@ export const childName = () => (profile.name || pickContent(NEUTRAL.name, 'طف�
 // v10.24 : sans prénom renseigné par le parent, l'écran enfant doit rester dans sa langue —
 // « Mon enfant » en français sinon se lisait sur chaque titre en darija comme en arabe.
 export const firstName = (lang = 'fr') => profile.name || (lang === 'fr' ? NEUTRAL.name : tx('childPlaceholder', lang));
+// Lot AE : le prénom dans une phrase. Sans prénom : « avec mon enfant », « de mon enfant » (avant : « d'Mon enfant »).
+export const midName = (lang = 'fr') => (profile.name || lang !== 'fr' ? firstName(lang) : 'mon enfant');
+export const ofName = () => (/^[aeiouyàâäéèêëîïôöùûü]/i.test(profile.name || '') ? `d'${profile.name}` : `de ${midName()}`);
+// poss : « mon frère ou ma sœur » (l'enfant parle) ; false : « son frère ou sa sœur » (on parle au parent).
+export const midSister = (mine = true) => profile.sister || pickContent(mine ? 'mon frère ou ma sœur' : 'son frère ou sa sœur', 'أخي أو أختي');
 export const sisterName = () => profile.sister || pickContent(NEUTRAL.sister, 'أخي أو أختي');
 export const psyName = () => profile.psy || NEUTRAL.psy;
 

@@ -9,7 +9,7 @@
 import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
 import { speak } from '../speech.js';
-import { recordTrial, ratingPanel, firstName, sisterName, people, ENVIRONMENTS } from './aba.js';
+import { recordTrial, ratingPanel, firstName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { renderVisual } from './visuals.js';
@@ -77,7 +77,7 @@ function l2() {
   draw();
   return h('div', { class: 'stack' },
     h('button', { type: 'button', class: 'big-card social-card', onclick: () => speak('Viens jouer !') }, h('span', { class: 'emoji' }, '🧑‍🤝‍🧑'), h('span', { class: 'label' }, 'Viens jouer / Aji nl3bou')),
-    h('p', { class: 'note' }, `Par exemple : inviter ${sisterName()} ou un camarade à jouer.`),
+    h('p', { class: 'note' }, `Par exemple : inviter ${midSister(false)} ou un camarade à jouer.`),
     btn('🌟 Initiation spontanée observée', async () => { await recordTrial('L.2', 'plus', { item: weekKey() }); draw(); }, 'primary wide'),
     week);
 }
@@ -91,7 +91,7 @@ function l3() {
   const board = h('div', { class: 'turn-board' });
   const draw = () => {
     board.replaceChildren(
-      h('div', { class: `turn${childTurn ? ' on' : ''}` }, '🟢', h('span', {}, `Tour de ${firstName()}`)),
+      h('div', { class: `turn${childTurn ? ' on' : ''}` }, '🟢', h('span', {}, `Tour ${ofName()}`)),
       h('div', { class: `turn${childTurn ? '' : ' on'}` }, '🔵', h('span', {}, `Tour de ${partner}`)),
       h('div', { class: 'exchanges' }, [1, 2, 3].map((n) => h('span', { class: `dot${n <= exchanges ? ' on' : ''}` }, String(n))), exchanges >= 3 ? h('strong', {}, ' Gagné !') : null));
   };
@@ -168,7 +168,7 @@ function p3() {
 }
 
 export const EXERCISES = {
-  'K.1': sequenceExercise('K.1', { fadeOption: true, intro: `Jeu réel avec la poupée, avec ${sisterName()} ou un adulte : suivez les étapes.` }),
+  'K.1': sequenceExercise('K.1', { fadeOption: true, intro: `Jeu réel avec la poupée, avec ${midSister(false)} ou un adulte : suivez les étapes.` }),
   'L.1': l1, 'L.2': l2, 'L.3': l3,
   'M.1': groupMode, 'M.2': groupMode, 'M.3': groupMode,
   'N.1': sequenceExercise('N.1'), 'N.2': n2, 'N.3': sequenceExercise('N.3'),

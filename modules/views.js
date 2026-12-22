@@ -11,7 +11,7 @@ import { GRAMMAR, visualKeyOf, cardAudio } from '../data.js';
 // au premier écran ; l'import statique retirait 2 modules du chemin de démarrage pour rien.
 import { speak, stopSpeaking, unlockAudio, defaultVoiceUrl } from '../speech.js';
 import { scanSpeed, touchSettingsBox } from './aac-plus.js';
-import { firstName } from './aba.js';
+import { firstName, ofName } from './aba.js';
 import { tipOfDay } from './caregiver-tips.js';
 import { clinicT } from './clinic-i18n.js';
 import { friendCompanionBanner } from './friends.js';
@@ -434,7 +434,7 @@ export function createViews(app) { installerMissingVisual();
     }
     const personalise = state.parent && ['emotions', 'personnes'].includes(state.cat)
       ? h('button', { type: 'button', class: 'btn primary wide photo-cta', onclick: () => { state.space = 'emotions'; renderSpaces(); nav.openGallery(); } },
-        state.cat === 'emotions' ? `📸 Personnaliser les émotions avec les vraies photos d’${firstName()}, de sa sœur, de Papa et Maman` : '📸 Mettre les vraies photos de la famille')
+        state.cat === 'emotions' ? `📸 Personnaliser les émotions avec les vraies photos ${ofName()}, de sa sœur, de Papa et Maman` : '📸 Mettre les vraies photos de la famille')
       : null;
     // Lot 6 (L6-01) : impression de la catégorie affichée, aux places de la taille active (L6-02).
     const printGridControl = () => {

@@ -352,6 +352,7 @@ export const TEXTES = [
   ["Aucun bilan ATEC rempli. Remplissez ce questionnaire (5 min) tous les 3 mois pour suivre l'évolution globale avec le pédopsychiatre.","لا توجد أي حصيلة أتيك بعد. املؤوا هذه الأسئلة (5 دقائق) كل 3 أشهر لمتابعة التطور العام مع الأخصائي النفسي للأطفال."],
   ["La courbe d'évolution apparaîtra dès le 2e bilan trimestriel.","سيظهر منحنى التطور ابتداء من الحصيلة الثانية."],
   ["📈 Évolution ATEC de {0} ({1} bilan{2})","📈 تطور أتيك عند {0} (عدد الحصائل: {1}{2})"],
+  ["📈 Évolution ATEC d'{0} ({1} bilan{2})","📈 تطور أتيك عند {0} (عدد الحصائل: {1}{2})"],
   ["Exporter CSV","تصدير جدول"],
   ["Imprimer","طباعة"],
   ["Parole : {0}/28 · Sociabilité : {1}/40 · Sensoriel : {2}/36 · Santé/Comportement : {3}/75","الكلام: {0}/28 · العلاقات: {1}/40 · الحواس: {2}/36 · الصحة والسلوك: {3}/75"],
