@@ -1,6 +1,6 @@
 {
   "name": "kalimati",
-  "version": "11.05",
+  "version": "11.06",
   "private": true,
   "type": "module",
   "description": "Application de communication alternative et de suivi éducatif, utilisable hors ligne.",

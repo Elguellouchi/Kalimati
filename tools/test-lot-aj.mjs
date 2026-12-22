@@ -78,8 +78,15 @@ ok('L AJ-05 — le nouveau fichier est gardé dans le téléphone pour le mode h
 
 // L AJ-07 : les images d'étapes choisies par Aziz. Chaque image du sommaire existe et est gardée hors ligne.
 const mulberry = JSON.parse(read('assets/mulberry/index.json')); const garde = new Set(Object.values(JSON.parse(read('assets/manifest.json'))).flat());
-const CHOISIES = { 'mettre-un-petit-pois-de-dentifrice': 'toothpaste.svg', 'rincer-et-essuyer-les-mains': 'wash_hands___to.svg', 'fermer-le-robinet|🛑': 'tap_closed.svg', 'fermer-le-robinet-sans-gaspiller-l-eau': 'tap_closed.svg', 'se-laver-les-mains|🙌': 'wash_hands___to.svg' };
+const CHOISIES = { 'mettre-un-petit-pois-de-dentifrice': 'toothpaste.svg', 'rincer-et-essuyer-les-mains': 'wash_hands___to.svg', 'fermer-le-robinet': 'tap_closed.svg', 'fermer-le-robinet-et-sortir-doucement': 'tap_closed.svg', 'fermer-le-robinet-sans-gaspiller-l-eau': 'tap_closed.svg', 'se-laver-les-mains|🙌': 'wash_hands___to.svg' };
 for (const [mot, image] of Object.entries(CHOISIES)) assert.equal(mulberry.words[mot], image, `${mot} : image attendue ${image}`);
 for (const image of new Set([...Object.values(mulberry.words), ...Object.values(mulberry.emoji)])) { assert.ok(read(`assets/mulberry/${image}`).includes('<svg'), image); assert.ok(garde.has(`mulberry/${image}`.replace('mulberry/../', '')), `${image} n’est pas gardée hors ligne`); }
 assert.match(read('assets/mulberry/LICENSE.txt'), /tap_closed\.svg/); assert.match(read('modules/about.js'), /robinet fermé/);
 ok('L AJ-07 — dentifrice, mains sous l’eau et robinet fermé : images en place, sources citées, gardées hors ligne');
+
+// L AK-01 : partout où une étape ferme l'eau, l'image est le robinet fermé (jamais l'eau qui coule, jamais un panneau).
+const cle = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const fermer = new Set(['content', 'ex-schedule', 'ex-hygiene'].flatMap((f) => [...read(`modules/${f}.js`).matchAll(/'(Fermer (?:le robinet|l’eau)[^']*)'/g)].map((m) => m[1])));
+assert.ok(fermer.size >= 3);
+for (const etape of fermer) assert.equal(mulberry.words[cle(etape)], 'tap_closed.svg', `« ${etape} » doit montrer le robinet fermé`);
+ok(`L AK-01 — robinet fermé pour ${fermer.size} étapes : ${[...fermer].join(', ')}`);

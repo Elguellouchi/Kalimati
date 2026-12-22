@@ -306,11 +306,11 @@ for (const file of ['./css/lot-aa-plan.css', './modules/cabinet-hub-actions.js',
   assert.ok(sw.includes(`'${file}'`), `${file} dans le précache`);
 }
 assert.ok(read('index.html').includes('css/lot-aa-plan.css'), 'feuille de style du plan chargée');
-assert.equal(APP_VERSION, 'v11.05');
-assert.equal(CACHE_VERSION, 'kalimati-v11-05');
-assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-05');
-assert.match(sw, /const CACHE_VERSION = 'v11-05';/);
-assert.equal(JSON.parse(raw('package.json')).version, '11.05');
+assert.equal(APP_VERSION, 'v11.06');
+assert.equal(CACHE_VERSION, 'kalimati-v11-06');
+assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-06');
+assert.match(sw, /const CACHE_VERSION = 'v11-06';/);
+assert.equal(JSON.parse(raw('package.json')).version, '11.06');
 const testCmd = JSON.parse(raw('package.json')).scripts.test;
 assert.ok(testCmd.includes('node tools/test-lot-aa.mjs'));
 assert.ok(testCmd.indexOf('tools/test-lot-aa.mjs') < testCmd.indexOf('audit-zero-red.mjs'));

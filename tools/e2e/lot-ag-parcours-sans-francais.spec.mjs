@@ -1,4 +1,4 @@
-// Lot AG (v11.05) — tout ce qui n'apparaît qu'après une action, en darija et en arabe : aucun mot français, écrit ou dit.
+// Lot AG (v11.06) — tout ce qui n'apparaît qu'après une action, en darija et en arabe : aucun mot français, écrit ou dit.
 // Défaut du parent (22/12) : « quand on gagne un autocollant, le message est en français ». Les contrôles d'avant ouvraient
 // toujours un jeu d'abord, ce qui mettait la bonne langue. Ici, on part de l'accueil, sans passer par un jeu.
 // Le témoin regarde chaque image dessinée : un message qui passe une demi-seconde est vu aussi.

@@ -34,7 +34,7 @@ test('les images d’étapes (robinet fermé, mains sous l’eau) s’affichent 
   await waitCachedApp(page);
   const images = () => page.evaluate(async () => {
     const { sequenceBoard } = await import('/modules/widgets.js');
-    const pas = [['🛑', 'Fermer le robinet'], ['🛑', 'Fermer le robinet sans gaspiller l’eau'], ['🙌', 'Se laver les mains'], ['🪥', 'Mettre un petit pois de dentifrice']];
+    const pas = [['🛑', 'Fermer le robinet'], ['🛑', 'Fermer le robinet sans gaspiller l’eau'], ['🚰', 'Fermer le robinet'], ['🚰', 'Fermer le robinet et sortir doucement'], ['🙌', 'Se laver les mains'], ['🪥', 'Mettre un petit pois de dentifrice']];
     const board = sequenceBoard(pas); board.element.style.cssText = 'position:fixed;inset:0;z-index:900;background:#fff;overflow:auto';
     document.body.append(board.element);
     await new Promise((r) => { setTimeout(r, 1500); });
@@ -42,7 +42,7 @@ test('les images d’étapes (robinet fermé, mains sous l’eau) s’affichent 
     board.element.remove();
     return vues;
   });
-  const attendu = ['tap_closed.svg vue', 'tap_closed.svg vue', 'wash_hands___to.svg vue', 'toothpaste.svg vue'];
+  const attendu = ['tap_closed.svg vue', 'tap_closed.svg vue', 'tap_closed.svg vue', 'tap_closed.svg vue', 'wash_hands___to.svg vue', 'toothpaste.svg vue'];
   expect(await images()).toEqual(attendu);
   await context.setOffline(true);
   await page.reload();

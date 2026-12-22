@@ -1,4 +1,4 @@
-// test-lot-ag.mjs — Lot AG (v11.05) : la voix hors des jeux (routines, hygiène, histoires, coin calme, étoiles).
+// test-lot-ag.mjs — Lot AG (v11.06) : la voix hors des jeux (routines, hygiène, histoires, coin calme, étoiles).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
