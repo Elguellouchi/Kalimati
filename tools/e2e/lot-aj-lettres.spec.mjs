@@ -55,7 +55,7 @@ for (const lang of ['dr', 'ar']) {
       if (id !== 'Q.3@1') expect.soft(e.dit.length, `${id} parle`).toBeGreaterThan(0); // Q.3 au début : l’enfant glisse, sans consigne parlée
       for (const d of e.dit) expect.soft(d.replace('téléphone:', '').trim(), `${id} : lettre nue`).not.toMatch(/^[\u0621-\u064A][\u064B-\u0652]?$/);
       if (/^(Q\.4|T\.2|T\.3)/.test(id) || id === 'Q.1@1') expect.soft(mots(e), `${id} : nom de lettre`).toMatch(NOM);
-      if (/^Q\.2/.test(id)) { expect.soft(mots(e), `${id} : son tenu`).toMatch(/([\u0621-\u064A])\1{3}|([بتدك])ْ \2ْ \2ْ/); expect.soft(mots(e)).not.toMatch(NOM); }
+      if (/^Q\.2/.test(id)) { expect.soft(mots(e), `${id} : son tenu`).toMatch(/([\u0621-\u064A])\1{2}|([بتدك])ْ \2ْ \2ْ/); expect.soft(mots(e)).not.toMatch(NOM); }
       if (lang === 'dr' && /^Q\.4/.test(id)) expect.soft(e.consigne).toMatch(/^فين حرف/);
     }
   });

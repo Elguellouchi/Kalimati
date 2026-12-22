@@ -921,7 +921,7 @@ Quartier|7ouma|الحومة
 Route|Triq|الطريق
 Autoroute|Autoroute|الأوتوروت
 Pont|9antra|القنطرة
-Tunnel|Tunnel|التونيل
+Tunnel|Nafa9|نفق
 Gare|Gare|الگار
 Aéroport|Aéroport|المطار
 Port|Port|الميناء
