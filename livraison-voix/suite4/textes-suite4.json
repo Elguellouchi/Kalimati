@@ -1,0 +1,321 @@
+{
+ "note": "Quatrième passage : sons à refaire, envoyés bruts.",
+ "textes": [
+  {
+   "cle": "m01",
+   "texte": "حرف الحاء",
+   "dire": "حرف الحاء",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-166258e2"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m02",
+   "texte": "حلّوف",
+   "dire": "حلّوف",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "jeu-cochon"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m03",
+   "texte": "الحمد…",
+   "dire": "الحمد",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-37547115"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m04",
+   "texte": "عالي",
+   "dire": "عالي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-decrire-haut"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m05",
+   "texte": "الكلب يأكل",
+   "dire": "الكلب يأكل",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-3098baf4"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m06",
+   "texte": "باللون البرتقالي",
+   "dire": "باللون البرتقالي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-64c60cfc"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "m07",
+   "texte": "عادي تكون حزين",
+   "dire": "عادي تكون حزين",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "ami-hmama-2",
+    "dit-5928d079"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "y01",
+   "texte": "رَة",
+   "dire": "رَه",
+   "guide": "\"ra\", short",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-5ba8d36f"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "y02",
+   "texte": "حَة",
+   "dire": "حَه",
+   "guide": "\"Ha\", short, breathy throat H",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-9af03f43"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "y03",
+   "texte": "بَة",
+   "dire": "بَه",
+   "guide": "\"ba\", short",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-0877f9ff"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "y04",
+   "texte": "طا",
+   "dire": "طَا",
+   "guide": "\"Taa\", long a, heavy T",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-ff3c83ba"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h11",
+   "texte": "نننننن",
+   "dire": "نننننننن",
+   "guide": "a long \"nnnnnn\", tongue behind the teeth, held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-acf6ef86"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h12",
+   "texte": "نننننن",
+   "dire": "إنننننننن",
+   "guide": "a long \"nnnnnn\", tongue behind the teeth, held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-acf6ef86"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h13",
+   "texte": "نننننن",
+   "dire": "آنننننننن",
+   "guide": "a long \"nnnnnn\", tongue behind the teeth, held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-acf6ef86"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h21",
+   "texte": "فففففف",
+   "dire": "فففففففف",
+   "guide": "a long blowing \"ffffff\", held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-10843a49"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h22",
+   "texte": "فففففف",
+   "dire": "أُفففففففف",
+   "guide": "a long blowing \"ffffff\", held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-10843a49"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h23",
+   "texte": "فففففف",
+   "dire": "آفففففففف",
+   "guide": "a long blowing \"ffffff\", held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-10843a49"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h31",
+   "texte": "لللللل",
+   "dire": "لللللللل",
+   "guide": "a long \"llllll\", held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-bc36f0cc"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h32",
+   "texte": "لللللل",
+   "dire": "آلللللللل",
+   "guide": "a long \"llllll\", held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-bc36f0cc"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h41",
+   "texte": "رررررر",
+   "dire": "رررررررر",
+   "guide": "a long rolled \"rrrrrr\", held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-73158cef"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "h42",
+   "texte": "رررررر",
+   "dire": "آرررررررر",
+   "guide": "a long rolled \"rrrrrr\", held about two seconds",
+   "groupe": "son",
+   "son": true,
+   "ids": [
+    "dit-73158cef"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  }
+ ]
+}
