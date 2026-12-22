@@ -206,7 +206,7 @@ function wardrobeItemButton(item, { coins, wardrobe, total, redraw }) {
   const buyOrWear = () => {
     if (owned) { memory.wardrobe = toggleWear(wardrobe, item.id); save(); speak(item.name); redraw(); return; }
     const res = buyItem(wardrobe, item.id, total);
-    if (!res.ok) { speak(`Encore ${item.price - coins} étoiles`); redraw(`Encore ${item.price - coins} ⭐ pour ${item.name}. Continue à jouer !`); return; }
+    if (!res.ok) { speak('Encore quelques étoiles'); redraw(`Encore ${item.price - coins} ⭐ pour ${item.name}. Continue à jouer !`); return; }
     memory.wardrobe = res.wardrobe; save();
     try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_son', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
     speak(item.name); speak('Bravo !'); redraw(`🎉 ${item.name} pour Nour !`);

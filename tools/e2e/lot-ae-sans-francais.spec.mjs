@@ -115,7 +115,8 @@ for (const lang of ['dr', 'ar']) {
       window.dits = [];
       const fake = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speak(u) { window.dits.push(u.text); setTimeout(() => u.onend && u.onend(), 0); } };
       Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
-      window.Audio = class { play() { return Promise.reject(new Error('muet')); } pause() {} };
+      window.sons = []; // Lot AG : l'étape peut être dite entièrement par la voix enregistrée
+      window.Audio = class { play() { window.sons.push(this.src || ''); return Promise.reject(new Error('muet')); } pause() {} };
     });
     await open(page, lang);
     await page.evaluate(async () => {
@@ -124,7 +125,9 @@ for (const lang of ['dr', 'ar']) {
       await sayCard({ id: 'step-x', fr: 'Faire le lit', dr: 'Nrettab', ar: 'نرتب النموسية', audios: {} }, getActiveLang());
     });
     const said = (await page.evaluate(() => window.dits)).filter((x) => x.trim());
-    expect(said.length).toBeGreaterThan(0);
+    const sons = await page.evaluate(() => window.sons);
+    expect(said.length + sons.length).toBeGreaterThan(0);
+    expect(sons.join(' ')).not.toContain('voix/fr/');
     expect(said.join(' ')).not.toMatch(/[A-Za-z]{2}/);
   });
 }

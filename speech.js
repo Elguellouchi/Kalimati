@@ -297,6 +297,7 @@ export function defaultVoiceUrl(card, lang) {
   if (isAmazighLang(lang)) return null; // v10.7 : pas de voix française livrée pour une carte dite en amazigh
   const key = lang === 'dr' ? 'dr' : 'fr';
   const text = spokenText(card, key);
+  if (!text) return null; // Lot AG : sans mot arabe, un fichier qui n'existe pas était demandé
   const ids = [card?.lexicon?.wordId, card?.wordId, card?.id].filter(Boolean);
   for (const id of new Set(ids)) {
     if (defaultVoices[key][id] === text) return voiceFile(key, id);

@@ -15,6 +15,7 @@ import { friendCompanionBanner, unlockFriendSticker } from './friends.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { profile, saveProfile } from './aba.js';
 import { getChildGender } from './morphology.js';
+import { attendreSilence } from './file-voix.js';
 import { lotLText } from './lot-l-i18n.js';
 import { calmSoundsSupported, calmSoundState, startCalmSound, stopCalmSound, setCalmVolume, getCalmVolume } from './calm-sounds.js';
 
@@ -46,10 +47,12 @@ const say = (fr, ar, lang) => (lang === 'dr' && ar && arabicVoiceLikely() ? spea
 function calmDone(text, lang) {
   text.textContent = 'Bravo, je suis calme 🌈';
   try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_telephone_sans_son_le_coin_calme_reste_u', { module: 'modules/calm.js', sev: 'warn' }); }
-  say('Bravo, je suis calme', 'برافو، أنا هادئة', lang);
+  say('Bravo, je suis calme', getChildGender() === 'boy' ? 'برافو، أنا هادئ' : 'برافو، أنا هادئة', lang);
   // Lot 10 (L10-03) : « 😌 Je suis calme » ferme le coin calme après un court merci.
   if (doneTimer) clearTimeout(doneTimer);
-  doneTimer = setTimeout(() => { doneTimer = 0; closeCalm(); }, 900);
+  // Lot AG : la fermeture coupait la phrase ; elle attend sa fin (2,5 s au plus).
+  const opened = overlay;
+  doneTimer = setTimeout(async () => { doneTimer = 0; await attendreSilence(2500); if (overlay && overlay === opened) closeCalm(); }, 900);
 }
 
 function breathing(lang) {

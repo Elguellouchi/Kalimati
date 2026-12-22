@@ -142,7 +142,7 @@ const MATRICES = [
     ],
   },
   {
-    id: 'play', emoji: '🧸', verbFr: 'Jouer', sayKey: 'sayPlay', sayAr: 'كانلعب ب {x}',
+    id: 'play', emoji: '🧸', verbFr: 'Jouer', sayKey: 'sayPlay', sayAr: 'كانلعب ب{x}',
     items: [
       { emoji: '⚽', fr: 'Ballon', frSay: 'avec le ballon', dr: 'Lkora', ar: 'الكرة' },
       { emoji: '🪆', fr: 'Poupée', frSay: 'avec la poupée', dr: 'L3roussa', ar: 'الدمية' },
