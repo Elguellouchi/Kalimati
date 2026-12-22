@@ -11,7 +11,7 @@
 // Dépend de : db.js, data.js, aba.js, card-migration.js, grid-layout.js, error-log.js.
 // Aucune donnée personnelle en dur. Version : v10.62 (Lot 17).
 
-import { GAME_WORDS_DR } from './game-words-dr.js';
+import { corrigerMots } from './mots-corriges.js';
 import * as db from '../db.js';
 import { defaultCards, SELF_CARD_ID } from '../data.js';
 import { profile } from './aba.js';
@@ -94,26 +94,6 @@ async function renamePersonCards(cards, settings) {
   }
   // v10.69 : le drapeau est posé par loadCards après l'écriture des cartes renommées (jamais avant).
   return { cards: next, changed: next !== cards };
-}
-
-// v11.05 (Lot AJ) : un mot de départ corrigé par Aziz est aussi corrigé dans les cartes déjà rangées sur le téléphone,
-// sinon l'écran garde l'ancien mot et la voix dit le nouveau. Une carte modifiée par la famille n'est jamais touchée.
-export const MOTS_CORRIGES = [ // le nouveau mot vient de la liste des jeux : une seule source
-  { id: 'w-lieux-tunnel', de: ['Tunnel', 'التونيل'], mot: 'tunnel' },
-  { id: 'c-actions-sauter', de: ['N9fez', 'نقفز'], mot: 'sauter' },
-  { id: 'w-actions-sauter', de: ['N9fez', 'نقفز'], mot: 'sauter' },
-  { id: 'w-actions-casser', de: ['Nhbes', 'نحطم'], mot: 'casser' },
-].map((m) => ({ ...m, vers: [GAME_WORDS_DR[m.mot][1], GAME_WORDS_DR[m.mot][0]] }));
-export function corrigerMots(cards) {
-  const corriges = [];
-  const next = cards.map((card) => {
-    const mot = MOTS_CORRIGES.find((m) => m.id === card.id && card.ar === m.de[1]);
-    if (!mot) return card;
-    const copie = { ...card, ar: mot.vers[1], dr: card.dr === mot.de[0] ? mot.vers[0] : card.dr };
-    corriges.push(copie);
-    return copie;
-  });
-  return { cards: corriges.length ? next : cards, corriges };
 }
 
 // v10.69 : toutes les clés lues au démarrage, en une seule transaction (avant : une par drapeau).

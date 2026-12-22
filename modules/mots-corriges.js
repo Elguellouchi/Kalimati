@@ -1,0 +1,109 @@
+// mots-corriges.js — Lots AJ et AK : anciens mots darija de départ, remplacés par ceux d'Aziz.
+// Dépendances : game-words-dr.js, word-key.js.
+// API exportée : MOTS_CORRIGES, corrigerMots.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-lot-ak.mjs, tools/e2e/lot-aj-lettres.spec.mjs.
+// Une carte déjà rangée sur le téléphone garde son ancien mot, alors que les jeux disent le nouveau. Elle est corrigée à l'ouverture.
+// Seulement si son français, son latin et son arabe sont ceux de départ : une carte changée par la famille n'est jamais touchée.
+import { GAME_WORDS_DR } from './game-words-dr.js';
+import { normWord } from './word-key.js';
+
+// [identifiant, français, ancien latin, ancien arabe]. Le nouveau mot vient de la liste des jeux : une seule source.
+const ANCIENS = [
+  ['w-lieux-tunnel', 'Tunnel', 'Tunnel', 'التونيل'],
+  ['c-actions-sauter', 'Sauter', 'N9fez', 'نقفز'],
+  ['w-actions-sauter', 'Sauter', 'N9fez', 'نقفز'],
+  ['w-actions-casser', 'Casser', 'Nhbes', 'نحطم'],
+  ['w-personnes-maitresse', 'Maîtresse', 'Lmo3allima', 'المعلمة'],
+  ['w-animaux-coq', 'Coq', 'Dik', 'ديك'],
+  ['w-animaux-dauphin', 'Dauphin', 'Dolfin', 'دولفين'],
+  ['w-animaux-crabe', 'Crabe', 'Srtan', 'سرطان'],
+  ['w-animaux-escargot', 'Escargot', 'Babbouch', 'بابوش'],
+  ['w-animaux-araignee', 'Araignée', '3ankbout', 'عنكبوت'],
+  ['w-animaux-loup', 'Loup', 'Dib', 'ذيب'],
+  ['w-animaux-coccinelle', 'Coccinelle', 'Coccinelle', 'كوكسينيل'],
+  ['w-manger-cerise', 'Cerise', '7abb lmlouk', 'حب الملوك'],
+  ['w-manger-mangue', 'Mangue', 'Manga', 'مانجا'],
+  ['w-manger-pates', 'Pâtes', 'Pâtes', 'بات'],
+  ['w-manger-salade', 'Salade', 'Salada', 'سلاطة'],
+  ['w-manger-poulet', 'Poulet', 'Djaj', 'دجاج'],
+  ['w-manger-aubergine', 'Aubergine', 'Boudenjel', 'بوضنجل'],
+  ['w-manger-citrouille', 'Citrouille', 'Gar3a', 'قرعة'],
+  ['w-jouer-peinture', 'Peinture', 'Sbagha', 'صباغة'],
+  ['w-jouer-pate-a-modeler', 'Pâte à modeler', 'Pâte', 'عجينة'],
+  ['w-jouer-velo', 'Vélo', 'Bisklit', 'بيسكليت'],
+  ['w-jouer-piano', 'Piano', 'Piano', 'بيانو'],
+  ['w-jouer-guitare', 'Guitare', 'Gitar', 'غيتار'],
+  ['w-jouer-toboggan', 'Toboggan', 'Toboggan', 'توبوغان'],
+  ['w-decrire-triangle', 'Triangle', 'Muthallath', 'مثلث'],
+  ['w-hygiene-papier-toilette', 'Papier toilette', 'Papier', 'ورق التواليت'],
+  ['w-hygiene-poubelle', 'Poubelle', 'Poubelle', 'بويبل'],
+  ['w-hygiene-ciseaux', 'Ciseaux', 'M9ass', 'مقاص'],
+  ['w-vetements-sandales', 'Sandales', 'Sandales', 'صندل'],
+  ['w-vetements-pyjama', 'Pyjama', 'Pyjama', 'بيجاما'],
+  ['w-vetements-pull', 'Pull', 'Pull', 'پول'],
+  ['w-vetements-veste', 'Veste', 'Veste', 'فيست'],
+  ['w-vetements-jupe', 'Jupe', 'Jupe', 'جيب'],
+  ['w-vetements-casquette', 'Casquette', 'Casquette', 'كاسكيط'],
+  ['w-vetements-gants', 'Gants', 'Gants', 'قفافن'],
+  ['w-vetements-lunettes', 'Lunettes', 'Nwader', 'نواضر'],
+  ['w-vetements-parapluie', 'Parapluie', 'Parapluie', 'بارابلي'],
+  ['w-maison-escalier', 'Escalier', 'Draj', 'درج'],
+  ['w-maison-couverture', 'Couverture', 'Ghatta', 'غطا'],
+  ['w-maison-armoire', 'Armoire', 'Armoire', 'أرموان'],
+  ['w-maison-rideau', 'Rideau', 'Rideau', 'ريدو'],
+  ['w-maison-lampe', 'Lampe', 'Lampe', 'لامب'],
+  ['w-maison-refrigerateur', 'Réfrigérateur', 'Frigo', 'فريجو'],
+  ['w-maison-four', 'Four', 'Four', 'فور'],
+  ['w-maison-casserole', 'Casserole', 'Casserole', 'كاصطرو'],
+  ['w-maison-bol', 'Bol', 'Bol', 'بول'],
+  ['w-maison-tasse', 'Tasse', 'Tassa', 'طاسة'],
+  ['w-maison-balai', 'Balai', 'Chita', 'شيتة'],
+  ['w-maison-bouteille', 'Bouteille', 'Bouteille', 'بوطاي'],
+  ['w-ecole-classe', 'Classe', 'Classe', 'كلاس'],
+  ['w-ecole-tableau', 'Tableau', 'Tableau', 'طابلو'],
+  ['w-ecole-gomme', 'Gomme', 'Gomme', 'گوم'],
+  ['w-ecole-taille-crayon', 'Taille-crayon', 'Taille-crayon', 'طي كرايون'],
+  ['w-ecole-regle', 'Règle', 'Règle', 'ريگل'],
+  ['w-nature-nuage', 'Nuage', 'S7ab', 'سحاب'],
+  ['w-nature-herbe', 'Herbe', '3chb', 'عشب'],
+  ['w-transport-bateau', 'Bateau', 'Babor', 'بابور'],
+  ['w-transport-camion', 'Camion', 'Camion', 'كاميون'],
+  ['w-transport-ambulance', 'Ambulance', 'Ambulance', 'أمبولانس'],
+  ['w-lieux-pharmacie', 'Pharmacie', 'Pharmacie', 'الفارماسيان'],
+  ['w-lieux-gare', 'Gare', 'Gare', 'الگار'],
+  ['w-outils-pinceau', 'Pinceau', 'Pinceau', 'بانسو'],
+  ['w-manger-aubergine', 'Aubergine', 'Bidnjal', 'باذنجان'],
+  ['c-jouer-dessin-anime', 'Dessin animé', 'Rassoum', 'رسوم'],
+  ['c-jouer-poupee', 'Poupée', 'Mouna', 'مونة'],
+  ['c-jouer-balancoire', 'Balançoire', 'Jelloula', 'جلولة'],
+  ['c-personnes-maitresse', 'Maîtresse', 'Lmo3allima', 'المعلمة'],
+  ['c-besoins-calin', 'Câlin', 'Tbou9a', 'تبوقة'],
+  ['c-pack-cartable', 'Cartable', 'Chkara', 'شكارة'],
+  ['c-pack-tableau', 'Tableau', 'Sabboura', 'سبورة'],
+  ['c-pack-colle', 'Colle', 'Lsaq', 'لصاق'],
+  ['c-pack-gomme', 'Gomme', 'Memsaha', 'ممسحة'],
+  ['c-pack-mouchoir', 'Mouchoir', 'Kliniks', 'كلينيكس'],
+  ['c-pack-couscous', 'Couscous', 'Ksksou', 'كسكسو'],
+  ['c-pack-poulet', 'Poulet', 'Djaj', 'دجاج'],
+  ['c-pack-pates', 'Pâtes', 'Les pâtes', 'ليباط'],
+  ['c-pack-toboggan', 'Toboggan', 'Toboggan', 'زحليقة'],
+  ['c-pack-pate-modeler', 'Pâte à modeler', '3jina', 'عجينة اللعب'],
+  ['c-pack-puzzle', 'Puzzle', 'Puzzle', 'بازل'],
+  ['c-pack-bulles', 'Bulles de savon', 'Bwawaq', 'فقاعات الصابون'],
+  ['c-pack-supermarche', 'Supermarché', 'Marjane / Souq', 'سوبرمارشي'],
+];
+export const MOTS_CORRIGES = ANCIENS.map(([id, fr, dr, ar]) => { const [neufAr, neufDr] = GAME_WORDS_DR[normWord(fr)]; return { id, fr, de: [dr, ar], vers: [neufDr, neufAr] }; });
+
+export function corrigerMots(cards) {
+  const corriges = [];
+  const next = cards.map((card) => {
+    const mot = MOTS_CORRIGES.find((m) => m.id === card.id && card.fr === m.fr && card.dr === m.de[0] && card.ar === m.de[1]);
+    if (!mot) return card;
+    const copie = { ...card, dr: mot.vers[0], ar: mot.vers[1] };
+    corriges.push(copie);
+    return copie;
+  });
+  return { cards: corriges.length ? next : cards, corriges };
+}

@@ -64,12 +64,12 @@ for (const lang of ['dr', 'ar']) {
 test('une carte déjà rangée prend le mot corrigé, une carte changée par la famille reste comme elle est', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
-  const { MOTS } = await page.evaluate(async () => { const { MOTS_CORRIGES } = await import('/modules/app-boot.js'); return { MOTS: MOTS_CORRIGES }; });
+  const { MOTS } = await page.evaluate(async () => { const { MOTS_CORRIGES } = await import('/modules/mots-corriges.js'); return { MOTS: MOTS_CORRIGES }; });
   expect(MOTS.length).toBeGreaterThan(0);
   await page.waitForTimeout(1500);
   await page.evaluate(async (mots) => {
     const db = await import('/db.js'); const [modele] = await db.getAllCards();
-    await db.putCards(mots.map((m) => ({ ...modele, id: m.id, fr: 'essai', dr: m.de[0], ar: m.de[1] })));
+    await db.putCards(mots.map((m) => ({ ...modele, id: m.id, fr: m.fr, dr: m.de[0], ar: m.de[1] })));
   }, MOTS);
   await page.reload();
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();

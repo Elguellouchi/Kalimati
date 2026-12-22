@@ -37,3 +37,44 @@ assert.equal(i18n.split('partieDarija(').length - 1, 1, 'un seul appel, dans la 
 assert.match(i18n, /arabeScript\(lang\) && hasLatinWords\(word\) \? \(partieDarija/);
 assert.match(read('sw.js'), /\.\/modules\/consignes-darija\.js/);
 ok('L AK-04 — le mode arabe ne lit jamais cette liste, et le fichier est gardé hors ligne');
+
+// L AK-05 : le même mot français donne le même mot darija sur une carte et dans un jeu. Sinon l'enfant apprend deux mots.
+globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
+const { GAME_WORDS_DR } = await import('../modules/game-words-dr.js');
+const { normWord } = await import('../modules/word-key.js');
+const { LEXIQUE } = await import('../modules/lexique-data.js');
+const { defaultCards } = await import('../data.js');
+const { THEMATIC_PACKS } = await import('../modules/eye-and-packs.js');
+const { MOTS_CORRIGES, corrigerMots } = await import('../modules/mots-corriges.js');
+const packs = Object.values(THEMATIC_PACKS).flatMap((p) => p.cards);
+const cartes = [...LEXIQUE.words.map((w) => ({ id: w.wordId, fr: w.fr, ar: w.drAr, dr: w.drLat })), ...defaultCards(), ...packs];
+// Deux mots gardés exprès : les six premiers attendent un choix d'Aziz, les six autres viennent des packs et n'ont jamais été choisis.
+const DEUX_MOTS = ['gateau', 'eau', 'poussin', 'moto', 'rond', 'cuisinier', 'recreation', 'poisson', 'piscine', 'miel', 'mouton', 'vache'];
+const differents = cartes.filter((c) => GAME_WORDS_DR[normWord(c.fr)] && GAME_WORDS_DR[normWord(c.fr)][0] !== c.ar);
+for (const c of differents) assert.ok(DEUX_MOTS.includes(normWord(c.fr)), `${c.id} : la carte dit ${c.ar}, le jeu dit ${GAME_WORDS_DR[normWord(c.fr)][0]}`);
+for (const mot of DEUX_MOTS) assert.ok(differents.some((c) => normWord(c.fr) === mot), `« ${mot} » est réglé : l'enlever des exceptions`);
+ok(`L AK-05 — ${cartes.length} cartes comparées aux jeux, ${DEUX_MOTS.length} mots différents gardés exprès`);
+
+// L AK-06 : chaque carte a un enregistrement avec exactement son texte. Aucune nouvelle carte ne peut arriver sans son.
+// Défaut connu : ces 20 cartes des packs à ajouter sont dites par la voix du téléphone. Elles attendent leur son (huitième passage).
+const PACKS_SANS_SON = ['ecouter-maitresse', 'lever-main', 'mal-ventre', 'mal-oreilles', 'medicament', 'pansement', 'thermometre', 'casque-bruit', 'msemen', 'poisson', 'piscine', 'plage', 'promener'].map((x) => `c-pack-${x}`)
+  .concat(['aghrum', 'zzit', 'tamment', 'aghi', 'tala', 'anu', 'iger'].map((x) => `c-rural-${x}`));
+// « ختي / خويا » : la voix dit les deux mots l'un après l'autre, chacun avec son enregistrement.
+const SANS_SON = [...PACKS_SANS_SON, 'c-personnes-sibling', 'w-personnes-sibling'];
+const textes = new Set(Object.values(JSON.parse(read('voix/index.json')).dr));
+const muettes = cartes.filter((c) => !textes.has(c.ar)).map((c) => c.id).sort();
+assert.deepEqual(muettes, [...SANS_SON].sort(), 'cartes sans enregistrement');
+ok(`L AK-06 — ${cartes.length - PACKS_SANS_SON.length} cartes sur ${cartes.length} ont leur enregistrement ; ${PACKS_SANS_SON.length} cartes de packs l'attendent encore`);
+
+// L AK-07 : une carte déjà rangée prend le nouveau mot ; une carte changée par la famille n'est jamais touchée.
+const parId = new Map(cartes.map((c) => [c.id, c]));
+for (const m of MOTS_CORRIGES) {
+  const neuf = parId.get(m.id); assert.ok(neuf, m.id);
+  const [apres] = corrigerMots([{ id: m.id, fr: m.fr, dr: m.de[0], ar: m.de[1], emoji: 'x' }]).cards;
+  assert.deepEqual([apres.dr, apres.ar, apres.emoji], [neuf.dr, neuf.ar, 'x'], m.id);
+  for (const famille of [{ fr: 'autre' }, { dr: 'autre' }, { ar: 'كلمة العائلة' }]) {
+    const carte = { id: m.id, fr: m.fr, dr: m.de[0], ar: m.de[1], ...famille };
+    assert.deepEqual(corrigerMots([carte]), { cards: [carte], corriges: [] }, `${m.id} changée par la famille`);
+  }
+}
+ok(`L AK-07 — ${MOTS_CORRIGES.length} anciens mots corrigés sur les cartes déjà rangées, sans toucher celles de la famille`);
