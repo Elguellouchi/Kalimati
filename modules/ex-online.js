@@ -30,7 +30,7 @@ import { letterPoolForLevel, g1ModelDelayMs } from './lot-r-exercices.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
-import { arabicText } from './ecran-arabe.js';
+import { arabicText, sansHomonymes } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
 
 const params = (goalId) => {
@@ -38,7 +38,7 @@ const params = (goalId) => {
   const base = levelParams(l);
   return { ...base, choices: effectiveChoices(l, base.choices) };
 };
-const pool = (goalId, filter) => conceptsForLevel(params(goalId).catalogShare, filter);
+const pool = (goalId, filter) => sansHomonymes(conceptsForLevel(params(goalId).catalogShare, filter), getActiveLang());
 // Nombre de choix demandé par le jeu : suit le niveau (2 à 8), sans minimum forcé à 4.
 // Le jeu fournit un candidat de marge (+1, plafonné à 8) pour que la règle des 8 essais puisse ajouter une image.
 const cap = (n, max) => Math.max(2, Math.min(max, n));

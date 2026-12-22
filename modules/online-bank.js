@@ -1,6 +1,6 @@
 // online-bank.js — Banque d'images en ligne : pictogrammes ARASAAC (jusqu'à 4 par mot) et photo réelle Wikipédia.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, visuals.js, network-policy.js, net-fetch.js.
+// Dépendances : db.js, util.js, visuals.js, images-jeux.js, network-policy.js, net-fetch.js.
 // API exportée : loadOnlineLookupSetting, setOnlineLookupAllowed, cachedVisuals, fetchOnlineVisuals, prefetch, emojiSvg, conceptVisual, cacheSize, isOnline, ONLINE_LOOKUP_KEY…
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -11,7 +11,8 @@
 // v10.11 : les recherches automatiques sont éteintes par défaut. Le parent les allume dans Progrès ;
 // sinon seules les images déjà gardées sont utilisées (aucun mot n'est envoyé).
 import * as db from '../db.js';
-import { h, svgNode } from './util.js';
+import { h } from './util.js';
+import { drawMark, gameSvg } from './images-jeux.js';
 import { hasPhoto, renderVisual } from './visuals.js';
 import { isTeamMode } from './network-policy.js';
 import { fetchWithTimeout } from './net-fetch.js';
@@ -105,20 +106,20 @@ export function prefetch(concepts) { if (lookupAllowed && isTeamMode() && isOnli
 
 // ---------- Images de secours dessinées (variantes : couleur de fond, taille, angle, miroir) ----------
 const BACKGROUNDS = ['#FDE7EF', '#E3F4EF', '#FFF3D6', '#E3ECFB', '#F1E6FA', '#E8F5E9'];
-export function emojiSvg(emoji, variant = 0) {
+export function emojiSvg(item, variant = 0) { // item : emoji seul ou mot du catalogue
   const bg = BACKGROUNDS[variant % BACKGROUNDS.length];
   const angle = [0, -14, 12, 0, -8, 18][variant % 6];
   const scale = [1, 0.8, 1.1, 0.9, 1, 0.75][variant % 6];
   const flip = variant % 2 ? -1 : 1;
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="34" fill="${bg}"/>
-    <g transform="translate(100 104) rotate(${angle}) scale(${flip * scale} ${scale})"><text x="0" y="0" font-size="120" text-anchor="middle" dominant-baseline="middle">${emoji}</text></g></svg>`;
+    <g transform="translate(100 104) rotate(${angle}) scale(${flip * scale} ${scale})">${drawMark(item, 0, -4, 118)}</g></svg>`;
 }
 
 // Élément image d'un mot. style : 'best' (photo du parent > photo réelle > picto > dessin), 'photo', 'picto', 'picto2', 'drawing'.
 export function conceptVisual(concept, { style = 'best', variant = 0, size = '' } = {}) {
   const box = h('span', { class: `visual concept-visual ${size}`.trim(), dataset: { concept: concept.id } });
   const parentKey = `obj:${concept.id}`;
-  const showDrawing = () => { box.replaceChildren(svgNode(emojiSvg(concept.emoji || '❔', variant))); };
+  const showDrawing = () => { box.replaceChildren(gameSvg(emojiSvg(concept, variant))); };
   const show = (url) => { box.replaceChildren(h('img', { src: url, alt: '', class: 'visual-photo', loading: 'lazy' })); };
   if (style === 'best' && hasPhoto(parentKey)) return renderVisual({ vkey: parentKey, emoji: concept.emoji, label: concept.fr }, { button: false });
   showDrawing();

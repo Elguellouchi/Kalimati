@@ -82,6 +82,9 @@ function libreSources(box) {
   return sources;
 }
 
+// Lot AE : première image libre d'un mot, pour les dessins des jeux (images-jeux.js) ; null = garder l'emoji.
+export const freePicture = (emoji, word = '') => libreSources({ dataset: { emoji, word: slugKey(word) } })[0]?.src || null;
+
 function libreImage(box, sources) {
   const [first, ...rest] = sources;
   const img = h('img', { src: first.src, alt: '', class: first.cls, draggable: 'false', loading: 'lazy', decoding: 'async' });

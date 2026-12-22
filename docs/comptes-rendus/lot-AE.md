@@ -37,3 +37,11 @@ Branche : `lot-ae-darija-complete`, partie de `main` (2a191e6, v10.98).
 ## Tests lancés et résultat
 
 `npm test` complet, dont `tools/test-lot-ae.mjs` ; navigateur : `tools/e2e/lot-ae-sans-francais.spec.mjs` (Chromium et WebKit) dans la CI GitHub.
+
+### AE-11 — Les jeux montrent le même pictogramme que le reste de l'appli
+- Avant : les dessins des jeux écrivaient l'emoji du téléphone (⭐ pour « étoile de mer », 🚪 pour « armoire »), même quand un pictogramme existait pour le mot.
+- Après : `modules/images-jeux.js` met le pictogramme du mot dans tous les dessins de jeux (tailles, ombres, suites, positions, puzzles) ; l'emoji ne sert qu'en secours.
+- Puzzles : un paysage derrière le dessin ; plus aucune pièce vide. Test e2e pièce par pièce, moteur iPhone compris.
+- Darija : deux images d'un même jeu n'ont jamais le même mot (balle et ballon : كورة).
+- « Trouve l'intrus » : au moins trois images, même au niveau 1.
+- Phrases réécrites : E.6 (voix douce), G.5 (parties), C.7 (« n'est pas »), guillemets de C.3 et C.8.

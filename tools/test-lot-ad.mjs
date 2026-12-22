@@ -179,7 +179,9 @@ assert.match(vis, /pieceNode\(source, image, \{ c, r, pw, ph, width, height \}\)
 assert.match(vis, /const preview = sceneNode\(source, 220, 150\);/);
 const scene = read('modules/puzzle-scene.js');
 assert.ok(!/fillText/.test(scene), 'puzzle-scene : emoji en SVG');
-assert.match(scene, /createElementNS\(SVG_NS, 'text'\)/);
+// Lot AE : le dessin (pictogramme du mot, sinon emoji) reste du SVG dans la page, fabriqué par images-jeux.js.
+assert.match(scene, /gameSvg\(`<svg [\s\S]*drawMark\(emoji/);
+assert.match(read('modules/images-jeux.js'), /<text x=[\s\S]*<image href=/);
 assert.ok(read('sw.js').includes("'./modules/puzzle-scene.js'"), 'puzzle-scene.js précaché');
 ok('L AD-09 — puzzle : le dessin (emoji) est fait en SVG dans la page, image et pièces ; la photo reste découpée sur canvas');
 

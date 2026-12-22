@@ -765,3 +765,12 @@ html[dir="rtl"] body .util-rail :is(.util-label, .kid-shortcut .util-label) { li
 
 /* Lot AE — une longue liste déroulante ne sort jamais de l'écran (P.1, P.2). */
 select { max-width: 100%; text-overflow: ellipsis; }
+
+/* Lot AE — phrase à répéter : les petits mots sans image se lisent au centre de leur case (E.5). */
+.gesture-strip { flex-wrap: wrap; }
+.gesture.mot-seul { justify-content: center; min-width: 78px; }
+.gesture.mot-seul .label { font-size: 18px; font-weight: 700; }
+.gesture .label { font-size: 14px; }
+.gesture .step-num { z-index: 1; top: 2px; left: 5px; }
+.gesture:not(.mot-seul) { padding-top: 24px; }
+[dir="rtl"] .gesture .step-num { left: auto; right: 5px; }

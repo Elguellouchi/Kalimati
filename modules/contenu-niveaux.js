@@ -26,5 +26,5 @@ const LONG_WORDS = { veux: 'une:pomme,banane,orange,fraise,poire,pêche,datte,cr
 export const LONG_PHRASES = () => Object.entries(LONG_WORDS).flatMap(([kind, list]) => list.split(';').flatMap((group) => {
   const [article, names] = group.split(':');
   return names.split(',').map((name) => CATALOG.find((c) => c.fr === name)).filter(Boolean)
-    .map((c) => ({ id: `${kind}-${c.id}`, words: ['Je', ...(kind === 'veux' ? ['veux', 'manger'] : ['joue', 'avec']), article, c.fr], emoji: c.emoji }));
+    .map((c) => ({ id: `${kind}-${c.id}`, words: ['Je', ...(kind === 'veux' ? ['veux', 'manger'] : ['joue', 'avec']), article, c.fr], fr: c.fr, emoji: c.emoji }));
 }));

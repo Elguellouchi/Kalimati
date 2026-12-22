@@ -14,7 +14,7 @@ import { speak, sayWordIn, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOT
 import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, people, profile } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
-import { choiceBoard, sequenceBoard, tokenBoard, praise, bigCard, autoNext } from './widgets.js';
+import { choiceBoard, sequenceBoard, tokenBoard, praise, bigCard, autoNext, getGameChoiceCount } from './widgets.js';
 import { visualTimer, hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop, SHAPES, LOWER_LETTERS } from './ex-writing.js';
@@ -22,12 +22,13 @@ import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt }
 import { effectiveChoices } from './level-engine.js';
 import { CATALOG, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { conceptVisual, emojiSvg, prefetch } from './online-bank.js';
+import { drawMark, gameSvg, gameTile } from './images-jeux.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
 import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, SYLLABLES, SENTENCES, WEATHER, pronounVerb, LONG_PHRASES } from './contenu-niveaux.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
-import { arabicText } from './ecran-arabe.js';
+import { arabicText, sansHomonymes } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -38,12 +39,12 @@ const P = (goalId) => {
   const base = levelParams(l);
   return { ...base, choices: effectiveChoices(l, base.choices) };
 };
-const pool = (goalId, filter) => conceptsForLevel(P(goalId).catalogShare, filter);
+const pool = (goalId, filter) => sansHomonymes(conceptsForLevel(P(goalId).catalogShare, filter), getActiveLang());
 // choicesN : nombre de choix du niveau, borné par min/max (max 8 par défaut).
 // choicesWant : images à fournir au plateau, nombre du niveau + 1 de marge (plafonné à 8) pour la règle des 8 essais.
 const choicesN = (goalId, min = 2, max = 8) => Math.max(min, Math.min(max, P(goalId).choices));
 const choicesWant = (goalId) => Math.min(8, P(goalId).choices + 1);
-const emojiTile = (emoji, variant = 0) => { const s = h('span', { class: 'visual concept-visual' }); s.append(svgNode(emojiSvg(emoji, variant))); return s; };
+const emojiTile = (emoji, variant = 0) => { const s = h('span', { class: 'visual concept-visual' }); s.append(gameSvg(emojiSvg(emoji, variant))); return s; };
 const pic = (c, style = 'picto') => conceptVisual(c, { style });
 const say = (text) => setTimeout(() => speak(text), 300);
 const askLine = (text) => h('p', { class: 'ask' }, text, btn('🔊', () => speak(text), 'ghost tiny'));
@@ -92,7 +93,7 @@ function choiceGame(goalId, make) {
     if (ask) say(ask);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' }, ask ? askLine(ask) : null, t.top || null,
-      h('div', { class: t.wrap || '' }, choiceBoard({ gameId: goalId, targetId: target, targetWord: t.word || (correctChoice && (correctChoice.word || correctChoice.label || correctChoice.fr || correctChoice.spoken)) || null, choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTxt, onAnswer: (first, choice, outcome) => {
+      h('div', { class: t.wrap || '' }, choiceBoard({ gameId: goalId, targetId: target, targetCount: t.count, targetWord: t.word || (correctChoice && (correctChoice.word || correctChoice.label || correctChoice.fr || correctChoice.spoken)) || null, choices, cols: t.cols || Math.min(4, t.choices.length), praise: praiseTxt, onAnswer: (first, choice, outcome) => {
         rateFromOutcome(goalId, outcome, { item: t.item, meta: { level: p.level, stage: p.stage, ...(target ? { target } : {}), ...(t.form ? { form: t.form } : {}) } });
         after.replaceChildren(nextBtn(next));
       } })), after);
@@ -156,7 +157,7 @@ function coachGame(goalId, make) {
 
 // Montrer une séquence de cartes qui s'éclairent l'une après l'autre (gestes, mots).
 function showSequence(cards, rate = 0.85) {
-  const row = h('div', { class: 'gesture-strip' }, cards.map(([emoji, text], i) => h('div', { class: 'gesture' }, h('span', { class: 'step-num' }, String(i + 1)), emojiTile(emoji), h('span', { class: 'label' }, text))));
+  const row = h('div', { class: 'gesture-strip' }, cards.map(([emoji, text], i) => h('div', { class: emoji ? 'gesture' : 'gesture mot-seul' }, h('span', { class: 'step-num' }, String(i + 1)), emoji ? emojiTile(emoji) : null, h('span', { class: 'label' }, text))));
   const play = async () => {
     const cells = [...row.children];
     for (let i = 0; i < cells.length; i += 1) {
@@ -203,11 +204,11 @@ const a7 = coachGame('A.7', () => ({ item: 'apres-erreur', body: [bigCard('🙂'
   expected: 'Après une erreur, l’enfant continue la tâche sans cri ni refus.', labels: { plus: 'A continué calmement ✅' } }));
 
 // ---------- B : performance visuelle ----------
-const sizedEmoji = (emoji, scale) => { const s = h('span', { class: 'visual concept-visual' }); s.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><text x="100" y="108" font-size="${Math.round(160 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
+const sizedEmoji = (c, scale) => gameTile(c, { size: Math.round(146 * scale) });
 const b7 = orderGame('B.7', (rand, p) => {
   const n = Math.min(5, 3 + Math.floor(p.level / 300));
   const c = rPick(rand, pool('B.7'));
-  return { ask: 'Du plus petit au plus grand', item: c.id, steps: Array.from({ length: n }, (_, i) => ({ render: () => sizedEmoji(c.emoji, 0.3 + (0.7 * i) / (n - 1)) })) };
+  return { ask: 'Du plus petit au plus grand', item: c.id, steps: Array.from({ length: n }, (_, i) => ({ render: () => sizedEmoji(c, 0.3 + (0.7 * i) / (n - 1)) })) };
 });
 
 const b8 = choiceGame('B.8', (rand, p, pick) => {
@@ -232,8 +233,8 @@ const b8 = choiceGame('B.8', (rand, p, pick) => {
     .concat(rSample(rand, poolB8.filter((c) => !symbols.includes(c)), extraNeed))
     .slice(0, want - 1);
   return { ask: 'Qu’est-ce qui vient après ?', item: missing.id, word: missing.fr,
-    top: h('div', { class: 'pattern-row' }, line.slice(0, -1).map((c) => emojiTile(c.emoji)), h('span', { class: 'mystery' }, '❓')),
-    choices: [missing, ...others].map((c) => ({ correct: c === missing, render: () => emojiTile(c.emoji) })) };
+    top: h('div', { class: 'pattern-row' }, line.slice(0, -1).map((c) => emojiTile(c)), h('span', { class: 'mystery' }, '❓')),
+    choices: [missing, ...others].map((c) => ({ correct: c === missing, render: () => emojiTile(c) })) };
 });
 
 const b9 = () => trialLoop((next) => {
@@ -253,9 +254,9 @@ const b9 = () => trialLoop((next) => {
         if (!shown.includes(c)) { errors += 1; e.currentTarget.classList.add('faded'); return; }
         e.currentTarget.classList.add('right'); found += 1;
         if (found === k) { playClap(); rateFromOutcome('B.9', outcomeFromErrors(errors), { item: `${k}`, meta: { level: p.level, game: 'memoire' } }); after.replaceChildren(nextBtn(next)); }
-      } }, emojiTile(c.emoji)))), after);
+      } }, emojiTile(c)))), after);
   });
-  stage.append(askLine(exTx('Regarde bien…', getActiveLang())), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c.emoji))), glass.element);
+  stage.append(askLine(exTx('Regarde bien…', getActiveLang())), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c))), glass.element);
   setTimeout(() => glass.run(), 50);
   return stage;
 });
@@ -269,7 +270,8 @@ const b10 = choiceGame('B.10', (rand, p, pick) => {
   // L S-06 : le moteur choisit l'intrus (clé « groupe/intrus » comme item enregistré).
   const pickedOdd = pick(oddPool.map((c) => `${g1.id}/${c.id}`), () => `${g1.id}/${rPick(rand, oddPool).id}`);
   const odd = oddPool.find((c) => `${g1.id}/${c.id}` === pickedOdd.id) || rPick(rand, oddPool);
-  return { ask: 'Trouve l’intrus', item: `${g1.id}/${odd.id}`, word: odd.fr,
+  // Lot AE : à deux images, il n'y a pas d'intrus ; il en faut au moins trois, même au niveau 1.
+  return { ask: 'Trouve l’intrus', count: Math.max(3, getGameChoiceCount('B.10')), item: `${g1.id}/${odd.id}`, word: odd.fr,
     choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
 
@@ -302,8 +304,8 @@ const b12 = choiceGame('B.12', (rand, p, pick) => {
 const b13 = choiceGame('B.13', (rand, p, pick) => {
   const allB13 = pool('B.13', (c) => !['formes', 'lieux', 'corps'].includes(c.cat));
   const { target, set } = pickSet(pick, rand, allB13, (c) => c.id, choicesWant('B.13'));
-  const shadow = h('div', { class: 'big-card model-card silhouette' }, h('span', { class: 'visual concept-visual emoji' }, target.emoji)); // Lot AE : l'image seule ; avant, son fond coloré donnait un carré tout noir
-  return { ask: 'À qui est cette ombre ?', item: target.id, word: target.fr, top: shadow, choices: set.map((c) => ({ correct: c === target, render: () => emojiTile(c.emoji) })) };
+  const shadow = h('div', { class: 'big-card model-card silhouette' }, gameTile(target, { size: 150 })); // Lot AE : l'image seule ; avant, son fond coloré donnait un carré tout noir
+  return { ask: 'À qui est cette ombre ?', item: target.id, word: target.fr, top: shadow, choices: set.map((c) => ({ correct: c === target, render: () => emojiTile(c) })) };
 });
 
 const b14 = () => {
@@ -313,7 +315,7 @@ const b14 = () => {
     result.replaceChildren();
     const p = P('B.14');
     const c = rPick(nextTrialRandom('B.14'), pool('B.14', (x) => ['ferme', 'sauvages', 'vehicules', 'fruits'].includes(x.cat)));
-    buildPuzzle(area, c.emoji, p.level <= 300 ? 9 : 12, () => {
+    buildPuzzle(area, c, p.level <= 300 ? 9 : 12, () => {
       const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise('Puzzle terminé !'), h('label', { class: 'check' }, alone, ' Réalisé seule, sans aide'),
         btn('Enregistrer et puzzle suivant', async () => { await rateFromOutcome('B.14', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: c.id, meta: { game: 'puzzle' } }); start(); }, 'primary'));
@@ -325,7 +327,7 @@ const b14 = () => {
 
 // ---------- C : langage réceptif ----------
 const TINTS = [['rose', 0], ['vert', 1]];
-const tintedEmoji = (emoji, scale, variant) => { const s = h('span', { class: 'visual concept-visual' }); const bg = ['#FDE7EF', '#E3F4EF'][variant]; s.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="34" fill="${bg}"/><text x="100" y="108" font-size="${Math.round(130 * scale)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text></svg>`)); return s; };
+const tintedEmoji = (c, scale, variant) => gameTile(c, { size: Math.round(130 * scale), bg: ['#FDE7EF', '#E3F4EF'][variant] });
 const c5 = choiceGame('C.5', (rand, p, pick) => {
   const c = rPick(rand, pool('C.5', (x) => !['formes', 'lieux'].includes(x.cat)));
   const two = p.level > 300;
@@ -336,13 +338,13 @@ const c5 = choiceGame('C.5', (rand, p, pick) => {
   const optId = (o) => `${o.s}${o.t}`;
   const target = pickSet(pick, rand, options, optId, 1).target;
   const ask = `Montre le ${target.s} ${c.fr}${two ? ` sur fond ${target.t}` : ''}`;
-  return { ask, word: c.fr, item: optId(target), choices: rShuffle(rand, options).map((o) => ({ correct: o === target, render: () => tintedEmoji(c.emoji, o.k, o.v) })) };
+  return { ask, word: c.fr, item: optId(target), choices: rShuffle(rand, options).map((o) => ({ correct: o === target, render: () => tintedEmoji(c, o.k, o.v) })) };
 });
 
 const PREPS = ['sur', 'sous', 'dans', 'devant', 'derrière'];
 function prepScene(emoji, prep) {
   const box = '<rect x="50" y="95" width="100" height="70" rx="10" fill="#C8A26B" stroke="#8D6E63" stroke-width="4"/>';
-  const obj = (x, y, s = 60) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(emoji)}</text>`;
+  const obj = (x, y, s = 60) => drawMark(emoji, x, y, s);
   const svg = {
     sur: box + obj(100, 65),
     sous: '<rect x="40" y="40" width="120" height="16" rx="6" fill="#C8A26B"/><rect x="48" y="56" width="10" height="110" fill="#A1887F"/><rect x="142" y="56" width="10" height="110" fill="#A1887F"/>' + obj(100, 130, 54),
@@ -351,7 +353,7 @@ function prepScene(emoji, prep) {
     derrière: obj(150, 85, 56) + box,
   }[prep];
   const el = h('span', { class: 'visual concept-visual' });
-  el.append(svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`));
+  el.append(gameSvg(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`));
   return el;
 }
 const c6 = choiceGame('C.6', (rand, p, pick) => {
@@ -362,7 +364,7 @@ const c6 = choiceGame('C.6', (rand, p, pick) => {
   // C.6 : 5 prépositions au plus (3 avant le niveau 151), donc 5 images au plus.
   const want = Math.min(preps.length, choicesWant('C.6'));
   const shown = [target, ...rSample(rand, preps.filter((x) => x !== target), want - 1)];
-  return { ask: `Montre : ${c.fr} ${target} la boîte`, item: target, word: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c.emoji, x) })) };
+  return { ask: `Montre : ${c.fr} ${target} la boîte`, item: target, word: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c, x) })) };
 });
 
 const c7 = choiceGame('C.7', (rand, p, pick) => {
@@ -448,17 +450,17 @@ const e5 = coachGame('E.5', (rand, p) => {
   const ph = { ...rPick(rand, LONG_PHRASES()) };
   if (AR.inArabic()) ph.words = AR.longPhraseWords(ph.id.split('-')[0], arabicText(ph.words[4]));
   const words = p.level <= 300 ? ph.words.slice(1) : ph.words;
-  return { item: ph.id, body: [emojiTile(ph.emoji), ...showSequence(words.map((w) => ['💬', w]))], labels: { plus: 'Phrase répétée ✅' } };
+  return { item: ph.id, body: [...showSequence(words.map((w, i) => [i === words.length - 1 ? ph : '', w]))], labels: { plus: 'Phrase répétée ✅' } };
 });
 const e6 = coachGame('E.6', (rand) => {
   const [emoji, text, opts] = rPick(rand, VOICES);
-  return { item: text, body: [bigCard(emoji, text), btn('🔊 Exemple', () => speak(`${text}. Bonjour !`, opts), 'primary')], ask: `Dis « Bonjour » avec une ${text.toLowerCase()}`, labels: { plus: 'Voix adaptée ✅' } };
+  return { item: text, body: [bigCard(emoji, text), btn('🔊 Exemple', () => speak(`${text}. Bonjour !`, opts), 'primary')], ask: AR.inArabic() ? `${getActiveLang() === 'dr' ? 'ڭول' : 'قل'} «صباح الخير» ب${arabicText(text)}` : `Dis « Bonjour » avec une ${text.toLowerCase()}`, labels: { plus: 'Voix adaptée ✅' } };
 });
 
 // ---------- F : demandes ----------
 const f4 = coachGame('F.4', (rand) => {
   const c = rPick(rand, pool('F.4', (x) => ['repas', 'fruits', 'jouets'].includes(x.cat)));
-  return { item: c.id, body: showSequence([['🙋', 'Je veux'], [c.emoji, c.fr], ['🙏', 's’il te plaît']]), expected: `« Je veux ${c.fr}, s’il te plaît »`, labels: { plus: 'Demande complète ✅' } };
+  return { item: c.id, body: showSequence([['🙋', 'Je veux'], [c, c.fr], ['🙏', 's’il te plaît']]), expected: `« Je veux ${c.fr}, s’il te plaît »`, labels: { plus: 'Demande complète ✅' } };
 });
 const f5 = coachGame('F.5', (rand) => {
   const [emoji, text] = rPick(rand, OBSTACLES);
@@ -495,7 +497,7 @@ const g7 = coachGame('G.7', (rand) => {
 const whGame = (goalId, list) => choiceGame(goalId, (rand, p, pick) => {
   // L S-06 : le moteur choisit la réponse-cible (item enregistré = libellé de la réponse).
   const { target: first, set } = pickSet(pick, rand, list, (x) => x[2], Math.min(list.length, choicesWant(goalId)));
-  return { ask: first[0], item: first[2], choices: set.map(([, emoji, label]) => ({ correct: label === first[2], label, render: () => emojiTile(emoji) })) };
+  return { ask: first[0], item: first[2], choices: set.map(([, emoji, label]) => ({ correct: label === first[2], label, render: () => emojiTile({ emoji, fr: label }) })) };
 });
 const h6 = coachGame('H.6', (rand) => {
   const g = rPick(rand, GROUPS.filter((x) => x.items.length >= 6 && !x.id.startsWith('tag')));
@@ -510,7 +512,7 @@ const h7 = choiceGame('H.7', (rand, p, pick) => {
   // L S-06 : le moteur choisit le mot-cible (premier mot de la paire, comme item enregistré).
   const { target: first, set } = pickSet(pick, rand, OPPOSITES, (x) => x[1], Math.min(OPPOSITES.length, choicesWant('H.7')));
   const [e, w, oe, ow] = first;
-  return { ask: `Le contraire de « ${w} », c’est…`, item: w, top: bigCard(e, w), choices: [{ correct: true, label: ow, render: () => emojiTile(oe) }, ...set.slice(1).map(([, , xe, xw]) => ({ correct: false, label: xw, render: () => emojiTile(xe) }))] };
+  return { ask: `Le contraire de « ${w} », c’est…`, item: w, top: bigCard(e, w), choices: [{ correct: true, label: ow, render: () => emojiTile({ emoji: oe, fr: ow }) }, ...set.slice(1).map(([, , xe, xw]) => ({ correct: false, label: xw, render: () => emojiTile({ emoji: xe, fr: xw }) }))] };
 });
 
 // ---------- K, L, M, N, P ----------

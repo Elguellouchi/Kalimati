@@ -100,3 +100,13 @@ assert.ok(!/setTimeout\(\(\) => e\.currentTarget/.test(read('modules/ex-online.j
 const voices = JSON.parse(read('voix/index.json'));
 for (const l of ['fr', 'dr']) for (const id of Object.keys(voices[l])) assert.ok(fs.existsSync(path.join(ROOT, `voix/${l}/${id}.mp3`)), `son annoncé mais absent : ${l}/${id}`);
 ok('L AE-05 — pluriels de C.10, D.5, T.3 et sons absents : réparés');
+
+// L AE-06 : dans un jeu en darija, deux images n'ont jamais le même mot (balle et ballon : كورة).
+const { sansHomonymes } = await load('modules/ecran-arabe.js');
+const { darijaOf } = await load('modules/word-lang.js');
+const { CATALOG } = await load('modules/catalog.js');
+const uniques = sansHomonymes(CATALOG, 'dr').map((x) => (darijaOf(x.fr, x.id) || { ar: x.fr }).ar);
+assert.equal(new Set(uniques).size, uniques.length);
+assert.ok(uniques.length < CATALOG.length && uniques.length > CATALOG.length - 20);
+assert.equal(sansHomonymes(CATALOG, 'fr'), CATALOG);
+ok(`L AE-06 — ${uniques.length} mots darija tous différents dans les jeux`);

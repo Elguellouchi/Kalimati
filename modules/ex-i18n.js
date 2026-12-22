@@ -151,6 +151,8 @@ function noFrench(text, lang, raw, entry = null) {
   return text;
 }
 
+const serre = (text) => text.replace(/«\s+/g, '«').replace(/\s+»/g, '»'); // guillemets arabes collés au mot
+
 export function exTx(fr, lang, vars) {
   const raw = fr === undefined || fr === null ? fr : String(fr);
   if (!raw || lang === 'fr' || !lang) return withVars(raw, lang || 'fr', vars);
@@ -167,16 +169,16 @@ export function exTx(fr, lang, vars) {
     [/^Compte les (.+)$/, (x) => ({ dr: '7seb ' + x, dra: 'عد ' + x, ar: 'عد ' + x })],
     [/^Touche d'abord l'image « (.+?) »(.*)$/, (x, rest) => {
       const tr = (word) => rest.replace(/, puis «/g, word);
-      return { dr: '9iss lwel tsawra « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس الأول التصويرة «' + x + '»' + tr('، من بعد «'), ar: 'المس أولاً الصورة « ' + x + '»' + tr('، ثم «') };
+      return { dr: '9iss lwel tsawra « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس الأول التصويرة «' + x + '»' + serre(tr('، من بعد «')), ar: 'المس أولاً الصورة «' + x + '»' + serre(tr('، ثم «')) };
     }],
     [/^Touche « (.+?) »(.*)$/, (x, rest) => {
       const tr = (word) => rest.replace(/, puis «/g, word);
-      return { dr: '9iss « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس «' + x + '»' + tr('، من بعد «'), ar: 'المس «' + x + '»' + tr('، ثم «') };
+      return { dr: '9iss « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس «' + x + '»' + serre(tr('، من بعد «')), ar: 'المس «' + x + '»' + serre(tr('، ثم «')) };
     }],
     [/^Montre : (.+)$/, (x) => ({ dr: 'Wri : ' + x, dra: 'وري: ' + x, ar: 'أرني: ' + x })],
     [/^Montre « (.+) »$/, (x) => ({ dr: 'Wri « ' + x + ' »', dra: 'وري «' + x + '»', ar: 'أرني «' + x + '»' })],
-    [/^Montre celui qui n’est PAS : (.+)$/, (x) => ({ dr: 'Wri li machi howa : ' + x, dra: 'وري لي ماشي هو: ' + x, ar: 'أرني الذي ليس: ' + x })],
-    [/^Montre et dis les parties : (.+)$/, (x) => ({ dr: 'Wri w gol l7wayej : ' + x, dra: 'وري وڭول الحوايج: ' + x, ar: 'أرني وسمِّ الأجزاء: ' + x })],
+    [/^Montre celui qui n’est PAS : (.+)$/, (x) => ({ dr: 'Wri lia li machi mn : ' + x, dra: 'وري ليا اللي ماشي من: ' + x, ar: 'أرني الذي ليس: ' + x })],
+    [/^Montre et dis les parties : (.+)$/, (x) => ({ dr: 'Wri w gol l7wayej : ' + x, dra: 'وري وڭول الأجزاء ديال: ' + x, ar: 'أرني وسمِّ الأجزاء: ' + x })],
     [/^Montre le (.+)$/, (x) => ({ dr: 'Wri ' + x, dra: 'وري ' + x, ar: 'أرني ' + x })],
     [/^Montre-moi (.+)$/, (x) => ({ dr: 'Wri li ' + x, dra: 'وري لي ' + x, ar: 'أرني ' + x })],
     [/^Trouve la petite lettre de (.+)$/, (x) => ({ dr: 'L9a l7erf sghir dyal ' + x, dra: 'لقى الحرف الصغير ديال ' + x, ar: 'اعثر على الحرف الصغير لـ ' + x })],

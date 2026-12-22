@@ -49,20 +49,62 @@ test('retour au français : l’écran reprend ses textes', async ({ page }) => 
   await expect(page.locator('.home-grid .tile-talk')).toContainText('Parler');
 });
 
-test('puzzle : chaque pièce montre un morceau de dessin', async ({ page }) => {
-  await open(page, 'dr');
-  await page.evaluate(async () => {
-    const spaces = await import('/modules/spaces.js');
-    const db = await import('/db.js');
-    const holder = document.createElement('div');
-    holder.id = 'essai-puzzle';
-    document.body.append(holder);
-    const nav = spaces.createNavigator({ container: holder, state: { lang: 'dr', parent: false, cards: await db.getAllCards(), onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} });
-    nav.openGoal('B.2');
+const openGame = (page, goal, lang = 'dr') => page.evaluate(async ([id, l]) => {
+  const spaces = await import('/modules/spaces.js');
+  const db = await import('/db.js');
+  const widgets = await import('/modules/widgets.js');
+  await (await import('/modules/visuals.js')).loadVisuals();
+  widgets.markGameDemoSeen(id, { persist: false });
+  document.getElementById('essai-jeu')?.remove();
+  const holder = document.createElement('div');
+  holder.id = 'essai-jeu';
+  holder.style.cssText = 'position:fixed;inset:0;overflow:auto;z-index:9999;background:#fff';
+  document.body.append(holder);
+  spaces.createNavigator({ container: holder, state: { lang: l, parent: false, cards: await db.getAllCards(), onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal(id);
+}, [goal, lang]);
+
+// Une pièce « vide » n'a que le dégradé du ciel : ni couleur franche, ni blanc pur.
+const pieceHasDrawing = async (page, piece) => {
+  const data = (await piece.screenshot()).toString('base64');
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const px = g.getImageData(8, 8, c.width - 16, c.height - 16).data;
+    let n = 0;
+    for (let i = 0; i < px.length; i += 4) { const low = Math.min(px[i], px[i + 1], px[i + 2]); if (low < 176 || low > 250) n += 1; }
+    return n > px.length / 4 / 50;
+  }, data);
+};
+
+for (const goal of ['B.2', 'B.14']) {
+  test(`puzzle ${goal} : aucune pièce vide`, async ({ page }) => {
+    await open(page, 'dr');
+    await openGame(page, goal);
+    const pieces = page.locator('#essai-jeu .puzzle-piece');
+    await expect(pieces.first()).toBeVisible();
+    const n = await pieces.count();
+    expect(n).toBeGreaterThanOrEqual(4);
+    for (let i = 0; i < n; i += 1) await expect.poll(() => pieceHasDrawing(page, pieces.nth(i)), { message: `pièce ${i + 1}` }).toBe(true);
   });
-  const pieces = page.locator('#essai-puzzle .puzzle-piece');
-  await expect(pieces.first()).toBeVisible();
-  const shot = await pieces.nth(1).screenshot();
-  expect(shot.length).toBeGreaterThan(300);
-  expect(await page.locator('#essai-puzzle .puzzle-piece').count()).toBeGreaterThanOrEqual(4);
+}
+
+test('jeux : le pictogramme du mot, pas l’emoji du téléphone', async ({ page }) => {
+  await open(page, 'dr');
+  for (const goal of ['B.1', 'B.7', 'B.8', 'B.13', 'C.5', 'C.6', 'G.4']) {
+    await openGame(page, goal);
+    await expect(page.locator('#essai-jeu .visual :is(image, img)').first(), goal).toBeAttached();
+    await page.waitForTimeout(300);
+    expect(await page.locator('#essai-jeu .concept-visual text').count(), goal).toBe(0);
+  }
+});
+
+test('« Trouve l’intrus » : au moins trois images, même au premier niveau', async ({ page }) => {
+  await open(page, 'dr');
+  await openGame(page, 'B.10');
+  await expect.poll(() => page.locator('#essai-jeu .choices .choice').count()).toBeGreaterThanOrEqual(3);
 });

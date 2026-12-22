@@ -1,12 +1,13 @@
 // ecran-arabe.js — Lot AE (v10.99) : applique texte-arabe.js à tout ce qui s'affiche, en darija et en arabe.
-// Dépendances : texte-arabe.js, languages.js (écriture de la darija).
-// API exportée : wantsArabic, syncArabicScreen, arabicScreenReady, arabicText.
+// Dépendances : texte-arabe.js, word-lang.js, languages.js (écriture de la darija).
+// API exportée : wantsArabic, syncArabicScreen, arabicScreenReady, arabicText, sansHomonymes.
 // État partagé : un seul observateur de la page ; le texte d'origine de chaque morceau est gardé pour revenir en arrière.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ae.mjs (moteur), e2e « pas de français en darija ».
 // Un élément marqué translate="no" est laissé tel quel : lettres et syllabes qui SONT l'exercice, texte tapé par le parent.
 import { loadArabicTexts, toArabic, arabicTextsReady } from './texte-arabe.js';
 import { getDarijaScript } from './languages.js';
+import { darijaOf } from './word-lang.js';
 
 const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
 const SKIP = 'script,style,textarea,[contenteditable="true"],[translate="no"]';
@@ -20,6 +21,18 @@ export const wantsArabic = (lang) => lang === 'ar' || (lang === 'dr' && getDarij
 
 // Texte pour la langue en cours : utile à la voix, qui ne lit pas l'écran.
 export const arabicText = (text, lang = current) => (wantsArabic(lang) ? toArabic(text, lang) : text);
+// Deux mots français peuvent n'en faire qu'un (balle et ballon : كورة). Dans un même jeu, l'enfant aurait
+// deux bonnes réponses : on n'en garde qu'un.
+export function sansHomonymes(list, lang = current) {
+  if (!wantsArabic(lang)) return list;
+  const seen = new Set();
+  return list.filter((c) => {
+    const name = (lang === 'dr' && darijaOf(c.fr, c.id)?.ar) || arabicText(c.fr, lang);
+    if (seen.has(name)) return false;
+    seen.add(name);
+    return true;
+  });
+}
 
 const skipped = (el) => !el || Boolean(el.closest && el.closest(SKIP));
 
