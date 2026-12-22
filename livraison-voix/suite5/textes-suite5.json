@@ -1,0 +1,635 @@
+{
+ "note": "Cinquième passage : 9 syllabes, نفق et les phrases du tableau des 47.",
+ "textes": [
+  {
+   "cle": "z01",
+   "texte": "كِـ",
+   "dire": "كِه",
+   "guide": "\"ki\", short",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-8d8fb528"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "z02",
+   "texte": "قَـ",
+   "dire": "قَه",
+   "guide": "\"qa\", short, deep back-of-throat q",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-f3db935b"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "z03",
+   "texte": "تِف",
+   "dire": "تِفْ",
+   "guide": "\"tif\", short",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-3eca06dc"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "z04",
+   "texte": "حِـ",
+   "dire": "حِه",
+   "guide": "\"Hi\", short, breathy throat H",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-4b8f83a8"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "z05",
+   "texte": "عَـ",
+   "dire": "عَه",
+   "guide": "\"3a\", short, Arabic ayn",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-cc28496e"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "z06",
+   "texte": "شَـ",
+   "dire": "شَه",
+   "guide": "\"sha\", short",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-dfe5494a"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "z07",
+   "texte": "جَـ",
+   "dire": "جَه",
+   "guide": "\"ja\", short, soft French j",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-26f94b3a"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "z08",
+   "texte": "سُـ",
+   "dire": "سُه",
+   "guide": "\"su\", short, vowel \"oo\"",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-4783daa7"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "z09",
+   "texte": "ئِـ",
+   "dire": "إِه",
+   "guide": "\"i\", short, starting with a glottal stop",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-4bdbf010"
+   ],
+   "fr": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "p01",
+   "texte": "نفق",
+   "dire": "نفق",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-lieux-tunnel"
+   ],
+   "fr": "",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p14",
+   "texte": "نغسل شعري بالشامبوان",
+   "dire": "نغسل شعري بالشامبوان",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-2c16f488"
+   ],
+   "fr": "Laver les cheveux (Shampoing)",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p16",
+   "texte": "نغسل يديا مزيان",
+   "dire": "نغسل يديا مزيان",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-a81b3e58"
+   ],
+   "fr": "Se laver les mains (complet)",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p20",
+   "texte": "نمسح ودنيا وعنقي",
+   "dire": "نمسح ودنيا وعنقي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-7001ca5a"
+   ],
+   "fr": "Oreilles, lèvres & corps propre",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p22",
+   "texte": "ناخد المعلقة",
+   "dire": "ناخد المعلقة",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-89154e3e"
+   ],
+   "fr": "Prendre la cuillère",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p23",
+   "texte": "نوكل المونيكة",
+   "dire": "نوكل المونيكة",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-1eddce18"
+   ],
+   "fr": "Nourrir la poupée",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p24",
+   "texte": "ننعس المونيكة ونغطيها",
+   "dire": "ننعس المونيكة ونغطيها",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-03ca493b"
+   ],
+   "fr": "La coucher avec sa couverture",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p25",
+   "texte": "نعلق الشكارة ديالي",
+   "dire": "نعلق الشكارة ديالي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-9f171718"
+   ],
+   "fr": "Ranger son sac au porte-manteau",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p26",
+   "texte": "نجلس فبلاصتي",
+   "dire": "نجلس فبلاصتي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-380a0279"
+   ],
+   "fr": "S'asseoir à sa place",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p27",
+   "texte": "نرتب الرسم ديالي",
+   "dire": "نرتب الرسم ديالي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-2b535d45"
+   ],
+   "fr": "Ranger le dessin",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p28",
+   "texte": "نخرج الدفتر",
+   "dire": "نخرج الدفتر",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-787199a3"
+   ],
+   "fr": "Sortir le cahier",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p29",
+   "texte": "ناخد التيشورت",
+   "dire": "ناخد التيشورت",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-5c6c0a6e"
+   ],
+   "fr": "Prendre le tee-shirt",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p30",
+   "texte": "ندخل راسي",
+   "dire": "ندخل راسي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-e1082efb"
+   ],
+   "fr": "Passer la tête",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p31",
+   "texte": "ندخل يد وحدة",
+   "dire": "ندخل يد وحدة",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-0d9ef59a"
+   ],
+   "fr": "Passer un bras",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p32",
+   "texte": "ندخل اليد الأخرى",
+   "dire": "ندخل اليد الأخرى",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-7db116af"
+   ],
+   "fr": "Passer l'autre bras",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p33",
+   "texte": "نجبد التيشورت للتحت",
+   "dire": "نجبد التيشورت للتحت",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-3f5b4982"
+   ],
+   "fr": "Tirer en bas",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p34",
+   "texte": "نشد لسان الصباط",
+   "dire": "نشد لسان الصباط",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-012fef34"
+   ],
+   "fr": "Prendre la languette",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p35",
+   "texte": "نجبد السكراتش",
+   "dire": "نجبد السكراتش",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-6fcb62af"
+   ],
+   "fr": "Tirer le scratch",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p36",
+   "texte": "نورك باش نسد",
+   "dire": "نورك باش نسد",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-4f78dd28"
+   ],
+   "fr": "Appuyer pour fermer",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p37",
+   "texte": "نجلس",
+   "dire": "نجلس",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-52920098"
+   ],
+   "fr": "S'asseoir",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p38",
+   "texte": "نحل الصباط",
+   "dire": "نحل الصباط",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-7743c718"
+   ],
+   "fr": "Ouvrir la chaussure",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p39",
+   "texte": "ندخل رجلي",
+   "dire": "ندخل رجلي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-73537992"
+   ],
+   "fr": "Mettre le pied",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p40",
+   "texte": "نسد السكراتش",
+   "dire": "نسد السكراتش",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-9b38a9a0"
+   ],
+   "fr": "Fermer le scratch",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p43",
+   "texte": "نحك يدي مع يدي",
+   "dire": "نحك يدي مع يدي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-2ad95951"
+   ],
+   "fr": "Frotter les paumes ensemble",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p48",
+   "texte": "نغسل جبهتي وحناكي ودقني",
+   "dire": "نغسل جبهتي وحناكي ودقني",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-d5e8d10a"
+   ],
+   "fr": "Laver le front, les joues et le menton",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p50",
+   "texte": "ننشف وجهي بالفوطة بشوية",
+   "dire": "ننشف وجهي بالفوطة بشوية",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-4a589ce5"
+   ],
+   "fr": "Tamponner mon visage avec la serviette",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p51",
+   "texte": "ننقز فالدواور",
+   "dire": "ننقز فالدواور",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-fed6610c"
+   ],
+   "fr": "Sauter dans les cerceaux",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p52",
+   "texte": "نحبي تحت النفق",
+   "dire": "نحبي تحت النفق",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-abf1149c"
+   ],
+   "fr": "Ramper sous le tunnel",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p53",
+   "texte": "نرمي الكرة فالسلة",
+   "dire": "نرمي الكرة فالسلة",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-aae1d68e"
+   ],
+   "fr": "Lancer la balle dans le panier",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p54",
+   "texte": "ندير الدفتر",
+   "dire": "ندير الدفتر",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-cc43bb49"
+   ],
+   "fr": "Mettre le cahier",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p55",
+   "texte": "ندير الطروس",
+   "dire": "ندير الطروس",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-63a4b2de"
+   ],
+   "fr": "Mettre la trousse",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p56",
+   "texte": "ندير الڭوتي",
+   "dire": "ندير الڭوتي",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-a58f7764"
+   ],
+   "fr": "Mettre le goûter",
+   "types": [
+    "nouveau"
+   ]
+  },
+  {
+   "cle": "p57",
+   "texte": "نسد المحفظة",
+   "dire": "نسد المحفظة",
+   "guide": "",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-bc743f0f"
+   ],
+   "fr": "Fermer le cartable",
+   "types": [
+    "nouveau"
+   ]
+  }
+ ]
+}
