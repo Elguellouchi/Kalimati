@@ -708,9 +708,9 @@ function memoryLocal(values = {}) {
     };
     const { loadDefaultVoices, defaultVoiceUrl, sayCard } = await import('../speech.js');
     await loadDefaultVoices();
-    assert.equal(defaultVoiceUrl({ id: 'u-fixture', lexicon: { wordId: 'c-base-oui' }, wordId: 'c-base-non', sayFr: 'Oui' }, 'fr'), './voix/fr/c-base-oui.mp3');
-    assert.equal(defaultVoiceUrl({ id: 'u-fixture', wordId: 'c-base-oui', sayFr: 'Oui' }, 'fr'), './voix/fr/c-base-oui.mp3');
-    assert.equal(defaultVoiceUrl({ id: 'c-base-oui', fr: 'Oui' }, 'fr'), './voix/fr/c-base-oui.mp3');
+    assert.equal(defaultVoiceUrl({ id: 'u-fixture', lexicon: { wordId: 'c-base-oui' }, wordId: 'c-base-non', sayFr: 'Oui' }, 'fr'), `./voix/fr/c-base-oui.mp3?h=${index.hf['c-base-oui']}`);
+    assert.equal(defaultVoiceUrl({ id: 'u-fixture', wordId: 'c-base-oui', sayFr: 'Oui' }, 'fr'), `./voix/fr/c-base-oui.mp3?h=${index.hf['c-base-oui']}`);
+    assert.equal(defaultVoiceUrl({ id: 'c-base-oui', fr: 'Oui' }, 'fr'), `./voix/fr/c-base-oui.mp3?h=${index.hf['c-base-oui']}`);
     assert.equal(defaultVoiceUrl({ id: 'c-base-oui', sayFr: 'Texte modifié' }, 'fr'), null);
     assert.equal(defaultVoiceUrl({ id: 'u-fixture', lexicon: { wordId: 'c-base-oui' }, sayAr: index.dr['c-base-oui'] }, 'dr'), `./voix/dr/c-base-oui.mp3?h=${index.h['c-base-oui']}`);
 
@@ -721,7 +721,7 @@ function memoryLocal(values = {}) {
 
     audioStarts.length = 0;
     await sayCard({ id: 'u-index', lexicon: { wordId: 'c-base-oui' }, sayFr: 'Oui' }, 'fr');
-    assert.deepEqual(audioStarts, ['./voix/fr/c-base-oui.mp3']);
+    assert.deepEqual(audioStarts, [`./voix/fr/c-base-oui.mp3?h=${index.hf['c-base-oui']}`]);
     assert.equal(spoken.length, 0);
 
     audioStarts.length = 0;

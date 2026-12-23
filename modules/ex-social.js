@@ -9,7 +9,7 @@
 import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
 import { speak, COUPE } from '../speech.js';
-import { recordTrial, ratingPanel, midName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
+import { recordTrial, removeTrial, ratingPanel, midName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
 import { inArabic } from './contenu-arabe.js';
 import { personne, dePersonne } from './articles-fr.js';
 import { rateFromOutcome } from './auto-rating.js';
@@ -38,7 +38,7 @@ export function boutonObservation(label, cls, statut, ecrire, apres) {
         if (annuler.disabled) return;
         annuler.disabled = true;
         try {
-          for (const essai of essais) await db.deleteTrial(essai.id);
+          for (const essai of essais) await removeTrial(essai);
           statut.replaceChildren();
           apres('annule');
         } catch (error) { noter('observation_non_annulee', error); annuler.disabled = false; }

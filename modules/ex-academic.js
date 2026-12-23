@@ -22,7 +22,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { hasTxTranslation } from './section-i18n.js'; // ligne à part : tools/test-design-d.mjs lit la précédente mot à mot
 import { isAmazighLang } from './languages.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rInt, rShuffle, rSample } from './levels.js';
-import { pickCloseDistractors, modelMemory, confusableLetters, confusableSounds, letterCasing, applyCase, soundForStage } from './lot-q.js';
+import { pickCloseDistractors, modelMemory, letterFamilyFor, confusableLetters, confusableSounds, letterCasing, applyCase, soundForStage } from './lot-q.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
 const L = (key, vars) => tx(key, getActiveLang(), vars);
@@ -51,16 +51,6 @@ const levelFor = (goalId) => {
   const state = levelOf(goalId);
   const p = levelParams(state.currentLevel);
   return { p, stage: p.stage };
-};
-
-// Famille de lettres proches d'une lettre (L Q-18) : B/D/P/Q, M/N, E/F, O/Q.
-const letterFamilyFor = (answer) => {
-  const key = String(answer || '').toUpperCase();
-  const close = new Set([key, ...confusableLetters(key)]);
-  if (key === 'O') close.add('Q');
-  if (key === 'Q') { ['D', 'P', 'O'].forEach((x) => close.add(x)); }
-  const tag = [...close].sort().join('');
-  return (l) => (close.has(String(l || '').toUpperCase()) ? tag : null);
 };
 
 // Famille de sons proches (L Q-21 Q.2) : B/P, D/T, F/V, M/N.

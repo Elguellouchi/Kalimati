@@ -11,7 +11,7 @@ import { h, btn, shuffle, pick, sleep } from './util.js';
 import { speak, direBientot, sayCard, sayCards, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { canRecord, playClap } from '../media.js';
 import { creerMicro } from './capteurs.js';
-import { recordTrial, corrigerEssai, ratingPanel, profile } from './aba.js';
+import { recordTrial, removeTrial, corrigerEssai, ratingPanel, profile } from './aba.js';
 import { boutonEncore, siAffiche } from './ex-academic.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { bigCard, videoModel, praise, choiceBoard, autoNext } from './widgets.js';
@@ -325,7 +325,7 @@ function g3(ctx) {
       clearTimeout(armed); armed = 0;
       busy = true;
       try {
-        if (done.length) await db.deleteTrial(done[done.length - 1].id);
+        if (done.length) await removeTrial(done[done.length - 1]); // Lot AL (A16-17) : le niveau suit l'annulation
         else await recordTrial('G.3', 'plus', { item: item.id, meta: { place } });
         await draw();
       } catch { cell.textContent = label; total.before(nonNote()); }

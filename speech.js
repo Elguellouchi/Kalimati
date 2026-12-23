@@ -33,8 +33,7 @@ let finirLecteur = null; // Lot AL (A03-02, A03-35) : termine la lecture du lect
 let queueToken = 0; // change à chaque son coupé
 let arrets = 0; // change à chaque stopSpeaking() : une suite commencée avant ne continue pas
 let lastCancel = 0;
-// Android peut effacer une phrase en cours si plus rien ne la référence : on la garde ici.
-let currentUtterance = null;
+let currentUtterance = null; // gardée ici : Android peut effacer une phrase en cours si plus rien ne la référence
 
 export function stopSpeaking() {
   arrets += 1;
