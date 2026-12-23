@@ -319,7 +319,7 @@ const MONDE = ['en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
     renderAll: () => ordre.push(`rendu, cadenas ${app.state.parent ? 'ouvert' : 'fermé'}`), resetTalkFilters: () => ordre.push('filtres'), openSpace: (x) => ordre.push(x),
   };
   magasins.utteranceLogs = new Map();
-  const encart = async () => { const b = createWordWeekScreen(app).wordOfWeekBox(); document.body.replaceChildren(b); await dodo(80); return b; };
+  const encart = async () => { const b = createWordWeekScreen(app).wordOfWeekBox(); document.body.replaceChildren(b); for (let i = 0; i < 100 && /Chargement/.test(b.textContent); i += 1) await dodo(30); await dodo(80); return b; };
   let boite = await encart();
   const bouton = (re) => boite.querySelectorAll('button').find((b) => re.test(b.textContent));
   assert.match(boite.textContent, /Un mot court et très utile/);

@@ -167,8 +167,11 @@ export async function getAtecHistory() {
 }
 
 // Change la liste gardée sans jamais la réécrire à partir de ce que montre l'écran : lecture et écriture d'un seul bloc.
+// Relecture R4 : un ancien fichier rendu à la 11.06 n'a que l'ancien nom. L'écran montre ces bilans ; on part donc d'eux, sinon le premier
+// bilan ajouté ou retiré les faisait tous disparaître.
 async function changerBilans(change) {
-  await db.updateSetting(ATEC_KEY, (old) => change(Array.isArray(old) ? old : []));
+  const copie = await db.getSetting(ATEC_COPY_KEY);
+  await db.updateSetting(ATEC_KEY, (old) => change([old, copie].find(Array.isArray) || []));
   try {
     await db.updateSetting(ATEC_COPY_KEY, (old) => (Array.isArray(old) ? change(old) : undefined));
   } catch { noter('caught_copie_bilans_non_enregistree'); }

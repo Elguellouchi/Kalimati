@@ -1,6 +1,6 @@
 // ex-abc.js — Journal scientifique des comportements à problème (méthode ABA / FBA : ABC + SEAT + Scatterplot).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, ui-icons.js, aba.js, error-log.js.
+// Dépendances : db.js, util.js, ui-icons.js, aba.js, deux-touchers.js, error-log.js.
 // API exportée : suggestFunction, csvCell, exportAbcCsv, abcSummaryCard, abcScreen, SETTING_EVENTS, ANTECEDENTS, BEHAVIORS, CONSEQUENCES, FUNCTIONS_SEAT, REPLACEMENTS…
 // État partagé : aucun (l'état du formulaire est propre à chaque ouverture de l'écran).
 // Journal erreurs : caught_abc_* (enregistrement, lecture, suppression, export).
@@ -11,6 +11,7 @@ import * as db from '../db.js';
 import { h, btn, uid, dayKey, addDays, percent, svgNode } from './util.js';
 import { iconLabel } from './ui-icons.js';
 import { clinic, INTERVENANTS, ENVIRONMENTS, profile } from './aba.js';
+import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export const SETTING_EVENTS = [
@@ -431,15 +432,13 @@ export function abcScreen(nav) {
     const names = (list, ids) => ids.flatMap((id, i) => [i ? ', ' : '', h('span', {}, labelOf(list, id))]);
     const rowStatus = h('span', { class: 'note' });
     // Lot AL (A16-03) : deux touchers pour supprimer.
-    let sure = false;
+    const garde = deuxTouchers(); // Relecture R4 : un double toucher involontaire ne supprime pas
     const remove = btn(iconLabel('trash-2', 'Supprimer'), async () => {
-      if (!sure) {
-        sure = true;
-        remove.replaceChildren('Supprimer ?');
-        setTimeout(() => { sure = false; remove.replaceChildren(...iconLabel('trash-2', 'Supprimer')); }, 4000);
-        return;
-      }
       if (remove.disabled) return;
+      if (!garde.confirme({
+        montrer: () => { remove.replaceChildren('Supprimer ?'); },
+        cacher: () => { remove.replaceChildren(...iconLabel('trash-2', 'Supprimer')); },
+      })) return;
       remove.disabled = true;
       try { await db.deleteAbcLog(l.id); } catch {
         noterErreur('caught_abc_suppression');

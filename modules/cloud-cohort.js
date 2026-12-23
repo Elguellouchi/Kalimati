@@ -1,6 +1,6 @@
 // cloud-cohort.js — Étude clinique pseudonymisée et boîte « Synchronisation Équipe & Étude Clinique ».
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, aba.js, network-policy.js, cloud-sync.js, sync-screen.js, sync-oubli.js, followup-schema.js, store-app.js, app-address.js, error-log.js.
+// Dépendances : db.js, util.js, aba.js, network-policy.js, cloud-sync.js, sync-screen.js, sync-oubli.js, followup-schema.js, store-app.js, app-address.js, deux-touchers.js, error-log.js.
 // API exportée : withdrawClinicalCohortData, deleteEncryptedRelayBundle, syncClinicalCohort, identiteEtude, computeClinicalCohortMetrics, exportClinicalCohortReportJson, cloudSyncAndCohortBox.
 // État partagé : aucun ; réglages clinicalCohort… (numéro, jeton, accord, dernier envoi, lignes à retirer).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (envoi ou retrait refusé, choix non enregistré).
@@ -22,6 +22,7 @@ import { ACCORD_ETUDE, ACCORD_ETUDE_KEY, JETON_ETUDE_KEY, accordEtude, copieReti
 import { appBaseUrl } from './app-address.js';
 import { ageYearsOf } from './followup-schema.js';
 import { isStoreApp, storeTextsForPage } from './store-app.js';
+import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const COHORT_RANDOM_ID_KEY = 'clinicalCohortRandomId'; // v10.5 : identifiant tiré au hasard (plus dérivé du prénom)
@@ -292,14 +293,9 @@ export function cloudSyncAndCohortBox(options = {}) {
 
   // Bouton en 2 touchers (pas de fenêtre du téléphone) : le 1er demande confirmation pendant 4 s.
   const confirmBtn = (label, action) => {
-    let armed = null;
+    const garde = deuxTouchers(); // Relecture R4 : un double toucher involontaire ne confirme pas
     const b = btn(label, async () => {
-      if (!armed) {
-        b.textContent = 'Toucher encore pour confirmer';
-        armed = setTimeout(() => { armed = null; b.textContent = label; }, 4000);
-        return;
-      }
-      clearTimeout(armed); armed = null; b.textContent = label;
+      if (!garde.confirme({ montrer: () => { b.textContent = 'Toucher encore pour confirmer'; }, cacher: () => { b.textContent = label; } })) return;
       try { await action(); } catch (err) { body.querySelector('.sync-status')?.replaceChildren(`⚠️ ${err.message || err}`); }
     }, 'ghost tiny');
     return b;

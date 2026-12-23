@@ -3,7 +3,7 @@
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 // strip-controller.js — bande de phrase : rendu des cartes, conjugaison affichée, suggestions et lecture.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./ecran-arabe.js, ./error-log.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./parler-textes.js, ./talk-modes.js, ./tap-engine.js, ./twin-language.js, ./utterance-log.js, ./util.js.
+// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./deux-touchers.js, ./ecran-arabe.js, ./error-log.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./parler-textes.js, ./talk-modes.js, ./tap-engine.js, ./twin-language.js, ./utterance-log.js, ./util.js.
 // API exportée : createStripController (renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkPhrase, setupStrip).
 // État partagé : state.strip, state.playing, state.lang, state.parent, state.cards, state.space, state.modeling, state.model, state.talkMode, state.onlyReviewed, state.amazighScript, state.twin.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (phrase non calculée, mesure non gardée).
@@ -11,6 +11,7 @@
 import { COUPE, sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, unlockAudio } from '../speech.js';
 import { clearConfirmNeeded, echoPracticeEnabled, suggestionsFor } from './aac-plus.js';
 import { isFallbackMode } from './db-fallback.js';
+import { TROP_VITE_MS } from './deux-touchers.js';
 import { wantsArabic } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { logOrtho } from './ex-ortho.js';
@@ -450,11 +451,14 @@ export function createStripController(app) {
     clearBtn.setAttribute('aria-label', 'Tout effacer'); clearBtn.removeAttribute('title');
     // v10.5 (F11) : option du parent « 2 touchers sur ✕ » (éteinte par défaut). 1er toucher = « ✕ ? » pendant 3 s.
     let confirmTimer = null;
+    let demandeLe = 0;
     const endConfirm = () => { clearTimeout(confirmTimer); confirmTimer = null; };
     clearBtn.onclick = () => {
       if (undoStrip) { state.strip = undoStrip; endUndo(); renderStrip(); return; }
       if (!state.strip.length) return;
+      if (confirmTimer && performance.now() - demandeLe < TROP_VITE_MS) return; // Relecture R4 : un double toucher tremblé effaçait la phrase malgré l'option
       if (clearConfirmNeeded() && !confirmTimer) {
+        demandeLe = performance.now();
         clearBtn.textContent = '✕ ?';
         clearBtn.setAttribute('aria-label', 'Toucher encore pour tout effacer');
         confirmTimer = setTimeout(() => { confirmTimer = null; clearBtn.replaceChildren(...dessin); nameClear(); clearBtn.setAttribute('aria-label', 'Tout effacer'); }, 3000);
