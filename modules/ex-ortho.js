@@ -21,7 +21,7 @@ import { nativeSpeak, nativeTtsAvailable } from './native-bridge.js';
 import { clinic, profile, firstName, midSister } from './aba.js';
 import { arabicText } from './ecran-arabe.js';
 import { getDarijaScript } from './languages.js';
-import { getChildGender } from './morphology.js';
+import { childGenderKnown, getChildGender } from './morphology.js';
 import { enTete } from './articles-fr.js';
 import { renderVisual } from './visuals.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -244,11 +244,12 @@ function dttcWorkshop(ctx) {
 const W = (emoji, fr, dr = '', ar = '', std = '') => ({ emoji, fr, dr, ar, std });
 const SENTENCES = () => {
   // Lot AL (A14-75, A14-78, A14-83) : « طفلي » sans prénom, verbe accordé avec « fille / garçon » du profil, « Mon frère ou ma sœur ».
-  const boy = getChildGender() === 'boy' || !profile.name; // « طفلي » est masculin
-  const child = profile.name || 'طفلي';
+  const boy = getChildGender() === 'boy' || (!profile.name && !childGenderKnown()); // « طفلي », « ولدي » sont masculins
+  const child = profile.name || (boy ? 'طفلي' : 'بنتي'); // 11.07 (réponse 25)
+  const enfant = profile.name || (boy ? 'طفلي' : 'طفلتي');
   const sibling = profile.sister || 'أخي أو أختي';
   return [
-    [W('🧒', firstName(), firstName('dr'), child, child), W('😋', 'mange', boy ? 'kayakoul' : 'katakoul', boy ? 'كياكل' : 'كتاكل', boy ? 'يأكل' : 'تأكل'), W('🍎', 'la pomme', 'teffaha', 'التفاحة', 'التفاحة'), W('🔴', 'rouge', '7emra', 'الحمرا', 'الحمراء'), W('🏠', 'à la maison', 'f dar', 'فالدار', 'في البيت')],
+    [W('🧒', firstName(), firstName('dr'), child, enfant), W('😋', 'mange', boy ? 'kayakoul' : 'katakoul', boy ? 'كياكل' : 'كتاكل', boy ? 'يأكل' : 'تأكل'), W('🍎', 'la pomme', 'teffaha', 'التفاحة', 'التفاحة'), W('🔴', 'rouge', '7emra', 'الحمرا', 'الحمراء'), W('🏠', 'à la maison', 'f dar', 'فالدار', 'في البيت')],
     [W('👨', 'Papa', 'Baba', 'بابا', 'بابا'), W('👅', 'boit', 'kaychrab', 'كيشرب', 'يشرب'), W('🥛', 'le lait', 'l 7lib', 'الحليب', 'الحليب'), W('♨️', 'chaud', 'skhoun', 'السخون', 'الساخن'), W('🍽️', 'dans la cuisine', 'f l kouzina', 'فالكوزينة', 'في المطبخ')],
     [W('👩', 'Maman', 'Mama', 'ماما', 'ماما'), W('📖', 'lit', 'katqra', 'كتقرا', 'تقرأ'), W('📕', 'le livre', 'l ktab', 'الكتاب', 'الكتاب'), W('🔵', 'bleu', 'zreq', 'الزرق', 'الأزرق'), W('🛋️', 'dans le salon', 'f salon', 'فالصالون', 'في الصالون')],
     [W('👧', enTete(midSister()), sibling, sibling, sibling), W('🤾', 'lance', 'katlou7', 'كتلوح', profile.sister ? 'ترمي' : 'يرمي'), W('⚽', 'le ballon', 'l kora', 'الكرة', 'الكرة'), W('🟡', 'jaune', 'sefra', 'الصفرا', 'الصفراء'), W('🌳', 'au parc', 'f jerda', 'فالجردة', 'في الحديقة')],
@@ -309,8 +310,8 @@ const C = (emoji, fr, ar = '') => ({ emoji, fr, ar });
 const SCENARIOS = () => [
   { id: 'bulles', fn: 'mand', scene: '🫧', text: 'Le pot de bulles est fermé. Je n’arrive pas à l’ouvrir.', ok: C('🤝', 'Aide-moi, s’il te plaît', 'عاوني عافاك'), no: [C('😭', 'Je crie'), C('🚶', 'Je pars')] },
   { id: 'doudou', fn: 'mand', scene: '🧸', text: 'Mon doudou est trop haut sur l’étagère.', ok: C('🤝', 'Aide-moi', 'عاوني'), no: [C('🧗', 'Je grimpe sur l’étagère'), C('😭', 'Je pleure')] },
-  { id: 'avion', fn: 'tact', scene: '✈️', text: 'Un avion passe dans le ciel !', ok: C('👉', 'Regarde, un avion !', 'شوف، طيارة'), no: [C('🙈', 'Je ne dis rien'), C('🖐️', 'Au revoir')] },
-  { id: 'chat', fn: 'tact', scene: '🐱', text: 'Un petit chat entre dans le jardin.', ok: C('👉', 'Regarde, un chat !', 'شوف، مش'), no: [C('🙈', 'Je ne dis rien'), C('🙏', 'Merci')] },
+  { id: 'avion', fn: 'tact', scene: '✈️', text: 'Un avion passe dans le ciel !', ok: C('👉', 'Regarde, un avion !', 'كنشوف طيارة'), no: [C('🙈', 'Je ne dis rien'), C('🖐️', 'Au revoir')] },
+  { id: 'chat', fn: 'tact', scene: '🐱', text: 'Un petit chat entre dans le jardin.', ok: C('👉', 'Regarde, un chat !', 'كنشوف مش'), no: [C('🙈', 'Je ne dis rien'), C('🙏', 'Merci')] },
   { id: 'brocoli', fn: 'refusal', scene: '🥦', text: 'On me donne des brocolis. Je n’en veux pas.', ok: C('🙅', 'Non merci', 'لا شكرا'), no: [C('🤬', 'Je jette l’assiette'), C('😭', 'Je crie')] },
   { id: 'tablette', fn: 'refusal', scene: '📱', text: `${enTete(midSister())} veut ma tablette. Je n’ai pas fini.`, ok: C('⏳', 'Attends, s’il te plaît', 'تسنى عافاك'), no: [C('👊', 'Je tape'), C('😭', 'Je crie')] },
   { id: 'cadeau', fn: 'question', scene: '🎁', text: 'Papa cache quelque chose dans son dos.', ok: C('❓', 'C’est quoi ?', 'شنو هادا؟'), no: [C('🙏', 'Merci'), C('🖐️', 'Au revoir')] },

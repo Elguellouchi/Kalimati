@@ -2,7 +2,7 @@
 // Lot L (L4.1, L4.2) : premier écran de l'espace Émotions. Sentir n'est pas un exercice :
 // aucun score, aucun essai noté. Seul le journal des mots garde l'émotion touchée (sans donnée personnelle).
 // Dépendances : util.js, visuals.js, speech.js, morphology.js, utterance-log.js,
-// coping-choices.js, section-i18n-emotions.js, ecran-arabe.js, lot-l-i18n.js, error-log.js.
+// coping-choices.js, section-i18n-emotions.js, ecran-arabe.js, lot-l-i18n.js, accord-enfant.js, error-log.js.
 // API exportée : feelingsChoices.
 import { h } from './util.js';
 import { renderVisual } from './visuals.js';
@@ -13,6 +13,7 @@ import { COPING_CHOICES } from './coping-choices.js';
 import { phraseEmotion, moyenDeCalme, traduitIci } from './section-i18n-emotions.js';
 import { arabicText } from './ecran-arabe.js';
 import { lotLText, LOT_L_TEXT } from './lot-l-i18n.js';
+import { accordRond } from './accord-enfant.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Les cinq émotions de la maquette L4.1, chacune avec sa couleur douce (jamais de rouge).
@@ -140,7 +141,7 @@ export function feelingsChoices(lang = 'fr', { parent = false } = {}) {
   };
 
   const grid = h('div', { class: 'feel-grid' }, FEELINGS.map((feeling) => {
-    const label = lotLText(feeling.key, lang);
+    const label = accordRond(feeling.key, lang, lotLText(feeling.key, lang)); // 11.07 (réponse 25)
     const circle = h('button', {
       type: 'button',
       class: `feel-circle feel-${feeling.id}`,
@@ -151,7 +152,7 @@ export function feelingsChoices(lang = 'fr', { parent = false } = {}) {
     },
     h('span', { class: 'feel-face' }, renderVisual({ vkey: `emotion:${feeling.id}`, label }, { button: false })),
     h('span', { class: 'feel-label' }, label),
-    isArabic(lang) ? null : h('span', { class: 'feel-dr', dir: 'rtl' }, LOT_L_TEXT.dr[feeling.key]),
+    isArabic(lang) ? null : h('span', { class: 'feel-dr', dir: 'rtl' }, accordRond(feeling.key, 'dr', LOT_L_TEXT.dr[feeling.key])),
     h('span', { class: 'check-dot', 'aria-hidden': 'true' }, '✓'));
     circles.push(circle);
     return circle;

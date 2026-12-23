@@ -31,7 +31,7 @@ assert.equal(dr('Encore quelques étoiles'), 'مازال خاصك نجوم');
 assert.doesNotMatch(read('modules/rewards-kids.js'), /speak\(`Encore \$\{/);
 // Coin calme : la phrase suit l'enfant (garçon, fille) et n'est plus coupée par la fermeture.
 const calm = read('modules/calm.js');
-assert.match(calm, /getChildGender\(\) === 'boy' \? 'برافو، أنا هادئ' : 'برافو، أنا هادئة'/);
+assert.match(calm, /getChildGender\(\) === 'boy' \? 'برافو، أنا هادي' : 'برافو، أنا هادية'/); // 11.07 (réponses 9 et 25) : « Calme » = هادي / هادية
 assert.match(calm, /await attendreSilence\(\d+\); if \(overlay && overlay === opened\) closeCalm\(\)/);
 ok('L AG-03 — étoiles et coin calme : phrases justes, dites en entier');
 

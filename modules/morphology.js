@@ -43,7 +43,7 @@ export async function loadMorphologyState() {
   const savedGender = await db.getSetting('childGender');
   genderKnown = savedGender === 'boy' || savedGender === 'girl';
   if (genderKnown) childGenderCached = savedGender;
-  setLocaleChildGender(childGenderCached); // v10.40 : les autres langues s'accordent aussi
+  setLocaleChildGender(childGenderCached, genderKnown); // v10.40 : les autres langues s'accordent aussi
 }
 
 export const getTense = () => currentTense;

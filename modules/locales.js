@@ -1,7 +1,7 @@
 // locales.js — Accès aux fichiers locales/<lang>.json : menus, noms des dossiers, mots des cartes et leur forme dite.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : locales-data.js.
-// API exportée : localeUiTable, localeUi, localeCategories, localeCategoryById, brancherTableArabe, sansTraductionArabe, localeLexicon, setLocaleChildGender, localeWord, localeTtsText, localeEntry, localeHasWord.
+// API exportée : localeUiTable, localeUi, localeCategories, localeCategoryById, brancherTableArabe, sansTraductionArabe, localeLexicon, setLocaleChildGender, localeChildGender, localeWord, localeTtsText, localeEntry, localeHasWord.
 // État partagé : genre de l'enfant (childGender), pour les mots qui s'accordent ; table arabe branchée au démarrage.
 // Journal erreurs : aucun.
 // Tests : tools/test-locales.mjs, tools/test-lot-al-a18.mjs.
@@ -46,7 +46,9 @@ const entree = (code, cardId) => localeLexicon(code)[cardId] ?? MOTS_DESSINES[co
 //   - { m, f } : deux formes selon l'enfant qui parle (« Cansado » / « Cansada »).
 //     Chaque forme est une chaîne, ou { label, tts } (arabe : mot affiché + forme vocalisée).
 let childGender = 'girl';
-export const setLocaleChildGender = (g) => { childGender = g === 'boy' ? 'boy' : 'girl'; };
+let genreConnu = false; // 11.07 (réponse 25) : vrai quand le parent a répondu « fille » ou « garçon »
+export const setLocaleChildGender = (g, connu = true) => { childGender = g === 'boy' ? 'boy' : 'girl'; genreConnu = connu; };
+export const localeChildGender = () => (genreConnu ? childGender : null);
 const pickForm = (entry) => {
   if (!entry || typeof entry !== 'object' || !entry.gender || typeof entry.gender !== 'object') return entry;
   return pickGender(entry);

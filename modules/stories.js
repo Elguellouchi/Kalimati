@@ -5,7 +5,7 @@
 // stories.js — histoires sociales : lecture page par page, éditeur parent, photos et voix du parent.
 // v10.62 : en-tête de documentation ajouté.
 // Dépendances : ../db.js, ./util.js, ../speech.js, ../media.js, ./capteurs.js, ./deux-touchers.js, ./visuals.js, ./aba.js, ./friends.js,
-//   ./section-i18n.js, ./error-log.js.
+//   ./section-i18n.js, ./accord-enfant.js, ./error-log.js.
 // API exportée : DEFAULT_STORIES, histoiresRemises, storiesView.
 // État partagé : aucun (reçoit ctx.isParent(), ctx.lang() et ctx.onCleanup()).
 // Journal erreurs : histoires illisibles ou non enregistrées, micro refusé, autocollant non donné, photo non effacée.
@@ -20,6 +20,7 @@ import { renderVisual, clearVisual, hasPhoto } from './visuals.js';
 import { firstName } from './aba.js';
 import { unlockFriendSticker } from './friends.js';
 import { tx, storyLabel } from './section-i18n.js';
+import { accordHistoire, PHRASES_HISTOIRE } from './accord-enfant.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const STORIES_KEY = 'stories';
@@ -33,7 +34,7 @@ export const DEFAULT_STORIES = () => [
     P('🩺', 'Le docteur écoute mon cœur. C’est froid, mais ça ne fait pas mal.', 'Tbib kaysme3 l9elbi.'),
     P('👄', 'Il regarde dans ma bouche et dans mes oreilles. J’ouvre grand la bouche.', 'N7el fommi.'),
     P('🙂', 'Le docteur m’aide à rester en bonne santé.', 'Tbib kay3awenni.'),
-    P('🌟', 'C’est fini ! Je suis fière de moi.', 'Salina! Ana fer7ana.'),
+    P('🌟', 'C’est fini ! Je suis fière de moi.', 'Salina! Bravo 3liya!'),
   ] },
   { id: 'coiffeur', emoji: '💇‍♀️', title: 'Je vais chez le coiffeur', pages: [
     P('🏪', 'Je vais chez le coiffeur pour couper mes cheveux.', 'Ghadi n9ess cha3ri.'),
@@ -54,7 +55,7 @@ export const DEFAULT_STORIES = () => [
     P('🎧', 'Je peux mettre mes mains sur mes oreilles ou mon casque.', 'N7et ydiya 3la wdniya.'),
     P('🫁', 'Je respire doucement : j’inspire, je souffle.', 'Ntnffes b chwiya.'),
     P('🤝', 'Je peux dire « Aide-moi » ou « J’ai peur ».', 'Ngoul 3awnni.'),
-    P('🙂', 'Le bruit s’arrête. Je suis en sécurité.', 'Sda3 sala. Ana mzyana.'),
+    P('🙂', 'Le bruit s’arrête. Je suis en sécurité.', 'Sda3 sala. Ana labas.'),
   ] },
   { id: 'ecole_inclusion', emoji: '🏫', title: 'À l’école avec mes camarades (Inclusion)', pages: [
     P('👧', 'À l’école, chaque enfant apprend à sa façon. Moi, j’utilise parfois des images pour parler.', 'F l medrasa, kanhder b tsawer.'),
@@ -65,7 +66,7 @@ export const DEFAULT_STORIES = () => [
   ] },
   { id: 'fratrie_jeu', emoji: '👭', title: 'Jouer avec ma sœur (Fratrie)', pages: [
     P('👭', 'Ma sœur et moi, on aime passer de bons moments ensemble.', 'Ana w khti kanl3bou bjouj.'),
-    P('⏳', 'Chacune son tour : d’abord toi, ensuite moi, avec le sablier.', 'Marra nti, marra ana.'),
+    P('⏳', 'Chacune son tour : d’abord toi, ensuite moi, avec le sablier.', 'Marra lik, marra liya.'),
     P('🗣️', 'Si je veux un jouet ou une pause, je le demande avec ma carte ou mes mots.', 'Ila bghit chi 7aja, kantlebha b l karta.'),
     P('🫂', 'On se respecte et on reste calmes même quand on n’est pas d’accord.', 'Kan7tarmo b3diyatna.'),
   ] },
@@ -76,7 +77,7 @@ const donnerBouma = () => unlockFriendSticker('bouma').catch(() => noteErreur('c
 
 // Ce que l'application a écrit. Tout autre texte vient du parent : il est montré et dit tel quel (A03-13, A15-50, A19-04).
 const DORIGINE = new Map(DEFAULT_STORIES().map((s) => [s.id, s]));
-const PHRASES_DORIGINE = new Set([...A_REMPLIR, ...DEFAULT_STORIES().flatMap((s) => s.pages.flatMap((p) => [p.text, p.dr]))]);
+const PHRASES_DORIGINE = new Set([...A_REMPLIR, ...PHRASES_HISTOIRE, ...DEFAULT_STORIES().flatMap((s) => s.pages.flatMap((p) => [p.text, p.dr]))]);
 const titreDuParent = (story) => DORIGINE.get(story.id)?.title !== story.title;
 const titre = (story, lang) => h('span', titreDuParent(story) ? { translate: 'no' } : {}, titreDuParent(story) ? story.title : storyLabel(story, lang));
 
@@ -111,7 +112,7 @@ async function readPage(page, lang) {
     if (await playBlob(voix) !== false) return; // dit, ou coupé exprès
     noteErreur('caught_histoire_voix_illisible');
   }
-  const texte = lang === 'dr' && page.dr ? page.dr : page.text;
+  const texte = accordHistoire(lang === 'dr' && page.dr ? page.dr : page.text);
   await speak(texte, PHRASES_DORIGINE.has(texte) ? {} : { lang: 'fr', enFrancais: true });
 }
 
@@ -247,7 +248,9 @@ export function storiesView(ctx) {
     const lang = ctx.lang();
     const page = story.pages[index];
     const last = index === story.pages.length - 1;
-    const label = lang === 'dr' && page.dr ? page.dr : page.text;
+    // 11.07 (réponse 25) : « Je suis fier de moi » pour un garçon. Ce qui est rangé et ce que le parent a écrit ne changent pas.
+    const label = accordHistoire(lang === 'dr' && page.dr ? page.dr : page.text);
+    const enFrancais = accordHistoire(page.text);
     const telQuel = (texte) => (PHRASES_DORIGINE.has(texte) ? null : 'no'); // la phrase du parent n'est pas traduite à moitié
     // Lot AL (R3-08) : la page est relue au moment du toucher. La voix du parent finit de s'écrire juste après « Terminé » ;
     // avec la page d'avant, la voix du téléphone parlait à sa place.
@@ -257,7 +260,7 @@ export function storiesView(ctx) {
       h('div', { class: 'row' }, btn(tx('allStories', lang), list, 'ghost'), ctx.isParent() ? btn('✏️ Modifier', () => editor(id), 'ghost') : null),
       h('h3', {}, `${story.emoji} `, titre(story, lang)),
       h('button', { type: 'button', class: 'big-card story-page', onclick: () => readPage(pageActuelle(index), ctx.lang()) }, pageVisual(story, page),
-        h('span', { class: 'label', translate: telQuel(label) }, label), lang === 'dr' && page.text && page.dr ? h('small', { translate: telQuel(page.text) }, page.text) : null),
+        h('span', { class: 'label', translate: telQuel(label) }, label), lang === 'dr' && page.text && page.dr ? h('small', { translate: telQuel(enFrancais) }, enFrancais) : null),
       h('div', { class: 'order-slots' }, story.pages.map((_, j) => h('span', { class: `order-slot${j <= index ? ' on' : ''}` }, String(j + 1)))),
       h('div', { class: 'row center' },
         index > 0 ? btn('◀', () => go(index - 1), 'ghost big-arrow') : null,

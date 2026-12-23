@@ -1,6 +1,6 @@
 // calm.js — Coin calme toujours accessible : respiration, compter, bulles et demande de pause.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, visuals.js, media.js, friends.js, error-log.js, calm-sounds.js, section-i18n-emotions.js.
+// Dépendances : util.js, speech.js, visuals.js, media.js, friends.js, error-log.js, calm-sounds.js, accord-enfant.js, section-i18n-emotions.js.
 // API exportée : closeCalm, openCalm.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -12,9 +12,10 @@ import { speak, stopSpeaking, arabicVoiceLikely } from '../speech.js';
 import { renderVisual, EMOTIONS } from './visuals.js';
 import { playBeep, playClap } from '../media.js';
 import { friendCompanionBanner, unlockFriendSticker } from './friends.js';
+import { accordFrancais } from './accord-enfant.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { profile, saveProfile } from './aba.js';
-import { getChildGender } from './morphology.js';
+import { childGenderKnown, getChildGender } from './morphology.js';
 import { attendreSilence } from './file-voix.js';
 import { lotLText } from './lot-l-i18n.js';
 import { calmSoundsSupported, calmSoundKind, startCalmSound, stopCalmSound, setCalmVolume, getCalmVolume } from './calm-sounds.js';
@@ -53,7 +54,7 @@ const say = (fr, ar, lang) => {
 function calmDone(text, lang) {
   text.textContent = texteCalme('Bravo, je suis calme 🌈', lang);
   try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_telephone_sans_son_le_coin_calme_reste_u', { module: 'modules/calm.js', sev: 'warn' }); }
-  say('Bravo, je suis calme', getChildGender() === 'boy' ? 'برافو، أنا هادئ' : 'برافو، أنا هادئة', lang);
+  say('Bravo, je suis calme', getChildGender() === 'boy' ? 'برافو، أنا هادي' : 'برافو، أنا هادية', lang);
   // Lot 10 (L10-03) : « 😌 Je suis calme » ferme le coin calme après un court merci.
   if (doneTimer) clearTimeout(doneTimer);
   // Lot AG : la fermeture coupait la phrase ; elle attend sa fin (2,5 s au plus).
@@ -184,9 +185,11 @@ function feelings(lang) {
     if (!ailleurs) return say(f[g], f[g + 1], lang);
     return speak(phraseEmotion(e.id, null, lang) || lotLText('pain', lang), { lang, rate: 0.75 });
   };
+  // 11.07 (réponse 25) : le mot écrit suit l'enfant, comme la phrase dite. Sans réponse du parent, le mot d'avant.
+  const mot = (e) => (ailleurs || (childGenderKnown() && ['dr', 'ar'].includes(lang)) ? motEmotion(e, lang) : accordFrancais(e.fr));
   return h('section', { class: 'calm-block calm-feel' }, h('h3', {}, ailleurs ? `💬 ${lotLText('feelTitle', lang)}…` : '💬 Je me sens…'),
     h('div', { class: 'choices', style: { '--cols': 3 } }, list.map((e) => h('button', { type: 'button', class: 'choice', onclick: () => dire(e) },
-      renderVisual({ vkey: e.vkey }, { button: false }), h('span', { class: 'label' }, ailleurs ? motEmotion(e, lang) : e.fr)))),
+      renderVisual({ vkey: e.vkey }, { button: false }), h('span', { class: 'label' }, mot(e))))),
     h('div', { class: 'choices', style: { '--cols': 2 } }, NEEDS.map(([emoji, fr, ar]) => h('button', { type: 'button', class: 'choice', onclick: () => say(fr, ar, lang) },
       h('span', { class: 'emoji' }, emoji), h('span', { class: 'label' }, texteCalme(fr, lang))))));
 }

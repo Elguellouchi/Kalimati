@@ -9,10 +9,10 @@
 // Journal erreurs : caméra refusée, essai non écrit.
 // Tests : tools/test-lot-n3.mjs et tools/test-lot-n4.mjs.
 import { h, btn } from './util.js';
-import { speak } from '../speech.js';
+import { aSaVoix, speak } from '../speech.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { creerCamera } from './capteurs.js';
-import { motEmotion } from './section-i18n-emotions.js';
+import { darijaDuVisage, motEmotion } from './section-i18n-emotions.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { MIRROR_GOAL, mirrorTrial } from './ateliers-n3-logic.js';
@@ -24,7 +24,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 export const MIRROR_FACES = [
   { id: 'content', fr: 'Content', dr: 'فرحان' },
   { id: 'triste', fr: 'Triste', dr: 'حزين' },
-  { id: 'colere', fr: 'En colère', dr: 'مغضوب' },
+  { id: 'colere', fr: 'En colère', dr: 'مقلق' }, // 11.07 (réponse 9) : le mot de la carte
   { id: 'calme', fr: 'Calme', dr: 'هادي' },
 ];
 
@@ -51,8 +51,8 @@ export function mirrorWorkshop(ctx = {}) {
   let recorded = 0;
 
   // Lot AL (A15-37) : une seule source par visage, le mot écrit est le mot dit. Avant, l'enfant lisait « مقلق » et entendait
-  // « مغضوب ». Darija : les mots enregistrés de MIRROR_FACES. Autres langues : le mot des cartes, accordé avec l'enfant.
-  const label = (face) => (lang === 'dr' ? face.dr : (lang === 'fr' ? face.fr : motEmotion(faceById(face.id), lang)));
+  // « مغضوب ». Darija : les mots enregistrés, accordés avec l'enfant si le parent a répondu (11.07, réponse 25). Autres langues : le mot des cartes, accordé aussi.
+  const label = (face) => (lang === 'dr' ? darijaDuVisage(face.id, aSaVoix) : (lang === 'fr' ? face.fr : motEmotion(faceById(face.id), lang)));
   const say = (text) => (arabic ? speak(text, { lang: 'ar' }) : speak(text));
 
   const video = h('video', { class: 'atelier-video', autoplay: true, playsinline: true, muted: true });
