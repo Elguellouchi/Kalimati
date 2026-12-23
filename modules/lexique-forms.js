@@ -1,23 +1,22 @@
 // lexique-forms.js — affiche les formes darija d'une carte (pluriel, passé) au parent seulement.
 // v10.66 (Lot 16, L16-02) : bouton « Voir formes » sur la carte, jamais en mode enfant.
-// Dépendances : ./util.js.
+// Dépendances : ./util.js, ./section-i18n.js.
 // API exportée : cardForms, openCardForms.
 // État partagé : aucun.
 // Journal erreurs : aucun (lecture seule, aucune donnée personnelle).
 // Tests : tools/test-lexique.mjs, tools/e2e/lexique.spec.mjs.
 
 import { h } from './util.js';
+import { getActiveLang } from './section-i18n.js';
 
 const TEXTS = {
-  fr: { title: 'Formes du mot', plural: 'Pluriel', past: 'Passé', none: 'Aucune forme enregistrée.', close: 'Fermer' },
-  dr: { title: 'أشكال الكلمة', plural: 'الجمع', past: 'الماضي', none: 'ما كاينة حتى صيغة.', close: 'سد' },
-  ar: { title: 'أشكال الكلمة', plural: 'الجمع', past: 'الماضي', none: 'لا توجد صيغة محفوظة.', close: 'إغلاق' },
+  fr: { title: 'Formes du mot', plural: 'Pluriel', past: 'Passé', close: 'Fermer' },
+  dr: { title: 'أشكال الكلمة', plural: 'الجمع', past: 'الماضي', close: 'سد' },
+  ar: { title: 'أشكال الكلمة', plural: 'الجمع', past: 'الماضي', close: 'إغلاق' },
 };
 
-function labels() {
-  const code = String(document.documentElement.lang || 'fr').slice(0, 2).toLowerCase();
-  return TEXTS[code] || TEXTS.fr;
-}
+// Lot AL (A06-23) : la langue de l'enfant, pas celle de la page : en darija la page dit « ar-MA », et « سد » n'était jamais montré.
+const labels = () => TEXTS[getActiveLang()] || TEXTS.fr;
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');
 

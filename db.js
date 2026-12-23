@@ -375,6 +375,8 @@ export const getCard = (id) => readDecrypted('cards', (s) => s.get(id));
 export const putCard = (card) => ifCardsOpen(() => putEncrypted('cards', card));
 export const putCards = (cards) => ifCardsOpen(() => putAllEncrypted('cards', cards));
 export const deleteCard = (id) => ifCardsOpen(() => removeInOrder('cards', id));
+// Lot AL (A06-18) : plusieurs cartes d'un coup, toutes ou aucune.
+export const deleteCards = (ids) => ifCardsOpen(() => inOrder('cards', () => run('cards', 'readwrite', (s) => { ids.forEach((id) => s.delete(id)); return null; })));
 export const clearCards = () => ifCardsOpen(() => inOrder('cards', () => run('cards', 'readwrite', (s) => s.clear())));
 
 // ---------- Réglages ----------

@@ -5,11 +5,11 @@
 //   Aucun chiffre n'est inventé : tout vient de modules/voice-packs.js et de la base locale.
 // Dépendances : db.js, util.js, ui-icons.js, error-log.js, languages.js, voice-packs.js,
 //   storage-warning.js (formatBytes), study-mode.js.
-// API exportée : amazighVoicesScreen(nav, state, home), amazighVoicesParentScreen(nav, state).
-//   `home` est l'écran d'où l'on vient : le bouton « Retour » y ramène.
+// API exportée : amazighVoicesScreen(nav, state, home), amazighVoicesParentScreen(nav).
+//   `home` est l'écran d'où l'on vient : « Retour » y ramène, même après être passé par le réglage adulte.
 // État partagé : state.parent (lecture seule) ; aucune écriture.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME si la lecture des packs échoue (sans donnée d'enfant).
-// Tests : tools/test-lot4-qualite.mjs, tools/test-mode-etude.mjs, tools/e2e/ (accueil).
+// Tests : tools/test-lot-al-a06.mjs, tools/test-lot4-qualite.mjs, tools/test-mode-etude.mjs, tools/e2e/ (accueil).
 // v10.79 (Lot design J) : remplace le paragraphe technique de l'accueil par une fiche lisible.
 // Rien ne part sur internet : seul le pack vocal du site se télécharge si un adulte le demande.
 
@@ -19,21 +19,13 @@ import { appIcon, uiIcon } from './ui-icons.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { LANGS, isAmazighLang } from './languages.js';
 import {
-  amazighVoiceStatus, autoInstallAmazighVoicePack, getInstalledVoicePacks, retryAmazighVoicePack,
+  amazighVoiceStatus, getInstalledVoicePacks, retryAmazighVoicePack,
 } from './voice-packs.js';
 import { formatBytes } from './storage-warning.js';
 import { isStudyMode } from './study-mode.js';
 
 const AMAZIGH_LANGS = LANGS.filter((lang) => isAmazighLang(lang.code));
-// Une erreur du journal ne doit pas boucler : on compte, on n'insiste pas.
-let journalFailures = 0;
-const reportFailure = (detail) => {
-  try {
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'amazigh-voices-screen', sev: 'warn' });
-  } catch {
-    journalFailures += 1;
-  }
-};
+const reportFailure = (detail) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'amazigh-voices-screen', sev: 'warn' });
 
 const percentOf = (count, expected) => {
   if (!expected || expected <= 0) return null;
@@ -45,7 +37,9 @@ const percentOf = (count, expected) => {
 function readState(lang, packs) {
   const status = amazighVoiceStatus(lang);
   const info = packs[lang] || null;
-  const stored = info ? Number(info.count) || 0 : 0;
+  // Lot AL (A06-35) : sans mémoire de fichiers (Chrome sur iPhone), les voix ne durent que le temps de l'ouverture.
+  // Le nombre noté la dernière fois ne prouve donc rien : seules comptent les voix chargées maintenant.
+  const stored = info && !status.memoryOnly ? Number(info.count) || 0 : 0;
   const expected = info ? Number(info.expected) || 0 : 0;
   const count = status.downloading ? status.done : (stored || (status.loaded ? status.ready : 0));
   const total = status.downloading && status.total ? status.total : expected;
@@ -72,6 +66,11 @@ function subFor(state, lang, { parent = false } = {}) {
     const total = state.status.total || state.total || 0;
     return total ? `${done} cartes sur ${total} arrivées…` : `Les voix ${name} arrivent…`;
   }
+  // Lot AL (A06-34) : la raison d'un téléchargement raté était connue et jamais montrée.
+  if (state.status.failed && (state.kind === 'missing' || state.kind === 'partial')) {
+    return /^pas d.internet/.test(state.status.failed) ? `⚠️ Voix ${name} pas encore arrivées : ${state.status.failed}.`
+      : `Les voix ${name} ne sont pas arrivées. Réessayez plus tard.`;
+  }
   if (parent) {
     // Fiche adulte : le compte exact, comme la maquette « 312 / 642 ». Rien n'est arrondi.
     if (state.kind === 'partial' || state.kind === 'ready') return state.total ? `${state.count} / ${state.total}` : `${state.count} cartes prêtes`;
@@ -92,8 +91,8 @@ const sourceLabel = (info) => {
   return 'voix du site Kalimati';
 };
 
-// Action réelle : « Vérifier » et « Réessayer » repassent par retryAmazighVoicePack,
-// « Installer » par autoInstallAmazighVoicePack. Aucun autre chemin réseau n'est ouvert.
+// Action réelle : toujours retryAmazighVoicePack, qui remet le compteur d'essais à zéro. Aucun autre chemin réseau n'est ouvert.
+// Lot AL (A06-34) : « Installer » passait par l'arrivée automatique, qui refuse sans rien dire après un échec récent.
 function actionFor(lang, state, onDone, { parent = false } = {}) {
   if (state.kind === 'declined') return null;
   const study = isStudyMode();
@@ -107,8 +106,7 @@ function actionFor(lang, state, onDone, { parent = false } = {}) {
     disabled: study || state.kind === 'downloading',
     onclick: () => {
       button.disabled = true;
-      const run = parent && state.kind === 'missing' ? autoInstallAmazighVoicePack(lang.code) : retryAmazighVoicePack(lang.code);
-      Promise.resolve(run).catch(() => reportFailure('amazigh_voice_action_failed')).finally(() => onDone());
+      Promise.resolve(retryAmazighVoicePack(lang.code)).catch(() => reportFailure('amazigh_voice_action_failed')).finally(() => onDone());
     },
   }, icon, label);
   return button;
@@ -146,9 +144,11 @@ const silenceNote = () => h('p', { class: 'pro-note amz-silence' },
 // Écran E17 : état lisible, pour l'enfant et pour l'adulte à côté de lui.
 export function amazighVoicesScreen(nav, state = {}, home = null) {
   const body = h('div', { class: 'stack amz-voices-body', 'aria-busy': 'true' }, skeleton(3, 'Chargement des voix amazighes'));
+  // Lot AL (A06-33) : au retour du réglage adulte, l'historique ne contient plus que cet écran. « Retour » rouvre donc `home`.
+  const retour = () => (home ? nav?.openScreen?.(home) : nav?.back?.());
   const screen = h('div', { class: 'screen amz-voices' },
     h('div', { class: 'pro-head' },
-      h('button', { type: 'button', class: 'pro-round amz-back', 'aria-label': 'Retour', onclick: () => nav?.back?.() }, appIcon('arrow-left', 18)),
+      h('button', { type: 'button', class: 'pro-round amz-back', 'aria-label': 'Retour', onclick: retour }, appIcon('arrow-left', 18)),
       h('div', { class: 'pro-titles' },
         h('h2', {}, 'Voix amazighes'),
         h('p', { class: 'pro-sub' }, 'Sur ce téléphone, sans réseau'))),
@@ -171,7 +171,7 @@ export function amazighVoicesScreen(nav, state = {}, home = null) {
     const parentLink = state.parent
       ? h('button', {
         type: 'button', class: 'pro-btn pro-btn--quiet amz-parent-link',
-        onclick: () => nav?.openScreen?.(() => amazighVoicesParentScreen(nav, state), home ? () => amazighVoicesScreen(nav, state, home) : null),
+        onclick: () => nav?.openScreen?.(() => amazighVoicesParentScreen(nav), () => amazighVoicesScreen(nav, state, home)),
       }, appIcon('settings', 16), 'Réglages des voix (adulte)')
       : null;
     // replaceChildren n’accepte pas null : on retire les éléments absents avant d’écrire.
@@ -190,7 +190,7 @@ export function amazighVoicesScreen(nav, state = {}, home = null) {
 }
 
 // Écran P13 : le réglage adulte, avec l'espace utilisé dans le téléphone (mesure réelle).
-export function amazighVoicesParentScreen(nav, state = {}) {
+export function amazighVoicesParentScreen(nav) {
   const body = h('div', { class: 'stack amz-voices-body', 'aria-busy': 'true' }, skeleton(4, 'Chargement des packs de voix'));
   const sub = h('p', { class: 'pro-sub' }, 'Pack local · licence d’essai');
   const screen = h('div', { class: 'screen amz-voices amz-voices--parent' },

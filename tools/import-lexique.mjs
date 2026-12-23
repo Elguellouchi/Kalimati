@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { CATEGORIES, defaultCards } from '../data.js';
 import { importLexique, parseCsv, renderLexiqueBundle } from '../modules/lexique-import.js';
 import { lanceDirectement } from './lance-directement.mjs';
+import { VOICE_LANGS } from '../modules/lexique-voices.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const defaults = {
@@ -80,7 +81,7 @@ function forbiddenNames(text) {
 
 async function listVoiceFiles(voiceIndex) {
   const files = new Set();
-  for (const language of Object.keys(voiceIndex)) {
+  for (const language of VOICE_LANGS.filter((code) => voiceIndex[code])) {
     let entries;
     try {
       entries = await readdir(resolve(root, 'voix', language), { withFileTypes: true });

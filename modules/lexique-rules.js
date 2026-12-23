@@ -1,7 +1,7 @@
 // lexique-rules.js — point d'entrée des règles du lexique : ré-exporte lexique-core et fusionne les catégories de base et du lexique.
 // v10.69 : n'importe plus les mots (482 Ko) ; seules les catégories restent impatientes.
 // Dépendances : ./lexique-core.js, ../data.js, ./lexique-categories.js.
-// API exportée : allCategories, registerExtraCategory, planLexiqueApplication, isLexicallyCustomized, matchesHistoricalCard, cardPassesReviewFilter, computeLexiqueStats, computeReviewStatus.
+// API exportée : allCategories, registerExtraCategory, planLexiqueApplication, supprimeesUneParUne, cardPassesReviewFilter, computeLexiqueStats.
 // État partagé : allCategories (muté seulement par registerExtraCategory).
 // Journal erreurs : aucun.
 // Tests : tools/e2e/lot3-lexique.spec.mjs.
@@ -20,8 +20,6 @@ export function registerExtraCategory(category) {
   return true;
 }
 export const planLexiqueApplication = core.planLexiqueApplication;
-export const isLexicallyCustomized = core.isLexicallyCustomized;
-export const matchesHistoricalCard = core.matchesHistoricalCard;
+export const supprimeesUneParUne = core.supprimeesUneParUne;
 export const cardPassesReviewFilter = core.cardPassesReviewFilter;
 export const computeLexiqueStats = core.computeLexiqueStats;
-export const computeReviewStatus = core.computeReviewStatus;

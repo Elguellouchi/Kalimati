@@ -382,7 +382,7 @@ export async function openCarnetScreen({ lang = null, onChanged = null } = {}) {
       h('div', { class: 'carnet-entry-main' },
         h('b', { class: 'carnet-entry-tag' }, labelForAny(entry.tag, currentLang, script)),
         h('small', { class: 'carnet-entry-who' }, t('notedBy', { who: labelForWho(entry.who, currentLang, script) })),
-        entry.note && !isEditing ? h('p', { class: 'carnet-entry-note' }, entry.note) : null),
+        entry.note && !isEditing ? h('p', { class: 'carnet-entry-note', translate: 'no' }, entry.note) : null),
       isEditing ? h('div', { class: 'row wrap carnet-entry-edit' },
         noteInput,
         btn(t('save'), async () => {
