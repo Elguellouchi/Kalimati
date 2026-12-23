@@ -28,7 +28,7 @@ const boutons = (el) => el.querySelectorAll('button');
 const bouton = (el, re) => boutons(el).find((b) => re.test(b.textContent));
 const onglets = (el) => el.querySelectorAll('.seg').at(0).querySelectorAll('button');
 const ouvrirDossier = () => montrer(dossier.orthoReportScreen({ back() {}, openScreen() {} })).then(async (el) => { await jusque(() => /Dernières voix|ne peut pas être lu/.test(el.textContent)); return el; });
-const nu = (t) => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').trim();
+const nu = (t) => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').trim().toLowerCase(); // le son français de « pain » porte le nom de la carte : « Pain »
 const entendu = async (faire) => { speech.stopSpeaking(); await attendre(2); journal.length = 0; faire(); await jusque(() => journal.length > 0, 1200); await attendre(15); return journal.map((x) => ({ ...x })); };
 const sansTelephone = (dits, quoi) => { assert.ok(dits.length, `${quoi} : rien n'est dit`); assert.deepEqual(dits.filter((x) => x.voix !== 'dr').map((x) => `${x.voix} : ${x.texte}`), [], `${quoi} : voix du téléphone`); };
 const traduit = (texte, ou) => { for (const l of ['ar', 'dr']) assert.ok(!hasFrench(toArabic(texte, l)), `${ou} (${l}) reste en français : ${toArabic(texte, l)}`); };
