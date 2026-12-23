@@ -587,9 +587,9 @@ export function createViews(app) { installerMissingVisual();
 
   // Lot AL (A08-29, A04-07) : la date de chaque suppression est gardée. Sans elle, une carte supprimée ici revenait à
   // la synchro suivante, parce que l'autre téléphone de la famille l'avait encore (voir cloud-sync.js).
-  const markDeleted = (id, deleted) => db.updateSetting('syncDeleted', (before) => {
+  const markDeleted = (id, deleted, last = 0) => db.updateSetting('syncDeleted', (before) => {
     const marks = { ...(before || {}) };
-    if (deleted) marks[`cards:${id}`] = Date.now(); else delete marks[`cards:${id}`];
+    if (deleted) marks[`cards:${id}`] = Math.max(Date.now(), last + 1); else delete marks[`cards:${id}`];
     return marks;
   }).catch((error) => noter('card_delete_mark_failed', error));
 
@@ -650,7 +650,7 @@ export function createViews(app) { installerMissingVisual();
       },
       onDelete: async (id) => {
         await db.deleteCard(id);
-        await markDeleted(id, true);
+        await markDeleted(id, true, Number(state.cards.find((c) => c.id === id)?.updatedAt) || 0); // la suppression date d'après la carte, même si l'heure du téléphone est en retard
         const cached = photoUrls.get(id); // v10.5 (C10) : libère l'image gardée en mémoire
         if (cached) { URL.revokeObjectURL(cached.url); photoUrls.delete(id); }
         state.cards = state.cards.filter((c) => c.id !== id);
@@ -661,7 +661,7 @@ export function createViews(app) { installerMissingVisual();
       // Lot C (v10.73) : « Annuler » remet la carte supprimée, à la place déjà enregistrée.
       // Lot AL (A08-31) : sauf si une autre carte y a été posée entre temps ; elle prend alors la première case libre.
       onRestore: async (restored) => {
-        const card = { ...freeRestoredPlaces(state.cards, original || restored, state.cols), updatedAt: Date.now() };
+        const card = { ...freeRestoredPlaces(state.cards, original || restored, state.cols), updatedAt: Math.max(Date.now(), (Number(original?.updatedAt) || 0) + 2) };
         await db.putCards([card]);
         await markDeleted(card.id, false);
         state.cards = [...state.cards.filter((c) => c.id !== card.id), card];

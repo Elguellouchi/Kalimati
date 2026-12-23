@@ -55,12 +55,12 @@ async function readState() {
 const mergedCount = (lastSync) => ['trialsAdded', 'orthoAdded', 'abcAdded', 'scheduleAdded', 'cardsChanged']
   .reduce((sum, key) => sum + (Number(lastSync?.[key]) || 0), 0);
 
-const heureDe = (at) => `${formatDate(at, 'fr')} à ${formatTime(at, 'fr')}`;
+const heureDe = (at) => `${formatDate(at, 'fr')} · ${formatTime(at, 'fr')}`; // un point : « à » restait en français en arabe
 // Lot AL (A04-24, A04-27, A04-35) : l'envoi automatique et son dernier échec sont dits ; Mode équipe coupé, la copie du serveur aussi.
 function lastSendCard(lastSync, { team, auto, echec }) {
   const enPlus = [
     auto ? h('p', { class: 'pro-note sync-sub' }, 'L’envoi automatique est activé : Kalimati envoie aussi à chaque ouverture.') : null,
-    echec ? h('p', { class: 'pro-note sync-sub' }, `Dernier essai automatique : pas réussi, le ${heureDe(echec)}. Touchez « Synchroniser maintenant » pour voir pourquoi.`) : null,
+    echec ? h('p', { class: 'pro-note sync-sub' }, `Dernier essai automatique : pas réussi (${heureDe(echec)}). Touchez « Synchroniser maintenant » pour voir pourquoi.`) : null,
     !team && lastSync?.lastSyncAt && !lastSync.copieEffacee ? h('p', { class: 'pro-note sync-sub' }, 'Une copie chiffrée est peut-être encore sur le serveur. Pour l’effacer : ouvrez Réseau, activez le Mode équipe, puis touchez « Effacer le relais serveur ».') : null,
   ];
   if (!lastSync?.lastSyncAt) {
@@ -101,7 +101,8 @@ function conflictCard() {
     h('div', { class: 'sync-empty' },
       h('span', { class: 'sync-empty-ico', 'aria-hidden': 'true' }, appIcon('check', 20)),
       h('strong', {}, 'Aucun conflit à afficher'),
-      h('p', { class: 'pro-note' }, 'À la fusion, la version la plus récente par identifiant est gardée : un essai, une note ou une carte ne se duplique pas.')));
+      h('p', { class: 'pro-note' }, 'À la fusion, la version la plus récente par identifiant est gardée : un essai, une note ou une carte ne se duplique pas.'),
+      h('p', { class: 'pro-note' }, 'Si deux téléphones ont changé la même histoire ou la même note du carnet, les deux textes restent. L’histoire en plus porte « (2) » : gardez celle que vous voulez.')));
 }
 
 function configRow(title, sub, chip, tone = 'todo') {

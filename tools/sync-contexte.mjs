@@ -20,7 +20,8 @@ if (typeof globalThis.FileReader === 'undefined') {
 async function briques() {
   const modules = await Promise.all(['data.js', 'modules/donnees-famille.js', 'modules/sync-chiffre.js', 'modules/sync-fusion.js', 'modules/sync-lien.js', 'modules/lexique-core.js', 'modules/followup-schema.js', 'modules/error-log.js']
     .map((rel) => import(new URL(rel, ROOT).href)));
-  const { logDiagnostic: _journal, ...reste } = Object.assign({}, ...modules);
+  const reste = Object.assign({}, ...modules);
+  delete reste.logDiagnostic; // le journal vient du test
   return reste;
 }
 
@@ -58,10 +59,11 @@ export async function chargerSynchro(context, ...sources) {
   return context;
 }
 
-// ---------- Faux serveur (mêmes règles que supabase-v10.5-effacement.sql) et faux téléphones ----------
+// ---------- Faux serveur et faux téléphones ----------
+// Mêmes règles que supabase-v10.5-effacement.sql ; `refusClair` : celles de 20261223130000_lot_al_serveur.sql (effacer avec un mauvais jeton est refusé).
 const sha = (texte) => createHash('sha256').update(String(texte), 'utf8').digest('hex');
 export function fauxServeur() {
-  const serveur = { salons: new Map(), cohorte: new Map(), requetes: [], maintenant: () => Date.now(), avant: async () => null };
+  const serveur = { salons: new Map(), cohorte: new Map(), requetes: [], refusClair: false, maintenant: () => Date.now(), avant: async () => null };
   const reponse = (status, data) => ({ ok: status < 400, status, json: async () => structuredClone(data), text: async () => JSON.stringify(data) });
   serveur.fetch = async (url, options = {}) => {
     const nom = String(url).split('/').pop();
@@ -78,7 +80,7 @@ export function fauxServeur() {
       magasin.set(cle, { contenu: structuredClone(corps.p_bundle || corps.p_metrics), role: corps.p_role, at: serveur.maintenant(), jeton: sha(corps.p_write_token) });
       return reponse(200, true);
     }
-    if (nom.endsWith('_delete')) { const bon = Boolean(ligne && ligne.jeton === sha(corps.p_write_token)); if (bon) magasin.delete(cle); return reponse(200, bon); }
+    if (nom.endsWith('_delete')) { const bon = Boolean(ligne && ligne.jeton === sha(corps.p_write_token)); if (bon) magasin.delete(cle); return ligne && !bon && serveur.refusClair ? reponse(401, { code: '42501', message: 'jeton refusé' }) : reponse(200, bon); }
     return reponse(404, { message: 'inconnu' });
   };
   return serveur;

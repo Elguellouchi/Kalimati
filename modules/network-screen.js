@@ -6,7 +6,7 @@
 // du serveur quand le Mode équipe est actif et qu'Internet répond. Sans Internet, rien ne sort.
 // Le compteur d'installations n'envoie rien depuis cet écran : la case à cocher écrit seulement
 // le refus (install-count.js fait le reste, une seule fois).
-// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, cloud-cohort.js, sync-oubli.js, relay-erase.js, error-log.js, languages.js, install-count.js, install-count-texts.js, store-app.js (Lot AB).
+// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, cloud-cohort.js, sync-oubli.js, relay-erase.js, error-log.js, languages.js, install-count.js, install-count-texts.js, store-app.js (Lot AB), ce-qui-part.js.
 // API exportée : networkScreen(nav).
 // État partagé : aucun (le mode réseau vit dans network-policy.js ; l'armement de l'effacement est local à l'écran).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME si le changement de mode, l'effacement ou l'interrupteur du compteur échoue.
@@ -25,6 +25,7 @@ import { installCountTexts } from './install-count-texts.js';
 import { compteurPossible, readInstallCountState, setInstallCountRefused } from './install-count.js';
 import { getDarijaScript, isDarijaScript, htmlDirFor, htmlLangFor } from './languages.js';
 import { isStoreApp, storeAppTexts } from './store-app.js'; // Lot AB (v10.96)
+import { ceQuiPart } from './ce-qui-part.js';
 
 const noterEcran = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/network-screen.js' });
 
@@ -188,11 +189,13 @@ export function networkScreen(nav) {
 
   // Lot AL (A04-35, A04-43, A20-23) : la vraie liste, avec l'envoi automatique s'il est activé, et rien sur le compteur dans l'appli des stores.
   function whatLeavesCard(auto) {
-    const quand = auto ? 'Après « Synchroniser maintenant », et aussi à chaque ouverture car l’envoi automatique est activé :' : 'Seulement après « Synchroniser maintenant » :';
-    const sorties = isStoreApp() ? [h('p', { class: 'pro-note' }, storeTexts.team)] : [
-      h('p', { class: 'pro-note' }, 'Le compteur anonyme ci-dessus est la seule exception par défaut.'),
-      h('p', { class: 'pro-note' }, quand),
-      h('p', { class: 'pro-note' }, 'les cartes sans image, les essais, les notes ABA, ABC et orthophonie, les bilans ATEC, le carnet du jour et ses notes, les histoires, les routines, les objectifs et les réglages partagés. Le prénom du profil en fait partie.'),
+    const { intro, suite, liste } = ceQuiPart({ store: isStoreApp() }); // une seule liste pour tous les écrans
+    const sorties = isStoreApp() ? [h('p', { class: 'pro-note' }, intro)] : [
+      h('p', { class: 'pro-note' }, intro),
+      h('p', { class: 'pro-note' }, suite),
+      h('ul', { class: 'pro-note' }, liste.map((ligne) => h('li', {}, ligne))),
+      h('p', { class: 'pro-note' }, 'Dans la synchro : les cartes sans image, les essais, les notes ABA, ABC et orthophonie, les bilans, le carnet du jour et ses notes, les histoires, les routines, les objectifs et les réglages partagés. Le prénom du profil en fait partie.'),
+      auto ? h('p', { class: 'pro-note' }, 'L’envoi automatique est activé : Kalimati envoie aussi à chaque ouverture.') : null,
       h('p', { class: 'pro-note net-sub' }, 'Les photos et les voix ne partent que si la case « inclure les photos et les voix » est cochée. Les enregistrements de la voix de l’enfant ne partent jamais.')];
     return h('section', { class: 'pro-card' },
       h('h3', { class: 'net-card-title' }, 'Ce qui peut sortir'),

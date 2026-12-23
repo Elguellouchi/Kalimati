@@ -62,8 +62,12 @@ const SHARED_SETTING_KEYS = [
   'visualStyle', 'hideFriends', 'friendsAlbum', 'childGender',
   'onlyReviewed', 'emojiSkinTone',
   'carnetJour', 'focusGoals', 'pinnedTips', // Lot X
-  'kidShortcuts', // Lot AL (A20-16)
+  'kidShortcuts', // Lot AL (A20-16) : un téléphone qui a déjà ses raccourcis les garde ; sinon ceux reçus apparaissent tout de suite
+  'obfGrids', // Lot AL (A18-15) : le nom et le dessin des dossiers importés, sans eux leurs cartes arrivent dans un dossier inconnu
 ];
+// La version 11.06 remplace ces deux réglages sans regarder : les niveaux et les mots gagnés sur son téléphone depuis sa dernière synchro étaient
+// perdus. Ils voyagent dans `suite`, qu'elle ignore ; elle garde les siens, et ses envois sont toujours lus.
+const HORS_ANCIENNE_VERSION = ['levels', 'aacHistory'];
 // Lot X (L X-04, L X-14), Lot AL (A04-02) : la valeur à garder pour un réglage, sans rien perdre d'ici (règles dans sync-fusion.js).
 export const mergeSyncedSetting = reglageRecu;
 
@@ -113,8 +117,11 @@ export async function phraseServeur(res, etape) {
   const texte = await res.text().catch(() => '');
   noter(`${etape}_${res.status}`);
   if (/Lien révoqué/.test(texte)) return 'Lien révoqué : créez une nouvelle clé familiale, puis partagez-la.'; // SQL du Lot AL (A05)
+  if (/53100|serveur plein/.test(texte)) return 'Le serveur est plein. Vos données restent dans ce téléphone. Réessayez plus tard.'; // SQL du Lot AL (A22-05)
   if (res.status === 413 || /trop gros/.test(texte)) return 'Le dossier est trop gros pour le serveur. Décochez « Inclure les photos et voix », puis réessayez.';
-  if (res.status === 401 || res.status === 403) return 'Le serveur refuse cette clé. Vérifiez que la clé familiale est la même sur chaque téléphone.';
+  const refus = res.status === 401 || res.status === 403;
+  if (refus && /_delete$/.test(etape)) return 'La copie existe encore sur le serveur : utilisez la clé d’origine.'; // jeton refusé (A22-23)
+  if (refus) return 'Le serveur refuse cette clé. Vérifiez que la clé familiale est la même sur chaque téléphone.';
   if (res.status === 404) return 'Le serveur de synchro n’est pas prêt. Réessayez plus tard.';
   return 'Le serveur est occupé. Réessayez plus tard.';
 }
@@ -183,19 +190,10 @@ export async function initCloudSyncFromUrlAndAuto() {
   }
 }
 
-// Lot AL (A04-25) : après une synchro automatique, l'appli ouverte reprend les données reçues, sinon elle réécrit les anciennes par-dessus. L'écran
-// n'est redessiné que sur l'accueil ou Parler, sans fenêtre ouverte : jamais au milieu d'un jeu ni d'une saisie de l'adulte.
-async function montrerLesDonnees(res) {
-  if (!res?.changements) return;
-  try {
-    const [{ loadLevels }, { loadAacPlus }] = await Promise.all([import('./levels.js'), import('./aac-plus.js')]);
-    await Promise.all([loadLevels(), loadAacPlus()]);
-  } catch { noter('auto_sync_reload_failed'); }
-  const libre = () => ['home', 'talk'].includes(document.querySelector('#spaces .space-btn.active')?.dataset.space) && !document.querySelector('dialog[open]');
-  const montrer = () => document.dispatchEvent(new CustomEvent('kalimati-data-updated'));
-  if (libre()) { montrer(); return; }
-  const attendre = () => setTimeout(() => { if (libre()) { document.removeEventListener('click', attendre); montrer(); } }, 0);
-  document.addEventListener('click', attendre);
+// Lot AL (A04-25) : après une synchro automatique, l'appli ouverte reprend les données reçues, sinon elle réécrit les anciennes par-dessus. app.js
+// relit tout de suite, et attend un moment calme pour redessiner : jamais au milieu d'un jeu, d'un geste ou d'une saisie.
+function montrerLesDonnees(res) {
+  if (res?.changements) document.dispatchEvent(new CustomEvent('kalimati-data-updated'));
 }
 
 // ---------- Ce qui part ----------
@@ -267,7 +265,7 @@ export async function buildLocalSyncPayload({ includeMedia = false, contexte = {
     }
   }
 
-  const deleted = nettoyerTraces(traces);
+  const deleted = nettoyerTraces(traces, { now: Date.now() });
   const suite = {
     v: 2,
     id: nouveauNumero(),
@@ -281,6 +279,7 @@ export async function buildLocalSyncPayload({ includeMedia = false, contexte = {
   const routinesTexte = routines ? sansFichiers(routines) : null;
   if (suite.voix.stories) { suite.stories = settings.stories; delete settings.stories; }
   if (suite.voix.routines) suite.routines = routinesTexte;
+  for (const cle of HORS_ANCIENNE_VERSION) if (settings[cle]) { (suite.reglages ||= {})[cle] = settings[cle]; delete settings[cle]; }
   if (contexte.etude) suite.etude = contexte.etude;
   if (includeMedia) {
     const voix = await enTextes(voixDes(stories, routines));
@@ -308,6 +307,10 @@ export async function buildLocalSyncPayload({ includeMedia = false, contexte = {
   };
 }
 
+// Date de chaque fiche envoyée qui en a une (les essais jamais corrigés n'en ont pas).
+const datesEnvoyees = (payload) => Object.fromEntries([['cards', payload.cards], ['trials', payload.trials], ['abc', payload.abcLogs], ['ortho', payload.orthoLogs], ['schedule', payload.scheduleLogs]]
+  .flatMap(([sorte, liste]) => liste.filter((item) => item && quand(item)).map((item) => [`${sorte}:${item.id}`, quand(item)])));
+
 // Ce que ce téléphone vient d'envoyer, gardé pour la prochaine fusion : il dit qui a changé quoi depuis (réglage cloudSyncBase, jamais envoyé).
 async function baseDuPaquet(payload, { salon, ancienne, contexte }) {
   const stories = payload.suite.stories || payload.settings.stories;
@@ -317,10 +320,12 @@ async function baseDuPaquet(payload, { salon, ancienne, contexte }) {
     salon,
     id: payload.suite.id,
     ancetres: payload.suite.ancetres,
-    reglages: { ...payload.settings, atec_history: undefined, atecHistory: undefined, stories, routines: payload.suite.routines || payload.scheduleConfig.routines },
+    reglages: { ...payload.settings, ...payload.suite.reglages, atec_history: undefined, atecHistory: undefined, stories, routines: payload.suite.routines || payload.scheduleConfig.routines },
     dates: payload.suite.dates,
     atec: payload.settings.atec_history.map(cleAtec),
     voix: payload.suite.voix,
+    traces: payload.suite.deleted,
+    envoyees: datesEnvoyees(payload),
     vues: [...new Set([...(ancienne?.vues || []), ...(contexte.vues || []), ...(stories || []).map(empreinteHistoire)])].slice(-400),
     fichiers,
   };
@@ -369,7 +374,7 @@ const datesLues = (liste) => new Map(liste.map((item) => [item.id, quand(item)])
 async function daterSuppressions(base) {
   const [histoires, atec] = await Promise.all([db.getSetting('stories'), db.getSetting('atec_history')]);
   const traces = suppressionsDepuis(base, { histoires, atec }, Date.now());
-  if (Object.keys(traces).length) await db.updateSetting(TRACES_KEY, (avant) => reunirTraces(nettoyerTraces(avant), traces));
+  if (Object.keys(traces).length) await db.updateSetting(TRACES_KEY, (avant) => reunirTraces(nettoyerTraces(avant, { now: Date.now() }), traces));
 }
 
 async function fusionner(remote, { serveur = 0, base = null, dernierEnvoi = 0 } = {}) {
@@ -387,7 +392,7 @@ async function fusionner(remote, { serveur = 0, base = null, dernierEnvoi = 0 } 
   if (base && base.id && base.id === contexte.remoteId) return { rapport, contexte };
 
   const suivi = Boolean(base?.id) && ancetres.includes(base.id);
-  const recus = reglagesValides(corrigerDates(estObjet(remote.settings) ? remote.settings : {}, fixer));
+  const recus = reglagesValides(corrigerDates({ ...(estObjet(remote.settings) ? remote.settings : {}), ...(estObjet(suite.reglages) ? suite.reglages : {}) }, fixer));
   if (Array.isArray(suite.stories) || recus.stories) recus.stories = histoiresPropres(suite.stories || recus.stories);
   const datesRecues = Object.fromEntries(Object.entries(estObjet(suite.dates) ? suite.dates : {}).filter(([k]) => SAFE_KEY(k)).map(([k, v]) => [k, fixer(v)]));
   const oubliees = new Set();
@@ -399,7 +404,7 @@ async function fusionner(remote, { serveur = 0, base = null, dernierEnvoi = 0 } 
   const leurs = nettoyerTraces(suite.deleted, { now, fixer });
   const maintenant = Math.max(now, 1 + Math.max(0, ...Object.values(datesRecues), ...Object.values(leurs)));
   const miennes = nettoyerTraces(gardees, { now });
-  const traces = { miennes, leurs, oubliees };
+  const traces = { miennes, leurs, oubliees, suivi, envoyees: base?.envoyees, tracesEnvoyees: base?.traces };
 
   // Cartes : seules celles qui changent sont écrites.
   const recues = cleanList(remote.cards, { maxStr: 400, media: true }).map((card) => corrigerDates(card, fixer));
@@ -426,7 +431,7 @@ async function fusionner(remote, { serveur = 0, base = null, dernierEnvoi = 0 } 
     ['trials', 'trials', trials, remote.trials, 'trialsAdded'], ['abc_logs', 'abc', abc, remote.abcLogs, 'abcAdded'],
     ['ortho_logs', 'ortho', ortho, remote.orthoLogs, 'orthoAdded'], ['schedule_logs', 'schedule', sched, remote.scheduleLogs, 'scheduleAdded'],
   ]) {
-    const fusion = fusionnerJournal(sorte, ici, cleanList(liste).map((item) => corrigerDates(item, fixer)), { ...traces, depuis: sorte === 'trials' ? Number(essaisDepuis) || 0 : 0 });
+    const fusion = fusionnerJournal(sorte, ici, cleanList(liste).map((item) => corrigerDates(item, fixer)), { ...traces, now, dernierEnvoi, depuis: sorte === 'trials' ? Number(essaisDepuis) || 0 : 0 });
     await db.syncWrite(magasin, fusion, encoreLaMeme(datesLues(ici)));
     rapport[compte] = fusion.ajoutes;
     rapport.changements += fusion.ajoutes + fusion.corriges + fusion.removed.length;
@@ -438,8 +443,9 @@ async function fusionner(remote, { serveur = 0, base = null, dernierEnvoi = 0 } 
     if (pareil(avant, calcul(avant))) return;
     await db.updateSetting(cle, calcul);
     rapport.changements += 1;
+    if (cle === 'kidShortcuts') globalThis.document?.dispatchEvent?.(new CustomEvent('kalimati-kid-shortcuts')); // A20-16
   };
-  const suivis = { suivi, dates: base?.dates, datesRecues };
+  const suivis = { suivi, dates: base?.dates, datesRecues, now, dernierEnvoi };
   for (const cle of [...SHARED_SETTING_KEYS, 'profile']) {
     if (['stories', 'atec_history', 'atecHistory'].includes(cle) || recus[cle] === undefined) continue;
     await ecrireReglage(cle, (local) => mergeSyncedSetting(cle, local, recus[cle], { ...suivis, base: base?.reglages }));
@@ -529,7 +535,7 @@ export async function saveCloudSyncConfig(nextCfg, { enforceKey = false } = {}) 
     if (problem) throw new Error(problem);
   }
   const url = String(nextCfg.supabaseUrl ?? '').trim();
-  if (url && url !== current.supabaseUrl && !ADRESSE_SERVEUR.test(url)) throw new Error('L’adresse du serveur n’est pas valide. Elle ressemble à https://xxxx.supabase.co.'); // A04-50
+  if (url && url !== current.supabaseUrl && !ADRESSE_SERVEUR.test(url)) throw new Error('L’adresse du serveur n’est pas valide. Remettez celle de Kalimati.'); // A04-50
   if (newKey) await avantOubli(current); // l'ancien salon reste effaçable (A04-05, A04-09)
   const merged = { ...current, ...nextCfg, familyKey: requestedKey || current.familyKey };
   await db.setSetting(SYNC_SETTINGS_KEY, merged);

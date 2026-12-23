@@ -64,13 +64,14 @@ function toAgeBracket(rawAge) {
 }
 
 // v10.5 (S12) : effacer du serveur. Seul un téléphone qui a la clé familiale, ou le jeton gardé (sync-oubli.js), peut le faire.
+// Vrai : effacé. Faux : il n'y avait rien. Erreur avec `refuse` : la copie existe encore, le serveur ne reconnaît pas ce jeton (A22-23).
 async function rpcDelete(fnName, params, salon = null) {
   if (isTrial()) throw cloudRefusal();
   requireTeamMode('la suppression de données sur le serveur');
   const cfg = await getCloudSyncConfig({ creer: false });
   const baseUrl = (salon?.url || cfg.supabaseUrl).replace(/\/$/, '');
   const res = await supabaseFetch(`${baseUrl}/rest/v1/rpc/${fnName}`, salon?.anonKey || cfg.supabaseAnonKey, { method: 'POST', body: JSON.stringify(params) });
-  if (!res.ok) throw new Error(await phraseServeur(res, fnName));
+  if (!res.ok) throw Object.assign(new Error(await phraseServeur(res, fnName)), { refuse: res.status === 401 || res.status === 403 });
   return (await res.json().catch(() => false)) === true;
 }
 
@@ -91,7 +92,8 @@ export async function identiteEtude(familyKey, autre = null) {
   return { id: autre.id, jeton: autre.jeton, depuis: Number(autre.depuis) };
 }
 
-// Rend { retire, dejaEnvoye }. Lot AL (A04-09) : « Rien à effacer » n'est dit que si rien n'a jamais été envoyé.
+// Rend { retire, reste, dejaEnvoye }. Lot AL (A04-09) : « Rien à effacer » n'est dit que si rien n'a jamais été envoyé. `reste` : le serveur a refusé
+// d'effacer une ligne, elle existe encore ; ce refus n'annule pas ce qui a été retiré à côté.
 export async function withdrawClinicalCohortData() {
   if (isTrial()) throw cloudRefusal();
   const cfg = await getCloudSyncConfig({ creer: false });
@@ -99,10 +101,19 @@ export async function withdrawClinicalCohortData() {
   const [id, envoi, ancienne, lignes] = await Promise.all([COHORT_RANDOM_ID_KEY, COHORT_SENT_KEY, COHORT_OLD_ID_KEY, COHORT_TO_REMOVE_KEY].map((cle) => db.getSetting(cle)));
   const [jeton, familial] = [await jetonEtude(cfg.familyKey), await jetonFamilial(cfg.familyKey)];
   const aRetirer = [{ id, jeton }, { id, jeton: familial }, { id: await legacyCohortId(), jeton: familial }, ...(Array.isArray(lignes) ? lignes : [])].filter((ligne) => ligne.id);
-  let retire = false;
-  for (const ligne of aRetirer) retire = (await rpcDelete('kalimati_cohort_delete', { p_cohort_id: ligne.id, p_write_token: ligne.jeton })) || retire;
-  if (retire) for (const cle of [COHORT_SENT_KEY, COHORT_TO_REMOVE_KEY]) await db.setSetting(cle, null);
-  return { retire, dejaEnvoye: Boolean(envoi) || ancienne === true };
+  const retires = new Set();
+  const refuses = new Set();
+  for (const ligne of aRetirer) {
+    try {
+      if (await rpcDelete('kalimati_cohort_delete', { p_cohort_id: ligne.id, p_write_token: ligne.jeton })) retires.add(ligne.id);
+    } catch (error) {
+      if (!error.refuse) throw error; // serveur injoignable : l'écran propose de réessayer
+      refuses.add(ligne.id);
+    }
+  }
+  const reste = [...refuses].some((refuse) => !retires.has(refuse)); // un même numéro est essayé avec deux jetons
+  if (retires.size && !reste) for (const cle of [COHORT_SENT_KEY, COHORT_TO_REMOVE_KEY]) await db.setSetting(cle, null);
+  return { retire: retires.size > 0, reste, dejaEnvoye: Boolean(envoi) || ancienne === true };
 }
 
 // Efface la copie chiffrée de la famille sur le serveur (porte SQL v10.5).
@@ -117,9 +128,15 @@ export async function deleteEncryptedRelayBundle({ familyKey = '' } = {}) {
   if (!key && !salons.length) throw new Error('Aucune clé familiale à effacer sur le serveur.');
   await arreterSynchro(); // A04-33 : la synchro en route redéposerait la copie juste après
   let removed = false;
+  let refus = null; // un ancien salon refusé n'empêche pas d'effacer les autres ; il reste noté, et on le dit à la fin
   for (const salon of salons) {
-    removed = (await rpcDelete('kalimati_relay_delete', { p_room_hash: salon.roomHash, p_write_token: salon.writeToken }, salon)) || removed;
-    await oublierSalon(salon.roomHash);
+    try {
+      removed = (await rpcDelete('kalimati_relay_delete', { p_room_hash: salon.roomHash, p_write_token: salon.writeToken }, salon)) || removed;
+      await oublierSalon(salon.roomHash);
+    } catch (error) {
+      if (!error.refuse) throw error;
+      refus = error;
+    }
   }
   if (key) {
     removed = (await rpcDelete('kalimati_relay_delete', {
@@ -128,6 +145,7 @@ export async function deleteEncryptedRelayBundle({ familyKey = '' } = {}) {
     })) || removed;
   }
   await copieRetiree();
+  if (refus) throw refus;
   return removed;
 }
 
@@ -157,7 +175,9 @@ export async function syncClinicalCohort({ baseUrl, cfg }) {
     if (!(await db.getSetting(COHORT_OLD_ID_KEY)) && !lignes.some((ligne) => ligne.ancienne)) lignes.push({ id: await legacyCohortId(), jeton: await jetonFamilial(cfg.familyKey), essais: 0, ancienne: true });
     const restent = [];
     for (const ligne of lignes) {
-      const retiree = await poster('kalimati_cohort_delete', { p_cohort_id: ligne.id, p_write_token: ligne.jeton }).then(async (r) => r.ok && (await r.json()) === true).catch(() => false);
+      // null : pas de réseau ou serveur en panne. Cet essai ne compte pas, la ligne reste à retirer.
+      const retiree = await poster('kalimati_cohort_delete', { p_cohort_id: ligne.id, p_write_token: ligne.jeton }).then(async (r) => (r.ok ? (await r.json()) === true : r.status >= 500 || r.status === 429 ? null : false)).catch(() => null);
+      if (retiree === null) { restent.push(ligne); continue; }
       const finie = retiree || ligne.essais >= 2;
       if (finie && ligne.ancienne) await db.setSetting(COHORT_OLD_ID_KEY, true);
       if (!finie) restent.push({ ...ligne, essais: ligne.essais + 1 });
@@ -243,8 +263,8 @@ function cohortBox(metrics, suite) {
   const atecReminderBanner = metrics.atecDue90Days
     ? h('p', { class: 'note note-warn' },
       metrics.daysSinceLastAtec === null
-        ? '⏰ Protocole clinique J0 : pensez à remplir le 1er bilan ATEC initial dans Progrès pour établir le point de départ T0.'
-        : `⏰ Protocole clinique J+90 (${metrics.daysSinceLastAtec} jours depuis le dernier bilan) : il est temps de remplir le nouveau bilan ATEC trimestriel !`)
+        ? '⏰ Étude : pensez à remplir le premier bilan inspiré de l’ATEC, dans Progrès. Il sert de point de départ (T0).'
+        : `⏰ Étude : ${metrics.daysSinceLastAtec} jours depuis le dernier bilan. Il est temps de remplir le nouveau bilan inspiré de l’ATEC.`)
     : null;
   return h('div', { class: 'card-box', style: { background: 'var(--soft, #E3F4EF)' } },
     h('h3', {}, `📊 Suivi Clinique Longitudinal Pseudonymisé T0 → T+90 → T+180 (${metrics.cohortId})`),
@@ -451,7 +471,8 @@ export function cloudSyncAndCohortBox(options = {}) {
       cohortChk.checked = false; // l'accord est retiré tout de suite, même sans Internet
       let bilan = null;
       try { bilan = await withdrawClinicalCohortData(); } catch (error) { noterEtude(`cohort_withdraw_failed:${error?.name || 'error'}`); }
-      if (bilan?.retire) statusMsg.textContent = '✅ Scores retirés du serveur. La participation est arrêtée.';
+      if (bilan?.reste) statusMsg.textContent = '⚠️ Participation arrêtée : plus rien ne partira. Mais une ancienne copie des scores existe encore sur le serveur : utilisez la clé d’origine.';
+      else if (bilan?.retire) statusMsg.textContent = '✅ Scores retirés du serveur. La participation est arrêtée sur ce téléphone. Si un autre téléphone de la famille participe, arrêtez-la aussi là-bas.';
       else if (bilan && !bilan.dejaEnvoye) statusMsg.textContent = '✅ Participation arrêtée. Rien à effacer sur le serveur.';
       else statusMsg.textContent = '⚠️ Participation arrêtée : plus rien ne partira. Mais les scores déjà envoyés n’ont pas pu être retirés. Réessayez avec Internet.';
     });
@@ -528,5 +549,8 @@ export function cloudSyncAndCohortBox(options = {}) {
     if (wrap.open) render();
   });
   render();
+  // Lot AL (A21-31) : le mode étude s'allume dans la même page, les boutons suivent. L'écoute s'arrête avec la boîte.
+  const onStudy = () => { if (wrap.isConnected) render(); else window.removeEventListener('kalimati-study-mode', onStudy); };
+  if (typeof window !== 'undefined') window.addEventListener?.('kalimati-study-mode', onStudy);
   return wrap;
 }

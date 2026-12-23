@@ -154,6 +154,7 @@ ok('routines : réunies étape par étape, voix gardées, jamais posées sur une
   }
   const p = paquet(serveur);
   assert.equal(p.schema, 'kalimati-sync-v1');
+  assert.ok(!p.settings.levels && p.suite.reglages.levels['A.1'].currentLevel === 9, 'les niveaux gagnés sur un téléphone en 11.06 ne sont pas remplacés par les nôtres');
   assert.ok(!p.settings.stories && !p.scheduleConfig.routines && p.suite.stories && p.suite.routines, 'une voix existe : la version 11.06 ne reçoit pas ces textes, elle garde donc les siennes');
   for (const champ of ['cards', 'trials', 'abcLogs', 'orthoLogs', 'scheduleLogs', 'visuals', 'settings', 'exportedAt', 'authorRole']) assert.ok(champ in p, `${champ} reste à sa place pour la version 11.06`);
   ok('ancien paquet 11.06 : ses essais arrivent, ses {} et ses anciens réglages ne détruisent rien');
@@ -272,6 +273,99 @@ await deuxSens(async (un, autre) => {
   ok('carte changée pendant la synchro : gardée ; téléphone en avance d’un mois : il ne gagne plus toujours');
 }
 
+{ // Raccourcis de l'enfant (A20-16) et dossiers importés (A18-15).
+  const serveur = fauxServeur();
+  const [A, B] = [await fauxTelephone(serveur), await fauxTelephone(serveur)];
+  const evenements = [];
+  for (const [nom, t] of [['A', A], ['B', B]]) { t.CustomEvent = class { constructor(type) { this.type = type; } }; t.document = { dispatchEvent: (e) => evenements.push(`${nom} ${e.type}`) }; }
+  await A.db.setSetting('kidShortcuts', ['mal', 'boire', 'toilets']);
+  await A.db.setSetting('obfGrids', [{ id: 'obf-1', name: 'École' }]);
+  await B.db.setSetting('obfGrids', [{ id: 'obf-2', name: 'Mer' }]);
+  await A.syncNowWithTeam(); await B.syncNowWithTeam();
+  assert.deepEqual([await lu(B, 'kidShortcuts'), evenements], [['mal', 'boire', 'toilets'], ['B kalimati-kid-shortcuts']], 'reçus sur un téléphone sans raccourcis : montrés tout de suite');
+  await A.db.setSetting('kidShortcuts', ['pause', 'aide', 'boire']);
+  for (const t of [A, B, A, B]) await t.syncNowWithTeam();
+  assert.deepEqual([await lu(A, 'kidShortcuts'), await lu(B, 'kidShortcuts'), evenements.length], [['pause', 'aide', 'boire'], ['mal', 'boire', 'toilets'], 1], 'déjà choisis ici : les boutons de l’enfant ne changent pas');
+  for (const t of [A, B]) assert.deepEqual((await lu(t, 'obfGrids')).map((g) => g.id).sort(), ['obf-1', 'obf-2']);
+  ok('raccourcis de l’enfant et dossiers importés : partagés sans rien déplacer (A20-16, A18-15)');
+  // Envoi automatique à l'ouverture : l'écran est prévenu quand quelque chose arrive (A04-25), rien ne part en données mobiles (A04-26), un échec se voit (A04-24).
+  await A.db.putTrials([{ id: 'neuf', ts: T0, result: 'plus' }]);
+  await A.syncNowWithTeam();
+  await B.saveCloudSyncConfig({ autoSyncWifi: true });
+  const pause = () => new Promise((r) => { setTimeout(r, 30); });
+  evenements.length = 0;
+  serveur.requetes.length = 0;
+  B.navigator.connection = { type: 'cellular' };
+  await B.initCloudSyncFromUrlAndAuto(); await pause();
+  assert.equal(serveur.requetes.length, 0, 'données mobiles : rien ne part tout seul');
+  delete B.navigator.connection;
+  await B.initCloudSyncFromUrlAndAuto(); await pause();
+  assert.deepEqual([evenements, (await B.db.getAllTrials()).length], [['B kalimati-data-updated'], 1]);
+  serveur.avant = async () => ({ status: 500 });
+  await B.initCloudSyncFromUrlAndAuto(); await pause();
+  assert.ok((await lu(B, 'cloudSyncLastFailure')).at > 0 && B.journal.some((code) => code.startsWith('auto_sync_failed')));
+  ok('envoi automatique : écran prévenu, rien en données mobiles, échec noté');
+}
+
+// Carnet du jour : une note écrite n'est jamais perdue, même changée des deux côtés, ou retirée d'un côté et réécrite de l'autre.
+const { addEntry, noteEntry, removeEntry } = await import('../modules/carnet.js');
+const notesDe = async (t) => (await lu(t, 'carnetJour')).filter((n) => !n.deleted).map((n) => n.note).sort();
+await deuxSens(async (un) => un.db.setSetting('carnetJour', ['a', 'b', 'c'].reduce((l, id) => addEntry(l, { id, tag: 'ecole', who: 'papa', note: `note ${id}` }, { day: '2026-12-20', ts: T0 }), [])), async (un, autre) => {
+  const maintenant = Date.now();
+  await un.db.updateSetting('carnetJour', (l) => removeEntry(noteEntry(noteEntry(l, 'a', 'a, vue par un', { ts: maintenant }), 'c', 'c, corrigée', { ts: maintenant }), 'b', { ts: maintenant + 9 }));
+  await autre.db.updateSetting('carnetJour', (l) => noteEntry(noteEntry(l, 'a', 'a, vue par l’autre', { ts: maintenant + 5 }), 'b', 'b, réécrite', { ts: maintenant + 5 }));
+}, async (un, autre) => { for (const t of [un, autre]) assert.deepEqual(await notesDe(t), ['a, vue par l’autre', 'a, vue par un', 'b, réécrite', 'c, corrigée']); });
+ok('carnet du jour : aucune note perdue, les deux textes restent');
+
+{ // Trois téléphones, gestes et synchros au hasard (toujours le même hasard), une fois à l'heure, une fois avec un téléphone en avance d'un mois et un autre
+  // en retard d'un mois. Puis chacun synchronise : tous ont la même chose, et rien de ce qui a été écrit n'est perdu.
+  let graine = 0;
+  const hasard = (n) => { graine = (graine * 1103515245 + 12345) % 2147483648; return Math.floor((graine / 2147483648) * n); };
+  for (const [depart, decalages] of Array.from({ length: 24 }, (_, i) => [i + 1, i % 2 ? [0, 30, -30] : [0, 0, 0]])) {
+    graine = depart * 7919;
+    const serveur = fauxServeur();
+    const [ecrits, voix] = [new Set(), new Set()];
+    let temps = 0;
+    const T = [];
+    for (const jours of decalages) { const t = await fauxTelephone(serveur); Object.defineProperty(t, 'decalage', { get: () => jours * JOUR + temps }); T.push(t); }
+    await T[0].db.setSetting('stories', [{ id: 's', title: 'S', pages: [page('début')] }]);
+    await T[0].db.putScheduleConfig({ id: 'routines', updatedAt: 5, routines: [{ id: 'matin', steps: [etape('e', 'Lever')] }] });
+    for (const t of [...T, ...T]) await t.syncNowWithTeam();
+    for (let k = 0; k < 30; k += 1) {
+      const [i, geste, n] = [hasard(3), hasard(8), `${depart}-${k}`];
+      const t = T[i];
+      temps += 20;
+      const la = (avant = 0) => Math.max(t.Date.now(), avant + 1);
+      if (geste <= 1) await t.syncNowWithTeam({ includeMedia: hasard(4) === 0 });
+      else if (geste === 2) await t.db.updateSetting('carnetJour', (l) => { ecrits.add(`note ${n}`); return addEntry(l || [], { id: `c-${n}`, tag: 'ecole', who: 'papa', note: `note ${n}` }, { day: '2026-12-20', ts: la() }); });
+      else if (geste === 3) await t.db.updateSetting('carnetJour', (l) => { const vive = (l || []).filter((x) => !x.deleted)[hasard(3)]; if (!vive) return undefined; ecrits.delete(vive.note); ecrits.add(`note ${n}`); return noteEntry(l, vive.id, `note ${n}`, { ts: la() }); });
+      else if (geste === 4) await t.db.updateSetting('stories', (l) => { const s = l[hasard(l.length)]; ecrits.delete(s.pages[0].text); voix.delete(`${i}|${s.pages[0].text}`); ecrits.add(`texte ${n}`); voix.add(`${i}|texte ${n}`); return l.map((x) => (x === s ? { ...s, pages: [page(`texte ${n}`, son(100 + k))] } : x)); });
+      else if (geste === 5) { const f = await fiche(t); ecrits.add(`étape ${n}`); await t.db.putScheduleConfig({ ...f, updatedAt: la(f.updatedAt), routines: [{ ...f.routines[0], steps: [...f.routines[0].steps, etape(`e${n}`, `étape ${n}`)] }] }); }
+      else {
+        const essais = await t.db.getAllTrials();
+        const x = essais[hasard(essais.length + 2)];
+        if (!x) await t.db.putTrials([{ id: `t${n}`, ts: k, result: 'minus' }]);
+        else if (geste === 6) await t.db.putTrials([{ ...x, result: n, updatedAt: la(x.updatedAt) }]);
+        else await t.db.supprimer('trials', 'trials', x.id, la(x.updatedAt));
+      }
+    }
+    for (const t of [...T, ...T, ...T]) { temps += 5; await t.syncNowWithTeam(); }
+    const etats = [];
+    for (const [i, t] of T.entries()) {
+      const [notes, histoires, etapes] = [await lu(t, 'carnetJour') || [], await lu(t, 'stories'), await etapesDe(t)];
+      const textes = [...notes.map((x) => x.note), ...histoires.flatMap((s) => s.pages.map((p) => p.text)), ...etapes.map((s) => s.fr)];
+      const perdus = [...ecrits].filter((texte) => !textes.includes(texte));
+      assert.deepEqual(perdus, [], `essai ${depart} : perdu chez le téléphone ${i}`);
+      const dites = new Set(histoires.flatMap((s) => s.pages.filter((p) => p.audio?.size).map((p) => p.text)));
+      for (const v of voix) if (v.startsWith(`${i}|`) && textes.includes(v.slice(2))) assert.ok(dites.has(v.slice(2)), `essai ${depart} : voix perdue, ${v}`);
+      assert.equal(new Set(histoires.map((s) => s.id)).size, histoires.length, 'jamais deux histoires avec le même numéro');
+      etats.push(JSON.stringify([notes.map((x) => `${x.id}${x.note || ''}`).sort(), histoires.map((s) => `${s.id}${s.title}${s.pages.map((p) => p.text)}`).sort(), etapes.map((s) => s.fr).sort(), (await t.db.getAllTrials()).map((x) => `${x.id}${x.result}`).sort()]));
+    }
+    assert.equal(new Set(etats).size, 1, `essai ${depart} : les trois téléphones ont la même chose`);
+  }
+  ok('trois téléphones, 24 suites de gestes au hasard, horloges fausses d’un mois : tous pareils à la fin, rien de perdu, aucune voix perdue');
+}
+
 // ---------- 5. Envoi ----------
 {
   const serveur = fauxServeur();
@@ -285,6 +379,8 @@ await deuxSens(async (un, autre) => {
   }
   serveur.avant = async (nom) => (nom.endsWith('_put') ? { status: 400, data: { code: 'P0001', message: 'Lien révoqué : créez une nouvelle clé familiale, puis partagez-la.' } } : null);
   await assert.rejects(A.syncNowWithTeam(), /^Error: Lien révoqué : créez une nouvelle clé familiale, puis partagez-la\.$/);
+  serveur.avant = async (nom) => (nom.endsWith('_put') ? { status: 503, data: { code: '53100', message: 'serveur plein : aucune nouvelle famille pour le moment' } } : null);
+  await assert.rejects(A.syncNowWithTeam(), /^Error: Le serveur est plein\. Vos données restent dans ce téléphone\./);
   serveur.avant = async () => { throw new TypeError('Failed to fetch'); };
   await assert.rejects(A.syncNowWithTeam(), /Impossible de joindre le serveur\. Vérifiez la connexion internet\./);
   serveur.avant = async () => null;
@@ -360,7 +456,14 @@ await deuxSens(async (un, autre) => {
   assert.equal(await A.deleteEncryptedRelayBundle(), true);
   assert.equal(serveur.salons.size, 0);
   assert.equal(await A.dejaEnvoye(), false);
-  ok('relais oublié sans Internet : la copie du serveur reste effaçable');
+  // Le serveur reconnaît le salon mais refuse le jeton (SQL du Lot AL) : on ne dit jamais « rien à effacer » (A22-23).
+  serveur.refusClair = true;
+  await A.saveCloudSyncConfig({ familyKey: CLE });
+  await A.syncNowWithTeam();
+  [...serveur.salons.values()][0].jeton = 'un autre';
+  await assert.rejects(A.deleteEncryptedRelayBundle(), /La copie existe encore sur le serveur : utilisez la clé d’origine\./);
+  assert.equal(serveur.salons.size, 1);
+  ok('relais oublié sans Internet : la copie du serveur reste effaçable ; jeton refusé : c’est dit');
 }
 
 // ---------- 7. Étude ----------
@@ -380,7 +483,7 @@ await deuxSens(async (un, autre) => {
   await A.db.putAbcLogs([{ id: 'abc', ts: T0, day: 'x' }]);
   assert.equal((await A.syncNowWithTeam()).etude, 'ok', 'clé changée : les scores se mettent toujours à jour (A04-09)');
   assert.equal([...serveur.cohorte.values()][0].contenu.abcTotalEpisodes, 1);
-  assert.deepEqual({ ...(await A.withdrawClinicalCohortData()) }, { retire: true, dejaEnvoye: true });
+  assert.deepEqual({ ...(await A.withdrawClinicalCohortData()) }, { retire: true, reste: false, dejaEnvoye: true });
   assert.equal(serveur.cohorte.size, 0);
   serveur.avant = async (nom) => (nom === 'kalimati_cohort_put' ? { status: 403 } : null);
   await A.db.setSetting('clinicalCohortOptIn', true);
@@ -396,12 +499,32 @@ await deuxSens(async (un, autre) => {
   await C.saveCloudSyncConfig({ familyKey: 'KALI-SYNC-AUTR-AUTR-2345' });
   assert.equal((await C.syncNowWithTeam()).etude, 'ok');
   assert.equal((await C.withdrawClinicalCohortData()).retire, true);
+  // Une ancienne ligne refusée (SQL du Lot AL) n'annule pas le retrait de la ligne d'aujourd'hui, et l'écran le sait.
+  serveur.refusClair = true;
+  for (const [k, v] of [['clinicalCohortOptIn', true], ['clinicalCohortConsent', 2], ['clinicalCohortToRemove', [{ id: 'KALI-C-ZZZZ-ZZZZ-ZZZZ', jeton: 'f'.repeat(64), essais: 0 }]]]) await C.db.setSetting(k, v);
+  await serveur.fetch('x/kalimati_cohort_put', { body: JSON.stringify({ p_cohort_id: 'KALI-C-ZZZZ-ZZZZ-ZZZZ', p_metrics: {}, p_write_token: 'autre' }) });
+  assert.equal((await C.syncNowWithTeam()).etude, 'ok');
+  const bilan = await C.withdrawClinicalCohortData();
+  assert.deepEqual([bilan.retire, bilan.reste, serveur.cohorte.size], [true, true, 1]);
+  serveur.refusClair = false;
+  serveur.cohorte.clear();
   const D = await fauxTelephone(serveur, { cohorte: true });
-  assert.deepEqual({ ...(await D.withdrawClinicalCohortData()) }, { retire: false, dejaEnvoye: false });
+  assert.deepEqual({ ...(await D.withdrawClinicalCohortData()) }, { retire: false, reste: false, dejaEnvoye: false });
   await D.db.putOrthoLogs([1, 1, 1, 1, 1, 3, 3, 3, 3, 3].map((mlu, i) => ({ id: `o${i}`, ts: i + 1, mlu })));
   for (const [age, tranche] of [['30 mois', '< 4 ans'], ['2018', 'Non renseigné'], ['6 ans', '4-6 ans'], ['12', '10-12 ans']]) { D.profile.age = age; assert.equal((await D.computeClinicalCohortMetrics()).ageGroup, tranche, age); }
   const m = await D.computeClinicalCohortMetrics();
   assert.deepEqual([m.mluBaseline, m.mluCurrent, m.mluGain], [1, 3, 2], 'début et récent ne partagent aucune note (A04-30)');
+  // Ancienne ligne au nom du prénom : une panne du serveur ne compte pas comme un essai, la ligne est retirée quand il revient (A04-39).
+  const E = await fauxTelephone(serveur, { cohorte: true });
+  for (const k of ['clinicalCohortOptIn', 'clinicalCohortConsent']) await E.db.setSetting(k, k.endsWith('Consent') ? 2 : true);
+  serveur.avant = async (nom) => (nom === 'kalimati_cohort_delete' ? { status: 503 } : null);
+  for (let i = 0; i < 5; i += 1) await E.syncNowWithTeam();
+  const enAttente = (await E.db.getSetting('clinicalCohortToRemove')).find((ligne) => ligne.ancienne);
+  assert.ok(enAttente && !(await E.db.getSetting('clinicalCohortOldIdCleaned')), 'toujours à retirer après cinq pannes');
+  await serveur.fetch('x/kalimati_cohort_put', { body: JSON.stringify({ p_cohort_id: enAttente.id, p_metrics: {}, p_write_token: enAttente.jeton }) });
+  serveur.avant = async () => null;
+  await E.syncNowWithTeam();
+  assert.ok(!serveur.cohorte.has(enAttente.id) && (await E.db.getSetting('clinicalCohortOldIdCleaned')), 'ligne vraiment retirée');
   ok('étude : accord redemandé, une ligne par enfant, retrait possible après un changement de clé, âge et langage justes');
 }
 

@@ -137,7 +137,7 @@ export function isStandalone(win) {
     displayMatches = false;
   }
   if (displayMatches) return true;
-  let iosFlag = false;
+  let iosFlag;
   try {
     iosFlag = Boolean(target.navigator && target.navigator.standalone === true);
   } catch {
@@ -323,7 +323,7 @@ function runWhenIdle(task) {
   };
   const idle = typeof globalThis.requestIdleCallback === 'function' ? globalThis.requestIdleCallback : null;
   if (idle) {
-    let scheduled = false;
+    let scheduled;
     try {
       idle.call(globalThis, run, { timeout: 2000 });
       scheduled = true;

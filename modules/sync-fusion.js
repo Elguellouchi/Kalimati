@@ -8,10 +8,13 @@
 //   suivi      vrai si le paquet reçu a été fabriqué APRÈS avoir lu le nôtre (son arbre `ancetres` contient notre dernier envoi). Sans
 //              cela, un paquet différent peut être seulement plus vieux : le téléphone garde alors le sien.
 //   traces     { 'trials:ID': date } : suppressions faites par un adulte (réglage syncDeleted, écrit par db.js et views.js).
+//   envoyees   { 'cards:ID': date } : dates des fiches de notre dernier envoi, et `tracesEnvoyees` ses suppressions. Avec `suivi`, une fiche
+//              d'ici qui n'a pas bougé depuis laisse passer celle de l'autre téléphone, qui l'a lue avant de la changer : l'heure des deux
+//              téléphones ne compte plus (A04-19). Les dates ne départagent que deux changements faits chacun de son côté.
 // Paquet : le schéma « kalimati-sync-v1 » ne change pas, la version 11.06 le lit. Ce qui est nouveau est dans `suite`, qu'elle ignore.
 // Dépendances : donnees-famille.js, grid-layout.js, lexique-core.js, media.js.
-// API exportée : quand, tropRecent, horloge, corrigerDates, nettoyerTraces, reunirTraces, fusionnerJournal, enTextes, enSons, voixDes, porteUneVoix, poserVoix,
-//   fichiersDe, garnirCarte, fusionnerCartes, fusionnerNiveaux, reglageRecu, texteHistoire, histoiresPropres, empreinteHistoire, histoiresRecues, suppressionsDepuis, cleAtec,
+// API exportée : quand, tropRecent, horloge, corrigerDates, remettreALHeure, depuisEnvoi, nettoyerTraces, reunirTraces, fusionnerJournal, enTextes, enSons, voixDes, porteUneVoix, poserVoix,
+//   fichiersDe, garnirCarte, fusionnerCartes, fusionnerNiveaux, fusionnerCarnet, reglageRecu, texteHistoire, histoiresPropres, empreinteHistoire, histoiresRecues, suppressionsDepuis, cleAtec,
 //   fusionnerAtec, daterReglages, mediasDuPaquet, mediasARetransmettre, MEDIAS_JOURS, PAQUET_MAX, tailleDuPaquet, alleger.
 // État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a04.mjs, tools/test-cloud-lexique.mjs.
@@ -25,6 +28,12 @@ const liste = (value) => (Array.isArray(value) ? value : []);
 const nombre = (value) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? n : 0; };
 const vide = (value) => value === undefined || value === null || value === '';
 const UN_JOUR = 86400000;
+// Numéro court d'un texte (FNV-1a). Ce n'est pas un secret, il reste dans le paquet chiffré.
+function code32(texte) {
+  let code = 0x811c9dc5;
+  for (let i = 0; i < texte.length; i += 1) code = Math.imul(code ^ texte.charCodeAt(i), 0x01000193) >>> 0;
+  return code.toString(16).padStart(8, '0');
+}
 const sans = (value, ...cles) => Object.fromEntries(Object.entries(value).filter(([cle]) => !cles.includes(cle)));
 
 // ---------- Dates ----------
@@ -53,10 +62,26 @@ export function corrigerDates(value, fixer) {
   if (!estObjet(value)) return value;
   const out = {};
   for (const [key, item] of Object.entries(value)) {
+    if (key === '__proto__') continue; // v10.5 (S17) : jamais un nom piégé venu d'un paquet
     out[key] = (key === 'updatedAt' || key === 'corrigeLe') && typeof item === 'number' ? fixer(item) : corrigerDates(item, fixer);
   }
   return out;
 }
+
+// L'heure de CE téléphone était en avance et vient d'être corrigée : ses fiches gardaient des dates à venir, qui gagnaient toujours. Déjà envoyée
+// (avant `dernierEnvoi`), une version de l'autre téléphone peut passer (1) ; sinon elle date de maintenant.
+const dateRemise = (date, { now, dernierEnvoi = 0 }) => (date <= dernierEnvoi ? 1 : now);
+export function remettreALHeure(item, { now = Date.now(), dernierEnvoi = 0 } = {}) {
+  if (!estObjet(item) || !tropRecent(quand(item), now)) return item;
+  const date = dateRemise(quand(item), { now, dernierEnvoi });
+  return { ...item, updatedAt: date, ...(item.meta?.corrigeLe ? { meta: { ...item.meta, corrigeLe: date } } : {}) };
+}
+
+// Rend { intacte(sorte, item), revenue(cle) } : la fiche d'ici n'a pas bougé depuis notre envoi ; la fiche supprimée ici a été gardée exprès là-bas.
+export const depuisEnvoi = ({ suivi = false, envoyees = {}, tracesEnvoyees = {}, leurs = {} } = {}) => ({
+  intacte: (sorte, item) => suivi && quand(item) === nombre(envoyees[`${sorte}:${item.id}`]),
+  revenue: (cle) => suivi && nombre(tracesEnvoyees[cle]) > 0 && !leurs[cle],
+});
 
 // ---------- Suppressions ----------
 const SORTES = ['cards', 'trials', 'schedule', 'abc', 'atec', 'visual', 'stories'];
@@ -64,7 +89,7 @@ const TRACES_JOURS = 400; // un téléphone resté éteint plus d'un an peut ram
 export function nettoyerTraces(brut, { now = Date.now(), fixer = nombre } = {}) {
   const out = {};
   for (const [key, value] of Object.entries(estObjet(brut) ? brut : {})) {
-    const date = fixer(value);
+    const date = Math.min(fixer(value), now + MARGE); // jamais une suppression datée de plus tard
     if (key.length <= 200 && SORTES.includes(key.split(':')[0]) && date > now - TRACES_JOURS * UN_JOUR) out[key] = date;
   }
   return out;
@@ -78,9 +103,10 @@ export function reunirTraces(a, b) {
 // ---------- Journaux (essais, notes, coches) ----------
 // `ici` et `recus` : deux listes. `miennes`, `leurs` : traces de chaque côté ; `oubliees` reçoit celles qui ne valent plus rien. `depuis` :
 // essais plus anciens rangés sur ce téléphone (storage-screen.js), à ne pas reprendre.
-export function fusionnerJournal(sorte, ici, recus, { miennes = {}, leurs = {}, oubliees = new Set(), depuis = 0 } = {}) {
-  const mien = new Map(ici.filter((item) => item && item.id).map((item) => [item.id, item]));
-  const puts = new Map();
+export function fusionnerJournal(sorte, ici, recus, { miennes = {}, leurs = {}, oubliees = new Set(), depuis = 0, now = Date.now(), dernierEnvoi = 0, ...envoi } = {}) {
+  const { intacte, revenue } = depuisEnvoi({ ...envoi, leurs });
+  const mien = new Map(ici.filter((item) => item && item.id).map((item) => [item.id, remettreALHeure(item, { now, dernierEnvoi })]));
+  const puts = new Map(ici.filter((item) => item && item.id && mien.get(item.id) !== item).map((item) => [item.id, mien.get(item.id)]));
   const removed = [];
   let ajoutes = 0;
   let corriges = 0;
@@ -90,7 +116,8 @@ export function fusionnerJournal(sorte, ici, recus, { miennes = {}, leurs = {}, 
       oubliees.add(cle);
       if (quand(item) <= Math.max(miennes[cle], nombre(leurs[cle]))) puts.set(id, { ...item, updatedAt: Math.max(miennes[cle], nombre(leurs[cle])) + 1 });
     } else if (leurs[cle]) {
-      if (quand(item) <= leurs[cle]) removed.push(id); else oubliees.add(cle); // corrigé ici depuis : il reste
+      if (quand(item) > leurs[cle] && !intacte(sorte, item)) oubliees.add(cle); // corrigé ici depuis : il reste
+      else { removed.push(id); puts.delete(id); }
     }
   }
   for (const item of recus) {
@@ -98,11 +125,11 @@ export function fusionnerJournal(sorte, ici, recus, { miennes = {}, leurs = {}, 
     const garde = puts.get(item.id) || mien.get(item.id);
     if (!garde) {
       const trace = Math.max(nombre(miennes[cle]), nombre(leurs[cle]));
-      if ((trace && quand(item) <= trace) || (depuis && nombre(item.ts) < depuis)) continue;
+      if ((trace && quand(item) <= trace && !revenue(cle)) || (depuis && nombre(item.ts) < depuis)) continue;
       if (trace) oubliees.add(cle);
       puts.set(item.id, item);
       ajoutes += 1;
-    } else if (!removed.includes(item.id) && quand(item) > quand(garde)) {
+    } else if (!removed.includes(item.id) && (quand(item) > quand(garde) || (quand(item) && quand(item) !== quand(garde) && intacte(sorte, garde)))) {
       puts.set(item.id, { ...garde, ...item });
       corriges += 1;
     }
@@ -125,7 +152,7 @@ export async function enSons(value) {
   if (Array.isArray(value)) { const out = []; for (const item of value) out.push(await enSons(item)); return out; }
   if (!estObjet(value)) return value;
   const out = {};
-  for (const [key, item] of Object.entries(value)) out[key] = await enSons(item);
+  for (const [key, item] of Object.entries(value)) if (key !== '__proto__') out[key] = await enSons(item);
   return out;
 }
 
@@ -226,7 +253,8 @@ const gardeSansDate = (locale, usine) => !usine || isLexicallyCustomized(locale,
 
 // Rend { puts, removed, changees, cartes }. `ici` : les cartes de ce téléphone. `recues` : celles du paquet, déjà contrôlées. `usine(id)` : la carte
 // d'usine, si elle existe. `dernierEnvoi` : heure de la dernière synchro de ce téléphone. `avant(id)` : voir garnirCarte.
-export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, oubliees = new Set(), cols = 4, now = Date.now(), dernierEnvoi = 0, usine = () => null, avant = () => null } = {}) {
+export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, oubliees = new Set(), cols = 4, now = Date.now(), dernierEnvoi = 0, usine = () => null, avant = () => null, ...envoi } = {}) {
+  const { intacte, revenue } = depuisEnvoi({ ...envoi, leurs });
   const cartes = new Map(ici.map((card) => [card.id, card]));
   const puts = new Map();
   const removed = new Set();
@@ -234,7 +262,7 @@ export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, o
   const ecrire = (card) => { cartes.set(card.id, card); puts.set(card.id, card); };
   for (const card of ici) {
     // L'heure de ce téléphone était en avance et vient d'être corrigée. Déjà envoyée : une version de l'autre téléphone peut passer.
-    if (tropRecent(card.updatedAt, now)) ecrire({ ...card, updatedAt: card.updatedAt <= dernierEnvoi ? 1 : now });
+    if (tropRecent(card.updatedAt, now)) ecrire(remettreALHeure(card, { now, dernierEnvoi }));
     const cle = `cards:${card.id}`;
     const [mienne, autre] = [nombre(miennes[cle]), nombre(leurs[cle])];
     const date = quand(cartes.get(card.id));
@@ -242,7 +270,7 @@ export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, o
     if (mienne) { // supprimée puis remise ici
       oubliees.add(cle);
       if (date <= Math.max(mienne, autre)) ecrire({ ...cartes.get(card.id), updatedAt: Math.max(mienne, autre) + 1 });
-    } else if (autre && date > autre) oubliees.add(cle); // changée ici depuis sa suppression ailleurs : elle reste
+    } else if (autre && date > autre && !intacte('cards', cartes.get(card.id))) oubliees.add(cle); // changée ici depuis sa suppression ailleurs : elle reste
     else if (autre) {
       changees += 1;
       // Supprimée ailleurs, mais une photo ou une voix n'existe peut-être qu'ici : elle est masquée pour l'enfant, jamais détruite. Elle ne
@@ -260,7 +288,7 @@ export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, o
     const lc = cartes.get(rc.id);
     const trace = Math.max(nombre(miennes[cle]), nombre(leurs[cle]));
     if (removed.has(rc.id) || lc?.supprimeeAilleurs) continue;
-    if (!lc && trace && trace >= quand(rc)) continue; // Lot AL (A08-29) : supprimée ici ou ailleurs, elle ne revient pas
+    if (!lc && trace && trace >= quand(rc) && !revenue(cle)) continue; // Lot AL (A08-29) : supprimée ici ou ailleurs, elle ne revient pas
     const mot = rc.lexicon?.wordId;
     if (mot && [...(mots.get(mot) || [])].some((id) => id !== lc?.id)) continue;
     if (!lc) {
@@ -272,7 +300,7 @@ export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, o
       changees += 1;
       continue;
     }
-    const plusRecente = quand(rc) > quand(lc) || (quand(rc) === quand(lc) && !quand(lc) && change(lc, rc) && !gardeSansDate(lc, usine(lc.id)));
+    const plusRecente = quand(rc) > quand(lc) || (quand(rc) && quand(rc) !== quand(lc) && intacte('cards', lc)) || (quand(rc) === quand(lc) && !quand(lc) && change(lc, rc) && !gardeSansDate(lc, usine(lc.id)));
     let next = lc;
     if (lc.lexicon?.wordId || rc.lexicon) {
       const fusion = mergeLexicalCard(lc, rc);
@@ -303,7 +331,33 @@ export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, o
 // si celui d'ici n'a pas bougé depuis notre dernier envoi, et si l'autre l'a changé après l'avoir lu (`suivi`) ou plus tard (`dates`).
 const inchange = (cle, ici, { base, suivi, dates, datesRecues }) => pareil(ici, base) && (suivi || nombre(datesRecues?.[cle]) > nombre(dates?.[cle]));
 const CASE_PAR_CASE = ['profile'];
-const REUNIS = ['carnetJour', 'focusGoals', 'pinnedTips', 'friendsAlbum', 'aacHistory', 'onlyReviewed', 'emojiSkinTone'];
+// Règle de donnees-famille.js : réunis par numéro, ou choix de ce téléphone gardé (kidShortcuts : les boutons de l'enfant ne changent pas de place).
+const REUNIS = ['focusGoals', 'pinnedTips', 'friendsAlbum', 'aacHistory', 'onlyReviewed', 'emojiSkinTone', 'kidShortcuts', 'obfGrids'];
+
+const numero = (item) => item?.id || item?.goalId || item?.tipId;
+const parNumero = (items) => new Map(liste(items).filter((item) => estObjet(item) && numero(item)).map((item) => [numero(item), item]));
+// Sans les lignes d'ici qui n'ont pas bougé depuis notre envoi, quand l'autre téléphone les a lues puis changées : la sienne passe, quelle que soit l'heure.
+function sansIntactes(ici, recu, base, suivi) {
+  if (!suivi || !Array.isArray(base)) return ici;
+  const [avant, autres] = [parNumero(base), parNumero(recu)];
+  return ici.filter((item) => !(autres.has(numero(item)) && avant.has(numero(item)) && quand(item) === quand(avant.get(numero(item)))));
+}
+
+// Le carnet du jour : la version la plus récente de chaque note gagne. Une note écrite n'est jamais perdue : si les deux téléphones ont changé la
+// même note depuis la dernière synchro (ou si l'un l'a retirée pendant que l'autre la réécrivait), l'autre texte reste dans une note à part.
+export function fusionnerCarnet(ici, recu, base, { now = Date.now(), suivi = false } = {}) {
+  const fusion = fusionnerReglage('carnetJour', ici, recu);
+  if (!Array.isArray(base)) return fusion;
+  const [gagnantes, avant] = [parNumero(fusion), parNumero(base)];
+  const ecrite = (note, reecrite) => { // un vrai texte, écrit depuis la dernière synchro, et que la note gardée ne dit pas
+    if (!note?.note || note.deleted || !gagnantes.has(note.id) || gagnantes.get(note.id).note === note.note) return false;
+    const ancienne = avant.get(note.id);
+    return !ancienne || (note.note !== ancienne.note && reecrite(quand(note), quand(ancienne)));
+  };
+  const autres = [...liste(ici).filter((note) => ecrite(note, (date, ancienne) => date !== ancienne)),
+    ...liste(recu).filter((note) => ecrite(note, (date, ancienne) => suivi || date > ancienne || tropRecent(ancienne, now)))].map((note) => ({ ...note, id: `${String(note.id).slice(0, 70)}.${code32(note.note)}` }));
+  return autres.length ? fusionnerReglage('carnetJour', fusion, autres) : fusion;
+}
 
 // Le niveau d'un jeu. Demande de A10 : le plus haut gagne, avec tout son état (les champs ne se mélangent pas). Seule exception : ce téléphone
 // n'a pas rejoué depuis la dernière synchro et l'autre a continué ce jeu (autant d'essais ou plus) ; son niveau du jour est alors le bon.
@@ -326,11 +380,14 @@ export function fusionnerNiveaux(ici, recus, { base = null, suivi = false } = {}
   return out;
 }
 
-// La valeur à garder pour un réglage partagé (sauf les histoires et les routines, plus bas). `ctx` : { base, suivi, dates, datesRecues }.
-export function reglageRecu(cle, ici, recu, ctx = {}) {
+// La valeur à garder pour un réglage partagé (sauf les histoires et les routines, plus bas). `ctx` : { base, suivi, dates, datesRecues, now, dernierEnvoi }.
+const DATES_PAR_LIGNE = ['carnetJour', 'focusGoals', 'pinnedTips'];
+export function reglageRecu(cle, local, recu, ctx = {}) {
   const base = ctx.base?.[cle];
+  const ici = DATES_PAR_LIGNE.includes(cle) && Array.isArray(local) ? sansIntactes(local, recu, base, ctx.suivi).map((item) => remettreALHeure(item, ctx)) : local;
   if (vide(recu) || pareil(ici, recu)) return ici;
   if (cle === 'levels') return fusionnerNiveaux(ici, recu, { base, suivi: ctx.suivi });
+  if (cle === 'carnetJour') return fusionnerCarnet(ici, recu, base, ctx);
   if (REUNIS.includes(cle)) return fusionnerReglage(cle, ici, recu);
   if (CASE_PAR_CASE.includes(cle) && estObjet(ici) && estObjet(recu)) {
     const out = { ...recu, ...ici };
@@ -346,23 +403,25 @@ export function reglageRecu(cle, ici, recu, ctx = {}) {
 }
 
 // ---------- Histoires ----------
-// Le texte d'une histoire, sans les voix (elles voyagent à part) ni la date.
-export const texteHistoire = (story) => ({ ...sans(sansFichiers(story), 'updatedAt'), pages: liste(story.pages).filter(estObjet).map((page) => sans(sansFichiers(page), 'audio')) });
+// Le texte d'une histoire, sans les voix (elles voyagent à part) ni la date. Une page sans numéro vaut sa place, et « pas masquée » vaut « rien » :
+// stories.js pose ces deux champs en ouvrant l'écran, ce n'est pas un changement de l'adulte.
+export const texteHistoire = (story) => ({ ...sans(sansFichiers(story), 'updatedAt', ...(story.masquee ? [] : ['masquee'])),
+  pages: liste(story.pages).filter(estObjet).map((page, i) => sans(sansFichiers(page), 'audio', ...(vide(page.pid) || page.pid === String(i) ? ['pid'] : []))) });
 // Une liste d'histoires reçue : sans élément abîmé, et sans les {} vides que l'ancienne version mettait à la place des voix.
 export const histoiresPropres = (value) => histoiresDe(value).filter((story) => story.id.length <= 120).slice(0, 500)
   .map((story) => ({ ...story, title: String(story.title || ''), pages: liste(story.pages).filter(estObjet).map((page) => ({ ...page, text: String(page.text || ''), audio: null })) }));
 const memeHistoire = (a, b) => Boolean(a && b) && pareil(texteHistoire(a), texteHistoire(b));
 const sansNumero = (titre) => String(titre || '').replace(/ \(2\)$/, '');
-// Numéro court du contenu (FNV-1a) : reconnaître une version déjà vue. Ce n'est pas un secret, il reste dans le paquet chiffré.
-export function empreinteHistoire(story) {
-  const texte = JSON.stringify([sansNumero(story?.title), story?.emoji || '', liste(story?.pages).map((page) => [page?.text || '', page?.dr || '', page?.emoji || ''])]);
-  let code = 0x811c9dc5;
-  for (let i = 0; i < texte.length; i += 1) code = Math.imul(code ^ texte.charCodeAt(i), 0x01000193) >>> 0;
-  return code.toString(16).padStart(8, '0');
-}
+// Numéro court du contenu : reconnaître une version déjà vue.
+export const empreinteHistoire = (story) => code32(JSON.stringify([sansNumero(story?.title), story?.emoji || '', liste(story?.pages).map((page) => [page?.text || '', page?.dr || '', page?.emoji || ''])]));
 const famille = (id) => String(id).split('~')[0];
 const histoiresDe = (value) => liste(value).filter((story) => estObjet(story) && typeof story.id === 'string' && story.id);
-const copieDe = (story) => ({ ...story, id: `${famille(story.id)}~${empreinteHistoire(story)}`, title: `${sansNumero(story.title)} (2)` });
+// Le numéro d'une copie vient de son texte : les deux téléphones fabriquent la même. Une copie réécrite depuis garde ce numéro : la nouvelle en prend un autre.
+function copieDe(story, voisines) {
+  let id = `${famille(story.id)}~${empreinteHistoire(story)}`;
+  while (voisines.some((autre) => autre.id === id)) id += 'b';
+  return { ...story, id, title: `${sansNumero(story.title)} (2)` };
+}
 
 // Rend la nouvelle liste des histoires. `vues` : empreintes des versions déjà passées par ce téléphone ; `usine` : les histoires d'origine.
 // Deux versions changées chacune de leur côté : les deux restent, la deuxième avec « (2) » à la fin du titre.
@@ -402,7 +461,7 @@ export function histoiresRecues(ici, recues, { base, suivi = false, dates = {}, 
     if (trace) oubliees.add(cle);
     out.push(story);
   }
-  const ajouterCopie = (story) => { if (!out.some((autre) => empreinteHistoire(autre) === empreinteHistoire(story))) out.push(copieDe(story)); };
+  const ajouterCopie = (story) => { if (!out.some((autre) => empreinteHistoire(autre) === empreinteHistoire(story))) out.push(copieDe(story, [...locales, ...histoiresDe(recues), ...out])); };
   copies.forEach(ajouterCopie);
   // Les voix de ce téléphone reviennent sur les mêmes phrases. Une phrase changée ailleurs alors que la voix est ici : la version d'ici reste aussi.
   const voix = (id) => locales.filter((story) => famille(story.id) === famille(id)).flatMap((story) => liste(story.pages)).filter((page) => estFichier(page?.audio));
@@ -411,7 +470,7 @@ export function histoiresRecues(ici, recues, { base, suivi = false, dates = {}, 
   for (const story of locales) {
     const perdue = liste(story.pages).some((page) => estFichier(page?.audio) && !finales.some((autre) => famille(autre.id) === famille(story.id)
       && liste(autre.pages).some((candidate) => estFichier(candidate?.audio) && memeTexte(candidate.text, page.text))));
-    if (perdue) finales.push(copieDe(story));
+    if (perdue) finales.push(copieDe(story, [...locales, ...histoiresDe(recues), ...finales]));
   }
   return finales;
 }
@@ -420,7 +479,7 @@ export function histoiresRecues(ici, recues, { base, suivi = false, dates = {}, 
 // Les bilans ATEC et les histoires n'ont pas de date de suppression : ce qui était dans le dernier envoi et n'est plus ici a été supprimé.
 export function suppressionsDepuis(base, { histoires, atec }, maintenant) {
   const out = {};
-  const noter = (sorte, avant, apres) => { if (Array.isArray(apres)) for (const id of liste(avant)) if (!apres.includes(id)) out[`${sorte}:${id}`] = maintenant; };
+  const noter = (sorte, avant, apres) => { if (Array.isArray(apres)) for (const id of liste(avant)) if (!apres.includes(id)) out[`${sorte}:${id}`] = Math.max(maintenant, nombre(base?.dates?.[`${sorte}:${id}`]) + 1); };
   noter('stories', histoiresDe(base?.reglages?.stories).map((story) => story.id), Array.isArray(histoires) ? histoiresDe(histoires).map((story) => story.id) : null);
   noter('atec', base?.atec, Array.isArray(atec) ? atec.map(cleAtec) : null);
   return out;

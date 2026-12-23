@@ -402,10 +402,15 @@ export function syncWrite(store, { puts = [], removed = [] }, ok) {
 }
 // Lot AL (A04-07) : la date de chaque suppression est gardée dans « syncDeleted », dans la même transaction. Sans elle, la synchro ramène de
 // l'autre téléphone ce que l'adulte vient de supprimer. Une carte est datée par views.js, au geste de l'adulte (pas les anciennes migrations).
+// La suppression date toujours d'après la fiche, même si l'heure de ce téléphone est en retard (A04-19).
 const deleteAndMark = (store, name, id) => inOrder(store, () => inStores([store, 'settings'], 'readwrite', (open, guard) => {
+  const kept = open(store).get(id); // lue avant l'effacement demandé juste après : les demandes passent dans l'ordre
   open(store).delete(id);
   const marks = open('settings').get('syncDeleted');
-  marks.onsuccess = guard(() => { open('settings').put({ ...(marks.result || {}), [`${name}:${id}`]: Date.now() }, 'syncDeleted'); });
+  marks.onsuccess = guard(() => {
+    const last = Math.max(Number(kept.result?.updatedAt) || 0, Number(kept.result?.meta?.corrigeLe) || 0, name === 'visual' ? Number(kept.result?.ts) || 0 : 0);
+    open('settings').put({ ...(marks.result || {}), [`${name}:${id}`]: Math.max(Date.now(), last + 1) }, 'syncDeleted');
+  });
 }));
 
 export const getAllCards = () => readDecrypted('cards', (s) => s.getAll());
@@ -569,7 +574,11 @@ export const getRecording = (id) => readDecrypted('recordings', (s) => s.get(id)
 // Photos personnalisées : une vraie photo par « visualKey » (émotion, personne, objet, étape de routine)
 export const getVisualOverride = (key) => readDecrypted('visual_overrides', (s) => s.get(key));
 export const getAllVisualOverrides = async () => readable(await readDecrypted('visual_overrides', (s) => s.getAll()));
-export const putVisualOverride = (key, blob, meta = {}) => putEncrypted('visual_overrides', { key, blob, meta, ts: Date.now() });
+// Une photo changée date toujours d'après celle qu'elle remplace, même si l'heure de ce téléphone est en retard : sinon la synchro remet l'ancienne (A04-06, A04-19).
+export const putVisualOverride = (key, blob, meta = {}) => inOrder('visual_overrides', async () => {
+  const kept = await run('visual_overrides', 'readonly', (s) => s.get(key));
+  return encryptAndPut('visual_overrides', [{ key, blob, meta, ts: Math.max(Date.now(), (Number(kept?.ts) || 0) + 1) }]);
+});
 export const putVisualOverrides = (items) => putAllEncrypted('visual_overrides', items);
 export const deleteVisualOverride = (key) => deleteAndMark('visual_overrides', 'visual', key);
 

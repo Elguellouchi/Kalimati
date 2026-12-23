@@ -81,6 +81,10 @@ export function relayEraseConfirmation(state = {}, { now = Date.now(), windowMs 
 // Ce que l’écran dit après l’effacement, selon le vrai résultat (aucun mensonge possible).
 export function eraseOutcomeMessage(report) {
   if (!report || report.server === 'not-noted') return 'Le relais n’a pas pu être effacé : réessayez dans un instant.';
+  // Lot AL (A22-23) : le serveur a la copie, mais refuse ce jeton. Réessayer avec la même clé ne servirait à rien.
+  if (report.server === 'failed' && /clé d’origine/.test(report.serverError || '')) {
+    return 'La copie existe encore sur le serveur : utilisez la clé d’origine. Rien n’a changé sur ce téléphone.';
+  }
   if (report.server === 'failed') {
     return 'La copie sur le serveur n’a pas pu être effacée. La clé familiale reste sur ce téléphone : vérifiez Internet, puis réessayez. Rien n’a changé.';
   }
@@ -137,7 +141,7 @@ export async function eraseServerRelay({
     : Boolean(online);
 
   // ---------- 1. La copie serveur d’abord, quand elle est joignable ----------
-  let server = 'skipped';
+  let server;
   let serverError = '';
   if (!dejaEnvoye) {
     server = 'none';

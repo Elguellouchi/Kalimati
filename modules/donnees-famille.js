@@ -302,7 +302,7 @@ function mergeAlbum(local, incoming) {
 }
 const mergePath = (local, incoming) => ({ ...incoming, ...local, wins: maxCounts(incoming.wins, local.wins) });
 
-const LIST_LIMITS = { atecHistory: Infinity, atec_history: Infinity, placeBoards: 20, visualScenes: 12, obfGrids: 20, installedThematicPacks: Infinity, decisionSwitchLog: 100 };
+const LIST_LIMITS = { atecHistory: Infinity, atec_history: Infinity, placeBoards: 20, visualScenes: 12, obfGrids: 200, installedThematicPacks: Infinity, decisionSwitchLog: 100 };
 const FORMS = ['profile', 'clinic', 'aboutMe']; // fiches remplies par l'adulte : case par case
 const TABLES = ['customSchedules', 'scheduleTempOverrides', 'touch', 'helpTypes', 'lotSSwitches', 'lotAGameStats', 'lotADemosSeen', 'eyeTrackingConfig', 'switchScan'];
 
