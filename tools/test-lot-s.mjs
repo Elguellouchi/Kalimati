@@ -921,9 +921,10 @@ await check('exTx et tx darija : ttfel / الطفل, jamais {name} ni lwld/ال�
         assert.ok(!text.includes('PRENOMTEST') && !/\{name\}/.test(text), `${k} : ni prénom ni {name}`);
         assert.ok(!/lwld/i.test(text) && !text.includes('الولد'), `${k} : pas de lwld/الولد`);
       }
+      // 11.07 (réponse 3 d'Aziz) : « كبسي على » parlait à une fille ; « نكبسو على » parle à tous.
       assert.equal(i18n.tx('exCloudCount', 'dr'), script === 'latin'
-        ? 'Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo ttfel.'
-        : 'كبسي على السحابة لي جاية مع كل رقم كيڭولو الطفل.', `exCloudCount exact (${script})`);
+        ? 'Nkebsou 3la s7aba li jaya m3a kol ra9m kaygolo ttfel.'
+        : 'نكبسو على السحابة لي جاية مع كل رقم كيڭولو الطفل.', `exCloudCount exact (${script})`);
       assert.equal(i18n.tx('exPointLetters', 'dr'), script === 'latin'
         ? 'ttfel kaychir 3la kol 7arf w kaygolo.'
         : 'الطفل كيشير على كل حرف وكيڭولو.', `exPointLetters exact (${script})`);
