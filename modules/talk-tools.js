@@ -17,7 +17,7 @@ import { MOTOR_STAGES, applyProgressiveStage } from './core-vocabulary-plan.js';
 import { LANGS, categoryName, isAmazighLang } from './languages.js';
 import { allCategories, cardPassesReviewFilter } from './lexique-rules.js';
 import { VIDEO_SETTING_KEY, VIDEO_WHO, cleanVideos, newVideoId, videoBlobKey, videoProblem } from './model-videos.js';
-import { PLACES, PLACE_SETTING_KEY, boardItems, cleanCustomBoards, newBoardId, passingCard } from './place-boards.js';
+import { BOARD_MAX_ITEMS, BOARD_MAX_TEXT, PLACES, PLACE_SETTING_KEY, boardItems, cleanCustomBoards, newBoardId, passingCard } from './place-boards.js';
 import { EXPLORE_SCENES, GRID_SIZES, SCENE_SETTING_KEY, cellBox, cleanScenes, newSceneId, sceneImageKey } from './scenes.js';
 import { TALK_MODES, TALK_MODE_KEY } from './talk-modes.js';
 import { bindTap } from './tap-engine.js';
@@ -154,13 +154,22 @@ export function createTalkTools(app) {
 
   // Le parent écrit un tableau express : un nom et des mots (virgules ou retours à la ligne).
   let placeEditorMsg = '';
+  let placeEditorLimit = ''; // Lot AL (A21-23) : ce que l'enfant ne verra pas, dit avant et après l'enregistrement
   function placeEditorBox() {
     const title = h('input', { type: 'text', maxlength: 40, placeholder: 'Ex. : Chez Mamie', 'aria-label': 'Nom du tableau' });
     const emoji = h('select', { 'aria-label': 'Dessin du tableau' }, ['📌', '🏠', '👵', '🏥', '🏖️', '✈️', '🎂', '🛁', '🚌', '🍽️'].map((e) => h('option', { value: e }, e)));
-    const words = h('textarea', { rows: 3, class: 'picto-input', placeholder: 'Ex. : Bonjour, Mamie, gâteau, jouer, câlin, au revoir', 'aria-label': 'Mots du tableau' });
+    const words = h('textarea', { rows: 3, maxlength: BOARD_MAX_TEXT, class: 'picto-input', placeholder: 'Ex. : Bonjour, Mamie, gâteau, jouer, câlin, au revoir', 'aria-label': 'Mots du tableau' });
     const preview = h('p', { class: 'note', 'aria-live': 'polite' }, placeEditorMsg);
     placeEditorMsg = '';
+    const limit = h('p', { class: 'note', 'aria-live': 'polite' }, placeEditorLimit);
+    placeEditorLimit = '';
+    const enTrop = () => {
+      const n = boardItems({ text: words.value }, state.cards, (c) => [label(c), c.fr, c.dr, c.ar], { limit: Infinity }).length - BOARD_MAX_ITEMS;
+      if (n > 0) return `${BOARD_MAX_ITEMS} mots au plus : ${n} ne seront pas montrés.`;
+      return words.value.length >= BOARD_MAX_TEXT ? `${BOARD_MAX_TEXT} lettres au plus : la suite n’est pas gardée.` : '';
+    };
     const count = () => {
+      limit.textContent = enTrop();
       const items = boardItems({ text: words.value }, state.cards, (c) => [label(c), c.fr, c.dr, c.ar]);
       const ok = items.filter((i) => i.card).length;
       preview.textContent = words.value.trim() ? `${ok} image${ok > 1 ? 's' : ''} trouvée${ok > 1 ? 's' : ''}${items.length > ok ? ` · sans image : ${items.filter((i) => !i.card).map((i) => i.text).join(', ')}` : ''}.` : '';
@@ -174,6 +183,7 @@ export function createTalkTools(app) {
     };
     const add = () => {
       if (!title.value.trim() || !words.value.trim()) { preview.textContent = 'Écrivez un nom et au moins un mot.'; return; }
+      placeEditorLimit = enTrop();
       save([...state.placeBoards, { id: newBoardId(), title: title.value, emoji: emoji.value, text: words.value }], 'Tableau enregistré ✔ (onglet 📍 Lieux)');
     };
     const list = state.placeBoards.map((b) => {
@@ -187,7 +197,7 @@ export function createTalkTools(app) {
     });
     return h('details', { class: 'card-box place-editor', open: preview.textContent ? true : null }, h('summary', {}, '📍 Tableau express (un lieu, une sortie)'),
       h('p', { class: 'note' }, `Il s’ajoute à l’onglet 📍 Lieux de l’enfant, à côté des ${PLACES.length} lieux prêts (dentiste, médecin, école…). Les cartes de base ne bougent pas.`),
-      h('div', { class: 'row wrap' }, emoji, title), words, preview, btn('Enregistrer le tableau', add, 'primary tiny'),
+      h('div', { class: 'row wrap' }, emoji, title), words, preview, limit, btn('Enregistrer le tableau', add, 'primary tiny'),
       list.length ? h('ul', { class: 'place-list' }, list) : null);
   }
 
@@ -216,7 +226,7 @@ export function createTalkTools(app) {
   }
   // Un objet de scène : le dessin de la carte (ou son petit dessin) et son mot. Toucher = parler + phrase.
   function sceneTarget(card, cls, style) {
-    const visual = card.extra ? h('span', { class: 'scene-emoji', 'aria-hidden': 'true' }, card.emoji) : cardVisual(card);
+    const visual = cardVisual(card); // Lot AL (A21-34) : l'image de l'application aussi pour les mots dessinés
     const el = h('button', { type: 'button', class: `scene-target ${cls}`, style, 'aria-label': label(card) }, visual, h('span', { class: 'scene-label' }, label(card)));
     return bindTap(el, () => onCardTap(card, el), { key: `scene:${card.id}`, skip: () => state.parent });
   }

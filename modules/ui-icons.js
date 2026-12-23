@@ -1,13 +1,13 @@
 // Icônes sobres de l'espace adulte, tirées de Lucide (https://lucide.dev, licence ISC).
 // Copyright (c) 2026 Lucide Icons and Contributors
-// Fichier fabriqué par scripts/build_assets.py : ne pas modifier à la main.
+// Lot AL (A21-33) : seul le bloc PATHS est fabriqué par scripts/build_assets.py ; le reste de ce fichier s'écrit à la main.
 // ui-icons.js — icônes SVG sobres de l'espace adulte, reprises de Lucide (licence ISC).
 // v10.62 : innerHTML remplacé par svgNode (import de util.js).
 // Dépendances : ./util.js.
-// API exportée : uiIcon, iconLabel, UI_ICON_NAMES.
+// API exportée : uiIcon, iconLabel, UI_ICON_NAMES, appIconMarkup, appIcon, APP_ICON_NAMES.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : aucun test dédié.
+// Tests : tools/test-lot-al-a21.mjs (chaque icône demandée dans le code existe).
 import { svgNode } from './util.js';
 
 const PATHS = {
@@ -32,7 +32,7 @@ const PATHS = {
 
 // Renvoie le code d'une icône (trait de la couleur du texte, cachée aux lecteurs d'écran).
 export function uiIcon(name, size = 18) {
-  const inner = PATHS[name];
+  const inner = PATHS[name] || APP_PATHS[name]; // Lot AL (A21-32) : les deux jeux se complètent, plus de place vide
   if (!inner) return '';
   return `<svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
 }
@@ -84,7 +84,7 @@ const APP_PATHS = {
 
 // Code SVG d'une icône de la coque (trait de la couleur du texte, cachée aux lecteurs d'écran).
 export function appIconMarkup(name, size = 20) {
-  const inner = APP_PATHS[name];
+  const inner = APP_PATHS[name] || PATHS[name];
   if (!inner) return '';
   return `<svg class="app-icon${name === 'arrow-left' ? ' icone-retour' : ''}" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
 }

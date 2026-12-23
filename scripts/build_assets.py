@@ -1,7 +1,7 @@
 # Fabrique les fichiers légers de Kalimati à partir des dépôts libres clonés dans _vendor/ (jamais suivi par git).
 # Usage (depuis le dossier kalimati) :  python scripts/build_assets.py
 # Produit : assets/fonts/*.woff2, assets/mulberry/*.svg + index.json, assets/emoji/*.svg + index.json,
-#           modules/ui-icons.js (icônes Lucide en ligne), assets/manifest.json (liste pour le cache hors ligne).
+#           bloc PATHS de modules/ui-icons.js (icônes Lucide en ligne), assets/manifest.json (liste pour le cache hors ligne).
 # Les dépôts sont clonés sans fichiers (« --filter=blob:none --no-checkout ») : on lit chaque fichier avec « git show ».
 import json, re, subprocess, sys, unicodedata
 from pathlib import Path
@@ -155,33 +155,13 @@ def lucide():
         svg = git_bytes('lucide', f'icons/{file}.svg').decode('utf-8')
         inner = re.sub(r'\s+', ' ', re.search(r'<svg[^>]*>(.*)</svg>', svg, re.S).group(1)).strip().replace("'", "\\'")
         lines.append(f"  '{name}': '{inner}',")
-    copyright_line = next(l for l in git_bytes('lucide', 'LICENSE').decode('utf-8').splitlines() if l.startswith('Copyright'))
-    write(ROOT / 'modules' / 'ui-icons.js', f"""// Icônes sobres de l'espace adulte, tirées de Lucide (https://lucide.dev, licence ISC).
-// {copyright_line}
-// Fichier fabriqué par scripts/build_assets.py : ne pas modifier à la main.
-import {{ svgNode }} from './util.js';
-
-const PATHS = {{
-{chr(10).join(lines)}
-}};
-
-// Renvoie le code d'une icône (trait de la couleur du texte, cachée aux lecteurs d'écran).
-export function uiIcon(name, size = 18) {{
-  const inner = PATHS[name];
-  if (!inner) return '';
-  return `<svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" width="${{size}}" height="${{size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${{inner}}</svg>`;
-}}
-
-// Contenu d'un bouton : icône + texte (à passer à btn() ou h()).
-export function iconLabel(name, text, size = 18) {{
-  const icon = document.createElement('span');
-  icon.className = 'ui-icon-wrap';
-  icon.append(svgNode(uiIcon(name, size)));
-  return [icon, text];
-}}
-
-export const UI_ICON_NAMES = Object.keys(PATHS);
-""")
+    # Seul le bloc PATHS est remplacé : le reste du fichier (icônes de la coque, fonctions) est écrit à la main (A21-33).
+    target = ROOT / 'modules' / 'ui-icons.js'
+    block = 'const PATHS = {\n' + '\n'.join(lines) + '\n};'
+    source, found = re.subn(r'const PATHS = \{\n.*?\n\};', lambda _: block, target.read_text(encoding='utf-8'), count=1, flags=re.S)
+    if found != 1:
+        sys.exit('modules/ui-icons.js : bloc « const PATHS » introuvable, rien n’est changé.')
+    write(target, source)
     write(ASSETS / 'LICENSE-lucide.txt', git_bytes('lucide', 'LICENSE'))
     print(f'Lucide : {len(ICONS)} icônes dans modules/ui-icons.js')
 
