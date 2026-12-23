@@ -191,7 +191,7 @@ const RANGEES = {
   espaces: '#spaces .space-btn',
 };
 const PHRASE_COMMENCEE = { ...RANGEES, toilettes: '#toilet', parent: '#lock', calme: '#calm' };
-// Sur téléphone (600 px au plus), ces trois groupes sont cachés exprès : les mêmes mots sont dans la grille.
+// Sur téléphone (600 px au plus), ces trois groupes sont cachés exprès : les mêmes mots sont dans la grille, et « Oups » a sa ligne (TAcc-06 bis).
 const GRAND_ECRAN = ['départs', 'aides', 'mots rapides'];
 const groupesVides = (page, vus) => Object.keys(vus)
   .filter((label) => !vus[label] && (page.viewportSize().width > 600 || !GRAND_ECRAN.includes(label)));
@@ -226,6 +226,28 @@ test('TAcc-06 — les cibles de l’enfant font au moins 44 × 44 pixels', async
     expect(groupesVides(page, vus), 'groupes où rien n’a été mesuré').toEqual([]);
     expect(small).toEqual([]);
   }
+});
+
+// 11.07 (réponse 60) : sur téléphone, « Oups » revient seul, sous la grille ; ailleurs, la barre complète suffit.
+test('TAcc-06 bis — « Oups, je me suis trompé » est sur le téléphone, sans déplacer une carte', async ({ page }) => {
+  await startSeeded(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTalk(page);
+  const oups = page.locator('.oups-ligne .rail-chip');
+  await expect(oups).toHaveCount(1);
+  await expect(oups).toBeVisible();
+  await expect(oups).toContainText('Oups, je me suis trompé');
+  await expect(page.locator('.talk-rail')).toBeHidden();
+  const bouton = await oups.boundingBox();
+  expect(bouton.height).toBeGreaterThanOrEqual(43.5);
+  const places = () => page.$$eval('main .grid button.card', (els) => els.map((el) => `${el.dataset.cardId} ${el.style.gridRow}:${el.style.gridColumn} ${Math.round(el.offsetTop)}`));
+  const avec = await places();
+  await page.evaluate(() => document.querySelector('.oups-ligne').remove());
+  expect(await places()).toEqual(avec);
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await openTalk(page);
+  await expect(page.locator('.oups-ligne')).toBeHidden();
+  await expect(page.locator('.talk-rail .rail-help .rail-chip')).toHaveCount(3);
 });
 
 test('TAcc-07 — les cibles gardent au moins 8 pixels entre elles et ne se chevauchent pas', async ({ page }) => {

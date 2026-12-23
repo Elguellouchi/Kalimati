@@ -257,8 +257,7 @@ export function createViews(app) { installerMissingVisual();
     };
     // v10.23 (pépite 2) : la barre des mots essentiels reste à l'écran en permanence — elle ne vide jamais
     // la phrase en cours. L'enfant peut dire « Non », « Attends » ou « Oups » au milieu d'une phrase.
-    // Sur petit écran, les trois aides passent seules sur une deuxième ligne : elles ne doivent jamais
-    // se retrouver hors écran, sinon le mot qui répare redevient introuvable.
+    // Sur téléphone (600 px au plus), cette barre est cachée (v10.30) : seul « Oups » y reste, dans `oups` (11.07, réponse 60).
     const railChip = (emoji, key, fr) => h('button', { type: 'button', class: 'rail-chip', onclick: () => sayPill(key, fr) },
       `${emoji} ${clinicT(key, state.lang)}`);
     const rail = state.parent ? null : h('div', { class: 'talk-rail', 'aria-label': 'Mots rapides, toujours visibles' },
@@ -267,6 +266,8 @@ export function createViews(app) { installerMissingVisual();
         railChip('😄', 'quickJoke', 'C’est une blague !'),
         railChip('🙈', 'quickOups', 'Oups, je me suis trompé !')),
       h('div', { class: 'rail-cards' }, quickCards.map((card) => tappable(card, { small: true, className: 'quick-card' }))));
+    // 11.07 (réponse 60) : sur téléphone, « Oups » a sa ligne sous la grille. Aucune carte ne bouge ; ailleurs, la ligne est cachée.
+    const oups = state.parent ? null : h('div', { class: 'oups-ligne' }, railChip('🙈', 'quickOups', 'Oups, je me suis trompé !'));
     // v10.15 (pépite 23) : questions de l'adulte — un toucher filtre la catégorie des réponses.
     const askRow = h('div', { class: 'ask-pills', 'aria-label': 'Questions' },
       ASK_PILLS.map(([emoji, key, fr, cat]) => h('button', { type: 'button', class: `ask-pill${state.cat === cat ? ' active' : ''}`, onclick: () => { lastSearch = { q: '', msg: '' }; goToCategory(cat); sayPill(key, fr); } }, // A08-11 : redessiner coupe la voix, la question vient après
@@ -510,7 +511,7 @@ export function createViews(app) { installerMissingVisual();
     // toujours ses trois rangées, même après « Je veux ». Ailleurs, la zone reste transparente.
     const board = h('div', { class: 'board-scroll' },
       // Maquette E04 : la ligne d’état de l’adulte se lit juste sous la grille, avant les suggestions.
-      grid, statusRow, suggest,
+      grid, statusRow, suggest, oups,
       // Filtre famille vide : un simple mot, jamais une alerte rouge.
       noGrammarCards ? h('p', { class: 'note talk-gram-empty' }, 'Aucun mot de cette famille sur ce téléphone.') : null,
       // Maquette X03 : base lente → cartes de départ utilisables, message ambre, jamais rouge.
