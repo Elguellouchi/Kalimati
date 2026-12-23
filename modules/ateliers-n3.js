@@ -22,7 +22,7 @@ const noteIncident = (code) => {
 
 // Consigne du haut de l'écran, lisible à voix haute en français et en darija.
 const HUB_NOTE_FR = 'Trois ateliers courts. Chacun note tout seul un objectif, jamais avec la caméra.';
-const HUB_NOTE_DR = 'ثلاثة أوراش قصيرة. كل واحد كيسجل الهدف بوحدو، أبداً بالكاميرا.';
+const HUB_NOTE_DR = 'تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.';
 
 export const ATELIERS = [
   {

@@ -558,11 +558,11 @@ test('L Q-16 — C.3 : 2 à 4 éléments dans l’ordre, grille 4/6/8, consigne 
     const ask = page.locator('.exercise-body .ask');
     const text = await ask.innerText();
     if (LEVELS[i] < 501) {
-      expect(text).toContain('Touche');
+      expect(text).toContain('Montre d\'abord');
       const quotes = (text.match(/«/g) || []).length;
       expect(quotes).toBe(steps[i]);
     } else {
-      expect(text).not.toContain('Touche');
+      expect(text).not.toContain('Montre');
       expect(text).not.toContain('«');
       await expect(ask.locator('button', { hasText: '🔊' })).toBeVisible();
     }

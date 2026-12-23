@@ -80,8 +80,9 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 - Trois formulations de ces mots attendent leur son : le jeu en prend une autre en attendant (`SANS_SON`, modules/ex-i18n.js).
 
 ## Sons qui manquent encore
-- 56 textes darija : 27 sans aucun son, 5 dits en morceaux enregistrés, 24 qui gardent un ancien son jamais accepté. 5 textes français aussi.
-- 52 de ces 56 textes sont dans le 11e passage. Les 4 autres n'étaient dans aucun passage : le compte à rebours de R.3 et trois consignes d'atelier.
+- 57 textes darija : 28 sans aucun son, 5 dits en morceaux enregistrés, 24 qui gardent un ancien son jamais accepté. 5 textes français aussi.
+- Les 57 sont dans le 11e passage. 5 d'entre eux n'étaient dans aucun passage avant le 23/12, 22:22 : le compte à rebours de R.3, « ranger le dessin » (N.3) et trois notes d'atelier.
+- « Ranger le dessin » se dit نجمع الرسم ديالي. La note des trois ateliers est réécrite. Le compte à rebours de R.3 et la phrase sous les cases d'humeur attendent l'avis d'Aziz.
 - La liste, avec les identifiants : « SONS_ENCORE_ABSENTS.csv » (dossier partagé, choix-74).
 
 ## Vérifié sur quels appareils

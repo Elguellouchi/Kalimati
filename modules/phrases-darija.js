@@ -35,7 +35,7 @@ export const DARIJA = [
   ['Se moucher le nez', 'نمسح نيفي'], ['Se coiffer et démêler', 'نمشط شعري'], ['Faire les ablutions (Wudu)', 'ندير الوضوء'],
   ['Oreilles, lèvres & corps propre', 'نمسح ودنيا وعنقي'], ['Remets les étapes dans l’ordre', 'رتب الخطوات'], ['Prendre la cuillère', 'ناخد المعلقة'],
   ['Nourrir la poupée', 'نوكل المونيكة'], ['La coucher avec sa couverture', 'ننعس المونيكة ونغطيها'], ['Ranger son sac au porte-manteau', 'نعلق الشكارة ديالي'],
-  ["S'asseoir à sa place", 'نجلس فبلاصتي'], ['Ranger le dessin', 'نرتب الرسم ديالي'], ['Sortir le cahier', 'نخرج الدفتر'],
+  ["S'asseoir à sa place", 'نجلس فبلاصتي'], ['Ranger le dessin', 'نجمع الرسم ديالي'], ['Sortir le cahier', 'نخرج الدفتر'],
   ['Prendre le tee-shirt', 'ناخد التيشورت'], ['Passer la tête', 'ندخل راسي'], ['Passer un bras', 'ندخل يد وحدة'],
   ["Passer l'autre bras", 'ندخل اليد الأخرى'], ['Tirer en bas', 'نجبد التيشورت للتحت'], ['Prendre la languette', 'نشد لسان الصباط'],
   ['Tirer le scratch', 'نجبد السكراتش'], ['Appuyer pour fermer', 'نورك باش نسد'], ["S'asseoir", 'نجلس'],
