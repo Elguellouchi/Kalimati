@@ -75,6 +75,7 @@ w-animaux-chat;fr
 w-animaux-chien;fr
 w-animaux-ane;fr
 w-animaux-cheval;fr
+w-animaux-cheval;dr
 w-animaux-vache;fr
 w-animaux-mouton;fr
 w-animaux-chevre;fr
@@ -151,8 +152,10 @@ w-actions-rire;fr
 w-actions-aider;fr
 w-actions-attendre;fr
 w-actions-aimer;fr
+w-actions-aimer;dr
 w-actions-cuisiner;fr
 w-actions-nager;fr
+w-actions-nager;dr
 w-base-pardon;fr
 w-base-d-accord;fr
 w-base-peut-etre;fr
@@ -285,6 +288,7 @@ w-animaux-dauphin;fr
 w-animaux-crabe;fr
 w-animaux-escargot;fr
 w-animaux-mouche;fr
+w-animaux-mouche;dr
 w-animaux-moustique;fr
 w-animaux-araignee;fr
 w-animaux-pigeon;fr
@@ -327,6 +331,7 @@ w-manger-ananas;fr
 w-manger-mangue;fr
 w-manger-noix-de-coco;fr
 w-manger-avocat;fr
+w-manger-avocat;dr
 w-manger-grenade;fr
 w-manger-figue-de-barbarie;fr
 w-manger-coing;fr
@@ -353,6 +358,7 @@ w-manger-hamburger;fr
 w-manger-frites;fr
 w-manger-pates;fr
 w-manger-couscous;fr
+w-manger-couscous;dr
 w-manger-tajine;fr
 w-manger-soupe;fr
 w-manger-salade;fr
@@ -432,6 +438,7 @@ w-jouer-danse;fr
 w-jouer-ordinateur;fr
 w-jouer-console;fr
 w-jouer-jeux-video;fr
+w-jouer-jeux-video;dr
 w-jouer-toboggan;fr
 w-jouer-piscine;fr
 w-jouer-plage;fr
@@ -439,6 +446,7 @@ w-jouer-cache-cache;fr
 w-jouer-chat-perche;fr
 w-actions-reveiller;fr
 w-actions-lever;fr
+w-actions-lever;dr
 w-actions-habiller;fr
 w-actions-deshabiller;fr
 w-actions-brosser;fr
@@ -456,6 +464,7 @@ w-actions-melanger;fr
 w-actions-verser;fr
 w-actions-remplir;fr
 w-actions-vider;fr
+w-actions-vider;dr
 w-actions-chauffer;fr
 w-actions-refroidir;fr
 w-actions-rincer;fr
@@ -463,6 +472,7 @@ w-actions-secher;fr
 w-actions-essuyer;fr
 w-actions-frotter;fr
 w-actions-ranger;fr
+w-actions-ranger;dr
 w-actions-nettoyer;fr
 w-actions-balayer;fr
 w-actions-repasser;fr
@@ -504,6 +514,7 @@ w-actions-essayer;fr
 w-actions-reussir;fr
 w-actions-commencer;fr
 w-actions-finir;fr
+w-actions-finir;dr
 w-actions-continuer;fr
 w-actions-arreter;fr
 w-actions-partir;fr
@@ -532,6 +543,7 @@ w-actions-partager;fr
 w-actions-preter;fr
 w-actions-emprunter;fr
 w-actions-inviter;fr
+w-actions-inviter;dr
 w-actions-remercier;fr
 w-actions-saluer;fr
 w-actions-embrasser;fr
@@ -564,6 +576,7 @@ w-decrire-laid;fr
 w-decrire-mauvais;fr
 w-decrire-gentil;fr
 w-decrire-mechant;fr
+w-decrire-mechant;dr
 w-decrire-drole;fr
 w-decrire-serieux;fr
 w-decrire-bruyant;fr
@@ -609,6 +622,7 @@ w-besoins-soif;fr
 w-besoins-sommeil;fr
 w-besoins-repos;fr
 w-besoins-pipi;fr
+w-besoins-pipi;dr
 w-besoins-caca;fr
 w-besoins-proprete;fr
 w-besoins-chaleur;fr
@@ -627,6 +641,7 @@ w-besoins-pause;fr
 w-besoins-promenade;fr
 w-besoins-air;fr
 w-hygiene-shampoing;fr
+w-hygiene-shampoing;dr
 w-hygiene-dentifrice;fr
 w-hygiene-brosse-a-dents;fr
 w-hygiene-eponge;fr
@@ -639,6 +654,7 @@ w-hygiene-couche;fr
 w-hygiene-baignoire;fr
 w-hygiene-douche;fr
 w-hygiene-robinet;fr
+w-hygiene-robinet;dr
 w-hygiene-lavabo;fr
 w-hygiene-poubelle;fr
 w-hygiene-lessive;fr
@@ -709,9 +725,11 @@ w-maison-interrupteur;fr
 w-maison-prise;fr
 w-maison-refrigerateur;fr
 w-maison-congelateur;fr
+w-maison-congelateur;dr
 w-maison-four;fr
 w-maison-micro-ondes;fr
 w-maison-cuisiniere;fr
+w-maison-cuisiniere;dr
 w-maison-casserole;fr
 w-maison-poele;fr
 w-maison-bol;fr
@@ -759,6 +777,7 @@ w-ecole-recreation;fr
 w-ecole-cantine;fr
 w-ecole-bibliotheque;fr
 w-ecole-surveillant;fr
+w-ecole-surveillant;dr
 w-ecole-sortie-scolaire;fr
 w-ecole-ardoise;fr
 w-ecole-dictionnaire;fr
@@ -803,6 +822,7 @@ w-nature-nuage;fr
 w-nature-vent;fr
 w-nature-neige;fr
 w-nature-orage;fr
+w-nature-orage;dr
 w-nature-eclair;fr
 w-nature-tonnerre;fr
 w-nature-arc-en-ciel;fr
@@ -842,6 +862,7 @@ w-nature-olivier;fr
 w-nature-figuier;fr
 w-nature-oranger;fr
 w-nature-citronnier;fr
+w-nature-citronnier;dr
 w-transport-bus;fr
 w-transport-taxi;fr
 w-transport-tramway;fr
@@ -863,6 +884,7 @@ w-lieux-poste;fr
 w-lieux-mairie;fr
 w-lieux-commissariat;fr
 w-lieux-caserne;fr
+w-lieux-caserne;dr
 w-lieux-musee;fr
 w-lieux-cinema;fr
 w-lieux-restaurant;fr
@@ -870,6 +892,7 @@ w-lieux-boulangerie;fr
 w-lieux-boucherie;fr
 w-lieux-pharmacie;fr
 w-lieux-stade;fr
+w-lieux-stade;dr
 w-lieux-terrain-de-jeu;fr
 w-lieux-jardin-public;fr
 w-lieux-zoo;fr
@@ -936,6 +959,7 @@ w-outils-brouette;fr
 w-outils-pelle;fr
 w-outils-pioche;fr
 w-outils-arrosoir;fr
+w-outils-arrosoir;dr
 w-outils-tuyau;fr
 w-outils-serpilliere;fr
 w-outils-boite-a-outils;fr

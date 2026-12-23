@@ -392,7 +392,7 @@ export const THEMATIC_PACKS = [
     title: 'Cuisine & Repas Marocains',
     desc: '10 cartes des plats familiaux au Maroc (Couscous, Tajine, Msemen, Thé…)',
     cards: [
-      { id: 'c-pack-couscous', cat: 'manger', gram: 'noun', emoji: '🥘', fr: 'Couscous', dr: 'Kskou', ar: 'كسكس', q: 'couscous' },
+      { id: 'c-pack-couscous', cat: 'manger', gram: 'noun', emoji: '🥘', fr: 'Couscous', dr: 'kseksou', ar: 'كسكسو', q: 'couscous' },
       { id: 'c-pack-tajine', cat: 'manger', gram: 'noun', emoji: '🍲', fr: 'Tajine', dr: 'Tajine', ar: 'طاجين', q: 'ragout' },
       { id: 'c-pack-msemen', cat: 'manger', gram: 'noun', emoji: '🥞', fr: 'Msemen / Crêpe', dr: 'Msemen', ar: 'مسمن', q: 'crepe' },
       { id: 'c-pack-harira', cat: 'manger', gram: 'noun', emoji: '🥣', fr: 'Soupe / Harira', dr: '7rira', ar: 'حريرة', q: 'soupe' },

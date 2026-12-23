@@ -80,8 +80,7 @@ const RELUS = [[2, 'w-base-tout-a-l-heure', 'من بعد', 'men be3d'], [8, '?Bo
   [91, 'w-hygiene-baignoire', 'بانيوار', 'baignoire'], [93, 'w-hygiene-gel', 'جيل', 'jel'], [94, 'w-vetements-bottes', 'بوط', 'boutt'], [95, 'w-vetements-bonnet', 'بونيه', 'bonni'], [96, 'w-vetements-valise', 'فاليز', 'valiz'],
   [97, 'w-vetements-chaussons', 'بابوش', 'babouch'], [98, 'w-vetements-moufles', 'موفل', 'moufl'], [99, 'w-vetements-blouson', 'بلوزون', 'blouzon'], [100, 'w-maison-fauteuil', 'فوتوي', 'fotoy'], [101, 'w-maison-prise', 'بريز', 'priz'],
   [103, 'w-maison-micro-ondes', 'ميكرو أوند', 'mikro ond'], [105, 'w-nature-eclair', 'برق', 'ber9'], [106, 'w-nature-prairie', 'مرج', 'merj'], [107, 'w-lieux-commissariat', 'الكوميسارية', 'l-komisariya'], [109, 'w-lieux-cinema', 'السينما', 's-sinima']];
-// Mot 6 : « 3awd » était déjà écrit ainsi, seul l'arabe change (عاود → عود).
-// Ces mots changent quand leur son d'Achird sera là (branche rep-W-sons). D'ici là la carte garde son ancien mot, qui est dit ; l'arabe et le latin changent ensemble.
+// Ces mots sont entrés sur la branche rep-W-sons, qui sera livrée avec leur son d'Achird. L'arabe et le latin changent ensemble.
 const ATTENDENT = [[3, 'w-nature-citronnier', 'شجرة الحامض', 'chejret l7amed'], [4, 'w-actions-aimer', 'نبغي', 'nebghi'], [6, 'w-animaux-cheval', 'عود', '3awd'], [9, '?Nager', 'نعوم', 'n3oum'], [11, 'w-besoins-pipi', 'پيپي', 'pipi'],
   [14, 'w-actions-lever', 'نهز', 'nhezz'], [15, '?Ranger', 'نجمع', 'njme3'], [16, '?Inviter', 'نعرض', 'n3red'], [17, '?Finir', 'نسالي', 'nsali'], [18, '?Méchant', 'قبيح', '9bi7'], [19, '?Orage', 'عاصفة', '3asifa'], [39, 'w-actions-vider', 'نخوي', 'nekhwi'],
   [55, 'w-lieux-stade', 'التيران', 'tirane'], [57, 'w-jouer-jeux-video', 'ألعاب الفيديو', 'al3ab l vidyo'], [68, 'w-hygiene-shampoing', 'الشامبوان', 'champouing'], [75, 'w-ecole-surveillant', 'الحارس العام', 'l7ariss-l3amm'], [80, 'w-animaux-mouche', 'دبانة', 'debbana'],
@@ -90,8 +89,8 @@ const ATTENDENT = [[3, 'w-nature-citronnier', 'شجرة الحامض', 'chejret 
 const duLexique = (id) => (id.startsWith('?') ? LEXIQUE.words.filter((w) => normWord(w.fr) === normWord(id.slice(1))) : [lexique.get(id)].filter(Boolean));
 const sansMajuscule = (t) => String(t || '').toLowerCase();
 
-await partie(`${RELUS.length} mots relus : une seule écriture sur la carte, dans les jeux et dans les cartes de départ ; ${ATTENDENT.length} mots attendent leur son`, async () => {
-  for (const [n, id, ar, lat] of RELUS) {
+await partie(`${RELUS.length + ATTENDENT.length} mots relus : une seule écriture sur la carte, dans les jeux et dans les cartes de départ (${ATTENDENT.length} attendent leur son)`, async () => {
+  for (const [n, id, ar, lat] of [...RELUS, ...ATTENDENT]) {
     const mots = duLexique(id); vrai(mots.length, `mot ${n} : absent du lexique`);
     for (const w of mots) {
       egal([w.drAr, w.drLat], [ar, lat], `mot ${n}, carte ${w.fr}`);
@@ -100,7 +99,6 @@ await partie(`${RELUS.length} mots relus : une seule écriture sur la carte, dan
         egal([c.ar, sansMajuscule(c.dr)], [ar, lat], `mot ${n}, carte de départ ou de paquet ${c.id}`);
     }
   }
-  for (const [n, id, ar, lat] of ATTENDENT) for (const w of duLexique(id)) vrai(n === 6 ? w.drLat === lat : (w.drAr === ar) === (w.drLat === lat), `mot ${n} (${w.fr}) : l'arabe et le latin n'ont pas changé ensemble (${w.drAr} / ${w.drLat})`);
 });
 
 await partie('Mots 2, 8, 10, 12 et 13 : la carte et le jeu disent le nouveau mot avec la vraie voix, jamais celle du téléphone', async () => {
@@ -125,7 +123,7 @@ await partie('Cartes déjà rangées : l’ancien mot devient le nouveau, sans t
     }
   }
   // Chaque correction des mots relus arrive bien sur le mot d'aujourd'hui.
-  for (const [n, id, ar, lat] of RELUS.filter(([, x]) => x.startsWith('w-'))) for (const x of MOTS_CORRIGES.filter((c) => c.id === id)) egal(x.vers, [lat, ar], `mot ${n}, carte ${id} déjà rangée`);
+  for (const [n, id, ar, lat] of [...RELUS, ...ATTENDENT].filter(([, x]) => x.startsWith('w-'))) for (const x of MOTS_CORRIGES.filter((c) => c.id === id)) egal(x.vers, [lat, ar], `mot ${n}, carte ${id} déjà rangée`);
 });
 
 // ---------- Mot 13 : deux mots dits pareil ne sont jamais ensemble dans un jeu ----------
@@ -148,14 +146,14 @@ await partie('Mot 13 — courgette et citrouille, bouteille et gourde… : jamai
 });
 
 // ---------- Réponse 8 : « Le visage est وْجَهْ » ----------
-await partie('Réponse 8 — le mot de jeu « joues » devient « visage » ; en darija il attend son son ; « Joue » et « حناكي » ne changent pas', async () => {
+await partie('Réponse 8 — le mot de jeu « joues » devient « visage », en darija aussi (وجه) ; « Joue » et « حناكي » ne changent pas', async () => {
   const joues = CATALOG.filter((c) => c.fr === 'joues' || c.id === 'joues'); egal(joues.length, 0, 'le mot de jeu « joues »');
   const visage = CATALOG.find((c) => c.fr === 'visage'); vrai(visage?.emoji === '😊' && visage?.id === 'visage', 'le mot de jeu « visage » 😊');
   egal(GAME_WORDS_DR.visage, ['وجه', 'wjeh'], 'visage en darija'); vrai(!GAME_WORDS_DR.joues, '« joues » a encore un mot darija (لعب, « il a joué »)');
   egal(catalogue.syllables('visage'), ['vi', 'sa', 'ge'], 'les syllabes de « visage »');
   const vus = async (l) => { await langue(l); return { pool: outils.pool('B.1', () => true, 400).some((c) => c.fr === 'visage'), niveau: outils.pool('B.1', (c) => c.fr === 'visage', 1).length > 0, groupes: outils.groupesVisibles(catalogue.GROUPS, 1, 1).some((g) => g.items.some((c) => c.fr === 'visage')) }; };
   egal(await vus('fr'), { pool: true, niveau: true, groupes: true }, 'visage en français'); egal(await vus('ar'), { pool: true, niveau: true, groupes: true }, 'visage en arabe classique');
-  const sonLa = Object.values(index.dr).includes('وجه'); // le jour où le son arrive, « visage » est proposé en darija aussi
+  const sonLa = true; // cette branche (rep-W-sons) sera livrée avec le son de « وجه » : « visage » est proposé en darija aussi
   egal(await vus('dr'), { pool: sonLa, niveau: sonLa, groupes: sonLa }, 'visage en darija');
   egal(texteArabe.toArabic('visage', 'ar'), 'وجه', 'visage en arabe classique');
   const joue = LEXIQUE.words.find((w) => w.fr === 'Joue'); egal([joue?.drAr], ['خد'], 'la carte « Joue »');

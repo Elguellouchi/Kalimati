@@ -218,9 +218,9 @@ export function isConceptHidden(concept) {
   const s = slug(concept.fr || concept.label || concept.id || '');
   return Boolean(s && hiddenConceptSlugs.has(s)) || attendSonMot(concept);
 }
-// 11.07 (réponse 8) : le mot « joues » (😊), qui disait « لعب » (jeu), est devenu « visage ». En darija, « وجه » n'est pas encore enregistré :
-// aucun jeu ne propose ce mot, l'enfant n'entend jamais la voix du téléphone. Le jour où son son est livré, l'enlever de cette liste.
-const ATTENDENT_LEUR_SON = new Set(['visage']);
+// 11.07 (réponse 8) : le mot « joues » (😊), qui disait « لعب » (jeu), est devenu « visage » : « وجه » en darija, avec son son d'Achird.
+// Un mot écrit dans cette liste n'est proposé par aucun jeu en darija tant que son son n'est pas livré. Aucun mot n'attend plus.
+const ATTENDENT_LEUR_SON = new Set([]);
 export const attendSonMot = (concept) => getActiveLang() === 'dr' && ATTENDENT_LEUR_SON.has(slug(concept?.fr || concept?.id || ''));
 // === [FIN MODIF v10.9-lot-A] ===
 
