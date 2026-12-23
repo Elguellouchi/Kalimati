@@ -35,6 +35,17 @@
   "alertes": []
  },
  {
+  "cle": "rb24c",
+  "texte": "نجلسو",
+  "ids": [
+   "dit-8d6668b3"
+  ],
+  "fichier": "rb24c__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نجلسو",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
   "cle": "rb24b",
   "texte": "نجلسو",
   "ids": [
@@ -131,6 +142,28 @@
   "fichier": "rb24b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
   "transcription": "نڭلسو",
   "parlee": 0.72,
+  "alertes": []
+ },
+ {
+  "cle": "rb24c",
+  "texte": "نجلسو",
+  "ids": [
+   "dit-8d6668b3"
+  ],
+  "fichier": "rb24c__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نجلسو",
+  "parlee": 0.73,
+  "alertes": []
+ },
+ {
+  "cle": "rb24b",
+  "texte": "نجلسو",
+  "ids": [
+   "dit-8d6668b3"
+  ],
+  "fichier": "rb24b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نڭلسو",
+  "parlee": 0.71,
   "alertes": []
  },
  {
@@ -288,6 +321,17 @@
   "alertes": []
  },
  {
+  "cle": "rb26a",
+  "texte": "نحسبو",
+  "ids": [
+   "dit-84b63983"
+  ],
+  "fichier": "rb26a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحسبو",
+  "parlee": 0.66,
+  "alertes": []
+ },
+ {
   "cle": "rb26b",
   "texte": "نحسبو",
   "ids": [
@@ -354,6 +398,17 @@
   "alertes": []
  },
  {
+  "cle": "rg29a",
+  "texte": "طين",
+  "ids": [
+   "w-nature-boue"
+  ],
+  "fichier": "rg29a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "طّين",
+  "parlee": 0.49,
+  "alertes": []
+ },
+ {
   "cle": "rg29b",
   "texte": "طين",
   "ids": [
@@ -411,6 +466,17 @@
   ]
  },
  {
+  "cle": "rg29b",
+  "texte": "طين",
+  "ids": [
+   "w-nature-boue"
+  ],
+  "fichier": "rg29b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "طين",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
   "cle": "rg8b",
   "texte": "الدار",
   "ids": [
@@ -422,6 +488,17 @@
   "alertes": []
  },
  {
+  "cle": "rg29a",
+  "texte": "طين",
+  "ids": [
+   "w-nature-boue"
+  ],
+  "fichier": "rg29a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "طّين",
+  "parlee": 0.39,
+  "alertes": []
+ },
+ {
   "cle": "rg29b",
   "texte": "طين",
   "ids": [
@@ -430,6 +507,17 @@
   "fichier": "rg29b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
   "transcription": "طين",
   "parlee": 0.46,
+  "alertes": []
+ },
+ {
+  "cle": "rg31b",
+  "texte": "هو",
+  "ids": [
+   "dit-82376ab5"
+  ],
+  "fichier": "rg31b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "هُوّا",
+  "parlee": 0.45,
   "alertes": []
  },
  {
@@ -556,6 +644,17 @@
   "alertes": []
  },
  {
+  "cle": "rg31a",
+  "texte": "هو",
+  "ids": [
+   "dit-82376ab5"
+  ],
+  "fichier": "rg31a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "هُوَ",
+  "parlee": 0.47,
+  "alertes": []
+ },
+ {
   "cle": "rg31b",
   "texte": "هو",
   "ids": [
@@ -634,6 +733,17 @@
   "fichier": "rg36a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
   "transcription": "المَخْبَزة",
   "parlee": 0.99,
+  "alertes": []
+ },
+ {
+  "cle": "rg35a",
+  "texte": "بيت الحمام",
+  "ids": [
+   "w-maison-salle-de-bain"
+  ],
+  "fichier": "rg35a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "بيت الحَمّام",
+  "parlee": 1.41,
   "alertes": []
  },
  {
@@ -747,6 +857,17 @@
   "fichier": "rg35b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
   "transcription": "بيت لْحَمّام",
   "parlee": 1.66,
+  "alertes": []
+ },
+ {
+  "cle": "rg36b",
+  "texte": "المخبزة",
+  "ids": [
+   "jeu-boulangerie"
+  ],
+  "fichier": "rg36b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "لْمَخْبَزة",
+  "parlee": 0.99,
   "alertes": []
  },
  {
@@ -922,6 +1043,20 @@
   "alertes": []
  },
  {
+  "cle": "rg43a",
+  "texte": "المتحف",
+  "ids": [
+   "w-lieux-musee"
+  ],
+  "fichier": "rg43a__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "l-metḥef",
+  "parlee": 0.92,
+  "alertes": [
+   "mots manquants: المتحف",
+   "lettres latines"
+  ]
+ },
+ {
   "cle": "rg37a",
   "texte": "قمرون",
   "ids": [
@@ -930,6 +1065,17 @@
   "fichier": "rg37a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
   "transcription": "قِمْرون",
   "parlee": 0.98,
+  "alertes": []
+ },
+ {
+  "cle": "rg43a",
+  "texte": "المتحف",
+  "ids": [
+   "w-lieux-musee"
+  ],
+  "fichier": "rg43a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "المَتْحَف",
+  "parlee": 0.85,
   "alertes": []
  },
  {
@@ -952,6 +1098,17 @@
   "fichier": "rg43b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
   "transcription": "لْمَتْحَف",
   "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "cle": "rg43b",
+  "texte": "المتحف",
+  "ids": [
+   "w-lieux-musee"
+  ],
+  "fichier": "rg43b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "لْمَتْحَف",
+  "parlee": 1.05,
   "alertes": []
  },
  {
@@ -1046,6 +1203,17 @@
   "alertes": []
  },
  {
+  "cle": "rg45a",
+  "texte": "المطار",
+  "ids": [
+   "w-lieux-aeroport"
+  ],
+  "fichier": "rg45a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "المَطار",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
   "cle": "rg43b",
   "texte": "المتحف",
   "ids": [
@@ -1065,6 +1233,17 @@
   "fichier": "rg45b__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
   "transcription": "لْمَطار",
   "parlee": 1.02,
+  "alertes": []
+ },
+ {
+  "cle": "rg45a",
+  "texte": "المطار",
+  "ids": [
+   "w-lieux-aeroport"
+  ],
+  "fichier": "rg45a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "المَطار",
+  "parlee": 1.07,
   "alertes": []
  },
  {
@@ -1122,6 +1301,17 @@
   "fichier": "rg51b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
   "transcription": "مقلا",
   "parlee": 0.69,
+  "alertes": []
+ },
+ {
+  "cle": "rg45b",
+  "texte": "المطار",
+  "ids": [
+   "w-lieux-aeroport"
+  ],
+  "fichier": "rg45b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "لْمَطار",
+  "parlee": 0.89,
   "alertes": []
  },
  {
@@ -1193,6 +1383,17 @@
   "alertes": []
  },
  {
+  "cle": "rg51b",
+  "texte": "مقلة",
+  "ids": [
+   "jeu-poele"
+  ],
+  "fichier": "rg51b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مقلا",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
   "cle": "rg51a",
   "texte": "مقلة",
   "ids": [
@@ -1207,6 +1408,17 @@
   ]
  },
  {
+  "cle": "rg51b",
+  "texte": "مقلة",
+  "ids": [
+   "jeu-poele"
+  ],
+  "fichier": "rg51b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مقلا",
+  "parlee": 0.61,
+  "alertes": []
+ },
+ {
   "cle": "rg81a",
   "texte": "فم",
   "ids": [
@@ -1218,6 +1430,17 @@
   "alertes": []
  },
  {
+  "cle": "rg51b",
+  "texte": "مقلة",
+  "ids": [
+   "jeu-poele"
+  ],
+  "fichier": "rg51b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "مقلا",
+  "parlee": 0.74,
+  "alertes": []
+ },
+ {
   "cle": "rg51a",
   "texte": "مقلة",
   "ids": [
@@ -1226,6 +1449,28 @@
   "fichier": "rg51a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
   "transcription": "مقلة",
   "parlee": 0.81,
+  "alertes": []
+ },
+ {
+  "cle": "rg81a",
+  "texte": "فم",
+  "ids": [
+   "jeu-bouche"
+  ],
+  "fichier": "rg81a__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "فُمّ",
+  "parlee": 0.55,
+  "alertes": []
+ },
+ {
+  "cle": "rg81b",
+  "texte": "فم",
+  "ids": [
+   "jeu-bouche"
+  ],
+  "fichier": "rg81b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "فمّ",
+  "parlee": 0.87,
   "alertes": []
  },
  {
@@ -1260,6 +1505,19 @@
   "transcription": "فمّ",
   "parlee": 0.58,
   "alertes": []
+ },
+ {
+  "cle": "rg81a",
+  "texte": "فم",
+  "ids": [
+   "jeu-bouche"
+  ],
+  "fichier": "rg81a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "فُمّ",
+  "parlee": 0.48,
+  "alertes": [
+   "son saturé"
+  ]
  },
  {
   "cle": "rg82a",
@@ -1801,6 +2059,17 @@
   "alertes": []
  },
  {
+  "cle": "rb37b",
+  "texte": "پيپي",
+  "ids": [
+   "w-besoins-pipi"
+  ],
+  "fichier": "rb37b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "پيپي",
+  "parlee": 0.63,
+  "alertes": []
+ },
+ {
   "cle": "rb37a",
   "texte": "پيپي",
   "ids": [
@@ -1990,6 +2259,30 @@
   "alertes": []
  },
  {
+  "cle": "rg49b",
+  "texte": "مايو",
+  "ids": [
+   "w-vetements-maillot-de-bain"
+  ],
+  "fichier": "rg49b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "mayo",
+  "parlee": 0.7,
+  "alertes": [
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rg49a",
+  "texte": "مايو",
+  "ids": [
+   "w-vetements-maillot-de-bain"
+  ],
+  "fichier": "rg49a__2.5-flash-na-latest_Achird_V8_tdef_g66_seul__e1.wav",
+  "transcription": "مايو",
+  "parlee": 0.53,
+  "alertes": []
+ },
+ {
   "cle": "rg50a",
   "texte": "كراج",
   "ids": [
@@ -2027,6 +2320,31 @@
   ]
  },
  {
+  "cle": "rg50a",
+  "texte": "كراج",
+  "ids": [
+   "w-maison-garage"
+  ],
+  "fichier": "rg50a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ڭاراج",
+  "parlee": 0.8,
+  "alertes": []
+ },
+ {
+  "cle": "rg50b",
+  "texte": "كراج",
+  "ids": [
+   "w-maison-garage"
+  ],
+  "fichier": "rg50b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "garaj",
+  "parlee": 1,
+  "alertes": [
+   "lettres latines",
+   "son saturé"
+  ]
+ },
+ {
   "cle": "rg49b",
   "texte": "مايو",
   "ids": [
@@ -2037,6 +2355,19 @@
   "parlee": 0.46,
   "alertes": [
    "lettres latines"
+  ]
+ },
+ {
+  "cle": "rg50a",
+  "texte": "كراج",
+  "ids": [
+   "w-maison-garage"
+  ],
+  "fichier": "rg50a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ڭاراج",
+  "parlee": 0.86,
+  "alertes": [
+   "son saturé"
   ]
  },
  {
@@ -2167,6 +2498,19 @@
   ]
  },
  {
+  "cle": "rg55b",
+  "texte": "بيرسوز",
+  "ids": [
+   "w-outils-perceuse"
+  ],
+  "fichier": "rg55b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "persouz",
+  "parlee": 0.83,
+  "alertes": [
+   "lettres latines"
+  ]
+ },
+ {
   "cle": "rg55a",
   "texte": "بيرسوز",
   "ids": [
@@ -2211,6 +2555,19 @@
   "transcription": "پيرسوز",
   "parlee": 0.75,
   "alertes": []
+ },
+ {
+  "cle": "rg55b",
+  "texte": "بيرسوز",
+  "ids": [
+   "w-outils-perceuse"
+  ],
+  "fichier": "rg55b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "perceuse",
+  "parlee": 0.77,
+  "alertes": [
+   "lettres latines"
+  ]
  },
  {
   "cle": "rg61a",
@@ -2318,6 +2675,17 @@
   "alertes": []
  },
  {
+  "cle": "rg61b",
+  "texte": "شوكولا سخون",
+  "ids": [
+   "w-boire-chocolat-chaud"
+  ],
+  "fichier": "rg61b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "شُكولا سخون",
+  "parlee": 1.38,
+  "alertes": []
+ },
+ {
   "cle": "rg61a",
   "texte": "شوكولا سخون",
   "ids": [
@@ -2340,6 +2708,28 @@
   "alertes": [
    "lettres latines"
   ]
+ },
+ {
+  "cle": "rg61b",
+  "texte": "شوكولا سخون",
+  "ids": [
+   "w-boire-chocolat-chaud"
+  ],
+  "fichier": "rg61b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "شُكولا سخون",
+  "parlee": 1.58,
+  "alertes": []
+ },
+ {
+  "cle": "rg61b",
+  "texte": "شوكولا سخون",
+  "ids": [
+   "w-boire-chocolat-chaud"
+  ],
+  "fichier": "rg61b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "شُكولا سخون",
+  "parlee": 1.44,
+  "alertes": []
  },
  {
   "cle": "rg61a",
@@ -2434,6 +2824,19 @@
   "alertes": []
  },
  {
+  "cle": "rg64a",
+  "texte": "بانيوار",
+  "ids": [
+   "w-hygiene-baignoire"
+  ],
+  "fichier": "rg64a__2.5-flash-na-latest_Achird_V8_tdef_g55_seul__e1.wav",
+  "transcription": "baignoire",
+  "parlee": 1.02,
+  "alertes": [
+   "lettres latines"
+  ]
+ },
+ {
   "cle": "rg64b",
   "texte": "بانيوار",
   "ids": [
@@ -2469,6 +2872,19 @@
   "alertes": []
  },
  {
+  "cle": "rg65b",
+  "texte": "جيل",
+  "ids": [
+   "w-hygiene-gel"
+  ],
+  "fichier": "rg65b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "gel",
+  "parlee": 0.54,
+  "alertes": [
+   "lettres latines"
+  ]
+ },
+ {
   "cle": "rg64b",
   "texte": "بانيوار",
   "ids": [
@@ -2491,6 +2907,19 @@
   "alertes": []
  },
  {
+  "cle": "rg65b",
+  "texte": "جيل",
+  "ids": [
+   "w-hygiene-gel"
+  ],
+  "fichier": "rg65b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "gel",
+  "parlee": 0.46,
+  "alertes": [
+   "lettres latines"
+  ]
+ },
+ {
   "cle": "rg64b",
   "texte": "بانيوار",
   "ids": [
@@ -2510,6 +2939,17 @@
   "fichier": "rg65a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
   "transcription": "جيل",
   "parlee": 0.51,
+  "alertes": []
+ },
+ {
+  "cle": "rg65a",
+  "texte": "جيل",
+  "ids": [
+   "w-hygiene-gel"
+  ],
+  "fichier": "rg65a__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "جيل",
+  "parlee": 0.45,
   "alertes": []
  },
  {
@@ -2738,6 +3178,17 @@
   "alertes": []
  },
  {
+  "cle": "rg27b",
+  "texte": "كا",
+  "ids": [
+   "dit-6cf0ce10"
+  ],
+  "fichier": "rg27b__2.5-flash-na-latest_Achird_V4_tdef_g22_seul__e1.wav",
+  "transcription": "كَا",
+  "parlee": 0.6,
+  "alertes": []
+ },
+ {
   "cle": "rg27a",
   "texte": "كا",
   "ids": [
@@ -2749,6 +3200,17 @@
   "alertes": []
  },
  {
+  "cle": "rg27a",
+  "texte": "كا",
+  "ids": [
+   "dit-6cf0ce10"
+  ],
+  "fichier": "rg27a__2.5-flash-na-latest_Achird_V4_tdef_g33_seul__e1.wav",
+  "transcription": "كا",
+  "parlee": 0.7,
+  "alertes": []
+ },
+ {
   "cle": "rg27b",
   "texte": "كا",
   "ids": [
@@ -2757,6 +3219,17 @@
   "fichier": "rg27b__2.5-flash-na-latest_Achird_V4_tdef_g33_seul__e1.wav",
   "transcription": "كَا",
   "parlee": 0.52,
+  "alertes": []
+ },
+ {
+  "cle": "rg27a",
+  "texte": "كا",
+  "ids": [
+   "dit-6cf0ce10"
+  ],
+  "fichier": "rg27a__2.5-flash-na-latest_Achird_V4_tdef_g44_seul__e1.wav",
+  "transcription": "كا",
+  "parlee": 0.29,
   "alertes": []
  },
  {
@@ -2887,6 +3360,17 @@
   "alertes": []
  },
  {
+  "cle": "rg27a",
+  "texte": "كا",
+  "ids": [
+   "dit-6cf0ce10"
+  ],
+  "fichier": "rg27a__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "كا",
+  "parlee": 0.29,
+  "alertes": []
+ },
+ {
   "cle": "rg28a",
   "texte": "ما",
   "ids": [
@@ -2895,6 +3379,19 @@
   "fichier": "rg28a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
   "transcription": "ما",
   "parlee": 0.36,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "cle": "rg28a",
+  "texte": "ما",
+  "ids": [
+   "dit-8e4f3303"
+  ],
+  "fichier": "rg28a__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "ما",
+  "parlee": 0.44,
   "alertes": [
    "son saturé"
   ]
@@ -3706,6 +4203,17 @@
   "alertes": []
  },
  {
+  "cle": "rc36a",
+  "texte": "نجمعو اللعبة",
+  "ids": [
+   "dit-6ec56671"
+  ],
+  "fichier": "rc36a__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "نجمعو اللعبة",
+  "parlee": 1.72,
+  "alertes": []
+ },
+ {
   "cle": "rc35b",
   "texte": "نجمعو القلم",
   "ids": [
@@ -3725,6 +4233,17 @@
   "fichier": "rc36b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
   "transcription": "نْجَمعو اللّعبة",
   "parlee": 1.11,
+  "alertes": []
+ },
+ {
+  "cle": "rc36b",
+  "texte": "نجمعو اللعبة",
+  "ids": [
+   "dit-6ec56671"
+  ],
+  "fichier": "rc36b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نْجَمعو اللّعبة",
+  "parlee": 1.13,
   "alertes": []
  },
  {
@@ -3762,6 +4281,17 @@
   "fichier": "rc36a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
   "transcription": "نجمعو اللعبة",
   "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "cle": "rc36b",
+  "texte": "نجمعو اللعبة",
+  "ids": [
+   "dit-6ec56671"
+  ],
+  "fichier": "rc36b__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "نْجَمعو اللّعبة",
+  "parlee": 1.18,
   "alertes": []
  },
  {
@@ -3868,6 +4398,17 @@
   "alertes": []
  },
  {
+  "cle": "rc36b",
+  "texte": "نجمعو اللعبة",
+  "ids": [
+   "dit-6ec56671"
+  ],
+  "fichier": "rc36b__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "نْجَمعو اللّعبة",
+  "parlee": 1.53,
+  "alertes": []
+ },
+ {
   "cle": "rc37a",
   "texte": "نجمعو اللعبة ونهزو يدينا الفوق",
   "ids": [
@@ -3898,6 +4439,17 @@
   "fichier": "rc37b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
   "transcription": "نْجَمعو اللعبة ونهزّو يدّينا الفوق",
   "parlee": 3.12,
+  "alertes": []
+ },
+ {
+  "cle": "rc52a",
+  "texte": "نشوفو بشوية",
+  "ids": [
+   "dit-86ec6e72"
+  ],
+  "fichier": "rc52a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشوفو بشوية",
+  "parlee": 1.15,
   "alertes": []
  },
  {
@@ -4287,6 +4839,17 @@
   "alertes": []
  },
  {
+  "cle": "rc58a",
+  "texte": "نشيرو للسرجم",
+  "ids": [
+   "dit-dbfb6492"
+  ],
+  "fichier": "rc58a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نشيرو لسّرجم",
+  "parlee": 1.54,
+  "alertes": []
+ },
+ {
   "cle": "rc58b",
   "texte": "نشيرو للسرجم",
   "ids": [
@@ -4376,6 +4939,17 @@
   "fichier": "rc58b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
   "transcription": "نشيرو للسرجم",
   "parlee": 1.38,
+  "alertes": []
+ },
+ {
+  "cle": "rc63a",
+  "texte": "نحسبو غير",
+  "ids": [
+   "dit-6bf486df"
+  ],
+  "fichier": "rc63a__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحسبو غير",
+  "parlee": 0.93,
   "alertes": []
  },
  {
@@ -4490,6 +5064,17 @@
   "fichier": "rc64a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
   "transcription": "نحسبو ونكبسو على كل حاجة",
   "parlee": 2.86,
+  "alertes": []
+ },
+ {
+  "cle": "rc63b",
+  "texte": "نحسبو غير",
+  "ids": [
+   "dit-6bf486df"
+  ],
+  "fichier": "rc63b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نْحَسبو غير",
+  "parlee": 1.43,
   "alertes": []
  },
  {
@@ -7901,6 +8486,1005 @@
   "fichier": "rd7b__2.5-flash-na-latest_Achird_V9_tdef_g66_seul__e1.wav",
   "transcription": "صوت خافت صباح الخير",
   "parlee": 1.39,
+  "alertes": []
+ },
+ {
+  "cle": "rx5a",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5a__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتى لواحد",
+  "parlee": 3.08,
+  "alertes": []
+ },
+ {
+  "cle": "rx5b",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتّى لواحد",
+  "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "cle": "rx6a",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6a__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نجمع الرسم ديالي.",
+  "parlee": 2.41,
+  "alertes": []
+ },
+ {
+  "cle": "rx5a",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتى لواحد",
+  "parlee": 3.12,
+  "alertes": []
+ },
+ {
+  "cle": "rx6a",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نجمع الرسم",
+  "parlee": 1.43,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx5b",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتّى لواحد",
+  "parlee": 2.85,
+  "alertes": []
+ },
+ {
+  "cle": "rx6a",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6a__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نجمع الرسم",
+  "parlee": 1.25,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx5a",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5a__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتى لواحد",
+  "parlee": 3.05,
+  "alertes": []
+ },
+ {
+  "cle": "rx5b",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5b__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتّى لواحد",
+  "parlee": 2.6,
+  "alertes": []
+ },
+ {
+  "cle": "rx6a",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6a__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "نجمع الرسم",
+  "parlee": 1.3,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx5a",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5a__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتى لواحد",
+  "parlee": 3.2,
+  "alertes": []
+ },
+ {
+  "cle": "rx5b",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5b__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتّى لواحد",
+  "parlee": 3.03,
+  "alertes": []
+ },
+ {
+  "cle": "rx6a",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6a__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نج ْمع الر ْسم ديالي",
+  "parlee": 2.19,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: نج مع الر سم",
+   "mots manquants: نجمع الرسم"
+  ]
+ },
+ {
+  "cle": "rx5a",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5a__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتى لواحد",
+  "parlee": 3.16,
+  "alertes": []
+ },
+ {
+  "cle": "rx6a",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نج ْمع الرسم ديالي",
+  "parlee": 1.5,
+  "alertes": [
+   "mots en plus: نج مع",
+   "mots manquants: نجمع"
+  ]
+ },
+ {
+  "cle": "rx5b",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتّى لواحد",
+  "parlee": 2.79,
+  "alertes": []
+ },
+ {
+  "cle": "rx6a",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نجمع الرسم",
+  "parlee": 1.59,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx5a",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتى لواحد",
+  "parlee": 2.94,
+  "alertes": []
+ },
+ {
+  "cle": "rx5b",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتّى لواحد",
+  "parlee": 3.23,
+  "alertes": []
+ },
+ {
+  "cle": "rx6a",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6a__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "نجمع الرسم",
+  "parlee": 1.4,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx5b",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتّى لواحد",
+  "parlee": 3.01,
+  "alertes": []
+ },
+ {
+  "cle": "rx5a",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتى لواحد",
+  "parlee": 3.12,
+  "alertes": []
+ },
+ {
+  "cle": "rx6b",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نْجمع الرّسم",
+  "parlee": 1.16,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx5a",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5a__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتى لواحد",
+  "parlee": 3.26,
+  "alertes": []
+ },
+ {
+  "cle": "rx5b",
+  "texte": "نحسبو من عشرة حتى لواحد",
+  "ids": [
+   "dit-71feef98"
+  ],
+  "fichier": "rx5b__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "نحسبو من عشرة حتّى لواحد",
+  "parlee": 3.1,
+  "alertes": []
+ },
+ {
+  "cle": "rx6b",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نْجمع الرّسم ديالي",
+  "parlee": 2.05,
+  "alertes": []
+ },
+ {
+  "cle": "rx6b",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6b__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نْجمع الرّسم",
+  "parlee": 1.46,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx6b",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6b__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "نْجمع الرّسم",
+  "parlee": 1.26,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx6b",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نْجمع الرّسم ديالي",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "cle": "rx7a",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7a__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ت-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada, kat7seb naja7 b l-moussa3ada.",
+  "parlee": 13.75,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ت",
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه هي محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7b",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ت-tatbi9 ma l-wjeh . t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada kat7seb naja7 b l-moussa3ada.",
+  "parlee": 14.69,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ت",
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx6b",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نْجمع الرّسم ديالي",
+  "parlee": 1.27,
+  "alertes": []
+ },
+ {
+  "cle": "rx6b",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نْجمع الرّسم",
+  "parlee": 1.24,
+  "alertes": [
+   "mots manquants: ديالي"
+  ]
+ },
+ {
+  "cle": "rx6b",
+  "texte": "نجمع الرسم ديالي",
+  "ids": [
+   "dit-16c4d0c1"
+  ],
+  "fichier": "rx6b__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "نْجمع الرّسم ديالي",
+  "parlee": 1.26,
+  "alertes": []
+ },
+ {
+  "cle": "rx7a",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ت-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada, kat7seb naja7 b l-moussa3ada.",
+  "parlee": 13.82,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ت",
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه هي محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7b",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "t-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada kat7seb naja7 b l-moussa3ada.",
+  "parlee": 13.22,
+  "alertes": [
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx8a",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8a__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 6.91,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا فيديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7a",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7a__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ت-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada, kat7seb naja7 b l-moussa3ada.",
+  "parlee": 14.45,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ت",
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه هي محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx8a",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 7.79,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا فيديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7b",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7b__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "التطبيق ما كيعرفش الوْجَه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدقّ على درت الوْجَه. كل دقّة محاولة مسجلة. بالمساعدة كتحسب نجاح بالمساعدة.",
+  "parlee": 14.41,
+  "alertes": []
+ },
+ {
+  "cle": "rx8a",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8a__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 9.27,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا فيديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7a",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7a__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "t-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada, kat7seb naja7 b l-moussa3ada.",
+  "parlee": 14.54,
+  "alertes": [
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه هي محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7b",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7b__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "التطبيق ما كيعرفش الوْجَه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدقّ على درت الوْجَه. كل دقّة محاولة مسجلة. بالمساعدة كتحسب نجاح بالمساعدة.",
+  "parlee": 13.91,
+  "alertes": []
+ },
+ {
+  "cle": "rx8a",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8a__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "parlee": 6.89,
+  "alertes": []
+ },
+ {
+  "cle": "rx8a",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8a__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 8.43,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا فيديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7a",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7a__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "t-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada, kat7seb naja7 b l-moussa3ada.",
+  "parlee": 12.71,
+  "alertes": [
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه هي محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7b",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "التطبيق ما كيعرفش الوْجَه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدقّ على درت الوْجَه. كل دقّة محاولة مسجلة. بالمساعدة كتحسب نجاح بالمساعدة.",
+  "parlee": 15.26,
+  "alertes": []
+ },
+ {
+  "cle": "rx8a",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 8.27,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا فيديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7a",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "t-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada, kat7seb naja7 b l-moussa3ada.",
+  "parlee": 13.37,
+  "alertes": [
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه هي محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx8a",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 7.97,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا فيديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7b",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "التطبيق ما كيعرفش الوْجَه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدقّ على درت الوْجَه. كل دقّة محاولة مسجلة. بالمساعدة كتحسب نجاح بالمساعدة.",
+  "parlee": 13.96,
+  "alertes": []
+ },
+ {
+  "cle": "rx8a",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8a__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 7.41,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا فيديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7a",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ت-تطبيق ما كيعرفش الوجه، وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على درت الوجه. كل دقة هي محاولة مسجلة. بالمساعدة، كتحسب نجاح بالمساعدة.",
+  "parlee": 12.49,
+  "alertes": [
+   "mots en plus: ت تطبيق",
+   "mots manquants: التطبيق"
+  ]
+ },
+ {
+  "cle": "rx7b",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "t-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada kat7seb naja7 b l-moussa3ada.",
+  "parlee": 13.21,
+  "alertes": [
+   "mots manquants: التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا الطفل هو اللي كيدق علي درت الوجه كل دقه محاوله مسجله بالمساعده كتحسب نجاح بالمساعده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx8b",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 8.76,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا يديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7a",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7a__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "التطبيق ما كيعرفش الوجه، وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على درت الوجه. كل دقة هي محاولة مسجلة. بالمساعدة، كتحسب نجاح بالمساعدة.",
+  "parlee": 13.8,
+  "alertes": []
+ },
+ {
+  "cle": "rx8b",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 7.07,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا يديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx7b",
+  "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+  "ids": [
+   "dit-70aabfd2"
+  ],
+  "fichier": "rx7b__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "التطبيق ما كيعرفش الوْجَه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدقّ على درت الوْجَه. كل دقّة محاولة مسجلة. بالمساعدة كتحسب نجاح بالمساعدة.",
+  "parlee": 12.19,
+  "alertes": []
+ },
+ {
+  "cle": "rx9a",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9a__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.38,
+  "alertes": []
+ },
+ {
+  "cle": "rx8b",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8b__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 7.17,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا يديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx9b",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة دالأوراش قصار. وعَمرو ما كيستعمل الكاميرا.",
+  "parlee": 7.99,
+  "alertes": [
+   "mots manquants: كل واحد كيسجل الهدف بوحدو"
+  ]
+ },
+ {
+  "cle": "rx9a",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9a__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "parlee": 7.32,
+  "alertes": []
+ },
+ {
+  "cle": "rx9b",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة دالأوراش قصار. كل واحد كيسجّل الهدف بوحدو، وعَمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.3,
+  "alertes": []
+ },
+ {
+  "cle": "rx8b",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8b__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 8.49,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا يديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx9a",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9a__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.72,
+  "alertes": []
+ },
+ {
+  "cle": "rx9b",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9b__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "تلاتة دالأوراش قصار. كل واحد كيسجّل الهدف بوحدو، وعَمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.87,
+  "alertes": []
+ },
+ {
+  "cle": "rx8b",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 7.37,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا يديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx9a",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9a__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.96,
+  "alertes": []
+ },
+ {
+  "cle": "rx9b",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9b__2.5-flash-na-latest_Achird_V7_tdef_g44_seul__e1.wav",
+  "transcription": "تلاتة دالأوراش قصار. الهدف بوحدو، وعَمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.75,
+  "alertes": [
+   "mots manquants: كل واحد كيسجل"
+  ]
+ },
+ {
+  "cle": "rx8b",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 7.98,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا يديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx9a",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9a__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.68,
+  "alertes": []
+ },
+ {
+  "cle": "rx9b",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة دالأوراش قصار. الهدف بوحدو، وعَمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.61,
+  "alertes": [
+   "mots manquants: كل واحد كيسجل"
+  ]
+ },
+ {
+  "cle": "rx8b",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 8.69,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا يديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx9a",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9a__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.01,
+  "alertes": []
+ },
+ {
+  "cle": "rx9b",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة دالأوراش كل واحد كيسجّل الهدف بوحدو، وعَمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.2,
+  "alertes": [
+   "mots manquants: قصار"
+  ]
+ },
+ {
+  "cle": "rx8b",
+  "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+  "ids": [
+   "dit-6bef90e4"
+  ],
+  "fichier": "rx8b__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet.",
+  "parlee": 8.57,
+  "alertes": [
+   "mots manquants: الكاميرا غير كتبين الطفل مباشره ما كاين حتي تصويره ولا يديو كيتسجل ولا كيتصيفط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "rx9b",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تلاتة دالأوراش قصار. كل واحد كيسجّل الهدف بوحدو، وعَمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.74,
+  "alertes": []
+ },
+ {
+  "cle": "rx9a",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9a__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "parlee": 6.53,
+  "alertes": []
+ },
+ {
+  "cle": "rx9b",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9b__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجّل الهدف بوحدو، وعَمرو ما كيستعمل الكاميرا.",
+  "parlee": 7.78,
+  "alertes": [
+   "mots en plus: د الاوراش",
+   "mots manquants: دالاوراش"
+  ]
+ },
+ {
+  "cle": "rx9a",
+  "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "ids": [
+   "dit-62fbc140"
+  ],
+  "fichier": "rx9a__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+  "parlee": 7.23,
   "alertes": []
  }
 ]
