@@ -1,7 +1,7 @@
 // jeux-outils.js — Outils et moules communs aux jeux du catalogue (ex-next.js, ex-next-ecole.js, ex-online.js, ex-online-mots.js, ex-receptive.js).
 // Lot AL (A12) : sortis de ex-next.js et ex-online.js, qui touchaient le plafond de 800 lignes et gardaient chacun leur copie.
 // Dépendances : util.js, speech.js, media.js, aba.js, auto-rating.js, widgets.js, ex-visual.js, ex-academic.js, levels.js, catalog.js, lot-q.js…
-// API exportée : P, pool, motsArabes, visibles, groupesVisibles, groupesCousins, itemsClairs, boitesSansDouble, pairePiege, memeImage,
+// API exportée : P, pool, motsArabes, visibles, groupesVisibles, groupesCousins, itemsClairs, boitesSansDouble, vaAussi, memeImage,
 //   imagesUniques, choicesN, choixVoulus, choicesWant, engineTarget, turnFor, pickSet, emojiTile, pic, askLine, nextBtn, retryBtn,
 //   boutonEnregistrer, consigneOrdre, memoryModel, chainCleanup, choiceGame, orderGame, coachGame, showSequence, suiteRejouable.
 // État partagé : aucun.
@@ -96,8 +96,7 @@ const VA_AUSSI = {
   cuisinier: ['gâteau', 'bol'], boulanger: ['gâteau'], maîtresse: ['école', 'cahier'], coiffeur: ['cheveux', 'miroir'], dentiste: ['dentifrice'],
   soleil: ['désert', 'nuage'], parapluie: ['nuage'], neige: ['bonnet', 'glace'], chameau: ['sable'], lunettes: ['lunettes de soleil'],
 };
-export const pairePiege = (pair, x) => x !== pair && x.a.fr !== pair.a.fr && x.b.fr !== pair.b.fr && x.b.fr !== pair.a.fr
-  && !memeImage(x.b, pair.b) && !(VA_AUSSI[pair.a.fr] || []).includes(x.b.fr);
+export const vaAussi = (depart, x) => x.fr === depart.fr || (VA_AUSSI[depart.fr] || []).includes(x.fr);
 
 // ---------- Nombre d'images et cible ----------
 // choicesN : nombre de choix du niveau, borné par min/max (max 8 par défaut).
@@ -271,6 +270,8 @@ export function coachGame(goalId, make) {
       const ask = t.ask ? exInstruction(t.ask, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : '';
       if (ask) direBientot(ask);
       tour.note.append(ratingPanel(goalId, { item: t.item, meta: { level: p.level }, labels: t.labels || {}, onRated: () => { tour.finir(); setTimeout(suivant, 400); } }));
+      // Lot AL (A12-17) : dès que l'adulte note, le micro s'arrête ; ce qu'il entendrait ensuite ferait un deuxième essai.
+      tour.note.addEventListener('click', (e) => { if (e.target.closest?.('.rate-plus, .rate-prompt, .rate-minus')) { tour.adulteNote = true; arreter(); } }, true);
       stage.replaceChildren(ask ? askLine(ask) : '', ...[].concat(t.body || []).filter(Boolean),
         t.expected ? h('details', {}, h('summary', {}, exTx('Réponse attendue (pour l’adulte)', getActiveLang())), h('p', { class: 'adult-text' }, t.expected)) : '',
         tour.note, btn(exTx('🔀 Autre exemple', getActiveLang()), draw, 'ghost tiny'));

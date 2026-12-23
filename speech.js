@@ -171,8 +171,8 @@ export function unlockAudio() {
 // le parent (duParent: true). Tout autre texte resté en français n'est pas dit : il est noté dans la liste des manques.
 // Lot AL : garder: true = jamais oublié quand l'enfant touche très vite (les nombres d'un compte, A03-18) ;
 // cle = ce qui distingue deux gestes qui disent le même texte (« با » posé deux fois, A03-19).
-export function speak(words, { lang, rate = RATE, volume = 1, bravo = estBravo(words), enFrancais = false, duParent = false, garder = false, cle = '' } = {}) {
-  return direDansOrdre(() => direTexte(words, { lang, rate, volume, enFrancais, duParent }), { key: `t|${lang || ''}|${rate}|${volume}|${words}|${cle}`, bravo, garder });
+export function speak(words, { lang, rate = RATE, bravo = estBravo(words), enFrancais = false, duParent = false, garder = false, cle = '' } = {}) {
+  return direDansOrdre(() => direTexte(words, { lang, rate, enFrancais, duParent }), { key: `t|${lang || ''}|${rate}|${words}|${cle}`, bravo, garder });
 }
 // Lot AL (A03-09) : dire une consigne « dans un instant ». Si l'écran est quitté entre-temps (stopSpeaking), elle
 // n'est pas dite : avant, la consigne d'un jeu fermé était dite pendant le jeu suivant. Renvoie de quoi l'annuler.
@@ -186,7 +186,7 @@ export { COUPE };
 // Lot AF : en darija, la vraie voix (Achird) passe avant celle du téléphone. Une phrase qui n'est pas
 // enregistrée d'un bloc est dite morceau par morceau (« قيس التصويرة » + « بوط ») avec les sons qui existent.
 // evite : adresse d'un son qui vient d'échouer sur la carte ; il n'est pas attendu une deuxième fois.
-async function direTexte(dit, { lang: demandee, rate = RATE, volume = 1, enFrancais = false, duParent = false, evite = null } = {}) {
+async function direTexte(dit, { lang: demandee, rate = RATE, enFrancais = false, duParent = false, evite = null } = {}) {
   if (!/[\p{L}\p{N}]/u.test(String(dit || ''))) return undefined; // Lot AF : un dessin seul ne se lit pas
   const token = queueToken;
   if (!voicesLoaded && getActiveLang() === 'dr') await voicesReady();
@@ -199,16 +199,16 @@ async function direTexte(dit, { lang: demandee, rate = RATE, volume = 1, enFranc
   // Lot AE : un nombre seul n'a pas de lettres ; en darija et en arabe, il est dit par la voix arabe.
   const plain = wantsArabic(child) && !LETTRE_LATINE.test(text);
   const runs = scriptRuns(text, lang || (text !== words || plain ? 'ar' : 'fr'));
-  if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate, volume);
+  if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
   for (const run of runs) {
     if (arabe && run.lang === 'fr' && !duParent && !texteDuParent(run.text)) { noterFrancais(run.text, child); continue; }
     const dr = child === 'dr' && run.lang !== 'fr';
     const pieces = dr ? morceauxDarija(run.text, darijaFile) : [{ said: run.text, file: run.lang === 'fr' && child !== 'dr' && child !== 'ar' ? francaisFile(run.text) : null }];
     for (const { said, file } of pieces) {
       if (token !== queueToken) return undefined; // coupé pendant la phrase : la suite n'est pas dite
-      if (file && file !== evite && await playUrl(file, null, rate, volume)) continue;
+      if (file && file !== evite && await playUrl(file, null, rate)) continue;
       if (token !== queueToken) return undefined;
-      await speakOne(said, run.lang, rate, volume);
+      await speakOne(said, run.lang, rate);
     }
   }
   return undefined;
@@ -261,7 +261,7 @@ function noterFrancais(text, child) {
 
 // Une seule voix pour tout le texte. 'dr' et 'ar' prennent une voix arabe du téléphone (ar-MA, sinon
 // toute voix arabe : sur iPhone, Majed ar-SA), choisie explicitement pour ne pas retomber sur la voix française.
-function speakOne(text, lang = 'fr', rate = RATE, volume = 1) {
+function speakOne(text, lang = 'fr', rate = RATE) {
   const code = lang === 'dr' ? 'ar' : (lang || 'fr');
   const tts = code === 'ar' ? 'ar-MA' : langInfo(code).tts;
   const jeton = queueToken;
@@ -276,7 +276,7 @@ function speakOne(text, lang = 'fr', rate = RATE, volume = 1) {
       const borne = setTimeout(() => { if (jeton === queueToken) { nativeStopSpeaking(); noter('native_voice_stuck'); } resolve(); }, attente);
       const fini = (ok) => { clearTimeout(borne); if (ok === false && jeton === queueToken) noter('missing_native_voice'); resolve(); };
       prolonger(attente);
-      nativeSpeak(text, { lang: code, tts, rate, volume }).then(fini, () => fini(false));
+      nativeSpeak(text, { lang: code, tts, rate }).then(fini, () => fini(false));
       return;
     }
     if (!text || !('speechSynthesis' in window)) { resolve(); return; }
@@ -286,7 +286,7 @@ function speakOne(text, lang = 'fr', rate = RATE, volume = 1) {
     utterance.lang = voice ? voice.lang.replace('_', '-') : tts;
     if (voice) utterance.voice = voice;
     utterance.rate = rate;
-    utterance.volume = volume; // Lot AL (A12-24) : l'exemple « voix douce » est vraiment moins fort
+    utterance.volume = 1;
     // Certains Android ne déclenchent jamais onend : on libère la file au bout d'un délai raisonnable.
     // Lot AL (A03-17) : si la voix parle encore à ce moment-là, elle est coupée : le mot suivant ne part jamais par-dessus.
     const safety = setTimeout(() => {
@@ -434,28 +434,28 @@ function lecteurRalenti(url, vitesse) {
 }
 // Lot AL (A03-01) : après chaque essai, si l'enfant a touché autre chose, il n'y a rien à rattraper. Avant, le son coupé
 // était relu depuis la copie du téléphone, par-dessus le mot suivant.
-async function playUrl(url, cardId = null, rate = RATE, volume = 1) {
+async function playUrl(url, cardId = null, rate = RATE) {
   const token = queueToken;
   const coupe = () => token !== queueToken;
-  if (rate <= RATE_LENT && (await playUrlDirect(url, cardId, Math.max(0.6, rate / RATE), volume) || coupe())) return true;
+  if (rate <= RATE_LENT && (await playUrlDirect(url, cardId, Math.max(0.6, rate / RATE)) || coupe())) return true;
   if (canUseVoiceBuffers && !bufferReady(url)) {
     const kept = takeVoice(url);
-    if (kept && kept.readyState >= 3 && (await playUrlDirect(url, cardId, 1, volume) || coupe())) return true;
+    if (kept && kept.readyState >= 3 && (await playUrlDirect(url, cardId) || coupe())) return true;
     if (!bufferReady(url)) await prepareUrl(url);
     if (coupe()) return true;
   }
   // Lot K ter : si le mp3 est déjà décodé, le son part au doigt (Web Audio).
   const buffered = playVoiceBuffer(url, {
-    volume, afterStart: (ms, entendu) => { prolonger(ms); if (entendu) recordAudioPlaying(cardId); },
+    afterStart: (ms, entendu) => { prolonger(ms); if (entendu) recordAudioPlaying(cardId); },
   });
   if (buffered && (await buffered || coupe())) return true;
   // Un échec de Web Audio (décodeur, audio endormi) repasse au lecteur habituel, puis à la copie gardée : jamais de carte muette.
-  if (await playUrlDirect(url, cardId, 1, volume) || coupe()) return true;
+  if (await playUrlDirect(url, cardId) || coupe()) return true;
   return playCachedUrlAsBlob(url, cardId, buffered ? playBlobElement : lireBlob);
 }
 
 // vitesse < 1 : lecture ralentie.
-function playUrlDirect(url, cardId = null, vitesse = 1, volume = 1) {
+function playUrlDirect(url, cardId = null, vitesse = 1) {
   return new Promise((resolve) => {
     const token = queueToken;
     // Un nouveau toucher coupe le son précédent, même s'il venait de Web Audio.
@@ -468,7 +468,7 @@ function playUrlDirect(url, cardId = null, vitesse = 1, volume = 1) {
       audio.muted = false;
       try { audio.playbackRate = 1; } catch { /* vitesse par défaut */ }
     }
-    currentAudio = audio; audio.volume = volume; // sur iPhone, ce réglage est ignoré : Web Audio s'en charge
+    currentAudio = audio;
     let started = false;
     let settled = false;
     let guard = 0;
@@ -490,7 +490,7 @@ function playUrlDirect(url, cardId = null, vitesse = 1, volume = 1) {
       if (!kept || started || token !== queueToken || /^(Abort|NotAllowed)Error$/.test(pourquoi)) { done(started); return; }
       if (!fermer()) return;
       forgetVoice(url);
-      resolve(playUrlDirect(url, cardId, vitesse, volume));
+      resolve(playUrlDirect(url, cardId));
     };
     // La fin n'est pas signalée : tant que le son avance, on l'attend ; sinon on le coupe, pour que le suivant ne le couvre pas.
     const finPrevue = () => {

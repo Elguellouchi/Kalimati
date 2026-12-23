@@ -16,9 +16,9 @@ import { nomLettre } from './lettres-arabe.js'; // Lot AJ
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, praise, autoNext } from './widgets.js';
-import { trialLoop, buildPuzzle } from './ex-visual.js';
+import { trialLoop, buildPuzzle, autresReponses } from './ex-visual.js';
 import { nearDigits, siAffiche, boutonEncore } from './ex-academic.js';
-import { nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
+import { levelOf, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { CATALOG, FUNCTIONS, GROUPS, slug } from './catalog.js';
 import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
@@ -34,7 +34,7 @@ import { arabicText, sansHomonymes } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
 import {
   P as params, pool, choixVoulus as wantChoices, engineTarget, turnFor, memoryModel, chainCleanup, memeImage, imagesUniques, visibles,
-  groupesVisibles, itemsClairs, boitesSansDouble, pairePiege, boutonEnregistrer, consigneOrdre, nextBtn, emojiTile,
+  groupesVisibles, itemsClairs, boitesSansDouble, vaAussi, boutonEnregistrer, consigneOrdre, nextBtn, emojiTile,
 } from './jeux-outils.js';
 import { MOTS_EXERCISES } from './ex-online-mots.js';
 
@@ -226,7 +226,7 @@ function pairsGame(goalId, spoken) {
     const pair = reachable.find((x) => x.id === pickedPair.id) || rPick(rand, reachable);
     // Lot AL : un piège n'a ni le mot de la bonne réponse, comme il s'écrit dans la langue de l'enfant (A10-35), ni une image qui
     // irait aussi avec le départ (A11-17, A15-03).
-    const candidats = [pair, ...paires.filter((x) => pairePiege(pair, x))].map((x) => ({ id: slug(x.b.fr), fr: x.b.fr, paire: x }));
+    const candidats = [pair, ...autresReponses(pair, paires).filter((x) => !vaAussi(pair.a, x.b))].map((x) => ({ id: slug(x.b.fr), fr: x.b.fr, paire: x }));
     const poolPairs = sansHomonymes(candidats, getActiveLang()).map((c) => c.paire).filter((x, i, l) => l.findIndex((y) => y.b.fr === x.b.fr) === i);
     const others = pickCloseDistractors(poolPairs, { count: wantChoices(p) - 1, correct: pair, key: (x) => x.id, family: (x) => x.fam, stage: stageN, rand });
     const visual = (x) => () => conceptVisual(asConcept(x), { style: 'picto' });
@@ -271,8 +271,8 @@ const SORT_NEIGHBORS = {
 };
 function sortGame(goalId, tous) {
   return (ctx) => {
-    // Lot AL (A12-14) : les essais s'écrivent à la fin du tri, après la fête. Avant, la montée de niveau effaçait le plateau au
-    // milieu. Jeu quitté ou application fermée avant la fin : ce qui est rangé est gardé quand même.
+    // Lot AL (A12-14) : les essais s'écrivent quand tout est rangé. Avant, la montée de niveau effaçait le plateau au milieu.
+    // Jeu quitté ou application fermée avant la fin : ce qui est rangé est gardé quand même.
     let noter = () => {};
     const enFond = () => { if (document.visibilityState === 'hidden') noter(); };
     document.addEventListener('visibilitychange', enFond);
@@ -295,17 +295,33 @@ function sortBoard(goalId, tous, next, quandInterrompu) {
   // les boîtes se suivent dans la liste : elles se ressemblent.
   const depart = rInt(rand, 0, eligible.length - 1);
   const chosen = boitesSansDouble(stageN >= 3 ? [...eligible.slice(depart), ...eligible.slice(0, depart)] : rShuffle(rand, eligible), p.boxes, p.perBox);
-  const ranges = new Map(); // mot → erreur avant de trouver sa boîte
-  const noter = async () => {
+  const erres = new Set(); // objets posés d'abord dans une mauvaise boîte
+  const ranges = new Set(); // objets rangés, pas encore notés
+  let dernier = null;
+  let ecriture = Promise.resolve();
+  const noter = () => {
     const faits = [...ranges];
     ranges.clear();
-    for (const [mot, { boite, erreur }] of faits) {
-      try { await rateFromOutcome(goalId, outcomeFromErrors(erreur ? 1 : 0), { item: boite, meta: { object: mot, level: p.level, stage: stageN, game: 'tri' } }); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_tri_non_enregistre', { module: 'modules/ex-online.js', sev: 'error' }); }
-    }
+    ecriture = ecriture.then(async () => {
+      for (const item of faits) {
+        try { await rateFromOutcome(goalId, outcomeFromErrors(erres.has(item) ? 1 : 0), { item: item.bin, meta: { object: item.fr, level: p.level, stage: stageN, game: 'tri' } }); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_tri_non_enregistre', { module: 'modules/ex-online.js', sev: 'error' }); }
+      }
+    });
+    return ecriture;
   };
   quandInterrompu(noter);
-  const tries = new Map();
-  const items = chosen.flatMap((g) => rSample(rand, imagesUniques(itemsClairs(g, chosen)), p.perBox).map((c) => ({ emoji: c.emoji, fr: c.fr, bin: g.id, render: () => conceptVisual(c, { style: 'picto' }) })));
+  // Le plateau suivant. Après une montée de niveau, spaces.js relance le jeu lui-même : un plateau dessiné ici serait effacé
+  // sous les doigts de l'enfant. S'il ne vient pas, on continue.
+  const suite = async () => {
+    await noter();
+    if (after.isConnected && levelOf(goalId).currentLevel > p.level) await new Promise((ok) => { setTimeout(ok, 8000); });
+    if (after.isConnected) next();
+  };
+  const dessins = new Set(); // le même dessin n'est jamais dans deux boîtes (l'étoile et l'étoile de mer)
+  const items = chosen.flatMap((g) => rSample(rand, imagesUniques(itemsClairs(g, chosen)).filter((c) => !dessins.has(c.emoji)), p.perBox).map((c) => {
+    dessins.add(c.emoji);
+    return { emoji: c.emoji, fr: c.fr, bin: g.id, render: () => conceptVisual(c, { style: 'picto' }) };
+  }));
   prefetch(chosen.flatMap((g) => g.items));
   const after = h('div', { class: 'row center' });
   return h('div', { class: 'stack' },
@@ -313,15 +329,17 @@ function sortBoard(goalId, tous, next, quandInterrompu) {
     sorter({
       bins: chosen.map((g) => ({ id: g.id, emoji: g.items[0].emoji, fr: g.label })), items,
       onPlace: (correct, item) => {
-        if (!correct) { tries.set(item.fr, true); return; }
-        if (!ranges.has(item.fr)) ranges.set(item.fr, { boite: item.bin, erreur: Boolean(tries.get(item.fr)) });
+        if (!correct) { erres.add(item); return; }
+        ranges.add(item);
+        dernier = item;
       },
       onDone: () => {
         // La fête du plateau : celle du dernier objet rangé, comme avant.
-        const [boite, erreur] = [...ranges.values()].map((x) => [x.boite, x.erreur]).at(-1) || ['', false];
-        const fete = previewCelebration(goalId, { targetId: boite, result: erreur ? 'minus' : 'plus', day: dayKey(), kind: 'target', stage: stageN, hadError: erreur });
+        const erreur = erres.has(dernier);
+        const fete = previewCelebration(goalId, { targetId: dernier.bin, result: erreur ? 'minus' : 'plus', day: dayKey(), kind: 'target', stage: stageN, hadError: erreur });
         speak(praiseTx(goalId, 'Bravo, tout est rangé !', p));
-        after.replaceChildren(praise(praiseTx(goalId, 'Tout est rangé !', p)), autoNext(async () => { await noter(); if (after.isConnected) next(); }, { delay: 2500, celebration: fete }));
+        after.replaceChildren(praise(praiseTx(goalId, 'Tout est rangé !', p)), autoNext(suite, { delay: 2500, celebration: fete }));
+        noter();
       },
     }),
     after);
@@ -375,9 +393,10 @@ function c2() {
     const closeFamily = kind === 'cat' ? (c) => c.fn || null : (c) => c.cat;
     const others = kind === 'notEat'
       ? rSample(rand, wrong, wantChoices(p) - 1)
-      : pickCloseDistractors(wrong, { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: closeFamily, stage: stageN, rand });
+      // Lot AL (A12-34) : question de couleur ; un mot dont la couleur n'est pas écrite est peut-être de la couleur demandée.
+      : pickCloseDistractors(wrong.filter((c) => c.color || !/color/i.test(kind) || (kind === 'catColor' && c.cat !== target.cat)), { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: closeFamily, stage: stageN, rand });
     ask = askTx('C.2', ask, p);
-    setTimeout(() => speak(ask), 300);
+    direBientot(ask);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),

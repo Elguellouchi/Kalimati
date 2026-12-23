@@ -129,7 +129,7 @@ const FILES = [
   './assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2', './assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2',
   './assets/fonts/NunitoSans-400.woff2', './assets/fonts/NunitoSans-700.woff2', './assets/fonts/NunitoSans-800.woff2',
   './assets/amis/nour.svg', './assets/amis/mchicha.svg', './assets/amis/bouma.svg',
-  './modules/jeux-outils.js', './modules/ex-next-ecole.js', './modules/ex-online-mots.js',
+  './modules/jeux-outils.js', './modules/ex-next-ecole.js', './modules/ex-online-mots.js', // Lot AL (A12)
   './modules/conjugaison.js', './modules/genre-enfant.js', './modules/section-i18n-monde.js', // Lot AL (A19)
   './modules/enregistrer.js', './modules/textes-enfant-monde.js', './modules/ce-qui-part.js', // Lot AL (A20)
   './modules/mots-lieux.js',

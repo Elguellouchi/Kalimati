@@ -13,7 +13,7 @@ import { hygieneHubScreen } from './ex-hygiene.js';
 import { h, btn, escapeHtml, svgNode } from './util.js';
 import { speak, direBientot, aSaVoix, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE, COUPE } from '../speech.js';
 import { playClap } from '../media.js';
-import { recordTrial, ratingPanel, firstName, midName, sisterName, midSister, people } from './aba.js';
+import { recordTrial, ratingPanel, firstName, sisterName, midSister, people } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { tokenBoard, praise, bigCard, getGameChoiceCount } from './widgets.js';
 import { visualTimer, hourglass } from './timer.js';
@@ -27,7 +27,7 @@ import { drawMark, gameSvg, gameTile } from './images-jeux.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { VERBS, SITUATIONS, SEQUENCES, GESTURE_SEQUENCE } from './content.js';
 import { ACTIVITY_CARDS, OBJECT_ACTIONS, VOICES, OBSTACLES, PARTS, G7_ACTIONS, WH_WHERE, WH_WHEN, OPPOSITES, PLAYS, WEATHER, pronounVerb, LONG_PHRASES } from './contenu-niveaux.js';
-import { exTx } from './ex-i18n.js';
+import { exTx, exPraise } from './ex-i18n.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { arabicText } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
@@ -172,10 +172,6 @@ const b11 = orderGame('B.11', (rand, p) => {
 
 const MATRIX_SHAPES = [['●', 'rond'], ['▲', 'triangle'], ['■', 'carré'], ['★', 'étoile']];
 const MATRIX_COLORS = [['#E57373', 'rouge'], ['#64B5F6', 'bleu'], ['#FFD54F', 'jaune'], ['#81C784', 'vert']];
-// Lot AL (A12-20) : « étoile bleue », « la grande étoile verte ». La darija en lettres latines garde sa consigne d'avant.
-const AU_FEMININ = { vert: 'verte', bleu: 'bleue', grand: 'grande', petit: 'petite' };
-const feminin = (forme) => forme === 'étoile' && getActiveLang() !== 'dr';
-const accorde = (mot, forme) => (feminin(forme) && AU_FEMININ[mot]) || mot;
 const shapeTile = ([glyph], [color]) => h('span', { class: 'shape-tile', style: { color } }, glyph);
 const b12 = choiceGame('B.12', (rand, p, pick) => {
   const n = p.level <= 300 ? 2 : 3;
@@ -189,7 +185,7 @@ const b12 = choiceGame('B.12', (rand, p, pick) => {
   const r = shapes.indexOf(answer.s); const c = colors.indexOf(answer.col);
   const grid = h('div', { class: 'matrix-grid', style: { '--n': n } }, shapes.flatMap((s, i) => colors.map((col, j) => (i === r && j === c ? h('span', { class: 'mystery' }, '❓') : shapeTile(s, col)))));
   const wrong = rShuffle(rand, combos.filter((x) => x !== answer)).slice(0, choicesWant('B.12') - 1);
-  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: AR.inArabic() ? AR.shapeWords(answer.s[1], answer.col[1]) : `${answer.s[1]} ${accorde(answer.col[1], answer.s[1])}`, top: grid,
+  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: AR.inArabic() ? AR.shapeWords(answer.s[1], answer.col[1]) : `${answer.s[1]} ${answer.col[1]}`, top: grid,
     choices: [answer, ...wrong].map(({ s, col }) => ({ correct: s === answer.s && col === answer.col, render: () => shapeTile(s, col) })) };
 });
 
@@ -212,7 +208,7 @@ const b14 = (ctx) => {
     const c = rPick(nextTrialRandom('B.14'), pool('B.14', (x) => ['ferme', 'sauvages', 'vehicules', 'fruits'].includes(x.cat)));
     buildPuzzle(area, c, p.level <= 300 ? 9 : 12, () => { speak(c.fr); speak('Bravo, le puzzle est fini !'); // Lot AF : avant, aucun son
       const alone = h('input', { type: 'checkbox', checked: true });
-      result.replaceChildren(praise('Puzzle terminé !'), h('label', { class: 'check' }, alone, ' Réalisé sans aide'),
+      result.replaceChildren(praise(exPraise('Puzzle terminé !', getActiveLang(), { stage: p.stage })), h('label', { class: 'check' }, alone, ' Réalisé sans aide'),
         boutonEnregistrer('Enregistrer et puzzle suivant', () => rateFromOutcome('B.14', { erred: false, helped: !alone.checked, prompt: 'physique' }, { item: c.id, meta: { game: 'puzzle' } }), start)); // Lot AL (A12-08)
     });
   };
@@ -267,7 +263,7 @@ const c7 = choiceGame('C.7', (rand, p, pick) => {
   // L S-06 : le moteur choisit le groupe-cible (item enregistré = identifiant du groupe).
   const eligible = groupesVisibles(groupesDits(GROUPS, getActiveLang())).filter((x) => x.items.length >= Math.max(5, want - 1));
   const g = pickSet(pick, rand, eligible, (x) => x.id, 1).target;
-  const odd = rPick(rand, visibles(CATALOG).filter((c) => !g.items.includes(c) && c.cat !== 'formes'));
+  const odd = rPick(rand, visibles(CATALOG.filter((c) => !g.items.includes(c) && c.cat !== 'formes')));
   const same = rSample(rand, g.items, want - 1);
   return { ask: `Montre celui qui ${horsGroupe(g)}`, item: g.id, word: odd.fr, choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
@@ -340,10 +336,11 @@ const e4 = coachGame('E.4', (rand, p, tour) => {
   const status = h('span', { class: 'note' });
   const autoMic = canRecognizeSpeech() ? btn('🎙️ Parler (auto)', async () => {
     if (autoMic.disabled || !tour.actif()) return;
-    autoMic.disabled = true; status.textContent = 'J’écoute…';
+    autoMic.disabled = true; tour.adulteNote = false; status.textContent = 'J’écoute…';
     const res = await recognizeSpeech({ expected: w.fr, lang: 'fr', surDepart: tour.surSortie });
     if (!tour.actif()) return; // Lot AL (A12-17) : jeu quitté, ou mot déjà noté par l'adulte pendant l'écoute
     autoMic.disabled = false;
+    if (tour.adulteNote) { status.textContent = ''; return; }
     if (res.match) {
       autoMic.disabled = true;
       playClap(); speak(w.fr); speak('Bravo !'); status.textContent = `Entendu : « ${res.transcript} » ✅`;
@@ -355,10 +352,9 @@ const e4 = coachGame('E.4', (rand, p, tour) => {
 const e5 = coachGame('E.5', (rand, p) => {
   const ph = { ...rPick(rand, visibles(LONG_PHRASES())) };
   if (AR.inArabic()) ph.words = AR.longPhraseWords(ph.id.split('-')[0], arabicText(ph.words[4]));
-  // Lot AL (A12-19) : plus court aux premiers niveaux, mais sans perdre « Je » (« Je veux », « manger », « une », « fraise »). En arabe,
-  // le verbe porte déjà la personne : « بغيت ناكل » est une phrase juste sans « أنا ».
-  const court = AR.inArabic() ? ph.words.slice(1) : [`${ph.words[0]} ${ph.words[1]}`, ...ph.words.slice(2)];
-  const words = p.level <= 300 ? court : ph.words;
+  // Lot AL (A12-19) : en français, la phrase garde son « Je » à tous les niveaux. En arabe, le verbe porte déjà la personne :
+  // « بغيت ناكل » est une phrase juste sans « أنا », donc plus courte aux premiers niveaux.
+  const words = p.level <= 300 && AR.inArabic() ? ph.words.slice(1) : ph.words;
   return { item: ph.id, body: [...showSequence(words.map((w, i) => [i === words.length - 1 ? ph : '', w]))], labels: { plus: 'Phrase répétée ✅' } };
 });
 const e6 = coachGame('E.6', (rand) => {
@@ -469,7 +465,7 @@ const l5 = coachGame('L.5', (rand) => {
   const dots = h('div', { class: 'exchanges' });
   const draw = () => dots.replaceChildren(...[1, 2, 3, 4, 5].map((i) => h('span', { class: `dot${i <= n ? ' on' : ''}` }, String(i))));
   draw();
-  return { item: partner.id, ask: `On partage avec ${personne(partner)}, chacun son tour`, body: [dots, btn('🔄 Un échange de plus', () => { n = Math.min(5, n + 1); draw(); speak(n === 5 ? 'Bravo, cinq échanges !' : String(n)); }, 'primary')], labels: { plus: '5 échanges réussis ✅' } };
+  return { item: partner.id, ask: `On partage avec ${personne(partner)}, chacun son tour`, body: [dots, btn('🔄 Un échange de plus', () => { n = Math.min(5, n + 1); draw(); if (n === 5) speak('Bravo, cinq échanges !'); else speak(String(n), { garder: true }); }, 'primary')], labels: { plus: '5 échanges réussis ✅' } };
 });
 const l6 = coachGame('L.6', (rand) => {
   const questions = AR.inArabic() ? AR.ASKS_AR : [`${enTete(midSister())} demande : « Tu veux jouer ? »`, 'Papa demande : « Tu as faim ? »', 'Maman demande : « Tu veux de l’eau ? »', `${enTete(midSister())} demande : « C’est quoi ton jouet ? »`, 'Papa demande : « Tu veux te reposer ? »', 'Maman demande : « On va dehors ? »'];
@@ -502,18 +498,16 @@ const u4 = choiceGame('U.4', (rand, p, pick) => {
 });
 const v4 = () => {
   const order = ['🍽️', '🥛', '🥄', '🍴'];
-  // Lot AL (A14-83) : la voix dit « La place de mon frère ou ma sœur est prête », « La place d’Adam est prête ».
-  const seats = [['👨', 'Papa'], ['👩', 'Maman'], ['👧', sisterName(), midSister()], ['🧒', firstName(), midName()]];
-  const placePrete = (name, dit) => { const phrase = `La place de ${name} est prête`; return AR.inArabic() ? phrase : phrase.replace(`de ${name}`, dePersonne(dit)); };
+  const seats = [['👨', 'Papa'], ['👩', 'Maman'], ['👧', sisterName()], ['🧒', firstName()]];
   const out = h('div');
   const plates = [];
-  const table = h('div', { class: 'family-table' }, seats.map(([face, name, dit = name]) => {
+  const table = h('div', { class: 'family-table' }, seats.map(([face, name]) => {
     const plate = h('div', { class: 'object-group' });
     plates.push(plate);
     return h('button', { type: 'button', class: 'family-seat seat-btn', onclick: () => {
       if (plate.children.length >= order.length) return;
       plate.append(h('span', {}, order[plate.children.length]));
-      if (plate.children.length === order.length) speak(placePrete(name, dit));
+      if (plate.children.length === order.length) speak(`La place de ${name} est prête`);
       if (plates.every((g) => g.children.length === order.length)) { playClap(); out.replaceChildren(praise('La table est mise !'), h('div', { class: 'row center' }, btn('🔄 Rejouer', () => { plates.forEach((g) => g.replaceChildren()); out.replaceChildren(); }, 'primary'))); }
     } }, h('span', { class: 'emoji' }, face), h('span', {}, name), plate);
   }));
@@ -566,8 +560,8 @@ const b15 = choiceGame('B.15', (rand, p, pick) => {
   const near = rShuffle(rand, all).sort((a, b) => a.diff - b.diff).slice(0, choicesWant('B.15') - 1);
 
   const flipped = Boolean(f0[0]);
-  const named = AR.inArabic() ? AR.shapeWords(s0[1], c0[1], z0[1], flipped) : `${accorde(z0[1], s0[1])} ${s0[1]} ${accorde(c0[1], s0[1])}${flipped ? ' à l’envers' : ''}`;
-  const ask = `Montre le ${named}`.replace(' le ', !AR.inArabic() && feminin(s0[1]) ? ' la ' : ' le ');
+  const named = AR.inArabic() ? AR.shapeWords(s0[1], c0[1], z0[1], flipped) : `${z0[1]} ${s0[1]} ${c0[1]}${flipped ? ' à l’envers' : ''}`;
+  const ask = `Montre le ${named}`;
   return {
     ask,
     item: `${z0[1]}-${s0[1]}-${c0[1]}-${f0[1]}`, word: named,

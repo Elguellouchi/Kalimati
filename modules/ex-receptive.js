@@ -22,6 +22,7 @@ import { P, choixVoulus, consigneOrdre, visibles } from './jeux-outils.js';
 import { exTx } from './ex-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { tx, getActiveLang } from './section-i18n.js';
+import { noter } from './texte-dit.js';
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
 const L = (key, vars) => tx(key, getActiveLang(), vars);
@@ -125,8 +126,10 @@ function c3Instruction(targets) {
   const lang = getActiveLang();
   if (lang === 'dr' || lang === 'ar') return exTx(consigneOrdre(targets.map((t) => sansArticle(t.fr))), lang);
   const base = L('exTouchFirstThen', { first: targets[0].fr, second: targets[1].fr });
+  if (targets.length <= 2) return base;
   const suite = C3_THEN[lang] || C3_THEN.fr;
-  return targets.length <= 2 ? base : `${base}, ${suite} ${targets.slice(2).map((t) => t.fr).join(`, ${suite} `)}`;
+  // Lot AL (A03-31) : la phrase complète est notée, comme le fait tx() pour la phrase à deux images ; sinon la voix française lit l'anglais.
+  return noter(`${base}, ${suite} ${targets.slice(2).map((t) => t.fr).join(`, ${suite} `)}`, lang, { traduit: Boolean(C3_THEN[lang]) });
 }
 
 // C.3 : mode écran (ordre des touches vérifié) et mode réel (l'adulte note).

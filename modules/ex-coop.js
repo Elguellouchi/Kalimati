@@ -82,9 +82,12 @@ function a2() {
     active.replaceChildren(r ? bigCard(r.emoji, `Renforçateur actif : ${r.fr}`) : h('p', {}, 'Aucun renforçateur actif.'));
   };
   let enCours = false; // Lot AL (A16-22) : un double toucher ne compte pas deux choix, sinon fausse alerte de satiété
+  let touche = { id: '', at: -1e9 };
   const choose = async (r) => {
-    if (enCours) return;
+    const at = performance.now();
+    if (enCours || (touche.id === r.id && at - touche.at < 600)) return;
     enCours = true;
+    touche = { id: r.id, at };
     clinic.reinforcer = r.id;
     saveClinic();
     sayWordIn(r.fr, getActiveLang()); // Lot AD
