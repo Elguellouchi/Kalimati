@@ -1141,7 +1141,7 @@ function memoryLocal(values = {}) {
     'w-emotions-triste': { drLat: 'Hazine', drAr: 'حزين' },
     'w-animaux-anon': { drLat: '7mara', drAr: 'حمارة' },
     'w-manger-aubergine': { drLat: 'dnjal', drAr: 'دنجال' }, // Lot AK : mot choisi par Aziz le 21 décembre
-    'w-manger-courgette': { drLat: 'Guer3a', drAr: 'قرعة' },
+    'w-manger-courgette': { drLat: 'guer3a', drAr: 'ڭرعة' }, // Aziz, 23/12, mot 13 : « ڭرعة » (« قرعة » reste la bouteille)
   };
   const oldDrLat = ['Rassoum', 'Mouna', 'Jelloula', 'Tbou9a', 'Hzin', 'Ghiyaye', 'Koussa', 'Bidnjal'];
   const oldDrAr = ['رسوم', 'مونة', 'جلولة', 'تبوقة', 'غياية', 'كوسة', 'باذنجان', 'بوضنجل'];

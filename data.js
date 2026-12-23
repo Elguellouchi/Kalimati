@@ -79,7 +79,7 @@ const RAW = [
   ['besoins', 'Changer', 'Nbeddel', '👕', 'verb', 'نبدل'], ['besoins', 'Calme', 'Nthedden', '🤫', 'adj', 'نتهدّن', 0, { vkey: 'emotion:calme' }],
   // Émotions : de vrais visages expressifs (ou les photos de la famille), jamais un petit emoji
   ['emotions', 'Content', 'Ferhan', '😊', 'adj', 'فرحان', 0, { vkey: 'emotion:content' }],
-  ['emotions', 'Triste', 'Hzin', '😢', 'adj', 'حزين', 0, { vkey: 'emotion:triste' }],
+  ['emotions', 'Triste', 'Hazine', '😢', 'adj', 'حزين', 0, { vkey: 'emotion:triste' }],
   ['emotions', 'En colère', 'Mqele9', '😠', 'adj', 'مقلق', 0, { vkey: 'emotion:colere' }],
   ['emotions', 'Peur', 'Khayef', '😨', 'adj', 'خايف', 0, { vkey: 'emotion:peur' }],
   ['emotions', 'Fatigué', '3iyan', '🥱', 'adj', 'عيان', 0, { vkey: 'emotion:fatigue' }],

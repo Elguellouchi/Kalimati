@@ -155,7 +155,7 @@ export const TX_DR = {
 };
 export const EMOTION_DR = {
   'content': 'Fer7ana',
-  'triste': '7zina',
+  'triste': 'Hazina',
   'colere': 'M3esba',
   'peur': 'Khayfa',
   'fatigue': '3yana',

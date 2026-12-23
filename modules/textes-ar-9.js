@@ -76,6 +76,7 @@ export const TEXTES = [
   ["chaussons","خف المنزل"],
   ["langue","لسان"],
   ["joues","خدود"],
+  ["visage","وجه"],
   ["bras","ذراع"],
   ["coude","مرفق"],
   ["doigts","أصابع"],

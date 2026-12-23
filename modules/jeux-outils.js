@@ -17,7 +17,7 @@ import { trialLoop } from './ex-visual.js';
 import { siAffiche } from './ex-academic.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle } from './levels.js';
 import { effectiveChoices } from './level-engine.js';
-import { CATALOG, conceptsForLevel, isConceptHidden } from './catalog.js';
+import { CATALOG, attendSonMot, conceptsForLevel, isConceptHidden } from './catalog.js';
 import { conceptVisual, emojiSvg } from './online-bank.js';
 import { gameSvg } from './images-jeux.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
@@ -44,7 +44,7 @@ export function pool(goalId, filter = () => true, min = 2) {
   const lang = getActiveLang();
   const niveau = sansHomonymes(conceptsForLevel(P(goalId).catalogShare, filter), lang);
   if (niveau.length >= min) return niveau;
-  const reste = CATALOG.filter((c) => filter(c) && !niveau.includes(c));
+  const reste = CATALOG.filter((c) => filter(c) && !niveau.includes(c) && !attendSonMot(c)); // « visage » en darija : même quand il manque des mots
   const visible = sansHomonymes([...niveau, ...reste.filter((c) => !isConceptHidden(c))], lang);
   return visible.length >= min ? visible : sansHomonymes([...visible, ...reste.filter(isConceptHidden)], lang).slice(0, min);
 }
@@ -63,7 +63,7 @@ export function visibles(list, mot = (x) => x, min = 1) {
 // un seul groupe assez grand et le jeu ne s'ouvrait plus ; les groupes entiers reviennent alors, comme avant.
 export function groupesVisibles(groups, parGroupe = 2, nombre = 2) {
   const reste = groups.map((g) => ({ ...g, items: g.items.filter((c) => !isConceptHidden(c)) })).filter((g) => g.items.length >= parGroupe);
-  return reste.length >= nombre ? reste : groups;
+  return reste.length >= nombre ? reste : groups.map((g) => ({ ...g, items: g.items.filter((c) => !attendSonMot(c)) }));
 }
 
 // ---------- Une seule bonne réponse à l'écran ----------

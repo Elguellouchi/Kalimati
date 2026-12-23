@@ -22,7 +22,7 @@ import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual, photoVisual, hasPhoto, cleDuMot } from './visuals.js';
 import { visualKeyOf } from '../data.js';
 import { TACT_ITEMS, VERBS, PERSONAL_QUESTIONS, RHYMES, ASSOCIATIONS } from './content.js';
-import { CATALOG, isConceptHidden } from './catalog.js';
+import { CATALOG, attendSonMot, isConceptHidden } from './catalog.js';
 import { levelOf, levelParams } from './levels.js';
 import { arabicText } from './ecran-arabe.js';
 import { inArabic, nounVerb, pickContent, verbLabel, RHYMES_AR } from './contenu-arabe.js'; // Lot AE
@@ -235,7 +235,7 @@ const g1Pools = new Map();
 function g1Pool(step) {
   const key = `${step}|${getActiveLang()}`; // A14-40 : les verbes sont écrits dans la langue de l'enfant
   if (g1Pools.has(key)) return g1Pools.get(key);
-  const catalog = CATALOG.filter((c) => c.emoji);
+  const catalog = CATALOG.filter((c) => c.emoji && !attendSonMot(c));
   let pool;
   if (step <= 2) pool = TACT_ITEMS;
   else if (step === 3) pool = [...TACT_ITEMS, ...catalog.filter((c) => !TACT_ITEMS.some((t) => t.fr === c.fr))];

@@ -318,7 +318,7 @@ await reponse(27, 'la routine du week-end suit le profil ; une étape du parent 
 });
 
 // ---------- Réponse 38 ----------
-// La liste complète, relue mot par mot. Un mot ajouté au catalogue doit être relu puis ajouté ici.
+// La liste complète, relue mot par mot. Réponse 8 : « joues » est devenu « visage ». Un mot ajouté au catalogue doit être relu puis ajouté ici.
 const SYLLABES = `
 pom-me ba-na-ne o-ran-ge frai-se rai-sin poi-re pas-tè-que me-lon pê-che a-bri-cot ce-ri-se ci-tron a-na-nas ki-wi man-gue dat-te fi-gue gre-na-de
 clé-men-ti-ne fram-boi-se ca-rot-te to-ma-te pom-me-de-ter-re bro-co-li con-com-bre sa-la-de oi-gnon cour-get-te au-ber-gi-ne poi-vron pe-tits-pois
@@ -328,7 +328,7 @@ ca-nard â-ne din-de oie co-chon tor-tue oi-seau pois-son-rou-ge hams-ter per-ro
 cro-co-di-le hip-po-po-ta-me rhi-no-cé-ros kan-gou-rou pan-da cha-meau dau-phin ba-lei-ne re-quin pieu-vre cra-be é-toi-le-de-mer gre-nouil-le
 pa-pil-lon a-beil-le coc-ci-nel-le four-mi es-car-got a-rai-gnée ar-bre fleur feuil-le her-be so-leil lu-ne é-toi-le nu-a-ge pluie tee-shirt
 pan-ta-lon ro-be ju-pe pull man-teau ves-te py-ja-ma chaus-set-tes chaus-su-res bot-tes san-da-les chaus-sons cas-quet-te bon-net é-char-pe gants
-lu-net-tes sac-à-dos pa-ra-pluie tê-te che-veux yeux nez bou-che dents lan-gue o-reil-les joues cou é-pau-les bras cou-de main doigts ven-tre ge-nou
+lu-net-tes sac-à-dos pa-ra-pluie tê-te che-veux yeux nez bou-che dents lan-gue o-reil-les vi-sa-ge cou é-pau-les bras cou-de main doigts ven-tre ge-nou
 pied lit o-reil-ler cou-ver-tu-re ar-moi-re lam-pe ta-ble chai-se fau-teuil ca-na-pé ta-pis té-lé-vi-sion té-lé-pho-ne por-te fe-nê-tre clé es-ca-lier
 hor-lo-ge mi-roir ri-deau cous-sin ré-fri-gé-ra-teur four as-siet-te bol ver-re tas-se gour-de bou-teil-le cuil-lè-re four-chet-te cou-teau
 cas-se-ro-le poê-le pla-teau ser-viet-te é-pon-ge pou-bel-le ba-lai sa-von sham-poing bros-se-à-dents den-ti-fri-ce ser-viet-te-de-bain

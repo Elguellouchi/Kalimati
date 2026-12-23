@@ -1,12 +1,14 @@
 // catalog.js — Méga-catalogue de mots illustrés (300+) pour le mode connecté.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : aucune.
-// API exportée : syllables, syllabesEntendues, syllabeDite, setHiddenConceptSlugs, isConceptHidden, conceptsForLevel, slug, CATEGORIES, CATALOG, FUNCTIONS, GROUPS,
+// Dépendances : section-i18n.js (langue de l'enfant).
+// API exportée : syllables, syllabesEntendues, syllabeDite, setHiddenConceptSlugs, isConceptHidden, attendSonMot, conceptsForLevel, slug, CATEGORIES, CATALOG, FUNCTIONS, GROUPS,
 //   memeCouleur, memeFonction, memeLieu.
 // État partagé : les mots masqués par l'adulte dans Parler (hiddenConceptSlugs).
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a11.mjs et les e2e généraux.
 // Méga-catalogue de mots illustrés (300+) pour le mode connecté.
+import { getActiveLang } from './section-i18n.js';
+
 // Chaque mot : catégorie, lieu, fonction (« sert à… »), couleur, sous-groupe, première lettre, syllabes.
 // L'emoji sert d'image de secours ; en ligne, les pictogrammes ARASAAC et les photos Wikipédia le remplacent.
 
@@ -60,7 +62,7 @@ const CATS = [
   ] },
   { id: 'corps', label: 'une partie du corps', plural: 'Corps', place: '', fn: '', items: [
     ['tête', '🙆', ''], ['cheveux', '💇', ''], ['yeux', '👀', ''], ['nez', '👃', ''], ['bouche', '👄', ''], ['dents', '🦷', 'blanc'],
-    ['langue', '👅', 'rouge'], ['oreilles', '👂', ''], ['joues', '😊', ''], ['cou', '🧣', ''], ['épaules', '🤷', ''], ['bras', '💪', ''],
+    ['langue', '👅', 'rouge'], ['oreilles', '👂', ''], ['visage', '😊', ''], ['cou', '🧣', ''], ['épaules', '🤷', ''], ['bras', '💪', ''],
     ['coude', '💪', ''], ['main', '✋', ''], ['doigts', '🖐️', ''], ['ventre', '🫃', ''], ['genou', '🦵', ''], ['pied', '🦶', ''],
   ] },
   { id: 'maison', label: 'un objet de la maison', plural: 'Maison', place: 'maison', fn: '', items: [
@@ -154,7 +156,7 @@ export const memeLieu = (lieu, mot) => !mot.place || mot.place === lieu || (LIEU
 export const slug = (text) => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // 11.07 (réponse 38) : une seule règle pour toute la liste, les syllabes écrites comme à l'école.
-//   - le « e » de la fin compte avec sa consonne : man-gue, pom-me, ta-ble ; après une voyelle il ne compte pas : fu-sée, joues ;
+//   - le « e » de la fin compte avec sa consonne : man-gue, pom-me, ta-ble ; après une voyelle il ne compte pas : fu-sée, roues ;
 //   - deux consonnes se séparent (pas-tè-que, bal-lon), sauf celles qui se disent ensemble : ch, gn, br, bl… (é-char-pe, ta-ble) ;
 //   - deux voyelles qui se disent l'une après l'autre se séparent : nu-a-ge, ma-ïs, tri-an-gle ; pas « ou, oi, ion, ier, ui » (ca-mion) ;
 //   - un « y » entre deux voyelles commence une syllabe : cra-yon ;
@@ -214,8 +216,12 @@ export function isConceptHidden(concept) {
   if (!concept) return false;
   if (concept.hidden === true) return true;
   const s = slug(concept.fr || concept.label || concept.id || '');
-  return Boolean(s && hiddenConceptSlugs.has(s));
+  return Boolean(s && hiddenConceptSlugs.has(s)) || attendSonMot(concept);
 }
+// 11.07 (réponse 8) : le mot « joues » (😊), qui disait « لعب » (jeu), est devenu « visage ». En darija, « وجه » n'est pas encore enregistré :
+// aucun jeu ne propose ce mot, l'enfant n'entend jamais la voix du téléphone. Le jour où son son est livré, l'enlever de cette liste.
+const ATTENDENT_LEUR_SON = new Set(['visage']);
+export const attendSonMot = (concept) => getActiveLang() === 'dr' && ATTENDENT_LEUR_SON.has(slug(concept?.fr || concept?.id || ''));
 // === [FIN MODIF v10.9-lot-A] ===
 
 // Les mots les plus quotidiens d'abord : les petits niveaux tirent dans le début de chaque catégorie.

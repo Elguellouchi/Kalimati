@@ -166,8 +166,8 @@
     {
       "id": "jeu-courgette",
       "fr": "courgette",
-      "texte": "قرعة",
-      "latin": "Guer3a"
+      "texte": "ڭرعة",
+      "latin": "guer3a"
     },
     {
       "id": "jeu-aubergine",
@@ -274,8 +274,8 @@
     {
       "id": "jeu-poulet",
       "fr": "poulet",
-      "texte": "دجاجة",
-      "latin": "djaja"
+      "texte": "دجاج",
+      "latin": "djaj"
     },
     {
       "id": "jeu-poisson",
@@ -329,7 +329,7 @@
       "id": "jeu-chocolat",
       "fr": "chocolat",
       "texte": "شوكولا",
-      "latin": "Chokolat"
+      "latin": "chokola"
     },
     {
       "id": "jeu-miel",
@@ -665,7 +665,7 @@
       "id": "jeu-feuille",
       "fr": "feuille",
       "texte": "ورقة",
-      "latin": "Feuille"
+      "latin": "wer9a"
     },
     {
       "id": "jeu-herbe",
@@ -767,7 +767,7 @@
       "id": "jeu-bottes",
       "fr": "bottes",
       "texte": "بوط",
-      "latin": "Bottes"
+      "latin": "boutt"
     },
     {
       "id": "jeu-sandales",
@@ -779,7 +779,7 @@
       "id": "jeu-chaussons",
       "fr": "chaussons",
       "texte": "بابوش",
-      "latin": "Babbouches"
+      "latin": "babouch"
     },
     {
       "id": "jeu-casquette",
@@ -791,7 +791,7 @@
       "id": "jeu-bonnet",
       "fr": "bonnet",
       "texte": "بونيه",
-      "latin": "Bonnet"
+      "latin": "bonni"
     },
     {
       "id": "jeu-echarpe",
@@ -872,10 +872,10 @@
       "latin": "Wden"
     },
     {
-      "id": "jeu-joues",
-      "fr": "joues",
-      "texte": "لعب",
-      "latin": "L3ab"
+      "id": "jeu-visage",
+      "fr": "visage",
+      "texte": "وجه",
+      "latin": "wjeh"
     },
     {
       "id": "jeu-cou",
@@ -977,7 +977,7 @@
       "id": "jeu-fauteuil",
       "fr": "fauteuil",
       "texte": "فوتوي",
-      "latin": "Fauteuil"
+      "latin": "fotoy"
     },
     {
       "id": "jeu-canape",
@@ -1127,7 +1127,7 @@
       "id": "jeu-poele",
       "fr": "poêle",
       "texte": "مقلة",
-      "latin": "Poêle"
+      "latin": "me9la"
     },
     {
       "id": "jeu-plateau",
@@ -1145,7 +1145,7 @@
       "id": "jeu-eponge",
       "fr": "éponge",
       "texte": "سفنجة",
-      "latin": "Eponge"
+      "latin": "sfenja"
     },
     {
       "id": "jeu-poubelle",
@@ -1181,7 +1181,7 @@
       "id": "jeu-dentifrice",
       "fr": "dentifrice",
       "texte": "معجون الأسنان",
-      "latin": "Dentifrice"
+      "latin": "ma3joun l-asnan"
     },
     {
       "id": "jeu-serviette-de-bain",
@@ -1211,7 +1211,7 @@
       "id": "jeu-mouchoir",
       "fr": "mouchoir",
       "texte": "مناديل",
-      "latin": "Mouchoir"
+      "latin": "mnadil"
     },
     {
       "id": "jeu-papier-toilette",
@@ -1223,7 +1223,7 @@
       "id": "jeu-baignoire",
       "fr": "baignoire",
       "texte": "بانيوار",
-      "latin": "Baignoire"
+      "latin": "baignoire"
     },
     {
       "id": "jeu-douche",
@@ -1325,7 +1325,7 @@
       "id": "jeu-feuille-de-papier",
       "fr": "feuille de papier",
       "texte": "ورقة",
-      "latin": "wr9a"
+      "latin": "wer9a"
     },
     {
       "id": "jeu-cartable",
@@ -1349,7 +1349,7 @@
       "id": "jeu-craie",
       "fr": "craie",
       "texte": "طباشير",
-      "latin": "Craie"
+      "latin": "tabachir"
     },
     {
       "id": "jeu-bureau",
@@ -1799,7 +1799,7 @@
       "id": "jeu-boulangerie",
       "fr": "boulangerie",
       "texte": "المخبزة",
-      "latin": "Boulangerie"
+      "latin": "l-mekhbaza"
     },
     {
       "id": "jeu-pharmacie",

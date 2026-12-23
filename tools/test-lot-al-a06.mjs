@@ -179,7 +179,7 @@ await wait(60);
 const parId = (id) => ecran.all((n) => n.id === id || n.attrs.id === id)[0];
 const etats = () => ecran.all((n) => n.attrs.role === 'status').map((n) => n.textContent).join(' | ');
 assert.equal(parId('lexique-remove').hidden, true, 'rien à retirer au départ');
-assert.match(ecran.textContent, /Révision [0-9a-f]{8} · 1030 mots/, 'l’écran se remplit');
+assert.match(ecran.textContent, /Révision [0-9a-f]{8} · 1028 mots/, 'l’écran se remplit (réponse 17 : « infusion » et « pintade » enlevés)');
 reponse = false;
 await parId('lexique-apply').click();
 assert.equal((await db.getAllCards()).length, famille.length, 'A06-18 : « Annuler » n’ajoute rien');

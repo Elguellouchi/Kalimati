@@ -220,7 +220,7 @@ export const ADJECTIVES = {
   triste: {
     fr: { m: 'triste', f: 'triste' },
     auxType: 'etre',
-    dr: { m: '7zin', f: '7zina' },
+    dr: { m: 'hazine', f: 'hazina' },
     ar: { m: 'حزين', f: 'حزينة' },
   },
   'en-colere': {
