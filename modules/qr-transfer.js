@@ -1,39 +1,49 @@
 // Fichier : modules/qr-transfer.js
 // Rôle : transfert d'une grille entre deux téléphones par QR Code, sans serveur. Le contenu est la
-//        structure de la grille au format ouvert du Lot 13 (libellés, ordre, taille, identifiants de
-//        pictogrammes de la base), compressé puis découpé en parties numérotées.
+//        structure de la grille (libellés, ordre, taille, identifiants de pictogrammes de la base, et pour chaque mot sa
+//        darija, son arabe, son dessin et son rôle), compressée puis découpée en parties numérotées.
 // Version : v10.65 (Lot 15) — fonctions pures, testables dans Node.
-// Dépendances : obf.js (mêmes règles de place et de texte propre que le format ouvert).
+// Dépendances : carte-partagee.js (mêmes règles que le lien et le fichier OBF), archive-zip.js (décompression limitée).
 // API exportée : QR_PREFIX, QR_FORMAT, limites, transferableStructure, buildQrParts, extractQrParts,
-//        mergeQrParts, assembleParts, decodeQrText, cardsFromQr, cleanQrText, safeVisualId.
+//        mergeQrParts, assembleParts, decodeQrText, cardsFromQr, safeVisualId.
 // État partagé : aucun.
 // Journal erreurs : aucun (l'appelant journalise).
-// Tests : tools/test-qr-privacy.mjs, tools/test-qr-roundtrip.mjs, tools/e2e/qr.spec.mjs.
+// Tests : tools/test-qr-privacy.mjs, tools/test-qr-roundtrip.mjs, tools/test-lot-al-a18.mjs, tools/e2e/qr.spec.mjs.
+//
+// Format, lisible dans les deux sens avec les téléphones pas encore à jour (Lot AL) :
+//   { v: 1, c: colonnes, b: [[ligne, colonne, mot, pictogramme]], x: [fiche ou 0, dans le même ordre] }  « x » est ignoré par les anciens ;
+//   une partie : KLI15:<rang>/<total>:<morceau>.<numéro de grille>   « .numéro » est ignoré par les anciens, et peut manquer.
 //
 // Règles de vie privée tenues ici :
-// - transferableStructure ne lit que card.fr, card.gridRow/gridCol, card.positions et card.visualKey/vkey :
-//   jamais card.photo, card.video, card.audios ni les journaux et séances, même si la carte les porte ;
+// - une carte ne donne que ce que rend ficheDuMot (carte-partagee.js) : jamais une photo, une vidéo, une voix, un journal,
+//   une séance ni le prénom de l'enfant, même si la carte les porte ;
 // - l'identifiant d'image est un simple nom de pictogramme de la base, jamais une URL ni des octets ;
 // - la lecture ne fait que de la décompression locale et du JSON vérifié type par type : rien n'est exécuté,
 //   rien n'est envoyé.
 
+import { crc32, inflateLimited } from './archive-zip.js';
 import {
-  OBF_MAX_BUTTONS, OBF_MAX_COLUMNS, OBF_MAX_ROWS, cardPlace, cleanTextValue,
-} from './obf.js';
+  GRILLE, cardPlace, carteRecue, cleanTextValue, ficheDuMot, lireFiche, placesRecues, safeVisualId,
+} from './carte-partagee.js';
+
+export { safeVisualId };
 
 export const QR_PREFIX = 'KLI15';
 export const QR_FORMAT = 1;
 export const QR_MAX_BYTES = 100 * 1024; // 100 Ko de contenu reçu au maximum
-export const QR_MAX_BUTTONS = OBF_MAX_BUTTONS; // 500 boutons
+export const QR_MAX_BUTTONS = GRILLE.boutons; // 500 boutons
 export const QR_MAX_PARTS = 99;
-export const QR_PART_CHARS = 1000; // taille d'une partie, en caractères du texte encodé
-export const QR_LABEL_MAX = 40;
+// Taille d'une partie, en caractères du texte encodé. Lot AL (A18-11) : 400 au lieu de 1000, soit un QR de 81 cases au lieu de
+// 129 : assez gros à l'écran pour la caméra d'un autre téléphone. Une très grande grille garde 99 parties, plus longues.
+export const QR_PART_CHARS = 400;
+const QR_PART_MAX = 1000;
+export const QR_LABEL_MAX = GRILLE.mot;
 export const QR_NAME = 'Grille reçue (QR)';
 
 const utf8Encoder = new TextEncoder();
 const utf8Decoder = new TextDecoder();
-const CONTROL_CHARS = /[\u0000-\u001F\u007F]/g;
-const PART_PATTERN = new RegExp(`${QR_PREFIX}:(\\d{1,2})/(\\d{1,2}):([A-Za-z0-9_-]*)`, 'g');
+// Le morceau s'arrête au morceau suivant, même collé sans espace ni retour à la ligne (A18-28).
+const PART_PATTERN = new RegExp(`${QR_PREFIX}:(\\d{1,2})/(\\d{1,2}):([A-Za-z0-9_-]*?)(?:\\.([0-9a-z]{4}))?(?=${QR_PREFIX}:|[^A-Za-z0-9_-]|$)`, 'g');
 
 function qrError(message) {
   const error = new Error(message);
@@ -41,38 +51,27 @@ function qrError(message) {
   return error;
 }
 
-export function cleanQrText(value, max = QR_LABEL_MAX) {
-  return String(value ?? '').replace(CONTROL_CHARS, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-}
-
-// Identifiant de pictogramme de la base : nom simple, jamais une adresse ni un chemin.
-export function safeVisualId(value) {
-  const id = String(value ?? '').trim();
-  if (!/^[A-Za-z0-9][A-Za-z0-9:._-]{0,79}$/.test(id)) return '';
-  if (id.includes('..') || id.includes('//')) return '';
-  return id;
-}
-
-function visualIdOf(card) {
-  return safeVisualId(card && (card.visualKey || card.vkey));
-}
+// Numéro court d'une grille, tiré de son contenu : deux grilles ne se mélangent plus pendant la lecture (A18-28).
+const numeroDe = (payload) => crc32(utf8Encoder.encode(payload)).toString(36).padStart(4, '0').slice(-4);
 
 // ---------- 1. Cartes du téléphone → structure transférable ----------
-export function transferableStructure({ cols, cards } = {}) {
-  const columns = Number.isInteger(cols) && cols >= 1 && cols <= OBF_MAX_COLUMNS ? cols : 4;
+export function transferableStructure({ cols, cards, prenoms = [], catalogue } = {}) {
+  const columns = Number.isInteger(cols) && cols >= 1 && cols <= GRILLE.colonnes ? cols : 4;
   const entries = [];
   for (const card of Array.isArray(cards) ? cards : []) {
-    const label = cleanTextValue(card && card.fr, QR_LABEL_MAX);
+    const fiche = ficheDuMot(card, { prenoms, catalogue });
     const place = cardPlace(card, columns);
-    if (!label || !place) continue;
-    const item = [place.row, place.col, label];
-    const id = visualIdOf(card);
+    if (!fiche || !place) continue;
+    const item = [place.row, place.col, fiche.mot];
+    const id = safeVisualId(card.visualKey || card.vkey);
     if (id) item.push(id);
-    entries.push(item);
+    entries.push({ item, plus: Object.keys(fiche.plus).length ? fiche.plus : 0 });
   }
-  entries.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  entries.sort((a, b) => a.item[0] - b.item[0] || a.item[1] - b.item[1]);
   if (entries.length > QR_MAX_BUTTONS) throw qrError('Cette grille contient trop de boutons (maximum 500).');
-  return { v: QR_FORMAT, c: columns, b: entries };
+  const structure = { v: QR_FORMAT, c: columns, b: entries.map((entry) => entry.item) };
+  if (entries.some((entry) => entry.plus)) structure.x = entries.map((entry) => entry.plus);
+  return structure;
 }
 
 // ---------- 2. Encodage sans dépendance (base64url) ----------
@@ -107,7 +106,7 @@ async function compressBytes(bytes) {
     const packed = new Uint8Array(await new Response(stream).arrayBuffer());
     return packed.length < bytes.length ? { flag: 'z', data: packed } : { flag: 'r', data: bytes };
   } catch {
-    return { flag: 'r', data: bytes };
+    return { flag: 'r', data: bytes, echec: true }; // rendu à l'écran d'envoi, qui l'écrit au journal
   }
 }
 
@@ -117,28 +116,32 @@ async function decompressBytes(flag, bytes) {
   if (typeof DecompressionStream === 'undefined') {
     throw qrError('Ce téléphone ne sait pas ouvrir cette grille compressée.');
   }
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const out = await inflateLimited(bytes, QR_MAX_BYTES); // Lot AL (A18-09) : s'arrête à 100 Ko, au lieu de tout ouvrir d'abord
+  if (!out) throw qrError('Cette grille est trop volumineuse (maximum 100 Ko).');
+  return out;
 }
 
 // ---------- 4. Parts numérotées ----------
-export async function buildQrParts({ cols, cards, chunkChars = QR_PART_CHARS } = {}) {
-  const structure = transferableStructure({ cols, cards });
+export async function buildQrParts({ cols, cards, chunkChars = QR_PART_CHARS, prenoms = [], catalogue } = {}) {
+  const structure = transferableStructure({ cols, cards, prenoms, catalogue });
   if (!structure.b.length) throw qrError('Cette grille ne contient aucune carte à envoyer.');
   const json = utf8Encoder.encode(JSON.stringify(structure));
   if (json.length > QR_MAX_BYTES) throw qrError('Cette grille est trop grande pour un transfert par QR.');
   const packed = await compressBytes(json);
   const payload = packed.flag + bytesToBase64Url(packed.data);
-  const size = Number.isInteger(chunkChars) && chunkChars >= 100 ? chunkChars : QR_PART_CHARS;
+  const voulu = Number.isInteger(chunkChars) && chunkChars >= 100 ? chunkChars : QR_PART_CHARS;
+  const size = Math.max(voulu, Math.ceil(payload.length / QR_MAX_PARTS));
+  if (size > QR_PART_MAX) throw qrError('Cette grille demande trop de QR Codes (maximum 99).');
   const chunks = [];
   for (let i = 0; i < payload.length; i += size) chunks.push(payload.slice(i, i + size));
-  if (chunks.length > QR_MAX_PARTS) throw qrError('Cette grille demande trop de QR Codes (maximum 99).');
   const total = chunks.length;
+  const numero = numeroDe(payload);
   return {
     total,
     structure,
     payload,
-    parts: chunks.map((chunk, index) => `${QR_PREFIX}:${index + 1}/${total}:${chunk}`),
+    sansCompression: packed.echec === true,
+    parts: chunks.map((chunk, index) => `${QR_PREFIX}:${index + 1}/${total}:${chunk}.${numero}`),
   };
 }
 
@@ -151,18 +154,21 @@ export function extractQrParts(text) {
     const index = Number(match[1]);
     const total = Number(match[2]);
     if (index >= 1 && total >= 1 && total <= QR_MAX_PARTS && index <= total) {
-      parts.push({ index, total, chunk: match[3] });
+      parts.push({ index, total, chunk: match[3], numero: match[4] || '' });
     }
     match = PART_PATTERN.exec(source);
   }
   return parts;
 }
 
-// Ajoute les parties qui viennent d'être lues à celles déjà vues par la caméra.
-// Une partie d'une autre grille (total différent) est ignorée ; un doublon identique ne compte qu'une fois.
+// Ajoute les parties qui viennent d'être lues à celles déjà vues par la caméra ; un doublon identique ne compte qu'une fois.
+// Lot AL (A18-28) : une partie d'une AUTRE grille (numéro, total ou contenu différent) repart de zéro avec cette grille-là. Avant,
+// elle était mélangée ou ignorée pour toujours, et la bonne grille restait bloquée. `autre` le dit à l'écran.
 export function mergeQrParts(existing, incoming) {
   const kept = new Map();
   let total = 0;
+  let numero = '';
+  let autre = false;
   const list = [
     ...(Array.isArray(existing) ? existing : []),
     ...(Array.isArray(incoming) ? incoming : []),
@@ -170,14 +176,19 @@ export function mergeQrParts(existing, incoming) {
   for (const part of list) {
     if (!part || !Number.isInteger(part.index) || !Number.isInteger(part.total)) continue;
     if (part.index < 1 || part.index > part.total || part.total > QR_MAX_PARTS) continue;
-    if (total && part.total !== total) continue;
-    total = part.total;
+    const chunk = String(part.chunk ?? '');
+    const sien = String(part.numero ?? '');
     const previous = kept.get(part.index);
-    if (previous && previous.chunk !== part.chunk) continue;
-    kept.set(part.index, { index: part.index, total, chunk: String(part.chunk ?? '') });
+    if (kept.size && (part.total !== total || sien !== numero || (previous && previous.chunk !== chunk))) {
+      kept.clear();
+      autre = true;
+    }
+    total = part.total;
+    numero = sien;
+    kept.set(part.index, { index: part.index, total, chunk, numero });
   }
   const parts = [...kept.values()].sort((a, b) => a.index - b.index);
-  return { parts, have: parts.length, total };
+  return { parts, have: parts.length, total, autre };
 }
 
 export function assembleParts(parts) {
@@ -188,8 +199,9 @@ export function assembleParts(parts) {
     throw qrError('Ce texte de grille est incomplet ou abîmé.');
   }
   const byIndex = new Map();
+  const numero = String(list[0].numero ?? '');
   for (const part of list) {
-    if (!part || part.total !== total) throw qrError('Les morceaux du QR ne viennent pas de la même grille.');
+    if (!part || part.total !== total || String(part.numero ?? '') !== numero) throw qrError('Les morceaux du QR ne viennent pas de la même grille.');
     if (byIndex.has(part.index) && byIndex.get(part.index) !== part.chunk) {
       throw qrError('Deux morceaux du QR se contredisent.');
     }
@@ -208,6 +220,7 @@ export function assembleParts(parts) {
     throw error;
   }
   if (!payload.length) throw qrError('Ce texte de grille est vide.');
+  if (numero && numeroDe(payload) !== numero) throw qrError('Ce texte de grille est incomplet ou abîmé.');
   if (payload.length > Math.ceil((QR_MAX_BYTES * 4) / 3) + 4) {
     throw qrError('Cette grille est trop volumineuse (maximum 100 Ko).');
   }
@@ -220,26 +233,28 @@ function validateStructure(data) {
     throw qrError('Ce texte n’est pas une grille Kalimati.');
   }
   if (data.v !== QR_FORMAT) throw qrError('Cette version de grille n’est pas prise en charge.');
-  if (!Number.isInteger(data.c) || data.c < 1 || data.c > OBF_MAX_COLUMNS) {
+  if (!Number.isInteger(data.c) || data.c < 1 || data.c > GRILLE.colonnes) {
     throw qrError('La taille de la grille est invalide.');
   }
   if (!Array.isArray(data.b) || !data.b.length) throw qrError('Cette grille ne contient aucune carte.');
   if (data.b.length > QR_MAX_BUTTONS) throw qrError('Cette grille contient trop de boutons (maximum 500).');
+  const fiches = Array.isArray(data.x) ? data.x : [];
   const buttons = [];
-  for (const item of data.b) {
+  data.b.forEach((item, index) => {
     let row;
     let col;
     let rawLabel;
     let rawId;
+    let rawFiche = fiches[index];
     if (Array.isArray(item)) {
       if (item.length < 3 || item.length > 4) throw qrError('Cette grille contient une carte invalide.');
       [row, col, rawLabel, rawId] = item;
     } else if (item && typeof item === 'object') {
-      ({ r: row, c: col, label: rawLabel, id: rawId } = item);
+      ({ r: row, c: col, label: rawLabel, id: rawId, fiche: rawFiche } = item);
     } else {
       throw qrError('Cette grille contient une carte invalide.');
     }
-    if (!Number.isInteger(row) || row < 1 || row > OBF_MAX_ROWS) {
+    if (!Number.isInteger(row) || row < 1 || row > GRILLE.lignes) {
       throw qrError('Cette grille contient une place invalide.');
     }
     if (!Number.isInteger(col) || col < 1 || col > data.c) {
@@ -251,8 +266,9 @@ function validateStructure(data) {
     if (rawId !== undefined && typeof rawId !== 'string') {
       throw qrError('Cette grille contient un pictogramme invalide.');
     }
-    buttons.push({ r: row, c: col, label, id: safeVisualId(rawId) });
-  }
+    const fiche = lireFiche(rawFiche);
+    buttons.push({ r: row, c: col, label, id: safeVisualId(rawId), ...(Object.keys(fiche).length ? { fiche } : {}) });
+  });
   return { v: QR_FORMAT, c: data.c, b: buttons };
 }
 
@@ -274,55 +290,16 @@ export async function decodeQrText(input) {
 }
 
 // ---------- 6. Structure → nouvelles cartes (jamais un écrasement) ----------
-function nextFree(cols, occupied) {
-  const limit = OBF_MAX_ROWS * cols;
-  for (let index = 0; index < limit; index += 1) {
-    const row = Math.floor(index / cols) + 1;
-    const col = (index % cols) + 1;
-    if (!occupied.has(`${row}:${col}`)) return { row, col };
-  }
-  return { row: OBF_MAX_ROWS, col: cols };
-}
-
-export function cardsFromQr(structure, { cat, cols = structure.c, now = Date.now() } = {}) {
+// cols : taille de la grille sur CE téléphone. locales : ses cartes, pour garder les mots de la famille.
+export function cardsFromQr(structure, { cat, cols = structure.c, now = Date.now(), catalogue, locales = [] } = {}) {
   const safe = validateStructure(structure);
-  const width = Number.isInteger(cols) && cols >= 1 && cols <= OBF_MAX_COLUMNS ? cols : safe.c;
+  const width = Number.isInteger(cols) && cols >= 1 && cols <= GRILLE.colonnes ? cols : safe.c;
   const stamp = Number(now) || Date.now();
   const category = /^obf-[a-z0-9]+$/.test(String(cat || '')) ? cat : `obf-${stamp.toString(36)}`;
-  const occupied = new Set();
-  const cards = [];
-  for (const button of safe.b) {
-    let row = button.r;
-    let col = button.c;
-    if (col > width || occupied.has(`${row}:${col}`)) {
-      const slot = nextFree(width, occupied);
-      row = slot.row;
-      col = slot.col;
-    }
-    occupied.add(`${row}:${col}`);
-    const id = `qr-${stamp.toString(36)}-${cards.length + 1}`;
-    cards.push({
-      id,
-      wordId: id,
-      cat: category,
-      fr: button.label,
-      sub: '',
-      dr: '',
-      ar: '',
-      emoji: '',
-      gram: 'noun',
-      visualKey: button.id || null,
-      sayFr: '',
-      sayAr: '',
-      photo: null,
-      video: null,
-      audios: {},
-      order: cards.length,
-      gridRow: row,
-      gridCol: col,
-      positions: { [String(width)]: { row, col } },
-      hidden: false,
-    });
-  }
+  const places = placesRecues(safe.b.map((button) => ({ row: button.r, col: button.c })), { cols: width, origine: safe.c });
+  const cards = safe.b.map((button, index) => carteRecue({
+    id: `qr-${stamp.toString(36)}-${index + 1}`, cat: category, order: index, mot: button.label,
+    fiche: button.fiche, image: button.id, place: places[index], catalogue, locales,
+  }));
   return { cards, cols: width };
 }

@@ -656,6 +656,46 @@
       "grammar": "adjectif",
       "disambiguation": "Quantité : un peu."
     },
+    "w-manger-sel": {
+      "label": "ملح",
+      "tts": "مِلْح",
+      "whenFr": "Sel"
+    },
+    "w-base-pourquoi": {
+      "label": "لماذا؟",
+      "tts": "لِمَاذَا؟",
+      "whenFr": "Pourquoi ?"
+    },
+    "w-base-comment": {
+      "label": "كيف؟",
+      "tts": "كَيْفَ؟",
+      "whenFr": "Comment ?"
+    },
+    "w-base-ou": {
+      "label": "أين؟",
+      "tts": "أَيْنَ؟",
+      "whenFr": "Où ?"
+    },
+    "w-base-lequel": {
+      "label": "أيّ واحد؟",
+      "tts": "أَيُّ وَاحِد؟",
+      "whenFr": "Lequel ?"
+    },
+    "w-base-a-toi": {
+      "label": "لك",
+      "tts": "لَكَ",
+      "whenFr": "À toi"
+    },
+    "w-base-ton": {
+      "label": "لك",
+      "tts": "لَكَ",
+      "whenFr": "Ton"
+    },
+    "w-decrire-mou": {
+      "label": "طري",
+      "tts": "طَرِيّ",
+      "whenFr": "Mou"
+    },
     "c-personnes-moi": {
       "label": "أنا",
       "tts": "أَنَا",

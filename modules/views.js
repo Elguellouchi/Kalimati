@@ -29,7 +29,7 @@ import { imprimerFeuille } from './impression.js';
 import { arrowTarget, bindScanTouch, printAacBoard } from './parler-grille.js';
 import { amazighVoiceFor, removeParentAmazighVoicesOfCard } from './voice-packs.js';
 import { twinOf } from './twin-language.js';
-import { buildPrintArea } from './print-grid.js';
+import { buildPrintArea, planPrintSheets } from './print-grid.js';
 import { grammarTabs, passesGrammar } from './grammar-tabs.js';
 import { createWordWeekScreen } from './word-week-screen.js';
 import { btn, h, svgNode } from './util.js';
@@ -425,12 +425,13 @@ export function createViews(app) { installerMissingVisual();
     const printGridControl = () => {
       const secondToggle = h('input', { type: 'checkbox', id: 'print-second-lang', checked: Boolean(state.twin) });
       const secondLabel = h('label', { class: 'pb-hint print-second-lang', hidden: !state.twin }, secondToggle, ' 2e langue en petit dessous');
+      // Lot AL (A08-26) : une famille de mots réunit des cartes de plusieurs dossiers, qui ont les mêmes places : elles
+      // se suivent sur la feuille, comme à l'écran. Les cartes que l'enfant ne voit pas ne sont pas imprimées.
+      const shown = boardCards.filter(childSees);
+      const cards = !familyView ? shown : shown.map((card, i) => ({ ...card, positions: { [state.cols]: { row: Math.floor(i / state.cols) + 1, col: (i % state.cols) + 1 } } }));
+      const sansPlace = planPrintSheets(cards, state.cols).leftover.length; // Lot AL (A18-33) : dit avant d'imprimer
       const button = btn('🖨️ Imprimer la grille', () => {
         const secondLang = secondToggle.checked && state.twin ? twinOf(state.twin, state.lang) : null;
-        // Lot AL (A08-26) : une famille de mots réunit des cartes de plusieurs dossiers, qui ont les mêmes places : elles
-        // se suivent sur la feuille, comme à l'écran. Les cartes que l'enfant ne voit pas ne sont pas imprimées.
-        const shown = boardCards.filter(childSees);
-        const cards = !familyView ? shown : shown.map((card, i) => ({ ...card, positions: { [state.cols]: { row: Math.floor(i / state.cols) + 1, col: (i % state.cols) + 1 } } }));
         const area = buildPrintArea({
           cards,
           cols: state.cols,
@@ -448,7 +449,8 @@ export function createViews(app) { installerMissingVisual();
         void imprimerFeuille(area, { titre: `Kalimati — ${boardTitle}` });
       }, 'ghost');
       button.id = 'print-grid-btn';
-      return h('div', { class: 'print-grid-box' }, button, secondLabel);
+      return h('div', { class: 'print-grid-box' }, button, secondLabel,
+        sansPlace ? h('p', { class: 'note' }, `Cartes sans place dans la grille, imprimées à la fin : ${formatNumber(sansPlace, state.lang)}.`) : null);
     };
     // Tous les réglages adultes sont repliés derrière un seul bouton, pour laisser la place aux mots.
     // Lot I (I2) : une ligne discrète, sans emoji, sous les images.
@@ -466,6 +468,7 @@ export function createViews(app) { installerMissingVisual();
       state.parent ? sceneEditorBox() : null,
       state.parent ? videoEditorBox() : null,
       state.parent ? printGridControl() : null,
+      state.parent ? app.importedGridBox?.() : null, // Lot AL (A18-16) : retirer une grille ajoutée
       state.parent ? btn('🖨️ Imprimer / PDF le tableau CAA', () => printAacBoard({ cards: state.cards.filter(childSees), cardVisual, label }), 'ghost') : null,
       state.parent ? keyringBox() : null,
       state.parent ? twinBox() : null,

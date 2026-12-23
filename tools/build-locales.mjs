@@ -105,6 +105,7 @@ async function migrate() {
       ? JSON.parse(read(path.join('locales', `${code}.json`))) : {};
     if (previous.uiLatin) locale.uiLatin = previous.uiLatin;
     if (previous.categoriesLatin) locale.categoriesLatin = previous.categoriesLatin;
+    if (previous.categoriesById) locale.categoriesById = previous.categoriesById;
     fs.writeFileSync(path.join(LOCALES_DIR, `${code}.json`), `${JSON.stringify(locale, null, 2)}\n`, 'utf8');
     console.log(`✍️  locales/${code}.json (${Object.keys(locale.lexicon).length} mot(s), ${Object.keys(locale.ui).length} menu(s))`);
   }
@@ -134,6 +135,8 @@ function buildBundle() {
     locales[locale.code] = {
       ui: locale.ui || {},
       categories: locale.categories || [],
+      // Lot AL (A18-24) : les douze dossiers du lexique, par identifiant. Une langue sans relecteur (amazigh) garde le nom français.
+      ...(locale.categoriesById ? { categoriesById: locale.categoriesById } : {}),
       lexicon: runtimeLexicon(locale.lexicon || {}),
       ...(locale.lexiconSource ? { lexiconSource: locale.lexiconSource } : {}),
       // v10.24 : la darija s'affiche en lettres arabes ; les lettres latines restent disponibles si le

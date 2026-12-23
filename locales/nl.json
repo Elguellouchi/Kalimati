@@ -46,6 +46,20 @@
     "Beschrijven",
     "Plaatsen"
   ],
+  "categoriesById": {
+    "animaux": "Dieren",
+    "corps": "Lichaam",
+    "vetements": "Kleding",
+    "maison": "Huis",
+    "ecole": "School",
+    "temps": "Tijd en datum",
+    "nature": "Natuur",
+    "transport": "Vervoer",
+    "metiers": "Beroepen",
+    "hygiene": "Hygiëne",
+    "nombres": "Getallen",
+    "outils": "Gereedschap"
+  },
   "lexicon": {
     "c-base-je-veux": {
       "label": "Ik wil",

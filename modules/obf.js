@@ -2,13 +2,13 @@
 // Rôle : format ouvert Open Board Format (OBF 0.1 / .obf et .obz) — export et import 100 % locaux d'une grille,
 //        sans jamais inclure les photos personnelles ni les voix enregistrées par la famille.
 // Version : v10.63 (Lot 13) — écriture et lecture zip en JavaScript pur, sans dépendance ni CDN.
-// Dépendances : aucune (fonctions pures, testables dans Node).
-// API exportée : OBF_FORMAT, limites et licences, slugKey, cleanTextValue, cardPlace, buildObfBoard,
-//        serializeObf, buildObzBytes, readZip, readObfFile, parseObfBoard, cardsFromBoard,
-//        isExportableImageSource, gridCategoriesForCards, savedGridEntries, obfText.
+// Dépendances : archive-zip.js, carte-partagee.js (fonctions pures, testables dans Node).
+// API exportée : OBF_FORMAT, limites et licences, slugKey, buildObfBoard, serializeObf, buildObzBytes, readObfFile,
+//        parseObfBoard, cardsFromBoard, imageDuBouton, imageSure, isExportableImageSource, gridCategoriesForCards,
+//        savedGridEntries, REGARDS, obfText ; et, pour les autres modules : cleanTextValue, cardPlace, zipStore, readZip.
 // État partagé : aucun.
 // Journal erreurs : aucun (l'appelant journalise).
-// Tests : tools/test-obf-privacy.mjs, tools/test-obf-roundtrip.mjs, tools/e2e/obf.spec.mjs.
+// Tests : tools/test-obf-privacy.mjs, tools/test-obf-roundtrip.mjs, tools/test-lot-al-a18.mjs, tools/e2e/obf.spec.mjs.
 //
 // Règles de vie privée tenues ici :
 // - le constructeur ne lit jamais card.photo, card.video ni card.audios : seules les images fournies
@@ -17,14 +17,21 @@
 //   soit des fichiers relatifs du zip ;
 // - l'import ne lit que du JSON et des entrées du zip : rien n'est exécuté, rien n'est envoyé.
 
+import { isZip, readZip, zipStore } from './archive-zip.js';
+import {
+  GRILLE, cardPlace, carteRecue, cleanTextValue, emojiSur, ficheDuMot, lireFiche, placerCartes, placesRecues,
+  safeVisualId, sansPrenom,
+} from './carte-partagee.js';
+
+export { cardPlace, cleanTextValue, readZip, zipStore };
+
 export const OBF_FORMAT = 'open-board-0.1';
 export const OBF_MAX_FILE_BYTES = 20 * 1024 * 1024;
-export const OBF_MAX_BUTTONS = 500;
-export const OBF_MAX_ROWS = 100;
-export const OBF_MAX_COLUMNS = 20;
+export const OBF_MAX_BUTTONS = GRILLE.boutons;
+export const OBF_MAX_ROWS = GRILLE.lignes;
+export const OBF_MAX_COLUMNS = GRILLE.colonnes;
 export const OBF_LABEL_MAX = 60;
-export const OBF_CARD_LABEL_MAX = 40;
-export const OBF_ID_MAX = 120;
+export const OBF_CARD_LABEL_MAX = GRILLE.mot;
 
 // Licences des images libres exportées (L13-04).
 export const ARASAAC_LICENSE = Object.freeze({
@@ -32,18 +39,21 @@ export const ARASAAC_LICENSE = Object.freeze({
   author: 'Sergio Palao',
   source: 'ARASAAC',
   url: 'https://arasaac.org',
+  notice: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
 });
 export const MULBERRY_LICENSE = Object.freeze({
   type: 'CC BY-SA 4.0',
   author: 'Steve Lee',
   source: 'Mulberry Symbols',
   url: 'https://mulberrysymbols.org',
+  notice: 'https://creativecommons.org/licenses/by-sa/4.0/',
 });
 export const OPENMOJI_LICENSE = Object.freeze({
   type: 'CC BY-SA 4.0',
   author: 'OpenMoji',
   source: 'OpenMoji',
   url: 'https://openmoji.org',
+  notice: 'https://creativecommons.org/licenses/by-sa/4.0/',
 });
 export const OBF_USAGE_NOTE = 'Usage non commercial. Les pictogrammes ARASAAC (CC BY-NC-SA, Sergio Palao) '
   + 'et les images Mulberry / OpenMoji (CC BY-SA) gardent la licence indiquée sur chaque image.';
@@ -56,13 +66,22 @@ const STRINGS = {
     importLabel: '📥 Importer une grille (format ouvert)',
     preparing: '⏳ Préparation de la grille…',
     exported: '✅ Grille exportée. Le fichier reste sur ce téléphone.',
+    shared: '✅ Grille exportée. Le fichier est parti là où vous l’avez choisi.',
+    pret: '✅ Le fichier est prêt. Touchez « Envoyer le fichier ».',
+    envoyer: '📤 Envoyer le fichier',
+    sansImage: 'Cartes sans image dans le fichier : %n% (vos photos ne partent jamais).',
+    langue: 'Langue de cette grille : %l%. Les mots seront ajoutés tels quels.',
+    pages: 'Ce fichier contient %n% pages.\n\nOK : ajouter %m% pages, un dossier par page.\nAnnuler : ajouter seulement la première page.',
+    pagesLaissees: 'Pages non ajoutées : %n%.',
+    boutonsLaisses: 'Boutons sans texte, non ajoutés : %n%.',
+    imagesPerdues: 'Images absentes du fichier : %n%.',
     exportEmpty: 'Cette grille n’a pas encore de carte à exporter.',
     exportError: 'La grille n’a pas pu être préparée. Réessayez.',
     imported: '✅ Grille importée et ajoutée. Rien n’a été effacé.',
     importError: 'Ce fichier n’a pas pu être lu. La grille n’a pas été ajoutée.',
     tooBig: 'Ce fichier est trop volumineux (maximum 20 Mo).',
     noCards: 'Cette grille ne contient aucune carte lisible.',
-    confirm: 'Ajouter la grille « %name% » (%count% cartes) ?\n\nRien n’est effacé : les cartes du téléphone restent en place.',
+    confirm: 'Ajouter la grille « %name% » (%cartes%) ?\n\nRien n’est effacé : les cartes du téléphone restent en place.',
   },
   dr: {
     exportJson: '🌍 صدّر الشبكة (.obf)',
@@ -70,6 +89,15 @@ const STRINGS = {
     importLabel: '📥 دخّل شبكة (صيغة مفتوحة)',
     preparing: '⏳ كنجهزو الشبكة…',
     exported: '✅ تصدّرت الشبكة. الملف كيبقى فالتليفون.',
+    shared: '✅ تصدّرت الشبكة. أُرسل الملف إلى حيث اخترتم.',
+    pret: '✅ الملف جاهز. اضغطوا على « إرسال الملف ».',
+    envoyer: '📤 إرسال الملف',
+    sansImage: 'بطاقات بلا صورة في الملف: %n% (صوركم لا تُرسل أبدًا).',
+    langue: 'لغة هذه الشبكة: %l%. ستُضاف الكلمات كما هي.',
+    pages: 'يحتوي هذا الملف على صفحات عددها %n%.\n\nموافق: إضافة صفحات عددها %m%، مجلد لكل صفحة.\nإلغاء: إضافة الصفحة الأولى فقط.',
+    pagesLaissees: 'صفحات لم تُضف: %n%.',
+    boutonsLaisses: 'أزرار بلا نص لم تُضف: %n%.',
+    imagesPerdues: 'صور غير موجودة في الملف: %n%.',
     exportEmpty: 'هاد الشبكة مازال ما فيها حتى كارطة.',
     exportError: 'ما قدرناش نجهزو الشبكة. عاود جرّب.',
     imported: '✅ دخّلت الشبكة وتزادت. حتى شي حاجة ما تمسحات.',
@@ -84,6 +112,15 @@ const STRINGS = {
     importLabel: '📥 استيراد شبكة (صيغة مفتوحة)',
     preparing: '⏳ جارٍ تجهيز الشبكة…',
     exported: '✅ تم تصدير الشبكة. الملف يبقى في هذا الهاتف.',
+    shared: '✅ تم تصدير الشبكة. أُرسل الملف إلى حيث اخترتم.',
+    pret: '✅ الملف جاهز. اضغطوا على « إرسال الملف ».',
+    envoyer: '📤 إرسال الملف',
+    sansImage: 'بطاقات بلا صورة في الملف: %n% (صوركم لا تُرسل أبدًا).',
+    langue: 'لغة هذه الشبكة: %l%. ستُضاف الكلمات كما هي.',
+    pages: 'يحتوي هذا الملف على صفحات عددها %n%.\n\nموافق: إضافة صفحات عددها %m%، مجلد لكل صفحة.\nإلغاء: إضافة الصفحة الأولى فقط.',
+    pagesLaissees: 'صفحات لم تُضف: %n%.',
+    boutonsLaisses: 'أزرار بلا نص لم تُضف: %n%.',
+    imagesPerdues: 'صور غير موجودة في الملف: %n%.',
     exportEmpty: 'لا توجد بعد أي بطاقة في هذه الشبكة.',
     exportError: 'تعذّر تجهيز الشبكة. أعد المحاولة.',
     imported: '✅ تم استيراد الشبكة وإضافتها. لم يُحذف شيء.',
@@ -101,13 +138,7 @@ export function obfText(code) {
 const utf8Encoder = new TextEncoder();
 const utf8Decoder = new TextDecoder();
 
-// ---------- 1. Texte et identifiants propres ----------
-const CONTROL_CHARS = /[\u0000-\u001F\u007F]/g;
-
-export function cleanTextValue(value, max = OBF_LABEL_MAX) {
-  return String(value ?? '').replace(CONTROL_CHARS, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-}
-
+// ---------- 1. Identifiants propres ----------
 // Même clé que modules/visuals.js (slugKey) : sert à retrouver le pictogramme de la base.
 export const slugKey = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036F]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -128,21 +159,7 @@ function assertWithinSize(bytes) {
   if (size > OBF_MAX_FILE_BYTES) throw obfError(obfText('fr').tooBig);
 }
 
-// ---------- 2. Place d'une carte dans la grille (même règle que print-grid.js) ----------
-function validPlace(place, cols) {
-  return Boolean(place) && Number.isInteger(place.row) && Number.isInteger(place.col)
-    && place.row >= 1 && place.row <= OBF_MAX_ROWS && place.col >= 1 && place.col <= cols;
-}
-
-export function cardPlace(card, cols) {
-  const sizeKey = String(cols);
-  const saved = card && card.positions && typeof card.positions === 'object' ? card.positions[sizeKey] : null;
-  if (validPlace(saved, cols)) return { row: saved.row, col: saved.col };
-  if (validPlace({ row: card?.gridRow, col: card?.gridCol }, cols)) return { row: card.gridRow, col: card.gridCol };
-  return null;
-}
-
-// ---------- 3. Export : carte(s) → grille OBF ----------
+// ---------- 2. Export : carte(s) → grille OBF ----------
 function registerImage(media, images, imageIdByKey) {
   const key = media.key || `image-${images.length + 1}`;
   if (imageIdByKey.has(key)) return imageIdByKey.get(key);
@@ -160,28 +177,36 @@ function registerImage(media, images, imageIdByKey) {
   return id;
 }
 
-function entryForCard(card, cols) {
+function entryForCard(card, cols, options) {
   const place = cardPlace(card, cols);
   if (!place) return null;
-  const label = cleanTextValue(card.fr, OBF_LABEL_MAX);
-  if (!label) return null;
-  return { card, label, row: place.row, col: place.col };
+  const fiche = ficheDuMot(card, options); // Lot AL (A18-02) : le mot sans le prénom
+  return fiche ? { card, fiche, label: fiche.mot, row: place.row, col: place.col } : null;
 }
 
 async function buttonForEntry(entry, images, imageIdByKey, imageFor) {
-  const buttonId = cleanIdentifier(entry.card.id) || `button-${entry.row}-${entry.col}`;
+  const { card, fiche } = entry;
+  const buttonId = cleanIdentifier(card.id) || `button-${entry.row}-${entry.col}`;
   const button = { id: buttonId, label: entry.label, _row: entry.row, _col: entry.col };
-  const spoken = cleanTextValue(entry.card.sayFr, OBF_LABEL_MAX);
-  if (spoken && spoken !== entry.label) button.vocalization = spoken;
-  const media = imageFor ? await imageFor(entry.card) : null;
+  if (fiche.dit && fiche.dit !== entry.label) button.vocalization = fiche.dit;
+  // Lot AL (A18-05, A18-06) : champs propres à Kalimati, ignorés par les autres applications.
+  const image = safeVisualId(card.visualKey || card.vkey);
+  Object.assign(button, Object.fromEntries(Object.entries({
+    ext_kalimati_word: fiche.plus.m, ext_kalimati_emoji: fiche.plus.e, ext_kalimati_gram: fiche.plus.g,
+    ext_kalimati_dr: fiche.plus.d, ext_kalimati_ar: fiche.plus.a, ext_kalimati_visual: image,
+  }).filter(([, value]) => value)));
+  const media = imageFor ? await imageFor(card) : null;
   if (media && media.bytes && media.bytes.byteLength) button.image_id = registerImage(media, images, imageIdByKey);
-  button.grid = { rows: 1, columns: 1, order: [[buttonId]] };
   return button;
 }
 
-export async function buildObfBoard({ id, name, locale = 'fr', cols = 4, cards = [], imageFor = null } = {}) {
-  const entries = (Array.isArray(cards) ? cards : []).map((card) => entryForCard(card, cols)).filter(Boolean);
+// prenoms : prénoms à ne jamais écrire (carte-partagee.js, nomsPrives). catalogue : mots connus de l'application.
+export async function buildObfBoard({ id, name, locale = 'fr', cols = 4, cards = [], imageFor = null, prenoms = [], catalogue } = {}) {
+  const options = { prenoms, catalogue, max: OBF_LABEL_MAX };
+  const entries = (Array.isArray(cards) ? cards : []).map((card) => entryForCard(card, cols, options)).filter(Boolean);
   entries.sort((a, b) => a.row - b.row || a.col - b.col);
+  // Lot AL (A18-31) : deux cartes sur la même case, l'une disparaissait du plan. La deuxième prend une case libre.
+  placerCartes(entries, cols).forEach((place, i) => Object.assign(entries[i], place));
   const images = [];
   const imageIdByKey = new Map();
   const used = new Set();
@@ -190,16 +215,15 @@ export async function buildObfBoard({ id, name, locale = 'fr', cols = 4, cards =
     const button = await buttonForEntry(entry, images, imageIdByKey, imageFor);
     while (used.has(button.id)) button.id = `${button.id}-${buttons.length + 1}`;
     used.add(button.id);
-    button.grid.order = [[button.id]];
     buttons.push(button);
   }
   const rows = buttons.reduce((max, button) => Math.max(max, button._row), 1);
   const order = Array.from({ length: rows }, () => Array.from({ length: cols }, () => null));
-  for (const button of buttons) if (button._col <= cols) order[button._row - 1][button._col - 1] = button.id;
+  for (const button of buttons) order[button._row - 1][button._col - 1] = button.id;
   const board = {
     format: OBF_FORMAT,
     id: cleanIdentifier(id) || `kalimati-${Date.now().toString(36)}`,
-    name: cleanTextValue(name, 40) || 'Kalimati',
+    name: cleanTextValue(sansPrenom(name, prenoms), 40) || 'Kalimati',
     locale,
     buttons,
     grid: { rows, columns: cols, order },
@@ -207,26 +231,35 @@ export async function buildObfBoard({ id, name, locale = 'fr', cols = 4, cards =
   return { board, images };
 }
 
-function publicButton(button) {
-  const out = { id: button.id, label: button.label };
-  if (button.vocalization) out.vocalization = button.vocalization;
-  if (button.image_id) out.image_id = button.image_id;
-  out.grid = button.grid;
-  return out;
+const publicButton = (button) => Object.fromEntries(Object.entries(button).filter(([key]) => !key.startsWith('_')));
+
+// Lot AL (A18-07) : noms de champs du format OBF 0.1. Image embarquée : `data` ; image du zip : `path` ; `url` désigne une image
+// en ligne, donc jamais écrite ici.
+const licenceObf = (licence) => ({
+  type: licence.type, copyright_notice_url: licence.notice, source_url: licence.url, author_name: licence.author, author_url: licence.url,
+});
+function imageObf(image, embedImages) {
+  const taille = imageSure(image.bytes) || { width: 300, height: 300 }; // un dessin SVG n'a pas de taille propre
+  return {
+    id: image.id,
+    content_type: image.mime,
+    width: taille.width,
+    height: taille.height,
+    ...(embedImages ? { data: `data:${image.mime};base64,${bytesToBase64(image.bytes)}` } : { path: `images/${image.fileName}` }),
+    license: licenceObf(image.license),
+  };
 }
 
 // `embedImages` : .obf seul (images en data:) ou .obz (images en fichiers relatifs).
 export function serializeObf(board, images = [], { embedImages = true } = {}) {
-  const plainImages = images.map((image) => (embedImages
-    ? { id: image.id, data_url: `data:${image.mime};base64,${bytesToBase64(image.bytes)}`, license: image.license }
-    : { id: image.id, url: `images/${image.fileName}`, license: image.license }));
   const copy = {
     format: OBF_FORMAT,
     id: board.id,
     name: board.name,
     locale: board.locale,
     buttons: board.buttons.map(publicButton),
-    images: plainImages,
+    images: images.map((image) => imageObf(image, embedImages)),
+    sounds: [],
     grid: board.grid,
   };
   return JSON.stringify(copy, null, 2);
@@ -237,7 +270,11 @@ export function buildObzBytes(board, images = []) {
   const manifest = {
     format: OBF_FORMAT,
     root: boardPath,
-    paths: { boards: [boardPath], images: images.map((image) => `images/${image.fileName}`) },
+    paths: {
+      boards: { [board.id]: boardPath },
+      images: Object.fromEntries(images.map((image) => [image.id, `images/${image.fileName}`])),
+      sounds: {},
+    },
     source: 'Kalimati',
     license: OBF_USAGE_NOTE,
   };
@@ -249,46 +286,54 @@ export function buildObzBytes(board, images = []) {
   return zipStore(files);
 }
 
-// ---------- 4. Import : lecture et validation stricte ----------
+// ---------- 3. Import : lecture et validation stricte ----------
 function numberInRange(value, min, max) {
   const number = Number(value);
   return Number.isInteger(number) && number >= min && number <= max ? number : null;
 }
 
+const texteDe = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim().slice(0, 200) : '');
+
 function orderPositions(order) {
   const map = new Map();
   if (!Array.isArray(order)) return map;
-  order.forEach((row, rowIndex) => {
+  order.slice(0, OBF_MAX_ROWS).forEach((row, rowIndex) => {
     if (!Array.isArray(row)) return;
-    row.forEach((buttonId, colIndex) => {
-      const id = cleanIdentifier(buttonId);
+    row.slice(0, OBF_MAX_COLUMNS).forEach((buttonId, colIndex) => {
+      const id = texteDe(buttonId);
       if (id && !map.has(id)) map.set(id, { row: rowIndex + 1, col: colIndex + 1 });
     });
   });
   return map;
 }
 
+// Lot AL (A18-26) : l'identifiant reçu n'est pas jugé (« bouton 1 », « é3 » étaient jetés). Il ne sert qu'à retrouver la place.
+// Un bouton sans texte montré garde son texte dit ; sans aucun texte, il est compté dans `ignored`.
 function normalizedButtons(rawButtons, positions) {
   const buttons = [];
   const seen = new Set();
-  let cursor = 0;
-  for (const raw of rawButtons) {
-    if (buttons.length >= OBF_MAX_BUTTONS) break;
-    const id = cleanIdentifier(raw && raw.id);
-    const label = cleanTextValue(raw && raw.label, OBF_LABEL_MAX);
-    if (!id || !label || seen.has(id)) continue;
+  let ignored = 0;
+  rawButtons.forEach((raw, index) => {
+    const source = raw && typeof raw === 'object' ? raw : {};
+    const vocalization = cleanTextValue(texteDe(source.vocalization), OBF_LABEL_MAX);
+    const label = cleanTextValue(texteDe(source.label), OBF_LABEL_MAX) || vocalization;
+    if (!label) { ignored += 1; return; }
+    const id = texteDe(source.id);
+    const position = id && !seen.has(id) ? positions.get(id) || null : null;
     seen.add(id);
-    const position = positions.get(id) || null;
     buttons.push({
-      id,
+      id: `b${index + 1}`,
       label,
-      vocalization: cleanTextValue(raw.vocalization, OBF_LABEL_MAX) || '',
+      vocalization,
       position,
-      fallbackIndex: cursor,
+      imageId: texteDe(source.image_id),
+      image: safeVisualId(texteDe(source.ext_kalimati_visual)),
+      fiche: lireFiche({
+        m: source.ext_kalimati_word, e: source.ext_kalimati_emoji, g: source.ext_kalimati_gram, d: source.ext_kalimati_dr, a: source.ext_kalimati_ar,
+      }),
     });
-    cursor += 1;
-  }
-  return buttons;
+  });
+  return { buttons, ignored };
 }
 
 export function parseObfBoard(text) {
@@ -304,52 +349,114 @@ export function parseObfBoard(text) {
   const rawButtons = Array.isArray(data.buttons) ? data.buttons : [];
   if (rawButtons.length > OBF_MAX_BUTTONS) throw obfError('Cette grille contient trop de boutons (maximum 500).');
   const grid = data.grid && typeof data.grid === 'object' ? data.grid : {};
-  const columns = numberInRange(grid.columns, 1, 99);
-  if (columns && columns > OBF_MAX_COLUMNS) throw obfError('Cette grille est trop large pour Kalimati.');
-  const rows = numberInRange(grid.rows, 1, OBF_MAX_ROWS);
+  if (Number(grid.columns) > OBF_MAX_COLUMNS) throw obfError('Cette grille est trop large pour Kalimati.');
   if (Number(grid.rows) > OBF_MAX_ROWS) throw obfError('Cette grille est trop grande pour Kalimati.');
-  const buttons = normalizedButtons(rawButtons, orderPositions(grid.order));
+  const { buttons, ignored } = normalizedButtons(rawButtons, orderPositions(grid.order));
+  const id = cleanIdentifier(data.id) || 'imported-board';
+  // Les anciens fichiers de Kalimati annonçaient la langue de l'écran, alors que leurs mots sont en français (A18-25).
+  const locale = /^kalimati-/.test(id) ? 'fr' : texteDe(data.locale);
   return {
-    id: cleanIdentifier(data.id) || 'imported-board',
-    name: cleanTextValue(data.name, 40) || 'Grille importée',
-    locale: cleanTextValue(data.locale, 12) || 'fr',
-    rows: rows || 1,
-    columns: columns || 4,
+    id,
+    name: cleanTextValue(texteDe(data.name), 40) || 'Grille importée',
+    locale: /^[a-z]{2,3}(?:[-_][a-z0-9]{1,8}){0,2}$/i.test(locale) ? locale : 'fr',
+    rows: numberInRange(grid.rows, 1, OBF_MAX_ROWS) || 1,
+    columns: numberInRange(grid.columns, 1, OBF_MAX_COLUMNS) || 4,
     buttons,
+    ignored,
+    images: (Array.isArray(data.images) ? data.images : []).filter((image) => image && typeof image === 'object').slice(0, OBF_MAX_BUTTONS),
   };
 }
 
+// Rend { board, boards, images, manifest, illisibles }. board : la première page ; boards : toutes les pages lisibles, dans l'ordre.
 export async function readObfFile({ bytes, fileName = '' } = {}) {
   assertWithinSize(bytes);
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   const zip = isZip(data);
   if (zip) return readObz(data);
-  if (/\.obz$/i.test(fileName) && !zip) throw obfError('Ce fichier .obz ne contient aucune grille.');
-  return { board: parseObfBoard(utf8Decoder.decode(data)), images: [] };
+  if (/\.obz$/i.test(fileName)) throw obfError('Ce fichier .obz ne contient aucune grille.');
+  const board = parseObfBoard(utf8Decoder.decode(data));
+  return { board, boards: [board], images: [], illisibles: 0 };
 }
 
 async function readObz(bytes) {
   const files = await readZip(bytes);
   const manifest = manifestOf(files);
-  const boards = files.filter((file) => /\.obf$/i.test(file.name));
+  const pages = files.filter((file) => /\.obf$/i.test(file.name));
   const root = manifest && typeof manifest.root === 'string' ? manifest.root : '';
-  const boardFile = files.find((file) => file.name === root) || boards[0];
-  if (!boardFile) throw obfError('Ce fichier .obz ne contient aucune grille.');
-  return {
-    board: parseObfBoard(utf8Decoder.decode(boardFile.data)),
-    images: files.filter((file) => /^images\//i.test(file.name)),
-    manifest,
-  };
+  const first = pages.find((file) => file.name === root) || pages[0];
+  if (!first) throw obfError('Ce fichier .obz ne contient aucune grille.');
+  const board = parseObfBoard(utf8Decoder.decode(first.data));
+  // Lot AL (A18-26) : les autres pages du classeur. Une page abîmée est comptée, elle n'empêche pas les autres.
+  const boards = [board];
+  let illisibles = 0;
+  for (const page of pages.filter((file) => file !== first)) {
+    try { boards.push(parseObfBoard(utf8Decoder.decode(page.data))); } catch { illisibles += 1; }
+  }
+  return { board, boards, images: files.filter((file) => file !== first && !/\.obf$|^manifest\.json$/i.test(file.name)), manifest, illisibles };
 }
 
 function manifestOf(files) {
   const file = files.find((entry) => entry.name === 'manifest.json');
   if (!file) return null;
   try {
-    return JSON.parse(utf8Decoder.decode(file.data));
+    const manifest = JSON.parse(utf8Decoder.decode(file.data));
+    return manifest && typeof manifest === 'object' ? manifest : null;
   } catch {
     return null;
   }
+}
+
+// ---------- 4. Images reçues (Lot AL, A18-06) ----------
+export const OBF_MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+const OBF_MAX_IMAGE_SIDE = 5000;
+
+function tailleJpeg(data, view) {
+  for (let at = 2; at + 9 < data.length && data[at] === 0xFF;) {
+    const mark = data[at + 1];
+    if (mark >= 0xC0 && mark <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(mark)) return { width: view.getUint16(at + 7), height: view.getUint16(at + 5) };
+    at += 2 + view.getUint16(at + 2);
+  }
+  return null;
+}
+function tailleWebp(data, view) {
+  const sorte = String.fromCharCode(...data.subarray(12, 16));
+  if (sorte === 'VP8X') return { width: 1 + (view.getUint32(24, true) & 0xFFFFFF), height: 1 + (view.getUint32(26, true) >>> 8) };
+  if (sorte === 'VP8 ') return { width: view.getUint16(26, true) & 0x3FFF, height: view.getUint16(28, true) & 0x3FFF };
+  if (sorte === 'VP8L') { const bits = view.getUint32(21, true); return { width: 1 + (bits & 0x3FFF), height: 1 + ((bits >>> 14) & 0x3FFF) }; }
+  return null;
+}
+// Une vraie image PNG, JPEG, WebP ou GIF, d'après son contenu et non d'après son nom ; taille lue avant de l'ouvrir. Sinon null.
+// Un SVG est refusé : c'est du code, pas une photo.
+export function imageSure(bytes) {
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+  if (data.length < 32 || data.length > OBF_MAX_IMAGE_BYTES) return null;
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  let mime = '';
+  let taille = null;
+  if (view.getUint32(0) === 0x89504E47) { mime = 'image/png'; taille = { width: view.getUint32(16), height: view.getUint32(20) }; }
+  else if (view.getUint16(0) === 0xFFD8) { mime = 'image/jpeg'; taille = tailleJpeg(data, view); }
+  else if (view.getUint32(0) === 0x47494638) { mime = 'image/gif'; taille = { width: view.getUint16(6, true), height: view.getUint16(8, true) }; }
+  else if (view.getUint32(0) === 0x52494646 && view.getUint32(8) === 0x57454250) { mime = 'image/webp'; taille = tailleWebp(data, view); }
+  if (!taille || !taille.width || !taille.height || Math.max(taille.width, taille.height) > OBF_MAX_IMAGE_SIDE) return null;
+  return { mime, ...taille };
+}
+
+function dataUrlToBytes(value) {
+  const match = /^data:image\/[\w.+-]+;base64,([A-Za-z0-9+/=\s]+)$/.exec(value);
+  if (!match || match[1].length > OBF_MAX_IMAGE_BYTES * 1.4) return null;
+  try { return Uint8Array.from(atob(match[1]), (c) => c.charCodeAt(0)); } catch { return null; }
+}
+
+// Image d'un bouton : dans la page (data:) ou dans le zip. Jamais une adresse en ligne : rien n'est téléchargé.
+// Rend { bytes, mime } ou null.
+export function imageDuBouton(board, button, files = [], manifest = null) {
+  if (!button.imageId) return null;
+  const image = board.images.find((entry) => texteDe(entry.id) === button.imageId) || {};
+  const embarquee = [image.data, image.data_url].find((value) => typeof value === 'string' && value.startsWith('data:'));
+  const chemins = [image.path, image.url, manifest?.paths?.images?.[button.imageId]].filter((value) => typeof value === 'string');
+  const bytes = embarquee ? dataUrlToBytes(embarquee) : files.find((file) => chemins.includes(file.name))?.data;
+  const sure = bytes ? imageSure(bytes) : null;
+  return sure ? { bytes, mime: sure.mime } : null;
 }
 
 // Une image n'est exportée que si elle vient d'une banque libre choisie dans l'app (ARASAAC).
@@ -358,50 +465,45 @@ export function isExportableImageSource(source) {
   return source === 'arasaac';
 }
 
-// Une grille importée devient une nouvelle grille (nouvelle catégorie), sans toucher aux autres.
-function looksArabic(text) {
-  return /[\u0600-\u06FF]/.test(String(text || ''));
+// Langue écrite dans le fichier, si l'application la connaît : 'en', 'es'… Rend '' pour le français, 'ar' pour la darija et l'arabe.
+export function langueDuFichier(locale) {
+  const code = String(locale || '').toLowerCase().split(/[-_]/)[0];
+  return code === 'fr' ? '' : (['ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'].includes(code) ? code : 'autre');
 }
 
-export function cardsFromBoard(board, { cat, cols = 4, now = Date.now() } = {}) {
-  const category = cleanIdentifier(cat) || `obf-${Date.now().toString(36)}`;
+// Une grille importée devient une nouvelle grille (nouvelle catégorie), sans toucher aux autres.
+// Les cartes suivent l'ordre des boutons : cards[i].order est le rang du bouton dans board.buttons.
+export function cardsFromBoard(board, { cat, cols = 4, now = Date.now(), catalogue, locales = [] } = {}) {
   const stamp = Number(now) || Date.now();
-  const cards = [];
-  const occupied = new Set();
+  const category = cleanIdentifier(cat) || `obf-${stamp.toString(36)}`;
   const buttons = Array.isArray(board && board.buttons) ? board.buttons : [];
-  for (const button of buttons) {
-    const label = cleanTextValue(button.label, OBF_CARD_LABEL_MAX);
-    if (!label) continue;
-    const place = nextPlace(button.position, cols, occupied);
-    occupied.add(`${place.row}:${place.col}`);
-    const id = `obf-${stamp.toString(36)}-${cards.length + 1}`;
-    const card = {
-      id, wordId: id, cat: category, fr: label, sub: '', dr: '', ar: '', emoji: '',
-      gram: 'noun', visualKey: null, sayFr: '', sayAr: '', photo: null, video: null,
-      audios: {}, order: cards.length, gridRow: place.row, gridCol: place.col, positions: {}, hidden: false,
-    };
-    if (looksArabic(button.vocalization || label)) card.sayAr = cleanTextValue(button.vocalization, OBF_LABEL_MAX);
-    else card.sayFr = cleanTextValue(button.vocalization, OBF_LABEL_MAX);
-    if (place.col <= cols) card.positions[String(cols)] = { row: place.row, col: place.col };
-    cards.push(card);
-  }
+  const langue = langueDuFichier(board && board.locale);
+  const places = placesRecues(buttons.map((button) => button.position), { cols, origine: board?.columns });
+  const cards = buttons.map((button, index) => {
+    const mot = cleanTextValue(button.label, OBF_CARD_LABEL_MAX);
+    const card = carteRecue({
+      id: `obf-${stamp.toString(36)}-${index + 1}`, cat: category, order: index, mot, place: places[index],
+      fiche: button.fiche, image: button.image, catalogue, locales,
+      dit: button.vocalization && button.vocalization !== mot ? button.vocalization : (button.label !== mot ? button.label : ''),
+    });
+    // Lot AL (A18-25) : un mot anglais est dit par la voix anglaise quand l'application est en anglais (languages.js, motRecu).
+    return langue && langue !== 'ar' && langue !== 'autre' ? { ...card, i18n: { [langue]: mot } } : card;
+  });
   return { cards, name: cleanTextValue(board && board.name, OBF_CARD_LABEL_MAX) || 'Grille importée' };
 }
 
-function nextPlace(position, cols, occupied) {
-  if (position && position.row <= OBF_MAX_ROWS && position.col <= cols && !occupied.has(`${position.row}:${position.col}`)) {
-    return { row: position.row, col: position.col };
-  }
-  const limit = OBF_MAX_ROWS * cols;
-  for (let index = 0; index < limit; index += 1) {
-    const row = Math.floor(index / cols) + 1;
-    const col = (index % cols) + 1;
-    if (!occupied.has(`${row}:${col}`)) return { row, col };
-  }
-  return { row: OBF_MAX_ROWS, col: cols };
-}
+// ---------- 5. Dossiers des grilles ajoutées ----------
+// Dessin et couleur du dossier selon la façon dont la grille est arrivée (début de l'identifiant de ses cartes).
+export const REGARDS = Object.freeze({
+  obf: { emoji: '📥', color: '#6B8E7B', colorSoft: '#A9C3B3' },
+  qr: { emoji: '📲', color: '#6B8E7B', colorSoft: '#A9C3B3' },
+  share: { emoji: '🔗', color: '#6B8E7B', colorSoft: '#A9C3B3' },
+  onb: { emoji: '⭐', color: '#F4B400', colorSoft: '#C9B273' },
+});
+const couleur = (value) => (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '');
+export const ID_GRILLE = /^obf-[a-z0-9]+$/;
 
-// Réglages des grilles importées : [{ id: 'obf-…', name: '…' }].
+// Réglage « obfGrids » : [{ id: 'obf-…', name: '…', emoji, color, colorSoft }]. Les trois derniers manquent dans les anciens.
 export function savedGridEntries(value) {
   if (!Array.isArray(value)) return [];
   const seen = new Set();
@@ -409,37 +511,40 @@ export function savedGridEntries(value) {
   for (const entry of value) {
     const id = cleanIdentifier(entry && entry.id);
     const name = cleanTextValue(entry && entry.name, OBF_CARD_LABEL_MAX);
-    if (!/^obf-[a-z0-9]+$/.test(id) || !name || seen.has(id)) continue;
+    if (!ID_GRILLE.test(id) || !name || seen.has(id)) continue;
     seen.add(id);
-    out.push({ id, name });
+    const regard = { emoji: emojiSur(entry.emoji), color: couleur(entry.color), colorSoft: couleur(entry.colorSoft) };
+    out.push({ id, name, ...Object.fromEntries(Object.entries(regard).filter(([, v]) => v)) });
   }
   return out;
 }
 
+// Lot AL (A18-14) : le dossier garde son dessin et sa couleur à chaque ouverture. Pour une grille ajoutée avant cette version, ils
+// sont retrouvés d'après ses cartes.
 export function gridCategoriesForCards(cards, saved) {
-  const savedNames = new Map(savedGridEntries(saved).map((entry) => [entry.id, entry.name]));
-  const ids = new Set((Array.isArray(cards) ? cards : []).map((card) => card && card.cat).filter((id) => /^obf-[a-z0-9]+$/.test(String(id || ''))));
-  return [...ids].map((id) => {
-    const name = savedNames.get(id);
+  const entries = new Map(savedGridEntries(saved).map((entry) => [entry.id, entry]));
+  const regards = new Map();
+  for (const card of Array.isArray(cards) ? cards : []) {
+    if (!card || !ID_GRILLE.test(String(card.cat || ''))) continue;
+    const origine = REGARDS[/^(obf|qr|share|onb)-/.exec(String(card.id))?.[1]];
+    if (!regards.has(card.cat) || (origine && !regards.get(card.cat))) regards.set(card.cat, origine || null);
+  }
+  return [...regards].map(([id, regard]) => {
+    const { name, ...garde } = entries.get(id) || {};
     return {
+      ...REGARDS.obf, ...regard, ...garde,
       id,
+      family: name || 'Grille importée',
       fr: name || 'Grille importée',
       dr: name || 'Grille importée',
       ar: name || 'شبكة مستوردة',
-      emoji: '📥',
-      color: '#6B8E7B',
-      colorSoft: '#A9C3B3',
     };
   });
 }
 
-// ---------- 5. Encodage / décodage sans dépendance ----------
+// ---------- 6. Encodage / décodage sans dépendance ----------
 export function utf8ToBytes(text) {
   return utf8Encoder.encode(String(text ?? ''));
-}
-
-export function bytesToUtf8(bytes) {
-  return utf8Decoder.decode(bytes);
 }
 
 export function bytesToBase64(bytes) {
@@ -452,161 +557,4 @@ export function bytesToBase64(bytes) {
 function extensionForMime(mime) {
   const map = { 'image/svg+xml': 'svg', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
   return map[String(mime || '').toLowerCase()] || 'png';
-}
-
-function concatBytes(parts) {
-  const total = parts.reduce((sum, part) => sum + part.length, 0);
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const part of parts) { out.set(part, offset); offset += part.length; }
-  return out;
-}
-
-// ---------- 6. Zip « store » (aucune compression) : lisible partout, même hors ligne ----------
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n += 1) {
-    let value = n;
-    for (let k = 0; k < 8; k += 1) value = value & 1 ? 0xEDB88320 ^ (value >>> 1) : value >>> 1;
-    table[n] = value >>> 0;
-  }
-  return table;
-})();
-
-function crc32(data) {
-  let crc = 0xFFFFFFFF;
-  for (let i = 0; i < data.length; i += 1) crc = CRC_TABLE[(crc ^ data[i]) & 0xFF] ^ (crc >>> 8);
-  return (crc ^ 0xFFFFFFFF) >>> 0;
-}
-
-function dosStamp(date) {
-  const d = date || new Date();
-  const year = Math.max(1980, d.getFullYear());
-  return {
-    time: (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2),
-    date: ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
-  };
-}
-
-function localHeader({ name, crc, size, time, date }) {
-  const header = new Uint8Array(30 + name.length);
-  const view = new DataView(header.buffer);
-  view.setUint32(0, 0x04034B50, true);
-  view.setUint16(4, 20, true);
-  view.setUint16(6, 0x0800, true);
-  view.setUint16(8, 0, true);
-  view.setUint16(10, time, true);
-  view.setUint16(12, date, true);
-  view.setUint32(14, crc, true);
-  view.setUint32(18, size, true);
-  view.setUint32(22, size, true);
-  view.setUint16(26, name.length, true);
-  view.setUint16(28, 0, true);
-  header.set(name, 30);
-  return header;
-}
-
-function centralHeader({ name, crc, size, offset, time, date }) {
-  const header = new Uint8Array(46 + name.length);
-  const view = new DataView(header.buffer);
-  view.setUint32(0, 0x02014B50, true);
-  view.setUint16(4, 20, true);
-  view.setUint16(6, 20, true);
-  view.setUint16(8, 0x0800, true);
-  view.setUint16(10, 0, true);
-  view.setUint16(12, time, true);
-  view.setUint16(14, date, true);
-  view.setUint32(16, crc, true);
-  view.setUint32(20, size, true);
-  view.setUint32(24, size, true);
-  view.setUint16(28, name.length, true);
-  view.setUint32(42, offset, true);
-  header.set(name, 46);
-  return header;
-}
-
-export function zipStore(files) {
-  const locals = [];
-  const centrals = [];
-  const stamp = dosStamp(new Date());
-  let offset = 0;
-  for (const file of files) {
-    const name = utf8ToBytes(file.name);
-    const data = file.data instanceof Uint8Array ? file.data : new Uint8Array(file.data || []);
-    const crc = crc32(data);
-    const local = localHeader({ name, crc, size: data.length, time: stamp.time, date: stamp.date });
-    centrals.push(centralHeader({ name, crc, size: data.length, offset, time: stamp.time, date: stamp.date }));
-    locals.push(local, data);
-    offset += local.length + data.length;
-  }
-  const central = concatBytes(centrals);
-  const end = new Uint8Array(22);
-  const view = new DataView(end.buffer);
-  view.setUint32(0, 0x06054B50, true);
-  view.setUint16(8, centrals.length, true);
-  view.setUint16(10, centrals.length, true);
-  view.setUint32(12, central.length, true);
-  view.setUint32(16, offset, true);
-  return concatBytes([...locals, central, end]);
-}
-
-function isZip(bytes) {
-  return bytes.length > 3 && bytes[0] === 0x50 && bytes[1] === 0x4B && [3, 5, 7].includes(bytes[2]);
-}
-
-function viewOf(bytes) {
-  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-}
-
-function findEndOfCentralDirectory(view) {
-  const limit = Math.max(0, view.byteLength - 22 - 0xFFFF);
-  for (let i = view.byteLength - 22; i >= limit; i -= 1) {
-    if (view.getUint32(i, true) === 0x06054B50) return i;
-  }
-  return -1;
-}
-
-export async function readZip(bytes) {
-  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
-  assertWithinSize(data);
-  const view = viewOf(data);
-  const end = findEndOfCentralDirectory(view);
-  if (end < 0) throw obfError('Ce fichier .obz n’est pas une archive lisible.');
-  const count = view.getUint16(end + 10, true);
-  const offset = view.getUint32(end + 16, true);
-  const files = [];
-  let cursor = offset;
-  for (let index = 0; index < count; index += 1) {
-    if (cursor + 46 > data.length || view.getUint32(cursor, true) !== 0x02014B50) break;
-    const method = view.getUint16(cursor + 10, true);
-    const compressedSize = view.getUint32(cursor + 20, true);
-    const nameLength = view.getUint16(cursor + 28, true);
-    const extraLength = view.getUint16(cursor + 30, true);
-    const commentLength = view.getUint16(cursor + 32, true);
-    const localOffset = view.getUint32(cursor + 42, true);
-    const name = utf8Decoder.decode(data.subarray(cursor + 46, cursor + 46 + nameLength));
-    cursor += 46 + nameLength + extraLength + commentLength;
-    const entry = await readZipEntry(data, view, localOffset, method, compressedSize);
-    if (entry) files.push({ name, data: entry });
-  }
-  return files;
-}
-
-async function readZipEntry(data, view, localOffset, method, compressedSize) {
-  if (localOffset + 30 > data.length || view.getUint32(localOffset, true) !== 0x04034B50) return null;
-  const nameLength = view.getUint16(localOffset + 26, true);
-  const extraLength = view.getUint16(localOffset + 28, true);
-  const start = localOffset + 30 + nameLength + extraLength;
-  const raw = data.slice(start, start + compressedSize);
-  if (method === 0) return raw;
-  if (method === 8) return inflateRaw(raw);
-  throw obfError('Cette archive .obz utilise une compression non prise en charge.');
-}
-
-async function inflateRaw(data) {
-  if (typeof DecompressionStream === 'undefined') {
-    throw obfError('Cette archive .obz comprimée demande un navigateur plus récent.');
-  }
-  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
 }

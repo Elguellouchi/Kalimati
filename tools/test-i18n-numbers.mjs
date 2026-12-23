@@ -33,8 +33,11 @@ setLocalNumbers(true);
 assert.equal(getLocalNumbers(), true);
 assert.equal(ARABIC_DIGITS.test(formatNumber(1234, 'ar')), true, 'les chiffres locaux sont utilisés sur demande');
 assert.equal(ARABIC_DIGITS.test(formatDate(Date.UTC(2026, 11, 3, 12), 'ar')), true);
+assert.equal(ARABIC_DIGITS.test(formatNumber(1234, 'dr')), true, 'la case vaut aussi en darija (A18-22)');
+assert.equal(ARABIC_DIGITS.test(formatDate(Date.UTC(2026, 11, 3, 12), 'dr')), true, 'dates en darija comprises (A18-22)');
 assert.match(formatNumber(1234, 'fr'), /[0-9]/, 'les langues latines gardent 0-9');
 setLocalNumbers(false);
+assert.equal(ARABIC_DIGITS.test(formatNumber(1234, 'dr')), false, 'darija : 0-9 quand la case est décochée');
 
 // Le réglage est branché dans l'application et dans le panneau parent.
 const index = read('index.html');

@@ -2,22 +2,26 @@
 // Rôle : panneau parent — fiche de réglage (PDF local), lien de partage de la grille (structure seule)
 //        et import d'un lien partagé comme NOUVELLE grille (jamais un écrasement).
 // Version : v10.64 (Lot 14) — aucune requête réseau, textes FR / darija / arabe, repli français.
-// Dépendances : db.js, backup.js, error-log.js, lexique-rules.js, setting-sheet.js, share-link.js,
-//               study-mode.js, db-fallback.js.
+// Dépendances : backup.js, aba.js (prénoms à retirer), app-address.js, carte-partagee.js, error-log.js, imported-grids.js,
+//               setting-sheet.js, share-link.js, study-mode.js, db-fallback.js, util.js.
 // API exportée : createShareUi (setupShareBar, handleShareLink).
-// État partagé : state.parent, state.cards, state.cat, state.cols, state.lang (via l'objet app).
+// État partagé : state.parent, state.cards, state.cat, state.cols, state.lang (via l'objet app). Un lien reçu reste dans l'adresse
+//               jusqu'à la réponse de l'adulte.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-share-link-privacy.mjs, tools/e2e/premier-reglage.spec.mjs.
-import * as db from '../db.js';
+// Tests : tools/test-share-link-privacy.mjs, tools/test-lot-al-a18.mjs, tools/e2e/premier-reglage.spec.mjs.
 import { deliverBackup } from '../backup.js';
+import { profile } from './aba.js';
+import { GITHUB_PAGES_BASE, appBaseUrl } from './app-address.js';
+import { nomsPrives } from './carte-partagee.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { allCategories, registerExtraCategory } from './lexique-rules.js';
+import { catalogueEnvoi, copierTexte, grilleTexte, proposerGrille } from './imported-grids.js';
 import { buildSettingSheetModel, buildSettingSheetPdf } from './setting-sheet.js';
 import {
-  SHARE_MAX_BUTTONS, buildShareLink, cardsFromShare, parseShareHash, shareableStructure,
+  SHARE_BASE, SHARE_MAX_BUTTONS, SHARE_NAME, buildShareLink, cardsFromShare, parseShareHash, shareableStructure,
 } from './share-link.js';
 import { isStudyMode } from './study-mode.js';
 import { isFallbackMode } from './db-fallback.js';
+import { dayKey, h } from './util.js';
 
 const STRINGS = {
   fr: {
@@ -25,9 +29,12 @@ const STRINGS = {
     share: '🔗 Partager la grille',
     copy: 'Copier le lien',
     copied: 'Lien copié.',
-    linkReady: 'Lien prêt. Il ne contient que les mots et la taille des cases.',
+    copyByHand: 'Le lien est sélectionné : copiez-le à la main.',
+    waiting: 'Une grille partagée vous attend. Adulte : ouvrez le mode parent pour la voir.',
+    linkReady: 'Lien prêt. Il ne contient que les mots, leurs places et la taille des cases.',
     sheetPreparing: 'Fiche en préparation…',
     sheetDone: 'Fiche prête.',
+    sheetTitle: 'Fiche de réglage Kalimati',
     sheetError: 'La fiche n’a pas pu être créée.',
     sheetEmpty: 'Cette grille ne contient aucun mot.',
     shareEmpty: 'Ajoutez au moins un mot avant de partager.',
@@ -42,9 +49,12 @@ const STRINGS = {
     share: '🔗 شارك الشبكة',
     copy: 'نسخ الرابط',
     copied: 'تنسخ الرابط.',
-    linkReady: 'الرابط واجد. فيه غير الكلمات وقياس الحالات.',
+    copyByHand: 'الرابط محدّد: انسخوه يدويًا.',
+    waiting: 'شبكة مشتركة في انتظاركم. للكبار: افتحوا وضع الوالدين لرؤيتها.',
+    linkReady: 'الرابط واجد. يحتوي فقط على الكلمات وأماكنها وحجم الخانات.',
     sheetPreparing: 'الورقة كتوجد…',
     sheetDone: 'الورقة واجدة.',
+    sheetTitle: 'ورقة إعداد كليماتي',
     sheetError: 'ما قدرناش نوجدو الورقة.',
     sheetEmpty: 'هاد الشبكة ما فيها حتى كلمة.',
     shareEmpty: 'زيد كلمة وحدة على الأقل قبل ما تشارك.',
@@ -59,9 +69,12 @@ const STRINGS = {
     share: '🔗 شارك الشبكة',
     copy: 'نسخ الرابط',
     copied: 'تم نسخ الرابط.',
-    linkReady: 'الرابط جاهز. يحتوي فقط على الكلمات وحجم الخانات.',
+    copyByHand: 'الرابط محدّد: انسخوه يدويًا.',
+    waiting: 'شبكة مشتركة في انتظاركم. للكبار: افتحوا وضع الوالدين لرؤيتها.',
+    linkReady: 'الرابط جاهز. يحتوي فقط على الكلمات وأماكنها وحجم الخانات.',
     sheetPreparing: 'الورقة قيد الإعداد…',
     sheetDone: 'الورقة جاهزة.',
+    sheetTitle: 'ورقة إعداد كليماتي',
     sheetError: 'لم نتمكن من إنشاء الورقة.',
     sheetEmpty: 'هذه الشبكة لا تحتوي على أي كلمة.',
     shareEmpty: 'أضف كلمة واحدة على الأقل قبل المشاركة.',
@@ -80,6 +93,8 @@ function shareText(code) {
 export function createShareUi(app) {
   const state = app.state;
   const $ = (selector) => document.querySelector(selector);
+  let enCours = false;
+  let avis = null; // message « Une grille vous attend », tant que le mode parent est fermé
 
   function refreshLabels() {
     const text = shareText(state.lang);
@@ -96,6 +111,10 @@ export function createShareUi(app) {
   }
 
   function setupShareBar() {
+    // Lot AL (A18-36) : un lien collé dans la barre d'adresse de l'onglet déjà ouvert ne recharge pas la page.
+    window.addEventListener('hashchange', () => { void handleShareLink(); });
+    // Lot AL (A18-13) : la grille en attente est proposée quand l'adulte ouvre le mode parent (renderAll envoie cet événement).
+    document.addEventListener('kalimati-parent', (event) => { if (event.detail?.parent && avis) setTimeout(() => { void handleShareLink(); }, 0); });
     const sheetBtn = $('#setting-sheet-btn');
     const shareBtn = $('#share-grid-btn');
     const copyBtn = $('#share-link-copy');
@@ -134,9 +153,9 @@ export function createShareUi(app) {
         date: new Date(),
       });
       const bytes = buildSettingSheetPdf(model);
-      const fileName = `fiche-reglage-${new Date().toISOString().slice(0, 10)}.pdf`;
+      const fileName = `fiche-reglage-${dayKey()}.pdf`;
       const file = new File([bytes], fileName, { type: 'application/pdf' });
-      const result = await deliverBackup(file);
+      const result = await deliverBackup(file, { title: text.sheetTitle });
       setStatus(status, result === 'cancelled' ? '' : text.sheetDone);
     } catch (error) {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, `setting_sheet_failed:${error?.name || 'error'}`, { module: 'share-ui.js:sheet', sev: 'warn' });
@@ -147,6 +166,13 @@ export function createShareUi(app) {
   }
 
   // ---------- Lien de partage : structure seulement ----------
+  // Lot AL (A18-01) : le lien ouvre l'adresse où l'application tourne (essai, aperçu). Depuis l'ancienne page GitHub ou l'application
+  // installée, il ouvre app.kalimati.ma.
+  function adresse() {
+    const ici = appBaseUrl();
+    return ici === GITHUB_PAGES_BASE ? SHARE_BASE : ici;
+  }
+
   async function runShare(status) {
     if (!state.parent) return;
     const text = shareText(state.lang);
@@ -154,13 +180,17 @@ export function createShareUi(app) {
       const cards = activeCards();
       if (!cards.length) { setStatus(status, text.shareEmpty); return; }
       if (cards.length > SHARE_MAX_BUTTONS) { setStatus(status, text.tooMany); return; }
-      const structure = shareableStructure({ cols: Number(state.cols) || 4, cards });
-      const link = buildShareLink(structure);
+      const structure = shareableStructure({
+        cols: Number(state.cols) || 4, cards, prenoms: nomsPrives(profile), catalogue: await catalogueEnvoi(cards),
+      });
+      if (!structure.buttons.length) { setStatus(status, text.shareEmpty); return; }
+      const link = buildShareLink(structure, adresse());
+      const oubliees = cards.length - structure.buttons.length;
       const out = $('#share-link-out');
       const box = $('#share-link-box');
       if (out) out.value = link;
       if (box) box.hidden = false;
-      setStatus(status, text.linkReady);
+      setStatus(status, `${text.linkReady}${oubliees ? ` ${grilleTexte('oubliees', state.lang, { n: oubliees })}` : ''}`);
     } catch (error) {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, `share_link_failed:${error?.name || 'error'}`, { module: 'share-ui.js:share', sev: 'warn' });
       setStatus(status, text.shareError);
@@ -171,53 +201,10 @@ export function createShareUi(app) {
     const text = shareText(state.lang);
     const out = $('#share-link-out');
     if (!out || !out.value) return;
-    try {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        await navigator.clipboard.writeText(out.value);
-      } else {
-        out.focus();
-        out.select();
-      }
-      setStatus(status, text.copied);
-    } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `share_copy_failed:${error?.name || 'error'}`, { module: 'share-ui.js:copy', sev: 'warn' });
-      out.focus();
-      out.select();
-    }
+    setStatus(status, await copierTexte(out) ? text.copied : text.copyByHand);
   }
 
   // ---------- Import d'un lien : toujours une nouvelle grille ----------
-  function uniqueGridName(base) {
-    const names = new Set(allCategories.map((entry) => entry.family));
-    let candidate = base;
-    let index = 2;
-    while (names.has(candidate)) { candidate = `${base} (${index})`; index += 1; }
-    return candidate;
-  }
-
-  function makeCategory(id, name) {
-    return { family: name, id, fr: name, dr: name, ar: name, emoji: '🔗', color: '#6B8E7B', colorSoft: '#A9C3B3' };
-  }
-
-  async function saveGridEntry(id, name) {
-    try {
-      const saved = await db.getSetting('obfGrids');
-      const list = Array.isArray(saved) ? saved.filter((entry) => entry && entry.id !== id && /^obf-[a-z0-9]+$/.test(String(entry.id))) : [];
-      await db.setSetting('obfGrids', [...list, { id, name }].slice(-20));
-    } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `share_grids_save_failed:${error?.name || 'error'}`, { module: 'share-ui.js', sev: 'warn' });
-    }
-  }
-
-  function confirmImport(text) {
-    try {
-      return window.confirm(text.importAsk);
-    } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `share_confirm_failed:${error?.name || 'error'}`, { module: 'share-ui.js', sev: 'warn' });
-      return false;
-    }
-  }
-
   function clearHash() {
     try {
       window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
@@ -226,52 +213,49 @@ export function createShareUi(app) {
     }
   }
 
+  function montrerAvis(text) {
+    if (avis?.isConnected) { avis.textContent = text; return; }
+    avis = h('div', { class: 'session-announce', role: 'status', style: { pointerEvents: 'none' } }, text); // jamais devant un bouton
+    document.body.append(avis);
+    setTimeout(() => { if (avis) avis.hidden = true; }, 12000); // l'enfant retrouve son écran ; le lien, lui, attend toujours
+  }
+
+  // Appelée au démarrage, quand l'adresse change et quand le mode parent s'ouvre.
   async function handleShareLink() {
-    if (isFallbackMode()) return null;
+    if (isFallbackMode() || enCours) return null;
     const text = shareText(state.lang);
-    const status = $('#share-status');
-    let structure = null;
+    enCours = true;
     try {
-      structure = parseShareHash(window.location.hash);
-    } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `share_parse_failed:${error?.name || 'error'}`, { module: 'share-ui.js:parse', sev: 'warn' });
-      setStatus(status, text.importError);
-      clearHash();
-      return null;
-    }
-    if (!structure) return null;
-    try {
-      if (!confirmImport(text)) { clearHash(); return null; }
-      const now = Date.now();
-      const id = `obf-${now.toString(36)}`;
-      const name = uniqueGridName('Grille partagée');
-      const { cards } = cardsFromShare(structure, { cat: id, cols: structure.cols, now });
-      if (!cards.length) throw Object.assign(new Error(text.importError), { share: true });
-      registerExtraCategory(makeCategory(id, name));
-      await saveGridEntry(id, name);
-      await db.putCards(cards);
-      state.cards = [...state.cards, ...cards];
-      state.cat = id;
-      state.cols = structure.cols;
-      state.space = 'talk';
-      if (typeof app.renderSpaces === 'function') app.renderSpaces();
-      if (typeof app.renderAll === 'function') app.renderAll();
-      if (typeof app.saveLayoutFingerprint === 'function') {
-        try {
-          await app.saveLayoutFingerprint(state.cards);
-        } catch (error) {
-          logDiagnostic(LOG_TYPES.JS_RUNTIME, `share_fingerprint_failed:${error?.name || 'error'}`, { module: 'share-ui.js', sev: 'warn' });
-        }
-      }
-      setStatus($('#share-status'), text.imported);
+      const structure = parseShareHash(window.location.hash);
+      if (!structure) return null;
+      // Lot AL (A18-13) : l'enfant ne peut plus accepter une grille. Le lien reste dans l'adresse jusqu'à la réponse de l'adulte.
+      if (!state.parent) { montrerAvis(text.waiting); return null; }
+      retirerAvis();
+      const id = await proposerGrille(app, {
+        nom: SHARE_NAME,
+        origine: 'share',
+        colonnes: structure.cols,
+        mots: structure.buttons.map((button) => ({ m: button.m, mot: button.l })),
+        fabriquer: (options) => cardsFromShare(structure, options),
+        question: () => text.importAsk,
+      });
+      if (id) setStatus($('#share-status'), text.imported);
       clearHash();
       return id;
     } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'share_import_failed', { module: 'share-ui.js:import', sev: 'warn' });
-      setStatus($('#share-status'), error?.share ? error.message : text.importError);
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, `share_import_failed:${error?.name || 'error'}`, { module: 'share-ui.js:import', sev: 'warn' });
+      retirerAvis();
+      setStatus($('#share-status'), error?.share || error?.grille ? error.message : text.importError);
       clearHash();
       return null;
+    } finally {
+      enCours = false;
     }
+  }
+
+  function retirerAvis() {
+    avis?.remove();
+    avis = null;
   }
 
   return { setupShareBar, handleShareLink };

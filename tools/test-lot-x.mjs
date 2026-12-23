@@ -165,7 +165,7 @@ assert.throws(() => plan.readPlan({ ...built, focus: [
 assert.throws(() => plan.readPlan({ ...built, pinned: ['inconnue'] }), /Fiche inconnue/);
 assert.throws(() => plan.readPlan({ ...built, pinned: ['montrer', 'montrer'] }), /double/);
 assert.equal(plan.planFileName('KALI-7Q4M', DAY), 'plan-KALI-7Q4M-2026-12-18.json');
-assert.equal(plan.planFileName('<script>', 'pas-un-jour'), 'plan-KALI-XXXX-' + new Date().toISOString().slice(0, 10) + '.json');
+assert.equal(plan.planFileName('<script>', 'pas-un-jour'), `plan-KALI-XXXX-${(await load('modules/util.js')).dayKey()}.json`); // Lot AL (A11-36) : jour du téléphone
 const otherGoal = goals.GOALS[1].id;
 const applied = plan.applyPlanLists(
   [{ goalId: otherGoal, freq: '1_jour', place: 'maison', updatedAt: 10 }, { goalId: knownGoal, freq: '3_jour', place: 'ecole', updatedAt: 10 }],

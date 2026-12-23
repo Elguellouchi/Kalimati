@@ -64,11 +64,21 @@ for (const secret of [PHOTO_SECRET, VOICE_SECRET, VIDEO_SECRET, CHILD_SECRET]) {
 }
 ok(`un .obz (${obz.length} octets) ne contient que manifest, grille et pictogrammes libres`);
 
+// ---------- Lot AL (A18-02) : la carte « Moi » porte le prénom écrit par l'assistant ----------
+const nomme = await buildObfBoard({
+  id: 'kalimati-nom', name: `Grille de ${CHILD_SECRET}`, prenoms: [CHILD_SECRET],
+  cards: [{ id: 'c-personnes-moi', fr: `${CHILD_SECRET} (Moi)`, sayFr: `Je m'appelle ${CHILD_SECRET}`, gridRow: 1, gridCol: 1 },
+    { id: 'u-1', fr: 'Sortir', sayFr: `${CHILD_SECRET} veut sortir`, gridRow: 1, gridCol: 2 }],
+});
+assert.deepEqual(nomme.board.buttons.map((button) => [button.label, button.vocalization]), [['Moi', undefined], ['Sortir', undefined]]);
+assert.ok(!serializeObf(nomme.board, []).includes(CHILD_SECRET), 'le prénom n’est nulle part dans le fichier, ni dans le nom de la grille');
+ok('la carte « Prénom (Moi) » sort avec « Moi », sans la phrase « Je m’appelle… »');
+
 // ---------- Licences (L13-04) ----------
 const parsed = JSON.parse(obf);
 assert.equal(parsed.images.length, 1);
 assert.equal(parsed.images[0].license.type, 'CC BY-SA 4.0');
-assert.equal(parsed.images[0].license.author, 'Steve Lee');
+assert.equal(parsed.images[0].license.author_name, 'Steve Lee'); // Lot AL (A18-07) : noms de champs du format OBF 0.1
 assert.equal(ARASAAC_LICENSE.type, 'CC BY-NC-SA 4.0');
 assert.equal(ARASAAC_LICENSE.author, 'Sergio Palao');
 assert.equal(ARASAAC_LICENSE.source, 'ARASAAC');

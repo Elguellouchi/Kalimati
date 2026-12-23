@@ -46,6 +46,20 @@
     "Beschreiben",
     "Orte"
   ],
+  "categoriesById": {
+    "animaux": "Tiere",
+    "corps": "Körper",
+    "vetements": "Kleidung",
+    "maison": "Zuhause",
+    "ecole": "Schule",
+    "temps": "Zeit und Datum",
+    "nature": "Natur",
+    "transport": "Verkehr",
+    "metiers": "Berufe",
+    "hygiene": "Hygiene",
+    "nombres": "Zahlen",
+    "outils": "Werkzeuge"
+  },
   "lexicon": {
     "c-base-je-veux": {
       "label": "Ich möchte",
