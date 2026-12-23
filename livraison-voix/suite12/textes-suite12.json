@@ -1,0 +1,47 @@
+{
+ "note": "Douzième passage : la phrase de l’atelier dessin, retraduite.",
+ "textes": [
+  {
+   "cle": "rk19a",
+   "texte": "نختارو شكل ونرسموه بشوية. ماشي مشكل إلا خرج الخط شوية.",
+   "dire": "نختارو شكل ونرسموه بشوية. ماشي مشكل إلا خرج الخط شوية.",
+   "guide": "\"nekhtarou chkel w nressmouh b-chwia. machi mouchkil ila khrej l-khett chwia\", we choose a shape and draw it slowly; it is no problem if the line goes out a little (kh = خ; \"l-khett\" ends on a heavy emphatic T, ط). Calm and reassuring, said to a child; two short sentences with only a short breath between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-59cfa147"
+   ],
+   "avant": "نختارو شكل ونرسموه بشوية. السماح واسع: الخط يقدر يعدي من الجناب.",
+   "code10": "D31",
+   "fr": "On choisit une forme et on la dessine doucement. Ce n’est pas grave si le trait sort un peu."
+  },
+  {
+   "cle": "rk19b",
+   "texte": "نختارو شكل ونرسموه بشوية. ماشي مشكل إلا خرج الخط شوية.",
+   "dire": "نختارو شْكل ونْرسموه بشوية. ماشي مشكيل إلا خْرج الخطّ شوية.",
+   "guide": "\"nekhtarou chkel w nressmouh b-chwia. machi mouchkil ila khrej l-khett chwia\", we choose a shape and draw it slowly; it is no problem if the line goes out a little (kh = خ; \"l-khett\" ends on a heavy emphatic T, ط). Calm and reassuring, said to a child; two short sentences with only a short breath between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-59cfa147"
+   ],
+   "avant": "نختارو شكل ونرسموه بشوية. السماح واسع: الخط يقدر يعدي من الجناب.",
+   "code10": "D31",
+   "fr": "On choisit une forme et on la dessine doucement. Ce n’est pas grave si le trait sort un peu."
+  },
+  {
+   "cle": "rk19c",
+   "texte": "نختارو شكل ونرسموه بشوية. ماشي مشكل إلا خرج الخط شوية.",
+   "dire": "نختارو شكل ونرسموه بشوية، ماشي مشكل إلا خرج الخط شوية.",
+   "guide": "\"nekhtarou chkel w nressmouh b-chwia. machi mouchkil ila khrej l-khett chwia\", we choose a shape and draw it slowly; it is no problem if the line goes out a little (kh = خ; \"l-khett\" ends on a heavy emphatic T, ط). Calm and reassuring, said to a child; two short sentences with only a short breath between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-59cfa147"
+   ],
+   "avant": "نختارو شكل ونرسموه بشوية. السماح واسع: الخط يقدر يعدي من الجناب.",
+   "code10": "D31",
+   "fr": "On choisit une forme et on la dessine doucement. Ce n’est pas grave si le trait sort un peu."
+  }
+ ]
+}
