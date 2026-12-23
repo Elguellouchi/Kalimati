@@ -379,13 +379,17 @@ const recevoirFichier = async (nom, contenu) => { document.querySelector('#obf-s
   assert.deepEqual([questions.length, app.state.cards.length], [0, avant], 'mode parent fermé : aucune question à l’enfant (A18-13)');
   assert.match(document.querySelector('.session-announce').textContent, /grille partagée vous attend/);
   assert.match(location.hash, /grille=/, 'le lien attend l’adulte');
+  const panneau = page('pb-toggle', 'button'); // les réglages, restés ouverts, cachaient la grille reçue (vu dans Safari et Chrome)
+  let referme = 0; panneau.setAttribute('aria-expanded', 'true'); panneau.onclick = () => { referme += 1; panneau.setAttribute('aria-expanded', 'false'); };
   app.state.parent = true;
   app.renderAll();
   await jusqua(() => app.state.cards.length === avant + 5, 'la grille proposée à l’adulte');
+  await jusqua(() => referme === 1, 'les réglages se referment, la nouvelle grille se voit');
   assert.deepEqual([questions.length, location.hash, app.state.cols, document.querySelector('.session-announce')], [1, '', 4, null]);
   reponse = false;
   await ouvrir();
   assert.deepEqual([app.state.cards.length, location.hash], [avant + 5, ''], '« Non » : rien n’est ajouté et la question ne revient pas');
+  assert.equal(referme, 1, '« Non » : les réglages restent comme ils sont');
   reponse = true;
 
   app.state.cat = 'base';

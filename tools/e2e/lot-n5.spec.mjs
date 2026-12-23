@@ -78,14 +78,8 @@ async function seedRelay(page) {
 // Le mode réseau est lu en mémoire au démarrage : on recharge une fois le relais écrit pour
 // que l'écran voie le vrai état « équipe » (le mode parent, lui, se réouvre après le rechargement).
 async function seedRelayAndReload(page) {
-  // À l'ouverture d'une base neuve, le démarrage crée sa clé familiale dans une tâche lancée
-  // après l'écran d'accueil. On attend qu'elle soit réellement écrite (une chaîne non vide :
-  // au tout début, la valeur est encore absente) avant de semer. Sinon cette écriture tardive
-  // remplace le marqueur par une clé générée (course observée sur WebKit).
-  await expect.poll(async () => {
-    const { familyKey } = await readRelay(page);
-    return typeof familyKey === 'string' && familyKey.trim() !== '';
-  }).toBe(true);
+  // Lot AL (A04-32) : le démarrage ne crée plus de clé familiale tout seul ; rien ne peut remplacer le marqueur semé ici.
+  expect((await readRelay(page)).familyKey || '').toBe('');
   await seedRelay(page);
   await page.reload();
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();

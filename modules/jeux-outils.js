@@ -2,7 +2,7 @@
 // Lot AL (A12) : sortis de ex-next.js et ex-online.js, qui touchaient le plafond de 800 lignes et gardaient chacun leur copie.
 // Dépendances : util.js, speech.js, media.js, aba.js, auto-rating.js, widgets.js, ex-visual.js, ex-academic.js, levels.js, catalog.js, lot-q.js…
 // API exportée : P, pool, motsArabes, visibles, groupesVisibles, groupesCousins, itemsClairs, boitesSansDouble, vaAussi, memeImage,
-//   imagesUniques, choicesN, choixVoulus, choicesWant, engineTarget, turnFor, pickSet, emojiTile, pic, askLine, nextBtn, retryBtn,
+//   imagesUniques, imagesPropres, choicesN, choixVoulus, choicesWant, engineTarget, turnFor, pickSet, emojiTile, pic, askLine, nextBtn, retryBtn,
 //   boutonEnregistrer, consigneOrdre, memoryModel, chainCleanup, choiceGame, orderGame, coachGame, showSequence, suiteRejouable.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (cible illisible, essai non écrit).
@@ -79,11 +79,13 @@ export const groupesCousins = (a, b) => COUSINS.some((x) => x.includes(a.id) && 
   || a.items.some((c) => b.items.includes(c) || repondAussi(b.id, c)) || b.items.some((c) => repondAussi(a.id, c));
 // Lot AL (A11-22, A15-01) : les images d'une boîte qui n'iraient dans aucune autre boîte affichée.
 export const itemsClairs = (g, boites) => g.items.filter((c) => !boites.some((o) => o !== g && (o.items.includes(c) || repondAussi(o.id, c))));
+// Les mêmes, sans dessin en double, ni dans la boîte ni dans une autre boîte affichée (l'étoile et l'étoile de mer).
+export const imagesPropres = (g, boites) => imagesUniques(itemsClairs(g, boites).filter((c) => !boites.some((o) => o !== g && o.items.some((x) => memeImage(x, c)))));
 // Prend les boîtes dans l'ordre de `liste` en sautant celles qui se mélangeraient avec une boîte déjà prise.
 export function boitesSansDouble(liste, n, parBoite) {
   for (const min of [parBoite, 2]) {
     const boites = [];
-    for (const g of liste) if (boites.length < n && [...boites, g].every((x, _, l) => imagesUniques(itemsClairs(x, l)).length >= min)) boites.push(g);
+    for (const g of liste) if (boites.length < n && [...boites, g].every((x, _, l) => imagesPropres(x, l).length >= min)) boites.push(g);
     if (boites.length >= n || min <= 2) return boites;
   }
   return [];

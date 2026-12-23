@@ -311,6 +311,7 @@ test('L Q-03 — aide de l’adulte +2 s étape 4, +4 s étape 5 (base 3 s)', as
   await boot(page);
   await openGoal(page, 'B.1');
   await callWidgets(page, 'setHintDelaySec', 3, { persist: false });
+  await callWidgets(page, 'markGameDemoSeen', 'B.1'); // Lot AL (A11-50) : la démonstration n'est « vue » que montrée ; ici on mesure l'aide seule
   const hand = page.locator('.exercise-body .choice-hand-hint.help-hand');
 
   // Lot R (L R-05) puis Lot AD : sur une cible nouvelle, la main arrive après 3 s (plus jamais à 0 s).
@@ -649,7 +650,7 @@ test('L Q-17 — G.1 : mot, verbe, catégorie, petite phrase selon l’étape', 
     return content.VERBS.map((v) => v.fr);
   });
   expect(verbs).toContain(verbText);
-  await expect(page.locator('.exercise-body .big-card .emoji')).toBeVisible();
+  await expect(page.locator('.exercise-body .big-card').locator('.emoji, img, svg').first()).toBeVisible(); // Lot AL (A12) : le dessin de l'action, comme hors ligne
 
   await setLevel(page, 501);
   expect(await summary()).toBe('Catégorie attendue (pour l’adulte)');
@@ -991,7 +992,7 @@ test('L Q-21 — R.3 comptine : 10, 20, départ au hasard, compte à rebours', a
 
   // Étape 6 (751) : compte à rebours de 10 à 1.
   await setLevel(page, 751);
-  expect((await page.locator('.exercise-body .ask').innerText()).trim()).toBe('Compte à rebours depuis 10');
+  expect((await page.locator('.exercise-body .ask').innerText()).trim()).toMatch(/^Compte à rebours depuis 10\b/);
   await expect(clouds()).toHaveCount(10);
   for (let k = 0; k < 10; k += 1) await page.locator('.exercise-body .cloud.next').click();
   const opened6 = await page.locator('.exercise-body .cloud.open').allInnerTexts();

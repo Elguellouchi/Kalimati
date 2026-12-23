@@ -251,7 +251,7 @@ test('cloud d’essai — Mode équipe actif, commandes grisées et aucun dépar
     await expect(page.getByRole('button', { name })).toBeDisabled();
   }
   for (const name of [
-    /Synchroniser automatiquement en arrière-plan/,
+    /Synchroniser automatiquement à l’ouverture/,
     /Inclure exceptionnellement les photos et voix/,
     /Je consens à participer à l’étude clinique/,
   ]) {

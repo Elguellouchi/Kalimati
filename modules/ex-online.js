@@ -19,13 +19,13 @@ import { choiceBoard, sorter, praise, autoNext } from './widgets.js';
 import { trialLoop, buildPuzzle, autresReponses } from './ex-visual.js';
 import { nearDigits, siAffiche, boutonEncore } from './ex-academic.js';
 import { levelOf, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
-import { CATALOG, FUNCTIONS, GROUPS, slug } from './catalog.js';
+import { CATALOG, FUNCTIONS, GROUPS, slug, memeCouleur, memeFonction, memeLieu } from './catalog.js';
 import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
 import { hasPhoto } from './visuals.js';
 import { PAIRS } from './content.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { pickCloseDistractors, letterFamilyFor, letterCasing, applyCase } from './lot-q.js';
+import { pickCloseDistractors, letterFamilyFor, letterCasing, applyCase, repondAussi } from './lot-q.js';
 import { letterPoolForLevel } from './lot-r-exercices.js';
 import { getTrialState, previewCelebration } from './choice-trial.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
@@ -34,7 +34,7 @@ import { arabicText, sansHomonymes } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
 import {
   P as params, pool, choixVoulus as wantChoices, engineTarget, turnFor, memoryModel, chainCleanup, memeImage, imagesUniques, visibles,
-  groupesVisibles, itemsClairs, boitesSansDouble, vaAussi, boutonEnregistrer, consigneOrdre, nextBtn, emojiTile,
+  groupesVisibles, imagesPropres, boitesSansDouble, vaAussi, boutonEnregistrer, consigneOrdre, nextBtn, emojiTile,
 } from './jeux-outils.js';
 import { MOTS_EXERCISES } from './ex-online-mots.js';
 
@@ -317,11 +317,9 @@ function sortBoard(goalId, tous, next, quandInterrompu) {
     if (after.isConnected && levelOf(goalId).currentLevel > p.level) await new Promise((ok) => { setTimeout(ok, 8000); });
     if (after.isConnected) next();
   };
-  const dessins = new Set(); // le même dessin n'est jamais dans deux boîtes (l'étoile et l'étoile de mer)
-  const items = chosen.flatMap((g) => rSample(rand, imagesUniques(itemsClairs(g, chosen)).filter((c) => !dessins.has(c.emoji)), p.perBox).map((c) => {
-    dessins.add(c.emoji);
-    return { emoji: c.emoji, fr: c.fr, bin: g.id, render: () => conceptVisual(c, { style: 'picto' }) };
-  }));
+  // Le même dessin n'est jamais dans deux boîtes, et chaque boîte a tous ses objets (avant, il en manquait un certains jours).
+  const items = chosen.flatMap((g) => rSample(rand, imagesPropres(g, chosen), p.perBox)
+    .map((c) => ({ emoji: c.emoji, fr: c.fr, bin: g.id, render: () => conceptVisual(c, { style: 'picto' }) })));
   prefetch(chosen.flatMap((g) => g.items));
   const after = h('div', { class: 'row center' });
   return h('div', { class: 'stack' },
@@ -351,8 +349,6 @@ const FN_LABEL = Object.fromEntries(FUNCTIONS.map((f) => [f.id, f.label.toLowerC
 const PLACE_PHRASE = { cuisine: 'dans la cuisine', ferme: 'dans la ferme', savane: 'dans la savane', dehors: 'dehors', chambre: 'dans la chambre', maison: 'dans la maison', 'salle de bain': 'dans la salle de bain', école: "à l'école" };
 // Ce qui se mange : fruits, légumes et plats (les boissons ne se mangent pas).
 const isEdible = (c) => ['fruits', 'legumes', 'repas'].includes(c.cat) && c.fn !== 'boire';
-import { memeCouleur, memeFonction, memeLieu } from './catalog.js'; // Lot AL (A11) : ici, et non en tête, pour l'assemblage avec le groupe A12
-import { repondAussi } from './lot-q.js';
 function c2() {
   return trialLoop((next) => {
     const p = params('C.2');

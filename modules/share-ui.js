@@ -237,7 +237,12 @@ export function createShareUi(app) {
         fabriquer: (options) => cardsFromShare(structure, options),
         question: () => text.importAsk,
       });
-      if (id) setStatus($('#share-status'), text.imported);
+      if (id) {
+        setStatus($('#share-status'), text.imported);
+        // Les réglages restés ouverts cachaient la grille qui vient d'arriver (vu dans un vrai navigateur).
+        const panneau = $('#pb-toggle');
+        if (panneau?.getAttribute('aria-expanded') === 'true') panneau.click();
+      }
       clearHash();
       return id;
     } catch (error) {
