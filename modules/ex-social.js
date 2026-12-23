@@ -213,9 +213,10 @@ function generalisation(goalId, env) {
 // P.3 : tableau lieu × intervenant.
 export function matrixTable(allTrials) {
   const rows = matrix(allTrials);
-  return h('table', { class: 'matrix' },
+  // Lot AL (R5) : avec « Orthophoniste » et parfois « Autre », le tableau est plus large que certains téléphones : lui seul défile, pas l'écran.
+  return h('div', { class: 'matrix-scroll' }, h('table', { class: 'matrix' },
     h('thead', {}, h('tr', {}, h('th', {}, ''), rows[0].cells.map((c) => h('th', {}, c.who.label)))),
-    h('tbody', {}, rows.map((row) => h('tr', {}, h('th', {}, row.env.label), row.cells.map((c) => h('td', { class: c.n && c.pct >= 80 ? 'ok' : '' }, c.n ? `${c.pct} % (${c.n})` : '—'))))));
+    h('tbody', {}, rows.map((row) => h('tr', {}, h('th', {}, row.env.label), row.cells.map((c) => h('td', { class: c.n && c.pct >= 80 ? 'ok' : '' }, c.n ? `${c.pct} % (${c.n})` : '—')))))));
 }
 
 function p3() {

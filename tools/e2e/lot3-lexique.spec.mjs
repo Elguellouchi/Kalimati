@@ -239,7 +239,10 @@ test('1 — famille neuve : filtre actif, comptes exacts et badges parent seulem
   await page.waitForTimeout(1600);
   await page.locator('#lock').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
-  // Lot AL (A08) : une carte pas encore relue, plus bas que la dernière carte visible, n'est plus posée du tout chez l'enfant.
+  // Lot AL (A06-14) : une carte pas encore relue, plus bas que la dernière carte visible, n'est plus posée du tout chez l'enfant.
+  // Lot AL (R5) : le compte exact revient. Sur 4 colonnes, seule la 5e carte (ligne 2) est dans ce cas.
+  await expect(page.locator('main .grid button.card[data-card-id]')).toHaveCount(4);
+  await expect(page.locator('main .grid button.card[data-card-id="w-test-collision"]')).toHaveCount(0);
   await expect(page.locator('main .grid .lexicon-badge')).toHaveCount(0);
   await expect(page.locator('main .grid button.card[data-card-id]').filter({ visible: true })).toHaveCount(1);
   await expect(page.locator('main .grid button.card[data-card-id="w-test-brouillon"]')).toBeHidden();
