@@ -1,6 +1,6 @@
 // languages.js — Le lexique est repéré par l'identifiant technique de la carte (cardId) : « c-base-je-veux ».
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : amazigh-lexicon.js, locales.js.
+// Dépendances : amazigh-lexicon.js, locales.js, texte-dit.js.
 // API exportée : formatAmazighText, formatDarijaText, htmlDirFor, cardWord, cardSpeechText, lexiconApplies, germanNoun, zhClassifierAt, categoryName, spokenUi…
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -14,6 +14,7 @@
 
 import { amazighEntry, hasAmazighWord } from './amazigh-lexicon.js';
 import { localeCategories, localeHasWord, localeEntry, localeTtsText, localeUi, localeWord } from './locales.js';
+import { noter } from './texte-dit.js';
 
 export const AMAZIGH_LANGS = ['shi', 'tzm', 'rif', 'zgh'];
 export const isAmazighLang = (code) => AMAZIGH_LANGS.includes(code);
@@ -52,7 +53,8 @@ export const isDarijaArabicScript = () => darijaScriptMode !== 'latin';
 export function formatDarijaText({ ar = '', dr = '' } = {}, mode = darijaScriptMode) {
   const a = String(ar || '').trim();
   const l = String(dr || '').trim();
-  return mode === 'latin' ? (l || a) : (a || l);
+  // Lot AL (A03-30) : le même mot en lettres arabes est noté : c'est lui qui sera dit, par la vraie voix.
+  return mode === 'latin' ? (l && a ? noter(l, 'dr', { refaire: () => a }) : (l || a)) : (a || l);
 }
 
 // Liste d'affichage : drapeaux et sous-titres (les noms et codes TTS viennent des locales, vérifiés par les tests).
@@ -177,7 +179,7 @@ export const ui = (key, code) => localeUi(key, code, code === 'dr' ? darijaScrip
 // prononcer du tifinagh avec un accent faux.
 export function spokenUi(key, code) {
   if (isAmazighLang(code)) return { text: key === 'hello' ? 'Azul' : localeUi(key, 'fr'), lang: 'fr' };
-  // v10.24 : la darija s'écrivant en lettres arabes, c'est la voix arabe du téléphone qui la lit.
-  if (code === 'dr') return { text: ui(key, code), lang: darijaScriptMode === 'latin' ? 'fr' : langInfo('dr').tts };
+  // Lot AL (A03-30) : l'écriture choisie change ce qui s'affiche, pas la voix. Le menu en lettres latines est dit en lettres arabes.
+  if (code === 'dr') return { text: localeUi(key, code, 'arabe'), lang: 'ar' };
   return { text: ui(key, code), lang: isExtraLang(code) ? code : 'fr' };
 }

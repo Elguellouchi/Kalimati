@@ -3,14 +3,15 @@
 // entre dans une lettre. Volume faible, coupé en mode calme. Aucun enregistrement, rien n'est envoyé.
 // trace-sound.js — son continu du tracé au doigt et son de chaque lettre, coupé en mode calme.
 // v10.62 : les catchs du son de tracé sont journalisés (JS_RUNTIME).
-// Dépendances : ../media.js, ../speech.js, ./error-log.js.
+// Dépendances : ../media.js, ../speech.js, ./voice-audio.js, ./lettres-arabe.js, ./error-log.js.
 // API exportée : LETTER_SOUNDS, letterSound, pitchFor, humStart, humMove, humStop, sayLetter.
 // État partagé : aucun.
 // Journal erreurs : JS_RUNTIME.
-// Tests : tools/test-lot4-qualite.mjs (lecture de source).
+// Tests : tools/test-lot4-qualite.mjs (lecture de source), tools/test-lot-al-a03.mjs.
 import { isCalmModeAudio } from '../media.js';
 import { speak } from '../speech.js';
 import { sharedAudioContext } from './voice-audio.js';
+import { nomLettre } from './lettres-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Sons à dire pour chaque lettre (le son de la lettre, pas son nom : « mmm », pas « èm »).
@@ -47,7 +48,11 @@ export function humStop() {
   const o = osc; const g = gain; osc = null; gain = null;
   try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); o.stop(ctx.currentTime + 0.25); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/trace-sound.js', sev: 'warn' }); }
 }
+// Lot AL (A03-27) : une lettre arabe tracée est dite par son nom (« حرف الباء », enregistré), comme quand l'enfant épelle.
 export function sayLetter(letter) {
+  if (isCalmModeAudio()) return;
+  const nom = nomLettre(letter);
+  if (nom !== letter) { speak(nom, { lang: 'ar' }); return; }
   const said = letterSound(letter);
-  if (said && !isCalmModeAudio()) speak(said, { lang: 'fr', rate: 0.75, enFrancais: true });
+  if (said) speak(said, { lang: 'fr', rate: 0.75, enFrancais: true });
 }

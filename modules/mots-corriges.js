@@ -3,9 +3,10 @@
 // API exportée : MOTS_CORRIGES, corrigerMots.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-ak.mjs, tools/e2e/lot-aj-lettres.spec.mjs.
+// Tests : tools/test-lot-ak.mjs, tools/test-lot-al-a03.mjs, tools/e2e/lot-aj-lettres.spec.mjs.
 // Une carte déjà rangée sur le téléphone garde son ancien mot, alors que les jeux disent le nouveau. Elle est corrigée à l'ouverture.
 // Seulement si son français, son latin et son arabe sont ceux de départ : une carte changée par la famille n'est jamais touchée.
+// Lot AL (A03-36) : une voix enregistrée par le parent est un changement de la famille : elle dit l'ancien mot, la carte le garde.
 import { GAME_WORDS_DR } from './game-words-dr.js';
 import { normWord } from './word-key.js';
 
@@ -126,9 +127,12 @@ const ANCIENS = [
 ];
 export const MOTS_CORRIGES = ANCIENS.map(([id, fr, dr, ar, latin, arabe]) => { const [neufAr, neufDr] = arabe ? [arabe, latin] : GAME_WORDS_DR[normWord(fr)]; return { id, fr, de: [dr, ar], vers: [neufDr, neufAr] }; });
 
+const voixDeLaFamille = (card) => Boolean(card.audios?.dr || card.audioDr);
+
 export function corrigerMots(cards) {
   const corriges = [];
   const next = cards.map((card) => {
+    if (voixDeLaFamille(card)) return card;
     const mot = MOTS_CORRIGES.find((m) => m.id === card.id && card.fr === m.fr && card.dr === m.de[0] && card.ar === m.de[1]);
     if (!mot) return card;
     const copie = { ...card, dr: mot.vers[0], ar: mot.vers[1] };

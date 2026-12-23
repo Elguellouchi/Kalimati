@@ -118,15 +118,6 @@ export async function nativeSaveFile(file, { title = 'Kalimati' } = {}) {
 let installed = false;
 const blobsByUrl = new Map();
 
-function dataUrlToBlob(href) {
-  const match = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(href);
-  if (!match) return null;
-  const raw = match[2] ? atob(match[3]) : decodeURIComponent(match[3]);
-  const bytes = new Uint8Array(raw.length);
-  for (let index = 0; index < raw.length; index += 1) bytes[index] = raw.charCodeAt(index) & 255;
-  return new Blob([bytes], { type: match[1] || 'application/octet-stream' });
-}
-
 export function installNativeBridge() {
   if (installed || !isNativeApp() || typeof HTMLAnchorElement === 'undefined') return false;
   installed = true;
@@ -142,7 +133,7 @@ export function installNativeBridge() {
   const handle = (anchor) => {
     const href = anchor.getAttribute('href') || '';
     if (!anchor.hasAttribute('download')) return false;
-    const blob = href.startsWith('blob:') ? blobsByUrl.get(href) : (href.startsWith('data:') ? dataUrlToBlob(href) : null);
+    const blob = blobsByUrl.get(href);
     if (!blob) return false;
     const name = anchor.getAttribute('download') || 'kalimati.txt';
     nativeSaveFile(new File([blob], name, { type: blob.type })).catch((error) => warn('native_download_failed', error));

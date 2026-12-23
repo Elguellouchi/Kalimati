@@ -1,6 +1,6 @@
 // voice-cache.js — Préfixe de cache des voix amazighes (principal ou essai).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : aucune.
+// Dépendances : storage.js (dit si l'on est dans la version d'essai).
 // API exportée : voiceCachePrefix.
 // État partagé : aucun.
 // Journal erreurs : aucun.

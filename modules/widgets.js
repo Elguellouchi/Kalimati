@@ -518,7 +518,7 @@ export function choiceBoard({
         if (shownWord && !el.querySelector('.label')) el.append(h('span', { class: 'label target-word' }, words.label(String(shownWord), choice.targetId || targetId)));
         const sayWord = words.spoken(winChoice, targetWord); if (sayWord) sayTargetWord(errTargetId, String(sayWord), words.wordLang, catalogCardsState);
         const sameWord = sayWord && [praise, words.praise(praise)].some((x) => String(x).toLowerCase() === String(sayWord).toLowerCase());
-        speak(sameWord ? 'Bravo !' : words.praise(praise), { lang: getActiveLang(), bravo: true });
+        speak(sameWord ? 'Bravo !' : words.praise(praise), { bravo: true }); // Lot AL (A03-31) : la voix suit la langue du texte
         if (helped) markBoardHelped(gId);
         if (!assessment) boardCorrect(gId);
         const firstTry = !erred && !helped;

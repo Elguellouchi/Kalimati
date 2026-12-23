@@ -3,13 +3,13 @@
 // Le mp3 est décodé pendant le préchargement (voice-preload.js) ; au toucher, on ne fait
 // que démarrer un AudioBufferSourceNode. Si le tampon n'est pas prêt, speech.js garde le
 // lecteur HTMLAudioElement habituel : on ne rend jamais une carte muette.
-// Dépendances : aucune (modules autonome, utilisable aussi dans les tests Node).
+// Dépendances : aucune (module autonome, utilisable aussi dans les tests Node ; le journal est chargé à la demande).
 // API exportée : canUseVoiceBuffers, sharedAudioContext, unlockVoiceAudio, prepareAudioSession, sessionMicro,
 // decodeVoiceBytes, decodeVoiceNow, pinVoiceBuffers, bufferReady, bufferPending, playVoiceBuffer, playBlobBuffer,
-// stopVoiceBuffer, voiceBufferCount, voiceBufferBytes.
+// stopVoiceBuffer.
 // État partagé : un seul AudioContext pour toute l'application, un cache borné de tampons.
 // Journal erreurs : JS_RUNTIME (échec de décodage ou de lecture, sans donnée personnelle).
-// Tests : tools/e2e/son-delai.spec.mjs, tools/test-voice-preload.mjs.
+// Tests : tools/e2e/son-delai.spec.mjs, tools/test-voice-preload.mjs, tools/test-lot-al-a03.mjs.
 
 const AudioCtx = typeof window !== 'undefined'
   ? (window.AudioContext || window.webkitAudioContext)
@@ -64,7 +64,8 @@ export function sessionMicro(actif) {
   }
 }
 
-// Réveille le contexte au premier toucher. Appelé depuis un vrai geste (pointerdown).
+// Réveille le contexte au toucher. Lot AL (A03-05) : l'iPhone ne compte pas le doigt posé comme un vrai geste, seulement
+// la fin du toucher ou le clic. On écoute donc les deux : sans effet si le contexte est déjà réveillé.
 export function unlockVoiceAudio() {
   const context = sharedAudioContext();
   if (!context) return;
@@ -73,8 +74,9 @@ export function unlockVoiceAudio() {
 }
 
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-  document.addEventListener('pointerdown', unlockVoiceAudio, { capture: true, passive: true });
-  document.addEventListener('keydown', unlockVoiceAudio, { capture: true, passive: true });
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+    document.addEventListener(type, unlockVoiceAudio, { capture: true, passive: true });
+  }
 }
 
 // ---------- Cache des tampons décodés ----------
@@ -91,6 +93,7 @@ let decodeActive = 0;
 const DECODE_SLOTS = 2;
 let playToken = 0;
 let currentSource = null;
+let finirSource = null; // termine tout de suite l'attente du son en cours
 const blobBuffers = new WeakMap(); // Blob de la voix du parent -> tampon décodé
 
 function bufferBytes(buffer) {
@@ -133,14 +136,6 @@ export function bufferPending(url) {
   return typeof url === 'string' && (buffers.has(url) || decoding.has(url));
 }
 
-export const voiceBufferCount = () => buffers.size;
-
-export function voiceBufferBytes() {
-  let total = 0;
-  for (const item of buffers.values()) total += bufferBytes(item);
-  return total;
-}
-
 // Journal local, sans donnée personnelle. Import différé : modules autonome dans les tests Node.
 function noteFailure(reason) {
   try {
@@ -153,12 +148,15 @@ function noteFailure(reason) {
   }
 }
 
+const DECODE_MAX_MS = 8000;
 // decodeAudioData : promesse sur les navigateurs récents, rappel sur les anciens Safari.
 function decodeBytes(context, bytes) {
   return new Promise((resolve, reject) => {
     let settled = false;
-    const ok = (buffer) => { if (!settled) { settled = true; resolve(buffer || null); } };
-    const ko = (err) => { if (!settled) { settled = true; reject(err || new Error('decode')); } };
+    const ok = (buffer) => { if (!settled) { settled = true; clearTimeout(limite); resolve(buffer || null); } };
+    const ko = (err) => { if (!settled) { settled = true; clearTimeout(limite); reject(err || new Error('decode')); } };
+    // Un décodeur qui ne répond jamais (contexte interrompu) laissait la voix du parent muette jusqu'à la garde de la file.
+    const limite = setTimeout(() => ko(new Error('decode_lent')), DECODE_MAX_MS);
     try {
       const result = context.decodeAudioData(bytes, ok, ko);
       if (result && typeof result.then === 'function') result.then(ok, ko);
@@ -213,9 +211,13 @@ export function stopVoiceBuffer() {
   playToken += 1;
   if (!currentSource) return;
   const source = currentSource;
+  const finir = finirSource;
   currentSource = null;
+  finirSource = null;
+  source.onended = null;
   try { source.stop(); } catch (err) { noteFailure('stop_failed'); }
   try { source.disconnect(); } catch (err) { noteFailure('disconnect_failed'); }
+  if (finir) finir(true);
 }
 
 function startBuffer(buffer, { rate = 1, beforeStart = null, afterStart = null, token = playToken } = {}) {
@@ -235,26 +237,50 @@ function startBuffer(buffer, { rate = 1, beforeStart = null, afterStart = null, 
     return Promise.resolve(false);
   }
   currentSource = source;
+  const duree = (Number(buffer.duration) || 3) / (rate || 1); // en secondes
   const ended = new Promise((resolve) => {
-    const over = () => {
+    let guard = 0;
+    const over = (dit) => {
       clearTimeout(guard);
-      if (currentSource === source) currentSource = null;
-      resolve(true);
+      if (currentSource === source) { currentSource = null; finirSource = null; }
+      resolve(dit);
     };
+    finirSource = over;
     // Lot AF : contexte endormi (appel, écran verrouillé) = « onended » ne vient jamais. La suite n'est pas bloquée.
-    const guard = setTimeout(over, (Number(buffer.duration) || 3) * 1000 / (rate || 1) + 1200);
-    source.onended = over;
+    // Lot AL (A03-03) : ce son est alors annulé pour de bon. Avant, il partait au toucher suivant, par-dessus l'autre mot.
+    // Rend false si rien n'a été entendu : speech.js essaie le lecteur habituel. Vrai si le téléphone était verrouillé
+    // (la garde arrive très en retard) : un vieux mot n'est pas redit au retour.
+    const depart = Number(context.currentTime);
+    const heure = Date.now();
+    const attente = duree * 1000 + 1200;
+    let vu = 0;
+    const verifier = () => {
+      const avance = Number(context.currentTime) - depart;
+      // Réveillé en retard, le son parle encore : on le laisse finir.
+      if (context.state === 'running' && avance > vu && avance < duree) {
+        vu = avance;
+        guard = setTimeout(verifier, (duree - avance) * 1000 + 300);
+        return;
+      }
+      source.onended = null;
+      try { source.stop(); } catch (err) { noteFailure('stop_failed'); }
+      try { source.disconnect(); } catch (err) { noteFailure('disconnect_failed'); }
+      over(avance !== 0 || Date.now() - heure > attente + 1500);
+    };
+    guard = setTimeout(verifier, attente);
+    source.onended = () => over(true);
   });
   if (typeof beforeStart === 'function') { try { beforeStart(); } catch (err) { noteFailure('timing_failed'); } }
   try {
     source.start();
   } catch {
-    if (currentSource === source) currentSource = null;
+    if (currentSource === source) finirSource(false);
     try { source.disconnect(); } catch (err) { noteFailure('disconnect_failed'); }
     noteFailure('start_failed');
     return Promise.resolve(false);
   }
-  if (typeof afterStart === 'function') { try { afterStart(); } catch (err) { noteFailure('timing_failed'); } }
+  // afterStart(durée prévue en ms, vrai si le téléphone joue vraiment en ce moment)
+  if (typeof afterStart === 'function') { try { afterStart(duree * 1000, context.state === 'running'); } catch (err) { noteFailure('timing_failed'); } }
   return ended;
 }
 

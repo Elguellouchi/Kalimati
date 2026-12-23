@@ -24,6 +24,7 @@ import { logDiagnostic, LOG_TYPES } from './error-log.js';
 import { perChildKey } from './child-profiles.js';
 import { voiceCachePrefix } from './voice-cache.js';
 import { isStudyMode } from './study-mode.js';
+import { dayKey } from './util.js';
 
 export const VOICE_CACHE_PREFIX = voiceCachePrefix();
 const PACK_STATE_KEY = 'amazighVoicePacks';
@@ -48,7 +49,6 @@ const hasCaches = () => typeof caches !== 'undefined';
 // Les voix du pack sont alors gardées en mémoire pour cette ouverture seulement (retéléchargées à la suivante,
 // fichiers du site seulement, jamais au toucher).
 const memoryOnly = new Map(); // variété -> Map(carte -> son)
-export const amazighVoicesMemoryOnly = () => !hasCaches();
 
 function safeAudioType(type) {
   const value = String(type || '').trim().toLowerCase();
@@ -73,6 +73,7 @@ const fullMemoryError = () => Object.assign(new Error('Mémoire du téléphone p
 const memory = { lang: null, parent: new Map(), pack: new Map() };
 let loadToken = 0;
 let loading = null;
+let loadingLang = null;
 
 // ---------- v10.7.2 : état des voix, montré sur l'Accueil (en cours, prêtes, raté) ----------
 const progress = new Map(); // variété -> { done, total } pendant un téléchargement
@@ -92,7 +93,11 @@ function emitProgress(force = false) {
 // Un son d'un autre type (voix « Voix du Douar » enregistrées sur un téléphone) garde le sien.
 const asMpeg = (blob) => (blob && !blob.type ? blob.slice(0, blob.size, 'audio/mpeg') : blob);
 
-async function readCache(name, { mpeg = false } = {}) {
+// Les voix de robot du site portent leur version dans l'armoire ; une voix enregistrée sur un téléphone n'est jamais un mp3.
+const typeRobot = (type) => /^audio\/(?:mpeg|mp3)\b/i.test(String(type || ''));
+
+// garder(réponse) : choisit les voix à lire (toutes, par défaut).
+async function readCache(name, { mpeg = false, garder = () => true } = {}) {
   const out = new Map();
   if (!hasCaches()) return out;
   try {
@@ -102,7 +107,7 @@ async function readCache(name, { mpeg = false } = {}) {
       const id = cardIdFromKey(request.url);
       if (!id) continue;
       const response = await cache.match(request);
-      if (!response) continue;
+      if (!response || !garder(response)) continue;
       const blob = await response.blob();
       if (blob && blob.size) out.set(id, mpeg ? asMpeg(blob) : blob);
     }
@@ -114,6 +119,7 @@ async function readCache(name, { mpeg = false } = {}) {
 export function loadAmazighVoices(lang) {
   const code = isAmazighLang(lang) ? lang : null;
   const token = ++loadToken;
+  loadingLang = code;
   loading = (async () => {
     const [parent, pack] = code
       ? await Promise.all([readCache(parentCacheName(code)), readCache(packCacheName(code), { mpeg: true })])
@@ -156,6 +162,12 @@ export function amazighVoiceStatus(lang) {
 function ensureLoaded(lang) {
   if (memory.lang !== lang && !loading) loadAmazighVoices(lang);
   return memory.lang === lang;
+}
+
+// Lot AL (A03-22) : avant de dire une carte, attend que les voix de sa variété soient en mémoire (3 s au plus).
+export function amazighVoicesReady(lang, ms = 3000) {
+  if (!isAmazighLang(lang) || memory.lang === lang) return Promise.resolve();
+  return within(loading && loadingLang === lang ? loading : loadAmazighVoices(lang), ms, null);
 }
 
 export const parentAmazighVoice = (lang, cardId) => (isAmazighLang(lang) && ensureLoaded(lang) ? memory.parent.get(cardId) || null : null);
@@ -201,11 +213,15 @@ export async function getInstalledVoicePacks() {
   return state;
 }
 
+// Change une variété dans un réglage { variété: … }, d'un bloc : une lecture ratée n'efface jamais les autres variétés.
+const changerReglage = (cle, lang, valeur) => db.updateSetting(cle, (saved) => {
+  const state = saved && typeof saved === 'object' && !Array.isArray(saved) ? { ...saved } : {};
+  if (valeur) state[lang] = valeur; else delete state[lang];
+  return state;
+});
+
 async function savePackState(lang, info) {
-  const state = await getInstalledVoicePacks();
-  if (info) state[lang] = info; else delete state[lang];
-  known.packs = state;
-  await db.setSetting(PACK_STATE_KEY, state);
+  known.packs = await changerReglage(PACK_STATE_KEY, lang, info);
 }
 
 async function countPackVoices(lang) {
@@ -226,10 +242,10 @@ async function getDeclinedPacks() {
 }
 
 async function setDeclined(lang, declined) {
-  const state = await getDeclinedPacks();
-  if (declined) state[lang] = true; else delete state[lang];
-  known.declined = state;
-  await db.setSetting(PACK_DECLINED_KEY, state).catch(() => {});
+  known.declined = { ...(known.declined || {}), [lang]: declined };
+  try {
+    known.declined = await changerReglage(PACK_DECLINED_KEY, lang, declined);
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'pack_declined_not_saved', { module: 'modules/voice-packs.js', sev: 'warn' }); }
 }
 
 // v10.7.2 : l'Accueil lit l'état des packs une fois au démarrage (sans bloquer l'écran).
@@ -241,11 +257,13 @@ export function readAmazighPackState() {
 const FETCH_WAIT_MS = 20000;
 const PARALLEL_DOWNLOADS = 6;
 const PACK_VERSION_HEADER = 'X-Kalimati-Pack-Version'; // v10.7.2 : version du pack de chaque voix gardée
-async function fetchWithin(url) {
+// lire : ce qu'on fait de la réponse. La limite couvre aussi la lecture du fichier, pas seulement son début (A04-20).
+async function fetchWithin(url, lire) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), FETCH_WAIT_MS) : null;
   try {
-    return await fetch(url, { cache: 'no-cache', signal: controller ? controller.signal : undefined });
+    const response = await fetch(url, { cache: 'no-cache', signal: controller ? controller.signal : undefined });
+    return response.ok ? await lire(response) : null;
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -254,9 +272,7 @@ async function fetchWithin(url) {
 // Liste des voix publiée sur le site (voix/amz-<variété>-index.json), ou null.
 async function fetchPackIndex(lang) {
   try {
-    const response = await fetchWithin(`./voix/amz-${lang}-index.json`);
-    if (!response.ok) return null;
-    const index = await response.json();
+    const index = await fetchWithin(`./voix/amz-${lang}-index.json`, (response) => response.json());
     return index && index.lang === lang && index.entries && typeof index.entries === 'object' && !Array.isArray(index.entries) ? index : null;
   } catch {
     return null;
@@ -290,12 +306,14 @@ export async function downloadAmazighVoicePack(lang, { onProgress, index: knownI
   emitProgress(true);
   try {
     const noCache = { match: async () => undefined, put: async () => {} };
+    const dejaLa = await countPackVoices(lang); // ce que la famille avait avant ce téléchargement
     const cache = hasCaches() ? await caches.open(packCacheName(lang)) : noCache;
-    if (!hasCaches()) memoryOnly.set(lang, new Map());
+    if (!hasCaches() && !memoryOnly.has(lang)) memoryOnly.set(lang, new Map());
     // v10.7.1 : des voix humaines importées (« Voix du Douar ») ne sont jamais remplacées par des voix d'essai.
     // v10.7.3 : la base du téléphone a 6 s pour répondre (sur iPhone, elle peut rester bloquée).
+    // Lot AL (A03-23) : état illisible ou absent alors que des voix sans version sont là = peut-être des voix humaines, on les garde.
     const before = (await within(getInstalledVoicePacks(), STEP_WAIT_MS, {}))[lang];
-    const keepHuman = Boolean(before && before.source === 'douar');
+    let keepHuman = Boolean(before && before.source === 'douar');
     const version = String(Number(index.version) || 1);
     const sameVersion = Boolean(before && before.source === 'site' && String(Number(before.version) || 1) === version);
     // v10.7.2 : plusieurs voix à la fois (avant : une par une, 20 s ou plus sur téléphone) ; chaque carte parle
@@ -316,13 +334,16 @@ export async function downloadAmazighVoicePack(lang, { onProgress, index: knownI
       try {
         const old = await cache.match(key);
         const oldVersion = old ? old.headers.get(PACK_VERSION_HEADER) : null;
-        if (old && (keepHuman || oldVersion === version || (!oldVersion && sameVersion))) {
+        // Dans un pack « Voix du Douar », seules les voix humaines (sans version) sont protégées, pas les voix de robot.
+        const inconnue = Boolean(old && !oldVersion && !before);
+        if (old && ((keepHuman && !oldVersion) || inconnue || oldVersion === version || (!oldVersion && sameVersion))) {
           const blob = await old.blob();
+          if (inconnue && blob.size) keepHuman = true;
           if (blob.size) { saved += 1; keep(id, keepHuman ? blob : asMpeg(blob)); return; }
         }
-        const response = await fetchWithin(key);
-        if (!response.ok) return;
-        const blob = asMpeg(await response.blob());
+        const recu = await fetchWithin(key, (response) => response.blob());
+        if (!recu) return;
+        const blob = asMpeg(recu);
         if (!blob.size || blob.size > MAX_VOICE_BYTES) return;
         await cache.put(key, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg', [PACK_VERSION_HEADER]: version } }));
         saved += 1;
@@ -351,7 +372,14 @@ export async function downloadAmazighVoicePack(lang, { onProgress, index: knownI
       if (memory.lang === lang) memory.pack = new Map();
       throw new Error('Téléchargement arrêté : pack supprimé.');
     }
+    // Lot AL (A03-23) : mémoire pleine. Les voix d'avant (voix humaines importées, ancien pack) restent ; une voix refusée
+    // garde son ancienne version. L'armoire n'est vidée que si elle était vide au départ.
     if (full) {
+      logDiagnostic(LOG_TYPES.STORAGE_QUOTA, 'voice_pack_memory_full', { packId: `amz-${lang}`, sev: 'warn' });
+      if (dejaLa) {
+        if (memory.lang === lang) await loadAmazighVoices(lang);
+        throw fullMemoryError();
+      }
       if (hasCaches()) await caches.delete(packCacheName(lang)).catch(() => {});
       await savePackState(lang, null).catch(() => {});
       if (memory.lang === lang) memory.pack = new Map();
@@ -467,7 +495,7 @@ export function autoInstallAmazighVoicePack(lang) {
       step('téléchargement');
       const done = await downloadAmazighVoicePack(lang, { index });
       state.complete = Boolean(done && done.count >= expected);
-      if (done && done.count < expected) logDiagnostic(LOG_TYPES.SYNC_PACK, `voice_pack_incomplete ${done.count}/${expected}`, { packId: `amz-${lang}`, sev: 'info' }); // v10.8
+      if (done && done.count < expected) logDiagnostic(LOG_TYPES.SYNC_PACK, 'voice_pack_incomplete', { packId: `amz-${lang}`, sev: 'info' }); // v10.8
       if (done && !hasCaches()) logDiagnostic(LOG_TYPES.SYNC_PACK, 'no_cache_storage_memory_only', { packId: `amz-${lang}`, sev: 'info' }); // v10.8
       return done;
     } catch (err) {
@@ -527,11 +555,17 @@ function base64ToBlob(b64, type) {
   return new Blob([bytes], { type });
 }
 
-// Prépare le fichier (voix du parent d'abord, puis voix du pack). Aucune donnée d'enfant :
+// Prépare le fichier (voix du parent d'abord, puis voix humaines reçues d'une autre famille). Aucune donnée d'enfant :
 // ni prénom, ni âge, ni score, ni photo, ni carte personnelle.
+// Lot AL (A03-24) : jamais les voix de robot du site : le fichier est présenté comme des voix d'adultes.
 export async function exportDouarVoicePack(lang) {
   if (!isAmazighLang(lang)) throw new Error('Choisissez une variété amazighe.');
-  const [parent, pack] = await Promise.all([readCache(parentCacheName(lang)), readCache(packCacheName(lang))]);
+  const info = (await getInstalledVoicePacks().catch(() => ({})))[lang];
+  const humaine = (response) => !response.headers.get(PACK_VERSION_HEADER) && !(info.trial && typeRobot(response.headers.get('Content-Type')));
+  const [parent, pack] = await Promise.all([
+    readCache(parentCacheName(lang)),
+    info && info.source === 'douar' ? readCache(packCacheName(lang), { garder: humaine }) : new Map(),
+  ]);
   const voices = {};
   for (const source of [parent, pack]) {
     for (const [cardId, blob] of source) {
@@ -541,7 +575,7 @@ export async function exportDouarVoicePack(lang) {
   }
   const count = Object.keys(voices).length;
   if (!count) throw new Error(`Aucune voix ${langInfo(lang).name} à partager. Enregistrez d’abord votre voix sur des cartes (mode parent).`);
-  const payload = { format: DOUAR_FORMAT, lang, createdAt: new Date().toISOString().slice(0, 10), count, voices };
+  const payload = { format: DOUAR_FORMAT, lang, createdAt: dayKey(), count, adultes: true, voices };
   const fileName = `voix-du-douar-${lang}-${payload.createdAt}.kalimati-voicepack.json`;
   return { fileName, count, file: new File([JSON.stringify(payload)], fileName, { type: 'application/json' }) };
 }
@@ -550,39 +584,52 @@ export async function importDouarVoicePack(file) {
   if (!file) throw new Error('Aucun fichier choisi.');
   if (file.size > MAX_IMPORT_BYTES) throw new Error('Fichier trop gros pour « Voix du Douar » (40 Mo au plus).');
   if (!hasCaches()) throw new Error('Ce navigateur ne peut pas garder de voix hors ligne.');
-  let raw = null;
+  let raw;
   try { raw = JSON.parse(await file.text()); } catch { raw = null; }
   if (!raw || raw.format !== DOUAR_FORMAT || !isAmazighLang(raw.lang) || !raw.voices || typeof raw.voices !== 'object' || Array.isArray(raw.voices)) {
     throw new Error('Ce fichier n’est pas un fichier « Voix du Douar ».');
   }
   const { lang } = raw;
+  const before = (await getInstalledVoicePacks().catch(() => ({})))[lang];
   const cache = await caches.open(packCacheName(lang));
   let imported = 0;
   let skipped = 0;
+  let robots = 0;
+  let full = false;
   for (const [cardId, item] of Object.entries(raw.voices).slice(0, MAX_VOICES)) {
     const data = item && typeof item.dataBase64 === 'string' ? item.dataBase64 : '';
     if (!shareableId(cardId) || !data || data.length > Math.ceil(MAX_VOICE_BYTES / 3) * 4 + 8) { skipped += 1; continue; }
     const type = safeAudioType(item.mime);
-    let blob = null;
+    let blob;
     try { blob = base64ToBlob(data, type); } catch { blob = null; }
     if (!blob || !blob.size) { skipped += 1; continue; }
+    // Lot AL (A03-24) : les fichiers préparés avant ce lot contenaient aussi des voix de robot. Elles sont rangées
+    // comme telles : « Mettre à jour » pourra les remplacer, et elles ne prennent jamais la place d'une voix humaine.
+    const robot = raw.adultes !== true && typeRobot(type);
     try {
-      await cache.put(packKey(lang, cardId), new Response(blob, { headers: { 'Content-Type': type } }));
+      if (robot && before?.source === 'douar') {
+        const old = await cache.match(packKey(lang, cardId));
+        if (old && !old.headers.get(PACK_VERSION_HEADER)) { skipped += 1; continue; }
+      }
+      await cache.put(packKey(lang, cardId), new Response(blob, { headers: { 'Content-Type': type, ...(robot ? { [PACK_VERSION_HEADER]: '0' } : {}) } }));
       imported += 1;
+      if (robot) robots += 1;
     } catch (err) {
-      if (quotaError(err)) throw fullMemoryError();
+      if (quotaError(err)) { full = true; break; }
       skipped += 1;
     }
   }
+  if (full) logDiagnostic(LOG_TYPES.STORAGE_QUOTA, 'douar_import_memory_full', { packId: `amz-${lang}`, sev: 'warn' });
   if (!imported) {
     if (!(await countPackVoices(lang))) await caches.delete(packCacheName(lang)).catch(() => {});
+    if (full) throw fullMemoryError();
     throw new Error('Aucune voix utilisable dans ce fichier.');
   }
   // v10.7.1 : si des voix d'essai (robot) étaient déjà là, on le garde en mémoire (Progrès le dit).
-  const before = (await getInstalledVoicePacks().catch(() => ({})))[lang];
-  const trial = Boolean(before && before.trial);
-  await savePackState(lang, { version: Number(before?.version) || 1, count: await countPackVoices(lang), source: 'douar', trial, model: trial ? shortText(before.model) : '', installedAt: new Date().toISOString() });
+  const trial = Boolean(before && before.trial) || robots > 0;
+  await savePackState(lang, { version: Number(before?.version) || 1, count: await countPackVoices(lang), source: 'douar', trial, model: trial ? shortText(before?.model) : '', installedAt: new Date().toISOString() });
   if (memory.lang === lang) await loadAmazighVoices(lang);
   announce();
+  if (full) throw fullMemoryError(); // les voix déjà rangées restent, et sont notées : rien ne viendra les remplacer
   return { lang, importedCount: imported, skipped };
 }

@@ -13,6 +13,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { displayWord } from './word-lang.js';
 import { hasLatinWords, arabicFallback, arabicPart } from './arabe-repli.js';
 import { partieDarija } from './consignes-darija.js';
+import { noter } from './texte-dit.js';
 import { phraseDarija } from './phrases-darija.js';
 import { arabicText } from './ecran-arabe.js';
 const nounMsa = (word) => { const found = arabicText(word, 'ar'); return hasLatinWords(found) ? null : found; };
@@ -46,7 +47,6 @@ const DICT = {
   'Regarde bien…': { dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'انظر جيداً…' },
   'Puzzle terminé !': { dr: 'Puzzle kmel !', dra: 'البازل كمل!', ar: 'اكتمل اللغز!' },
   'Tout est rangé !': { dr: 'Kolchi terta7 !', dra: 'كلشي ترتب!', ar: 'كل شيء مرتب!' },
-  'Dans le bon ordre !': { dr: 'F tertib lme9ada !', dra: 'بالترتيب المقاد!', ar: 'بالترتيب الصحيح!' },
   'Bravo, tout est rangé !': { dr: 'Bravo, kolchi terta7 !', dra: 'برافو، كلشي ترتب!', ar: 'أحسنت، كل شيء مرتب!' },
   'Réponse attendue (pour l’adulte)': { dr: 'Jawab lmontader (l kbir)', dra: 'الجواب المنتظر (للكبير)', ar: 'الإجابة المتوقعة (للبالغ)' },
   'Fais pareil avec tes vrais cubes sur la table.': { dr: 'Dir kif kif b les cubes l7a9i9yin fo9 tabla.', dra: 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', ar: 'افعل مثله بمكعباتك الحقيقية على الطاولة.' },
@@ -56,7 +56,6 @@ const DICT = {
   'Combien en tout ?': { dr: 'Ch7al b koll ?', dra: 'شحال بالكل؟', ar: 'كم في المجموع؟' },
   'Combien ?': { dr: 'Ch7al ?', dra: 'شحال؟', ar: 'كم؟' },
   'Montre-moi ce qui ne se mange pas': { dr: 'Wri li ma kayttekelsch', dra: 'وري لي ما كيتاكلش', ar: 'أرني ما لا يؤكل' },
-  'Toutes les images sont passées !': { dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
   '🔀 Autre exemple': { dr: '🔀 Mital akhor', dra: '🔀 مثال آخر', ar: '🔀 مثال آخر' },
   // L S-13 : consignes fixes des générateurs ex-next.js et ex-online.js.
   'Du plus petit au plus grand': { dr: 'Men sghir l kbir', dra: 'من صغير لكبير', ar: 'من الأصغر إلى الأكبر' },
@@ -157,7 +156,17 @@ function noFrench(text, lang, raw, entry = null) {
 
 const serre = (text) => text.replace(/«\s+/g, '«').replace(/\s+»/g, '»'); // guillemets arabes collés au mot
 
+// Lot AL (A03-30, A03-31) : la consigne rendue est notée avec sa langue et son texte en lettres arabes ; la voix les suit.
+// Quand le mot EST l'exercice (« écris le mot : eau »), il garde sa langue.
+const MOT_EXERCICE = /^(?:Écris le mot|Par quelle lettre|Trouve la petite lettre)/;
 export function exTx(fr, langue, vars) {
+  const out = consigne(fr, langue, vars);
+  const lang = langueEcran(langue);
+  if (!out || !lang || lang === 'fr') return out;
+  return noter(out, lang, { traduit: hasTxTranslation(String(fr), lang), refaire: () => consigne(fr, lang, vars), mots: !MOT_EXERCICE.test(String(fr)) });
+}
+
+function consigne(fr, langue, vars) {
   const lang = langueEcran(langue); // Lot AG : une langue oubliée ne donne plus du français en darija ou en arabe
   const raw = fr === undefined || fr === null ? fr : String(fr);
   if (!raw || lang === 'fr' || !lang) return withVars(raw, lang || 'fr', vars);
@@ -446,7 +455,7 @@ function variantTx(kind, table, fr, langue, stage, turn) {
   }
   // En français aussi, la variante courte / normale / longue doit s'appliquer.
   const out = !lang || lang === 'fr' ? chosen.fr : pickLang(chosen, lang);
-  if (out !== null && out !== undefined) return String(out);
+  if (out !== null && out !== undefined) return noter(String(out), lang, { refaire: () => chosen.dra });
   if (lang && lang !== 'fr') noteMissing(`${kind}-variante`, lang, `${key} (étape ${s})`);
   return exTx(key, lang);
 }

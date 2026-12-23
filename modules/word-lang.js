@@ -16,6 +16,7 @@ import { normWord } from './word-key.js';
 import { GAME_WORDS_DR } from './game-words-dr.js';
 import { getDarijaScript } from './languages.js';
 import { stepWord } from './arabe-repli.js';
+import { noter } from './texte-dit.js'; // Lot AL (A03-30) : l'étape affichée en lettres latines est dite par la vraie voix
 
 const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const LATIN_RE = /[A-Za-z\u00C0-\u024F]/;
@@ -23,7 +24,7 @@ const LATIN_RE = /[A-Za-z\u00C0-\u024F]/;
 const ARABIC_VOICE_LANGS = new Set(['dr', 'ar']);
 
 // Lot AD : étape de séquence dans la langue de l'enfant (darija, sinon arabe classique ; jamais un mélange).
-export const stepIn = (fr, extra, lang) => stepWord(fr, extra, lang, getDarijaScript());
+export const stepIn = (fr, extra, lang) => noter(stepWord(fr, extra, lang, getDarijaScript()), lang, { traduit: false, refaire: () => stepWord(fr, extra, lang, 'arabe') });
 export const hasArabicScript = (text) => ARABIC_RE.test(String(text || ''));
 const hasLatinLetters = (text) => LATIN_RE.test(String(text || ''));
 
