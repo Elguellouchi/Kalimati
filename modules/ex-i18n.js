@@ -61,7 +61,7 @@ const DICT = {
   // L S-13 : consignes fixes des générateurs ex-next.js et ex-online.js.
   'Du plus petit au plus grand': { dr: 'Men sghir l kbir', dra: 'من صغير لكبير', ar: 'من الأصغر إلى الأكبر' },
   'À qui est cette ombre ?': { dr: 'Lmen had ddel ?', dra: 'لمن هاد الضل؟', ar: 'لمن هذا الظل؟' },
-  'Regarde ce que je fais avec les objets': { dr: 'Chouf chno kandir b l7wayej', dra: 'شوف شنو كندير بالحوايج', ar: 'ننظر ماذا أفعل بالأشياء' },
+  'Regarde ce que je fais avec les objets': { dr: 'Chouf chno kandir b l7wayej', dra: 'شوف شنو كندير بالحوايج', ar: 'ننظر: هكذا نفعل بالأشياء' },
   'Comment on appelle tout ça ?': { dr: 'Chno smiyat hadchi kaml ?', dra: 'شنو سميات هادشي كامل؟', ar: 'ماذا نسمي كل هذا؟' },
   'Memory : chacun son tour !': { dr: 'Memory : kol wa7ed b dor !', dra: 'ميموري: كل واحد بدور!', ar: 'لعبة الذاكرة: كل واحد بدوره!' },
   'Trouve le même en dessin': { dr: 'L9a li kif kif f rrasm', dra: 'لقى لي كيف كيف فالرسم', ar: 'نبحث عن نفس الشيء في الرسم' },

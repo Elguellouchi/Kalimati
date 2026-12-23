@@ -77,7 +77,7 @@ export const TEXTES = [
   ["Je crie","أصرخ"],
   ["Je pars","أذهب"],
   ["Mon doudou est trop haut sur l'étagère.","دميتي في مكان عال جدا على الرف."],
-  ["Je grimpe sur l'étagère","أتسلق بمفردي"],
+  ["Je grimpe sur l'étagère","أتسلق الرف"],
   ["Je pleure","أبكي"],
   ["Un avion passe dans le ciel !","طائرة تمر في السماء!"],
   ["Regarde, un avion !","هناك، طائرة!","هاهي طيارة!"],

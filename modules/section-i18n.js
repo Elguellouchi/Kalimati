@@ -373,7 +373,7 @@ const EX_UI_AR = {
   exYourTurn: '🎙️ دورك!',
   exStop: '⏹ توقف',
   exListenPhrase: '🔊 الاستماع إلى الجملة',
-  exSayInstruction: '🔊 قول التعليمات',
+  exSayInstruction: '🔊 سماع التعليمات',
   exInstruction: 'التعليمة',
   exAdultText: '👁 نص للبالغ',
   exOnScreen: '📱 على الشاشة',
