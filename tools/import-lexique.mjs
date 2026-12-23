@@ -5,6 +5,7 @@ import { CATEGORIES, defaultCards } from '../data.js';
 import { importLexique, parseCsv, renderLexiqueBundle } from '../modules/lexique-import.js';
 import { lanceDirectement } from './lance-directement.mjs';
 import { VOICE_LANGS } from '../modules/lexique-voices.js';
+import { listePrivee, PHRASES } from './prenoms-prives.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const defaults = {
@@ -116,11 +117,18 @@ export async function runImport(args) {
     readUtf8(resolve(root, 'voix/index.json'), 'lecture_index_vocal_impossible'),
   ]);
   const sourceRows = parseCsv(sourceText).rows.length;
-  if (sourceRows && !options.forbidden) {
-    console.error('liste_interdite_obligatoire');
+  // 11.07 (réponse 73) : sans --forbidden, la liste privée (KALIMATI_PRENOMS ou KALIMATI_PRENOMS_FICHIER) sert.
+  const privee = listePrivee();
+  if (!['lue', 'absente'].includes(privee.etat)) {
+    console.error(PHRASES[privee.etat]);
     return 1;
   }
-  const names = forbiddenNames(syntheticText);
+  if (sourceRows && !options.forbidden && !privee.prenoms.length) {
+    console.error('liste_interdite_obligatoire');
+    console.error(PHRASES.absente);
+    return 1;
+  }
+  const names = [...forbiddenNames(syntheticText), ...privee.prenoms];
   if (options.forbidden) {
     // Lot AL (A23-14) : une liste vide (ou seulement des commentaires) ne vérifie rien. Avant, elle était acceptée sans un mot.
     const given = forbiddenNames(await readUtf8(options.forbidden, 'lecture_liste_interdite_impossible'));
