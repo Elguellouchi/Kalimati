@@ -10,6 +10,7 @@
 
 /* Le hub respire : un peu plus haut que 45 % de l’écran, jamais plein écran. */
 body.parent .parent-bar.open {
+  max-height: min(70vh, 680px); /* Lot AL (C02-25) : secours des vieux téléphones, qui ignorent dvh */
   max-height: min(70dvh, 680px);
   padding-bottom: 12px;
 }
@@ -52,9 +53,9 @@ body #parent-bar .hub-screen-sub {
 
 body #parent-bar .hub-back {
   flex: none;
-  width: 38px;
-  height: 38px;
-  min-height: 38px;
+  width: 44px; /* Lot AL (C02-31) : 44 px au moins, comme tous les boutons à toucher */
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -181,6 +182,8 @@ body #parent-bar .hub-body > .seg > button { flex: 1 1 0; min-height: 44px; }
 body #parent-bar .hub-body > .pb-hint,
 body #parent-bar .hub-body > .backup-panel,
 body #parent-bar .hub-help { flex: 1 1 100%; }
+/* Lot AL (C02-27) : sans couleur ici, le navigateur mettait son bleu foncé, illisible en sombre. */
+body #parent-bar .hub-privacy-link a { color: var(--brand); }
 
 body #parent-bar .backup-state-card { flex: 1 1 100%; }
 
@@ -286,9 +289,9 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
 
 .progress-screen .pg-round {
   flex: none;
-  width: 38px;
-  height: 38px;
-  min-height: 38px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -319,6 +322,7 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
 
 .progress-screen .pg-tab {
   flex: none;
+  min-height: 44px;
   padding: 8px 10px;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -441,7 +445,7 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
   flex: none;
   padding: 6px 14px;
   border-radius: 999px;
-  background: var(--doux-sand, #EFE6D3);
+  background: var(--surface-mid); /* Lot AL (C02-13) : --doux-sand n'existait nulle part, le fond restait clair en sombre */
   color: var(--brand-dark, #165546);
   font-size: 13.5px;
   font-weight: 800;
@@ -487,7 +491,8 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
 .socle-switch-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .socle-switch-text strong { font-size: 18px; color: var(--text); }
 .socle-switch-label { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
-.socle-switch { width: 52px; height: 30px; accent-color: var(--brand); }
+/* Lot AL (C02-23) : style.css ramène toutes les cases à cocher à 24 px ; celle-ci garde sa taille d'interrupteur. */
+input.socle-switch[type="checkbox"] { width: 52px; height: 30px; accent-color: var(--brand); }
 .socle-section-label { margin: 18px 2px 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .socle-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-bottom: 10px; padding: 14px 16px; }
 .socle-row-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--soft); font-size: 19px; }

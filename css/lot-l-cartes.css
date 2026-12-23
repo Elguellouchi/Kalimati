@@ -78,7 +78,7 @@
   min-height: 30px;
   border-radius: 50%;
   background: var(--brand);
-  color: #fff;
+  color: var(--text-on-brand);
   font-size: 18px;
   font-weight: 800;
   line-height: 1;

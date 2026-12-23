@@ -93,6 +93,7 @@
   --cream: var(--surface-low);
   --card: var(--surface);
   --accent: #FFD54F;
+  --accent-soft: #E2F2EA;
   --tertiary: #6F88A5;
   --neutral: #76726B;
   --terracotta: var(--peach);
@@ -149,6 +150,7 @@
     --focus: #F5CE6B;
     --cream: var(--surface);
     --card: var(--surface);
+    --accent-soft: #1B362C;
     --paper: #161B19;
     --paper-line: #232B28;
     --margin-line: #4A3B2C;
@@ -171,6 +173,8 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   user-select: none; -webkit-user-select: none; overscroll-behavior: none;
 }
+/* Lot AL (C01-17) : une clé, un lien ou un code se sélectionne au doigt quand la copie automatique est refusée. */
+:is(.magic-url, .key-code, .cab-code-big, .share-link-out, .qr-text, input, textarea) { user-select: text; -webkit-user-select: text; }
 button { font: inherit; color: inherit; cursor: pointer; }
 h2 { margin: 0; font-size: 20px; }
 h3 { margin: 6px 0; font-size: 16px; color: var(--brand); }
@@ -185,7 +189,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .strip-cards { flex: 1; display: flex; gap: 8px; overflow-x: auto; }
 .strip.empty .strip-btn:not(.lang):not(.undo) { opacity: .35; pointer-events: none; }
 .strip-btn { flex: none; width: 52px; height: 52px; border: 0; border-radius: 14px; background: var(--bg); font-size: 22px; }
-.strip-btn.play { background: var(--brand); color: #fff; }
+.strip-btn.play { background: var(--brand); color: var(--text-on-brand); }
 .strip-btn.lang { font-size: 15px; font-weight: 800; color: var(--brand); border: 2px solid var(--brand); background: transparent; }
 .toilet {
   flex: none; width: 86px; border: 4px solid var(--peach); border-radius: var(--radius); background: var(--surface);
@@ -198,7 +202,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .lock { flex: none; width: 60px; border: 0; border-radius: var(--radius); background: var(--surface); font-size: 26px; position: relative; overflow: hidden; touch-action: none; }
 .lock.holding::after { content: ""; position: absolute; inset: 0; background: rgb(31 111 92 / .35); animation: fill 3s linear forwards; transform-origin: bottom; }
 @keyframes fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-body.parent .lock { background: var(--brand); color: #fff; }
+body.parent .lock { background: var(--brand); color: var(--text-on-brand); }
 .lock .lock-on, body.parent .lock .lock-off { display: none; }
 body.parent .lock .lock-on { display: inline; }
 .lock .ui-icon { display: block; margin: auto; }
@@ -218,7 +222,7 @@ html.trial body.parent .trial-badge { display: inline-flex; }
 .pb-hint { color: var(--muted); font-size: 13px; width: 100%; }
 .seg { display: inline-flex; flex-wrap: wrap; border-radius: 12px; overflow: hidden; border: 2px solid var(--brand); }
 .seg button { border: 0; background: transparent; padding: 8px 12px; }
-.seg button.active { background: var(--brand); color: #fff; }
+.seg button.active { background: var(--brand); color: var(--text-on-brand); }
 .seg.small button { padding: 5px 9px; font-size: 13px; }
 select, input { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--muted); background: var(--surface); color: var(--text); }
 input[type="checkbox"] { width: 20px; height: 20px; }
@@ -228,7 +232,7 @@ input[type="checkbox"] { width: 20px; height: 20px; }
 .spaces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 6px var(--gap) var(--gap); background: var(--bg); border-top: 1px solid var(--line); }
 .space-btn { border: 0; border-radius: 14px; background: var(--surface); padding: 6px 2px; display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 700; position: relative; min-height: 56px; }
 .space-btn .emoji { font-size: 24px; }
-.space-btn.active { background: var(--brand); color: #fff; }
+.space-btn.active { background: var(--brand); color: var(--text-on-brand); }
 .mini-lock { position: absolute; top: 2px; right: 6px; font-size: 11px; }
 
 /* ---------- Images : vraie photo > illustration > emoji en grand ---------- */
@@ -292,11 +296,11 @@ body.parent .photo-btn { display: grid; }
 /* v10.7 : pastille courte « 🎙️ SHI » (voix amazighe à enregistrer), en haut à gauche, sans cacher l'image. */
 .badge.amz-voice { top: 8px; left: 6px; white-space: nowrap; font-size: 10px; padding: 2px 4px; background: #FFF3D6; color: #6B4E00; }
 .card:has(.badge.hidden-badge) .badge.amz-voice { top: 36px; }
-.badge.add-photo { top: 10px; left: 4px; right: 4px; text-align: center; background: var(--brand); color: #fff; }
+.badge.add-photo { top: 10px; left: 4px; right: 4px; text-align: center; background: var(--brand); color: var(--text-on-brand); }
 body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed var(--brand); outline-offset: -9px; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 var(--gap) var(--gap); font-size: 12px; color: var(--muted); }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-inline-end: 4px; vertical-align: middle; }
-.video-overlay { position: fixed; inset: 0; background: rgb(0 0 0 / .55); display: grid; place-items: center; z-index: 20; }
+.video-overlay { position: fixed; inset: 0; background: rgb(0 0 0 / .55); display: grid; place-items: center; z-index: 80; }
 .video-overlay video { max-width: 90vw; max-height: 70vh; border-radius: 22px; background: #000; }
 
 /* ---------- Écrans Séance / Routines / Émotions / Progrès ---------- */
@@ -340,7 +344,7 @@ body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed
 
 /* Boutons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--bg); color: var(--text); font-size: 15px; min-height: 44px; }
-.btn.primary { background: var(--brand); color: #fff; }
+.btn.primary { background: var(--brand); color: var(--text-on-brand); }
 .btn.danger { background: var(--danger); color: #fff; }
 .btn.ghost { background: transparent; border: 1px solid var(--muted); }
 .btn.ghost.active { background: var(--soft); border-color: var(--brand); }
@@ -410,7 +414,7 @@ body:not(.parent) .rating-adult { display: none !important; }
 .step .label { font-size: 14px; font-weight: 600; text-align: center; }
 .step-num { position: absolute; top: 4px; left: 8px; font-weight: 800; color: var(--muted); }
 .step.current { border-color: #4FC3B8; }
-.step.done { border-color: #1F6F5C; background: #E2F4EB; }
+.step.done { border-color: var(--success); background: var(--success-fill); color: var(--success-ink); }
 .step.done::after { content: "✅"; position: absolute; top: 4px; right: 6px; }
 .step.faded-img .visual { opacity: 0; }
 
@@ -514,13 +518,14 @@ body:not(.parent) .rating-adult { display: none !important; }
 /* PECS, dénomination */
 .pecs-hand { align-self: center; display: flex; flex-direction: column; align-items: center; font-size: 56px; padding: 10px 30px; border: 4px dashed var(--peach); border-radius: 26px; background: var(--surface); transition: background .4s ease; }
 .pecs-hand span { font-size: 14px; font-weight: 700; }
-.pecs-hand.received { background: #FDE7EF; }
+.pecs-hand.received { background: var(--pastel-social); }
 .pecs-center { display: flex; justify-content: center; padding: 20px 0; }
 .pecs-card { touch-action: none; cursor: grab; }
 .g3-row { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 6px; align-items: center; background: var(--surface); border-radius: 12px; padding: 6px 10px; }
 .g3-row .emoji { font-size: 28px; }
 .pill-btn { border: 2px solid var(--line); border-radius: 999px; background: transparent; padding: 6px 10px; font-size: 13px; }
-.pill-btn.on { border-color: #1F6F5C; background: #E2F4EB; }
+/* Lot AL (C01-09) : « active » sert à l'assistant de création (Fille / Garçon). */
+.pill-btn:is(.on, .active) { border-color: var(--success); background: var(--success-fill); color: var(--success-ink); }
 .reveal[hidden] { display: none; }
 
 /* Social */
@@ -540,7 +545,7 @@ body:not(.parent) .rating-adult { display: none !important; }
 .ft-arrow { font-size: 36px; color: var(--brand); }
 .eff-table { display: flex; flex-direction: column; gap: 4px; }
 .eff-row { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 6px; padding: 6px 8px; border-radius: 10px; background: var(--surface); font-size: 14px; }
-.eff-row.ok { background: #E2F4EB; }
+.eff-row.ok { background: var(--success-fill); color: var(--success-ink); }
 
 /* Académique */
 .letter-card { align-self: center; font-size: clamp(90px, 30vw, 160px); font-weight: 800; color: var(--brand); background: var(--surface); border-radius: 26px; padding: 0 40px; line-height: 1.2; border: 4px solid var(--line); }
@@ -560,7 +565,7 @@ body:not(.parent) .rating-adult { display: none !important; }
 .count-mat { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 20px 0; }
 .count-token { position: relative; width: 74px; height: 74px; border-radius: 50%; border: 4px solid var(--line); background: var(--surface); font-size: 40px; transition: background .3s ease, border-color .3s ease; }
 .count-token.counted { background: var(--soft); border-color: #4FC3B8; }
-.count-badge { position: absolute; top: -10px; right: -6px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 16px; font-weight: 800; display: grid; place-items: center; }
+.count-badge { position: absolute; top: -10px; right: -6px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: var(--text-on-brand); font-size: 16px; font-weight: 800; display: grid; place-items: center; }
 .dots { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 220px; align-self: center; padding: 20px; background: var(--surface); border-radius: 22px; }
 .dots .dot { width: 36px; height: 36px; border-radius: 50%; background: #F57C00; }
 .clouds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -591,16 +596,16 @@ body:not(.parent) .rating-adult { display: none !important; }
 .progress-bar span { display: block; height: 100%; background: #4FC3B8; border-radius: 999px; }
 .matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
 .matrix th, .matrix td { padding: 6px; border-bottom: 1px solid var(--line); text-align: center; }
-.matrix td.ok { background: #E2F4EB; color: var(--plus); font-weight: 700; }
+.matrix td.ok { background: var(--success-fill); color: var(--success-ink); font-weight: 700; }
 
 /* ---------- Fenêtres (carte, photo) ---------- */
-dialog { border: 0; border-radius: 22px; padding: 0; width: min(560px, 94vw); max-height: 92vh; background: var(--surface); color: var(--text); }
+dialog { border: 0; border-radius: 22px; padding: 0; width: min(560px, 94vw); max-height: 92vh; max-height: 92dvh; background: var(--surface); color: var(--text); }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 .editor { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
 .editor h2 { margin: 0; font-size: 20px; }
 .editor label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
 .editor label.btn { flex-direction: row; color: var(--text); font-size: 15px; }
-.editor label.btn.primary { color: #fff; }
+.editor label.btn.primary { color: var(--text-on-brand); }
 .editor label.check { flex-direction: row; align-items: center; }
 .editor fieldset { border: 1px solid var(--muted); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
 .ed-photo { height: 180px; display: grid; place-items: center; background: var(--bg); border-radius: 14px; overflow: hidden; }
@@ -759,6 +764,14 @@ body.is-fatal #morph-slot { display: none; }
   body > *:not(.print-area) { display: none !important; }
   body { background: #fff; display: block; }
   .print-area { display: block; color: #000; }
+  /* Lot AL (C01-19) : le thème Noir et blanc écrit en blanc sur noir à l'écran ; sur le papier, tout redevient noir sur blanc. */
+  :root[data-theme="contraste"] body { background: #FFF !important; }
+  :root[data-theme="contraste"] .print-area {
+    --bg: #FFF; --surface: #FFF; --surface-low: #FFF; --surface-mid: #FFF; --surface-high: #FFF; --soft: #FFF; --brand-soft: #FFF;
+    --text: #000; --muted: #333; --line: #000; --line-strong: #000; --brand: #000; --brand-dark: #000;
+  }
+  :root[data-theme="contraste"] .print-area :is(*, .note, .card-box) { color: #000 !important; }
+  :root[data-theme="contraste"] .print-area .card-box { background: #FFF !important; }
   .print-sheet h1 { font-size: 20px; }
   .cut-strip { display: flex; align-items: center; gap: 10px; height: 3.2cm; border: 2px solid #ccc; border-radius: 10px; margin-bottom: .6cm; padding: 0 .4cm; }
   .cut-line { flex: 1; border-top: 3px dashed #000; }
@@ -823,8 +836,8 @@ body.is-fatal #morph-slot { display: none; }
 .level-badge { font-size: 17px; color: #8A5A00; }
 .level-stars { font-size: 18px; letter-spacing: 2px; }
 .net { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
-.net.on { background: #E2F4EB; color: var(--plus); }
-.net.off { background: #EFE9E2; color: var(--minus); }
+.net.on { background: var(--success-fill); color: var(--success-ink); }
+.net.off { background: var(--surface-mid); color: var(--minus); }
 .level-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .level-tools input { width: 84px; padding: 5px 8px; }
 .level-tools select { padding: 5px 8px; }
@@ -908,9 +921,8 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 /* Le texte reste dans l'encre du thème : le prune ne sert qu'au liseré et à l'icône ouverte.
    En « Doux », le fond reste clair même si le téléphone est en sombre : un prune clair
    tomberait sous AA. L'état est porté par le libellé, le cadenas et la bordure. */
-:root[data-theme="contraste"] .parent-mode-banner { background: #FFF !important; color: #000 !important; border: 2px solid #000; }
-:root[data-theme="contraste"] .home-adult.adult-door { background: #FFF !important; color: #000 !important; border: 2px solid #000; }
-:root[data-theme="contraste"] .adult-door-text strong { color: #000 !important; }
+/* Lot AL (C01-15) : ce thème est à fond noir. Les restes à fond blanc rendaient « Réglages et suivi » invisible. */
+:root[data-theme="contraste"] .parent-mode-banner { background: #000 !important; color: #FFF !important; border: 2px solid #FFE600; }
 
 /* Boutons de navigation : gros et toujours au même endroit */
 .screen-head { flex-wrap: wrap; align-items: center; }
@@ -929,7 +941,10 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .section-grid .section-tile:nth-child(6n+6) { background: #FFFDE7; }
 .section-tile .emoji { font-size: 40px; }
 @media (prefers-color-scheme: dark) {
-  .home-tile, .section-tile { color: #2B2B2B; }
+  .home-tile { color: #2B2B2B; }
+  /* Lot AL (C01-08, C02-10) : tuiles sombres sur téléphone sombre, sinon le texte clair tombait sur un pastel clair. */
+  .section-tile { color: var(--text); }
+  .section-grid .section-tile:nth-child(n) { background: var(--surface); }
 }
 
 /* Réponses et récompenses : plus grandes, apparition douce (pas de clignotement) */
@@ -1001,7 +1016,7 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .sched-list { display: flex; flex-direction: column; gap: 8px; }
 .sched-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 3px solid var(--line); border-radius: 18px; padding: 6px 10px; transition: background .6s ease, border-color .6s ease, transform .6s ease; }
 .sched-row.current { border-color: #4FC3B8; box-shadow: 0 0 0 3px var(--soft); }
-.sched-row.done { background: #E2F4EB; border-color: #A5D6A7; }
+.sched-row.done { background: var(--success-fill); border-color: #A5D6A7; }
 .sched-row.done .sched-step .visual { opacity: .55; }
 .sched-row.surprise { border-style: dashed; border-color: #FFB74D; }
 .sched-row.just-done { animation: sched-soft 1s ease; }
@@ -1065,7 +1080,7 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .shake-soft { animation: none; box-shadow: 0 0 0 4px var(--amber-fill); border-color: var(--amber); }
 .puzzle-slots { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 8px; }
 .puzzle-slot { position: relative; min-height: 110px; border: 3px dashed var(--line); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; background: var(--bg); text-align: center; font-size: 13px; font-weight: 700; }
-.puzzle-slot.filled { border-style: solid; border-color: #A5D6A7; background: #E2F4EB; animation: pop-in .4s ease; }
+.puzzle-slot.filled { border-style: solid; border-color: var(--success); background: var(--success-fill); color: var(--success-ink); animation: pop-in .4s ease; }
 .puzzle-slot .visual { --vs: 56px; width: 56px; height: 56px; }
 .slot-num { position: absolute; top: 4px; left: 8px; font-weight: 800; color: var(--muted); }
 .puzzle-slot:not(.filled) .slot-num { position: static; font-size: 30px; }
@@ -1153,13 +1168,13 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 /* Lot 10 (L10-04) : pause parent. L'écran de l'enfant ne répond plus, le 🌈 reste au-dessus. */
 .pause-banner {
   position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
-  background: rgb(244 241 234 / .88); color: var(--text); pointer-events: none;
+  background: var(--bg); color: var(--text); pointer-events: none;
   font-size: clamp(56px, 18vw, 140px); font-weight: 900; letter-spacing: .04em;
 }
 .pause-banner[hidden] { display: none; }
 body.paused .talk-rail { display: none; }
 /* Double sécurité quand `inert` n'existe pas : aucune touche ne passe pendant la pause. */
-body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
+body.paused :is(#view, #strip, #spaces, #morph-slot) { pointer-events: none; }
 
 /* v7.2 : 11 langues */
 .home-lang { align-self: center; border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 700; color: var(--brand); }
@@ -1215,10 +1230,11 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 .phoneme-cell { display: flex; flex-direction: column; align-items: center; text-align: center; border-radius: 14px; padding: 8px 4px; border: 3px solid var(--line); background: var(--bg); font-size: 13px; }
 .phoneme-cell strong { font-size: 22px; }
 .phoneme-cell small { font-size: 11px; color: var(--muted); }
-.phoneme-cell.ok { border-color: #1F6F5C; background: #E2F4EB; }
-.phoneme-cell.mid { border-color: #FFB300; background: #FFF8E1; }
-.phoneme-cell.low { border-color: #C28236; background: #FFF4E0; }
-.phoneme-cell .phoneme-status { font-weight: 700; color: var(--text); }
+.phoneme-cell.ok { border-color: var(--success); background: var(--success-fill); color: var(--success-ink); }
+.phoneme-cell.mid { border-color: #FFB300; background: var(--amber-fill); color: var(--amber-ink); }
+.phoneme-cell.low { border-color: #C28236; background: var(--amber-fill); color: var(--amber-ink); }
+.phoneme-cell:is(.ok, .mid, .low) small { color: inherit; }
+.phoneme-cell .phoneme-status { font-weight: 700; }
 .audio-list { display: flex; flex-direction: column; gap: 6px; }
 .audio-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); border-radius: 12px; padding: 6px 10px; font-size: 14px; }
 @media (min-width: 700px) { .ortho-kpis { grid-template-columns: repeat(4, 1fr); } .phoneme-grid { grid-template-columns: repeat(5, 1fr); } }
@@ -1269,6 +1285,8 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 /* Lot K (K2) : sans animation, la bulle apparaît à sa place finale, dans le cadre.
    Le thème Doux coupe `calm-float` : sans `top`, la bulle restait à `bottom: -90px`. */
 :root[data-theme="doux"] .calm-bubble { animation: none; bottom: auto; top: var(--bubble-top, 40%); }
+/* Lot AL (C01-10) : pareil avec « Mouvement réduit » et « Moins de choses à l'écran » de l'application. */
+:is(html.motion-reduced, body.calm-screen) .calm-bubble { animation: none !important; bottom: auto; top: var(--bubble-top, 30%); }
 @media (prefers-reduced-motion: reduce) {
   .calm-bubble { animation: none; bottom: auto; top: var(--bubble-top, 30%); }
   .calm-circle { transition: none; }
@@ -1284,7 +1302,7 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 .invite-result-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px; border-radius: 16px; border: 2px solid #81C784; background: #F4FBF7; margin-top: 8px; }
 .invite-result-card.highlight { border-width: 3px; border-color: #1F6F5C; box-shadow: 0 8px 24px rgb(31 111 92 / .12); }
 .qr-wrap { flex: none; display: grid; place-items: center; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
-.magic-url { display: block; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px dashed #1F6F5C; font-size: 13px; font-weight: 700; color: #0F3D33; word-break: break-all; }
+.magic-url { display: block; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px dashed #1F6F5C; font-size: 13px; font-weight: 700; color: var(--text); word-break: break-all; }
 .admin-invite-row { padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); }
 .zk-table th, .zk-table td { text-align: start; padding: 10px 12px; vertical-align: top; font-size: 14px; }
 .zk-table thead th:first-child { background: #E8F5E9; color: #1B5E20; }
@@ -1293,7 +1311,7 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 .beta-fb-details summary { font-weight: 700; cursor: pointer; color: var(--brand); padding: 4px 0; }
 
 /* Assistant de configuration 1re connexion (Setup Wizard) */
-.wizard-dialog { width: min(640px, 95vw); max-height: 92vh; border: 0; border-radius: 24px; padding: 0; box-shadow: 0 20px 50px rgb(0 0 0 / .32); background: var(--surface); color: var(--text); }
+.wizard-dialog { width: min(640px, 95vw); max-height: 92vh; max-height: 92dvh; border: 0; border-radius: 24px; padding: 0; box-shadow: 0 20px 50px rgb(0 0 0 / .32); background: var(--surface); color: var(--text); }
 .wizard-dialog::backdrop { background: rgb(12 32 27 / .65); backdrop-filter: blur(4px); }
 .wizard-box { padding: 20px; }
 .wizard-header { display: flex; flex-direction: column; gap: 8px; }
@@ -1305,7 +1323,7 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 .wizard-size-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 2.5px solid var(--line); background: var(--bg); text-align: start; cursor: pointer; }
 .wizard-size-card.active { border-color: var(--brand); background: var(--soft); }
 .key-vault-box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: #FFF8E1; border: 2px solid #FFB74D; }
-.key-code { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: var(--brand-dark); background: #fff; padding: 8px 12px; border-radius: 10px; border: 1px solid #FFE082; text-align: center; }
+.key-code { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: var(--brand-dark); background: var(--surface); padding: 8px 12px; border-radius: 10px; border: 1px solid #FFE082; text-align: center; }
 .soft-green { background: #F1F8F5; border-color: #A5D6A7; }
 .err-text { color: #A0631F; font-weight: 700; }
 .row.spread { justify-content: space-between; }
@@ -1351,7 +1369,10 @@ body { letter-spacing: .015em; }
 .section-tile:active, .choice:active, .card:active, .goal-row:active, .theme-tile:active, .sticker-pick:active {
   transform: var(--press-transform); box-shadow: var(--tile-shadow-pressed);
 }
-.card { background: color-mix(in srgb, var(--gram, #999) 9%, var(--surface)); }
+/* Lot AL (C01-24) : un vieux téléphone sans color-mix garde le fond simple (avant : fond transparent). */
+@supports (color: color-mix(in srgb, black, white)) {
+  .card { background: color-mix(in srgb, var(--gram, #999) 9%, var(--surface)); }
+}
 .btn, .choice, .section-tile, .rating-row .btn { min-height: 64px; }
 .btn.tiny, .btn.ghost.tiny { min-height: 44px; }
 .strip-btn.play:active, .btn.primary:active { transform: var(--press-transform); }
@@ -1402,17 +1423,18 @@ dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px
 
 /* ---------- Fenêtre « choisis ton autocollant » et Jardin ---------- */
 .kid-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(255 248 240 / .25); backdrop-filter: blur(3px); animation: fade-in .25s ease-out; }
-.kid-modal { width: min(560px, 100%); max-height: 92vh; overflow: auto; background: var(--surface); border-radius: 28px; padding: 18px; box-shadow: var(--modal-shadow); display: flex; flex-direction: column; gap: 12px; animation: pop-in .3s ease-out; }
+.kid-modal { width: min(560px, 100%); max-height: 92vh; max-height: 92dvh; overflow: auto; background: var(--surface); border-radius: 28px; padding: 18px; box-shadow: var(--modal-shadow); display: flex; flex-direction: column; gap: 12px; animation: pop-in .3s ease-out; }
 @keyframes fade-in { from { opacity: 0; } }
 .picker-head, .garden-head { display: flex; align-items: center; gap: 12px; }
 .garden-head { justify-content: space-between; }
 .friend { width: 84px; height: 98px; flex: none; }
 .friend.hop { animation: kid-pop .32s ease-out; }
 .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.theme-tile { border: 0; min-height: 110px; background: var(--pastel-noun); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 18px; font-weight: 700; }
-.theme-tile:nth-child(2) { background: var(--pastel-verb); }
-.theme-tile:nth-child(3) { background: var(--pastel-place); }
-.theme-tile:nth-child(4) { background: var(--pastel-social); }
+/* Lot AL (C02-11) : seulement les tuiles d'autocollants ; le choix du thème (.theme-tiles) a sa propre mise en page. */
+.theme-grid .theme-tile { border: 0; padding: 0; min-height: 110px; background: var(--pastel-noun); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 18px; font-weight: 700; }
+.theme-grid .theme-tile:nth-child(2) { background: var(--pastel-verb); }
+.theme-grid .theme-tile:nth-child(3) { background: var(--pastel-place); }
+.theme-grid .theme-tile:nth-child(4) { background: var(--pastel-social); }
 .theme-ico { font-size: 52px; }
 .sticker-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .sticker-pick { border: 0; min-height: 64px; background: var(--cream); font-size: clamp(30px, 8vw, 44px); }
@@ -1450,7 +1472,7 @@ dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px
 .pb-chevron { transition: transform .2s; font-size: 18px; }
 body.parent .parent-bar.open .pb-chevron { transform: rotate(180deg); }
 body.parent .parent-bar:not(.open) > :not(.pb-head) { display: none !important; }
-body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-behavior: contain; }
+body.parent .parent-bar.open { max-height: 45vh; max-height: 45dvh; overflow-y: auto; overscroll-behavior: contain; }
 
 /* Lot C (v10.73) : hub de la barre parent. Six sections repliables ; les réglages ne changent pas,
    ils sont seulement rangés pour éviter un long défilement. Toutes ouvertes par défaut,
@@ -1517,12 +1539,8 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 }
 
 /* Rétroaction visuelle douce pendant le filtre anti-rebond (450 ms) : contour apaisant indiquant que le toucher a été pris en compte */
-.card.card-just-tapped {
-  box-shadow:
-    0 0 0 4px rgba(31, 111, 92, 0.26),
-    0 2px 6px rgba(31, 111, 92, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
+/* Lot AL (C01-12) : les repères des cartes (touchée, conseillée, trouvée) gagnent sur l'ombre ordinaire de la grille de Parler. */
+.grid .card.card-just-tapped { box-shadow: 0 0 0 4px var(--brand) !important; }
 
 /* Anneau de focus Soft Warm Sunshine (#FFD54F) pour contacteur & suivi oculaire */
 .card:focus-visible,
@@ -1545,7 +1563,7 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 
 .strip-btn.play {
   background: var(--brand);
-  color: #FFFFFF;
+  color: var(--text-on-brand);
   box-shadow: 0 3px 0 var(--brand-dark);
   transition: transform 0.18s var(--ease-calm);
 }
@@ -1562,15 +1580,8 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
   overflow: hidden;
 }
 
-/* 3. Politique Zero-Red : Oscillation calme 4Hz + Halo ocre au lieu d'erreur rouge */
-@keyframes calmWiggle {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-
+/* 3. Politique Zero-Red : halo ocre fixe, jamais de rouge ni de secousse (Lot AL, C01-20) */
 .wiggle-soft {
-  animation: calmWiggle 0.35s ease-in-out;
   box-shadow: 0 0 0 4px rgba(194, 130, 54, 0.28) !important;
 }
 
@@ -1707,7 +1718,7 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
    3) Petit écran : bandeau compact, le tableau CAA garde sa place.
    4) Si le téléphone demande moins de mouvements, les amis restent immobiles. */
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #141917; --surface: #1F2623; --surface-low: #1A201E; --surface-mid: #222A27; --surface-high: #28312D; --text: #EEF2F0; --muted: #A3B0AB; --line: #34403B; --brand: #4DB89A; --brand-dark: #2F7E69; --soft: #213430; }
+  :root { --bg: #141917; --surface: #1F2623; --surface-low: #1A201E; --surface-mid: #222A27; --surface-high: #28312D; --text: #EEF2F0; --muted: #A3B0AB; --line: #34403B; --brand: #4DB89A; --brand-dark: #8ADCC0; --soft: #213430; }
   .friend-banner, .album-friend-card, .strip, .friend-reward-card { background: var(--surface); }
   .album-friend-card.is-unlocked { background: var(--surface-mid); }
   #btn-clear { background: var(--surface-mid); }
@@ -1715,7 +1726,7 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 .friend-banner { color: var(--text); }
 .friend-avatar { flex: none; }
 .friend-reward-slot:empty { display: none; }
-.album-dialog { max-width: min(760px, 96vw); max-height: 90dvh; border: 0; border-radius: 24px; padding: 16px; background: var(--surface); color: var(--text); }
+.album-dialog { max-width: min(760px, 96vw); max-height: 90vh; max-height: 90dvh; border: 0; border-radius: 24px; padding: 16px; background: var(--surface); color: var(--text); }
 .album-dialog::backdrop { background: rgb(0 0 0 / .35); }
 @media (max-width: 480px) {
   .friend-banner { padding: 6px 10px; gap: 10px; }
@@ -1771,7 +1782,7 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
   padding: 10px 16px;
   border-radius: 14px;
   background: var(--brand, #1F6F5C);
-  color: #FFFFFF;
+  color: var(--text-on-brand, #FFFFFF);
   font-weight: 800;
   text-decoration: none;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -1817,8 +1828,8 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 /* 4.41 · A11 : Bouton de fermeture visible sur la surcouche vidéo */
 .video-close-btn {
   position: fixed;
-  top: 16px;
-  inset-inline-end: 16px;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  inset-inline-end: calc(16px + env(safe-area-inset-right, 0px));
   z-index: 10001;
   min-height: 48px;
   padding: 8px 16px;
@@ -2056,13 +2067,12 @@ body.uppercase .phrase-card {
   .strip, .friend-banner, .admin-summary-card, .invite-result-card, .tsara-box { background: var(--surface); }
   .friend-banner { border-color: var(--line); }
   .level-bar { background: #2A2313; border-color: #8A6D2B; color: var(--text); }
-  .pecs-hand.received { background: var(--pastel-social); }
   .sched-check { background: var(--surface); color: var(--surface); }
   .sched-row.done .sched-check { background: #1F6F5C; color: #fff; }
   .btn.primary, .space-btn.active, .seg button.active, .strip-btn.play { color: #08231C; }
-  .btn.danger { background: var(--plum); color: #fff; }
+  .btn.danger { background: var(--plum); color: var(--text-on-brand); } /* Lot AL (C02-12) : la prune devient claire en sombre */
   #btn-clear { background: #3A2418; color: var(--plum); border-color: #8A5A3A; }
-  .theme-tile, .choice.right, .big-card.lit, .step.done, .pill-btn.on,
+  .theme-tile, .choice.right, .big-card.lit,
   .count-token.counted, .cloud.open, .magnet.merged { color: var(--text); }
   :focus-visible { outline-color: #FFD54F; box-shadow: 0 0 0 6px rgb(11 74 61 / .9); }
 }
@@ -2162,10 +2172,10 @@ body.uppercase .phrase-card {
 .clinic-search { padding: 0 var(--gap) var(--gap); }
 .clinic-search .row { display: flex; gap: 6px; }
 .clinic-search-input { flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
-.search-flash { box-shadow: 0 0 0 6px #FFD54F; }
+.search-flash { box-shadow: 0 0 0 6px #FFD54F !important; }
 
 /* Explorer 30 s : toutes les cartes visibles, les masquées estompées. */
-.explore-toggle.on { background: var(--brand); color: #fff; }
+.explore-toggle.on { background: var(--brand); color: var(--text-on-brand); }
 .grid.exploring .card.is-hidden { opacity: .62; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2371,7 +2381,7 @@ body.uppercase .phrase-card {
   border: 2px solid var(--line); background: var(--surface); color: var(--text);
   font-size: 13px; font-weight: 800;
 }
-.coach-tense.active { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 2px 0 rgb(0 0 0 / .16); }
+.coach-tense.active { background: var(--brand); border-color: var(--brand); color: var(--text-on-brand); box-shadow: 0 2px 0 rgb(0 0 0 / .16); }
 .coach-sentence {
   width: 100%; min-height: 46px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
   padding: 6px 11px; border: 2px solid #FFD54F; border-radius: 16px;
@@ -2496,6 +2506,8 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
 [dir="rtl"] :is(.label, .btn, .tab, .section-tile, .card .label, .talk-board-title, .home-tile strong, .goal-title) {
   letter-spacing: 0;
 }
+/* Lot AL (C01-18) : tout le reste aussi (mot modèle, titres, étiquettes) : une écriture attachée n'a jamais d'écart. */
+[dir="rtl"] body, [dir="rtl"] body *, :lang(ar) { letter-spacing: 0 !important; }
 /* Les six espaces gardent le même ordre physique dans les deux sens de lecture :
    les cartes ne se déplacent jamais d'un changement de langue. Le texte reste RTL. */
 [dir="rtl"] #spaces { direction: ltr; }
@@ -2684,6 +2696,18 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   box-shadow: none;
 }
 :root[data-theme="doux"] .spaces { background: var(--bg); border-top-color: var(--line); }
+/* Lot AL (C01-13, C02-15) : un bouton allumé (Je montre, Explorer, ralenti, épingle, qui écrit, micro) se voit de nouveau :
+   la règle des boutons, juste au-dessus, est plus forte que celle de l'état. */
+:root[data-theme="doux"] :is(.btn.ghost.active, .tip-pin.active, .carnet-who-btn.active, .model-toggle.on, .explore-toggle.on, .ask-pill.active) {
+  background: var(--soft);
+  border-color: var(--brand);
+}
+:root[data-theme="doux"] .btn.recording { border-color: var(--danger); color: var(--danger); }
+/* Lot AL (C01-02) : la bonne réponse, l'aide, la démonstration et le choix posé ressortent aussi en Doux. */
+:root[data-theme="doux"] .choice:is(.picked, .choice-demo) { border-color: var(--brand); outline: 4px solid var(--brand); outline-offset: 1px; }
+:root[data-theme="doux"] .choice.hint { border-color: var(--amber); outline: 4px solid var(--amber); outline-offset: 1px; }
+:root[data-theme="doux"] .choice.right { background: var(--success-fill) !important; border-color: var(--brand); outline: 3px solid var(--brand); outline-offset: -3px; }
+:root[data-theme="doux"] .big-card.lit { background: var(--soft) !important; border-color: var(--brand); }
 :root[data-theme="doux"] :is(.space-btn.active, .btn.primary, .seg button.active, .seg button[aria-pressed="true"], .strip-btn.play) {
   background: var(--soft) !important;
   color: var(--text) !important;
@@ -2734,7 +2758,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 }
 :root[data-theme="doux"] :is(.error, .error-text, .danger, .warning, .invalid, [role="alert"]) { color: var(--danger) !important; background: var(--doux-orange) !important; border-color: var(--danger) !important; }
 :root[data-theme="doux"] :is(.visual.buddy, .visual > img.visual-picto, .sched-check, .photo-btn, .star-bar, .garden-btn, .clinic-canvas-wrap, .qr-wrap, .magic-url, .key-code) { background: var(--surface); }
-:root[data-theme="doux"] :is(.visual.buddy, .photo-btn, .star-bar, .garden-btn, .garden-btn:active, .skip-link, .clinic-tile, .clinic-life, .cab-patient, .invite-result-card.highlight, .wizard-dialog, .kid-modal, .echo-cue, .search-flash) { box-shadow: none; }
+:root[data-theme="doux"] :is(.visual.buddy, .photo-btn, .star-bar, .garden-btn, .garden-btn:active, .skip-link, .clinic-tile, .clinic-life, .cab-patient, .invite-result-card.highlight, .wizard-dialog, .kid-modal, .echo-cue) { box-shadow: none; }
 :root[data-theme="doux"] .garden-btn { background: var(--soft); color: var(--brand); }
 :root[data-theme="doux"] :is(.garden-ico, .garden-num) { color: var(--brand); }
 :root[data-theme="doux"] .kid-star { color: var(--muted); opacity: 1; }
@@ -2779,6 +2803,17 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="doux"] *, :root[data-theme="doux"] *::before, :root[data-theme="doux"] *::after {
   animation: none !important;
   transition: none !important;
+}
+/* Lot AL (C01-04) : les repères de temps continuent d'avancer, comme pour un téléphone en « mouvement réduit » :
+   sans eux, le sablier était vide dès le début. La respiration garde son mouvement lent, sauf si la famille le refuse. */
+:root[data-theme="doux"] .hourglass-fill:not(.no-anim) { transition: transform var(--hourglass-s, 4s) linear !important; }
+:root[data-theme="doux"] .bubble-fill { animation: bubble-drain var(--bubble-s, 10s) linear forwards !important; }
+:root[data-theme="doux"] .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) linear both !important; }
+:root[data-theme="doux"] .lock.holding::after { animation: fill 3s linear forwards !important; }
+:root[data-theme="doux"] .dwell-ring-bar { transition: width var(--dwell-ms, 1200ms) linear !important; }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="doux"]:not(.motion-reduced) .calm-overlay .calm-circle { transition: transform 4s ease-in-out !important; }
+  :root[data-theme="doux"]:not(.motion-reduced) .breath-circle { animation: calm-breath 6s ease-in-out infinite !important; }
 }
 @media print {
   .reading-filter { display: none; }
@@ -2928,19 +2963,30 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   --info: #A9CCE8; --info-fill: #1A1A1A; --info-ink: #DCEAF4;
   --danger: var(--plum); --warning-ochre: #FFE600;
   --sunshine: #FFE600; --sky: #A9CCE8;
+  /* Lot AL (C01-07, C02-09) : sans elles, ces fonds restaient clairs sous un texte blanc. */
+  --paper: #000; --accent-soft: #1A1A1A;
+  --pastel-verb: #1A1A1A; --pastel-social: #1A1A1A; --pastel-noun: #1A1A1A; --pastel-place: #1A1A1A;
   --tile-shadow: none; --tile-shadow-pressed: none; --modal-shadow: none;
 }
 :root[data-theme="contraste"] body { background: #000; color: #FFF; }
 :root[data-theme="contraste"] .view { background: #000; }
 :root[data-theme="contraste"] *, :root[data-theme="contraste"] *::before, :root[data-theme="contraste"] *::after { box-shadow: none !important; text-shadow: none !important; }
-:root[data-theme="contraste"] :is(.home-hello, .home-tile, .home-lang, .home-adult, .card-box, .space-btn, .tab, .toilet, .calm-btn, .lock, .nour-says, .rail-chip, .talk-rail, .btn, .reminder, .ask-pill, .choice, .big-card, dialog, .section-tile, .friend-banner, .star-bar, .talk-start .card.starter, .seg button) {
+:root[data-theme="contraste"] :is(.home-hello, .home-tile, .home-lang, .home-adult, .card-box, .space-btn, .tab, .toilet, .calm-btn, .lock, .nour-says, .rail-chip, .talk-rail, .btn, .reminder, .ask-pill, .choice, .big-card, dialog, .section-tile, .friend-banner, .star-bar, .seg button) {
   background: #000 !important; color: #FFF !important; border: 3px solid #FFF !important; transform: none !important;
 }
+/* Lot AL (C01-03, C02-30) : règle à part. Dans la liste ci-dessus, ce sélecteur plus fort empêchait tout bouton choisi de passer en jaune. */
+:root[data-theme="contraste"] .talk-start .card.starter { background: #000 !important; color: #FFF !important; border: 3px solid #FFF !important; transform: none !important; }
 :root[data-theme="contraste"] :is(.home-hello-text, .home-hello-text strong, .home-tile strong, .home-tile small, h2, h3, .note, .pb-title, .hub-title) { color: #FFF !important; }
 :root[data-theme="contraste"] .home-tile small { opacity: 1; }
 :root[data-theme="contraste"] :is(.friend-speech, .friend-sub, .section-tile span) { color: #FFF !important; }
 :root[data-theme="contraste"] .friend-banner-text strong { color: #FFE600 !important; }
-:root[data-theme="contraste"] :is(.space-btn.active, .tab.active, .strip-btn.play, .btn.primary, .seg button.active, .seg button[aria-pressed="true"]) { background: #FFE600 !important; color: #000 !important; border-color: #FFE600 !important; }
+:root[data-theme="contraste"] :is(.space-btn.active, .tab.active, .strip-btn.play, .btn.primary, .btn.active, .btn.recording, .model-toggle.on, .explore-toggle.on, .ask-pill.active, .coach-tense.active, .seg button.active, .seg button[aria-pressed="true"]) { background: #FFE600 !important; color: #000 !important; border-color: #FFE600 !important; }
+:root[data-theme="contraste"] :is(.space-btn.active, .tab.active, .btn.primary, .btn.active, .btn.recording, .seg button.active) * { color: inherit !important; }
+:root[data-theme="contraste"] .choice:is(.right, .picked, .choice-demo) { border-color: #FFE600 !important; outline: 4px solid #FFE600; }
+:root[data-theme="contraste"] .choice.hint { border-style: dashed !important; border-color: #FFE600 !important; outline: 4px dashed #FFE600; }
+:root[data-theme="contraste"] .big-card.lit { border-color: #FFE600 !important; }
+/* Lot AL (C01-07) : cartes à fond pâle écrit en dur ; le texte de ce thème est blanc, elles passent en noir. */
+:root[data-theme="contraste"] :is(.level-bar, .model-line, .suggest-row, .key-vault-box, .invite-result-card, .admin-summary-card, .tsara-box, .soft-green, .coach-sentence, .friend-reward-card, .album-friend-card, .garden, .sched-stars) { background: #000; color: #FFF; border-color: #FFF; }
 :root[data-theme="contraste"] .strip { background: #000; outline: 3px solid #FFF; outline-offset: -3px; }
 :root[data-theme="contraste"] .strip-btn { background: #000; color: #FFF; border: 2px solid #FFF; }
 :root[data-theme="contraste"] .card { background: #000; }
@@ -2949,7 +2995,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="contraste"] .spaces { background: #000; border-top: 3px solid #FFF; }
 :root[data-theme="contraste"] :focus-visible { outline: 4px solid #FFE600 !important; outline-offset: 2px; }
 :root[data-theme="contraste"] :is(input, select, textarea) { background: #000; color: #FFF; border: 2px solid #FFF; }
-:root[data-theme="contraste"] a { color: #FFE600; }
+:root[data-theme="contraste"] a:not(.skip-link) { color: #FFE600; }
 
 /* v10.25 : en mode sombre, le titre « Atelier Orthophonie » était écrit gris foncé sur fond sombre (illisible). */
 @media (prefers-color-scheme: dark) { .ortho-tile { color: var(--text); } }
@@ -3118,7 +3164,10 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .picto-line .card.picto-card .label { font-size: 11px; }
 .picto-word { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 10px; border: 2px dashed var(--line); border-radius: 12px; font-weight: 700; }
 .picto-card.speaking, .picto-word.speaking { outline: 4px solid var(--accent, #176B62); outline-offset: 2px; }
-.picto-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: var(--bg, #fff); overflow-y: auto; }
+.picto-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; gap: 18px; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: var(--bg, #fff); overflow-y: auto; }
+/* Lot AL (C01-11) : centré tant que ça tient ; une longue phrase défile depuis sa première image. */
+.picto-overlay > :first-child { margin-top: auto; }
+.picto-overlay > :last-child { margin-bottom: auto; }
 .picto-big-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .picto-big-line .card.picto-card.big { width: clamp(96px, 28vw, 150px); height: auto; aspect-ratio: 1 / 1.1; }
 .picto-big-line .card.picto-card.big > .visual { --vs: clamp(52px, 16vw, 90px); }
@@ -3200,8 +3249,8 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .talk-mode-box .note { flex: 1 1 100%; margin: 0; }
 .talk-mode-btn { min-height: 44px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-weight: 700; }
 .talk-mode-btn.on { border-color: #176B62; background: #176B62; color: #fff; }
-.grid .card.hint-glow { box-shadow: 0 0 0 4px #F4B40099, 0 2px 0 rgb(0 0 0 / .1); }
-.grid .card.hint-first { box-shadow: 0 0 0 6px #F4B400CC, 0 2px 0 rgb(0 0 0 / .1); } /* fixe : aucune animation (charte calme) */
+.grid .card.hint-glow { box-shadow: 0 0 0 4px #F4B400 !important; }
+.grid .card.hint-first { box-shadow: 0 0 0 6px #F4B400 !important; } /* fixe : aucune animation (charte calme) */
 
 /* v10.38 — Parcours souffle → mots et ballon à la voix. */
 .path-map { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
@@ -3445,11 +3494,7 @@ body:not(.parent) .measure-timer { display: none; }
 .onboarding-word-emoji { font-size: 1.5rem; }
 .onboarding-count { margin-block: 0; }
 .onboarding-chosen { margin-block: 0; padding-inline-start: 1.2em; }
-:root[data-theme="contraste"] .onboarding-callout { background: #FFF !important; color: #000 !important; border: 2px solid #000; border-inline-start-width: 5px; }
-:root[data-theme="contraste"] .onboarding-kicker { color: #000 !important; }
-:root[data-theme="contraste"] .onboarding-preview-card { background: #FFF !important; color: #000 !important; border: 2px solid #000; }
-:root[data-theme="contraste"] .onboarding-progress { background: #000; }
-:root[data-theme="contraste"] .onboarding-progress i { background: #000; }
+:root[data-theme="contraste"] .onboarding-callout { background: #000; color: #FFF; border: 2px solid #FFF; border-inline-start-width: 5px; }
 .share-link-box { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-block: 6px 0; }
 .share-link-out { width: 100%; padding: 8px; border: 1px solid var(--line, #DDD8CE); border-radius: 10px; background: var(--bg, #F7F5F0); color: inherit; font-size: .85rem; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
@@ -3457,7 +3502,7 @@ body:not(.parent) .measure-timer { display: none; }
 }
 
 /* Lot 15 — transfert de grille par QR (affichage calme, jamais de rouge) */
-.qr-dialog { width: min(640px, 96vw); max-height: 92dvh; border: 0; border-radius: 22px; padding: 16px; background: var(--surface, #FFFFFF); color: var(--text, inherit); overflow: auto; }
+.qr-dialog { width: min(640px, 96vw); max-height: 92vh; max-height: 92dvh; border: 0; border-radius: 22px; padding: 16px; background: var(--surface, #FFFFFF); color: var(--text, inherit); overflow: auto; }
 .qr-dialog::backdrop { background: rgb(12 32 27 / .55); }
 .qr-body { display: flex; flex-direction: column; gap: 10px; }
 .qr-count { margin-block: 0; font-weight: 700; }
@@ -3465,7 +3510,7 @@ body:not(.parent) .measure-timer { display: none; }
 .qr-part { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .qr-canvas { width: 100%; max-width: 300px; height: auto; background: #FFFFFF; border-radius: 10px; image-rendering: pixelated; }
 .qr-text { width: 100%; padding: 8px; border: 1px solid var(--line, #DDD8CE); border-radius: 10px; background: var(--bg, #F7F5F0); color: inherit; font-size: .85rem; resize: vertical; }
-.qr-video { width: 100%; max-height: 40dvh; border-radius: 14px; background: #000000; object-fit: contain; }
+.qr-video { width: 100%; max-height: 40vh; max-height: 40dvh; border-radius: 14px; background: #000000; object-fit: contain; }
 .qr-video[hidden] { display: none; }
 .qr-label { font-size: .9rem; }
 .qr-actions { margin-block: 4px 0; }
@@ -3476,11 +3521,15 @@ body:not(.parent) .measure-timer { display: none; }
 /* v10.68 — Squelettes de chargement partagés (aucun nouveau fichier : rien à ajouter au Service Worker).
    Ils reprennent la forme réelle du contenu pour éviter le saut de mise en page et rassurer l'enfant. */
 .skeleton { display: grid; gap: 10px; padding: 8px var(--gap, 16px); }
-.skeleton-line { display: block; height: 16px; border-radius: 8px; background: color-mix(in srgb, var(--line) 70%, var(--surface)); }
+.skeleton-line { display: block; height: 16px; border-radius: 8px; background: var(--line); }
 .skeleton-line:nth-child(2) { width: 84%; }
 .skeleton-line:nth-child(3) { width: 62%; }
 .skeleton-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px var(--gap, 16px); }
-.skeleton-tile { aspect-ratio: 1 / 1.12; border-radius: 18px; background: color-mix(in srgb, var(--line) 55%, var(--surface)); }
+.skeleton-tile { aspect-ratio: 1 / 1.12; border-radius: 18px; background: var(--line); }
+@supports (color: color-mix(in srgb, black, white)) {
+  .skeleton-line { background: color-mix(in srgb, var(--line) 70%, var(--surface)); }
+  .skeleton-tile { background: color-mix(in srgb, var(--line) 55%, var(--surface)); }
+}
 
 /* Lot Q (v10.87) : modèle caché avec 👀 Revoir, comptage éparpillé ou avec objets en trop. */
 .model-hidden { display: none !important; }
@@ -3490,8 +3539,10 @@ body:not(.parent) .measure-timer { display: none; }
 .count-mat.scattered .count-token:nth-child(2n) { transform: translateY(22px); }
 .count-mat.scattered .count-token:nth-child(3n) { transform: translateY(-14px) translateX(8px); }
 .count-token.count-other { border-style: dashed; opacity: .8; }
-.count-token.count-gone { opacity: .38; filter: grayscale(1); }
-.count-token.count-crossed::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--muted); pointer-events: none; }
+/* Lot AL (C01-01) : R.2 « Il en reste combien ? » pose ces classes sur des points et des emoji, pas sur .count-token. */
+.count-gone { opacity: .38; filter: grayscale(1); }
+.count-crossed { position: relative; }
+.count-crossed::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; font-weight: 800; line-height: 1; color: var(--text); pointer-events: none; }
 
 /* Lot R (v10.88) : aides, célébrations adaptées, séance et graphiques par objectif. */
 .choice.masked { visibility: hidden; }
@@ -3499,7 +3550,7 @@ body:not(.parent) .measure-timer { display: none; }
 .auto-next-soft .auto-next-stars, .auto-next-none .auto-next-stars { display: none; }
 .auto-next-soft .auto-next-burst, .auto-next-none .auto-next-burst { opacity: 0; }
 .auto-next-none .auto-next-burst { opacity: .55; }
-.session-end-card { position: fixed; inset-inline: 12px; bottom: 16px; margin-inline: auto; max-width: 420px; background: #FFFDF7; border: 2px solid #B8D8BA; border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); z-index: 60; text-align: center; }
+.session-end-card { position: fixed; inset-inline: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; max-width: 420px; background: var(--surface); color: var(--text); border: 2px solid #B8D8BA; border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); z-index: 60; text-align: center; }
 .session-end-title { font-weight: 800; font-size: 1.1rem; margin: 0 0 4px; }
 .session-announce { position: fixed; top: 12px; inset-inline: 0; margin-inline: auto; width: fit-content; max-width: 90%; background: #FFF8E1; color: #4A4A4A; padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); z-index: 61; }
 .goal-chart { width: 100%; height: auto; max-height: 190px; }
@@ -3514,7 +3565,7 @@ body:not(.parent) .measure-timer { display: none; }
 /* « Retour » montre le côté d'où l'on vient : à droite en arabe. */
 [dir="rtl"] .app-icon.icone-retour { transform: scaleX(-1); }
 @media (max-width: 480px) { [dir="rtl"] .ft-arrow .fleche-sens { transform: none; } }
-[dir="rtl"] .hourglass-fill, [dir="rtl"] .auto-next-bar > span { transform-origin: right center; }
+[dir="rtl"] :is(.hourglass-fill, .bubble-fill, .auto-next-bar > span) { transform-origin: right center; }
 
 /* Lot U (v10.91) — démarrage et accueil par profil (orthophoniste, pédopsy, AVS/école). Jamais de rouge. */
 .profile-pro-row { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
@@ -3543,7 +3594,8 @@ body:not(.parent) .measure-timer { display: none; }
 .profile-home-note { margin: 0; font-size: .85rem; }
 .profile-line b { font-weight: 800; }
 .profile-picker { display: flex; flex-direction: column; gap: 12px; }
-:root[data-theme="contraste"] .profile-home, :root[data-theme="contraste"] .profile-dest, :root[data-theme="contraste"] .profile-home-door { background: #FFF !important; color: #000 !important; border: 2px solid #000; }
+:root[data-theme="contraste"] :is(.profile-home, .profile-dest, .profile-home-door) { background: #000; color: #FFF; border: 2px solid #FFF; }
+:root[data-theme="contraste"] .profile-dest.on { border-color: #FFE600; }
 @media (prefers-reduced-motion: reduce) {
   .profile-dest, .profile-home-door { transition: none; }
 }

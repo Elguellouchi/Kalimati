@@ -46,8 +46,7 @@
 .period-home-tips,
 .period-home-tip,
 .tip-pin,
-.tip-unpin,
-.tips-open {
+.tip-unpin {
   min-height: 44px;
 }
 
@@ -202,14 +201,6 @@
   background: var(--soft, #dcebe6);
   border-color: var(--brand, #2f6f6a);
   font-weight: 700;
-}
-
-.tips-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: space-between;
-  align-items: center;
 }
 
 /* Carte « Pour cette période » sur l'accueil */

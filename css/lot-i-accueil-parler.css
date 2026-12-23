@@ -452,7 +452,6 @@ body .screen.home .home-adult.adult-door.is-parent {
 }
 
 /* Ligne de version : discrète, centrée. */
-body.app-version,
 body .screen.home .app-version {
   text-align: center;
   font-family: var(--font-clinic);
@@ -537,6 +536,9 @@ body .screen.home .app-version {
   transform: none;
 }
 
+/* Lot AL (C01-08) : en sombre (thèmes Simple et Cahier), style.css posait un fond clair sous ce nom blanc (2,6:1). */
+.talk > .talk-cats .talk-cat.active .talk-cat-name { background: transparent; }
+
 /* Le thème Doux peignait le nom de l'onglet actif en foncé : invisible sur la pastille noire. */
 :root[data-theme="doux"] .talk > .talk-cats .talk-cat.active,
 :root[data-theme="doux"] .talk > .talk-cats .talk-cat.active .talk-cat-name {
@@ -547,6 +549,17 @@ body .screen.home .app-version {
 
 :root[data-theme="doux"] .talk > .talk-cats .talk-cat.active .talk-cat-name {
   background: transparent !important;
+}
+
+/* Lot AL (C01-13) : téléphone en sombre : la pastille noire se confondait avec les autres onglets, on ne voyait plus
+   lequel est ouvert. Même pastille claire que les familles de mots (.talk-gram.active, plus bas). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="contraste"]) .talk > .talk-cats .talk-cat.active,
+  :root:not([data-theme="contraste"]) .talk > .talk-cats .talk-cat.active .talk-cat-name {
+    background: #EDE7DA !important;
+    border-color: #EDE7DA !important;
+    color: #22302A !important;
+  }
 }
 
 /* Le titre de dossier (« Manger · 12 ») n'apporte rien sous les onglets actifs. */
@@ -628,11 +641,9 @@ body .screen.home .app-version {
 
 /* E04 : en mode adulte, les cartes restent propres comme la maquette. Le cadre
    pointillé (repère « carte modifiable ») ne s’affiche qu’au survol ou au clavier. */
-body.parent .talk > .board-scroll > .grid .card:not(.add),
-body.parent .talk > .core .card { outline: 0; }
+body.parent .talk > .board-scroll > .grid .card:not(.add) { outline: 0; }
 /* L7-04 : « Je montre ce mot » éclaire la carte même en mode adulte.
    Sans cette ligne, le contour des cartes adultes (juste au-dessus) efface le repère. */
-body.parent .talk > .core .card.wow-lit,
 body.parent .talk > .board-scroll > .grid .card.wow-lit { outline: 3px solid var(--gram, #8A8175); outline-offset: -3px; }
 body.parent .talk > .board-scroll > .grid .card:not(.add):hover,
 body.parent .talk > .board-scroll > .grid .card:not(.add):focus-visible {
@@ -677,7 +688,7 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
 .talk-phrase-mini > .visual { --vs: 40px; }
 .talk-phrase-mini > img { width: 40px; height: 40px; object-fit: cover; border-radius: 18%; }
 .talk-phrase-mini > .label { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
-.talk-phrase-text { margin: 0 0 2px auto; font-size: 14px; font-weight: 600; color: var(--muted); }
+.talk-phrase-text { margin-block: 0 2px; margin-inline: auto 0; font-size: 14px; font-weight: 600; color: var(--muted); }
 .talk-phrase-actions { display: flex; gap: 10px; }
 .talk-phrase-actions .btn { min-height: 52px; border-radius: 999px; font-size: 16px; }
 .talk-phrase-say { flex: 1 1 60%; }
@@ -708,25 +719,15 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
 }
 
 /* E03 : le titre SUGGESTIONS sur sa propre ligne, comme la maquette. La pastille 💡
-   de la rangée est décorative : la phrase « Suggestions » suffit. */
+   de la rangée est décorative : la phrase « Suggestions » suffit.
+   Lot AL (C02-18) : le titre vient de modules/strip-controller.js (data-titre), dans la langue de l'enfant. */
 .talk > .board-scroll > .suggest-row:not([hidden])::before {
-  content: "SUGGESTIONS";
+  content: attr(data-titre);
   flex-basis: 100%;
   font-family: var(--font-clinic);
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: .1em;
-  color: var(--muted);
-}
-/* X09 : en arabe et en darija (lettres arabes), le titre passe aussi en arabe. */
-:root[dir="rtl"] .talk > .board-scroll > .suggest-row:not([hidden])::before { content: "اقتراحات"; }
-.talk > .board-scroll > .suggest-row > .suggest-label { display: none; }
-
-.talk > .board-scroll > .suggest-row .suggest-label {
-  font-family: var(--font-clinic);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: .04em;
   color: var(--muted);
 }
 
@@ -810,7 +811,7 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
 }
 .talk-gram.active { background: #2E2C28; color: #FFFFFF; border-color: #2E2C28; }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="doux"] .talk-gram.active { background: #EDE7DA; color: #22302A; border-color: #EDE7DA; }
+  :root:not([data-theme="contraste"]) .talk-gram.active { background: #EDE7DA; color: #22302A; border-color: #EDE7DA; }
 }
 .talk-gram-count { font-weight: 700; opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .talk-gram { transition: none; } }
@@ -831,12 +832,12 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
   /* Coach « Hier / Maintenant / Après » : une seule pastille, sur la ligne des onglets. */
   .talk > .talk-cats > .coach-inline {
     flex: none; align-self: center; display: inline-flex; align-items: center;
-    height: 36px; max-width: 62vw; margin-inline-start: 2px; padding: 0 12px;
+    height: 47px; max-width: 62vw; margin-inline-start: 2px; padding: 0 12px;
     border: 1.5px solid var(--line); border-radius: 999px; background: var(--brand-soft);
     overflow: hidden; white-space: nowrap;
   }
   .talk > .talk-cats > .coach-inline .coach-sentence {
-    display: inline-flex; flex-direction: row; gap: 0; min-height: 0;
+    display: inline-flex; flex-direction: row; align-items: center; gap: 0; min-height: 44px;
     padding: 0; border: 0; background: transparent;
   }
   .talk > .talk-cats > .coach-inline .coach-sentence strong {
@@ -860,7 +861,7 @@ body.parent .talk > .board-scroll > .grid .card .card-review {
    repousser la grille hors de l'écran (constat Pixel 393 × 851). Les mots restent
    sur une seule ligne qui défile, et le panneau garde une hauteur bornée. */
 @media (max-width: 600px) {
-  .talk > .talk-phrase { max-height: 42dvh; overflow-y: auto; }
+  .talk > .talk-phrase { max-height: 42vh; max-height: 42dvh; overflow-y: auto; }
   .talk > .talk-phrase .talk-phrase-cards {
     flex-wrap: nowrap;
     overflow-x: auto;

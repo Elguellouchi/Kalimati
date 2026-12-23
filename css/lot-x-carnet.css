@@ -20,10 +20,13 @@
   overflow-y: auto;
 }
 
+/* Lot AL (C02-05) : l'écran « Carnet du jour » (.carnet-screen) n'avait pas de fond ; il s'écrivait par-dessus les réglages. */
 .carnet-panel,
+.carnet-screen,
 .lotx-panel {
   width: min(640px, 100%);
   max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
   margin: auto;
   padding: 16px;
@@ -79,14 +82,12 @@
   background: var(--soft, #e6f0ec);
 }
 
-.carnet-who-btn.active,
-.carnet-choice.active {
+.carnet-who-btn.active {
   border-color: var(--brand, #2f6f6a);
   background: var(--soft, #dcebe6);
   font-weight: 700;
 }
 
-.carnet-choice--mark,
 .carnet-choices--marks .carnet-mark {
   background: var(--surface-mid, #f7f2e8);
   border-color: var(--line, rgba(170, 130, 60, 0.28));
