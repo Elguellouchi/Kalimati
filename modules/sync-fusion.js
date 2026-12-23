@@ -307,8 +307,10 @@ export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, o
       if (!fusion) continue;
       next = pareil(fusion, lc) ? lc : fusion;
       // Lot AL (A04-13, A06-20) : une carte du lexique masquée, ou dont l'image a changé, passe aussi d'un téléphone à l'autre.
+      // 11.07 (réponse 61) : l'image passe si la famille l'a choisie (l'éditeur marque la carte). L'ancienne image d'un téléphone où le lexique
+      // n'a pas encore été appliqué ne remplace pas la nouvelle.
       if (plusRecente) {
-        for (const champ of ['hidden', 'emoji', 'visualKey']) if (Object.hasOwn(rc, champ)) next = { ...next, [champ]: rc[champ] };
+        for (const champ of ['hidden', 'visualKey', ...(rc.lexicon?.customized ? ['emoji'] : [])]) if (Object.hasOwn(rc, champ)) next = { ...next, [champ]: rc[champ] };
         // Le mot réécrit par la famille sur l'autre téléphone, plus tard qu'ici.
         if (rc.lexicon?.customized) for (const champ of LANGUES_CARTE) if (rc[champ]) next = { ...next, [champ]: rc[champ] };
       }

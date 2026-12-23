@@ -347,6 +347,8 @@ export function mergeBackupCards(localCards, backupCards, { neuf = false, export
       merged.fr = source.fr;
       merged.dr = source.dr;
       merged.ar = source.ar;
+      // 11.07 (réponse 61) : un ancien fichier ne remet pas l'ancienne image sur une carte que personne n'a changée.
+      if (source.lexicon?.customized !== true && !isLexicallyCustomized(incoming, baselines.get(local.id))) { merged.emoji = source.emoji; merged.gram = source.gram; }
       if (source.lexicon) merged.lexicon = source.lexicon;
       else delete merged.lexicon;
     }

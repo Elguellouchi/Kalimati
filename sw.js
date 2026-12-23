@@ -62,7 +62,7 @@ const FILES = [
   './modules/admin-console-screen.js',
   // v10.17 : mise à jour sans rechargement automatique
   './modules/app-update.js',
-  './modules/lexique-core.js',
+  './modules/carte-d-usine.js', './modules/lexique-core.js',
   './modules/lexique-rules.js',
   './modules/lexique-init.js',
   './modules/lexique-view.js',

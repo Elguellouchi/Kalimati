@@ -384,14 +384,16 @@ function memoryLocal(values = {}) {
   assert.equal(changed.lexicon.legacy, true);
   assert.equal(changed.lexicon.legacyFr, before.fr);
   assert.equal(changed.lexicon.status, 'relu-langue');
-  assert.equal(changed.fr, word.fr);
-  assert.equal(changed.dr, word.drLat);
-  assert.equal(changed.ar, word.drAr);
-  for (const field of ['id', 'wordId', 'photo', 'video', 'audios', 'audioFr', 'audioDr', 'hidden', 'positions', 'gridRow', 'gridCol', 'order', 'visualKey', 'sub', 'sayFr', 'sayAr', 'cat', 'emoji', 'gram']) {
-    assert.deepEqual(changed[field], before[field], field);
-  }
+  // 11.07 (réponse 62) : la famille a touché cette carte (photo, vidéo, voix, masquée) : elle est rattachée, mais garde aussi son mot.
+  const GARDES = ['id', 'wordId', 'photo', 'video', 'audios', 'audioFr', 'audioDr', 'hidden', 'positions', 'gridRow', 'gridCol', 'order', 'visualKey', 'sub', 'sayFr', 'sayAr', 'cat'];
+  for (const field of [...GARDES, 'fr', 'dr', 'ar', 'emoji', 'gram']) assert.deepEqual(changed[field], before[field], field);
   assert.deepEqual(card, before);
   assert.equal(await layoutFingerprint([changed]), fingerprintBefore);
+  // La même carte, jamais touchée, prend le mot, l'image et la couleur du lexique (réponse 61).
+  const intacte = historicalCard(word);
+  const [posee] = planLexiqueApplication({ words: [word], cards: [intacte], cols: 4, revision: 'revision-11', defaultCards: base }).changed;
+  assert.deepEqual([posee.fr, posee.dr, posee.ar, posee.emoji, posee.gram], [word.fr, word.drLat, word.drAr, word.emoji, word.role]);
+  for (const field of GARDES) assert.deepEqual(posee[field], intacte[field], field);
   console.log('test-lexique 11 historique : OK');
 }
 
@@ -416,6 +418,7 @@ function memoryLocal(values = {}) {
 }
 
 // 13. Personnalisation textuelle conservée ; photo, voix, hidden et position seuls ne personnalisent pas.
+// 11.07 (réponse 62) : mais une carte avec une photo, une voix, ou masquée, garde son mot. Avant, le lexique le remplaçait.
 {
   const word = lexicalWord();
   const initial = planLexiqueApplication({ words: [word], cards: [], cols: 2, revision: 'revision-13a', now: '2026-11-27T00:00:00.000Z', defaultCards: base });
@@ -435,8 +438,10 @@ function memoryLocal(values = {}) {
   });
   assert.equal(isLexicallyCustomized(mediaOnly, base.find((entry) => entry.id === 'c-base-oui')), false);
   const attached = planLexiqueApplication({ words: [{ ...historicalWord, fr: 'source révisée' }], cards: [mediaOnly], cols: 2, revision: 'revision-13c', now: '2026-11-27T00:00:00.000Z', defaultCards: base });
-  assert.equal(attached.changed[0].fr, 'source révisée');
+  assert.equal(attached.changed[0].fr, mediaOnly.fr);
   assert.equal(attached.changed[0].lexicon.customized, false);
+  const sansMedia = planLexiqueApplication({ words: [{ ...historicalWord, fr: 'source révisée' }], cards: [historicalCard(historicalWord)], cols: 2, revision: 'revision-13c', defaultCards: base });
+  assert.equal(sansMedia.changed[0].fr, 'source révisée');
   assert.equal(attached.changed[0].hidden, true);
   assert.deepEqual(attached.changed[0].positions, mediaOnly.positions);
   assert.equal(isLexicallyCustomized({ ...historicalCard(historicalWord), sub: 'précision parent' }, base.find((entry) => entry.id === 'c-base-oui')), true);

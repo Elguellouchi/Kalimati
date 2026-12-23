@@ -7,7 +7,7 @@
 // API exportée : lexiqueScreen, toutesLesPlaces, motsRetirables.
 // État partagé : nav.state.lang, nav.state.cols, nav.state.cards (écrit), nav.state.emojiSkinTone (écrit).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (lexique_…_failed), sans mot ni nom.
-// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-theme.mjs, tools/test-lot-al-a06.mjs.
+// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-theme.mjs, tools/test-lot-al-a06.mjs, tools/test-reponses-p.mjs.
 
 import * as db from '../db.js';
 import { cardAudio, visualKeyOf } from '../data.js';
@@ -87,9 +87,12 @@ export function toutesLesPlaces(cards, cols) {
 }
 
 async function preparer(cols) {
-  const [cards, marks] = await Promise.all([db.getAllCards(), db.getSetting('syncDeleted')]);
+  const [cards, marks, images, voix] = await Promise.all([db.getAllCards(), db.getSetting('syncDeleted'), db.getAllVisualOverrides(), cartesAvecVoixAmazighe()]);
   const placees = toutesLesPlaces(cards, cols);
-  const plan = planLexiqueApplication({ words: LEXIQUE.words, cards: placees, cols, revision: LEXIQUE.revision, supprimees: supprimeesUneParUne(marks) });
+  const plan = planLexiqueApplication({
+    words: LEXIQUE.words, cards: placees, cols, revision: LEXIQUE.revision, supprimees: supprimeesUneParUne(marks),
+    photos: new Set(images.map((image) => image.key)), voix, // 11.07 (réponses 61 et 62) : une photo partagée ou une voix amazighe est aussi un choix de la famille
+  });
   const neuves = new Map(plan.changed.map((card) => [card.id, card]));
   const rangees = placees.map((card) => neuves.get(card.id) || card);
   const avant = new Map(cards.map((card) => [card.id, card]));

@@ -464,6 +464,7 @@ async function nommerCarteMoi({ name, gender }) {
   if ((carte.sayFr || '') === (usine.sayFr || '') || /^Je m'appelle /.test(carte.sayFr || '')) next.sayFr = `Je m'appelle ${name}`;
   if (!carte.emoji || [usine.emoji, '👦', '👧'].includes(carte.emoji)) next.emoji = gender === 'boy' ? '👦' : '👧';
   if (['fr', 'sayFr', 'emoji'].every((field) => carte[field] === next[field])) return;
+  if (next.lexicon?.owned) next.lexicon = { ...next.lexicon, customized: true }; // 11.07 (réponse 62) : le lexique ne remet jamais « Moi »
   await db.putCard({ ...next, updatedAt: Date.now() });
 }
 

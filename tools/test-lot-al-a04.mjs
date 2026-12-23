@@ -219,7 +219,8 @@ await deuxSens(async (un, autre) => {
   const [A, B, C] = [await fauxTelephone(serveur), await fauxTelephone(serveur), await fauxTelephone(serveur)];
   for (const t of [A, B, C]) await t.db.putCards([carte('w-pomme', 'Pomme', { lexicon: lexique })]);
   for (const t of [A, B, C, A, B, C]) await t.syncNowWithTeam();
-  await A.db.putCards([carte('w-pomme', 'Pomme', { lexicon: lexique, updatedAt: Date.now(), photo: image(800), audios: { fr: son(80) }, hidden: true, emoji: '🍏' })]);
+  // 11.07 (réponse 61) : l'éditeur marque toujours une carte dont la famille change l'image ; c'est cette marque qui fait passer l'image.
+  await A.db.putCards([carte('w-pomme', 'Pomme', { lexicon: { ...lexique, customized: true }, updatedAt: Date.now(), photo: image(800), audios: { fr: son(80) }, hidden: true, emoji: '🍏' })]);
   await A.db.putVisualOverrides([{ key: 'person:maman', blob: image(10), meta: {}, ts: T0 }]);
   await A.syncNowWithTeam({ includeMedia: true });
   await B.db.putVisualOverrides([{ key: 'person:maman', blob: image(22), meta: {}, ts: Date.now() }]);
