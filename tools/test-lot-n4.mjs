@@ -74,9 +74,11 @@ for (const atelier of ATELIERS) {
   assert.equal((source.match(/startAtelierDemo\(/g) || []).length, 1, `${atelier.file} lance la démo une seule fois`);
   assert.match(source, new RegExp(`startAtelierDemo\\(\\{ atelierId: '${atelier.id}'`), `${atelier.file} déclare l’atelier ${atelier.id}`);
 }
-// Le miroir garde un seul appel à getUserMedia (le bouton « Ouvrir le miroir ») : la démo n'en ajoute pas.
+// Le miroir garde une seule ouverture de caméra (le bouton « Ouvrir le miroir ») : la démo n'en ajoute pas.
+// Lot AL (A15-08) : l'ouverture passe par capteurs.js ; getUserMedia n'est plus cité que pour savoir si la caméra existe.
 const miroir = read('modules/atelier-miroir.js');
-assert.equal((miroir.match(/getUserMedia/g) || []).length, 2, 'le miroir garde ses deux mentions de getUserMedia, pas une de plus');
+assert.equal((miroir.match(/camera\.ouvrir\(/g) || []).length, 1, 'le miroir ouvre la caméra à un seul endroit');
+assert.equal((miroir.match(/getUserMedia/g) || []).length, 1, 'le miroir ne demande jamais la caméra autrement');
 assert.match(miroir, /ctx\.onCleanup/, 'le miroir coupe toujours sa caméra à la fermeture');
 
 // ---------- 4. Mouvement réduit et relecture adulte ----------

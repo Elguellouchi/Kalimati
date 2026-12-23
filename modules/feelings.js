@@ -2,7 +2,7 @@
 // Lot L (L4.1, L4.2) : premier écran de l'espace Émotions. Sentir n'est pas un exercice :
 // aucun score, aucun essai noté. Seul le journal des mots garde l'émotion touchée (sans donnée personnelle).
 // Dépendances : util.js, visuals.js, speech.js, morphology.js, utterance-log.js,
-// coping-choices.js, lot-l-i18n.js, error-log.js.
+// coping-choices.js, section-i18n-emotions.js, ecran-arabe.js, lot-l-i18n.js, error-log.js.
 // API exportée : feelingsChoices.
 import { h } from './util.js';
 import { renderVisual } from './visuals.js';
@@ -10,6 +10,8 @@ import { speak } from '../speech.js';
 import { getChildGender } from './morphology.js';
 import { recordUtterance, flushUtteranceLogs } from './utterance-log.js';
 import { COPING_CHOICES } from './coping-choices.js';
+import { phraseEmotion, moyenDeCalme, traduitIci } from './section-i18n-emotions.js';
+import { arabicText } from './ecran-arabe.js';
 import { lotLText, LOT_L_TEXT } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -23,41 +25,48 @@ const FEELINGS = [
 ];
 
 // Phrases dites, accordées fille / garçon comme le reste de l'application.
-// fr : le sous-titre darija s'affiche sous le mot ; dr et ar : la phrase est dite en arabe.
+// fr : le sous-titre darija s'affiche sous le mot ; dr : la phrase enregistrée. Arabe et 8 autres langues : section-i18n-emotions.js.
 const SAY = {
-  content: { fr: ['Je suis content', 'Je suis contente'], ar: ['أنا فرحان', 'أنا فرحانة'] },
-  triste: { fr: ['Je suis triste', 'Je suis triste'], ar: ['أنا حزين', 'أنا حزينة'] },
-  colere: { fr: ['Je suis en colère', 'Je suis en colère'], ar: ['أنا معصب', 'أنا معصبة'] },
-  peur: { fr: ['J’ai peur', 'J’ai peur'], ar: ['خايف', 'خايفة'] },
-  fatigue: { fr: ['Je suis fatigué', 'Je suis fatiguée'], ar: ['أنا عيان', 'أنا عيانة'] },
+  content: { fr: ['Je suis content', 'Je suis contente'], dr: ['أنا فرحان', 'أنا فرحانة'] },
+  triste: { fr: ['Je suis triste', 'Je suis triste'], dr: ['أنا حزين', 'أنا حزينة'] },
+  colere: { fr: ['Je suis en colère', 'Je suis en colère'], dr: ['أنا معصب', 'أنا معصبة'] },
+  peur: { fr: ['J’ai peur', 'J’ai peur'], dr: ['خايف', 'خايفة'] },
+  fatigue: { fr: ['Je suis fatigué', 'Je suis fatiguée'], dr: ['أنا عيان', 'أنا عيانة'] },
 };
 
 // Intensités : petits mots qui s'insèrent dans la phrase. « beaucoup » dit « très » (test L4-d).
 const INTENSITIES = ['peu', 'moyen', 'beaucoup'];
-const ADVERB = {
-  fr: { peu: 'un peu', moyen: 'assez', beaucoup: 'très' },
-  dr: { peu: 'شوية', moyen: 'شوية', beaucoup: 'بزاف' },
-  ar: { peu: 'قليلاً', moyen: 'قليلاً', beaucoup: 'كثيراً' },
-};
+const ADVERB = { peu: 'un peu', moyen: 'assez', beaucoup: 'très' };
 const INTENSITY_KEY = { peu: 'little', moyen: 'medium', beaucoup: 'much' };
 
 const isArabic = (lang) => lang === 'dr' || lang === 'ar';
-const voiceLang = (lang) => (isArabic(lang) ? 'ar' : lang);
+// Lot AL (A15-58, A15-59) : la voix suit la langue du texte. Une phrase restée en français (amazigh) garde la voix française.
+const voiceLang = (lang) => (isArabic(lang) ? 'ar' : (traduitIci(lang) ? lang : 'fr'));
 
 function feelingPhrase(id, intensity, lang) {
+  const traduite = phraseEmotion(id, intensity, lang);
+  if (traduite) return traduite;
   const boy = getChildGender() === 'boy';
-  const base = SAY[id][isArabic(lang) ? 'ar' : 'fr'][boy ? 0 : 1];
+  const base = SAY[id][lang === 'dr' ? 'dr' : 'fr'][boy ? 0 : 1];
   if (!intensity) return base;
-  if (isArabic(lang)) {
-    const adv = ADVERB.dr[intensity];
-    // Darija : « أنا شوية حزينة » (un peu), « أنا حزينة بزاف » (beaucoup).
-    if (intensity === 'peu') return base.replace(/^أنا /, 'أنا شوية ');
+  if (lang === 'dr') {
+    // Darija : « أنا شوية حزينة » (un peu), « أنا حزينة » (moyen), « أنا حزينة بزاف » (beaucoup).
+    // Lot AL (A15-61) : « خايفة » n'a pas de « أنا » : le mot vient après, comme « سخون شوية ».
+    if (intensity === 'peu') return base.startsWith('أنا ') ? base.replace(/^أنا /, 'أنا شوية ') : `${base} شوية`;
     if (intensity === 'beaucoup') return `${base} بزاف`;
     return base;
   }
-  const adv = ADVERB.fr[intensity];
+  const adv = ADVERB[intensity];
   if (id === 'peur') return `J’ai ${adv} peur`;
   return `Je suis ${adv} ${base.replace(/^Je suis /, '')}`;
+}
+
+// Le moyen de se calmer, dans la langue de l'enfant : phrase enregistrée en darija, arabe simple en arabe.
+function copingText(choice, lang) {
+  if (lang === 'dr') return choice[3];
+  if (lang !== 'ar') return moyenDeCalme(choice[1], lang);
+  const arabe = arabicText(choice[1], 'ar');
+  return /[A-Za-zÀ-ÿ]/.test(arabe) ? choice[3] : arabe;
 }
 
 function copingForZone(zone) {
@@ -80,7 +89,6 @@ export function feelingsChoices(lang = 'fr', { parent = false } = {}) {
   const said = h('p', { class: 'feel-said', 'aria-live': 'polite' }, lotLText('feelSub', lang));
   const extras = h('div', { class: 'feel-extra' });
   const circles = [];
-  let selected = null;
 
   const clear = () => circles.forEach((circle) => {
     circle.classList.remove('on');
@@ -107,6 +115,7 @@ export function feelingsChoices(lang = 'fr', { parent = false } = {}) {
   };
 
   const drawCoping = (feeling) => {
+    extras.querySelector('.feel-coping')?.remove(); // Lot AL (A15-60) : un seul bloc de conseils à l'écran
     const strategies = copingForZone(feeling.zone);
     if (!strategies.length) return;
     extras.append(
@@ -114,13 +123,12 @@ export function feelingsChoices(lang = 'fr', { parent = false } = {}) {
         strategies.map((choice) => h('button', {
           type: 'button',
           class: 'choice feel-coping-choice',
-          onclick: () => speak(lang === 'fr' ? choice[1] : choice[3], { lang: voiceLang(lang), rate: 0.85 }),
-        }, h('span', { class: 'emoji' }, choice[0]), h('span', { class: 'label' }, lang === 'fr' ? choice[1] : choice[3])))));
+          onclick: () => speak(copingText(choice, lang), { lang: voiceLang(lang), rate: 0.85 }),
+        }, h('span', { class: 'emoji' }, choice[0]), h('span', { class: 'label' }, copingText(choice, lang))))));
   };
 
   const choose = (feeling, circle) => {
     clear();
-    selected = feeling;
     circle.classList.add('on');
     circle.setAttribute('aria-pressed', 'true');
     const phrase = feelingPhrase(feeling.id, null, lang);
@@ -148,6 +156,5 @@ export function feelingsChoices(lang = 'fr', { parent = false } = {}) {
     return circle;
   }));
 
-  void selected;
   return h('div', { class: 'feel-screen-block' }, grid, said, extras);
 }
