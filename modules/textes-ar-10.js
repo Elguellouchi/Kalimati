@@ -245,6 +245,7 @@ export const TEXTES = [
   ["{0} lettres au plus : la suite n'est pas gardée.", '{0} حرف على الأكثر: الباقي لا يُحفظ.'],
   ['Voix illisible', 'لا يمكن قراءة الصوت'],
   ['Le dossier ne peut pas être lu pour le moment.', 'لا يمكن قراءة الملف الآن.'],
+  ["Ce réglage vaut pour l'enfant ouvert seulement. Les autres enfants de ce téléphone ne changent pas.", 'هذا الإعداد للطفل المفتوح فقط. لا يتغير شيء عند الأطفال الآخرين في هذا الهاتف.'],
   ["📖 Mode étude activé pour cette séance seulement : le téléphone n'a pas pu l'enregistrer. Libérez de la place, puis recommencez.", '📖 وضع الدراسة مفعّل لهذه الحصة فقط: لم يتمكن الهاتف من حفظه. وفروا مساحة، ثم حاولوا مرة أخرى.'],
   ["🟢 Mode étude désactivé pour cette séance seulement : le téléphone n'a pas pu l'enregistrer. Libérez de la place, puis recommencez.", '🟢 وضع الدراسة متوقف لهذه الحصة فقط: لم يتمكن الهاتف من حفظه. وفروا مساحة، ثم حاولوا مرة أخرى.'],
   // Lot AL (A16) : tableau de bord, règles des objectifs, courbes, panneau de notes, bilan inspiré de l'ATEC (à faire relire).

@@ -22,6 +22,7 @@ import { cardCatalog, setCardCatalog, findCardForTarget } from './modules/carte-
 import { APP_VERSION } from './modules/version.js';
 import { getActiveLang } from './modules/section-i18n.js';
 import { arabicText, wantsArabic } from './modules/ecran-arabe.js'; // Lot AE : plus de français en darija ni en arabe
+import { formesDites } from './modules/phrase-enfant.js';
 
 const RATE = 0.85;
 // Sur Android (Chrome), une phrase lancée juste après cancel() est perdue : on attend un court instant.
@@ -354,6 +355,7 @@ const darijaFile = (text) => {
 };
 // Lot AK : vrai si tout le texte a sa vraie voix en darija. Un jeu choisit alors une question enregistrée (« ربعة ناقص واحد »), jamais la voix du téléphone.
 export const aSaVoix = (text) => !voicesLoaded || getActiveLang() !== 'dr' || morceauxDarija(arabicText(text, 'dr'), darijaFile).every((x) => x.file);
+const aUnSon = (texte, lang) => (lang === 'dr' ? getActiveLang() === 'dr' && morceauxDarija(texte, darijaFile).every((x) => x.file) : !wantsArabic(getActiveLang()) && Boolean(francaisFile(texte)));
 // Lot AL (A03-12) : en français aussi, un mot enregistré garde sa voix partout (jeu, carte du lexique), pas seulement sur sa carte.
 let francaisByText = new Map();
 const cleFrancaise = (text) => bareText(String(text || '').replace(/[’‘]/g, "'")).toLowerCase();
@@ -612,7 +614,6 @@ export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   return speak(said.text, wantsArabic(lang) && said.lang === 'fr' ? {} : { lang: voixDuMot(said, lang) });
 }
 
-
 // items : [{ card, lang }] — chaque mot garde sa langue (code-switching). Rend COUPE si la phrase a été coupée.
 // Lot AL (A03-37) : coupée, elle éteint aussi sa carte dans la bande (onStep(-1)), sauf si une autre phrase a déjà démarré.
 let phrase = 0;
@@ -622,12 +623,12 @@ export async function sayCards(items, { onStep } = {}) {
   phrase += 1;
   const moi = phrase;
   const eteindre = () => { if (onStep && moi === phrase) onStep(-1); };
-  const morphOk = items.length > 1 && items.every((x) => x.lang === 'fr' || x.lang === 'dr');
   let inflected = null;
-  if (morphOk) { try { inflected = inflectStrip(items); } catch { inflected = null; } }
-  // v9.16.3 : sur iPhone en mode silencieux, la voix du téléphone est coupée (les fichiers sons, eux, passent).
-  // Donc ▶ joue toujours les sons des cartes, et glisse le verbe sous-entendu (« je veux » + « manger » + « pain »).
-  // La phrase entière bien accordée reste sur le bouton ✨ sous la bande (voix du téléphone).
+  if (items.length > 1 && items.every((x) => x.lang === 'fr' || x.lang === 'dr')) { try { inflected = inflectStrip(items); } catch { inflected = null; } }
+  const verbe = (t) => (t?.impliedVerbCardId ? cardCatalog().find((c) => c.id === t.impliedVerbCardId) : null);
+  // 11.07 (réponse 52) : la phrase écrite est la phrase dite (« بغيت ناكل الخبز ») quand chaque forme a son vrai son et qu'aucune carte n'a la voix du parent.
+  const formes = inflected && voicesLoaded && !items.some((x, i) => [x.card, verbe(inflected.tokens[i])].some((c) => c && recordingFor(c, x.lang))) ? formesDites(items, aUnSon) : null;
+  // v9.16.3 : iPhone en silencieux = pas de voix du téléphone. Sinon ▶ joue donc les sons des cartes, verbe sous-entendu compris.
   const anyRecording = items.some((x) => recordingFor(x.card, x.lang) || defaultVoiceUrl(x.card, x.lang));
   const sameLang = items.length > 1 && items.every((x) => x.lang === items[0].lang);
   if (!anyRecording && sameLang && items[0].lang === 'fr') {
@@ -640,16 +641,12 @@ export async function sayCards(items, { onStep } = {}) {
     }
   }
   // Mot par mot (sons enregistrés). v9.16 : on glisse la carte du verbe sous-entendu avant le nom (« bghit » + « nakoul » + « l-khobz »).
-  const queue = [];
-  items.forEach((item, i) => {
-    const t = inflected && inflected.tokens[i];
-    const verbCard = t && t.impliedVerbCardId ? cardCatalog().find((c) => c.id === t.impliedVerbCardId) : null;
-    if (verbCard) queue.push({ card: verbCard, lang: item.lang, step: i });
-    queue.push({ card: item.card, lang: item.lang, step: i });
-  });
+  const queue = items.flatMap(({ card, lang }, i) => (formes ? [{ forme: formes[i], lang, step: i }]
+    : [verbe(inflected?.tokens[i]), card].filter(Boolean).map((c) => ({ card: c, lang, step: i }))));
   for (const q of queue) {
     if (token !== arrets) { eteindre(); return COUPE; }
     if (onStep) onStep(q.step);
+    if (q.forme) { await speak(q.forme, { lang: q.lang === 'dr' ? 'ar' : 'fr' }); continue; }
     // v10.40 (Lot 2.3) : chinois, le classificateur se dit avec le nom (« 一 » + « 个苹果 »).
     const clf = q.card === items[q.step].card ? zhClassifierAt(items, q.step) : '';
     if (clf && !recordingFor(q.card, q.lang)) { await speak(`${clf}${cardSpeechText(q.card, q.lang)}`, { lang: 'zh' }); continue; }

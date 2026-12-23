@@ -45,7 +45,7 @@ assert.equal(csv.content.includes('\r\n'), true, 'fins de ligne CRLF');
 const [header, row, ...autres] = parseCsv(csv.content);
 assert.equal(autres.length, 0, 'une ligne par message');
 assert.deepEqual(row.slice(0, 9), ['u-1764547200000-abcdef12', '1764547200000', '2026-11-30', 'w-ar', 'enfant', 'carte', 'ar', 'base:manger', ''], 'chaque colonne à sa place');
-assert.equal(header.join(';'), 'id;ts;day;wordIds;source;mode;lang;page;session;mots_fr;mots_dr');
+assert.equal(header.join(';'), 'id;ts;day;wordIds;source;mode;lang;page;session;mots_fr;mots_dr;phrase_fr;phrase_dr'); // 11.07 (réponse 52) : la phrase entière, en plus des mots
 assert.equal(row[9], 'خبز ; pain', 'arabe relu sans perte');
 assert.equal(row[10], 'ⴰⵖⵔⵓⵎ 😀', 'tifinagh et emoji relus sans perte');
 assert.ok(csv.content.includes('"خبز ; pain"'), 'la cellule contenant ; est protégée');

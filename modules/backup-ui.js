@@ -24,6 +24,7 @@ import { setActiveLang } from './section-i18n.js';
 import { syncArabicScreen } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { twinOf } from './twin-language.js';
+import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
 import { h, svgNode } from './util.js';
 import { uiIcon } from './ui-icons.js';
 import { autoInstallAmazighVoicePack, loadAmazighVoices } from './voice-packs.js';
@@ -227,12 +228,13 @@ export function createBackupUi(app) {
         h('button', {
           type: 'button', class: `lang-choice${l.code === state.lang ? ' active' : ''}`, lang: htmlLangFor(l.code), dir: htmlDirFor(l.code),
           onclick: () => { close(); setLang(l.code); sayHello(l.code); },
-        }, h('span', { class: 'emoji' }, l.flag), h('span', { class: 'lang-names', translate: 'no' }, h('span', {}, l.name), l.sub ? h('small', { class: 'lang-sub' }, l.sub) : null)),
+        }, h('span', { class: 'emoji' }, l.flag), h('span', { class: 'lang-names', translate: 'no' }, h('span', {}, l.name), l.sub || jeuxEnPartie(l.code) ? h('small', { class: 'lang-sub' }, l.sub || jeuxEnPartie(l.code)) : null)),
         h('button', {
           type: 'button', class: 'audio-help-btn tiny', 'aria-label': `Écouter : ${l.name}`,
           onclick: (e) => { e.stopPropagation(); unlockAudio(); sayHello(l.code, `${l.name}. `); },
         }, '🔊')))),
-      h('p', { class: 'note' }, 'Français et darija : vos voix enregistrées. Autres langues : la voix du téléphone dit les mots traduits.'),
+      h('p', { class: 'note jeux-langues-note' }, noteDesJeux(state.lang)), // 11.07 (réponse 74)
+      h('p', { class: 'note' }, 'Français, darija, arabe, anglais et espagnol : votre voix, si vous l’enregistrez sur la carte. Autres langues : la voix du téléphone dit les mots traduits.'),
       h('p', { class: 'note' }, 'Amazigh (ⵣ) : la carte dit votre voix, enregistrée en mode parent. Sans voix enregistrée, elle reste muette. Mots amazighs à faire relire par un locuteur natif.'),
       h('button', { type: 'button', class: 'btn ghost', onclick: close }, 'Fermer')));
     document.body.append(dialog);

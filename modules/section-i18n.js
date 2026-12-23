@@ -80,7 +80,7 @@ const TX = {
     smallSteps: '👆 petites étapes',
     replace: '🔄 Remplacer',
     notToday: '🙈 Pas aujourd’hui',
-    annulled: 'Annulé ❌',
+    annulled: 'Annulé',
     restoreStep: '↩ Rétablir',
     launchTimer: '▶ Lancer le sablier',
     timeNext: '🌟 C’est l’heure de passer à la suite',

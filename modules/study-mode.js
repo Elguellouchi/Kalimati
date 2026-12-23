@@ -1,13 +1,15 @@
 // Lot 8 (L8-01 à L8-04) : mode étude — séparer parler et jouer.
-// Réglage gardé sur ce téléphone, pour l'enfant ouvert (une base par enfant, A21-20) : ni sauvegarde, ni synchro. Rien n'est supprimé.
+// 11.07 (réponse 57) : le mode étude vaut pour l'enfant ouvert seulement (une base par enfant), pas pour les autres enfants du téléphone.
+// Ouvrir un autre enfant recharge la page : son propre réglage est lu. Ni sauvegarde, ni synchro. Rien n'est supprimé.
 // study-mode.js — mode étude : cache les jeux et coupe le réseau pour ne garder que la communication.
 // v10.62 : les catchs vides sont maintenant journalisés (JS_RUNTIME).
-// Dépendances : ../db.js, ./util.js, ./network-policy.js, ./error-log.js.
+// Dépendances : ../db.js, ./child-profiles.js, ./util.js, ./network-policy.js, ./error-log.js.
 // API exportée : STUDY_MODE_KEY, STUDY_URL_PARAM, ESPACES_VISIBLES_ETUDE, ZONES_JEU_CACHEES_ETUDE, studyRequestedByUrl, resolveInitialStudyMode, isStudyMode, loadStudyMode, setStudyMode, spaceVisibleInStudy, tileVisibleInStudy, ETUDE_NON_GARDEE, studyModeBox.
 // État partagé : aucun (drapeau interne studyMode, réglage « studyMode » en base).
 // Journal erreurs : JS_RUNTIME.
-// Tests : tools/test-mode-etude.mjs, tools/test-lot-al-a21.mjs.
+// Tests : tools/test-mode-etude.mjs, tools/test-lot-al-a21.mjs, tools/test-reponses-p.mjs.
 import * as db from '../db.js';
+import { MAIN_ID, activeChildId } from './child-profiles.js';
 import { h } from './util.js';
 import { setForcedOffline } from './network-policy.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -34,7 +36,8 @@ export function studyRequestedByUrl(search) {
 }
 
 // À l'installation (aucun réglage enregistré), ?etude=1 active le mode une fois.
-// Un choix déjà enregistré par le parent garde toujours la priorité.
+// Un choix déjà enregistré par le parent garde toujours la priorité. L'adresse ne vaut que pour l'enfant de l'installation : elle reste la même
+// quand on ouvre un deuxième enfant, qui recevait le mode étude sans que personne l'ait choisi.
 export function resolveInitialStudyMode(stored, search) {
   if (stored === true || stored === false) return stored;
   return studyRequestedByUrl(search);
@@ -58,7 +61,7 @@ export const isStudyMode = () => studyMode;
 
 export async function loadStudyMode() {
   const { lu, stored } = await readStored();
-  studyMode = resolveInitialStudyMode(stored, globalThis.location?.search || '');
+  studyMode = resolveInitialStudyMode(stored, activeChildId() === MAIN_ID ? globalThis.location?.search || '' : '');
   applyNetworkLock(!lu); // réglage illisible : rien ne part sur le réseau pendant cette séance
   if (lu && stored === undefined && studyMode) {
     try { await db.setSetting(STUDY_MODE_KEY, true); } catch { noteStorage('study_mode_write_failed'); }
@@ -117,5 +120,6 @@ export function studyModeBox() {
     h('div', { class: 'stack' },
       status,
       h('label', { class: 'check' }, chk, ' J’active le mode étude'),
+      h('p', { class: 'note' }, 'Ce réglage vaut pour l’enfant ouvert seulement. Les autres enfants de ce téléphone ne changent pas.'),
       h('p', { class: 'note' }, 'Pour les familles test : la communication n’est jamais un jeu. Cachés : Jeux, jardin, boutique d’habits, étoiles, masque, ballon. Rien n’est effacé : tout revient en désactivant le mode.')));
 }

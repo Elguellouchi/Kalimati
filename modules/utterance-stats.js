@@ -1,14 +1,16 @@
 // utterance-stats.js — comptes du journal « Mots dits » : totaux, mots fréquents, non-dits, semaines et CSV.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ./intl-format.js, ./utterance-log.js, ./languages.js, ./lot-l-i18n.js.
+// Dépendances : ./intl-format.js, ./utterance-log.js, ./languages.js, ./lot-l-i18n.js, ./phrase-enfant.js, ./error-log.js.
 // API exportée : periodBounds, resolveWordCards, functionsReadable, weeklyUtteranceBars, calculateUtteranceStats, utteranceExportRows, buildUtteranceCsv.
 // État partagé : aucun.
-// Journal erreurs : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (journal_phrase_failed, sans aucun mot).
 // Tests : tools/test-i18n-csv.mjs, tools/test-utterance-log.mjs.
 import { localeFor } from './intl-format.js';
 import { validateUtteranceLogEntry } from './utterance-log.js';
 import { cardWord, formatDarijaText, getDarijaScript } from './languages.js';
 import { LOT_L_TEXT, lotLText } from './lot-l-i18n.js';
+import { phraseDesCartes } from './phrase-enfant.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const FUNCTION_ORDER = ['demande', 'commentaire', 'refus', 'social', 'question', 'non classé'];
 const KNOWN_FUNCTIONS = new Set(FUNCTION_ORDER.slice(0, 5));
@@ -23,7 +25,7 @@ const OWN_WORDS = {
   'req-boire': { key: 'drink', ar: 'نشرب', fonction: 'demande' },
   'emotion-content': { key: 'joy', ar: 'فرحان', fonction: 'commentaire' },
   'emotion-triste': { key: 'sad', ar: 'حزين', fonction: 'commentaire' },
-  'emotion-colere': { key: 'angry', ar: 'معصب', fonction: 'commentaire' },
+  'emotion-colere': { key: 'angry', ar: 'مقلق', fonction: 'commentaire' },
   'emotion-peur': { key: 'scared', ar: 'خايف', fonction: 'commentaire' },
   'emotion-fatigue': { key: 'tired', ar: 'عيان', fonction: 'commentaire' },
 };
@@ -81,6 +83,7 @@ export function resolveWordCards(cards, { lang = 'fr', script = getDarijaScript(
       dr,
       fonction: KNOWN_FUNCTIONS.has(rawFunction) ? rawFunction : 'non classé',
       available: true,
+      card,
     });
   };
   for (const card of Array.isArray(cards) ? cards : []) add(card?.lexicon?.wordId, card);
@@ -230,6 +233,16 @@ export function calculateUtteranceStats(entries, options = {}) {
   };
 }
 
+// 11.07 (réponse 52) : la phrase écrite comme dans la bande (« Je veux manger du pain »). Seulement pour les phrases notées avec leur moment :
+// les lignes d'avant restent des mots, telles qu'elles ont été enregistrées. Une carte supprimée depuis : pas de phrase, les mots restent.
+function phraseDuJournal(entry, resolved, lang) {
+  if (entry.mode !== 'phrase' || !entry.temps) return '';
+  try { return phraseDesCartes(entry.wordIds.map((wordId) => resolved.get(wordId)?.card), lang, entry.temps); } catch (error) {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, `journal_phrase_failed:${error?.name || 'error'}`, { module: 'modules/utterance-stats.js', sev: 'warn' });
+    return '';
+  }
+}
+
 export function utteranceExportRows(entries, options = {}) {
   const { startDay, endDay } = periodBounds(options.period ?? '30', options.date ?? new Date());
   const resolved = resolveWordCards(options.cards, options);
@@ -239,6 +252,7 @@ export function utteranceExportRows(entries, options = {}) {
     .sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .map((entry) => ({
       entry,
+      phrases: { fr: phraseDuJournal(entry, resolved, 'fr'), dr: phraseDuJournal(entry, resolved, 'dr') },
       words: entry.wordIds.map((wordId) => {
         const details = wordDetails(wordId, resolved);
         return {
@@ -251,7 +265,7 @@ export function utteranceExportRows(entries, options = {}) {
     }));
 }
 
-const CSV_COLUMNS = ['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr'];
+const CSV_COLUMNS = ['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr', 'phrase_fr', 'phrase_dr'];
 
 function csvCell(value) {
   let text = String(value ?? '');
@@ -262,7 +276,7 @@ function csvCell(value) {
 export function buildUtteranceCsv(entries, options = {}) {
   const rows = utteranceExportRows(entries, options);
   const lines = [CSV_COLUMNS.join(';')];
-  for (const { entry, words } of rows) {
+  for (const { entry, words, phrases } of rows) {
     lines.push([
       entry.id,
       entry.ts,
@@ -275,6 +289,8 @@ export function buildUtteranceCsv(entries, options = {}) {
       entry.session ?? '',
       words.map((word) => word.fr).join(' | '),
       words.map((word) => word.dr).join(' | '),
+      phrases.fr,
+      phrases.dr,
     ].map(csvCell).join(';'));
   }
   return {

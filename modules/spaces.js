@@ -9,7 +9,7 @@
 // Machine à états de navigation : home → section → exercise (retour = état précédent).
 import * as db from '../db.js';
 import { h, btn, skeleton } from './util.js';
-import { speak, stopSpeaking } from '../speech.js';
+import { aSaVoix, sayCard, speak, stopSpeaking } from '../speech.js';
 import { clinicBar, firstName, midName, ofName, sisterName, onTrial } from './aba.js';
 import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from './friends.js';
 import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
@@ -34,7 +34,8 @@ import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
 import { ateliersScreen } from './ateliers-n3.js';
 import { tx, goalTitle, routineText } from './section-i18n.js';
-import { cardWord } from './languages.js';
+import { cardWord, isAmazighLang } from './languages.js';
+import { carteVisage, darijaDuVisage, motVisage } from './section-i18n-emotions.js';
 import { isStudyMode } from './study-mode.js';
 import { effectiveChoices } from './level-engine.js';
 import { appIcon } from './ui-icons.js';
@@ -157,11 +158,12 @@ const groupOfGoal = (goalId) => KID_GROUPS.find((g) => g.sections.includes(Strin
 
 // Les quatre visages de « Comment je me sens ? ». La darija reste sous le français,
 // comme dans les autres écrans bilingues de l'application.
+// 11.07 (réponse 9) : les mots viennent de section-i18n-emotions.js, écrits et dits pareil dans chaque langue.
 const KID_EMOTIONS = [
-  { id: 'joyeux', emoji: '😊', tone: 'joyeux', fr: 'Content', dr: 'فرحان' },
-  { id: 'triste', emoji: '😢', tone: 'triste', fr: 'Triste', dr: 'حزين' },
-  { id: 'colere', emoji: '😠', tone: 'en-colere', fr: 'En colère', dr: 'مغضوب' },
-  { id: 'apaise', emoji: '😌', tone: 'apaise', fr: 'Calme', dr: 'هادي' },
+  { id: 'content', emoji: '😊', tone: 'joyeux' },
+  { id: 'triste', emoji: '😢', tone: 'triste' },
+  { id: 'colere', emoji: '😠', tone: 'en-colere' },
+  { id: 'calme', emoji: '😌', tone: 'apaise' },
 ];
 
 // Prochains niveaux ABLLS-R : le même jeu sert en ligne (pictos et photos du catalogue) et hors ligne (dessins).
@@ -496,7 +498,7 @@ export function createNavigator(app) {
   };
 
   // Écran « Jeux » enfant (I5, maquette E05).
-  // Le parcours de voix d'abord, les étoiles discrètes, puis six activités de même taille.
+  // Le parcours de voix d'abord (pour l'adulte), les étoiles discrètes, puis six activités de même taille.
   // Le bandeau de l'ami, l'atelier Orthophonie en grand et le Pôle Hygiène quittent cet écran :
   // l'atelier reste ici (carte « Mon parcours de voix »), l'hygiène reste dans Ma journée (routine W.4)
   // et, pour l'adulte, dans le raccourci en bas de cet écran.
@@ -506,10 +508,11 @@ export function createNavigator(app) {
       h('div', { class: 'kid-page-head' },
         h('h2', { class: 'kid-title' }, kidText('gamesTitle', L)),
         h('p', { class: 'kid-sub' }, kidText('gamesSub', L, { name: midName(L) }))),
-      h('button', { type: 'button', class: 'section-tile big ortho voice-path', onclick: () => go(orthoHome) },
+      // 11.07 (réponse 56) : « Mon parcours de voix » se fait avec un adulte : la tuile n'est plus montrée à l'enfant, qui trouvait un écran fermé.
+      app.state.parent ? h('button', { type: 'button', class: 'section-tile big ortho voice-path', onclick: () => go(orthoHome) },
         h('span', { class: 'ico', 'aria-hidden': 'true' }, '🗣️'),
         h('span', { class: 'grow' }, h('b', {}, kidText('parcours', L)), h('span', {}, kidText('parcoursSub', L))),
-        h('span', { class: 'tile-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 22))),
+        h('span', { class: 'tile-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 22))) : null,
       isStudyMode() ? null : starBar(L),
       h('div', { class: 'section-grid kid-groups' }, KID_GROUPS.map((g) => h('button', { type: 'button', class: 'section-tile kid-tile', onclick: () => go(pourAdulte(() => groupScreen(g.id))) },
         h('span', { class: 'ico', 'aria-hidden': 'true' }, g.emoji),
@@ -613,13 +616,17 @@ export function createNavigator(app) {
       feelingsChoices(L, { parent: app.state.parent }),
       h('details', { class: 'more-emotions' },
         h('summary', { class: 'btn ghost more-emotions-btn' }, LOT_L_TEXT[L]?.moreEmotions || 'Plus d’émotions'),
-        h('div', { class: 'emotion-grid' }, KID_EMOTIONS.map((e) => h('button', {
-          type: 'button', class: `emotion-card ${e.tone}`,
-          onclick: () => speak(arabic ? e.dr : e.fr, { lang: arabic ? 'ar' : L }),
-        },
-        h('span', { class: 'face', 'aria-hidden': 'true' }, e.emoji),
-        h('b', {}, e.fr),
-        arabic ? null : h('small', { class: 'emotion-dr', dir: 'rtl' }, e.dr))))),
+        h('div', { class: 'emotion-grid' }, KID_EMOTIONS.map((e) => {
+          const mot = motVisage(e.id, L, aSaVoix);
+          return h('button', {
+            type: 'button', class: `emotion-card ${e.tone}`,
+            // Amazigh : la voix du parent ou du pack, comme sur la carte ; jamais la voix du téléphone.
+            onclick: () => { if (isAmazighLang(L)) { stopSpeaking(); sayCard(carteVisage(e.id), L); } else speak(mot, { lang: arabic ? 'ar' : L }); },
+          },
+          h('span', { class: 'face', 'aria-hidden': 'true' }, e.emoji),
+          h('b', { translate: 'no' }, mot),
+          arabic ? null : h('small', { class: 'emotion-dr', dir: 'rtl' }, darijaDuVisage(e.id, aSaVoix)));
+        }))),
       h('div', { class: 'calm-invite' },
         h('span', { class: 'calm-ico', 'aria-hidden': 'true' }, '🌈'),
         h('span', { class: 'grow' }, h('b', {}, kidText('calmNeed', L)), h('small', {}, kidText('calmNeedSub', L))),

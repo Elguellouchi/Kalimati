@@ -65,7 +65,7 @@ export const TX_DE = {
   'smallSteps': '👆 kleine Schritte',
   'replace': '🔄 Ersetzen',
   'notToday': '🙈 Heute nicht',
-  'annulled': 'Abgesagt ❌',
+  'annulled': 'Abgesagt',
   'restoreStep': '↩ Wiederherstellen',
   'launchTimer': '▶ Sanduhr starten',
   'timeNext': '🌟 Zeit für das Nächste',
@@ -473,7 +473,7 @@ export const CLINIC_DE = {
   'askWant': 'Was möchtest du?',
   'askWhere': 'Wohin möchtest du gehen?',
   'askWhat': 'Was ist los?',
-  'annulled': 'Abgesagt ❌',
+  'annulled': 'Abgesagt',
   'restoreStep': '↩ Wiederherstellen',
   'tremor': '🖐️ Zitterschutz (beim Loslassen tippen)',
 };

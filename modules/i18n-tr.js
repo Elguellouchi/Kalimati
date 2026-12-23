@@ -65,7 +65,7 @@ export const TX_TR = {
   'smallSteps': '👆 küçük adımlar',
   'replace': '🔄 Değiştir',
   'notToday': '🙈 Bugün değil',
-  'annulled': 'İptal ❌',
+  'annulled': 'İptal',
   'restoreStep': '↩ Geri al',
   'launchTimer': '▶ Kum saatini başlat',
   'timeNext': '🌟 Sıradakine geçme zamanı',
@@ -473,7 +473,7 @@ export const CLINIC_TR = {
   'askWant': 'Ne istiyorsun?',
   'askWhere': 'Nereye gitmek istiyorsun?',
   'askWhat': 'Ne oluyor?',
-  'annulled': 'İptal ❌',
+  'annulled': 'İptal',
   'restoreStep': '↩ Geri al',
   'tremor': '🖐️ Titreme önleme (bırakınca dokunma)',
 };

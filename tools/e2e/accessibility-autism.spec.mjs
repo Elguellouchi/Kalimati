@@ -420,7 +420,7 @@ test('TAcc-14 — l’export CSV reste local et porte un nom neutre', async ({ p
   for await (const chunk of await download.createReadStream()) chunks.push(Buffer.from(chunk));
   const content = Buffer.concat(chunks).toString('utf8');
   expect(content.startsWith('\uFEFF')).toBe(true);
-  expect(content.slice(1).split('\r\n')[0]).toBe('id;ts;day;wordIds;source;mode;lang;page;session;mots_fr;mots_dr');
+  expect(content.slice(1).split('\r\n')[0]).toBe('id;ts;day;wordIds;source;mode;lang;page;session;mots_fr;mots_dr;phrase_fr;phrase_dr');
   expect(content).not.toMatch(/https?:\/\//i);
   expect(external).toEqual([]);
 });

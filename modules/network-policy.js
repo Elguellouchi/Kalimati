@@ -18,7 +18,7 @@ export const NETWORK_MODE_CLINIC = 'clinic';
 export const NETWORK_MODE_TEAM = 'team';
 
 let teamMode = false;
-// Lot 8 (L8-04) : le mode étude force les fonctions en ligne à l'arrêt, sans effacer le choix du parent.
+// Lot 8 (L8-04) : le mode étude force les fonctions en ligne à l'arrêt, sans effacer le choix du parent. Pour l'enfant ouvert seulement (réponse 57).
 let forcedOffline = false;
 
 export async function loadNetworkMode() {

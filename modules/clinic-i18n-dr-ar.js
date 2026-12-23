@@ -94,7 +94,7 @@ export const CLINIC_DRA = {
   'askWant': 'شنو بغيتي',
   'askWhere': 'فين بغيتي تمشي',
   'askWhat': 'شنو كاين',
-  'annulled': 'تلغات ❌',
+  'annulled': 'تلغات',
   'restoreStep': '↩ نرجعو',
   'tremor': '🖐️ ضد الرعشة: اللمس ملي ترفعي صبعك',
   'clinicMoreInGames': 'المراية، مغناطيس المقاطع و الكتابة كاينين ف {jeux} › {ateliers}.',

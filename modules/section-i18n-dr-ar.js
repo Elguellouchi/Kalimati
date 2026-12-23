@@ -60,7 +60,7 @@ export const TX_DRA = {
   'smallSteps': '👆 خطوات صغار',
   'replace': '🔄 بدلو',
   'notToday': '🙈 ماشي اليوم',
-  'annulled': 'تحيدات ❌',
+  'annulled': 'تحيدات',
   'restoreStep': '↩ رجعو الخطوة',
   'launchTimer': '▶ نبداو الوقت',
   'timeNext': '🌟 جا الوقت باش ندوزو للي من بعد',

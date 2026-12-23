@@ -134,7 +134,7 @@ export const CLINIC_FR = {
   askWhere: 'Où veux-tu aller ?',
   askWhat: 'Qu’est-ce qui se passe ?',
 
-  annulled: 'Annulé ❌',
+  annulled: 'Annulé',
   restoreStep: '↩ Rétablir',
   tremor: '🖐️ Anti-tremblement (toucher au relâchement)',
   clinicMoreInGames: 'Le miroir, les aimants syllabes et l’écriture sont dans {jeux} › {ateliers}.',

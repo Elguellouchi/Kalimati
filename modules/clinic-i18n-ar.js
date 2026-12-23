@@ -94,7 +94,7 @@ export const CLINIC_AR = {
   'askWant': 'ماذا تريدين؟',
   'askWhere': 'أين تريدين الذهاب؟',
   'askWhat': 'ماذا يحدث؟',
-  'annulled': 'ألغينا ❌',
+  'annulled': 'ألغينا',
   'restoreStep': '↩ تراجع',
   'tremor': '🖐️ لمسة ثابتة (عند رفع الإصبع)',
   'clinicMoreInGames': 'المرآة ومغناطيس المقاطع والكتابة موجودة في {jeux} › {ateliers}.',

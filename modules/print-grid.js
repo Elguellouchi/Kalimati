@@ -91,6 +91,7 @@ function buildPrintCell(doc, card, ctx) {
     const other = doc.createElement('span');
     other.className = 'print-cell-word print-cell-word-second';
     other.dir = ctx.secondRtl ? 'rtl' : 'ltr';
+    other.setAttribute('translate', 'no'); // 11.07 (réponse 55) : la 2e langue est choisie par le parent, l'écran arabe ne la traduit pas
     other.textContent = ctx.word(card, ctx.secondLang);
     cell.append(other);
   }

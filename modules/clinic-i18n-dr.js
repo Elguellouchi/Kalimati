@@ -94,7 +94,7 @@ export const CLINIC_DR = {
   'askWant': 'Chno bġiti ?',
   'askWhere': 'Fin bġiti tmchi ?',
   'askWhat': 'Chno kayn ?',
-  'annulled': 'Tleġa ❌',
+  'annulled': 'Tleġa',
   'restoreStep': '↩ Rje3i',
   'tremor': '🖐️ Dedd r3cha (lmess mlli t7eydi sb3ek)',
   'clinicMoreInGames': 'L-mraya, l-maghnatis dyal l-maqati3 w l-ktaba kaynin f {jeux} › {ateliers}.',

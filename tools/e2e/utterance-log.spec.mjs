@@ -686,7 +686,7 @@ test('4c — CSV : nom générique, BOM, CRLF, colonnes et libellés neutres', a
   expect(raw.replaceAll('\r\n', '')).not.toContain('\n');
 
   const rows = parseCsvText(raw);
-  expect(rows[0]).toEqual(['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr']);
+  expect(rows[0]).toEqual(['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr', 'phrase_fr', 'phrase_dr']);
   expect(rows).toHaveLength(14);
   expect(rows.slice(1)).toEqual(expected.entries.map((entry) => [
     entry.id,
@@ -700,6 +700,8 @@ test('4c — CSV : nom générique, BOM, CRLF, colonnes et libellés neutres', a
     '',
     entry.fr,
     entry.dr,
+    '', // 11.07 (réponse 52) : ces lignes n'ont pas de moment noté, donc pas de phrase
+    '',
   ]));
   expect(rows.slice(1).some((row) => row[3] === 'w-stat-absent' && row[9] === '' && row[10] === '')).toBe(true);
 });

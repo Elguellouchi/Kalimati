@@ -3,7 +3,7 @@
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 // strip-controller.js — bande de phrase : rendu des cartes, conjugaison affichée, suggestions et lecture.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./deux-touchers.js, ./ecran-arabe.js, ./error-log.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./parler-textes.js, ./talk-modes.js, ./tap-engine.js, ./twin-language.js, ./utterance-log.js, ./util.js.
+// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./deux-touchers.js, ./ecran-arabe.js, ./error-log.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./parler-textes.js, ./phrase-enfant.js, ./talk-modes.js, ./tap-engine.js, ./twin-language.js, ./utterance-log.js, ./util.js.
 // API exportée : createStripController (renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkPhrase, setupStrip).
 // État partagé : state.strip, state.playing, state.lang, state.parent, state.cards, state.space, state.modeling, state.model, state.talkMode, state.onlyReviewed, state.amazighScript, state.twin.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (phrase non calculée, mesure non gardée).
@@ -20,9 +20,10 @@ import { formatNumber } from './intl-format.js';
 import { getTense, inflectStrip, setTense } from './morphology.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { texteParler } from './parler-textes.js';
+import { elider, motsDeLaPhrase, phraseEcrite } from './phrase-enfant.js';
 import { showsCoach, showsHints } from './talk-modes.js';
 import { TAP_COOLDOWN_MS } from './tap-engine.js';
-import { twinOf, twinSwap } from './twin-language.js';
+import { motChoisi, twinOf, twinSwap } from './twin-language.js';
 import { recordUtterance } from './utterance-log.js';
 import { h } from './util.js';
 
@@ -31,8 +32,6 @@ const darijaSentence = ({ sentenceDr, sentenceAr }) => (getDarijaScript() === 'l
   ? [sentenceDr, sentenceAr].filter(Boolean).join('  ·  ') : (sentenceAr || sentenceDr));
 // Lot AL (A08-64) : toute panne attrapée va au journal, sans aucun mot de l'enfant.
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/strip-controller.js', sev: 'warn' });
-// « Je ai mangé » s'écrit « J'ai mangé » (le libellé d'un verbe seul commence par « Je »).
-const elider = (text) => String(text || '').trim().replace(/^Je\s+([aàâeéèêëiîïoôuùûh])/i, "J'$1");
 
 export function createStripController(app) {
   const $ = (...args) => app.$(...args);
@@ -52,6 +51,7 @@ export function createStripController(app) {
   // dans la langue de l'enfant, sans repli français.
   const morphLangOk = (strip) => strip.length > 0 && strip.every((item) => item.lang === 'fr' || item.lang === 'dr' || isAmazighLang(item.lang) || isExtraLang(item.lang));
   const stripAmazighLang = () => state.strip.find((item) => isAmazighLang(item.lang))?.lang || (isAmazighLang(state.lang) ? state.lang : null);
+  const choisieAussi = (lang) => motChoisi(state.twin, lang, state.lang); // 11.07 (réponse 55) : ce mot reste dans l'autre langue choisie
   const passesChildFilter = (card) => state.parent || cardPassesReviewFilter(card, { onlyReviewed: state.onlyReviewed });
   function pruneStripForReview() {
     const playing = state.playing;
@@ -128,16 +128,14 @@ export function createStripController(app) {
     if (undoStrip && state.strip.length) { endUndo(); setTense('present'); }
     resetTenseWhenEmpty();
     setCardCatalog(state.cards);
-    const inflected = stripInflection();
+    const formes = motsDeLaPhrase(state.strip, stripInflection(), label);
     const items = state.strip.map((item, i) => {
       const el = cardElement(item.card, { small: true, lang: item.lang });
       if (i === state.playing) el.classList.add('lit');
       // Étiquette conjuguée / accordée sous la carte (« Manger » devient « mange », « Content » devient « contente »).
       // v10.22 (Lot 2) : seulement pour le français, la darija et l'amazigh, dont le moteur connaît les formes
       // conjuguées. Une langue « extra » garde son mot traduit (sinon l'inflexion française écraserait la traduction).
-      const inflectable = item.lang === 'fr' || item.lang === 'dr' || isAmazighLang(item.lang);
-      const form = inflectable && inflected && inflected.tokens[i] && inflected.tokens[i].displayLabel;
-      const shown = item.lang === 'fr' ? elider(form) : form; // Lot AL (A19-16) : « J'ai mangé », pas « Je ai mangé »
+      const shown = formes[i]; // Lot AL (A19-16) : « J'ai mangé », pas « Je ai mangé »
       const lab = el.querySelector('.label');
       if (shown && lab && shown.trim().toLowerCase() !== label(item.card, item.lang).trim().toLowerCase()) {
         fillLabel(lab, shown, item.lang);
@@ -201,12 +199,15 @@ export function createStripController(app) {
       return;
     }
     panel.hidden = false;
+    // 11.07 (réponse 52) : le cadre écrit la même phrase que la bande et que la voix.
+    const inflected = stripInflection();
+    const formes = motsDeLaPhrase(state.strip, inflected, label);
     panel.replaceChildren(
       h('p', { class: 'talk-phrase-kicker' }, texteParler('taPhrase', state.lang)),
       h('div', { class: 'talk-phrase-row' },
-        h('div', { class: 'talk-phrase-cards' }, state.strip.map((item) => h('span', { class: 'talk-phrase-mini', 'aria-hidden': 'true' },
-          cardVisual(item.card), h('span', { class: 'label' }, label(item.card, item.lang))))),
-        h('p', { class: 'talk-phrase-text', dir: 'auto' }, `« ${state.strip.map((item) => label(item.card, item.lang)).join(' ')} »`)),
+        h('div', { class: 'talk-phrase-cards' }, state.strip.map((item, i) => h('span', { class: 'talk-phrase-mini', 'aria-hidden': 'true' },
+          cardVisual(item.card), h('span', { class: 'label', translate: choisieAussi(item.lang) ? 'no' : null }, formes[i])))),
+        h('p', { class: 'talk-phrase-text', dir: 'auto', translate: state.strip.some((item) => choisieAussi(item.lang)) ? 'no' : null }, `« ${phraseEcrite(state.strip, inflected, label)} »`)),
       h('div', { class: 'talk-phrase-actions' },
         h('button', { type: 'button', class: 'btn primary talk-phrase-say', onclick: () => document.getElementById('btn-play')?.click() },
           h('span', { 'aria-hidden': 'true' }, '🔊'), ` ${texteParler('direPhrase', state.lang)}`),
@@ -294,8 +295,7 @@ export function createStripController(app) {
     };
     // v10.22 (Lot 2) : la phrase s'affiche dans la langue de l'enfant. Le français n'est qu'un écho,
     // jamais la ligne principale quand l'enfant parle une autre langue.
-    const words = () => state.strip.map((item, i) => (!isExtraLang(item.lang) && inflected.tokens[i]?.displayLabel) || label(item.card, item.lang)).join(' ');
-    const main = mixed ? words() : inflected.extraLang
+    const main = mixed ? motsDeLaPhrase(state.strip, inflected, label).join(' ') : inflected.extraLang
       ? (inflected.sentenceExtra || inflected.sentenceFr)
       : (amzActive
         ? (inflected.sentenceAmazigh || inflected.sentenceFr)
@@ -310,7 +310,7 @@ export function createStripController(app) {
       const strip = state.strip;
       const turn = startReading();
       const natural = mixed ? false : sayNaturalSentence({ ...sentences, cards: strip, tense: getTense() });
-      if (!state.parent && !isFallbackMode()) recordUtterance({ cards: strip.map((item) => item.card), source: 'enfant', mode: 'phrase', lang: inflected.extraLang || (mixed ? state.lang : lang), page: 'phrase' });
+      if (!state.parent && !isFallbackMode()) recordUtterance({ cards: strip.map((item) => item.card), source: 'enfant', mode: 'phrase', lang: inflected.extraLang || (mixed ? state.lang : lang), page: 'phrase', temps: getTense() });
       const said = await natural;
       if (!said && turn === playTurn) await sayCards(strip, { onStep: stepOf(turn) });
       endReading(turn);
@@ -370,16 +370,18 @@ export function createStripController(app) {
   function renderSuggestions() {
     const row = document.getElementById('suggest-row');
     if (!row) return;
-    const hints = state.modeling || !showsHints(state.talkMode) ? [] : suggestionsFor(state.strip, state.cards.filter(passesChildFilter));
+    // 11.07 (réponse 53) : « Simple » = seulement les cartes. Aucun mot proposé, aucune carte qui brille ; Aide et Coach ne changent pas.
+    const sansAide = state.modeling || !showsHints(state.talkMode);
+    const hints = sansAide ? [] : suggestionsFor(state.strip, state.cards.filter(passesChildFilter));
     // Maquette E03 : sans proposition du moteur, trois mots sûrs restent offerts, pris dans les cartes
     // déjà présentes (rien n’est inventé). « s’il te plaît » d’abord : c’est le mot qui répare une demande.
     const FALLBACK_IDS = ['c-base-s-il-te-plait', 'c-base-encore', 'c-base-fini'];
     // Lot AL (A08-19) : un mot déjà posé dans la phrase n'est pas proposé une 2e fois.
     const used = new Set(state.strip.map((item) => item.card.id));
-    const fallback = state.modeling ? [] : FALLBACK_IDS.map((id) => state.cards.find((card) => card.id === id && passesChildFilter(card))).filter((card) => card && !used.has(card.id));
+    const fallback = sansAide ? [] : FALLBACK_IDS.map((id) => state.cards.find((card) => card.id === id && passesChildFilter(card))).filter((card) => card && !used.has(card.id));
     // Maquette E03 : trois pastilles. Une seule proposition du moteur ne doit pas laisser
     // la rangée presque vide : on la complète avec les mots sûrs déjà présents sur ce téléphone.
-    const next = state.modeling ? [] : [...hints, ...fallback.filter((card) => !hints.some((hint) => hint.id === card.id))].slice(0, 3);
+    const next = sansAide ? [] : [...hints, ...fallback.filter((card) => !hints.some((hint) => hint.id === card.id))].slice(0, 3);
     row.replaceChildren(...next.map((card) => tappableCard(card, { small: true })));
     row.dataset.titre = texteParler('suggestions', state.lang);
     row.hidden = !next.length;
@@ -402,7 +404,7 @@ export function createStripController(app) {
       ...state.model.map((item) => cardElement(item.card, { small: true, lang: item.lang })),
       state.model.length ? h('button', { type: 'button', class: 'strip-btn play', 'aria-label': 'Redire', onclick: () => {
         const speaking = sayCards(state.model);
-        if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.model.map((item) => item.card), source: 'modele', mode: 'phrase', lang: state.lang, page: 'phrase' });
+        if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.model.map((item) => item.card), source: 'modele', mode: 'phrase', lang: state.lang, page: 'phrase', temps: getTense() });
         return speaking;
       } }, '▶') : null);
   }
@@ -417,7 +419,8 @@ export function createStripController(app) {
     const now = Date.now();
     if (text === lastUtterance.text && now - lastUtterance.at < SAME_UTTERANCE_MS) return;
     lastUtterance = { text, at: now };
-    logOrtho({ protocol: 'aac_mlu', mlu: state.strip.length, target: text, spontaneous: !state.modeling }).catch((error) => noter('utterance_measure_failed', error));
+    // 11.07 (réponse 52) : le dossier écrit la phrase entière. La longueur compte toujours les cartes posées par l'enfant (« Je veux » + « Pain » = 2).
+    logOrtho({ protocol: 'aac_mlu', mlu: state.strip.length, target: phraseEcrite(state.strip, stripInflection(), label), spontaneous: !state.modeling }).catch((error) => noter('utterance_measure_failed', error));
   }
 
   function setupStrip() {
@@ -430,7 +433,7 @@ export function createStripController(app) {
       const strip = state.strip;
       let finished = false;
       const speaking = sayCards(state.strip, { onStep: (i) => { if (i === -1) finished = true; step(i); } });
-      if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.strip.map((item) => item.card), source: state.modeling ? 'modele' : 'enfant', mode: 'phrase', lang: state.lang, page: 'phrase' });
+      if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.strip.map((item) => item.card), source: state.modeling ? 'modele' : 'enfant', mode: 'phrase', lang: state.lang, page: 'phrase', temps: getTense() });
       const coupee = await speaking === COUPE;
       endReading(turn);
       // v10.15 (pépite 11) : mode écho — « À toi ! » 2,5 s après la phrase, l'enfant imite.

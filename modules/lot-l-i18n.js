@@ -22,7 +22,7 @@ export const LOT_L_TEXT = {
   dr: {
     calm: 'هدوء', pause: 'استراحة', help: 'مساعدة', pain: 'كيضرني', drink: 'نشرب',
     feelTitle: 'كيفاش حاس', feelSub: 'قيس على الوجه اللي بحال قلبك.',
-    joy: 'فرحان', sad: 'حزين', angry: 'معصب', scared: 'خايف', tired: 'عيان',
+    joy: 'فرحان', sad: 'حزين', angry: 'مقلق', scared: 'خايف', tired: 'عيان',
     moreEmotions: 'زيادة المشاعر', little: 'شوية', medium: 'متوسط', much: 'بزاف',
     aboutMe: 'عليا', readAloud: 'قرا بصوت عالي', close: 'سد',
     sounds: 'الأصوات', rain: 'الشتا', sea: 'البحر', silence: 'السكات', lessStuff: 'قل شي حاجة فالشاشة',
