@@ -288,7 +288,7 @@ const MONDE = ['en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
   p.remove(); await syncArabicScreen('fr'); document.body.append(p); await livrer();
   assert.equal(p.textContent, 'Fermer');
   ok('A19-37, A19-04 — une fenêtre gardée hors de la page revient en français ; « translate=no » respecté');
-  for (const [f, combien] of [['about-me', 1], ['clinique', 1], ['carnet-ui', 1], ['stories', 1], ['talk-tools', 2], ['cabinet', 1]]) {
+  for (const [f, combien] of [['about-me', 1], ['cahier-de-vie', 1], ['carnet-ui', 1], ['stories', 1], ['talk-tools', 2], ['cabinet', 1]]) {
     assert.ok((lire(`modules/${f}.js`).match(/translate: ?[^,}]*'no'|surnomTape =/g) || []).length >= combien, `${f}.js : texte du parent protégé`);
   }
   document.body.replaceChildren();

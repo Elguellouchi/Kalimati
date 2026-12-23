@@ -179,7 +179,7 @@ await wait(60);
 const parId = (id) => ecran.all((n) => n.id === id || n.attrs.id === id)[0];
 const etats = () => ecran.all((n) => n.attrs.role === 'status').map((n) => n.textContent).join(' | ');
 assert.equal(parId('lexique-remove').hidden, true, 'rien à retirer au départ');
-assert.match(ecran.textContent, /Révision [0-9a-f]{8} · 1029 mots/, 'l’écran se remplit');
+assert.match(ecran.textContent, /Révision [0-9a-f]{8} · 1030 mots/, 'l’écran se remplit');
 reponse = false;
 await parId('lexique-apply').click();
 assert.equal((await db.getAllCards()).length, famille.length, 'A06-18 : « Annuler » n’ajoute rien');
@@ -356,7 +356,7 @@ await db.setSetting('betaInvites', [{ code: 'KALI-0012-ZZZZ', usedDevices: 1, ma
 const appareils = async () => (await db.getSetting('betaInvites')).map((invite) => invite.usedDevices);
 await ouvrir('?team=KALI-001-ORT-X1Y2');
 assert.deepEqual(await appareils(), [1, 2], 'A06-54 : l’invitation de cette famille, reconnue en entier');
-assert.match(fenetre().textContent, /réglé sur « Madame Psy \(Psychologue\) »/, 'A06-50 : l’étiquette dite est celle des bilans');
+assert.match(fenetre().textContent, /réglé sur « Orthophoniste »/, 'A06-50 : l’étiquette dite est celle des bilans');
 finis = 0;
 fenetre().close();
 assert.equal(finis, 1, 'A06-55 : le geste retour d’Android termine comme le bouton');

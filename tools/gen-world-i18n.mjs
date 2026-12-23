@@ -67,6 +67,7 @@ function literalBlock(src, startMarker, open = '{', close = '}') {
       if (c === quote) quote = null;
       continue;
     }
+    if (c === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); if (i < 0) break; continue; } // une apostrophe de commentaire n'ouvre pas un texte
     if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
     if (c === open) depth += 1;
     if (c === close) {

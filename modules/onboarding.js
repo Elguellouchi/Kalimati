@@ -15,7 +15,7 @@ import { LANGS, htmlDirFor } from './languages.js';
 import { localeWord } from './locales.js';
 import { ONBOARDING_DRAFT_KEY, sanitizeOnboardingDraft } from './onboarding-draft.js';
 import { appIcon } from './ui-icons.js';
-import { firstName, midName } from './aba.js';
+import { midName } from './aba.js';
 import { questionGenre } from './genre-enfant.js';
 import { isFallbackMode } from './db-fallback.js';
 
