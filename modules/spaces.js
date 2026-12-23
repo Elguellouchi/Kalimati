@@ -165,6 +165,15 @@ const KID_EMOTIONS = [
   { id: 'colere', emoji: '😠', tone: 'en-colere' },
   { id: 'calme', emoji: '😌', tone: 'apaise' },
 ];
+function visageElement(e, L, arabic) {
+  const mot = motVisage(e.id, L, aSaVoix);
+  // Amazigh : la voix du parent ou du pack, comme sur la carte ; jamais la voix du téléphone.
+  const dire = () => (isAmazighLang(L) ? (stopSpeaking(), sayCard(carteVisage(e.id), L)) : speak(mot, { lang: arabic ? 'ar' : L }));
+  return h('button', { type: 'button', class: `emotion-card ${e.tone}`, onclick: dire },
+    h('span', { class: 'face', 'aria-hidden': 'true' }, e.emoji),
+    h('b', { translate: 'no' }, mot),
+    arabic ? null : h('small', { class: 'emotion-dr', dir: 'rtl' }, darijaDuVisage(e.id, aSaVoix)));
+}
 
 // Prochains niveaux ABLLS-R : le même jeu sert en ligne (pictos et photos du catalogue) et hors ligne (dessins).
 // v10.69 : les prochains niveaux (49 Ko) sont chargés à la demande, à l'ouverture du premier but « next ».
@@ -616,17 +625,7 @@ export function createNavigator(app) {
       feelingsChoices(L, { parent: app.state.parent }),
       h('details', { class: 'more-emotions' },
         h('summary', { class: 'btn ghost more-emotions-btn' }, LOT_L_TEXT[L]?.moreEmotions || 'Plus d’émotions'),
-        h('div', { class: 'emotion-grid' }, KID_EMOTIONS.map((e) => {
-          const mot = motVisage(e.id, L, aSaVoix);
-          return h('button', {
-            type: 'button', class: `emotion-card ${e.tone}`,
-            // Amazigh : la voix du parent ou du pack, comme sur la carte ; jamais la voix du téléphone.
-            onclick: () => { if (isAmazighLang(L)) { stopSpeaking(); sayCard(carteVisage(e.id), L); } else speak(mot, { lang: arabic ? 'ar' : L }); },
-          },
-          h('span', { class: 'face', 'aria-hidden': 'true' }, e.emoji),
-          h('b', { translate: 'no' }, mot),
-          arabic ? null : h('small', { class: 'emotion-dr', dir: 'rtl' }, darijaDuVisage(e.id, aSaVoix)));
-        }))),
+        h('div', { class: 'emotion-grid' }, KID_EMOTIONS.map((e) => visageElement(e, L, arabic)))),
       h('div', { class: 'calm-invite' },
         h('span', { class: 'calm-ico', 'aria-hidden': 'true' }, '🌈'),
         h('span', { class: 'grow' }, h('b', {}, kidText('calmNeed', L)), h('small', {}, kidText('calmNeedSub', L))),
