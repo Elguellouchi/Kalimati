@@ -8,7 +8,7 @@
 import { loadArabicTexts, toArabic, arabicTextsIncomplete, arabicTextsReady, hasFrench } from './texte-arabe.js';
 import { brancherTableArabe } from './locales.js';
 import { getDarijaScript } from './languages.js';
-import { darijaOf, LETTRES_LATINES } from './word-lang.js';
+import { LETTRES_LATINES, motDitDarija } from './word-lang.js';
 
 const MOT_LATIN = new RegExp(`[${LETTRES_LATINES}]{2}`);
 const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
@@ -28,11 +28,12 @@ export const arabicText = (text, lang = current) => (wantsArabic(lang) ? toArabi
 brancherTableArabe((fr) => arabicTextsReady() && hasFrench(toArabic(fr, 'ar')));
 // Deux mots français peuvent n'en faire qu'un (balle et ballon : كورة). Dans un même jeu, l'enfant aurait
 // deux bonnes réponses : on n'en garde qu'un.
+// 11.07 (mot 13) : en darija c'est le mot DIT qui compte, aussi quand l'enfant lit des lettres latines (« guer3a » et « gar3a » : ڭرعة).
 export function sansHomonymes(list, lang = current) {
-  if (!wantsArabic(lang)) return list;
+  if (lang !== 'dr' && !wantsArabic(lang)) return list;
   const seen = new Set();
   return list.filter((c) => {
-    const name = (lang === 'dr' && darijaOf(c.fr, c.id)?.ar) || arabicText(c.fr, lang);
+    const name = (lang === 'dr' && motDitDarija(c.fr, c.id)) || arabicText(c.fr, lang);
     if (seen.has(name)) return false;
     seen.add(name);
     return true;

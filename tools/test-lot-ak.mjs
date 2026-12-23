@@ -104,7 +104,12 @@ ok(`L AK-09 — ${dites} consignes et bravos vérifiés, à toutes les étapes`)
 
 // L AK-10 : toutes les consignes à trous, avec chaque mot du catalogue, sont dites par la vraie voix, sans un mot français.
 const { exTx } = await import('../modules/ex-i18n.js');
-const { CATALOG, FUNCTIONS, GROUPS } = await import('../modules/catalog.js');
+const { CATALOG: TOUT_LE_CATALOGUE, FUNCTIONS, GROUPS, attendSonMot } = await import('../modules/catalog.js');
+// 11.07 (réponse 8) : « visage » n'est proposé dans aucun jeu en darija tant que « وجه » n'a pas son enregistrement. Tous les autres mots en ont un.
+(await import('../modules/section-i18n.js')).setActiveLang('dr');
+const CATALOG = TOUT_LE_CATALOGUE.filter((c) => !attendSonMot(c));
+(await import('../modules/section-i18n.js')).setActiveLang('fr');
+assert.deepEqual(TOUT_LE_CATALOGUE.filter((c) => !CATALOG.includes(c)).map((c) => c.fr), ['visage'], 'un seul mot attend son son');
 const { loadArabicTexts, toArabic } = await import('../modules/texte-arabe.js');
 await loadArabicTexts();
 const LIEUX = ['sur', 'sous', 'dans', 'devant', 'derrière'];

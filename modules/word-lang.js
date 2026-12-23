@@ -8,7 +8,7 @@
 //   3) en darija, un mot de jeu tiré du catalogue français est remplacé par son mot darija du lexique
 //      (modules/game-words-dr.js). S'il n'y en a pas, le mot français reste, dit par la voix française.
 // Dépendances : word-key.js, game-words-dr.js.
-// API exportée : LETTRES_LATINES, stepIn, hasArabicScript, voiceLangFor, scriptRuns, darijaOf, numbersInDarija, displayWord, spokenWord, boardWords, missingDarijaWords.
+// API exportée : LETTRES_LATINES, stepIn, hasArabicScript, voiceLangFor, scriptRuns, darijaOf, motDitDarija, numbersInDarija, displayWord, spokenWord, boardWords, missingDarijaWords.
 // État partagé : liste des mots sans darija rencontrés (pour le journal, sans donnée personnelle).
 // Journal erreurs : aucun ici (speech.js note les mots manquants).
 // Tests : tools/test-lot-ad.mjs.
@@ -75,6 +75,10 @@ export function darijaOf(fr, id = '') {
   if (!entry || !entry[0]) return null;
   return { ar: entry[0], lat: entry[1] || '' };
 }
+
+// 11.07 (mot 13) : ce que l'enfant entend pour ce mot, sans tenir compte de l'écriture ni de l'alphabet affiché. « guer3a » (courgette) et
+// « gar3a » (citrouille) s'écrivent autrement en lettres latines et se disent pareil : « ڭرعة ». Rend '' s'il n'y a pas de mot darija.
+export const motDitDarija = (fr, id = '') => (darijaOf(fr, id)?.ar || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 
 // Lot AE : les nombres se disent en darija (« 2 » → جوج), jamais « deux » par la voix française.
 const NUMBERS_DR = 'زيرو واحد جوج تلاتة ربعة خمسة ستة سبعة تمنية تسعود عشرة حداش طناش تلاتاش ربعتاش خمستاش ستاش سبعتاش تمنتاش تسعتاش عشرين'.split(' ');

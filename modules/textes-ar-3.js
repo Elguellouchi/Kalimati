@@ -559,7 +559,7 @@ export const TEXTES = [
   ["Comment tu te sens ?","كيف تشعر؟"],
   ["Kifach kat7ess?","كيف تشعر؟"],
   ["C'est normal d'être triste.","من العادي أن تكون حزينا."],
-  ["3adi tkoun 7zin.","عادي أن تكون حزينا."],
+  ["3adi tkoun hazine.","عادي أن تكون حزينا."],
   ["Jmimla","الناقة جميملة"],
   ["la petite chamelle","الناقة الصغيرة"],
   ["🌙 Coin calme","🌙 ركن الهدوء"],

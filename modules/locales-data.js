@@ -855,7 +855,7 @@ export const LOCALES = {
       "sTalk": "Bitaqati w souti",
       "sPlay": "L3ab bach net3llem",
       "sDay": "Sba7 w l3chiya",
-      "sFeel": "Fer7an, 7azine, mqele9…",
+      "sFeel": "Fer7an, hazine, mqele9…",
       "hello": "Salam",
       "ask": "Chnou ghadi ndirou lyoum ?",
       "toiletTime": "W9t twalit",

@@ -20,7 +20,7 @@ export const TEXTES = [
   ["Mets ton visage derrière le masque. L'image n'est pas enregistrée.", 'نضع الوجه خلف القناع. الصورة لا تُسجَّل.', 'نحطو الوجه مورا القناع. التصويرة ما كتسجلش.'],
   ['Caméra non disponible : le masque marche aussi sans caméra.', 'الكاميرا غير متاحة: القناع يعمل أيضا بدون كاميرا.', 'الكاميرا ما خدامش: القناع كيخدم حتى بلا كاميرا.'],
   ["La caméra est éteinte au départ. Allumée, l'image reste sur l'écran : rien n'est filmé ni envoyé.", 'الكاميرا مطفأة في البداية. عند تشغيلها تبقى الصورة على الشاشة: لا تصوير ولا إرسال.', 'الكاميرا طافية فالبداية. ملي تشعل، التصويرة كتبقى فالشاشة: والو ما كيتصور وما كيتصيفط.'],
-  ['Licorne', 'وحيد القرن'],
+  ['Licorne', 'يونيكورن'], // réponse 16 : « وحيد القرن » est le rhinocéros
   // Situations de vie (content.js, studio des émotions)
   ['{0} partage son jouet avec {1}', '{0} تتقاسم لعبتها مع {1}', '{0} كتلعب بلعبتها مع {1}'],
   ['{0} joue avec le nouveau jouet', '{0} مع اللعبة الجديدة', '{0} مع اللعبة الجديدة'],

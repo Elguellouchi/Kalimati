@@ -20,7 +20,7 @@ import { addStar } from './rewards-kids.js';
 import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { getActiveLang } from './section-i18n.js';
-import { isExtraLang } from './languages.js'; import { boardWords, stepIn } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
+import { isExtraLang } from './languages.js'; import { boardWords, motDitDarija, stepIn } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed, FIRST_LOOK_MS } from './lot-q.js';
@@ -453,7 +453,9 @@ function apparence(el) {
   const html = el && typeof el.outerHTML === 'string' ? el.outerHTML.replace(/ data-[\w-]+="[^"]*"/g, '') : '';
   return !html || html.includes('<canvas') ? null : html;
 }
-function sansJumelles(liste, choisir, mot, dessin) {
+// 11.07 (mot 13) : en darija, deux mots qui se disent pareil (« ڭرعة » : courgette et citrouille) sont aussi des jumelles, même sans mot écrit
+// sous l'image, et même si leurs lettres latines diffèrent.
+function sansJumelles(liste, choisir, mot, dessin, dit = () => '') {
   let reste = liste;
   let choix = choisir(reste);
   for (;;) {
@@ -461,7 +463,7 @@ function sansJumelles(liste, choisir, mot, dessin) {
     if (!bon) return choix;
     const vue = apparence(dessin(bon));
     const jumelles = choix.filter((c) => c !== bon && !c.correct
-      && ((bon.label && c.label && mot(c) === mot(bon)) || (vue && apparence(dessin(c)) === vue && (c.label || '') === (bon.label || ''))));
+      && ((bon.label && c.label && mot(c) === mot(bon)) || (dit(bon) && dit(c) === dit(bon)) || (vue && apparence(dessin(c)) === vue && (c.label || '') === (bon.label || ''))));
     if (!jumelles.length) return choix;
     reste = reste.filter((c) => !jumelles.includes(c));
     choix = choisir(reste);
@@ -503,7 +505,7 @@ export function choiceBoard({
   });
   const dessins = new Map(); // chaque image n'est dessinée qu'une fois
   const dessin = (c) => { if (!dessins.has(c)) dessins.set(c, c.render ? c.render() : renderVisual(c)); return dessins.get(c); };
-  const selectedChoices = assessment ? choisir(raw) : sansJumelles(raw, choisir, (c) => words.label(c.label, c.targetId), dessin);
+  const selectedChoices = assessment ? choisir(raw) : sansJumelles(raw, choisir, (c) => words.label(c.label, c.targetId), dessin, (c) => (words.wordLang === 'dr' ? motDitDarija(c.label || c.word || c.fr, c.targetId) : ''));
   const narrow = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     && window.matchMedia('(max-width: 430px)').matches;
   const maxCols = narrow ? 2 : 4;

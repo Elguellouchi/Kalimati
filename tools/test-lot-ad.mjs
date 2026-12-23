@@ -118,7 +118,7 @@ ok('L AD-06 — consigne « Montre : verre » → « وري: كاس » ; le mot 
 
 // L AD-07 : branchements dans l'appli.
 const widgets = read('modules/widgets.js');
-assert.match(widgets, /import \{ boardWords, stepIn \} from '\.\/word-lang\.js'/);
+assert.match(widgets, /import \{ boardWords, motDitDarija, stepIn \} from '\.\/word-lang\.js'/); // 11.07 (mot 13) : deux mots dits pareil ne sont jamais ensemble
 assert.match(widgets, /words\.label\(choice\.label, choice\.targetId\)/, 'étiquettes des choix traduites');
 assert.match(widgets, /words\.label\(String\(shownWord\), choice\.targetId \|\| targetId\)/, 'mot affiché après la bonne réponse traduit');
 assert.match(widgets, /sayTargetWord\(errTargetId, String\(sayWord\), words\.wordLang, catalogCardsState\)/);
@@ -160,8 +160,12 @@ assert.equal(speech.defaultVoiceUrl({ id: 'jeu-chevre', fr: 'chèvre', ar: 'مع
 assert.equal(speech.defaultVoiceUrl({ id: 'jeu-chevre', fr: 'chèvre', ar: 'عتروس' }, 'dr'), null, 'mot changé : pas de vieux son');
 const shipped = Object.entries(JSON.parse(read('voix/index.json')).dr).filter(([id]) => id.startsWith('jeu-'));
 const want = new Map(list.mots.map((m) => [m.id, m.texte]));
+// 11.07 : ces trois sons disent le mot d'avant (Aziz, 23/12 : mots 12 et 13, réponse 8). Leur texte sert encore ailleurs (poule, bouteille, « لعب » : il a joué).
+// Liste fermée : ils ne sont jamais joués pour le mot d'aujourd'hui.
+const MOT_D_AVANT = { 'jeu-courgette': 'قرعة', 'jeu-poulet': 'دجاجة', 'jeu-joues': 'لعب' };
+for (const [id, avant] of Object.entries(MOT_D_AVANT)) assert.ok(want.get(id) !== avant && Object.fromEntries(shipped)[id] === avant, `${id} est à jour : l'enlever de la liste`);
 for (const [id, texte] of shipped) {
-  assert.equal(want.get(id), texte, `voix ${id} : elle doit dire le mot actuel`);
+  assert.equal(MOT_D_AVANT[id] || want.get(id), texte, `voix ${id} : elle doit dire le mot actuel`);
   const file = path.join(ROOT, 'voix/dr', `${id}.mp3`);
   assert.ok(fs.existsSync(file) && fs.statSync(file).size > 1000, `voix ${id} : fichier présent`);
 }

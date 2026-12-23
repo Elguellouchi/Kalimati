@@ -253,7 +253,11 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا']); // « Sœu
   const { normWord } = await importer('modules/word-key.js');
   const { CATALOG } = await importer('modules/catalog.js');
   const attendu = buildMap(LEXIQUE.words, loadCorrections()); const fautes = [];
-  const muetsJeux = new Exceptions('mots de jeux sans son', ['ختي / خويا']);
+  // Réponse 8 : « وجه » (visage) attend son son ; attendSonMot (catalog.js) ne le propose dans aucun jeu en darija d'ici là.
+  const muetsJeux = new Exceptions('mots de jeux sans son', ['ختي / خويا', 'وجه']);
+  // Mots 12 et 13 : le jeu dit maintenant « دجاج » et « ڭرعة » par le son d'une autre carte. Ces deux sons-ci disent encore l'ancien mot, qui sert
+  // toujours (« دجاجة » la poule, « قرعة » la bouteille) ; speech.js ne les joue jamais pour le nouveau mot.
+  const anciensSons = new Exceptions('sons de jeu d’un ancien mot', ['jeu-courgette', 'jeu-poulet', 'jeu-visage']);
   for (const [k, [ar, lat]] of Object.entries(GAME_WORDS_DR)) {
     if (normWord(k) !== k) fautes.push(`clé « ${k} » jamais retrouvée (attendu « ${normWord(k)} »)`);
     if (JSON.stringify(attendu[k]) !== JSON.stringify([ar, lat])) fautes.push(`« ${k} » différent de sa source`);
@@ -263,9 +267,9 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا']); // « Sœu
   for (const k of Object.keys(attendu)) if (!GAME_WORDS_DR[k]) fautes.push(`« ${k} » manque`);
   const { mots } = json('scripts/voix-openai/jeux-dr.json');
   if (new Set(mots.map((m) => m.id)).size !== mots.length) fautes.push('jeux-dr.json : numéro en double');
-  for (const m of mots) if (voix.dr[m.id] !== m.texte) fautes.push(`jeux-dr.json ${m.id} : « ${m.texte} », le son dit « ${voix.dr[m.id]} »`);
+  for (const m of mots) if (voix.dr[m.id] !== m.texte && !(anciensSons.a(m.id) && (!muet(m.texte) || m.texte === 'وجه'))) fautes.push(`jeux-dr.json ${m.id} : « ${m.texte} », le son dit « ${voix.dr[m.id]} »`);
   for (const c of CATALOG) for (const langue of ['ar', 'dr']) if (hasFrench(toArabic(c.fr, langue))) fautes.push(`catalogue : « ${c.fr} » reste en français (${langue})`);
-  regle('Mots des jeux : clés retrouvables, égaux à leur source, chacun a un son ; catalogue traduit', Object.keys(GAME_WORDS_DR).length + mots.length + CATALOG.length, [...fautes, ...muetsJeux.fin()]);
+  regle('Mots des jeux : clés retrouvables, égaux à leur source, chacun a un son ; catalogue traduit', Object.keys(GAME_WORDS_DR).length + mots.length + CATALOG.length, [...fautes, ...muetsJeux.fin(), ...anciensSons.fin()]);
 }
 
 // ---------- 7. Conjugaison et amazigh ----------

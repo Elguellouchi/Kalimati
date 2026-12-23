@@ -205,7 +205,7 @@ export const FRIENDS = [
     missionLabel: '😊 Émotions & famille',
     phrases: [
       { fr: 'Comment tu te sens ?', dr: 'Kifach kat7ess?', ar: 'كيفاش كتحس؟' },
-      { fr: 'C’est normal d’être triste.', dr: '3adi tkoun 7zin.', ar: 'عادي تكون حزين' },
+      { fr: 'C’est normal d’être triste.', dr: '3adi tkoun hazine.', ar: 'عادي تكون حزين' },
     ],
   },
   {

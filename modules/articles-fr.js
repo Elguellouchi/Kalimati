@@ -9,7 +9,7 @@ import { inArabic } from './contenu-arabe.js';
 
 const words = (text) => new Set(text.split(','));
 const FEMININE = words('pomme,banane,orange,fraise,poire,pastèque,pêche,cerise,mangue,datte,figue,grenade,clémentine,framboise,carotte,tomate,pomme de terre,salade,courgette,aubergine,citrouille,olive,eau,viande,soupe,crêpe,glace,confiture,vache,chèvre,poule,dinde,oie,tortue,girafe,baleine,pieuvre,étoile de mer,grenouille,abeille,coccinelle,fourmi,araignée,fleur,feuille,herbe,lune,étoile,pluie,robe,jupe,veste,casquette,écharpe,tête,bouche,langue,main,couverture,armoire,lampe,table,chaise,télévision,porte,fenêtre,clé,horloge,assiette,tasse,gourde,bouteille,cuillère,fourchette,casserole,poêle,serviette,éponge,poubelle,brosse à dents,serviette de bain,brosse à cheveux,baignoire,douche,gomme,règle,colle,peinture,feuille de papier,trousse,craie,voiture,trottinette,moto,ambulance,fusée,balle,poupée,peluche,balançoire,corde à sauter,pâte à modeler,guitare,flûte,maîtresse,maison,école,classe,cour de récréation,plage,mer,forêt,boulangerie,pharmacie,mosquée,gare');
-const PLURAL = words('petits pois,pâtes,chaussettes,chaussures,bottes,sandales,chaussons,gants,lunettes,cheveux,yeux,dents,oreilles,joues,épaules,doigts,couches,ciseaux,cubes,petites voitures,bulles de savon');
+const PLURAL = words('petits pois,pâtes,chaussettes,chaussures,bottes,sandales,chaussons,gants,lunettes,cheveux,yeux,dents,oreilles,épaules,doigts,couches,ciseaux,cubes,petites voitures,bulles de savon');
 // Ce qu'on ne compte pas : du pain, de la soupe, de l'eau.
 const MASS = words('pain,lait,eau,jus,fromage,poulet,poisson,viande,riz,couscous,soupe,chocolat,miel,beurre,confiture,maïs,brocoli,chou-fleur,salade,raisin,savon,shampoing,dentifrice,colle,peinture,papier toilette,herbe,pâte à modeler');
 const COLOURS = words('rouge,bleu,jaune,vert,orange,violet,noir,blanc,marron,rose');
@@ -33,7 +33,7 @@ export function unMot(card) {
 }
 
 // C.5 : la taille s'accorde (« la petite fourmi », « les grandes bottes »).
-const PLURAL_F = words('pâtes,chaussettes,chaussures,bottes,sandales,lunettes,dents,oreilles,joues,épaules,couches,bulles de savon');
+const PLURAL_F = words('pâtes,chaussettes,chaussures,bottes,sandales,lunettes,dents,oreilles,épaules,couches,bulles de savon');
 export function leGrand(size, card) {
   if (inArabic()) return `le ${size} ${card.fr}`;
   if (has(PLURAL, card)) return `les ${size}${has(PLURAL_F, card) ? 'e' : ''}s ${card.fr}`;
