@@ -251,7 +251,7 @@ export const TEXTES = [
   ["Le téléphone est plein. Effacez une page du cahier ou une vidéo, puis réessayez.", "ذاكرة الهاتف ممتلئة. امسحوا صفحة من الدفتر أو فيديو، ثم حاولوا مرة أخرى."],
   ["Dont le cahier de vie : {0}. Pour effacer une page, ouvrez « Mon cahier de vie ».", "منها دفتر الحياة: {0}. لمسح صفحة، افتحوا «دفتر حياتي»."],
   // 11.07 (réponse 66) : clés de famille
-  ["Cette clé KALI-SYNC n'est pas complète, ou une lettre est fausse. Copiez-la de nouveau depuis l'autre téléphone.", "هذا المفتاح KALI-SYNC غير كامل أو فيه حرف خاطئ. انسخوه من جديد من الهاتف الآخر."],
+  ["Cette clé KALI-SYNC n'est pas complète, ou une lettre est fausse. Copiez-la de nouveau depuis l'autre téléphone.", "هذا المفتاح غير كامل أو فيه حرف خاطئ. انسخوه من جديد من الهاتف الآخر."],
   ["Cette clé est facile à deviner. Touchez « Créer une clé sûre » : Kalimati en prépare une.", "هذا المفتاح سهل التخمين. اضغطوا على «إنشاء مفتاح آمن»: كلماتي يحضر لكم واحدا."],
   ["Créer une clé sûre", "إنشاء مفتاح آمن"],
   ["🔑 Nouvelle clé prête, pas encore enregistrée. Touchez « Enregistrer la configuration Cloud », puis copiez-la sur chaque téléphone de la famille. Un téléphone qui garde l'ancienne clé ne recevra plus rien.", "🔑 المفتاح الجديد جاهز ولم يُحفظ بعد. اضغطوا على « حفظ إعدادات الخادم »، ثم انسخوه في كل هاتف من هواتف الأسرة. الهاتف الذي يحتفظ بالمفتاح القديم لن يستقبل أي شيء."],
@@ -282,4 +282,7 @@ export const TEXTES = [
   ["Dans le nom du fichier, le numéro {0} veut dire « {1} ». Le prénom n'y est pas écrit.", "في اسم الملف، الرقم {0} يعني «{1}». الاسم غير مكتوب فيه."],
   ["Cette sauvegarde ne dit pas le prénom de l'enfant.", "هذه النسخة الاحتياطية لا تذكر اسم الطفل."],
   ["Elle sera ajoutée à l'enfant ouvert : « {0} ».", "ستُضاف إلى الطفل المفتوح: «{0}»."],
+  // 11.07 (réponse 72) : la sauvegarde iCloud de l'iPhone
+  ["Sur iPhone, vos données, photos et voix comprises, suivent la sauvegarde iCloud du téléphone, si elle est allumée.", "على آيفون، تدخل بياناتكم، ومعها الصور والأصوات، في نسخة آي كلاود الاحتياطية للهاتف إذا كانت مشغلة."],
+  ["☁️ Sur iPhone, vos données, photos et voix comprises, suivent la sauvegarde iCloud du téléphone, si elle est allumée.", "☁️ على آيفون، تدخل بياناتكم، ومعها الصور والأصوات، في نسخة آي كلاود الاحتياطية للهاتف إذا كانت مشغلة."],
 ];

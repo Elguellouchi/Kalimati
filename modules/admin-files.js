@@ -246,7 +246,9 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
         h('div', { class: 'card-box soft-green' },
           h('strong', {}, '🛡️ Vie privée'),
           h('ul', { class: 'wizard-list' },
-            h('li', {}, '📱 100 % Local-First : le prénom, les vraies photos, les vidéos et la voix de votre enfant restent uniquement dans votre téléphone.'),
+            // 11.07 (réponse 72) : « uniquement » était faux sur un iPhone dont la sauvegarde iCloud est allumée.
+            h('li', {}, '📱 Le prénom, les photos, les vidéos et la voix de votre enfant restent dans votre téléphone. Kalimati ne les envoie pas sans votre accord.'),
+            h('li', {}, '☁️ Sur iPhone, vos données, photos et voix comprises, suivent la sauvegarde iCloud du téléphone, si elle est allumée.'),
             h('li', {}, '🔐 La sauvegarde simple peut être lue par toute personne qui reçoit le fichier. Pour la protéger, choisissez la sauvegarde chiffrée.'),
             h('li', {}, store
               ? '📊 Rien n’est envoyé : tout reste sur ce téléphone.'

@@ -8,6 +8,9 @@ Il ne remplace aucun avis officiel : il explique simplement où vont les informa
 - Les cartes, les photos, les voix enregistrées, les essais, les journaux et les séances de mesure
   sont gardés dans la base locale du téléphone (IndexedDB). Aucun serveur ne les reçoit tant qu'un
   adulte n'a pas activé une fonction réseau décrite plus bas.
+- Sur iPhone, toutes ces données (photos et voix comprises) suivent la sauvegarde du téléphone, iCloud ou
+  ordinateur, si la famille l'a allumée : un nouvel iPhone les retrouve. Kalimati n'envoie rien lui-même.
+  Sur Android, l'application des stores est exclue de la sauvegarde Google. (Réponse 72 d'Aziz, 23 déc. 2026.)
 - L'application démarre en « Mode Socle Clinique » : une seule requête part, le compteur anonyme
   d'installations décrit plus bas ; elle ne contient rien sur la famille. Le « Mode équipe »
   (Progrès → Réseau) autorise ensuite certaines fonctions, une par une.

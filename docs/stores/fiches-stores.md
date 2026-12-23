@@ -34,6 +34,7 @@ questionnaire tous les trois mois.
 Pour l'école : la grille de l'enfant en classe, la journée en images, des séances notées avec le lieu « école ».
 
 Tout reste sur l'appareil. Pas de compte, pas de publicité. Marche sans internet.
+Sur iPhone (texte pour l'App Store seulement) : vos données suivent la sauvegarde iCloud du téléphone, si elle est allumée.
 Kalimati est un outil de communication. Il ne remplace pas l'avis d'un professionnel.
 
 ## Questionnaire Apple « Confidentialité de l'app »

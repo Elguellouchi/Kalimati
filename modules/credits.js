@@ -18,7 +18,7 @@ const VOICES = [
   ['Voix Piper', 'Synthèse vocale libre qui tourne sur le PC pour fabriquer les mp3. Elle n’est pas utilisée sur le téléphone.', 'Licence MIT (Piper, rhasspy)'],
   ['Voix MMS amazigh', 'Voix de recherche de Meta (MMS) transformée en petits mp3. Le parent choisit de la télécharger ; elle reste ensuite dans le téléphone.', 'CC BY-NC 4.0 (Meta MMS) — usage non commercial'],
   ['Voix du parent', 'Voix enregistrée par le parent avec le micro du téléphone pour une carte ou une phrase.', 'Aucune licence : la voix reste la propriété de la famille'],
-  ['Voix de l’enfant', 'Voix enregistrée par l’enfant pour les exercices. Elle ne sort jamais du téléphone et n’est ni sauvegardée ni synchronisée.', 'Aucune licence : la voix reste la propriété de la famille'],
+  ['Voix de l’enfant', 'Voix enregistrée par l’enfant pour les exercices. Kalimati ne l’envoie jamais : elle n’est ni dans la sauvegarde Kalimati ni dans la synchronisation.', 'Aucune licence : la voix reste la propriété de la famille'],
   ['Voix du téléphone (synthèse du système)', 'Voix gratuite déjà présente sur le téléphone (iOS ou Android). Elle peut ne pas exister en mode silencieux.', 'Fournie par le système du téléphone'],
 ];
 
@@ -29,5 +29,5 @@ export function creditsBox() {
       h('p', { class: 'note' }, 'Chaque voix de Kalimati est citée ici avec son origine et sa licence. Cette page ne fait aucune connexion : tout est dans le téléphone.'),
       h('ul', { class: 'credits' }, VOICES.map(([voice, origin, licence]) => h('li', {},
         h('strong', {}, voice), ' : ', origin, ' ', 'Licence :', ' ', licence, '.'))),
-      h('p', { class: 'note' }, 'Les photos et les voix enregistrées restent dans ce téléphone. Elles ne partent jamais vers un service en ligne.')));
+      h('p', { class: 'note' }, 'Les photos et les voix enregistrées restent dans ce téléphone. Kalimati ne les envoie pas sans votre accord.')));
 }
