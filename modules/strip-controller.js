@@ -137,11 +137,12 @@ export function createStripController(app) {
       // conjuguées. Une langue « extra » garde son mot traduit (sinon l'inflexion française écraserait la traduction).
       const shown = formes[i]; // Lot AL (A19-16) : « J'ai mangé », pas « Je ai mangé »
       const lab = el.querySelector('.label');
-      if (shown && lab && shown.trim().toLowerCase() !== label(item.card, item.lang).trim().toLowerCase()) {
-        fillLabel(lab, shown, item.lang);
+      const change = shown && lab && shown.trim().toLowerCase() !== label(item.card, item.lang).trim().toLowerCase();
+      if (change) {
         lab.classList.add('inflected');
         el.title = shown;
       }
+      if (shown && lab) fillLabel(lab, shown, item.lang); // réponse 52 : « manger » s'écrit pareil dans la bande et dans la phrase
       // v10.40 (Lot 2.3) : chinois, « 一 » + « 苹果 » s'écrit « 一个苹果 » (classificateur glissé).
       const clf = zhClassifierAt(state.strip, i);
       if (clf && lab) { fillLabel(lab, `${clf}${label(item.card, item.lang)}`, item.lang); lab.classList.add('inflected'); }
