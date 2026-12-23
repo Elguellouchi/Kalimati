@@ -1,4 +1,4 @@
-// lancer-suite11.mjs — Onzième passage : les 52 sons à refaire, envoyés bruts (wav) à Claude, qui les nettoie.
+// lancer-suite11.mjs — Onzième passage : les 54 sons à refaire, envoyés bruts (wav) à Claude, qui les nettoie.
 // Aucune conversion sur ce PC. Lance : node lancer-suite11.mjs   (relançable : un essai déjà fait n'est jamais refait)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

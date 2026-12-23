@@ -1,5 +1,5 @@
 {
- "note": "Onzième passage : les 50 sons refusés par Aziz le 23/12 (20:51 et 21:54), avec ses mots de 21:59, et 2 phrases voisines.",
+ "note": "Onzième passage : les 50 sons refusés par Aziz le 23/12 (20:51 et 21:54), avec ses mots de 21:59, et 4 phrases voisines.",
  "textes": [
   {
    "cle": "rb24a",
@@ -1193,13 +1193,13 @@
   },
   {
    "cle": "rd22a",
-   "texte": "فايق وماشي مزيان",
-   "dire": "فايق وماشي مزيان",
-   "guide": "\"faye9 w machi mezyan\", awake, and not feeling good (he) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "texte": "فايق ومقلق",
+   "dire": "فايق ومقلق",
+   "guide": "\"faye9 w mqele9\", awake, and upset (he) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
    "groupe": "phrase",
    "son": false,
    "ids": [
-    "dit-5af00b38"
+    "dit-30ff8ddd"
    ],
    "avant": "فايق وصعيب",
    "code10": "D22",
@@ -1207,13 +1207,13 @@
   },
   {
    "cle": "rd22b",
-   "texte": "فايق وماشي مزيان",
-   "dire": "فايق و ماشي مَزيان",
-   "guide": "\"faye9 w machi mezyan\", awake, and not feeling good (he) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "texte": "فايق ومقلق",
+   "dire": "فايق و مْقَلّق",
+   "guide": "\"faye9 w mqele9\", awake, and upset (he) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
    "groupe": "phrase",
    "son": false,
    "ids": [
-    "dit-5af00b38"
+    "dit-30ff8ddd"
    ],
    "avant": "فايق وصعيب",
    "code10": "D22",
@@ -1221,13 +1221,13 @@
   },
   {
    "cle": "rd24a",
-   "texte": "فايقة وماشي مزيانة",
-   "dire": "فايقة وماشي مزيانة",
-   "guide": "\"fay9a w machi mezyana\", awake, and not feeling good (she) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "texte": "فايقة ومقلقة",
+   "dire": "فايقة ومقلقة",
+   "guide": "\"fay9a w mqel9a\", awake, and upset (she) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
    "groupe": "phrase",
    "son": false,
    "ids": [
-    "dit-e6ed866c"
+    "dit-513c8dbe"
    ],
    "avant": "فايقة وصعيبة",
    "code10": "D24",
@@ -1235,13 +1235,13 @@
   },
   {
    "cle": "rd24b",
-   "texte": "فايقة وماشي مزيانة",
-   "dire": "فايقة و ماشي مَزيانة",
-   "guide": "\"fay9a w machi mezyana\", awake, and not feeling good (she) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "texte": "فايقة ومقلقة",
+   "dire": "فايقة و مْقَلّقة",
+   "guide": "\"fay9a w mqel9a\", awake, and upset (she) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
    "groupe": "phrase",
    "son": false,
    "ids": [
-    "dit-e6ed866c"
+    "dit-513c8dbe"
    ],
    "avant": "فايقة وصعيبة",
    "code10": "D24",
@@ -1249,13 +1249,13 @@
   },
   {
    "cle": "rd26a",
-   "texte": "عيان وماشي مزيان",
-   "dire": "عيان وماشي مزيان",
-   "guide": "\"3yan w machi mezyan\", tired, and not feeling good (he) (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "texte": "عيان ومقلق",
+   "dire": "عيان ومقلق",
+   "guide": "\"3yan w mqele9\", tired, and upset (he) (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
    "groupe": "phrase",
    "son": false,
    "ids": [
-    "dit-e346cc3f"
+    "dit-65c80bdc"
    ],
    "avant": "مرتاح وصعيب",
    "code10": "D26",
@@ -1263,13 +1263,13 @@
   },
   {
    "cle": "rd26b",
-   "texte": "عيان وماشي مزيان",
-   "dire": "عَيّان و ماشي مَزيان",
-   "guide": "\"3yan w machi mezyan\", tired, and not feeling good (he) (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "texte": "عيان ومقلق",
+   "dire": "عَيّان و مْقَلّق",
+   "guide": "\"3yan w mqele9\", tired, and upset (he) (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
    "groupe": "phrase",
    "son": false,
    "ids": [
-    "dit-e346cc3f"
+    "dit-65c80bdc"
    ],
    "avant": "مرتاح وصعيب",
    "code10": "D26",
@@ -1277,13 +1277,13 @@
   },
   {
    "cle": "rd28a",
-   "texte": "عيانة وماشي مزيانة",
-   "dire": "عيانة وماشي مزيانة",
-   "guide": "\"3yana w machi mezyana\", tired, and not feeling good (she) (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "texte": "عيانة ومقلقة",
+   "dire": "عيانة ومقلقة",
+   "guide": "\"3yana w mqel9a\", tired, and upset (she) (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
    "groupe": "phrase",
    "son": false,
    "ids": [
-    "dit-7390dc23"
+    "dit-532d61fe"
    ],
    "avant": "مرتاحة وصعيبة",
    "code10": "D28",
@@ -1291,13 +1291,13 @@
   },
   {
    "cle": "rd28b",
-   "texte": "عيانة وماشي مزيانة",
-   "dire": "عَيّانة و ماشي مَزيانة",
-   "guide": "\"3yana w machi mezyana\", tired, and not feeling good (she) (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "texte": "عيانة ومقلقة",
+   "dire": "عَيّانة و مْقَلّقة",
+   "guide": "\"3yana w mqel9a\", tired, and upset (she) (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
    "groupe": "phrase",
    "son": false,
    "ids": [
-    "dit-7390dc23"
+    "dit-532d61fe"
    ],
    "avant": "مرتاحة وصعيبة",
    "code10": "D28",
@@ -1442,6 +1442,62 @@
    "avant": "بغيت عنقة",
    "code10": "X1",
    "fr": "Je veux un câlin"
+  },
+  {
+   "cle": "rx3a",
+   "texte": "عيان وحزين",
+   "dire": "عيان وحزين",
+   "guide": "\"3yan w 7zin\", tired, and sad (he) (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-de207976"
+   ],
+   "avant": "مرتاح وصعيب",
+   "code10": "X3",
+   "fr": "Posé et difficile"
+  },
+  {
+   "cle": "rx3b",
+   "texte": "عيان وحزين",
+   "dire": "عَيّان و حْزين",
+   "guide": "\"3yan w 7zin\", tired, and sad (he) (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-de207976"
+   ],
+   "avant": "مرتاح وصعيب",
+   "code10": "X3",
+   "fr": "Posé et difficile"
+  },
+  {
+   "cle": "rx4a",
+   "texte": "عيانة وحزينة",
+   "dire": "عيانة وحزينة",
+   "guide": "\"3yana w 7zina\", tired, and sad (she) (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-15e02d84"
+   ],
+   "avant": "مرتاحة وصعيبة",
+   "code10": "X4",
+   "fr": "Posée et difficile"
+  },
+  {
+   "cle": "rx4b",
+   "texte": "عيانة وحزينة",
+   "dire": "عَيّانة و حْزينة",
+   "guide": "\"3yana w 7zina\", tired, and sad (she) (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-15e02d84"
+   ],
+   "avant": "مرتاحة وصعيبة",
+   "code10": "X4",
+   "fr": "Posée et difficile"
   },
   {
    "cle": "rx2a",
