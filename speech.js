@@ -659,7 +659,7 @@ export function buildNaturalSentence(items, lang = 'fr') {
 
 // v9.13 : dit la phrase conjuguée entière (bouton « ✨ » sous la bande). Voix du téléphone.
 // Darija : seulement si le téléphone a une voix arabe. Sinon on renvoie false et l'appelant rejoue les mots un par un (fichiers sons).
-export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', lang = 'fr', cards = [] } = {}) {
+export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', lang = 'fr', cards = [], tense = 'present' } = {}) {
   // v10.7 : pas de voix du téléphone en amazigh : l'appelant rejoue les mots un par un (voix du parent ou du pack).
   if (isAmazighLang(lang)) return false;
   if (lang === 'dr') {
@@ -668,7 +668,8 @@ export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', lan
     // (vraie voix), au lieu de donner toute la phrase à la voix du téléphone.
     const mots = cards.map(({ card }) => (card && (card.sayAr || card.ar)) || '').join(' ');
     // Lot AK : un verbe ou un mot accordé sans enregistrement (« كناكل »), et chaque carte a sa vraie voix : même choix.
-    const vraieVoix = cards.length > 0 && cards.every(({ card }) => card && (recordingFor(card, lang) || defaultVoiceUrl(card, lang)));
+    // Au présent seulement : au passé et au futur, les cartes seules ne diraient plus le moment choisi.
+    const vraieVoix = tense === 'present' && cards.length > 0 && cards.every(({ card }) => card && (recordingFor(card, lang) || defaultVoiceUrl(card, lang)));
     if ((vraieVoix || looseText(mots) === looseText(sentenceAr)) && morceauxDarija(sentenceAr, darijaFile).some((x) => !x.file)) return false;
     stopSpeaking();
     await speak(sentenceAr, { lang: 'ar' });

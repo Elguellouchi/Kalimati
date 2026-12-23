@@ -22,12 +22,13 @@
 ## Les 14 sons refusés : ce qui est dit à leur place
 - الضو (écrit ضو avant), فخور : le son déjà en ligne, à refaire.
 - الدوا (carte Médicament, écrit دوا avant) : la voix du téléphone, comme sur le site.
-- كناكل, تعطي, كيرسم, فخورة, للجردة : dans une phrase composée, les cartes sont dites une par une par la vraie voix. Pareil pour حزينة et لدار.
+- كناكل, تعطي, كيرسم, فخورة, للجردة : dans une phrase composée au présent, les cartes sont dites une par une par la vraie voix. Pareil pour حزينة et لدار.
 - Un légume, ce qui sert à manger, ce qui sert à ranger, « derrière la boîte », « de couleur jaune » avec un nom : consigne en arabe classique, comme sur le site, avec la vraie voix.
 - Ce qu'on trouve dans la salle de bain : « شي حاجة ديال بيت الحمام », déjà accepté.
 
 ## Défauts connus
 - Voix du téléphone : الدوا (son refusé) et فدان (mot à valider par Aziz).
+- 12 petits mots du passé et du futur sans enregistrement (كنت، كانت، كان، غادي، غادة، نبغي، تبغي، يبغي، نكون، تكون، يكون، بغات) : dans Parler, le bouton de la phrase au passé ou au futur est dit par le téléphone, comme sur le site. Au présent, la vraie voix.
 - 8 formulations de consignes et de bravos n'ont pas d'enregistrement : en darija, l'application en dit une autre à leur place (`SANS_SON` dans ex-i18n.js).
 - 6 noms de groupe sans enregistrement (boissons, insectes, dans le ciel, instruments, pour les pieds, véhicules de secours) : en darija, les jeux de tri et d'intrus prennent un autre groupe (`groupesDits`).
 
