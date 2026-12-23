@@ -482,7 +482,7 @@ export const TEXTES = [
   ["Montre-moi un animal","نشير إلى حيوان","وري لي شي حيوان"],
   ["Montre-moi ce qu'on utilise pour boire","نشير إلى ما نستعمله للشرب","وري لي باش كنشربو"],
   ["Montre-moi un fruit","نشير إلى فاكهة","وري لي شي فاكهة"],
-  ["Montre-moi où l'on dort","نشير إلى مكان النوم","وري لي فين كنعسو"],
+  ["Montre-moi où l'on dort","نشير إلى مكان النوم","وري لي فين كننعسو"],
   ["Montre-moi ce qu'on utilise pour écrire","نشير إلى ما نستعمله للكتابة","وري لي باش كنكتبو"],
   ["Montre-moi un vêtement","نشير إلى لباس","وري لي شي حاجة كنلبسوها"],
   ["Montre-moi un véhicule","نشير إلى وسيلة نقل","وري لي شي حاجة كنركبو فيها"],
