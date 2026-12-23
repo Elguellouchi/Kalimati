@@ -755,7 +755,9 @@ test('L Q-19 — R.1 : maximum 3..20, éparpillés étape 3, intrus étape 4+', 
 test('L Q-19 — R.2 : maximum par étape, addition étape 5, « Il en reste combien ? » étape 6', async ({ page }) => {
   await boot(page);
   await openGoal(page, 'R.2');
-  const askText = async () => (await page.locator('.exercise-body .ask').innerText()).trim();
+  // 11.07 (réponse 5 d'Aziz) : la question est dite, et un bouton 🔊 la redit. On lit la question sans le bouton.
+  const askText = async () => (await page.locator('.exercise-body .ask').innerText()).replace(/🔊/g, '').replace(/\s+/g, ' ').trim();
+  await expect(page.locator('.exercise-body .ask button')).toHaveText('🔊');
   const basic = [[1, 3, 2], [51, 5, 3], [151, 7, 4], [301, 10, 5]];
   for (const [level, max, choices] of basic) {
     await setLevel(page, level);

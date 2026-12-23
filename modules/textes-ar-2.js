@@ -482,7 +482,7 @@ export const TEXTES = [
   ["Secouer la clochette","هز الجرس"],
   ["⏳ Cacher et attendre 5 s","⏳ إخفاء ثم انتظار 5 ثوان"],
   ["À toi !","دورك!"],
-  ["Regarde ce que je fais avec les objets","ننظر ماذا أفعل بالأشياء"],
+  ["Regarde ce que je fais avec les objets","ننظر: هكذا نفعل بالأشياء"],
   ["Les 2 actions, plus tard ✅","الحركتان بعد انتظار ✅"],
   ["🎙️ Parler (auto)","🎙️ كلام (تلقائي)"],
   ["J'écoute…","أنا أسمعك…"],

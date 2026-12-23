@@ -292,10 +292,10 @@ await check('A16-20 : un réglage de jeu refusé par le téléphone est dit, et 
 
 await check('A10-24 : mains, visage, dents : la barre de l’adulte dit la vérité, et rien ne coupe le soin', async () => {
   const moteur = await load('modules/level-engine.js');
-  assert.deepEqual(moteur.LEVEL_STEPS_IDS, ['W.1', 'W.2', 'W.3']);
+  assert.deepEqual(moteur.LEVEL_STEPS_IDS, ['W.1', 'W.2', 'W.3', 'X.2']);
   for (const id of moteur.LEVEL_STEPS_IDS) assert.equal(moteur.followsLevel(id, true), false, `${id} : pas de relance automatique`);
   const { levelHeader } = await load('modules/levels.js');
-  for (const [id, suit] of [['W.1', true], ['W.2', true], ['W.3', true], ['Z.1', false]]) {
+  for (const [id, suit] of [['W.1', true], ['W.2', true], ['W.3', true], ['X.2', true], ['Z.1', false]]) {
     const barre = levelHeader(id, () => {});
     assert.equal(/Palier suivant/.test(barre.text), suit, id);
     assert.equal(tousLes(barre, 'level-not-following').length, suit ? 0 : 1, id);

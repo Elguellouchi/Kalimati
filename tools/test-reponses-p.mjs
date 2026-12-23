@@ -245,6 +245,9 @@ essai(62, 'une carte de départ jamais touchée est corrigée à chaque applicat
   let neuf = appliquer(toutesLesPlaces(defaultCards(), 4), LEXIQUE.words, 'r1').cartes; for (const [mots, r] of [[R2, 'r2'], [R3, 'r3']]) neuf = appliquer(neuf, corriger(mots), r).cartes; assert.deepEqual(vu(neuf, 'c-base-oui'), ['Oui', 'Ayeh', '✅']);
   // Une synchro ou une restauration date toutes les cartes d'un coup : ce n'est pas un geste de la famille.
   const datees = telephone1106().map((c) => ({ ...c, updatedAt: 1766500000000, positions: c.id === MOT.wordId ? { ...c.positions, 4: { row: 90, col: 1 } } : c.positions })); assert.equal(vu(appliquer(datees, corriger(R2), 'r2').cartes, MOT.wordId)[2], '🫖');
+  // … mais le prénom écrit sur « Moi » par l'assistant de la 11.06 (jamais marqué) reste, même quand la restauration a donné la même date à toutes les cartes.
+  const prenom = { fr: 'Zyx (Moi)', sayFr: 'Je m\'appelle Zyx', emoji: '👦' }; const restaurees = telephone1106().map((c) => ({ ...c, ...(c.id === 'c-personnes-moi' ? prenom : {}), updatedAt: 1766500000000 }));
+  const moi = appliquer(restaurees, corriger(R2), 'r2').cartes.find((c) => c.id === 'c-personnes-moi'); assert.deepEqual([moi.fr, moi.sayFr, moi.emoji], Object.values(prenom), 'l’enfant garde son prénom');
   // Tout ce qu'une famille peut faire à une carte, comme l'éditeur l'écrit : la carte reste exactement la même, à toutes les applications.
   const son = new Blob(['s'], { type: 'audio/webm' }); const marque = { customized: true };
   const gestes = {

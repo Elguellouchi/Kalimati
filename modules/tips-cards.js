@@ -17,7 +17,7 @@ export const TIPS = [
     title: t('Montrer avant de demander', 'Werriw 9bel ma t6lbou', 'وريو قبل ما تطلبو', 'أظهروا قبل أن تطلبوا'),
     points: {
       fr: ['Touchez deux ou trois images en parlant.', 'L’enfant apprend en vous regardant faire.', 'Puis attendez sa réponse, sans forcer.'],
-      dr: ['9issou 3la jouj wla tlata tsawer w ntouma kat-hedrou.', 'Ttfel kiy3ellem melli kichoufkoum.', 'Men be3d tsennaw jaweb, bla ma tzidou.'],
+      dr: ['9issou 3la jouj wla tlata tsawer w ntouma kat-hedrou.', 'Ttfel kiy3ellem melli kichoufkoum.', 'Men be3d tsennaw jawab, bla ma tzidou.'],
       'dr-ar': ['قيسو على جوج ولا تلاتة تصاور و نتوما كتهضرو.', 'الطفل كيتعلم ملي كيشوفكم.', 'من بعد تسناو جواب، بلا ما تزيدو.'],
       ar: ['المسوا صورتين أو ثلاثاً وأنتم تتكلمون.', 'الطفل يتعلم حين يراكم تفعلون.', 'ثم انتظروا جوابه دون إلحاح.'],
     },
@@ -125,7 +125,7 @@ export const TIPS = [
     },
     example: t(
       'Si la carte dit « Toilettes », dites « toilettes » partout.',
-      'Ila l-karata katgoul « Twalit », 9oulou « twalit » f koul blasa.',
+      'Ila l-karta katgoul « Twalit », 9oulou « twalit » f koul blasa.',
       'إلا الكارطة كتقول « طواليط »، قولو « طواليط » فكل بلاصة.',
       'إذا قالت البطاقة « المرحاض »، قولوا « المرحاض » في كل مكان.',
     ),

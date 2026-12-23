@@ -12,7 +12,7 @@
 //              d'ici qui n'a pas bougé depuis laisse passer celle de l'autre téléphone, qui l'a lue avant de la changer : l'heure des deux
 //              téléphones ne compte plus (A04-19). Les dates ne départagent que deux changements faits chacun de son côté.
 // Paquet : le schéma « kalimati-sync-v1 » ne change pas, la version 11.06 le lit. Ce qui est nouveau est dans `suite`, qu'elle ignore.
-// Dépendances : donnees-famille.js, grid-layout.js, lexique-core.js, media.js.
+// Dépendances : donnees-famille.js, grid-layout.js, lexique-core.js, mots-corriges.js, media.js.
 // API exportée : quand, tropRecent, horloge, corrigerDates, remettreALHeure, depuisEnvoi, nettoyerTraces, reunirTraces, fusionnerJournal, enTextes, enSons, voixDes, porteUneVoix, poserVoix,
 //   fichiersDe, garnirCarte, fusionnerCartes, fusionnerNiveaux, fusionnerCarnet, reglageRecu, texteHistoire, histoiresPropres, empreinteHistoire, histoiresRecues, suppressionsDepuis, cleAtec,
 //   fusionnerAtec, daterReglages, photosParties, photoDejaPartie, mediasDuPaquet, mediasARetransmettre, MEDIAS_JOURS, PAQUET_MAX, tailleDuPaquet, alleger.
@@ -22,6 +22,7 @@ import { blobToDataUrl, dataUrlToBlob } from '../media.js';
 import { contientFichier, estFichier, fusionnerReglage, pareil, sansFichiers } from './donnees-famille.js';
 import { freeRestoredPlaces, mergeCardLayout } from './grid-layout.js';
 import { isLexicallyCustomized, mergeLexicalCard } from './lexique-core.js';
+import { corrigerMots } from './mots-corriges.js';
 
 const estObjet = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value) && !estFichier(value);
 const liste = (value) => (Array.isArray(value) ? value : []);
@@ -248,6 +249,10 @@ const LANGUES_CARTE = ['fr', 'dr', 'ar'];
 const change = (a, b) => ['fr', 'dr', 'ar', 'hidden', 'emoji', 'visualKey', 'cat', 'gram', 'sub', 'sayFr', 'sayAr'].some((champ) => !vide(a[champ] || b[champ]) && a[champ] !== b[champ])
   || !pareil(a.lexicon, b.lexicon);
 
+// 11.07 : un téléphone resté en 11.06 renvoie les anciens mots de départ (« Donner », « Hzin », « zwin »). Ils sont corrigés à l'arrivée, comme à
+// l'ouverture : sinon l'enfant les revoyait après chaque synchro. Une carte d'ici qui a une voix de la famille garde son mot, rien n'est corrigé.
+const auxMotsDuJour = (recue, ici) => (Object.values({ fr: ici?.audioFr, dr: ici?.audioDr, ...ici?.audios }).some(Boolean) ? recue : corrigerMots([recue]).cards[0]);
+
 // Sans aucune date des deux côtés : la carte réglée par la famille ici gagne sur l'autre ; une carte d'usine jamais touchée laisse passer.
 const gardeSansDate = (locale, usine) => !usine || isLexicallyCustomized(locale, usine);
 
@@ -283,9 +288,10 @@ export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, o
   const noter = (card) => { const mot = card.lexicon?.wordId; if (mot && !String(card.id).startsWith('u-')) mots.set(mot, new Set([...(mots.get(mot) || []), card.id])); };
   ici.forEach(noter);
 
-  for (const rc of recues) {
-    const cle = `cards:${rc.id}`;
-    const lc = cartes.get(rc.id);
+  for (const recue of recues) {
+    const cle = `cards:${recue.id}`;
+    const lc = cartes.get(recue.id);
+    const rc = auxMotsDuJour(recue, lc);
     const trace = Math.max(nombre(miennes[cle]), nombre(leurs[cle]));
     if (removed.has(rc.id) || lc?.supprimeeAilleurs) continue;
     if (!lc && trace && trace >= quand(rc) && !revenue(cle)) continue; // Lot AL (A08-29) : supprimée ici ou ailleurs, elle ne revient pas

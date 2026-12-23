@@ -77,7 +77,7 @@ export const TEXTES = [
   ["Soustractions avec images (jusqu'à 10)","الطرح بالصور (حتى 10)"],
   ["Trouver le nombre qui manque (jusqu'à 20)","إيجاد العدد الناقص (حتى 20)"],
   ["Tracés complexes (zigzags, créneaux, boucles)","رسم خطوط صعبة (متعرجة، مربعة، حلقات)"],
-  ["Copier le prénom de sa sœur et des mots courts","نسخ اسم الأخت وكلمات قصيرة"],
+  ["Copier le prénom de sa sœur ou de son frère et des mots courts","نسخ اسم الأخت أو الأخ وكلمات قصيرة"],
   ["Reconstituer un mot entendu, avec l'image","تركيب كلمة مسموعة بمساعدة الصورة"],
   ["Choisir ses habits selon la météo","اختيار الملابس حسب الطقس"],
   ["Mettre la table pour la famille","تحضير المائدة للعائلة"],

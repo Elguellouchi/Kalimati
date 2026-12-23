@@ -195,7 +195,7 @@ const NEXT = [
   ['R.7', 'Soustractions avec images (jusqu’à 10)', '80 % sur 3 séances consécutives', S3(0.8, 5)],
   ['R.8', 'Trouver le nombre qui manque (jusqu’à 20)', '4 essais sur 5', r45],
   ['S.4', 'Tracés complexes (zigzags, créneaux, boucles)', '4 essais sur 5', r45],
-  ['S.5', 'Copier le prénom de sa sœur et des mots courts', '3 essais consécutifs', { type: 'consecutive', n: 3 }],
+  ['S.5', 'Copier le prénom de sa sœur ou de son frère et des mots courts', '3 essais consécutifs', { type: 'consecutive', n: 3 }],
   ['T.4', 'Reconstituer un mot entendu, avec l’image', '80 % sur 3 séances consécutives', S3(0.8, 5)],
   ['U.4', 'Choisir ses habits selon la météo', '80 % sur 3 séances consécutives', S3(0.8, 5)],
   ['V.4', 'Mettre la table pour la famille', '4 essais sur 5', r45],

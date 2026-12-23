@@ -622,9 +622,9 @@ test('L X-e2e k — profil psy : porte « Résumé pour le rendez-vous » et fic
 test('L X-e2e l — les quatre langues : carnet et résumé affichés, sens de lecture correct', async ({ page }) => {
   const rows = [
     { lang: 'fr', script: 'arabe', rtl: false, quick: '＋ Noter', title: 'Que voulez-vous noter ?', tag: 'Nuit difficile', summaryTitle: 'Résumé pour le rendez-vous', summarySub: 'Ce que montrent les 8 dernières semaines, en un coup d’œil.' },
-    { lang: 'dr', script: 'latin', rtl: false, quick: '＋ Sajjel', title: 'Chno bghiti tsajjel?', tag: 'Lila s3iba', summaryTitle: 'Melkhas l-maw3id', summarySub: 'Chno kaybeyno akhir 8 asabi3, f nadra wa7da.' },
-    { lang: 'dr', script: 'arabe', rtl: true, quick: '＋ سجل', title: 'شنو بغيتي تسجل؟', tag: 'ليلة صعيبة', summaryTitle: 'ملخص للموعد', summarySub: 'شنو كيبينو آخر 8 أسابيع، فنظرة واحدة.' },
-    { lang: 'ar', script: 'arabe', rtl: true, quick: '＋ سجّل', title: 'ماذا تريد أن تسجّل؟', tag: 'ليلة صعبة', summaryTitle: 'ملخص للموعد', summarySub: 'ما تظهره الأسابيع الثمانية الأخيرة بنظرة واحدة.' },
+    { lang: 'dr', script: 'latin', rtl: false, quick: '＋ Sajjlou', title: 'Chno bghitou tsajjlou?', tag: 'Lila s3iba', summaryTitle: 'Melkhas l-maw3id', summarySub: 'Chno kaybeyno akhir 8 asabi3, f nadra wa7da.' },
+    { lang: 'dr', script: 'arabe', rtl: true, quick: '＋ سجلو', title: 'شنو بغيتو تسجلو؟', tag: 'ليلة صعيبة', summaryTitle: 'ملخص للموعد', summarySub: 'شنو كيبينو آخر 8 أسابيع، فنظرة واحدة.' },
+    { lang: 'ar', script: 'arabe', rtl: true, quick: '＋ تسجيل', title: 'ماذا تريدون أن تسجّلوا؟', tag: 'ليلة صعبة', summaryTitle: 'ملخص للموعد', summarySub: 'ما تظهره الأسابيع الثمانية الأخيرة بنظرة واحدة.' },
   ];
   for (const row of rows) {
     await page.goto('/');

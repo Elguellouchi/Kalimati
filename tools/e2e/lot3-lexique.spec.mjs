@@ -431,7 +431,8 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   await page.locator('.place-tab').click();
   await page.getByRole('button', { name: 'La cuisine', exact: true }).click();
   await expect(page.locator('.explore-stage')).toHaveCount(1);
-  await expect(page.locator('.scene-target[aria-label="Pain"]')).toHaveCount(0);
+  // 11.07 (réponse 63 d'Aziz) : en attendant la relecture, la scène garde l'ancien dessin du pain.
+  await expect(page.locator('.scene-target[aria-label="Pain"]')).toHaveCount(1);
   await page.getByRole('button', { name: 'Revenir à mes mots', exact: true }).click();
   if (!(await page.locator('.picto-box summary').isVisible())) await page.locator('.talk-adult > summary').click();
   await expect(page.locator('.picto-box summary')).toBeVisible();
@@ -453,6 +454,21 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   await expect(page.locator('#model-line [data-card-id="w-test-clinique"]')).toHaveCount(1);
   await expect(page.locator('#model-line [data-card-id="w-test-langue"]')).toHaveCount(0);
   await expect(page.locator('#model-line [data-card-id="w-test-brouillon"]')).toHaveCount(0);
+
+  // Le parent masque la carte « Pain » : son dessin quitte aussi la scène.
+  await page.evaluate(async () => {
+    const db = await import('/db.js');
+    const pain = (await db.getAllCards()).find((card) => card.id === 'w-test-brouillon');
+    await db.putCards([{ ...pain, hidden: true }]);
+  });
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await openTalkCategory(page);
+  await page.locator('.place-tab').click();
+  await page.getByRole('button', { name: 'La cuisine', exact: true }).click();
+  await expect(page.locator('.explore-stage')).toHaveCount(1);
+  await expect(page.locator('.scene-target').first()).toBeVisible(); // la scène est bien dessinée
+  await expect(page.locator('.scene-target[aria-label="Pain"]')).toHaveCount(0);
 });
 
 test('4 — collision : première place libre, existantes immobiles et seconde application sans écriture', async ({ page }) => {
