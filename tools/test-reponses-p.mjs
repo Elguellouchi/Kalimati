@@ -196,7 +196,7 @@ const { defaultCards } = await import('../data.js');
 const corriger = (mots) => LEXIQUE.words.map((w) => (mots[w.wordId] ? { ...w, ...mots[w.wordId] } : w));
 const appliquer = (cartes, words, revision, plus = {}) => { const placees = toutesLesPlaces(cartes, 4); const plan = planLexiqueApplication({ words, cards: placees, cols: 4, revision, ...plus }); const neuves = new Map(plan.changed.map((c) => [c.id, c])); return { plan, cartes: [...placees.map((c) => neuves.get(c.id) || c), ...plan.additions] }; };
 // Un téléphone servi par la 11.06 : le lexique appliqué deux fois. Il datait ses cartes en texte, et marquait « Triste » comme une carte de la famille.
-const telephone1106 = () => appliquer(toutesLesPlaces(defaultCards(), 4), LEXIQUE.words, 'r1').cartes.map((c) => { const { applied, ...lexicon } = c.lexicon || {}; return { ...c, wordId: c.wordId || c.id, updatedAt: '2026-12-20T10:00:00.000Z', lexicon: { ...lexicon, customized: c.id === 'c-emotions-triste' } }; });
+const telephone1106 = () => appliquer(toutesLesPlaces(defaultCards(), 4), LEXIQUE.words, 'r1').cartes.map((c) => { const lexicon = { ...c.lexicon }; delete lexicon.applied; return { ...c, wordId: c.wordId || c.id, updatedAt: '2026-12-20T10:00:00.000Z', lexicon: { ...lexicon, customized: c.id === 'c-emotions-triste' } }; });
 const MOT = LEXIQUE.words.find((w) => !w.legacyId && w.categorie === 'manger'); // un mot ajouté par le lexique, avec l'image de sa catégorie
 const R2 = { [MOT.wordId]: { emoji: '🫖' }, 'w-base-oui': { fr: 'Oui !', emoji: '🆗' }, 'w-emotions-triste': { drLat: 'Hazin', emoji: '🥲' } };
 const R3 = { ...R2, 'w-base-oui': { fr: 'Oui', drLat: 'Ayeh', emoji: '✅' } };
@@ -213,6 +213,14 @@ essai(61, 'une carte installée prend la nouvelle image du lexique, sauf si la f
     const depart = avant.find((c) => c.id === id).emoji;
     assert.equal(vu(appliquer(changer({ photo }), corriger(R2), 'r2').cartes, id)[2], depart, `${id} : la carte avec une photo ne change pas`);
     assert.equal(vu(appliquer(avant, corriger(R2), 'r2', { photos: new Set([`card:${id}`]) }).cartes, id)[2], depart, `${id} : photo partagée`);
+  }
+  // Un autre téléphone, ou un ancien fichier, encore avec l'ancienne image, ne la remet pas ; une image choisie par la famille passe.
+  const { fusionnerCartes } = await M('sync-fusion'); const { mergeBackupCards } = await import('../backup.js');
+  for (const id of [MOT.wordId, 'c-base-oui']) {
+    const vieille = avant.find((c) => c.id === id); const ici = cartes.filter((c) => c.id === id);
+    const recevoir = async (plus) => (await fusionnerCartes(ici, [{ ...vieille, updatedAt: Date.now(), ...plus }])).cartes[0].emoji;
+    assert.equal(await recevoir({}), ici[0].emoji, `${id} : synchro`); assert.equal(await recevoir({ emoji: '🦄', lexicon: { ...vieille.lexicon, customized: true } }), '🦄');
+    assert.equal(mergeBackupCards(ici, [{ ...vieille, updatedAt: null }], { exportedAt: Date.now() })[0].emoji, ici[0].emoji, `${id} : restauration`);
   }
   // Par l'écran « Lexique », avec la vraie base : la photo mise ailleurs (« Nos vraies photos ») et la voix amazighe comptent aussi.
   const { lexiqueScreen } = await M('lexique-view'); const db = await import('../db.js');
@@ -247,7 +255,8 @@ essai(62, 'une carte de départ jamais touchée est corrigée à chaque applicat
     const carte = depart.find((c) => c.id === id); if (!carte || (id === MOT.wordId && geste.startsWith('prénom'))) continue;
     const touchee = { ...carte, ...plus, ...(carte.lexicon ? { lexicon: { ...carte.lexicon, ...lexicon } } : {}), updatedAt: Date.now() };
     let liste = depart.map((c) => (c.id === id ? touchee : c)); for (const [mots, r] of [[R2, 'r2'], [R3, 'r3']]) liste = appliquer(liste, corriger({ ...mots, [MOT.wordId]: { fr: `Mot ${r}`, emoji: '🫖', role: 'social' } }), r).cartes;
-    const apres = liste.filter((c) => c.id === id); assert.equal(apres.length, 1); const net = ({ lexicon: _, wordId: __, ...c }) => c; assert.deepEqual(net(apres[0]), net(touchee), `${id}, ${geste} : la carte de la famille ne bouge pas`);
+    const apres = liste.filter((c) => c.id === id); assert.equal(apres.length, 1); const net = (c) => ({ ...c, lexicon: null, wordId: null }); assert.deepEqual(net(apres[0]), net(touchee), `${id}, ${geste} : la carte de la famille ne bouge pas`);
+    if (carte.lexicon && lexicon) assert.equal(apres[0].lexicon.customized, true, `${id}, ${geste} : la marque reste, l’enfant voit toujours sa carte`);
   }
   // Masquée puis remontrée, sans autre changement : elle rattrape les corrections à l'application suivante.
   const cachee = telephone1106().map((c) => (c.id === 'c-base-oui' ? { ...c, hidden: true, updatedAt: Date.now() } : c)); const remontree = appliquer(cachee, corriger(R2), 'r2').cartes.map((c) => (c.id === 'c-base-oui' ? { ...c, hidden: false } : c)); assert.equal(vu(appliquer(remontree, corriger(R3), 'r3').cartes, 'c-base-oui')[1], 'Ayeh');
