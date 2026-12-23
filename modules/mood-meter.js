@@ -1,6 +1,6 @@
 // mood-meter.js — Deux axes simples, dessinés avec les couleurs déjà utilisées pour les visages (Zones of Regulation) :.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, visuals.js, coping-choices.js, widgets.js, section-i18n.js, languages.js.
+// Dépendances : util.js, speech.js, visuals.js, coping-choices.js, section-i18n-emotions.js, ecran-arabe.js, widgets.js, section-i18n.js, languages.js.
 // API exportée : moodMeterView, MOOD_QUADRANTS, emotionsOf, copingFor.
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -16,12 +16,23 @@ import { speak } from '../speech.js';
 import { EMOTIONS, ZONE, renderVisual } from './visuals.js';
 import { COPING_CHOICES } from './coping-choices.js';
 import { praise } from './widgets.js';
-import { tx } from './section-i18n.js';
+import { tx, hasTxTranslation } from './section-i18n.js';
 import { formatDarijaText } from './languages.js';
+import { moyenDeCalme, traduitIci } from './section-i18n-emotions.js';
+import { arabicText } from './ecran-arabe.js';
 
 // v10.24 : la voix arabe lit les lettres arabes ; l'affichage darija suit l'écriture du réglage parent.
-const voiceOf = (lang) => (lang === 'dr' || lang === 'ar' ? 'ar' : 'fr');
-const copingLabel = (c, lang) => (lang === 'dr' ? (formatDarijaText({ ar: c[3], dr: c[2] }) || c[1]) : lang === 'ar' ? (c[3] || c[1]) : c[1]);
+// Lot AL (A15-58) : dans les 8 autres langues, le conseil est écrit et dit dans la langue de l'enfant (il était dit en darija).
+const voiceOf = (lang, translated = traduitIci(lang)) => (lang === 'dr' || lang === 'ar' ? 'ar' : (translated ? lang : 'fr'));
+const copingSaid = (c, lang) => {
+  if (lang === 'dr') return c[3];
+  if (lang !== 'ar') return moyenDeCalme(c[1], lang);
+  const arabe = arabicText(c[1], 'ar');
+  return /[A-Za-zÀ-ÿ]/.test(arabe) ? c[3] : arabe;
+};
+const copingLabel = (c, lang) => (lang === 'dr' ? (formatDarijaText({ ar: c[3], dr: c[2] }) || c[1]) : copingSaid(c, lang));
+// Lot AL (A15-62) : la voix ne reçoit pas le dessin (« soleil ») écrit devant le titre de la case.
+const sansDessin = (text) => String(text).replace(/^[^\p{L}\p{N}]+/u, '');
 
 // id = la couleur de la zone ; key = le libellé traduit ; emotions = les visages rangés dans la case.
 export const MOOD_QUADRANTS = [
@@ -50,7 +61,7 @@ export function moodMeterView(ctx, { wordOf }) {
       onclick: () => {
         picked = quadrant;
         cells.forEach((c) => c.classList.toggle('on', c === cell));
-        speak(tx(quadrant.key, lang), { lang: voiceOf(lang) });
+        speak(sansDessin(tx(quadrant.key, lang)), { lang: voiceOf(lang, traduitIci(lang) && hasTxTranslation(quadrant.key, lang)) });
         drawCoping();
       },
     },
@@ -70,7 +81,7 @@ export function moodMeterView(ctx, { wordOf }) {
             type: 'button',
             class: 'choice',
             onclick: () => {
-              speak(lang === 'fr' ? c[1] : c[3], { lang: voiceOf(lang) });
+              speak(copingSaid(c, lang), { lang: voiceOf(lang) });
               after.replaceChildren(praise(tx('moodChosen', lang)),
                 h('div', { class: 'row center' }, btnBack()));
             },

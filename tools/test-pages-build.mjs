@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
+import { FILES, DIRS } from './site-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = path.join(ROOT, 'tools', 'build-pages.mjs');
@@ -84,10 +85,20 @@ async function stopServer(server) {
 }
 
 try {
+  // Lot AL (A23-15) : un faux dépôt a maintenant TOUS les fichiers de la liste, sinon la construction refuse.
+  const worker = (label) => `${label}-worker\nconst FILES = ['./', './index.html', './app.js', './modules/storage.js'];\n`;
   for (const [tree, label] of [['main', 'main'], ['essai', 'trial']]) {
+    for (const name of FILES) await write(`${tree}/${name}`, `${label}-${name}`);
+    for (const name of DIRS) await write(`${tree}/${name}/neutral.txt`, `${label}-${name}`);
+    await write(`${tree}/voix/index.json`, '{"fr":{"mot":"mot"},"dr":{"mot":"كلمة"}}');
+    await write(`${tree}/voix/fr/mot.mp3`, 'son');
+    await write(`${tree}/voix/dr/mot.mp3`, 'son');
+    await write(`${tree}/voix/amz-shi-rapport.json`, '{}');
+    await write(`${tree}/assets/manifest.json`, '{"mulberry":["mulberry/chat.svg"]}');
+    await write(`${tree}/assets/mulberry/chat.svg`, '<svg/>');
     await write(`${tree}/index.html`, `${label}-index`);
     await write(`${tree}/app.js`, `${label}-app`);
-    await write(`${tree}/sw.js`, `${label}-worker`);
+    await write(`${tree}/sw.js`, worker(label));
     await write(`${tree}/modules/storage.js`, `${label}-storage`);
     await write(`${tree}/assets/neutral.txt`, `${label}-asset`);
     await write(`${tree}/private.txt`, `${label}-private`);
@@ -95,6 +106,7 @@ try {
   }
   await write('essai/Agent.md', 'private-notes');
   await write('main/theme-boot.js', 'main-theme');
+  await write('main/locales/fr.json', '{}');
 
   let result = await runBuild(temp);
   assert.equal(result.code, 0, result.stderr);
@@ -108,9 +120,36 @@ try {
   assert.equal(await read('_site/essai/assets/neutral.txt'), 'trial-asset');
   assert.equal(await read('_site/theme-boot.js'), 'main-theme');
   assert.equal(await exists('_site/.nojekyll'), true);
-  for (const excluded of ['private.txt', 'docs', 'essai/private.txt', 'essai/docs', 'essai/Agent.md']) {
+  for (const excluded of ['private.txt', 'docs', 'locales', 'voix/amz-shi-rapport.json', 'essai/private.txt', 'essai/docs', 'essai/Agent.md', 'essai/voix/amz-shi-rapport.json']) {
     assert.equal(await exists(`_site/${excluded}`), false, `${excluded} ne doit pas être publié`);
   }
+
+  // Lot AL (A23-15) : rien ne manque en silence. Fichier de la liste, dossier, fichier hors ligne, son, image.
+  for (const [absent, message] of [
+    ['essai/style.css', /style\.css absent de/], ['main/modules', /dossier modules absent de/], ['main/modules/storage.js', /storage\.js/],
+    ['essai/voix/dr/mot.mp3', /voix\/dr\/mot\.mp3/], ['main/assets/mulberry/chat.svg', /mulberry\/chat\.svg/],
+  ]) {
+    await fs.rename(path.join(temp, absent), path.join(temp, 'mis-de-cote'));
+    result = await runBuild(temp);
+    await fs.rename(path.join(temp, 'mis-de-cote'), path.join(temp, absent));
+    assert.notEqual(result.code, 0, `${absent} absent : la construction doit refuser`);
+    assert.match(result.stderr, message);
+    assert.equal(await read('_site/index.html'), 'main-index', 'un refus garde le dernier artefact valide');
+  }
+  await write('essai/sw.js', 'aucune liste');
+  result = await runBuild(temp);
+  assert.notEqual(result.code, 0, 'un sw.js sans liste ne vérifie rien : refus');
+  await write('essai/sw.js', worker('trial'));
+
+  // Chaque branche a sa propre liste : un fichier nouveau dans essai ne bloque pas main.
+  await write('essai/tools/site-files.mjs', `export const FILES = ${JSON.stringify([...FILES, 'nouveau.js'])}; export const DIRS = ${JSON.stringify(DIRS)};`);
+  await write('essai/nouveau.js', 'nouveau');
+  result = await runBuild(temp);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(await read('_site/essai/nouveau.js'), 'nouveau');
+  assert.equal(await exists('_site/nouveau.js'), false);
+  await fs.rm(path.join(temp, 'essai', 'tools'), { recursive: true });
+  await fs.rm(path.join(temp, 'essai', 'nouveau.js'));
 
   result = await runBuild(temp, 'main', 'essai', '_pages-site');
   assert.equal(result.code, 0, result.stderr);
@@ -119,15 +158,15 @@ try {
   assert.equal(await read('_pages-site/essai/modules/storage.js'), 'trial-storage');
   assert.equal(await read('_site/index.html'), 'main-index', 'le second artefact ne doit pas remplacer celui de test');
 
-  await write('main/sw.js', 'main-worker\r\nsecond-line\r\n');
+  await write('main/sw.js', worker('main').replace(/\n/g, '\r\n'));
   await write('main/index.html', 'main-index\r\nsecond-line\r\n');
   await fs.writeFile(path.join(temp, 'main', 'assets', 'neutral.bin'), Buffer.from([0, 13, 10, 255]));
   result = await runBuild(temp, 'main', 'essai', '_pages-site');
   assert.equal(result.code, 0, result.stderr);
-  assert.equal(await read('_pages-site/sw.js'), 'main-worker\nsecond-line\n', 'les fichiers texte doivent reproduire les LF publiés par GitHub');
+  assert.equal(await read('_pages-site/sw.js'), worker('main'), 'les fichiers texte doivent reproduire les LF publiés par GitHub');
   assert.equal(await read('_pages-site/index.html'), 'main-index\nsecond-line\n');
   assert.deepEqual(await fs.readFile(path.join(temp, '_pages-site', 'assets', 'neutral.bin')), Buffer.from([0, 13, 10, 255]), 'un fichier binaire ne doit pas être modifié');
-  await write('main/sw.js', 'main-worker');
+  await write('main/sw.js', worker('main'));
   await write('main/index.html', 'main-index');
   result = await runBuild(temp);
   assert.equal(result.code, 0, result.stderr);
@@ -168,8 +207,9 @@ require('node:module').syncBuiltinESMExports();
   result = await runBuild(temp);
   assert.notEqual(result.code, 0, 'un service worker d’essai absent doit refuser la construction');
   assert.match(result.stderr, /sw\.js absent de/);
-  await write('essai/sw.js', 'trial-worker');
+  await write('essai/sw.js', worker('trial'));
 
+  await fs.rm(path.join(temp, 'main', 'style.css'));
   await fs.mkdir(path.join(temp, 'main', 'style.css'));
   await write('main/style.css/neutral.txt', 'not-a-stylesheet');
   result = await runBuild(temp);
@@ -179,6 +219,7 @@ require('node:module').syncBuiltinESMExports();
   assert.equal(await read('_site/essai/index.html'), 'trial-index');
   assert.equal((await fs.readdir(temp)).some((name) => name.startsWith('_site.tmp-')), false, 'le dossier temporaire doit être nettoyé');
   await fs.rm(path.join(temp, 'main', 'style.css'), { recursive: true });
+  await write('main/style.css', 'main-style.css');
 
   await write('outside/secret.txt', 'secret-outside');
   const assetLink = path.join(temp, 'main', 'assets', 'leak');
@@ -218,6 +259,21 @@ require('node:module').syncBuiltinESMExports();
     assert.equal(await (await fetch(`${server.base}/essai/`)).text(), await (await fetch(`${server.base}/`)).text());
     const nearMatch = await fetch(`${server.base}/essai-copie/`, { redirect: 'manual' });
     assert.equal(nearMatch.status, 404, '/essai-copie/ ne doit pas être traité comme l’essai');
+    // Lot AL (A23-40) : sons par morceaux (iPhone), images webp et dossier sans barre finale, comme le vrai site.
+    const son = `${server.base}/voix/dr/ami-nour-1.mp3`;
+    const entier = Buffer.from(await (await fetch(son)).arrayBuffer());
+    const morceau = await fetch(son, { headers: { Range: 'bytes=0-1' } });
+    assert.equal(morceau.status, 206);
+    assert.equal(morceau.headers.get('content-range'), `bytes 0-1/${entier.length}`);
+    assert.deepEqual(Buffer.from(await morceau.arrayBuffer()), entier.subarray(0, 2));
+    const suite = await fetch(son, { headers: { Range: 'bytes=100-' } });
+    assert.equal(suite.status, 206);
+    assert.deepEqual(Buffer.from(await suite.arrayBuffer()), entier.subarray(100));
+    assert.equal((await fetch(son, { headers: { Range: `bytes=${entier.length}-` } })).status, 416);
+    assert.equal((await fetch(`${server.base}/decouvrir/img/application.webp`)).headers.get('content-type'), 'image/webp');
+    const dossier = await fetch(`${server.base}/decouvrir?a=1`, { redirect: 'manual' });
+    assert.equal(dossier.status, 302);
+    assert.equal(dossier.headers.get('location'), '/decouvrir/?a=1');
   } finally {
     if (server) await stopServer(server);
   }

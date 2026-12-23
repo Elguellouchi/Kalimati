@@ -5,16 +5,20 @@
 // À lancer sur le PC de la famille, jamais dans l'application : la clé reste locale et aucun texte
 // n'est envoyé au serveur au moment de l'usage.
 //
+// Lot AL (A23-06) : ces textes ont été relus depuis. Sans --ecrire l'outil dit seulement ce qui manque ; avec
+// --ecrire il ne traduit que les textes absents ; --ecrire --tout-refaire jette toutes les corrections.
+//
 // Usage :
-//   node tools/gen-world-i18n.mjs --env "C:\Users\HP\My AI\crewai\.env"                 # les 8 langues
-//   node tools/gen-world-i18n.mjs --env "..." --langue es,en                             # quelques langues
-//   node tools/gen-world-i18n.mjs --env "..." --langue de --seulement ui,clinic          # une partie
+//   node tools/gen-world-i18n.mjs                                                        # ce qui manque, sans rien envoyer
+//   node tools/gen-world-i18n.mjs --env "<chemin du fichier .env>" --langue es,en --ecrire
+//   node tools/gen-world-i18n.mjs --env "..." --langue de --seulement ui,clinic --ecrire
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { GOALS, SECTIONS } from '../modules/goals.js';
 import { CLINIC_FR } from '../modules/clinic-i18n.js';
+import { ENTETE, aTraduire, ajouter, annoncer, lireOuVide, tableActuelle } from './traductions-gardees.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -24,6 +28,8 @@ const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[
 const envPath = opt('--env', path.join(root, 'scripts', 'voix-openai', '.env'));
 const MODEL = opt('--model', 'gpt-5.5');
 const ONLY = opt('--seulement', '');
+const ECRIRE = args.includes('--ecrire');
+const TOUT_REFAIRE = args.includes('--tout-refaire');
 
 // Langue cible, outils de référence du pays (pour le vocabulaire et le ton) et écriture attendue.
 const WORLD = {
@@ -45,7 +51,7 @@ function keyFromEnv() {
   return (process.env.OPENAI_API_KEY || (m ? m[1] : '')).trim();
 }
 const KEY = keyFromEnv();
-if (!KEY) { console.error(`Clé OpenAI introuvable (OPENAI_API_KEY dans ${envPath}).`); process.exit(1); }
+if (!KEY && ECRIRE) { console.error(`Clé OpenAI introuvable (OPENAI_API_KEY dans ${envPath}).`); process.exit(1); }
 
 // --- Extraction des textes français (identique à gen-darija-i18n.mjs) ----------
 function literalBlock(src, startMarker, open = '{', close = '}') {
@@ -61,6 +67,7 @@ function literalBlock(src, startMarker, open = '{', close = '}') {
       if (c === quote) quote = null;
       continue;
     }
+    if (c === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); if (i < 0) break; continue; } // une apostrophe de commentaire n'ouvre pas un texte
     if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
     if (c === open) depth += 1;
     if (c === close) {
@@ -104,13 +111,13 @@ function systemPrompt(lang) {
   const w = WORLD[lang];
   return [
     `Tu es traducteur natif (${w.nom}) et orthophoniste spécialisé en communication alternative et augmentée (CAA).`,
-    'Tu traduis du français l’interface d’une application de CAA utilisée par une petite fille de 8 ans avec autisme et sa famille.',
+    'Tu traduis du français l’interface d’une application de CAA utilisée par un enfant et sa famille.',
     '',
     'Règles absolues :',
     `- Utilise le vocabulaire et le ton des outils de CAA de référence pour cette langue : ${w.outils}.`,
     '  Un parent ou un thérapeute de ce pays doit retrouver les mots qu’il connaît déjà (noms des jeux, des émotions, des routines).',
     '- Phrases très courtes, concrètes, positives, faciles à lire pour un enfant. Pas de mot à mot, pas de calque du français.',
-    '- Quand on parle à l’enfant (une fille), accorde au féminin si la langue le demande ; tutoiement / forme familière.',
+    '- Fille ou garçon : choisis une tournure qui va aux deux ; tutoiement / forme familière.',
     '- Les textes destinés à l’adulte (consignes, réglages, bilans) restent simples, sans jargon.',
     w.ecriture === 'han'
       ? '- Écris en caractères chinois simplifiés, sans pinyin. Seuls les sigles PEI, ABA, ABLLS-R, PECS, OK Stop, Time Timer restent en lettres latines.'
@@ -129,7 +136,7 @@ function reviewPrompt(lang) {
   const w = WORLD[lang];
   return [
     `Tu es relecteur natif (${w.nom}), orthophoniste en CAA, habitué à ${w.outils}.`,
-    'Voici des traductions françaises d’une application pour une fille de 8 ans avec autisme.',
+    'Voici des traductions, faites depuis le français, d’une application pour un enfant et sa famille.',
     'Réécris les valeurs qui sonnent comme du français traduit, qui sont trop longues pour un enfant,',
     'ou qui n’utilisent pas le mot qu’un parent ou un thérapeute de ce pays emploierait.',
     'Mêmes règles : mêmes clés, mêmes emojis, mêmes variables {…} (seule {s} peut être supprimée), sigles inchangés.',
@@ -202,7 +209,7 @@ async function translate(lang, name, source) {
   console.log(`  → ${name} : ${Object.keys(source).length} textes`);
   const target = WORLD[lang].nom;
   let result = await callOpenAI(source, systemPrompt(lang), `Traduis les valeurs de cet objet JSON en ${target}. Garde les clés telles quelles.`);
-  result = await callOpenAI(result, reviewPrompt(lang), 'Relis et améliore ces traductions. Garde les clés.');
+  result = await callOpenAI(result, reviewPrompt(lang), `Relis et améliore ces traductions en ${target}. Garde les clés.`);
   let errors = validate(lang, source, result);
   for (let tour = 1; errors.length && tour <= 2; tour += 1) {
     console.log(`    reprise de ${errors.length} entrée(s)…`);
@@ -217,29 +224,25 @@ async function translate(lang, name, source) {
 }
 
 // --- Écriture ----------------------------------------------------------------
-const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-const table = (name, obj) => `export const ${name} = {\n${Object.entries(obj).map(([k, v]) => `  ${q(k)}: ${q(v)},`).join('\n')}\n};\n`;
-
 async function main() {
   const wanted = (g) => !ONLY || ONLY.split(',').includes(g);
   for (const lang of LANGUES) {
     const SUF = lang.toUpperCase();
     const OUT = path.join(root, 'modules', `i18n-${lang}.js`);
     console.log(`🌍 ${lang} (${WORLD[lang].nom})`);
-    let text = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+    let text = lireOuVide(OUT) || `// Traductions ${WORLD[lang].nom} commencées par tools/gen-world-i18n.mjs (OpenAI ${MODEL}, vocabulaire : ${WORLD[lang].outils}), le ${new Date().toISOString().slice(0, 10)}.\n// ${ENTETE}\n// Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.\n\n`;
+    let total = 0;
     for (const [group, base, source] of GROUPS) {
       if (!wanted(group)) continue;
       const name = `${base}_${SUF}`;
-      const block = table(name, await translate(lang, group, source));
-      const re = new RegExp(`export const ${name} = \\{[\\s\\S]*?\\n\\};\\n`);
-      text = re.test(text) ? text.replace(re, block) : `${text}${!text || text.endsWith('\n') ? '' : '\n'}${block}`;
+      const manquants = aTraduire(source, tableActuelle(text, name), TOUT_REFAIRE);
+      const n = annoncer(`  ${name}`, source, manquants, ECRIRE);
+      total += n;
+      if (!n || !ECRIRE) continue;
+      text = ajouter(text, name, await translate(lang, group, manquants), TOUT_REFAIRE);
       fs.writeFileSync(OUT, text, 'utf8'); // écrit au fur et à mesure : une coupure ne perd pas le travail fait
     }
-    if (!text.startsWith('//')) {
-      text = `// Généré par tools/gen-world-i18n.mjs — ne pas modifier à la main.\n// Traductions ${WORLD[lang].nom} demandées à OpenAI ${MODEL} (vocabulaire : ${WORLD[lang].outils}), générées le ${new Date().toISOString().slice(0, 10)}.\n// Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.\n\n${text}`;
-      fs.writeFileSync(OUT, text, 'utf8');
-    }
-    console.log(`✅ ${path.relative(root, OUT)} écrit.`);
+    console.log(ECRIRE ? `✅ ${path.relative(root, OUT)} : ${total} texte(s) écrits. À faire relire avant de les livrer.` : 'Rien envoyé, rien écrit.');
   }
 }
 

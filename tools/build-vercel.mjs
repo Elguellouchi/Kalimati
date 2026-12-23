@@ -12,9 +12,9 @@
 //
 // Usage : node tools/build-vercel.mjs [--out .vercel-site] [--mode preview|production]
 import { cp, lstat, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FILES, DIRS, REQUIRED } from './site-files.mjs';
+import { FILES, DIRS, checkSite, isPublished, requireSource } from './site-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEXT_FILE = /\.(?:html?|js|mjs|css|json|webmanifest|svg|xml|txt|csv)$/i;
@@ -28,7 +28,9 @@ function option(name, fallback) {
 const mode = option('mode', process.env.VERCEL_ENV === 'production' ? 'production' : 'preview');
 if (!['preview', 'production'].includes(mode)) throw new Error(`mode inconnu : ${mode}`);
 const out = resolve(ROOT, option('out', '.vercel-site'));
-if (!out.startsWith(`${ROOT}/`) || !/[/\\]\.vercel-site[^/\\]*$/.test(out)) {
+// Lot AL (A23-16) : chemin comparé avec « relative », pas avec « / » : Windows écrit « \ » et l'outil refusait toujours.
+const rel = relative(ROOT, out);
+if (isAbsolute(rel) || !/^\.vercel-site[^/\\]*$/.test(rel)) {
   throw new Error('la sortie doit être un dossier .vercel-site* dans le dépôt');
 }
 
@@ -44,26 +46,19 @@ async function normalizeTree(target) {
 
 const noLinks = async (source) => {
   if ((await lstat(source)).isSymbolicLink()) throw new Error(`lien refusé : ${source}`);
-  return true;
+  return isPublished(source);
 };
 
-for (const name of REQUIRED) {
-  const info = await stat(resolve(ROOT, name)).catch(() => null);
-  if (!info?.isFile()) throw new Error(`${name} absent`);
-}
+// Lot AL (A23-15) : un fichier ou un dossier absent arrête la publication, au lieu d'être sauté en silence.
+await requireSource(ROOT);
 
 await rm(out, { recursive: true, force: true });
 const appDir = mode === 'production' ? out : resolve(out, 'essai');
 await mkdir(appDir, { recursive: true });
-for (const name of FILES) {
-  const from = resolve(ROOT, name);
-  if (await stat(from).catch(() => null)) await cp(from, resolve(appDir, name), { filter: noLinks });
-}
-for (const name of DIRS) {
-  const from = resolve(ROOT, name);
-  if (await stat(from).catch(() => null)) await cp(from, resolve(appDir, name), { recursive: true, filter: noLinks });
-}
+for (const name of FILES) await cp(resolve(ROOT, name), resolve(appDir, name), { filter: noLinks });
+for (const name of DIRS) await cp(resolve(ROOT, name), resolve(appDir, name), { recursive: true, filter: noLinks });
 await normalizeTree(appDir);
+const checked = await checkSite(appDir);
 
 if (mode === 'preview') {
   // Page d'accueil de l'aperçu : renvoie vers /essai/ (aucun script, aucune requête externe).
@@ -84,4 +79,4 @@ if (mode === 'preview') {
 `);
 }
 
-console.log(`Kalimati pour Vercel (${mode}) : ${out}`);
+console.log(`Kalimati pour Vercel (${mode}) : ${out} — ${checked} fichiers hors ligne, sons et images vérifiés`);

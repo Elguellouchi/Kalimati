@@ -1,5 +1,5 @@
 // voix-telephone.js — Lot AL : les voix installées sur le téléphone, et laquelle choisir (sorti de speech.js, plafond de 800 lignes).
-// Dépendances : storage.js, languages.js, error-log.js.
+// Dépendances : storage.js, languages.js, error-log.js, network-policy.js.
 // API exportée : voices, pickVoice, hasArabicVoice, setPreferredVoice, getPreferredVoice, availableVoices.
 // État partagé : la liste des voix du téléphone et la voix choisie par le parent (kalimati_voices).
 // Journal erreurs : STORAGE_QUOTA (voix choisie non gardée), JS_RUNTIME (préférence illisible).
@@ -7,6 +7,7 @@
 import './storage.js';
 import { langInfo } from './languages.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
+import { isForcedOffline } from './network-policy.js';
 
 // Sur Android, la liste des voix arrive en retard : on la garde à jour.
 let voiceList = [];
@@ -45,7 +46,11 @@ export function pickVoice(lang) {
   // v7.2 : 11 langues. 'ar' = toute voix arabe (darija et arabe), les autres par leur code (en, es, zh…).
   const key = lang || 'fr';
   const code = (v) => v.lang.replace('_', '-');
-  const candidates = voices().filter((v) => code(v).toLowerCase().startsWith(key));
+  const toutes = voices().filter((v) => code(v).toLowerCase().startsWith(key));
+  // Lot AL (A21) : en mode étude, rien ne part sur internet. Une voix en ligne recevrait les mots de l'enfant : elle ne sert que si
+  // l'appareil n'a aucune autre voix pour cette langue (l'enfant ne reste jamais muet).
+  const surPlace = isForcedOffline() ? toutes.filter((v) => v.localService !== false) : toutes;
+  const candidates = surPlace.length ? surPlace : toutes;
   if (preferredVoices[key]) {
     const chosen = candidates.find((v) => v.name === preferredVoices[key]);
     if (chosen) return chosen;

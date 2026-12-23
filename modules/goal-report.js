@@ -1,13 +1,15 @@
 // goal-report.js — Bloc « Progrès par objectif » et réglages du Lot R dans l'écran Progrès.
 // Dépendances : util.js, aba.js, goal-charts.js, session-plan.js, db.js, error-log.js.
 // Lot S : dépend aussi de goals.js, choice-trial.js, section-i18n.js.
-// API exportée : goalReportsBox, lotRSettingsBox.
+// API exportée : goalReportsBox, lotRSettingsBox, topGoals, formatSwitchEntry.
 // État partagé : aucun.
+// Journal erreurs : réglage ou objectif de la période non enregistré, journal ou carnet illisible (JS_RUNTIME).
+// Tests : tools/test-lot-s.mjs, tools/test-lot-x.mjs, tools/test-lot-al-a16.mjs.
 import * as db from '../db.js';
-import { h, btn, dayKey } from './util.js';
+import { h, btn, dayKey, addDays } from './util.js';
 import { saveProfile, isHardDay, setHardDay } from './aba.js';
 import { arabicText as enArabe } from './ecran-arabe.js';
-import { goalChartData, goalChartSvg, decisionTips, recordSwitch, switchLog } from './goal-charts.js';
+import { goalChartData, goalChartSvg, decisionTips, recordSwitch, switchLog, switchLabel, switchValueLabel, HELP_LABELS } from './goal-charts.js';
 import { SESSION_LENGTHS } from './session-plan.js';
 import {
   sessionLengthFor, setSessionLengthFor, helpTypeFor, setHelpTypeFor,
@@ -15,11 +17,11 @@ import {
   equalPraiseFor, setEqualPraise, refreshTrialSwitches,
 } from './choice-trial.js';
 import { GOALS } from './goals.js';
-import { tx, getActiveLang } from './section-i18n.js';
+import { tx, getActiveLang, goalTitle as titleIn } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 // Lot X (L X-03, L X-06, L X-07, L X-12) : repères du carnet, barres d'aide sur 8 semaines, objectifs de la période.
 import { CARNET_KEY, marksOf } from './carnet.js';
-import { FOCUS_KEY, activeFocus, removeFocus } from './focus-goals.js';
+import { FOCUS_KEY, activeFocus, setFocus, removeFocus } from './focus-goals.js';
 import { helpWeeksFor, promptTrend } from './brief-data.js';
 import { briefT } from './brief-i18n.js';
 import { carnetT } from './carnet-i18n.js';
@@ -27,7 +29,6 @@ import { getDarijaScript } from './languages.js';
 
 const LANG = () => getActiveLang() || 'fr';
 const briefLabel = (key, vars = {}) => briefT(key, LANG(), getDarijaScript(), vars);
-const carnetLabel = (key) => carnetT(key, LANG(), getDarijaScript());
 const escapeHtml = (value) => String(value === undefined || value === null ? '' : value)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -40,7 +41,19 @@ const HELP_KEYS = ['plus', 'verbal', 'gestuel', 'partiel', 'physique', 'appli'];
 
 function goalTitle(goalId) {
   const goal = GOALS.find((g) => g.id === goalId);
-  return goal && goal.title ? goal.title : goalId;
+  return goal && goal.title ? titleIn(goal, LANG()) : goalId; // Lot AL (A17-14) : dans la langue de l'écran
+}
+
+// Lot AL (A16-41) : les objectifs travaillés pendant la période du graphique, du plus noté au moins noté. Un simple passage
+// noté (toilettes, choix) n'est pas un essai : il ne remplit pas de graphique.
+export function topGoals(trials, today, days = 14) {
+  const start = addDays(today, 1 - days);
+  const counts = new Map();
+  for (const t of trials) {
+    if (!t || !t.goalId || !t.day || t.day < start || t.day > today || !['plus', 'prompt', 'minus'].includes(t.result)) continue;
+    counts.set(t.goalId, (counts.get(t.goalId) || 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
 }
 
 // Petites barres empilées par semaine (8 semaines, de la plus ancienne à la plus récente).
@@ -107,10 +120,8 @@ const LOT_S_SWITCHES = [
   { key: 'probes', labelKey: 'lotSSwitchProbes' },
 ];
 
-// Nombre affiché dans le journal des changements : traduit si connu, sinon le nom brut.
+// Libellés du journal des changements qui ont une traduction à eux ; les autres viennent de goal-charts.js.
 const LOG_LABEL_KEYS = {
-  'journee-difficile': 'lotSSwitchErrorBlock',
-  'duree-seance': null,
   'aide-efface': 'lotSSwitchFadeHelp',
   'apres-erreur': 'lotSSwitchErrorBlock',
   'grand-bravo-seul': 'lotSSwitchSoloPraise',
@@ -121,8 +132,7 @@ const LOG_LABEL_KEYS = {
 };
 
 // Journal lisible : date, heure locale si connue, nom du réglage et valeur (L S-05, L S-07).
-const HELP_LABELS = { main: 'Aide : Main (défaut)', 'moins-images': 'Aide : Moins d’images', 'sans-erreur': 'Aide : Sans erreur' };
-function formatSwitchEntry(e) {
+export function formatSwitchEntry(e) {
   let time = '';
   if (e && e.ts) {
     const d = new Date(Number(e.ts));
@@ -135,12 +145,10 @@ function formatSwitchEntry(e) {
   const help = /^aide-([A-Z]\.\d+)$/.exec(rawName);
   if (help) return `${e.day}${time} · ${help[1]} · ${enArabe(HELP_LABELS[e.value] || HELP_LABELS.main)}`;
   const [base, suffix] = rawName.split(':');
-  const labelKey = LOG_LABEL_KEYS[base];
-  // « journee-difficile » n'a pas de clé dédiée : on garde un libellé simple en français.
-  const label = base === 'journee-difficile' ? 'Journée difficile' : (labelKey ? tS(labelKey) : base);
+  // Lot AL (A16-43) : nom et valeur en mots simples, traduits un par un en darija et en arabe.
+  const label = LOG_LABEL_KEYS[base] ? tS(LOG_LABEL_KEYS[base]) : enArabe(switchLabel(base));
   const goalTxt = suffix ? ` (${suffix})` : '';
-  const val = e && e.value === true ? 'oui' : (e && e.value === false ? 'non' : String(e && e.value));
-  return `${(e && e.day) || ''}${time} · ${label}${goalTxt} : ${val}`;
+  return `${(e && e.day) || ''}${time} · ${label}${goalTxt} : ${enArabe(switchValueLabel(base, e ? e.value : null))}`;
 }
 
 // Graphiques par objectif + filtres lieu / intervenant + conseils de décision (L R-23, R-24).
@@ -153,7 +161,7 @@ export function goalReportsBox(allTrials = []) {
   let changes = [];
   let focusItems = [];
   let carnetList = [];
-  let previousFocus = null;
+  let removedFocus = null;
   let undoTimer = null;
   const body = h('div', { class: 'stack' });
   const undoBar = h('div', { class: 'period-undo', role: 'status', 'aria-live': 'polite', hidden: true });
@@ -165,44 +173,50 @@ export function goalReportsBox(allTrials = []) {
     Object.entries(INT_FR).map(([v, l]) => h('option', { value: v }, l)));
   const today = dayKey();
 
-  const showUndo = (goalId, before) => {
-    previousFocus = before;
+  // Lot AL (A16-47, A21-17) : l'écran ne montre un changement qu'une fois gardé ; refusé par le téléphone, il est dit et noté.
+  const saveFocus = async (change) => {
+    try {
+      focusItems = await db.updateSetting(FOCUS_KEY, (old) => change(Array.isArray(old) ? old : []));
+    } catch {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_objectif_periode_non_enregistre', { module: 'modules/goal-report.js', sev: 'warn' });
+      showBar(h('span', {}, 'Pas enregistré. Réessayez.'));
+      return false;
+    }
+    window.dispatchEvent(new CustomEvent('kalimati-period-changed'));
+    draw();
+    return true;
+  };
+  const showBar = (...content) => {
     if (undoTimer) clearTimeout(undoTimer);
     undoBar.hidden = false;
-    undoBar.replaceChildren(
-      h('span', {}, briefLabel('periodRemoved')),
-      ' ',
-      btn(briefLabel('periodUndo'), async () => {
-        if (!previousFocus) return;
-        focusItems = previousFocus;
-        previousFocus = null;
-        undoBar.hidden = true;
-        try { await db.setSetting(FOCUS_KEY, focusItems); } catch { /* réglage local */ }
-        window.dispatchEvent(new CustomEvent('kalimati-period-changed'));
-        draw();
-      }, 'ghost tiny period-undo-btn'));
-    undoTimer = setTimeout(() => { undoBar.hidden = true; previousFocus = null; }, 5000);
+    undoBar.replaceChildren(...content);
+    undoTimer = setTimeout(() => { undoBar.hidden = true; removedFocus = null; }, 5000);
   };
 
   const removePeriodGoal = async (goalId) => {
-    const before = focusItems;
-    const next = removeFocus(focusItems, goalId, { ts: Date.now() });
-    if (next === focusItems) return;
-    focusItems = next;
-    try { await db.setSetting(FOCUS_KEY, focusItems); } catch { /* réglage local */ }
-    showUndo(goalId, before);
-    window.dispatchEvent(new CustomEvent('kalimati-period-changed'));
-    draw();
+    const item = activeFocus(focusItems).find((entry) => entry.goalId === goalId);
+    if (!item || !await saveFocus((list) => removeFocus(list, goalId, { ts: Date.now() }))) return;
+    removedFocus = item;
+    showBar(
+      h('span', {}, briefLabel('periodRemoved')),
+      ' ',
+      btn(briefLabel('periodUndo'), async () => {
+        const back = removedFocus;
+        if (!back) return;
+        removedFocus = null;
+        undoBar.hidden = true;
+        // L'objectif retiré est remis dans la liste actuelle, jamais une vieille liste entière par-dessus.
+        await saveFocus((list) => setFocus(list, back, { ts: Date.now() }));
+      }, 'ghost tiny period-undo-btn'));
   };
 
   const draw = () => {
     const filtered = trials.filter((t) => (!env || t.environment === env) && (!intervenant || t.intervenant === intervenant));
-    const counts = new Map();
-    filtered.forEach((t) => { if (t && t.goalId) counts.set(t.goalId, (counts.get(t.goalId) || 0) + 1); });
     const active = activeFocus(focusItems);
     const focusIds = active.map((item) => item.goalId);
-    const baseGoals = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id]) => id);
-    const goals = [...new Set([...focusIds, ...baseGoals])];
+    const worked = topGoals(filtered, today);
+    const goals = [...new Set([...focusIds, ...worked.slice(0, 8)])];
+    const hiddenGoals = worked.filter((id) => !goals.includes(id));
     const script = getDarijaScript();
     const localizedMarks = marksOf(carnetList).map((m) => ({
       day: m.day,
@@ -217,7 +231,9 @@ export function goalReportsBox(allTrials = []) {
             const { openPeriodScreen } = await import('./focus-goals-ui.js');
             await openPeriodScreen({
               onChanged: () => {
-                db.getSetting(FOCUS_KEY).then((value) => { focusItems = Array.isArray(value) ? value : []; draw(); }).catch(() => {});
+                removedFocus = null; undoBar.hidden = true; // Lot AL (A21-28) : la liste a changé, l'ancien retrait ne s'annule plus
+                db.getSetting(FOCUS_KEY).then((value) => { focusItems = Array.isArray(value) ? value : []; draw(); })
+                  .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_objectifs_periode_illisibles', { module: 'modules/goal-report.js', sev: 'warn' }));
               },
             });
             const value = await db.getSetting(FOCUS_KEY);
@@ -238,7 +254,8 @@ export function goalReportsBox(allTrials = []) {
         : [h('p', { class: 'note' }, briefLabel('noFocus'))]),
       undoBar);
     if (!goals.length) {
-      body.replaceChildren(periodBlock, h('p', { class: 'note' }, 'Pas encore d’essai noté. Les graphiques arriveront après les premiers essais.'));
+      body.replaceChildren(periodBlock, h('p', { class: 'note' }, trials.some((t) => t && ['plus', 'prompt', 'minus'].includes(t.result))
+        ? 'Aucun essai noté sur les 14 derniers jours.' : 'Pas encore d’essai noté. Les graphiques arriveront après les premiers essais.'));
       return;
     }
     const blocks = goals.map((goalId) => {
@@ -291,7 +308,8 @@ export function goalReportsBox(allTrials = []) {
         h('label', { class: 'field' }, helpSel),
         h('ul', { class: 'note' }, tips.map((t) => h('li', {}, t))));
     });
-    body.replaceChildren(periodBlock, ...blocks);
+    body.replaceChildren(periodBlock, ...blocks,
+      hiddenGoals.length ? h('p', { class: 'note' }, `Autres objectifs travaillés sur 14 jours : ${hiddenGoals.join(', ')}.`) : null);
   };
   selEnv.onchange = () => { env = selEnv.value; draw(); };
   selInt.onchange = () => { intervenant = selInt.value; draw(); };
@@ -323,6 +341,8 @@ export function lotRSettingsBox() {
       await recordSwitch(db, 'journee-difficile', hard.checked ? 'oui' : 'non', dayKey());
       ls.textContent = hard.checked ? 'Journée difficile : pas de changement de niveau ni de retour en arrière aujourd’hui.' : 'Journée difficile désactivée.';
     } catch {
+      // Lot AL (A16-21) : le réglage marche, mais seulement jusqu'à la fermeture : l'adulte le sait.
+      ls.textContent = 'Pas enregistré : ce réglage vaut seulement jusqu’à la fermeture de Kalimati.';
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_journee_difficile_non_enregistree', { module: 'modules/goal-report.js', sev: 'warn' });
     }
   };
@@ -337,6 +357,7 @@ export function lotRSettingsBox() {
       await recordSwitch(db, 'duree-seance', n, dayKey());
       ls.textContent = n ? `Séance fixée à ${n} essais.` : 'Séance sans limite.';
     } catch {
+      ls.textContent = 'Pas enregistré. Réessayez.';
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_duree_seance_non_enregistree', { module: 'modules/goal-report.js', sev: 'warn' });
     }
   };
@@ -355,8 +376,9 @@ export function lotRSettingsBox() {
   drawLog();
 
   // L S-07 : sélecteur de jeu (objectifs existants) et six interrupteurs par jeu.
+  // Lot AL (A16-50) : le titre est traduit seul ; collé au code, « Équilibre » restait en français dans le menu arabe.
   const goalSel = h('select', { 'aria-label': 'Choisir le jeu à régler' },
-    GOALS.map((g) => h('option', { value: g.id }, `${g.id} — ${g.title}`)));
+    GOALS.map((g) => h('option', { value: g.id }, `${g.id} — ${enArabe(g.title)}`)));
   if (GOALS.length) goalSel.value = GOALS[0].id;
   const switchesBox = h('div', { class: 'stack' });
   const switchInputs = new Map();

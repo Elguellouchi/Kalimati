@@ -1,4 +1,4 @@
-// Généré par tools/gen-world-i18n.mjs — ne pas modifier à la main.
+// Commencé par tools/gen-world-i18n.mjs. À corriger ici, à la main : l’outil ne refait pas un texte déjà traduit (Lot AL, A23-06).
 // Traductions espagnol (Espagne, compréhensible en Amérique latine) demandées à OpenAI gpt-5.5 (vocabulaire : ARASAAC, PictoTEA, AraWord, José Aragonés), générées le 2026-11-23.
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
@@ -122,7 +122,7 @@ export const TX_ES = {
   'openAlbum': '📒 Abrir mi Álbum de Amigos',
   'albumTitle': '📒 El Álbum de Amigos ({n} / {total})',
   'albumLocked': '¡Haz una actividad en este espacio para despertar a este amigo!',
-  'albumNote': 'Toca un amigo desbloqueado para escucharlo en francés o en darija. Sin puntos ni cronómetro: cada misión completada despierta a un amigo.',
+  'albumNote': 'Toca un amigo desbloqueado para escucharlo. Sin puntos ni cronómetro: cada misión completada despierta a un amigo.',
   'startTimer': '▶ Empezar',
   'pauseTimer': '⏸ Pausa',
   'resumeTimer': '▶ Continuar',
@@ -375,8 +375,6 @@ export const THEME_ES = {
 };
 export const CLINIC_ES = {
   'clinic': 'Actividades',
-  'clinicTitle': '🧩 Actividades guiadas',
-  'clinicSub': 'Una actividad guiada, juegos tranquilos y mis apoyos de cada día.',
   'tClinic': 'Mis actividades',
   'sClinic': 'Mi sesión de 15 minutos y juegos tranquilos',
   'daily': 'Mi sesión de hoy (15 min)',
@@ -403,19 +401,12 @@ export const CLINIC_ES = {
   'sessionDoneToday': '✅ Hoy ya has hecho la sesión. Puedes repetirla.',
   'cardsTitle': 'Mis 5 palabras de hoy',
   'cardsHint': 'Toca cada tarjeta para escucharla.',
-  'cardsSeen': '¡Listo!',
   'matrixTitle': 'Encuentra la imagen correcta',
   'voiceTitle': 'Con mi voz sube el globo',
   'voiceHint': 'Habla o sopla hacia el teléfono: el globo sube.',
   'voiceMicOff': 'El micrófono no está disponible. Seguimos sin él.',
   'balloons': '🎈 ¡Explota los globos!',
   'balloonsHint': 'Toca los globos para explotarlos.',
-  'verbEat': 'Comer',
-  'verbDrink': 'Beber',
-  'verbPlay': 'Jugar',
-  'verbPut': 'Poner',
-  'verbTakeOff': 'Quitar',
-  'verbTouch': 'Tocar',
   'sayEat': 'Como {x}',
   'sayDrink': 'Bebo {x}',
   'sayPlay': 'Juego con {x}',
@@ -457,8 +448,7 @@ export const CLINIC_ES = {
   'drawClear': '🧽 Borrar',
   'drawSave': '💾 Guardar imagen',
   'urgentHint': 'Toca una palabra para decirla.',
-  'urgentEmpty': 'No hay tarjetas de emergencia. El adulto puede añadirlas en Hablar.',
-  'localNote': 'Todo se queda en este teléfono. Nada se envía a internet.',
+  'localNote': 'Este juego no guarda ni envía nada.',
   'echoOn': '🎧 Modo eco',
   'echoCue': '🎧 ¡Te toca!',
   'explore': '👁️ Explorar 30 s',
@@ -480,6 +470,4 @@ export const CLINIC_ES = {
   'annulled': 'Cancelado ❌',
   'restoreStep': '↩ Deshacer',
   'tremor': '🖐️ Antitemblor (toca al soltar)',
-  'tremorOn': 'Antitemblor activado.',
-  'tremorOff': 'Antitemblor desactivado.',
 };

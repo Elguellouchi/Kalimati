@@ -1,10 +1,10 @@
-// caregiver-tips.js — Le conseil dépend seulement de réglages simples (tableau express créé ?.
+// caregiver-tips.js — un conseil par jour pour l'adulte, sur l'accueil.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : aucune.
 // API exportée : tipOfDay, TIP_COUNT.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-keyring-tips.mjs, tools/test-lot-al-a20.mjs.
 // v10.35 (pépite « Boussole pour l'aidant », Caregiver Compass) : un seul conseil par jour pour l'adulte.
 // Le conseil dépend seulement de réglages simples (tableau express créé ? scène créée ?) et du jour :
 // aucune phrase de l'enfant n'est lue ni analysée, rien ne part sur internet.
@@ -28,7 +28,7 @@ const TIPS = [
   ['Parlez avec les mêmes mots que les cartes : l’enfant reconnaît plus vite les images.'],
   ['Une seule langue à la fois quand vous montrez une carte, puis l’autre langue juste après : les deux sont utiles.'],
   ['Le soir, regardez ensemble 3 images de la journée et nommez ce qui s’est passé.'],
-  ['Les erreurs de toucher ne sont pas graves : laissez l’enfant effacer lui-même avec ⌫.'],
+  ['Les erreurs de toucher ne sont pas graves : laissez l’enfant effacer lui-même avec « ↩ Effacer ».'],
   ['Changez un peu la grille chaque semaine, mais gardez les mots de base toujours à la même place.'],
   ['Le matin, montrez « Ma journée » avant de sortir : savoir ce qui arrive rassure.'],
   ['Si un mot manque, créez la carte tout de suite en mode parent (＋ Ajouter), avec une vraie photo.'],

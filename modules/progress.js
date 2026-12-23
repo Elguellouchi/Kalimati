@@ -1,10 +1,10 @@
 // progress.js — Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : content.js, aba.js, util.js.
-// API exportée : accidentStats, reinforcerStats, matrix, evaluate.
+// API exportée : accidentStats, accidentSentence, reinforcerStats, matrix, evaluate.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle).
 // Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 import { REINFORCERS } from './content.js';
 import { INTERVENANTS, ENVIRONMENTS } from './aba.js';
@@ -35,6 +35,22 @@ function distinctPlus(trials) {
   return new Set(trials.filter((t) => isPlus(t) && t.item !== null && t.item !== undefined).map((t) => String(t.item))).size;
 }
 
+// Dernier résultat de chaque image, mot ou lettre de la liste.
+function lastPerItem(trials) {
+  const latest = new Map();
+  trials.forEach((t) => { if (t.item !== null && t.item !== undefined) latest.set(String(t.item), t); });
+  return [...latest.values()];
+}
+
+// Lot AL (A16-14) : numéro du lundi de la semaine d'un jour. Deux semaines de suite diffèrent toujours de 1, même au Nouvel An.
+function mondayIndex(day) {
+  const [y, m, d] = String(day).split('-').map(Number);
+  return Math.floor((Date.UTC(y, m - 1, d) / 86400000 + 3) / 7);
+}
+
+// Lot AL (A16-06, A16-07) : quand il y a plusieurs conditions, le pourcentage est celui de la moins avancée.
+const least = (...parts) => clamp(100 * Math.min(1, ...parts));
+
 const RULES = {
   sessions(rule, trials) {
     const days = [...groupBy(trials, 'day').entries()].sort(([a], [b]) => a.localeCompare(b))
@@ -42,46 +58,66 @@ const RULES = {
     const run = trailingRun(days.map((list) => list.filter(isPlus).length / list.length >= rule.ratio));
     const distinct = distinctPlus(trials);
     const distinctOk = !rule.minDistinct || distinct >= rule.minDistinct;
-    const parts = [run / rule.sessions];
-    if (rule.minDistinct) parts.push(distinct / rule.minDistinct);
     const detail = `${Math.min(run, rule.sessions)}/${rule.sessions} séances à ≥ ${Math.round(rule.ratio * 100)} %`
       + (rule.minDistinct ? ` · ${distinct}/${rule.minDistinct} différents` : '');
-    return { done: run >= rule.sessions && distinctOk, pct: clamp(100 * Math.min(...parts.map((p) => Math.min(1, p)))), detail };
+    return { done: run >= rule.sessions && distinctOk, pct: least(run / rule.sessions, rule.minDistinct ? distinct / rule.minDistinct : 1), detail };
   },
   ratio(rule, trials) {
     const last = trials.slice(-rule.of);
     const plus = last.filter(isPlus).length;
-    return { done: last.length >= rule.of && plus >= rule.need, pct: clamp((100 * plus) / rule.need), detail: `${plus}/${last.length} sur les ${rule.of} derniers essais (but ${rule.need}/${rule.of})` };
+    return { done: last.length >= rule.of && plus >= rule.need, pct: least(plus / rule.need, last.length / rule.of), detail: `${plus}/${last.length} sur les ${rule.of} derniers essais (but ${rule.need}/${rule.of})` };
   },
   consecutive(rule, trials) {
     let run = 0;
     const runDays = new Set();
     for (let i = trials.length - 1; i >= 0 && isPlus(trials[i]); i -= 1) { run += 1; runDays.add(trials[i].day); }
     const daysOk = !rule.minDays || runDays.size >= rule.minDays;
-    return { done: run >= rule.n && daysOk, pct: clamp((100 * run) / rule.n), detail: `${Math.min(run, rule.n)}/${rule.n} réussites de suite` };
+    const days = rule.minDays ? ` · ${Math.min(runDays.size, rule.minDays)}/${rule.minDays} jours` : '';
+    return { done: run >= rule.n && daysOk, pct: least(run / rule.n, rule.minDays ? runDays.size / rule.minDays : 1), detail: `${Math.min(run, rule.n)}/${rule.n} réussites de suite${days}` };
   },
+  // Lot AL (A16-13) : chaque consigne ou mot commencé compte pour sa part. Avant, 100 réussites sur 50 consignes montraient 0 %.
   perItem(rule, trials) {
-    const groups = groupBy(trials, (t) => String(t.item));
-    let mastered = 0;
-    for (const list of groups.values()) {
+    const parts = [...groupBy(trials.filter((t) => t.item !== null && t.item !== undefined), (t) => String(t.item)).values()].map((list) => {
       const last = list.slice(-rule.of);
-      if (last.length >= rule.of && last.filter(isPlus).length >= rule.need) mastered += 1;
-    }
+      return Math.min(1, last.filter(isPlus).length / rule.need, last.length / rule.of);
+    }).sort((a, b) => b - a);
+    const mastered = parts.filter((part) => part >= 1).length;
     const goal = rule.minItems || rule.items;
-    return { done: mastered >= goal, pct: clamp((100 * mastered) / goal), detail: `${mastered}/${goal} acquis (${rule.need}/${rule.of} chacun)` };
+    const sum = parts.slice(0, goal).reduce((total, part) => total + part, 0);
+    return { done: mastered >= goal, pct: least(sum / goal), detail: `${mastered}/${goal} acquis (${rule.need}/${rule.of} chacun)` };
   },
+  // Lot AL (A16-05) : comme pour la règle « sessions », un jour avec moins d'essais que le but ne peut ni réussir ni casser la
+  // série : il s'affiche comme séance en cours. Lot AL (A16-09) : « 12/15 » veut dire 12 images réussies ET au moins 12 sur 15 de
+  // celles montrées ce jour-là (dernier essai de chaque image) ; avant, les erreurs ne comptaient jamais.
   sessionsDistinct(rule, trials) {
+    const mark = (list) => {
+      if (!rule.of) return { good: distinctPlus(list), seen: 0, part: distinctPlus(list) / rule.perSession };
+      const latest = lastPerItem(list);
+      const good = latest.filter(isPlus).length;
+      return { good, seen: latest.length, part: latest.length ? Math.min(good / rule.perSession, (good / latest.length) / (rule.perSession / rule.of)) : 0 };
+    };
     const days = [...groupBy(trials, 'day').entries()].sort(([a], [b]) => a.localeCompare(b));
-    const run = trailingRun(days.map(([, list]) => distinctPlus(list) >= rule.perSession));
-    const best = days.length ? distinctPlus(days[days.length - 1][1]) : 0;
-    return { done: run >= rule.sessions, pct: clamp(100 * Math.min(run / rule.sessions + best / rule.perSession / rule.sessions, 1)), detail: `Dernière séance : ${best}/${rule.perSession} · ${Math.min(run, rule.sessions)}/${rule.sessions} séances réussies` };
+    const full = days.filter(([, list]) => list.length >= rule.perSession);
+    const run = trailingRun(full.map(([, list]) => mark(list).part >= 1));
+    const [lastDay, lastList] = days[days.length - 1] || ['', []];
+    const last = mark(lastList);
+    const open = lastDay === dayKey() && lastList.length < rule.perSession;
+    // La dernière séance réussie est déjà dans la série : elle ne s'ajoute pas une deuxième fois (A16-06).
+    const extra = last.part >= 1 ? 0 : last.part;
+    const score = rule.of ? `${last.good}/${last.seen} réussies (but ${rule.perSession}/${rule.of})` : `${last.good}/${rule.perSession}`;
+    return {
+      done: run >= rule.sessions, pct: least((run + extra) / rule.sessions),
+      detail: `${open ? 'Séance en cours' : 'Dernière séance'} : ${score} · ${Math.min(run, rule.sessions)}/${rule.sessions} séances réussies`,
+    };
   },
+  // Lot AL (A16-08) : le taux se calcule sur tous les verbes essayés (il y en a 45), jamais sur 10 seulement.
   repertoire(rule, trials) {
-    const latest = new Map();
-    trials.forEach((t) => latest.set(String(t.item), t));
-    const plus = [...latest.values()].filter(isPlus).length;
-    const ratio = plus / rule.items;
-    return { done: latest.size >= rule.items && ratio >= rule.ratio, pct: clamp((100 * ratio) / rule.ratio), detail: `${plus}/${rule.items} réussis au dernier essai` };
+    const latest = lastPerItem(trials);
+    const plus = latest.filter(isPlus).length;
+    const total = Math.max(rule.items, latest.length);
+    const ratio = plus / total;
+    const tried = latest.length < rule.items ? ` · ${latest.length}/${rule.items} essayés` : '';
+    return { done: latest.length >= rule.items && ratio >= rule.ratio, pct: least(ratio / rule.ratio, latest.length / rule.items), detail: `${plus}/${total} réussis au dernier essai${tried}` };
   },
   distinct(rule, trials) {
     const n = distinctPlus(trials);
@@ -92,17 +128,20 @@ const RULES = {
     return { done: run >= rule.n, pct: clamp((100 * run) / rule.n), detail: `${Math.min(run, rule.n)}/${rule.n} séances valides de suite` };
   },
   weekly(rule, trials) {
-    const weeks = [...groupBy(trials.filter(isPlus), 'week').entries()].sort(([a], [b]) => a.localeCompare(b));
-    const index = (key) => { const [y, w] = key.split('-W').map(Number); return y * 53 + w; };
-    let best = 0; let run = 0; let prev = null;
-    for (const [key, list] of weeks) {
-      const ok = list.length >= rule.perWeek;
-      run = ok && prev !== null && index(key) === prev + 1 ? run + 1 : (ok ? 1 : 0);
-      prev = index(key);
+    const weeks = groupBy(trials.filter(isPlus), (t) => mondayIndex(t.day));
+    const count = (index) => (weeks.get(index) || []).length;
+    const runs = new Map(); // série de bonnes semaines qui finit à cette semaine
+    let best = 0;
+    for (const index of [...weeks.keys()].sort((a, b) => a - b)) {
+      const run = count(index) >= rule.perWeek ? (runs.get(index - 1) || 0) + 1 : 0;
+      runs.set(index, run);
       best = Math.max(best, run);
     }
-    const current = weeks.length ? weeks[weeks.length - 1][1].length : 0;
-    return { done: best >= rule.weeks, pct: clamp(100 * Math.min(1, best / rule.weeks + current / rule.perWeek / rule.weeks)), detail: `Cette semaine : ${current}/${rule.perWeek} · ${best}/${rule.weeks} semaines réussies de suite` };
+    const now = mondayIndex(dayKey());
+    const current = count(now);
+    // Lot AL (A16-06) : la semaine en cours compte une seule fois, à la suite des semaines réussies juste avant elle.
+    const going = (runs.get(now - 1) || 0) + Math.min(1, current / rule.perWeek);
+    return { done: best >= rule.weeks, pct: least(Math.max(best, going) / rule.weeks), detail: `Cette semaine : ${current}/${rule.perWeek} · ${best}/${rule.weeks} semaines réussies de suite` };
   },
   daily(rule, trials) {
     const counts = groupBy(trials.filter(isPlus), 'day');
@@ -115,28 +154,46 @@ const RULES = {
   },
   reduction(rule, trials) {
     const stats = accidentStats(trials);
-    if (!stats.baseline) return { done: false, pct: 0, detail: 'Notez chaque passage pour établir la semaine 1.' };
-    const done = stats.weeks >= 4 && stats.reduction >= rule.pct;
-    return { done, pct: clamp((100 * Math.max(0, stats.reduction)) / rule.pct), detail: `Semaine 1 : ${stats.baseline.toFixed(1)} accident/jour · cette semaine : ${stats.current.toFixed(1)} · baisse ${Math.round(stats.reduction)} %` };
+    if (!stats.weeks) return { done: false, pct: 0, detail: 'Notez chaque passage pour établir la semaine 1.' };
+    const done = stats.baseline > 0 && stats.weeks >= 4 && stats.reduction >= rule.pct;
+    const weeks = stats.weeks < 4 ? ` · ${stats.weeks}/4 semaines` : '';
+    return { done, pct: least(Math.max(0, stats.reduction) / rule.pct, stats.weeks / 4), detail: `${accidentSentence(stats)}${weeks}` };
   },
   manual(rule, trials) {
-    const validated = trials.some((t) => t.meta && t.meta.validated);
-    const last = trials.filter(isScored).slice(-10);
-    const share = percent(last.filter(isPlus).length, last.length);
-    return { done: validated, pct: validated ? 100 : share, detail: validated ? 'Relu par l’orthophoniste' : `${share} % « net » sur les 10 derniers essais` };
+    // Lot AL (A15-22) : chaque son se valide à part ; relire /t/ ne valide pas /d/ et /k/. Une validation sans son noté vaut pour tous.
+    const reviews = trials.filter((t) => t.meta && t.meta.validated);
+    const sounds = new Set(reviews.map((t) => t.meta.phoneme).filter(Boolean)).size;
+    const validated = reviews.length > 0 && (!rule.phonemes || sounds >= rule.phonemes || reviews.some((t) => !t.meta.phoneme));
+    if (validated) return { done: true, pct: 100, detail: 'Relu par l’orthophoniste' };
+    const last = trials.filter((t) => isScored(t) && !reviews.includes(t)).slice(-10);
+    const clear = last.filter(isPlus).length;
+    const read = sounds ? `${sounds}/${rule.phonemes} sons relus par l’orthophoniste` : '';
+    const recent = last.length ? `${clear}/${last.length} « net » sur les 10 derniers essais` : '';
+    return { done: false, pct: percent(clear, last.length), detail: [read, recent].filter(Boolean).join(' · ') || 'Aucun essai noté' };
   },
 };
 
-// X.3 : accidents par jour noté, semaine 1 comparée à la semaine en cours.
+// X.3 : accidents par jour noté, première semaine notée comparée à la dernière.
 export function accidentStats(trials) {
   const logs = trials.filter((t) => t.meta && t.meta.kind);
-  const weeks = [...groupBy(logs, 'week').entries()].sort(([a], [b]) => a.localeCompare(b));
-  if (!weeks.length) return { baseline: 0, current: 0, reduction: 0, weeks: 0 };
+  const weeks = [...groupBy(logs, (t) => mondayIndex(t.day)).entries()].sort(([a], [b]) => a - b);
+  if (!weeks.length) return { baseline: 0, current: 0, reduction: 0, weeks: 0, thisWeek: false };
   const rate = (list) => list.filter((t) => t.meta.kind === 'accident').length / new Set(list.map((t) => t.day)).size;
+  const [lastWeek, lastList] = weeks[weeks.length - 1];
   const baseline = rate(weeks[0][1]);
-  const current = rate(weeks[weeks.length - 1][1]);
+  const current = rate(lastList);
   const reduction = baseline > 0 ? (100 * (baseline - current)) / baseline : 0;
-  return { baseline, current, reduction, weeks: weeks.length };
+  return { baseline, current, reduction, weeks: weeks.length, thisWeek: lastWeek === mondayIndex(dayKey()) };
+}
+
+// Lot AL (A16-15) : une première semaine sans accident se dit, une hausse s'écrit « hausse », et une vieille semaine n'est pas « cette semaine ».
+export function accidentSentence(stats) {
+  const first = `Semaine 1 : ${stats.baseline ? `${stats.baseline.toFixed(1)} accident/jour` : 'aucun accident'}`;
+  if (stats.weeks < 2) return first;
+  const last = `${stats.thisWeek ? 'cette semaine' : 'dernière semaine notée'} : ${stats.current.toFixed(1)}`;
+  if (!stats.baseline) return `${first} · ${last} accident/jour`;
+  const change = Math.round(stats.reduction);
+  return `${first} · ${last} · ${change < 0 ? 'hausse' : 'baisse'} ${Math.abs(change)} %`;
 }
 
 // A.2 : efficacité de chaque renforçateur = taux de réussite des essais faits pendant qu'il était actif.
@@ -151,17 +208,20 @@ export function reinforcerStats(allTrials) {
 // P.3 : tableau croisé lieu × intervenant.
 export function matrix(allTrials) {
   const scored = allTrials.filter((t) => isScored(t) && !t.goalId.startsWith('P.'));
+  // Lot AL (A21-12) : des essais notés « santé » ou « autre » depuis le carnet n'étaient dans aucune colonne ; ils ont la leur.
+  const connu = (id) => INTERVENANTS.some((who) => who.id === id);
+  const columns = scored.every((t) => connu(t.intervenant)) ? INTERVENANTS : [...INTERVENANTS, { id: 'autre', label: 'Autre' }];
   return ENVIRONMENTS.map((env) => ({
     env,
-    cells: INTERVENANTS.map((who) => {
-      const list = scored.filter((t) => t.environment === env.id && t.intervenant === who.id);
+    cells: columns.map((who) => {
+      const list = scored.filter((t) => t.environment === env.id && (connu(t.intervenant) ? t.intervenant : 'autre') === who.id);
       return { who, n: list.length, pct: percent(list.filter(isPlus).length, list.length) };
     }),
   }));
 }
 
 export function evaluate(goal, goalTrials, allTrials) {
-  const trials = [...goalTrials].sort(byTime);
+  const trials = goalTrials.filter((t) => t && t.day).sort(byTime); // un essai abîmé, sans jour, ne bloque plus tout le calcul
   let result;
   if (goal.rule.type === 'reinforcers') {
     const stats = reinforcerStats(allTrials);
@@ -179,11 +239,14 @@ export function evaluate(goal, goalTrials, allTrials) {
       return { n: list.length, ratio: list.length ? list.filter(isPlus).length / list.length : 0 };
     });
     const ok = rows.filter((r) => r.n >= goal.rule.minTrials && r.ratio >= goal.rule.ratio).length;
-    result = { done: ok === rows.length, pct: clamp((100 * ok) / rows.length), detail: rows.map((r, i) => `${INTERVENANTS[i].label.split(' ')[0]} ${Math.round(r.ratio * 100)} %`).join(' · ') };
+    // Lot AL (A06-50) : trois personnes au choix parmi quatre depuis l'ajout de l'orthophoniste ; un objectif déjà atteint le reste.
+    result = { done: ok >= goal.rule.people, pct: least(ok / goal.rule.people), detail: rows.map((r, i) => `${INTERVENANTS[i].label.split(' ')[0]} ${r.n ? `${Math.round(r.ratio * 100)} % (${r.n})` : '—'}`).join(' · ') }; // le nombre d'essais est dit ; sans essai « — », jamais « 0 % »
   } else {
     const scored = goal.rule.type === 'reduction' ? trials : trials.filter(isScored);
     result = RULES[goal.rule.type](goal.rule, scored);
   }
-  const status = result.done ? 'done' : (goalTrials.length ? 'progress' : 'todo');
+  if (!result.done) result.pct = Math.min(99, result.pct); // Lot AL (A16-07) : « 100 % » seulement quand tout est rempli
+  // Lot AL (A16-12) : P.1 à P.4 et A.2 se calculent avec les essais des autres jeux ; dès qu'ils avancent, ils sont « en cours ».
+  const status = result.done ? 'done' : (goalTrials.length || result.pct > 0 ? 'progress' : 'todo');
   return { ...result, status, count: goalTrials.length };
 }

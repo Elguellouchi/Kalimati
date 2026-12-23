@@ -69,8 +69,15 @@ assert.equal(empty.childrenPerPro.median, null);
 // Aucune donnée nominative n'a de champ d'affichage : le schéma mappé s'arrête aux nombres.
 const mappedKeys = Object.keys(summary.pros[0]).sort();
 assert.deepEqual(mappedKeys, [
-  'activeChildren30d', 'childrenCount', 'createdAt', 'lastActivityAt', 'proId', 'role', 'rpps', 'specialty', 'status',
+  'activeChildren30d', 'childrenCount', 'createdAt', 'emailUnconfirmed', 'lastActivityAt', 'proId', 'role', 'rpps', 'rppsDouble', 'specialty', 'status',
 ]);
+// Lot AL (A22-26) : deux oui/non de plus, pour vérifier un compte avant de l'activer. L'adresse e-mail elle-même ne sort jamais.
+assert.equal(summary.pros[0].rppsDouble, false, 'ancien serveur : rien à signaler');
+assert.equal(summary.pros[0].emailUnconfirmed, false, 'ancien serveur : rien à signaler');
+const douteux = computeAdminSummary({ pros: [{ ...payload.pros[0], email_confirmed: false, rpps_double: true, email: 'x@y.z' }] }).pros[0];
+assert.equal(douteux.rppsDouble, true);
+assert.equal(douteux.emailUnconfirmed, true);
+assert.ok(!JSON.stringify(douteux).includes('x@y.z'), 'une adresse reçue par erreur est jetée');
 assert.ok(!mappedKeys.includes('email'), 'jamais d’email dans la table admin');
 assert.ok(!mappedKeys.includes('aliasLabel'), 'jamais d’alias d’enfant dans la table admin');
 assert.equal(summary.pros[0].rpps, '12345678901', 'le numéro professionnel est visible par l’admin');

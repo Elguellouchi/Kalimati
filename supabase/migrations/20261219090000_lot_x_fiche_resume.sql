@@ -1,6 +1,8 @@
 -- Lot X (L X-14) : autoriser le champ facultatif « brief » (résumé 60 secondes) dans les fiches.
 -- Fonction recopiée de 20261205090000_lot_pro_backend.sql, seule la liste v_allowed change.
 -- À exécuter par Aziz uniquement ; jamais lancée par l'agent.
+-- Lot AL (A22-18) : « <> » laisse passer une valeur absente. Le vrai contrôle (type, version, code, date) est posé sur la
+-- table par 20261223130000_lot_al_serveur.sql ; il tient quel que soit l'ordre des deux fichiers.
 
 create or replace function public.kalimati_pro_followup_put_many(p_items jsonb)
 returns integer

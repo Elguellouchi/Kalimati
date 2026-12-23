@@ -43,6 +43,7 @@ const STYLE = `*{box-sizing:border-box}body{margin:12px;font-family:system-ui,sa
 .aac-print-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.print-grid{display:grid;grid-template-columns:repeat(var(--print-cols,4),1fr);gap:2mm}
 .aac-print-card,.print-cell{border:3px solid var(--gram,#999);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;break-inside:avoid}
 .print-cell-empty{border:1px dashed #ccc}.print-sheet{break-after:page}img,svg{max-width:100%;max-height:26mm;object-fit:contain}.emoji{font-size:32px}.photo-btn{display:none}
+table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #999;padding:4px 6px;font-size:12px;text-align:start}
 .print-cell-word{font-weight:700}.print-cell-word-second,small,footer{font-size:12px;font-weight:400}`;
 
 async function partager(area, titre) {
@@ -60,7 +61,8 @@ async function partager(area, titre) {
 
 // area : l'élément « .print-area » déjà construit. Rend une promesse tenue quand l'impression (ou le partage) est lancée.
 export async function imprimerFeuille(area, { titre = 'Kalimati' } = {}) {
-  document.querySelectorAll('.print-area').forEach((ancienne) => ancienne.remove());
+  // La zone fixe de la page (#print-area) est vidée, jamais retirée : d'autres écrans y posent leur feuille (A07-20).
+  document.querySelectorAll('.print-area').forEach((ancienne) => { if (ancienne.id === 'print-area') ancienne.replaceChildren(); else ancienne.remove(); });
   document.body.append(area);
   const retirer = () => { clearTimeout(minuteur); area.remove(); window.removeEventListener('afterprint', retirer); };
   const minuteur = setTimeout(retirer, RETRAIT_MS);

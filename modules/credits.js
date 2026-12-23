@@ -11,8 +11,10 @@
 import { h } from './util.js';
 
 const VOICES = [
-  ['Voix mp3 des cartes (français, « Éloïse »)', 'Fichiers mp3 fabriqués une fois sur le PC puis rangés dans l’application. Aucun appel réseau au toucher.', 'Fichiers du projet Kalimati (usage interne, gratuit)'],
-  ['Voix mp3 des cartes (darija, « Shimmer »)', 'Voix de synthèse Shimmer d’OpenAI, fabriquée une fois sur le PC puis rangée dans l’application. Aucun appel réseau au toucher.', 'Usage selon les conditions d’OpenAI'],
+  // Lot AL (A06-39) : d'où vient chaque son livré. voix/dr : Achird. voix/fr : Éloïse (cartes) et Shimmer (les 14 phrases des amis).
+  ['Voix mp3 des cartes (français, « Éloïse »)', 'Voix de synthèse Éloïse de Microsoft Edge, fabriquée une fois sur le PC puis rangée dans l’application. Aucun appel réseau au toucher.', 'Usage selon les conditions de Microsoft'],
+  ['Voix mp3 des cartes et des jeux (darija, « Achird »)', 'Voix de synthèse Achird de Google (Gemini), fabriquée une fois sur le PC puis rangée dans l’application. Aucun appel réseau au toucher.', 'Usage selon les conditions de Google'],
+  ['Voix mp3 des amis (français, « Shimmer »)', 'Voix de synthèse Shimmer d’OpenAI, fabriquée une fois sur le PC puis rangée dans l’application. Aucun appel réseau au toucher.', 'Usage selon les conditions d’OpenAI'],
   ['Voix Piper', 'Synthèse vocale libre qui tourne sur le PC pour fabriquer les mp3. Elle n’est pas utilisée sur le téléphone.', 'Licence MIT (Piper, rhasspy)'],
   ['Voix MMS amazigh', 'Voix de recherche de Meta (MMS) transformée en petits mp3. Le parent choisit de la télécharger ; elle reste ensuite dans le téléphone.', 'CC BY-NC 4.0 (Meta MMS) — usage non commercial'],
   ['Voix du parent', 'Voix enregistrée par le parent avec le micro du téléphone pour une carte ou une phrase.', 'Aucune licence : la voix reste la propriété de la famille'],

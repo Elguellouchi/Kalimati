@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LEXIQUE } from '../modules/lexique-data.js';
 import { normWord } from '../modules/word-key.js';
+import { lanceDirectement } from './lance-directement.mjs';
 
 const OUT = fileURLToPath(new URL('../modules/game-words-dr.js', import.meta.url));
 const CORRECTIONS = fileURLToPath(new URL('../lexique/darija-jeux-corrections.csv', import.meta.url));
@@ -14,8 +15,11 @@ const CORRECTIONS = fileURLToPath(new URL('../lexique/darija-jeux-corrections.cs
 // Lot AD : mots choisis par Aziz (locuteur natif) dans la feuille comparée au DODa.
 // Fichier lexique/darija-jeux-corrections.csv : fr,dr_ar,dr_lat,source. Ils passent avant le lexique.
 export function readCorrections(text) {
-  const lines = String(text || '').split(/\r?\n/).filter((l) => l.trim());
-  return lines.slice(1).map((line) => {
+  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
+  // Lot AL (A23-29) : Excel en français enregistre avec « ; ». Avant, tous les mots d'Aziz étaient alors ignorés sans un mot.
+  if (lines[0]?.trim() !== 'fr,dr_ar,dr_lat,source') throw new Error('darija-jeux-corrections.csv : première ligne attendue « fr,dr_ar,dr_lat,source » (la feuille doit être séparée par des virgules, pas des points-virgules).');
+  return lines.slice(1).map((line, index) => {
+    if (line.split(',').length !== 4) throw new Error(`darija-jeux-corrections.csv, ligne ${index + 2} : 4 colonnes attendues, ${line.split(',').length} lues.`);
     const [fr = '', ar = '', lat = '', source = ''] = line.split(',');
     return { fr: fr.trim(), drAr: ar.trim(), drLat: lat.trim(), source: source.trim() };
   }).filter((c) => c.fr && c.drAr);
@@ -52,8 +56,7 @@ export const GAME_WORDS_DR = ${JSON.stringify(map)};
 `;
 }
 
-const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
-if (isMain) {
+if (lanceDirectement(import.meta.url)) {
   const text = renderModule(buildMap(LEXIQUE.words, loadCorrections()));
   if (process.argv.includes('--check')) {
     const current = readFileSync(OUT, 'utf8');

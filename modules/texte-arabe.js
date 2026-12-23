@@ -1,28 +1,33 @@
 // texte-arabe.js — Lot AE (v10.99) : met en arabe tout texte resté en français quand l'enfant est en darija ou en arabe.
-// Dépendances : word-lang.js (lexique darija), phrases-darija.js, textes-ar-1..11.js (chargés seulement en darija / arabe).
-// API exportée : loadArabicTexts, arabicTextsReady, toArabic, hasFrench, arabicMissing.
+// Dépendances : word-lang.js (lexique darija), phrases-darija.js, morceaux-darija.js (prénoms du profil), error-log.js, textes-ar-1..11.js (chargés seulement en darija / arabe).
+// API exportée : loadArabicTexts, addArabicTexts, arabicTextsReady, arabicTextsIncomplete, toArabic, hasFrench.
 // État partagé : tables chargées une fois, cache des textes déjà traduits.
-// Journal erreurs : aucun (un texte inconnu reste tel quel et entre dans arabicMissing).
-// Tests : tools/test-lot-ae.mjs.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (arabic_table_failed : une table n'a pas pu être chargée). Un texte inconnu reste tel quel.
+// Tests : tools/test-lot-ae.mjs, tools/test-lot-ag-francais.mjs, tools/test-lot-al-a19.mjs.
 // Règle d'Aziz (21 déc. 2026) : en darija, jamais de français mélangé. Le mot darija s'il est sûr
 // (lexique, choix d'Aziz), sinon l'arabe classique. Ce fichier ne fait que chercher, il n'invente rien.
-import { darijaOf } from './word-lang.js';
+import { darijaOf, LETTRES_LATINES } from './word-lang.js';
 import { DARIJA, cleDarija } from './phrases-darija.js';
+import { nomsDuProfil } from './morceaux-darija.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const PARTS = 11;
-const LATIN = /[A-Za-z\u00C0-\u024F]/;
-const FRENCH_WORD = /[A-Za-z\u00C0-\u024F]{2,}/;
+const L = LETTRES_LATINES;
+const LATIN = new RegExp(`[${L}]`);
+const LATINES = new RegExp(`[${L}]`, 'g');
+const FRENCH_WORD = new RegExp(`[${L}]{2,}`);
+const MORCEAU_LATIN = new RegExp(`[${L}][${L}'’ -]*[${L}]`, 'g');
 const ARABIC = /[\u0600-\u06FF]/;
 const exact = new Map();
 const loose = new Map();
 let patterns = [];
 let ready = null;
+let essais = 0;
 let loaded = false;
 // Sur un écran arabe, util.js retourne les flèches avant la traduction : « ← Autres thèmes » arrive ici en « → Autres thèmes ».
 const FLIP = { '←': '→', '→': '←', '⬅': '➡', '➡': '⬅' };
 const flip = (text) => text.replace(/[←→⬅➡]/g, (c) => FLIP[c]);
 const cache = new Map();
-const missing = new Set();
 
 const darija = new Map(DARIJA.map(([fr, ar]) => [cleDarija(fr), ar]));
 const clean = (text) => String(text).replace(/[’‘]/g, "'").replace(/[\u00a0\u202f\s]+/g, ' ').trim();
@@ -33,15 +38,34 @@ const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const PROPER = /\b(?:ARASAAC|PECS|ABA|ABC|ABLLS-R|ATEC|PEI|QR|PDF|CSV|Wi-?Fi|iPhone|iPad|iOS|Android|Safari|Chrome|Google|WhatsApp|Supabase|OpenAI|Shimmer|KALI-[\w…-]*|CC BY[A-Z0-9 .-]*|PMID|DOI)(?![\w])|\.(?:obf|obz|json|csv)\b/g;
 export const hasFrench = (text) => FRENCH_WORD.test(String(text || '').replace(PROPER, ' '));
 export const arabicTextsReady = () => loaded;
-export const arabicMissing = () => [...missing];
+// Une table n'est pas arrivée : à redemander (5 essais au plus, pour ne pas insister hors ligne).
+export const arabicTextsIncomplete = () => loaded && !ready && essais < 5;
+
+// Lot AL (A19-04) : un prénom de la famille n'est pas un mot. « Les jeux pour Pierre » devenait « ألعاب حجر » (un caillou),
+// « Bonjour Rose » « وردي ». Papa, Maman, Orthophoniste… restent traduits, même écrits dans le profil.
+const PAS_UN_PRENOM = new Set('papa maman mama mamie mamy papi papy mère père tata tonton mon ma mes le la les l de du et ou enfant fille garçon sœur soeur frère bébé psy psychologue thérapeute orthophoniste éducatrice éducateur docteur dr mme madame monsieur maîtresse'.split(' '));
+let prenoms = new Set();
+let signature = '';
+function relirePrenoms() {
+  const liste = nomsDuProfil().map((nom) => String(nom)).filter((nom) => !PAS_UN_PRENOM.has(nom.toLowerCase()));
+  if (liste.join('|') === signature) return;
+  signature = liste.join('|');
+  prenoms = new Set(liste);
+  cache.clear(); // un prénom changé dans le profil vaut tout de suite
+}
+const estPrenom = (text) => prenoms.size > 0 && text.split(' ').every((mot) => prenoms.has(mot));
+// Code d'un salon, d'un appareil : des chiffres et des lettres de a à f, jamais une phrase.
+const CODE = /^#?(?=[0-9a-f]*\d)[0-9a-f]{5,64}…?$/i;
 
 function addPattern(fr, ar, dr = ar) {
   const literal = fr.replace(/\{\d\}/g, '');
-  const weight = (literal.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
+  const weight = (literal.match(LATINES) || []).length;
   if (weight < 3) return;
   const order = [...fr.matchAll(/\{(\d)\}/g)].map((m) => Number(m[1]));
   const source = fr.split(/\{\d\}/).map((bit) => escapeRe(bit).replace(/ ([!?:;»])/g, ' ?$1').replace(/« /g, '« ?')).join('(.*?)');
-  patterns.push({ re: new RegExp(`^${source}$`, 'i'), order, ar, dr, weight });
+  // « {0} enfants » compte : sans nombre, « Mon enfant » devenait « عدد الأطفال » (A14-75).
+  const compte = /^\{0\} /.test(fr) && /عدد/.test(ar);
+  patterns.push({ re: new RegExp(`^${source}$`, 'i'), order, ar, dr, weight, compte });
 }
 
 export function addArabicTexts(pairs) {
@@ -61,6 +85,7 @@ export function addArabicTexts(pairs) {
 function addFilet(triples) {
   const numbered = (text) => { const names = []; return [text.replace(/\{(\w+)\}/g, (_, name) => `{${names.push(name) - 1}}`), names]; };
   const pairs = [];
+  memoire = new Map();
   for (const [raw, dr, ar] of triples) {
     const fr = clean(raw);
     const [source, names] = numbered(fr);
@@ -69,19 +94,33 @@ function addFilet(triples) {
     if (!hasFrench(localize(fr, 'dr'))) continue; // déjà traduite : la première traduction reste
     pairs.push([fr, ar, dr]);
   }
+  memoire = null;
   addArabicTexts(pairs);
 }
 
 // Charge les tables une seule fois. Une partie absente (hors ligne, vieux cache) n'empêche pas les autres.
+// Lot AL (A19-34) : elle est notée au journal et redemandée au prochain changement de langue ou d'écran.
+const tables = new Map(); // celles qui sont arrivées
 export function loadArabicTexts() {
   if (!ready) {
-    ready = Promise.all(Array.from({ length: PARTS }, (_, i) => import(`./textes-ar-${i + 1}.js`)
-      .then((m) => m.TEXTES).catch(() => [])))
-      .then((parts) => {
-        addArabicTexts(parts.flat());
+    let manque = 0;
+    essais += 1;
+    const charger = (nom, lire) => (tables.has(nom) ? Promise.resolve() : lire().then((lu) => { tables.set(nom, lu); }, (error) => {
+      manque += 1;
+      if (essais === 1) logDiagnostic(LOG_TYPES.JS_RUNTIME, `arabic_table_failed:${error?.name || 'error'}`, { module: `modules/${nom}`, sev: 'warn' });
+    }));
+    const textes = Array.from({ length: PARTS }, (_, i) => `textes-ar-${i + 1}.js`);
+    const deja = new Set(tables.keys());
+    ready = Promise.all(textes.map((nom) => charger(nom, () => import(`./${nom}`).then((m) => m.TEXTES))))
+      .then(() => {
+        addArabicTexts(textes.filter((nom) => !deja.has(nom) && tables.has(nom)).flatMap((nom) => tables.get(nom)));
         loaded = exact.size > 0;
-        if (!loaded) { ready = null; return false; }
-        return import('./filet-arabe.js').then((m) => addFilet(m.toutesLesPhrases())).catch(() => {}).then(() => true);
+        return loaded ? charger('filet-arabe.js', () => import('./filet-arabe.js').then((m) => m.toutesLesPhrases())) : null;
+      })
+      .then(() => {
+        if (!deja.has('filet-arabe.js') && tables.has('filet-arabe.js')) addFilet(tables.get('filet-arabe.js'));
+        if (manque) ready = null; // il manque une table : la prochaine demande réessaie, sans relire les autres
+        return loaded;
       });
   }
   return ready;
@@ -89,11 +128,15 @@ export function loadArabicTexts() {
 
 const arabicMarks = (text) => text.replace(/\?/g, '؟').replace(/,/g, '،').replace(/;/g, '؛');
 // Un prénom ou un sigle : reste en lettres latines, ce n'est pas un texte à traduire.
-const isName = (text) => /^(?:[A-Z\u00C0-\u00DE][\w\u00C0-\u024F'-]*)(?: [A-Z\u00C0-\u00DE][\w\u00C0-\u024F'-]*)*$/.test(text);
+const MAJUSCULE = 'A-Z\\u00C0-\\u00D6\\u00D8-\\u00DE';
+const NOM = `[${MAJUSCULE}][\\w${L}'-]*`;
+const UN_NOM = new RegExp(`^${NOM}(?: ${NOM})*$`);
+const isName = (text) => UN_NOM.test(text) || estPrenom(text);
 // « Sami (Lina) », « Sami » ✔ : un prénom, avec ses signes. Un mot connu des tables n’est jamais un prénom.
+const PAS_UN_NOM = new RegExp(`[^${L}' -]+`, 'g');
 const nameLike = (text) => {
-  const words = text.replace(/[^A-Za-z\u00C0-\u024F' -]+/g, ' ').replace(/ +/g, ' ').trim();
-  return isName(words) && !words.split(' ').some((one) => loose.has(lower(one)));
+  const words = text.replace(PAS_UN_NOM, ' ').replace(/ +/g, ' ').trim();
+  return isName(words) && !words.split(' ').some((one) => loose.has(lower(one)) && !estPrenom(one));
 };
 const allCaps = (text) => /^[^a-z\u00DF-\u00FF]+$/.test(text);
 
@@ -110,6 +153,7 @@ const SHORT = /^[\p{L}'-]+(?: [\p{L}'-]+){0,3}$/u;
 // Phrase ou mot entier. Un mot seul en darija : le lexique d'abord, puis l'arabe classique.
 function whole(core, lang) {
   if (!core) return null;
+  if (estPrenom(core)) return core;
   const said = lang === 'dr' && darija.get(cleDarija(core)); // Lot AK : darija d'abord, même au milieu d'une consigne
   if (said) return said;
   if (SHORT.test(core) && !allCaps(core)) {
@@ -123,20 +167,23 @@ function whole(core, lang) {
   return word(core, lang);
 }
 
+// « Équilibre sur un pied 3 » → « Équilibre من رجل 3 » : le mot resté en français n'est pas un prénom, c'est le début d'une phrase (A16-50).
+const resteEntier = (avant, apres) => { const runs = avant.match(MORCEAU_LATIN) || []; return (apres.match(MORCEAU_LATIN) || []).every((run) => runs.includes(run)); };
+
 function withPattern(core, lang, depth, strict) {
-  for (const { re, order, ar, dr, weight } of patterns) {
+  for (const { re, order, ar, dr, weight, compte } of patterns) {
     if (!strict && weight < 8) return null;
     const m = re.exec(core);
-    if (!m) continue;
+    if (!m || (compte && !/^[^\p{L}]*\p{N}[^\p{L}]*$/u.test(m[1]))) continue;
     const values = [];
     let good = true;
     order.forEach((slot, i) => {
       const raw = (m[i + 1] || '').trim().replace(/^(?:s|es|x)(?=[ ·,(])/, ''); // « images trouvées · … » : le pluriel n'est pas un texte
       let value = raw;
       if (/^(?:s|x|es|e|nt|aux|ées?|és?)$/.test(raw)) value = '';
-      else if (hasFrench(raw)) {
+      else if (hasFrench(raw) && !CODE.test(raw)) {
         value = (/^\s/.test(raw) || /^\s/.test(m[i + 1]) ? ' ' : '') + localize(raw, lang, depth + 1);
-        if (hasFrench(value) && !nameLike(value)) good = false;
+        if (hasFrench(value) && !(nameLike(value) && resteEntier(raw, value))) good = false;
       }
       values[slot] = value;
     });
@@ -170,7 +217,7 @@ function bySplit(core, lang, depth) {
 // Texte déjà en partie arabe : chaque morceau en lettres latines est cherché à part.
 function mixed(text, lang) {
   // « كيضرني au ركبة » : la petite liaison française disparaît entre deux morceaux arabes.
-  return text.replace(/([\u0600-\u06FF]) (?:au|aux|à la|à l'|aller aux|aller) (?=[\u0600-\u06FF])/g, '$1 ').replace(/[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'’ -]*[A-Za-z\u00C0-\u024F]/g, (run) => {
+  return text.replace(/([\u0600-\u06FF]) (?:au|aux|à la|à l'|aller aux|aller) (?=[\u0600-\u06FF])/g, '$1 ').replace(MORCEAU_LATIN, (run) => {
     const hit = whole(clean(run), lang) || article(clean(run), lang);
     return hit || run;
   });
@@ -181,13 +228,26 @@ function article(core, lang) {
   return m ? whole(m[1], lang) : null;
 }
 
+// Lot AL (A19-05) : chaque morceau n'est cherché qu'une fois par texte. Avant, une note de 200 lettres essayait des milliers
+// de découpages et figeait le téléphone. Même résultat, 30 à 60 fois plus vite sur une longue note.
+let memoire = null;
 function localize(text, lang, depth = 0) {
+  if (!memoire) return traduire(text, lang, depth);
+  const cle = `${lang}|${depth}|${text}`;
+  if (!memoire.has(cle)) memoire.set(cle, traduire(text, lang, depth));
+  return memoire.get(cle);
+}
+
+function traduire(text, lang, depth) {
   const source = clean(text);
-  if (!source || !hasFrench(source) || depth > 5) return source;
+  if (!source || !hasFrench(source) || depth > 5 || estPrenom(source)) return source;
   const size = /^(~?[\d.,\s]+) ?(Mo|Ko|Go)$/.exec(source);
   if (size) return `${size[1].trim()} ${{ Mo: 'ميغا', Ko: 'كيلو', Go: 'جيغا' }[size[2]]}`;
   const show = /^Montre ?: (.+)$/.exec(source);
   if (show) return `${lang === 'dr' ? 'وري' : 'أرني'}: ${localize(show[1], lang, depth + 1)}`;
+  // « Y.3 — Équilibre sur un pied 3 secondes » : le numéro de l'objectif, puis son titre (A16-50).
+  const objectif = /^([A-Z]\.\d{1,2} ?(?:—|–|·|:|-) ?)(.+)$/.exec(source);
+  if (objectif) { const titre = localize(objectif[2], lang, depth + 1); if (!hasFrench(titre)) return objectif[1] + titre; }
   // « Pain (carte masquée) » : le morceau entre parenthèses arrive avec sa parenthèse fermante.
   if (/^[^(]+\)$/.test(source)) { const inside = localize(source.slice(0, -1), lang, depth + 1); if (!hasFrench(inside)) return `${inside})`; }
   // « d'Amina », « de Sami » : la phrase arabe porte déjà la liaison, il ne reste que le prénom.
@@ -235,6 +295,11 @@ function localize(text, lang, depth = 0) {
     const inner = withPattern(core, lang, depth, true);
     if (inner !== null) return dress(inner);
   }
+  // « ⚠️ Lien refusé (code 400). » : sans son dessin, mais avec ses signes de fin (A05-49, A04-46).
+  if (lead && tail.trim()) {
+    const fini = withPattern(core + tail, lang, depth, true);
+    if (fini !== null) return lead + fini;
+  }
   const plain = article(core, lang);
   if (plain) return dress(plain);
   if (ARABIC.test(source)) {
@@ -256,14 +321,16 @@ function localize(text, lang, depth = 0) {
 export function toArabic(text, lang = 'dr') {
   const source = text === undefined || text === null ? '' : String(text);
   if (!loaded || !LATIN.test(source) || !hasFrench(source)) return source;
+  relirePrenoms();
   const key = `${lang}|${source}`;
   if (cache.has(key)) return cache.get(key);
   const lead = /^\s*/.exec(source)[0];
   const tail = /\s*$/.exec(source)[0];
+  memoire = new Map();
   let said = localize(source, lang);
   if (hasFrench(said) && flip(source) !== source) { const turned = localize(flip(source), lang); if (!hasFrench(turned)) said = flip(turned); }
+  memoire = null;
   const result = lead + said + tail;
-  if (hasFrench(result) && !nameLike(result)) missing.add(result.trim());
   if (cache.size > 6000) cache.clear();
   cache.set(key, result);
   return result;

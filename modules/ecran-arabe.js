@@ -3,19 +3,21 @@
 // API exportée : wantsArabic, syncArabicScreen, arabicScreenReady, arabicText, sansHomonymes.
 // État partagé : un seul observateur de la page ; le texte d'origine de chaque morceau est gardé pour revenir en arrière.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-ae.mjs (moteur), e2e « pas de français en darija ».
+// Tests : tools/test-lot-ae.mjs (moteur), tools/test-lot-al-a19.mjs, e2e « pas de français en darija ».
 // Un élément marqué translate="no" est laissé tel quel : lettres et syllabes qui SONT l'exercice, texte tapé par le parent.
-import { loadArabicTexts, toArabic, arabicTextsReady, hasFrench } from './texte-arabe.js';
+import { loadArabicTexts, toArabic, arabicTextsIncomplete, arabicTextsReady, hasFrench } from './texte-arabe.js';
 import { brancherTableArabe } from './locales.js';
 import { getDarijaScript } from './languages.js';
-import { darijaOf } from './word-lang.js';
+import { darijaOf, LETTRES_LATINES } from './word-lang.js';
 
+const MOT_LATIN = new RegExp(`[${LETTRES_LATINES}]{2}`);
 const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
 const SKIP = 'script,style,textarea,[contenteditable="true"],[translate="no"]';
 let current = 'fr';
 let observer = null;
-const texts = new WeakMap(); // nœud → { from, to }
-const attrs = new WeakMap(); // élément → { nom: { from, to } }
+let veilleur = null; // après un retour au français : ne fait que remettre les textes d'origine
+const texts = new WeakMap(); // nœud → { from, to, lang }
+const attrs = new WeakMap(); // élément → { nom: { from, to, lang } }
 
 // Darija en lettres arabes et arabe : tout passe en arabe. Darija en lettres latines : rien ne change.
 export const wantsArabic = (lang) => lang === 'ar' || (lang === 'dr' && getDarijaScript() !== 'latin');
@@ -40,30 +42,33 @@ export function sansHomonymes(list, lang = current) {
 const skipped = (el) => !el || Boolean(el.closest && el.closest(SKIP));
 
 function paintText(node) {
-  const value = node.nodeValue;
-  if (!value || !/[A-Za-z\u00C0-\u024F]{2}/.test(value)) return;
   const known = texts.get(node);
-  if (known && known.to === value) return;
+  const deja = known && known.to === node.nodeValue;
+  if (deja && known.lang === current) return;
+  // Lot AL (A19-37) : une fenêtre gardée de côté, traduite dans l'autre langue, repart de son texte d'origine.
+  const value = deja ? known.from : node.nodeValue;
+  if (!value || !MOT_LATIN.test(value)) return;
   const parent = node.parentElement;
   if (skipped(parent)) return;
   const to = toArabic(value, current);
-  if (to === value) return;
+  if (to === value) { if (deja) { node.nodeValue = value; texts.delete(node); } return; }
   // Une option sans « value » vaut son texte : on garde la valeur d'origine pour le code qui la relit.
   if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', parent.text);
-  texts.set(node, { from: value, to });
+  texts.set(node, { from: value, to, lang: current });
   node.nodeValue = to;
 }
 
 function paintAttrs(el) {
   for (const name of ATTRS) {
-    const value = el.getAttribute(name);
-    if (!value) continue;
     const kept = attrs.get(el) || {};
-    if (kept[name] && kept[name].to === value) continue;
+    const ecrit = el.getAttribute(name);
+    const deja = kept[name] && kept[name].to === ecrit;
+    if (!ecrit || (deja && kept[name].lang === current)) continue;
+    const value = deja ? kept[name].from : ecrit;
     if (el.closest('[translate="no"]')) continue;
     const to = toArabic(value, current);
-    if (to === value) continue;
-    kept[name] = { from: value, to };
+    if (to === ecrit) continue;
+    kept[name] = { from: value, to, lang: current };
     attrs.set(el, kept);
     el.setAttribute(name, to);
   }
@@ -87,28 +92,30 @@ function onMutations(records) {
   }
 }
 
-function restore() {
-  walk(document.body, (node) => {
-    const known = texts.get(node);
-    if (known && known.to === node.nodeValue) node.nodeValue = known.from;
-    texts.delete(node);
-  }, (el) => {
-    const kept = attrs.get(el);
-    if (!kept) return;
-    for (const [name, { from, to }] of Object.entries(kept)) if (el.getAttribute(name) === to) el.setAttribute(name, from);
-    attrs.delete(el);
-  });
-}
+const restore = (root) => walk(root, (node) => {
+  const known = texts.get(node);
+  if (known && known.to === node.nodeValue) node.nodeValue = known.from;
+  texts.delete(node);
+}, (el) => {
+  const kept = attrs.get(el);
+  if (!kept) return;
+  for (const [name, { from, to }] of Object.entries(kept)) if (el.getAttribute(name) === to) el.setAttribute(name, from);
+  attrs.delete(el);
+});
 
 function stop() {
-  if (!observer) return;
+  if (!observer || observer === veilleur) return;
   observer.disconnect();
-  observer = null;
-  restore();
+  restore(document.body);
+  // Lot AL (A19-37) : une fenêtre gardée hors de la page pendant le retour au français reprend son texte quand elle revient.
+  veilleur = new MutationObserver((records) => { for (const record of records) record.addedNodes.forEach((node) => { if (node.isConnected) restore(node); }); });
+  observer = veilleur;
+  observer.observe(document.body, { childList: true, subtree: true });
 }
 
 function start(lang) {
   stop();
+  observer?.disconnect();
   current = lang;
   walk(document.body, paintText, paintAttrs);
   observer = new MutationObserver(onMutations);
@@ -121,7 +128,12 @@ export function syncArabicScreen(lang) {
   wanted = lang || 'fr';
   if (typeof document === 'undefined' || !document.body) return Promise.resolve(false);
   if (!wantsArabic(wanted)) { stop(); current = wanted; return Promise.resolve(false); }
-  if (arabicTextsReady()) { if (current !== wanted || !observer) start(wanted); return Promise.resolve(true); }
+  if (arabicTextsReady()) {
+    if (current !== wanted || !observer || observer === veilleur) start(wanted);
+    // Lot AL (A19-34) : une table qui manquait est redemandée ; si elle arrive, l'écran est relu avec elle.
+    if (arabicTextsIncomplete()) void loadArabicTexts().then(() => { if (!arabicTextsIncomplete() && wantsArabic(wanted)) start(wanted); });
+    return Promise.resolve(true);
+  }
   current = wanted;
   return loadArabicTexts().then((ok) => {
     if (!ok || !wantsArabic(wanted)) return false;

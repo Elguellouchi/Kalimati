@@ -525,7 +525,7 @@
       "label": "Therapeutin",
       "whenFr": "Thérapeute",
       "grammar": "personne",
-      "disambiguation": "La personne qui soigne (orthophoniste, psychologue). Si le parent a écrit un prénom, le prénom reste."
+      "disambiguation": "La personne qui accompagne l’enfant (orthophoniste, psychologue). Si le parent a écrit un prénom, le prénom reste."
     }
   }
 }

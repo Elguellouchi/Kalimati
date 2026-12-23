@@ -3,6 +3,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CATEGORIES, defaultCards } from '../data.js';
 import { importLexique, parseCsv, renderLexiqueBundle } from '../modules/lexique-import.js';
+import { lanceDirectement } from './lance-directement.mjs';
+import { VOICE_LANGS } from '../modules/lexique-voices.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const defaults = {
@@ -79,7 +81,7 @@ function forbiddenNames(text) {
 
 async function listVoiceFiles(voiceIndex) {
   const files = new Set();
-  for (const language of Object.keys(voiceIndex)) {
+  for (const language of VOICE_LANGS.filter((code) => voiceIndex[code])) {
     let entries;
     try {
       entries = await readdir(resolve(root, 'voix', language), { withFileTypes: true });
@@ -119,7 +121,15 @@ export async function runImport(args) {
     return 1;
   }
   const names = forbiddenNames(syntheticText);
-  if (options.forbidden) names.push(...forbiddenNames(await readUtf8(options.forbidden, 'lecture_liste_interdite_impossible')));
+  if (options.forbidden) {
+    // Lot AL (A23-14) : une liste vide (ou seulement des commentaires) ne vérifie rien. Avant, elle était acceptée sans un mot.
+    const given = forbiddenNames(await readUtf8(options.forbidden, 'lecture_liste_interdite_impossible'));
+    if (!given.length) {
+      console.error('liste_interdite_vide : aucun prénom vérifié');
+      return 1;
+    }
+    names.push(...given);
+  }
   let voiceIndex;
   try {
     voiceIndex = JSON.parse(voiceText);
@@ -171,7 +181,7 @@ export async function runImport(args) {
   return 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (lanceDirectement(import.meta.url)) {
   runImport(process.argv.slice(2)).then((code) => { process.exitCode = code; }).catch((error) => {
     console.error(error?.message || 'import_impossible');
     process.exitCode = 1;

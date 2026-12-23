@@ -1,13 +1,13 @@
 // session-plan.js — Séance courte et prévisible (Lot R, L R-21, R-22).
 // 12 essais par défaut, 8 en mode court, 20 en mode long, ou sans limite (0).
 // Annonce de fin 2 essais avant, bouton « Fini » toujours accessible en fin de séance, « Encore » pour continuer.
-// Dépendances : util.js (h, btn), error-log.js.
-// API exportée : SESSION_LENGTHS, sessionLength, sessionInfo, sessionEndCard.
+// Dépendances : util.js (h, btn), section-i18n.js, choice-trial.js, error-log.js.
+// API exportée : SESSION_LENGTHS, sessionLength, sessionInfo, sessionEndCard, remainingText, maybeSessionUI.
 // État partagé : aucun (la longueur est lue dans le profil passé en paramètre).
 // Lot AL (A18-17) : sauf closDuJour, les jeux où « Fini » a été touché aujourd'hui (en mémoire). Le retour à la liste est dans spaces.js.
 // Tests : tools/test-lot-al-a18.mjs, tools/e2e/lot-r-essais-etudes.spec.mjs, tools/e2e/lot-s-essais-branches.spec.mjs.
 import { h, btn, dayKey } from './util.js';
-import { tx } from './section-i18n.js';
+import { tx, langueEcran } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { currentSessionCount, sessionLengthFor, restartSession, getTrialState } from './choice-trial.js';
 
@@ -50,6 +50,11 @@ export function sessionEndCard({ length = 12, onEncore, onFini, lang = 'fr' } = 
 // Lot AL (A18-17) : jeu → jour où « Fini » a été touché. La carte ne revient plus après chaque réponse ce jour-là ; une séance relancée
 // (« Encore ») ou rallongée par l'adulte rouvre la règle.
 const closDuJour = new Map();
+// Lot AL (A19-43, A18-34) : « Encore un essai », jamais « Encore 1 essais » ; l'arabe a aussi un mot pour deux.
+export function remainingText(n, lang = 'fr') {
+  const cle = n === 1 ? 'sessionRemainingOne' : (n === 2 && langueEcran(lang) === 'ar' ? 'sessionRemainingTwo' : 'sessionRemaining');
+  return tx(cle, lang, { n });
+}
 
 // Vérifie la séance après un essai : annonce discrète 2 essais avant la fin, carte de fin avec Encore / Fini.
 export function maybeSessionUI(goalId, lang = 'fr') {
@@ -68,7 +73,7 @@ export function maybeSessionUI(goalId, lang = 'fr') {
       t.className = 'session-announce';
       t.setAttribute('role', 'status');
       t.setAttribute('aria-live', 'polite');
-      t.textContent = tx('sessionRemaining', lang, { n: info.remaining });
+      t.textContent = remainingText(info.remaining, lang);
       document.body.append(t);
       setTimeout(() => t.remove(), 3500);
     }
