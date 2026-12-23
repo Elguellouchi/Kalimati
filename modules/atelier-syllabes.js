@@ -75,10 +75,11 @@ export function syllablesWorkshop(ctx = {}) {
     });
   };
 
-  // Une seule syllabe acceptée par case, dans l'ordre du mot.
+  const libre = (slotEl) => !slotEl.classList.contains('on');
+  // Une seule syllabe par case : la sienne. 11.07 (réponse 45) : dans l'ordre que l'enfant veut, « lo » peut être posé avant « vé ».
   const place = (slotEl, magnet) => {
     if (done || !slotEl || !magnet || magnet.classList.contains('used')) return false;
-    if (Number(slotEl.dataset.index) !== placed || magnet.dataset.syllable !== word.syllables[placed]) {
+    if (!libre(slotEl) || magnet.dataset.syllable !== word.syllables[Number(slotEl.dataset.index)]) {
       errors += 1;
       softReturn(magnet);
       return false;
@@ -106,10 +107,10 @@ export function syllablesWorkshop(ctx = {}) {
         return place(hitTest(x, y, [...slots.children]), magnet);
       },
     });
-    // Le même geste au doigt, au clavier ou au pointeur : un appui pose la syllabe dans la case suivante.
+    // Le même geste au doigt, au clavier ou au pointeur : un appui pose la syllabe dans la première case vide.
     magnet.onclick = () => {
       if (Date.now() - lastDropAt < 400) return;
-      place(slots.children[placed], magnet);
+      place([...slots.children].find(libre), magnet);
     };
     return magnet;
   };
