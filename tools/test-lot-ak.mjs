@@ -86,7 +86,8 @@ const clinique = read('modules/clinique.js');
 assert.match(clinique, /ctx\.lang === 'dr' && GAME_WORDS_DR\[normWord\(fr\)\]/);
 const urgence = [...clinique.match(/const URGENT_CARDS = \[([\s\S]*?)\n\];/)[1].matchAll(/\['[^']*', '([^']*)', '[^']*', '([^']*)'\]/g)].map(([, fr, ar]) => [fr, (GAME_WORDS_DR[normWord(fr)] || [ar])[0]]);
 assert.equal(urgence.length, 24);
-for (const [fr, ar] of urgence) assert.ok(textes.has(ar), `urgence « ${fr} » : ${ar} sans enregistrement`);
+// 11.07 (réponse 12) : « Stop » = « حبس » ; son enregistrement est attendu. Quand il est là, enlever l'exception.
+for (const [fr, ar] of urgence) assert.equal(textes.has(ar), fr !== 'Stop', `urgence « ${fr} » : ${ar} ${fr === 'Stop' ? 'a son enregistrement, enlever l’exception' : 'sans enregistrement'}`);
 ok(`L AK-08 — ${urgence.length} cartes d'urgence, toutes avec leur enregistrement`);
 
 // L AK-09 : à tous les niveaux, une consigne ou un bravo dit à voix haute a son enregistrement (les formulations longues n'arrivent qu'à partir du niveau 501).

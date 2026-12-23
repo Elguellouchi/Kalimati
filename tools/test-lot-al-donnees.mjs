@@ -255,7 +255,8 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا', ...TEXTES_AT
   const { CATALOG } = await importer('modules/catalog.js');
   const attendu = buildMap(LEXIQUE.words, loadCorrections()); const fautes = [];
   // Réponse 8 : « وجه » (visage) attend son son ; attendSonMot (catalog.js) ne le propose dans aucun jeu en darija d'ici là.
-  const muetsJeux = new Exceptions('mots de jeux sans son', ['ختي / خويا', 'وجه', ...TEXTES_ATTENDUS]);
+  // Réponses 11 et 12 : « نفاخة » et « حبس » attendent leur enregistrement. Les enlever d'ici quand leurs sons arrivent.
+  const muetsJeux = new Exceptions('mots de jeux sans son', ['ختي / خويا', 'وجه', 'نفاخة', 'حبس', ...TEXTES_ATTENDUS]);
   // Mots 12 et 13 : le jeu dit maintenant « دجاج » et « ڭرعة » par le son d'une autre carte. Ces deux sons-ci disent encore l'ancien mot, qui sert
   // toujours (« دجاجة » la poule, « قرعة » la bouteille) ; speech.js ne les joue jamais pour le nouveau mot.
   const anciensSons = new Exceptions('sons de jeu d’un ancien mot', ['jeu-courgette', 'jeu-poulet', 'jeu-visage', 'jeu-shampoing', 'jeu-couscous', 'jeu-robinet', 'jeu-cheval']);
