@@ -182,7 +182,7 @@ export const FRIENDS = [
     missionId: 'session',
     missionLabel: '🎮 Jouer (Séance ABA)',
     phrases: [
-      { fr: 'Écoute bien.', dr: 'Sme3 mzyan.', ar: 'سمع مزيان' },
+      { fr: 'Écoute bien.', dr: 'Nsem3ou mzyan.', ar: 'نسمعو مزيان' },
       { fr: 'On joue ensemble ?', dr: 'Yallah nl3bou?', ar: 'يالله نلعبو؟' },
     ],
   },
@@ -204,8 +204,8 @@ export const FRIENDS = [
     missionId: 'emotions',
     missionLabel: '😊 Émotions & famille',
     phrases: [
-      { fr: 'Comment tu te sens ?', dr: 'Kifach kat7ess?', ar: 'كيفاش كتحس؟' },
-      { fr: 'C’est normal d’être triste.', dr: '3adi tkoun hazine.', ar: 'عادي تكون حزين' },
+      { fr: 'Comment tu te sens ?', dr: 'Kifach l2i7sas dyalek?', ar: 'كيفاش الإحساس ديالك؟' },
+      { fr: 'C’est normal d’être triste.', dr: '3adi lwa7ed ykoun hazine.', ar: 'عادي الواحد يكون حزين' },
     ],
   },
   {
@@ -215,7 +215,7 @@ export const FRIENDS = [
     missionId: 'calm',
     missionLabel: '🌙 Coin calme',
     phrases: [
-      { fr: 'Respire avec moi.', dr: 'Tneffes m3aya.', ar: 'تنفس معايا' },
+      { fr: 'Respire avec moi.', dr: 'Ntneffsou bjouj.', ar: 'نتنفسو بجوج' },
       { fr: 'Je suis là, avec toi.', dr: 'Ana hna, m3ak.', ar: 'أنا هنا، معاك' },
     ],
   },

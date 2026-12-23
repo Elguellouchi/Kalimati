@@ -406,8 +406,8 @@ test('Lot S : fin de séance en darija latine et arabe — mêmes 5 textes, Fini
   expect(res.finiEvent).toBe(true);
   // Arabe standard et darija des consignes inchangés d'un test Lot R à l'autre.
   expect(res.ex.arAsk).toBe('نبحث عن نفس الشيء:'); // 11.07 (réponse 28)
-  expect(res.ex.drAskLatin).toBe('L9a li kif kif :');
-  expect(res.ex.drAskArabe).toBe('لقى لي كيف كيف :');
+  expect(res.ex.drAskLatin).toBe('Nel9aw li kif kif :');
+  expect(res.ex.drAskArabe).toBe('نلقاو لي كيف كيف :');
   expect(res.lwldFound).toEqual([]);
 });
 

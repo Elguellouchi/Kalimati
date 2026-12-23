@@ -69,13 +69,13 @@ export const RHYMES_AR = [
 ];
 // Parcours du souffle aux mots (ortho-path.js) : [texte montré, texte dit, image].
 export const PATH_TARGETS_AR = {
-  souffle: [['انفخ!', 'انفخ', '🌬️'], ['شمعة', 'انفخ الشمعة', '🕯️'], ['ريشة', 'انفخ الريشة', '🪶']],
+  souffle: [['ننفخو!', 'ننفخو', '🌬️'], ['شمعة', 'ننفخو على الشمعة', '🕯️'], ['ريشة', 'ننفخو على الريشة', '🪶']], // darija ; arabe : SOUFFLE_AR
   voix: [['آآآآ', SONS_TENUS.ا, '😮'], ['ممممم', SONS_TENUS.م, '😌'], ['ووووو', SONS_TENUS.و, '😯']],
   voyelles: [['آ', 'آ', '😮'], ['إي', 'إي', '😁'], ['أو', 'أو', '😗']],
   syllabes: [['با', 'با', '👄'], ['ما', 'ما', '👄'], ['تا', 'تا', '👅'], ['دا', 'دا', '👅'], ['مو', 'مو', '👄'], ['بي', 'بي', '👄']],
   mots: [['ماما', 'ماما', '👩'], ['بابا', 'بابا', '👨'], ['ماء', 'ماء', '💧'], ['خبز', 'خبز', '🍞'], ['كرة', 'كرة', '⚽'], ['باب', 'باب', '🚪']],
 };
-// 11.07 (réponse 28) : en arabe classique, « nous » pour tous. En darija, les phrases enregistrées ci-dessus restent.
+// 11.07 (réponse 28) : en arabe classique, « nous » pour tous.
 export const SOUFFLE_AR = [['ننفخ!', 'ننفخ', '🌬️'], ['شمعة', 'ننفخ على الشمعة', '🕯️'], ['ريشة', 'ننفخ على الريشة', '🪶']];
 // D.3 : gestes à chanter ensemble.
 export const SONGS_AR = [

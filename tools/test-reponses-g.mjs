@@ -5,6 +5,7 @@
 // Usage : node tools/test-reponses-g.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { EN_ATTENTE, enAttente } from './consignes-en-attente.mjs';
 import { dodo, entendu, garder, lire, ouvrirLApplication } from './page-factice.mjs';
 
 const M = (f) => import(`../modules/${f}.js`);
@@ -76,6 +77,14 @@ await essai(25, 'la phrase du parent et ce qui est rangé dans le téléphone ne
   garder('stories', undefined);
 });
 
+await essai('24 et 28', 'les textes qui attendent leur son : liste fermée, chacun vraiment utilisé, aucun déjà enregistré', () => {
+  const code = ['content', 'contenu-arabe', 'ex-academic', 'ex-hygiene', 'ex-i18n', 'ex-online', 'friends', 'phrases-darija', 'section-i18n', 'section-i18n-dr-ar', ...Array.from({ length: 11 }, (_, i) => `textes-ar-${i + 1}`)]
+    .map((f) => lire(`modules/${f}.js`)).join('\n').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"()]/g, ' ').replace(/\s+/g, ' ');
+  const sons = new Set(Object.values(JSON.parse(lire('voix/index.json')).dr));
+  assert.equal(new Set(EN_ATTENTE).size, EN_ATTENTE.length); assert.deepEqual(EN_ATTENTE.filter((t) => !code.includes(t)), [], 'textes de la liste que l’application ne montre plus');
+  assert.deepEqual(EN_ATTENTE.filter((t) => sons.has(t)), [], 'sons arrivés : retirer la ligne de tools/voix-en-fabrication.json');
+});
+
 // ---------- 24, 26, 28. Tout ce que l'application peut dire ou écrire, par langue ----------
 const source = lire('modules/section-i18n.js'); const bloc = source.slice(source.indexOf('const EX_UI_FR'), source.indexOf('const EX_UI_DR_LATIN'));
 const EX_UI = [...bloc.matchAll(/^\s+(\w+): ['`]/gm)].map((m) => m[1]);
@@ -102,11 +111,9 @@ const GARCON_DR = mot('شوف|دير|حط|سمع|قول|ڭول|عاود|جرب|�
 const PAS_UNE_CONSIGNE = /وضع (?:الوالدين|علامة|الصدى|المائدة)|بحال قلبي|يشبه قلبي|وقلبي|البازل كمل|تعذّر|النجاح|عد من /;
 const parleAUnSeul = (texte, ...regles) => !PAS_UNE_CONSIGNE.test(texte) && regles.some((r) => r.test(texte));
 
-await essai('24 et 26', 'darija : « nous » pour tous ; une phrase d’avant ne reste que si elle a son enregistrement', () => {
+await essai('24 et 26', 'darija : « nous » pour tous ; une phrase d’avant ne reste que si Aziz a accepté son son', () => {
   langue('dr'); const restes = new Set(toutDit('dr').filter((t) => parleAUnSeul(t, FILLE, GARCON_DR)));
-  // « دير كيف كيف بالكوبات… » : le jeu en dit le début, qui est enregistré (consigne-dite.js, « debut »).
-  const dite = (t) => aSaVoix(t) || (t.startsWith('دير كيف كيف بالكوبات') && aSaVoix('دير كيف كيف'));
-  for (const t of restes) assert.ok(dite(t), `« ${t} » parle à un seul genre et n’a pas de son`);
+  for (const t of restes) assert.ok(accepte(t), `« ${t} » parle à un seul genre, et Aziz n’a pas accepté ce son`);
   const { ui, atelier } = { ui: (k) => S.tx(k, 'dr'), atelier: (k) => C.clinicT(k, 'dr') };
   assert.equal(ui('exSortBoxes'), 'نحطو كل تصويرة ف الصندوق المقاد.', 'B.5 et B.6'); assert.match(atelier('stop'), /نحبسو/); assert.match(atelier('cardsHint'), /^نلمسو/); assert.match(ui('countHint'), /^نلمسو/);
   assert.match(CONSIGNES.miroir.dr, /^نختارو/); assert.equal(X.exTx('Compte les pommes', 'dr').split(' ')[0], 'نعدو');
@@ -116,7 +123,8 @@ await essai('24 et 26', 'darija : « nous » pour tous ; une phrase d’avant ne
 await essai('24', 'les gestes de l’enfant disent « je » dès que le son existe', () => {
   const pas = Object.fromEntries(content.TOILET_STEPS.map((s) => [s.id, s.ar]));
   assert.equal(pas.savon, 'ندير الصابون فيدي'); assert.equal(pas.frotter, 'نحك يدي مع يدي'); assert.equal(pas.mouiller, 'نحل الروبيني ونفزك يديا'); assert.equal(pas.asseoir, 'جلس فالطواليط', 'son accepté par Aziz : le texte reste');
-  langue('dr'); for (const t of Object.values(pas)) assert.ok(aSaVoix(t), `${t} : garde un son enregistré`);
+  assert.equal(pas.baisser, 'نهبط السروال'); assert.equal(pas.rincer, 'نشلل وننشف يديا');
+  langue('dr'); for (const t of Object.values(pas)) assert.ok(aSaVoix(t) || enAttente(t), `${t} : ni son enregistré, ni ligne dans la liste des sons à faire`);
 });
 await essai('24', 'les textes dont Aziz a accepté le son n’ont pas bougé', () => {
   langue('dr'); assert.equal(X.EX_TABLES.INSTRUCTION_VARIANTS['Regarde bien…'].short.dra, 'شوف'); assert.equal(C.clinicT('quickHelp', 'dr'), 'عاوني');

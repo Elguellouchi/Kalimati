@@ -107,7 +107,7 @@ export const HYGIENE_ROUTINES = [
     steps: [
       ['apres_bain', '🛁', 'Choisir un moment calme (après la douche ou le bain)', 'Ngles b chwiya men b3d douch', 'نجلس بشوية من بعد الدوش'],
       ['outil', '✂️', 'Prendre le coupe-ongles (ou la lime douce) et un mouchoir', 'Nwejjed m9ess dfar', 'نوجد مقص الضفار'],
-      ['asseoir', '🪑', 'S’asseoir confortablement et respirer calmement', 'Ngles mrta7a w ntneffes', 'نجلس مرتاحة ونتنفس'],
+      ['asseoir', '🪑', 'S’asseoir confortablement et respirer calmement', 'Ngles b ra7a w ntneffes', 'نجلس بالراحة ونتنفس'],
       ['main_gauche', '🖐️', 'Donner la première main et couper les 5 ongles un par un (1 à 5)', 'N9ette3 khamsa d sbe3 d lyedd lowla', 'نقطع خمسة د الصباع د اليد اللولة'],
       ['main_droite', '✋', 'Donner l’autre main et couper les 5 ongles un par un (6 à 10)', 'N9ette3 khamsa d sbe3 d lyedd tanya', 'نقطع خمسة د الصباع د اليد التانية'],
       ['pieds', '🦶', 'Couper les ongles des pieds si besoin', 'N9ette3 dfar rejliya', 'نقطع ضفار رجليا'],
@@ -352,11 +352,11 @@ function hygienePuzzle(routine, ctx) {
     }));
     root.replaceChildren(
       // Lot AD : en darija (lettres arabes) ou en arabe, consigne en arabe classique, jamais en français.
-      // 11.07 (réponse 28) : « nous » pour tous en arabe ; en darija, la phrase enregistrée reste jusqu'au nouveau son.
-      h('p', { class: 'ask' }, arabicAsk(ctx.lang) ? `${ctx.lang === 'dr' ? 'رتّب' : 'نرتب'} خطوات « ${routineTitle(routine, ctx.lang)} »`
-        : ctx.lang === 'dr' ? `Retteb l khotwat d « ${routine.drTitle} »`
+      // 11.07 (réponses 24 et 28) : « nous » pour tous, en darija et en arabe.
+      h('p', { class: 'ask' }, arabicAsk(ctx.lang) ? `${ctx.lang === 'dr' ? 'نرتبو' : 'نرتب'} خطوات « ${routineTitle(routine, ctx.lang)} »`
+        : ctx.lang === 'dr' ? `Nrettbou l khotwat d « ${routine.drTitle} »`
           : phraseSoin('ordreDe', ctx.lang, routineTitle(routine, ctx.lang)) || `Remets les étapes de « ${routine.title} » dans l’ordre`,
-        btn('🔊', () => (arabicVoice(ctx.lang) ? speak(ctx.lang === 'dr' ? 'رتّب الخطوات بالترتيب' : 'نرتب الخطوات بالترتيب', { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
+        btn('🔊', () => (arabicVoice(ctx.lang) ? speak(ctx.lang === 'dr' ? 'نرتبو الخطوات' : 'نرتب الخطوات بالترتيب', { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
       h('div', { class: 'puzzle-slots', style: { '--cols': Math.min(steps.length, 3) } }, slots),
       tray,
       after);

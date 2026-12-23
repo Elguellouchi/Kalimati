@@ -137,11 +137,11 @@ await check('A17-01 : le journal reçoit la tournure ou un code, jamais la phras
 });
 await check('A15-31 : en lettres latines, un mot qui manque fait passer toute la consigne en lettres arabes', () => {
   enLangue('dr', 'latin');
-  assert.equal(exTx('Touche « chat », puis « pomme »', 'dr'), '9iss « mch », mn ba3d « Teffah »');
+  assert.equal(exTx('Touche « chat », puis « pomme »', 'dr'), 'N9isso « mch », mn ba3d « Teffah »');
   for (const t of ['Montre-moi ce qui sert à couper', 'Montre : le chat sur la boîte', 'Remets les étapes dans l’ordre']) assert.ok(!LATIN.test(exTx(t, 'dr')), `${t} → ${exTx(t, 'dr')}`);
   for (const g of [...GROUPS, ...FUNCTIONS]) { const mot = g.label.toLowerCase(); const dit = exTx(`Montre-moi ${mot}`, 'dr'); assert.ok(!dit.includes(mot) && !(LATIN.test(dit) && /[\u0600-\u06FF]/.test(dit)), dit); }
   assert.equal(langues.getDarijaScript(), 'latin', 'le choix de la famille est remis');
-  assert.match(exTx('Écris le mot : eau', 'dr'), /^Kteb lkelma : eau$/);
+  assert.match(exTx('Écris le mot : eau', 'dr'), /^Nketbou lkelma : eau$/);
   enLangue('fr');
 });
 await check('A12-03 : « sur la boîte » n’est plus « d’une boîte » en arabe', () => {

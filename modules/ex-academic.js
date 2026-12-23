@@ -231,7 +231,7 @@ function r1(ctx) {
     mat.classList.toggle('scattered', stage >= 3);
     // En darija, les phrases d'ex-online.js : leurs morceaux sont enregistrés (avant : la voix du téléphone).
     const pomme = arabicText('pomme');
-    ecrire(stage >= 4 ? enDarija(`عد فقط: ${pomme}`, 'Compte seulement les pommes.')
+    ecrire(stage >= 4 ? enDarija(`نعدو غير ${pomme}`, 'Compte seulement les pommes.')
       : enDarija(`شحال من ${pomme}؟`, inArabic() ? `كم ${pomme} هنا؟` : 'Compte les pommes.'), { ligne: ask });
     after.replaceChildren();
     let counted = 0;

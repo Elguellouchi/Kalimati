@@ -6,7 +6,7 @@
 
 export const TX_DRA = {
   'facesTitle': 'الوجوه',
-  'facesSub': 'شوف و ورّي نفس الوجه',
+  'facesSub': 'نشوفو ونوريو نفس الوجه',
   'showMeShort': 'ورّي',
   'withAdult': 'مع كبير',
   'familyPhotos': 'تصاور العائلة',
