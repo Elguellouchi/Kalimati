@@ -1,0 +1,421 @@
+{
+ "note": "Huitième passage : 14 textes refusés par Aziz et 2 sans aucun essai.",
+ "textes": [
+  {
+   "cle": "B33a",
+   "texte": "الضو",
+   "dire": "الضّو",
+   "guide": "\"a-ddo\", the light: a very short \"a\", then a doubled heavy emphatic D (ض), then a short \"o\". Never \"daw\", never \"al-daw\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-besoins-lumiere"
+   ],
+   "fr": "Lumière",
+   "avant": "ضو",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "B33b",
+   "texte": "الضو",
+   "dire": "الضَّوْ",
+   "guide": "\"a-ddo\", the light: a very short \"a\", then a doubled heavy emphatic D (ض), then a short \"o\". Never \"daw\", never \"al-daw\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-besoins-lumiere"
+   ],
+   "fr": "Lumière",
+   "avant": "ضو",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "C11a",
+   "texte": "الدوا",
+   "dire": "الدّوا",
+   "guide": "\"a-ddwa\", the medicine: a very short \"a\", then a doubled light \"d\" directly followed by \"wa\", no vowel between d and w. Never \"dawaa\", never \"al-dawa\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "c-pack-medicament"
+   ],
+   "fr": "médicament",
+   "avant": "دوا",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "C11b",
+   "texte": "الدوا",
+   "dire": "الدْوا",
+   "guide": "\"a-ddwa\", the medicine: a very short \"a\", then a doubled light \"d\" directly followed by \"wa\", no vowel between d and w. Never \"dawaa\", never \"al-dawa\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "c-pack-medicament"
+   ],
+   "fr": "médicament",
+   "avant": "دوا",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "B34a",
+   "texte": "فخور",
+   "dire": "فَخور",
+   "guide": "\"fa-khour\", proud: a clear short \"a\" after the f, then kh as in Arabic خ, a long \"oo\", ends on r with nothing after it. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "c-emotions-fier"
+   ],
+   "fr": "Fier",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "B34b",
+   "texte": "فخور",
+   "dire": "فخور",
+   "guide": "\"fa-khour\", proud: a clear short \"a\" after the f, then kh as in Arabic خ, a long \"oo\", ends on r with nothing after it. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "c-emotions-fier"
+   ],
+   "fr": "Fier",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "C29a",
+   "texte": "فخورة",
+   "dire": "فَخورة",
+   "guide": "\"fa-khou-ra\", proud (she): a clear short \"a\" after the f, then kh as in Arabic خ, a long \"oo\", ends on a short \"ra\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-f46210d7"
+   ],
+   "fr": "fière",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "C29b",
+   "texte": "فخورة",
+   "dire": "فخورة",
+   "guide": "\"fa-khou-ra\", proud (she): a clear short \"a\" after the f, then kh as in Arabic خ, a long \"oo\", ends on a short \"ra\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-f46210d7"
+   ],
+   "fr": "fière",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "C47a",
+   "texte": "للجردة",
+   "dire": "لجَرْدة",
+   "guide": "\"le-jer-da\", to the park: only ONE single l at the start, short, never doubled, never \"lel\"; j as in the French word \"je\"; ends on a short \"a\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-e9622171"
+   ],
+   "fr": "au parc",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "C47b",
+   "texte": "للجردة",
+   "dire": "للجردة",
+   "guide": "\"le-jer-da\", to the park: only ONE single l at the start, short, never doubled, never \"lel\"; j as in the French word \"je\"; ends on a short \"a\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-e9622171"
+   ],
+   "fr": "au parc",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "D1a",
+   "texte": "كناكل",
+   "dire": "كَنّاكُل",
+   "guide": "\"kan-NAA-kol\", I am eating: the n is doubled and held, the stress is on a long \"naa\", then a short \"kol\" that ends on l. Never \"kanakoul\", never a long \"oo\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-e46064fa"
+   ],
+   "fr": "je mange",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "D1b",
+   "texte": "كناكل",
+   "dire": "كنّاكل",
+   "guide": "\"kan-NAA-kol\", I am eating: the n is doubled and held, the stress is on a long \"naa\", then a short \"kol\" that ends on l. Never \"kanakoul\", never a long \"oo\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-e46064fa"
+   ],
+   "fr": "je mange",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "D20a",
+   "texte": "تعطي",
+   "dire": "تَعْطي",
+   "guide": "\"te3-Ti\", she gives: the first letter is a light t (ت), then a clear ع, then a heavy emphatic T (ط) that sounds clearly different from the first one, ends on \"i\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-fb5ca487"
+   ],
+   "fr": "elle donne",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "D20b",
+   "texte": "تعطي",
+   "dire": "تعطي",
+   "guide": "\"te3-Ti\", she gives: the first letter is a light t (ت), then a clear ع, then a heavy emphatic T (ط) that sounds clearly different from the first one, ends on \"i\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-fb5ca487"
+   ],
+   "fr": "elle donne",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "D46a",
+   "texte": "كيرسم",
+   "dire": "كَيْرْسَم",
+   "guide": "\"kay-rssem\", he is drawing: \"kay\", then a lightly rolled r, then a sharp hissing s as in \"sun\" (never z), a very short \"e\", ends on m with nothing after it. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-8633b441"
+   ],
+   "fr": "il dessine",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "D46b",
+   "texte": "كيرسم",
+   "dire": "كيرسم",
+   "guide": "\"kay-rssem\", he is drawing: \"kay\", then a lightly rolled r, then a sharp hissing s as in \"sun\" (never z), a very short \"e\", ends on m with nothing after it. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-8633b441"
+   ],
+   "fr": "il dessine",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u02a",
+   "texte": "حزينة",
+   "dire": "حْزينة",
+   "guide": "\"hzi-na\", sad (she): a strong breathy ح directly followed by z, a long \"ee\", ends on a short \"na\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-fb38c2c7"
+   ],
+   "fr": "triste",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u02b",
+   "texte": "حزينة",
+   "dire": "حزينة",
+   "guide": "\"hzi-na\", sad (she): a strong breathy ح directly followed by z, a long \"ee\", ends on a short \"na\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-fb38c2c7"
+   ],
+   "fr": "triste",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u22a",
+   "texte": "لدار",
+   "dire": "لدّار",
+   "guide": "\"l-ddar\", to the house: a very short l, then a doubled d, a long \"a\", ends on r. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-2c685ee3"
+   ],
+   "fr": "à la maison",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "u22b",
+   "texte": "لدار",
+   "dire": "للدّار",
+   "guide": "\"l-ddar\", to the house: a very short l, then a doubled d, a long \"a\", ends on r. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-2c685ee3"
+   ],
+   "fr": "à la maison",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "E2",
+   "texte": "وري لي شي خضرة",
+   "dire": "وري لي شي خُضْرة",
+   "guide": "\"werri li chi khodra\", show me a vegetable: the last word is \"khodra\", with a short \"o\" and an emphatic D (ض), never \"khadra\". One calm sentence, no long pause between words",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a8c6b0f2"
+   ],
+   "fr": "un légume",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "E18",
+   "texte": "وري لي شي حاجة ديال الماكلة",
+   "dire": "وري لي شي حاجة ديال الماكلة",
+   "guide": "\"werri li chi haja dyal l-makla\", show me something for eating: strong ح in \"haja\", the last word is \"l-makla\". One calm sentence, no long pause between words",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ea4b6256"
+   ],
+   "fr": "ce qui sert à manger",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "E34",
+   "texte": "وري لي شي حاجة فين كنرتبو",
+   "dire": "وري لي شي حاجة فين كنرتّبو",
+   "guide": "\"werri li chi haja fin kanrettbou\", show me something where we tidy things up: \"fin\" as in English \"feen\", the last word has a doubled t and ends on \"bou\". One calm sentence, no long pause between words",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e355e1fe"
+   ],
+   "fr": "ce qui sert à ranger",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "E43",
+   "texte": "وري لي شي حاجة كنلقاوها فبيت الحمام",
+   "dire": "وري لي شي حاجة كنلقاوها فبيت الحمّام",
+   "guide": "\"werri li chi haja kanlqawha f bit l-hemmam\", show me something we find in the bathroom: deep q in \"kanlqawha\", the last word is \"l-hemmam\" with a strong ح and a doubled m. One calm sentence, no long pause between words",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-03381ddd"
+   ],
+   "fr": "ce qu’on trouve dans la salle de bain",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "E58",
+   "texte": "مور الصندوق",
+   "dire": "مور الصّندوق",
+   "guide": "\"mour s-sendouq\", behind the box: \"mour\" with a long \"oo\", then a doubled heavy s (ص), the last letter is a deep q. One calm sentence, no long pause between words",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2b155c1c"
+   ],
+   "fr": "derrière la boîte",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  },
+  {
+   "cle": "E66",
+   "texte": "باللون الصفر",
+   "dire": "باللّون الصّفر",
+   "guide": "\"b l-loun s-sfer\", in yellow: the last word is the colour yellow, \"s-sfer\", with a doubled heavy s (ص) and a short \"e\" before the r. Never \"sifr\" (zero). One calm sentence, no long pause between words",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f01875c3"
+   ],
+   "fr": "de couleur jaune",
+   "avant": "",
+   "types": [
+    "refaire"
+   ]
+  }
+ ]
+}
