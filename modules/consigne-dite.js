@@ -5,19 +5,15 @@
 //   3) en darija, elle se dit toute seule seulement avec un son enregistré. Sans son, elle reste écrite, et le jour où le son
 //      arrive elle parle sans autre changement.
 // Dépendances : util.js, speech.js, section-i18n.js, texte-dit.js, temps-pause.js.
-// API exportée : avecSon, consigneDuJeu, SANS_VOIX_VOULU.
+// API exportée : avecSon, consigneDuJeu.
 // État partagé : aucun (chaque jeu ouvert garde sa dernière consigne).
 // Journal erreurs : aucun.
-// Tests : tools/test-reponses-j.mjs.
+// Tests : tools/test-reponses-j.mjs (qui porte aussi la liste des jeux « sans voix, voulu »).
 import { h, btn } from './util.js';
 import { speak, aSaVoix, loadDefaultVoices } from '../speech.js';
 import { getActiveLang } from './section-i18n.js';
 import { noteDe } from './texte-dit.js';
 import { minuteurJeu } from './temps-pause.js';
-
-// Jeux où seul l'adulte agit ou note : ils n'ont pas de voix, et c'est voulu (réponse 2 d'Aziz, 23/12/2026).
-// X.4 en fait partie : l'adulte y note ce qu'il a vu aux toilettes ; seule une petite musique suit sa note.
-export const SANS_VOIX_VOULU = ['A.4', 'G.1', 'G.4', 'M.4', 'P.1', 'P.2', 'P.3', 'X.1', 'X.4', 'Z.1', 'Z.2'];
 
 const AVANT_MS = 300; // le temps que l'écran s'affiche, comme les autres jeux
 
