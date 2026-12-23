@@ -1,4 +1,4 @@
-// textes-ar-7.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 7 sur 10).
+// textes-ar-7.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 7 sur 11).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -408,7 +408,7 @@ export const TEXTES = [
   ["Je consens à participer à l'étude clinique Kalimati (facultatif, consentement libre et révocable à tout moment). Envoyé : un numéro tiré au hasard, une tranche d'âge, des scores ATEC/LME et le nombre d'essais. Jamais de prénom, de date de naissance, de photo ni de voix.","أوافق على المشاركة في دراسة كلماتي (اختيارية، بموافقة حرة يمكن التراجع عنها في أي وقت). ما يُرسل: رقم عشوائي، والفئة العمرية، ونتائج أتيك ومتوسط طول الجمل، وعدد المحاولات. لا يُرسل أبدا الاسم ولا تاريخ الميلاد ولا الصور ولا الصوت."],
   ["Ces scores ne contiennent ni prénom ni date de naissance : les données sont pseudonymisées, pas totalement anonymes. Elles restent des données de santé : la loi 09-08 (CNDP) s'applique. Vous pouvez retirer les scores du serveur avec le bouton ci-dessous.","هذه النتائج لا تحتوي على الاسم ولا على تاريخ الميلاد: البيانات تحمل رمزا بدل الاسم، لكنها ليست مجهولة تماما. تبقى بيانات صحية: ينطبق عليها القانون 09-08 (اللجنة الوطنية لمراقبة حماية المعطيات ذات الطابع الشخصي). يمكنكم سحب النتائج من الخادم بالزر الموجود في الأسفل."],
   ["📥 Exporter le rapport clinique pseudonymisé (JSON)","📥 تصدير تقرير المتابعة بدون ذكر الاسم (ملف بيانات)"],
-  ["frère","خويا"],
+  ["frère","أخ","خويا"],
   ["Palier 1 — Premiers besoins (11 mots)","المرحلة 1 — الاحتياجات الأولى (11 كلمة)"],
   ["Idéal pour débuter : Je veux, Oui, Non, Encore, Fini, Aide-moi, J'ai mal, Manger, Boire, Jouer, Donner. Les 10 autres mots du plan sont masqués à leur place.","مناسبة للبداية: أريد، نعم، لا، المزيد، انتهى، ساعدني، يؤلمني، أكل، شرب، لعب، أعطى. الكلمات العشر الأخرى في الخطة مخفية في أماكنها."],
   ["Palier 2 — Échanges et routines (16 mots)","المرحلة 2 — التبادل والأنشطة اليومية (16 كلمة)"],

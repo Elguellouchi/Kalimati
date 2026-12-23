@@ -1,4 +1,4 @@
-// textes-ar-4.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 4 sur 10).
+// textes-ar-4.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 4 sur 11).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -49,14 +49,14 @@ export const TEXTES = [
   ["Moduler sa voix (douce / forte, lente / rapide)","تغيير الصوت (منخفض / مرتفع، بطيء / سريع)"],
   ["Demande complète (« Je veux … s'il te plaît »)","طلب كامل (« أريد … من فضلك »)"],
   ["Demander de l'aide devant un obstacle","طلب المساعدة أمام صعوبة"],
-  ["Refuser poliment ou dire « Attends »","الرفض بلطف أو قول « تسنى »"],
+  ["Refuser poliment ou dire « Attends »","الرفض بلطف أو قول « انتظر »","الرفض بلطف أو قول « تسنى »"],
   ["Poser une question (« C'est quoi ? », « Où est… ? »)","طرح سؤال (« ما هذا؟ »، « أين…؟ »)"],
   ["Dénommer un objet avec sa couleur ou sa taille","تسمية شيء مع لونه أو حجمه"],
   ["Dénommer les parties d'un objet ou d'un animal","تسمية أجزاء شيء أو حيوان"],
   ["Dénommer la catégorie d'un groupe d'images","تسمية الفئة التي تجمع عدة صور"],
   ["Décrire une image d'action (qui + fait + quoi)","وصف صورة فيها فعل (من + يفعل + ماذا)"],
-  ["Répondre à « Où ? » et « Qui ? »","الإجابة عن « فين؟ » و« شكون؟ »"],
-  ["Répondre à « Quand ? » et « Pourquoi ? »","الإجابة عن « فوقاش؟ » و« علاش؟ »"],
+  ["Répondre à « Où ? » et « Qui ? »","الإجابة عن « أين؟ » و« من؟ »","الإجابة عن « فين؟ » و« شكون؟ »"],
+  ["Répondre à « Quand ? » et « Pourquoi ? »","الإجابة عن « متى؟ » و« لماذا؟ »","الإجابة عن « فوقاش؟ » و« علاش؟ »"],
   ["Citer 3 éléments d'une catégorie","ذكر 3 أشياء من نفس الفئة"],
   ["Trouver les contraires (chaud / froid…)","إيجاد الأضداد (ساخن / بارد…)"],
   ["Jeu symbolique à plusieurs étapes","اللعب التخيلي بعدة خطوات"],
