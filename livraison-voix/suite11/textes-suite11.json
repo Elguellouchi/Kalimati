@@ -1,0 +1,720 @@
+{
+ "note": "Onzième passage : les 27 sons refusés par Aziz le 23/12 à 20:51.",
+ "textes": [
+  {
+   "cle": "rb24a",
+   "texte": "نجلسو",
+   "dire": "نْڭَلْسو",
+   "guide": "\"n-gelsou\", we sit down. a hard \"g\" as in \"go\", never \"j\"; first n, then g; the \"ou\" at the end is said. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-8d6668b3"
+   ],
+   "code10": "B24",
+   "fr": "On s’assoit"
+  },
+  {
+   "cle": "rb24b",
+   "texte": "نجلسو",
+   "dire": "نڭلسو",
+   "guide": "\"n-gelsou\", we sit down. a hard \"g\" as in \"go\", never \"j\"; first n, then g; the \"ou\" at the end is said. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-8d6668b3"
+   ],
+   "code10": "B24",
+   "fr": "On s’assoit"
+  },
+  {
+   "cle": "rb24c",
+   "texte": "نجلسو",
+   "dire": "نجلسو",
+   "guide": "\"n-gelsou\", we sit down. a hard \"g\" as in \"go\", never \"j\"; first n, then g; the \"ou\" at the end is said. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-8d6668b3"
+   ],
+   "code10": "B24",
+   "fr": "On s’assoit"
+  },
+  {
+   "cle": "rb26a",
+   "texte": "نعدو",
+   "dire": "نْعَدّو",
+   "guide": "\"n3eddou\", we count (3 = a clear ع). the ع is clearly heard after the n, the d is held, the \"ou\" at the end is said fully. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-9f752d7c"
+   ],
+   "code10": "B26",
+   "fr": "On compte (le mot suit)"
+  },
+  {
+   "cle": "rb26b",
+   "texte": "نعدو",
+   "dire": "نعدّو",
+   "guide": "\"n3eddou\", we count (3 = a clear ع). the ع is clearly heard after the n, the d is held, the \"ou\" at the end is said fully. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-9f752d7c"
+   ],
+   "code10": "B26",
+   "fr": "On compte (le mot suit)"
+  },
+  {
+   "cle": "rb37a",
+   "texte": "پيپي",
+   "dire": "pipi",
+   "guide": "\"pipi\", pee, exactly the French child word \"pipi\". two clear French p sounds, never b; two short syllables. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-besoins-pipi"
+   ],
+   "code10": "B37",
+   "fr": "Pipi"
+  },
+  {
+   "cle": "rb37b",
+   "texte": "پيپي",
+   "dire": "پيپي",
+   "guide": "\"pipi\", pee, exactly the French child word \"pipi\". two clear French p sounds, never b; two short syllables. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-besoins-pipi"
+   ],
+   "code10": "B37",
+   "fr": "Pipi"
+  },
+  {
+   "cle": "rg8a",
+   "texte": "الدار",
+   "dire": "الدّار",
+   "guide": "\"a ddar\", the house. \"a\", then a held d, then \"ar\"; the l is never heard. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-002f4e87"
+   ],
+   "code10": "G8",
+   "fr": "La maison"
+  },
+  {
+   "cle": "rg8b",
+   "texte": "الدار",
+   "dire": "أدّار",
+   "guide": "\"a ddar\", the house. \"a\", then a held d, then \"ar\"; the l is never heard. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-002f4e87"
+   ],
+   "code10": "G8",
+   "fr": "La maison"
+  },
+  {
+   "cle": "rg29a",
+   "texte": "طين",
+   "dire": "طّين",
+   "guide": "\"ttin\", mud. a heavy emphatic T (ط), never a light t; the vowel is a darker \"i\"; it must sound different from تين, figs. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-nature-boue"
+   ],
+   "code10": "G29",
+   "fr": "Boue (à comparer avec A8, figues)"
+  },
+  {
+   "cle": "rg29b",
+   "texte": "طين",
+   "dire": "طين",
+   "guide": "\"ttin\", mud. a heavy emphatic T (ط), never a light t; the vowel is a darker \"i\"; it must sound different from تين, figs. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-nature-boue"
+   ],
+   "code10": "G29",
+   "fr": "Boue (à comparer avec A8, figues)"
+  },
+  {
+   "cle": "rg31a",
+   "texte": "هو",
+   "dire": "هُوَ",
+   "guide": "\"howa\", he, him. two syllables, \"ho\" then \"wa\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-82376ab5"
+   ],
+   "code10": "G31",
+   "fr": "Lui"
+  },
+  {
+   "cle": "rg31b",
+   "texte": "هو",
+   "dire": "هُوّا",
+   "guide": "\"howa\", he, him. two syllables, \"ho\" then \"wa\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "dit-82376ab5"
+   ],
+   "code10": "G31",
+   "fr": "Lui"
+  },
+  {
+   "cle": "rg35a",
+   "texte": "بيت الحمام",
+   "dire": "بيت الحَمّام",
+   "guide": "\"bit l-7emmam\", the bathroom (7 = a strong breathy ح). the two words are linked with no pause between them; the m is held. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-maison-salle-de-bain"
+   ],
+   "code10": "G35",
+   "fr": "Salle de bain"
+  },
+  {
+   "cle": "rg35b",
+   "texte": "بيت الحمام",
+   "dire": "بيت لْحَمّام",
+   "guide": "\"bit l-7emmam\", the bathroom (7 = a strong breathy ح). the two words are linked with no pause between them; the m is held. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-maison-salle-de-bain"
+   ],
+   "code10": "G35",
+   "fr": "Salle de bain"
+  },
+  {
+   "cle": "rg36a",
+   "texte": "المخبزة",
+   "dire": "المَخْبَزة",
+   "guide": "\"l-mekhbaza\", the bakery (kh = خ). ends on a short \"a\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-boulangerie"
+   ],
+   "code10": "G36",
+   "fr": "Boulangerie"
+  },
+  {
+   "cle": "rg36b",
+   "texte": "المخبزة",
+   "dire": "لْمَخْبَزة",
+   "guide": "\"l-mekhbaza\", the bakery (kh = خ). ends on a short \"a\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-boulangerie"
+   ],
+   "code10": "G36",
+   "fr": "Boulangerie"
+  },
+  {
+   "cle": "rg37a",
+   "texte": "قمرون",
+   "dire": "قِمْرون",
+   "guide": "\"9imroun\", a shrimp (9 = a deep q, ق). starts with a deep q. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-manger-crevette"
+   ],
+   "code10": "G37",
+   "fr": "Crevette"
+  },
+  {
+   "cle": "rg37b",
+   "texte": "قمرون",
+   "dire": "قيمرون",
+   "guide": "\"9imroun\", a shrimp (9 = a deep q, ق). starts with a deep q. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-manger-crevette"
+   ],
+   "code10": "G37",
+   "fr": "Crevette"
+  },
+  {
+   "cle": "rg43a",
+   "texte": "المتحف",
+   "dire": "المَتْحَف",
+   "guide": "\"l-met7ef\", the museum (7 = a strong breathy ح). no gap between \"met\" and \"7ef\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-lieux-musee"
+   ],
+   "code10": "G43",
+   "fr": "Musée"
+  },
+  {
+   "cle": "rg43b",
+   "texte": "المتحف",
+   "dire": "لْمَتْحَف",
+   "guide": "\"l-met7ef\", the museum (7 = a strong breathy ح). no gap between \"met\" and \"7ef\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-lieux-musee"
+   ],
+   "code10": "G43",
+   "fr": "Musée"
+  },
+  {
+   "cle": "rg45a",
+   "texte": "المطار",
+   "dire": "المَطار",
+   "guide": "\"l-matar\", the airport. a heavy emphatic T (ط), then a long \"aa\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-lieux-aeroport"
+   ],
+   "code10": "G45",
+   "fr": "Aéroport"
+  },
+  {
+   "cle": "rg45b",
+   "texte": "المطار",
+   "dire": "لْمَطار",
+   "guide": "\"l-matar\", the airport. a heavy emphatic T (ط), then a long \"aa\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-lieux-aeroport"
+   ],
+   "code10": "G45",
+   "fr": "Aéroport"
+  },
+  {
+   "cle": "rg49a",
+   "texte": "مايو",
+   "dire": "مايو",
+   "guide": "\"mayo\", a swimsuit, from the French word \"maillot\". exactly as Moroccans say \"maillot\". One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-vetements-maillot-de-bain"
+   ],
+   "code10": "G49",
+   "fr": "Maillot de bain"
+  },
+  {
+   "cle": "rg49b",
+   "texte": "مايو",
+   "dire": "maillot",
+   "guide": "\"mayo\", a swimsuit, from the French word \"maillot\". exactly as Moroccans say \"maillot\". One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-vetements-maillot-de-bain"
+   ],
+   "code10": "G49",
+   "fr": "Maillot de bain"
+  },
+  {
+   "cle": "rg50a",
+   "texte": "كراج",
+   "dire": "ڭاراج",
+   "guide": "\"garaj\", a garage, from the French word \"garage\". a hard \"g\" at the start, never \"k\"; a soft French \"j\" at the end. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-maison-garage"
+   ],
+   "code10": "G50",
+   "fr": "Garage"
+  },
+  {
+   "cle": "rg50b",
+   "texte": "كراج",
+   "dire": "garage",
+   "guide": "\"garaj\", a garage, from the French word \"garage\". a hard \"g\" at the start, never \"k\"; a soft French \"j\" at the end. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-maison-garage"
+   ],
+   "code10": "G50",
+   "fr": "Garage"
+  },
+  {
+   "cle": "rg51a",
+   "texte": "مقلة",
+   "dire": "مَقْلة",
+   "guide": "\"me9la\", a frying pan (9 = a deep q, ق). the q is deep and stays closed before the l; ends on a short \"a\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-poele"
+   ],
+   "code10": "G51",
+   "fr": "Poêle"
+  },
+  {
+   "cle": "rg51b",
+   "texte": "مقلة",
+   "dire": "مقلا",
+   "guide": "\"me9la\", a frying pan (9 = a deep q, ق). the q is deep and stays closed before the l; ends on a short \"a\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-poele"
+   ],
+   "code10": "G51",
+   "fr": "Poêle"
+  },
+  {
+   "cle": "rg55a",
+   "texte": "بيرسوز",
+   "dire": "پيرسوز",
+   "guide": "\"persouz\", a drill, from the French word \"perceuse\". a French p at the start, never b; ends on a clear z. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-outils-perceuse"
+   ],
+   "code10": "G55",
+   "fr": "Perceuse"
+  },
+  {
+   "cle": "rg55b",
+   "texte": "بيرسوز",
+   "dire": "perceuse",
+   "guide": "\"persouz\", a drill, from the French word \"perceuse\". a French p at the start, never b; ends on a clear z. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-outils-perceuse"
+   ],
+   "code10": "G55",
+   "fr": "Perceuse"
+  },
+  {
+   "cle": "rg61a",
+   "texte": "شوكولا سخون",
+   "dire": "شوكولا سْخون",
+   "guide": "\"chokola skhoun\", hot chocolate (kh = خ). the two words are linked with no pause between them. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-boire-chocolat-chaud"
+   ],
+   "code10": "G61",
+   "fr": "Chocolat chaud"
+  },
+  {
+   "cle": "rg61b",
+   "texte": "شوكولا سخون",
+   "dire": "شُكولا سخون",
+   "guide": "\"chokola skhoun\", hot chocolate (kh = خ). the two words are linked with no pause between them. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-boire-chocolat-chaud"
+   ],
+   "code10": "G61",
+   "fr": "Chocolat chaud"
+  },
+  {
+   "cle": "rg64a",
+   "texte": "بانيوار",
+   "dire": "baignoire",
+   "guide": "\"baignoire\", a bathtub, exactly the French word \"baignoire\". said as in French, with \"gn\" as in \"montagne\" and \"oir\" as \"war\". One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-hygiene-baignoire"
+   ],
+   "code10": "G64",
+   "fr": "Baignoire"
+  },
+  {
+   "cle": "rg64b",
+   "texte": "بانيوار",
+   "dire": "بانيوار",
+   "guide": "\"baignoire\", a bathtub, exactly the French word \"baignoire\". said as in French, with \"gn\" as in \"montagne\" and \"oir\" as \"war\". One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-hygiene-baignoire"
+   ],
+   "code10": "G64",
+   "fr": "Baignoire"
+  },
+  {
+   "cle": "rg65a",
+   "texte": "جيل",
+   "dire": "جيل",
+   "guide": "\"jel\", gel, from the French word \"gel\". a soft French \"j\", then \"el\", as the French word. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-hygiene-gel"
+   ],
+   "code10": "G65",
+   "fr": "Gel"
+  },
+  {
+   "cle": "rg65b",
+   "texte": "جيل",
+   "dire": "gel",
+   "guide": "\"jel\", gel, from the French word \"gel\". a soft French \"j\", then \"el\", as the French word. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-hygiene-gel"
+   ],
+   "code10": "G65",
+   "fr": "Gel"
+  },
+  {
+   "cle": "rg73a",
+   "texte": "بريز",
+   "dire": "پريز",
+   "guide": "\"priz\", a wall socket, from the French word \"prise\". a French p at the start, never b; ends on a clear z. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-maison-prise"
+   ],
+   "code10": "G73",
+   "fr": "Prise"
+  },
+  {
+   "cle": "rg73b",
+   "texte": "بريز",
+   "dire": "prise",
+   "guide": "\"priz\", a wall socket, from the French word \"prise\". a French p at the start, never b; ends on a clear z. One single breath, no gap inside the word",
+   "groupe": "motfr",
+   "son": false,
+   "ids": [
+    "w-maison-prise"
+   ],
+   "code10": "G73",
+   "fr": "Prise"
+  },
+  {
+   "cle": "rg81a",
+   "texte": "فم",
+   "dire": "فُمّ",
+   "guide": "\"fomm\", the mouth. a short \"o\", then the m is held. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-bouche"
+   ],
+   "code10": "G81",
+   "fr": "Bouche"
+  },
+  {
+   "cle": "rg81b",
+   "texte": "فم",
+   "dire": "فمّ",
+   "guide": "\"fomm\", the mouth. a short \"o\", then the m is held. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-bouche"
+   ],
+   "code10": "G81",
+   "fr": "Bouche"
+  },
+  {
+   "cle": "rg82a",
+   "texte": "بيت",
+   "dire": "بيت",
+   "guide": "\"bit\", a room. a long \"i\", ends on a light t; no vowel after it. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-maison-chambre"
+   ],
+   "code10": "G82",
+   "fr": "Chambre"
+  },
+  {
+   "cle": "rg82b",
+   "texte": "بيت",
+   "dire": "بِيت",
+   "guide": "\"bit\", a room. a long \"i\", ends on a light t; no vowel after it. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "w-maison-chambre"
+   ],
+   "code10": "G82",
+   "fr": "Chambre"
+  },
+  {
+   "cle": "rg90a",
+   "texte": "كرسي",
+   "dire": "كُرْسي",
+   "guide": "\"korsi\", a chair. no gap between \"kor\" and \"si\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-chaise"
+   ],
+   "code10": "G90",
+   "fr": "Chaise"
+  },
+  {
+   "cle": "rg90b",
+   "texte": "كرسي",
+   "dire": "كرسي",
+   "guide": "\"korsi\", a chair. no gap between \"kor\" and \"si\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-chaise"
+   ],
+   "code10": "G90",
+   "fr": "Chaise"
+  },
+  {
+   "cle": "rg92a",
+   "texte": "رجل",
+   "dire": "رْجَل",
+   "guide": "\"rjel\", a foot. starts r-j with no vowel between them; never \"rajul\", which means a man. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-pied"
+   ],
+   "code10": "G92",
+   "fr": "Pied"
+  },
+  {
+   "cle": "rg92b",
+   "texte": "رجل",
+   "dire": "رجل",
+   "guide": "\"rjel\", a foot. starts r-j with no vowel between them; never \"rajul\", which means a man. One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-pied"
+   ],
+   "code10": "G92",
+   "fr": "Pied"
+  },
+  {
+   "cle": "rg93a",
+   "texte": "جمل",
+   "dire": "جْمَل",
+   "guide": "\"jmel\", a camel. starts j-m with no vowel between them; never \"jamal\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-chameau"
+   ],
+   "code10": "G93",
+   "fr": "Chameau"
+  },
+  {
+   "cle": "rg93b",
+   "texte": "جمل",
+   "dire": "جمل",
+   "guide": "\"jmel\", a camel. starts j-m with no vowel between them; never \"jamal\". One single breath, no gap inside the word",
+   "groupe": "motw",
+   "son": false,
+   "ids": [
+    "jeu-chameau"
+   ],
+   "code10": "G93",
+   "fr": "Chameau"
+  },
+  {
+   "cle": "rg27a",
+   "texte": "كا",
+   "dire": "كا",
+   "guide": "\"kaa\": k + a long open \"a\". Said in one go, never spelled",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-6cf0ce10"
+   ],
+   "code10": "G27",
+   "fr": "Syllabe"
+  },
+  {
+   "cle": "rg27b",
+   "texte": "كا",
+   "dire": "كَا",
+   "guide": "\"kaa\": k + a long open \"a\". Said in one go, never spelled",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-6cf0ce10"
+   ],
+   "code10": "G27",
+   "fr": "Syllabe"
+  },
+  {
+   "cle": "rg28a",
+   "texte": "ما",
+   "dire": "ما",
+   "guide": "\"maa\": m + a long open \"a\". Said in one go, never spelled",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-8e4f3303"
+   ],
+   "code10": "G28",
+   "fr": "Syllabe"
+  },
+  {
+   "cle": "rg28b",
+   "texte": "ما",
+   "dire": "مَا",
+   "guide": "\"maa\": m + a long open \"a\". Said in one go, never spelled",
+   "groupe": "syllabe",
+   "son": true,
+   "ids": [
+    "dit-8e4f3303"
+   ],
+   "code10": "G28",
+   "fr": "Syllabe"
+  },
+  {
+   "cle": "rg14a",
+   "texte": "سلام! وريني شنو بغيتي.",
+   "dire": "سَلام! وَرّيني شْنو بْغيتي.",
+   "guide": "\"salam! werrini chnou bghiti.\", hello! show me what you want. said to a small child, warm; no long pause after \"salam\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-423c7e51"
+   ],
+   "code10": "G14",
+   "fr": "Salut ! Montre-moi ce que tu veux."
+  },
+  {
+   "cle": "rg14b",
+   "texte": "سلام! وريني شنو بغيتي.",
+   "dire": "سلام! وريني شنو بغيتي.",
+   "guide": "\"salam! werrini chnou bghiti.\", hello! show me what you want. said to a small child, warm; no long pause after \"salam\"",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-423c7e51"
+   ],
+   "code10": "G14",
+   "fr": "Salut ! Montre-moi ce que tu veux."
+  }
+ ]
+}
