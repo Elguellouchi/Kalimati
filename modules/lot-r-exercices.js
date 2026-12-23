@@ -15,8 +15,10 @@ export function letterPoolForLevel(level) {
   return LETTER_ORDER.slice();
 }
 
-// Délai avant de montrer le modèle G.1 selon le nombre de présentations du mot :
-// présentations 1 et 2 : immédiat (0) ; 3e : 2 s ; 4e : 4 s ; 5e et plus : sablier de 5 s.
+// Règle L R-26 : délai avant de DIRE le mot modèle de G.1 (jamais avant de montrer l'image), selon le nombre de
+// présentations du mot : 1re et 2e : immédiat (0) ; 3e : 2 s ; 4e : 4 s ; 5e et plus : sablier de 5 s.
+// Lot AL (A10-22) : aucun jeu ne s'en sert aujourd'hui. Dire le mot tout de suite donnerait la réponse avant que
+// l'enfant nomme l'image : c'est à Aziz de décider si la voix modèle doit être branchée.
 export function g1ModelDelayMs(presentations) {
   const p = Math.max(0, Math.round(Number(presentations) || 0));
   if (p < 2) return 0;

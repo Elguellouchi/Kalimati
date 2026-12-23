@@ -1,7 +1,7 @@
 // level-engine.js — Moteur pur des paliers et des niveaux (sans DOM, sans db, sans réseau).
 // Lot P (v10.86) : exigences L P-01 (menu Palier aligné sur les vraies étapes),
 // L P-04 (montée rapide avec filet de sécurité) et listes « suit le niveau » de L P-05.
-// API exportée : MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, JUMPS,
+// API exportée : MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS,
 //   clampLevel, stageOf, levelParams, previousStageStart, nextStageStart,
 //   LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, LEVEL_FOLLOW_ALWAYS_IDS, followsLevel,
 //   defaultLevelState, normalizeLevelState, applyLevelTrial, jumpLevelState.
@@ -22,8 +22,6 @@ export const STAGES = [
 
 // Début de chaque étape (niveaux 1 à 1000).
 export const STAGE_STARTS = [1, 51, 151, 301, 501, 751];
-// Nom historique gardé pour les anciens appels.
-export const JUMPS = STAGE_STARTS;
 
 // Borne un niveau entre 1 et 1000, arrondi, avec repli à 1.
 export function clampLevel(n) {
@@ -72,17 +70,20 @@ export function previousStageStart(level) {
   return index > 0 ? STAGE_STARTS[index - 1] : 1;
 }
 
-// Début de l'étape suivante. Pour la dernière étape, reste borné sur son propre début (751).
+// Début de l'étape suivante. À la dernière étape, il n'y en a pas : le niveau reste le même
+// (Lot AL, A10-16 : il redescendait à 751, un enfant au niveau 900 perdait 149 niveaux).
 export function nextStageStart(level) {
   const { index } = stageOf(level);
-  return index + 1 < STAGE_STARTS.length ? STAGE_STARTS[index + 1] : STAGE_STARTS[STAGE_STARTS.length - 1];
+  return index + 1 < STAGE_STARTS.length ? STAGE_STARTS[index + 1] : clampLevel(level);
 }
 
 // ---------- Listes « suit le niveau » (L P-05) ----------
 // Les 15 jeux de base de ex-online.js : ils suivent le niveau seulement quand la connexion est là.
 export const LEVEL_FOLLOW_ONLINE_IDS = ['B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'B.6', 'C.2', 'C.3', 'C.4', 'G.1', 'Q.1', 'R.1', 'R.2', 'T.2', 'T.3'];
-// Les 63 objectifs de ex-next.js : ils suivent toujours le niveau. Lot Q complétera cette liste.
-export const LEVEL_FOLLOW_NEXT_IDS = ['A.4', 'A.5', 'A.6', 'A.7', 'B.7', 'B.8', 'B.9', 'B.10', 'B.11', 'B.12', 'B.13', 'B.14', 'B.15', 'C.5', 'C.6', 'C.7', 'C.8', 'C.9', 'C.10', 'D.4', 'D.5', 'D.6', 'E.4', 'E.5', 'E.6', 'F.4', 'F.5', 'F.6', 'F.7', 'G.4', 'G.5', 'G.6', 'G.7', 'H.4', 'H.5', 'H.6', 'H.7', 'K.2', 'K.3', 'L.4', 'L.5', 'L.6', 'M.4', 'N.4', 'P.4', 'Q.4', 'Q.5', 'Q.6', 'Q.7', 'R.4', 'R.5', 'R.6', 'R.7', 'R.8', 'S.4', 'S.5', 'T.4', 'U.4', 'V.4', 'W.4', 'X.4', 'Y.4', 'Z.4'];
+// Les objectifs de ex-next.js dont le contenu change vraiment avec le niveau (images, taille du catalogue, étapes).
+// Lot AL (A10-24) : 24 des 63 jeux n'y sont plus (A.4, A.6, A.7, D.4 à D.6, E.4, E.6, F.5, G.5 à G.7, H.6, K.2, L.5,
+// L.6, M.4, N.4, S.4, S.5, V.4, X.4, Y.4, Z.4) : ils sont les mêmes du niveau 1 au niveau 1000, et la barre le dit.
+export const LEVEL_FOLLOW_NEXT_IDS = ['A.5', 'B.7', 'B.8', 'B.9', 'B.10', 'B.11', 'B.12', 'B.13', 'B.14', 'B.15', 'C.5', 'C.6', 'C.7', 'C.8', 'C.9', 'C.10', 'E.5', 'F.4', 'F.6', 'F.7', 'G.4', 'H.4', 'H.5', 'H.7', 'K.3', 'L.4', 'P.4', 'Q.4', 'Q.5', 'Q.6', 'Q.7', 'R.4', 'R.5', 'R.6', 'R.7', 'R.8', 'T.4', 'U.4', 'W.4'];
 
 // Jeux traités par le Lot Q qui suivent le niveau partout, même hors ligne (L Q-04).
 // Les jeux en ligne du Lot P gardent leur liste ; les jeux hors ligne ont la leur, séparée.
@@ -132,11 +133,13 @@ export function applyLevelTrial(currentState, result, { fastClimb = true, canFin
 
   // Filet de sécurité (L P-04) : après une montée rapide, on regarde les 5 premiers essais.
   // Si 3 essais ne sont pas autonomes, l'enfant revient au niveau d'avant pour consolider.
-  if (climbEnabled && state.safety && state.safety.active) {
+  // Lot AL (A10-14, L R-31) : un essai de journée difficile n'entre pas dans la fenêtre ; avant, il faisait
+  // redescendre l'enfant le lendemain, juste après une réussite.
+  if (climbEnabled && state.safety && state.safety.active && !hardDay) {
     const safety = state.safety;
     const seen = (safety.seen || 0) + 1;
     const nonAlone = (safety.nonAlone || 0) + (result !== 'plus' ? 1 : 0);
-    if (nonAlone >= 3 && !hardDay) {
+    if (nonAlone >= 3) {
       const fromLevel = clampLevel(safety.fromLevel);
       state.currentLevel = fromLevel;
       state.starsInLevel = 0;

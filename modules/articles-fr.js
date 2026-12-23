@@ -51,8 +51,9 @@ export function personne(person) {
   if (person.id === 'therapist' && !profile.psy) return 'le thérapeute';
   return person.name.replace(/^(La|Le|Un|Une) /, (article) => article.toLowerCase());
 }
+// Lot AL (A10-29) : « de Youssef », « de Yasmine » (y suivi d'une voyelle), mais « d’Yves ».
 export const dePersonne = (name) => {
   if (name.startsWith('le ')) return `du ${name.slice(3)}`;
-  return /^[aeiouyàâéèêëîïôöùûü]/i.test(name) ? `d’${name}` : `de ${name}`;
+  return /^(?:[aeiouàâäéèêëîïôöùûüœ]|y(?![aeiouàâäéèêëîïôöùûü]))/i.test(name) ? `d’${name}` : `de ${name}`;
 };
 export const enTete = (text) => text.charAt(0).toUpperCase() + text.slice(1);

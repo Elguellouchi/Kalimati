@@ -10,6 +10,7 @@
  * il reste importable sous Node pour les tests (tools/test-lot-n2.mjs).
  * Aucune couleur, aucune animation ici : le rendu est dans css/lot-n-contacteurs.css.
  */
+import { setDefilement } from './temps-acces.js'; // Lot AL (A10-06) : les jeux attendent un tour avant d'aider
 
 /** Vitesses proposées à l'adulte, en millisecondes (7 s ajoutée au Lot O, réponse Aziz). */
 export const SCAN_DELAYS_MS = [1200, 1800, 2500, 3500, 5000, 7000];
@@ -322,6 +323,7 @@ export function createSwitchScan(options = {}) {
     if (!doc || !settings.enabled) return;
     attach();
     active = true;
+    setDefilement(settings);
     clearTimer();
     index = -1;
     paint(null);
@@ -336,6 +338,7 @@ export function createSwitchScan(options = {}) {
 
   function stop() {
     active = false;
+    setDefilement(null);
     clearTimer();
     if (current) current.classList.remove(SCAN_FOCUS_CLASS);
     current = null;

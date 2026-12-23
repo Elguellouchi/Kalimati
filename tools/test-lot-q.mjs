@@ -135,9 +135,12 @@ async function main() {
     }
   });
 
-  await check('L Q-04 : listes conservées (15 et 63), jeux du Lot Q suivent partout, C.1 non', () => {
+  await check('L Q-04 : listes (15 et 39, Lot AL), jeux du Lot Q suivent partout, C.1 non', () => {
     assert.equal(engine.LEVEL_FOLLOW_ONLINE_IDS.length, 15);
-    assert.equal(engine.LEVEL_FOLLOW_NEXT_IDS.length, 63);
+    // Lot AL (A10-24) : ces 24 jeux ont un contenu fixe ; la barre n'annonce plus qu'ils suivent le niveau.
+    const fixes = ['A.4', 'A.6', 'A.7', 'D.4', 'D.5', 'D.6', 'E.4', 'E.6', 'F.5', 'G.5', 'G.6', 'G.7', 'H.6', 'K.2', 'L.5', 'L.6', 'M.4', 'N.4', 'S.4', 'S.5', 'V.4', 'X.4', 'Y.4', 'Z.4'];
+    assert.equal(engine.LEVEL_FOLLOW_NEXT_IDS.length, 63 - fixes.length);
+    for (const id of fixes) assert.equal(engine.followsLevel(id, true), false, `${id} : contenu fixe`);
     const expectedAlways = ['B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'B.6', 'C.2', 'C.3', 'C.4', 'G.1', 'Q.1', 'R.1', 'R.2', 'T.1', 'T.2', 'T.3', 'Q.2', 'Q.3', 'R.3', 'H.2', 'H.3'];
     assert.deepEqual(engine.LEVEL_FOLLOW_ALWAYS_IDS, expectedAlways);
     for (const id of expectedAlways) {

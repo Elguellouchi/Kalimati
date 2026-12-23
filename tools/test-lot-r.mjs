@@ -5,15 +5,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  defaultTrialState, normalizeTrialState, nextTarget, balancedPosition, notePosition,
-  helpDelayFor, isNewTarget, applyTrial, levelGate, stageGate, stepDown, reviewDue, probeDue,
+  defaultTrialState, normalizeTrialState, planNextTrial, balancedPosition, notePosition,
+  helpDelayFor, FIRST_LOOK_MS, applyTrial, levelGate, stageGate, stepDown,
   errorlessOpacity, adjustErrorless, trialTargetId, countDistinctTargets, MAX_TARGETS,
 } from '../modules/trial-engine.js';
+import { setDefilement, attenteAcces } from '../modules/temps-acces.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const ok = (m) => console.log(`✓ ${m}`);
 const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; };
+
+// Lot AL (A10-33) : ces contrôles passaient par des fonctions que l'application n'appelait jamais (nextTarget, isNewTarget,
+// reviewDue, probeDue). Ils passent maintenant par planNextTrial et helpDelayFor, le vrai chemin des jeux.
+const horsEchauffement = (s, day) => ({ ...s, session: { ...s.session, day, warmup: 2, planned: 0, probeDay: null, probeTarget: null, lastReviewPlanned: null } });
+const auCalme = (s, day) => ({ ...horsEchauffement(s, day), pendingTransfer: null, pendingGeneralisation: null, recentOutcomes: [] });
+const reviewDue = (s, day) => {
+  const r = planNextTrial(auCalme(s, day), Object.keys(s.targets), { rand: () => 0, day, settings: { probes: false } });
+  return r.kind === 'review' ? r.targetId : null;
+};
+const probeDue = (s, day) => {
+  const r = planNextTrial(auCalme(s, day), Object.keys(s.targets), { rand: () => 0, day, settings: { stage: 3, reviews: false } });
+  return r.kind.startsWith('probe-') ? { kind: r.kind, targetId: r.targetId } : null;
+};
+const tirer = (s, pool, rand) => planNextTrial(s, pool, { rand, day: '2026-12-15', settings: { probes: false, reviews: false } });
+const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) === FIRST_LOOK_MS; // étape 6 : seule une cible nouvelle est aidée
 
 // 1. Déterminisme : même graine, même séquence ; état d'entrée jamais modifié.
 {
@@ -23,7 +39,7 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
     const out = [];
     const rand = seeded(42);
     for (let i = 0; i < 20; i += 1) {
-      const r = nextTarget(s, pool, { rand });
+      const r = tirer(s, pool, rand);
       s = r.state;
       out.push(r.targetId);
     }
@@ -32,8 +48,8 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   assert.deepEqual(run(), run(), 'même graine = même séquence');
   const base = defaultTrialState();
   const frozen = JSON.stringify(base);
-  nextTarget(base, pool, { rand: seeded(1) });
-  assert.equal(JSON.stringify(base), frozen, 'nextTarget ne modifie pas l’état reçu');
+  tirer(base, pool, seeded(1));
+  assert.equal(JSON.stringify(base), frozen, 'planNextTrial ne modifie pas l’état reçu');
   ok('rotation déterministe : même graine = même séquence');
 }
 
@@ -44,7 +60,7 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   const draws = [];
   const rand = seeded(7);
   for (let i = 0; i < 200; i += 1) {
-    const r = nextTarget(s, pool, { rand });
+    const r = tirer(s, pool, rand);
     s = r.state;
     draws.push(r.targetId);
   }
@@ -98,9 +114,14 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   assert.equal(helpDelayFor(s, id, { baseSec: null, stage: 1 }), null, 'base nulle : pas d’aide');
   assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 6 }), null, 'étape 6 : plus d’aide automatique');
   assert.equal(helpDelayFor(s, 'nouveau', { baseSec: 5, stage: 6 }), 3000, 'étape 6 : cible nouvelle aidée après 3 s');
-  assert.equal(helpDelayFor(s, id, { baseSec: 5, stage: 1, scanning: true }), null, 'balayage géré par l’appelant');
-  assert.equal(isNewTarget(s, 'jamais-vu'), true);
-  ok('délais d’aide : 0, 0, 2 s, 4 s, base ; pas d’aide et étape 6 respectés');
+  // Lot AL (A10-06) : avec des contacteurs, le jeu ajoute un tour complet de défilement au délai (avant : « scanning », jamais transmis).
+  setDefilement({ enabled: true, delayMs: 1500 });
+  assert.equal(attenteAcces(3), 6000, 'contacteurs : un tour de 3 images et une de plus');
+  setDefilement(null);
+  assert.equal(attenteAcces(3), 0, 'au doigt : rien en plus');
+  assert.equal(estNouvelle(s, 'jamais-vu'), true);
+  assert.equal(estNouvelle(s, id), false);
+  ok('délais d’aide : 3 s, 3 s, 3 s, 4 s, base ; pas d’aide et étape 6 respectés');
 }
 
 // 5. Deux erreurs consécutives : la cible repart comme neuve (aide après 3 s, Lot AD).
@@ -113,7 +134,7 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   assert.equal(s.targets[id].consecutiveErrors, 1);
   ({ state: s } = applyTrial(s, { targetId: id, result: 'minus', day: '2026-12-15' }));
   assert.equal(s.targets[id].presentations, 0, 'reset après 2 erreurs');
-  assert.equal(isNewTarget(s, id), true);
+  assert.equal(estNouvelle(s, id), true);
   ok('deux erreurs consécutives : cible remise à neuf');
 }
 
@@ -133,8 +154,9 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   }
   assert.ok(s.pendingGeneralisation && s.pendingGeneralisation.targetId === id);
   let served = null;
+  s = horsEchauffement(s, '2026-12-15'); // l'image vient d'être acquise : l'échauffement du jour est déjà passé
   for (let i = 0; i < 4 && !served; i += 1) {
-    const r = nextTarget(s, ['chat', 'chien', 'oiseau'], { rand: seeded(3) });
+    const r = tirer(s, ['chat', 'chien', 'oiseau'], seeded(3));
     if (r.kind === 'generalisation') served = r;
     else {
       s = r.state;
@@ -264,17 +286,17 @@ const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 10139
   ok('apprentissage sans erreur : 35 %, 65 %, 100 %, baisse après erreur/hésitation');
 }
 
-// 13. Mémoire bornée à 200 cibles et normalisation d'un ancien état.
+// 13. Mémoire bornée (MAX_TARGETS cibles) et normalisation d'un ancien état.
 {
   let s = defaultTrialState();
-  for (let i = 0; i < 210; i += 1) s = applyTrial(s, { targetId: `c${i}`, result: 'plus', day: '2026-12-15' }).state;
+  for (let i = 0; i < MAX_TARGETS + 10; i += 1) s = applyTrial(s, { targetId: `c${i}`, result: 'plus', day: '2026-12-15' }).state;
   assert.ok(Object.keys(s.targets).length <= MAX_TARGETS);
   const old = normalizeTrialState({ targets: { a: { presentations: 4 } }, inconnu: 7 });
   assert.equal(old.targets.a.aloneStreak, 0);
   assert.equal(old.inconnu, 7, 'garde les champs inconnus');
   const ignored = applyTrial(defaultTrialState(), { targetId: 'a', result: 'plus', day: '2026-12-15', ignored: true });
   assert.equal(ignored.state.trialCount, 0, 'toucher ignoré ne compte pas');
-  ok('mémoire bornée à 200 cibles, ancien état normalisé, essai ignoré sans effet');
+  ok('mémoire bornée, ancien état normalisé, essai ignoré sans effet');
 }
 
 // 14. Contrats de source : nouveaux champs d'essai, export CSV, pas de rouge, pas de fichier > 800 lignes.

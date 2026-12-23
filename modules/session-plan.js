@@ -4,16 +4,16 @@
 // Dépendances : util.js (h, btn), error-log.js.
 // API exportée : SESSION_LENGTHS, sessionLength, sessionInfo, sessionEndCard.
 // État partagé : aucun (la longueur est lue dans le profil passé en paramètre).
-import { h, btn } from './util.js';
+import { h, btn, dayKey } from './util.js';
 import { tx } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { currentSessionCount, sessionLengthFor, restartSession, getTrialState } from './choice-trial.js';
-import { dayKey } from './util.js';
 
 export const SESSION_LENGTHS = [8, 12, 20, 0];
 
 export function sessionLength(profile = {}) {
-  const n = Number(profile && profile.sessionLength);
+  const brut = profile && profile.sessionLength;
+  const n = brut === null || brut === undefined || brut === '' ? 12 : Number(brut); // Lot AL (A10-27) : une valeur vide n'est pas « sans limite »
   return SESSION_LENGTHS.includes(n) ? n : 12;
 }
 

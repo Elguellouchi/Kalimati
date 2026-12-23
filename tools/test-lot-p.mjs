@@ -325,7 +325,9 @@ async function main() {
     assert.equal(engine.followsLevel('T.1', false), true, 'L Q-21 : T.1 hors ligne suit le niveau');
     assert.equal(engine.followsLevel('A.1', false), false);
     assert.equal(engine.LEVEL_FOLLOW_ONLINE_IDS.length, 15);
-    assert.equal(engine.LEVEL_FOLLOW_NEXT_IDS.length, 63);
+    // Lot AL (A10-24) : 24 jeux annonçaient un niveau alors que leur contenu ne change jamais : 63 → 39.
+    assert.equal(engine.LEVEL_FOLLOW_NEXT_IDS.length, 39);
+    assert.equal(engine.followsLevel('A.4', true), false, 'A.4 : contenu fixe, la barre le dit');
     assert.equal(engine.followsLevel(null, true), false);
   });
 

@@ -1,9 +1,18 @@
 // auto-rating.js — Cotation automatique d'un essai à partir de ce qui s'est vraiment passé dans le jeu.
-// Dépendances : aba.js et widgets.js (imports dynamiques, pour que le calcul reste testable sans base), error-log.js (journal).
-// API exportée : OUTCOME_STATUS, normalizeOutcome, cotationFromOutcome, rateFromOutcome, outcomeFromErrors.
-// État partagé : aucun.
-// Journal erreurs : journalise le seul cas attrapé (widgets indisponible).
-// Tests : tools/test-lot-n1.mjs.
+// Dépendances : choice-trial.js (fête de l'essai), error-log.js, util.js ; aba.js et widgets.js (imports dynamiques,
+//   pour que le calcul reste testable sans base).
+// API exportée : OUTCOME_STATUS, normalizeOutcome, cotationFromOutcome, rateFromOutcome, finEssai, outcomeFromErrors.
+// État partagé : globalThis.__kaliCelebration, la fête du dernier essai, lue par autoNext (widgets.js).
+// Journal erreurs : widgets indisponible, essai non enregistré.
+// Tests : tools/test-lot-n1.mjs, tools/test-lot-al-a10.mjs.
+//
+// Lot AL (A10-11, A11-14) — FIN D'UN ESSAI DANS UN JEU SANS PLATEAU D'IMAGES (ordre, mémoire, tri, consignes, puzzle) :
+//   la fête montrée doit être celle de l'essai qui vient de finir. Dans la même action que le dernier toucher :
+//     const fete = finEssai(goalId, outcomeFromErrors(errors), { item, meta });   // enregistre l'essai, rend sa fête
+//     after.replaceChildren(autoNext(next, { celebration: fete }));
+//   Un jeu qui appelle encore rateFromOutcome(…) puis autoNext(next) dans la même action montre aussi la bonne fête :
+//   rateFromOutcome la pose tout de suite, avant toute attente. Avec un choiceBoard, ne rien changer : le plateau
+//   calcule déjà sa fête (outcome.gameId est rempli).
 //
 // Règle de cotation (décision du lot N1) :
 //   - l'enfant réussit sans aucune aide ni erreur  -> 'plus'  (autonome, score 1)
@@ -11,6 +20,10 @@
 //   - l'enfant s'est trompé au moins une fois      -> 'minus' (non réussi, meta.erred = true, score 0)
 // Une seule ligne d'essai par essai de jeu : rateFromOutcome remplace l'ancien recordTrial
 // simplifié et demande à recordTrial de ne pas relire l'aide en attente ({ skipOutcome: true }).
+
+import { previewCelebration } from './choice-trial.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { dayKey } from './util.js';
 
 export const OUTCOME_STATUS = Object.freeze({
   PREMIER: 'premier_coup',
@@ -75,31 +88,52 @@ function loadRecordTrial() {
   return recordTrialLoader;
 }
 
-// Écrit l'incident dans le journal local. Si le journal lui-même ne se charge pas,
-// il n'y a aucun endroit où écrire : on garde le silence, sans bloquer l'essai.
-async function journalIncidentWidgets() {
-  const log = await import('./error-log.js').catch(() => null);
-  if (!log || typeof log.logDiagnostic !== 'function') return;
-  log.logDiagnostic(log.LOG_TYPES.JS_RUNTIME, 'caught_widgets_indisponible_pour_effacer_aide', { module: 'modules/auto-rating.js', sev: 'warn' });
-}
-
 // Efface l'aide en attente de choiceBoard pour éviter qu'elle ne recote un essai suivant.
 // Si widgets.js ne se charge pas, il n'y a rien à effacer : on le note au journal et on continue.
 async function clearPendingOutcome(goalId) {
-  let widgets = null;
+  let widgets;
   try {
     widgets = await import('./widgets.js');
   } catch {
-    await journalIncidentWidgets();
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_widgets_indisponible_pour_effacer_aide', { module: 'modules/auto-rating.js', sev: 'warn' });
     return;
   }
   if (typeof widgets.consumeLastChoiceOutcome === 'function') widgets.consumeLastChoiceOutcome(goalId);
+}
+
+// Fête d'un essai de jeu sans plateau, calculée tout de suite avec les mêmes règles que l'essai enregistré
+// (étape, genre, bravo égal, aide, erreur).
+function feteDeLEssai(goalId, cotation, item, meta) {
+  const infos = meta || {};
+  return previewCelebration(goalId, {
+    targetId: infos.target || item, result: cotation.result, day: dayKey(),
+    kind: infos.kind || 'target', stage: Number(infos.stage) || 1, hadError: cotation.meta.erred === true,
+  });
+}
+
+// La fête attend l'autoNext du jeu, appelé dans la même action ou juste après l'écriture de l'essai. Si le jeu n'en
+// montre pas (essai raté, atelier quitté), elle s'efface : elle ne doit jamais servir à un autre jeu.
+const FETE_MS = 1500;
+function poserFete(fete) {
+  globalThis.__kaliCelebration = fete;
+  const minuteur = setTimeout(() => { if (globalThis.__kaliCelebration === fete) globalThis.__kaliCelebration = null; }, FETE_MS);
+  if (minuteur && typeof minuteur.unref === 'function') minuteur.unref(); // tests Node : ne retient pas la fin du programme
+}
+
+// Lot AL (A11-14) : fin d'un essai sans plateau d'images. Enregistre l'essai et rend la fête à passer à autoNext.
+export function finEssai(goalId, outcome, { item = null, meta = {} } = {}) {
+  const fete = feteDeLEssai(goalId, cotationFromOutcome(outcome), item, meta);
+  rateFromOutcome(goalId, outcome, { item, meta })
+    .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_essai_non_enregistre', { module: 'modules/auto-rating.js', sev: 'error' }));
+  return fete;
 }
 
 // Enregistre l'essai coté automatiquement. Même table « trials », mêmes champs qu'avant :
 // goalId, item, result, prompt, meta (avec meta.auto = true), intervenant, environment, reinforcer.
 export async function rateFromOutcome(goalId, outcome, { item = null, meta = {} } = {}) {
   const cotation = cotationFromOutcome(outcome);
+  // Lot AL (A10-11) : avant toute attente, sinon autoNext montrait la fête de l'essai d'avant.
+  if (!(outcome && outcome.gameId)) poserFete(feteDeLEssai(goalId, cotation, item, meta));
   const recordTrial = await loadRecordTrial();
   const trial = await recordTrial(goalId, cotation.result, {
     item,
