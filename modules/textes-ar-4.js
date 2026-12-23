@@ -240,8 +240,6 @@ export const TEXTES = [
   ["Les compteurs viennent uniquement des notations faites dans le téléphone. Rien n'est envoyé.","العدادات تأتي فقط مما سجلتموه في الهاتف. لا يرسل أي شيء."],
   ["Le parcours ne peut pas être lu pour le moment. Rouvrez l'écran dans un instant.","لا يمكن قراءة المسار الآن. افتحوا الشاشة من جديد بعد لحظة."],
   ["Souffle fort sur le téléphone pour gonfler le ballon.","ننفخ بقوة على الهاتف لينتفخ البالون.","ننفخو بجهد فالتليفون باش تكبر النفاخة."],
-  ["Souffle !","ننفخ!","انفخ!"],
-  ["Souffle fort sur le téléphone pour gonfler le ballon.","ننفخ بقوة على الهاتف لينتفخ البالون."],
   ["Souffle !","ننفخ!","ننفخو!"],
   ["Bougie","شمعة"],
   ["Souffle la bougie","ننفخ على الشمعة","ننفخو على الشمعة"],
