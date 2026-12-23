@@ -16269,5 +16269,1577 @@
   "transcription": "براڤو، تْرَتّب كُلْشي!",
   "parlee": 1.4,
   "alertes": []
+ },
+ {
+  "cle": "nc02",
+  "texte": "جوج زايد تمنية،",
+  "ids": [
+   "dit-48d6c79e"
+  ],
+  "fichier": "nc02__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "جوج زايد تمنية،",
+  "parlee": 2.53,
+  "alertes": []
+ },
+ {
+  "cle": "nc01",
+  "texte": "جوج زايد سبعة،",
+  "ids": [
+   "dit-1b10f533"
+  ],
+  "fichier": "nc01__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "جوج زايد سبعة،",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "cle": "nc03",
+  "texte": "تلاتة زايد خمسة،",
+  "ids": [
+   "dit-8e25bbf2"
+  ],
+  "fichier": "nc03__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة زايد خمسة،",
+  "parlee": 2.09,
+  "alertes": []
+ },
+ {
+  "cle": "nc02",
+  "texte": "جوج زايد تمنية،",
+  "ids": [
+   "dit-48d6c79e"
+  ],
+  "fichier": "nc02__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "جوج زايد تمنية،",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "nc01",
+  "texte": "جوج زايد سبعة،",
+  "ids": [
+   "dit-1b10f533"
+  ],
+  "fichier": "nc01__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "جوج زايد سبعة،",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "nc03",
+  "texte": "تلاتة زايد خمسة،",
+  "ids": [
+   "dit-8e25bbf2"
+  ],
+  "fichier": "nc03__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة زايد خمسة،",
+  "parlee": 2.6,
+  "alertes": []
+ },
+ {
+  "cle": "nc02",
+  "texte": "جوج زايد تمنية،",
+  "ids": [
+   "dit-48d6c79e"
+  ],
+  "fichier": "nc02__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جوج زايد تمنية",
+  "parlee": 3.03,
+  "alertes": []
+ },
+ {
+  "cle": "nc01",
+  "texte": "جوج زايد سبعة،",
+  "ids": [
+   "dit-1b10f533"
+  ],
+  "fichier": "nc01__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "جوج زايد سبعة،",
+  "parlee": 2.31,
+  "alertes": []
+ },
+ {
+  "cle": "nc03",
+  "texte": "تلاتة زايد خمسة،",
+  "ids": [
+   "dit-8e25bbf2"
+  ],
+  "fichier": "nc03__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة زايد خمسة",
+  "parlee": 2.46,
+  "alertes": []
+ },
+ {
+  "cle": "nc02",
+  "texte": "جوج زايد تمنية،",
+  "ids": [
+   "dit-48d6c79e"
+  ],
+  "fichier": "nc02__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "جوج زايد تمنية،",
+  "parlee": 2.28,
+  "alertes": []
+ },
+ {
+  "cle": "nc01",
+  "texte": "جوج زايد سبعة،",
+  "ids": [
+   "dit-1b10f533"
+  ],
+  "fichier": "nc01__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "جوج زايد سبعة،",
+  "parlee": 2.32,
+  "alertes": []
+ },
+ {
+  "cle": "nc03",
+  "texte": "تلاتة زايد خمسة،",
+  "ids": [
+   "dit-8e25bbf2"
+  ],
+  "fichier": "nc03__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة زايد",
+  "parlee": 2.04,
+  "alertes": [
+   "mots manquants: خمسه"
+  ]
+ },
+ {
+  "cle": "nc04",
+  "texte": "تلاتة زايد ستة،",
+  "ids": [
+   "dit-a9a3e6f0"
+  ],
+  "fichier": "nc04__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة زايد ستة،",
+  "parlee": 2.3,
+  "alertes": []
+ },
+ {
+  "cle": "nc05",
+  "texte": "تلاتة زايد سبعة،",
+  "ids": [
+   "dit-1e9ebd42"
+  ],
+  "fichier": "nc05__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة زايد سبعة،",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "cle": "nc06",
+  "texte": "ربعة زايد تلاتة،",
+  "ids": [
+   "dit-c353436f"
+  ],
+  "fichier": "nc06__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة زايد تلاتة،",
+  "parlee": 2.58,
+  "alertes": []
+ },
+ {
+  "cle": "nc04",
+  "texte": "تلاتة زايد ستة،",
+  "ids": [
+   "dit-a9a3e6f0"
+  ],
+  "fichier": "nc04__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة زايد ستة،",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "cle": "nc05",
+  "texte": "تلاتة زايد سبعة،",
+  "ids": [
+   "dit-1e9ebd42"
+  ],
+  "fichier": "nc05__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة زايد سبعة،",
+  "parlee": 2.05,
+  "alertes": []
+ },
+ {
+  "cle": "nc06",
+  "texte": "ربعة زايد تلاتة،",
+  "ids": [
+   "dit-c353436f"
+  ],
+  "fichier": "nc06__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة زايد تلاتة،",
+  "parlee": 2.08,
+  "alertes": []
+ },
+ {
+  "cle": "nc04",
+  "texte": "تلاتة زايد ستة،",
+  "ids": [
+   "dit-a9a3e6f0"
+  ],
+  "fichier": "nc04__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة زايد ستة،",
+  "parlee": 2.16,
+  "alertes": []
+ },
+ {
+  "cle": "nc05",
+  "texte": "تلاتة زايد سبعة،",
+  "ids": [
+   "dit-1e9ebd42"
+  ],
+  "fichier": "nc05__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تلاتة زايد سبعة،",
+  "parlee": 1.74,
+  "alertes": []
+ },
+ {
+  "cle": "nc06",
+  "texte": "ربعة زايد تلاتة،",
+  "ids": [
+   "dit-c353436f"
+  ],
+  "fichier": "nc06__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة زايد تلاتة،",
+  "parlee": 2.31,
+  "alertes": []
+ },
+ {
+  "cle": "nc04",
+  "texte": "تلاتة زايد ستة،",
+  "ids": [
+   "dit-a9a3e6f0"
+  ],
+  "fichier": "nc04__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة زايد ستة،",
+  "parlee": 2.19,
+  "alertes": []
+ },
+ {
+  "cle": "nc05",
+  "texte": "تلاتة زايد سبعة،",
+  "ids": [
+   "dit-1e9ebd42"
+  ],
+  "fichier": "nc05__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تلاتة زايد سبعة،",
+  "parlee": 2.19,
+  "alertes": []
+ },
+ {
+  "cle": "nc06",
+  "texte": "ربعة زايد تلاتة،",
+  "ids": [
+   "dit-c353436f"
+  ],
+  "fichier": "nc06__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة زايد تلاتة،",
+  "parlee": 2.14,
+  "alertes": []
+ },
+ {
+  "cle": "nc07",
+  "texte": "ربعة زايد ربعة،",
+  "ids": [
+   "dit-a5607e69"
+  ],
+  "fichier": "nc07__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة زايد ربعة،",
+  "parlee": 2.16,
+  "alertes": []
+ },
+ {
+  "cle": "nc08",
+  "texte": "ربعة زايد خمسة،",
+  "ids": [
+   "dit-5efc260e"
+  ],
+  "fichier": "nc08__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة زايد خمسة،",
+  "parlee": 2.59,
+  "alertes": []
+ },
+ {
+  "cle": "nc09",
+  "texte": "ربعة زايد ستة،",
+  "ids": [
+   "dit-d8ad4ceb"
+  ],
+  "fichier": "nc09__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة زايد ستة،",
+  "parlee": 2.37,
+  "alertes": []
+ },
+ {
+  "cle": "nc07",
+  "texte": "ربعة زايد ربعة،",
+  "ids": [
+   "dit-a5607e69"
+  ],
+  "fichier": "nc07__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة زايد ربعة،",
+  "parlee": 2.74,
+  "alertes": []
+ },
+ {
+  "cle": "nc08",
+  "texte": "ربعة زايد خمسة،",
+  "ids": [
+   "dit-5efc260e"
+  ],
+  "fichier": "nc08__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة زايد خمسة،",
+  "parlee": 2.38,
+  "alertes": []
+ },
+ {
+  "cle": "nc09",
+  "texte": "ربعة زايد ستة،",
+  "ids": [
+   "dit-d8ad4ceb"
+  ],
+  "fichier": "nc09__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة زايد ستة،",
+  "parlee": 2.22,
+  "alertes": []
+ },
+ {
+  "cle": "nc07",
+  "texte": "ربعة زايد ربعة،",
+  "ids": [
+   "dit-a5607e69"
+  ],
+  "fichier": "nc07__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة زايد ربعة،",
+  "parlee": 2.63,
+  "alertes": []
+ },
+ {
+  "cle": "nc08",
+  "texte": "ربعة زايد خمسة،",
+  "ids": [
+   "dit-5efc260e"
+  ],
+  "fichier": "nc08__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة زايد خمسة،",
+  "parlee": 1.79,
+  "alertes": []
+ },
+ {
+  "cle": "nc09",
+  "texte": "ربعة زايد ستة،",
+  "ids": [
+   "dit-d8ad4ceb"
+  ],
+  "fichier": "nc09__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة زايد ستة،",
+  "parlee": 2.09,
+  "alertes": []
+ },
+ {
+  "cle": "nc08",
+  "texte": "ربعة زايد خمسة،",
+  "ids": [
+   "dit-5efc260e"
+  ],
+  "fichier": "nc08__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة زايد خمسة،",
+  "parlee": 1.97,
+  "alertes": []
+ },
+ {
+  "cle": "nc07",
+  "texte": "ربعة زايد ربعة،",
+  "ids": [
+   "dit-a5607e69"
+  ],
+  "fichier": "nc07__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة زايد ربعة،",
+  "parlee": 2.45,
+  "alertes": []
+ },
+ {
+  "cle": "nc09",
+  "texte": "ربعة زايد ستة،",
+  "ids": [
+   "dit-d8ad4ceb"
+  ],
+  "fichier": "nc09__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة زايد ستة",
+  "parlee": 2.32,
+  "alertes": []
+ },
+ {
+  "cle": "nc11",
+  "texte": "خمسة زايد ربعة،",
+  "ids": [
+   "dit-e7a6070e"
+  ],
+  "fichier": "nc11__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "خمسة زايد ربعة،",
+  "parlee": 2.38,
+  "alertes": []
+ },
+ {
+  "cle": "nc10",
+  "texte": "خمسة زايد تلاتة،",
+  "ids": [
+   "dit-c90b313c"
+  ],
+  "fichier": "nc10__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "خمسة زايد تلاتة،",
+  "parlee": 2.79,
+  "alertes": []
+ },
+ {
+  "cle": "nc12",
+  "texte": "ستة زايد واحد،",
+  "ids": [
+   "dit-ba062ec0"
+  ],
+  "fichier": "nc12__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ستة زايد واحد،",
+  "parlee": 2.75,
+  "alertes": []
+ },
+ {
+  "cle": "nc11",
+  "texte": "خمسة زايد ربعة،",
+  "ids": [
+   "dit-e7a6070e"
+  ],
+  "fichier": "nc11__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "خمسة زايد ربعة،",
+  "parlee": 2.94,
+  "alertes": []
+ },
+ {
+  "cle": "nc10",
+  "texte": "خمسة زايد تلاتة،",
+  "ids": [
+   "dit-c90b313c"
+  ],
+  "fichier": "nc10__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "خمسة زايد تلاتة،",
+  "parlee": 2.28,
+  "alertes": []
+ },
+ {
+  "cle": "nc12",
+  "texte": "ستة زايد واحد،",
+  "ids": [
+   "dit-ba062ec0"
+  ],
+  "fichier": "nc12__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ستة زايد واحد،",
+  "parlee": 2.54,
+  "alertes": []
+ },
+ {
+  "cle": "nc11",
+  "texte": "خمسة زايد ربعة،",
+  "ids": [
+   "dit-e7a6070e"
+  ],
+  "fichier": "nc11__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "خمسة زايد ربعة،",
+  "parlee": 2.01,
+  "alertes": []
+ },
+ {
+  "cle": "nc10",
+  "texte": "خمسة زايد تلاتة،",
+  "ids": [
+   "dit-c90b313c"
+  ],
+  "fichier": "nc10__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "خمسة زايد تلاتة،",
+  "parlee": 1.79,
+  "alertes": []
+ },
+ {
+  "cle": "nc12",
+  "texte": "ستة زايد واحد،",
+  "ids": [
+   "dit-ba062ec0"
+  ],
+  "fichier": "nc12__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ستة زايد واحد،",
+  "parlee": 2.3,
+  "alertes": []
+ },
+ {
+  "cle": "nc10",
+  "texte": "خمسة زايد تلاتة،",
+  "ids": [
+   "dit-c90b313c"
+  ],
+  "fichier": "nc10__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "خمسة زايد تلاتة",
+  "parlee": 1.74,
+  "alertes": []
+ },
+ {
+  "cle": "nc11",
+  "texte": "خمسة زايد ربعة،",
+  "ids": [
+   "dit-e7a6070e"
+  ],
+  "fichier": "nc11__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "خمسة زايد ربعة،",
+  "parlee": 1.94,
+  "alertes": []
+ },
+ {
+  "cle": "nc12",
+  "texte": "ستة زايد واحد،",
+  "ids": [
+   "dit-ba062ec0"
+  ],
+  "fichier": "nc12__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ستة زايد واحد،",
+  "parlee": 2.66,
+  "alertes": []
+ },
+ {
+  "cle": "nc13",
+  "texte": "ستة زايد جوج،",
+  "ids": [
+   "dit-31e391ee"
+  ],
+  "fichier": "nc13__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ستة زايد جوج،",
+  "parlee": 2.34,
+  "alertes": []
+ },
+ {
+  "cle": "nc14",
+  "texte": "ستة زايد ربعة،",
+  "ids": [
+   "dit-cfcba85b"
+  ],
+  "fichier": "nc14__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ستة زايد ربعة،",
+  "parlee": 2.34,
+  "alertes": []
+ },
+ {
+  "cle": "nc15",
+  "texte": "تمنية زايد واحد،",
+  "ids": [
+   "dit-a2db7244"
+  ],
+  "fichier": "nc15__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تمنية زايد واحد،",
+  "parlee": 3.25,
+  "alertes": []
+ },
+ {
+  "cle": "nc14",
+  "texte": "ستة زايد ربعة،",
+  "ids": [
+   "dit-cfcba85b"
+  ],
+  "fichier": "nc14__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ستة زايد ربعة،",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "nc13",
+  "texte": "ستة زايد جوج،",
+  "ids": [
+   "dit-31e391ee"
+  ],
+  "fichier": "nc13__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ستة زايد جوج،",
+  "parlee": 3.02,
+  "alertes": []
+ },
+ {
+  "cle": "nc14",
+  "texte": "ستة زايد ربعة،",
+  "ids": [
+   "dit-cfcba85b"
+  ],
+  "fichier": "nc14__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ستة زايد ربعة،",
+  "parlee": 2.13,
+  "alertes": []
+ },
+ {
+  "cle": "nc15",
+  "texte": "تمنية زايد واحد،",
+  "ids": [
+   "dit-a2db7244"
+  ],
+  "fichier": "nc15__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تمنية زايد",
+  "parlee": 2.31,
+  "alertes": [
+   "mots manquants: واحد"
+  ]
+ },
+ {
+  "cle": "nc13",
+  "texte": "ستة زايد جوج،",
+  "ids": [
+   "dit-31e391ee"
+  ],
+  "fichier": "nc13__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ستة زايد",
+  "parlee": 2.47,
+  "alertes": [
+   "mots manquants: جوج"
+  ]
+ },
+ {
+  "cle": "nc14",
+  "texte": "ستة زايد ربعة،",
+  "ids": [
+   "dit-cfcba85b"
+  ],
+  "fichier": "nc14__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ستة زايد ربعة،",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "nc13",
+  "texte": "ستة زايد جوج،",
+  "ids": [
+   "dit-31e391ee"
+  ],
+  "fichier": "nc13__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ستة زايد جوج،",
+  "parlee": 2.76,
+  "alertes": []
+ },
+ {
+  "cle": "nc15",
+  "texte": "تمنية زايد واحد،",
+  "ids": [
+   "dit-a2db7244"
+  ],
+  "fichier": "nc15__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تمنية زايد واحد",
+  "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "cle": "nc16",
+  "texte": "تسعود زايد واحد،",
+  "ids": [
+   "dit-0ae04a7a"
+  ],
+  "fichier": "nc16__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تسعود زايد واحد،",
+  "parlee": 2.59,
+  "alertes": []
+ },
+ {
+  "cle": "nc17",
+  "texte": "ربعة ناقص جوج،",
+  "ids": [
+   "dit-88c20cb1"
+  ],
+  "fichier": "nc17__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة ناقص جوج،",
+  "parlee": 2.6,
+  "alertes": []
+ },
+ {
+  "cle": "nc15",
+  "texte": "تمنية زايد واحد،",
+  "ids": [
+   "dit-a2db7244"
+  ],
+  "fichier": "nc15__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تمنية زايد واحد،",
+  "parlee": 2.58,
+  "alertes": []
+ },
+ {
+  "cle": "nc16",
+  "texte": "تسعود زايد واحد،",
+  "ids": [
+   "dit-0ae04a7a"
+  ],
+  "fichier": "nc16__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تسعود زايد واحد،",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "nc17",
+  "texte": "ربعة ناقص جوج،",
+  "ids": [
+   "dit-88c20cb1"
+  ],
+  "fichier": "nc17__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة ناقص جوج،",
+  "parlee": 3.32,
+  "alertes": []
+ },
+ {
+  "cle": "nc18",
+  "texte": "ستة ناقص تلاتة،",
+  "ids": [
+   "dit-f21610e4"
+  ],
+  "fichier": "nc18__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ستة ناقص تلاتة،",
+  "parlee": 2.93,
+  "alertes": []
+ },
+ {
+  "cle": "nc16",
+  "texte": "تسعود زايد واحد،",
+  "ids": [
+   "dit-0ae04a7a"
+  ],
+  "fichier": "nc16__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تسعود زايد واحد",
+  "parlee": 2.63,
+  "alertes": []
+ },
+ {
+  "cle": "nc17",
+  "texte": "ربعة ناقص جوج،",
+  "ids": [
+   "dit-88c20cb1"
+  ],
+  "fichier": "nc17__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ربعة ناقص جوج.",
+  "parlee": 2.88,
+  "alertes": []
+ },
+ {
+  "cle": "nc18",
+  "texte": "ستة ناقص تلاتة،",
+  "ids": [
+   "dit-f21610e4"
+  ],
+  "fichier": "nc18__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ستة ناقص تلاتة،",
+  "parlee": 2.72,
+  "alertes": []
+ },
+ {
+  "cle": "nc16",
+  "texte": "تسعود زايد واحد،",
+  "ids": [
+   "dit-0ae04a7a"
+  ],
+  "fichier": "nc16__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تسعود زايد واحد،",
+  "parlee": 2.02,
+  "alertes": []
+ },
+ {
+  "cle": "nc17",
+  "texte": "ربعة ناقص جوج،",
+  "ids": [
+   "dit-88c20cb1"
+  ],
+  "fichier": "nc17__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ربعة ناقص جوج،",
+  "parlee": 2.8,
+  "alertes": []
+ },
+ {
+  "cle": "nc18",
+  "texte": "ستة ناقص تلاتة،",
+  "ids": [
+   "dit-f21610e4"
+  ],
+  "fichier": "nc18__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ستة ناقص تلاتة،",
+  "parlee": 3.06,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "cle": "nc19",
+  "texte": "ستة ناقص خمسة،",
+  "ids": [
+   "dit-7ecc99a5"
+  ],
+  "fichier": "nc19__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ستة ناقص خمسة،",
+  "parlee": 2.93,
+  "alertes": []
+ },
+ {
+  "cle": "nc20",
+  "texte": "سبعة ناقص تلاتة،",
+  "ids": [
+   "dit-0dbf4f5c"
+  ],
+  "fichier": "nc20__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "سبعة ناقص تلاتة،",
+  "parlee": 2.66,
+  "alertes": []
+ },
+ {
+  "cle": "nc18",
+  "texte": "ستة ناقص تلاتة،",
+  "ids": [
+   "dit-f21610e4"
+  ],
+  "fichier": "nc18__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ستة ناقص تلاتة،",
+  "parlee": 3.07,
+  "alertes": []
+ },
+ {
+  "cle": "nc19",
+  "texte": "ستة ناقص خمسة،",
+  "ids": [
+   "dit-7ecc99a5"
+  ],
+  "fichier": "nc19__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ستة ناقص خمسة،",
+  "parlee": 2.84,
+  "alertes": []
+ },
+ {
+  "cle": "nc20",
+  "texte": "سبعة ناقص تلاتة،",
+  "ids": [
+   "dit-0dbf4f5c"
+  ],
+  "fichier": "nc20__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "سبعة ناقص تلاتة،",
+  "parlee": 3.41,
+  "alertes": []
+ },
+ {
+  "cle": "nc21",
+  "texte": "تمنية ناقص جوج،",
+  "ids": [
+   "dit-c0a69c5d"
+  ],
+  "fichier": "nc21__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تمنية ناقص جوج،",
+  "parlee": 2.59,
+  "alertes": []
+ },
+ {
+  "cle": "nc19",
+  "texte": "ستة ناقص خمسة،",
+  "ids": [
+   "dit-7ecc99a5"
+  ],
+  "fichier": "nc19__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ستة ناقص خمسة،",
+  "parlee": 2.81,
+  "alertes": []
+ },
+ {
+  "cle": "nc20",
+  "texte": "سبعة ناقص تلاتة،",
+  "ids": [
+   "dit-0dbf4f5c"
+  ],
+  "fichier": "nc20__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "سبعة ناقص تلاتة،",
+  "parlee": 2.92,
+  "alertes": []
+ },
+ {
+  "cle": "nc21",
+  "texte": "تمنية ناقص جوج،",
+  "ids": [
+   "dit-c0a69c5d"
+  ],
+  "fichier": "nc21__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تمنية ناقص جوج،",
+  "parlee": 3.03,
+  "alertes": []
+ },
+ {
+  "cle": "nc19",
+  "texte": "ستة ناقص خمسة،",
+  "ids": [
+   "dit-7ecc99a5"
+  ],
+  "fichier": "nc19__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ستة ناقص خمسة،",
+  "parlee": 1.98,
+  "alertes": []
+ },
+ {
+  "cle": "nc21",
+  "texte": "تمنية ناقص جوج،",
+  "ids": [
+   "dit-c0a69c5d"
+  ],
+  "fichier": "nc21__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تمنية ناقص جوج",
+  "parlee": 3,
+  "alertes": []
+ },
+ {
+  "cle": "nc20",
+  "texte": "سبعة ناقص تلاتة،",
+  "ids": [
+   "dit-0dbf4f5c"
+  ],
+  "fichier": "nc20__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "سبعة ناقص تلاتة،",
+  "parlee": 2.64,
+  "alertes": []
+ },
+ {
+  "cle": "nc22",
+  "texte": "تمنية ناقص تلاتة،",
+  "ids": [
+   "dit-06b5bef6"
+  ],
+  "fichier": "nc22__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تمنية ناقص تلاتة،",
+  "parlee": 2.04,
+  "alertes": []
+ },
+ {
+  "cle": "nc21",
+  "texte": "تمنية ناقص جوج،",
+  "ids": [
+   "dit-c0a69c5d"
+  ],
+  "fichier": "nc21__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تمنية ناقص جوج",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "nc23",
+  "texte": "تمنية ناقص سبعة،",
+  "ids": [
+   "dit-74f7179a"
+  ],
+  "fichier": "nc23__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تمنية ناقص سبعة،",
+  "parlee": 2.96,
+  "alertes": []
+ },
+ {
+  "cle": "nc22",
+  "texte": "تمنية ناقص تلاتة،",
+  "ids": [
+   "dit-06b5bef6"
+  ],
+  "fichier": "nc22__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تمنية ناقص تلاتة،",
+  "parlee": 3.12,
+  "alertes": []
+ },
+ {
+  "cle": "nc24",
+  "texte": "تسعود ناقص خمسة،",
+  "ids": [
+   "dit-bc4262ef"
+  ],
+  "fichier": "nc24__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تسعود ناقص خمسة،",
+  "parlee": 2.07,
+  "alertes": []
+ },
+ {
+  "cle": "nc22",
+  "texte": "تمنية ناقص تلاتة،",
+  "ids": [
+   "dit-06b5bef6"
+  ],
+  "fichier": "nc22__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تمنية ناقص تلاتة",
+  "parlee": 2.29,
+  "alertes": []
+ },
+ {
+  "cle": "nc23",
+  "texte": "تمنية ناقص سبعة،",
+  "ids": [
+   "dit-74f7179a"
+  ],
+  "fichier": "nc23__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تمنية ناقص سبعة،",
+  "parlee": 2.72,
+  "alertes": []
+ },
+ {
+  "cle": "nc24",
+  "texte": "تسعود ناقص خمسة،",
+  "ids": [
+   "dit-bc4262ef"
+  ],
+  "fichier": "nc24__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تسعود ناقص خمسة،",
+  "parlee": 2.37,
+  "alertes": []
+ },
+ {
+  "cle": "nc22",
+  "texte": "تمنية ناقص تلاتة،",
+  "ids": [
+   "dit-06b5bef6"
+  ],
+  "fichier": "nc22__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تمنية ناقص تلاتة،",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "cle": "nc23",
+  "texte": "تمنية ناقص سبعة،",
+  "ids": [
+   "dit-74f7179a"
+  ],
+  "fichier": "nc23__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تمنية ناقص سبعة،",
+  "parlee": 2.38,
+  "alertes": []
+ },
+ {
+  "cle": "nc24",
+  "texte": "تسعود ناقص خمسة،",
+  "ids": [
+   "dit-bc4262ef"
+  ],
+  "fichier": "nc24__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تسعود ناقص خمسة،",
+  "parlee": 2.31,
+  "alertes": []
+ },
+ {
+  "cle": "nc25",
+  "texte": "تسعود ناقص ستة،",
+  "ids": [
+   "dit-6764290b"
+  ],
+  "fichier": "nc25__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تسعود ناقص ستة،",
+  "parlee": 2.69,
+  "alertes": []
+ },
+ {
+  "cle": "nc23",
+  "texte": "تمنية ناقص سبعة،",
+  "ids": [
+   "dit-74f7179a"
+  ],
+  "fichier": "nc23__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تمنية ناقص سبعة",
+  "parlee": 2.3,
+  "alertes": []
+ },
+ {
+  "cle": "nc24",
+  "texte": "تسعود ناقص خمسة،",
+  "ids": [
+   "dit-bc4262ef"
+  ],
+  "fichier": "nc24__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تسعود ناقص خمسة،",
+  "parlee": 1.89,
+  "alertes": []
+ },
+ {
+  "cle": "nc25",
+  "texte": "تسعود ناقص ستة،",
+  "ids": [
+   "dit-6764290b"
+  ],
+  "fichier": "nc25__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تسعود ناقص ستة،",
+  "parlee": 2.22,
+  "alertes": []
+ },
+ {
+  "cle": "nc27",
+  "texte": "عشرة ناقص تلاتة،",
+  "ids": [
+   "dit-629cf823"
+  ],
+  "fichier": "nc27__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص تلاتة،",
+  "parlee": 2.39,
+  "alertes": []
+ },
+ {
+  "cle": "nc26",
+  "texte": "تسعود ناقص سبعة،",
+  "ids": [
+   "dit-00778e3a"
+  ],
+  "fichier": "nc26__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "تسعود ناقص سبعة،",
+  "parlee": 2.84,
+  "alertes": []
+ },
+ {
+  "cle": "nc25",
+  "texte": "تسعود ناقص ستة،",
+  "ids": [
+   "dit-6764290b"
+  ],
+  "fichier": "nc25__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تسعود ناقص ستة،",
+  "parlee": 2.73,
+  "alertes": []
+ },
+ {
+  "cle": "nc27",
+  "texte": "عشرة ناقص تلاتة،",
+  "ids": [
+   "dit-629cf823"
+  ],
+  "fichier": "nc27__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص تلاتة،",
+  "parlee": 1.79,
+  "alertes": []
+ },
+ {
+  "cle": "nc26",
+  "texte": "تسعود ناقص سبعة،",
+  "ids": [
+   "dit-00778e3a"
+  ],
+  "fichier": "nc26__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "تسعود ناقص سبعة،",
+  "parlee": 2.55,
+  "alertes": []
+ },
+ {
+  "cle": "nc25",
+  "texte": "تسعود ناقص ستة،",
+  "ids": [
+   "dit-6764290b"
+  ],
+  "fichier": "nc25__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تسعود ناقص ستة،",
+  "parlee": 1.81,
+  "alertes": []
+ },
+ {
+  "cle": "nc27",
+  "texte": "عشرة ناقص تلاتة،",
+  "ids": [
+   "dit-629cf823"
+  ],
+  "fichier": "nc27__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص تلاتة،",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "nc26",
+  "texte": "تسعود ناقص سبعة،",
+  "ids": [
+   "dit-00778e3a"
+  ],
+  "fichier": "nc26__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تسعود ناقص سبعة،",
+  "parlee": 2.91,
+  "alertes": []
+ },
+ {
+  "cle": "nc28",
+  "texte": "عشرة ناقص خمسة،",
+  "ids": [
+   "dit-27282b78"
+  ],
+  "fichier": "nc28__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص خمسة،",
+  "parlee": 1.73,
+  "alertes": []
+ },
+ {
+  "cle": "nc27",
+  "texte": "عشرة ناقص تلاتة،",
+  "ids": [
+   "dit-629cf823"
+  ],
+  "fichier": "nc27__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص تلاتة،",
+  "parlee": 2.27,
+  "alertes": []
+ },
+ {
+  "cle": "nc26",
+  "texte": "تسعود ناقص سبعة،",
+  "ids": [
+   "dit-00778e3a"
+  ],
+  "fichier": "nc26__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تسعود ناقص سبعة،",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "nc29",
+  "texte": "عشرة ناقص ستة،",
+  "ids": [
+   "dit-fb2b89dc"
+  ],
+  "fichier": "nc29__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص ستة،",
+  "parlee": 2.31,
+  "alertes": []
+ },
+ {
+  "cle": "nc28",
+  "texte": "عشرة ناقص خمسة،",
+  "ids": [
+   "dit-27282b78"
+  ],
+  "fichier": "nc28__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص خمسة،",
+  "parlee": 2.69,
+  "alertes": []
+ },
+ {
+  "cle": "nc30",
+  "texte": "عشرة ناقص سبعة،",
+  "ids": [
+   "dit-5c591cb5"
+  ],
+  "fichier": "nc30__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص سبعة،",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "cle": "nc28",
+  "texte": "عشرة ناقص خمسة،",
+  "ids": [
+   "dit-27282b78"
+  ],
+  "fichier": "nc28__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص خمسة",
+  "parlee": 2.25,
+  "alertes": []
+ },
+ {
+  "cle": "nc29",
+  "texte": "عشرة ناقص ستة،",
+  "ids": [
+   "dit-fb2b89dc"
+  ],
+  "fichier": "nc29__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص ستة،",
+  "parlee": 2.76,
+  "alertes": []
+ },
+ {
+  "cle": "nc30",
+  "texte": "عشرة ناقص سبعة،",
+  "ids": [
+   "dit-5c591cb5"
+  ],
+  "fichier": "nc30__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص سبعة،",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "cle": "nc28",
+  "texte": "عشرة ناقص خمسة،",
+  "ids": [
+   "dit-27282b78"
+  ],
+  "fichier": "nc28__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص خمسة.",
+  "parlee": 2.68,
+  "alertes": []
+ },
+ {
+  "cle": "nc29",
+  "texte": "عشرة ناقص ستة،",
+  "ids": [
+   "dit-fb2b89dc"
+  ],
+  "fichier": "nc29__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص ستة",
+  "parlee": 2.73,
+  "alertes": []
+ },
+ {
+  "cle": "nc30",
+  "texte": "عشرة ناقص سبعة،",
+  "ids": [
+   "dit-5c591cb5"
+  ],
+  "fichier": "nc30__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص سبعة،",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "cle": "nc31",
+  "texte": "عشرة ناقص تمنية،",
+  "ids": [
+   "dit-d0cd0316"
+  ],
+  "fichier": "nc31__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص تمنية،",
+  "parlee": 2.72,
+  "alertes": []
+ },
+ {
+  "cle": "nc29",
+  "texte": "عشرة ناقص ستة،",
+  "ids": [
+   "dit-fb2b89dc"
+  ],
+  "fichier": "nc29__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص ستة.",
+  "parlee": 1.87,
+  "alertes": []
+ },
+ {
+  "cle": "nc30",
+  "texte": "عشرة ناقص سبعة،",
+  "ids": [
+   "dit-5c591cb5"
+  ],
+  "fichier": "nc30__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص سبعة،",
+  "parlee": 2.54,
+  "alertes": []
+ },
+ {
+  "cle": "nc31",
+  "texte": "عشرة ناقص تمنية،",
+  "ids": [
+   "dit-d0cd0316"
+  ],
+  "fichier": "nc31__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص تمنية،",
+  "parlee": 2.33,
+  "alertes": []
+ },
+ {
+  "cle": "nc32",
+  "texte": "عشرة ناقص تسعود،",
+  "ids": [
+   "dit-1433d388"
+  ],
+  "fichier": "nc32__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص تسعود،",
+  "parlee": 3.01,
+  "alertes": []
+ },
+ {
+  "cle": "nc31",
+  "texte": "عشرة ناقص تمنية،",
+  "ids": [
+   "dit-d0cd0316"
+  ],
+  "fichier": "nc31__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص تمنية",
+  "parlee": 1.99,
+  "alertes": []
+ },
+ {
+  "cle": "nc32",
+  "texte": "عشرة ناقص تسعود،",
+  "ids": [
+   "dit-1433d388"
+  ],
+  "fichier": "nc32__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص تسعود،",
+  "parlee": 2.56,
+  "alertes": []
+ },
+ {
+  "cle": "nc31",
+  "texte": "عشرة ناقص تمنية،",
+  "ids": [
+   "dit-d0cd0316"
+  ],
+  "fichier": "nc31__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص تمنية",
+  "parlee": 2.55,
+  "alertes": []
+ },
+ {
+  "cle": "nc32",
+  "texte": "عشرة ناقص تسعود،",
+  "ids": [
+   "dit-1433d388"
+  ],
+  "fichier": "nc32__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "عشرة ناقص تسعود",
+  "parlee": 1.74,
+  "alertes": []
+ },
+ {
+  "cle": "nc32",
+  "texte": "عشرة ناقص تسعود،",
+  "ids": [
+   "dit-1433d388"
+  ],
+  "fichier": "nc32__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عشرة ناقص تسعود",
+  "parlee": 2.57,
+  "alertes": []
+ },
+ {
+  "cle": "na2",
+  "texte": "مرحبا بكم في كلماتي!",
+  "ids": [
+   "dit-89a5f63b"
+  ],
+  "fichier": "na2__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مرحبا بكم",
+  "parlee": 2.3,
+  "alertes": [
+   "mots manquants: في كلماتي"
+  ]
+ },
+ {
+  "cle": "na1",
+  "texte": "مرحبا",
+  "ids": [
+   "dit-80eff1a7"
+  ],
+  "fichier": "na1__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مرحبا",
+  "parlee": 0.57,
+  "alertes": []
+ },
+ {
+  "cle": "na3",
+  "texte": "تم تفعيل التنقل الصوتي",
+  "ids": [
+   "dit-f40d09bf"
+  ],
+  "fichier": "na3__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "تم تفعيل التنقل الصوتي",
+  "parlee": 3.21,
+  "alertes": []
+ },
+ {
+  "cle": "na1",
+  "texte": "مرحبا",
+  "ids": [
+   "dit-80eff1a7"
+  ],
+  "fichier": "na1__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "مرحبا",
+  "parlee": 0.55,
+  "alertes": []
+ },
+ {
+  "cle": "na2",
+  "texte": "مرحبا بكم في كلماتي!",
+  "ids": [
+   "dit-89a5f63b"
+  ],
+  "fichier": "na2__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مرحبا بكم في كلماتي!",
+  "parlee": 2.29,
+  "alertes": []
+ },
+ {
+  "cle": "na3",
+  "texte": "تم تفعيل التنقل الصوتي",
+  "ids": [
+   "dit-f40d09bf"
+  ],
+  "fichier": "na3__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "تم تفعيل التنقل الصوتي",
+  "parlee": 3.06,
+  "alertes": []
+ },
+ {
+  "cle": "na2",
+  "texte": "مرحبا بكم في كلماتي!",
+  "ids": [
+   "dit-89a5f63b"
+  ],
+  "fichier": "na2__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "مرحبا بكم في كلماتي!",
+  "parlee": 2.17,
+  "alertes": []
+ },
+ {
+  "cle": "na3",
+  "texte": "تم تفعيل التنقل الصوتي",
+  "ids": [
+   "dit-f40d09bf"
+  ],
+  "fichier": "na3__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "تم تفعيل التنقل الصوتي",
+  "parlee": 4.12,
+  "alertes": []
+ },
+ {
+  "cle": "na4",
+  "texte": "اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة.",
+  "ids": [
+   "dit-b2bddd3d"
+  ],
+  "fichier": "na4__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة.",
+  "parlee": 6.24,
+  "alertes": []
+ },
+ {
+  "cle": "na2",
+  "texte": "مرحبا بكم في كلماتي!",
+  "ids": [
+   "dit-89a5f63b"
+  ],
+  "fichier": "na2__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "مرحبا بكم في كلماتي!",
+  "parlee": 2.1,
+  "alertes": []
+ },
+ {
+  "cle": "na3",
+  "texte": "تم تفعيل التنقل الصوتي",
+  "ids": [
+   "dit-f40d09bf"
+  ],
+  "fichier": "na3__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "تم تفعيل التنقل الصوتي",
+  "parlee": 2.83,
+  "alertes": []
+ },
+ {
+  "cle": "na4",
+  "texte": "اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة.",
+  "ids": [
+   "dit-b2bddd3d"
+  ],
+  "fichier": "na4__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة.",
+  "parlee": 6.44,
+  "alertes": []
+ },
+ {
+  "cle": "na4",
+  "texte": "اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة.",
+  "ids": [
+   "dit-b2bddd3d"
+  ],
+  "fichier": "na4__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة.",
+  "parlee": 7.02,
+  "alertes": []
+ },
+ {
+  "cle": "na4",
+  "texte": "اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة.",
+  "ids": [
+   "dit-b2bddd3d"
+  ],
+  "fichier": "na4__2.5-flash-na-latest_Achird_V8_tdef_g44_seul__e1.wav",
+  "transcription": "اضغطوا على لغتكم. مكبر الصوت الصغير ينطق اسم كل لغة.",
+  "parlee": 4.96,
+  "alertes": []
  }
 ]
