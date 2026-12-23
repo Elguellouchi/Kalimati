@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { lanceDirectement } from './lance-directement.mjs';
 
 const LIVE_ORIGIN = 'https://elguellouchi.github.io';
 const LIVE_PATH = '/Kalimati/';
@@ -234,4 +234,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+if (lanceDirectement(import.meta.url)) await main();

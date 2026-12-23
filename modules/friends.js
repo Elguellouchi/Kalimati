@@ -1,10 +1,10 @@
-// friends.js — Conforme aux règles TSA de « Les amis de Kalimati.html » et « DESIGN.md » :.
+// friends.js — les 7 amis de Kalimati : bandeau, phrases, album d'autocollants et réglage du parent.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, speech.js, section-i18n.js, languages.js, intl-format.js.
-// API exportée : loadFriendsState, setFriendsHidden, renderFriendSvg, sayFriendPhrase, friendCompanionBanner, unlockFriendSticker, friendCalmRewardCard, openFriendsAlbumModal, friendsSettingsBox, areFriendsHidden…
-// État partagé : aucun.
-// Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Dépendances : db.js, util.js, speech.js, section-i18n.js, languages.js, intl-format.js, textes-enfant-monde.js, enregistrer.js.
+// API exportée : loadFriendsState, setFriendsHidden, renderFriendSvg, sayFriendPhrase, friendCompanionBanner, unlockFriendSticker, friendCalmRewardCard, openFriendsAlbumModal, friendsSettingsBox, FRIENDS, FRIEND_BY_ID, FRIEND_BY_MISSION.
+// État partagé : amis masqués et album, relus au démarrage et avant chaque autocollant.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME, par enregistrer.js.
+// Tests : tools/test-lot-al-a20.mjs, tools/test-i18n.mjs, e2e généraux.
 // 🌟 Les 7 Amis de Kalimati (1 compagnon par mission) + L'Album des Amis (récompense calme sans points ni chrono).
 // Conforme aux règles TSA de « Les amis de Kalimati.html » et « DESIGN.md » :
 // - Un seul ami à l'écran à la fois.
@@ -14,12 +14,22 @@
 import * as db from '../db.js';
 import { h, btn, dayKey, svgNode } from './util.js';
 import { speak, playVoiceFile } from '../speech.js';
-import { langueEcran, tx } from './section-i18n.js';
-import { formatDarijaText } from './languages.js';
+import { getActiveLang, langueEcran, tx } from './section-i18n.js';
+import { formatDarijaText, isExtraLang } from './languages.js';
 import { sortByLocale } from './intl-format.js';
+import { enLangue } from './textes-enfant-monde.js';
+import { enregistrer } from './enregistrer.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // v10.24 : la phrase d'un ami suit l'écriture darija choisie au réglage parent ; l'arabe ne tombe plus en français.
-const phraseText = (p, lang) => (lang === 'dr' ? (formatDarijaText(p) || p.fr) : lang === 'ar' ? (p.ar || p.fr) : p.fr);
+// Lot AL (A20-31) : dans les 8 autres langues, la phrase, l'espèce et l'espace de l'ami sont traduits (avant : français partout).
+const phraseText = (f, index, lang) => {
+  const p = f.phrases[index] || f.phrases[0];
+  if (lang === 'dr') return formatDarijaText(p) || p.fr;
+  return lang === 'ar' ? (p.ar || p.fr) : enLangue(lang, `${f.id}-${f.phrases.indexOf(p) + 1}`, p.fr);
+};
+const speciesOf = (f, lang) => enLangue(lang, `espece-${f.id}`, f.species);
+const fullName = (f, lang) => enLangue(lang, 'nomAmi', '{nom} {espece}', { nom: f.name, espece: speciesOf(f, lang) });
 
 const HIDE_FRIENDS_KEY = 'hideFriends';
 const ALBUM_KEY = 'friendsAlbum';
@@ -35,11 +45,9 @@ export async function loadFriendsState() {
   }
 }
 
-export const areFriendsHidden = () => hideFriendsCached;
-
 export async function setFriendsHidden(val) {
+  await db.setSetting(HIDE_FRIENDS_KEY, Boolean(val));
   hideFriendsCached = Boolean(val);
-  await db.setSetting(HIDE_FRIENDS_KEY, hideFriendsCached);
   document.dispatchEvent(new CustomEvent('kalimati-friends-changed', { detail: { hidden: hideFriendsCached } }));
 }
 
@@ -162,9 +170,6 @@ export const FRIENDS = [
     species: 'la petite loutre',
     missionId: 'talk',
     missionLabel: '🗣️ Parler & Atelier ortho',
-    objectLabel: 'Casque anti-bruit bleu et petit sac jaune',
-    roleDesc: 'Elle accueille l’enfant et l’aide à faire sa phrase. Elle fait des bulles quand l’enfant parle.',
-    colors: ['#D9A066', '#4FC3B8', '#F2C94C', '#5B8DEF'],
     phrases: [
       { fr: 'Bonjour ! Montre-moi ce que tu veux.', dr: 'Salam ! Werrini chnou bghiti.', ar: 'سلام! وريني شنو بغيتي' },
       { fr: 'Bravo, tu as dit ta phrase !', dr: 'Mzyan bezzaf, gelti jemla dyalek!', ar: 'مزيان بزاف، گلتي الجملة ديالك!' },
@@ -176,9 +181,6 @@ export const FRIENDS = [
     species: 'le petit fennec',
     missionId: 'session',
     missionLabel: '🎮 Jouer (Séance ABA)',
-    objectLabel: 'Pièce de puzzle lavande',
-    roleDesc: 'Il ouvre les jeux et les exercices. Il montre le geste à imiter et attend sans presser.',
-    colors: ['#E9C38F', '#FFF6E8', '#B7A6E0', '#F7C9C1'],
     phrases: [
       { fr: 'Écoute bien.', dr: 'Sme3 mzyan.', ar: 'سمع مزيان' },
       { fr: 'On joue ensemble ?', dr: 'Yallah nl3bou?', ar: 'يالله نلعبو؟' },
@@ -190,9 +192,6 @@ export const FRIENDS = [
     species: 'la tortue',
     missionId: 'routines',
     missionLabel: '📅 Ma journée (Planning)',
-    objectLabel: 'Sablier en bois sur sa carapace',
-    roleDesc: 'Il montre le planning, « D’abord / Ensuite » et le temps qui reste avant chaque changement.',
-    colors: ['#7FA88A', '#C8DEB0', '#E8D8B0', '#C08850'],
     phrases: [
       { fr: 'Doucement, doucement.', dr: 'Chwiya b chwiya.', ar: 'شوية بشوية' },
       { fr: 'D’abord ceci, ensuite cela.', dr: 'Daba hadi, men b3d hadik.', ar: 'دابا هادي، من بعد هاديك' },
@@ -204,9 +203,6 @@ export const FRIENDS = [
     species: 'la colombe',
     missionId: 'emotions',
     missionLabel: '😊 Émotions & famille',
-    objectLabel: 'Petit cœur rose',
-    roleDesc: 'Elle aide à nommer ce qu’on ressent. Elle montre une seule émotion à la fois.',
-    colors: ['#C9C6E6', '#E4E2F4', '#F4A9A0', '#F2B58C'],
     phrases: [
       { fr: 'Comment tu te sens ?', dr: 'Kifach kat7ess?', ar: 'كيفاش كتحس؟' },
       { fr: 'C’est normal d’être triste.', dr: '3adi tkoun 7zin.', ar: 'عادي تكون حزين' },
@@ -218,9 +214,6 @@ export const FRIENDS = [
     species: 'la petite chamelle',
     missionId: 'calm',
     missionLabel: '🌙 Coin calme',
-    objectLabel: 'Couverture tissée à rayures',
-    roleDesc: 'Sa bosse monte et descend lentement au rythme de la respiration.',
-    colors: ['#E8B48A', '#F3CDA8', '#4FC3B8', '#F2C94C'],
     phrases: [
       { fr: 'Respire avec moi.', dr: 'Tneffes m3aya.', ar: 'تنفس معايا' },
       { fr: 'Je suis là, avec toi.', dr: 'Ana hna, m3ak.', ar: 'أنا هنا، معاك' },
@@ -232,9 +225,6 @@ export const FRIENDS = [
     species: 'la petite chatte',
     missionId: 'hygiene',
     missionLabel: '🫧 Soins du corps',
-    objectLabel: 'Serviette rose et bulles de savon',
-    roleDesc: 'Elle guide les routines d’hygiène : mains, dents, visage, douche, ongles, toilettes. Une étape à la fois.',
-    colors: ['#C7D3DD', '#F7F3EC', '#F4B9B0', '#9BD0E6'],
     phrases: [
       { fr: 'On se lave les mains.', dr: 'Yallah nghslou yeddina.', ar: 'يالله نغسلو يدينا' },
       { fr: 'Tout propre !', dr: 'Nqi w zwin!', ar: 'نقي وزوين!' },
@@ -246,9 +236,6 @@ export const FRIENDS = [
     species: 'le petit hibou',
     missionId: 'stories',
     missionLabel: '📚 Histoires & école',
-    objectLabel: 'Livre vert ouvert',
-    roleDesc: 'Il tourne les pages des histoires sociales et compte jusqu’à dix avec l’enfant.',
-    colors: ['#C49A6C', '#EBD8BF', '#4FA3A0', '#F2B58C'],
     phrases: [
       { fr: 'Viens, on lit une histoire.', dr: 'Aji nqraw qissa.', ar: 'أجي نقراو قصة' },
       { fr: 'Un, deux, trois !', dr: 'Wa7ed, jouj, tlata!', ar: 'واحد، جوج، تلاتة!' },
@@ -260,11 +247,11 @@ export const FRIEND_BY_ID = new Map(FRIENDS.map((f) => [f.id, f]));
 export const FRIEND_BY_MISSION = new Map(FRIENDS.map((f) => [f.missionId, f]));
 
 // ---------- Rendu SVG d'un ami (avec pose douce : neutral, happy, sad, sleep) ----------
-export function renderFriendSvg(friendId = 'nour', { pose = 'neutral', size = 88 } = {}) {
+export function renderFriendSvg(friendId = 'nour', { pose = 'neutral', size = 88, lang = 'fr' } = {}) {
   const f = FRIEND_BY_ID.get(friendId) || FRIENDS[0];
   const inner = SVG_PATHS[f.id] || SVG_PATHS.nour;
   const svg = svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="100%" height="100%" role="img">${inner}</svg>`);
-  svg.setAttribute('aria-label', `${f.name} ${f.species}`);
+  svg.setAttribute('aria-label', fullName(f, lang));
   return h('span', {
     class: `friend-avatar friend-${f.id} pose-${pose}`,
     style: { width: `${size}px`, height: `${Math.round(size * 1.15)}px`, display: 'inline-flex' },
@@ -272,19 +259,19 @@ export function renderFriendSvg(friendId = 'nour', { pose = 'neutral', size = 88
 }
 
 // Prononce la phrase d'un ami uniquement lorsque l'enfant touche l'ami (jamais de son surprise).
-// Joue en priorité le fichier MP3 pré-généré par OpenAI (./voix/fr/ami-<id>-<1|2>.mp3 ou ./voix/dr/ami-<id>-<1|2>.mp3),
-// et bascule automatiquement sur la synthèse vocale du téléphone si le fichier MP3 n'est pas encore présent.
+// Français, darija et arabe : le son livré d'abord (./voix/fr/ami-<id>-<1|2>.mp3 ou ./voix/dr/ami-<id>-<1|2>.mp3), la voix du téléphone
+// seulement si ce son n'a pas pu être lu. Les 8 autres langues n'ont pas de son livré : la voix du téléphone dit la phrase traduite.
 export function sayFriendPhrase(friendId, { index = 0, lang = 'fr' } = {}) {
   const f = FRIEND_BY_ID.get(friendId) || FRIENDS[0];
   const phraseIdx = f.phrases[index] ? index : 0;
   const phrase = f.phrases[phraseIdx];
   if (!phrase) return;
+  if (isExtraLang(lang) && lang !== 'ar') { speak(phraseText(f, phraseIdx, lang), { lang }); return; }
   const darija = ['dr', 'ar'].includes(langueEcran(lang));
   const phoneVoice = () => (darija ? speak(phrase.ar || phrase.dr, { lang: 'ar' }) : speak(phrase.fr));
-  // v9.14 : voix Shimmer préparée à l'avance (2 phrases par ami), sinon voix du téléphone.
   const n = f.phrases[index] ? index + 1 : 1;
   if (n > 2) { phoneVoice(); return; }
-  playVoiceFile(`./voix/${darija ? 'dr' : 'fr'}/ami-${f.id}-${n}.mp3`).then((ok) => { if (!ok) phoneVoice(); });
+  playVoiceFile(`./voix/${darija ? 'dr' : 'fr'}/ami-${f.id}-${n}.mp3`).then((ok) => { if (ok === false) phoneVoice(); }); // Lot AL (A03-06) : coupée exprès (COUPE), la phrase n'est pas redite
 }
 
 // ---------- Bandeau compagnon en haut d'une mission (un seul ami à l'écran à la fois) ----------
@@ -293,12 +280,12 @@ export function friendCompanionBanner(missionOrFriendId, { lang: langue = 'fr', 
   if (hideFriendsCached) return null;
   const f = FRIEND_BY_MISSION.get(missionOrFriendId) || FRIEND_BY_ID.get(missionOrFriendId) || FRIENDS[0];
   const p = f.phrases[phraseIndex] || f.phrases[0];
-  const textPrimary = phraseText(p, lang);
+  const textPrimary = phraseText(f, phraseIndex, lang);
   // v10.24 : en darija comme en arabe, le bandeau ne garde que la langue de l'enfant — l'espèce de l'ami
   // et son glossa français étaient écrits en dur sur tous les écrans. En français, la darija reste
-  // dessous : c'est ce que l'adulte apprend avec l'enfant (comme le bouton 🚽).
+  // dessous : c'est ce que l'adulte apprend avec l'enfant (comme le bouton 🚽). Pas dans les 8 autres langues (A20-31).
   const langEnfant = lang === 'dr' || lang === 'ar';
-  const textSub = langEnfant ? null : p.dr;
+  const textSub = langEnfant || isExtraLang(lang) ? null : p.dr;
   const listen = tx('friendListen', lang, { name: f.name });
 
   const banner = h('button', {
@@ -311,54 +298,63 @@ export function friendCompanionBanner(missionOrFriendId, { lang: langue = 'fr', 
       sayFriendPhrase(f.id, { index: phraseIndex, lang });
     },
   },
-  renderFriendSvg(f.id, { pose, size: 74 }),
+  renderFriendSvg(f.id, { pose, size: 74, lang }),
   h('span', { class: 'friend-banner-text' },
-    h('strong', {}, langEnfant ? f.name : `${f.name} ${f.species}`),
+    h('strong', {}, langEnfant ? f.name : fullName(f, lang)),
     h('span', { class: 'friend-speech' }, `« ${textPrimary} »`),
     h('small', { class: 'friend-sub' }, textSub ? `${textSub} · ${listen}` : listen)));
   return banner;
 }
 
 // ---------- Récompense calme : L'Album des Amis (autocollant gagné après une mission, sans points ni chrono) ----------
+// Lot AL (A20-24) : l'album est relu et écrit d'un bloc. Une lecture ratée n'écrit rien : aucun ami déjà gagné ne se perd.
 export async function unlockFriendSticker(friendId, missionNote = '') {
-  await loadFriendsState();
   const f = FRIEND_BY_ID.get(friendId) || FRIEND_BY_MISSION.get(friendId) || FRIENDS[0];
-  const isNew = !albumCached.unlocked.includes(f.id);
-  if (isNew) albumCached.unlocked.push(f.id);
-  albumCached.history = [
-    { friendId: f.id, day: dayKey(), note: missionNote || f.missionLabel, ts: Date.now() },
-    ...(albumCached.history || []).slice(0, 49),
-  ];
-  await db.setSetting(ALBUM_KEY, albumCached);
-  return { friend: f, isNew, totalUnlocked: albumCached.unlocked.length };
+  let isNew = false;
+  const album = await db.updateSetting(ALBUM_KEY, (saved) => {
+    const kept = saved && Array.isArray(saved.unlocked) ? saved : albumCached;
+    isNew = !kept.unlocked.includes(f.id);
+    return {
+      ...kept,
+      unlocked: isNew ? [...kept.unlocked, f.id] : kept.unlocked,
+      // Pas encore montré à l'écran, mais gardé dans la sauvegarde et la synchro (donnees-famille.js, mergeAlbum).
+      history: [
+        { friendId: f.id, day: dayKey(), note: missionNote || f.missionLabel, ts: Date.now() },
+        ...(kept.history || []).slice(0, 49),
+      ],
+    };
+  });
+  albumCached = album;
+  return { friend: f, isNew, totalUnlocked: album.unlocked.length };
 }
 
 // Bannière de félicitations calme avec l'ami de la mission + bouton vers l'Album des Amis
-export function friendCalmRewardCard(friendId, { lang: langue = 'fr' } = {}) {
+// isNew faux : l'enfant a déjà cet ami (Nour dès le départ). Il vient dire bravo, il n'est pas « gagné » une deuxième fois (A20-32).
+export function friendCalmRewardCard(friendId, { lang: langue = 'fr', isNew = true } = {}) {
   const lang = langueEcran(langue);
   if (hideFriendsCached) return null;
   const f = FRIEND_BY_ID.get(friendId) || FRIEND_BY_MISSION.get(friendId) || FRIENDS[0];
-  const p = f.phrases[1] || f.phrases[0];
   return h('div', { class: `friend-reward-card friend-theme-${f.id}` },
-    renderFriendSvg(f.id, { pose: 'happy', size: 88 }),
+    renderFriendSvg(f.id, { pose: 'happy', size: 88, lang }),
     h('div', { class: 'stack' },
-      h('strong', {}, tx('friendWon', lang, { name: f.name, species: f.species })),
-      h('p', { class: 'note' }, phraseText(p, lang)),
+      h('strong', {}, isNew ? tx('friendWon', lang, { name: f.name, species: speciesOf(f, lang) }) : `🌟 ${lang === 'dr' || lang === 'ar' ? f.name : fullName(f, lang)}`),
+      h('p', { class: 'note' }, phraseText(f, 1, lang)),
       h('div', { class: 'row wrap' },
         btn(tx('listenName', lang, { name: f.name }), () => sayFriendPhrase(f.id, { index: 1, lang }), 'ghost tiny'),
         btn(tx('openAlbum', lang), () => openFriendsAlbumModal(lang), 'primary tiny'))));
 }
 
 // ---------- Modale « 📒 Mon Album des 7 Amis » ----------
-export async function openFriendsAlbumModal(langue = 'fr') {
+export async function openFriendsAlbumModal(langue = getActiveLang()) {
   const lang = langueEcran(langue);
-  await loadFriendsState();
+  await loadFriendsState().catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'friends_album_read_failed', { module: 'modules/friends.js', sev: 'warn' })); // l'album déjà lu s'ouvre quand même
+  if (document.querySelector('dialog.album-dialog[open]')) return; // double toucher : un seul album
   const dialog = h('dialog', { class: 'wizard-dialog album-dialog' });
   const close = () => { if (dialog.open) dialog.close(); dialog.remove(); };
+  dialog.addEventListener('close', () => dialog.remove()); // Lot AL (A20-33) : Échap et le bouton Retour d'Android ferment sans passer par ✕
 
   const cards = sortByLocale(FRIENDS, lang, (f) => f.name).map((f) => {
     const unlocked = albumCached.unlocked.includes(f.id);
-    const p = f.phrases[0];
     return h('button', {
       type: 'button',
       class: `album-friend-card${unlocked ? ' is-unlocked' : ' is-locked'}`,
@@ -366,11 +362,11 @@ export async function openFriendsAlbumModal(langue = 'fr') {
         if (unlocked) sayFriendPhrase(f.id, { index: 0, lang });
       },
     },
-    renderFriendSvg(f.id, { pose: unlocked ? 'happy' : 'sleep', size: 96 }),
+    renderFriendSvg(f.id, { pose: unlocked ? 'happy' : 'sleep', size: 96, lang }),
     h('strong', {}, `${unlocked ? '🌟 ' : '🔒 '}${f.name}`),
-    h('small', {}, f.species),
-    h('span', { class: 'album-mission-tag' }, f.missionLabel),
-    h('p', { class: 'album-phrase' }, unlocked ? phraseText(p, lang) : tx('albumLocked', lang)));
+    h('small', {}, speciesOf(f, lang)),
+    h('span', { class: 'album-mission-tag' }, enLangue(lang, `mission-${f.id}`, f.missionLabel)),
+    h('p', { class: 'album-phrase' }, unlocked ? phraseText(f, 0, lang) : tx('albumLocked', lang)));
   });
 
   dialog.append(
@@ -387,17 +383,20 @@ export async function openFriendsAlbumModal(langue = 'fr') {
 
 // ---------- Réglage Parent : Afficher / Masquer les 7 Amis ----------
 export function friendsSettingsBox() {
+  const note = h('p', { class: 'note', role: 'status' });
   const chk = h('input', {
     type: 'checkbox',
     checked: !hideFriendsCached ? 'checked' : null,
-    onchange: async (e) => {
-      await setFriendsHidden(!e.target.checked);
+    onchange: () => {
+      note.textContent = '';
+      return enregistrer(() => setFriendsHidden(!chk.checked), { note, annuler: () => { chk.checked = !hideFriendsCached; }, code: 'hide_friends', module: 'modules/friends.js' });
     },
   });
   return h('details', { class: 'card-box' },
     h('summary', {}, '🦦 Les 7 Amis de Kalimati (Nour, Fennou, Fakroun, Hmama, Jmimla, Mchicha, Bouma)'),
     h('div', { class: 'stack' },
       h('label', { class: 'check' }, chk, ' Afficher l’ami compagnon dans chaque espace enfant (un seul ami à la fois, mouvements lents)'),
+      note,
       h('p', { class: 'note' }, 'Chaque espace a son ami dédié : Nour (Parler), Fennou (Jouer), Fakroun (Ma journée), Hmama (Émotions), Jmimla (Coin calme), Mchicha (Soins du corps), Bouma (Histoires & école).'),
       h('div', { class: 'row' },
         btn('📒 Voir l’Album des 7 Amis', () => openFriendsAlbumModal(), 'ghost tiny'))));

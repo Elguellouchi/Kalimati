@@ -1,20 +1,24 @@
-// generate-darija-voices.mjs — fabrique sur le PC les mp3 darija (OpenAI, voix Shimmer) des mots du
-// lexique qui n'en ont pas encore. Aucun appel réseau n'est fait par l'application : ce script tourne
-// une seule fois, à la main, avec la clé du parent dans l'environnement.
-// Usage : node tools/generate-darija-voices.mjs [--dry-run] [--limit N]
-// Dépendances : lexique/lexique-v1.csv, voix/index.json (lecture/écriture).
-// Tests : aucun (script de fabrication, jamais chargé par l'application).
+// generate-darija-voices.mjs — ANCIEN OUTIL (voix Shimmer d'OpenAI). La voix de Kalimati est maintenant Achird, choisie par
+// Aziz le 21/12/2026 : ne pas s'en servir sans son accord. Gardé pour la liste des mots du lexique qui n'ont aucun son.
+// Aucun appel réseau n'est fait par l'application : ce script se lance à la main, sur le PC.
+// Usage : node tools/generate-darija-voices.mjs [--limit N]              → dit ce qui manque, n'écrit rien, n'appelle rien
+//         node tools/generate-darija-voices.mjs --ecrire [--limit N]     → fabrique seulement ces mots-là
+// Lot AL (A23-01) : un mot déjà dit, même sous un autre nom de fichier (jeu-…, dit-…), n'est jamais refait, et un fichier
+// qui existe n'est jamais remplacé. Avant, 358 sons Shimmer passaient devant les sons Achird.
+// Dépendances : lexique/lexique-v1.csv, voix/index.json (lecture ; écriture avec --ecrire).
+// Tests : tools/test-lot-al-out.mjs (choix des mots à faire).
 
-import { readFile, writeFile, stat } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lanceDirectement } from './lance-directement.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const KEY = process.env.OPENAI_API_KEY || '';
 const MODEL = 'gpt-4o-mini-tts';
 const VOICE = 'shimmer';
 const INSTRUCTIONS = 'Lis en darija marocaine, voix chaleureuse et claire, pour un enfant.';
-const dryRun = process.argv.includes('--dry-run');
+const ECRIRE = process.argv.includes('--ecrire');
 const limitArg = process.argv.indexOf('--limit');
 const LIMIT = limitArg > -1 ? Number(process.argv[limitArg + 1]) || 0 : 0;
 
@@ -40,10 +44,6 @@ function parseCsv(text) {
   return body.map((entry) => Object.fromEntries(header.map((name) => [name, entry[index[name]] ?? ''])));
 }
 
-async function fileExists(path) {
-  try { await stat(path); return true; } catch { return false; }
-}
-
 async function say(text) {
   const response = await fetch('https://api.openai.com/v1/audio/speech', {
     method: 'POST',
@@ -54,26 +54,46 @@ async function say(text) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-const words = parseCsv(await readFile(resolve(root, 'lexique/lexique-v1.csv'), 'utf8'));
-const index = JSON.parse(await readFile(resolve(root, 'voix/index.json'), 'utf8'));
-index.dr = index.dr || {};
-const todo = words.filter((word) => word.dr_ar && word.wordId);
-if (!dryRun && !KEY) {
-  console.error('Clé absente : placez OPENAI_API_KEY dans l’environnement (jamais dans le code).');
-  process.exit(1);
+// Rend les mots vraiment à faire et ceux qu'on laisse. La limite s'applique APRÈS le tri (A23-03) : relancer « --limit 20 »
+// prend les 20 suivants, pas toujours les mêmes.
+export function motsAFaire(words, dr = {}, existe = () => false, limite = 0) {
+  const dits = new Set(Object.values(dr));
+  const aFaire = [];
+  const gardes = [];
+  for (const word of words) {
+    if (!word.dr_ar || !word.wordId || dits.has(word.dr_ar)) continue;
+    if (existe(word.wordId)) { gardes.push(word); continue; } // un son est là, avec un autre texte : à regarder à la main
+    dits.add(word.dr_ar); // deux cartes, même mot : un seul son, retrouvé par le texte
+    aFaire.push(word);
+  }
+  return { aFaire: limite ? aFaire.slice(0, limite) : aFaire, total: aFaire.length, gardes };
 }
-let done = 0;
-for (const word of LIMIT ? todo.slice(0, LIMIT) : todo) {
-  const file = resolve(root, `voix/dr/${word.wordId}.mp3`);
-  if (!dryRun && index.dr[word.wordId] === word.dr_ar && await fileExists(file)) continue;
-  if (dryRun) { console.log(`[à faire] ${word.wordId} → ${word.dr_ar}`); continue; }
-  const audio = await say(word.dr_ar);
-  await writeFile(file, audio);
-  index.dr[word.wordId] = word.dr_ar;
-  done += 1;
-  console.log(`${word.wordId} : ok (${audio.length} octets)`);
-}
-if (!dryRun) {
-  await writeFile(resolve(root, 'voix/index.json'), `${JSON.stringify(index, null, 1)}\n`, 'utf8');
-  console.log(`voix darija fabriquées : ${done}. Relancer tools/import-lexique.mjs pour la liste des manquants.`);
+
+if (lanceDirectement(import.meta.url)) {
+  const words = parseCsv(await readFile(resolve(root, 'lexique/lexique-v1.csv'), 'utf8'));
+  const index = JSON.parse(await readFile(resolve(root, 'voix/index.json'), 'utf8'));
+  index.dr = index.dr || {};
+  const presents = new Set((await readdir(resolve(root, 'voix/dr'))).map((name) => name.replace(/\.mp3$/, '')));
+  const { aFaire, total, gardes } = motsAFaire(words, index.dr, (id) => presents.has(id), LIMIT);
+  for (const word of gardes) console.log(`[gardé] ${word.wordId} : un son existe avec un autre texte (« ${index.dr[word.wordId] || '?'} » → « ${word.dr_ar} ») ; rien n'est remplacé`);
+  if (!ECRIRE) {
+    for (const word of aFaire) console.log(`[à faire] ${word.wordId} → ${word.dr_ar}`);
+    console.log(`${total} mot(s) sans aucun son. Rien n'a été écrit (ajouter --ecrire pour fabriquer, avec l'accord d'Aziz : voix ${VOICE}, pas Achird).`);
+  } else {
+    if (!KEY) {
+      console.error('Clé absente : placez OPENAI_API_KEY dans l’environnement (jamais dans le code).');
+      process.exit(1);
+    }
+    let done = 0;
+    for (const word of aFaire) {
+      const audio = await say(word.dr_ar);
+      await writeFile(resolve(root, `voix/dr/${word.wordId}.mp3`), audio, { flag: 'wx' }); // « wx » : refuse un fichier qui existe
+      index.dr[word.wordId] = word.dr_ar;
+      // Écrit après chaque son (A23-02) : une panne au milieu ne perd rien de ce qui est déjà fait.
+      await writeFile(resolve(root, 'voix/index.json'), JSON.stringify(index, null, 1), 'utf8');
+      done += 1;
+      console.log(`${word.wordId} : ok (${audio.length} octets)`);
+    }
+    console.log(`voix darija fabriquées : ${done} sur ${total}. Ensuite : node tools/empreintes-voix.mjs && node tools/mesurer-voix.mjs && node tools/import-lexique.mjs`);
+  }
 }

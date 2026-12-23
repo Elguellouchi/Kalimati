@@ -85,6 +85,8 @@ Aucun UUID ni e-mail réel n’est versionné. Vérifier que la requête a bien 
 select public.kalimati_pro_purge_retention();
 ```
 
+Lot AL (A22-04) : sans `20261223130000_lot_al_serveur.sql`, l’e-mail et le numéro du praticien restent dans `auth.users`.
+
 La fonction supprime, en une transaction :
 
 - les dossiers `archived` dont `archived_at` date de plus de 12 mois (leurs instantanés partent en cascade) ;
@@ -161,7 +163,7 @@ EXIT=0
 
 La migration n’a **pas** été appliquée. Les points suivants doivent être exercés sur un projet de test, jamais en production directement :
 
-1. **Application du SQL** dans le SQL Editor : tables, trigger, 9 RPC, purge, droits. Vérifier qu’une réexécution ne casse rien.
+1. **Application du SQL** dans le SQL Editor : tables, trigger, 9 RPC, purge, droits. Ne pas le relancer : il annulerait les fichiers suivants (Lot AL, A22-06 ; une garde l’arrête).
 2. **Confirmation d’email** : activer « Confirm email » dans Authentication → Providers → Email ; créer un compte via l’application, vérifier que le profil `pending` apparaît avant confirmation, qu’aucune connexion n’est possible avant, puis après confirmation. Un compte `auth.users` créé **avant** le trigger n’a pas de profil : le backfiller explicitement (même bloc `insert … select … from auth.users`) avant de le connecter.
 3. **Trigger** : inscription avec `role = 'admin'` dans les métadonnées → le compte doit être `orthophoniste` et jamais admin. Inscription sans numéro → refus ; numéro à 7 ou 21 chiffres → refus ; numéro valide → profil `pending`.
 4. **Amorçage admin** : exécuter la requête du §4 avec l’email réel (hors dépôt), vérifier `1 row affected`, connexion, accès au tableau de bord, numéro visible, activation d’un praticien.

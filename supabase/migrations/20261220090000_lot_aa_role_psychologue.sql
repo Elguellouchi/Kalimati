@@ -6,6 +6,8 @@
 -- Il ne supprime aucune donnée : seules la contrainte de rôle et la liste de rôles
 -- du trigger d'inscription changent par rapport à 20261205090000_lot_pro_backend.sql.
 -- « admin » reste refusé à l'inscription (ramené à un praticien ordinaire).
+-- Les psychologues inscrits AVANT ce fichier gardent « orthophoniste » : lancer ensuite 20261223130000_lot_al_serveur.sql,
+-- qui remet leur vrai rôle (Lot AL, A22-25).
 --
 -- Avant de lancer, vérifier le nom de la contrainte :
 --   select conname from pg_constraint

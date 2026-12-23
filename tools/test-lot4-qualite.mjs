@@ -68,6 +68,8 @@ const FR_ONLY = [
   ['modules/trace-sound.js', /speak\(said, \{ lang: 'fr', rate: 0\.75, enFrancais: true \}\)/, 'son de lettre française'],
   // Lot AL (A14-03) : une lettre latine du prénom écrit par le parent (« Adam ») n'a de nom qu'avec la voix française ; avant, elle était muette en darija.
   ['modules/ex-academic.js', /speak\(nomLettre\(letter\), \/\[A-Za-z.*\{ lang: 'fr', enFrancais: true \}/, 'nom de lettre latine'],
+  // Lot AL (A15-50, A03-13) : la phrase que le parent a écrite dans son histoire ; avant, elle était muette en darija.
+  ['modules/stories.js', /speak\(texte, PHRASES_DORIGINE\.has\(texte\) \? \{\} : \{ lang: 'fr', enFrancais: true \}\)/, 'phrase écrite par le parent'],
 ];
 const files = ['app.js', 'speech.js', ...fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js') && f !== 'locales-data.js').map((f) => `modules/${f}`)];
 let forced = 0;

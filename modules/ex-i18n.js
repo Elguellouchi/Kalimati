@@ -1,21 +1,22 @@
 // ex-i18n.js — Traduction des consignes d'exercices (Lot R, L R-13).
 // Lot S (L S-11 et L S-13) : consignes et bravos traduits, variantes par étape.
 // Les consignes restent en français si aucune traduction n'est encore relue : jamais de texte vide.
-// L S-13 : les clés sans traduction sont notées une seule fois dans le journal local, sans donnée
-// personnelle, et restent consultables via missingExTranslations() pour la relecture native.
-// Dépendances : section-i18n.js (getDarijaScript, tx).
-// Lot S : dépend aussi de hasTxTranslation et error-log.js.
-// API exportée : exTx.
-// Lot S : exporte aussi exInstruction, exPraise, missingExTranslations, clearMissingExTranslations.
+// L S-13 : les clés sans traduction sont notées une seule fois dans le journal local, sans donnée personnelle
+// (la tournure ou un code court, jamais la phrase : A17-01).
+// Dépendances : section-i18n.js, languages.js, error-log.js, word-lang.js, arabe-repli.js, consignes-darija.js, phrases-darija.js,
+//   texte-dit.js, ecran-arabe.js, texte-arabe.js.
+// API exportée : exTx, exInstruction, exPraise, EX_TABLES (lu par filet-arabe.js) ;
+//   missingExTranslations et clearMissingExTranslations ne servent qu'aux essais (tools/).
 import { tx, hasTxTranslation, langueEcran } from './section-i18n.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { displayWord } from './word-lang.js';
+import { displayWord, darijaOf } from './word-lang.js';
 import { hasLatinWords, arabicFallback, arabicPart } from './arabe-repli.js';
 import { partieDarija } from './consignes-darija.js';
-import { noter } from './texte-dit.js';
+import { noter, enLettresArabes } from './texte-dit.js';
 import { phraseDarija } from './phrases-darija.js';
 import { arabicText } from './ecran-arabe.js';
+import { loadArabicTexts } from './texte-arabe.js';
 const nounMsa = (word) => { const found = arabicText(word, 'ar'); return hasLatinWords(found) ? null : found; };
 
 // Dictionnaire court : consignes très fréquentes des jeux (FR → darija latine, darija arabe, arabe).
@@ -95,19 +96,19 @@ const DICT = {
 
 // L S-13 : clés manquantes notées une seule fois par session (langue + clé), pour la relecture.
 const missingKeys = new Set();
-function noteMissing(kind, lang, key) {
-  const code = `${kind}:${lang || '?'}:${String(key || '').slice(0, 120)}`;
+// Lot AL (A17-01, A15-27) : une phrase peut contenir un prénom que l'application ne connaît pas. Le journal reçoit donc la
+// tournure sans ses mots (« Touche « … » … ») ou, pour une phrase entière, un code : sa longueur et une empreinte.
+const tournure = (re) => re.source.replace(/^\^|\$$/g, '').replace(/\(\.\+\??\)|\(\.\*\)/g, '…').replace(/\\/g, '');
+const empreinte = (texte) => `${texte.length}-${[...texte].reduce((n, c) => (Math.imul(n, 31) + c.codePointAt(0)) >>> 0, 7).toString(36)}`;
+function noteMissing(kind, lang, key, re = null) {
+  const texte = re ? tournure(re) : String(key || '');
+  const code = `${kind}:${lang || '?'}:${texte.slice(0, 120)}`;
   if (missingKeys.has(code)) return;
   missingKeys.add(code);
-  try {
-    // Le journal anonymise déjà les prénoms et coupe les textes trop longs.
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, `ex_i18n_manquant ${code}`, { module: 'modules/ex-i18n.js', sev: 'info' });
-  } catch {
-    // Journal indisponible : la clé reste dans la liste exportée pour la relecture.
-    missingKeys.add(code);
-  }
+  logDiagnostic(LOG_TYPES.JS_RUNTIME, `ex_i18n_manquant ${kind}:${lang || '?'}:${re ? texte : empreinte(texte)}`, { module: 'modules/ex-i18n.js', sev: 'info' });
 }
 
+// Pour les essais de tools/ : aucun écran ne montre cette liste.
 export function missingExTranslations() {
   return [...missingKeys];
 }
@@ -142,23 +143,53 @@ const OBJECT_TEMPLATES = new Set([
 // Lot AD (règle d'Aziz, 21/12) : en darija écrite en lettres arabes, jamais un mot français au milieu.
 // Darija si elle existe, sinon arabe classique (arabe-repli.js), sinon le français, noté pour la relecture.
 const arabeScript = (lang) => lang === 'dr' && getDarijaScript() !== 'latin';
+// Quand le mot EST l'exercice (« écris le mot : eau »), il garde sa langue.
+const MOT_EXERCICE = /^(?:Écris le mot|Par quelle lettre|Trouve la petite lettre)/;
 const nounAr = (word) => { const d = displayWord(word, 'dr', 'arabe'); return hasLatinWords(d) ? null : d; };
-function noFrench(text, lang, raw, entry = null) {
+function noFrench(text, lang, raw, entry = null, re = null) {
   if (!arabeScript(lang) || !hasLatinWords(text)) return text;
   const said = phraseDarija(raw); // Lot AI : la darija avant l'arabe classique, toujours
   if (said) return said;
   if (entry && entry.ar && !hasLatinWords(entry.ar)) return entry.ar;
   const classic = arabicFallback(raw, lang);
   if (classic) return classic;
-  noteMissing('melange', lang, raw);
+  if (MOT_EXERCICE.test(raw)) return text; // le mot français est l'exercice : ce n'est pas un manque
+  // Lot AL (A15-27) : « قيس «pomme» » est complété ici ; avant, il l'était à l'écran seulement, et le journal se remplissait de faux manques.
+  const complet = arabicText(text, lang);
+  if (!hasLatinWords(complet)) return complet;
+  noteMissing('melange', lang, raw, re);
   return text;
 }
 
 const serre = (text) => text.replace(/«\s+/g, '«').replace(/\s+»/g, '»'); // guillemets arabes collés au mot
 
+// Lot AL (A15-31) : darija écrite en lettres latines. Le mot du lexique en lettres latines, ou null s'il manque.
+// Un nombre, une lettre ou un prénom restent tels quels. « …, puis « pomme » » : chaque mot entre guillemets.
+function motLatin(part) {
+  if (!hasLatinWords(part)) return part;
+  if (/^, .*«/.test(part)) {
+    let complet = true;
+    const suite = part.replace(/« (.+?) »/g, (tout, mot) => {
+      const lat = motLatin(mot);
+      if (lat === null) complet = false;
+      return `« ${lat} »`;
+    });
+    return complet ? suite : null;
+  }
+  const trouve = darijaOf(part);
+  if (trouve) return trouve.lat || null;
+  return /^\p{Lu}[\p{Ll}'’-]+$/u.test(part) ? part : null;
+}
+// Sans ce mot, toute la consigne passe en lettres arabes : jamais « Wri li ce qui sert à couper ».
+// Les textes arabes ne sont pas chargés avec l'application quand la famille a choisi les lettres latines : on les demande ici.
+function toutEnArabe(fr, vars) {
+  loadArabicTexts();
+  const sansArticle = String(fr).replace(/^(Montre : )(?:le |la |l[’'])(?=.+ la boîte$)/, '$1');
+  const out = enLettresArabes(() => consigne(sansArticle, 'dr', vars));
+  return hasLatinWords(out) ? null : out;
+}
+
 // Lot AL (A03-30, A03-31) : la consigne rendue est notée avec sa langue et son texte en lettres arabes ; la voix les suit.
-// Quand le mot EST l'exercice (« écris le mot : eau »), il garde sa langue.
-const MOT_EXERCICE = /^(?:Écris le mot|Par quelle lettre|Trouve la petite lettre)/;
 export function exTx(fr, langue, vars) {
   const out = consigne(fr, langue, vars);
   const lang = langueEcran(langue);
@@ -222,7 +253,15 @@ function consigne(fr, langue, vars) {
       // Lot AD : en darija, le nom d'objet glissé dans la consigne (« Montre : verre ») devient son mot
       // darija (« وري: كاس ») quand le lexique le connaît. Jamais pour un prénom, une lettre à écrire
       // ou un mot à épeler : seulement les consignes de la liste OBJECT_TEMPLATES.
+      const latins = new Map(); // darija en lettres latines : morceau français → mot du lexique, ou null
       const parts = m.slice(1).map((part) => {
+        if (lang === 'dr' && !arabeScript(lang) && !MOT_EXERCICE.test(key)) {
+          latins.set(part, motLatin(part));
+          return latins.get(part) || part;
+        }
+        // Lot AL (A12-03) : « le chat sur la boîte » a sa phrase exacte ; mot à mot, elle devenait « d'une boîte ».
+        const exact = lang === 'ar' && / la boîte$/.test(part) ? arabicPart(part, nounMsa) : null;
+        if (exact) return exact;
         if (lang === 'ar' && hasLatinWords(part)) { const word = arabicText(part, 'ar'); return hasLatinWords(word) ? (arabicPart(part, nounMsa) || word) : word; } // Lot AE
         if (lang !== 'dr' || !OBJECT_TEMPLATES.has(re.source)) return part;
         const word = displayWord(part, 'dr', getDarijaScript());
@@ -230,14 +269,20 @@ function consigne(fr, langue, vars) {
         return arabeScript(lang) && hasLatinWords(word) ? (partieDarija(part, nounAr) || arabicPart(part, nounAr) || word) : word;
       });
       const out = make(...parts);
+      if ([...latins].some(([part, mot]) => mot === null && (/^, /.test(part) || out.dr.includes(part)))) {
+        const arabe = toutEnArabe(fr, vars);
+        if (arabe) return arabe;
+      }
       const translated = pickLang(out, lang);
-      if (translated !== null && translated !== undefined) return noFrench(withVars(translated, lang, vars), lang, key, out);
+      if (translated !== null && translated !== undefined) return noFrench(withVars(translated, lang, vars), lang, key, out, re);
     }
   }
   // L S-13 : pas de traduction trouvée → on note la clé et on garde la phrase française.
   if (!hasTxTranslation(raw, lang)) {
     if (arabeScript(lang) && arabicFallback(key, lang)) return arabicFallback(key, lang);
     if (arabeScript(lang) && hasTxTranslation(raw, 'ar')) return withVars(tx(raw, 'ar', vars), lang, vars);
+    const arabe = lang === 'dr' && !arabeScript(lang) ? toutEnArabe(fr, vars) : null; // Lot AL (A15-31)
+    if (arabe) return arabe;
     noteMissing('consigne', lang, raw);
     return key;
   }

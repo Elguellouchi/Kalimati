@@ -1,16 +1,17 @@
 // Fichier : modules/focus-goals.js
 // Rôle : Lot X — objectifs de la période et fiches conseils épinglées (réglages bornés et fusionnés par id).
 // Version : v10.93 (Lot X, L X-12 à L X-15).
-// Dépendances : goals.js (liste des objectifs ABLLS-R).
-// API exportée : FOCUS_KEY, PINNED_KEY, FOCUS_FREQ, FOCUS_PLACE, MAX_FOCUS, MAX_PINNED,
+// Dépendances : goals.js (liste des objectifs ABLLS-R), tips-cards.js, util.js (dates).
+// API exportée : FOCUS_KEY, PINNED_KEY, FOCUS_FREQ, FOCUS_PLACE, MAX_FOCUS, MAX_PINNED, isKnownGoalId,
 //   setFocus, removeFocus, normalizeFocus, activeFocus, pinTip, unpinTip, normalizePinned,
 //   activePinned, mergeById.
 // État partagé : aucun. Réglages IndexedDB « focusGoals » et « pinnedTips ».
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-x.mjs.
+// Tests : tools/test-lot-x.mjs, tools/test-lot-al-a21.mjs.
 
 import { GOALS } from './goals.js';
 import { TIP_IDS } from './tips-cards.js';
+import { addDays } from './util.js';
 
 export const FOCUS_KEY = 'focusGoals';
 export const PINNED_KEY = 'pinnedTips';
@@ -18,17 +19,18 @@ export const FOCUS_FREQ = ['1_jour', '3_jour', 'chaque_repas', '3_semaine', 'cha
 export const FOCUS_PLACE = ['maison', 'ecole', 'cabinet', 'partout'];
 export const MAX_FOCUS = 3;
 export const MAX_PINNED = 3;
-const MAX_ITEMS = 60;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const goalIds = new Set(GOALS.map((goal) => goal.id));
 const tipIds = new Set(TIP_IDS);
 export const isKnownGoalId = (id) => goalIds.has(id);
-const validDay = (value) => typeof value === 'string' && DAY_RE.test(value) && !Number.isNaN(Date.parse(value));
+const validDay = (value) => typeof value === 'string' && DAY_RE.test(value) && addDays(value, 0) === value; // 31 février refusé partout (A18-43)
 const stampOf = (value) => {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
 };
+// Lot AL : le dernier geste de l'adulte gagne toujours, même si l'autre téléphone a une heure en avance (A04-19).
+const after = (previous, ts) => Math.max(stampOf(ts), previous ? stampOf(previous.updatedAt) + 1 : 0);
 const itemKey = (item) => (item && typeof item === 'object' ? (item.id || item.goalId || item.tipId) : null);
 
 function cleanFocusItem(raw) {
@@ -47,6 +49,14 @@ function cleanFocusItem(raw) {
   };
 }
 
+// Lot AL (A21-30, A04-18) : s'il y a plus de `max` choix actifs (deux téléphones), les plus RÉCENTS restent : celui que l'adulte vient
+// de choisir n'est plus jeté. Toutes les traces de retrait restent : la liste est bornée par le nombre d'objectifs et de fiches.
+function keepRecent(items, max) {
+  const list = items.slice().sort((a, b) => a.updatedAt - b.updatedAt);
+  const active = list.filter((item) => !item.deleted).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, max);
+  return list.filter((item) => item.deleted || active.includes(item));
+}
+
 export function normalizeFocus(raw) {
   if (!Array.isArray(raw)) return [];
   const byId = new Map();
@@ -56,34 +66,27 @@ export function normalizeFocus(raw) {
     const previous = byId.get(clean.goalId);
     if (!previous || clean.updatedAt > previous.updatedAt) byId.set(clean.goalId, clean);
   }
-  const list = [...byId.values()].sort((a, b) => a.updatedAt - b.updatedAt);
-  let active = 0;
-  const kept = [];
-  for (const item of list) {
-    if (item.deleted) kept.push(item);
-    else if (active < MAX_FOCUS) { kept.push(item); active += 1; }
-  }
-  return kept.slice(-MAX_ITEMS);
+  return keepRecent([...byId.values()], MAX_FOCUS);
 }
 
 export const activeFocus = (raw) => normalizeFocus(raw).filter((item) => !item.deleted);
 
 // Refuse un 4e objectif actif et tout objectif absent de goals.js : la liste est rendue inchangée.
-export function setFocus(list, item, { ts = 0 } = {}) {
+export function setFocus(list, item, { ts } = {}) {
   const base = normalizeFocus(list);
   if (!item || typeof item !== 'object') return base;
   const goalId = typeof item.goalId === 'string' ? item.goalId : '';
   if (!goalIds.has(goalId) || !FOCUS_FREQ.includes(item.freq) || !FOCUS_PLACE.includes(item.place)) return base;
   if (item.deleted === true) return base;
-  const stamp = stampOf(ts ?? item.updatedAt);
-  const existing = base.find((entry) => entry.goalId === goalId && !entry.deleted) || null;
+  const previous = base.find((entry) => entry.goalId === goalId);
+  const existing = previous && !previous.deleted ? previous : null;
   if (!existing && base.filter((entry) => !entry.deleted).length >= MAX_FOCUS) return base;
   const clean = {
     goalId,
     freq: item.freq,
     place: item.place,
-    since: validDay(item.since) ? item.since : (existing?.since || null),
-    updatedAt: stamp,
+    since: existing?.since || (validDay(item.since) ? item.since : null), // changer la fréquence garde la date de début (A21-29)
+    updatedAt: after(previous, ts ?? item.updatedAt),
   };
   return normalizeFocus([...base.filter((entry) => entry.goalId !== goalId), clean]);
 }
@@ -92,8 +95,7 @@ export function removeFocus(list, goalId, { ts = 0 } = {}) {
   const base = normalizeFocus(list);
   const existing = base.find((entry) => entry.goalId === goalId && !entry.deleted);
   if (!existing) return base;
-  const stamp = stampOf(ts);
-  return normalizeFocus([...base.filter((entry) => entry.goalId !== goalId), { goalId, deleted: true, updatedAt: stamp }]);
+  return normalizeFocus([...base.filter((entry) => entry.goalId !== goalId), { goalId, deleted: true, updatedAt: after(existing, ts) }]);
 }
 
 function cleanPinnedItem(raw) {
@@ -114,14 +116,7 @@ export function normalizePinned(raw) {
     const previous = byId.get(clean.tipId);
     if (!previous || clean.updatedAt > previous.updatedAt) byId.set(clean.tipId, clean);
   }
-  const list = [...byId.values()].sort((a, b) => a.updatedAt - b.updatedAt);
-  let active = 0;
-  const kept = [];
-  for (const item of list) {
-    if (item.deleted) kept.push(item);
-    else if (active < MAX_PINNED) { kept.push(item); active += 1; }
-  }
-  return kept.slice(-MAX_ITEMS);
+  return keepRecent([...byId.values()], MAX_PINNED);
 }
 
 export const activePinned = (raw) => normalizePinned(raw).filter((item) => !item.deleted);
@@ -131,17 +126,19 @@ export function pinTip(list, tipId, { ts = 0 } = {}) {
   if (typeof tipId !== 'string' || !/^[a-z][a-z0-9_-]{0,39}$/.test(tipId) || !tipIds.has(tipId)) return base;
   if (base.some((item) => item.tipId === tipId && !item.deleted)) return base;
   if (base.filter((item) => !item.deleted).length >= MAX_PINNED) return base;
-  const clean = { tipId, since: null, updatedAt: stampOf(ts) };
+  const clean = { tipId, since: null, updatedAt: after(base.find((item) => item.tipId === tipId), ts) };
   return normalizePinned([...base.filter((item) => item.tipId !== tipId), clean]);
 }
 
 export function unpinTip(list, tipId, { ts = 0 } = {}) {
   const base = normalizePinned(list);
-  if (!base.some((item) => item.tipId === tipId && !item.deleted)) return base;
-  return normalizePinned([...base.filter((item) => item.tipId !== tipId), { tipId, deleted: true, updatedAt: stampOf(ts) }]);
+  const existing = base.find((item) => item.tipId === tipId && !item.deleted);
+  if (!existing) return base;
+  return normalizePinned([...base.filter((item) => item.tipId !== tipId), { tipId, deleted: true, updatedAt: after(existing, ts) }]);
 }
 
-// Fusion générique par id (id, goalId ou tipId) : la version au plus grand updatedAt gagne.
+// Fusion générique par id (id, goalId ou tipId) : la version au plus grand updatedAt gagne. Rien n'est coupé ici (A21-11) :
+// celui qui l'appelle passe ensuite par normalizeFocus ou normalizePinned.
 export function mergeById(local, remote) {
   const byId = new Map();
   const take = (list) => {
@@ -159,5 +156,5 @@ export function mergeById(local, remote) {
   };
   take(local);
   take(remote);
-  return [...byId.values()].slice(-MAX_ITEMS);
+  return [...byId.values()];
 }

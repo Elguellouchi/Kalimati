@@ -410,6 +410,13 @@ html.motion-reduced *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+/* Lot AL (A20-21) : les repères de temps gardent leur durée, comme pour le réglage du téléphone (style.css). Sans cela, le
+   sablier d'attente et la barre de mousse étaient vides dès la première seconde. */
+html.motion-reduced .hourglass-fill:not(.no-anim) { transition: transform var(--hourglass-s, 4s) linear !important; }
+html.motion-reduced .bubble-fill { animation: bubble-drain var(--bubble-s, 10s) linear forwards !important; }
+html.motion-reduced .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) linear both !important; }
+html.motion-reduced .lock.holding::after { animation: fill 3s linear forwards !important; }
+html.motion-reduced .dwell-ring-bar { transition: width var(--dwell-ms, 1200ms) linear !important; }
 
 /* Lot AL (A20-21) : ce qui montre le temps qui passe n'est pas un décor. Le sablier, la barre de bulles, la barre du jeu
    suivant, l'appui long du cadenas et l'anneau du regard gardent leur durée, comme avec le réglage du téléphone

@@ -135,7 +135,8 @@ for (const oldText of ['Patient ${patients.length + 1}', 'Créer le patient', 'N
 }
 for (const newText of ['Surnom local de l’enfant', 'Dossier créé.', 'Créer le dossier', 'Nouveau dossier',
   'Nouvelle fiche reçue', 'Dossier retiré du cabinet', 'Fiche de suivi', 'Aucun dossier dans le cabinet',
-  'Enfant ${patients.length + 1}', 'dossier(s) · moyenne d’autonomie', "reconnaître l’enfant"]) {
+  // Lot AL (A07-17) : le numéro suit le plus grand numéro déjà donné ; compter les dossiers redonnait un numéro déjà pris.
+  'Enfant ${nextChildNumber(patients)}', 'dossier(s) · moyenne d’autonomie', "reconnaître l’enfant"]) {
   assert.ok(cabinet.includes(newText), `cabinet : nouveau texte « ${newText} »`);
 }
 const proCabinet = read('modules/pro-cabinet.js');
@@ -299,7 +300,7 @@ ok('L AA-16 — onglet « Résumé 60 s » en premier, bloc au-dessus des indica
 // 11. Tailles, précache, version v10.95, ligne de commande des tests.
 assert.ok(lines('modules/cabinet.js') <= 795, `cabinet.js ${lines('modules/cabinet.js')} lignes (≤ 795)`);
 assert.ok(lines('modules/clinique.js') <= 777, `clinique.js ${lines('modules/clinique.js')} lignes (≤ 777)`);
-assert.equal(lines('modules/dashboard.js'), 786, 'dashboard.js reste à 786 lignes');
+assert.ok(lines('modules/dashboard.js') <= 786, 'dashboard.js ne grossit pas (≤ 786 lignes)'); // Lot AL (A16) : les réglages de voix sont dans dashboard-voix.js
 for (const file of ['modules/plan-draft.js', 'modules/cabinet-plan-picker.js', 'modules/cabinet-hub-actions.js',
   'modules/cabinet.js', 'modules/clinique.js', 'modules/dashboard.js', 'modules/brief-view.js', 'modules/util.js']) {
   assert.ok(lines(file) < 800, `${file} sous 800 lignes (${lines(file)})`);

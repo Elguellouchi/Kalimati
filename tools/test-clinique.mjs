@@ -34,7 +34,9 @@ for (const key of ['daily', 'verbs', 'stop', 'signs', 'life', 'pain', 'draw', 'u
   has('modules/clinique.js', new RegExp(`${key}: \\(\\) =>`), `atelier manquant : ${key}`);
 }
 has('modules/clinique.js', /MATRICES/, 'les matrices Verbe + 3 compléments doivent exister');
-has('modules/clinique.js', /startListening/, 'la séance du jour doit écouter la voix localement');
+// Lot AL (A07-27) : l'écoute passe par creerMicro (capteurs.js, qui appelle startListening de media.js) : un seul micro, toujours refermé.
+has('modules/clinique.js', /creerMicro\(\)[\s\S]*micro\.ecouter\(/, 'la séance du jour doit écouter la voix localement');
+has('modules/capteurs.js', /ecouteur = startListening/, 'le micro commun doit rester celui du téléphone, sans réseau');
 has('db.js', /DB_VERSION = 13/, 'db.js doit être en version 13 (life_book + followups + plan moteur + journal + séances de mesure)');
 has('db.js', /createObjectStore\('life_book'/, 'le store life_book doit être créé');
 has('db.js', /putLifeBook|getAllLifeBook/, 'les accès au cahier de vie doivent exister');

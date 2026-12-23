@@ -462,7 +462,10 @@ await press(screen, 'Copier', 40);
 assert.equal(screen.all((n) => n.tag === 'code' && !n.hidden).length, before + 1, 'A05-44 : l’adresse apparaît quand la copie est refusée');
 assert.match(read('modules/admin-beta.js'), /openSetupWizard\(\{ inviteCode: invite\.code, onDone: openConsole, dryRun: true \}\)/, 'A05-07');
 const wizard = read('modules/admin-files.js');
-assert.match(wizard, /maintenant ✅', async \(\) => \{\n\s+if \(dryRun\) \{\n\s+closeWizard\(\);[\s\S]{0,200}?return;\n\s+\}\n\s+await saveProfile/, 'A05-07 : l’essai sort avant la première écriture');
+// Lot AL (A06-43) : les écritures sont dans « enregistrer », appelée une seule fois, après la sortie de l'essai (essayé en vrai dans test-lot-al-a06).
+assert.match(wizard, /maintenant ✅', async \(\) => \{\n\s+if \(dryRun\) \{\n\s+closeWizard\(\);[\s\S]{0,200}?return;\n\s+\}\n[^{}]{0,260}if \(!await enregistrer\(\)\)/, 'A05-07 : l’essai sort avant la première écriture');
+assert.equal(wizard.match(/await enregistrer\(\)/g).length, 1, 'A05-07');
+assert.equal(wizard.match(/await saveProfile\(/g).length, 1, 'A05-07');
 ok('Invitations et console : aucun faux compteur, aucune porte ouverte par une lecture ratée');
 
 // ---------- 9. Mode équipe, adresses, textes des stores (A05-26, 27, 28, 45, 46, 50, 51) ----------

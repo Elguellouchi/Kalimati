@@ -7,6 +7,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { lanceDirectement } from './lance-directement.mjs';
 
 // Les modules de l'appli attendent un navigateur : petits remplaçants, seulement pour les lire ici.
 for (const name of ['Element', 'DocumentFragment', 'Document', 'HTMLElement']) if (!globalThis[name]) globalThis[name] = class {};
@@ -34,7 +35,7 @@ export async function amazighCards(root = ROOT) {
   return out;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (lanceDirectement(import.meta.url)) {
   const cards = await amazighCards();
   await writeFile(join(ROOT, 'tools/amazigh-cards.json'), `${JSON.stringify({ note: 'Fichier fabriqué par tools/export-amazigh-cards.mjs. Ne pas modifier à la main.', count: cards.length, cards }, null, 1)}\n`);
   console.log(`tools/amazigh-cards.json : ${cards.length} cartes.`);

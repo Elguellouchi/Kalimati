@@ -50,6 +50,7 @@ export const DARIJA = [
   ['Cuisine et vaisselle', 'كوزينة'], ['Le pied', 'رجل'], ['Un rond', 'دوّارة'],
   ['Bravo, un jeton !', 'برافو، نجمة!'], ['Le repas est fini.', 'تم! كلشي سالا'], ['Dix passes, bravo !', 'برافو، عشرة!'],
   ['Bravo, le collier est fini !', 'برافو، سالينا!'], ['Le regroupement est fini.', 'تم! كلشي سالا'], ['Bravo, beau tracé !', 'برافو، زوين!'],
+  ['Son', 'الصوت'], ['Le son', 'الصوت'], // Lot AL (A19-35) : la colonne « Son » du bilan devenait « ديالو » (à lui)
   ['Bravo, cinq échanges !', 'برافو، خمسة!'], ['Gagné !', 'برافو، سالينا!'], ['Bravo, compte à rebours terminé !', 'برافو، سالينا!'],
 ];
 

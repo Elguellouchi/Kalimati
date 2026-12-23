@@ -67,9 +67,12 @@ const {
 const miroir = read('modules/atelier-miroir.js');
 assert.match(miroir, /from '\.\/auto-rating\.js'/, 'le miroir importe rateFromOutcome');
 assert.equal((miroir.match(/rateFromOutcome\(/g) || []).length, 1, 'le miroir écrit un seul essai par appui');
-assert.match(miroir, /getUserMedia\(\{ video: \{ facingMode: 'user' \}, audio: false \}\)/, 'caméra frontale, sans micro');
-assert.match(miroir, /stream\.getTracks\(\)\.forEach/, 'le flux est bien parcouru pour être coupé');
-assert.match(miroir, /track\.stop\(\)/, 'chaque piste du flux est arrêtée');
+// Lot AL (A15-08) : la caméra passe par capteurs.js, qui la referme même si l'écran est quitté pendant la demande.
+const capteurs = read('modules/capteurs.js');
+assert.match(miroir, /camera\.ouvrir\(\{ video: \{ facingMode: 'user' \}, audio: false \}\)/, 'caméra frontale, sans micro');
+assert.match(miroir, /camera\.fermer\(\)/, 'le miroir referme sa caméra');
+assert.match(capteurs, /stream\?\.getTracks\(\)\.forEach/, 'le flux est bien parcouru pour être coupé');
+assert.match(capteurs, /track\.stop\(\)/, 'chaque piste du flux est arrêtée');
 assert.match(miroir, /visibilitychange/, 'l’onglet en arrière-plan coupe la caméra');
 assert.match(miroir, /ctx\.onCleanup/, 'la fermeture de l’écran passe par ctx.onCleanup');
 assert.match(miroir, /removeEventListener\('visibilitychange'/, 'l’écouteur est retiré au nettoyage');

@@ -60,13 +60,13 @@ export const GOALS = [
 
   { id: 'E.1', title: 'Répéter 10 mots de 2 syllabes', criterion: '8/10 pour chacun des 10 mots', rule: { type: 'perItem', need: 8, of: 10, items: 10 } },
   { id: 'E.2', title: 'Imiter une phrase de 2-3 mots', criterion: '4/5 pour 5 phrases', rule: { type: 'perItem', need: 4, of: 5, items: 5 } },
-  { id: 'E.3', title: 'Clarté de /t/, /d/, /k/', criterion: 'Relu par l’orthophoniste', rule: { type: 'manual' } },
+  { id: 'E.3', title: 'Clarté de /t/, /d/, /k/', criterion: 'Relu par l’orthophoniste', rule: { type: 'manual', phonemes: 3 } },
 
   { id: 'F.1', title: 'PECS phase 1 : échanger une image', criterion: '8/10, 5 images, 3 séances', rule: S3(0.8, 10, { minDistinct: 5 }) },
   { id: 'F.2', title: 'PECS phase 2 : se déplacer vers l’adulte (≥ 2 m)', criterion: '8/10 à 2 m, 3 séances', rule: S3(0.8) },
   { id: 'F.3', title: 'Vocaliser pendant l’échange PECS', criterion: 'Au moins 5 essais sur 10', rule: { type: 'ratio', need: 5, of: 10 } },
 
-  { id: 'G.1', title: 'Dénommer 15 images sans question', criterion: '12/15 sur 3 séances consécutives', rule: { type: 'sessionsDistinct', perSession: 12, sessions: 3 } },
+  { id: 'G.1', title: 'Dénommer 15 images sans question', criterion: '12/15 sur 3 séances consécutives', rule: { type: 'sessionsDistinct', perSession: 12, of: 15, sessions: 3 } },
   { id: 'G.2', title: 'Dénommer 10 verbes d’action', criterion: '80 % sur 10 verbes', rule: { type: 'repertoire', items: 10, ratio: 0.8 } },
   { id: 'G.3', title: 'Dénommer à la maison et en classe', criterion: 'Au moins 8 items sur 15', rule: { type: 'distinct', min: 8 } },
 
@@ -90,9 +90,9 @@ export const GOALS = [
 
   { id: 'P.1', title: 'Généraliser 5 compétences à la maison', criterion: '5 compétences sur 4 semaines', rule: { type: 'envSkills', env: 'home', min: 5 } },
   { id: 'P.2', title: 'Généraliser 5 compétences à l’école', criterion: '5 compétences sur 4 semaines', rule: { type: 'envSkills', env: 'school', min: 5 } },
-  { id: 'P.3', title: 'Mêmes réponses avec 3 intervenants', criterion: '80 % avec chacun des 3', rule: { type: 'interveners', ratio: 0.8, minTrials: 5 } },
+  { id: 'P.3', title: 'Mêmes réponses avec 3 intervenants', criterion: '80 % avec chacun des 3', rule: { type: 'interveners', people: 3, ratio: 0.8, minTrials: 5 } },
 
-  { id: 'Q.1', title: 'Reconnaître et nommer 10 lettres', criterion: '8/10 sur 3 séances consécutives', rule: { type: 'sessionsDistinct', perSession: 8, sessions: 3 } },
+  { id: 'Q.1', title: 'Reconnaître et nommer 10 lettres', criterion: '8/10 sur 3 séances consécutives', rule: { type: 'sessionsDistinct', perSession: 8, of: 10, sessions: 3 } },
   { id: 'Q.2', title: 'Associer 5 sons à leur lettre', criterion: '80 % pour les 5 sons', rule: { type: 'perItem', need: 4, of: 5, items: 5 } },
   { id: 'Q.3', title: 'Lire une syllabe CV par assemblage', criterion: '5 syllabes sur 3 séances', rule: { type: 'sessionsDistinct', perSession: 5, sessions: 3 } },
 

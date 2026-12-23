@@ -4,11 +4,11 @@
 // API exportée : createCardLoader.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, LOG_TYPES.UX_FRICTION.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-al-a01.mjs, e2e généraux.
 // Fichier : modules/app-boot.js
 // Rôle : chargement des cartes au démarrage — migrations v1 → v3 → v10, empreinte des places,
 //        calcul des positions sans jamais perdre une carte ni une photo d'un téléphone.
-// Dépend de : db.js, data.js, aba.js, card-migration.js, grid-layout.js, error-log.js.
+// Dépend de : db.js, data.js, aba.js, card-migration.js, grid-layout.js, mots-corriges.js, error-log.js.
 // Aucune donnée personnelle en dur. Version : v10.62 (Lot 17).
 
 import { corrigerMots } from './mots-corriges.js';
@@ -40,9 +40,9 @@ async function seedOrMigrateCards(cards, settings) {
   }
   if (!settings.v3migrated) {
     const next = migrateCards(cards, settings.v2migrated ? 2 : 1, { defaults: defaultCards(), selfId: SELF_CARD_ID, firstName: profile.name });
+    // Lot AL (A01-02) : les cartes remplacées ne sont effacées qu'après l'écriture des nouvelles (voir loadCards).
     const kept = new Set(next.map((c) => c.id));
-    await Promise.all(cards.filter((c) => !kept.has(c.id)).map((c) => db.deleteCard(c.id)));
-    return { cards: next, changed: true };
+    return { cards: next, changed: true, stale: cards.filter((c) => !kept.has(c.id)).map((c) => c.id) };
   }
   return { cards, changed: false };
 }
@@ -103,15 +103,33 @@ async function renamePersonCards(cards, settings) {
 const LOAD_KEYS = ['seeded', 'v2migrated', 'v3migrated', 'v7migrated', 'v92migrated', 'v10.20migrated', 'layoutFingerprint'];
 const FLAG_KEYS = ['v2migrated', 'v3migrated', 'v7migrated', 'v92migrated', 'v10.20migrated'];
 
+// Lot AL (A01-01) : null = drapeaux illisibles, même au deuxième essai. Ce n'est pas « jamais migré » : avant, une seule lecture ratée
+// refaisait toutes les migrations (cartes supprimées par le parent revenues, carte « personnes » effacée).
+async function readFlags() {
+  for (let essai = 0; essai < 2; essai += 1) {
+    try {
+      const values = await db.getSettings(LOAD_KEYS);
+      return Object.fromEntries(LOAD_KEYS.map((key, i) => [key, values[i]]));
+    } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'migration_flags_unreadable', { module: 'app-boot.js:readFlags', sev: 'error' }); }
+  }
+  return null;
+}
+
 export function createCardLoader(getCols) {
   // L2-11 : la vérification ne se fait qu'à la PREMIÈRE lecture de la page. Les relectures suivantes
   // (après synchro ou restauration) sont des actions adultes légitimes : on rafraîchit l'empreinte sans alerte.
   let startupLayoutAuditDone = false;
 
   async function loadCards() {
-    const values = await db.getSettings(LOAD_KEYS).catch(() => []);
-    const settings = Object.fromEntries(LOAD_KEYS.map((key, i) => [key, values[i]]));
-    const seeded = await seedOrMigrateCards(await db.getAllCards(), settings);
+    const settings = await readFlags();
+    const stored = await db.getAllCards();
+    // Lot AL (A01-01) : sans drapeaux, on montre les cartes du téléphone telles quelles : ni migration, ni écriture. Sans cartes non plus,
+    // rien ne dit si c'est un premier lancement : app.js passe en mode secours (les cartes de départ s'affichent, la base reste intacte).
+    if (!settings) {
+      if (!stored.length) throw new Error('migration_flags_unreadable');
+      return assignPositions(corrigerMots(stored).cards, getCols());
+    }
+    const seeded = await seedOrMigrateCards(stored, settings);
     let cards = seeded.cards;
     let dirty = seeded.changed;
     const v7 = await addCardsV7(cards, settings);
@@ -157,6 +175,7 @@ export function createCardLoader(getCols) {
       }
     } else if (dirty || moved) {
       db.putCards(placed).then(async () => {
+        await Promise.all((seeded.stale || []).map((id) => db.deleteCard(id)));
         if (seeded.seed) flags.seeded = true;
         if (Object.keys(flags).length) await db.setSettings(flags);
       }).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'cards_save_failed', {

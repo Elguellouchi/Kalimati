@@ -9,3 +9,10 @@ ios/DerivedData/
 build/
 fastlane/report.xml
 fastlane/README.md
+
+# Lot AL (A22-33) : clés et certificats de signature, jamais dans le dépôt
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision

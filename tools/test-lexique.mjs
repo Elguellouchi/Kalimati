@@ -1149,6 +1149,8 @@ function memoryLocal(values = {}) {
   assert.deepEqual(result.errors, []);
   const fromCsv = new Map(result.data.words.map((word) => [word.wordId, word]));
   const { LEXIQUE } = await import('../modules/lexique-data.js');
+  // Lot AL (A06-29) : le numéro de version livré correspond aux mots livrés (sinon relancer tools/import-lexique.mjs).
+  assert.equal(LEXIQUE.revision, canonicalRevision(LEXIQUE.categories, LEXIQUE.words));
   const fromData = new Map(LEXIQUE.words.map((word) => [word.wordId, word]));
   for (const [wordId, expected] of Object.entries(corrections)) {
     assert.equal(fromCsv.get(wordId).drLat, expected.drLat, wordId);

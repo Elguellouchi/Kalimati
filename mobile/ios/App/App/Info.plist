@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Kalimati utilise le micro quand vous enregistrez la voix d’une carte. L’enregistrement reste sur cet appareil.</string>
+	<string>Kalimati utilise le micro pour enregistrer une voix (carte, histoire, journée) et pour les jeux de souffle et de sons. Kalimati n’envoie ces sons nulle part.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Kalimati utilise la caméra pour prendre la photo d’une carte ou suivre le regard. Rien ne quitte cet appareil.</string>
+	<string>Kalimati utilise la caméra pour les photos et vidéos que vous prenez, le miroir, les masques, les jeux d’imitation et le suivi du regard. Kalimati n’envoie ces images nulle part.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Kalimati ouvre vos photos quand vous choisissez l’image d’une carte. Les photos restent sur cet appareil.</string>
+	<string>Kalimati ouvre vos photos quand vous choisissez une image ou une vidéo. Kalimati ne les envoie nulle part.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDevelopmentRegion</key>
