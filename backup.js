@@ -539,7 +539,9 @@ export async function parseBackup(parsed) {
   if (settings.stories) settings.stories = await readStories(settings.stories, lost);
   const visuals = (await readPhotos(parsed.visuals, 'key', lost)).map(({ raw, id, blob }) => ({
     // Lot AL (A02-46) : l'origine d'une image revient (un pictogramme ARASAAC peut repartir dans un export de grille).
-    key: id, blob, meta: PHOTO_SOURCES.includes(raw.meta?.source) ? { source: raw.meta.source } : {}, ts: Number(raw.ts) || Date.now(),
+    // Lot AL (A11-23) : l'ancienne photo commune des mots arabes (clé « obj: ») garde le mot où elle a été posée, sinon elle ne serait plus montrée.
+    key: id, blob, ts: Number(raw.ts) || Date.now(),
+    meta: { ...(PHOTO_SOURCES.includes(raw.meta?.source) ? { source: raw.meta.source } : {}), ...(id === 'obj:' && raw.meta?.label ? { label: cleanText(raw.meta.label, 80) } : {}) },
   }));
   return {
     cards,

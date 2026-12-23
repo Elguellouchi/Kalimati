@@ -14,12 +14,21 @@ export { FIRST_LOOK_MS } from './trial-engine.js'; // Lot AD : temps laissé à 
 // (« animal », « manger »…). `mot` : un mot de CATALOG ({ id, cat, fn, tag }).
 const PETITES_BETES = ['escargot', 'araignee'];
 const estAnimal = (m) => ['ferme', 'sauvages'].includes(m.cat) || m.tag === 'insecte' || PETITES_BETES.includes(m.id);
+// Lot AL (A11-05) : mots d'une autre catégorie qui répondent eux aussi (la petite voiture est un véhicule, la mer est dans la nature).
+const parmi = (m, ...ids) => ids.includes(m.id);
 const REPONDENT = {
   repas: (m) => ['repas', 'fruits', 'legumes'].includes(m.cat),
-  nature: (m) => m.cat === 'nature' || m.cat === 'fruits' || m.cat === 'legumes' || estAnimal(m),
-  sauvages: (m) => m.cat === 'sauvages' || (m.cat === 'nature' && estAnimal(m)),
-  maison: (m) => ['maison', 'cuisine', 'hygiene'].includes(m.cat),
-  cuisine: (m) => m.cat === 'cuisine' || m.tag === 'cuisine',
+  nature: (m) => m.cat === 'nature' || m.cat === 'fruits' || m.cat === 'legumes' || estAnimal(m) || parmi(m, 'mer', 'foret', 'plage', 'parc', 'rose', 'formes-etoile'),
+  ferme: (m) => m.cat === 'ferme' || (m.cat === 'nature' && estAnimal(m)),
+  sauvages: (m) => m.cat === 'sauvages' || (m.cat === 'nature' && estAnimal(m)) || parmi(m, 'oiseau', 'tortue', 'perroquet', 'canard', 'lapin'),
+  maison: (m) => ['maison', 'cuisine', 'hygiene', 'ecole', 'jouets'].includes(m.cat) || parmi(m, 'lieux-maison', 'maison'),
+  cuisine: (m) => ['cuisine', 'repas', 'fruits', 'legumes'].includes(m.cat) || m.tag === 'cuisine' || parmi(m, 'table', 'chaise'),
+  hygiene: (m) => m.cat === 'hygiene' || parmi(m, 'serviette', 'eponge', 'poubelle', 'miroir'),
+  ecole: (m) => m.cat === 'ecole' || parmi(m, 'sac-a-dos', 'table', 'chaise'),
+  vetements: (m) => m.cat === 'vetements' || parmi(m, 'couches'),
+  vehicules: (m) => m.cat === 'vehicules' || parmi(m, 'petites-voitures', 'train-electrique'),
+  jouets: (m) => m.cat === 'jouets' || parmi(m, 'velo', 'trottinette'),
+  formes: (m) => m.cat === 'formes' || parmi(m, 'etoile', 'etoile-de-mer', 'lune', 'soleil', 'cerceau', 'ballon', 'balle'),
   animal: estAnimal,
   fruit: (m) => m.cat === 'fruits',
   vetement: (m) => m.cat === 'vetements',
@@ -47,11 +56,14 @@ export function pickCloseDistractors(pool, { count, correct, key = (x) => x, fam
   const close = [];
   const far = [];
   const targetFamily = correct ? family(correct) : null;
+  // Lot AL (A11-17) : pour « Qu'est-ce qui va avec le savon ? », les mains et la serviette sont justes toutes les deux. Une paire
+  // qui part du même objet ({ a, b }, content.js) n'est jamais un piège.
+  const memeDepart = (item) => Boolean(correct && correct.a && item.a && (item.a.fr === correct.a.fr || item.a.emoji === correct.a.emoji));
   const pushUnique = (arr, item) => {
     if (!arr.some((x) => same(x, item))) arr.push(item);
   };
   for (const item of all) {
-    if (!item || same(item, correct)) continue;
+    if (!item || same(item, correct) || memeDepart(item)) continue;
     const fam = family(item);
     const isClose = targetFamily !== null && targetFamily !== undefined && fam !== null && fam !== undefined && fam === targetFamily;
     if (isClose) pushUnique(close, item);

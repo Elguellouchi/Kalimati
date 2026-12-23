@@ -66,7 +66,7 @@ lacks('app.js', /state\.twin[^;]*=>[^;]*relayout/, 'changer de binôme ne doit p
 
 // --- 4. Pépites 6 et 4 : quadrillage 2×2 + stratégies liées à ce que l'enfant ressent -------------
 const mood = read('modules/mood-meter.js');
-const emotionIds = [...read('modules/visuals.js').matchAll(/^  \{ id: '(\w+)', fr: (?:'[^']*'|"[^"]*"), ask:/gm)].map((m) => m[1]);
+const emotionIds = [...read('modules/visuals.js').matchAll(/^ {2}\{ id: '(\w+)', fr: (?:'[^']*'|"[^"]*"), face:/gm)].map((m) => m[1]);
 assert.equal(emotionIds.length, 8, `8 émotions attendues dans visuals.js (${emotionIds.length})`);
 const quadrants = [...mood.matchAll(/key: '(\w+)', emotions: \[([^\]]*)\]/g)]
   .map((m) => ({ key: m[1], emotions: m[2].split(',').map((s) => s.trim().replace(/'/g, '')).filter(Boolean) }));

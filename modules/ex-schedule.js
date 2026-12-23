@@ -16,7 +16,7 @@ import { speak, sayCard, playBlob, stopSpeaking, arabicVoiceLikely, noterEtapesD
 import { playClap } from '../media.js';
 import { recordTrial, firstName, midName, profile, midSister } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
-import { renderVisual, slugKey } from './visuals.js';
+import { renderVisual, cleDuMot } from './visuals.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { getTimerShowNumbers, timerVisualState } from './timer.js';
 import { SEQUENCES } from './content.js';
@@ -498,7 +498,7 @@ export function scheduleView(ctx) {
         }));
         activityBox.replaceChildren(h('div', { class: 'card-box stack center' }, h('p', { class: 'ask' }, L('countHint')), nums));
       } else {
-        activityBox.replaceChildren(bigCard(emoji, texteEtape({ fr, dr, ar }, ctx.lang()), '', `obj:${slugKey(fr)}`));
+        activityBox.replaceChildren(bigCard(emoji, texteEtape({ fr, dr, ar }, ctx.lang()), '', cleDuMot(fr) || null));
       }
     };
     renderTimer();

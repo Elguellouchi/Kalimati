@@ -18,7 +18,7 @@ import { bigCard, videoModel, praise, choiceBoard, autoNext } from './widgets.js
 import { draggable, hitTest } from './drag.js';
 import { hourglass } from './timer.js';
 import { nour, setBubbleLevel } from './nour.js';
-import { renderVisual, photoVisual, hasPhoto, slugKey } from './visuals.js';
+import { renderVisual, photoVisual, hasPhoto, cleDuMot } from './visuals.js';
 import { visualKeyOf } from '../data.js';
 import { TACT_ITEMS, VERBS, PERSONAL_QUESTIONS, RHYMES, ASSOCIATIONS } from './content.js';
 import { CATALOG } from './catalog.js';
@@ -379,7 +379,7 @@ function h1(ctx) {
 // H.2 / H.3 : aucune lecture demandée. Une grande image, la voix dit le début, puis :
 //  - 🎙️ mode vocal : l'enfant dit le mot (jauge du micro), l'image du mot apparaît ;
 //  - 🖼️ mode choix visuel (aide) : 3 grandes images, noté « guidé » car l'image aide.
-export const answerKey = (item) => `obj:${slugKey(item.end)}`;
+export const answerKey = (item) => cleDuMot(item.end); // Lot AL (A11-23) : une clé par mot, en lettres arabes aussi
 
 // Lot AL (A14-36) : les mauvaises réponses n'ont ni l'image ni le mot de la bonne, et ne se répètent pas entre elles.
 export function autresImages(items, current, count) {

@@ -2,9 +2,9 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js.
 // API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
-// État partagé : aucun.
+// État partagé : photos de la famille (adresses en mémoire), style d'images choisi, listes d'images libres.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-al-a11.mjs et les e2e généraux.
 // Système visuel unifié. Chaque image de l'application a une clé stable (visualKey).
 // Ordre d'affichage : 1) vraie photo mise par le parent (store visual_overrides) ;
 // 2) grande illustration (émotions, personnes, objets de B.1) ; 3) emoji en grand, remplaçable en 1 clic.
@@ -18,6 +18,7 @@ import { fetchWithTimeout } from './net-fetch.js';
 
 const PHOTO_MAX_SIDE = 800;
 const photos = new Map(); // visualKey → URL de la photo
+const noter = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/visuals.js', sev });
 
 // v9.1 : images libres rangées dans l'app (hors ligne). Ordre : photo du parent ou image ARASAAC enregistrée >
 // illustration > pictogramme Mulberry > émoji OpenMoji > émoji du téléphone. Le parent choisit le style.
@@ -28,28 +29,84 @@ export const VISUAL_STYLES = [
 ];
 let visualStyle = 'mulberry';
 let libre = { mulberry: { words: {}, emoji: {} }, emoji: {} };
-let libreLoaded = false;
+const LISTES = { mulberry: './assets/mulberry/index.json', emoji: './assets/emoji/index.json' };
+const listesLues = new Set();
 
-async function loadJson(url) {
+async function loadJson(nom) {
+  let liste = null;
   try {
-    const response = await fetchWithTimeout(url);
-    return response.ok ? await response.json() : null;
-  } catch { return null; }
+    const response = await fetchWithTimeout(LISTES[nom]);
+    if (response.ok) liste = await response.json();
+  } catch { liste = null; }
+  if (!liste) noter(`caught_liste_images_${nom}`);
+  return liste;
 }
 
+// Lot AL (A11-32) : une liste reçue est gardée, l'autre est redemandée (au retour du réseau, ou 20 s après, trois fois au plus).
+// Avant, une seule liste reçue suffisait pour ne plus jamais demander l'autre avant le prochain démarrage.
+let relances = 0;
 async function loadLibre() {
-  if (libreLoaded) return;
-  const [mulberry, emoji] = await Promise.all([loadJson('./assets/mulberry/index.json'), loadJson('./assets/emoji/index.json')]);
-  libre = { mulberry: { words: {}, emoji: {}, ...(mulberry || {}) }, emoji: emoji || {} };
-  libreLoaded = Boolean(mulberry || emoji);
+  const manquent = Object.keys(LISTES).filter((nom) => !listesLues.has(nom));
+  const recues = await Promise.all(manquent.map(loadJson));
+  manquent.forEach((nom, i) => {
+    if (!recues[i] || typeof recues[i] !== 'object') return;
+    listesLues.add(nom);
+    libre[nom] = nom === 'mulberry' ? { words: {}, emoji: {}, ...recues[i] } : recues[i];
+  });
+  if (manquent.every((nom) => listesLues.has(nom)) || relances >= 3) return;
+  relances += 1;
+  const relancer = () => {
+    clearTimeout(minuteur);
+    if (typeof window !== 'undefined') window.removeEventListener?.('online', relancer);
+    loadLibre().then(() => repeindre()).catch(() => noter('caught_images_non_repeintes'));
+  };
+  const minuteur = setTimeout(relancer, 20000);
+  minuteur?.unref?.(); // tests Node : ne retient pas la fin du programme
+  if (typeof window !== 'undefined') window.addEventListener?.('online', relancer);
 }
 
-export async function loadVisuals() {
+const cases = (filtre = () => true) => (typeof document === 'undefined' || !document.querySelectorAll ? [] : [...document.querySelectorAll('.visual[data-vkey]')].filter(filtre));
+const repeindre = (filtre) => cases(filtre).forEach(fill);
+
+// ---------- Photos de la famille ----------
+// Lot AL (A11-23, A15-11) : avant, tout mot en lettres arabes donnait la même clé « obj: » : une seule photo pour tous. La photo
+// rangée sous cette ancienne clé reste dans le téléphone. Elle est montrée sur le mot où elle a été posée (son nom est gardé avec
+// elle), et nulle part ailleurs ; sans nom, elle n'est plus montrée, mais elle reste dans la base et dans les sauvegardes.
+const CLE_COMMUNE = 'obj:';
+let motDeLaPhotoCommune = null; // clé du mot qui montre la photo rangée sous « obj: »
+let changements = 0; // photos posées ou retirées, pour ne pas les perdre pendant une lecture de la base
+
+function rangerPhotos(liste) {
+  const suivantes = new Map();
+  const ajouter = (key, blob) => { try { suivantes.set(key, URL.createObjectURL(blob)); } catch { noter('caught_photo_illisible'); } };
+  const utiles = liste.filter((o) => o && o.key && o.blob);
+  utiles.filter((o) => o.key !== CLE_COMMUNE).forEach((o) => ajouter(o.key, o.blob));
+  motDeLaPhotoCommune = null;
+  const commune = utiles.find((o) => o.key === CLE_COMMUNE);
+  if (commune) {
+    const key = cleDuMot(commune.meta?.label);
+    if (key) { motDeLaPhotoCommune = key; if (!suivantes.has(key)) ajouter(key, commune.blob); } else noter('photo_sans_mot_gardee_non_montree', 'info');
+  }
+  const changees = new Set([...photos.keys(), ...suivantes.keys()]);
   photos.forEach((url) => URL.revokeObjectURL(url));
   photos.clear();
-  (await db.getAllVisualOverrides()).forEach((o) => photos.set(o.key, URL.createObjectURL(o.blob)));
-  const saved = await db.getSetting('visualStyle').catch(() => null);
-  visualStyle = VISUAL_STYLES.some((s) => s.id === saved) ? saved : 'mulberry';
+  suivantes.forEach((url, key) => photos.set(key, url));
+  repeindre((box) => changees.has(box.dataset.vkey));
+}
+
+// Lot AL (A11-26) : lire d'abord, remplacer ensuite. Avant, les photos étaient effacées de la mémoire avant la lecture : une base
+// qui ne répond pas après une veille faisait disparaître maman, le doudou et la maison jusqu'au prochain démarrage.
+export async function loadVisuals() {
+  try {
+    let liste;
+    let avant;
+    do { avant = changements; liste = await db.getAllVisualOverrides(); } while (avant !== changements);
+    rangerPhotos(liste);
+  } catch { noter('caught_photos_non_relues', 'error'); }
+  try {
+    const saved = await db.getSetting('visualStyle');
+    visualStyle = VISUAL_STYLES.some((x) => x.id === saved) ? saved : 'mulberry';
+  } catch { noter('caught_style_images_non_lu'); }
   await loadLibre();
 }
 
@@ -58,7 +115,7 @@ export async function setVisualStyle(style) {
   if (!VISUAL_STYLES.some((s) => s.id === style)) return;
   visualStyle = style;
   await db.setSetting('visualStyle', style);
-  document.querySelectorAll('.visual').forEach(fill);
+  repeindre(); // Lot AL (A11-31) : les images des jeux n'ont pas de clé et faisaient tout échouer
 }
 
 // Images libres possibles pour une case, dans l'ordre (chaque image absente passe à la suivante).
@@ -93,13 +150,31 @@ function libreImage(box, sources) {
 }
 
 export const slugKey = (text) => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Lot AL (A11-23, A15-11) : slugKey ne garde que a-z et 0-9 ; un mot en lettres arabes (ou tifinaghes) y devenait vide. Il est
+// écrit ici avec les numéros de ses lettres (« تفاحة » → « ar-2a4127… »), sans les voyelles ni les signes : une clé de photo ne
+// contient que des lettres latines et des chiffres, sinon la sauvegarde la refuse (backup.js, cleanKey : 80 signes au plus).
+// Les clés des mots en lettres latines ne changent pas. Rend '' pour un texte sans lettre ni chiffre.
+export function cleTexte(text) {
+  const mot = String(text ?? '');
+  const latin = slugKey(mot);
+  if (latin) return latin;
+  const lettres = [...mot.normalize('NFD').replace(/[\p{M}\u0640]/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()]
+    .map((c) => c.codePointAt(0)).map((n) => (n === 32 ? '-' : (n >= 0x600 && n <= 0x6FF ? (n - 0x600).toString(16).padStart(2, '0') : `u${n.toString(16)}`))).join('');
+  if (!lettres) return '';
+  if (lettres.length <= 60) return `ar-${lettres}`;
+  const empreinte = [...lettres].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36);
+  return `ar-${lettres.slice(0, 50)}-${empreinte}`; // phrase longue : son début, et une empreinte du tout
+}
+export function cleDuMot(text) {
+  const cle = cleTexte(text);
+  return cle ? `${CLE_COMMUNE}${cle}` : '';
+}
 export const hasPhoto = (key) => photos.has(key);
 
 // Clé d'un item : explicite (visualKey / vkey), sinon dérivée du mot, sinon de l'emoji.
 export function keyFor(item) {
   if (item.visualKey || item.vkey) return item.visualKey || item.vkey;
-  const text = item.label || item.fr;
-  return text ? `obj:${slugKey(text)}` : `emo:${[...String(item.emoji || '')].map((c) => c.codePointAt(0).toString(16)).join('-')}`;
+  return cleDuMot(item.label || item.fr) || `emo:${[...String(item.emoji || '')].map((c) => c.codePointAt(0).toString(16)).join('-')}`;
 }
 
 // ---------- Illustrations : visages d'émotions (couleurs de fond inspirées des Zones of Regulation) ----------
@@ -154,14 +229,14 @@ function face({ zone, eyes, brows, mouth, extra = [] }) {
 }
 
 export const EMOTIONS = [
-  { id: 'content', fr: 'Content', ask: 'contente', face: { zone: 'green', eyes: 'happy', brows: 'up', mouth: 'smile', extra: ['blush'] } },
-  { id: 'triste', fr: 'Triste', ask: 'triste', face: { zone: 'blue', eyes: 'open', brows: 'sad', mouth: 'frown', extra: ['tears'] } },
-  { id: 'colere', fr: 'En colère', ask: 'en colère', face: { zone: 'red', eyes: 'open', brows: 'angry', mouth: 'gritted', extra: ['redcheeks'] } },
-  { id: 'peur', fr: "J'ai peur", ask: 'a peur', face: { zone: 'yellow', eyes: 'wide', brows: 'sad', mouth: 'o', extra: ['hands'] } },
-  { id: 'fatigue', fr: 'Fatigué', ask: 'fatiguée', face: { zone: 'blue', eyes: 'closed', brows: 'flat', mouth: 'yawn', extra: ['zzz'] } },
-  { id: 'calme', fr: 'Calme', ask: 'calme', face: { zone: 'green', eyes: 'closed', brows: 'flat', mouth: 'calm' } },
-  { id: 'mal', fr: "J'ai mal", ask: 'a mal', face: { zone: 'blue', eyes: 'squeezed', brows: 'sad', mouth: 'wince', extra: ['bandage', 'tears'] } },
-  { id: 'fier', fr: 'Fier', ask: 'fière', face: { zone: 'green', eyes: 'open', brows: 'up', mouth: 'smile', extra: ['stars'] } },
+  { id: 'content', fr: 'Content', face: { zone: 'green', eyes: 'happy', brows: 'up', mouth: 'smile', extra: ['blush'] } },
+  { id: 'triste', fr: 'Triste', face: { zone: 'blue', eyes: 'open', brows: 'sad', mouth: 'frown', extra: ['tears'] } },
+  { id: 'colere', fr: 'En colère', face: { zone: 'red', eyes: 'open', brows: 'angry', mouth: 'gritted', extra: ['redcheeks'] } },
+  { id: 'peur', fr: "J'ai peur", face: { zone: 'yellow', eyes: 'wide', brows: 'sad', mouth: 'o', extra: ['hands'] } },
+  { id: 'fatigue', fr: 'Fatigué', face: { zone: 'blue', eyes: 'closed', brows: 'flat', mouth: 'yawn', extra: ['zzz'] } },
+  { id: 'calme', fr: 'Calme', face: { zone: 'green', eyes: 'closed', brows: 'flat', mouth: 'calm' } },
+  { id: 'mal', fr: "J'ai mal", face: { zone: 'blue', eyes: 'squeezed', brows: 'sad', mouth: 'wince', extra: ['bandage', 'tears'] } },
+  { id: 'fier', fr: 'Fier', face: { zone: 'green', eyes: 'open', brows: 'up', mouth: 'smile', extra: ['stars'] } },
 ].map((e) => ({ ...e, vkey: `emotion:${e.id}` }));
 
 // ---------- Illustrations : portraits (à remplacer par les vraies photos) ----------
@@ -223,11 +298,13 @@ function objectSvg(id, style) {
     <g transform="translate(200 0) scale(-1 1)">${object.draw('#fff', 'stroke="#222" stroke-width="7" stroke-linejoin="round"')}</g>`;
 }
 
+// Lot AL (A18-10) : seulement un dessin de la liste. « person:constructor » trouvait un morceau du navigateur et plantait l'écran.
+const dessin = (table, id) => (Object.hasOwn(table, id) ? table[id] : null);
 function illustration(key) {
-  const [kind, id, style] = key.split(':');
+  const [kind, id, style] = String(key || '').split(':');
   if (kind === 'emotion') { const e = EMOTIONS.find((x) => x.id === id); return e ? face(e.face) : null; }
-  if (kind === 'person') return PORTRAITS[id] ? portrait(PORTRAITS[id]) : null;
-  if (kind === 'b1') return OBJECTS[id] ? objectSvg(id, style) : null;
+  if (kind === 'person') return dessin(PORTRAITS, id) ? portrait(PORTRAITS[id]) : null;
+  if (kind === 'b1') return dessin(OBJECTS, id) ? objectSvg(id, style) : null;
   return null;
 }
 export const hasIllustration = (key) => /^(emotion|person|b1):/.test(key) && Boolean(illustration(key));
@@ -251,7 +328,7 @@ function fill(box) {
     const img = h('img', { src: url, alt: '', class: 'visual-photo', loading: 'lazy', decoding: 'async' });
     // Maquette X05 : photo illisible → illustration de secours, carte utilisable, avis ambre doux.
     img.onerror = () => {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'card_photo_missing', { module: 'modules/visuals.js', sev: 'warn' });
+      noter('card_photo_missing');
       document.dispatchEvent(new CustomEvent('kalimati-visual-missing', { detail: { key, label: box.dataset.word || '' } }));
       img.replaceWith(fallback());
       box.classList.remove('has-photo');
@@ -265,7 +342,8 @@ function fill(box) {
 }
 
 // item : { visualKey | vkey, emoji, label | fr, gram, lexicon.role }. Options : button (📷 visible en mode parent), cls.
-export function renderVisual(item, { button = true, cls = '' } = {}) {  const key = keyFor(item);
+export function renderVisual(item, { button = true, cls = '' } = {}) {
+  const key = keyFor(item);
   const box = h('span', { class: `visual ${cls}`.trim(), dataset: {
     vkey: key,
     emoji: item.emoji || '',
@@ -275,7 +353,9 @@ export function renderVisual(item, { button = true, cls = '' } = {}) {  const ke
   } });
   if (button) {
     const label = item.label || item.fr || '';
-    box.append(h('span', { class: 'photo-btn', role: 'button', tabindex: '0', title: 'Mettre une photo', onclick: (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label); } }, '📷'));
+    const ouvrir = (e) => { e.stopPropagation(); e.preventDefault(); openPhotoPickerModal(key, label); };
+    box.append(h('span', { class: 'photo-btn', role: 'button', tabindex: '0', title: 'Mettre une photo', onclick: ouvrir,
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') ouvrir(e); } }, '📷')); // Lot AL (A11-34) : au clavier aussi
   }
   fill(box);
   return box;
@@ -286,7 +366,7 @@ export function renderVisual(item, { button = true, cls = '' } = {}) {  const ke
 export function photoVisual(url, { key, item } = {}) {
   const img = h('img', { src: url, alt: '', loading: 'lazy', decoding: 'async' });
   img.onerror = () => {
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'card_photo_missing', { module: 'modules/visuals.js', sev: 'warn' });
+    noter('card_photo_missing');
     document.dispatchEvent(new CustomEvent('kalimati-visual-missing', { detail: { key, label: item?.label || item?.fr || '' } }));
     img.replaceWith(renderVisual(item || {}, { button: false }));
   };
@@ -294,19 +374,29 @@ export function photoVisual(url, { key, item } = {}) {
 }
 
 function refresh(key) {
-  document.querySelectorAll('.visual').forEach((box) => { if (box.dataset.vkey === key) fill(box); });
+  repeindre((box) => box.dataset.vkey === key);
   document.dispatchEvent(new CustomEvent('visual-changed', { detail: { key } }));
 }
 
 export async function setVisual(key, blob, meta = {}) {
   await db.putVisualOverride(key, blob, meta);
+  changements += 1;
   if (photos.has(key)) URL.revokeObjectURL(photos.get(key));
   photos.set(key, URL.createObjectURL(blob));
   refresh(key);
 }
 
+// La photo gardée pour cette clé, l'ancienne clé commune comprise (voir rangerPhotos). Rend { blob, meta } ou null.
+export async function photoGardee(key) {
+  const gardee = await db.getVisualOverride(key);
+  return gardee || (key === motDeLaPhotoCommune ? await db.getVisualOverride(CLE_COMMUNE) : null) || null;
+}
+
 export async function clearVisual(key) {
   await db.deleteVisualOverride(key);
+  // La photo de ce mot peut être celle de l'ancienne clé commune (voir rangerPhotos) : sinon elle reviendrait au prochain démarrage.
+  if (key === motDeLaPhotoCommune) { await db.deleteVisualOverride(CLE_COMMUNE); motDeLaPhotoCommune = null; }
+  changements += 1;
   if (photos.has(key)) URL.revokeObjectURL(photos.get(key));
   photos.delete(key);
   refresh(key);
@@ -315,13 +405,32 @@ export async function clearVisual(key) {
 // ---------- Fenêtre « Mettre une photo » : caméra, galerie, ARASAAC, retour à l'illustration ----------
 // Sources de photo de la fenêtre : appareil (avant/arrière), galerie, recherche ARASAAC.
 function photoPickerSources({ error, results, query, save }) {
+  // Lot AL (A11-33) : lire la photo et la garder sont deux étapes. Téléphone plein, le message parlait d'une photo illisible.
+  const garder = async (blob, origin) => {
+    try { await save(blob, origin); } catch {
+      noter('caught_photo_non_enregistree', 'error');
+      error.textContent = 'La photo n’a pas pu être enregistrée (place du téléphone ?).';
+    }
+  };
+  // Les messages d'ARASAAC sont en français ; une panne du réseau ou du téléphone (TypeError, délai dépassé) ne l'est pas.
+  const messageArasaac = (e) => {
+    noter('caught_arasaac');
+    return e && e.name === 'Error' && e.message !== 'fetch_timeout' ? e.message : 'ARASAAC ne répond pas. Réessayez plus tard.';
+  };
   const fileInput = (capture) => {
     const input = h('input', { type: 'file', accept: 'image/*', hidden: true, capture });
     input.onchange = async () => {
       const file = input.files && input.files[0];
       input.value = '';
       if (!file) return;
-      try { await save(await resizePhoto(file, PHOTO_MAX_SIDE), capture ? 'camera' : 'gallery'); } catch { error.textContent = 'Cette photo ne peut pas être lue. Essayez-en une autre.'; }
+      error.textContent = '';
+      let blob;
+      try { blob = await resizePhoto(file, PHOTO_MAX_SIDE); } catch {
+        noter('caught_photo_choisie_illisible');
+        error.textContent = 'Cette photo ne peut pas être lue. Essayez-en une autre.';
+        return;
+      }
+      await garder(blob, capture ? 'camera' : 'gallery');
     };
     return input;
   };
@@ -330,9 +439,12 @@ function photoPickerSources({ error, results, query, save }) {
     try {
       const pictos = await searchPictograms(query.value);
       results.replaceChildren(...(pictos.length ? pictos.map((p) => h('button', { type: 'button', class: 'ed-picto', onclick: async () => {
-        try { await save(await downloadPictogram(p.id), 'arasaac'); } catch (e) { error.textContent = e.message; }
+        let blob;
+        error.textContent = '';
+        try { blob = await downloadPictogram(p.id); } catch (e) { error.textContent = messageArasaac(e); return; }
+        await garder(blob, 'arasaac');
       } }, h('img', { src: p.url, alt: '', loading: 'lazy' }))) : ['Aucun pictogramme trouvé.']));
-    } catch (e) { results.textContent = e.message; }
+    } catch (e) { results.textContent = messageArasaac(e); }
   };
   return { fileInput, search };
 }
@@ -367,7 +479,12 @@ export function openPhotoPickerModal(visualKey, label, onSaved) {
       h('p', { class: 'hint-muted' }, `Seul le mot est envoyé à ARASAAC. ${ARASAAC_CREDIT}`), results),
     error,
     h('div', { class: 'ed-row end' },
-      hasPhoto(visualKey) ? btn('↺ Revenir à l’image par défaut', async () => { await clearVisual(visualKey); dialog.close(); }, 'ghost') : null,
+      hasPhoto(visualKey) ? btn('↺ Revenir à l’image par défaut', async () => {
+        try { await clearVisual(visualKey); dialog.close(); } catch {
+          noter('caught_photo_non_retiree', 'error');
+          error.textContent = 'La photo n’a pas pu être retirée. Réessayez.';
+        }
+      }, 'ghost') : null,
       btn('Fermer', () => dialog.close(), 'ghost'))));
   dialog.showModal();
 }
@@ -381,7 +498,7 @@ export async function fillWithArasaac(items, onProgress) {
       try {
         const [first] = await searchPictograms(item.label || item.fr);
         if (first) { await setVisual(key, await downloadPictogram(first.id), { source: 'arasaac', label: item.label || item.fr }); done += 1; }
-      } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_mot_introuvable_ou_hors_ligne_on_garde_l', { module: 'modules/visuals.js', sev: 'warn' }); }
+      } catch { noter('caught_mot_introuvable_ou_hors_ligne_on_garde_l'); }
     }
     if (onProgress) onProgress(done);
   }

@@ -41,7 +41,7 @@ for (const file of files) {
 const widgets = read('modules/widgets.js');
 const right = widgets.slice(widgets.indexOf('if (choice.correct) {'), widgets.indexOf('if (helped) markBoardHelped(gId);'));
 assert.ok(right.indexOf('sayTargetWord(') > 0 && right.indexOf('sayTargetWord(') < right.indexOf('speak('), 'plateau : le mot avant le bravo');
-assert.match(widgets, /await attendreSilence\(\); if \(!done/, 'le jeu suivant attend la fin des sons');
+assert.match(widgets, /await attendreSilence\(\);\s+if \(enPause\(\)\)[^\n]+\n\s+if \(!done/, 'le jeu suivant attend la fin des sons');
 ok('L AF-02 — tous les jeux passent par la même file');
 
 // L AF-03 : une phrase est dite avec les sons enregistrés, sans oublier un mot.

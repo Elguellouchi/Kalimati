@@ -2,15 +2,19 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, speech.js, media.js, drag.js, nour.js, visuals.js, rewards-kids.js…
 // API exportée : setActiveGameId, getActiveGameId, stopAllChoiceTimers, setCalmMode, isCalmMode, setHintDelaySec, getHintDelaySec, normalizeTrialScore, computeHintDelayMs, setPlayableCards, setLevelChoiceProvider…
-// État partagé : aucun.
+// État partagé : réglages des jeux (mode calme, délai d'aide, nombre d'images), démonstrations déjà vues, statistiques
+//   de chaque jeu, cartes masquées, dernier résultat, plateaux ouverts.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-a.mjs, tools/test-lot-al-a11.mjs et les e2e généraux.
 // Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 import * as db from '../db.js';
-import { h } from './util.js';
+import { h, dayKey } from './util.js';
 import { speak, sayTargetWord } from '../speech.js'; import { attendreSilence } from './file-voix.js';
 import { setCalmModeAudio, isCalmModeAudio } from '../media.js';
 import { nour } from './nour.js';
+import { enPause, minuteurJeu } from './temps-pause.js';
+import { texteJeu } from './jeux-langues.js';
+import { libererVideos } from './widgets-jeux.js';
 import { renderVisual } from './visuals.js';
 import { addStar } from './rewards-kids.js';
 import { setHiddenConceptSlugs, slug } from './catalog.js';
@@ -33,9 +37,10 @@ export { tokenBoard, sorter, counter, videoModel, modeTabs } from './widgets-jeu
 // === v10.9 (lot A) : réglages et moteurs (aide avant l'erreur, cartes masquées, mode calme, démo muette) ===
 // === Lot P (v10.86) : le nombre d'images suit le niveau (L P-02), de 2 à 8 choix ===
 export {
-  MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
-  normalizeTrialScore,
+  MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, normalizeTrialScore,
 } from './choice-level.js';
+const noter = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/widgets.js', sev });
+const objet = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 export const HINT_DELAY_OPTIONS = [3, 5, 8, 0]; // 0 = « pas d'aide »
 export const DEFAULT_HINT_DELAY_SEC = 5;
 export const DEMO_DURATION_MS = 2500;
@@ -69,9 +74,10 @@ export function getActiveGameId() {
 
 export function stopAllChoiceTimers() {
   activeBoardCleanups.forEach((fn) => {
-    try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_deja_arrete', { module: 'modules/widgets.js', sev: 'warn' }); }
+    try { fn(); } catch { noter('caught_deja_arrete'); }
   });
   activeBoardCleanups.clear();
+  libererVideos();
 }
 
 export function setCalmMode(active, { persist = false } = {}) {
@@ -85,7 +91,7 @@ export function setCalmMode(active, { persist = false } = {}) {
     document.dispatchEvent(new CustomEvent('kalimati-calm-mode', { detail: calmModeState }));
   }
   if (persist) {
-    db.setSetting('calmMode', calmModeState).catch(() => {});
+    db.setSetting('calmMode', calmModeState).catch(() => noter('caught_mode_calme_non_enregistre'));
   }
   return calmModeState;
 }
@@ -102,7 +108,7 @@ export function setHintDelaySec(sec, { persist = false } = {}) {
     hintDelaySecState = [3, 5, 8].includes(n) ? n : DEFAULT_HINT_DELAY_SEC;
   }
   if (persist) {
-    db.setSetting('hintDelaySec', hintDelaySecState).catch(() => {});
+    db.setSetting('hintDelaySec', hintDelaySecState).catch(() => noter('caught_delai_aide_non_enregistre'));
   }
   return hintDelaySecState;
 }
@@ -191,7 +197,7 @@ function currentLevelContext(gameId) {
       choices: Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(choices))),
     };
   } catch {
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_contexte_niveau_jeu', { module: 'modules/widgets.js', sev: 'warn' });
+    noter('caught_contexte_niveau_jeu');
     return null;
   }
 }
@@ -204,7 +210,7 @@ export function setFixedChoiceCount(mode, { persist = false } = {}) {
     fixedChoiceCountState = [2, 3, 4].includes(n) ? n : 'auto';
   }
   if (persist) {
-    db.setSetting('fixedChoiceCount', fixedChoiceCountState).catch(() => {});
+    db.setSetting('fixedChoiceCount', fixedChoiceCountState).catch(() => noter('caught_nombre_images_non_enregistre'));
   }
   return fixedChoiceCountState;
 }
@@ -220,25 +226,22 @@ export function computeAdaptiveChoiceCount(options = {}) {
 function ensureGameStatWithContext(key, initialChoices, ctx) {
   const clampStart = (n) => Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(Number(n) || 2)));
   const start = ctx ? ctx.choices : clampStart(initialChoices);
-  if (!gameStatsState[key]) {
-    gameStatsState[key] = {
-      currentChoices: start,
-      scores: [],
-      windowScores: [],
-      streak: 0,
-      level: ctx ? ctx.level : null,
-      baseChoices: start,
-    };
-  } else if (ctx && gameStatsState[key].level !== ctx.level) {
-    const stat = gameStatsState[key];
+  // Lot AL (A11-38) : une entrée abîmée ou d'une ancienne version est réparée à chaque lecture. Avant, le jeu plantait
+  // à la bonne réponse : ni bravo, ni question suivante.
+  const stat = gameStatsState[key] && typeof gameStatsState[key] === 'object' && !Array.isArray(gameStatsState[key])
+    ? gameStatsState[key]
+    : { currentChoices: start, level: ctx ? ctx.level : null };
+  gameStatsState[key] = stat;
+  if (!Array.isArray(stat.scores)) stat.scores = [];
+  if (!Array.isArray(stat.windowScores)) stat.windowScores = [];
+  if (!Number.isFinite(stat.streak)) stat.streak = 0;
+  if (!Number.isFinite(stat.currentChoices)) stat.currentChoices = start;
+  if (ctx && stat.level !== ctx.level) {
     stat.level = ctx.level;
-    stat.baseChoices = ctx.choices;
     stat.currentChoices = ctx.choices;
     stat.windowScores = [];
-    if (!Array.isArray(stat.scores)) stat.scores = [];
-    if (!Number.isFinite(stat.streak)) stat.streak = 0;
   }
-  return gameStatsState[key];
+  return stat;
 }
 
 function ensureGameStat(gameId, initialChoices = 2) {
@@ -247,11 +250,12 @@ function ensureGameStat(gameId, initialChoices = 2) {
   return ensureGameStatWithContext(key, initialChoices, ctx);
 }
 
-export function setGameChoiceCount(gameId, count) {
-  const stat = ensureGameStat(gameId, count);
-  stat.currentChoices = Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, Math.round(Number(count) || 2)));
-  stat.windowScores = [];
-  return stat.currentChoices;
+// Lot AL (A10-03) : seule la ligne de ce jeu est écrite. Si les réglages n'ont pas pu être lus au démarrage, la ligne déjà
+// gardée n'est pas remplacée par une ligne presque vide.
+let reglagesLus = false;
+function enregistrerJeu(cle, jeu, valeur, code) {
+  db.updateSetting(cle, (tous) => (!reglagesLus && objet(tous)[jeu] !== undefined ? undefined : { ...objet(tous), [jeu]: valeur }))
+    .catch(() => noter(code));
 }
 
 export function recordGameTrialScore(gameId, outcome, { initialChoices = 2, persist = true } = {}) {
@@ -276,7 +280,7 @@ export function recordGameTrialScore(gameId, outcome, { initialChoices = 2, pers
   }
 
   if (persist) {
-    db.setSetting('lotAGameStats', gameStatsState).catch(() => {});
+    enregistrerJeu('lotAGameStats', key, stat, 'caught_statistiques_jeu_non_enregistrees');
   }
   return {
     gameId: key,
@@ -374,7 +378,7 @@ export function markGameDemoSeen(gameId, { persist = true } = {}) {
   const key = String(gameId || activeGameId || 'default');
   demosSeenState[key] = true;
   if (persist) {
-    db.setSetting('lotADemosSeen', demosSeenState).catch(() => {});
+    enregistrerJeu('lotADemosSeen', key, true, 'caught_demo_vue_non_enregistree');
   }
   return true;
 }
@@ -412,6 +416,7 @@ export async function loadLotASettings(profileObj = null) {
     ]);
     if (savedDemos && typeof savedDemos === 'object') demosSeenState = { ...savedDemos };
     if (savedStats && typeof savedStats === 'object') gameStatsState = { ...savedStats };
+    reglagesLus = true;
     const calm = (profileObj && typeof profileObj.calmMode === 'boolean')
       ? profileObj.calmMode
       : Boolean(savedCalm);
@@ -425,6 +430,7 @@ export async function loadLotASettings(profileObj = null) {
     setHintDelaySec(delay, { persist: false });
     setFixedChoiceCount(fixed, { persist: false });
   } catch {
+    noter('caught_reglages_des_jeux_illisibles');
     if (profileObj) syncLotAFromProfile(profileObj);
   }
 }
@@ -439,6 +445,28 @@ export function syncLotAFromProfile(profileObj = {}) {
 
 export const bigCard = (emoji, label, cls = '', vkey = null) => h('div', { class: `big-card ${cls}`.trim() },
   renderVisual({ emoji, label, vkey }), label ? h('span', { class: 'label' }, label) : null);
+
+// Lot AL (A11-28) : deux images qu'on ne peut pas distinguer (même dessin, ou même mot écrit) : l'enfant qui touche l'autre a
+// raison. Avec les styles « OpenMoji » et « Émojis du téléphone », pêche et abricot ont le même dessin. Rend null si le dessin
+// ne se compare pas (canvas, essais sans navigateur).
+function apparence(el) {
+  const html = el && typeof el.outerHTML === 'string' ? el.outerHTML.replace(/ data-[\w-]+="[^"]*"/g, '') : '';
+  return !html || html.includes('<canvas') ? null : html;
+}
+function sansJumelles(liste, choisir, mot, dessin) {
+  let reste = liste;
+  let choix = choisir(reste);
+  for (;;) {
+    const bon = choix.find((c) => c.correct);
+    if (!bon) return choix;
+    const vue = apparence(dessin(bon));
+    const jumelles = choix.filter((c) => c !== bon && !c.correct
+      && ((bon.label && c.label && mot(c) === mot(bon)) || (vue && apparence(dessin(c)) === vue && (c.label || '') === (bon.label || ''))));
+    if (!jumelles.length) return choix;
+    reste = reste.filter((c) => !jumelles.includes(c));
+    choix = choisir(reste);
+  }
+}
 
 export function choiceBoard({
   choices,
@@ -455,30 +483,35 @@ export function choiceBoard({
   localizeWords = true, // Lot AD : false si le mot français EST l'exercice (paires minimales)
 } = {}) {
   let erred = false;
-  let helped = false;
+  let helped = false; // une aide a été donnée pour tout l'essai (main, pièges effacés, « Revoir »)
+  let demoEnCours = false; // toucher pendant la démonstration = réussite « avec aide »
   let finished = false;
-  let hintTimer = 0;
-  let demoTimer = 0;
+  let hintTimer = null; // fonctions d'annulation (minuteurJeu : la pause de l'adulte arrête aussi l'aide et la démonstration)
+  let demoTimer = null;
 
   const raw = Array.isArray(choices) ? choices.filter(Boolean) : [];
   const gId = String(gameId || activeGameId || 'default');
   const ctx = currentLevelContext(gId);
   const fallbackN = ctx ? effectiveChoices(ctx.level, ctx.choices) : Math.max(MIN_CHOICES, Math.min(MAX_CHOICES, raw.length || MIN_CHOICES));
   const stat = ensureGameStatWithContext(gId, fallbackN, ctx);
-  const selectedChoices = preparePlayableChoices(raw, {
-    targetCount: assessment ? Math.max(1, raw.length)
+  const words = boardWords(getActiveLang(), localizeWords); // Lot AD : étiquettes et mots en darija si connus
+  const choisir = (liste) => preparePlayableChoices(liste, {
+    targetCount: assessment ? Math.max(1, liste.length)
       : (targetCount !== null && targetCount !== undefined ? Math.max(1, Number(targetCount) || 1) : null),
     gameId: gId,
     fallbackChoices: fallbackN,
   });
+  const dessins = new Map(); // chaque image n'est dessinée qu'une fois
+  const dessin = (c) => { if (!dessins.has(c)) dessins.set(c, c.render ? c.render() : renderVisual(c)); return dessins.get(c); };
+  const selectedChoices = assessment ? choisir(raw) : sansJumelles(raw, choisir, (c) => words.label(c.label, c.targetId), dessin);
   const narrow = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     && window.matchMedia('(max-width: 430px)').matches;
   const maxCols = narrow ? 2 : 4;
   const effectiveCols = Math.max(1, Math.min(Number(cols) || 2, selectedChoices.length, maxCols));
 
   const clearTimers = () => {
-    if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
-    if (demoTimer) { clearTimeout(demoTimer); demoTimer = 0; }
+    if (hintTimer) { hintTimer(); hintTimer = null; }
+    if (demoTimer) { demoTimer(); demoTimer = null; }
   };
 
   const attachHand = (btnEl, isDemo) => {
@@ -503,10 +536,9 @@ export function choiceBoard({
   const boardChoices = prepareBoardChoices(gId, selectedChoices, correctIndex, { assessment, stage: ctx ? levelParams(ctx.level).stage : 1, targetId });
   const helpType = assessment ? 'main' : helpTypeFor(gId);
   const errTargetId = targetKeyOf(correctIndex >= 0 ? selectedChoices[correctIndex] : null, targetId);
-  const words = boardWords(getActiveLang(), localizeWords); // Lot AD : étiquettes et mots en darija si connus
   const buttons = boardChoices.map((choice) => {
     const el = h('button', { type: 'button', class: 'choice' },
-      (choice.render ? choice.render() : renderVisual(choice)), choice.label ? h('span', { class: 'label' }, words.label(choice.label, choice.targetId)) : null);
+      dessin(choice), choice.label ? h('span', { class: 'label' }, words.label(choice.label, choice.targetId)) : null);
     el.onclick = () => {
       if (finished) return;
       if (!assessment && ignoreBoardTap(gId, el)) return;
@@ -525,20 +557,21 @@ export function choiceBoard({
         const sayWord = words.spoken(winChoice, targetWord); if (sayWord) sayTargetWord(errTargetId, String(sayWord), words.wordLang, catalogCardsState);
         const sameWord = sayWord && [praise, words.praise(praise)].some((x) => String(x).toLowerCase() === String(sayWord).toLowerCase());
         speak(sameWord ? 'Bravo !' : words.praise(praise), { bravo: true }); // Lot AL (A03-31) : la voix suit la langue du texte
-        if (helped) markBoardHelped(gId);
+        const aidee = helped || demoEnCours;
+        if (aidee) markBoardHelped(gId);
         if (!assessment) boardCorrect(gId);
-        const firstTry = !erred && !helped;
+        const firstTry = !erred && !aidee;
         const outcome = {
-          gameId: gId, ts: Date.now(), firstTry, helped: helped && !erred, erred,
-          helpType: helped && !erred ? helpType : null,
-          score: erred ? 0 : (helped ? 0.5 : 1),
-          status: erred ? 'apres_erreur' : (helped ? 'avec_aide' : 'premier_coup'),
+          gameId: gId, ts: Date.now(), firstTry, helped: aidee && !erred, erred,
+          helpType: aidee && !erred ? helpType : null,
+          score: erred ? 0 : (aidee ? 0.5 : 1),
+          status: erred ? 'apres_erreur' : (aidee ? 'avec_aide' : 'premier_coup'),
         };
         lastChoiceOutcome = outcome;
         // Lot R : aperçu immédiat de la célébration pour autoNext (pleine, demie, sobre, aucune).
         if (!assessment) {
           const previewResult = firstTry ? 'plus' : (erred ? 'minus' : 'prompt');
-          const preview = previewCelebration(gId, { targetId: errTargetId, result: previewResult, day: new Date().toISOString().slice(0, 10), kind: boardKind(gId), stage: ctx ? levelParams(ctx.level).stage : 1, hadError: erred });
+          const preview = previewCelebration(gId, { targetId: errTargetId, result: previewResult, day: dayKey(), kind: boardKind(gId), stage: ctx ? levelParams(ctx.level).stage : 1, hadError: erred });
           if (typeof globalThis !== 'undefined') globalThis.__kaliCelebration = preview;
           setTimeout(() => maybeSessionUI(gId, getActiveLang()), 450);
         }
@@ -567,7 +600,7 @@ export function choiceBoard({
   }
 
   const showHelp = () => {
-    hintTimer = 0;
+    hintTimer = null;
     if (finished || !correctEntry) return;
     helped = true;
     markBoardHelped(gId, helpType);
@@ -584,28 +617,30 @@ export function choiceBoard({
   };
   const scheduleHelp = () => {
     if (finished || assessment || boardKind(gId).startsWith('probe')) return;
-    if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+    if (hintTimer) { hintTimer(); hintTimer = null; }
     const baseSec = hintDelaySec !== undefined ? hintDelaySec : hintDelaySecState;
     const delayBase = computeHintDelayMs({ baseSec, recentScores: stat.scores, streak: stat.streak });
     const stage = ctx ? levelParams(ctx.level).stage : 1; const delayMs = applyStageHelpDelay(delayBase, stage);
     if (delayMs > 0 || (stage >= 6 && Number(baseSec) > 0)) {
       const engineDelay = boardHelpDelay(gId, { baseMs: delayMs > 0 ? delayMs : Math.round(Number(baseSec) * 1000), stage });
       if (engineDelay === null) return;
-      hintTimer = setTimeout(showHelp, engineDelay > 0 ? engineDelay : 0);
+      hintTimer = minuteurJeu(showHelp, engineDelay > 0 ? engineDelay : 0);
     }
   };
   const playSilentDemo = () => {
     if (finished || !correctEntry) return false;
     clearTimers();
     activeBoardCleanups.add(clearTimers);
-    helped = true; // toucher pendant la démo = réussite « avec aide »
+    if (!hasSeenGameDemo(gId)) markGameDemoSeen(gId); // Lot AL (A11-50) : « vue » quand la main se montre, pas avant
+    demoEnCours = true;
     markBoardHelped(gId, 'demo');
     correctEntry.el.classList.add('choice-demo');
     attachHand(correctEntry.el, true);
-    demoTimer = setTimeout(() => {
-      demoTimer = 0;
+    demoTimer = minuteurJeu(() => {
+      demoTimer = null;
       removeHands(correctEntry.el);
-      helped = correctEntry.el.classList.contains('choice-hint');
+      // Lot AL (A11-09) : une aide déjà donnée (pièges effacés, « Revoir », main) compte toujours après la démonstration.
+      demoEnCours = false;
       scheduleHelp();
     }, Math.max(50, Number(demoDurationMs) || DEMO_DURATION_MS));
     return true;
@@ -613,8 +648,8 @@ export function choiceBoard({
 
   const parentTools = assessment ? null : h('div', { class: 'choice-parent-tools', 'data-scan-ignore': 'true' },
     h('button', {
-      type: 'button', class: 'choice-demo-btn', 'aria-label': 'Rejouer la démonstration muette',
-      title: 'Rejouer la démonstration muette (2,5 s)',
+      type: 'button', class: 'choice-demo-btn', 'aria-label': texteJeu('Rejouer la démonstration muette'),
+      title: texteJeu('Rejouer la démonstration muette (2,5 s)'),
       onclick: (e) => { if (e) e.stopPropagation(); playSilentDemo(); },
     }, '?'));
 
@@ -626,10 +661,8 @@ export function choiceBoard({
   if (!assessment) {
     activeBoardCleanups.add(clearTimers);
     const stage = ctx ? levelParams(ctx.level).stage : 1;
-    if (!hasSeenGameDemo(gId)) {
-      markGameDemoSeen(gId);
-      if (autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) demoTimer = setTimeout(playSilentDemo, Math.max(0, Number(demoDelayMs) || 0) + attenteAcces(buttons.length)); // Lot AL (A10-06)
-      else scheduleHelp();
+    if (!hasSeenGameDemo(gId) && autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) {
+      demoTimer = minuteurJeu(playSilentDemo, Math.max(0, Number(demoDelayMs) || 0) + attenteAcces(buttons.length)); // Lot AL (A10-06)
     } else scheduleHelp();
   }
   markBoardShown(gId);
@@ -671,7 +704,7 @@ export const AUTO_NEXT_MS = 2000;
 const CONFETTI_COLORS = ['#FFD54F', '#81C784', '#64B5F6', '#BA68C8', '#FFB74D', '#4DD0E1'];
 export function autoNext(next, { delay = AUTO_NEXT_MS, celebration = null } = {}) {
   const mode = celebration || (typeof globalThis !== 'undefined' && globalThis.__kaliCelebration) || null;
-  if (!celebration && mode && typeof globalThis !== 'undefined') { try { globalThis.__kaliCelebration = null; } catch (e) { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_celebration_non_effacee', { module: 'modules/widgets.js', sev: 'warn' }); } }
+  globalThis.__kaliCelebration = null; // Lot AL (A11-14) : effacée aussi quand le jeu donne sa fête, sinon elle servait au jeu suivant
   const kind = mode && mode.type ? mode.type : 'full';
   const count = mode && Number.isFinite(mode.confetti) ? Math.max(0, Math.min(18, mode.confetti)) : 18;
   const confetti = h('div', { class: 'auto-next-confetti', 'aria-hidden': 'true' },
@@ -697,6 +730,12 @@ export function autoNext(next, { delay = AUTO_NEXT_MS, celebration = null } = {}
     bar);
   let done = false;
   // Lot AF : le jeu suivant attend la fin du mot et du bravo (6 s au plus).
-  setTimeout(async () => { await attendreSilence(); if (!done && el.isConnected) { done = true; next(); } }, delay);
+  // Lot AL (A11-13) : pendant la pause de l'adulte, l'écran ne change pas ; le reste de l'attente reprend après.
+  const passer = async () => {
+    await attendreSilence();
+    if (enPause()) { minuteurJeu(passer, 0); return; }
+    if (!done && el.isConnected) { done = true; next(); }
+  };
+  minuteurJeu(passer, delay);
   return el;
 }

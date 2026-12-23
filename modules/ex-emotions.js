@@ -7,7 +7,6 @@
 // Tests : tools/test-lot-al-a15.mjs et les e2e généraux.
 // 😊 Émotions & famille : studio des émotions en 3 modes et écran « nos vraies photos ».
 // Ce studio complète le PEI (qui n'a pas d'objectif « émotions ») : il ne note aucun essai.
-import * as db from '../db.js';
 import { h, btn, pick, sample } from './util.js';
 import { speak, direBientot, stopSpeaking } from '../speech.js';
 import { captureVideoFrame, playClap } from '../media.js';
@@ -17,7 +16,7 @@ import { firstName, people, midName, ofName, midSister } from './aba.js';
 import { enTete } from './articles-fr.js';
 import { choiceBoard, bigCard, praise, autoNext } from './widgets.js';
 import { trialLoop } from './ex-visual.js';
-import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, slugKey } from './visuals.js';
+import { EMOTIONS, B1_OBJECTS, renderVisual, setVisual, clearVisual, hasPhoto, openPhotoPickerModal, fillWithArasaac, keyFor, cleDuMot, photoGardee } from './visuals.js';
 import { SITUATIONS, SEQUENCES, TACT_ITEMS, VERBS, PAIRS, FUNCTION_BASKETS, CATEGORY_BOXES, ECHO_WORDS, RHYMES, ASSOCIATIONS, REINFORCERS, GESTURE_SEQUENCE, TWO_STEP_OBJECTS } from './content.js';
 import { answerKey } from './ex-verbal.js';
 import { verbLabel } from './contenu-arabe.js';
@@ -263,13 +262,14 @@ function groups() {
 // verbe était rangée sous son mot (« obj:mange ») : elle est recopiée, sans effacer l'ancienne. Un mot qui est aussi un
 // objet (« porte ») n'est pas recopié : rien ne dit si la photo est celle de la porte ou du verbe.
 async function reprendrePhotosDesVerbes() {
-  const objets = new Set(CATALOG.map((c) => `obj:${slugKey(c.fr)}`));
+  const objets = new Set(CATALOG.map((c) => cleDuMot(c.fr)));
   for (const v of VERBS) {
-    const ancienne = `obj:${slugKey(v.fr)}`;
+    // Lot AL (A11-23) : en arabe et en darija, la photo était rangée sous le nom arabe du verbe.
+    const ancienne = [v.fr, verbLabel(v)].map(cleDuMot).find((cle) => hasPhoto(cle) && !objets.has(cle));
     const nouvelle = `verb:${v.id}`;
-    if (hasPhoto(nouvelle) || !hasPhoto(ancienne) || objets.has(ancienne)) continue;
+    if (hasPhoto(nouvelle) || !ancienne) continue;
     try {
-      const garde = await db.getVisualOverride(ancienne);
+      const garde = await photoGardee(ancienne);
       if (garde?.blob) await setVisual(nouvelle, garde.blob, garde.meta);
     } catch { noteErreur('caught_photo_de_verbe_non_reprise'); }
   }
