@@ -112,7 +112,8 @@ function goalsOf(evaluated) {
   for (const goal of evaluated?.results ? [...evaluated.results.entries()] : []) {
     const [id, result] = goal;
     if (!result || (result.count === 0 && result.status === 'todo')) continue;
-    goals.push({ id, status: result.status, pct: result.pct, count: result.count });
+    // 11.07 (réponse 48) : la date d'atteinte et « à consolider » vont aussi chez le thérapeute.
+    goals.push({ id, status: result.status, pct: result.pct, count: result.count, ...(result.day ? { day: result.day } : {}), ...(result.aConsolider ? { consolider: true } : {}) });
   }
   return goals;
 }

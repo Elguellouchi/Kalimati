@@ -14,7 +14,7 @@ import * as db from '../db.js';
 import { h, btn, dayKey, svgNode } from './util.js';
 import { GOALS, SECTIONS } from './goals.js';
 import {
-  summaryOf, weatherBetween, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, isFutureDay,
+  summaryOf, weatherBetween, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, isFutureDay, goalStateText,
 } from './followup-schema.js';
 import { readFollowupFile } from './followup.js';
 import { loadProSession } from './pro-auth.js';
@@ -580,7 +580,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         h('summary', {}, `${section.emoji} ${section.id}. ${section.name}`, h('small', {}, ` · ${cardsById.size} travaillé${cardsById.size > 1 ? 's' : ''}, ${done} atteint${done > 1 ? 's' : ''}`)),
         shown.map((goal) => {
           const result = cardsById.get(goal.id) || { status: 'todo', pct: 0, count: 0 };
-          const label = result.status === 'done' ? 'Atteint' : result.status === 'progress' ? `${result.pct} %` : 'À commencer';
+          const label = goalStateText(result, `${result.pct} %`);
           return h('div', { class: 'cab-goal-row' },
             h('strong', {}, goal.id),
             h('span', { class: 'cab-goal-title' }, goal.title),
@@ -706,7 +706,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           h('thead', {}, h('tr', {}, h('th', {}, 'Code'), h('th', {}, 'Statut'), h('th', {}, 'Progression'), h('th', {}, 'Essais'))),
           h('tbody', {}, goals.map((goal) => {
             const title = GOALS.find((entry) => entry.id === goal.id)?.title || '';
-            return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goal.status === 'done' ? 'Atteint' : goal.status === 'progress' ? 'En cours' : 'À commencer'}`), h('td', {}, `${goal.pct} %`), h('td', {}, String(goal.count)));
+            return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goalStateText(goal)}`), h('td', {}, `${goal.pct} %`), h('td', {}, String(goal.count)));
           }))) : h('p', {}, 'Aucun objectif travaillé.'),
         latest ? h('p', { class: 'print-note' }, `Accompagnement : ${latest.intervenants.map((row) => `${roleName(row.id)} ${row.autonomy === null ? '—' : `${row.autonomy} %`}`).join(' · ') || '—'}. Routines : ${latest.routines.autonomous}/${latest.routines.logs} réussies sans aide.`) : null,
       ];

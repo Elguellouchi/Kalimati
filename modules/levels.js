@@ -1,6 +1,6 @@
 // levels.js — Progression à 1 000 niveaux, un parcours par objectif du PEI.
 // v10.86 (Lot P) : la logique pure vit dans level-engine.js (paliers, montée rapide, filet de sécurité).
-// Dépendances : db.js, util.js, aba.js, speech.js, media.js, level-engine.js, trial-engine.js, choice-trial.js,
+// Dépendances : db.js, util.js, aba.js, speech.js, media.js, level-engine.js, trial-engine.js, choice-trial.js, essais-comptes.js,
 //   section-i18n.js, ex-i18n.js, ecran-arabe.js, error-log.js.
 // API exportée : loadLevels, jeuPret, levelOf, onLevelChange, setLevel, seeded, nextTrialRandom, rShuffle,
 //   rPick, rSample, rInt, levelHeader, isFastClimbEnabled,
@@ -26,6 +26,7 @@ import {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, levelParams,
   previousStageStart, nextStageStart, followsLevel, LEVEL_STEPS_IDS, normalizeLevelState, applyLevelTrial, jumpLevelState, stageOf,
 } from './level-engine.js';
+import { compteAuBut } from './essais-comptes.js';
 import { levelGate, stageGate, stepDown, countDistinctTargets, stageReviewSuggestion } from './trial-engine.js';
 import { getTrialState, trialSwitchesFor, loadTrialState, rebuildTarget, clearStageReviewSuggestion, HORS_JEU } from './choice-trial.js';
 
@@ -47,8 +48,8 @@ const essaisVus = new Map(); // compteur d'essais par jeu : un essai arrivé pen
 const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/levels.js', sev: 'warn' });
 // Lot S (L S-08) : échauffement, transfert, révision et sonde ne comptent jamais pour les étoiles,
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
-const NON_COUNTED_KINDS = new Set(['warmup', 'transfer', 'review', 'probe-maintien', 'probe-generalisation']);
-const countsForLevel = (trial) => !(trial && trial.meta && (NON_COUNTED_KINDS.has(trial.meta.kind) || HORS_JEU.has(trial.meta.source)));
+// 11.07 (réponse 50) : la même règle que les objectifs et les courbes (essais-comptes.js).
+const countsForLevel = (trial) => compteAuBut(trial) && !(trial && trial.meta && HORS_JEU.has(trial.meta.source));
 const gatesEnabledFor = (goalId) => {
   try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {
     noter('caught_portes_reussite_illisibles');
@@ -161,8 +162,7 @@ function avancer(goalId, current, trial, list) {
   const gate = levelGate(list);
   const { result, meta } = trial;
   const outcome = applyLevelTrial(current, result, { fastClimb: isFastClimbEnabled(), canFinishLevel: gatesOn ? gate.canFinishLevel : true, hardDay: Boolean(meta && meta.hardDay === true) });
-  let state = outcome.state;
-  let event = outcome.event;
+  let { state, event, next } = outcome;
   const beforeStage = stageOf(current.currentLevel).index;
   // Porte de palier (LR-16) : on ne monte pas d'étape sans 90 % seul sur 2 jours différents.
   if (gatesOn && event === 'levelup') {
@@ -173,8 +173,17 @@ function avancer(goalId, current, trial, list) {
       // R-bis défaut 3 : cibles réelles vues sur 30 jours (meta.target), au moins 1.
       const targetsInGame = countDistinctTargets(list, { days: 30, day: trial.day || null });
       if (!stageGate(byDay, { targetsInGame }).canChangeStage) {
-        state = { ...state, currentLevel: current.currentLevel, starsInLevel: TRIALS_PER_LEVEL, fastStreak: 0, safety: null };
-        event = 'hold-stage';
+        const bout = stageOf(current.currentLevel).upTo;
+        if (current.currentLevel < bout) {
+          // 11.07 (réponse 36) : il manque un jour pour l'étape suivante : l'enfant avance jusqu'au dernier niveau de SON étape.
+          // C'est une vraie montée : étoiles remises à zéro, et si c'est trop dur, le filet le ramène au niveau d'avant.
+          state = { ...state, currentLevel: bout, maxUnlocked: Math.max(current.maxUnlocked, bout), fastStreak: 0 };
+          next = bout;
+        } else {
+          // Déjà au bout de son étape : il y reste. Rien n'est « terminé » et rien n'est débloqué tant qu'il n'a pas monté.
+          state = { ...current, starsInLevel: TRIALS_PER_LEVEL, cleanRun: 0, fastStreak: 0, safety: null, returnedTo: null };
+          event = 'hold-stage';
+        }
       }
     }
   }
@@ -198,7 +207,7 @@ function avancer(goalId, current, trial, list) {
     }
   }
   if (event === 'levelup' || event === 'stepdown' || event === 'return') depuis = 0;
-  return { state: { ...state, depuisChangement: depuis }, event, from: outcome.from, next: outcome.next };
+  return { state: { ...state, depuisChangement: depuis }, event, from: outcome.from, next };
 }
 
 // Vrai si le dernier essai montrait moins d'images que le précédent : l'enfant vient déjà d'avoir plus facile.

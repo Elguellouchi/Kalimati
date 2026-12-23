@@ -25,7 +25,7 @@ import { cardCode } from './followup.js';
 import { profile } from './aba.js';
 import { evaluate } from './progress.js';
 import { evaluateAll } from './spaces.js';
-import { goalTitle as translatedTitle, langueEcran } from './section-i18n.js';
+import { goalTitle as translatedTitle, langueEcran, tx } from './section-i18n.js';
 import { imprimerFeuille, partagerFeuille } from './feuille-impression.js';
 import { isNativeApp } from './native-bridge.js';
 
@@ -211,7 +211,7 @@ export function renderBriefSheet(brief, {
     h('h3', {}, t('sectionMilestones')),
     data.milestones.length
       ? h('ul', { class: 'brief-list' }, data.milestones.map((item) => h('li', { 'data-goal': item.goalId },
-        `${goalTitle(item.goalId, lang)} — ${t('reachedOn', { day: shortDay(item.day) })}`)))
+        `${goalTitle(item.goalId, lang)} — ${t('reachedOn', { day: shortDay(item.day) })}${item.consolider ? ` · ${tx('statusConsolidate', lang)}` : ''}`)))
       : h('p', { class: 'note' }, t('noMilestones')));
 
   const watchSection = h('section', { class: 'brief-block brief-watch' },

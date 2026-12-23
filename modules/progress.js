@@ -1,14 +1,15 @@
 // progress.js — Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : content.js, aba.js, util.js.
-// API exportée : accidentStats, accidentSentence, reinforcerStats, matrix, evaluate.
+// Dépendances : content.js, aba.js, util.js, essais-comptes.js.
+// API exportée : accidentStats, accidentSentence, reinforcerStats, matrix, competencesParLieu, evaluate.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle).
+// Tests : tools/test-lot-al-a16.mjs (un essai chiffré par règle), tools/test-reponses-m.mjs (réponses d'Aziz 44, 46, 47 et 50).
 // Calcule l'état de chaque objectif du PEI à partir des essais notés (critères de réussite du PEI).
 import { REINFORCERS } from './content.js';
 import { INTERVENANTS, ENVIRONMENTS } from './aba.js';
 import { addDays, dayKey, percent } from './util.js';
+import { compteAuBut, noteParAdulte } from './essais-comptes.js';
 
 const isScored = (t) => t.result === 'plus' || t.result === 'prompt' || t.result === 'minus';
 const isPlus = (t) => t.result === 'plus';
@@ -51,10 +52,28 @@ function mondayIndex(day) {
 // Lot AL (A16-06, A16-07) : quand il y a plusieurs conditions, le pourcentage est celui de la moins avancée.
 const least = (...parts) => clamp(100 * Math.min(1, ...parts));
 
+// 11.07 (réponse 47) : « 4/5 sur 2 semaines » regarde les derniers jours notés, en entier, jusqu'à avoir assez de jours ET assez d'essais.
+// Avant, cinq essais faits à la suite suffisaient. Rend ces essais et leur nombre de jours différents.
+function derniersJours(trials, minDays, minTrials) {
+  let last = [];
+  let jours = 0;
+  for (const [, list] of [...groupBy(trials, 'day').entries()].sort(([a], [b]) => b.localeCompare(a))) {
+    if (jours >= minDays && last.length >= minTrials) break;
+    last = [...list, ...last];
+    jours += 1;
+  }
+  return { last, jours };
+}
+const joursDits = (jours, minDays) => `${Math.min(jours, minDays)}/${minDays} jours différents`;
+
+// trials : les essais comptés (essais-comptes.js) ; notes : tous les essais notés de l'objectif, images déjà vues comprises.
 const RULES = {
-  sessions(rule, trials) {
+  sessions(rule, trials, notes = trials) {
+    // 11.07 (réponse 50) : le taux ne compte que les nouvelles images. La longueur de la séance, elle, compte tout ce que l'enfant a fait ce
+    // jour-là (sinon une séance de 12 essais n'en aurait jamais 10 nouveaux), avec au moins la moitié de nouvelles images.
+    const faits = groupBy(notes, 'day');
     const days = [...groupBy(trials, 'day').entries()].sort(([a], [b]) => a.localeCompare(b))
-      .map(([, list]) => list).filter((list) => list.length >= rule.minTrials);
+      .filter(([day, list]) => faits.get(day).length >= rule.minTrials && list.length >= Math.ceil(rule.minTrials / 2)).map(([, list]) => list);
     const run = trailingRun(days.map((list) => list.filter(isPlus).length / list.length >= rule.ratio));
     const distinct = distinctPlus(trials);
     const distinctOk = !rule.minDistinct || distinct >= rule.minDistinct;
@@ -63,6 +82,15 @@ const RULES = {
     return { done: run >= rule.sessions && distinctOk, pct: least(run / rule.sessions, rule.minDistinct ? distinct / rule.minDistinct : 1), detail };
   },
   ratio(rule, trials) {
+    if (rule.minDays) {
+      const { last, jours } = derniersJours(trials, rule.minDays, rule.of);
+      const plus = last.filter(isPlus).length;
+      const part = last.length ? plus / last.length / (rule.need / rule.of) : 0;
+      return {
+        done: last.length >= rule.of && jours >= rule.minDays && part >= 1, pct: least(part, last.length / rule.of, jours / rule.minDays),
+        detail: [`${plus}/${last.length} réussis (but ${rule.need}/${rule.of})`, joursDits(jours, rule.minDays)].join(' · '),
+      };
+    }
     const last = trials.slice(-rule.of);
     const plus = last.filter(isPlus).length;
     return { done: last.length >= rule.of && plus >= rule.need, pct: least(plus / rule.need, last.length / rule.of), detail: `${plus}/${last.length} sur les ${rule.of} derniers essais (but ${rule.need}/${rule.of})` };
@@ -121,11 +149,16 @@ const RULES = {
   },
   distinct(rule, trials) {
     const n = distinctPlus(trials);
-    return { done: n >= rule.min, pct: clamp((100 * n) / rule.min), detail: `${n}/${rule.min}` };
+    // 11.07 (réponse 47) : « à la maison et en classe » demande au moins une réussite dans chacun des deux lieux.
+    const lieux = rule.lieux || [];
+    const vus = lieux.filter((lieu) => trials.some((t) => isPlus(t) && t.meta?.place === lieu)).length;
+    const detail = lieux.length ? `${n}/${rule.min} · ${vus}/${lieux.length} lieux` : `${n}/${rule.min}`;
+    return { done: n >= rule.min && vus === lieux.length, pct: least(n / rule.min, lieux.length ? vus / lieux.length : 1), detail };
   },
   validSessions(rule, trials) {
     const run = trailingRun(trials.map((t) => isPlus(t)));
-    return { done: run >= rule.n, pct: clamp((100 * run) / rule.n), detail: `${Math.min(run, rule.n)}/${rule.n} séances valides de suite` };
+    const jours = new Set(trials.slice(trials.length - run).map((t) => t.day)).size; // 11.07 (réponse 47) : 4 séances = 4 jours différents
+    return { done: run >= rule.n && jours >= rule.minDays, pct: least(run / rule.n, jours / rule.minDays), detail: [`${Math.min(run, rule.n)}/${rule.n} séances valides de suite`, joursDits(jours, rule.minDays)].join(' · ') };
   },
   weekly(rule, trials) {
     const weeks = groupBy(trials.filter(isPlus), (t) => mondayIndex(t.day));
@@ -205,9 +238,26 @@ export function reinforcerStats(allTrials) {
   });
 }
 
-// P.3 : tableau croisé lieu × intervenant.
+// P.1 et P.2, 11.07 (réponse 46) : les compétences réussies dans ce lieu pendant les 4 dernières semaines (28 jours, `day` compris).
+// `ok` = réussie aussi dans un autre lieu. « Confirmer cette compétence » (essai P.1 ou P.2) vaut une réussite à la maison ou à l'école.
+const LIEU_CONFIRME = { 'P.1': 'home', 'P.2': 'school' };
+export function competencesParLieu(allTrials, env, day = dayKey()) {
+  const depuis = addDays(day, -27);
+  const parCompetence = new Map();
+  allTrials.forEach((t) => {
+    if (!isPlus(t) || !t.day || t.day < depuis || t.day > day) return;
+    const confirme = LIEU_CONFIRME[t.goalId];
+    if (!confirme && t.goalId.startsWith('P.')) return;
+    const id = String(confirme ? t.item : t.goalId);
+    if (!parCompetence.has(id)) parCompetence.set(id, new Set());
+    parCompetence.get(id).add(confirme || t.environment);
+  });
+  return [...parCompetence].filter(([, lieux]) => lieux.has(env)).map(([id, lieux]) => ({ id, lieux: ENVIRONMENTS.filter((e) => lieux.has(e.id)), ok: lieux.size >= 2 }));
+}
+
+// P.3 : tableau croisé lieu × intervenant. 11.07 (réponse 50) : les mêmes essais que l'objectif « 80 % avec chacun ».
 export function matrix(allTrials) {
-  const scored = allTrials.filter((t) => isScored(t) && !t.goalId.startsWith('P.'));
+  const scored = allTrials.filter((t) => isScored(t) && compteAuBut(t) && !t.goalId.startsWith('P.'));
   // Lot AL (A21-12) : des essais notés « santé » ou « autre » depuis le carnet n'étaient dans aucune colonne ; ils ont la leur.
   const connu = (id) => INTERVENANTS.some((who) => who.id === id);
   const columns = scored.every((t) => connu(t.intervenant)) ? INTERVENANTS : [...INTERVENANTS, { id: 'autre', label: 'Autre' }];
@@ -220,20 +270,31 @@ export function matrix(allTrials) {
   }));
 }
 
-export function evaluate(goal, goalTrials, allTrials) {
+// day : le jour où l'on se place (aujourd'hui, ou un jour passé pour retrouver la date d'un objectif atteint).
+export function evaluate(goal, goalTrials, allTrials, { day = dayKey() } = {}) {
   const trials = goalTrials.filter((t) => t && t.day).sort(byTime); // un essai abîmé, sans jour, ne bloque plus tout le calcul
   let result;
   if (goal.rule.type === 'reinforcers') {
     const stats = reinforcerStats(allTrials);
     const social = stats.filter((s) => s.kind === 'social' && s.effective).length;
     const tangible = stats.filter((s) => s.kind === 'tangible' && s.effective).length;
-    result = { done: social >= goal.rule.social && tangible >= goal.rule.tangible, pct: clamp(((Math.min(social, 3) + Math.min(tangible, 3)) / 6) * 100), detail: `${social}/3 sociaux · ${tangible}/3 tangibles efficaces` };
+    const jours = new Set(allTrials.filter((t) => t.reinforcer && t.day && isScored(t)).map((t) => t.day)).size; // 11.07 (réponse 47)
+    result = {
+      done: social >= goal.rule.social && tangible >= goal.rule.tangible && jours >= goal.rule.minDays,
+      pct: least((Math.min(social, 3) + Math.min(tangible, 3)) / 6, jours / goal.rule.minDays), detail: `${social}/3 sociaux · ${tangible}/3 tangibles efficaces · ${joursDits(jours, goal.rule.minDays)}`,
+    };
+  } else if (goal.rule.deuxLieux) {
+    const ici = competencesParLieu(allTrials, goal.rule.env, day);
+    const ok = ici.filter((c) => c.ok).length;
+    const reste = ici.length - ok;
+    result = { done: ok >= goal.rule.min, pct: least(ok / goal.rule.min), detail: [`${ok}/${goal.rule.min} compétences réussies dans deux lieux`, reste ? `${reste} à réussir aussi ailleurs` : ''].filter(Boolean).join(' · ') };
+    if (!result.done && !result.pct && ici.length) result.pct = 1; // le travail est commencé : « en cours », pas « à commencer »
   } else if (goal.rule.type === 'envSkills') {
     const skills = new Set(allTrials.filter((t) => isPlus(t) && t.environment === goal.rule.env && !t.goalId.startsWith('P.')).map((t) => t.goalId));
     trials.filter(isPlus).forEach((t) => skills.add(String(t.item)));
     result = { done: skills.size >= goal.rule.min, pct: clamp((100 * skills.size) / goal.rule.min), detail: `${skills.size}/${goal.rule.min} compétences réussies ici` };
   } else if (goal.rule.type === 'interveners') {
-    const scored = allTrials.filter((t) => isScored(t) && !t.goalId.startsWith('P.'));
+    const scored = allTrials.filter((t) => isScored(t) && compteAuBut(t) && !t.goalId.startsWith('P.'));
     const rows = INTERVENANTS.map((who) => {
       const list = scored.filter((t) => t.intervenant === who.id);
       return { n: list.length, ratio: list.length ? list.filter(isPlus).length / list.length : 0 };
@@ -242,8 +303,15 @@ export function evaluate(goal, goalTrials, allTrials) {
     // Lot AL (A06-50) : trois personnes au choix parmi quatre depuis l'ajout de l'orthophoniste ; un objectif déjà atteint le reste.
     result = { done: ok >= goal.rule.people, pct: least(ok / goal.rule.people), detail: rows.map((r, i) => `${INTERVENANTS[i].label.split(' ')[0]} ${r.n ? `${Math.round(r.ratio * 100)} % (${r.n})` : '—'}`).join(' · ') }; // le nombre d'essais est dit ; sans essai « — », jamais « 0 % »
   } else {
-    const scored = goal.rule.type === 'reduction' ? trials : trials.filter(isScored);
-    result = RULES[goal.rule.type](goal.rule, scored);
+    // 11.07 (réponse 50) : ni échauffement, ni révision, ni contrôle. Réponse 44 : l'enfant seul devant le miroir ne valide pas D.1.
+    const notes = goal.rule.type === 'reduction' ? trials : trials.filter(isScored);
+    const seul = goal.rule.noteur === 'adulte' ? notes.filter((t) => !noteParAdulte(t)) : [];
+    const comptes = goal.rule.type === 'reduction' ? notes : notes.filter((t) => compteAuBut(t) && !seul.includes(t));
+    result = RULES[goal.rule.type](goal.rule, comptes, notes);
+    // 11.07 (réponse 40) : une séance courte sans rupture est « faite » ; elle se voit ici, sans être ni réussie ni ratée.
+    const faites = goal.rule.type === 'validSessions' ? trials.filter((t) => t.result === 'log' && t.meta?.faite === true).length : 0;
+    if (faites) result.detail += ` · séances courtes faites : ${faites}`;
+    if (seul.length) result.detail += ` · essais de l’enfant seul, pas comptés : ${seul.length}`;
   }
   if (!result.done) result.pct = Math.min(99, result.pct); // Lot AL (A16-07) : « 100 % » seulement quand tout est rempli
   // Lot AL (A16-12) : P.1 à P.4 et A.2 se calculent avec les essais des autres jeux ; dès qu'ils avancent, ils sont « en cours ».

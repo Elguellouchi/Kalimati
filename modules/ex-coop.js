@@ -24,13 +24,16 @@ const VALID_MINUTES = 10;
 const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/ex-coop.js', sev: 'error' });
 
 // A.1 : séance de 10-15 min sans rupture = séance valide.
+// 11.07 (réponse 40) : une séance plus courte, sans rupture, est « faite » : enregistrée, ni réussie ni ratée. Une rupture reste « non réussi ».
+// Relancer le sablier sur le même écran ouvre une nouvelle séance, enregistrée elle aussi.
 function a1(ctx) {
   const L = (key, vars) => tx(key, ctx && ctx.lang, vars);
   let ruptures = 0;
   let saved = false;
   const ruptureOut = h('span', { class: 'counter-value' }, '0');
   const result = h('p', { class: 'note' });
-  const timer = visualTimer({ minutes: VALID_MINUTES, choices: [3, 5, 8, 10, 12, 15], onEnd: () => finish() });
+  const nouvelle = () => { saved = false; ruptures = 0; ruptureOut.textContent = '0'; result.textContent = ''; };
+  const timer = visualTimer({ minutes: VALID_MINUTES, choices: [3, 5, 8, 10, 12, 15], onStart: nouvelle, onEnd: () => finish() });
   ctx?.onCleanup?.(timer.stop); // Lot AL (A12-93, A13-28) : jeu quitté, le sablier s'arrête et aucune séance n'est notée ensuite
   const tokens = tokenBoard({ count: 5 });
 
@@ -39,9 +42,10 @@ function a1(ctx) {
     const minutes = Math.round(timer.elapsed() / 6) / 10;
     if (minutes < 1) { result.textContent = L('sessionStartFirst'); return; }
     saved = true;
-    timer.stop();
+    timer.finish();
     const valid = minutes >= VALID_MINUTES && ruptures === 0;
-    try { await recordTrial('A.1', valid ? 'plus' : 'minus', { meta: { minutes, ruptures, valid } }); } catch {
+    const faite = !valid && ruptures === 0;
+    try { await recordTrial('A.1', valid ? 'plus' : (faite ? 'log' : 'minus'), { meta: { minutes, ruptures, valid, ...(faite ? { faite } : {}) } }); } catch {
       noter('caught_seance_non_enregistree'); // l'adulte peut toucher « Terminer » une deuxième fois
       saved = false; result.textContent = ECRITURE_REFUSEE; return;
     }
@@ -49,7 +53,7 @@ function a1(ctx) {
     speak(L(valid ? 'sessionValidSpeak' : 'sessionDoneSpeak'));
     result.textContent = valid
       ? L('sessionValidText', { min: minutes })
-      : L('sessionDoneText', { min: minutes, ruptures });
+      : L(faite ? 'sessionShortText' : 'sessionDoneText', { min: minutes, ruptures });
   }
 
   return h('div', { class: 'stack' },

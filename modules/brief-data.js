@@ -2,7 +2,7 @@
 // Rôle : Lot X — logique pure du résumé « 60 secondes » (8 semaines, repères, comptes, veille).
 // Version : v10.93 (Lot X, L X-08 à L X-11, L X-16, L X-18).
 // Dépendances : carnet.js, focus-goals.js, tips-cards.js, goals.js.
-// API exportée : buildBrief, normalizeBrief, watchGoals, helpWeeksFor, promptTrend, activityDaysOf, weekKeyOfDay, weekStartOf.
+// API exportée : reachedDayOf, buildBrief, normalizeBrief, watchGoals, helpWeeksFor, promptTrend, activityDaysOf, weekKeyOfDay, weekStartOf.
 // État partagé : aucun. Aucune date cachée : le jour est toujours passé en paramètre.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-x.mjs.
@@ -133,7 +133,8 @@ function difficultDays(abcLogs, carnet) {
 
 // Lot AL (A17-06) : premier jour où la règle de l'objectif a été remplie, et non jour du dernier essai.
 // evaluate est modules/progress.js evaluate, passé en paramètre : ce fichier reste sans écran ni réglage.
-function reachedDayOf(goalId, trials, evaluate, day) {
+// 11.07 (réponse 48) : sert aussi à objectifs-atteints.js. from : premier jour à regarder (les jours d'avant l'ont déjà été).
+export function reachedDayOf(goalId, trials, evaluate, day, { from = null } = {}) {
   const goal = GOALS.find((item) => item.id === goalId);
   if (!goal || typeof evaluate !== 'function') return null;
   const until = trials.filter((t) => t && t.day && t.day <= day)
@@ -145,16 +146,16 @@ function reachedDayOf(goalId, trials, evaluate, day) {
     for (const t of own) if (t.result === 'plus') counts.set(t.day, (counts.get(t.day) || 0) + 1);
     for (const start of [...counts.keys()].sort()) {
       const run = Array.from({ length: rule.days }, (_, i) => addDays(start, i));
-      if (run.every((d) => (counts.get(d) || 0) >= rule.perDay)) return run[run.length - 1];
+      if (run.every((d) => (counts.get(d) || 0) >= rule.perDay) && (!from || run[run.length - 1] >= from)) return run[run.length - 1];
     }
     return null;
   }
   const shared = ['reinforcers', 'envSkills', 'interveners'].includes(rule.type); // règles calculées sur tous les jeux
   const source = shared ? until : own;
-  const ends = source.map((_, i) => i).filter((i) => i + 1 === source.length || source[i + 1].day !== source[i].day);
+  const ends = source.map((_, i) => i).filter((i) => (i + 1 === source.length || source[i + 1].day !== source[i].day) && (!from || source[i].day >= from));
   const doneAt = (i) => {
     const part = source.slice(0, i + 1);
-    return evaluate(goal, shared ? part.filter((t) => t.goalId === goalId) : part, part)?.status === 'done';
+    return evaluate(goal, shared ? part.filter((t) => t.goalId === goalId) : part, part, { day: source[i].day })?.status === 'done'; // vu de ce jour-là (réponse 46 : les 4 dernières semaines)
   };
   // Sur tous les essais, on avance de 7 jours notés en 7 jours notés, puis jour par jour dans le bon morceau.
   const step = shared ? 7 : 1;
@@ -234,7 +235,7 @@ export function buildBrief({ trials = [], abcLogs = [], carnet = [], focus = [],
   for (const [goalId, result] of goalEntries(goalResults)) {
     if (!GOAL_IDS.has(goalId) || result?.status !== 'done') continue;
     const reached = validDay(result.day) ? result.day : reachedDayOf(goalId, allTrials, evaluate, day);
-    if (reached) milestones.push({ goalId, day: reached });
+    if (reached) milestones.push({ goalId, day: reached, ...(result.aConsolider ? { consolider: true } : {}) }); // 11.07 (réponse 48)
   }
   milestones.sort((a, b) => (a.day === b.day ? a.goalId.localeCompare(b.goalId) : (a.day < b.day ? 1 : -1)));
   const latestMilestones = milestones.slice(0, 3);
@@ -267,7 +268,8 @@ export function watchGoals(trials, goalResults, { day } = {}) {
   const startLast = addDays(day, -6);
   const startPrev = addDays(day, -13);
   const endPrev = addDays(day, -7);
-  const statuses = new Map(goalEntries(goalResults).map(([id, result]) => [id, result?.status || 'todo']));
+  // 11.07 (réponse 48) : un objectif atteint mais « à consolider » peut être regardé ensemble ; avant, il redevenait « en cours ».
+  const statuses = new Map(goalEntries(goalResults).map(([id, result]) => [id, result?.aConsolider ? 'progress' : (result?.status || 'todo')]));
   const scored = scoredTrials(trials).filter((t) => t.day >= start14 && t.day <= day && !(t.meta && t.meta.hardDay === true));
   const byGoal = new Map();
   for (const trial of scored) {
@@ -403,7 +405,7 @@ export function normalizeBrief(raw) {
     for (const item of raw.milestones) {
       if (!item || typeof item !== 'object' || !GOAL_IDS.has(item.goalId) || !validDay(item.day)) continue;
       if (milestones.some((m) => m.goalId === item.goalId)) continue;
-      milestones.push({ goalId: item.goalId, day: item.day });
+      milestones.push({ goalId: item.goalId, day: item.day, ...(item.consolider === true ? { consolider: true } : {}) });
       if (milestones.length >= 3) break;
     }
   }

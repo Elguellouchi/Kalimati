@@ -27,6 +27,7 @@ import { levelOf, levelParams } from './levels.js';
 import { arabicText } from './ecran-arabe.js';
 import { inArabic, nounVerb, pickContent, verbLabel, RHYMES_AR } from './contenu-arabe.js'; // Lot AE
 import { leMot } from './articles-fr.js';
+import { tourDuGroupe } from './choice-trial.js';
 import { cardWord } from './languages.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -260,17 +261,24 @@ function g1(ctx) {
   const stageEl = h('div', { class: 'stack' });
   const progress = h('p', { class: 'note' });
   const note = h('p', { class: 'note' });
-  const seen = new Map(); // étape -> identifiants déjà montrés dans le tour
+  const seen = new Map(); // étape -> le tour en cours : ses images et celles déjà montrées
+  // 11.07 (réponse 37) : comme en mode connecté, les 15 mêmes images jusqu'à ce qu'elles soient apprises, et deux révisions dues en plus.
+  // Étape 6 : l'essai porte le nom de la phrase entière, donc aucune image n'y est « apprise » ; elle garde son tour complet.
+  const tourDe = (step) => {
+    const pool = g1Pool(step);
+    const serie = step === 6 ? pool.map((x) => ({ id: x.id })) : tourDuGroupe('G.1', pool.map((x) => x.id), { taille: 15, revisions: 2 });
+    const genres = new Map(serie.map((x) => [x.id, x.kind]));
+    return { images: pool.filter((x) => genres.has(x.id)), genres, shown: new Set() };
+  };
   const draw = () => {
     const p = levelParams(levelOf('G.1').currentLevel);
     const step = p.stage;
-    const pool = g1Pool(step);
-    let shown = seen.get(step);
-    if (!shown) { shown = new Set(); seen.set(step, shown); }
-    const remaining = pool.filter((x) => !shown.has(x.id));
+    if (!seen.has(step)) seen.set(step, tourDe(step));
+    const { images, genres, shown } = seen.get(step);
+    const remaining = images.filter((x) => !shown.has(x.id));
     if (!remaining.length) {
       progress.textContent = '';
-      stageEl.replaceChildren(praise(`Les ${pool.length} images sont passées !`), btn('🔀 Recommencer', () => { seen.delete(step); draw(); }, 'primary'));
+      stageEl.replaceChildren(praise(`Les ${images.length} images sont passées !`), btn('🔀 Recommencer', () => { seen.delete(step); draw(); }, 'primary'));
       return;
     }
     const item = pick(remaining);
@@ -279,9 +287,10 @@ function g1(ctx) {
     const expected = step === 4 ? item.fr
       : (step === 5 ? g1WithArticle(item.catLabel || item.cat) : (step === 6 ? g1Phrase(item, verb) : item.fr));
     const itemId = step === 6 ? `${item.id}|${verb.id}` : item.id;
-    const meta = step === 6 ? { stage: step, verbe: verb.id, attendu: expected } : { stage: step, attendu: expected };
+    const meta = step === 6 ? { stage: step, verbe: verb.id, attendu: expected }
+      : { stage: step, attendu: expected, ...(genres.get(item.id) === 'review' ? { kind: 'review' } : {}) };
     const glass = hourglass(5);
-    progress.textContent = `Image ${shown.size}/${pool.length}`;
+    progress.textContent = `Image ${shown.size}/${images.length}`;
     note.textContent = g1Note(step);
     stageEl.replaceChildren(
       verb ? h('div', { class: 'row center' }, bigCard(item.emoji, ''), bigCard(verb.emoji, '', '', `verb:${verb.id}`))
@@ -374,7 +383,7 @@ function h1(ctx) {
 
 // H.2 / H.3 : aucune lecture demandée. Une grande image, la voix dit le début, puis :
 //  - 🎙️ mode vocal : l'enfant dit le mot (jauge du micro), l'image du mot apparaît ;
-//  - 🖼️ mode choix visuel (aide) : 3 grandes images, noté « guidé » car l'image aide.
+//  - 🖼️ mode choix visuel (aide) : grandes images, noté « avec aide » car l'image aide ; « non réussi » après une erreur (11.07, réponse 42).
 export const answerKey = (item) => cleDuMot(item.end); // Lot AL (A11-23) : une clé par mot, en lettres arabes aussi
 
 // Lot AL (A14-36) : les mauvaises réponses n'ont ni l'image ni le mot de la bonne, et ne se répètent pas entre elles.
@@ -466,10 +475,13 @@ function completion(goalId, toutes, aTravailler = null) {
         const p = levelParams(levelOf(goalId).currentLevel);
         const othersCount = Math.max(1, Math.min(items.length - 1, p.choices - 1));
         const others = autresImages(items, current, othersCount).map((i) => ({ emoji: i.emoji, vkey: answerKey(i), targetId: i.id, fr: i.end, correct: false }));
-        body.append(choiceBoard({ gameId: goalId, targetId: current.id, choices: [{ emoji: current.emoji, vkey: answerKey(current), targetId: current.id, fr: current.end, correct: true }, ...others], cols: 3, praise: current.end, onAnswer: (first) => {
+        body.append(choiceBoard({ gameId: goalId, targetId: current.id, choices: [{ emoji: current.emoji, vkey: answerKey(current), targetId: current.id, fr: current.end, correct: true }, ...others], cols: 3, praise: current.end, onAnswer: (first, choix, resultat) => {
           playClap();
           answer.replaceChildren(bigCard(current.emoji, current.end, 'reveal-card', answerKey(current)));
-          recordTrial(goalId, 'prompt', { item: current.id, prompt: 'visuel', meta: { aide: 'choix-visuel', first } }).catch(() => { body.append(nonNote()); });
+          // 11.07 (réponse 42) : une erreur au premier essai = « non réussi », comme dans les autres jeux. Sans erreur, l'image aide : « avec aide ».
+          const erreur = resultat?.erred === true;
+          recordTrial(goalId, erreur ? 'minus' : 'prompt', { item: current.id, prompt: erreur ? null : 'visuel',
+            meta: erreur ? { choix: 'visuel', first, erred: true, status: 'apres_erreur', score: 0 } : { aide: 'choix-visuel', first } }).catch(() => { body.append(nonNote()); });
           body.append(autoNext(siAffiche(stage, next), { delay: 2500 }));
         } }));
       }

@@ -21,7 +21,7 @@ import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop } from './ex-writing.js';
 import { boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
 import { nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
-import { CATALOG, GROUPS, isConceptHidden } from './catalog.js'; import { groupesDits } from './consignes-darija.js';
+import { CATALOG, GROUPS } from './catalog.js'; import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, prefetch } from './online-bank.js';
 import { drawMark, gameSvg, gameTile } from './images-jeux.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
@@ -32,7 +32,7 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { arabicText } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
 import { leMot, unMot, leGrand, horsGroupe, personne, dePersonne, enTete } from './articles-fr.js';
-import { pendingTransferTarget } from './choice-trial.js';
+import { viserDansGroupe } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import {
   P, pool, visibles, groupesVisibles, groupesCousins, memeImage, imagesUniques, choicesN, choicesWant, pickSet, emojiTile, pic, askLine, nextBtn, retryBtn,
@@ -43,6 +43,7 @@ import { ECOLE_EXERCISES, shapeOptions } from './ex-next-ecole.js';
 // ---------- A : coopération ----------
 // Lot AL (A12-15) : réussie seulement après 3 minutes de sablier. Avant, un toucher à 0 minute donnait « séance valide ».
 // A11-06, A13-28 : jeu quitté, le sablier s'arrête ; avant, il notait la réussite plus tard, sur un autre écran.
+// 11.07 (réponse 40) : comme A.1, moins de 3 minutes sans aide = séance « faite », ni réussie ni ratée ; relancer le sablier ouvre une nouvelle séance.
 const A4_MINUTES = 3;
 const a4 = (ctx) => {
   let saved = false;
@@ -52,15 +53,17 @@ const a4 = (ctx) => {
     const minutes = Math.round(timer.elapsed() / 6) / 10;
     if (seul ? minutes < 1 : timer.elapsed() <= 0) { out.textContent = tx('sessionStartFirst', getActiveLang()); return; }
     saved = true;
-    timer.stop();
+    timer.finish();
     const valid = seul && minutes >= A4_MINUTES;
-    try { await recordTrial('A.4', valid ? 'plus' : 'minus', { meta: { minutes, valid } }); } catch {
+    const faite = seul && !valid;
+    try { await recordTrial('A.4', valid ? 'plus' : (faite ? 'log' : 'minus'), { meta: { minutes, valid, ...(faite ? { faite } : {}) } }); } catch {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_seance_non_enregistree', { module: 'modules/ex-next.js', sev: 'error' });
       saved = false; out.textContent = ECRITURE_REFUSEE; return;
     }
-    out.textContent = valid ? 'Séance valide enregistrée ✅' : 'Séance enregistrée.';
+    out.textContent = valid ? 'Séance valide enregistrée ✅' : (faite ? `Séance faite : ${minutes} min sans aide. Il faut ${A4_MINUTES} min pour l’objectif.` : 'Séance enregistrée.');
   };
-  const timer = visualTimer({ minutes: A4_MINUTES, choices: [3, 4, 5], onEnd: () => finish(true) });
+  const nouvelle = () => { saved = false; out.textContent = ''; };
+  const timer = visualTimer({ minutes: A4_MINUTES, choices: [3, 4, 5], onStart: nouvelle, onEnd: () => finish(true) });
   ctx?.onCleanup?.(timer.stop);
   return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'L’adulte s’éloigne. L’enfant travaille sans aide jusqu’à la fin du sablier.'), timer.element,
     h('div', { class: 'row center' }, btn('✅ A travaillé sans aide', () => finish(true), 'rate-plus'), btn('🌱 A eu besoin de l’adulte', () => finish(false), 'rate-minus')), out);
@@ -146,15 +149,14 @@ const b10 = choiceGame('B.10', (rand, p, pick) => {
   // Lot AL (A12-12) : deux familles qui se mélangent (légumes et plats, ferme et animaux sauvages) donnaient deux intrus, ou aucun.
   const larges = (list) => list.filter((g) => g.items.length >= 5 && !g.id.startsWith('tag-'));
   const groups = larges(groupesVisibles(GROUPS)).length >= 2 ? larges(groupesVisibles(GROUPS)) : larges(GROUPS);
-  const du = String(pendingTransferTarget('B.10') || '').split('/'); // Lot AL (A10-09) : l'intrus raté doit revenir, donc son groupe aussi
-  const revient = CATALOG.find((c) => c.id === du[1] && !isConceptHidden(c));
-  const g1 = groups.find((g) => g.id === du[0]) || rPick(rand, groups);
-  const autres = groups.filter((g) => g !== g1); const loin = autres.filter((g) => !groupesCousins(g1, g));
-  const g2 = loin.find((g) => g.items.includes(revient)) || rPick(rand, loin.length ? loin : autres);
-  const oddPool = g2.items.filter((c) => !g1.items.includes(c));
-  // L S-06 : le moteur choisit l'intrus (clé « groupe/intrus » comme item enregistré).
-  const pickedOdd = pick(oddPool.map((c) => `${g1.id}/${c.id}`), () => `${g1.id}/${rPick(rand, oddPool).id}`);
-  const odd = oddPool.find((c) => `${g1.id}/${c.id}` === pickedOdd.id) || rPick(rand, oddPool);
+  // 11.07 (réponse 37) : le moteur choisit parmi toutes les questions possibles (« groupe/intrus », comme l'item enregistré), pas dans un groupe
+  // tiré au hasard : les 12 mêmes reviennent, et un intrus raté revient toujours (A10-09).
+  const questions = groups.flatMap((g) => {
+    const autres = groups.filter((x) => x !== g); const loin = autres.filter((x) => !groupesCousins(g, x));
+    return [...new Set((loin.length ? loin : autres).flatMap((x) => x.items))].filter((c) => !g.items.includes(c)).map((c) => ({ g, c, id: `${g.id}/${c.id}` }));
+  });
+  const vise = pick(questions.map((x) => x.id), () => rPick(rand, questions).id).id;
+  const { g: g1, c: odd } = questions.find((x) => x.id === vise) || rPick(rand, questions);
   // « lune, fusée, coccinelle » : la fusée et la lune vont aussi ensemble (dans le ciel), la coccinelle serait l'intrus.
   const ensemble = (c) => GROUPS.some((g) => g.items.includes(c) && g.items.includes(odd));
   const same = rSample(rand, g1.items.filter((c) => !memeImage(c, odd) && !ensemble(c)), choicesWant('B.10') - 1);
@@ -341,8 +343,12 @@ const d6 = coachGame('D.6', (rand, p, tour) => {
   return { item: pair.map((a) => a[1]).join('>'), ask: 'Regarde ce que je fais avec les objets', body: [row, show, hide], labels: { plus: 'Les 2 actions, plus tard ✅' } };
 });
 const longWords = () => visibles((AR.inArabic() ? AR.LONG_WORDS_AR : CATALOG).filter((c) => !c.fr.includes(' ') && c.syllables.length >= 3 && c.syllables.length <= 4));
+// 11.07 (réponse 37) : 12 mots à la fois ; ici un mot est appris quand il remplit son but (8 fois sur 10), pas après 3 réussites.
+const motAcquis = (t) => t.acquired && t.aloneTotal >= 8 && t.presentations >= 10;
 const e4 = coachGame('E.4', (rand, p, tour) => {
-  const w = rPick(rand, longWords());
+  const mots = longWords();
+  const vise = viserDansGroupe('E.4', mots.map((x) => x.id), rand, { apprise: motAcquis });
+  const w = mots.find((x) => x.id === vise) || rPick(rand, mots);
   const pills = h('div', { class: 'syllables' }, emojiTile(w), w.syllables.map((s) => h('span', { class: 'pill' }, s))); // Lot AL (A12-18) : l'image du mot, pas celle d'un autre mot au même emoji
   const model = btn('🔊 Écouter', async () => { for (const s of w.syllables) if (await speak(s, { rate: 0.7 }) === COUPE) return; speak(w.fr); }, 'primary');
   const status = h('span', { class: 'note' });
@@ -396,8 +402,8 @@ const f7 = coachGame('F.7', (rand) => {
 });
 
 // ---------- G, H : dénomination et intraverbal ----------
-const g4 = coachGame('G.4', (rand) => {
-  const c = rPick(rand, pool('G.4', (x) => x.color && !['formes', 'corps'].includes(x.cat)));
+const g4 = coachGame('G.4', (rand, p, tour) => {
+  const c = tour.viser(pool('G.4', (x) => x.color && !['formes', 'corps'].includes(x.cat)), (x) => x.id);
   return { item: c.id, body: [h('div', { class: 'big-card' }, pic(c, 'best'))], expected: AR.inArabic() ? `${arabicText(c.fr)} + ${arabicText(c.color)}` : `« ${c.fr} » + « ${c.color} »`, labels: { plus: 'Nom + couleur ✅' } };
 });
 const g5 = coachGame('G.5', (rand) => { const [emoji, name, parts] = rPick(rand, visibles(PARTS, (x) => x[1])); return { item: name, body: [bigCard(emoji, name)], ask: `Montre et dis les parties : ${name}`, expected: parts, labels: { plus: 'Parties nommées ✅' } }; });

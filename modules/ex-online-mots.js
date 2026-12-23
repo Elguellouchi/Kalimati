@@ -18,11 +18,14 @@ import { CATALOG } from './catalog.js';
 import { conceptVisual, prefetch } from './online-bank.js';
 import { VERBS } from './content.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
-import { P as params, pool, motsArabes, visibles, memoryModel } from './jeux-outils.js';
+import { P as params, pool, motsArabes, visibles, memoryModel, engineTarget } from './jeux-outils.js';
+import { tourDuGroupe } from './choice-trial.js';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-// ---------- G.1 : 15 nouvelles images à dénommer, sans question (critère 12/15 du PEI) (L Q-17) ----------
+// ---------- G.1 : 15 images à dénommer, sans question (critère 12/15 du PEI) (L Q-17) ----------
+// 11.07 (réponse 37) : les 15 mêmes images reviennent à chaque tour jusqu'à être apprises (15 et non 12 : l'objectif est « 12 sur 15 »).
+// Deux images apprises, à revoir ce jour-là, passent d'abord ; elles sont notées à part.
 const G1_ROUND = 15;
 // Lot AL (A12-30) : la petite phrase parle d'un animal (« le chien mange »), jamais d'un objet (« la chaise mange »).
 const ANIMAUX = ['ferme', 'sauvages'];
@@ -32,7 +35,7 @@ function g1(ctx) {
   const stage = h('div', { class: 'stack' });
   const progress = h('p', { class: 'note' });
   let index = 0;
-  let used = new Set();
+  let tour = null; // { etape, serie: [{ item, genre }] }
   // Attendu pour l'adulte selon l'étape : mot, verbe, catégorie ou petite phrase.
   const expectedFor = (stageN, item, verb) => {
     if (stageN <= 3) return { label: 'Mot attendu (pour l’adulte)', text: item.fr };
@@ -40,33 +43,35 @@ function g1(ctx) {
     if (stageN === 5) return { label: 'Catégorie attendue (pour l’adulte)', text: item.catLabel || item.cat || item.fr };
     return { label: 'Phrase attendue (pour l’adulte)', text: g1Phrase(item, verb) };
   };
-  const pickItem = (stageN, rand) => {
-    let candidates;
-    if (stageN <= 2) candidates = pool('G.1', (c) => c.cat !== 'formes'); // mots fréquents du niveau
-    else if (stageN === 4) candidates = VERBS.map((v) => ({ id: `verb:${v.id}`, fr: AR.verbLabel(v), emoji: v.emoji, verb: v })); // actions
-    else if (stageN === 3) candidates = visibles(CATALOG.filter((c) => c.emoji)); // tout le catalogue, sans les mots masqués (A12-10)
-    else candidates = visibles(CATALOG.filter((c) => c.emoji && !c.fr.includes(' ') && (stageN === 5 ? c.cat !== 'formes' : ANIMAUX.includes(c.cat)))); // catégorie, phrase
-    const fresh = candidates.filter((c) => !used.has(c.id));
-    return rPick(rand, fresh.length ? fresh : candidates);
+  const imagesDe = (stageN) => {
+    if (stageN <= 2) return pool('G.1', (c) => c.cat !== 'formes'); // mots fréquents du niveau
+    if (stageN === 4) return VERBS.map((v) => ({ id: `verb:${v.id}`, fr: AR.verbLabel(v), emoji: v.emoji, verb: v })); // actions
+    if (stageN === 3) return visibles(CATALOG.filter((c) => c.emoji)); // tout le catalogue, sans les mots masqués (A12-10)
+    return visibles(CATALOG.filter((c) => c.emoji && !c.fr.includes(' ') && (stageN === 5 ? c.cat !== 'formes' : ANIMAUX.includes(c.cat)))); // catégorie, phrase
   };
-  const newRound = () => { index = 0; used = new Set(); draw(); };
+  const newRound = () => { index = 0; tour = null; draw(); };
   const draw = () => {
-    if (index >= G1_ROUND) { progress.textContent = ''; stage.replaceChildren(praise('Toutes les images sont passées !'), btn('🔀 Nouvelles images', newRound, 'primary')); return; }
     const p = params('G.1');
     const rand = nextTrialRandom('G.1');
-    const item = pickItem(p.stage, rand);
+    if (!tour || tour.etape !== p.stage) { // nouvelle étape au milieu d'un tour : d'autres images, donc un nouveau tour
+      const images = imagesDe(p.stage);
+      const serie = tourDuGroupe('G.1', images.map((c) => c.id), { taille: G1_ROUND, revisions: 2, rand });
+      tour = { etape: p.stage, serie: rShuffle(rand, serie).sort((a, b) => (a.kind === 'review' ? 0 : 1) - (b.kind === 'review' ? 0 : 1)).map((x) => ({ genre: x.kind, item: images.find((c) => c.id === x.id) })) };
+      index = 0;
+    }
+    if (index >= tour.serie.length) { progress.textContent = ''; stage.replaceChildren(praise('Toutes les images sont passées !'), btn('🔀 Recommencer', newRound, 'primary')); return; }
+    const { item, genre } = tour.serie[index];
     const verb = p.stage >= 6 ? rPick(rand, VERBES_ANIMAUX) : null;
-    used.add(item.id);
     if (!item.verb) prefetch([item]);
     const glass = hourglass(5);
     const expected = expectedFor(p.stage, item, verb);
     const suivante = () => { index += 1; draw(); };
-    progress.textContent = `Image ${index + 1}/${G1_ROUND}`;
+    progress.textContent = `Image ${index + 1}/${tour.serie.length}`;
     const image = item.verb ? imageDuVerbe(item.verb) : h('div', { class: 'big-card' }, conceptVisual(item, { style: 'best' }));
     // Lot AL (A10-22) : l'image est là tout de suite, à chaque fois (avant, elle restait cachée 2, 4 ou 5 s). Aucun chrono bloquant.
     stage.replaceChildren(verb ? h('div', { class: 'row center' }, image, imageDuVerbe(verb)) : image, glass.element,
       h('details', {}, h('summary', {}, expected.label), h('p', { class: 'adult-text' }, expected.text)),
-      ratingPanel('G.1', { item: item.id, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: siAffiche(stage, suivante) }),
+      ratingPanel('G.1', { item: item.id, meta: genre === 'review' ? { kind: 'review' } : {}, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: siAffiche(stage, suivante) }),
       boutonEncore(ctx, suivante));
     glass.run();
   };
@@ -84,8 +89,11 @@ function wordFor(goalId, rand) {
       ...(lettersOf(profile.name).length ? [{ fr: childName(), dit: profile.name, emoji: '🧒' }] : [])]); // sans prénom dans le profil, on n'épelle pas « mon enfant »
   }
   const maxLen = p.level <= 150 ? 4 : (p.level <= 500 ? 6 : 10);
-  if (AR.inArabic()) { const c = rPick(rand, motsArabes(goalId, 3, maxLen)); return { ...c, mot: c.fr, fr: AR.arabicOneWord(c, 3, maxLen) || c.fr }; }
-  return rPick(rand, pool(goalId, (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && plain(c.fr).length <= maxLen && plain(c.fr).length >= 3));
+  // 11.07 (réponse 37) : le moteur choisit le mot (item enregistré = le mot écrit) dans un petit groupe ; avant, un mot au hasard à chaque fois.
+  const mots = AR.inArabic() ? motsArabes(goalId, 3, maxLen).map((c) => ({ ...c, mot: c.fr, fr: AR.arabicOneWord(c, 3, maxLen) || c.fr }))
+    : pool(goalId, (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && plain(c.fr).length <= maxLen && plain(c.fr).length >= 3);
+  const vise = engineTarget(goalId, mots.map((c) => c.fr), rand, () => rPick(rand, mots).fr);
+  return { ...(mots.find((c) => c.fr === vise.id) || rPick(rand, mots)), genre: vise.kind };
 }
 // Lettres pièges (L Q-20) : 1 ou 2 à l'étape 3, 2 à l'étape 4, 3 aux étapes 5 et 6.
 function trapLetterCount(stage, rand) {
@@ -135,7 +143,7 @@ function motIllustre(goalId, label, jeu) {
       stage.replaceChildren(...[
         h('div', { class: 'big-card' }, concept.id ? conceptVisual(concept, { style: 'best' }) : h('span', { class: 'emoji' }, concept.emoji)),
         modelEl, ...jeu(essai), fini,
-        ratingPanel(goalId, { item: concept.dit ? 'prenom' : concept.fr, labels: { plus: label }, onRated: siAffiche(stage, draw), autoHelp: () => replayed }),
+        ratingPanel(goalId, { item: concept.dit ? 'prenom' : concept.fr, meta: concept.genre && concept.genre !== 'target' ? { kind: concept.genre } : {}, labels: { plus: label }, onRated: siAffiche(stage, draw), autoHelp: () => replayed }),
       ].filter(Boolean));
     };
     draw();

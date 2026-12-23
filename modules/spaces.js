@@ -1,7 +1,7 @@
 // spaces.js — Espaces « Séance ABA », « Routines & autonomie » et « Émotions & famille ».
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, speech.js, aba.js, friends.js, goals.js, progress.js, nour.js…
-// API exportée : statusChip, evaluateAll, createNavigator, REGISTRY, routines.
+// API exportée : statusText, statusChip, evaluateAll, createNavigator, REGISTRY, routines.
 // État partagé : state.parent, state.onlyReviewed.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-al-a09.mjs et e2e généraux.
@@ -14,6 +14,8 @@ import { clinicBar, firstName, midName, ofName, sisterName, onTrial } from './ab
 import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from './friends.js';
 import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
 import { evaluate } from './progress.js';
+import { avecDates } from './objectifs-atteints.js';
+import { formatDate } from './intl-format.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
 // v10.9 (lot A) : jeux = cartes non masquées seulement ; minuteurs d'aide coupés en quittant l'écran.
@@ -198,8 +200,17 @@ export const routines = (lang = 'fr') => {
   ];
 };
 
-// Pastille d'état d'un objectif. Enfant (I5) : icône au trait + mot seul, sans pourcentage.
-// Adulte : mêmes classes, avec le pourcentage (tableau de bord, mode parent).
+// 11.07 (réponse 48) : l'état d'un objectif pour l'adulte, le même mot partout (Progrès, bilan imprimé, liste des jeux).
+// « ✅ Atteint le 24/10/2026 », puis « · à consolider » si la règle n'est plus remplie.
+export function statusText(result, lang = 'fr') {
+  const { status } = result;
+  if (status !== 'done') return status === 'progress' ? `${tx('statusProgress', lang)} ${result.pct} %` : tx('statusTodo', lang);
+  const base = result.day ? tx('statusDoneOn', lang, { date: formatDate(`${result.day}T12:00:00`, lang, { day: '2-digit', month: '2-digit', year: 'numeric' }) }) : tx('statusDone', lang);
+  return result.aConsolider ? `${base} · ${tx('statusConsolidate', lang)}` : base;
+}
+
+// Pastille d'état d'un objectif. Enfant (I5) : icône au trait + mot seul, sans pourcentage ni « à consolider ».
+// Adulte : mêmes classes, avec le pourcentage ou la date (tableau de bord, mode parent).
 export function statusChip(result, lang = 'fr', { kid = false } = {}) {
   const status = result.status;
   if (kid) {
@@ -207,15 +218,14 @@ export function statusChip(result, lang = 'fr', { kid = false } = {}) {
     const icon = status === 'progress' ? 'clock' : status === 'done' ? 'check' : null;
     return h('span', { class: `chip ${status}` }, icon ? appIcon(icon, 14) : null, label);
   }
-  const label = tx(status === 'progress' ? 'statusProgress' : status === 'done' ? 'statusDone' : 'statusTodo', lang);
-  return h('span', { class: `chip ${status}` }, status === 'progress' ? `${label} ${result.pct} %` : label);
+  return h('span', { class: `chip ${status}${result.aConsolider ? ' a-consolider' : ''}` }, statusText(result, lang));
 }
 
 export async function evaluateAll() {
   const all = await db.getAllTrials();
   const byGoal = new Map(GOALS.map((g) => [g.id, []]));
   all.forEach((t) => { if (byGoal.has(t.goalId)) byGoal.get(t.goalId).push(t); });
-  return { all, results: new Map(GOALS.map((g) => [g.id, evaluate(g, byGoal.get(g.id), all)])) };
+  return { all, results: await avecDates(new Map(GOALS.map((g) => [g.id, evaluate(g, byGoal.get(g.id), all)])), all) };
 }
 
 // app : { container, state (lang, parent, cards) }
@@ -318,9 +328,11 @@ export function createNavigator(app) {
   };
   const photoHint = () => (app.state.parent ? h('p', { class: 'photo-hint' }, tx('photoHint', app.state.lang)) : null);
 
-  // v9.12 : un seul ami par écran. Le bandeau en haut de chaque espace ; l'autocollant de l'ami après 3 essais notés.
+  // v9.12 : un seul ami par écran. Le bandeau en haut de chaque espace ; l'autocollant de l'ami après 5 réussites.
   const friendBanner = (mission) => friendCompanionBanner(mission, { lang: app.state.lang });
-  const MISSION_TRIALS = 3;
+  // 11.07 (réponse 49) : « Passer à 5 réussites » (3 avant). Les deux sources comptent : la réussite mesurée par le jeu et celle notée par l'adulte.
+  // Un ami déjà gagné reste dans l'album.
+  const MISSION_TRIALS = 5;
   const gagner = (friendId, holder) => unlockFriendSticker(friendId)
     .then(({ isNew }) => holder.replaceChildren(...[friendCalmRewardCard(friendId, { lang: app.state.lang, isNew })].filter(Boolean)))
     .catch((error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_autocollant:${error?.name || 'error'}`, { module: 'modules/spaces.js', sev: 'warn' }));
@@ -331,9 +343,8 @@ export function createNavigator(app) {
     let count = 0;
     const off = onTrial((trial) => {
       if (!compte(trial)) return;
-      // Lot R (L R-10) : l'ami arrive après 3 réussites seules (avec aide et échecs ne comptent pas).
+      // Lot R (L R-10) : seulement les réussites sans aide (avec aide et échecs ne comptent pas).
       if (trial.result !== 'plus') return;
-      if (!trial.meta || trial.meta.engine !== 'R1') return; // seules les réussites seules du moteur comptent (LR-13)
       count += 1;
       if (count !== MISSION_TRIALS) return;
       gagner(friendId, holder);
@@ -458,7 +469,7 @@ export function createNavigator(app) {
     };
     const renderList = () => {
       if (!cached) return;
-      const shown = (items) => (onlyInProgress ? items.filter((g) => cached.get(g.id)?.status === 'progress') : items);
+      const shown = (items) => (onlyInProgress ? items.filter((g) => cached.get(g.id)?.status === 'progress' || cached.get(g.id)?.aConsolider) : items);
       const parts = [
         [kidText('objectives', L), shown(goals.filter((g) => g.phase !== 'next'))],
         [kidText('nextGoals', L), shown(goals.filter((g) => g.phase === 'next'))],
@@ -572,8 +583,8 @@ export function createNavigator(app) {
   const hygieneHome = () => (setActiveGameId('hygiene-hub'), h('div', { class: 'screen' }, header(`🫧 ${tx('hygieneTitle', app.state.lang)}`, tx('hygieneSub', app.state.lang)), friendBanner('hygiene'), adultClinicBar(), photoHint(), hygieneHubScreen(context()), missionReward('mchicha', (trial) => String(trial.goalId).startsWith('W.'))));
   // Lot I (E11) : le studio porte son propre en-tête compact (flèche + titre) pour que
   // la consigne et les six visages tiennent dans le premier écran, comme sur la maquette.
-  // Lot AL (A09-31) : le studio ne note aucun essai, Hmama ne pouvait donc jamais être gagnée. Elle arrive après trois
-  // visages trouvés (la bonne image devient verte).
+  // Lot AL (A09-31) : le studio ne note aucun essai, Hmama ne pouvait donc jamais être gagnée. Elle arrive après cinq
+  // visages trouvés (réponse 49, trois avant) (la bonne image devient verte).
   const studioScreen = () => {
     setActiveGameId('emotions-studio');
     const holder = h('div', { class: 'friend-reward-slot' });

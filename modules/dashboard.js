@@ -21,7 +21,7 @@ import { SECTIONS, GOALS, goalsOf, sortedGoals } from './goals.js';
 import { formatNumber, formatTime, formatDate, localeFor } from './intl-format.js';
 import { calculateUtteranceStats } from './utterance-stats.js';
 import { reinforcerStats, accidentStats, accidentSentence } from './progress.js';
-import { evaluateAll, statusChip } from './spaces.js';
+import { evaluateAll, statusChip, statusText } from './spaces.js';
 import { matrixTable } from './ex-social.js';
 import { levelOf } from './levels.js';
 import { abcSummaryCard, abcScreen, csvCell } from './ex-abc.js';
@@ -307,7 +307,7 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
         h('tbody', {}, worked.map((g) => {
           const r = results.get(g.id);
           return h('tr', {}, h('td', {}, g.id), h('td', {}, g.title),
-            h('td', {}, r.status === 'done' ? 'Atteint' : r.status === 'progress' ? `${r.pct} %` : 'À commencer'),
+            h('td', {}, r.status === 'done' ? statusText(r).replace('✅ ', '') : r.status === 'progress' ? `${r.pct} %` : 'À commencer'),
             h('td', {}, `${r.detail} (${r.count} essais, niv. ${levelOf(g.id).currentLevel})`));
         }))) : h('p', {}, 'Aucun essai noté pour le moment.'),
       h('p', { class: 'print-note' }, 'Rapport créé sur le téléphone avec Kalimati. Rien n’a été envoyé sur internet.')));

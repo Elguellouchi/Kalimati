@@ -1722,6 +1722,9 @@ body.parent .parent-bar.open { max-height: 45vh; max-height: 45dvh; overflow-y: 
   background: #E2F4EB;
   color: #14473B;
 }
+/* 11.07 (réponse 48) : « Atteint le 24 oct. 2026 · à consolider » passe à la ligne sur un petit téléphone ; jamais de rouge. */
+.chip.done { white-space: normal; text-align: center; max-width: 45vw; }
+.chip.a-consolider { background: var(--amber-fill); color: var(--amber-ink); }
 
 /* 4.41 · A11 : Bouton de fermeture visible sur la surcouche vidéo */
 .video-close-btn {

@@ -332,7 +332,7 @@ export async function fusionnerCartes(ici, recues, { miennes = {}, leurs = {}, o
 const inchange = (cle, ici, { base, suivi, dates, datesRecues }) => pareil(ici, base) && (suivi || nombre(datesRecues?.[cle]) > nombre(dates?.[cle]));
 const CASE_PAR_CASE = ['profile'];
 // Règle de donnees-famille.js : réunis par numéro, ou choix de ce téléphone gardé (kidShortcuts : les boutons de l'enfant ne changent pas de place).
-const REUNIS = ['focusGoals', 'pinnedTips', 'friendsAlbum', 'aacHistory', 'onlyReviewed', 'emojiSkinTone', 'kidShortcuts', 'obfGrids'];
+const REUNIS = ['goalsReached', 'focusGoals', 'pinnedTips', 'friendsAlbum', 'aacHistory', 'onlyReviewed', 'emojiSkinTone', 'kidShortcuts', 'obfGrids'];
 
 const numero = (item) => item?.id || item?.goalId || item?.tipId;
 const parNumero = (items) => new Map(liste(items).filter((item) => estObjet(item) && numero(item)).map((item) => [numero(item), item]));

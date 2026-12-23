@@ -81,6 +81,7 @@ export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose =
   let endAt = 0; // heure de fin, en millisecondes ; 0 = arrêté
   let frame = 0;
   let startedAt = null;
+  let fini = false; // 11.07 (réponse 40) : séance terminée avant la fin du sablier ; « Démarrer » repart alors de zéro
   let oublierPause = null;
   const ecran = ecranAllume();
 
@@ -121,7 +122,7 @@ export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose =
   }
   function start() {
     if (running) return;
-    if (remaining <= 0) reset();
+    if (remaining <= 0 || fini) reset();
     running = true; startBtn.textContent = timerText('pauseTimer');
     if (!startedAt) { startedAt = Date.now(); if (onStart) onStart(); }
     oublierPause = surPause((active) => {
@@ -131,7 +132,7 @@ export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose =
     if (!enPause()) compter();
   }
   function pause() { arreter(); startBtn.textContent = timerText('resumeTimer'); }
-  function reset() { pause(); total = Number(select.value) * 60; remaining = total; startedAt = null; startBtn.textContent = timerText('startTimer'); draw(); }
+  function reset() { pause(); fini = false; total = Number(select.value) * 60; remaining = total; startedAt = null; startBtn.textContent = timerText('startTimer'); draw(); }
   select.onchange = reset;
 
   const element = h('div', { class: `timer${showNumbers ? '' : ' timer-silent'}` },
@@ -145,6 +146,7 @@ export function visualTimer({ minutes = 10, choices = [3, 5, 10, 12, 15], pose =
     elapsed: () => { mesurer(); return total - remaining; },
     isRunning: () => running,
     stop: arreter,
+    finish: () => { arreter(); fini = true; startBtn.textContent = timerText('startTimer'); }, // garde le disque et la durée affichés
   };
 }
 

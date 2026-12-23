@@ -16,6 +16,9 @@
 // Lot S (paquet A) : ajout de stageReviewSuggestion(state) pour lire la suggestion « Revoir l'étape X ? ».
 // État partagé : aucun. Journal erreurs : aucun.
 
+import { compteAuBut } from './essais-comptes.js';
+import { groupeActif, tirerDansGroupe } from './groupe-actif.js';
+
 // Lot AL (A10-19) : le catalogue compte 304 mots ; avec 200 places, des images déjà apprises étaient oubliées.
 export const MAX_TARGETS = 400;
 const RECENT_KEEP = 12;
@@ -45,6 +48,7 @@ export function defaultTrialState() {
     targets: {},
     targetOrder: [],
     recentTargets: [],
+    actives: [],
     recentPositions: [],
     pendingGeneralisation: null,
     pendingTransfer: null,
@@ -121,6 +125,7 @@ export function normalizeTrialState(raw) {
     t.generalisationDone = t.generalisationDone === true;
     out.targets[id] = t;
   });
+  out.actives = Array.isArray(raw.actives) ? [...new Set(raw.actives.map(String).filter(Boolean))] : [];
   out.recentTargets = Array.isArray(raw.recentTargets) ? raw.recentTargets.map(String).slice(-RECENT_KEEP) : [];
   out.recentPositions = Array.isArray(raw.recentPositions)
     ? raw.recentPositions.filter((p) => p && typeof p === 'object').map((p) => ({ n: Math.round(Number(p.n) || 0), pos: Math.round(Number(p.pos) || 0) })).slice(-RECENT_KEEP)
@@ -302,9 +307,7 @@ const clampRand = (value) => {
 };
 
 // Choisit une cible en rotation équitable : jamais 3 fois de suite la même quand une autre
-// cible est possible, la moins récemment servie d'abord, avec le hasard injecté. Seules les RECENT_KEEP (12)
-// dernières cibles servies sont regardées : dans un grand catalogue, une image vue il y a longtemps compte comme
-// une image jamais vue, donc presque chaque essai montre une image « nouvelle » (A10-31, à décider par Aziz).
+// cible est possible, la moins récemment servie d'abord (sur les RECENT_KEEP dernières), avec le hasard injecté.
 function chooseRotation(s, candidates, rand) {
   const recent = s.recentTargets.slice(-RECENT_KEEP);
   let allowed = candidates;
@@ -469,8 +472,11 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
     }
   }
 
-  // 6. Rotation normale.
-  const targetId = chooseRotation(s, choices, rnd);
+  // 6. Rotation normale. 11.07 (réponse 37) : dans un grand catalogue (plus de 24 images), seulement parmi les 12 images actives.
+  // Les genres d'avant (échauffement, révision, contrôles, nouvel essai) gardent leurs images, dans le groupe ou non.
+  const groupe = groupeActif(s, choices, { rand: rnd });
+  s.actives = groupe.actives;
+  const targetId = groupe.entier ? chooseRotation(s, choices, rnd) : tirerDansGroupe(groupe.ids, s.recentTargets, rnd);
   remember(targetId);
   return { targetId, kind: 'target', state: s };
 }
@@ -634,12 +640,10 @@ export function applyTrial(state, trial = {}) {
   return { state: s, celebration, generalisationDue, generalisationDueIn };
 }
 
-// Filtre les essais utilisables pour les portes : cotés, hors révision, sonde, jour difficile.
-// Lot S : exclut aussi échauffement et transfert.
-const NON_SCORED_KINDS = ['review', 'probe-maintien', 'probe-generalisation', 'warmup', 'transfer'];
+// Filtre les essais utilisables pour les portes : cotés, hors jour difficile, et sans les images déjà vues (essais-comptes.js).
 function scored(trials) {
   return (Array.isArray(trials) ? trials : []).filter((t) => t && ['plus', 'prompt', 'minus'].includes(t.result)
-    && !NON_SCORED_KINDS.includes((t.meta && t.meta.kind) || t.kind || 'target')
+    && compteAuBut(t)
     && !(t.meta && t.meta.hardDay === true) && !t.hardDay);
 }
 

@@ -64,7 +64,7 @@
   .talk > .board-scroll > .grid:not(:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"])) .card { aspect-ratio: 1 / 1.29; }
 }
 
-/* ---------- 3. Choix d'exercice : rond vert coché sur l'image touchée ---------- */
+/* ---------- 3. Choix d'exercice : rond vert coché sur la bonne image touchée (11.07, réponse 39 : jamais sur une mauvaise) ---------- */
 .choice .check-dot {
   position: absolute;
   top: 6px;

@@ -8,6 +8,10 @@
 // Les objectifs du PEI de 3 mois et des prochains niveaux (approche ABA, grille ABLLS-R).
 // Aucun nom ni donnée personnelle ici : le profil de l'enfant reste dans le téléphone.
 // Chaque objectif porte une règle chiffrée (rule) que progress.js sait évaluer à partir des essais notés.
+// 11.07 (réponse 47) : le texte et le calcul disent la même chose. minDays = nombre de jours DIFFÉRENTS : 8 pour « 2 semaines », 4 pour
+// « 4 séances » ou « 4 matins ». noteur: 'adulte' = seuls les essais notés par l'adulte comptent (réponse 44). deuxLieux = chaque compétence
+// réussie ici ET ailleurs, sur les 4 dernières semaines (réponse 46). lieux = au moins une réussite dans chacun de ces lieux.
+// La règle d'avant de chaque objectif changé est gardée dans regles-1106.js : un objectif déjà atteint le reste (réponse 48).
 
 export const SECTIONS = [
   { id: 'A', name: 'Coopération et renforçateurs', emoji: '🤝' },
@@ -38,8 +42,8 @@ export const SECTIONS = [
 const S3 = (ratio, minTrials = 10, extra = {}) => ({ type: 'sessions', ratio, sessions: 3, minTrials, ...extra });
 
 export const GOALS = [
-  { id: 'A.1', title: 'Attention et coopération 10-15 min sans rupture', criterion: '4 séances consécutives', rule: { type: 'validSessions', n: 4 } },
-  { id: 'A.2', title: 'Diversifier les renforçateurs (3 sociaux + 3 tangibles)', criterion: '6 renforçateurs efficaces sur 2 semaines', rule: { type: 'reinforcers', social: 3, tangible: 3 } },
+  { id: 'A.1', title: 'Attention et coopération 10-15 min sans rupture', criterion: '4 séances consécutives (4 jours différents)', rule: { type: 'validSessions', n: 4, minDays: 4 } },
+  { id: 'A.2', title: 'Diversifier les renforçateurs (3 sociaux + 3 tangibles)', criterion: '6 renforçateurs efficaces sur 2 semaines (8 jours différents)', rule: { type: 'reinforcers', social: 3, tangible: 3, minDays: 8 } },
   { id: 'A.3', title: 'Accepter la transition entre deux activités', criterion: '8/10 essais sur 3 séances consécutives', rule: S3(0.8) },
 
   { id: 'B.1', title: "Matching d'images non identiques", criterion: '80 % sur 3 séances consécutives', rule: S3(0.8, 5) },
@@ -54,7 +58,7 @@ export const GOALS = [
   { id: 'C.3', title: 'Consigne à deux éléments, dans l’ordre', criterion: '8 essais sur 10', rule: { type: 'ratio', need: 8, of: 10 } },
   { id: 'C.4', title: 'Association logique réceptive', criterion: '8/10, au moins 10 paires, 3 séances', rule: S3(0.8, 10, { minDistinct: 10 }) },
 
-  { id: 'D.1', title: 'Imiter une séquence de 2-3 gestes', criterion: '4 essais sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
+  { id: 'D.1', title: 'Imiter une séquence de 2-3 gestes', criterion: '4 essais sur 5, notés par l’adulte', rule: { type: 'ratio', need: 4, of: 5, noteur: 'adulte' } },
   { id: 'D.2', title: 'Imiter des gestes fins des mains', criterion: '8/10 sur 3 séances consécutives', rule: S3(0.8) },
   { id: 'D.3', title: 'Imitation dans les chansons et jeux', criterion: 'Au moins 3 chansons ou jeux', rule: { type: 'distinct', min: 3 } },
 
@@ -68,7 +72,7 @@ export const GOALS = [
 
   { id: 'G.1', title: 'Dénommer 15 images sans question', criterion: '12/15 sur 3 séances consécutives', rule: { type: 'sessionsDistinct', perSession: 12, of: 15, sessions: 3 } },
   { id: 'G.2', title: 'Dénommer 10 verbes d’action', criterion: '80 % sur 10 verbes', rule: { type: 'repertoire', items: 10, ratio: 0.8 } },
-  { id: 'G.3', title: 'Dénommer à la maison et en classe', criterion: 'Au moins 8 items sur 15', rule: { type: 'distinct', min: 8 } },
+  { id: 'G.3', title: 'Dénommer à la maison et en classe', criterion: 'Au moins 8 items sur 15', rule: { type: 'distinct', min: 8, lieux: ['home', 'school'] } },
 
   { id: 'H.1', title: 'Répondre à 5 questions personnelles', criterion: '8/10 pour chacune des 5 questions', rule: { type: 'perItem', need: 8, of: 10, items: 5 } },
   { id: 'H.2', title: 'Compléter 5 comptines', criterion: '4/5 pour chaque comptine', rule: { type: 'perItem', need: 4, of: 5, items: 5 } },
@@ -81,15 +85,15 @@ export const GOALS = [
   { id: 'L.3', title: 'Tour de rôle sur 2-3 échanges', criterion: '4 essais sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
 
   { id: 'M.1', title: 'Suivre une consigne collective', criterion: '7/10 sur 3 séances de groupe', rule: S3(0.7) },
-  { id: 'M.2', title: 'Rester assis et attentif 5 min en groupe', criterion: '4 séances sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
+  { id: 'M.2', title: 'Rester assis et attentif 5 min en groupe', criterion: '4 séances sur 5 (4 jours différents)', rule: { type: 'ratio', need: 4, of: 5, minDays: 4 } },
   { id: 'M.3', title: 'Imiter un pair modèle', criterion: '7 essais sur 10', rule: { type: 'ratio', need: 7, of: 10 } },
 
-  { id: 'N.1', title: 'Routine d’arrivée en classe', criterion: '4 matins sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
-  { id: 'N.2', title: 'Lever la main avant de parler', criterion: '7/10 sur 2 semaines', rule: { type: 'ratio', need: 7, of: 10 } },
+  { id: 'N.1', title: 'Routine d’arrivée en classe', criterion: '4 matins sur 5', rule: { type: 'ratio', need: 4, of: 5, minDays: 4 } },
+  { id: 'N.2', title: 'Lever la main avant de parler', criterion: '7/10 sur 2 semaines (8 jours différents)', rule: { type: 'ratio', need: 7, of: 10, minDays: 8 } },
   { id: 'N.3', title: 'Transition entre deux activités scolaires', criterion: '8 essais sur 10', rule: { type: 'ratio', need: 8, of: 10 } },
 
-  { id: 'P.1', title: 'Généraliser 5 compétences à la maison', criterion: '5 compétences sur 4 semaines', rule: { type: 'envSkills', env: 'home', min: 5 } },
-  { id: 'P.2', title: 'Généraliser 5 compétences à l’école', criterion: '5 compétences sur 4 semaines', rule: { type: 'envSkills', env: 'school', min: 5 } },
+  { id: 'P.1', title: 'Généraliser 5 compétences à la maison', criterion: '5 compétences réussies dans deux lieux, sur 4 semaines', rule: { type: 'envSkills', env: 'home', min: 5, deuxLieux: true } },
+  { id: 'P.2', title: 'Généraliser 5 compétences à l’école', criterion: '5 compétences réussies dans deux lieux, sur 4 semaines', rule: { type: 'envSkills', env: 'school', min: 5, deuxLieux: true } },
   { id: 'P.3', title: 'Mêmes réponses avec 3 intervenants', criterion: '80 % avec chacun des 3', rule: { type: 'interveners', people: 3, ratio: 0.8, minTrials: 5 } },
 
   { id: 'Q.1', title: 'Reconnaître et nommer 10 lettres', criterion: '8/10 sur 3 séances consécutives', rule: { type: 'sessionsDistinct', perSession: 8, of: 10, sessions: 3 } },
@@ -108,15 +112,15 @@ export const GOALS = [
   { id: 'T.2', title: 'Copier PAPA, MAMA et son prénom', criterion: '3 essais consécutifs par mot', rule: { type: 'perItem', need: 3, of: 3, items: 3 } },
   { id: 'T.3', title: 'Épeler un mot en pointant les lettres', criterion: '2 mots, 3 essais chacun', rule: { type: 'perItem', need: 3, of: 3, items: 2 } },
 
-  { id: 'U.1', title: 'Enfiler seul un vêtement simple', criterion: '4/5 sur 2 semaines', rule: { type: 'ratio', need: 4, of: 5 } },
+  { id: 'U.1', title: 'Enfiler seul un vêtement simple', criterion: '4/5 sur 2 semaines (8 jours différents)', rule: { type: 'ratio', need: 4, of: 5, minDays: 8 } },
   { id: 'U.2', title: 'Fermer un scratch ou un gros bouton', criterion: '8 essais sur 10', rule: { type: 'ratio', need: 8, of: 10 } },
-  { id: 'U.3', title: 'Mettre et retirer ses chaussures', criterion: '4/5 sur 2 semaines', rule: { type: 'ratio', need: 4, of: 5 } },
+  { id: 'U.3', title: 'Mettre et retirer ses chaussures', criterion: '4/5 sur 2 semaines (8 jours différents)', rule: { type: 'ratio', need: 4, of: 5, minDays: 8 } },
 
-  { id: 'V.1', title: 'Repas complet à la cuillère', criterion: '8/10 sur 2 semaines', rule: { type: 'ratio', need: 8, of: 10 } },
+  { id: 'V.1', title: 'Repas complet à la cuillère', criterion: '8/10 sur 2 semaines (8 jours différents)', rule: { type: 'ratio', need: 8, of: 10, minDays: 8 } },
   { id: 'V.2', title: 'Piquer avec une fourchette', criterion: '7 essais sur 10', rule: { type: 'ratio', need: 7, of: 10 } },
   { id: 'V.3', title: 'Boire au verre sans renverser', criterion: '4 essais sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
 
-  { id: 'W.1', title: 'Lavage des mains complet', criterion: '4/5 sans guidance sur 2 semaines', rule: { type: 'ratio', need: 4, of: 5 } },
+  { id: 'W.1', title: 'Lavage des mains complet', criterion: '4/5 sans guidance sur 2 semaines (8 jours différents)', rule: { type: 'ratio', need: 4, of: 5, minDays: 8 } },
   { id: 'W.2', title: 'Se laver le visage', criterion: '4 essais sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
   { id: 'W.3', title: 'Se brosser les dents', criterion: '8 essais sur 10', rule: { type: 'ratio', need: 8, of: 10 } },
 
@@ -128,7 +132,7 @@ export const GOALS = [
   { id: 'Y.2', title: 'Attraper et lancer à 2 mètres', criterion: '7 échanges sur 10', rule: { type: 'ratio', need: 7, of: 10 } },
   { id: 'Y.3', title: 'Équilibre sur un pied 3 secondes', criterion: '4 essais sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
 
-  { id: 'Z.1', title: 'Prise tripode du crayon', criterion: '4 séances sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
+  { id: 'Z.1', title: 'Prise tripode du crayon', criterion: '4 séances sur 5 (4 jours différents)', rule: { type: 'ratio', need: 4, of: 5, minDays: 4 } },
   { id: 'Z.2', title: 'Découper le long d’une ligne', criterion: '3 essais consécutifs à 80 %', rule: { type: 'consecutive', n: 3 } },
   { id: 'Z.3', title: 'Enfiler 5 petites perles', criterion: '4 essais sur 5', rule: { type: 'ratio', need: 4, of: 5 } },
 ].map((goal) => ({ ...goal, phase: 'pei', section: goal.id.split('.')[0] }));
@@ -136,7 +140,7 @@ export const GOALS = [
 // Prochains niveaux ABA (référentiel ABLLS-R) : la suite du parcours après le PEI de 3 mois (demande du parent, 13/11).
 const r45 = { type: 'ratio', need: 4, of: 5 };
 const NEXT = [
-  ['A.4', 'Travailler sans aide 3 à 5 min', '4 séances consécutives', { type: 'validSessions', n: 4 }],
+  ['A.4', 'Travailler sans aide 3 à 5 min', '4 séances consécutives (4 jours différents)', { type: 'validSessions', n: 4, minDays: 4 }],
   ['A.5', 'Attendre un renforçateur différé (5 à 10 jetons)', '8/10 sur 3 séances consécutives', S3(0.8)],
   ['A.6', 'Accepter un changement d’ordre (D’abord / Ensuite)', '8/10 sur 3 séances consécutives', S3(0.8)],
   ['A.7', 'Continuer après une erreur, sans opposition', '4 essais sur 5', r45],

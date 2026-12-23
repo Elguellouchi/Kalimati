@@ -82,7 +82,8 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
   const latestGoalIds = () => {
     const raw = Array.isArray(latest?.goals) ? latest.goals : [];
     const seen = new Set();
-    const ordered = [...raw].sort((a, b) => (a?.status === 'done' ? 1 : 0) - (b?.status === 'done' ? 1 : 0));
+    const acquis = (goal) => (goal?.status === 'done' && !goal.consolider ? 1 : 0); // un objectif « à consolider » reste en tête
+    const ordered = [...raw].sort((a, b) => acquis(a) - acquis(b));
     const out = [];
     for (const goal of ordered) {
       const id = typeof goal?.id === 'string' ? goal.id : '';

@@ -16,7 +16,7 @@ import { rateFromOutcome } from './auto-rating.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { renderVisual } from './visuals.js';
 import { visualTimer, hourglass } from './timer.js';
-import { matrix } from './progress.js';
+import { competencesParLieu, matrix } from './progress.js';
 import { GOALS } from './goals.js';
 import { goalTitle, getActiveLang } from './section-i18n.js';
 import { SEQUENCES } from './content.js';
@@ -186,24 +186,28 @@ function n2(ctx) {
 }
 
 // P.1 / P.2 : compétences réussies dans un lieu + confirmation par les parents ou l'enseignant.
+// 11.07 (réponse 46) : une compétence compte quand elle est réussie ici et dans un autre lieu, sur les 4 dernières semaines. L'écran montre les
+// deux listes, avec le même calcul que l'objectif (competencesParLieu, progress.js).
 function generalisation(goalId, env) {
   return () => {
     const list = h('div', { class: 'stack' });
     const select = h('select', {}, GOALS.filter((g) => !g.id.startsWith('P.')).map((g) => h('option', { value: g.id }, `${g.id} ${goalTitle(g, getActiveLang())}`)));
     const statut = ligneStatut();
+    const ligne = (c) => h('div', { class: `eff-row${c.ok ? ' ok' : ''}` }, h('span', {}, c.id),
+      h('span', {}, GOALS.some((g) => g.id === c.id) ? goalTitle(GOALS.find((g) => g.id === c.id), getActiveLang()) : ''),
+      h('span', { class: 'note' }, c.lieux.map((lieu) => lieu.label).join(' · ')));
     const draw = async () => {
       const all = await db.getAllTrials().catch((error) => { noter('essais_illisibles', error); return null; });
       if (!all) return;
-      const auto = new Set(all.filter((t) => t.result === 'plus' && t.environment === env && !t.goalId.startsWith('P.')).map((t) => t.goalId));
-      const confirmed = new Set(all.filter((t) => t.goalId === goalId && t.result === 'plus').map((t) => String(t.item)));
-      const skills = new Set([...auto, ...confirmed]);
+      const ici = competencesParLieu(all, env);
+      const [faites, reste] = [ici.filter((c) => c.ok), ici.filter((c) => !c.ok)];
       const label = ENVIRONMENTS.find((e) => e.id === env).label;
-      list.replaceChildren(h('p', { class: 'ask' }, `${skills.size}/5 compétences généralisées — ${label}`),
-        ...[...skills].map((id) => h('div', { class: 'eff-row ok' }, h('span', {}, id), h('span', {}, GOALS.some((g) => g.id === id) ? goalTitle(GOALS.find((g) => g.id === id), getActiveLang()) : ''))));
+      list.replaceChildren(...[h('p', { class: 'ask' }, `${faites.length}/5 compétences généralisées — ${label}`), ...faites.map(ligne),
+        reste.length ? h('p', { class: 'note' }, 'À réussir aussi dans un autre lieu :') : null, ...reste.map(ligne)].filter(Boolean));
     };
     draw();
     return h('div', { class: 'stack' },
-      h('p', { class: 'note' }, 'Les essais réussis notés avec ce lieu comptent tout seuls. Vous pouvez aussi confirmer une compétence observée.'),
+      h('p', { class: 'note' }, 'Une compétence compte quand elle est réussie ici et dans un autre lieu, pendant les 4 dernières semaines. Choisissez le lieu en haut avant de noter. Vous pouvez aussi confirmer une compétence observée ici.'),
       h('div', { class: 'row center' }, select, boutonObservation('✅ Confirmer cette compétence', 'primary', statut, () => recordTrial(goalId, 'plus', { item: select.value }), draw)),
       statut,
       list);

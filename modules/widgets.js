@@ -542,8 +542,6 @@ export function choiceBoard({
     el.onclick = () => {
       if (finished) return;
       if (!assessment && ignoreBoardTap(gId, el)) return;
-      el.setAttribute('aria-pressed', 'true');
-      if (!el.querySelector('.check-dot')) el.append(h('span', { class: 'check-dot', 'aria-hidden': 'true' }, '✓'));
       buttons.forEach((b) => { if (b.el !== el && (choice.correct || !b.choice.correct)) b.el.classList.add('faded'); });
       if (choice.correct) {
         finished = true;
@@ -551,6 +549,9 @@ export function choiceBoard({
         removeHands(el);
         el.classList.remove('hint', 'choice-hint');
         el.classList.add('right');
+        // 11.07 (réponse 39) : le rond vert ✓ et le bord vert seulement sur la bonne image. La mauvaise s'efface doucement, sans aucun signe.
+        el.setAttribute('aria-pressed', 'true');
+        if (!el.querySelector('.check-dot')) el.append(h('span', { class: 'check-dot', 'aria-hidden': 'true' }, '✓'));
         // L S-09, puis Lot AF : le mot cible d'abord, en entier, puis « Bravo ! ». Sans voix, le mot reste affiché sur l'image.
         const shownWord = choice.word || choice.label || choice.fr || choice.spoken || targetWord || null;
         if (shownWord && !el.querySelector('.label')) el.append(h('span', { class: 'label target-word' }, words.label(String(shownWord), choice.targetId || targetId)));

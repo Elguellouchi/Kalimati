@@ -17,6 +17,8 @@ const FILES = [
   './modules/lot-q.js',
   // Lot R (v10.88) : moteur d'essais fondé sur les études, séances, graphiques et consignes traduites.
   './modules/trial-engine.js', './modules/choice-trial.js', './modules/temps-acces.js', './modules/session-plan.js', './modules/goal-charts.js', './modules/goal-report.js', './modules/ex-i18n.js', './modules/lot-r-exercices.js',
+  // 11.07 : essais comptés, images en cours dans un jeu, date où un objectif est atteint, et la règle d'avant (transition)
+  './modules/essais-comptes.js', './modules/groupe-actif.js', './modules/objectifs-atteints.js', './modules/regles-1106.js',
   './modules/levels.js', './modules/catalog.js', './modules/content-plus.js', './modules/online-bank.js', './modules/ex-online.js', './modules/ex-next.js', './modules/ex-schedule.js', './modules/aac-plus.js', './modules/stories.js', './modules/calm.js', './modules/languages.js', './modules/locales.js', './modules/locales-data.js', './modules/amazigh-lexicon.js', './modules/amazigh-lexicon-data.js', './modules/voice-packs.js', './modules/error-log.js', './modules/db-fallback.js', './modules/storage-persist.js', './modules/app-boot.js', './modules/net-fetch.js',
   './modules/schedule-day.js', './modules/schedule-editor.js', './modules/schedule-changements.js', './modules/schedule-langues.js',
   // Lot AE (v10.99) : textes et contenus arabes (chargés seulement en darija et en arabe, disponibles hors ligne).

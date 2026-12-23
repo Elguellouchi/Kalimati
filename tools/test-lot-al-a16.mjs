@@ -137,7 +137,9 @@ await check('A16-13 : C.1, une réussite sur chacune des 50 consignes avance dé
 });
 await check('A16-12 : P.1 avance avec les autres jeux → « en cours », jamais « à commencer »', () => {
   const autres = ['B.1', 'B.2', 'C.1', 'C.2'].map((id) => T(id, J, 'plus'));
-  assert.deepEqual(note('P.1', [], autres), { status: 'progress', pct: 80, detail: '4/5 compétences réussies ici' });
+  // 11.07 (réponse 46) : réussies à la maison seulement, elles attendent un deuxième lieu ; réussies aussi à l'école, elles comptent.
+  assert.deepEqual(note('P.1', [], autres), { status: 'progress', pct: 1, detail: '0/5 compétences réussies dans deux lieux · 4 à réussir aussi ailleurs' });
+  assert.deepEqual(note('P.1', [], [...autres, ...autres.map((t) => ({ ...t, environment: 'school' }))]), { status: 'progress', pct: 80, detail: '4/5 compétences réussies dans deux lieux' });
   assert.equal(note('P.1', [], []).status, 'todo');
 });
 await check('A06-50, A21-12 : P.3, l’orthophoniste est une vraie personne qui note ; sans essai « — », jamais 0 %', () => {

@@ -14,6 +14,7 @@ import * as exI18n from '../modules/ex-i18n.js';
 import * as i18n from '../modules/section-i18n.js';
 import * as lang from '../modules/languages.js';
 import * as charts from '../modules/goal-charts.js';
+import { GENRES_NON_COMPTES } from '../modules/essais-comptes.js';
 import * as speech from '../speech.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -771,7 +772,9 @@ await check('interrupteurs : 6 réglages par défaut actifs, noms figés, chacun
   // gates : la règle lit l'interrupteur gates et exclut les types non comptés (source ciblée, comportement DOM).
   const levelsCode = stripComments(read('modules/levels.js'));
   assert.match(levelsCode, /trialSwitchesFor\(goalId\)\.gates\s*!==\s*false/, 'levels.js lit l’interrupteur gates');
-  assert.match(levelsCode, /const NON_COUNTED_KINDS = new Set\(\[[^\]]*'warmup'[^\]]*'transfer'[^\]]*'review'[^\]]*'probe-maintien'[^\]]*'probe-generalisation'/s, 'types non comptés déclarés');
+  // 11.07 (réponse 50) : la liste est commune aux étoiles, aux niveaux, aux objectifs et aux graphiques (essais-comptes.js).
+  assert.match(levelsCode, /compteAuBut\(/, 'levels.js lit la liste commune');
+  assert.deepEqual([...GENRES_NON_COMPTES], ['warmup', 'transfer', 'review', 'probe-maintien', 'probe-generalisation'], 'types non comptés déclarés');
   assert.match(levelsCode, /if \(!countsForLevel\(trial\)\) return;/, 'applyOne ignore les types non comptés');
   assert.match(levelsCode, /canFinishLevel:\s*gatesOn\s*\?\s*gate\.canFinishLevel\s*:\s*true/, 'porte de niveau coupée sans gates');
   assert.match(levelsCode, /if \(gatesOn && event === 'levelup'\)/, 'porte de palier coupée sans gates');

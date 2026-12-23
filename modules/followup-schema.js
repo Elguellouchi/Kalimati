@@ -1,7 +1,7 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : brief-data.js (Lot X : résumé facultatif de la fiche).
-// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, recentAutonomy, latestCard, previousCard, isFutureDay, sectionAverages…
+// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, recentAutonomy, latestCard, previousCard, isFutureDay, goalStateText, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -72,7 +72,9 @@ const safeId = (value) => (typeof value === 'string' && SAFE_ID_RE.test(value) ?
 function normalizeGoals(list) {
   return Array.isArray(list) ? list.slice(0, MAX_SNAPSHOT_GOALS).flatMap((g) => {
     if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !GOAL_ID_RE.test(g.id)) return [];
-    return [{ id: g.id, status: STATUSES.has(g.status) ? g.status : 'todo', pct: pct(g.pct) ?? 0, count: int(g.count) }];
+    const status = STATUSES.has(g.status) ? g.status : 'todo';
+    const atteint = status === 'done' ? { ...(dayOrNull(g.day) ? { day: g.day } : {}), ...(g.consolider === true ? { consolider: true } : {}) } : {}; // facultatifs : une fiche d'avant n'en a pas
+    return [{ id: g.id, status, pct: pct(g.pct) ?? 0, count: int(g.count), ...atteint }];
   }) : [];
 }
 
@@ -184,6 +186,12 @@ const todayKey = () => {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 export const dayGap = (from, to = todayKey()) => (from && DAY_RE.test(from) && DAY_RE.test(to) ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) : null);
+// 11.07 (réponse 48) : l'état d'un objectif de la fiche, le même mot à l'écran et sur la feuille imprimée.
+export function goalStateText(goal, progress = 'En cours') {
+  if (goal.status !== 'done') return goal.status === 'progress' ? progress : 'À commencer';
+  const atteint = goal.day ? `Atteint le ${goal.day.split('-').reverse().join('/')}` : 'Atteint';
+  return goal.consolider ? `${atteint} · à consolider` : atteint;
+}
 export const shortDay = (day) => (DAY_RE.test(day || '') ? `${day.slice(8)}/${day.slice(5, 7)}` : '');
 
 // Série jour par jour (les trous restent vides : on ne comble jamais avec 0).

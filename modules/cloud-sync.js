@@ -63,11 +63,12 @@ const SHARED_SETTING_KEYS = [
   'onlyReviewed', 'emojiSkinTone',
   'carnetJour', 'focusGoals', 'pinnedTips', // Lot X
   'kidShortcuts', // Lot AL (A20-16) : un téléphone qui a déjà ses raccourcis les garde ; sinon ceux reçus apparaissent tout de suite
+  'goalsReached', // 11.07 (réponse 48) : les dates « Atteint le… », réunies sans en perdre
   'obfGrids', // Lot AL (A18-15) : le nom et le dessin des dossiers importés, sans eux leurs cartes arrivent dans un dossier inconnu
 ];
-// La version 11.06 remplace ces deux réglages sans regarder : les niveaux et les mots gagnés sur son téléphone depuis sa dernière synchro étaient
-// perdus. Ils voyagent dans `suite`, qu'elle ignore ; elle garde les siens, et ses envois sont toujours lus.
-const HORS_ANCIENNE_VERSION = ['levels', 'aacHistory'];
+// La version 11.06 remplace ces réglages sans regarder : les niveaux et les mots gagnés sur son téléphone depuis sa dernière synchro étaient
+// perdus. Ils voyagent dans `suite`, qu'elle ignore ; elle garde les siens, et ses envois sont toujours lus. Elle ne connaît pas « goalsReached ».
+const HORS_ANCIENNE_VERSION = ['levels', 'aacHistory', 'goalsReached'];
 // Lot X (L X-04, L X-14), Lot AL (A04-02) : la valeur à garder pour un réglage, sans rien perdre d'ici (règles dans sync-fusion.js).
 export const mergeSyncedSetting = reglageRecu;
 

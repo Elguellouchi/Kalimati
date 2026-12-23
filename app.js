@@ -12,6 +12,7 @@ import { listChildren, activeChildId, MAIN_ID } from './modules/child-profiles.j
 import { createNavigator } from './modules/spaces.js';
 import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
+import { marquerDepart } from './modules/objectifs-atteints.js';
 import { openCalm } from './modules/calm.js';
 import { setupPause } from './modules/pause.js'; import { startReadyServices } from './modules/boot-readiness.js';
 import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
@@ -523,6 +524,7 @@ async function loadInitialState() {
   const morphologyReady = loadMorphologyState().catch(noter('morphology_load_failed'));
   const eyeReady = loadEyeTracking().catch(noter('eye_tracking_load_failed')); // v10.1 : mode regard (désactivé par défaut)
   const levelsReady = loadLevels();
+  marquerDepart(); // 11.07 (réponse 48) : avant tout nouvel essai, pour qu'un objectif déjà « Atteint » le reste
   // Lot 14 (L14-01) : lu avant le semis pour savoir si c'est vraiment un premier lancement.
   const onboardingReady = onboarding.load();
 

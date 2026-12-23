@@ -121,7 +121,7 @@ const contenus = [await enBase64(photo), await enBase64(parentVoice), await enBa
 for (const contenu of contenus) assert.equal(JSON.stringify(decrypted).includes(contenu), false, 'sans case médias : aucun octet de photo ni de voix, nulle part dans le paquet');
 // Réglages lus pour composer le paquet : ceux de la synchro elle-même, puis ceux que l'équipe partage.
 assert.deepEqual([...new Set(reads)].sort(), ['aacHistory', 'atecHistory', 'atec_history', 'carnetJour', 'childGender', 'clinicalCohortConsent', 'clinicalCohortOptIn', 'cloudSyncBase', 'cloudSyncConfig',
-  'cloudSyncLastState', 'emojiSkinTone', 'familyAesKey', 'focusGoals', 'friendsAlbum', 'hideFriends', 'kidShortcuts', 'levels', 'obfGrids', 'onlyReviewed', 'pinnedTips', 'profile', 'stories', 'supabaseConfig',
+  'cloudSyncLastState', 'emojiSkinTone', 'familyAesKey', 'focusGoals', 'friendsAlbum', 'goalsReached', 'hideFriends', 'kidShortcuts', 'levels', 'obfGrids', 'onlyReviewed', 'pinnedTips', 'profile', 'stories', 'supabaseConfig',
   'syncDeleted', 'toiletReminder', 'visualStyle'], 'liste exacte des réglages lus par la synchro');
 
 // Avec la case « médias », les photos parentales sortent, chiffrées dans le même paquet.

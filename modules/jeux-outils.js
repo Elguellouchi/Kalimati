@@ -256,7 +256,7 @@ function exempleEnCours(suivant, surSortie) {
   };
 }
 // Activité réelle guidée : un support visuel varié selon le niveau, et l'adulte note.
-// make(rand, p, tour) : tour.surSortie(fn) = ce qu'il faut arrêter à l'exemple suivant ou à la sortie (micro, attente) ;
+// make(rand, p, tour) : tour.viser(liste, idOf) = l'image choisie par le moteur, dans le groupe actif (réponse 37) ; tour.surSortie(fn) = ce qu'il faut arrêter à l'exemple suivant ou à la sortie (micro, attente) ;
 // tour.dejaNote(essai) = le téléphone vient d'écrire l'essai lui-même (A12-17).
 export function coachGame(goalId, make) {
   return (ctx) => {
@@ -270,10 +270,17 @@ export function coachGame(goalId, make) {
       arreter();
       const p = P(goalId);
       const tour = exempleEnCours(suivant, (fn) => arrets.push(fn));
-      const t = make(nextTrialRandom(goalId), p, tour);
+      const rand = nextTrialRandom(goalId);
+      let genre = {}; // échauffement, révision ou contrôle : noté, mais pas compté comme une nouvelle image
+      tour.viser = (liste, idOf) => {
+        const vise = engineTarget(goalId, liste.map(idOf), rand, () => idOf(rPick(rand, liste)));
+        genre = vise.kind === 'target' ? {} : { kind: vise.kind };
+        return liste.find((x) => idOf(x) === vise.id) || rPick(rand, liste);
+      };
+      const t = make(rand, p, tour);
       const ask = t.ask ? exInstruction(t.ask, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : '';
       if (ask) direBientot(ask);
-      tour.note.append(ratingPanel(goalId, { item: t.item, meta: { level: p.level }, labels: t.labels || {}, onRated: () => { tour.finir(); setTimeout(suivant, 400); } }));
+      tour.note.append(ratingPanel(goalId, { item: t.item, meta: { level: p.level, ...genre }, labels: t.labels || {}, onRated: () => { tour.finir(); setTimeout(suivant, 400); } }));
       // Lot AL (A12-17) : dès que l'adulte note, le micro s'arrête ; ce qu'il entendrait ensuite ferait un deuxième essai.
       tour.note.addEventListener('click', (e) => { if (e.target.closest?.('.rate-plus, .rate-prompt, .rate-minus')) { tour.adulteNote = true; arreter(); } }, true);
       stage.replaceChildren(ask ? askLine(ask) : '', ...[].concat(t.body || []).filter(Boolean),

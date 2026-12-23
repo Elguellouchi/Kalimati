@@ -135,10 +135,10 @@ export function s5Options() {
   ];
 }
 const s5 = () => workshop({ goalId: 'S.5', options: s5Options(), plusFromLevel: 2 });
-const t4 = coachGame('T.4', (rand, p) => {
+const t4 = coachGame('T.4', (rand, p, tour) => {
   const maxLen = p.level <= 150 ? 4 : 6;
   const ar = AR.inArabic();
-  const c = rPick(rand, ar ? motsArabes('T.4', 3, maxLen) : pool('T.4', (x) => /^[a-z]+$/.test(x.fr) && x.fr.length >= 3 && x.fr.length <= maxLen));
+  const c = tour.viser(ar ? motsArabes('T.4', 3, maxLen) : pool('T.4', (x) => /^[a-z]+$/.test(x.fr) && x.fr.length >= 3 && x.fr.length <= maxLen), (x) => x.id);
   const word = ar ? arabicText(c.fr) : c.fr.toUpperCase();
   let filled = 0;
   const slots = [...word].map(() => h('span', { class: 'slot' }, ''));

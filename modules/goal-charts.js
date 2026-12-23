@@ -1,12 +1,13 @@
 // goal-charts.js — Graphiques par objectif, conseils de décision et journal des changements (Lot R, L R-23, R-24, R-33).
 // Sans framework, SVG construit en chaînes. Aucune requête réseau, aucune donnée personnelle.
-// Dépendances : util.js (addDays), error-log.js.
+// Dépendances : util.js (addDays), error-log.js, essais-comptes.js.
 // API exportée : goalChartData, goalChartSvg, decisionTips, recordSwitch, switchLog, SWITCH_NAMES, HELP_LABELS, switchLabel, switchValueLabel.
 // Journal erreurs : changement non enregistré, journal des changements illisible (JS_RUNTIME).
-// Tests : tools/test-lot-r.mjs, tools/test-lot-s.mjs, tools/test-lot-al-a16.mjs.
+// Tests : tools/test-lot-r.mjs, tools/test-lot-s.mjs, tools/test-lot-al-a16.mjs, tools/test-reponses-m.mjs.
 // État partagé : aucun.
 
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { compteAuBut } from './essais-comptes.js';
 
 // Ajoute des jours à une clé AAAA-MM-JJ (même calcul local que util.js, sans dépendre du DOM).
 function addDays(key, delta) {
@@ -22,6 +23,9 @@ const scored = (t) => t && ['plus', 'prompt', 'minus'].includes(t.result);
 // L S-08 : les sondes (maintien, généralisation) restent séparées des essais normaux.
 const PROBE_KINDS = ['probe-maintien', 'probe-generalisation'];
 const probeKindOf = (t) => (t && t.meta && PROBE_KINDS.includes(t.meta.kind) ? t.meta.kind : null);
+// 11.07 (réponse 50) : les barres montrent les mêmes essais que les étoiles et que « 80 % de réussite ». L'échauffement, la révision et le nouvel
+// essai après une erreur sont comptés à part (revues), jamais dans les barres : ce sont des images déjà vues.
+const dejaVue = (t) => !compteAuBut(t) && !probeKindOf(t);
 const zeroCounts = () => ({ plus: 0, prompt: 0, minus: 0, total: 0 });
 const countInto = (c, t) => {
   c.total += 1;
@@ -73,7 +77,7 @@ function escapeXml(value) {
 
 // Prépare les points du graphique d'un objectif sur `days` jours (par défaut 14).
 // Filtres : lieu (environment) et intervenant. Les jours difficiles sont marqués pour un fond gris.
-// L S-08 : les sondes sont comptées à part (probes, probeCounts), jamais dans les barres normales.
+// L S-08 : les sondes sont comptées à part (probes, probeCounts), jamais dans les barres normales ; les images déjà vues aussi (revues).
 // L S-07 : `switchLog` (journal des changements) place de petits repères aux dates de changement.
 export function goalChartData(trials, goalId, { days = 14, environment = null, intervenant = null, today = null, switchLog: changes = [], switches = [], decisionSwitchLog = null, log = null, marks = [] } = {}) {
   const end = today || (trials.reduce((m, t) => (t && t.day && t.day > m ? t.day : m), '')) || '';
@@ -83,7 +87,8 @@ export function goalChartData(trials, goalId, { days = 14, environment = null, i
   const list = Array.from({ length: days }, (_, i) => {
     const day = end ? addDays(end, i - (days - 1)) : '';
     const all = pool.filter((t) => t.day === day);
-    const normal = all.filter((t) => !probeKindOf(t));
+    const normal = all.filter(compteAuBut);
+    const revues = all.filter(dejaVue).length;
     const plus = normal.filter((t) => t.result === 'plus').length;
     const prompt = normal.filter((t) => t.result === 'prompt').length;
     const minus = normal.filter((t) => t.result === 'minus').length;
@@ -98,7 +103,7 @@ export function goalChartData(trials, goalId, { days = 14, environment = null, i
       else countInto(probes.generalisation, t);
       probes.total += 1;
     });
-    return { day, plus, prompt, minus, total, accuracy, hardDay, probes };
+    return { day, plus, prompt, minus, total, accuracy, hardDay, probes, revues };
   });
   // Jour où le moteur R1 a commencé à écrire les méta (ligne verticale demandée par L R-23).
   const r1Day = trials.filter((t) => t && t.meta && t.meta.engine === 'R1' && (!goalId || t.goalId === goalId))
@@ -139,7 +144,7 @@ export function goalChartData(trials, goalId, { days = 14, environment = null, i
     .filter((m) => m && m.day && (!firstDay || (m.day >= firstDay && m.day <= lastDay)))
     .map((m) => ({ day: m.day, kind: String(m.kind || ''), label: String(m.label || m.kind || '') }))
     .sort((a, b) => (a.day === b.day ? a.kind.localeCompare(b.kind) : (a.day < b.day ? -1 : 1)));
-  return { goalId, days: list, r1Day, total: list.reduce((n, d) => n + d.total, 0), probes, probeCounts, switches: switchMarks, marks: carnetMarks };
+  return { goalId, days: list, r1Day, total: list.reduce((n, d) => n + d.total, 0), revues: list.reduce((n, d) => n + d.revues, 0), probes, probeCounts, switches: switchMarks, marks: carnetMarks };
 }
 
 // Graphique SVG simple : barres par jour (vert = seul, orange = avec aide, gris = non réussi),
@@ -175,7 +180,9 @@ export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
     const probeTxt = pr.total
       ? ` ; sondes : ${pr.maintien.total} maintien, ${pr.generalisation.total} généralisation`
       : '';
-    const title = d.total ? `${label} : ${d.plus} seul, ${d.prompt} avec aide, ${d.minus} non réussi${d.hardDay ? ' (journée difficile)' : ''}${probeTxt}` : `${label} : aucun essai${probeTxt}`;
+    const revuesTxt = d.revues ? ` ; images déjà vues : ${d.revues}` : '';
+    const title = d.total ? `${label} : ${d.plus} seul, ${d.prompt} avec aide, ${d.minus} non réussi${d.hardDay ? ' (journée difficile)' : ''}${probeTxt}${revuesTxt}`
+      : `${label} : ${d.revues ? 'aucune nouvelle image' : 'aucun essai'}${probeTxt}${revuesTxt}`;
     let probeMarks = '';
     if (pr.maintien.total > 0) {
       const cx = x + bw / 2 - 5;
@@ -223,7 +230,7 @@ export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
     return `<g class="goal-carnet-mark" data-mark-day="${escapeXml(m.day)}"><line x1="${x}" y1="${yTop}" x2="${x}" y2="${yBottom}" stroke="#2F6F6A" stroke-width="1.5" stroke-dasharray="2 2"/><rect x="${x - 2.5}" y="${yTop - 2.5}" width="5" height="5" rx="1" fill="#2F6F6A"/><title>${escapeXml(label)} : ${escapeXml(m.label)}</title></g>`;
   }).join('');
   const carnetGroup = carnetMarks ? `<g class="goal-carnet-marks" aria-label="Repères du carnet">${carnetMarks}</g>` : '';
-  const empty = days.every((d) => d.total === 0 && !(d.probes && d.probes.total > 0)) ? `<text x="${width / 2}" y="${padT + chartH / 2}" text-anchor="middle" font-size="13" fill="currentColor">Pas encore d’essai sur cette période</text>` : '';
+  const empty = days.every((d) => d.total === 0 && !d.revues && !(d.probes && d.probes.total > 0)) ? `<text x="${width / 2}" y="${padT + chartH / 2}" text-anchor="middle" font-size="13" fill="currentColor">Pas encore d’essai sur cette période</text>` : '';
   return `<svg class="goal-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Essais par jour pour cet objectif (sondes, changements et repères du carnet séparés)">${r1Line}${bars}${probeLegend}${switchGroup}${carnetGroup}${empty}</svg>`;
 }
 
@@ -232,9 +239,9 @@ export function decisionTips(trials, { goalId = null, hardDay = false } = {}) {
   const tips = [];
   if (hardDay) tips.push('Journée difficile : on garde le même niveau et les mêmes images aujourd’hui.');
   const own = trials.filter((t) => scored(t) && (!goalId || t.goalId === goalId));
-  // Les sondes restent hors du calcul de tendance des essais normaux (L S-08).
+  // Les sondes et les images déjà vues restent hors du calcul de tendance (L S-08 ; 11.07, réponse 50 : la règle des étoiles).
   // Lot AL (A16-44) : les 10 derniers dans l'ordre du temps, même quand la liste arrive mélangée (sauvegarde, synchro).
-  const list = own.filter((t) => !probeKindOf(t) && !(t.meta && t.meta.hardDay === true))
+  const list = own.filter((t) => compteAuBut(t) && !(t.meta && t.meta.hardDay === true))
     .sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-10);
   if (list.length >= 10) {
     const plus = list.filter((t) => t.result === 'plus').length;
@@ -251,7 +258,8 @@ export function decisionTips(trials, { goalId = null, hardDay = false } = {}) {
   } else if (list.length > 0) {
     tips.push('Continuez quelques essais de plus pour voir une tendance.');
   } else if (own.length > 0) {
-    tips.push('Seulement des essais de journée difficile ou de contrôle : pas encore de tendance.');
+    tips.push(own.some((t) => dejaVue(t)) ? 'Seulement des images déjà vues, des contrôles ou une journée difficile : pas encore de tendance.'
+      : 'Seulement des essais de journée difficile ou de contrôle : pas encore de tendance.');
   } else {
     tips.push('Aucun essai noté pour cet objectif pour l’instant.');
   }

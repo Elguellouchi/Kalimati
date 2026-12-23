@@ -1,7 +1,7 @@
 // choice-trial.js — Branchement du moteur pur (trial-engine.js) sur les plateaux de choix et les essais.
 // Lot R (v10.88) : positions équilibrées (L R-04), aides par cible (L R-05, R-06), latence et méta (L R-01),
 // filtre anti-tremblement (L R-29), célébrations (L R-09, R-11), mot cible après la réponse (L R-12).
-// Dépendances : db.js, util.js, error-log.js, trial-engine.js, temps-acces.js.
+// Dépendances : db.js, util.js, error-log.js, trial-engine.js, groupe-actif.js, temps-acces.js.
 // État partagé : état des essais par jeu (réglage trialState:<objectif>, borné à MAX_TARGETS cibles), plateaux affichés,
 //   et copies des réglages « longueur de séance », « type d'aide », « interrupteurs » et « bravo égal ».
 // Lot AL (A10-01) : un état n'est JAMAIS écrit avant d'avoir été lu. Ce qui se passe avant la fin de la lecture est
@@ -14,8 +14,9 @@ import { dayKey } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import {
   defaultTrialState, normalizeTrialState, balancedPosition, notePosition, helpDelayFor,
-  applyTrial, errorlessOpacity, adjustErrorless, planNextTrial, scheduleTransfer, replayTarget,
+  applyTrial, errorlessOpacity, adjustErrorless, planNextTrial, scheduleTransfer, replayTarget, trialTargetId, MAX_TARGETS,
 } from './trial-engine.js';
+import { TAILLE_GROUPE, auHasard, groupeActif, tirerDansGroupe, revisionsDues } from './groupe-actif.js';
 import { attenteAcces } from './temps-acces.js';
 
 const states = new Map();
@@ -152,13 +153,41 @@ export function getTrialState(goalId) {
   return states.get(id);
 }
 
+// 11.07 (réponse 37) : le groupe des 12 images part de ce que l'enfant a déjà fait. Une seule fois par jeu, la mémoire des images est
+// complétée avec les essais enregistrés d'images qu'elle ne connaît pas (deuxième téléphone, essais d'avant cette mémoire). Une image déjà
+// en mémoire n'est jamais recalculée, et aucun essai n'est changé.
+async function completerMemoire(id, raw) {
+  if (raw && Array.isArray(raw.actives)) return raw;
+  try {
+    const state = normalizeTrialState(raw);
+    const parImage = new Map();
+    (await db.getTrialsOf(id)).filter((t) => t && t.day && ['plus', 'prompt', 'minus'].includes(t.result) && !HORS_JEU.has(t.meta?.source))
+      .sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach((t) => {
+        const image = trialTargetId(t);
+        if (!image || state.targets[image]) return;
+        const siens = parImage.get(image) || [];
+        parImage.delete(image); // la dernière vue finit en dernier
+        parImage.set(image, [...siens, t]);
+      });
+    const place = MAX_TARGETS - state.targetOrder.length;
+    if (!parImage.size || place <= 0) return raw;
+    [...parImage].slice(-place).forEach(([image, siens]) => {
+      state.targets[image] = siens.reduce((acc, t) => applyTrial(acc, {
+        targetId: image, result: t.result, day: t.day, kind: t.meta?.kind || 'target', stage: t.meta?.stage, form: t.meta?.form || null, hardDay: t.meta?.hardDay === true,
+      }).state, defaultTrialState()).targets[image];
+      state.targetOrder.push(image);
+    });
+    return state;
+  } catch { noter('caught_memoire_images_non_completee'); return raw; }
+}
+
 // Lit une fois l'état d'un jeu dans le téléphone. Une lecture ratée n'est pas prise pour « rien appris » : le jeu
 // reste « pas lu », rien n'est écrit, et la lecture est retentée à l'essai suivant.
 export function loadTrialState(goalId) {
   const id = String(goalId || 'default');
   if (loaded.has(id)) return Promise.resolve(states.get(id));
   if (loading.has(id)) return loading.get(id);
-  const lecture = db.getSetting(KEY(id)).then((raw) => {
+  const lecture = db.getSetting(KEY(id)).then((raw) => completerMemoire(id, raw)).then((raw) => {
     loading.delete(id);
     loaded.add(id);
     const aRejouer = avantLecture.get(id) || [];
@@ -432,6 +461,32 @@ export function pickTarget(goalId, pool, rand = Math.random) {
     }
   }
   return { targetId, kind };
+}
+
+// 11.07 (réponse 37) : les jeux notés par l'adulte sans l'ordre du moteur prennent eux aussi leurs images dans un petit groupe.
+// viserDansGroupe : l'image suivante. tourDuGroupe : une série entière (les images du groupe, et quelques révisions dues en plus).
+export function viserDansGroupe(goalId, pool, rand = Math.random, options = {}) {
+  const id = String(goalId || 'default');
+  let image = null;
+  changeState(id, (state) => {
+    const groupe = groupeActif(state, pool, { rand, ...options });
+    image = tirerDansGroupe(groupe.ids, state.recentTargets, rand);
+    return { ...state, actives: groupe.actives, recentTargets: [...state.recentTargets, image].slice(-12) };
+  }, (state) => ({ ...state, recentTargets: [...state.recentTargets, image].slice(-12) }));
+  persistState(id);
+  return image;
+}
+export function tourDuGroupe(goalId, pool, { taille = TAILLE_GROUPE, rand = Math.random, revisions = 0 } = {}) {
+  const id = String(goalId || 'default');
+  let groupe = null;
+  const etat = changeState(id, (state) => {
+    groupe = groupeActif(state, pool, { taille, rand });
+    return { ...state, actives: groupe.actives };
+  }, (state) => state);
+  persistState(id);
+  const dues = trialSwitchesFor(id).reviews === false || groupe.entier ? [] : revisionsDues(etat, pool, dayKey(), revisions).filter((x) => !groupe.ids.includes(x));
+  const images = groupe.entier ? auHasard(groupe.ids, taille, rand) : groupe.ids;
+  return [...dues.map((image) => ({ id: image, kind: 'review' })), ...images.map((image) => ({ id: image, kind: 'target' }))];
 }
 
 // Lot AL (A10-09) : image ratée qui doit revenir à cet essai (ou null). Pour un jeu dont la liste d'images change à

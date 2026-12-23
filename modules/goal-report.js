@@ -271,6 +271,10 @@ export function goalReportsBox(allTrials = []) {
       const probeNote = data.probeCounts && data.probeCounts.total
         ? h('small', { class: 'note' }, `Sondes à part : ${data.probeCounts.maintien.total} maintien, ${data.probeCounts.generalisation.total} généralisation`)
         : null;
+      // 11.07 (réponse 50) : les images déjà vues sont dites à part, comme les sondes. Rien n'est caché, rien n'est compté deux fois.
+      const revuesNote = data.revues
+        ? h('small', { class: 'note' }, `Images déjà vues, à part : ${data.revues}`)
+        : null;
       // Réglage par jeu (L R-06) : Main (défaut), Moins d'images, Sans erreur.
       const helpSel = h('select', { 'aria-label': `Type d’aide pour l’objectif ${goalId}` },
         h('option', { value: 'main' }, 'Aide : Main (défaut)'),
@@ -308,6 +312,7 @@ export function goalReportsBox(allTrials = []) {
           })}`) : null),
         wrap,
         probeNote,
+        revuesNote,
         helps,
         h('label', { class: 'field' }, helpSel), aideNote,
         h('ul', { class: 'note' }, tips.map((t) => h('li', {}, t))));

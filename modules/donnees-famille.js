@@ -20,6 +20,7 @@
 //   fusionnerFiches(local, recu)   un dossier du cabinet { code, label, snapshots… } : une fiche par jour, celle du téléphone gagne.
 //                              Rend null si les deux sont illisibles.
 //   fusionnerReglage(cle, local, recu, { neuf = false, origine })   règle de fusion d'un réglage. neuf = téléphone sans vraies données.
+//   fusionnerAtteints(local, recu)   dates « Atteint le… » (objectifs-atteints.js) : aucune ne se perd, la plus ancienne gagne.
 //   reglagesValides(reglages)  copie sans les valeurs impossibles (fichier abîmé).
 // Règle commune : un son ou une photo du téléphone n'est JAMAIS remplacé par rien ni par {} ; il ne peut l'être que par un vrai fichier.
 // Aucune fonction ne modifie ce qu'elle reçoit.
@@ -37,7 +38,7 @@ export const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'a
   'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone', 'localNumbers', 'kidShortcuts', 'carnetJour', 'focusGoals',
   'pinnedTips', 'obfGrids', 'installedThematicPacks', 'orthoPath', 'wordOfWeekId', 'sessionLength', 'helpTypes', 'lotSSwitches', 'equalPraise',
   'hintDelaySec', 'fixedChoiceCount', 'calmMode', 'ratingDetail', 'lotAGameStats', 'lotADemosSeen', 'decisionSwitchLog', 'followupCode',
-  'followupTherapistCode'];
+  'followupTherapistCode', 'goalsReached'];
 export const EXPORTED_PREFIXES = ['trialState:']; // les essais en cours de chaque jeu
 const hasPrefix = (key) => EXPORTED_PREFIXES.some((prefix) => key.startsWith(prefix));
 export const isExportedKey = (key) => EXPORTED_SETTINGS.includes(key) || hasPrefix(String(key));
@@ -302,6 +303,21 @@ function mergeAlbum(local, incoming) {
 }
 const mergePath = (local, incoming) => ({ ...incoming, ...local, wins: maxCounts(incoming.wins, local.wins) });
 
+// 11.07 (réponse 48) : les dates « Atteint le… ». Deux téléphones : toutes les dates sont gardées, la plus ancienne gagne. Les repères de lecture
+// (vus, jour, lus) sont ceux de ce téléphone ; `depuis` est la première mise à jour des deux, et ce qui était avant est relu une fois.
+export function fusionnerAtteints(local, recu) {
+  const [ici, la] = [isPlain(local) ? local : {}, isPlain(recu) ? recu : {}];
+  const [a, b] = [isPlain(ici.atteints) ? ici.atteints : {}, isPlain(la.atteints) ? la.atteints : {}];
+  const atteints = {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const dates = [a[id], b[id]].filter((x) => isPlain(x) && typeof x.jour === 'string').sort((x, y) => (x.jour < y.jour ? -1 : 1));
+    if (dates.length) atteints[id] = { ...dates[0], ...(dates.some((x) => x.avant === true) ? { avant: true } : {}) };
+  }
+  const depuis = Math.min(...[ici.depuis, la.depuis].map(Number).filter((x) => x > 0));
+  if (!Number.isFinite(depuis)) return { ...ici, atteints };
+  return { ...ici, v: 1, depuis, ...(depuis === ici.depuis ? {} : { vus: -1 }), atteints };
+}
+
 const LIST_LIMITS = { atecHistory: Infinity, atec_history: Infinity, placeBoards: 20, visualScenes: 12, obfGrids: 200, installedThematicPacks: Infinity, decisionSwitchLog: 100 };
 const FORMS = ['profile', 'clinic', 'aboutMe']; // fiches remplies par l'adulte : case par case
 const TABLES = ['customSchedules', 'scheduleTempOverrides', 'touch', 'helpTypes', 'lotSSwitches', 'lotAGameStats', 'lotADemosSeen', 'eyeTrackingConfig', 'switchScan'];
@@ -310,6 +326,7 @@ function mergeObjects(key, local, incoming, neuf) {
   if (key === 'levels') return mergeLevels(local, incoming);
   if (key === 'aacHistory') return mergeAacHistory(local, incoming);
   if (key === 'friendsAlbum') return mergeAlbum(local, incoming);
+  if (key === 'goalsReached') return fusionnerAtteints(local, incoming);
   if (key === 'orthoPath') return mergePath(local, incoming);
   if (hasPrefix(key)) return (Number(incoming.trialCount) || 0) > (Number(local.trialCount) || 0) ? incoming : local;
   // Ce que l'adulte a écrit ici (prénom, âge, fiche « Sur moi ») reste toujours ; « clinic » a des valeurs toutes faites, elle ne compte pas.
@@ -342,7 +359,7 @@ export function fusionnerReglage(cle, local, recu, { neuf = false, origine = [] 
 // ---------- Contrôle d'un fichier (A02-47) ----------
 const LISTS = ['stories', 'atecHistory', 'atec_history', 'placeBoards', 'visualScenes', 'obfGrids', 'installedThematicPacks', 'decisionSwitchLog',
   'kidShortcuts', 'carnetJour', 'focusGoals', 'pinnedTips'];
-const OBJECTS = ['levels', 'aacHistory', 'friendsAlbum', 'orthoPath', 'toiletReminder', ...FORMS, ...TABLES];
+const OBJECTS = ['goalsReached', 'levels', 'aacHistory', 'friendsAlbum', 'orthoPath', 'toiletReminder', ...FORMS, ...TABLES];
 const SIMPLE = ['string', 'number', 'boolean'];
 function validSetting(key, value) {
   if (!filled(value)) return key === 'therapistName' && value === '';

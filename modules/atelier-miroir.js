@@ -149,6 +149,7 @@ export function mirrorWorkshop(ctx = {}) {
   const adultBox = h('details', { class: 'atelier-adult' },
     h('summary', {}, 'Pour l’adulte'),
     atelierConsigneRow({ lang, fr: NOTE_ADULTE_FR, dr: NOTE_ADULTE_DR }),
+    h('p', { class: 'note' }, 'Pour l’objectif D.1, seuls les essais notés par l’adulte comptent.'), // 11.07 (réponse 44) : écrit, pas lu
     atelierConsigneRow({ lang, fr: NOTE_CAMERA_FR, dr: NOTE_CAMERA_DR }),
     countNote,
     withAdultPanel ? ratingPanel(MIRROR_GOAL, { item: () => current.id, meta: { atelier: 'miroir', source: 'adulte' } }) : null);
