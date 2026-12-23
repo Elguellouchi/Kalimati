@@ -62,7 +62,7 @@ w-emotions-triste;noyau;1;emotions;adj;😢;Triste;Hazine;حزين;;;;;;1:2;1:2;
 w-emotions-en-colere;noyau;1;emotions;adj;😠;En colère;Mqele9;مقلق;;;;;;2:1;1:3;1:3;1:3;;;;;
 w-emotions-peur;noyau;1;emotions;adj;😨;Peur;Khayef;خايف;;;;;;2:2;2:1;1:4;1:4;;;;;
 w-emotions-fatigue;noyau;1;emotions;adj;🥱;Fatigué;3iyan;عيان;;;;;;3:1;2:2;2:1;1:5;;;;;
-w-emotions-fier;noyau;1;emotions;adj;🏅;Fier;Fekhour;فخور;;;;;;3:2;2:3;2:2;2:1;;;;;
+w-emotions-fier;noyau;1;emotions;adj;🏅;Fier;Fakhour;فخور;;;;;;3:2;2:3;2:2;2:1;;;;;
 w-decrire-grand;noyau;1;decrire;adj;🐘;Grand;Kbir;كبير;;;;;;1:1;1:1;1:1;1:1;;;;;
 w-decrire-petit;noyau;1;decrire;adj;🐭;Petit;Sghir;صغير;;;;;;1:2;1:2;1:2;1:2;;;;;
 w-decrire-rouge;noyau;1;decrire;adj;🔴;Rouge;Hmer;حمر;;;;;;2:1;1:3;1:3;1:3;;;;;
@@ -703,7 +703,7 @@ w-besoins-caca;noyau;2;besoins;social;🛁;Caca;Caca;كاكا;;;;;;6:2;4:3;3:4;3
 w-besoins-proprete;frange;3;besoins;social;🛁;Propreté;Nadafa;نظافة;;;;;;7:1;5:1;4:1;3:3;;;;;
 w-besoins-chaleur;frange;4;besoins;social;🛁;Chaleur;Sehd;الصهد;;;;;;7:2;5:2;4:2;3:4;;;;;
 w-besoins-fraicheur;noyau;1;besoins;social;🛁;Fraîcheur;Brouda;برودة;;;;;;8:1;5:3;4:3;3:5;;;;;
-w-besoins-lumiere;noyau;2;besoins;social;🛁;Lumière;Daw;ضو;;;;;;8:2;6:1;4:4;4:1;;;;;
+w-besoins-lumiere;noyau;2;besoins;social;🛁;Lumière;Ddo;الضو;;;;;;8:2;6:1;4:4;4:1;;;;;
 w-besoins-obscurite;frange;3;besoins;social;🛁;Obscurité;Dlam;ظلام;;;;;;9:1;6:2;5:1;4:2;;;;;
 w-besoins-silence;frange;4;besoins;social;🛁;Silence;Skat;السكات;;;;;;9:2;6:3;5:2;4:3;;;;;
 w-besoins-bruit;noyau;1;besoins;social;🛁;Bruit;Sda3;صداع;;;;;;10:1;7:1;5:3;4:4;;;;;

@@ -244,7 +244,7 @@ export const ADJECTIVES = {
   fier: {
     fr: { m: 'fier', f: 'fière' },
     auxType: 'etre',
-    dr: { m: 'fkhour', f: 'fkhoura' },
+    dr: { m: 'fakhour', f: 'fakhoura' },
     ar: { m: 'فخور', f: 'فخورة' },
   },
   grand: { fr: { m: 'grand', f: 'grande' }, dr: { m: 'kbir', f: 'kbira' }, ar: { m: 'كبير', f: 'كبيرة' } },

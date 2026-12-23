@@ -118,6 +118,11 @@ const ANCIENS = [
   ['c-besoins-calme', 'Calme', 'Hdou2', 'هدوء'],
   ['c-actions-dormir', 'Dormir', 'N3es', 'نعس'],
   ['c-pack-ecouter-maitresse', 'Écouter la maîtresse', 'Nsme3 l-mo3allima', 'نسمع للمعلمة', 'Nsme3 l-oustada', 'نسمع للأستاذة'],
+  // Aziz, 23/12 : « Do = الضو », « دوا = الدوا », « Fakhour ».
+  ['w-besoins-lumiere', 'Lumière', 'Daw', 'ضو'],
+  ['c-pack-medicament', 'Médicament / Sirop', 'Dwa', 'دوا', 'Ddwa', 'الدوا'],
+  ['c-emotions-fier', 'Fier', 'Fekhour', 'فخور'],
+  ['w-emotions-fier', 'Fier', 'Fekhour', 'فخور'],
 ];
 export const MOTS_CORRIGES = ANCIENS.map(([id, fr, dr, ar, latin, arabe]) => { const [neufAr, neufDr] = arabe ? [arabe, latin] : GAME_WORDS_DR[normWord(fr)]; return { id, fr, de: [dr, ar], vers: [neufDr, neufAr] }; });
 

@@ -83,7 +83,7 @@ const RAW = [
   ['emotions', 'En colère', 'Mqele9', '😠', 'adj', 'مقلق', 0, { vkey: 'emotion:colere' }],
   ['emotions', 'Peur', 'Khayef', '😨', 'adj', 'خايف', 0, { vkey: 'emotion:peur' }],
   ['emotions', 'Fatigué', '3iyan', '🥱', 'adj', 'عيان', 0, { vkey: 'emotion:fatigue' }],
-  ['emotions', 'Fier', 'Fekhour', '🏅', 'adj', 'فخور', 3, { vkey: 'emotion:fier' }],
+  ['emotions', 'Fier', 'Fakhour', '🏅', 'adj', 'فخور', 3, { vkey: 'emotion:fier' }],
   ['decrire', 'Grand', 'Kbir', '🐘', 'adj', 'كبير', 2], ['decrire', 'Petit', 'Sghir', '🐭', 'adj', 'صغير', 2],
   ['decrire', 'Rouge', 'Hmer', '🔴', 'adj', 'حمر', 2], ['decrire', 'Bleu', 'Zre9', '🔵', 'adj', 'زرق', 2],
   ['decrire', 'Jaune', 'Sfer', '🟡', 'adj', 'صفر', 2], ['decrire', 'Vert', 'Khder', '🟢', 'adj', 'خضر', 2],

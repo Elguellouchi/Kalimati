@@ -291,7 +291,7 @@ export const THEMATIC_PACKS = [
       { id: 'c-pack-mal-dents', cat: 'besoins', gram: 'social', emoji: '🦷', fr: 'Mal aux dents', dr: 'Snani kayderroni', ar: 'سناني كيضروني', q: 'mal aux dents' },
       { id: 'c-pack-mal-oreilles', cat: 'besoins', gram: 'social', emoji: '👂', fr: 'Mal aux oreilles', dr: 'Wedni katderni', ar: 'ودني كتضرني', q: 'mal oreille' },
       { id: 'c-pack-docteur', cat: 'personnes', gram: 'person', emoji: '👩‍⚕️', fr: 'Docteur', dr: 'Tbib', ar: 'طبيب', q: 'medecin' },
-      { id: 'c-pack-medicament', cat: 'besoins', gram: 'noun', emoji: '💊', fr: 'Médicament / Sirop', dr: 'Dwa', ar: 'دوا', q: 'medicament' },
+      { id: 'c-pack-medicament', cat: 'besoins', gram: 'noun', emoji: '💊', fr: 'Médicament / Sirop', dr: 'Ddwa', ar: 'الدوا', q: 'medicament' },
       { id: 'c-pack-pansement', cat: 'besoins', gram: 'noun', emoji: '🩹', fr: 'Pansement', dr: 'Pansement', ar: 'فاصما', q: 'pansement' },
       { id: 'c-pack-thermometre', cat: 'besoins', gram: 'noun', emoji: '🌡️', fr: 'Thermomètre', dr: 'Mizane s-skhana', ar: 'ميزان السخانة', q: 'thermometre' },
       { id: 'c-pack-mouchoir', cat: 'besoins', gram: 'noun', emoji: '🤧', fr: 'Mouchoir', dr: 'Mouchoir', ar: 'مناديل', q: 'mouchoir' },
