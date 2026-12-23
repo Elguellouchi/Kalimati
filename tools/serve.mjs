@@ -41,6 +41,7 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
+  '.webp': 'image/webp',
   '.ico': 'image/vnd.microsoft.icon',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
@@ -68,6 +69,18 @@ function resolve(urlPath) {
   return file;
 }
 
+// Lot AL (A23-40) : l'iPhone demande les sons par morceaux (en-tête Range), et le vrai site répond 206.
+// Rend [début, fin], null si l'en-tête est absent ou d'une autre forme (tout le fichier part), 'refus' hors du fichier.
+export function byteRange(header, size) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(String(header || '').trim());
+  if (!match || (!match[1] && !match[2])) return null;
+  if (!match[1]) return Number(match[2]) ? [Math.max(0, size - Number(match[2])), size - 1] : 'refus';
+  const start = Number(match[1]);
+  const end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (match[2] && Number(match[2]) < start) return null;
+  return start >= size ? 'refus' : [start, end];
+}
+
 const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { ...HEADERS, Allow: 'GET, HEAD' });
@@ -89,14 +102,31 @@ const server = http.createServer((req, res) => {
   }
   const rel = realFile ? path.relative(REAL_ROOT, realFile) : '..';
   const contained = rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+  // Comme GitHub Pages : « /decouvrir » renvoie vers « /decouvrir/ », sinon les liens de la page sont faux.
+  if (realFile && contained && !requestPath.split('?')[0].endsWith('/') && fs.statSync(realFile).isDirectory() && fs.existsSync(path.join(realFile, 'index.html'))) {
+    const [folder, query] = (req.url || '/').split('?');
+    res.writeHead(302, { ...HEADERS, Location: `/${folder.replace(/^\/+/, '')}/${query ? `?${query}` : ''}` });
+    res.end();
+    return;
+  }
   if (!realFile || !contained || !fs.statSync(realFile).isFile()) {
     res.writeHead(404, { ...HEADERS, 'Content-Type': 'text/html; charset=utf-8' });
     res.end('<!doctype html><meta charset="utf-8"><title>404</title><p>Introuvable.</p>');
     return;
   }
   const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
-  const body = fs.readFileSync(file);
-  res.writeHead(200, { ...HEADERS, 'Content-Type': type, 'Content-Length': body.length });
+  const whole = fs.readFileSync(file);
+  const range = byteRange(req.headers.range, whole.length);
+  if (range === 'refus') {
+    res.writeHead(416, { ...HEADERS, 'Content-Range': `bytes */${whole.length}` });
+    res.end();
+    return;
+  }
+  const body = range ? whole.subarray(range[0], range[1] + 1) : whole;
+  res.writeHead(range ? 206 : 200, {
+    ...HEADERS, 'Content-Type': type, 'Content-Length': body.length, 'Accept-Ranges': 'bytes',
+    ...(range ? { 'Content-Range': `bytes ${range[0]}-${range[1]}/${whole.length}` } : {}),
+  });
   res.end(req.method === 'HEAD' ? undefined : body);
 });
 

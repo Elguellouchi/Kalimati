@@ -13,6 +13,7 @@ android {
     defaultConfig {
         applicationId "ma.kalimati.app"
         minSdkVersion rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion // Lot AL (A22-30) : écrit ici, sinon chaque outil choisit le sien
         versionCode 1106
         versionName "11.06"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

@@ -1,8 +1,9 @@
-import { access, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { basename, extname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { access, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 // Lot Vercel : la liste des fichiers publiés vit dans site-files.mjs (partagée avec build-vercel.mjs).
-import { FILES, DIRS, REQUIRED } from './site-files.mjs';
+import { FILES, DIRS, checkSite, isPublished, requireSource } from './site-files.mjs';
 const TEXT_FILE = /\.(?:html?|js|mjs|css|json|webmanifest|svg|xml|txt|csv)$/i;
 
 function option(name) {
@@ -37,17 +38,20 @@ async function copyAllowed(from, to, recursive = false) {
     recursive,
     filter: async (source) => {
       if ((await lstat(source)).isSymbolicLink()) throw new Error(`lien refusé : ${source}`);
-      return true;
+      return isPublished(source);
     },
   });
   if (recursive) await normalizeTree(to);
   else await normalizeText(to);
 }
 
-async function requireFile(source, name) {
-  const target = resolve(source, name);
-  const info = await stat(target).catch(() => null);
-  if (!info || !info.isFile()) throw new Error(`${name} absent de ${source}`);
+// Lot AL (A23-15) : chaque branche est contrôlée avec SA propre liste. Un fichier ajouté dans essai et pas encore dans
+// main ne bloque donc pas la publication, mais un fichier manquant dans l'une des deux, si.
+async function listsOf(source) {
+  const own = resolve(source, 'tools', 'site-files.mjs');
+  if (!(await exists(own))) return { files: FILES, dirs: DIRS };
+  const module = await import(pathToFileURL(own).href);
+  return { files: module.FILES, dirs: module.DIRS };
 }
 
 const cwd = await realpath(process.cwd());
@@ -58,7 +62,11 @@ if (!['_site', '_pages-site'].includes(basename(out))) throw new Error('la sorti
 if ((await lstat(out).catch(() => null))?.isSymbolicLink()) throw new Error('la sortie ne peut pas être un lien');
 for (const source of [main, essai]) {
   if (inside(source, out) || inside(out, source)) throw new Error('la sortie et les sources doivent être des dossiers séparés');
-  for (const name of REQUIRED) await requireFile(source, name);
+}
+const lists = new Map();
+for (const source of new Set([main, essai])) {
+  lists.set(source, await listsOf(source));
+  await requireSource(source, lists.get(source));
 }
 
 const staging = await mkdtemp(resolve(cwd, `${basename(out)}.tmp-`));
@@ -66,17 +74,11 @@ const backup = `${staging}.old`;
 let backedUp = false;
 try {
   for (const [source, destination] of [[main, staging], [essai, resolve(staging, 'essai')]]) {
-    for (const name of FILES) {
-      const from = resolve(source, name);
-      if (await exists(from)) {
-        await mkdir(destination, { recursive: true });
-        await copyAllowed(from, resolve(destination, name));
-      }
-    }
-    for (const name of DIRS) {
-      const from = resolve(source, name);
-      if (await exists(from)) await copyAllowed(from, resolve(destination, name), true);
-    }
+    const { files, dirs } = lists.get(source);
+    await mkdir(destination, { recursive: true });
+    for (const name of files) await copyAllowed(resolve(source, name), resolve(destination, name));
+    for (const name of dirs) await copyAllowed(resolve(source, name), resolve(destination, name), true);
+    await checkSite(destination);
   }
   await writeFile(resolve(staging, '.nojekyll'), '');
   if (await exists(out)) {

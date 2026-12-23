@@ -1,3 +1,4 @@
+// ANCIEN, NE PAS LANCER (Lot AL, A23-36) : le lot L est fini et les images d'entrée sont seulement sur le PC d'Aziz.
 // planches-lot-l.mjs — assemble les planches « source | avant | après » du lot L.
 // Entrées lues seulement : les 26 images de C:\Users\HP\Projets\Kalimati Design (dossier en lecture
 // seule) et les captures de pilotage\captures-lot-L. Sortie : pilotage\captures-lot-L\planches.

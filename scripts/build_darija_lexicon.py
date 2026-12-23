@@ -1,6 +1,8 @@
 # Fabrique assets/darija-lexicon.json à partir du Darija Open Dataset (DODa), cloné dans _vendor/dataset.
 # DODa : https://github.com/darija-open-dataset/dataset, licence CC BY-NC 4.0 (usage non commercial, citer les auteurs).
-# Usage (depuis le dossier kalimati) :  python scripts/build_darija_lexicon.py
+# Usage (depuis le dossier kalimati) :  python scripts/build_darija_lexicon.py            (dit ce qui changerait, n'écrit rien)
+#                                      python scripts/build_darija_lexicon.py --ecrire   (ajoute les mots nouveaux)
+# Lot AL (A23-28) : un mot déjà livré n'est jamais remplacé ni retiré ; avec un dossier DODa vide, rien n'est écrit.
 #
 # Méthode prudente : DODa traduit la darija en ANGLAIS. Chaque mot français ci-dessous a un équivalent anglais
 # choisi à la main ; on ne garde un mot que si DODa contient exactement ce mot anglais, dans le bon fichier.
@@ -289,16 +291,30 @@ def main():
             if je:
                 entry['dr_je'] = je
         entries.append(entry)
+    if len(entries) < 150:
+        sys.exit(f'{len(entries)} mots seulement trouvés dans DODa (dossier vide ou incomplet ?) : dictionnaire gardé tel quel.')
+    target = ROOT / 'assets' / 'darija-lexicon.json'
+    before = json.loads(target.read_text(encoding='utf-8'))['words'] if target.exists() else []
+    known = {(w['fr'], w['cat']) for w in before}
+    added = [e for e in entries if (e['fr'], e['cat']) not in known]
+    found = {(e['fr'], e['cat']): e for e in entries}
+    other = [w['fr'] for w in before if (w['fr'], w['cat']) in found and found[(w['fr'], w['cat'])] != w]
+    print(f'{len(entries)} mots trouvés, {len(missing)} absents de DODa : {", ".join(missing)}')
+    print(f'{len(before)} mots déjà livrés, gardés tels quels (dont {len(other)} différents dans DODa : {", ".join(other[:10])}). {len(added)} mot(s) nouveau(x) : {", ".join(e["fr"] for e in added)}')
     out = {
         'source': 'Darija Open Dataset (DODa), https://github.com/darija-open-dataset/dataset',
         'licence': 'CC BY-NC 4.0 : usage non commercial, auteurs Aissam Outchakoucht et Hamza Es-Samaali',
         'note': 'Mots choisis via la traduction anglaise de DODa. À faire relire par un locuteur natif.',
-        'words': entries,
+        'words': before + added,
     }
-    target = ROOT / 'assets' / 'darija-lexicon.json'
+    if '--ecrire' not in sys.argv[1:]:
+        print('Rien n’est écrit. Pour ajouter les mots nouveaux : --ecrire')
+        return
+    if not added:
+        return
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding='utf-8', newline='\n')
-    print(f'{len(entries)} mots gardés, {len(missing)} absents de DODa : {", ".join(missing)}')
+    print(f'Écrit : {len(before) + len(added)} mots.')
 
 
 if __name__ == '__main__':

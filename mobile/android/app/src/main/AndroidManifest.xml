@@ -38,20 +38,28 @@
     </application>
 
     <!-- Permissions (Lot V) -->
-    <!-- Internet : seulement pour les fonctions que l'adulte allume (Mode équipe, Espace Pro, images en ligne). -->
+    <!-- Internet : demandé par la coque Capacitor. Aucune fonction de l'application des stores ne s'en sert :
+         Mode équipe, Espace Pro, images en ligne et compteur y sont fermés (modules/network-policy.js, Lot AB). -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Micro : le parent enregistre la voix d'une carte. Demandé au premier enregistrement. -->
+    <!-- Micro : enregistrer une voix (carte, histoire, journée) et jeux de souffle et de sons. Demandé au premier usage. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- Caméra : photo d'une carte, suivi du regard. Demandée au premier usage. -->
+    <!-- Caméra : photos et vidéos, miroir, masques, jeux d'imitation, suivi du regard, code QR. Demandée au premier usage. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
-    <!-- Voix du téléphone (plugin TextToSpeech) : Android 11+ doit pouvoir trouver le moteur de synthèse. -->
+    <!-- Voix du téléphone (plugin TextToSpeech) : Android 11+ doit pouvoir trouver le moteur de synthèse.
+         Lot AL (A22-10) : pareil pour l'appareil photo, sinon « Prendre une photo » et « Filmer » ouvrent la galerie. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.VIDEO_CAPTURE" />
         </intent>
     </queries>
 </manifest>

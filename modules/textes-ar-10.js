@@ -8,7 +8,7 @@
 export const TEXTES = [
   ["Aucune note sur 28 jours.","لا تسجيل في 28 يوماً."],
   ["Aucun objectif choisi pour cette période.","لا هدف مختار لهذه الفترة."],
-  ["Résumé fait sur l'appareil avec Kalimati. Rien n'a été envoyé sur internet.","أُنجز الملخص على الجهاز مع كاليماتي. لم يُرسل شيء إلى الإنترنت."],
+  ["Résumé fait sur l'appareil avec Kalimati. Rien n'a été envoyé sur internet.","أُنجز الملخص على الجهاز مع كلماتي. لم يُرسل شيء إلى الإنترنت."],
   ["Fiche reçue le {0}.","وصلت البطاقة في {0}."],
   ["Partager la feuille","مشاركة الورقة"],
   ["L'impression n'est pas disponible ici. Utilisez la fiche de suivi.","الطباعة غير متاحة هنا. استخدم بطاقة المتابعة."],
@@ -51,7 +51,7 @@ export const TEXTES = [
   ["Appliquer","تطبيق"],
   ["Plan appliqué.","تم تطبيق الخطة."],
   ["Plan ignoré. Rien n'a changé.","تم تجاهل الخطة. لم يتغير شيء."],
-  ["Ce fichier n'est pas un plan Kalimati valide.","هذا الملف ليس خطة كاليماتي صالحة."],
+  ["Ce fichier n'est pas un plan Kalimati valide.","هذا الملف ليس خطة كلماتي صالحة."],
   ["Choisir le fichier reçu","اختر الملف المستلم"],
   ["Envoyé le {0}","أُرسل في {0}"],
   ["Le plan n'a pas pu être lu.","تعذّرت قراءة الخطة."],
@@ -206,4 +206,8 @@ export const TEXTES = [
   ["Aujourd'hui : {0}/{1}","اليوم: {0}/{1}"],
   ["Touchez d'abord une case de la photo, puis écrivez son mot.","المسوا أولًا خانة من الصورة، ثم اكتبوا كلمتها."],
   ["Écrivez d'abord votre message.","اكتبوا رسالتكم أولًا."],
+  // Lot AL (OUT) : tableau de l'administrateur, nombre 9 du lexique
+  ['Neuf (nombre)', 'تسعة'],
+  ['Numéro déjà utilisé par un autre compte.', 'هذا الرقم مستعمل في حساب آخر.'],
+  ['Email non confirmé.', 'البريد الإلكتروني غير مؤكد.'],
 ];

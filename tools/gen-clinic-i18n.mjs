@@ -3,16 +3,18 @@
 // À lancer sur le PC de la famille, jamais dans l'application : la clé reste locale et
 // aucun texte n'est envoyé au serveur au moment de l'usage.
 //
+// Lot AL (A23-06) : ces textes ont été relus à la main. Sans --ecrire l'outil dit seulement ce qui manque ; avec
+// --ecrire il ne traduit que les textes absents ; --ecrire --tout-refaire jette toutes les corrections.
+//
 // Usage :
-//   node tools/gen-clinic-i18n.mjs --env "C:\Users\HP\My AI\crewai\.env"
-//   # v10.24 : la darija en lettres arabes — ce que lit l'enfant et ce que dit la voix (CLINIC_DRA)
-//   node tools/gen-clinic-i18n.mjs --env "..." --graphie arabe
-//   # l'arabe standard des ateliers (CLINIC_AR)
-//   node tools/gen-clinic-i18n.mjs --env "..." --langue ar
+//   node tools/gen-clinic-i18n.mjs --graphie arabe                                      # ce qui manque, sans rien envoyer
+//   node tools/gen-clinic-i18n.mjs --graphie arabe --env "<chemin du fichier .env>" --ecrire   # CLINIC_DRA
+//   node tools/gen-clinic-i18n.mjs --langue ar --env "..." --ecrire                     # CLINIC_AR
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CLINIC_FR } from '../modules/clinic-i18n.js';
+import { ENTETE, aTraduire, ajouter, annoncer, lireOuVide, tableActuelle } from './traductions-gardees.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -20,6 +22,8 @@ const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const envPath = opt('--env', path.join(root, 'scripts', 'voix-openai', '.env'));
 const MODEL = opt('--model', 'gpt-5.5');
+const ECRIRE = args.includes('--ecrire');
+const TOUT_REFAIRE = args.includes('--tout-refaire');
 const LANGUE = opt('--langue', 'dr');
 const GRAPHIE = opt('--graphie', LANGUE === 'ar' ? 'arabe' : 'latine');
 if (!['dr', 'ar'].includes(LANGUE)) { console.error(`--langue inconnu : ${LANGUE} (dr ou ar)`); process.exit(1); }
@@ -34,7 +38,7 @@ function keyFromEnv() {
   return (process.env.OPENAI_API_KEY || (m ? m[1] : '')).trim();
 }
 const KEY = keyFromEnv();
-if (!KEY) {
+if (!KEY && ECRIRE) {
   console.error(`Clé OpenAI introuvable (OPENAI_API_KEY dans ${envPath}).`);
   process.exit(1);
 }
@@ -74,8 +78,9 @@ const AR_VOCABULAIRE = [
 ];
 
 const COMMON_RULES = [
-  '- Phrases très courtes, concrètes, positives, faciles à lire pour un enfant de 8 ans.',
-  '- Quand tu parles à l’enfant (une fille), utilise le féminin singulier.',
+  '- Phrases très courtes, concrètes, positives, faciles à lire pour un enfant.',
+  '- Fille ou garçon : choisis une tournure qui va aux deux ; ne suppose jamais que l’enfant est une fille.',
+  ...(LANGUE === 'dr' ? ['- Ne mélange jamais le français et la darija. Si tu n’es pas sûr du mot darija, prends le mot d’arabe classique.'] : []),
   '- Garde exactement les mêmes clés JSON, les emojis et les variables entre accolades ({word}, {step}, {total}…).',
   '- Ne traduis pas : OK Stop, PEI, ABA, PECS.',
   '',
@@ -84,15 +89,15 @@ const COMMON_RULES = [
 
 const SYSTEM = [
   LANGUE === 'ar'
-    ? 'Tu es traducteur arabe natif (Maroc) et rédacteur pour une application de communication alternative (CAA) utilisée par'
+    ? 'Tu es traducteur arabe natif (Maroc) et rédacteur pour une application de communication alternative (CAA)'
     : 'Tu es traducteur natif marocain (darija de Rabat-Salé) et rédacteur pour une application de communication alternative (CAA)',
-  'utilisée par une petite fille de 8 ans avec autisme et sa famille. Tu traduis du français vers '
+  'utilisée par un enfant et sa famille. Tu traduis du français vers '
     + (LANGUE === 'ar' ? 'l’arabe standard pour enfant.' : 'la darija marocaine.'),
   '',
   'Règles absolues :',
   LANGUE === 'ar'
     ? '- Arabe standard clair et très simple, celui des manuels scolaires marocains pour les 8-10 ans.'
-    : '- Darija marocaine naturelle, comme une maman qui parle à sa fille. Jamais d’arabe classique ni d’arabe oriental.',
+    : '- Darija marocaine naturelle, comme une maman qui parle à son enfant. Jamais d’arabe oriental.',
   ...SCRIPT_RULES[GRAPHIE],
   ...(LANGUE === 'dr'
     ? ['- Traduis vraiment en darija : ne garde pas un mot français quand une maman marocaine dirait le mot darija.']
@@ -108,9 +113,9 @@ const REVIEW = [
     ? 'Tu es relecteur arabe natif (Maroc). Voici des traductions français → arabe standard d’ateliers d’une application pour enfants.'
     : 'Tu es relecteur natif marocain (darija de Rabat-Salé). Voici des traductions français → darija d’une application pour enfants.',
   LANGUE === 'ar'
-    ? 'Réécris les valeurs qui sonnent littéraires, orientales ou trop longues pour un enfant de 8 ans.'
+    ? 'Réécris les valeurs qui sonnent littéraires, orientales ou trop longues pour un enfant.'
     : 'Réécris les valeurs qui sonnent comme du français décalqué, gardent un mot français alors qu’un mot darija courant existe,',
-  LANGUE === 'ar' ? '' : 'ou utilisent une tournure qu’une maman marocaine ne dirait pas à sa fille.',
+  LANGUE === 'ar' ? '' : 'ou utilisent une tournure qu’une maman marocaine ne dirait pas à son enfant.',
   GRAPHIE === 'latine'
     ? 'Orthographe imposée : 9 pour ق, 7 pour ح, 3 pour ع, 2 pour ء, ġ pour غ ; jamais de caractères arabes.'
     : 'Orthographe imposée : graphie arabe uniquement, sans harakat ; jamais les chiffres 3/7/9/2 à la place des lettres.',
@@ -126,7 +131,7 @@ const REVIEW = [
 
 const TARGET = LANGUE === 'ar' ? 'l’arabe standard pour enfant' : 'la darija marocaine';
 
-async function callOpenAI(payload, system = SYSTEM, instruction = `Traduis les valeurs de cet objet JSON en ${TARGET}. Garde les clés telles quelles.`) {
+async function callOpenAI(payload, system = SYSTEM, instruction = `Traduis les valeurs de cet objet JSON. Langue attendue : ${TARGET}. Garde les clés telles quelles.`) {
   const body = {
     model: MODEL,
     messages: [
@@ -188,37 +193,36 @@ const sameCase = (fr, value) => {
   return value.charAt(0).toUpperCase() + value.slice(1);
 };
 
-const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-function table(name, obj) {
-  const lines = Object.entries(obj).map(([k, v]) => `  ${q(k)}: ${q(v)},`);
-  return `export const ${name} = {\n${lines.join('\n')}\n};\n`;
-}
-
 async function main() {
-  console.log(`→ clinique (${LANGUE} / ${GRAPHIE}) : ${Object.keys(CLINIC_FR).length} textes`);
-  let result = await callOpenAI(CLINIC_FR);
-  result = await callOpenAI(result, REVIEW, 'Relis et améliore ces traductions. Garde les clés.');
-  let errors = validate(CLINIC_FR, result);
+  const name = `CLINIC_${SUFFIX}`;
+  const avant = lireOuVide(OUT);
+  const source = aTraduire(CLINIC_FR, tableActuelle(avant, name), TOUT_REFAIRE);
+  const total = annoncer(name, CLINIC_FR, source, ECRIRE);
+  if (!ECRIRE) { console.log(total ? 'Rien envoyé, rien écrit. Pour traduire ces textes : ajoute --ecrire.' : 'Tout est déjà traduit : rien à faire.'); return; }
+  if (!total) { console.log('Rien à ajouter : fichier gardé tel quel.'); return; }
+  let result = await callOpenAI(source);
+  result = await callOpenAI(result, REVIEW, `Relis et améliore ces traductions, en gardant ${TARGET}. Garde les clés.`);
+  let errors = validate(source, result);
   if (errors.length) {
     console.log(`  reprise de ${errors.length} entrée(s)…`);
-    const retrySource = Object.fromEntries(Object.keys(CLINIC_FR).filter((k) => !result[k] || !scriptOk(result[k]) || placeholders(result[k]) !== placeholders(CLINIC_FR[k]) || errors.some((e) => e.startsWith(k + ' '))).map((k) => [k, CLINIC_FR[k]]));
+    const retrySource = Object.fromEntries(Object.keys(source).filter((k) => !result[k] || !scriptOk(result[k]) || placeholders(result[k]) !== placeholders(source[k]) || errors.some((e) => e.startsWith(k + ' '))).map((k) => [k, source[k]]));
     const fixed = await callOpenAI(retrySource);
     Object.assign(result, fixed);
-    errors = validate(CLINIC_FR, result);
+    errors = validate(source, result);
   }
   if (errors.length) {
     console.error(`Échec de validation :\n- ${errors.join('\n- ')}`);
     process.exit(3);
   }
-  const clean = Object.fromEntries(Object.keys(CLINIC_FR).map((k) => [k, sameCase(CLINIC_FR[k], result[k].trim())]));
-  const header = [
-    '// Généré par tools/gen-clinic-i18n.mjs — ne pas modifier à la main.',
-    `// Traductions ${LANGUE === 'ar' ? 'arabe standard' : 'darija'} (${GRAPHIE}) demandées à OpenAI ${MODEL}, générées le ${new Date().toISOString().slice(0, 10)}.`,
+  const clean = Object.fromEntries(Object.keys(source).map((k) => [k, sameCase(source[k], result[k].trim())]));
+  const header = avant ? '' : [
+    `// Traductions ${LANGUE === 'ar' ? 'arabe standard' : 'darija'} (${GRAPHIE}) commencées par tools/gen-clinic-i18n.mjs (OpenAI ${MODEL}), le ${new Date().toISOString().slice(0, 10)}.`,
+    `// ${ENTETE}`,
     '// Aucun texte n\'est envoyé au serveur lors de l\'utilisation de l\'application.',
     '',
   ].join('\n');
-  fs.writeFileSync(OUT, header + table(`CLINIC_${SUFFIX}`, clean), 'utf8');
-  console.log(`✅ ${path.relative(root, OUT)} écrit (CLINIC_${SUFFIX}, ${Object.keys(clean).length} clés).`);
+  fs.writeFileSync(OUT, header + ajouter(avant, name, clean, TOUT_REFAIRE), 'utf8');
+  console.log(`✅ ${path.relative(root, OUT)} : ${total} texte(s) écrits. À faire relire avant de les livrer.`);
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });

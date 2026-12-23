@@ -60,7 +60,7 @@ export const SENSES = {
   'c-personnes-sibling': 'La sœur ou le frère de l’enfant.',
   'c-personnes-papa': 'Le père (mot de l’enfant).',
   'c-personnes-maman': 'La mère (mot de l’enfant).',
-  'c-personnes-therapist': 'La personne qui soigne (orthophoniste, psychologue). Si le parent a écrit un prénom, le prénom reste.',
+  'c-personnes-therapist': 'La personne qui accompagne l’enfant (orthophoniste, psychologue). Si le parent a écrit un prénom, le prénom reste.',
   'c-personnes-maitresse': 'L’enseignante de l’école.',
   'c-personnes-mamie': 'La grand-mère (mot de l’enfant).',
   'c-personnes-papi': 'Le grand-père (mot de l’enfant).',

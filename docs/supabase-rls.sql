@@ -1,3 +1,9 @@
+-- OBSOLÈTE — NE PAS LANCER (Lot AL, A22-24).
+-- Remplacé par supabase/supabase-cloud-sync.sql, puis les fichiers de supabase/migrations/. Gardé pour l'histoire du projet.
+-- Pourquoi : les familles n'ont pas de compte (auth.uid() est vide), la colonne family_id n'a jamais été créée, et un
+-- room_hash de 64 caractères ne peut pas devenir un uuid. La vraie protection : tables fermées, portes à jeton secret.
+do $$ begin raise exception 'Fichier obsolète : ne pas lancer.'; end; $$;
+
 -- Lot 11 (L11-04, annexe A1 LSec-16) — Sécurité RLS Supabase
 -- =============================================================================
 -- ATTENTION : ce fichier n'est PAS exécuté par Qoder.
