@@ -356,7 +356,7 @@ test('L AA-e2e e — porte Ateliers guidés : note corrigée en français, darij
 
   const rows = [
     { lang: 'fr', script: 'arabe', rtl: false, text: 'Le miroir, les aimants syllabes et l’écriture sont dans Jeux › Ateliers.' },
-    { lang: 'dr', script: 'latin', rtl: false, text: 'L-mraya, l-maghnatis dyal l-maqati3 w l-ktaba kaynin f L3ab › الورشات.' },
+    { lang: 'dr', script: 'latin', rtl: false, text: 'L-mraya, l-maghnatis dyal l-ma9ati3 w l-ktaba kaynin f L3ab › الورشات.' },
     { lang: 'dr', script: 'arabe', rtl: true, text: 'المراية، مغناطيس المقاطع و الكتابة كاينين ف لعب › الورشات.' },
     { lang: 'ar', script: 'arabe', rtl: true, text: 'المرآة ومغناطيس المقاطع والكتابة موجودة في ألعاب › ورشات.' },
   ];

@@ -35,7 +35,7 @@ export const CARNET_TEXT = {
   tag_sante: t('Santé', 'S-s7a', 'الصحة', 'الصحة'),
   mark_repere_sante: t('Changement santé (médicament, rythme)', 'Taghyir f s-s7a (dwa, routin)', 'تغيير فالصحة (دوا، روتين)', 'تغيير صحي (دواء، روتين)'),
   mark_repere_ecole: t('Changement école (rentrée, nouvelle AVS)', 'Taghyir f l-mdrasa (dokhoul, murafik jdid)', 'تغيير فالمدرسة (دخول، مرافق جديد)', 'تغيير مدرسي (دخول، مرافق جديد)'),
-  mark_repere_maison: t('Changement maison (déménagement, naissance, voyage)', 'Taghyir f dar (naqla, mawloud, safar)', 'تغيير فالدار (نقلة، مولود، سفر)', 'تغيير في البيت (انتقال، مولود، سفر)'),
+  mark_repere_maison: t('Changement maison (déménagement, naissance, voyage)', 'Taghyir f dar (na9la, mawloud, safar)', 'تغيير فالدار (نقلة، مولود، سفر)', 'تغيير في البيت (انتقال، مولود، سفر)'),
   mark_repere_vacances: t('Vacances', 'L-3otla', 'العطلة', 'العطلة'),
   mark_repere_autre: t('Autre changement', 'Taghyir akhor', 'تغيير آخر', 'تغيير آخر'),
   saved: t('Noté.', 'Tsajjel.', 'تسجل.', 'تم التسجيل.'),
