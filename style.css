@@ -1163,6 +1163,7 @@ body.paused :is(#view, #strip, #spaces, #morph-slot) { pointer-events: none; }
 .dttc-card { position: relative; width: 100%; border-color: #4FC3B8; }
 .dttc-phoneme { position: absolute; top: 8px; left: 12px; font-size: 18px; font-weight: 800; color: var(--brand); background: var(--soft); border-radius: 999px; padding: 2px 10px; }
 .dttc-emoji { font-size: 84px; line-height: 1.1; }
+.dttc-emoji.dttc-duo { font-size: clamp(30px, 9vw, 54px); line-height: 1.45; } /* 11.07 (réponse 35) : deux emojis pour un mot */
 .dttc-word { font-size: 34px; font-weight: 800; letter-spacing: 1px; }
 .dttc-cue { text-align: center; font-size: 20px; font-weight: 800; color: var(--brand); margin: 0; min-height: 1.4em; }
 .dttc-delay[hidden] { display: none; }

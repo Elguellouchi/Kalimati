@@ -653,6 +653,7 @@ export function putAbcLogs(logs) {
 
 // Journal orthophonique : { id, ts, day, protocol ('dttc'|'mlu'|'pragmatic'|'phono'|'aac_mlu'), target, phoneme, step (1..4),
 // result ('exact'|'approx'|'prompt'|'fail'), latencyMs, mlu, fn ('mand'|'tact'|'refusal'|'question'|'repair'), spontaneous, recordingId, intervenant, place }
+// 11.07 (réponse 34) : en darija, + position ('debut'|'milieu'|'fin') = la place de la lettre dans le mot. Absente des essais d'avant.
 export const addOrthoLog = (log) => run('ortho_logs', 'readwrite', (s) => s.put(log));
 export const getAllOrthoLogs = () => run('ortho_logs', 'readonly', (s) => s.getAll());
 export function putOrthoLogs(logs) {

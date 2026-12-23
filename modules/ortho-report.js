@@ -1,10 +1,10 @@
 // ortho-report.js — Dossier orthophonique (espace adulte, cadenas ouvert).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-abc.js (csvCell), ex-ortho.js, ortho-path-data.js, carte-partagee.js, impression.js, error-log.js.
-// API exportée : latenceMesuree, cibleSansPrenom, orthoSummaryCard, orthoReportScreen.
+// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-abc.js (csvCell), ex-ortho.js, ortho-mots-arabe.js, ortho-path-data.js, carte-partagee.js, impression.js, deux-touchers.js, section-i18n.js, error-log.js.
+// API exportée : latenceMesuree, cibleSansPrenom, sonsDuDossier, orthoSummaryCard, orthoReportScreen.
 // État partagé : aucun.
 // Journal erreurs : JS_RUNTIME (dossier, parcours ou voix illisibles, ouverture de l’écran Parcours).
-// Tests : tools/test-lot-al-a21.mjs, tools/test-reponses-c.mjs et les e2e généraux.
+// Tests : tools/test-lot-al-a21.mjs, tools/test-reponses-c.mjs, tools/test-reponses-o.mjs et les e2e généraux.
 // v9.0 : Dossier orthophonique (espace adulte, cadenas ouvert). Lit « ortho_logs » et les voix de « recordings ».
 // Tout est calculé et généré dans le téléphone : indicateurs, profil pragmatique, matrice des sons, écoute, CSV, bilan à imprimer.
 import * as db from '../db.js';
@@ -14,7 +14,10 @@ import { playBlob } from '../speech.js';
 import { profile, INTERVENANTS, ENVIRONMENTS } from './aba.js';
 import { nomsPrives } from './carte-partagee.js';
 import { csvCell } from './ex-abc.js';
-import { PHONEMES, FUNCTIONS } from './ex-ortho.js';
+import { PHONEMES, FUNCTIONS, sonsTravailles } from './ex-ortho.js';
+import { articulationMontree, nomDuSon, PLACES } from './ortho-mots-arabe.js'; // 11.07 (réponses 33 et 34)
+import { deuxTouchers } from './deux-touchers.js';
+import { getActiveLang } from './section-i18n.js';
 import { PATH_SETTING_KEY, PATH_STEPS, WINS_TO_OPEN, cleanPath, isOpen } from './ortho-path-data.js';
 import { imprimerFeuille } from './impression.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -93,8 +96,16 @@ function pragmaticProfile(logs) {
   }));
 }
 
+// 11.07 (réponses 33 et 34) : les sons que l'atelier propose dans la langue de l'enfant, et tous ceux qui ont déjà des essais, quelle que
+// soit la langue d'alors. Un essai noté avant ne disparaît donc jamais du dossier.
+export const sonsDuDossier = (logs, lang = getActiveLang()) => PHONEMES.filter((p) => sonsTravailles(lang).includes(p) || logs.some((l) => l.protocol === 'dttc' && l.phoneme === p));
+// Avant la 11.07, trois mots de l'atelier en darija ne commençaient pas par le son noté. Leurs essais restent comptés : on le dit.
+const ANCIENS_MOTS = { '/k/': 'Khobz', '/t/': 'Tomobil', '/s/': 'Safi' };
+const avecAnciensMots = (logs) => logs.some((l) => l.protocol === 'dttc' && !l.position && ANCIENS_MOTS[l.phoneme] === l.target);
+const NOTE_ANCIENS_MOTS = 'Avant la version 11.07, trois mots de l’atelier en darija (pain, voiture, fini) ne commençaient pas par le son noté. Ces essais restent comptés.';
+
 function phonemeStats(logs) {
-  return PHONEMES.map((phoneme) => {
+  return sonsDuDossier(logs).map((phoneme) => {
     const mine = logs.filter((l) => l.protocol === 'dttc' && l.phoneme === phoneme);
     const exact = percent(mine.filter((l) => l.result === 'exact').length, mine.length);
     const approx = percent(mine.filter((l) => l.result === 'approx').length, mine.length);
@@ -107,14 +118,18 @@ const STATUS_TEXT = { none: 'pas encore testé', ok: '✅ acquis', mid: '〰️ 
 
 function phonemeMatrix(logs) {
   return h('div', { class: 'phoneme-grid' }, phonemeStats(logs).map((p) => h('div', { class: `phoneme-cell ${p.status}` },
-    h('strong', {}, p.phoneme), h('span', {}, p.n ? `${p.exact} % exact` : '—'), h('small', {}, p.n ? `${p.approx} % approx · ${p.n} essai(s)` : STATUS_TEXT.none),
+    h('strong', {}, nomDuSon(p.phoneme, getActiveLang())), h('span', {}, p.n ? `${p.exact} % exact` : '—'), h('small', {}, p.n ? `${p.approx} % approx · ${p.n} essai(s)` : STATUS_TEXT.none),
     p.n ? h('small', { class: 'phoneme-status' }, STATUS_TEXT[p.status]) : null)));
 }
 
+// 11.07 (réponses 33 et 34) : un mot retiré de l'atelier, ou l'atelier caché, n'enferme pas les voix déjà gardées. Elles sont toutes ici, par
+// douze, et chacune s'efface en deux touchers. L'essai noté reste.
 function audioList(logs) {
-  const recorded = logs.filter((l) => l.recordingId).sort((a, b) => b.ts - a.ts).slice(0, MAX_AUDIO);
-  if (!recorded.length) return h('p', { class: 'note' }, 'Aucune voix enregistrée. Cochez « Enregistrer sa voix » dans l’atelier Articulation.');
-  return h('div', { class: 'audio-list' }, recorded.map((log) => {
+  const recorded = logs.filter((l) => l.recordingId).sort((a, b) => b.ts - a.ts);
+  if (!recorded.length) {
+    return h('p', { class: 'note' }, articulationMontree(getActiveLang()) ? 'Aucune voix enregistrée. Cochez « Enregistrer sa voix » dans l’atelier Articulation.' : 'Aucune voix enregistrée.');
+  }
+  const ligne = (log) => {
     const play = btn(iconLabel('play', 'Écouter'), async () => {
       try {
         const rec = await db.getRecording(log.recordingId);
@@ -125,8 +140,30 @@ function audioList(logs) {
         play.textContent = 'Voix illisible';
       }
     }, 'ghost tiny');
-    return h('div', { class: 'audio-row' }, h('span', {}, `${log.day} · ${log.target} ${log.phoneme || ''}`), h('span', { class: 'note' }, RESULTS[log.result] || ''), play);
-  }));
+    const garde = deuxTouchers();
+    const nommer = (texte, nom) => { effacer.textContent = texte; effacer.setAttribute('aria-label', nom); };
+    const poubelle = () => nommer('🗑️', 'Effacer cette voix');
+    const effacer = btn('🗑️', async () => {
+      if (!garde.confirme({ montrer: () => nommer('Confirmer 🗑 ?', 'Confirmer 🗑 ?'), cacher: poubelle })) return;
+      try { await db.deleteRecording(log.recordingId); } catch (error) {
+        warn('ortho_report_voice_not_deleted', error);
+        play.textContent = 'Rien n’a été effacé. Réessayez.';
+        return;
+      }
+      play.replaceWith(h('span', { class: 'note' }, 'Effacé.'));
+      effacer.remove();
+    }, 'ghost tiny');
+    poubelle();
+    return h('div', { class: 'audio-row' }, h('span', {}, `${log.day} · ${log.target} ${nomDuSon(log.phoneme || '', getActiveLang())}`), h('span', { class: 'note' }, RESULTS[log.result] || ''), play, effacer);
+  };
+  const liste = h('div', { class: 'audio-list' });
+  const suite = btn('Voir les voix plus anciennes', () => {
+    const vues = liste.children.length;
+    liste.append(...recorded.slice(vues, vues + MAX_AUDIO).map(ligne));
+    if (vues + MAX_AUDIO >= recorded.length) suite.remove();
+  }, 'ghost');
+  liste.append(...recorded.slice(0, MAX_AUDIO).map(ligne));
+  return h('div', { class: 'stack' }, liste, recorded.length > MAX_AUDIO ? suite : null);
 }
 
 // ---------- Exports ----------
@@ -140,11 +177,11 @@ export function cibleSansPrenom(log, noms = nomsPrives(profile)) {
 }
 
 function exportCsv(logs) {
-  const header = ['date', 'heure', 'atelier', 'cible', 'son', 'palier', 'resultat', 'latence_s', 'mots_par_phrase', 'fonction', 'spontane', 'voix_enregistree', 'intervenant', 'lieu'];
+  const header = ['date', 'heure', 'atelier', 'cible', 'son', 'palier', 'resultat', 'latence_s', 'mots_par_phrase', 'fonction', 'spontane', 'voix_enregistree', 'intervenant', 'lieu', 'place_du_son'];
   const rows = [...logs].sort((a, b) => a.ts - b.ts).map((l) => [
     l.day, new Date(l.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), PROTOCOLS[l.protocol] || l.protocol, cibleSansPrenom(l), l.phoneme, l.step,
     l.result, latenceMesuree(l) ? (l.latencyMs / 1000).toFixed(2).replace('.', ',') : '', l.mlu, l.fn, l.spontaneous ? 'oui' : 'non',
-    l.recordingId ? 'oui' : 'non', nameOf(INTERVENANTS, l.intervenant), nameOf(ENVIRONMENTS, l.place),
+    l.recordingId ? 'oui' : 'non', nameOf(INTERVENANTS, l.intervenant), nameOf(ENVIRONMENTS, l.place), PLACES.find((p) => p.id === l.position)?.court || '',
   ].map(csvCell).join(';'));
   const blob = new Blob([`\ufeff${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
   const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-ortho-${dayKey()}.csv` });
@@ -178,9 +215,10 @@ function printReport(logs, path) {
       line('Latence moyenne de réponse', `${fmt(week.latency)} s`, `${fmt(month.latency)} s`),
       line('Longueur moyenne des phrases (mots)', fmt(week.mlu), fmt(month.mlu)),
       line('Productions spontanées', week.spontaneity === null ? '—' : `${week.spontaneity} %`, month.spontaneity === null ? '—' : `${month.spontaneity} %`)),
-    h('h2', {}, 'Sons travaillés (articulation)'),
+    ...(sonsDuDossier(logs).length ? [h('h2', {}, 'Sons travaillés (articulation)'),
     h('table', {}, h('tr', {}, h('th', {}, 'Son'), h('th', {}, 'Essais'), h('th', {}, 'Exact'), h('th', {}, 'Approximatif'), h('th', {}, 'État')),
-      phonemeStats(logs).map((p) => h('tr', {}, h('td', {}, p.phoneme), h('td', {}, String(p.n)), h('td', {}, p.n ? `${p.exact} %` : '—'), h('td', {}, p.n ? `${p.approx} %` : '—'), h('td', {}, STATUS_TEXT[p.status])))),
+      phonemeStats(logs).map((p) => h('tr', {}, h('td', {}, nomDuSon(p.phoneme, getActiveLang())), h('td', {}, String(p.n)), h('td', {}, p.n ? `${p.exact} %` : '—'), h('td', {}, p.n ? `${p.approx} %` : '—'), h('td', {}, STATUS_TEXT[p.status])))),
+    avecAnciensMots(logs) ? h('p', {}, NOTE_ANCIENS_MOTS) : null] : []),
     h('h2', {}, 'Fonctions de communication'),
     h('table', {}, h('tr', {}, h('th', {}, 'Fonction'), h('th', {}, 'Essais'), h('th', {}, 'Sans aide')),
       FUNCTIONS.map((fn) => {
@@ -204,7 +242,7 @@ export function orthoReportScreen(nav) {
     body.replaceChildren(
       kpiRow(logs),
       h('section', { class: 'card-box' }, h('h3', {}, '🤝 Profil pragmatique'), pragmaticProfile(logs)),
-      h('section', { class: 'card-box' }, h('h3', {}, '🔤 Matrice des sons'), phonemeMatrix(logs)),
+      ...(sonsDuDossier(logs).length ? [h('section', { class: 'card-box' }, h('h3', {}, '🔤 Matrice des sons'), phonemeMatrix(logs), avecAnciensMots(logs) ? h('p', { class: 'note' }, NOTE_ANCIENS_MOTS) : null)] : []),
       h('section', { class: 'card-box' }, h('h3', {}, '🎧 Dernières voix enregistrées'), audioList(logs)),
       h('div', { class: 'row wrap' }, btn(iconLabel('download', 'Exporter en CSV'), () => exportCsv(logs), 'ghost'),
         btn(iconLabel('printer', 'Générer Bilan Orthophonique (PDF / Impression)'), () => { void printReport(logs, path); }, 'primary')),

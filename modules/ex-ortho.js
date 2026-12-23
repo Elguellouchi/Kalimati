@@ -1,10 +1,10 @@
 // ex-ortho.js — Atelier Orthophonie : six onglets (parcours, masque, articulation, phrases, situations, sons).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, ui-icons.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, voice-mask.js…
-// API exportée : logOrtho, orthoScreen, PHONEMES, FUNCTIONS.
+// Dépendances : db.js, util.js, ui-icons.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, voice-mask.js, ortho-mots-arabe.js…
+// API exportée : logOrtho, orthoScreen, dttcWorkshop, sonsTravailles, PHONEMES, FUNCTIONS.
 // État partagé : aucun.
 // Journal erreurs : essai ou voix non enregistrés (JS_RUNTIME).
-// Tests : tools/test-lot-al-a14.mjs, tools/test-lot-ad.mjs et les e2e généraux.
+// Tests : tools/test-lot-al-a14.mjs, tools/test-lot-ad.mjs, tools/test-reponses-o.mjs et les e2e généraux.
 // v9.0 : quatre protocoles sont écrits ici ; le parcours est dans ortho-path.js, le masque dans voice-mask.js. Tout reste dans le téléphone : journal « ortho_logs », voix dans « recordings ».
 // 1) DTTC : articulation en 4 paliers, latence de réponse, enregistrement local.
 // 2) Expansion syntaxique : construire des phrases de plus en plus longues (MLU).
@@ -14,7 +14,7 @@
 import * as db from '../db.js';
 import { h, btn, uid, dayKey, shuffle, pick } from './util.js';
 import { iconLabel } from './ui-icons.js';
-import { speak, direBientot, stopSpeaking, arabicVoiceLikely } from '../speech.js';
+import { speak, direBientot, stopSpeaking, arabicVoiceLikely, aSaVoix, defaultVoiceUrl, loadDefaultVoices } from '../speech.js';
 import { playClap, playBeep, canRecord } from '../media.js';
 import { creerMicro, sonGarde } from './capteurs.js';
 import { nativeSpeak, nativeTtsAvailable } from './native-bridge.js';
@@ -29,6 +29,7 @@ import { choiceBoard, modeTabs, autoNext } from './widgets.js';
 import { voixDeLEnfant } from './widgets-jeux.js';
 import { voiceMaskWorkshop } from './voice-mask.js';
 import { orthoPathWorkshop } from './ortho-path.js';
+import { articulationMontree, nomDuSon, PLACES, CIBLES_DARIJA, CIBLES_ARABE, PAIRES_AR } from './ortho-mots-arabe.js'; // 11.07 (réponses 33, 34, 35)
 
 // ---------- Journal ----------
 export function logOrtho(fields) {
@@ -48,6 +49,9 @@ async function noter(fields, box) {
     return false;
   }
 }
+// 11.07 (réponses 34, 35) : en darija, un jeu dont les sons ne sont pas encore enregistrés le dit, au lieu de prendre la voix du téléphone.
+const SONS_ATTENDUS = 'Les sons de ce jeu ne sont pas encore prêts.';
+
 // Lot AL (A21-27) : un double toucher sur une note compte une fois. `action` rend faux si la note n'est pas écrite : on peut recommencer.
 function boutonsDeNote(liste, action) {
   let busy = false;
@@ -71,9 +75,8 @@ const darijaEcrite = (item) => (getDarijaScript() === 'latin' ? item.dr : item.a
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 
 // ---------- Atelier 1 : DTTC ----------
-export const PHONEMES = ['/p/', '/b/', '/m/', '/t/', '/k/', '/ʃ/', '/s/', '/r/', '/l/'];
+export const PHONEMES = ['/p/', '/b/', '/m/', '/t/', '/k/', '/ʃ/', '/s/', '/r/', '/l/', '/f/'];
 const T = (phoneme, level, fr, emoji) => ({ phoneme, level, fr, emoji, lang: 'fr' });
-const D = (phoneme, level, dr, ar, emoji, fr) => ({ phoneme, level, fr, dr, ar, emoji, lang: 'dr' });
 // Niveau 1 : syllabe CV ; 2 : mot court ; 3 : mot plus complexe.
 const TARGETS_FR = [
   T('/p/', 1, 'pa', '👄'), T('/p/', 2, 'papa', '👨'), T('/p/', 2, 'pomme', '🍎'), T('/p/', 3, 'pantalon', '👖'),
@@ -86,19 +89,14 @@ const TARGETS_FR = [
   T('/r/', 1, 'ra', '👄'), T('/r/', 2, 'riz', '🍚'), T('/r/', 2, 'robot', '🤖'), T('/r/', 3, 'radio', '📻'),
   T('/l/', 1, 'la', '👄'), T('/l/', 2, 'lit', '🛏️'), T('/l/', 2, 'lapin', '🐰'), T('/l/', 3, 'lunettes', '👓'),
 ];
-// Darija : mêmes mots que les cartes de Kalimati quand ils existent (Baba, Mama, Khobz, Teffah, Salam, Safi, La…).
-const TARGETS_DR = [
-  D('/b/', 1, 'ba', 'با', '👄', 'ba'), D('/b/', 2, 'Baba', 'بابا', '👨', 'papa'), D('/b/', 2, 'Bit', 'بيت', '🚪', 'chambre'), D('/b/', 3, 'Bslama', 'بسلامة', '🖐️', 'au revoir'),
-  D('/m/', 1, 'ma', 'ما', '👄', 'ma'), D('/m/', 2, 'Mama', 'ماما', '👩', 'maman'), D('/m/', 3, 'Makla', 'ماكلة', '🍽️', 'manger'),
-  D('/t/', 1, 'ta', 'تا', '👄', 'ta'), D('/t/', 2, 'Teffah', 'تفاح', '🍎', 'pomme'), D('/t/', 3, 'Tomobil', 'طوموبيل', '🚗', 'voiture'),
-  D('/k/', 1, 'ka', 'كا', '👄', 'ka'), D('/k/', 2, 'Kas', 'كاس', '🥛', 'verre'), D('/k/', 2, 'Kora', 'كرة', '⚽', 'ballon'), D('/k/', 3, 'Khobz', 'خبز', '🍞', 'pain'),
-  D('/ʃ/', 1, 'cha', 'شا', '👄', 'cha'), D('/ʃ/', 2, 'Chems', 'شمس', '☀️', 'soleil'), D('/ʃ/', 3, 'Choukran', 'شكرا', '💛', 'merci'),
-  D('/s/', 1, 'sa', 'سا', '👄', 'sa'), D('/s/', 2, 'Safi', 'صافي', '✋', 'fini'), D('/s/', 2, 'Salam', 'سلام', '👋', 'bonjour'),
-  D('/r/', 1, 'ra', 'را', '👄', 'ra'), D('/r/', 2, 'Rjel', 'رجل', '🦶', 'pied'), { ...D('/r/', 3, 'Rmmana', 'رمانة', '🔴', 'grenade'), dessin: true },
-  D('/l/', 1, 'la', 'لا', '👄', 'la'), D('/l/', 2, 'Lma', 'الما', '💧', 'eau'), D('/l/', 3, 'Limouna', 'ليمونة', '🍊', 'orange'),
-];
+// 11.07 (réponse 34) : en darija, la lettre au début, au milieu, puis à la fin du mot (ortho-mots-arabe.js). « خبز » pour /k/, « طوموبيل »
+// pour /t/ et « صافي » pour /s/ ne commençaient pas par ce son. Les essais déjà notés avec les anciens mots restent dans le dossier.
+const banque = (lang) => (lang === 'dr' ? CIBLES_DARIJA : (lang === 'ar' ? CIBLES_ARABE : TARGETS_FR));
+// Les sons que l'atelier propose dans cette langue : le dossier montre ceux-là, et ceux qui ont déjà des essais.
+export const sonsTravailles = (lang) => (articulationMontree(lang) ? PHONEMES.filter((p) => banque(lang).some((t) => t.phoneme === p)) : []);
 const STEPS = [[1, '① Ensemble, lentement'], [2, '② Je répète tout de suite'], [3, '③ Je répète après 3 s'], [4, '④ Je dis sans aide']];
 const LEVELS = [[1, 'Syllabe'], [2, 'Mot court'], [3, 'Mot long']];
+const NIVEAUX_AR = [[1, 'Syllabe'], ...PLACES.map((p) => [p.level, p.court])];
 const RATINGS = [['exact', '✅ Exact', 'rate-plus'], ['approx', '〰️ Approximatif', 'rate-prompt'], ['prompt', '👉 Guidé', 'rate-prompt'], ['fail', '🌱 Pas encore', 'rate-minus']];
 const SLOW_RATE = 0.65;
 const DELAY_MS = 3000;
@@ -106,9 +104,11 @@ const LATENCY_MAX_MS = 6000;
 const VOICE_ONSET = 0.12;
 const pause = (ms, keep) => new Promise((resolve) => { keep(setTimeout(resolve, ms)); });
 
-function dttcWorkshop(ctx) {
+export function dttcWorkshop(ctx) {
   const root = h('div', { class: 'stack' });
-  const bank = () => (ctx.lang === 'dr' ? TARGETS_DR : TARGETS_FR);
+  // En darija, un mot sans son enregistré attend son son : il n'est jamais dit par la voix du téléphone.
+  const bank = () => (ctx.lang === 'dr' ? banque('dr').filter((t) => aSaVoix(t.ar)) : banque(ctx.lang));
+  if (!bank().length) return h('p', { class: 'note' }, SONS_ATTENDUS);
   // Lot AL (A14-72) : on ouvre sur un son qui a des mots, et on ne montre que les sons et les niveaux de la liste.
   const s = { phoneme: bank()[0].phoneme, level: 2, step: 1, index: 0, record: false };
   // Lot AL (A03-08, A14-70) : un seul micro, et un numéro d'essai. Tout ce qui attend (voix, pause, micro) s'arrête si
@@ -118,13 +118,15 @@ function dttcWorkshop(ctx) {
   let notice = ''; // dit sur la carte suivante : la note est écrite, mais pas la voix
   const cleanup = () => { turn += 1; clearInterval(tick); clearTimeout(wait); stopSpeaking(); return micro.fermer(); };
   ctx.onCleanup(cleanup);
-  // Au palier « sans aide », l'image 👄 ne dit pas quelle syllabe est attendue : on travaille avec des mots (A14-79).
-  const levelsNow = () => LEVELS.filter(([v]) => (s.step !== 4 || v !== 1) && bank().some((t) => t.phoneme === s.phoneme && t.level === v));
+  // Au palier « sans aide », l'image 👄 ne dit pas quelle syllabe est attendue : on travaille avec des mots (A14-79), et avec une image juste.
+  const proposables = () => bank().filter((t) => t.phoneme === s.phoneme && (s.step !== 4 || (t.level !== 1 && t.emoji)));
+  const niveaux = ctx.lang === 'dr' || ctx.lang === 'ar' ? NIVEAUX_AR : LEVELS;
+  const levelsNow = () => niveaux.filter(([v]) => proposables().some((t) => t.level === v));
 
   function pickers() {
     const chip = (value, text, key) => h('button', { type: 'button', class: `pill-btn${s[key] === value ? ' on' : ''}`, onclick: () => { s[key] = value; s.index = 0; draw(); } }, text);
     return h('div', { class: 'stack dttc-pickers' },
-      h('div', { class: 'row wrap' }, PHONEMES.filter((p) => bank().some((t) => t.phoneme === p)).map((p) => chip(p, p, 'phoneme'))),
+      h('div', { class: 'row wrap' }, PHONEMES.filter((p) => bank().some((t) => t.phoneme === p)).map((p) => chip(p, nomDuSon(p, ctx.lang), 'phoneme'))),
       h('div', { class: 'row wrap' }, levelsNow().map(([v, text]) => chip(v, text, 'level'))),
       h('div', { class: 'row wrap' }, STEPS.map(([v, text]) => chip(v, text, 'step'))));
   }
@@ -134,10 +136,12 @@ function dttcWorkshop(ctx) {
     latency = null; t0 = 0; byVoice = false;
     const levels = levelsNow().map(([v]) => v);
     if (!levels.includes(s.level)) s.level = levels.includes(2) ? 2 : levels[0];
-    const items = bank().filter((t) => t.phoneme === s.phoneme && t.level === s.level);
+    const items = proposables().filter((t) => t.level === s.level);
     const target = items[s.index % items.length];
-    const word = target.lang === 'dr' ? target.dr : target.fr; // nom gardé dans le dossier, comme avant
-    const shown = target.lang === 'dr' ? darijaEcrite(target) : target.fr;
+    const parLangue = { dr: target.dr, ar: target.ar };
+    const word = parLangue[target.lang] || target.fr; // nom gardé dans le dossier, comme avant
+    const shown = target.lang === 'dr' ? darijaEcrite(target) : word;
+    const place = PLACES.find((p) => p.id === target.place); // 11.07 (réponse 34) : dit à l'adulte où est la lettre
     const bar = h('span', {});
     const latencyText = h('strong', {}, '—');
     const cue = h('p', { class: 'dttc-cue' }, s.step === 4 ? 'Je montre l’image. L’enfant dit le mot sans aide.' : 'Touchez « Modèle » pour commencer.');
@@ -210,7 +214,7 @@ function dttcWorkshop(ctx) {
           notice = 'La voix n’a pas pu être gardée (place du téléphone ?).';
         }
       }
-      if (!await noter({ protocol: 'dttc', target: word, phoneme: target.phoneme, step: s.step, result, latencyMs: byVoice ? latency : null, recordingId, spontaneous: s.step === 4 }, warning)) return false;
+      if (!await noter({ protocol: 'dttc', target: word, phoneme: target.phoneme, step: s.step, result, latencyMs: byVoice ? latency : null, recordingId, spontaneous: s.step === 4, ...(target.place ? { position: target.place } : {}) }, warning)) return false;
       if (mine !== turn) return true; // écran quitté, ou autre mot choisi, pendant l'écriture
       if (result === 'exact') playClap();
       s.index += 1;
@@ -226,9 +230,10 @@ function dttcWorkshop(ctx) {
     const recordToggle = canRecord() ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.record, onchange: (e) => { s.record = e.target.checked; } }),
       ...iconLabel('mic', ' Enregistrer sa voix (reste dans le téléphone)')) : null;
     root.replaceChildren(pickers(),
-      h('div', { class: 'big-card dttc-card' }, h('span', { class: 'dttc-phoneme' }, target.phoneme),
-        target.dessin ? renderVisual({ emoji: target.emoji, label: target.fr }, { button: false }) : h('span', { class: 'emoji dttc-emoji' }, target.emoji),
+      h('div', { class: 'big-card dttc-card' }, h('span', { class: 'dttc-phoneme' }, nomDuSon(target.phoneme, target.lang)),
+        target.emoji ? (target.dessin ? renderVisual({ emoji: target.emoji, label: target.fr }, { button: false }) : h('span', { class: 'emoji dttc-emoji' }, target.emoji)) : null,
         s.step === 4 ? null : h('span', { class: 'label dttc-word' }, shown), target.lang === 'dr' && s.step !== 4 && shown !== target.ar ? h('small', { dir: 'rtl' }, target.ar) : null),
+      place ? h('p', { class: 'note dttc-place' }, place.phrase(target.letter)) : null,
       cue, delayBar,
       h('div', { class: 'row center' }, btn(s.step === 4 ? '🖼️ C’est quoi ?' : '▶ Modèle', model, 'primary'), btn('⏭ Autre mot', () => { s.index += 1; draw(); }, 'ghost')),
       h('div', { class: 'latency' }, h('span', { class: 'latency-label' }, ...iconLabel('timer', ' Latence : '), latencyText), h('div', { class: 'latency-bar' }, bar)),
@@ -361,6 +366,22 @@ const PAIRS = [
   ['p/b', ['pont', '🌉'], ['bon', '😋']], ['k/g', ['cou', '🦒'], ['goût', '👅']], ['p/b', ['poisson', '🐟'], ['boisson', '🥤']],
   ['t/d', ['thé', '🍵'], ['dé', '🎲']], ['f/v', ['fil', '🧵'], ['ville', '🏙️']], ['s/z', ['coussin', '🛋️'], ['cousin', '👦']],
 ];
+// 11.07 (réponse 35, « Il ne se ressemble pas ») : traduites, ces paires ne se ressemblaient plus (خبز / حمام). En darija et en arabe, de vraies
+// paires : تين / طين, سيف / صيف, كلب / قلب. En darija, seulement celles dont les deux mots ont un son enregistré.
+const enArabe = (lang) => lang === 'dr' || lang === 'ar';
+const aUnSonDarija = ([mot]) => Boolean(defaultVoiceUrl({ ar: mot }, 'dr'));
+const pairesDe = (lang) => (!enArabe(lang) ? PAIRS : PAIRES_AR.filter(([, a, b]) => lang === 'ar' || (aUnSonDarija(a) && aUnSonDarija(b))));
+// Le mot montré : en darija, dans l'écriture choisie par le parent. Le mot dit reste word[0].
+const motMontre = (word, lang) => (lang === 'dr' && getDarijaScript() === 'latin' ? word[2] : word[0]);
+// L'image : l'emoji, ou le dessin libre du mot quand aucun emoji ne va (la figue). Deux emojis côte à côte sont plus petits.
+function imageDuMot([, emoji, , dessin]) {
+  const signe = () => h('span', { class: `emoji dttc-emoji${emoji.match(/\p{Extended_Pictographic}/gu).length > 1 ? ' dttc-duo' : ''}` }, emoji);
+  if (!dessin) return signe();
+  const img = h('img', { src: `./assets/mulberry/${dessin}`, alt: '', class: 'visual-picto', draggable: 'false' });
+  const boite = h('span', { class: 'visual' }, img);
+  img.onerror = () => boite.replaceWith(signe());
+  return boite;
+}
 const TONES = [
   { id: 'question', emoji: '❓', label: 'Une question', text: 'Tu viens au parc ?', pitch: 1.15, rate: 0.85 },
   { id: 'affirmation', emoji: '⏺️', label: 'Une phrase calme', text: 'Tu viens au parc.', pitch: 0.85, rate: 0.8 },
@@ -397,16 +418,23 @@ function phonoWorkshop(ctx) {
       choiceBoard({ cols: 3, praise: 'Bravo !', assessment: true, targetId: tone.id, choices: TONES.map((t) => ({ correct: t === tone, targetId: t.id, label: t.label, render: () => h('span', { class: 'emoji' }, t.emoji) })),
         onAnswer: (first) => { nextBtn(); noter({ protocol: 'phono', target: tone.id, phoneme: 'prosodie', result: first ? 'exact' : 'fail' }, after); } }), after);
   }
+  // En darija, la liste des sons doit être arrivée pour savoir quelles paires montrer.
+  let sonsLus = ctx.lang !== 'dr'; let ferme = false;
+  ctx.onCleanup(() => { ferme = true; });
+  if (!sonsLus) loadDefaultVoices().then(() => { sonsLus = true; if (!ferme && mode === 'pairs') round(); });
   function round() {
     const after = h('div', { class: 'row center' });
     const nextBtn = () => after.replaceChildren(autoNext(round));
     stopTone();
     if (mode === 'tone') { toneRound(after, nextBtn); return; }
-    const [contrast, a, b] = pick(PAIRS);
+    const paires = sonsLus ? pairesDe(ctx.lang) : [];
+    if (!paires.length) { root.replaceChildren(tabs(), sonsLus ? h('p', { class: 'note' }, SONS_ATTENDUS) : h('span')); return; }
+    const [contrast, a, b] = pick(paires);
     const [word, other] = Math.random() < 0.5 ? [a, b] : [b, a];
-    speak(word[0], { rate: 0.75 });
-    root.replaceChildren(tabs(), h('p', { class: 'ask' }, 'Écoute bien. Montre l’image du mot.', btn('🔊 Réécouter', () => speak(word[0], { rate: 0.75 }), 'ghost tiny')),
-      choiceBoard({ cols: 2, praise: 'Bravo !', assessment: true, localizeWords: false, targetId: word[0], choices: [word, other].map((w) => ({ correct: w === word, targetId: w[0], label: w[0], render: () => h('span', { class: 'emoji dttc-emoji' }, w[1]) })),
+    const dire = () => speak(word[0], { rate: 0.75, ...(enArabe(ctx.lang) ? { lang: 'ar' } : {}) });
+    dire();
+    root.replaceChildren(tabs(), h('p', { class: 'ask' }, 'Écoute bien. Montre l’image du mot.', btn('🔊 Réécouter', dire, 'ghost tiny')),
+      choiceBoard({ cols: 2, praise: 'Bravo !', assessment: true, localizeWords: false, targetId: word[0], targetWord: word[0], choices: [word, other].map((w) => ({ correct: w === word, targetId: w[0], label: motMontre(w, ctx.lang), render: () => imageDuMot(w) })),
         onAnswer: (first) => { nextBtn(); noter({ protocol: 'phono', target: word[0], phoneme: contrast, result: first ? 'exact' : 'fail' }, after); } }), after);
   }
   round();
@@ -417,8 +445,11 @@ function phonoWorkshop(ctx) {
 // ctx : { lang, onCleanup(fn) }
 export function orthoScreen(ctx) {
   const c = { lang: 'fr', onCleanup() {}, ...ctx };
+  // 11.07 (réponse 33) : en arabe classique, Articulation attend l'avis d'une orthophoniste (l'interrupteur est dans ortho-mots-arabe.js).
+  const articulation = articulationMontree(c.lang);
   return h('div', { class: 'stack ortho' },
-    h('p', { class: 'note' }, 'Six ateliers d’orthophonie. L’adulte note chaque essai. Les voix enregistrées restent dans le téléphone.'),
+    h('p', { class: 'note' }, articulation ? 'Six ateliers d’orthophonie. L’adulte note chaque essai. Les voix enregistrées restent dans le téléphone.'
+      : 'Cinq ateliers d’orthophonie. L’adulte note chaque essai. Les voix enregistrées restent dans le téléphone.'),
     // Lot AL (A21-06) : chaque onglet ferme son micro, sa caméra et sa voix quand on passe à un autre.
-    modeTabs([['🎈 Parcours', orthoPathWorkshop], ['🎭 Masque', voiceMaskWorkshop], ['🗣️ Articulation', dttcWorkshop], ['🧱 Phrases', mluWorkshop], ['🤝 Situations', pragmaticWorkshop], ['👂 Sons', phonoWorkshop]], 0, c));
+    modeTabs([['🎈 Parcours', orthoPathWorkshop], ['🎭 Masque', voiceMaskWorkshop], ...(articulation ? [['🗣️ Articulation', dttcWorkshop]] : []), ['🧱 Phrases', mluWorkshop], ['🤝 Situations', pragmaticWorkshop], ['👂 Sons', phonoWorkshop]], 0, c));
 }

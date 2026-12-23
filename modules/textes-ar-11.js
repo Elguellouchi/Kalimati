@@ -305,7 +305,7 @@ export const TEXTES = [
   ["Un autre enfant", "طفل آخر"],
   ["Un code par enfant : ne donnez celui-ci qu'à une seule famille.", "رمز واحد لكل طفل: أعطوا هذا الرمز لأسرة واحدة فقط."],
   ["Dossier séparé de {0}. Donnez le code {1} à la famille : ses prochaines fiches arriveront ici.", "ملف مفصول عن {0}. أعطوا الأسرة الرمز {1}: أوراقها القادمة ستصل إلى هنا."],
-  ["Code du dossier de votre enfant (donné par le thérapeute)", "رمز ملف طفلكم (أعطاه الأخصائي)"],
+  ["Code du dossier de votre enfant (donné par le thérapeute)", "رمز ملف طفلكم (من الأخصائي / الأخصائية)"],
   // 11.07 (réponses 70 et 71) : le prénom ni sur les bilans, ni dans le nom des fichiers
   ["Bilan de suivi PEI & ATEC ({0})", "حصيلة متابعة الخطة الفردية وأتيك ({0})"],
   ["Atelier découpage", "ورشة القص"],
@@ -317,4 +317,17 @@ export const TEXTES = [
   // 11.07 (réponse 72) : la sauvegarde iCloud de l'iPhone
   ["Sur iPhone, vos données, photos et voix comprises, suivent la sauvegarde iCloud du téléphone, si elle est allumée.", "على آيفون، تدخل بياناتكم، ومعها الصور والأصوات، في نسخة آي كلاود الاحتياطية للهاتف إذا كانت مشغلة."],
   ["☁️ Sur iPhone, vos données, photos et voix comprises, suivent la sauvegarde iCloud du téléphone, si elle est allumée.", "☁️ على آيفون، تدخل بياناتكم، ومعها الصور والأصوات، في نسخة آي كلاود الاحتياطية للهاتف إذا كانت مشغلة."],
+  // 11.07 (réponses 33, 34 et 35) : atelier Articulation et mots qui se ressemblent (à faire relire).
+  ["Cinq ateliers d'orthophonie. L'adulte note chaque essai. Les voix enregistrées restent dans le téléphone.", "خمس ورشات للنطق. يسجل الكبير نتيجة كل محاولة. تبقى الأصوات المسجلة في الهاتف."],
+  ["Au début", "في البداية", "فالأول"],
+  ["Au milieu", "في الوسط", "فالوسط"],
+  ["À la fin", "في النهاية", "فالأخير"],
+  ["La lettre {0} est au début du mot.", "الحرف {0} في بداية الكلمة.", "الحرف {0} فالأول ديال الكلمة."],
+  ["La lettre {0} est au milieu du mot.", "الحرف {0} في وسط الكلمة.", "الحرف {0} فالوسط ديال الكلمة."],
+  ["La lettre {0} est à la fin du mot.", "الحرف {0} في نهاية الكلمة.", "الحرف {0} فالأخير ديال الكلمة."],
+  ["Les sons de ce jeu ne sont pas encore prêts.", "أصوات هذه اللعبة ليست جاهزة بعد.", "الأصوات ديال هاد اللعبة مازال ما واجدينش."],
+  ["Aucune voix enregistrée.", "لا يوجد أي صوت مسجل."],
+  ["Voir les voix plus anciennes", "عرض الأصوات الأقدم"],
+  ["Effacer cette voix", "مسح هذا الصوت"],
+  ["Avant la version 11.07, trois mots de l'atelier en darija (pain, voiture, fini) ne commençaient pas par le son noté. Ces essais restent comptés.", "قبل النسخة 11.07، ثلاث كلمات من ورشة الدارجة (خبز، طوموبيل، صافي) لم تكن تبدأ بالصوت المطلوب. هذه المحاولات ما زالت محسوبة."],
 ];
