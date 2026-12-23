@@ -6,8 +6,8 @@
 // twin-language.js — binôme de deux langues (maison / école) avec bascule en un toucher, sans bouger les cartes.
 // v10.62 : en-tête de documentation ajouté.
 // Dépendances : ./languages.js, ../db.js.
-// API exportée : TWIN_SETTING_KEY, normalizeTwin, twinOf, twinSwap, suggestPartner, loadTwin, saveTwin.
-// État partagé : aucun (lit et écrit le réglage « twinLang »).
+// API exportée : TWIN_SETTING_KEY, normalizeTwin, twinOf, twinSwap, suggestPartner, saveTwin.
+// État partagé : aucun (écrit le réglage « twinLang » ; relecture.js le lit avec les autres).
 // Journal erreurs : aucun.
 // Tests : tools/test-pepites.mjs (lecture de source), tools/test-lot-al-a09.mjs.
 import { LANGS } from './languages.js';
@@ -34,5 +34,4 @@ export const twinSwap = (twin, lang) => (twin ? twinOf(twin, lang) : lang);
 // La seconde langue la plus probable pour une famille : la langue de l'école si la maison parle darija, sinon la darija.
 export const suggestPartner = (lang) => (lang === 'fr' ? 'dr' : 'fr');
 
-export const loadTwin = async () => normalizeTwin(await db.getSetting(TWIN_SETTING_KEY).catch(() => null));
 export const saveTwin = (twin) => db.setSetting(TWIN_SETTING_KEY, twin ? { a: twin.a, b: twin.b } : null);

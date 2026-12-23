@@ -210,9 +210,12 @@ export function setupSwitchScan(app = {}) {
     setTimeout(() => mountBox(panel.box), 1200);
   }
 
-  db.getSetting(SCAN_SETTING_KEY)
+  // Lu à l'ouverture, puis relu après une restauration, une synchro ou la fin du mode secours (Lot AL, A01-05) : avant, l'enfant
+  // au contacteur restait sans défilement jusqu'à la prochaine ouverture. Un réglage inchangé ne relance pas l'anneau.
+  const relire = () => db.getSetting(SCAN_SETTING_KEY)
     .then((saved) => {
       const settings = normalizeScanSettings(saved);
+      if (JSON.stringify(settings) === JSON.stringify(engine.getSettings())) return;
       panel.update(settings);
       markActive(settings);
       engine.setSettings(settings);
@@ -224,6 +227,8 @@ export function setupSwitchScan(app = {}) {
         message: String((error && error.message) || error),
       });
     });
+  void relire();
+  if (typeof document !== 'undefined') document.addEventListener('kalimati-data-updated', () => { void relire(); });
 
   // Un vrai changement d'écran (Parler, Ma journée, jeux) repart de la première cible.
   // La phrase qui s'allonge dans Parler change le DOM mais pas la portée : le défilement continue.

@@ -53,26 +53,41 @@ export const IS_IOS = typeof navigator !== 'undefined'
 
 // ---------- 1. Mode Regard (Dwell Tap compatible Eye Tracking natif iOS 18 / iPadOS 18 & Android) ----------
 export async function loadEyeTracking() {
+  suivreLeTelephone();
+  initDwellListener();
+  await lireRegard();
+}
+
+// Lit le réglage gardé et l'applique : à l'ouverture, puis après une restauration, une synchro ou la fin du mode secours
+// (la page n'est pas rechargée ; avant, l'ancien réglage restait jusqu'à la prochaine ouverture).
+async function lireRegard() {
+  const cameraAvant = eyeCfg.headCamera;
   const saved = await db.getSetting(EYE_KEY);
-  if (saved && typeof saved === 'object') {
-    eyeCfg = { ...eyeCfg, ...saved };
-  }
+  if (saved && typeof saved === 'object') eyeCfg = { ...eyeCfg, ...saved };
   if (IS_IOS && eyeCfg.headCamera) {
     // Sur iPhone, la caméra ne guide pas le curseur de façon fiable : on l'éteint.
     await reglerRegard({ headCamera: false });
   }
   setRegard(eyeCfg.dwellMs);
   applyEyeTrackingStyles();
-  initDwellListener();
-  if (eyeCfg.headCamera && !IS_IOS) reprendreCamera();
+  if (!eyeCfg.dwellMs) clearDwell();
+  if (cameraAvant && !eyeCfg.headCamera) stopHeadTrackingCamera();
+  else if (eyeCfg.headCamera && !headCamera.occupee) void reprendreCamera();
+}
+
+let telephoneSuivi = false;
+function suivreLeTelephone() {
+  if (telephoneSuivi || typeof document === 'undefined') return;
+  telephoneSuivi = true;
+  document.addEventListener('kalimati-data-updated', () => {
+    lireRegard().catch((error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `eye_setting_unreadable:${error?.name || 'error'}`, { module: MODULE, sev: 'warn' }));
+  });
   // === [DEBUT MODIF v10.5 : 4.77 · C13 — Arrêt automatique des pistes caméra quand l'application passe en arrière-plan] ===
-  if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        if (headCamera.occupee) stopHeadTrackingCamera();
-      } else if (eyeCfg.headCamera && !IS_IOS && !headCamera.occupee) reprendreCamera(); // reprend quand l'appli revient
-    });
-  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (headCamera.occupee) stopHeadTrackingCamera();
+    } else if (eyeCfg.headCamera && !IS_IOS && !headCamera.occupee) void reprendreCamera(); // reprend quand l'appli revient
+  });
   // === [FIN MODIF v10.5 : 4.77 · C13] ===
 }
 
@@ -158,11 +173,13 @@ const regardArrete = () => !eyeCfg.dwellMs || document.body.classList.contains('
 // Lot AL (A09-06) : ce qui vient d'être choisi ne l'est plus tant que le regard ne l'a pas quitté. Avant, regarder « Eau »
 // remplissait la phrase de « Eau Eau Eau ». Un petit tremblement hors de la carte ne compte pas comme un départ.
 const VRAI_DEPART_MS = 400;
-let choisi = null; // { cle, parti } : parti = heure où le regard a quitté la cible, null s'il y est encore
-const cleDe = (el) => (el.dataset?.cardId ? `carte:${el.dataset.cardId}` : el);
+let choisi = null; // { el, nom, parti } : parti = heure où le regard a quitté la cible, null s'il y est encore
+const nomDe = (el) => (el.dataset?.cardId ? `carte:${el.dataset.cardId}` : `${el.id || el.dataset?.cat || ''}|${el.getAttribute('aria-label') || el.textContent}`);
+const retenir = (el) => { choisi = { el, nom: nomDe(el), parti: null }; };
+// La même cible, ou celle qui l'a remplacée quand l'écran s'est redessiné (sinon un dossier fixé se rouvrirait sans fin).
+const memeCible = (el) => Boolean(choisi && el) && (el === choisi.el || (!choisi.el.isConnected && nomDe(el) === choisi.nom));
 function dejaChoisi(el) {
-  if (!choisi) return false;
-  if (choisi.cle === cleDe(el) && (choisi.parti === null || performance.now() - choisi.parti < VRAI_DEPART_MS)) {
+  if (memeCible(el) && (choisi.parti === null || performance.now() - choisi.parti < VRAI_DEPART_MS)) {
     choisi.parti = null;
     return true;
   }
@@ -202,7 +219,7 @@ function triggerDwellOnElement(el) {
     const targetToClick = dwellTarget;
     clearDwell();
     if (!targetToClick || !document.body.contains(targetToClick) || regardArrete()) return;
-    choisi = { cle: cleDe(targetToClick), parti: null };
+    retenir(targetToClick);
     targetToClick.click();
   }, eyeCfg.dwellMs);
 }
@@ -220,7 +237,7 @@ function initDwellListener() {
   });
   document.addEventListener('pointerout', (e) => {
     const vers = cibleRegard(e.relatedTarget);
-    if (choisi && !(vers && cleDe(vers) === choisi.cle)) quitter();
+    if (!memeCible(vers)) quitter();
     if (dwellTarget && vers !== dwellTarget) clearDwell();
   });
   // Un vrai clic (souris, contacteur, « Suivi des yeux » du téléphone) pendant l'attente : ne pas choisir une deuxième fois.
@@ -228,7 +245,7 @@ function initDwellListener() {
     const hit = e.isTrusted && dwellTarget ? cibleRegard(e.target) : null;
     if (!hit || hit !== dwellTarget) return;
     clearDwell();
-    choisi = { cle: cleDe(hit), parti: null };
+    retenir(hit);
   }, true);
 }
 
@@ -608,8 +625,10 @@ export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
           resultat = null;
           try {
             const res = await installThematicPack(p.id, { fetchArasaac: true });
-            const texte = `✅ Pack « ${res.packTitle} » installé (+${res.addedCount} nouvelles cartes bilingues ajoutées dans Parler).`;
-            resultat = { texte: res.alreadyCount ? `${texte} ${res.alreadyCount} mots étaient déjà dans Parler.` : texte, jusqua: performance.now() + RESULTAT_MS, montre: false };
+            const texte = res.alreadyCount
+              ? `✅ Pack « ${res.packTitle} » installé : ${res.addedCount} nouvelles cartes dans Parler. Mots déjà présents, laissés tels quels : ${res.alreadyCount}.`
+              : `✅ Pack « ${res.packTitle} » installé (+${res.addedCount} nouvelles cartes bilingues ajoutées dans Parler).`;
+            resultat = { texte, jusqua: performance.now() + RESULTAT_MS, montre: false };
             await render();
             if (res.addedCount && typeof onCardsAdded === 'function') onCardsAdded(res);
           } catch (err) {

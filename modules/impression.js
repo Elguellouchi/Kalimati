@@ -44,6 +44,8 @@ const STYLE = `*{box-sizing:border-box}body{margin:12px;font-family:system-ui,sa
 .aac-print-card,.print-cell{border:3px solid var(--gram,#999);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;break-inside:avoid}
 .print-cell-empty{border:1px dashed #ccc}.print-sheet{break-after:page}img,svg{max-width:100%;max-height:26mm;object-fit:contain}.emoji{font-size:32px}.photo-btn{display:none}
 table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #999;padding:4px 6px;font-size:12px;text-align:start}
+.keyring-grid{display:grid;grid-template-columns:repeat(auto-fill,4cm);gap:4mm}.keyring-card{position:relative;width:4cm;height:4cm;border:2px solid #333;border-radius:4mm;padding:5mm 2mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1mm;break-inside:avoid}
+.keyring-card img,.keyring-card svg{width:19mm;height:19mm}.keyring-emoji{font-size:40px;line-height:1}.keyring-hole{position:absolute;top:2mm;left:2mm;width:4mm;height:4mm;border:1px dashed #555;border-radius:50%}
 .print-cell-word{font-weight:700}.print-cell-word-second,small,footer{font-size:12px;font-weight:400}`;
 
 async function partager(area, titre) {
