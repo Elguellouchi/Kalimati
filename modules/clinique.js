@@ -725,7 +725,7 @@ const URGENT_CARDS = [
   ['🌿', 'Calme', 'Hadi', 'هادي'],
   ['✅', 'Oui', 'Iyeh', 'إيه'],
   ['❌', 'Non', 'La', 'لا'],
-  ['✋', 'Stop', 'W9ef', 'وقف'],
+  ['✋', 'Stop', '7bess', 'حبس'], // 11.07 (réponse 12) : « وقف » reste « Debout »
   ['⏸️', 'Pause', 'Rta7', 'رتاح'],
   ['🎧', 'Casque', 'Kask', 'الكاسك'],
   ['🥵', 'Chaud', 'Skhoun', 'سخون'],

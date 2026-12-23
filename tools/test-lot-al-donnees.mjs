@@ -253,7 +253,8 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا']); // « Sœu
   const { normWord } = await importer('modules/word-key.js');
   const { CATALOG } = await importer('modules/catalog.js');
   const attendu = buildMap(LEXIQUE.words, loadCorrections()); const fautes = [];
-  const muetsJeux = new Exceptions('mots de jeux sans son', ['ختي / خويا']);
+  // 11.07 (réponses 11 et 12) : « نفاخة » et « حبس » attendent leur enregistrement. Cette branche n'est réunie qu'avec leurs sons : les enlever alors d'ici.
+  const muetsJeux = new Exceptions('mots de jeux sans son', ['ختي / خويا', 'نفاخة', 'حبس']);
   for (const [k, [ar, lat]] of Object.entries(GAME_WORDS_DR)) {
     if (normWord(k) !== k) fautes.push(`clé « ${k} » jamais retrouvée (attendu « ${normWord(k)} »)`);
     if (JSON.stringify(attendu[k]) !== JSON.stringify([ar, lat])) fautes.push(`« ${k} » différent de sa source`);
