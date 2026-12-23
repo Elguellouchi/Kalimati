@@ -14,7 +14,7 @@ export { childGenderKnown, getChildGender, setChildGender };
 
 const TEXTES = {
   fr: { question: 'Votre enfant est une fille ou un garçon ?', girl: 'Une fille', boy: 'Un garçon', note: 'Pour dire « contente » ou « content ».', fait: 'Accords mis à jour ✅', rate: 'Pas enregistré. Réessayez.' },
-  dr: { question: 'بنت ولا ولد؟', girl: 'بنت', boy: 'ولد', note: 'باش نقولو « فرحانة » ولا « فرحان ».', fait: 'تم ✅', rate: 'ما تسجلش. عاود جرب.' },
+  dr: { question: 'بنت ولا ولد؟', girl: 'بنت', boy: 'ولد', note: 'باش نقولو « فرحانة » ولا « فرحان ».', fait: 'تم ✅', rate: 'ما تسجلش. عاودو جربو.' },
   ar: { question: 'هل طفلكم بنت أم ولد؟', girl: 'بنت', boy: 'ولد', note: 'لنقول « سعيدة » أو « سعيد ».', fait: 'تم ✅', rate: 'لم يتم الحفظ. حاولوا مرة أخرى.' },
 };
 

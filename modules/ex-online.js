@@ -508,7 +508,7 @@ function r1(ctx) {
     // Étape 4 et plus : on ne compte qu'une seule sorte d'objet (L Q-19).
     // « شحال من » et « كم » demandent le singulier : pas de pluriel à deviner en arabe.
     const word = arabicText(thing.fr);
-    const ask = AR.inArabic() ? (withOthers && other ? `عد فقط: ${word}` : (getActiveLang() === 'dr' ? `شحال من ${word}؟` : `كم ${word} هنا؟`)) : askTx('R.1', withOthers && other
+    const ask = AR.inArabic() ? (withOthers && other ? `${getActiveLang() === 'dr' ? 'عد' : 'نعدّ'} فقط: ${word}` : (getActiveLang() === 'dr' ? `شحال من ${word}؟` : `كم ${word} هنا؟`)) : askTx('R.1', withOthers && other
       ? `Compte seulement les ${frPlural(thing.fr).toLowerCase()}`
       : `Compte les ${frPlural(thing.fr).toLowerCase()}`, p);
     let counted = 0;

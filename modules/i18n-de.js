@@ -96,7 +96,7 @@ export const TX_DE = {
   'studioLife': '🏠 Im Alltag',
   'studioMirror': '🪞 Zauberspiegel',
   'showMe': 'Zeig mir: {word}',
-  'howFeels': 'Wie fühlt sie sich?',
+  'howFeels': 'Wie fühlt sich das Kind?',
   'adultText': 'Text für Erwachsene',
   'again': '➜ Noch mal',
   'photosStay': 'Die Fotos bleiben auf diesem Handy.',
@@ -284,7 +284,7 @@ export const GOAL_DE = {
   'R.7': 'Minusrechnen mit Bildern (bis 10)',
   'R.8': 'Die fehlende Zahl finden (bis 20)',
   'S.4': 'Schwierige Linien (Zickzack, Zinnen, Schleifen)',
-  'S.5': 'Den Vornamen der Schwester und kurze Wörter abschreiben',
+  'S.5': 'Den Vornamen einer Schwester oder eines Bruders und kurze Wörter abschreiben',
   'T.4': 'Ein gehörtes Wort mit dem Bild zusammensetzen',
   'U.4': 'Kleidung nach dem Wetter auswählen',
   'V.4': 'Den Tisch für die Familie decken',
@@ -329,13 +329,13 @@ export const EMOTION_DE = {
   'fier': 'Stolz',
 };
 export const SITUATION_DE = {
-  'partage': '{sister} teilt ihr Spielzeug mit {name}',
+  'partage': '{sister} teilt ein Spielzeug mit {name}',
   'glace': 'Das Eis ist auf den Boden gefallen',
   'bruit': 'Da ist ein sehr lautes Geräusch',
   'dodo': 'Es ist Schlafenszeit',
   'casse': 'Jemand hat mein Puzzle kaputt gemacht',
   'genou': '{name} ist aufs Knie gefallen',
-  'bravo': '{name} hat ihre Arbeit ganz allein geschafft',
+  'bravo': '{name} hat die Arbeit ganz allein geschafft',
   'calin': 'Mit Mama auf dem Sofa kuscheln',
 };
 export const STORY_DE = {

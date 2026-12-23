@@ -10,7 +10,7 @@
 // La voix (ou le souffle) de l'enfant gonfle un ballon à l'écran. Le micro sert seulement à mesurer le volume
 // pendant l'exercice : rien n'est enregistré, rien n'est envoyé. Sans micro, l'adulte gonfle le ballon d'un toucher.
 // L'étape suivante s'ouvre quand l'adulte note « Réussi » 3 fois (rien n'est jamais bloqué pour l'adulte).
-import { inArabic, pickContent, PATH_TARGETS_AR } from './contenu-arabe.js';
+import { inArabic, pickContent, PATH_TARGETS_AR, SOUFFLE_AR } from './contenu-arabe.js';
 import * as db from '../db.js';
 import { h, btn, sleep } from './util.js';
 import { speak, stopSpeaking } from '../speech.js';
@@ -46,7 +46,7 @@ export function orthoPathWorkshop(ctx) {
 
   function draw() {
     const step = PATH_STEPS[stepIndex];
-    const targets = pickContent(step.targets, PATH_TARGETS_AR[step.id] || step.targets); // Lot AE
+    const targets = pickContent(step.targets, (lang === 'ar' && step.id === 'souffle' ? SOUFFLE_AR : PATH_TARGETS_AR[step.id]) || step.targets); // Lot AE
     const target = targets[targetIndex % targets.length];
     const map = h('div', { class: 'path-map', role: 'list', 'aria-label': 'Les 5 étapes' }, PATH_STEPS.map((s, i) => {
       const open = isOpen(path, i);
