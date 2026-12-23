@@ -1,29 +1,25 @@
 // Fichier : modules/admin-beta.js
 // Rôle : console Super-Admin Bêta (100 familles), invitations et météo d'usage anonyme, chiffrement familial AES-GCM.
 // Version : v10.79 (lot design J) — la porte (T09) et le tableau de bord (T10) sont dans admin-console-screen.js.
-// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, grid-layout.js, version.js, error-log.js, admin-console-screen.js.
-// API exportée : detectDeviceType, generateFamilyKey, encryptPayload, decryptPayload, getBetaInvites, saveBetaInvites, getBetaFeedback, addBetaFeedback, buildInviteUrl, buildTeamUrl, buildWhatsAppInviteLink, buildWhatsAppTeamLink, randomSuffix, createBetaInvite, activateInviteCode, adminSummaryCard, superAdminScreen.
+// Dépendances : db.js, util.js, aba.js (rôle de l'adulte), version.js, app-address.js, error-log.js, admin-console-screen.js.
+// API exportée : detectDeviceType, generateFamilyKey, encryptPayload, decryptPayload, getBetaInvites, saveBetaInvites, getBetaFeedback, addBetaFeedback, buildInviteUrl, buildTeamUrl, buildWhatsAppInviteLink, buildWhatsAppTeamLink, randomSuffix, createBetaInvite, activateInviteCode, isInventedInvite, superAdminScreen.
 // État partagé : aucun state.* ; réglages IndexedDB (invitations, retours, clé familiale).
 // Journal : LOG_TYPES.JS_RUNTIME (copie du presse-papiers, lecture) et LOG_TYPES.UX_FRICTION (phrase de passe refusée).
-// Tests : tools/test-version.mjs, tools/test-voice-cache.mjs, tools/capture-lot-i.mjs (T09, T10).
-// 🛡️ Console Super-Admin Bêta (100 familles), Liens d'invitation magiques, Assistant d'accueil (Setup Wizard),
-// Lien Partage Équipe (AVS / Orthophoniste) & Sauvegarde chiffrée Zero-Knowledge AES-256 (Web Crypto API).
+// Tests : tools/test-version.mjs, tools/test-voice-cache.mjs, tools/test-lot-al-a05.mjs, tools/capture-lot-i.mjs (T09, T10).
+// 🛡️ Console Super-Admin Bêta (100 familles), liens d'invitation, adresses et messages WhatsApp, chiffrement AES-256 des
+// sauvegardes .kalimati.enc (Web Crypto API). L'assistant d'accueil et la boîte « Partage Équipe » sont dans admin-files.js.
+// La console s'ouvre par ?admin=1.
 import * as db from '../db.js';
-import { h, btn, dayKey } from './util.js';
-import { profile, saveProfile, clinic, saveClinic, loadContext } from './aba.js';
-import { LANGS, langInfo } from './languages.js';
-import { speak } from '../speech.js';
-import { SELF_CARD_ID } from '../data.js';
-import { setChildGender } from './morphology.js';
-import { layoutFingerprint } from './grid-layout.js';
+import { h, dayKey } from './util.js';
+import { clinic } from './aba.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 import { APP_VERSION } from './version.js';
 import { appBaseUrl } from './app-address.js';
-import { adminHead, adminIconButton, adminScopeBanner, adminEmptyState, adminGateCard, adminSetupCard, adminKpiRow, adminQuotaLine, adminInviteCard, adminFreshInvite, adminFeedbackCard, adminDetails } from './admin-console-screen.js';
+import { adminHead, adminIconButton, adminScopeBanner, adminEmptyState, adminGateCard, adminSetupCard, adminReadErrorCard, shortDate, adminKpiRow, adminQuotaLine, adminInviteCard, adminFreshInvite, adminFeedbackCard, adminDetails } from './admin-console-screen.js';
 import './storage.js';
 export { APP_VERSION };
-const isTrial = () => KalimatiStorage.isTrial();
+const isTrial = () => globalThis.KalimatiStorage.isTrial();
 // Lot Vercel : même adresse que celle où l'appli est ouverte (GitHub Pages inchangé).
 export const BASE_APP_URL = appBaseUrl({ trial: isTrial() });
 // v10.62 : le déverrouillage de la Console Super-Admin vit seulement en mémoire.
@@ -73,11 +69,17 @@ export function generateFamilyKey() {
   return `KALI-AES-${seg(0, 4)}-${seg(4, 4)}-${seg(8, 4)}`;
 }
 
-async function deriveAesKey(passphrase, saltBytes) {
+// A05-25 : 310 000 tours, comme backup.js et cloud-sync.js. Les fichiers d'avant (100 000 tours, sans le champ
+// « iterations ») s'ouvrent toujours : decryptPayload essaie le nombre annoncé, puis 310 000, puis 100 000.
+const KDF_ITERATIONS = 310000;
+const LEGACY_KDF_ITERATIONS = 100000;
+const NOT_A_BACKUP = 'Ce fichier n’est pas une sauvegarde chiffrée Kalimati (.kalimati.enc).';
+
+async function deriveAesKey(passphrase, saltBytes, iterations = KDF_ITERATIONS) {
   const enc = new TextEncoder();
   const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase.trim()), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
     baseKey,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -94,7 +96,8 @@ export async function encryptPayload(dataObj, passphrase) {
   return JSON.stringify({
     kalimatiEncrypted: true,
     cipher: 'AES-256-GCM',
-    kdf: 'PBKDF2-SHA256-100K',
+    kdf: 'PBKDF2-SHA256-310K',
+    iterations: KDF_ITERATIONS,
     version: APP_VERSION,
     createdAt: new Date().toISOString(),
     salt: bufToB64(salt.buffer),
@@ -104,19 +107,39 @@ export async function encryptPayload(dataObj, passphrase) {
 }
 
 export async function decryptPayload(bundleText, passphrase) {
-  const parsed = JSON.parse(bundleText);
-  if (!parsed || !parsed.kalimatiEncrypted || !parsed.ciphertext) {
-    throw new Error('Ce fichier n’est pas une sauvegarde chiffrée Kalimati (.kalimati.enc).');
-  }
-  const salt = new Uint8Array(b64ToBuf(parsed.salt));
-  const iv = new Uint8Array(b64ToBuf(parsed.iv));
-  const key = await deriveAesKey(passphrase, salt);
+  // A05-42 : un fichier abîmé ou d'un autre type donne toujours la même phrase française, jamais « Unexpected token ».
+  let parsed;
+  let salt;
+  let iv;
+  let ciphertext;
   try {
-    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, b64ToBuf(parsed.ciphertext));
-    return JSON.parse(new TextDecoder().decode(plainBuf));
+    parsed = JSON.parse(bundleText);
+    if (!parsed?.kalimatiEncrypted) throw new Error('format');
+    salt = new Uint8Array(b64ToBuf(parsed.salt));
+    iv = new Uint8Array(b64ToBuf(parsed.iv));
+    ciphertext = b64ToBuf(parsed.ciphertext);
+    if (!salt.length || !iv.length || !ciphertext.byteLength) throw new Error('format');
   } catch {
-    throw new Error('Clé de chiffrement incorrecte. Impossible de déchiffrer ce dossier.');
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_unreadable', { module: 'admin-beta.js:decryptPayload', sev: 'warn' });
+    throw new Error(NOT_A_BACKUP);
   }
+  const declared = Number(parsed.iterations);
+  const tries = [...new Set([
+    Number.isInteger(declared) && declared >= LEGACY_KDF_ITERATIONS && declared <= 2000000 ? declared : null,
+    KDF_ITERATIONS,
+    LEGACY_KDF_ITERATIONS,
+  ].filter(Boolean))];
+  for (const iterations of tries) {
+    try {
+      const key = await deriveAesKey(passphrase, salt, iterations);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    } catch {
+      continue; // mauvais nombre de tours ou mauvaise clé : on essaie le suivant, le refus est noté plus bas
+    }
+  }
+  logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_refused', { module: 'admin-beta.js:decryptPayload', sev: 'warn' });
+  throw new Error('Clé de chiffrement incorrecte. Impossible de déchiffrer ce dossier.');
 }
 
 // ---------- Stockage des invitations Bêta, de l'état d'activation & des retours Bêta ----------
@@ -128,35 +151,21 @@ export function randomSuffix(len = 4) {
 }
 
 // Aucune invitation ni retour de démonstration : chaque téléphone démarre vide (aucun prénom réel dans le code public).
-function defaultSeedInvites() { return []; }
+// Lire n'écrit rien : une mémoire pleine n'empêche pas d'ouvrir la liste.
+const listOf = (value) => (Array.isArray(value) ? value : []);
+export const getBetaInvites = async () => listOf(await db.getSetting('betaInvites'));
 
-function defaultSeedFeedback() { return []; }
-
-export async function getBetaInvites() {
-  let list = await db.getSetting('betaInvites');
-  if (!Array.isArray(list)) {
-    list = defaultSeedInvites();
-    await db.setSetting('betaInvites', list);
-  }
-  return list;
-}
+// Codes posés par l'assistant quand la famille n'a pas de code : ce ne sont pas des invitations (A05-38).
+export const isInventedInvite = (invite) => /^KALI-(?:LOCAL|BETA)$/i.test(invite?.code || '');
 
 export async function saveBetaInvites(list) {
   await db.setSetting('betaInvites', list);
   return list;
 }
 
-export async function getBetaFeedback() {
-  let list = await db.getSetting('betaFeedback');
-  if (!Array.isArray(list)) {
-    list = defaultSeedFeedback();
-    await db.setSetting('betaFeedback', list);
-  }
-  return list;
-}
+export const getBetaFeedback = async () => listOf(await db.getSetting('betaFeedback'));
 
 export async function addBetaFeedback({ category, message, role }) {
-  const list = await getBetaFeedback();
   const activeInvite = (await db.getSetting('activeInviteCode')) || 'KALI-LOCAL';
   const entry = {
     id: `fb-${Date.now()}-${randomSuffix(3)}`,
@@ -169,8 +178,7 @@ export async function addBetaFeedback({ category, message, role }) {
     createdAt: Date.now(),
     resolved: false,
   };
-  const next = [entry, ...list];
-  await db.setSetting('betaFeedback', next);
+  await db.updateSetting('betaFeedback', (list) => [entry, ...listOf(list)]);
   return entry;
 }
 
@@ -196,11 +204,13 @@ export function buildWhatsAppInviteLink(invite) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
-export function buildWhatsAppTeamLink(teamCode, roleName, childName) {
+// A05-24 : jamais le prénom de l'enfant. Ce texte entre dans l'adresse wa.me : WhatsApp le reçoit dès le toucher,
+// avant que le parent ne valide le message.
+export function buildWhatsAppTeamLink(teamCode, roleName) {
   const url = buildTeamUrl(teamCode);
   const text = [
     `Bonjour 👋,`,
-    `Voici le lien d'accès Équipe *Kalimati* (${roleName}) pour accompagner *${childName || 'notre enfant'}* :`,
+    `Voici le lien d'accès Équipe *Kalimati* (${roleName}) :`,
     `👉 ${url}`,
     ``,
     `En ouvrant ce lien sur votre téléphone ou tablette, votre profil intervenant (${roleName}) sera automatiquement configuré pour les séances ABA, les routines et le cahier de liaison.`,
@@ -209,24 +219,29 @@ export function buildWhatsAppTeamLink(teamCode, roleName, childName) {
 }
 
 // ---------- Création d'une nouvelle invitation Bêta en 10 secondes ----------
+// La liste est lue et réécrite d'un seul bloc : deux créations rapprochées ne s'effacent plus (A05-39).
 export async function createBetaInvite({ label, maxDevices = 3 }) {
-  const invites = await getBetaInvites();
-  const nextNum = String(invites.length + 1).padStart(3, '0');
-  const code = `KALI-${nextNum}-${randomSuffix(4)}`;
-  const entry = {
-    code,
-    label: (label || `Famille Bêta #${nextNum}`).trim(),
-    maxDevices: Math.max(1, Math.min(10, Number(maxDevices) || 3)),
-    usedDevices: 0,
-    status: 'pending',
-    createdAt: Date.now(),
-    activatedAt: null,
-    lastSeen: null,
-    appVersion: '—',
-    deviceType: 'En attente d’ouverture',
-    teamLinks: [],
-  };
-  await saveBetaInvites([entry, ...invites]);
+  let entry = null;
+  await db.updateSetting('betaInvites', (saved) => {
+    const invites = listOf(saved);
+    // A05-40 : le numéro suit le plus grand déjà donné, pas la longueur de la liste (deux « #002 » après une suppression).
+    const highest = invites.reduce((max, i) => Math.max(max, Number(/^KALI-(\d+)-/.exec(i?.code || '')?.[1]) || 0), 0);
+    const nextNum = String(highest + 1).padStart(3, '0');
+    entry = {
+      code: `KALI-${nextNum}-${randomSuffix(4)}`,
+      label: (label || `Famille Bêta #${nextNum}`).trim(),
+      maxDevices: Math.max(1, Math.min(10, Number(maxDevices) || 3)),
+      usedDevices: 0,
+      status: 'pending',
+      createdAt: Date.now(),
+      activatedAt: null,
+      lastSeen: null,
+      appVersion: '—',
+      deviceType: 'En attente d’ouverture',
+      teamLinks: [],
+    };
+    return [entry, ...invites];
+  });
   return entry;
 }
 
@@ -234,55 +249,47 @@ export async function createBetaInvite({ label, maxDevices = 3 }) {
 export async function activateInviteCode(code) {
   const clean = String(code || '').trim().toUpperCase();
   if (!clean) return null;
-  const invites = await getBetaInvites();
+  // A05-38 : sans code, on note seulement que l'assistant est fini. Rien n'entre dans la liste des invitations.
+  if (isInventedInvite({ code: clean })) {
+    await db.setSetting('activeInviteCode', clean);
+    return { code: clean, status: 'active' };
+  }
+  const alreadyHere = String((await db.getSetting('activeInviteCode')) || '').toUpperCase() === clean;
   const now = Date.now();
   const dev = detectDeviceType();
-  let found = invites.find((i) => i.code.toUpperCase() === clean);
-  if (!found) {
-    found = {
-      code: clean,
-      label: `Invitation activée (${clean})`,
-      maxDevices: 3,
-      usedDevices: 1,
-      status: 'active',
-      createdAt: now,
-      activatedAt: now,
-      lastSeen: now,
-      appVersion: APP_VERSION,
-      deviceType: dev,
-      teamLinks: [],
-    };
-    invites.unshift(found);
-  } else {
-    if (found.status === 'suspended') throw new Error('Ce lien d’invitation a été temporairement suspendu par l’administrateur.');
-    found.status = 'active';
-    found.activatedAt = found.activatedAt || now;
-    found.lastSeen = now;
-    found.appVersion = APP_VERSION;
-    found.deviceType = dev;
-    found.usedDevices = Math.min(found.maxDevices, Math.max(1, (found.usedDevices || 0) + 1));
-  }
-  await saveBetaInvites(invites);
+  let found = null;
+  await db.updateSetting('betaInvites', (saved) => {
+    const invites = listOf(saved);
+    const known = invites.find((i) => String(i?.code || '').toUpperCase() === clean);
+    if (known?.status === 'suspended') throw new Error('Ce lien d’invitation a été temporairement suspendu par l’administrateur.');
+    found = known
+      ? {
+        ...known,
+        status: 'active',
+        activatedAt: known.activatedAt || now,
+        lastSeen: now,
+        appVersion: APP_VERSION,
+        deviceType: dev,
+        // Refaire l'assistant sur le même téléphone ne compte pas un appareil de plus.
+        usedDevices: Math.min(known.maxDevices, Math.max(1, (known.usedDevices || 0) + (alreadyHere ? 0 : 1))),
+      }
+      : {
+        code: clean,
+        label: `Invitation activée (${clean})`,
+        maxDevices: 3,
+        usedDevices: 1,
+        status: 'active',
+        createdAt: now,
+        activatedAt: now,
+        lastSeen: now,
+        appVersion: APP_VERSION,
+        deviceType: dev,
+        teamLinks: [],
+      };
+    return known ? invites.map((i) => (i === known ? found : i)) : [found, ...invites];
+  });
   await db.setSetting('activeInviteCode', found.code);
   return found;
-}
-
-// ---------- Carte d'accès à la Console Super-Admin depuis Progrès PEI ----------
-export function adminSummaryCard(openAdmin) {
-  const card = h('section', { class: 'card-box admin-summary-card' });
-  getBetaInvites().then(async (invites) => {
-    const feedbacks = await getBetaFeedback();
-    const activeCount = invites.filter((i) => i.status === 'active').length;
-    const unreadFb = feedbacks.filter((f) => !f.resolved).length;
-    card.replaceChildren(
-      h('div', { class: 'row spread wrap' },
-        h('div', {},
-          h('h3', {}, '🛡️ Console Super-Admin · Pilotage des 100 familles Bêta'),
-          h('p', { class: 'note' }, `${activeCount} / ${MAX_BETA_FAMILIES} invitations activées · ${invites.length} liens générés · ${unreadFb} retour(s) Bêta à lire · données de ce téléphone uniquement`)),
-        btn('🔑 Ouvrir la Console Super-Admin', openAdmin, 'primary')),
-    );
-  });
-  return card;
 }
 
 // ---------- Écran Complet : Console Super-Admin (administrateur de l'appareil) ----------
@@ -295,11 +302,15 @@ export function superAdminScreen(nav) {
   let searchQuery = '';
   let lastCreatedInvite = null;
   let invites = [];
+  // Ce que la console montre et compte : les vraies invitations. Les lignes « KALI-LOCAL » ou « KALI-BETA » écrites par
+  // d'anciennes versions restent gardées, sans être affichées ni comptées dans les 100 familles (A05-38).
+  const realInvites = () => invites.filter((invite) => !isInventedInvite(invite));
   let feedbacks = [];
   let gateAttempts = 0;    // phrases refusées depuis l'ouverture de la page (remis à zéro au rechargement)
-  let gateMode = 'unlock'; // « unlock » quand une phrase existe déjà, « setup » au premier accès
+  let gateMode = 'unlock'; // « unlock » : une phrase existe ; « setup » : premier accès ; « error » : lecture ratée
   let problem = '';        // dernière erreur lisible, affichée en ambre
   let showCreate = false;  // la feuille de création est ouverte
+  let creating = false;    // une création est en cours : un double toucher n'en lance pas une deuxième
   let inviteListHolder = null;
   let filterButtons = [];
   let gateBanner = null;   // bandeau ambre de la porte, mis à jour sans effacer le champ tapé
@@ -342,14 +353,14 @@ export function superAdminScreen(nav) {
     : 'La phrase de passe ne peut pas être retrouvée sur ce téléphone. Notez-la en lieu sûr.');
 
   const unlockWith = async (value) => {
-    let saved = '';
+    let saved;
     try {
       saved = await db.getSetting('superAdminKeyHash');
     } catch (err) {
       journal('key_read', err);
       return 'Lecture impossible sur ce téléphone.';
     }
-    let typed = '';
+    let typed;
     try {
       typed = await sha256Hex(value);
     } catch (err) {
@@ -376,11 +387,20 @@ export function superAdminScreen(nav) {
     const value = String(first || '').trim();
     if (value.length < MIN_MASTER_KEY_LENGTH) return `Au moins ${MIN_MASTER_KEY_LENGTH} caractères.`;
     if (value !== String(second || '').trim()) return 'Les deux phrases ne sont pas identiques.';
+    let existing = false;
     try {
-      await db.setSetting('superAdminKeyHash', await sha256Hex(value));
+      const hash = await sha256Hex(value);
+      // A05-22 : relu et écrit d'un seul bloc. Une phrase déjà posée n'est jamais remplacée par cette porte.
+      await db.updateSetting('superAdminKeyHash', (saved) => { existing = Boolean(saved); return existing ? undefined : hash; });
     } catch (err) {
       journal('key_save', err);
       return 'Enregistrement impossible : le stockage du téléphone refuse l’écriture.';
+    }
+    if (existing) {
+      gateMode = 'unlock';
+      paintGate();
+      gateBanner.lastElementChild.textContent = 'Une phrase existe déjà sur ce téléphone. Écrivez-la pour ouvrir la console.';
+      return null;
     }
     problem = '';
     superAdminUnlocked = true;
@@ -389,9 +409,11 @@ export function superAdminScreen(nav) {
   };
 
   const paintGate = () => {
-    const card = gateMode === 'setup'
-      ? adminSetupCard({ minLength: MIN_MASTER_KEY_LENGTH, onSave: saveFirstKey, onError: journal })
-      : adminGateCard({ onSubmit: unlockWith, onError: journal });
+    const card = gateMode === 'error'
+      ? adminReadErrorCard({ onRetry: () => checkUnlocked() })
+      : gateMode === 'setup'
+        ? adminSetupCard({ minLength: MIN_MASTER_KEY_LENGTH, onSave: saveFirstKey, onError: journal })
+        : adminGateCard({ onSubmit: unlockWith, onError: journal });
     gateBanner = adminScopeBanner(gateNote(), 'warn');
     container.replaceChildren(
       adminHead({
@@ -412,15 +434,19 @@ export function superAdminScreen(nav) {
       problem = '';
     } catch (err) {
       problem = message;
+      // A05-41 : on remontre ce qui est vraiment gardé, pas le changement qui n'a pas pu l'être.
+      invites = await getBetaInvites().catch(() => invites);
       logDiagnostic(LOG_TYPES.STORAGE_QUOTA, `admin_invite_save_failed:${(err && err.name) || 'Error'}`, { module: 'admin-beta.js:saveInvites', sev: 'warn' });
     }
     paintConsole();
   };
 
   const createInvite = async (label, devices) => {
+    if (creating) return;
+    creating = true;
     try {
       lastCreatedInvite = await createBetaInvite({
-        label: String(label || '').trim() || `Invitation #${invites.length + 1}`,
+        label: String(label || '').trim(),
         maxDevices: Number(devices) || 3,
       });
       invites = await getBetaInvites();
@@ -429,6 +455,7 @@ export function superAdminScreen(nav) {
       problem = 'Création impossible sur ce téléphone.';
       logDiagnostic(LOG_TYPES.STORAGE_QUOTA, `admin_invite_create_failed:${(err && err.name) || 'Error'}`, { module: 'admin-beta.js:createInvite', sev: 'warn' });
     }
+    creating = false;
     showCreate = false;
     paintConsole();
   };
@@ -452,7 +479,8 @@ export function superAdminScreen(nav) {
   const testInvite = (invite) => {
     // Import différé : évite le cycle admin-beta ↔ admin-files au chargement.
     import('./admin-files.js')
-      .then((m) => m.openSetupWizard({ inviteCode: invite.code, onDone: openConsole }))
+      // A05-07 : un essai. L'assistant s'ouvre comme chez la famille, mais n'enregistre rien sur ce téléphone.
+      .then((m) => m.openSetupWizard({ inviteCode: invite.code, onDone: openConsole, dryRun: true }))
       .catch((err) => {
         problem = 'L’assistant d’ouverture n’a pas pu être chargé.';
         journal('setup_wizard', err);
@@ -477,7 +505,7 @@ export function superAdminScreen(nav) {
   const exportInvitesCsv = () => {
     try {
       const header = ['code', 'repere_admin', 'statut', 'appareils_utilises', 'quota_appareils', 'derniere_connexion', 'version_app', 'type_appareil', 'sous_liens_equipe'];
-      const rows = invites.map((i) => [
+      const rows = realInvites().map((i) => [
         i.code,
         `"${(i.label || '').replace(/"/g, '""')}"`,
         i.status,
@@ -491,7 +519,7 @@ export function superAdminScreen(nav) {
       const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
       const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-invitations-beta-${dayKey()}.csv` });
       link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+      setTimeout(() => URL.revokeObjectURL(link.href), 120000); // Safari demande parfois avant d'enregistrer (A06-49)
     } catch (err) {
       problem = 'Export impossible : le téléphone refuse d’écrire le fichier.';
       logDiagnostic(LOG_TYPES.STORAGE_QUOTA, `admin_csv_failed:${(err && err.name) || 'Error'}`, { module: 'admin-beta.js:exportInvitesCsv', sev: 'warn' });
@@ -503,7 +531,8 @@ export function superAdminScreen(nav) {
   const paintInviteList = () => {
     if (!inviteListHolder) return;
     const query = searchQuery.trim().toLowerCase();
-    const shown = invites.filter((invite) => {
+    const all = realInvites();
+    const shown = all.filter((invite) => {
       if (filterStatus !== 'all' && invite.status !== filterStatus) return false;
       if (!query) return true;
       return [invite.code, invite.label, invite.deviceType]
@@ -512,14 +541,15 @@ export function superAdminScreen(nav) {
     for (const [value, button] of filterButtons) button.setAttribute('aria-pressed', filterStatus === value ? 'true' : 'false');
     if (!shown.length) {
       inviteListHolder.replaceChildren(adminEmptyState({
-        title: invites.length ? 'Aucune invitation ne correspond' : 'Aucune invitation sur ce téléphone',
-        note: invites.length ? 'Effacez la recherche ou choisissez « Toutes ».' : 'Touchez « Créer » pour générer un premier lien.',
+        title: all.length ? 'Aucune invitation ne correspond' : 'Aucune invitation sur ce téléphone',
+        note: all.length ? 'Effacez la recherche ou choisissez « Toutes ».' : 'Touchez « Créer » pour générer un premier lien.',
       }));
       return;
     }
     const saveError = 'Enregistrement impossible : le stockage du téléphone refuse l’écriture.';
     inviteListHolder.replaceChildren(...shown.map((invite) => adminInviteCard({
       invite,
+      url: buildInviteUrl(invite.code),
       waHref: buildWhatsAppInviteLink(invite),
       onCopy: copyInviteUrl,
       onGrow: (row) => { row.maxDevices = (row.maxDevices || 3) + 1; saveInvites(saveError); },
@@ -532,13 +562,14 @@ export function superAdminScreen(nav) {
 
   // ---------- Tableau de bord T10 ----------
   const paintConsole = () => {
-    const active = invites.filter((i) => i.status === 'active').length;
-    const pending = invites.filter((i) => i.status === 'pending').length;
-    const suspended = invites.filter((i) => i.status === 'suspended').length;
-    const seen = invites.filter((i) => i.lastSeen);
+    const all = realInvites();
+    const active = all.filter((i) => i.status === 'active').length;
+    const pending = all.filter((i) => i.status === 'pending').length;
+    const suspended = all.filter((i) => i.status === 'suspended').length;
+    const seen = all.filter((i) => i.lastSeen);
     const upToDate = seen.filter((i) => i.appVersion === APP_VERSION).length;
     const unread = feedbacks.filter((f) => !f.resolved).length;
-    const today = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+    const today = shortDate(Date.now()); // « 23/12 » : se lit dans toutes les langues (A05-49)
 
     // 1. Trois indicateurs réels, calculés sur ce téléphone.
     const kpis = adminKpiRow([
@@ -577,7 +608,7 @@ export function superAdminScreen(nav) {
     // 3. Filtres et recherche : la liste se repeint seule, sans relire la base.
     filterButtons = [];
     const filters = h('div', { class: 'pro-filters' }, ...[
-      ['all', `Toutes (${invites.length})`],
+      ['all', `Toutes (${all.length})`],
       ['active', `Actives (${active})`],
       ['pending', `En attente (${pending})`],
       ['suspended', `Suspendues (${suspended})`],
@@ -612,7 +643,7 @@ export function superAdminScreen(nav) {
           'aria-expanded': showCreate ? 'true' : 'false',
           onclick: () => { showCreate = !showCreate; paintConsole(); },
         }, showCreate ? 'Annuler' : '+ Créer')),
-      h('p', { class: 'note' }, `${invites.length} lien${invites.length > 1 ? 's' : ''} créé${invites.length > 1 ? 's' : ''} sur ce téléphone · ${active} activé${active > 1 ? 's' : ''}`),
+      h('p', { class: 'note' }, `${all.length} lien${all.length > 1 ? 's' : ''} créé${all.length > 1 ? 's' : ''} sur ce téléphone · ${active} activé${active > 1 ? 's' : ''}`),
       createForm,
       fresh,
       filters,
@@ -705,11 +736,16 @@ export function superAdminScreen(nav) {
   };
 
   const checkUnlocked = async () => {
-    let hasKey = false;
+    let hasKey;
     try {
       hasKey = Boolean(await db.getSetting('superAdminKeyHash'));
     } catch (err) {
+      // A05-22 : une lecture ratée ne veut pas dire « première fois ». Avant, n'importe qui pouvait alors poser
+      // sa propre phrase et entrer.
       journal('key_check', err);
+      gateMode = 'error';
+      paintGate();
+      return;
     }
     gateMode = hasKey ? 'unlock' : 'setup';
     if (superAdminUnlocked && hasKey) {

@@ -105,26 +105,28 @@ function showTeamWelcomeModal(roleLabel, code, onDone) {
 }
 
 // ---------- Assistant de configuration (Onboarding Setup Wizard en 5 étapes) ----------
-export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
+// dryRun (A05-07) : l'administrateur essaie un lien sur son propre téléphone. Tout se montre, rien ne s'enregistre.
+export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false } = {}) {
   const store = isStoreApp();
   const currentCode = inviteCode || (await db.getSetting('activeInviteCode')) || '';
-  let familyKey = await db.getSetting('familyEncryptionKey');
+  const known = !dryRun && (await db.getSetting('onboardingCompleted')); // un essai s'ouvre vide, comme chez une nouvelle famille
+  let familyKey = dryRun ? '' : await db.getSetting('familyEncryptionKey');
   if (!familyKey) {
     familyKey = generateFamilyKey();
-    await db.setSetting('familyEncryptionKey', familyKey);
+    if (!dryRun) await db.setSetting('familyEncryptionKey', familyKey);
   }
 
   const draft = {
     inviteCode: currentCode,
     consentCndp: true,
-    name: (await db.getSetting('onboardingCompleted')) ? (profile.name || '') : '',
-    age: (await db.getSetting('onboardingCompleted')) ? (profile.age || '') : '',
+    name: known ? (profile.name || '') : '',
+    age: known ? (profile.age || '') : '',
     gender: (await db.getSetting('childGender')) || 'girl',
-    sister: (await db.getSetting('onboardingCompleted')) ? (profile.sister || '') : '',
+    sister: known ? (profile.sister || '') : '',
     father: profile.father || 'Papa',
     mother: profile.mother || 'Maman',
     therapist: (await db.getSetting('therapistName')) || '',
-    city: (await db.getSetting('onboardingCompleted')) ? (profile.city || '') : '',
+    city: known ? (profile.city || '') : '',
     lang: (await db.getSetting('lang')) || 'fr',
     cols: (await db.getSetting('cols')) || 4,
     familyKey,
@@ -320,6 +322,12 @@ export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
         h('div', { class: 'row spread' },
           btn('⬅ Retour', () => { step = 4; renderStep(); }, 'ghost'),
           btn('🚀 Activer Kalimati maintenant ✅', async () => {
+            if (dryRun) {
+              closeWizard();
+              window.alert('Essai terminé : rien n’a été changé sur ce téléphone.');
+              if (onDone) onDone();
+              return;
+            }
             await saveProfile({
               name: draft.name,
               age: draft.age,
@@ -423,7 +431,8 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
       await db.setSetting('familyEncryptionKey', familyKey);
     }
     const invites = await getBetaInvites();
-    const myInvite = invites.find((i) => i.code === activeCode) || invites[0];
+    // Lot AL (A05-38) : sans code d'invitation il n'y a plus de ligne à soi ; ne jamais prendre celle d'une autre famille.
+    const myInvite = invites.find((i) => i.code === activeCode) || null;
 
     const roleSelect = h('select', {},
       h('option', { value: 'AVS' }, '👩‍🏫 AVS (Auxiliaire de Vie Scolaire / Sociale)'),

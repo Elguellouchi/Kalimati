@@ -3,7 +3,7 @@
 // Version : v10.79 (lot design J). Aucun indicateur inventé : chaque chiffre vient de db.js.
 // Dépendances : util.js, ui-icons.js.
 // API exportée : shortDate, adminHead, adminIconButton, adminStatusChip, adminScopeBanner, adminEmptyState,
-//   adminGateCard, adminSetupCard, adminKpiRow, adminQuotaLine, adminInviteCard, adminFreshInvite,
+//   adminGateCard, adminSetupCard, adminReadErrorCard, adminKpiRow, adminQuotaLine, adminInviteCard, adminFreshInvite,
 //   adminFeedbackCard, adminDetails.
 // État partagé : aucun. Journal : les erreurs remontent par le rappel onError fourni par admin-beta.js.
 // Tests : tools/capture-lot-i.mjs (T09 la porte, T10 le tableau de bord).
@@ -18,7 +18,7 @@ export function shortDate(value) {
   return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
 }
 
-// Traduction d’une erreur attrapée en une phrase lisible, sans donnée personnelle.
+// Transmet une erreur attrapée à la console, qui l’écrit au journal. L’écran affiche sa propre phrase.
 function reportError(onError, where, err) {
   if (typeof onError === 'function') onError(where, err);
 }
@@ -79,7 +79,7 @@ export function adminGateCard({ onSubmit, onError }) {
     const value = input.value;
     if (!value.trim()) { error.textContent = 'Écrivez la phrase de passe.'; input.focus(); return; }
     button.disabled = true;
-    let message = null;
+    let message;
     try {
       message = await onSubmit(value);
     } catch (err) {
@@ -121,7 +121,7 @@ export function adminSetupCard({ minLength, onSave, onError }) {
   const submit = async () => {
     error.textContent = '';
     button.disabled = true;
-    let message = null;
+    let message;
     try {
       message = await onSave(first.value, second.value);
     } catch (err) {
@@ -144,6 +144,15 @@ export function adminSetupCard({ minLength, onSave, onError }) {
     button);
 }
 
+// ---------- Lecture ratée : ni porte ouverte, ni nouvelle phrase, seulement « Réessayer » (A05-22) ----------
+export function adminReadErrorCard({ onRetry }) {
+  return h('section', { class: 'ds-card ds-card--pad ac-gate' },
+    h('span', { class: 'ac-gate-icon', 'aria-hidden': 'true' }, appIcon('lock', 22)),
+    h('h3', {}, 'Phrase de passe'),
+    h('p', { class: 'note', role: 'status' }, 'Lecture impossible sur ce téléphone.'),
+    h('button', { type: 'button', class: 'ds-btn ds-btn--primary ac-wide', onclick: onRetry }, 'Réessayer'));
+}
+
 // ---------- T10 · Trois indicateurs réels ----------
 export function adminKpiRow(items) {
   return h('div', { class: 'ac-kpis' }, ...items.map((item) => h('div', { class: 'ac-kpi' },
@@ -161,7 +170,7 @@ export function adminQuotaLine({ active, max }) {
 }
 
 // ---------- T10 · Une invitation réelle : code, quota, dernière ouverture ----------
-export function adminInviteCard({ invite, waHref, onCopy, onGrow, onReset, onToggleStatus, onRemove, onError }) {
+export function adminInviteCard({ invite, url, waHref, onCopy, onGrow, onReset, onToggleStatus, onRemove, onError }) {
   const lines = [`Code ${invite.code} · ${invite.usedDevices || 0} / ${invite.maxDevices || 3} appareils`];
   if (invite.lastSeen) {
     const version = invite.appVersion && invite.appVersion !== '—' ? ` · ${invite.appVersion}` : '';
@@ -173,6 +182,8 @@ export function adminInviteCard({ invite, waHref, onCopy, onGrow, onReset, onTog
 
   const copyLabel = h('span', {}, 'Copier');
   const copyButton = h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => copy(copyButton, copyLabel) }, copyLabel);
+  // A05-44 : « Copier à la main » sans l’adresse à l’écran ne servait à rien. Elle apparaît quand la copie est refusée.
+  const manualUrl = h('code', { class: 'magic-url ac-fresh-url', translate: 'no', hidden: true }, url);
 
   const copy = async (button, label) => {
     button.disabled = true;
@@ -180,6 +191,7 @@ export function adminInviteCard({ invite, waHref, onCopy, onGrow, onReset, onTog
     try { ok = await onCopy(invite); } catch (err) { reportError(onError, 'copy_invite', err); }
     button.disabled = false;
     label.textContent = ok ? 'Copié' : 'Copier à la main';
+    manualUrl.hidden = ok;
   };
 
   return h('article', { class: 'ac-invite' },
@@ -198,7 +210,8 @@ export function adminInviteCard({ invite, waHref, onCopy, onGrow, onReset, onTog
           h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => onReset(invite) }, 'Réinitialiser le téléphone'),
           h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => onToggleStatus(invite) },
             invite.status === 'suspended' ? 'Réactiver' : 'Suspendre'),
-          h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => onRemove(invite) }, 'Supprimer')))));
+          h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => onRemove(invite) }, 'Supprimer')))),
+    manualUrl);
 }
 
 // ---------- T10 · Le lien fraîchement créé, prêt à envoyer ----------
@@ -217,7 +230,7 @@ export function adminFreshInvite({ invite, url, waHref, onCopy, onTest, onError 
   return h('section', { class: 'ds-card ds-card--pad ac-fresh' },
     h('div', { class: 'ac-fresh-top' },
       h('b', {}, `Lien prêt pour ${invite.label || invite.code}`),
-      h('span', { class: 'ds-chip ds-chip--info' }, `${invite.maxDevices} appareils`)),
+      h('span', { class: 'ds-chip ds-chip--info' }, invite.maxDevices > 1 ? `${invite.maxDevices} appareils` : '1 appareil')),
     h('code', { class: 'magic-url ac-fresh-url' }, url),
     h('div', { class: 'ac-invite-actions' },
       h('a', { class: 'pro-btn pro-btn--primary pro-btn--sm ac-btn', href: waHref, target: '_blank', rel: 'noopener' }, 'Envoyer sur WhatsApp'),

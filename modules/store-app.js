@@ -9,7 +9,7 @@
 //        gratuit se met en pause après une semaine sans usage), et les questionnaires de
 //        confidentialité des stores restent à « aucune donnée collectée ».
 // Dépendances : ./native-bridge.js (isNativeApp), ./languages.js (getDarijaScript).
-// API exportée : isStoreApp, STORE_PRIVACY_URL, storeAppTexts, storeLangFromHtml, storeTextsForPage.
+// API exportée : isStoreApp, STORE_PRIVACY_URL, STORE_PRIVACY_URL_AR, privacyUrlForPage, storeAppTexts, storeLangFromHtml, storeTextsForPage.
 // État partagé : aucun. Aucune requête, aucun stockage : des chaînes fixes et une lecture de window.Capacitor.
 // Journal erreurs : aucun (isNativeApp attrape déjà ses erreurs).
 // Tests : tools/test-lot-ab.mjs.
@@ -22,6 +22,8 @@ export const isStoreApp = () => isNativeApp();
 // Page publique exigée par Apple et Google. Le lien s'ouvre dans le navigateur du téléphone,
 // seulement quand l'adulte le touche : aucune requête au chargement.
 export const STORE_PRIVACY_URL = 'https://www.kalimati.ma/confidentialite';
+// La même page en arabe (adresse notée dans docs/stores/app-store-fiche.md), pour l'arabe et la darija (A05-51).
+export const STORE_PRIVACY_URL_AR = 'https://www.kalimati.ma/ar/confidentialite';
 
 // Aucun mot médical, aucune promesse « bientôt » (Apple refuse les fonctions annoncées pour plus tard).
 const FR = {
@@ -46,10 +48,12 @@ const DR_ARABIC = {
 };
 
 const DR_LATIN = {
-  team: 'F l’application dial store, kolchi kayb9a f had tilifoun. Mode équipe, synchronisation w l’Espace Pro Cloud kaynin f la version web dial Kalimati.',
-  counter: 'L’application dial store ma katsifet 7ta 3eddad : store kay7seb tatbitat b wa7do.',
+  // Lot AL (A05-50) : la phrase darija ci-dessus, recopiée en lettres latines. Seuls les noms de menus restent en
+  // français, entre guillemets : c'est ainsi qu'ils sont écrits à l'écran dans cette écriture.
+  team: 'F tatbi9 dial lmatjar, kolchi kayb9a f had tilifoun. « Mode équipe », « Synchronisation » w « Espace Pro Cloud » kaynin f noskha dial lweb dial Kalimati.',
+  counter: 'Tatbi9 dial lmatjar ma kaysifet 7ta 3eddad : lmatjar kay7seb tatbitat b wa7do.',
   privacy: 'Siyasat l khoussoussiya',
-  privacyNote: 'Sse77a kat7al f navigateur.',
+  privacyNote: 'Sef7a kat7el f lmotasaffi7.',
 };
 
 // Français pour « fr » et toute langue non gérée ; arabe pour « ar » ; darija selon l'écriture.
@@ -67,6 +71,11 @@ export function storeLangFromHtml(htmlLang) {
   if (value === 'ar-Latn') return { lang: 'dr', script: 'latin' };
   if (/^ar\b/i.test(value)) return { lang: 'ar', script: getDarijaScript() };
   return { lang: 'fr', script: getDarijaScript() };
+}
+
+// Page de confidentialité dans la langue affichée : arabe pour l'arabe et la darija, français sinon.
+export function privacyUrlForPage(doc = globalThis.document) {
+  return storeLangFromHtml(doc?.documentElement?.lang).lang === 'fr' ? STORE_PRIVACY_URL : STORE_PRIVACY_URL_AR;
 }
 
 // Textes dans la langue affichée par la page, pour les écrans qui ne reçoivent pas la langue.

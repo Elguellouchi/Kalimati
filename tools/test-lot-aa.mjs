@@ -144,7 +144,8 @@ assert.equal(proCabinet.includes('Ce patient n’est pas lié'), false);
 const proBackend = read('modules/pro-backend.js');
 assert.equal(proBackend.includes('un de vos patients'), false, 'pro-backend : message 409 sans « patients »');
 assert.equal(proBackend.includes('label: `Patient ${'), false, 'pro-backend : libellé automatique sans « Patient »');
-assert.ok(proBackend.includes('label: `Enfant ${localByCode.size + 1}`'), 'pro-backend : libellé automatique « Enfant »');
+// Lot AL (A05-29) : le numéro ne vient plus du nombre de dossiers (trois « Enfant 3 » d'affilée) mais du prochain numéro libre.
+assert.ok(proBackend.includes('label: `Enfant ${nextChildNumber('), 'pro-backend : libellé automatique « Enfant », numéro jamais répété');
 assert.ok(proBackend.includes('PLACEHOLDER_LABEL_RE = /^(?:Patient|Enfant)') && proBackend.includes('+$/;'), 'pro-backend : anciens et nouveaux libellés reconnus');
 const viewsHome = raw('modules/views-home.js');
 const viewsHomeCode = viewsHome.split('\n').filter((line) => !line.trimStart().startsWith('//')).join('\n');

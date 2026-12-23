@@ -44,8 +44,12 @@ assert.deepEqual(summary.accounts.byStatus, { active: 2, pending: 1, suspended: 
 assert.equal(summary.children.total, 9);
 assert.equal(summary.children.archived, 2);
 assert.equal(summary.children.active30d, 6);
-assert.equal(summary.childrenPerPro.average, 2.25, '(3 + 0 + 6 + 0) / 4');
+// Lot AL (A05-36) : « par praticien » = les praticiens actifs seulement. Avant, l'administrateur et les comptes en attente
+// (toujours 0 dossier) tiraient les deux chiffres vers le bas : 2,25 au lieu de 1,5 ici, et 2 au lieu de 4 pour un seul praticien.
+assert.equal(summary.childrenPerPro.average, 1.5, 'p1 et p2 seulement : (3 + 0) / 2');
 assert.equal(summary.childrenPerPro.median, 1.5, '(0 + 3) / 2');
+assert.equal(computeAdminSummary({ pros: [...payload.pros.slice(0, 1), { pro_id: 'adm', role: 'admin', status: 'active', children_count: 0 }] }).childrenPerPro.average, 3,
+  'le compte administrateur ne compte pas comme un praticien');
 
 // Le serveur absent : répartition et total recalculés côté client, jamais inventés ailleurs.
 const fallback = computeAdminSummary({ pros: payload.pros });

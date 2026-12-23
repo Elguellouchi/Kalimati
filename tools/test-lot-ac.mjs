@@ -24,7 +24,7 @@ assert.match(storeBox, /exportEncryptedBackup/);
 ok('L AC-01 — appli des stores : sauvegarde chiffrée seulement, sans lien d’équipe ni retour « Bêta »');
 
 // L AC-02 : l'assistant de bienvenue ne parle ni de Bêta ni de code d'invitation dans l'appli des stores.
-assert.match(files, /export async function openSetupWizard\(\{ inviteCode = '', onDone \} = \{\}\) \{\n  const store = isStoreApp\(\);/);
+assert.match(files, /export async function openSetupWizard\(\{ inviteCode = '', onDone, dryRun = false \} = \{\}\) \{\n  const store = isStoreApp\(\);/);
 assert.match(files, /store \? h\('h2', \{\}, '👋 Bienvenue dans Kalimati !'\)/);
 assert.match(files, /\.\.\.\(store \? \[\] : \[h\('label', \{ class: 'field' \}, '🎟️ Votre code d’invitation Bêta', codeInput\)\]\)/);
 assert.match(files, /\.\.\.\(isStoreApp\(\) \? \[\] : \[`Code d'invitation Bêta/);

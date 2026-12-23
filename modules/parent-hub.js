@@ -12,7 +12,7 @@
 
 import { h, svgNode } from './util.js';
 import { appIcon } from './ui-icons.js';
-import { STORE_PRIVACY_URL, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96) : lien confidentialité
+import { STORE_PRIVACY_URL, privacyUrlForPage, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96) : lien confidentialité
 import { firstName } from './aba.js';
 import { listChildren } from './child-profiles.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
@@ -56,9 +56,10 @@ export const HUB_SECTIONS = [
 // (exigence App Store et Google Play). Un simple lien : rien ne part tant que l'adulte ne le touche pas.
 function privacyLink() {
   const texts = storeTextsForPage();
-  return h('p', { class: 'hub-help hub-privacy-link' },
-    h('a', { href: STORE_PRIVACY_URL, target: '_blank', rel: 'noopener noreferrer', id: 'privacy-policy-link' }, texts.privacy),
-    ' · ', texts.privacyNote);
+  const link = h('a', { href: STORE_PRIVACY_URL, target: '_blank', rel: 'noopener noreferrer', id: 'privacy-policy-link' }, texts.privacy);
+  // Lot AL (A05-51) : la page suit la langue affichée au moment du toucher (elle peut changer après l'ouverture).
+  link.addEventListener('click', () => { link.href = privacyUrlForPage(); });
+  return h('p', { class: 'hub-help hub-privacy-link' }, link, ' · ', texts.privacyNote);
 }
 
 const byId = (id) => document.getElementById(id);

@@ -3,7 +3,7 @@
 // API exportée : adminDashboardScreen, filterAndSortPros, adminStatusLabel.
 // État partagé : aucun state.* (état local à l'écran).
 // Journal : LOG_TYPES.JS_RUNTIME (échec de chargement, sans identité).
-// Tests : tools/test-admin-stats.mjs.
+// Tests : tools/test-admin-stats.mjs, tools/test-lot-al-a05.mjs.
 //
 // Réservé au rôle « admin ». Le serveur vérifie aussi ce rôle (RPC security definer) :
 // l'écran ne fait que refléter un refus éventuel. Aucune donnée nominative patient n'est
@@ -11,15 +11,15 @@
 // avec l'identifiant technique, la spécialité, le statut, les dates et les nombres.
 
 import { h, btn } from './util.js';
-import { loadAdminStats, setProAccountStatus, filterAndSortPros, adminStatusLabel } from './pro-backend.js';
+import { loadAdminStats, setProAccountStatus, filterAndSortPros, adminStatusLabel, localDayOf } from './pro-backend.js';
 
 // Filtrer/trier et libellés de statut sont testés sans DOM : leur logique vit dans pro-backend.js.
 export { filterAndSortPros, adminStatusLabel };
 
+// Jour du téléphone, pas celui du serveur : à 0 h 30 au Maroc, l'heure du serveur dit encore « la veille » (A05-37).
 const shortDate = (value) => {
-  if (!value) return '—';
-  const day = String(value).slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? `${day.slice(8)}/${day.slice(5, 7)}/${day.slice(0, 4)}` : '—';
+  const day = localDayOf(value);
+  return day ? `${day.slice(8)}/${day.slice(5, 7)}/${day.slice(0, 4)}` : '—';
 };
 
 const daysSince = (value) => {
@@ -28,8 +28,6 @@ const daysSince = (value) => {
   if (!Number.isFinite(ts)) return null;
   return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
 };
-
-// Tri et filtre de la table des praticiens (logique pure, testée).
 
 function kpi(emoji, value, label) {
   return h('div', { class: 'cab-kpi' },
@@ -58,6 +56,7 @@ export function adminDashboardScreen({ onBack = null } = {}) {
   let sortField = 'createdAt';
   let sortDir = 'desc';
   let busy = false;
+  let tableHolder = null; // la table se repeint seule : le champ de recherche garde le clavier et le curseur (A05-21)
 
   const goBack = () => { if (typeof onBack === 'function') onBack(); };
 
@@ -97,17 +96,24 @@ export function adminDashboardScreen({ onBack = null } = {}) {
     }
   }
 
+  function paintTable(focusField = '') {
+    if (!tableHolder || !state.summary) return;
+    tableHolder.replaceChildren(table(state.summary));
+    if (focusField) tableHolder.querySelector(`[data-tri="${focusField}"]`)?.focus();
+  }
+
   function table(summary) {
     const rows = filterAndSortPros(summary.pros, { query, status, sortField, sortDir });
     const header = (label, field) => h('th', {},
       h('button', {
         type: 'button',
         class: 'btn ghost tiny',
+        'data-tri': field,
         'aria-label': `Trier par ${label}`,
         onclick: () => {
           if (sortField === field) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
           else { sortField = field; sortDir = field === 'createdAt' ? 'desc' : 'asc'; }
-          draw();
+          paintTable(field);
         },
       }, `${label}${sortField === field ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}`));
 
@@ -168,11 +174,11 @@ export function adminDashboardScreen({ onBack = null } = {}) {
       placeholder: 'Filtrer par identifiant, spécialité ou n° d’ordre…',
       'aria-label': 'Filtrer les praticiens',
       value: query,
-      oninput: (event) => { query = event.target.value; draw(); },
+      oninput: (event) => { query = event.target.value; paintTable(); },
     });
     const statusSelect = h('select', {
       'aria-label': 'Filtrer par statut',
-      onchange: (event) => { status = event.target.value; draw(); },
+      onchange: (event) => { status = event.target.value; paintTable(); },
     },
     h('option', { value: 'all', selected: status === 'all' ? '' : null }, 'Tous les statuts'),
     h('option', { value: 'active', selected: status === 'active' ? '' : null }, 'Actifs'),
@@ -182,6 +188,7 @@ export function adminDashboardScreen({ onBack = null } = {}) {
     const specialtyChips = Object.entries(summary.accounts.bySpecialty)
       .map(([name, count]) => h('span', { class: 'chip' }, `${name} : ${count}`));
 
+    tableHolder = h('div', {});
     root.replaceChildren(
       h('div', { class: 'cab-head' },
         h('div', { class: 'row spread' },
@@ -202,9 +209,10 @@ export function adminDashboardScreen({ onBack = null } = {}) {
         h('div', { class: 'row wrap' }, Object.entries(summary.accounts.byStatus).map(([name, count]) => h('span', { class: 'chip' }, `${adminStatusLabel(name)} : ${count}`)))),
       h('section', { class: 'card-box stack' },
         h('div', { class: 'row wrap' }, search, statusSelect),
-        table(summary)),
+        tableHolder),
       h('p', { class: 'note' }, '🔒 Agrégats uniquement. L’activation ou la suspension ne supprime aucune donnée.'),
     );
+    paintTable();
   }
 
   draw();

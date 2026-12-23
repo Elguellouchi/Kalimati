@@ -1,17 +1,19 @@
 // pro-backend.js — Liaison des comptes professionnels de santé avec Supabase (dossiers, fiches, cabinet).
-// Lot Pro. Dépendances : db.js, pro-auth.js, followup-schema.js ; error-log.js chargé à la demande.
-// API exportée (production) : getProProfile, createProChildAccount, listProChildren,
-//   archiveProChild, revokeProChildLink, syncProCabinetFollowups, proChildKey, proPairingLinkFor.
+// Lot Pro. Dépendances : db.js, util.js (dayKey), pro-auth.js, pro-fiches.js, followup-schema.js ; cloud-sync.js (adresse du serveur)
+//   et error-log.js chargés à la demande.
+// API exportée (production) : getProProfile, createProChildAccount, listProChildren, linkProChildrenLocally,
+//   archiveProChild, unarchiveProChild, revokeProChildLink, syncProCabinetFollowups, lastProSync, proPairingLinkFor.
 // API exportée (logique pure, testée sans réseau) : PRO_PAIRING_RE, newPairingKey, pairingKeyProblem,
 //   roomHashForKey, writeTokenForKey, pairingLink, snapshotOfCard, mergeSnapshotIntoRecord,
 //   normalizeProChildRow, computeAdminSummary, filterAndSortPros, adminStatusLabel,
-//   medianOf, meanOf, createProChildStore, PRO_LIMITS, PRO_ERROR_MESSAGES, proErrorMessage,
+//   medianOf, meanOf, PRO_LIMITS, PRO_ERROR_MESSAGES, proErrorMessage, localDayOf, nextChildNumber,
 //   proChildCreatePayload, isLocalNickname, cleanNickname, withLocalNickname,
-//   applyServerNickname, localNicknameOf, PLACEHOLDER_LABEL_RE, pushFollowupBatch, isBriefRefusal.
+//   applyServerNickname, localNicknameOf, PLACEHOLDER_LABEL_RE, pushFollowupBatch, isBriefRefusal,
+//   cardSignature, sameCard, mergeServerCard, pushAllCards.
 // Lot M (v10.83) : le surnom d'un dossier reste dans le téléphone ; le serveur ne reçoit que le code.
 // État partagé : aucun state.* ; réglages IndexedDB (clés d'appairage par dossier, date de synchro).
 // Journal : LOG_TYPES.JS_RUNTIME (échecs RPC, codes HTTP seuls).
-// Tests : tools/test-pro-backend.mjs, tools/test-admin-stats.mjs.
+// Tests : tools/test-pro-backend.mjs, tools/test-admin-stats.mjs, tools/test-lot-al-a05.mjs.
 //
 // Décisions Aziz appliquées : profil créé côté serveur (trigger auth.users), aucun
 // chiffrement de bout en bout, quotas serveur 50 dossiers / 12 instantanés / 64 Ko.
@@ -23,13 +25,16 @@
 // - Lot M : le surnom du dossier ne quitte jamais le téléphone (envoi p_alias_label vide, instantanés sans label).
 
 import * as db from '../db.js';
-import { newFollowupCode, normalizeFollowup, CODE_RE, FOLLOWUP_KIND, FOLLOWUP_VERSION } from './followup-schema.js';
+import { dayKey } from './util.js';
+import { newFollowupCode, normalizeFollowup, CODE_RE } from './followup-schema.js';
 import { proAuthHeaders, getProSession, proGuard } from './pro-auth.js';
+import { MAX_SNAPSHOTS, sha256Hex, snapshotOfCard, cardSignature, sameCard, mergeServerCard } from './pro-fiches.js';
+
+export { cleanSnapshot, snapshotOfCard, mergeSnapshotIntoRecord, cardSignature, sameCard, mergeServerCard } from './pro-fiches.js';
 
 export const PRO_CHILD_KEYS_KEY = 'proChildLinkKeys';
 export const PRO_LAST_SYNC_KEY = 'proLastSyncAt';
 const RPC_TIMEOUT_MS = 15000;
-const MAX_SNAPSHOTS = 12;
 const MAX_PUSH_BATCH = 200;
 // Quotas serveur (décision Aziz). Le client les reflète, le serveur les impose.
 export const PRO_LIMITS = Object.freeze({
@@ -40,24 +45,12 @@ export const PRO_LIMITS = Object.freeze({
 });
 const PAIRING_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const PRO_PAIRING_RE = /^KALI-PRO-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
-const SNAPSHOT_ALLOWED = new Set([
-  'kind', 'v', 'code', 'day', 'ageBand', 'autonomy', 'totals', 'goals', 'days',
-  'intervenants', 'environments', 'prompts', 'routines', 'abc', 'ortho', 'atec',
-  'brief', // Lot X (L X-14) : résumé 60 secondes facultatif ; le serveur peut le refuser.
-]);
 const AVATARS = ['🦊', '🐨', '🦉', '🐬', '🦋', '🐢', '🐝', '🦄', '🐙', '🐳', '🦜', '🐼', '🦁', '🐰', '🐸', '🦕'];
 
-// Journal et garde chargés à la demande : les modules d'erreur et de politique réseau
-// importent le DOM (util.js), alors que ce fichier doit rester importable en test Node.
+// Journal chargé à la demande : ce fichier doit rester importable en test Node, sans navigateur.
 const journal = (detail) => import('./error-log.js')
   .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/pro-backend.js', sev: 'warn' }))
   .catch(() => {});
-
-const sha256Hex = async (text) => {
-  const bytes = new TextEncoder().encode(String(text));
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-};
 
 // ---------------------------------------------------------------------------
 // 1. Logique pure (sans réseau, sans DOM) — utilisée par les modules et les tests
@@ -94,34 +87,6 @@ export function pairingLink(key, { origin, pathname } = {}) {
   return `${base}${path}#key=${clean}`;
 }
 
-// Copie blanche d'une fiche : seules les clés du schéma v1 sont conservées.
-export function cleanSnapshot(raw) {
-  if (!raw || typeof raw !== 'object') return null;
-  const out = {};
-  for (const [key, value] of Object.entries(raw)) {
-    if (!SNAPSHOT_ALLOWED.has(key)) continue;
-    try { out[key] = JSON.parse(JSON.stringify(value)); } catch { /* valeur non sérialisable : écartée */ continue; }
-  }
-  return out;
-}
-
-// Garantit qu'une fiche envoyée au serveur est le schéma v1 normalisé (rien d'autre).
-export function snapshotOfCard(card) {
-  const normalized = normalizeFollowup(card);
-  return cleanSnapshot(normalized);
-}
-
-// Fusion locale d'un instantané reçu : un envoi le même jour remplace celui du jour,
-// 12 fiches maximum, tri par date (même règle que le cabinet v10.16).
-export function mergeSnapshotIntoRecord(record, card) {
-  const base = record && typeof record === 'object' ? record : {};
-  const snapshots = Array.isArray(base.snapshots) ? base.snapshots : [];
-  const kept = snapshots.filter((snap) => snap && snap.day !== card.day);
-  const nextSnapshots = [...kept, card].sort((a, b) => String(a.day).localeCompare(String(b.day))).slice(-MAX_SNAPSHOTS);
-  const updatedDay = [base.updatedDay, card.day].filter(Boolean).sort().pop() || card.day;
-  return { ...base, snapshots: nextSnapshots, updatedDay };
-}
-
 export function normalizeProChildRow(row) {
   if (!row || typeof row !== 'object') return null;
   const code = typeof row.patient_code === 'string' ? row.patient_code.trim().toUpperCase() : '';
@@ -138,6 +103,14 @@ export function normalizeProChildRow(row) {
   };
 }
 
+// Jour local d'une heure du serveur (UTC) : à 0 h 30 au Maroc, le serveur dit encore « la veille » (A05-37).
+export function localDayOf(value) {
+  const text = String(value || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const date = new Date(text);
+  return text && !Number.isNaN(date.getTime()) ? dayKey(date) : '';
+}
+
 // ---------------------------------------------------------------------------
 // 1 bis. Surnom du dossier (Lot M) : le téléphone d'abord, jamais le serveur
 // ---------------------------------------------------------------------------
@@ -148,14 +121,15 @@ export const PLACEHOLDER_LABEL_RE = /^(?:Patient|Enfant)\s+\d+$/;
 
 export function isLocalNickname(record) {
   if (!record || typeof record !== 'object') return false;
-  if (record.labelIsPlaceholder === true) return false;
+  // A05-12 : seul le texte décide. Le drapeau labelIsPlaceholder restait à « vrai » après un renommage dans le
+  // cabinet, et le surnom tapé par l'adulte était ignoré puis remplacé par l'ancien surnom du serveur.
   const label = typeof record.label === 'string' ? record.label.trim() : '';
   return Boolean(label) && !PLACEHOLDER_LABEL_RE.test(label);
 }
 
 // Même nettoyage que le cabinet local : 40 caractères au plus, sans caractère de contrôle.
 export function cleanNickname(value) {
-  return String(value || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  return String(value || '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
 }
 
 // M-01 : contenu exact envoyé à kalimati_pro_child_create. Le surnom est volontairement
@@ -204,6 +178,13 @@ export function localNicknameOf(records, code) {
   return isLocalNickname(record) ? cleanNickname(record.label) : '';
 }
 
+// Prochain numéro libre pour un libellé automatique : jamais deux « Enfant 3 » (A05-29, A07-17).
+export function nextChildNumber(records) {
+  const list = Array.isArray(records) ? records : [];
+  const used = list.map((rec) => Number(/^(?:Patient|Enfant)\s+(\d+)$/.exec(rec?.label || '')?.[1]) || 0);
+  return Math.max(list.length, ...used) + 1;
+}
+
 export const meanOf = (values) => {
   const list = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
   if (!list.length) return null;
@@ -241,7 +222,8 @@ export function computeAdminSummary(payload = {}) {
     if (pro.status) byStatus[pro.status] = (byStatus[pro.status] || 0) + 1;
   }
 
-  const counts = pros.map((pro) => pro.childrenCount);
+  // A05-36 : « par praticien » = les praticiens actifs. L'administrateur et les comptes en attente n'ont pas de dossier.
+  const counts = pros.filter((pro) => pro.role !== 'admin' && pro.status === 'active').map((pro) => pro.childrenCount);
   const children = payload.children && typeof payload.children === 'object' ? payload.children : {};
   return {
     pros,
@@ -285,73 +267,9 @@ export function filterAndSortPros(pros, { query = '', status = 'all', sortField 
   return list.sort((a, b) => (valueOf(a) - valueOf(b)) * direction || String(a.proId).localeCompare(String(b.proId)));
 }
 
-// Petit magasin en mémoire qui reproduit le contrat RLS (isolation par pro_id).
-// Utilisé UNIQUEMENT par les tests : il ne remplace pas les fonctions RPC en production.
-export function createProChildStore(seed = {}) {
-  const accounts = (seed.accounts || []).map((a) => ({ status: 'active', ...a }));
-  const children = (seed.children || []).map((c) => ({ status: 'active', ...c }));
-  const active = (proId) => accounts.some((a) => a.id === proId && a.status === 'active');
-  return {
-    accounts,
-    children,
-    list(proId) {
-      if (!proId) throw Object.assign(new Error('authentification requise'), { code: 42501 });
-      return children.filter((c) => c.pro_id === proId);
-    },
-    create(proId, { patientCode, aliasLabel = '', roomHash = '', writeTokenHash = '' } = {}) {
-      if (!active(proId)) throw Object.assign(new Error('compte professionnel non activé'), { code: 42501 });
-      const code = String(patientCode || '').trim().toUpperCase();
-      if (!CODE_RE.test(code)) throw new Error('code dossier invalide (attendu : KALI-XXXX)');
-      if (children.some((c) => c.pro_id === proId && c.patient_code === code)) {
-        throw Object.assign(new Error('code déjà utilisé'), { code: 409 });
-      }
-      const activeCount = children.filter((c) => c.pro_id === proId && c.status === 'active').length;
-      if (activeCount >= PRO_LIMITS.activeChildren) {
-        throw Object.assign(new Error('quota_dossiers_50'), { code: 400 });
-      }
-      const row = {
-        id: `child-${children.length + 1}`,
-        pro_id: proId,
-        patient_code: code,
-        alias_label: String(aliasLabel || '').slice(0, 40),
-        room_hash: roomHash || null,
-        write_token_hash: writeTokenHash || null,
-        status: 'active',
-        created_at: new Date().toISOString(),
-        last_sync_at: null,
-      };
-      children.push(row);
-      return row;
-    },
-    archive(proId, childId) {
-      const row = children.find((c) => c.id === childId && c.pro_id === proId);
-      if (!row) throw Object.assign(new Error('dossier introuvable ou non autorisé'), { code: 42501 });
-      row.status = 'archived';
-      return true;
-    },
-    revoke(proId, childId) {
-      const row = children.find((c) => c.id === childId && c.pro_id === proId);
-      if (!row) throw Object.assign(new Error('dossier introuvable ou non autorisé'), { code: 42501 });
-      row.room_hash = null;
-      row.write_token_hash = null;
-      return true;
-    },
-    followupsOf(proId, childId) {
-      const row = children.find((c) => c.id === childId && c.pro_id === proId);
-      if (!row) throw Object.assign(new Error('dossier introuvable ou non autorisé'), { code: 42501 });
-      return row.followups || [];
-    },
-  };
-}
-
 // ---------------------------------------------------------------------------
 // 2. Réseau : une seule porte vers Supabase (RPC) avec délai et erreurs neutres
 // ---------------------------------------------------------------------------
-
-const baseUrl = () => {
-  // La même URL publique que la synchro v10.3 (pré-remplie, aucun réglage à saisir).
-  return (globalThis.__KALIMATI_SUPABASE_URL__ || 'https://ytemnsbigymgvogarzzp.supabase.co').replace(/\/$/, '');
-};
 
 // Messages français pour les refus serveur porteurs d'un code stable (quotas, numéro).
 // Le serveur renvoie par exemple {"code":"23514","message":"quota_dossiers_50"}.
@@ -359,8 +277,11 @@ export const PRO_ERROR_MESSAGES = Object.freeze({
   quota_dossiers_50: 'Limite atteinte : 50 dossiers actifs par praticien. Archivez un dossier avant d’en créer un nouveau.',
   quota_snapshot_64k: 'Instantané trop volumineux : 64 Ko maximum.',
   quota_batch_200: 'Trop de fiches dans un envoi : 200 maximum. Relancez la synchronisation.',
-  rpps_invalide: 'Numéro RPPS / n° d’ordre / INPE invalide ou manquant (8 à 20 chiffres).',
   rpps_requis_activation: 'Activation impossible : le praticien doit d’abord renseigner son numéro RPPS / INPE.',
+  // A05-19 : la vraie raison d'un refus 403, au lieu de « compte non autorisé ».
+  'compte professionnel non activé': 'Votre compte n’est pas actif : un administrateur doit vérifier votre numéro et l’activer.',
+  'dossier introuvable ou non autorisé': 'Ce dossier est déjà archivé, ou il n’est pas à vous.',
+  'accès administrateur requis': 'Réservé aux administrateurs.',
 });
 
 function rpcErrorFor(status) {
@@ -379,67 +300,65 @@ export function proErrorMessage(status, serverMessage = '') {
   return rpcErrorFor(status);
 }
 
-async function rpc(name, params = {}, { retryAuth = true } = {}) {
-  await proGuard();
-  const headers = await proAuthHeaders();
+// Un envoi et la lecture complète de sa réponse, sous un seul délai : le minuteur n'est coupé qu'à la fin (A05-32).
+async function postRpc(name, headers, params) {
+  // Même adresse que la connexion et la synchro (cloud-sync.js) : une seule copie dans l'application (A05-34).
+  const { DEFAULT_SUPABASE_URL } = await import('./cloud-sync.js');
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = setTimeout(() => ctrl?.abort(), RPC_TIMEOUT_MS);
-  let response;
   try {
-    response = await fetch(`${baseUrl()}/rest/v1/rpc/${name}`, {
+    const response = await fetch(`${DEFAULT_SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${name}`, {
       method: 'POST',
       headers,
       body: JSON.stringify(params),
       ...(ctrl ? { signal: ctrl.signal } : {}),
     });
+    return { ok: response.ok, status: response.status, text: await response.text() };
   } catch (err) {
     if (err?.name === 'AbortError') {
       void journal(`pro_rpc_timeout_${name}`);
-      throw new Error('Le serveur ne répond pas (délai dépassé). Réessayez plus tard.');
+      throw new Error('Le serveur ne répond pas (délai dépassé). Réessayez plus tard.', { cause: err });
     }
     void journal(`pro_rpc_network_${name}`);
-    throw new Error('Impossible de joindre le serveur. Vérifiez la connexion internet.');
+    throw new Error('Impossible de joindre le serveur. Vérifiez la connexion internet.', { cause: err });
   } finally {
     clearTimeout(timer);
   }
+}
 
-  if (response.status === 401 && retryAuth) {
-    // Jeton expiré : on tente UN renouvellement, sans boucle.
-    try {
-      const fresh = await proAuthHeaders({ forceRefresh: true });
-      const retry = await fetch(`${baseUrl()}/rest/v1/rpc/${name}`, {
-        method: 'POST',
-        headers: fresh,
-        body: JSON.stringify(params),
-      });
-      if (retry.ok) return parseRpcBody(await retry.text());
-      response = retry;
-    } catch {
-      // repli : on traite la réponse 401 d'origine
-      void journal('pro_rpc_refresh_retry_failed');
-    }
+const serverMessageOf = (text) => {
+  try {
+    const message = JSON.parse(text)?.message;
+    return typeof message === 'string' ? message : '';
+  } catch { return ''; }
+};
+
+async function rpc(name, params = {}) {
+  await proGuard();
+  let answer = await postRpc(name, await proAuthHeaders(), params);
+  if (answer.status === 401) {
+    // Jeton refusé : UN renouvellement, sans boucle. S'il échoue, on dit sa vraie raison
+    // (session expirée, ou serveur injoignable), pas toujours « Session expirée ».
+    answer = await postRpc(name, await proAuthHeaders({ forceRefresh: true }), params);
   }
-
-  if (!response.ok) {
-    void journal(`pro_rpc_${name}_${response.status}`);
-    let serverMessage = '';
-    try {
-      const body = JSON.parse(await response.text());
-      serverMessage = typeof body?.message === 'string' ? body.message : '';
-    } catch {
-      serverMessage = '';
-    }
-    const error = new Error(proErrorMessage(response.status, serverMessage));
-    error.code = response.status;
+  if (!answer.ok) {
+    void journal(`pro_rpc_${name}_${answer.status}`);
+    const serverMessage = serverMessageOf(answer.text);
+    const error = new Error(proErrorMessage(answer.status, serverMessage));
+    error.code = answer.status;
     error.serverMessage = serverMessage; // Lot X : le message brut sert au repli sans « brief ».
     throw error;
   }
-  return parseRpcBody(await response.text());
+  return parseRpcBody(answer.text);
 }
 
+// A05-33 : une réponse illisible est une erreur, jamais « rien à afficher ».
 function parseRpcBody(text) {
   if (!text) return null;
-  try { return JSON.parse(text); } catch { return null; }
+  try { return JSON.parse(text); } catch {
+    void journal('pro_rpc_bad_body');
+    throw new Error('Réponse illisible du serveur. Réessayez plus tard.');
+  }
 }
 
 // Lot X (L X-14) : ancien serveur sans « brief » → un seul nouvel essai sans le résumé.
@@ -467,41 +386,78 @@ export async function pushFollowupBatch(batch, { call = rpc, onLog = journal } =
   }
 }
 
+// Le serveur refuse cette fiche-là (et non tout l'envoi : session, réseau, serveur en panne).
+const isCardRefusal = (error) => error?.code === 400 || /dossier inconnu/i.test(error?.serverMessage || '');
+
+// Envoie un lot ; si le serveur le refuse, le coupe en deux jusqu'à isoler la fiche fautive : une seule fiche
+// abîmée n'empêche plus les autres d'arriver (A05-31). Rend { refused } ; onSent reçoit ce qui est vraiment parti.
+// À la 5e fiche refusée, on s'arrête : ce n'est plus une fiche abîmée, c'est le serveur qui refuse tout.
+export async function pushAllCards(entries, {
+  call = rpc, onLog = journal, onSent = () => {}, onBriefRefused = () => {}, budget = { left: 5 },
+} = {}) {
+  if (!entries.length) return { refused: [] };
+  try {
+    await pushFollowupBatch(entries.map((entry) => entry.item), {
+      call,
+      onLog: (event) => { if (event === 'lot_x_pro_brief_refuse') onBriefRefused(); return onLog(event); },
+    });
+    onSent(entries);
+    return { refused: [] };
+  } catch (error) {
+    if (!isCardRefusal(error)) throw error;
+    if (entries.length === 1) {
+      void onLog('pro_push_card_refused');
+      budget.left -= 1;
+      if (budget.left <= 0) throw error;
+      return { refused: entries };
+    }
+    const half = Math.ceil(entries.length / 2);
+    const options = { call, onLog, onSent, onBriefRefused, budget };
+    const first = await pushAllCards(entries.slice(0, half), options);
+    const second = await pushAllCards(entries.slice(half), options);
+    return { refused: [...first.refused, ...second.refused] };
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 3. Actions de production
 // ---------------------------------------------------------------------------
 
+// Rôle et statut du compte connecté (« pending », « active », « suspended »), ou null.
 export async function getProProfile() {
   const rows = await rpc('kalimati_pro_me', {});
   return Array.isArray(rows) ? rows[0] || null : rows;
 }
 
-async function loadChildKeys() {
-  try {
-    const map = await db.getSetting(PRO_CHILD_KEYS_KEY);
-    return map && typeof map === 'object' ? { ...map } : {};
-  } catch {
-    return {};
-  }
-}
-
+// Clés d'appairage : lues et écrites d'un seul bloc. Une lecture ratée n'écrit rien (A05-03) :
+// avant, elle passait pour « aucune clé » et l'écriture suivante effaçait celles des autres dossiers.
 async function saveChildKey(childId, key) {
-  const map = await loadChildKeys();
-  map[childId] = key;
-  try { await db.setSetting(PRO_CHILD_KEYS_KEY, map); } catch { void journal('pro_child_key_save_failed'); }
+  const add = (map) => ({ ...(map && typeof map === 'object' ? map : {}), [childId]: key });
+  try {
+    // Un second essai : cette clé n'existe nulle part ailleurs.
+    await db.updateSetting(PRO_CHILD_KEYS_KEY, add).catch(() => db.updateSetting(PRO_CHILD_KEYS_KEY, add));
+    return true;
+  } catch {
+    void journal('pro_child_key_save_failed');
+    return false;
+  }
 }
 
 async function forgetChildKey(childId) {
-  const map = await loadChildKeys();
-  if (Object.hasOwn(map, childId)) {
-    delete map[childId];
-    try { await db.setSetting(PRO_CHILD_KEYS_KEY, map); } catch { void journal('pro_child_key_forget_failed'); }
-  }
+  try {
+    await db.updateSetting(PRO_CHILD_KEYS_KEY, (map) => {
+      if (!map || typeof map !== 'object' || !Object.hasOwn(map, childId)) return undefined;
+      const rest = { ...map };
+      delete rest[childId];
+      return rest;
+    });
+  } catch { void journal('pro_child_key_forget_failed'); }
 }
 
-export async function proChildKey(childId) {
-  const map = await loadChildKeys();
-  return map[childId] || '';
+// Rend '' si la clé n'est pas dans ce téléphone ; une lecture ratée remonte en erreur, ce n'est pas « pas de clé ».
+async function proChildKey(childId) {
+  const map = await db.getSetting(PRO_CHILD_KEYS_KEY);
+  return (map && typeof map === 'object' && map[childId]) || '';
 }
 
 export async function proPairingLinkFor(childId) {
@@ -528,11 +484,12 @@ async function saveLocalNickname(code, nickname) {
 
 // Création d'un dossier : code KALI-XXXX, room_hash du relais, jeton d'écriture.
 // La clé d'appairage n'est affichée QU'UNE FOIS (elle permet à la famille de relier son téléphone).
-export async function createProChildAccount({ aliasLabel = '', patientCode = '', familyKey = '' } = {}) {
+// keySaved = false : la clé n'a pas pu être gardée ici, l'écran doit le dire tant que le lien est visible.
+export async function createProChildAccount({ aliasLabel = '', patientCode = '' } = {}) {
   await proGuard();
   const code = patientCode ? String(patientCode).trim().toUpperCase() : newFollowupCode();
   if (!CODE_RE.test(code)) throw new Error('Code dossier invalide (attendu : KALI-XXXX).');
-  const key = familyKey ? String(familyKey).trim().toUpperCase() : newPairingKey();
+  const key = newPairingKey();
   const keyProblem = pairingKeyProblem(key);
   if (keyProblem) throw new Error(keyProblem);
 
@@ -543,33 +500,42 @@ export async function createProChildAccount({ aliasLabel = '', patientCode = '',
   const rows = await rpc('kalimati_pro_child_create', payload);
   const child = normalizeProChildRow(Array.isArray(rows) ? rows[0] : rows);
   if (!child) throw new Error('Le serveur n’a pas renvoyé de dossier valide.');
-  await saveChildKey(child.id, key);
+  const keySaved = await saveChildKey(child.id, key);
   // M-02 : le surnom reste dans ce téléphone, attaché au vrai code renvoyé par le serveur.
   await saveLocalNickname(child.patientCode, aliasLabel);
-  return { child, familyKey: key, pairingLink: pairingLink(key) };
+  return { child, keySaved, pairingLink: pairingLink(key) };
 }
 
 // M-03 / M-04 : après lecture de la liste serveur, on affiche le surnom local (retrouvé par
 // le code) et on copie UNE fois un éventuel ancien surnom serveur dans une fiche sans surnom.
-// Une fiche absente est créée pour ne pas perdre ce surnom avant l'effacement côté serveur.
+// Une fiche absente est créée pour ne pas perdre ce surnom avant l'effacement côté serveur, et seulement pour cela.
 export async function linkProChildrenLocally(children) {
   const list = Array.isArray(children) ? children : [];
-  const records = await db.getAllFollowups().catch(() => []);
+  let records;
+  try {
+    records = await db.getAllFollowups();
+  } catch {
+    // A05-03 : une lecture ratée n'est pas « aucune fiche ». On n'écrit rien, sinon des fiches vides
+    // remplaceraient les vraies. La liste s'affiche sans surnom, le prochain toucher les retrouvera.
+    void journal('pro_followups_read_failed');
+    return list.map((child) => ({ ...child, localLabel: '' }));
+  }
   const byCode = new Map((Array.isArray(records) ? records : []).filter(Boolean).map((rec) => [rec.code, rec]));
   for (const child of list) {
     if (!child?.patientCode) continue;
     const existing = byCode.get(child.patientCode) || null;
+    if (!existing && child.status === 'archived') continue; // A05-11 : un dossier archivé ne revient pas dans le cabinet
     const base = existing || {
       code: child.patientCode,
       label: '',
       labelIsPlaceholder: true,
       emoji: child.emoji,
-      createdDay: String(child.createdAt || '').slice(0, 10) || null,
+      createdDay: localDayOf(child.createdAt) || null,
       updatedDay: null,
       snapshots: [],
     };
     const next = applyServerNickname(base, child.aliasLabel);
-    if (!next || next === existing) continue;
+    if (!next || next === base) continue; // A05-11 : pas de surnom à copier, donc rien à écrire
     try {
       await db.putFollowup(next);
       byCode.set(next.code, next);
@@ -592,26 +558,49 @@ export async function archiveProChild(childId) {
   return true;
 }
 
-// Révoque le lien d'appairage : le relais ne peut plus être lu/écrit, la fiche déjà reçue reste locale.
-export async function revokeProChildLink(childId) {
+// A05-10 : remet un dossier archivé dans la liste active. Demande le SQL du Lot AL (kalimati_pro_child_unarchive).
+export async function unarchiveProChild(childId) {
   if (!childId) throw new Error('Dossier manquant.');
-  await rpc('kalimati_pro_child_revoke', { p_child_id: childId });
-  await forgetChildKey(childId);
+  try {
+    await rpc('kalimati_pro_child_unarchive', { p_child_id: childId });
+  } catch (err) {
+    if (err?.code === 404) throw new Error('Remettre un dossier n’est pas encore possible : le serveur doit d’abord être mis à jour.', { cause: err });
+    throw err;
+  }
   return true;
 }
 
-// Alimente le store IndexedDB « followups » du cabinet depuis Supabase, puis remonte les
-// fiches locales absentes du serveur (par lots bornés, jamais une requête par fiche).
-export async function syncProCabinetFollowups({ onProgress } = {}) {
+// Révoque le lien d'appairage (A05-04). Trois temps, dans cet ordre :
+//   1. le serveur détache le dossier (et, avec le SQL du Lot AL, ferme ce salon pour toujours) ;
+//   2. la copie chiffrée du relais est effacée avec la clé gardée ici ;
+//   3. la clé est oubliée, seulement si le reste a marché : sinon on pourrait recommencer sans elle.
+// Rend { relayCleared } : vrai si la copie du serveur a été effacée avec la clé de ce téléphone.
+export async function revokeProChildLink(childId) {
+  if (!childId) throw new Error('Dossier manquant.');
+  const key = await proChildKey(childId);
+  await rpc('kalimati_pro_child_revoke', { p_child_id: childId });
+  if (!key) return { relayCleared: false };
+  try {
+    await rpc('kalimati_relay_delete', { p_room_hash: await roomHashForKey(key), p_write_token: await writeTokenForKey(key) });
+  } catch {
+    void journal('pro_revoke_relay_delete_failed');
+    throw new Error('Le dossier est détaché, mais la copie du serveur n’a pas pu être effacée. Touchez encore « Révoquer le lien ».');
+  }
+  await forgetChildKey(childId);
+  return { relayCleared: true };
+}
+
+// Alimente le store IndexedDB « followups » du cabinet depuis Supabase, puis envoie les fiches que le serveur
+// n'a pas, ou qui ont changé ici depuis le dernier envoi (par lots bornés, jamais une requête par fiche).
+export async function syncProCabinetFollowups() {
   await proGuard();
   const session = await getProSession();
   if (!session?.accessToken) throw new Error('Connectez-vous à l’Espace Pro Cloud.');
 
-  const [children, rows, localRecords] = await Promise.all([
-    listProChildren(),
-    rpc('kalimati_pro_followup_list', {}),
-    db.getAllFollowups().catch(() => []),
-  ]);
+  const [children, rows] = await Promise.all([listProChildren(), rpc('kalimati_pro_followup_list', {})]);
+  // Lu APRÈS le réseau : une fiche importée pendant l'attente n'est pas remplacée par une copie périmée.
+  // Si la lecture échoue, la synchro s'arrête ici, avant toute écriture (A05-03).
+  const localRecords = await db.getAllFollowups();
   const byId = new Map(children.map((child) => [child.id, child]));
   const serverCards = new Map();
   let invalid = 0;
@@ -627,50 +616,117 @@ export async function syncProCabinetFollowups({ onProgress } = {}) {
   }
 
   const localByCode = new Map((Array.isArray(localRecords) ? localRecords : []).map((rec) => [rec.code, rec]));
+  const previous = await lastProSync();
+  const today = dayKey();
   let imported = 0;
   const pushes = [];
+  const briefPushes = [];
+  const refused = new Set();
 
   for (const child of children) {
     if (child.status === 'archived') continue;
     const existing = localByCode.get(child.patientCode) || null;
     let record = existing || {
       code: child.patientCode,
-      label: `Enfant ${localByCode.size + 1}`,
+      label: `Enfant ${nextChildNumber([...localByCode.values()])}`,
       labelIsPlaceholder: true,
       emoji: child.emoji,
-      createdDay: String(child.createdAt || '').slice(0, 10) || null,
+      createdDay: localDayOf(child.createdAt) || null,
       updatedDay: null,
       snapshots: [],
     };
     const cards = serverCards.get(child.id) || [];
-    const serverDays = new Set(cards.map((card) => card.day));
+    const onServer = new Map();
+    const synced = { ...(record.synced || {}) };
     for (const card of cards) {
-      record = mergeSnapshotIntoRecord(record, card);
-      imported += 1;
+      const signature = await cardSignature(card);
+      const merged = await mergeServerCard(record, card, signature);
+      record = merged.record;
+      if (merged.imported) imported += 1;
+      onServer.set(card.day, signature);
+      if (merged.inSync) synced[card.day] = signature;
     }
     // M-04 : ancien surnom du serveur copié une seule fois, jamais par-dessus un surnom local.
     record = applyServerNickname(record, child.aliasLabel);
-    record.emoji = record.emoji || child.emoji;
-    if (existing || cards.length || isLocalNickname(record)) await db.putFollowup(record);
+    if (!record.emoji) record = { ...record, emoji: child.emoji };
+    const days = new Set(record.snapshots.map((card) => card.day));
+    const kept = Object.fromEntries(Object.entries(synced).filter(([day]) => days.has(day)));
+    if (JSON.stringify(kept) !== JSON.stringify(record.synced || {})) record = { ...record, synced: kept };
+    if (record !== existing && (existing || cards.length || isLocalNickname(record))) {
+      await db.putFollowup(record);
+      localByCode.set(record.code, record); // A05-29 : le dossier suivant voit celui-ci, les numéros ne se répètent plus
+    }
 
     for (const card of record.snapshots) {
-      if (serverDays.has(card.day)) continue;
-      const snapshot = snapshotOfCard(card);
-      if (snapshot) pushes.push({ child_id: child.id, day: card.day, snapshot });
+      let snapshot;
+      try { snapshot = snapshotOfCard(card); } catch { refused.add(child.patientCode); continue; }
+      const signature = await cardSignature(snapshot);
+      const there = onServer.get(card.day);
+      const item = { code: child.patientCode, signature, item: { child_id: child.id, day: card.day, snapshot } };
+      if (!there || !sameCard(there, signature)) pushes.push(item);
+      // A05-02 : le serveur a la fiche mais pas son résumé (ancien refus). On le propose à nouveau, une fois par jour.
+      else if (signature.split('.')[1] && !there.split('.')[1] && previous?.briefRefusedDay !== today) briefPushes.push(item);
     }
-    if (typeof onProgress === 'function') onProgress({ child, imported: cards.length });
   }
 
+  const sent = [];
   let pushed = 0;
-  for (let start = 0; start < pushes.length; start += MAX_PUSH_BATCH) {
-    const chunk = pushes.slice(start, start + MAX_PUSH_BATCH);
-    const count = await pushFollowupBatch(chunk);
-    pushed += Number(count) || chunk.length;
+  let briefRefusedDay = previous?.briefRefusedDay === today ? today : '';
+  try {
+    for (let start = 0; start < pushes.length; start += MAX_PUSH_BATCH) {
+      const result = await pushAllCards(pushes.slice(start, start + MAX_PUSH_BATCH), {
+        onBriefRefused: () => { briefRefusedDay = today; },
+        onSent: (done) => { sent.push(...done); pushed += done.length; },
+      });
+      result.refused.forEach((entry) => refused.add(entry.code));
+    }
+    if (briefPushes.length && !briefRefusedDay) {
+      try {
+        await rpc('kalimati_pro_followup_put_many', { p_items: briefPushes.slice(0, MAX_PUSH_BATCH).map((entry) => entry.item) });
+        sent.push(...briefPushes.slice(0, MAX_PUSH_BATCH));
+        pushed += Math.min(briefPushes.length, MAX_PUSH_BATCH);
+      } catch (err) {
+        // Le serveur garde la fiche sans résumé : rien n'est perdu ici, on réessaiera demain.
+        if (err?.code !== 400) throw err;
+        briefRefusedDay = today;
+      }
+    }
+  } finally {
+    await rememberSent(sent);
   }
 
-  const meta = { at: Date.now(), children: children.length, imported, pushed, invalid };
+  const meta = {
+    at: Date.now(), userId: session.userId || '', children: children.length, imported, pushed, invalid,
+    refused: [...refused].sort(), ...(briefRefusedDay ? { briefRefusedDay } : {}),
+  };
   try { await db.setSetting(PRO_LAST_SYNC_KEY, meta); } catch { void journal('pro_last_sync_save_failed'); }
   return meta;
+}
+
+// Note, dossier par dossier, ce que le serveur a bien reçu. Relit chaque fiche juste avant d'écrire.
+async function rememberSent(sent) {
+  const byCode = new Map();
+  for (const entry of sent) byCode.set(entry.code, [...(byCode.get(entry.code) || []), entry]);
+  for (const [code, entries] of byCode) {
+    try {
+      const record = await db.getFollowup(code);
+      if (!record) continue;
+      const synced = { ...(record.synced || {}) };
+      for (const entry of entries) synced[entry.item.day] = entry.signature;
+      await db.putFollowup({ ...record, synced });
+    } catch { void journal('pro_sync_mark_failed'); }
+  }
+}
+
+// Dernière synchro réussie de ce téléphone : { at, imported, pushed, … } ou null. Lecture seule.
+export async function lastProSync() {
+  try {
+    const meta = await db.getSetting(PRO_LAST_SYNC_KEY);
+    return meta && typeof meta === 'object' ? meta : null;
+  } catch {
+    void journal('pro_last_sync_read_failed');
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -689,6 +745,3 @@ export async function setProAccountStatus(accountId, status) {
   await rpc('kalimati_admin_set_account_status', { p_account_id: accountId, p_status: next });
   return true;
 }
-
-export const PRO_FOLLOWUP_KIND = FOLLOWUP_KIND;
-export const PRO_FOLLOWUP_VERSION = FOLLOWUP_VERSION;
