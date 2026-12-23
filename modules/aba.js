@@ -83,6 +83,8 @@ export async function loadContext() {
   const [savedClinic, savedProfile, savedHardDay] = await db.getSettings(['clinic', 'profile', 'hardDayDay']);
   if (savedHardDay) hardDayDay = savedHardDay;
   Object.assign(clinic, savedClinic || {});
+  // Lot AL (A21-12) : le carnet du jour rangeait ici « doctor » ou « other », inconnus des jeux : aucun bouton n'était coché.
+  if (!INTERVENANTS.some((who) => who.id === clinic.intervenant)) clinic.intervenant = 'parents';
   // v10.10 : plus aucun profil par défaut dans le code (ni prénom, ni ville).
   // Un téléphone déjà installé garde son profil dans IndexedDB ; un téléphone neuf reste
   // neutre (NEUTRAL) jusqu'à l'assistant d'accueil ou « Progrès ➜ Profil ».

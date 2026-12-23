@@ -75,6 +75,9 @@ export const BRIEF_TEXT = {
   periodRemoved: t('Retiré.', 'T7ayyad.', 'تحيّد.', 'تمت الإزالة.'),
   periodUndo: t('Annuler', 'Ilgha', 'إلغاء', 'تراجع'),
   periodSentence: t('{goal} · {freq} · {place}', '{goal} · {freq} · {place}', '{goal} · {freq} · {place}', '{goal} · {freq} · {place}'),
+  // Lot AL (A21-03) : lecture ratée, jamais montrée comme « aucun objectif ».
+  periodReadFailed: t('Les objectifs ne peuvent pas être lus pour le moment. Rouvrez cet écran.', 'L-ahdaf ma t9rawch daba. 3awed 7ell had ch-chacha.', 'الأهداف ما تقراوش دابا. عاود حل هاد الشاشة.', 'تعذّرت قراءة الأهداف الآن. أعد فتح الشاشة.'),
+  tipsReadFailed: t('Les fiches épinglées ne peuvent pas être lues pour le moment. Rouvrez cet écran.', 'Btayeq m3allaqin ma t9rawch daba. 3awed 7ell had ch-chacha.', 'البطاقات المعلقة ما تقراوش دابا. عاود حل هاد الشاشة.', 'تعذّرت قراءة البطاقات المثبتة الآن. أعد فتح الشاشة.'),
   freq_1_jour: t('1 fois par jour', 'mera f nhar', 'مرة فالنهار', 'مرة في اليوم'),
   freq_3_jour: t('3 fois par jour', '3 merrat f nhar', '3 مرات فالنهار', '3 مرات في اليوم'),
   freq_chaque_repas: t('à chaque repas', 'f koul makla', 'فكل ماكلة', 'في كل وجبة'),

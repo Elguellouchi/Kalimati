@@ -17,6 +17,7 @@ import { firstName } from './aba.js';
 import { listChildren } from './child-profiles.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
 import { openCarnetScreen } from './carnet-ui.js';
+import { openPeriodScreen, openTipsScreen } from './focus-goals-ui.js';
 import { planImportBox } from './cabinet-plan.js';
 
 const CLOSED_KEY = 'parentHubClosed';
@@ -151,6 +152,9 @@ export function setupParentHub() {
           type: 'button', class: 'btn ghost hub-carnet-open', 'data-lotx': 'hub-carnet',
           onclick: () => { void openCarnetScreen({}); },
         }, 'Carnet du jour'),
+        // Lot AL (A21-18) : sans objectif choisi, l'accueil n'y mène pas ; ces deux écrans étaient introuvables.
+        h('button', { type: 'button', class: 'btn ghost hub-period-open', onclick: () => { void openPeriodScreen({}); } }, 'Régler les objectifs de la période'),
+        h('button', { type: 'button', class: 'btn ghost hub-tips-open', onclick: () => { void openTipsScreen({}); } }, 'Fiches conseils'),
         planImportBox({})),
     ],
     grille: [labelFor('cols'), byId('relayout'), byId('pause')],

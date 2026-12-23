@@ -1,10 +1,10 @@
 // ortho-report.js — Dossier orthophonique (espace adulte, cadenas ouvert).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-ortho.js, error-log.js.
-// API exportée : orthoSummaryCard, orthoReportScreen.
+// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-abc.js (csvCell), ex-ortho.js, ortho-path-data.js, impression.js, error-log.js.
+// API exportée : latenceMesuree, orthoSummaryCard, orthoReportScreen.
 // État partagé : aucun.
-// Journal erreurs : JS_RUNTIME (ouverture de l’écran Parcours).
-// Tests : couvert par les e2e généraux.
+// Journal erreurs : JS_RUNTIME (dossier, parcours ou voix illisibles, ouverture de l’écran Parcours).
+// Tests : tools/test-lot-al-a21.mjs et les e2e généraux.
 // v9.0 : Dossier orthophonique (espace adulte, cadenas ouvert). Lit « ortho_logs » et les voix de « recordings ».
 // Tout est calculé et généré dans le téléphone : indicateurs, profil pragmatique, matrice des sons, écoute, CSV, bilan à imprimer.
 import * as db from '../db.js';
@@ -12,7 +12,10 @@ import { h, btn, dayKey, addDays, percent } from './util.js';
 import { iconLabel } from './ui-icons.js';
 import { playBlob } from '../speech.js';
 import { firstName, INTERVENANTS, ENVIRONMENTS } from './aba.js';
+import { csvCell } from './ex-abc.js';
 import { PHONEMES, FUNCTIONS } from './ex-ortho.js';
+import { PATH_SETTING_KEY, PATH_STEPS, WINS_TO_OPEN, cleanPath, isOpen } from './ortho-path-data.js';
+import { imprimerFeuille } from './impression.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const WEEK = 7;
@@ -20,17 +23,24 @@ const MASTERED = 80;
 const EMERGING = 50;
 const MIN_TRIALS = 5;
 const MAX_AUDIO = 12;
-const PROTOCOLS = { dttc: 'Articulation (DTTC)', mlu: 'Construction de phrases', pragmatic: 'Pragmatique', phono: 'Sons et intonation', aac_mlu: 'Phrases dans Parler' };
+const LATENCY_MAX_MS = 12000; // au-delà, ex-ortho.js ne mesure plus
+const PROTOCOLS = { dttc: 'Articulation (DTTC)', mlu: 'Construction de phrases', pragmatic: 'Pragmatique', phono: 'Sons et intonation', aac_mlu: 'Phrases dans Parler', path: 'Parcours souffle → mots' };
 const RESULTS = { exact: '✅ Exact', approx: '〰️ Approximatif', prompt: '👉 Guidé', fail: '🌱 Non produit' };
 
 const daysBack = (from, count) => new Set(Array.from({ length: count }, (_, i) => addDays(dayKey(), -(from + i))));
 const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
 const fmt = (value, digits = 1) => (value === null ? '—' : value.toFixed(digits));
 
+const warn = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/ortho-report.js', sev: 'warn' });
+
+// Lot AL (A14-80) : sans micro, l'ancienne « latence » était le temps mis par l'adulte à noter. Le micro n'écoute que si la voix est
+// enregistrée : une latence sans voix enregistrée n'est ni comptée ni exportée. L'essai gardé dans le téléphone ne change pas.
+export const latenceMesuree = (log) => log.protocol === 'dttc' && Boolean(log.recordingId) && typeof log.latencyMs === 'number' && log.latencyMs <= LATENCY_MAX_MS;
+
 // Indicateurs d'une période (liste de jours).
 function indicators(logs, days) {
   const period = logs.filter((l) => days.has(l.day));
-  const latencies = period.filter((l) => l.protocol === 'dttc' && typeof l.latencyMs === 'number').map((l) => l.latencyMs / 1000);
+  const latencies = period.filter(latenceMesuree).map((l) => l.latencyMs / 1000);
   const mlus = period.filter((l) => typeof l.mlu === 'number' && l.mlu > 0 && (l.protocol === 'aac_mlu' || l.spontaneous)).map((l) => l.mlu);
   const social = period.filter((l) => ['pragmatic', 'aac_mlu', 'mlu'].includes(l.protocol));
   return {
@@ -105,33 +115,47 @@ function audioList(logs) {
   if (!recorded.length) return h('p', { class: 'note' }, 'Aucune voix enregistrée. Cochez « Enregistrer sa voix » dans l’atelier Articulation.');
   return h('div', { class: 'audio-list' }, recorded.map((log) => {
     const play = btn(iconLabel('play', 'Écouter'), async () => {
-      const rec = await db.getRecording(log.recordingId);
-      if (rec && rec.blob) playBlob(rec.blob); else play.textContent = 'Introuvable';
+      try {
+        const rec = await db.getRecording(log.recordingId);
+        if (!rec) { play.textContent = 'Introuvable'; return; }
+        if (!rec.blob || await playBlob(rec.blob) === false) play.textContent = 'Voix illisible';
+      } catch (error) {
+        warn('ortho_report_voice_failed', error);
+        play.textContent = 'Voix illisible';
+      }
     }, 'ghost tiny');
     return h('div', { class: 'audio-row' }, h('span', {}, `${log.day} · ${log.target} ${log.phoneme || ''}`), h('span', { class: 'note' }, RESULTS[log.result] || ''), play);
   }));
 }
 
 // ---------- Exports ----------
-const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 const nameOf = (list, id) => { const found = list.find((x) => x.id === id); return found ? found.label : (id || ''); };
 
 function exportCsv(logs) {
   const header = ['date', 'heure', 'atelier', 'cible', 'son', 'palier', 'resultat', 'latence_s', 'mots_par_phrase', 'fonction', 'spontane', 'voix_enregistree', 'intervenant', 'lieu'];
   const rows = [...logs].sort((a, b) => a.ts - b.ts).map((l) => [
     l.day, new Date(l.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), PROTOCOLS[l.protocol] || l.protocol, l.target, l.phoneme, l.step,
-    l.result, typeof l.latencyMs === 'number' ? (l.latencyMs / 1000).toFixed(2).replace('.', ',') : '', l.mlu, l.fn, l.spontaneous ? 'oui' : 'non',
+    l.result, latenceMesuree(l) ? (l.latencyMs / 1000).toFixed(2).replace('.', ',') : '', l.mlu, l.fn, l.spontaneous ? 'oui' : 'non',
     l.recordingId ? 'oui' : 'non', nameOf(INTERVENANTS, l.intervenant), nameOf(ENVIRONMENTS, l.place),
   ].map(csvCell).join(';'));
-  const blob = new Blob([`﻿${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob([`\ufeff${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
   const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-ortho-${dayKey()}.csv` });
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  setTimeout(() => URL.revokeObjectURL(link.href), 120000); // le parent peut répondre tard à « Télécharger ? » (A04-40)
 }
 
-function printReport(logs) {
+// Lot AL (A21-14) : les étapes du parcours et leurs réussites, comme sur l'écran « Parcours ». Rien si le parcours n'a pas pu être lu.
+function pathTable(path) {
+  if (!path) return [];
+  return [h('h2', {}, 'Parcours souffle → mots'),
+    h('table', {}, h('tr', {}, h('th', {}, 'Étape'), h('th', {}, 'Réussites'), h('th', {}, 'État')),
+      PATH_STEPS.map((step, i) => h('tr', {}, h('td', {}, step.title), h('td', {}, String(path.wins[step.id])),
+        h('td', {}, path.wins[step.id] >= WINS_TO_OPEN ? 'terminée' : (isOpen(path, i) ? 'en cours' : 'à venir')))))];
+}
+
+function printReport(logs, path) {
   const week = indicators(logs, daysBack(0, WEEK));
   const month = indicators(logs, daysBack(0, 30));
   const line = (label, a, b) => h('tr', {}, h('th', {}, label), h('td', {}, a), h('td', {}, b));
@@ -154,31 +178,38 @@ function printReport(logs) {
         const mine = logs.filter((l) => l.protocol === 'pragmatic' && l.fn === fn.id);
         return h('tr', {}, h('td', {}, fn.label), h('td', {}, String(mine.length)), h('td', {}, mine.length ? `${percent(mine.filter((l) => l.spontaneous).length, mine.length)} %` : '—'));
       })),
+    ...pathTable(path),
     h('h2', {}, 'Volume par atelier'),
     h('table', {}, counts.map(([label, n]) => h('tr', {}, h('th', {}, label), h('td', {}, String(n))))),
     h('p', { class: 'print-note' }, 'Ce relevé aide le suivi. Il ne remplace pas le bilan d’un orthophoniste.')));
-  document.body.append(area);
-  const cleanup = () => { area.remove(); window.removeEventListener('afterprint', cleanup); };
-  window.addEventListener('afterprint', cleanup);
-  setTimeout(() => window.print(), 300);
+  // Lot AL (A08-61, A07-19) : dans l'application des stores, la feuille est partagée en fichier ; ailleurs elle s'imprime.
+  return imprimerFeuille(area, { titre: 'Bilan orthophonique' });
 }
+
+const pathOrNull = () => db.getSetting(PATH_SETTING_KEY).then(cleanPath).catch((error) => { warn('ortho_report_path_failed', error); return null; });
 
 // ---------- Écran ----------
 export function orthoReportScreen(nav) {
   const body = h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Calcul en cours…'));
-  db.getAllOrthoLogs().then((logs) => {
+  Promise.all([db.getAllOrthoLogs(), pathOrNull()]).then(([logs, path]) => {
     body.replaceChildren(
       kpiRow(logs),
       h('section', { class: 'card-box' }, h('h3', {}, '🤝 Profil pragmatique'), pragmaticProfile(logs)),
       h('section', { class: 'card-box' }, h('h3', {}, '🔤 Matrice des sons'), phonemeMatrix(logs)),
       h('section', { class: 'card-box' }, h('h3', {}, '🎧 Dernières voix enregistrées'), audioList(logs)),
       h('div', { class: 'row wrap' }, btn(iconLabel('download', 'Exporter en CSV'), () => exportCsv(logs), 'ghost'),
-        btn(iconLabel('printer', 'Générer Bilan Orthophonique (PDF / Impression)'), () => printReport(logs), 'primary')),
+        btn(iconLabel('printer', 'Générer Bilan Orthophonique (PDF / Impression)'), () => { void printReport(logs, path); }, 'primary')),
       h('p', { class: 'note' }, 'Le CSV et le bilan sont créés dans le téléphone. Ils contiennent des données de santé : partagez-les seulement avec les soignants.'));
-  }).catch((error) => body.replaceChildren(h('p', { class: 'note' }, `Dossier indisponible : ${error.message}`)));
+  }).catch((error) => {
+    warn('ortho_report_failed', error);
+    body.replaceChildren(h('p', { class: 'note' }, 'Le dossier ne peut pas être lu pour le moment.'));
+  });
   // Maquette T06 : le parcours des étapes a son propre écran, ouvert depuis le dossier.
+  // Lot AL (A21-13) : openScreen oublie les écrans d'avant. On remet donc « Progrès » dessous, sinon le deuxième « Retour » plantait.
+  const progress = () => import('./dashboard.js').then(({ dashboardScreen }) => dashboardScreen(nav));
+  const backHere = () => nav.openScreen(() => orthoReportScreen(nav), progress);
   const journeyBtn = btn(iconLabel('sparkle', 'Voir le parcours des étapes'), () => import('./ortho-journey-screen.js')
-    .then(({ orthoJourneyScreen }) => nav.openScreen(() => orthoJourneyScreen(nav), () => orthoReportScreen(nav)))
+    .then(({ orthoJourneyScreen }) => nav.openScreen(() => orthoJourneyScreen({ back: backHere }), progress))
     .catch(() => {
       // Le module n'a pas pu être chargé : on le note sans donnée personnelle.
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'journey_screen_open_failed', { module: 'ortho-report.js:orthoReportScreen', sev: 'error' });

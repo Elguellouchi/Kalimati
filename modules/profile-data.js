@@ -70,8 +70,6 @@ export const defaultMeasurePlace = (id) => PROFILES[cleanProfileId(id)].measureP
 const STRINGS = {
   fr: {
     proQuestion: 'Vous êtes professionnel ?',
-    pickTitle: 'Qui utilise Kalimati sur cet appareil ?',
-    pickNote: 'Chaque profil a son propre démarrage. Vous pourrez changer plus tard.',
     name_parent: 'Parent ou famille',
     sub_parent: 'La grille de mon enfant, à la maison',
     name_ortho: 'Orthophoniste',
@@ -120,8 +118,6 @@ const STRINGS = {
   },
   dr: {
     proQuestion: 'واش نتا مهني؟',
-    pickTitle: 'شكون اللي كيخدم بكلماتي ف هاد الجهاز؟',
-    pickNote: 'كل بروفيل عندو البداية ديالو. تقدر تبدل من بعد.',
     name_parent: 'الوالدين ولا العائلة',
     sub_parent: 'الشبكة ديال ولدي، ف الدار',
     name_ortho: 'أرطوفونيست',
@@ -170,8 +166,6 @@ const STRINGS = {
   },
   ar: {
     proQuestion: 'هل أنت مهني؟',
-    pickTitle: 'من يستخدم كلماتي على هذا الجهاز؟',
-    pickNote: 'لكل ملف بداية خاصة به. يمكنك التغيير لاحقًا.',
     name_parent: 'الوالدان أو العائلة',
     sub_parent: 'شبكة طفلي، في المنزل',
     name_ortho: 'أخصائي تقويم النطق',

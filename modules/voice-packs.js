@@ -341,6 +341,7 @@ export async function downloadAmazighVoicePack(lang, { onProgress, index: knownI
           if (inconnue && blob.size) keepHuman = true;
           if (blob.size) { saved += 1; keep(id, keepHuman ? blob : asMpeg(blob)); return; }
         }
+        if (isStudyMode()) return; // Lot AL (A21) : mode étude allumé pendant l'arrivée des voix, plus rien ne part
         const recu = await fetchWithin(key, (response) => response.blob());
         if (!recu) return;
         const blob = asMpeg(recu);
