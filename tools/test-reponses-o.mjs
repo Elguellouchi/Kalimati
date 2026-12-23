@@ -91,10 +91,10 @@ await reponse(30, 'toilettes : « المرحاض » en arabe classique, « طو�
   // Les réglages : la liste des trois raccourcis de l'enfant.
   const { kidShortcutsSettingsBox } = await M('modules/kid-requests.js');
   for (const [l, mot] of [['ar', 'المرحاض'], ['dr', 'طواليط'], ['fr', 'Toilettes']]) { await langue(l); assert.ok(kidShortcutsSettingsBox({ state: { lang: l } }).querySelectorAll('option').some((o) => o.textContent === mot), `raccourci ${l}`); }
-  // Le conseil « le même mot partout » nomme le mot de la carte.
+  // Le conseil « le même mot partout » nomme le mot de la carte. « قولوا » : l’adulte est au pluriel (réponse 28).
   const { TIPS } = await M('modules/tips-cards.js'); const carte = { id: 'c-besoins-toilettes', fr: 'Toilettes', dr: 'Twalit', ar: 'طواليط', gram: 'social' };
   const conseil = JSON.stringify(TIPS.find((t) => JSON.stringify(t).includes('Si la carte dit « Toilettes »')));
-  assert.equal(langues.cardWord(carte, 'ar'), 'المرحاض'); assert.ok(conseil.includes('إذا قالت البطاقة « المرحاض »، قل « المرحاض »'), 'conseil'); assert.ok(conseil.includes('« طواليط »'));
+  assert.equal(langues.cardWord(carte, 'ar'), 'المرحاض'); assert.ok(conseil.includes('إذا قالت البطاقة « المرحاض »، قولوا « المرحاض »'), 'conseil'); assert.ok(conseil.includes('« طواليط »'));
   // Les cartes d'urgence, dans les deux langues.
   const { clinicHome, closeClinic } = await M('modules/clinique.js');
   for (const [l, mot] of [['ar', 'المرحاض'], ['dr', 'طواليط']]) {
