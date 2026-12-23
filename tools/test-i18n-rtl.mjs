@@ -48,7 +48,10 @@ const rule = (selector) => {
 };
 assert.ok(rule('.skip-link').includes('inset-inline-start'), '.skip-link suit le sens de lecture');
 assert.ok(rule('.video-close-btn').includes('inset-inline-end'), '.video-close-btn suit le sens de lecture');
-assert.match(css, /\.calm-btn \{[^}]*inset-inline-end: 12px/, '.calm-btn mobile suit le sens de lecture');
+// Lot AL (C01-26) : le bouton Calme ne flotte plus, il est rangé dans la barre du haut (css/lot-i-coque.css). Aucune règle ne
+// doit le replacer à gauche ou à droite « en dur ».
+assert.equal(/\.calm-btn\b[^{}]*\{[^}]*(?<![-\w])(?:left|right|margin-left|margin-right):/.test(css + read('css/lot-i-coque.css')), false, '.calm-btn suit le sens de lecture');
+assert.match(read('css/lot-i-coque.css'), /:root \.top #calm[^{}]*\{[^}]*position: static/, 'le bouton Calme reste dans la barre du haut');
 assert.match(css, /\.home-tile \{[^}]*border-end-end-radius: 18px/, 'le coin replié des tuiles suit le sens de lecture');
 assert.match(css, /\.home-tile::after \{[^}]*inset-inline-end: 0/, 'le coin replié suit le sens de lecture');
 

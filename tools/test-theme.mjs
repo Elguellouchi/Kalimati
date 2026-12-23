@@ -122,8 +122,10 @@ check(read('modules/lexique-view.js').includes("'--cat-soft': category.colorSoft
 check(/\.aac-print-card\s*\{[^}]*border:\s*3px solid var\(--gram/s.test(css), 'l’impression conserve la bordure grammaticale vive sans style inline');
 check(/\.aac-print-cat h3\s*\{[^}]*color:\s*var\(--cat/s.test(css.slice(0, v55Start)), 'l’impression conserve le titre de catégorie vive');
 // Lot K (K1) : la grille vit désormais dans `.board-scroll` pour laisser défiler les suggestions.
-// Même contrôle, nouveau chemin.
-check(/\.talk > \.board-scroll > \.grid\s*\{[^}]*box-shadow:\s*inset 0 0 0 3px var\(--cat-soft/s.test(v55), 'la grille mobile Doux utilise le bord de catégorie adouci');
+// Lot AL (C01-26) : le cadre de la grille n'existe plus depuis le Lot I (css/lot-i-accueil-parler.css l'éteignait) ; sa règle
+// morte est partie. La couleur adoucie de la catégorie est portée par le liseré de chaque carte : c'est lui qu'on contrôle.
+const accueilParler = fs.readFileSync(path.join(ROOT, 'css/lot-i-accueil-parler.css'), 'utf8');
+check(/\.talk > \.board-scroll > \.grid \.card::before\s*\{[^}]*background:\s*var\(--cat-soft/s.test(accueilParler), 'la grille de Parler utilise la couleur de catégorie adoucie');
 const v25 = css.slice(css.indexOf('v10.25 — Thèmes'));
 check(v25.length > 100, 'Bloc CSS v10.25 présent');
 check(/:root\[data-theme="contraste"\]/.test(v25), 'Thème noir et blanc présent');

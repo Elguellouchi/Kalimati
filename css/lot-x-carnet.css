@@ -15,7 +15,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: 12px;
-  padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+  padding-block: max(12px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) max(12px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   background: rgba(25, 35, 45, 0.45);
   overflow-y: auto;
 }
@@ -257,16 +257,12 @@
   margin-block: 8px;
 }
 
-.hub-carnet-open {
+/* Lot AL (A21) : même style pour les deux nouveaux boutons du Pack Parents. */
+.hub-carnet-open,
+.hub-period-open,
+.hub-tips-open {
   min-height: 44px;
   justify-self: start;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .carnet-panel,
-  .lotx-panel {
-    scroll-behavior: auto;
-  }
 }
 
 [dir="rtl"] .carnet-choice,

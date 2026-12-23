@@ -104,6 +104,15 @@ export function createStripController(app) {
   // ancienne phrase est oubliée : avant, le bouton la remettait à la place du nouveau mot.
   let undoStrip = null;
   let endUndo = () => {};
+  // Lot AL (C02-24) : « Effacer » garde son dessin et son mot après la première utilisation, dans la langue de l'enfant.
+  // Avant, tout le bouton devenait « ✕ » jusqu'au prochain démarrage.
+  let clearLang = null;
+  function nameClear() {
+    const mot = $('#btn-clear')?.querySelector('.clear-label');
+    if (!mot || clearLang === state.lang) return;
+    clearLang = state.lang;
+    mot.textContent = texteParler('effacer', state.lang);
+  }
   // Lot AL (A19-15) : phrase vide = nouveau départ, au présent. Avant, « Hier » restait choisi pour les phrases
   // suivantes, et sur téléphone plus aucun bouton ne permettait de revenir à « Maintenant ».
   function resetTenseWhenEmpty() {
@@ -148,6 +157,8 @@ export function createStripController(app) {
     if (focus && document.documentElement.dir === 'rtl') focus.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     else if (focus) row.scrollLeft = focus.offsetLeft + focus.offsetWidth - row.clientWidth + 6;
     $('#strip').classList.toggle('empty', state.strip.length === 0);
+    row.dataset.invite = texteParler('invite', state.lang); // Lot AL (C02-18) : l'invite de la barre vide, affichée par la feuille de style
+    nameClear();
     $('#btn-lang').textContent = langInfo(state.lang).short;
     $('#btn-lang').setAttribute('aria-label', `Langue : ${langInfo(state.lang).name}. Changer de langue`);
     // v10.23 (pépite 1) : un seul bouton pour passer de la langue de la maison à celle de l'école.
@@ -369,6 +380,7 @@ export function createStripController(app) {
     // la rangée presque vide : on la complète avec les mots sûrs déjà présents sur ce téléphone.
     const next = state.modeling ? [] : [...hints, ...fallback.filter((card) => !hints.some((hint) => hint.id === card.id))].slice(0, 3);
     row.replaceChildren(...next.map((card) => tappableCard(card, { small: true })));
+    row.dataset.titre = texteParler('suggestions', state.lang);
     row.hidden = !next.length;
     // v10.37 (mode Aide / Coach) : les cartes probables brillent dans la grille, sans prendre de place.
     document.querySelectorAll('.talk .grid .card.hint-glow').forEach((el) => el.classList.remove('hint-glow', 'hint-first'));
@@ -428,10 +440,11 @@ export function createStripController(app) {
     // v10.1.3 : « Tout effacer » marche d'un simple toucher (l'appui long de la v9.9 ne marchait pas bien sur iPhone).
     // Pour une erreur, le bouton devient « ↩ » pendant 4 s : le toucher remet la phrase.
     const clearBtn = $('#btn-clear');
+    const dessin = clearBtn.childNodes?.length ? [...clearBtn.childNodes] : ['✕']; // la croix et « Effacer » (C02-24)
     let undoTimer = null;
     endUndo = () => {
       clearTimeout(undoTimer); undoTimer = null; undoStrip = null;
-      clearBtn.textContent = '✕'; clearBtn.classList.remove('undo');
+      clearBtn.replaceChildren(...dessin); clearBtn.classList.remove('undo'); nameClear();
       clearBtn.setAttribute('aria-label', 'Tout effacer');
     };
     clearBtn.setAttribute('aria-label', 'Tout effacer'); clearBtn.removeAttribute('title');
@@ -444,7 +457,7 @@ export function createStripController(app) {
       if (clearConfirmNeeded() && !confirmTimer) {
         clearBtn.textContent = '✕ ?';
         clearBtn.setAttribute('aria-label', 'Toucher encore pour tout effacer');
-        confirmTimer = setTimeout(() => { confirmTimer = null; clearBtn.textContent = '✕'; clearBtn.setAttribute('aria-label', 'Tout effacer'); }, 3000);
+        confirmTimer = setTimeout(() => { confirmTimer = null; clearBtn.replaceChildren(...dessin); nameClear(); clearBtn.setAttribute('aria-label', 'Tout effacer'); }, 3000);
         return;
       }
       endConfirm();

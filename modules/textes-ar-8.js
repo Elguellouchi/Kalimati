@@ -712,4 +712,7 @@ export const TEXTES = [
   ["Une nouvelle version se télécharge. Elle s'appliquera quand l'application passera en arrière-plan.", 'يتم تنزيل إصدار جديد. سيتم تركيبه عندما تخرجون من التطبيق ويبقى مفتوحا في الخلفية.'],
   ["Pas de réponse d'Internet : la vérification n'a pas pu se faire. Réessayez plus tard.", 'لا يوجد رد من الإنترنت: لم يتم البحث عن تحديث. حاولوا مرة أخرى لاحقا.'],
   ["Version {0} · la mise à jour se fait par le magasin d'applications du téléphone.", 'الإصدار {0} · يتم تحديث التطبيق من متجر تطبيقات الهاتف.'],
+  // Lot AL (STY, C02-18) : les deux textes qui étaient écrits dans les feuilles de style.
+  ["Touchez une image pour commencer", 'المس صورة للبدء'],
+  ["SUGGESTIONS", 'اقتراحات'],
 ];

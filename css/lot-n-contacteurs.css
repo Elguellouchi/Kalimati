@@ -14,14 +14,15 @@
   outline: var(--scan-thickness) solid var(--scan-ring);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--scan-halo);
+  position: relative;
   z-index: 3;
   /* Douceur volontairement courte : on suit l'anneau, on ne le fait pas clignoter. */
   transition: outline-color 160ms ease, box-shadow 160ms ease;
 }
 
-/* Lot AL (C02-16) : dans une scène à explorer, l'objet a sa place exacte (position: absolute) ; il ne doit pas bouger
-   quand l'anneau arrive dessus. */
-.scan-focus:not(.scene-target) { position: relative; }
+/* Lot AL (C02-16) : dans une scène à explorer, l'objet a sa place exacte ; il ne doit pas bouger quand l'anneau arrive dessus.
+   La règle du dessus garde sa force faible : la case de « Ma journée », elle aussi placée, ne bouge pas non plus. */
+.scan-focus.scene-target { position: absolute; }
 
 /* En mode contraste, l'anneau garde la couleur de la marque du thème,
    et le halo devient inutile : le contour seul suffit. */

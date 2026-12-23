@@ -183,7 +183,7 @@ body #parent-bar .hub-body > .pb-hint,
 body #parent-bar .hub-body > .backup-panel,
 body #parent-bar .hub-help { flex: 1 1 100%; }
 /* Lot AL (C02-27) : sans couleur ici, le navigateur mettait son bleu foncé, illisible en sombre. */
-body #parent-bar .hub-privacy-link a { color: var(--brand); }
+body #parent-bar .hub-privacy-link a { color: var(--brand); display: inline-flex; align-items: center; min-height: 44px; }
 
 body #parent-bar .backup-state-card { flex: 1 1 100%; }
 
@@ -419,7 +419,6 @@ body #parent-bar .hub-privacy svg { width: 17px; height: 17px; flex: none; margi
      au lieu de la tronquer (« Sauvegar… »). Ce fichier charge après lot-i-enfant.css. */
   body.parent .util-rail { flex-wrap: wrap; }
 }
-
 
 /* ---------- E17 / P13 : voix amazighes, une carte par variété ---------- */
 .amz-pack-card {

@@ -138,10 +138,3 @@
   justify-self: start;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cab-plan-panel,
-  .cab-hub-actions {
-    scroll-behavior: auto;
-  }
-}
-

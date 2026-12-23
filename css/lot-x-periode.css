@@ -45,8 +45,7 @@
 .period-home-open,
 .period-home-tips,
 .period-home-tip,
-.tip-pin,
-.tip-unpin {
+.tip-pin {
   min-height: 44px;
 }
 
@@ -276,14 +275,6 @@
 .plan-apply,
 .plan-cancel {
   min-height: 44px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .period-panel,
-  .tip-panel,
-  .tips-panel {
-    scroll-behavior: auto;
-  }
 }
 
 /* Cotation détaillée : le groupe « préciser le type d'aide » reste caché quand il n'a rien à demander. */

@@ -145,7 +145,7 @@
   inset: 0;
   z-index: 1200;
   /* Lot AL (C02-28) : ni l'encoche ni l'heure du téléphone ne cachent le titre et « Fermer ». */
-  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  padding-block: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: stretch;
   justify-content: center;

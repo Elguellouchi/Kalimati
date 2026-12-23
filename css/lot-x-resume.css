@@ -180,9 +180,3 @@
     stroke: #000;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .brief-view {
-    scroll-behavior: auto;
-  }
-}

@@ -602,7 +602,6 @@ body:not(.parent) .screen-day .sched-top { display: none; }
   .emotion-card { min-height: 140px; }
 }
 
-
 /* ---------- 4. E12 · le coin calme plein écran ---------- */
 .calm-overlay {
   background: #E9F4EE;
@@ -611,7 +610,7 @@ body:not(.parent) .screen-day .sched-top { display: none; }
 .calm-overlay .calm-panel { max-width: none; }
 
 .calm-overlay.calm-focus {
-  padding-block: 46px 24px;
+  padding-block: max(46px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) max(24px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .calm-overlay .calm-circle {
@@ -748,12 +747,14 @@ body.parent #parent-bar.open ~ main#view .screen.home { display: none; }
 /* Lot AL (C02-03) : pendant la pause, « ▶ Reprendre » (#pause, dans la barre du parent) était caché derrière le voile.
    Il passe au-dessus, seul, en bas de l'écran ; les autres réglages ne se voient plus et ne se touchent plus. */
 body.paused #parent-bar { visibility: hidden; }
+/* Panneau replié pendant la pause : « Reprendre » reste là. */
+body.parent.paused #parent-bar:not(.open) > .hub-grille { display: block !important; }
 body.paused #pause {
   visibility: visible;
   position: fixed;
   z-index: 21;
   inset-inline: 0;
-  inset-block-end: calc(32px + env(safe-area-inset-bottom, 0px));
+  inset-block-end: calc(32px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   margin-inline: auto;
   width: max-content;
   min-width: 220px;
