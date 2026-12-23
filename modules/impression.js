@@ -1,0 +1,81 @@
+// impression.js — Lot AL (A08-61, A08-62) : une seule façon d'imprimer une feuille.
+// 1) une ancienne feuille restée dans la page est retirée (dans l'application des stores, « afterprint » n'arrive jamais) ;
+// 2) les images sont chargées avant l'impression, sinon des cases sortent sans dessin ;
+// 3) l'application iPhone / Android n'a pas de fenêtre d'impression : la feuille est partagée en fichier, à ouvrir
+//    ou à imprimer ailleurs. Rien ne part sur le réseau : le fichier passe par le partage du téléphone.
+// Dépendances : native-bridge.js, ecran-arabe.js, error-log.js, util.js.
+// API exportée : imprimerFeuille, imageEnDonnees.
+// État partagé : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : tools/test-lot-al-a08.mjs, tools/e2e/print.spec.mjs.
+import { isNativeApp, nativeSaveFile } from './native-bridge.js';
+import { arabicText } from './ecran-arabe.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { dayKey, escapeHtml } from './util.js';
+
+const ATTENTE_IMAGES_MS = 4000;
+const RETRAIT_MS = 60000;
+const attendre = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/impression.js', sev: 'warn' });
+
+async function chargerImages(area) {
+  const images = [...area.querySelectorAll('img')];
+  for (const img of images) img.loading = 'eager';
+  await Promise.race([
+    Promise.allSettled(images.map((img) => (typeof img.decode === 'function' ? img.decode() : null))),
+    attendre(ATTENTE_IMAGES_MS),
+  ]);
+}
+
+// Une image de la page devient du texte dans le fichier partagé : il s'ouvre partout, sans l'application.
+export function imageEnDonnees(img, cote = 320) {
+  const largeur = img.naturalWidth || cote;
+  const hauteur = img.naturalHeight || cote;
+  const k = Math.min(1, cote / Math.max(largeur, hauteur));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(largeur * k));
+  canvas.height = Math.max(1, Math.round(hauteur * k));
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/png');
+}
+
+const STYLE = `*{box-sizing:border-box}body{margin:12px;font-family:system-ui,sans-serif;color:#000;background:#fff}h1{font-size:18px}h3{font-size:15px;margin:10px 0 6px}
+.aac-print-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.print-grid{display:grid;grid-template-columns:repeat(var(--print-cols,4),1fr);gap:2mm}
+.aac-print-card,.print-cell{border:3px solid var(--gram,#999);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;break-inside:avoid}
+.print-cell-empty{border:1px dashed #ccc}.print-sheet{break-after:page}img,svg{max-width:100%;max-height:26mm;object-fit:contain}.emoji{font-size:32px}.photo-btn{display:none}
+.print-cell-word{font-weight:700}.print-cell-word-second,small,footer{font-size:12px;font-weight:400}`;
+
+async function partager(area, titre) {
+  const copie = area.cloneNode(true);
+  const originales = area.querySelectorAll('img');
+  copie.querySelectorAll('img').forEach((img, i) => {
+    try { img.src = imageEnDonnees(originales[i]); } catch (error) { noter('print_image_failed', error); img.remove(); }
+    img.removeAttribute('loading');
+  });
+  copie.removeAttribute('aria-hidden');
+  const page = `<!doctype html><html lang="${escapeHtml(document.documentElement.lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(titre)}</title><style>${STYLE}</style></head><body>${copie.outerHTML}</body></html>`;
+  const resultat = await nativeSaveFile(new File([page], `kalimati-feuille-${dayKey()}.html`, { type: 'text/html' }), { title: titre });
+  if (resultat === 'failed') window.alert(arabicText('La feuille n’a pas pu être préparée. Réessayez dans un instant.'));
+}
+
+// area : l'élément « .print-area » déjà construit. Rend une promesse tenue quand l'impression (ou le partage) est lancée.
+export async function imprimerFeuille(area, { titre = 'Kalimati' } = {}) {
+  document.querySelectorAll('.print-area').forEach((ancienne) => ancienne.remove());
+  document.body.append(area);
+  const retirer = () => { clearTimeout(minuteur); area.remove(); window.removeEventListener('afterprint', retirer); };
+  const minuteur = setTimeout(retirer, RETRAIT_MS);
+  try {
+    await Promise.all([chargerImages(area), attendre(250)]);
+    if (isNativeApp()) {
+      await partager(area, titre);
+      retirer();
+      return;
+    }
+    window.addEventListener('afterprint', retirer);
+    window.print();
+  } catch (error) {
+    noter('print_failed', error);
+    retirer();
+    window.alert(arabicText('La feuille n’a pas pu être préparée. Réessayez dans un instant.'));
+  }
+}

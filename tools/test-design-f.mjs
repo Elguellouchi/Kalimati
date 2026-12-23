@@ -44,8 +44,12 @@ has(app, /vos cartes et vos photos restent dans le téléphone/, 'le message fat
 
 // 3. Une grille sans carte n'est plus un écran vide.
 has(views, /class: 'grid-empty'/, 'la grille vide doit afficher un état explicite');
-has(views, /Pas encore d’images ici/, 'l’état vide doit être écrit simplement');
-has(views, /Un adulte peut ajouter des cartes depuis le mode parent/, 'l’état vide doit donner une issue');
+// Lot AL (A08-53) : ces deux textes sont dans parler-textes.js, avec leurs traductions ; la vue les demande par leur clé.
+const textesParler = read('modules/parler-textes.js');
+has(views, /texteParler\('videTitre', state\.lang\)/, 'l’état vide doit montrer son titre');
+has(views, /texteParler\('videAide', state\.lang\)/, 'l’état vide doit montrer son issue');
+has(textesParler, /Pas encore d’images ici/, 'l’état vide doit être écrit simplement');
+has(textesParler, /Un adulte peut ajouter des cartes depuis le mode parent/, 'l’état vide doit donner une issue');
 // Maquette X04 (lot J) : l'état vide se déclenche sur l'absence de carte visible, et le parent
 // garde toujours une porte « Ajouter » (petite carte ou bouton de l'état vide).
 has(views, /const noVisibleCards = !placeView && !boardCards\.some\(visibleFor\)/,

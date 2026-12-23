@@ -7,64 +7,39 @@
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 import * as db from '../db.js';
 import { GRAMMAR, visualKeyOf, cardAudio } from '../data.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 // editor.js n'est chargé qu'à l'ouverture de l'éditeur (v10.69) : son code n'est pas nécessaire
 // au premier écran ; l'import statique retirait 2 modules du chemin de démarrage pour rien.
-import { speak, stopSpeaking, unlockAudio, defaultVoiceUrl } from '../speech.js';
+import { speak, stopSpeaking, unlockAudio, defaultVoiceUrl, loadDefaultVoices } from '../speech.js';
 import { scanSpeed, touchSettingsBox } from './aac-plus.js';
-import { firstName, ofName } from './aba.js';
+import { ofName } from './aba.js';
 import { tipOfDay } from './caregiver-tips.js';
 import { clinicT } from './clinic-i18n.js';
 import { friendCompanionBanner } from './friends.js';
-import { moveCard, nextFreeSlot } from './grid-layout.js';
+import { cardAt, freeRestoredPlaces, moveCard, nextFreeSlot } from './grid-layout.js';
 import { formatNumber } from './intl-format.js';
-import { LANGS, categoryName, isAmazighLang, langInfo, ui } from './languages.js';
+import { categoryName, htmlDirFor, isAmazighLang, isExtraLang, ui } from './languages.js';
 import { allCategories, cardPassesReviewFilter } from './lexique-rules.js';
 import { appIcon } from './ui-icons.js';
 import { createHomeViews } from './views-home.js';
-import { tx } from './section-i18n.js';
-import { cardsForIntent } from './talk-modes.js';
+import { chercherCartes } from './talk-modes.js';
+import { texteParler } from './parler-textes.js';
+import { arabicText } from './ecran-arabe.js';
+import { imprimerFeuille } from './impression.js';
+import { arrowTarget, bindScanTouch, printAacBoard } from './parler-grille.js';
+import { amazighVoiceFor, removeParentAmazighVoicesOfCard } from './voice-packs.js';
 import { twinOf } from './twin-language.js';
-import { printCategoryGrid } from './print-grid.js';
+import { buildPrintArea } from './print-grid.js';
 import { grammarTabs, passesGrammar } from './grammar-tabs.js';
 import { createWordWeekScreen } from './word-week-screen.js';
 import { btn, h, svgNode } from './util.js';
-import { FALLBACK_NOTE_TEXT, fallbackNoticeElement, isFallbackMode } from './db-fallback.js';
+import { FALLBACK_BANNER_TEXT, FALLBACK_NOTE_TEXT, fallbackNoticeElement, isFallbackMode } from './db-fallback.js';
 import { installerMissingVisual } from './missing-visual.js';
-import { clearVisual, setVisual } from './visuals.js';
+import { clearVisual, hasPhoto, setVisual } from './visuals.js';
 import { preloadVisibleVoices, preloadCategoryVoices, preloadGridIdle, cancelIdlePreload, NEXT_IDLE_PRIME_MAX } from './voice-preload.js';
 import { spaceVisibleInStudy } from './study-mode.js';
 import { installProfileJourney } from './profile-journey.js'; // Lot U : démarrage et accueil par profil
 import { installNativeBridge } from './native-bridge.js'; // Lot V : exports de fichiers dans l'appli iOS / Android
-
-// Lot 10 (LAcc-45) : les flèches du clavier suivent la position réelle des cartes à l'écran.
-function focusableGridCards(grid) {
-  return [...grid.querySelectorAll('button.card')]
-    .filter((card) => card.tabIndex !== -1 && card.style.visibility !== 'hidden' && card.getClientRects().length > 0);
-}
-
-function arrowTarget(grid, current, key, rtl) {
-  const cards = focusableGridCards(grid);
-  if (cards.length < 2) return null;
-  const cell = (card) => ({ row: Number.parseInt(card.style.gridRow, 10) || 0, col: Number.parseInt(card.style.gridColumn, 10) || 0 });
-  const from = cell(current);
-  let [dr, dc] = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[key] || [0, 0];
-  if (rtl) dc = -dc;
-  let best = null;
-  let bestScore = Infinity;
-  for (const card of cards) {
-    if (card === current) continue;
-    const to = cell(card);
-    const rowDelta = to.row - from.row;
-    const colDelta = to.col - from.col;
-    const forward = dr ? Math.sign(rowDelta) === dr : Math.sign(colDelta) === dc;
-    if (!forward) continue;
-    const primary = Math.abs(dr ? rowDelta : colDelta);
-    const secondary = Math.abs(dr ? colDelta : rowDelta);
-    const score = primary * 10 + secondary;
-    if (score < bestScore) { best = card; bestScore = score; }
-  }
-  return best;
-}
 
 export function createViews(app) { installerMissingVisual();
   installProfileJourney(app); // Lot U : app.profileProRow, app.profileHomeStrip, app.profileLine
@@ -76,7 +51,6 @@ export function createViews(app) { installerMissingVisual();
   const label = (...args) => app.label(...args);
   const motorPlanBox = (...args) => app.motorPlanBox(...args);
   const nav = app.nav;
-  const openLangPicker = (...args) => app.openLangPicker(...args);
   const photoUrls = app.photoUrls;
   const placeBoardView = (...args) => app.placeBoardView(...args);
   const placeEditorBox = (...args) => app.placeEditorBox(...args);
@@ -85,10 +59,10 @@ export function createViews(app) { installerMissingVisual();
   const renderModel = (...args) => app.renderModel(...args);
   const renderSuggestions = (...args) => app.renderSuggestions(...args);
   const renderView = (...args) => app.renderView(...args);
-  const sayMenu = (...args) => app.sayMenu(...args);
   const saveLayoutFingerprint = (...args) => app.saveLayoutFingerprint(...args);
   const sceneEditorBox = (...args) => app.sceneEditorBox(...args);
   const state = app.state;
+  const noter = (code, error, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/views.js', sev });
   const talkModeBox = (...args) => app.talkModeBox(...args);
   const tappableCard = (...args) => app.tappableCard(...args);
   const tenseHintFor = (...args) => app.tenseHintFor(...args);
@@ -97,15 +71,22 @@ export function createViews(app) { installerMissingVisual();
   const videoEditorBox = (...args) => app.videoEditorBox(...args);
   // ---------- Espace Parler ----------
   const sortedCards = (cat) => state.cards.filter((c) => c.cat === cat).sort((a, b) => (a.gridRow - b.gridRow) || (a.gridCol - b.gridCol) || (a.order - b.order));
-  const visibleFor = (card) => state.parent
-    || cardPassesReviewFilter(card, { parent: false, onlyReviewed: state.onlyReviewed });
+  const childSees = (card) => cardPassesReviewFilter(card, { parent: false, onlyReviewed: state.onlyReviewed });
+  const visibleFor = (card) => state.parent || childSees(card);
   // Maquette E04 : filtre par famille de mots en mode adulte. Il masque sans déplacer les cartes.
   let grammarFilter = 'all';
+  // Lot AL (A08-23, A19-27) : ouvrir un dossier referme la famille de mots, le lieu et la recherche par besoin qui le
+  // cachaient. Avant, une carte trouvée ou une question de l'adulte changeait le dossier sans que rien ne bouge.
+  function resetTalkFilters() { grammarFilter = 'all'; state.place = null; state.intent = null; }
+  function goToCategory(cat) { state.cat = cat; resetTalkFilters(); renderView(); }
+  // Lot AL (A08-24) : le mot cherché et la réponse restent écrits quand l'écran est redessiné.
+  let lastSearch = { q: '', msg: '' };
   // Lot K bis (KB2) : une seule campagne de préchargement au repos par catégorie affichée.
   let idleScanKey = '';
   // La première touche de clavier de l'adulte arrête le travail de fond (appui long du
   // cadenas) ; l'écran Parler relancera sa campagne à son prochain affichage.
   let idleKeyWired = false;
+  let voicesAwaited = false;
   function stopIdleOnKey() {
     idleKeyWired = false;
     window.removeEventListener('keydown', stopIdleOnKey, true);
@@ -131,44 +112,27 @@ export function createViews(app) { installerMissingVisual();
       : order.slice();
     // La première catégorie préparée (l'onglet voisin) reçoit deux rangées de lecteurs ;
     // les autres une seule, pour que toutes soient prêtes pendant le repos.
-    preloadGridIdle(ids,
+    const prepared = preloadGridIdle(ids,
       (id) => sortedCards(id).filter(visibleFor), state.lang, {
         ...options,
         primeMaxFor: (id) => (id === ids[0] ? NEXT_IDLE_PRIME_MAX : undefined),
       });
+    // Lot AL (A08-58) : à la première ouverture, la liste des voix peut arriver après nous. Rien n'a été préparé :
+    // on recommence une fois quand elle est là (avant, il fallait changer de dossier).
+    if (!prepared && useMp3 && !voicesAwaited) {
+      voicesAwaited = true;
+      void loadDefaultVoices().then(() => {
+        if (idleScanKey !== scanKey) return;
+        idleScanKey = '';
+        startIdleVoiceScan();
+      });
+    }
     if (!idleKeyWired) {
       idleKeyWired = true;
       window.addEventListener('keydown', stopIdleOnKey, true);
     }
   }
   const grammarFor = (card) => (state.parent ? passesGrammar(card, grammarFilter) : true);
-
-  // Apport PictoTEA : impression / export PDF du tableau CAA personnalisé (avec vraies photos / pictos)
-  function printAacBoard() {
-    const active = state.cards.filter((card) => cardPassesReviewFilter(card, { parent: false, onlyReviewed: state.onlyReviewed }));
-    const cols = allCategories.map((cat) => {
-      const items = active.filter((c) => c.cat === cat.id);
-      if (!items.length) return null;
-      return h('div', { class: 'aac-print-cat' },
-        h('h3', { style: { '--cat': cat.color, '--cat-soft': cat.colorSoft || '#8A8175' } }, `${cat.emoji || ''} ${categoryName(cat, 'fr')}`.trim()),
-        h('div', { class: 'aac-print-grid' }, items.map((c) => {
-          const gram = GRAMMAR[c.gram] || GRAMMAR.noun;
-          return h('div', { class: 'aac-print-card', style: { '--gram': gram.color, '--gram-soft': gram.colorSoft || '#8A8175' } },
-            cardVisual(c),
-            h('strong', {}, label(c, 'fr')),
-            c.dr ? h('small', {}, c.dr) : null);
-        })));
-    }).filter(Boolean);
-    const area = h('div', { class: 'print-area' },
-      h('div', { class: 'print-sheet aac-print-sheet' },
-        h('h1', {}, `Tableau de communication CAA · ${firstName()}`),
-        h('p', { class: 'note' }, 'Support papier / plastifié pour la maison, le cartable et la classe.'),
-        ...cols));
-    document.body.append(area);
-    const cleanup = () => { area.remove(); window.removeEventListener('afterprint', cleanup); };
-    window.addEventListener('afterprint', cleanup);
-    setTimeout(() => window.print(), 300);
-  }
 
   // ---------- v10.15 : aides du cœur CAA (pépites 11, 16, 17, 23, 29) ----------
   // Mode écho : après la phrase, « À toi ! » pendant 2,5 s ; l'enfant imite, rien n'est enregistré.
@@ -197,47 +161,60 @@ export function createViews(app) { installerMissingVisual();
   let exploreUntil = 0;
   let exploreTimer = 0;
   function exploreActive() { return exploreUntil > Date.now(); }
+  // Lot AL (A08-54) : seuls le contour de la grille, le bouton et la note changent. Avant, toute la page était
+  // redessinée et effaçait ce que le parent était en train d'écrire dans les outils adulte.
+  const exploreText = (on) => (on ? `⏹ ${clinicT('exploreOn', state.lang)}` : `👁️ ${clinicT('explore', state.lang)}`);
+  function paintExplore() {
+    const on = exploreActive();
+    document.querySelector('.talk .grid')?.classList.toggle('exploring', on);
+    const button = document.querySelector('.explore-toggle');
+    if (!button) return;
+    button.classList.toggle('on', on);
+    button.textContent = exploreText(on);
+    document.querySelector('.explore-note')?.remove();
+    if (on) button.after(h('p', { class: 'note explore-note' }, clinicT('exploreOn', state.lang)));
+  }
   function toggleExplore() {
     clearTimeout(exploreTimer); exploreTimer = 0;
     if (exploreActive()) exploreUntil = 0;
     else {
       exploreUntil = Date.now() + EXPLORE_MS;
-      exploreTimer = setTimeout(() => { exploreUntil = 0; if (state.space === 'talk') renderView(); }, EXPLORE_MS);
+      exploreTimer = setTimeout(() => { exploreUntil = 0; paintExplore(); }, EXPLORE_MS);
     }
-    renderView();
+    paintExplore();
   }
 
   // Chemin lumineux de la recherche : un contour fixe, sans clignotement.
   // v10.70 (lot design A) : le défilement animé respecte le mouvement réduit.
   function flashSearch(card) {
     requestAnimationFrame(() => {
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const reduce = document.documentElement.classList.contains('motion-reduced') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; // A20-22
       const tab = document.querySelector(`.tab[data-cat="${card.cat}"]`);
       if (tab) { tab.classList.add('search-flash'); tab.scrollIntoView({ block: 'nearest', inline: 'center' }); }
       setTimeout(() => {
-        const el = document.querySelector(`.card[data-card-id="${CSS.escape(card.id)}"]`);
+        const el = document.querySelector(`.talk .grid .card[data-card-id="${CSS.escape(card.id)}"]`);
         if (el) { el.classList.add('search-flash'); el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }
         setTimeout(() => document.querySelectorAll('.search-flash').forEach((node) => node.classList.remove('search-flash')), 3200);
       }, 400);
     });
   }
+  // Lot AL (A08-25) : l'ordre des réponses est décidé par chercherCartes(). Rend faux si aucune carte ne correspond.
   function runSearch(query) {
-    const q = String(query || '').trim().toLowerCase();
-    if (!q) return '';
+    const { cards, intent } = chercherCartes(query, state.cards.filter(visibleFor), (c) => [label(c, state.lang), c.fr, c.dr, c.ar]);
+    if (!cards.length) { lastSearch = { q: query, msg: clinicT('searchNotFound', state.lang) }; return false; }
+    lastSearch = { q: query, msg: intent ? intentText(cards) : clinicT('searchFound', state.lang, { word: label(cards[0], state.lang) }) };
     // v10.37 (recherche par intention) : « il a soif » montre Eau, Lait, Jus… d'un coup.
-    const intentCards = cardsForIntent(q, state.cards.filter(visibleFor), (c) => [label(c, state.lang), c.fr, c.dr]);
-    if (intentCards.length) {
-      if (!state.parent) { state.intent = { title: String(query).trim().slice(0, 40), cards: intentCards }; state.place = 'intent'; renderView(); }
-      else { state.cat = intentCards[0].cat; renderView(); flashSearch(intentCards[0]); }
-      return `💡 ${intentCards.map((c) => label(c, state.lang)).join(', ')}`;
+    if (intent && !state.parent) {
+      state.intent = { title: query.slice(0, 40), cards };
+      state.place = 'intent';
+      renderView();
+    } else {
+      goToCategory(cards[0].cat);
+      flashSearch(cards[0]);
     }
-    const found = state.cards.filter(visibleFor).find((c) => [label(c, state.lang), c.fr, c.dr].filter(Boolean).some((text) => String(text).toLowerCase().includes(q)));
-    if (!found) return clinicT('searchNotFound', state.lang);
-    state.cat = found.cat;
-    renderView();
-    flashSearch(found);
-    return clinicT('searchFound', state.lang, { word: label(found, state.lang) });
+    return true;
   }
+  const intentText = (cards) => `💡 ${cards.map((c) => label(c, state.lang)).join(', ')}`;
 
   // v10.15 (pépite 23) : questions de l'adulte. v10.19 : elles vivent dans les outils adulte.
   const ASK_PILLS = [
@@ -265,7 +242,8 @@ export function createViews(app) { installerMissingVisual();
     const starterRow = state.parent ? null : h('div', { class: 'quick-pills talk-start', 'aria-label': 'Pour commencer' },
       starterCards.map((card) => tappable(card, { className: 'starter' })));
     // L'adulte peut ouvrir les outils sans quitter la page ; rien n'est imposé à l'enfant.
-    const modelToggle = state.parent ? null : h('button', { type: 'button', class: `btn ghost tiny model-toggle${state.modeling ? ' on' : ''}`,
+    // Lot AL (A08-59) : en mode adulte, « Je montre » resté allumé garde son bouton pour l'arrêter.
+    const modelToggle = state.parent && !state.modeling ? null : h('button', { type: 'button', class: `btn ghost tiny model-toggle${state.modeling ? ' on' : ''}`,
       onclick: () => { state.modeling = !state.modeling; state.model = []; if (!state.modeling) state.wordLit = null; renderView(); renderSuggestions(); } },
     state.modeling ? '✋ Arrêter « Je montre »' : '🧑‍🏫 Je montre (adulte)');
     const modelLine = state.modeling ? h('div', { class: 'model-line', id: 'model-line' }) : null;
@@ -274,7 +252,8 @@ export function createViews(app) { installerMissingVisual();
     const sayPill = (key, fr) => {
       unlockAudio(); stopSpeaking();
       const words = state.lang === 'fr' ? fr : clinicT(key, state.lang);
-      speak(String(words).replace(/^[^\p{L}\p{N}]+/u, ''), { lang: state.lang });
+      // Lot AL (A08-52) : aucune voix du téléphone ne lit l'amazigh ; ces textes y sont en français.
+      speak(String(words).replace(/^[^\p{L}\p{N}]+/u, ''), { lang: isAmazighLang(state.lang) ? 'fr' : state.lang });
     };
     // v10.23 (pépite 2) : la barre des mots essentiels reste à l'écran en permanence — elle ne vide jamais
     // la phrase en cours. L'enfant peut dire « Non », « Attends » ou « Oups » au milieu d'une phrase.
@@ -290,20 +269,22 @@ export function createViews(app) { installerMissingVisual();
       h('div', { class: 'rail-cards' }, quickCards.map((card) => tappable(card, { small: true, className: 'quick-card' }))));
     // v10.15 (pépite 23) : questions de l'adulte — un toucher filtre la catégorie des réponses.
     const askRow = h('div', { class: 'ask-pills', 'aria-label': 'Questions' },
-      ASK_PILLS.map(([emoji, key, fr, cat]) => h('button', { type: 'button', class: `ask-pill${state.cat === cat ? ' active' : ''}`, onclick: () => { sayPill(key, fr); state.cat = cat; renderView(); } },
+      ASK_PILLS.map(([emoji, key, fr, cat]) => h('button', { type: 'button', class: `ask-pill${state.cat === cat ? ' active' : ''}`, onclick: () => { lastSearch = { q: '', msg: '' }; goToCategory(cat); sayPill(key, fr); } }, // A08-11 : redessiner coupe la voix, la question vient après
         `${emoji} ${clinicT(key, state.lang)}`)));
     // v10.15 (pépite 17) : recherche parent — l'onglet puis la carte clignotent (chemin lumineux).
-    const searchNote = h('p', { class: 'note search-note', hidden: true });
+    const searchNote = h('p', { class: 'note search-note', role: 'status', hidden: !lastSearch.msg }, lastSearch.msg);
     const searchInput = h('input', { type: 'search', class: 'clinic-search-input', placeholder: clinicT('searchPlaceholder', state.lang), 'aria-label': clinicT('search', state.lang) });
+    searchInput.value = lastSearch.q;
     const doSearch = () => {
-      const msg = runSearch(searchInput.value);
-      if (msg) { searchNote.hidden = false; searchNote.textContent = msg; }
+      const q = searchInput.value.trim();
+      if (!q || runSearch(q)) return;
+      searchNote.hidden = false;
+      searchNote.textContent = lastSearch.msg;
     };
     searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
-    const searchBox = !state.modeling ? h('div', { class: 'clinic-search' }, h('div', { class: 'row' }, searchInput, btn(clinicT('search', state.lang), doSearch, 'ghost tiny')), searchNote) : null;
+    const searchBox = state.parent || !state.modeling ? h('div', { class: 'clinic-search' }, h('div', { class: 'row' }, searchInput, btn(clinicT('search', state.lang), doSearch, 'ghost tiny')), searchNote) : null;
     const exploring = exploreActive();
-    const exploreBtn = state.parent ? h('button', { type: 'button', class: `btn ghost tiny explore-toggle${exploring ? ' on' : ''}`, onclick: toggleExplore },
-      exploring ? `⏹ ${clinicT('exploreOn', state.lang)}` : `👁️ ${clinicT('explore', state.lang)}`) : null;
+    const exploreBtn = state.parent ? h('button', { type: 'button', class: `btn ghost tiny explore-toggle${exploring ? ' on' : ''}`, onclick: toggleExplore }, exploreText(exploring)) : null;
     const exploreNote = exploring ? h('p', { class: 'note explore-note' }, clinicT('exploreOn', state.lang)) : null;
     // v9.12 : Nour accompagne l'espace Parler (masquable par le parent). v10.19 : il laisse la place dès que la phrase commence.
     const friend = state.parent ? null : friendCompanionBanner('talk', { lang: state.lang });
@@ -313,7 +294,7 @@ export function createViews(app) { installerMissingVisual();
         type: 'button',
         class: `tab talk-cat${category.id === state.cat ? ' active' : ''}`,
         'aria-current': category.id === state.cat ? 'true' : null,
-        onclick: () => { state.cat = category.id; grammarFilter = 'all'; renderView(); requestAnimationFrame(() => document.querySelector('.talk-board-head')?.scrollIntoView({ block: 'nearest' })); },
+        onclick: () => { state.cat = category.id; grammarFilter = 'all'; lastSearch = { q: '', msg: '' }; renderView(); requestAnimationFrame(() => document.querySelector('.talk-board-head')?.scrollIntoView({ block: 'nearest' })); },
         // Lot K bis (KB2) : le doigt touche l'onglet ; ses douze premières voix partent aussitôt,
         // avant même que la grille de la catégorie soit affichée.
         onpointerdown: () => {
@@ -332,7 +313,7 @@ export function createViews(app) { installerMissingVisual();
     if (!state.parent) {
       const placeTab = h('button', { type: 'button', class: `tab talk-cat place-tab${state.place ? ' active' : ''}`, 'aria-current': state.place ? 'true' : null,
         onclick: () => { state.place = state.place ? null : 'pick'; renderView(); } },
-      h('span', { class: 'talk-cat-emoji', 'aria-hidden': 'true' }, '📍'), h('span', { class: 'talk-cat-name' }, 'Lieux'));
+      h('span', { class: 'talk-cat-emoji', 'aria-hidden': 'true' }, '📍'), h('span', { class: 'talk-cat-name' }, isExtraLang(state.lang) ? categoryName({ id: 'lieux', fr: 'Lieux' }, state.lang) : 'Lieux'));
       placeTab.style.setProperty('--cat', '#5E60CE');
       placeTab.style.setProperty('--cat-soft', '#74B4AE');
       tabs.append(placeTab);
@@ -369,22 +350,26 @@ export function createViews(app) { installerMissingVisual();
       cards: state.cards,
       active: grammarFilter,
       lang: state.lang,
-      onPick: (id) => { grammarFilter = id; renderView(); },
+      onPick: (id) => { grammarFilter = id; lastSearch = { q: '', msg: '' }; renderView(); },
     }) : null;
+    // Lot AL (A06-14) : après la dernière carte montrée, les cartes jamais relues ne laissent plus une longue zone vide.
+    // Les places plus haut ne changent pas, et une carte masquée par l'adulte garde toujours la sienne.
+    const lastRow = Math.max(0, ...boardCards.filter((card) => card.hidden || visibleFor(card)).map((card) => Number(card.gridRow) || 0));
+    // Lot AL (A04-12) : deux cartes enregistrées sur la même case se cachent. Devant l'adulte seulement, celle du
+    // dessous est posée dans une case libre pour qu'il puisse la voir et lui choisir une place. Rien n'est écrit.
+    const onTop = new Map(boardCards.map((card) => [`${card.gridRow}:${card.gridCol}`, card.id]));
     for (const card of placeView ? [] : boardCards) {
+      if (!state.parent && !card.hidden && !visibleFor(card) && Number(card.gridRow) > lastRow) continue;
       const el = tappable(card);
       // Lot 7 (L7-04) : le mot de la semaine garde un contour doux pendant « Je montre ».
       if (state.modeling && state.wordLit === card.id) el.classList.add('wow-lit');
       // La grille d'une famille montre les cartes de plusieurs dossiers : leur place d'origine
       // n'a plus de sens, on laisse la grille les poser à la suite.
-      if (!familyView) {
+      if (!familyView && (!state.parent || onTop.get(`${card.gridRow}:${card.gridCol}`) === card.id)) {
         el.style.gridRow = String(card.gridRow);
         el.style.gridColumn = String(card.gridCol);
       }
-      const revealHidden = exploring
-        && card.hidden
-        && cardPassesReviewFilter(card, { onlyReviewed: state.onlyReviewed });
-      if ((!visibleFor(card) || !grammarFor(card)) && !revealHidden) {
+      if (!visibleFor(card) || !grammarFor(card)) {
         el.style.visibility = 'hidden';
         el.setAttribute('aria-hidden', 'true');
         el.tabIndex = -1;
@@ -418,8 +403,8 @@ export function createViews(app) { installerMissingVisual();
     if (noVisibleCards) {
       const empty = h('div', { class: 'grid-empty', role: 'status' },
         h('span', { class: 'grid-empty-emoji', 'aria-hidden': 'true' }, '🧺'),
-        h('p', { class: 'grid-empty-title' }, 'Pas encore d’images ici'),
-        h('p', { class: 'note' }, 'Un adulte peut ajouter des cartes depuis le mode parent, ou en recevoir d’une autre famille.'));
+        h('p', { class: 'grid-empty-title' }, texteParler('videTitre', state.lang)),
+        h('p', { class: 'note' }, texteParler('videAide', state.lang)));
       if (state.parent) {
         empty.append(
           btn('＋ Ajouter une carte', () => editCard(null), 'primary'),
@@ -442,19 +427,25 @@ export function createViews(app) { installerMissingVisual();
       const secondLabel = h('label', { class: 'pb-hint print-second-lang', hidden: !state.twin }, secondToggle, ' 2e langue en petit dessous');
       const button = btn('🖨️ Imprimer la grille', () => {
         const secondLang = secondToggle.checked && state.twin ? twinOf(state.twin, state.lang) : null;
-        printCategoryGrid({
-          cards: boardCards.filter(visibleFor),
+        // Lot AL (A08-26) : une famille de mots réunit des cartes de plusieurs dossiers, qui ont les mêmes places : elles
+        // se suivent sur la feuille, comme à l'écran. Les cartes que l'enfant ne voit pas ne sont pas imprimées.
+        const shown = boardCards.filter(childSees);
+        const cards = !familyView ? shown : shown.map((card, i) => ({ ...card, positions: { [state.cols]: { row: Math.floor(i / state.cols) + 1, col: (i % state.cols) + 1 } } }));
+        const area = buildPrintArea({
+          cards,
           cols: state.cols,
-          categoryLabel: categoryName(activeCategory, state.lang),
+          categoryLabel: boardTitle,
           dateLabel: new Date().toLocaleDateString('fr-FR'),
           lang: state.lang,
           secondLang,
-          rtl: Boolean(langInfo(state.lang).rtl),
-          secondRtl: Boolean(secondLang && langInfo(secondLang).rtl),
+          rtl: htmlDirFor(state.lang) === 'rtl', // A18-20 : la darija en lettres arabes aussi, mêmes places qu'à l'écran
+          secondRtl: Boolean(secondLang) && htmlDirFor(secondLang) === 'rtl',
           word: (card, code) => label(card, code),
           renderVisual: (card) => cardVisual(card),
           grammarColor: (card) => (GRAMMAR[card.gram] || GRAMMAR.noun).color,
         });
+        area.setAttribute('aria-hidden', 'true');
+        void imprimerFeuille(area, { titre: `Kalimati — ${boardTitle}` });
       }, 'ghost');
       button.id = 'print-grid-btn';
       return h('div', { class: 'print-grid-box' }, button, secondLabel);
@@ -475,7 +466,7 @@ export function createViews(app) { installerMissingVisual();
       state.parent ? sceneEditorBox() : null,
       state.parent ? videoEditorBox() : null,
       state.parent ? printGridControl() : null,
-      state.parent ? btn('🖨️ Imprimer / PDF le tableau CAA', printAacBoard, 'ghost') : null,
+      state.parent ? btn('🖨️ Imprimer / PDF le tableau CAA', () => printAacBoard({ cards: state.cards.filter(childSees), cardVisual, label }), 'ghost') : null,
       state.parent ? keyringBox() : null,
       state.parent ? twinBox() : null,
       state.parent ? touchSettingsBox() : null, state.parent ? motorPlanBox() : null, state.parent ? legend() : null);
@@ -486,12 +477,12 @@ export function createViews(app) { installerMissingVisual();
     const talkHead = h('div', { class: 'talk-head' },
       h('div', { class: 'talk-head-text' },
         h('h1', { class: 'talk-title' }, state.parent ? `${ui('talk', state.lang) || 'Parler'} · grille` : (ui('talk', state.lang) || 'Parler')),
-        h('p', { class: 'talk-sub', id: 'talk-sub', dir: 'auto' }, state.parent
+        h('p', { class: 'talk-sub', id: 'talk-sub', dir: 'auto', dataset: { vide: noVisibleCards ? '1' : '' } }, state.parent
           ? (noVisibleCards ? ui('gridEmpty', state.lang) : ui('talkHintAdult', state.lang))
           : ui('talkHintIdle', state.lang))),
       state.parent ? h('button', {
         type: 'button', class: 'pro-round talk-search-jump', 'aria-label': 'Chercher un mot',
-        onclick: () => { adultTools.open = true; requestAnimationFrame(() => searchInput?.focus()); },
+        onclick: () => { adultTools.open = true; requestAnimationFrame(() => searchInput.focus()); },
       }, svgNode(SEARCH_SVG)) : null);
     // Lot I (E03) : la phrase en cours s’affiche en grand. Le contenu est rempli par
     // strip-controller à chaque changement de la bande, donc il suit le toucher d’une carte.
@@ -502,7 +493,10 @@ export function createViews(app) { installerMissingVisual();
       const list = placeView ? [] : boardCards;
       const reviewed = list.filter((card) => ['relu-clinique', 'relu-langue'].includes(card.lexicon?.status)).length;
       const hidden = list.filter((card) => card.hidden).length;
-      const voiceless = list.filter((card) => !cardAudio(card, state.lang) && !defaultVoiceUrl(card, state.lang)).length;
+      // Lot AL (A08-27) : en amazigh, la voix vient du pack ou du parent ; ailleurs, le téléphone lit le mot.
+      const hasVoice = (card) => (isAmazighLang(state.lang) ? Boolean(amazighVoiceFor(state.lang, card.id))
+        : isExtraLang(state.lang) || Boolean(cardAudio(card, state.lang) || defaultVoiceUrl(card, state.lang)));
+      const voiceless = list.filter((card) => !hasVoice(card)).length;
       return h('div', { class: 'talk-status-row' },
         h('span', { class: 'talk-status talk-status--ok' }, `✓ ${formatNumber(reviewed, state.lang)} mot${reviewed > 1 ? 's' : ''} relu${reviewed > 1 ? 's' : ''}`),
         hidden ? h('span', { class: 'talk-status talk-status--warn' }, `⚠ ${formatNumber(hidden, state.lang)} masqué${hidden > 1 ? 's' : ''}`) : null,
@@ -545,20 +539,12 @@ export function createViews(app) { installerMissingVisual();
           idx = (idx + 1) % targets.length;
           targets[idx].classList.add('scan-active');
         }, ms);
-        view.addEventListener('click', (e) => {
-          // v10.4 : un onglet, un mot rapide ou une suggestion se touchent normalement pendant le balayage.
-          if (e.target.closest('.model-toggle, .tab, .tabs, .suggest-row, .friend-banner, .quick-pills, .ask-pills, .talk-rail, .talk-adult, .clinic-search, .explore-toggle')) return;
-          const activeEl = targets[idx];
-          if (activeEl && e.target.closest('.card') !== activeEl) {
-            e.preventDefault();
-            e.stopPropagation();
-            activeEl.click();
-          }
-        }, { capture: true });
+        bindScanTouch(view, () => targets[idx]);
       }
     }
     queueMicrotask(() => {
       renderSuggestions();
+      app.renderMorphSlot?.(); // Lot AL (A08-12) : la pastille « ⏰ phrase » se pose sur les nouveaux onglets
       renderModel();
       // E03 : la vue vient d’être posée ; on remplit la phrase en cours si elle existe déjà.
       app.renderTalkPhrase?.();
@@ -581,18 +567,58 @@ export function createViews(app) { installerMissingVisual();
     personnes: '👨‍👩‍👧', besoins: '🆘', emotions: '😊', decrire: '🎨', lieux: '📍',
   };
   const legend = () => h('div', { class: 'legend' }, Object.values(GRAMMAR).map((g) => h('span', {}, h('i', { style: { '--gram-soft': g.colorSoft || '#8A8175', background: g.color } }), g.label)));
+  // Lot AL (A02-01) : en mode secours, l'écran montre les cartes de départ. Les écrire remplacerait les vraies cartes.
+  function refuseInFallback() {
+    if (!isFallbackMode()) return false;
+    window.alert(arabicText(FALLBACK_BANNER_TEXT));
+    return true;
+  }
   async function saveCards(changed) {
+    if (refuseInFallback()) throw new Error('fallback_cards_not_saved');
     // v10.10 : chaque carte modifiée porte sa date. La synchro ne remplace plus une
-    // modification locale par un paquet distant plus ancien.
+    // modification locale par un paquet distant plus ancien. Lot AL : jamais une date plus vieille que la précédente.
     const now = Date.now();
-    const stamped = changed.map((c) => ({ ...c, updatedAt: now }));
+    const stamped = changed.map((c) => ({ ...c, updatedAt: Math.max(now, (Number(c.updatedAt) || 0) + 1) }));
     await db.putCards(stamped);
     const ids = new Set(stamped.map((c) => c.id));
     state.cards = [...state.cards.filter((c) => !ids.has(c.id)), ...stamped];
     await saveLayoutFingerprint(state.cards); // Lot 2 (L2-10) : action adulte → nouvelle empreinte
   }
 
+  // Lot AL (A08-29, A04-07) : la date de chaque suppression est gardée. Sans elle, une carte supprimée ici revenait à
+  // la synchro suivante, parce que l'autre téléphone de la famille l'avait encore (voir cloud-sync.js).
+  const markDeleted = (id, deleted) => db.updateSetting('syncDeleted', (before) => {
+    const marks = { ...(before || {}) };
+    if (deleted) marks[`cards:${id}`] = Date.now(); else delete marks[`cards:${id}`];
+    return marks;
+  }).catch((error) => noter('card_delete_mark_failed', error));
+
+  // Lot AL (A08-32) : la photo d'une carte est gardée sur la carte et dans les images partagées. « Revenir à l'image par
+  // défaut » (Émotions, Nos vraies photos) n'effaçait que la deuxième, et l'ancienne photo restait dans Parler.
+  // clearVisual() est toujours un geste de l'adulte sur cette image. L'éditeur, lui, a déjà changé la carte.
+  document.addEventListener('visual-changed', (event) => {
+    const key = event.detail?.key;
+    if (!key || hasPhoto(key) || isFallbackMode()) return;
+    const stale = state.cards.filter((card) => card.photo && visualKeyOf(card) === key).map((card) => ({ ...card, photo: null }));
+    // Deux cartes avec des photos différentes sous la même image : on ne sait pas laquelle retirer, rien n'est touché.
+    if (!stale.length || new Set(state.cards.filter((card) => card.photo && visualKeyOf(card) === key).map((card) => card.photo.size)).size > 1) return;
+    const ids = new Map(stale.map((card) => [card.id, card]));
+    state.cards = state.cards.map((card) => ids.get(card.id) || card);
+    state.strip = state.strip.map((item) => (ids.has(item.card.id) ? { ...item, card: ids.get(item.card.id) } : item));
+    saveCards(stale).catch((error) => noter('card_photo_clear_failed', error));
+  });
+
+  let editorOpening = false;
   async function editCard(card) {
+    // Lot AL (A08-42) : un seul éditeur à la fois ; une ouverture ratée se dit et entre au journal.
+    if (editorOpening || refuseInFallback()) return;
+    editorOpening = true;
+    try { await openCardEditor(card); } catch (error) {
+      noter('card_editor_open_failed', error, 'error');
+      window.alert(arabicText('Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.'));
+    } finally { editorOpening = false; }
+  }
+  async function openCardEditor(card) {
     // L'éditeur montre la photo partagée de la carte (visual_overrides) si elle existe.
     const key = card ? visualKeyOf(card) : null;
     const shared = key ? await db.getVisualOverride(key) : null;
@@ -606,7 +632,8 @@ export function createViews(app) { installerMissingVisual();
       amazighLang: isAmazighLang(state.lang) ? state.lang : null, // v10.7 : ligne « voix amazighe » dans l'éditeur
       lang: state.lang, // v10.21 (Lot 1) : l'éditeur propose la voix dans la langue active, sans repasser par le français
       cols: state.cols, // Lot 2 (L2-07) : confirmation 2 touchers seulement pour un vrai déplacement de la taille active
-      onSave: async (saved, { slot, catChanged }) => {
+      occupiedBy: (cat, row, col, exceptId) => cardAt(state.cards, cat, row, col, exceptId), // Lot AL (A08-02)
+      onSave: async (saved, { slot, catChanged, photoSource = null }) => {
         let cards = state.cards.filter((c) => c.id !== saved.id);
         let placed = saved;
         if (!saved.gridRow || catChanged) placed = { ...saved, ...nextFreeSlot(cards, saved.cat, state.cols) };
@@ -615,13 +642,15 @@ export function createViews(app) { installerMissingVisual();
         const changed = cards.filter((c) => c !== state.cards.find((old) => old.id === c.id));
         await saveCards(changed);
         // La photo de la carte vaut partout : repas en famille, studio des émotions, exercices.
-        if (saved.photo && saved.photo !== before) await setVisual(visualKeyOf(saved), saved.photo, { source: 'editor', label: saved.fr });
+        // Lot AL (A18-08) : l'origine de l'image est gardée (photo de famille ou pictogramme ARASAAC).
+        if (saved.photo && saved.photo !== before) await setVisual(visualKeyOf(saved), saved.photo, { source: photoSource || 'editor', label: saved.fr });
         if (!saved.photo && before) await clearVisual(visualKeyOf(saved));
         state.strip = state.strip.map((item) => (item.card.id === saved.id ? { ...item, card: state.cards.find((c) => c.id === saved.id) } : item));
         renderAll();
       },
       onDelete: async (id) => {
         await db.deleteCard(id);
+        await markDeleted(id, true);
         const cached = photoUrls.get(id); // v10.5 (C10) : libère l'image gardée en mémoire
         if (cached) { URL.revokeObjectURL(cached.url); photoUrls.delete(id); }
         state.cards = state.cards.filter((c) => c.id !== id);
@@ -630,12 +659,21 @@ export function createViews(app) { installerMissingVisual();
         renderAll();
       },
       // Lot C (v10.73) : « Annuler » remet la carte supprimée, à la place déjà enregistrée.
+      // Lot AL (A08-31) : sauf si une autre carte y a été posée entre temps ; elle prend alors la première case libre.
       onRestore: async (restored) => {
-        const card = { ...(original || restored), updatedAt: Date.now() };
+        const card = { ...freeRestoredPlaces(state.cards, original || restored, state.cols), updatedAt: Date.now() };
         await db.putCards([card]);
+        await markDeleted(card.id, false);
         state.cards = [...state.cards.filter((c) => c.id !== card.id), card];
         await saveLayoutFingerprint(state.cards);
         renderAll();
+      },
+      // Lot AL (A08-28, A08-30) : la barre « Annuler » a disparu. Ce que la carte laissait derrière elle part aussi : les
+      // voix amazighes du parent et la photo, si aucune autre carte ne s'en sert. Une image partagée (emotion:, person:) reste.
+      onForget: async (id) => {
+        if (state.cards.some((c) => c.id === id)) return;
+        await removeParentAmazighVoicesOfCard(id);
+        if (key === `card:${id}` && !state.cards.some((c) => visualKeyOf(c) === key)) await db.deleteVisualOverride(key);
       },
     });
   }
@@ -664,9 +702,12 @@ export function createViews(app) { installerMissingVisual();
     }));
   }
 
-  function openSpace(id) {
+  function openSpace(asked) {
+    // Lot AL (A21-21) : en mode étude, cadenas fermé, aucun chemin ne mène à un espace caché (ateliers, ballons).
+    const id = state.parent || spaceVisibleInStudy(asked) ? asked : 'home';
     stopScan();
     hideEchoCue();
+    lastSearch = { q: '', msg: '' };
     state.space = id;
     renderSpaces();
     renderView();
@@ -688,5 +729,5 @@ export function createViews(app) { installerMissingVisual();
     cancelIdlePreload();
   };
 
-  return { exploreActive, renderTalk, editCard, renderSpaces, openSpace, homeScreen, fillAmazighVoiceLine, showEchoCue, saveCards, startIdleVoiceScan, cancelIdleVoicePreload };
+  return { exploreActive, renderTalk, resetTalkFilters, editCard, renderSpaces, openSpace, homeScreen, fillAmazighVoiceLine, showEchoCue, saveCards, startIdleVoiceScan, cancelIdleVoicePreload };
 }

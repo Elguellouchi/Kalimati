@@ -528,6 +528,10 @@ test('5 — personnalisation parent : texte local conservé après une révision
   await expect(page.locator('#editor')).toBeVisible();
   await page.locator('#ed-fr').fill('Texte parent test');
   await page.locator('#ed-save').click();
+  // Lot AL (A08-31) : quand la carte garde une ancienne voix ou un ancien mot arabe, l'éditeur demande une fois
+  // « La garder ? » ; le 2e toucher (après 600 ms) garde le tout.
+  await page.waitForTimeout(700);
+  if (await page.locator('#editor').isVisible()) await page.locator('#ed-save').click();
   await expect(page.locator('#editor')).not.toBeVisible();
   expect(await page.evaluate(async () => (await (await import('/db.js')).getCard('w-test-personnalise')).lexicon.customized)).toBe(true);
 

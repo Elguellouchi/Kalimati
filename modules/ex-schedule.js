@@ -1,7 +1,7 @@
 // ex-schedule.js — Planning visuel de l'enfant, « Ma routine quotidienne » (fidèle à son tableau plastifié MATIN / SOIR).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, speech.js, media.js, aba.js, visuals.js, widgets.js, timer.js, coping-choices.js…
-// API exportée : scheduleView, DEFAULT_ROUTINES, COPING_CHOICES.
+// API exportée : scheduleView, loadToday, DEFAULT_ROUTINES, COPING_CHOICES.
 // État partagé : state.routines, state.prefs, state.overrides, state.surprise, state.logs.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -208,6 +208,15 @@ function todaySteps(state) {
   if (!extra) return { routine, steps };
   const at = Math.min(extra.at, steps.length);
   return { routine, steps: [...steps.slice(0, at), extra.step, ...steps.slice(at)] };
+}
+
+// Lot AL (A08-43, A08-44, A08-45) : la journée telle qu'elle est montrée dans « Ma journée » (étapes annulées
+// retirées, remplacées, imprévu du jour, textes corrigés). La carte « Maintenant » de l'accueil la lit ici.
+export async function loadToday() {
+  const state = await loadState();
+  const { routine, steps } = todaySteps(state);
+  const doneIds = new Set((state.logs || []).filter((log) => log.routineId === routine.id).map((log) => log.stepId));
+  return { routine, steps: steps.filter((step) => !step.annulled), doneIds };
 }
 
 function openDialog(title, ...content) {

@@ -1,26 +1,24 @@
 // home-now.js — Lot I (E01) : la carte « Maintenant » de l'Accueil.
 // Elle lit la routine choisie et les coches du jour dans le téléphone, puis montre la prochaine
 // étape à faire. Rien ne part sur le réseau ; si la routine n'a pas d'étape à venir, la carte reste absente.
-// Dépendances : util, db, ex-schedule (routines par défaut), languages, section-i18n.
+// Dépendances : util, ex-schedule (la journée du jour), languages, section-i18n, ecran-arabe, parler-textes, error-log.
 // État partagé : aucun (lecture seule).
-// Journal erreurs : aucun (une lecture qui échoue laisse simplement la carte absente).
-import { h, dayKey, svgNode } from './util.js';
-import * as db from '../db.js';
-import { DEFAULT_ROUTINES } from './ex-schedule.js';
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (lecture ratée : la carte reste absente).
+// Tests : tools/test-lot-al-a08.mjs.
+import { h, svgNode } from './util.js';
+import { loadToday } from './ex-schedule.js';
 import { formatDarijaText, isDarijaArabicScript } from './languages.js';
 import { getActiveLang } from './section-i18n.js';
+import { arabicText } from './ecran-arabe.js';
+import { texteParler } from './parler-textes.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
-const ROUTINES_ID = 'routines';
-const PREFS_ID = 'prefs';
-
-function nextStep(routines, routineId, doneIds) {
-  const routine = routines.find((r) => r.id === routineId) || routines[0];
-  if (!routine || !Array.isArray(routine.steps)) return null;
-  const steps = routine.steps.filter((step) => !step.hidden);
+// Lot AL (A08-43, A08-44) : une seule règle, celle de « Ma journée ». Avant, l'accueil relisait la base à sa façon :
+// il ignorait les étapes annulées ou remplacées et l'imprévu, et comptait les coches d'une routine supprimée.
+export function nextStep({ steps, doneIds }) {
   const index = steps.findIndex((step) => !doneIds.has(step.id));
   if (index < 0) return null;
-  const rest = steps.length - index;
-  return { routine, step: steps[index], rest, after: steps[index + 1] || null, total: steps.length };
+  return { step: steps[index], rest: steps.length - index, after: steps[index + 1] || null };
 }
 
 // Lot AE : en darija, l'étape porte le même nom que dans Ma journée (« نمشي للطواليط »).
@@ -30,7 +28,11 @@ function nowTexts({ step, rest, after }) {
     if (isDarijaArabicScript()) return [`دابا: ${name(step)}`, `${rest === 1 ? 'مرحلة وحدة' : `${rest} ديال المراحل`}${after ? ` · ومن بعد ${name(after)}` : ''}`];
     return [`Daba: ${name(step)}`, `${rest} marahil${after ? ` · men b3d ${name(after)}` : ''}`];
   }
-  return [`Maintenant : ${step.fr}`, `${rest} étape${rest > 1 ? 's' : ''}${after ? ` · puis ${after.fr.toLowerCase()}` : ''}`];
+  const lang = getActiveLang();
+  // En arabe classique, une étape écrite par le parent garde son mot arabe, comme dans « Ma journée ».
+  const name = (one) => { const traduit = arabicText(one.fr, 'ar'); return lang === 'ar' && traduit === one.fr && one.ar ? one.ar : one.fr; };
+  const cle = rest > 1 ? (after ? 'desEtapesPuis' : 'desEtapes') : (after ? 'uneEtapePuis' : 'uneEtape');
+  return [texteParler('maintenant', lang, { etape: name(step) }), texteParler(cle, lang, { n: rest, etape: after ? name(after).toLowerCase() : '' })];
 }
 
 function paint(card, found) {
@@ -51,17 +53,9 @@ function paint(card, found) {
 // La carte est d'abord posée vide et masquée : l'Accueil ne bloque jamais sur IndexedDB.
 export function homeNowCard(open) {
   const card = h('button', { type: 'button', class: 'home-now', hidden: true, onclick: () => open() });
-  const read = async () => {
-    const [config, prefs, logs] = await Promise.all([
-      db.getScheduleConfig(ROUTINES_ID),
-      db.getScheduleConfig(PREFS_ID),
-      db.getScheduleLogsOfDay(dayKey()),
-    ]);
-    const routines = (config && Array.isArray(config.routines) && config.routines.length) ? config.routines : DEFAULT_ROUTINES();
-    const routineId = (prefs && prefs.routineId) || 'matin';
-    const done = new Set((logs || []).filter((log) => log.routineId === routineId && !log.skipped).map((log) => log.stepId));
-    paint(card, nextStep(routines, routineId, done));
-  };
-  read().catch(() => { card.hidden = true; });
+  loadToday().then((today) => paint(card, nextStep(today))).catch(() => {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'home_now_read_failed', { module: 'modules/home-now.js', sev: 'warn' });
+    card.hidden = true;
+  });
   return card;
 }

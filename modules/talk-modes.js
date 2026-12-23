@@ -7,10 +7,10 @@
 // talk-modes.js — les trois façons de parler (Simple, Aide, Coach) et la recherche de cartes par intention.
 // v10.62 : en-tête de documentation ajouté.
 // Dépendances : aucune.
-// API exportée : TALK_MODE_KEY, TALK_MODES, normalizeTalkMode, showsHints, showsCoach, INTENTS, cardsForIntent.
+// API exportée : TALK_MODE_KEY, TALK_MODES, normalizeTalkMode, showsHints, showsCoach, INTENTS, cardsForIntent, chercherCartes.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-talk-modes.mjs.
+// Tests : tools/test-talk-modes.mjs, tools/test-lot-al-a08.mjs.
 
 export const TALK_MODE_KEY = 'talkMode';
 export const TALK_MODES = [
@@ -22,7 +22,7 @@ export const normalizeTalkMode = (value) => (TALK_MODES.some((m) => m.id === val
 export const showsHints = (mode) => mode === 'aide' || mode === 'coach';
 export const showsCoach = (mode) => mode === 'coach';
 
-const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const norm = (s) => String(s || '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 
 // [mots-clés de l'intention, mots des cartes qui répondent]
 export const INTENTS = [
@@ -54,5 +54,25 @@ export function cardsForIntent(query, cards, wordsOf = (c) => [c.fr]) {
   if (!intent) return [];
   const byWord = new Map();
   for (const c of cards) for (const w of wordsOf(c)) { const k = norm(w); if (k && !byWord.has(k)) byWord.set(k, c); }
-  return intent[1].map((w) => byWord.get(norm(w))).filter(Boolean);
+  // Lot AL (A08-25) : la carte qui porte exactement le mot écrit passe en premier (« parc » montre Parc, pas Dehors).
+  const exact = byWord.get(q.trim());
+  const found = intent[1].map((w) => byWord.get(norm(w))).filter(Boolean);
+  return found.includes(exact) ? [exact, ...found.filter((c) => c !== exact)] : found;
+}
+
+// Lot AL (A08-25) : la recherche d'un mot par l'adulte. Accents, majuscules et « œ » ne comptent pas. Ordre :
+// 1) la carte qui porte ce mot ; 2) les cartes qui répondent à ce besoin ; 3) un mot qui commence ainsi ;
+// 4) un mot qui contient ces lettres. Avant, « eau » montrait « Gâteau » et « gateau » ne trouvait rien.
+// Rend { cards, intent } : intent est vrai quand la liste vient de l'intention.
+export function chercherCartes(query, cards, wordsOf = (c) => [c.fr]) {
+  const q = norm(query);
+  if (!q) return { cards: [], intent: false };
+  const mots = (c) => wordsOf(c).map(norm).filter(Boolean);
+  const exact = cards.find((c) => mots(c).includes(q));
+  const intent = cardsForIntent(query, cards, wordsOf);
+  if (intent.length && (!exact || intent[0] === exact)) return { cards: intent, intent: true };
+  const found = exact
+    || cards.find((c) => mots(c).some((mot) => ` ${mot}`.includes(` ${q}`)))
+    || cards.find((c) => mots(c).some((mot) => mot.includes(q)));
+  return { cards: found ? [found] : [], intent: false };
 }

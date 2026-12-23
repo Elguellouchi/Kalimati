@@ -443,8 +443,12 @@ export async function mergeRemoteSyncPayload(remote) {
     lexiconOwners.get(wordId).add(card.id);
   }
   let newOrUpdatedCards = 0;
+  // Lot AL (A08-29) : une carte supprimée sur ce téléphone (date écrite par views.js) ne revient pas de l'autre
+  // téléphone, sauf si elle y a été modifiée après la suppression.
+  const deleted = (await db.getSetting('syncDeleted')) || {};
   for (const rc of cleanList(remote.cards, { maxStr: 400, media: true })) {
     const lc = localCardMap.get(rc.id);
+    if (!lc && Number(deleted[`cards:${rc.id}`]) >= (Number(rc.updatedAt) || 0)) continue;
     const remoteWordId = rc.lexicon?.wordId;
     if (remoteWordId) {
       const owners = lexiconOwners.get(remoteWordId) || new Set();
