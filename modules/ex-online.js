@@ -21,6 +21,7 @@ import { copyCanvas } from './ex-writing.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { effectiveChoices } from './level-engine.js';
 import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug } from './catalog.js';
+import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
 import { PAIRS } from './content.js';
 import { LETTERS as PEI_LETTERS, VERBS } from './content.js';
@@ -296,8 +297,9 @@ const groupsDisjoint = (groups) => {
   }
   return true;
 };
-function sortGame(goalId, groups) {
+function sortGame(goalId, tous) {
   return () => trialLoop((next) => {
+    const groups = groupesDits(tous, getActiveLang());
     const p = params(goalId);
     const stageN = p.stage;
     const rand = nextTrialRandom(goalId);

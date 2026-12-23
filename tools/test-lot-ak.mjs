@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const ok = (m) => console.log(`✅ ${m}`);
-const { PARTIES, COULEURS, POSITIONS, TAILLES, partieDarija } = await import('../modules/consignes-darija.js');
+const { PARTIES, COULEURS, POSITIONS, TAILLES, SANS_SON: ATTENTE, groupesDits, partieDarija } = await import('../modules/consignes-darija.js');
 const { CAT_AR, FN_AR, PLACE_AR, COLOR_AR } = await import('../modules/arabe-repli.js');
 
 // L AK-02 : le mécanisme, avec une petite liste d'essai.
@@ -26,11 +26,13 @@ if (remplie) {
   for (const t of ['grand', 'petit']) for (const f of ['', 'rose', 'vert']) assert.ok(TAILLES[`${t}|${f}`], `${t}|${f}`);
   // Chaque consigne a son enregistrement : sinon la voix du téléphone reviendrait.
   const sons = new Set(Object.values(JSON.parse(read('voix/index.json')).dr));
-  for (const p of attendues) assert.ok(sons.has(`وري لي ${PARTIES[p]}`), `pas de son : وري لي ${PARTIES[p]}`);
-  for (const c of Object.values(COULEURS)) { assert.ok(sons.has(c), `pas de son : ${c}`); assert.ok(sons.has(`وري لي شي حاجة ${c}`), `pas de son : وري لي شي حاجة ${c}`); }
-  for (const p of [...Object.values(POSITIONS), ...Object.values(TAILLES)]) assert.ok(sons.has(p), `pas de son : ${p}`);
+  // Un son refusé par Aziz est dans la liste d'attente jusqu'au nouvel enregistrement, et n'y reste pas une fois arrivé.
+  const dit = (cle, texte) => assert.ok(sons.has(cle) !== ATTENTE.includes(texte), `son et liste d'attente en désaccord : ${cle}`);
+  for (const p of attendues) dit(`وري لي ${PARTIES[p]}`, PARTIES[p]);
+  for (const c of Object.values(COULEURS)) { dit(c, c); assert.ok(sons.has(`وري لي شي حاجة ${c}`), `pas de son : وري لي شي حاجة ${c}`); }
+  for (const p of [...Object.values(POSITIONS), ...Object.values(TAILLES)]) dit(p, p);
 }
-ok(`L AK-03 — liste ${remplie ? `complète, ${attendues.length} morceaux, tous avec leur son` : 'vide : les consignes attendent la relecture d’Aziz et leurs sons'}`);
+ok(`L AK-03 — liste ${remplie ? `complète, ${attendues.length} morceaux, ${ATTENTE.length} en attente d'un nouveau son` : 'vide : les consignes attendent la relecture d’Aziz et leurs sons'}`);
 
 const i18n = read('modules/ex-i18n.js');
 assert.equal(i18n.split('partieDarija(').length - 1, 1, 'un seul appel, dans la branche darija');
@@ -57,7 +59,7 @@ ok(`L AK-05 — ${cartes.length} cartes comparées aux jeux, ${DEUX_MOTS.length}
 
 // L AK-06 : chaque carte a un enregistrement avec exactement son texte. Aucune nouvelle carte ne peut arriver sans son.
 // Défaut connu : cette carte est dite par la voix du téléphone. Son mot attend l’avis d’Aziz.
-const PACKS_SANS_SON = ['c-rural-iger'];
+const PACKS_SANS_SON = ['c-pack-medicament', 'c-rural-iger']; // médicament : son refusé par Aziz le 23/12, à refaire
 // « ختي / خويا » : la voix dit les deux mots l'un après l'autre, chacun avec son enregistrement.
 const SANS_SON = [...PACKS_SANS_SON, 'c-personnes-sibling', 'w-personnes-sibling'];
 const textes = new Set(Object.values(JSON.parse(read('voix/index.json')).dr));
@@ -100,3 +102,25 @@ for (const [dire, cles] of [[exInstruction, ['Trouve le même :', 'Qu’est-ce q
   }
 }
 ok(`L AK-09 — ${dites} consignes et bravos vérifiés, à toutes les étapes`);
+
+// L AK-10 : toutes les consignes à trous, avec chaque mot du catalogue, sont dites par la vraie voix, sans un mot français.
+const { exTx } = await import('../modules/ex-i18n.js');
+const { CATALOG, FUNCTIONS, GROUPS } = await import('../modules/catalog.js');
+const { loadArabicTexts, toArabic } = await import('../modules/texte-arabe.js');
+await loadArabicTexts();
+const LIEUX = ['sur', 'sous', 'dans', 'devant', 'derrière'];
+const groupes = groupesDits(GROUPS, 'dr');
+assert.equal(groupesDits(GROUPS, 'ar').length, GROUPS.length);
+const consignes = new Set([...Object.keys(PARTIES).map((x) => `Montre-moi ${x}`), ...FUNCTIONS.map((x) => x.label),
+  ...groupes.flatMap(({ label }) => [label, `Montre celui qui n’est PAS : ${label.toLowerCase()}`, `Dis-moi 3 mots : ${label.toLowerCase()}`]),
+  ...CATALOG.flatMap((c) => [`Montre : ${c.fr}`, `Montre-moi ce qui va avec : ${c.fr}`, `Tu veux ${c.fr} ?`, `Montre « ${c.fr} »`, `Montre-moi ${c.catLabel}`,
+    ...(c.color ? [`Montre-moi quelque chose de couleur ${c.color}`, `Montre-moi ${c.catLabel} de couleur ${c.color}`] : []),
+    ...LIEUX.flatMap((x) => [`Montre : ${c.fr} ${x} la boîte`, `Montre-moi ${c.fr} ${x} la boîte`]),
+    ...['grand', 'petit'].flatMap((x) => ['', ' sur fond rose', ' sur fond vert'].map((f) => `Montre-moi ${x} ${c.fr}${f}`))])]);
+const fautes = [];
+for (const fr of consignes) {
+  const dit = toArabic(exTx(fr, 'dr'), 'dr');
+  if (/[A-Za-zÀ-ÿ]{2}/.test(dit) || muet(dit)) fautes.push(`${fr} : ${dit}`);
+}
+assert.deepEqual(fautes, []);
+ok(`L AK-10 — ${consignes.size} consignes à trous, toutes avec leur enregistrement`);

@@ -20,7 +20,7 @@ import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop, SHAPES, LOWER_LETTERS } from './ex-writing.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { effectiveChoices } from './level-engine.js';
-import { CATALOG, GROUPS, conceptsForLevel, slug } from './catalog.js';
+import { CATALOG, GROUPS, conceptsForLevel, slug } from './catalog.js'; import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, emojiSvg, prefetch } from './online-bank.js';
 import { drawMark, gameSvg, gameTile } from './images-jeux.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
@@ -371,7 +371,7 @@ const c6 = choiceGame('C.6', (rand, p, pick) => {
 const c7 = choiceGame('C.7', (rand, p, pick) => {
   const want = choicesWant('C.7');
   // L S-06 : le moteur choisit le groupe-cible (item enregistré = identifiant du groupe).
-  const eligible = GROUPS.filter((x) => x.items.length >= Math.max(5, want - 1));
+  const eligible = groupesDits(GROUPS, getActiveLang()).filter((x) => x.items.length >= Math.max(5, want - 1));
   const g = pickSet(pick, rand, eligible, (x) => x.id, 1).target;
   const odd = rPick(rand, CATALOG.filter((c) => !g.items.includes(c) && c.cat !== 'formes'));
   const same = rSample(rand, g.items, want - 1);
@@ -486,7 +486,7 @@ const g4 = coachGame('G.4', (rand) => {
 });
 const g5 = coachGame('G.5', (rand) => { const [emoji, name, parts] = rPick(rand, PARTS); return { item: name, body: [bigCard(emoji, name)], ask: `Montre et dis les parties : ${name}`, expected: parts, labels: { plus: 'Parties nommées ✅' } }; });
 const g6 = coachGame('G.6', (rand) => {
-  const g = rPick(rand, GROUPS.filter((x) => x.items.length >= 4));
+  const g = rPick(rand, groupesDits(GROUPS, getActiveLang()).filter((x) => x.items.length >= 4));
   return { item: g.id, ask: 'Comment on appelle tout ça ?', body: [h('div', { class: 'choices', style: { '--cols': 4 } }, rSample(rand, g.items, 4).map((c) => h('div', { class: 'choice' }, pic(c))))], expected: g.label, labels: { plus: 'Catégorie dite ✅' } };
 });
 const g7 = coachGame('G.7', (rand) => {

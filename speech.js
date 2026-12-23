@@ -665,7 +665,9 @@ export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', lan
     // Lot AG : phrase égale aux cartes mises bout à bout, avec un morceau sans son : l'appelant dit les cartes une par une
     // (vraie voix), au lieu de donner toute la phrase à la voix du téléphone.
     const mots = cards.map(({ card }) => (card && (card.sayAr || card.ar)) || '').join(' ');
-    if (looseText(mots) === looseText(sentenceAr) && morceauxDarija(sentenceAr, darijaFile).some((x) => !x.file)) return false;
+    // Lot AK : un verbe ou un mot accordé sans enregistrement (« كناكل »), et chaque carte a sa vraie voix : même choix.
+    const vraieVoix = cards.length > 0 && cards.every(({ card }) => card && (recordingFor(card, lang) || defaultVoiceUrl(card, lang)));
+    if ((vraieVoix || looseText(mots) === looseText(sentenceAr)) && morceauxDarija(sentenceAr, darijaFile).some((x) => !x.file)) return false;
     stopSpeaking();
     await speak(sentenceAr, { lang: 'ar' });
     return true;

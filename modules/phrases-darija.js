@@ -46,6 +46,7 @@ export const DARIJA = [
   ['Tamponner mon visage avec la serviette', 'ننشف وجهي بالفوطة بشوية'], ['Sauter dans les cerceaux', 'ننقز فالدواور'], ['Ramper sous le tunnel', 'نحبي تحت النفق'],
   ['Lancer la balle dans le panier', 'نرمي الكرة فالسلة'], ['Mettre le cahier', 'ندير الدفتر'], ['Mettre la trousse', 'ندير الطروس'],
   ['Mettre le goûter', 'ندير الڭوتي'], ['Fermer le cartable', 'نسد المحفظة'],
+  ['Cuisine et vaisselle', 'كوزينة'], // Lot AK : nom de groupe des jeux, avec le mot d'Aziz déjà enregistré
 ];
 
 // Même phrase, quelle que soit l'apostrophe, l'espace ou la majuscule (« l’eau » = « l'eau »).

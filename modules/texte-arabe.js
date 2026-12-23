@@ -110,6 +110,8 @@ const SHORT = /^[\p{L}'-]+(?: [\p{L}'-]+){0,3}$/u;
 // Phrase ou mot entier. Un mot seul en darija : le lexique d'abord, puis l'arabe classique.
 function whole(core, lang) {
   if (!core) return null;
+  const said = lang === 'dr' && darija.get(cleDarija(core)); // Lot AK : darija d'abord, même au milieu d'une consigne
+  if (said) return said;
   if (SHORT.test(core) && !allCaps(core)) {
     const direct = word(core, lang);
     if (direct) return direct;
