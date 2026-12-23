@@ -847,9 +847,14 @@ function memoryLocal(values = {}) {
   assert.equal(merged.updatedAt, 500, 'la date maximale est conservée');
 
   const sparse = restored.find((card) => card.id === sparseLocal.id);
-  for (const field of ['wordId', 'positions', 'gridRow', 'gridCol', 'order', 'visualKey', 'photo', 'video', 'audios', 'audioFr', 'audioDr']) {
+  for (const field of ['wordId', 'positions', 'gridRow', 'gridCol', 'order', 'visualKey', 'audioFr', 'audioDr']) {
     assert.equal(Object.hasOwn(sparse, field), false, `${field} absent localement reste absent`);
   }
+  // Lot AL (A02-10) : avant, ce test exigeait que la photo et la voix de la sauvegarde soient jetées pour les mots du lexique.
+  assert.equal(await sparse.photo.text(), 'photo distante', 'une photo absente du téléphone revient de la sauvegarde');
+  assert.equal(await sparse.video.text(), 'vidéo distante', 'une vidéo absente du téléphone revient de la sauvegarde');
+  assert.equal(await sparse.audios.fr.text(), 'voix distante', 'une voix absente du téléphone revient de la sauvegarde');
+  assert.equal(await sparse.audios.dr.text(), 'ancienne voix dr distante', 'une ancienne voix darija revient aussi');
   assert.equal(Object.hasOwn(sparse, 'hidden'), Object.hasOwn(sparseLocal, 'hidden'), 'la présence de hidden reste locale');
   assert.deepEqual(sparse.hidden, sparseLocal.hidden, 'hidden absent localement reste absent');
   assert.deepEqual(restored.find((card) => card.id === newIncoming.id), newIncoming, 'seule une carte entièrement nouvelle reçoit layout et médias distants');
@@ -859,7 +864,10 @@ function memoryLocal(values = {}) {
   assert.equal(mergeBackupSetting('emojiSkinTone', '3', '5'), '3', 'la teinte locale définie gagne');
   assert.equal(mergeBackupSetting('onlyReviewed', undefined, true), true, 'une valeur locale absente est remplie');
   assert.equal(mergeBackupSetting('emojiSkinTone', null, '5'), '5', 'une valeur locale nulle est absente');
-  assert.equal(mergeBackupSetting('cols', 2, 5), 5, 'la fusion des autres réglages reste inchangée');
+  // Lot AL (A02-16) : « rien n'est effacé ». Avant, la sauvegarde remplaçait la taille choisie sur ce téléphone.
+  assert.equal(mergeBackupSetting('cols', 2, 5), 2, 'un choix déjà fait sur ce téléphone reste');
+  assert.equal(mergeBackupSetting('cols', undefined, 5), 5, 'sans choix local, la sauvegarde remplit');
+  assert.equal(mergeBackupSetting('cols', 4, 5, { neuf: true }), 5, 'sur un téléphone neuf, la taille apprise par l’enfant revient');
   console.log('test-lexique 21 sauvegarde : OK');
 }
 

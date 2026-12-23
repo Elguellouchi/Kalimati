@@ -143,6 +143,8 @@ test('f — remise en ordre automatique : retour visible même si les cartes son
 
   await button.click();
   await expect(button).toHaveText('Toucher encore pour confirmer');
+  // Lot AL (A08-37) : un second toucher en moins de 0,6 s est ignoré (double appui par accident).
+  await page.waitForTimeout(700);
   await button.click();
   await expect(button).toHaveText('Cartes remises en ordre ✔');
   const confirmedAt = Date.now();

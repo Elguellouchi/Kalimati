@@ -533,7 +533,7 @@ function storageProtectionBox() {
     } else if (status === false || status === 'unsupported') {
       line.replaceChildren(h('strong', {}, 'Stockage protégé : non'));
       help.hidden = !isIosDevice();
-      checkBtn.hidden = true;
+      checkBtn.hidden = status === 'unsupported'; // Lot AL (A02-22) : un refus peut devenir un accord, le bouton reste
     } else {
       line.replaceChildren(h('strong', {}, 'Protection du stockage : pas encore vérifiée.'));
       help.hidden = true;

@@ -39,11 +39,11 @@ setLocalNumbers(false);
 // Le réglage est branché dans l'application et dans le panneau parent.
 const index = read('index.html');
 assert.match(index, /id="local-numbers"/, 'case « Chiffres locaux » présente');
-const app = read('app.js');
 const lexiqueInit = read('modules/lexique-init.js');
 assert.match(lexiqueInit, /'localNumbers'/, 'réglage lu au démarrage (lot de réglages)');
 assert.match(lexiqueInit, /setLocalNumbers\(localNumbers\)/, 'réglage appliqué au démarrage');
-assert.match(app, /'localNumbers'\]/, 'réglage sauvegardé avec les données');
+// Lot AL (A06-05) : la liste des réglages sauvegardés est passée d'app.js à modules/donnees-famille.js.
+assert.match(read('modules/donnees-famille.js'), /const EXPORTED_SETTINGS = \[[\s\S]*?'localNumbers'[\s\S]*?\];/, 'réglage sauvegardé avec les données');
 const backupUi = read('modules/backup-ui.js');
 assert.match(backupUi, /db\.setSetting\('localNumbers'/, 'la case enregistre le réglage');
 

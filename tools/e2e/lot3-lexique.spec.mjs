@@ -1087,11 +1087,14 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
     dialogs.push({ type: dialog.type(), message: dialog.message() });
     await dialog.accept();
   });
+  // Lot AL (A02-12) : la page se recharge toute seule après la restauration.
+  const reopened = page.waitForEvent('load');
   await page.locator('#import').setInputFiles({
     name: 'sauvegarde-neutre.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(payload)),
   });
   await expect.poll(() => dialogs.length).toBeGreaterThan(0);
   expect(dialogs[0]).toEqual({ type: 'confirm', message: expect.stringContaining('Ajouter 4 cartes') });
+  await reopened;
   await expect.poll(async () => {
     try {
       return await page.evaluate(async () => {
@@ -1108,13 +1111,22 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
       return { error: error?.message || String(error), dialogs };
     }
   }).toEqual({ count: 4, localStatus: 'relu-clinique', onlyReviewed: false, emojiSkinTone: '3' });
-  expect(dialogs).toHaveLength(1);
-  expect(dialogs[0].type).toBe('confirm');
+  // Lot AL (A02-36) : la réussite est dite. Avant, une restauration réussie ne disait rien.
+  expect(dialogs).toHaveLength(2);
+  expect(dialogs[1]).toEqual({ type: 'alert', message: expect.stringContaining('Sauvegarde ajoutée') });
 
   const after = await backupCardSnapshot(page);
   const afterById = new Map(after.map((card) => [card.id, card]));
+  // Lot AL (A02-10) : une photo, une vidéo ou une voix déjà là ne change pas ; celle qui manque revient de la sauvegarde.
+  // Avant, ce test exigeait que la voix de la sauvegarde soit perdue pour les mots du lexique.
+  const mediaFields = ['photo', 'video', 'audios', 'audioFr', 'audioDr'];
+  const withoutMedia = (fields) => Object.fromEntries(Object.entries(fields).filter(([field]) => !mediaFields.includes(field)));
+  const voicesOf = ({ audios, audioFr, audioDr }) => ({ ...(audioFr?.value ? { fr: audioFr.value } : {}), ...(audioDr?.value ? { dr: audioDr.value } : {}), ...(audios?.value || {}) });
   for (const id of ['w-test-backup-local', 'w-test-backup-absent']) {
-    expect(afterById.get(id).fields, `${id} : champs locaux protégés`).toEqual(beforeById.get(id).fields);
+    const [was, now] = [beforeById.get(id).fields, afterById.get(id).fields];
+    expect(withoutMedia(now), `${id} : champs locaux protégés`).toEqual(withoutMedia(was));
+    for (const field of ['photo', 'video']) if (was[field].value) expect(now[field].value, `${id} : ${field} locale gardée`).toEqual(was[field].value);
+    expect(voicesOf(now), `${id} : voix locales gardées`).toMatchObject(voicesOf(was));
     expect(afterById.get(id).updatedAt).toBeGreaterThanOrEqual(beforeById.get(id).updatedAt);
   }
   const beforeFamily = beforeById.get('u-test-backup-family');
@@ -1158,11 +1170,13 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
       };
       return {
         newCard: await readMedia('w-test-backup-neuf'),
+        lexical: await readMedia('w-test-backup-absent'),
         family: await readMedia('u-test-backup-family'),
       };
     });
     expect(media).toEqual({
       newCard: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
+      lexical: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
       family: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
     });
   }
@@ -1231,11 +1245,13 @@ test('11 — restauration sans lexique : 93 cartes, photo et voix restaurées, p
     dialogs.push({ type: dialog.type(), message: dialog.message() });
     await dialog.accept();
   });
+  const reopened = page.waitForEvent('load'); // Lot AL (A02-12)
   await page.locator('#import').setInputFiles({
     name: 'sauvegarde-sans-lexique.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(payload)),
   });
   await expect.poll(() => dialogs.length).toBeGreaterThan(0);
   expect(dialogs[0].type).toBe('confirm');
+  await reopened;
   await expect.poll(async () => page.evaluate(async (id) => {
     const db = await import('/db.js');
     const cards = await db.getAllCards();

@@ -84,7 +84,9 @@ dismissDouxNotice('later', { storage: noticeStore });
 assert.equal(shouldShowDouxNotice({ storage: noticeStore, theme: 'scolaire' }), false);
 assert.deepEqual(readThemeHistory(noticeStore), [], '« Plus tard » ne crée aucune entrée d’historique');
 
-const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+// Lot AL (A06-05) : la liste des réglages sauvegardés a quitté app.js ; elle doit exister, sinon ce contrôle ne vérifierait plus rien.
+const app = fs.readFileSync(path.join(ROOT, 'modules/donnees-famille.js'), 'utf8');
+assert.match(app, /const EXPORTED_SETTINGS = \[/);
 const exported = app.match(/const EXPORTED_SETTINGS = \[([\s\S]*?)\];/)?.[1] || '';
 for (const key of ['themeHistory', 'readingFilter', 'kalimati-theme', 'theme-doux-notice']) {
   assert.equal(exported.includes(key), false, `${key} reste hors de la sauvegarde par défaut`);

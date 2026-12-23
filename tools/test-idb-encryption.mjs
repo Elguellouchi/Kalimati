@@ -8,7 +8,8 @@
  *  4. les voix (recordings), photos personnalisées (visual_overrides) et le cahier de vie le sont aussi ;
  *  5. les anciennes données en clair sont chiffrées une seule fois, sans rien perdre ;
  *  6. le renouvellement de clé garde toutes les données lisibles ;
- *  7. une clé qui ne correspond plus donne une erreur claire, jamais une donnée abîmée.
+ *  7. une clé qui ne correspond plus : la photo illisible est vide, jamais abîmée ; les autres cartes s'ouvrent, et son
+ *     paquet chiffré n'est jamais détruit (Lot AL, A02-03 : avant, une seule photo illisible cachait toutes les cartes).
  */
 
 import assert from 'node:assert/strict';
@@ -275,11 +276,29 @@ await check('renouvellement de clé : la clé change, les données restent lisib
   await assertSameBlob(life.audioBlob, frenchVoice, 'cahier de vie après rotation');
 });
 
-await check('mauvaise clé : erreur claire, jamais une donnée abîmée', async () => {
+await check('mauvaise clé : la carte s’ouvre sans sa photo, les autres sont intactes, le paquet est gardé', async () => {
   const otherKey = idbCrypto.randomFamilyKey();
-  const wrong = await idbCrypto.encryptRecord('cards', { id: 'bad', fr: 'x', photo }, otherKey);
+  const wrong = await idbCrypto.encryptRecord('cards', { id: 'bad', fr: 'x', photo, audios: { fr: frenchVoice } }, otherKey);
+  await assert.rejects(() => idbCrypto.decryptBlob(wrong.photo, idbCrypto.randomFamilyKey(), 'cards'), /clé locale de ce téléphone ne correspond plus/);
   rawCards().set('bad', wrong);
-  await assert.rejects(() => db.getAllCards(), /clé locale de ce téléphone ne correspond plus/);
+  const all = await db.getAllCards();
+  const bad = all.find((card) => card.id === 'bad');
+  assert.equal(bad.fr, 'x');
+  assert.equal(bad.photo, null, 'une photo illisible est vide, jamais abîmée');
+  assert.deepEqual(Object.keys(bad.audios), [], 'une voix illisible n’est pas annoncée');
+  await assertSameBlob(all.find((card) => card.id === 'c1').photo, photo, 'les autres cartes restent lisibles');
+  assert.equal(JSON.stringify(bad).includes('ciphertext'), false, 'le paquet ne part jamais dans un fichier');
+  // Un mot corrigé sur cette carte ne détruit pas le paquet, et le renouvellement de clé non plus.
+  await db.putCard({ ...bad, fr: 'corrigé' });
+  assert.equal(rawCards().get('bad').fr, 'corrigé');
+  assert.deepEqual(rawCards().get('bad').photo, wrong.photo);
+  assert.deepEqual(rawCards().get('bad').audios.fr, wrong.audios.fr);
+  assert.deepEqual(await db.rotateLocalEncryptionKey(), { unreadable: 2 });
+  assert.deepEqual(rawCards().get('bad').photo, wrong.photo, 'paquet illisible gardé tel quel');
+  await assertSameBlob((await db.getCard('c1')).photo, photo, 'photo lisible après ce renouvellement');
+  // Une nouvelle photo remplace le paquet illisible.
+  await db.putCard({ ...(await db.getCard('bad')), photo });
+  await assertSameBlob((await db.getCard('bad')).photo, photo, 'nouvelle photo');
   rawCards().delete('bad');
 });
 

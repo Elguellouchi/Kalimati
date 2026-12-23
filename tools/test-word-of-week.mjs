@@ -15,7 +15,7 @@ const check = (name, fn) => { fn(); checks += 1; console.log(`OK ${checks} — $
 
 const raw = JSON.parse(await readFile(path.join(ROOT, 'contenu/mot-semaine.json'), 'utf8'));
 const content = parseContent(raw);
-const appSource = await readFile(path.join(ROOT, 'app.js'), 'utf8');
+const settingsSource = await readFile(path.join(ROOT, 'modules/donnees-famille.js'), 'utf8'); // Lot AL (A06-05) : liste sortie d'app.js
 const moduleSource = await readFile(path.join(ROOT, 'modules/word-of-week.js'), 'utf8');
 
 check('L7-01 : une seule fiche d’exemple, marquée relecteur vide', () => {
@@ -118,8 +118,8 @@ check('L7-09 : la vidéo de jeu est contrôlée avant d’être gardée', () => 
 check('L7-07 / L7-09 : aucun rappel serveur, vidéo et réglages hors sauvegarde', () => {
   assert.equal(WEEK_VIDEO_KEY, 'wordOfWeekVideo');
   assert.equal(SHOW_UNREVIEWED_KEY, 'showUnreviewedContent');
-  const exported = appSource.match(/const EXPORTED_SETTINGS = \[([\s\S]*?)\];/);
-  assert.ok(exported, 'EXPORTED_SETTINGS introuvable dans app.js');
+  const exported = settingsSource.match(/const EXPORTED_SETTINGS = \[([\s\S]*?)\];/);
+  assert.ok(exported, 'EXPORTED_SETTINGS introuvable dans modules/donnees-famille.js');
   assert.equal(exported[1].includes(WEEK_VIDEO_KEY), false, 'la vidéo de la semaine ne doit pas être sauvegardée');
   assert.equal(exported[1].includes(SHOW_UNREVIEWED_KEY), false, 'le réglage de relecture ne doit pas être sauvegardé');
   assert.doesNotMatch(moduleSource, /\bnew Notification\b|requestPermission\s*\(/);

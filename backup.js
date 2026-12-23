@@ -1,20 +1,27 @@
-// Sauvegarde (cartes, photos, vidéos, voix du parent, photos personnalisées, essais notés, réglages) et restauration.
+// Sauvegarde (cartes, photos, vidéos, voix du parent, essais notés, journaux, routines, dossiers du cabinet, étoiles, réglages) et lecture.
 // Les enregistrements de la voix de l'enfant ne sont jamais mis dans la sauvegarde : ils restent dans le téléphone.
-// v9.8 : la sauvegarde garde aussi le journal des comportements (ABC) et le journal d'orthophonie (texte seulement).
+// Le cahier de vie, les séances de mesure, les vidéos modèles et les voix amazighes n'y sont pas non plus : l'écran le dit (backup-ui.js).
+// Lot AL (A02-07, A02-08, A07-04, A20-02) : format v5. Les fichiers v1 à v4 restent lisibles. La fusion et l'écriture dans le téléphone
+// sont dans modules/restauration.js ; la liste des réglages et les règles de fusion, dans modules/donnees-famille.js.
 import { blobToDataUrl, dataUrlToBlob } from './media.js';
 import { isNativeApp, nativeSaveFile } from './modules/native-bridge.js'; // Lot V : sauvegarde dans l'appli iOS / Android
-import { foldLegacyAudio } from './data.js';
-import { mergeLexicalCard, sanitizeLexiconMetadata } from './modules/lexique-core.js';
+import { defaultCards, foldLegacyAudio } from './data.js';
+import { isLexicallyCustomized, mergeLexicalCard, sanitizeLexiconMetadata } from './modules/lexique-core.js';
 import { retentionCutoff, validateUtteranceLogEntry } from './modules/utterance-log.js';
-// Lot X (L X-04) : le carnet, les objectifs de période et les fiches épinglées suivent la sauvegarde.
-import { mergeCarnet } from './modules/carnet.js';
-import { normalizeFocus, normalizePinned, mergeById as mergeFocusById } from './modules/focus-goals.js';
+import { estFichier, fusionnerReglage, reglagesValides } from './modules/donnees-famille.js';
+import { GRID_SIZES } from './modules/grid-layout.js';
+import { dayKey } from './modules/util.js';
 
 // v10.21 (Lot 1) : les voix se gardent par langue dans card.audios[code] ; photo et vidéo gardent leur champ.
 const BLOB_FIELDS = ['photo', 'video'];
-const FORMATS = ['kalimati-backup-v1', 'kalimati-backup-v2', 'kalimati-backup-v3', 'kalimati-backup-v4'];
-const FORMAT = 'kalimati-backup-v4';
+const FORMATS = ['kalimati-backup-v1', 'kalimati-backup-v2', 'kalimati-backup-v3', 'kalimati-backup-v4', 'kalimati-backup-v5'];
+const FORMAT = 'kalimati-backup-v5';
 const GRAMS = ['person', 'verb', 'noun', 'adj', 'social'];
+// Lot N5 : un fichier de sauvegarde ne transporte jamais la configuration de relais, ni une clé (familiale, locale, praticien).
+// Elles se recopient à la main, de téléphone à téléphone.
+const NEVER_SAVED = ['cloudSyncConfig', 'cloudSyncLastState', 'familyAesKey', 'supabaseConfig', 'installCount', 'utteranceJournalEnabled',
+  'familyEncryptionKey', 'idbFamilyKey', 'idbOldFamilyKeys', 'idbEncryptionMigrated', 'proAuthSession', 'proChildLinkKeys'];
+const withoutSecrets = (settings) => Object.fromEntries(Object.entries(settings).filter(([key]) => !NEVER_SAVED.includes(key)));
 
 // v10.11 : sauvegarde facultativement chiffrée par un mot de passe du parent.
 // Le fichier reste un simple .json : sur un autre téléphone, Kalimati demande le mot de passe.
@@ -78,69 +85,137 @@ export async function encryptBackupFile(file, passphrase) {
 //    ou, à défaut, téléchargement classique. Sur iPhone, le partage exige un nouveau toucher : d'où le 2e bouton.
 const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+// ---------- Fichiers (photos, voix, vidéos) ----------
+const MAIN_TYPES = { image: 'image/jpeg', audio: 'audio/mpeg', video: 'video/mp4' };
+const SIGNATURES = [ // [famille, début du fichier, place du début, type]
+  ['image', 'ffd8ff', 0, 'image/jpeg'], ['image', '89504e47', 0, 'image/png'], ['image', '47494638', 0, 'image/gif'],
+  ['audio', '1a45dfa3', 0, 'audio/webm'], ['audio', '4f676753', 0, 'audio/ogg'], ['audio', '52494646', 0, 'audio/wav'], ['audio', '66747970', 4, 'audio/mp4'],
+  ['video', '1a45dfa3', 0, 'video/webm'], ['video', '66747970', 4, 'video/mp4'],
+];
+const familyOf = (type) => String(type || '').split('/')[0].toLowerCase();
+const isVague = (type) => !type || /^application\/octet-stream/i.test(type);
+// Lot AL (A02-15) : un son sans type connu (vide, « octet-stream ») était refusé au retour. On reconnaît le début du fichier.
+async function realType(blob, kind) {
+  if (familyOf(blob.type) === 'video' && kind === 'audio') return blob.type.replace(/^video/i, 'audio');
+  if (!isVague(blob.type)) return blob.type;
+  const head = [...new Uint8Array(await blob.slice(0, 12).arrayBuffer())].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  const known = SIGNATURES.find(([family, start, at]) => family === kind && head.startsWith(start, at * 2));
+  return known ? known[3] : MAIN_TYPES[kind];
+}
+async function mediaToText(blob, kind) {
+  if (!estFichier(blob) || !blob.size) return null;
+  const type = await realType(blob, kind);
+  return blobToDataUrl(type === blob.type ? blob : new Blob([blob], { type }));
+}
+const DATA_URL = /^data:([\w.+-]+\/[\w.+-]+)?(?:;[^<>]{0,200}?)?;base64,/i;
+function isDataUrl(value, kinds = 'image|audio|video') {
+  const match = typeof value === 'string' ? DATA_URL.exec(value.slice(0, 400)) : null;
+  return Boolean(match) && (isVague(match[1]) || kinds.split('|').includes(familyOf(match[1])));
+}
+// Rend le fichier, ou null. `lost` compte les fichiers présents mais illisibles : l'écran le dit au parent.
+async function textToMedia(value, kinds, lost) {
+  if (!value || (typeof value === 'object' && !Object.keys(value).length)) return null; // {} : son perdu par une ancienne version (A02-07)
+  try {
+    if (isDataUrl(value, kinds)) {
+      const blob = await dataUrlToBlob(value);
+      const kind = kinds.split('|')[0];
+      if (blob.size) return isVague(blob.type) ? new Blob([blob], { type: await realType(blob, kind) }) : blob;
+    }
+  } catch { /* fichier abîmé : compté juste après */ }
+  lost.count += 1;
+  return null;
+}
+// Remplace, dans une histoire ou une routine, chaque fichier par son texte (ou null si le parent n'inclut pas les photos et les voix).
+async function mediaInside(value, includeMedia) {
+  if (estFichier(value)) return includeMedia ? mediaToText(value, familyOf(value.type) === 'image' ? 'image' : 'audio') : null;
+  if (Array.isArray(value)) { const out = []; for (const item of value) out.push(await mediaInside(item, includeMedia)); return out; }
+  if (!value || typeof value !== 'object') return value;
+  const out = {};
+  for (const [key, item] of Object.entries(value)) out[key] = await mediaInside(item, includeMedia);
+  return out;
+}
+
+async function cardForFile(card, includeMedia) {
+  const copy = { ...card };
+  if (copy.lexicon) {
+    const lexicon = sanitizeLexiconMetadata(copy.lexicon);
+    if (lexicon) copy.lexicon = lexicon;
+    else delete copy.lexicon;
+  }
+  for (const field of BLOB_FIELDS) copy[field] = includeMedia ? await mediaToText(card[field], field === 'photo' ? 'image' : 'video') : null;
+  // v10.21 (Lot 1) : voix par langue. Les anciens champs audioFr/audioDr restent lus pour les cartes non migrées.
+  copy.audios = {};
+  for (const [code, blob] of Object.entries(foldLegacyAudio(card).audios)) {
+    const voice = includeMedia ? await mediaToText(blob, 'audio') : null;
+    if (voice) copy.audios[code] = voice;
+  }
+  delete copy.audioFr;
+  delete copy.audioDr;
+  return copy;
+}
+
 // v10.5 : includeMedia = false par défaut : aucune photo, vidéo ni voix dans le fichier (elles restent dans le téléphone).
-export async function buildBackupFile({ cards, trials = [], settings = {}, visuals = [], abcLogs = [], orthoLogs = [], utteranceLogs, includeMedia = false }, onProgress = () => {}) {
-  if (!includeMedia) visuals = [];
-  const total = cards.length + visuals.length || 1;
+// Lot AL : `scheduleConfigs`, `scheduleLogs` (Ma journée), `followups` (dossiers du cabinet), `rewards` (étoiles et jardin),
+// `sceneImages` ([{ id, blob }]) et `childId` (pour ne pas mélanger deux enfants) complètent le fichier.
+export async function buildBackupFile({
+  cards, trials = [], settings = {}, visuals = [], abcLogs = [], orthoLogs = [], utteranceLogs, includeMedia = false,
+  scheduleConfigs = [], scheduleLogs = [], followups = [], rewards = null, sceneImages = [], childId = '',
+}, onProgress = () => {}) {
+  const photos = includeMedia ? visuals.filter((v) => v && v.blob) : [];
+  const scenes = includeMedia ? sceneImages.filter((scene) => scene && scene.blob) : [];
+  const total = cards.length + photos.length + scenes.length || 1;
   let done = 0;
   const step = async () => { done += 1; onProgress(Math.min(99, Math.round((done / total) * 100))); await pause(); };
-  const cleanSettings = { ...settings };
-  delete cleanSettings.utteranceJournalEnabled;
+  const cleanSettings = await mediaInside(withoutSecrets(settings), includeMedia);
   // Lot L (L4.3) : la fiche « Sur moi » (textes privés, photo) ne part que si le parent
   // joint aussi les photos et les voix. Sinon elle reste dans le téléphone.
   if (!includeMedia) delete cleanSettings.aboutMe;
-  // Lot N5 : un fichier de sauvegarde ne transporte jamais la configuration de relais,
-  // ni la clé familiale. Elles se recopient à la main, de téléphone à téléphone.
-  for (const secretKey of ['cloudSyncConfig', 'cloudSyncLastState', 'familyAesKey', 'supabaseConfig', 'installCount']) {
-    delete cleanSettings[secretKey];
-  }
   const head = { format: FORMAT, exportedAt: new Date().toISOString(), includesMedia: Boolean(includeMedia), trials, settings: cleanSettings, abcLogs, orthoLogs };
+  if (childId) head.childId = String(childId);
+  if (scheduleConfigs.length) head.scheduleConfigs = await mediaInside(scheduleConfigs, includeMedia);
+  if (scheduleLogs.length) head.scheduleLogs = scheduleLogs;
+  if (followups.length) head.followups = followups;
+  if (rewards) head.rewards = rewards;
   if (Array.isArray(utteranceLogs)) head.utteranceLogs = cleanUtteranceLogs(utteranceLogs);
   const parts = [JSON.stringify(head).slice(0, -1), ',"cards":['];
   for (let i = 0; i < cards.length; i += 1) {
-    const copy = { ...cards[i] };
-    if (copy.lexicon) {
-      const lexicon = sanitizeLexiconMetadata(copy.lexicon);
-      if (lexicon) copy.lexicon = lexicon;
-      else delete copy.lexicon;
-    }
-    for (const field of BLOB_FIELDS) copy[field] = includeMedia && cards[i][field] ? await blobToDataUrl(cards[i][field]) : null;
-    // v10.21 (Lot 1) : voix par langue. Les anciens champs audioFr/audioDr restent lus pour les cartes non migrées.
-    const voiceSource = { ...{ fr: cards[i].audioFr, dr: cards[i].audioDr }, ...(cards[i].audios || {}) };
-    const audios = {};
-    for (const [code, blob] of Object.entries(voiceSource)) if (includeMedia && blob) audios[code] = await blobToDataUrl(blob);
-    copy.audios = audios;
-    delete copy.audioFr;
-    delete copy.audioDr;
-    parts.push((i ? ',' : '') + JSON.stringify(copy));
+    parts.push((i ? ',' : '') + JSON.stringify(await cardForFile(cards[i], includeMedia)));
     await step();
   }
   parts.push('],"visuals":[');
-  for (let i = 0; i < visuals.length; i += 1) {
-    const v = visuals[i];
-    parts.push((i ? ',' : '') + JSON.stringify({ key: v.key, meta: v.meta || {}, ts: v.ts || 0, data: await blobToDataUrl(v.blob) }));
+  for (let i = 0; i < photos.length; i += 1) {
+    const v = photos[i];
+    parts.push((i ? ',' : '') + JSON.stringify({ key: v.key, meta: v.meta || {}, ts: v.ts || 0, data: await mediaToText(v.blob, 'image') }));
+    await step();
+  }
+  parts.push('],"sceneImages":[');
+  for (let i = 0; i < scenes.length; i += 1) {
+    parts.push((i ? ',' : '') + JSON.stringify({ id: scenes[i].id, data: await mediaToText(scenes[i].blob, 'image') }));
     await step();
   }
   parts.push(']}');
   onProgress(100);
-  const name = `kalimati-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+  // Lot AL (A02-40) : le jour du téléphone, pas celui de l'heure universelle (la veille entre minuit et 1 h au Maroc).
+  const name = `kalimati-sauvegarde-${dayKey()}.json`;
   return new File(parts, name, { type: 'application/json' });
 }
 
 // Renvoie 'shared', 'downloaded' ou 'cancelled'. Doit être appelée juste après un toucher du parent.
-export async function deliverBackup(file) {
+// Lève une erreur si l'application installée n'a pas pu créer le fichier : jamais un faux « réussi » (Lot AL, A02-52).
+export async function deliverBackup(file, { title = 'Sauvegarde Kalimati' } = {}) {
   // Lot V : dans l'application installée depuis un store, les téléchargements de page ne marchent pas.
   // Le fichier part par la feuille de partage du téléphone (Fichiers, Drive, e-mail…).
   if (isNativeApp()) {
-    const outcome = await nativeSaveFile(file, { title: 'Sauvegarde Kalimati' });
-    if (outcome !== 'failed') return outcome === 'shared' ? 'shared' : 'cancelled';
+    const outcome = await nativeSaveFile(file, { title });
+    if (outcome === 'failed') throw new Error('Le téléphone n’a pas pu créer le fichier. Libérez de la place puis réessayez.');
+    return outcome === 'shared' ? 'shared' : 'cancelled';
   }
   if (navigator.canShare && navigator.share) {
-    let shareable = false;
+    let shareable;
     try { shareable = navigator.canShare({ files: [file] }); } catch { shareable = false; }
     if (shareable) {
       try {
-        await navigator.share({ files: [file], title: 'Sauvegarde Kalimati' });
+        await navigator.share({ files: [file], title });
         return 'shared';
       } catch (error) {
         if (error && error.name === 'AbortError') return 'cancelled';
@@ -162,22 +237,14 @@ export async function deliverBackup(file) {
   return 'downloaded';
 }
 
-// Ancien nom gardé pour compatibilité (prépare puis télécharge d'un coup).
-export async function exportBackup(data) {
-  return deliverBackup(await buildBackupFile(data));
-}
-
 function isValidCard(card) {
   return card && typeof card.id === 'string' && typeof card.fr === 'string' && typeof card.cat === 'string';
 }
 
-function isDataUrl(value, kinds = 'image|audio|video') {
-  return typeof value === 'string' && new RegExp(`^data:(${kinds})/[\\w.+-]+(;[\\w=.+-]+)*;base64,`).test(value);
-}
-
 const cleanText = (value, max) => String(value ?? '').slice(0, max);
 const cleanPos = (value) => (Number.isInteger(value) && value >= 1 && value <= 100 ? value : null);
-const cleanKey = (value) => (typeof value === 'string' && /^[\w:.-]{1,80}$/.test(value) ? value : null);
+// Un nom comme « person:constructor » désigne un morceau du navigateur, pas une image : refusé (A18-10).
+const cleanKey = (value) => (typeof value === 'string' && /^[\w:.-]{1,80}$/.test(value) && !(value.split(':').pop() in {}) ? value : null);
 // Lot 2 : places par taille de grille (2, 3, 4, 5 colonnes). Une sauvegarde v10 sans `positions`
 // reste lisible : la migration v11 la complétera au chargement.
 function cleanPositions(value) {
@@ -193,8 +260,65 @@ function cleanPositions(value) {
   return out;
 }
 
-export function mergeBackupCards(localCards, backupCards) {
+// ---------- Fusion des cartes ----------
+const stampOf = (card) => Number(card.updatedAt) || 0; // le lexique écrit une date en texte : elle ne compte pas comme une modification de l'adulte
+const LEXICAL_TEXT = ['fr', 'dr', 'ar', 'sub', 'emoji', 'gram', 'sayFr', 'sayAr'];
+
+// Qui a raison, le téléphone ou le fichier ? La carte modifiée le plus récemment (A02-09). Une carte du fichier sans date prend la date du
+// fichier ; mais si c'est la carte d'usine, jamais réglée, elle ne remplace pas celle que la famille a réglée ici.
+function localIsNewer(local, incoming, baseline, exportedAt) {
+  const untouched = !stampOf(incoming) && baseline && !isLexicallyCustomized(incoming, baseline);
+  if (untouched) return stampOf(local) > 0 || isLexicallyCustomized(local, baseline);
+  return stampOf(local) > (stampOf(incoming) || exportedAt || Infinity);
+}
+// Photo, vidéo, voix : le premier choix gagne, l'autre remplit les vides. Une voix n'est jamais retirée.
+function mergeMedia(target, first, second) {
+  for (const field of BLOB_FIELDS) target[field] = first[field] || second[field] || null;
+  const audios = {};
+  for (const source of [foldLegacyAudio(second).audios, foldLegacyAudio(first).audios]) {
+    for (const [code, blob] of Object.entries(source)) if (blob) audios[code] = blob;
+  }
+  target.audios = audios;
+  delete target.audioFr;
+  delete target.audioDr;
+  return target;
+}
+const lacksMedia = (local, incoming) => {
+  const mine = foldLegacyAudio(local).audios;
+  return BLOB_FIELDS.some((field) => incoming[field] && !local[field])
+    || Object.entries(foldLegacyAudio(incoming).audios).some(([code, blob]) => blob && !mine[code]);
+};
+// Places : sur un téléphone où l'enfant parle déjà, une carte ne bouge pas ; le fichier ne remplit que les tailles sans place. Sur un
+// téléphone neuf, les places de départ ne sont pas apprises : celles du fichier (le geste de l'enfant) reviennent (A02-11).
+export const placesFromFile = (local, neuf) => neuf && !stampOf(local);
+function mergePlaces(target, local, incoming, neuf) {
+  const fromFile = placesFromFile(local, neuf) && Object.keys(incoming.positions || {}).length;
+  const positions = fromFile ? { ...(local.positions || {}), ...incoming.positions } : { ...(incoming.positions || {}), ...(local.positions || {}) };
+  target.positions = positions;
+  for (const field of ['gridRow', 'gridCol']) {
+    if (fromFile) target[field] = incoming[field] ?? null;
+    else if (Object.hasOwn(local, field)) target[field] = local[field];
+  }
+}
+
+function mergeLexical(local, incoming, neuf) {
+  const merged = { ...((incoming.lexicon?.owned && mergeLexicalCard(local, incoming)) || local) };
+  const fileIsNewer = stampOf(incoming) > stampOf(local);
+  // Le mot réécrit par la famille est dans le fichier, et celui du téléphone est resté d'usine : il revient.
+  if (incoming.lexicon?.customized === true && local.lexicon?.customized !== true && !stampOf(local)) {
+    for (const field of LEXICAL_TEXT) if (incoming[field]) merged[field] = incoming[field];
+  }
+  if (fileIsNewer && incoming.hidden === true) merged.hidden = true;
+  // Lot AL (A02-10) : la voix, la photo et la vidéo du fichier reviennent aussi sur les mots du lexique ; elles étaient jetées.
+  if (lacksMedia(local, incoming) || (fileIsNewer && lacksMedia({}, incoming))) mergeMedia(merged, fileIsNewer ? incoming : local, fileIsNewer ? local : incoming);
+  if (placesFromFile(local, neuf)) mergePlaces(merged, local, incoming, neuf);
+  return merged;
+}
+
+// `neuf` : l'enfant n'a encore rien fait sur ce téléphone (calculé par modules/restauration.js). `exportedAt` : date du fichier.
+export function mergeBackupCards(localCards, backupCards, { neuf = false, exportedAt = 0 } = {}) {
   const byId = new Map(localCards.map((card) => [card.id, card]));
+  const baselines = new Map(defaultCards().map((card) => [card.id, card]));
   for (const incoming of backupCards) {
     const local = byId.get(incoming.id);
     if (!local) {
@@ -204,25 +328,17 @@ export function mergeBackupCards(localCards, backupCards) {
     const family = local.id.startsWith('u-');
     const legacy = local.lexicon?.legacy === true || incoming.lexicon?.legacy === true;
     if (!family && !legacy && (local.lexicon?.owned === true || incoming.lexicon?.owned === true)) {
-      const merged = incoming.lexicon?.owned ? mergeLexicalCard(local, incoming) : null;
-      if (merged) byId.set(incoming.id, merged);
+      byId.set(incoming.id, mergeLexical(local, incoming, neuf));
       continue;
     }
-    const merged = { ...local, ...incoming };
-    merged.positions = { ...(incoming.positions || {}), ...(local.positions || {}) };
+    const mineFirst = localIsNewer(local, incoming, baselines.get(local.id), exportedAt);
+    const merged = mineFirst ? { ...incoming, ...local } : { ...local, ...incoming };
     merged.wordId = typeof local.wordId === 'string' && local.wordId ? local.wordId
       : (typeof incoming.wordId === 'string' && incoming.wordId ? incoming.wordId : merged.id);
-    for (const field of ['gridRow', 'gridCol']) {
-      if (Object.hasOwn(local, field)) merged[field] = local[field];
-    }
-    const fromBackup = foldLegacyAudio(incoming);
-    const keptLocal = foldLegacyAudio(local);
-    for (const field of ['photo', 'video']) merged[field] = incoming[field] || local[field] || null;
-    const audios = { ...(keptLocal.audios || {}) };
-    for (const [code, blob] of Object.entries(fromBackup.audios || {})) if (blob) audios[code] = blob;
-    merged.audios = audios;
-    delete merged.audioFr;
-    delete merged.audioDr;
+    if (stampOf(local) || stampOf(incoming)) merged.updatedAt = Math.max(stampOf(local), stampOf(incoming));
+    else if (Object.hasOwn(local, 'updatedAt')) merged.updatedAt = local.updatedAt;
+    mergePlaces(merged, local, incoming, neuf);
+    mergeMedia(merged, mineFirst ? local : incoming, mineFirst ? incoming : local);
     if (legacy) {
       const lexical = incoming.lexicon?.owned ? mergeLexicalCard(local, incoming) : null;
       const source = lexical || local;
@@ -237,51 +353,56 @@ export function mergeBackupCards(localCards, backupCards) {
   return [...byId.values()];
 }
 
-export function mergeBackupSetting(key, local, incoming) {
-  // Lot X (L X-04) : fusion par identifiant, sans perte (une sauvegarde v10.91 sans ces clés reste lisible).
-  if (key === 'carnetJour') return mergeCarnet(local, incoming);
-  if (key === 'focusGoals') return normalizeFocus(mergeFocusById(local, incoming));
-  if (key === 'pinnedTips') return normalizePinned(mergeFocusById(local, incoming));
-  if (local === undefined || local === null) return incoming;
-  if (key === 'onlyReviewed' || key === 'emojiSkinTone') return local;
-
-  const listSettings = ['stories', 'atecHistory', 'atec_history'];
-  if (listSettings.includes(key) && Array.isArray(local) && Array.isArray(incoming)) {
-    const itemKey = (item) => (item && typeof item === 'object' ? (item.id || `${item.day || ''}-${item.ts || ''}`) : JSON.stringify(item));
-    const map = new Map(incoming.filter(Boolean).map((item) => [itemKey(item), item]));
-    for (const item of local.filter(Boolean)) map.set(itemKey(item), item);
-    return [...map.values()];
-  }
-
-  if (key === 'aacHistory' && typeof local === 'object' && typeof incoming === 'object') {
-    const out = { uni: { ...(incoming.uni || {}) }, bi: { ...(incoming.bi || {}) } };
-    for (const part of ['uni', 'bi']) {
-      for (const [key, value] of Object.entries(local[part] || {})) {
-        out[part][key] = Math.max(Number(value) || 0, Number(out[part][key]) || 0);
-      }
+// Lot AL (A02-11) : deux cartes sur la même case, l'une cache l'autre. Après une fusion, on retire sa place à la carte la moins
+// importante ; assignPositions lui donne ensuite la première case libre. Une carte déjà placée sur un téléphone utilisé ne bouge jamais.
+export function separateCards(merged, localCards, backupCards, { neuf = false } = {}) {
+  const locals = new Map(localCards.map((card) => [card.id, card]));
+  const files = new Map(backupCards.map((card) => [card.id, card]));
+  const rank = (card, size) => {
+    const local = locals.get(card.id);
+    const file = files.get(card.id);
+    if (local && stampOf(local) && local.positions?.[size]) return 3;
+    const isLocal = local && local.positions?.[size] && !(placesFromFile(local, neuf) && file?.positions?.[size]);
+    return Boolean(isLocal) === neuf ? 1 : 2;
+  };
+  const evicted = new Map();
+  for (const size of GRID_SIZES.map(String)) {
+    const taken = new Map();
+    for (const card of merged) {
+      const place = card.positions?.[size];
+      if (!place) continue;
+      const slot = `${card.cat}|${place.row}:${place.col}`;
+      const other = taken.get(slot);
+      if (!other) { taken.set(slot, card); continue; }
+      const [mine, theirs] = [rank(card, size), rank(other, size)];
+      const loser = mine > theirs ? other : card;
+      if (mine > theirs) taken.set(slot, card);
+      if (mine === theirs && (mine === 3 || (mine === 2 && !neuf))) continue; // déjà ainsi sur ce téléphone : on n'y touche pas
+      if (!evicted.has(loser.id)) evicted.set(loser.id, new Set());
+      evicted.get(loser.id).add(size);
     }
-    return out;
   }
-
-  if (['customSchedules', 'scheduleTempOverrides', 'levels'].includes(key)
-      && typeof local === 'object' && typeof incoming === 'object'
-      && !Array.isArray(local)) {
-    return { ...incoming, ...local };
-  }
-
-  return incoming;
+  if (!evicted.size) return merged;
+  return merged.map((card) => {
+    if (!evicted.has(card.id)) return card;
+    const positions = Object.fromEntries(Object.entries(card.positions).filter(([size]) => !evicted.get(card.id).has(size)));
+    return { ...card, positions, gridRow: null, gridCol: null };
+  });
 }
+
+// La règle de fusion d'un réglage vit dans donnees-famille.js ; l'ancien nom reste pour les appelants et les tests.
+export const mergeBackupSetting = fusionnerReglage;
 
 function cleanTrial(raw) {
   if (!raw || typeof raw.id !== 'string' || typeof raw.goalId !== 'string' || !Number.isFinite(raw.ts)) return null;
   if (!['plus', 'prompt', 'minus', 'log'].includes(raw.result)) return null;
   return {
-    id: raw.id, goalId: cleanText(raw.goalId, 8), ts: raw.ts, day: cleanText(raw.day, 10), week: cleanText(raw.week, 8),
-    result: raw.result, prompt: raw.prompt ? cleanText(raw.prompt, 20) : null,
+    id: raw.id, goalId: cleanText(raw.goalId, 40), ts: raw.ts, day: cleanText(raw.day, 10), week: cleanText(raw.week, 8),
+    result: raw.result, prompt: raw.prompt ? cleanText(raw.prompt, 40) : null,
     item: raw.item === null || raw.item === undefined ? null : cleanText(raw.item, 80),
     meta: raw.meta && typeof raw.meta === 'object' ? JSON.parse(JSON.stringify(raw.meta)) : {},
-    intervenant: cleanText(raw.intervenant, 20), environment: cleanText(raw.environment, 20),
-    reinforcer: raw.reinforcer ? cleanText(raw.reinforcer, 20) : null,
+    intervenant: cleanText(raw.intervenant, 60), environment: cleanText(raw.environment, 60), // un nom long n'est plus coupé au retour
+    reinforcer: raw.reinforcer ? cleanText(raw.reinforcer, 60) : null,
   };
 }
 
@@ -289,9 +410,8 @@ function cleanTrial(raw) {
 function cleanLog(raw) {
   if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || raw.id.length > 80 || !Number.isFinite(raw.ts)) return null;
   const copy = JSON.parse(JSON.stringify(raw));
-  return typeof copy.day === 'string' ? copy : { ...copy, day: dayOf(copy.ts) };
+  return typeof copy.day === 'string' ? copy : { ...copy, day: dayKey(new Date(copy.ts)) };
 }
-const dayOf = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const cleanLogs = (list) => (Array.isArray(list) ? list.map(cleanLog).filter(Boolean) : []);
 
 function cleanUtteranceLogs(list, date = new Date()) {
@@ -316,65 +436,138 @@ export function mergeUtteranceLogs(localLogs, backupLogs, date = new Date()) {
   return [...byId.values()].sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-// Renvoie { cards, trials, settings, visuals, abcLogs, orthoLogs, utteranceLogs } ; accepte les sauvegardes v1 (cartes seules), v2, v3 et v4.
-export async function readBackup(file, passphrase = '') {
-  const text = await file.text();
-  let parsed;
-  try { parsed = JSON.parse(text); } catch { throw new Error('Ce fichier n\'est pas une sauvegarde Kalimati.'); }
-  if (parsed && parsed.format === ENCRYPTED_FORMAT) {
-    if (!String(passphrase || '').trim()) {
-      const error = new Error('Cette sauvegarde est chiffrée par un mot de passe. Saisissez-le pour la restaurer.');
-      error.needsPassphrase = true;
-      throw error;
-    }
-    const declared = Number(parsed.iterations);
-    const iterations = Number.isInteger(declared) && declared >= 100000 && declared <= 2000000 ? declared : BACKUP_ITERATIONS;
-    try {
-      const salt = b64ToBytes(parsed.salt);
-      const iv = b64ToBytes(parsed.iv);
-      const key = await deriveBackupKey(passphrase, salt, iterations);
-      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, b64ToBytes(parsed.ciphertext));
-      parsed = JSON.parse(new TextDecoder().decode(plain));
-    } catch {
-      const error = new Error('Mot de passe incorrect ou sauvegarde chiffrée abîmée. Vérifiez le mot de passe et le fichier.');
-      // Lot 11 (L11-05, LSec-14) : l'appelant sait qu'il faut redemander le mot de passe.
-      error.needsPassphrase = true;
-      throw error;
-    }
+// ---------- Lecture d'un fichier ----------
+const PHOTO_SOURCES = ['arasaac', 'camera', 'gallery', 'editor', 'miroir'];
+const isPlain = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const shortId = (value) => typeof value === 'string' && value.length > 0 && value.length <= 80;
+const NOT_A_BACKUP = 'Ce fichier n\'est pas une sauvegarde Kalimati.';
+
+async function openEncrypted(parsed, passphrase) {
+  if (!String(passphrase || '').trim()) {
+    const error = new Error('Cette sauvegarde est chiffrée par un mot de passe. Saisissez-le pour la restaurer.');
+    error.needsPassphrase = true;
+    throw error;
   }
-  if (!parsed || !FORMATS.includes(parsed.format) || !Array.isArray(parsed.cards)) {
-    throw new Error('Ce fichier n\'est pas une sauvegarde Kalimati.');
+  const declared = Number(parsed.iterations);
+  const iterations = Number.isInteger(declared) && declared >= 100000 && declared <= 2000000 ? declared : BACKUP_ITERATIONS;
+  try {
+    const salt = b64ToBytes(parsed.salt);
+    const iv = b64ToBytes(parsed.iv);
+    const key = await deriveBackupKey(passphrase, salt, iterations);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, b64ToBytes(parsed.ciphertext));
+    return JSON.parse(new TextDecoder().decode(plain));
+  } catch {
+    const error = new Error('Mot de passe incorrect ou sauvegarde chiffrée abîmée. Vérifiez le mot de passe et le fichier.');
+    // Lot 11 (L11-05, LSec-14) : l'appelant sait qu'il faut redemander le mot de passe.
+    error.needsPassphrase = true;
+    throw error;
   }
+}
+
+async function readCard(raw, lost) {
+  const card = {
+    id: raw.id, wordId: typeof raw.wordId === 'string' && raw.wordId ? raw.wordId.slice(0, 120) : raw.id,
+    cat: raw.cat, fr: raw.fr.slice(0, 40), sub: cleanText(raw.sub, 30), dr: cleanText(raw.dr, 40), ar: cleanText(raw.ar, 40),
+    emoji: cleanText(raw.emoji, 32), order: Number(raw.order) || 0,
+    gram: GRAMS.includes(raw.gram) ? raw.gram : 'noun', hidden: raw.hidden === true,
+    gridRow: cleanPos(raw.gridRow), gridCol: cleanPos(raw.gridCol), positions: cleanPositions(raw.positions),
+    visualKey: cleanKey(raw.visualKey), sayFr: cleanText(raw.sayFr, 60), sayAr: cleanText(raw.sayAr, 60),
+  };
+  // Lot AL (A02-09) : la date de la carte revient, pour savoir si celle du téléphone est plus récente.
+  if (Number(raw.updatedAt) > 0) card.updatedAt = Number(raw.updatedAt);
+  card.photo = await textToMedia(raw.photo, 'image|video', lost);
+  card.video = await textToMedia(raw.video, 'video|image', lost);
+  // v10.21 (Lot 1) : voix par langue ; on relit aussi les anciennes sauvegardes (audioFr/audioDr).
+  const voices = { ...(isPlain(raw.audios) ? raw.audios : {}) };
+  if (raw.audioFr && !voices.fr) voices.fr = raw.audioFr;
+  if (raw.audioDr && !voices.dr) voices.dr = raw.audioDr;
+  card.audios = {};
+  for (const [code, data] of Object.entries(voices)) {
+    const voice = /^[a-z-]{2,8}$/i.test(code) ? await textToMedia(data, 'audio', lost) : null;
+    if (voice) card.audios[code] = voice;
+  }
+  const lexicon = sanitizeLexiconMetadata(raw.lexicon);
+  if (lexicon) card.lexicon = lexicon;
+  return card;
+}
+
+// Histoires : la voix redevient un vrai son. Un ancien fichier contient {} à sa place : la page revient sans voix, et l'histoire est
+// lue par la voix du téléphone au lieu de rester muette (Lot AL, A02-07).
+async function readStories(list, lost) {
+  const out = [];
+  for (const story of list) {
+    if (!isPlain(story) || !shortId(story.id) || !Array.isArray(story.pages)) continue;
+    const pages = [];
+    for (const page of story.pages.filter(isPlain)) pages.push({ ...page, audio: await textToMedia(page.audio, 'audio', lost) });
+    out.push({ ...story, pages });
+  }
+  return out;
+}
+
+async function readSounds(value, lost) {
+  if (Array.isArray(value)) { const out = []; for (const item of value) out.push(await readSounds(item, lost)); return out; }
+  if (typeof value === 'string') return /^data:/i.test(value) ? textToMedia(value, 'audio|image', lost) : value;
+  if (!isPlain(value)) return value;
+  const out = {};
+  for (const [key, item] of Object.entries(value)) out[key] = await readSounds(item, lost);
+  return out;
+}
+const isSchedule = (record) => isPlain(record) && shortId(record.id)
+  && (record.id !== 'routines' || (Array.isArray(record.routines) && record.routines.every((r) => isPlain(r) && shortId(r.id) && Array.isArray(r.steps))));
+
+async function readPhotos(list, idField, lost) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const id = cleanKey(raw && raw[idField]);
+    const blob = id ? await textToMedia(raw.data, 'image', lost) : null;
+    if (blob) out.push({ raw, id, blob });
+  }
+  return out;
+}
+
+// Rend le contenu contrôlé d'un fichier : { cards, trials, settings, visuals, abcLogs, orthoLogs, utteranceLogs, scheduleConfigs,
+// scheduleLogs, followups, rewards, sceneImages, exportedAt, childId, includesMedia, mediasRefuses }. Accepte les formats v1 à v5.
+export async function parseBackup(parsed) {
+  const version = /^kalimati-backup-v(\d+)$/.exec(String(parsed?.format || ''));
+  if (version && !FORMATS.includes(parsed.format)) throw new Error('Cette sauvegarde vient d’une version plus récente de Kalimati. Mettez l’application à jour, puis réessayez.');
+  if (!version || !Array.isArray(parsed.cards)) throw new Error(NOT_A_BACKUP);
+  const lost = { count: 0 };
   const cards = [];
-  for (const raw of parsed.cards.filter(isValidCard)) {
-    const card = {
-      id: raw.id, wordId: typeof raw.wordId === 'string' && raw.wordId ? raw.wordId.slice(0, 120) : raw.id,
-      cat: raw.cat, fr: raw.fr.slice(0, 40), sub: cleanText(raw.sub, 30), dr: cleanText(raw.dr, 40), ar: cleanText(raw.ar, 40),
-      emoji: cleanText(raw.emoji, 32), order: Number(raw.order) || 0,
-      gram: GRAMS.includes(raw.gram) ? raw.gram : 'noun', hidden: raw.hidden === true,
-      gridRow: cleanPos(raw.gridRow), gridCol: cleanPos(raw.gridCol), positions: cleanPositions(raw.positions),
-      visualKey: cleanKey(raw.visualKey), sayFr: cleanText(raw.sayFr, 60), sayAr: cleanText(raw.sayAr, 60),
-    };
-    for (const field of BLOB_FIELDS) card[field] = isDataUrl(raw[field]) ? await dataUrlToBlob(raw[field]) : null;
-    // v10.21 (Lot 1) : voix par langue ; on relit aussi les anciennes sauvegardes (audioFr/audioDr).
-    const audios = {};
-    const rawAudios = (raw.audios && typeof raw.audios === 'object') ? raw.audios : {};
-    for (const [code, data] of Object.entries(rawAudios)) if (isDataUrl(data, 'audio')) audios[code] = await dataUrlToBlob(data);
-    if (isDataUrl(raw.audioFr, 'audio') && !audios.fr) audios.fr = await dataUrlToBlob(raw.audioFr);
-    if (isDataUrl(raw.audioDr, 'audio') && !audios.dr) audios.dr = await dataUrlToBlob(raw.audioDr);
-    card.audios = audios;
-    const lexicon = sanitizeLexiconMetadata(raw.lexicon);
-    if (lexicon) card.lexicon = lexicon;
-    cards.push(card);
-  }
-  const trials = Array.isArray(parsed.trials) ? parsed.trials.map(cleanTrial).filter(Boolean) : [];
-  const settings = parsed.settings && typeof parsed.settings === 'object' ? { ...parsed.settings } : {};
-  delete settings.utteranceJournalEnabled;
+  for (const raw of parsed.cards.filter(isValidCard)) cards.push(await readCard(raw, lost));
+  const settings = withoutSecrets(reglagesValides(parsed.settings));
   delete settings.installCount; // Lot T : le compteur d'installations reste propre à chaque téléphone
-  const visuals = [];
-  for (const raw of Array.isArray(parsed.visuals) ? parsed.visuals : []) {
-    const key = cleanKey(raw && raw.key);
-    if (key && isDataUrl(raw.data, 'image')) visuals.push({ key, blob: await dataUrlToBlob(raw.data), meta: {}, ts: Number(raw.ts) || Date.now() });
-  }
-  return { cards, trials, settings, visuals, abcLogs: cleanLogs(parsed.abcLogs), orthoLogs: cleanLogs(parsed.orthoLogs), utteranceLogs: cleanUtteranceLogs(parsed.utteranceLogs) };
+  if (settings.stories) settings.stories = await readStories(settings.stories, lost);
+  const visuals = (await readPhotos(parsed.visuals, 'key', lost)).map(({ raw, id, blob }) => ({
+    // Lot AL (A02-46) : l'origine d'une image revient (un pictogramme ARASAAC peut repartir dans un export de grille).
+    key: id, blob, meta: PHOTO_SOURCES.includes(raw.meta?.source) ? { source: raw.meta.source } : {}, ts: Number(raw.ts) || Date.now(),
+  }));
+  return {
+    cards,
+    trials: Array.isArray(parsed.trials) ? parsed.trials.map(cleanTrial).filter(Boolean) : [],
+    settings,
+    visuals,
+    abcLogs: cleanLogs(parsed.abcLogs),
+    orthoLogs: cleanLogs(parsed.orthoLogs),
+    utteranceLogs: cleanUtteranceLogs(parsed.utteranceLogs),
+    scheduleConfigs: await readSounds((Array.isArray(parsed.scheduleConfigs) ? parsed.scheduleConfigs : []).filter(isSchedule), lost),
+    scheduleLogs: cleanLogs(parsed.scheduleLogs),
+    followups: (Array.isArray(parsed.followups) ? parsed.followups : []).filter((record) => isPlain(record) && shortId(record.code)),
+    rewards: isPlain(parsed.rewards) ? parsed.rewards : null,
+    sceneImages: (await readPhotos(parsed.sceneImages, 'id', lost)).map(({ id, blob }) => ({ id, blob })),
+    exportedAt: Date.parse(parsed.exportedAt) || 0,
+    childId: shortId(parsed.childId) ? parsed.childId : '',
+    includesMedia: parsed.includesMedia === true,
+    mediasRefuses: lost.count,
+  };
+}
+
+// Rend le fichier ouvert (déchiffré si besoin), sans le contrôler : parseBackup s'en charge.
+export async function openBackup(file, passphrase = '') {
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); } catch { throw new Error(NOT_A_BACKUP); }
+  return parsed && parsed.format === ENCRYPTED_FORMAT ? openEncrypted(parsed, passphrase) : parsed;
+}
+
+export async function readBackup(file, passphrase = '') {
+  return parseBackup(await openBackup(file, passphrase));
 }

@@ -1,11 +1,10 @@
 // parent-lock.js — cadenas du mode parent : appui long de 3 secondes pour ouvrir, toucher pour refermer.
 // v10.62 : extrait de app.js pour garder le chef d'orchestre sous 600 lignes (LCode-01/LCode-03).
-// Dépendances : db.js, storage-persist.js, ui-icons.js, util.js, error-log.js.
+// Dépendances : storage-persist.js, ui-icons.js, util.js, error-log.js.
 // API exportée : createParentLock.
 // État partagé : state.parent (lu et écrit).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : outils e2e du mode parent (tools/e2e/).
-import * as db from '../db.js';
 import { h, svgNode } from './util.js';
 import { ui } from './languages.js';
 import { uiIcon } from './ui-icons.js';
@@ -61,9 +60,7 @@ export function createParentLock({ state, renderAll }) {
     const unlockParent = () => {
       state.parent = true;
       renderAll();
-      db.getSetting('storagePersisted')
-        .then((saved) => { if (saved === null || saved === undefined) return requestPersistentStorage(); })
-        .catch(() => {});
+      requestPersistentStorage({ auto: true }).catch(() => {}); // Lot AL (A02-22) : redemandé au plus une fois par jour tant que c'est non
     };
     const holdToUnlock = () => { cancel(); unlockedAt = Date.now(); unlockParent(); };
     lock.addEventListener('pointerdown', (e) => {

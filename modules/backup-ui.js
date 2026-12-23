@@ -1,39 +1,76 @@
 // Fichier : modules/backup-ui.js
-// Rôle : panneau adulte — sauvegarde/restauration par fusion, mot de passe, choix de la langue.
-// Version : v10.62 (Lot 17) — assistant d'accueil lu depuis admin-files.js, catch journalisés.
-// Dépendances : backup.js, db.js, aba.js, languages.js, admin-beta.js, admin-files.js (à la demande), dashboard.js, friends.js, grid-layout.js, error-log.js.
-// API exportée : createBackupUi.
+// Rôle : panneau adulte — sauvegarde, restauration, mot de passe, langue, taille des cartes, mode secours.
+// Dépendances : backup.js, restauration.js, donnees-famille.js, db.js, aba.js, languages.js, rewards-kids.js, child-profiles.js, db-fallback.js,
+//   grid-layout.js, error-log.js ; admin-files.js, dashboard.js et local-encryption.js à la demande.
+// API exportée : createBackupUi, collectBackup, backupNotes.
 // État partagé : state.parent, state.cards, state.strip (via l'objet app).
-// Journal : LOG_TYPES.JS_RUNTIME, STORAGE_QUOTA. Tests : tools/test-backup-crypto.mjs.
-// Panneau adulte : sauvegarde et restauration par fusion, mot de passe, choix de la langue
-// Code déplacé tel quel depuis app.js (v10.42, Lot 4.1) : aucun comportement ne change.
-// Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
+// Journal : LOG_TYPES.JS_RUNTIME (backup_build_failed, backup_save_failed, cols_save_failed, relayout_save_failed…).
+// Tests : tools/test-backup-crypto.mjs, tools/test-lot-al-a02.mjs, tools/e2e/lot3-lexique.spec.mjs.
+// Code déplacé depuis app.js (v10.42, Lot 4.1). Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 import * as db from '../db.js';
-import { BACKUP_PASSWORD_MIN, buildBackupFile, deliverBackup, encryptBackupFile, mergeBackupCards, mergeBackupSetting, mergeUtteranceLogs, readBackup } from '../backup.js';
+import { BACKUP_PASSWORD_MIN, buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js';
 import { flushUtteranceLogs } from './utterance-log.js';
-import { SPEECH_SETTING_KEY, setCloudSpeechAllowed, speak, unlockAudio } from '../speech.js';
+import { speak, unlockAudio } from '../speech.js';
 import { loadContext } from './aba.js';
-import { UPPERCASE_SETTING_KEY, applyUppercase } from './about.js';
-import { loadFriendsState } from './friends.js';
 import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
-import { loadLevels } from './levels.js';
-import { loadMorphologyState } from './morphology.js';
 import { backupAgeDays, backupReminderElement } from './backup-reminder.js';
-import { fallbackBannerElement } from './db-fallback.js';
+import { activeChildId } from './child-profiles.js';
+import { fallbackBannerElement, getFallbackCards, isFallbackMode, rememberDisplay, rememberedDisplay, watchReturn } from './db-fallback.js';
+import { exportedKeys } from './donnees-famille.js';
+import { proposerRestauration } from './restauration.js';
+import { rewardsForBackup } from './rewards-kids.js';
+import { cleanScenes, sceneImageKey } from './scenes.js';
 import { setActiveLang } from './section-i18n.js';
 import { syncArabicScreen } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { twinOf } from './twin-language.js';
-import { TIMER_SETTING_KEY, setTimerShowNumbers } from './timer.js';
 import { h, svgNode } from './util.js';
 import { uiIcon } from './ui-icons.js';
-import { loadVisuals } from './visuals.js';
 import { autoInstallAmazighVoicePack, loadAmazighVoices } from './voice-packs.js';
+
+const DOUBLE_TAP_MS = 600; // un double toucher involontaire ne vaut pas une confirmation (A08-37)
+const RELAYOUT_LABEL = 'Remettre en ordre automatique';
+const reason = (error) => error?.message || 'erreur inconnue';
+const failed = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/backup-ui.js', sev: 'error' });
+
+// Tout ce que la famille a dans ce téléphone, lu dans la base et jamais à l'écran (Lot AL, A02-02 : l'écran peut montrer les cartes de
+// secours). Sert à la sauvegarde simple et à la sauvegarde chiffrée (admin-files.js). `journal` : ajouter le journal des mots.
+export async function collectBackup({ includeMedia = false, journal = false } = {}) {
+  await db.writesDone();
+  // Lot L (L4.3) : la fiche « Sur moi » voyage seulement avec les photos et les voix.
+  const keys = [...exportedKeys(await db.getSettingKeys()), ...(includeMedia ? ['aboutMe'] : [])];
+  const values = await db.getSettings(keys);
+  const settings = Object.fromEntries(keys.map((key, i) => [key, values[i]]).filter(([, value]) => value !== undefined));
+  const sceneImages = [];
+  for (const scene of includeMedia ? cleanScenes(settings.visualScenes) : []) {
+    const blob = await db.getSetting(sceneImageKey(scene.id));
+    if (blob) sceneImages.push({ id: scene.id, blob });
+  }
+  const options = { cards: await db.getAllCards(), trials: await db.getAllTrials(), settings, sceneImages,
+    visuals: includeMedia ? await db.getAllVisualOverrides() : [], abcLogs: await db.getAllAbcLogs(), orthoLogs: await db.getAllOrthoLogs(),
+    scheduleConfigs: await db.getAllScheduleConfigs(), scheduleLogs: await db.getAllScheduleLogs(), followups: await db.getAllFollowups(),
+    rewards: rewardsForBackup(), childId: activeChildId(), includeMedia };
+  if (journal) {
+    await flushUtteranceLogs();
+    options.utteranceLogs = await db.getAllUtteranceLogs();
+  }
+  return options;
+}
+
+// Ce que le fichier contient en plus des cartes, et ce qu'il ne contient pas : dit en clair, avant que le parent compte dessus (A02-08).
+export function backupNotes({ includeMedia, followups = [] }, unreadable = 0) {
+  const n = followups.length;
+  return [
+    n ? `Dossiers du cabinet dans ce fichier : ${n}. Gardez-le en lieu sûr.` : '',
+    includeMedia ? '' : 'Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez « Inclure exceptionnellement les photos et les voix ».',
+    'Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone.',
+    includeMedia && unreadable ? `⚠️ Photos ou voix illisibles sur ce téléphone, absentes du fichier : ${unreadable}.` : '',
+  ].filter(Boolean);
+}
 
 export function createBackupUi(app) {
   const $ = (...args) => app.$(...args);
-  const EXPORTED_SETTINGS = app.EXPORTED_SETTINGS;
   const loadCards = (...args) => app.loadCards(...args);
   const saveLayoutFingerprint = (...args) => app.saveLayoutFingerprint(...args);
   const nav = app.nav;
@@ -104,20 +141,14 @@ export function createBackupUi(app) {
     else document.getElementById('backup-reminder')?.remove();
     refreshFallbackBanner();
   });
-  async function collectSettings(includeMedia = false) {
-    // Lot L (L4.3) : la fiche « Sur moi » voyage seulement avec les photos et les voix.
-    const keys = includeMedia ? [...EXPORTED_SETTINGS, 'aboutMe'] : EXPORTED_SETTINGS;
-    const entries = await Promise.all(keys.map(async (key) => [key, await db.getSetting(key)]));
-    return Object.fromEntries(entries.filter(([, value]) => value !== undefined));
-  }
-
   // v10.11 : mot de passe de la sauvegarde chiffrée. Le dialogue rend la main (null) si le parent annule.
-  function askBackupPassword({ confirm = false } = {}) {
+  // `message` : pourquoi on redemande (mot de passe faux). Un fichier ancien peut avoir un mot de passe plus court : rien n'est refusé ici.
+  function askBackupPassword({ confirm = false, message = '' } = {}) {
     return new Promise((resolve) => {
       const dialog = h('dialog', { class: 'lang-dialog', 'aria-label': confirm ? 'Chiffrer la sauvegarde' : 'Mot de passe de la sauvegarde' });
-      const first = h('input', { type: 'password', autocomplete: 'new-password', placeholder: `Mot de passe (${BACKUP_PASSWORD_MIN} caractères minimum)`, 'aria-label': 'Mot de passe' });
+      const first = h('input', { type: 'password', autocomplete: 'new-password', placeholder: confirm ? `Mot de passe (${BACKUP_PASSWORD_MIN} caractères minimum)` : 'Mot de passe', 'aria-label': 'Mot de passe' });
       const second = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Recopier le mot de passe', 'aria-label': 'Recopier le mot de passe' });
-      const err = h('p', { class: 'note err-text', role: 'alert' });
+      const err = h('p', { class: 'note err-text', role: 'alert' }, message);
       let done = false;
       const finish = (value) => {
         if (done) return;
@@ -128,7 +159,8 @@ export function createBackupUi(app) {
       };
       const submit = () => {
         const value = first.value.trim();
-        if (value.length < BACKUP_PASSWORD_MIN) { err.textContent = `Au moins ${BACKUP_PASSWORD_MIN} caractères.`; first.focus(); return; }
+        if (!value) { first.focus(); return; }
+        if (confirm && value.length < BACKUP_PASSWORD_MIN) { err.textContent = `Au moins ${BACKUP_PASSWORD_MIN} caractères.`; first.focus(); return; }
         if (confirm && value !== second.value.trim()) { err.textContent = 'Les deux mots de passe ne sont pas identiques.'; second.focus(); return; }
         finish(value);
       };
@@ -175,6 +207,7 @@ export function createBackupUi(app) {
     if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang);
     // v10.5.2 : l'écran change tout de suite ; l'enregistrement suit (avant, une écriture bloquée sur iPhone empêchait le changement).
     renderAll();
+    rememberDisplay({ lang: state.lang, cols: state.cols }); // Lot AL (A02-26)
     await db.setSetting('lang', state.lang).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'lang_save_failed', { module: 'backup-ui.js:chooseLang', sev: 'warn' }));
   }
 
@@ -184,6 +217,7 @@ export function createBackupUi(app) {
     const close = () => { if (dialog.open) dialog.close(); dialog.remove(); try { opener?.focus?.(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'modules/backup-ui.js', sev: 'warn' }); } };
     // v10.7 : bouton 🔊 pour les parents qui ne lisent pas : il dit l'aide, et le nom de chaque langue.
     const sayHello = (code, prefix = '') => { const said = spokenUi('hello', code); return speak(`${prefix}${said.text}`, { lang: said.lang, enFrancais: said.lang === 'fr' }); };
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Échap ou Retour d'Android : même fermeture que le bouton (A02-49)
     const helpBtn = h('button', {
       type: 'button', class: 'audio-help-btn', 'aria-label': 'Écouter l’aide pour choisir la langue',
       onclick: () => { unlockAudio(); speak('Touchez votre langue. Le petit haut-parleur dit le nom de chaque langue.'); },
@@ -204,6 +238,170 @@ export function createBackupUi(app) {
       h('button', { type: 'button', class: 'btn ghost', onclick: close }, 'Fermer')));
     document.body.append(dialog);
     dialog.showModal();
+  }
+
+  const refuseInFallback = () => window.alert('Mode secours : les cartes ne peuvent pas être changées maintenant. Rouvrez Kalimati, puis réessayez.');
+
+  // Lot 2 (L2-02) : changer de taille NE DÉPLACE AUCUNE CARTE. Seule la place de la taille nouvellement affichée est calculée (une fois),
+  // si elle n'existe pas encore. Lot AL (A02-35) : l'écran change tout de suite ; un échec d'écriture est dit et noté.
+  async function changeCols(cols, select) {
+    if (isFallbackMode()) { select.value = String(state.cols); refuseInFallback(); return; }
+    const before = state.cards;
+    state.cols = cols;
+    state.cards = assignPositions(state.cards, state.cols);
+    renderView();
+    try {
+      await db.setSetting('cols', cols);
+      const changed = state.cards.filter((card, i) => card !== before[i]);
+      if (changed.length) await db.putCards(changed);
+      await saveLayoutFingerprint(state.cards); // Lot 2 (L2-10) : action adulte → nouvelle empreinte
+      rememberDisplay({ lang: state.lang, cols });
+    } catch {
+      failed('cols_save_failed');
+      window.alert('La taille n’a pas pu être enregistrée. Réessayez.');
+    }
+  }
+
+  // Lot 2 (L2-08) : remise en ordre automatique, uniquement ici et seulement après 2 touchers.
+  // Sans 2e toucher en 4 secondes, le bouton revient comme avant (mécanisme de stories.js).
+  async function runRelayout(button) {
+    const before = state.cards;
+    state.cards = relayout(before, state.cols);
+    button.disabled = true;
+    try {
+      const same = (card, old) => [old, old.positions?.[String(state.cols)]].every((place) => place
+        && (place.gridRow ?? place.row) === card.gridRow && (place.gridCol ?? place.col) === card.gridCol);
+      const moved = state.cards.filter((card, i) => !same(card, before[i]));
+      if (moved.length) await db.putCards(moved);
+      await saveLayoutFingerprint(state.cards); // Lot 2 (L2-10) : action adulte → nouvelle empreinte
+      button.textContent = 'Cartes remises en ordre ✔';
+    } catch {
+      // Lot AL (A02-35) : rien n'est écrit, donc rien ne bouge à l'écran ; le bouton se libère.
+      state.cards = before;
+      failed('relayout_save_failed');
+      button.textContent = 'Pas enregistré. Réessayez.';
+    } finally { button.disabled = false; }
+    renderView();
+  }
+  function setupRelayout(button) {
+    let armedAt = 0;
+    let timer = 0;
+    const later = (ms) => { clearTimeout(timer); timer = setTimeout(() => { armedAt = 0; button.textContent = RELAYOUT_LABEL; }, ms); };
+    button.onclick = async () => {
+      if (isFallbackMode()) { refuseInFallback(); return; }
+      if (!armedAt) { armedAt = Date.now(); button.textContent = 'Toucher encore pour confirmer'; later(4000); return; }
+      if (Date.now() - armedAt < DOUBLE_TAP_MS) return;
+      clearTimeout(timer);
+      armedAt = 0;
+      await runRelayout(button);
+      later(3000);
+    };
+  }
+
+  // v9.10 : sauvegarde en 2 temps. L'écran reste libre, le bouton montre où on en est, et un message dit clairement le résultat.
+  function setupExport(journalChoice) {
+    let backupFile = null;
+    let backupEncrypted = false;
+    const exportBtn = $('#export');
+    const panel = $('#backup-panel');
+    const showPanel = (lines, withSave = false) => {
+      const [first, ...notes] = [lines].flat().filter(Boolean);
+      panel.replaceChildren(h('span', { class: 'backup-msg' }, first), ...notes.map((note) => h('p', { class: 'note' }, note)));
+      if (withSave) {
+        const save = h('button', { type: 'button', class: 'btn primary', id: 'backup-save' }, '📤 Enregistrer le fichier');
+        const close = h('button', { type: 'button', class: 'btn ghost tiny' }, 'Fermer');
+        save.onclick = () => saveFile(save);
+        close.onclick = () => { backupFile = null; backupEncrypted = false; panel.replaceChildren(); panel.hidden = true; };
+        panel.append(h('div', { class: 'backup-actions' }, save, close));
+      }
+      panel.hidden = false;
+    };
+    async function saveFile(save) {
+      save.disabled = true;
+      try {
+        const result = await deliverBackup(backupFile);
+        if (result === 'cancelled') { save.disabled = false; return; }
+        backupFile = null;
+        // Lot AL (A02-41) : deux phrases séparées, chacune traduite. Collées, la mise en garde restait en français.
+        showPanel([result === 'shared'
+          ? '✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'
+          : '✅ Sauvegarde téléchargée. Vous la trouverez dans « Téléchargements » ou « Fichiers ».',
+        backupEncrypted ? '⚠️ Fichier chiffré : gardez le mot de passe séparément, sinon il est illisible.' : '']);
+      } catch (error) {
+        failed('backup_save_failed');
+        showPanel(`⚠️ L’enregistrement n’a pas marché. Réessayez. (${reason(error)})`, true);
+        return;
+      }
+      // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
+      try { await db.setSetting('lastBackupAt', Date.now()); } catch { failed('backup_date_failed'); }
+      showBackupAge();
+      refreshBackupReminder().catch(() => {});
+    }
+    exportBtn.onclick = async () => {
+      if (exportBtn.disabled) return;
+      if (isFallbackMode()) { showPanel('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return; }
+      exportBtn.disabled = true;
+      exportBtn.setAttribute('aria-busy', 'true');
+      exportBtn.textContent = '⏳ Préparation… 0 %';
+      backupFile = null;
+      backupEncrypted = false;
+      panel.hidden = true;
+      try {
+        // v10.5 : par défaut, la sauvegarde ne contient ni photo ni voix (textes, cartes, journaux, bilans seulement).
+        const includeMedia = Boolean($('#backup-media')?.checked);
+        let passphrase = null;
+        if ($('#backup-encrypt')?.checked) {
+          exportBtn.textContent = '🔑 Mot de passe…';
+          passphrase = await askBackupPassword({ confirm: true });
+          if (!passphrase) return;
+          exportBtn.textContent = '⏳ Préparation… 0 %';
+        }
+        if (journalChoice?.checked) exportBtn.textContent = '⏳ Lecture du journal…';
+        const options = await collectBackup({ includeMedia, journal: Boolean(journalChoice?.checked) });
+        backupFile = await buildBackupFile(options, (pct) => { exportBtn.textContent = `⏳ Préparation… ${pct} %`; });
+        if (passphrase) {
+          exportBtn.textContent = '🔒 Chiffrement…';
+          backupFile = await encryptBackupFile(backupFile, passphrase);
+          backupEncrypted = true;
+        }
+        const size = backupFile.size >= 1048576 ? `${(backupFile.size / 1048576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(backupFile.size / 1024))} Ko`;
+        showPanel([`✅ Sauvegarde prête (${size}, ${includeMedia ? 'AVEC photos et voix' : 'sans photo ni voix'}${backupEncrypted ? ', chiffrée par mot de passe' : ''}). Touchez « Enregistrer le fichier » pour la garder.`,
+          ...backupNotes(options, db.unreadableCount())], true);
+      } catch (error) {
+        failed('backup_build_failed');
+        showPanel(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${reason(error)})`);
+      } finally {
+        exportBtn.disabled = false;
+        exportBtn.removeAttribute('aria-busy');
+        exportBtn.textContent = '💾 Sauvegarder';
+      }
+    };
+  }
+
+  // Lot AL (A02-25, A02-26, A02-38) : en mode secours, la langue et la taille de la famille restent, puis on guette le retour de la base.
+  function startInFallback() {
+    const kept = rememberedDisplay();
+    if (kept.lang) { state.lang = kept.lang; setActiveLang(state.lang); applyLangDir(); }
+    if (kept.cols) state.cols = kept.cols;
+    state.cards = getFallbackCards(state.cols);
+    let touchedAt = 0;
+    document.addEventListener('pointerdown', () => { touchedAt = Date.now(); }, true);
+    watchReturn({
+      calm: () => !state.strip.length && !document.querySelector('dialog[open]') && ['home', 'talk'].includes(state.space) && Date.now() - touchedAt > 5000,
+      refresh: async () => {
+        state.cols = Number(await db.getSetting('cols').catch(() => 0)) || state.cols;
+        document.dispatchEvent(new CustomEvent('kalimati-data-updated')); // app.js relit cartes, langue, profil et niveaux
+        refreshFallbackBanner();
+      },
+    });
+  }
+  function startNormally() {
+    rememberDisplay({ lang: state.lang, cols: state.cols });
+    // Lot AL (A02-23) : les photos et voix d'une ancienne version sont chiffrées même si personne n'ouvre « Progrès ». Ce module part 4 s
+    // plus tard, loin du premier écran, et ne fait rien si c'est déjà fait.
+    setTimeout(() => {
+      if (!isFallbackMode()) import('./local-encryption.js').then((m) => m.encryptOldMedia()).catch(() => failed('idb_encryption_migration_failed'));
+    }, 4000);
   }
 
   function setupParentBar() {
@@ -232,53 +430,9 @@ export function createBackupUi(app) {
     document.querySelectorAll('[data-lang-choice]').forEach((button) => {
       button.onclick = () => setLang(button.dataset.langChoice);
     });
-    $('#cols').onchange = async (e) => {
-      state.cols = Number(e.target.value);
-      await db.setSetting('cols', state.cols);
-      // Lot 2 (L2-02) : changer de taille NE DÉPLACE AUCUNE CARTE. Seule la place de la taille
-      // nouvellement affichée est calculée (une fois), si elle n'existe pas encore.
-      state.cards = assignPositions(state.cards, state.cols);
-      renderView();
-      await db.putCards(state.cards);
-      await saveLayoutFingerprint(state.cards); // Lot 2 (L2-10) : action adulte → nouvelle empreinte
-    };
-    // Lot 2 (L2-08) : remise en ordre automatique, uniquement ici et seulement après 2 touchers.
-    // Sans 2e toucher en 4 secondes, le bouton revient comme avant (mécanisme de stories.js).
-    let confirmRelayout = false;
-    let confirmRelayoutTimer = 0;
-    let relayoutDoneTimer = 0;
-    $('#relayout').onclick = async () => {
-      const b = $('#relayout');
-      clearTimeout(relayoutDoneTimer);
-      if (!confirmRelayout) {
-        confirmRelayout = true;
-        b.textContent = 'Toucher encore pour confirmer';
-        clearTimeout(confirmRelayoutTimer);
-        confirmRelayoutTimer = setTimeout(() => { if (confirmRelayout) { confirmRelayout = false; b.textContent = 'Remettre en ordre automatique'; } }, 4000);
-        return;
-      }
-      confirmRelayout = false;
-      clearTimeout(confirmRelayoutTimer);
-      state.cards = relayout(state.cards, state.cols);
-      await db.putCards(state.cards);
-      await saveLayoutFingerprint(state.cards); // Lot 2 (L2-10) : action adulte → nouvelle empreinte
-      renderView();
-      b.textContent = 'Cartes remises en ordre ✔';
-      relayoutDoneTimer = setTimeout(() => { b.textContent = 'Remettre en ordre automatique'; }, 3000);
-    };
+    $('#cols').onchange = (e) => changeCols(Number(e.target.value), e.target);
+    setupRelayout($('#relayout'));
     $('#photos').onclick = () => { state.space = 'emotions'; renderSpaces(); nav.openGallery(); };
-    const adminBtn = document.getElementById('admin-console-btn');
-    if (adminBtn) {
-      adminBtn.onclick = () => {
-        state.space = 'progress';
-        renderSpaces();
-        // v10.69 : console bêta et tableau de bord chargés à la demande (gros modules absents du premier écran).
-        nav.openScreen(
-          () => import('./admin-beta.js').then((m) => m.superAdminScreen(nav)),
-          () => import('./dashboard.js').then((m) => m.dashboardScreen(nav)),
-        );
-      };
-    }
     const wizardBtn = document.getElementById('wizard-btn');
     if (wizardBtn) {
       // v10.68 : l'assistant de configuration charge admin-files.js (~60 Ko avec admin-beta.js)
@@ -313,151 +467,17 @@ export function createBackupUi(app) {
         }
       };
     }
-    // v9.10 : sauvegarde en 2 temps. L'écran reste libre, le bouton montre où on en est, et un message dit clairement le résultat.
-    let backupFile = null;
-    let backupEncrypted = false;
-    const exportBtn = $('#export');
-    const panel = $('#backup-panel');
-    const showPanel = (text, withSave) => {
-      panel.replaceChildren(h('span', { class: 'backup-msg' }, text));
-      if (withSave) {
-        const save = h('button', { type: 'button', class: 'btn primary', id: 'backup-save' }, '📤 Enregistrer le fichier');
-        const close = h('button', { type: 'button', class: 'btn ghost tiny' }, 'Fermer');
-        save.onclick = async () => {
-          save.disabled = true;
-          try {
-            const result = await deliverBackup(backupFile);
-            if (result === 'cancelled') { save.disabled = false; return; }
-            await db.setSetting('lastBackupAt', Date.now());
-            backupFile = null;
-            const kept = backupEncrypted ? ' ⚠️ Fichier chiffré : gardez le mot de passe séparément, sinon il est illisible.' : '';
-            showPanel((result === 'shared'
-              ? '✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'
-              : '✅ Sauvegarde téléchargée. Vous la trouverez dans « Téléchargements » ou « Fichiers ».') + kept, false);
-            showBackupAge();
-            refreshBackupReminder().catch(() => {});
-          } catch (error) {
-            save.disabled = false;
-            showPanel(`⚠️ L’enregistrement n’a pas marché. Réessayez. (${error.message || 'erreur inconnue'})`, true);
-          }
-        };
-        close.onclick = () => { backupFile = null; backupEncrypted = false; panel.replaceChildren(); panel.hidden = true; };
-        panel.append(h('div', { class: 'backup-actions' }, save, close));
-      }
-      panel.hidden = false;
-    };
-    exportBtn.onclick = async () => {
-      if (exportBtn.disabled) return;
-      exportBtn.disabled = true;
-      exportBtn.setAttribute('aria-busy', 'true');
-      exportBtn.textContent = '⏳ Préparation… 0 %';
-      backupFile = null;
-      backupEncrypted = false;
-      panel.hidden = true;
-      try {
-        // v10.5 : par défaut, la sauvegarde ne contient ni photo ni voix (textes, cartes, journaux, bilans seulement).
-        const includeMedia = Boolean($('#backup-media')?.checked);
-        const encrypt = Boolean($('#backup-encrypt')?.checked);
-        backupEncrypted = false;
-        let passphrase = null;
-        if (encrypt) {
-          exportBtn.textContent = '🔑 Mot de passe…';
-          passphrase = await askBackupPassword({ confirm: true });
-          if (!passphrase) return;
-        }
-        const backupOptions = { cards: state.cards, trials: await db.getAllTrials(), settings: await collectSettings(includeMedia),
-          visuals: includeMedia ? await db.getAllVisualOverrides() : [], abcLogs: await db.getAllAbcLogs(), orthoLogs: await db.getAllOrthoLogs(), includeMedia };
-        if (journalChoice?.checked) {
-          exportBtn.textContent = '⏳ Lecture du journal…';
-          await flushUtteranceLogs();
-          backupOptions.utteranceLogs = await db.getAllUtteranceLogs();
-        }
-        backupFile = await buildBackupFile(backupOptions,
-        (pct) => { exportBtn.textContent = `⏳ Préparation… ${pct} %`; });
-        if (passphrase) {
-          exportBtn.textContent = '🔒 Chiffrement…';
-          backupFile = await encryptBackupFile(backupFile, passphrase);
-          backupEncrypted = true;
-        }
-        const size = backupFile.size >= 1048576 ? `${(backupFile.size / 1048576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(backupFile.size / 1024))} Ko`;
-        showPanel(`✅ Sauvegarde prête (${size}, ${includeMedia ? 'AVEC photos et voix' : 'sans photo ni voix'}${backupEncrypted ? ', chiffrée par mot de passe' : ''}). Touchez « Enregistrer le fichier » pour la garder.`, true);
-      } catch (error) {
-        showPanel(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${error.message || 'erreur inconnue'})`, false);
-      } finally {
-        exportBtn.disabled = false;
-        exportBtn.removeAttribute('aria-busy');
-        exportBtn.textContent = '💾 Sauvegarder';
-      }
-    };
+    setupExport(journalChoice);
+    // Lot AL : lecture, accord, fusion et écriture sont dans restauration.js, communs avec la sauvegarde chiffrée (admin-files.js).
     $('#import').onchange = async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
-      if (!file) return;
-      try {
-        let backup;
-        try {
-          backup = await readBackup(file);
-        } catch (error) {
-          if (!error.needsPassphrase) throw error;
-          const passphrase = await askBackupPassword({ confirm: false });
-          if (!passphrase) return;
-          backup = await readBackup(file, passphrase);
-        }
-        const parts = [backup.trials.length && `${backup.trials.length} essais notés`, backup.abcLogs.length && `${backup.abcLogs.length} notes du journal des comportements`,
-          backup.orthoLogs.length && `${backup.orthoLogs.length} notes d’orthophonie`,
-          backup.utteranceLogs.length && `${backup.utteranceLogs.length} entrées du journal des mots`].filter(Boolean);
-        const extra = parts.length ? ` et ${parts.join(', ')}` : '';
-        // v10.3.2 : la restauration AJOUTE la sauvegarde sans rien effacer. Rien n'est écrit avant le « OK » du parent.
-        if (!window.confirm(`Ajouter ${backup.cards.length} cartes${extra} de la sauvegarde ?\n\nRien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.`)) return;
-        const localCards = await db.getAllCards();
-        // v10.10 : les cartes restaurées sont marquées comme modifiées maintenant, sinon
-        // une synchro suivante pourrait les remplacer par un paquet plus ancien.
-        const now = Date.now();
-        const incoming = backup.cards.map((c) => ({ ...c, updatedAt: now }));
-        const merged = mergeBackupCards(localCards, incoming);
-        const mergedById = new Map(merged.map((card) => [card.id, card]));
-        const existingIds = new Set(localCards.map((card) => card.id));
-        const positioned = assignPositions(merged, state.cols);
-        const cards = positioned.map((card) => existingIds.has(card.id) ? mergedById.get(card.id) : card);
-        await db.putCards(cards);
-        if (backup.trials.length) await db.putTrials(backup.trials);
-        if (backup.visuals.length) {
-          // Une photo personnalisée déjà sur le téléphone n'est pas remplacée.
-          const localKeys = new Set((await db.getAllVisualOverrides()).map((v) => v.key));
-          const newVisuals = backup.visuals.filter((v) => !localKeys.has(v.key));
-          if (newVisuals.length) await db.putVisualOverrides(newVisuals);
-        }
-        if (backup.abcLogs.length) await db.putAbcLogs(backup.abcLogs);
-        if (backup.orthoLogs.length) await db.putOrthoLogs(backup.orthoLogs);
-        if (backup.utteranceLogs.length) {
-          await flushUtteranceLogs();
-          const localLogs = await db.getAllUtteranceLogs();
-          await db.putUtteranceLogs(mergeUtteranceLogs(localLogs, backup.utteranceLogs));
-        }
-        for (const key of EXPORTED_SETTINGS) {
-          if (backup.settings[key] === undefined) continue;
-          await db.setSetting(key, mergeBackupSetting(key, await db.getSetting(key), backup.settings[key]));
-        }
-        // Lot L (L4.3) : une sauvegarde faite avec les photos peut ramener la fiche « Sur moi ».
-        if (backup.settings.aboutMe !== undefined) await db.setSetting('aboutMe', backup.settings.aboutMe);
-        setCloudSpeechAllowed((await db.getSetting(SPEECH_SETTING_KEY)) === true);
-        setTimerShowNumbers((await db.getSetting(TIMER_SETTING_KEY)) === true);
-        applyUppercase((await db.getSetting(UPPERCASE_SETTING_KEY)) === true);
-        await loadFriendsState().catch(() => {});
-        await loadMorphologyState().catch(() => {});
-        await loadContext();
-        await loadVisuals();
-        await loadLevels();
-        state.cards = cards; state.strip = [];
-        await saveLayoutFingerprint(state.cards); // Lot 2 (L2-10) : restauration = action adulte → nouvelle empreinte
-        renderAll();
-      } catch (error) {
-        window.alert(error.message || 'Sauvegarde illisible.');
-      }
+      if (file) await proposerRestauration(file, { demander: (message) => askBackupPassword({ message }) });
     };
     // Au chargement du panneau adulte : vérifie la date de la dernière sauvegarde.
     refreshBackupReminder().catch(() => {});
     refreshFallbackBanner();
+    if (isFallbackMode()) startInFallback(); else startNormally();
   }
 
   return { applyLangDir, setupParentBar, setLang, openLangPicker };

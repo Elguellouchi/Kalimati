@@ -60,10 +60,13 @@ export const NEUTRAL_PERSON_KEYS = new Set([
 
 // Une carte de famille historique = carte « personnes » dont le visualKey est « person:* » mais
 // qui n'est pas un rôle neutre. La sœur se reconnaît à son libellé (« Sœur / Frère » ou sous-titre
-// « Ma sœur ») ; l'autre carte restante est le thérapeute.
+// « Ma sœur ») ; l'autre carte restante est le thérapeute. Lot AL (A02-48) : une seule carte par rôle. Avant, un oncle et une tante
+// recevaient tous deux l'identifiant du thérapeute : l'une des deux cartes disparaissait avec sa photo et sa voix. La deuxième garde
+// maintenant son identifiant et sa photo.
 export function planPersonRename(cards = []) {
   const renameCardId = new Map();
   const renameVkey = new Map();
+  const taken = new Set(cards.map((c) => c.id));
   const child = cards.find((c) => c.id === 'c-personnes-moi');
   if (child && typeof child.visualKey === 'string' && /^person:/.test(child.visualKey) && child.visualKey !== 'person:child') {
     renameVkey.set(child.visualKey, 'person:child');
@@ -75,8 +78,12 @@ export function planPersonRename(cards = []) {
     const isSibling = /œur|frère/i.test(`${card.sub || ''} ${card.fr || ''}`);
     const newVkey = isSibling ? 'person:sibling' : 'person:therapist';
     const newId = isSibling ? 'c-personnes-sibling' : 'c-personnes-therapist';
+    if (card.id !== newId) {
+      if (taken.has(newId)) continue;
+      taken.add(newId);
+      renameCardId.set(card.id, newId);
+    }
     renameVkey.set(vkey, newVkey);
-    if (card.id !== newId) renameCardId.set(card.id, newId);
   }
   return { renameCardId, renameVkey };
 }

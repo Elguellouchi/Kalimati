@@ -78,7 +78,8 @@ const pageVisual = (story, i, page, button = true) => renderVisual({ vkey: `stor
 
 function readPage(page, lang) {
   stopSpeaking();
-  if (page.audio) return playBlob(page.audio);
+  // Lot AL (A02-07) : seulement un vrai son. Une ancienne sauvegarde ou synchro a pu laisser {} à sa place : la voix du téléphone lit alors la page.
+  if (page.audio instanceof Blob) return playBlob(page.audio);
   return speak(lang === 'dr' && page.dr ? page.dr : page.text);
 }
 
