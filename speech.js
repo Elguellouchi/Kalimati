@@ -317,9 +317,13 @@ export function loadDefaultVoices() {
       const response = await fetchWithTimeout(`./voix/index.json?v=${APP_VERSION}`); // la liste de cette version, jamais celle d'avant
       if (!response.ok) return;
       defaultVoices = { fr: {}, dr: {}, ...(await response.json()) };
-      const list = Object.entries(defaultVoices.dr);
+      // Lot AM : un son écouté et accepté par Aziz (« v » dans voix/index.json) passe avant tout autre son du même mot : le dernier rangé gagne.
+      const valides = new Set(defaultVoices.v || []);
+      const toutes = Object.entries(defaultVoices.dr);
+      const validesEnDernier = (liste) => [...liste.filter(([id]) => !valides.has(id)), ...liste.filter(([id]) => valides.has(id))];
+      const list = validesEnDernier(toutes);
       darijaExact = new Map(list.map(([id, text]) => [exactText(text), id]));
-      const parVoyelles = [...list.filter(([, text]) => VOYELLES.test(text)), ...list.filter(([, text]) => !VOYELLES.test(text))]; // le mot sans voyelle écrite gagne
+      const parVoyelles = validesEnDernier([...list.filter(([, text]) => VOYELLES.test(text)), ...list.filter(([, text]) => !VOYELLES.test(text))]); // le mot sans voyelle écrite gagne
       darijaByText = new Map([...parVoyelles.map(([id, text]) => [looseText(text), id]), ...parVoyelles.map(([id, text]) => [bareText(text), id])]);
       voicesLoaded = true;
     } catch { /* pas de voix par défaut : on garde la voix du téléphone, et on réessaiera au prochain mot */ }
@@ -347,7 +351,7 @@ export function defaultVoiceUrl(card, lang) {
 async function playCachedUrlAsBlob(url, cardId = null) {
   try {
     if (!('caches' in window)) return false;
-    const hit = await caches.match(url, { ignoreSearch: true });
+    const hit = await caches.match(url, { ignoreSearch: !/[?&]h=/.test(url) }); // Lot AM : un son daté n'est jamais remplacé par son ancienne version
     if (!hit || !hit.ok) return false;
     const blob = await hit.blob();
     return blob && blob.size > 0 ? await lireBlob(blob, { cardId }) : false;

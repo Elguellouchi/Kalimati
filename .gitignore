@@ -30,3 +30,4 @@ _pages-site/
 scripts/voix-openai/jeux-dr/
 scripts/voix-openai/voix-jeux-dr.json
 scripts/voix-openai/.env
+__pycache__/

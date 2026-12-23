@@ -240,9 +240,10 @@ function saveCopy(request, response) {
 
 // v10.5 : l'iPhone demande les sons « par morceaux » (en-tête Range). On répond avec le morceau
 // pris dans la copie gardée : les voix marchent aussi sans internet. Sans copie, le réseau répond.
-// Lot AF : sans l'adresse exacte, un son daté (?h=…) vient du site ; une autre copie ne sert que hors ligne.
+// Lot AM : un son daté (?h=…) est le son choisi, ou rien : jamais l'ancienne version du même mot, même hors ligne.
+const estDate = (url) => /[?&]h=/.test(url);
 async function otherCopy(url) {
-  if (/[?&]h=/.test(url) && self.navigator.onLine !== false) return null;
+  if (estDate(url)) return null;
   return caches.match(url, { ignoreSearch: true }).catch(() => null);
 }
 
@@ -292,7 +293,7 @@ self.addEventListener('fetch', (event) => {
       const fresh = fetch(request, { cache: 'no-cache' }).then((r) => saveCopy(request, r));
       if (hit) { event.waitUntil(fresh.catch(() => {})); return hit; }
       // v10.5 : un son ou une image manquante hors ligne renvoie une vraie erreur (plus la page d'accueil à la place).
-      return fresh.catch(async () => (await caches.match(request, { ignoreSearch: true }).catch(() => null)) || new Response('', { status: 503, statusText: 'Offline' }));
+      return fresh.catch(async () => (await otherCopy(request.url)) || new Response('', { status: 503, statusText: 'Offline' }));
     })());
     return;
   }
