@@ -26,6 +26,7 @@ import { enTete } from './articles-fr.js';
 import { renderVisual } from './visuals.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { choiceBoard, modeTabs, autoNext } from './widgets.js';
+import { voixDeLEnfant } from './widgets-jeux.js';
 import { voiceMaskWorkshop } from './voice-mask.js';
 import { orthoPathWorkshop } from './ortho-path.js';
 
@@ -219,6 +220,9 @@ function dttcWorkshop(ctx) {
     ratings.className = 'row rating-row';
     const warning = h('div', {}, notice && h('p', { class: 'note' }, notice));
     notice = '';
+    // Lot AL (A15-23) : les voix gardées pour ce mot n'étaient montrées nulle part. L'adulte peut les réécouter et les effacer.
+    const voix = ctx.parent ? voixDeLEnfant(`ortho:${word}`, { parent: true, avis: warning }) : null;
+    void voix?.montrer();
     const recordToggle = canRecord() ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.record, onchange: (e) => { s.record = e.target.checked; } }),
       ...iconLabel('mic', ' Enregistrer sa voix (reste dans le téléphone)')) : null;
     root.replaceChildren(pickers(),
@@ -228,7 +232,7 @@ function dttcWorkshop(ctx) {
       cue, delayBar,
       h('div', { class: 'row center' }, btn(s.step === 4 ? '🖼️ C’est quoi ?' : '▶ Modèle', model, 'primary'), btn('⏭ Autre mot', () => { s.index += 1; draw(); }, 'ghost')),
       h('div', { class: 'latency' }, h('span', { class: 'latency-label' }, ...iconLabel('timer', ' Latence : '), latencyText), h('div', { class: 'latency-bar' }, bar)),
-      recordToggle, ratings, warning);
+      recordToggle, ratings, warning, voix?.element);
   }
 
   draw();

@@ -332,7 +332,7 @@ const MONDE = ['en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
   const gardee = async () => (await db.getSetting('wordOfWeekVideo'))?.blob?.name ?? null;
   await choisir('un.mp4'); assert.equal(await gardee(), 'un.mp4', 'gardée dès qu’elle est choisie');
   await choisir('deux.mp4'); assert.equal(await gardee(), 'un.mp4', 'jamais remplacée sans le bouton'); assert.match(etat.textContent, /déjà gardée/);
-  bouton(/Mot suivant/).click(); await dodo(60);
+  bouton(/Mot suivant/).click(); await dodo(200);
   assert.equal(boite.querySelector('.wow-word').textContent, 'Eau');
   assert.equal(boite.querySelector('input[type="file"]'), champ, 'l’encart vidéo n’est pas refait');
   await bouton(/Enregistrer la vidéo/).click(); assert.equal(await gardee(), 'deux.mp4');

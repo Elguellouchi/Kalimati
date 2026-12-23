@@ -16,6 +16,7 @@ import { deuxTouchers } from './deux-touchers.js';
 import { recordTrial, ratingPanel } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { bigCard, videoModel, modeTabs } from './widgets.js';
+import { voixDeLEnfant } from './widgets-jeux.js';
 import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual } from './visuals.js';
 import { GESTURE_SEQUENCE, FINE_GESTURES, SONGS, ECHO_WORDS, ECHO_PHRASES, PHONEMES } from './content.js';
@@ -291,26 +292,7 @@ function phonemeTab(phoneme, ctx) {
   };
   const wordRow = (word) => {
     const key = `e3:${phoneme.id}:${word}`;
-    const recs = h('div', { class: 'recs' });
-    // Lot AL (A15-23) : en mode parent, chaque voix s'efface en deux touchers. Les cinq dernières sont montrées ; une plus
-    // ancienne prend la place de celle qui est effacée.
-    const effacer = (r) => {
-      const garde = deuxTouchers();
-      return btn('🗑️', async (e) => {
-        const b = e.target;
-        if (!garde.confirme({ montrer: () => { b.textContent = 'Confirmer 🗑 ?'; }, cacher: () => { b.textContent = '🗑️'; } })) return;
-        try { await db.deleteRecording(r.id); } catch {
-          noteErreur('caught_voix_enfant_non_effacee', 'error');
-          avis.textContent = 'Rien n’a été effacé. Réessayez.';
-        }
-        drawRecs();
-      }, 'ghost tiny');
-    };
-    const drawRecs = async () => {
-      const items = (await db.getRecordingsOf(key)).sort((a, b) => b.ts - a.ts).slice(0, 5);
-      recs.replaceChildren(...items.map((r) => h('span', { class: 'rec' },
-        btn(`▶ ${new Date(r.ts).toLocaleDateString('fr-FR')} ${new Date(r.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`, () => playBlob(r.blob), 'ghost tiny'), ctx?.parent ? effacer(r) : null)));
-    };
+    const recs = voixDeLEnfant(key, { parent: ctx?.parent === true, avis }); // Lot AL (A15-23) : réécouter, et effacer en mode parent
     const rec = btn('🎙️', async () => {
       if (enCours) {
         const memeMot = enCours.key === key;
@@ -320,7 +302,7 @@ function phonemeTab(phoneme, ctx) {
       stopSpeaking();
       try {
         if (!await micro.enregistrer()) return;
-        enCours = { key, bouton: rec, montrer: drawRecs };
+        enCours = { key, bouton: rec, montrer: recs.montrer };
         rec.textContent = '⏹';
         avis.textContent = '';
       } catch {
@@ -333,10 +315,10 @@ function phonemeTab(phoneme, ctx) {
       if (!await noterEssai(result, { item: `${phoneme.id}:${word}` })) return;
       b.classList.add('active'); setTimeout(() => b.classList.remove('active'), 800);
     }, 'ghost tiny');
-    drawRecs().catch(() => noteErreur('caught_voix_enfant_illisibles'));
+    void recs.montrer();
     return h('div', { class: 'phon-word' },
       h('strong', {}, word), btn('🔊', () => speak(word, { rate: 0.7 }), 'ghost'), rec,
-      grade('plus', 'Net'), grade('prompt', 'Approximatif'), grade('minus', 'Substitué / omis'), recs);
+      grade('plus', 'Net'), grade('prompt', 'Approximatif'), grade('minus', 'Substitué / omis'), recs.element);
   };
   const VALIDER = '✅ Progrès relu par l’orthophoniste';
   const garde = deuxTouchers();

@@ -46,6 +46,9 @@ const STYLE = `*{box-sizing:border-box}body{margin:12px;font-family:system-ui,sa
 table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #999;padding:4px 6px;font-size:12px;text-align:start}
 .keyring-grid{display:grid;grid-template-columns:repeat(auto-fill,4cm);gap:4mm}.keyring-card{position:relative;width:4cm;height:4cm;border:2px solid #333;border-radius:4mm;padding:5mm 2mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1mm;break-inside:avoid}
 .keyring-card img,.keyring-card svg{width:19mm;height:19mm}.keyring-emoji{font-size:40px;line-height:1}.keyring-hole{position:absolute;top:2mm;left:2mm;width:4mm;height:4mm;border:1px dashed #555;border-radius:50%}
+.ps-cols{display:grid;grid-template-columns:1fr 1fr;gap:1cm}.ps-row{display:flex;align-items:center;gap:8px;border:2px solid #999;border-radius:10px;padding:4px 8px;margin-bottom:6px;break-inside:avoid}.ps-row img,.ps-row svg{width:15mm;height:15mm}.ps-num{font-weight:800;width:18px}
+.ps-label{flex:1;display:flex;flex-direction:column;font-size:14px;font-weight:700}.ps-circle{width:1.1cm;height:1.1cm;border:3px solid #000;border-radius:50%;flex:none}
+.cut-strip{display:flex;align-items:center;gap:10px;height:3.2cm;border:2px solid #ccc;border-radius:10px;margin-bottom:.6cm;padding:0 .4cm}.cut-line{flex:1;border-top:3px dashed #000}.cut-start,.cut-end{font-size:26px}
 .print-cell-word{font-weight:700}.print-cell-word-second,small,footer{font-size:12px;font-weight:400}`;
 
 async function partager(area, titre) {

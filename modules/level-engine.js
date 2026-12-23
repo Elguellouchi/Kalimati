@@ -3,7 +3,7 @@
 // L P-04 (montée rapide avec filet de sécurité) et listes « suit le niveau » de L P-05.
 // API exportée : MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS,
 //   clampLevel, stageOf, levelParams, previousStageStart, nextStageStart,
-//   LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, LEVEL_FOLLOW_ALWAYS_IDS, followsLevel,
+//   LEVEL_FOLLOW_ONLINE_IDS, LEVEL_FOLLOW_NEXT_IDS, LEVEL_FOLLOW_ALWAYS_IDS, LEVEL_STEPS_IDS, followsLevel,
 //   defaultLevelState, normalizeLevelState, applyLevelTrial, jumpLevelState.
 // État partagé : aucun. Journal erreurs : aucun.
 
@@ -88,6 +88,10 @@ export const LEVEL_FOLLOW_NEXT_IDS = ['A.5', 'B.7', 'B.8', 'B.9', 'B.10', 'B.11'
 // Jeux traités par le Lot Q qui suivent le niveau partout, même hors ligne (L Q-04).
 // Les jeux en ligne du Lot P gardent leur liste ; les jeux hors ligne ont la leur, séparée.
 export const LEVEL_FOLLOW_ALWAYS_IDS = ['B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'B.6', 'C.2', 'C.3', 'C.4', 'G.1', 'Q.1', 'R.1', 'R.2', 'T.1', 'T.2', 'T.3', 'Q.2', 'Q.3', 'R.3', 'H.2', 'H.3'];
+
+// Lot AL (A10-24, A13) : les mains, le visage et les dents montrent 4, 6 ou toutes les étapes selon le niveau (activeStepsFor, ex-hygiene.js).
+// La barre de l'adulte le dit et propose les paliers. Rien d'autre ne change : une montée de niveau ne coupe pas le soin en cours.
+export const LEVEL_STEPS_IDS = ['W.1', 'W.2', 'W.3'];
 
 // Vrai si ce jeu suit le niveau. Les jeux du Lot Q suivent partout ; les jeux en ligne du
 // Lot P suivent seulement quand la connexion est là.

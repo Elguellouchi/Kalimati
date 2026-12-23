@@ -231,4 +231,11 @@ export const TEXTES = [
   ['Pour recevoir aussi les images ARASAAC : Progrès → Réseau → « Mode équipe ».', 'للحصول أيضا على صور ARASAAC: التقدم ← الشبكة ← « وضع الفريق ».'],
   // Lot AL (R2-01) : le nombre de cases d'une scène est écrit à part de son titre (le titre de la famille ne se traduit pas).
   ['({0} cases)', '({0} خانات)'],
+  // Lot AL (RAC) : le bilan de Kalimati est « inspiré de l'ATEC », aussi au cabinet, dans le partage et dans l'étude (A16-26, à faire relire).
+  ["bilans inspirés de l'ATEC", "حصيلات مستوحاة من ATEC"],
+  ["dernier bilan inspiré de l'ATEC", "آخر حصيلة مستوحاة من ATEC"],
+  ["Pas encore de notes orthophonie, de journal ABC ni de bilan inspiré de l'ATEC dans les fiches reçues.", "لا توجد بعد ملاحظات النطق ولا سجل السلوك ولا حصيلة مستوحاة من ATEC في الأوراق المستلمة."],
+  ["Bilan inspiré de l'ATEC : {0} depuis le premier bilan.", "حصيلة مستوحاة من ATEC: {0} منذ أول تقييم."],
+  ["Bilan inspiré de l'ATEC : {0} → {1}{2}", "حصيلة مستوحاة من ATEC: {0} ← {1}{2}"],
+  ["✅ Contient : tranche d'âge, scores d'autonomie, objectifs travaillés, essais par rôle (psychologue, famille, école/AVS), routines sans aide ou avec rappel, activité orthophonie, journal ABC, dernier score du bilan inspiré de l'ATEC, comptes du carnet des 28 derniers jours (sommeil, santé, repas, école, moments difficiles…), dates des changements notés (santé, école, maison, vacances), objectifs de la période et fiches conseils.", "✅ تحتوي على: الفئة العمرية، نتائج الاستقلالية، الأهداف التي عملنا عليها، المحاولات حسب الدور (الأخصائي النفسي، الأسرة، المدرسة أو المرافق المدرسي)، الأنشطة اليومية بمفرده أو مع تذكير، نشاط النطق، سجل المواقف، آخر نتيجة للحصيلة المستوحاة من ATEC، أعداد الدفتر في آخر 28 يوما (النوم، الصحة، الوجبات، المدرسة، اللحظات الصعبة…)، تواريخ التغييرات المسجلة (الصحة، المدرسة، البيت، العطل)، أهداف الفترة وبطاقات النصائح."],
 ];

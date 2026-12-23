@@ -30,6 +30,7 @@ import { getAtecHistory, atecSummaryCard, atecScreen } from './atec.js';
 import { parentBetaSettingsBox } from './admin-files.js';
 import { getDarijaScript } from './languages.js';
 import { deliverBackup } from '../backup.js';
+import { backupAgeDays, backupReminderNeeded } from './backup-reminder.js';
 import { getStoragePersistedStatus, requestPersistentStorage } from './storage-persist.js';
 import { networkModeBox } from './team-mode.js';
 import { studyModeBox } from './study-mode.js';
@@ -472,7 +473,7 @@ export function dashboardScreen(nav) {
     try { words = calculateUtteranceStats(utteranceLogs, { period: '7', lang }).enfant; } catch {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'progress_kpi_words_failed', { module: 'dashboard.js:kpis', sev: 'warn' });
     }
-    const backupDays = lastBackupAt ? Math.floor((Date.now() - lastBackupAt) / 86400000) : null;
+    const backupDays = backupAgeDays(lastBackupAt); // Lot AL (A02-50) : une seule règle des 14 jours, dans backup-reminder.js
     const overview = h('div', { class: 'pg-overview-block' },
       progressHead(lang),
       progressTabs(),
@@ -486,8 +487,8 @@ export function dashboardScreen(nav) {
         pgKpi('Mots dits', formatNumber(words.occurrences, lang), `${formatNumber(words.distinct, lang)} mots différents`, ''),
         pgKpi('Sauvegarde',
           backupDays === null ? 'Jamais' : backupDays === 0 ? 'Aujourd’hui' : `${formatNumber(backupDays, lang)} j`,
-          backupDays === null ? 'Sauvegarde à faire' : backupDays >= 14 ? 'À refaire bientôt' : 'Sauvegarde récente',
-          backupDays === null || backupDays >= 14 ? 'due' : '')));
+          backupDays === null ? 'Sauvegarde à faire' : backupReminderNeeded(backupDays) ? 'À refaire bientôt' : 'Sauvegarde récente',
+          backupReminderNeeded(backupDays) ? 'due' : '')));
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
       safePart('Profil', () => questionGenre(lang)), // Lot AL (A19-14) : tant que le parent n'a pas répondu
@@ -567,7 +568,7 @@ export function dashboardScreen(nav) {
         if (nav.state.parent === true) nav.openScreen(() => measureSessionScreen(nav), self);
       })),
       // v10.8 : journal d'erreurs (dans le téléphone, anonyme), à lire avant chaque amélioration.
-      safePart('Journal d’erreurs', () => errorLogSettingsBox({ onDeliverFile: deliverBackup })),
+      safePart('Journal d’erreurs', () => errorLogSettingsBox({ onDeliverFile: (file) => deliverBackup(file, { title: arabicText('Journal d’erreurs') }) })),
       safePart('Réseau', () => networkModeBox(nav)),
       // Lot 8 (L8-01) : réglage parent « Mode étude ».
       safePart('Mode étude', () => studyModeBox()),

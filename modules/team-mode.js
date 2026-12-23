@@ -51,6 +51,7 @@ export function networkModeBox(nav = null, home = null) {
   // A05-27 : avant, « Retour » redessinait cette boîte seule, sans page autour ni bouton pour sortir.
   const backHome = home || (() => import('./dashboard.js').then((m) => m.dashboardScreen(nav)));
   const status = h('p', { class: 'note' });
+  const pasOuvert = () => { status.textContent = 'Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.'; }; // Lot AL (A05-46) : dit aussi au parent
   const teamChk = h('input', {
     type: 'checkbox',
     checked: isTeamMode() ? 'checked' : null,
@@ -107,6 +108,7 @@ export function networkModeBox(nav = null, home = null) {
             .catch(() => {
               // Le module n'a pas pu être chargé : on le note sans donnée personnelle.
               logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_screen_open_failed', { module: 'team-mode.js:networkModeBox', sev: 'error' });
+              pasOuvert();
             }),
         }, 'Ouvrir l’écran Réseau'),
         // Maquette X08 : le détail du Socle clinique vit sur son propre écran, sans requête.
@@ -116,6 +118,7 @@ export function networkModeBox(nav = null, home = null) {
             .then(({ socleClinicScreen }) => nav.openScreen(() => socleClinicScreen(nav), backHome))
             .catch(() => {
               logDiagnostic(LOG_TYPES.JS_RUNTIME, 'socle_screen_open_failed', { module: 'team-mode.js:networkModeBox', sev: 'error' });
+              pasOuvert();
             }),
         }, 'Ouvrir le Socle clinique')) : null));
 

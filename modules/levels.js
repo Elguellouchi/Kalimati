@@ -24,10 +24,10 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { playClap } from '../media.js';
 import {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, levelParams,
-  previousStageStart, nextStageStart, followsLevel, normalizeLevelState, applyLevelTrial, jumpLevelState, stageOf,
+  previousStageStart, nextStageStart, followsLevel, LEVEL_STEPS_IDS, normalizeLevelState, applyLevelTrial, jumpLevelState, stageOf,
 } from './level-engine.js';
 import { levelGate, stageGate, stepDown, countDistinctTargets, stageReviewSuggestion } from './trial-engine.js';
-import { getTrialState, trialSwitchesFor, loadTrialState, rebuildTarget, clearStageReviewSuggestion } from './choice-trial.js';
+import { getTrialState, trialSwitchesFor, loadTrialState, rebuildTarget, clearStageReviewSuggestion, HORS_JEU } from './choice-trial.js';
 
 export {
   MAX_LEVEL, TRIALS_PER_LEVEL, STAGES, STAGE_STARTS, clampLevel, stageOf, levelParams,
@@ -48,9 +48,6 @@ const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'mod
 // Lot S (L S-08) : échauffement, transfert, révision et sonde ne comptent jamais pour les étoiles,
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
 const NON_COUNTED_KINDS = new Set(['warmup', 'transfer', 'review', 'probe-maintien', 'probe-generalisation']);
-// Lot AL (A13-18) : cocher « Ma journée », remplacer une étape ou bien attendre n'est pas jouer. Ces essais restent dans le suivi,
-// mais ne font plus monter le niveau d'un jeu jamais ouvert (ni dire « niveau terminé » au milieu de la routine).
-const HORS_JEU = new Set(['planning', 'replace-step', 'waiting-board']);
 const countsForLevel = (trial) => !(trial && trial.meta && (NON_COUNTED_KINDS.has(trial.meta.kind) || HORS_JEU.has(trial.meta.source)));
 const gatesEnabledFor = (goalId) => {
   try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {
@@ -336,7 +333,7 @@ export function levelHeader(goalId, onChange, options = {}) {
     const s = levelOf(goalId);
     const p = levelParams(s.currentLevel);
     const online = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
-    const follows = followsLevel(goalId, online);
+    const follows = followsLevel(goalId, online) || LEVEL_STEPS_IDS.includes(goalId);
     const jump = (n) => { setLevel(goalId, n); if (onChange) onChange(); };
     const children = [];
     children.push(h('div', { class: 'level-main' },

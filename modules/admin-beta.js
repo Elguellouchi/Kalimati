@@ -12,6 +12,7 @@
 import * as db from '../db.js';
 import { h, dayKey } from './util.js';
 import { clinic } from './aba.js';
+import { csvCell } from './ex-abc.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 import { APP_VERSION } from './version.js';
@@ -507,13 +508,13 @@ export function superAdminScreen(nav) {
       const header = ['code', 'repere_admin', 'statut', 'appareils_utilises', 'quota_appareils', 'derniere_connexion', 'version_app', 'type_appareil', 'sous_liens_equipe'];
       const rows = realInvites().map((i) => [
         i.code,
-        `"${(i.label || '').replace(/"/g, '""')}"`,
+        csvCell(i.label), // Lot AL (A14-60) : un repère qui commence par = + - @ n'est pas une formule pour le tableur
         i.status,
         i.usedDevices || 0,
         i.maxDevices || 3,
         i.lastSeen ? new Date(i.lastSeen).toLocaleString('fr-FR') : 'Jamais',
         i.appVersion || '—',
-        `"${i.deviceType || ''}"`,
+        csvCell(i.deviceType),
         (i.teamLinks || []).map((t) => `${t.role}:${t.code}`).join(' | '),
       ].join(';'));
       const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });

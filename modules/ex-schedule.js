@@ -25,7 +25,6 @@ import { isDarijaArabicScript, isExtraLang } from './languages.js';
 import { arabicText as enArabe } from './ecran-arabe.js';
 import { COPING_CHOICES } from './coping-choices.js';
 import { growGardenOncePerDay } from './rewards-kids.js';
-import { isNativeApp } from './native-bridge.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { momentDuJour, routineDuMoment, avecDefauts, remplacerEtape, remettreOrigine, lireImprevus, avecImprevus } from './schedule-day.js';
 import { creerEditeur, imprimerRoutines } from './schedule-editor.js';
@@ -675,8 +674,7 @@ export function scheduleView(ctx) {
         btn(L('addSurprise'), () => changements.imprevu(), 'ghost'),
         btn(L('editRoutine'), () => { view = 'editor'; rerender(); }, 'ghost'),
         hasOv ? btn(L('restoreToday'), () => clearDayOverrides(routine), 'ghost') : null,
-        // Lot AL (A08-61, A09-36) : dans l'application des stores, le téléphone n'imprime pas depuis l'écran.
-        isNativeApp() ? null : btn(L('printBoard'), printSheet, 'ghost')),
+        btn(L('printBoard'), printSheet, 'ghost')), // Lot AL (A08-61, A09-36) : dans l'application des stores, la feuille est partagée
       h('label', { class: 'check' }, `${L('alreadyRead')} `, reading));
   }
 
@@ -684,7 +682,7 @@ export function scheduleView(ctx) {
   function printSheet() {
     const id = todaySteps(state).routine.id;
     const ids = ['matin', 'soir'].includes(id) ? ['matin', 'soir'] : [id];
-    imprimerRoutines(state.routines.filter((r) => ids.includes(r.id)), `Ma routine quotidienne · ${firstName()}`, stepVisual);
+    void imprimerRoutines(state.routines.filter((r) => ids.includes(r.id)), `Ma routine quotidienne · ${firstName()}`, stepVisual);
   }
 
   // ---------- Éditeur parent (schedule-editor.js) ----------

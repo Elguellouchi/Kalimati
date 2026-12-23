@@ -51,19 +51,20 @@ export async function collectBackup({ includeMedia = false, journal = false } = 
     scheduleConfigs: await db.getAllScheduleConfigs(), scheduleLogs: await db.getAllScheduleLogs(), followups: await db.getAllFollowups(),
     rewards: rewardsForBackup(), childId: activeChildId(), includeMedia };
   if (journal) {
-    await flushUtteranceLogs();
+    options.motsEnRetard = (await flushUtteranceLogs()) === false; // Lot AL (A17) : des mots attendent encore d'être écrits, le fichier ne les a pas
     options.utteranceLogs = await db.getAllUtteranceLogs();
   }
   return options;
 }
 
 // Ce que le fichier contient en plus des cartes, et ce qu'il ne contient pas : dit en clair, avant que le parent compte dessus (A02-08).
-export function backupNotes({ includeMedia, followups = [] }, unreadable = 0) {
+export function backupNotes({ includeMedia, followups = [], motsEnRetard = false }, unreadable = 0) {
   const n = followups.length;
   return [
     n ? `Dossiers du cabinet dans ce fichier : ${n}. Gardez-le en lieu sûr.` : '',
     includeMedia ? '' : 'Sans les photos, les voix, les vidéos et la fiche « Sur moi ». Pour les garder, cochez « Inclure exceptionnellement les photos et les voix ».',
     'Jamais dans le fichier : les enregistrements de la voix de l’enfant, le cahier de vie, les séances de mesure, les vidéos modèles, la vidéo du mot de la semaine et les voix amazighes. Ils restent dans ce téléphone.',
+    motsEnRetard ? 'Les derniers mots dits ne sont pas encore écrits dans le téléphone.' : '',
     includeMedia && unreadable ? `⚠️ Photos ou voix illisibles sur ce téléphone, absentes du fichier : ${unreadable}.` : '',
   ].filter(Boolean);
 }
