@@ -97,7 +97,7 @@ export function createObfUi(app) {
       if (override && override.blob && isExportableImageSource(override.meta?.source)) {
         return { key, mime: override.blob.type || 'image/png', bytes: new Uint8Array(await override.blob.arrayBuffer()), license: ARASAAC_LICENSE };
       }
-      const mulberryFile = assets.mulberry.words?.[slugKey(card.fr)];
+      const mulberryFile = assets.mulberry.words?.[`${slugKey(card.fr)}|${card.emoji}`] || assets.mulberry.words?.[slugKey(card.fr)];
       if (mulberryFile) {
         const bytes = await fetchAsset(`./assets/mulberry/${mulberryFile}`);
         if (bytes) return { key: `mulberry:${mulberryFile}`, mime: 'image/svg+xml', bytes, license: MULBERRY_LICENSE };

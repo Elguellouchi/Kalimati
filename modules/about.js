@@ -224,7 +224,7 @@ export function aboutBox() {
       h('p', { class: 'note' }, 'Les images et la police sont rangées dans l’application : elles marchent sans internet.'),
       h('ul', { class: 'credits' }, CREDITS.map(([what, who, licence, url]) => h('li', {},
         h('strong', {}, what), ' : ', who, '. ', licence ? ['Licence :', ' ', licence, '.'] : null, url ? [' ', h('a', { href: url, target: '_blank', rel: 'noopener' }, 'Site')] : null))),
-      h('p', { class: 'note' }, 'Modifications : pictogrammes et émojis seulement choisis et affichés dans les cartes, sauf le « robinet fermé » de Mulberry, modifié (gouttes d’eau retirées). Les images sous CC BY-SA restent partageables aux mêmes conditions.'),
+      h('p', { class: 'note' }, 'Modifications : pictogrammes et émojis seulement choisis et affichés dans les cartes, sauf le « robinet fermé » de Mulberry (gouttes d’eau retirées) et les dessins de Kalimati, dont certains assemblent plusieurs images Mulberry et OpenMoji (« cuisine », « chaton », « marché »…). Les images sous CC BY-SA restent partageables aux mêmes conditions.'),
       h('p', { class: 'note' }, 'Le lexique darija vient d’un jeu de données ouvert. Faites-le relire par une personne qui parle darija.'),
       h('p', { class: 'note' }, ARASAAC_CREDIT)));
 }

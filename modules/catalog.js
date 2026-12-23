@@ -88,7 +88,7 @@ const CATS = [
     ['craie', '🖍️', 'blanc', 'écrire'], ['bureau', '🪑', 'jaune', '', 'meuble'],
   ] },
   { id: 'vehicules', label: 'un véhicule', plural: 'Véhicules', place: 'dehors', fn: 'rouler', items: [
-    ['voiture', '🚗', 'bleu', 'rouler'], ['bus', '🚌', 'jaune', 'rouler'], ['camion', '🚚', 'blanc', 'rouler'], ['vélo', '🚲', '', 'rouler'],
+    ['voiture', '🚗', 'bleu', 'rouler'], ['bus', '🚌', 'jaune', 'rouler'], ['camion', '🚚', 'vert', 'rouler'], ['vélo', '🚲', '', 'rouler'],
     ['trottinette', '🛴', '', 'rouler'], ['moto', '🏍️', 'bleu', 'rouler'], ['train', '🚆', 'bleu', 'rouler'], ['tramway', '🚊', 'bleu', 'rouler'],
     ['avion', '✈️', 'bleu', 'voler', 'ciel'], ['hélicoptère', '🚁', 'vert', 'voler', 'ciel'], ['bateau', '🚢', 'jaune', 'naviguer', 'mer'], ['voilier', '⛵', '', 'naviguer', 'mer'],
     ['ambulance', '🚑', '', 'rouler', 'secours'], ['camion de pompiers', '🚒', 'rouge', 'rouler', 'secours'], ['tracteur', '🚜', 'vert', 'rouler'], ['fusée', '🚀', '', 'voler', 'ciel'],

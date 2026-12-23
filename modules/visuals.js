@@ -62,9 +62,14 @@ export async function setVisualStyle(style) {
 }
 
 // Images libres possibles pour une case, dans l'ordre (chaque image absente passe à la suivante).
+// Lot AL : 🖼️ = « ce mot n'a pas d'emoji juste ». Une carte du lexique posée avant la 11.07 garde l'emoji de sa
+// catégorie (🛁 pour « Lumière ») : dans ces deux cas, l'image du mot passe avant, quel que soit le style choisi.
+export const SANS_EMOJI = '🖼️';
 function libreSources(box) {
-  if (visualStyle === 'system') return [];
   const emoji = box.dataset.emoji || '';
+  const duMot = libre.mulberry.words[`${box.dataset.word}|${emoji}`] || libre.mulberry.words[box.dataset.word];
+  if (duMot && emoji === SANS_EMOJI) return [{ src: `./assets/mulberry/${duMot}`, cls: 'visual-picto' }];
+  if (visualStyle === 'system') return [];
   const renderedEmoji = box.dataset.renderedEmoji || emoji;
   const plain = renderedEmoji.replace(/️/g, '');
   const person = box.dataset.gram === 'person' || box.dataset.role === 'person';
@@ -264,11 +269,15 @@ function fill(box) {
   box.replaceChildren(content, ...keep);
 }
 
+// L'emoji de la catégorie, porté par 940 mots du lexique jusqu'à la 11.06.
+const EMOJI_CATEGORIE = { base: '🙋', manger: '🍽️', boire: '🥤', jouer: '🧸', actions: '🏃', personnes: '👨‍👩‍👧', besoins: '🛁', emotions: '😊', decrire: '📏', lieux: '🏠', animaux: '🐾', corps: '🖐️', vetements: '👕', maison: '🏡', ecole: '🎒', temps: '⏰', nature: '🌳', transport: '🚌', metiers: '🧑‍🔧', hygiene: '🧼', nombres: '🔢', outils: '🔨' };
+const emojiGeneral = (item) => item.emoji === SANS_EMOJI || Boolean(item.lexicon?.sourceCategory && !item.lexicon.legacy && item.emoji === EMOJI_CATEGORIE[item.lexicon.sourceCategory]);
+
 // item : { visualKey | vkey, emoji, label | fr, gram, lexicon.role }. Options : button (📷 visible en mode parent), cls.
 export function renderVisual(item, { button = true, cls = '' } = {}) {  const key = keyFor(item);
   const box = h('span', { class: `visual ${cls}`.trim(), dataset: {
     vkey: key,
-    emoji: item.emoji || '',
+    emoji: emojiGeneral(item) ? SANS_EMOJI : item.emoji || '',
     word: slugKey(item.label || item.fr || ''),
     gram: item.gram || '',
     role: item.lexicon?.role || '',
