@@ -45,7 +45,7 @@ export const TEXTES = [
   ["prochains niveaux","المستويات القادمة"],
   ["Période : essais du jour, courbe sur 7 jours, objectifs depuis le début du suivi.","الفترة: محاولات اليوم، منحنى 7 أيام، والأهداف منذ بداية المتابعة."],
   ["{0} essai{1} · {2} % d'autonomie","{0} محاولة{1} · الاستقلالية {2} %"],
-  ["aucun essai","لا توجد محاولات"],
+  ["aucun essai","لا توجد محاولات","ما كاين حتى محاولة"],
   ["📈 Évolution sur 7 jours (essais & autonomie)","📈 التطور خلال 7 أيام (المحاولات والاستقلالية)"],
   ["Aucun essai noté sur les 7 derniers jours.","لا توجد محاولات مسجلة في آخر 7 أيام."],
   ["Les barres apparaîtront dès le premier essai.","ستظهر الأعمدة مع أول محاولة."],

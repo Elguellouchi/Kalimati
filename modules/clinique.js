@@ -575,7 +575,7 @@ function lifeTool(ctx) {
       input.value = rec.text || '';
       input.onchange = () => { rec.text = input.value; save(rec); };
     } else if (rec.text) {
-      card.append(h('p', {}, rec.text));
+      card.append(h('p', { translate: 'no' }, rec.text)); // Lot AL (A19-04) : texte de la famille, jamais traduit
     }
 
     card.append(title, media, actions, input);

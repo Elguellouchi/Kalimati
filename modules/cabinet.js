@@ -49,6 +49,8 @@ const latestOf = (record) => (record?.snapshots?.length ? record.snapshots[recor
 const previousOf = (record) => (record?.snapshots?.length > 1 ? record.snapshots[record.snapshots.length - 2] : null);
 const roleName = (id) => ROLE_NAMES[id] || id;
 const envName = (id) => ENV_NAMES[id] || id;
+// Lot AL (A19-04) : un surnom tapé (« Rose ») n'est jamais traduit ; « Enfant 3 », donné par défaut, l'est.
+const surnomTape = (label) => (/^Enfant \d+$/.test(label || '') ? null : 'no');
 const cleanLabel = (value) => String(value || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 function mergeCard(record, card) {
@@ -359,7 +361,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           class: 'cab-history-row',
           onclick: () => go({ name: 'patient', code: row.record.code }),
         },
-        h('strong', {}, `${row.record.emoji} ${row.record.label}`),
+        h('strong', { translate: surnomTape(row.record.label) }, `${row.record.emoji} ${row.record.label}`),
         h('span', {}, row.summary.daysSince === null ? 'Aucune fiche' : `Il y a ${row.summary.daysSince} j`),
         h('span', { class: `cab-weather ${row.weather.tone}` }, `${row.weather.emoji} ${row.weather.label}`))))
         : h('p', { class: 'note' }, 'Tous les dossiers ont une fiche récente. 🌤️'));
@@ -422,7 +424,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const previous = previousOf(record);
     if (!latest) {
       return [
-        head(record.label, `Code ${record.code} · aucune fiche reçue`),
+        head(record.label, `Code ${record.code} · aucune fiche reçue`, surnomTape(record.label)),
         h('section', { class: 'card-box cab-empty' },
           h('span', { class: 'cab-avatar big', style: { background: toneFor(record.code) }, 'aria-hidden': 'true' }, record.emoji),
           h('h3', {}, 'En attente de la première fiche'),
@@ -494,10 +496,10 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       avsPatientBox(latest));
   }
 
-  function head(title, sub) {
+  function head(title, sub, translate = null) {
     return h('div', { class: 'cab-head' },
       h('button', { type: 'button', class: 'btn ghost tiny', onclick: () => go({ name: 'hub' }) }, '← Cabinet'),
-      h('h2', {}, title),
+      h('h2', { translate }, title),
       sub ? h('p', { class: 'note' }, sub) : null);
   }
 
@@ -658,7 +660,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       h('thead', {}, h('tr', {},
         h('th', {}, 'Enfant'), h('th', {}, 'Fiche'), h('th', {}, '🏫 École / AVS'), h('th', {}, '🏠 Maison'), h('th', {}, '📅 Routines sans aide'), h('th', {}, '🧭 Aides'), h('th', {}, 'Météo'))),
       h('tbody', {}, rows.map((row) => h('tr', {},
-        h('td', {}, h('strong', {}, `${row.emoji} ${row.label}`), h('small', { class: 'cab-code' }, row.code)),
+        h('td', {}, h('strong', { translate: surnomTape(row.label) }, `${row.emoji} ${row.label}`), h('small', { class: 'cab-code' }, row.code)),
         h('td', {}, row.summary.lastDay ? shortDay(row.summary.lastDay) : '—'),
         h('td', {}, row.school ? `${row.school.autonomy ?? '—'}% · ${row.school.trials} essais` : '—'),
         h('td', {}, row.home ? `${row.home.autonomy ?? '—'}% · ${row.home.trials} essais` : '—'),

@@ -139,9 +139,9 @@ const DR_VOCABULAIRE = {
     'Vocabulaire imposé (garde ces mots darija partout) :',
     'accueil = Dar ; jeu/jeux/jouer = l3ba/l3ab/tl3ab ; exercice = tamrin ; activité = nachat ; niveau = mostawa ;',
     'critère = chort ; adulte/parent = kbir/l kbar ; photo/image = tswira/tswrat ; histoire = 7kaya/7kayat ;',
-    'émotion = i7sas/i7sasat ; miroir = mraya ; texte = ktba ; tableau = planning ; sans = bla ; rupture = t9ta3 ;',
+    'émotion = i7sas/i7sasat ; miroir = mraya ; texte = ktba ; tableau = jadwal ; sans = bla ; rupture = t9ta3 ;',
     'étoile = njma/njoum ; jardin = jnanti ; câlin = 7dana ; une seule fois = marra wa7da ; attendre = tsenn.',
-    'Emprunts admis car utilisés par les familles : planning, séance, autocollant, sablier, téléphone, week-end, mission, routine, album, camera, réglages.',
+    'Emprunts admis car utilisés par les familles : routine, album, camera. Pas « planning », « autocollant », « sablier », « week-end » : dire lbernamaj, molsa9, sa3a rremliya, akhir ssimana.', // Lot AL (A19-45)
     '',
     'Style de référence déjà utilisé dans l’application :',
     '« Sba7 », « L3chiya », « Khatwa b khatwa », « Sbert mzyan b hdou2 », « Nbdaw », « Chwiya b chwiya. »,',
@@ -153,13 +153,14 @@ const DR_VOCABULAIRE = {
     'accueil = الدار ; jeu/jeux/jouer = اللعبة / نلعب ; exercice = تمرين ; activité = نشاط ; niveau = المستوى ;',
     'critère = الشرط ; adulte/parent = الكبير / الكبار ; photo/image = الصورة ; histoire = قصة / قصص ;',
     'émotion = الإحساس / الأحاسيس ; miroir = المرآة ; texte = الكتابة ; planning = البلانينغ ; sans = بلا ;',
+    'toilettes = طواليط (toujours, jamais الحمام ni بيت الما) ; lumière = الضو ; médicament = الدوا ;', // Lot AL (A19-25)
     'rupture = الانقطاع ; étoile = نجمة / نجوم ; câlin = الحضنة ; une seule fois = مرة وحدة ; attendre = صبر / تسنى.',
     'Les mots techniques empruntés (routine, sablier, téléphone, week-end, mission, album, réglages, planning) ',
     's’écrivent AVEC des lettres arabes, comme les familles les prononcent (روتين، التليفون، الويكاند).',
     'Seuls les sigles PEI, ABA, ABLLS-R, PECS et Time Timer gardent leurs lettres latines : aucun autre mot latin ne doit rester.',
     '',
     'Style de référence déjà utilisé dans l’application, à retrouver en arabe :',
-    '« الصباح », « العشيا », « خطوة ب خطوة », « شوية بشوية », « صبرتي مزيان », « نمشي للحمام »,',
+    '« الصباح », « العشيا », « خطوة ب خطوة », « شوية بشوية », « صبرتي مزيان », « نمشي للطواليط »,',
     '« مزيان بزاف، قلتي جملة ديالك! », « نرتب النومية », « نقرا قصة ».',
   ],
 };
@@ -169,6 +170,7 @@ const AR_VOCABULAIRE = [
   'Arabe standard (fousha) simple, celui des manuels scolaires marocains pour les 8-10 ans.',
   'Vocabulaire de référence : الدار (accueil), اللعبة / اللعب (jeu), تمرين (exercice), نشاط (activité),',
   'المستوى (niveau), الشرط (critère), الصورة (photo), قصة (histoire), الإحساس / المشاعر (émotion),',
+  'content (émotion) = سعيدة, jamais المحتوى (le contenu) ;', // Lot AL (A19-03)
   'المرآة (miroir), نجمة / نجوم (étoile), الحضنة (câlin), الانتظار (attendre), الهدوء (calme).',
   'Les sigles PEI, ABA, ABLLS-R, PECS et « Time Timer » restent en lettres latines.',
 ];
@@ -176,6 +178,7 @@ const AR_VOCABULAIRE = [
 function systemPrompt() {
   const common = [
     '- Phrases très courtes, concrètes, positives, faciles à lire pour un enfant.',
+    '- Écris tous les nombres avec les chiffres 0-9 : l’application les convertit elle-même si le parent le demande.', // Lot AL (A19-44)
     '- Garde exactement les mêmes clés JSON, les emojis et les variables entre accolades : {name} {n} {s} {min} {ruptures} {total} {word} {text} {msg} {sister}.',
     '- Ne traduis pas les sigles ni les noms propres : PEI, ABA, ABLLS-R, PECS, PECS phase 1, Time Timer.',
     '',
@@ -225,11 +228,11 @@ function reviewPrompt() {
       : 'Réécris les valeurs qui sonnent comme du français décalqué, gardent un mot français alors qu’un mot darija courant existe,',
     LANGUE === 'ar' ? '' : 'ou utilisent une tournure qu’une maman marocaine ne dirait pas à sa fille.',
     '',
-    'Termes déjà validés par l’équipe, à ne PAS remplacer : routine, sablier, autocollant, album, week-end, planning,',
-    'Orthophonie, PEI, ABA, ABLLS-R, PECS, téléphone, camera, mission.',
+    'Termes déjà validés par l’équipe, à ne PAS remplacer : routine, album,',
+    'Orthophonie, PEI, ABA, ABLLS-R, PECS, camera.',
     orthographe,
     style,
-    GRAPHIE === 'latine' ? 'Chargement = « Kanchargi... » ; critère = « Chort » ; jeux = « l3ab » ; exercice = « tamrin » ; texte = « ktba » ;' : '',
+    GRAPHIE === 'latine' ? 'Chargement = « Kayt7emmel... » ; critère = « Chort » ; jeux = « l3ab » ; exercice = « tamrin » ; texte = « ktba » ;' : '',
     GRAPHIE === 'latine' ? 'photo = « tswira » ; étoile = « njma » ; encore = « 3awd » ; calme = « hadi/hdoud » ; attendre = « tsenn » ;' : '',
     GRAPHIE === 'latine' ? 'sans = « bla » ; rupture = « t9ta3 ».' : '',
     '',

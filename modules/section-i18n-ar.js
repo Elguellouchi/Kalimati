@@ -1,4 +1,5 @@
-// Généré par tools/gen-darija-i18n.mjs — ne pas modifier à la main.
+// Généré par tools/gen-darija-i18n.mjs, puis corrigé à la main (Lot AL, A19-03 et A19-44 : « content » = سعيدة, chiffres 0-9).
+// Ne pas régénérer sans reporter ces corrections : la consigne du générateur les demande aussi.
 // Traductions arabe standard (arabe) demandées à OpenAI gpt-5.5, générées le 2026-11-23.
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 
@@ -10,7 +11,7 @@ export const TX_AR = {
   'familyPhotos': 'صور العائلة',
   'home': '🏠 البيت',
   'back': '← رجوع',
-  'starsOfFive': '{n} نجمة{s} من ٥',
+  'starsOfFive': '{n} نجمة{s} من 5',
   'childPlaceholder': 'طفلي',
   'languagesCount': '{n} لغات',
   'loading': 'يتم التحميل',
@@ -21,14 +22,14 @@ export const TX_AR = {
   'orthoTitle': 'ورشة الأرطوفونيا',
   'orthoSub': 'كلام، جمل، مواقف، أصوات',
   'orthoKid': '🔒 مع شخص كبير',
-  'hygieneTitle': 'ركن النظافة والعناية (١٠ عادات)',
+  'hygieneTitle': 'ركن النظافة والعناية (10 عادات)',
   'hygieneSub': 'الدوش، الأظافر، الشامبو، الأسنان، اليدين، الوجه، الأنف، التمشيط، الوضوء',
-  'peiHeading': '🎯 PEI ٣ أشهر (أهداف مهمة)',
+  'peiHeading': '🎯 PEI 3 أشهر (أهداف مهمة)',
   'nextHeading': '🚀 مستويات ABA القادمة (كل ABLLS-R)',
   'noGames': 'لا توجد لعبة هنا الآن. المسي «رؤية كل الألعاب»',
   'onlyInProgress': '🔄 رؤية الألعاب الجارية فقط',
   'allGames': '📋 رؤية كل الألعاب',
-  'levelBadge': 'المستوى {n}/١٠٠٠',
+  'levelBadge': 'المستوى {n}/1000',
   'criterion': 'الشرط: {text}',
   'statusDone': '✅ تم',
   'statusProgress': '🔄 أعمل عليه',
@@ -110,7 +111,7 @@ export const TX_AR = {
   'stickerGoes': 'سيذهب إلى حديقتك',
   'gardenSee': 'أرى حديقتي',
   'continue': 'متابعة',
-  'fiveStars': 'أحسنت ٥ نجوم',
+  'fiveStars': 'أحسنت 5 نجوم',
   'friendOffer': '{name} يقدم لك ملصقا',
   'gardenTitle': 'حديقتي',
   'close': 'إغلاق',
@@ -132,7 +133,7 @@ export const TX_AR = {
   'sessionValidSpeak': 'أحسنت، حصة جميلة',
   'sessionDoneSpeak': 'شكرا، انتهت الحصة',
   'sessionValidText': 'تم تسجيل حصة صحيحة: {min} دقيقة بلا انقطاع. ✅',
-  'sessionDoneText': 'تم تسجيل الحصة: {min} دقيقة، {ruptures} انقطاع. يجب أن تكون ١٠ دقائق بلا انقطاع لنعتمدها',
+  'sessionDoneText': 'تم تسجيل الحصة: {min} دقيقة، {ruptures} انقطاع. يجب أن تكون 10 دقائق بلا انقطاع لنعتمدها',
   'ruptureBtn': '⚠️ انقطاع / رفض',
   'rupturesLabel': 'الانقطاعات:',
   'finishSession': '✔ إنهاء الحصة وتسجيلها',
@@ -310,7 +311,7 @@ export const SECTION_AR = {
   'Z': 'الحركات الصغيرة',
 };
 export const EMOTION_AR = {
-  'content': 'المحتوى',
+  'content': 'سعيدة',
   'triste': 'حزينة',
   'colere': 'غاضبة',
   'peur': 'خائفة',

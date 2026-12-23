@@ -6,7 +6,7 @@
 // État partagé : state.* en lecture via l'objet app/nav.
 // Journal : LOG_TYPES.JS_RUNTIME (zones safePart). Tests : tools/e2e/*.spec.mjs.
 // 📊 Progrès PEI : tableau de bord ABLLS-R des objectifs + Partage Équipe & Console Super-Admin Bêta (protégé par le cadenas parent).
-import { getChildGender, setChildGender } from './morphology.js';
+import { childGenderKnown, getChildGender, questionGenre, setChildGender } from './genre-enfant.js';
 import * as db from '../db.js';
 import { h, btn, dayKey, addDays, percent, svgNode } from './util.js';
 import { iconLabel, uiIcon } from './ui-icons.js';
@@ -30,13 +30,12 @@ import { parentBetaSettingsBox } from './admin-files.js';
 import { LANGS, isAmazighLang, isAmazighScript, AMAZIGH_SCRIPTS, DARIJA_SCRIPTS, isDarijaScript, getDarijaScript } from './languages.js';
 import { getInstalledVoicePacks, downloadAmazighVoicePack, removeAmazighVoicePack, exportDouarVoicePack, importDouarVoicePack } from './voice-packs.js';
 import { deliverBackup } from '../backup.js';
-import { errorLogSettingsBox } from './error-log.js';
 import { getStoragePersistedStatus, requestPersistentStorage } from './storage-persist.js';
 import { networkModeBox } from './team-mode.js';
 import { isStudyMode, studyModeBox } from './study-mode.js';
 import { followupShareBox } from './followup.js';
 import { getTimerShowNumbers, setTimerShowNumbers, TIMER_SETTING_KEY } from './timer.js';
-import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { LOG_TYPES, logDiagnostic, errorLogSettingsBox } from './error-log.js';
 import { openAboutMeEditor } from './about-me.js';
 import { goalReportsBox, lotRSettingsBox } from './goal-report.js';
 import { lotLText } from './lot-l-i18n.js';
@@ -83,8 +82,8 @@ function profileForm() {
     await db.setSetting(TIMER_SETTING_KEY, on);
   };
   // v10.40 (Lot 2.2) : fille ou garçon, pour accorder les mots (« Cansada » / « Cansado », « تعبانة » / « تعبان »).
-  const genderSel = h('select', { 'aria-label': 'L’enfant est' }, options([['girl', 'Une fille'], ['boy', 'Un garçon']], getChildGender()));
-  genderSel.onchange = async () => { await setChildGender(genderSel.value); saved.textContent = 'Accords mis à jour ✅'; };
+  const genderSel = h('select', { 'aria-label': 'L’enfant est' }, options([...(childGenderKnown() ? [] : [['', 'À choisir']]), ['girl', 'Une fille'], ['boy', 'Un garçon']], childGenderKnown() ? getChildGender() : ''));
+  genderSel.onchange = async () => { if (!genderSel.value) return; await setChildGender(genderSel.value); saved.textContent = 'Accords mis à jour ✅'; };
   const lotA = () => ({ calmMode: calm.checked, fastClimb: fastClimb.checked, hintDelaySec: Number(hintSel.value), fixedChoiceCount: choiceSel.value === 'auto' ? 'auto' : Number(choiceSel.value) });
   return h('details', { class: 'card-box' },
     h('summary', {}, '👧 Profil de l’enfant (reste dans ce téléphone)'),
@@ -676,6 +675,7 @@ export function dashboardScreen(nav) {
           backupDays === null || backupDays >= 14 ? 'due' : '')));
     const parts = [
       evaluated ? null : h('p', { class: 'note' }, '⚠️ Le calcul des objectifs n’a pas abouti. Les réglages restent disponibles ci-dessous.'),
+      safePart('Profil', () => questionGenre(lang)), // Lot AL (A19-14) : tant que le parent n'a pas répondu
       evaluated && safePart('Filtres des objectifs', () => goalFilters(results, lang)),
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
       safePart('Progrès par objectif', () => goalReportsBox(all)),

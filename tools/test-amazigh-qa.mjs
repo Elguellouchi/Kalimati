@@ -132,9 +132,10 @@ async function main() {
       for (const tense of ['past', 'present', 'future']) {
         const res = inflectStrip([{ card: want, lang: code }, { card: pain, lang: code }], { tense, lang: code });
         assert.ok(res.sentenceAmazighLat.length > 5 && res.sentenceAmazighTif.length > 5);
-        assert.equal(res.speechText, res.sentenceFr, 'la phrase amazighe ne doit pas partir vers la voix du téléphone');
+        assert.doesNotMatch(res.sentenceFr, /[\u2D30-\u2D7FɣɛḍṭẓṣḥṛčǧƔƐ]/, 'la phrase française ne contient jamais de mot amazigh');
         forms.add(inflectStrip([{ card: manger, lang: code }], { tense, lang: code }).sentenceAmazighLat);
       }
+      assert.match(read('speech.js'), /export async function sayNaturalSentence[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(isAmazighLang\(lang\)\) return false;/, 'la phrase amazighe ne doit pas partir vers la voix du téléphone');
       assert.equal(forms.size, 3, `« Manger » doit changer avec le temps (${code}) : ${[...forms].join(' | ')}`);
     }
     const shi = inflectStrip([{ card: want, lang: 'shi' }, { card: pain, lang: 'shi' }], { tense: 'present', lang: 'shi' });
