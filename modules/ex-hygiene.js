@@ -1,22 +1,22 @@
 // ex-hygiene.js — Couvre dans le détail : Brossage des dents (8 étapes + 4 quadrants), Lavage des mains (7 étapes OMS + 20s bulles),.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, media.js, aba.js, widgets.js, drag.js, levels.js, visuals.js…
+// Dépendances : util.js, speech.js, media.js, aba.js, widgets.js, drag.js, levels.js, visuals.js, hygiene-langues.js…
 // API exportée : hygieneRoutineView, hygieneHubScreen, HYGIENE_ROUTINES, getHygieneRoutine.
 // État partagé : aucun.
-// Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : tools/test-lot-al-a13.mjs et e2e généraux.
 // 🫧 Pôle Hygiène & Soins du corps (Analyse de tâches ABA / Ergothérapie TSA).
-// Couvre dans le détail : Brossage des dents (8 étapes + 4 quadrants), Lavage des mains (7 étapes OMS + 20s bulles),
+// Couvre dans le détail : Brossage des dents (8 étapes ; le minuteur 4 coins est dans W.3, ex-autonomy.js), Lavage des mains (7 étapes OMS + 20s bulles),
 // Lavage du visage (6 étapes), Douche complète (10 étapes), Shampoing & Cheveux (8 étapes),
 // Couper les ongles (8 étapes + compteur 10 doigts / 10 orteils + adaptation sensorielle),
 // Se moucher le nez (6 étapes + souffle), Se coiffer (6 étapes), Ablutions / Wudu (9 étapes),
-// Hygiène des oreilles & lèvres (5 étapes), Changement de vêtements propres & déodorant (6 étapes).
+// Oreilles, lèvres et vêtements propres (6 étapes).
 // Chaque routine propose 3 modes : 🧩 Puzzle d'ordre · 🤔 Étape suivante ? · ✅ En vrai (avec photos personnalisables,
 // minuteur sensoriel, conseils d'adaptation sensorielle pour l'adulte et cotation ABA reliée au PEI).
 import { h, btn, shuffle } from './util.js';
-import { speak, arabicVoiceLikely } from '../speech.js';
+import { speak, stopSpeaking, arabicVoiceLikely } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
-import { ratingPanel, firstName } from './aba.js';
+import { ratingPanel, midName } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, praise, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
@@ -24,6 +24,8 @@ import { levelOf } from './levels.js';
 import { renderVisual } from './visuals.js';
 import { unlockFriendSticker } from './friends.js';
 import { formatDarijaText, isDarijaArabicScript } from './languages.js';
+import { soinDans, texteSoin, phraseSoin } from './hygiene-langues.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const stepItem = (prefix, [id, emoji, fr, dr, ar, timerSec = 0]) => ({
   id, emoji, fr, dr, ar, timerSec, vkey: `hyg:${prefix}:${id}`,
@@ -37,7 +39,7 @@ export const HYGIENE_ROUTINES = [
     title: 'Se brosser les dents',
     drTitle: 'Nghsel snani',
     arTitle: 'نغسل سناني',
-    sub: '8 étapes détaillées + minuteur des 4 coins de la bouche',
+    sub: '8 étapes détaillées',
     sensoryTip: 'Adaptation sensorielle : dentifrice au goût doux ou sans menthe forte, brosse souple, eau tiède et miroir à hauteur d’enfant.',
     steps: [
       ['prendre', '🪥', 'Prendre ma brosse à dents et la mouiller', 'Nakhoud chita d snan w nfezzegha', 'ناخد الشيتة د السنان ونفزكها'],
@@ -129,7 +131,7 @@ export const HYGIENE_ROUTINES = [
       ['doigts_dos', '🙌', 'Frotter le dessus des mains, entre les doigts et les pouces', 'N7okk bin sbe3 w lfou9 d yeddi', 'نحك بين الصباع والفوق د يدي', 15],
       ['rincer_m', '💦', 'Rincer toute la mousse sous l’eau', 'Nchellel idiya b l ma', 'نشلل يديا بالما'],
       ['fermer_m', '🛑', 'Fermer le robinet sans gaspiller l’eau', 'Nsedd robini', 'نسد الروبيني'],
-      ['essuyer_m', '🧻', 'Bien sécher mes mains avec la serviette propre', 'Nenchep idiya b l fouta', 'ننشف يديا بالفوطة'],
+      ['essuyer_m', '🧻', 'Bien sécher mes mains avec la serviette propre', 'Nnechef idiya b l fouta', 'ننشف يديا بالفوطة'],
     ].map((s) => stepItem('mains', s)),
   },
   {
@@ -152,7 +154,7 @@ export const HYGIENE_ROUTINES = [
   },
   {
     id: 'nez',
-    goalId: 'W.2',
+    goalId: 'W.4', // Lot AL (A13-05) : se moucher n'est pas « Se laver le visage » (W.2)
     emoji: '🤧',
     title: 'Se moucher le nez',
     drTitle: 'Nmse7 nifi',
@@ -231,18 +233,23 @@ export const getHygieneRoutine = (id) => HYGIENE_ROUTINES.find((r) => r.id === i
 
 const arabicVoice = (lang) => (lang === 'dr' || lang === 'ar') && arabicVoiceLikely();
 const arabicAsk = (lang) => lang === 'ar' || (lang === 'dr' && isDarijaArabicScript());
-const stepLabel = (step, lang) => (lang === 'dr'
-  ? (formatDarijaText(step) || step.fr)
-  : lang === 'ar' ? (step.ar || step.fr) : step.fr);
-const sayStep = (step, lang) => (arabicVoice(lang) && step.ar ? speak(step.ar, { lang: 'ar' }) : speak(step.fr));
+// Lot AL (A13-24, A13-23) : en arabe, le texte est en arabe classique (avant : en darija) ; dans une autre langue du monde, il est
+// traduit et dit avec la voix de cette langue. Ce qui est dit est toujours ce qui est écrit.
+const stepLabel = (step, lang) => texteSoin(step, lang);
+export function direSoin(step, lang) {
+  if (lang === 'dr' && step.ar && arabicVoice(lang)) return speak(step.ar, { lang: 'ar' });
+  if (lang === 'ar') return speak(texteSoin(step, lang), { lang: 'ar' });
+  const traduit = soinDans(step.fr, lang);
+  return traduit ? speak(traduit, { lang }) : speak(step.fr);
+}
+// Phrase du jeu : la traduction si elle existe, sinon le texte français (mis en arabe par ecran-arabe.js en darija et en arabe).
+export const direPhrase = (id, lang, francais, x) => { const t = phraseSoin(id, lang, x); return t ? speak(t, { lang }) : speak(francais); };
 // v10.24 : l'écriture affichée suit le réglage parent. En lettres latines, les deux écritures restent
 // côte à côte sur le titre (pépite 2 : bilinguisme sans déplacement) ; sur les tuiles, une seule ligne.
-const routineTitle = (routine, lang) => (lang === 'dr'
-  ? (isDarijaArabicScript() ? routine.arTitle || routine.title : `${routine.drTitle} · ${routine.arTitle}`)
-  : lang === 'ar' ? routine.arTitle || routine.title : routine.title);
 const routineShort = (routine, lang) => (lang === 'dr'
   ? formatDarijaText({ ar: routine.arTitle, dr: routine.drTitle })
-  : lang === 'ar' ? routine.arTitle || routine.title : routine.title);
+  : texteSoin({ fr: routine.title, ar: routine.arTitle }, lang));
+const routineTitle = (routine, lang) => (lang === 'dr' && !isDarijaArabicScript() ? `${routine.drTitle} · ${routine.arTitle}` : routineShort(routine, lang));
 const stepVisual = (step, button = false) => renderVisual({ vkey: step.vkey, emoji: step.emoji, label: step.fr }, { button });
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 
@@ -261,18 +268,27 @@ function activeStepsFor(routine) {
 }
 
 // Compteur sensoriel spécial « 10 ongles » (1 étoile par doigt coupé calmement).
-function nailCounterWidget(lang) {
-  let mode = 'mains';
-  const done = new Set();
+// Lot AL (A13-27) : `ongles` vit dans la routine : les étoiles de la première main restent à la deuxième, et les pieds ont les leurs.
+function nailCounterWidget(lang, ongles, depart) {
+  let mode = depart;
   const grid = h('div', { class: 'order-slots' });
   const msg = h('p', { class: 'note' }, 'Touche chaque doigt dès que son ongle est coupé calmement :');
   const toggleNail = (n, isOn) => {
-    if (isOn) done.delete(n); else { done.add(n); playBeep(); speak(String(n), { lang: arabicVoice(lang) ? 'ar' : 'fr' }); }
-    if (done.size === 10) { playClap(); speak(arabicVoice(lang) ? 'برافو، سالينا العشرة كاملين!' : 'Bravo, les 10 ongles sont coupés !'); }
+    const done = ongles[mode];
+    if (isOn) done.delete(n);
+    else {
+      done.add(n);
+      playBeep();
+      speak(String(n), { lang: arabicVoice(lang) ? 'ar' : phraseSoin('fait', lang) ? lang : 'fr', garder: true });
+    }
+    if (done.size === 10 && !isOn) {
+      playClap();
+      if (lang === 'dr' && arabicVoice(lang)) speak('برافو، سالينا العشرة كاملين!'); else direPhrase('dixOngles', lang, 'Bravo, les 10 ongles sont coupés !');
+    }
     draw();
   };
   const nailButton = (n) => {
-    const isOn = done.has(n);
+    const isOn = ongles[mode].has(n);
     const item = h('button', { type: 'button', class: `order-slot${isOn ? ' on' : ''}` },
       isOn ? '⭐' : `${mode === 'mains' ? '🖐️' : '🦶'} ${n}`);
     item.onclick = () => toggleNail(n, isOn);
@@ -281,13 +297,15 @@ function nailCounterWidget(lang) {
   function draw() {
     grid.replaceChildren(...Array.from({ length: 10 }, (_, i) => nailButton(i + 1)));
   }
+  // Toucher l'autre liste la montre ; toucher la liste affichée la remet à zéro.
+  const choisir = (m) => () => { if (m === mode) ongles[m].clear(); mode = m; draw(); };
   draw();
   return h('div', { class: 'card-box stack' },
     h('div', { class: 'row between' },
       h('strong', {}, '💅 Compteur calme : 1 ongle coupé = 1 ⭐'),
       h('div', { class: 'row' },
-        btn('🖐️ 10 doigts', () => { mode = 'mains'; done.clear(); draw(); }, 'ghost tiny'),
-        btn('🦶 10 orteils', () => { mode = 'pieds'; done.clear(); draw(); }, 'ghost tiny'))),
+        btn('🖐️ 10 doigts', choisir('mains'), 'ghost tiny'),
+        btn('🦶 10 orteils', choisir('pieds'), 'ghost tiny'))),
     msg, grid);
 }
 
@@ -306,11 +324,11 @@ function hygienePuzzle(routine, ctx) {
       slots[i].classList.add('filled');
       card.remove();
       next += 1;
-      sayStep(step, ctx.lang);
+      direSoin(step, ctx.lang);
       if (next === steps.length) {
         playClap();
         rateFromOutcome(routine.goalId, outcomeFromErrors(errors), { item: `${routine.id}-puzzle-${steps.length}`, meta: { routine: routine.id, game: 'puzzle' } });
-        after.replaceChildren(praise(errors ? 'Bravo, toutes les étapes sont dans l’ordre !' : 'Parfait, sans aucune erreur !'), btn('🔄 Rejouer', start, 'primary'));
+        after.replaceChildren(praise(phraseSoin('bravoOrdre', ctx.lang) || (errors ? 'Bravo, toutes les étapes sont dans l’ordre !' : 'Parfait, sans aucune erreur !')), btn(phraseSoin('rejouer', ctx.lang) || '🔄 Rejouer', start, 'primary'));
       }
       return true;
     };
@@ -336,8 +354,10 @@ function hygienePuzzle(routine, ctx) {
     }));
     root.replaceChildren(
       // Lot AD : en darija (lettres arabes) ou en arabe, consigne en arabe classique, jamais en français.
-      h('p', { class: 'ask' }, arabicAsk(ctx.lang) ? `رتّب خطوات « ${routineTitle(routine, ctx.lang)} »` : `Remets les étapes de « ${routine.title} » dans l’ordre`,
-        btn('🔊', () => (arabicAsk(ctx.lang) ? speak('رتّب الخطوات بالترتيب', { lang: 'ar' }) : speak('Remets les étapes dans l’ordre')), 'ghost tiny')),
+      h('p', { class: 'ask' }, arabicAsk(ctx.lang) ? `رتّب خطوات « ${routineTitle(routine, ctx.lang)} »`
+        : ctx.lang === 'dr' ? `Retteb l khotwat d « ${routine.drTitle} »`
+          : phraseSoin('ordreDe', ctx.lang, routineTitle(routine, ctx.lang)) || `Remets les étapes de « ${routine.title} » dans l’ordre`,
+        btn('🔊', () => (arabicVoice(ctx.lang) ? speak('رتّب الخطوات بالترتيب', { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
       h('div', { class: 'puzzle-slots', style: { '--cols': Math.min(steps.length, 3) } }, slots),
       tray,
       after);
@@ -356,11 +376,12 @@ function hygieneNextStep(routine, ctx) {
     const near = [steps[n - 1], steps[n + 2]].filter(Boolean);
     const far = shuffle(steps.filter((s) => ![current, answer, ...near].includes(s)));
     const distractors = [...near, ...far].slice(0, steps.length >= 6 ? 3 : 2);
-    const question = `Je viens de : ${current.fr.toLowerCase()}. Qu’est-ce que je fais ensuite ?`;
+    const question = phraseSoin('ensuite', ctx.lang, stepLabel(current, ctx.lang)) || `Je viens de : ${current.fr.toLowerCase()}. Qu’est-ce que je fais ensuite ?`;
     // v10.24 : la consigne de séquençage s'écrit dans l'écriture darija choisie, la voix garde les lettres arabes.
     const darijaAr = `كملت: ${current.ar}. شنو ندير من بعد؟`;
     const darija = isDarijaArabicScript() ? darijaAr : `Kmelt: ${current.dr}. Shno ndir men be3d?`;
-    const ask = () => (arabicVoice(ctx.lang) ? speak(darijaAr, { lang: 'ar' }) : speak(question));
+    // Lot AL (A13-24) : la question dite est la question écrite (en arabe : arabe classique, plus la darija).
+    const ask = () => (ctx.lang === 'dr' && arabicVoice(ctx.lang) ? speak(darijaAr, { lang: 'ar' }) : direPhrase('ensuite', ctx.lang, question, stepLabel(current, ctx.lang)));
     const after = h('div', { class: 'row center' });
     ask();
     root.replaceChildren(
@@ -395,23 +416,27 @@ function hygieneReal(routine, ctx) {
   const steps = routine.steps;
   let index = 0;
   let timer = 0;
+  const ongles = { mains: new Set(), pieds: new Set() };
   if (ctx.onCleanup) ctx.onCleanup(() => clearInterval(timer));
 
   const go = (i) => {
     index = i;
     show();
-    if (steps[index]) sayStep(steps[index], ctx.lang);
-    else speak(arabicVoice(ctx.lang) ? 'برافو، كلشي نقي!' : `Bravo ${firstName()}, tout est propre !`);
+    if (steps[index]) direSoin(steps[index], ctx.lang);
+    else if (ctx.lang === 'dr' && arabicVoice(ctx.lang)) speak('برافو، كلشي نقي!');
+    else direPhrase('bravoPropre', ctx.lang, `Bravo ${midName()}, tout est propre !`);
   };
+  const recommencer = () => { ongles.mains.clear(); ongles.pieds.clear(); go(0); };
 
+  // Lot AL (A13-20) : les secondes suivent l'heure, pas les tics : le téléphone en veille ne les arrête plus.
   const stepBubbles = (seconds, done) => {
-    let left = seconds;
-    const count = h('strong', {}, String(left));
+    const fin = Date.now() + seconds * 1000;
+    const count = h('strong', {}, String(seconds));
     const fill = h('span', { class: 'bubble-fill', style: { animationDuration: `${seconds}s`, '--bubble-s': `${seconds}s` } });
     timer = setInterval(() => {
       if (!root.isConnected) { clearInterval(timer); return; }
-      left -= 1;
-      count.textContent = String(Math.max(0, left));
+      const left = Math.max(0, Math.round((fin - Date.now()) / 1000));
+      count.textContent = String(left);
       if (left > 0) return;
       clearInterval(timer);
       playBeep();
@@ -425,18 +450,17 @@ function hygieneReal(routine, ctx) {
     if (index >= steps.length) {
       playClap();
       // === [DEBUT MODIF v10.5 : 4.19 · F05, 4.21 · F07 & 4.22 · F08 — Récompense Mchicha immédiate pour l'enfant, cotation adulte repliée] ===
-      unlockFriendSticker('mchicha').catch(() => {});
+      unlockFriendSticker('mchicha').catch((error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_autocollant_soin:${error?.name || 'error'}`, { module: 'modules/ex-hygiene.js', sev: 'warn' }));
       root.replaceChildren(
-        praise(arabicAsk(ctx.lang) ? `${routine.emoji} ${routineTitle(routine, ctx.lang)}: برافو!` : `${routine.emoji} ${routine.title} terminé ! Bravo !`),
-        btn('🔄 Recommencer la routine', () => { index = 0; show(); }, 'primary'),
+        praise(arabicAsk(ctx.lang) ? `${routine.emoji} ${routineTitle(routine, ctx.lang)}: ${ctx.lang === 'ar' ? 'أحسنت' : 'برافو'}!` : phraseSoin('bravoPropre', ctx.lang) || `${routine.emoji} ${routine.title} terminé ! Bravo !`),
+        btn(phraseSoin('recommencer', ctx.lang) || '🔄 Recommencer la routine', recommencer, 'primary'),
         h('details', { open: Boolean(ctx.parent) },
           h('summary', {}, '📝 Note de l’adulte'),
           ratingPanel(routine.goalId, {
             item: `hygiene-${routine.id}`,
             meta: { routine: routine.id, mode: 'reel' },
             labels: { plus: '✅ Sans aide', prompt: '👉 Avec aide / rappel', minus: '🌱 Pas encore' },
-            onRated: () => { index = 0; show(); },
-          })));
+          }))); // Lot AL (A13-45) : le panneau reste, pour annuler ou corriger la note
       // === [FIN MODIF v10.5 : 4.19 · F05, 4.21 · F07 & 4.22 · F08] ===
       return;
     }
@@ -447,19 +471,19 @@ function hygieneReal(routine, ctx) {
         class: `order-slot${j < index ? ' on' : ''}`,
         onclick: () => go(j),
       }, String(j + 1)))),
-      h('button', { type: 'button', class: 'big-card toilet-now', onclick: () => sayStep(step, ctx.lang) },
+      h('button', { type: 'button', class: 'big-card toilet-now', onclick: () => direSoin(step, ctx.lang) },
         stepVisual(step, true),
         h('span', { class: 'label' }, stepLabel(step, ctx.lang)),
         ctx.lang === 'dr' && !isDarijaArabicScript() ? h('small', { class: 'note' }, step.ar) : null),
       step.timerSec ? stepBubbles(step.timerSec, () => go(index + 1)) : null,
       routine.hasNailCounter && (step.id === 'main_gauche' || step.id === 'main_droite' || step.id === 'pieds')
-        ? nailCounterWidget(ctx.lang)
+        ? nailCounterWidget(ctx.lang, ongles, step.id === 'pieds' ? 'pieds' : 'mains')
         : null,
-      btn('✅ C’est fait !', () => go(index + 1), 'primary wide'),
-      index > 0 ? btn('↩︎ Étape précédente', () => go(index - 1), 'ghost tiny') : null);
+      btn(phraseSoin('fait', ctx.lang) || '✅ C’est fait !', () => go(index + 1), 'primary wide'),
+      index > 0 ? btn(phraseSoin('avant', ctx.lang) || '↩︎ Étape précédente', () => go(index - 1), 'ghost tiny') : null);
   }
 
-  show();
+  go(0); // Lot AL (A13-26) : la première étape est dite aussi
   return root;
 }
 
@@ -468,9 +492,9 @@ export function hygieneRoutineView(routineId, ctx = {}, extraGame = null) {
   const routine = getHygieneRoutine(routineId);
   const c = { lang: 'fr', ...ctx };
   const tabs = [
-    ['✅ En vrai (Pas à pas)', () => hygieneReal(routine, c)],
-    ['🧩 Puzzle d’ordre', () => hygienePuzzle(routine, c)],
-    ['🤔 Étape suivante ?', () => hygieneNextStep(routine, c)],
+    [phraseSoin('enVrai', c.lang) || '✅ En vrai (Pas à pas)', (t) => hygieneReal(routine, t)],
+    [phraseSoin('puzzle', c.lang) || '🧩 Puzzle d’ordre', (t) => hygienePuzzle(routine, t)],
+    [phraseSoin('suivante', c.lang) || '🤔 Étape suivante ?', (t) => hygieneNextStep(routine, t)],
   ];
   if (extraGame) tabs.unshift([extraGame.label, extraGame.render]);
 
@@ -485,7 +509,7 @@ export function hygieneRoutineView(routineId, ctx = {}, extraGame = null) {
           h('p', { class: 'note' }, '📷 Mode parent : touchez le petit 📷 d’une étape dans « En vrai » pour mettre votre vraie photo.'))
         : h('details', {}, h('summary', { class: 'note' }, '💡 Conseil sensoriel (pour l’adulte)'), h('p', { class: 'note' }, routine.sensoryTip))),
       // === [FIN MODIF v10.5 : 4.19 · F05] ===
-    modeTabs(tabs));
+    modeTabs(tabs, 0, c)); // Lot AL (A21-06, A13-30) : chaque onglet arrête ses minuteries et sa voix quand on en change
 }
 
 // Grand Hub « 🫧 Hygiène & Soins du corps » (regroupe les 10 routines détaillées)
@@ -493,8 +517,14 @@ export function hygieneHubScreen(ctx = {}, initialRoutineId = null) {
   const c = { lang: 'fr', ...ctx };
   let activeId = initialRoutineId || null;
   const holder = h('div', { class: 'stack' });
+  // Lot AL (A13-30) : passer d'une routine à l'autre arrête le sablier et la voix de la précédente.
+  let nettoyages = [];
+  const nettoyer = () => { const liste = nettoyages; nettoyages = []; liste.forEach((fn) => fn()); };
+  c.onCleanup?.(nettoyer);
 
   const render = () => {
+    nettoyer();
+    if (holder.firstChild) stopSpeaking();
     if (!activeId) {
       holder.replaceChildren(
         h('div', { class: 'card-box' },
@@ -518,7 +548,7 @@ export function hygieneHubScreen(ctx = {}, initialRoutineId = null) {
           class: `abc-chip${r.id === activeId ? ' on' : ''}`,
           onclick: () => { activeId = r.id; render(); },
         }, `${r.emoji} ${routineShort(r, c.lang)}`)))),
-      hygieneRoutineView(activeId, c));
+      hygieneRoutineView(activeId, { ...c, onCleanup: (fn) => nettoyages.push(fn) }));
   };
 
   render();

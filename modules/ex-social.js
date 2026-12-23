@@ -1,65 +1,109 @@
 // ex-social.js — Sections K, L, M, N, P : jeu, interaction sociale, groupe, routines de classe et généralisation.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, speech.js, aba.js, widgets.js, visuals.js, timer.js, nour.js…
-// API exportée : sequenceExercise, matrixTable, EXERCISES.
+// Dépendances : db.js, util.js, speech.js, aba.js, widgets.js, visuals.js, timer.js…
+// API exportée : sequenceExercise, boutonObservation, matrixTable, ECRITURE_REFUSEE, EXERCISES.
 // État partagé : aucun.
-// Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : tools/test-lot-al-a13.mjs et e2e généraux.
 // Sections K, L, M, N, P : jeu, interaction sociale, groupe, routines de classe et généralisation.
 import * as db from '../db.js';
 import { h, btn, weekKey } from './util.js';
-import { speak } from '../speech.js';
-import { recordTrial, ratingPanel, firstName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
+import { speak, COUPE } from '../speech.js';
+import { recordTrial, ratingPanel, midName, ofName, people, ENVIRONMENTS, midSister } from './aba.js';
 import { inArabic } from './contenu-arabe.js';
 import { personne, dePersonne } from './articles-fr.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
 import { renderVisual } from './visuals.js';
 import { visualTimer, hourglass } from './timer.js';
-import { nour } from './nour.js';
 import { matrix } from './progress.js';
 import { GOALS } from './goals.js';
 import { goalTitle, getActiveLang } from './section-i18n.js';
 import { SEQUENCES } from './content.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-social.js', sev: 'warn' });
+export const ECRITURE_REFUSEE = "Enregistrement impossible : le stockage du téléphone refuse l'écriture.";
+
+// Lot AL (A13-52, A13-22) : bouton « noter une observation » : un toucher = une note, puis « Noté ✔ » et « Annuler ».
+// `ecrire` rend l'essai créé (ou la liste des essais) ; `apres` reçoit « note », « annule » ou « refus » et rafraîchit l'écran.
+export function boutonObservation(label, cls, statut, ecrire, apres) {
+  const button = btn(label, async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    let etat = 'note';
+    try {
+      const essais = [await ecrire()].flat().filter(Boolean);
+      const annuler = btn('Annuler', async () => {
+        if (annuler.disabled) return;
+        annuler.disabled = true;
+        try {
+          for (const essai of essais) await db.deleteTrial(essai.id);
+          statut.replaceChildren();
+          apres('annule');
+        } catch (error) { noter('observation_non_annulee', error); annuler.disabled = false; }
+      }, 'ghost tiny');
+      statut.replaceChildren('Noté ✔', ' ', annuler);
+    } catch (error) {
+      noter('observation_non_enregistree', error);
+      statut.replaceChildren(ECRITURE_REFUSEE);
+      etat = 'refus';
+    }
+    setTimeout(() => { button.disabled = false; }, 600); // un double toucher ne note qu'une fois
+    apres(etat);
+  }, cls);
+  return button;
+}
+export const ligneStatut = () => h('p', { class: 'note', role: 'status', 'aria-live': 'polite' });
 
 // Séquence cochable par l'enfant + cotation par l'adulte.
 export function sequenceExercise(goalId, { fadeOption = false, intro = '' } = {}) {
   return () => {
-    const seq = sequenceBoard(SEQUENCES[goalId], { onComplete: () => speak('Bravo, tout est fait !') });
+    // Lot AL (A13-49) : la suite finie, l'enfant peut recommencer sans attendre la note de l'adulte.
+    const encore = h('div', { class: 'row center' });
+    const recommencer = () => { seq.reset(); encore.replaceChildren(); };
+    const seq = sequenceBoard(SEQUENCES[goalId], { onComplete: () => { speak('Bravo, tout est fait !'); encore.replaceChildren(btn('🔄 Rejouer', recommencer, 'primary')); } });
     const fade = h('input', { type: 'checkbox', onchange: (e) => seq.setFade(e.target.checked) });
     return h('div', { class: 'stack' },
-      intro ? h('p', { class: 'note' }, intro) : null,
+      intro ? h('p', { class: 'note' }, typeof intro === 'function' ? intro() : intro) : null, // Lot AL (A13-51) : prénom lu à l'ouverture
       fadeOption ? h('label', { class: 'check' }, fade, ' Estomper les images (tester l’enchaînement spontané)') : null,
-      seq.element,
-      ratingPanel(goalId, { item: () => (fade.checked ? 'sans-image' : 'avec-image'), onRated: () => seq.reset() }));
+      seq.element, encore,
+      ratingPanel(goalId, { item: () => (fade.checked ? 'sans-image' : 'avec-image'), onRated: recommencer }));
   };
 }
 
 // L.1 : une vraie personne de la vie de l'enfant dit bonjour ; elle répond avec la carte 👋 dans les 5 secondes.
-function l1() {
+function l1(ctx) {
   const stage = h('div', { class: 'stack' });
   let who = people()[0];
   const picker = h('div', { class: 'people-row' });
   const drawPicker = () => picker.replaceChildren(...people().map((p) => h('button', {
     type: 'button', class: `person-chip${p.id === who.id ? ' on' : ''}`, onclick: () => { who = p; drawPicker(); },
   }, renderVisual({ vkey: p.vkey, label: p.name }), h('span', {}, p.name))));
+  // Lot AL (A13-16) : un seul tour à la fois ; écran quitté ou nouveau départ = l'ancien tour ne note plus rien.
+  let tour = 0;
+  let glass = null;
+  ctx?.onCleanup?.(() => { tour += 1; glass?.stop(); });
   const start = () => {
     let answered = false;
-    const glass = hourglass(5, () => {
-      if (answered) return;
+    tour += 1;
+    const moi = tour;
+    glass?.stop();
+    glass = hourglass(5, () => {
+      if (answered || moi !== tour) return;
       answered = true;
       rateFromOutcome('L.1', { erred: true, helped: false, errors: 1 }, { item: who.id, meta: { mode: 'simulateur' } });
       stage.append(h('p', { class: 'note' }, 'Pas de réponse cette fois. On réessaie ?'));
     });
     const hello = h('button', { type: 'button', class: 'big-card social-card', onclick: () => {
-      if (answered) return;
+      if (answered || moi !== tour) return;
       answered = true; glass.stop();
       speak('Bonjour !');
       rateFromOutcome('L.1', { erred: false, helped: false }, { item: who.id, meta: { mode: 'simulateur' } });
       stage.append(praise('Bonjour !'));
     } }, h('span', { class: 'emoji' }, '👋'), h('span', { class: 'label' }, 'Bonjour / Salam'));
-    stage.replaceChildren(bigCard('🙂', `${who.name} dit : « Bonjour ${firstName()} ! »`, '', who.vkey), glass.element, hello);
-    speak(`Bonjour ${firstName()} !`).then(() => glass.run());
+    stage.replaceChildren(bigCard('🙂', `${who.name} dit : « Bonjour ${midName()} ! »`, '', who.vkey), glass.element, hello);
+    speak(`Bonjour ${midName()} !`).then((r) => { if (r !== COUPE && moi === tour && !answered) glass.run(); });
   };
   drawPicker();
   return h('div', { class: 'stack' },
@@ -72,16 +116,19 @@ function l1() {
 // L.2 : carte « Viens jouer » + pointage des initiations spontanées (but : 3 par semaine).
 function l2() {
   const week = h('p', { class: 'note' });
+  const statut = ligneStatut();
   const draw = async () => {
-    const n = (await db.getTrialsOf('L.2')).filter((t) => t.week === weekKey() && t.result === 'plus').length;
-    week.textContent = `Cette semaine : ${n}/3 initiations spontanées.`;
+    try {
+      const n = (await db.getTrialsOf('L.2')).filter((t) => t.week === weekKey() && t.result === 'plus').length;
+      week.textContent = `Cette semaine : ${n}/3 initiations spontanées.`;
+    } catch (error) { noter('initiations_illisibles', error); }
   };
   draw();
   return h('div', { class: 'stack' },
     h('button', { type: 'button', class: 'big-card social-card', onclick: () => speak('Viens jouer !') }, h('span', { class: 'emoji' }, '🧑‍🤝‍🧑'), h('span', { class: 'label' }, 'Viens jouer / Aji nl3bou')),
     h('p', { class: 'note' }, `Par exemple : inviter ${midSister(false)} ou un camarade à jouer.`),
-    btn('🌟 Initiation spontanée observée', async () => { await recordTrial('L.2', 'plus', { item: weekKey() }); draw(); }, 'primary wide'),
-    week);
+    boutonObservation('🌟 Initiation spontanée observée', 'primary wide', statut, () => recordTrial('L.2', 'plus', { item: weekKey() }), draw),
+    statut, week);
 }
 
 // L.3 : « À qui le tour ? »
@@ -114,12 +161,14 @@ function l3() {
 }
 
 // M : regroupement & classe — timer de 5 min avec la loutre assise + compteurs M.1, M.2, M.3.
-function groupMode() {
+function groupMode(ctx) {
   const m2 = h('div');
-  const timer = visualTimer({ minutes: 5, choices: [3, 5, 8, 10], pose: 'sit', onEnd: () => {
+  const timer = visualTimer({ minutes: 5, choices: [3, 5, 8, 10], pose: 'sit', onEnd: (secondes) => {
+    const min = Math.round(secondes / 60); // Lot AL (A13-50) : la durée vraiment réglée sur le sablier
     speak('Le regroupement est fini.');
-    m2.replaceChildren(h('p', { class: 'ask' }, 'L’enfant est-il resté assis et attentif 5 minutes ?'), ratingPanel('M.2', { item: 'regroupement', labels: { plus: 'Reste en place et écoute ✅', minus: 'Se lève 🌱' } }));
+    m2.replaceChildren(h('p', { class: 'ask' }, `L’enfant est-il resté assis et attentif ${min} minutes ?`), ratingPanel('M.2', { item: `regroupement-${min}min`, labels: { plus: 'Reste en place et écoute ✅', minus: 'Se lève 🌱' } }));
   } });
+  ctx?.onCleanup?.(timer.stop); // Lot AL (A13-28)
   return h('div', { class: 'stack' }, timer.element, m2,
     h('h3', {}, 'M.1 Consigne collective (sans dire son prénom)'), ratingPanel('M.1', { item: 'collectif', labels: { plus: 'A suivi avec le groupe ✅' } }),
     h('h3', {}, 'M.3 Imiter un pair modèle'), ratingPanel('M.3', { item: 'pair', labels: { plus: 'A imité le pair ✅' } }),
@@ -127,8 +176,9 @@ function groupMode() {
 }
 
 // N.2 : carte plein écran « Je lève la main et j'attends » + sablier de 4 s.
-function n2() {
+function n2(ctx) {
   const glass = hourglass(4, () => speak('Tu peux parler.'));
+  ctx?.onCleanup?.(glass.stop); // Lot AL (A13-31)
   const card = h('button', { type: 'button', class: 'big-card fullish', onclick: () => glass.run() },
     h('span', { class: 'emoji' }, '✋'), h('span', { class: 'label' }, 'Je lève la main et j’attends'));
   return h('div', { class: 'stack' }, card, glass.element, btn('⏳ Lancer le sablier (4 s)', () => glass.run(), 'ghost'),
@@ -140,8 +190,10 @@ function generalisation(goalId, env) {
   return () => {
     const list = h('div', { class: 'stack' });
     const select = h('select', {}, GOALS.filter((g) => !g.id.startsWith('P.')).map((g) => h('option', { value: g.id }, `${g.id} ${goalTitle(g, getActiveLang())}`)));
+    const statut = ligneStatut();
     const draw = async () => {
-      const all = await db.getAllTrials();
+      const all = await db.getAllTrials().catch((error) => { noter('essais_illisibles', error); return null; });
+      if (!all) return;
       const auto = new Set(all.filter((t) => t.result === 'plus' && t.environment === env && !t.goalId.startsWith('P.')).map((t) => t.goalId));
       const confirmed = new Set(all.filter((t) => t.goalId === goalId && t.result === 'plus').map((t) => String(t.item)));
       const skills = new Set([...auto, ...confirmed]);
@@ -152,7 +204,8 @@ function generalisation(goalId, env) {
     draw();
     return h('div', { class: 'stack' },
       h('p', { class: 'note' }, 'Les essais réussis notés avec ce lieu comptent tout seuls. Vous pouvez aussi confirmer une compétence observée.'),
-      h('div', { class: 'row center' }, select, btn('✅ Confirmer cette compétence', async () => { await recordTrial(goalId, 'plus', { item: select.value }); draw(); }, 'primary')),
+      h('div', { class: 'row center' }, select, boutonObservation('✅ Confirmer cette compétence', 'primary', statut, () => recordTrial(goalId, 'plus', { item: select.value }), draw)),
+      statut,
       list);
   };
 }
@@ -167,12 +220,12 @@ export function matrixTable(allTrials) {
 
 function p3() {
   const box = h('div');
-  db.getAllTrials().then((all) => box.replaceChildren(matrixTable(all)));
+  db.getAllTrials().then((all) => box.replaceChildren(matrixTable(all))).catch((error) => noter('essais_illisibles', error));
   return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Choisissez l’intervenant et le lieu en haut avant de noter. Le but : 80 % avec chacun des 3 intervenants.'), box);
 }
 
 export const EXERCISES = {
-  'K.1': sequenceExercise('K.1', { fadeOption: true, intro: `Jeu réel avec la poupée, avec ${midSister(false)} ou un adulte : suivez les étapes.` }),
+  'K.1': sequenceExercise('K.1', { fadeOption: true, intro: () => `Jeu réel avec la poupée, avec ${midSister(false)} ou un adulte : suivez les étapes.` }),
   'L.1': l1, 'L.2': l2, 'L.3': l3,
   'M.1': groupMode, 'M.2': groupMode, 'M.3': groupMode,
   'N.1': sequenceExercise('N.1'), 'N.2': n2, 'N.3': sequenceExercise('N.3'),

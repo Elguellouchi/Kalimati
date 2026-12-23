@@ -184,7 +184,8 @@ export function arabicFallback(fr, lang) {
 // En darija : darija de l'étape, puis phrase darija, sinon arabe classique, sinon le français (noté par le test).
 export function stepWord(fr, extra, lang, script = 'arabe') {
   const text = String(fr || '');
-  if (lang !== 'dr' && lang !== 'ar') return text;
+  // Lot AL (A13-23) : « Ma journée » donne la traduction de l'étape dans les autres langues du monde.
+  if (lang !== 'dr' && lang !== 'ar') return (lang !== 'fr' && extra && typeof extra === 'object' && extra[lang]) || text;
   if (lang === 'dr') {
     const own = extra && typeof extra === 'object' ? (script === 'latin' ? extra.dr : extra.ar) : null;
     const said = own || phraseDarija(text);

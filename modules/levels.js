@@ -48,7 +48,10 @@ const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'mod
 // Lot S (L S-08) : échauffement, transfert, révision et sonde ne comptent jamais pour les étoiles,
 // les portes de niveau/palier ni la descente. Ils restent enregistrés dans la base.
 const NON_COUNTED_KINDS = new Set(['warmup', 'transfer', 'review', 'probe-maintien', 'probe-generalisation']);
-const countsForLevel = (trial) => !(trial && trial.meta && NON_COUNTED_KINDS.has(trial.meta.kind));
+// Lot AL (A13-18) : cocher « Ma journée », remplacer une étape ou bien attendre n'est pas jouer. Ces essais restent dans le suivi,
+// mais ne font plus monter le niveau d'un jeu jamais ouvert (ni dire « niveau terminé » au milieu de la routine).
+const HORS_JEU = new Set(['planning', 'replace-step', 'waiting-board']);
+const countsForLevel = (trial) => !(trial && trial.meta && (NON_COUNTED_KINDS.has(trial.meta.kind) || HORS_JEU.has(trial.meta.source)));
 const gatesEnabledFor = (goalId) => {
   try { return trialSwitchesFor(goalId).gates !== false; } catch (e) {
     noter('caught_portes_reussite_illisibles');

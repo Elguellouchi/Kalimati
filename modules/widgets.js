@@ -16,7 +16,7 @@ import { addStar } from './rewards-kids.js';
 import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
 import { getActiveLang } from './section-i18n.js';
-import { boardWords, stepIn } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
+import { isExtraLang } from './languages.js'; import { boardWords, stepIn } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed, FIRST_LOOK_MS } from './lot-q.js';
@@ -631,6 +631,8 @@ export function choiceBoard({
   return boardEl;
 }
 
+// Lot AL (A13-23) : une étape traduite est dite avec la voix de sa langue, jamais avec la voix française.
+const extraDit = ([, fr], texte) => (texte !== fr && isExtraLang(getActiveLang()) ? { lang: getActiveLang() } : {});
 export function sequenceBoard(steps, { fade = false, onComplete, onStep } = {}) {
   let index = 0; const texts = steps.map(([, fr, extra]) => stepIn(fr, extra, getActiveLang())); // Lot AD : darija ou arabe classique
   const cards = steps.map(([emoji, label, extra], i) => h('button', { type: 'button', class: `step${i === 0 ? ' current' : ''}${fade ? ' faded-img' : ''}` },
@@ -640,7 +642,7 @@ export function sequenceBoard(steps, { fade = false, onComplete, onStep } = {}) 
       if (i !== index) return;
       card.classList.remove('current');
       card.classList.add('done');
-      speak(texts[i]);
+      speak(texts[i], extraDit(steps[i], texts[i]));
       index += 1;
       if (onStep) onStep(i);
       if (index < cards.length) cards[index].classList.add('current');
