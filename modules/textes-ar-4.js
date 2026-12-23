@@ -479,7 +479,7 @@ export const TEXTES = [
   ["N7et ydiya 3la wdniya.","نحط يديا على ودنيا."],
   ["Je respire doucement : j'inspire, je souffle.","أتنفس بهدوء: أدخل الهواء، ثم أخرجه."],
   ["Ntnffes b chwiya.","نتنفس بشوية."],
-  ["Je peux dire « Aide-moi » ou « J'ai peur ».","يمكنني أن أقول « ساعدني » أو « أنا خائف »."],
+  ["Je peux dire « Aide-moi » ou « J'ai peur ».","يمكنني أن أقول « ساعدني » أو « أشعر بالخوف »."],
   ["Ngoul 3awnni.","نقول: عاوني."],
   ["Le bruit s'arrête. Je suis en sécurité.","الصوت يتوقف. أنا في أمان."],
   ["Sda3 sala. Ana mzyana.","الصداع سالا. أنا لاباس."],
@@ -737,6 +737,6 @@ export const TEXTES = [
   ["Voir les voix","عرض الأصوات"],
   ["Tableau de communication CAA · {0}","لوحة التواصل بالصور · {0}"],
   ["Support papier / plastifié pour la maison, le cartable et la classe.","نسخة ورقية / مغلفة بالبلاستيك للبيت والمحفظة والقسم."],
-  ["Qu'est-ce que tu veux ?","ماذا تريد؟"],
-  ["Où est-ce que tu vas ?","إلى أين تذهب؟"],
+  ["Qu'est-ce que tu veux ?","ما هو طلبك؟","شنو بغيتي؟"],
+  ["Où est-ce que tu vas ?","إلى أين نذهب؟","فين بغيتي تمشي؟"],
 ];
