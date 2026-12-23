@@ -23,6 +23,7 @@ import { APP_VERSION } from './modules/version.js';
 import { getActiveLang } from './modules/section-i18n.js';
 import { arabicText, wantsArabic } from './modules/ecran-arabe.js'; // Lot AE : plus de français en darija ni en arabe
 import { formesDites } from './modules/phrase-enfant.js';
+import { aSonPropre, carteDuMot, sonReserve } from './modules/sons-par-carte.js'; // 11.07 : « جدي » papi / chevreau, « شعر » cheveux / poésie
 
 const RATE = 0.85;
 // Sur Android (Chrome), une phrase lancée juste après cancel() est perdue : on attend un court instant.
@@ -369,7 +370,7 @@ export function loadDefaultVoices() {
       const response = await fetchWithTimeout(`./voix/index.json?v=${APP_VERSION}`); // la liste de cette version, jamais celle d'avant
       if (!response.ok) return;
       defaultVoices = { fr: {}, dr: {}, ...(await response.json()) };
-      const list = Object.entries(defaultVoices.dr).sort(([a], [b]) => a.startsWith('c-') - b.startsWith('c-')); // 11.07 : le mot seul prend le son de la carte de départ
+      const list = Object.entries(defaultVoices.dr).filter(([id]) => !sonReserve(id)).sort(([a], [b]) => a.startsWith('c-') - b.startsWith('c-')); // 11.07 : le mot seul prend le son de la carte de départ
       darijaExact = new Map(list.map(([id, text]) => [exactText(text), id]));
       francaisByText = new Map(Object.entries(defaultVoices.fr).map(([id, text]) => [cleFrancaise(text), id]));
       const parVoyelles = [...list.filter(([, text]) => VOYELLES.test(text)), ...list.filter(([, text]) => !VOYELLES.test(text))]; // le mot sans voyelle écrite gagne
@@ -592,6 +593,7 @@ export { setCardCatalog, findCardForTarget };
 // française, pas avec l'accent anglais ou espagnol. S'il est traduit, texte-dit.js le sait et la voix de l'enfant le dit.
 const voixDuMot = (said, lang) => (isExtraLang(lang) && !wantsArabic(lang) && !said.translated ? 'fr' : said.lang);
 export function sayWordIn(word, lang = 'fr') {
+  if (lang === 'dr' && carteDuMot(word)) return sayCard(carteDuMot(word), lang);
   const said = spokenWord(word, lang);
   if (said.missing) logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_darija_word', { ctx: { lang } });
   return speak(said.text, said.missing || (wantsArabic(lang) && said.lang === 'fr') ? {} : { lang: voixDuMot(said, lang) });
@@ -605,7 +607,7 @@ export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   const card = findCardForTarget(targetId, word, cards);
   const said = word ? spokenWord(word, lang, targetId) : null;
   const gameId = /^[a-z0-9-]+$/.test(String(targetId || '')) ? `jeu-${targetId}` : '';
-  const gameCard = lang === 'dr' && said?.translated && gameId ? { id: gameId, fr: String(word), ar: said.text, audios: {} } : null;
+  const gameCard = lang === 'dr' && said?.translated && gameId ? carteDuMot(word) || { id: gameId, fr: String(word), ar: said.text, audios: {} } : null;
   const cardSaysIt = card && ((card.sayAr || card.ar) === said?.text || recordingFor(card, lang));
   if (gameCard && !cardSaysIt) return sayCard(gameCard, lang);
   if (card) return sayCard(card, lang);
@@ -641,7 +643,7 @@ export async function sayCards(items, { onStep } = {}) {
     }
   }
   // Mot par mot (sons enregistrés). v9.16 : on glisse la carte du verbe sous-entendu avant le nom (« bghit » + « nakoul » + « l-khobz »).
-  const queue = items.flatMap(({ card, lang }, i) => (formes ? [{ forme: formes[i], lang, step: i }]
+  const queue = items.flatMap(({ card, lang }, i) => (formes && !(lang === 'dr' && aSonPropre(card, defaultVoices.dr)) ? [{ forme: formes[i], lang, step: i }]
     : [verbe(inflected?.tokens[i]), card].filter(Boolean).map((c) => ({ card: c, lang, step: i }))));
   for (const q of queue) {
     if (token !== arrets) { eteindre(); return COUPE; }
@@ -770,6 +772,7 @@ export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', sen
     // Lot AK : un verbe ou un mot accordé sans enregistrement (« كناكل »), et chaque carte a sa vraie voix : même choix.
     // Au présent seulement : au passé et au futur, les cartes seules ne diraient plus le moment choisi.
     const vraieVoix = tense === 'present' && cards.length > 0 && cards.every(({ card }) => card && (recordingFor(card, lang) || defaultVoiceUrl(card, lang)));
+    if (cards.some(({ card }) => aSonPropre(card, defaultVoices.dr))) return false; // le chevreau n'est pas Papi : carte par carte
     if ((vraieVoix || looseText(mots) === looseText(sentenceAr)) && morceauxDarija(sentenceAr, darijaFile).some((x) => !x.file)) return false;
     stopSpeaking();
     await speak(sentenceAr, { lang: 'ar' });

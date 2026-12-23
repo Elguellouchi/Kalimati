@@ -24,10 +24,16 @@ const changes = VALIDES.filter(({ id, empreinte }) => empreinteDe(id) !== emprei
 const textes = VALIDES.filter(({ id, texte }) => index.dr[id] !== texte);
 const adresses = VALIDES.filter(({ id, empreinte }) => index.h[id] !== empreinte.slice(0, 8));
 
+// 11.07 (Aziz, 23/12, mots 1 et 5) : deux mots s'écrivent pareil et se disent autrement. « Un son pour chaque carte : « jeddi » pour papi, « jdi »
+// pour le chevreau » ; « « ch3er » pour les cheveux, « chi3r » pour la poésie ». Ces deux sons-là, sur ces deux cartes-là, et rien d'autre :
+// ils ne sont jamais joués pour le mot seul (contrôlé plus bas), qui garde le son de Papi et celui des cheveux.
+const SON_DE_SA_CARTE = { 'w-animaux-chevreau': 'جدي', 'w-ecole-poesie': 'شعر' };
+const deSaCarte = ([id, texte]) => Object.hasOwn(SON_DE_SA_CARTE, id) && SON_DE_SA_CARTE[id] === texte;
+
 // 2) Un mot accepté n'a jamais, ailleurs dans l'application, un autre son qui n'a pas été accepté.
 const acceptes = new Map();
 for (const { texte, empreinte } of VALIDES) acceptes.set(mot(texte), (acceptes.get(mot(texte)) || new Set()).add(empreinte));
-const autres = Object.entries(index.dr).filter(([id, texte]) => acceptes.has(mot(texte)) && !acceptes.get(mot(texte)).has(empreinteDe(id)));
+const autres = Object.entries(index.dr).filter((son) => !deSaCarte(son)).filter(([id, texte]) => acceptes.has(mot(texte)) && !acceptes.get(mot(texte)).has(empreinteDe(id)));
 console.log(`${changes.length} sons acceptés modifiés, ${textes.length} textes différents, ${adresses.length} adresses fausses, ${autres.length} mots acceptés avec un autre son`);
 assert.deepEqual([changes, textes, autres].map((x) => x.slice(0, 5).map((y) => y.id || y[0])), [[], [], []], 'sons acceptés par Aziz : à remettre à l’octet près (copies : dossier voix-validees)');
 assert.deepEqual(adresses.map((x) => x.id), [], 'node tools/empreintes-voix.mjs');
@@ -80,7 +86,12 @@ for (const { id, texte, empreinte } of VALIDES) {
 }
 ok(`${demandes} mots demandés à l'application (carte, autre carte, mot seul) : chaque fois un son accepté, le même partout (${PLUSIEURS_CARTES.length} mots ont un son accepté par carte)`);
 const plusieurs = Object.entries(index.dr).filter(([id, texte]) => lu(S.defaultVoiceUrl({ id, ar: texte }, 'dr')) !== lu(S.defaultVoiceUrl({ id: 'mot-ajoute', ar: texte }, 'dr')));
-assert.deepEqual(plusieurs.filter(([, texte]) => !PLUSIEURS_CARTES.includes(mot(texte))), [], 'un mot écrit pareil a un seul son, sur sa carte et ailleurs');
+assert.deepEqual(plusieurs.filter((son) => !PLUSIEURS_CARTES.includes(mot(son[1])) && !deSaCarte(son)), [], 'un mot écrit pareil a un seul son, sur sa carte et ailleurs');
+// Le mot seul, et toute autre carte, ne jouent jamais le son du chevreau ni celui de la poésie.
+for (const [id, texte] of Object.entries(SON_DE_SA_CARTE)) {
+  const adresses = [{ id: 'mot-ajoute', ar: texte }, { id: 'c-personnes-papi', ar: texte }, { id: 'jeu-cheveux', ar: texte }].map((card) => S.defaultVoiceUrl(card, 'dr'));
+  assert.ok(adresses.every((x) => x && !x.includes(id)), `« ${texte} » seul joue le son réservé à ${id}`);
+}
 ok(`${Object.keys(index.dr).length} sons darija de l'application : aucun autre mot n'a deux sons`);
 
 // 4) Après une mise à jour, l'ancien son du même mot peut rester un moment dans le téléphone. Il n'est jamais joué, même sans internet.
