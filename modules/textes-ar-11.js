@@ -173,4 +173,7 @@ export const TEXTES = [
   ['Rien entendu : recommencez', 'لم نسمع شيئا: أعيدوا التسجيل'],
   ['La darija et votre voix disent peut-être encore l’ancien texte : vérifiez-les.', 'ربما ما زالت الدارجة وصوتكم يقولان النص القديم: تحققوا منهما.'],
   ['Toucher encore : cette routine reprend ses étapes d’origine (vos voix et vos photos restent)', 'اضغطوا مرة أخرى: يسترجع هذا البرنامج خطواته الأصلية (تبقى أصواتكم وصوركم محفوظة)'],
+  // Lot AL (A12)
+  ['✅ A travaillé sans aide', '✅ عمل بدون مساعدة'],
+  ['10 minutes d’attention ✅', 'انتبه لمدة 10 دقائق ✅'],
 ];

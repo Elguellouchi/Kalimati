@@ -3,8 +3,8 @@
 // Dépendances : db.js, util.js, speech.js, aba.js, timer.js, widgets.js, progress.js, content.js…
 // API exportée : EXERCISES.
 // État partagé : aucun.
-// Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (séance ou choix non enregistré).
+// Tests : tools/test-lot-al-a12.mjs et e2e généraux.
 // Section A : coopération et renforçateurs (sablier visuel, préférences, D'abord / Ensuite).
 import * as db from '../db.js';
 import { h, btn } from './util.js';
@@ -17,8 +17,11 @@ import { REINFORCERS, ACTIVITIES } from './content.js';
 import { nour } from './nour.js';
 import { renderVisual } from './visuals.js';
 import { tx, getActiveLang } from './section-i18n.js';
+import { ECRITURE_REFUSEE } from './ex-social.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const VALID_MINUTES = 10;
+const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/ex-coop.js', sev: 'error' });
 
 // A.1 : séance de 10-15 min sans rupture = séance valide.
 function a1(ctx) {
@@ -28,6 +31,7 @@ function a1(ctx) {
   const ruptureOut = h('span', { class: 'counter-value' }, '0');
   const result = h('p', { class: 'note' });
   const timer = visualTimer({ minutes: VALID_MINUTES, choices: [3, 5, 8, 10, 12, 15], onEnd: () => finish() });
+  ctx?.onCleanup?.(timer.stop); // Lot AL (A12-93, A13-28) : jeu quitté, le sablier s'arrête et aucune séance n'est notée ensuite
   const tokens = tokenBoard({ count: 5 });
 
   async function finish() {
@@ -37,7 +41,11 @@ function a1(ctx) {
     saved = true;
     timer.stop();
     const valid = minutes >= VALID_MINUTES && ruptures === 0;
-    await recordTrial('A.1', valid ? 'plus' : 'minus', { meta: { minutes, ruptures, valid } });
+    try { await recordTrial('A.1', valid ? 'plus' : 'minus', { meta: { minutes, ruptures, valid } }); } catch {
+      noter('caught_seance_non_enregistree'); // l'adulte peut toucher « Terminer » une deuxième fois
+      saved = false; result.textContent = ECRITURE_REFUSEE; return;
+    }
+    if (!result.isConnected) return;
     speak(L(valid ? 'sessionValidSpeak' : 'sessionDoneSpeak'));
     result.textContent = valid
       ? L('sessionValidText', { min: minutes })
@@ -61,7 +69,9 @@ function a2() {
   const active = h('div', { class: 'active-reinforcer' });
 
   const drawTable = async () => {
-    const stats = reinforcerStats(await db.getAllTrials());
+    let essais;
+    try { essais = await db.getAllTrials(); } catch { noter('caught_efficacite_illisible'); return; }
+    const stats = reinforcerStats(essais);
     table.replaceChildren(h('h3', {}, 'Efficacité (réussite des essais faits avec ce renforçateur)'),
       ...stats.map((s) => h('div', { class: `eff-row${s.effective ? ' ok' : ''}` },
         h('span', {}, `${s.emoji} ${s.fr}`), h('span', {}, s.trials ? `${Math.round(s.rate * 100)} % · ${s.trials} essais` : '—'),
@@ -71,12 +81,18 @@ function a2() {
     const r = REINFORCERS.find((x) => x.id === clinic.reinforcer);
     active.replaceChildren(r ? bigCard(r.emoji, `Renforçateur actif : ${r.fr}`) : h('p', {}, 'Aucun renforçateur actif.'));
   };
+  let enCours = false; // Lot AL (A16-22) : un double toucher ne compte pas deux choix, sinon fausse alerte de satiété
   const choose = async (r) => {
+    if (enCours) return;
+    enCours = true;
     clinic.reinforcer = r.id;
     saveClinic();
     sayWordIn(r.fr, getActiveLang()); // Lot AD
-    await recordTrial('A.2', 'log', { item: r.id, meta: { choice: true } });
-    const recent = (await db.getTrialsOf('A.2')).sort((a, b) => a.ts - b.ts).slice(-4);
+    let recent;
+    try {
+      await recordTrial('A.2', 'log', { item: r.id, meta: { choice: true } });
+      recent = (await db.getTrialsOf('A.2')).sort((a, b) => a.ts - b.ts).slice(-4);
+    } catch { noter('caught_choix_non_enregistre'); drawActive(); alert.textContent = ECRITURE_REFUSEE; return; } finally { enCours = false; }
     const satiety = recent.length === 4 && recent.every((t) => t.item === r.id);
     alert.textContent = satiety ? `⚠️ Satiété possible : ${r.fr} choisi plus de 3 fois de suite. Proposez autre chose.` : '';
     drawActive();

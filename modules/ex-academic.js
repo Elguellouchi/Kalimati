@@ -2,7 +2,7 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Lot Q (v10.87) : chaque essai lit l'étape du niveau (levelParams) et adapte la difficulté.
 // Dépendances : util.js, speech.js, aba.js, widgets.js, drag.js, ex-visual.js, ex-writing.js, content.js, levels.js, lot-q.js.
-// API exportée : EXERCISES, boutonEncore, siAffiche, nameDistractors, numberChoices, nearDigits, lettersOf.
+// API exportée : EXERCISES, boutonEncore, siAffiche, nameDistractors, numberChoices, nearDigits, lettersOf, direLettre, direMot.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a14.mjs et les e2e généraux.
@@ -44,7 +44,7 @@ const consigne = (texte, options = {}, cls = 'ghost tiny') => {
 export const siAffiche = (el, suite) => () => { if (el.isConnected) suite(); };
 // Lot AL (A14-10) : le panneau de note est caché à l'enfant ; sans lui, le jeu s'arrêtait après un tour. Aucun essai n'est noté.
 export const boutonEncore = (ctx, suite) => (ctx && !ctx.parent
-  ? h('div', { class: 'row center' }, btn(tx('again', getActiveLang()), suite, 'primary')) : null);
+  ? h('div', { class: 'row center' }, btn(tx('again', getActiveLang()), suite, 'primary')) : ''); // Lot AL (A12) : replaceChildren(null) écrivait « null » à l'écran du parent
 
 // Étape et paramètres du niveau, relus au début de chaque essai (L Q-04).
 const levelFor = (goalId) => {
@@ -433,8 +433,8 @@ const familiarWords = () => [
 ].filter((w) => w.word);
 // Lot AL (A14-03) : en darija et en arabe, un prénom écrit en lettres latines était muet. Une lettre latine n'a de nom
 // qu'avec la voix française ; le prénom, écrit par le parent, est dit tel quel.
-const direLettre = (letter) => speak(nomLettre(letter), /[A-Za-z\u00C0-\u024F]/.test(letter) ? { lang: 'fr', enFrancais: true } : {});
-const direMot = (w) => speak(w.dit || w.word.toLowerCase(), { duParent: Boolean(w.dit) });
+export const direLettre = (letter) => speak(nomLettre(letter), /[A-Za-z\u00C0-\u024F]/.test(letter) ? { lang: 'fr', enFrancais: true } : {});
+export const direMot = (w) => speak(w.dit || w.word.toLowerCase(), { duParent: Boolean(w.dit) });
 const wordSelect = (onPick) => h('select', { onchange: (e) => onPick(familiarWords().find((w) => w.id === e.target.value)) },
   familiarWords().map((w) => h('option', { value: w.id }, w.word)));
 const wordImage = (w) => h('div', { class: 'big-card' }, h('span', { class: 'emoji' }, w.emoji));

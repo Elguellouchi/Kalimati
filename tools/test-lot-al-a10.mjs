@@ -192,7 +192,7 @@ await check('A10-16 : « Palier suivant » ne redescend plus à la dernière ét
   assert.equal(le.nextStageStart(20), 51);
 });
 await check('A10-24 : un jeu qui annonce suivre le niveau s’en sert vraiment', () => {
-  const src = read('modules/ex-next.js');
+  const src = `${read('modules/ex-next.js')}\n${read('modules/ex-next-ecole.js')}`; // Lot AL (A12) : lire, compter et écrire sont dans ex-next-ecole.js
   const morceaux = src.split(/\n(?=const \w+ = )/);
   // Suit le niveau : contenu tiré du niveau, plateau d'images (2, puis 3 images et plus), ou routines d'hygiène (W.4).
   const suit = /\bp\.(level|stage|pieces|steps|maxCount|choices|boxes|perBox|catalog)|choicesWant\(|\bpool\(|P\('|choiceGame\(|hygieneHubScreen\(/;

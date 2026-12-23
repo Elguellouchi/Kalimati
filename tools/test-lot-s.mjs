@@ -994,7 +994,7 @@ await check('exInstruction/exPraise : variantes françaises (étape 3–4 normal
 await check('aucun texte « lwld » / « الولد » ni {name} dans les textes darija/arabes ciblés', async () => {
   const files = [
     'modules/trial-engine.js', 'modules/choice-trial.js', 'modules/levels.js',
-    'modules/ex-next.js', 'modules/ex-online.js', 'modules/goal-charts.js',
+    'modules/ex-next.js', 'modules/ex-next-ecole.js', 'modules/ex-online.js', 'modules/ex-online-mots.js', 'modules/jeux-outils.js', 'modules/goal-charts.js',
     'modules/goal-report.js', 'modules/section-i18n.js', 'modules/section-i18n-dr.js',
     'modules/section-i18n-dr-ar.js', 'modules/section-i18n-ar.js', 'modules/ex-i18n.js',
     'modules/atelier-miroir.js', 'modules/session-plan.js', 'modules/widgets.js', 'speech.js',
@@ -1016,16 +1016,21 @@ await check('aucun texte « lwld » / « الولد » ni {name} dans les textes
 
 // 22. Générateurs branchés : pickTarget, exInstruction/exPraise, pas de Math.random dans ex-next/ex-online.
 await check('générateurs : wiring pickTarget/exInstruction/exPraise et aucun Math.random dans ex-next/ex-online', async () => {
-  for (const rel of ['modules/ex-next.js', 'modules/ex-online.js']) {
+  // Lot AL (A12) : la cible du moteur est lue à un seul endroit, engineTarget de jeux-outils.js, pour les deux fichiers.
+  const outils = read('modules/jeux-outils.js');
+  assert.match(outils, /import\s*\{[^}]*\bpickTarget\b[^}]*\}\s*from\s*['"]\.\/choice-trial\.js['"]/, 'jeux-outils.js importe pickTarget');
+  assert.match(outils, /pickTarget\(goalId,\s*ids,\s*rand\)/, 'jeux-outils.js transmet le hasard graine à pickTarget');
+  assert.match(outils, /engineTarget\(goalId, ids\.map\(String\), rand, fallback\)/, 'choiceGame passe par engineTarget');
+  for (const rel of ['modules/ex-next.js', 'modules/ex-next-ecole.js', 'modules/ex-online-mots.js', 'modules/jeux-outils.js', 'modules/ex-online.js']) assert.ok(!/Math\.random/.test(read(rel)), `${rel} : aucun Math.random`);
+  assert.match(read('modules/ex-next.js'), /from '\.\/jeux-outils\.js'/);
+  assert.ok((read('modules/ex-next.js').match(/pickSet\(pick, rand/g) || []).length >= 10, 'ex-next.js : la cible vient du moteur');
+  assert.ok((read('modules/ex-online.js').match(/engineTarget\(/g) || []).length >= 4, 'ex-online.js : la cible vient du moteur');
+  for (const rel of ['modules/jeux-outils.js', 'modules/ex-online.js']) {
     const src = read(rel);
-    assert.match(src, /import\s*\{[^}]*\bpickTarget\b[^}]*\}\s*from\s*['"]\.\/choice-trial\.js['"]/, `${rel} importe pickTarget`);
     assert.match(src, /import\s*\{[^}]*\bexInstruction\b[^}]*\}\s*from\s*['"]\.\/ex-i18n\.js['"]/, `${rel} importe exInstruction`);
     assert.match(src, /import\s*\{[^}]*\bexPraise\b[^}]*\}\s*from\s*['"]\.\/ex-i18n\.js['"]/, `${rel} importe exPraise`);
-    assert.ok((src.match(/pickTarget\(/g) || []).length >= 1, `${rel} appelle pickTarget`);
-    assert.match(src, /pickTarget\(goalId,\s*ids,\s*rand\)/, `${rel} transmet le hasard graine à pickTarget`);
     assert.ok((src.match(/exInstruction\(/g) || []).length >= 1, `${rel} appelle exInstruction`);
     assert.ok((src.match(/exPraise\(/g) || []).length >= 1, `${rel} appelle exPraise`);
-    assert.ok(!/Math\.random/.test(src), `${rel} : aucun Math.random`);
   }
 });
 
@@ -1100,7 +1105,7 @@ await check('étape 6 : aide après 3 s cible nouvelle, aucune aide automatique 
 await check('taille des modules modifiés : aucun fichier au-delà de 800 lignes', async () => {
   const files = [
     'modules/trial-engine.js', 'modules/choice-trial.js', 'modules/levels.js',
-    'modules/ex-next.js', 'modules/ex-online.js', 'modules/goal-charts.js',
+    'modules/ex-next.js', 'modules/ex-next-ecole.js', 'modules/ex-online.js', 'modules/ex-online-mots.js', 'modules/jeux-outils.js', 'modules/goal-charts.js',
     'modules/goal-report.js', 'modules/section-i18n.js', 'modules/ex-i18n.js',
     'modules/atelier-miroir.js', 'modules/session-plan.js', 'modules/widgets.js', 'speech.js',
   ];

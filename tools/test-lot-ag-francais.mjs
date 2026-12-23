@@ -49,7 +49,6 @@ const PERMIS = [
   [/^(?:Ana|⏺️ Luxa)$/, 'modules/morphology.js', 'darija latine et amazigh'],
   [/^(?:5 du 5|5 la 5)$/, 'speech.js', 'conjugaison française'],
   [/^(?:écrivent|une:|le:)/, 'modules/contenu-niveaux.js', 'phrases à trous françaises ; la version arabe est dans contenu-arabe.js'],
-  [/^(?:le|le 5)$/, '*', 'article français'],
   [/^(?:Vé|Cha|Mou|Pou|pée|be|pe|de|te)$/, 'modules/content.js', 'syllabes de l’exercice français ; la version arabe est dans contenu-arabe.js'],
   [/^à toi$/, 'modules/texte-arabe.js', 'liste interne du traducteur'],
   [/^(?:Voici (?:votre|le) lien|🔑 Code d'accès|🔒 \*Confidentialité|Touchez simplement|En ouvrant ce lien)/, 'modules/admin-beta.js', 'message WhatsApp de l’administrateur, envoyé hors de l’application'],

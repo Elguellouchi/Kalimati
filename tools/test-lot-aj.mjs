@@ -40,12 +40,12 @@ assert.ok(AR.SYLLABLES_AR.every((s) => s.length === 2 && !NOMS_LETTRES[s]), 'une
 ok(`L AJ-02 — ${AR.SOUNDS_AR.length} sons tenus (« مممممم »), ${AR.SYLLABLES_AR.length} syllabes lues d’un coup (« ما »)`);
 
 // L AJ-03 : aucun jeu ne donne une lettre nue à la voix.
-for (const f of ['ex-academic.js', 'ex-online.js', 'ex-next.js', 'ex-writing.js']) {
+for (const f of ['ex-academic.js', 'ex-online.js', 'ex-online-mots.js', 'ex-next.js', 'ex-next-ecole.js', 'jeux-outils.js', 'ex-writing.js']) {
   const code = read(`modules/${f}`).replace(/\/\/.*$/gm, '');
   assert.ok(!/\bspeak\((?:letter|l)\)/.test(code), `${f} dit une lettre nue`);
   assert.ok(!/targetWord: applyCase\(/.test(code), `${f} : lettre nue après le bravo`);
 }
-assert.match(read('modules/ex-next.js'), /word: nomLettre\(letter\)/);
+assert.match(read('modules/ex-next-ecole.js'), /word: nomLettre\(letter\)/);
 ok('L AJ-03 — épeler, montrer une lettre, chercher une lettre : la voix reçoit toujours le nom');
 
 // L AJ-04 : « ز » ne prend plus le son de « زَ », ni « كِـ » celui de « كُـ » ; un mot garde son son.

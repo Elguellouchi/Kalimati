@@ -433,7 +433,7 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   const online = read('modules/ex-online.js');
   assert.match(online, /gameId: 'B\.1', targetId: target\.id/);
   assert.match(online, /gameId: 'C\.2', targetId: target\.id/);
-  const next = read('modules/ex-next.js');
+  const next = read('modules/jeux-outils.js'); // Lot AL (A12) : choiceGame est sorti de ex-next.js
   assert.match(next, /gameId: goalId, targetId: target/);
   assert.match(next, /c\.targetId === undefined && target \? \{ \.\.\.c, targetId: target \}/);
   ok('cible : jamais « _ » ; choiceBoard, choiceGame et les jeux en ligne reçoivent targetId');

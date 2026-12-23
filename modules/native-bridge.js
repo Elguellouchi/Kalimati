@@ -44,7 +44,7 @@ export const nativeTtsAvailable = () => hasPlugin('TextToSpeech');
 const TTS_LANGS = { fr: 'fr-FR', ar: 'ar-MA', dr: 'ar-MA' };
 
 // rate : même échelle que SpeechSynthesisUtterance (1 = normal).
-export async function nativeSpeak(text, { lang = 'fr', tts = '', rate = 1, pitch = 1 } = {}) {
+export async function nativeSpeak(text, { lang = 'fr', tts = '', rate = 1, pitch = 1, volume = 1 } = {}) {
   if (!text || !nativeTtsAvailable()) return false;
   try {
     await call('TextToSpeech', 'speak', {
@@ -52,7 +52,7 @@ export async function nativeSpeak(text, { lang = 'fr', tts = '', rate = 1, pitch
       lang: tts || TTS_LANGS[lang] || 'fr-FR',
       rate: Math.max(0.1, Math.min(2, Number(rate) || 1)),
       pitch: Math.max(0.5, Math.min(2, Number(pitch) || 1)), // Lot AL (A14-81) : la mélodie de la voix
-      volume: 1,
+      volume: Math.max(0, Math.min(1, Number(volume))), // Lot AL (A12-24)
       category: 'playback',
       queueStrategy: 0,
     });

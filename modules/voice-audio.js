@@ -220,7 +220,7 @@ export function stopVoiceBuffer() {
   if (finir) finir(true);
 }
 
-function startBuffer(buffer, { rate = 1, beforeStart = null, afterStart = null, token = playToken } = {}) {
+function startBuffer(buffer, { rate = 1, volume = 1, beforeStart = null, afterStart = null, token = playToken } = {}) {
   const context = sharedAudioContext();
   if (!context) return Promise.resolve(false);
   // Un autre toucher est arrivé entre-temps : on ne lance pas ce son.
@@ -230,7 +230,13 @@ function startBuffer(buffer, { rate = 1, beforeStart = null, afterStart = null, 
     source = context.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = rate;
-    source.connect(context.destination);
+    let sortie = context.destination;
+    if (volume !== 1) { // Lot AL (A12-24) : « voix douce » ; réglé ici, le volume marche aussi sur iPhone
+      sortie = context.createGain();
+      sortie.gain.value = volume;
+      sortie.connect(context.destination);
+    }
+    source.connect(sortie);
   } catch {
     if (source) { try { source.disconnect(); } catch (err) { noteFailure('disconnect_failed'); } }
     noteFailure('source_failed');
