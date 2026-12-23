@@ -54,7 +54,9 @@ export function motDeLaFamille(card, { usine = null, word = null, lots = null } 
   if (!usine) return lexicon?.customized === true;
   if (!lexicon?.owned) return lexicon?.customized === true || [...CHAMPS_POSES, 'cat', ...CHAMPS_LIBRES].some((champ) => !pareil(card[champ], usine[champ]));
   const intacte = (depart) => [...CHAMPS_POSES, ...CHAMPS_LIBRES].every((champ) => vientDeLUsine(card, champ, { usine, word, depart }));
-  if (lexicon.customized !== true) return dateDeLAdulte(card, lots) && !intacte(true); // « Moi » avec le prénom : daté, mais jamais marqué
+  // « Moi » avec le prénom : daté, mais jamais marqué par la 11.06. Après une restauration, sa date est celle de toutes les cartes : la phrase
+  // « Je m'appelle… », que le lexique n'écrit jamais, dit encore que la carte est à la famille. Sinon l'enfant perdait son prénom.
+  if (lexicon.customized !== true) return CHAMPS_LIBRES.some((champ) => !pareil(card[champ], usine[champ])) || (dateDeLAdulte(card, lots) && !intacte(true));
   if (!intacte(false)) return true;
   return dateDeLAdulte(card, lots) && !(lexicon.applied && CHAMPS_POSES.every((champ) => pareil(card[champ], lexicon.applied[champ])));
 }
