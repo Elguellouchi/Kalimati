@@ -1,16 +1,17 @@
 // ex-abc.js — Journal scientifique des comportements à problème (méthode ABA / FBA : ABC + SEAT + Scatterplot).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, ui-icons.js, aba.js.
-// API exportée : suggestFunction, exportAbcCsv, abcSummaryCard, abcScreen, SETTING_EVENTS, ANTECEDENTS, BEHAVIORS, CONSEQUENCES, FUNCTIONS_SEAT, REPLACEMENTS…
-// État partagé : state.timerTick, state.timerStart, state.fn, state.fnManual, state.antecedents, state.consequences.
-// Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Dépendances : db.js, util.js, ui-icons.js, aba.js, error-log.js.
+// API exportée : suggestFunction, csvCell, exportAbcCsv, abcSummaryCard, abcScreen, SETTING_EVENTS, ANTECEDENTS, BEHAVIORS, CONSEQUENCES, FUNCTIONS_SEAT, REPLACEMENTS…
+// État partagé : aucun (l'état du formulaire est propre à chaque ouverture de l'écran).
+// Journal erreurs : caught_abc_* (enregistrement, lecture, suppression, export).
+// Tests : tools/test-lot-al-a14.mjs et les e2e généraux.
 // Journal scientifique des comportements à problème (méthode ABA / FBA : ABC + SEAT + Scatterplot).
 // Conçu pour les parents et la psychologue de la famille, dans l'espace adulte, 100 % hors ligne.
 import * as db from '../db.js';
 import { h, btn, uid, dayKey, addDays, percent, svgNode } from './util.js';
 import { iconLabel } from './ui-icons.js';
 import { clinic, INTERVENANTS, ENVIRONMENTS, profile } from './aba.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 export const SETTING_EVENTS = [
   { id: 'fatigue', label: '😴 Fatigue / mauvais sommeil' },
@@ -87,8 +88,20 @@ const fmtDur = (sec) => {
   const r = s % 60;
   return m ? `${m} min ${r ? `${r} s` : ''}`.trim() : `${r} s`;
 };
-const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+// Lot AL (A14-60) : une note qui commence par = + - @ n'est pas une formule pour le tableur (même règle que utterance-stats.js).
+export function csvCell(value) {
+  const text = String(value ?? '');
+  return `"${(/^[=+\-@\t\r\n]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+}
+const NON_PRECISEE = 'Non précisée';
+const PAGE = 25;
+const jourMois = (day) => `${String(day).slice(8)}/${String(day).slice(5, 7)}`; // Lot AL (A14-56) : le jour avant le mois
+const heure = (ts) => new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+// Valeur d'un champ « date et heure », à l'heure du téléphone.
+const champDate = (ts) => { const d = new Date(ts); return `${dayKey(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const noterErreur = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/ex-abc.js', sev: 'error' });
 
+// Lot AL (A14-53) : rien de coché, ou rien qui oriente = aucune fonction (null), jamais « Échappement » d'office.
 export function suggestFunction(antecedents, consequences) {
   const scores = { S: 0, E: 0, A: 0, T: 0 };
   antecedents.forEach((id) => {
@@ -100,7 +113,7 @@ export function suggestFunction(antecedents, consequences) {
     if (fn) scores[fn] += 2; // La conséquence maintient le comportement (poids x2 en FBA)
   });
   const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
-  return best && best[1] > 0 ? best[0] : 'E';
+  return best && best[1] > 0 ? best[0] : null;
 }
 
 export async function exportAbcCsv() {
@@ -111,10 +124,9 @@ export async function exportAbcCsv() {
     'consequences_C', 'fonction_SEAT', 'comportement_remplacement', 'notes',
   ];
   const rows = logs.map((l) => {
-    const d = new Date(l.ts);
     return [
       l.day,
-      d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+      heure(l.ts),
       labelOf(ENVIRONMENTS, l.place),
       labelOf(INTERVENANTS, l.intervenant),
       (l.setting || []).map((id) => labelOf(SETTING_EVENTS, id)).join(' | '),
@@ -131,7 +143,7 @@ export async function exportAbcCsv() {
   const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
   const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-abc-${dayKey()}.csv` });
   link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  setTimeout(() => URL.revokeObjectURL(link.href), 120000); // Lot AL (A04-40) : le téléphone peut demander où ranger le fichier
 }
 
 // Aperçu compact affiché directement dans le tableau de bord Progrès PEI
@@ -145,9 +157,8 @@ export function abcSummaryCard(logs, onOpen) {
     : '—';
   const fnCounts = { S: 0, E: 0, A: 0, T: 0 };
   weekLogs.forEach((l) => { if (fnCounts[l.fn] !== undefined) fnCounts[l.fn] += 1; });
-  const topFn = weekLogs.length
-    ? FUNCTIONS_SEAT.find((f) => f.id === Object.entries(fnCounts).sort((a, b) => b[1] - a[1])[0][0])
-    : null;
+  const [topId, topCount] = Object.entries(fnCounts).sort((a, b) => b[1] - a[1])[0];
+  const topFn = topCount ? FUNCTIONS_SEAT.find((f) => f.id === topId) : null;
 
   return h('section', { class: 'card-box abc-summary' },
     h('div', { class: 'row between' },
@@ -164,15 +175,18 @@ export function abcSummaryCard(logs, onOpen) {
 function seatDistributionChart(logs) {
   if (!logs.length) return h('p', { class: 'note' }, 'Aucune observation enregistrée sur la période.');
   const total = logs.length;
-  return h('div', { class: 'stack' }, FUNCTIONS_SEAT.map((f) => {
-    const count = logs.filter((l) => l.fn === f.id).length;
+  const row = (label, count, color) => {
     const pct = percent(count, total);
     return h('div', { class: 'seat-row' },
       h('div', { class: 'row between' },
-        h('strong', {}, `${f.code} · ${f.label}`),
+        h('strong', {}, label),
         h('span', { class: 'note' }, `${count} (${pct} %)`)),
-      h('div', { class: 'progress-bar' }, h('span', { style: { width: `${pct}%`, background: f.color } })));
-  }));
+      h('div', { class: 'progress-bar' }, h('span', { style: { width: `${pct}%`, background: color } })));
+  };
+  const sansFn = logs.filter((l) => !FUNCTIONS_SEAT.some((f) => f.id === l.fn)).length;
+  return h('div', { class: 'stack' },
+    ...FUNCTIONS_SEAT.map((f) => row(`${f.code} · ${f.label}`, logs.filter((l) => l.fn === f.id).length, f.color)),
+    sansFn ? row(NON_PRECISEE, sansFn, '#555') : null);
 }
 
 function scatterplotMatrix(logs) {
@@ -181,7 +195,7 @@ function scatterplotMatrix(logs) {
   const table = h('table', { class: 'scatter-table' },
     h('thead', {}, h('tr', {},
       h('th', {}, 'Créneau'),
-      ...days.map((d) => h('th', {}, `${d.slice(8)}/${d.slice(5, 7)}`)))),
+      ...days.map((d) => h('th', {}, jourMois(d))))),
     h('tbody', {}, ...SLOTS.map((slot) => h('tr', {},
       h('th', {}, slot.label),
       ...days.map((d) => {
@@ -256,35 +270,52 @@ function tsaraReflexBox() {
       h('p', { class: 'note' }, h('b', {}, '3. Prévention : '), c.prevent)))));
 }
 
+// Une observation vide. Le lieu et l'adulte viennent du dernier choix.
+const vide = (place, intervenant) => ({
+  setting: new Set(), antecedents: new Set(), consequences: new Set(),
+  behavior: BEHAVIORS[0].id, intensity: 2, fn: null, fnManual: false, replacement: 'none',
+  durationSec: 0, minutes: '0', note: '', when: '', place, intervenant,
+});
+
 export function abcScreen(nav) {
-  const state = {
-    setting: new Set(),
-    antecedents: new Set(),
-    behavior: BEHAVIORS[0].id,
-    intensity: 2,
-    consequences: new Set(),
-    fn: 'E',
-    fnManual: false,
-    replacement: 'none',
-    durationSec: 0,
-    timerStart: null,
-    timerTick: null,
-    place: clinic.environment || 'home',
-    intervenant: clinic.intervenant || 'parents',
-    filterFn: 'ALL',
-  };
+  const intervenantConnu = INTERVENANTS.some((x) => x.id === clinic.intervenant) ? clinic.intervenant : 'parents'; // Lot AL (A21-12)
+  const state = vide(clinic.environment || 'home', intervenantConnu);
+  // Hors du formulaire : chrono, filtre, lignes montrées, observation en cours de modification, brouillon mis de côté.
+  const vue = { timerStart: null, timerTick: null, filterFn: 'ALL', shown: PAGE, editing: null, draft: null, busy: false };
 
   const formStatus = h('span', { class: 'note' });
   const noteInput = h('input', { placeholder: 'Précision optionnelle (ex. refus de ranger la tablette)…', maxlength: 140 });
   const durInput = h('input', { type: 'number', min: 0, max: 180, value: '0', style: { width: '72px' } });
+  // Lot AL (A14-55) : le jour et l'heure de l'épisode, pour noter le soir ce qui s'est passé le matin.
+  const whenInput = h('input', { type: 'datetime-local', 'aria-label': 'Quand ?' });
   const chronoLabel = h('strong', {}, '00:00');
   const fnButtonsBox = h('div', { class: 'chip-grid' });
+  const formBox = h('section', { class: 'card-box stack' });
   const analysisBox = h('div', { class: 'stack' });
 
+  const showChrono = (sec) => { chronoLabel.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
   const stopChrono = () => {
-    if (state.timerTick) { clearInterval(state.timerTick); state.timerTick = null; }
-    state.timerStart = null;
+    if (vue.timerTick) { clearInterval(vue.timerTick); vue.timerTick = null; }
+    vue.timerStart = null;
   };
+  // Arrête le chrono et garde sa durée, à la seconde.
+  const keepChrono = () => {
+    if (!vue.timerStart) return;
+    state.durationSec = Math.max(1, Math.round((Date.now() - vue.timerStart) / 1000));
+    durInput.value = String(Math.max(1, Math.round(state.durationSec / 60)));
+    showChrono(state.durationSec);
+    stopChrono();
+  };
+  // Lot AL (A14-51) : la durée écrite à la main remplace celle du chrono.
+  durInput.oninput = () => {
+    stopChrono();
+    state.durationSec = 0;
+    showChrono(0);
+    chronoBtn.replaceChildren(...iconLabel('timer', 'Démarrer chrono'));
+  };
+  whenInput.oninput = () => { state.when = whenInput.value; };
+  // Tant que l'adulte n'a pas choisi d'heure, le champ montre l'heure qui sera notée : maintenant.
+  formBox.onpointerdown = () => { if (!state.when) whenInput.value = champDate(Date.now()); };
 
   const renderFnChips = () => {
     fnButtonsBox.replaceChildren(...FUNCTIONS_SEAT.map((f) => h('button', {
@@ -334,52 +365,127 @@ export function abcScreen(nav) {
   };
 
   const chronoBtn = btn(iconLabel('timer', 'Démarrer chrono'), () => {
-    if (state.timerStart) {
-      state.durationSec = Math.round((Date.now() - state.timerStart) / 1000);
-      durInput.value = String(Math.max(1, Math.round(state.durationSec / 60)));
-      stopChrono();
+    if (vue.timerStart) {
+      keepChrono();
       chronoBtn.replaceChildren(...iconLabel('timer', 'Relancer chrono'));
-    } else {
-      state.timerStart = Date.now();
-      chronoBtn.replaceChildren(...iconLabel('square', 'Arrêter chrono'));
-      state.timerTick = setInterval(() => {
-        const s = Math.round((Date.now() - state.timerStart) / 1000);
-        const mm = String(Math.floor(s / 60)).padStart(2, '0');
-        const ss = String(s % 60).padStart(2, '0');
-        chronoLabel.textContent = `${mm}:${ss}`;
-        state.durationSec = s;
-      }, 500);
+      return;
     }
+    vue.timerStart = Date.now();
+    chronoBtn.replaceChildren(...iconLabel('square', 'Arrêter chrono'));
+    vue.timerTick = setInterval(() => {
+      if (!chronoLabel.isConnected) { stopChrono(); return; } // Lot AL (A14-58) : écran quitté par un autre chemin
+      showChrono(Math.round((Date.now() - vue.timerStart) / 1000));
+    }, 500);
   }, 'ghost');
 
+  // Remplit tout le formulaire avec une observation (vide, brouillon ou ancienne), puis le redessine.
+  const fill = (values) => {
+    stopChrono();
+    Object.assign(state, values);
+    noteInput.value = state.note;
+    durInput.value = state.minutes;
+    showChrono(state.durationSec);
+    whenInput.max = champDate(Date.now());
+    whenInput.value = state.when || champDate(Date.now());
+    chronoBtn.replaceChildren(...iconLabel('timer', 'Démarrer chrono'));
+    renderFnChips();
+    drawForm();
+  };
+  const snapshot = () => { keepChrono(); return { ...state, minutes: durInput.value, note: noteInput.value }; };
+
+  // Lot AL (A14-55) : « Modifier » recharge une observation ; le brouillon en cours est mis de côté puis remis.
+  const edit = (log) => {
+    if (vue.busy) return;
+    if (!vue.editing) vue.draft = snapshot();
+    vue.editing = log;
+    formStatus.textContent = '';
+    fill({
+      setting: new Set(log.setting || []), antecedents: new Set(log.antecedents || []), consequences: new Set(log.consequences || []),
+      behavior: log.behavior, intensity: log.intensity, fn: log.fn || null, fnManual: Boolean(log.fn), replacement: log.replacement || 'none',
+      durationSec: Math.max(0, log.durationSec || 0), minutes: String(log.durationSec > 0 ? Math.max(1, Math.round(log.durationSec / 60)) : 0),
+      note: log.note || '', when: champDate(log.ts), place: log.place, intervenant: log.intervenant,
+    });
+    formBox.scrollIntoView?.({ block: 'start' });
+  };
+  const endEdit = () => {
+    const draft = vue.draft;
+    vue.editing = null;
+    vue.draft = null;
+    fill(draft || vide(state.place, state.intervenant));
+  };
+
+  // Lot AL (A14-50) : une lecture en panne le dit, elle ne laisse pas l'écran vide sans un mot.
   async function refreshAnalysis() {
-    const all = (await db.getAllAbcLogs()).sort((a, b) => b.ts - a.ts);
+    let logs;
+    try { logs = await db.getAllAbcLogs(); } catch {
+      noterErreur('caught_abc_lecture');
+      analysisBox.replaceChildren(h('p', { class: 'note' }, 'Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.'));
+      return;
+    }
+    drawAnalysis(logs.sort((a, b) => b.ts - a.ts));
+  }
+
+  function historyRow(l) {
+    const fnObj = FUNCTIONS_SEAT.find((f) => f.id === l.fn);
+    const intObj = INTENSITIES.find((i) => i.id === l.intensity);
+    const names = (list, ids) => ids.flatMap((id, i) => [i ? ', ' : '', h('span', {}, labelOf(list, id))]);
+    const rowStatus = h('span', { class: 'note' });
+    // Lot AL (A16-03) : deux touchers pour supprimer.
+    let sure = false;
+    const remove = btn(iconLabel('trash-2', 'Supprimer'), async () => {
+      if (!sure) {
+        sure = true;
+        remove.replaceChildren('Supprimer ?');
+        setTimeout(() => { sure = false; remove.replaceChildren(...iconLabel('trash-2', 'Supprimer')); }, 4000);
+        return;
+      }
+      if (remove.disabled) return;
+      remove.disabled = true;
+      try { await db.deleteAbcLog(l.id); } catch {
+        noterErreur('caught_abc_suppression');
+        remove.disabled = false;
+        rowStatus.textContent = 'Suppression impossible : le stockage du téléphone refuse l’écriture.';
+        return;
+      }
+      if (vue.editing?.id === l.id) endEdit(); // sinon « Enregistrer » la ferait revenir
+      refreshAnalysis();
+    }, 'ghost tiny');
+    // Lot AL (A14-59) : un morceau par élément, pour que chacun soit traduit en darija et en arabe.
+    return h('div', { class: 'abc-history-row' },
+      h('div', { class: 'row between' },
+        h('strong', {}, `${jourMois(l.day)} ${heure(l.ts)} · `, h('span', {}, labelOf(BEHAVIORS, l.behavior))),
+        h('span', { class: 'chip', style: { background: `${fnObj?.color || '#555555'}20`, color: fnObj?.color || '#333' } },
+          fnObj ? [`${fnObj.code} · `, h('span', {}, fnObj.label.split(' ')[0])] : (l.fn || NON_PRECISEE))),
+      h('p', { class: 'note' },
+        h('span', {}, `Intensité : ${intObj?.label || l.intensity}`), ' · ',
+        h('span', {}, `Durée : ${fmtDur(l.durationSec)}`), ' · ',
+        h('span', {}, labelOf(ENVIRONMENTS, l.place)),
+        l.antecedents?.length ? [' · ', h('span', {}, 'A (avant) : '), ...names(ANTECEDENTS, l.antecedents)] : null,
+        l.consequences?.length ? [' · ', h('span', {}, 'C (après) : '), ...names(CONSEQUENCES, l.consequences)] : null,
+        l.replacement && l.replacement !== 'none' ? [' · ', h('span', {}, 'Remplacement : '), h('span', {}, labelOf(REPLACEMENTS, l.replacement))] : null,
+        l.note ? [' · ', h('span', { translate: 'no' }, `« ${l.note} »`)] : null),
+      h('div', { class: 'row' }, btn('✏️ Modifier', () => edit(l), 'ghost tiny'), remove, rowStatus));
+  }
+
+  function drawAnalysis(all) {
     const today = dayKey();
     const last30 = new Set(Array.from({ length: 30 }, (_, i) => addDays(today, -i)));
     const logs30 = all.filter((l) => last30.has(l.day));
-    const filtered = state.filterFn === 'ALL' ? all : all.filter((l) => l.fn === state.filterFn);
+    const filtered = vue.filterFn === 'ALL' ? all : all.filter((l) => l.fn === vue.filterFn);
     const fctUsed = logs30.filter((l) => l.replacement && l.replacement !== 'none').length;
+    const more = filtered.length - vue.shown;
 
-    const filterBar = h('div', { class: 'row' },
-      ...[{ id: 'ALL', label: 'Tous' }, ...FUNCTIONS_SEAT.map((f) => ({ id: f.id, label: `${f.code} · ${f.label.split(' ')[0]}` }))].map((opt) =>
-        btn(opt.label, () => { state.filterFn = opt.id; refreshAnalysis(); }, state.filterFn === opt.id ? 'primary' : 'ghost')));
-
-    const historyRows = filtered.slice(0, 25).map((l) => {
-      const d = new Date(l.ts);
-      const fnObj = FUNCTIONS_SEAT.find((f) => f.id === l.fn);
-      const intObj = INTENSITIES.find((i) => i.id === l.intensity);
-      return h('div', { class: 'abc-history-row' },
-        h('div', { class: 'row between' },
-          h('strong', {}, `${l.day.slice(5)} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · ${labelOf(BEHAVIORS, l.behavior)}`),
-          h('span', { class: 'chip', style: { background: `${fnObj?.color || '#555'}20`, color: fnObj?.color || '#333' } }, fnObj ? `${fnObj.code} · ${fnObj.label.split(' ')[0]}` : l.fn)),
-        h('p', { class: 'note' },
-          `Intensité : ${intObj?.label || l.intensity} · Durée : ${fmtDur(l.durationSec)} · ${labelOf(ENVIRONMENTS, l.place)}`
-          + (l.antecedents?.length ? ` · A : ${l.antecedents.map((x) => labelOf(ANTECEDENTS, x)).join(', ')}` : '')
-          + (l.consequences?.length ? ` · C : ${l.consequences.map((x) => labelOf(CONSEQUENCES, x)).join(', ')}` : '')
-          + (l.replacement && l.replacement !== 'none' ? ` · Remplacement : ${labelOf(REPLACEMENTS, l.replacement)}` : '')
-          + (l.note ? ` · « ${l.note} »` : '')),
-        h('div', { class: 'row' }, btn(iconLabel('trash-2', 'Supprimer'), async () => { await db.deleteAbcLog(l.id); refreshAnalysis(); }, 'ghost tiny')));
-    });
+    const filterBtn = (id, content) => btn(content, () => { vue.filterFn = id; vue.shown = PAGE; refreshAnalysis(); }, vue.filterFn === id ? 'primary' : 'ghost');
+    const filterBar = h('div', { class: 'row' }, filterBtn('ALL', 'Tous'),
+      ...FUNCTIONS_SEAT.map((f) => filterBtn(f.id, [`${f.code} · `, h('span', {}, f.label.split(' ')[0])])));
+    const exportStatus = h('span', { class: 'note' });
+    const exportBtn = btn(iconLabel('download', `Exporter CSV${profile.psy ? ` (${profile.psy})` : ' (thérapeute)'}`), async () => {
+      exportStatus.textContent = '';
+      try { await exportAbcCsv(); } catch {
+        noterErreur('caught_abc_export');
+        exportStatus.textContent = 'Export impossible pour le moment.';
+      }
+    }, 'ghost');
 
     analysisBox.replaceChildren(
       h('section', { class: 'card-box' },
@@ -399,53 +505,68 @@ export function abcScreen(nav) {
       h('section', { class: 'card-box' },
         h('div', { class: 'row between' },
           h('h3', {}, `📋 Historique (${filtered.length})`),
-          btn(iconLabel('download', `Exporter CSV${profile.psy ? ` (${profile.psy})` : ' (thérapeute)'}`), exportAbcCsv, 'ghost')),
+          exportBtn, exportStatus),
         filterBar,
-        filtered.length ? h('div', { class: 'stack' }, historyRows) : h('p', { class: 'note' }, 'Aucune entrée pour ce filtre.')));
+        filtered.length ? h('div', { class: 'stack' }, filtered.slice(0, vue.shown).map(historyRow)) : h('p', { class: 'note' }, 'Aucune entrée pour ce filtre.'),
+        // Lot AL (A14-57) : les épisodes plus anciens restent visibles et modifiables.
+        more > 0 ? btn(`Voir plus (${more})`, () => { vue.shown += PAGE; refreshAnalysis(); }, 'ghost') : null));
   }
 
-  renderFnChips();
-  refreshAnalysis();
+  // Le moment de l'épisode : celui choisi par l'adulte (jamais dans le futur), sinon l'heure exacte d'origine ou maintenant.
+  const momentOf = () => {
+    const original = vue.editing;
+    if (original && state.when === champDate(original.ts)) return original.ts;
+    const chosen = state.when ? new Date(state.when).getTime() : NaN;
+    return Number.isFinite(chosen) ? Math.min(chosen, Date.now()) : Date.now();
+  };
 
   const saveBtn = btn(iconLabel('check-circle-2', 'Enregistrer l’observation ABC'), async () => {
-    if (state.timerStart) stopChrono();
-    const minVal = parseFloat(durInput.value || '0') || 0;
-    const durSec = state.durationSec > 0 ? state.durationSec : Math.round(minVal * 60);
-    const now = new Date();
+    if (vue.busy) return; // Lot AL (A14-52) : un double toucher ne crée qu'un épisode
+    vue.busy = true;
+    saveBtn.disabled = true;
+    formStatus.textContent = '';
+    keepChrono();
+    const minutes = Math.min(180, Math.max(0, parseFloat(durInput.value) || 0));
+    const ts = momentOf();
     const entry = {
-      id: uid('abc'),
-      ts: now.getTime(),
-      day: dayKey(now),
+      ...(vue.editing || {}),
+      id: vue.editing?.id || uid('abc'),
+      ts,
+      day: dayKey(new Date(ts)),
       place: state.place,
       intervenant: state.intervenant,
       setting: [...state.setting],
       antecedents: [...state.antecedents],
       behavior: state.behavior,
       intensity: state.intensity,
-      durationSec: durSec,
+      durationSec: state.durationSec > 0 ? state.durationSec : Math.round(minutes * 60),
       consequences: [...state.consequences],
-      fn: state.fn,
+      fn: state.fn || '',
       replacement: state.replacement,
       note: noteInput.value.trim(),
     };
-    await db.addAbcLog(entry);
+    if (vue.editing) entry.updatedAt = Date.now();
+    try { await db.addAbcLog(entry); } catch {
+      // Lot AL (A14-50) : rien n'est effacé du formulaire, l'adulte peut réessayer.
+      noterErreur('caught_abc_non_enregistre');
+      formStatus.textContent = '⚠️ Observation non enregistrée. Libérez de la place dans le téléphone, puis réessayez.';
+      return;
+    } finally {
+      setTimeout(() => { vue.busy = false; saveBtn.disabled = false; }, 800);
+    }
     formStatus.textContent = 'Observation ABC enregistrée ✅';
-    state.durationSec = 0;
-    chronoLabel.textContent = '00:00';
-    chronoBtn.replaceChildren(...iconLabel('timer', 'Démarrer chrono'));
-    durInput.value = '0';
-    noteInput.value = '';
-    state.fnManual = false;
+    // Lot AL (A14-54) : l'observation suivante repart de zéro ; seuls le lieu et l'adulte restent.
+    if (vue.editing) endEdit(); else fill(vide(state.place, state.intervenant));
     await refreshAnalysis();
   }, 'primary');
 
-  return h('div', { class: 'screen' },
-    h('div', { class: 'nav-btns' }, btn('← Retour aux Progrès', () => { stopChrono(); nav.back(); }, 'back-btn')),
-    h('h2', {}, '📝 Suivi scientifique ABC (FBA)'),
-    h('p', { class: 'note' }, 'Saisie rapide en 4 étapes selon le protocole ABA d’évaluation fonctionnelle (Antécédent · Comportement · Conséquence · Fonction SEAT).'),
-    tsaraReflexBox(),
-    h('section', { class: 'card-box stack' },
+  function drawForm() {
+    formBox.replaceChildren(
+      vue.editing ? h('div', { class: 'row between' },
+        h('strong', {}, `✏️ ${jourMois(vue.editing.day)} ${heure(vue.editing.ts)}`),
+        btn('Annuler', () => { if (!vue.busy) { formStatus.textContent = ''; endEdit(); } }, 'ghost tiny')) : '',
       h('h3', {}, '1. Contexte & Facteurs déclenchants (Setting Events)'),
+      h('div', { class: 'row' }, h('small', { class: 'note' }, 'Quand ?'), whenInput),
       h('div', { class: 'row' },
         h('div', {}, h('small', { class: 'note' }, 'Lieu'), singleChipGroup(ENVIRONMENTS, state.place, (v) => { state.place = v; })),
         h('div', {}, h('small', { class: 'note' }, 'Intervenant'), singleChipGroup(INTERVENANTS, state.intervenant, (v) => { state.intervenant = v; }))),
@@ -464,6 +585,17 @@ export function abcScreen(nav) {
       h('small', { class: 'note' }, 'Comportement de remplacement enseigné / utilisé :'),
       singleChipGroup(REPLACEMENTS, state.replacement, (v) => { state.replacement = v; }),
       noteInput,
-      h('div', { class: 'row' }, saveBtn, formStatus)),
+      h('div', { class: 'row' }, saveBtn, formStatus));
+  }
+
+  fill(state);
+  refreshAnalysis();
+
+  return h('div', { class: 'screen' },
+    h('div', { class: 'nav-btns' }, btn('← Retour aux Progrès', () => { stopChrono(); nav.back(); }, 'back-btn')),
+    h('h2', {}, '📝 Suivi scientifique ABC (FBA)'),
+    h('p', { class: 'note' }, 'Saisie rapide en 4 étapes selon le protocole ABA d’évaluation fonctionnelle (Antécédent · Comportement · Conséquence · Fonction SEAT).'),
+    tsaraReflexBox(),
+    formBox,
     analysisBox);
 }
