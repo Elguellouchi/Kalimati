@@ -96,7 +96,7 @@ export const TX_NL = {
   'studioLife': '🏠 In het echt',
   'studioMirror': '🪞 Toverspiegel',
   'showMe': 'Laat me zien: {word}',
-  'howFeels': 'Hoe voelt zij zich?',
+  'howFeels': 'Hoe voelt het kind zich?',
   'adultText': 'Tekst voor de volwassene',
   'again': '➜ Nog eens',
   'photosStay': 'De foto’s blijven op deze telefoon.',
@@ -284,7 +284,7 @@ export const GOAL_NL = {
   'R.7': 'Minsommen met plaatjes (tot 10)',
   'R.8': 'Het ontbrekende getal vinden (tot 20)',
   'S.4': 'Moeilijke lijnen (zigzag, kantelen, lussen)',
-  'S.5': 'De naam van haar zus en korte woorden overschrijven',
+  'S.5': 'De naam van een zus of broer en korte woorden overschrijven',
   'T.4': 'Een gehoord woord samenstellen, met het plaatje',
   'U.4': 'Kleren kiezen volgens het weer',
   'V.4': 'De tafel dekken voor het gezin',
@@ -329,13 +329,13 @@ export const EMOTION_NL = {
   'fier': 'Trots',
 };
 export const SITUATION_NL = {
-  'partage': '{sister} deelt haar speelgoed met {name}',
+  'partage': '{sister} deelt speelgoed met {name}',
   'glace': 'Het ijsje is op de grond gevallen',
   'bruit': 'Er is een heel hard geluid',
   'dodo': 'Het is tijd om te slapen',
   'casse': 'Iemand heeft mijn puzzel kapotgemaakt',
-  'genou': '{name} is op haar knie gevallen',
-  'bravo': '{name} heeft haar werk helemaal alleen afgemaakt',
+  'genou': '{name} heeft pijn aan de knie',
+  'bravo': '{name} heeft het werk helemaal zelf afgemaakt',
   'calin': 'Knuffelen met mama op de bank',
 };
 export const STORY_NL = {

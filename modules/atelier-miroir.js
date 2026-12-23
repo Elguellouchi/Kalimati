@@ -52,7 +52,7 @@ export function mirrorWorkshop(ctx = {}) {
   let recorded = 0;
 
   // Lot AL (A15-37) : une seule source par visage, le mot écrit est le mot dit. Avant, l'enfant lisait « مقلق » et entendait
-  // « مغضوب ». Darija : les mots enregistrés de la page Émotions. Autres langues : le mot des cartes, accordé avec l'enfant.
+  // « مغضوب ». Darija : les mots enregistrés de la page Émotions. Accordés avec l'enfant si le parent a répondu (réponse 25). Autres langues : le mot des cartes, accordé aussi.
   const darija = (face) => darijaDuVisage(face.id, aSaVoix);
   const label = (face) => (lang === 'dr' ? darija(face) : (lang === 'fr' ? face.fr : motEmotion(faceById(face.id), lang)));
   const say = (text) => (arabic ? speak(text, { lang: 'ar' }) : speak(text));

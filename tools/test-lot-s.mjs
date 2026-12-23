@@ -902,8 +902,8 @@ await check('exTx et tx darija : ttfel / الطفل, jamais {name} ni lwld/ال�
   try {
     aba.profile.name = 'PRENOMTEST'; // nom inventé, jamais un vrai prénom
     assert.equal(exI18n.exTx('Trouve le même :', 'fr'), 'Trouve le même :', '2 arguments en français');
-    assert.equal(exI18n.exTx('Trouve le même :', 'ar'), 'اعثر على نفس الشيء:', 'arabe standard inchangé');
-    assert.equal(exI18n.exTx('Trouve le même', 'ar'), 'اعثر على نفس الشيء');
+    assert.equal(exI18n.exTx('Trouve le même :', 'ar'), 'نبحث عن نفس الشيء:', '11.07 (réponse 28) : arabe, « nous » pour tous');
+    assert.equal(exI18n.exTx('Trouve le même', 'ar'), 'نبحث عن نفس الشيء');
     lang.setDarijaScript('latin');
     assert.equal(exI18n.exTx('Trouve le même :', 'dr'), 'L9a li kif kif :', 'darija latine');
     lang.setDarijaScript('arabe');
@@ -936,7 +936,7 @@ await check('exTx et tx darija : ttfel / الطفل, jamais {name} ni lwld/ال�
         : 'المرايا كتوري الطفل راسو. ما كيتسجل والو.', `exMirrorNote exact (${script})`);
     }
     const ar = exI18n.exTx(key, 'ar');
-    assert.equal(ar, 'لا تسأل: انتظر أن يسمي الطفل الصورة.', 'arabe standard inchangé');
+    assert.equal(ar, 'لا تسألوا: انتظروا أن يسمي الطفل الصورة.', '11.07 (réponse 28) : arabe, l’adulte au pluriel comme en français');
   } finally {
     aba.profile.name = originalName;
     lang.setDarijaScript(originalScript);
@@ -965,7 +965,7 @@ await check('exInstruction/exPraise : étapes 1–2, 3–4, 5–6 en darija lati
       {
         lang: 'ar', script: 'arabe',
         instrKey: 'Trouve le même',
-        instr: { short: 'اعثر على نفس الشيء', normal: 'اعثر على نفس الشيء:', long: ['ابحث عن الصورة نفسها', 'أرني الصورة نفسها', 'أين الصورة نفسها؟'] },
+        instr: { short: 'نبحث عن نفس الشيء', normal: 'نبحث عن نفس الشيء:', long: ['نبحث عن الصورة نفسها', 'نشير إلى الصورة نفسها', 'أين الصورة نفسها؟'] }, // 11.07 (réponse 28)
         praiseKey: 'Bravo !',
         praise: { short: 'أحسنت!', normal: 'أحسنت!', long: ['أحسنت، هذا جيد!', 'ممتاز!', 'رائع!'] },
       },

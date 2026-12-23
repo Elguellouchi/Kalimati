@@ -83,8 +83,7 @@ function lireBlob(blob, { rate = 1, onResult = null, cardId = null } = {}) {
     },
   });
   if (buffered) {
-    // Le décodage ou le démarrage Web Audio a échoué : on repasse au lecteur habituel,
-    // pour ne jamais rendre muette une voix qui jouait avant. Sauf si l'enfant a touché autre chose entre-temps.
+    // Le décodage ou le démarrage Web Audio a échoué : on repasse au lecteur habituel, pour ne jamais rendre muette une voix qui jouait avant. Sauf si l'enfant a touché autre chose entre-temps.
     return buffered.then((ok) => (ok || token !== queueToken ? true : playBlobElement(blob, { rate, onResult, cardId })));
   }
   return playBlobElement(blob, { rate, onResult, cardId });

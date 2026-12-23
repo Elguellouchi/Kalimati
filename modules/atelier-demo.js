@@ -35,15 +35,15 @@ export const ATELIER_DEMO_KEYS = Object.freeze({
 export const CONSIGNES = Object.freeze({
   miroir: {
     fr: 'Choisis un visage, imite-le, puis touche le gros bouton.',
-    dr: 'ختار وجه، قلّدو، ومن بعد دق على الزر الكبير.',
+    dr: 'نختارو وجه، نقلدوه، ومن بعد ندقو على الزر الكبير.',
   },
   syllabes: {
     fr: 'Prends une syllabe et pose-la dans la bonne case, dans l’ordre du mot.',
-    dr: 'خد سيلاب وحطها فالمكان الصحيح، على ترتيب الكلمة.',
+    dr: 'ناخدو سيلاب ونحطوها فالمكان الصحيح، على ترتيب الكلمة.',
   },
   ecriture: {
     fr: 'Choisis une forme et trace lentement. La tolérance est large : le trait peut passer à côté.',
-    dr: 'ختار شكل وارسمو بشوية. السماح واسع: الخط يقدر يعدي من الجناب.',
+    dr: 'نختارو شكل ونرسموه بشوية. السماح واسع: الخط يقدر يعدي من الجناب.',
   },
 });
 

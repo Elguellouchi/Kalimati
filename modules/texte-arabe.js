@@ -244,7 +244,7 @@ function traduire(text, lang, depth) {
   const size = /^(~?[\d.,\s]+) ?(Mo|Ko|Go)$/.exec(source);
   if (size) return `${size[1].trim()} ${{ Mo: 'ميغا', Ko: 'كيلو', Go: 'جيغا' }[size[2]]}`;
   const show = /^Montre ?: (.+)$/.exec(source);
-  if (show) return `${lang === 'dr' ? 'وري' : 'أرني'}: ${localize(show[1], lang, depth + 1)}`;
+  if (show) return `${lang === 'dr' ? 'وري' : 'نشير إلى'}: ${localize(show[1], lang, depth + 1)}`;
   // « Y.3 — Équilibre sur un pied 3 secondes » : le numéro de l'objectif, puis son titre (A16-50).
   const objectif = /^([A-Z]\.\d{1,2} ?(?:—|–|·|:|-) ?)(.+)$/.exec(source);
   if (objectif) { const titre = localize(objectif[2], lang, depth + 1); if (!hasFrench(titre)) return objectif[1] + titre; }

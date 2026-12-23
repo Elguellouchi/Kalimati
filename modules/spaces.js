@@ -38,6 +38,7 @@ import { ateliersScreen } from './ateliers-n3.js';
 import { tx, goalTitle, routineText } from './section-i18n.js';
 import { cardWord, isAmazighLang } from './languages.js';
 import { carteVisage, darijaDuVisage, motVisage } from './section-i18n-emotions.js';
+import { accordFrancais } from './accord-enfant.js';
 import { isStudyMode } from './study-mode.js';
 import { effectiveChoices } from './level-engine.js';
 import { appIcon } from './ui-icons.js';
@@ -104,7 +105,7 @@ const KID_COPY = {
   },
   // Lot AE : darija simple, en lettres arabes (à relire par un locuteur natif). Darija latine : l'arabe, comme avant.
   dr: {
-    gamesTitle: 'اللعب', gamesSub: 'ختار لعبة مع {name}',
+    gamesTitle: 'اللعب', gamesSub: 'نختارو لعبة مع {name}',
     parcours: 'الطريق ديال صوتي', parcoursSub: 'النفاخة كتكبر ملي كنهضر',
     ateliers: 'الورشات', ateliersSub: 'المراية، المقاطع، الكتابة',
     seeTitle: 'كنشوف', seeSub: 'كنعرف حوايج الدار',
@@ -116,13 +117,13 @@ const KID_COPY = {
     objectives: 'أهداف هذا الفصل', nextGoals: 'من بعد',
     chipProgress: 'باقي', chipDone: 'صافي', chipTodo: 'مازال',
     successes: 'جاوبتي مزيان {n} من {max}', notStarted: 'مازال ما بدينا',
-    emotionsTitle: 'كيفاش كنحس؟', emotionsSub: 'قيس الوجه اللي كيشبه ليك',
-    calmNeed: 'بغيت نرتاح', calmNeedSub: 'نتنفس، نحسب، نطلب استراحة', open: 'حل',
-    dayTitle: 'نهاري', dayParents: 'نقدرو نبدلو الترتيب: سول واحد كبير.',
+    emotionsTitle: 'كيفاش كنحس؟', emotionsSub: 'نقيس الوجه اللي كيشبه ليا',
+    calmNeed: 'بغيت نرتاح', calmNeedSub: 'نتنفس، نحسب، نطلب استراحة', open: 'نحلو',
+    dayTitle: 'نهاري', dayParents: 'نقدرو نبدلو الترتيب: نسولو واحد كبير.',
     level: 'المستوى {n}',
   },
   ar: {
-    gamesTitle: 'الألعاب', gamesSub: 'اختر نشاطا مع {name}',
+    gamesTitle: 'الألعاب', gamesSub: 'نختار نشاطا مع {name}',
     parcours: 'مساري في الصوت', parcoursSub: 'البالون الذي ينتفخ عندما أتكلم',
     ateliers: 'ورشات', ateliersSub: 'المرآة، المقاطع، الكتابة',
     seeTitle: 'أنظر', seeSub: 'أتعرّف على أشياء البيت',
@@ -134,15 +135,15 @@ const KID_COPY = {
     objectives: 'أهداف هذا الفصل', nextGoals: 'بعد ذلك',
     chipProgress: 'جاري', chipDone: 'تم', chipTodo: 'لم يبدأ',
     successes: '{n} نجاحات من {max}', notStarted: 'لم يبدأ بعد',
-    emotionsTitle: 'كيف أشعر؟', emotionsSub: 'المس الوجه الذي يشبهك',
-    calmNeed: 'أحتاج إلى الهدوء', calmNeedSub: 'نتنفس، نعد، نطلب راحة', open: 'افتح',
-    dayTitle: 'يومي', dayParents: 'يمكن تغيير الترتيب: اطلب من شخص كبير.',
+    emotionsTitle: 'كيف أشعر؟', emotionsSub: 'ألمس الوجه الذي يشبهني',
+    calmNeed: 'أحتاج إلى الهدوء', calmNeedSub: 'نتنفس، نعد، نطلب راحة', open: 'فتح',
+    dayTitle: 'يومي', dayParents: 'يمكن تغيير الترتيب: نسأل شخصا كبيرا.',
     level: 'المستوى {n}',
   },
 };
 function kidText(key, lang, vars) {
   const table = KID_COPY[lang] || TEXTES_JEUX_MONDE[lang] || KID_COPY.fr; // l'amazigh attend un relecteur : français
-  const raw = table[key] ?? KID_COPY.fr[key] ?? key;
+  const raw = accordFrancais(table[key] ?? KID_COPY.fr[key] ?? key); // 11.07 (réponse 25)
   return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars && vars[name] !== undefined ? String(vars[name]) : match));
 }
 

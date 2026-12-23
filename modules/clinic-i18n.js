@@ -1,6 +1,6 @@
 // clinic-i18n.js — Libellés des ateliers cliniques et des ajouts au cœur de communication (v10.15).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : clinic-i18n-dr.js, clinic-i18n-dr-ar.js, clinic-i18n-ar.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js, i18n-pt.js…
+// Dépendances : accord-enfant.js, clinic-i18n-dr.js, clinic-i18n-dr-ar.js, clinic-i18n-ar.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js, i18n-pt.js…
 // API exportée : clinicT, nomsDesPortes, phrasesTraduites, CLINIC_FR.
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -9,6 +9,7 @@
 // Le français est la source ; les traductions sont demandées à OpenAI hors ligne par
 // tools/gen-clinic-i18n.mjs et rangées dans clinic-i18n-dr.js (arabizi), clinic-i18n-dr-ar.js
 // (darija en lettres arabes) et clinic-i18n-ar.js (arabe standard). Rien ne part au serveur à l'usage.
+import { accordFrancais } from './accord-enfant.js';
 import { CLINIC_DR } from './clinic-i18n-dr.js';
 import { CLINIC_DRA } from './clinic-i18n-dr-ar.js';
 import { CLINIC_AR } from './clinic-i18n-ar.js';
@@ -159,7 +160,7 @@ export const nomsDesPortes = (lang) => ({
 export function clinicT(key, langue = 'fr', vars) {
   const lang = langueEcran(langue); // Lot AG : jamais de français par défaut en darija ou en arabe
   const table = TABLES[lang] ? TABLES[lang]() : CLINIC_FR;
-  const raw = table[key] ?? CLINIC_FR[key] ?? key;
+  const raw = accordFrancais(table[key] ?? CLINIC_FR[key] ?? key); // 11.07 (réponse 25) : « Où je suis allée » pour une fille
   const values = key === 'clinicMoreInGames'
     ? { ...nomsDesPortes(lang), ...(vars || {}) }
     : vars;

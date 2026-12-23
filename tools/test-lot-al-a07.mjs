@@ -437,7 +437,7 @@ sur(lock, 'pointerdown'); await attendre(100); sur(lock, 'pointerup'); await att
 sur(lock, 'pointerdown'); const feuille = document.getElementById('hold-sheet'); verifier(/Restez appuyé/.test(feuille.textContent), 'feuille en français');
 await attendre(260); egal(etat.parent, true, 'cadenas : 3 secondes ouvrent'); sur(lock, 'pointerup'); lock.click(); egal(etat.parent, true, 'A07-41 : garder le doigt longtemps referme');
 await attendre(120); avance += 2000; lock.click(); egal(etat.parent, false, 'cadenas : un toucher referme');
-etat.lang = 'dr'; sur(lock, 'pointerdown'); verifier(/بقى ضاغط/.test(feuille.textContent), 'A07-42 : feuille restée en français'); sur(lock, 'pointerup');
+etat.lang = 'dr'; sur(lock, 'pointerdown'); verifier(/بقاو ضاغطين/.test(feuille.textContent), 'A07-42 : feuille restée en français'); sur(lock, 'pointerup');
 sur(lock, 'keydown', { key: 'Enter' }); await attendre(200); egal(etat.parent, true, 'cadenas : Entrée gardée 3 secondes'); const rep = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Enter', repeat: true }); lock.dispatchEvent(rep); verifier(rep.defaultPrevented, 'A07-41 : la répétition d’Entrée referme');
 { // le démarrage d'un professionnel
   const { createProfileJourney } = await mod('modules/profile-journey.js'); const { ONBOARDING_KEY } = await mod('modules/onboarding.js');

@@ -403,7 +403,7 @@ const direExemple = (text, opts) => {
 };
 const e6 = coachGame('E.6', (rand) => {
   const [emoji, text, opts] = rPick(rand, VOICES);
-  return { item: text, body: [bigCard(emoji, text), btn('🔊 Exemple', () => direExemple(text, opts), 'primary')], ask: AR.inArabic() ? `${getActiveLang() === 'dr' ? 'ڭول' : 'قل'} «صباح الخير» ب${arabicText(text)}` : `Dis « Bonjour » avec une ${text.toLowerCase()}`, labels: { plus: 'Voix adaptée ✅' } };
+  return { item: text, body: [bigCard(emoji, text), btn('🔊 Exemple', () => direExemple(text, opts), 'primary')], ask: AR.inArabic() ? `${getActiveLang() === 'dr' ? 'ڭول' : 'نقول'} «صباح الخير» ب${arabicText(text)}` : `Dis « Bonjour » avec une ${text.toLowerCase()}`, labels: { plus: 'Voix adaptée ✅' } };
 });
 
 // ---------- F : demandes ----------

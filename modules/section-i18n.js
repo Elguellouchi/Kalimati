@@ -1,6 +1,6 @@
 // section-i18n.js — textes des espaces Jeux, Ma journée, Émotions et Cabinet, dans les 11 langues de l'application.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17). Lot AL (A19-46) : en-tête remis à jour.
-// Dépendances : languages.js, texte-dit.js, section-i18n-dr.js, section-i18n-dr-ar.js, section-i18n-ar.js, section-i18n-monde.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js…
+// Dépendances : languages.js, texte-dit.js, accord-enfant.js, section-i18n-dr.js, section-i18n-dr-ar.js, section-i18n-ar.js, section-i18n-monde.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js…
 // API exportée : goalTitle, tx, sectionLabel, routineLabel, emotionLabel, situationLabel, storyLabel, routineText, themeText, setActiveLang…
 // État partagé : la langue active (activeLang).
 // Journal erreurs : aucun.
@@ -25,6 +25,7 @@ import * as PT from './i18n-pt.js';
 import * as NL from './i18n-nl.js';
 import * as TR from './i18n-tr.js';
 import * as ZH from './i18n-zh.js';
+import { accordEcran, accordEmotionDarija } from './accord-enfant.js'; // 11.07 (réponse 25)
 import { exMonde } from './section-i18n-monde.js'; // Lot AL (A14-11) : consignes d'exercice dans les langues du monde
 
 const TX = {
@@ -243,19 +244,19 @@ const EX_UI_DR_LATIN = {
   exShowLetter: 'Wri li {letter}',
   exAskLetter: 'Sowlo: « Chno had l7arf ? »',
   exLetterSound: 'Chno l7arf li kaydir had sswt ?',
-  exSlideLetter: 'Jerr 7arf 3la a wla ou wla i : kaylse9o w kayt9raw.',
+  exSlideLetter: 'Njerrou 7arf 3la a wla ou wla i : kaylse9o w kayt9raw.',
   exQuantity: 'Kmiya :',
   exHowMany: 'Ch7al ?',
   exCloudCount: 'Nkebsou 3la s7aba li jaya m3a kol ra9m kaygolo ttfel.',
   exShowName: 'Wri li smiytek',
   exYesName: 'Iyeh, hada smiytek !',
-  exCopyModel: 'Kteb ta7t nnamoudaj',
+  exCopyModel: 'Nketbou ta7t nnamoudaj',
   exPointLetters: 'ttfel kaychir 3la kol 7arf w kaygolo.',
   exFindSame: 'L9a li kif kif',
   exCopyCubes: 'Dir kif kif b les cubes l7a9i9yin fo9 tabla.',
   exWhatGoesWith: 'Chno kaymchi m3a ?',
   exShowGoesWith: 'Wri li chno kaymchi m3a {word}',
-  exSortBoxes: '7ett kol tsawra f sandou9 lme9ada.',
+  exSortBoxes: 'N7ettou kol tsawra f sandou9 lme9ada.',
   exTouchFirstThen: 'Nkebsou 3la {first} lwel, 3ad nkebsou 3la {second}',
   exRightOrder: 'F tertib lme9ada !',
   exTryTogether: 'N3awdo m3a b3adna.',
@@ -264,11 +265,11 @@ const EX_UI_DR_LATIN = {
   exShowSequence: '▶ Wri t-tasalsol',
   exThreeGestures: '3 icharat',
   exTwoGestures: '2 icharat',
-  exListenModel: '🔊 Sme3 nnamoudaj',
-  exYourTurn: '🎙️ Nta daba !',
+  exListenModel: '🔊 Nsem3ou nnamoudaj',
+  exYourTurn: '🎙️ Dawrek !',
   exStop: '⏹ 7bess',
-  exListenPhrase: '🔊 Sme3 ljomla',
-  exSayInstruction: '🔊 Sme3 sso2al',
+  exListenPhrase: '🔊 Nsem3ou ljomla',
+  exSayInstruction: '🔊 Nsem3ou sso2al',
   exInstruction: 'Tta3lima',
   exAdultText: '👁 Nness l lkbir',
   exOnScreen: '📱 F chacha',
@@ -282,12 +283,12 @@ const EX_UI_DR_LATIN = {
   // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
   lotSSwitchFadeHelp: 'L3awn li kaytlf',
   lotSSwitchErrorBlock: 'Men ba3d ghelta',
-  lotSSwitchSoloPraise: 'Bravo kbir ghir l najah bo7do',
+  lotSSwitchSoloPraise: 'Bravo kbir ghir l najah bla mosa3ada',
   lotSSwitchGates: 'Biban n-najah',
   lotSSwitchReviews: 'Moraja3at',
   lotSSwitchProbes: 'Ikhtibarat sri3a',
   lotSEqualPraise: 'Bravo kif kif l kol l mo7awalat',
-  lotSEqualPraiseWhy: 'Ba3d l wlad kay7ess bih l far9 bin najah bo7do w najah b l3awn. M3a had l option, kol mo7awala katakhod nafs l bravo. N-najma katb9a ghir l najah bo7do.',
+  lotSEqualPraiseWhy: 'Ba3d l wlad kay7ess bih l far9 bin najah bla mosa3ada w najah b l3awn. M3a had l option, kol mo7awala katakhod nafs l bravo. N-najma katb9a ghir l najah bla mosa3ada.',
   lotSJournalEmpty: 'Ma kayn 7ta taghyir msejjel daba.',
 };
 
@@ -295,19 +296,19 @@ const EX_UI_DR_ARABE = {
   exShowLetter: 'وري لي {letter}',
   exAskLetter: 'سولو: « شنو هاد الحرف؟ »',
   exLetterSound: 'شنو الحرف لي كيدير هاد الصوت؟',
-  exSlideLetter: 'جر حرف على ا ولا و ولا ي: كيتلاصقو وكيتقراو.',
+  exSlideLetter: 'نجرو حرف على ا ولا و ولا ي: كيتلاصقو وكيتقراو.',
   exQuantity: 'الكمية:',
   exHowMany: 'شحال؟',
   exCloudCount: 'نكبسو على السحابة لي جاية مع كل رقم كيڭولو الطفل.',
   exShowName: 'وري لي سميتك',
   exYesName: 'إيه، هادا سميتك!',
-  exCopyModel: 'كتب تحت النموذج',
+  exCopyModel: 'نكتبو تحت النموذج',
   exPointLetters: 'الطفل كيشير على كل حرف وكيڭولو.',
   exFindSame: 'لقى لي كيف كيف',
   exCopyCubes: 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', // 11.07 (réponses 2 et 5) : les trois mêmes phrases qu'avec internet, un seul son chacune
   exWhatGoesWith: 'شنو كيمشي مع؟',
   exShowGoesWith: 'وري لي شنو كيمشي مع {word}',
-  exSortBoxes: 'حط كل تصويرة ف الصندوق المقاد.',
+  exSortBoxes: 'نحطو كل تصويرة ف الصندوق المقاد.',
   exTouchFirstThen: 'نكبسو على {first} الأول، عاد نكبسو على {second}', // 11.07 (réponse 3) : pour une fille comme pour un garçon
   exRightOrder: 'بالترتيب المقاد!',
   exTryTogether: 'نعاودو مع بعضنا.',
@@ -316,11 +317,11 @@ const EX_UI_DR_ARABE = {
   exShowSequence: '▶ وري التسلسل',
   exThreeGestures: '3 إشارات',
   exTwoGestures: '2 إشارات',
-  exListenModel: '🔊 سمع النموذج',
-  exYourTurn: '🎙️ نتا دابا!',
+  exListenModel: '🔊 نسمعو النموذج',
+  exYourTurn: '🎙️ دورك!',
   exStop: '⏹ حبس',
-  exListenPhrase: '🔊 سمع الجملة',
-  exSayInstruction: '🔊 سمع السؤال',
+  exListenPhrase: '🔊 نسمعو الجملة',
+  exSayInstruction: '🔊 نسمعو السؤال',
   exInstruction: 'التعليمة',
   exAdultText: '👁 النص للكبير',
   exOnScreen: '📱 ف الشاشة',
@@ -334,45 +335,45 @@ const EX_UI_DR_ARABE = {
   // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
   lotSSwitchFadeHelp: 'المساعدة لي كتخف',
   lotSSwitchErrorBlock: 'من بعد الغلط',
-  lotSSwitchSoloPraise: 'برافو كبير غير للنجاح بوحدو',
+  lotSSwitchSoloPraise: 'برافو كبير غير للنجاح بلا مساعدة',
   lotSSwitchGates: 'بيبان النجاح',
   lotSSwitchReviews: 'مراجعات',
   lotSSwitchProbes: 'اختبارات سريعة',
   lotSEqualPraise: 'برافو كيف كيف لكل المحاولات',
-  lotSEqualPraiseWhy: 'بعض الولاد كيحس بالفرق بين النجاح بوحدو والنجاح بالمساعدة. مع هاد الاختيار، كل محاولة كتاخد نفس البرافو. النجمة كتبقى غير للنجاح بوحدو.',
+  lotSEqualPraiseWhy: 'بعض الولاد كيحس بالفرق بين النجاح بلا مساعدة والنجاح بالمساعدة. مع هاد الاختيار، كل محاولة كتاخد نفس البرافو. النجمة كتبقى غير للنجاح بلا مساعدة.',
   lotSJournalEmpty: 'ما كاين حتى تغيير مسجل دابا.',
 };
 
 const EX_UI_AR = {
-  exShowLetter: 'أرني {letter}',
-  exAskLetter: 'اسأل: « ما هذا الحرف؟ »',
+  exShowLetter: 'نشير إلى {letter}',
+  exAskLetter: 'اسألوا: « ما هذا الحرف؟ »',
   exLetterSound: 'أي حرف يصدر هذا الصوت؟',
-  exSlideLetter: 'اسحب حرفاً ساكناً على حرف علة: يلتصقان ويُقرآن.',
+  exSlideLetter: 'نسحب حرفاً ساكناً على حرف علة: يلتصقان ويُقرآن.',
   exQuantity: 'الكمية:',
   exHowMany: 'كم؟',
-  exCloudCount: 'المس السحابة التالية مع كل رقم يقوله الطفل.',
-  exShowName: 'أرني اسمك',
+  exCloudCount: 'المسوا السحابة التالية مع كل رقم يقوله الطفل.',
+  exShowName: 'أين اسمك؟',
   exYesName: 'نعم، هذا اسمك!',
-  exCopyModel: 'انسخ تحت النموذج',
+  exCopyModel: 'ننسخ تحت النموذج',
   exPointLetters: 'يشير الطفل إلى كل حرف وهو يقوله.',
-  exFindSame: 'اعثر على نفس الشيء',
-  exCopyCubes: 'افعل الشيء نفسه بمكعباتك الحقيقية على الطاولة.',
+  exFindSame: 'نبحث عن نفس الشيء',
+  exCopyCubes: 'نفعل الشيء نفسه بالمكعبات الحقيقية على الطاولة.',
   exWhatGoesWith: 'ما الذي يناسب هذا؟',
-  exShowGoesWith: 'أرني ما يناسب {word}',
-  exSortBoxes: 'ضع كل صورة في الصندوق المناسب.',
-  exTouchFirstThen: 'المس {first} أولاً، ثم المس {second}',
+  exShowGoesWith: 'نشير إلى ما يناسب {word}',
+  exSortBoxes: 'نضع كل صورة في الصندوق المناسب.',
+  exTouchFirstThen: 'نلمس {first} أولاً، ثم نلمس {second}',
   exRightOrder: 'بالترتيب الصحيح!',
   exTryTogether: 'لنجرب معاً مرة أخرى.',
   exNextTry: '➜ المحاولة التالية',
   exMirrorNote: 'المرآة تُظهر الطفل لنفسه. لا يُسجَّل أي شيء.',
-  exShowSequence: '▶ اعرض التسلسل',
+  exShowSequence: '▶ عرض التسلسل',
   exThreeGestures: '3 إشارات',
   exTwoGestures: 'إشارتان',
-  exListenModel: '🔊 استمع إلى النموذج',
+  exListenModel: '🔊 الاستماع إلى النموذج',
   exYourTurn: '🎙️ دورك!',
   exStop: '⏹ توقف',
-  exListenPhrase: '🔊 استمع إلى الجملة',
-  exSayInstruction: '🔊 قل التعليمات',
+  exListenPhrase: '🔊 الاستماع إلى الجملة',
+  exSayInstruction: '🔊 قول التعليمات',
   exInstruction: 'التعليمة',
   exAdultText: '👁 نص للبالغ',
   exOnScreen: '📱 على الشاشة',
@@ -387,12 +388,12 @@ const EX_UI_AR = {
   // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
   lotSSwitchFadeHelp: 'مساعدة تتلاشى',
   lotSSwitchErrorBlock: 'بعد الخطأ',
-  lotSSwitchSoloPraise: 'تشجيع كبير للنجاح منفرداً فقط',
+  lotSSwitchSoloPraise: 'تشجيع كبير للنجاح من غير مساعدة فقط',
   lotSSwitchGates: 'بوابات النجاح',
   lotSSwitchReviews: 'المراجعات',
   lotSSwitchProbes: 'اختبارات سريعة',
   lotSEqualPraise: 'تشجيع متساوٍ لكل المحاولات',
-  lotSEqualPraiseWhy: 'بعض الأطفال يشعرون بالفرق بين النجاح منفرداً والنجاح بمساعدة. مع هذا الخيار، كل محاولة تأخذ نفس التشجيع. النجمة تبقى للنجاح منفرداً فقط.',
+  lotSEqualPraiseWhy: 'بعض الأطفال يشعرون بالفرق بين النجاح من غير مساعدة والنجاح بمساعدة. مع هذا الخيار، كل محاولة تأخذ نفس التشجيع. النجمة تبقى للنجاح من غير مساعدة فقط.',
   lotSJournalEmpty: 'لا يوجد أي تغيير مسجل الآن.',
 };
 
@@ -464,12 +465,13 @@ export function tx(key, langue, vars) {
   // Lot AD (règle d'Aziz) : darija en lettres arabes sans traduction → arabe classique, jamais le français.
   const arabe = lang === 'dr' && getDarijaScript() !== 'latin' && !((extra && extra[key]) || (t && t.ui[key]))
     ? (EX_UI_AR[key] || (tablesFor('ar') && tablesFor('ar').ui[key])) : null;
-  const raw = arabe || ((extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key);
+  const accord = accordEcran(key, lang, ecritureLatine(lang)); // 11.07 (réponse 25) : fille ou garçon, si le parent l'a dit
+  const raw = accord || arabe || ((extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key);
   const useVars = vars ? { ...vars } : {};
   const out = Object.keys(useVars).length
     ? raw.replace(/\{(\w+)\}/g, (match, name) => (useVars[name] === undefined ? match : String(useVars[name])))
     : raw;
-  return noter(out, lang, { traduit: Boolean((extra && extra[key]) || (t && t.ui[key])), refaire: () => tx(key, lang, vars) });
+  return noter(out, lang, { traduit: Boolean(accord || (extra && extra[key]) || (t && t.ui[key])), refaire: () => tx(key, lang, vars) });
 }
 
 // L S-13 : indique si une clé a une vraie traduction pour cette langue (sinon tx() retombe sur le français).
@@ -504,7 +506,8 @@ export function emotionLabel(emotion, lang) {
   const t = tablesFor(lang);
   if (!t) return emotion.fr;
   // Une émotion écrite à la main par la famille garde sa priorité dans son écriture d'origine.
-  return noter((ecritureLatine(lang) ? emotion.dr : '') || t.emotion[emotion.id] || emotion.fr, lang, { traduit: Boolean(t.emotion[emotion.id]), refaire: () => emotionLabel(emotion, lang) });
+  const accord = lang === 'dr' ? accordEmotionDarija(emotion.id, ecritureLatine(lang)) : ''; // 11.07 (réponse 25)
+  return noter((ecritureLatine(lang) ? emotion.dr : '') || accord || t.emotion[emotion.id] || emotion.fr, lang, { traduit: Boolean(t.emotion[emotion.id]), refaire: () => emotionLabel(emotion, lang) });
 }
 
 export function situationLabel(situation, lang) {

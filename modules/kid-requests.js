@@ -235,7 +235,7 @@ export function openRequestCard(kind, from = null) {
   h('p', { class: 'kid-request-word' }, word),
   under === word ? null : h('p', { class: 'kid-request-sub', dir: wordDir(under), lang: 'ar' }, under),
   h('div', { class: 'kid-request-actions' },
-    h('button', { type: 'button', class: 'kid-request-say', onclick: say }, `🔊 ${lang === 'ar' ? 'أعد' : lang === 'dr' ? formatDarijaText({ ar: 'عاود', dr: '3awed' }) : enLangue(lang, 'redire', 'Redire')}`),
+    h('button', { type: 'button', class: 'kid-request-say', onclick: say }, `🔊 ${lang === 'ar' ? 'إعادة' : lang === 'dr' ? formatDarijaText({ ar: 'عاود', dr: '3awed' }) : enLangue(lang, 'redire', 'Redire')}`),
     kind === 'pause' ? h('button', { type: 'button', class: 'kid-request-calm', onclick: () => { close(); openCalm(lang); } }, `🌈 ${lotLText('calm', lang)}`) : null,
     h('button', { type: 'button', class: 'kid-request-close', onclick: close }, `${tx('close', lang) || lotLText('close', lang)}`)));
 

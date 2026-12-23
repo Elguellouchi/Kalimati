@@ -245,9 +245,9 @@ for (const key of newKeys) {
 }
 assert.equal(briefI18n.includes('patientImport'), false, 'clé renommée sans le mot interdit');
 assert.equal(/بّا/.test(briefI18n), false, 'darija arabe : jamais « بّا »');
-assert.ok(briefI18n.includes("'Dakhkhel wer9a dyal Kalimati'"), 'darija latine : « Dakhkhel » aligné sur « دخّل »');
+assert.ok(briefI18n.includes("'Dakhkhlou wer9a dyal Kalimati'") && briefI18n.includes('دخّلو ورقة ديال كلماتي'), 'darija latine : « Dakhkhlou » aligné sur « دخّلو »'); // 11.07 (réponse 28) : l'adulte, forme neutre
 assert.ok(briefI18n.includes("'L-khitta tsajjlat f {day}.'") && briefI18n.includes('الخطة تسجّلات ف {day}.'), 'darija : plan gardé avec le jour, même sens dans les deux écritures');
-assert.ok(briefI18n.includes("'Sajjel had l-khitta'") && briefI18n.includes('سجّل هاد الخطة'), 'darija : garder le plan, même sens dans les deux écritures');
+assert.ok(briefI18n.includes("'Sajjlou had l-khitta'") && briefI18n.includes('سجّلو هاد الخطة'), 'darija : garder le plan, même sens dans les deux écritures');
 assert.ok(briefI18n.includes("'L-khitta tsajjlat f had t-tilifoun.'") && briefI18n.includes('الخطة تسجّلات فهاد التيليفون.'), 'darija : plan gardé sur ce téléphone, même sens dans les deux écritures');
 assert.equal(/tkhebbat|Khebbi had/i.test(briefI18n), false, 'darija : plus de « cacher » pour garder un plan');
 ok('L AA-13 — dix nouveaux textes fr / darija latine / darija arabe / arabe complets, sans mot interdit');

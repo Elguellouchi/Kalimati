@@ -11,7 +11,7 @@ export const TEXTES = [
   ["✋ Arrêter « Je montre »","✋ إيقاف « أنا أوضّح »"],
   ["🧑‍🏫 Je montre (adulte)","🧑‍🏫 أنا أوضّح (للكبار)"],
   ["Mots rapides, toujours visibles","كلمات سريعة، ظاهرة دائمًا"],
-  ["Attends, je prépare ma phrase !","انتظر، أنا أحضر جملتي!"],
+  ["Attends, je prépare ma phrase !","لحظة من فضلك، أحضر جملتي!"],
   ["C'est une blague !","هذه مزحة!"],
   ["Oups, je me suis trompé !","أوه، أخطأت!"],
   ["Questions","أسئلة"],

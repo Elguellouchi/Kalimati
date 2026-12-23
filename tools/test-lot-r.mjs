@@ -450,7 +450,7 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
 // 20. Traductions des consignes d'exercice (arabe/darija) : modèles « Montre le … » et suite « , puis … ».
 {
   const { exTx } = await import(pathToFileURL(path.join(ROOT, 'modules/ex-i18n.js')).href);
-  assert.match(exTx('Montre le A', 'ar'), /^أرني A$/);
+  assert.match(exTx('Montre le A', 'ar'), /^نشير إلى A$/); // 11.07 (réponse 28) : forme neutre en arabe
   assert.match(exTx('Montre le A', 'dr'), /^وري A$/);
   const ar = exTx("Touche d'abord l'image « a », puis « chien »", 'ar');
   assert.ok(!/, puis|Touche/.test(ar) && /ثم «chien»$/.test(ar), 'arabe : le début et la suite sont traduits');

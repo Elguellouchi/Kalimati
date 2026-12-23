@@ -41,7 +41,7 @@ const SPEED_LABELS = {
 /** Consigne lue par le bouton 🔊, en français et en darija (lettres arabes). */
 const INSTRUCTIONS = {
   fr: 'Défilement automatique. L’anneau avance tout seul. Un appui sur le contacteur choisit l’image entourée. La touche Échap arrête le défilement.',
-  dr: 'الدوران التلقائي. الحلقة كتتحرك بوحدها. كتدق على الزر ديالك وكتختار التصويرة اللي فيها الحلقة. زر Échap كيوقف الدوران.',
+  dr: 'الدوران التلقائي. الحلقة كتتحرك بوحدها. دقة على الزر كتختار التصويرة اللي فيها الحلقة. زر Échap كيوقف الدوران.',
 };
 
 /** Réglages lisibles par l'adulte, sans jargon. */
