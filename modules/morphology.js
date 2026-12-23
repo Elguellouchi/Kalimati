@@ -151,9 +151,11 @@ const RELATIONS = new Set(['avec', 'sans', 'dans', 'sur', 'sous', 'devant', 'der
 const estJeVeux = (card) => Boolean(card) && (card.id === 'c-base-je-veux' || cardSlugKey(card) === 'je-veux');
 const estVerbe = (card) => Boolean(card) && (card.gram === 'verb' || Boolean(VERBS[cardSlugKey(card)]));
 // Genre d'un nom, ou null si la carte n'est pas un nom.
+// Lot AL (R2-02) : une carte « Papa » ajoutée par la famille est rangée comme un nom ; c'est une personne. Avant, « Petit » + « Papa » perdait « petit ».
 const genreNom = (card) => {
-  if (!card || SUBJECTS[card.id] || estJeVeux(card) || estVerbe(card)) return null;
+  if (!card || estJeVeux(card) || estVerbe(card)) return null;
   const cle = cardSlugKey(card);
+  if (sujetDe(card, cle)) return null;
   return !ADJECTIVES[cle] && (card.gram === 'noun' || NOUNS[cle]) ? (NOUNS[cle]?.gender || 'm') : null;
 };
 // Genre du nom darija, pour un adjectif posé avant lui (« Petit » + « Ballon » : الكورة est au féminin, « ballon » non).

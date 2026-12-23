@@ -229,4 +229,6 @@ export const TEXTES = [
   ['✅ Pack « {0} » installé : {1} nouvelles cartes dans Parler. Mots déjà présents, laissés tels quels : {2}.', '✅ تم تثبيت مجموعة «{0}»: عدد البطاقات الجديدة في «أتكلم»: {1}. كلمات كانت موجودة وبقيت كما هي: {2}.'],
   ['Installez un pack en 1 clic : ses cartes bilingues (FR + Darija) arrivent avec leurs émojis et marchent sans internet.', 'ثبتوا مجموعة بنقرة واحدة: بطاقاتها بلغتين (الفرنسية والدارجة) تأتي مع رموزها وتعمل بدون إنترنت.'],
   ['Pour recevoir aussi les images ARASAAC : Progrès → Réseau → « Mode équipe ».', 'للحصول أيضا على صور ARASAAC: التقدم ← الشبكة ← « وضع الفريق ».'],
+  // Lot AL (R2-01) : le nombre de cases d'une scène est écrit à part de son titre (le titre de la famille ne se traduit pas).
+  ['({0} cases)', '({0} خانات)'],
 ];
