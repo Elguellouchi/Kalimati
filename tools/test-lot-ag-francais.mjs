@@ -42,16 +42,17 @@ const PERMIS = [
   [/^(?:Pictogrammes : Sergio Palao|Licence MIT)/, '*', 'mention légale avec des noms propres'],
   [/^(?:Schlosser|Drysdale)/, 'modules/word-of-week.js', 'titre d’une étude, en anglais partout'],
   [/^Tifinagh/, 'modules/languages.js', 'nom de l’alphabet amazigh'],
-  [/^(?:Daba: 5|Kmelt: 5|Week-end f 5)/, '*', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
+  [/^(?:Daba: 5|Kmelt: 5|Akhir ssimana f 5)/, '*', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
   // Règles de la phrase française : le code prend un autre chemin en darija et en arabe (inArabic, wantsArabic).
   [/./, 'modules/articles-fr.js', 'articles français'],
   [/./, 'modules/morphology-data.js', 'conjugaison française'],
+  [/./, 'modules/conjugaison.js', 'conjugaison française (Lot AL, A19-06)'],
   [/^(?:Ana|⏺️ Luxa)$/, 'modules/morphology.js', 'darija latine et amazigh'],
   [/^(?:5 du 5|5 la 5)$/, 'speech.js', 'conjugaison française'],
   [/^(?:écrivent|une:|le:)/, 'modules/contenu-niveaux.js', 'phrases à trous françaises ; la version arabe est dans contenu-arabe.js'],
   [/^(?:le|le 5)$/, '*', 'article français'],
   [/^(?:Vé|Cha|Mou|Pou|pée|be|pe|de|te)$/, 'modules/content.js', 'syllabes de l’exercice français ; la version arabe est dans contenu-arabe.js'],
-  [/^à toi$/, 'modules/texte-arabe.js', 'liste interne du traducteur'],
+  [/^(?:à toi$|papa maman mama )/, 'modules/texte-arabe.js', 'listes internes du traducteur'],
   [/^(?:Voici (?:votre|le) lien|🔑 Code d'accès|🔒 \*Confidentialité|Touchez simplement|En ouvrant ce lien)/, 'modules/admin-beta.js', 'message WhatsApp de l’administrateur, envoyé hors de l’application'],
   [/^(?:past|present|future)$/, 'modules/strip-controller.js', 'clé de table'],
   [/^(?:Montre : 5 5 la boîte|Montre celui qui 5)$/, 'modules/ex-next.js', 'consigne assemblée : contrôlée plus bas avec tous les mots du catalogue'],
@@ -62,7 +63,8 @@ const PERMIS = [
   [/^contente$/, 'modules/visuals.js', 'mot de l’exercice français'],
 ];
 // Phrases dont un trou ne reçoit jamais un prénom (nombre, verbe) : essayées avec un nombre seulement.
-const SANS_PRENOM = /^(?:Aujourd'hui : 5 essai|et 5$|Montre 5$|un 5$|Je 5|5 : 5 sur 5$|Case 5 : « 5 » ✔$)/;
+// Lot AL (A19, A14-75) : « 5 étapes », « 5 enfants sur ce téléphone » comptent. Le traducteur demande maintenant un vrai nombre devant (« Mon enfant » donnait « عدد الأطفال »).
+const SANS_PRENOM = /^(?:Aujourd'hui : 5 essai|et 5$|Montre 5$|un 5$|Je 5|5 : 5 sur 5$|Case 5 : « 5 » ✔$|(?:5 · )?5 (?:essai|dossier|épisode|étape|enfant|vidéo))/;
 const servis = new Set();
 const permis = (texte, fichier) => {
   const i = PERMIS.findIndex(([re, f]) => (f === '*' || f === fichier) && re.test(texte));
@@ -118,8 +120,9 @@ for (const f of fichiers) for (const p of phrases(lire(f))) {
   const bouts = p.text.split(TROU);
   p.options.forEach((list, n) => list.forEach((option) => {
     if (!/[A-Za-zà-ÿ]{3}/.test(option) || /[\u0600-\u06FF]/.test(option) || code(option)) return;
-    const t = bouts.reduce((dit, bout, i) => dit + (i - 1 === n ? option.replaceAll(TROU, '5') : (/[\p{L})]$/u.test(dit) ? '' : (i === 1 && !bouts[0] ? 'Sami' : '5'))) + bout).trim();
+    let t = bouts.reduce((dit, bout, i) => dit + (i - 1 === n ? option.replaceAll(TROU, '5') : (/[\p{L})]$/u.test(dit) ? '' : (i === 1 && !bouts[0] ? 'Sami' : '5'))) + bout).trim();
     if (!phraseFrancaise(t) || code(t)) return;
+    if (SANS_PRENOM.test(t.replace(/^Sami /, '5 '))) t = t.replace(/^Sami /, '5 '); // un nombre, jamais un prénom
     assemblees += 1;
     const reste = LANGUES.filter(([l]) => hasFrench(enArabe(t, l).replaceAll('Sami', '')));
     if (reste.length && !permis(t, f)) faute(`${f}:${p.ligne}`, `assemblée « ${t.slice(0, 140)} » reste en français en ${reste.map(([, n1]) => n1).join(' et en ')} : ${enArabe(t, reste[0][0]).slice(0, 80)}`);
@@ -193,7 +196,8 @@ for (const [f, texte] of Object.entries(textesModules)) for (const m of texte.ma
 const speech = lire('speech.js');
 if (!/noterFrancais\(run\.text/.test(speech)) faute('speech.js', 'un texte resté en français est encore lu par la voix française');
 // ex-academic.js : le nom d'une lettre latine du prénom (Lot AL, A14-03), comme le tracé d'une lettre dans trace-sound.js.
-const VOULUS = ['modules/trace-sound.js', 'modules/ex-academic.js', 'modules/backup-ui.js', 'modules/dashboard.js', 'modules/admin-files.js'];
+// stories.js : seulement la phrase que le parent a écrite dans son histoire (Lot AL, A15-50), montrée et dite telle quelle.
+const VOULUS = ['modules/trace-sound.js', 'modules/ex-academic.js', 'modules/stories.js', 'modules/backup-ui.js', 'modules/dashboard-voix.js', 'modules/admin-files.js'];
 for (const f of modules) if (/enFrancais/.test(textesModules[f]) && !VOULUS.includes(`modules/${f}`)) faute(`modules/${f}`, 'demande la voix française : à justifier dans ce contrôle');
 
 if (ROOT === ICI) PERMIS.forEach(([re, f, pourquoi], i) => { if (!servis.has(i)) faute('contrôle', `exception inutile : ${re} (${f}, ${pourquoi})`); });

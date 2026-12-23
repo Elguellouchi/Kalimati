@@ -1,7 +1,7 @@
 // clinic-i18n.js — Libellés des ateliers cliniques et des ajouts au cœur de communication (v10.15).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : clinic-i18n-dr.js, clinic-i18n-dr-ar.js, clinic-i18n-ar.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js, i18n-pt.js…
-// API exportée : clinicT, CLINIC_FR.
+// API exportée : clinicT, nomsDesPortes, phrasesTraduites, CLINIC_FR.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-clinic-i18n.mjs.
@@ -21,6 +21,7 @@ import { CLINIC_NL } from './i18n-nl.js';
 import { CLINIC_TR } from './i18n-tr.js';
 import { CLINIC_ZH } from './i18n-zh.js';
 import { getDarijaScript } from './languages.js';
+import { localeUi } from './locales.js';
 import { noter } from './texte-dit.js'; // Lot AL (A03-30, A03-31)
 import { langueEcran } from './section-i18n.js';
 
@@ -30,8 +31,6 @@ const TABLES = { dr: () => (getDarijaScript() === 'latin' ? CLINIC_DR : CLINIC_D
 
 export const CLINIC_FR = {
   clinic: 'Ateliers',
-  clinicTitle: '🧩 Ateliers cliniques',
-  clinicSub: 'Une séance guidée, des jeux doux et mes supports du quotidien.',
   tClinic: 'Mes ateliers',
   sClinic: 'Ma séance de 15 minutes et des jeux calmes',
 
@@ -61,20 +60,12 @@ export const CLINIC_FR = {
 
   cardsTitle: 'Mes 5 mots du jour',
   cardsHint: 'Touche chaque carte pour l’écouter.',
-  cardsSeen: 'Vu !',
   matrixTitle: 'Trouve la bonne image',
   voiceTitle: 'Ma voix fait monter le ballon',
   voiceHint: 'Parle ou souffle dans le téléphone : le ballon monte.',
   voiceMicOff: 'Le micro n’est pas disponible. On continue sans lui.',
   balloons: '🎈 Éclate les ballons !',
   balloonsHint: 'Touche les ballons pour les faire éclater.',
-
-  verbEat: 'Manger',
-  verbDrink: 'Boire',
-  verbPlay: 'Jouer',
-  verbPut: 'Mettre',
-  verbTakeOff: 'Enlever',
-  verbTouch: 'Toucher',
   sayEat: 'Je mange {x}',
   sayDrink: 'Je bois {x}',
   sayPlay: 'Je joue avec {x}',
@@ -121,8 +112,7 @@ export const CLINIC_FR = {
   drawSave: '💾 Garder l’image',
 
   urgentHint: 'Touche un mot pour le dire.',
-  urgentEmpty: 'Aucune carte vitale. L’adulte peut en ajouter dans Parler.',
-  localNote: 'Tout reste dans ce téléphone : rien ne part sur internet.',
+  localNote: 'Ce jeu ne note rien et n’envoie rien.', // Lot AL (A21-37) : vrai aussi en Mode équipe
 
   echoOn: '🎧 Mode écho',
   echoCue: '🎧 À toi !',
@@ -147,32 +137,25 @@ export const CLINIC_FR = {
   annulled: 'Annulé ❌',
   restoreStep: '↩ Rétablir',
   tremor: '🖐️ Anti-tremblement (toucher au relâchement)',
-  tremorOn: 'Anti-tremblement activé.',
-  tremorOff: 'Anti-tremblement désactivé.',
   clinicMoreInGames: 'Le miroir, les aimants syllabes et l’écriture sont dans {jeux} › {ateliers}.',
 };
 
-// Noms réels des deux portes de l'enfant (mêmes libellés que spaces.js).
-const KID_LABELS = {
-  fr: { jeux: 'Jeux', ateliers: 'Ateliers' },
-  en: { jeux: 'Games', ateliers: 'Workshops' },
-  es: { jeux: 'Juegos', ateliers: 'Talleres' },
-  de: { jeux: 'Spiele', ateliers: 'Werkstätten' },
-  it: { jeux: 'Giochi', ateliers: 'Laboratori' },
-  pt: { jeux: 'Jogos', ateliers: 'Oficinas' },
-  nl: { jeux: 'Spellen', ateliers: 'Ateliers' },
-  tr: { jeux: 'Oyunlar', ateliers: 'Atölyeler' },
-  zh: { jeux: '游戏', ateliers: '工作坊' },
-  ar: { jeux: 'الألعاب', ateliers: 'ورشات' },
-  dr: { jeux: 'الألعاب', ateliers: 'ورشات' },
+// Lot AL (A21-36) : les noms écrits sur les deux boutons. « Jeux » vient du menu (locales) ; « Ateliers » est celui de
+// l'écran Jeux (spaces.js, KID_COPY : à changer ici aussi si on le change là-bas).
+const PORTE_ATELIERS = {
+  fr: 'Ateliers', en: 'Workshops', es: 'Talleres', de: 'Werkstätten', it: 'Laboratori', pt: 'Oficinas',
+  nl: 'Ateliers', tr: 'Atölyeler', zh: '工作坊', ar: 'ورشات', dr: 'الورشات',
 };
+export const nomsDesPortes = (lang) => ({
+  jeux: localeUi('session', lang, getDarijaScript()), ateliers: PORTE_ATELIERS[lang] || PORTE_ATELIERS.fr,
+});
 
 export function clinicT(key, langue = 'fr', vars) {
   const lang = langueEcran(langue); // Lot AG : jamais de français par défaut en darija ou en arabe
   const table = TABLES[lang] ? TABLES[lang]() : CLINIC_FR;
   const raw = table[key] ?? CLINIC_FR[key] ?? key;
   const values = key === 'clinicMoreInGames'
-    ? { ...(KID_LABELS[lang] || KID_LABELS.fr), ...(vars || {}) }
+    ? { ...nomsDesPortes(lang), ...(vars || {}) }
     : vars;
   const out = values ? raw.replace(/\{(\w+)\}/g, (m, name) => (values[name] === undefined ? m : String(values[name]))) : raw;
   return noter(out, lang, { traduit: Boolean(TABLES[lang]) && table[key] !== undefined, refaire: () => clinicT(key, lang, vars) });

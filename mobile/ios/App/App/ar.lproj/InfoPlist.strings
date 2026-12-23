@@ -1,0 +1,4 @@
+/* Lot AL (A22-08) : mêmes phrases que fr.lproj, en arabe simple. À faire relire par un arabophone. */
+"NSMicrophoneUsageDescription" = "يستعمل كلماتي الميكروفون لتسجيل صوت (بطاقة، قصة، يوم الطفل) ولألعاب النفخ والأصوات. لا يرسل كلماتي هذه الأصوات إلى أي مكان.";
+"NSCameraUsageDescription" = "يستعمل كلماتي الكاميرا للصور ومقاطع الفيديو التي تلتقطونها، وللمرآة والأقنعة وألعاب التقليد وتتبع النظر. لا يرسل كلماتي هذه الصور إلى أي مكان.";
+"NSPhotoLibraryUsageDescription" = "يفتح كلماتي صوركم عندما تختارون صورة أو مقطع فيديو. لا يرسلها كلماتي إلى أي مكان.";

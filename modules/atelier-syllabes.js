@@ -9,7 +9,7 @@
 // Journal erreurs : essai non écrit.
 // Tests : tools/test-lot-n3.mjs et tools/test-lot-n4.mjs.
 import { h, btn, shuffle } from './util.js';
-import { speak } from '../speech.js';
+import { speak, direBientot } from '../speech.js';
 import { renderVisual } from './visuals.js';
 import { ECHO_WORDS } from './content.js';
 import { pickContent, ECHO_WORDS_AR } from './contenu-arabe.js'; // Lot AE
@@ -21,6 +21,8 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Liste bornée : 24 mots par longueur, pour ne jamais charger « tout » d'un coup.
 const WORDS_PER_LENGTH = 24;
+// Lot AL (A15-38) : un doigt qui tremble de quelques pixels touche, il ne fait pas glisser.
+const TREMBLEMENT = 10;
 export function wordsOfSyllables(count) {
   return pickContent(ECHO_WORDS, ECHO_WORDS_AR)
     .filter((word) => Array.isArray(word.syllables) && word.syllables.length === count && word.syllables.every((s) => typeof s === 'string' && s.length))
@@ -41,6 +43,7 @@ export function syllablesWorkshop(ctx = {}) {
   let errors = 0;
   let done = false;
   let lastDropAt = 0;
+  let annulerMot = () => {}; // Lot AL (A15-39) : le mot entier, dit un peu après la dernière syllabe
 
   const picture = h('div', { class: 'syllable-picture' });
   const slots = h('div', { class: 'syllable-slots' });
@@ -49,7 +52,7 @@ export function syllablesWorkshop(ctx = {}) {
   const nextButton = btn('➡ Mot suivant', () => nextWord(), 'primary');
   nextButton.hidden = true;
 
-  const say = (text) => speak(text);
+  const say = (text, options) => speak(text, options);
 
   // Retour doux : l'aimant revient à sa place, avec un petit balancement, jamais de rouge.
   const softReturn = (magnet) => {
@@ -61,12 +64,15 @@ export function syllablesWorkshop(ctx = {}) {
   const finish = () => {
     done = true;
     message.textContent = `Bravo : ${word.fr}`;
-    setTimeout(() => say(word.fr), 450);
+    annulerMot = direBientot(word.fr, {}, 450);
     nextButton.hidden = false;
     rateFromOutcome(SYLLABLE_GOAL, syllableOutcome(errors), {
       item: word.id,
       meta: { atelier: 'aimants-syllabes', syllabes: word.syllables.length },
-    }).catch(() => noteIncident('caught_syllabes_essai_non_ecrit'));
+    }).catch(() => {
+      noteIncident('caught_syllabes_essai_non_ecrit');
+      message.textContent = 'L’essai n’a pas pu être noté. On réessaie.';
+    });
   };
 
   // Une seule syllabe acceptée par case, dans l'ordre du mot.
@@ -82,7 +88,7 @@ export function syllablesWorkshop(ctx = {}) {
     magnet.classList.add('used');
     magnet.disabled = true;
     placed += 1;
-    say(magnet.dataset.syllable);
+    say(magnet.dataset.syllable, { cle: String(placed) }); // Lot AL (A03-19) : « ma » puis « ma », les deux sont dits
     if (placed === word.syllables.length) finish();
     return true;
   };
@@ -92,7 +98,7 @@ export function syllablesWorkshop(ctx = {}) {
     let moved = false;
     draggable(magnet, {
       onStart: () => { moved = false; },
-      onMove: () => { moved = true; },
+      onMove: ({ dx, dy }) => { if (Math.hypot(dx, dy) > TREMBLEMENT) moved = true; },
       onDrop: ({ x, y }) => {
         // Un simple appui n'est pas un glisser : c'est le clic ci-dessous qui pose la syllabe.
         if (!moved) return false;
@@ -109,6 +115,7 @@ export function syllablesWorkshop(ctx = {}) {
   };
 
   const renderRound = () => {
+    annulerMot();
     placed = 0;
     errors = 0;
     done = false;
@@ -128,8 +135,9 @@ export function syllablesWorkshop(ctx = {}) {
       level = 3;
       index = 0;
     }
-    const nextPool = wordsOfSyllables(level);
-    word = nextPool[index] || wordsOfSyllables(2)[0];
+    // Lot AL (A11-15) : sans mot de 3 syllabes, on repart au début de ceux de 2 (le premier mot revenait sans fin).
+    if (!wordsOfSyllables(level).length) level = 2;
+    word = wordsOfSyllables(level)[index];
     renderRound();
   }
 

@@ -1,15 +1,17 @@
 // app-update.js — L1-08 : activation et rechargement uniquement quand l'application passe en arrière-plan.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : version.js, util.js, error-log.js.
+// Dépendances : version.js, util.js, error-log.js, native-bridge.js.
 // API exportée : startAppUpdateWatch, updateBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-update.mjs, tools/test-lot-al-a01.mjs.
 // L1-08 : activation et rechargement uniquement quand l'application passe en arrière-plan.
 import { APP_VERSION } from './version.js';
 import { h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isNativeApp } from './native-bridge.js';
+
+const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/app-update.js', sev: 'warn' });
 
 let registration = null;
 let applying = false;
@@ -28,7 +30,7 @@ export function startAppUpdateWatch() {
   // Lot V : l'application des stores embarque ses fichiers et se met à jour par le store.
   // Un ancien cache hors ligne servirait des fichiers périmés : on n'en installe aucun.
   if (isNativeApp()) {
-    navigator.serviceWorker.getRegistrations?.().then((regs) => regs.forEach((reg) => reg.unregister())).catch(() => {});
+    navigator.serviceWorker.getRegistrations?.().then((regs) => regs.forEach((reg) => reg.unregister())).catch((error) => noter('service_worker_remove_failed', error));
     return;
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -44,7 +46,7 @@ export function startAppUpdateWatch() {
     registration = reg;
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        reg.update().catch(() => {});
+        if (navigator.onLine !== false) reg.update().catch((error) => noter('service_worker_update_failed', error));
         return;
       }
       if (reloadPending) {
@@ -54,26 +56,42 @@ export function startAppUpdateWatch() {
       }
       activateWaiting();
     });
-  }).catch(() => { /* hors ligne ou service worker indisponible : l'appli marche quand même */ });
+  }).catch((error) => noter('service_worker_register_failed', error)); // Lot AL (A01-08) : l'appli marche quand même, mais pas sans Internet
+}
+
+const PRETE = 'Une nouvelle version est prête. Elle s’appliquera quand l’application passera en arrière-plan.';
+
+// Lot AL (A01-06) : dit ce qui s'est vraiment passé. Avant, « Vous êtes à jour » s'affichait aussi sans Internet.
+async function verifier(status) {
+  status.textContent = 'Recherche de mise à jour…';
+  try {
+    // Lot AL (A01-07) : « ready » n'arrive jamais si rien n'est installé ; getRegistration répond toujours.
+    registration = registration || await navigator.serviceWorker.getRegistration();
+  } catch (error) { noter('service_worker_unavailable', error); }
+  if (!registration) {
+    status.textContent = 'Mise à jour indisponible : ouvrez Kalimati depuis le site ou l’icône installée.';
+    return;
+  }
+  let repondu = true;
+  try { await registration.update(); } catch (error) { repondu = false; noter('service_worker_update_failed', error); }
+  const nouvelle = registration.installing;
+  if (registration.waiting) status.textContent = PRETE;
+  else if (nouvelle) {
+    status.textContent = 'Une nouvelle version se télécharge. Elle s’appliquera quand l’application passera en arrière-plan.';
+    nouvelle.addEventListener('statechange', () => { if (nouvelle.state === 'installed') status.textContent = PRETE; });
+  } else if (repondu) status.textContent = `Vous êtes à jour (version ${APP_VERSION}).`;
+  else status.textContent = 'Pas de réponse d’Internet : la vérification n’a pas pu se faire. Réessayez plus tard.';
 }
 
 export function updateBox() {
-  const status = h('p', { class: 'note' }, `Version ${APP_VERSION} · une nouvelle version s'applique quand l'application passe en arrière-plan.`);
-  const check = h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
-    status.textContent = 'Recherche de mise à jour…';
-    if (!registration) {
-      try { registration = await navigator.serviceWorker.ready; } catch {
-        status.textContent = 'Mise à jour indisponible : ouvrez Kalimati depuis le site ou l’icône installée.';
-        return;
-      }
-    }
-    try { await registration.update(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reseau_absent_on_garde_la_version_actuel', { module: 'modules/app-update.js', sev: 'warn' }); }
-    if (registration.waiting) {
-      status.textContent = 'Une nouvelle version est prête. Elle s’appliquera quand l’application passera en arrière-plan.';
-      return;
-    }
-    status.textContent = `Vous êtes à jour (version ${APP_VERSION}).`;
-  },
-  }, '🔎 Vérifier une mise à jour');
-  return h('section', { class: 'card-box' }, h('h3', {}, '🔄 Mise à jour de l’application'), status, h('div', { class: 'row' }, check));
+  // Lot AL (A01-07) : l'application des stores est mise à jour par le store. Pas de bouton qui ne répondrait jamais.
+  const store = isNativeApp();
+  const status = h('p', { class: 'note' }, store
+    ? `Version ${APP_VERSION} · la mise à jour se fait par le magasin d’applications du téléphone.`
+    : `Version ${APP_VERSION} · une nouvelle version s'applique quand l'application passe en arrière-plan.`);
+  const check = store ? null : h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
+    check.disabled = true;
+    try { await verifier(status); } finally { check.disabled = false; }
+  } }, '🔎 Vérifier une mise à jour');
+  return h('section', { class: 'card-box' }, h('h3', {}, '🔄 Mise à jour de l’application'), status, check ? h('div', { class: 'row' }, check) : null);
 }

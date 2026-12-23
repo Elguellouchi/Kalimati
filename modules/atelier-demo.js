@@ -81,7 +81,7 @@ export function consigneListenButton({ text = '', lang = 'fr', ariaLabel = 'Éco
   }, '🔊 Écouter la consigne');
 }
 
-/** Bouton discret « ↻ Revoir la démonstration », réservé à l'adulte, utilisable au clavier. */
+/** Bouton discret « ↻ Revoir la démonstration », utilisable au clavier. L'enfant le voit aussi : le toucher est sans danger. */
 export function replayDemoButton(onReplay) {
   return h('button', {
     type: 'button',
@@ -94,7 +94,7 @@ export function replayDemoButton(onReplay) {
 }
 
 /**
- * Bloc de consigne pour l'adulte : texte français, texte darija (droite à gauche),
+ * Bloc de consigne, écrit pour l'adulte et visible par tous : texte français, texte darija (droite à gauche),
  * bouton d'écoute et, si demandé, bouton « Revoir la démonstration ».
  * `fr` et `dr` permettent de passer un texte propre à l'atelier (notes du miroir).
  */
@@ -153,8 +153,8 @@ export function startAtelierDemo({ atelierId, target = null, root = null, durati
   const seen = key ? hasSeenGameDemo(key) : false;
   let played = false;
   if (key && !seen) {
-    markGameDemoSeen(key); // mémorisé tout de suite : une seule démonstration, même si l'écran se ferme vite
     played = play();
+    if (played) markGameDemoSeen(key); // mémorisé dès qu'elle est montrée, même si l'écran se ferme vite ; pas avant (A11-50)
   }
   if (root && root.dataset) root.dataset.n4Demo = played ? 'played' : 'seen';
 

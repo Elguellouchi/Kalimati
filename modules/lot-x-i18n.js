@@ -1,10 +1,10 @@
 // Fichier : modules/lot-x-i18n.js
 // Rôle : Lot X — choix de la variante de langue (fr, dr latine, dr arabe, ar) et remplacement des variables.
 // Version : v10.93 (Lot X, L X-17).
-// Dépendances : aucune (module pur).
+// Dépendances : section-i18n.js (langue de l'écran) ; error-log.js, chargé seulement si une clé manque.
 // API exportée : variantFor, formatVars, makeText.
 // État partagé : aucun.
-// Journal erreurs : aucune écriture ici ; le module appelant note une clé manquante si besoin.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME, lot_x_i18n_missing (nom de la clé seulement) si une clé manque.
 // Tests : tools/test-lot-x.mjs.
 // Règle : une traduction manquante affiche le français (jamais de vide) ; tools/test-lot-ag-francais.mjs refuse une ligne sans arabe.
 

@@ -1,13 +1,15 @@
 // sky-banner.js — Lot L (L3-d) : le ciel de l'Accueil suit l'heure du téléphone.
 // Aucun réseau, aucune animation : un dessin SVG et un mot doux.
 // En thème Contraste, le bandeau devient un simple soleil / lune sur fond uni.
+// API exportée : skyMoment, skyWord, skyBanner. Tests : tools/test-design-l.mjs, tools/test-lot-al-a21.mjs.
 import { h, svgNode } from './util.js';
 
+// Lot AL (A21-24) : dans les langues de l'application. L'amazigh n'a pas de mot relu : le ciel se montre alors sans texte.
 const SKY_TEXT = {
-  matin: { fr: 'Bonjour', dr: 'صباح الخير', ar: 'صباح الخير', en: 'Good morning' },
-  'apres-midi': { fr: 'Bon après-midi', dr: 'مسا الخير', ar: 'طاب مساؤك', en: 'Good afternoon' },
-  soir: { fr: 'Bonsoir', dr: 'مسا الخير', ar: 'مساء الخير', en: 'Good evening' },
-  nuit: { fr: 'Bonne nuit', dr: 'تصبح على خير', ar: 'تصبح على خير', en: 'Good night' },
+  matin: { fr: 'Bonjour', dr: 'صباح الخير', ar: 'صباح الخير', en: 'Good morning', es: 'Buenos días', de: 'Guten Morgen', it: 'Buongiorno', pt: 'Bom dia', nl: 'Goedemorgen', tr: 'Günaydın', zh: '早上好' },
+  'apres-midi': { fr: 'Bon après-midi', dr: 'مسا الخير', ar: 'طاب مساؤك', en: 'Good afternoon', es: 'Buenas tardes', de: 'Guten Tag', it: 'Buon pomeriggio', pt: 'Boa tarde', nl: 'Goedemiddag', tr: 'İyi günler', zh: '下午好' },
+  soir: { fr: 'Bonsoir', dr: 'مسا الخير', ar: 'مساء الخير', en: 'Good evening', es: 'Buenas noches', de: 'Guten Abend', it: 'Buonasera', pt: 'Boa noite', nl: 'Goedenavond', tr: 'İyi akşamlar', zh: '晚上好' },
+  nuit: { fr: 'Bonne nuit', dr: 'تصبح على خير', ar: 'تصبح على خير', en: 'Good night', es: 'Buenas noches', de: 'Gute Nacht', it: 'Buonanotte', pt: 'Boa noite', nl: 'Goedenacht', tr: 'İyi geceler', zh: '晚安' },
 };
 
 const SKY_SVG = {
@@ -26,13 +28,35 @@ export function skyMoment(date = new Date()) {
   return 'nuit';
 }
 
-export function skyBanner(lang = 'fr') {
+// Le mot du moment, ou null quand la langue n'en a pas de relu (amazigh).
+export const skyWord = (moment, lang = 'fr') => SKY_TEXT[moment]?.[lang] ?? null;
+
+// Lot AL (A21-35) : le ciel affiché suit l'heure tout seul, et au retour dans l'application. Un seul ciel est à l'écran.
+let shown = null;
+let watching = false;
+function follow() {
+  if (shown?.node.isConnected && shown.node.dataset.moment !== skyMoment()) paint(shown.node, shown.lang);
+}
+function watch() {
+  if (watching) return;
+  watching = true;
+  document.addEventListener?.('visibilitychange', () => { if (!document.hidden) follow(); });
+  setInterval(follow, 60000).unref?.(); // unref : seulement sous Node, pour les tests
+}
+
+function paint(node, lang) {
   const moment = skyMoment();
-  const text = SKY_TEXT[moment][lang] || SKY_TEXT[moment].fr;
-  return h('div', {
-    class: `sky-banner sky-${moment}`,
-    'data-moment': moment,
-    role: 'img',
-    'aria-label': text,
-  }, h('span', { class: 'sky-icon', 'aria-hidden': 'true' }, svgNode(SKY_SVG[moment])), h('span', { class: 'sky-word' }, text));
+  const text = skyWord(moment, lang);
+  node.className = `sky-banner sky-${moment}`;
+  node.dataset.moment = moment;
+  if (text) { node.setAttribute('role', 'img'); node.setAttribute('aria-label', text); } else node.setAttribute('aria-hidden', 'true');
+  node.replaceChildren(h('span', { class: 'sky-icon', 'aria-hidden': 'true' }, svgNode(SKY_SVG[moment])), ...(text ? [h('span', { class: 'sky-word' }, text)] : []));
+}
+
+export function skyBanner(lang = 'fr') {
+  const node = h('div', {});
+  paint(node, lang);
+  shown = { node, lang };
+  watch();
+  return node;
 }

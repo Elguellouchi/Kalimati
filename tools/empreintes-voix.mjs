@@ -4,13 +4,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { lanceDirectement } from './lance-directement.mjs';
 
 const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 export const empreinte = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 8);
 const empreintes = (index, lang) => Object.fromEntries(Object.keys(index[lang]).map((id) => [id, empreinte(readFileSync(at(`voix/${lang}/${id}.mp3`)))]));
 export const empreintesDarija = (index) => empreintes(index, 'dr');
 export const empreintesFrancais = (index) => empreintes(index, 'fr');
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (lanceDirectement(import.meta.url)) {
   const index = JSON.parse(readFileSync(at('voix/index.json'), 'utf8'));
   const [h, hf] = [empreintesDarija(index), empreintesFrancais(index)];
   const same = JSON.stringify([h, hf]) === JSON.stringify([index.h || {}, index.hf || {}]);

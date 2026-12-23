@@ -7,6 +7,7 @@ on:
     paths:
       - 'mobile/**'
       - 'modules/native-bridge.js'
+      - 'tools/site-files.mjs'
       - '.github/workflows/mobile.yml'
   workflow_dispatch:
 
@@ -37,8 +38,12 @@ jobs:
       - name: Construire l'APK de test (non signé pour un store)
         working-directory: mobile/android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
-      - name: Taille de l'APK
-        run: ls -lh mobile/android/app/build/outputs/apk/debug/
+      - name: Construire la version des stores (réduite, non signée, jamais envoyée)
+        # Lot AL (A22-27) : cette version est réduite et renommée (minifyEnabled) ; un défaut à elle se voit ici.
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+      - name: Taille des fichiers construits
+        run: find mobile/android/app/build/outputs -name '*.apk' -o -name '*.aab' | xargs ls -lh
 
   ios:
     runs-on: macos-latest
@@ -62,7 +67,10 @@ jobs:
         run: npm run build:www && npx cap sync ios
       - name: Construire pour le simulateur (sans signature)
         working-directory: mobile/ios/App
+        # Lot AL (A22-01) : sans pipefail, seul le résultat de « tail » comptait et une construction ratée passait en vert.
         run: |
+          set -o pipefail
+          sw_vers
           xcodebuild -version
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \

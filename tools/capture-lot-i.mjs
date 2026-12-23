@@ -1,14 +1,16 @@
 // Capture des écrans du lot I, à comparer aux images validées (dossier de référence, lecture seule).
-// Sortie : C:\Users\HP\Projets\kalimati-qoder\pilotage\captures-lot-I\<ID>-reel.png
+// Sortie : <KALIMATI_CAPTURE_OUT, sinon le dossier temporaire de l'ordinateur>/<ID>-reel.png ; une capture ratée se termine par
+// « -ECHEC.png » et l'outil finit en erreur (Lot AL, A23-34).
 // 390 × 844, WebKit iPhone 13, thème doux, français, sauf mention contraire (X09 arabe, X10 Doux sombre).
 import { webkit, devices } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = process.env.KALIMATI_CAPTURE_OUT || 'C:/Users/HP/Projets/kalimati-qoder/pilotage/captures-lot-I';
+const OUT = process.env.KALIMATI_CAPTURE_OUT || path.join(tmpdir(), 'kalimati-captures-lot-I');
 const PORT = Number(process.env.KALIMATI_CAPTURE_PORT || 5215);
 // Lot J bis : la même capture peut tourner en clair ou en sombre, avec un suffixe lisible.
 const SCHEME = process.env.KALIMATI_CAPTURE_SCHEME === 'dark' ? 'dark' : 'light';
@@ -43,6 +45,7 @@ async function waitServer() {
   throw new Error('serveur de capture indisponible');
 }
 
+process.on('exit', () => server.kill()); // le serveur s'arrête même si le navigateur ne démarre pas ou si une étape casse tout
 const browser = await webkit.launch();
 const context = await browser.newContext({
   ...devices['iPhone 13'],
@@ -146,7 +149,7 @@ async function shot(id, scrollSelector = null) {
 }
 
 // ---------- Lot I8/I9 : écrans professionnels et états spéciaux ----------
-// Sept dossiers vides, comme la maquette T02 (aucune fiche reçue : la liste reste honnête).
+// Cinq dossiers vides, comme la maquette T02 (aucune fiche reçue : la liste reste honnête).
 async function seedCabinet() {
   await page.evaluate(async () => {
     const db = await import('/db.js');
@@ -184,9 +187,8 @@ const steps = {
   async E02() { await reset(); await space('talk'); await shot('E02'); },
   async E03() {
     await reset(); await space('talk');
-    // Maquette E03 : trois cartes dans la phrase. Les cartes de départ de ce dépôt ne
-    // contiennent ni « Pomme » ni « Plus » (et changer les données est interdit) :
-    // on construit une vraie demande avec trois cartes livrées.
+    // Maquette E03 : trois cartes dans la phrase. Les cartes de départ n'ont pas de « Plus »
+    // (et changer les données est interdit) : on construit une vraie demande avec trois cartes livrées.
     const pick = async (category, word) => {
       await page.locator(`.talk-cat[data-cat="${category}"]`).first().dispatchEvent('click');
       await page.waitForTimeout(300);
@@ -690,20 +692,28 @@ const steps = {
   },
 };
 
-await waitServer();
+const unknown = only.filter((id) => !(id in steps));
 const wanted = only.length ? Object.keys(steps).filter((id) => only.includes(id)) : Object.keys(steps);
 const failed = [];
-for (const id of wanted) {
-  try {
-    await steps[id]();
-  } catch (error) {
-    failed.push(id);
-    console.log(`ECHEC ${id} : ${String(error?.message || error).split('\n')[0]}`);
-    await page.screenshot({ path: path.join(OUT, `${id}-${LABEL}.png`) }).catch(() => {});
+try {
+  if (unknown.length) throw new Error(`écran(s) inconnu(s) : ${unknown.join(', ')}`);
+  await waitServer();
+  for (const id of wanted) {
+    try {
+      await steps[id]();
+    } catch (error) {
+      failed.push(id);
+      console.log(`ECHEC ${id} : ${String(error?.message || error).split('\n')[0]}`);
+      await page.screenshot({ path: path.join(OUT, `${id}-${LABEL}-ECHEC.png`) }).catch(() => {});
+    }
   }
+  console.log(`fin : ${wanted.length - failed.length}/${wanted.length} captures dans ${OUT}`);
+  if (failed.length) console.log(`échecs : ${failed.join(', ')}`);
+} catch (error) {
+  failed.push('lancement');
+  console.error(`capture arrêtée : ${error.message}`);
+} finally {
+  await browser.close();
+  server.kill();
 }
-console.log(`fin : ${wanted.length - failed.length}/${wanted.length} captures`);
-if (failed.length) console.log(`échecs : ${failed.join(', ')}`);
-await browser.close();
-server.kill();
-process.exit(0);
+process.exit(failed.length || !wanted.length ? 1 : 0);

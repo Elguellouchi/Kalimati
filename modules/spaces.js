@@ -46,7 +46,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { attendreSilence } from './file-voix.js';
 import { arabicScreenReady, wantsArabic } from './ecran-arabe.js';
 import { arabicTextsReady } from './texte-arabe.js';
-import { TEXTES_ENFANT_MONDE } from './textes-enfant-monde.js';
+import { TEXTES_JEUX_MONDE } from './textes-jeux-monde.js';
 
 // v10.86 (Lot P) : le niveau pilote le nombre d'images des jeux qui le suivent.
 // Les objectifs hors liste retournent null : le mode enfant ne change pas pour eux.
@@ -59,7 +59,7 @@ setLevelChoiceProvider((goalId) => {
 
 // === Lot I (exigence I5) : textes des écrans enfant ===
 // Le français suit la maquette « après ». L'anglais et l'arabe sont fournis.
-// Lot AL (A09-54) : les sept autres langues du monde sont dans textes-enfant-monde.js.
+// Lot AL (A09-54) : les sept autres langues du monde sont dans textes-jeux-monde.js.
 const KID_COPY = {
   fr: {
     gamesTitle: 'Jeux', gamesSub: 'Choisis une activité avec {name}',
@@ -136,7 +136,7 @@ const KID_COPY = {
   },
 };
 function kidText(key, lang, vars) {
-  const table = KID_COPY[lang] || TEXTES_ENFANT_MONDE[lang] || KID_COPY.fr; // l'amazigh attend un relecteur : français
+  const table = KID_COPY[lang] || TEXTES_JEUX_MONDE[lang] || KID_COPY.fr; // l'amazigh attend un relecteur : français
   const raw = table[key] ?? KID_COPY.fr[key] ?? key;
   return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars && vars[name] !== undefined ? String(vars[name]) : match));
 }
