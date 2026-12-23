@@ -133,7 +133,7 @@ export const TEXTES = [
   ["Bravo, tout est dans l'ordre !","أحسنت، كل شيء مرتب!"],
   ["Parfait, du premier coup !","ممتاز، من أول مرة!"],
   ["🔄 Rejouer","🔄 نلعب مرة أخرى"],
-  ["Remets les étapes dans l'ordre","نرتب الخطوات","نرتبو الخطوات"],
+  ["Remets les étapes dans l'ordre","نرتب الخطوات","رتب الخطوات"],
   ["Je viens de : {0}. Qu'est-ce que je fais ensuite ?","انتهيت من: {0}. ماذا أفعل بعد ذلك؟"],
   ["Bravo, tout est fait !","أحسنت، انتهى كل شيء!"],
   ["🫧 Bulles de savon —","🫧 فقاعات الصابون —"],

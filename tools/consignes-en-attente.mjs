@@ -6,5 +6,5 @@ import { readFileSync } from 'node:fs';
 export const net = (t) => String(t ?? '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"()]/g, ' ').replace(/\s+/g, ' ').trim();
 export const EN_ATTENTE = JSON.parse(readFileSync(new URL('./voix-en-fabrication.json', import.meta.url), 'utf8'));
 // Consignes en deux morceaux : le début est à enregistrer, la suite a déjà son son.
-const DEBUTS = ['نقيسو', 'نقيسو الأول التصويرة', 'نوريو ونڭولو الأجزاء ديال', 'نديرو بحال بحال', 'نكتبو الكلمة', 'نعدو غير', 'نرجعوهم ف الترتيب', 'نكملو'];
+const DEBUTS = ['نقيسو', 'نقيسو الأول التصويرة', 'نديرو بحال بحال', 'نكتبو الكلمة', 'نعدو غير', 'نرجعوهم ف الترتيب', 'نكملو'];
 export const enAttente = (texte) => { const t = net(texte); return EN_ATTENTE.includes(t) || DEBUTS.some((d) => EN_ATTENTE.includes(d) && t.startsWith(`${d} `)); };

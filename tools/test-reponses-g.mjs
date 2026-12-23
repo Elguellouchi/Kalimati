@@ -19,7 +19,8 @@ const { storiesView } = await M('stories'); const { CONSIGNES } = await M('ateli
 await T.loadArabicTexts();
 
 const VALIDES = new Set(Object.values(JSON.parse(lire('tools/sons-valides.json'))).map(([t]) => t.replace(/[.!؟?:،…]/g, '').trim()));
-const accepte = (texte) => VALIDES.has(texte.replace(/[.!؟?:،…]/g, '').trim());
+// « وري وڭول الأجزاء ديال: … » : Aziz a accepté le son de ce début de phrase, le mot de la carte est dit ensuite.
+const accepte = (texte) => { const nu = texte.replace(/[.!؟?:،…]/g, '').trim(); return VALIDES.has(nu) || [...VALIDES].some((v) => v.endsWith(' ديال') && nu.startsWith(`${v} `)); };
 const langue = (code, script = 'arabe') => { L.setDarijaScript(script); S.setActiveLang(code); };
 let ko = 0;
 const essai = async (n, titre, faire) => {

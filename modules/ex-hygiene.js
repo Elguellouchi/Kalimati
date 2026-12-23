@@ -356,7 +356,7 @@ function hygienePuzzle(routine, ctx) {
       h('p', { class: 'ask' }, arabicAsk(ctx.lang) ? `${ctx.lang === 'dr' ? 'نرتبو' : 'نرتب'} خطوات « ${routineTitle(routine, ctx.lang)} »`
         : ctx.lang === 'dr' ? `Nrettbou l khotwat d « ${routine.drTitle} »`
           : phraseSoin('ordreDe', ctx.lang, routineTitle(routine, ctx.lang)) || `Remets les étapes de « ${routine.title} » dans l’ordre`,
-        btn('🔊', () => (arabicVoice(ctx.lang) ? speak(ctx.lang === 'dr' ? 'نرتبو الخطوات' : 'نرتب الخطوات بالترتيب', { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
+        btn('🔊', () => (arabicVoice(ctx.lang) ? speak(ctx.lang === 'dr' ? 'رتّب الخطوات بالترتيب' : 'نرتب الخطوات بالترتيب', { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
       h('div', { class: 'puzzle-slots', style: { '--cols': Math.min(steps.length, 3) } }, slots),
       tray,
       after);

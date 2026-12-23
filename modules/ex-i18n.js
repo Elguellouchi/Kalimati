@@ -234,7 +234,7 @@ function consigne(fr, langue, vars) {
     [/^Montre : (.+)$/, (x) => ({ dr: 'Wri : ' + x, dra: 'وري: ' + x, ar: 'نشير إلى: ' + x })],
     [/^Montre « (.+) »$/, (x) => ({ dr: 'Wri « ' + x + ' »', dra: 'وري «' + x + '»', ar: 'نشير إلى «' + x + '»' })],
     [/^Montre celui qui n’est PAS : (.+)$/, (x) => ({ dr: 'Wri lia li machi mn : ' + x, dra: 'وري ليا اللي ماشي من: ' + x, ar: 'نشير إلى الذي ليس: ' + x })],
-    [/^Montre et dis les parties : (.+)$/, (x) => ({ dr: 'Nwerriw w ngolo l7wayej : ' + x, dra: 'نوريو ونڭولو الأجزاء ديال: ' + x, ar: 'نشير إلى الأجزاء ونسميها: ' + x })],
+    [/^Montre et dis les parties : (.+)$/, (x) => ({ dr: 'Wri w gol l7wayej : ' + x, dra: 'وري وڭول الأجزاء ديال: ' + x, ar: 'نشير إلى الأجزاء ونسميها: ' + x })],
     [/^Montre le (.+)$/, (x) => ({ dr: 'Wri ' + x, dra: 'وري ' + x, ar: 'نشير إلى ' + x })],
     [/^Montre-moi (.+)$/, (x) => ({ dr: 'Wri li ' + x, dra: 'وري لي ' + x, ar: 'نشير إلى ' + x })],
     [/^Trouve la petite lettre de (.+)$/, (x) => ({ dr: 'Nel9aw l7erf sghir dyal ' + x, dra: 'نلقاو الحرف الصغير ديال ' + x, ar: 'نبحث عن الحرف الصغير لـ ' + x })],
