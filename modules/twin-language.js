@@ -6,27 +6,23 @@
 // twin-language.js — binôme de deux langues (maison / école) avec bascule en un toucher, sans bouger les cartes.
 // v10.62 : en-tête de documentation ajouté.
 // Dépendances : ./languages.js, ../db.js.
-// API exportée : TWIN_SETTING_KEY, normalizeTwin, twinEnabled, twinPair, twinOf, twinSwap, suggestPartner, loadTwin, saveTwin.
+// API exportée : TWIN_SETTING_KEY, normalizeTwin, twinOf, twinSwap, suggestPartner, loadTwin, saveTwin.
 // État partagé : aucun (lit et écrit le réglage « twinLang »).
 // Journal erreurs : aucun.
-// Tests : tools/test-pepites.mjs (lecture de source).
-import { langInfo } from './languages.js';
+// Tests : tools/test-pepites.mjs (lecture de source), tools/test-lot-al-a09.mjs.
+import { LANGS } from './languages.js';
 import * as db from '../db.js';
 
 export const TWIN_SETTING_KEY = 'twinLang';
 
 // Une valeur lue du stockage n'est jamais de confiance : on ne garde qu'un vrai binôme de deux langues connues et distinctes.
+// Lot AL (A09-63) : un code inconnu annule le binôme ; avant, il devenait « français » sans que la famille l'ait choisi.
 export function normalizeTwin(saved) {
-  const a = langInfo(saved && saved.a).code;
-  const b = langInfo(saved && saved.b).code;
+  const { a, b } = saved && typeof saved === 'object' ? saved : {};
+  const connue = (code) => LANGS.some((l) => l.code === code);
   if (!saved || !saved.a || !saved.b || a === b) return null;
-  return { a, b };
+  return connue(a) && connue(b) ? { a, b } : null;
 }
-
-export const twinEnabled = (twin) => Boolean(twin);
-
-// Les deux langues du binôme, dans l'ordre choisi par le parent.
-export const twinPair = (twin) => (twin ? [twin.a, twin.b] : []);
 
 // L'autre langue du binôme par rapport à la langue parlée. Si l'enfant est sorti du binôme (troisième langue
 // choisie dans le sélecteur), on retombe sur la première langue de la maison : le mot jumeau reste utile.

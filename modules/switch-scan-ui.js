@@ -11,10 +11,16 @@
 
 import { h } from './util.js';
 import * as db from '../db.js';
-import { speak } from '../speech.js';
+import { sayCard, speak, stopSpeaking } from '../speech.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
+import { attendreSilence, voixOccupee } from './file-voix.js';
+import { garderReglage, PAS_ENREGISTRE } from './garder-reglage.js';
+import { isAmazighLang, isExtraLang } from './languages.js';
+import { isPaused } from './pause.js';
+import { wantsArabic } from './ecran-arabe.js';
 import {
   SCAN_DELAYS_MS,
+  SCAN_FOCUS_CLASS,
   SCAN_SETTING_KEY,
   createSwitchScan,
   normalizeScanSettings,
@@ -56,7 +62,7 @@ function markActive(settings) {
 
 /**
  * Construit la boîte de réglages et met à jour le moteur à chaque changement.
- * `engine` vient de switch-scan.js ; `persist` écrit dans la base.
+ * `engine` vient de switch-scan.js ; `persist` écrit dans la base et rend vrai si c'est gardé.
  */
 export function buildSwitchScanBox({ engine, getLang, persist }) {
   const settings = engine.getSettings();
@@ -68,11 +74,11 @@ export function buildSwitchScanBox({ engine, getLang, persist }) {
     engine.setSettings(next);
     markActive(next);
     status.textContent = stateText(next);
-    if (next.sound && !before.sound && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    if (next.sound && !before.sound) { // Lot AL (A09-51) : l'appli Android parle sans « speechSynthesis »
       // Le navigateur n'autorise la voix qu'après un geste : ce changement vient d'un clic.
       speak('Défilement sonore activé'); // Lot AE : speak() lit en arabe si l'enfant est en darija ou en arabe
     }
-    persist(next);
+    Promise.resolve(persist(next)).then((garde) => { if (garde === false) status.textContent = PAS_ENREGISTRE; });
     return next;
   };
 
@@ -148,6 +154,40 @@ function mountBox(box) {
 }
 
 /**
+ * Défilement sonore : dit le nom de l'image entourée.
+ * Lot AL (A09-23) : une carte est dite comme quand on la touche, avec sa voix enregistrée (parent, Achird, voix livrée),
+ * dans la langue de l'enfant. Avant, la voix du téléphone lisait « mot · mot jumeau » en français.
+ * Lot AL (A09-24) : le nom d'avant est coupé si l'anneau a bougé ; une autre voix (carte choisie, consigne) finit d'abord,
+ * et le nom n'est dit que si l'anneau est encore là.
+ */
+export function createScanVoice(getState) {
+  let turn = 0;
+  let speaking = 0; // le nom en train d'être dit, 0 si aucun
+
+  function say(text, el) {
+    const { lang = 'fr', cards = [] } = getState() || {};
+    const id = (el && el.dataset && el.dataset.cardId) || '';
+    const word = (el && el.querySelector && el.querySelector('.label, .scene-label')?.textContent) || String(text).split(' · ')[0];
+    const card = id ? cards.find((c) => c.id === id) || { id, fr: word } : null;
+    if (card) return sayCard(card, lang);
+    if (isAmazighLang(lang)) return null; // aucune voix du téléphone ne lit l'amazigh
+    return speak(word, isExtraLang(lang) && !wantsArabic(lang) ? { lang } : {});
+  }
+
+  return async function announce(text, el = null) {
+    turn += 1;
+    const mine = turn;
+    if (speaking) stopSpeaking();
+    else if (el && voixOccupee()) {
+      await attendreSilence();
+      if (mine !== turn || !el.isConnected || !el.classList.contains(SCAN_FOCUS_CLASS)) return;
+    }
+    speaking = mine;
+    try { await say(text, el); } finally { if (speaking === mine) speaking = 0; }
+  };
+}
+
+/**
  * Branche tout le défilement pour contacteurs, une seule fois au démarrage.
  * Retourne le moteur (utile aux tests manuels dans la console).
  */
@@ -155,18 +195,12 @@ export function setupSwitchScan(app = {}) {
   const getLang = () => (app.state && app.state.lang) || 'fr';
   const engine = createSwitchScan({
     isBlocked: () => Boolean(app.state && app.state.parent),
-    announce: (text) => speak(text),
+    isPaused,
+    isTalking: voixOccupee,
+    announce: createScanVoice(() => app.state),
   });
 
-  const persist = (settings) => {
-    db.setSetting(SCAN_SETTING_KEY, settings).catch((error) => {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'switch scan réglage non gardé', {
-        module: 'switch-scan-ui.js',
-        sev: 'warn',
-        message: String((error && error.message) || error),
-      });
-    });
-  };
+  const persist = (settings) => garderReglage(SCAN_SETTING_KEY, settings, { module: 'switch-scan-ui.js' });
 
   const panel = buildSwitchScanBox({ engine, getLang, persist });
 
@@ -193,6 +227,15 @@ export function setupSwitchScan(app = {}) {
 
   // Un vrai changement d'écran (Parler, Ma journée, jeux) repart de la première cible.
   // La phrase qui s'allonge dans Parler change le DOM mais pas la portée : le défilement continue.
+  // Lot AL (A09-22) : le cadenas touché par l'adulte garde le clavier ; l'appui de l'enfant l'aurait rouvert. On le libère.
+  if (typeof document !== 'undefined') {
+    document.addEventListener('kalimati-parent', (event) => {
+      if (!event.detail || event.detail.parent || !engine.isActive()) return;
+      const focused = document.activeElement;
+      if (focused && focused.closest && focused.closest('#lock, #parent-bar, .util-rail')) focused.blur();
+      engine.refresh();
+    });
+  }
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
     const view = document.getElementById('view');
     if (view) {

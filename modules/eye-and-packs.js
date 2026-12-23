@@ -1,10 +1,10 @@
 // eye-and-packs.js — 100 % local-first, 0 $ de serveur, aucune image de la caméra ne quitte jamais l'appareil.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, arasaac.js, error-log.js.
+// Dépendances : db.js, util.js, arasaac.js, capteurs.js, garder-reglage.js, network-policy.js, text-to-picto.js, error-log.js.
 // API exportée : loadEyeTracking, startHeadTrackingCamera, stopHeadTrackingCamera, installThematicPack, eyeTrackingAndPacksBox, IS_IOS, THEMATIC_PACKS.
 // État partagé : aucun.
-// Journal erreurs : LOG_TYPES.SYNC_PACK.
-// Tests : couvert par les e2e généraux.
+// Journal erreurs : LOG_TYPES.SYNC_PACK, LOG_TYPES.JS_RUNTIME (caméra, réglage non gardé).
+// Tests : tools/test-lot-al-a09.mjs, tools/test-amazigh-qa.mjs, tools/test-lot-ak.mjs.
 // 👁️ Palier 3 (Suivi Oculaire Dwell Tap iOS 18+ & Suivi de Tête Caméra locale)
 // + 📦 Palier 1B (Explorateur de Packs Thématiques à la demande : +80 cartes bilingues FR/Darija + 10 000 pictogrammes ARASAAC).
 // 100 % local-first, 0 $ de serveur, aucune image de la caméra ne quitte jamais l'appareil.
@@ -14,12 +14,20 @@ import { h, btn } from './util.js';
 import { searchPictograms, downloadPictogram } from './arasaac.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js'; // v10.8
 import { setRegard } from './temps-acces.js'; // Lot AL (A10-06) : les jeux laissent le temps de fixer avant d'aider
+import { creerCamera } from './capteurs.js';
+import { garderReglage } from './garder-reglage.js';
+import { cardPassesReviewFilter } from './lexique-rules.js';
+import { isNativeApp } from './native-bridge.js';
+import { isTeamMode } from './network-policy.js';
+import { buildIndex, normWord } from './text-to-picto.js';
 
 const EYE_KEY = 'eyeTrackingConfig';
 const INSTALLED_PACKS_KEY = 'installedThematicPacks';
+const MODULE = 'modules/eye-and-packs.js';
+const DWELL_CAMERA_MS = 1200; // délai choisi quand l'adulte allume la caméra sans en avoir réglé un
 
 let eyeCfg = {
-  dwellMs: 0, // 0 (désactivé) | 800 | 1200 | 1800
+  dwellMs: 0, // 0 (désactivé) | 500 | 800 | 1200 | 1800 | 2000
   largeGaps: false, // Espacement élargi 18 px + cibles agrandies pour éviter les erreurs de regard
   headCamera: false, // Curseur piloté par le mouvement de la tête via caméra frontale locale
 };
@@ -27,9 +35,17 @@ let eyeCfg = {
 let dwellTimer = 0;
 let dwellTarget = null;
 let dwellRingEl = null;
-let headStream = null;
 let headLoopId = 0;
+let headTurn = 0; // change à chaque démarrage et à chaque arrêt du suivi de tête
 let cursorEl = null;
+const headCamera = creerCamera(); // Lot AL (A09-05) : un seul flux, refermé même si l'arrêt vient pendant la demande
+
+// Change une partie du réglage, en mémoire puis dans le téléphone (les autres valeurs gardées ne sont pas touchées).
+function reglerRegard(patch, note = null) {
+  eyeCfg = { ...eyeCfg, ...patch };
+  setRegard(eyeCfg.dwellMs);
+  return garderReglage(EYE_KEY, (garde) => ({ ...(garde && typeof garde === 'object' ? garde : {}), ...patch }), { note, module: MODULE });
+}
 
 // iPhone / iPad : le navigateur ne peut pas suivre les yeux. Seul le « Suivi des yeux » d'Apple le peut.
 export const IS_IOS = typeof navigator !== 'undefined'
@@ -43,25 +59,35 @@ export async function loadEyeTracking() {
   }
   if (IS_IOS && eyeCfg.headCamera) {
     // Sur iPhone, la caméra ne guide pas le curseur de façon fiable : on l'éteint.
-    eyeCfg.headCamera = false;
-    await db.setSetting(EYE_KEY, eyeCfg);
+    await reglerRegard({ headCamera: false });
   }
   setRegard(eyeCfg.dwellMs);
   applyEyeTrackingStyles();
   initDwellListener();
-  if (eyeCfg.headCamera && !IS_IOS) startHeadTrackingCamera().catch(() => {});
+  if (eyeCfg.headCamera && !IS_IOS) reprendreCamera();
   // === [DEBUT MODIF v10.5 : 4.77 · C13 — Arrêt automatique des pistes caméra quand l'application passe en arrière-plan] ===
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && headStream) {
-        stopHeadTrackingCamera();
-      } else if (document.visibilityState === 'visible' && eyeCfg.headCamera && !IS_IOS && !headStream) {
-        startHeadTrackingCamera().catch(() => {}); // reprend quand l'appli revient
-      }
+      if (document.visibilityState === 'hidden') {
+        if (headCamera.occupee) stopHeadTrackingCamera();
+      } else if (eyeCfg.headCamera && !IS_IOS && !headCamera.occupee) reprendreCamera(); // reprend quand l'appli revient
     });
   }
   // === [FIN MODIF v10.5 : 4.77 · C13] ===
 }
+
+// Caméra allumée un autre jour : on la rallume sans rien demander à l'adulte.
+// Lot AL (A09-20) : un ancien réglage gardait la caméra sans délai (le curseur bougeait mais ne choisissait rien), ou la
+// gardait allumée après un refus (elle était redemandée à chaque ouverture).
+async function reprendreCamera() {
+  try {
+    if (await startHeadTrackingCamera() && !eyeCfg.dwellMs) await reglerRegard({ dwellMs: DWELL_CAMERA_MS });
+  } catch (error) {
+    noterCamera(error);
+    if (['NotAllowedError', 'NotFoundError'].includes(error?.name)) await reglerRegard({ headCamera: false });
+  }
+}
+const noterCamera = (error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `head_camera_failed:${error?.name || 'error'}`, { module: MODULE, sev: 'warn' });
 
 function applyEyeTrackingStyles() {
   if (typeof document === 'undefined') return;
@@ -116,10 +142,39 @@ function clearDwell() {
   }
 }
 
+// Lot AL (A09-47) : tout ce que l'enfant peut toucher se choisit aussi au regard (dossiers, jeux, visages, barre du bas,
+// toilettes, boutons des fenêtres). Les outils de l'adulte restent au doigt.
+const CIBLES = 'button, summary, a[href], [role="button"]';
+const ZONES = '#view, #strip, #spaces, #morph-slot, .util-rail, [role="dialog"]';
+const HORS_REGARD = '#lock, #pb-toggle, #backup-pill, #parent-bar, .talk-adult, .home-adult, .parent-shortcuts, .rating, .level-bar, .choice-parent-tools, [data-scan-ignore], [disabled], [inert]';
+function cibleRegard(node) {
+  let el = node?.closest?.(CIBLES);
+  for (let plus = el?.parentElement?.closest('button, [role="button"]'); plus; plus = plus.parentElement?.closest('button, [role="button"]')) el = plus;
+  return el && el.closest(ZONES) && !el.closest(HORS_REGARD) ? el : null;
+}
+// En mode parent (A09-46), pendant la pause de l'adulte (A11-13) ou devant une fenêtre de réglage, le regard ne choisit rien.
+const regardArrete = () => !eyeCfg.dwellMs || document.body.classList.contains('parent') || document.body.classList.contains('paused') || Boolean(document.querySelector('dialog[open]'));
+
+// Lot AL (A09-06) : ce qui vient d'être choisi ne l'est plus tant que le regard ne l'a pas quitté. Avant, regarder « Eau »
+// remplissait la phrase de « Eau Eau Eau ». Un petit tremblement hors de la carte ne compte pas comme un départ.
+const VRAI_DEPART_MS = 400;
+let choisi = null; // { cle, parti } : parti = heure où le regard a quitté la cible, null s'il y est encore
+const cleDe = (el) => (el.dataset?.cardId ? `carte:${el.dataset.cardId}` : el);
+function dejaChoisi(el) {
+  if (!choisi) return false;
+  if (choisi.cle === cleDe(el) && (choisi.parti === null || performance.now() - choisi.parti < VRAI_DEPART_MS)) {
+    choisi.parti = null;
+    return true;
+  }
+  choisi = null;
+  return false;
+}
+const quitter = () => { if (choisi && choisi.parti === null) choisi.parti = performance.now(); };
+
 function triggerDwellOnElement(el) {
-  if (!eyeCfg.dwellMs || !el) return;
-  if (el === dwellTarget) return;
+  if (!el || el === dwellTarget) return;
   clearDwell();
+  if (regardArrete() || dejaChoisi(el)) return;
   dwellTarget = el;
 
   const rect = el.getBoundingClientRect();
@@ -146,9 +201,9 @@ function triggerDwellOnElement(el) {
   dwellTimer = setTimeout(() => {
     const targetToClick = dwellTarget;
     clearDwell();
-    if (targetToClick && document.body.contains(targetToClick)) {
-      targetToClick.click();
-    }
+    if (!targetToClick || !document.body.contains(targetToClick) || regardArrete()) return;
+    choisi = { cle: cleDe(targetToClick), parti: null };
+    targetToClick.click();
   }, eyeCfg.dwellMs);
 }
 
@@ -157,35 +212,54 @@ function initDwellListener() {
   if (dwellListenerInstalled || typeof document === 'undefined') return;
   dwellListenerInstalled = true;
 
-  const selector = '.card, .choice, .strip-btn, .friend-banner, .nav-card, .morph-tense-btn, .morph-sentence-preview';
   document.addEventListener('pointerover', (e) => {
-    if (!eyeCfg.dwellMs) return;
-    const hit = e.target?.closest?.(selector);
+    // Lot AL (A09-19) : un doigt posé envoie aussi « pointerover ». L'appui long choisissait la carte deux fois.
+    if (!eyeCfg.dwellMs || e.pointerType === 'touch') return;
+    const hit = cibleRegard(e.target);
     if (hit) triggerDwellOnElement(hit);
   });
   document.addEventListener('pointerout', (e) => {
-    if (!dwellTarget) return;
-    const related = e.relatedTarget?.closest?.(selector);
-    if (related !== dwellTarget) clearDwell();
+    const vers = cibleRegard(e.relatedTarget);
+    if (choisi && !(vers && cleDe(vers) === choisi.cle)) quitter();
+    if (dwellTarget && vers !== dwellTarget) clearDwell();
   });
+  // Un vrai clic (souris, contacteur, « Suivi des yeux » du téléphone) pendant l'attente : ne pas choisir une deuxième fois.
+  document.addEventListener('click', (e) => {
+    const hit = e.isTrusted && dwellTarget ? cibleRegard(e.target) : null;
+    if (!hit || hit !== dwellTarget) return;
+    clearDwell();
+    choisi = { cle: cleDe(hit), parti: null };
+  }, true);
 }
 
 // ---------- 2. Palier 2 : Suivi de la Tête par caméra frontale 100 % locale (zéro envoi réseau) ----------
+// Rend vrai si le suivi a commencé, faux s'il a été arrêté (ou relancé) pendant la demande d'autorisation.
 export async function startHeadTrackingCamera() {
   stopHeadTrackingCamera();
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error('Caméra non disponible sur cet appareil.');
   }
-  headStream = await navigator.mediaDevices.getUserMedia({
+  const turn = headTurn;
+  const stream = await headCamera.ouvrir({
     video: { facingMode: 'user', width: { ideal: 160 }, height: { ideal: 120 } },
     audio: false,
   });
+  if (!stream || turn !== headTurn) return false;
+  // La caméra débranchée ou prise par une autre application : on retire le curseur au lieu de le laisser figé.
+  stream.getTracks().forEach((track) => track.addEventListener?.('ended', () => { if (turn === headTurn) stopHeadTrackingCamera(); }));
 
   const video = document.createElement('video');
-  video.srcObject = headStream;
+  video.srcObject = stream;
   video.muted = true;
   video.playsInline = true;
-  await video.play();
+  try {
+    await video.play();
+  } catch (error) {
+    if (turn !== headTurn) return false;
+    stopHeadTrackingCamera();
+    throw error;
+  }
+  if (turn !== headTurn) return false;
 
   const canvas = document.createElement('canvas');
   canvas.width = 64;
@@ -197,10 +271,9 @@ export async function startHeadTrackingCamera() {
 
   let smoothX = 0.5;
   let smoothY = 0.5;
-  const selector = '.card, .choice, .strip-btn, .friend-banner, .nav-card';
 
   const step = () => {
-    if (!headStream) return;
+    if (turn !== headTurn) return;
     ctx.drawImage(video, 0, 0, 64, 48);
     const frame = ctx.getImageData(0, 0, 64, 48).data;
     let sumX = 0;
@@ -234,27 +307,23 @@ export async function startHeadTrackingCamera() {
         cursorEl.style.left = `${px}px`;
         cursorEl.style.top = `${py}px`;
       }
-      const elUnder = document.elementFromPoint(px, py)?.closest?.(selector);
-      if (elUnder) {
-        triggerDwellOnElement(elUnder);
-      } else {
-        clearDwell();
-      }
+      const elUnder = cibleRegard(document.elementFromPoint(px, py));
+      if (elUnder) triggerDwellOnElement(elUnder);
+      else { clearDwell(); quitter(); }
     }
     headLoopId = requestAnimationFrame(step);
   };
   headLoopId = requestAnimationFrame(step);
+  return true;
 }
 
 export function stopHeadTrackingCamera() {
+  headTurn += 1;
   if (headLoopId) {
     cancelAnimationFrame(headLoopId);
     headLoopId = 0;
   }
-  if (headStream) {
-    headStream.getTracks().forEach((t) => t.stop());
-    headStream = null;
-  }
+  headCamera.fermer();
   if (cursorEl) {
     cursorEl.remove();
     cursorEl = null;
@@ -375,16 +444,21 @@ export async function installThematicPack(packId, { fetchArasaac = true } = {}) 
   const existingCards = await db.getAllCards();
   const byId = new Map(existingCards.map((c) => [c.id, c]));
   let maxOrder = existingCards.reduce((m, c) => Math.max(m, Number(c.order) || 0), 0);
+  // Lot AL (A09-49) : un mot que l'enfant voit déjà (« Thé à la menthe » d'un autre pack, « Vélo » du lexique) n'est pas ajouté en double.
+  const dejaLa = buildIndex(existingCards.filter((c) => cardPassesReviewFilter(c, { parent: false })), (c) => [c.fr]);
+  let already = 0;
 
   const toSave = [];
   // v10.7 : réseau de village lent ou muet : 6 s maximum par image, puis on n'insiste plus (les cartes gardent leur émoji).
-  let askArasaac = fetchArasaac && navigator.onLine;
+  // Lot AL (A09-35) : hors du mode équipe, aucune image ne peut être demandée ; les cartes arrivent avec leurs émojis.
+  let askArasaac = fetchArasaac && navigator.onLine && isTeamMode();
   const PICTO_WAIT_MS = 6000;
   const inTime = (promise) => Promise.race([promise, new Promise((resolve, reject) => {
     setTimeout(() => reject(Object.assign(new Error('ARASAAC trop lent'), { slow: true })), PICTO_WAIT_MS);
   })]);
   for (const raw of pack.cards) {
     if (byId.has(raw.id)) continue;
+    if (dejaLa.has(normWord(raw.fr.split(/ [/(]/)[0]))) { already += 1; continue; }
     maxOrder += 1;
     let photoBlob = null;
     if (askArasaac && raw.q && navigator.onLine) {
@@ -420,27 +494,45 @@ export async function installThematicPack(packId, { fetchArasaac = true } = {}) 
   if (toSave.length) {
     await db.putCards(toSave);
   }
-  const installed = (await db.getSetting(INSTALLED_PACKS_KEY)) || [];
-  if (!installed.includes(pack.id)) {
-    installed.push(pack.id);
-    await db.setSetting(INSTALLED_PACKS_KEY, installed);
-  }
-  return { addedCount: toSave.length, packTitle: pack.title };
+  // Les cartes sont là : si seule cette liste n'est pas gardée, le bouton proposera encore « Installer ».
+  await garderReglage(INSTALLED_PACKS_KEY, (liste) => (Array.isArray(liste) && liste.includes(pack.id) ? undefined : [...(Array.isArray(liste) ? liste : []), pack.id]), { module: MODULE });
+  return { addedCount: toSave.length, alreadyCount: already, packTitle: pack.title };
 }
 
 // ---------- 4. Interface Parent : Boîte Suivi Oculaire (Eye-Tracking) & Packs 10 000+ mots ----------
+// Lot AL (A09-34) : l'ajout des cartes redessine tout l'écran Progrès, cette boîte aussi. Le résultat est gardé ici pour
+// que la nouvelle boîte l'affiche, ouverte ; avant, « Pack installé » disparaissait aussitôt.
+const RESULTAT_MS = 30000;
+let resultat = null; // { texte, jusqua, montre }
+const resultatRecent = () => (resultat && performance.now() < resultat.jusqua ? resultat : null);
+function montrerResultat(wrap, essais = 0) {
+  const recent = resultatRecent();
+  if (!recent || recent.montre || essais > 40) return;
+  if (!wrap.isConnected) { setTimeout(() => montrerResultat(wrap, essais + 1), 50); return; }
+  recent.montre = true;
+  wrap.querySelector('.note')?.scrollIntoView?.({ block: 'center' });
+}
+
+const texteCamera = (err) => (['NotAllowedError', 'SecurityError'].includes(err?.name) ? '⚠️ La caméra n’est pas autorisée pour Kalimati sur ce téléphone.' : `⚠️ ${err?.message || err}`);
+
 export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
-  const wrap = h('details', { class: 'card-box' },
+  const wrap = h('details', { class: 'card-box', open: resultatRecent() ? true : null },
     h('summary', {}, '👁️ Suivi Oculaire (Eye-Tracking / Dwell) & 📦 Packs Thématiques ARASAAC'));
+  montrerResultat(wrap);
 
   const body = h('div', { class: 'stack' });
   wrap.append(body);
 
   async function render() {
-    const installed = (await db.getSetting(INSTALLED_PACKS_KEY)) || [];
-    const statusNote = h('p', { class: 'note' }, IS_IOS
+    const saved = await db.getSetting(INSTALLED_PACKS_KEY).catch(() => {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'installed_packs_unreadable', { module: MODULE, sev: 'warn' });
+      return null;
+    });
+    const installed = Array.isArray(saved) ? saved : [];
+    const enEquipe = isTeamMode();
+    const statusNote = h('p', { class: 'note', role: 'status' }, resultatRecent()?.texte || (IS_IOS
       ? 'Sur iPhone, Kalimati ne peut pas voir les yeux. Seul Apple le peut.'
-      : 'Le mode Regard choisit une carte quand le curseur reste dessus.');
+      : 'Le mode Regard choisit une carte quand le curseur reste dessus.'));
     const iosHelp = IS_IOS ? h('div', { class: 'note eye-ios-help' },
       h('strong', {}, '📱 Sur iPhone, comment faire :'),
       h('ol', {},
@@ -452,10 +544,8 @@ export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
 
     const dwellSelect = h('select', {
       onchange: async (e) => {
-        eyeCfg.dwellMs = Number(e.target.value) || 0;
-        setRegard(eyeCfg.dwellMs);
-        await db.setSetting(EYE_KEY, eyeCfg);
         clearDwell();
+        if (!await reglerRegard({ dwellMs: Number(e.target.value) || 0 }, statusNote)) return;
         statusNote.textContent = eyeCfg.dwellMs
           ? (IS_IOS
             ? `Activé (${eyeCfg.dwellMs / 1000} s). Sur iPhone, cela ne marche qu’avec le Suivi des yeux d’Apple allumé.`
@@ -476,9 +566,8 @@ export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
     const gapChk = h('input', {
       type: 'checkbox',
       checked: eyeCfg.largeGaps ? 'checked' : null,
-      onchange: async (e) => {
-        eyeCfg.largeGaps = e.target.checked;
-        await db.setSetting(EYE_KEY, eyeCfg);
+      onchange: (e) => {
+        void reglerRegard({ largeGaps: Boolean(e.target.checked) }, statusNote);
         applyEyeTrackingStyles();
       },
     });
@@ -486,41 +575,47 @@ export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
     const camChk = h('input', {
       type: 'checkbox',
       checked: eyeCfg.headCamera ? 'checked' : null,
+      // Lot AL (A09-20) : la caméra démarre d'abord, le réglage est écrit ensuite, avec ce qui s'est vraiment passé.
       onchange: async (e) => {
-        eyeCfg.headCamera = e.target.checked;
-        await db.setSetting(EYE_KEY, eyeCfg);
-        if (eyeCfg.headCamera) {
-          try {
-            if (!eyeCfg.dwellMs) eyeCfg.dwellMs = 1200;
-            setRegard(eyeCfg.dwellMs);
-            await startHeadTrackingCamera();
-            statusNote.textContent = '📷 Suivi de tête local activé (100 % dans le téléphone, aucune image envoyée).';
-          } catch (err) {
-            eyeCfg.headCamera = false;
-            camChk.checked = false;
-            statusNote.textContent = `⚠️ ${err.message || err}`;
-          }
-        } else {
+        if (!e.target.checked) {
           stopHeadTrackingCamera();
           statusNote.textContent = 'Caméra de suivi de tête arrêtée.';
+          await reglerRegard({ headCamera: false }, statusNote);
+          return;
+        }
+        try {
+          if (!await startHeadTrackingCamera()) return; // décochée (ou recochée) pendant la demande d'autorisation
+          const garde = await reglerRegard({ headCamera: true, dwellMs: eyeCfg.dwellMs || DWELL_CAMERA_MS }, statusNote);
+          dwellSelect.value = String(eyeCfg.dwellMs);
+          if (garde) statusNote.textContent = '📷 Suivi de tête local activé (100 % dans le téléphone, aucune image envoyée).';
+        } catch (err) {
+          noterCamera(err);
+          camChk.checked = false;
+          await reglerRegard({ headCamera: false });
+          statusNote.textContent = texteCamera(err);
         }
       },
     });
 
     const packRows = THEMATIC_PACKS.map((p) => {
       const isDone = installed.includes(p.id);
+      const actionLabel = isDone ? '✅ Déjà installé (Réinstaller)' : `📥 Installer (+${p.cards.length} cartes)`;
       const actionBtn = btn(
-        isDone ? '✅ Déjà installé (Réinstaller)' : `📥 Installer (+${p.cards.length} cartes)`,
+        actionLabel,
         async () => {
           actionBtn.disabled = true;
-          actionBtn.textContent = '⏳ Téléchargement des pictogrammes ARASAAC…';
+          actionBtn.textContent = enEquipe && navigator.onLine ? '⏳ Téléchargement des pictogrammes ARASAAC…' : '⏳ Installation…';
+          resultat = null;
           try {
             const res = await installThematicPack(p.id, { fetchArasaac: true });
-            statusNote.textContent = `✅ Pack « ${res.packTitle} » installé (+${res.addedCount} nouvelles cartes bilingues ajoutées dans Parler).`;
-            if (typeof onCardsAdded === 'function') onCardsAdded(res);
-            render();
+            const texte = `✅ Pack « ${res.packTitle} » installé (+${res.addedCount} nouvelles cartes bilingues ajoutées dans Parler).`;
+            resultat = { texte: res.alreadyCount ? `${texte} ${res.alreadyCount} mots étaient déjà dans Parler.` : texte, jusqua: performance.now() + RESULTAT_MS, montre: false };
+            await render();
+            if (res.addedCount && typeof onCardsAdded === 'function') onCardsAdded(res);
           } catch (err) {
-            statusNote.textContent = `⚠️ ${err.message || err}`;
+            logDiagnostic(LOG_TYPES.SYNC_PACK, `pack_install_failed:${err?.name || 'error'}`, { packId: p.id, module: MODULE, sev: 'warn' });
+            statusNote.textContent = `⚠️ ${err?.message || err}`;
+            actionBtn.textContent = actionLabel;
             actionBtn.disabled = false;
           }
         },
@@ -547,14 +642,17 @@ export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
           h('p', { class: 'note' }, 'Marche mal avec peu de lumière. À essayer avec un adulte.'),
         ]),
       h('h3', {}, '📦 2. Packs Thématiques à la demande (ARASAAC + Darija)'),
-      h('p', { class: 'note' }, 'Téléchargez un pack thématique en 1 clic : ses cartes bilingues (FR + Darija) et leurs pictogrammes ARASAAC sont rangés dans le téléphone pour marcher ensuite sans internet.'),
+      h('p', { class: 'note' }, enEquipe
+        ? 'Téléchargez un pack thématique en 1 clic : ses cartes bilingues (FR + Darija) et leurs pictogrammes ARASAAC sont rangés dans le téléphone pour marcher ensuite sans internet.'
+        : 'Installez un pack en 1 clic : ses cartes bilingues (FR + Darija) arrivent avec leurs émojis et marchent sans internet.'),
+      enEquipe || isNativeApp() ? null : h('p', { class: 'note' }, 'Pour recevoir aussi les images ARASAAC : Progrès → Réseau → « Mode équipe ».'),
       h('div', { class: 'stack' }, ...packRows),
     );
   }
 
   wrap.addEventListener('toggle', () => {
-    if (wrap.open) render();
+    if (wrap.open) void render();
   });
-  render();
+  void render();
   return wrap;
 }
