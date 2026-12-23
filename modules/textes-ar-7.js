@@ -768,5 +768,6 @@ export const TEXTES = [
   ["Ce fichier contient {0} pages. OK : ajouter {1} pages, un dossier par page. Annuler : ajouter seulement la première page.","يحتوي هذا الملف على صفحات عددها {0}. موافق: إضافة صفحات عددها {1}، مجلد لكل صفحة. إلغاء: إضافة الصفحة الأولى فقط."],
   ["Ajouter la grille « {0} » ({1}) ? Rien n'est effacé : les cartes du téléphone restent en place.","إضافة الشبكة « {0} » ({1})؟ لن يُحذف شيء: بطاقات الهاتف تبقى في مكانها."],
   ["Ajouter la grille reçue comme nouvelle grille ({0}) ? Rien n'est effacé.","إضافة الشبكة المستلمة كشبكة جديدة ({0})؟ لن يُحذف شيء."],
+  ["Les mots ajoutés sont en français, en darija et en arabe seulement.","الكلمات المضافة بالفرنسية والدارجة والعربية فقط."],
   ["Cartes sans place dans la grille, imprimées à la fin : {0}.","بطاقات بلا مكان في الشبكة، تُطبع في النهاية: {0}."],
 ];

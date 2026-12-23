@@ -8,7 +8,7 @@
 // v10.61 (Lot 12, LI18n-05/06/11) : dates, heures et nombres dans la langue choisie.
 // Par défaut les chiffres restent occidentaux 0-9, même en arabe, pour rester lisibles par
 // tous les parents. L'option « Chiffres locaux » du panneau parent active les chiffres arabes (٠١٢٣), en arabe et en darija.
-import { getLocalNumbers, langInfo } from './languages.js';
+import { getLocalNumbers, isDarijaArabicScript, langInfo } from './languages.js';
 
 export { getLocalNumbers, setLocalNumbers } from './languages.js';
 
@@ -19,7 +19,12 @@ export function localeFor(code) {
 }
 
 // Lot AL (A18-37) : une langue inconnue du téléphone (tarifit) suit le Maroc, puis la France : avant, la date sortait en anglais.
-const localesFor = (code) => [localeFor(code), 'fr-MA', 'fr-FR'];
+// La darija en lettres latines aussi : « 23/12/2026 » arrivait avec des marques arabes invisibles qui mélangeaient le jour et l'année.
+const enLatin = (code) => code === 'dr' && !isDarijaArabicScript();
+const localesFor = (code) => [...(enLatin(code) ? [] : [localeFor(code)]), 'fr-MA', 'fr-FR'];
+// Jours et mois en darija, lettres latines : les mots du lexique (dossier « Temps et dates »), jamais le français.
+const JOURS_LATIN = ['7edd', 'Tneen', 'Tlata', 'Larba3', 'Khmis', 'Jem3a', 'Sed'];
+const MOIS_LATIN = ['Yanayer', 'Febrayer', 'Mars', 'Abril', 'Mai', 'Younya', 'Youlyouz', 'Ghucht', 'Choutanbir', 'Oktobir', 'Nowanbir', 'Doujanbir'];
 
 // Lot AL (A18-22) : le système est toujours demandé. « ar-MA » écrit 0-9 si on ne dit rien : la case ne changeait rien en darija.
 function optionsFor(code, options) {
@@ -41,7 +46,12 @@ export function formatDate(value, code, options = { dateStyle: 'short' }) {
   const date = toDate(value);
   if (Number.isNaN(date.getTime())) return '';
   // Lot AL (A18-21) : calendrier grégorien demandé. Sans cela, « ar-SA » donne l'année de l'hégire sur beaucoup de téléphones.
-  return new Intl.DateTimeFormat(localesFor(code), { calendar: 'gregory', ...optionsFor(code, options) }).format(date);
+  const format = new Intl.DateTimeFormat(localesFor(code), { calendar: 'gregory', ...optionsFor(code, options) });
+  if (!enLatin(code)) return format.format(date);
+  return format.formatToParts(date).map(({ type, value: mot }) => {
+    if (!/\p{L}/u.test(mot)) return mot;
+    return { weekday: JOURS_LATIN[date.getDay()], month: MOIS_LATIN[date.getMonth()] }[type] || mot;
+  }).join('');
 }
 
 export const formatTime = (value, code, options = {}) =>

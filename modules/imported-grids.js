@@ -180,6 +180,8 @@ async function oublier(cards, app) {
     for (const { id } of cards.filter((card) => !app.state.cards.some((autre) => autre.id === card.id))) {
       await removeParentAmazighVoicesOfCard(id);
       await db.deleteVisualOverride(`card:${id}`);
+      const image = app.photoUrls?.get(id);
+      if (image) { URL.revokeObjectURL(image.url); app.photoUrls.delete(id); }
     }
   } catch (error) { noter('grid_forget_failed', error); }
 }
@@ -198,13 +200,7 @@ async function retirer(app, id) {
   finirRetrait(app);
   const cards = state.cards.filter((card) => card.cat === id && recue(card));
   const ids = new Set(cards.map((card) => card.id));
-  const faites = [];
-  try {
-    for (const card of cards) { await db.deleteCard(card.id); faites.push(card); }
-  } catch (error) {
-    if (faites.length) await db.putCards(faites).catch((err) => noter('grid_restore_failed', err)); // jamais une grille à moitié retirée
-    throw error;
-  }
+  await db.deleteCards([...ids]); // toutes ou aucune : jamais une grille à moitié retirée
   await marquer(cards, true);
   state.cards = state.cards.filter((card) => !ids.has(card.id));
   state.strip = (state.strip || []).filter((item) => !ids.has(item.card.id));

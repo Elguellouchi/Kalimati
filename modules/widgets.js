@@ -22,7 +22,7 @@ import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed, FIRST_LOOK_MS } from './lot-q.js';
 import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf, boardKind, boardAwardsStar } from './choice-trial.js';
 import { attenteAcces } from './temps-acces.js';
-import { maybeSessionUI } from './session-plan.js';
+import { finDeSeanceBientot } from './session-plan.js';
 import {
   MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, normalizeTrialScore, computeAdaptiveChoiceCount as computeAdaptiveChoiceCountPure,
 } from './choice-level.js';
@@ -540,7 +540,7 @@ export function choiceBoard({
           const previewResult = firstTry ? 'plus' : (erred ? 'minus' : 'prompt');
           const preview = previewCelebration(gId, { targetId: errTargetId, result: previewResult, day: new Date().toISOString().slice(0, 10), kind: boardKind(gId), stage: ctx ? levelParams(ctx.level).stage : 1, hadError: erred });
           if (typeof globalThis !== 'undefined') globalThis.__kaliCelebration = preview;
-          setTimeout(() => maybeSessionUI(gId, getActiveLang()), 450);
+          finDeSeanceBientot(gId, getActiveLang());
         }
         if (!assessment) recordGameTrialScore(gId, outcome, { initialChoices: fallbackN });
         if (boardAwardsStar(gId, firstTry)) addStar();

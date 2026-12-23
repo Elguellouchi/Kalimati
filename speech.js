@@ -560,7 +560,7 @@ async function direCarte(card, lang) {
   }
   // v10.22 (Lot 2) : la voix du téléphone dit la forme vocale (Tashkeel arabe), pas le mot affiché.
   // Lot AE : en arabe, une carte ou une étape sans mot dans le lexique est cherchée dans les textes arabes (avant : dite en français).
-  if (isExtraLang(lang) && wantsArabic(lang) && !hasWord(card, lang)) { const ar = arabicText(card.fr, lang); return direTexte(ar === card.fr && card.ar ? card.ar : ar, { duParent: true }); }
+  if (isExtraLang(lang) && wantsArabic(lang) && !hasWord(card, lang)) { const mot = cardSpeechText(card, lang); const ar = mot === card.fr ? arabicText(mot, lang) : mot; return direTexte(ar === card.fr && card.ar ? card.ar : ar, { duParent: true }); }
   if (isExtraLang(lang)) return direTexte(cardSpeechText(card, lang), { lang: hasWord(card, lang) ? lang : 'fr', duParent: true });
   const url = defaultVoiceUrl(card, lang);
   if (url && await playUrl(url, card.id)) return undefined;

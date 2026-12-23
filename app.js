@@ -85,7 +85,7 @@ const app = { state, nav, photoUrls, CORE_CAT, renderAllTalk: () => { if (state.
 const label = (card, lang = state.lang) => {
   const word = cardWord(card, lang, { scriptMode: state.amazighScript });
   if (lang !== 'ar' || hasWord(card, lang)) return word;
-  const traduit = arabicText(card.fr, lang);
+  const traduit = word === card.fr ? arabicText(word, lang) : word; // un mot à moitié traduit (« Papa et Samira ») : cardWord rend déjà le mot arabe de la famille
   return traduit === card.fr ? card.ar || word : traduit;
 };
 // Voix du téléphone pour un texte de menu : la langue choisie, la darija toujours par la voix arabe

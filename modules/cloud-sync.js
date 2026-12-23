@@ -24,6 +24,7 @@ import { mergeLexicalCard, sanitizeLexiconMetadata } from './lexique-core.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import './storage.js';
 // Lot X (L X-04, L X-14) : carnet du jour (avec notes), objectifs de période et fiches épinglées voyagent et fusionnent.
+import { savedGridEntries } from './obf.js';
 import { mergeCarnet } from './carnet.js';
 import { normalizeFocus, normalizePinned, mergeById as mergeFocusById } from './focus-goals.js';
 
@@ -49,6 +50,7 @@ const SHARED_SETTING_KEYS = [
   'onlyReviewed', 'emojiSkinTone',
   'carnetJour', 'focusGoals', 'pinnedTips', // Lot X
   'kidShortcuts', // Lot AL (A20-16)
+  'obfGrids', // Lot AL (A18-15) : nom, dessin et couleur des grilles ajoutées
 ];
 
 // Lot X (L X-04, L X-14) : fusion sans perte des réglages partagés du lot (carnet avec notes, période, fiches).
@@ -56,6 +58,10 @@ export function mergeSyncedSetting(key, localValue, remoteValue) {
   if (key === 'carnetJour') return mergeCarnet(localValue, remoteValue);
   if (key === 'focusGoals') return normalizeFocus(mergeFocusById(localValue, remoteValue));
   if (key === 'pinnedTips') return normalizePinned(mergeFocusById(localValue, remoteValue));
+  if (key === 'obfGrids') { // Lot AL (A18-15) : les noms reçus s'ajoutent, ceux de ce téléphone restent
+    const ici = savedGridEntries(localValue);
+    return [...ici, ...savedGridEntries(remoteValue).filter((recu) => !ici.some((entree) => entree.id === recu.id))];
+  }
   return remoteValue;
 }
 
@@ -563,7 +569,7 @@ export async function mergeRemoteSyncPayload(remote) {
           // Lot AL (A20-16) : un téléphone qui a déjà ses raccourcis les garde ; sinon ceux reçus apparaissent tout de suite.
           if (k === 'kidShortcuts') globalThis.document?.dispatchEvent?.(new CustomEvent('kalimati-kid-shortcuts'));
         }
-      } else if (k === 'carnetJour' || k === 'focusGoals' || k === 'pinnedTips') {
+      } else if (k === 'carnetJour' || k === 'focusGoals' || k === 'pinnedTips' || k === 'obfGrids') {
         const localValue = (await db.getSetting(k)) || [];
         await db.setSetting(k, mergeSyncedSetting(k, localValue, val));
       } else {

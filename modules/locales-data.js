@@ -441,8 +441,18 @@ export const LOCALES = {
         }
       },
       "c-emotions-peur": {
-        "label": "خائف",
-        "tts": "خَائِف"
+        "label": "خائفة",
+        "tts": "خَائِفَة",
+        "gender": {
+          "m": {
+            "label": "خائف",
+            "tts": "خَائِف"
+          },
+          "f": {
+            "label": "خائفة",
+            "tts": "خَائِفَة"
+          }
+        }
       },
       "c-emotions-fatigue": {
         "label": "متعبة",
@@ -599,19 +609,14 @@ export const LOCALES = {
         "tts": "كَيْفَ؟",
         "whenFr": "Comment ?"
       },
-      "w-base-ou": {
-        "label": "أين؟",
-        "tts": "أَيْنَ؟",
-        "whenFr": "Où ?"
-      },
       "w-base-lequel": {
         "label": "أيّ واحد؟",
         "tts": "أَيُّ وَاحِد؟",
         "whenFr": "Lequel ?"
       },
       "w-base-a-toi": {
-        "label": "لك",
-        "tts": "لَكَ",
+        "label": "هذا لك",
+        "tts": "هَذَا لَكَ",
         "whenFr": "À toi"
       },
       "w-base-ton": {

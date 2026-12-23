@@ -21,7 +21,7 @@ import { LEXIQUE } from './lexique-data.js';
 import { STATUS_LABELS } from './lexicon-badge.js';
 import { lexiqueSearch } from './lexique-search.js';
 import { GRID_SIZES, assignPositions, layoutFingerprint } from './grid-layout.js';
-import { categoryName } from './languages.js';
+import { categoryName, isAmazighLang, isExtraLang } from './languages.js';
 import { SKIN_TONES, SKIN_TONE_LABELS, setEmojiSkinTone } from './emoji-skin-tone.js';
 import { formatNumber, sortByLocale } from './intl-format.js';
 
@@ -312,6 +312,8 @@ export function lexiqueScreen(nav, self) {
       h('fieldset', { class: 'lexique-tone-choices' }, h('legend', { class: 'note' }, 'Choisir la teinte affichée'), ...toneChoices, toneStatus),
       h('h4', {}, 'Application sur ce téléphone'),
       planCounts,
+      // Lot AL (A18-24) : le lexique n'a que trois langues. L'adulte le sait avant d'ajouter des mots français sur l'écran d'un enfant anglais.
+      isAmazighLang(lang) || (isExtraLang(lang) && lang !== 'ar') ? h('p', { class: 'note' }, 'Les mots ajoutés sont en français, en darija et en arabe seulement.') : null,
       apply,
       retirer,
       status,

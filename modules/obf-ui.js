@@ -2,7 +2,7 @@
 // Rôle : branchement dans le panneau parent — boutons Exporter (.obf / .obz) et Importer une grille (format ouvert).
 // Version : v10.63 (Lot 13) — images libres seulement, aucun envoi réseau, erreurs calmes écrites au journal.
 // Dépendances : ../db.js, ../backup.js, ../data.js, ../media.js, obf.js, carte-partagee.js, imported-grids.js, aba.js, error-log.js,
-//   lexique-rules.js, languages.js, db-fallback.js, util.js.
+//   lexique-rules.js, languages.js, db-fallback.js, ecran-arabe.js, util.js.
 // API exportée : createObfUi (setupObfBar, registerSavedGrids) ; pose app.registerSavedGrids et app.importedGridBox.
 // État partagé : state.parent, state.cards, state.cat, state.cols, state.lang (via l'objet app).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME. Tests : tools/test-lot-al-a18.mjs, tools/e2e/obf.spec.mjs.
@@ -13,6 +13,7 @@ import { resizePhoto } from '../media.js';
 import { profile } from './aba.js';
 import { nomsPrives, sansPrenom } from './carte-partagee.js';
 import { isFallbackMode } from './db-fallback.js';
+import { arabicText } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import {
   addImportedGrids, catalogueEnvoi, catalogueRecu, demander, grilleTexte, importedGridBox, refreshImportedGrids, uniqueGridName,
@@ -21,7 +22,7 @@ import { LANGS, categoryName } from './languages.js';
 import { allCategories } from './lexique-rules.js';
 import {
   ARASAAC_LICENSE, ID_GRILLE, MULBERRY_LICENSE, OPENMOJI_LICENSE, OBF_MAX_FILE_BYTES,
-  buildObfBoard, buildObzBytes, cardsFromBoard, imageDuBouton, isExportableImageSource, langueDuFichier, obfText, readObfFile,
+  buildObfBoard, buildObzBytes, cardsFromBoard, imageDuBouton, isExportableImageSource, langueDesCartes, langueDuFichier, obfText, readObfFile,
   serializeObf, slugKey,
 } from './obf.js';
 import { dayKey } from './util.js';
@@ -36,14 +37,14 @@ export function createObfUi(app) {
   const state = app.state;
   const $ = (selector) => document.querySelector(selector);
   let assetsPromise = null;
-  let pret = null; // fichier préparé qui attend un toucher : { kind, cat, file }
+  let pret = null; // fichier préparé qui attend un toucher : { kind, etat, file }
 
   function refreshLabels() {
     const text = obfText(state.lang);
     const exportJson = $('#obf-export-json');
     const exportZip = $('#obf-export-zip');
     const importText = $('#obf-import-text');
-    if (pret && pret.cat !== state.cat) pret = null; // l'adulte a changé de dossier : le fichier préparé n'est plus le bon
+    if (pret && pret.etat !== etatDuDossier()) pret = null; // dossier changé, ou carte modifiée : le fichier préparé n'est plus le bon
     if (exportJson) exportJson.textContent = pret?.kind === 'obf' ? text.envoyer : text.exportJson;
     if (exportZip) exportZip.textContent = pret?.kind === 'obz' ? text.envoyer : text.exportZip;
     if (importText) importText.textContent = text.importLabel;
@@ -148,9 +149,12 @@ export function createObfUi(app) {
     return state.cards.filter((card) => card.cat === state.cat && !card.hidden);
   }
 
+  const etatDuDossier = () => `${state.cat}|${state.cols}|${activeCards().map((card) => `${card.id}:${card.updatedAt || 0}:${card.fr}`).join('|')}`;
+
   async function preparer(kind, cards) {
     const prenoms = nomsPrives(profile);
     const { cat } = state;
+    const etat = etatDuDossier();
     const category = allCategories.find((entry) => entry.id === cat) || allCategories[0];
     const name = sansPrenom(categoryName(category, 'fr'), prenoms) || 'Grille';
     const [assets, catalogue, overrides] = await Promise.all([loadAssets(), catalogueEnvoi(cards), db.getAllVisualOverrides().catch((error) => {
@@ -160,7 +164,7 @@ export function createObfUi(app) {
     const { board, images } = await buildObfBoard({
       id: `kalimati-${cat}-${dayKey()}`,
       name,
-      locale: 'fr', // Lot AL (A18-25) : les mots du fichier sont en français, quelle que soit la langue de l'écran
+      locale: langueDesCartes(cards), // Lot AL (A18-25) : la langue des mots du fichier, pas celle de l'écran
       cols: Number(state.cols) || 4,
       cards,
       prenoms,
@@ -174,7 +178,7 @@ export function createObfUi(app) {
       type: kind === 'obz' ? 'application/zip' : 'application/json',
     });
     return {
-      kind, cat, file,
+      kind, etat, file,
       oubliees: cards.length - board.buttons.length,
       sansImage: board.buttons.filter((button) => !button.image_id).length,
     };
@@ -183,7 +187,7 @@ export function createObfUi(app) {
   // Lot AL (A18-45, A18-30) : dit où le fichier est allé, et ce qu'il ne contient pas.
   async function envoyer(fichier, status) {
     const text = obfText(state.lang);
-    const result = await deliverBackup(fichier.file, { title: 'Grille Kalimati' });
+    const result = await deliverBackup(fichier.file, { title: arabicText('Grille Kalimati') });
     if (result === 'cancelled') { setStatus(status, ''); return; }
     setStatus(status, [
       result === 'shared' ? text.shared : text.exported,
@@ -198,7 +202,7 @@ export function createObfUi(app) {
     const text = obfText(state.lang);
     buttons.forEach((button) => { button.disabled = true; });
     try {
-      const garde = pret && pret.kind === kind && pret.cat === state.cat ? pret : null;
+      const garde = pret && pret.kind === kind && pret.etat === etatDuDossier() ? pret : null;
       pret = null;
       if (garde) { await envoyer(garde, status); return; }
       const cards = activeCards();
@@ -241,7 +245,7 @@ export function createObfUi(app) {
       text.confirm.replace('%name%', () => (noms.length > 1 ? `${noms[0]} … (${noms.length})` : noms[0]))
         .replace('%cartes%', () => compte(nombre)).replace('%count%', () => String(nombre)),
       autreLangue ? text.langue.replace('%l%', () => nomLangue) : '',
-      pages.length === 1 && pages[0].columns !== cols ? grilleTexte('taille', state.lang, { c: pages[0].columns }) : '',
+      pages[0].columns !== cols && pages.every((board) => board.columns === pages[0].columns) ? grilleTexte('taille', state.lang, { c: pages[0].columns }) : '',
     ].filter(Boolean).join('\n\n');
   }
 

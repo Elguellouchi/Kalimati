@@ -2,7 +2,7 @@
 // part (QR, lien, fichier OBF) et ce qui est accepté quand une grille arrive. Une seule règle pour les trois formats.
 // Dépendances : ../data.js. Aucun écran, aucune base, aucun réseau.
 // API exportée : GRILLE, cut, cleanTextValue, cardPlace, placerCartes, placesRecues, emojiSur, safeVisualId, creerCatalogue,
-//   nomsPrives, sansPrenom, ficheDuMot, lireFiche, carteRecue.
+//   estMoi, nomsPrives, sansPrenom, ficheDuMot, lireFiche, carteRecue.
 // État partagé : aucun.
 // Journal erreurs : aucun (l'appelant journalise).
 // Tests : tools/test-lot-al-a18.mjs, tools/test-obf-*.mjs, tools/test-qr-*.mjs, tools/test-share-link-privacy.mjs.
@@ -80,7 +80,7 @@ export function placesRecues(souhaits, { cols, origine }) {
 const cleMot = (text) => cleanTextValue(text, 60).toLowerCase();
 const memeMot = (a, b) => cleMot(a) === cleMot(b);
 const MOI = 'c-personnes-moi';
-const estMoi = (card) => card?.id === MOI || card?.wordId === MOI || /\(Moi\)\s*$/.test(card?.fr || '');
+export const estMoi = (card) => card?.id === MOI || card?.wordId === MOI || /\(Moi\)\s*$/.test(card?.fr || '');
 
 // lexique : les mots de lexique-data.js (LEXIQUE.words), si l'appelant les a chargés.
 export function creerCatalogue(lexique = []) {

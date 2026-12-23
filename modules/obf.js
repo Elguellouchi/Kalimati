@@ -4,7 +4,7 @@
 // Version : v10.63 (Lot 13) — écriture et lecture zip en JavaScript pur, sans dépendance ni CDN.
 // Dépendances : archive-zip.js, carte-partagee.js (fonctions pures, testables dans Node).
 // API exportée : OBF_FORMAT, limites et licences, slugKey, buildObfBoard, serializeObf, buildObzBytes, readObfFile,
-//        parseObfBoard, cardsFromBoard, imageDuBouton, imageSure, isExportableImageSource, gridCategoriesForCards,
+//        parseObfBoard, langueDuFichier, langueDesCartes, cardsFromBoard, imageDuBouton, imageSure, isExportableImageSource, gridCategoriesForCards,
 //        savedGridEntries, REGARDS, obfText ; et, pour les autres modules : cleanTextValue, cardPlace, zipStore, readZip.
 // État partagé : aucun.
 // Journal erreurs : aucun (l'appelant journalise).
@@ -19,7 +19,7 @@
 
 import { isZip, readZip, zipStore } from './archive-zip.js';
 import {
-  GRILLE, cardPlace, carteRecue, cleanTextValue, emojiSur, ficheDuMot, lireFiche, placerCartes, placesRecues,
+  GRILLE, cardPlace, carteRecue, cleanTextValue, creerCatalogue, emojiSur, ficheDuMot, lireFiche, placerCartes, placesRecues,
   safeVisualId, sansPrenom,
 } from './carte-partagee.js';
 
@@ -354,7 +354,8 @@ export function parseObfBoard(text) {
   const { buttons, ignored } = normalizedButtons(rawButtons, orderPositions(grid.order));
   const id = cleanIdentifier(data.id) || 'imported-board';
   // Les anciens fichiers de Kalimati annonçaient la langue de l'écran, alors que leurs mots sont en français (A18-25).
-  const locale = /^kalimati-/.test(id) ? 'fr' : texteDe(data.locale);
+  // Ils se reconnaissent à la liste « sounds », qui manquait.
+  const locale = /^kalimati-/.test(id) && !Array.isArray(data.sounds) ? 'fr' : texteDe(data.locale);
   return {
     id,
     name: cleanTextValue(texteDe(data.name), 40) || 'Grille importée',
@@ -471,6 +472,12 @@ export function langueDuFichier(locale) {
   return code === 'fr' ? '' : (['ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'].includes(code) ? code : 'autre');
 }
 
+// Langue des mots d'une grille à exporter : le français, sauf si toutes ses cartes viennent d'une grille écrite dans une autre langue.
+export function langueDesCartes(cards) {
+  const langues = new Set(cards.map((card) => Object.entries(card.i18n || {}).find(([, mot]) => mot === card.fr)?.[0] || 'fr'));
+  return langues.size === 1 ? [...langues][0] : 'fr';
+}
+
 // Une grille importée devient une nouvelle grille (nouvelle catégorie), sans toucher aux autres.
 // Les cartes suivent l'ordre des boutons : cards[i].order est le rang du bouton dans board.buttons.
 export function cardsFromBoard(board, { cat, cols = 4, now = Date.now(), catalogue, locales = [] } = {}) {
@@ -478,12 +485,16 @@ export function cardsFromBoard(board, { cat, cols = 4, now = Date.now(), catalog
   const category = cleanIdentifier(cat) || `obf-${stamp.toString(36)}`;
   const buttons = Array.isArray(board && board.buttons) ? board.buttons : [];
   const langue = langueDuFichier(board && board.locale);
+  // Un mot anglais ressemble parfois à un mot français : « pain » (la douleur) ne doit pas devenir la carte du pain. Dans une autre
+  // langue que le français, seul l'identifiant du mot compte, jamais son texte.
+  const mots = catalogue || creerCatalogue();
+  const connus = langue ? { mot: mots.mot, texte: () => null } : mots;
   const places = placesRecues(buttons.map((button) => button.position), { cols, origine: board?.columns });
   const cards = buttons.map((button, index) => {
     const mot = cleanTextValue(button.label, OBF_CARD_LABEL_MAX);
     const card = carteRecue({
       id: `obf-${stamp.toString(36)}-${index + 1}`, cat: category, order: index, mot, place: places[index],
-      fiche: button.fiche, image: button.image, catalogue, locales,
+      fiche: button.fiche, image: button.image, catalogue: connus, locales,
       dit: button.vocalization && button.vocalization !== mot ? button.vocalization : (button.label !== mot ? button.label : ''),
     });
     // Lot AL (A18-25) : un mot anglais est dit par la voix anglaise quand l'application est en anglais (languages.js, motRecu).

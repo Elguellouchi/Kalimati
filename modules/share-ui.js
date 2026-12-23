@@ -111,8 +111,6 @@ export function createShareUi(app) {
   }
 
   function setupShareBar() {
-    // Lot AL (A18-36) : un lien collé dans la barre d'adresse de l'onglet déjà ouvert ne recharge pas la page.
-    window.addEventListener('hashchange', () => { void handleShareLink(); });
     // Lot AL (A18-13) : la grille en attente est proposée quand l'adulte ouvre le mode parent (renderAll envoie cet événement).
     document.addEventListener('kalimati-parent', (event) => { if (event.detail?.parent && avis) setTimeout(() => { void handleShareLink(); }, 0); });
     const sheetBtn = $('#setting-sheet-btn');
@@ -215,12 +213,12 @@ export function createShareUi(app) {
 
   function montrerAvis(text) {
     if (avis?.isConnected) { avis.textContent = text; return; }
-    avis = h('div', { class: 'session-announce', role: 'status', style: { pointerEvents: 'none' } }, text); // jamais devant un bouton
+    avis = h('div', { class: 'session-announce', role: 'status', 'data-grille': '1', style: { pointerEvents: 'none' } }, text); // jamais devant un bouton
     document.body.append(avis);
     setTimeout(() => { if (avis) avis.hidden = true; }, 12000); // l'enfant retrouve son écran ; le lien, lui, attend toujours
   }
 
-  // Appelée au démarrage, quand l'adresse change et quand le mode parent s'ouvre.
+  // Appelée au démarrage et quand l'adresse change (app.js), puis quand le mode parent s'ouvre (setupShareBar).
   async function handleShareLink() {
     if (isFallbackMode() || enCours) return null;
     const text = shareText(state.lang);

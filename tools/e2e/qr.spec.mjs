@@ -34,8 +34,15 @@ async function sendParts(page) {
   await expect.poll(async () => page.locator('#qr-dialog .qr-canvas').count()).toBeGreaterThan(0);
   const parts = await page.locator('#qr-send-text').inputValue();
   expect(parts).toMatch(/^KLI15:1\/\d+:/);
+  // Lot AL (A18-11) : un seul QR à la fois, en grand ; « → » montre le suivant.
   const canvasCount = await page.locator('#qr-dialog .qr-canvas').count();
-  expect(canvasCount).toBe(parts.split('\n').filter(Boolean).length);
+  expect(canvasCount).toBe(1);
+  const total = parts.split('\n').filter(Boolean).length;
+  await expect(page.locator('#qr-dialog .qr-part figcaption')).toContainText(`1 / ${total}`);
+  if (total > 1) {
+    await page.getByRole('button', { name: 'QR suivant' }).click();
+    await expect(page.locator('#qr-dialog .qr-part figcaption')).toContainText(`2 / ${total}`);
+  }
   await expect(page.locator('#qr-license, #qr-dialog .qr-license')).toContainText('ARASAAC');
   await page.getByRole('button', { name: 'Fermer' }).click();
   await expect(page.locator('#qr-dialog')).not.toBeVisible();

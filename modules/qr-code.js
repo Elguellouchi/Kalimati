@@ -3,7 +3,7 @@
 //        ni dépendance. Il sert uniquement à afficher la grille envoyée par le cabinet sur l'écran du téléphone.
 // Version : v10.65 (Lot 15) — tables officielles QR, Reed-Solomon sur GF(256), masques 0 à 7.
 // Dépendances : aucune (aucun DOM, aucun fetch, fonctions pures).
-// API exportée : qrMatrix, QR_MAX_VERSION, QR_ECC_LEVEL.
+// API exportée : qrMatrix, QR_MAX_VERSION.
 // État partagé : aucun.
 // Journal erreurs : aucun (l'appelant journalise).
 // Tests : tools/test-qr-roundtrip.mjs.
@@ -13,7 +13,6 @@
 // - correction M : 15 % environ, suffisante pour un écran de téléphone propre ;
 // - le texte est encodé en UTF-8 puis en octets, jamais interprété comme du code.
 
-export const QR_ECC_LEVEL = 'M';
 export const QR_MAX_VERSION = 40;
 
 // Codewords de correction par bloc, niveau M (index = version).

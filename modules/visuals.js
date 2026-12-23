@@ -223,11 +223,13 @@ function objectSvg(id, style) {
     <g transform="translate(200 0) scale(-1 1)">${object.draw('#fff', 'stroke="#222" stroke-width="7" stroke-linejoin="round"')}</g>`;
 }
 
+// Lot AL (A18-10) : seulement un dessin de la liste. « person:constructor » trouvait un morceau du navigateur et plantait l'écran.
+const dessin = (table, id) => (Object.hasOwn(table, id) ? table[id] : null);
 function illustration(key) {
-  const [kind, id, style] = key.split(':');
+  const [kind, id, style] = String(key || '').split(':');
   if (kind === 'emotion') { const e = EMOTIONS.find((x) => x.id === id); return e ? face(e.face) : null; }
-  if (kind === 'person') return PORTRAITS[id] ? portrait(PORTRAITS[id]) : null;
-  if (kind === 'b1') return OBJECTS[id] ? objectSvg(id, style) : null;
+  if (kind === 'person') return dessin(PORTRAITS, id) ? portrait(PORTRAITS[id]) : null;
+  if (kind === 'b1') return dessin(OBJECTS, id) ? objectSvg(id, style) : null;
   return null;
 }
 export const hasIllustration = (key) => /^(emotion|person|b1):/.test(key) && Boolean(illustration(key));
