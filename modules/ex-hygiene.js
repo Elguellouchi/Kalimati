@@ -253,18 +253,16 @@ const routineTitle = (routine, lang) => (lang === 'dr' && !isDarijaArabicScript(
 const stepVisual = (step, button = false) => renderVisual({ vkey: step.vkey, emoji: step.emoji, label: step.fr }, { button });
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 
-// Filtrage progressif selon le niveau ABLLS-R (1–150 : 4 étapes clés ; 151–500 : 6 étapes ; 501+ : toutes les étapes).
+// Niveaux 1 à 150 : 4 étapes clés, de la première à la dernière ; ensuite, toutes les étapes.
+// 11.07 (réponse 41) : avant, les niveaux 151 à 500 s'arrêtaient à la sixième étape (la douche finissait sur le savon).
+// Les ablutions gardent leurs 9 étapes, dans l'ordre, à tous les niveaux.
+const DEBUT_JUSQUA = 150;
+const niveauDe = (routine) => levelOf(routine.goalId || 'W.4').currentLevel;
 function activeStepsFor(routine) {
-  const lvl = levelOf(routine.goalId || 'W.4').currentLevel;
   const all = routine.steps;
-  if (lvl <= 150 && all.length > 4) {
-    const idx = [0, Math.floor(all.length / 3), Math.floor((2 * all.length) / 3), all.length - 1];
-    return [...new Set(idx)].map((i) => all[i]);
-  }
-  if (lvl <= 500 && all.length > 6) {
-    return all.slice(0, 6);
-  }
-  return all;
+  if (routine.id === 'ablutions' || niveauDe(routine) > DEBUT_JUSQUA || all.length <= 4) return all;
+  const idx = [0, Math.floor(all.length / 3), Math.floor((2 * all.length) / 3), all.length - 1];
+  return [...new Set(idx)].map((i) => all[i]);
 }
 
 // Compteur sensoriel spécial « 10 ongles » (1 étoile par doigt coupé calmement).
@@ -375,7 +373,7 @@ function hygieneNextStep(routine, ctx) {
     const [current, answer] = [steps[n], steps[n + 1]];
     const near = [steps[n - 1], steps[n + 2]].filter(Boolean);
     const far = shuffle(steps.filter((s) => ![current, answer, ...near].includes(s)));
-    const distractors = [...near, ...far].slice(0, steps.length >= 6 ? 3 : 2);
+    const distractors = [...near, ...far].slice(0, niveauDe(routine) > DEBUT_JUSQUA ? 3 : 2);
     const question = phraseSoin('ensuite', ctx.lang, stepLabel(current, ctx.lang)) || `Je viens de : ${current.fr.toLowerCase()}. Qu’est-ce que je fais ensuite ?`;
     // v10.24 : la consigne de séquençage s'écrit dans l'écriture darija choisie, la voix garde les lettres arabes.
     const darijaAr = `كملت: ${current.ar}. شنو ندير من بعد؟`;
