@@ -165,7 +165,8 @@ for (const lang of ['dr', 'ar']) {
       (await import('/modules/widgets.js')).markGameDemoSeen('B.1', { persist: false });
       spaces.createNavigator({ container: holder, state: { lang: l, parent: false, cards: await db.getAllCards(), onlyReviewed: false }, goHome() {}, renderAll() {}, renderAllTalk() {} }).openGoal('B.1');
       await new Promise((r) => { setTimeout(r, 500); });
-      for (let i = 0; i < 3; i += 1) await recordTrial('B.1', 'plus', { item: `i${i}`, meta: { engine: 'R1' } });
+      // 11.07 (réponse 49) : l'autocollant de l'ami arrive après 5 réussites, plus 3.
+      for (let i = 0; i < 5; i += 1) await recordTrial('B.1', 'plus', { item: `i${i}`, meta: { engine: 'R1' } });
     }, lang);
     await expect(page.locator('.friend-reward-card')).toBeVisible();
     await verdict(page, 'ami gagné');

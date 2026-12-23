@@ -341,7 +341,7 @@ function g3(ctx) {
   const draw = async () => {
     const trials = (await db.getTrialsOf('G.3')).sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const done = new Set(trials.map((t) => t.item)).size;
-    total.textContent = `${done}/15 images dénommées hors séance (but : 8).`;
+    total.textContent = `${done}/15 images dénommées hors séance (but : 8, à la maison et en classe).`; // 11.07 (réponse 47)
     list.replaceChildren(...TACT_ITEMS.map((item) => h('div', { class: 'g3-row' },
       renderVisual({ emoji: item.emoji, fr: item.fr }), h('span', {}, item.fr),
       ...[['home', '🏠 Maison'], ['school', '🏫 Classe']].map(([place, label]) => mark(item, place, label,

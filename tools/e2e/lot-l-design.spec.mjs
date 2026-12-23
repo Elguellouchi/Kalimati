@@ -255,6 +255,11 @@ test('L2-d — le choix touché reçoit un rond vert coché, les autres s’esto
   const other = page.locator('#lot-l-choice .choice', { hasText: 'Voiture' });
   // Lot R (L R-29) : attendre plus de 400 ms après l'affichage du plateau avant de toucher.
   await page.waitForTimeout(450);
+  // 11.07 (réponse 39) : la mauvaise image touchée ne reçoit ni ✓, ni bord vert ; seule la bonne les porte.
+  await other.click();
+  await expect(other.locator('.check-dot')).toHaveCount(0);
+  await expect(other).not.toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(400);
   await good.click();
   await expect(good.locator('.check-dot')).toBeVisible();
   await expect(good).toHaveAttribute('aria-pressed', 'true');

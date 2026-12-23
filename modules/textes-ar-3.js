@@ -369,7 +369,7 @@ export const TEXTES = [
   ["Les {0} images sont passées !","انتهت كل الصور وعددها {0}!"],
   ["🔀 Recommencer","🔀 البدء من جديد"],
   ["Réponse attendue : « {0} »","الجواب المنتظر: «{0}»"],
-  ["{0}/15 images dénommées hors séance (but : 8).","{0}/15 صورة سماها الطفل خارج الحصة (الهدف: 8)."],
+  ["{0}/15 images dénommées hors séance (but : 8, à la maison et en classe).","{0}/15 صورة سماها الطفل خارج الحصة (الهدف: 8، في البيت وفي القسم)."],
   ["🏫 Classe","🏫 القسم"],
   ["Touchez quand l'enfant nomme spontanément l'objet à la maison ou en classe.","اضغطوا عندما يسمي الطفل الشيء من تلقاء نفسه في البيت أو في القسم."],
   ["Remplissez le profil (📊 Progrès ➜ 👧 Profil, en mode parent) pour cette réponse.","املؤوا الملف الشخصي (📊 التقدم ➜ 👧 الملف الشخصي، في وضع الوالدين) لإظهار هذا الجواب."],
