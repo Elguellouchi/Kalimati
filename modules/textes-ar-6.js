@@ -163,7 +163,7 @@ export const TEXTES = [
   ["○ À commencer","○ لم يبدأ بعد"],
   ["Fiche « Sur moi »","ورقة « عني »"],
   ["📝 Fiche « Sur moi »","📝 ورقة « عني »"],
-  ["Remplie par l'adulte. L'enfant la montre quand il en a besoin ; elle ne sort jamais du téléphone.","يملؤها شخص كبير. يعرضها الطفل عندما يحتاج إليها؛ ولا تغادر الهاتف أبدا."],
+  ["Remplie par l'adulte. L'enfant la montre quand il en a besoin. Elle part seulement dans une sauvegarde faite avec les photos et les voix.","يملؤها شخص كبير. يعرضها الطفل عندما يحتاج إليها. لا تخرج من الهاتف إلا في نسخة احتياطية مع الصور والأصوات."],
   ["Section {0}","القسم {0}"],
   ["🚀 Prochains niveaux","🚀 المستويات القادمة"],
   ["{0} · {1} essai(s) · 🌟 niveau {2}","{0} · {1} محاولة · 🌟 المستوى {2}"],

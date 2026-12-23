@@ -129,7 +129,7 @@ export const TX_TR = {
   'openAlbum': '📒 Arkadaş Albümümü aç',
   'albumTitle': '📒 Arkadaş Albümü ({n} / {total})',
   'albumLocked': 'Bu arkadaşı uyandırmak için bu alanda bir etkinlik yap!',
-  'albumNote': 'Kilidi açılmış bir arkadaşa dokunun, Fransızca veya Darija konuşmasını dinleyin. Puan yok, süre yok: tamamlanan her görev bir arkadaşı uyandırır!',
+  'albumNote': 'Kilidi açılmış bir arkadaşa dokunun, konuşmasını dinleyin. Puan yok, süre yok: tamamlanan her görev bir arkadaşı uyandırır!',
   'startTimer': '▶ Başla',
   'pauseTimer': '⏸ Duraklat',
   'resumeTimer': '▶ Devam et',

@@ -17,6 +17,7 @@ import * as db from '../db.js';
 import { fetchWithTimeout } from './net-fetch.js';
 import { sayCard, stopSpeaking, unlockAudio } from '../speech.js';
 import { btn, h, svgNode } from './util.js';
+import { isReducedMotion } from './widgets.js';
 import { appIcon } from './ui-icons.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { flushUtteranceLogs } from './utterance-log.js';
@@ -65,7 +66,7 @@ export function createWordWeekScreen(app, deps = {}) {
     requestAnimationFrame(() => {
       const el = document.querySelector(`.card[data-card-id="${CSS.escape(card.id)}"]`);
       if (!el) return;
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const reduce = isReducedMotion(); // A20-22
       el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     });
   }

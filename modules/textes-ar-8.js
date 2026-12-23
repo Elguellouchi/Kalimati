@@ -82,7 +82,7 @@ export const TEXTES = [
   ["avec","مع"],
   ["Bonjour","مرحبا"],
   ["Viens jouer","تعال نلعب"],
-  ["toilettes","بيت الماء"],
+  ["toilettes","بيت الماء","طواليط"],
   ["genou","ركبة"],
   ["dormir","نوم"],
   ["aller","ذهاب"],

@@ -129,7 +129,7 @@ export const TX_DE = {
   'openAlbum': '📒 Mein Freunde-Album öffnen',
   'albumTitle': '📒 Das Freunde-Album ({n} / {total})',
   'albumLocked': 'Mach eine Aktivität in diesem Bereich, um diesen Freund zu wecken!',
-  'albumNote': 'Tippen Sie auf einen freigeschalteten Freund, um ihn auf Französisch oder Darija sprechen zu hören. Keine Punkte, keine Zeitmessung: Jede geschaffte Mission weckt einen Freund!',
+  'albumNote': 'Tippen Sie auf einen freigeschalteten Freund, um ihn sprechen zu hören. Keine Punkte, keine Zeitmessung: Jede geschaffte Mission weckt einen Freund!',
   'startTimer': '▶ Starten',
   'pauseTimer': '⏸ Pause',
   'resumeTimer': '▶ Weiter',

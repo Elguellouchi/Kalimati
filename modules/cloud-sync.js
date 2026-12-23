@@ -48,6 +48,7 @@ const SHARED_SETTING_KEYS = [
   'visualStyle', 'hideFriends', 'friendsAlbum', 'morphAuto', 'childGender',
   'onlyReviewed', 'emojiSkinTone',
   'carnetJour', 'focusGoals', 'pinnedTips', // Lot X
+  'kidShortcuts', // Lot AL (A20-16)
 ];
 
 // Lot X (L X-04, L X-14) : fusion sans perte des réglages partagés du lot (carnet avec notes, période, fiches).
@@ -555,9 +556,13 @@ export async function mergeRemoteSyncPayload(remote) {
         const localAlbum = (await db.getSetting('friendsAlbum')) || { unlocked: ['nour'], history: [] };
         const unlocked = Array.from(new Set([...(localAlbum.unlocked || []), ...(val.unlocked || [])]));
         await db.setSetting('friendsAlbum', { unlocked, history: val.history || localAlbum.history || [] });
-      } else if (k === 'onlyReviewed' || k === 'emojiSkinTone') {
+      } else if (k === 'onlyReviewed' || k === 'emojiSkinTone' || k === 'kidShortcuts') {
         const localValue = await db.getSetting(k);
-        if (localValue === undefined || localValue === null) await db.setSetting(k, val);
+        if (localValue === undefined || localValue === null) {
+          await db.setSetting(k, val);
+          // Lot AL (A20-16) : un téléphone qui a déjà ses raccourcis les garde ; sinon ceux reçus apparaissent tout de suite.
+          if (k === 'kidShortcuts') globalThis.document?.dispatchEvent?.(new CustomEvent('kalimati-kid-shortcuts'));
+        }
       } else if (k === 'carnetJour' || k === 'focusGoals' || k === 'pinnedTips') {
         const localValue = (await db.getSetting(k)) || [];
         await db.setSetting(k, mergeSyncedSetting(k, localValue, val));

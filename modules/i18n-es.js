@@ -122,7 +122,7 @@ export const TX_ES = {
   'openAlbum': '📒 Abrir mi Álbum de Amigos',
   'albumTitle': '📒 El Álbum de Amigos ({n} / {total})',
   'albumLocked': '¡Haz una actividad en este espacio para despertar a este amigo!',
-  'albumNote': 'Toca un amigo desbloqueado para escucharlo en francés o en darija. Sin puntos ni cronómetro: cada misión completada despierta a un amigo.',
+  'albumNote': 'Toca un amigo desbloqueado para escucharlo. Sin puntos ni cronómetro: cada misión completada despierta a un amigo.',
   'startTimer': '▶ Empezar',
   'pauseTimer': '⏸ Pausa',
   'resumeTimer': '▶ Continuar',
