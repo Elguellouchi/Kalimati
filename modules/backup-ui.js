@@ -1,6 +1,6 @@
 // Fichier : modules/backup-ui.js
 // Rôle : panneau adulte — sauvegarde, restauration, mot de passe, langue, taille des cartes, mode secours.
-// Dépendances : backup.js, restauration.js, donnees-famille.js, db.js, aba.js, languages.js, rewards-kids.js, child-profiles.js, db-fallback.js,
+// Dépendances : backup.js, restauration.js, donnees-famille.js, db.js, languages.js, rewards-kids.js, child-profiles.js, db-fallback.js,
 //   grid-layout.js, error-log.js ; admin-files.js, dashboard.js et local-encryption.js à la demande.
 // API exportée : createBackupUi, collectBackup, backupNotes.
 // État partagé : state.parent, state.cards, state.strip (via l'objet app).
@@ -11,7 +11,6 @@ import * as db from '../db.js';
 import { BACKUP_PASSWORD_MIN, buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js';
 import { flushUtteranceLogs } from './utterance-log.js';
 import { speak, unlockAudio } from '../speech.js';
-import { loadContext } from './aba.js';
 import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
 import { backupAgeDays, backupReminderElement } from './backup-reminder.js';
@@ -71,7 +70,6 @@ export function backupNotes({ includeMedia, followups = [] }, unreadable = 0) {
 
 export function createBackupUi(app) {
   const $ = (...args) => app.$(...args);
-  const loadCards = (...args) => app.loadCards(...args);
   const saveLayoutFingerprint = (...args) => app.saveLayoutFingerprint(...args);
   const nav = app.nav;
   const renderAll = (...args) => app.renderAll(...args);
@@ -446,16 +444,7 @@ export function createBackupUi(app) {
         try {
           const { openSetupWizard } = await import('./admin-files.js');
           if (!wizardBtn.isConnected) return;
-          await openSetupWizard({
-            onDone: async () => {
-              await loadContext();
-              state.lang = langInfo((await db.getSetting('lang')) || 'fr').code;
-              setActiveLang(state.lang);
-              state.cols = (await db.getSetting('cols')) || 4;
-              state.cards = await loadCards();
-              renderAll();
-            },
-          });
+          await openSetupWizard({ onDone: () => app.refreshAfterDataUpdate({ entier: true }) }); // Lot AL (A01-05) : tout est relu, sens de lecture compris
         } catch {
           logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: 'modules/backup-ui.js', sev: 'error' });
         } finally {

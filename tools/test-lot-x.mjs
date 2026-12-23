@@ -66,8 +66,11 @@ const many = Array.from({ length: 700 }, (_, i) => ({
   id: `m${i}`, day: `2026-${String((i % 12) + 1).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`,
   ts: i + 1, tag: 'ecole', updatedAt: i + 1,
 }));
-assert.equal(carnet.normalizeCarnet(many).length, carnet.CARNET_MAX, 'carnet borné à 600 entrées');
-ok('L X-01/L X-02 — carnet : 8 tags, 5 repères, note 140 max, suppression douce, borne 600');
+// Lot AL (A21-11) : l'ancienne borne de 600 effaçait les notes des parents ; seules les traces de suppression restent bornées.
+assert.equal(carnet.normalizeCarnet(many).length, 700, 'aucune note écrite n’est jetée');
+const traces = Array.from({ length: carnet.CARNET_JETONS_MAX + 50 }, (_, i) => ({ id: `t${i}`, deleted: true, updatedAt: i + 1 }));
+assert.equal(carnet.normalizeCarnet([...many, ...traces]).length, 700 + carnet.CARNET_JETONS_MAX, 'traces de suppression bornées, notes gardées');
+ok('L X-01/L X-02 — carnet : 8 tags, 5 repères, note 140 max, suppression douce, notes toutes gardées');
 
 // Fusion du carnet : union par id, le plus récent gagne, une suppression récente reste gagnante.
 const localCarnet = [

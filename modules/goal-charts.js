@@ -1,7 +1,9 @@
 // goal-charts.js — Graphiques par objectif, conseils de décision et journal des changements (Lot R, L R-23, R-24, R-33).
 // Sans framework, SVG construit en chaînes. Aucune requête réseau, aucune donnée personnelle.
 // Dépendances : util.js (addDays), error-log.js.
-// API exportée : goalChartData, goalChartSvg, decisionTips, recordSwitch, switchLog, SWITCH_NAMES.
+// API exportée : goalChartData, goalChartSvg, decisionTips, recordSwitch, switchLog, SWITCH_NAMES, HELP_LABELS, switchLabel, switchValueLabel.
+// Journal erreurs : changement non enregistré, journal des changements illisible (JS_RUNTIME).
+// Tests : tools/test-lot-r.mjs, tools/test-lot-s.mjs, tools/test-lot-al-a16.mjs.
 // État partagé : aucun.
 
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -44,10 +46,24 @@ const SWITCH_LABELS = {
   'sondes': 'Sondes',
   'bravo-egal': 'Bravo égal pour tous les essais',
 };
-const switchLabel = (name) => {
+// Lot AL (A16-43) : un réglage et sa valeur en mots simples, jamais « duree-seance = 12 ». Sert aussi au journal des changements.
+export const HELP_LABELS = { main: 'Aide : Main (défaut)', 'moins-images': 'Aide : Moins d’images', 'sans-erreur': 'Aide : Sans erreur' };
+const HELP_NAME = /^aide-[A-Z]\.\d+$/;
+export function switchLabel(name) {
   const base = String(name || '').split(':')[0];
-  return SWITCH_LABELS[base] || String(name || '');
-};
+  return HELP_NAME.test(base) ? 'Type d’aide' : (SWITCH_LABELS[base] || base);
+}
+export function switchValueLabel(name, value) {
+  const base = String(name || '').split(':')[0];
+  if (HELP_NAME.test(base)) return HELP_LABELS[value] || HELP_LABELS.main;
+  if (value === true) return 'oui';
+  if (value === false) return 'non';
+  const n = Number(value);
+  if (base === 'duree-seance') return n ? `${n} essais` : 'Sans limite';
+  if (base === 'aide-visuelle') return n ? `${n} secondes` : 'Pas d’aide';
+  if (base === 'nombre-images') return n ? `Toujours ${n}` : 'Automatique';
+  return String(value);
+}
 
 function escapeXml(value) {
   return String(value === undefined || value === null ? '' : value)
@@ -142,10 +158,10 @@ export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
   const y0 = padT + chartH;
   let r1Line = '';
   if (data && data.r1Day) {
-    const idx = days.findIndex((d) => d.day >= data.r1Day);
+    const idx = days.findIndex((d) => d.day === data.r1Day); // Lot AL (A16-42) : hors de la période, aucun trait (il restait collé au bord)
     if (idx >= 0) {
       const x = padL + idx * colW;
-      r1Line = `<line x1="${x}" y1="${padT}" x2="${x}" y2="${y0}" stroke="#64B5F6" stroke-width="2" stroke-dasharray="4 3"/><text x="${x + 4}" y="${padT - 3}" font-size="10" fill="currentColor">moteur R1</text>`;
+      r1Line = `<line x1="${x}" y1="${padT}" x2="${x}" y2="${y0}" stroke="#64B5F6" stroke-width="2" stroke-dasharray="4 3"/><text x="${x + 4}" y="${padT - 3}" font-size="10" fill="currentColor">nouveau calcul</text>`;
     }
   }
   const bars = days.map((d, i) => {
@@ -190,7 +206,7 @@ export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
     if (idx < 0) return '';
     const x = padL + idx * colW + colW / 2;
     const label = s.day ? `${s.day.slice(8)}/${s.day.slice(5, 7)}` : '';
-    const val = s.value === true ? 'oui' : (s.value === false ? 'non' : String(s.value));
+    const val = switchValueLabel(s.name, s.value);
     return `<g><line x1="${x}" y1="3" x2="${x}" y2="${padT + 6}" stroke="#4527A0" stroke-width="2"/><circle cx="${x}" cy="3" r="2.5" fill="#4527A0"/><title>${escapeXml(s.day || label)} : changement « ${escapeXml(switchLabel(s.name))} » = ${escapeXml(val)}</title></g>`;
   }).join('');
   const switchGroup = switchMarks ? `<g class="goal-switch-marks" aria-label="Changements de réglage">${switchMarks}</g>` : '';
@@ -215,19 +231,27 @@ export function goalChartSvg(data, { width = 560, height = 170 } = {}) {
 export function decisionTips(trials, { goalId = null, hardDay = false } = {}) {
   const tips = [];
   if (hardDay) tips.push('Journée difficile : on garde le même niveau et les mêmes images aujourd’hui.');
+  const own = trials.filter((t) => scored(t) && (!goalId || t.goalId === goalId));
   // Les sondes restent hors du calcul de tendance des essais normaux (L S-08).
-  const list = trials.filter((t) => scored(t) && !probeKindOf(t) && (!goalId || t.goalId === goalId) && !(t.meta && t.meta.hardDay === true)).slice(-10);
+  // Lot AL (A16-44) : les 10 derniers dans l'ordre du temps, même quand la liste arrive mélangée (sauvegarde, synchro).
+  const list = own.filter((t) => !probeKindOf(t) && !(t.meta && t.meta.hardDay === true))
+    .sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-10);
   if (list.length >= 10) {
     const plus = list.filter((t) => t.result === 'plus').length;
     const prompt = list.filter((t) => t.result === 'prompt').length;
     const minus = list.filter((t) => t.result === 'minus').length;
     const rate = plus / list.length;
-    if (rate >= 0.8) tips.push('Beaucoup de réussites sans aide : le niveau suivant est possible.');
-    else if (rate < 0.5 && minus >= 4) tips.push('Moins de la moitié réussies sans aide : rester au même niveau et aider plus tôt.');
-    if (prompt >= 4) tips.push('L’aide est souvent utile : essayez de la proposer un peu plus tard, sans la retirer.');
+    // Un jour difficile, « on garde le même niveau » est déjà dit : aucun conseil contraire à côté.
+    if (rate >= 0.8 && !hardDay) tips.push('Beaucoup de réussites sans aide : le niveau suivant est possible.');
+    else if (rate >= 0.5 && rate < 0.8 && !hardDay) tips.push('On continue comme ça, au même niveau.');
+    const plusTot = rate < 0.5 && minus >= 4;
+    if (plusTot) tips.push('Moins de la moitié réussies sans aide : rester au même niveau et aider plus tôt.');
+    if (prompt >= 4 && !plusTot) tips.push('L’aide est souvent utile : essayez de la proposer un peu plus tard, sans la retirer.');
     if (minus >= 2 && minus < 4) tips.push('Après une erreur, laissez l’enfant réessayer la même image tranquillement.');
   } else if (list.length > 0) {
     tips.push('Continuez quelques essais de plus pour voir une tendance.');
+  } else if (own.length > 0) {
+    tips.push('Seulement des essais de journée difficile ou de contrôle : pas encore de tendance.');
   } else {
     tips.push('Aucun essai noté pour cet objectif pour l’instant.');
   }
@@ -262,6 +286,7 @@ export async function switchLog(db) {
     const raw = await db.getSetting('decisionSwitchLog');
     return Array.isArray(raw) ? raw : [];
   } catch {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_journal_changements_illisible', { module: 'modules/goal-charts.js', sev: 'warn' }); // Lot AL (A16-47)
     return [];
   }
 }

@@ -211,6 +211,9 @@ export function computeAdminSummary(payload = {}) {
     childrenCount: Math.max(0, Number(row.children_count) || 0),
     activeChildren30d: Math.max(0, Number(row.active_children_30d) || 0),
     lastActivityAt: row.last_activity_at || null,
+    // A22-26 : absents tant que le SQL 20261223130000 n'est pas lancé ; l'écran ne dit alors rien.
+    emailUnconfirmed: row.email_confirmed === false,
+    rppsDouble: row.rpps_double === true,
   }));
 
   const accounts = payload.accounts && typeof payload.accounts === 'object' ? payload.accounts : {};

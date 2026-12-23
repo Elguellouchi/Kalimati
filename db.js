@@ -3,6 +3,7 @@
 // Les montées de version gardent toutes les cartes et tous les essais existants.
 import { GOALS } from './modules/goals.js';
 import { activeDbName, keepOpenChild } from './modules/child-profiles.js';
+import { creerDossiers } from './modules/dossiers-cabinet.js';
 import { GRID_SIZES } from './modules/grid-layout.js';
 import * as idbCrypto from './modules/idb-crypto.js';
 
@@ -151,12 +152,12 @@ function wakeIndexedDb(maxMs = 1000) {
 }
 
 const UPGRADE_TIMEOUT_MS = 30000;
-function openOnce(timeoutMs) {
+function openOnce(timeoutMs, name = DB_NAME) {
   return new Promise((resolve, reject) => {
     let settled = false;
     const tooLate = () => { if (!settled) { settled = true; reject(new Error('open-timeout')); } };
     let timer = setTimeout(tooLate, timeoutMs);
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(name, DB_VERSION);
     request.onupgradeneeded = (event) => {
       // Lot AL (A02-38) : le téléphone répond, il range une ancienne base. On ne coupe pas ce travail au bout de 2 s.
       clearTimeout(timer);
@@ -169,8 +170,9 @@ function openOnce(timeoutMs) {
       settled = true; clearTimeout(timer);
       // v10.5.2 : sur iPhone, la connexion peut se couper quand l'appli passe en arrière-plan.
       // On l'oublie alors, et la prochaine lecture ou écriture la rouvre.
-      db.onclose = () => { dbPromise = null; };
-      db.onversionchange = () => { try { db.close(); } catch { /* rien */ } dbPromise = null; };
+      const forget = () => { if (name === DB_NAME) dbPromise = null; };
+      db.onclose = forget;
+      db.onversionchange = () => { try { db.close(); } catch { /* rien */ } forget(); };
       resolve(db);
     };
     request.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(request.error); } };
@@ -411,6 +413,8 @@ export const getCard = (id) => readDecrypted('cards', (s) => s.get(id));
 export const putCard = (card) => ifCardsOpen(() => putEncrypted('cards', card));
 export const putCards = (cards) => ifCardsOpen(() => putAllEncrypted('cards', cards));
 export const deleteCard = (id) => ifCardsOpen(() => removeInOrder('cards', id));
+// Lot AL (A06-18) : plusieurs cartes d'un coup, toutes ou aucune.
+export const deleteCards = (ids) => ifCardsOpen(() => inOrder('cards', () => run('cards', 'readwrite', (s) => { ids.forEach((id) => s.delete(id)); return null; })));
 export const clearCards = () => ifCardsOpen(() => inOrder('cards', () => run('cards', 'readwrite', (s) => s.clear())));
 
 // ---------- Réglages ----------
@@ -605,10 +609,12 @@ export function putOrthoLogs(logs) {
 }
 
 // Cabinet du thérapeute : { code, label(local), emoji, createdDay, updatedDay, snapshots: [fiche] }
-export const getAllFollowups = () => run('followups', 'readonly', (s) => s.getAll());
-export const getFollowup = (code) => run('followups', 'readonly', (s) => s.get(code));
-export const putFollowup = (record) => run('followups', 'readwrite', (s) => s.put(record));
-export const deleteFollowup = (code) => run('followups', 'readwrite', (s) => s.delete(code));
+// Lot AL (A07-22) : un seul cabinet par téléphone, quel que soit l'enfant ouvert (voir modules/dossiers-cabinet.js).
+const dossiers = creerDossiers({ run, ouvrir: (name) => openOnce(5000, name), baseOuverte: DB_NAME });
+export const getAllFollowups = () => dossiers.lire();
+export const getFollowup = (code) => dossiers.lireUn(code);
+export const putFollowup = (record) => dossiers.ecrire(record);
+export const deleteFollowup = (code) => dossiers.retirer(code);
 
 // Cahier de vie : { slot, day, updatedAt, text, photoBlob, audioBlob }. Jamais exporté, jamais synchronisé.
 export const getLifeBook = (slot) => readDecrypted('life_book', (s) => s.get(slot));

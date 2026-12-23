@@ -1,19 +1,14 @@
-// section-i18n.js — Avant, seule la darija sortait d'ici et tout le reste retombait sur le français : un parent qui.
-// v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : languages.js, section-i18n-dr.js, section-i18n-dr-ar.js, section-i18n-ar.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js…
+// section-i18n.js — textes des espaces Jeux, Ma journée, Émotions et Cabinet, dans les 11 langues de l'application.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17). Lot AL (A19-46) : en-tête remis à jour.
+// Dépendances : languages.js, texte-dit.js, section-i18n-dr.js, section-i18n-dr-ar.js, section-i18n-ar.js, section-i18n-monde.js, i18n-en.js, i18n-es.js, i18n-de.js, i18n-it.js…
 // API exportée : goalTitle, tx, sectionLabel, routineLabel, emotionLabel, situationLabel, storyLabel, routineText, themeText, setActiveLang…
-// État partagé : aucun.
+// État partagé : la langue active (activeLang).
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
-// v10.24 : textes des espaces Jeux, Ma journée, Émotions et Cabinet — en darija et en arabe.
-// Avant, seule la darija sortait d'ici et tout le reste retombait sur le français : un parent qui
-// choisissait « العربية » ou « Español » voyait ses mots traduits mais des titres de sections français.
-// L'écran enfant est donc traduit en arabe aussi ; les autres langues étrangères (en, es, de…) gardent
-// le français ici, comme les réglages adultes.
+// Tests : tools/test-i18n.mjs, tools/test-i18n-ar.mjs, tools/test-i18n-world.mjs, tools/test-lot-al-a19.mjs.
 // La darija a deux écritures : lettres arabes par défaut (la voix arabe lit ce qui s'affiche), lettres
 // latines si le parent les préfère (Réglages parent → Écriture darija).
-// Généré hors ligne par tools/gen-darija-i18n.mjs (OpenAI) : section-i18n-dr.js (latin),
-// section-i18n-dr-ar.js (darija en lettres arabes), section-i18n-ar.js (arabe standard).
+// Tables générées hors ligne : section-i18n-dr.js (latin), section-i18n-dr-ar.js (darija en lettres arabes) et
+// section-i18n-ar.js (arabe) par tools/gen-darija-i18n.mjs ; i18n-en.js, i18n-es.js… par tools/gen-world-i18n.mjs.
 // Les tables sont lues par nom (« TX_DRA », « GOAL_AR »…) : une langue qui en manque une reste
 // silencieuse plutôt que de casser l'ouverture de l'application.
 import { getDarijaScript } from './languages.js';
@@ -30,6 +25,7 @@ import * as PT from './i18n-pt.js';
 import * as NL from './i18n-nl.js';
 import * as TR from './i18n-tr.js';
 import * as ZH from './i18n-zh.js';
+import { exMonde } from './section-i18n-monde.js'; // Lot AL (A14-11) : consignes d'exercice dans les langues du monde
 
 const TX = {
   fr: {
@@ -38,6 +34,7 @@ const TX = {
     starsOfFive: '{n} étoile{s} sur 5',
     loading: 'Chargement…',
     childPlaceholder: 'Mon enfant',
+    // Lot AL (A19-42) : écrits et traduits, mais montrés nulle part aujourd'hui : languagesCount, gamesParentHint, orthoSub, orthoKid, peiHeading, nextHeading, daySub, adultsOnly.
     languagesCount: '{n} langues',
     adultLocked: '🔒 Avec un adulte',
     gamesTitle: '🎮 Les jeux pour {name}',
@@ -186,11 +183,6 @@ const TX = {
 // qui exige que chaque clé française existe aussi dans les tables darija et arabe générées.
 // La darija et l'arabe sont fournis juste après, dans l'écriture darija choisie.
 const EX_UI_FR = {
-  facesTitle: 'Les visages',
-  facesSub: 'Regarde et montre le même visage',
-  showMeShort: 'MONTRE',
-  withAdult: 'avec un adulte',
-  familyPhotos: 'photos de la famille',
   exShowLetter: 'Montre le {letter}',
   exAskLetter: 'Demandez : « Quelle est cette lettre ? »',
   exLetterSound: 'Quelle lettre fait ce son ?',
@@ -229,6 +221,7 @@ const EX_UI_FR = {
   sessionEncore: 'Encore',
   sessionFini: 'Fini',
   sessionRemaining: 'Encore {n} essais et on s’arrête',
+  sessionRemainingOne: 'Encore un essai et on s’arrête', // Lot AL (A19-43) : « Encore 1 essais »
   // Lot S (L S-05, L S-07) : libellés adultes des six interrupteurs et du bravo égal.
   lotSSwitchFadeHelp: 'Aide qui s’efface',
   lotSSwitchErrorBlock: 'Après une erreur',
@@ -242,19 +235,19 @@ const EX_UI_FR = {
 };
 
 // v10.74 (lot design D) : les tables générées ne contiennent pas encore les consignes d'exercice.
-// On les garde ici, hors des fichiers marqués « ne pas modifier à la main ». La darija suit
+// On les garde ici, hors des fichiers commencés par un outil. La darija suit
 // l'écriture choisie dans les réglages : lettres latines ou lettres arabes.
 const EX_UI_DR_LATIN = {
   exShowLetter: 'Wri li {letter}',
   exAskLetter: 'Sowlo: « Chno had l7arf ? »',
   exLetterSound: 'Chno l7arf li kaydir had sswt ?',
-  exSlideLetter: 'Jerr konsonn 3la voyelle : kaylse9o w kayt9raw.',
+  exSlideLetter: 'Jerr 7arf 3la a wla ou wla i : kaylse9o w kayt9raw.',
   exQuantity: 'Kmiya :',
   exHowMany: 'Ch7al ?',
   exCloudCount: 'Kebsi 3la s7aba li jaya m3a kol ra9m kaygolo ttfel.',
   exShowName: 'Wri li smiytek',
   exYesName: 'Iyeh, hada smiytek !',
-  exCopyModel: 'Kteb ta7t lmodel',
+  exCopyModel: 'Kteb ta7t nnamoudaj',
   exPointLetters: 'ttfel kaychir 3la kol 7arf w kaygolo.',
   exFindSame: 'L9a li kif kif',
   exCopyCubes: 'Dir kif kif b lk3bat l7a9i9iyin 3la ttabla.',
@@ -267,15 +260,15 @@ const EX_UI_DR_LATIN = {
   exNextTry: '➜ Mohawla jaya',
   exMirrorNote: 'Lmraya kaywri ttfel rasso. Ma kaytsjjel walo.',
   exShowSequence: '▶ Wri t-tasalsol',
-  exThreeGestures: '3 iharat',
-  exTwoGestures: '2 iharat',
-  exListenModel: '🔊 Sme3 lmodel',
+  exThreeGestures: '3 icharat',
+  exTwoGestures: '2 icharat',
+  exListenModel: '🔊 Sme3 nnamoudaj',
   exYourTurn: '🎙️ Nta daba !',
   exStop: '⏹ 7bes',
   exListenPhrase: '🔊 Sme3 ljomla',
-  exSayInstruction: '🔊 Gol lconsigne',
-  exInstruction: 'Consigne',
-  exAdultText: '👁 Text l kbir',
+  exSayInstruction: '🔊 Sme3 sso2al',
+  exInstruction: 'Tta3lima',
+  exAdultText: '👁 Nness l lkbir',
   exOnScreen: '📱 F chacha',
   exInReal: '🧍 F l7a9i9a',
   sessionEnd: 'Salina lyoum',
@@ -283,6 +276,7 @@ const EX_UI_DR_LATIN = {
   sessionEncore: 'Zid merra',
   sessionFini: 'Salina',
   sessionRemaining: 'Ba9i {n} mo7awalat w nweqfo',
+  sessionRemainingOne: 'Ba9i mo7awala we7da w nweqfo',
   // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
   lotSSwitchFadeHelp: 'L3awn li kaytlf',
   lotSSwitchErrorBlock: 'Men ba3d ghelta',
@@ -334,6 +328,7 @@ const EX_UI_DR_ARABE = {
   sessionEncore: 'زيد مرة',
   sessionFini: 'سالينا',
   sessionRemaining: 'باقي {n} محاولات ونوقفو',
+  sessionRemainingOne: 'باقي محاولة وحدة ونوقفو',
   // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
   lotSSwitchFadeHelp: 'المساعدة لي كتخف',
   lotSSwitchErrorBlock: 'من بعد الغلط',
@@ -370,7 +365,7 @@ const EX_UI_AR = {
   exMirrorNote: 'المرآة تُظهر الطفل لنفسه. لا يُسجَّل أي شيء.',
   exShowSequence: '▶ اعرض التسلسل',
   exThreeGestures: '3 إشارات',
-  exTwoGestures: '2 إشارتان',
+  exTwoGestures: 'إشارتان',
   exListenModel: '🔊 استمع إلى النموذج',
   exYourTurn: '🎙️ دورك!',
   exStop: '⏹ توقف',
@@ -385,6 +380,8 @@ const EX_UI_AR = {
   sessionEncore: 'مرة أخرى',
   sessionFini: 'انتهى',
   sessionRemaining: 'بقيت {n} محاولات ثم نتوقف',
+  sessionRemainingOne: 'بقيت محاولة واحدة ثم نتوقف',
+  sessionRemainingTwo: 'بقيت محاولتان ثم نتوقف', // l'arabe a un mot pour « deux essais »
   // Lot S (L S-05, L S-07) : libellés adultes proposés, à faire relire par un locuteur natif.
   lotSSwitchFadeHelp: 'مساعدة تتلاشى',
   lotSSwitchErrorBlock: 'بعد الخطأ',
@@ -413,6 +410,11 @@ const LANGUES = {
   tr: () => ({ mod: TR, suf: 'TR' }),
   zh: () => ({ mod: ZH, suf: 'ZH' }),
 };
+
+// v10.74 (lot design D) : consignes d'exercice écrites à la main, dans l'écriture darija choisie. Lot AL (A14-11) : et dans les langues du monde.
+const consignesDe = (lang) => (lang === 'dr'
+  ? (getDarijaScript() === 'latin' ? EX_UI_DR_LATIN : EX_UI_DR_ARABE)
+  : (lang === 'ar' ? EX_UI_AR : exMonde(lang)));
 
 const LOTS = new Map();
 function tablesFor(lang) {
@@ -456,10 +458,7 @@ export const langueEcran = (lang) => ((!lang || lang === 'fr') && (activeLang ==
 export function tx(key, langue, vars) {
   const lang = langueEcran(langue);
   const t = tablesFor(lang);
-  // v10.74 (lot design D) : consignes d'exercice ajoutées localement, dans l'écriture darija choisie.
-  const extra = lang === 'dr'
-    ? (getDarijaScript() === 'latin' ? EX_UI_DR_LATIN : EX_UI_DR_ARABE)
-    : (lang === 'ar' ? EX_UI_AR : null);
+  const extra = consignesDe(lang);
   // Lot AD (règle d'Aziz) : darija en lettres arabes sans traduction → arabe classique, jamais le français.
   const arabe = lang === 'dr' && getDarijaScript() !== 'latin' && !((extra && extra[key]) || (t && t.ui[key]))
     ? (EX_UI_AR[key] || (tablesFor('ar') && tablesFor('ar').ui[key])) : null;
@@ -468,16 +467,14 @@ export function tx(key, langue, vars) {
   const out = Object.keys(useVars).length
     ? raw.replace(/\{(\w+)\}/g, (match, name) => (useVars[name] === undefined ? match : String(useVars[name])))
     : raw;
-  return noter(out, lang, { traduit: Boolean(t && t.ui[key]), refaire: () => tx(key, lang, vars) });
+  return noter(out, lang, { traduit: Boolean((extra && extra[key]) || (t && t.ui[key])), refaire: () => tx(key, lang, vars) });
 }
 
 // L S-13 : indique si une clé a une vraie traduction pour cette langue (sinon tx() retombe sur le français).
 export function hasTxTranslation(key, lang) {
   if (!lang || lang === 'fr') return true;
   const t = tablesFor(lang);
-  const extra = lang === 'dr'
-    ? (getDarijaScript() === 'latin' ? EX_UI_DR_LATIN : EX_UI_DR_ARABE)
-    : (lang === 'ar' ? EX_UI_AR : null);
+  const extra = consignesDe(lang);
   return Boolean((extra && extra[key]) || (t && t.ui && t.ui[key]));
 }
 
@@ -492,7 +489,10 @@ export function routineLabel(routine, lang) {
   if (routine.id === 'weekend') {
     const city = /^Week-end à (.+)$/.exec(routine.title || '');
     // Le nom de la ville est un mot que la famille a tapé : on le garde tel quel, seule la formule change.
-    if (city) return ecritureLatine(lang) ? `Week-end f ${city[1]}` : `آخر السيمانة ف ${city[1]}`;
+    // Lot AL (A19-24) : chaque langue sa formule (l'anglais et l'espagnol recevaient la darija).
+    if (city && lang === 'dr') return ecritureLatine(lang) ? `Akhir ssimana f ${city[1]}` : `آخر السيمانة ف ${city[1]}`;
+    if (city && lang === 'ar') return `عطلة نهاية الأسبوع في ${city[1]}`;
+    if (city) return `${tx('routineWeekend', lang)} · ${city[1]}`;
     return tx('routineWeekend', lang);
   }
   return tx(ROUTINE_KEYS[routine.id] || 'routineMorning', lang);
@@ -536,7 +536,7 @@ export const TX_FR_KEYS = Object.keys(TX.fr);
 export function phrasesTraduites() {
   const out = [];
   const add = (fr, dr, ar) => { if (fr && (dr || ar)) out.push([fr, dr || ar, ar || dr]); };
-  const [d, a] = [tablesFor('dr'), tablesFor('ar')];
-  for (const [key, fr] of Object.entries({ ...TX.fr, ...EX_UI_FR })) add(fr, EX_UI_DR_ARABE[key] || (getDarijaScript() !== 'latin' && d?.ui[key]), EX_UI_AR[key] || a?.ui[key]);
+  // Lot AL (A19-47) : la table en lettres arabes est lue directement, quelle que soit l'écriture choisie à cet instant (le filet n'est chargé qu'une fois).
+  for (const [key, fr] of Object.entries({ ...TX.fr, ...EX_UI_FR })) add(fr, EX_UI_DR_ARABE[key] || DR_ARABE.TX_DRA[key], EX_UI_AR[key] || ARABE.TX_AR[key]);
   return out;
 }

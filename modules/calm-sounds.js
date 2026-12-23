@@ -2,7 +2,7 @@
 // Lot L (L5.1) : aucun fichier son, aucun téléchargement, aucune licence. Le son ne démarre
 // que sur un toucher, reste à volume bas et s'arrête à la fermeture ou en arrière-plan.
 // Dépendances : modules/voice-audio.js (seulement le contexte audio partagé), error-log.js.
-// API exportée : calmSoundsSupported, calmSoundState, startCalmSound, stopCalmSound, setCalmVolume.
+// API exportée : calmSoundsSupported, calmSoundState, calmSoundKind, startCalmSound, stopCalmSound, setCalmVolume, getCalmVolume.
 import { sharedAudioContext } from './voice-audio.js';
 
 const VOLUME_DEBUT = 0.2;
@@ -10,6 +10,7 @@ let master = null;
 let sources = [];
 let lfos = [];
 let playing = null;
+let demande = 0; // Lot AL (A15-52) : change à chaque nouveau son et à chaque arrêt
 let volume = VOLUME_DEBUT;
 const buffers = new Map();
 
@@ -24,6 +25,9 @@ export function calmSoundState() {
   const ctx = sharedAudioContext();
   return ctx ? ctx.state : 'stopped';
 }
+
+// Le son qui joue vraiment ('rain' ou 'sea'), ou null. C'est lui que l'écran montre (A15-57).
+export const calmSoundKind = () => playing;
 
 export function setCalmVolume(value) {
   const next = Number(value);
@@ -54,6 +58,7 @@ function stopNodes() {
 }
 
 export function stopCalmSound() {
+  demande += 1;
   stopNodes();
   playing = null;
   return true;
@@ -88,13 +93,16 @@ function noiseBuffer(ctx, kind) {
 }
 
 // kind : 'rain' ou 'sea'. Renvoie true si le son a pu démarrer.
+// Lot AL (A15-52) : au premier toucher, le téléphone met un moment à réveiller le son. Si l'enfant a fermé le coin calme,
+// touché « Silence » ou un autre son entre-temps, celui-ci ne démarre plus (il jouait sans fin, ou en plus de l'autre).
 export async function startCalmSound(kind = 'rain') {
   if (!calmSoundsSupported()) return false;
   stopCalmSound();
+  const moi = demande;
   const ctx = sharedAudioContext();
   if (!ctx) return false;
   const resumed = await safelyAsync(() => ctx.resume());
-  if (!resumed) return false;
+  if (!resumed || moi !== demande) return false;
   master = ctx.createGain();
   master.gain.value = volume;
   master.connect(ctx.destination);

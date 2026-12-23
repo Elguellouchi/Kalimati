@@ -62,6 +62,7 @@ const SHARED_SETTING_KEYS = [
   'visualStyle', 'hideFriends', 'friendsAlbum', 'childGender',
   'onlyReviewed', 'emojiSkinTone',
   'carnetJour', 'focusGoals', 'pinnedTips', // Lot X
+  'kidShortcuts', // Lot AL (A20-16)
 ];
 // Lot X (L X-04, L X-14), Lot AL (A04-02) : la valeur à garder pour un réglage, sans rien perdre d'ici (règles dans sync-fusion.js).
 export const mergeSyncedSetting = reglageRecu;

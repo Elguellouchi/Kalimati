@@ -9,7 +9,11 @@
 -- Pas de ligne par téléphone. Pas d'identifiant d'appareil, pas de prénom, pas de donnée enfant,
 -- pas d'adresse IP, pas d'heure précise, pas de navigateur exact.
 --
--- Réexécutable sans risque : rien n'est effacé.
+-- Réexécutable : rien n'est effacé. S'il est lancé après 20261223130000_lot_al_serveur.sql, relancer celui-ci ensuite
+-- (il pose le plafond de 5 000 par jour).
+--
+-- Limite connue (Lot AL, A22-22) : sans identifiant de téléphone, n'importe qui peut envoyer des « +1 ». C'est le prix d'un
+-- compteur anonyme. Aucune donnée d'enfant n'est en jeu.
 
 -- 1. La table des totaux ------------------------------------------------------------
 create table if not exists public.kalimati_install_counts (
@@ -82,7 +86,9 @@ order by day desc;
 
 revoke all on public.kalimati_installs_by_day from public, anon, authenticated;
 
--- 4. Lecture depuis l'appli, réservée au compte administrateur de l'Espace Pro -------
+-- 4. Lecture réservée au compte administrateur de l'Espace Pro -------
+--    Prévue pour l'appli, PAS ENCORE AFFICHÉE (Lot AL, A22-21) : aucun écran ne l'appelle. En attendant, lire les chiffres
+--    dans Supabase avec la requête en bas de ce fichier.
 create or replace function public.kalimati_admin_install_stats()
 returns jsonb
 language plpgsql

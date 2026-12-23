@@ -13,6 +13,7 @@ export const SEARCH_PAGE = 50;
 
 // Sans accent, sans majuscule, et avec les lettres arabes ramenées à leur forme simple :
 // « école » trouve « ecole », « أكل » trouve « اكل ».
+// Lot AL (A06-22) : « oeuf » trouve « œuf », l'apostrophe courbe de l'iPhone vaut l'apostrophe droite, un tiret vaut un espace.
 export function normalizeSearch(value = '') {
   return String(value)
     .normalize('NFD')
@@ -22,13 +23,18 @@ export function normalizeSearch(value = '') {
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')
     .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/[’‘ʼ`]/g, "'")
+    .replace(/[-\s]+/g, ' ')
     .trim();
 }
 
-function wordRow(word, categoryLabel) {
+function wordRow(word, categoryLabel, lang) {
   return h('div', { class: 'lexique-word' },
     h('strong', {}, word.fr), h('span', {}, word.drLat), h('span', { dir: 'rtl' }, word.drAr),
-    h('span', {}, `Palier ${word.palier}`), h('span', {}, categoryLabel(word.categorie)),
+    // Lot AL (A23-10) : le palier d'un mot pas encore relu suit seulement sa place dans la liste : il ne veut rien dire, il n'est pas montré.
+    word.status === 'brouillon' ? null : h('span', {}, `Palier ${word.palier}`), h('span', {}, categoryLabel(word.categorie, lang)),
     lexiconBadge({ lexicon: { status: word.status } }));
 }
 
@@ -67,7 +73,7 @@ export function lexiqueSearch({ words, categories, categoryLabel, lang = 'fr' })
   const render = () => {
     if (shown === 0) list.replaceChildren();
     const next = matches.slice(shown, shown + SEARCH_PAGE);
-    for (const word of next) list.append(wordRow(word, categoryLabel));
+    for (const word of next) list.append(wordRow(word, categoryLabel, lang));
     shown += next.length;
     more.hidden = shown >= matches.length;
     count.textContent = matches.length

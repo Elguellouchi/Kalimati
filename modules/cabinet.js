@@ -4,8 +4,8 @@
 // Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js, pro-auth.js, pro-cabinet.js, admin-dashboard.js.
 // API exportée : cabinetScreen.
 // État partagé : aucun.
-// Journal erreurs : aucun (les modules pro journalisent leurs propres refus).
-// Tests : tools/test-cabinet.mjs, tools/test-pro-backend.mjs.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME, sans code de dossier ni surnom (les modules pro journalisent leurs propres refus).
+// Tests : tools/test-cabinet.mjs, tools/test-pro-backend.mjs, tools/test-lot-al-a07.mjs.
 // v10.16 : Espace thérapeute (psychologue / orthophoniste). Un cabinet local, plusieurs patients.
 // Chaque patient arrive avec une fiche de suivi pseudonymisée (aucun prénom, photo ni voix).
 // Le tableau de bord est collectif (météo, autonomie, chaleur des sections) et individuel (objectifs, AVS, langage).
@@ -14,15 +14,19 @@ import * as db from '../db.js';
 import { h, btn, dayKey, svgNode } from './util.js';
 import { GOALS, SECTIONS } from './goals.js';
 import {
-  summaryOf, weatherOf, sectionAverages, collectiveKpis, avsRows, seriesOf, shortDay, promptTotal, newFollowupCode, parseFollowupText,
+  summaryOf, weatherBetween, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, isFutureDay,
 } from './followup-schema.js';
 import { readFollowupFile } from './followup.js';
 import { loadProSession } from './pro-auth.js';
 import { proCloudBox, proRightsBox } from './pro-cabinet.js';
+import { nextChildNumber, isLocalNickname } from './pro-backend.js';
 import { adminDashboardScreen } from './admin-dashboard.js';
 import { appIcon } from './ui-icons.js';
 import { apercuTab, monthOf } from './cabinet-patient.js';
-import { sparkline, ring, kpi } from './cabinet-charts.js';
+import { sparkline, kpi } from './cabinet-charts.js';
+import { heatmap, languageCabinetBox, languageBox, avsPatientBox, roleName } from './cabinet-boites.js';
+import { imprimerFeuille } from './impression.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { planPanel, forgetPlanDraft } from './cabinet-plan-picker.js'; // Lot AA : préparer le plan pour la famille.
 import { hubActionsRow } from './cabinet-hub-actions.js'; // Lot AA : import, AVS et bilan depuis l'accueil.
 
@@ -33,27 +37,22 @@ const ICON_SEARCH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
 
 const AVATARS = ['🦊', '🐨', '🦉', '🐬', '🦋', '🐢', '🐝', '🦄', '🐙', '🐳', '🦜', '🐼', '🦁', '🐰', '🐸', '🦕'];
 const TONES = ['#E4F3EE', '#FFF1D8', '#EAE8FA', '#FBE7E1', '#E2EFF9', '#EDF5DE', '#F7E7F0', '#E8F1E1'];
-const ROLE_NAMES = {
-  psy: 'Psychologue / thérapeute',
-  parents: 'Famille',
-  teacher: 'École / AVS',
-  avs: 'Auxiliaire de vie (AVS)',
-};
-const ENV_NAMES = { clinic: '🧩 Cabinet', home: '🏠 Maison', school: '🏫 École' };
 const MAX_SNAPSHOTS = 12;
 
 const hashText = (text) => [...String(text || '')].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 9973, 7);
 const avatarFor = (code) => AVATARS[hashText(code) % AVATARS.length];
 const toneFor = (code) => TONES[hashText(code) % TONES.length];
-const latestOf = (record) => (record?.snapshots?.length ? record.snapshots[record.snapshots.length - 1] : null);
-const previousOf = (record) => (record?.snapshots?.length > 1 ? record.snapshots[record.snapshots.length - 2] : null);
-const roleName = (id) => ROLE_NAMES[id] || id;
-const envName = (id) => ENV_NAMES[id] || id;
+// Lot AL (A07-73) : « cooperation » trouve « Coopération ».
+const plat = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/cabinet.js', sev: 'warn' });
+// Lot AL (A19-04) : un surnom tapé (« Rose ») n'est jamais traduit ; « Enfant 3 », donné par défaut, l'est.
+const surnomTape = (label) => (/^Enfant \d+$/.test(label || '') ? null : 'no');
 const cleanLabel = (value) => String(value || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 function mergeCard(record, card) {
   const kept = record.snapshots.filter((snap) => snap.day !== card.day);
-  const snapshots = [...kept, card].sort((a, b) => a.day.localeCompare(b.day)).slice(-MAX_SNAPSHOTS);
+  // Un dossier revenu d'une sauvegarde peut avoir plus de 12 fiches : en recevoir une de plus n'en efface pas vingt.
+  const snapshots = [...kept, card].sort((a, b) => a.day.localeCompare(b.day)).slice(-Math.max(MAX_SNAPSHOTS, record.snapshots.length));
   return { ...record, snapshots, updatedDay: [record.updatedDay, card.day].filter(Boolean).sort().pop() || card.day };
 }
 
@@ -61,7 +60,8 @@ async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
-  } catch {
+  } catch (error) {
+    noter('cabinet_copy_refused', error);
     return false;
   }
 }
@@ -112,8 +112,10 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     },
   });
 
-  const go = (next) => {
+  // Lot AL (A07-06) : un message appartient à la page qu'il décrit. Changer de page l'efface ; celui qui doit suivre est passé ici.
+  const go = (next, message = '') => {
     view = next;
+    sharedStatus = message;
     showAllGoals = false;
     patientTab = 'apercu';
     patientSettings = false;
@@ -127,13 +129,23 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     pro.session = session;
     pro.email = session.email || '';
     if (loaded && view.name === 'hub') draw();
-  }).catch(() => {});
+  }).catch((error) => noter('cabinet_session_read_failed', error));
 
   async function reload() {
     patients = (await db.getAllFollowups()).sort((a, b) => a.label.localeCompare(b.label));
     loaded = true;
     draw();
   }
+
+  const messageLine = () => (sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null);
+
+  // Lot AL (A07-10) : le plan en préparation reste le même d'un toucher à l'autre, jusqu'à ce qu'une nouvelle fiche arrive.
+  const plans = new Map(); // code du dossier → { cle, panneau }
+  const planOf = (record, latest) => {
+    const cle = JSON.stringify(latest);
+    if (plans.get(record.code)?.cle !== cle) plans.set(record.code, { cle, panneau: planPanel({ code: record.code, latest }) });
+    return plans.get(record.code).panneau;
+  };
 
   function recordOf(code) {
     return patients.find((record) => record.code === code) || null;
@@ -169,6 +181,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       : null;
     if (!patients.length) return [
       hubHead('Espace clinique', 'Sur ce téléphone · pseudonymisé', closeBtn),
+      messageLine(),
       newFormOpen ? newPatientForm() : null,
       h('section', { class: 'pro-card pro-card--center cab-empty' },
         h('div', { class: 'cab-empty-emoji', 'aria-hidden': 'true' }, '🗂️'),
@@ -178,34 +191,34 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       h('button', { type: 'button', class: 'pro-btn pro-btn--ghost', onclick: () => go({ name: 'import' }) }, 'Importer une fiche Kalimati'),
       h('div', { class: 'pro-banner pro-banner--info' }, appIcon('shield', 16), h('span', {}, 'Les dossiers restent dans ce téléphone. Rien ne part sans votre accord explicite.')),
       h('div', { class: 'pro-banner pro-banner--soft' }, h('span', {}, 'Vous êtes orthophoniste ? Le mode équipe s’active dans Réseau, jamais par défaut.')),
+      proCloudBox(proUi()), // Lot AL (A07-21) : sur un téléphone neuf, c'est ici qu'on retrouve ses dossiers en ligne
     ];
 
     const decorated = () => patients.map((record) => {
-      const latest = latestOf(record);
-      const previous = previousOf(record);
-      const summary = summaryOf(latest);
-      return { record, latest, summary, weather: weatherOf(summary, previous?.autonomy ?? null) };
+      const latest = latestCard(record);
+      return { record, latest, summary: summaryOf(latest), weather: weatherBetween(latest, previousCard(record)) };
     });
     const allRows = decorated();
     const reviewCount = allRows.filter((row) => isToReview(row.weather)).length;
     const okCount = allRows.length - reviewCount;
-    const goalTitles = new Map(GOALS.map((goal) => [goal.id, String(goal.title).toLowerCase()]));
+    const goalTitles = new Map(GOALS.map((goal) => [goal.id, plat(goal.title)]));
     // v10.75 (lot design E) : recherche et tri sur les dossiers déjà en mémoire, sans nouvelle requête.
     const hubRows = () => {
-      const query = hubQuery.trim().toLowerCase();
+      const query = plat(hubQuery.trim());
       const filtered = allRows.filter((row) => {
         if (hubFilter === 'review' && !isToReview(row.weather)) return false;
         if (hubFilter === 'ok' && isToReview(row.weather)) return false;
         if (!query) return true;
-        if (row.record.code.toLowerCase().includes(query) || row.record.label.toLowerCase().includes(query)) return true;
+        if (row.record.code.toLowerCase().includes(query) || plat(row.record.label).includes(query)) return true;
         const goals = row.latest?.goals || [];
-        return goals.some((goal) => (goalTitles.get(goal.id) || '').includes(query));
+        return goals.some((goal) => plat(goal.id).includes(query) || (goalTitles.get(goal.id) || '').includes(query));
       });
       return filtered.sort((a, b) => {
         if (hubSort === 'code') return a.record.code.localeCompare(b.record.code);
         if (hubSort === 'name') return a.record.label.localeCompare(b.record.label);
         if (hubSort === 'review') {
-          return (b.summary.daysSince ?? 9999) - (a.summary.daysSince ?? 9999)
+          return Number(isToReview(b.weather)) - Number(isToReview(a.weather)) // A07-13 : la pastille d'abord, l'ancienneté ensuite
+            || (b.summary.daysSince ?? 9999) - (a.summary.daysSince ?? 9999)
             || a.record.code.localeCompare(b.record.code);
         }
         return (b.latest?.day || '').localeCompare(a.latest?.day || '')
@@ -240,6 +253,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     };
     const search = h('input', { type: 'search', class: 'cab-search', autocomplete: 'off', spellcheck: 'false',
       placeholder: 'Chercher un code, un objectif…', 'aria-label': 'Chercher un dossier du cabinet' });
+    search.value = hubQuery; // Lot AL (A07-05) : la recherche gardée se voit
     let searchTimer = 0;
     search.oninput = () => {
       clearTimeout(searchTimer);
@@ -259,7 +273,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       hubActionsRow({ onImport: () => go({ name: 'import' }), onAvs: () => go({ name: 'avs' }), onBilan: () => printReport(patients) }),
       listBox,
       countNote,
-      sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
+      messageLine(),
       h('p', { class: 'note cab-privacy-note' }, 'Le code KALI-XXXX est créé ici et ne contient aucun nom. Vous seul savez à qui il correspond.'),
       h('details', { class: 'card-box cab-heat-box' },
         h('summary', {}, '🌡️ Chaleur des sections (moyenne du cabinet)'),
@@ -267,9 +281,9 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         heatmap(patients)),
       // Lot Pro : file active + langage collectif + Espace Pro Cloud (réseau seulement sur toucher).
       activeQueueBox(),
-      languageCabinetBox(),
+      languageCabinetBox(patients),
       proCloudBox(proUi()),
-      h('p', { class: 'note cab-privacy-note' }, '🔒 Aucun envoi sur internet. Les fiches restent dans cet appareil ; le prénom ou le surnom que vous notez ici n’est jamais transmis.'),
+      h('p', { class: 'note cab-privacy-note' }, '🔒 Aucun envoi sur internet. Les dossiers restent dans cet appareil, et dans la sauvegarde que vous faites vous-même. Le surnom que vous notez ici n’est jamais envoyé au serveur.'),
     ];
   }
 
@@ -300,7 +314,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         const today = dayKey();
         const record = {
           code,
-          label: cleanLabel(input.value) || `Enfant ${patients.length + 1}`,
+          label: cleanLabel(input.value) || `Enfant ${nextChildNumber(patients)}`,
+          labelIsPlaceholder: !cleanLabel(input.value),
           emoji: avatarFor(code),
           createdDay: today,
           updatedDay: null,
@@ -308,10 +323,10 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         };
         await db.putFollowup(record);
         newFormOpen = false;
-        sharedStatus = `✅ Dossier créé. Donnez le code ${code} à la famille : Progrès › Partage avec le thérapeute.`;
         await reload();
-        go({ name: 'patient', code });
+        go({ name: 'patient', code }, `✅ Dossier créé. Donnez le code ${code} à la famille : Progrès › Partage avec le thérapeute.`);
       } catch (err) {
+        noter('cabinet_create_failed', err);
         note.textContent = `⚠️ ${err?.message || err}`;
       } finally {
         createBtn.disabled = false;
@@ -325,29 +340,11 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       note);
   }
 
-  function heatmap(list) {
-    const rows = SECTIONS.map((section) => {
-      const values = list.map((record) => {
-        const latest = latestOf(record);
-        return latest ? sectionAverages(latest).get(section.id) : null;
-      }).filter((entry) => entry && entry.scored > 0);
-      if (!values.length) return null;
-      const pct = Math.round(values.reduce((sum, entry) => sum + entry.pct, 0) / values.length);
-      return h('div', { class: 'cab-heat-row' },
-        h('span', { class: 'cab-heat-name' }, `${section.emoji} ${section.name}`),
-        h('div', { class: 'cab-heat-bar', style: { background: `color-mix(in srgb, var(--brand) ${Math.max(10, pct)}%, var(--surface))` } }, h('span', {}, `${pct}%`)),
-        h('small', {}, `${values.length} enfant${values.length > 1 ? 's' : ''}`));
-    }).filter(Boolean);
-    return rows.length ? h('div', { class: 'cab-heat' }, rows) : h('p', { class: 'note' }, 'Pas encore assez de fiches pour dessiner la chaleur des sections.');
-  }
-
   // ---------- Lot Pro : file active, langage collectif, Espace Pro Cloud ----------
   function activeQueueBox() {
     const rows = patients.map((record) => {
-      const latest = latestOf(record);
-      const previous = previousOf(record);
-      const summary = summaryOf(latest);
-      return { record, summary, weather: weatherOf(summary, previous?.autonomy ?? null) };
+      const latest = latestCard(record);
+      return { record, summary: summaryOf(latest), weather: weatherBetween(latest, previousCard(record)) };
     }).filter((row) => row.weather.id !== 'ok' && row.weather.id !== 'great')
       .sort((a, b) => (b.summary.daysSince ?? 999) - (a.summary.daysSince ?? 999));
     return h('details', { class: 'card-box', open: rows.length > 0 },
@@ -359,31 +356,10 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           class: 'cab-history-row',
           onclick: () => go({ name: 'patient', code: row.record.code }),
         },
-        h('strong', {}, `${row.record.emoji} ${row.record.label}`),
+        h('strong', { translate: surnomTape(row.record.label) }, `${row.record.emoji} ${row.record.label} `, h('small', { class: 'cab-code' }, row.record.code)),
         h('span', {}, row.summary.daysSince === null ? 'Aucune fiche' : `Il y a ${row.summary.daysSince} j`),
         h('span', { class: `cab-weather ${row.weather.tone}` }, `${row.weather.emoji} ${row.weather.label}`))))
         : h('p', { class: 'note' }, 'Tous les dossiers ont une fiche récente. 🌤️'));
-  }
-
-  function languageCabinetBox() {
-    const latest = patients.map(latestOf).filter(Boolean);
-    const sum = { ortho: 0, ortho30: 0, abc: 0, abc30: 0, mluCount: 0, mluSum: 0, atec: 0 };
-    latest.forEach((card) => {
-      sum.ortho += card.ortho.total;
-      sum.ortho30 += card.ortho.last30;
-      sum.abc += card.abc.total;
-      sum.abc30 += card.abc.last30;
-      if (card.ortho.mlu !== null) { sum.mluCount += 1; sum.mluSum += card.ortho.mlu; }
-      if (card.atec) sum.atec += 1;
-    });
-    return h('details', { class: 'card-box' },
-      h('summary', {}, '🗣️ Langage & comportements (cabinet)'),
-      h('div', { class: 'cab-kpis small' },
-        kpi('🗣️', sum.ortho, 'notes orthophonie'),
-        kpi('📏', sum.mluCount ? Math.round((sum.mluSum / sum.mluCount) * 10) / 10 : '—', 'MLU moyen'),
-        kpi('🧩', sum.abc, 'épisodes ABC'),
-        kpi('📋', sum.atec ? `${sum.atec}/${latest.length}` : '—', 'bilans ATEC')),
-      h('p', { class: 'note' }, `Sur les 30 derniers jours : ${sum.ortho30} note(s) orthophonie, ${sum.abc30} épisode(s) ABC.`));
   }
 
   function downloadText(name, text, mime = 'text/csv;charset=utf-8') {
@@ -393,12 +369,13 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     document.body.append(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setTimeout(() => URL.revokeObjectURL(url), 120000); // l'adulte peut mettre du temps à répondre au téléphone (A04-40)
   }
 
   // Export local d'un patient (CSV, aucune donnée nominative) : code, jour, essais, autonomie, objectifs.
   function exportCsv(record) {
-    const lines = ['code;jour;essais_notés;autonomie_pourcent;objectifs_atteints'];
+    // Lot AL (A07-53) : deux colonnes. « 3/12 » dans une seule case devenait « 03-déc » dans Excel.
+    const lines = ['code;jour;essais_notés;autonomie_pourcent;objectifs_atteints;objectifs_travaillés'];
     for (const snap of record.snapshots) {
       const summary = summaryOf(snap);
       lines.push([
@@ -406,7 +383,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         snap.day,
         summary.trials,
         summary.autonomy === null ? '' : summary.autonomy,
-        `${summary.goalsDone}/${summary.goalsWorked || 0}`,
+        summary.goalsDone,
+        summary.goalsWorked,
       ].join(';'));
     }
     downloadText(`kalimati-cabinet-${record.code}.csv`, `\uFEFF${lines.join('\n')}`);
@@ -418,11 +396,11 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   // Maquette T03 : en-tête (retour, code, tranche d’âge, réglages), quatre onglets
   // Aperçu / Objectifs / Séances / Notes. Chaque chiffre vient des fiches reçues ; rien n’est simulé.
   function patientView(record) {
-    const latest = latestOf(record);
-    const previous = previousOf(record);
+    const latest = latestCard(record);
     if (!latest) {
       return [
-        head(record.label, `Code ${record.code} · aucune fiche reçue`),
+        head(record.label, `Code ${record.code} · aucune fiche reçue`, surnomTape(record.label)),
+        messageLine(),
         h('section', { class: 'card-box cab-empty' },
           h('span', { class: 'cab-avatar big', style: { background: toneFor(record.code) }, 'aria-hidden': 'true' }, record.emoji),
           h('h3', {}, 'En attente de la première fiche'),
@@ -436,7 +414,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       ];
     }
     const summary = summaryOf(latest);
-    const weather = weatherOf(summary, previous?.autonomy ?? null);
+    const weather = weatherBetween(latest, previousCard(record));
     const codeShort = record.code.replace(/^KALI-/, '');
     const ageLine = latest.ageBand ? `${latest.ageBand}` : 'Tranche d’âge non renseignée';
     const since = monthOf(record.createdDay) ? ` · suivi depuis ${monthOf(record.createdDay)}` : '';
@@ -467,8 +445,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           onclick: () => { patientSettings = !patientSettings; draw(); },
         }, appIcon('settings', 18))),
       tabBar,
-      sharedStatus ? h('p', { class: 'note', role: 'status' }, sharedStatus) : null,
-      ...(patientTab === 'apercu' ? [...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planPanel({ code: record.code, latest })] : []),
+      messageLine(),
+      ...(patientTab === 'apercu' ? [...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planOf(record, latest)] : []),
       ...(patientTab === 'objectifs' ? [goalsBox(latest)] : []),
       ...(patientTab === 'seances' ? [seancesTab(record, latest, summary, weather)] : []),
       ...(patientTab === 'notes' ? [languageBox(latest), proRightsBox(proUi(), record)] : []),
@@ -494,30 +472,38 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       avsPatientBox(latest));
   }
 
-  function head(title, sub) {
+  function head(title, sub, translate = null) {
     return h('div', { class: 'cab-head' },
       h('button', { type: 'button', class: 'btn ghost tiny', onclick: () => go({ name: 'hub' }) }, '← Cabinet'),
-      h('h2', {}, title),
+      h('h2', { translate }, title),
       sub ? h('p', { class: 'note' }, sub) : null);
   }
 
   function renameBox(record) {
     const input = h('input', { value: record.label, maxlength: 40, 'aria-label': 'Surnom local de l’enfant' });
+    const note = h('p', { class: 'note', role: 'status' });
     const save = async () => {
       const label = cleanLabel(input.value) || record.label;
-      record.label = label;
-      await db.putFollowup(record);
-      await reload();
+      try {
+        // Lot AL (A07-18) : un surnom choisi par l'adulte n'est plus « automatique » : une synchro ne le remplace pas.
+        await db.putFollowup({ ...record, label, labelIsPlaceholder: !isLocalNickname({ label }) });
+        await reload();
+      } catch (error) {
+        noter('cabinet_rename_failed', error);
+        note.textContent = '⚠️ Le changement n’a pas été enregistré. Réessayez.';
+      }
     };
     return h('details', { class: 'card-box' },
       h('summary', {}, '✏️ Surnom local'),
-      h('p', { class: 'note' }, 'Le surnom vous aide à reconnaître l’enfant. Il n’est jamais inclus dans une fiche et ne quitte pas cet appareil.'),
-      h('div', { class: 'row wrap' }, input, btn('Enregistrer', save)));
+      h('p', { class: 'note' }, 'Le surnom vous aide à reconnaître l’enfant. Il n’est jamais inclus dans une fiche. Il reste dans cet appareil, et dans la sauvegarde que vous faites vous-même.'),
+      h('div', { class: 'row wrap' }, input, btn('Enregistrer', save)),
+      note);
   }
 
   function removeBox(record) {
     let armed = false;
     const removeBtn = h('button', { type: 'button', class: 'btn ghost tiny' }, '🗑️ Retirer du cabinet');
+    const note = h('p', { class: 'note', role: 'status' });
     removeBtn.onclick = async () => {
       if (!armed) {
         armed = true;
@@ -526,17 +512,23 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         setTimeout(() => { armed = false; removeBtn.textContent = '🗑️ Retirer du cabinet'; removeBtn.classList.remove('cab-danger-soft'); }, 5000);
         return;
       }
-      await db.deleteFollowup(record.code);
+      try {
+        await db.deleteFollowup(record.code);
+      } catch (error) {
+        noter('cabinet_remove_failed', error);
+        note.textContent = '⚠️ Le changement n’a pas été enregistré. Réessayez.';
+        return;
+      }
       await forgetPlanDraft(record.code);
-      sharedStatus = 'Dossier retiré du cabinet. La famille garde ses données sur son téléphone.';
-      view = { name: 'hub' };
-      await reload();
+      plans.delete(record.code);
+      patients = patients.filter((other) => other.code !== record.code);
+      go({ name: 'hub' }, 'Dossier retiré du cabinet. La famille garde ses données sur son téléphone.');
     };
-    return h('div', { class: 'row cab-remove' }, removeBtn);
+    return h('div', { class: 'row cab-remove' }, removeBtn, note);
   }
 
   function historyBox(record) {
-    const snaps = [...record.snapshots].slice(-8).reverse();
+    const snaps = [...record.snapshots].reverse(); // toutes les fiches gardées (A07-54)
     return h('details', { class: 'card-box' },
       h('summary', {}, `📬 Fiches reçues (${record.snapshots.length})`),
       h('div', { class: 'cab-history' }, snaps.map((snap, index) => {
@@ -555,11 +547,13 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   // Évolution longue : 120 jours d'autonomie reconstitués depuis les fiches reçues, plus un avant/après.
   function evolutionBox(record) {
     if (record.snapshots.length < 2) return null;
-    const current = latestOf(record);
+    const current = latestCard(record);
     const reference = record.snapshots[0];
     const nowSummary = summaryOf(current);
     const thenSummary = summaryOf(reference);
-    const series = seriesOf(current, 120);
+    // Lot AL (A07-11) : une fiche ne porte que 28 jours. Les 120 jours viennent de toutes les fiches gardées ; la plus récente gagne.
+    const days = new Map(record.snapshots.flatMap((snap) => snap.days).map((entry) => [entry.day, entry]));
+    const series = seriesOf({ days: [...days.values()] }, 120);
     const delta = nowSummary.autonomy !== null && thenSummary.autonomy !== null
       ? nowSummary.autonomy - thenSummary.autonomy
       : null;
@@ -571,7 +565,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       h('div', { class: 'cab-kpis small' },
         kpi('⏳', shortDay(reference.day), 'fiche de départ'),
         kpi('🌟', thenSummary.autonomy === null ? '—' : `${thenSummary.autonomy}%`, 'autonomie de départ'),
-        kpi(delta !== null && delta >= 0 ? '📈' : '📉', deltaText, 'écart autonomie'),
+        kpi(delta === null ? '📊' : delta >= 0 ? '📈' : '📉', deltaText, 'écart autonomie'),
         kpi('🎯', `${goalDelta >= 0 ? '+' : ''}${goalDelta}`, 'écart objectifs atteints')),
       h('p', { class: 'note' }, `Entre le ${shortDay(reference.day)} et le ${shortDay(current.day)} : ${nowSummary.trials} essais notés sur la dernière fiche. Les jours sans essai restent vides, jamais inventés.`));
   }
@@ -604,70 +598,26 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       sectionList.length ? sectionList : h('p', { class: 'note' }, 'Aucun objectif travaillé dans les fiches reçues.'));
   }
 
-  function avsPatientBox(card) {
-    const roles = card.intervenants;
-    const envs = card.environments;
-    const routines = card.routines;
-    const routineAutonomy = routines.logs ? Math.round((100 * routines.autonomous) / routines.logs) : null;
-    const roleRows = roles.map((row) => h('div', { class: 'cab-bar-row' },
-      h('span', {}, roleName(row.id)),
-      h('div', { class: 'progress-bar' }, h('span', { style: { width: `${row.autonomy ?? 0}%` } })),
-      h('strong', {}, row.autonomy === null ? '—' : `${row.autonomy}%`),
-      h('small', {}, `${row.trials} essais · ${row.days} j`)));
-    const envRows = envs.map((row) => h('div', { class: 'cab-bar-row' },
-      h('span', {}, envName(row.id)),
-      h('div', { class: 'progress-bar' }, h('span', { style: { width: `${row.autonomy ?? 0}%` } })),
-      h('strong', {}, row.autonomy === null ? '—' : `${row.autonomy}%`),
-      h('small', {}, `${row.trials} essais`)));
-    return h('details', { class: 'card-box', open: true },
-      h('summary', {}, '🤝 Accompagnement & AVS'),
-      h('p', { class: 'note' }, 'Essais notés selon le rôle présent (école / AVS, famille, psychologue) et routines réussies sans aide ou avec rappel. Ces chiffres décrivent le travail de l’équipe ; ils ne remplacent pas votre observation clinique.'),
-      h('div', { class: 'cab-cols' },
-        h('div', {}, h('h4', {}, 'Rôles'), roleRows.length ? roleRows : h('p', { class: 'note' }, 'Aucun essai par rôle.')),
-        h('div', {}, h('h4', {}, 'Lieux'), envRows.length ? envRows : h('p', { class: 'note' }, 'Aucun essai par lieu.'))),
-      h('div', { class: 'cab-kpis small' },
-        kpi('📅', routines.logs, 'routines notées'),
-        kpi('✨', routineAutonomy === null ? '—' : `${routineAutonomy}%`, 'routines sans aide'),
-        kpi('🧭', promptTotal(card), 'aides guidées'),
-        kpi('🏫', routines.reminded, 'routines avec rappel')));
-  }
-
-  function languageBox(card) {
-    const ortho = card.ortho;
-    const abc = card.abc;
-    const atec = card.atec;
-    if (!ortho.total && !abc.total && !atec) {
-      return h('details', { class: 'card-box' }, h('summary', {}, '🗣️ Langage & comportements'), h('p', { class: 'note' }, 'Pas encore de notes orthophonie, de journal ABC ni de bilan ATEC dans les fiches reçues.'));
-    }
-    const atecDelta = atec && atec.baseline !== null ? atec.total - atec.baseline : null;
-    return h('details', { class: 'card-box' },
-      h('summary', {}, '🗣️ Langage & comportements'),
-      h('div', { class: 'cab-kpis small' },
-        kpi('🗣️', ortho.total, 'notes orthophonie'),
-        kpi('📏', ortho.mlu === null ? '—' : ortho.mlu, 'MLU récent'),
-        kpi('🧩', abc.total, 'épisodes ABC'),
-        kpi('📋', atec ? `${atec.total}/179` : '—', 'dernier ATEC')),
-      atecDelta !== null ? h('p', { class: 'note' }, `ATEC : ${atecDelta === 0 ? 'stable' : atecDelta < 0 ? `baisse de ${Math.abs(atecDelta)} points (progrès)` : `hausse de ${atecDelta} points`} depuis le premier bilan.`) : null,
-      h('p', { class: 'note' }, `Sur les 30 derniers jours : ${ortho.last30} note(s) orthophonie, ${abc.last30} épisode(s) ABC.`));
-  }
-
   // ---------- Suivi collectif AVS ----------
+  // « 60% · 12 essais ». Sans essai noté : « — », jamais « —% ».
+  const essaisDe = (group, unit) => (!group ? '—' : `${group.autonomy === null ? '—' : `${group.autonomy}${unit}`} · ${group.trials} essais`);
+
   function avsView() {
     const rows = avsRows(patients);
     const table = h('table', { class: 'cab-table' },
       h('thead', {}, h('tr', {},
-        h('th', {}, 'Enfant'), h('th', {}, 'Fiche'), h('th', {}, '🏫 École / AVS'), h('th', {}, '🏠 Maison'), h('th', {}, '📅 Routines sans aide'), h('th', {}, '🧭 Aides'), h('th', {}, 'Météo'))),
+        h('th', {}, 'Enfant'), h('th', {}, 'Fiche'), h('th', {}, '🤝 AVS / enseignant'), h('th', {}, '🏠 Maison'), h('th', {}, '📅 Routines sans aide'), h('th', {}, '🧭 Aides'), h('th', {}, 'Météo'))),
       h('tbody', {}, rows.map((row) => h('tr', {},
-        h('td', {}, h('strong', {}, `${row.emoji} ${row.label}`), h('small', { class: 'cab-code' }, row.code)),
-        h('td', {}, row.summary.lastDay ? shortDay(row.summary.lastDay) : '—'),
-        h('td', {}, row.school ? `${row.school.autonomy ?? '—'}% · ${row.school.trials} essais` : '—'),
-        h('td', {}, row.home ? `${row.home.autonomy ?? '—'}% · ${row.home.trials} essais` : '—'),
+        h('td', {}, h('strong', { translate: surnomTape(row.label) }, `${row.emoji} ${row.label}`), h('small', { class: 'cab-code' }, row.code)),
+        h('td', {}, row.card ? shortDay(row.card.day) : '—'),
+        h('td', {}, essaisDe(row.teacher, '%')),
+        h('td', {}, essaisDe(row.home, '%')),
         h('td', {}, row.routines.logs ? `${row.routines.autonomous}/${row.routines.logs}` : '—'),
         h('td', {}, String(row.prompts)),
         h('td', {}, `${row.weather.emoji}`)))));
     return [
       head('🤝 Accompagnement AVS', 'Le travail de l’équipe, enfant par enfant.'),
-      h('p', { class: 'note' }, '« École / AVS » regroupe les essais notés quand l’accompagnant était présent. « Routines sans aide » compare les étapes réussies sans aide aux étapes avec rappel.'),
+      h('p', { class: 'note' }, '« AVS / enseignant » compte les essais notés par cette personne, à l’école comme à la maison. « Maison » compte tous les essais faits à la maison. « Routines sans aide » compare les étapes réussies sans aide aux étapes avec rappel.'),
       patients.length ? h('div', { class: 'cab-table-scroll' }, table) : h('p', { class: 'note' }, 'Aucun dossier dans le cabinet pour le moment.'),
       patients.length ? h('div', { class: 'row' }, btn('🖨️ Imprimer ce tableau', () => printReport(patients), 'ghost')) : null,
       h('p', { class: 'note cab-privacy-note' }, '🔒 Ces chiffres restent sur cet appareil.'),
@@ -679,25 +629,36 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const status = h('p', { class: 'note', role: 'status' });
     const input = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
     const textarea = h('textarea', { rows: 6, placeholder: 'Coller ici le contenu JSON d’une fiche Kalimati…', 'aria-label': 'Contenu JSON de la fiche' });
+    const choice = h('div', { class: 'row wrap' });
     const importCard = async (card) => {
+      if (isFutureDay(card.day)) throw new Error(`Cette fiche est datée du ${shortDay(card.day)}, un jour qui n’est pas encore arrivé. La famille doit régler la date de son téléphone, puis refaire la fiche.`);
       const existing = recordOf(card.code);
-      const today = dayKey();
       const record = existing
         ? mergeCard(existing, card)
-        : { code: card.code, label: `Enfant ${patients.length + 1}`, emoji: avatarFor(card.code), createdDay: today, updatedDay: card.day, snapshots: [card] };
+        : { code: card.code, label: `Enfant ${nextChildNumber(patients)}`, labelIsPlaceholder: true, emoji: avatarFor(card.code), createdDay: dayKey(), updatedDay: card.day, snapshots: [card] };
+      if (!record.snapshots.includes(card)) throw new Error('Cette fiche est plus ancienne que toutes celles du dossier, déjà complet : elle n’a pas été ajoutée.');
       await db.putFollowup(record);
-      sharedStatus = `✅ Fiche du ${shortDay(card.day)} importée pour ${record.label} (${card.code}).`;
       await reload();
-      go({ name: 'patient', code: card.code });
+      go({ name: 'patient', code: card.code }, `✅ Fiche du ${shortDay(card.day)} importée pour ${record.label} (${card.code}).`);
     };
-    const handle = async (file) => {
-      status.textContent = 'Lecture de la fiche…';
-      try {
-        const card = await readFollowupFile(file);
-        await importCard(card);
-      } catch (err) {
+    const attempt = async (work) => {
+      try { await work(); } catch (err) {
+        noter('cabinet_import_failed', err);
         status.textContent = `⚠️ ${err?.message || err}`;
       }
+    };
+    // Lot AL (A07-08) : importée depuis un dossier, une fiche qui porte un autre code n'ouvre plus un autre dossier sans le dire.
+    const receive = async (card) => {
+      choice.replaceChildren();
+      if (!view.code || card.code === view.code) { await importCard(card); return; }
+      status.textContent = `Cette fiche porte le code ${card.code}, pas ${view.code}. Elle vient peut-être d’un autre enfant, ou la famille n’a pas saisi votre code.`;
+      choice.replaceChildren(
+        btn(recordOf(card.code) ? `Ranger dans le dossier ${card.code}` : `Créer le dossier ${card.code}`, () => attempt(() => importCard(card))),
+        btn('Annuler', () => { choice.replaceChildren(); status.textContent = 'La fiche n’a pas été ajoutée.'; }, 'ghost'));
+    };
+    const handle = (file) => {
+      status.textContent = 'Lecture de la fiche…';
+      return attempt(async () => receive(await readFollowupFile(file)));
     };
     input.onchange = () => {
       const file = input.files && input.files[0];
@@ -710,14 +671,9 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         h('p', {}, 'Choisissez le fichier reçu (nom commençant par kalimati-fiche-), ou collez son contenu si vous l’avez reçu par message.'),
         h('div', { class: 'row wrap' }, btn('📂 Choisir un fichier', () => input.click(), 'primary'), input),
         textarea,
-        h('div', { class: 'row' }, btn('Importer le contenu collé', async () => {
-          try {
-            await importCard(parseFollowupText(textarea.value));
-          } catch (err) {
-            status.textContent = `⚠️ ${err?.message || err}`;
-          }
-        }, 'ghost')),
+        h('div', { class: 'row' }, btn('Importer le contenu collé', () => attempt(() => receive(parseFollowupText(textarea.value))), 'ghost')),
         status,
+        choice,
         h('details', { class: 'cab-privacy' },
           h('summary', {}, '🔒 Ce que vérifie l’import'),
           h('p', { class: 'note' }, 'Le fichier doit être une fiche Kalimati version 1 avec un code KALI-XXXX. Tout champ inconnu est écarté ; aucun texte libre, prénom, photo ni voix n’est accepté.'))),
@@ -728,21 +684,20 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   function printReport(list, onlyCode = null) {
     const records = onlyCode ? list.filter((record) => record.code === onlyCode) : list;
     const single = onlyCode && records.length === 1 ? records[0] : null;
-    document.querySelectorAll('.print-area.cabinet-print').forEach((node) => node.remove());
 
     const collectiveTable = h('table', {},
-      h('thead', {}, h('tr', {}, h('th', {}, 'Dossier'), h('th', {}, 'Fiche'), h('th', {}, 'Autonomie'), h('th', {}, 'Objectifs atteints'), h('th', {}, 'École / AVS'), h('th', {}, 'Routines sans aide'))),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Dossier'), h('th', {}, 'Fiche'), h('th', {}, 'Autonomie'), h('th', {}, 'Objectifs atteints'), h('th', {}, 'AVS / enseignant'), h('th', {}, 'Routines sans aide'))),
       h('tbody', {}, avsRows(records).map((row) => h('tr', {},
         // v10.75 (lot design E) : l'impression ne porte que le code pseudonymisé, jamais le surnom local.
         h('td', {}, row.code),
-        h('td', {}, row.summary.lastDay || '—'),
+        h('td', {}, row.card?.day || '—'),
         h('td', {}, row.summary.autonomy === null ? '—' : `${row.summary.autonomy} %`),
         h('td', {}, `${row.summary.goalsDone}/${row.summary.goalsWorked || 0}`),
-        h('td', {}, row.school ? `${row.school.autonomy ?? '—'} % (${row.school.trials} essais)` : '—'),
+        h('td', {}, essaisDe(row.teacher, ' %')),
         h('td', {}, row.routines.logs ? `${row.routines.autonomous}/${row.routines.logs}` : '—')))));
 
     const patientSheet = single ? (() => {
-      const latest = latestOf(single);
+      const latest = latestCard(single);
       const summary = summaryOf(latest);
       const goals = latest ? latest.goals.slice().sort((a, b) => a.id.localeCompare(b.id)) : [];
       return [
@@ -755,7 +710,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
             const title = GOALS.find((entry) => entry.id === goal.id)?.title || '';
             return h('tr', {}, h('td', {}, goal.id), h('td', {}, `${title} — ${goal.status === 'done' ? 'Atteint' : goal.status === 'progress' ? 'En cours' : 'À commencer'}`), h('td', {}, `${goal.pct} %`), h('td', {}, String(goal.count)));
           }))) : h('p', {}, 'Aucun objectif travaillé.'),
-        latest ? h('p', { class: 'print-note' }, `Accompagnement : ${latest.intervenants.map((row) => `${roleName(row.id)} ${row.autonomy ?? '—'} %`).join(' · ') || '—'}. Routines : ${latest.routines.autonomous}/${latest.routines.logs} réussies sans aide.`) : null,
+        latest ? h('p', { class: 'print-note' }, `Accompagnement : ${latest.intervenants.map((row) => `${roleName(row.id)} ${row.autonomy === null ? '—' : `${row.autonomy} %`}`).join(' · ') || '—'}. Routines : ${latest.routines.autonomous}/${latest.routines.logs} réussies sans aide.`) : null,
       ];
     })() : null;
 
@@ -765,13 +720,12 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         single ? null : h('p', {}, `${records.length} dossier(s) · moyenne d’autonomie ${collectiveKpis(records).autonomy ?? '—'} % · objectifs atteints ${collectiveKpis(records).goalsDone}`),
         single ? patientSheet : collectiveTable,
         h('p', { class: 'print-note' }, 'Rapport créé sur l’appareil avec Kalimati. Données pseudonymisées, rien n’a été envoyé sur internet.')));
-    document.body.append(area);
-    const cleanup = () => { area.remove(); window.removeEventListener('afterprint', cleanup); };
-    window.addEventListener('afterprint', cleanup);
-    setTimeout(() => window.print(), 250);
+    // Lot AL (A07-19, A07-20) : aucune autre feuille restée dans la page ne sort avec celle-ci ; dans l'application des stores,
+    // où rien ne s'imprime, la feuille est partagée en fichier.
+    void imprimerFeuille(area, { titre: single ? `Fiche de suivi · ${single.code}` : 'Bilan collectif du cabinet' });
   }
 
-  reload().catch((err) => { loadError = `⚠️ Le cabinet n’a pas pu s’ouvrir (${String(err?.message || err).slice(0, 80)}).`; draw(); });
+  reload().catch((err) => { noter('cabinet_open_failed', err); loadError = `⚠️ Le cabinet n’a pas pu s’ouvrir (${String(err?.message || err).slice(0, 80)}).`; draw(); });
   root.append(cabinetSkeleton());
   return root;
 }

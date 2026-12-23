@@ -152,7 +152,7 @@ await check('A02-07 : une voix d’histoire n’est jamais remplacée par {} ni 
   assert.equal(F.fusionnerHistoires([], [{ id: 's', pages: [{ text: 'x', audio: {} }] }])[0].pages[0].audio, null, 'ancien fichier abîmé réparé');
   assert.equal(await read(F.fusionnerHistoires([{ id: 's', pages: [{ text: 'x' }] }], [{ id: 's', pages: [{ text: 'x', audio: voice('Y') }] }])[0].pages[0].audio), 'Y', 'une voix manquante revient');
   assert.deepEqual(F.sansFichiers({ a: [voice()], b: { c: voice(), d: 1 } }), { a: [null], b: { c: null, d: 1 } });
-  assert.match(source('modules/stories.js'), /if \(page\.audio instanceof Blob\) return playBlob/);
+  assert.match(source('modules/stories.js'), /page\.audio instanceof Blob \? sonGarde\(page\.audio\) : null/); // Lot AL (A15-44) : ni {} ni un son vide
 });
 
 await check('A02-08 : routines fusionnées par étape, une voix d’étape est toujours gardée', async () => {

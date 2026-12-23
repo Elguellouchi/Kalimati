@@ -485,7 +485,7 @@ test('L5-b — mode « moins de choses » : aucune animation, suggestions masqu�
 });
 
 // ---------- L6 ----------
-test('L6-a/b — un chiffre juste, une comparaison neutre et une courbe de 7 points', async ({ page }) => {
+test('L6-a/b — un chiffre juste, une comparaison neutre et une courbe qui s’arrête aujourd’hui', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-08T10:00:00'));
   await page.goto('/');
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
@@ -504,7 +504,8 @@ test('L6-a/b — un chiffre juste, une comparaison neutre et une courbe de 7 poi
   await expect(page.locator('.week-number')).toHaveText(String(expected));
   await expect(page.locator('.week-compare')).toContainText(/(de plus|de moins|Comme la semaine)/);
   const points = await page.locator('.week-spark polyline').getAttribute('points');
-  expect(points.trim().split(/\s+/).length).toBe(7);
+  // Lot AL (A16-35) : un point par jour déjà arrivé (avant : 7 points, la courbe tombait à zéro pour les jours à venir).
+  expect(points.trim().split(/\s+/).length).toBe(Math.max(2, expected));
 });
 
 test('L6-c — état vide honnête : 3 jours → message, aucune courbe vide', async ({ page }) => {

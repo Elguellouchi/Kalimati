@@ -154,6 +154,7 @@ export function addDays(key, delta) {
 export const percent = (part, total) => (total ? Math.round((100 * part) / total) : 0);
 
 // v10.10 : une modification locale plus récente ne doit pas être écrasée par un paquet de synchro plus ancien.
+// Lot AL (A06-19) : une date écrite en texte vient d'un ancien « Appliquer le lexique », pas de la famille. Elle compte pour 0.
 export const isNewer = (local, remote) => (Number(local?.updatedAt) || 0) > (Number(remote?.updatedAt) || 0);
 
 export function escapeHtml(text) {

@@ -1,7 +1,10 @@
 # Fabrique les fichiers légers de Kalimati à partir des dépôts libres clonés dans _vendor/ (jamais suivi par git).
-# Usage (depuis le dossier kalimati) :  python scripts/build_assets.py
+# Usage (depuis le dossier kalimati) :  python scripts/build_assets.py            (dit ce qui changerait, n'écrit rien)
+#                                      python scripts/build_assets.py --ecrire   (ajoute ce qui manque)
+# Lot AL (A23-25) : ce script ne remplace JAMAIS une image, un mot ou une licence déjà là. Les images choisies par Aziz ne sont pas
+# toutes dans les listes d'ici (90 mots, 8 images « kalimati ») : avant, une relance les effaçait.
 # Produit : assets/fonts/*.woff2, assets/mulberry/*.svg + index.json, assets/emoji/*.svg + index.json,
-#           modules/ui-icons.js (icônes Lucide en ligne), assets/manifest.json (liste pour le cache hors ligne).
+#           bloc PATHS de modules/ui-icons.js (icônes Lucide en ligne), assets/manifest.json (liste pour le cache hors ligne).
 # Les dépôts sont clonés sans fichiers (« --filter=blob:none --no-checkout ») : on lit chaque fichier avec « git show ».
 import json, re, subprocess, sys, unicodedata
 from pathlib import Path
@@ -26,10 +29,36 @@ def slug(text):
     return re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', text))
 
 
+ECRIRE = '--ecrire' in sys.argv[1:]
+AJOUTES, COMPLETES, GARDES, A_ECRIRE = [], [], [], []
+# Ces listes sont complétées. Tout autre fichier déjà présent reste tel quel.
+LISTES = ('assets/mulberry/index.json', 'assets/emoji/index.json', 'assets/manifest.json', 'modules/ui-icons.js')
+
+
+def noms(rel, text):  # tout ce qui est nommé dans une liste : mots et images d'un fichier JSON, icônes et fonctions d'un module
+    if rel.endswith('.json'): return set(re.findall(r'"([^"\n]+)"', text))
+    return set(re.findall(r"^\s*'([\w-]+)':", text, re.M)) | set(re.findall(r'export (?:const|function) (\w+)', text))
+
+
 def write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if isinstance(data, bytes): path.write_bytes(data)
-    else: path.write_text(data, encoding='utf-8', newline='\n')
+    data = data if isinstance(data, bytes) else data.encode('utf-8')
+    rel = path.relative_to(ROOT).as_posix()
+    if path.exists():
+        before = path.read_bytes()
+        if before == data: return
+        if rel not in LISTES:
+            GARDES.append(rel)
+            return
+        lost = sorted(noms(rel, before.decode('utf-8')) - noms(rel, data.decode('utf-8')))
+        if lost: sys.exit(f'{rel} : {len(lost)} nom(s) disparaîtraient ({", ".join(lost[:8])}). Rien n’est écrit.')
+        COMPLETES.append(rel)
+    else:
+        AJOUTES.append(rel)
+    A_ECRIRE.append((path, data))  # écrit seulement à la fin, quand tout a été vérifié
+
+
+def actuel(path):  # la liste déjà livrée : elle passe toujours avant celle fabriquée ici
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
 
 
 # ---------- 1. Police Atkinson Hyperlegible Next (SIL OFL 1.1) ----------
@@ -83,7 +112,7 @@ WORDS = {
     'bus': 'bus', 'vélo': 'bicycle', 'moto': 'motorcycle', 'train': 'train', 'avion': 'aeroplane', 'hélicoptère': 'helicopter',
     'bateau': 'boat', 'ambulance': 'ambulance', 'camion de pompiers': 'fire_engine', 'tracteur': 'tractor', 'fusée': 'rocket',
     'balle': 'ball', 'peluche': 'teddy_bear', 'toboggan': 'slide', 'tambour': 'drum', 'guitare': 'guitar', 'flûte': 'flute',
-    'bulles de savon': 'bubble_mixture', 'plage': 'beach', 'supermarché': 'shop',
+    'plage': 'beach', 'supermarché': 'shop',
 }
 # Émojis sans mot connu (étapes de routines, toilettes) -> symbole Mulberry.
 EMOJI_WORDS = {
@@ -95,8 +124,10 @@ EMOJI_WORDS = {
 def mulberry():
     names = {n[3:-4] for n in git_names('mulberry-symbols', 'EN') if n.endswith('.svg')}
     words, emoji, missing, files = {}, {}, [], set()
+    now = actuel(ASSETS / 'mulberry' / 'index.json')
     for table, target, key in ((WORDS, words, slug), (EMOJI_WORDS, emoji, lambda e: e)):
         for word, name in table.items():
+            if key(word) in now.get('words' if target is words else 'emoji', {}): continue  # déjà une image : elle reste
             if name not in names:
                 missing.append(name)
                 continue
@@ -105,9 +136,11 @@ def mulberry():
             if file not in files:
                 write(ASSETS / 'mulberry' / file, git_bytes('mulberry-symbols', f'EN/{name}.svg'))
                 files.add(file)
-    write(ASSETS / 'mulberry' / 'index.json', json.dumps({'words': words, 'emoji': emoji}, ensure_ascii=False, indent=0))
+    if words or emoji: print(f'Mots qui recevraient une image, à faire relire : {", ".join([*words, *emoji])}')
+    words, emoji = {**now.get('words', {}), **words}, {**now.get('emoji', {}), **emoji}
+    write(ASSETS / 'mulberry' / 'index.json', json.dumps({'words': words, 'emoji': emoji}, ensure_ascii=False, indent=0) + '\n')
     write(ASSETS / 'mulberry' / 'LICENSE.txt', git_bytes('mulberry-symbols', 'LICENSE.txt'))
-    print(f'Mulberry : {len(files)} symboles ({len(words)} mots, {len(emoji)} émojis). Introuvables : {missing}')
+    print(f'Mulberry : {len(files)} symboles nouveaux ({len(words)} mots, {len(emoji)} émojis). Introuvables : {missing}')
     return sorted(files)
 
 
@@ -123,8 +156,10 @@ def openmoji():
     used = set()
     for name in EMOJI_SOURCES:
         used.update(EMOJI_RE.findall((ROOT / name).read_text(encoding='utf-8')))
+    now = actuel(ASSETS / 'emoji' / 'index.json')
     index = {}
     for emo in sorted(used):
+        if emo in now: continue
         for variant in (emo, emo.replace('️', '')):
             hexcode = '-'.join(f'{ord(c):X}' for c in variant)
             if hexcode in known:
@@ -133,10 +168,10 @@ def openmoji():
                 index[emo] = f'{hexcode}.svg'
                 index[emo.replace('️', '')] = f'{hexcode}.svg'
                 break
-    write(ASSETS / 'emoji' / 'index.json', json.dumps(index, ensure_ascii=False, indent=0))
+    write(ASSETS / 'emoji' / 'index.json', json.dumps({**now, **{k: v for k, v in index.items() if k not in now}}, ensure_ascii=False, indent=0))
     write(ASSETS / 'emoji' / 'LICENSE.txt', git_bytes('openmoji', 'LICENSE.txt'))
     files = sorted(set(index.values()))
-    print(f'OpenMoji : {len(files)} émojis sur {len(used)} trouvés dans les écrans de l’application.')
+    print(f'OpenMoji : {len(files)} émojis nouveaux sur {len(used)} trouvés dans les écrans de l’application.')
     return files
 
 
@@ -155,33 +190,13 @@ def lucide():
         svg = git_bytes('lucide', f'icons/{file}.svg').decode('utf-8')
         inner = re.sub(r'\s+', ' ', re.search(r'<svg[^>]*>(.*)</svg>', svg, re.S).group(1)).strip().replace("'", "\\'")
         lines.append(f"  '{name}': '{inner}',")
-    copyright_line = next(l for l in git_bytes('lucide', 'LICENSE').decode('utf-8').splitlines() if l.startswith('Copyright'))
-    write(ROOT / 'modules' / 'ui-icons.js', f"""// Icônes sobres de l'espace adulte, tirées de Lucide (https://lucide.dev, licence ISC).
-// {copyright_line}
-// Fichier fabriqué par scripts/build_assets.py : ne pas modifier à la main.
-import {{ svgNode }} from './util.js';
-
-const PATHS = {{
-{chr(10).join(lines)}
-}};
-
-// Renvoie le code d'une icône (trait de la couleur du texte, cachée aux lecteurs d'écran).
-export function uiIcon(name, size = 18) {{
-  const inner = PATHS[name];
-  if (!inner) return '';
-  return `<svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" width="${{size}}" height="${{size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${{inner}}</svg>`;
-}}
-
-// Contenu d'un bouton : icône + texte (à passer à btn() ou h()).
-export function iconLabel(name, text, size = 18) {{
-  const icon = document.createElement('span');
-  icon.className = 'ui-icon-wrap';
-  icon.append(svgNode(uiIcon(name, size)));
-  return [icon, text];
-}}
-
-export const UI_ICON_NAMES = Object.keys(PATHS);
-""")
+    # Seul le bloc PATHS est remplacé : le reste du fichier (icônes de la coque, fonctions) est écrit à la main (A21-33).
+    target = ROOT / 'modules' / 'ui-icons.js'
+    block = 'const PATHS = {\n' + '\n'.join(lines) + '\n};'
+    source, found = re.subn(r'const PATHS = \{\n.*?\n\};', lambda _: block, target.read_text(encoding='utf-8'), count=1, flags=re.S)
+    if found != 1:
+        sys.exit('modules/ui-icons.js : bloc « const PATHS » introuvable, rien n’est changé.')
+    write(target, source)
     write(ASSETS / 'LICENSE-lucide.txt', git_bytes('lucide', 'LICENSE'))
     print(f'Lucide : {len(ICONS)} icônes dans modules/ui-icons.js')
 
@@ -193,8 +208,17 @@ if __name__ == '__main__':
     mul = mulberry()
     emo = openmoji()
     lucide()
-    write(ASSETS / 'manifest.json', json.dumps({
+    manifest = actuel(ASSETS / 'manifest.json')
+    for name, found in {
         'fonts': ['fonts/AtkinsonHyperlegibleNext-Regular.woff2', 'fonts/AtkinsonHyperlegibleNext-Bold.woff2'],
         'mulberry': [f'mulberry/{f}' for f in mul], 'emoji': [f'emoji/{f}' for f in emo],
-    }, indent=0))
-    print('Liste pour le cache hors ligne : assets/manifest.json')
+    }.items():
+        now = manifest.get(name, [])
+        manifest[name] = now + [f for f in found if f not in now]
+    write(ASSETS / 'manifest.json', json.dumps(manifest, indent=0) + '\n')
+    for title, files in (('ajoutés', AJOUTES), ('complétés', COMPLETES), ('déjà là, différents, gardés tels quels', GARDES)):
+        print(f'Fichiers {title} : {len(files)}{" — " + ", ".join(files[:10]) if files else ""}')
+    for path, data in A_ECRIRE if ECRIRE else []:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    print('Écrit.' if ECRIRE else 'Rien n’est écrit. Pour ajouter ce qui manque : --ecrire')

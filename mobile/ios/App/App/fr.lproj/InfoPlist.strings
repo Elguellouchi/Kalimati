@@ -1,0 +1,4 @@
+/* Lot AL (A22-07, A22-08) : demandes de micro, de caméra et de photos. Mêmes phrases que Info.plist. */
+"NSMicrophoneUsageDescription" = "Kalimati utilise le micro pour enregistrer une voix (carte, histoire, journée) et pour les jeux de souffle et de sons. Kalimati n’envoie ces sons nulle part.";
+"NSCameraUsageDescription" = "Kalimati utilise la caméra pour les photos et vidéos que vous prenez, le miroir, les masques, les jeux d’imitation et le suivi du regard. Kalimati n’envoie ces images nulle part.";
+"NSPhotoLibraryUsageDescription" = "Kalimati ouvre vos photos quand vous choisissez une image ou une vidéo. Kalimati ne les envoie nulle part.";

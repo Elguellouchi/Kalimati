@@ -101,6 +101,8 @@ async function openParentLexique(page) {
 // Lot K (K3) : les comptes, paliers, teintes et le bouton d'application vivent maintenant
 // dans « Détails pour les pros », fermé par défaut. Les contrôles restent les mêmes.
 async function openPros(page) {
+  // Lot AL (A06-13) : « Appliquer le lexique » demande maintenant une confirmation avant d'ajouter des cartes.
+  page.on('dialog', (dialog) => dialog.accept().catch(() => {}));
   const pros = page.locator('#lexique-pros');
   if (!(await pros.evaluate((element) => element.open))) {
     await page.locator('#lexique-pros > summary').click();
@@ -472,7 +474,7 @@ test('4 — collision : première place libre, existantes immobiles et seconde a
   });
   await page.locator('#lexique-apply').click();
   await expect(page.locator('#lexique-report')).toContainText('Ajouts : 2');
-  await expect(page.locator('#lexique-report')).toContainText('Déplacements : 1');
+  await expect(page.locator('#lexique-report')).toContainText('Cartes neuves posées dans une autre case : 1');
   const result = await page.evaluate(async () => {
     const cards = await (await import('/db.js')).getAllCards();
     return {

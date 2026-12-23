@@ -26,12 +26,16 @@ Ce sont les vrais identifiants des cartes : sinon l'appli ne retrouve pas les so
 
 Usage :
   node tools/export-amazigh-cards.mjs
-  python3 tools/generate-amazigh-voices.py --lang shi --out ./voix/shi --dry-run
-  python3 tools/generate-amazigh-voices.py --lang shi --out ./voix/shi --human-dir ./enregistrements/shi
+  python3 tools/generate-amazigh-voices.py --lang shi --out ./voix/shi                 (dit ce qui serait fait, n'écrit rien)
+  python3 tools/generate-amazigh-voices.py --lang shi --out ./voix/shi --human-dir ./enregistrements/shi --ecrire
+Lot AL (A23-31, A23-32) : un son déjà là reste tel quel. Le refaire demande --remplacer <id,id> (ou --remplacer tout) ; la voix
+d'une vraie personne n'est jamais remplacée sans --remplacer-humains. Le numéro du pack monte dès qu'un son ou un mot
+change : sinon les téléphones qui ont l'ancien pack ne recevraient jamais le nouveau.
 Résultat : voix/<variété>/<id>.mp3 et voix/amz-<variété>-index.json (lu par le bouton « Télécharger » de Progrès).
 """
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -39,6 +43,7 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+import wave as wave_file
 from math import gcd
 from pathlib import Path
 
@@ -86,16 +91,16 @@ def load_cards(cards_path: Path, lang: str) -> dict:
     return texts
 
 
-def encode_mp3_24k(src: Path, dst_mp3: Path) -> None:
-    dst_mp3.parent.mkdir(parents=True, exist_ok=True)
-    trim = "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB"
-    cmd = [
-        "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
-        "-af", f"{trim},areverse,{trim},areverse",
-        "-ac", "1", "-ar", "22050", "-b:a", "24k",
-        str(dst_mp3),
-    ]
-    subprocess.run(cmd, check=True)
+def encode_human(src: Path, dst_mp3: Path) -> None:
+    """Enregistrement d'une personne : même réglage que les autres voix (24 kHz, silences coupés, volume égalisé une seule fois,
+    depuis l'original). Lot AL (A23-33) : il sortait en 22 kHz, 24 kbit/s, et restait faible s'il avait été dit doucement."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(src), "-ac", "1", "-ar", str(TARGET_RATE), "-f", "f32le", "-"],
+                         check=True, capture_output=True).stdout
+    wave, _, _ = clean_wave(np.frombuffer(raw, dtype="<f4"), TARGET_RATE)
+    if wave is None:
+        raise SystemExit(f"Enregistrement vide : {src}. Rien n'a été écrit pour cette carte.")
+    encode_wave_mp3(wave, TARGET_RATE, dst_mp3)
 
 
 def mp3_seconds(path: Path) -> float:
@@ -207,10 +212,13 @@ def encode_wave_mp3(wave, rate, dst_mp3: Path) -> None:
         return
     if not shutil.which("ffmpeg"):
         raise RuntimeError("Il faut lameenc (pip install lameenc) ou ffmpeg pour fabriquer les MP3.")
-    import scipy.io.wavfile as wavfile
     with tempfile.TemporaryDirectory() as tmp:
         wav_path = Path(tmp) / "mot.wav"
-        wavfile.write(str(wav_path), TARGET_RATE, pcm)
+        with wave_file.open(str(wav_path), "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(TARGET_RATE)
+            out.writeframes(pcm.tobytes())
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_path), "-ac", "1", "-ar", str(TARGET_RATE),
                         "-b:a", f"{MP3_KBPS}k", str(dst_mp3)], check=True)
 
@@ -321,6 +329,47 @@ def synthesize_with_mms(texts: dict, lang: str, out_dir: Path, report: dict) -> 
     return generated
 
 
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def fingerprint(out_dir: Path, entries: dict) -> str:
+    """Empreinte des sons du pack : change dès qu'un seul MP3 change."""
+    digest = hashlib.sha256()
+    for card_id in sorted(entries):
+        path = out_dir / f"{card_id}.mp3"
+        digest.update(card_id.encode() + b"\0" + (path.read_bytes() if path.exists() else b"") + b"\0")
+    return digest.hexdigest()[:16]
+
+
+def next_version(previous: dict, entries: dict, before: str, after: str) -> int:
+    """Même numéro si rien n'a changé, sinon un de plus (modules/voice-packs.js compare ce numéro)."""
+    if not previous:
+        return 1
+    same = previous.get("entries") == entries and before == after
+    return int(previous.get("version", 0)) + (0 if same else 1)
+
+
+def plan(texts: dict, out_dir: Path, old_entries: dict, old_humans: set, human_dir, replace: set, replace_humans: bool) -> dict:
+    """Pour chaque carte : « garder » le son livré, prendre l'enregistrement « humain », ou « fabriquer » la voix de synthèse."""
+    todo = {"garder": [], "humain": [], "fabriquer": [], "mot_change": []}
+    for card_id, entry in texts.items():
+        exists = (out_dir / f"{card_id}.mp3").exists()
+        human = next((p for p in (human_dir / f"{card_id}.mp3", human_dir / f"{card_id}.wav") if p.exists()), None) if human_dir else None
+        said_by_person = exists and card_id in old_humans
+        if human and (not said_by_person or replace_humans):
+            todo["humain"].append((card_id, human))
+        elif said_by_person and not (replace_humans and card_id in replace):
+            todo["garder"].append(card_id)
+        elif exists and card_id not in replace and "tout" not in replace:
+            todo["garder"].append(card_id)
+            if card_id in old_entries and old_entries[card_id] != entry["lat"]:
+                todo["mot_change"].append(card_id)
+        else:
+            todo["fabriquer"].append(card_id)
+    return todo
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Packs vocaux amazighs de Kalimati (outil ordinateur)")
     parser.add_argument("--lang", required=True, choices=VARIETIES)
@@ -328,62 +377,89 @@ def main() -> int:
     parser.add_argument("--human-dir", default=None, help="Enregistrements humains : <id de la carte>.mp3 ou .wav")
     parser.add_argument("--out", required=True, help="Dossier de sortie, par exemple ./voix/shi")
     parser.add_argument("--no-tts", action="store_true", help="Seulement les enregistrements humains (pas de synthèse)")
-    parser.add_argument("--dry-run", action="store_true", help="Montre la liste sans rien fabriquer")
+    parser.add_argument("--ecrire", action="store_true", help="Fabrique et écrit vraiment (sinon : montre seulement)")
+    parser.add_argument("--remplacer", default="", help="Refaire ces cartes même si leur son existe : id,id ou « tout »")
+    parser.add_argument("--remplacer-humains", action="store_true", help="Autorise à remplacer la voix d'une vraie personne")
+    parser.add_argument("--dry-run", action="store_true", help="Montre la liste sans rien fabriquer (c'est le cas sans --ecrire)")
     args = parser.parse_args()
 
     texts = load_cards(Path(args.cards), args.lang)
+    if not texts:
+        print(f"Aucune carte pour {args.lang} dans {args.cards} : rien n'est écrit.", file=sys.stderr)
+        return 1
     out_dir = Path(args.out)
-
-    if args.dry_run:
-        sample = [(k, v["lat"]) for k, v in list(texts.items())[:5]]
-        print(json.dumps({"lang": args.lang, "count": len(texts), "exemples": sample}, ensure_ascii=False, indent=2))
+    index_path = out_dir.parent / f"amz-{args.lang}-index.json"
+    report_path = out_dir.parent / f"amz-{args.lang}-rapport.json"
+    previous, old_report = read_json(index_path), read_json(report_path)
+    old_entries = previous.get("entries", {})
+    human_dir = Path(args.human_dir) if args.human_dir else None
+    if human_dir and not human_dir.is_dir():
+        print(f"Dossier introuvable : {human_dir}. Rien n'est écrit.", file=sys.stderr)
+        return 1
+    replace = {item.strip() for item in args.remplacer.split(",") if item.strip()}
+    todo = plan(texts, out_dir, old_entries, set(old_report.get("humains", [])), human_dir, replace, args.remplacer_humains)
+    print(json.dumps({"lang": args.lang, "cartes": len(texts), "sons gardés": len(todo["garder"]),
+                      "enregistrements humains à prendre": [card_id for card_id, _ in todo["humain"]],
+                      "voix de synthèse à fabriquer": [] if args.no_tts else todo["fabriquer"],
+                      "mot changé, son à refaire avec --remplacer": todo["mot_change"]}, ensure_ascii=False, indent=2))
+    if args.dry_run or not args.ecrire:
+        print("Rien n'est écrit. Pour fabriquer ces sons : --ecrire")
         return 0
 
-    if args.human_dir and not shutil.which("ffmpeg"):
-        print("Erreur : ffmpeg est nécessaire pour les enregistrements humains (couper les silences, encoder en MP3).", file=sys.stderr)
+    if todo["humain"] and not shutil.which("ffmpeg"):
+        print("Erreur : ffmpeg est nécessaire pour lire les enregistrements humains.", file=sys.stderr)
         return 1
 
+    before = fingerprint(out_dir, old_entries)
     out_dir.mkdir(parents=True, exist_ok=True)
-    human_dir = Path(args.human_dir) if args.human_dir else None
-    report = {"lang": args.lang, "humains": []}
+    made_now = {}
+    # Un son gardé garde aussi le mot qu'il dit vraiment (l'ancien, si le mot de la carte a changé depuis).
+    kept = {card_id: old_entries.get(card_id, texts[card_id]["lat"]) for card_id in todo["garder"]}
+    humans = []
+    for card_id, source in todo["humain"]:
+        encode_human(source, out_dir / f"{card_id}.mp3")
+        made_now[card_id] = texts[card_id]["lat"]
+        humans.append(card_id)
 
-    remaining = {}
-    final_entries = {}
-    for card_id, entry in texts.items():
-        dst_mp3 = out_dir / f"{card_id}.mp3"
-        human = None
-        if human_dir:
-            human = next((p for p in (human_dir / f"{card_id}.mp3", human_dir / f"{card_id}.wav") if p.exists()), None)
-        if human:
-            encode_mp3_24k(human, dst_mp3)
-            final_entries[card_id] = entry["lat"]
-            report["humains"].append(card_id)
-        else:
-            remaining[card_id] = entry
+    report = {"lang": args.lang}
+    if todo["fabriquer"] and not args.no_tts:
+        for card_id in synthesize_with_mms({k: texts[k] for k in todo["fabriquer"]}, args.lang, out_dir, report):
+            made_now[card_id] = texts[card_id]["lat"]
+    # Une carte à refaire dont la nouvelle voix a échoué garde l'ancienne.
+    for card_id in todo["fabriquer"]:
+        if card_id not in made_now and (out_dir / f"{card_id}.mp3").exists():
+            kept[card_id] = old_entries.get(card_id, texts[card_id]["lat"])
 
-    if remaining and not args.no_tts:
-        made = synthesize_with_mms(remaining, args.lang, out_dir, report)
-        for card_id in made:
-            final_entries[card_id] = remaining[card_id]["lat"]
-
-    for card_id in report["humains"]:
-        report.setdefault("mots", {}).setdefault(card_id, {})["secondes"] = mp3_seconds(out_dir / f"{card_id}.mp3")
+    final_entries = {card_id: made_now.get(card_id, kept.get(card_id)) for card_id in texts if card_id in made_now or card_id in kept}
+    if not final_entries:
+        print("Aucun son : la liste du pack n'est pas réécrite.", file=sys.stderr)
+        return 1
+    report["humains"] = [c for c in texts if c in humans or (c in kept and c in old_report.get("humains", []))]
+    words = {c: w for c, w in old_report.get("mots", {}).items() if c in kept}
+    words.update(report.get("mots", {}))
+    for card_id in humans:
+        words[card_id] = {"secondes": mp3_seconds(out_dir / f"{card_id}.mp3")}
+    report["mots"] = words
+    for key in ("a_ecouter_d_abord", "sans_son_bruit"):  # les remarques sur les sons gardés restent
+        now = report.get(key, [])
+        report[key] = now + [c for c in old_report.get(key, []) if c not in now and c not in made_now]
+    report = {**old_report, **report}
+    synthetic = [c for c in final_entries if c not in report["humains"]]
     total_bytes = sum((out_dir / f"{card_id}.mp3").stat().st_size for card_id in final_entries)
-    index_path = out_dir.parent / f"amz-{args.lang}-index.json"
+    after = fingerprint(out_dir, final_entries)
     index_data = {
         "lang": args.lang,
-        "version": 1,
+        "version": next_version(previous, final_entries, before, after),
         "count": len(final_entries),
         "totalBytes": total_bytes,
-        "source": report.get("modele", "enregistrements humains"),
-        "trial": bool(report.get("modele")),  # voix de synthèse d'essai : à faire écouter par un natif
-        "licence": report.get("licence", ""),
+        "source": (report.get("modele") or previous.get("source", "")) if synthetic else "enregistrements humains",
+        "trial": bool(synthetic),  # voix de synthèse d'essai : à faire écouter par un natif
+        "licence": (report.get("licence") or previous.get("licence", "")) if synthetic else "",
         "entries": final_entries,
     }
     index_path.write_text(json.dumps(index_data, ensure_ascii=False, indent=2), encoding="utf-8")
-    report_path = out_dir.parent / f"amz-{args.lang}-rapport.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Pack {args.lang} prêt : {len(final_entries)} MP3 ({total_bytes / 1024:.1f} Ko) -> {index_path}")
+    print(f"Pack {args.lang} prêt, version {index_data['version']} : {len(final_entries)} MP3 ({total_bytes / 1024:.1f} Ko) -> {index_path}")
     missing = sorted(set(texts) - set(final_entries))
     if missing:
         print(f"Sans voix : {len(missing)} cartes (ex. {', '.join(missing[:5])}).")

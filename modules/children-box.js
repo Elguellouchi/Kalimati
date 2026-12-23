@@ -10,7 +10,7 @@
 import { h, btn } from './util.js';
 import { listChildren, activeChildId, childrenFull, countFollowups, setActiveChild, addChild, renameChild, removeChild, recoverChildren, MAIN_ID } from './child-profiles.js';
 import { firstName, saveProfile } from './aba.js';
-import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
 
 const REFUSED = 'La mémoire du téléphone a refusé. Rien n’a été enregistré.'; // Lot AL (A02-29)
 const EMOJIS = ['🙂', '👧', '👦', '🧒', '🐻', '🦊', '🐱', '🦁', '🐢', '⭐'];
@@ -21,12 +21,14 @@ export function childrenBox() {
   // Lot AL (A02-51) : pour l'enfant ouvert, le prénom écrit ici est aussi celui que l'application dit. Un prénom vide ne l'efface pas.
   const rename = async (child, name, isActive) => {
     let kept = renameChild(child.id, name, child.emoji);
+    setDiagnosticForbiddenNames(listChildren().map((c) => c.name));
     if (kept && isActive && name) {
       try { await saveProfile({ name }); } catch { kept = false; logDiagnostic(LOG_TYPES.JS_RUNTIME, 'child_name_save_failed', { module: 'modules/children-box.js', sev: 'warn' }); }
     }
     msg.textContent = kept ? 'Prénom enregistré ✔' : REFUSED;
   };
   const draw = () => {
+    setDiagnosticForbiddenNames(listChildren().map((c) => c.name)); // Lot AL (A17-01) : un prénom ajouté ou changé n'entre pas au journal
     const active = activeChildId();
     const rows = listChildren().map((c) => {
       const shown = c.name || (c.id === active ? firstName() : '') || (c.id === MAIN_ID ? 'Premier enfant' : 'Enfant');

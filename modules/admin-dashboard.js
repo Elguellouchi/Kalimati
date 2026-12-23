@@ -135,7 +135,11 @@ export function adminDashboardScreen({ onBack = null } = {}) {
             h('td', {}, shortDate(pro.createdAt)),
             h('td', {}, h('strong', {}, pro.proId.slice(0, 8) || '—'), h('small', { class: 'cab-code' }, pro.role === 'admin' ? 'administrateur' : 'praticien')),
             h('td', {}, pro.specialty || pro.role || '—'),
-            h('td', {}, pro.rpps ? h('span', { class: 'cab-code' }, pro.rpps) : h('span', { class: 'note' }, 'Manquant')),
+            h('td', {},
+              pro.rpps ? h('span', { class: 'cab-code' }, pro.rpps) : h('span', { class: 'note' }, 'Manquant'),
+              // A22-26 : à lire avant d'activer un compte.
+              pro.rppsDouble ? [' ', h('small', { class: 'note' }, 'Numéro déjà utilisé par un autre compte.')] : null,
+              pro.emailUnconfirmed ? [' ', h('small', { class: 'note' }, 'Email non confirmé.')] : null),
             h('td', {}, String(pro.childrenCount)),
             h('td', {}, String(pro.activeChildren30d)),
             h('td', {}, pro.lastActivityAt ? `${shortDate(pro.lastActivityAt)}${idle === null ? '' : ` · il y a ${idle} j`}` : '—'),

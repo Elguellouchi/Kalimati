@@ -20,7 +20,7 @@ const pkg = JSON.parse(read('package.json'));
 has(dashboard, /\$\{formatNumber\(started, lang\)\}\/\$\{formatNumber\(goals\.length, lang\)\}/,
   'le nombre d’objectifs en cours doit garder son dénominateur');
 has(dashboard, /kpi-period/, 'chaque bloc KPI doit afficher sa période');
-has(dashboard, /Trimestre en cours · essais du jour/, 'la période du PEI doit être écrite');
+has(dashboard, /Depuis le début du suivi · essais du jour/, 'la période du PEI doit être écrite'); // Lot AL (A16-37) : le compte part du début, pas du trimestre
 has(dashboard, /Depuis le début du suivi · niveau actuel/, 'la période ABLLS-R doit être écrite');
 has(dashboard, /Période : essais du jour, courbe sur 7 jours, objectifs depuis le début du suivi\./,
   'l’écran Progrès doit annoncer sa période');
@@ -50,7 +50,8 @@ has(cabinet, /h\('label', \{ class: 'cab-sort' \}, h\('span', \{\}, 'Trier'\), s
 has(cabinet, /chip\('review', `⏱ À revoir · \$\{reviewCount\}`\)/, 'la pastille « À revoir » doit compter les dossiers');
 has(cabinet, /chip\('ok', `✓ À jour · \$\{okCount\}`\)/, 'la pastille « À jour » doit compter les dossiers');
 has(cabinet, /row\.record\.code\.toLowerCase\(\)\.includes\(query\)/, 'la recherche doit filtrer les codes en mémoire');
-has(cabinet, /row\.record\.label\.toLowerCase\(\)\.includes\(query\)/, 'la recherche doit filtrer les surnoms en mémoire');
+// Lot AL (A07-73) : sans accents ni majuscules des deux côtés (« eleve » trouve « Élève »).
+has(cabinet, /plat\(row\.record\.label\)\.includes\(query\)/, 'la recherche doit filtrer les surnoms en mémoire');
 // Lot K : la temporisation remet aussi la liste à 50 lignes avant de repeindre.
 has(cabinet, /setTimeout\(\(\) => \{ hubQuery = search\.value; hubVisible = 50; paintList\(\); \}, 120\)/,
   'la recherche doit être temporisée avant de repeindre la liste');

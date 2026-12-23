@@ -8,7 +8,7 @@
 //   3) en darija, un mot de jeu tiré du catalogue français est remplacé par son mot darija du lexique
 //      (modules/game-words-dr.js). S'il n'y en a pas, le mot français reste, dit par la voix française.
 // Dépendances : word-key.js, game-words-dr.js.
-// API exportée : stepIn, hasArabicScript, voiceLangFor, scriptRuns, darijaOf, numbersInDarija, displayWord, spokenWord, boardWords, missingDarijaWords.
+// API exportée : LETTRES_LATINES, stepIn, hasArabicScript, voiceLangFor, scriptRuns, darijaOf, numbersInDarija, displayWord, spokenWord, boardWords, missingDarijaWords.
 // État partagé : liste des mots sans darija rencontrés (pour le journal, sans donnée personnelle).
 // Journal erreurs : aucun ici (speech.js note les mots manquants).
 // Tests : tools/test-lot-ad.mjs.
@@ -19,7 +19,10 @@ import { stepWord } from './arabe-repli.js';
 import { noter } from './texte-dit.js'; // Lot AL (A03-30) : l'étape affichée en lettres latines est dite par la vraie voix
 
 const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-const LATIN_RE = /[A-Za-z\u00C0-\u024F]/;
+// Lot AL (A19-40) : les lettres latines, sans « × » ni « ÷ » qui sont au milieu des accents. Une seule liste pour toute l'application.
+export const LETTRES_LATINES = 'A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F';
+const LATIN_RE = new RegExp(`[${LETTRES_LATINES}]`);
+const MOT_LATIN = new RegExp(`[${LETTRES_LATINES}]{2,}`);
 // Langues dont la voix du téléphone est une voix arabe.
 const ARABIC_VOICE_LANGS = new Set(['dr', 'ar']);
 
@@ -99,8 +102,8 @@ export function spokenWord(fr, lang = 'fr', id = '') {
     const d = darijaOf(text, id);
     if (d) return { text: d.ar, lang: 'ar', translated: true, missing: false };
     // Lettres seules et nombres : pas un « mot manquant ».
-    const isWord = /[A-Za-z\u00C0-\u024F]{2,}/.test(text);
-    if (isWord) missing.add(normWord(text));
+    const isWord = MOT_LATIN.test(text);
+    if (isWord && missing.size < 300) missing.add(normWord(text));
     return { text, lang: 'fr', translated: false, missing: isWord };
   }
   return { text, lang: voiceLangFor(text, lang), translated: false, missing: false };

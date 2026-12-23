@@ -10,6 +10,26 @@
       "source": "/essai",
       "destination": "/essai/",
       "permanent": false
+    },
+    {
+      "source": "/decouvrir",
+      "destination": "/decouvrir/",
+      "permanent": false
+    },
+    {
+      "source": "/decouvrir/ar",
+      "destination": "/decouvrir/ar/",
+      "permanent": false
+    },
+    {
+      "source": "/essai/decouvrir",
+      "destination": "/essai/decouvrir/",
+      "permanent": false
+    },
+    {
+      "source": "/essai/decouvrir/ar",
+      "destination": "/essai/decouvrir/ar/",
+      "permanent": false
     }
   ],
   "headers": [

@@ -706,4 +706,9 @@ export const TEXTES = [
   ["Passer de l'aide physique à l'aide verbale est un progrès, même sans réussite seul.","الانتقال من المساعدة الجسدية إلى اللفظية تقدّم، حتى دون نجاح منفرد."],
   ["Aucun objectif atteint pour l'instant.","لا هدف محقق حتى الآن."],
   ["Rien à signaler ces 2 semaines.","لا شيء يستدعي الانتباه في هذين الأسبوعين."],
+  // Lot AL (A15) : histoires sociales et photos des visages.
+  ["Rien n'a été effacé. Réessayez.","لم يُمسح أي شيء. أعيدوا المحاولة."],
+  ["⚠️ Pas enregistré : la mémoire du téléphone est peut-être pleine. Vos phrases restent à l'écran. Libérez de la place, puis touchez « Terminé ».","⚠️ لم يتم الحفظ: ربما ذاكرة الهاتف ممتلئة. جملكم باقية على الشاشة. أفرغوا بعض المساحة، ثم اضغطوا «انتهيت»."],
+  ["Les six histoires de l'application reprennent leur texte. Vos histoires et vos voix restent.","قصص التطبيق الست تسترجع نصها الأصلي. قصصكم وأصواتكم باقية."],
+  ["Les six histoires de l'application reprennent leur texte. Vos histoires restent. Voix effacées, car leur phrase n'existe plus : {0}.","قصص التطبيق الست تسترجع نصها الأصلي. قصصكم باقية. عدد الأصوات التي ستُمسح لأن جملتها لم تعد موجودة: {0}."],
 ];

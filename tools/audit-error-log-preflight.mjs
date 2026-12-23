@@ -9,7 +9,7 @@
  * à placer en tête du CHANGELOG de la version suivante.
  *
  * Usage :
- *   node tools/audit-error-log-preflight.mjs [chemin/vers/kalimati-journal-erreurs.json] [--strict]
+ *   node tools/audit-error-log-preflight.mjs <chemin/vers/kalimati-journal-erreurs.json> [--strict]
  */
 
 import fs from 'node:fs';
@@ -47,20 +47,27 @@ function formatMarkdownGate(report, sourceLabel) {
 }
 
 function main() {
-  if (!fileArg || !fs.existsSync(fileArg)) {
-    const emptyReport = {
-      generatedAt: new Date().toISOString().slice(0, 16) + 'Z',
-      totals: { uniqueIssues: 0, totalOccurrences: 0, jsErrors: 0, quotaErrors: 0, silentCards: 0, packIssues: 0, uxFrictions: 0 },
-      blockersToFixFirst: [],
-    };
-    console.log(formatMarkdownGate(emptyReport, fileArg || 'aucun-journal-fourni (état initial propre)'));
-    return 0;
+  // Lot AL (A23-20) : sans journal lu, l'outil n'a rien vérifié ; il ne dit donc plus « aucune erreur, feu vert ».
+  if (!fileArg) {
+    console.error('Aucun journal donné : rien n’a été vérifié. Donne le chemin du fichier kalimati-journal-erreurs-….json.');
+    return 1;
   }
-
-  const raw = JSON.parse(fs.readFileSync(path.resolve(fileArg), 'utf8'));
+  if (!fs.existsSync(fileArg)) {
+    console.error(`Journal introuvable : ${fileArg}. Rien n’a été vérifié.`);
+    return 1;
+  }
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(path.resolve(fileArg), 'utf8')); } catch (error) {
+    console.error(`Journal illisible : ${fileArg} (${error.message}). Rien n’a été vérifié.`);
+    return 1;
+  }
+  if (!raw || typeof raw.totals !== 'object' || !raw.totals || !Array.isArray(raw.blockersToFixFirst)) {
+    console.error('Ce fichier n’est pas un journal d’erreurs Kalimati : rien n’a été vérifié.');
+    return 1;
+  }
   console.log(formatMarkdownGate(raw, path.basename(fileArg)));
 
-  const p0Count = (raw.blockersToFixFirst || []).filter((b) => String(b.priority).startsWith('P0')).length;
+  const p0Count = raw.blockersToFixFirst.filter((b) => String(b.priority).startsWith('P0')).length;
   if (strictMode && p0Count > 0) {
     console.error(`❌ Pré-vol bloqué (--strict) : ${p0Count} erreur(s) P0 doivent être corrigées avant toute amélioration.`);
     return 2;

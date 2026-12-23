@@ -90,7 +90,7 @@ assert.ok(diagnostics.length >= 7, 'Chaque refus cloud doit être journalisé lo
 // Lot AL (A04-52) : le refus porte un code court et la gravité « info ». Avant, son nom passait pour un type inconnu et était jeté.
 assert.ok(diagnostics.every((entry) => ['cloud_blocked_trial', 'cloud_init_blocked_trial'].includes(entry.detail) && entry.meta?.sev === 'info'), 'Le journal doit recevoir uniquement un code de refus fixe');
 assert.ok(!JSON.stringify(diagnostics).includes(magicMarker), 'La clé magique ne doit jamais entrer dans le journal');
-assert.match(appSource, /if \(!KalimatiStorage\.isTrial\(\)\) initCloudSyncFromUrlAndAuto\(\)\.catch\(\(\) => \{\}\);/,
+assert.match(appSource, /if \(!globalThis\.KalimatiStorage\.isTrial\(\)\) initCloudSyncFromUrlAndAuto\(\)\.catch\(noter\('cloud_sync_start_failed'\)\);/,
   'Le démarrage automatique doit être neutralisé en essai');
 
 assert.match(cloudSource, /const cloudAllowed = \(\) => isTeamMode\(\) && !isTrial\(\)/,

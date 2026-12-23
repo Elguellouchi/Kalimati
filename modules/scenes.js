@@ -1,6 +1,6 @@
 // scenes.js — 1) Scène sur vraie photo : le parent prend une photo (la cuisine, la chambre…), choisit un quadrillage.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : aucune.
+// Dépendances : place-boards.js (nom de la scène dans la langue de l'application).
 // API exportée : cleanScenes, cellBox, GRID_SIZES, SCENE_SETTING_KEY, sceneImageKey, newSceneId, EXPLORE_SCENES.
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -11,6 +11,8 @@
 //    La photo reste dans le téléphone (réglage « sceneImage:<id> »), jamais dans la sauvegarde ni la synchro.
 // 2) Grande scène à explorer : une grande image dessinée (cuisine, chambre, salle de bain, parc) où chaque
 //    objet parle et entre dans la phrase. Rien à préparer, rien n'est envoyé.
+
+import { titresTraduits } from './place-boards.js';
 
 export const GRID_SIZES = { 4: [2, 2], 9: [3, 3], 12: [3, 4], 15: [3, 5] }; // nombre de cases : [colonnes, lignes]
 export const SCENE_SETTING_KEY = 'visualScenes';
@@ -35,7 +37,7 @@ export function cleanScenes(value) {
 
 // Les scènes dessinées : x et y en pourcentage de la scène (centre de l'objet). Les mots sont ceux des cartes
 // (ou du catalogue illustré), retrouvés comme dans « Écrire une phrase en images ».
-export const EXPLORE_SCENES = [
+export const EXPLORE_SCENES = titresTraduits([
   { id: 'cuisine', emoji: '🍳', title: 'La cuisine', bg: 'kitchen', items: [
     { word: 'Pain', x: 16, y: 52 }, { word: 'Pomme', x: 34, y: 50 }, { word: 'Banane', x: 50, y: 52 }, { word: 'Lait', x: 68, y: 48 },
     { word: 'Eau', x: 84, y: 50 }, { word: 'Gâteau', x: 24, y: 80 }, { word: 'Yaourt', x: 48, y: 80 }, { word: 'Œuf', x: 72, y: 80 },
@@ -52,7 +54,7 @@ export const EXPLORE_SCENES = [
     { word: 'Balançoire', x: 20, y: 56 }, { word: 'toboggan', x: 46, y: 60 }, { word: 'Ballon', x: 70, y: 80 }, { word: 'Courir', x: 84, y: 54 },
     { word: 'Sauter', x: 30, y: 84 }, { word: 'chien', x: 58, y: 84 }, { word: 'oiseau', x: 70, y: 22 }, { word: 'Jouer', x: 40, y: 26 },
     { word: 'Boire', x: 88, y: 30 }, { word: 'Dehors', x: 14, y: 18 } ] },
-];
+], 'scene:');
 
 // Position d'une case dans la photo (en %), pour dessiner le quadrillage par-dessus.
 export function cellBox(size, index) {

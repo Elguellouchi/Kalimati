@@ -291,7 +291,8 @@ export function createNavigator(app) {
       if (!trial.meta || trial.meta.engine !== 'R1') return; // seules les réussites seules du moteur comptent (LR-13)
       count += 1;
       if (count !== MISSION_TRIALS) return;
-      unlockFriendSticker(friendId).then(() => holder.replaceChildren(...[friendCalmRewardCard(friendId, { lang: app.state.lang })].filter(Boolean))).catch(() => {});
+      unlockFriendSticker(friendId).then(({ isNew }) => holder.replaceChildren(...[friendCalmRewardCard(friendId, { lang: app.state.lang, isNew })].filter(Boolean))) // A20-32
+        .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'friend_sticker_save_failed', { module: 'modules/spaces.js', sev: 'warn' }));
     });
     cleanups.push(off);
     return holder;

@@ -4,7 +4,7 @@
 // API exportée : checkUrlInvite, openSetupWizard, exportEncryptedBackup, importEncryptedBackup, parentBetaSettingsBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-al-a06.mjs, tools/test-lot-ac.mjs et les e2e généraux.
 // Fichier : modules/admin-files.js
 // Rôle : écrans et fichiers d'administration — liens d'invitation (?invite / ?team), assistant
 //        de configuration, sauvegarde/restauration chiffrée AES-256 et boîte « Partage Équipe ».
@@ -17,19 +17,37 @@ import { backupNotes, collectBackup } from './backup-ui.js';
 import { isFallbackMode } from './db-fallback.js';
 import { dire, proposerRestauration } from './restauration.js';
 import { h, btn, dayKey } from './util.js';
-import { profile, saveProfile, clinic, saveClinic } from './aba.js';
-import { LANGS, langInfo } from './languages.js';
+import { profile, saveProfile, clinic, saveClinic, INTERVENANTS } from './aba.js';
+import { LANGS, langInfo, isExtraLang, cardSpeechText } from './languages.js';
+import { getActiveLang, setActiveLang } from './section-i18n.js';
 import { speak } from '../speech.js';
-import { SELF_CARD_ID } from '../data.js';
+import { SELF_CARD_ID, defaultCards } from '../data.js';
 import { setChildGender } from './morphology.js';
 import { APP_VERSION } from './version.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isStoreApp } from './store-app.js';
 import {
-  getBetaInvites, saveBetaInvites, detectDeviceType, generateFamilyKey,
-  activateInviteCode, buildTeamUrl,
+  getBetaInvites, detectDeviceType, generateFamilyKey,
+  activateInviteCode, isInventedInvite, buildTeamUrl,
   buildWhatsAppTeamLink, randomSuffix, addBetaFeedback,
 } from './admin-beta.js';
+
+const noter = (code, error, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/admin-files.js', sev });
+const vraiCode = (code) => (code && !isInventedInvite({ code }) ? code : '');
+
+// La clé de la famille, créée une seule fois : si une autre partie de l'écran vient de l'écrire, c'est elle qui est rendue.
+async function cleFamille() {
+  let cle = '';
+  await db.updateSetting('familyEncryptionKey', (gardee) => { cle = gardee || generateFamilyKey(); return gardee ? undefined : cle; });
+  return cle;
+}
+
+// Change une invitation dans la liste gardée, lue et réécrite d'un bloc. Une invitation absente : rien n'est écrit.
+const changerInvitation = (choisir, changement) => db.updateSetting('betaInvites', (list) => {
+  const invites = Array.isArray(list) ? list : [];
+  const row = invites.find((invite) => invite && choisir(invite));
+  return row ? invites.map((invite) => (invite === row ? { ...row, ...changement(row) } : invite)) : undefined;
+});
 
 // ---------- Vérification automatique au démarrage de l'application (?invite=... ou ?team=...) ----------
 export async function checkUrlInvite({ onConfigured } = {}) {
@@ -39,47 +57,50 @@ export async function checkUrlInvite({ onConfigured } = {}) {
   }
 
   // Met à jour la météo d'usage anonyme si un code est déjà actif sur cet appareil
-  const existingCode = await db.getSetting('activeInviteCode');
-  if (existingCode) {
-    const invites = await getBetaInvites();
-    const row = invites.find((i) => i.code === existingCode);
-    if (row) {
-      row.lastSeen = Date.now();
-      row.appVersion = APP_VERSION;
-      row.deviceType = detectDeviceType();
-      await db.setSetting('betaInvites', invites);
+  // Lot AL (A05-06) : mémoire pleine ou base occupée, cette petite écriture ne doit pas arrêter l'ouverture de l'application.
+  try {
+    const existingCode = await db.getSetting('activeInviteCode');
+    if (existingCode) {
+      await changerInvitation((invite) => invite.code === existingCode, () => ({ lastSeen: Date.now(), appVersion: APP_VERSION, deviceType: detectDeviceType() }));
     }
-  }
+  } catch (error) { noter('invite_last_seen_failed', error); }
 
   const params = new URLSearchParams(window.location.search);
-  const inviteParam = params.get('invite');
-  const teamParam = params.get('team');
+  const inviteParam = (params.get('invite') || '').trim();
+  const teamParam = (params.get('team') || '').trim(); // un lien vide (« ?team=%20 ») n'est pas un lien
 
   if (inviteParam) {
     const cleanUrl = window.location.pathname + window.location.hash;
     window.history.replaceState({}, document.title, cleanUrl);
-    openSetupWizard({ inviteCode: inviteParam.trim().toUpperCase(), onDone: onConfigured });
+    openSetupWizard({ inviteCode: inviteParam.toUpperCase(), onDone: onConfigured }).catch((error) => noter('wizard_open_failed', error, 'error'));
     return { mode: 'invite', code: inviteParam };
   }
 
   if (teamParam) {
     const cleanUrl = window.location.pathname + window.location.hash;
     window.history.replaceState({}, document.title, cleanUrl);
-    const code = teamParam.trim().toUpperCase();
+    const code = teamParam.toUpperCase();
     const roleMap = { AVS: 'AVS', ORT: 'Orthophoniste', PSY: 'Psychologue', PAR: 'Parent' };
     const matchedRoleKey = Object.keys(roleMap).find((k) => code.includes(`-${k}-`)) || 'AVS';
     const roleLabel = roleMap[matchedRoleKey];
-    clinic.intervenant = { AVS: 'teacher', ORT: 'psy', PSY: 'psy', PAR: 'parents' }[matchedRoleKey] || 'teacher';
-    await saveClinic();
-    await db.setSetting('activeTeamCode', code);
-    const parentCode = code.split('-').slice(0, 2).join('-');
-    const invites = await getBetaInvites();
-    const parentInvite = invites.find((i) => i.code.startsWith(parentCode));
-    if (parentInvite) {
-      parentInvite.usedDevices = Math.min(parentInvite.maxDevices, (parentInvite.usedDevices || 1) + 1);
-      parentInvite.lastSeen = Date.now();
-      parentInvite.deviceType = `${detectDeviceType()} (${roleLabel})`;
-      await saveBetaInvites(invites);
+    // Une orthophoniste n'a pas encore son étiquette à elle dans les bilans : elle garde celle du psychologue (A06-50).
+    const ortho = INTERVENANTS.some((item) => item.id === 'ortho') ? 'ortho' : 'psy';
+    clinic.intervenant = { AVS: 'teacher', ORT: ortho, PSY: 'psy', PAR: 'parents' }[matchedRoleKey] || 'teacher';
+    try {
+      const dejaActif = (await db.getSetting('activeTeamCode')) === code;
+      await saveClinic();
+      await db.setSetting('activeTeamCode', code);
+      // Lot AL (A06-54) : seulement l'invitation de cette famille, reconnue en entier. Rouvrir le même lien ne compte pas un appareil de plus.
+      const debut = code.split('-').slice(0, 2).join('-');
+      if (!dejaActif && debut.length >= 6) {
+        await changerInvitation((invite) => !isInventedInvite(invite) && String(invite.code || '').toUpperCase().split('-').slice(0, 2).join('-') === debut, (invite) => ({
+          usedDevices: Math.min(invite.maxDevices || Infinity, (invite.usedDevices || 1) + 1), lastSeen: Date.now(), deviceType: `${detectDeviceType()} (${roleLabel})`,
+        }));
+      }
+    } catch (error) {
+      noter('team_link_save_failed', error, 'error');
+      window.alert('Le lien d’équipe n’a pas pu être enregistré. Libérez de la place dans le téléphone, puis rouvrez le lien.');
+      return null;
     }
     showTeamWelcomeModal(roleLabel, code, onConfigured);
     return { mode: 'team', code, role: roleLabel };
@@ -89,12 +110,22 @@ export async function checkUrlInvite({ onConfigured } = {}) {
 
 function showTeamWelcomeModal(roleLabel, code, onDone) {
   const dialog = h('dialog', { class: 'wizard-dialog' });
-  const close = () => { if (dialog.open) dialog.close(); dialog.remove(); if (onDone) onDone(); };
+  let ferme = false;
+  const close = () => {
+    if (ferme) return;
+    ferme = true;
+    if (dialog.open) dialog.close();
+    dialog.remove();
+    if (onDone) Promise.resolve(onDone()).catch((error) => noter('team_welcome_refresh_failed', error));
+  };
+  dialog.addEventListener('close', close); // Lot AL (A06-55) : Échap et le geste retour d'Android font comme le bouton
+  // Lot AL (A06-50) : l'étiquette écrite ici est celle qui sortira vraiment dans les bilans.
+  const etiquette = String(INTERVENANTS.find((item) => item.id === clinic.intervenant)?.label || roleLabel).replace(/^[^\p{L}]+/u, '');
   dialog.append(
     h('div', { class: 'stack wizard-box' },
       h('div', { class: 'wizard-badge' }, `🤝 Lien Partage Équipe activé · ${code}`),
       h('h2', {}, `Bienvenue dans l’équipe (${roleLabel}) !`),
-      h('p', {}, `Votre profil intervenant a été automatiquement réglé sur « ${roleLabel} ». Tous les essais ABA et observations que vous noterez sur cet appareil porteront automatiquement votre étiquette intervenant.`),
+      h('p', {}, `Votre profil intervenant a été automatiquement réglé sur « ${etiquette} ». Tous les essais ABA et observations que vous noterez sur cet appareil porteront automatiquement votre étiquette intervenant.`),
       h('div', { class: 'card-box soft-green' },
         h('strong', {}, '🔐 Rappel de confidentialité'),
         h('p', { class: 'note' }, 'Les données restent stockées localement sur votre appareil. Pour synchroniser le dossier complet avec les parents, utilisez le fichier de sauvegarde chiffré (.kalimati.enc) partagé par la famille.')),
@@ -106,29 +137,31 @@ function showTeamWelcomeModal(roleLabel, code, onDone) {
 
 // ---------- Assistant de configuration (Onboarding Setup Wizard en 5 étapes) ----------
 // dryRun (A05-07) : l'administrateur essaie un lien sur son propre téléphone. Tout se montre, rien ne s'enregistre.
+let assistant = null;
 export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false } = {}) {
   const store = isStoreApp();
-  const currentCode = inviteCode || (await db.getSetting('activeInviteCode')) || '';
-  const known = !dryRun && (await db.getSetting('onboardingCompleted')); // un essai s'ouvre vide, comme chez une nouvelle famille
-  let familyKey = dryRun ? '' : await db.getSetting('familyEncryptionKey');
-  if (!familyKey) {
-    familyKey = generateFamilyKey();
-    if (!dryRun) await db.setSetting('familyEncryptionKey', familyKey);
-  }
+  const lu = await db.getSettings(['activeInviteCode', 'cndpConsentAt', 'childGender', 'therapistName', 'lang', 'cols']);
+  const [codeActif, consentement, genre, psyNote, langue, colonnes] = lu;
+  const currentCode = inviteCode || codeActif || '';
+  const familyKey = dryRun ? generateFamilyKey() : await cleFamille();
+  // Un essai s'ouvre vide, comme chez une nouvelle famille. Sinon, tout ce qui est déjà connu est montré : une case vide effacerait
+  // le prénom ou la ville écrits dans Progrès.
+  const connu = dryRun ? {} : profile;
+  const ancienNom = psyNote === 'Orthophoniste' ? '' : psyNote; // mot posé par l'ancien assistant quand la case restait vide
 
   const draft = {
-    inviteCode: currentCode,
-    consentCndp: true,
-    name: known ? (profile.name || '') : '',
-    age: known ? (profile.age || '') : '',
-    gender: (await db.getSetting('childGender')) || 'girl',
-    sister: known ? (profile.sister || '') : '',
-    father: profile.father || 'Papa',
-    mother: profile.mother || 'Maman',
-    therapist: (await db.getSetting('therapistName')) || '',
-    city: known ? (profile.city || '') : '',
-    lang: (await db.getSetting('lang')) || 'fr',
-    cols: (await db.getSetting('cols')) || 4,
+    inviteCode: vraiCode(currentCode),
+    consentCndp: !dryRun && Boolean(consentement), // Lot AL (A06-09) : cochée par le parent, jamais d'avance
+    name: connu.name || '',
+    age: connu.age || '',
+    gender: !dryRun && ['girl', 'boy'].includes(genre) ? genre : '',
+    sister: connu.sister || '',
+    father: connu.father || 'Papa',
+    mother: connu.mother || 'Maman',
+    therapist: dryRun ? '' : (profile.psy || ancienNom || ''),
+    city: connu.city || '',
+    lang: langue || 'fr',
+    cols: Number(colonnes) || 4,
     familyKey,
   };
 
@@ -138,9 +171,54 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
   const content = h('div', { class: 'stack wizard-box' });
   dialog.append(content);
 
+  const langueAvant = getActiveLang();
+  let ferme = false;
+  let valide = false;
   const closeWizard = () => {
+    if (ferme) return;
+    ferme = true;
+    if (!valide) setActiveLang(langueAvant); // la langue essayée ici ne reste pas si le parent ferme sans finir
     if (dialog.open) dialog.close();
     dialog.remove();
+  };
+  dialog.addEventListener('close', closeWizard); // Lot AL (A06-55) : Échap et le geste retour d'Android
+
+  // Lot AL (A06-41) : l'enfant est salué dans la langue choisie. En darija et en arabe, jamais un mot de français : « سلام » puis le prénom.
+  // La langue est rendue active avant de parler : c'est ainsi que la vraie voix (Achird) est trouvée, et non celle du téléphone.
+  const saluer = (francais) => {
+    setActiveLang(draft.lang);
+    if (draft.lang === 'dr' || draft.lang === 'ar') return speak(`سلام ${draft.name}`, { lang: 'ar', duParent: true });
+    const bonjour = isExtraLang(draft.lang) ? cardSpeechText({ id: 'c-base-bonjour', fr: 'Bonjour', gram: 'social' }, draft.lang) : '';
+    if (bonjour && bonjour !== 'Bonjour') return speak(`${bonjour} ${draft.name}`, { lang: draft.lang, duParent: true });
+    return speak(francais, { enFrancais: true });
+  };
+
+  // Tout ce que l'assistant garde. Rend false si le téléphone a refusé : la fenêtre reste ouverte avec tout le travail (A06-43).
+  const enregistrer = async () => {
+    try {
+      await saveProfile({
+        name: draft.name,
+        age: draft.age,
+        sister: draft.sister,
+        father: draft.father,
+        mother: draft.mother,
+        city: draft.city,
+        psy: draft.therapist, // Lot AL (A06-08) : c'est ce nom que lisent les histoires, les jeux et les bilans
+      });
+      await setChildGender(draft.gender); // v9.13 : le moteur de phrases suit tout de suite le genre choisi.
+      await db.setSettings({
+        therapistName: draft.therapist,
+        lang: langInfo(draft.lang).code,
+        cols: Number(draft.cols),
+        onboardingCompleted: true,
+        ...(consentement ? {} : { cndpConsentAt: Date.now() }), // la date du premier accord ne change plus
+      });
+      await nommerCarteMoi(draft);
+      return true;
+    } catch (error) {
+      noter('wizard_save_failed', error, 'error');
+      return false;
+    }
   };
 
   const renderStep = () => {
@@ -152,7 +230,7 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
       h('div', { class: 'progress-bar big' }, h('span', { style: { width: `${progressPct}%` } })));
 
     if (step === 1) {
-      const codeInput = h('input', { value: draft.inviteCode, placeholder: 'Ex. KALI-012-X9B4', maxlength: 24 });
+      const codeInput = h('input', { value: vraiCode(draft.inviteCode), placeholder: 'Ex. KALI-012-X9B4', maxlength: 24 });
       const consentChk = h('input', { type: 'checkbox', checked: draft.consentCndp ? 'checked' : null });
       const errNote = h('p', { class: 'note err-text' });
       content.replaceChildren(
@@ -161,13 +239,14 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
         store ? h('h2', {}, '👋 Bienvenue dans Kalimati !') : h('h2', {}, '👋 Bienvenue dans Kalimati Bêta !'),
         store
           ? h('p', {}, 'Configurons ensemble l’espace sur mesure de votre enfant en moins d’une minute.')
-          : h('p', {}, 'Votre lien d’invitation a bien été détecté. Configurons ensemble l’espace sur-mesure de votre enfant en moins d’une minute.'),
+          : h('p', {}, !vraiCode(inviteCode) ? 'Configurons ensemble l’espace sur mesure de votre enfant en moins d’une minute.'
+            : 'Votre lien d’invitation a bien été détecté. Configurons ensemble l’espace sur-mesure de votre enfant en moins d’une minute.'),
         ...(store ? [] : [h('label', { class: 'field' }, '🎟️ Votre code d’invitation Bêta', codeInput)]),
         h('div', { class: 'card-box soft-green' },
           h('strong', {}, '🛡️ Vie privée'),
           h('ul', { class: 'wizard-list' },
             h('li', {}, '📱 100 % Local-First : le prénom, les vraies photos, les vidéos et la voix de votre enfant restent uniquement dans votre téléphone.'),
-            h('li', {}, '🔐 Chiffrement AES-256 : vos sauvegardes sont chiffrées avec votre clé familiale privée avant tout export.'),
+            h('li', {}, '🔐 La sauvegarde simple peut être lue par toute personne qui reçoit le fichier. Pour la protéger, choisissez la sauvegarde chiffrée.'),
             h('li', {}, store
               ? '📊 Rien n’est envoyé : tout reste sur ce téléphone.'
               : '📊 Rien n’est envoyé automatiquement : le code d’invitation et les retours Bêta restent aussi sur ce téléphone.'))),
@@ -194,15 +273,28 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
       const motherIn = h('input', { value: draft.mother, placeholder: 'Ex. Maman' });
       const psyIn = h('input', { value: draft.therapist, placeholder: 'Ex. prénom de la psychologue ou de l’orthophoniste' });
       const cityIn = h('input', { value: draft.city, placeholder: 'Ex. Rabat, Casablanca, Paris…' });
+      const errNote = h('p', { class: 'note err-text' });
+      // Lot AL (A06-07) : garde ce qui est tapé avant de redessiner l'étape. Choisir « Garçon » vidait toutes les cases.
+      const garder = () => {
+        draft.name = nameIn.value.trim();
+        draft.age = ageIn.value.trim();
+        draft.sister = sisterIn.value.trim();
+        draft.father = fatherIn.value.trim() || 'Papa';
+        draft.mother = motherIn.value.trim() || 'Maman';
+        draft.therapist = psyIn.value.trim();
+        draft.city = cityIn.value.trim();
+      };
       const genderGirl = h('button', {
         type: 'button',
         class: `pill-btn${draft.gender === 'girl' ? ' active' : ''}`,
-        onclick: () => { draft.gender = 'girl'; renderStep(); },
+        'aria-pressed': String(draft.gender === 'girl'),
+        onclick: () => { garder(); draft.gender = 'girl'; renderStep(); },
       }, '👧 Fille');
       const genderBoy = h('button', {
         type: 'button',
         class: `pill-btn${draft.gender === 'boy' ? ' active' : ''}`,
-        onclick: () => { draft.gender = 'boy'; renderStep(); },
+        'aria-pressed': String(draft.gender === 'boy'),
+        onclick: () => { garder(); draft.gender = 'boy'; renderStep(); },
       }, '👦 Garçon');
 
       content.replaceChildren(
@@ -218,17 +310,14 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
           h('label', { class: 'field' }, 'Comment il/elle appelle Papa', fatherIn),
           h('label', { class: 'field' }, 'Comment il/elle appelle Maman', motherIn)),
         h('label', { class: 'field' }, 'Psychologue / Orthophoniste référent(e)', psyIn),
+        errNote,
         h('div', { class: 'row spread' },
-          btn('⬅ Retour', () => { step = 1; renderStep(); }, 'ghost'),
+          btn('⬅ Retour', () => { garder(); step = 1; renderStep(); }, 'ghost'),
           btn('Continuer ➔', () => {
             if (!nameIn.value.trim()) { nameIn.focus(); nameIn.placeholder = 'Merci d’indiquer le prénom'; return; }
-            draft.name = nameIn.value.trim();
-            draft.age = ageIn.value.trim();
-            draft.sister = sisterIn.value.trim();
-            draft.father = fatherIn.value.trim() || 'Papa';
-            draft.mother = motherIn.value.trim() || 'Maman';
-            draft.therapist = psyIn.value.trim() || 'Orthophoniste';
-            draft.city = cityIn.value.trim();
+            garder();
+            // Lot AL (A19-14) : la question est posée. Avant, toutes les phrases passaient au féminin sans que le parent ait choisi.
+            if (!draft.gender) { errNote.textContent = 'Touchez « Fille » ou « Garçon » pour continuer.'; return; }
             step = 3;
             renderStep();
           }, 'primary')),
@@ -246,14 +335,12 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
           class: `lang-choice${draft.lang === l.code ? ' active' : ''}`,
           onclick: () => {
             draft.lang = l.code;
-            speak(l.code === 'dr' || l.code === 'ar' ? `سلام ${draft.name}` : `Bonjour ${draft.name}`, { lang: l.code === 'dr' || l.code === 'ar' ? 'ar' : 'fr', enFrancais: l.code === 'fr' });
+            saluer(`Bonjour ${draft.name}`);
             renderStep();
           },
         }, h('span', { class: 'emoji' }, l.flag), h('span', {}, l.name)))),
         h('div', { class: 'row' },
-          btn(`🔊 Tester la voix pour ${draft.name}`, () => {
-            speak(`Bonjour ${draft.name}, bienvenue dans Kalimati !`);
-          }, 'ghost')),
+          btn(`🔊 Tester la voix pour ${draft.name}`, () => { saluer(`Bonjour ${draft.name}, bienvenue dans Kalimati !`); }, 'ghost')),
         h('div', { class: 'row spread' },
           btn('⬅ Retour', () => { step = 2; renderStep(); }, 'ghost'),
           btn('Continuer ➔', () => { step = 4; renderStep(); }, 'primary')),
@@ -286,7 +373,34 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
 
     if (step === 5) {
       const copyNotice = h('span', { class: 'note' });
-      const downloadKeyTxt = () => {
+      const echec = h('p', { class: 'note err-text', role: 'status' });
+      const finir = btn('🚀 Activer Kalimati maintenant ✅', async () => {
+        if (dryRun) {
+          closeWizard();
+          window.alert('Essai terminé : rien n’a été changé sur ce téléphone.');
+          if (onDone) onDone();
+          return;
+        }
+        if (finir.disabled) return;
+        finir.disabled = true; // un double toucher n'enregistre pas deux fois
+        echec.textContent = '';
+        if (!await enregistrer()) {
+          echec.textContent = 'L’enregistrement n’a pas marché. Libérez de la place dans le téléphone, puis réessayez.';
+          finir.disabled = false;
+          return;
+        }
+        try {
+          await activateInviteCode(draft.inviteCode);
+        } catch (error) {
+          noter('wizard_invite_failed', error);
+          window.alert(error?.name === 'Error' ? error.message : 'Le code d’invitation n’a pas pu être enregistré. Le reste est bien gardé.');
+        }
+        valide = true;
+        closeWizard();
+        saluer(`Bienvenue ${draft.name} !`);
+        if (onDone) Promise.resolve(onDone(draft)).catch((error) => noter('wizard_refresh_failed', error));
+      }, 'primary');
+      const downloadKeyTxt = async () => {
         const txt = [
           `==========================================================`,
           `🔐 CLÉ DE CHIFFREMENT FAMILIALE KALIMATI (AES-256-GCM)`,
@@ -300,17 +414,22 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
           `Cette clé est indispensable pour déchiffrer vos sauvegardes (.kalimati.enc)`,
           `si vous changez de téléphone ou partagez le dossier avec l'AVS / l'orthophoniste.`,
         ].join('\n');
-        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-        const a = h('a', { href: URL.createObjectURL(blob), download: `kalimati-cle-secours-${draft.name.toLowerCase()}.txt` });
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        copyNotice.textContent = 'Clé téléchargée ✅';
+        // Lot AL (A06-49) : même chemin que les sauvegardes (feuille de partage, appli des stores, temps laissé à Safari).
+        // « ✅ » seulement si le fichier est vraiment parti.
+        try {
+          const file = new File([txt], `kalimati-cle-secours-${draft.name.toLowerCase()}.txt`, { type: 'text/plain;charset=utf-8' });
+          const result = await deliverBackup(file, { title: 'Clé Kalimati' });
+          copyNotice.textContent = { shared: 'Clé envoyée ✅', downloaded: 'Clé téléchargée ✅' }[result] || '';
+        } catch (error) {
+          noter('key_file_failed', error);
+          copyNotice.textContent = 'Le fichier n’a pas pu être créé. Copiez la clé ci-dessus.';
+        }
       };
 
       content.replaceChildren(
         header,
         h('h2', {}, '🔐 Votre Clé de Chiffrement Familiale (AES-256)'),
-        h('p', {}, 'Voici la clé secrète unique générée par votre téléphone. Elle chiffre toutes vos sauvegardes pour que personne d’autre que vous ne puisse jamais lire les photos ou le suivi de votre enfant.'),
+        h('p', {}, 'Voici la clé secrète de votre téléphone. Elle ferme et ouvre vos sauvegardes chiffrées (.kalimati.enc). La sauvegarde simple, elle, n’est pas chiffrée.'),
         h('div', { class: 'key-vault-box' },
           h('code', { class: 'key-code' }, draft.familyKey),
           h('div', { class: 'row wrap' },
@@ -321,57 +440,29 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
             copyNotice)),
         h('div', { class: 'row spread' },
           btn('⬅ Retour', () => { step = 4; renderStep(); }, 'ghost'),
-          btn('🚀 Activer Kalimati maintenant ✅', async () => {
-            if (dryRun) {
-              closeWizard();
-              window.alert('Essai terminé : rien n’a été changé sur ce téléphone.');
-              if (onDone) onDone();
-              return;
-            }
-            await saveProfile({
-              name: draft.name,
-              age: draft.age,
-              sister: draft.sister,
-              father: draft.father,
-              mother: draft.mother,
-              city: draft.city,
-            });
-            await setChildGender(draft.gender === 'boy' ? 'boy' : 'girl'); // v9.13 : le moteur de phrases suit tout de suite le genre choisi.
-            await db.setSetting('therapistName', draft.therapist);
-            await db.setSetting('lang', langInfo(draft.lang).code);
-            await db.setSetting('cols', Number(draft.cols));
-            await db.setSetting('familyEncryptionKey', draft.familyKey);
-            await db.setSetting('cndpConsentAt', Date.now());
-            await db.setSetting('onboardingCompleted', true);
-
-            // Met à jour la carte "Moi" avec le prénom de l'enfant
-            const cards = await db.getAllCards();
-            const selfCard = cards.find((c) => c.id === SELF_CARD_ID);
-            if (selfCard) {
-              selfCard.fr = `${draft.name} (Moi)`;
-              selfCard.sayFr = `Je m'appelle ${draft.name}`;
-              selfCard.emoji = draft.gender === 'boy' ? '👦' : '👧';
-              selfCard.updatedAt = Date.now();
-              await db.putCard(selfCard);
-            }
-
-            try {
-              await activateInviteCode(draft.inviteCode);
-            } catch (e) {
-              window.alert(e.message);
-            }
-
-            closeWizard();
-            speak(`Bienvenue ${draft.name} !`);
-            if (onDone) onDone(draft);
-          }, 'primary')),
+          finir),
+        echec,
       );
     }
   };
 
+  if (assistant?.isConnected) return; // deux touchers rapides n'ouvrent pas deux assistants
+  assistant = dialog;
   renderStep();
   document.body.append(dialog);
   dialog.showModal();
+}
+
+// Met le prénom de l'enfant sur la carte « Moi ». Ce que la famille a réécrit elle-même dans l'éditeur n'est pas touché.
+async function nommerCarteMoi({ name, gender }) {
+  const carte = (await db.getAllCards()).find((card) => card.id === SELF_CARD_ID);
+  const usine = defaultCards().find((card) => card.id === SELF_CARD_ID) || {};
+  if (!carte || !(carte.fr === usine.fr || / \(Moi\)$/.test(carte.fr || ''))) return;
+  const next = { ...carte, fr: `${name} (Moi)` };
+  if ((carte.sayFr || '') === (usine.sayFr || '') || /^Je m'appelle /.test(carte.sayFr || '')) next.sayFr = `Je m'appelle ${name}`;
+  if (!carte.emoji || [usine.emoji, '👦', '👧'].includes(carte.emoji)) next.emoji = gender === 'boy' ? '👦' : '👧';
+  if (['fr', 'sayFr', 'emoji'].every((field) => carte[field] === next[field])) return;
+  await db.putCard({ ...next, updatedAt: Date.now() });
 }
 
 // ---------- Sauvegarde & Restauration Chiffrée AES-256 (.kalimati.enc) ----------
@@ -382,11 +473,7 @@ const fileSlug = () => String(profile.name || '').normalize('NFD').toLowerCase()
 export async function exportEncryptedBackup() {
   if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return; }
   try {
-    let key = await db.getSetting('familyEncryptionKey');
-    if (!key) {
-      key = generateFamilyKey();
-      await db.setSetting('familyEncryptionKey', key);
-    }
+    const key = await cleFamille();
     const pass = window.prompt(
       '🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)',
       key,
@@ -425,11 +512,15 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
 
   const render = async () => {
     const activeCode = (await db.getSetting('activeInviteCode')) || 'KALI-LOCAL';
-    let familyKey = await db.getSetting('familyEncryptionKey');
-    if (!familyKey) {
-      familyKey = generateFamilyKey();
-      await db.setSetting('familyEncryptionKey', familyKey);
-    }
+    const familyKey = await cleFamille();
+    // Lot AL (A06-44) : dit seulement si le navigateur l'a vraiment accordé.
+    const protege = await Promise.resolve(navigator.storage?.persisted?.()).catch(() => false);
+    // Lot AL (A06-06) : l'application relit aussi le profil, la langue, la taille et les cartes, pas seulement cet écran.
+    const apresAssistant = () => { document.dispatchEvent(new CustomEvent('kalimati-data-updated')); if (onRefresh) onRefresh(); };
+    const ouvrirAssistant = () => openSetupWizard({ onDone: apresAssistant }).catch((error) => {
+      noter('wizard_open_failed', error, 'error');
+      window.alert('Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.');
+    });
     const invites = await getBetaInvites();
     // Lot AL (A05-38) : sans code d'invitation il n'y a plus de ligne à soi ; ne jamais prendre celle d'une autre famille.
     const myInvite = invites.find((i) => i.code === activeCode) || null;
@@ -449,11 +540,12 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
       const prefix = activeCode.split('-').slice(0, 2).join('-');
       const teamCode = `${prefix}-${roleCode}-${randomSuffix(4)}`;
       const url = buildTeamUrl(teamCode);
-      const waHref = buildWhatsAppTeamLink(teamCode, roleName, profile.name);
+      const waHref = buildWhatsAppTeamLink(teamCode, roleName);
 
+      // Le lien marche même si ce téléphone n'arrive pas à le noter dans sa liste.
       if (myInvite) {
-        myInvite.teamLinks = [...(myInvite.teamLinks || []), { role: roleName, code: teamCode, createdAt: Date.now() }];
-        await saveBetaInvites(invites);
+        await changerInvitation((invite) => invite.code === activeCode, (invite) => ({ teamLinks: [...(invite.teamLinks || []), { role: roleName, code: teamCode, createdAt: Date.now() }] }))
+          .catch((error) => noter('team_link_not_listed', error));
       }
 
       const copiedMsg = h('span', { class: 'note' });
@@ -482,8 +574,7 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
     const fbSent = h('span', { class: 'note' });
 
     const fileInput = h('input', {
-      type: 'file',
-      accept: '.enc,.json,application/json',
+      type: 'file', // Lot AL (A06-56) : sans « accept », l'iPhone peut griser un fichier .kalimati.enc ; le contenu est vérifié ensuite
       hidden: true,
       onchange: async (e) => {
         const f = e.target.files && e.target.files[0];
@@ -501,7 +592,7 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
         h('div', { class: 'row wrap' },
           btn('🔐 Exporter la sauvegarde chiffrée', exportEncryptedBackup, 'ghost'),
           h('label', { class: 'btn ghost' }, '🔓 Restaurer une sauvegarde chiffrée', fileInput),
-          btn('🪄 Assistant de configuration', () => openSetupWizard({ inviteCode: activeCode, onDone: onRefresh }), 'ghost')),
+          btn('🪄 Assistant de configuration', ouvrirAssistant, 'ghost')),
         h('p', { class: 'note' }, `Clé de ce téléphone : ${familyKey}`),
       );
       return;
@@ -510,7 +601,7 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
     wrap.replaceChildren(
       h('div', { class: 'row spread wrap' },
         h('h3', {}, '🤝 Partage Équipe (AVS / Orthophoniste) & Chiffrement Familial AES-256'),
-        h('span', { class: 'status-pill ok' }, `🎟️ ${activeCode} · Activé ✅`)),
+        vraiCode(activeCode) ? h('span', { class: 'status-pill ok' }, `🎟️ ${activeCode} · Activé ✅`) : null),
       h('p', { class: 'note' }, `Générez un sous-lien sécurisé rattaché au dossier de ${profile.name || 'votre enfant'} pour que l’AVS ou l’orthophoniste puisse saisir les essais ABA sur son téléphone sans que vous ayez à demander un nouveau code à l’administrateur.`),
       h('div', { class: 'row wrap' },
         roleSelect,
@@ -520,8 +611,8 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
       h('div', { class: 'row wrap' },
         btn('🔐 Exporter sauvegarde chiffrée (.kalimati.enc)', exportEncryptedBackup, 'ghost'),
         h('label', { class: 'btn ghost' }, '🔓 Restaurer sauvegarde chiffrée', fileInput),
-        btn('🪄 Assistant de configuration (Setup Wizard)', () => openSetupWizard({ inviteCode: activeCode, onDone: onRefresh }), 'ghost')),
-      h('p', { class: 'note' }, `Clé AES-256 de ce téléphone : ${familyKey} · Stockage persistant navigateur activé.`),
+        btn('🪄 Assistant de configuration (Setup Wizard)', ouvrirAssistant, 'ghost')),
+      h('p', { class: 'note' }, protege ? `Clé AES-256 de ce téléphone : ${familyKey} · Stockage persistant navigateur activé.` : `Clé de ce téléphone : ${familyKey}`),
       h('details', { class: 'beta-fb-details' },
         h('summary', {}, '💡 Envoyer un retour Bêta ou signaler un bug'),
         h('div', { class: 'stack' },
@@ -529,7 +620,11 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
           h('div', { class: 'row' },
             btn('📨 Envoyer mon retour Bêta', async () => {
               if (!fbInput.value.trim()) { fbSent.textContent = 'Écrivez d’abord votre message.'; return; }
-              await addBetaFeedback({ category: fbCat.value, message: fbInput.value });
+              try { await addBetaFeedback({ category: fbCat.value, message: fbInput.value }); } catch (error) {
+                noter('feedback_save_failed', error);
+                fbSent.textContent = 'Votre retour n’a pas pu être enregistré. Réessayez dans un instant.';
+                return;
+              }
               fbInput.value = '';
               fbSent.textContent = 'Merci ! Votre retour est enregistré sur ce téléphone ✅ Pour l’envoyer, partagez-le aussi par WhatsApp.';
             }, 'primary'),
@@ -537,7 +632,10 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
     );
   };
 
-  render();
+  render().catch((error) => {
+    noter('parent_box_failed', error, 'error');
+    wrap.replaceChildren(h('p', { class: 'note' }, 'Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.'));
+  });
   return wrap;
 }
 

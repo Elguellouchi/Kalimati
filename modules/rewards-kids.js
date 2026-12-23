@@ -1,10 +1,10 @@
-// rewards-kids.js — Tout reste dans le téléphone (stockage local).
+// rewards-kids.js — étoiles, autocollants, jardin et habits de Nour. Tout reste dans le téléphone (stockage local).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, media.js, section-i18n.js, child-profiles.js, wardrobe-data.js, study-mode.js, error-log.js.
-// API exportée : addStar, rewardsForBackup, mergeRewards, starBar, openStickerPicker, openGarden, dressedNour, openWardrobe, FRIENDS, THEMES, rewardState.
+// Dépendances : util.js, speech.js, media.js, section-i18n.js, textes-enfant-monde.js, child-profiles.js, wardrobe-data.js, study-mode.js, error-log.js.
+// API exportée : addStar, rewardsForBackup, mergeRewards, growGardenOncePerDay, gardenIcon, starBar, openStickerPicker, openGarden, dressedNour, openWardrobe, FRIENDS, THEMES, rewardState.
 // État partagé : aucun.
-// Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME, LOG_TYPES.STORAGE_QUOTA.
+// Tests : tools/test-lot-al-a20.mjs, tools/test-lot-al-a02.mjs, e2e généraux.
 // v9.9 : récompenses pour l'enfant.
 // - Une barre de 5 étoiles en haut des jeux ABA (une étoile par réussite).
 // - Toutes les 5 étoiles : l'enfant choisit un autocollant animé (animaux, étoiles, dinosaures, trains).
@@ -12,9 +12,10 @@
 // Tout reste dans le téléphone (stockage local). Aucune erreur n'enlève d'étoile.
 import './storage.js';
 import { h, btn } from './util.js';
-import { speak } from '../speech.js';
+import { speak, COUPE } from '../speech.js';
 import { playClap } from '../media.js';
 import { tx, themeText, getActiveLang } from './section-i18n.js';
+import { enLangue } from './textes-enfant-monde.js';
 import { perChildKey } from './child-profiles.js';
 import { WARDROBE, ITEM_BY_ID, SLOTS, cleanWardrobe, coinsLeft, buyItem, toggleWear } from './wardrobe-data.js';
 import { isStudyMode } from './study-mode.js';
@@ -40,7 +41,11 @@ export const THEMES = [
 const MOVES = ['float', 'sway', 'breathe'];
 
 let memory = { stars: 0, stickers: [], total: 0, wardrobe: cleanWardrobe(null), garden: { stage: 0, lastGrowDay: null } };
+// Lot AL (A20-28) : téléphone plein, l'écriture est refusée. Les étoiles gagnées restent alors en mémoire jusqu'à la prochaine écriture
+// réussie. Avant, la relecture remettait l'ancien compte : l'étoile disparaissait sous les yeux de l'enfant.
+let unsaved = false;
 function load() {
+  if (unsaved) return memory;
   try {
     const raw = globalThis.KalimatiStorage.getItem(KEY);
     if (raw) {
@@ -63,7 +68,8 @@ function load() {
 function save() {
   // Lot AL (A02-29) : setItem ne lève pas d'erreur, il rend false quand le téléphone refuse.
   const kept = globalThis.KalimatiStorage.setItem(KEY, JSON.stringify(memory));
-  if (!kept) logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_stockage_indisponible', { module: 'modules/rewards-kids.js', sev: 'warn' });
+  if (!kept && !unsaved) logDiagnostic(LOG_TYPES.STORAGE_QUOTA, 'rewards_save_failed', { module: 'modules/rewards-kids.js', sev: 'warn' });
+  unsaved = !kept;
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { ...memory } }));
   return kept;
 }
@@ -106,6 +112,9 @@ export function mergeRewards(incoming) {
 // Lot L (L3-e) : une journée terminée fait pousser le jardin d'une étape.
 // Le même jour ne fait rien de plus ; le jardin ne recule jamais et ne s'efface jamais.
 const GARDEN_STAGES = ['🌱', '🌿', '🌷', '🌻'];
+// Lot AL (A20-27) : la plante change dès la première journée terminée. Avant, 0 et 1 jour donnaient la même image. Aucun jardin déjà
+// poussé ne recule : à nombre de jours égal, l'image est la même ou plus grande.
+export const gardenIcon = (stage) => GARDEN_STAGES[Math.max(0, Math.min(GARDEN_STAGES.length - 1, stage | 0))];
 export function growGardenOncePerDay(day) {
   load();
   const garden = memory.garden || { stage: 0, lastGrowDay: null };
@@ -114,7 +123,6 @@ export function growGardenOncePerDay(day) {
   save();
   return memory.garden.stage;
 }
-export const gardenStage = () => load().garden?.stage || 0;
 
 // Une réussite = une étoile. Deux signaux pour la même réussite (choix + note de l'adulte) ne comptent qu'une fois.
 let lastStarAt = 0;
@@ -135,14 +143,14 @@ export function addStar() {
 
 // Barre des 5 étoiles (en haut des jeux).
 // Lot I (I5, maquettes E05 et E08) : cinq pastilles rondes et un mot doux, sans cadre lourd.
-const STAR_NOTE = { fr: 'bien joué !', en: 'well done!', dr: 'مبروك!', ar: 'أحسنت!' };
+const STAR_NOTE = { fr: 'bien joué !', dr: 'مبروك!', ar: 'أحسنت!' };
 // Lot AG : la langue est lue au moment d'afficher. Avant, elle venait de la barre d'étoiles d'un jeu : une étoile gagnée
 // ailleurs (routine, atelier) ouvrait les autocollants en français.
 export function starBar(lang = getActiveLang()) {
   const slots = Array.from({ length: GOAL }, () => h('span', { class: 'kid-star', 'aria-hidden': 'true' }, '★'));
   const count = h('span', { class: 'sr-only' });
   const note = h('span', { class: 'star-note' });
-  const garden = h('button', { type: 'button', class: 'garden-btn', onclick: () => openGarden(), 'aria-label': 'Mon jardin de récompenses' },
+  const garden = h('button', { type: 'button', class: 'garden-btn', onclick: () => openGarden(), 'aria-label': enLangue(lang, 'monJardin', 'Mon jardin de récompenses') },
     h('span', { class: 'garden-ico' }, '🌷'), h('span', { class: 'garden-num' }, ''));
   const bar = h('div', { class: 'star-bar', role: 'status' }, h('div', { class: 'kid-stars' }, slots), note, count, garden);
   let shown = -1;
@@ -153,11 +161,10 @@ export function starBar(lang = getActiveLang()) {
       if (i === stars - 1 && stars > shown && shown >= 0) { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
     });
     shown = stars;
-    note.textContent = stars > 0 ? (STAR_NOTE[lang] || STAR_NOTE.fr) : '';
+    note.textContent = stars > 0 ? (STAR_NOTE[lang] || enLangue(lang, 'bienJoue', STAR_NOTE.fr)) : '';
     count.textContent = tx('starsOfFive', lang, { n: stars, s: stars > 1 && !['dr', 'ar'].includes(lang) ? 's' : '' });
     garden.querySelector('.garden-num').textContent = String(stickers.length);
-    const stage = Math.max(0, Math.min(3, (load().garden?.stage || 1) - 1));
-    garden.querySelector('.garden-ico').textContent = GARDEN_STAGES[stage];
+    garden.querySelector('.garden-ico').textContent = gardenIcon(load().garden?.stage);
   };
   paint();
   const onChange = () => { if (bar.isConnected) paint(); else window.removeEventListener(EVENT, onChange); };
@@ -184,7 +191,10 @@ export function openStickerPicker() {
   const lang = getActiveLang();
   const friend = FRIENDS[load().stickers.length % FRIENDS.length];
   try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_son', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
-  speak('Bravo !', { bravo: false }).then(() => speak(tx('pickSay', lang)));
+  // Lot AL (A20-29, A03-07) : fenêtre refermée ou autocollant déjà en route, la consigne n'est plus dite par-dessus le jeu.
+  let asking = true;
+  speak('Bravo !', { bravo: false }).then((fin) => (fin !== COUPE && asking ? speak(tx('pickSay', lang)) : null))
+    .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'sticker_ask_failed', { module: 'modules/rewards-kids.js', sev: 'warn' }));
   overlay((close) => {
     const body = h('div', { class: 'picker-body' });
     const themeLabel = (t) => themeText(lang, t.label);
@@ -192,10 +202,11 @@ export function openStickerPicker() {
       h('div', { class: 'theme-grid' }, THEMES.map((t) => h('button', { type: 'button', class: 'theme-tile', onclick: () => items(t) },
         h('span', { class: 'theme-ico' }, t.icon), h('span', {}, themeLabel(t))))));
     const items = (theme) => {
+      asking = false;
       speak(themeLabel(theme));
       body.replaceChildren(
         h('div', { class: 'sticker-grid' }, theme.items.map((emoji) => h('button', { type: 'button', class: 'sticker-pick', 'aria-label': emoji, onclick: () => choose(theme, emoji) }, emoji))),
-        btn('← Autres thèmes', themes, 'ghost'));
+        btn(enLangue(lang, 'autresThemes', '← Autres thèmes'), themes, 'ghost'));
     };
     const choose = (theme, emoji) => {
       load();
@@ -209,7 +220,7 @@ export function openStickerPicker() {
     };
     themes();
     return [h('div', { class: 'picker-head' }, friendImg(friend, 'friend hop'), h('div', {}, h('h2', {}, tx('fiveStars', lang)), h('p', { class: 'note' }, tx('friendOffer', lang, { name: friend.name })))), body];
-  }, () => { picking = false; });
+  }, () => { picking = false; asking = false; });
 }
 
 // Le jardin : tous les autocollants gagnés, avec les trois amis.
@@ -219,7 +230,7 @@ export function openGarden() {
   overlay((close) => [
     h('div', { class: 'garden-head' }, h('h2', {}, `🌷 ${tx('gardenTitle', lang)}`), btn(tx('close', lang), close, 'ghost')),
     h('div', { class: 'garden-friends' }, FRIENDS.map((f) => h('figure', {}, f.id === 'nour' ? dressedNour(load().wardrobe) : friendImg(f), h('figcaption', {}, f.name)))),
-    h('div', { class: 'row center' }, btn(`👕 Habiller Nour (${coinsLeft(total, load().wardrobe)} ⭐)`, () => { close(); openWardrobe(); }, 'primary')),
+    h('div', { class: 'row center' }, btn(`👕 ${enLangue(lang, 'habiller', 'Habiller Nour')} (${coinsLeft(total, load().wardrobe)} ⭐)`, () => { close(); openWardrobe(); }, 'primary')),
     stickers.length
       ? h('div', { class: 'garden' }, stickers.map((s, i) => h('span', { class: `sticker move-${s.move || 'float'}`, style: { animationDelay: `${(i % 5) * 0.4}s` } }, s.emoji)))
       : h('p', { class: 'note center' }, tx('gardenEmpty', lang)),
@@ -234,24 +245,29 @@ export function dressedNour(wardrobe, cls = 'friend') {
     SLOTS.filter((slot) => w.worn[slot]).map((slot) => h('span', { class: `wear wear-${slot}`, 'aria-hidden': 'true' }, ITEM_BY_ID.get(w.worn[slot]).emoji)));
 }
 
-function wardrobeItemButton(item, { coins, wardrobe, total, redraw }) {
+// Lot AL (A20-26) : après un achat, un deuxième toucher au même endroit enlevait l'habit payé. Il ne compte plus pendant 0,8 s.
+const AFTER_BUY_MS = 800;
+let boughtAt = -Infinity;
+function wardrobeItemButton(item, { lang, coins, wardrobe, total, redraw }) {
   const owned = wardrobe.owned.includes(item.id);
   const worn = wardrobe.worn[item.slot] === item.id;
   const short = !owned && coins < item.price;
+  const nom = enLangue(lang, `habit-${item.id}`, item.name);
   const buyOrWear = () => {
-    if (owned) { memory.wardrobe = toggleWear(wardrobe, item.id); save(); speak(item.name); redraw(); return; }
+    if (Date.now() - boughtAt < AFTER_BUY_MS && Date.now() >= boughtAt) return;
+    if (owned) { memory.wardrobe = toggleWear(wardrobe, item.id); save(); speak(nom); redraw(); return; }
     const res = buyItem(wardrobe, item.id, total);
-    if (!res.ok) { speak('Encore quelques étoiles'); redraw(`Encore ${item.price - coins} ⭐ pour ${item.name}. Continue à jouer !`); return; }
+    if (!res.ok) { speak(enLangue(lang, 'encoreEtoiles', 'Encore quelques étoiles')); redraw(enLangue(lang, 'manque', 'Encore {n} ⭐ pour {nom}. Continue à jouer !', { n: item.price - coins, nom })); return; }
+    boughtAt = Date.now();
     memory.wardrobe = res.wardrobe; save();
     try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_son', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
-    speak(item.name); speak('Bravo !'); redraw(`🎉 ${item.name} pour Nour !`);
+    speak(nom); speak('Bravo !'); redraw(enLangue(lang, 'achete', '🎉 {nom} pour Nour !', { nom }));
   };
+  const said = owned ? (worn ? enLangue(lang, 'habitPorte', '{nom}, porté', { nom }) : nom) : enLangue(lang, 'habitPrix', '{nom}, {n} étoiles', { nom, n: item.price });
   return h('button', { type: 'button', class: `wardrobe-item${owned ? ' owned' : ''}${worn ? ' worn' : ''}${short ? ' short' : ''}`,
-    'aria-pressed': owned ? String(worn) : null,
-    'aria-label': owned ? `${item.name}${worn ? ', porté' : ''}` : `${item.name}, ${item.price} étoiles`,
-    onclick: buyOrWear },
+    'aria-pressed': owned ? String(worn) : null, 'aria-label': said, onclick: buyOrWear },
   h('span', { class: 'wardrobe-emoji', 'aria-hidden': 'true' }, item.emoji),
-  h('span', { class: 'wardrobe-price' }, owned ? (worn ? '✔ mis' : 'mettre') : `${item.price} ⭐`));
+  h('span', { class: 'wardrobe-price' }, owned ? (worn ? enLangue(lang, 'mis', '✔ mis') : enLangue(lang, 'mettre', 'mettre')) : `${item.price} ⭐`));
 }
 
 export function openWardrobe() {
@@ -263,11 +279,11 @@ export function openWardrobe() {
       const coins = coinsLeft(total, wardrobe);
       body.replaceChildren(
         h('div', { class: 'wardrobe-stage' }, dressedNour(wardrobe, 'friend big')),
-        h('p', { class: 'wardrobe-coins', 'aria-live': 'polite' }, said || `Tu as ${coins} ⭐ à dépenser.`),
-        h('div', { class: 'wardrobe-grid' }, WARDROBE.map((item) => wardrobeItemButton(item, { coins, wardrobe, total, redraw: draw }))));
+        h('p', { class: 'wardrobe-coins', 'aria-live': 'polite' }, said || enLangue(lang, 'aDepenser', 'Tu as {n} ⭐ à dépenser.', { n: coins })),
+        h('div', { class: 'wardrobe-grid' }, WARDROBE.map((item) => wardrobeItemButton(item, { lang, coins, wardrobe, total, redraw: draw }))));
     };
     draw();
-    return [h('div', { class: 'garden-head' }, h('h2', {}, '👕 Habiller Nour'), btn(tx('close', lang), close, 'ghost')),
-      h('p', { class: 'note' }, 'Chaque étoile gagnée compte. Acheter un habit ne retire ni étoile du jeu ni autocollant.'), body];
+    return [h('div', { class: 'garden-head' }, h('h2', {}, `👕 ${enLangue(lang, 'habiller', 'Habiller Nour')}`), btn(tx('close', lang), close, 'ghost')),
+      h('p', { class: 'note' }, enLangue(lang, 'sansPerte', 'Chaque étoile gagnée compte. Acheter un habit ne retire ni étoile du jeu ni autocollant.')), body];
   });
 }

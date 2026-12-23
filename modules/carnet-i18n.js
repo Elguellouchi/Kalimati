@@ -39,7 +39,17 @@ export const CARNET_TEXT = {
   mark_repere_autre: t('Autre changement', 'Taghyir akhor', 'تغيير آخر', 'تغيير آخر'),
   saved: t('Noté.', 'Tsajjel.', 'تسجل.', 'تم التسجيل.'),
   addWord: t('Ajouter un mot ?', 'Tzid kelma?', 'تزيد كلمة؟', 'إضافة كلمة؟'),
-  addWordOptional: t('Ajouter un mot (facultatif)', 'Zid kelma (ikhtiyari)', 'زيد كلمة (اختياري)', 'أضف كلمة (اختياري)'),
+  // Lot AL (A21-02, A21-08, A21-09, A21-10) : messages et choix de période du carnet.
+  notSaved: t('Pas enregistré. Réessayez.', 'Ma tsajjelch. 3awed jarreb.', 'ما تسجلش. عاود جرب.', 'لم يتم الحفظ. حاولوا مرة أخرى.'),
+  dayRefused: t('Choisissez un jour entre aujourd’hui et 120 jours en arrière.', 'Khtar nhar bin l-youm w 120 nhar l-lour.', 'ختار نهار بين اليوم و 120 نهار للور.', 'اختر يوماً بين اليوم و120 يوماً للخلف.'),
+  emptyFilter: t('Rien pour ce filtre.', 'Walou f had l-filter.', 'والو فهاد الفلتر.', 'لا شيء في هذه التصفية.'),
+  emptyAll: t('Rien de noté.', 'Ma kayn chi 7aja.', 'ما كاين شي حاجة.', 'لا شيء مسجلاً.'),
+  periodLabel: t('Période', 'L-fatra', 'الفترة', 'الفترة'),
+  period14: t('14 jours', '14 nhar', '14 نهار', '14 يوماً'),
+  period120: t('120 jours', '120 nhar', '120 نهار', '120 يوماً'),
+  periodAll: t('Tout le carnet', 'Daftar kamel', 'الدفتر كامل', 'الدفتر كاملاً'),
+  screenSub120: t('Les 120 derniers jours, sur cet appareil.', 'Akhir 120 nhar, f had jihaz.', 'آخر 120 نهار، فهاد الجهاز.', 'آخر 120 يوماً، على هذا الجهاز.'),
+  screenSubAll: t('Tout le carnet, sur cet appareil.', 'Daftar kamel, f had jihaz.', 'الدفتر كامل، فهاد الجهاز.', 'الدفتر كاملاً، على هذا الجهاز.'),
   notePlaceholder: t('Un mot sur ce moment', 'Kelma 3la had lahda', 'كلمة على هاد اللحظة', 'كلمة عن هذه اللحظة'),
   saveNote: t('Enregistrer le mot', 'Sajjel l-kelma', 'سجل الكلمة', 'احفظ الكلمة'),
   skip: t('Non merci', 'La chokran', 'لا شكرا', 'لا شكراً'),
@@ -76,7 +86,6 @@ export const CARNET_TEXT = {
   save: t('Enregistrer', 'Sajjel', 'سجل', 'حفظ'),
   changed: t('Carnet mis à jour.', 'Daftar tbeddel.', 'الدفتر تبدل.', 'تم تحديث الدفتر.'),
   loadError: t('Le carnet n’a pas pu s’ouvrir.', 'Ma 9derch daftar yt7al.', 'ما قدرش الدفتر يتحل.', 'تعذّر فتح الدفتر.'),
-  intervenant: t('Intervenant', 'L-motadakhil', 'المتدخل', 'المتدخل'),
 };
 
 export const carnetT = makeText(CARNET_TEXT, 'modules/carnet-i18n.js');
