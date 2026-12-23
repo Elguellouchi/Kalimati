@@ -1,5 +1,5 @@
 {
- "note": "Onzième passage : les 27 sons refusés par Aziz le 23/12 à 20:51.",
+ "note": "Onzième passage : les 50 sons refusés par Aziz le 23/12 (20:51 et 21:54), avec ses mots de 21:59, et 2 phrases voisines.",
  "textes": [
   {
    "cle": "rb24a",
@@ -11,6 +11,7 @@
    "ids": [
     "dit-8d6668b3"
    ],
+   "avant": "",
    "code10": "B24",
    "fr": "On s’assoit"
   },
@@ -24,6 +25,7 @@
    "ids": [
     "dit-8d6668b3"
    ],
+   "avant": "",
    "code10": "B24",
    "fr": "On s’assoit"
   },
@@ -37,32 +39,35 @@
    "ids": [
     "dit-8d6668b3"
    ],
+   "avant": "",
    "code10": "B24",
    "fr": "On s’assoit"
   },
   {
    "cle": "rb26a",
-   "texte": "نعدو",
-   "dire": "نْعَدّو",
-   "guide": "\"n3eddou\", we count (3 = a clear ع). the ع is clearly heard after the n, the d is held, the \"ou\" at the end is said fully. One single breath, no gap inside the word",
+   "texte": "نحسبو",
+   "dire": "نحسبو",
+   "guide": "\"n7esbou\", we count (7 = a strong breathy ح). the voice stays a little open because a word follows. One single breath, no gap inside the word",
    "groupe": "motw",
    "son": false,
    "ids": [
-    "dit-9f752d7c"
+    "dit-84b63983"
    ],
+   "avant": "نعدو",
    "code10": "B26",
    "fr": "On compte (le mot suit)"
   },
   {
    "cle": "rb26b",
-   "texte": "نعدو",
-   "dire": "نعدّو",
-   "guide": "\"n3eddou\", we count (3 = a clear ع). the ع is clearly heard after the n, the d is held, the \"ou\" at the end is said fully. One single breath, no gap inside the word",
+   "texte": "نحسبو",
+   "dire": "نْحَسْبو",
+   "guide": "\"n7esbou\", we count (7 = a strong breathy ح). the voice stays a little open because a word follows. One single breath, no gap inside the word",
    "groupe": "motw",
    "son": false,
    "ids": [
-    "dit-9f752d7c"
+    "dit-84b63983"
    ],
+   "avant": "نعدو",
    "code10": "B26",
    "fr": "On compte (le mot suit)"
   },
@@ -76,6 +81,7 @@
    "ids": [
     "w-besoins-pipi"
    ],
+   "avant": "",
    "code10": "B37",
    "fr": "Pipi"
   },
@@ -89,6 +95,7 @@
    "ids": [
     "w-besoins-pipi"
    ],
+   "avant": "",
    "code10": "B37",
    "fr": "Pipi"
   },
@@ -102,6 +109,7 @@
    "ids": [
     "dit-002f4e87"
    ],
+   "avant": "",
    "code10": "G8",
    "fr": "La maison"
   },
@@ -115,6 +123,7 @@
    "ids": [
     "dit-002f4e87"
    ],
+   "avant": "",
    "code10": "G8",
    "fr": "La maison"
   },
@@ -128,6 +137,7 @@
    "ids": [
     "w-nature-boue"
    ],
+   "avant": "",
    "code10": "G29",
    "fr": "Boue (à comparer avec A8, figues)"
   },
@@ -141,6 +151,7 @@
    "ids": [
     "w-nature-boue"
    ],
+   "avant": "",
    "code10": "G29",
    "fr": "Boue (à comparer avec A8, figues)"
   },
@@ -154,6 +165,7 @@
    "ids": [
     "dit-82376ab5"
    ],
+   "avant": "",
    "code10": "G31",
    "fr": "Lui"
   },
@@ -167,6 +179,7 @@
    "ids": [
     "dit-82376ab5"
    ],
+   "avant": "",
    "code10": "G31",
    "fr": "Lui"
   },
@@ -180,6 +193,7 @@
    "ids": [
     "w-maison-salle-de-bain"
    ],
+   "avant": "",
    "code10": "G35",
    "fr": "Salle de bain"
   },
@@ -193,6 +207,7 @@
    "ids": [
     "w-maison-salle-de-bain"
    ],
+   "avant": "",
    "code10": "G35",
    "fr": "Salle de bain"
   },
@@ -206,6 +221,7 @@
    "ids": [
     "jeu-boulangerie"
    ],
+   "avant": "",
    "code10": "G36",
    "fr": "Boulangerie"
   },
@@ -219,6 +235,7 @@
    "ids": [
     "jeu-boulangerie"
    ],
+   "avant": "",
    "code10": "G36",
    "fr": "Boulangerie"
   },
@@ -232,6 +249,7 @@
    "ids": [
     "w-manger-crevette"
    ],
+   "avant": "",
    "code10": "G37",
    "fr": "Crevette"
   },
@@ -245,6 +263,7 @@
    "ids": [
     "w-manger-crevette"
    ],
+   "avant": "",
    "code10": "G37",
    "fr": "Crevette"
   },
@@ -258,6 +277,7 @@
    "ids": [
     "w-lieux-musee"
    ],
+   "avant": "",
    "code10": "G43",
    "fr": "Musée"
   },
@@ -271,6 +291,7 @@
    "ids": [
     "w-lieux-musee"
    ],
+   "avant": "",
    "code10": "G43",
    "fr": "Musée"
   },
@@ -284,6 +305,7 @@
    "ids": [
     "w-lieux-aeroport"
    ],
+   "avant": "",
    "code10": "G45",
    "fr": "Aéroport"
   },
@@ -297,6 +319,7 @@
    "ids": [
     "w-lieux-aeroport"
    ],
+   "avant": "",
    "code10": "G45",
    "fr": "Aéroport"
   },
@@ -310,6 +333,7 @@
    "ids": [
     "w-vetements-maillot-de-bain"
    ],
+   "avant": "",
    "code10": "G49",
    "fr": "Maillot de bain"
   },
@@ -323,6 +347,7 @@
    "ids": [
     "w-vetements-maillot-de-bain"
    ],
+   "avant": "",
    "code10": "G49",
    "fr": "Maillot de bain"
   },
@@ -336,6 +361,7 @@
    "ids": [
     "w-maison-garage"
    ],
+   "avant": "",
    "code10": "G50",
    "fr": "Garage"
   },
@@ -349,6 +375,7 @@
    "ids": [
     "w-maison-garage"
    ],
+   "avant": "",
    "code10": "G50",
    "fr": "Garage"
   },
@@ -362,6 +389,7 @@
    "ids": [
     "jeu-poele"
    ],
+   "avant": "",
    "code10": "G51",
    "fr": "Poêle"
   },
@@ -375,6 +403,7 @@
    "ids": [
     "jeu-poele"
    ],
+   "avant": "",
    "code10": "G51",
    "fr": "Poêle"
   },
@@ -388,6 +417,7 @@
    "ids": [
     "w-outils-perceuse"
    ],
+   "avant": "",
    "code10": "G55",
    "fr": "Perceuse"
   },
@@ -401,6 +431,7 @@
    "ids": [
     "w-outils-perceuse"
    ],
+   "avant": "",
    "code10": "G55",
    "fr": "Perceuse"
   },
@@ -414,6 +445,7 @@
    "ids": [
     "w-boire-chocolat-chaud"
    ],
+   "avant": "",
    "code10": "G61",
    "fr": "Chocolat chaud"
   },
@@ -427,6 +459,7 @@
    "ids": [
     "w-boire-chocolat-chaud"
    ],
+   "avant": "",
    "code10": "G61",
    "fr": "Chocolat chaud"
   },
@@ -440,6 +473,7 @@
    "ids": [
     "w-hygiene-baignoire"
    ],
+   "avant": "",
    "code10": "G64",
    "fr": "Baignoire"
   },
@@ -453,6 +487,7 @@
    "ids": [
     "w-hygiene-baignoire"
    ],
+   "avant": "",
    "code10": "G64",
    "fr": "Baignoire"
   },
@@ -466,6 +501,7 @@
    "ids": [
     "w-hygiene-gel"
    ],
+   "avant": "",
    "code10": "G65",
    "fr": "Gel"
   },
@@ -479,6 +515,7 @@
    "ids": [
     "w-hygiene-gel"
    ],
+   "avant": "",
    "code10": "G65",
    "fr": "Gel"
   },
@@ -492,6 +529,7 @@
    "ids": [
     "w-maison-prise"
    ],
+   "avant": "",
    "code10": "G73",
    "fr": "Prise"
   },
@@ -505,6 +543,7 @@
    "ids": [
     "w-maison-prise"
    ],
+   "avant": "",
    "code10": "G73",
    "fr": "Prise"
   },
@@ -518,6 +557,7 @@
    "ids": [
     "jeu-bouche"
    ],
+   "avant": "",
    "code10": "G81",
    "fr": "Bouche"
   },
@@ -531,6 +571,7 @@
    "ids": [
     "jeu-bouche"
    ],
+   "avant": "",
    "code10": "G81",
    "fr": "Bouche"
   },
@@ -544,6 +585,7 @@
    "ids": [
     "w-maison-chambre"
    ],
+   "avant": "",
    "code10": "G82",
    "fr": "Chambre"
   },
@@ -557,6 +599,7 @@
    "ids": [
     "w-maison-chambre"
    ],
+   "avant": "",
    "code10": "G82",
    "fr": "Chambre"
   },
@@ -570,6 +613,7 @@
    "ids": [
     "jeu-chaise"
    ],
+   "avant": "",
    "code10": "G90",
    "fr": "Chaise"
   },
@@ -583,6 +627,7 @@
    "ids": [
     "jeu-chaise"
    ],
+   "avant": "",
    "code10": "G90",
    "fr": "Chaise"
   },
@@ -596,6 +641,7 @@
    "ids": [
     "jeu-pied"
    ],
+   "avant": "",
    "code10": "G92",
    "fr": "Pied"
   },
@@ -609,6 +655,7 @@
    "ids": [
     "jeu-pied"
    ],
+   "avant": "",
    "code10": "G92",
    "fr": "Pied"
   },
@@ -622,6 +669,7 @@
    "ids": [
     "jeu-chameau"
    ],
+   "avant": "",
    "code10": "G93",
    "fr": "Chameau"
   },
@@ -635,6 +683,7 @@
    "ids": [
     "jeu-chameau"
    ],
+   "avant": "",
    "code10": "G93",
    "fr": "Chameau"
   },
@@ -648,6 +697,7 @@
    "ids": [
     "dit-6cf0ce10"
    ],
+   "avant": "",
    "code10": "G27",
    "fr": "Syllabe"
   },
@@ -661,6 +711,7 @@
    "ids": [
     "dit-6cf0ce10"
    ],
+   "avant": "",
    "code10": "G27",
    "fr": "Syllabe"
   },
@@ -674,6 +725,7 @@
    "ids": [
     "dit-8e4f3303"
    ],
+   "avant": "",
    "code10": "G28",
    "fr": "Syllabe"
   },
@@ -687,6 +739,7 @@
    "ids": [
     "dit-8e4f3303"
    ],
+   "avant": "",
    "code10": "G28",
    "fr": "Syllabe"
   },
@@ -700,6 +753,7 @@
    "ids": [
     "dit-423c7e51"
    ],
+   "avant": "",
    "code10": "G14",
    "fr": "Salut ! Montre-moi ce que tu veux."
   },
@@ -713,8 +767,709 @@
    "ids": [
     "dit-423c7e51"
    ],
+   "avant": "",
    "code10": "G14",
    "fr": "Salut ! Montre-moi ce que tu veux."
+  },
+  {
+   "cle": "rc10a",
+   "texte": "عطيني تعنيقة",
+   "dire": "عطيني تعنيقة",
+   "guide": "\"3tini t3ni9a\", give me a hug (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b44b9bc0"
+   ],
+   "avant": "عطيني عنقة",
+   "code10": "C10",
+   "fr": "Donne-moi un câlin"
+  },
+  {
+   "cle": "rc10b",
+   "texte": "عطيني تعنيقة",
+   "dire": "عْطيني تْعنيقة",
+   "guide": "\"3tini t3ni9a\", give me a hug (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b44b9bc0"
+   ],
+   "avant": "عطيني عنقة",
+   "code10": "C10",
+   "fr": "Donne-moi un câlin"
+  },
+  {
+   "cle": "rc34a",
+   "texte": "نجمعو التصاور واحدة واحدة ف الصنادق.",
+   "dire": "نجمعو التصاور وحدة وحدة فالصنادق.",
+   "guide": "\"njem3o t-tsawer we7da we7da f s-snade9\", we put the pictures away one by one into the boxes (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f52fe898"
+   ],
+   "avant": "نرتبو التصاور واحدة واحدة ف الصنادق.",
+   "code10": "C34",
+   "fr": "On range les images une par une dans les boîtes."
+  },
+  {
+   "cle": "rc34b",
+   "texte": "نجمعو التصاور واحدة واحدة ف الصنادق.",
+   "dire": "نْجَمعو التصاور وَحدة وَحدة فالصّنادق.",
+   "guide": "\"njem3o t-tsawer we7da we7da f s-snade9\", we put the pictures away one by one into the boxes (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f52fe898"
+   ],
+   "avant": "نرتبو التصاور واحدة واحدة ف الصنادق.",
+   "code10": "C34",
+   "fr": "On range les images une par une dans les boîtes."
+  },
+  {
+   "cle": "rc35a",
+   "texte": "نجمعو القلم",
+   "dire": "نجمعو القلم",
+   "guide": "\"njem3o l-9lem\", we put the pen away (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4a3005ba"
+   ],
+   "avant": "نرتبو القلم",
+   "code10": "C35",
+   "fr": "On range le stylo"
+  },
+  {
+   "cle": "rc35b",
+   "texte": "نجمعو القلم",
+   "dire": "نْجَمعو القلم",
+   "guide": "\"njem3o l-9lem\", we put the pen away (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4a3005ba"
+   ],
+   "avant": "نرتبو القلم",
+   "code10": "C35",
+   "fr": "On range le stylo"
+  },
+  {
+   "cle": "rc36a",
+   "texte": "نجمعو اللعبة",
+   "dire": "نجمعو اللعبة",
+   "guide": "\"njem3o l-le3ba\", we put the toy away (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6ec56671"
+   ],
+   "avant": "نرتبو اللعبة",
+   "code10": "C36",
+   "fr": "On range le jouet"
+  },
+  {
+   "cle": "rc36b",
+   "texte": "نجمعو اللعبة",
+   "dire": "نْجَمعو اللّعبة",
+   "guide": "\"njem3o l-le3ba\", we put the toy away (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6ec56671"
+   ],
+   "avant": "نرتبو اللعبة",
+   "code10": "C36",
+   "fr": "On range le jouet"
+  },
+  {
+   "cle": "rc37a",
+   "texte": "نجمعو اللعبة ونهزو يدينا الفوق",
+   "dire": "نجمعو اللعبة ونهزو يدينا الفوق",
+   "guide": "\"njem3o l-le3ba w nhezzou yeddina l-fou9\", we put the toy away and raise our hands (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8ae80a74"
+   ],
+   "avant": "نرتبو اللعبة ونهزو يدينا الفوق",
+   "code10": "C37",
+   "fr": "On range le jouet et on lève les mains"
+  },
+  {
+   "cle": "rc37b",
+   "texte": "نجمعو اللعبة ونهزو يدينا الفوق",
+   "dire": "نْجَمعو اللعبة ونهزّو يدّينا الفوق",
+   "guide": "\"njem3o l-le3ba w nhezzou yeddina l-fou9\", we put the toy away and raise our hands (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8ae80a74"
+   ],
+   "avant": "نرتبو اللعبة ونهزو يدينا الفوق",
+   "code10": "C37",
+   "fr": "On range le jouet et on lève les mains"
+  },
+  {
+   "cle": "rc52a",
+   "texte": "نشوفو بشوية",
+   "dire": "نشوفو بشوية",
+   "guide": "\"nchoufou b-chwia\", we look slowly, taking our time. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-86ec6e72"
+   ],
+   "avant": "نشوفو على مهلنا",
+   "code10": "C52",
+   "fr": "On regarde en prenant son temps"
+  },
+  {
+   "cle": "rc52b",
+   "texte": "نشوفو بشوية",
+   "dire": "نشوفو بْشْوية",
+   "guide": "\"nchoufou b-chwia\", we look slowly, taking our time. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-86ec6e72"
+   ],
+   "avant": "نشوفو على مهلنا",
+   "code10": "C52",
+   "fr": "On regarde en prenant son temps"
+  },
+  {
+   "cle": "rc58a",
+   "texte": "نشيرو للسرجم",
+   "dire": "نشيرو لسّرجم",
+   "guide": "\"nchirou l-sserjem\", we point to the window. only ONE short l before \"sserjem\", never \"lel\" and never \"lil\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-dbfb6492"
+   ],
+   "avant": "",
+   "code10": "C58",
+   "fr": "On montre la fenêtre du doigt"
+  },
+  {
+   "cle": "rc58b",
+   "texte": "نشيرو للسرجم",
+   "dire": "نشيرو للسرجم",
+   "guide": "\"nchirou l-sserjem\", we point to the window. only ONE short l before \"sserjem\", never \"lel\" and never \"lil\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-dbfb6492"
+   ],
+   "avant": "",
+   "code10": "C58",
+   "fr": "On montre la fenêtre du doigt"
+  },
+  {
+   "cle": "rc63a",
+   "texte": "نحسبو غير",
+   "dire": "نحسبو غير",
+   "guide": "\"n7esbou ghir\", we count only (7 = a strong breathy ح). the voice stays open because a word follows. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6bf486df"
+   ],
+   "avant": "نعدو غير",
+   "code10": "C63",
+   "fr": "On compte seulement (le mot suit)"
+  },
+  {
+   "cle": "rc63b",
+   "texte": "نحسبو غير",
+   "dire": "نْحَسبو غير",
+   "guide": "\"n7esbou ghir\", we count only (7 = a strong breathy ح). the voice stays open because a word follows. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6bf486df"
+   ],
+   "avant": "نعدو غير",
+   "code10": "C63",
+   "fr": "On compte seulement (le mot suit)"
+  },
+  {
+   "cle": "rc64a",
+   "texte": "نحسبو ونكبسو على كل حاجة",
+   "dire": "نحسبو ونكبسو على كل حاجة",
+   "guide": "\"n7esbou w nkebsou 3la koul 7aja\", we count and press on each thing (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-31730f6f"
+   ],
+   "avant": "نعدو ونكبسو على كل حاجة",
+   "code10": "C64",
+   "fr": "On compte et on appuie sur chaque chose"
+  },
+  {
+   "cle": "rc64b",
+   "texte": "نحسبو ونكبسو على كل حاجة",
+   "dire": "نْحَسبو ونكبسو على كل حاجة",
+   "guide": "\"n7esbou w nkebsou 3la koul 7aja\", we count and press on each thing (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-31730f6f"
+   ],
+   "avant": "نعدو ونكبسو على كل حاجة",
+   "code10": "C64",
+   "fr": "On compte et on appuie sur chaque chose"
+  },
+  {
+   "cle": "rc70a",
+   "texte": "نوريو التصويرة فالأول",
+   "dire": "نوريو التصويرة فالأول",
+   "guide": "\"nwerriw t-teswira f l-awal\", we show the picture first. the voice stays open because a word follows. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-53678bb2"
+   ],
+   "avant": "نقيسو الأول التصويرة",
+   "code10": "C70",
+   "fr": "On touche d’abord l’image (le mot suit)"
+  },
+  {
+   "cle": "rc70b",
+   "texte": "نوريو التصويرة فالأول",
+   "dire": "نوَرّيو التصويرة فالأوّل",
+   "guide": "\"nwerriw t-teswira f l-awal\", we show the picture first. the voice stays open because a word follows. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-53678bb2"
+   ],
+   "avant": "نقيسو الأول التصويرة",
+   "code10": "C70",
+   "fr": "On touche d’abord l’image (le mot suit)"
+  },
+  {
+   "cle": "rc88a",
+   "texte": "ننفخو على الريشة",
+   "dire": "ننفخو على الريشة",
+   "guide": "\"nenfkhou 3la r-richa\", we blow on the feather (3 = a clear ع; kh = خ). \"nenfkhou\" is one word: nen, then f, then khou; the n is never doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6321eb4e"
+   ],
+   "avant": "",
+   "code10": "C88",
+   "fr": "On souffle sur la plume"
+  },
+  {
+   "cle": "rc88b",
+   "texte": "ننفخو على الريشة",
+   "dire": "ننفخو عالريشة",
+   "guide": "\"nenfkhou 3la r-richa\", we blow on the feather (3 = a clear ع; kh = خ). \"nenfkhou\" is one word: nen, then f, then khou; the n is never doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6321eb4e"
+   ],
+   "avant": "",
+   "code10": "C88",
+   "fr": "On souffle sur la plume"
+  },
+  {
+   "cle": "rc89a",
+   "texte": "ننفخو على الشمعة",
+   "dire": "ننفخو على الشمعة",
+   "guide": "\"nenfkhou 3la ch-chem3a\", we blow on the candle (3 = a clear ع; kh = خ). \"nenfkhou\" is one word: nen, then f, then khou; the n is never doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5f54cc7d"
+   ],
+   "avant": "",
+   "code10": "C89",
+   "fr": "On souffle sur la bougie"
+  },
+  {
+   "cle": "rc89b",
+   "texte": "ننفخو على الشمعة",
+   "dire": "ننفخو عالشمعة",
+   "guide": "\"nenfkhou 3la ch-chem3a\", we blow on the candle (3 = a clear ع; kh = خ). \"nenfkhou\" is one word: nen, then f, then khou; the n is never doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5f54cc7d"
+   ],
+   "avant": "",
+   "code10": "C89",
+   "fr": "On souffle sur la bougie"
+  },
+  {
+   "cle": "rd15a",
+   "texte": "ننفخو النفاخة",
+   "dire": "ننفخو النفاخة",
+   "guide": "\"nenfkhou n-neffakha\", we blow up the balloon (kh = خ). \"nenfkhou\" is one word: nen, then f, then khou; the n is never doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e6cef58c"
+   ],
+   "avant": "",
+   "code10": "D15",
+   "fr": "On gonfle le ballon"
+  },
+  {
+   "cle": "rd15b",
+   "texte": "ننفخو النفاخة",
+   "dire": "ننفخو النّفّاخة",
+   "guide": "\"nenfkhou n-neffakha\", we blow up the balloon (kh = خ). \"nenfkhou\" is one word: nen, then f, then khou; the n is never doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e6cef58c"
+   ],
+   "avant": "",
+   "code10": "D15",
+   "fr": "On gonfle le ballon"
+  },
+  {
+   "cle": "rd16a",
+   "texte": "ننفخو بجهد فالتليفون باش تكبر النفاخة.",
+   "dire": "ننفخو بجهد فالتيليفون باش تكبر النفاخة.",
+   "guide": "\"nenfkhou b-jehd f t-tilifoun bach tekber n-neffakha\", we blow hard on the phone so that the balloon grows (kh = خ). \"nenfkhou\" is one word: nen, then f, then khou; the n is never doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-483bc681"
+   ],
+   "avant": "",
+   "code10": "D16",
+   "fr": "On souffle fort sur le téléphone pour que le ballon grandisse."
+  },
+  {
+   "cle": "rd16b",
+   "texte": "ننفخو بجهد فالتليفون باش تكبر النفاخة.",
+   "dire": "ننفخو بجهد فالتليفون، باش تكبر النفاخة.",
+   "guide": "\"nenfkhou b-jehd f t-tilifoun bach tekber n-neffakha\", we blow hard on the phone so that the balloon grows (kh = خ). \"nenfkhou\" is one word: nen, then f, then khou; the n is never doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-483bc681"
+   ],
+   "avant": "",
+   "code10": "D16",
+   "fr": "On souffle fort sur le téléphone pour que le ballon grandisse."
+  },
+  {
+   "cle": "rd21a",
+   "texte": "سالينا! برافو عليا!",
+   "dire": "سالينا! براڤو عليا!",
+   "guide": "\"salina! bravo 3liya!\", we finished! well done to me! (3 = a clear ع). a happy child voice, the two parts follow each other quickly; \"bravo\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2d0d5714"
+   ],
+   "avant": "",
+   "code10": "D21",
+   "fr": "On a fini ! Bravo à moi !"
+  },
+  {
+   "cle": "rd21b",
+   "texte": "سالينا! برافو عليا!",
+   "dire": "سالينا، براڤو عليّا!",
+   "guide": "\"salina! bravo 3liya!\", we finished! well done to me! (3 = a clear ع). a happy child voice, the two parts follow each other quickly; \"bravo\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2d0d5714"
+   ],
+   "avant": "",
+   "code10": "D21",
+   "fr": "On a fini ! Bravo à moi !"
+  },
+  {
+   "cle": "rd22a",
+   "texte": "فايق وماشي مزيان",
+   "dire": "فايق وماشي مزيان",
+   "guide": "\"faye9 w machi mezyan\", awake, and not feeling good (he) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5af00b38"
+   ],
+   "avant": "فايق وصعيب",
+   "code10": "D22",
+   "fr": "Réveillé, et c’est difficile (garçon)"
+  },
+  {
+   "cle": "rd22b",
+   "texte": "فايق وماشي مزيان",
+   "dire": "فايق و ماشي مَزيان",
+   "guide": "\"faye9 w machi mezyan\", awake, and not feeling good (he) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5af00b38"
+   ],
+   "avant": "فايق وصعيب",
+   "code10": "D22",
+   "fr": "Réveillé, et c’est difficile (garçon)"
+  },
+  {
+   "cle": "rd24a",
+   "texte": "فايقة وماشي مزيانة",
+   "dire": "فايقة وماشي مزيانة",
+   "guide": "\"fay9a w machi mezyana\", awake, and not feeling good (she) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e6ed866c"
+   ],
+   "avant": "فايقة وصعيبة",
+   "code10": "D24",
+   "fr": "Réveillée, et c’est difficile (fille)"
+  },
+  {
+   "cle": "rd24b",
+   "texte": "فايقة وماشي مزيانة",
+   "dire": "فايقة و ماشي مَزيانة",
+   "guide": "\"fay9a w machi mezyana\", awake, and not feeling good (she) (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e6ed866c"
+   ],
+   "avant": "فايقة وصعيبة",
+   "code10": "D24",
+   "fr": "Réveillée, et c’est difficile (fille)"
+  },
+  {
+   "cle": "rd26a",
+   "texte": "عيان وماشي مزيان",
+   "dire": "عيان وماشي مزيان",
+   "guide": "\"3yan w machi mezyan\", tired, and not feeling good (he) (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e346cc3f"
+   ],
+   "avant": "مرتاح وصعيب",
+   "code10": "D26",
+   "fr": "Reposé, et c’est difficile (garçon)"
+  },
+  {
+   "cle": "rd26b",
+   "texte": "عيان وماشي مزيان",
+   "dire": "عَيّان و ماشي مَزيان",
+   "guide": "\"3yan w machi mezyan\", tired, and not feeling good (he) (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e346cc3f"
+   ],
+   "avant": "مرتاح وصعيب",
+   "code10": "D26",
+   "fr": "Reposé, et c’est difficile (garçon)"
+  },
+  {
+   "cle": "rd28a",
+   "texte": "عيانة وماشي مزيانة",
+   "dire": "عيانة وماشي مزيانة",
+   "guide": "\"3yana w machi mezyana\", tired, and not feeling good (she) (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-7390dc23"
+   ],
+   "avant": "مرتاحة وصعيبة",
+   "code10": "D28",
+   "fr": "Reposée, et c’est difficile (fille)"
+  },
+  {
+   "cle": "rd28b",
+   "texte": "عيانة وماشي مزيانة",
+   "dire": "عَيّانة و ماشي مَزيانة",
+   "guide": "\"3yana w machi mezyana\", tired, and not feeling good (she) (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-7390dc23"
+   ],
+   "avant": "مرتاحة وصعيبة",
+   "code10": "D28",
+   "fr": "Reposée, et c’est difficile (fille)"
+  },
+  {
+   "cle": "rd31a",
+   "texte": "نختارو شكل ونرسموه بشوية. السماح واسع: الخط يقدر يعدي من الجناب.",
+   "dire": "نختارو شكل ونرسموه بشوية. السماح واسع: الخط يقدر يعدي من الجناب.",
+   "guide": "\"nekhtarou chkel w nressmouh b-chwia. s-sma7 wase3, l-khett y9der y3eddi men j-jnab\", we choose a shape and draw it slowly; the line may go over the edges (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق; kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-596acaad"
+   ],
+   "avant": "",
+   "code10": "D31",
+   "fr": "On choisit une forme et on la dessine doucement. Le trait peut dépasser."
+  },
+  {
+   "cle": "rd31b",
+   "texte": "نختارو شكل ونرسموه بشوية. السماح واسع: الخط يقدر يعدي من الجناب.",
+   "dire": "نختارو شكل، ونرسموه بشوية. السماح واسع، الخط يقدر يعدّي من الجناب.",
+   "guide": "\"nekhtarou chkel w nressmouh b-chwia. s-sma7 wase3, l-khett y9der y3eddi men j-jnab\", we choose a shape and draw it slowly; the line may go over the edges (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق; kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-596acaad"
+   ],
+   "avant": "",
+   "code10": "D31",
+   "fr": "On choisit une forme et on la dessine doucement. Le trait peut dépasser."
+  },
+  {
+   "cle": "rd35a",
+   "texte": "غادي نمشيو للجردة",
+   "dire": "غادي نمشيو لجَردة",
+   "guide": "\"ghadi nemchiw le-jerda\", we are going to the park. only ONE single short l before \"jerda\", never doubled, never \"lel\"; j as in the French word \"je\", said once. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ce9d72a3"
+   ],
+   "avant": "",
+   "code10": "D35",
+   "fr": "On va aller au parc"
+  },
+  {
+   "cle": "rd35b",
+   "texte": "غادي نمشيو للجردة",
+   "dire": "غادي نمشيو للجردة",
+   "guide": "\"ghadi nemchiw le-jerda\", we are going to the park. only ONE single short l before \"jerda\", never doubled, never \"lel\"; j as in the French word \"je\", said once. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ce9d72a3"
+   ],
+   "avant": "",
+   "code10": "D35",
+   "fr": "On va aller au parc"
+  },
+  {
+   "cle": "rd36a",
+   "texte": "واش نمشيو للجردة",
+   "dire": "واش نمشيو لجَردة؟",
+   "guide": "\"wach nemchiw le-jerda?\", shall we go to the park?. a real question, the voice goes up at the end; only ONE single short l before \"jerda\", never doubled, never \"lel\"; j as in the French word \"je\", said once. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d5a0f55c"
+   ],
+   "avant": "",
+   "code10": "D36",
+   "fr": "On va au parc ?"
+  },
+  {
+   "cle": "rd36b",
+   "texte": "واش نمشيو للجردة",
+   "dire": "واش نمشيو للجردة؟",
+   "guide": "\"wach nemchiw le-jerda?\", shall we go to the park?. a real question, the voice goes up at the end; only ONE single short l before \"jerda\", never doubled, never \"lel\"; j as in the French word \"je\", said once. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d5a0f55c"
+   ],
+   "avant": "",
+   "code10": "D36",
+   "fr": "On va au parc ?"
+  },
+  {
+   "cle": "rd7a",
+   "texte": "صوت خافت. صباح الخير!",
+   "dire": "صوت خافت، صباح الخير!",
+   "guide": "\"sowt khafet, sba7 l-khir!\", soft voice, good morning! (7 = a strong breathy ح; kh = خ). HOW TO SAY IT: very softly and gently, almost whispering, as if a baby is sleeping next to you, but every word is said to the end, first \"sowt khafet\", then \"sba7 l-khir\"",
+   "groupe": "voix",
+   "son": false,
+   "ids": [
+    "dit-f842019c"
+   ],
+   "avant": "",
+   "code10": "D7",
+   "fr": "Voix douce. Bonjour ! (exprès tout bas)"
+  },
+  {
+   "cle": "rd7b",
+   "texte": "صوت خافت. صباح الخير!",
+   "dire": "صوت خافت صباح الخير",
+   "guide": "\"sowt khafet, sba7 l-khir!\", soft voice, good morning! (7 = a strong breathy ح; kh = خ). HOW TO SAY IT: very softly and gently, almost whispering, as if a baby is sleeping next to you, but every word is said to the end, first \"sowt khafet\", then \"sba7 l-khir\"",
+   "groupe": "voix",
+   "son": false,
+   "ids": [
+    "dit-f842019c"
+   ],
+   "avant": "",
+   "code10": "D7",
+   "fr": "Voix douce. Bonjour ! (exprès tout bas)"
+  },
+  {
+   "cle": "rx1a",
+   "texte": "بغيت تعنيقة",
+   "dire": "بغيت تعنيقة",
+   "guide": "\"bghit t3ni9a\", I want a hug (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ccb04c18"
+   ],
+   "avant": "بغيت عنقة",
+   "code10": "X1",
+   "fr": "Je veux un câlin"
+  },
+  {
+   "cle": "rx1b",
+   "texte": "بغيت تعنيقة",
+   "dire": "بْغيت تْعنيقة",
+   "guide": "\"bghit t3ni9a\", I want a hug (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ccb04c18"
+   ],
+   "avant": "بغيت عنقة",
+   "code10": "X1",
+   "fr": "Je veux un câlin"
+  },
+  {
+   "cle": "rx2a",
+   "texte": "نعاودو بشوية.",
+   "dire": "نعاودو بشوية.",
+   "guide": "\"n3awdo b-chwia\", we start again slowly (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a74c624c"
+   ],
+   "avant": "نعاودو على مهلنا.",
+   "code10": "X2",
+   "fr": "On recommence tranquillement"
+  },
+  {
+   "cle": "rx2b",
+   "texte": "نعاودو بشوية.",
+   "dire": "نْعاودو بْشْوية.",
+   "guide": "\"n3awdo b-chwia\", we start again slowly (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a74c624c"
+   ],
+   "avant": "نعاودو على مهلنا.",
+   "code10": "X2",
+   "fr": "On recommence tranquillement"
   }
  ]
 }

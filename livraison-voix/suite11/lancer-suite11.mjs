@@ -1,4 +1,4 @@
-// lancer-suite11.mjs — Onzième passage : les 27 sons refusés, envoyés bruts (wav) à Claude, qui les nettoie.
+// lancer-suite11.mjs — Onzième passage : les 52 sons à refaire, envoyés bruts (wav) à Claude, qui les nettoie.
 // Aucune conversion sur ce PC. Lance : node lancer-suite11.mjs   (relançable : un essai déjà fait n'est jamais refait)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -46,6 +46,7 @@ voix('motw', 'V7,V8', '11,22,33');
 voix('motfr', 'V8', '11,22,33,44,55,66');
 voix('syllabe', 'V4,V8', '11,22,33,44');
 voix('phrase', 'V7,V8', '11,22,33,44');
+voix('voix', 'V9', '11,22,33,44,55,66');
 const total = envoyer();
 const muets = textes.filter((t) => !lire(path.join(SORTIE, 'journal.jsonl')).some((j) => j.texte === t.texte && j.statut !== 'ÉCHEC'));
 if (muets.length) console.log(`Textes sans aucun son : ${new Set(muets.map((t) => t.texte)).size}. Relance la même commande pour les reprendre.`);
