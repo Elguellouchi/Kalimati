@@ -24,7 +24,6 @@ export const TX_PT = {
   'adultLocked': '🔒 Com um adulto',
   'gamesTitle': '🎮 Os jogos para {name}',
   'gamesParentHint': 'Para o adulto: escolha o terapeuta e o local, depois um jogo.',
-  'gamesKidHint': 'Escolhe um jogo!',
   'orthoTitle': 'Oficina da Fala',
   'orthoSub': 'Articulação, frases, situações, sons',
   'orthoKid': '🔒 Com um adulto',

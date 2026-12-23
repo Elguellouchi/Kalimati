@@ -19,7 +19,6 @@ export const TX_DRA = {
   'adultLocked': '🔒 للكبار',
   'gamesTitle': '🎮 اللعبات ديال {name}',
   'gamesParentHint': 'للكبار: اختارو الشخص والبلاصة، ومن بعد اللعبة.',
-  'gamesKidHint': 'اختاري لعبة!',
   'orthoTitle': 'ورشة النطق',
   'orthoSub': 'النطق، الجمل، المواقف، الأصوات',
   'orthoKid': '🔒 للكبار',

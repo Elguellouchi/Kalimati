@@ -24,7 +24,6 @@ export const TX_DE = {
   'adultLocked': '🔒 Mit einem Erwachsenen',
   'gamesTitle': '🎮 Die Spiele für {name}',
   'gamesParentHint': 'Für Erwachsene: Wählen Sie die Fachperson und den Ort, dann ein Spiel.',
-  'gamesKidHint': 'Wähl ein Spiel!',
   'orthoTitle': 'Logopädie-Werkstatt',
   'orthoSub': 'Aussprache, Sätze, Situationen, Laute',
   'orthoKid': '🔒 Mit einem Erwachsenen',

@@ -17,7 +17,6 @@ export const TX_EN = {
   'adultLocked': '🔒 With a grown-up',
   'gamesTitle': '🎮 Games for {name}',
   'gamesParentHint': 'For the grown-up: choose the person, the place, then a game.',
-  'gamesKidHint': 'Choose a game!',
   'orthoTitle': 'Speech and language activities',
   'orthoSub': 'Speech sounds, words, sentences and situations',
   'orthoKid': '🔒 With a grown-up',

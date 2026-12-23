@@ -149,7 +149,7 @@ if (MODE === 'lecteur') {
   assert.ok(entendu.some((x) => x.startsWith('dr/')), 'la voix Achird du même texte');
   vider(); await S.speak('1'); await S.speak('Bravo !'); assert.deepEqual(entendu, ['dr/w-nombres-un', 'dr/w-base-bravo']);
   setDarijaScript('arabe'); setActiveLang('en');
-  vider(); const anglais = tx('gamesKidHint', 'en'); await S.speak(anglais); await S.sayWordIn('mot-inconnu-du-lexique', 'en');
+  vider(); const anglais = tx('gamesTitle', 'en'); await S.speak(anglais); await S.sayWordIn('mot-inconnu-du-lexique', 'en');
   assert.deepEqual(entendu, [`tel:en-GB:${anglais}`, 'tel:fr-FR:mot-inconnu-du-lexique']);
   const { pickVoice } = await import('../modules/voix-telephone.js');
   assert.deepEqual(['pt', 'zh', 'ar', 'fr'].map((l) => pickVoice(l).name), ['Joana', 'Tingting', 'Majed', 'Thomas'], 'A03-41');

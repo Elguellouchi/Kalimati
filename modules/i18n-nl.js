@@ -24,7 +24,6 @@ export const TX_NL = {
   'adultLocked': '🔒 Met een volwassene',
   'gamesTitle': '🎮 De spelletjes voor {name}',
   'gamesParentHint': 'Voor de volwassene: kies de begeleider en de plek, en dan een spel.',
-  'gamesKidHint': 'Kies een spelletje!',
   'orthoTitle': 'Logopedie-atelier',
   'orthoSub': 'Uitspraak, zinnen, situaties, klanken',
   'orthoKid': '🔒 Met een volwassene',

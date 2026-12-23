@@ -24,7 +24,6 @@ export const TX_ZH = {
   'adultLocked': '🔒 和大人一起',
   'gamesTitle': '🎮 {name}的游戏',
   'gamesParentHint': '给大人：先选择训练老师和地点，再选一个游戏。',
-  'gamesKidHint': '选一个游戏吧！',
   'orthoTitle': '言语训练工作坊',
   'orthoSub': '发音、句子、情境、声音',
   'orthoKid': '🔒 和大人一起',

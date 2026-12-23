@@ -39,7 +39,6 @@ const TX = {
     adultLocked: '🔒 Avec un adulte',
     gamesTitle: '🎮 Les jeux pour {name}',
     gamesParentHint: 'Pour l’adulte : choisissez l’intervenant et le lieu, puis un jeu.',
-    gamesKidHint: 'Choisis un jeu !',
     orthoTitle: 'Atelier Orthophonie',
     orthoSub: 'Articulation, phrases, situations, sons',
     orthoKid: '🔒 Avec un adulte',

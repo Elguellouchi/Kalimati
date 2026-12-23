@@ -19,7 +19,6 @@ export const TX_AR = {
   'adultLocked': '🔒 مع شخص كبير',
   'gamesTitle': '🎮 ألعاب {name}',
   'gamesParentHint': 'للكبير: اختاروا المرافق والمكان ثم اللعبة',
-  'gamesKidHint': 'اختاري لعبة',
   'orthoTitle': 'ورشة الأرطوفونيا',
   'orthoSub': 'كلام، جمل، مواقف، أصوات',
   'orthoKid': '🔒 مع شخص كبير',

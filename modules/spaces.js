@@ -410,16 +410,11 @@ export function createNavigator(app) {
       const online = typeof navigator === 'undefined' ? true : navigator.onLine;
       if (reason === 'levelup' && followsLevel(goalId, online)) void relancerApresBravo();
     });
-    // Lot AL (A18-17) : « Fini » en fin de séance ramène à la liste. La carte de fin ne reste pas sur l'écran suivant.
-    const onFini = (event) => { if (event.detail?.goalId === goalId) back(); };
-    document.addEventListener('kalimati-session-fini', onFini);
     cleanups.push(() => {
       relance += 1;
       unmount();
       if (bar) bar.cleanup();
       offLevel();
-      document.removeEventListener('kalimati-session-fini', onFini);
-      document.querySelectorAll('.session-end-card, .session-announce').forEach((el) => el.remove());
     });
     const title = goalTitle(goal, app.state.lang);
     const group = groupOfGoal(goalId);

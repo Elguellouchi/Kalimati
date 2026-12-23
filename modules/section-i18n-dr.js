@@ -18,7 +18,6 @@ export const TX_DR = {
   'adultLocked': '🔒 M3a chi kbir',
   'gamesTitle': '🎮 L3ab dyal {name}',
   'gamesParentHint': 'L kbir: khtar chkun m3aha w fin, 3ad l3ba.',
-  'gamesKidHint': 'Khtari l3ba',
   'orthoTitle': 'Wrcha dyal lhdra',
   'orthoSub': 'Not9, jmal, mawa9if, swat',
   'orthoKid': '🔒 M3a chi kbir',

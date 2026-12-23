@@ -172,11 +172,12 @@ const cartes = defaultCards(); const carteDe = new Map(cartes.map((c) => [c.id, 
 const { LOCALES } = await importer('modules/locales-data.js');
 {
   const fautes = []; let passees = 0; const fr = json('locales/fr.json');
+  // Sept mots du lexique, sans carte de départ, ont leur mot arabe ici (A18-23).
+  const motsLexique = new Map((await importer('modules/lexique-data.js')).LEXIQUE.words.map((w) => [w.wordId, w.fr]));
   const AMAZIGH = ['rif', 'shi', 'tzm', 'zgh'];
   // Menus amazighs incomplets et connus (relecture d'un locuteur attendue, test-lot4-qualite) : 12 clés, les mêmes dans les 4 variétés.
   const attente = new Exceptions('menus amazighs', Object.keys(fr.ui).filter((k) => !(k in json('locales/shi.json').ui)));
   if (attente.tout.size > 12) fautes.push(`menus amazighs : ${attente.tout.size} clés manquantes, 12 connues`);
-  const attenteLatin = new Exceptions('darija latine', ['talkHintIdle', 'talkHintAdult', 'talkHintWord', 'talkHintWords', 'gridEmpty', 'adultOptions']);
   for (const f of dossier('locales/')) {
     const l = f.slice(0, -5); const o = json(`locales/${f}`); const servi = LOCALES[l];
     if (o.code !== l) fautes.push(`${f} : code ${o.code}`);
@@ -195,11 +196,12 @@ const { LOCALES } = await importer('modules/locales-data.js');
       if (l !== 'ar' && l !== 'dr' && ARABE.test(v)) fautes.push(`${f} ${k} : lettres arabes, ${court(v)}`);
     }
     for (const [k, v] of Object.entries(o.uiLatin || {})) { passees += 1; if (!(k in fr.ui)) fautes.push(`${f} uiLatin ${k} : clé inconnue`); if (ARABE.test(v)) fautes.push(`${f} uiLatin ${k} : lettres arabes`); if (trous(v) !== trous(fr.ui[k])) fautes.push(`${f} uiLatin ${k} : variables différentes`); }
-    if (o.uiLatin) for (const k of Object.keys(fr.ui)) if (!(k in o.uiLatin) && !attenteLatin.a(k)) fautes.push(`${f} : menu latin « ${k} » manquant`);
+    if (o.uiLatin) for (const k of Object.keys(fr.ui)) if (!(k in o.uiLatin)) fautes.push(`${f} : menu latin « ${k} » manquant`);
     const mots = Object.entries(o.lexicon || {});
     if (mots.length) for (const c of cartes) if (!o.lexicon[c.id]) fautes.push(`${f} : carte ${c.id} sans mot`);
     for (const [id, e] of mots) {
       passees += 1;
+      if (l === 'ar' && motsLexique.has(id)) { if (e.whenFr !== motsLexique.get(id)) fautes.push(`${f} ${id} : le mot du lexique est « ${motsLexique.get(id)} », pas « ${e.whenFr} »`); if (!ARABE.test(e.label)) fautes.push(`${f} ${id} : mauvaise écriture`); continue; }
       if (!carteDe.has(id)) { fautes.push(`${f} : carte inconnue ${id}`); continue; }
       if (e.whenFr && e.whenFr !== carteDe.get(id).fr) fautes.push(`${f} ${id} : la carte s’appelle « ${carteDe.get(id).fr} », pas « ${e.whenFr} »`);
       const attendu = l === 'ar' ? ARABE : l === 'zh' ? HAN : LATIN;
@@ -210,7 +212,7 @@ const { LOCALES } = await importer('modules/locales-data.js');
       if (!genre && ((l === 'ar' && id.startsWith('c-emotions-')) || (l === 'pt' && id === 'c-base-merci'))) fautes.push(`${f} ${id} : une seule forme pour garçon et fille`);
     }
   }
-  regle('locales/*.json : menus, 10 catégories et cartes complets, bonne écriture, copie servie à jour', passees, [...fautes, ...attente.fin(), ...attenteLatin.fin()]);
+  regle('locales/*.json : menus, 10 catégories et cartes complets, bonne écriture, copie servie à jour', passees, [...fautes, ...attente.fin()]);
 }
 
 // ---------- 6. Lexique et mots des jeux ----------

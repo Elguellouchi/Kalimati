@@ -24,7 +24,6 @@ export const TX_TR = {
   'adultLocked': '🔒 Bir yetişkinle',
   'gamesTitle': '🎮 {name} için oyunlar',
   'gamesParentHint': 'Yetişkin için: uzmanı ve yeri seçin, sonra bir oyun seçin.',
-  'gamesKidHint': 'Bir oyun seç!',
   'orthoTitle': 'Dil ve Konuşma Atölyesi',
   'orthoSub': 'Sesletim, cümleler, durumlar, sesler',
   'orthoKid': '🔒 Bir yetişkinle',
