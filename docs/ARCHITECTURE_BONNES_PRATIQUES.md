@@ -108,7 +108,7 @@ Statut au 21/11/2026 : **Livré v10.15** = nouveau dans cette version · **Prés
 | 24 | D’abord/Ensuite + choix A/B | Partiel | Exercice A.3, mode « Maintenant/Ensuite » du planning ; écran de choix binaire en feuille de route |
 | 26 | Mission réelle + auto-évaluation | Partiel | Missions « En vrai » existantes ; auto-évaluation enfant 😊/🤔 en feuille de route |
 | 29 | Pastilles d'interruption | **Livré v10.15** | Oui, Non, « Attends, je prépare ma phrase ! », Aide-moi : parlent sans vider la phrase |
-| 31 | Annulé ❌ + double minuteur | **Livré v10.15** (annulé) | Étape annulée gardée avec croix rouge rassurante + « Rétablir » ; double minuteur existant |
+| 31 | Annulé (sans signe depuis la 11.07) + double minuteur | **Livré v10.15** (annulé) | Étape annulée gardée, barrée, avec le mot « Annulé » + « Rétablir » ; double minuteur existant |
 
 ### Axe 4 — Cognition MITA, multisensoriel, parcours guidé
 

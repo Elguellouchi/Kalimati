@@ -62,7 +62,7 @@ export const TX_AR = {
   'smallSteps': '👆 خطوات صغيرة',
   'replace': '🔄 استبدال',
   'notToday': '🙈 ليس اليوم',
-  'annulled': 'ألغيت ❌',
+  'annulled': 'ألغيت',
   'restoreStep': '↩ إعادة',
   'launchTimer': '▶ بدء الوقت',
   'timeNext': '🌟 حان وقت الانتقال إلى التالي',

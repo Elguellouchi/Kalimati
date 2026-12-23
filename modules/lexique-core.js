@@ -1,15 +1,16 @@
 // lexique-core.js — règles pures du lexique : relecture, fusion, places et filtres de la grille.
 // v10.68 (vague 6) : l'import CSV, la validation et la génération ont quitté ce fichier pour
 // ./lexique-import.js, chargé seulement par les outils. Ce qui reste ici tourne sur le premier écran.
-// Dépendances : data.js, lexique-forms-data.js.
+// Dépendances : data.js, lexique-forms-data.js, carte-d-usine.js.
 // API exportée : normalizeForbiddenText, containsForbiddenName, textProblem, computeReviewStatus,
 //   isLexicallyCustomized, matchesHistoricalCard, sanitizeLexiconMetadata, mergeLexicalCard,
 //   planLexiqueApplication, cardPassesReviewFilter, computeLexiqueStats, legacyIdOf, supprimeesUneParUne, LEVELS, ROLES, FUNCTIONS.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-lexique.mjs, tools/test-lot-al-a06.mjs.
+// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-lexique.mjs, tools/test-lot-al-a06.mjs, tools/test-reponses-p.mjs.
 import { CATEGORIES, defaultCards } from '../data.js';
 import { wordForms, hasForms, sanitizeForms } from './lexique-forms-data.js';
+import { CHAMPS_POSES, aSonMediaOuMasquee, datesDeLot, lireValeursPosees, motDeLaFamille, toucheeParLaFamille, valeursPosees } from './carte-d-usine.js';
 
 export const LEVELS = ['noyau', 'frange'];
 export const ROLES = ['person', 'verb', 'noun', 'adj', 'social'];
@@ -72,11 +73,9 @@ function sameText(left, right) {
   return (left ?? '') === (right ?? '');
 }
 
+// 11.07 (réponse 62) : une carte corrigée par le lexique n'est plus prise pour une carte de la famille (voir carte-d-usine.js).
 export function isLexicallyCustomized(card, baseline) {
-  if (card?.lexicon?.customized === true) return true;
-  const reference = baseline || (BASE_CARD_IDS.has(card?.id) ? defaultCards().find((entry) => entry.id === card.id) : null);
-  if (!reference) return false;
-  return CUSTOM_FIELDS.some((field) => !sameText(card[field], reference[field]));
+  return motDeLaFamille(card, { usine: baseline || (BASE_CARD_IDS.has(card?.id) ? defaultCards().find((entry) => entry.id === card.id) : null) });
 }
 
 export function matchesHistoricalCard(card, word, defaults = defaultCards()) {
@@ -97,16 +96,19 @@ function reviewStatus(word) {
   });
 }
 
-function lexiconMetadata(word, card, revision, baseline) {
+// `touchee` : la famille a changé cette carte. Les dernières valeurs posées par le lexique (applied) restent alors celles d'avant.
+function lexiconMetadata(word, card, revision, { baseline, touchee = false, lots } = {}) {
   const previous = card?.lexicon || {};
   const legacy = previous.legacy === true || Boolean(word.legacyId && card?.id === word.legacyId && baseline);
   const forms = wordForms(word);
+  const applied = touchee || !baseline ? previous.applied : valeursPosees(word); // seulement pour une carte de départ : ailleurs, la marque suffit
   return {
     ...previous,
     forms,
+    ...(applied ? { applied } : {}),
     owned: true,
     legacy,
-    customized: previous.customized === true || isLexicallyCustomized(card, baseline),
+    customized: motDeLaFamille(card, { usine: baseline, word, lots }),
     wordId: word.wordId,
     revision,
     niveau: word.niveau,
@@ -157,6 +159,8 @@ export function sanitizeLexiconMetadata(raw) {
     dateRevision,
     secondVoice,
   };
+  const applied = lireValeursPosees(raw.applied, cleanLexiconText);
+  if (applied) metadata.applied = applied;
   const forms = sanitizeForms(raw.forms, cleanLexiconText);
   if (hasForms(forms)) metadata.forms = forms;
   return { ...metadata, status: computeReviewStatus(metadata) };
@@ -177,17 +181,18 @@ export function mergeLexicalCard(local, incoming, { defaultCards: defaults = def
     if (!remoteLexicon.legacy || !matchesHistoricalCard(local, word, defaults)) return null;
   }
   const baseline = defaults.find((card) => card.id === local.id);
-  const localCustomized = localLexicon?.customized === true || isLexicallyCustomized(local, baseline);
-  const customized = localCustomized || remoteLexicon.customized === true || isLexicallyCustomized(incoming, baseline);
+  const localCustomized = isLexicallyCustomized(local, baseline);
+  // 11.07 (réponse 62) : l'autre téléphone, resté en 11.06, marque à tort une carte que le lexique d'ici vient de corriger.
+  const customized = localCustomized || isLexicallyCustomized({ ...incoming, lexicon: { ...remoteLexicon, applied: remoteLexicon.applied || localLexicon?.applied } }, baseline);
   const localRank = localLexicon ? ['brouillon', 'relu-langue', 'relu-clinique'].indexOf(computeReviewStatus(localLexicon)) : -1;
   const remoteRank = ['brouillon', 'relu-langue', 'relu-clinique'].indexOf(computeReviewStatus(remoteLexicon));
   const source = remoteRank > localRank ? { card: incoming, lexicon: remoteLexicon } : { card: local, lexicon: localLexicon };
   const next = { ...local };
-  if (!customized) {
-    next.fr = source.card.fr;
-    next.dr = source.card.dr;
-    next.ar = source.card.ar;
-  } else if (!localCustomized) {
+  // Une carte d'ici avec une photo ou une voix de la famille, ou masquée, garde son mot et son image (réponses 61 et 62).
+  const recoitLeMot = !customized && source.card === incoming && !aSonMediaOuMasquee(local);
+  if (recoitLeMot) {
+    for (const field of CHAMPS_POSES) if (Object.hasOwn(incoming, field)) next[field] = incoming[field];
+  } else if (customized && !localCustomized) {
     // Lot AL (A06-20) : le mot a été réécrit par la famille sur l'autre téléphone, celui d'ici est resté d'usine. Avant, la carte
     // était marquée « personnalisée » ici avec l'ancien texte : le mot de la famille n'arrivait jamais.
     for (const field of FAMILY_TEXT) if (Object.hasOwn(incoming, field)) next[field] = incoming[field];
@@ -197,6 +202,8 @@ export function mergeLexicalCard(local, incoming, { defaultCards: defaults = def
     customized,
     status: computeReviewStatus(source.lexicon),
   };
+  const applied = recoitLeMot && baseline ? lireValeursPosees(next, cleanLexiconText) : localLexicon?.applied;
+  if (applied) next.lexicon.applied = applied; else delete next.lexicon.applied;
   const localUpdatedAt = Number(local.updatedAt);
   const remoteUpdatedAt = Number(incoming.updatedAt);
   if (Number.isFinite(localUpdatedAt) || Number.isFinite(remoteUpdatedAt)) {
@@ -236,6 +243,8 @@ export function supprimeesUneParUne(marks) {
 
 // `supprimees` : cartes à ne pas ramener. Le plan ne date jamais une carte (A06-19) : la date de modification est celle de la famille, et
 // appliquer le lexique n'est pas un choix de la famille. Une date écrite en texte par une ancienne version ne vaut rien : elle est retirée.
+// 11.07 (réponses 61 et 62) : à chaque application, une carte jamais touchée par la famille prend le mot, l'image et la couleur du lexique.
+// Une carte touchée ne bouge pas (`photos`, `voix` : voir carte-d-usine.js).
 export function planLexiqueApplication({
   words = [],
   cards = [],
@@ -244,6 +253,8 @@ export function planLexiqueApplication({
   supprimees = new Set(),
   maxRows = Infinity,
   defaultCards: defaults = defaultCards(),
+  photos,
+  voix,
 } = {}) {
   const additions = [];
   const updates = [];
@@ -260,6 +271,7 @@ export function planLexiqueApplication({
   const byLexiconId = new Map();
   const byCardId = new Map();
   const defaultsById = new Map(defaults.map((card) => [card.id, card]));
+  const lots = datesDeLot(cards);
   let nextOrder = 0;
 
   for (const card of cards) {
@@ -312,18 +324,12 @@ export function planLexiqueApplication({
         continue;
       }
       const baseline = defaultsById.get(card.id);
-      const lexicon = lexiconMetadata(word, card, revision, baseline);
-      const customized = lexicon.customized;
-      const next = {
-        ...card,
-        fr: customized ? card.fr : word.fr,
-        dr: customized ? card.dr : word.drLat,
-        ar: customized ? card.ar : word.drAr,
-        lexicon,
-      };
+      const touchee = toucheeParLaFamille(card, word, { usine: baseline, photos, voix, lots });
+      const lexicon = lexiconMetadata(word, card, revision, { baseline, touchee, lots });
+      const posees = valeursPosees(word);
+      const next = { ...card, ...(touchee ? {} : posees), lexicon };
       if (!card.wordId && lexicon.legacy) next.wordId = card.id;
-      const lexicalChange = !sameValue(card.fr, next.fr) || !sameValue(card.dr, next.dr) || !sameValue(card.ar, next.ar)
-        || !sameValue(card.lexicon, next.lexicon) || !sameValue(card.wordId, next.wordId);
+      const lexicalChange = [...CHAMPS_POSES, 'lexicon', 'wordId'].some((field) => !sameValue(card[field], next[field]));
       if (!lexicalChange) {
         report.unchanged += 1;
         continue;
@@ -331,7 +337,7 @@ export function planLexiqueApplication({
       if (typeof next.updatedAt === 'string') next.updatedAt = null;
       updates.push(next);
       changed.push(next);
-      if (customized) report.customizedPreserved += 1;
+      if (lexicon.customized || CHAMPS_POSES.some((field) => !sameText(next[field], posees[field]))) report.customizedPreserved += 1;
       continue;
     }
 

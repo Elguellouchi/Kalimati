@@ -223,7 +223,8 @@ test.describe('Lot K — vrai Safari 390 × 664', () => {
     console.log('K0 b — après 3 cartes :', JSON.stringify(measure));
     expect(measure.fullRows, `3 cartes : ${JSON.stringify(measure.rows)}`).toBeGreaterThanOrEqual(3);
     const strip = await page.locator('#strip-cards .label').allTextContents();
-    for (const word of three) expect(strip.join(' ')).toContain(word);
+    // 11.07 (réponse 52) : la bande écrit la phrase comme le cadre, le deuxième mot en minuscule.
+    for (const word of three) expect(strip.join(' ').toLowerCase()).toContain(word.toLowerCase());
   });
 
   test('c — chaque carte visible a son image et son libellé, aucune coupée en haut', async ({ page }) => {

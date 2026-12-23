@@ -3,13 +3,13 @@
 // Avant : le coin calme et « Je me sens » restaient en français dans ces langues, lus par une voix étrangère.
 // L'amazigh n'est pas inventé ici : il reste en français, dit par la voix française. Darija : phrases enregistrées des écrans.
 // Dépendances : languages.js, section-i18n.js, morphology.js, texte-dit.js.
-// API exportée : motEmotion, phraseEmotion, moyenDeCalme, texteCalme, traduitIci, LANGUES_TRADUITES, TEXTES_CALME, MOYENS_DE_CALME.
+// API exportée : motEmotion, motVisage, carteVisage, darijaDuVisage, phraseEmotion, moyenDeCalme, texteCalme, traduitIci, LANGUES_TRADUITES, TEXTES_CALME, MOYENS_DE_CALME.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-al-a15.mjs.
-import { cardWord, hasWord } from './languages.js';
+// Tests : tools/test-lot-al-a15.mjs, tools/test-reponses-p.mjs.
+import { cardWord, formatDarijaText, hasWord } from './languages.js';
 import { emotionLabel } from './section-i18n.js';
-import { getChildGender } from './morphology.js';
+import { childGenderKnown, getChildGender } from './morphology.js';
 import { noter } from './texte-dit.js';
 
 export const LANGUES_TRADUITES = ['en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
@@ -30,6 +30,26 @@ export function motEmotion(emotion, lang) {
   const mot = { id: carte[0], fr: carte[1], gram: 'adj' };
   return noter(cardWord(mot, lang), lang, { traduit: hasWord(mot, lang) });
 }
+
+// ---------- Les quatre visages de la page Émotions ----------
+// 11.07 (réponse 9) : « En colère » = مقلق et « Calme » = هادي, le même mot écrit et dit. [lettres arabes, lettres latines],
+// au masculin puis au féminin : l'accord ne suit l'enfant que si le parent a répondu « fille » (sinon les mots d'Aziz, comme avant).
+const VISAGES_DR = {
+  content: [['فرحان', 'Ferhan'], ['فرحانة', 'Ferhana']],
+  triste: [['حزين', 'Hazine'], ['حزينة', 'Hazina']],
+  colere: [['مقلق', 'Mqele9'], ['مقلقة', 'Mqel9a']],
+  calme: [['هادي', 'Hadi'], ['هادية', 'Hadya']],
+};
+// Rend { ar, dr } : le mot darija d'un visage. aSaVoix (speech.js) : sans son enregistré au féminin (« هادية »), le mot reste celui qui en a un.
+function darijaVisage(id, aSaVoix) {
+  const [masculin, feminin] = VISAGES_DR[id];
+  const [ar, dr] = childGenderKnown() && !garcon() && aSaVoix(feminin[0]) ? feminin : masculin;
+  return { ar, dr };
+}
+export const carteVisage = (id) => ({ id: CARTES[id][0], fr: CARTES[id][1], gram: 'adj' });
+export const motVisage = (id, lang, aSaVoix = () => true) => (lang === 'dr' ? formatDarijaText(darijaVisage(id, aSaVoix)) : motEmotion({ id, fr: CARTES[id][1] }, lang));
+// Le mot darija en lettres arabes, montré en petit sous le mot des autres langues.
+export const darijaDuVisage = (id, aSaVoix = () => true) => darijaVisage(id, aSaVoix).ar;
 
 // ---------- « Je suis un peu triste » ----------
 // Pour chaque langue : la phrase simple, puis un peu / assez / très.

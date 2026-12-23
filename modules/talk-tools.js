@@ -108,8 +108,10 @@ export function createTalkTools(app) {
   }
 
   const childCards = () => state.cards.filter((card) => cardPassesReviewFilter(card, { parent: false, onlyReviewed: state.onlyReviewed }));
+  // 11.07 (réponse 63) : seul ce que le parent a masqué retire un dessin. Une carte du lexique pas encore relue reste cachée,
+  // mais le dessin d'avant (ciseaux, douche, savon…) reste dans les lieux, les scènes et le porte-clés.
   const excludedCardWords = () => state.cards
-    .filter((card) => !cardPassesReviewFilter(card, { parent: false, onlyReviewed: state.onlyReviewed }))
+    .filter((card) => card.hidden === true)
     .flatMap((card) => [label(card), card.fr, card.dr, card.ar]);
   const toolCards = () => state.parent ? state.cards.filter((card) => !card.hidden) : childCards();
   const toolExcludedWords = () => state.parent ? [] : excludedCardWords();
@@ -258,7 +260,7 @@ export function createTalkTools(app) {
     const preview = h('p', { class: 'note', 'aria-live': 'polite' }, placeEditorMsg);
     const limit = h('p', { class: 'note', 'aria-live': 'polite' }, placeEditorLimit);
     placeEditorMsg = ''; placeEditorLimit = '';
-    // Lot AL (A09-38) : l'aperçu cherche les images comme la vue de l'enfant : une carte masquée ou pas encore relue n'y est pas.
+    // Lot AL (A09-38) : l'aperçu cherche les images comme la vue de l'enfant : une carte masquée n'y est pas.
     const cases = (options = {}) => boardItems({ text: words.value.slice(0, BOARD_MAX_TEXT) }, childCards(), (c) => [label(c), c.fr, c.dr, c.ar], { excludedWords: excludedCardWords(), ...options });
     const enTrop = () => {
       const n = cases({ limit: Infinity }).length - BOARD_MAX_ITEMS;

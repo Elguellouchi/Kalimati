@@ -1129,7 +1129,7 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
   font-size: clamp(56px, 18vw, 140px); font-weight: 900; letter-spacing: .04em;
 }
 .pause-banner[hidden] { display: none; }
-body.paused .talk-rail { display: none; }
+body.paused :is(.talk-rail, .oups-ligne) { display: none; }
 /* Double sécurité quand `inert` n'existe pas : aucune touche ne passe pendant la pause. */
 body.paused :is(#view, #strip, #spaces, #morph-slot) { pointer-events: none; }
 
@@ -2380,6 +2380,9 @@ body.uppercase .coach-sentence strong { text-transform: uppercase; letter-spacin
 .rail-cards::-webkit-scrollbar { display: none; }
 @media (prefers-color-scheme: dark) { .rail-chip { background: #2A2313; border-color: #8A6D2B; color: var(--text); } }
 
+/* 11.07 (réponse 60) : « Oups » seul, sous la grille, sur téléphone seulement (règle à 600 px plus bas). */
+.oups-ligne { display: none; }
+
 /* Pépite 1 : le mot de l'autre langue, sous le mot parlé, sur la même carte (aucune carte ne bouge). */
 .card .twin-label {
   font-size: clamp(11px, 2.6vw, 15px); font-weight: 700; color: var(--muted);
@@ -2807,7 +2810,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
      2. une ligne de mots de base toujours là (Je veux, Aide-moi, Encore, Fini, Oui, Non) ;
      3. les dossiers de couleur ;
      4. la grille des choix prend TOUT le reste et défile seule.
-   La barre des mots rapides du bas disparaît sur téléphone : la ligne de base la remplace.
+   La barre des mots rapides du bas disparaît sur téléphone. 11.07 (réponse 60) : « Oups » y reste, seul.
    ============================================================ */
 @media (max-width: 600px) {
   /* Écran fixe pour l'enfant ; en mode parent ou « Je montre », la page défile comme avant (outils adulte ouverts). */
@@ -2831,6 +2834,8 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
     flex: none; overflow: visible;
     gap: 8px;
   }
+  body:not(.paused) .talk > .board-scroll > .oups-ligne { display: flex; justify-content: center; padding: 6px 12px; }
+  .oups-ligne .rail-chip { flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 4px 18px; font-size: 15px; }
   /* Les suggestions ne sont plus une bande figée : elles se lisent sous la grille. */
   /* Lot K bis (KB3) : mêmes marges que SUGGESTIONS (12 px), cadre jamais collé au bord. */
   /* Phrase en haut plus basse : une ligne de cartes, ▶ à côté. */
@@ -2852,6 +2857,11 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 }
 @media (max-width: 360px) {
   .coach-sentence { display: none; }
+}
+/* « Oups » reste en bas de la grille quand l'écran est assez haut. Plus petit, il se lit juste sous la grille :
+   trois rangées de cartes entières restent visibles. */
+@media (max-width: 600px) and (min-height: 740px) {
+  .talk > .board-scroll > .oups-ligne { position: sticky; bottom: 0; z-index: 4; background: var(--bg); }
 }
 
 /* v10.32 — Phrase écrite par l'adulte → images (pépite DictaPicto). */

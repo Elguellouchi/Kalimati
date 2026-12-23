@@ -117,7 +117,7 @@ const mot = (c, id) => c.record({ cards: [{ id }], source: 'enfant', mode: 'cart
   const entries = [...dit('req-aide', 5), ...dit('emotion-colere', 3), ...dit('c-manger-pain', 2), ...dit('c-base-non', 1)];
   const lire = (lang, script) => us.calculateUtteranceStats(entries, { cards: defaultCards(), lang, script, period: 'all', date: new Date(2026, 11, 23) }).enfant;
   assert.deepEqual(lire('fr').topWords.map((w) => `${w.label}×${w.count}`), ['Aide×5', 'En colère×3', 'Pain×2', 'Non×1'], 'A17-29');
-  assert.deepEqual(lire('dr').topWords.map((w) => w.label), ['عاوني', 'معصب', 'خبز', 'لا'], 'A17-31 : darija en lettres arabes');
+  assert.deepEqual(lire('dr').topWords.map((w) => w.label), ['عاوني', 'مقلق', 'خبز', 'لا'], 'A17-31 : darija en lettres arabes ; 11.07 (réponse 9) : « en colère » = مقلق');
   assert.equal(lire('dr', 'latin').topWords[2].label, 'Khobz');
   assert.deepEqual(lire('fr').functions, { demande: 5, commentaire: 3, refus: 1, social: 0, question: 0, 'non classé': 2 }, 'A17-30');
   assert.equal(us.functionsReadable({ enfant: { occurrences: 10, functions: { 'non classé': 9 } } }), false);

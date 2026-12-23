@@ -67,7 +67,7 @@ export const TX_ZH = {
   'smallSteps': '👆 小步骤',
   'replace': '🔄 替换',
   'notToday': '🙈 今天不做',
-  'annulled': '已取消 ❌',
+  'annulled': '已取消',
   'restoreStep': '↩ 恢复',
   'launchTimer': '▶ 开始沙漏',
   'timeNext': '🌟 该做下一件事了',
@@ -476,7 +476,7 @@ export const CLINIC_ZH = {
   'askWant': '你想要什么？',
   'askWhere': '你想去哪里？',
   'askWhat': '发生什么事了？',
-  'annulled': '已取消 ❌',
+  'annulled': '已取消',
   'restoreStep': '↩ 恢复',
   'tremor': '🖐️ 防抖（松手时才算点击）',
 };

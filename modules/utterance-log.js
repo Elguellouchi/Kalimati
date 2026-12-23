@@ -20,6 +20,9 @@ const WORD_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const ENTRY_ID = /^u-\d{10,16}-[a-f0-9]{8}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LANG = /^[a-z]{2,3}$/;
+// 11.07 (réponse 52) : le moment de la phrase (Hier / Maintenant / Après), pour écrire « Je veux manger du pain » dans le journal. Les lignes déjà
+// enregistrées n'ont pas ce champ : elles gardent leur liste de mots, rien n'est réécrit. Un ancien téléphone l'ignore.
+const TEMPS = ['present', 'past', 'future'];
 const PAGE = /^(?:base:[a-z0-9_-]{1,64}|place:[A-Za-z0-9_.:-]{1,96}|scene:[A-Za-z0-9_.:-]{1,96}|toilet|phrase)$/;
 
 const pad = (value) => String(value).padStart(2, '0');
@@ -56,7 +59,7 @@ export function validateUtteranceLogEntry(raw) {
   if (typeof lang !== 'string' || !LANG.test(lang)) return null;
   if (typeof page !== 'string' || !PAGE.test(page)) return null;
   if (session !== null && !isMeasureSessionId(session)) return null;
-  return { id, ts, day, wordIds: [...wordIds], source, mode, lang, page, session };
+  return { id, ts, day, wordIds: [...wordIds], source, mode, lang, page, session, ...(mode === 'phrase' && TEMPS.includes(raw.temps) ? { temps: raw.temps } : {}) };
 }
 
 function randomHex(random) {
@@ -86,6 +89,7 @@ export function buildUtteranceEntry(context = {}, options = {}) {
     mode: context.mode,
     lang: context.lang,
     page: context.page,
+    temps: context.temps,
     session: isMeasureSessionId(options.session) ? options.session : null,
   });
 }

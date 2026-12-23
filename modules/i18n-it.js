@@ -67,7 +67,7 @@ export const TX_IT = {
   'smallSteps': '👆 piccoli passi',
   'replace': '🔄 Sostituisci',
   'notToday': '🙈 Non oggi',
-  'annulled': 'Annullato ❌',
+  'annulled': 'Annullato',
   'restoreStep': '↩ Ripristina',
   'launchTimer': '▶ Avvia la clessidra',
   'timeNext': '🌟 È ora di passare al prossimo',
@@ -476,7 +476,7 @@ export const CLINIC_IT = {
   'askWant': 'Cosa vuoi?',
   'askWhere': 'Dove vuoi andare?',
   'askWhat': 'Cosa succede?',
-  'annulled': 'Annullato ❌',
+  'annulled': 'Annullato',
   'restoreStep': '↩ Ripristina',
   'tremor': '🖐️ Anti-tremore (tocco al rilascio)',
 };

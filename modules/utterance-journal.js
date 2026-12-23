@@ -271,14 +271,16 @@ export function utteranceJournalScreen(nav) {
       const stats = calculateUtteranceStats(entries, { period, cards, lang: lang() });
       const arabicWords = ['dr', 'ar'].includes(lang());
       const wordText = (word) => (arabicWords ? word.label : [word.fr, word.dr].filter(Boolean).join(' — ')) || 'carte indisponible';
+      const phraseText = (phrases) => phrases[lang()] || (arabicWords ? '' : phrases.fr);
       const periodLabel = PERIODS.find(([value]) => value === period)?.[1] || 'Tout';
       const sheet = h('article', { class: 'utterance-print-sheet' },
         h('h1', {}, 'Mots dits — Kalimati'),
         h('p', { class: 'utterance-print-summary' },
           `Période : ${periodLabel}. ${rows.length} messages : ${stats.enfant.messages} enfant, ${stats.modele.messages} modèle.`),
         h('div', { class: 'utterance-print-entries' }, rows.length
-          ? rows.map(({ entry, words }) => h('article', { class: 'utterance-print-entry' },
+          ? rows.map(({ entry, words, phrases }) => h('article', { class: 'utterance-print-entry' },
             h('h3', {}, `${entry.day} — ${entry.source === 'enfant' ? 'Enfant' : 'Modèle'} — ${entry.mode === 'carte' ? 'Carte' : 'Phrase'}`),
+            phraseText(phrases) ? h('p', { dir: 'auto' }, h('strong', {}, `« ${phraseText(phrases)} »`)) : null, // 11.07 (réponse 52)
             h('p', {}, words.map(wordText).join(' | '))))
           : h('p', {}, 'Aucun message sur cette période.')));
       if (arabicWords) { // la feuille passe un instant (cachée) dans la page : ecran-arabe.js la traduit avant qu'elle parte

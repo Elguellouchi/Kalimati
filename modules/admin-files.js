@@ -26,6 +26,7 @@ import { setChildGender } from './morphology.js';
 import { APP_VERSION } from './version.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isStoreApp } from './store-app.js';
+import { jeuxEnPartie, noteDesJeux } from './langues-des-jeux.js';
 import {
   getBetaInvites, detectDeviceType, generateFamilyKey,
   activateInviteCode, isInventedInvite, buildTeamUrl,
@@ -343,7 +344,8 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
             saluer(`Bonjour ${draft.name}`);
             renderStep();
           },
-        }, h('span', { class: 'emoji' }, l.flag), h('span', {}, l.name)))),
+        }, h('span', { class: 'emoji' }, l.flag), h('span', { class: 'lang-names' }, h('span', {}, l.name), jeuxEnPartie(l.code) ? h('small', { class: 'lang-sub', translate: 'no' }, jeuxEnPartie(l.code)) : null)))),
+        h('p', { class: 'note jeux-langues-note' }, noteDesJeux(draft.lang)), // 11.07 (réponse 74)
         h('div', { class: 'row' },
           btn(`🔊 Tester la voix pour ${draft.name}`, () => { saluer(`Bonjour ${draft.name}, bienvenue dans Kalimati !`); }, 'ghost')),
         h('div', { class: 'row spread' },
@@ -467,6 +469,7 @@ async function nommerCarteMoi({ name, gender }) {
   if ((carte.sayFr || '') === (usine.sayFr || '') || /^Je m'appelle /.test(carte.sayFr || '')) next.sayFr = `Je m'appelle ${name}`;
   if (!carte.emoji || [usine.emoji, '👦', '👧'].includes(carte.emoji)) next.emoji = gender === 'boy' ? '👦' : '👧';
   if (['fr', 'sayFr', 'emoji'].every((field) => carte[field] === next[field])) return;
+  if (next.lexicon?.owned) next.lexicon = { ...next.lexicon, customized: true }; // 11.07 (réponse 62) : le lexique ne remet jamais « Moi »
   await db.putCard({ ...next, updatedAt: Date.now() });
 }
 

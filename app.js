@@ -23,7 +23,7 @@ import { loadAacPlus, learnTap } from './modules/aac-plus.js';
 // v10.23 (Sprint 1) : un seul moteur tactile pour toute l'application (Sprint 1).
 import { bindTap, tapFeedback } from './modules/tap-engine.js'; import { createEarlyVoice } from './modules/voice-early.js';
 // v10.23 (pépite 1) : deux langues simultanées sur la même grille, sans déplacer une seule carte.
-import { twinOf } from './modules/twin-language.js';
+import { jumeauAffiche, motChoisi } from './modules/twin-language.js';
 import { loadVisuals, renderVisual, photoVisual, hasPhoto } from './modules/visuals.js';
 import { loadFriendsState } from './modules/friends.js';
 import { loadMorphologyState } from './modules/morphology.js';
@@ -36,7 +36,7 @@ import { isFallbackMode, enableFallbackMode, getFallbackCards } from './modules/
 import { loadOnlineLookupSetting } from './modules/online-bank.js';
 import { loadNetworkMode } from './modules/network-policy.js';
 import { loadStudyMode, spaceVisibleInStudy } from './modules/study-mode.js';
-import { arabicScreenReady, arabicText } from './modules/ecran-arabe.js';
+import { arabicScreenReady, arabicText, wantsArabic } from './modules/ecran-arabe.js';
 import { playableCards, setPlayableCards } from './modules/widgets.js';
 import { startAppUpdateWatch } from './modules/app-update.js';
 import { createCardLoader } from './modules/app-boot.js';
@@ -115,7 +115,7 @@ function cardVisual(card) {
 
 // v10.7 : en amazigh « tifinagh + latin », le mot en lettres latines, puis le tifinagh en dessous (plus lisible sur petit écran).
 function labelElement(text, lang) {
-  const el = h('span', { class: `label${isAmazighLang(lang) ? ' amz' : ''}` });
+  const el = h('span', { class: `label${isAmazighLang(lang) ? ' amz' : ''}`, translate: motChoisi(state.twin, lang, state.lang) ? 'no' : null });
   fillLabel(el, text, lang);
   return el;
 }
@@ -132,16 +132,18 @@ function cardElement(card, { small = false, lang = state.lang, className = '' } 
   // Lot J (maquettes E02/E04) : en mode adulte sans binôme, et dans Parler en français,
   // le mot arabe s’affiche en petit sous le mot parlé. Aucune donnée nouvelle : cardWord
   // retombe sur le mot français quand la traduction manque, et l’écart est alors masqué.
-  const other = small ? null : (twinOf(state.twin, lang) || (lang === 'fr' && (state.parent || state.space === 'talk') ? 'dr' : null));
-  const twinText = other ? cardWord(card, other, { scriptMode: state.amazighScript }) : '';
+  const other = small ? null : (jumeauAffiche(state.twin, lang) || (lang === 'fr' && (state.parent || state.space === 'talk') ? 'dr' : null));
+  // 11.07 (réponse 55) : en arabe, un mot sans traduction dans la deuxième langue choisie n'est pas montré en français.
+  const twinText = other && (other === 'fr' || !wantsArabic(state.lang) || hasWord(card, other)) ? cardWord(card, other, { scriptMode: state.amazighScript }) : '';
   const main = label(card, lang);
   const showTwin = twinText && twinText !== main;
-  const ariaLabel = `${main}${showTwin ? ` · ${twinText}` : ''}${card.hidden && state.parent ? ' (carte masquée)' : ''}`;
-  const button = h('button', { type: 'button', class: `card${small ? ' small' : ''}${className ? ` ${className}` : ''}${card.hidden ? ' is-hidden' : ''}`, 'aria-label': ariaLabel },
+  const deuxLangues = showTwin && motChoisi(state.twin, other, state.lang); // le deuxième mot reste dans sa langue : l'écran arabe ne le traduit pas
+  const ariaLabel = `${main}${showTwin && !(deuxLangues && wantsArabic(state.lang)) ? ` · ${twinText}` : ''}${card.hidden && state.parent ? ' (carte masquée)' : ''}`;
+  const button = h('button', { type: 'button', class: `card${small ? ' small' : ''}${className ? ` ${className}` : ''}${card.hidden ? ' is-hidden' : ''}`, 'aria-label': ariaLabel, translate: small && motChoisi(state.twin, lang, state.lang) ? 'no' : null },
     cardVisual(card), labelElement(main, lang),
     // v10.70 (lot design A) : le sous-libellé jumeau peut être en arabe même quand
     // langInfo(other).rtl est faux (darija arabizi). « auto » laisse le navigateur choisir.
-    showTwin ? h('span', { class: 'twin-label', dir: 'auto' }, twinText) : null,
+    showTwin ? h('span', { class: 'twin-label', dir: 'auto', translate: deuxLangues ? 'no' : null }, twinText) : null,
     card.sub && !small && !showTwin ? h('span', { class: 'sub' }, card.sub) : null,
     card.video ? h('span', { class: 'badge video' }, '▶') : null);
   button.dataset.cardId = card.id;

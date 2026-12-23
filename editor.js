@@ -9,7 +9,7 @@ import { creerMicro, sonGarde } from './modules/capteurs.js';
 import { TROP_VITE_MS, deuxTouchers } from './modules/deux-touchers.js';
 import { normWord } from './modules/word-key.js';
 import { LOG_TYPES, logDiagnostic } from './modules/error-log.js';
-import { isAmazighLang, isExtraLang, langInfo } from './modules/languages.js';
+import { isAmazighLang, langInfo } from './modules/languages.js';
 import { moveNeedsConfirmation } from './modules/grid-layout.js';
 import { parentAmazighVoice, packAmazighVoice, saveParentAmazighVoice, removeParentAmazighVoice } from './modules/voice-packs.js';
 
@@ -17,7 +17,6 @@ import { parentAmazighVoice, packAmazighVoice, saveParentAmazighVoice, removePar
 // Cette voix est gardée à part (jamais sur la carte : ni sauvegarde, ni synchro). Champ temporaire : draft.amzVoice.
 // v10.21 (Lot 1) : les autres voix vont dans draft.audios[code], une par langue (fin des champs figés audioFr/audioDr).
 let amzLang = null;
-let activeLang = 'fr';
 const draftVoice = (draft, lang) => (isAmazighLang(lang) ? draft.amzVoice || null : cardAudio(draft, lang));
 function setDraftVoice(draft, lang, blob) {
   if (isAmazighLang(lang)) { draft.amzVoice = blob; return; }
@@ -25,15 +24,16 @@ function setDraftVoice(draft, lang, blob) {
   if (blob) audios[lang] = blob; else delete audios[lang];
   draft.audios = audios;
 }
-// Langues proposées à l'enregistrement : français, darija, la variété amazighe active, et la langue
-// d'affichage si elle se dit avec la voix du parent (sinon la voix du téléphone la lit déjà).
-const voiceLangs = () => {
-  const list = ['fr', 'dr'];
-  for (const code of [amzLang, activeLang]) {
-    if (code && !isExtraLang(code) && !list.includes(code)) list.push(code);
-  }
-  return list;
-};
+// 11.07 (réponse 54) : langues proposées à l'enregistrement. Français et darija toujours, la variété amazighe active, et l'arabe, l'anglais ou
+// l'espagnol quand l'enfant parle cette langue (ou l'autre langue de ses deux langues). Une voix déjà enregistrée garde toujours sa ligne :
+// le parent peut la réécouter et l'effacer, même s'il a changé de langue depuis.
+const VOIX_EN_PLUS = ['ar', 'en', 'es'];
+export const languesDeVoix = ({ lang = 'fr', autre = null, amazigh = null, card = null } = {}) => [
+  'fr', 'dr', ...(amazigh ? [amazigh] : []),
+  ...VOIX_EN_PLUS.filter((code) => code === lang || code === autre || Boolean(cardAudio(card, code))),
+];
+let langues = languesDeVoix();
+const voiceLangs = () => langues;
 import { suggestDarija } from './modules/darija-lexicon.js';
 
 const dialog = document.getElementById('editor');
@@ -430,10 +430,10 @@ function questionsAvant(draft, card, { place, autre, cols, amzBefore }) {
   return questions;
 }
 
-export function openEditor(card, { defaultCat, onSave, onDelete, onRestore, onForget = null, occupiedBy = null, amazighLang = null, lang = 'fr', cols = 4 }) {
+export function openEditor(card, { defaultCat, onSave, onDelete, onRestore, onForget = null, occupiedBy = null, amazighLang = null, lang = 'fr', autreLang = null, cols = 4 }) {
   if (dialog.open) return; // Lot AL (A08-42) : un double toucher sur la carte n'ouvre qu'une fenêtre
   amzLang = isAmazighLang(amazighLang) ? amazighLang : null;
-  activeLang = lang || 'fr';
+  langues = languesDeVoix({ lang, autre: autreLang, amazigh: amzLang, card });
   const newId = `u-${Date.now()}`;
   // Lot 2 (L2-09) : wordId = identifiant stable de la carte, indépendant des langues. Il ne change jamais.
   const blank = { id: newId, wordId: newId, cat: defaultCat, fr: '', sub: '', dr: '', ar: '', emoji: '', gram: 'noun', visualKey: null, sayFr: '', sayAr: '', photo: null, video: null, audios: {}, order: Date.now(), gridRow: null, gridCol: null, hidden: false };

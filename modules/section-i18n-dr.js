@@ -61,7 +61,7 @@ export const TX_DR = {
   'smallSteps': '👆 khotwat sghar',
   'replace': '🔄 Beddel',
   'notToday': '🙈 Machi lyoum',
-  'annulled': 'T7eyyed ❌',
+  'annulled': 'T7eyyed',
   'restoreStep': '↩ Rj3i',
   'launchTimer': '▶ Nbdaw lwa9t',
   'timeNext': '🌟 W9t bach ndouzou lli b3do',

@@ -29,7 +29,8 @@ const FEELINGS = [
 const SAY = {
   content: { fr: ['Je suis content', 'Je suis contente'], dr: ['أنا فرحان', 'أنا فرحانة'] },
   triste: { fr: ['Je suis triste', 'Je suis triste'], dr: ['أنا حزين', 'أنا حزينة'] },
-  colere: { fr: ['Je suis en colère', 'Je suis en colère'], dr: ['أنا معصب', 'أنا معصبة'] },
+  // 11.07 (réponse 9) : « en colère » se dit مقلق, comme la carte.
+  colere: { fr: ['Je suis en colère', 'Je suis en colère'], dr: ['أنا مقلق', 'أنا مقلقة'] },
   peur: { fr: ['J’ai peur', 'J’ai peur'], dr: ['خايف', 'خايفة'] },
   fatigue: { fr: ['Je suis fatigué', 'Je suis fatiguée'], dr: ['أنا عيان', 'أنا عيانة'] },
 };

@@ -28,7 +28,7 @@ import { arabicText } from './ecran-arabe.js';
 import { imprimerFeuille } from './impression.js';
 import { arrowTarget, bindScanTouch, printAacBoard } from './parler-grille.js';
 import { amazighVoiceFor, removeParentAmazighVoicesOfCard } from './voice-packs.js';
-import { twinOf } from './twin-language.js';
+import { jumeauAffiche, twinOf } from './twin-language.js';
 import { buildPrintArea, planPrintSheets } from './print-grid.js';
 import { grammarTabs, passesGrammar } from './grammar-tabs.js';
 import { createWordWeekScreen } from './word-week-screen.js';
@@ -257,8 +257,7 @@ export function createViews(app) { installerMissingVisual();
     };
     // v10.23 (pépite 2) : la barre des mots essentiels reste à l'écran en permanence — elle ne vide jamais
     // la phrase en cours. L'enfant peut dire « Non », « Attends » ou « Oups » au milieu d'une phrase.
-    // Sur petit écran, les trois aides passent seules sur une deuxième ligne : elles ne doivent jamais
-    // se retrouver hors écran, sinon le mot qui répare redevient introuvable.
+    // Sur téléphone (600 px au plus), cette barre est cachée (v10.30) : seul « Oups » y reste, dans `oups` (11.07, réponse 60).
     const railChip = (emoji, key, fr) => h('button', { type: 'button', class: 'rail-chip', onclick: () => sayPill(key, fr) },
       `${emoji} ${clinicT(key, state.lang)}`);
     const rail = state.parent ? null : h('div', { class: 'talk-rail', 'aria-label': 'Mots rapides, toujours visibles' },
@@ -267,6 +266,8 @@ export function createViews(app) { installerMissingVisual();
         railChip('😄', 'quickJoke', 'C’est une blague !'),
         railChip('🙈', 'quickOups', 'Oups, je me suis trompé !')),
       h('div', { class: 'rail-cards' }, quickCards.map((card) => tappable(card, { small: true, className: 'quick-card' }))));
+    // 11.07 (réponse 60) : sur téléphone, « Oups » a sa ligne sous la grille. Aucune carte ne bouge ; ailleurs, la ligne est cachée.
+    const oups = state.parent ? null : h('div', { class: 'oups-ligne' }, railChip('🙈', 'quickOups', 'Oups, je me suis trompé !'));
     // v10.15 (pépite 23) : questions de l'adulte — un toucher filtre la catégorie des réponses.
     const askRow = h('div', { class: 'ask-pills', 'aria-label': 'Questions' },
       ASK_PILLS.map(([emoji, key, fr, cat]) => h('button', { type: 'button', class: `ask-pill${state.cat === cat ? ' active' : ''}`, onclick: () => { lastSearch = { q: '', msg: '' }; goToCategory(cat); sayPill(key, fr); } }, // A08-11 : redessiner coupe la voix, la question vient après
@@ -424,14 +425,14 @@ export function createViews(app) { installerMissingVisual();
     // Lot 6 (L6-01) : impression de la catégorie affichée, aux places de la taille active (L6-02).
     const printGridControl = () => {
       const secondToggle = h('input', { type: 'checkbox', id: 'print-second-lang', checked: Boolean(state.twin) });
-      const secondLabel = h('label', { class: 'pb-hint print-second-lang', hidden: !state.twin }, secondToggle, ' 2e langue en petit dessous');
+      const secondLabel = h('label', { class: 'pb-hint print-second-lang', hidden: !jumeauAffiche(state.twin, state.lang) }, secondToggle, ' 2e langue en petit dessous');
       // Lot AL (A08-26) : une famille de mots réunit des cartes de plusieurs dossiers, qui ont les mêmes places : elles
       // se suivent sur la feuille, comme à l'écran. Les cartes que l'enfant ne voit pas ne sont pas imprimées.
       const shown = boardCards.filter(childSees);
       const cards = !familyView ? shown : shown.map((card, i) => ({ ...card, positions: { [state.cols]: { row: Math.floor(i / state.cols) + 1, col: (i % state.cols) + 1 } } }));
       const sansPlace = planPrintSheets(cards, state.cols).leftover.length; // Lot AL (A18-33) : dit avant d'imprimer
       const button = btn('🖨️ Imprimer la grille', () => {
-        const secondLang = secondToggle.checked && state.twin ? twinOf(state.twin, state.lang) : null;
+        const secondLang = secondToggle.checked ? jumeauAffiche(state.twin, state.lang) : null;
         const area = buildPrintArea({
           cards,
           cols: state.cols,
@@ -510,7 +511,7 @@ export function createViews(app) { installerMissingVisual();
     // toujours ses trois rangées, même après « Je veux ». Ailleurs, la zone reste transparente.
     const board = h('div', { class: 'board-scroll' },
       // Maquette E04 : la ligne d’état de l’adulte se lit juste sous la grille, avant les suggestions.
-      grid, statusRow, suggest,
+      grid, statusRow, suggest, oups,
       // Filtre famille vide : un simple mot, jamais une alerte rouge.
       noGrammarCards ? h('p', { class: 'note talk-gram-empty' }, 'Aucun mot de cette famille sur ce téléphone.') : null,
       // Maquette X03 : base lente → cartes de départ utilisables, message ambre, jamais rouge.
@@ -632,7 +633,7 @@ export function createViews(app) { installerMissingVisual();
     openEditor(card ? { ...card, photo: before } : null, {
       defaultCat: state.cat,
       amazighLang: isAmazighLang(state.lang) ? state.lang : null, // v10.7 : ligne « voix amazighe » dans l'éditeur
-      lang: state.lang, // v10.21 (Lot 1) : l'éditeur propose la voix dans la langue active, sans repasser par le français
+      lang: state.lang, autreLang: twinOf(state.twin, state.lang), // 11.07 (réponse 54) : la voix du parent aussi en arabe, anglais et espagnol
       cols: state.cols, // Lot 2 (L2-07) : confirmation 2 touchers seulement pour un vrai déplacement de la taille active
       occupiedBy: (cat, row, col, exceptId) => cardAt(state.cards, cat, row, col, exceptId), // Lot AL (A08-02)
       onSave: async (saved, { slot, catChanged, photoSource = null }) => {

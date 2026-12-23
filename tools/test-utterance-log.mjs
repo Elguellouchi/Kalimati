@@ -637,9 +637,10 @@ await check('4c — CSV : colonnes exactes, échappement, cartes supprimées, BO
   assert.equal(csv.content.charCodeAt(0), 0xFEFF);
   assert.equal(csv.content.replaceAll('\r\n', '').includes('\n'), false);
   const [header, ...rows] = parseCsv(csv.content);
-  assert.deepEqual(header, ['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr']);
+  assert.deepEqual(header, ['id', 'ts', 'day', 'wordIds', 'source', 'mode', 'lang', 'page', 'session', 'mots_fr', 'mots_dr', 'phrase_fr', 'phrase_dr']); // 11.07 (réponse 52)
   assert.equal(rows.length, 13);
-  for (const row of rows) assert.equal(row.length, 11);
+  // 11.07 (réponse 52) : ces lignes d'avant n'ont pas de moment noté : leurs mots restent, aucune phrase n'est ajoutée.
+  for (const row of rows) { assert.equal(row.length, 13); assert.deepEqual(row.slice(11), ['', '']); }
   const phrase = rows.find((row) => row[2] === '2026-11-22' && row[3] === 'w-vouloir|w-eau');
   assert.equal(phrase[9], 'Vouloir neutre | Libellé, "apaisant"');
   assert.equal(phrase[10], 'Vouloir neutre DR | Libellé neutre DR');

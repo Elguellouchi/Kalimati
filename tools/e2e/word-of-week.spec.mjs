@@ -3,6 +3,8 @@ import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES } from './support.mjs'
 
 // Lot 7 : encart « Mot de la semaine », compteur du journal (L7-05), mot éclairé (L7-04),
 // réglage « Afficher les contenus non relus » (L7-02) et page « Vos questions » (L7-08).
+// 11.07 (réponse 69) : l'encart est caché tant qu'aucune fiche n'a de relecteur. Ici, la fiche relue est simulée.
+test.use({ serviceWorkers: 'block' });
 
 async function unlockParent(page) {
   await page.locator('#lock').focus();
@@ -29,9 +31,37 @@ async function seedJournal(page) {
   });
 }
 
+const ouvrirEnParent = async (page) => {
+  await seedJournal(page);
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
+  await unlockParent(page);
+};
+
+for (const affiches of [false, true]) {
+  test(`mot de la semaine — caché sans fiche relue (contenus non relus affichés : ${affiches ? 'oui' : 'non'})`, async ({ page }, testInfo) => {
+    if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+    await page.route('**/contenu/mot-semaine.json', async (route) => {
+      const reponse = await route.fetch();
+      await route.fulfill({ response: reponse, json: (await reponse.json()).map((fiche) => ({ ...fiche, relecteur: '' })) });
+    });
+    await page.goto('/');
+    await page.evaluate(async (valeur) => { const db = await import('/db.js'); await db.setSetting('showUnreviewedContent', valeur); }, affiches);
+    const lue = page.waitForResponse('**/contenu/mot-semaine.json');
+    await ouvrirEnParent(page);
+    await lue;
+    await expect(page.locator('#word-of-week')).toHaveCount(1);
+    await expect(page.locator('#word-of-week')).toBeHidden();
+  });
+}
+
 for (const mode of ['contenu relu', 'contenus non relus affichés']) {
   test(`mot de la semaine — ${mode}`, async ({ page }, testInfo) => {
     if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+    await page.route('**/contenu/mot-semaine.json', async (route) => {
+      const reponse = await route.fetch();
+      await route.fulfill({ response: reponse, json: (await reponse.json()).map((fiche) => ({ ...fiche, relecteur: 'Relecteur' })) });
+    });
     await page.goto('/');
     if (mode === 'contenus non relus affichés') {
       await page.evaluate(async () => {
@@ -39,25 +69,15 @@ for (const mode of ['contenu relu', 'contenus non relus affichés']) {
         await db.setSetting('showUnreviewedContent', true);
       });
     }
-    await seedJournal(page);
-    await page.reload();
-    await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
-    await unlockParent(page);
+    await ouvrirEnParent(page);
 
     const box = page.locator('#word-of-week');
     await expect(box).toBeVisible();
     await expect(box.locator('h3')).toHaveText('⭐ Mot de la semaine');
 
-    if (mode === 'contenu relu') {
-      // Par défaut, la fiche d'exemple (relecteur vide) reste cachée (L7-02).
-      await expect(box.getByText('Cette fiche d’exemple attend la relecture d’un orthophoniste.')).toBeVisible();
-      await expect(box.locator('.wow-word')).toHaveCount(0);
-      await box.locator('.wow-unreviewed input').check();
-    }
-
     await expect(box.locator('.wow-word')).toHaveText('Encore');
     await expect(box.locator('.wow-games li')).toHaveCount(3);
-    await expect(box.locator('.wow-pending')).toHaveText('En attente de relecture');
+    await expect(box.locator('.wow-pending')).toHaveCount(0);
     // L7-06 : choix libre et « Mot suivant » seulement s'il y a plusieurs fiches (Lot AL, A19-31 : avec une seule, ces boutons ne faisaient rien).
     await expect(box.locator('#wow-word-choice')).toHaveCount(0);
     await expect(box.getByRole('button', { name: /Mot suivant/ })).toHaveCount(0);
@@ -83,6 +103,8 @@ for (const mode of ['contenu relu', 'contenus non relus affichés']) {
     await page.locator('#spaces .space-btn').first().click();
     await expect(page.locator('#word-of-week')).toBeVisible();
     await page.locator('#word-of-week').getByRole('button', { name: /Vos questions/ }).click();
+    // Les réponses, elles, attendent toujours leur relecture : l'adulte choisit de les voir (L7-02).
+    if (mode === 'contenu relu') await page.locator('.wow-questions .wow-unreviewed input').check();
     const questions = page.locator('.wow-questions .wow-q');
     await expect(questions).toHaveCount(4);
     await expect(questions.first()).toContainText('Est-ce que l’appli empêche de parler ?');

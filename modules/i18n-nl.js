@@ -67,7 +67,7 @@ export const TX_NL = {
   'smallSteps': '👆 kleine stapjes',
   'replace': '🔄 Vervangen',
   'notToday': '🙈 Vandaag niet',
-  'annulled': 'Geannuleerd ❌',
+  'annulled': 'Geannuleerd',
   'restoreStep': '↩ Terugzetten',
   'launchTimer': '▶ Zandloper starten',
   'timeNext': '🌟 Tijd voor het volgende',
@@ -476,7 +476,7 @@ export const CLINIC_NL = {
   'askWant': 'Wat wil je?',
   'askWhere': 'Waar wil je heen?',
   'askWhat': 'Wat gebeurt er?',
-  'annulled': 'Geannuleerd ❌',
+  'annulled': 'Geannuleerd',
   'restoreStep': '↩ Terugzetten',
   'tremor': '🖐️ Anti-trillen (tikken bij loslaten)',
 };
