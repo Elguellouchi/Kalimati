@@ -29,7 +29,7 @@ import { choiceBoard, modeTabs, autoNext } from './widgets.js';
 import { voixDeLEnfant } from './widgets-jeux.js';
 import { voiceMaskWorkshop } from './voice-mask.js';
 import { orthoPathWorkshop } from './ortho-path.js';
-import { articulationMontree, nomDuSon, PLACES, CIBLES_DARIJA, CIBLES_ARABE, PAIRES_AR } from './ortho-mots-arabe.js'; // 11.07 (réponses 33, 34, 35)
+import { articulationMontree, nomDuSon, PLACES, CIBLES_DARIJA, CIBLES_ARABE, PAIRES_AR, SONS_A_REFAIRE } from './ortho-mots-arabe.js'; // 11.07 (réponses 33, 34, 35)
 
 // ---------- Journal ----------
 export function logOrtho(fields) {
@@ -370,7 +370,7 @@ const PAIRS = [
 // 11.07 (réponse 35, « Il ne se ressemble pas ») : traduites, ces paires ne se ressemblaient plus (خبز / حمام). En darija et en arabe, de vraies
 // paires : تين / طين, سيف / صيف, كلب / قلب. En darija, seulement celles dont les deux mots ont un son enregistré.
 const enArabe = (lang) => lang === 'dr' || lang === 'ar';
-const aUnSonDarija = ([mot]) => Boolean(defaultVoiceUrl({ ar: mot }, 'dr'));
+const aUnSonDarija = ([mot]) => !SONS_A_REFAIRE.has(mot) && Boolean(defaultVoiceUrl({ ar: mot }, 'dr'));
 const pairesDe = (lang) => (!enArabe(lang) ? PAIRS : PAIRES_AR.filter(([, a, b]) => lang === 'ar' || (aUnSonDarija(a) && aUnSonDarija(b))));
 // Le mot montré : en darija, dans l'écriture choisie par le parent. Le mot dit reste word[0].
 const motMontre = (word, lang) => (lang === 'dr' && getDarijaScript() === 'latin' ? word[2] : word[0]);

@@ -1,6 +1,6 @@
 // ortho-mots-arabe.js — 11.07 (réponses 33, 34 et 35 d'Aziz) : mots de l'atelier Orthophonie en darija et en arabe classique.
 // Dépendances : aucune.
-// API exportée : ARTICULATION_EN_ARABE, articulationMontree, PLACES, CIBLES_DARIJA, CIBLES_ARABE, nomDuSon, PAIRES_AR.
+// API exportée : ARTICULATION_EN_ARABE, articulationMontree, PLACES, CIBLES_DARIJA, CIBLES_ARABE, nomDuSon, PAIRES_AR, SONS_A_REFAIRE.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-reponses-o.mjs.
@@ -99,6 +99,9 @@ export const CIBLES_ARABE = cibles('ar', [
 // « Deux mots qui se ressemblent » (réponse 35) : une seule lettre change. mot = [lettres arabes, image, lettres latines, picto libre].
 // En darija, ex-ortho.js ne montre qu'une paire dont les DEUX mots ont un son enregistré ; les autres arrivent toutes seules avec leurs sons.
 // Ni la boue ni l'été n'ont leur propre dessin dans l'application : terre + eau, soleil + plage.
+// Aziz a refusé le son de « طين » (23/12, 20:51) : dans un jeu où seule la première lettre change, il doit être juste. En darija, la paire attend le
+// nouveau son. Quand il l'accepte, enlever le mot d'ici.
+export const SONS_A_REFAIRE = new Set(['طين']);
 export const PAIRES_AR = [
   ['ت/ط', ['تين', '🟣', 'tin', 'fig.svg'], ['طين', '🟫💧', 'ttin']],
   ['س/ص', ['سيف', '🗡️', 'sif'], ['صيف', '☀️🏖️', 'ssif']],

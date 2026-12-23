@@ -1,14 +1,10 @@
 #!/usr/bin/env node
 // test-reponses-w.mjs — 11.07 : les mots relus par Aziz (1 à 19, 39, 51 à 110), ses 3 images (64) et ses réponses 7, 8, 16, 17 et 22 (23/12/2026).
 // Vrai comportement : les mots sont lus là où l'enfant les lit, dits par le vrai moteur dans une fausse page, et le journal dit quel son est joué.
-// Les deux sons qui n'existent pas encore (chevreau, poésie) sont essayés dans un deuxième passage (SONS_EN_PLUS), comme s'ils venaient d'arriver.
 // Node seul, sans dépendance. RACINE=/autre/copie essaie une autre version de l'application.
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const ICI = fileURLToPath(import.meta.url);
 const { ROOT, journal, attendre, jusque, index } = await import('./fausse-page-j.mjs');
 const M = (f) => import(path.join(ROOT, f)); const lire = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const speech = await M('speech.js'); const { setActiveLang } = await M('modules/section-i18n.js'); const ecran = await M('modules/ecran-arabe.js');
@@ -35,14 +31,14 @@ async function partie(nom, faire) {
 }
 
 // ---------- Mots 1 et 5 : un son pour chaque carte, même écrit pareil ----------
-// [mot, carte, mot de jeu, son attendu aujourd'hui, son attendu quand les deux sons seront livrés]
-async function jumeaux(livres) {
+// Les deux sons sont arrivés avec le 10e passage (acceptés par Aziz le 23/12).
+async function jumeaux() {
   await langue('dr'); speech.setCardCatalog([]);
   const papi = depart.find((c) => c.id === 'c-personnes-papi'); const cheveux = depart.find((c) => c.ar === 'شعر') || carte([...lexique.values()].find((w) => w.fr === 'Cheveux').wordId);
   const sonPapi = await ecouter(() => speech.sayCard(papi, 'dr')); const sonCheveux = await ecouter(() => speech.sayCard(cheveux, 'dr'));
   egal(sonPapi, 'c-personnes-papi', 'la carte Papi'); vrai(index.dr[sonCheveux] === 'شعر' && sonCheveux !== 'w-ecole-poesie', `la carte Cheveux : « ${sonCheveux} »`);
   for (const [mot, id, deBase] of [['Chevreau', 'w-animaux-chevreau', sonPapi], ['Poésie', 'w-ecole-poesie', sonCheveux]]) {
-    const attendu = livres ? id : deBase; const c = carte(id); const nom = mot.toLowerCase();
+    const attendu = id; const c = carte(id); const nom = mot.toLowerCase();
     egal(await ecouter(() => speech.sayCard(c, 'dr')), attendu, `la carte ${mot}`);
     egal(await ecouter(() => speech.sayCard({ ...c, id: `u-copie-${nom}` }, 'dr')), attendu, `la carte ${mot} rangée sous un autre numéro`);
     egal(await ecouter(() => speech.sayWordIn(mot, 'dr')), attendu, `« ${mot} » dans un tri ou un choix`);
@@ -57,16 +53,7 @@ async function jumeaux(livres) {
   const famille = { ...carte('w-animaux-chevreau'), ar: 'خروف' }; // la famille a changé le mot de sa carte : le son du chevreau n'est plus le sien
   vrai((await ecouter(() => speech.sayCard(famille, 'dr'))) !== 'w-animaux-chevreau', 'une carte changée par la famille dit encore « jdi »');
 }
-if (process.env.PASSAGE_SONS) {
-  await partie('Mots 1 et 5, sons livrés', () => jumeaux(true));
-  for (const e of erreurs) console.log(`   • ${e}`);
-  process.exit(erreurs.length ? 1 : 0);
-}
-await partie('Mots 1 et 5 — aujourd’hui : chevreau et poésie parlent toujours, comme avant', () => jumeaux(false));
-await partie('Mots 1 et 5 — quand leurs sons arriveront : le chevreau dit « jdi », la poésie dit « chi3r », Papi et Cheveux gardent leur son', async () => {
-  const r = spawnSync(process.execPath, [ICI], { encoding: 'utf8', env: { ...process.env, PASSAGE_SONS: '1', SONS_EN_PLUS: JSON.stringify({ dr: { 'w-animaux-chevreau': 'جدي', 'w-ecole-poesie': 'شعر' } }) } });
-  vrai(r.status === 0, `deuxième passage : ${r.stdout.split('\n').filter((l) => l.includes('•')).join(' ') || r.stderr.slice(-400)}`);
-});
+await partie('Mots 1 et 5 : le chevreau dit « jdi », la poésie dit « chi3r », Papi et Cheveux gardent leur son', () => jumeaux());
 
 // ---------- Les mots relus : [numéro, carte du lexique ou ?mot français, arabe, latin], ses mots exacts ----------
 const RELUS = [[2, 'w-base-tout-a-l-heure', 'من بعد', 'men be3d'], [8, '?Bon', 'مزيان', 'mezyan'], [10, 'w-base-lui', 'هو', 'howa'], [12, 'w-manger-poulet', 'دجاج', 'djaj'], [13, '?Courgette', 'ڭرعة', 'guer3a'],

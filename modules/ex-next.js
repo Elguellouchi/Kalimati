@@ -21,7 +21,7 @@ import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop } from './ex-writing.js';
 import { boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
 import { nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
-import { CATALOG, GROUPS, isConceptHidden, syllabeDite, syllabesEntendues } from './catalog.js'; import { groupesDits } from './consignes-darija.js';
+import { CATALOG, GROUPS, syllabeDite, syllabesEntendues } from './catalog.js'; import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, prefetch } from './online-bank.js';
 import { drawMark, gameSvg, gameTile } from './images-jeux.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
@@ -258,8 +258,8 @@ function prepScene(emoji, prep) {
   el.append(gameSvg(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`));
   return el;
 }
-// 11.07 (réponse 14) : le mot dit après la réussite est celui de la question. En darija, « وسط », « قدام » et « مور » seuls n'ont pas encore
-// de son : « وسط الصندوق », accepté par Aziz, les dit en attendant, et le mot seul prend sa place le jour où son son arrive.
+// 11.07 (réponse 14) : le mot dit après la réussite est celui de la question. « وسط », « قدام » et « مور » seuls ont leur son depuis le
+// 10e passage ; s'il manquait, « وسط الصندوق », accepté par Aziz aussi, le dirait.
 const MOTS_PLACE = { dr: { dans: 'وسط', devant: 'قدام', derrière: 'مور' }, ar: { dans: 'داخل' } };
 const motPlace = (prep) => {
   const mot = MOTS_PLACE[getActiveLang()]?.[prep];

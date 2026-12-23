@@ -21,7 +21,7 @@ const lettres = (t) => String(t).replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
 const aucunFrancais = (t) => assert.doesNotMatch(String(t), /[A-Za-zÀ-ÿ]{2}/, t);
 
 // Branche des sons : ces mots choisis par Aziz attendent leur enregistrement. La branche n'est réunie qu'avec eux ; la liste se vide alors.
-const SONS_ATTENDUS = ['نفاخة', 'حبس', 'الكورة', 'الجردة', 'البيضة', 'البنانة', 'الطابليط', 'المونيكا', 'الطياشة', 'الطوموبيل', 'الترامبولين', 'عطاني', 'عطاتني', 'عطاوني', 'يعطيني', 'تعطيني'];
+const SONS_ATTENDUS = []; // les seize sons sont arrivés avec le 10e passage (23/12) : plus rien n'est excusé
 const horsAttente = (morceaux) => morceaux.filter((m) => !m.split(/\s+/).some((mot) => SONS_ATTENDUS.includes(mot)));
 
 // ---------- 9. « En colère » = مقلق, « Calme » = هادي, partout ----------
@@ -42,7 +42,7 @@ essai(9, '« En colère » = مقلق et « Calme » = هادي dans l’atelier
   const fenetre = document.body.querySelector('.calm-overlay'); const fini = fenetre.querySelectorAll('button').filter((b) => /هاد|calme$/.test(b.textContent));
   assert.equal(fini.length, 3); for (const b of fini) assert.match(b.textContent, /^😌 أنا هادية?$/);
   await ecouter(() => fini[0].click(), 0); for (let i = 0; i < 100 && !entendu.some((e) => /برافو/.test(e.texte)); i += 1) await dodo(50);
-  assert.ok(entendu.some((e) => e.texte === 'برافو، أنا هادئة' && e.par === 'son'), `même son qu’avant (écrit هادئة dans la liste des sons) : ${JSON.stringify(entendu)}`); assert.ok(entendu.every((e) => e.par === 'son'));
+  assert.ok(entendu.some((e) => e.texte === 'برافو، أنا هادية' && e.par === 'son'), `le son accepté par Aziz le 23/12 : ${JSON.stringify(entendu)}`); assert.ok(entendu.every((e) => e.par === 'son'));
   assert.match(fenetre.querySelector('.calm-text').textContent, /^برافو، أنا هادية? 🌈$/); closeCalm(); await dodo(60);
   for (const t of ['En colère', 'Je suis en colère', 'Je me fâche']) assert.match(arabicText(t, 'dr'), /مقلق|كنتقلق/, t);
   assert.equal(state.cards.find((c) => c.id === 'c-besoins-calme').ar, 'نتهدّن', 'la carte « Calme » (je veux me calmer) ne change pas');
@@ -181,7 +181,7 @@ essai(10, '« Donne-moi » : carte, voix, phrases au présent, passé, futur, ap
   const voix = new Blob(['v']);
   for (const plus of [{ audios: { fr: voix } }, { audios: { dr: voix } }, { audioFr: voix }, { fr: 'Offrir' }, { dr: 'N3ti', ar: 'نعطي' }, { sayFr: 'Je te le donne' }, { sub: 'à papa' }]) assert.deepEqual(corrigerMots([{ ...vieille, ...plus }]), { cards: [{ ...vieille, ...plus }], corriges: [] }, Object.keys(plus).join());
   traduit({ ...lexique, audios: { fr: voix } }, 'carte « Donner » avec la voix du parent');
-  assert.deepEqual(deux([{ ...vieille, dr: 'N3ti', ar: 'نعطي' }, 'boire-eau']), ["Je donne de l'eau", 'نعطي الما'], 'la famille a écrit « نعطي » : le verbe reste');
+  assert.deepEqual(deux([{ ...vieille, dr: 'N3ti', ar: 'نعطي' }, 'boire-eau']), ["Je donne de l'eau", 'كنعطي الما'], 'la famille a écrit « نعطي » : le verbe reste');
   // « Appliquer le lexique » ne remet pas « Donner ».
   const { planLexiqueApplication } = await M('lexique-rules'); const { LEXIQUE } = await M('lexique-data');
   const plan = planLexiqueApplication({ words: LEXIQUE.words.filter((w) => w.wordId === 'w-actions-donner').map(motRenomme), cards: [neuve], cols: 4, revision: 'essai' }); assert.equal((plan.changed?.[0] || neuve).fr, 'Donne-moi');

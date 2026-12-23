@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // test-reponses-o.mjs — 11.07 : les réponses 30, 31, 33, 34 et 35 d'Aziz (23/12/2026), et ses listes de lettres (lignes 111 à 128).
 // Les ateliers et le dossier sont vraiment ouverts et touchés dans une petite fausse page ; le journal dit ce qui est entendu, et par quelle voix.
-// Un deuxième passage (SONS_EN_PLUS) fait comme si les sons de تين, سيف et صيف venaient d'arriver.
+// Un deuxième passage fait comme si Aziz venait d'accepter le nouveau son de « طين » (SONS_A_REFAIRE vide).
 // Node seul, sans dépendance. RACINE=/autre/copie essaie une autre version de l'application.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -44,7 +44,7 @@ async function reponse(n, nom, fn) {
   console.log(`${mal ? '❌' : '✅'} ${n} — ${nom}`);
 }
 
-const LATIN = { kelb: 'كلب', '9elb': 'قلب' };
+const LATIN = { kelb: 'كلب', '9elb': 'قلب', sif: 'سيف', ssif: 'صيف' };
 // Une paire jouée jusqu'à la bonne réponse : ce qui est dit, ce qui est écrit, ce qui est noté.
 async function jouerPaire(lang) {
   const el = await atelier(lang); journal.length = 0; onglets(el).at(-1).click(); await jusque(() => el.querySelectorAll('button.choice').length === 2 && journal.length > 0, 1500); await attendre(10);
@@ -66,8 +66,8 @@ async function pairesVues(lang, fois) {
 }
 
 if (process.argv.includes('--sons-arrives')) {
-  await reponse('35 bis', 'en darija, les deux autres paires arrivent toutes seules avec leurs sons', async () => {
-    await langue('dr');
+  await reponse('35 bis', 'en darija, la paire تين / طين revient quand le son de « طين » est accepté', async () => {
+    await langue('dr'); const { SONS_A_REFAIRE } = await import(path.join(ROOT, 'modules/ortho-mots-arabe.js')); assert.deepEqual([...SONS_A_REFAIRE], ['طين']); SONS_A_REFAIRE.clear();
     const { vues, parties } = await pairesVues('dr', 40);
     assert.deepEqual(vues, [...PAIRES].sort());
     for (const p of parties) sansTelephone(p.dit, p.choix.join(' / '));
@@ -224,12 +224,12 @@ await reponse(35, '« Deux mots qui se ressemblent » : de vraies paires, avec l
     assert.equal(p.note.target, p.dit[0].texte); assert.equal(p.note.phoneme, contrastes[paireDe(p.note.target)]); assert.equal(p.note.protocol, 'phono'); assert.equal(p.note.result, 'exact');
     for (const mot of p.choix) assert.equal(p.images[mot], images[mot], `image de ${mot}`); assert.equal(p.apres[0]?.texte, p.dit[0].texte, 'le mot est redit après la bonne réponse');
   }
-  await langue('dr'); const dr = await pairesVues('dr', 12); assert.deepEqual(dr.vues, ['كلب / قلب'], 'en darija : la seule paire dont les deux mots ont un son');
+  await langue('dr'); const dr = await pairesVues('dr', 12); assert.deepEqual(dr.vues, [...PAIRES].sort().filter((p) => !p.includes('طين')), 'en darija : les paires dont les deux sons sont là et acceptés (« طين » est à refaire)');
   for (const p of dr.parties) { sansTelephone(p.dit, 'mot de la paire'); sansTelephone(p.apres.slice(0, 1), 'mot redit'); }
-  await langue('dr', 'latin'); const lat = await jouerPaire('dr'); assert.deepEqual([...lat.choix].sort(), ['9elb', 'kelb']); sansTelephone(lat.dit, 'paire en lettres latines'); assert.match(lat.note.target, /^(?:كلب|قلب)$/);
+  await langue('dr', 'latin'); const lat = await jouerPaire('dr'); assert.ok(['9elb/kelb', 'sif/ssif'].includes([...lat.choix].sort().join('/')), lat.choix.join('/')); sansTelephone(lat.dit, 'paire en lettres latines'); assert.match(lat.note.target, /^(?:كلب|قلب|سيف|صيف)$/);
   await langue('fr'); const fr = await jouerPaire('fr'); assert.ok(fr.choix.every((m) => /^[a-zéû]+$/.test(m)), `en français, rien ne change : ${fr.choix}`); assert.match(fr.note.phoneme, /^.\/.$/);
   traduit('Les sons de ce jeu ne sont pas encore prêts.', 'message du jeu qui attend');
-  const suite = spawnSync(process.execPath, [ICI, '--sons-arrives'], { encoding: 'utf8', env: { ...process.env, RACINE: ROOT, SONS_EN_PLUS: JSON.stringify({ dr: { 'essai-tin': 'تين', 'essai-sif': 'سيف', 'essai-ssif': 'صيف' } }) } });
+  const suite = spawnSync(process.execPath, [ICI, '--sons-arrives'], { encoding: 'utf8', env: { ...process.env, RACINE: ROOT } });
   assert.equal(suite.status, 0, `${suite.stdout}${suite.stderr}`.slice(0, 800));
 });
 

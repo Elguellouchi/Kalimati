@@ -65,6 +65,13 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 - Applications iPhone et Android : fabriquées sans erreur par GitHub avec la 11.07.
 - 134 jeux sur 134 ouverts et joués dans une page simulée : 5 628 parties, 0 plantage.
 
+## Sons du 10e passage (branche `sons-en-attente-11.07` seulement)
+- Aziz a écouté 151 sons le 23/12 : 124 acceptés, 27 à refaire (11e passage). 70 acceptés sont nouveaux, 54 étaient déjà dans l'application.
+- Les 610 sons acceptés sont livrés à l'octet près (`tools/sons-valides.json`). Pour les 70 nouveaux, seul le volume a bougé, sans recompression.
+- « se lever », « revenir », « rendre », « continuer » et « tonnerre » se servaient du son d'une autre carte, qui a changé de mot : ce son est maintenant le leur.
+- « طين » est à refaire : la paire تين / طين reste cachée en darija (`SONS_A_REFAIRE`, modules/ortho-mots-arabe.js).
+- Attendent encore leur son : 144 textes darija. 15 autres sont dits en morceaux enregistrés, sans leur propre son. 5 textes français.
+
 ## Vérifié sur quels appareils
 Aucun vrai téléphone, aucune vraie imprimante, aucun vrai compte, aucun son écouté (seuls les fichiers sont comparés). Pages simulées et navigateurs de GitHub seulement.
 

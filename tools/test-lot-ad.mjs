@@ -160,9 +160,9 @@ assert.equal(speech.defaultVoiceUrl({ id: 'jeu-chevre', fr: 'chèvre', ar: 'مع
 assert.equal(speech.defaultVoiceUrl({ id: 'jeu-chevre', fr: 'chèvre', ar: 'عتروس' }, 'dr'), null, 'mot changé : pas de vieux son');
 const shipped = Object.entries(JSON.parse(read('voix/index.json')).dr).filter(([id]) => id.startsWith('jeu-'));
 const want = new Map(list.mots.map((m) => [m.id, m.texte]));
-// 11.07 : ces sons disent le mot d'avant (Aziz, 23/12 : mots 6, 12, 13, 68, 87 et 92, réponse 8). Le texte des trois premiers sert encore ailleurs
-// (poule, bouteille, « لعب » : il a joué) ; les autres attendent leur nouveau son. Liste fermée : ils ne sont jamais joués pour le mot d'aujourd'hui.
-const MOT_D_AVANT = { 'jeu-courgette': 'قرعة', 'jeu-poulet': 'دجاجة', 'jeu-joues': 'لعب', 'jeu-shampoing': 'شامبو', 'jeu-couscous': 'كسكس', 'jeu-robinet': 'روبان', 'jeu-cheval': 'عاود' };
+// 11.07 : ces sons disent le mot d'avant (Aziz, 23/12 : mots 12 et 13, réponse 8). Leur texte sert encore ailleurs
+// (poule, bouteille, « لعب » : il a joué). Liste fermée : ils ne sont jamais joués pour le mot d'aujourd'hui.
+const MOT_D_AVANT = { 'jeu-courgette': 'قرعة', 'jeu-poulet': 'دجاجة', 'jeu-joues': 'لعب' };
 for (const [id, avant] of Object.entries(MOT_D_AVANT)) assert.ok(want.get(id) !== avant && Object.fromEntries(shipped)[id] === avant, `${id} est à jour : l'enlever de la liste`);
 for (const [id, texte] of shipped) {
   assert.equal(MOT_D_AVANT[id] || want.get(id), texte, `voix ${id} : elle doit dire le mot actuel`);

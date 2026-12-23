@@ -57,8 +57,7 @@ for (const mot of DEUX_MOTS) assert.ok(differents.some((c) => normWord(c.fr) ===
 ok(`L AK-05 — ${cartes.length} cartes comparées aux jeux, ${DEUX_MOTS.length} mots différents gardés exprès`);
 
 // L AK-06 : chaque carte a un enregistrement avec exactement son texte. Aucune nouvelle carte ne peut arriver sans son.
-// Défaut connu : cette carte est dite par la voix du téléphone. Son mot attend l’avis d’Aziz.
-const PACKS_SANS_SON = ['c-rural-iger'];
+const PACKS_SANS_SON = []; // « فدان » a son son depuis le 10e passage (accepté par Aziz le 23/12)
 // « ختي / خويا » : la voix dit les deux mots l'un après l'autre, chacun avec son enregistrement.
 // 11.07 : les mots relus par Aziz qui attendent le son d'Achird sont dans une liste fermée (attendent-leur-son.mjs).
 const { ATTENDENT_LEUR_SON } = await import('./attendent-leur-son.mjs');
@@ -86,8 +85,7 @@ const clinique = read('modules/clinique.js');
 assert.match(clinique, /ctx\.lang === 'dr' && GAME_WORDS_DR\[normWord\(fr\)\]/);
 const urgence = [...clinique.match(/const URGENT_CARDS = \[([\s\S]*?)\n\];/)[1].matchAll(/\['[^']*', '([^']*)', '[^']*', '([^']*)'\]/g)].map(([, fr, ar]) => [fr, (GAME_WORDS_DR[normWord(fr)] || [ar])[0]]);
 assert.equal(urgence.length, 24);
-// 11.07 (réponse 12) : « Stop » = « حبس » ; son enregistrement est attendu. Quand il est là, enlever l'exception.
-for (const [fr, ar] of urgence) assert.equal(textes.has(ar), fr !== 'Stop', `urgence « ${fr} » : ${ar} ${fr === 'Stop' ? 'a son enregistrement, enlever l’exception' : 'sans enregistrement'}`);
+for (const [fr, ar] of urgence) assert.ok(textes.has(ar), `urgence « ${fr} » : ${ar} sans enregistrement`);
 ok(`L AK-08 — ${urgence.length} cartes d'urgence, toutes avec leur enregistrement`);
 
 // L AK-09 : à tous les niveaux, une consigne ou un bravo dit à voix haute a son enregistrement (les formulations longues n'arrivent qu'à partir du niveau 501).
@@ -109,9 +107,9 @@ ok(`L AK-09 — ${dites} consignes et bravos vérifiés, à toutes les étapes`)
 // L AK-10 : toutes les consignes à trous, avec chaque mot du catalogue, sont dites par la vraie voix, sans un mot français.
 const { exTx } = await import('../modules/ex-i18n.js');
 const { CATALOG: TOUT_LE_CATALOGUE, FUNCTIONS, GROUPS } = await import('../modules/catalog.js');
-// 11.07 : cinq mots de jeux relus par Aziz attendent le son d'Achird (mots 6, 68, 87 et 92, réponse 8). Tous les autres mots en ont un. Liste fermée.
-const CATALOG = TOUT_LE_CATALOGUE.filter((c) => !['وجه', ...Object.values(ATTENDENT_LEUR_SON)].includes(GAME_WORDS_DR[normWord(c.fr)]?.[0]));
-assert.deepEqual(TOUT_LE_CATALOGUE.filter((c) => !CATALOG.includes(c)).map((c) => c.fr).sort(), ['cheval', 'couscous', 'robinet', 'shampoing', 'visage'], 'mots de jeux qui attendent leur son');
+// 11.07 : les mots de jeux relus par Aziz ont tous leur son depuis le 10e passage. Un mot qui l'attendrait encore serait dans la liste fermée.
+const CATALOG = TOUT_LE_CATALOGUE.filter((c) => !Object.values(ATTENDENT_LEUR_SON).includes(GAME_WORDS_DR[normWord(c.fr)]?.[0]));
+assert.deepEqual(TOUT_LE_CATALOGUE.filter((c) => !CATALOG.includes(c)).map((c) => c.fr).sort(), [], 'mots de jeux qui attendent leur son');
 const { loadArabicTexts, toArabic } = await import('../modules/texte-arabe.js');
 await loadArabicTexts();
 const LIEUX = ['sur', 'sous', 'dans', 'devant', 'derrière'];

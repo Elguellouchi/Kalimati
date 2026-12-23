@@ -58,13 +58,12 @@ export const VERBS = {
     presFr: { '1s': 'donne', '3ms': 'donne', '3fs': 'donne' },
     subDr: { '1s': 'n3ti', '3ms': 'y3ti', '3fs': 't3ti' },
     subAr: { '1s': 'نعطي', '3ms': 'يعطي', '3fs': 'تعطي' },
-    presDr: { '1s': 'n3ti', '3ms': 'kay3ti', '3fs': 'kat3ti' },
-    presAr: { '1s': 'نعطي', '3ms': 'كيعطي', '3fs': 'كتعطي' },
+    presDr: { '1s': 'kan3ti', '3ms': 'kay3ti', '3fs': 'kat3ti' },
+    presAr: { '1s': 'كنعطي', '3ms': 'كيعطي', '3fs': 'كتعطي' },
     pastDr: { '1s': '3tit', '3ms': '3ta', '3fs': '3tat' },
     pastAr: { '1s': 'عطيت', '3ms': 'عطى', '3fs': 'عطات' },
     // 11.07 (réponse 10) : la carte dit « عطيني », c'est une demande : « Donne-moi ». Les formes du dessus ne servent plus que si la famille
     // a écrit « نعطي ». moi : la personne qui donne à l'enfant, [français, latin, arabe], au passé, au futur et après « veut ».
-    // كنعطي attend son enregistrement : « نعطي » à la place.
     demande: {
       fr: 'donne-moi', dr: '3tini', ar: 'عطيني', veux: 'que tu me donnes',
       moi: {

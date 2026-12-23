@@ -15,11 +15,14 @@ const index = JSON.parse(lire('voix/index.json', 'utf8'));
 const memoire = new Map();
 const empreinteDe = (id) => { if (!memoire.has(id)) memoire.set(id, createHash('sha256').update(lire(`voix/dr/${id}.mp3`)).digest('hex')); return memoire.get(id); };
 // Même mot = mêmes lettres, sans les voyelles, la ponctuation ni les variantes du alif et du ya : la règle de speech.js (looseText).
-const mot = (t) => String(t).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim()
-  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+const nu = (t) => String(t).replace(/[\u064B-\u0652\u0640]/g, '');
+// Une syllabe courte écrite avec sa voyelle (« مَـ », « مِـ ») n'est que son propre son : ni celui de la lettre, ni celui d'une autre voyelle (Lot AJ).
+const syllabe = (t) => nu(t).trim().length <= 2 && /[\u064B-\u0652]/.test(t);
+const mot = (t) => (syllabe(t) ? String(t).replace(/\u0640/g, '').trim() : nu(t).replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim()
+  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي'));
 
 // 1) Chaque son accepté est le fichier accepté, avec son texte, et l'application le demande par sa bonne adresse.
-assert.ok(VALIDES.length >= 486, `${VALIDES.length} sons acceptés : la liste ne raccourcit jamais`);
+assert.ok(VALIDES.length >= 610, `${VALIDES.length} sons acceptés : la liste ne raccourcit jamais`);
 const changes = VALIDES.filter(({ id, empreinte }) => empreinteDe(id) !== empreinte);
 const textes = VALIDES.filter(({ id, texte }) => index.dr[id] !== texte);
 const adresses = VALIDES.filter(({ id, empreinte }) => index.h[id] !== empreinte.slice(0, 8));
@@ -32,7 +35,7 @@ const deSaCarte = ([id, texte]) => Object.hasOwn(SON_DE_SA_CARTE, id) && SON_DE_
 
 // 2) Un mot accepté n'a jamais, ailleurs dans l'application, un autre son qui n'a pas été accepté.
 const acceptes = new Map();
-for (const { texte, empreinte } of VALIDES) acceptes.set(mot(texte), (acceptes.get(mot(texte)) || new Set()).add(empreinte));
+for (const { id, texte, empreinte } of VALIDES) if (!deSaCarte([id, texte])) acceptes.set(mot(texte), (acceptes.get(mot(texte)) || new Set()).add(empreinte));
 const autres = Object.entries(index.dr).filter((son) => !deSaCarte(son)).filter(([id, texte]) => acceptes.has(mot(texte)) && !acceptes.get(mot(texte)).has(empreinteDe(id)));
 console.log(`${changes.length} sons acceptés modifiés, ${textes.length} textes différents, ${adresses.length} adresses fausses, ${autres.length} mots acceptés avec un autre son`);
 assert.deepEqual([changes, textes, autres].map((x) => x.slice(0, 5).map((y) => y.id || y[0])), [[], [], []], 'sons acceptés par Aziz : à remettre à l’octet près (copies : dossier voix-validees)');
@@ -74,9 +77,11 @@ const lu = (url) => { const m = /\/voix\/dr\/(.+)\.mp3\?h=(\w+)$/.exec(url || ''
 const PLUSIEURS_CARTES = ['ننعس', 'شنو هادا', 'فين', 'گاطو'];
 let demandes = 0;
 for (const { id, texte, empreinte } of VALIDES) {
-  const permis = acceptes.get(mot(texte)); const entendus = [];
+  const reserve = deSaCarte([id, texte]); // chevreau, poésie : accepté pour cette carte seulement
+  const permis = reserve ? new Set([empreinte]) : acceptes.get(mot(texte)); const entendus = [];
   // La carte elle-même, une autre carte avec le même mot, et le mot seul (jeu, consigne, routine, phrase).
-  for (const dire of [() => S.sayCard({ id, fr: 'x', ar: texte, audios: {} }, 'dr'), () => S.sayCard({ id: 'mot-ajoute', fr: 'x', ar: texte, audios: {} }, 'dr'), () => S.speak(texte, { lang: 'ar' })]) {
+  const facons = [() => S.sayCard({ id, fr: 'x', ar: texte, audios: {} }, 'dr'), () => S.sayCard({ id: 'mot-ajoute', fr: 'x', ar: texte, audios: {} }, 'dr'), () => S.speak(texte, { lang: 'ar' })];
+  for (const dire of reserve ? facons.slice(0, 1) : facons) {
     joues.length = 0; await dire(); demandes += 1;
     assert.equal(joues.length, 1, `« ${texte} » (${id}) : ${joues.length} sons joués`);
     entendus.push(lu(joues[0])); assert.ok(permis.has(entendus.at(-1)), `« ${texte} » (${id}) joue ${joues[0]}, jamais accepté`);
@@ -92,6 +97,13 @@ for (const [id, texte] of Object.entries(SON_DE_SA_CARTE)) {
   const adresses = [{ id: 'mot-ajoute', ar: texte }, { id: 'c-personnes-papi', ar: texte }, { id: 'jeu-cheveux', ar: texte }].map((card) => S.defaultVoiceUrl(card, 'dr'));
   assert.ok(adresses.every((x) => x && !x.includes(id)), `« ${texte} » seul joue le son réservé à ${id}`);
 }
+// Une lettre seule ne prend jamais le son d'une syllabe, ni l'inverse (10e passage : « مَـ » et « مِـ » acceptées toutes les deux).
+const syllabes = VALIDES.filter(({ texte }) => syllabe(texte)); assert.ok(syllabes.length >= 7, `${syllabes.length} syllabes acceptées`);
+for (const { id, texte } of syllabes) {
+  const [avec, sans] = [texte, nu(texte)].map((ar) => S.defaultVoiceUrl({ id: 'mot-ajoute', ar }, 'dr'));
+  assert.ok(avec?.includes(id), `« ${texte} » joue ${avec}`); assert.ok(!sans?.includes(id), `« ${sans} » joue le son de la syllabe ${texte}`);
+}
+ok(`${syllabes.length} syllabes acceptées : jamais le son d'une autre voyelle, ni celui de la lettre seule`);
 ok(`${Object.keys(index.dr).length} sons darija de l'application : aucun autre mot n'a deux sons`);
 
 // 4) Après une mise à jour, l'ancien son du même mot peut rester un moment dans le téléphone. Il n'est jamais joué, même sans internet.
