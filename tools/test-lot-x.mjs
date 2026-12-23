@@ -408,7 +408,10 @@ const syncFocus = cloudSync.mergeSyncedSetting('focusGoals',
 assert.equal(focus.activeFocus(syncFocus)[0].freq, 'chaque_repas');
 const syncPinned = cloudSync.mergeSyncedSetting('pinnedTips', [{ tipId: 'montrer', updatedAt: 1 }], [{ tipId: 'attendre', updatedAt: 2 }]);
 assert.equal(focus.activePinned(syncPinned).length, 2);
-assert.equal(cloudSync.mergeSyncedSetting('autreCle', 'local', 'distant'), 'distant');
+// Lot AL (A04-02) : ce test figeait l'erreur. Un réglage déjà choisi ici n'est plus remplacé par celui d'un paquet dont on ne sait pas l'âge.
+assert.equal(cloudSync.mergeSyncedSetting('autreCle', 'local', 'distant'), 'local');
+assert.equal(cloudSync.mergeSyncedSetting('autreCle', undefined, 'distant'), 'distant');
+assert.equal(cloudSync.mergeSyncedSetting('autreCle', 'avant', 'distant', { base: { autreCle: 'avant' }, suivi: true }), 'distant', 'changé là-bas depuis la dernière synchro');
 ok('L X-04/L X-14 — synchro : carnet, objectifs et fiches fusionnés par identifiant');
 
 // L X-14 : envoi Espace Pro, refus « champ de fiche non autorisé » → un seul essai sans résumé.

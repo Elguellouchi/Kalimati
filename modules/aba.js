@@ -131,7 +131,7 @@ function metaCorrigee(meta, trial, result) {
 // Lot AL (A16-17) : corriger un essai : même identifiant, donc toujours un seul essai, et niveau recalculé.
 // updatedAt (A04-17) : la synchro garde la version corrigée, pas la plus ancienne.
 export async function corrigerEssai(trial, result, meta = {}, { prompt = null } = {}) {
-  const updated = { ...trial, result, prompt, meta: { ...metaCorrigee(trial.meta, trial, result), ...meta }, updatedAt: Date.now() };
+  const updated = { ...trial, result, prompt, meta: { ...metaCorrigee(trial.meta, trial, result), ...meta }, updatedAt: Math.max(Date.now(), (Number(trial.updatedAt) || 0) + 1) };
   await db.addTrial(updated);
   correctionListeners.forEach((listener) => listener({ trial: updated, previous: trial }));
   return updated;

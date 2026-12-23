@@ -20,7 +20,9 @@ const GRAMS = ['person', 'verb', 'noun', 'adj', 'social'];
 // Lot N5 : un fichier de sauvegarde ne transporte jamais la configuration de relais, ni une clé (familiale, locale, praticien).
 // Elles se recopient à la main, de téléphone à téléphone.
 const NEVER_SAVED = ['cloudSyncConfig', 'cloudSyncLastState', 'familyAesKey', 'supabaseConfig', 'installCount', 'utteranceJournalEnabled',
-  'familyEncryptionKey', 'idbFamilyKey', 'idbOldFamilyKeys', 'idbEncryptionMigrated', 'proAuthSession', 'proChildLinkKeys'];
+  'familyEncryptionKey', 'idbFamilyKey', 'idbOldFamilyKeys', 'idbEncryptionMigrated', 'proAuthSession', 'proChildLinkKeys',
+  // Lot AL (A04-05, A04-09) : jetons qui effacent une copie du serveur, et mémoire de la dernière synchro.
+  'relayPendingErase', 'cloudSyncTried', 'cloudSyncBase', 'syncDeleted', 'clinicalCohortToken', 'clinicalCohortRandomId', 'clinicalCohortToRemove'];
 const withoutSecrets = (settings) => Object.fromEntries(Object.entries(settings).filter(([key]) => !NEVER_SAVED.includes(key)));
 
 // v10.11 : sauvegarde facultativement chiffrée par un mot de passe du parent.

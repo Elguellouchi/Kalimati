@@ -545,7 +545,7 @@ export function abcScreen(nav) {
       replacement: state.replacement,
       note: noteInput.value.trim(),
     };
-    if (vue.editing) entry.updatedAt = Date.now();
+    if (vue.editing) entry.updatedAt = Math.max(Date.now(), (Number(vue.editing.updatedAt) || 0) + 1); // jamais plus vieille qu'avant, même si l'heure du téléphone recule
     try { await db.addAbcLog(entry); } catch {
       // Lot AL (A14-50) : rien n'est effacé du formulaire, l'adulte peut réessayer.
       noterErreur('caught_abc_non_enregistre');

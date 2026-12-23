@@ -365,7 +365,7 @@ export function scheduleView(ctx) {
       garder(log);
       if (!goals.length) return;
       const trials = await Promise.all(goals.map((goalId) => recordTrial(goalId, result, { item: step.fr, meta })));
-      const complet = { ...log, trials: trials.map((t) => t && t.id).filter(Boolean) };
+      const complet = { ...log, trials: trials.map((t) => t && t.id).filter(Boolean), updatedAt: Date.now() }; // A04-17 : la version complétée passe à l'autre téléphone
       garder(complet);
       await db.addScheduleLog(complet);
     }, { redessiner: false });
@@ -398,7 +398,7 @@ export function scheduleView(ctx) {
     const done = doneIds(routineId);
     const finie = active.length > 0 && active.every((s) => done.has(s.id));
     const note = state.logs.find((l) => l.routineId === routineId && l.finRoutine);
-    const remplacer = (log) => { state = { ...state, logs: state.logs.map((l) => (l.id === log.id ? log : l)) }; return db.addScheduleLog(log); };
+    const remplacer = (log) => { state = { ...state, logs: state.logs.map((l) => (l.id === log.id ? log : l)) }; return db.addScheduleLog({ ...log, updatedAt: Date.now() }); };
     if (!finie && note) { await db.deleteTrial(note.finRoutine); await remplacer({ ...note, finRoutine: null }); return; }
     if (!finie || note) return;
     // Lot L (L3-d) : le jardin grandit d'une seule étape par journée terminée, jamais ne recule.
@@ -660,7 +660,7 @@ export function scheduleView(ctx) {
   async function detacherCoche(routine, step) {
     const log = doneIds(routine.id).get(step.id);
     if (!log) return;
-    const ancienne = { ...log, stepId: `${step.id}:avant` };
+    const ancienne = { ...log, stepId: `${step.id}:avant`, updatedAt: Date.now() };
     await ecrire(async () => { await db.addScheduleLog(ancienne); state = { ...state, logs: state.logs.map((l) => (l.id === log.id ? ancienne : l)) }; }, { redessiner: false });
     await accorderFin(routine);
   }

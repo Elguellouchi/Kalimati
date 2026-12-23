@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { chargerSynchro } from './sync-contexte.mjs';
 
 const cloudSource = readFileSync(new URL('../modules/cloud-sync.js', import.meta.url), 'utf8');
 const cohortSource = readFileSync(new URL('../modules/cloud-cohort.js', import.meta.url), 'utf8');
@@ -47,9 +47,7 @@ const context = {
   clearTimeout,
 };
 context.window = context;
-vm.createContext(context);
-vm.runInContext(cloudSource.replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
-vm.runInContext(cohortSource.replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
+await chargerSynchro(context, cloudSource, cohortSource);
 
 assert.equal(context.captureMagicKeyFromUrl(), null, 'La clé magique ne doit jamais être retournée en essai');
 assert.equal(context.location.hash, '', 'Le fragment #key= doit quitter l’adresse');
@@ -89,7 +87,8 @@ assert.equal(fetchCalls, 0, 'Aucune requête réseau ne doit partir de l’essai
 assert.equal(writes.length, 0, 'Aucune configuration cloud ne doit être écrite en essai');
 assert.equal(reads, 0, 'Aucune configuration cloud ne doit être lue en essai');
 assert.ok(diagnostics.length >= 7, 'Chaque refus cloud doit être journalisé localement');
-assert.ok(diagnostics.every((entry) => entry.detail === refusalMessage), 'Le journal doit recevoir uniquement le message de refus fixe');
+// Lot AL (A04-52) : le refus porte un code court et la gravité « info ». Avant, son nom passait pour un type inconnu et était jeté.
+assert.ok(diagnostics.every((entry) => ['cloud_blocked_trial', 'cloud_init_blocked_trial'].includes(entry.detail) && entry.meta?.sev === 'info'), 'Le journal doit recevoir uniquement un code de refus fixe');
 assert.ok(!JSON.stringify(diagnostics).includes(magicMarker), 'La clé magique ne doit jamais entrer dans le journal');
 assert.match(appSource, /if \(!globalThis\.KalimatiStorage\.isTrial\(\)\) initCloudSyncFromUrlAndAuto\(\)\.catch\(noter\('cloud_sync_start_failed'\)\);/,
   'Le démarrage automatique doit être neutralisé en essai');

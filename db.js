@@ -372,6 +372,47 @@ const ifCardsOpen = (write) => (cardsLocked
   ? Promise.reject(Object.assign(new Error('Mode secours : les cartes ne peuvent pas être changées. Rouvrez Kalimati, puis réessayez.'), { name: 'ModeSecoursError' }))
   : write());
 
+// Lot AL (A04-11) : la synchro n'écrit que ce qui change. Chaque fiche est relue dans la transaction qui l'écrit : `ok(gardée, nouvelle)`
+// rend faux si l'adulte l'a changée, ajoutée ou supprimée pendant le calcul ; elle reste alors comme il l'a laissée. `removed` : clés à
+// retirer (nouvelle = null). Rend le nombre de fiches vraiment écrites ou retirées.
+export function syncWrite(store, { puts = [], removed = [] }, ok) {
+  if (!puts.length && !removed.length) return Promise.resolve(0);
+  const write = () => inOrder(store, async () => {
+    const secret = puts.some((record) => idbCrypto.needsWork(store, record));
+    for (let i = 0; i < KEY_TRIES; i += 1) {
+      const key = secret ? await localFamilyKey() : '';
+      const ready = secret ? await Promise.all(puts.map((record) => idbCrypto.encryptRecord(store, record, key))) : puts;
+      const count = await inStores([store, 'settings'], 'readwrite', (open, guard) => {
+        let done = null;
+        const current = open('settings').get(KEY);
+        const each = (id, change) => { const kept = open(store).get(id); kept.onsuccess = guard(() => { if (change(kept.result)) done += 1; }); };
+        current.onsuccess = guard(() => {
+          if (secret && cleanKey(current.result) !== key) return;
+          done = 0;
+          ready.forEach((record, at) => each(idOf(store, record), (kept) => ok(kept, puts[at]) && open(store).put(record)));
+          removed.forEach((id) => each(id, (kept) => kept && ok(kept, null) && open(store).delete(id)));
+        });
+        return () => done;
+      });
+      if (count !== null) return count;
+    }
+    throw new Error('Le téléphone change la clé de protection. Réessayez dans un instant.');
+  });
+  return store === 'cards' ? ifCardsOpen(write) : write();
+}
+// Lot AL (A04-07) : la date de chaque suppression est gardée dans « syncDeleted », dans la même transaction. Sans elle, la synchro ramène de
+// l'autre téléphone ce que l'adulte vient de supprimer. Une carte est datée par views.js, au geste de l'adulte (pas les anciennes migrations).
+// La suppression date toujours d'après la fiche, même si l'heure de ce téléphone est en retard (A04-19).
+const deleteAndMark = (store, name, id) => inOrder(store, () => inStores([store, 'settings'], 'readwrite', (open, guard) => {
+  const kept = open(store).get(id); // lue avant l'effacement demandé juste après : les demandes passent dans l'ordre
+  open(store).delete(id);
+  const marks = open('settings').get('syncDeleted');
+  marks.onsuccess = guard(() => {
+    const last = Math.max(Number(kept.result?.updatedAt) || 0, Number(kept.result?.meta?.corrigeLe) || 0, name === 'visual' ? Number(kept.result?.ts) || 0 : 0);
+    open('settings').put({ ...(marks.result || {}), [`${name}:${id}`]: Math.max(Date.now(), last + 1) }, 'syncDeleted');
+  });
+}));
+
 export const getAllCards = () => readDecrypted('cards', (s) => s.getAll());
 export const getCard = (id) => readDecrypted('cards', (s) => s.get(id));
 export const putCard = (card) => ifCardsOpen(() => putEncrypted('cards', card));
@@ -510,10 +551,11 @@ export const putGoal = async (goal) => { await ensureGoals(); return run('pei_go
 
 // Essais ABA
 export const addTrial = (trial) => run('trials', 'readwrite', (s) => s.put(trial));
-export const deleteTrial = (id) => run('trials', 'readwrite', (s) => s.delete(id));
+export const deleteTrial = (id) => deleteAndMark('trials', 'trials', id);
 export const getAllTrials = () => run('trials', 'readonly', (s) => s.getAll());
 export const getTrialsOf = (goalId) => run('trials', 'readonly', (s) => s.index('goalId').getAll(goalId));
-// Lot AL (A02-19) : retire plusieurs essais d'un coup. Tous partent, ou aucun.
+// Lot AL (A02-19) : retire plusieurs essais d'un coup. Tous partent, ou aucun. C'est un rangement de CE téléphone (storage-screen.js) :
+// pas de date de suppression, les autres téléphones gardent les leurs (A04-07).
 export const deleteTrials = (ids) => (ids.length ? run('trials', 'readwrite', (s) => { ids.forEach((id) => s.delete(id)); return null; }) : Promise.resolve(null));
 export function putTrials(trials) {
   return run('trials', 'readwrite', (s) => { trials.forEach((t) => s.put(t)); return null; });
@@ -532,9 +574,13 @@ export const getRecording = (id) => readDecrypted('recordings', (s) => s.get(id)
 // Photos personnalisées : une vraie photo par « visualKey » (émotion, personne, objet, étape de routine)
 export const getVisualOverride = (key) => readDecrypted('visual_overrides', (s) => s.get(key));
 export const getAllVisualOverrides = async () => readable(await readDecrypted('visual_overrides', (s) => s.getAll()));
-export const putVisualOverride = (key, blob, meta = {}) => putEncrypted('visual_overrides', { key, blob, meta, ts: Date.now() });
+// Une photo changée date toujours d'après celle qu'elle remplace, même si l'heure de ce téléphone est en retard : sinon la synchro remet l'ancienne (A04-06, A04-19).
+export const putVisualOverride = (key, blob, meta = {}) => inOrder('visual_overrides', async () => {
+  const kept = await run('visual_overrides', 'readonly', (s) => s.get(key));
+  return encryptAndPut('visual_overrides', [{ key, blob, meta, ts: Math.max(Date.now(), (Number(kept?.ts) || 0) + 1) }]);
+});
 export const putVisualOverrides = (items) => putAllEncrypted('visual_overrides', items);
-export const deleteVisualOverride = (key) => removeInOrder('visual_overrides', key);
+export const deleteVisualOverride = (key) => deleteAndMark('visual_overrides', 'visual', key);
 
 // Images en ligne mises en cache : { key: <id du mot>, pictos: [Blob], photo: Blob | null, ts }
 export const getOnlineCache = (key) => run('online_cache', 'readonly', (s) => s.get(key));
@@ -544,7 +590,7 @@ export const getAllOnlineCache = () => run('online_cache', 'readonly', (s) => s.
 
 // Planning visuel : une coche = { id, day, ts, routineId, stepId, autonomy: 'seule' | 'rappel' } ; réglages = { id, ... }
 export const addScheduleLog = (log) => run('schedule_logs', 'readwrite', (s) => s.put(log));
-export const deleteScheduleLog = (id) => run('schedule_logs', 'readwrite', (s) => s.delete(id));
+export const deleteScheduleLog = (id) => deleteAndMark('schedule_logs', 'schedule', id);
 export const getScheduleLogsOfDay = (day) => run('schedule_logs', 'readonly', (s) => s.index('day').getAll(day));
 export function putScheduleLogs(logs) {
   return run('schedule_logs', 'readwrite', (s) => { logs.forEach((l) => s.put(l)); return null; });
@@ -557,7 +603,7 @@ export const deleteScheduleConfig = (id) => run('schedule_config', 'readwrite', 
 
 // Journal scientifique ABC / FBA : { id, ts, day, place, intervenant, setting, antecedents, behavior, intensity, durationSec, consequences, fn, replacement, note }
 export const addAbcLog = (log) => run('abc_logs', 'readwrite', (s) => s.put(log));
-export const deleteAbcLog = (id) => run('abc_logs', 'readwrite', (s) => s.delete(id));
+export const deleteAbcLog = (id) => deleteAndMark('abc_logs', 'abc', id);
 export const getAllAbcLogs = () => run('abc_logs', 'readonly', (s) => s.getAll());
 export function putAbcLogs(logs) {
   return run('abc_logs', 'readwrite', (s) => { logs.forEach((l) => s.put(l)); return null; });

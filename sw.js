@@ -130,6 +130,8 @@ const FILES = [
   './assets/fonts/NunitoSans-400.woff2', './assets/fonts/NunitoSans-700.woff2', './assets/fonts/NunitoSans-800.woff2',
   './assets/amis/nour.svg', './assets/amis/mchicha.svg', './assets/amis/bouma.svg',
   './modules/jeux-outils.js', './modules/ex-next-ecole.js', './modules/ex-online-mots.js', // Lot AL (A12)
+  // Lot AL (A04) : synchro entre téléphones (chiffrement, règles de fusion, lien, ce qu'on garde quand la clé change)
+  './modules/sync-chiffre.js', './modules/sync-fusion.js', './modules/sync-lien.js', './modules/sync-oubli.js',
   './modules/conjugaison.js', './modules/genre-enfant.js', './modules/section-i18n-monde.js', // Lot AL (A19)
   './modules/enregistrer.js', './modules/textes-enfant-monde.js', './modules/ce-qui-part.js', // Lot AL (A20)
   './modules/garder-reglage.js', './modules/textes-jeux-monde.js', // Lot AL (A09)

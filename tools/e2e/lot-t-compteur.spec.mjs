@@ -55,7 +55,7 @@ async function setupCounterRoutes(context, { status = 200, body = 'null' } = {})
   await context.route('**/*', async (route) => {
     const request = route.request();
     const rawUrl = request.url();
-    let hostname = '';
+    let hostname;
     try { hostname = new URL(rawUrl).hostname; } catch { hostname = ''; }
     if (!hostname.endsWith('.supabase.co')) {
       await route.fallback();
@@ -75,7 +75,7 @@ async function setupCounterRoutes(context, { status = 200, body = 'null' } = {})
       return;
     }
     const rawBody = request.postData() || '';
-    let parsed = null;
+    let parsed;
     try { parsed = JSON.parse(rawBody); } catch { parsed = null; }
     calls.push({ url: rawUrl, method, headers, rawBody, body: parsed });
     await route.fulfill({
@@ -127,9 +127,10 @@ async function readInstallState(page) {
   });
 }
 
-// Écrit un état installCount directement dans IndexedDB (réglage local, aucune nouvelle table).
+// Écrit un état installCount : la clé du téléphone (Lot AL, A04-08 : un seul compteur pour tous les enfants) et sa copie dans IndexedDB.
 async function seedInstallState(page, state) {
   await page.evaluate(async (value) => {
+    globalThis.KalimatiStorage.setItem('kalimati-install-count', JSON.stringify(value));
     const db = await import(new URL('db.js', location.href).href);
     await db.setSetting('installCount', value);
   }, state);

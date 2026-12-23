@@ -100,7 +100,9 @@ ok('une base par enfant : cartes, photos (visualKey), scènes, vidéos et journa
 const LOCAL_KEYS_OK = [/KalimatiStorage\.setItem\('kalimati-pb-open'/, /KalimatiStorage\.setItem\('kalimati_voices'/, /KalimatiStorage\.setItem\(THEME_KEY/, /KalimatiStorage\.setItem\(KEY,/,
   /KalimatiStorage\.setItem\(LARGE_TEXT_KEY/, /KalimatiStorage\.setItem\(MOTION_SETTING_KEY/, /KalimatiStorage\.setItem\(THEME_MIGRATION_KEY/,
   // Lot AL (A02-26) : copie de deux réglages d'affichage (code de langue, nombre de colonnes) pour le mode secours ; aucune donnée d'enfant.
-  /const keep = \(name, value\) => .*KalimatiStorage\.setItem\(name, value\)/];
+  /const keep = \(name, value\) => .*KalimatiStorage\.setItem\(name, value\)/,
+  // Lot AL (A04-08) : le compteur d'installations est compté une fois par téléphone, pas une fois par enfant. Quatre statuts et un refus, aucune donnée d'enfant.
+  /const keepOnPhone = \(state\) => globalThis\.KalimatiStorage\.setItem\(PHONE_KEY, JSON\.stringify\(state\)\)/];
 for (const f of files) {
   for (const line of read(f).split('\n')) {
     if (!/KalimatiStorage\.setItem\(/.test(line)) continue;

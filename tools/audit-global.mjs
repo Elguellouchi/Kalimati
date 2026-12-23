@@ -154,11 +154,11 @@ else pass('Journaux, transcripts et brouillons locaux exclus du dépôt (.gitign
 // Lot AL (A23-23) : deux listes, relues module par module. Appel direct : fetch(). Appel par la porte commune : fetchWithTimeout(),
 // qui n'était pas surveillé ici. tools/test-network-allowlist.mjs vérifie en plus la règle d'accord de chacun.
 const NETWORK_ALLOWED = new Set([
-  'modules/cloud-sync.js', 'modules/net-fetch.js', 'modules/obf-ui.js', 'modules/pro-auth.js', 'modules/pro-backend.js',
+  'modules/net-fetch.js', 'modules/obf-ui.js', 'modules/pro-auth.js', 'modules/pro-backend.js',
   'modules/voice-packs.js', 'sw.js',
 ]);
 const NETWORK_BY_GATE = new Set([
-  'modules/arasaac.js', 'modules/darija-lexicon.js', 'modules/ex-online.js', 'modules/install-count.js', 'modules/online-bank.js',
+  'modules/arasaac.js', 'modules/cloud-sync.js', 'modules/darija-lexicon.js', 'modules/ex-online.js', 'modules/install-count.js', 'modules/online-bank.js',
   'modules/visuals.js', 'modules/voice-preload.js', 'modules/word-week-screen.js', 'speech.js',
 ]);
 const short = (f) => f.replace(/^\.\//, '');

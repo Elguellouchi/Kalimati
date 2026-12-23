@@ -15,8 +15,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chargerSynchro } from './sync-contexte.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -294,8 +294,7 @@ const context = {
   dataUrlToBlob: async () => photo,
 };
 context.window = context;
-vm.createContext(context);
-vm.runInContext(cloudSource.replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
+await chargerSynchro(context, cloudSource); // Lot AL (A04) : le code est découpé, sync-contexte.mjs donne les vraies briques
 
 const paquetClair = await context.buildLocalSyncPayload({ includeMedia: false });
 assert.equal(JSON.stringify(paquetClair).includes(FAMILY_KEY), false,
