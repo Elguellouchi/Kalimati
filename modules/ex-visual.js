@@ -14,7 +14,7 @@ import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext, getFixedChoiceCount } from './widgets.js';
 import { PAIRS } from './content.js';
-import { FUNCTIONS, GROUPS } from './catalog.js';
+import { FUNCTIONS, GROUPS, isConceptHidden } from './catalog.js';
 import { groupesDits } from './consignes-darija.js';
 import { B1_OBJECTS } from './visuals.js';
 import { levelOf, levelParams, nextTrialRandom } from './levels.js';
@@ -272,8 +272,11 @@ function pairsExercise(goalId, spoken) {
     const p = levelParams(levelOf(goalId).currentLevel);
     const stage = p.stage;
     const rand = nextTrialRandom(goalId);
-    const pair = pick(PAIRS);
-    const othersPool = autresReponses(pair);
+    // R3-05 : sans internet aussi, un mot masqué par la famille ne revient pas (avec internet : A12-10), s'il reste assez de paires.
+    const permises = PAIRS.filter((x) => ![x.a.fr, x.b.fr].some((fr) => isConceptHidden({ fr })));
+    const paires = permises.length >= 8 ? permises : PAIRS;
+    const pair = pick(paires);
+    const othersPool = autresReponses(pair, paires);
     const want = nombreImages(goalId);
     const picked = pickCloseDistractors(othersPool, {
       count: want - 1, correct: pair, key: (x) => x.id, family: (x) => x.fam, stage, rand,

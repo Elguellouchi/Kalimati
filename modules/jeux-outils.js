@@ -58,9 +58,11 @@ export function visibles(list, mot = (x) => x, min = 1) {
   const reste = list.filter((x) => [mot(x)].flat().every((c) => !isConceptHidden(typeof c === 'string' ? { fr: c } : c)));
   return reste.length >= min ? reste : list;
 }
-export function groupesVisibles(groups) {
-  const reste = groups.map((g) => ({ ...g, items: g.items.filter((c) => !isConceptHidden(c)) })).filter((g) => g.items.length >= 2);
-  return reste.length >= 2 ? reste : groups;
+// parGroupe, nombre : ce qu'il faut au jeu pour s'ouvrir. R3-04 : beaucoup de mots masqués, C.7, G.6 et H.6 ne trouvaient plus
+// un seul groupe assez grand et le jeu ne s'ouvrait plus ; les groupes entiers reviennent alors, comme avant.
+export function groupesVisibles(groups, parGroupe = 2, nombre = 2) {
+  const reste = groups.map((g) => ({ ...g, items: g.items.filter((c) => !isConceptHidden(c)) })).filter((g) => g.items.length >= parGroupe);
+  return reste.length >= nombre ? reste : groups;
 }
 
 // ---------- Une seule bonne réponse à l'écran ----------

@@ -21,7 +21,7 @@ import { nour, setBubbleLevel } from './nour.js';
 import { renderVisual, photoVisual, hasPhoto, cleDuMot } from './visuals.js';
 import { visualKeyOf } from '../data.js';
 import { TACT_ITEMS, VERBS, PERSONAL_QUESTIONS, RHYMES, ASSOCIATIONS } from './content.js';
-import { CATALOG } from './catalog.js';
+import { CATALOG, isConceptHidden } from './catalog.js';
 import { levelOf, levelParams } from './levels.js';
 import { arabicText } from './ecran-arabe.js';
 import { inArabic, nounVerb, pickContent, verbLabel, RHYMES_AR } from './contenu-arabe.js'; // Lot AE
@@ -392,8 +392,11 @@ export function autresImages(items, current, count) {
   }).slice(0, count);
 }
 
-function completion(goalId, items) {
+function completion(goalId, toutes) {
   return (ctx) => {
+    // R3-05 : un mot masqué par la famille n'est ni demandé ni proposé ; proposé, il était effacé et il ne restait qu'une image.
+    const permises = toutes.filter((i) => !isConceptHidden({ fr: i.end }));
+    const items = permises.length >= 4 ? permises : toutes;
     let current = items[0];
     let mode = 'vocal';
     // Lot AL (A14-33, A14-34, A21-04, A21-15) : une écoute appartient à sa question. Question suivante, autre onglet ou

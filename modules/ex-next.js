@@ -261,7 +261,8 @@ const c6 = choiceGame('C.6', (rand, p, pick) => {
 const c7 = choiceGame('C.7', (rand, p, pick) => {
   const want = choicesWant('C.7');
   // L S-06 : le moteur choisit le groupe-cible (item enregistré = identifiant du groupe).
-  const eligible = groupesVisibles(groupesDits(GROUPS, getActiveLang())).filter((x) => x.items.length >= Math.max(5, want - 1));
+  const taille = Math.max(5, want - 1);
+  const eligible = groupesVisibles(groupesDits(GROUPS, getActiveLang()), taille, 1).filter((x) => x.items.length >= taille);
   const g = pickSet(pick, rand, eligible, (x) => x.id, 1).target;
   const odd = rPick(rand, visibles(CATALOG.filter((c) => !g.items.includes(c) && c.cat !== 'formes')));
   const same = rSample(rand, g.items, want - 1);
@@ -390,7 +391,7 @@ const g4 = coachGame('G.4', (rand) => {
 });
 const g5 = coachGame('G.5', (rand) => { const [emoji, name, parts] = rPick(rand, visibles(PARTS, (x) => x[1])); return { item: name, body: [bigCard(emoji, name)], ask: `Montre et dis les parties : ${name}`, expected: parts, labels: { plus: 'Parties nommées ✅' } }; });
 const g6 = coachGame('G.6', (rand) => {
-  const g = rPick(rand, groupesVisibles(groupesDits(GROUPS, getActiveLang())).filter((x) => x.items.length >= 4));
+  const g = rPick(rand, groupesVisibles(groupesDits(GROUPS, getActiveLang()), 4, 1).filter((x) => x.items.length >= 4));
   return { item: g.id, ask: 'Comment on appelle tout ça ?', body: [h('div', { class: 'choices', style: { '--cols': 4 } }, rSample(rand, g.items, 4).map((c) => h('div', { class: 'choice' }, pic(c))))], expected: g.label, labels: { plus: 'Catégorie dite ✅' } };
 });
 const g7 = coachGame('G.7', (rand) => {
@@ -402,11 +403,12 @@ const g7 = coachGame('G.7', (rand) => {
 });
 const whGame = (goalId, list) => choiceGame(goalId, (rand, p, pick) => {
   // L S-06 : le moteur choisit la réponse-cible (item enregistré = libellé de la réponse).
-  const { target: first, set } = pickSet(pick, rand, list, (x) => x[2], Math.min(list.length, choicesWant(goalId)));
+  const questions = visibles(list, (x) => x[2], 2); // R3-05 : « Qui fait le pain ? » revenait avec « boulanger » masqué (A12-10)
+  const { target: first, set } = pickSet(pick, rand, questions, (x) => x[2], Math.min(questions.length, choicesWant(goalId)));
   return { ask: first[0], item: first[2], choices: set.map(([, emoji, label]) => ({ correct: label === first[2], label, render: () => emojiTile({ emoji, fr: label }) })) };
 });
 const h6 = coachGame('H.6', (rand) => {
-  const g = rPick(rand, groupesVisibles(GROUPS).filter((x) => x.items.length >= 6 && !x.id.startsWith('tag')));
+  const g = rPick(rand, groupesVisibles(GROUPS.filter((x) => !x.id.startsWith('tag')), 6, 1).filter((x) => x.items.length >= 6));
   const slots = h('div', { class: 'pattern-row' }, [0, 1, 2].map(() => {
     const b = h('button', { type: 'button', class: 'choice slot-btn' }, h('span', { class: 'mystery' }, '❓'));
     b.onclick = () => { b.replaceChildren(h('span', { class: 'emoji' }, '⭐')); playClap(); };

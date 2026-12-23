@@ -248,7 +248,7 @@ export const SEQUENCES = {
     ['😁', 'Brosser les dents du bas'],
     ['👄', 'Brosser les dents de devant et la langue'],
     ['💦', 'Cracher la mousse dans le lavabo'],
-    ['🥛', 'Rincer la bouche avec de l’eau'],
+    ['💧', 'Rincer la bouche avec de l’eau'], // Lot AL (R3-06) : de l'eau, pas un verre de lait
     ['✨', 'Rincer la brosse et essuyer ma bouche'],
   ],
   // X.2 : 9 étapes [emoji, français, détails] ; détails.vkey = photo de la vraie salle de bain (visual_overrides « toilet:<id> »).

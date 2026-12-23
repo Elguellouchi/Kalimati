@@ -240,7 +240,9 @@ function consigne(fr, langue, vars) {
     [/^On joue : (.+)$/, (x) => ({ dr: 'Nl3bo : ' + x, dra: 'نلعبو: ' + x, ar: 'نلعب: ' + x })],
     [/^(.+)\. Comment se sent (.+) \?$/, (x, y) => ({ dr: x + '. Chno kay7ess ' + y + ' ?', dra: x + '. شنو كيحس ' + y + '؟', ar: x + '. كيف يشعر ' + y + '؟' })],
     [/^On partage avec (.+), chacun son tour$/, (x) => ({ dr: 'Nt9asmo m3a ' + x + ', kol wa7ed b dor', dra: 'نتقاسمو مع ' + (phraseDarija(x) || x) + '، كل واحد بدور', ar: 'نتقاسم مع ' + x + '، كل واحد بدوره' })],
-    [/^Où y en a-t-il le (.+) \?$/, (x) => (x === 'moins' ? { dr: 'Fin kayn 9ell ?', dra: 'فين كاين قل؟', ar: 'أين يوجد عدد أقل؟' } : { dr: 'Fin kayn kter ?', dra: 'فين كاين كتر؟', ar: 'أين يوجد عدد أكبر؟' })],
+    // R3-03 : « moins » arrive ici déjà traduit en arabe ; comparé à « moins », il donnait « où il y en a le plus ».
+    [/^Où y en a-t-il le moins \?$/, () => ({ dr: 'Fin kayn 9ell ?', dra: 'فين كاين قل؟', ar: 'أين يوجد عدد أقل؟' })],
+    [/^Où y en a-t-il le plus \?$/, () => ({ dr: 'Fin kayn kter ?', dra: 'فين كاين كتر؟', ar: 'أين يوجد عدد أكبر؟' })],
     [/^(.+) moins (.+), combien il en reste \?$/, (x, y) => ({ dr: x + ' na9es ' + y + ', ch7al b9a ?', dra: x + ' ناقص ' + y + '، شحال بقى؟', ar: x + ' ناقص ' + y + '، كم بقي؟' })],
     [/^(.+) plus (.+), combien en tout \?$/, (x, y) => ({ dr: x + ' zayed ' + y + ', ch7al b koll ?', dra: x + ' زايد ' + y + '، شحال بالكل؟', ar: x + ' زائد ' + y + '، كم في المجموع؟' })],
     [/^Écris le mot : (.+)$/, (x) => ({ dr: 'Kteb lkelma : ' + x, dra: 'كتب الكلمة: ' + x, ar: 'اكتب الكلمة: ' + x })],
