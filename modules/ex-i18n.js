@@ -70,7 +70,15 @@ const DICT = {
   'Compte en touchant chaque objet': { dr: '7seb w kebsi 3la kol 7aja', dra: 'عد وكبسي على كل حاجة', ar: 'عدّ ولمس كل شيء' },
   'Montre le groupe qui en a autant': { dr: 'Wri li 3ndo b7al hada', dra: 'وري لي عنده بحال هادا', ar: 'أرني المجموعة التي لها نفس العدد' },
   'Quel nombre manque ?': { dr: 'Chno ra9m n9ess ?', dra: 'شنو الرقم الناقص؟', ar: 'ما الرقم الناقص؟' },
-  'On met la table : assiette, verre, cuillère, fourchette': { dr: 'N7etto tabla : plat, kass, m3el9a, forchita', dra: 'نحطو الطابلة: طبق، كاس، معلقة، فرشيتة', ar: 'نضع الطاولة: طبق، كأس، ملعقة، شوكة' },
+  // 11.07 (réponses 2 et 5) : consignes nouvellement dites. En darija, les mots des cartes (طبلة، طبسيل، كاس، معيلقة، فرشيطة) et la forme
+  // « nous » pour tous. À relire par Aziz avant l'enregistrement.
+  'On met la table : assiette, verre, cuillère, fourchette': { dr: 'Nwejdo tabla: tbsil, kass, m3il9a, frchiTa', dra: 'نوجدو الطبلة: طبسيل، كاس، معيلقة، فرشيطة', ar: 'نجهز المائدة: صحن، كأس، ملعقة، شوكة' },
+  'Assiette, verre, cuillère, fourchette': { dr: 'Tbsil, kass, m3il9a, frchiTa', dra: 'طبسيل، كاس، معيلقة، فرشيطة', ar: 'صحن، كأس، ملعقة، شوكة' },
+  'On se trompe, ce n’est pas grave. On recommence !': { dr: 'Ghletna, la bas. N3awdo !', dra: 'غلطنا، لا بأس. نعاودو!', ar: 'أخطأنا، لا بأس. نعيد من جديد!' },
+  'Ce n’est pas grave.': { dr: 'La bas.', dra: 'لا بأس.', ar: 'لا بأس.' },
+  'Suis le trait avec ton doigt.': { dr: 'Ntab3o lkhett b sbe3.', dra: 'نتبعو الخط بالصبع.', ar: 'نتبع الخط بالإصبع.' },
+  'Fais pareil': { dr: 'Dir kif kif', dra: 'دير كيف كيف', ar: 'افعل مثله' },
+  'Cherche la même image': { dr: '9elleb 3la nafs tsawra', dra: 'قلب على نفس التصويرة', ar: 'ابحث عن الصورة نفسها' },
   'Bravo, tout est trouvé !': { dr: 'Bravo, kolchi twjjed !', dra: 'برافو، كلشي تلقى!', ar: 'أحسنت، كل شيء وُجد!' },
   'La table est mise !': { dr: 'Tabla wjdat !', dra: 'الطابلة وجدت!', ar: 'الطاولة جاهزة!' },
   // Questions de compréhension (ex-next.js, jeu H.2) : le libellé des choix reste celui du vocabulaire.
@@ -137,7 +145,7 @@ function pickLang(obj, lang) {
 // L S-13 : exTx(fr, lang, vars?) reste compatible avec les appels à deux arguments.
 // Lot AD : consignes dont la partie variable est un nom d'objet du catalogue (traduisible en darija).
 const OBJECT_TEMPLATES = new Set([
-  '^Montre-moi ce qui va avec : (.+)$', '^Compte seulement les (.+)$', '^Compte les (.+)$',
+  '^Puzzle : (.+)$', '^Montre-moi ce qui va avec : (.+)$', '^Compte seulement les (.+)$', '^Compte les (.+)$',
   '^Montre : (.+)$', '^Montre « (.+) »$', '^Montre celui qui n’est PAS : (.+)$', '^Montre et dis les parties : (.+)$',
   '^Montre le (.+)$', '^Montre-moi (.+)$', '^Trouve (.+)$', '^Tu veux (.+) \\?$', '^Le contraire de « (.+) », c’est…$',
 ]);
@@ -210,6 +218,7 @@ function consigne(fr, langue, vars) {
     if (out !== null && out !== undefined) return noFrench(withVars(out, lang, vars), lang, key, entry);
   }
   const templates = [
+    [/^Puzzle : (.+)$/, (x) => ({ dr: 'Puzzle : ' + x, dra: 'پازل: ' + x, ar: 'لعبة تركيب: ' + x })], // 11.07 (réponse 5) : le titre de B.2 est dit
     [/^Montre-moi ce qui va avec : (.+)$/, (x) => ({ dr: 'Wri li chno kaymchi m3a : ' + x, dra: 'وري لي شنو كيمشي مع: ' + x, ar: 'أرني ما يتوافق مع: ' + x })],
     [/^Par quelle lettre commence « (.+) » \?$/, (x) => ({ dr: 'Bina 7erf kaybda « ' + x + ' » ?', dra: 'بينا حرف كيبدا «' + x + '»؟', ar: 'بأي حرف تبدأ «' + x + '»؟' })],
     [/^Compte seulement les (.+)$/, (x) => ({ dr: '7seb ghir ' + x, dra: 'عد غير ' + x, ar: 'عد فقط ' + x })],

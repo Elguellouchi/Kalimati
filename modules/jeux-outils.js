@@ -27,6 +27,7 @@ import * as AR from './contenu-arabe.js';
 import { modelMemory, repondAussi } from './lot-q.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { consigneDuJeu } from './consigne-dite.js';
 
 const MODULE = 'modules/jeux-outils.js';
 
@@ -258,8 +259,10 @@ function exempleEnCours(suivant, surSortie) {
 // Activité réelle guidée : un support visuel varié selon le niveau, et l'adulte note.
 // make(rand, p, tour) : tour.viser(liste, idOf) = l'image choisie par le moteur, dans le groupe actif (réponse 37) ; tour.surSortie(fn) = ce qu'il faut arrêter à l'exemple suivant ou à la sortie (micro, attente) ;
 // tour.dejaNote(essai) = le téléphone vient d'écrire l'essai lui-même (A12-17).
+// uneFois : la même phrase à chaque exemple (A.7), dite à l'ouverture seulement ; debut : son morceau déjà enregistré en darija.
 export function coachGame(goalId, make) {
   return (ctx) => {
+    const ecrire = consigneDuJeu();
     const stage = h('div', { class: 'stack' });
     let arrets = [];
     const arreter = () => { const liste = arrets; arrets = []; liste.forEach((fn) => fn()); };
@@ -279,11 +282,12 @@ export function coachGame(goalId, make) {
       };
       const t = make(rand, p, tour);
       const ask = t.ask ? exInstruction(t.ask, getActiveLang(), { stage: p.stage, turn: turnFor(goalId) }) : '';
-      if (ask) direBientot(ask);
+      if (ask && !t.uneFois) direBientot(ask);
+      const ligne = !ask ? '' : t.uneFois ? ecrire(ask, { debut: t.debut ? exTx(t.debut, getActiveLang()) : '' }) : askLine(ask); // 11.07 (réponse 2)
       tour.note.append(ratingPanel(goalId, { item: t.item, meta: { level: p.level, ...genre }, labels: t.labels || {}, onRated: () => { tour.finir(); setTimeout(suivant, 400); } }));
       // Lot AL (A12-17) : dès que l'adulte note, le micro s'arrête ; ce qu'il entendrait ensuite ferait un deuxième essai.
       tour.note.addEventListener('click', (e) => { if (e.target.closest?.('.rate-plus, .rate-prompt, .rate-minus')) { tour.adulteNote = true; arreter(); } }, true);
-      stage.replaceChildren(ask ? askLine(ask) : '', ...[].concat(t.body || []).filter(Boolean),
+      stage.replaceChildren(ligne, ...[].concat(t.body || []).filter(Boolean),
         t.expected ? h('details', {}, h('summary', {}, exTx('Réponse attendue (pour l’adulte)', getActiveLang())), h('p', { class: 'adult-text' }, t.expected)) : '',
         tour.note, btn(exTx('🔀 Autre exemple', getActiveLang()), draw, 'ghost tiny'));
     };

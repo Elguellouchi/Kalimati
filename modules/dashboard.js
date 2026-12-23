@@ -108,11 +108,15 @@ function profileForm() {
     if (!genderSel.value) return;
     try { await setChildGender(genderSel.value); saved.textContent = 'Accords mis à jour ✅'; } catch (error) { noter('accords_non_enregistres', error); saved.textContent = PAS_ENREGISTRE; }
   };
+  // 11.07 (réponse 27) : la routine du week-end dit « خويا » ou « ختي ». Rien de choisi : les deux mots.
+  const siblingSel = h('select', { 'aria-label': 'Sœur ou frère' }, options([['', 'Les deux, ou pas précisé'], ['sister', 'Une sœur'], ['brother', 'Un frère']], profile.siblingKind || ''));
+  siblingSel.onchange = () => garder({ siblingKind: siblingSel.value });
   const lotA = () => ({ calmMode: calm.checked, fastClimb: fastClimb.checked, hintDelaySec: Number(hintSel.value), fixedChoiceCount: choiceSel.value === 'auto' ? 'auto' : Number(choiceSel.value) });
   return h('details', { class: 'card-box' },
     h('summary', {}, '👧 Profil de l’enfant (reste dans ce téléphone)'),
     h('div', { class: 'stack' }, fields.map(([key, label]) => h('label', { class: 'field' }, label, inputs[key])),
       h('label', { class: 'field' }, '⚧ L’enfant est (pour accorder « fatigué / fatiguée » dans toutes les langues)', genderSel),
+      h('label', { class: 'field' }, '👫 Sœur ou frère (pour la routine du week-end)', siblingSel),
       h('label', { class: 'row' }, calm, ' 🌿 Mode calme (pas de petits sons, animations lentes ; la voix reste)'),
       h('label', { class: 'row' }, fastClimb, ' ⚡ Montée rapide (5 réussites sans aide d’affilée : +10 niveaux ; deux fois de suite : début de l’étape suivante)'),
       h('label', { class: 'field' }, '👆 Aide avant l’erreur dans les jeux (la bonne image grossit doucement)', hintSel),

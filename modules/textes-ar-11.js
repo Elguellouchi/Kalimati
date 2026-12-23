@@ -263,4 +263,11 @@ export const TEXTES = [
   ['images déjà vues : {0}', 'صور سبق رؤيتها: {0}'], ['Images déjà vues, à part : {0}', 'صور سبق رؤيتها، على حدة: {0}'], ['aucune nouvelle image', 'لا توجد صورة جديدة'],
   ['Seulement des images déjà vues, des contrôles ou une journée difficile : pas encore de tendance.', 'فقط صور سبق رؤيتها أو محاولات تحقق أو يوم صعب: لا يظهر اتجاه بعد.'],
   ["Pour l'objectif D.1, seuls les essais notés par l'adulte comptent.", 'للهدف D.1، تُحسب فقط المحاولات التي يسجلها الكبير.'],
+  // 11.07 (réponse 27) : frère ou sœur dans le profil, et l'étape du week-end (à faire relire).
+  ['Sœur ou frère', 'الأخت أو الأخ'],
+  ['Les deux, ou pas précisé', 'الاثنان، أو غير محدد'],
+  ['👫 Sœur ou frère (pour la routine du week-end)', '👫 أخت أو أخ (من أجل روتين نهاية الأسبوع)'],
+  ['Jouer avec ma sœur', 'اللعب مع أختي', 'نلعب مع ختي'],
+  ['Jouer avec mon frère', 'اللعب مع أخي', 'نلعب مع خويا'],
+  ['Jouer avec mon frère ou ma sœur', 'اللعب مع أخي أو أختي', 'نلعب مع خويا ولا ختي'],
 ];

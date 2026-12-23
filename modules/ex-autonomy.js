@@ -368,16 +368,14 @@ function pinchGame() {
 }
 
 // ---------- X.2 : toilettes en 9 étapes, 3 jeux (v6.1) ----------
-// Niveau 1–150 : 4 étapes clés ; 151–500 : 6 étapes ; au-delà : les 9 étapes.
+// Niveau 1–150 : 4 étapes clés ; ensuite, les 9 étapes (11.07, réponse 41 : avant, 6 seulement de 151 à 500).
 const HANDS = { id: 'mains', emoji: '🧼', fr: 'Se laver les mains', dr: 'Ghsel ydik', ar: 'غسل يديك', vkey: 'toilet:mains' };
-const TOILET_LEVELS = [[150, ['essuyer', 'remonter', 'chasse', 'mains']], [500, ['baisser', 'asseoir', 'essuyer', 'remonter', 'chasse', 'mains']]];
+const ETAPES_DU_DEBUT = ['essuyer', 'remonter', 'chasse', 'mains'];
 const BUBBLE_SECONDS = 20;
 
 function toiletSteps() {
-  const level = levelOf('X.2').currentLevel;
-  const stage = TOILET_LEVELS.find(([upTo]) => level <= upTo);
-  if (!stage) return TOILET_STEPS;
-  return stage[1].map((id) => (id === 'mains' ? HANDS : TOILET_STEPS.find((step) => step.id === id)));
+  if (levelOf('X.2').currentLevel > 150) return TOILET_STEPS;
+  return ETAPES_DU_DEBUT.map((id) => (id === 'mains' ? HANDS : TOILET_STEPS.find((step) => step.id === id)));
 }
 const toiletVisual = (step, button = false) => renderVisual({ vkey: step.vkey, emoji: step.emoji, label: step.fr }, { button });
 // Lot AL (A13-24, A13-23) : mêmes règles que les soins : arabe classique en arabe, langue de l'enfant ailleurs, et le geste

@@ -12,9 +12,9 @@
 // Tout reste dans le téléphone (IndexedDB : schedule_logs, schedule_config, visual_overrides).
 import * as db from '../db.js';
 import { h, btn, uid, dayKey, skeleton } from './util.js';
-import { speak, sayCard, playBlob, stopSpeaking, arabicVoiceLikely, noterEtapesDuParent } from '../speech.js';
+import { speak, sayCard, playBlob, stopSpeaking, arabicVoiceLikely, noterEtapesDuParent, aSaVoix } from '../speech.js';
 import { playClap } from '../media.js';
-import { recordTrial, firstName, midName, profile, midSister } from './aba.js';
+import { recordTrial, firstName, midName, profile } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { renderVisual, cleDuMot } from './visuals.js';
 import { sequenceBoard, praise, bigCard } from './widgets.js';
@@ -26,7 +26,7 @@ import { arabicText as enArabe } from './ecran-arabe.js';
 import { COPING_CHOICES } from './coping-choices.js';
 import { growGardenOncePerDay } from './rewards-kids.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { momentDuJour, routineDuMoment, avecDefauts, remplacerEtape, remettreOrigine, lireImprevus, avecImprevus } from './schedule-day.js';
+import { momentDuJour, routineDuMoment, avecDefauts, motsFratrie, titreWeekend, suivreProfil, remplacerEtape, remettreOrigine, lireImprevus, avecImprevus } from './schedule-day.js';
 import { creerEditeur, imprimerRoutines } from './schedule-editor.js';
 import { etapeDans, phraseJournee, texteEtape } from './schedule-langues.js';
 import { STEP_REPLACEMENTS, creerChangements } from './schedule-changements.js';
@@ -79,6 +79,8 @@ const teeth = (id) => S(id, 'Se brosser les dents', 'Nghsel snani', 'نغسل س
 const homework = (id) => S(id, 'Faire ses devoirs', 'Ndir l wajibat', 'ندير الواجبات', '📚', 30);
 const story = (id) => S(id, 'Lire une histoire', 'Nqra qissa', 'نقرا قصة', '📖', 10);
 
+// 11.07 (réponse 27) : frère, sœur et ville viennent du profil (schedule-day.js).
+const sibling = (id) => { const { fr, dr, ar, emoji, auto } = motsFratrie(profile); return S(id, fr, dr, ar, emoji, 30, { auto }); };
 export const DEFAULT_ROUTINES = () => [
   { id: 'matin', title: 'Matin', emoji: '🌅', steps: [
     toilets('m-toilettes'), prayer('m-priere'),
@@ -102,11 +104,11 @@ export const DEFAULT_ROUTINES = () => [
     S('e-retour', 'Rentrer à la maison', 'Nrje3 l dar', 'نرجع للدار', '🏠', 15),
     S('e-gouter', 'Prendre le goûter', 'Nakoul chi haja', 'ناكل شي حاجة', '🍪', 15), homework('e-devoirs'),
   ] },
-  { id: 'weekend', title: profile.city ? `Week-end à ${profile.city}` : 'Week-end en famille', emoji: '🏡', steps: [
+  { id: 'weekend', title: titreWeekend(profile.city), emoji: '🏡', steps: [
     S('w-petitdej', 'Petit-déjeuner en famille', 'Nfter m3a l3a2ila', 'نفطر مع العائلة', '🥣', 20), dress('w-habiller'),
     S('w-ranger', 'Ranger sa chambre', 'Nrettab bit', 'نرتب بيتي', '🧸', 15),
     S('w-mer', 'Promenade au bord de la mer', 'Ntsara 7da l b7er', 'نتسارا حدا البحر', '🌊', 60),
-    S('w-sibling', `Jouer avec ${midSister()}`, 'Nl3eb m3a khti', 'نلعب مع ختي', '👧', 30),
+    sibling('w-sibling'),
     S('w-dejeuner', 'Déjeuner en famille', 'Ntghedda', 'نتغدى', '🍲', 30),
     S('w-ongles', 'Couper ses ongles et soins', 'Nqette3 dfari', 'نقطع ضفاري', '💅', 10, { sub: NAILS }),
     S('w-calme', 'Temps calme', 'Nrta7', 'نرتاح', '🛋️', 30), story('w-histoire'),
@@ -151,7 +153,7 @@ async function loadState() {
   const gardees = Array.isArray(config?.routines) && config.routines.length ? config.routines : null;
   if (gardees) etapesEcrites(gardees);
   noterEtapesDuParent(Object.values((overrides && overrides.map) || {}).flatMap((r) => Object.values(r || {}).map((o) => o?.step?.fr)));
-  const routines = gardees ? avecDefauts(gardees, origine).map((r) => ({ ...r, steps: r.steps.map(motAJour) })) : origine;
+  const routines = gardees ? suivreProfil(avecDefauts(gardees, origine), profile).map((r) => ({ ...r, steps: r.steps.map(motAJour) })) : origine;
   return {
     jour,
     routines,
@@ -169,11 +171,14 @@ const savePrefs = (prefs) => db.putScheduleConfig({ ...prefs, id: PREFS_ID });
 // v10.21 (Lot 1) : l'étape parle via la même carte que le reste (voix par langue dans audios[code]).
 // Lot AL (A13-14) : un enregistrement vide gardé par une ancienne version ne rend plus l'étape muette.
 const vraiSon = (blob) => (blob && blob.size > 0 ? blob : null);
+// 11.07 (réponse 27) : « نلعب مع خويا ولا ختي » n'a pas encore son son. En attendant, la vraie voix dit « نلعب مع خويا », puis « ختي ».
+const SANS_SON = { 'نلعب مع خويا ولا ختي': 'نلعب مع خويا / ختي' };
+const arDit = (step) => (SANS_SON[step.ar] && !aSaVoix(step.ar) ? SANS_SON[step.ar] : step.ar);
 const stepCard = (step) => {
   const audios = Object.fromEntries(Object.entries(step.audios || {}).filter(([, blob]) => vraiSon(blob)));
   if (vraiSon(step.audioFr)) audios.fr = step.audioFr;
   if (vraiSon(step.audioDr)) audios.dr = step.audioDr;
-  return { id: `step-${step.id}`, fr: step.fr, dr: step.dr, ar: step.ar, audios };
+  return { id: `step-${step.id}`, fr: step.fr, dr: step.dr, ar: step.ar, sayAr: arDit(step), audios };
 };
 // La voix du parent d'abord ; dans une autre langue du monde, le texte traduit avec la voix de cette langue (A13-23).
 function sayStep(step, lang) {
@@ -334,7 +339,7 @@ export function scheduleView(ctx) {
     const recording = vraiSon(dr ? next.audioDr : next.audioFr);
     // Lot AL (A13-38) : les deux sons entrent ensemble dans la file ; écran quitté, aucun des deux n'est dit.
     if (recording) { speak(arabic ? 'تم' : 'Fini', { lang: voiceLang() }); playBlob(recording); return; }
-    if (arabic && next.ar) speak(`تم! دابا: ${next.ar}`, { lang: 'ar' });
+    if (arabic && next.ar) speak(`تم! دابا: ${arDit(next)}`, { lang: 'ar' });
     else speak(`Fini ! Maintenant : ${next.fr}`);
   }
 

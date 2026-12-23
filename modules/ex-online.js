@@ -37,6 +37,7 @@ import {
   groupesVisibles, imagesPropres, boitesSansDouble, vaAussi, boutonEnregistrer, consigneOrdre, nextBtn, emojiTile,
 } from './jeux-outils.js';
 import { MOTS_EXERCISES } from './ex-online-mots.js';
+import { avecSon, consigneDuJeu } from './consigne-dite.js'; // 11.07 (réponse 5)
 
 // v10.45 : « Compte les voitures » (et non « les voiture »). Pluriel français simple ; dans « pomme de terre », seul le 1er mot change.
 const IRREGULAR_PLURAL = { oeil: 'yeux', œil: 'yeux', bal: 'bals', pneu: 'pneus', bleu: 'bleus', chou: 'choux', genou: 'genoux', bijou: 'bijoux', caillou: 'cailloux', hibou: 'hiboux', jouet: 'jouets', 'chou-fleur': 'choux-fleurs' };
@@ -65,7 +66,7 @@ const praiseTx = (goalId, fr, p) => exPraise(fr, getActiveLang(), { stage: (p &&
 
 // ---------- B.1 : même objet, deux représentations différentes selon l'étape (L Q-01, Q-02, Q-10) ----------
 function b1() {
-  return trialLoop((next) => {
+  return trialLoop((next, ecrire) => {
     const p = params('B.1');
     const stageN = p.stage;
     const rand = nextTrialRandom('B.1');
@@ -101,7 +102,7 @@ function b1() {
     } });
     chainCleanup(boardEl, memory);
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, ask, btn('🔊', () => speak(askTx('B.1', 'Trouve le même', p)), 'ghost tiny')),
+      ecrire(ask),
       modelEl,
       boardEl,
       after);
@@ -120,6 +121,7 @@ function b2(ctx) {
   const area = h('div', { class: 'puzzle-area' });
   const result = h('div', { class: 'stack' });
   const title = h('p', { class: 'ask' });
+  const ecrire = consigneDuJeu();
   const previewBox = h('div', { class: 'row center' });
   let memory = null;
   let tour = 0; // jeu quitté, ou « Autre puzzle » touché deux fois : l'image attendue ne s'installe plus
@@ -138,7 +140,7 @@ function b2(ctx) {
     const stageN = p.stage;
     const rand = nextTrialRandom('B.2');
     const concept = rPick(rand, pool('B.2', (c) => ['ferme', 'sauvages', 'vehicules', 'fruits', 'jouets', 'lieux', 'nature'].includes(c.cat)));
-    title.textContent = `Puzzle : ${concept.fr}`;
+    ecrire(exTx(`Puzzle : ${concept.fr}`, getActiveLang()), { ligne: title }); // 11.07 (réponse 5) : « Puzzle : citron », le mot est dit
     // Aperçu du puzzle : toujours visible aux étapes 1 à 3 ; à partir de l'étape 4, il se cache (L Q-02).
     const visuel = conceptVisual(concept, { style: 'best' });
     const preview = h('div', { class: 'big-card model-card' }, visuel);
@@ -177,6 +179,7 @@ function b2(ctx) {
 // ---------- B.3 : 1 000 modèles procéduraux (tours, alignements, alternances, pyramides) (L Q-02, Q-12) ----------
 const CUBE_COLORS = [['#E57373', 'rouge'], ['#64B5F6', 'bleu'], ['#FFD54F', 'jaune'], ['#81C784', 'vert'], ['#BA68C8', 'violet'], ['#FFB74D', 'orange']];
 function b3(ctx) {
+  const ecrire = consigneDuJeu();
   const stage = h('div', { class: 'model-stage' });
   let current = '';
   let replayed = false;
@@ -208,14 +211,14 @@ function b3(ctx) {
   };
   draw();
   return h('div', { class: 'stack' },
-    h('p', { class: 'ask' }, exTx('Fais pareil avec tes vrais cubes sur la table.', getActiveLang())), stage,
+    ecrire(exTx('Fais pareil avec tes vrais cubes sur la table.', getActiveLang()), { debut: exTx('Fais pareil', getActiveLang()) }), stage, // 11.07 (réponses 2 et 5)
     btn('🔀 Nouveau modèle', draw, 'ghost'),
     ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, onRated: siAffiche(stage, draw), autoHelp: () => replayed }));
 }
 
 // ---------- B.4 / C.4 : 80 paires logiques, de 2 à 8 choix, familles proches (L Q-01, Q-02, Q-13) ----------
 function pairsGame(goalId, spoken) {
-  return () => trialLoop((next) => {
+  return () => trialLoop((next, ecrire) => {
     const p = params(goalId);
     const stageN = p.stage;
     const rand = nextTrialRandom(goalId);
@@ -256,7 +259,7 @@ function pairsGame(goalId, spoken) {
       } });
     chainCleanup(boardEl, memory);
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, askMasked ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny')),
+      spoken ? h('p', { class: 'ask' }, askMasked ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny')) : ecrire(ask), // B.4 : 11.07 (réponse 5)
       modelBlock,
       boardEl,
       after);
@@ -277,10 +280,10 @@ function sortGame(goalId, tous) {
     const enFond = () => { if (document.visibilityState === 'hidden') noter(); };
     document.addEventListener('visibilitychange', enFond);
     ctx?.onCleanup?.(() => { document.removeEventListener('visibilitychange', enFond); noter(); });
-    return trialLoop((next) => sortBoard(goalId, tous, next, (fn) => { noter = fn; }));
+    return trialLoop((next, ecrire) => sortBoard(goalId, tous, next, (fn) => { noter = fn; }, ecrire));
   };
 }
-function sortBoard(goalId, tous, next, quandInterrompu) {
+function sortBoard(goalId, tous, next, quandInterrompu, ecrire) {
   const groups = groupesVisibles(groupesDits(tous, getActiveLang()));
   const p = params(goalId);
   const stageN = p.stage;
@@ -323,7 +326,8 @@ function sortBoard(goalId, tous, next, quandInterrompu) {
   prefetch(chosen.flatMap((g) => g.items));
   const after = h('div', { class: 'row center' });
   return h('div', { class: 'stack' },
-    h('p', { class: 'ask' }, askTx(goalId, 'Range chaque image dans la bonne boîte.', p)),
+    // 11.07 (réponses 2 et 5). En darija, une autre formulation du jeu prend la place de celle qui n'a pas encore son son.
+    ecrire(avecSon(askTx(goalId, 'Range chaque image dans la bonne boîte.', p), exTx('Range chaque image dans la bonne boîte.', getActiveLang()))),
     sorter({
       bins: chosen.map((g) => ({ id: g.id, emoji: g.items[0].emoji, fr: g.label })), items,
       onPlace: (correct, item) => {
@@ -488,7 +492,7 @@ function q1() {
 
 // ---------- R.1 : dénombrer de 1 à 20 objets variés, pointage un à un (L Q-19) ----------
 function r1(ctx) {
-  return trialLoop((next) => {
+  return trialLoop((next, ecrire) => {
     const p = params('R.1');
     const stageN = p.stage;
     const rand = nextTrialRandom('R.1');
@@ -533,13 +537,13 @@ function r1(ctx) {
         tokens.splice(middle, 0, makeToken(true)); // au milieu des objets à compter
       }
     }
-    return h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask), h('div', { class: `count-mat${scattered ? ' scattered' : ''}` }, tokens), after);
+    return h('div', { class: 'stack' }, ecrire(ask), h('div', { class: `count-mat${scattered ? ' scattered' : ''}` }, tokens), after); // 11.07 (réponse 5)
   });
 }
 
 // ---------- R.2 : chiffre ↔ quantité jusqu'à 20, additions (étape 5), « Il en reste combien ? » (étape 6) (L Q-19) ----------
 function r2() {
-  return trialLoop((next) => {
+  return trialLoop((next, ecrire) => {
     const p = params('R.2');
     const stageN = p.stage;
     const rand = nextTrialRandom('R.2');
@@ -570,14 +574,14 @@ function r2() {
       ask = askTx('R.2', 'Combien en tout ?', p);
       visual = h('div', { class: 'addition' }, group(a), h('span', { class: 'op' }, '+'), group(b));
     } else {
-      ask = askTx('R.2', 'Combien ?', p);
+      ask = avecSon(askTx('R.2', 'Combien ?', p), askTx('R.2', 'Combien en tout ?', p)); // 11.07 (réponse 5) : « شحال بالكل؟ » a son son, « شحال؟ » non
       visual = group(total);
     }
     // R.2 : 5 nombres proches au plus, donc 6 images au plus. Lot AL (A14-04) : la réponse n'est plus toujours au même rang.
     const others = nearDigits(total, Math.min(6, wantChoices(p)), rand);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, ask),
+      ecrire(ask), // 11.07 (réponse 5)
       visual,
       h('div', { class: 'letters' }, choiceBoard({ gameId: 'R.2', targetId: String(total), targetWord: String(total), choices: [total, ...others].map((x) => ({ emoji: String(x), correct: x === total, targetId: String(x), word: String(x) })), cols: Math.min(4, others.length + 1), praise: praiseTx('R.2', 'Bravo !', p), onAnswer: (first, choice, outcome) => {
         rateFromOutcome('R.2', outcome, { item: String(total), meta: { addition, remain, remove, level: p.level, stage: stageN } });

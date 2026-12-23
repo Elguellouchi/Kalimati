@@ -144,6 +144,7 @@ const FILES = [
   // Lot AL (A01) : relecture des réglages de l'écran et vidéo d'une carte.
   './modules/relecture.js', './modules/carte-video.js',
   './modules/temps-pause.js', './modules/jeux-langues.js', // Lot AL (A11)
+  './modules/consigne-dite.js', // 11.07 (réponses 2, 3 et 5)
   './modules/archive-zip.js', './modules/carte-partagee.js', './modules/imported-grids.js', // Lot AL (A18)
 ];
 

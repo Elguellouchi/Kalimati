@@ -24,6 +24,7 @@ import { cardWord, formatDarijaText, isDarijaArabicScript } from './languages.js
 import { enLettresArabes } from './texte-dit.js';
 import { aSesMots, complementAtelier, motAtelier, motDit } from './clinic-mots.js';
 import { lifeTool } from './cahier-de-vie.js';
+import { avecSon } from './consigne-dite.js';
 import { visualKeyOf } from '../data.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { appIcon } from './ui-icons.js';
@@ -432,7 +433,11 @@ function stopTool(ctx) {
     if (!open) direFerme(); // Lot AL (A07-68) : la voix annonce la fermeture, comme la fiche de préparation le promet
   };
   // Lot AL (A07-64) : la phrase seule, sans « ⏸️ » que certains téléphones lisent « bouton pause ».
-  const direFerme = () => speak(T('stopClosed').replace(/^[^\p{L}]+/u, ''));
+  // 11.07 (réponse 3) : en darija, « مسدود. نحبس. » (deux mots enregistrés) tant que la phrase entière n'a pas son enregistrement.
+  const direFerme = () => {
+    const phrase = T('stopClosed').replace(/^[^\p{L}]+/u, '');
+    speak(ctx.lang === 'dr' ? avecSon(phrase, 'مسدود. نحبس.') : phrase);
+  };
 
   const cycle = () => {
     if (!chest.isConnected) return;
