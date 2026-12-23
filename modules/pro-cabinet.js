@@ -1,5 +1,5 @@
 // pro-cabinet.js — Vues de l'Espace Pro Cloud dans le cabinet (connexion, dossiers, droits).
-// Lot Pro (v10.68). Dépendances : util.js, pro-auth.js, pro-backend.js.
+// Lot Pro (v10.68). Dépendances : db.js, util.js, pro-auth.js, pro-backend.js, meme-enfant.js, cabinet-plan-picker.js.
 // API exportée : proCloudBox, proRightsBox.
 // État partagé : aucun — le contexte { pro, draw, reload, … } vient de cabinet.js.
 // Journal : JS_RUNTIME si une clé d'appairage ne peut pas être lue (pro-auth/pro-backend journalisent leurs refus).
@@ -8,7 +8,10 @@
 // Règle : aucune requête au chargement. Tout appel réseau vient d'un toucher explicite,
 // et l'écran ne manipule que des fiches pseudonymisées.
 
+import * as db from '../db.js';
 import { h, btn, dayKey } from './util.js';
+import { questionMemeEnfant, separerDossier } from './meme-enfant.js'; // 11.07 (réponse 67)
+import { movePlanDraft } from './cabinet-plan-picker.js';
 import { proSignIn, proSignUp, proSignOut, proEmail, proIsSignedIn, proLicenseProblem } from './pro-auth.js';
 import { isStoreApp, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96)
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
@@ -131,11 +134,12 @@ export function proCloudBox(ctx) {
     lastSync.hidden = false;
   });
   const busy = (text) => { status.textContent = text; warning?.remove(); };
-  const syncBtn = btn('🔄 Synchroniser les fiches', async () => {
+  const synchroniser = async (acceptes = []) => {
     syncBtn.disabled = true;
     busy('Synchronisation…');
     try {
-      const meta = await syncProCabinetFollowups();
+      const meta = await syncProCabinetFollowups({ acceptes });
+      pro.douteux = meta.douteux || [];
       say(pro, `✅ ${meta.imported} fiche(s) reçue(s), ${meta.pushed} envoyée(s)${meta.invalid ? `, ${meta.invalid} ignorée(s)` : ''}.`,
         meta.refused.length ? `⚠️ Le serveur a refusé une fiche de : ${meta.refused.join(', ')}.` : '');
       await reload();
@@ -145,7 +149,23 @@ export function proCloudBox(ctx) {
     } finally {
       syncBtn.disabled = false;
     }
-  }, 'primary');
+  };
+  const syncBtn = btn('🔄 Synchroniser les fiches', () => synchroniser(), 'primary');
+  // 11.07 (réponse 67) : le dossier du serveur et celui de ce téléphone ne se ressemblent pas. Rien n'a été réuni ni envoyé pour ce code.
+  // « Non » : celui de ce téléphone garde toutes ses fiches sous un nouveau code ; celui du serveur garde l'ancien.
+  const questions = (pro.douteux || []).map(({ code, ecarts }) => ({ record: ctx.recordOf?.(code), code, ecarts })).filter(({ record }) => record)
+    .map(({ record, code, ecarts }) => questionMemeEnfant({
+      record,
+      ecarts,
+      onOui: () => synchroniser([code]),
+      onNon: async () => {
+        try {
+          const separe = await separerDossier(db, code);
+          if (separe) await movePlanDraft(code, separe.code);
+        } catch (err) { await sayError(pro, err); await reload(); return; }
+        await synchroniser();
+      },
+    }));
   const listBtn = btn('📁 Mes dossiers pro', async () => {
     listBtn.disabled = true;
     await refreshProChildren(pro, draw);
@@ -214,6 +234,7 @@ export function proCloudBox(ctx) {
     h('p', { class: 'note' }, 'Le serveur ne reçoit que le code KALI-XXXX et les scores. Jamais de prénom, de surnom, de photo, de voix ni de phrase.'),
     h('p', { class: 'note' }, 'La synchronisation ne part que si vous la touchez.'),
     h('div', { class: 'row wrap' }, syncBtn, listBtn, adminBtn),
+    questions,
     h('details', { class: 'card-box' },
       h('summary', {}, '➕ Nouveau dossier pro (code + lien d’appairage)'),
       h('p', { class: 'note' }, 'Un code KALI-XXXX relie la fiche de la famille. Le lien d’appairage contient une clé secrète après le # : ne le transférez pas à une autre personne.'),

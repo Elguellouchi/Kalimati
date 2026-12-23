@@ -3,7 +3,7 @@
 // Version : v10.95 (Lot AA, L AA-03 à L AA-05).
 // Dépendances : db.js, util.js, languages.js, error-log.js, goals.js, focus-goals.js,
 //   tips-cards.js, brief-i18n.js, plan-draft.js, cabinet-plan.js, section-i18n.js (titres des objectifs).
-// API exportée : planPanel, forgetPlanDraft.
+// API exportée : planPanel, forgetPlanDraft, movePlanDraft.
 // État partagé : réglage IndexedDB « cabinetPlanDrafts ». Journal : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-aa.mjs, tools/test-lot-al-a07.mjs, tools/e2e/lot-aa-manques.spec.mjs.
 // Aucun texte libre : seulement des objectifs, fréquences, lieux et fiches connus.
@@ -288,6 +288,18 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
   void load();
 
   return section;
+}
+
+// 11.07 (réponse 67) : un dossier change de code (deux enfants avaient le même) ; son plan en préparation le suit.
+export async function movePlanDraft(from, to) {
+  try {
+    await db.updateSetting(DRAFTS_KEY, (kept) => {
+      const draft = draftFor(normalizeDrafts(kept), from);
+      return draft ? removeDraft(setDraft(kept, to, draft, draft.updatedAt), from) : undefined;
+    });
+  } catch (error) {
+    warn('plan_draft_move_failed', error);
+  }
 }
 
 export async function forgetPlanDraft(code) {

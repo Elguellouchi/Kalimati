@@ -55,7 +55,7 @@ const FILES = [
   // v10.15 : ateliers cliniques et leurs libellés darija (générée hors ligne par OpenAI)
   './modules/clinique.js', './modules/clinic-i18n.js', './modules/clinic-i18n-dr.js', './modules/clinic-brief.js',
   // v10.16 : espace thérapeute et fiches de suivi pseudonymisées (100 % locales)
-  './modules/cabinet.js', './modules/cabinet-patient.js', './modules/cabinet-charts.js', './modules/followup.js', './modules/followup-schema.js',
+  './modules/cabinet.js', './modules/meme-enfant.js', './modules/cabinet-patient.js', './modules/cabinet-charts.js', './modules/followup.js', './modules/followup-schema.js',
   // v10.68 : Lot Pro — comptes praticiens et super-admin (réseau seulement sur action explicite)
   './modules/pro-auth.js', './modules/pro-backend.js', './modules/pro-fiches.js', './modules/pro-cabinet.js', './modules/admin-dashboard.js',
   // Lot design J (T09, T10) : porte et tableau de bord de la console super-admin

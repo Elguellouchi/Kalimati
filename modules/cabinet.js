@@ -29,6 +29,7 @@ import { imprimerFeuille } from './impression.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { planPanel, forgetPlanDraft } from './cabinet-plan-picker.js'; // Lot AA : préparer le plan pour la famille.
+import { choixDuDossier, dossiersDuCode, ecartEnfant, nouveauCode, questionMemeEnfant } from './meme-enfant.js'; // 11.07 (réponse 67)
 import { hubActionsRow } from './cabinet-hub-actions.js'; // Lot AA : import, AVS et bilan depuis l'accueil.
 
 // Lot J : deux traits Lucide absents du jeu généré (plus et loupe), écrits ici pour ne pas
@@ -106,7 +107,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   const pro = { session: null, email: '', children: [], message: '', warning: '' };
   // Contexte transmis aux vues pro (pro-cabinet.js) : elles ne connaissent pas ce module.
   const proUi = () => ({
-    pro, draw, reload, copyText, shortDay,
+    pro, draw, reload, copyText, shortDay, recordOf,
     notify: (message) => { sharedStatus = message; draw(); },
     openAdmin: () => {
       root.replaceChildren(adminDashboardScreen({ onBack: () => { view = { name: 'hub' }; draw(); } }));
@@ -299,6 +300,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       h('span', { class: 'pro-lead cab-avatar', style: { background: toneFor(record.code), color: '#1D2421' }, 'aria-hidden': 'true' }, record.code.replace(/^KALI-/, '')),
       h('div', { class: 'pro-row-main' },
         h('b', {}, `${record.code}${age}`),
+        h('small', { class: 'cab-nick', translate: surnomTape(record.label) }, record.label), // 11.07 (réponse 68) : jamais imprimé ni exporté
         h('small', {}, `${when} · ${summary.goalsWorked} objectif${summary.goalsWorked > 1 ? 's' : ''}`)),
       h('span', { class: `pro-row-side cab-weather ${review ? 'pro-chip pro-chip--progress' : 'pro-chip pro-chip--done'}` },
         review ? '⏱ À revoir' : '✓ À jour'));
@@ -407,6 +409,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           h('h3', {}, 'En attente de la première fiche'),
           h('p', {}, 'Sur le téléphone de la famille : Progrès › Partage avec le thérapeute. Il suffit de saisir ce code, puis d’envoyer la fiche.'),
           h('div', { class: 'cab-code-big' }, record.code),
+          h('p', { class: 'note' }, 'Un code par enfant : ne donnez celui-ci qu’à une seule famille.'),
           h('div', { class: 'row wrap' },
             btn('📋 Copier le code', async () => { sharedStatus = (await copyText(record.code)) ? '✅ Code copié.' : 'Copiez le code affiché ci-dessus.'; draw(); }, 'primary'),
             btn('📥 J’ai reçu la fiche', () => go({ name: 'import', code: record.code }), 'ghost'))),
@@ -439,6 +442,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         h('div', { class: 'cab-title cab-id cab-id-sticky' },
           h('div', {},
             h('h2', {}, codeShort),
+            h('p', { class: 'cab-nick', translate: surnomTape(record.label) }, record.label), // 11.07 (réponse 68)
             h('p', { class: 'note' }, `${ageLine}${since}`))),
         h('button', {
           type: 'button', class: 'pro-round', 'aria-label': 'Réglages du dossier',
@@ -447,6 +451,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         }, appIcon('settings', 18))),
       tabBar,
       messageLine(),
+      record.codeRecu ? h('p', { class: 'note' }, `Dossier séparé de ${record.codeRecu}. Donnez le code ${record.code} à la famille : ses prochaines fiches arriveront ici.`) : null,
       ...(patientTab === 'apercu' ? [...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planOf(record, latest)] : []),
       ...(patientTab === 'objectifs' ? [goalsBox(latest)] : []),
       ...(patientTab === 'seances' ? [seancesTab(record, latest, summary, weather)] : []),
@@ -628,16 +633,33 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const input = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
     const textarea = h('textarea', { rows: 6, placeholder: 'Coller ici le contenu JSON d’une fiche Kalimati…', 'aria-label': 'Contenu JSON de la fiche' });
     const choice = h('div', { class: 'row wrap' });
-    const importCard = async (card) => {
-      if (isFutureDay(card.day)) throw new Error(`Cette fiche est datée du ${shortDay(card.day)}, un jour qui n’est pas encore arrivé. La famille doit régler la date de son téléphone, puis refaire la fiche.`);
-      const existing = recordOf(card.code);
+    // `existing` : le dossier choisi, ou null pour un nouveau. `code` : celui du dossier, qui peut différer de celui que porte la fiche.
+    const importCard = async (recue, existing, code = existing?.code || recue.code) => {
+      const card = code === recue.code ? recue : { ...recue, code };
       const record = existing
         ? mergeCard(existing, card)
-        : { code: card.code, label: `Enfant ${nextChildNumber(patients)}`, labelIsPlaceholder: true, emoji: avatarFor(card.code), createdDay: dayKey(), updatedDay: card.day, snapshots: [card] };
+        : { code, label: `Enfant ${nextChildNumber(patients)}`, labelIsPlaceholder: true, emoji: avatarFor(code), createdDay: dayKey(), updatedDay: card.day, snapshots: [card], ...(code === recue.code ? {} : { codeRecu: recue.code }) };
+      if (existing?.codeRecu && recue.code === code) delete record.codeRecu; // la famille utilise maintenant le nouveau code
       if (!record.snapshots.includes(card)) throw new Error('Cette fiche est plus ancienne que toutes celles du dossier, déjà complet : elle n’a pas été ajoutée.');
       await db.putFollowup(record);
       await reload();
-      go({ name: 'patient', code: card.code }, `✅ Fiche du ${shortDay(card.day)} importée pour ${record.label} (${card.code}).`);
+      go({ name: 'patient', code }, `✅ Fiche du ${shortDay(card.day)} importée pour ${record.label} (${code}).`);
+    };
+    const annuler = () => { choice.replaceChildren(); status.textContent = 'La fiche n’a pas été ajoutée.'; };
+    const aPart = (card) => attempt(() => importCard(card, null, nouveauCode(patients)));
+    // 11.07 (réponse 67) : quelque chose ne colle pas, ou deux enfants ont reçu ce code : on demande avant de ranger.
+    const ranger = async (card, cible = null) => {
+      if (isFutureDay(card.day)) throw new Error(`Cette fiche est datée du ${shortDay(card.day)}, un jour qui n’est pas encore arrivé. La famille doit régler la date de son téléphone, puis refaire la fiche.`);
+      status.textContent = '';
+      const possibles = cible ? [cible] : dossiersDuCode(patients, card.code);
+      if (possibles.length > 1) {
+        choice.replaceChildren(choixDuDossier({ records: possibles, onChoix: (record) => attempt(() => importCard(card, record)), onAutre: () => aPart(card), onAnnuler: annuler }));
+        return;
+      }
+      const [record = null] = possibles;
+      const ecarts = record ? ecartEnfant(record, card) : [];
+      if (!ecarts.length) { await importCard(card, record); return; }
+      choice.replaceChildren(questionMemeEnfant({ record, ecarts, onOui: () => attempt(() => importCard(card, record)), onNon: () => aPart(card), onAnnuler: annuler }));
     };
     const attempt = async (work) => {
       try { await work(); } catch (err) {
@@ -648,11 +670,12 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     // Lot AL (A07-08) : importée depuis un dossier, une fiche qui porte un autre code n'ouvre plus un autre dossier sans le dire.
     const receive = async (card) => {
       choice.replaceChildren();
-      if (!view.code || card.code === view.code) { await importCard(card); return; }
+      const ici = view.code ? recordOf(view.code) : null;
+      if (!ici || card.code === ici.code || card.code === ici.codeRecu) { await ranger(card, ici); return; }
       status.textContent = `Cette fiche porte le code ${card.code}, pas ${view.code}. Elle vient peut-être d’un autre enfant, ou la famille n’a pas saisi votre code.`;
       choice.replaceChildren(
-        btn(recordOf(card.code) ? `Ranger dans le dossier ${card.code}` : `Créer le dossier ${card.code}`, () => attempt(() => importCard(card))),
-        btn('Annuler', () => { choice.replaceChildren(); status.textContent = 'La fiche n’a pas été ajoutée.'; }, 'ghost'));
+        btn(recordOf(card.code) ? `Ranger dans le dossier ${card.code}` : `Créer le dossier ${card.code}`, () => attempt(() => ranger(card))),
+        btn('Annuler', annuler, 'ghost'));
     };
     const handle = (file) => {
       status.textContent = 'Lecture de la fiche…';

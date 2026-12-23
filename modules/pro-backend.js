@@ -1,5 +1,5 @@
 // pro-backend.js — Liaison des comptes professionnels de santé avec Supabase (dossiers, fiches, cabinet).
-// Lot Pro. Dépendances : db.js, util.js (dayKey), pro-auth.js, pro-fiches.js, followup-schema.js ; cloud-sync.js (adresse du serveur)
+// Lot Pro. Dépendances : db.js, util.js (dayKey), meme-enfant.js, pro-auth.js, pro-fiches.js, followup-schema.js ; cloud-sync.js (adresse du serveur)
 //   et error-log.js chargés à la demande.
 // API exportée (production) : getProProfile, createProChildAccount, listProChildren, linkProChildrenLocally,
 //   archiveProChild, unarchiveProChild, revokeProChildLink, syncProCabinetFollowups, lastProSync, proPairingLinkFor.
@@ -26,6 +26,7 @@
 
 import * as db from '../db.js';
 import { dayKey } from './util.js';
+import { ecartEnfant } from './meme-enfant.js';
 import { newFollowupCode, normalizeFollowup, CODE_RE } from './followup-schema.js';
 import { proAuthHeaders, getProSession, proGuard } from './pro-auth.js';
 import { MAX_SNAPSHOTS, sha256Hex, snapshotOfCard, cardSignature, sameCard, mergeServerCard } from './pro-fiches.js';
@@ -595,7 +596,9 @@ export async function revokeProChildLink(childId) {
 
 // Alimente le store IndexedDB « followups » du cabinet depuis Supabase, puis envoie les fiches que le serveur
 // n'a pas, ou qui ont changé ici depuis le dernier envoi (par lots bornés, jamais une requête par fiche).
-export async function syncProCabinetFollowups() {
+// 11.07 (réponse 67) : la première fois qu'un dossier de ce téléphone rencontre celui du serveur, s'ils ne se ressemblent pas, rien n'est
+// réuni ni envoyé pour ce code : il est rendu dans `douteux`, et l'écran demande. `acceptes` : les codes où l'adulte a répondu « Oui ».
+export async function syncProCabinetFollowups({ acceptes = [] } = {}) {
   await proGuard();
   const session = await getProSession();
   if (!session?.accessToken) throw new Error('Connectez-vous à l’Espace Pro Cloud.');
@@ -625,10 +628,14 @@ export async function syncProCabinetFollowups() {
   const pushes = [];
   const briefPushes = [];
   const refused = new Set();
+  const douteux = [];
 
   for (const child of children) {
     if (child.status === 'archived') continue;
     const existing = localByCode.get(child.patientCode) || null;
+    const dejaReunis = !existing || Object.keys(existing.synced || {}).length > 0 || acceptes.includes(child.patientCode);
+    const ecarts = dejaReunis ? [] : (serverCards.get(child.id) || []).map((card) => ecartEnfant(existing, card)).find((liste) => liste.length) || [];
+    if (ecarts.length) { douteux.push({ code: child.patientCode, ecarts }); continue; }
     let record = existing || {
       code: child.patientCode,
       label: `Enfant ${nextChildNumber([...localByCode.values()])}`,
@@ -701,6 +708,7 @@ export async function syncProCabinetFollowups() {
   const meta = {
     at: Date.now(), userId: session.userId || '', children: children.length, imported, pushed, invalid,
     refused: [...refused].sort(), ...(briefRefusedDay ? { briefRefusedDay } : {}),
+    ...(douteux.length ? { douteux } : {}),
   };
   try { await db.setSetting(PRO_LAST_SYNC_KEY, meta); } catch { void journal('pro_last_sync_save_failed'); }
   return meta;
