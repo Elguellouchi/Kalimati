@@ -26,9 +26,14 @@ const LEXICON = new Map(
   ENTRIES.map(([fr, shi, tzm, rif, zgh]) => [norm(fr), { shi, tzm, rif, zgh }]),
 );
 
+// 11.07 (réponse 10) : la carte « Donner » s'appelle « Donne-moi ». Le mot amazigh relu reste le même (« Fk », « Wš », « Uš » : « donne »).
+// « Donne-moi » en amazigh attend un locuteur natif : rien n'est inventé.
+const RENOMMES = { 'donne-moi': 'donner' };
+
 export function amazighEntry(frText, code) {
   if (!['shi', 'tzm', 'rif', 'zgh'].includes(code)) return null;
-  const hit = LEXICON.get(norm(frText));
+  const mot = norm(frText);
+  const hit = LEXICON.get(RENOMMES[mot] || mot);
   if (hit && hit[code]) return hit[code];
   const self = /^(.*)\(Moi\)\s*$/i.exec(String(frText || ''));
   if (self) {

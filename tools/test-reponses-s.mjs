@@ -112,6 +112,66 @@ essai(15, '« الما بارد », « كورة حمرا », « بيضة صغي�
   assert.deepEqual(muettes, []); assert.ok(noms.length > 25);
 });
 
+// ---------- 10. La carte « Donner » veut dire « Donne-moi » ----------
+essai(10, '« Donne-moi » : carte, voix, phrases au présent, passé, futur, après « Je veux », « Papa », « Non » ; cartes déjà installées, grilles, langues', async () => {
+  // Les phrases, dans les deux langues. rep-S-sons change seulement celles qui attendent un son.
+  const deux = (mots, t) => [fr(mots, t), ar(mots, t)];
+  for (const [mots, t, attendu] of [
+    [['actions-donner', 'boire-eau'], 'present', ["Donne-moi de l'eau", 'عطيني الما']], [['personnes-moi', 'actions-donner', 'boire-eau'], 'present', ["Donne-moi de l'eau", 'عطيني الما']],
+    [['personnes-papa', 'actions-donner', 'boire-eau'], 'present', ["Papa, donne-moi de l'eau", 'بابا، عطيني الما']], [['personnes-maman', 'actions-donner', 'manger-pain'], 'present', ['Maman, donne-moi du pain', 'ماما، عطيني الخبز']],
+    [['base-non', 'actions-donner', 'boire-eau'], 'present', ["Non, donne-moi de l'eau", 'لا، عطيني الما']], [['base-s-il-te-plait', 'actions-donner', 'boire-eau'], 'present', ["S'il te plaît, donne-moi de l'eau", 'عافاك، عطيني الما']],
+    [['actions-donner', 'actions-manger'], 'present', ['Donne-moi à manger', 'عطيني ناكل']], [['actions-donner', 'jouer-ballon', 'actions-jouer'], 'present', ['Donne-moi le ballon pour jouer', 'عطيني كورة نلعب']],
+    [['actions-donner', 'boire-eau'], 'future', ["Donne-moi de l'eau", 'عطيني الما']], [['personnes-papa', 'actions-donner', 'boire-eau'], 'future', ["Papa va me donner de l'eau", 'بابا غادي يعطيني الما']],
+    [['personnes-maman', 'actions-donner', 'boire-eau'], 'future', ["Maman va me donner de l'eau", 'ماما غادة تعطيني الما']],
+    [['base-je-veux', 'actions-donner', 'boire-eau'], 'present', ["Je veux que tu me donnes de l'eau", 'بغيت، عطيني الما']], [['personnes-moi', 'base-je-veux', 'actions-donner', 'boire-eau'], 'past', ["Je voulais que tu me donnes de l'eau", 'أنا كنت بغيت، عطيني الما']],
+    [['personnes-papa', 'base-je-veux', 'actions-donner', 'boire-eau'], 'present', ["Papa veut donner de l'eau", 'بابا بغى يعطي الما']],
+    [['actions-donner', 'boire-eau'], 'past', ["Donne-moi de l'eau", 'عطيني الما']], [['personnes-papa', 'actions-donner', 'boire-eau'], 'past', ["Papa a donné de l'eau", 'بابا عطى الما']],
+  ]) assert.deepEqual(deux(mots, t), attendu, `${mots} (${t})`);
+  const refus = { id: 'w-base-je-ne-veux-pas', cat: 'base', gram: 'social', fr: 'Je ne veux pas', dr: 'Ma bghitch', ar: 'ما بغيتش' };
+  assert.deepEqual(deux([refus, 'actions-donner', 'boire-eau']), ["Je ne veux pas que tu me donnes de l'eau", 'ما بغيتش عطيني الما']); // jamais « … , donne-moi »
+  // Avec chaque nom de départ, seul, avec « Moi », « Papa », « Je veux » : jamais « أنا عطيني » ni « Je donne », et aucun morceau au téléphone.
+  const noms = [...depart.values()].filter((c) => c.gram === 'noun'); const defauts = [];
+  for (const n of noms) for (const t of ['present', 'past', 'future']) for (const avant of [[], ['personnes-moi'], ['personnes-papa'], ['personnes-maman'], ['base-je-veux'], ['personnes-moi', 'base-je-veux']]) {
+    const mots = [...avant, 'actions-donner', n]; const [f, a] = deux(mots, t);
+    if (/أنا،? عطيني/.test(a) || /\b[Jj]e donne|j'ai donné|vais donner/.test(f)) defauts.push(`${f} | ${a}`);
+    if (t === 'present' && auTelephone(a).length) defauts.push(`${a} : ${auTelephone(a)}`);
+  }
+  assert.deepEqual(defauts, []); assert.ok(noms.length > 25);
+  // ▶ : « Moi » n'est pas redit, dans aucune langue. La demande garde le son accepté par Aziz.
+  const poser = (mots, lang) => mots.map((x) => ({ card: carte(x), lang })); await langue('dr');
+  const dits = await ecouter(() => S.sayCards(poser(['personnes-moi', 'actions-donner', 'boire-eau'], 'dr')), 300);
+  assert.equal(dits.join(' '), 'عطيني الما'); assert.ok(entendu.every((e) => e.par === 'son')); assert.ok(acceptes.has('عطيني'));
+  for (const lang of ['fr', 'en', 'zh']) { await langue(lang); const mots = (await ecouter(() => S.sayCards(poser(['personnes-moi', 'actions-donner', 'boire-eau'], lang)), 300)).join(' '); assert.match(mots, { fr: /^Donne-moi (?:de l'eau|Eau)$/, en: /^Give me [Ww]ater$/, zh: /^给我 ?水$/ }[lang], mots); }
+  // La carte de départ, son identifiant, sa voix, son image et ses traductions.
+  const carteDonner = carte('actions-donner'); assert.deepEqual([carteDonner.fr, carteDonner.dr, carteDonner.ar, carteDonner.emoji], ['Donne-moi', '3tini', 'عطيني', '🫴']);
+  const { cardWord } = await M('languages');
+  const MOTS = { en: 'Give me', es: 'Dame', de: 'Gib mir', it: 'Dammi', pt: 'Dá-me', nl: 'Geef me', tr: 'Bana ver', zh: '给我', ar: 'أعطني', shi: 'Fk', tzm: 'Wš', rif: 'Uš', zgh: 'Fk' }; // amazigh : le mot déjà relu, « donne »
+  const traduit = (c, quoi) => { for (const [lang, mot] of Object.entries(MOTS)) assert.equal(cardWord(c, lang, { scriptMode: 'latin' }), mot, `${quoi} : ${lang}`); };
+  traduit(carteDonner, 'carte de départ'); traduit({ ...carteDonner, id: 'u-copie', wordId: carteDonner.id, cat: 'u' }, 'carte copiée'); assert.equal(arabicText('Donne-moi', 'dr'), 'عطيني');
+  const mulberry = JSON.parse(lire('assets/mulberry/index.json')).words; assert.equal(mulberry['donne-moi|🫴'], mulberry.donner);
+  // Un téléphone de la 11.06 : la carte prend le nouveau nom à l'ouverture ; celle de la famille ne bouge pas.
+  const { corrigerMots, motRenomme } = await M('mots-corriges');
+  const vieille = { ...carteDonner, fr: 'Donner', photo: null, positions: { 4: { row: 7, col: 3 } }, updatedAt: 5 }; const pose = { fr: 'Donner', dr: '3tini', ar: 'عطيني', emoji: '🫴', gram: 'verb' };
+  assert.deepEqual(corrigerMots([vieille]).cards, [{ ...vieille, fr: 'Donne-moi' }], 'seul le nom change : identifiant, place et date restent');
+  const lexique = { ...vieille, wordId: vieille.id, lexicon: { owned: true, legacy: true, customized: false, wordId: 'w-actions-donner', legacyFr: 'Donner', applied: pose } };
+  const { motDeLaFamille } = await M('carte-d-usine'); const [neuve] = corrigerMots([lexique]).cards;
+  assert.equal(neuve.fr, 'Donne-moi'); assert.equal(motDeLaFamille(neuve, { usine: carteDonner }), false, 'pas prise pour une carte de la famille'); traduit(neuve, 'carte du lexique');
+  const voix = new Blob(['v']);
+  for (const plus of [{ audios: { fr: voix } }, { audios: { dr: voix } }, { audioFr: voix }, { fr: 'Offrir' }, { dr: 'N3ti', ar: 'نعطي' }, { sayFr: 'Je te le donne' }, { sub: 'à papa' }]) assert.deepEqual(corrigerMots([{ ...vieille, ...plus }]), { cards: [{ ...vieille, ...plus }], corriges: [] }, Object.keys(plus).join());
+  traduit({ ...lexique, audios: { fr: voix } }, 'carte « Donner » avec la voix du parent');
+  assert.deepEqual(deux([{ ...vieille, dr: 'N3ti', ar: 'نعطي' }, 'boire-eau']), ["Je donne de l'eau", 'نعطي الما'], 'la famille a écrit « نعطي » : le verbe reste');
+  // « Appliquer le lexique » ne remet pas « Donner ».
+  const { planLexiqueApplication } = await M('lexique-rules'); const { LEXIQUE } = await M('lexique-data');
+  const plan = planLexiqueApplication({ words: LEXIQUE.words.filter((w) => w.wordId === 'w-actions-donner').map(motRenomme), cards: [neuve], cols: 4, revision: 'essai' }); assert.equal((plan.changed?.[0] || neuve).fr, 'Donne-moi');
+  // Une grille envoyée par une ancienne version garde sa darija et son dessin, et une ancienne version comprend la nôtre.
+  const { carteRecue, ficheDuMot } = await M('carte-partagee'); const recue = (mot, fiche) => carteRecue({ id: 'u-1', cat: 'u', order: 0, mot, fiche, place: { row: 1, col: 1, positions: {} } });
+  for (const [mot, fiche, nom] of [['Donner', { m: 'c-actions-donner' }, 'Donne-moi'], ['Donner', {}, 'Donner'], ['Donne-moi', {}, 'Donne-moi']]) { const c = recue(mot, fiche); assert.deepEqual([c.fr, c.ar, c.emoji, c.gram], [nom, 'عطيني', '🫴', 'verb']); traduit(c, 'grille reçue'); }
+  assert.deepEqual(ficheDuMot(carteDonner).plus, { m: 'c-actions-donner', e: '🫴', g: 'verb', d: '3tini', a: 'عطيني' });
+  // Le texte tapé par l'adulte retrouve la carte.
+  const { buildIndex, matchPictos } = await M('text-to-picto'); const index = buildIndex([...depart.values()], (c) => [c.fr]);
+  for (const t of ['Donne-moi le ballon', 'donner le ballon', 'il donne le ballon']) assert.ok(matchPictos(t, index).some((x) => x.card?.id === 'c-actions-donner'), t);
+});
+
 // ---------- 18. Toilettes : « Passage sec » ----------
 essai(18, '« Passage sec » = بقى ناشف, sur le rappel et dans le journal des toilettes', async () => {
   const { ui } = await M('languages'); await langue('dr');

@@ -2,7 +2,7 @@
 // Rôle : moteur morphologique et syntaxique bilingue (français, darija, amazigh), 100 % hors ligne.
 // Version : v10.62 (Lot 17) — tables statiques déplacées dans morphology-data.js. Lot AL (A19) : verbes hors des tables dans conjugaison.js.
 // Dépendances : morphology-data.js, conjugaison.js, amazigh-lexicon.js, languages.js, locales.js, db.js, data.js (mots de départ).
-// API exportée : loadMorphologyState, getTense, setTense, getChildGender, setChildGender, childGenderKnown, inflectStrip.
+// API exportée : loadMorphologyState, getTense, setTense, getChildGender, setChildGender, childGenderKnown, moiDejaDit, inflectStrip.
 // État partagé : le temps choisi (en mémoire : il revient au présent quand la phrase est vide) ; réglage IndexedDB childGender.
 // Journal erreurs : aucun ici ; l'appelant note une phrase non calculée (strip-controller.js).
 // Tests : tools/test-lot-al-a19.mjs, tools/test-amazigh-qa.mjs, tools/test-lot-al-a08.mjs.
@@ -111,7 +111,7 @@ const normSlug = (str) => String(str || '').replace(/œ/gi, 'oe').normalize('NFD
 // « Oreo » disait encore « manger un biscuit ». Il ne sert plus que si le texte est toujours une forme du même mot.
 const formesFr = (cle) => {
   const [n, v, a] = [NOUNS[cle], VERBS[cle], ADJECTIVES[cle]];
-  const formes = [n?.partFr, n?.defFr, n?.locFr, v?.infFr, ...Object.values(v?.presFr || {}), a?.fr.m, a?.fr.f].filter(Boolean);
+  const formes = [n?.partFr, n?.defFr, n?.locFr, v?.infFr, v?.demande?.fr, ...Object.values(v?.presFr || {}), a?.fr.m, a?.fr.f].filter(Boolean);
   return [...formes, ...formes.map(sansArticle)].map(normSlug);
 };
 const cleDeIdentifiant = (card) => (/^[cw]-/.test(card?.id || '') ? card.id.split('-').slice(2).join('-') : '');
@@ -119,14 +119,16 @@ function cardSlugKey(card) {
   if (!card) return '';
   const parId = cleDeIdentifiant(card);
   const mot = normSlug(card.fr);
-  return parId && (!mot || normSlug(parId) === mot || formesFr(parId).includes(mot)) ? parId : mot;
+  return parId && (!mot || normSlug(parId) === mot || formesFr(parId).includes(mot)) ? parId : (DEMANDES.get(mot) || mot);
 }
+// 11.07 (réponse 10) : une carte « Donne-moi » ajoutée par la famille est la même demande.
+const DEMANDES = new Map(Object.entries(VERBS).filter(([, v]) => v.demande).map(([cle, v]) => [normSlug(v.demande.fr), cle]));
 
 // La darija suit la même règle : le mot corrigé par le parent passe avant celui des tables.
 const DEPART = new Map(defaultCards().map((c) => [c.id, c]));
 const DEPART_AR = new Map([...DEPART.values()].map((c) => [cleDeIdentifiant(c), c.ar]));
 const racineAr = (mot) => String(mot || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/ى/g, 'ا').replace(/^(?:ف ال|بال|لل|ال|ل(?=.{3})|ف )/, '').replace(/ة$/, '').trim();
-const formesAr = (entry, cle) => [entry.ar, entry.subAr, entry.presAr, entry.pastAr, DEPART_AR.get(cle)]
+const formesAr = (entry, cle) => [entry.ar, entry.subAr, entry.presAr, entry.pastAr, entry.demande?.ar, DEPART_AR.get(cle)]
   .flatMap((x) => (x && typeof x === 'object' ? Object.values(x) : [x])).filter(Boolean).map(racineAr);
 // L'entrée des tables à utiliser pour la darija de cette carte, ou null si la famille a écrit un autre mot.
 function entreeDarija(table, card) {
@@ -149,7 +151,16 @@ function sujetDe(card, cle) {
 
 const RELATIONS = new Set(['avec', 'sans', 'dans', 'sur', 'sous', 'devant', 'derriere', 'pour', 'chez']);
 const estJeVeux = (card) => Boolean(card) && (card.id === 'c-base-je-veux' || cardSlugKey(card) === 'je-veux');
+const estRefus = (card) => /^je-ne-veux-pas/.test(cardSlugKey(card)); // « Je ne veux pas »
 const estVerbe = (card) => Boolean(card) && (card.gram === 'verb' || Boolean(VERBS[cardSlugKey(card)]));
+// 11.07 (réponse 10) : « عطيني » est une demande (« Donne-moi »), pas un verbe à « je ». Une carte réécrite « نعطي » par la famille reste un verbe.
+const demandeDe = (card) => {
+  const demande = card && VERBS[cardSlugKey(card)]?.demande;
+  return demande && (!card.ar || racineAr(card.ar) === demande.ar) ? demande : null;
+};
+// « Moi » + « Donne-moi » : « moi » est déjà dans la demande. Avant, la phrase disait « أنا عطيني » (moi, donne-moi).
+const moiPuisDemande = (card, suivante) => Boolean(card && suivante) && sujetDe(card, cardSlugKey(card))?.person === '1s' && Boolean(demandeDe(suivante));
+export const moiDejaDit = (items, i) => !isAmazighLang(items[i]?.lang) && moiPuisDemande(items[i]?.card || items[i], items[i + 1]?.card || items[i + 1]);
 // Genre d'un nom, ou null si la carte n'est pas un nom.
 // Lot AL (R2-02) : une carte « Papa » ajoutée par la famille est rangée comme un nom ; c'est une personne. Avant, « Petit » + « Papa » perdait « petit ».
 const genreNom = (card) => {
@@ -297,6 +308,7 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
   let lastNounDarija = null; // genre du mot darija, quand un nom vient d'être posé
   let lastNounPlural = false;
   let apresNom = false; // le mot d'avant est un nom : « du pain et de l'eau »
+  let apresDemande = false; // « Donne-moi » vient d'être dit
   let sujetDit = false; // « Moi » est déjà dit : pas de deuxième « أنا »
   let attente = []; // adjectifs posés avant leur nom (« Petit » + « Ballon »)
 
@@ -315,6 +327,7 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
     if (etat === 'sujet' && (dernier === 'Je' || dernier === 'je')) frParts[frParts.length - 1] = avecJe(forme, dernier); else frParts.push(forme);
   };
   // En darija, une virgule sépare les deux parties : chaque morceau garde son vrai son.
+  const virguleFr = () => { if (frParts.length && !/[?!,.…]$/.test(frParts[frParts.length - 1])) frParts[frParts.length - 1] += ','; };
   const virguleDarija = () => {
     if (!arParts.length || /[؟?!،,.…]$/.test(arParts[arParts.length - 1])) return;
     arParts[arParts.length - 1] += '،';
@@ -336,6 +349,12 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
     const suite = !avecQui && appelleUnSujet(nextCard, cartes[i + 2], tense);
     if (sujet && (sujet.person === '1s' || sujet.connu || suite)) {
       const moi = sujet.person === '1s';
+      if (moiPuisDemande(card, nextCard)) { // « Moi » + « Donne-moi » : rien à ajouter à la phrase, sauf en amazigh où le mot reste
+        const nekk = amazighCode ? (AMAZIGH_SUBJECTS[card.id]?.[amazighCode] || amzCardText(card, amazighCode)) : null;
+        if (nekk) { amzLatParts.push(nekk.lat); amzTifParts.push(nekk.tif); }
+        tokens.push(isAmazighLang(lang) ? { card, lang, displayLabel: etiquette(nekk) } : { card, lang, displayLabel: '', dejaDit: true });
+        continue;
+      }
       const nextIsJeVeux = estJeVeux(nextCard);
       const seul = moi && !suite; // « Moi J'ai mal », « Avec moi »
       // « Je veux » + « Moi » + « Eau » : « Moi » ne coupe pas la phrase en cours.
@@ -405,8 +424,39 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
 
     // Cas 3 : Verbe d'action (Manger, Boire, Jouer, Dormir, Laver...)
     if (card.gram === 'verb' || VERBS[key]) {
+      const demande = demandeDe(card);
+      const refus = Boolean(demande) && estRefus(cartes[i - 1]);
+      const lie = vouloir || refus; // « Je veux que tu me donnes », « Je ne veux pas que tu me donnes »
+      const donneur = etat === 'sujet' || vouloir ? activePerson : '1s'; // « Papa » + « Donne-moi »
+      const recu = demande?.moi[lie ? 'vouloir' : tense]?.[donneur];
+      // « Papa, donne-moi » au présent. Au passé et après « veut », sans son pour « عطاني », la phrase d'avant reste : « Papa a donné ».
+      if (demande && (recu || donneur === '1s' || (tense === 'present' && !vouloir))) {
+        const amzVerb = amazighCode ? amzCardText(card, amazighCode) : null;
+        if (amzVerb) { amzLatParts.push(amzVerb.lat); amzTifParts.push(amzVerb.tif); }
+        const [mots, vDr, vAr] = recu || [lie ? demande.veux : demande.fr, demande.dr, demande.ar];
+        const vFr = frParts.length ? mots : mots.charAt(0).toUpperCase() + mots.slice(1);
+        const suit = recu && (lie || donneur !== '1s'); // « Papa va me donner » : une seule phrase, sans virgule
+        if (!lie && !suit) virguleFr(); // « Papa, donne-moi », « Non, donne-moi »
+        if (!refus && !suit) virguleDarija();
+        frParts.push(vFr);
+        drParts.push(vDr);
+        arParts.push(vAr);
+        tokens.push({ card, lang, displayLabel: etiquette(amzVerb, vDr, vAr, vFr) });
+        [activePerson, activeGender] = ['1s', childGenderCached === 'boy' ? 'm' : 'f']; // la suite parle de l'enfant : « donne-moi à manger »
+        afterModalWant = true;
+        vouloir = false;
+        lastActionVerb = key;
+        lastNounGender = null;
+        apresNom = false;
+        sujetDit = false;
+        apresDemande = true;
+        etat = 'verbe';
+        continue;
+      }
       const vDarija = entreeDarija(VERBS, card);
-      const { forme: vFr, conjugue } = conjugateVerbFr(VERBS[key] || null, card, activePerson, tense, afterModalWant, activeGender);
+      const { forme, conjugue } = conjugateVerbFr(VERBS[key] || null, card, activePerson, tense, afterModalWant, activeGender);
+      const vFr = apresDemande && conjugue ? `${apresNom ? 'pour' : 'à'} ${forme}` : forme; // « Donne-moi à manger », « Donne-moi le ballon pour jouer »
+      apresDemande = false;
       const vDr = conjugateVerbDr(vDarija, card, activePerson, tense, afterModalWant, activeGender, 'dr');
       const vAr = conjugateVerbDr(vDarija, card, activePerson, tense, afterModalWant, activeGender, 'ar');
 
@@ -604,7 +654,7 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
     && extraCodes.every((l) => l === extraCodes[0]) && extraCodes[0] !== 'fr' && extraCodes[0] !== 'dr' && !isAmazighLang(extraCodes[0])
     ? extraCodes[0] : null;
   const sentenceExtra = extraLang
-    ? stripItems.map((it) => cardSpeechText(it?.card || it, extraLang)).join(' ').replace(/\s+/g, ' ').trim()
+    ? stripItems.filter((it, i) => !moiDejaDit(stripItems, i)).map((it) => cardSpeechText(it?.card || it, extraLang)).join(' ').replace(/\s+/g, ' ').trim()
     : '';
 
   return {

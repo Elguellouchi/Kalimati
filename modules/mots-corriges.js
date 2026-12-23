@@ -1,14 +1,15 @@
 // mots-corriges.js — Lots AJ et AK : anciens mots darija de départ, remplacés par ceux d'Aziz.
-// Dépendances : game-words-dr.js, word-key.js.
-// API exportée : MOTS_CORRIGES, corrigerMots.
+// Dépendances : game-words-dr.js, word-key.js, idb-crypto.js.
+// API exportée : MOTS_CORRIGES, corrigerMots, CARTES_RENOMMEES, ancienNom, motRenomme.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-ak.mjs, tools/test-lot-al-a03.mjs, tools/e2e/lot-aj-lettres.spec.mjs.
+// Tests : tools/test-lot-ak.mjs, tools/test-lot-al-a03.mjs, tools/test-reponses-s.mjs, tools/e2e/lot-aj-lettres.spec.mjs.
 // Une carte déjà rangée sur le téléphone garde son ancien mot, alors que les jeux disent le nouveau. Elle est corrigée à l'ouverture.
 // Seulement si son français, son latin et son arabe sont ceux de départ : une carte changée par la famille n'est jamais touchée.
 // Lot AL (A03-36) : une voix enregistrée par le parent est un changement de la famille : elle dit l'ancien mot, la carte le garde.
 import { GAME_WORDS_DR } from './game-words-dr.js';
 import { normWord } from './word-key.js';
+import { ILLISIBLE } from './idb-crypto.js';
 
 // [identifiant, français, ancien latin, ancien arabe]. Le nouveau mot vient de la liste des jeux : une seule source.
 // Une phrase, absente des jeux, écrit aussi son nouveau latin et son nouvel arabe.
@@ -129,9 +130,29 @@ export const MOTS_CORRIGES = ANCIENS.map(([id, fr, dr, ar, latin, arabe]) => { c
 
 const voixDeLaFamille = (card) => Boolean(card.audios?.dr || card.audioDr);
 
+// 11.07 (réponse 10) : ici, c'est le mot français qui change : « عطيني » veut dire « Donne-moi ». L'identifiant, la darija, la photo, le journal et
+// les objectifs restent. Une carte avec une voix de la famille (toutes langues) ou une phrase écrite par elle garde « Donner ».
+export const CARTES_RENOMMEES = [{ ids: ['c-actions-donner', 'w-actions-donner'], de: ['Donner', '3tini', 'عطيني'], fr: 'Donne-moi' }];
+const renommee = (id) => CARTES_RENOMMEES.find((mot) => mot.ids.includes(id));
+export const ancienNom = (id, fr) => renommee(id)?.de[0] === fr;
+// Le lexique livré écrit encore « Donner » tant qu'il n'est pas refait par tools/import-lexique.mjs (il lui faut la liste privée des prénoms).
+export const motRenomme = (word) => (ancienNom(word?.wordId, word?.fr) ? { ...word, fr: renommee(word.wordId).fr } : word);
+const aLaFamille = (card) => Boolean(card[ILLISIBLE] || card.audioFr || card.audioDr || card.sayFr || card.sayAr || card.sub) || Object.values(card.audios || {}).some(Boolean);
+function renommer(card) {
+  const mot = renommee(card.id);
+  if (!mot || card.fr !== mot.de[0] || card.dr !== mot.de[1] || card.ar !== mot.de[2] || aLaFamille(card)) return null;
+  const { lexicon } = card;
+  if (!lexicon) return { ...card, fr: mot.fr };
+  // Le lexique retient le mot qu'il a posé : sans cela, la carte renommée passerait pour une carte de la famille.
+  const suivi = { ...lexicon, ...(lexicon.legacyFr === mot.de[0] ? { legacyFr: mot.fr } : {}), ...(lexicon.applied?.fr === mot.de[0] ? { applied: { ...lexicon.applied, fr: mot.fr } } : {}) };
+  return { ...card, fr: mot.fr, lexicon: suivi };
+}
+
 export function corrigerMots(cards) {
   const corriges = [];
   const next = cards.map((card) => {
+    const nouveau = renommer(card);
+    if (nouveau) { corriges.push(nouveau); return nouveau; }
     if (voixDeLaFamille(card)) return card;
     const mot = MOTS_CORRIGES.find((m) => m.id === card.id && card.fr === m.fr && card.dr === m.de[0] && card.ar === m.de[1]);
     if (!mot) return card;

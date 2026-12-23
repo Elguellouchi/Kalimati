@@ -58,7 +58,8 @@ const RAW = [
   ['jouer', 'Musique', 'Mousi9a', '🎵', 'noun', 'موسيقى'], ['jouer', 'Balançoire', 'Teyacha', '🛝', 'noun', 'طياشة'],
   ['actions', 'Manger', 'Nakoul', '🍽️', 'verb', 'ناكل', 2], ['actions', 'Boire', 'Nchreb', '🥤', 'verb', 'نشرب', 2],
   ['actions', 'Jouer', 'Nl3eb', '🧸', 'verb', 'نلعب', 2], ['actions', 'Courir', 'Njri', '🏃', 'verb', 'نجري', 2],
-  ['actions', 'Donner', '3tini', '🫴', 'verb', 'عطيني', 2], ['actions', 'Couper', 'N9te3', '✂️', 'verb', 'نقطع', 2],
+  // 11.07 (réponse 10) : « عطيني » veut dire « Donne-moi ». L'identifiant reste celui de « Donner » : journal, objectifs et son compris.
+  ['actions', 'Donne-moi', '3tini', '🫴', 'verb', 'عطيني', 2, { slug: 'donner' }], ['actions', 'Couper', 'N9te3', '✂️', 'verb', 'نقطع', 2],
   ['actions', 'Sauter', 'Nneqqez', '🦘', 'verb', 'ننقز', 2], ['actions', 'Laver', 'Nghsel', '🧼', 'verb', 'نغسل', 2],
   ['actions', 'Dessiner', 'Nrsem', '🖍️', 'verb', 'نرسم', 2], ['actions', 'Ouvrir', 'Nhel', '🚪', 'verb', 'نحل', 2],
   // La famille et les proches (prénoms remplis par le parent, jamais écrits dans le code)

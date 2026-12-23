@@ -7,6 +7,7 @@
 // Traductions à faire relire par une personne de langue maternelle arabe (docs/comptes-rendus/).
 export const TEXTES = [
   ["Aide-moi","ساعدني"],
+  ["Donne-moi","أعطني"], // 11.07 (réponse 10)
   ["maitresse","معلمة"],
   ["appeler","أنادي"],
   ["long","طويل"],

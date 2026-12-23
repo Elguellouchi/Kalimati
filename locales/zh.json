@@ -269,9 +269,9 @@
       "disambiguation": "Action : courir."
     },
     "c-actions-donner": {
-      "label": "给",
+      "label": "给我",
       "grammar": "verbe",
-      "disambiguation": "Action : donner un objet à quelqu’un."
+      "disambiguation": "Demande : « donne-moi » un objet."
     },
     "c-actions-couper": {
       "label": "剪",

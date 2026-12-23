@@ -34,7 +34,7 @@ export const CORE_MOTOR_PLAN_V1 = [
   { id: 'c-actions-manger', cat: 'actions', gridRow: 1, gridCol: 1, gram: 'verb', fr: 'Manger', dr: 'Nakoul', ar: 'ناكل', stage: 1 },
   { id: 'c-actions-boire', cat: 'actions', gridRow: 1, gridCol: 2, gram: 'verb', fr: 'Boire', dr: 'Nchreb', ar: 'نشرب', stage: 1 },
   { id: 'c-actions-jouer', cat: 'actions', gridRow: 1, gridCol: 3, gram: 'verb', fr: 'Jouer', dr: 'Nl3eb', ar: 'نلعب', stage: 1 },
-  { id: 'c-actions-donner', cat: 'actions', gridRow: 2, gridCol: 1, gram: 'verb', fr: 'Donner', dr: '3tini', ar: 'عطيني', stage: 1 },
+  { id: 'c-actions-donner', cat: 'actions', gridRow: 2, gridCol: 1, gram: 'verb', fr: 'Donne-moi', dr: '3tini', ar: 'عطيني', stage: 1 },
   { id: 'c-actions-ouvrir', cat: 'actions', gridRow: 3, gridCol: 2, gram: 'verb', fr: 'Ouvrir', dr: 'Nhel', ar: 'نحل', stage: 2 },
   { id: 'c-actions-laver', cat: 'actions', gridRow: 2, gridCol: 4, gram: 'verb', fr: 'Laver', dr: 'Nghsel', ar: 'نغسل', stage: 2 },
   { id: 'c-actions-courir', cat: 'actions', gridRow: 1, gridCol: 4, gram: 'verb', fr: 'Courir', dr: 'Njri', ar: 'نجري', stage: 3 },
@@ -44,7 +44,7 @@ export const CORE_MOTOR_PLAN_V1 = [
 ];
 
 export const MOTOR_STAGES = [
-  { stage: 1, label: 'Palier 1 — Premiers besoins (11 mots)', description: 'Idéal pour débuter : Je veux, Oui, Non, Encore, Fini, Aide-moi, J’ai mal, Manger, Boire, Jouer, Donner. Les 10 autres mots du plan sont masqués à leur place.' },
+  { stage: 1, label: 'Palier 1 — Premiers besoins (11 mots)', description: 'Idéal pour débuter : Je veux, Oui, Non, Encore, Fini, Aide-moi, J’ai mal, Manger, Boire, Jouer, Donne-moi. Les 10 autres mots du plan sont masqués à leur place.' },
   { stage: 2, label: 'Palier 2 — Échanges et routines (16 mots)', description: 'Dévoile Attends, Bonjour, Au revoir, Ouvrir, Laver aux emplacements déjà réservés, sans bouger les cartes du Palier 1.' },
   { stage: 3, label: 'Palier 3 — Les 21 mots visibles', description: 'Les 21 mots du plan redeviennent visibles. Les autres cartes ne changent pas.' },
 ];
