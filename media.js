@@ -22,15 +22,43 @@ function canvasToJpeg(canvas) {
   });
 }
 
+// Lot AL (A02-30) : un téléphone un peu ancien ne connaît pas l'option « from-image » et refusait toute photo. On essaie sans l'option,
+// puis par une simple image. Rend { source, width, height, close }.
+async function readImage(file) {
+  for (const options of [{ imageOrientation: 'from-image' }, undefined]) {
+    try {
+      const bitmap = await (options ? createImageBitmap(file, options) : createImageBitmap(file));
+      return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close?.() };
+    } catch { /* façon suivante */ }
+  }
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  const close = () => URL.revokeObjectURL(url);
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error('Photo illisible'));
+      image.src = url;
+    });
+  } catch (err) { close(); throw err; }
+  return { source: image, width: image.naturalWidth, height: image.naturalHeight, close };
+}
+
 export async function resizePhoto(file, maxSide = MAX_PHOTO_SIDE) {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvasToJpeg(canvas);
+  const picture = await readImage(file);
+  try {
+    if (!picture.width || !picture.height) throw new Error('Photo illisible');
+    const scale = Math.min(1, maxSide / Math.max(picture.width, picture.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(picture.width * scale));
+    canvas.height = Math.max(1, Math.round(picture.height * scale));
+    const g = canvas.getContext('2d');
+    // Lot AL (A02-31) : une image transparente reçoit un fond blanc. Sans lui, le format JPEG la montrait sur un fond noir.
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(picture.source, 0, 0, canvas.width, canvas.height);
+    return await canvasToJpeg(canvas);
+  } finally { picture.close(); }
 }
 
 // Capture une image du miroir caméra (carrée, non inversée pour l'enfant qui se voit en miroir).
@@ -50,10 +78,17 @@ function videoDuration(blob) {
     const url = URL.createObjectURL(blob);
     const video = document.createElement('video');
     video.preload = 'metadata';
-    const done = (value) => { URL.revokeObjectURL(url); resolve(value); };
+    video.muted = true;
+    video.playsInline = true;
+    // Lot AL (A02-32) : un téléphone en économie d'énergie peut ne jamais répondre. Après 4 s, la durée est inconnue et la vidéo est gardée
+    // (sa taille a déjà été contrôlée) ; avant, le bouton restait bloqué sans message.
+    let timer = 0;
+    const done = (value) => { clearTimeout(timer); video.onloadedmetadata = null; video.onerror = null; URL.revokeObjectURL(url); resolve(value); };
+    timer = setTimeout(() => done(NaN), 4000);
     video.onloadedmetadata = () => done(video.duration);
     video.onerror = () => done(NaN);
     video.src = url;
+    video.load?.();
   });
 }
 
@@ -75,7 +110,7 @@ export function canRecord() {
 // est refermé aussitôt et la fonction rend null (A03-25, A08-04, A15-08…).
 async function ouvrirMicro(constraints, alive) {
   sessionMicro(true);
-  let stream = null;
+  let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
   } catch (err) { sessionMicro(false); throw err; }
@@ -105,7 +140,6 @@ export async function startRecording({ alive = null } = {}) {
   try { recorder.start(); } catch (err) { fermerMicro(stream); throw err; }
   return () => { if (recorder.state !== 'inactive') recorder.stop(); return finished; };
 }
-export const recordVoice = startRecording;
 
 // Écoute le micro : onLevel(0..1) à chaque image, enregistre en option.
 // stop() renvoie { blob, peak, voiced } ; voiced = une vocalisation a été entendue.
@@ -123,10 +157,14 @@ export async function startListening({ onLevel, record = false, alive = null } =
   }
   // v10.38 : sur téléphone, le contexte peut naître « en pause » : on le réveille.
   if (context.state !== 'running') context.resume().catch(() => false); // « interrupted » après un appel sur iPhone (A02-34)
-  const analyser = context.createAnalyser();
-  analyser.fftSize = 1024;
-  const source = context.createMediaStreamSource(stream);
-  source.connect(analyser);
+  let analyser;
+  let source;
+  try {
+    analyser = context.createAnalyser();
+    analyser.fftSize = 1024;
+    source = context.createMediaStreamSource(stream);
+    source.connect(analyser);
+  } catch (err) { fermerMicro(stream); throw err; } // Lot AL (A02-33) : le micro ne reste jamais allumé après un échec
   const data = new Uint8Array(analyser.fftSize);
   let peak = 0;
   let voicedFrames = 0;
@@ -255,7 +293,9 @@ export function blobToDataUrl(blob) {
 
 export async function dataUrlToBlob(dataUrl) {
   const value = String(dataUrl);
-  const comma = value.indexOf(',');
+  // Lot AL (A02-15) : un type comme « video/webm;codecs=vp8,opus » contient une virgule. Le contenu commence après « ;base64, ».
+  const marker = /;base64,/i.exec(value.slice(0, 400));
+  const comma = marker ? marker.index + marker[0].length - 1 : value.indexOf(',');
   if (!value.startsWith('data:') || comma < 0) throw new Error('Adresse de donnée invalide.');
   const header = value.slice(5, comma);
   const match = /^([^;]*)((?:;[^;]*)*)$/.exec(header);

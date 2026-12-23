@@ -296,6 +296,9 @@ export function followupShareBox() {
     try {
       const result = await deliverBackup(prepared.file);
       status.textContent = result === 'cancelled' ? 'Enregistrement annulé.' : '✅ Fichier prêt (dossier Téléchargements).';
+    } catch (err) {
+      // Lot AL (A02-52) : deliverBackup lève maintenant une erreur si le fichier n'a pas pu être créé.
+      status.textContent = `⚠️ ${err?.message || err}`;
     } finally {
       saveBtn.disabled = false;
     }

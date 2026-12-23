@@ -90,6 +90,9 @@ async function renamePersonCards(cards, settings) {
       await db.putVisualOverrides(moved);
       await Promise.all(staleKeys.map((key) => db.deleteVisualOverride(key)));
     }
+    // Lot AL (A02-48) : écrire d'abord, effacer ensuite. Avant, une fermeture entre les deux perdait la carte, sa photo et sa voix.
+    const newIds = new Set(renameCardId.values());
+    if (newIds.size) await db.putCards(next.filter((card) => newIds.has(card.id)));
     await Promise.all([...renameCardId.keys()].map((oldId) => db.deleteCard(oldId)));
   }
   // v10.69 : le drapeau est posé par loadCards après l'écriture des cartes renommées (jamais avant).

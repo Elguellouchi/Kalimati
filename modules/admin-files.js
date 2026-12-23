@@ -1,6 +1,6 @@
 // admin-files.js — Écrans d'administration : invitations, assistant de configuration et sauvegarde chiffrée.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, grid-layout.js…
+// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, backup.js, backup-ui.js, restauration.js…
 // API exportée : checkUrlInvite, openSetupWizard, exportEncryptedBackup, importEncryptedBackup, parentBetaSettingsBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -12,19 +12,22 @@
 // Aucune donnée personnelle en dur. Version : v10.62 (Lot 17).
 
 import * as db from '../db.js';
+import { buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js';
+import { backupNotes, collectBackup } from './backup-ui.js';
+import { isFallbackMode } from './db-fallback.js';
+import { dire, proposerRestauration } from './restauration.js';
 import { h, btn, dayKey } from './util.js';
-import { profile, saveProfile, clinic, saveClinic, loadContext } from './aba.js';
+import { profile, saveProfile, clinic, saveClinic } from './aba.js';
 import { LANGS, langInfo } from './languages.js';
 import { speak } from '../speech.js';
 import { SELF_CARD_ID } from '../data.js';
 import { setChildGender } from './morphology.js';
-import { layoutFingerprint } from './grid-layout.js';
 import { APP_VERSION } from './version.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { isStoreApp } from './store-app.js';
 import {
   getBetaInvites, saveBetaInvites, detectDeviceType, generateFamilyKey,
-  encryptPayload, decryptPayload, activateInviteCode, buildTeamUrl,
+  activateInviteCode, buildTeamUrl,
   buildWhatsAppTeamLink, randomSuffix, addBetaFeedback,
 } from './admin-beta.js';
 
@@ -364,143 +367,48 @@ export async function openSetupWizard({ inviteCode = '', onDone } = {}) {
 }
 
 // ---------- Sauvegarde & Restauration Chiffrée AES-256 (.kalimati.enc) ----------
-async function blobToDataUrl(blob) {
-  if (!blob) return null;
-  return new Promise((resolve) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = () => resolve(null);
-    r.readAsDataURL(blob);
-  });
-}
-
-async function dataUrlToBlob(dataUrl) {
-  if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
-  const comma = dataUrl.indexOf(',');
-  if (comma < 0) return null;
-  const mime = dataUrl.slice(5, comma).split(';')[0] || 'application/octet-stream';
-  const bin = atob(dataUrl.slice(comma + 1));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new Blob([bytes], { type: mime });
-}
+// Lot AL (A06-05, A02-36) : même contenu et même chemin que la sauvegarde simple. Avant, cette sauvegarde oubliait les bilans, les histoires,
+// les routines et 25 réglages, et la restauration effaçait toutes les cartes avant d'écrire les nouvelles.
+const fileSlug = () => String(profile.name || '').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'enfant';
 
 export async function exportEncryptedBackup() {
-  let key = await db.getSetting('familyEncryptionKey');
-  if (!key) {
-    key = generateFamilyKey();
-    await db.setSetting('familyEncryptionKey', key);
+  if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return; }
+  try {
+    let key = await db.getSetting('familyEncryptionKey');
+    if (!key) {
+      key = generateFamilyKey();
+      await db.setSetting('familyEncryptionKey', key);
+    }
+    const pass = window.prompt(
+      '🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)',
+      key,
+    );
+    if (!pass) return;
+    const content = await collectBackup({ includeMedia: true });
+    const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
+    const file = new File([sealed], `kalimati-${fileSlug()}-${dayKey()}.kalimati.enc`, { type: 'application/json' });
+    const result = await deliverBackup(file);
+    if (result === 'cancelled') return;
+    // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
+    await db.setSetting('lastBackupAt', Date.now()).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_date_failed', { module: 'modules/admin-files.js', sev: 'warn' }));
+    window.alert(dire([result === 'shared'
+      ? '✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'
+      : '✅ Sauvegarde téléchargée. Vous la trouverez dans « Téléchargements » ou « Fichiers ».',
+    ...backupNotes(content, db.unreadableCount())]));
+  } catch (err) {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_failed', { module: 'modules/admin-files.js', sev: 'error' });
+    window.alert(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${err?.message || 'erreur inconnue'})`);
   }
-  const pass = window.prompt(
-    '🔐 Clé de chiffrement AES-256 pour protéger cette sauvegarde PC / Cloud :\n(Conservez cette clé pour pouvoir restaurer le fichier sur un autre appareil)',
-    key,
-  );
-  if (!pass) return;
-
-  const cards = await db.getAllCards();
-  const serializedCards = await Promise.all(cards.map(async (c) => {
-    // v10.21 (Lot 1) : voix par langue dans audios[code] ; les anciens champs audioFr/audioDr sont repris au passage.
-    const voiceSource = { ...{ fr: c.audioFr, dr: c.audioDr }, ...(c.audios || {}) };
-    const audios = {};
-    for (const [code, blob] of Object.entries(voiceSource)) if (blob) audios[code] = await blobToDataUrl(blob);
-    const { audioFr, audioDr, ...rest } = c;
-    return {
-      ...rest,
-      photo: c.photo ? await blobToDataUrl(c.photo) : null,
-      video: c.video ? await blobToDataUrl(c.video) : null,
-      audios,
-    };
-  }));
-  const visuals = await db.getAllVisualOverrides();
-  const serializedVisuals = await Promise.all(visuals.map(async (v) => ({
-    ...v,
-    blob: await blobToDataUrl(v.blob),
-  })));
-
-  const bundle = {
-    profile,
-    clinic,
-    lang: await db.getSetting('lang'),
-    cols: await db.getSetting('cols'),
-    levels: await db.getSetting('levels'),
-    customSchedules: await db.getSetting('customSchedules'),
-    scheduleTempOverrides: await db.getSetting('scheduleTempOverrides'),
-    atecHistory: await db.getSetting('atecHistory'),
-    activeInviteCode: await db.getSetting('activeInviteCode'),
-    cards: serializedCards,
-    visuals: serializedVisuals,
-    trials: await db.getAllTrials(),
-    abcLogs: await db.getAllAbcLogs(),
-    orthoLogs: await db.getAllOrthoLogs(),
-  };
-
-  const encryptedText = await encryptPayload(bundle, pass);
-  const blob = new Blob([encryptedText], { type: 'application/json;charset=utf-8' });
-  const childSlug = (profile.name || 'enfant').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const link = h('a', {
-    href: URL.createObjectURL(blob),
-    download: `kalimati-${childSlug}-${dayKey()}.kalimati.enc`,
-  });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 }
 
-export async function importEncryptedBackup(file, onRestored) {
-  try {
-    const defaultKey = (await db.getSetting('familyEncryptionKey')) || '';
-    const pass = window.prompt('🔓 Entrez la clé de chiffrement familiale AES-256 pour déchiffrer ce dossier :', defaultKey);
-    if (!pass) return;
-    const text = await file.text();
-    const data = await decryptPayload(text, pass);
-    if (!window.confirm(`Dossier déchiffré avec succès (${(data.cards || []).length} cartes, ${(data.trials || []).length} essais ABA). Restaurer maintenant sur cet appareil ?`)) return;
-
-    if (data.profile) await saveProfile(data.profile);
-    if (data.clinic) { Object.assign(clinic, data.clinic); await saveClinic(); }
-    if (data.lang) await db.setSetting('lang', data.lang);
-    if (data.cols) await db.setSetting('cols', data.cols);
-    if (data.levels) await db.setSetting('levels', data.levels);
-    if (data.customSchedules) await db.setSetting('customSchedules', data.customSchedules);
-    if (data.atecHistory) await db.setSetting('atecHistory', data.atecHistory);
-    await db.setSetting('familyEncryptionKey', pass.trim());
-
-    if (Array.isArray(data.cards) && data.cards.length) {
-      const cards = await Promise.all(data.cards.map(async (c) => {
-        // v10.21 (Lot 1) : voix par langue ; on relit aussi les anciens paquets (audioFr/audioDr).
-        const audios = {};
-        for (const [code, val] of Object.entries(c.audios || {})) if (val) audios[code] = await dataUrlToBlob(val);
-        if (c.audioFr && !audios.fr) audios.fr = await dataUrlToBlob(c.audioFr);
-        if (c.audioDr && !audios.dr) audios.dr = await dataUrlToBlob(c.audioDr);
-        const { audioFr, audioDr, ...rest } = c;
-        return {
-          ...rest,
-          updatedAt: Date.now(),
-          photo: c.photo ? await dataUrlToBlob(c.photo) : null,
-          video: c.video ? await dataUrlToBlob(c.video) : null,
-          audios,
-        };
-      }));
-      await db.clearCards();
-      await db.putCards(cards);
-      // Lot 2 (L2-10) : restauration chiffrée = action adulte → nouvelle empreinte, sans jamais bloquer.
-      try { await db.setSetting('layoutFingerprint', await layoutFingerprint(cards)); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_non_bloquant', { module: 'modules/admin-files.js', sev: 'warn' }); }
-    }
-    if (Array.isArray(data.visuals) && data.visuals.length) {
-      const vis = await Promise.all(data.visuals.map(async (v) => ({
-        ...v,
-        blob: await dataUrlToBlob(v.blob),
-      })));
-      await db.putVisualOverrides(vis);
-    }
-    if (Array.isArray(data.trials) && data.trials.length) await db.putTrials(data.trials);
-    if (Array.isArray(data.abcLogs) && data.abcLogs.length) await db.putAbcLogs(data.abcLogs);
-    if (Array.isArray(data.orthoLogs) && data.orthoLogs.length) await db.putOrthoLogs(data.orthoLogs);
-
-    await loadContext();
-    window.alert('Dossier familial restauré et déchiffré avec succès ✅');
-    if (onRestored) onRestored();
-  } catch (err) {
-    window.alert(err.message || 'Impossible de restaurer cette sauvegarde chiffrée.');
-  }
+// Lit les nouveaux fichiers et les anciens (.kalimati.enc d'avant). Rien n'est effacé ; la page se recharge à la fin.
+export async function importEncryptedBackup(file) {
+  const known = (await db.getSetting('familyEncryptionKey').catch(() => '')) || '';
+  return proposerRestauration(file, {
+    demander: async (message) => window.prompt([message, '🔓 Entrez la clé de chiffrement familiale AES-256 pour déchiffrer ce dossier :'].filter(Boolean).join('\n'), message ? '' : known),
+    // La clé de ce téléphone reste : elle ouvre ses anciennes sauvegardes. Celle du fichier n'est gardée que s'il n'y en avait pas.
+    avantFin: async (pass) => { if (!known && pass) await db.setSetting('familyEncryptionKey', pass.trim()); },
+  });
 }
 
 // ---------- 4. Bonus pratique : « Lien Partage Équipe » & Sauvegarde Chiffrée (Côté Parent ⚙️ Settings) ----------
@@ -571,7 +479,7 @@ export function parentBetaSettingsBox({ onRefresh } = {}) {
       onchange: async (e) => {
         const f = e.target.files && e.target.files[0];
         e.target.value = '';
-        if (f) await importEncryptedBackup(f, onRefresh);
+        if (f) await importEncryptedBackup(f);
       },
     });
 

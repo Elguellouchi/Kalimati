@@ -78,10 +78,6 @@ const MAX_STRIP = 8;
 const CORE_CAT = 'base';
 const REMINDER_CHECK_MS = 30000;
 const SNOOZE_MS = 10 * 60000;
-// v9.7 : la sauvegarde simple garde aussi le planning, les histoires, le bilan ATEC, les mots proposés et le toucher adapté.
-const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'clinic', 'profile', 'toiletReminder', 'levels',
-  'customSchedules', 'scheduleTempOverrides', 'stories', 'atecHistory', 'atec_history', 'aacHistory', 'touch', 'visualStyle', 'childGender', 'therapistName', 'speechCloudAllowed', 'friendsAlbum', 'hideFriends', 'timerShowNumbers', 'uppercaseText', 'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone', 'localNumbers']; EXPORTED_SETTINGS.push('kidShortcuts', 'carnetJour', 'focusGoals', 'pinnedTips'); // Lot L (L1.2), Lot X (L X-04, L X-12, L X-13) : ces réglages suivent la sauvegarde simple
-
 // Lot I (E02) : trois colonnes par défaut, comme la maquette de référence.
 // Un parent qui choisit 2, 4 ou 5 dans « Taille » garde son choix enregistré.
 // Le dossier « Essentiel » ouvre Parler, comme « Mes mots » sur l'image E02.
@@ -91,7 +87,7 @@ const $ = (selector) => document.querySelector(selector);
 const nav = createNavigator({ container: null, state, renderAll: () => renderAll(), renderAllTalk: () => { if (state.space === 'talk') renderAll(); }, goHome: () => openSpace('home') });
 const journalRenderFailure = (zone) => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'render_zone_failed', { module: `app.js:${zone}`, sev: 'error' });
 // v10.42 (Lot 4.1) : le chef d'orchestre partage l'état et ses fonctions avec les modules découpés.
-const app = { state, nav, photoUrls, CORE_CAT, EXPORTED_SETTINGS, renderAllTalk: () => { if (state.space === 'talk') renderAll(); } };
+const app = { state, nav, photoUrls, CORE_CAT, renderAllTalk: () => { if (state.space === 'talk') renderAll(); } };
 
 // ---------- Cartes ----------
 // v10.7 : en amazigh, le mot s'affiche en tifinagh et/ou en lettres latines (réglage « Écriture amazighe » dans Progrès).

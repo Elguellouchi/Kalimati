@@ -3,15 +3,17 @@
 // La fonction persist() du navigateur demande à garder ce stockage. Rien ne part sur internet.
 // storage-persist.js — demande au téléphone de garder le stockage de l'appli et retient la réponse du parent.
 // v10.62 : l'échec d'écriture du drapeau est journalisé (STORAGE_QUOTA).
-// Dépendances : ../db.js, ./error-log.js.
+// Dépendances : ../db.js, ./error-log.js, ./util.js.
 // API exportée : STORAGE_PERSISTED_KEY, requestPersistentStorage, getStoragePersistedStatus.
 // État partagé : aucun.
 // Journal erreurs : STORAGE_QUOTA.
 // Tests : tools/test-storage-persist.mjs.
 import * as db from '../db.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
+import { dayKey } from './util.js';
 
 export const STORAGE_PERSISTED_KEY = 'storagePersisted';
+const ASKED_DAY_KEY = 'storageAskedDay';
 
 // Les 3 états possibles du réglage : true (protégé), false (refusé ou non accordé), 'unsupported' (API absente).
 const storageApi = () => (typeof navigator !== 'undefined' && navigator.storage ? navigator.storage : null);
@@ -25,7 +27,14 @@ async function remember(value) {
   }
 }
 
-export async function requestPersistentStorage() {
+// `auto` : demande faite toute seule au déverrouillage. Lot AL (A02-22) : un premier refus n'est plus définitif, car Android accepte souvent
+// plus tard, une fois l'application installée. On redemande donc, au plus une fois par jour, tant que la réponse n'est pas oui.
+export async function requestPersistentStorage({ auto = false } = {}) {
+  if (auto) {
+    const [saved, askedDay] = await db.getSettings([STORAGE_PERSISTED_KEY, ASKED_DAY_KEY]);
+    if (saved === true || askedDay === dayKey()) return saved;
+    await db.setSetting(ASKED_DAY_KEY, dayKey());
+  }
   const storage = storageApi();
   if (!storage || typeof storage.persist !== 'function') {
     await remember('unsupported');
@@ -50,16 +59,17 @@ export async function getStoragePersistedStatus() {
   } catch {
     saved = undefined;
   }
-  if (saved !== null && saved !== undefined) return saved;
+  if (saved === true) return true;
   const storage = storageApi();
   if (storage && typeof storage.persisted === 'function') {
     try {
+      // Lot AL (A02-22) : un ancien « non » est vérifié à nouveau, il est peut-être devenu « oui ».
       const status = (await storage.persisted()) === true;
-      await remember(status);
+      if (status !== saved) await remember(status);
       return status;
     } catch {
       logDiagnostic(LOG_TYPES.STORAGE_QUOTA, 'persisted_check_failed', { module: 'storage-persist.js', sev: 'warn' });
     }
   }
-  return null; // pas encore déterminé : l'écran Progrès proposera de vérifier.
+  return saved ?? null; // null : pas encore déterminé : l'écran Progrès proposera de vérifier.
 }

@@ -788,11 +788,13 @@ test('4c — sauvegarde : opt-in explicite et restauration fusionnée', async ({
     dialogs.push(dialog.message());
     await dialog.accept();
   });
+  const reopened = page.waitForEvent('load'); // Lot AL (A02-12) : la page se recharge après la restauration
   await page.locator('#import').setInputFiles({
     name: 'sauvegarde-journal-neutre.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(optedPayload)),
   });
+  await reopened;
   await expect.poll(async () => (await readLogs(page)).length).toBe(21);
   expect(dialogs.some((message) => message.includes('20 entrées du journal des mots'))).toBe(true);
   const restored = await readLogs(page);

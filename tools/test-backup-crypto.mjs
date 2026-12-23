@@ -19,7 +19,7 @@ const { buildBackupFile, readBackup, encryptBackupFile, BACKUP_PASSWORD_MIN } = 
 const card = { id: 'c1', fr: 'Bonjour', cat: 'base', sub: '', dr: '', ar: '', emoji: '👋', order: 1, gram: 'social' };
 const file = await buildBackupFile({ cards: [card], settings: { lang: 'fr' } });
 const plainText = await file.text();
-assert.match(plainText, /kalimati-backup-v4/, 'format normal conservé');
+assert.match(plainText, /kalimati-backup-v5/, 'format normal conservé');
 assert.match(plainText, /Bonjour/, 'fichier en clair comme avant');
 
 const password = 'mot-de-passe-famille-2026';

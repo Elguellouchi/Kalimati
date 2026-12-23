@@ -1,12 +1,14 @@
-// idb-crypto.js — Photos, vidéos et voix (enfant et parent) ne restent jamais en clair dans la base du téléphone.
+// idb-crypto.js — chiffre les photos, vidéos et voix des cartes, les enregistrements, les photos partagées et le cahier de vie.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : aucune.
-// API exportée : hasSubtle, isEnvelope, encryptBlob, decryptBlob, encryptRecord, decryptRecord, randomFamilyKey, ENVELOPE_TAG, LOCAL_KEY_SETTING, SENSITIVE_FIELDS…
+// API exportée : hasSubtle, isEnvelope, envelopeId, encryptBlob, decryptBlob, encryptRecord, decryptRecord, needsWork, sensitiveValues, replaceSensitive,
+//   randomFamilyKey, ILLISIBLE, ENVELOPE_TAG, LOCAL_KEY_SETTING, SENSITIVE_FIELDS…
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
-// Lot 11 (LSec-05 à LSec-08) : chiffrement au repos des magasins sensibles d'IndexedDB.
-// Photos, vidéos et voix (enfant et parent) ne restent jamais en clair dans la base du téléphone.
+// Tests : tools/test-idb-encryption.mjs, tools/test-lot-al-a02.mjs.
+// Lot 11 (LSec-05 à LSec-08) : chiffrement au repos des magasins sensibles d'IndexedDB (liste : SENSITIVE_FIELDS).
+// Lot AL (A02-24) : les fichiers rangés dans les réglages ne sont PAS chiffrés ici : photos de scènes, vidéos modèles,
+// vidéo du mot de la semaine, voix des histoires, voix des étapes de routine (magasin schedule_config).
 // Une clé locale dérive, par magasin, une clé AES-256-GCM (HKDF-SHA256). Rien ne quitte l'appareil.
 //
 // Format d'une valeur chiffrée (LSec-07) :
@@ -32,12 +34,20 @@ export function hasSubtle() {
   return Boolean(globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.encrypt === 'function');
 }
 
-const isBlobLike = (value) => Boolean(value) && typeof value === 'object'
+// Lot AL (A02-03) : ce qui n'a pas pu être déchiffré voyage avec la fiche sous ce symbole ({ champs, audios }).
+// Un symbole suit les copies « { ...carte } », mais ne part jamais dans un JSON ni dans la base : le paquet chiffré
+// d'origine est remis à sa place à l'écriture suivante, il n'est jamais détruit.
+export const ILLISIBLE = Symbol('kalimati-illisible');
+
+export const isBlobLike = (value) => Boolean(value) && typeof value === 'object'
   && typeof value.arrayBuffer === 'function' && typeof value.size === 'number';
 
 export function isEnvelope(value) {
   return Boolean(value) && typeof value === 'object' && value.__k === ENVELOPE_TAG;
 }
+
+// Chaque paquet a son sel et son vecteur tirés au hasard : ensemble, ils le nomment.
+export const envelopeId = (value) => `${value.salt}|${value.iv}`;
 
 function bytesToB64(buffer) {
   const bytes = new Uint8Array(buffer);
@@ -81,7 +91,7 @@ export async function encryptBlob(blob, familyKey, storeName) {
     salt: bytesToB64(salt),
     iv: bytesToB64(iv),
     ciphertext: bytesToB64(cipher),
-    type: blob.type || 'application/octet-stream',
+    type: blob.type || '', // Lot AL (A02-15) : un type vide reste vide ; « octet-stream » était refusé ensuite par la sauvegarde
   };
 }
 
@@ -101,59 +111,90 @@ export async function decryptBlob(value, familyKey, storeName) {
   } catch {
     throw new Error('Données chiffrées illisibles : la clé locale de ce téléphone ne correspond plus.');
   }
-  return new Blob([new Uint8Array(plain)], { type: value.type || 'application/octet-stream' });
+  return new Blob([new Uint8Array(plain)], { type: value.type || '' });
+}
+
+const audiosOf = (storeName, record) => (storeName === 'cards' && record.audios && typeof record.audios === 'object'
+  && !Array.isArray(record.audios) ? record.audios : null);
+
+// Vrai si la fiche contient un fichier en clair à chiffrer, ou un paquet illisible à remettre en place.
+export function needsWork(storeName, record) {
+  if (!record || typeof record !== 'object') return false;
+  if (record[ILLISIBLE]) return true;
+  return (SENSITIVE_FIELDS[storeName] || []).some((field) => isBlobLike(record[field]))
+    || Object.values(audiosOf(storeName, record) || {}).some(isBlobLike);
 }
 
 // Chiffre les champs sensibles d'un enregistrement. Renvoie le MÊME objet si rien n'est à faire
 // (permet à l'appelant de ne pas réécrire une donnée déjà chiffrée).
 export async function encryptRecord(storeName, record, familyKey) {
-  if (!record || typeof record !== 'object') return record;
+  if (!needsWork(storeName, record)) return record;
   const fields = SENSITIVE_FIELDS[storeName] || [];
-  let changed = false;
+  const kept = record[ILLISIBLE] || {};
   const out = { ...record };
+  delete out[ILLISIBLE];
   for (const field of fields) {
-    if (isBlobLike(record[field])) {
-      out[field] = await encryptBlob(record[field], familyKey, storeName);
-      changed = true;
-    }
+    if (isBlobLike(record[field])) out[field] = await encryptBlob(record[field], familyKey, storeName);
+    else if (!record[field] && kept.champs?.[field]) out[field] = kept.champs[field]; // A02-03 : paquet illisible remis à sa place
   }
   // Cartes : voix parentales par langue dans card.audios[code].
-  if (storeName === 'cards' && record.audios && typeof record.audios === 'object' && !Array.isArray(record.audios)) {
+  const voices = audiosOf(storeName, record);
+  if (voices || (storeName === 'cards' && kept.audios)) {
     const audios = {};
-    let audiosChanged = false;
-    for (const [code, blob] of Object.entries(record.audios)) {
-      if (isBlobLike(blob)) {
-        audios[code] = await encryptBlob(blob, familyKey, storeName);
-        audiosChanged = true;
-      } else {
-        audios[code] = blob;
-      }
-    }
-    if (audiosChanged) {
-      out.audios = audios;
-      changed = true;
-    }
-  }
-  return changed ? out : record;
-}
-
-// Déchiffre les champs sensibles d'un enregistrement. Une erreur de clé remonte explicitement :
-// on ne renvoie jamais une donnée abîmée à la place.
-export async function decryptRecord(storeName, record, familyKey) {
-  if (!record || typeof record !== 'object') return record;
-  const fields = SENSITIVE_FIELDS[storeName] || [];
-  const out = { ...record };
-  for (const field of fields) {
-    if (isEnvelope(record[field])) out[field] = await decryptBlob(record[field], familyKey, storeName);
-  }
-  if (storeName === 'cards' && record.audios && typeof record.audios === 'object' && !Array.isArray(record.audios)) {
-    const audios = {};
-    for (const [code, value] of Object.entries(record.audios)) {
-      audios[code] = isEnvelope(value) ? await decryptBlob(value, familyKey, storeName) : value;
-    }
+    for (const [code, blob] of Object.entries(voices || {})) audios[code] = isBlobLike(blob) ? await encryptBlob(blob, familyKey, storeName) : blob;
+    for (const [code, envelope] of Object.entries(kept.audios || {})) if (!audios[code]) audios[code] = envelope;
     out.audios = audios;
   }
   return out;
+}
+
+// Déchiffre les champs sensibles d'un enregistrement. Lot AL (A02-03) : un champ illisible devient vide et son paquet est
+// gardé à part (ILLISIBLE) ; il n'empêche plus de lire les autres champs, ni les autres cartes. Jamais de donnée abîmée.
+// `oldKeys` : anciennes clés gardées par db.js quand un renouvellement a laissé des fichiers illisibles ; elles sont essayées ensuite.
+export async function decryptRecord(storeName, record, familyKey, oldKeys = []) {
+  if (!record || typeof record !== 'object') return record;
+  const out = { ...record };
+  const champs = {};
+  const perdus = {};
+  const open = async (value) => {
+    for (const key of [familyKey, ...oldKeys]) {
+      try { return await decryptBlob(value, key, storeName); } catch { continue; /* clé suivante */ }
+    }
+    return null;
+  };
+  for (const field of SENSITIVE_FIELDS[storeName] || []) {
+    if (!isEnvelope(record[field])) continue;
+    out[field] = await open(record[field]);
+    if (!out[field]) champs[field] = record[field];
+  }
+  const voices = audiosOf(storeName, record);
+  if (voices) {
+    const audios = {};
+    for (const [code, value] of Object.entries(voices)) {
+      const voice = isEnvelope(value) ? await open(value) : value;
+      if (voice || !isEnvelope(value)) audios[code] = voice; else perdus[code] = value;
+    }
+    out.audios = audios;
+  }
+  if (Object.keys(champs).length || Object.keys(perdus).length) out[ILLISIBLE] = { champs, audios: perdus };
+  return out;
+}
+
+// Toutes les valeurs sensibles d'une fiche telle qu'elle est rangée dans la base.
+export function sensitiveValues(storeName, record) {
+  if (!record || typeof record !== 'object') return [];
+  return [...(SENSITIVE_FIELDS[storeName] || []).map((field) => record[field]), ...Object.values(audiosOf(storeName, record) || {})];
+}
+
+// Copie de la fiche où chaque valeur sensible est passée à `change(valeur)`. Rend la MÊME fiche si rien ne change.
+export function replaceSensitive(storeName, record, change) {
+  let changed = false;
+  const swap = (value) => { const next = change(value); if (next !== value) changed = true; return next; };
+  const out = { ...record };
+  for (const field of SENSITIVE_FIELDS[storeName] || []) if (record[field]) out[field] = swap(record[field]);
+  const voices = audiosOf(storeName, record);
+  if (voices) out.audios = Object.fromEntries(Object.entries(voices).map(([code, value]) => [code, swap(value)]));
+  return changed ? out : record;
 }
 
 // Clé locale tirée au hasard (60 bits d'entropie, format KALI-SYNC-XXXX-XXXX-XXXX).

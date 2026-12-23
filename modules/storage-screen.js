@@ -3,9 +3,9 @@
 // Aucun envoi réseau. Rien ne se supprime sans un second appui de confirmation.
 // Dépendances : db.js, util.js, ui-icons.js, storage-warning.js.
 // API exportée : storageScreen(nav, state).
-// État partagé : aucun (lecture/écriture locale sur action explicite de l'adulte).
-// Journal erreurs : LOG_TYPES.JS_RUNTIME si une lecture échoue.
-// Tests : tools/capture-lot-i.mjs (X06), tools/test-storage-warning.mjs.
+// État partagé : state.cards (les vidéos retirées disparaissent aussi de l'écran).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (storage_screen_failed, storage_clean_failed).
+// Tests : tools/capture-lot-i.mjs (X06), tools/test-storage-warning.mjs, tools/test-lot-al-a02.mjs.
 import * as db from '../db.js';
 import { h } from './util.js';
 import { appIcon } from './ui-icons.js';
@@ -14,8 +14,15 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const MEDIA_WORDS = { video: 'Vidéos', voice: 'Voix', photo: 'Photos' };
 const OLD_TRIAL_DAYS = 182;
-// Si le journal lui-même échoue (stockage saturé), on compte l'échec sans boucler.
-let journalFailures = 0;
+const DOUBLE_TAP_MS = 600; // un double toucher involontaire ne vaut pas une confirmation
+const CLEAN_FAILED = 'Le nettoyage n’a pas marché. Rien n’a été supprimé.';
+
+// Lot AL (A02-19, A04-56) : un essai a « ts », jamais « at ». Avec « at », ce bouton ne trouvait jamais rien.
+// Un essai sans date lisible n'est jamais considéré comme ancien.
+export function oldTrialsOf(trials, now = Date.now()) {
+  const cutoff = now - OLD_TRIAL_DAYS * 86400000;
+  return trials.filter((trial) => { const at = Number(trial?.ts ?? trial?.at) || 0; return at > 0 && at < cutoff; });
+}
 
 const percentOf = (estimate) => {
   const usage = Number(estimate?.usage);
@@ -32,7 +39,6 @@ function row({ icon, title, sub, onPress }) {
 }
 
 export function storageScreen(nav, state = {}) {
-  void state;
   const body = h('div', { class: 'storage-body', 'aria-busy': 'true' });
   const screen = h('div', { class: 'screen storage-screen' },
     h('div', { class: 'pro-head storage-head' },
@@ -43,9 +49,12 @@ export function storageScreen(nav, state = {}) {
     body);
 
   let armed = null; // action en attente d'un second appui
+  let armedAt = 0;
   const arm = (button, action, label) => {
+    if (armed === action && Date.now() - armedAt < DOUBLE_TAP_MS) return true;
     if (armed !== action) {
       armed = action;
+      armedAt = Date.now();
       button.dataset.armed = 'true';
       button.querySelector('strong').textContent = 'Appuyer encore pour confirmer';
       button.querySelector('.pro-sub').textContent = label;
@@ -54,7 +63,7 @@ export function storageScreen(nav, state = {}) {
         armed = null;
         delete button.dataset.armed;
         paint().catch(() => {});
-      }, 6000);
+      }, 8000);
       return true;
     }
     armed = null;
@@ -62,21 +71,33 @@ export function storageScreen(nav, state = {}) {
     return false;
   };
 
+  // Écriture d'un seul bloc : toutes les cartes, ou aucune.
   async function removeCardVideos() {
     const cards = await db.getAllCards();
     const withVideo = cards.filter((card) => card.video);
     const cleaned = withVideo.map((card) => { const copy = { ...card }; delete copy.video; return copy; });
     if (cleaned.length) await db.putCards(cleaned);
-    document.dispatchEvent(new CustomEvent('kalimati-data-updated'));
+    // Lot AL (A02-21) : les cartes à l'écran suivent, sans prévenir toute l'application, ce qui fermait cette page avant qu'on lise le résultat.
+    const ids = new Set(cleaned.map((card) => card.id));
+    if (Array.isArray(state?.cards)) state.cards = state.cards.map((card) => (ids.has(card.id) ? { ...card, video: null } : card));
     return cleaned.length;
   }
 
   async function clearOldTrials() {
-    const cutoff = Date.now() - OLD_TRIAL_DAYS * 86400000;
-    const trials = await db.getAllTrials();
-    const old = trials.filter((trial) => Number(trial?.at || 0) > 0 && Number(trial.at) < cutoff);
-    for (const trial of old) await db.deleteTrial(trial.id);
+    const old = oldTrialsOf(await db.getAllTrials());
+    await db.deleteTrials(old.map((trial) => trial.id));
     return old.length;
+  }
+
+  // Un échec est dit et noté : jamais « 0 vidéo retirée » (A02-44).
+  async function clean(work, done) {
+    let count;
+    try { count = await work(); } catch {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'storage_clean_failed', { module: 'modules/storage-screen.js', sev: 'error' });
+      await paint(CLEAN_FAILED);
+      return;
+    }
+    await paint(done(count));
   }
 
   async function paint(message = '') {
@@ -89,27 +110,35 @@ export function storageScreen(nav, state = {}) {
     const percent = percentOf(estimate);
     const nearlyFull = isStorageNearlyFull(estimate);
     const videoCards = cards.filter((card) => card.video).length;
-    const cutoff = Date.now() - OLD_TRIAL_DAYS * 86400000;
-    const oldTrials = trials.filter((trial) => Number(trial?.at || 0) > 0 && Number(trial.at) < cutoff).length;
+    const oldTrials = oldTrialsOf(trials).length;
     const note = h('p', { class: 'note storage-note', role: 'status' }, message || 'Rien ne se supprime sans un second appui de confirmation.');
 
     const videoRow = row({
       icon: '🎬', title: 'Retirer les vidéos des cartes', sub: videoCards ? `${videoCards} vidéo${videoCards > 1 ? 's' : ''} · les images et les voix restent` : 'Aucune vidéo sur les cartes',
       onPress: async () => {
         if (!videoCards) return;
-        if (arm(videoRow, 'videos', `${videoCards} vidéo${videoCards > 1 ? 's' : ''} seront retirées. Les images et les voix restent.`)) return;
-        const count = await removeCardVideos().catch(() => 0);
-        await paint(`${count} vidéo${count > 1 ? 's' : ''} retirée${count > 1 ? 's' : ''}. Les images et les voix sont restées.`);
+        // Lot AL (A02-20) : la vidéo est supprimée pour toujours, il faut le savoir avant.
+        const warning = videoCards > 1
+          ? `${videoCards} vidéos seront retirées pour toujours. Sauvegardez-les d’abord. Les images et les voix restent.`
+          : '1 vidéo sera retirée pour toujours. Sauvegardez-la d’abord. Les images et les voix restent.';
+        if (arm(videoRow, 'videos', warning)) return;
+        await clean(removeCardVideos, (count) => `${count} vidéo${count > 1 ? 's' : ''} retirée${count > 1 ? 's' : ''}. Les images et les voix sont restées.`);
       },
     });
     videoRow.classList.toggle('is-empty', !videoCards);
 
     const backupRow = row({
-      icon: '💾', title: 'Sauvegarder avant de nettoyer', sub: 'Petit fichier JSON recommandé',
+      icon: '💾', title: 'Sauvegarder avant de nettoyer', sub: 'Avec les photos, les voix et les vidéos des cartes',
       onPress: () => {
+        // Lot AL (A02-20) : la case des photos et des voix est cochée, sinon les vidéos ne seraient pas dans le fichier.
+        const media = document.getElementById('backup-media');
         const exportBtn = document.getElementById('export');
-        if (exportBtn) exportBtn.click();
-        else note.textContent = 'La sauvegarde se trouve dans la barre parent, section Sauvegarde.';
+        if (media) media.checked = true;
+        if (exportBtn) {
+          document.getElementById('backup-panel')?.closest('details')?.setAttribute('open', '');
+          exportBtn.click();
+          note.textContent = 'La sauvegarde se prépare. Touchez ensuite « Enregistrer le fichier » dans la barre parent, section Sauvegarde.';
+        } else note.textContent = 'La sauvegarde se trouve dans la barre parent, section Sauvegarde.';
       },
     });
 
@@ -117,9 +146,11 @@ export function storageScreen(nav, state = {}) {
       icon: '🗑️', title: 'Vider les anciens essais', sub: oldTrials ? `${oldTrials} essai${oldTrials > 1 ? 's' : ''} de plus de six mois · rien d’autre n’est touché` : 'Aucun essai de plus de six mois',
       onPress: async () => {
         if (!oldTrials) return;
-        if (arm(trialsRow, 'trials', `${oldTrials} essai${oldTrials > 1 ? 's' : ''} seront supprimés définitivement.`)) return;
-        const count = await clearOldTrials().catch(() => 0);
-        await paint(`${count} ancien${count > 1 ? 's' : ''} essai${count > 1 ? 's' : ''} supprimé${count > 1 ? 's' : ''}.`);
+        const warning = oldTrials > 1
+          ? `${oldTrials} essais seront supprimés pour toujours. Ils manqueront dans les courbes. Sauvegardez d’abord.`
+          : '1 essai sera supprimé pour toujours. Il manquera dans les courbes. Sauvegardez d’abord.';
+        if (arm(trialsRow, 'trials', warning)) return;
+        await clean(clearOldTrials, (count) => `${count} ancien${count > 1 ? 's' : ''} essai${count > 1 ? 's' : ''} supprimé${count > 1 ? 's' : ''}.`);
       },
     });
     trialsRow.classList.toggle('is-empty', !oldTrials);
@@ -134,7 +165,7 @@ export function storageScreen(nav, state = {}) {
         h('div', { class: 'storage-legend' },
           ...['video', 'voice', 'photo'].filter((kind) => totals[kind] > 0)
             .map((kind) => h('span', {}, `${MEDIA_WORDS[kind]} : ${formatBytes(totals[kind])}`)))),
-      h('p', { class: 'storage-section-label' }, 'Libérer de la place sans rien perdre'),
+      h('p', { class: 'storage-section-label' }, 'Libérer de la place'),
       videoRow, backupRow, trialsRow, note);
     body.removeAttribute('aria-busy');
     const sub = screen.querySelector('.pro-head .pro-sub');
@@ -144,7 +175,7 @@ export function storageScreen(nav, state = {}) {
   paint().catch((error) => {
     body.removeAttribute('aria-busy');
     body.replaceChildren(h('p', { class: 'note' }, 'L’espace du téléphone ne peut pas être mesuré pour le moment.'));
-    try { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'storage_screen_failed', { module: 'modules/storage-screen.js', detail: String(error?.name || 'error') }); } catch { journalFailures += 1; }
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'storage_screen_failed', { module: 'modules/storage-screen.js', detail: String(error?.name || 'error') });
   });
   return screen;
 }

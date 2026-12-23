@@ -1,7 +1,7 @@
 // rewards-kids.js — Tout reste dans le téléphone (stockage local).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : util.js, speech.js, media.js, section-i18n.js, child-profiles.js, wardrobe-data.js, study-mode.js, error-log.js.
-// API exportée : addStar, starBar, openStickerPicker, openGarden, dressedNour, openWardrobe, FRIENDS, THEMES, rewardState.
+// API exportée : addStar, rewardsForBackup, mergeRewards, starBar, openStickerPicker, openGarden, dressedNour, openWardrobe, FRIENDS, THEMES, rewardState.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : couvert par les e2e généraux.
@@ -61,12 +61,47 @@ function load() {
   return memory;
 }
 function save() {
-  try { globalThis.KalimatiStorage.setItem(KEY, JSON.stringify(memory)); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_stockage_indisponible', { module: 'modules/rewards-kids.js', sev: 'warn' }); }
+  // Lot AL (A02-29) : setItem ne lève pas d'erreur, il rend false quand le téléphone refuse.
+  const kept = globalThis.KalimatiStorage.setItem(KEY, JSON.stringify(memory));
+  if (!kept) logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_stockage_indisponible', { module: 'modules/rewards-kids.js', sev: 'warn' });
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { ...memory } }));
+  return kept;
 }
 load();
 
 export const rewardState = () => ({ ...load() });
+
+// Lot AL (A20-02) : étoiles, autocollants, habits et jardin suivent la sauvegarde. Rien à garder → null.
+export function rewardsForBackup() {
+  const state = load();
+  const empty = !state.total && !state.stickers.length && !state.wardrobe.owned.length && !(state.garden?.stage);
+  return empty ? null : JSON.parse(JSON.stringify(state));
+}
+// Ajoute les récompenses d'une sauvegarde. L'enfant ne perd jamais rien : le plus grand total, tous les autocollants, tous les habits,
+// le jardin le plus grand. Rend false si le téléphone n'a pas pu les écrire.
+export function mergeRewards(incoming) {
+  if (!incoming || typeof incoming !== 'object') return true;
+  const mine = load();
+  const stickers = new Map();
+  for (const sticker of [...mine.stickers, ...(Array.isArray(incoming.stickers) ? incoming.stickers : [])]) {
+    if (!sticker || typeof sticker.emoji !== 'string') continue;
+    const key = `${sticker.at || ''}|${sticker.emoji}`;
+    if (!stickers.has(key)) stickers.set(key, { emoji: sticker.emoji.slice(0, 16), theme: String(sticker.theme || ''), move: MOVES.includes(sticker.move) ? sticker.move : 'float', at: Number(sticker.at) || 0 });
+  }
+  const theirs = cleanWardrobe(incoming.wardrobe);
+  const [here, there] = [mine.garden || {}, incoming.garden || {}];
+  memory = {
+    stars: Math.max(mine.stars, Math.max(0, Math.min(GOAL, incoming.stars | 0))),
+    stickers: [...stickers.values()].sort((a, b) => a.at - b.at),
+    total: Math.max(mine.total, incoming.total | 0),
+    wardrobe: cleanWardrobe({ owned: [...mine.wardrobe.owned, ...theirs.owned], worn: { ...theirs.worn, ...mine.wardrobe.worn } }),
+    garden: {
+      stage: Math.max(here.stage | 0, Math.min(4, there.stage | 0)),
+      lastGrowDay: [here.lastGrowDay, there.lastGrowDay].filter((day) => typeof day === 'string').sort().pop() || null,
+    },
+  };
+  return save();
+}
 
 // Lot L (L3-e) : une journée terminée fait pousser le jardin d'une étape.
 // Le même jour ne fait rien de plus ; le jardin ne recule jamais et ne s'efface jamais.

@@ -1,9 +1,9 @@
 // storage-warning.js — repère un stockage presque plein et liste les plus gros médias du téléphone.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../db.js, ./util.js, ./voice-cache.js, ./model-videos.js, ./scenes.js, ./word-of-week.js.
+// Dépendances : ../db.js, ./util.js, ./voice-cache.js, ./model-videos.js, ./scenes.js, ./word-of-week.js, ./error-log.js ; dashboard.js au retour.
 // API exportée : isStorageNearlyFull, formatBytes, biggestMedia, collectLargestMedia, storageWarningBox.
 // État partagé : aucun.
-// Journal erreurs : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-storage-warning.mjs, tools/e2e/lot1.spec.mjs.
 import * as db from '../db.js';
 import { h } from './util.js';
@@ -11,6 +11,7 @@ import { voiceCachePrefix } from './voice-cache.js';
 import { VIDEO_SETTING_KEY, videoBlobKey } from './model-videos.js';
 import { SCENE_SETTING_KEY, sceneImageKey } from './scenes.js';
 import { WEEK_VIDEO_KEY } from './word-of-week.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const MEDIA_LABELS = { video: 'Vidéo', voice: 'Voix', photo: 'Photo' };
 
@@ -125,7 +126,11 @@ export function storageWarningBox(nav = null) {
     type: 'button', class: 'btn ghost tiny storage-open',
     onclick: () => {
       // Chargé à la demande : l'écran Stockage n'est pas dans le chemin de démarrage.
-      import('./storage-screen.js').then(({ storageScreen }) => nav.openScreen(() => storageScreen(nav, nav.state), () => storageWarningBox(nav))).catch(() => {});
+      // Lot AL (A02-21) : « Retour » rouvre le tableau de bord. Avant, il ouvrait cet encadré seul, le plus souvent caché : une page vide.
+      import('./storage-screen.js').then(({ storageScreen }) => nav.openScreen(
+        () => storageScreen(nav, nav.state),
+        () => import('./dashboard.js').then((m) => m.dashboardScreen(nav)),
+      )).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: 'modules/storage-warning.js', sev: 'error' }));
     },
   }, 'Voir le détail') : null;
   const box = h('section', { class: 'card-box', id: 'storage-warning', hidden: true },

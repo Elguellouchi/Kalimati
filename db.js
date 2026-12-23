@@ -2,12 +2,13 @@
 // v2 : objectifs du PEI, essais ABA notés, enregistrements. v3 : photos personnalisées (visual_overrides).
 // Les montées de version gardent toutes les cartes et tous les essais existants.
 import { GOALS } from './modules/goals.js';
-import { activeDbName } from './modules/child-profiles.js';
+import { activeDbName, keepOpenChild } from './modules/child-profiles.js';
 import { GRID_SIZES } from './modules/grid-layout.js';
 import * as idbCrypto from './modules/idb-crypto.js';
 
 // v10.36 : un enfant = une base. Le premier enfant garde « kalimati » (données d'origine intactes).
 const DB_NAME = activeDbName();
+keepOpenChild(); // Lot AL (A02-27) : cette fenêtre garde cet enfant jusqu'au rechargement
 // v11 (Lot 2) : chaque carte garde une place par taille de grille (2, 3, 4, 5 colonnes).
 // v12 (Lot 4) : journal local des mots dits, sans texte ni média.
 // v13 (Lot 5) : séances de mesure (comptages locaux), index « session » sur le journal.
@@ -134,8 +135,10 @@ export function upgradeToV11(transaction) {
 
 // v10.5.3 : sur iPhone, Safari laisse parfois la base « endormie » après un rechargement :
 // l'ouverture ne répond jamais et l'écran reste vide. Parade connue : réveiller la base
-// (indexedDB.databases) avant d'ouvrir, et ne jamais attendre plus de 4 s une ouverture.
-function wakeIndexedDb() {
+// (indexedDB.databases) avant d'ouvrir, et ne jamais attendre sans fin une ouverture.
+// Lot AL (A02-38) : réveil 1 s + ouverture 2 s + second réveil 0,3 s + ouverture 2,2 s = 5,5 s. Les deux essais tiennent donc avant
+// le mode secours (6 s, app.js) ; avant, le second arrivait toujours trop tard.
+function wakeIndexedDb(maxMs = 1000) {
   if (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function') return Promise.resolve();
   return new Promise((resolve) => {
     let done = false;
@@ -143,16 +146,23 @@ function wakeIndexedDb() {
     const poke = () => { try { indexedDB.databases().then(finish, finish); } catch { finish(); } };
     const timer = setInterval(poke, 100);
     poke();
-    setTimeout(finish, 3000);
+    setTimeout(finish, maxMs);
   });
 }
 
+const UPGRADE_TIMEOUT_MS = 30000;
 function openOnce(timeoutMs) {
   return new Promise((resolve, reject) => {
     let settled = false;
-    const timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error('open-timeout')); } }, timeoutMs);
+    const tooLate = () => { if (!settled) { settled = true; reject(new Error('open-timeout')); } };
+    let timer = setTimeout(tooLate, timeoutMs);
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = (event) => upgrade(request.result, request.transaction, event.oldVersion);
+    request.onupgradeneeded = (event) => {
+      // Lot AL (A02-38) : le téléphone répond, il range une ancienne base. On ne coupe pas ce travail au bout de 2 s.
+      clearTimeout(timer);
+      if (!settled) timer = setTimeout(tooLate, UPGRADE_TIMEOUT_MS);
+      upgrade(request.result, request.transaction, event.oldVersion);
+    };
     request.onsuccess = () => {
       const db = request.result;
       if (settled) { try { db.close(); } catch { /* rien */ } return; }
@@ -171,8 +181,8 @@ function openOnce(timeoutMs) {
 function openDb() {
   if (!dbPromise) {
     dbPromise = wakeIndexedDb()
-      .then(() => openOnce(4000))
-      .catch((err) => (err && err.message === 'open-timeout' ? wakeIndexedDb().then(() => openOnce(6000)) : Promise.reject(err)))
+      .then(() => openOnce(2000))
+      .catch((err) => (err && err.message === 'open-timeout' ? wakeIndexedDb(300).then(() => openOnce(2200)) : Promise.reject(err)))
       .catch((err) => {
         dbPromise = null;
         if (err && err.message === 'open-timeout') throw new Error('La mémoire du téléphone ne répond pas. Fermez Safari complètement (balayer vers le haut), puis rouvrez Kalimati.');
@@ -191,13 +201,19 @@ function readableError(err, storeName = '') {
     } catch { /* hors navigateur */ }
     return Object.assign(new Error('Mémoire du téléphone pleine. Supprimez des vidéos ou un pack vocal (Progrès), puis réessayez.'), { name: 'QuotaExceededError' });
   }
-  return err;
+  return err || new Error('Écriture interrompue.'); // Lot AL (A02-44) : une transaction annulée peut n'avoir aucune erreur
 }
 
 function runOnce(storeName, mode, action) {
   return openDb().then((db) => new Promise((resolve, reject) => {
     const transaction = db.transaction(storeName, mode);
-    const request = action(transaction.objectStore(storeName));
+    let request;
+    // Lot AL (A02-37) : une fiche refusée annule tout le groupe ; avant, les premières fiches restaient écrites.
+    try { request = action(transaction.objectStore(storeName)); } catch (err) {
+      try { transaction.abort(); } catch { /* déjà fermée */ }
+      reject(readableError(err, storeName));
+      return;
+    }
     transaction.oncomplete = () => resolve(request instanceof IDBRequest ? request.result : undefined);
     transaction.onerror = () => reject(readableError(transaction.error, storeName));
     transaction.onabort = () => reject(readableError(transaction.error, storeName));
@@ -214,75 +230,155 @@ function run(storeName, mode, action) {
   });
 }
 
-// Lot 11 : une seule transaction sur plusieurs magasins. Tout est écrit, ou rien :
-// indispensable pour changer la clé de chiffrement sans jamais laisser de données illisibles.
-function runStoresOnce(storeNames, mode, action) {
+// Lot 11, Lot AL : une seule transaction sur plusieurs magasins. Tout est écrit, ou rien.
+// `action(magasin, essayer)` lance les lectures et écritures ; elle peut rendre une fonction, appelée à la fin pour donner le
+// résultat. `essayer(fn)` protège le code d'un onsuccess : s'il échoue, tout est annulé et l'erreur remonte.
+function inStoresOnce(storeNames, mode, action) {
   return openDb().then((db) => new Promise((resolve, reject) => {
     const names = Array.from(new Set(storeNames));
     const transaction = db.transaction(names, mode);
-    transaction.oncomplete = () => resolve(undefined);
-    transaction.onerror = () => reject(readableError(transaction.error, names.join(',')));
-    transaction.onabort = () => reject(readableError(transaction.error, names.join(',')));
+    let result = null;
+    let thrown = null;
+    const fail = (err) => { thrown = thrown || err; try { transaction.abort(); } catch { /* déjà fermée */ } };
+    const guard = (fn) => (...args) => { try { fn(...args); } catch (err) { fail(err); } };
+    const refuse = () => reject(readableError(thrown || transaction.error, names.join(',')));
+    transaction.oncomplete = () => resolve(typeof result === 'function' ? result() : undefined);
+    transaction.onerror = refuse;
+    transaction.onabort = refuse;
     try {
-      action(transaction);
+      result = action((name) => transaction.objectStore(name), guard);
     } catch (err) {
-      try { transaction.abort(); } catch { /* rien */ }
+      fail(err);
       reject(readableError(err, names.join(',')));
     }
   }));
 }
+function inStores(storeNames, mode, action) {
+  return inStoresOnce(storeNames, mode, action).catch((err) => {
+    if (!lostConnection(err)) throw err;
+    dbPromise = null;
+    return inStoresOnce(storeNames, mode, action);
+  });
+}
 
-// Cartes
+// ---------- Clé locale et fichiers chiffrés ----------
 // Lot 11 (LSec-05 à LSec-08) : photo, vidéo et voix parentales sont chiffrées au repos.
-let localKeyPromise = null;
-function resetLocalKeyCache() { localKeyPromise = null; }
+// Lot AL (A02-04, A02-05, A02-06) : la clé rangée dans la base est la seule vraie. Elle est créée dans une seule transaction, relue à
+// chaque écriture, et vérifiée une dernière fois dans la transaction qui écrit. Avant, chaque fenêtre gardait la sienne en mémoire :
+// deux fenêtres ouvertes, ou une clé renouvelée, donnaient des photos que plus rien n'ouvrait.
+// Si un renouvellement laisse des fichiers illisibles, l'ancienne clé est gardée à part (OLD_KEYS) : rien n'est perdu pour de bon.
+const KEY = idbCrypto.LOCAL_KEY_SETTING;
+const OLD_KEYS = 'idbOldFamilyKeys';
+const cleanKey = (value) => (typeof value === 'string' ? value.trim() : '');
+const cleanKeys = (value) => (Array.isArray(value) ? value.map(cleanKey).filter(Boolean) : []);
+const KEY_TRIES = 6;
 
-// Clé locale de chiffrement, gardée dans IndexedDB settings (jamais en localStorage).
 // Si la famille a déjà une clé de synchro, elle sert de base ; sinon une clé tirée au hasard est créée.
 async function localFamilyKey() {
-  if (!localKeyPromise) {
-    localKeyPromise = (async () => {
-      const stored = await run('settings', 'readonly', (s) => s.get(idbCrypto.LOCAL_KEY_SETTING));
-      if (typeof stored === 'string' && stored.trim()) return stored.trim();
-      const shared = await run('settings', 'readonly', (s) => s.get('familyAesKey'));
-      const key = typeof shared === 'string' && shared.trim() ? shared.trim() : idbCrypto.randomFamilyKey();
-      await run('settings', 'readwrite', (s) => s.put(key, idbCrypto.LOCAL_KEY_SETTING));
-      return key;
-    })().catch((err) => { localKeyPromise = null; throw err; });
+  const stored = cleanKey(await run('settings', 'readonly', (s) => s.get(KEY)));
+  if (stored) return stored;
+  return inStores(['settings'], 'readwrite', (store, guard) => {
+    const settings = store('settings');
+    let key = '';
+    const current = settings.get(KEY);
+    current.onsuccess = guard(() => {
+      key = cleanKey(current.result); // une autre fenêtre a pu la créer entre-temps
+      if (key) return;
+      const shared = settings.get('familyAesKey');
+      shared.onsuccess = guard(() => {
+        key = cleanKey(shared.result) || idbCrypto.randomFamilyKey();
+        settings.put(key, KEY);
+      });
+    });
+    return () => key;
+  });
+}
+
+// Lot AL (A02-03) : une photo ou une voix illisible est comptée et notée une fois au journal (sans dire laquelle).
+const unreadable = new Set();
+export const unreadableCount = () => unreadable.size;
+function noteUnreadable(store, record, id) {
+  const lost = record && record[idbCrypto.ILLISIBLE];
+  const name = `${store}:${id}`;
+  if (!lost) { unreadable.delete(name); return record; }
+  if (!unreadable.size) {
+    try {
+      window.dispatchEvent(new CustomEvent('kalimati-diagnostic', { detail: { type: 'JS_RUNTIME', detail: 'idb_record_unreadable', module: 'db.js', sev: 'error' } }));
+    } catch { /* hors navigateur */ }
   }
-  return localKeyPromise;
+  unreadable.add(name);
+  return record;
+}
+const idOf = (store, record) => record && (record.id ?? record.key ?? record.slot); // clé d'une fiche des magasins chiffrés
+
+// Lit des fiches ET la clé dans la même transaction : une clé renouvelée ailleurs au même moment ne les rend pas illisibles.
+async function readDecrypted(store, action) {
+  const [value, key, oldKeys] = await inStores([store, 'settings'], 'readonly', (open) => {
+    const records = action(open(store));
+    const current = open('settings').get(KEY);
+    const older = open('settings').get(OLD_KEYS);
+    return () => [records.result, cleanKey(current.result), cleanKeys(older.result)];
+  });
+  const decrypt = async (record) => noteUnreadable(store, await idbCrypto.decryptRecord(store, record, key, oldKeys), idOf(store, record));
+  return Array.isArray(value) ? Promise.all(value.map(decrypt)) : decrypt(value);
 }
 
-async function encryptFor(store, record) {
-  return idbCrypto.encryptRecord(store, record, await localFamilyKey());
+// Lot AL (A02-04) : les écritures d'un magasin se suivent dans l'ordre des touchers. Chiffrer une grosse photo prend du temps : avant,
+// une suppression demandée juste après passait devant, puis la carte revenait. Jamais plus de 15 s d'attente si le téléphone est bloqué.
+const lastWrite = new Map();
+function inOrder(store, write) {
+  let timer = 0;
+  const limit = new Promise((resolve) => { timer = setTimeout(resolve, 15000); });
+  const mine = Promise.race([lastWrite.get(store) || Promise.resolve(), limit]).then(() => { clearTimeout(timer); return write(); });
+  lastWrite.set(store, mine.catch(() => null)); // l'échec est rendu à celui qui a demandé l'écriture ; la suivante passe quand même
+  return mine;
 }
-async function decryptFor(store, record) {
-  if (!record) return record;
-  return idbCrypto.decryptRecord(store, record, await localFamilyKey());
-}
-// Écrit un enregistrement après chiffrement de ses champs sensibles.
-async function putEncrypted(store, record) {
-  const encrypted = await encryptFor(store, record);
-  return run(store, 'readwrite', (s) => s.put(encrypted));
-}
+// Attend que les écritures déjà demandées soient finies (avant de lire tout le téléphone pour une sauvegarde ou une restauration).
+export const writesDone = () => Promise.all([...lastWrite.keys()].map((store) => inOrder(store, () => null)));
 
-export const getAllCards = async () => {
-  const cards = await run('cards', 'readonly', (s) => s.getAll());
-  const key = await localFamilyKey();
-  return Promise.all((cards || []).map((card) => idbCrypto.decryptRecord('cards', card, key)));
-};
-export const getCard = async (id) => decryptFor('cards', await run('cards', 'readonly', (s) => s.get(id)));
-export const putCard = (card) => putEncrypted('cards', card);
-export const deleteCard = (id) => run('cards', 'readwrite', (s) => s.delete(id));
-export const clearCards = () => run('cards', 'readwrite', (s) => s.clear());
-export const clearAllCards = clearCards;
-export async function putCards(cards) {
-  const key = await localFamilyKey();
-  const records = await Promise.all(cards.map((card) => idbCrypto.encryptRecord('cards', card, key)));
-  return run('cards', 'readwrite', (s) => { records.forEach((c) => s.put(c)); return null; });
+// Écrit des fiches après chiffrement. `put(magasin, fiches, guard)` fait l'écriture dans la transaction.
+async function encryptAndPut(store, records) {
+  if (!records.some((record) => idbCrypto.needsWork(store, record))) {
+    return run(store, 'readwrite', (s) => { records.forEach((record) => s.put(record)); return null; });
+  }
+  for (let i = 0; i < KEY_TRIES; i += 1) {
+    const key = await localFamilyKey();
+    const ready = await Promise.all(records.map((record) => idbCrypto.encryptRecord(store, record, key)));
+    const written = await inStores([store, 'settings'], 'readwrite', (open, guard) => {
+      let same = false;
+      const current = open('settings').get(KEY);
+      current.onsuccess = guard(() => {
+        same = cleanKey(current.result) === key;
+        if (same) ready.forEach((record) => open(store).put(record));
+      });
+      return () => same;
+    });
+    if (written) return undefined;
+  }
+  throw new Error('Le téléphone change la clé de protection. Réessayez dans un instant.');
 }
+const putEncrypted = (store, record) => inOrder(store, () => encryptAndPut(store, [record]));
+const putAllEncrypted = (store, records) => (records.length ? inOrder(store, () => encryptAndPut(store, records)) : Promise.resolve(null));
+const removeInOrder = (store, id) => inOrder(store, () => run(store, 'readwrite', (s) => s.delete(id)));
 
-// Réglages
+// ---------- Cartes ----------
+// Lot AL (A02-01) : en mode secours, l'écran montre les cartes de départ. Les écrire effacerait les vraies cartes de la famille
+// (mots, photos, voix) : toute écriture de carte est alors refusée, quel que soit l'écran qui la demande.
+let cardsLocked = false;
+export const lockCards = (locked) => { cardsLocked = Boolean(locked); };
+const ifCardsOpen = (write) => (cardsLocked
+  ? Promise.reject(Object.assign(new Error('Mode secours : les cartes ne peuvent pas être changées. Rouvrez Kalimati, puis réessayez.'), { name: 'ModeSecoursError' }))
+  : write());
+
+export const getAllCards = () => readDecrypted('cards', (s) => s.getAll());
+export const getCard = (id) => readDecrypted('cards', (s) => s.get(id));
+export const putCard = (card) => ifCardsOpen(() => putEncrypted('cards', card));
+export const putCards = (cards) => ifCardsOpen(() => putAllEncrypted('cards', cards));
+export const deleteCard = (id) => ifCardsOpen(() => removeInOrder('cards', id));
+export const clearCards = () => ifCardsOpen(() => inOrder('cards', () => run('cards', 'readwrite', (s) => s.clear())));
+
+// ---------- Réglages ----------
+// Les fichiers rangés ici (photo de scène, vidéo modèle, voix d'une histoire) ne sont pas chiffrés : voir idb-crypto.js (A02-24).
 export const getSetting = (key) => run('settings', 'readonly', (s) => s.get(key));
 export const setSetting = (key, value) => run('settings', 'readwrite', (s) => s.put(value, key));
 // Lot AL : lire PUIS écrire un réglage dans une seule transaction. `change(ancien)` reçoit la valeur gardée
@@ -348,7 +444,10 @@ export const setSettings = (entries) => runSettingsBatch('readwrite', (s) => {
   for (const [key, value] of Object.entries(entries || {})) s.put(value, key);
   return null;
 });
+// Lot AL (A02-08) : toutes les clés de réglage, pour sauvegarder les familles de clés comme « trialState:… ».
+export const getSettingKeys = () => run('settings', 'readonly', (s) => s.getAllKeys());
 
+// Appelé seulement par theme-boot.js, si la détection du thème redevient utile (tools/test-theme.mjs).
 export async function hasStoredData() {
   const connection = await openDb();
   const stores = Array.from(connection.objectStoreNames);
@@ -383,6 +482,7 @@ export function purgeUtteranceLogsBefore(day) {
     return null;
   });
 }
+// Utilisé seulement par les tests (tools/e2e/lot5-migration.spec.mjs).
 export const getUtteranceLogsBySession = (session) => run('utterance_log', 'readonly', (s) => s.index('session').getAll(session));
 
 // Séances de mesure (Lot 5) : comptages locaux, jamais synchronisés ni sauvegardés.
@@ -402,7 +502,6 @@ function ensureGoals() {
   return goalsReady;
 }
 
-export const getGoals = async () => { await ensureGoals(); return run('pei_goals', 'readonly', (s) => s.getAll()); };
 export const putGoal = async (goal) => { await ensureGoals(); return run('pei_goals', 'readwrite', (s) => s.put(goal)); };
 
 // Essais ABA
@@ -410,8 +509,8 @@ export const addTrial = (trial) => run('trials', 'readwrite', (s) => s.put(trial
 export const deleteTrial = (id) => run('trials', 'readwrite', (s) => s.delete(id));
 export const getAllTrials = () => run('trials', 'readonly', (s) => s.getAll());
 export const getTrialsOf = (goalId) => run('trials', 'readonly', (s) => s.index('goalId').getAll(goalId));
-export const getTrialsOfDay = (day) => run('trials', 'readonly', (s) => s.index('day').getAll(day));
-export const clearTrials = () => run('trials', 'readwrite', (s) => s.clear());
+// Lot AL (A02-19) : retire plusieurs essais d'un coup. Tous partent, ou aucun.
+export const deleteTrials = (ids) => (ids.length ? run('trials', 'readwrite', (s) => { ids.forEach((id) => s.delete(id)); return null; }) : Promise.resolve(null));
 export function putTrials(trials) {
   return run('trials', 'readwrite', (s) => { trials.forEach((t) => s.put(t)); return null; });
 }
@@ -419,30 +518,19 @@ export function putTrials(trials) {
 // Enregistrements : voix de l'enfant (jamais exportées) et vidéos modèles filmées par le parent.
 // Lot 11 : le fichier (blob) est chiffré au repos.
 export const putRecording = (rec) => putEncrypted('recordings', rec);
-export const addRecording = putRecording;
-export const deleteRecording = (id) => run('recordings', 'readwrite', (s) => s.delete(id));
-export const getRecordingsOf = async (key) => {
-  const list = await run('recordings', 'readonly', (s) => s.index('key').getAll(key));
-  return Promise.all((list || []).map((rec) => decryptFor('recordings', rec)));
-};
-export const getAllRecordings = async () => {
-  const list = await run('recordings', 'readonly', (s) => s.getAll());
-  return Promise.all((list || []).map((rec) => decryptFor('recordings', rec)));
-};
+export const deleteRecording = (id) => removeInOrder('recordings', id);
+// Un enregistrement illisible n'est pas rendu (rien à écouter), mais il reste dans la base.
+const readable = (list) => list.filter((record) => !record[idbCrypto.ILLISIBLE]);
+export const getRecordingsOf = async (key) => readable(await readDecrypted('recordings', (s) => s.index('key').getAll(key)));
+export const getAllRecordings = async () => readable(await readDecrypted('recordings', (s) => s.getAll()));
+export const getRecording = (id) => readDecrypted('recordings', (s) => s.get(id));
 
 // Photos personnalisées : une vraie photo par « visualKey » (émotion, personne, objet, étape de routine)
-export const getVisualOverride = async (key) => decryptFor('visual_overrides', await run('visual_overrides', 'readonly', (s) => s.get(key)));
-export const getAllVisualOverrides = async () => {
-  const list = await run('visual_overrides', 'readonly', (s) => s.getAll());
-  return Promise.all((list || []).map((rec) => decryptFor('visual_overrides', rec)));
-};
+export const getVisualOverride = (key) => readDecrypted('visual_overrides', (s) => s.get(key));
+export const getAllVisualOverrides = async () => readable(await readDecrypted('visual_overrides', (s) => s.getAll()));
 export const putVisualOverride = (key, blob, meta = {}) => putEncrypted('visual_overrides', { key, blob, meta, ts: Date.now() });
-export const deleteVisualOverride = (key) => run('visual_overrides', 'readwrite', (s) => s.delete(key));
-export async function putVisualOverrides(items) {
-  const key = await localFamilyKey();
-  const records = await Promise.all(items.map((i) => idbCrypto.encryptRecord('visual_overrides', i, key)));
-  return run('visual_overrides', 'readwrite', (s) => { records.forEach((i) => s.put(i)); return null; });
-}
+export const putVisualOverrides = (items) => putAllEncrypted('visual_overrides', items);
+export const deleteVisualOverride = (key) => removeInOrder('visual_overrides', key);
 
 // Images en ligne mises en cache : { key: <id du mot>, pictos: [Blob], photo: Blob | null, ts }
 export const getOnlineCache = (key) => run('online_cache', 'readonly', (s) => s.get(key));
@@ -454,8 +542,12 @@ export const getAllOnlineCache = () => run('online_cache', 'readonly', (s) => s.
 export const addScheduleLog = (log) => run('schedule_logs', 'readwrite', (s) => s.put(log));
 export const deleteScheduleLog = (id) => run('schedule_logs', 'readwrite', (s) => s.delete(id));
 export const getScheduleLogsOfDay = (day) => run('schedule_logs', 'readonly', (s) => s.index('day').getAll(day));
+export function putScheduleLogs(logs) {
+  return run('schedule_logs', 'readwrite', (s) => { logs.forEach((l) => s.put(l)); return null; });
+}
 export const getAllScheduleLogs = () => run('schedule_logs', 'readonly', (s) => s.getAll());
 export const getScheduleConfig = (id) => run('schedule_config', 'readonly', (s) => s.get(id));
+export const getAllScheduleConfigs = () => run('schedule_config', 'readonly', (s) => s.getAll());
 export const putScheduleConfig = (record) => run('schedule_config', 'readwrite', (s) => s.put(record));
 export const deleteScheduleConfig = (id) => run('schedule_config', 'readwrite', (s) => s.delete(id));
 
@@ -463,7 +555,6 @@ export const deleteScheduleConfig = (id) => run('schedule_config', 'readwrite', 
 export const addAbcLog = (log) => run('abc_logs', 'readwrite', (s) => s.put(log));
 export const deleteAbcLog = (id) => run('abc_logs', 'readwrite', (s) => s.delete(id));
 export const getAllAbcLogs = () => run('abc_logs', 'readonly', (s) => s.getAll());
-export const getAbcLogsOfDay = (day) => run('abc_logs', 'readonly', (s) => s.index('day').getAll(day));
 export function putAbcLogs(logs) {
   return run('abc_logs', 'readwrite', (s) => { logs.forEach((l) => s.put(l)); return null; });
 }
@@ -471,27 +562,23 @@ export function putAbcLogs(logs) {
 // Journal orthophonique : { id, ts, day, protocol ('dttc'|'mlu'|'pragmatic'|'phono'|'aac_mlu'), target, phoneme, step (1..4),
 // result ('exact'|'approx'|'prompt'|'fail'), latencyMs, mlu, fn ('mand'|'tact'|'refusal'|'question'|'repair'), spontaneous, recordingId, intervenant, place }
 export const addOrthoLog = (log) => run('ortho_logs', 'readwrite', (s) => s.put(log));
-export const deleteOrthoLog = (id) => run('ortho_logs', 'readwrite', (s) => s.delete(id));
 export const getAllOrthoLogs = () => run('ortho_logs', 'readonly', (s) => s.getAll());
-export const getOrthoLogsOfDay = (day) => run('ortho_logs', 'readonly', (s) => s.index('day').getAll(day));
 export function putOrthoLogs(logs) {
   return run('ortho_logs', 'readwrite', (s) => { logs.forEach((l) => s.put(l)); return null; });
 }
-export const getRecording = async (id) => decryptFor('recordings', await run('recordings', 'readonly', (s) => s.get(id)));
 
-// Cahier de vie : { slot, day, updatedAt, text, photoBlob, audioBlob }. Jamais exporté, jamais synchronisé.
 // Cabinet du thérapeute : { code, label(local), emoji, createdDay, updatedDay, snapshots: [fiche] }
 export const getAllFollowups = () => run('followups', 'readonly', (s) => s.getAll());
 export const getFollowup = (code) => run('followups', 'readonly', (s) => s.get(code));
 export const putFollowup = (record) => run('followups', 'readwrite', (s) => s.put(record));
 export const deleteFollowup = (code) => run('followups', 'readwrite', (s) => s.delete(code));
 
-export const getLifeBook = (slot) => run('life_book', 'readonly', (s) => s.get(slot)).then((rec) => decryptFor('life_book', rec));
-export const getAllLifeBook = () => run('life_book', 'readonly', (s) => s.getAll()).then((list) => Promise.all((list || []).map((rec) => decryptFor('life_book', rec))));
+// Cahier de vie : { slot, day, updatedAt, text, photoBlob, audioBlob }. Jamais exporté, jamais synchronisé.
+export const getLifeBook = (slot) => readDecrypted('life_book', (s) => s.get(slot));
+export const getAllLifeBook = () => readDecrypted('life_book', (s) => s.getAll());
 export const putLifeBook = (rec) => putEncrypted('life_book', rec);
-export const deleteLifeBook = (slot) => run('life_book', 'readwrite', (s) => s.delete(slot));
 
-// === [DEBUT MODIF v10.5 : S9 / S12 — Suppression d'un réglage et stockage de clé WebCrypto non-exportable] ===
+// === [DEBUT MODIF v10.5 : S9 / S12 — Suppression d'un réglage, place utilisée] ===
 export const deleteSetting = (key) => run('settings', 'readwrite', (s) => s.delete(key));
 
 // v10.7 : place utilisée par Kalimati dans le téléphone (en Mo), ou null si le navigateur ne le dit pas.
@@ -507,53 +594,169 @@ export async function storageEstimate() {
 // === [FIN MODIF v10.5 : S9 / S12] ===
 
 // Lot 11 (LSec-06, LSec-08) : chiffre une fois les médias déjà présents en clair (ancienne version).
-// Ne réécrit rien de non sensible. Marque la migration dans les réglages.
+// Lot AL (A02-06) : une fiche à la fois. Le chiffrement est lent : au moment d'écrire, la fiche est relue et seuls les fichiers encore
+// en clair, et inchangés, sont remplacés. Un mot corrigé entre-temps est gardé, une carte supprimée ne revient pas.
 export async function encryptSensitiveAtRest({ onProgress } = {}) {
   if (!idbCrypto.hasSubtle()) return { skipped: true };
   const done = await run('settings', 'readonly', (s) => s.get('idbEncryptionMigrated'));
   if (done === true) return { skipped: true };
-  const key = await localFamilyKey();
+  let left = 0;
+  let firstError = null;
   for (const store of idbCrypto.SENSITIVE_STORES) {
     const records = await run(store, 'readonly', (s) => s.getAll());
-    const updates = [];
     for (const record of records || []) {
-      const next = await idbCrypto.encryptRecord(store, record, key);
-      if (next !== record) updates.push(next);
+      if (idbCrypto.needsWork(store, record)) {
+        try { await encryptStoredRecord(store, record); } catch (err) {
+          if (err && err.name === 'QuotaExceededError') throw err; // mémoire pleine : inutile d'insister sur les autres
+          left += 1;
+          firstError = firstError || err;
+        }
+      }
       if (typeof onProgress === 'function') onProgress();
     }
-    if (updates.length) await run(store, 'readwrite', (s) => { updates.forEach((r) => s.put(r)); return null; });
   }
+  // Une fiche a refusé : les autres sont faites, et celle-ci sera reprise au prochain démarrage (le drapeau n'est pas posé).
+  if (left) throw firstError;
   await run('settings', 'readwrite', (s) => s.put(true, 'idbEncryptionMigrated'));
   return { migrated: true };
 }
 
+const sameFile = (a, b) => idbCrypto.isBlobLike(a) && idbCrypto.isBlobLike(b) && a.size === b.size && a.type === b.type;
+async function encryptStoredRecord(store, first) {
+  const id = idOf(store, first);
+  let seen = first;
+  for (let i = 0; i < KEY_TRIES && seen && idbCrypto.needsWork(store, seen); i += 1) {
+    const key = await localFamilyKey();
+    const plain = idbCrypto.sensitiveValues(store, seen).filter(idbCrypto.isBlobLike);
+    const ready = [];
+    for (const blob of plain) ready.push([blob, await idbCrypto.encryptBlob(blob, key, store)]);
+    seen = await inStores([store, 'settings'], 'readwrite', (open, guard) => {
+      let now = null;
+      const current = open('settings').get(KEY);
+      const stored = open(store).get(id);
+      stored.onsuccess = guard(() => {
+        now = stored.result || null;
+        if (!now || cleanKey(current.result) !== key) return;
+        const next = idbCrypto.replaceSensitive(store, now, (value) => (ready.find(([blob]) => sameFile(blob, value)) || [null, value])[1]);
+        if (next !== now) { open(store).put(next); now = next; }
+      });
+      return () => now;
+    });
+  }
+}
+
 // Lot 11 (LSec-06, LSec-34) : renouvelle la clé locale et re-chiffre tous les magasins sensibles.
-// Tout est déchiffré d'abord : si une donnée est illisible, rien n'est écrit et la clé ne change pas.
-// Les nouveaux enregistrements et la nouvelle clé sont ensuite écrits dans UNE seule transaction :
-// une coupure au milieu ne peut donc jamais rendre des données illisibles.
+// Lot AL (A02-03, A02-04) : on prépare d'abord, pour chaque fichier chiffré, le même fichier chiffré avec la nouvelle clé. Ensuite, dans
+// UNE seule transaction, les fiches sont relues telles qu'elles sont à cet instant et seuls leurs fichiers sont remplacés : une carte
+// corrigée, ajoutée ou supprimée pendant le travail reste comme l'adulte l'a laissée. Un fichier inconnu (ajouté entre-temps) annule tout
+// et on recommence avec lui. Un fichier illisible est gardé tel quel. Rend le nombre de fichiers illisibles.
 export async function rotateLocalEncryptionKey({ onProgress } = {}) {
-  const oldKey = await localFamilyKey();
-  const decrypted = [];
-  for (const store of idbCrypto.SENSITIVE_STORES) {
-    const records = await run(store, 'readonly', (s) => s.getAll());
-    for (const record of records || []) {
-      decrypted.push({ store, plain: await idbCrypto.decryptRecord(store, record, oldKey) });
-      if (typeof onProgress === 'function') onProgress();
-    }
-  }
+  if (!idbCrypto.hasSubtle()) throw new Error('Ces données sont chiffrées mais ce navigateur ne peut pas les lire.');
+  // Un ancien fichier qui refuse d'être chiffré ne bloque pas le renouvellement : il reste en clair et sera repris au prochain démarrage.
+  await encryptSensitiveAtRest().catch((err) => { if (err && err.name === 'QuotaExceededError') throw err; });
   const newKey = idbCrypto.randomFamilyKey();
-  const updates = [];
-  for (const { store, plain: record } of decrypted) {
-    const next = await idbCrypto.encryptRecord(store, record, newKey);
-    if (next !== record) updates.push({ store, record: next });
+  const renewed = new Map(); // nom du paquet d'origine → paquet re-chiffré (le même s'il est illisible)
+  const isLost = (name) => idbCrypto.envelopeId(renewed.get(name)) === name;
+  const renew = async (store, value, keys) => {
+    for (const key of keys) {
+      try { return await idbCrypto.encryptBlob(await idbCrypto.decryptBlob(value, key, store), newKey, store); } catch { /* clé suivante */ }
+    }
+    return value;
+  };
+  for (let i = 0; i < KEY_TRIES; i += 1) {
+    const oldKey = await localFamilyKey();
+    const olderKeys = cleanKeys(await getSetting(OLD_KEYS));
+    const names = new Set();
+    for (const store of idbCrypto.SENSITIVE_STORES) {
+      const records = await run(store, 'readonly', (s) => s.getAll());
+      for (const record of records || []) {
+        for (const value of idbCrypto.sensitiveValues(store, record).filter(idbCrypto.isEnvelope)) {
+          const name = idbCrypto.envelopeId(value);
+          names.add(name);
+          if (!renewed.has(name) || isLost(name)) renewed.set(name, await renew(store, value, [oldKey, ...olderKeys]));
+        }
+        if (typeof onProgress === 'function') onProgress();
+      }
+    }
+    const lost = [...names].filter(isLost).length;
+    const keep = lost ? [oldKey, ...olderKeys].slice(0, 5) : null;
+    if (await writeRenewedKey(oldKey, newKey, renewed, keep)) return { unreadable: lost };
   }
-  const stores = [...idbCrypto.SENSITIVE_STORES, 'settings'];
-  await runStoresOnce(stores, 'readwrite', (transaction) => {
-    for (const { store, record } of updates) transaction.objectStore(store).put(record);
-    const settings = transaction.objectStore('settings');
-    settings.put(newKey, idbCrypto.LOCAL_KEY_SETTING);
-    settings.put(true, 'idbEncryptionMigrated');
-  });
-  resetLocalKeyCache();
-  return true;
+  throw new Error('des photos ou des voix changent en ce moment');
+}
+
+const RETRY = 'cle-a-reprendre';
+function writeRenewedKey(oldKey, newKey, renewed, keep) {
+  const swap = (value) => {
+    if (!idbCrypto.isEnvelope(value)) return value;
+    const next = renewed.get(idbCrypto.envelopeId(value));
+    if (!next) throw new Error(RETRY);
+    return idbCrypto.envelopeId(next) === idbCrypto.envelopeId(value) ? value : next;
+  };
+  return inStoresOnce([...idbCrypto.SENSITIVE_STORES, 'settings'], 'readwrite', (open, guard) => {
+    const settings = open('settings');
+    const current = settings.get(KEY);
+    current.onsuccess = guard(() => {
+      if (cleanKey(current.result) !== oldKey) throw new Error(RETRY);
+      settings.put(newKey, KEY);
+      if (keep) settings.put(keep, OLD_KEYS); else settings.delete(OLD_KEYS);
+      for (const store of idbCrypto.SENSITIVE_STORES) {
+        const ids = open(store).getAllKeys();
+        // Une fiche à la fois : les gros fichiers ne sont pas tous en mémoire ensemble.
+        const step = (index) => {
+          if (index >= ids.result.length) return;
+          const stored = open(store).get(ids.result[index]);
+          stored.onsuccess = guard(() => {
+            const next = idbCrypto.replaceSensitive(store, stored.result, swap);
+            if (next !== stored.result) open(store).put(next);
+            step(index + 1);
+          });
+        };
+        ids.onsuccess = guard(() => step(0));
+      }
+    });
+    return () => true;
+  }).catch((err) => { if (err && err.message === RETRY) return false; throw err; });
+}
+
+// Lot AL (A02-36) : la restauration d'une sauvegarde. Tout est écrit dans une seule transaction, ou rien n'est changé.
+// `lots` : { cards, visual_overrides, trials, abc_logs, ortho_logs, utterance_log, schedule_logs… : [fiches] }.
+// `merges` : { settings: { clé: reçu }, schedule_config: [fiches], followups: [fiches] } ; `merge(magasin, clé, gardé, reçu)` est appelée
+// dans la transaction, avec la valeur gardée à cet instant ; undefined = ne rien écrire.
+export async function restoreAll(lots, merges, merge) {
+  if (cardsLocked) return ifCardsOpen();
+  await writesDone();
+  const keyPaths = { schedule_config: 'id', followups: 'code' };
+  const secret = idbCrypto.SENSITIVE_STORES.filter((store) => lots[store]?.length);
+  const names = [...Object.keys(lots).filter((store) => lots[store]?.length), ...Object.keys(merges), 'settings'];
+  for (let i = 0; i < KEY_TRIES; i += 1) {
+    const key = secret.length ? await localFamilyKey() : '';
+    const ready = { ...lots };
+    for (const store of secret) {
+      ready[store] = [];
+      for (const record of lots[store]) ready[store].push(await idbCrypto.encryptRecord(store, record, key));
+    }
+    const written = await inStores(names, 'readwrite', (open, guard) => {
+      let same = !secret.length;
+      const current = open('settings').get(KEY);
+      current.onsuccess = guard(() => {
+        same = same || cleanKey(current.result) === key;
+        if (!same) return;
+        for (const [store, records] of Object.entries(ready)) (records || []).forEach((record) => open(store).put(record));
+        const put = (store, id, incoming) => {
+          const kept = open(store).get(id);
+          kept.onsuccess = guard(() => {
+            const next = merge(store, id, kept.result, incoming);
+            if (next === undefined) return;
+            if (store === 'settings') open(store).put(next, id); else open(store).put(next);
+          });
+        };
+        for (const [id, incoming] of Object.entries(merges.settings || {})) put('settings', id, incoming);
+        for (const store of Object.keys(keyPaths)) (merges[store] || []).forEach((record) => put(store, record[keyPaths[store]], record));
+      });
+      return () => same;
+    });
+    if (written) return true;
+  }
+  throw new Error('Le téléphone change la clé de protection. Réessayez dans un instant.');
 }

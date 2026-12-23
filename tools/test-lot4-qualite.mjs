@@ -94,13 +94,17 @@ ok('une base par enfant : cartes, photos (visualKey), scènes, vidéos et journa
 //   LARGE_TEXT_KEY et MOTION_SETTING_KEY : deux réglages de confort (« 1 » ou « 0 ») ;
 //   THEME_MIGRATION_KEY : le marqueur de la migration de thème, écrit une seule fois.
 const LOCAL_KEYS_OK = [/KalimatiStorage\.setItem\('kalimati-pb-open'/, /KalimatiStorage\.setItem\('kalimati_voices'/, /KalimatiStorage\.setItem\(THEME_KEY/, /KalimatiStorage\.setItem\(KEY,/,
-  /KalimatiStorage\.setItem\(LARGE_TEXT_KEY/, /KalimatiStorage\.setItem\(MOTION_SETTING_KEY/, /KalimatiStorage\.setItem\(THEME_MIGRATION_KEY/];
+  /KalimatiStorage\.setItem\(LARGE_TEXT_KEY/, /KalimatiStorage\.setItem\(MOTION_SETTING_KEY/, /KalimatiStorage\.setItem\(THEME_MIGRATION_KEY/,
+  // Lot AL (A02-26) : copie de deux réglages d'affichage (code de langue, nombre de colonnes) pour le mode secours ; aucune donnée d'enfant.
+  /const keep = \(name, value\) => .*KalimatiStorage\.setItem\(name, value\)/];
 for (const f of files) {
   for (const line of read(f).split('\n')) {
     if (!/KalimatiStorage\.setItem\(/.test(line)) continue;
     assert.ok(LOCAL_KEYS_OK.some((re) => re.test(line)), `${f} : nouveau stockage local à vérifier → ${line.trim().slice(0, 120)}`);
   }
 }
+// Ces copies n'ont que deux noms possibles, tous deux propres à l'enfant.
+assert.deepEqual([...read('modules/db-fallback.js').matchAll(/\bkeep\(([^,]+),/g)].map((m) => m[1]), ['perChildKey(LANG_COPY)', 'perChildKey(COLS_COPY)']);
 assert.match(read('modules/rewards-kids.js'), /const KEY = perChildKey\('kalimati-rewards-v1'\)/);
 assert.match(read('modules/voice-packs.js'), /parentCacheName = \(lang\) => perChildKey\(/);
 assert.match(read('modules/child-profiles.js'), /n\.endsWith\(`:\$\{id\}`\)/);
