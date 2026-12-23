@@ -25,7 +25,7 @@ const BREATH_SECONDS = 4;
 const FEELINGS = ['content', 'triste', 'colere', 'peur', 'fatigue', 'mal'];
 // Phrases accordées : [garçon français, garçon arabe, fille française, fille arabe].
 const FEELING_SAY = { content: ['Je suis content', 'أنا فرحان', 'Je suis contente', 'أنا فرحانة'], triste: ['Je suis triste', 'أنا حزين', 'Je suis triste', 'أنا حزينة'], colere: ['Je suis en colère', 'أنا مقلق', 'Je suis en colère', 'أنا مقلقة'], peur: ['J’ai peur', 'خايف', 'J’ai peur', 'خايفة'], fatigue: ['Je suis fatigué', 'أنا عيان', 'Je suis fatiguée', 'أنا عيانة'], mal: ['J’ai mal', 'كيضرني'] };
-const NEEDS = [['⏸️', 'Je veux une pause', 'بغيت نرتاح'], ['🤗', 'Je veux un câlin', 'بغيت عنقة'], ['🎧', 'Je veux mon casque', 'بغيت الكاسك'], ['💧', 'Je veux de l’eau', 'بغيت الما']];
+const NEEDS = [['⏸️', 'Je veux une pause', 'بغيت نرتاح'], ['🤗', 'Je veux un câlin', 'بغيت تعنيقة'], ['🎧', 'Je veux mon casque', 'بغيت الكاسك'], ['💧', 'Je veux de l’eau', 'بغيت الما']];
 
 // v9.5 : plus de limite. Respirer, compter et éclater des bulles continuent tant qu'il faut, avec des images qui changent.
 // L'adulte (ou l'enfant) arrête avec « 😌 Je suis calme ». Sons très doux, mouvements lents.

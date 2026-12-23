@@ -66,11 +66,23 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 - 134 jeux sur 134 ouverts et joués dans une page simulée : 5 628 parties, 0 plantage.
 
 ## Sons du 10e passage (branche `sons-en-attente-11.07` seulement)
-- Aziz a écouté 151 sons le 23/12 : 124 acceptés, 27 à refaire (11e passage). 70 acceptés sont nouveaux, 54 étaient déjà dans l'application.
-- Les 610 sons acceptés sont livrés à l'octet près (`tools/sons-valides.json`). Pour les 70 nouveaux, seul le volume a bougé, sans recompression.
+- Aziz a écouté 377 sons le 23/12, en deux fois (20:51 et 21:54) : 327 acceptés, 50 à refaire (11e passage).
+- Les 813 sons acceptés à ce jour sont livrés à l'octet près (`tools/sons-valides.json`). Pour les nouveaux, seul le volume a bougé, sans recompression.
 - « se lever », « revenir », « rendre », « continuer » et « tonnerre » se servaient du son d'une autre carte, qui a changé de mot : ce son est maintenant le leur.
 - « طين » est à refaire : la paire تين / طين reste cachée en darija (`SONS_A_REFAIRE`, modules/ortho-mots-arabe.js).
-- Attendent encore leur son : 144 textes darija. 15 autres sont dits en morceaux enregistrés, sans leur propre son. 5 textes français.
+- Six groupes de tri (boissons, insectes, dans le ciel, instruments, pour les pieds, secours) et deux verbes du jeu C.9 (« colle », « téléphone ») reviennent en darija : leur son est arrivé.
+- Jeu E.6 : « voix forte » est acceptée, « voix douce » est à refaire. Les deux exemples restent dits comme avant tant que la deuxième manque.
+
+## Mots donnés par Aziz le 23/12 (21:59 à 22:05)
+- Compter : نحسبو. Ranger : نجمعو (نرتبو reste pour « mettre dans l'ordre »). Câlin : تعنيقة. En prenant son temps : بشوية.
+- « Touche d'abord l'image » devient « Montre d'abord l'image » : نوريو التصويرة فالأول. Le français et l'arabe du jeu C.3 suivent, en ligne et hors ligne.
+- « Mon énergie et mon cœur » : فايق ومقلق et عيان وحزين (فايقة ومقلقة et عيانة وحزينة pour une fille). Le français ne change pas.
+- Trois formulations de ces mots attendent leur son : le jeu en prend une autre en attendant (`SANS_SON`, modules/ex-i18n.js).
+
+## Sons qui manquent encore
+- 56 textes darija : 27 sans aucun son, 5 dits en morceaux enregistrés, 24 qui gardent un ancien son jamais accepté. 5 textes français aussi.
+- 52 de ces 56 textes sont dans le 11e passage. Les 4 autres n'étaient dans aucun passage : le compte à rebours de R.3 et trois consignes d'atelier.
+- La liste, avec les identifiants : « SONS_ENCORE_ABSENTS.csv » (dossier partagé, choix-74).
 
 ## Vérifié sur quels appareils
 Aucun vrai téléphone, aucune vraie imprimante, aucun vrai compte, aucun son écouté (seuls les fichiers sont comparés). Pages simulées et navigateurs de GitHub seulement.

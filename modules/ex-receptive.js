@@ -120,7 +120,7 @@ function c2() {
 const sansArticle = (mot) => mot.replace(/^(la|le) /, '');
 // Lot AL (A19, demande de A14-11) : la suite de la consigne dans les langues du monde.
 const C3_THEN = {
-  fr: 'puis touche', en: 'then touch', es: 'luego toca', de: 'dann auf', it: 'poi tocca', pt: 'depois toca em', nl: 'dan op', tr: 'sonra', zh: '再点',
+  fr: 'puis montre', en: 'then touch', es: 'luego toca', de: 'dann auf', it: 'poi tocca', pt: 'depois toca em', nl: 'dan op', tr: 'sonra', zh: '再点',
 };
 function c3Instruction(targets) {
   const lang = getActiveLang();

@@ -348,7 +348,7 @@ await check('A12-19 : E.5 en français garde « Je » à tous les niveaux', asyn
 await check('A03-29, A19 : C.3 hors ligne, la phrase en darija est celle du jeu en ligne (enregistrée, ou en attente de son son) ; les autres langues sont entières', async () => {
   await speech.loadDefaultVoices(); await langue('dr');
   await parcourir('C.3', [1, 400], 25, (el) => { const t = titre(el); assert.ok(!/[A-Za-zÀ-ÿ]/.test(t), t); assert.ok(speech.aSaVoix(t) || enAttente(t), `sans son : ${t}`); }, { enLigne: false }); // 11.07 (réponse 24) : « نقيسو » attend son enregistrement
-  await langue('fr'); await parcourir('C.3', [400], 5, (el) => assert.match(titre(el), /^Touche d’abord \S+ \S+, puis touche \S+ \S+, puis touche \S+ \S+$/), { enLigne: false });
+  await langue('fr'); await parcourir('C.3', [400], 5, (el) => assert.match(titre(el), /^Montre d’abord \S+ \S+, puis montre \S+ \S+, puis montre \S+ \S+$/), { enLigne: false });
   await langue('en'); await parcourir('C.3', [1, 400], 5, (el) => { assert.match(titre(el), /^First touch .+, then touch /); assert.equal(noteDe(titre(el))?.lang, 'en', 'lue par la voix anglaise'); }, { enLigne: false });
   await langue('fr');
 });

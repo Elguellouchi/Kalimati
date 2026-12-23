@@ -128,7 +128,7 @@ export const TEXTES = [
   ["Sans geste ✅ (valide)","بدون إشارة ✅ (ناجح)"],
   ["Avec geste 👉","مع إشارة 👉"],
   ["Non réussi 🌱","لم ينجح بعد 🌱"],
-  ["puis touche","ثم نلمس"],
+  ["puis montre","ثم نشير إلى"],
   ["3ad kebsi 3la","ثم نلمس"],
   ["Deux éléments, bon ordre ✅","عنصران بالترتيب الصحيح ✅"],
   ["Ordre faux / incomplet 🌱","ترتيب غير صحيح / غير كامل 🌱"],

@@ -120,7 +120,7 @@ const enCours = new Set(); // ce qui parle en ce moment : un son qui part par-de
 // SONS_EN_PLUS = {"dr":{"id":"texte"}} : des sons qui n'existent pas encore, comme s'ils venaient d'arriver.
 export const index = JSON.parse(fs.readFileSync(path.join(ROOT, 'voix/index.json'), 'utf8'));
 const enPlus = JSON.parse(process.env.SONS_EN_PLUS || '{}');
-for (const [l, sons] of Object.entries(enPlus)) Object.assign(index[l], sons);
+for (const [l, sons] of Object.entries(enPlus)) for (const [id, texte] of Object.entries(sons)) { if (texte) index[l][id] = texte; else delete index[l][id]; } // null : comme si ce son n'était pas là
 const lus = new Map();
 poser('Audio', class {
   constructor(src = '') { this.src = src; this.paused = true; this.duration = 0.02; }

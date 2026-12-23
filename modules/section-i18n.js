@@ -202,7 +202,7 @@ const EX_UI_FR = {
   exWhatGoesWith: 'Qu’est-ce qui va avec ?',
   exShowGoesWith: 'Montre-moi ce qui va avec {word}',
   exSortBoxes: 'Range chaque image dans la bonne boîte.',
-  exTouchFirstThen: 'Touche d’abord {first}, puis touche {second}',
+  exTouchFirstThen: 'Montre d’abord {first}, puis montre {second}',
   exRightOrder: 'Dans le bon ordre !',
   exTryTogether: 'On réessaie ensemble.',
   exNextTry: '➜ Essai suivant',

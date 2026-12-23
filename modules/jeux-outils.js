@@ -141,7 +141,7 @@ export const askLine = (text, dit = text) => h('p', { class: 'ask' }, text, btn(
 export const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 export const retryBtn = (next) => btn('➜ ' + exTx('Essai suivant', getActiveLang()), next, 'primary'); // après une erreur, l'adulte aide puis continue
 // C.3 : la même consigne en ligne et hors ligne (en darija, ses morceaux sont enregistrés).
-export const consigneOrdre = (mots) => `Touche d'abord l'image « ${mots[0]} », ${mots.slice(1).map((m) => `puis « ${m} »`).join(', ')}`;
+export const consigneOrdre = (mots) => `Montre d'abord l'image « ${mots[0]} », ${mots.slice(1).map((m) => `puis « ${m} »`).join(', ')}`;
 
 const NON_NOTE = 'L’essai n’a pas pu être noté. On réessaie.';
 const essaiPerdu = () => {

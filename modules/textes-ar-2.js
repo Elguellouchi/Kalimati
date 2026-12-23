@@ -694,7 +694,7 @@ export const TEXTES = [
   ["Montre-moi ce qu'on trouve {0}","نشير إلى ما نجده {0}"],
   ["Montre-moi ce qui ne se mange pas","نشير إلى ما لا يؤكل"],
   ["puis « {0} »","ثم «{0}»"],
-  ["Touche d'abord l'image « {0} », {1}","نلمس أولا صورة «{0}»، {1}"],
+  ["Montre d'abord l'image « {0} », {1}","نشير أولا إلى صورة «{0}»، {1}"],
   ["Dans le bon ordre !","الترتيب صحيح!"],
   ["Mot attendu (pour l'adulte)","الكلمة المنتظرة (للكبار)"],
   ["Verbe attendu (pour l'adulte)","الفعل المنتظر (للكبار)"],

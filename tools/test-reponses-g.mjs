@@ -51,12 +51,12 @@ const MOTS_GARCON = ['فرحان', 'حزين', 'مقلق', 'خايف', 'عيان
 await essai(25, 'sans réponse du parent, chaque écran garde sa forme d’avant', async () => {
   assert.equal(G.childGenderKnown(), false);
   langue('dr'); assert.deepEqual(mots('dr'), MOTS_FILLE); assert.deepEqual(ronds('dr'), ['فرحان', 'حزين', 'مقلق', 'خايف', 'عيان']); assert.equal(S.tx('childPlaceholder', 'dr'), 'ولدي');
-  assert.deepEqual(humeurs('dr'), ['فايقة ومزيانة', 'فايقة وصعيبة', 'مرتاحة ومزيانة', 'مرتاحة وصعيبة']);
+  assert.deepEqual(humeurs('dr'), ['فايقة ومزيانة', 'فايقة ومقلقة', 'مرتاحة ومزيانة', 'عيانة وحزينة']);
   langue('fr'); assert.equal((await histoire('fr', 'docteur')).at(-1), 'C’est fini ! Je suis fière de moi.'); assert.deepEqual(ronds('fr'), ['Content', 'Triste', 'En colère', 'Peur', 'Fatigué']);
 });
 for (const [genre, dr, humeur, latin, fr, bravo, enfant] of [
-  ['boy', MOTS_GARCON, ['فايق ومزيان', 'فايق وصعيب', 'مرتاح ومزيان', 'مرتاح وصعيب'], ['Fer7an', 'Hazine', 'Mqele9', 'Khayef', '3yan', 'Hadi', 'Kayderni', 'Fakhour'], 'Réveillé et bien', 'fier', 'ولدي'],
-  ['girl', MOTS_FILLE, ['فايقة ومزيانة', 'فايقة وصعيبة', 'مرتاحة ومزيانة', 'مرتاحة وصعيبة'], ['Fer7ana', 'Hazina', 'Mqel9a', 'Khayfa', '3yana', 'Hadya', 'Kayderni', 'Fakhoura'], 'Réveillée et bien', 'fière', 'بنتي'],
+  ['boy', MOTS_GARCON, ['فايق ومزيان', 'فايق ومقلق', 'مرتاح ومزيان', 'عيان وحزين'], ['Fer7an', 'Hazine', 'Mqele9', 'Khayef', '3yan', 'Hadi', 'Kayderni', 'Fakhour'], 'Réveillé et bien', 'fier', 'ولدي'],
+  ['girl', MOTS_FILLE, ['فايقة ومزيانة', 'فايقة ومقلقة', 'مرتاحة ومزيانة', 'عيانة وحزينة'], ['Fer7ana', 'Hazina', 'Mqel9a', 'Khayfa', '3yana', 'Hadya', 'Kayderni', 'Fakhoura'], 'Réveillée et bien', 'fière', 'بنتي'],
 ]) await essai(25, genre === 'boy' ? 'un garçon : tout au masculin' : 'une fille : tout au féminin', async () => {
   await G.setChildGender(genre);
   langue('dr'); assert.deepEqual(mots('dr'), dr, 'studio et quadrillage'); assert.deepEqual(humeurs('dr'), humeur); assert.equal(S.tx('childPlaceholder', 'dr'), enfant);
@@ -90,7 +90,7 @@ await essai('24 et 28', 'les textes qui attendent leur son : liste fermée, chac
 const source = lire('modules/section-i18n.js'); const bloc = source.slice(source.indexOf('const EX_UI_FR'), source.indexOf('const EX_UI_DR_LATIN'));
 const EX_UI = [...bloc.matchAll(/^\s+(\w+): ['`]/gm)].map((m) => m[1]);
 const PAIRES = []; for (let i = 1; i <= 11; i += 1) PAIRES.push(...(await M(`textes-ar-${i}`)).TEXTES);
-const MODELES = ['Compte les pommes', 'Compte seulement les pommes', 'Touche « pomme », puis « chat »', "Touche d'abord l'image « pomme », puis « chat »", 'Montre : pomme', 'Montre-moi pomme', 'Trouve pomme', 'Fais comme moi : chat', 'Montre et dis les parties : chat', 'Regarde bien 3 secondes', 'Tu veux pomme ?'];
+const MODELES = ['Compte les pommes', 'Compte seulement les pommes', 'Touche « pomme », puis « chat »', "Montre d'abord l'image « pomme », puis « chat »", 'Montre : pomme', 'Montre-moi pomme', 'Trouve pomme', 'Fais comme moi : chat', 'Montre et dis les parties : chat', 'Regarde bien 3 secondes', 'Tu veux pomme ?'];
 function toutDit(lang) {
   const out = [];
   for (const k of [...S.TX_FR_KEYS, ...EX_UI]) out.push(S.tx(k, lang));
@@ -117,7 +117,7 @@ await essai('24 et 26', 'darija : « nous » pour tous ; une phrase d’avant ne
   for (const t of restes) assert.ok(accepte(t), `« ${t} » parle à un seul genre, et Aziz n’a pas accepté ce son`);
   const { ui, atelier } = { ui: (k) => S.tx(k, 'dr'), atelier: (k) => C.clinicT(k, 'dr') };
   assert.equal(ui('exSortBoxes'), 'نحطو كل تصويرة ف الصندوق المقاد.', 'B.5 et B.6'); assert.match(atelier('stop'), /نحبسو/); assert.match(atelier('cardsHint'), /^نلمسو/); assert.match(ui('countHint'), /^نلمسو/);
-  assert.match(CONSIGNES.miroir.dr, /^نختارو/); assert.equal(X.exTx('Compte les pommes', 'dr').split(' ')[0], 'نعدو');
+  assert.match(CONSIGNES.miroir.dr, /^نختارو/); assert.equal(X.exTx('Compte les pommes', 'dr').split(' ')[0], 'نحسبو');
   langue('dr', 'latin'); const latins = toutDit('dr').filter((t) => /(?<![\p{L}\d'])(?:khtari|choufi|diri|kebsi|7etti|sme3i|goli|dowri|smiytha|khtha|fer7ana brassi)(?![\p{L}\d])/iu.test(t) && !/^7seb w kebsi/.test(t));
   assert.deepEqual(latins, [], 'lettres latines');
 });

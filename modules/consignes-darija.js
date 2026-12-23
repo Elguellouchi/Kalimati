@@ -1,6 +1,6 @@
 // consignes-darija.js — Lot AK : morceaux de consigne en darija (« un fruit », « ce qui sert à couper », « de couleur rouge »).
 // Dépendances : aucune.
-// API exportée : PARTIES, COULEURS, POSITIONS, TAILLES, groupesDits, partieDarija.
+// API exportée : PARTIES, COULEURS, POSITIONS, TAILLES, partieDarija.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ak.mjs.
@@ -78,10 +78,6 @@ export const TAILLES = {
   "petit|rose": "التصويرة الصغيرة فالكادر الفانيدي ديال",
   "petit|vert": "التصويرة الصغيرة فالكادر الخضر ديال",
 };
-
-// Noms de groupe sans enregistrement : en darija, les jeux de tri et d'intrus prennent un autre groupe (test L AK-10).
-const GROUPES_SANS_SON = new Set(['tag-boisson', 'tag-insecte', 'tag-ciel', 'tag-musique', 'tag-pieds', 'tag-secours']);
-export const groupesDits = (groups, lang) => (lang === 'dr' ? groups.filter((g) => !GROUPES_SANS_SON.has(g.id)) : groups);
 
 const net = (s) => String(s || '').replace(/[’']/g, '’').replace(/\s+/g, ' ').trim();
 

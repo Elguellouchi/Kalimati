@@ -67,7 +67,7 @@ const DICT = {
   'Trouve le même en dessin': { dr: 'Nel9aw li kif kif f rrasm', dra: 'نلقاو لي كيف كيف فالرسم', ar: 'نبحث عن نفس الشيء في الرسم' },
   'Quelle image va avec ce mot ?': { dr: 'Chno tsawra li katmchi m3a had lkelma ?', dra: 'شنو التصويرة لي كتمشي مع هاد الكلمة؟', ar: 'أي صورة تناسب هذه الكلمة؟' },
   'Lis la phrase et montre l’image': { dr: 'N9raw ljomla w nwerriw tsawra', dra: 'نقراو الجملة ونوريو التصويرة', ar: 'نقرأ الجملة ونشير إلى الصورة' },
-  'Compte en touchant chaque objet': { dr: 'N7esbou w nkebsou 3la kol 7aja', dra: 'نعدو ونكبسو على كل حاجة', ar: 'نعدّ ونلمس كل شيء' },
+  'Compte en touchant chaque objet': { dr: 'N7esbou w nkebsou 3la kol 7aja', dra: 'نحسبو ونكبسو على كل حاجة', ar: 'نعدّ ونلمس كل شيء' },
   'Montre le groupe qui en a autant': { dr: 'Wri li 3ndo b7al hada', dra: 'وري لي عنده بحال هادا', ar: 'نشير إلى المجموعة التي لها نفس العدد' },
   'Quel nombre manque ?': { dr: 'Chno ra9m n9ess ?', dra: 'شنو الرقم الناقص؟', ar: 'ما الرقم الناقص؟' },
   // 11.07 (réponses 2 et 5) : consignes nouvellement dites. En darija, les mots des cartes (طبلة، طبسيل، كاس، معيلقة، فرشيطة) et la forme
@@ -207,6 +207,9 @@ export function exTx(fr, langue, vars) {
   return noter(out, lang, { traduit: hasTxTranslation(String(fr), lang), refaire: () => consigne(fr, lang, vars), mots: !MOT_EXERCICE.test(String(fr)) });
 }
 
+// Deux verbes de « Qui fait quoi ? » dits en darija : ce sont les phrases qu'Aziz a acceptées à l'écoute (10e passage).
+const QUI_DARIJA = { يلصق: 'كيلصق', 'يتكلم في الهاتف': 'كيهضر فالتيليفون' };
+
 function consigne(fr, langue, vars) {
   const lang = langueEcran(langue); // Lot AG : une langue oubliée ne donne plus du français en darija ou en arabe
   const raw = fr === undefined || fr === null ? fr : String(fr);
@@ -221,11 +224,11 @@ function consigne(fr, langue, vars) {
     [/^Puzzle : (.+)$/, (x) => ({ dr: 'Puzzle : ' + x, dra: 'پازل: ' + x, ar: 'لعبة تركيب: ' + x })], // 11.07 (réponse 5) : le titre de B.2 est dit
     [/^Montre-moi ce qui va avec : (.+)$/, (x) => ({ dr: 'Wri li chno kaymchi m3a : ' + x, dra: 'وري لي شنو كيمشي مع: ' + x, ar: 'نشير إلى ما يتوافق مع: ' + x })],
     [/^Par quelle lettre commence « (.+) » \?$/, (x) => ({ dr: 'Bina 7erf kaybda « ' + x + ' » ?', dra: 'بينا حرف كيبدا «' + x + '»؟', ar: 'بأي حرف تبدأ «' + x + '»؟' })],
-    [/^Compte seulement les (.+)$/, (x) => ({ dr: 'N7esbou ghir ' + x, dra: 'نعدو غير ' + x, ar: 'نعدّ فقط ' + x })],
-    [/^Compte les (.+)$/, (x) => ({ dr: 'N7esbou ' + x, dra: 'نعدو ' + x, ar: 'نعدّ ' + x })],
-    [/^Touche d'abord l'image « (.+?) »(.*)$/, (x, rest) => {
+    [/^Compte seulement les (.+)$/, (x) => ({ dr: 'N7esbou ghir ' + x, dra: 'نحسبو غير ' + x, ar: 'نعدّ فقط ' + x })],
+    [/^Compte les (.+)$/, (x) => ({ dr: 'N7esbou ' + x, dra: 'نحسبو ' + x, ar: 'نعدّ ' + x })],
+    [/^Montre d'abord l'image « (.+?) »(.*)$/, (x, rest) => { // mots d'Aziz (23/12, 21:59) : on montre d'abord l'image
       const tr = (word) => rest.replace(/, puis «/g, word);
-      return { dr: 'N9isso lwel tsawra « ' + x + ' »' + tr(', mn ba3d «'), dra: 'نقيسو الأول التصويرة «' + x + '»' + serre(tr('، من بعد «')), ar: 'نلمس أولاً الصورة «' + x + '»' + serre(tr('، ثم «')) };
+      return { dr: 'Nwerriw tesswira f l-awal « ' + x + ' »' + tr(', mn ba3d «'), dra: 'نوريو التصويرة فالأول «' + x + '»' + serre(tr('، من بعد «')), ar: 'نشير أولاً إلى الصورة «' + x + '»' + serre(tr('، ثم «')) };
     }],
     [/^Touche « (.+?) »(.*)$/, (x, rest) => {
       const tr = (word) => rest.replace(/, puis «/g, word);
@@ -242,7 +245,7 @@ function consigne(fr, langue, vars) {
     [/^Retrouve les (.+) images$/, (x) => ({ dr: 'Nel9aw ' + x + ' tsawer', dra: 'نلقاو ' + x + ' تصاور', ar: 'نبحث عن ' + x + ' صور' })],
     [/^Regarde bien(.+)$/, () => ({ dr: 'Nchoufou mzyan…', dra: 'نشوفو مزيان…', ar: 'ننظر جيداً…' })],
     [/^Combien (.+)$/, () => ({ dr: 'Ch7al ?', dra: 'شحال؟', ar: 'كم؟' })],
-    [/^Qui (.+) \?$/, (x) => ({ dr: 'Chkoun ' + x + ' ?', dra: 'شكون ' + x + '؟', ar: 'من ' + x + '؟' })],
+    [/^Qui (.+) \?$/, (x) => ({ dr: 'Chkoun ' + x + ' ?', dra: 'شكون ' + (QUI_DARIJA[x] || x) + '؟', ar: 'من ' + x + '؟' })],
     [/^Fais comme moi : (.+)$/, (x) => ({ dr: 'Ndirou b7al b7al : ' + x, dra: 'نديرو بحال بحال: ' + x, ar: 'نقلد: ' + x })],
     [/^Dis « Bonjour » avec une (.+)$/, (x) => ({ dr: 'Gol « Sbah lkhir » b ' + x, dra: 'ڭول « صباح الخير » ب ' + x, ar: 'نقول « صباح الخير » بـ ' + x })],
     [/^Tu veux (.+) \?$/, (x) => ({ dr: 'Bghiti ' + x + ' ?', dra: 'بغيتي ' + x + '؟', ar: x + '، نعم أم لا؟' })],
@@ -333,7 +336,7 @@ const INSTRUCTION_VARIANTS = {
     normal: { fr: 'Regarde bien…', dr: 'Nchoufou mzyan…', dra: 'نشوفو مزيان…', ar: 'ننظر جيداً…' },
     long: [
       { fr: 'Regarde bien l’image', dr: 'Nchoufou tsawra mzyan', dra: 'نشوفو التصويرة مزيان', ar: 'ننظر إلى الصورة جيداً' },
-      { fr: 'Prends ton temps et regarde', dr: 'Nchoufou 3la mhelna', dra: 'نشوفو على مهلنا', ar: 'ننظر على مهل' },
+      { fr: 'Prends ton temps et regarde', dr: 'Nchoufou b-chwia', dra: 'نشوفو بشوية', ar: 'ننظر على مهل' },
       { fr: 'Observe bien avant de choisir', dr: 'Nchoufou mzyan 9bel ma nkhtarou', dra: 'نشوفو مزيان قبل ما نختارو', ar: 'ننظر جيداً قبل أن نختار' },
     ],
   },
@@ -369,7 +372,7 @@ const INSTRUCTION_VARIANTS = {
     normal: { fr: 'Range chaque image dans la bonne boîte.', dr: 'N7ettou kol tsawra f sandou9 lme9ada.', dra: 'نحطو كل تصويرة ف الصندوق المقاد.', ar: 'نضع كل صورة في الصندوق الصحيح.' },
     long: [
       { fr: 'Mets chaque image dans la boîte qui lui convient.', dr: 'N7ettou kol tsawra f sandou9 li kaymchi m3aha.', dra: 'نحطو كل تصويرة ف الصندوق لي كيمشي معاها.', ar: 'نضع كل صورة في الصندوق المناسب لها.' },
-      { fr: 'Classe les images une par une dans les boîtes.', dr: 'Nrettbou tsawer wa7da wa7da f snade9.', dra: 'نرتبو التصاور واحدة واحدة ف الصنادق.', ar: 'نصنف الصور واحدة واحدة في الصناديق.' },
+      { fr: 'Classe les images une par une dans les boîtes.', dr: 'Njem3o tsawer wa7da wa7da f snade9.', dra: 'نجمعو التصاور واحدة واحدة ف الصنادق.', ar: 'نصنف الصور واحدة واحدة في الصناديق.' },
       { fr: 'Chaque image va dans sa boîte.', dr: 'Kol tsawra katmchi f sandou9ha.', dra: 'كل تصويرة كتمشي ف الصندوق ديالها.', ar: 'كل صورة تذهب إلى صندوقها.' },
     ],
   },
@@ -472,7 +475,7 @@ const PRAISE_VARIANTS = {
     normal: { fr: 'On réessaie ensemble.', dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
     long: [
       { fr: 'On réessaie ensemble.', dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
-      { fr: 'On recommence tranquillement.', dr: 'N3awdo 3la mahlena.', dra: 'نعاودو على مهلنا.', ar: 'لنعد بهدوء.' },
+      { fr: 'On recommence tranquillement.', dr: 'N3awdo b-chwia.', dra: 'نعاودو بشوية.', ar: 'لنعد بهدوء.' },
       { fr: 'On refait avec plaisir.', dr: 'N3awdo b mzyan.', dra: 'نعاودو بمزيان.', ar: 'لنعد من جديد برحابة صدر.' },
     ],
   },
@@ -485,8 +488,7 @@ const VARIANT_ALIASES = {
 };
 
 // Lot AK : formulations dites à voix haute qui attendent leur enregistrement. L'enlever d'ici quand le son arrive (test L AK-09).
-const SANS_SON = new Set(['شنو التصويرة لي كتمشي مع هادي؟', 'نشوفو النموذج ونديرو بحالو.', 'عمل زوين',
-  'برافو، مرتب!', 'برافو، كلشي ترتب!', 'برافو، كلشي مرتب مزيان!', 'برافو، كل شي ف بلاصتو!', 'برافو، ترتب كلشي!']);
+const SANS_SON = new Set(['نشوفو بشوية', 'نعاودو بشوية.', 'نجمعو التصاور واحدة واحدة ف الصنادق.']);
 function variantTx(kind, table, fr, langue, stage, turn) {
   const lang = langueEcran(langue);
   const key = String(fr === undefined || fr === null ? '' : fr);

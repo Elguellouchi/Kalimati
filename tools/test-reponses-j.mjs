@@ -55,10 +55,10 @@ async function reponse(n, nom, fn) {
 // X.4 : l'adulte y note ce qu'il a vu aux toilettes ; seule une petite musique suit sa note.
 const SANS_VOIX_VOULU = ['A.4', 'G.1', 'G.4', 'M.4', 'P.1', 'P.2', 'P.3', 'X.1', 'X.4', 'Z.1', 'Z.2'];
 const DISENT = ['A.7', 'B.1', 'B.2', 'B.3', 'B.4', 'B.9', 'R.1', 'R.2', 'V.4']; // consigne dite en darija avec un son enregistré
-const ATTENDENT = ['B.5', 'B.6', 'S.1', 'S.2', 'S.3', 'S.4', 'S.5', 'Z.4']; // consigne écrite en darija ; son à enregistrer
+const RECENTS = ['B.5', 'B.6', 'S.1', 'S.2', 'S.3', 'S.4', 'S.5', 'Z.4']; // leur consigne a son son depuis le 10e passage
 const NIVEAUX = [1, 200, 400, 600, 900];
 // 11.07 (réponses 24 et 28) : les consignes passées au « nous » se taisent à l'ouverture tant que leur son n'est pas livré ; le deuxième passage les essaie avec leur son.
-const attendSon = (id, el) => ATTENDENT.includes(id) || enAttente(consigne(el));
+const attendSon = (id, el) => enAttente(consigne(el));
 const SONS_PLUS_TARD = {
   dr: {
     'essai-doux': 'صوت خافت. صباح الخير!', 'essai-fort': 'صوت قوي. صباح الخير!', 'essai-wast': 'وسط', 'essai-goddam': 'قدام', 'essai-mor': 'مور',
@@ -137,7 +137,7 @@ if (process.env.SONS_EN_PLUS) {
     }
     for (const id of ['B.5', 'B.6', 'S.1', 'Z.4']) for (const enLigne of [true, false]) for (const niveau of [1, 900]) {
       ouvrir(id, 'dr', { niveau, enLigne }); await ecouter(true);
-      verifier(journal.length === 1 && /^essai-(tri|trait)$/.test(journal[0].id || ''), `2 : ${id} niveau ${niveau}, le son arrivé n'est pas dit (${entendu() || 'rien'})`);
+      verifier(journal.length === 1 && journal[0].voix === 'dr' && nu(journal[0].texte) === nu(consigne(document.body)), `2 : ${id} niveau ${niveau}, le son arrivé n'est pas dit (${entendu() || 'rien'})`);
       await quitter();
     }
     for (const [n, id, son] of [[2, 'A.7', 'essai-pasgrave'], [5, 'V.4', 'essai-table'], [2, 'B.3', 'essai-cubes'], [3, 'B.9', 'essai-retrouve']]) {
@@ -162,7 +162,7 @@ if (process.env.SONS_EN_PLUS) {
     }
   } else {
     const e = await exemples('dr');
-    verifier([...(e.douce || []), ...(e.forte || [])].every((x) => !/^essai-/.test(x.id || '')), '6 : un seul des deux sons ne doit pas servir (l’enfant n’entendrait pas la différence)');
+    verifier([...(e.douce || []), ...(e.forte || [])].every((x) => !/^(?:essai-|dit-c335478f$)/.test(x.id || '')), '6 : un seul des deux sons ne doit pas servir (l’enfant n’entendrait pas la différence)');
     verifier(e.douce?.length && e.forte?.length && !e.douce.concat(e.forte).some((x) => x.voix.startsWith('téléphone')), '6 : avec un seul son, les exemples restent dits par Achird');
   }
   erreurs.forEach((e) => console.log(`DEFAUT ${e}`)); console.log(`CONTROLES ${controles}`);
@@ -174,7 +174,7 @@ const avecSons = (sons, un = '') => {
   controles += Number(/CONTROLES (\d+)/.exec(r.stdout)[1]);
   return r.stdout.split('\n').filter((x) => x.startsWith('DEFAUT ')).map((x) => x.slice(7));
 };
-const plusTard = [...avecSons(SONS_PLUS_TARD), ...avecSons({ dr: { 'essai-doux': SONS_PLUS_TARD.dr['essai-doux'] } }, 'oui')];
+const plusTard = [...avecSons(SONS_PLUS_TARD), ...avecSons({ dr: { 'essai-doux': SONS_PLUS_TARD.dr['essai-doux'], 'dit-c335478f': null } }, 'oui')];
 const defautsPlusTard = (n) => { plusTard.filter((x) => x.startsWith(`${n} :`) || /^2, 3/.test(x)).forEach((x) => erreurs.push(x)); };
 
 // ---------- Réponse 2 ----------
@@ -198,7 +198,7 @@ await reponse(2, 'une voix pour les jeux de l’enfant ; les jeux de l’adulte 
       verifier(!journal.length, `2 : ${id} (${l}) est sans voix, voulu : il a dit « ${entendu()} »`);
       await quitter();
     }
-    for (const id of ['A.7', 'B.3', ...ATTENDENT]) for (const enLigne of [true, false]) {
+    for (const id of ['A.7', 'B.3', ...RECENTS]) for (const enLigne of [true, false]) {
       const el = ouvrir(id, l, { enLigne, niveau: 200 }); const attend = l === 'dr' && attendSon(id, el); await ecouter(!attend);
       const ou = `2 : ${id} (${l}, ${enLigne ? 'en ligne' : 'hors ligne'})`;
       verifier(consigne(el).length > 5, `${ou} : consigne non écrite`);
@@ -277,6 +277,7 @@ await reponse(6, 'E.6 : deux vrais sons, voix douce et voix forte, quand ils arr
   await langue('dr');
   const e = await exemples('dr');
   verifier(e.douce?.length && e.forte?.length && [...e.douce, ...e.forte].every((x) => x.voix === 'dr'), '6 : en attendant, les deux exemples sont dits par Achird');
+  verifier([...e.douce, ...e.forte].every((x) => x.id !== 'dit-c335478f') || e.douce.some((x) => x.id === 'dit-f842019c'), '6 : « voix forte » est prise sans « voix douce »');
   defautsPlusTard(6);
 });
 

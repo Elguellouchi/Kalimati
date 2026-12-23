@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const ok = (m) => console.log(`✅ ${m}`);
-const { PARTIES, COULEURS, POSITIONS, TAILLES, groupesDits, partieDarija } = await import('../modules/consignes-darija.js');
+const { PARTIES, COULEURS, POSITIONS, TAILLES, partieDarija } = await import('../modules/consignes-darija.js');
 const { CAT_AR, FN_AR, PLACE_AR, COLOR_AR } = await import('../modules/arabe-repli.js');
 
 // L AK-02 : le mécanisme, avec une petite liste d'essai.
@@ -113,10 +113,8 @@ assert.deepEqual(TOUT_LE_CATALOGUE.filter((c) => !CATALOG.includes(c)).map((c) =
 const { loadArabicTexts, toArabic } = await import('../modules/texte-arabe.js');
 await loadArabicTexts();
 const LIEUX = ['sur', 'sous', 'dans', 'devant', 'derrière'];
-const groupes = groupesDits(GROUPS, 'dr');
-assert.equal(groupesDits(GROUPS, 'ar').length, GROUPS.length);
 const consignes = new Set([...Object.keys(PARTIES).map((x) => `Montre-moi ${x}`), ...FUNCTIONS.map((x) => x.label),
-  ...groupes.flatMap(({ label }) => [label, `Montre celui qui n’est PAS : ${label.toLowerCase()}`, `Dis-moi 3 mots : ${label.toLowerCase()}`]),
+  ...GROUPS.flatMap(({ label }) => [label, `Montre celui qui n’est PAS : ${label.toLowerCase()}`, `Dis-moi 3 mots : ${label.toLowerCase()}`]),
   ...CATALOG.flatMap((c) => [`Montre : ${c.fr}`, `Montre-moi ce qui va avec : ${c.fr}`, `Tu veux ${c.fr} ?`, `Montre « ${c.fr} »`, `Montre-moi ${c.catLabel}`,
     ...(c.color ? [`Montre-moi quelque chose de couleur ${c.color}`, `Montre-moi ${c.catLabel} de couleur ${c.color}`] : []),
     ...LIEUX.flatMap((x) => [`Montre : ${c.fr} ${x} la boîte`, `Montre-moi ${c.fr} ${x} la boîte`]),

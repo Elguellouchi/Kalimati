@@ -73,7 +73,7 @@ has('modules/section-i18n.js', /\(extra && extra\[key\]\) \|\| \(t && t\.ui\[key
 const { tx } = await load('modules/section-i18n.js');
 const { setDarijaScript } = await load('modules/languages.js');
 assert.equal(tx('exHowMany', 'fr'), 'Combien ?', 'la consigne française doit être disponible');
-assert.equal(tx('exTouchFirstThen', 'fr', { first: 'A', second: 'B' }), 'Touche d’abord A, puis touche B',
+assert.equal(tx('exTouchFirstThen', 'fr', { first: 'A', second: 'B' }), 'Montre d’abord A, puis montre B',
   'les variables {…} doivent être remplacées');
 setDarijaScript('latin');
 assert.equal(tx('exHowMany', 'dr'), 'Ch7al ?', 'la darija latine doit être disponible');

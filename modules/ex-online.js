@@ -20,7 +20,6 @@ import { trialLoop, buildPuzzle, autresReponses } from './ex-visual.js';
 import { nearDigits, siAffiche, boutonEncore } from './ex-academic.js';
 import { levelOf, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { CATALOG, FUNCTIONS, GROUPS, slug, memeCouleur, memeFonction, memeLieu } from './catalog.js';
-import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
 import { hasPhoto } from './visuals.js';
 import { PAIRS } from './content.js';
@@ -284,7 +283,7 @@ function sortGame(goalId, tous) {
   };
 }
 function sortBoard(goalId, tous, next, quandInterrompu, ecrire) {
-  const groups = groupesVisibles(groupesDits(tous, getActiveLang()));
+  const groups = groupesVisibles(tous);
   const p = params(goalId);
   const stageN = p.stage;
   const rand = nextTrialRandom(goalId);
@@ -508,7 +507,7 @@ function r1(ctx) {
     // Étape 4 et plus : on ne compte qu'une seule sorte d'objet (L Q-19).
     // « شحال من » et « كم » demandent le singulier : pas de pluriel à deviner en arabe.
     const word = arabicText(thing.fr);
-    const ask = AR.inArabic() ? (withOthers && other ? (getActiveLang() === 'dr' ? `نعدو غير ${word}` : `نعدّ فقط: ${word}`) : (getActiveLang() === 'dr' ? `شحال من ${word}؟` : `كم ${word} هنا؟`)) : askTx('R.1', withOthers && other
+    const ask = AR.inArabic() ? (withOthers && other ? (getActiveLang() === 'dr' ? `نحسبو غير ${word}` : `نعدّ فقط: ${word}`) : (getActiveLang() === 'dr' ? `شحال من ${word}؟` : `كم ${word} هنا؟`)) : askTx('R.1', withOthers && other
       ? `Compte seulement les ${frPlural(thing.fr).toLowerCase()}`
       : `Compte les ${frPlural(thing.fr).toLowerCase()}`, p);
     let counted = 0;

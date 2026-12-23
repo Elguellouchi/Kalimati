@@ -452,10 +452,10 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   const { exTx } = await import(pathToFileURL(path.join(ROOT, 'modules/ex-i18n.js')).href);
   assert.match(exTx('Montre le A', 'ar'), /^نشير إلى A$/); // 11.07 (réponse 28) : forme neutre en arabe
   assert.match(exTx('Montre le A', 'dr'), /^وري A$/);
-  const ar = exTx("Touche d'abord l'image « a », puis « chien »", 'ar');
-  assert.ok(!/, puis|Touche/.test(ar) && /ثم «chien»$/.test(ar), 'arabe : le début et la suite sont traduits');
-  const dr = exTx("Touche d'abord l'image « a », puis « chien »", 'dr');
-  assert.ok(!/, puis|Touche/.test(dr) && /من بعد «chien»$/.test(dr), 'darija : le début et la suite sont traduits');
+  const ar = exTx("Montre d'abord l'image « a », puis « chien »", 'ar');
+  assert.ok(!/, puis|Montre/.test(ar) && /ثم «chien»$/.test(ar), 'arabe : le début et la suite sont traduits');
+  const dr = exTx("Montre d'abord l'image « a », puis « chien »", 'dr');
+  assert.ok(!/, puis|Montre/.test(dr) && /من بعد «chien»$/.test(dr), 'darija : le début et la suite sont traduits');
   ok('consignes : « Montre le … » et « , puis … » traduits');
 }
 

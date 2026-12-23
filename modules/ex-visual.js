@@ -15,7 +15,6 @@ import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext, getFixedChoiceCount } from './widgets.js';
 import { PAIRS } from './content.js';
 import { CATALOG, FUNCTIONS, GROUPS, isConceptHidden } from './catalog.js';
-import { groupesDits } from './consignes-darija.js';
 import { B1_OBJECTS } from './visuals.js';
 import { levelOf, levelParams, nextTrialRandom } from './levels.js';
 import { effectiveChoices } from './level-engine.js';
@@ -324,7 +323,7 @@ function pairsExercise(goalId, spoken) {
 // L Q-14 : boîtes 2,3,3,4,4,5 ; objets par boîte 2,3,3,4,4,4 ; boîtes voisines dès l'étape 3.
 const FUNCTION_ORDER = ['manger', 'boire', 'cuire', 'couper', 'écrire', 'peindre', 'laver', 'brosser', 'coiffer', 'essuyer', 'dormir', 's’asseoir', 'ouvrir', 'ranger', 'jouer', 'rouler', 'voler', 'naviguer', 'nager'];
 function orderedGroups(useFunctions) {
-  if (!useFunctions) return groupesDits(GROUPS, getActiveLang());
+  if (!useFunctions) return GROUPS;
   const map = new Map(FUNCTIONS.map((f) => [f.id, f]));
   const ordered = FUNCTION_ORDER.map((id) => map.get(id)).filter(Boolean);
   for (const f of FUNCTIONS) if (!ordered.includes(f)) ordered.push(f);

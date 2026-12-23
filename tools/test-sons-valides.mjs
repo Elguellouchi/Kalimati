@@ -22,7 +22,7 @@ const mot = (t) => (syllabe(t) ? String(t).replace(/\u0640/g, '').trim() : nu(t)
   .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي'));
 
 // 1) Chaque son accepté est le fichier accepté, avec son texte, et l'application le demande par sa bonne adresse.
-assert.ok(VALIDES.length >= 610, `${VALIDES.length} sons acceptés : la liste ne raccourcit jamais`);
+assert.ok(VALIDES.length >= 813, `${VALIDES.length} sons acceptés : la liste ne raccourcit jamais`);
 const changes = VALIDES.filter(({ id, empreinte }) => empreinteDe(id) !== empreinte);
 const textes = VALIDES.filter(({ id, texte }) => index.dr[id] !== texte);
 const adresses = VALIDES.filter(({ id, empreinte }) => index.h[id] !== empreinte.slice(0, 8));

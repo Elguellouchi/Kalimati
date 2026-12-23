@@ -21,7 +21,7 @@ import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop } from './ex-writing.js';
 import { boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
 import { nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
-import { CATALOG, GROUPS, syllabeDite, syllabesEntendues } from './catalog.js'; import { groupesDits } from './consignes-darija.js';
+import { CATALOG, GROUPS, syllabeDite, syllabesEntendues } from './catalog.js';
 import { conceptVisual, prefetch } from './online-bank.js';
 import { drawMark, gameSvg, gameTile } from './images-jeux.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
@@ -287,7 +287,7 @@ const c7 = choiceGame('C.7', (rand, p, pick) => {
   const want = choicesWant('C.7');
   // L S-06 : le moteur choisit le groupe-cible (item enregistré = identifiant du groupe).
   const taille = Math.max(5, want - 1);
-  const eligible = groupesVisibles(groupesDits(GROUPS, getActiveLang()), taille, 1).filter((x) => x.items.length >= taille);
+  const eligible = groupesVisibles(GROUPS, taille, 1).filter((x) => x.items.length >= taille);
   const g = pickSet(pick, rand, eligible, (x) => x.id, 1).target;
   const odd = rPick(rand, visibles(CATALOG.filter((c) => !g.items.includes(c) && !procheDe(g, c) && c.cat !== 'formes')));
   const same = rSample(rand, g.items, want - 1);
@@ -317,7 +317,8 @@ const c8 = () => trialLoop((next) => {
 const c9 = choiceGame('C.9', (rand, p, pick) => {
   // L S-06 : le moteur choisit le verbe-cible, parmi ceux qui ont leur enregistrement en darija (Lot AK).
   const { target: verb, set } = pickSet(pick, rand, VERBS.filter((v) => aSaVoix(exTx(`Qui ${AR.verbLabel(v)} ?`, getActiveLang()))), (v) => v.id, choicesWant('C.9'));
-  return { ask: `Qui ${AR.verbLabel(verb)} ?`, item: verb.id, word: AR.verbLabel(verb), choices: set.map((v) => ({ correct: v === verb, render: () => emojiTile(v.emoji) })) };
+  return { ask: `Qui ${AR.verbLabel(verb)} ?`, item: verb.id, word: aSaVoix(AR.verbLabel(verb)) ? AR.verbLabel(verb) : null, // un verbe sans son n'est pas répété après le bravo
+    choices: set.map((v) => ({ correct: v === verb, render: () => emojiTile(v.emoji) })) };
 });
 
 const PRONOUNS = [['il', '👦'], ['elle', '👧'], ['ils', '👦👦'], ['elles', '👧👧']];
@@ -434,7 +435,7 @@ const g4 = coachGame('G.4', (rand, p, tour) => {
 });
 const g5 = coachGame('G.5', (rand) => { const [emoji, name, parts] = rPick(rand, visibles(PARTS, (x) => x[1])); return { item: name, body: [bigCard(emoji, name)], ask: `Montre et dis les parties : ${name}`, expected: parts, labels: { plus: 'Parties nommées ✅' } }; });
 const g6 = coachGame('G.6', (rand) => {
-  const g = rPick(rand, groupesVisibles(groupesDits(GROUPS, getActiveLang()), 4, 1).filter((x) => x.items.length >= 4));
+  const g = rPick(rand, groupesVisibles(GROUPS, 4, 1).filter((x) => x.items.length >= 4));
   return { item: g.id, ask: 'Comment on appelle tout ça ?', body: [h('div', { class: 'choices', style: { '--cols': 4 } }, rSample(rand, g.items, 4).map((c) => h('div', { class: 'choice' }, pic(c))))], expected: g.label, labels: { plus: 'Catégorie dite ✅' } };
 });
 const g7 = coachGame('G.7', (rand) => {
