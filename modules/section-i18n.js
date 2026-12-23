@@ -266,7 +266,7 @@ const EX_UI_DR_LATIN = {
   exTwoGestures: '2 icharat',
   exListenModel: '🔊 Sme3 nnamoudaj',
   exYourTurn: '🎙️ Nta daba !',
-  exStop: '⏹ 7bes',
+  exStop: '⏹ 7bess',
   exListenPhrase: '🔊 Sme3 ljomla',
   exSayInstruction: '🔊 Sme3 sso2al',
   exInstruction: 'Tta3lima',
