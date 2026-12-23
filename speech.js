@@ -12,7 +12,7 @@ import { isTeamMode } from './modules/network-policy.js';
 import { fetchWithTimeout } from './modules/net-fetch.js';
 import { takeVoice } from './modules/voice-ready.js';
 import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer, bufferReady, decodeVoiceNow, canUseVoiceBuffers } from './modules/voice-audio.js';
-import { direDansOrdre, viderFile, estBravo } from './modules/file-voix.js'; // Lot AF : un son après l'autre, le mot puis le bravo
+import { direDansOrdre, viderFile, estBravo, COUPE } from './modules/file-voix.js'; // Lot AF : un son après l'autre, le mot puis le bravo
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
 import { scriptRuns, spokenWord } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
 import { morceauxDarija, nomsDuProfil } from './modules/morceaux-darija.js'; // Lot AF : la vraie voix, phrase entière ou morceaux
@@ -182,6 +182,15 @@ export function unlockAudio() {
 export function speak(words, { lang, rate = RATE, bravo = estBravo(words), enFrancais = false, duParent = false } = {}) {
   return direDansOrdre(() => direTexte(words, { lang, rate, enFrancais, duParent }), { key: `t|${lang || ''}|${rate}|${words}`, bravo });
 }
+// Lot AL (A03-09) : dire une consigne « dans un instant ». Si l'écran est quitté entre-temps (stopSpeaking), elle
+// n'est pas dite : avant, la consigne d'un jeu fermé était dite pendant le jeu suivant. Renvoie de quoi l'annuler.
+export function direBientot(words, options = {}, ms = 300) {
+  const token = queueToken;
+  const timer = setTimeout(() => { if (token === queueToken) speak(words, options); }, ms);
+  return () => clearTimeout(timer);
+}
+// Lot AL (A03-06, A03-07) : « await speak(...) » rend COUPE quand le son a été coupé exprès : la suite ne doit pas être dite.
+export { COUPE };
 // Lot AF : en darija, la vraie voix (Achird) passe avant celle du téléphone. Une phrase qui n'est pas
 // enregistrée d'un bloc est dite morceau par morceau (« قيس التصويرة » + « بوط ») avec les sons qui existent.
 async function direTexte(words, { lang: demande, rate = RATE, enFrancais = false, duParent = false } = {}) {

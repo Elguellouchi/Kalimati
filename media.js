@@ -1,7 +1,7 @@
 // Photos, vidéos courtes, voix du parent, écoute du micro et petits sons doux.
 // Rien n'est envoyé sur internet : tout reste dans le téléphone.
 
-import { sharedAudioContext } from './modules/voice-audio.js';
+import { sharedAudioContext, sessionMicro } from './modules/voice-audio.js';
 import { jouerApresMots, jouerSiSilence } from './modules/file-voix.js'; // Lot AF : jamais une petite musique sur un mot
 
 const MAX_PHOTO_SIDE = 640;
@@ -70,19 +70,39 @@ export function canRecord() {
   return Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 }
 
-// Démarre l'enregistrement. Renvoie une fonction stop() qui donne le son enregistré.
-export async function startRecording() {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const recorder = new MediaRecorder(stream);
+// Lot AL (A02-14, A03-04) : sur iPhone, le son est en mode « lecture » ; il faut le mode « lecture et micro » avant de
+// demander le micro, puis revenir. `alive` dit si l'écran est encore ouvert quand le téléphone répond : sinon le micro
+// est refermé aussitôt et la fonction rend null (A03-25, A08-04, A15-08…).
+async function ouvrirMicro(constraints, alive) {
+  sessionMicro(true);
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
+  } catch (err) { sessionMicro(false); throw err; }
+  if (alive && !alive()) { fermerMicro(stream); return null; }
+  return stream;
+}
+function fermerMicro(stream) {
+  stream.getTracks().forEach((track) => track.stop());
+  sessionMicro(false);
+}
+
+// Démarre l'enregistrement. Renvoie une fonction stop() qui donne le son enregistré, ou null si l'écran a été
+// quitté entre-temps (option `alive`). Un son vide n'est jamais rendu comme un vrai son : vérifier blob.size.
+export async function startRecording({ alive = null } = {}) {
+  const stream = await ouvrirMicro(true, alive);
+  if (!stream) return null;
   const chunks = [];
+  let recorder = null;
+  try { recorder = new MediaRecorder(stream); } catch (err) { fermerMicro(stream); throw err; }
   recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
   const finished = new Promise((resolve) => {
     recorder.onstop = () => {
-      stream.getTracks().forEach((track) => track.stop());
+      fermerMicro(stream);
       resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
     };
   });
-  recorder.start();
+  try { recorder.start(); } catch (err) { fermerMicro(stream); throw err; }
   return () => { if (recorder.state !== 'inactive') recorder.stop(); return finished; };
 }
 export const recordVoice = startRecording;
@@ -91,17 +111,18 @@ export const recordVoice = startRecording;
 // stop() renvoie { blob, peak, voiced } ; voiced = une vocalisation a été entendue.
 const VOICE_THRESHOLD = 0.12;
 
-export async function startListening({ onLevel, record = false } = {}) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+export async function startListening({ onLevel, record = false, alive = null } = {}) {
+  const stream = await ouvrirMicro({ echoCancellation: true, noiseSuppression: true }, alive);
+  if (!stream) return null;
   // Lot K ter : même contexte audio que toute l'application. On ne le ferme jamais ici :
   // d'autres voix peuvent jouer en même temps ; on débranche seulement l'analyseur.
   const context = sharedAudioContext();
   if (!context) {
-    stream.getTracks().forEach((track) => track.stop());
+    fermerMicro(stream);
     throw new Error('audio context indisponible');
   }
   // v10.38 : sur téléphone, le contexte peut naître « en pause » : on le réveille.
-  if (context.state === 'suspended') context.resume().catch(() => false);
+  if (context.state !== 'running') context.resume().catch(() => false); // « interrupted » après un appel sur iPhone (A02-34)
   const analyser = context.createAnalyser();
   analyser.fftSize = 1024;
   const source = context.createMediaStreamSource(stream);
@@ -125,9 +146,11 @@ export async function startListening({ onLevel, record = false } = {}) {
   let recorder = null;
   const chunks = [];
   if (record && window.MediaRecorder) {
-    recorder = new MediaRecorder(stream);
-    recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
-    recorder.start();
+    try {
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
+      recorder.start();
+    } catch (err) { cancelAnimationFrame(frame); source.disconnect(); fermerMicro(stream); throw err; }
   }
 
   let stopped = false;
@@ -137,7 +160,7 @@ export async function startListening({ onLevel, record = false } = {}) {
     return new Promise((resolve) => {
       cancelAnimationFrame(frame);
       const finish = () => {
-        stream.getTracks().forEach((track) => track.stop());
+        fermerMicro(stream);
         // On ne ferme pas le contexte partagé : on débranche seulement le micro et l'analyseur.
         source.disconnect();
         analyser.disconnect();

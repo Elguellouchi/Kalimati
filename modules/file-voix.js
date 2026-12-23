@@ -9,7 +9,7 @@
 //   5) enfant très rapide : au plus deux mots en attente, les plus anciens sont oubliés ;
 //   6) stopSpeaking() (changement de carte ou d'écran) vide tout.
 // Dépendances : aucune (utilisable dans les tests Node).
-// API exportée : direDansOrdre, jouerApresMots, jouerSiSilence, viderFile, voixOccupee, attendreSilence, estBravo.
+// API exportée : direDansOrdre, jouerApresMots, jouerSiSilence, viderFile, voixOccupee, attendreSilence, estBravo, COUPE.
 // État partagé : une file unique pour toute l'application.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-af.mjs, tools/e2e/lot-af-ordre-des-sons.spec.mjs.
@@ -18,6 +18,10 @@ const GRACE_MS = 60; // le temps que le jeu demande son mot après la petite mus
 const MEME_REUSSITE_MS = 800; // au-delà, un nouveau son est une nouvelle consigne : il attend le bravo
 const ATTENTE_MAX = 2;
 const DUREE_MAX_MS = 20000; // un son bloqué ne rend jamais l'application muette
+
+// Lot AL (A03-06) : réponse d'un son coupé exprès (écran quitté, autre mot touché). Ce n'est ni « dit » (true)
+// ni « fichier absent » (false) : l'appelant ne doit ni redire la phrase, ni dire la suite.
+export const COUPE = 'coupe';
 
 const BRAVO = /^\s*(bravo\b|برافو|أحسنت|مزيان|super\b|gagné|well done|great job|muy bien|¡)/i;
 export const estBravo = (text) => BRAVO.test(String(text || ''));
@@ -71,13 +75,13 @@ export function direDansOrdre(run, { key = '', bravo = false } = {}) {
   item.promise = new Promise((resolve) => { item.fini = resolve; });
   if (bravo) {
     // Un seul bravo parlé à la fois : la phrase du jeu remplace le « Bravo ! » général.
-    if (key) attente = attente.filter((x) => { if (x.bravo && x.key) { x.fini(false); return false; } return true; });
+    if (key) attente = attente.filter((x) => { if (x.bravo && x.key) { x.fini(COUPE); return false; } return true; });
     attente.push(item);
   } else {
     const firstBravo = attente.findIndex((x) => x.bravo && maintenant() - x.at < MEME_REUSSITE_MS);
     if (firstBravo >= 0) attente.splice(firstBravo, 0, item); else attente.push(item);
     const mots = attente.filter((x) => !x.bravo);
-    while (mots.length > ATTENTE_MAX) { const old = mots.shift(); attente.splice(attente.indexOf(old), 1); old.fini(false); }
+    while (mots.length > ATTENTE_MAX) { const old = mots.shift(); attente.splice(attente.indexOf(old), 1); old.fini(COUPE); }
   }
   suivant();
   return item.promise;
@@ -104,8 +108,8 @@ export function viderFile() {
   attente = [];
   const current = enCours;
   enCours = null;
-  for (const item of old) item.fini(false);
-  if (current?.couper) current.couper(false);
+  for (const item of old) item.fini(COUPE);
+  if (current?.couper) current.couper(COUPE);
   silence();
 }
 

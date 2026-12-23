@@ -285,6 +285,32 @@ export async function putCards(cards) {
 // Réglages
 export const getSetting = (key) => run('settings', 'readonly', (s) => s.get(key));
 export const setSetting = (key, value) => run('settings', 'readwrite', (s) => s.put(value, key));
+// Lot AL : lire PUIS écrire un réglage dans une seule transaction. `change(ancien)` reçoit la valeur gardée
+// (undefined si absente) et rend la nouvelle ; rendre undefined = ne rien écrire. Si la lecture échoue, rien n'est
+// écrit et l'erreur remonte : une lecture ratée n'est jamais prise pour « liste vide » (A21-01, A10-03, A20-03).
+export function updateSetting(key, change) {
+  const once = () => openDb().then((db) => new Promise((resolve, reject) => {
+    const transaction = db.transaction('settings', 'readwrite');
+    const store = transaction.objectStore('settings');
+    let next;
+    let thrown = null;
+    const read = store.get(key);
+    read.onsuccess = () => {
+      try {
+        next = change(read.result);
+        if (next !== undefined) store.put(next, key);
+      } catch (err) { thrown = err; transaction.abort(); }
+    };
+    transaction.oncomplete = () => resolve(next);
+    transaction.onerror = () => reject(thrown || readableError(transaction.error, 'settings'));
+    transaction.onabort = () => reject(thrown || readableError(transaction.error, 'settings'));
+  }));
+  return once().catch((err) => {
+    if (!lostConnection(err)) throw err;
+    dbPromise = null;
+    return once();
+  });
+}
 
 // v10.68 : lecture et écriture groupées. Au démarrage, une seule transaction remplace
 // une dizaine d'ouvertures/fermetures de transaction : c'est le coût dominant sur iPhone.

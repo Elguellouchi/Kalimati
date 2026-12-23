@@ -49,6 +49,10 @@ export function h(tag, props = {}, ...children) {
     else node.setAttribute(key, String(value));
   }
   appendChildren(node, children);
+  // Lot AL (A01-04, A01-14) : l'attribut « muted » posé après la création ne coupe pas le son, et « value »
+  // n'écrit rien dans une zone de texte ni dans une liste : il faut la propriété, une fois les enfants posés.
+  if (props?.muted && 'muted' in node) node.muted = true;
+  if (props && (tag === 'textarea' || tag === 'select') && props.value !== null && props.value !== undefined && props.value !== false) node.value = String(props.value);
   return node;
 }
 

@@ -4,7 +4,7 @@
 // que démarrer un AudioBufferSourceNode. Si le tampon n'est pas prêt, speech.js garde le
 // lecteur HTMLAudioElement habituel : on ne rend jamais une carte muette.
 // Dépendances : aucune (modules autonome, utilisable aussi dans les tests Node).
-// API exportée : canUseVoiceBuffers, sharedAudioContext, unlockVoiceAudio, prepareAudioSession,
+// API exportée : canUseVoiceBuffers, sharedAudioContext, unlockVoiceAudio, prepareAudioSession, sessionMicro,
 // decodeVoiceBytes, decodeVoiceNow, pinVoiceBuffers, bufferReady, bufferPending, playVoiceBuffer, playBlobBuffer,
 // stopVoiceBuffer, voiceBufferCount, voiceBufferBytes.
 // État partagé : un seul AudioContext pour toute l'application, un cache borné de tampons.
@@ -30,6 +30,7 @@ export const canUseVoiceBuffers = Boolean(AudioCtx) && !iosSafariWithoutSession(
 // Un seul contexte audio pour toute l'application (voix, petits sons, tracé).
 let sharedContext = null;
 let audioSessionChecked = false;
+let microsOuverts = 0; // micros ouverts en ce moment (Lot AL)
 export function sharedAudioContext() {
   if (!AudioCtx) return null;
   if (sharedContext) return sharedContext;
@@ -46,9 +47,19 @@ export function prepareAudioSession() {
   if (audioSessionChecked) return;
   audioSessionChecked = true;
   try {
-    if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (typeof navigator !== 'undefined' && navigator.audioSession && !microsOuverts) navigator.audioSession.type = 'playback';
   } catch (err) {
     // AudioSession refusé : on garde le comportement du téléphone, sans bloquer le son.
+    noteFailure(`audio_session_${err && err.name ? err.name : 'error'}`);
+  }
+}
+
+// Lot AL (A03-04) : en mode « lecture », Safari refuse le micro. On passe en « lecture et micro » le temps de l'écoute.
+export function sessionMicro(actif) {
+  microsOuverts = Math.max(0, microsOuverts + (actif ? 1 : -1));
+  try {
+    if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = microsOuverts ? 'play-and-record' : 'playback';
+  } catch (err) {
     noteFailure(`audio_session_${err && err.name ? err.name : 'error'}`);
   }
 }
