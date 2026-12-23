@@ -12,7 +12,7 @@ export const TEXTES_PARLER = {
   effacer: { fr: 'Effacer', en: 'Clear', es: 'Borrar', de: 'Löschen', it: 'Cancella', pt: 'Apagar', nl: 'Wissen', tr: 'Sil', zh: '清除', ar: 'مسح', dr: 'مسح' },
   // Lot AL (C02-18) : ces deux textes étaient écrits en français dans les feuilles de style, sans traduction possible.
   // L'arabe est écrit ici : ecran-arabe.js ne lit pas les attributs data-… qui les portent.
-  invite: { fr: 'Touchez une image pour commencer', en: 'Touch a picture to start', es: 'Toca una imagen para empezar', de: 'Tippe auf ein Bild, um anzufangen', it: 'Tocca un’immagine per iniziare', pt: 'Toca numa imagem para começar', nl: 'Tik op een afbeelding om te beginnen', tr: 'Başlamak için bir resme dokun', zh: '点一下图片开始', ar: 'المس صورة للبدء', dr: 'المس صورة للبدء' },
+  invite: { fr: 'Touchez une image pour commencer', en: 'Touch a picture to start', es: 'Toca una imagen para empezar', de: 'Tippe auf ein Bild, um anzufangen', it: 'Tocca un’immagine per iniziare', pt: 'Toca numa imagem para começar', nl: 'Tik op een afbeelding om te beginnen', tr: 'Başlamak için bir resme dokun', zh: '点一下图片开始', ar: 'نلمس صورة للبدء', dr: 'نلمسو تصويرة باش نبداو' },
   suggestions: { fr: 'SUGGESTIONS', en: 'SUGGESTIONS', es: 'SUGERENCIAS', de: 'VORSCHLÄGE', it: 'SUGGERIMENTI', pt: 'SUGESTÕES', nl: 'SUGGESTIES', tr: 'ÖNERİLER', zh: '建议', ar: 'اقتراحات', dr: 'اقتراحات' },
   maintenant: { fr: 'Maintenant : {etape}', en: 'Now: {etape}', es: 'Ahora: {etape}', de: 'Jetzt: {etape}', it: 'Adesso: {etape}', pt: 'Agora: {etape}', nl: 'Nu: {etape}', tr: 'Şimdi: {etape}', zh: '现在：{etape}' },
   uneEtape: { fr: '{n} étape', en: '{n} step', es: '{n} paso', de: '{n} Schritt', it: '{n} passo', pt: '{n} passo', nl: '{n} stap', tr: '{n} adım', zh: '{n} 步' },

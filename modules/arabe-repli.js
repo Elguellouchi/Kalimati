@@ -135,7 +135,7 @@ export const PHRASES_AR = {
   'Se coiffer et démêler': 'تمشيط الشعر وفك تشابكه',
   'Faire les ablutions (Wudu)': 'الوضوء',
   'Oreilles, lèvres & corps propre': 'نظافة الأذنين والشفتين والجسم',
-  'Remets les étapes dans l’ordre': 'رتّب الخطوات بالترتيب',
+  'Remets les étapes dans l’ordre': 'نرتب الخطوات بالترتيب',
   ...STEPS_AR,
 };
 

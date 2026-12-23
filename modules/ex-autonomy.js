@@ -369,7 +369,7 @@ function pinchGame() {
 
 // ---------- X.2 : toilettes en 9 étapes, 3 jeux (v6.1) ----------
 // Niveau 1–150 : 4 étapes clés ; ensuite, les 9 étapes (11.07, réponse 41 : avant, 6 seulement de 151 à 500).
-const HANDS = { id: 'mains', emoji: '🧼', fr: 'Se laver les mains', dr: 'Ghsel ydik', ar: 'غسل يديك', vkey: 'toilet:mains' };
+const HANDS = { id: 'mains', emoji: '🧼', fr: 'Se laver les mains', dr: 'Nghsel idiya', ar: 'نغسل يديا', vkey: 'toilet:mains' };
 const ETAPES_DU_DEBUT = ['essuyer', 'remonter', 'chasse', 'mains'];
 const BUBBLE_SECONDS = 20;
 

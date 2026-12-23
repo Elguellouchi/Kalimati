@@ -22,53 +22,53 @@ const nounMsa = (word) => { const found = arabicText(word, 'ar'); return hasLati
 // Dictionnaire court : consignes très fréquentes des jeux (FR → darija latine, darija arabe, arabe).
 // Les textes darija et arabe sont à faire relire par un locuteur natif (question au rapport).
 const DICT = {
-  'Trouve le même :': { dr: 'L9a li kif kif :', dra: 'لقى لي كيف كيف :', ar: 'اعثر على نفس الشيء:' },
-  'Trouve le même': { dr: 'L9a li kif kif', dra: 'لقى لي كيف كيف', ar: 'اعثر على نفس الشيء' },
+  'Trouve le même :': { dr: 'L9a li kif kif :', dra: 'لقى لي كيف كيف :', ar: 'نبحث عن نفس الشيء:' },
+  'Trouve le même': { dr: 'L9a li kif kif', dra: 'لقى لي كيف كيف', ar: 'نبحث عن نفس الشيء' },
   'Qu’est-ce qui vient après ?': { dr: 'Chno kayji men ba3d ?', dra: 'شنو كيجي من بعد؟', ar: 'ما الذي يأتي بعد؟' },
-  'Trouve l’intrus': { dr: 'L9a li mkhalef', dra: 'لقى لي مخالف', ar: 'اعثر على المختلف' },
-  'Remets dans l’ordre : avant, pendant, après': { dr: 'Rj3hom f tertib : 9bel, f lwest, men b3d', dra: 'رجعهم ف الترتيب: قبل، فالوسط، من بعد', ar: 'أعدها بالترتيب: قبل، أثناء، بعد' },
+  'Trouve l’intrus': { dr: 'L9a li mkhalef', dra: 'لقى لي مخالف', ar: 'نبحث عن المختلف' },
+  'Remets dans l’ordre : avant, pendant, après': { dr: 'Rj3hom f tertib : 9bel, f lwest, men b3d', dra: 'رجعهم ف الترتيب: قبل، فالوسط، من بعد', ar: 'نرتبها: قبل، أثناء، بعد' },
   'Qu’est-ce qui manque ?': { dr: 'Chno n9ess ?', dra: 'شنو نقص؟', ar: 'ما الناقص؟' },
-  'Regarde, puis fais pareil': { dr: 'Chouf, w dir kif kif', dra: 'شوف، ودير كيف كيف', ar: 'انظر ثم افعل مثله' },
+  'Regarde, puis fais pareil': { dr: 'Chouf, w dir kif kif', dra: 'شوف، ودير كيف كيف', ar: 'ننظر ثم نفعل مثله' },
   'Qu’est-ce qui se passe ?': { dr: 'Chno kaywe9e3 ?', dra: 'شنو كيوقع؟', ar: 'ماذا يحدث؟' },
-  'Montre-moi': { dr: 'Wri li', dra: 'وري لي', ar: 'أرني' },
-  'Montre': { dr: 'Wri', dra: 'وري', ar: 'أرني' },
+  'Montre-moi': { dr: 'Wri li', dra: 'وري لي', ar: 'نشير' },
+  'Montre': { dr: 'Wri', dra: 'وري', ar: 'نشير' },
   'Bravo': { dr: 'Bravo', dra: 'برافو', ar: 'أحسنت' },
   'Bravo !': { dr: 'Bravo !', dra: 'برافو!', ar: 'أحسنت!' },
   'On réessaie ensemble.': { dr: 'N3awdo m3a b3adna.', dra: 'نعاودو مع بعضنا.', ar: 'لنجرب معاً مرة أخرى.' },
   'Dans le bon ordre !': { dr: 'F tertib lme9ada !', dra: 'بالترتيب المقاد!', ar: 'بالترتيب الصحيح!' },
   // L S-11 (Lot S-bis) : mot neutre fixe « ttfel » / « الطفل », sans prénom, pour garder l'accord des verbes.
-  'Ne posez pas de question : attendez que l’enfant nomme l’image.': { dr: 'Ma tsewwlch : tsenn ttfel isemmi tsawra.', dra: 'ما تسولش: تسنى الطفل يسمي التصويرة.', ar: 'لا تسأل: انتظر أن يسمي الطفل الصورة.' },
+  'Ne posez pas de question : attendez que l’enfant nomme l’image.': { dr: 'Ma tsewwlouch : tsennaw ttfel isemmi tsawra.', dra: 'ما تسولوش: تسناو الطفل يسمي التصويرة.', ar: 'لا تسألوا: انتظروا أن يسمي الطفل الصورة.' },
   'Toutes les images sont passées !': { dr: 'Kollhom tsawer dawzo !', dra: 'كاملهم التصاور دازو!', ar: 'كل الصور مرت!' },
   'Nouvelles images': { dr: 'Tsawer jdad', dra: 'تصاور جداد', ar: 'صور جديدة' },
   '🔀 Nouvelles images': { dr: '🔀 Tsawer jdad', dra: '🔀 تصاور جداد', ar: '🔀 صور جديدة' },
   'Autre exemple': { dr: 'Mital akhor', dra: 'مثال آخر', ar: 'مثال آخر' },
   'Essai suivant': { dr: 'Essai li jay', dra: 'المحاولة الجاية', ar: 'المحاولة التالية' },
-  'Retrouve l’image': { dr: 'L9a tsawra', dra: 'لقى التصويرة', ar: 'اعثر على الصورة' },
-  'Retrouve les images': { dr: 'L9a tsawer', dra: 'لقى التصاور', ar: 'اعثر على الصور' },
-  'Regarde bien…': { dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'انظر جيداً…' },
+  'Retrouve l’image': { dr: 'Nel9aw tsawra', dra: 'نلقاو التصويرة', ar: 'نبحث عن الصورة' },
+  'Retrouve les images': { dr: 'L9a tsawer', dra: 'لقى التصاور', ar: 'نبحث عن الصور' },
+  'Regarde bien…': { dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'ننظر جيداً…' },
   'Puzzle terminé !': { dr: 'Puzzle kmel !', dra: 'البازل كمل!', ar: 'اكتمل اللغز!' },
   'Tout est rangé !': { dr: 'Kolchi terta7 !', dra: 'كلشي ترتب!', ar: 'كل شيء مرتب!' },
   'Bravo, tout est rangé !': { dr: 'Bravo, kolchi terta7 !', dra: 'برافو، كلشي ترتب!', ar: 'أحسنت، كل شيء مرتب!' },
   'Réponse attendue (pour l’adulte)': { dr: 'Jawab lmontader (l kbir)', dra: 'الجواب المنتظر (للكبير)', ar: 'الإجابة المتوقعة (للبالغ)' },
-  'Fais pareil avec tes vrais cubes sur la table.': { dr: 'Dir kif kif b les cubes l7a9i9yin fo9 tabla.', dra: 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', ar: 'افعل مثله بمكعباتك الحقيقية على الطاولة.' },
-  'Range chaque image dans la bonne boîte.': { dr: '7ett kol tsawra f sandou9 lme9ada.', dra: 'حط كل تصويرة ف الصندوق المقاد.', ar: 'ضع كل صورة في الصندوق الصحيح.' },
+  'Fais pareil avec tes vrais cubes sur la table.': { dr: 'Dir kif kif b les cubes l7a9i9yin fo9 tabla.', dra: 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', ar: 'نفعل مثله بالمكعبات الحقيقية على الطاولة.' },
+  'Range chaque image dans la bonne boîte.': { dr: 'N7ettou kol tsawra f sandou9 lme9ada.', dra: 'نحطو كل تصويرة ف الصندوق المقاد.', ar: 'نضع كل صورة في الصندوق الصحيح.' },
   'Qu’est-ce qui va avec ?': { dr: 'Chno kaymchi m3a ?', dra: 'شنو كيمشي مع؟', ar: 'ما الذي يتوافق معها؟' },
   'Il en reste combien ?': { dr: 'Ch7al b9a ?', dra: 'شحال بقى؟', ar: 'كم بقي؟' },
   'Combien en tout ?': { dr: 'Ch7al b koll ?', dra: 'شحال بالكل؟', ar: 'كم في المجموع؟' },
   'Combien ?': { dr: 'Ch7al ?', dra: 'شحال؟', ar: 'كم؟' },
-  'Montre-moi ce qui ne se mange pas': { dr: 'Wri li ma kayttekelsch', dra: 'وري لي ما كيتاكلش', ar: 'أرني ما لا يؤكل' },
+  'Montre-moi ce qui ne se mange pas': { dr: 'Wri li ma kayttekelsch', dra: 'وري لي ما كيتاكلش', ar: 'نشير إلى ما لا يؤكل' },
   '🔀 Autre exemple': { dr: '🔀 Mital akhor', dra: '🔀 مثال آخر', ar: '🔀 مثال آخر' },
   // L S-13 : consignes fixes des générateurs ex-next.js et ex-online.js.
   'Du plus petit au plus grand': { dr: 'Men sghir l kbir', dra: 'من صغير لكبير', ar: 'من الأصغر إلى الأكبر' },
   'À qui est cette ombre ?': { dr: 'Lmen had ddel ?', dra: 'لمن هاد الضل؟', ar: 'لمن هذا الظل؟' },
-  'Regarde ce que je fais avec les objets': { dr: 'Chouf chno kandir b l7wayej', dra: 'شوف شنو كندير بالحوايج', ar: 'انظر ماذا أفعل بالأشياء' },
+  'Regarde ce que je fais avec les objets': { dr: 'Chouf chno kandir b l7wayej', dra: 'شوف شنو كندير بالحوايج', ar: 'ننظر ماذا أفعل بالأشياء' },
   'Comment on appelle tout ça ?': { dr: 'Chno smiyat hadchi kaml ?', dra: 'شنو سميات هادشي كامل؟', ar: 'ماذا نسمي كل هذا؟' },
   'Memory : chacun son tour !': { dr: 'Memory : kol wa7ed b dor !', dra: 'ميموري: كل واحد بدور!', ar: 'لعبة الذاكرة: كل واحد بدوره!' },
-  'Trouve le même en dessin': { dr: 'L9a li kif kif f rrasm', dra: 'لقى لي كيف كيف فالرسم', ar: 'اعثر على نفس الشيء في الرسم' },
+  'Trouve le même en dessin': { dr: 'L9a li kif kif f rrasm', dra: 'لقى لي كيف كيف فالرسم', ar: 'نبحث عن نفس الشيء في الرسم' },
   'Quelle image va avec ce mot ?': { dr: 'Chno tsawra li katmchi m3a had lkelma ?', dra: 'شنو التصويرة لي كتمشي مع هاد الكلمة؟', ar: 'أي صورة تناسب هذه الكلمة؟' },
-  'Lis la phrase et montre l’image': { dr: '9ra ljomla w wri tsawra', dra: 'قرا الجملة ووري التصويرة', ar: 'اقرأ الجملة وأرني الصورة' },
-  'Compte en touchant chaque objet': { dr: '7seb w kebsi 3la kol 7aja', dra: 'عد وكبسي على كل حاجة', ar: 'عدّ ولمس كل شيء' },
-  'Montre le groupe qui en a autant': { dr: 'Wri li 3ndo b7al hada', dra: 'وري لي عنده بحال هادا', ar: 'أرني المجموعة التي لها نفس العدد' },
+  'Lis la phrase et montre l’image': { dr: '9ra ljomla w wri tsawra', dra: 'قرا الجملة ووري التصويرة', ar: 'نقرأ الجملة ونشير إلى الصورة' },
+  'Compte en touchant chaque objet': { dr: '7seb w kebsi 3la kol 7aja', dra: 'عد وكبسي على كل حاجة', ar: 'نعدّ ونلمس كل شيء' },
+  'Montre le groupe qui en a autant': { dr: 'Wri li 3ndo b7al hada', dra: 'وري لي عنده بحال هادا', ar: 'نشير إلى المجموعة التي لها نفس العدد' },
   'Quel nombre manque ?': { dr: 'Chno ra9m n9ess ?', dra: 'شنو الرقم الناقص؟', ar: 'ما الرقم الناقص؟' },
   // 11.07 (réponses 2 et 5) : consignes nouvellement dites. En darija, les mots des cartes (طبلة، طبسيل، كاس، معيلقة، فرشيطة) et la forme
   // « nous » pour tous. À relire par Aziz avant l'enregistrement.
@@ -77,8 +77,8 @@ const DICT = {
   'On se trompe, ce n’est pas grave. On recommence !': { dr: 'Ghletna, la bas. N3awdo !', dra: 'غلطنا، لا بأس. نعاودو!', ar: 'أخطأنا، لا بأس. نعيد من جديد!' },
   'Ce n’est pas grave.': { dr: 'La bas.', dra: 'لا بأس.', ar: 'لا بأس.' },
   'Suis le trait avec ton doigt.': { dr: 'Ntab3o lkhett b sbe3.', dra: 'نتبعو الخط بالصبع.', ar: 'نتبع الخط بالإصبع.' },
-  'Fais pareil': { dr: 'Dir kif kif', dra: 'دير كيف كيف', ar: 'افعل مثله' },
-  'Cherche la même image': { dr: '9elleb 3la nafs tsawra', dra: 'قلب على نفس التصويرة', ar: 'ابحث عن الصورة نفسها' },
+  'Fais pareil': { dr: 'Dir kif kif', dra: 'دير كيف كيف', ar: 'نفعل مثله' },
+  'Cherche la même image': { dr: '9elleb 3la nafs tsawra', dra: 'قلب على نفس التصويرة', ar: 'نبحث عن الصورة نفسها' },
   'Bravo, tout est trouvé !': { dr: 'Bravo, kolchi twjjed !', dra: 'برافو، كلشي تلقى!', ar: 'أحسنت، كل شيء وُجد!' },
   'La table est mise !': { dr: 'Tabla wjdat !', dra: 'الطابلة وجدت!', ar: 'الطاولة جاهزة!' },
   // Questions de compréhension (ex-next.js, jeu H.2) : le libellé des choix reste celui du vocabulaire.
@@ -219,34 +219,34 @@ function consigne(fr, langue, vars) {
   }
   const templates = [
     [/^Puzzle : (.+)$/, (x) => ({ dr: 'Puzzle : ' + x, dra: 'پازل: ' + x, ar: 'لعبة تركيب: ' + x })], // 11.07 (réponse 5) : le titre de B.2 est dit
-    [/^Montre-moi ce qui va avec : (.+)$/, (x) => ({ dr: 'Wri li chno kaymchi m3a : ' + x, dra: 'وري لي شنو كيمشي مع: ' + x, ar: 'أرني ما يتوافق مع: ' + x })],
+    [/^Montre-moi ce qui va avec : (.+)$/, (x) => ({ dr: 'Wri li chno kaymchi m3a : ' + x, dra: 'وري لي شنو كيمشي مع: ' + x, ar: 'نشير إلى ما يتوافق مع: ' + x })],
     [/^Par quelle lettre commence « (.+) » \?$/, (x) => ({ dr: 'Bina 7erf kaybda « ' + x + ' » ?', dra: 'بينا حرف كيبدا «' + x + '»؟', ar: 'بأي حرف تبدأ «' + x + '»؟' })],
-    [/^Compte seulement les (.+)$/, (x) => ({ dr: '7seb ghir ' + x, dra: 'عد غير ' + x, ar: 'عد فقط ' + x })],
-    [/^Compte les (.+)$/, (x) => ({ dr: '7seb ' + x, dra: 'عد ' + x, ar: 'عد ' + x })],
+    [/^Compte seulement les (.+)$/, (x) => ({ dr: 'N7esbou ghir ' + x, dra: 'نعدو غير ' + x, ar: 'نعدّ فقط ' + x })],
+    [/^Compte les (.+)$/, (x) => ({ dr: 'N7esbou ' + x, dra: 'نعدو ' + x, ar: 'نعدّ ' + x })],
     [/^Touche d'abord l'image « (.+?) »(.*)$/, (x, rest) => {
       const tr = (word) => rest.replace(/, puis «/g, word);
-      return { dr: '9iss lwel tsawra « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس الأول التصويرة «' + x + '»' + serre(tr('، من بعد «')), ar: 'المس أولاً الصورة «' + x + '»' + serre(tr('، ثم «')) };
+      return { dr: '9iss lwel tsawra « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس الأول التصويرة «' + x + '»' + serre(tr('، من بعد «')), ar: 'نلمس أولاً الصورة «' + x + '»' + serre(tr('، ثم «')) };
     }],
     [/^Touche « (.+?) »(.*)$/, (x, rest) => {
       const tr = (word) => rest.replace(/, puis «/g, word);
-      return { dr: '9iss « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس «' + x + '»' + serre(tr('، من بعد «')), ar: 'المس «' + x + '»' + serre(tr('، ثم «')) };
+      return { dr: '9iss « ' + x + ' »' + tr(', mn ba3d «'), dra: 'قيس «' + x + '»' + serre(tr('، من بعد «')), ar: 'نلمس «' + x + '»' + serre(tr('، ثم «')) };
     }],
-    [/^Montre : (.+)$/, (x) => ({ dr: 'Wri : ' + x, dra: 'وري: ' + x, ar: 'أرني: ' + x })],
-    [/^Montre « (.+) »$/, (x) => ({ dr: 'Wri « ' + x + ' »', dra: 'وري «' + x + '»', ar: 'أرني «' + x + '»' })],
-    [/^Montre celui qui n’est PAS : (.+)$/, (x) => ({ dr: 'Wri lia li machi mn : ' + x, dra: 'وري ليا اللي ماشي من: ' + x, ar: 'أرني الذي ليس: ' + x })],
-    [/^Montre et dis les parties : (.+)$/, (x) => ({ dr: 'Wri w gol l7wayej : ' + x, dra: 'وري وڭول الأجزاء ديال: ' + x, ar: 'أرني وسمِّ الأجزاء: ' + x })],
-    [/^Montre le (.+)$/, (x) => ({ dr: 'Wri ' + x, dra: 'وري ' + x, ar: 'أرني ' + x })],
-    [/^Montre-moi (.+)$/, (x) => ({ dr: 'Wri li ' + x, dra: 'وري لي ' + x, ar: 'أرني ' + x })],
-    [/^Trouve la petite lettre de (.+)$/, (x) => ({ dr: 'L9a l7erf sghir dyal ' + x, dra: 'لقى الحرف الصغير ديال ' + x, ar: 'اعثر على الحرف الصغير لـ ' + x })],
-    [/^Trouve (.+)$/, (x) => ({ dr: 'L9a ' + x, dra: 'لقى ' + x, ar: 'اعثر على ' + x })],
-    [/^Retrouve les (.+) images$/, (x) => ({ dr: 'L9a ' + x + ' tsawer', dra: 'لقى ' + x + ' تصاور', ar: 'اعثر على ' + x + ' صور' })],
-    [/^Regarde bien(.+)$/, () => ({ dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'انظر جيداً…' })],
+    [/^Montre : (.+)$/, (x) => ({ dr: 'Wri : ' + x, dra: 'وري: ' + x, ar: 'نشير إلى: ' + x })],
+    [/^Montre « (.+) »$/, (x) => ({ dr: 'Wri « ' + x + ' »', dra: 'وري «' + x + '»', ar: 'نشير إلى «' + x + '»' })],
+    [/^Montre celui qui n’est PAS : (.+)$/, (x) => ({ dr: 'Wri lia li machi mn : ' + x, dra: 'وري ليا اللي ماشي من: ' + x, ar: 'نشير إلى الذي ليس: ' + x })],
+    [/^Montre et dis les parties : (.+)$/, (x) => ({ dr: 'Wri w gol l7wayej : ' + x, dra: 'وري وڭول الأجزاء ديال: ' + x, ar: 'نشير إلى الأجزاء ونسميها: ' + x })],
+    [/^Montre le (.+)$/, (x) => ({ dr: 'Wri ' + x, dra: 'وري ' + x, ar: 'نشير إلى ' + x })],
+    [/^Montre-moi (.+)$/, (x) => ({ dr: 'Wri li ' + x, dra: 'وري لي ' + x, ar: 'نشير إلى ' + x })],
+    [/^Trouve la petite lettre de (.+)$/, (x) => ({ dr: 'Nel9aw l7erf sghir dyal ' + x, dra: 'نلقاو الحرف الصغير ديال ' + x, ar: 'نبحث عن الحرف الصغير لـ ' + x })],
+    [/^Trouve (.+)$/, (x) => ({ dr: 'Nel9aw ' + x, dra: 'نلقاو ' + x, ar: 'نبحث عن ' + x })],
+    [/^Retrouve les (.+) images$/, (x) => ({ dr: 'Nel9aw ' + x + ' tsawer', dra: 'نلقاو ' + x + ' تصاور', ar: 'نبحث عن ' + x + ' صور' })],
+    [/^Regarde bien(.+)$/, () => ({ dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'ننظر جيداً…' })],
     [/^Combien (.+)$/, () => ({ dr: 'Ch7al ?', dra: 'شحال؟', ar: 'كم؟' })],
     [/^Qui (.+) \?$/, (x) => ({ dr: 'Chkoun ' + x + ' ?', dra: 'شكون ' + x + '؟', ar: 'من ' + x + '؟' })],
-    [/^Fais comme moi : (.+)$/, (x) => ({ dr: 'Dir b7al meni : ' + x, dra: 'دير بحال مني: ' + x, ar: 'افعل مثلي: ' + x })],
-    [/^Dis « Bonjour » avec une (.+)$/, (x) => ({ dr: 'Gol « Sbah lkhir » b ' + x, dra: 'ڭول « صباح الخير » ب ' + x, ar: 'قل « صباح الخير » بـ ' + x })],
-    [/^Tu veux (.+) \?$/, (x) => ({ dr: 'Bghiti ' + x + ' ?', dra: 'بغيتي ' + x + '؟', ar: 'هل تريد ' + x + '؟' })],
-    [/^Dis-moi 3 mots : (.+)$/, (x) => ({ dr: 'Gol liya 3 klmat : ' + x, dra: 'ڭول ليا 3 كلمات: ' + x, ar: 'قل لي 3 كلمات: ' + x })],
+    [/^Fais comme moi : (.+)$/, (x) => ({ dr: 'Dir b7al meni : ' + x, dra: 'دير بحال مني: ' + x, ar: 'نقلد: ' + x })],
+    [/^Dis « Bonjour » avec une (.+)$/, (x) => ({ dr: 'Gol « Sbah lkhir » b ' + x, dra: 'ڭول « صباح الخير » ب ' + x, ar: 'نقول « صباح الخير » بـ ' + x })],
+    [/^Tu veux (.+) \?$/, (x) => ({ dr: 'Bghiti ' + x + ' ?', dra: 'بغيتي ' + x + '؟', ar: x + '، نعم أم لا؟' })],
+    [/^Dis-moi 3 mots : (.+)$/, (x) => ({ dr: 'Gol liya 3 klmat : ' + x, dra: 'ڭول ليا 3 كلمات: ' + x, ar: 'نقول 3 كلمات: ' + x })],
     [/^Le contraire de « (.+) », c’est…$/, (x) => ({ dr: '3aks « ' + x + ' » howa…', dra: 'عكس «' + x + '» هو…', ar: 'عكس «' + x + '» هو…' })],
     [/^On joue : (.+)$/, (x) => ({ dr: 'Nl3bo : ' + x, dra: 'نلعبو: ' + x, ar: 'نلعب: ' + x })],
     [/^(.+)\. Comment se sent (.+) \?$/, (x, y) => ({ dr: x + '. Chno kay7ess ' + y + ' ?', dra: x + '. شنو كيحس ' + y + '؟', ar: x + '. كيف يشعر ' + y + '؟' })],
@@ -256,7 +256,7 @@ function consigne(fr, langue, vars) {
     [/^Où y en a-t-il le plus \?$/, () => ({ dr: 'Fin kayn kter ?', dra: 'فين كاين كتر؟', ar: 'أين يوجد عدد أكبر؟' })],
     [/^(.+) moins (.+), combien il en reste \?$/, (x, y) => ({ dr: x + ' na9es ' + y + ', ch7al b9a ?', dra: x + ' ناقص ' + y + '، شحال بقى؟', ar: x + ' ناقص ' + y + '، كم بقي؟' })],
     [/^(.+) plus (.+), combien en tout \?$/, (x, y) => ({ dr: x + ' zayed ' + y + ', ch7al b koll ?', dra: x + ' زايد ' + y + '، شحال بالكل؟', ar: x + ' زائد ' + y + '، كم في المجموع؟' })],
-    [/^Écris le mot : (.+)$/, (x) => ({ dr: 'Kteb lkelma : ' + x, dra: 'كتب الكلمة: ' + x, ar: 'اكتب الكلمة: ' + x })],
+    [/^Écris le mot : (.+)$/, (x) => ({ dr: 'Kteb lkelma : ' + x, dra: 'كتب الكلمة: ' + x, ar: 'نكتب الكلمة: ' + x })],
     [/^(.+)\. Qu’est-ce qu’on met \?$/, (x) => ({ dr: x + '. Chno kan7etto ?', dra: x + '. شنو كنحطو؟', ar: x + '. ماذا نضع؟' })],
     [/^On gagne (.+) étoiles, puis la récompense !$/, (x) => ({ dr: 'Kanrba7o ' + x + ' njom, w men ba3d lmo9ada !', dra: 'كنربحو ' + x + ' نجوم، ومن بعد المكافأة!', ar: 'نربح ' + x + ' نجمة، ثم المكافأة!' })],
   ];
@@ -311,30 +311,30 @@ function consigne(fr, langue, vars) {
 // Les textes darija et arabe sont proposés et restent à relire par un locuteur natif.
 const INSTRUCTION_VARIANTS = {
   'Trouve le même': {
-    short: { fr: 'Trouve le même', dr: 'L9a li kif kif', dra: 'لقى لي كيف كيف', ar: 'اعثر على نفس الشيء' },
-    normal: { fr: 'Trouve le même :', dr: 'L9a li kif kif :', dra: 'لقى لي كيف كيف :', ar: 'اعثر على نفس الشيء:' },
+    short: { fr: 'Trouve le même', dr: 'L9a li kif kif', dra: 'لقى لي كيف كيف', ar: 'نبحث عن نفس الشيء' },
+    normal: { fr: 'Trouve le même :', dr: 'L9a li kif kif :', dra: 'لقى لي كيف كيف :', ar: 'نبحث عن نفس الشيء:' },
     long: [
-      { fr: 'Cherche la même image', dr: '9elleb 3la nafs tsawra', dra: 'قلب على نفس التصويرة', ar: 'ابحث عن الصورة نفسها' },
-      { fr: 'Montre-moi la même image', dr: 'Wri liya nafs tsawra', dra: 'وري ليا نفس التصويرة', ar: 'أرني الصورة نفسها' },
+      { fr: 'Cherche la même image', dr: '9elleb 3la nafs tsawra', dra: 'قلب على نفس التصويرة', ar: 'نبحث عن الصورة نفسها' },
+      { fr: 'Montre-moi la même image', dr: 'Wri liya nafs tsawra', dra: 'وري ليا نفس التصويرة', ar: 'نشير إلى الصورة نفسها' },
       { fr: 'Où est la même image ?', dr: 'Fin kayna nafs tsawra ?', dra: 'فين كاينة نفس التصويرة؟', ar: 'أين الصورة نفسها؟' },
     ],
   },
   'Montre-moi': {
-    short: { fr: 'Montre', dr: 'Wri', dra: 'وري', ar: 'أرني' },
-    normal: { fr: 'Montre-moi', dr: 'Wri li', dra: 'وري لي', ar: 'أرني' },
+    short: { fr: 'Montre', dr: 'Wri', dra: 'وري', ar: 'نشير' },
+    normal: { fr: 'Montre-moi', dr: 'Wri li', dra: 'وري لي', ar: 'نشير' },
     long: [
-      { fr: 'Montre-moi l’image', dr: 'Wri li tsawra', dra: 'وري لي التصويرة', ar: 'أرني الصورة' },
-      { fr: 'Montre bien avec ton doigt', dr: 'Wri mzyan b seba3ek', dra: 'وري مزيان بصباعك', ar: 'أرني جيداً بإصبعك' },
+      { fr: 'Montre-moi l’image', dr: 'Wri li tsawra', dra: 'وري لي التصويرة', ar: 'نشير إلى الصورة' },
+      { fr: 'Montre bien avec ton doigt', dr: 'Wri mzyan b seba3ek', dra: 'وري مزيان بصباعك', ar: 'نشير جيداً بالإصبع' },
       { fr: 'Où est l’image ?', dr: 'Fin kayna tsawra ?', dra: 'فين كاينة التصويرة؟', ar: 'أين الصورة؟' },
     ],
   },
   'Regarde bien…': {
-    short: { fr: 'Regarde', dr: 'Chouf', dra: 'شوف', ar: 'انظر' },
-    normal: { fr: 'Regarde bien…', dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'انظر جيداً…' },
+    short: { fr: 'Regarde', dr: 'Chouf', dra: 'شوف', ar: 'ننظر' },
+    normal: { fr: 'Regarde bien…', dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'ننظر جيداً…' },
     long: [
-      { fr: 'Regarde bien l’image', dr: 'Chouf tsawra mzyan', dra: 'شوف التصويرة مزيان', ar: 'انظر إلى الصورة جيداً' },
-      { fr: 'Prends ton temps et regarde', dr: 'Khoud wa9tek w chouf', dra: 'خود وقتك وشوف', ar: 'خذ وقتك وانظر' },
-      { fr: 'Observe bien avant de choisir', dr: 'Chouf mzyan 9bel ma tkhtar', dra: 'شوف مزيان قبل ما تختار', ar: 'انظر جيداً قبل أن تختار' },
+      { fr: 'Regarde bien l’image', dr: 'Nchoufou tsawra mzyan', dra: 'نشوفو التصويرة مزيان', ar: 'ننظر إلى الصورة جيداً' },
+      { fr: 'Prends ton temps et regarde', dr: 'Nchoufou 3la mhelna', dra: 'نشوفو على مهلنا', ar: 'ننظر على مهل' },
+      { fr: 'Observe bien avant de choisir', dr: 'Nchoufou mzyan 9bel ma nkhtarou', dra: 'نشوفو مزيان قبل ما نختارو', ar: 'ننظر جيداً قبل أن نختار' },
     ],
   },
   'Qu’est-ce qui vient après ?': {
@@ -342,7 +342,7 @@ const INSTRUCTION_VARIANTS = {
     normal: { fr: 'Qu’est-ce qui vient après ?', dr: 'Chno kayji men ba3d ?', dra: 'شنو كيجي من بعد؟', ar: 'ما الذي يأتي بعد؟' },
     long: [
       { fr: 'Quelle image vient après ?', dr: 'Chno tsawra li kayji men ba3d ?', dra: 'شنو التصويرة لي كتجي من بعد؟', ar: 'أي صورة تأتي بعد ذلك؟' },
-      { fr: 'Continue la suite : et ensuite ?', dr: 'Kemmel : w men ba3d chno ?', dra: 'كمل: ومن بعد شنو؟', ar: 'أكمل المتتالية: ثم ماذا؟' },
+      { fr: 'Continue la suite : et ensuite ?', dr: 'Kemmel : w men ba3d chno ?', dra: 'كمل: ومن بعد شنو؟', ar: 'نكمل المتتالية: ثم ماذا؟' },
       { fr: 'Que se passe-t-il ensuite ?', dr: 'Chno kaywe9e3 men ba3d ?', dra: 'شنو كيوقع من بعد؟', ar: 'ماذا يحدث بعد ذلك؟' },
     ],
   },
@@ -351,7 +351,7 @@ const INSTRUCTION_VARIANTS = {
     normal: { fr: 'Qu’est-ce qui manque ?', dr: 'Chno n9ess ?', dra: 'شنو نقص؟', ar: 'ما الناقص؟' },
     long: [
       { fr: 'Quelle image manque ?', dr: 'Chno tsawra n9essa ?', dra: 'شنو التصويرة الناقصة؟', ar: 'أي صورة ناقصة؟' },
-      { fr: 'Cherche ce qui manque', dr: '9elleb 3la li n9ess', dra: 'قلب على لي نقص', ar: 'ابحث عن الناقص' },
+      { fr: 'Cherche ce qui manque', dr: '9elleb 3la li n9ess', dra: 'قلب على لي نقص', ar: 'نبحث عن الناقص' },
       { fr: 'Qu’est-ce qu’on a oublié ?', dr: 'Chno nsina ?', dra: 'شنو نسينا؟', ar: 'ماذا نسينا؟' },
     ],
   },
@@ -360,44 +360,44 @@ const INSTRUCTION_VARIANTS = {
     normal: { fr: 'Qu’est-ce qui va avec ?', dr: 'Chno kaymchi m3a ?', dra: 'شنو كيمشي مع؟', ar: 'ما الذي يتوافق معها؟' },
     long: [
       { fr: 'Quelle image va avec celle-ci ?', dr: 'Chno tsawra li katmchi m3a hadi ?', dra: 'شنو التصويرة لي كتمشي مع هادي؟', ar: 'أي صورة تناسب هذه؟' },
-      { fr: 'Trouve ce qui va ensemble', dr: 'L9a li kaymchio b jouj', dra: 'لقى لي كيمشيو بجوج', ar: 'اعثر على ما يناسب بعضه' },
-      { fr: 'Montre-moi ce qui va avec', dr: 'Wri li chno kaymchi m3a', dra: 'وري لي شنو كيمشي مع', ar: 'أرني ما يتوافق معه' },
+      { fr: 'Trouve ce qui va ensemble', dr: 'L9a li kaymchio b jouj', dra: 'لقى لي كيمشيو بجوج', ar: 'نبحث عما يناسب بعضه' },
+      { fr: 'Montre-moi ce qui va avec', dr: 'Wri li chno kaymchi m3a', dra: 'وري لي شنو كيمشي مع', ar: 'نشير إلى ما يتوافق معه' },
     ],
   },
   'Range chaque image dans la bonne boîte.': {
-    short: { fr: 'Range les images', dr: 'Dkhel tsawer', dra: 'دخل التصاور', ar: 'رتب الصور' },
-    normal: { fr: 'Range chaque image dans la bonne boîte.', dr: '7ett kol tsawra f sandou9 lme9ada.', dra: 'حط كل تصويرة ف الصندوق المقاد.', ar: 'ضع كل صورة في الصندوق الصحيح.' },
+    short: { fr: 'Range les images', dr: 'Ndekhlou tsawer', dra: 'ندخلو التصاور', ar: 'نرتب الصور' },
+    normal: { fr: 'Range chaque image dans la bonne boîte.', dr: 'N7ettou kol tsawra f sandou9 lme9ada.', dra: 'نحطو كل تصويرة ف الصندوق المقاد.', ar: 'نضع كل صورة في الصندوق الصحيح.' },
     long: [
-      { fr: 'Mets chaque image dans la boîte qui lui convient.', dr: '7ett kol tsawra f sandou9 li kaymchi m3aha.', dra: 'حط كل تصويرة ف الصندوق لي كيمشي معاها.', ar: 'ضع كل صورة في الصندوق المناسب لها.' },
-      { fr: 'Classe les images une par une dans les boîtes.', dr: 'Retteb tsawer wa7da wa7da f snade9.', dra: 'رتب التصاور واحدة واحدة ف الصنادق.', ar: 'صنف الصور واحدة واحدة في الصناديق.' },
+      { fr: 'Mets chaque image dans la boîte qui lui convient.', dr: 'N7ettou kol tsawra f sandou9 li kaymchi m3aha.', dra: 'نحطو كل تصويرة ف الصندوق لي كيمشي معاها.', ar: 'نضع كل صورة في الصندوق المناسب لها.' },
+      { fr: 'Classe les images une par une dans les boîtes.', dr: 'Nrettbou tsawer wa7da wa7da f snade9.', dra: 'نرتبو التصاور واحدة واحدة ف الصنادق.', ar: 'نصنف الصور واحدة واحدة في الصناديق.' },
       { fr: 'Chaque image va dans sa boîte.', dr: 'Kol tsawra katmchi f sandou9ha.', dra: 'كل تصويرة كتمشي ف الصندوق ديالها.', ar: 'كل صورة تذهب إلى صندوقها.' },
     ],
   },
   'Regarde, puis fais pareil': {
-    short: { fr: 'Fais pareil', dr: 'Dir kif kif', dra: 'دير كيف كيف', ar: 'افعل مثله' },
-    normal: { fr: 'Regarde, puis fais pareil', dr: 'Chouf, w dir kif kif', dra: 'شوف، ودير كيف كيف', ar: 'انظر ثم افعل مثله' },
+    short: { fr: 'Fais pareil', dr: 'Dir kif kif', dra: 'دير كيف كيف', ar: 'نفعل مثله' },
+    normal: { fr: 'Regarde, puis fais pareil', dr: 'Chouf, w dir kif kif', dra: 'شوف، ودير كيف كيف', ar: 'ننظر ثم نفعل مثله' },
     long: [
-      { fr: 'Regarde bien, puis reproduis la même chose.', dr: 'Chouf mzyan, w men ba3d dir nafs chi.', dra: 'شوف مزيان، ومن بعد دير نفس الشي.', ar: 'انظر جيداً ثم أعد الشيء نفسه.' },
-      { fr: 'Observe le modèle et imite-le.', dr: 'Chouf lmodel w dir b7alo.', dra: 'شوف النموذج ودير بحالو.', ar: 'راقب النموذج وقلده.' },
-      { fr: 'À ton tour de faire comme moi.', dr: 'Daba nta dir b7al meni.', dra: 'دابا نتا دير بحال مني.', ar: 'الآن دورك لتفعل مثلي.' },
+      { fr: 'Regarde bien, puis reproduis la même chose.', dr: 'Chouf mzyan, w men ba3d dir nafs chi.', dra: 'شوف مزيان، ومن بعد دير نفس الشي.', ar: 'ننظر جيداً ثم نعيد الشيء نفسه.' },
+      { fr: 'Observe le modèle et imite-le.', dr: 'Nchoufou lmodel w ndirou b7alo.', dra: 'نشوفو النموذج ونديرو بحالو.', ar: 'ننظر إلى النموذج ونقلده.' },
+      { fr: 'À ton tour de faire comme moi.', dr: 'Daba nta dir b7al meni.', dra: 'دابا نتا دير بحال مني.', ar: 'حان الدور. نفعل نفس الشيء.' },
     ],
   },
   'Retrouve l’image': {
-    short: { fr: 'Trouve l’image', dr: 'L9a tsawra', dra: 'لقى التصويرة', ar: 'اعثر على الصورة' },
-    normal: { fr: 'Retrouve l’image', dr: 'L9a tsawra', dra: 'لقى التصويرة', ar: 'اعثر على الصورة' },
+    short: { fr: 'Trouve l’image', dr: 'Nel9aw tsawra', dra: 'نلقاو التصويرة', ar: 'نبحث عن الصورة' },
+    normal: { fr: 'Retrouve l’image', dr: 'Nel9aw tsawra', dra: 'نلقاو التصويرة', ar: 'نبحث عن الصورة' },
     long: [
-      { fr: 'Retrouve la même image', dr: 'L9a nafs tsawra', dra: 'لقى نفس التصويرة', ar: 'اعثر على الصورة نفسها' },
-      { fr: 'Cherche l’image parmi les autres', dr: '9elleb 3la tsawra bin lkhrin', dra: 'قلب على التصويرة بين الآخرين', ar: 'ابحث عن الصورة بين الأخريات' },
-      { fr: 'Montre-moi où est l’image', dr: 'Wri liya fin kayna tsawra', dra: 'وري ليا فين كاينة التصويرة', ar: 'أرني أين الصورة' },
+      { fr: 'Retrouve la même image', dr: 'Nel9aw nafs tsawra', dra: 'نلقاو نفس التصويرة', ar: 'نبحث عن الصورة نفسها' },
+      { fr: 'Cherche l’image parmi les autres', dr: 'N9elbou 3la tsawra bin lkhrin', dra: 'نقلبو على التصويرة بين الآخرين', ar: 'نبحث عن الصورة بين الأخريات' },
+      { fr: 'Montre-moi où est l’image', dr: 'Wri liya fin kayna tsawra', dra: 'وري ليا فين كاينة التصويرة', ar: 'نشير إلى مكان الصورة' },
     ],
   },
   'Dans le bon ordre !': {
     short: { fr: 'Dans l’ordre !', dr: 'F tertib !', dra: 'ف الترتيب!', ar: 'بالترتيب!' },
     normal: { fr: 'Dans le bon ordre !', dr: 'F tertib lme9ada !', dra: 'بالترتيب المقاد!', ar: 'بالترتيب الصحيح!' },
     long: [
-      { fr: 'Mets-les dans le bon ordre !', dr: '7ettom f tertib lme9ada !', dra: 'حطهم ف الترتيب المقاد!', ar: 'ضعها بالترتيب الصحيح!' },
-      { fr: 'Remets la suite dans l’ordre.', dr: 'Rj3 t-tasalsol f tertibo.', dra: 'رجع التسلسل ف ترتيبو.', ar: 'أعد المتتالية إلى ترتيبها.' },
-      { fr: 'Place chaque image au bon moment.', dr: '7ett kol tsawra f wa9tha.', dra: 'حط كل تصويرة ف وقتها.', ar: 'ضع كل صورة في وقتها الصحيح.' },
+      { fr: 'Mets-les dans le bon ordre !', dr: 'N7ettouhom f tertib lme9ada !', dra: 'نحطوهم ف الترتيب المقاد!', ar: 'نضعها بالترتيب الصحيح!' },
+      { fr: 'Remets la suite dans l’ordre.', dr: 'Nrej3ou t-tasalsol f tertibo.', dra: 'نرجعو التسلسل ف ترتيبو.', ar: 'نعيد المتتالية إلى ترتيبها.' },
+      { fr: 'Place chaque image au bon moment.', dr: 'N7ettou kol tsawra f wa9tha.', dra: 'نحطو كل تصويرة ف وقتها.', ar: 'نضع كل صورة في وقتها الصحيح.' },
     ],
   },
   // Utilisée comme consigne de reprise par certains jeux (ex-online C.3).
@@ -485,7 +485,7 @@ const VARIANT_ALIASES = {
 };
 
 // Lot AK : formulations dites à voix haute qui attendent leur enregistrement. L'enlever d'ici quand le son arrive (test L AK-09).
-const SANS_SON = new Set(['شنو التصويرة لي كتمشي مع هادي؟', 'شوف النموذج ودير بحالو.', 'عمل زوين',
+const SANS_SON = new Set(['شنو التصويرة لي كتمشي مع هادي؟', 'نشوفو النموذج ونديرو بحالو.', 'عمل زوين',
   'برافو، مرتب!', 'برافو، كلشي ترتب!', 'برافو، كلشي مرتب مزيان!', 'برافو، كل شي ف بلاصتو!', 'برافو، ترتب كلشي!']);
 function variantTx(kind, table, fr, langue, stage, turn) {
   const lang = langueEcran(langue);
