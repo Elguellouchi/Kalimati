@@ -3,8 +3,8 @@
 // Dépendances : db.js, util.js, speech.js, media.js, aba.js, widgets.js, drag.js, levels.js…
 // API exportée : logToilet, mealTitle, toiletReminder, EXERCISES.
 // État partagé : aucun.
-// Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME.
+// Tests : tools/test-lot-al-a13.mjs et e2e généraux.
 // Sections U à Z : habillage, repas en famille, hygiène, toilettes, motricité globale et fine.
 import * as db from '../db.js';
 import { h, btn, sleep, formatTime, shuffle } from './util.js';
@@ -12,17 +12,22 @@ import { speak, arabicVoiceLikely } from '../speech.js';
 import { playBeep, playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, ofName, sisterName, midName, midSister } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
-import { sequenceBoard, bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './widgets.js';
+import { bigCard, praise, videoModel, choiceBoard, modeTabs, autoNext } from './widgets.js';
 import { draggable, hitTest } from './drag.js';
 import { levelOf } from './levels.js';
-import { sequenceExercise } from './ex-social.js';
+import { sequenceExercise, boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
 import { accidentStats, evaluate } from './progress.js';
 import { goalById } from './goals.js';
 import { visualTimer } from './timer.js';
 import { renderVisual } from './visuals.js';
-import { SEQUENCES, TOILET_STEPS } from './content.js';
-import { formatDarijaText, isDarijaArabicScript } from './languages.js';
-import { hygieneRoutineView } from './ex-hygiene.js';
+import { TOILET_STEPS } from './content.js';
+import { isDarijaArabicScript } from './languages.js';
+import { hygieneRoutineView, direSoin, direPhrase } from './ex-hygiene.js';
+import { texteSoin, phraseSoin } from './hygiene-langues.js';
+import { isNativeApp } from './native-bridge.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-autonomy.js', sev: 'warn' });
 
 // ---------- V : « À table en famille » ----------
 export const mealTitle = () => `À table en famille (avec Papa, Maman et ${midSister()})`;
@@ -54,8 +59,9 @@ function starRow(total, onFull) {
   };
 }
 
-function mealShell(game, goalId, ratingOptions) {
+function mealShell(game, goalId, ratingOptions, ctx) {
   const timer = visualTimer({ minutes: 15, choices: [5, 10, 15, 20], color: '#FFB74D', onEnd: () => speak('Le repas est fini.') });
+  ctx?.onCleanup?.(timer.stop); // Lot AL (A13-28) : le sablier ne parle plus sur l'écran suivant
   return h('div', { class: 'stack' },
     h('h3', {}, `🍽️ ${mealTitle()}`), familyTable(), game,
     h('details', {}, h('summary', {}, '⏳ Sablier du repas'), timer.element),
@@ -65,18 +71,18 @@ function mealShell(game, goalId, ratingOptions) {
 }
 
 // V.1 : l'assiette (photo du vrai plat possible) ; chaque bouchée à la cuillère allume une étoile.
-function mealSpoon() {
+function mealSpoon(ctx) {
   const stars = starRow(BITES_PER_TOKEN);
   const plate = h('button', { type: 'button', class: 'plate', 'aria-label': 'Une bouchée' },
     renderVisual({ vkey: 'meal:plat', emoji: '🍛', label: 'Mon plat' }), h('span', { class: 'cutlery' }, '🥄'));
   plate.onclick = () => { plate.classList.remove('pressed'); void plate.offsetWidth; plate.classList.add('pressed'); stars.add(); };
   return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Une bouchée avec ma cuillère : je touche mon assiette !'), plate, stars.element),
-    'V.1', { item: 'cuillere', labels: { plus: 'Repas à la cuillère, sans les doigts ✅' } });
+    'V.1', { item: 'cuillere', labels: { plus: 'Repas à la cuillère, sans les doigts ✅' } }, ctx);
 }
 
 // V.2 : piquer chaque morceau avec la fourchette.
 const PIECES = [['🥕', 'carotte'], ['🥦', 'brocoli'], ['🍗', 'poulet'], ['🥔', 'pomme de terre'], ['🍅', 'tomate']];
-function mealFork() {
+function mealFork(ctx) {
   const stars = starRow(PIECES.length);
   const plate = h('div', { class: 'fork-plate' });
   const fill = () => plate.replaceChildren(...PIECES.map(([emoji, fr]) => {
@@ -91,12 +97,12 @@ function mealFork() {
   }));
   fill();
   return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Je pique avec ma fourchette 🍴'), plate, stars.element),
-    'V.2', { item: 'fourchette', labels: { plus: 'A piqué et porté à la bouche ✅' } });
+    'V.2', { item: 'fourchette', labels: { plus: 'A piqué et porté à la bouche ✅' } }, ctx);
 }
 
 // V.3 : le verre se vide à chaque gorgée bue sans renverser.
-const SIPS = 5;
-function mealGlass() {
+const SIPS = 5; // Lot AL (A13-46) : verre renversé = verre rempli et étoiles à zéro, les deux ensemble
+function mealGlass(ctx) {
   let level = SIPS;
   const stars = starRow(SIPS);
   const water = h('div', { class: 'water' }, h('i'), h('i'), h('i'));
@@ -110,44 +116,52 @@ function mealGlass() {
   };
   draw();
   return mealShell(h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'Une gorgée : je touche mon verre !'),
-    h('div', { class: 'row center' }, glass, btn('💦 Renversé', () => { stars.reset(); speak('Ce n’est pas grave. On essuie.'); }, 'ghost')), stars.element),
-  'V.3', { item: 'verre', labels: { plus: 'A bu sans aide, sans renverser ✅' } });
+    h('div', { class: 'row center' }, glass, btn('💦 Renversé', () => { level = SIPS; draw(); stars.reset(); speak('Ce n’est pas grave. On essuie.'); }, 'ghost')), stars.element),
+  'V.3', { item: 'verre', labels: { plus: 'A bu sans aide, sans renverser ✅' } }, ctx);
 }
 
 // ---------- W.3 : « Je me brosse les dents » — minuteur par quadrants (60 ou 90 s) ----------
-const QUADRANTS = ['En haut à droite', 'En haut à gauche', 'En bas à gauche', 'En bas à droite'];
+// Lot AL (A13-29) : les zones sont dessinées comme dans un miroir (la droite de l'enfant à gauche de l'écran), en haut comme en
+// bas, et toujours dans ce sens même quand la page est en arabe. L'ordre du brossage fait le tour de la bouche.
+const ZONES = ['En haut à droite', 'En haut à gauche', 'En bas à droite', 'En bas à gauche'];
+const ORDRE = [0, 1, 3, 2];
 
 function brushing(ctx) {
-  const mouth = h('div', { class: 'mouth' }, QUADRANTS.map((q) => h('div', { class: 'quadrant' }, q)));
-  const clock = h('div', { class: 'timer-clock' }, '');
-  const select = h('select', {}, h('option', { value: 60 }, '60 s'), h('option', { value: 90, selected: true }, '90 s'));
-  let token = 0;
-  const run = async () => {
-    token += 1;
-    const mine = token;
-    const total = Number(select.value);
-    const each = total / 4;
-    for (let i = 0; i < 4; i += 1) {
-      if (mine !== token) return;
-      [...mouth.children].forEach((c, j) => c.classList.toggle('lit', j === i));
-      speak(QUADRANTS[i]);
-      for (let s = each; s > 0; s -= 1) {
-        if (mine !== token) return;
-        clock.textContent = formatTime(total - i * each - (each - s));
-        await sleep(1000);
+  const timerGame = (onglet = ctx) => {
+    const mouth = h('div', { class: 'mouth', dir: 'ltr' }, ZONES.map((q) => h('div', { class: 'quadrant' }, q)));
+    const clock = h('div', { class: 'timer-clock' }, '');
+    const select = h('select', {}, h('option', { value: 60 }, '60 s'), h('option', { value: 90, selected: true }, '90 s'));
+    let token = 0;
+    const allumer = (zone) => [...mouth.children].forEach((c, j) => c.classList.toggle('lit', j === zone));
+    const arreter = () => { token += 1; allumer(-1); clock.textContent = ''; };
+    const run = async () => {
+      token += 1;
+      const mine = token;
+      const total = Number(select.value);
+      const debut = Date.now();
+      let zone = -1;
+      // Lot AL (A13-20, A13-30) : le temps vient de l'heure (90 s = 90 s, même après une mise en veille).
+      for (;;) {
+        const passe = (Date.now() - debut) / 1000;
+        if (passe >= total) break;
+        const n = Math.min(3, Math.floor(passe / (total / 4)));
+        if (n !== zone) { zone = n; allumer(ORDRE[n]); speak(ZONES[ORDRE[n]]); }
+        clock.textContent = formatTime(total - passe);
+        await sleep(250);
+        if (mine !== token || !mouth.isConnected) return;
       }
-    }
-    [...mouth.children].forEach((c) => c.classList.remove('lit'));
-    clock.textContent = '0:00';
-    playClap();
-    speak('Bravo, les dents sont propres !');
+      allumer(-1);
+      clock.textContent = '0:00';
+      playClap();
+      speak('Bravo, les dents sont propres !');
+    };
+    onglet.onCleanup?.(arreter); // écran quitté ou onglet changé
+    return h('div', { class: 'stack' },
+      h('div', { class: 'brush-row' }, videoModel('brossage', '🪥', { canEdit: ctx.parent }), mouth), clock,
+      h('p', { class: 'note' }, `En mode parent, filmez ${midName()} ou ${midSister(false)} qui se brosse les dents : la vidéo sert de modèle.`),
+      h('div', { class: 'row center' }, select, btn('▶ Lancer le minuteur 4 coins', run, 'primary'), btn('⏹', arreter, 'ghost')),
+      ratingPanel('W.3', { item: 'brossage' }));
   };
-  ctx.onCleanup(() => { token += 1; });
-  const timerGame = () => h('div', { class: 'stack' },
-    h('div', { class: 'brush-row' }, videoModel('brossage', '🪥', { canEdit: ctx.parent }), mouth), clock,
-    h('p', { class: 'note' }, `En mode parent, filmez ${midName()} ou ${midSister(false)} qui se brosse les dents : la vidéo sert de modèle.`),
-    h('div', { class: 'row center' }, select, btn('▶ Lancer le minuteur 4 coins', run, 'primary'), btn('⏹', () => { token += 1; }, 'ghost')),
-    ratingPanel('W.3', { item: 'brossage' }));
   return hygieneRoutineView('dents', ctx, { label: '⏱️ Minuteur 4 coins', render: timerGame });
 }
 
@@ -162,49 +176,77 @@ export const toiletReminder = {
 
 // Journal du passage : sec / demande spontanée / accident (une demande spontanée compte aussi pour X.1).
 export async function logToilet(kind) {
-  await recordTrial('X.3', 'log', { item: kind, meta: { kind } });
-  if (kind === 'request') await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'journal' } });
-  await toiletReminder.restart();
+  const essais = [await recordTrial('X.3', 'log', { item: kind, meta: { kind } })];
+  if (kind === 'request') essais.push(await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'journal' } }));
+  await toiletReminder.restart().catch((error) => noter('rappel_toilettes_non_relance', error)); // la note, elle, est gardée
+  return essais;
 }
 
 function toiletPlan(ctx) {
   const countdown = h('div', { class: 'timer-clock' }, '—');
   const stats = h('p', { class: 'note' });
+  const statut = ligneStatut();
   const intervalSelect = h('select', {}, h('option', { value: 90 }, 'Toutes les 1 h 30'), h('option', { value: 120 }, 'Toutes les 2 h'));
-  const tick = async () => {
-    const r = await toiletReminder.get();
-    countdown.textContent = r.next ? (r.next > Date.now() ? `Prochain passage dans ${formatTime((r.next - Date.now()) / 1000)}` : '🚽 C’est l’heure des toilettes') : 'Rappel arrêté';
+  // Lot AL (A13-48) : le rappel est lu une fois, puis après chaque bouton ; chaque seconde, seule l'heure est recalculée.
+  let rappel = null;
+  const tick = () => {
+    if (!rappel) return;
+    countdown.textContent = rappel.next ? (rappel.next > Date.now() ? `Prochain passage dans ${formatTime((rappel.next - Date.now()) / 1000)}` : '🚽 C’est l’heure des toilettes') : 'Rappel arrêté';
+  };
+  const lire = async () => {
+    try {
+      rappel = await toiletReminder.get();
+      // Lot AL (A13-47) : la liste montre le rappel en cours, pas toujours « 1 h 30 ».
+      if (rappel.interval) intervalSelect.value = String(rappel.interval);
+      tick();
+    } catch (error) { noter('rappel_toilettes_illisible', error); }
   };
   const drawStats = async () => {
-    const s = accidentStats(await db.getTrialsOf('X.3'));
+    const essais = await db.getTrialsOf('X.3').catch((error) => { noter('passages_illisibles', error); return null; });
+    if (!essais) return;
+    const s = accidentStats(essais);
     stats.textContent = s.weeks
       ? `Semaine 1 : ${s.baseline.toFixed(1)} accident/jour · cette semaine : ${s.current.toFixed(1)} · baisse : ${Math.round(s.reduction)} % (but : 50 %)`
       : 'Notez chaque passage : la semaine 1 sert de point de départ.';
   };
   const timer = setInterval(tick, 1000);
   ctx.onCleanup(() => clearInterval(timer));
-  tick(); drawStats();
-  const log = (kind, label, cls) => btn(label, async () => { await logToilet(kind); drawStats(); tick(); speak(kind === 'accident' ? 'Ce n’est pas grave.' : 'Bravo !'); }, cls);
+  lire(); drawStats();
+  const log = (kind, label, cls) => {
+    let avant = null;
+    return boutonObservation(label, cls, statut, () => { avant = rappel; return logToilet(kind); }, async (etat) => {
+      if (etat === 'note') speak(kind === 'accident' ? 'Ce n’est pas grave.' : 'Bravo !');
+      // Note annulée : le rappel reprend l'heure qu'il avait avant.
+      if (etat === 'annule' && avant?.next && rappel?.next && rappel.interval === avant.interval) await db.setSetting('toiletReminder', avant).catch((error) => noter('rappel_toilettes_non_relance', error));
+      drawStats(); lire();
+    });
+  };
+  const regler = (action) => async () => {
+    try { await action(); } catch (error) { noter('rappel_toilettes_non_enregistre', error); statut.replaceChildren(ECRITURE_REFUSEE); }
+    lire();
+  };
   return h('div', { class: 'stack' },
-    h('div', { class: 'row center' }, intervalSelect, btn('▶ Démarrer le rappel', async () => { await toiletReminder.start(Number(intervalSelect.value)); tick(); }, 'primary'), btn('⏹ Arrêter', async () => { await toiletReminder.stop(); tick(); }, 'ghost')),
+    h('div', { class: 'row center' }, intervalSelect, btn('▶ Démarrer le rappel', regler(() => toiletReminder.start(Number(intervalSelect.value))), 'primary'), btn('⏹ Arrêter', regler(() => toiletReminder.stop()), 'ghost')),
     countdown,
     h('div', { class: 'row center' }, log('dry', 'Passage sec ✅', 'rate-plus'), log('request', 'Demande spontanée 🌟', 'rate-prompt'), log('accident', 'Accident ⚠️', 'rate-minus')),
-    stats);
+    statut, stats);
 }
 
 // X.1 : compteur du jour (le bouton 🚽 en haut de l'écran compte aussi).
 function x1() {
   const status = h('p', { class: 'ask' });
+  const statut = ligneStatut();
   const draw = async () => {
-    const result = evaluate(goalById('X.1'), await db.getTrialsOf('X.1'), []);
-    status.textContent = result.detail;
+    try { status.textContent = evaluate(goalById('X.1'), await db.getTrialsOf('X.1'), []).detail; } catch (error) { noter('demandes_illisibles', error); }
   };
   draw();
   return h('div', { class: 'stack' },
     h('p', { class: 'note' }, 'Chaque appui sur le bouton 🚽 en haut de l’écran compte une demande spontanée.'),
     status,
-    btn('🌟 Demande spontanée observée (sans le téléphone)', async () => { await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }); draw(); }, 'primary wide'),
-    btn('Demande après rappel de l’adulte', async () => { await recordTrial('X.1', 'prompt', { item: 'rappel' }); draw(); }, 'ghost'));
+    // Lot AL (A13-52) : une note par toucher, et « Annuler » juste après.
+    boutonObservation('🌟 Demande spontanée observée (sans le téléphone)', 'primary wide', statut, () => recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'observee' } }), draw),
+    boutonObservation('Demande après rappel de l’adulte', 'ghost', statut, () => recordTrial('X.1', 'prompt', { item: 'rappel' }), draw),
+    statut);
 }
 
 // ---------- Y : motricité globale ----------
@@ -213,23 +255,35 @@ function passes() {
   let n = 0;
   const dots = h('div', { class: 'exchanges' });
   const draw = () => dots.replaceChildren(...Array.from({ length: 10 }, (_, i) => h('span', { class: `dot${i < n ? ' on' : ''}` }, String(i + 1))));
+  const statut = ligneStatut();
   const pass = async (ok) => {
     if (n >= 10) { n = 0; }
     n += 1; draw();
-    speak(String(n));
-    await recordTrial('Y.2', ok ? 'plus' : 'minus', { item: 'passe-2m', meta: { pass: n } });
-    if (n === 10) { playClap(); speak('Dix passes, bravo !'); }
+    const numero = n;
+    speak(String(numero), { garder: true }); // Lot AL (A03-18) : quand on compte vite, chaque nombre est dit
+    if (numero === 10) { playClap(); speak('Dix passes, bravo !'); }
+    try {
+      await recordTrial('Y.2', ok ? 'plus' : 'minus', { item: 'passe-2m', meta: { pass: numero } });
+      statut.replaceChildren();
+    } catch (error) { noter('passe_non_enregistree', error); statut.replaceChildren(ECRITURE_REFUSEE); }
   };
   draw();
   return h('div', { class: 'stack' }, bigCard('⚽', `Lancer et attraper à 2 mètres (avec Papa ou ${midSister()})`), dots,
-    h('div', { class: 'row center' }, btn('Attrapé à deux mains ✅', () => pass(true), 'rate-plus'), btn('Raté 🌱', () => pass(false), 'rate-minus'), btn('↺', () => { n = 0; draw(); }, 'ghost')));
+    h('div', { class: 'row center' }, btn('Attrapé à deux mains ✅', () => pass(true), 'rate-plus'), btn('Raté 🌱', () => pass(false), 'rate-minus'), btn('↺', () => { n = 0; draw(); }, 'ghost')), statut);
 }
 
 // Y.3 : « Flamant rose 1 - 2 - 3 ! »
-function flamingo() {
+function flamingo(ctx) {
   const count = h('div', { class: 'flamingo-count' }, '');
+  let tour = 0; // Lot AL (A13-31) : un seul compte à la fois, arrêté quand on quitte l'écran
+  ctx?.onCleanup?.(() => { tour += 1; });
   const go = async () => {
-    for (const n of ['1', '2', '3']) { count.textContent = n; speak(n); await sleep(1000); }
+    tour += 1;
+    const moi = tour;
+    for (const n of ['1', '2', '3']) {
+      count.textContent = n; speak(n); await sleep(1000);
+      if (moi !== tour) return;
+    }
     count.textContent = '🎉'; playClap(); speak('Bravo !');
   };
   return h('div', { class: 'stack' }, bigCard('🦩', 'Flamant rose : sur un pied !'), count, btn('▶ 1 - 2 - 3 !', go, 'primary'),
@@ -242,7 +296,12 @@ function printStrips() {
   const area = document.getElementById('print-area');
   const strips = Array.from({ length: 5 }, () => h('div', { class: 'cut-strip' },
     h('span', { class: 'cut-start' }, '✂️'), h('div', { class: 'cut-line' }), h('span', { class: 'cut-end' }, '⭐')));
-  area.replaceChildren(h('div', { class: 'print-sheet' }, h('h1', {}, `Atelier découpage ${ofName()}`), ...strips));
+  const feuille = h('div', { class: 'print-sheet' }, h('h1', {}, `Atelier découpage ${ofName()}`), ...strips);
+  area.replaceChildren(feuille);
+  // Lot AL (A07-20) : la feuille (avec le prénom) ne reste pas dans la page pour l'impression suivante.
+  const vider = () => { window.removeEventListener('afterprint', vider); feuille.remove(); };
+  window.addEventListener('afterprint', vider);
+  setTimeout(vider, 60000);
   window.print();
 }
 
@@ -325,10 +384,11 @@ function toiletSteps() {
   return stage[1].map((id) => (id === 'mains' ? HANDS : TOILET_STEPS.find((step) => step.id === id)));
 }
 const toiletVisual = (step, button = false) => renderVisual({ vkey: step.vkey, emoji: step.emoji, label: step.fr }, { button });
-const toiletLabel = (step, lang) => (lang === 'dr' ? formatDarijaText(step) || step.fr
-  : lang === 'ar' ? step.ar || step.fr : step.fr);
+// Lot AL (A13-24, A13-23) : mêmes règles que les soins : arabe classique en arabe, langue de l'enfant ailleurs, et le geste
+// dit est le geste écrit.
+const toiletLabel = texteSoin;
+const sayToilet = direSoin;
 const arabicVoice = (lang) => (lang === 'dr' || lang === 'ar') && arabicVoiceLikely();
-const sayToilet = (step, lang) => (arabicVoice(lang) && step.ar ? speak(step.ar, { lang: 'ar' }) : speak(step.fr));
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 const toiletCard = (step, lang) => h('button', { type: 'button', class: 'choice toilet-card' }, toiletVisual(step), h('span', { class: 'label' }, toiletLabel(step, lang)));
 
@@ -351,7 +411,7 @@ function toiletPuzzle(ctx) {
       if (next === steps.length) {
         playClap();
         rateFromOutcome('X.2', outcomeFromErrors(errors), { item: `puzzle-${steps.length}`, meta: { game: 'puzzle' } });
-        after.replaceChildren(praise(errors ? 'Bravo, tout est dans l’ordre !' : 'Parfait, du premier coup !'), btn('🔄 Rejouer', start, 'primary'));
+        after.replaceChildren(praise(phraseSoin('bravoOrdre', ctx.lang) || (errors ? 'Bravo, tout est dans l’ordre !' : 'Parfait, du premier coup !')), btn(phraseSoin('rejouer', ctx.lang) || '🔄 Rejouer', start, 'primary'));
       }
       return true;
     };
@@ -375,7 +435,7 @@ function toiletPuzzle(ctx) {
       });
       return card;
     }));
-    root.replaceChildren(h('p', { class: 'ask' }, 'Remets les étapes dans l’ordre', btn('🔊', () => speak('Remets les étapes dans l’ordre'), 'ghost tiny')),
+    root.replaceChildren(h('p', { class: 'ask' }, phraseSoin('ordre', ctx.lang) || 'Remets les étapes dans l’ordre', btn('🔊', () => direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre'), 'ghost tiny')),
       h('div', { class: 'puzzle-slots', style: { '--cols': Math.min(steps.length, 3) } }, slots), tray, after);
   };
   start();
@@ -392,19 +452,23 @@ function toiletNextStep(ctx) {
     const near = [steps[n - 1], steps[n + 2]].filter(Boolean);
     const far = shuffle(steps.filter((s) => ![current, answer, ...near].includes(s)));
     const distractors = [...near, ...far].slice(0, steps.length >= 6 ? 3 : 2);
-    const question = `Je viens de : ${current.fr.toLowerCase()}. Qu’est-ce que je fais ensuite ?`;
+    const question = phraseSoin('ensuite', ctx.lang, toiletLabel(current, ctx.lang)) || `Je viens de : ${current.fr.toLowerCase()}. Qu’est-ce que je fais ensuite ?`;
     const darijaAr = `كملت: ${current.ar}. شنو ندير من بعد؟`;
     const darija = isDarijaArabicScript() ? darijaAr : `Kmelt: ${current.dr}. Shno ndir men be3d?`;
-    const ask = () => (arabicVoice(ctx.lang) ? speak(darijaAr, { lang: 'ar' }) : speak(question));
+    const ask = () => (ctx.lang === 'dr' && arabicVoice(ctx.lang) ? speak(darijaAr, { lang: 'ar' }) : direPhrase('ensuite', ctx.lang, question, toiletLabel(current, ctx.lang)));
     const after = h('div', { class: 'row center' });
     ask();
     root.replaceChildren(
       h('p', { class: 'ask' }, ctx.lang === 'dr' ? darija : question, btn('🔊', ask, 'ghost tiny')),
       ctx.lang === 'dr' && !isDarijaArabicScript() ? h('p', { class: 'note', dir: 'rtl' }, darijaAr) : null,
       h('div', { class: 'big-card model-card' }, toiletVisual(current), h('span', { class: 'label' }, toiletLabel(current, ctx.lang))),
-      choiceBoard({ cols: 2, praise: 'Bravo !', targetId: answer.id,
+      choiceBoard({ cols: 2, praise: 'Bravo !', gameId: 'X.2', targetId: answer.id,
         choices: [answer, ...distractors].map((s) => ({ correct: s === answer, targetId: s.id, label: toiletLabel(s, ctx.lang), render: () => toiletVisual(s) })),
-        onAnswer: () => after.replaceChildren(autoNext(round)) }),
+        // Lot AL (A13-32) : la réponse compte pour X.2, comme pour les mains, les dents et la douche.
+        onAnswer: (first, choice, outcome) => {
+          rateFromOutcome('X.2', outcome, { item: `next-${answer.id}`, meta: { game: 'next' } });
+          after.replaceChildren(autoNext(round));
+        } }),
       after);
   };
   round();
@@ -420,16 +484,16 @@ function toiletReal(ctx) {
   const go = (i) => {
     index = i;
     show();
-    if (TOILET_STEPS[index]) sayToilet(TOILET_STEPS[index], ctx.lang); else speak('Bravo, tout est fait !');
+    if (TOILET_STEPS[index]) sayToilet(TOILET_STEPS[index], ctx.lang); else direPhrase('bravoFait', ctx.lang, 'Bravo, tout est fait !');
   };
   const bubbles = (done) => {
-    let left = BUBBLE_SECONDS;
-    const count = h('strong', {}, String(left));
+    const fin = Date.now() + BUBBLE_SECONDS * 1000; // Lot AL (A13-20) : les secondes suivent l'heure, pas les tics
+    const count = h('strong', {}, String(BUBBLE_SECONDS));
     const fill = h('span', { class: 'bubble-fill', style: { animationDuration: `${BUBBLE_SECONDS}s`, '--bubble-s': `${BUBBLE_SECONDS}s` } });
     timer = setInterval(() => {
       if (!root.isConnected) { clearInterval(timer); return; }
-      left -= 1;
-      count.textContent = String(Math.max(0, left));
+      const left = Math.max(0, Math.round((fin - Date.now()) / 1000));
+      count.textContent = String(left);
       if (left > 0) return;
       clearInterval(timer);
       playBeep();
@@ -441,8 +505,10 @@ function toiletReal(ctx) {
     clearInterval(timer);
     if (index >= TOILET_STEPS.length) {
       playClap();
-      root.replaceChildren(praise('Bravo, tout est fait !'),
-        ratingPanel('X.2', { item: 'en-vrai', meta: { mode: 'reel' }, labels: { plus: '✅ Sans aide', prompt: '👉 Avec rappel', minus: '🌱 Pas encore' }, onRated: () => { index = 0; show(); } }));
+      // Lot AL (A13-45) : le panneau reste après la note (annuler, corriger) ; un bouton relance la routine.
+      root.replaceChildren(praise(phraseSoin('bravoFait', ctx.lang) || 'Bravo, tout est fait !'),
+        btn(phraseSoin('recommencer', ctx.lang) || '🔄 Recommencer la routine', () => go(0), 'primary'),
+        ratingPanel('X.2', { item: 'en-vrai', meta: { mode: 'reel' }, labels: { plus: '✅ Sans aide', prompt: '👉 Avec rappel', minus: '🌱 Pas encore' } }));
       return;
     }
     const step = TOILET_STEPS[index];
@@ -451,10 +517,10 @@ function toiletReal(ctx) {
       h('button', { type: 'button', class: 'big-card toilet-now', onclick: () => sayToilet(step, ctx.lang) }, toiletVisual(step, true),
         h('span', { class: 'label' }, toiletLabel(step, ctx.lang)), ctx.lang === 'dr' && !isDarijaArabicScript() ? h('small', { dir: 'rtl' }, step.ar) : null),
       step.id === 'frotter' ? bubbles(() => go(index + 1)) : null,
-      btn('✅ C’est fait !', () => go(index + 1), 'primary wide'),
-      index > 0 ? btn('↩︎ Étape précédente', () => go(index - 1), 'ghost tiny') : null);
+      btn(phraseSoin('fait', ctx.lang) || '✅ C’est fait !', () => go(index + 1), 'primary wide'),
+      index > 0 ? btn(phraseSoin('avant', ctx.lang) || '↩︎ Étape précédente', () => go(index - 1), 'ghost tiny') : null);
   }
-  show();
+  go(0); // Lot AL (A13-26) : la première étape est dite aussi
   return root;
 }
 
@@ -462,7 +528,8 @@ function toiletGames(ctx = {}) {
   const c = { lang: 'fr', ...ctx };
   return h('div', { class: 'stack' },
     h('p', { class: 'note' }, '📷 Mode parent : dans « En vrai », touchez le 📷 d’une étape pour mettre la photo de votre salle de bain.'),
-    modeTabs([['🧩 Puzzle', () => toiletPuzzle(c)], ['🤔 Étape suivante ?', () => toiletNextStep(c)], ['✅ En vrai', () => toiletReal(c)]]));
+    modeTabs([[phraseSoin('puzzle', c.lang) || '🧩 Puzzle', (t) => toiletPuzzle(t)], [phraseSoin('suivante', c.lang) || '🤔 Étape suivante ?', (t) => toiletNextStep(t)],
+      [phraseSoin('enVrai', c.lang) || '✅ En vrai', (t) => toiletReal(t)]], 0, c));
 }
 
 export const EXERCISES = {
@@ -473,7 +540,7 @@ export const EXERCISES = {
   'Y.1': sequenceExercise('Y.1', { intro: 'Parcours réel : cerceaux, tunnel, panier.' }), 'Y.2': passes, 'Y.3': flamingo,
   'Z.1': () => h('div', { class: 'stack' }, bigCard('✏️', 'Prise tripode : pouce, index, majeur', '', 'obj:prise-tripode'),
     h('p', { class: 'note' }, 'Vérifiez la prise pendant toute l’activité de graphisme.'), ratingPanel('Z.1', { item: 'seance', labels: { plus: 'Prise tenue toute l’activité ✅' } })),
-  'Z.2': () => h('div', { class: 'stack' }, bigCard('✂️', 'Découper le long de la ligne'), btn(`🖨️ Imprimer : Atelier découpage ${ofName()}`, printStrips, 'primary'),
+  'Z.2': () => h('div', { class: 'stack' }, bigCard('✂️', 'Découper le long de la ligne'), isNativeApp() ? null : btn(`🖨️ Imprimer : Atelier découpage ${ofName()}`, printStrips, 'primary'), // Lot AL (A08-61) : l'appli des stores n'imprime pas
     ratingPanel('Z.2', { item: 'ligne-droite', labels: { plus: 'Ligne suivie à 80 % ✅' } })),
   'Z.3': pinchGame,
 };

@@ -74,7 +74,7 @@ const AUTO_RATED = {
   'ex-online.js': { calls: 8, goals: ['B.1', 'B.2', 'C.2', 'C.3', 'Q.1', 'R.2'] },
   'ex-next.js': { calls: 6, goals: ['B.9', 'B.14', 'C.8', 'E.4'] },
   'ex-hygiene.js': { calls: 2, goals: [] },
-  'ex-autonomy.js': { calls: 1, goals: ['X.2'] },
+  'ex-autonomy.js': { calls: 2, goals: ['X.2'] }, // Lot AL (A13-32) : le puzzle ET « Étape suivante ? » sont notés
   'ex-social.js': { calls: 2, goals: ['L.1'] },
   'ex-verbal.js': { calls: 1, goals: ['F.3'] },
   'ex-imitation.js': { calls: 1, goals: ['E.1'] },

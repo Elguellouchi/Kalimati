@@ -85,4 +85,11 @@ export const TEXTES = [
   ['Toutes ({0})', 'الكل ({0})'], ['Actives ({0})', 'المفعلة ({0})'], ['Suspendues ({0})', 'الموقوفة ({0})'],
   ['Dossier manquant.', 'الملف ناقص.'], ['Compte manquant.', 'الحساب ناقص.'], ['Statut invalide.', 'حالة غير صالحة.'],
   ['délai', 'المهلة'], ['sans voix', 'بدون صوت'],
+  // Lot AL (A13) : « Ma journée », soins et jeux sociaux
+  ['Bravo, tout est fait', 'أحسنت، انتهى كل شيء', 'برافو، كلشي سالا'], ['Fini ! Bravo, tout est fait', 'انتهينا! أحسنت، انتهى كل شيء', 'تم! برافو، كلشي سالا'],
+  ['8 étapes détaillées', 'ثماني خطوات مفصلة'], ['Noté ✔', 'تم التسجيل ✔'],
+  ["L'enfant est-il resté assis et attentif {0} minutes ?", 'هل بقي الطفل جالسا ومنتبها {0} دقائق؟'],
+  ['Rien entendu : recommencez', 'لم نسمع شيئا: أعيدوا التسجيل'],
+  ['La darija et votre voix disent peut-être encore l’ancien texte : vérifiez-les.', 'ربما ما زالت الدارجة وصوتكم يقولان النص القديم: تحققوا منهما.'],
+  ['Toucher encore : cette routine reprend ses étapes d’origine (vos voix et vos photos restent)', 'اضغطوا مرة أخرى: يسترجع هذا البرنامج خطواته الأصلية (تبقى أصواتكم وصوركم محفوظة)'],
 ];
