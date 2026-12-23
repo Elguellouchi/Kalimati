@@ -168,7 +168,7 @@ export const TEXTES = [
   ["Notes locales (500 caractères maximum)","ملاحظات محفوظة في الهاتف (500 حرف على الأكثر)"],
   ["Confirmer la fin","تأكيد الإنهاء"],
   ["Abandonner la séance","إلغاء الحصة"],
-  ["{0} · {1} min réelles · {2} enfant · {3} modèle · {4} mots différents enfant","{0} · المدة الفعلية {1} دقيقة · الطفل {2} · النموذج {3} · كلمات الطفل المختلفة {4}"],
+  ["{0} min réelles · {1} enfant · {2} modèle · {3} mots différents enfant","المدة الفعلية {0} دقيقة · الطفل {1} · النموذج {2} · كلمات الطفل المختلفة {3}"],
   ["Notes locales","ملاحظات محفوظة في الهاتف"],
   ["Aucune note.","لا توجد ملاحظات."],
   ["Aucune séance terminée.","لا توجد حصص منتهية."],

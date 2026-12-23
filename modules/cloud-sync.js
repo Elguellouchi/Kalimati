@@ -29,7 +29,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import './storage.js';
 import { fusionnerRoutines, pareil, reglagesValides, sansFichiers } from './donnees-famille.js';
 import { sha256Hex, PBKDF2_ITERATIONS, SYNC_KEY_MIN_LENGTH, encryptSyncBundle, decryptSyncBundle, generateSyncPassphrase, familyKeyProblem, normaliserCle } from './sync-chiffre.js';
-import { alleger, cleAtec, corrigerDates, daterReglages, empreinteHistoire, enSons, enTextes, fichiersDe, fusionnerAtec, fusionnerCartes, fusionnerJournal, garnirCarte, histoiresPropres, histoiresRecues, horloge, mediasARetransmettre, mediasDuPaquet, nettoyerTraces, PAQUET_MAX, porteUneVoix, poserVoix, quand, reglageRecu, reunirTraces, suppressionsDepuis, tailleDuPaquet, voixDes } from './sync-fusion.js';
+import { alleger, cleAtec, corrigerDates, daterReglages, empreinteHistoire, enSons, enTextes, fichiersDe, fusionnerAtec, fusionnerCartes, fusionnerJournal, garnirCarte, histoiresPropres, histoiresRecues, horloge, mediasARetransmettre, mediasDuPaquet, nettoyerTraces, PAQUET_MAX, photoDejaPartie, photosParties, porteUneVoix, poserVoix, quand, reglageRecu, reunirTraces, suppressionsDepuis, tailleDuPaquet, voixDes } from './sync-fusion.js';
 import { lireCleDuLien, recevoirLien } from './sync-lien.js';
 import { accordEtude, avantOubli, noterEnvoi } from './sync-oubli.js';
 
@@ -328,6 +328,7 @@ async function baseDuPaquet(payload, { salon, ancienne, contexte }) {
     envoyees: datesEnvoyees(payload),
     vues: [...new Set([...(ancienne?.vues || []), ...(contexte.vues || []), ...(stories || []).map(empreinteHistoire)])].slice(-400),
     fichiers,
+    photos: photosParties(ancienne?.photos, payload.visuals),
   };
 }
 
@@ -385,7 +386,8 @@ async function fusionner(remote, { serveur = 0, base = null, dernierEnvoi = 0 } 
   const fixer = horloge({ exportedAt: remote.exportedAt, serveur, now });
   const suite = estObjet(remote.suite) ? remote.suite : {};
   const ancetres = (Array.isArray(suite.ancetres) ? suite.ancetres : []).filter((id) => typeof id === 'string' && id.length <= 32).slice(0, 120);
-  const medias = mediasDuPaquet({ ...remote, cards: remote.includeMedia ? cleanList(remote.cards, { maxStr: 400, media: true }) : [], visuals: cleanVisuals(remote.visuals), suite: { ...suite, medias: suite.medias && { ...suite.medias, cartes: cleanList(suite.medias.cartes, { media: true }), visuals: cleanVisuals(suite.medias.visuals) } } }, { now, fixer });
+  const photos = cleanVisuals(remote.visuals).filter((v) => remote.suite || !photoDejaPartie(base?.photos, v)); // sans `suite`, il vient d'une 11.06
+  const medias = mediasDuPaquet({ ...remote, cards: remote.includeMedia ? cleanList(remote.cards, { maxStr: 400, media: true }) : [], visuals: photos, suite: { ...suite, medias: suite.medias && { ...suite.medias, cartes: cleanList(suite.medias.cartes, { media: true }), visuals: cleanVisuals(suite.medias.visuals) } } }, { now, fixer });
   const rapport = { cardsChanged: 0, trialsAdded: 0, abcAdded: 0, orthoAdded: 0, scheduleAdded: 0, changements: 0 };
   const contexte = { remoteId: typeof suite.id === 'string' ? suite.id.slice(0, 32) : '', ancetres, medias };
   // Le paquet du serveur est le nôtre : personne n'a écrit depuis. Il n'y a rien à reprendre, et surtout pas nos anciennes valeurs (A04-02).
@@ -399,7 +401,7 @@ async function fusionner(remote, { serveur = 0, base = null, dernierEnvoi = 0 } 
   const [cards, trials, abc, ortho, sched, atec, gardees, histoires, cols, essaisDepuis, visuals] = await Promise.all([
     db.getAllCards(), db.getAllTrials(), db.getAllAbcLogs(), db.getAllOrthoLogs(), db.getAllScheduleLogs(),
     getUnifiedAtecList(), db.getSetting(TRACES_KEY), db.getSetting('stories'), db.getSetting('cols'), db.getSetting('syncTrialsFrom'),
-    cleanVisuals(remote.visuals).length || medias?.visuals.length ? db.getAllVisualOverrides() : [],
+    photos.length || medias?.visuals.length ? db.getAllVisualOverrides() : [],
   ]);
   const leurs = nettoyerTraces(suite.deleted, { now, fixer });
   const maintenant = Math.max(now, 1 + Math.max(0, ...Object.values(datesRecues), ...Object.values(leurs)));
@@ -465,7 +467,7 @@ async function fusionner(remote, { serveur = 0, base = null, dernierEnvoi = 0 } 
   // Photos : la plus récente gagne, avec sa vraie date (A04-06). Une photo effacée ici ne revient pas.
   const lesPhotos = new Map(visuals.map((v) => [v.key, Number(v.ts) || 0]));
   const nouvelles = [];
-  for (const v of [...cleanVisuals(remote.visuals), ...(remote.includeMedia ? [] : medias?.visuals || [])]) {
+  for (const v of [...photos, ...(remote.includeMedia ? [] : medias?.visuals || [])]) {
     const ts = fixer(v.ts);
     if (ts <= Math.max(lesPhotos.get(v.key) || 0, miennes[`visual:${v.key}`] || 0)) continue;
     const blob = await enSons(v.data);

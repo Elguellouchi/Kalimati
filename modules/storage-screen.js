@@ -178,7 +178,7 @@ export function storageScreen(nav, state = {}) {
   paint().catch((error) => {
     body.removeAttribute('aria-busy');
     body.replaceChildren(h('p', { class: 'note' }, 'L’espace du téléphone ne peut pas être mesuré pour le moment.'));
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'storage_screen_failed', { module: 'modules/storage-screen.js', detail: String(error?.name || 'error') });
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, `storage_screen_failed:${error?.name || 'error'}`, { module: 'modules/storage-screen.js' });
   });
   return screen;
 }

@@ -147,6 +147,8 @@ export const TEXTES = [
   ["Relu cliniquement","راجعه أخصائي"],
   ["Relu en langue","راجعه ناطق باللغة"],
   ["Latin seul (Tamazight)","الحروف اللاتينية فقط (الأمازيغية)"],
+  ["Tifinagh + Latin (ⵜⴰⵎⴰⵣⵉⵖⵜ · Tamazight)","تيفيناغ + الحروف اللاتينية (ⵜⴰⵎⴰⵣⵉⵖⵜ · الأمازيغية)"],
+  ["Tifinagh seul (ⵜⴰⵎⴰⵣⵉⵖⵜ)","تيفيناغ فقط (ⵜⴰⵎⴰⵣⵉⵖⵜ)"],
   ["Lettres latines (Arabizi)","الحروف اللاتينية"],
   ["{0} jours de suite","{0} أيام متتالية"],
   ["{0}/{1} jours de suite","{0}/{1} أيام متتالية"],
