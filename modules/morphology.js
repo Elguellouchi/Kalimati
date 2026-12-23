@@ -169,7 +169,7 @@ const genreNom = (card) => {
   if (sujetDe(card, cle)) return null;
   return !ADJECTIVES[cle] && (card.gram === 'noun' || NOUNS[cle]) ? (NOUNS[cle]?.gender || 'm') : null;
 };
-// 11.07 (réponse 15) : genre du nom DARIJA, pour l'adjectif posé avant ou après lui (« الما بارد », « الكورة حمرا »). Avant, l'adjectif
+// 11.07 (réponse 15) : genre du nom DARIJA, pour son adjectif, posé avant ou après lui (« الما بارد », « الكورة حمرا »). Avant, celui
 // posé après suivait le genre français : « الما باردة », « الكورة حمر ». Un mot écrit par la famille est jugé sur ce mot.
 const genreNomDarija = (card) => {
   const connu = entreeDarija(NOUNS, card);
@@ -455,7 +455,7 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
       }
       const vDarija = entreeDarija(VERBS, card);
       const { forme, conjugue } = conjugateVerbFr(VERBS[key] || null, card, activePerson, tense, afterModalWant, activeGender);
-      const vFr = apresDemande && conjugue ? `${apresNom ? 'pour' : 'à'} ${forme}` : forme; // « Donne-moi à manger », « Donne-moi le ballon pour jouer »
+      const vFr = (apresDemande && conjugue ? (apresNom ? 'pour ' : 'à ') : '') + forme; // « Donne-moi à manger », « Donne-moi le ballon pour jouer »
       apresDemande = false;
       const vDr = conjugateVerbDr(vDarija, card, activePerson, tense, afterModalWant, activeGender, 'dr');
       const vAr = conjugateVerbDr(vDarija, card, activePerson, tense, afterModalWant, activeGender, 'ar');
