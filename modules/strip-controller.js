@@ -3,20 +3,24 @@
 // Les fonctions encore dans app.js sont lues au moment de l’appel (app.<nom>).
 // strip-controller.js — bande de phrase : rendu des cartes, conjugaison affichée, suggestions et lecture.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./talk-modes.js, ./twin-language.js, ./utterance-log.js, ./util.js.
-// API exportée : createStripController (renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, setupStrip).
+// Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./ecran-arabe.js, ./error-log.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./parler-textes.js, ./talk-modes.js, ./tap-engine.js, ./twin-language.js, ./utterance-log.js, ./util.js.
+// API exportée : createStripController (renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkPhrase, setupStrip).
 // État partagé : state.strip, state.playing, state.lang, state.parent, state.cards, state.space, state.modeling, state.model, state.talkMode, state.onlyReviewed, state.amazighScript, state.twin.
-// Journal erreurs : aucun type LOG_TYPES (mesures passées à logOrtho de ex-ortho.js).
-// Tests : tools/test-utterance-log.mjs, tools/test-mode-etude.mjs (lecture de source).
-import { sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, unlockAudio } from '../speech.js';
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (phrase non calculée, mesure non gardée).
+// Tests : tools/test-utterance-log.mjs, tools/test-mode-etude.mjs (lecture de source), tools/test-lot-al-a08.mjs.
+import { COUPE, sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, unlockAudio } from '../speech.js';
 import { clearConfirmNeeded, echoPracticeEnabled, suggestionsFor } from './aac-plus.js';
 import { isFallbackMode } from './db-fallback.js';
+import { wantsArabic } from './ecran-arabe.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { logOrtho } from './ex-ortho.js';
 import { getDarijaScript, isAmazighLang, isExtraLang, langInfo, ui, zhClassifierAt } from './languages.js';
 import { formatNumber } from './intl-format.js';
 import { getTense, inflectStrip, setTense } from './morphology.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
+import { texteParler } from './parler-textes.js';
 import { showsCoach, showsHints } from './talk-modes.js';
+import { TAP_COOLDOWN_MS } from './tap-engine.js';
 import { twinOf, twinSwap } from './twin-language.js';
 import { recordUtterance } from './utterance-log.js';
 import { h } from './util.js';
@@ -24,6 +28,10 @@ import { h } from './util.js';
 // Lot AE : une seule écriture à la fois. Darija en lettres arabes : la phrase arabe seule.
 const darijaSentence = ({ sentenceDr, sentenceAr }) => (getDarijaScript() === 'latin'
   ? [sentenceDr, sentenceAr].filter(Boolean).join('  ·  ') : (sentenceAr || sentenceDr));
+// Lot AL (A08-64) : toute panne attrapée va au journal, sans aucun mot de l'enfant.
+const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/strip-controller.js', sev: 'warn' });
+// « Je ai mangé » s'écrit « J'ai mangé » (le libellé d'un verbe seul commence par « Je »).
+const elider = (text) => String(text || '').trim().replace(/^Je\s+([aàâeéèêëiîïoôuùûh])/i, "J'$1");
 
 export function createStripController(app) {
   const $ = (...args) => app.$(...args);
@@ -53,16 +61,62 @@ export function createStripController(app) {
       if (index === playing) nextPlaying = kept.length;
       kept.push(item);
     });
+    if (kept.length === state.strip.length) return; // rien de retiré : la même phrase, on ne la remplace pas
     state.strip = kept;
     state.playing = nextPlaying;
   }
   function stripInflection() {
     if (!morphLangOk(state.strip)) return null;
-    try { return inflectStrip(state.strip, { lang: stripAmazighLang(), scriptMode: state.amazighScript }); } catch { return null; }
+    try { return inflectStrip(state.strip, { lang: stripAmazighLang(), scriptMode: state.amazighScript }); } catch (error) { noter('strip_inflection_failed', error); return null; }
+  }
+
+  // ---------- Lecture de la phrase ----------
+  // Lot AL (A08-13, A03-37) : chaque lecture a son numéro et retient la phrase lue. Une lecture coupée, ou une phrase
+  // changée pendant la lecture, éteint le mot allumé ; avant, l'ancien mot restait entouré dans la bande.
+  let playTurn = 0;
+  let readStrip = null;
+  let reading = false;
+  let readAt = 0;
+  const stepOf = (turn) => (i) => {
+    if (turn !== playTurn) return;
+    if (i === -1) reading = false;
+    state.playing = i;
+    renderStrip();
+  };
+  function startReading() {
+    playTurn += 1;
+    readStrip = state.strip;
+    reading = true;
+    readAt = Date.now();
+    return playTurn;
+  }
+  // Lot AL (A08-17) : deux touchers très rapprochés sur ▶ alors que cette même phrase est déjà en train d'être dite :
+  // le 2e ne coupe pas la voix et n'est pas compté. La phrase est dite quand même : c'est celle du 1er toucher.
+  const alreadyReading = () => reading && state.strip === readStrip && Math.abs(Date.now() - readAt) < TAP_COOLDOWN_MS;
+  function endReading(turn) {
+    if (turn !== playTurn) return;
+    reading = false;
+    if (state.playing === -1) return;
+    state.playing = -1;
+    renderStrip();
+  }
+  // Lot AL (A08-20) : « Tout effacer » garde la phrase 4 s pour « ↩ ». Dès que l'enfant pose un nouveau mot, cette
+  // ancienne phrase est oubliée : avant, le bouton la remettait à la place du nouveau mot.
+  let undoStrip = null;
+  let endUndo = () => {};
+  // Lot AL (A19-15) : phrase vide = nouveau départ, au présent. Avant, « Hier » restait choisi pour les phrases
+  // suivantes, et sur téléphone plus aucun bouton ne permettait de revenir à « Maintenant ».
+  function resetTenseWhenEmpty() {
+    if (state.strip.length || undoStrip || getTense() === 'present') return;
+    setTense('present');
+    refreshTenseHints();
   }
 
   function renderStrip() {
     pruneStripForReview();
+    if (state.playing !== -1 && state.strip !== readStrip) state.playing = -1;
+    if (undoStrip && state.strip.length) { endUndo(); setTense('present'); }
+    resetTenseWhenEmpty();
     setCardCatalog(state.cards);
     const inflected = stripInflection();
     const items = state.strip.map((item, i) => {
@@ -72,7 +126,8 @@ export function createStripController(app) {
       // v10.22 (Lot 2) : seulement pour le français, la darija et l'amazigh, dont le moteur connaît les formes
       // conjuguées. Une langue « extra » garde son mot traduit (sinon l'inflexion française écraserait la traduction).
       const inflectable = item.lang === 'fr' || item.lang === 'dr' || isAmazighLang(item.lang);
-      const shown = inflectable && inflected && inflected.tokens[i] && inflected.tokens[i].displayLabel;
+      const form = inflectable && inflected && inflected.tokens[i] && inflected.tokens[i].displayLabel;
+      const shown = item.lang === 'fr' ? elider(form) : form; // Lot AL (A19-16) : « J'ai mangé », pas « Je ai mangé »
       const lab = el.querySelector('.label');
       if (shown && lab && shown.trim().toLowerCase() !== label(item.card, item.lang).trim().toLowerCase()) {
         fillLabel(lab, shown, item.lang);
@@ -119,8 +174,9 @@ export function createStripController(app) {
     if (sub) {
       // Lot J (X09) : le sous-titre suit la langue de l’interface, y compris en arabe et en darija.
       const count = state.strip.length;
+      // Lot AL (A08-55) : un dossier vide garde son message « grille vide » en mode adulte (data-vide, posé par views.js).
       sub.textContent = state.parent
-        ? ui('talkHintAdult', state.lang)
+        ? ui(sub.dataset.vide === '1' ? 'gridEmpty' : 'talkHintAdult', state.lang)
         : count
           ? ui(count > 1 ? 'talkHintWords' : 'talkHintWord', state.lang).replace('{n}', formatNumber(count, state.lang))
           : ui('talkHintIdle', state.lang);
@@ -134,37 +190,34 @@ export function createStripController(app) {
     }
     panel.hidden = false;
     panel.replaceChildren(
-      h('p', { class: 'talk-phrase-kicker' }, 'TA PHRASE'),
+      h('p', { class: 'talk-phrase-kicker' }, texteParler('taPhrase', state.lang)),
       h('div', { class: 'talk-phrase-row' },
         h('div', { class: 'talk-phrase-cards' }, state.strip.map((item) => h('span', { class: 'talk-phrase-mini', 'aria-hidden': 'true' },
           cardVisual(item.card), h('span', { class: 'label' }, label(item.card, item.lang))))),
         h('p', { class: 'talk-phrase-text', dir: 'auto' }, `« ${state.strip.map((item) => label(item.card, item.lang)).join(' ')} »`)),
       h('div', { class: 'talk-phrase-actions' },
         h('button', { type: 'button', class: 'btn primary talk-phrase-say', onclick: () => document.getElementById('btn-play')?.click() },
-          h('span', { 'aria-hidden': 'true' }, '🔊'), ' Dire la phrase'),
+          h('span', { 'aria-hidden': 'true' }, '🔊'), ` ${texteParler('direPhrase', state.lang)}`),
         h('button', { type: 'button', class: 'btn ghost talk-phrase-clear', onclick: () => document.getElementById('btn-clear')?.click() },
-          h('span', { 'aria-hidden': 'true' }, '↩'), ' Effacer')),
+          h('span', { 'aria-hidden': 'true' }, '↩'), ` ${texteParler('effacer', state.lang)}`)),
       accordBlock());
   }
 
   // Maquette E03 : sous la phrase, l’accord réellement appliqué par le moteur, quand il y en a un.
   // La forme affichée vient de inflectStrip (aucune conjugaison écrite à la main).
+  // Lot AL (A08-14) : la forme est lue dans la vraie phrase (« Maman mange », pas « je mange »).
   function accordBlock() {
     if (state.lang !== 'fr' || !state.strip.length) return null;
-    const item = [...state.strip].reverse().find((entry) => entry.card.gram === 'verb');
-    if (!item) return null;
-    let shown = '';
-    try {
-      const inflected = inflectStrip([item], { tense: getTense(), lang: 'fr', scriptMode: state.amazighScript });
-      shown = String(inflected?.tokens?.[0]?.displayLabel || '').trim();
-    } catch { return null; }
-    const base = label(item.card, 'fr').trim();
+    const index = state.strip.map((entry) => entry.card.gram === 'verb').lastIndexOf(true);
+    if (index < 0 || state.strip[index].lang !== 'fr') return null;
+    const shown = elider(stripInflection()?.tokens?.[index]?.displayLabel);
+    const base = label(state.strip[index].card, 'fr').trim();
     if (!shown || !base || shown.toLowerCase() === base.toLowerCase()) return null;
     return h('div', { class: 'talk-accord' },
       h('span', { class: 'talk-accord-badge', 'aria-hidden': 'true' }, 'abc'),
       h('div', { class: 'talk-accord-text' },
         h('b', {}, `« ${base.toLowerCase()} » → « ${shown.toLowerCase()} »`),
-        h('small', {}, 'La carte parle avec la bonne forme')),
+        h('small', {}, 'La forme du mot dans cette phrase')),
       h('span', { class: 'talk-accord-chip' }, 'accord'));
   }
 
@@ -179,12 +232,10 @@ export function createStripController(app) {
     try {
       const inflected = inflectStrip([{ card, lang }], { tense: getTense(), lang, scriptMode: state.amazighScript });
       const raw = String(inflected?.tokens?.[0]?.displayLabel || '').trim();
-      // Le libellé d'un verbe seul commence par « Je » : on applique l'élision du français
-      // (« Je ai mangé » → « J'ai mangé ») comme le fait déjà la phrase complète.
-      const shown = lang === 'fr' ? raw.replace(/^Je\s+([aàâeéèêëiîïoôuùûh])/i, "J'$1") : raw;
+      const shown = lang === 'fr' ? elider(raw) : raw;
       const base = label(card, lang).trim();
       return shown && shown.toLowerCase() !== base.toLowerCase() ? shown : '';
-    } catch { return ''; }
+    } catch (error) { noter('tense_hint_failed', error); return ''; }
   }
   function refreshTenseHints() {
     if (state.parent) return;
@@ -219,6 +270,10 @@ export function createStripController(app) {
     if (state.strip.every((item) => item.lang === 'dr')) lang = 'dr';
     else if (amzLang && (state.strip.every((item) => isAmazighLang(item.lang)) || isAmazighLang(state.lang))) lang = amzLang;
     const amzActive = isAmazighLang(lang);
+    // Lot AL (A08-09) : phrase mélangée (« I want » + « Pain »). Aucune phrase française inventée : le bandeau montre
+    // les mots posés et la voix dit chaque carte dans sa langue. Pareil pour des mots français posés avant de passer en
+    // darija ou en arabe : la phrase française n'y est jamais dite, le bouton restait muet.
+    const mixed = !inflected.extraLang && !amzActive && (state.strip.some((item) => isExtraLang(item.lang)) || (lang === 'fr' && wantsArabic(state.lang)));
     const sentences = {
       sentenceFr: inflected.sentenceFr, sentenceDr: inflected.sentenceDr, sentenceAr: inflected.sentenceAr,
       sentenceExtra: inflected.sentenceExtra, extraLang: inflected.extraLang, lang,
@@ -227,40 +282,50 @@ export function createStripController(app) {
     };
     // v10.22 (Lot 2) : la phrase s'affiche dans la langue de l'enfant. Le français n'est qu'un écho,
     // jamais la ligne principale quand l'enfant parle une autre langue.
-    const main = inflected.extraLang
+    const words = () => state.strip.map((item, i) => (!isExtraLang(item.lang) && inflected.tokens[i]?.displayLabel) || label(item.card, item.lang)).join(' ');
+    const main = mixed ? words() : inflected.extraLang
       ? (inflected.sentenceExtra || inflected.sentenceFr)
       : (amzActive
         ? (inflected.sentenceAmazigh || inflected.sentenceFr)
         : (lang === 'dr' ? darijaSentence(inflected) : inflected.sentenceFr));
-    const sub = inflected.extraLang
+    const sub = mixed ? '' : inflected.extraLang
       ? (inflected.extraLang !== 'ar' && inflected.sentenceFr && inflected.sentenceFr !== inflected.sentenceExtra ? `FR · ${inflected.sentenceFr}` : '')
       : (amzActive || (lang === 'dr' && getDarijaScript() === 'latin') ? `FR · ${inflected.sentenceFr}` : '');
     const speakCoach = async () => {
+      if (alreadyReading()) return;
       unlockAudio();
-      const natural = sayNaturalSentence({ ...sentences, cards: state.strip, tense: getTense() });
-      if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.strip.map((item) => item.card), source: 'enfant', mode: 'phrase', lang, page: 'phrase' });
+      noteUtterance(); // Lot AL (A08-16) : ce bouton dit aussi la phrase de l'enfant, il compte comme ▶
+      const strip = state.strip;
+      const turn = startReading();
+      const natural = mixed ? false : sayNaturalSentence({ ...sentences, cards: strip, tense: getTense() });
+      if (!state.parent && !isFallbackMode()) recordUtterance({ cards: strip.map((item) => item.card), source: 'enfant', mode: 'phrase', lang: inflected.extraLang || (mixed ? state.lang : lang), page: 'phrase' });
       const said = await natural;
-      if (!said) await sayCards(state.strip, { onStep: (i) => { state.playing = i; renderStrip(); } });
+      if (!said && turn === playTurn) await sayCards(strip, { onStep: stepOf(turn) });
+      endReading(turn);
     };
     const arabicDarija = getDarijaScript() !== 'latin' && (lang === 'dr' || state.lang === 'dr');
     const tenses = COACH_TENSES[arabicDarija ? 'dr-ar' : lang] || COACH_TENSES.fr;
     // Lot K (K1) : sur téléphone, la bande de routine ne prend plus de hauteur.
     // Il reste une seule pastille « ⏰ Maintenant : … », sur la ligne des onglets.
+    // Lot AL (A08-10) : le moteur ne conjugue pas l'anglais, l'espagnol, l'arabe… : pas de boutons Hier / Après sans effet.
+    const useful = state.strip.some((item) => !isExtraLang(item.lang)) && (!isExtraLang(state.lang) || getTense() !== 'present');
+    const tenseButton = ([code, text]) => h('button', {
+      type: 'button',
+      class: `coach-tense${getTense() === code ? ' active' : ''}`,
+      'aria-pressed': String(getTense() === code),
+      onclick: () => { setTense(code); refreshTenseHints(); renderStrip(); },
+    }, text);
     if (compact) {
       return h('div', { class: 'coach coach-inline' },
         h('button', { type: 'button', class: 'coach-sentence', title: 'Écouter la phrase', onclick: speakCoach },
-          h('strong', {}, `⏰ ${main}`)));
+          h('strong', {}, `⏰ ${main}`)),
+        // Lot AL (A19-15) : la phrase est à « Hier » ou « Après » : un bouton pour revenir à maintenant.
+        useful && getTense() !== 'present' ? tenseButton(tenses.find(([code]) => code === 'present')) : null);
     }
     return h('div', { class: 'coach' },
-      h('div', { class: 'coach-row' },
+      useful ? h('div', { class: 'coach-row' },
         h('span', { class: 'coach-icon', 'aria-hidden': 'true', title: 'Quand ?' }, '⏰'),
-        h('div', { class: 'coach-tenses', role: 'group', 'aria-label': 'Choisir le moment' },
-          tenses.map(([code, text]) => h('button', {
-            type: 'button',
-            class: `coach-tense${getTense() === code ? ' active' : ''}`,
-            'aria-pressed': String(getTense() === code),
-            onclick: () => { setTense(code); refreshTenseHints(); renderStrip(); },
-          }, text)))),
+        h('div', { class: 'coach-tenses', role: 'group', 'aria-label': 'Choisir le moment' }, tenses.map(tenseButton))) : null,
       h('button', { type: 'button', class: 'coach-sentence', title: 'Écouter la phrase', onclick: speakCoach },
         h('strong', {}, `🔊 ${main}`),
         sub && sub !== `FR · ${main}` ? h('small', {}, sub) : null));
@@ -297,7 +362,9 @@ export function createStripController(app) {
     // Maquette E03 : sans proposition du moteur, trois mots sûrs restent offerts, pris dans les cartes
     // déjà présentes (rien n’est inventé). « s’il te plaît » d’abord : c’est le mot qui répare une demande.
     const FALLBACK_IDS = ['c-base-s-il-te-plait', 'c-base-encore', 'c-base-fini'];
-    const fallback = state.modeling ? [] : FALLBACK_IDS.map((id) => state.cards.find((card) => card.id === id && passesChildFilter(card))).filter(Boolean);
+    // Lot AL (A08-19) : un mot déjà posé dans la phrase n'est pas proposé une 2e fois.
+    const used = new Set(state.strip.map((item) => item.card.id));
+    const fallback = state.modeling ? [] : FALLBACK_IDS.map((id) => state.cards.find((card) => card.id === id && passesChildFilter(card))).filter((card) => card && !used.has(card.id));
     // Maquette E03 : trois pastilles. Une seule proposition du moteur ne doit pas laisser
     // la rangée presque vide : on la complète avec les mots sûrs déjà présents sur ce téléphone.
     const next = state.modeling ? [] : [...hints, ...fallback.filter((card) => !hints.some((hint) => hint.id === card.id))].slice(0, 3);
@@ -331,31 +398,38 @@ export function createStripController(app) {
   const SAME_UTTERANCE_MS = 10000;
   let lastUtterance = { text: '', at: 0 };
   function noteUtterance() {
-    if (!state.strip.length) return;
+    // Lot AL (A08-16) : une phrase essayée par le parent en mode adulte n'est pas une phrase de l'enfant.
+    if (state.parent || isFallbackMode() || !state.strip.length) return;
     const text = state.strip.map((item) => label(item.card, item.lang)).join(' ');
     const now = Date.now();
     if (text === lastUtterance.text && now - lastUtterance.at < SAME_UTTERANCE_MS) return;
     lastUtterance = { text, at: now };
-    logOrtho({ protocol: 'aac_mlu', mlu: state.strip.length, target: text, spontaneous: !state.modeling }).catch(() => {});
+    logOrtho({ protocol: 'aac_mlu', mlu: state.strip.length, target: text, spontaneous: !state.modeling }).catch((error) => noter('utterance_measure_failed', error));
   }
 
   function setupStrip() {
     $('#btn-play').onclick = async () => {
+      if (alreadyReading()) return;
       // Lot 8 (L8-03) : Parler ne donne aucune récompense — la communication n'est jamais un jeu.
       noteUtterance();
-      const speaking = sayCards(state.strip, { onStep: (i) => { state.playing = i; renderStrip(); } });
+      const turn = startReading();
+      const step = stepOf(turn);
+      const strip = state.strip;
+      let finished = false;
+      const speaking = sayCards(state.strip, { onStep: (i) => { if (i === -1) finished = true; step(i); } });
       if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.strip.map((item) => item.card), source: state.modeling ? 'modele' : 'enfant', mode: 'phrase', lang: state.lang, page: 'phrase' });
-      await speaking;
+      const coupee = await speaking === COUPE;
+      endReading(turn);
       // v10.15 (pépite 11) : mode écho — « À toi ! » 2,5 s après la phrase, l'enfant imite.
-      if (echoPracticeEnabled() && state.strip.length && !state.modeling) showEchoCue();
+      // Lot AL (A08-17) : seulement si la phrase a été dite jusqu'au bout et n'a pas changé.
+      if (finished && !coupee && turn === playTurn && state.strip === strip && echoPracticeEnabled() && strip.length && !state.modeling) showEchoCue();
     };
     $('#btn-back').onclick = () => { state.strip = state.strip.slice(0, -1); renderStrip(); };
     // v10.1.3 : « Tout effacer » marche d'un simple toucher (l'appui long de la v9.9 ne marchait pas bien sur iPhone).
     // Pour une erreur, le bouton devient « ↩ » pendant 4 s : le toucher remet la phrase.
     const clearBtn = $('#btn-clear');
-    let undoStrip = null;
     let undoTimer = null;
-    const endUndo = () => {
+    endUndo = () => {
       clearTimeout(undoTimer); undoTimer = null; undoStrip = null;
       clearBtn.textContent = '✕'; clearBtn.classList.remove('undo');
       clearBtn.setAttribute('aria-label', 'Tout effacer');
@@ -378,7 +452,7 @@ export function createStripController(app) {
       undoStrip = state.strip; state.strip = []; state.playing = -1; renderStrip();
       clearBtn.textContent = '↩'; clearBtn.classList.add('undo');
       clearBtn.setAttribute('aria-label', 'Remettre la phrase');
-      undoTimer = setTimeout(endUndo, 4000);
+      undoTimer = setTimeout(() => { endUndo(); resetTenseWhenEmpty(); }, 4000);
     };
     $('#btn-lang').onclick = openLangPicker;
     // v10.23 (pépite 1) : basculer ne touche ni les positions ni la phrase — chaque mot déjà posé garde sa langue,

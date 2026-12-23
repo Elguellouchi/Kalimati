@@ -77,6 +77,9 @@ export const resetSuggestions = () => { history = { uni: {}, bi: {} }; return db
 export const TREMOR_PX = 14;
 export const steadyHandEnabled = () => Boolean(touch.steadyHand);
 export const echoPracticeEnabled = () => Boolean(touch.echo);
+// Lot AL (A08-07, A08-51) : lus par tap-engine.js quand le doigt se pose, avant de faire partir la voix.
+export const appuiDemande = () => Number(touch.holdMs) || 0;
+export const repriseDemandee = () => Number(touch.repeatMs) || 0;
 
 export function trackPress(el) {
   let downAt = 0;

@@ -21,7 +21,7 @@ has('modules/tap-engine.js', /export function bindTap/, 'bindTap doit être expo
 has('modules/tap-engine.js', /export function tapFeedback/, 'tapFeedback doit être exposé');
 has('modules/tap-engine.js', /touchAllowed\(pressMs\)/, 'le moteur applique le toucher adapté du parent');
 has('modules/tap-engine.js', /movedPx > TREMOR_PX/, 'le moteur applique l’anti-tremblement du parent');
-has('modules/tap-engine.js', /import \{ trackPress, touchAllowed, steadyHandEnabled, TREMOR_PX \} from '\.\/aac-plus\.js'/, 'le moteur réutilise les réglages d’aac-plus.js');
+has('modules/tap-engine.js', /import \{ trackPress, touchAllowed, steadyHandEnabled, TREMOR_PX[^}]*\} from '\.\/aac-plus\.js'/, 'le moteur réutilise les réglages d’aac-plus.js');
 // Le moteur est précaché, sinon la barre tactile manque hors-ligne.
 has('sw.js', /\.\/modules\/tap-engine\.js/, 'sw.js doit précacher le moteur tactile');
 // Une seule implémentation : l'ancien filtre copié-collé dans app.js a disparu.

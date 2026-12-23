@@ -1,10 +1,9 @@
 // views-home.js — écran d'accueil et état des voix amazighes.
 // v10.62 : section déplacée telle quelle depuis modules/views.js (Lot 17, LCode-03).
-// Dépendances : util, speech, clinic-i18n, nour, languages, section-i18n, version,
-//   study-mode, voice-packs, aba.
+// Dépendances : util, speech, clinic-i18n, languages, parler-textes, version, study-mode, voice-packs, aba, error-log.
 // API exportée : createHomeViews(app, { openSpace, wordOfWeekBox }).
 // État partagé : state.lang, state.parent (lecture seule).
-// Journal erreurs : aucun type émis ici (lecture seule des statuts des voix).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (date de la sauvegarde illisible).
 // Tests : tools/e2e/ (accueil, mot de la semaine) ; tools/test-lot4-qualite.mjs.
 import { h, svgNode } from './util.js';
 import * as db from '../db.js';
@@ -12,6 +11,8 @@ import { backupAgeDays, backupReminderNeeded } from './backup-reminder.js';
 import { lastAmazighPlay, speak } from '../speech.js';
 import { clinicT } from './clinic-i18n.js';
 import { isAmazighLang, langInfo, ui } from './languages.js';
+import { texteParler } from './parler-textes.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { APP_VERSION } from './version.js';
 import { isStudyMode, tileVisibleInStudy } from './study-mode.js';
 import { amazighAutoStep, amazighVoiceStatus, autoInstallAmazighVoicePack, retryAmazighVoicePack } from './voice-packs.js';
@@ -91,6 +92,7 @@ export function createHomeViews(app, deps) {
       node.textContent = text;
       node.classList.toggle('late', backupReminderNeeded(days));
     }).catch(() => {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'backup_age_read_failed', { module: 'modules/views-home.js', sev: 'warn' });
       if (node.isConnected) node.textContent = 'Sauvegarde : voir les réglages';
     });
   }
@@ -104,6 +106,7 @@ export function createHomeViews(app, deps) {
     return parts.join(' · ');
   }
 
+  const spokenLang = () => (isAmazighLang(state.lang) ? 'fr' : state.lang); // aucune voix du téléphone ne lit l'amazigh
   function homeScreen() {
     const kidName = firstName(state.lang);
     const hello = `${ui('hello', state.lang)} ${kidName} !`;
@@ -112,13 +115,14 @@ export function createHomeViews(app, deps) {
     const firstRunCallout = app.onboardingCallout?.() || null;
     // Quatre tuiles pastel, une par espace (E01/P01).
     const tiles = h('div', { class: 'home-grid' }, HOME_TILES.filter(([id]) => tileVisibleInStudy(id)).map(([id, icon, subKey, cls]) => h('button', {
-      type: 'button', class: `home-tile ${cls}`, onclick: () => { sayMenu(id); openSpace(id); },
+      // Lot AL (A08-11) : l'écran d'abord, la voix ensuite, dans le même toucher. Changer d'écran coupe la voix en cours.
+      type: 'button', class: `home-tile ${cls}`, onclick: () => { openSpace(id); sayMenu(id); },
     }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon(icon, 24)), h('strong', {}, ui(id, state.lang)), h('small', {}, ui(subKey, state.lang)))));
     // v10.15 : les ateliers cliniques ont une grande tuile à part (séance guidée, matrices, cahier de vie…).
     // Lot 8 (L8-02) : en mode étude, ils contiennent le ballon et le masque : la tuile est cachée.
     const clinicTile = !isStudyMode() ? h('button', {
       type: 'button', class: 'home-tile tile-clinic',
-      onclick: () => { speak(clinicT('clinic', 'fr')); openSpace('clinique'); },
+      onclick: () => { openSpace('clinique'); speak(clinicT('clinic', spokenLang()), { lang: spokenLang() }); },
     }, h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)), h('strong', {}, clinicT('tClinic', state.lang)), h('small', {}, clinicT('sClinic', state.lang))) : null;
     // E16 : en mode étude, l’atelier reste visible mais derrière un cadenas : jamais les jeux seuls.
     const studyAtelier = isStudyMode() ? h('button', {
@@ -127,7 +131,7 @@ export function createHomeViews(app, deps) {
     },
     h('span', { class: 'ht-icon', 'aria-hidden': 'true' }, appIcon('sparkle', 24)),
     h('strong', {}, clinicT('tClinic', state.lang)),
-    h('small', { class: 'ht-note' }, 'Avec un adulte ', appIcon('lock', 13))) : null;
+    h('small', { class: 'ht-note' }, `${texteParler('avecAdulte', state.lang)} `, appIcon('lock', 13))) : null;
     return h('div', { class: 'screen home' },
       parentModeBanner(),
       // Lot L (L3-d) : le ciel du moment, sans animation, lisible dans les trois thèmes.
@@ -135,7 +139,7 @@ export function createHomeViews(app, deps) {
       // E16 : le mode étude se dit en une ligne douce, au-dessus de l’accueil.
       isStudyMode() ? h('p', { class: 'ds-banner ds-banner--info study-banner', role: 'status' },
         h('span', { class: 'ds-banner-icon', 'aria-hidden': 'true' }, appIcon('book', 18)),
-        h('span', {}, 'Mode étude — jeux guidés seulement')) : null,
+        h('span', {}, texteParler('modeEtude', state.lang))) : null,
       // Lot design B : la première ouverture est un encart à part, au-dessus du flux enfant.
       firstRunCallout,
       // Lot X (L X-15) : carte « Pour cette période » en mode adulte seulement.
@@ -162,7 +166,7 @@ export function createHomeViews(app, deps) {
         // Lot U : en mode adulte, le profil de l'appareil se lit et se change ici.
         app.profileLine?.() || null),
       // P01 : en mode parent, la même ligne dit aussi l’essai et le nombre d’enfants.
-      h('p', { class: 'app-version' }, state.parent ? parentVersionLine() : `Kalimati ${APP_VERSION} · tout reste dans ce téléphone`),
+      h('p', { class: 'app-version' }, state.parent ? parentVersionLine() : texteParler('version', state.lang, { v: APP_VERSION })),
       // Les ateliers cliniques restent accessibles, sous la ligne de version :
       // les maquettes E01 et P01 montrent d'abord les quatre espaces et la porte adulte.
       clinicTile,
@@ -182,6 +186,7 @@ export function createHomeViews(app, deps) {
       line,
       h('button', {
         type: 'button',
+        id: 'amz-open',
         class: 'amz-open',
         onclick: () => app.nav?.openScreen?.(() => amazighVoicesScreen(app.nav, state, homeScreen), homeScreen),
       }, appIcon('mic', 16), 'Voir les voix amazighes'));
@@ -218,7 +223,9 @@ export function createHomeViews(app, deps) {
     if (s.downloading) text = `⏳ Voix ${name} : ${s.done} sur ${s.total} arrivées…`;
     else if (!s.loaded) text = `⏳ Voix ${name} : lecture dans le téléphone…`;
     else if (s.expected && s.pack && s.pack < s.expected) { text = `🔊 Voix ${name} : ${s.pack} cartes sur ${s.expected}${kind}.`; retry = !s.declined; }
-    else if (s.ready) text = `🔊 Voix ${name} prêtes : ${s.ready} cartes${kind}.`;
+    // Lot AL (A08-47) : s.ready compte aussi les voix enregistrées par le parent. Une seule voix à lui faisait dire
+    // « Voix prêtes » alors que le pack n'était pas arrivé, et cachait « Réessayer ».
+    else if (s.pack) text = `🔊 Voix ${name} prêtes : ${s.pack} cartes${kind}.`;
     else if (s.declined) text = `🔇 Voix ${name} : pack supprimé. Pour le remettre : Progrès › Voix amazighes.`;
     else if (s.waiting) {
       // v10.7.3 : si l'attente dure, on dit à quelle étape (pour comprendre un blocage) et on propose Réessayer.
@@ -230,19 +237,14 @@ export function createHomeViews(app, deps) {
     }
     else if (s.failed) { text = `⚠️ Voix ${name} pas encore arrivées : ${s.failed}.`; retry = true; }
     else { text = `🔇 Voix ${name} pas encore dans le téléphone.`; retry = true; }
+    const own = s.loaded && !s.downloading ? s.ready - s.pack : 0;
     const note = amazighPlayNote();
     line.replaceChildren(
       h('p', {}, text, retry ? h('button', {
         type: 'button', class: 'btn ghost amz-retry',
         onclick: () => { retryAmazighVoicePack(state.lang); fillAmazighVoiceLine(line); },
       }, '🔄 Réessayer') : null),
-      // Maquette E17 : la fiche complète des voix amazighes s'ouvre en pleine page.
-      h('button', {
-        type: 'button', class: 'btn ghost tiny', id: 'amz-open',
-        onclick: () => import('./amazigh-voices-screen.js')
-          .then(({ amazighVoicesScreen }) => app.nav.openScreen(() => amazighVoicesScreen(app.nav, state), () => homeScreen()))
-          .catch(() => {}),
-      }, 'Voir les voix'),
+      own > 0 ? h('p', {}, own > 1 ? `🎙️ ${own} cartes enregistrées par vous.` : '🎙️ 1 carte enregistrée par vous.') : null,
       note ? h('p', {}, note) : null);
   }
 

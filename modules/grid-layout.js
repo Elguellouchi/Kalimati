@@ -1,10 +1,10 @@
 // Fichier : modules/grid-layout.js
 // Rôle : planification motrice — une place fixe par taille de grille, jamais déplacée sans action adulte.
 // Version : v10.62 (Lot 17) — en-tête documentaire LCode-20.
-// Dépendances : data.js (tailles de grille).
-// API exportée : GRID_SIZES, ensurePositions, assignPositions, nextFreeSlot, moveCard, moveNeedsConfirmation, relayout, layoutFingerprint, layoutFingerprintMismatch, mergeCardLayout.
+// Dépendances : aucune.
+// API exportée : GRID_SIZES, ensurePositions, assignPositions, nextFreeSlot, cardAt, freeRestoredPlaces, moveCard, moveNeedsConfirmation, relayout, layoutFingerprint, layoutFingerprintMismatch, mergeCardLayout.
 // État partagé : positions des cartes (card.positions), aucune mutation de state.
-// Tests : tools/test-grid-layout.mjs.
+// Tests : tools/test-grid-layout.mjs, tools/test-lot-al-a08.mjs.
 // Planification motrice : chaque carte garde une place fixe PAR TAILLE de grille (`positions`), pour que
 // l'enfant mémorise le geste. Changer de taille ne déplace JAMAIS une carte : la place de la nouvelle
 // taille est calculée une seule fois, puis figée. Une carte masquée garde sa place (case vide invisible).
@@ -37,21 +37,39 @@ function activeCols(card) {
   return matching || filled[0] || 4;
 }
 
+// Lot AL (A08-63) : une carte placée pareil en 2 et en 4 colonnes ne dit pas à elle seule quelle taille est
+// active. Toutes les cartes du dossier ensemble le disent : c'est la taille qui leur correspond le plus
+// souvent (la plus grande en cas d'égalité). Rend 0 si aucune taille ne correspond.
+function activeColsOf(list) {
+  let best = 0;
+  let score = 0;
+  for (const cols of GRID_SIZES) {
+    const same = list.filter((card) => {
+      const place = placeIn(card, cols);
+      return place && place.row === card.gridRow && place.col === card.gridCol;
+    }).length;
+    if (same && same >= score) { best = cols; score = same; }
+  }
+  return best;
+}
+
 // Rang de la carte dans l'ordre de lecture de sa taille active (ligne, puis colonne).
-function readingIndex(card) {
+function readingIndex(card, fromCols = 0) {
   const row = Number(card.gridRow);
   const col = Number(card.gridCol);
   if (!(row >= 1) || !(col >= 1)) return 0;
-  return (row - 1) * activeCols(card) + (col - 1);
+  const width = fromCols && col <= fromCols ? fromCols : activeCols(card);
+  return (row - 1) * width + (col - 1);
 }
 
 // Règle L2-03 : place d'une carte dans une taille jamais utilisée. Ordre de lecture de la taille active,
 // rempli de gauche à droite, de haut en bas dans la nouvelle taille. Calculée une fois, puis figée :
 // une place déjà enregistrée n'est jamais retouchée (même si `occupied` la signale).
-export function ensurePositions(card, cols, occupied = new Set()) {
+// fromCols (facultatif) : taille active du dossier, voir activeColsOf().
+export function ensurePositions(card, cols, occupied = new Set(), fromCols = 0) {
   const existing = placeIn(card, cols);
   if (existing) return existing;
-  let index = readingIndex(card);
+  let index = readingIndex(card, fromCols);
   for (;;) {
     const slot = placeAt(index, cols);
     if (!occupied.has(slotKey(slot.row, slot.col))) return slot;
@@ -68,8 +86,9 @@ function plannedSlots(list, cols) {
     if (place) taken.add(slotKey(place.row, place.col));
   }
   const missing = list.filter((card) => !placeIn(card, cols)).sort(readingOrder);
+  const fromCols = activeColsOf(list);
   for (const card of missing) {
-    const place = ensurePositions(card, cols, taken);
+    const place = ensurePositions(card, cols, taken, fromCols);
     taken.add(slotKey(place.row, place.col));
   }
   return taken;
@@ -98,8 +117,9 @@ export function assignPositions(cards, cols) {
     }
     const missing = list.filter((card) => !places.has(card.id)).sort(readingOrder);
     const taken = new Set([...places.values()].map((place) => slotKey(place.row, place.col)));
+    const fromCols = activeColsOf(list);
     for (const card of missing) {
-      const place = ensurePositions(card, cols, taken);
+      const place = ensurePositions(card, cols, taken, fromCols);
       places.set(card.id, place);
       taken.add(slotKey(place.row, place.col));
     }
@@ -128,6 +148,28 @@ export function nextFreeSlot(cards, cat, cols) {
   return { gridRow: place.row, gridCol: place.col, positions };
 }
 
+// Lot AL (A08-02) : la carte (visible ou masquée) qui occupe déjà cette case du dossier, ou null.
+export function cardAt(cards, cat, row, col, exceptId = null) {
+  return cards.find((c) => c.id !== exceptId && c.cat === cat && c.gridRow === row && c.gridCol === col) || null;
+}
+
+// Lot AL (A08-31) : « Annuler » une suppression rend la carte à sa place. Si une autre carte y a été posée entre
+// temps, dans une taille de grille, la carte rendue prend la première case libre de cette taille : l'autre ne bouge pas.
+export function freeRestoredPlaces(cards, card, cols) {
+  const same = cards.filter((c) => c.id !== card.id && c.cat === card.cat);
+  const positions = { ...(card.positions && typeof card.positions === 'object' ? card.positions : {}) };
+  let free = null;
+  for (const size of GRID_SIZES) {
+    const place = placeIn(card, size);
+    if (!place || !same.some((c) => { const p = placeIn(c, size); return p && p.row === place.row && p.col === place.col; })) continue;
+    free = free || nextFreeSlot(same, card.cat, cols).positions;
+    positions[sizeKey(size)] = free[sizeKey(size)];
+  }
+  if (!free) return card;
+  const place = positions[sizeKey(cols)] || { row: card.gridRow, col: card.gridCol };
+  return { ...card, positions, gridRow: place.row, gridCol: place.col };
+}
+
 // Déplacement par le parent : seulement la place de la taille active (`cols`). Les autres tailles
 // gardent leur place. Si la case est prise, les deux cartes échangent leur place.
 export function moveCard(cards, cardId, row, col, cols) {
@@ -146,8 +188,11 @@ export function moveCard(cards, cardId, row, col, cols) {
 // L2-07 : un déplacement par le parent change le geste appris par l'enfant. L'éditeur demande
 // confirmation (2 touchers) seulement pour un vrai déplacement : une carte jamais placée, la même
 // case, ou une colonne hors de la taille active ne demandent rien.
-export function moveNeedsConfirmation(card, row, col, cols) {
+// Lot AL (A08-02) : `occupied` = la case visée porte déjà une autre carte. Elle quitterait sa place : on demande
+// toujours, même pour une carte nouvelle ou qui change de catégorie.
+export function moveNeedsConfirmation(card, row, col, cols, occupied = false) {
   if (!card || !Number.isInteger(row) || !Number.isInteger(col) || row < 1 || col < 1 || col > cols) return false;
+  if (occupied) return true;
   if (!Number.isInteger(card.gridRow) || !Number.isInteger(card.gridCol)) return false;
   return !(card.gridRow === row && card.gridCol === col);
 }

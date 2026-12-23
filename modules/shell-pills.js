@@ -3,10 +3,10 @@
 //   - la pilule « Sauvegarde · il y a N j » (mode parent) ouvre directement la section sauvegarde ;
 //   - la pilule « Hors-ligne · tout fonctionne » et le bandeau X01 disent l'état du réseau, sans rouge ni son ;
 //   - le bandeau X07 propose « Plus tard » ou « Redémarrer maintenant » quand une version attend.
-// Dépendances : util.js, error-log.js. État partagé : aucun. Tests : e2e critical-flows.
-import { h } from './util.js';
+// Dépendances : error-log.js, languages.js, lot-l-i18n.js. État partagé : aucun. Tests : e2e critical-flows, tools/test-lot-al-a08.mjs.
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { formatDarijaText } from './languages.js';
+import { lotLText } from './lot-l-i18n.js';
 
 // Texte court de la pilule, à partir du nombre de jours déjà calculé par showBackupAge().
 export function backupPillText(days) {
@@ -22,12 +22,11 @@ export function paintBackupPill(days, parent) {
   if (label) label.textContent = backupPillText(days);
 }
 
-// X09 : le bouton calme suit la langue choisie, comme le bouton toilettes.
+// X09 : le bouton calme suit la langue choisie, comme le bouton toilettes. Lot AL (A08-53) : les onze langues.
 export function paintCalmLabel(lang) {
   const label = document.querySelector('#calm span');
   if (!label) return;
-  label.textContent = lang === 'ar' ? 'هدوء'
-    : lang === 'dr' ? formatDarijaText({ ar: 'هدوء', dr: 'Hdo2' }) : 'Calme';
+  label.textContent = lang === 'dr' ? formatDarijaText({ ar: 'هدوء', dr: 'Hdo2' }) : lotLText('calm', lang);
 }
 
 export function setupShellPills() {
@@ -65,11 +64,15 @@ function setupUpdateBanner() {
   const later = document.getElementById('update-later');
   const now = document.getElementById('update-now');
   let waiting = null;
+  // Lot AL (A08-48) : le bandeau s'adresse au parent. Devant l'enfant, un toucher sur « Redémarrer maintenant »
+  // rechargeait l'application et effaçait sa phrase. La mise à jour se fait de toute façon en arrière-plan.
+  const paint = () => { banner.hidden = !(waiting && document.body.classList.contains('parent')); };
   const show = (worker) => {
     if (!worker || !navigator.serviceWorker.controller) return;
     waiting = worker;
-    banner.hidden = false;
+    paint();
   };
+  document.addEventListener('kalimati-parent', paint);
   navigator.serviceWorker.ready.then((reg) => {
     if (reg.waiting) show(reg.waiting);
     reg.addEventListener('updatefound', () => {
@@ -78,7 +81,7 @@ function setupUpdateBanner() {
       fresh.addEventListener('statechange', () => { if (fresh.state === 'installed') show(reg.waiting || fresh); });
     });
   }).catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_maj_indisponible', { module: 'modules/shell-pills.js', sev: 'warn' }));
-  if (later) later.onclick = () => { banner.hidden = true; };
+  if (later) later.onclick = () => { waiting = null; paint(); };
   if (now) now.onclick = () => {
     banner.hidden = true;
     try { waiting?.postMessage({ type: 'SKIP_WAITING' }); } catch {
@@ -87,6 +90,3 @@ function setupUpdateBanner() {
     navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
   };
 }
-
-// Utile aux écrans qui fabriquent leur propre bandeau : la même pilule, jamais un emoji.
-export const shellPill = (text, cls = '') => h('span', { class: `util ${cls}`.trim() }, text);

@@ -501,7 +501,8 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
   // conjugue pas encore ces langues : on assemble leurs mots traduits dans leur forme vocale. Plus
   // jamais de repli silencieux vers le français (exigence du cahier des charges §3.1).
   const extraCodes = stripItems.map((it) => it?.lang).filter(Boolean);
-  const extraLang = extraCodes.length === stripItems.length && extraCodes.length > 1
+  // Lot AL (A08-10) : dès le premier mot ; avant, un seul mot anglais affichait « le pain » dans le bandeau.
+  const extraLang = extraCodes.length === stripItems.length && extraCodes.length >= 1
     && extraCodes.every((l) => l === extraCodes[0]) && extraCodes[0] !== 'fr' && extraCodes[0] !== 'dr' && !isAmazighLang(extraCodes[0])
     ? extraCodes[0] : null;
   const sentenceExtra = extraLang

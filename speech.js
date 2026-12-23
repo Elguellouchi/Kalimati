@@ -668,9 +668,18 @@ export function buildNaturalSentence(items, lang = 'fr') {
 
 // v9.13 : dit la phrase conjuguée entière (bouton « ✨ » sous la bande). Voix du téléphone.
 // Darija : seulement si le téléphone a une voix arabe. Sinon on renvoie false et l'appelant rejoue les mots un par un (fichiers sons).
-export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', lang = 'fr', cards = [], tense = 'present' } = {}) {
+export async function sayNaturalSentence({ sentenceFr = '', sentenceAr = '', sentenceExtra = '', extraLang = null, lang = 'fr', cards = [], tense = 'present' } = {}) {
   // v10.7 : pas de voix du téléphone en amazigh : l'appelant rejoue les mots un par un (voix du parent ou du pack).
   if (isAmazighLang(lang)) return false;
+  // Lot AL (A08-09, A03-10) : en anglais, espagnol, arabe…, la phrase affichée est aussi la phrase dite ; avant, la voix
+  // disait la phrase française (ou rien en arabe). Une carte enregistrée par le parent, ou un compteur chinois
+  // (« 一个苹果 ») ou un mot sans traduction : l'appelant dit les cartes une par une, dans leur langue.
+  if (extraLang) {
+    if (!sentenceExtra || cards.some(({ card }, i) => !card || recordingFor(card, extraLang) || !hasWord(card, extraLang) || zhClassifierAt(cards, i))) return false;
+    stopSpeaking();
+    await speak(sentenceExtra, { lang: extraLang, duParent: true });
+    return true;
+  }
   if (lang === 'dr') {
     if (!sentenceAr || !arabicVoiceLikely()) return false;
     // Lot AG : phrase égale aux cartes mises bout à bout, avec un morceau sans son : l'appelant dit les cartes une par une

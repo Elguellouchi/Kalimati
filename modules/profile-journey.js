@@ -19,7 +19,7 @@ import { appIcon } from './ui-icons.js';
 import { LANGS, htmlDirFor } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { ONBOARDING_KEY } from './onboarding.js';
-import { setStudyMode } from './study-mode.js';
+import { setStudyMode, spaceVisibleInStudy } from './study-mode.js';
 import {
   PROFILE_IDS, PROFILES, profileStrings, readUsageProfile, writeUsageProfile,
   profileDestinations, profileHomeDoors, isProfileId,
@@ -151,7 +151,10 @@ export function createProfileJourney(app) {
         body));
     }
 
+    let finishing = false; // Lot AL (A20-06) : un double toucher ne termine pas le démarrage deux fois
     async function complete() {
+      if (finishing) return;
+      finishing = true;
       try {
         writeUsageProfile(profileId);
         // L'encart parent ne revient plus : ce téléphone a déjà son démarrage.
@@ -162,10 +165,14 @@ export function createProfileJourney(app) {
         // Fin du démarrage : un adulte est devant l'écran, les espaces adultes s'ouvrent.
         // Il referme le cadenas d'un toucher, comme d'habitude.
         if (dest?.adult) state.parent = true;
-        await goTo(dest);
+        // Lot AL (A08-49) : tout redessiner d'abord, ouvrir l'écran choisi ensuite. Avant, le tableau de bord
+        // redessiné recouvrait « Noter une séance » qui venait de s'ouvrir.
         if (typeof app.renderAll === 'function') app.renderAll();
+        await goTo(dest);
       } catch (error) {
         warn('profile_finish_failed', error);
+      } finally {
+        finishing = false;
       }
     }
 
@@ -182,7 +189,8 @@ export function createProfileJourney(app) {
     return h('section', { class: 'profile-home', 'data-profile': profileId, 'aria-label': t[`homeTitle_${profileId}`] },
       h('h2', { class: 'profile-home-title' }, appIcon(PROFILES[profileId].icon, 18), t[`homeTitle_${profileId}`]),
       h('div', { class: 'profile-home-doors' }, doors.map((dest) => {
-        const locked = dest.adult && !state.parent;
+        // Lot AL (A21-21) : en mode étude, une porte vers un espace caché reste fermée pour l'enfant.
+        const locked = (dest.adult || !spaceVisibleInStudy(dest.space)) && !state.parent;
         return h('button', {
           type: 'button', class: `profile-home-door${locked ? ' is-locked' : ''}`, 'data-dest': dest.id,
           'aria-disabled': locked ? 'true' : null,
