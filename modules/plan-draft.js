@@ -76,13 +76,10 @@ export function removeDraft(drafts, code) {
   return normalizeDrafts(next);
 }
 
-// Le brouillon gardé passe avant la fiche reçue ; un brouillon vide laisse la fiche décider.
+// Le brouillon gardé passe avant la fiche reçue. Lot AL (A07-23) : même vide. Le praticien l'a vidé et gardé ; avant, les
+// anciens objectifs revenaient et partaient à la famille. « Reprendre les choix de la fiche » les ramène s'il le veut.
 export function listsForPlan(draft, brief) {
-  const draftFocus = activeFocusOf(draft && draft.focus);
-  const draftPinned = activePinnedOf(draft && draft.pinned);
-  if (draftFocus.length || draftPinned.length) {
-    return { focus: draftFocus, pinned: draftPinned, source: 'draft' };
-  }
+  if (draft) return { focus: activeFocusOf(draft.focus), pinned: activePinnedOf(draft.pinned), source: 'draft' };
   const briefFocus = activeFocusOf(brief && brief.focus);
   const briefPinned = activePinnedOf(brief && brief.pinned);
   if (briefFocus.length || briefPinned.length) {

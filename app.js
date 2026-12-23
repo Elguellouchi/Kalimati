@@ -282,7 +282,7 @@ function renderView() {
   if (state.space === 'clinique') {
     lazyView(view, 'clinique', () => import('./modules/clinique.js').then(({ clinicHome, closeClinic }) => {
       closeClinicRef = closeClinic;
-      return clinicHome({ lang: state.lang, cards: state.cards, parent: state.parent });
+      return clinicHome({ lang: state.lang, cards: state.cards, parent: state.parent, onlyReviewed: state.onlyReviewed });
     }));
     return;
   }

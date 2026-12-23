@@ -3,12 +3,12 @@
 // rien n'est recréé, aucun bouton ne perd son onclick déjà posé par backup-ui / obf / share / qr / pause.
 // Lot I (I6, écran P02) : en-tête « Réglages parent · Sami · 1 enfant sur ce téléphone », six lignes
 // avec icône SVG locale, et un bandeau bas qui rappelle qu'aucune donnée ne part du téléphone.
-// Dépendances : modules/util.js (h, svgNode), modules/ui-icons.js (appIcon, uiIcon),
+// Dépendances : modules/util.js (h, svgNode), modules/ui-icons.js (appIcon),
 // modules/aba.js (firstName), modules/child-profiles.js (listChildren), modules/error-log.js, modules/store-app.js (Lot AB).
 // API exportée : setupParentHub, HUB_SECTIONS.
 // État partagé : aucun (les sections fermées sont gardées dans localStorage, préfixées « essai- »).
 // Journal erreurs : oui, sans donnée personnelle.
-// Tests : tools/test-design-c.mjs ; e2e critical-flows (barre ouverte, #cols visible).
+// Tests : tools/test-design-c.mjs, tools/test-lot-al-a07.mjs ; e2e critical-flows (barre ouverte, #cols visible).
 
 import { h, svgNode } from './util.js';
 import { appIcon } from './ui-icons.js';
@@ -38,17 +38,14 @@ function rowIcon(name, size = 18) {
   return svgNode(`<svg class="hub-svg" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`);
 }
 
-function bannerIcon(markup) {
-  return svgNode(markup);
-}
-
 // Ordre volontaire : ce que le parent règle le plus souvent d'abord, l'aide à la fin.
+// Lot AL (A07-45) : chaque résumé dit ce qu'il y a vraiment dessous. Les autres enfants et le thème sont dans Progrès.
 export const HUB_SECTIONS = [
-  { id: 'profil', icon: 'user', title: 'Enfant et profil', note: 'Prénom, photos, autres enfants' },
+  { id: 'profil', icon: 'user', title: 'Enfant et profil', note: 'Prénom, photos, carnet du jour, plan reçu' },
   { id: 'grille', icon: 'grid', title: 'Grille et cartes', note: 'Taille, ordre, mots, photos, voix' },
   { id: 'sauvegarde', icon: 'save', title: 'Sauvegarde et restauration', note: 'JSON ou chiffré · état de la sauvegarde' },
   { id: 'partage', icon: 'share', title: 'Partage', note: 'Lien, QR, fiche pour l’orthophoniste' },
-  { id: 'apparence', icon: 'palette', title: 'Apparence et lecture', note: 'Langue, chiffres, thème' },
+  { id: 'apparence', icon: 'palette', title: 'Apparence et lecture', note: 'Langue, chiffres' },
   { id: 'aide', icon: 'life-buoy', title: 'Aide et confidentialité', note: 'Tout reste sur ce téléphone' },
 ];
 
@@ -91,7 +88,8 @@ function rememberClosed(closed) {
 function mirrorBackupState(age, badge) {
   if (!age || !badge) return;
   const sync = () => {
-    const text = (age.textContent || '').replace(/^[✅⚠️]\s*/u, '').trim();
+    // Lot AL (A07-46) : « ⚠️ » compte deux signes ; il en restait un, invisible, devant le texte.
+    const text = (age.textContent || '').replace(/^(?:✅|⚠\uFE0F?)\s*/u, '').trim();
     badge.textContent = text || 'État à vérifier';
     badge.classList.toggle('late', age.classList.contains('late'));
   };
@@ -111,22 +109,32 @@ function fill(body, nodes) {
 }
 
 // En-tête de l'écran P02 : titre, prénom réel et nombre d'enfants réellement enregistrés.
-function hubIntro() {
-  const name = firstName('fr');
+function hubSubtitle() {
   let count = 1;
-  try { count = Math.max(1, listChildren().length); } catch { count = 1; }
-  const sub = `${name} · ${count} enfant${count > 1 ? 's' : ''} sur ce téléphone`;
+  try { count = Math.max(1, listChildren().length); } catch {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'parent_hub_children_failed', { module: 'modules/parent-hub.js', sev: 'warn' });
+  }
+  return `${firstName('fr')} · ${count} enfant${count > 1 ? 's' : ''} sur ce téléphone`;
+}
+
+function hubIntro() {
+  const sub = h('p', { class: 'hub-screen-sub' }, hubSubtitle());
+  // Lot AL (A07-43) : le panneau est fabriqué une seule fois. Son sous-titre est relu à chaque changement d'écran ou de mode.
+  document.addEventListener('kalimati-parent', () => {
+    const text = hubSubtitle();
+    if (sub.dataset.fr !== text) { sub.dataset.fr = text; sub.textContent = text; }
+  });
   const back = h('button', {
     type: 'button',
     class: 'hub-back',
-    'aria-label': 'Revenir à l’enfant',
+    'aria-label': 'Fermer les réglages', // Lot AL (A07-44) : cette flèche ferme le panneau, elle ne remet pas le cadenas
     onclick: () => byId('pb-toggle')?.click(),
   }, appIcon('arrow-left', 18));
 
   return h('div', { class: 'hub-intro' },
     h('div', { class: 'hub-intro-text' },
       h('h2', { class: 'hub-screen-title' }, 'Réglages parent'),
-      h('p', { class: 'hub-screen-sub' }, sub)),
+      sub),
     back);
 }
 
@@ -155,7 +163,6 @@ export function setupParentHub() {
     ],
     grille: [labelFor('cols'), byId('relayout'), byId('pause')],
     sauvegarde: [
-      byId('backup-reminder'),
       byId('export'),
       backupState,
       labelFor('backup-media'),

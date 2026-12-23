@@ -1,23 +1,29 @@
 // Fichier : modules/cabinet-plan.js
 // Rôle : Lot X — envoyer un plan depuis le cabinet et recevoir/appliquer un plan côté famille.
 // Version : v10.93 (Lot X, L X-14, L X-15, L X-17).
-// Dépendances : db.js, util.js, ui-icons.js, languages.js, error-log.js, backup.js (deliverBackup),
-//   focus-goals.js, plan-file.js, tips-cards.js, brief-i18n.js.
+// Dépendances : db.js, util.js, languages.js, error-log.js, backup.js (deliverBackup), focus-goals.js, plan-file.js,
+//   tips-cards.js, brief-i18n.js, section-i18n.js (titres des objectifs), deux-touchers.js, ecran-arabe.js.
 // API exportée : sendPlanButton, planImportBox.
 // État partagé : réglages IndexedDB « focusGoals » et « pinnedTips ».
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, sans donnée personnelle.
-// Tests : tools/test-lot-x.mjs, tools/e2e/lot-x-outils-pro.spec.mjs.
+// Tests : tools/test-lot-x.mjs, tools/test-lot-al-a07.mjs, tools/e2e/lot-x-outils-pro.spec.mjs.
 
 import * as db from '../db.js';
-import { h, btn, dayKey } from './util.js';
+import { h, dayKey } from './util.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { deliverBackup } from '../backup.js';
-import { FOCUS_KEY, PINNED_KEY, normalizeFocus, normalizePinned } from './focus-goals.js';
+import { FOCUS_KEY, PINNED_KEY, activeFocus, activePinned } from './focus-goals.js';
 import { buildPlan, readPlan, planFileName, applyPlanLists } from './plan-file.js';
 import { tipById, tipText } from './tips-cards.js';
 import { briefT } from './brief-i18n.js';
 import { GOALS } from './goals.js';
+import { goalTitle } from './section-i18n.js';
+import { deuxTouchers } from './deux-touchers.js';
+import { arabicText } from './ecran-arabe.js';
+
+const PLAN_MAX_BYTES = 65536; // un plan fait moins de 2 Ko : un fichier énorme n'est pas un plan (A18-09)
+const CODE_IN_NAME = /KALI-[A-HJ-NP-Z2-9]{4}/;
 
 function warn(code, error) {
   logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'cabinet-plan.js', sev: 'warn' });
@@ -38,7 +44,7 @@ function dirOf(lang) {
   return 'ltr';
 }
 
-const goalTitleOf = (goalId) => GOALS.find((goal) => goal.id === goalId)?.title || goalId;
+const goalTitleOf = (goalId, lang) => { const goal = GOALS.find((one) => one.id === goalId); return goal ? goalTitle(goal, lang) : goalId; };
 
 function announcePlanChange() {
   try { window.dispatchEvent(new CustomEvent('kalimati-period-changed')); } catch (error) { warn('plan_announce_failed', error); }
@@ -82,11 +88,11 @@ export function sendPlanButton({ code, latest = null, lang = 'fr', onStatus = nu
         const plan = buildPlan({ focus, pinned, day });
         const name = planFileName(code, day);
         const file = new File([JSON.stringify(plan, null, 2)], name, { type: 'application/json;charset=utf-8' });
-        const outcome = await deliverBackup(file);
+        const outcome = await deliverBackup(file, { title: arabicText('Plan Kalimati') }); // A07-51 : plus « Sauvegarde Kalimati »
         report(outcome === 'cancelled' ? '' : t('planSent'));
       } catch (error) {
         warn('plan_send_failed', error);
-        report(t('planInvalid'));
+        report(t('planSendError'));
       }
     },
   }, t('planSend'));
@@ -105,33 +111,56 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
 
   const clearPreview = () => { pending = null; preview.replaceChildren(); };
 
+  // Lot AL (A21-01, A21-03) : lire et écrire d'un bloc. Avant, une lecture ratée passait pour « aucun objectif ».
   const apply = async () => {
     if (!pending) return;
+    const { plan } = pending;
+    const ts = Date.now();
     try {
-      const [localFocus, localPinned] = await Promise.all([
-        db.getSetting(FOCUS_KEY).catch(() => []),
-        db.getSetting(PINNED_KEY).catch(() => []),
-      ]);
-      const next = applyPlanLists(localFocus, localPinned, pending, { ts: Date.now() });
-      await Promise.all([
-        db.setSetting(FOCUS_KEY, normalizeFocus(next.focus)),
-        db.setSetting(PINNED_KEY, normalizePinned(next.pinned)),
-      ]);
-      status.textContent = t('planApplied');
+      await db.updateSetting(FOCUS_KEY, (local) => applyPlanLists(local, [], plan, { ts }).focus);
+      await db.updateSetting(PINNED_KEY, (local) => applyPlanLists([], local, plan, { ts }).pinned);
       clearPreview();
+      status.textContent = t('planApplied');
       announcePlanChange();
       if (onChanged) onChanged();
     } catch (error) {
       warn('plan_apply_failed', error);
-      status.textContent = t('planLoadError');
+      status.textContent = t('planApplyError');
     }
   };
 
-  const drawPreview = (plan) => {
+  // Ce que l'adulte doit savoir avant de toucher « Appliquer » : ce que le plan enlève (A18-18), et s'il est pour un autre enfant (A18-19).
+  const examine = async (plan, fileName) => {
+    const [localFocus, localPinned, therapistCode, ownCode] = await db.getSettings([FOCUS_KEY, PINNED_KEY, 'followupTherapistCode', 'followupCode']);
+    const next = applyPlanLists(localFocus, localPinned, plan, { ts: Date.now() });
+    const goals = new Set(activeFocus(next.focus).map((item) => item.goalId));
+    const tips = new Set(activePinned(next.pinned).map((item) => item.tipId));
+    return {
+      plan,
+      goalsOut: activeFocus(localFocus).map((item) => item.goalId).filter((id) => !goals.has(id)),
+      tipsOut: activePinned(localPinned).map((item) => item.tipId).filter((id) => !tips.has(id)),
+      planCode: (CODE_IN_NAME.exec(String(fileName || '').toUpperCase())?.[0] || '').replace('KALI-XXXX', ''), // XXXX : nom de secours, pas un code
+      childCode: therapistCode || ownCode || '',
+    };
+  };
+
+  const drawPreview = () => {
+    const { plan, goalsOut, tipsOut, planCode, childCode } = pending;
     const script = getDarijaScript();
+    const removed = [...goalsOut.map((id) => goalTitleOf(id, currentLang)), ...tipsOut.map((id) => tipTitleOf(id, currentLang, script))];
+    const otherChild = Boolean(planCode && childCode && planCode !== childCode);
+    const guard = deuxTouchers();
+    const applyBtn = h('button', {
+      type: 'button', class: 'btn primary plan-apply',
+      onclick: () => {
+        const ask = (text) => () => { applyBtn.textContent = text; };
+        if (otherChild && !guard.confirme({ montrer: ask(t('planApplyAnyway')), cacher: ask(t('planApply')) })) return;
+        void apply();
+      },
+    }, t('planApply'));
     const focusRows = plan.focus.length
       ? plan.focus.map((item) => h('li', {}, briefT('periodSentence', currentLang, script, {
-        goal: goalTitleOf(item.goalId),
+        goal: goalTitleOf(item.goalId, currentLang),
         freq: briefT(`freq_${item.freq}`, currentLang, script),
         place: briefT(`place_${item.place}`, currentLang, script),
       })))
@@ -139,14 +168,17 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
     preview.replaceChildren(
       h('h4', {}, briefT('planReceiveTitle', currentLang, script)),
       h('p', { class: 'note' }, briefT('planFrom', currentLang, script, { day: plan.day })),
+      otherChild ? h('p', { class: 'note plan-other-child', role: 'status' }, t('planOtherChild', { code: planCode, own: childCode })) : null,
+      planCode ? null : h('p', { class: 'note' }, t('planNoChild')),
       h('p', { class: 'note' }, briefT('planPreviewFocus', currentLang, script)),
       h('ul', { class: 'plan-focus-list' }, focusRows),
       h('p', { class: 'note' }, briefT('planPreviewTips', currentLang, script)),
       h('ul', { class: 'plan-tips-list' }, plan.pinned.length
         ? plan.pinned.map((tipId) => h('li', {}, tipTitleOf(tipId, currentLang, script)))
         : [h('li', { class: 'note' }, '—')]),
+      removed.length ? h('p', { class: 'note plan-replaces' }, t('planReplaces', { list: removed.join(', ') })) : null,
       h('div', { class: 'row wrap' },
-        h('button', { type: 'button', class: 'btn primary plan-apply', onclick: () => { void apply(); } }, briefT('planApply', currentLang, script)),
+        applyBtn,
         h('button', {
           type: 'button', class: 'btn ghost plan-cancel',
           onclick: () => { clearPreview(); status.textContent = briefT('planCancelled', currentLang, script); },
@@ -156,17 +188,18 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
   input.onchange = async () => {
     const file = input.files && input.files[0];
     if (!file) return;
+    let plan = null;
     try {
-      const text = await file.text();
-      const plan = readPlan(text);
-      pending = plan;
+      if (file.size > PLAN_MAX_BYTES) throw new Error('Fichier trop grand pour un plan.');
+      plan = readPlan(await file.text());
+      pending = await examine(plan, file.name);
       status.textContent = '';
-      drawPreview(plan);
+      drawPreview();
     } catch (error) {
       warn('plan_read_failed', error);
       clearPreview();
-      status.textContent = error?.message && /JSON|texte|champ|inconnu|refus/i.test(error.message) && !/KALIMATI/i.test(error.message)
-        ? `${t('planInvalid')}` : t('planInvalid');
+      // Trois causes, trois messages : ce téléphone ne répond pas, plan trop récent, mauvais fichier (A07-49).
+      status.textContent = t(plan ? 'planLoadError' : /^Version/.test(error?.message || '') ? 'planTooNew' : 'planInvalid');
     } finally {
       input.value = '';
     }
@@ -175,17 +208,30 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
   const button = h('button', {
     type: 'button', class: 'btn ghost tiny plan-receive-btn', 'data-lotx': 'plan-receive',
     onclick: () => input.click(),
-  }, t('planReceive'));
+  });
 
-  const box = h('div', { class: 'plan-import-box', dir: dirOf(currentLang) },
+  const box = h('div', { class: 'plan-import-box' },
     h('div', { class: 'row wrap' }, button, input), status, preview);
 
+  // Lot AL (A07-48) : la boîte est fabriquée une seule fois, au démarrage. Elle suit maintenant la langue choisie ensuite.
+  let spoken = '';
+  const speakIn = (found) => {
+    const now = `${found}|${getDarijaScript()}`;
+    if (now === spoken) return;
+    spoken = now;
+    currentLang = found;
+    button.textContent = t('planReceive');
+    input.setAttribute('aria-label', t('planFileLabel'));
+    box.dir = dirOf(currentLang);
+    if (pending) drawPreview();
+  };
+  speakIn(currentLang);
   if (!lang) {
-    resolveLang(null).then((found) => {
-      currentLang = found;
-      button.textContent = briefT('planReceive', currentLang, getDarijaScript());
-      box.dir = dirOf(currentLang);
-    }).catch(() => {});
+    void resolveLang(null).then(speakIn);
+    document.addEventListener('kalimati-parent', (event) => {
+      const chosen = event.detail?.lang;
+      speakIn(['dr', 'ar'].includes(chosen) ? chosen : 'fr');
+    });
   }
   return box;
 }
