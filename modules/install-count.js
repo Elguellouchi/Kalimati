@@ -1,14 +1,16 @@
 // install-count.js — Lot T (v10.90) : compteur anonyme d'installations (une seule requête écrite autorisée).
 // Rôle : à la première ouverture et à l'ouverture depuis l'écran d'accueil, envoyer un mini paquet
 // anonyme (type, plateforme, origine, jour local) vers la fonction Supabase prévue. Rien d'autre ne sort.
-// Dépendances : ../db.js, ./cloud-sync.js, ./net-fetch.js, ./network-policy.js, ./db-fallback.js, ./error-log.js.
+// Dépendances : ../db.js, ./child-profiles.js, ./cloud-sync.js, ./net-fetch.js, ./network-policy.js, ./db-fallback.js, ./error-log.js.
 // API exportée : INSTALL_COUNT_KEY, INSTALL_COUNT_MAX_DAYS, platformOf, originOf, isStandalone,
-// buildPing, readInstallCountState, setInstallCountRefused, startInstallCount.
-// État partagé : réglage IndexedDB « installCount » (aucune nouvelle table, DB_VERSION inchangée).
+// buildPing, readInstallCountState, setInstallCountRefused, compteurPossible, startInstallCount.
+// État partagé : une clé PAR TÉLÉPHONE, « kalimati-install-count » (KalimatiStorage), recopiée dans le réglage IndexedDB « installCount » de
+// l'enfant ouvert. Lot AL (A04-08) : le réglage seul était rangé par enfant ; ajouter un frère oubliait le refus et comptait encore « +1 ».
 // Journal : LOG_TYPES.JS_RUNTIME, codes courts sans corps ni adresse.
 // Tests : tools/test-lot-t.mjs, e2e du Lot T.
 import * as db from '../db.js';
 import { DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, isTrial } from './cloud-sync.js';
+import { activeChildId, dbNameFor, listChildren } from './child-profiles.js';
 import { fetchWithTimeout } from './net-fetch.js';
 import { isForcedOffline } from './network-policy.js';
 import { isFallbackMode } from './db-fallback.js';
@@ -17,6 +19,7 @@ import { isNativeApp } from './native-bridge.js'; // Lot AB (v10.96) : aucun com
 
 export const INSTALL_COUNT_KEY = 'installCount';
 export const INSTALL_COUNT_MAX_DAYS = 30;
+const PHONE_KEY = 'kalimati-install-count';
 
 // Délai après le démarrage avant le premier essai : l'application ne parle jamais pendant l'ouverture.
 const FIRST_TRY_DELAY_MS = 20000;
@@ -181,23 +184,55 @@ const noteFailure = (detail) => {
   return true;
 };
 
+// L'ancien réglage d'un autre enfant de ce téléphone. Sa base est seulement lue ; s'il n'en a pas encore, elle n'est pas créée.
+function readOtherChild(id) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), 3000);
+    const finish = (settle, value, base = null) => { clearTimeout(timer); base?.close(); settle(value); };
+    const request = globalThis.indexedDB.open(dbNameFor(id));
+    request.onupgradeneeded = () => { request.transaction.abort(); finish(resolve, undefined); };
+    request.onerror = () => finish(reject, request.error || new Error('open'));
+    request.onsuccess = () => {
+      const base = request.result;
+      if (!base.objectStoreNames.contains('settings')) { finish(resolve, undefined, base); return; }
+      const read = base.transaction('settings', 'readonly').objectStore('settings').get(INSTALL_COUNT_KEY);
+      read.onsuccess = () => finish(resolve, read.result, base);
+      read.onerror = () => finish(reject, read.error, base);
+    };
+  });
+}
+
+// Reprise unique des anciens réglages : un seul refus, chez n'importe quel enfant, vaut pour le téléphone ; un « +1 » déjà parti aussi.
+const RANKS = ['aucun', 'a_envoyer', 'abandonne', 'envoye'];
+function mergeStates(values) {
+  const found = values.filter((value) => value !== undefined && value !== null).map(normalizeState);
+  if (!found.length) return undefined;
+  const best = (kind) => found.map((state) => state[kind]).reduce((a, b) => (RANKS.indexOf(b.status) > RANKS.indexOf(a.status) ? b : a));
+  return { ouverture: best('ouverture'), ecranAccueil: best('ecranAccueil'), refused: found.some((state) => state.refused) };
+}
+
+const keepOnPhone = (state) => globalThis.KalimatiStorage.setItem(PHONE_KEY, JSON.stringify(state)) === true;
 async function readStored() {
   try {
-    return { ok: true, value: await db.getSetting(INSTALL_COUNT_KEY) };
+    const kept = globalThis.KalimatiStorage.getItem(PHONE_KEY);
+    if (kept) return { ok: true, value: JSON.parse(kept) };
+    const others = listChildren().map((child) => child.id).filter((id) => id !== activeChildId());
+    const value = mergeStates(await Promise.all([db.getSetting(INSTALL_COUNT_KEY), ...others.map(readOtherChild)]));
+    if (value && !isTrial()) keepOnPhone(value);
+    return { ok: true, value };
   } catch {
     noteFailure('install_count_read_failed');
-    return { ok: false, value: undefined };
+    return { ok: false, value: undefined }; // illisible : rien ne part
   }
 }
 
+// Vrai seulement si la clé du téléphone est écrite : sans elle, un autre enfant enverrait un deuxième « +1 ».
 async function writeStored(state) {
-  try {
-    await db.setSetting(INSTALL_COUNT_KEY, state);
-    return true;
-  } catch {
-    noteFailure('install_count_write_failed');
-    return false;
-  }
+  const written = keepOnPhone(state);
+  let copied = true;
+  try { await db.setSetting(INSTALL_COUNT_KEY, state); } catch { copied = false; }
+  if (!written || !copied) noteFailure('install_count_write_failed');
+  return written;
 }
 
 // Chaîne unique : aucune lecture/écriture concurrente ne peut écraser une mise à jour.
@@ -527,22 +562,22 @@ export function startInstallCount(env = {}) {
   scheduleAttempt(FIRST_TRY_DELAY_MS, options);
 }
 
+// Un « +1 » peut-il partir de cette adresse, maintenant ? (écran Réseau : ne pas promettre un envoi en mode étude)
+export const compteurPossible = () => contextAllowed({}, activeHostname || resolveHostname({}));
+
+// Rend l'état, plus `ecrit` : faux si le choix n'a pas pu être gardé. Lot AL (A04-29) : un refus est TOUJOURS enregistré, même en mode étude ou
+// en mode secours. Avant, la case se recochait toute seule et le « +1 » partait à la fin de l'étude. Seule la version d'essai n'écrit rien.
 export async function setInstallCountRefused(refused) {
   const value = refused === true;
-  const hostname = activeHostname || resolveHostname({});
-  // Contexte interdit : aucune écriture, on rend seulement l'état normalisé.
-  if (!contextAllowed({}, hostname)) {
-    return readInstallCountState();
-  }
+  if (isTrial()) return { ...(await readInstallCountState()), ecrit: true };
   if (value) refusedNow = true;
   const state = await serialize(async () => {
     const read = await readStored();
-    if (!read.ok) return normalizeState(undefined);
     const absent = read.value === undefined || read.value === null;
     const current = normalizeState(read.value);
     current.refused = value;
-    if (value || !absent) await writeStored(current);
-    return current;
+    const ecrit = value || (read.ok && !absent) ? await writeStored(current) : read.ok;
+    return { ...current, ecrit };
   });
   if (value) {
     refusedNow = true;

@@ -26,6 +26,7 @@ export async function loadNetworkMode() {
     teamMode = (await db.getSetting(NETWORK_MODE_KEY)) === NETWORK_MODE_TEAM;
   } catch {
     teamMode = false;
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_mode_read_failed', { module: 'network-policy.js', sev: 'warn' }); // Lot AL (A04-53)
   }
   return teamMode;
 }

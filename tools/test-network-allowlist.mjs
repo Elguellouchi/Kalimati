@@ -65,8 +65,8 @@ const appFiles = [...moduleFiles, ...rootFiles];
 const fetchers = appFiles.filter((rel) => /\bfetch\s*\(/.test(read(rel))).sort();
 
 // Le balayage doit voir les vrais appelants : sinon un fichier renommé passerait dans le vide.
+// Lot AL (A04-16, A04-20) : cloud-sync.js n'appelle plus fetch() lui-même ; il passe par net-fetch.js, comme le compteur.
 assert.deepEqual(fetchers, [
-  'modules/cloud-sync.js',
   'modules/net-fetch.js',
   'modules/obf-ui.js',
   'modules/pro-auth.js',
@@ -85,6 +85,11 @@ for (const rel of fetchers) {
   const gate = GATES.find((entry) => new RegExp(`from\\s+['"][^'"]*${entry.file.replace('.', '\\.')}['"]`).test(source));
   assert.ok(gate, `M-T4 : ${rel} appelle fetch() sans passer par une porte connue (${GATES.map((g) => g.file).join(', ')})`);
 }
+
+// Lot AL (A04) : la synchro garde ses deux gardes (essai, Mode équipe) même si elle passe par l'enveloppe commune.
+const syncSource = read('modules/cloud-sync.js');
+assert.match(syncSource, /import \{ fetchWithTimeout as lireAvecDelai \} from '\.\/net-fetch\.js';/, 'cloud-sync.js passe par ./net-fetch.js');
+assert.match(syncSource, /async function fetchWithTimeout\(url, options\) \{\n {2}if \(isTrial\(\)\) throw cloudRefusal\(\);/, 'cloud-sync.js refuse toujours l’essai avant le réseau');
 
 // --- Lot T (v10.90) : la porte du compteur anonyme d'installations ---------------------
 // Elle n'apparaît pas dans la liste M-T4 ci-dessus car elle n'appelle jamais fetch() brut :

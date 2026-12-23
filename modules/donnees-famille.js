@@ -10,8 +10,13 @@
 //   fusionnerHistoires(local, recu, { gagne = 'local', origine = [] })   par histoire (id) puis par page. gagne : 'local' ou 'recu',
 //                              pour le texte ; si les deux histoires ont updatedAt, la plus récente gagne. origine : les histoires
 //                              d'usine (stories.js DEFAULT_STORIES()) ; une histoire du téléphone restée d'usine laisse gagner l'autre.
-//   fusionnerRoutines(local, recu, { gagne = 'recent' })   fiche { id: 'routines', routines, updatedAt }, par routine puis par étape.
-//                              gagne : 'recent' (updatedAt), 'local' ou 'recu'.
+//                              gagne peut aussi être une fonction (histoire du téléphone, histoire reçue) => 'local' | 'recu'.
+//   fusionnerRoutines(local, recu, { gagne = 'recent', base = null, doute = false })   fiche { id: 'routines', routines, updatedAt }, par
+//                              routine puis par étape. gagne : 'recent' (updatedAt), 'local' ou 'recu'. base : la même fiche à la dernière
+//                              synchro. doute : tout garder quand on ne sait pas qui a changé quoi (synchro).
+//                              Une voix ne passe jamais d'une activité à une autre (A13-04).
+//   preferencesRecues(prefs)   préférences de « Ma journée » venues d'un autre téléphone, sans son choix du moment (routineMoment).
+//   pareil(a, b), contientFichier(valeur)   comparer deux contenus ; y a-t-il un son ou une photo dedans ?
 //   fusionnerFiches(local, recu)   un dossier du cabinet { code, label, snapshots… } : une fiche par jour, celle du téléphone gagne.
 //                              Rend null si les deux sont illisibles.
 //   fusionnerReglage(cle, local, recu, { neuf = false, origine })   règle de fusion d'un réglage. neuf = téléphone sans vraies données.
@@ -19,7 +24,7 @@
 // Règle commune : un son ou une photo du téléphone n'est JAMAIS remplacé par rien ni par {} ; il ne peut l'être que par un vrai fichier.
 // Aucune fonction ne modifie ce qu'elle reçoit.
 // Dépendances : carnet.js, focus-goals.js, followup-schema.js, grid-layout.js, languages.js. Journal erreurs : aucun.
-// Tests : tools/test-lot-al-a02.mjs, tools/test-lexique.mjs.
+// Tests : tools/test-lot-al-a02.mjs, tools/test-lot-al-a04.mjs, tools/test-lexique.mjs.
 import { mergeCarnet } from './carnet.js';
 import { normalizeFocus, normalizePinned, mergeById as mergeFocusById } from './focus-goals.js';
 import { normalizeFollowup } from './followup-schema.js';
@@ -40,6 +45,7 @@ export const exportedKeys = (allKeys = []) => [...EXPORTED_SETTINGS, ...allKeys.
 
 // ---------- Fichiers (sons, photos, vidéos) ----------
 export const estFichier = (value) => Boolean(value) && typeof value === 'object' && typeof value.arrayBuffer === 'function' && typeof value.size === 'number';
+const asList = (value) => (Array.isArray(value) ? value : []);
 const isPlain = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value) && !estFichier(value);
 
 export function sansFichiers(valeur) {
@@ -48,6 +54,17 @@ export function sansFichiers(valeur) {
   if (!isPlain(valeur)) return valeur;
   return Object.fromEntries(Object.entries(valeur).map(([key, value]) => [key, sansFichiers(value)]));
 }
+
+// Même contenu ? null, absent, [] et {} (même rempli de null) se valent ; deux fichiers sont les mêmes s'ils ont la même taille et le même type.
+const rien = (value) => value === undefined || value === null || (Array.isArray(value) ? !value.length : isPlain(value) && Object.values(value).every(rien));
+export function pareil(a, b) {
+  if (a === b || (rien(a) && rien(b))) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (estFichier(a) || estFichier(b)) return estFichier(a) && estFichier(b) && a.size === b.size && a.type === b.type;
+  if (Array.isArray(a) !== Array.isArray(b) || (Array.isArray(a) && a.length !== b.length)) return false;
+  return Object.keys({ ...a, ...b }).every((key) => pareil(a[key], b[key]));
+}
+export const contientFichier = (value) => estFichier(value) || (value && typeof value === 'object' ? Object.values(value).some(contientFichier) : false);
 
 const firstFile = (...values) => values.find(estFichier) || null;
 const filled = (value) => value !== undefined && value !== null && value !== '';
@@ -103,50 +120,103 @@ export function fusionnerHistoires(local, recu, { gagne = 'local', origine = [] 
   const factory = byId(origine);
   const out = [...mine.values()].map((story) => {
     if (!incoming.has(story.id)) return { ...story, pages: cleanPages(story) };
-    return mergeStory(story, incoming.get(story.id), untouched(story, factory.get(story.id)) ? 'recu' : gagne);
+    const other = incoming.get(story.id);
+    const choice = typeof gagne === 'function' ? gagne(story, other) : gagne;
+    return mergeStory(story, other, untouched(story, factory.get(story.id)) ? 'recu' : choice);
   });
   for (const story of incoming.values()) if (!mine.has(story.id)) out.push({ ...story, pages: cleanPages(story) });
   return out;
 }
 
 // ---------- Routines ----------
-function stepSounds(step, other = null) {
+// Lot AL (A13-04, demande de A13) : une voix dit UNE activité. Une étape remplacée (« dents » devenu « dessin animé ») ne reprend jamais la
+// voix de l'ancienne : celle-ci attend dans `avant`, la liste des activités gardées par « Ma journée » (schedule-day.js, remplacerEtape).
+const FICHE_ACTIVITE = ['emoji', 'fr', 'dr', 'ar', 'minutes', 'sub', 'goalId', 'photo', 'audioFr', 'audioDr', 'audios'];
+const activite = (step) => String((step && step.fr) || '').trim();
+const plainAudios = (step) => Object.entries(isPlain(step && step.audios) ? step.audios : {});
+const hasSound = (step) => Boolean(firstFile(step.audioFr, step.audioDr, ...plainAudios(step).map(([, sound]) => sound)));
+
+// Les voix de `step`, complétées par celles d'une autre version de la MÊME activité. {} (son perdu par une ancienne version) devient null.
+function sameSounds(step, other = null) {
   const out = { ...step };
   for (const field of ['audioFr', 'audioDr']) {
     const sound = firstFile(step[field], other && other[field]);
     if (sound) out[field] = sound;
     else if (field in out) out[field] = null;
   }
-  const audios = {};
-  for (const source of [other && other.audios, step.audios]) {
-    for (const [code, sound] of Object.entries(isPlain(source) ? source : {})) if (estFichier(sound)) audios[code] = sound;
-  }
+  const audios = Object.fromEntries([...plainAudios(other), ...plainAudios(step)].filter(([, sound]) => estFichier(sound)));
   if (Object.keys(audios).length || 'audios' in out) out.audios = audios;
   return out;
 }
-const hasSound = (step) => Boolean(firstFile(step.audioFr, step.audioDr, ...Object.values(isPlain(step.audios) ? step.audios : {})));
-const stepsOf = (routine) => [...byId(routine && routine.steps).values()];
 
-function mergeRoutine(win, other) {
+// Réunit des listes `avant` : une fiche par activité, celle qui a une voix gagne sur celle qui n'en a pas.
+function mergeBefore(...lists) {
+  const byName = new Map();
+  for (const item of lists.flat()) {
+    if (!isPlain(item) || !activite(item)) continue;
+    const known = byName.get(activite(item));
+    byName.set(activite(item), known ? sameSounds(known, item) : sameSounds(item));
+  }
+  return byName;
+}
+
+// `conflit` : les deux versions ont changé l'étape. L'autre activité attend aussi dans `avant`, même sans voix : rien n'est perdu.
+function stepSounds(step, other = null, conflit = false) {
+  const twin = other && activite(other) === activite(step) ? other : null;
+  const replaced = other && !twin && activite(other) && (conflit || hasSound(other)) ? Object.fromEntries(FICHE_ACTIVITE.filter((key) => key in other).map((key) => [key, other[key]])) : null;
+  const before = mergeBefore(asList(step.avant), asList(other && other.avant), replaced ? [replaced] : []);
+  let out = sameSounds(step, twin);
+  // L'activité a pu être remise ici alors que sa voix attend encore dans `avant` de l'autre version.
+  if (before.has(activite(step))) { out = sameSounds(out, before.get(activite(step))); before.delete(activite(step)); }
+  if (before.size || 'avant' in out) out.avant = [...before.values()];
+  return out;
+}
+const stepsOf = (routine) => [...byId(routine && routine.steps).values()];
+// Même contenu, sans compter les voix (elles ne voyagent pas toujours).
+const memesMots = (a, b) => pareil(sansFichiers(a), sansFichiers(b));
+
+// `base` : la même routine à la dernière synchro réussie, connue des deux téléphones (null si on ne la connaît pas). `doute` : sans base,
+// personne ne sait qui a changé quoi : les étapes que l'autre version a en plus restent, visibles, et l'adulte choisit dans l'éditeur.
+function mergeRoutine(win, other, base = null, doute = false) {
   const others = byId(other.steps);
-  const steps = stepsOf(win).map((step) => stepSounds(step, others.get(step.id)));
+  const known = byId(base && base.steps);
+  const steps = stepsOf(win).map((step) => {
+    const theirs = others.get(step.id);
+    const before = known.get(step.id);
+    // Lot AL (A04-02) : seule l'autre version a changé cette étape depuis la dernière synchro. C'est ce changement qui compte.
+    const onlyTheirs = theirs && before && memesMots(step, before) && !memesMots(theirs, before);
+    const conflit = before ? theirs && !memesMots(step, before) && !memesMots(theirs, before) : doute;
+    return onlyTheirs ? stepSounds(theirs, step) : stepSounds(step, theirs, conflit);
+  });
   const kept = new Set(steps.map((step) => step.id));
-  // Une étape que l'autre version n'a plus, mais qui porte une voix : gardée, masquée. L'adulte la retrouve dans l'éditeur.
-  for (const step of others.values()) if (!kept.has(step.id) && hasSound(step)) steps.push({ ...stepSounds(step), hidden: true });
+  for (const step of others.values()) {
+    if (kept.has(step.id)) continue;
+    const before = known.get(step.id);
+    // Ajoutée, ou changée, dans l'autre version depuis la dernière synchro (ou on ne le sait pas) : elle est gardée telle quelle.
+    if (base ? !before || !memesMots(step, before) : doute) steps.push(stepSounds(step));
+    // Une étape que l'autre version n'a plus, mais qui porte une voix : gardée, masquée. L'adulte la retrouve dans l'éditeur.
+    else if (hasSound(step) || asList(step.avant).some(hasSound)) steps.push({ ...stepSounds(step), hidden: true });
+  }
   return { ...other, ...win, steps };
 }
 
-export function fusionnerRoutines(local, recu, { gagne = 'recent' } = {}) {
+export function fusionnerRoutines(local, recu, { gagne = 'recent', base = null, doute = false } = {}) {
   const usable = (record) => isPlain(record) && Array.isArray(record.routines);
   if (!usable(recu)) return usable(local) ? local : null;
   if (!usable(local)) return { ...recu, routines: [...byId(recu.routines).values()].map((routine) => ({ ...routine, steps: stepsOf(routine).map((step) => stepSounds(step)) })) };
   const localWins = gagne === 'local' || (gagne !== 'recu' && stamp(local) >= stamp(recu));
   const [win, other] = localWins ? [local, recu] : [recu, local];
   const others = byId(other.routines);
-  const routines = [...byId(win.routines).values()].map((routine) => mergeRoutine(routine, others.get(routine.id) || {}));
+  const known = byId(usable(base) ? base.routines : []);
+  const routines = [...byId(win.routines).values()].map((routine) => mergeRoutine(routine, others.get(routine.id) || {}, known.get(routine.id), doute));
   const kept = new Set(routines.map((routine) => routine.id));
   for (const routine of others.values()) if (!kept.has(routine.id)) routines.push(mergeRoutine(routine, {}));
   return { ...other, ...win, routines, updatedAt: Math.max(stamp(local), stamp(recu)) };
+}
+
+// Les préférences de « Ma journée » d'un autre téléphone : `routineMoment` (« 2026-12-23|matin ») est le choix fait là-bas ce jour-là.
+export function preferencesRecues(prefs) {
+  return Object.fromEntries(Object.entries(isPlain(prefs) ? prefs : {}).filter(([key]) => key !== 'routineMoment'));
 }
 
 // ---------- Dossiers du cabinet ----------
@@ -222,7 +292,6 @@ function mergeAacHistory(local, incoming) {
   return { uni: maxCounts(incoming.uni, local.uni), bi };
 }
 
-const asList = (value) => (Array.isArray(value) ? value : []);
 function mergeAlbum(local, incoming) {
   return {
     ...incoming,

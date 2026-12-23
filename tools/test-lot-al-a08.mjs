@@ -251,7 +251,8 @@ for (const id of ['strip', 'strip-cards', 'btn-lang', 'btn-play', 'btn-back', 'b
   assert.doesNotMatch(editeur, /getUserMedia|new MediaRecorder|new Audio\(/, 'micro et lecture : les outils communs seulement');
   const pro = read('modules/profile-journey.js');
   assert.ok(pro.indexOf('app.renderAll()') < pro.lastIndexOf('await goTo(dest)'), 'A08-49 : redessiner avant d’ouvrir');
-  assert.match(read('modules/cloud-sync.js'), /if \(!lc && Number\(deleted\[`cards:\$\{rc\.id\}`\]\) >= /, 'A08-29');
+  // Lot AL (A04) : la règle est passée de cloud-sync.js à sync-fusion.js ; tools/test-lot-al-a04.mjs l'essaie avec deux téléphones.
+  assert.match(read('modules/sync-fusion.js'), /if \(!lc && trace && trace >= quand\(rc\)\) continue;/, 'A08-29');
   for (const f of ['deux-touchers', 'impression', 'parler-grille', 'parler-textes']) assert.match(read('sw.js'), new RegExp(`'\\./modules/${f}\\.js'`), `${f} hors ligne`);
   for (const f of ['editor.js', 'modules/views.js', 'modules/strip-controller.js']) assert.ok(read(f).split('\n').length <= 801, `${f} : 800 lignes au plus`);
   ok('A08-04, A08-16, A08-29, A08-49 — micro commun, mesures, synchro, démarrage pro, fichiers hors ligne');

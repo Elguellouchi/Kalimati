@@ -6,10 +6,10 @@
 //        le dit exactement. Les cartes, les essais, les photos et les voix restent toujours.
 // Dépendances : ../db.js, ./network-policy.js, ./error-log.js.
 // API exportée : RELAY_ARM_WINDOW_MS, RELAY_OFFLINE_REMINDER, RELAY_SETTING_KEYS, relayResetPatch,
-//        relayEraseConfirmation, eraseOutcomeMessage, eraseServerRelay, relayStillConfigured.
+//        relayEraseConfirmation, eraseOutcomeMessage, eraseServerRelay.
 // État partagé : aucun (l’écran garde seulement l’heure d’armement, en mémoire).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (échec serveur, échec d’effacement ou de retour au mode strict).
-// Tests : tools/test-lot-n5.mjs, tools/e2e/lot-n5.spec.mjs.
+// Tests : tools/test-lot-n5.mjs, tools/test-lot-al-a04.mjs, tools/e2e/lot-n5.spec.mjs.
 //
 // Règles tenues ici :
 // - aucune requête réseau dans ce fichier : la suppression serveur est reçue en fonction
@@ -20,6 +20,9 @@
 // - aucune donnée de l’enfant n’est lue ni écrite : seuls des réglages de relais sont touchés.
 // - la clé familiale est oubliée (mise à vide). Une clé neuve, sans rapport avec l’ancienne,
 //   peut être créée plus tard par getCloudSyncConfig() : l’ancien salon devient illisible ici.
+// - Lot AL (A04-05) : avant cet oubli, avantOubli (sync-oubli.js) garde le numéro du salon et son jeton, jamais la clé. Ainsi
+//   « Effacez-la depuis Synchronisation » est possible plus tard. Si cette note ne peut pas être écrite, rien n’est oublié.
+// - Lot AL (A04-32) : « la copie sur le serveur reste » n’est dit que si un envoi a vraiment eu lieu.
 
 import * as db from '../db.js';
 import { NETWORK_MODE_CLINIC, NETWORK_MODE_KEY, NETWORK_MODE_TEAM } from './network-policy.js';
@@ -41,6 +44,8 @@ export const RELAY_SETTING_KEYS = Object.freeze({
   relayServer: 'supabaseConfig',
   networkMode: NETWORK_MODE_KEY,
 });
+const TRIED_KEY = 'cloudSyncTried'; // écrit juste avant chaque envoi (sync-oubli.js)
+const PENDING_KEY = 'relayPendingErase'; // anciens salons encore à effacer (sync-oubli.js)
 
 // Ce qui est écrit à la place : des valeurs vides, jamais une suppression de base.
 // Écrire des valeurs neutres évite de dépendre d’un « delete » et laisse le schéma intact.
@@ -75,7 +80,7 @@ export function relayEraseConfirmation(state = {}, { now = Date.now(), windowMs 
 
 // Ce que l’écran dit après l’effacement, selon le vrai résultat (aucun mensonge possible).
 export function eraseOutcomeMessage(report) {
-  if (!report) return 'Le relais n’a pas pu être effacé : réessayez dans un instant.';
+  if (!report || report.server === 'not-noted') return 'Le relais n’a pas pu être effacé : réessayez dans un instant.';
   if (report.server === 'failed') {
     return 'La copie sur le serveur n’a pas pu être effacée. La clé familiale reste sur ce téléphone : vérifiez Internet, puis réessayez. Rien n’a changé.';
   }
@@ -97,28 +102,6 @@ export function eraseOutcomeMessage(report) {
   return 'Relais effacé de ce téléphone. Socle clinique actif : seul le compteur anonyme d’installations peut encore partir.';
 }
 
-// Vrai si une configuration de relais est encore gardée dans le téléphone.
-// Lecture seule, sans générer de clé (contrairement à getCloudSyncConfig).
-export async function relayStillConfigured(store = db) {
-  try {
-    const [config, lastState, key] = await Promise.all([
-      store.getSetting(RELAY_SETTING_KEYS.config),
-      store.getSetting(RELAY_SETTING_KEYS.lastState),
-      store.getSetting(RELAY_SETTING_KEYS.familyKey),
-    ]);
-    const configKey = String(config && config.familyKey || '').trim();
-    const room = lastState && typeof lastState === 'object' ? String(lastState.roomHash || '') : '';
-    return Boolean(configKey || room || String(key || '').trim());
-  } catch (error) {
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'relay_state_read_failed', {
-      module: 'modules/relay-erase.js',
-      detail: String(error && error.name || 'error'),
-      sev: 'warn',
-    });
-    return false;
-  }
-}
-
 // Efface le relais, dans cet ordre :
 //   1. lit l’état réel (lecture seule) ;
 //   2. si Mode équipe + Internet + clé présente : efface la copie serveur d’abord ;
@@ -130,20 +113,24 @@ export async function eraseServerRelay({
   store = db,
   applyStrictClinicalMode = null,
   deleteServerCopy = null,
+  avantOubli = null,
   teamMode = null,
   online = null,
   trial = false,
   now = Date.now(),
 } = {}) {
-  const [config, lastState, savedKey, storedMode] = await Promise.all([
+  const [config, lastState, savedKey, storedMode, tried, pending] = await Promise.all([
     store.getSetting(RELAY_SETTING_KEYS.config),
     store.getSetting(RELAY_SETTING_KEYS.lastState),
     store.getSetting(RELAY_SETTING_KEYS.familyKey),
     store.getSetting(RELAY_SETTING_KEYS.networkMode),
+    store.getSetting(TRIED_KEY),
+    store.getSetting(PENDING_KEY),
   ]);
   const familyKey = String((config && config.familyKey) || savedKey || '').trim();
   const room = lastState && typeof lastState === 'object' ? String(lastState.roomHash || '') : '';
-  const hadRelay = Boolean(familyKey || room || storedMode === NETWORK_MODE_TEAM);
+  const enAttente = Array.isArray(pending) && pending.length > 0;
+  const dejaEnvoye = Boolean(enAttente || (tried && tried.salon) || (lastState && !lastState.copieEffacee && (room || lastState.lastSyncAt)));
   const team = teamMode === null ? storedMode === NETWORK_MODE_TEAM : Boolean(teamMode);
   const connected = online === null
     ? (typeof navigator === 'undefined' || navigator.onLine !== false)
@@ -152,7 +139,7 @@ export async function eraseServerRelay({
   // ---------- 1. La copie serveur d’abord, quand elle est joignable ----------
   let server = 'skipped';
   let serverError = '';
-  if (!hadRelay) {
+  if (!dejaEnvoye) {
     server = 'none';
   } else if (trial) {
     // Version d’essai : aucune synchro n’a jamais eu lieu depuis ce téléphone.
@@ -164,7 +151,7 @@ export async function eraseServerRelay({
   } else if (typeof deleteServerCopy !== 'function') {
     // Aucun moyen de joindre le serveur ici : on ne prétend rien.
     server = 'unavailable';
-  } else if (!familyKey) {
+  } else if (!familyKey && !enAttente) {
     // Pas de clé : ne jamais en générer une pour « effacer » un salon qui n’existe pas.
     server = 'none';
   } else {
@@ -174,11 +161,7 @@ export async function eraseServerRelay({
     } catch (error) {
       server = 'failed';
       serverError = String((error && error.message) || error).slice(0, 120);
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'relay_server_delete_failed', {
-        module: 'modules/relay-erase.js',
-        detail: String(error && error.name || 'error'),
-        sev: 'error',
-      });
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, `relay_server_delete_failed:${String(error && error.name || 'error')}`, { module: 'modules/relay-erase.js', sev: 'error' });
       // Rien n’est oublié localement : la clé reste pour réessayer, et l’écran le dira.
       return {
         ok: false,
@@ -194,19 +177,22 @@ export async function eraseServerRelay({
     }
   }
 
-  // ---------- 2. Puis seulement l’oubli local ----------
+  // ---------- 2. Ce qu’il faut pour effacer plus tard est noté avant d’oublier la clé ----------
+  if (typeof avantOubli === 'function' && familyKey) {
+    try { await avantOubli(); } catch (error) {
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, `relay_forget_note_failed:${String(error && error.name || 'error')}`, { module: 'modules/relay-erase.js', sev: 'error' });
+      return { ok: false, localErased: false, server: 'not-noted', serverError, cleared: [], failed: [], networkMode: storedMode === NETWORK_MODE_TEAM ? NETWORK_MODE_TEAM : NETWORK_MODE_CLINIC, strictMode: 'skipped', at: now };
+    }
+  }
+
+  // ---------- 3. Puis seulement l’oubli local ----------
   let strictMode = 'skipped';
   if (typeof applyStrictClinicalMode === 'function') {
     try {
-      await applyStrictClinicalMode();
-      strictMode = 'applied';
+      strictMode = (await applyStrictClinicalMode()) === false ? 'failed' : 'applied'; // faux : un choix n’a pas pu être gardé
     } catch (error) {
       strictMode = 'failed';
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'relay_strict_mode_failed', {
-        module: 'modules/relay-erase.js',
-        detail: String(error && error.name || 'error'),
-        sev: 'error',
-      });
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, `relay_strict_mode_failed:${String(error && error.name || 'error')}`, { module: 'modules/relay-erase.js', sev: 'error' });
     }
   }
 
@@ -220,11 +206,7 @@ export async function eraseServerRelay({
       cleared.push(key);
     } catch (error) {
       failed.push(key);
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'relay_erase_failed', {
-        module: 'modules/relay-erase.js',
-        detail: `${key}:${String(error && error.name || 'error')}`.slice(0, 80),
-        sev: 'error',
-      });
+      logDiagnostic(LOG_TYPES.JS_RUNTIME, `relay_erase_failed:${key}:${String(error && error.name || 'error')}`, { module: 'modules/relay-erase.js', sev: 'error' });
     }
   }
 

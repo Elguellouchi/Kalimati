@@ -10,7 +10,7 @@ import * as db from '../db.js';
 import { mergeBackupCards, mergeUtteranceLogs, openBackup, parseBackup, separateCards } from '../backup.js';
 import { profile } from './aba.js';
 import { isFallbackMode } from './db-fallback.js';
-import { fusionnerFiches, fusionnerReglage, fusionnerRoutines, isExportedKey } from './donnees-famille.js';
+import { fusionnerFiches, fusionnerReglage, fusionnerRoutines, isExportedKey, preferencesRecues } from './donnees-famille.js';
 import { arabicText } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { assignPositions, layoutFingerprint } from './grid-layout.js';
@@ -110,6 +110,8 @@ function regle(store, id, kept, incoming, { neuf, origine }) {
   if (store === 'followups') return fusionnerFiches(kept, incoming) || undefined;
   if (store === 'schedule_config') {
     if (id === 'routines') return fusionnerRoutines(kept, incoming, { gagne: neuf ? 'recu' : 'recent' }) || undefined;
+    // Lot AL (demande de A13) : le choix du moment fait sur un autre téléphone ne vaut pas ici.
+    if (id === 'prefs') return neuf || !kept ? { ...(kept || {}), ...preferencesRecues(incoming), id } : undefined;
     if (!kept) return incoming;
     if (kept.day || incoming.day) return String(incoming.day || '') > String(kept.day || '') ? incoming : undefined; // surprise ou changement d'un jour
     return neuf ? { ...kept, ...incoming } : undefined;

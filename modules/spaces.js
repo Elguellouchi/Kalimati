@@ -255,7 +255,8 @@ export function createNavigator(app) {
     app.container.scrollTop = 0;
   };
   const go = (screen) => { history.push(screen); show(screen); };
-  const back = () => { history.pop(); show(history[history.length - 1]); };
+  // Lot AL (A04-28, A21-13) : au début du chemin, Retour ramène à l'accueil au lieu de ne plus répondre.
+  const back = () => { if (history.length < 2) { runCleanups(); app.goHome?.(); return; } history.pop(); show(history[history.length - 1]); };
   // Partout : 🏠 Accueil (retour direct à l'écran d'accueil) et ← Retour (écran précédent).
   // I5 : pour l'enfant, un seul bouton rond « ← » à gauche du titre, comme sur la maquette.
   // Le parent garde ses deux boutons texte.
@@ -559,6 +560,7 @@ export function createNavigator(app) {
     openGallery() { history.length = 0; history.push(emotionsHome); go(galleryScreen); },
     openGoal(goalId, home) { history.length = 0; if (home) history.push(home); go(() => exerciseScreen(goalId)); },
     openScreen(screenFn, home) { history.length = 0; if (home) history.push(home); go(screenFn); },
+    pushScreen(screenFn) { go(screenFn); }, // Lot AL (A04-28) : ouvre par-dessus l'écran actuel, Retour y revient
     back,
     leave: runCleanups,
   };

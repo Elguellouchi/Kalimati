@@ -1,10 +1,10 @@
 // cloud-cohort.js — Étude clinique pseudonymisée et boîte « Synchronisation Équipe & Étude Clinique ».
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, aba.js, network-policy.js, cloud-sync.js, sync-screen.js.
-// API exportée : withdrawClinicalCohortData, deleteEncryptedRelayBundle, syncClinicalCohort, computeClinicalCohortMetrics, exportClinicalCohortReportJson, cloudSyncAndCohortBox.
-// État partagé : aucun.
-// Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Dépendances : db.js, util.js, aba.js, network-policy.js, cloud-sync.js, sync-screen.js, sync-oubli.js, followup-schema.js, store-app.js, app-address.js, error-log.js.
+// API exportée : withdrawClinicalCohortData, deleteEncryptedRelayBundle, syncClinicalCohort, identiteEtude, computeClinicalCohortMetrics, exportClinicalCohortReportJson, cloudSyncAndCohortBox.
+// État partagé : aucun ; réglages clinicalCohort… (numéro, jeton, accord, dernier envoi, lignes à retirer).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (envoi ou retrait refusé, choix non enregistré).
+// Tests : tools/test-lot-al-a04.mjs, tools/test-trial-cloud.mjs.
 // Fichier : modules/cloud-cohort.js
 // Rôle : protocole d'étude clinique longitudinale pseudonymisée (T0, T+90, T+180) et écran
 //        « Synchronisation Équipe & Étude Clinique » (clé familiale, consentement, export JSON).
@@ -15,18 +15,29 @@ import * as db from '../db.js';
 import { h, btn, dayKey, percent } from './util.js';
 import { profile } from './aba.js';
 import { isTeamMode, requireTeamMode } from './network-policy.js';
-import { syncScreen, screenNavigator } from './sync-screen.js';
-import { sha256Hex, getUnifiedAtecList, getCloudSyncConfig, saveCloudSyncConfig, syncNowWithTeam, DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, SYNC_KEY_MIN_LENGTH, COHORT_OPTIN_KEY, LAST_SYNC_KEY, TRIAL_CLOUD_MESSAGE, isTrial, cloudAllowed, cloudRefusal, supabaseFetch } from './cloud-sync.js';
+import { nomDuRole, ouvrirPuisRevenir, syncScreen, screenNavigator } from './sync-screen.js';
+import { sha256Hex, normaliserCle } from './sync-chiffre.js';
+import { getUnifiedAtecList, getCloudSyncConfig, saveCloudSyncConfig, syncNowWithTeam, DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, SYNC_KEY_MIN_LENGTH, COHORT_OPTIN_KEY, LAST_SYNC_KEY, TRIAL_CLOUD_MESSAGE, isTrial, cloudAllowed, cloudRefusal, supabaseFetch, phraseServeur, arreterSynchro } from './cloud-sync.js';
+import { ACCORD_ETUDE, ACCORD_ETUDE_KEY, JETON_ETUDE_KEY, accordEtude, copieRetiree, jetonEtude, jetonFamilial, oublierSalon, salonsEnAttente } from './sync-oubli.js';
 import { appBaseUrl } from './app-address.js';
+import { ageYearsOf } from './followup-schema.js';
+import { isStoreApp, storeTextsForPage } from './store-app.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const COHORT_RANDOM_ID_KEY = 'clinicalCohortRandomId'; // v10.5 : identifiant tiré au hasard (plus dérivé du prénom)
 const COHORT_OLD_ID_KEY = 'clinicalCohortOldIdCleaned';
+// Lot AL (A04) : date du premier accord (le plus ancien téléphone de la famille gagne), dernier envoi réussi, lignes à retirer du serveur.
+const COHORT_SINCE_KEY = 'clinicalCohortSince';
+const COHORT_SENT_KEY = 'clinicalCohortLastSent';
+const COHORT_TO_REMOVE_KEY = 'clinicalCohortToRemove';
+const COHORT_ID = /^KALI-C-[A-Z0-9-]{10,30}$/;
+const noterEtude = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/cloud-cohort.js', sev });
 
 // ---------- Protocole d'Étude Clinique Longitudinale Pseudonymisée (T0, T+90, T+180) ----------
 // v10.5 (S10) : identifiant tiré au hasard une fois, gardé dans le téléphone. Avant, il venait du prénom (devinable).
 async function getOrCreateRandomCohortId() {
   let id = await db.getSetting(COHORT_RANDOM_ID_KEY);
-  if (typeof id === 'string' && /^KALI-C-[A-Z0-9-]{10,30}$/.test(id)) return id;
+  if (typeof id === 'string' && COHORT_ID.test(id)) return id;
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const rand = crypto.getRandomValues(new Uint8Array(12));
   const seg = (s) => Array.from(rand.slice(s, s + 4), (b) => chars[b % chars.length]).join('');
@@ -41,98 +52,129 @@ async function legacyCohortId() {
   return `KALI-STUDY-${(await sha256Hex(`kalimati-cohort:${activeInvite || profile?.name || 'anon'}`)).slice(0, 10).toUpperCase()}`;
 }
 
+// Lot AL (A04-37, A17-21) : « 30 mois » et « 2018 » étaient rangés dans « 13 ans et + ». Même lecture de l'âge que la fiche de suivi.
 function toAgeBracket(rawAge) {
-  const n = Number((String(rawAge || '').match(/(\d+)/) || [])[1]);
-  if (!Number.isFinite(n) || n <= 0) return 'Non renseigné';
+  const n = ageYearsOf(rawAge);
+  if (n === null) return 'Non renseigné';
   if (n < 4) return '< 4 ans';
-  if (n <= 6) return '4-6 ans';
-  if (n <= 9) return '7-9 ans';
-  if (n <= 12) return '10-12 ans';
+  if (n < 7) return '4-6 ans';
+  if (n < 10) return '7-9 ans';
+  if (n < 13) return '10-12 ans';
   return '13 ans et +';
 }
 
-// v10.5 (S12) : effacer du serveur. Seul un téléphone qui a la clé familiale peut le faire.
-async function rpcDelete(fnName, params) {
+// v10.5 (S12) : effacer du serveur. Seul un téléphone qui a la clé familiale, ou le jeton gardé (sync-oubli.js), peut le faire.
+async function rpcDelete(fnName, params, salon = null) {
   if (isTrial()) throw cloudRefusal();
   requireTeamMode('la suppression de données sur le serveur');
-  const cfg = await getCloudSyncConfig();
-  const baseUrl = cfg.supabaseUrl.replace(/\/$/, '');
-  const res = await supabaseFetch(`${baseUrl}/rest/v1/rpc/${fnName}`, cfg.supabaseAnonKey, { method: 'POST', body: JSON.stringify(params) });
-  if (res.status === 404) throw new Error('Le serveur n’a pas encore la mise à jour v10.5 (action du parent administrateur dans Supabase).');
-  if (!res.ok) throw new Error(`Erreur serveur (${res.status})`);
+  const cfg = await getCloudSyncConfig({ creer: false });
+  const baseUrl = (salon?.url || cfg.supabaseUrl).replace(/\/$/, '');
+  const res = await supabaseFetch(`${baseUrl}/rest/v1/rpc/${fnName}`, salon?.anonKey || cfg.supabaseAnonKey, { method: 'POST', body: JSON.stringify(params) });
+  if (!res.ok) throw new Error(await phraseServeur(res, fnName));
   return (await res.json().catch(() => false)) === true;
 }
 
-async function cohortToken(familyKey) {
-  return sha256Hex(`kalimati-cohort-write-v1:${String(familyKey || '').trim()}`);
+// ---------- Numéro et jeton de l'étude ----------
+// Lot AL (A04-38) : deux téléphones de la même famille envoyaient deux dossiers pour un seul enfant. Le numéro et son jeton voyagent dans le paquet
+// chiffré, seulement si l'adulte de CE téléphone a donné son accord ; le plus ancien des deux gagne, l'autre ligne est retirée.
+export async function identiteEtude(familyKey, autre = null) {
+  let depuis = Number(await db.getSetting(COHORT_SINCE_KEY)) || 0;
+  if (!depuis) { depuis = Date.now(); await db.setSetting(COHORT_SINCE_KEY, depuis); }
+  const mienne = { id: await getOrCreateRandomCohortId(), jeton: await jetonEtude(familyKey), depuis };
+  const lisible = autre && COHORT_ID.test(String(autre.id)) && /^[0-9a-f]{64}$/.test(String(autre.jeton)) && Number(autre.depuis) > 0;
+  if (!lisible || autre.id === mienne.id) return mienne;
+  if (Number(autre.depuis) > depuis || (Number(autre.depuis) === depuis && autre.id > mienne.id)) return mienne;
+  await db.updateSetting(COHORT_TO_REMOVE_KEY, (lignes) => [...(Array.isArray(lignes) ? lignes : []), { id: mienne.id, jeton: mienne.jeton, essais: 0 }].slice(-10));
+  await db.setSetting(COHORT_RANDOM_ID_KEY, autre.id);
+  await db.setSetting(JETON_ETUDE_KEY, autre.jeton);
+  await db.setSetting(COHORT_SINCE_KEY, Number(autre.depuis));
+  return { id: autre.id, jeton: autre.jeton, depuis: Number(autre.depuis) };
 }
 
+// Rend { retire, dejaEnvoye }. Lot AL (A04-09) : « Rien à effacer » n'est dit que si rien n'a jamais été envoyé.
 export async function withdrawClinicalCohortData() {
   if (isTrial()) throw cloudRefusal();
-  const cfg = await getCloudSyncConfig();
+  const cfg = await getCloudSyncConfig({ creer: false });
   await db.setSetting(COHORT_OPTIN_KEY, false);
-  const token = await cohortToken(cfg.familyKey);
-  const ids = [await db.getSetting(COHORT_RANDOM_ID_KEY), await legacyCohortId()].filter(Boolean);
-  let removed = false;
-  for (const id of ids) removed = (await rpcDelete('kalimati_cohort_delete', { p_cohort_id: id, p_write_token: token })) || removed;
-  return removed;
+  const [id, envoi, ancienne, lignes] = await Promise.all([COHORT_RANDOM_ID_KEY, COHORT_SENT_KEY, COHORT_OLD_ID_KEY, COHORT_TO_REMOVE_KEY].map((cle) => db.getSetting(cle)));
+  const [jeton, familial] = [await jetonEtude(cfg.familyKey), await jetonFamilial(cfg.familyKey)];
+  const aRetirer = [{ id, jeton }, { id, jeton: familial }, { id: await legacyCohortId(), jeton: familial }, ...(Array.isArray(lignes) ? lignes : [])].filter((ligne) => ligne.id);
+  let retire = false;
+  for (const ligne of aRetirer) retire = (await rpcDelete('kalimati_cohort_delete', { p_cohort_id: ligne.id, p_write_token: ligne.jeton })) || retire;
+  if (retire) for (const cle of [COHORT_SENT_KEY, COHORT_TO_REMOVE_KEY]) await db.setSetting(cle, null);
+  return { retire, dejaEnvoye: Boolean(envoi) || ancienne === true };
 }
 
 // Efface la copie chiffrée de la famille sur le serveur (porte SQL v10.5).
 // familyKey peut venir de l’écran Réseau : on n’en génère jamais une nouvelle pour « effacer »
 // un salon qui n’existe pas. Une clé absente est une erreur claire, pas un faux succès.
+// Lot AL (A04-05) : les anciens salons (clé changée, ou oubliée sans Internet) sont effacés d'abord, avec le jeton gardé.
 export async function deleteEncryptedRelayBundle({ familyKey = '' } = {}) {
   if (isTrial()) throw cloudRefusal();
-  const cfg = await getCloudSyncConfig();
+  const cfg = await getCloudSyncConfig({ creer: false });
   const key = String(familyKey || cfg.familyKey || '').trim();
-  if (!key) throw new Error('Aucune clé familiale à effacer sur le serveur.');
-  const removed = await rpcDelete('kalimati_relay_delete', {
-    p_room_hash: await sha256Hex(`kalimati-room-v1:${key}`),
-    p_write_token: await sha256Hex(`kalimati-relay-write-v1:${key}`),
-  });
+  const salons = await salonsEnAttente();
+  if (!key && !salons.length) throw new Error('Aucune clé familiale à effacer sur le serveur.');
+  await arreterSynchro(); // A04-33 : la synchro en route redéposerait la copie juste après
+  let removed = false;
+  for (const salon of salons) {
+    removed = (await rpcDelete('kalimati_relay_delete', { p_room_hash: salon.roomHash, p_write_token: salon.writeToken }, salon)) || removed;
+    await oublierSalon(salon.roomHash);
+  }
+  if (key) {
+    removed = (await rpcDelete('kalimati_relay_delete', {
+      p_room_hash: await sha256Hex(`kalimati-room-v1:${key}`),
+      p_write_token: await sha256Hex(`kalimati-relay-write-v1:${key}`),
+    })) || removed;
+  }
+  await copieRetiree();
   return removed;
 }
+
 // Appelé par syncNowWithTeam (cloud-sync.js) après l'envoi du paquet, seulement si le parent a consenti.
-export async function syncClinicalCohort({ baseUrl, cfg, rpcReady }) {
-  const metrics = await computeClinicalCohortMetrics();
-  const cohortToken = await sha256Hex(`kalimati-cohort-write-v1:${cfg.familyKey.trim()}`);
-  await (rpcReady
-    ? supabaseFetch(`${baseUrl}/rest/v1/rpc/kalimati_cohort_put`, cfg.supabaseAnonKey, {
-      method: 'POST',
-      body: JSON.stringify({ p_cohort_id: metrics.cohortId, p_metrics: metrics, p_write_token: cohortToken }),
-    })
-    : supabaseFetch(
-      `${baseUrl}/rest/v1/kalimati_clinical_cohort`,
-      cfg.supabaseAnonKey,
-      {
-        method: 'POST',
-        headers: { Prefer: 'resolution=merge-duplicates' },
-        body: JSON.stringify({
-          cohort_id: metrics.cohortId,
-          metrics,
-          updated_at: new Date().toISOString(),
-        }),
-      },
-    )
-  ).catch(() => {});
-  // v10.5 : la ligne de l'ancien identifiant (tiré du prénom) est effacée une fois.
-  if (rpcReady && !(await db.getSetting(COHORT_OLD_ID_KEY))) {
-    const done = await supabaseFetch(`${baseUrl}/rest/v1/rpc/kalimati_cohort_delete`, cfg.supabaseAnonKey, {
-      method: 'POST',
-      body: JSON.stringify({ p_cohort_id: await legacyCohortId(), p_write_token: cohortToken }),
-    }).then((r) => r.ok).catch(() => false);
-    if (done) await db.setSetting(COHORT_OLD_ID_KEY, true);
-  }
+// Rend 'ok', 'refuse' ou 'echec'. Un échec est noté et dit à l'écran ; il ne bloque pas la synchro de la famille.
+export async function syncClinicalCohort({ baseUrl, cfg }) {
+  const poster = (nom, corps) => supabaseFetch(`${baseUrl}/rest/v1/rpc/${nom}`, cfg.supabaseAnonKey, { method: 'POST', body: JSON.stringify(corps) });
+  let etat = 'ok';
+  try {
+    const metrics = await computeClinicalCohortMetrics();
+    const envoyer = (jeton) => poster('kalimati_cohort_put', { p_cohort_id: metrics.cohortId, p_metrics: metrics, p_write_token: jeton });
+    const jeton = await jetonEtude(cfg.familyKey);
+    let res = await envoyer(jeton);
+    if (res.status === 401 || res.status === 403) { // ligne envoyée par une version d'avant, signée avec la clé familiale
+      const familial = await jetonFamilial(cfg.familyKey);
+      if (familial !== jeton) { res = await envoyer(familial); if (res.ok) await db.setSetting(JETON_ETUDE_KEY, familial); }
+    }
+    if (res.ok) await db.setSetting(COHORT_SENT_KEY, Date.now());
+    else { etat = 'refuse'; noterEtude(`cohort_put_${res.status}`); }
+  } catch (error) { etat = 'echec'; noterEtude(`cohort_put_failed:${error?.name || 'error'}`); }
+
+  // Lignes à retirer : celle d'un autre numéro de la famille (A04-38) et, une fois, celle dont le numéro venait du prénom (v10.0 à v10.4).
+  // Lot AL (A04-39) : retirée veut dire que le serveur a répondu vrai. Sinon nouvel essai, trois fois au plus.
+  try {
+    const garde = await db.getSetting(COHORT_TO_REMOVE_KEY);
+    const lignes = Array.isArray(garde) ? garde : [];
+    if (!(await db.getSetting(COHORT_OLD_ID_KEY)) && !lignes.some((ligne) => ligne.ancienne)) lignes.push({ id: await legacyCohortId(), jeton: await jetonFamilial(cfg.familyKey), essais: 0, ancienne: true });
+    const restent = [];
+    for (const ligne of lignes) {
+      const retiree = await poster('kalimati_cohort_delete', { p_cohort_id: ligne.id, p_write_token: ligne.jeton }).then(async (r) => r.ok && (await r.json()) === true).catch(() => false);
+      const finie = retiree || ligne.essais >= 2;
+      if (finie && ligne.ancienne) await db.setSetting(COHORT_OLD_ID_KEY, true);
+      if (!finie) restent.push({ ...ligne, essais: ligne.essais + 1 });
+      else if (!retiree) noterEtude('cohort_row_not_found', 'info');
+    }
+    await db.setSetting(COHORT_TO_REMOVE_KEY, restent);
+  } catch (error) { noterEtude(`cohort_cleanup_failed:${error?.name || 'error'}`); }
+  return etat;
 }
 
 // Deux repères de langage (début / récent), calculés sur les journaux MLU valides.
 function clinicalMluBaselines(orthoLogs) {
   const mluLogs = orthoLogs.filter((l) => typeof l.mlu === 'number' && l.mlu > 0).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  const avg = (arr) => (arr.length ? Number((arr.reduce((s, x) => s + x, 0) / arr.length).toFixed(2)) : null);
-  return {
-    earlyMlu: avg(mluLogs.slice(0, Math.min(20, Math.ceil(mluLogs.length / 2))).map((l) => l.mlu)),
-    recentMlu: avg(mluLogs.slice(-20).map((l) => l.mlu)),
-  };
+  const avg = (arr) => (arr.length ? Number((arr.reduce((s, x) => s + x.mlu, 0) / arr.length).toFixed(2)) : null);
+  // Lot AL (A04-30) : le début et le récent ne partagent jamais une note. Avec une seule note, il n'y a pas encore de récent.
+  const n = Math.min(20, Math.floor(mluLogs.length / 2));
+  return { earlyMlu: avg(n ? mluLogs.slice(0, n) : mluLogs), recentMlu: n ? avg(mluLogs.slice(-n)) : null };
 }
 
 // Premier et dernier ATEC, leur écart et le délai depuis le dernier.
@@ -169,7 +211,7 @@ export async function computeClinicalCohortMetrics() {
 
   return {
     cohortId,
-    generatedAt: new Date().toISOString().slice(0, 10), // v10.5 : le jour seulement
+    generatedAt: dayKey(), // v10.5 : le jour seulement ; Lot AL (A11-36) : celui du téléphone
     ageGroup: toAgeBracket(profile?.age), // v10.5 : tranche d'âge (plus l'âge exact)
     activeDays,
     totalAbaTrials: scoredTrials.length,
@@ -192,8 +234,26 @@ export async function exportClinicalCohortReportJson() {
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: `kalimati-etude-clinique-pseudonymisee-${report.cohortId}-${dayKey()}.json` });
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  setTimeout(() => URL.revokeObjectURL(url), 120000); // Lot AL (A04-40) : l'iPhone demande « Télécharger ? », le parent peut prendre son temps
   return report;
+}
+
+// Les chiffres de l'étude, calculés dans le téléphone. `suite` : l'accord et les boutons.
+function cohortBox(metrics, suite) {
+  const atecReminderBanner = metrics.atecDue90Days
+    ? h('p', { class: 'note note-warn' },
+      metrics.daysSinceLastAtec === null
+        ? '⏰ Protocole clinique J0 : pensez à remplir le 1er bilan ATEC initial dans Progrès pour établir le point de départ T0.'
+        : `⏰ Protocole clinique J+90 (${metrics.daysSinceLastAtec} jours depuis le dernier bilan) : il est temps de remplir le nouveau bilan ATEC trimestriel !`)
+    : null;
+  return h('div', { class: 'card-box', style: { background: 'var(--soft, #E3F4EF)' } },
+    h('h3', {}, `📊 Suivi Clinique Longitudinal Pseudonymisé T0 → T+90 → T+180 (${metrics.cohortId})`),
+    atecReminderBanner,
+    h('p', { class: 'note' },
+      `Jours actifs : ${metrics.activeDays} j · Essais ABA : ${metrics.totalAbaTrials} (${metrics.autonomyRatePct ?? '—'} % en autonomie) · `,
+      `LME / MLU : ${metrics.mluBaseline ?? '—'} → ${metrics.mluCurrent ?? '—'} mots/phrase · `,
+      `ATEC : ${metrics.atecBaseline?.total ?? '—'} → ${metrics.atecLatest?.total ?? '—'}${metrics.atecDeltaPoints !== null ? ` (${metrics.atecDeltaPoints > 0 ? '+' : ''}${metrics.atecDeltaPoints} pts)` : ''}`),
+    ...suite);
 }
 
 export function cloudSyncAndCohortBox(options = {}) {
@@ -226,20 +286,30 @@ export function cloudSyncAndCohortBox(options = {}) {
   };
 
   async function renderInner() {
-    const [cfg, lastSync, metrics, cohortOptIn] = await Promise.all([
+    const [cfg, lastSync, metrics, accord] = await Promise.all([
       getCloudSyncConfig(),
       db.getSetting(LAST_SYNC_KEY),
       computeClinicalCohortMetrics(),
-      db.getSetting(COHORT_OPTIN_KEY),
+      accordEtude(),
     ]);
     const team = isTeamMode();
+    const exportBtn = btn('📥 Exporter le rapport clinique pseudonymisé (JSON)', () => exportClinicalCohortReportJson().catch((error) => {
+      noterEtude(`cohort_export_failed:${error?.name || 'error'}`);
+      body.querySelector('.sync-status')?.replaceChildren('⚠️ Le fichier n’a pas pu être créé. Réessayez.');
+    }), 'ghost tiny');
+    // Lot AL (A04-43) : dans l'appli des stores, la synchro est fermée. On garde les chiffres et l'export, et on dit où elle se trouve.
+    if (isStoreApp()) {
+      body.replaceChildren(h('p', { class: 'note' }, storeTextsForPage().team), h('p', { class: 'note sync-status', role: 'status', 'aria-live': 'polite' }),
+        cohortBox(metrics, [h('div', { class: 'row wrap' }, exportBtn)]));
+      return;
+    }
 
     const statusMsg = h('p', { class: 'note sync-status', role: 'status', 'aria-live': 'polite' },
       isTrial()
         ? TRIAL_CLOUD_MESSAGE
         : team
           ? (lastSync?.lastSyncAt
-            ? `✅ Dernière synchro chiffrée : ${new Date(lastSync.lastSyncAt).toLocaleString('fr-FR')} par ${lastSync.authorRole || 'Parent'} (Salon #${lastSync.roomHash})`
+            ? `✅ Dernière synchro chiffrée : ${new Date(lastSync.lastSyncAt).toLocaleString('fr-FR')} par ${nomDuRole(lastSync.authorRole)} (Salon #${lastSync.roomHash})`
             : '🔒 Serveur relai Supabase Kalimati pré-configuré et chiffrement AES-256 actif. Touchez simplement « Synchroniser maintenant » !')
           : '🔒 Mode Socle Clinique strict : la synchronisation est désactivée. Ouvrez « Réseau » ci-dessus et activez le « Mode équipe » pour synchroniser.');
 
@@ -247,6 +317,8 @@ export function cloudSyncAndCohortBox(options = {}) {
       value: cfg.familyKey,
       placeholder: 'Clé familiale secrète (ex. KALI-SYNC-XXXX-XXXX-XXXX)',
       autocomplete: 'off',
+      autocapitalize: 'off', // une clé KALI-SYNC tapée en minuscules est comprise ; une clé choisie reste comme elle est écrite (A04-22)
+      autocorrect: 'off',
       spellcheck: 'false',
       style: { fontFamily: 'monospace', fontWeight: '700' },
     });
@@ -262,15 +334,21 @@ export function cloudSyncAndCohortBox(options = {}) {
       placeholder: 'Clé publique Supabase (sb_publishable_...)',
     });
     anonInput.disabled = isTrial();
+    // Lot AL (A04-47) : si le téléphone ne peut pas écrire, la case revient à sa place et on le dit.
+    const choisir = async (chk, ecrire) => {
+      try { await ecrire(); } catch (error) {
+        chk.checked = !chk.checked;
+        noterEtude(`sync_choice_not_saved:${error?.name || 'error'}`);
+        statusMsg.textContent = '⚠️ Le choix n’a pas pu être enregistré. Réessayez.';
+      }
+    };
     const mediaChk = h('input', { type: 'checkbox', disabled: !team });
     mediaChk.disabled = !cloudAllowed();
     const autoWifiChk = h('input', {
       type: 'checkbox',
       checked: cfg.autoSyncWifi ? 'checked' : null,
       disabled: !team,
-      onchange: async (e) => {
-        await saveCloudSyncConfig({ autoSyncWifi: e.target.checked });
-      },
+      onchange: (e) => choisir(e.target, () => saveCloudSyncConfig({ autoSyncWifi: e.target.checked })),
     });
     autoWifiChk.disabled = !cloudAllowed();
 
@@ -281,6 +359,7 @@ export function cloudSyncAndCohortBox(options = {}) {
           : '🔒 Mode Socle Clinique strict : activez d’abord le « Mode équipe » dans la section Réseau.';
         return;
       }
+      syncBtn.disabled = true; // un deuxième toucher ne relance rien (A04-48)
       try {
         statusMsg.textContent = '🔄 Chiffrement AES-256 et synchronisation avec l’équipe en cours…';
         await saveCloudSyncConfig({
@@ -290,15 +369,34 @@ export function cloudSyncAndCohortBox(options = {}) {
           autoSyncWifi: autoWifiChk.checked,
         }, { enforceKey: true });
         const res = await syncNowWithTeam({ includeMedia: mediaChk.checked });
-        statusMsg.textContent = `✅ Synchronisé à ${new Date(res.lastSyncAt).toLocaleTimeString('fr-FR')} ! Nouveaux éléments fusionnés : +${res.trialsAdded} essais ABA, +${res.orthoAdded} notes ortho, +${res.abcAdded} notes ABC, ${res.cardsChanged} cartes mises à jour.`;
-        if (typeof onMerged === 'function') onMerged(res);
+        keyInput.value = (await getCloudSyncConfig()).familyKey;
+        statusMsg.replaceChildren(...[
+          `✅ Synchronisé à ${new Date(res.lastSyncAt).toLocaleTimeString('fr-FR')} ! Nouveaux éléments fusionnés : +${res.trialsAdded} essais ABA, +${res.orthoAdded} notes ortho, +${res.abcAdded} notes ABC, ${res.cardsChanged} cartes mises à jour.`,
+          res.scheduleAdded ? `+${res.scheduleAdded} étapes de routine.` : '',
+          res.premierEnvoi ? 'Premier envoi avec cette clé. Si l’autre téléphone a déjà synchronisé, vérifiez que la clé est la même.' : '',
+          res.photosRetirees ? 'Trop de photos et de voix : elles ne sont pas parties. Tout le reste est parti.' : '',
+          res.essaisRetires ? `Le dossier est très gros : ${res.essaisRetires} anciens essais ne sont pas partis. Ils restent dans ce téléphone.` : '',
+          res.etude && res.etude !== 'ok' ? 'Les scores de l’étude n’ont pas pu partir. Kalimati réessaiera à la prochaine synchronisation.' : '',
+        ].filter(Boolean).map((phrase) => h('span', { style: { display: 'block' } }, phrase)));
+        // Rien de nouveau : la page n'est pas redessinée, le message reste lisible.
+        if (typeof onMerged === 'function' && res.changements) onMerged(res);
       } catch (err) {
         statusMsg.textContent = `⚠️ ${err.message || err}`;
-      }
+      } finally { syncBtn.disabled = !cloudAllowed(); }
+    };
+
+    // Lot AL (A04-41) : on partage la clé vraiment utilisée, jamais ce qui est seulement tapé dans la case.
+    const cleAPartager = async () => {
+      const cle = (await getCloudSyncConfig({ creer: true })).familyKey;
+      const tapee = keyInput.value.trim();
+      if (tapee && tapee !== cle && normaliserCle(tapee) !== cle) { statusMsg.textContent = '⚠️ Enregistrez d’abord la nouvelle clé.'; return ''; }
+      keyInput.value = cle;
+      return cle;
     };
 
     const copyKeyOnly = async () => {
-      const k = keyInput.value.trim() || cfg.familyKey;
+      const k = await cleAPartager();
+      if (!k) return;
       try {
         await navigator.clipboard.writeText(k);
         statusMsg.textContent = '📋 Clé AES-256 copiée dans le presse-papiers.';
@@ -308,7 +406,8 @@ export function cloudSyncAndCohortBox(options = {}) {
     };
 
     const copyMagicHashLink = async () => {
-      const k = keyInput.value.trim() || cfg.familyKey;
+      const k = await cleAPartager();
+      if (!k) return;
       const magicUrl = `${appBaseUrl()}#key=${encodeURIComponent(k)}`;
       try {
         await navigator.clipboard.writeText(magicUrl);
@@ -331,23 +430,17 @@ export function cloudSyncAndCohortBox(options = {}) {
 
     const cohortChk = h('input', {
       type: 'checkbox',
-      checked: team && cohortOptIn ? 'checked' : null,
+      checked: team && accord.oui ? 'checked' : null,
       disabled: !team,
-      onchange: async (e) => {
+      onchange: (e) => choisir(e.target, async () => {
+        if (e.target.checked) await db.setSetting(ACCORD_ETUDE_KEY, ACCORD_ETUDE);
         await db.setSetting(COHORT_OPTIN_KEY, e.target.checked);
-      },
+      }),
     });
-    cohortChk.checked = cloudAllowed() && cohortOptIn ? true : false;
+    cohortChk.checked = cloudAllowed() && accord.oui;
     cohortChk.disabled = !cloudAllowed();
 
-    const atecReminderBanner = metrics.atecDue90Days
-      ? h('p', { class: 'note note-warn' },
-        metrics.daysSinceLastAtec === null
-          ? '⏰ Protocole clinique J0 : pensez à remplir le 1er bilan ATEC initial dans Progrès pour établir le point de départ T0.'
-          : `⏰ Protocole clinique J+90 (${metrics.daysSinceLastAtec} jours depuis le dernier bilan) : il est temps de remplir le nouveau bilan ATEC trimestriel !`)
-      : null;
-
-    const legacyKeyWarning = !isTrial() && cfg.familyKey.trim().length < SYNC_KEY_MIN_LENGTH
+    const legacyKeyWarning = !isTrial() && cfg.familyKey && cfg.familyKey.trim().length < SYNC_KEY_MIN_LENGTH
       ? h('p', { class: 'note note-warn' },
         `⚠️ Cette clé familiale est ancienne et courte (${cfg.familyKey.trim().length}/${SYNC_KEY_MIN_LENGTH} caractères). Remplacez-la par une clé KALI-SYNC complète ci-dessous, puis envoyez la nouvelle clé à chaque téléphone de l’équipe.`)
       : null;
@@ -355,13 +448,16 @@ export function cloudSyncAndCohortBox(options = {}) {
     const syncBtn = btn('🔄 Synchroniser maintenant avec l’équipe', doSync, 'primary');
     syncBtn.disabled = !cloudAllowed();
     const withdrawBtn = confirmBtn('🗑 Retirer mes scores de l’étude', async () => {
-      const ok = await withdrawClinicalCohortData();
-      cohortChk.checked = false;
-      statusMsg.textContent = ok ? '✅ Scores retirés du serveur. La participation est arrêtée.' : '✅ Participation arrêtée. Rien à effacer sur le serveur.';
+      cohortChk.checked = false; // l'accord est retiré tout de suite, même sans Internet
+      let bilan = null;
+      try { bilan = await withdrawClinicalCohortData(); } catch (error) { noterEtude(`cohort_withdraw_failed:${error?.name || 'error'}`); }
+      if (bilan?.retire) statusMsg.textContent = '✅ Scores retirés du serveur. La participation est arrêtée.';
+      else if (bilan && !bilan.dejaEnvoye) statusMsg.textContent = '✅ Participation arrêtée. Rien à effacer sur le serveur.';
+      else statusMsg.textContent = '⚠️ Participation arrêtée : plus rien ne partira. Mais les scores déjà envoyés n’ont pas pu être retirés. Réessayez avec Internet.';
     });
     withdrawBtn.disabled = !cloudAllowed();
     const deleteRelayBtn = confirmBtn('🗑 Effacer notre paquet chiffré du serveur', async () => {
-      const ok = await deleteEncryptedRelayBundle();
+      const ok = await deleteEncryptedRelayBundle({ familyKey: cfg.familyKey });
       statusMsg.textContent = ok ? '✅ Paquet chiffré effacé du serveur. Les données du téléphone restent.' : 'Rien à effacer sur le serveur.';
     });
     deleteRelayBtn.disabled = !cloudAllowed();
@@ -394,7 +490,7 @@ export function cloudSyncAndCohortBox(options = {}) {
         statusMsg.textContent = '⚠️ Cet écran s’ouvre depuis Progrès, avec la boîte « Réseau » juste au-dessus.';
         return;
       }
-      nav.openScreen(() => syncScreen(nav), () => cloudSyncAndCohortBox({ ...options, nav }));
+      ouvrirPuisRevenir(nav, () => syncScreen(nav)); // Lot AL (A04-28) : Retour ramène à la page Progrès entière
     }, 'ghost tiny');
 
     body.replaceChildren(
@@ -408,7 +504,7 @@ export function cloudSyncAndCohortBox(options = {}) {
         whatsappBtn),
       h('p', { class: 'note note-warn' },
         '⚠️ Le lien magique contient la clé secrète de la famille. Envoyez-le seulement en privé, à une personne de confiance. Jamais dans un groupe ni sur un réseau social.'),
-      h('label', { class: 'check' }, autoWifiChk, ' Synchroniser automatiquement en arrière-plan à l’ouverture quand le Wi-Fi est actif'),
+      h('label', { class: 'check' }, autoWifiChk, ' Synchroniser automatiquement à l’ouverture quand Internet est actif. Sur iPhone, cela peut aussi utiliser les données mobiles.'),
       h('label', { class: 'check' }, mediaChk, ' Inclure exceptionnellement les photos et voix parentales chiffrées dans cet envoi (par défaut : textes et journaux uniquement)'),
       h('details', {},
         h('summary', {}, '⚙️ Paramètres de connexion Cloud Zero-Knowledge ( Clé AES-256 & Supabase pré-rempli )'),
@@ -418,18 +514,11 @@ export function cloudSyncAndCohortBox(options = {}) {
           h('label', { class: 'field' }, '🌐 URL du projet Supabase (pré-configurée)', urlInput),
           h('label', { class: 'field' }, '🛡️ Clé publique Supabase (publishable key pré-configurée)', anonInput),
           h('div', { class: 'row' }, saveCloudBtn))),
-      h('div', { class: 'card-box', style: { background: 'var(--soft, #E3F4EF)' } },
-        h('h3', {}, `📊 Suivi Clinique Longitudinal Pseudonymisé T0 → T+90 → T+180 (${metrics.cohortId})`),
-        atecReminderBanner,
-        h('p', { class: 'note' },
-          `Jours actifs : ${metrics.activeDays} j · Essais ABA : ${metrics.totalAbaTrials} (${metrics.autonomyRatePct ?? '—'} % en autonomie) · `,
-          `LME / MLU : ${metrics.mluBaseline ?? '—'} → ${metrics.mluCurrent ?? '—'} mots/phrase · `,
-          `ATEC : ${metrics.atecBaseline?.total ?? '—'} → ${metrics.atecLatest?.total ?? '—'}${metrics.atecDeltaPoints !== null ? ` (${metrics.atecDeltaPoints > 0 ? '+' : ''}${metrics.atecDeltaPoints} pts)` : ''}`),
-        h('label', { class: 'check' }, cohortChk, ' Je consens à participer à l’étude clinique Kalimati (facultatif, consentement libre et révocable à tout moment). Envoyé : un numéro tiré au hasard, une tranche d’âge, des scores ATEC/LME et le nombre d’essais. Jamais de prénom, de date de naissance, de photo ni de voix.'),
+      cohortBox(metrics, [
+        accord.aRedemander ? h('p', { class: 'note note-warn' }, 'La liste de ce qui part a été complétée. Vos scores ne partent plus : cochez de nouveau si vous êtes toujours d’accord.') : null,
+        h('label', { class: 'check' }, cohortChk, ' Je consens à participer à l’étude clinique Kalimati (facultatif, consentement libre et révocable à tout moment). Envoyé : un numéro tiré au hasard, une tranche d’âge, les scores ATEC (total et 4 parties) avec la date des bilans, la longueur des phrases (LME), le nombre d’essais, le taux d’autonomie, le nombre de moments difficiles notés et le nombre de jours d’utilisation. Jamais de prénom, de date de naissance, de photo ni de voix.'),
         h('p', { class: 'note' }, 'Ces scores ne contiennent ni prénom ni date de naissance : les données sont pseudonymisées, pas totalement anonymes. Elles restent des données de santé : la loi 09-08 (CNDP) s’applique. Vous pouvez retirer les scores du serveur avec le bouton ci-dessous.'),
-        h('div', { class: 'row wrap' },
-          btn('📥 Exporter le rapport clinique pseudonymisé (JSON)', () => exportClinicalCohortReportJson(), 'ghost tiny'),
-          withdrawBtn)),
+        h('div', { class: 'row wrap' }, exportBtn, withdrawBtn)]),
       h('div', { class: 'row wrap' },
         deleteRelayBtn),
     );

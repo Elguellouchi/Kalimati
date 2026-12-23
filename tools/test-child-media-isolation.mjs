@@ -11,8 +11,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chargerSynchro } from './sync-contexte.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -107,8 +107,7 @@ context = {
   dataUrlToBlob: async () => photo,
 };
 context.window = context;
-vm.createContext(context);
-vm.runInContext(cloudSource.replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
+await chargerSynchro(context, cloudSource); // Lot AL (A04) : le code est découpé, sync-contexte.mjs donne les vraies briques
 
 const payload = await context.buildLocalSyncPayload({ includeMedia: false });
 assert.deepEqual(forbiddenReads, [], 'la synchro sans médias ne lit aucun store de l’enfant');

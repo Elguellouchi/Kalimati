@@ -157,11 +157,16 @@ await check('A02-07 : une voix d’histoire n’est jamais remplacée par {} ni 
 
 await check('A02-08 : routines fusionnées par étape, une voix d’étape est toujours gardée', async () => {
   const mine = { id: 'routines', updatedAt: 1, routines: [{ id: 'matin', title: 'M', steps: [{ id: 'a', fr: 'A', audioFr: voice('A') }, { id: 'b', fr: 'B', audios: { ar: voice('B') } }] }] };
-  const merged = F.fusionnerRoutines(mine, { id: 'routines', updatedAt: 5, routines: [{ id: 'matin', title: 'M2', steps: [{ id: 'a', fr: 'A2', audioFr: {} }] }, { id: 'soir', steps: [] }] });
+  const merged = F.fusionnerRoutines(mine, { id: 'routines', updatedAt: 5, routines: [{ id: 'matin', title: 'M2', steps: [{ id: 'a', fr: 'A', minutes: 9, audioFr: {} }] }, { id: 'soir', steps: [] }] });
   const [matin] = merged.routines;
   assert.equal(matin.title, 'M2');
-  assert.equal(matin.steps[0].fr, 'A2');
+  assert.equal(matin.steps[0].minutes, 9);
   assert.equal(await read(matin.steps[0].audioFr), 'A');
+  // Demande de A13 (A13-04) : l'activité a changé (« A » devenu « A2 ») : sa voix n'est pas dite pour l'autre, elle attend dans `avant`.
+  const [autre] = F.fusionnerRoutines(mine, { id: 'routines', updatedAt: 5, routines: [{ id: 'matin', steps: [{ id: 'a', fr: 'A2', audioFr: {} }] }] }).routines;
+  assert.equal(autre.steps[0].fr, 'A2');
+  assert.equal(autre.steps[0].audioFr, null);
+  assert.deepEqual(await Promise.all(autre.steps[0].avant.map(async (a) => [a.fr, await read(a.audioFr)])), [['A', 'A']]);
   assert.equal(matin.steps[1].hidden, true, 'étape retirée ailleurs : gardée masquée avec sa voix');
   assert.equal(await read(matin.steps[1].audios.ar), 'B');
   assert.equal(merged.routines.length, 2);

@@ -85,6 +85,9 @@ export function storageScreen(nav, state = {}) {
 
   async function clearOldTrials() {
     const old = oldTrialsOf(await db.getAllTrials());
+    // Lot AL (A04-07) : la synchro ne les ramène plus d'un autre téléphone. C'est un rangement de ce téléphone : les autres gardent les leurs.
+    const last = old.reduce((max, trial) => Math.max(max, Number(trial.ts ?? trial.at) || 0), 0);
+    if (last) await db.updateSetting('syncTrialsFrom', (before) => Math.max(Number(before) || 0, last + 1));
     await db.deleteTrials(old.map((trial) => trial.id));
     return old.length;
   }

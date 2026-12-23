@@ -6,7 +6,7 @@
 // du serveur quand le Mode équipe est actif et qu'Internet répond. Sans Internet, rien ne sort.
 // Le compteur d'installations n'envoie rien depuis cet écran : la case à cocher écrit seulement
 // le refus (install-count.js fait le reste, une seule fois).
-// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, cloud-cohort.js, relay-erase.js, error-log.js, languages.js, install-count.js, install-count-texts.js, store-app.js (Lot AB).
+// Dépendances : db.js, util.js, ui-icons.js, network-policy.js, team-mode.js, cloud-sync.js, cloud-cohort.js, sync-oubli.js, relay-erase.js, error-log.js, languages.js, install-count.js, install-count-texts.js, store-app.js (Lot AB).
 // API exportée : networkScreen(nav).
 // État partagé : aucun (le mode réseau vit dans network-policy.js ; l'armement de l'effacement est local à l'écran).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME si le changement de mode, l'effacement ou l'interrupteur du compteur échoue.
@@ -14,19 +14,19 @@
 import * as db from '../db.js';
 import { h, skeleton } from './util.js';
 import { appIcon } from './ui-icons.js';
-import { isTeamMode, setTeamMode } from './network-policy.js';
+import { NETWORK_MODE_KEY, NETWORK_MODE_TEAM, isForcedOffline, isTeamMode, setTeamMode } from './network-policy.js';
 import { applyStrictClinicalMode } from './team-mode.js';
-import { LAST_SYNC_KEY, isTrial } from './cloud-sync.js';
+import { LAST_SYNC_KEY, getCloudSyncConfig, isTrial } from './cloud-sync.js';
 import { deleteEncryptedRelayBundle } from './cloud-cohort.js';
+import { avantOubli } from './sync-oubli.js';
 import { RELAY_ARM_WINDOW_MS, eraseOutcomeMessage, eraseServerRelay, relayEraseConfirmation } from './relay-erase.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { installCountTexts } from './install-count-texts.js';
-import { readInstallCountState, setInstallCountRefused } from './install-count.js';
+import { compteurPossible, readInstallCountState, setInstallCountRefused } from './install-count.js';
 import { getDarijaScript, isDarijaScript, htmlDirFor, htmlLangFor } from './languages.js';
 import { isStoreApp, storeAppTexts } from './store-app.js'; // Lot AB (v10.96)
 
-// Si le journal échoue lui-même (stockage saturé), on compte l'échec sans boucler.
-let journalFailures = 0;
+const noterEcran = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/network-screen.js' });
 
 // Le salon est l'empreinte réelle de la clé familiale, écrite après un envoi (cloud-sync.js).
 async function readRoom() {
@@ -34,9 +34,7 @@ async function readRoom() {
     const lastSync = await db.getSetting(LAST_SYNC_KEY);
     return lastSync && typeof lastSync === 'object' ? lastSync : null;
   } catch (error) {
-    try {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_room_read_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
-    } catch { journalFailures += 1; }
+    noterEcran('network_room_read_failed', error);
     return null;
   }
 }
@@ -54,11 +52,14 @@ const lastSyncText = (lastSync) => {
 function installCountStatus(installState, trial, texts) {
   const ouverture = installState?.ouverture || {};
   const accueil = installState?.ecranAccueil || {};
-  if (trial || installState?.refused) return texts.stopped;
+  // Lot AL (A04-29) : mode étude ou adresse inconnue, aucun « +1 » ne peut partir d'ici.
+  if (trial || installState?.refused || isForcedOffline() || !compteurPossible()) return texts.stopped;
   if (ouverture.status === 'a_envoyer' || accueil.status === 'a_envoyer') return texts.pending;
   if (ouverture.status === 'envoye' || accueil.status === 'envoye') return texts.sent;
   return texts.stopped;
 }
+
+const ETUDE_EN_COURS = 'Mode étude en cours : le réseau reste coupé. Votre choix reviendra à la fin du mode étude.';
 
 export function networkScreen(nav) {
   const body = h('div', { class: 'pro-stack net-body', 'aria-busy': 'true' }, skeleton(3, 'Chargement du réseau'));
@@ -73,16 +74,19 @@ export function networkScreen(nav) {
   async function switchMode(enabled, message) {
     if (busy) return;
     busy = true;
+    let garde = false;
     try {
-      if (enabled) await setTeamMode(true);
-      else await applyStrictClinicalMode();
+      if (enabled) {
+        await setTeamMode(true);
+        garde = (await db.getSetting(NETWORK_MODE_KEY)) === NETWORK_MODE_TEAM; // relu : setTeamMode ne dit pas si l'écriture a échoué
+      } else garde = (await applyStrictClinicalMode()) !== false;
     } catch (error) {
-      try {
-        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_mode_switch_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
-      } catch { journalFailures += 1; }
+      noterEcran('network_mode_switch_failed', error);
     }
     busy = false;
-    await paint(message);
+    // Lot AL (A04-42, A05-26) : le message suit le résultat, pas le geste. Mêmes phrases que la boîte Réseau (team-mode.js).
+    if (enabled && isForcedOffline()) await paint(ETUDE_EN_COURS);
+    else await paint(garde ? message : '⚠️ Ce choix vaut pour cette fois seulement : il n’a pas pu être gardé. La mémoire du téléphone est peut-être pleine. Libérez de la place, puis recommencez.');
   }
 
   // Effacement du relais : un premier toucher arme, un second confirme. En Mode équipe avec
@@ -94,17 +98,16 @@ export function networkScreen(nav) {
     let report = null;
     try {
       report = await eraseServerRelay({
-        db,
+        store: db,
         applyStrictClinicalMode,
         deleteServerCopy: deleteEncryptedRelayBundle,
+        avantOubli: async () => avantOubli(await getCloudSyncConfig({ creer: false })),
         teamMode: isTeamMode(),
         online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
         trial: isTrial(),
       });
     } catch (error) {
-      try {
-        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'relay_erase_screen_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
-      } catch { journalFailures += 1; }
+      noterEcran('relay_erase_screen_failed', error);
     }
     busy = false;
     await paint(eraseOutcomeMessage(report));
@@ -145,14 +148,13 @@ export function networkScreen(nav) {
       checked: checked ? true : null, disabled: trial ? true : null,
     });
     toggle.onchange = async () => {
+      let ecrit = false;
       try {
-        await setInstallCountRefused(!toggle.checked);
+        ecrit = (await setInstallCountRefused(!toggle.checked))?.ecrit !== false;
       } catch (error) {
-        try {
-          logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_install_count_toggle_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
-        } catch { journalFailures += 1; }
+        noterEcran('network_install_count_toggle_failed', error);
       }
-      await paint();
+      await paint(ecrit ? '' : '⚠️ Le choix n’a pas pu être enregistré. Réessayez.');
     };
     return h('section', { class: 'pro-card net-install-count', dir, lang: langAttr },
       h('h3', { class: 'net-card-title' }, texts.title),
@@ -168,7 +170,8 @@ export function networkScreen(nav) {
       return h('section', { class: 'pro-card net-store-app', dir: storeDir, lang: storeLang },
         h('p', { class: 'pro-note net-store-note' }, storeTexts.team));
     }
-    const toggle = h('input', { type: 'checkbox', class: 'pro-switch', checked: team ? 'checked' : null });
+    const etude = isForcedOffline(); // A05-45 : le mode étude verrouille le réseau ; la case est grisée et on dit pourquoi
+    const toggle = h('input', { type: 'checkbox', class: 'pro-switch', checked: team ? 'checked' : null, disabled: etude ? true : null });
     toggle.onchange = () => switchMode(toggle.checked, toggle.checked
       ? 'Mode équipe activé. Les fonctions réseau restent éteintes une par une.'
       : 'Retour au Socle clinique : la synchro, la cohorte, les images en ligne et la voix Google sont éteintes.');
@@ -177,16 +180,23 @@ export function networkScreen(nav) {
         h('span', { class: 'pro-switch-text' }, 'Partager les dossiers avec l’équipe',
           h('span', { class: 'pro-switch-note' }, 'Facultatif et réversible à tout moment')),
         h('span', { class: 'net-switch-label' }, toggle)),
+      etude ? h('p', { class: 'pro-note' }, ETUDE_EN_COURS) : null,
       h('div', { class: 'net-chips' },
         h('span', { class: 'pro-chip pro-chip--done' }, appIcon('lock', 13), 'paquet chiffré'),
         h('span', { class: 'pro-chip pro-chip--info' }, appIcon('x', 13), 'jamais dans /essai/')));
   }
 
-  function whatLeavesCard() {
+  // Lot AL (A04-35, A04-43, A20-23) : la vraie liste, avec l'envoi automatique s'il est activé, et rien sur le compteur dans l'appli des stores.
+  function whatLeavesCard(auto) {
+    const quand = auto ? 'Après « Synchroniser maintenant », et aussi à chaque ouverture car l’envoi automatique est activé :' : 'Seulement après « Synchroniser maintenant » :';
+    const sorties = isStoreApp() ? [h('p', { class: 'pro-note' }, storeTexts.team)] : [
+      h('p', { class: 'pro-note' }, 'Le compteur anonyme ci-dessus est la seule exception par défaut.'),
+      h('p', { class: 'pro-note' }, quand),
+      h('p', { class: 'pro-note' }, 'les cartes sans image, les essais, les notes ABA, ABC et orthophonie, les bilans ATEC, le carnet du jour et ses notes, les histoires, les routines, les objectifs et les réglages partagés. Le prénom du profil en fait partie.'),
+      h('p', { class: 'pro-note net-sub' }, 'Les photos et les voix ne partent que si la case « inclure les photos et les voix » est cochée. Les enregistrements de la voix de l’enfant ne partent jamais.')];
     return h('section', { class: 'pro-card' },
       h('h3', { class: 'net-card-title' }, 'Ce qui peut sortir'),
-      h('p', { class: 'pro-note' }, 'Le compteur anonyme ci-dessus est la seule exception par défaut. Pour le reste, seulement après « Synchroniser maintenant » : les cartes sans image, les essais, les notes ABA, ABC et orthophonie, les routines et les réglages partagés. Le prénom du profil en fait partie.'),
-      h('p', { class: 'pro-note net-sub' }, 'Les photos et les voix ne partent que si la case « inclure les photos et les voix » est cochée. Les enregistrements de la voix de l’enfant ne partent jamais.'),
+      ...sorties,
       h('h3', { class: 'net-card-title net-card-title--gap' }, 'Ce qui reste ici'),
       h('p', { class: 'pro-note' }, 'La base du téléphone garde tout. Les photos, les voix, les journaux et les sauvegardes restent lisibles hors ligne.'));
   }
@@ -257,6 +267,7 @@ export function networkScreen(nav) {
         team
           ? 'La copie chiffrée déposée sur le serveur est effacée d’abord. Sans Internet, elle reste : « Synchronisation » permet de la retirer plus tard.'
           : 'Le relais n’est pas joint depuis le Socle clinique : la copie qui y reste se retire dans « Synchronisation », avant de quitter l’équipe.'),
+      lastSync?.roomHash ? h('p', { class: 'pro-note net-sub' }, 'Un autre téléphone qui garde la clé peut redéposer une copie.') : null,
       h('div', { class: 'net-chips' },
         lastSync?.roomHash
           ? h('span', { class: 'pro-chip pro-chip--info' }, `Salon #${lastSync.roomHash}`)
@@ -270,10 +281,11 @@ export function networkScreen(nav) {
     const trial = isTrial();
     const team = isTeamMode();
     const cut = !team;
-    const [lang, darijaRaw, installState] = await Promise.all([
+    const [lang, darijaRaw, installState, cfg] = await Promise.all([
       db.getSetting('lang').catch(() => null),
       db.getSetting('darijaScript').catch(() => null),
       readInstallCountState(),
+      getCloudSyncConfig({ creer: false }).catch((error) => { noterEcran('network_sync_config_unread', error); return null; }),
     ]);
     const script = isDarijaScript(darijaRaw) ? darijaRaw : getDarijaScript();
     const texts = installCountTexts(lang || 'fr', script);
@@ -306,7 +318,7 @@ export function networkScreen(nav) {
       teamCard(team),
       h('div', { class: 'pro-banner pro-banner--warn' }, appIcon('shield', 16),
         h('span', {}, 'Activer le Mode équipe ouvre la porte aux fonctions réseau. Chacune reste éteinte jusqu’à son propre réglage, et un coup de « Revenir au Socle clinique » referme ces fonctions ; le compteur anonyme garde son propre interrupteur.')),
-      whatLeavesCard(),
+      whatLeavesCard(team && !trial && cfg?.autoSyncWifi === true),
       h('p', { class: 'pro-section' }, 'Salon de l’équipe'),
       roomCard,
       h('p', { class: 'pro-section' }, 'Relais serveur'),
@@ -323,9 +335,7 @@ export function networkScreen(nav) {
   paint().catch((error) => {
     body.removeAttribute('aria-busy');
     body.replaceChildren(h('p', { class: 'note' }, 'Le réglage réseau ne peut pas être lu pour le moment.'));
-    try {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'network_screen_failed', { module: 'modules/network-screen.js', detail: String(error?.name || 'error') });
-    } catch { journalFailures += 1; }
+    noterEcran('network_screen_failed', error);
   });
   return screen;
 }

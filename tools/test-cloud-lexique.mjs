@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { chargerSynchro } from './sync-contexte.mjs';
 const ROOT = new URL('../', import.meta.url);
 const cloudSource = readFileSync(new URL('modules/cloud-sync.js', ROOT), 'utf8');
 for (const name of ['Element', 'DocumentFragment', 'Document']) if (!globalThis[name]) globalThis[name] = class {};
@@ -144,8 +144,7 @@ const context = {
   blobToDataUrl: async (blob) => `data:${blob.type};base64,${Buffer.from(await blob.arrayBuffer()).toString('base64')}`,
 };
 context.window = context;
-vm.createContext(context);
-vm.runInContext(cloudSource.replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
+await chargerSynchro(context, cloudSource); // Lot AL (A04) : le code est découpé, sync-contexte.mjs donne les vraies briques
 
 const remote = {
   schema: 'kalimati-sync-v1',
@@ -179,9 +178,12 @@ for (const field of ['id', 'wordId', 'positions', 'gridRow', 'gridCol', 'order',
 assert.equal(Object.hasOwn(merged.lexicon, 'note'), false);
 
 const sparse = cards.find((card) => card.id === sparseLocal.id);
-for (const field of ['wordId', 'positions', 'gridRow', 'gridCol', 'order', 'visualKey', 'hidden', 'photo', 'video', 'audios', 'audioFr', 'audioDr']) {
+for (const field of ['wordId', 'positions', 'gridRow', 'gridCol', 'order', 'visualKey', 'hidden', 'video', 'audioFr', 'audioDr']) {
   assert.equal(Object.hasOwn(sparse, field), false, `${field} absent localement reste absent après cloud`);
 }
+// Lot AL (A04-13, A06-20) : une carte du lexique sans photo ni voix reçoit celles de l'autre téléphone. Avant, ce test figeait leur perte.
+assert.ok(sparse.photo instanceof Blob, 'la photo absente ici arrive de l’autre téléphone');
+assert.ok(sparse.audios.fr instanceof Blob, 'la voix absente ici arrive de l’autre téléphone');
 assert.equal(sparse.lexicon.status, 'relu-clinique');
 assert.equal(sparse.updatedAt, 500);
 
