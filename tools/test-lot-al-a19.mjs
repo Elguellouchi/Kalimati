@@ -210,7 +210,7 @@ const DRA = await M('section-i18n-dr-ar'); const AR = await M('section-i18n-ar')
   for (let i = 1; i <= 11; i += 1) for (const [fr] of (await M(`textes-ar-${i}`)).TEXTES) if (/toilette/i.test(fr) && !/\{\d\}/.test(fr)) {
     toilettes += 1; assert.ok(!/بيت الما|المرحاض|دورة المياه/.test(toArabic(fr, 'dr')), `${fr} → ${toArabic(fr, 'dr')}`);
   }
-  assert.equal(AR.EMOTION_AR.content, 'سعيدة');
+  assert.equal(AR.EMOTION_AR.content, 'سعادة'); // 11.07 (réponse 28) : le secours arabe est neutre ; à l'écran, le mot est celui de la carte, accordé
   const sons = new Set(Object.values(JSON.parse(lire('voix/index.json')).dr));
   assert.ok(DRA.TX_DRA.won.replace(/[!.]/g, '').split('، ').every((mot) => sons.has(mot)), 'les deux mots de « gagné » sont enregistrés');
   for (const texte of valeurs(DR)) assert.ok(!/planning|sablier|autocollant|week-end|consigne|kanchargi/i.test(texte), texte);

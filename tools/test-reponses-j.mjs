@@ -59,8 +59,8 @@ const NIVEAUX = [1, 200, 400, 600, 900];
 const SONS_PLUS_TARD = {
   dr: {
     'essai-doux': 'صوت خافت. صباح الخير!', 'essai-fort': 'صوت قوي. صباح الخير!', 'essai-wast': 'وسط', 'essai-goddam': 'قدام', 'essai-mor': 'مور',
-    'essai-tri': 'حط كل تصويرة ف الصندوق المقاد.', 'essai-trait': 'نتبعو الخط بالصبع.', 'essai-fratrie': 'نلعب مع خويا ولا ختي', 'essai-arret': 'الصندوق تسد، نحبسو',
-    'essai-pasgrave': 'غلطنا، لا بأس. نعاودو!', 'essai-table': 'نوجدو الطبلة: طبسيل، كاس، معيلقة، فرشيطة', 'essai-cubes': 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', 'essai-retrouve': 'لقى التصويرة',
+    'essai-tri': 'نحطو كل تصويرة ف الصندوق المقاد.', 'essai-trait': 'نتبعو الخط بالصبع.', 'essai-fratrie': 'نلعب مع خويا ولا ختي', 'essai-arret': 'الصندوق تسد، نحبسو',
+    'essai-pasgrave': 'غلطنا، لا بأس. نعاودو!', 'essai-table': 'نوجدو الطبلة: طبسيل، كاس، معيلقة، فرشيطة', 'essai-cubes': 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', 'essai-retrouve': 'نلقاو التصويرة',
   },
   fr: { 'essai-doux': 'Voix douce. Bonjour !', 'essai-fort': 'Voix forte. Bonjour !' },
 };

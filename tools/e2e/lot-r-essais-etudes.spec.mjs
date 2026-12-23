@@ -324,7 +324,7 @@ test('Lot R : fin de séance à 12 essais avec Encore et Fini, carte traduite en
   expect(res.apresEncore).toEqual({ essais: 0, finis: [] });
   expect(res.apresFini).toEqual({ bouton: true, carte: false, finis: ['R-SESSION'] });
   expect(res.revenue).toBe(false);
-  expect(res.arAsk).toBe('اعثر على نفس الشيء:');
+  expect(res.arAsk).toBe('نبحث عن نفس الشيء:'); // 11.07 (réponse 28)
 });
 
 test('Lot R : célébration sobre sans confettis en mode calme, graphiques par objectif présents', async ({ page }) => {
