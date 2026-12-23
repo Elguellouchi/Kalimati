@@ -252,9 +252,9 @@
       "disambiguation": "Action : courir."
     },
     "c-actions-donner": {
-      "label": "Give",
+      "label": "Give me",
       "grammar": "verbe",
-      "disambiguation": "Action : donner un objet à quelqu’un."
+      "disambiguation": "Demande : « donne-moi » un objet."
     },
     "c-actions-couper": {
       "label": "Cut",

@@ -94,7 +94,7 @@ export const TEXTES = [
   ["Où sont mes chaussures ?","أين حذائي؟"],
   ["Je demande de l'eau. Maman ne comprend pas et me donne du pain.","أطلب الماء. ماما لم تفهم وتعطيني الخبز."],
   ["Non, je veux de l'eau","لا، أريد الماء"],
-  ["Je me fâche","أغضب"],
+  ["Je me fâche","أغضب","كنتقلق"], // 11.07 (réponse 9) : même mot que « En colère » (مقلق)
   ["J'abandonne","أتوقف عن المحاولة"],
   ["Je dis « ballon ». Papa dit : « Quoi ? Je n'ai pas entendu. »","أقول «كرة». بابا يقول: «ماذا؟ لم أسمع.»"],
   ["Je me tais","أسكت"],

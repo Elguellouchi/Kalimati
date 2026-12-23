@@ -6,7 +6,7 @@
 // État partagé : aucun.
 // Journal erreurs : aucun ; l'appelant note une phrase non calculée.
 // Tests : tools/test-reponses-p.mjs.
-import { inflectStrip } from './morphology.js';
+import { inflectStrip, moiDejaDit } from './morphology.js';
 import { getDarijaScript, isAmazighLang } from './languages.js';
 import { enLettresArabes } from './texte-dit.js';
 
@@ -27,7 +27,7 @@ export function phraseEcrite(strip, inflected, label) {
   const entiere = !inflected ? '' : toutes((lang) => lang === 'fr') ? inflected.sentenceFr
     : toutes((lang) => lang === 'dr') ? (getDarijaScript() === 'latin' ? inflected.sentenceDr || inflected.sentenceAr : inflected.sentenceAr || inflected.sentenceDr)
       : toutes(isAmazighLang) ? inflected.sentenceAmazigh : '';
-  return entiere || motsDeLaPhrase(strip, inflected, label).join(' ');
+  return entiere || motsDeLaPhrase(strip, inflected, label).filter((_, i) => !moiDejaDit(strip, i)).join(' ');
 }
 
 // Pour le journal : la phrase de ces cartes au moment choisi par l'enfant, en français ou en darija ('' dans les autres langues).
@@ -42,5 +42,6 @@ export function phraseDesCartes(cards, lang, temps = 'present') {
 export function formesDites(items, aUnSon) {
   const { tokens } = enLettresArabes(() => inflectStrip(items));
   const formes = items.map((item, i) => tokens[i]?.displayLabel || '');
-  return formes.every((forme, i) => forme && aUnSon(forme, items[i].lang)) ? formes : null;
+  // 11.07 (réponse 10) : « Moi » + « Donne-moi » : le « moi » de la demande suffit, la première carte ne dit rien.
+  return formes.every((forme, i) => tokens[i]?.dejaDit || (forme && aUnSon(forme, items[i].lang))) ? formes : null;
 }

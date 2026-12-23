@@ -1,11 +1,13 @@
 // lot-l-i18n.js — textes du lot L (design « clair et calme ») dans les 11 langues de Kalimati.
 // Aucun texte français dans les valeurs des huit langues du monde. Repli : français.
-// Dépendances : section-i18n.js. API exportée : LOT_L_LANGS, LOT_L_TEXT, lotLText, phrasesTraduites (lu par filet-arabe.js).
+// Dépendances : section-i18n.js, languages.js (écriture de la darija).
+// API exportée : LOT_L_LANGS, LOT_L_TEXT, lotLText, moinsDeChoses, phrasesTraduites (lu par filet-arabe.js).
 // Lot AL (A21-38) : les 9 textes de « Cette semaine » (weekTitle, allGoals, ongoingGoals, doneGoals…) ne sont affichés nulle part. Gardés : ils
 // servent si Aziz décide que les écrans des adultes suivent la langue choisie (A17-46, A15-28).
 export const LOT_L_LANGS = ['fr', 'dr', 'ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
 
 import { langueEcran } from './section-i18n.js';
+import { formatDarijaText } from './languages.js';
 
 export const LOT_L_TEXT = {
   fr: {
@@ -25,7 +27,7 @@ export const LOT_L_TEXT = {
     joy: 'فرحان', sad: 'حزين', angry: 'مقلق', scared: 'خايف', tired: 'عيان',
     moreEmotions: 'زيادة المشاعر', little: 'شوية', medium: 'متوسط', much: 'بزاف',
     aboutMe: 'عليا', readAloud: 'قرا بصوت عالي', close: 'سد',
-    sounds: 'الأصوات', rain: 'الشتا', sea: 'البحر', silence: 'السكات', lessStuff: 'قل شي حاجة فالشاشة',
+    sounds: 'الأصوات', rain: 'الشتا', sea: 'البحر', silence: 'السكات', lessStuff: 'نقص الحوايج فالشاشة',
     weekTitle: 'هاد السيمانة', allGoals: 'كولشي', ongoingGoals: 'جاري', doneGoals: 'تحقق',
     plus: 'زيادة على السيمانة اللي فاتت', minus: 'ناقص على السيمانة اللي فاتت', same: 'بحال السيمانة اللي فاتت',
     notEnough: 'الخط غادي يبان من بعد 7 أيام ديال الاستعمال.', already: 'دابا',
@@ -136,6 +138,11 @@ export function lotLText(key, langue = 'fr') {
   const table = LOT_L_TEXT[lang] || LOT_L_TEXT.fr;
   return table[key] ?? LOT_L_TEXT.fr[key] ?? '';
 }
+
+// 11.07 (réponse 13), mots d'Aziz : le réglage à toucher demande « نقص الحوايج فالشاشة » ; une fois allumé, il dit « حوايج قل فالشاشة ».
+// Les autres langues gardent un seul texte.
+const MOINS_DR = { demande: { ar: LOT_L_TEXT.dr.lessStuff, dr: 'N9ess l7wayej f chacha' }, fait: { ar: 'حوايج قل فالشاشة', dr: '7wayej 9ell f chacha' } };
+export const moinsDeChoses = (allume, lang) => (langueEcran(lang) === 'dr' ? formatDarijaText(MOINS_DR[allume ? 'fait' : 'demande']) : lotLText('lessStuff', lang));
 
 // Lot AG : filet de sécurité de texte-arabe.js (voir section-i18n.js).
 export const phrasesTraduites = () => Object.entries(LOT_L_TEXT.fr).filter(([key]) => LOT_L_TEXT.dr[key] && LOT_L_TEXT.ar[key])

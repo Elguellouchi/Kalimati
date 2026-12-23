@@ -111,7 +111,8 @@ const CATEGORY_ORDER = ['base', 'manger', 'boire', 'jouer', 'actions', 'personne
 const enIdentifiant = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Lot AL (A18-05) : « Œuf » a l'identifiant « c-manger--uf » (data.js) mais « …-oeuf » dans le lexique : les deux formes comptent. Deux
 // cartes du profil ont un identifiant sans rapport avec leur mot.
-const MOTS_PROFIL = { 'c-personnes-sibling': 'Sœur / Frère', 'c-personnes-therapist': 'Thérapeute' };
+// 11.07 (réponse 10) : « Donner » renommé « Donne-moi » garde son identifiant.
+const MOTS_PROFIL = { 'c-personnes-sibling': 'Sœur / Frère', 'c-personnes-therapist': 'Thérapeute', 'c-actions-donner': 'Donne-moi', 'w-actions-donner': 'Donne-moi' };
 export const porteSonMot = (card, id) => Boolean(card?.fr && id) && (MOTS_PROFIL[id] === card.fr
   || [card.fr, String(card.fr).replace(/œ/gi, '')].map(enIdentifiant).includes(enIdentifiant(String(id).replace(/^[a-z]-[a-z0-9]+-/, ''))));
 const lexId = (card, code) => (!card?.wordId || card.wordId === card.id || localeEntry(code, card.id) || !localeEntry(code, card.wordId) || !porteSonMot(card, card.wordId) ? card?.id : card.wordId);
@@ -160,7 +161,7 @@ export function cardSpeechText(card, code) {
 // v10.40+ (Lot 3) : « whenFr » = le mot ne vaut que si la carte porte encore ce mot français.
 // La carte « Thérapeute » se traduit ; si le parent y a écrit un prénom, le prénom reste.
 export function lexiconApplies(card, code) {
-  if (card?.lexicon?.legacy && card.fr !== card.lexicon.legacyFr) return false;
+  if (card?.lexicon?.legacy && card.fr !== card.lexicon.legacyFr && !porteSonMot(card, card.id)) return false; // 11.07 (réponse 10) : « Donner » ou « Donne-moi »
   const entry = localeEntry(code, lexId(card, code));
   return !(entry && typeof entry === 'object' && entry.whenFr && entry.whenFr !== card.fr);
 }

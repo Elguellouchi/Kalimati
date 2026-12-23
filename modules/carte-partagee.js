@@ -1,6 +1,6 @@
 // carte-partagee.js — Lot AL (A18-02, A18-05, A18-06, A18-31, A18-38, A18-39) : ce qu'une carte emporte quand une grille
 // part (QR, lien, fichier OBF) et ce qui est accepté quand une grille arrive. Une seule règle pour les trois formats.
-// Dépendances : ../data.js. Aucun écran, aucune base, aucun réseau.
+// Dépendances : ../data.js, mots-corriges.js (cartes renommées). Aucun écran, aucune base, aucun réseau.
 // API exportée : GRILLE, cut, cleanTextValue, cardPlace, placerCartes, placesRecues, emojiSur, safeVisualId, creerCatalogue,
 //   estMoi, nomsPrives, sansPrenom, ficheDuMot, lireFiche, carteRecue.
 // État partagé : aucun.
@@ -10,6 +10,7 @@
 // Vie privée : une carte ne donne que son mot, sa place, son dessin, sa darija, son arabe et son rôle. Les photos, vidéos et
 // voix ne sont jamais lues ici. Le prénom de l'enfant et ceux de la famille (profil) sont retirés.
 import { GRAMMAR, defaultCards } from '../data.js';
+import { CARTES_RENOMMEES, ancienNom } from './mots-corriges.js';
 
 export const GRILLE = Object.freeze({ boutons: 500, lignes: 100, colonnes: 20, mot: 40, tailles: [2, 3, 4, 5] });
 
@@ -104,6 +105,8 @@ export function creerCatalogue(lexique = []) {
     if (parId.has(mot.legacyId)) parId.set(mot.wordId, parId.get(mot.legacyId));
     else ajouter(mot.wordId, { fr: mot.fr, dr: mot.drLat, ar: mot.drAr, emoji: mot.emoji, gram: mot.role });
   }
+  // 11.07 (réponse 10) : une ancienne grille écrit « Donner » : la carte « Donne-moi » lui donne toujours sa darija et son dessin.
+  for (const { ids, de } of CARTES_RENOMMEES) if (!parMot.has(cleMot(de[0])) && parId.has(ids[0])) parMot.set(cleMot(de[0]), parId.get(ids[0]));
   return { mot: (id) => parId.get(id) || null, texte: (fr) => parMot.get(cleMot(fr)) || null };
 }
 const DEPART = creerCatalogue();
@@ -155,14 +158,16 @@ export function ficheDuMot(card, { prenoms = [], catalogue = DEPART, max = GRILL
   const plus = {};
   const meme = connu && memeMot(connu.fr, mot) ? connu : null;
   if (meme) plus.m = meme.id;
+  // 11.07 (réponse 10) : un téléphone resté en 11.06 ne connaît pas « Donne-moi » : la fiche emporte aussi la darija et le dessin.
+  const deja = meme && !CARTES_RENOMMEES.some(({ ids }) => ids.includes(meme.id)) ? meme : null;
   const emoji = emojiSur(card.emoji);
   const gram = Object.keys(GRAMMAR).includes(card.gram) ? card.gram : 'noun';
   const dr = permis(cleanTextValue(card.dr, GRILLE.mot));
   const ar = permis(cleanTextValue(card.ar, GRILLE.mot));
-  if (emoji && emoji !== meme?.emoji) plus.e = emoji;
-  if (gram !== (meme?.gram || 'noun')) plus.g = gram;
-  if (dr && dr !== meme?.dr) plus.d = dr;
-  if (ar && ar !== meme?.ar) plus.a = ar;
+  if (emoji && emoji !== deja?.emoji) plus.e = emoji;
+  if (gram !== (deja?.gram || 'noun')) plus.g = gram;
+  if (dr && dr !== deja?.dr) plus.d = dr;
+  if (ar && ar !== deja?.ar) plus.a = ar;
   return { mot, dit: permis(cleanTextValue(card.sayFr, 60)), plus };
 }
 
@@ -180,8 +185,10 @@ export function lireFiche(raw) {
 
 // Fabrique une carte NEUVE. Ordre : ce que la grille dit, puis la même carte sur ce téléphone (mot de la famille), puis le
 // catalogue de l'application. Une ancienne grille, sans fiche, retrouve son mot par son texte français.
-export function carteRecue({ id, cat, order, mot, fiche = {}, image = '', place, dit = '', catalogue = DEPART, locales = [] }) {
+export function carteRecue({ id, cat, order, mot: ecrit, fiche = {}, image = '', place, dit = '', catalogue = DEPART, locales = [] }) {
   const parId = fiche.m ? catalogue.mot(fiche.m) : null;
+  // « Donner » venu d'un téléphone en 11.06, sans darija changée par la famille : c'est « Donne-moi ».
+  const mot = parId && !fiche.d && !fiche.a && ancienNom(parId.id, ecrit) ? parId.fr : ecrit;
   const connu = parId && memeMot(parId.fr, mot) ? parId : catalogue.texte(mot);
   const ici = connu ? locales.find((card) => card && card.id === connu.id && memeMot(card.fr, mot)) : null;
   const choix = (champ, cle) => fiche[cle] || ici?.[champ] || connu?.[champ] || '';

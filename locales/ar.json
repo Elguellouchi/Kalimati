@@ -276,10 +276,10 @@
       "disambiguation": "Action : courir."
     },
     "c-actions-donner": {
-      "label": "أعطي",
-      "tts": "أُعْطِي",
+      "label": "أعطني",
+      "tts": "أَعْطِنِي",
       "grammar": "verbe",
-      "disambiguation": "Action : donner un objet à quelqu’un."
+      "disambiguation": "Demande : « donne-moi » un objet."
     },
     "c-actions-couper": {
       "label": "أقطع",

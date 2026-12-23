@@ -45,7 +45,7 @@ export const SENSES = {
   'c-actions-boire': 'Action : boire.',
   'c-actions-jouer': 'Action : jouer.',
   'c-actions-courir': 'Action : courir.',
-  'c-actions-donner': 'Action : donner un objet à quelqu’un.',
+  'c-actions-donner': 'Demande : « donne-moi » un objet.',
   'c-actions-couper': 'Action : couper (avec ciseaux ou couteau).',
   'c-actions-sauter': 'Action : sauter.',
   'c-actions-laver': 'Action : laver, se laver.',

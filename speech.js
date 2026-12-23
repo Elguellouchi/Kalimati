@@ -5,7 +5,7 @@ import './modules/storage.js';
 import { langInfo, isExtraLang, isAmazighLang, cardSpeechText, hasWord, zhClassifierAt } from './modules/languages.js';
 import { voices, pickVoice, hasArabicVoice } from './modules/voix-telephone.js';
 import { cardAudio } from './data.js';
-import { inflectStrip } from './modules/morphology.js';
+import { inflectStrip, moiDejaDit } from './modules/morphology.js';
 import { amazighVoiceFor, amazighVoicesReady, parentAmazighVoice, packAmazighVoice } from './modules/voice-packs.js';
 import { logDiagnostic, LOG_TYPES } from './modules/error-log.js';
 import { markAudioStart, recordAudioPlaying } from './modules/startup-timing.js';
@@ -641,7 +641,8 @@ export async function sayCards(items, { onStep } = {}) {
     }
   }
   // Mot par mot (sons enregistrés). v9.16 : on glisse la carte du verbe sous-entendu avant le nom (« bghit » + « nakoul » + « l-khobz »).
-  const queue = items.flatMap(({ card, lang }, i) => (formes ? [{ forme: formes[i], lang, step: i }]
+  // 11.07 (réponse 10) : « Moi » + « Donne-moi » : « Moi » n'est pas redit (avant : « أنا عطيني »).
+  const queue = items.flatMap(({ card, lang }, i) => (moiDejaDit(items, i) ? [] : formes ? [{ forme: formes[i], lang, step: i }]
     : [verbe(inflected?.tokens[i]), card].filter(Boolean).map((c) => ({ card: c, lang, step: i }))));
   for (const q of queue) {
     if (token !== arrets) { eteindre(); return COUPE; }

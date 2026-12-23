@@ -17,13 +17,16 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { ILLISIBLE } from './idb-crypto.js';
 import { allCategories, cardPassesReviewFilter, planLexiqueApplication, computeLexiqueStats, supprimeesUneParUne } from './lexique-rules.js';
 import { normalizeForbiddenText } from './lexique-core.js';
-import { LEXIQUE } from './lexique-data.js';
+import { LEXIQUE as LIVRE } from './lexique-data.js';
+import { motRenomme } from './mots-corriges.js';
 import { STATUS_LABELS } from './lexicon-badge.js';
 import { lexiqueSearch } from './lexique-search.js';
 import { GRID_SIZES, assignPositions, layoutFingerprint } from './grid-layout.js';
 import { categoryName, isAmazighLang, isExtraLang } from './languages.js';
 import { SKIN_TONES, SKIN_TONE_LABELS, setEmojiSkinTone } from './emoji-skin-tone.js';
 import { formatNumber, sortByLocale } from './intl-format.js';
+
+const LEXIQUE = { ...LIVRE, get words() { return LIVRE.words.map(motRenomme); } }; // 11.07 (réponse 10) : « Donner » s'appelle « Donne-moi »
 
 // L16-06 : répartition des mots par fonction de communication.
 const FUNCTION_LABELS = {

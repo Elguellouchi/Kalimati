@@ -316,7 +316,7 @@ export const SECTION_DRA = {
 export const EMOTION_DRA = {
   'content': 'فرحانة',
   'triste': 'حزينة',
-  'colere': 'غضبانة',
+  'colere': 'مقلقة', // 11.07 (réponse 9) : مقلق, comme la carte (avant : غضبانة)
   'peur': 'خايفة',
   'fatigue': 'عيانة',
   'calme': 'هادية',

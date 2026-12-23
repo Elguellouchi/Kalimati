@@ -32,6 +32,7 @@ const IRREGULAR = {
   fais: 'faire', fait: 'faire', faisons: 'faire', font: 'faire',
   prends: 'prendre', prend: 'prendre', prenons: 'prendre', prennent: 'prendre',
   veux: 'je veux', veut: 'je veux', voulons: 'je veux', voulez: 'je veux', veulent: 'je veux',
+  donne: 'donne moi', donnes: 'donne moi', donner: 'donne moi', donnez: 'donne moi', // 11.07 (réponse 10) : la carte s'appelle « Donne-moi »
   mal: "j ai mal", fatiguee: 'fatigue', contente: 'content', fiere: 'fier', petite: 'petit', grande: 'grand',
 };
 

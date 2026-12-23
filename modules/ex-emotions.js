@@ -253,7 +253,7 @@ function groups() {
     { title: '🎵 Comptines (H.2)', items: uniqueByKey(RHYMES.flatMap((r) => [{ vkey: `scene:${r.id}`, emoji: r.scene, label: r.sceneLabel }, { vkey: answerKey(r), emoji: r.emoji, label: r.end }])), arasaac: true },
     { title: '💬 Associations (H.3)', items: uniqueByKey(ASSOCIATIONS.flatMap((a) => [{ vkey: `scene:${a.id}`, emoji: a.scene, label: a.sceneLabel }, { vkey: answerKey(a), emoji: a.emoji, label: a.end }])), arasaac: true },
     { title: '🏠 Situations de vie (émotions)', items: SITUATIONS.map((s) => ({ vkey: `situation:${s.id}`, emoji: s.scene, label: s.label })), arasaac: true },
-    { title: '🎁 Renforçateurs (A.2)', items: REINFORCERS.map((r) => ({ emoji: r.emoji, label: r.fr })), arasaac: true },
+    { title: '🎁 Renforçateurs (A.2)', items: REINFORCERS.map((r) => ({ vkey: r.vkey, emoji: r.emoji, label: r.fr })), arasaac: true },
     { title: '🧩 Les objets de « Trouve le même »', hint: 'Photo du vrai objet de la maison (sa tasse, sa chaussure…).', items: B1_OBJECTS.map((o) => ({ vkey: o.a, label: o.fr })) },
   ];
 }

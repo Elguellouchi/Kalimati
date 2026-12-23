@@ -410,7 +410,7 @@ export const TEXTES = [
   ["📥 Exporter le rapport clinique pseudonymisé (JSON)","📥 تصدير تقرير المتابعة بدون ذكر الاسم (ملف بيانات)"],
   ["frère","أخ","خويا"],
   ["Palier 1 — Premiers besoins (11 mots)","المرحلة 1 — الاحتياجات الأولى (11 كلمة)"],
-  ["Idéal pour débuter : Je veux, Oui, Non, Encore, Fini, Aide-moi, J'ai mal, Manger, Boire, Jouer, Donner. Les 10 autres mots du plan sont masqués à leur place.","مناسبة للبداية: أريد، نعم، لا، المزيد، انتهى، ساعدني، يؤلمني، أكل، شرب، لعب، أعطى. الكلمات العشر الأخرى في الخطة مخفية في أماكنها."],
+  ["Idéal pour débuter : Je veux, Oui, Non, Encore, Fini, Aide-moi, J'ai mal, Manger, Boire, Jouer, Donne-moi. Les 10 autres mots du plan sont masqués à leur place.","مناسبة للبداية: أريد، نعم، لا، المزيد، انتهى، ساعدني، يؤلمني، أكل، شرب، لعب، أعطني. الكلمات العشر الأخرى في الخطة مخفية في أماكنها."],
   ["Palier 2 — Échanges et routines (16 mots)","المرحلة 2 — التبادل والأنشطة اليومية (16 كلمة)"],
   ["Dévoile Attends, Bonjour, Au revoir, Ouvrir, Laver aux emplacements déjà réservés, sans bouger les cartes du Palier 1.","تظهر الكلمات: انتظر، مرحبا، مع السلامة، فتح، غسل، في الأماكن المحجوزة لها من قبل، دون تحريك بطاقات المرحلة 1."],
   ["Palier 3 — Les 21 mots visibles","المرحلة 3 — الكلمات 21 كلها ظاهرة"],
@@ -611,6 +611,7 @@ export const TEXTES = [
   ["Jus","عصير"],
   ["Jouer","اللعب"],
   ["Ballon","كرة"],
+  ["Ballon gonflable","بالون","كورة"], // 11.07 (réponse 11) : en darija, « نفاخة » attend son enregistrement (« كورة » a le sien)
   ["Poupée","دمية"],
   ["Musique","موسيقى"],
   ["Chaussures","حذاء"],

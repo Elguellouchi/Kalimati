@@ -112,7 +112,7 @@ export const TEXTES = [
   ["🛠️ Ateliers","🛠️ الورشات"],
   ["Je suis contente","أشعر بالفرح"],
   ["Je suis triste","أشعر بالحزن"],
-  ["Je suis en colère","أشعر بالغضب"],
+  ["Je suis en colère","أشعر بالغضب","أنا مقلق"], // 11.07 (réponse 9)
   ["J'ai peur","أشعر بالخوف"],
   ["Je suis fatiguée","أشعر بالتعب"],
   ["Je veux une pause","أريد استراحة"],
@@ -123,10 +123,12 @@ export const TEXTES = [
   ["Je souffle doucement","أنفخ بهدوء"],
   ["J'inspire","آخذ نفسا"],
   ["Je souffle la bulle","أنفخ الفقاعة"],
-  ["Je gonfle le ballon","أنفخ البالون"],
+  ["Je gonfle le ballon","أنفخ البالون","كننفخ النفاخة"], // 11.07 (réponse 11) : 🎈 = نفاخة en darija, بالون en arabe
   ["Je souffle la bougie","أنفخ على الشمعة"],
   ["Je souffle comme le vent","أنفخ مثل الريح"],
   ["étoiles","نجوم"],
+  // 11.07 (réponse 11) : ces six mots de « Compter » restaient en français.
+  ["ballons","بالونات","نفاخات"], ["poissons","أسماك","حوت"], ["coccinelles","دعسوقات","بخوشة"], ["papillons","فراشات"], ["fraises","فراولة","فريز"], ["lunes","أقمار","قمر"],
   ["cœurs","قلوب"],
   ["Bravo, je suis calme 🌈","أحسنت، أنا هادئ 🌈"],
   ["Bravo, je suis calme","أحسنت، أنا هادئ"],

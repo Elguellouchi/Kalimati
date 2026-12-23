@@ -17,7 +17,8 @@ export const REINFORCERS = [
   { id: 'danse', kind: 'social', emoji: '💃', fr: 'Danse en famille' },
   { id: 'figurine', kind: 'tangible', emoji: '🦖', fr: 'Figurine' },
   { id: 'bulles', kind: 'tangible', emoji: '🫧', fr: 'Bulles de savon' },
-  { id: 'ballon', kind: 'tangible', emoji: '🎈', fr: 'Ballon' },
+  // 11.07 (réponse 11) : 🎈 n'est pas le ballon de foot. vkey : la photo déjà mise par la famille sous « Ballon » reste.
+  { id: 'ballon', kind: 'tangible', emoji: '🎈', fr: 'Ballon gonflable', vkey: 'obj:ballon' },
   { id: 'tablette', kind: 'tangible', emoji: '📱', fr: 'Tablette' },
   { id: 'gommettes', kind: 'tangible', emoji: '⭐', fr: 'Gommettes' },
 ];
