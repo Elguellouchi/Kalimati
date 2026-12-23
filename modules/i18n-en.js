@@ -1,4 +1,4 @@
-// Généré par tools/gen-world-i18n.mjs — ne pas modifier à la main.
+// Commencé par tools/gen-world-i18n.mjs. À corriger ici, à la main : l’outil ne refait pas un texte déjà traduit (Lot AL, A23-06).
 // Traductions anglais (britannique, compréhensible partout) demandées à OpenAI gpt-5.5 (vocabulaire : Proloquo2Go, TD Snap, Widgit Symbols, Makaton), générées le 2026-11-23.
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 

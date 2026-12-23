@@ -235,7 +235,7 @@ export const TEXTES = [
   ["En progression","في تقدم"],
   ["Aucun fichier choisi.","لم يتم اختيار أي ملف."],
   ["Code de la fiche","رمز الورقة"],
-  ["Fiche Kalimati","ورقة كاليماتي"],
+  ["Fiche Kalimati","ورقة كلماتي"],
   ["📋 Copier","📋 نسخ"],
   ["Code du cabinet du thérapeute (facultatif)","رمز مكتب الأخصائي (اختياري)"],
   ["Code du dossier donné par le thérapeute (facultatif)","رمز الملف الذي أعطاه الأخصائي (اختياري)"],

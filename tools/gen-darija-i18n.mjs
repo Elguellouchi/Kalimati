@@ -3,18 +3,21 @@
 // À lancer sur le PC de la famille, jamais dans l'application : la clé reste locale et
 // aucun texte n'est envoyé au serveur au moment de l'usage.
 //
+// Lot AL (A23-06) : les tables ont été relues à la main. Sans --ecrire l'outil dit seulement ce qui manque ; avec
+// --ecrire il ne traduit que les textes absents. Refaire les textes déjà traduits demande --ecrire ET --tout-refaire,
+// ce qui jette toutes les corrections d'Aziz : ne le faire que sur sa demande.
+//
 // Usage :
-//   node tools/gen-darija-i18n.mjs --env "C:\Users\HP\My AI\crewai\.env"
-//   node tools/gen-darija-i18n.mjs --env "..." --model gpt-5.5 --seulement ui
-//   # v10.24 : darija en graphie arabe (modules/section-i18n-dr-ar.js, tables *_DRA)
-//   node tools/gen-darija-i18n.mjs --env "..." --graphie arabe
-//   # arabe standard pour les titres des domaines ABA et des jeux (modules/section-i18n-ar.js, tables *_AR)
-//   node tools/gen-darija-i18n.mjs --env "..." --langue ar
+//   node tools/gen-darija-i18n.mjs --graphie arabe                                      # ce qui manque, sans rien envoyer
+//   node tools/gen-darija-i18n.mjs --graphie arabe --env "<chemin du fichier .env>" --ecrire
+//   node tools/gen-darija-i18n.mjs --env "..." --model gpt-5.5 --seulement ui --ecrire  # darija en lettres latines
+//   node tools/gen-darija-i18n.mjs --env "..." --langue ar --ecrire                     # arabe classique (tables *_AR)
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { GOALS, SECTIONS } from '../modules/goals.js';
+import { ENTETE, aTraduire, ajouter, annoncer, lireOuVide, tableActuelle } from './traductions-gardees.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -24,6 +27,8 @@ const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[
 const envPath = opt('--env', path.join(root, 'scripts', 'voix-openai', '.env'));
 const MODEL = opt('--model', 'gpt-5.5');
 const ONLY = opt('--seulement', '');
+const ECRIRE = args.includes('--ecrire');
+const TOUT_REFAIRE = args.includes('--tout-refaire');
 // v10.24 : la même chaîne fabrique la darija en lettres latines (historique), la darija en graphie
 // arabe (ce que lit l'enfant marocain scolarisé, et ce que dit la voix arabe) et l'arabe standard.
 const LANGUE = opt('--langue', 'dr');
@@ -42,7 +47,7 @@ function keyFromEnv() {
 }
 
 const KEY = keyFromEnv();
-if (!KEY) {
+if (!KEY && ECRIRE) {
   console.error(`Clé OpenAI introuvable (OPENAI_API_KEY dans ${envPath}).`);
   process.exit(1);
 }
@@ -159,9 +164,15 @@ const DR_VOCABULAIRE = {
     'Seuls les sigles PEI, ABA, ABLLS-R, PECS et Time Timer gardent leurs lettres latines : aucun autre mot latin ne doit rester.',
     '',
     'Style de référence déjà utilisé dans l’application, à retrouver en arabe :',
-    '« الصباح », « العشيا », « خطوة ب خطوة », « شوية بشوية », « صبرتي مزيان », « نمشي للحمام »,',
+    '« الصباح », « العشيا », « خطوة ب خطوة », « شوية بشوية », « صبرتي مزيان », « نمشي للطواليط »,',
     '« مزيان بزاف، قلتي جملة ديالك! », « نرتب النومية », « نقرا قصة ».',
   ],
+};
+
+// Lot AL (A23-06) : les règles qu'Aziz a données depuis ; l'outil ne les connaissait pas.
+const DR_REGLES = {
+  latine: ['- Ne mélange jamais le français et la darija. Si tu n’es pas sûr du mot darija, prends le mot d’arabe classique.', '- Toilettes = Twalit (jamais « bit lma »).'],
+  arabe: ['- Ne mélange jamais le français et la darija. Si tu n’es pas sûr du mot darija, prends le mot d’arabe classique.', '- Toilettes = الطواليط (jamais بيت الما) ; moi aussi = حتى أنا ; casser = نهرّس ; sauter = ننقز.'],
 };
 
 const AR_VOCABULAIRE = [
@@ -184,11 +195,11 @@ function systemPrompt() {
   if (LANGUE === 'ar') {
     return [
       'Tu es traducteur arabe natif (Maroc) et rédacteur pour une application de communication alternative (CAA)',
-      'utilisée par une petite fille de 8 ans avec autisme. Tu traduis du français vers l’arabe standard pour enfant.',
+      'utilisée par un enfant et sa famille. Tu traduis du français vers l’arabe standard pour enfant.',
       '',
       'Règles absolues :',
       '- Arabe standard clair et très simple, jamais d’arabe oriental ni de tournure littéraire compliquée.',
-      '- Quand tu parles à l’enfant, utilise le féminin singulier.',
+      '- Fille ou garçon : choisis une tournure qui va aux deux ; ne suppose jamais que l’enfant est une fille.',
       ...SCRIPT_RULES[GRAPHIE],
       ...AR_VOCABULAIRE,
       ...common,
@@ -196,13 +207,14 @@ function systemPrompt() {
   }
   return [
     'Tu es traducteur natif marocain (darija de Rabat-Salé) et rédacteur pour une application de communication alternative (CAA)',
-    'utilisée par une petite fille de 8 ans avec autisme et sa famille. Tu traduis du français vers la darija marocaine.',
+    'utilisée par un enfant et sa famille. Tu traduis du français vers la darija marocaine.',
     '',
     'Règles absolues :',
-    '- Darija marocaine naturelle, comme une maman qui parle à sa fille. Jamais d’arabe classique ni d’arabe oriental.',
+    '- Darija marocaine naturelle, comme une maman qui parle à son enfant. Jamais d’arabe oriental.',
+    ...DR_REGLES[GRAPHIE],
     ...SCRIPT_RULES[GRAPHIE],
     '- Traduis vraiment en darija : ne garde pas un mot français quand une maman marocaine dirait le mot darija. Pas de français décalqué, pas de mot à mot.',
-    '- Quand tu parles à l’enfant, utilise le féminin singulier.',
+    '- Fille ou garçon : choisis une tournure qui va aux deux ; ne suppose jamais que l’enfant est une fille.',
     ...DR_VOCABULAIRE[GRAPHIE],
     ...common,
   ].join('\n');
@@ -214,16 +226,16 @@ function reviewPrompt() {
     ? 'Orthographe imposée : 9 pour ق, 7 pour ح, 3 pour ع, 2 pour ء, ġ pour غ ; jamais la lettre q seule ; jamais de caractères arabes.'
     : 'Orthographe imposée : graphie arabe uniquement, sans harakat ; jamais les chiffres 3/7/9/2 à la place des lettres.';
   const style = LANGUE === 'ar'
-    ? 'Arabe standard simple d’enfant, féminin singulier quand on s’adresse à elle.'
-    : 'Quand on parle à l’enfant (une fille), féminin singulier. Si la phrase parle de l’enfant à la troisième personne, accorde au féminin.';
+    ? 'Arabe standard simple d’enfant, avec une tournure qui va à une fille comme à un garçon.'
+    : 'Une tournure qui va à une fille comme à un garçon.';
   return [
     LANGUE === 'ar'
       ? 'Tu es relecteur arabe natif (Maroc). Voici des traductions français → arabe standard d’une application pour enfants.'
       : 'Tu es relecteur natif marocain (darija de Rabat-Salé). Voici des traductions français → darija d’une application pour enfants.',
     LANGUE === 'ar'
-      ? 'Réécris les valeurs qui sonnent littéraires, orientales, ou trop longues pour un enfant de 8 ans.'
+      ? 'Réécris les valeurs qui sonnent littéraires, orientales, ou trop longues pour un enfant.'
       : 'Réécris les valeurs qui sonnent comme du français décalqué, gardent un mot français alors qu’un mot darija courant existe,',
-    LANGUE === 'ar' ? '' : 'ou utilisent une tournure qu’une maman marocaine ne dirait pas à sa fille.',
+    LANGUE === 'ar' ? '' : 'ou utilisent une tournure qu’une maman marocaine ne dirait pas à son enfant.',
     '',
     'Termes déjà validés par l’équipe, à ne PAS remplacer : routine, sablier, autocollant, album, week-end, planning,',
     'Orthophonie, PEI, ABA, ABLLS-R, PECS, téléphone, camera, mission.',
@@ -243,7 +255,7 @@ const SYSTEM = systemPrompt();
 const REVIEW = reviewPrompt();
 
 const TARGET = LANGUE === 'ar' ? 'l’arabe standard pour enfant' : 'la darija marocaine';
-async function callOpenAI(payload, system = SYSTEM, instruction = `Traduis les valeurs de cet objet JSON en ${TARGET}. Garde les clés telles quelles.`) {
+async function callOpenAI(payload, system = SYSTEM, instruction = `Traduis les valeurs de cet objet JSON. Langue attendue : ${TARGET}. Garde les clés telles quelles.`) {
   const body = {
     model: MODEL,
     messages: [
@@ -315,7 +327,7 @@ const sameCase = (fr, value) => {
 async function translate(name, source) {
   console.log(`→ ${name} : ${Object.keys(source).length} textes`);
   let result = await callOpenAI(source);
-  result = await callOpenAI(result, REVIEW, 'Relis et améliore ces traductions darija. Garde les clés.');
+  result = await callOpenAI(result, REVIEW, `Relis et améliore ces traductions, en gardant ${TARGET}. Garde les clés.`); // Lot AL (A23-07)
   let errors = validate(source, result);
   if (errors.length) {
     console.log(`  reprise de ${errors.length} entrée(s)…`);
@@ -332,39 +344,30 @@ async function translate(name, source) {
 }
 
 // --- Écriture ----------------------------------------------------------------
-const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-function table(name, obj, indent = '  ') {
-  const lines = Object.entries(obj).map(([k, v]) => `${indent}${q(k)}: ${q(v)},`);
-  return `export const ${name} = {\n${lines.join('\n')}\n};\n`;
-}
-
 async function main() {
-  const out = {};
   const wanted = (g) => !ONLY || ONLY.split(',').includes(g);
-  const name = (base) => `${base}_${SUFFIX}`;
-  if (wanted('ui')) out[name('TX')] = await translate('ui', groups.ui);
-  if (wanted('goals')) out[name('GOAL')] = await translate('goals', groups.goals);
-  if (wanted('sections')) out[name('SECTION')] = await translate('sections', groups.sections);
-  if (wanted('other')) {
-    out[name('EMOTION')] = await translate('émotions', groups.other.emotions);
-    out[name('SITUATION')] = await translate('situations', groups.other.situations);
-    out[name('STORY')] = await translate('histoires', groups.other.stories);
-    out[name('ROUTINE_TEXT')] = await translate('routines (accueil)', groups.other.routines);
-    out[name('THEME')] = await translate('thèmes autocollants', groups.other.themes);
+  const travail = [
+    ['ui', 'TX', groups.ui], ['goals', 'GOAL', groups.goals], ['sections', 'SECTION', groups.sections],
+    ['other', 'EMOTION', groups.other.emotions], ['other', 'SITUATION', groups.other.situations],
+    ['other', 'STORY', groups.other.stories], ['other', 'ROUTINE_TEXT', groups.other.routines], ['other', 'THEME', groups.other.themes],
+  ].filter(([group]) => wanted(group));
+  const avant = lireOuVide(OUT);
+  let text = avant;
+  let total = 0;
+  for (const [, base, source] of travail) {
+    const name = `${base}_${SUFFIX}`;
+    const manquants = aTraduire(source, tableActuelle(text, name), TOUT_REFAIRE);
+    const n = annoncer(name, source, manquants, ECRIRE);
+    total += n;
+    if (n && ECRIRE) text = ajouter(text, name, await translate(name, manquants), TOUT_REFAIRE);
   }
-
-  // Une génération partielle réutilise les tables déjà présentes.
-  let text = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-  for (const [name, value] of Object.entries(out)) {
-    const block = table(name, value);
-    const re = new RegExp(`export const ${name} = \\{[\\s\\S]*?\\n\\};\\n`);
-    text = re.test(text) ? text.replace(re, block) : `${text}${text.endsWith('\n') || !text ? '' : '\n\n'}${block}`;
+  if (!ECRIRE) { console.log(total ? 'Rien envoyé, rien écrit. Pour traduire ces textes : ajoute --ecrire.' : 'Tout est déjà traduit : rien à faire.'); return; }
+  if (!avant) {
+    text = `// Traductions ${LANGUE === 'ar' ? 'arabe standard' : 'darija'} (${GRAPHIE}) commencées par tools/gen-darija-i18n.mjs (OpenAI ${MODEL}), le ${new Date().toISOString().slice(0, 10)}.\n// ${ENTETE}\n// Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.\n\n${text}`;
   }
-  if (!text.startsWith('//')) {
-    text = `// Généré par tools/gen-darija-i18n.mjs — ne pas modifier à la main.\n// Traductions ${LANGUE === 'ar' ? 'arabe standard' : 'darija'} (${GRAPHIE}) demandées à OpenAI ${MODEL}, générées le ${new Date().toISOString().slice(0, 10)}.\n// Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.\n\n${text}`;
-  }
+  if (text === avant) { console.log('Rien à ajouter : fichier gardé tel quel.'); return; }
   fs.writeFileSync(OUT, text, 'utf8');
-  console.log(`✅ ${path.relative(root, OUT)} écrit (${Object.keys(out).join(', ')}).`);
+  console.log(`✅ ${path.relative(root, OUT)} : ${total} texte(s) écrits. À faire relire avant de les livrer.`);
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });

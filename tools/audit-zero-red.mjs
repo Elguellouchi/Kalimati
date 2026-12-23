@@ -25,11 +25,10 @@ const CONTENT_FILES = new Map([
   ['modules/ex-visual.js', 'nuancier des couleurs à nommer'],
 ]);
 
-function hexToHsl(hex) {
-  const m = hex.replace('#', '');
-  const r = parseInt(m.slice(0, 2), 16) / 255;
-  const g = parseInt(m.slice(2, 4), 16) / 255;
-  const b = parseInt(m.slice(4, 6), 16) / 255;
+function rgbToHsl(red, green, blue) {
+  const r = red / 255;
+  const g = green / 255;
+  const b = blue / 255;
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const d = max - min;
@@ -46,23 +45,46 @@ function hexToHsl(hex) {
   return { h, s: s * 100, l: l * 100 };
 }
 
+// Lot AL (A23-24) : le contrôle ne lisait que style.css, app.js, index.html et modules/, et seulement #RRVVBB. Il lit
+// maintenant toutes les feuilles et tous les programmes livrés, et toutes les façons d'écrire une couleur.
+const list = (dir, re) => readdirSync(path.join(root, dir)).filter((f) => re.test(f)).map((f) => (dir === '.' ? f : `${dir}/${f}`));
 const files = [
-  'style.css',
-  'app.js',
-  'index.html',
-  ...readdirSync(path.join(root, 'modules')).filter((f) => f.endsWith('.js')).map((f) => `modules/${f}`),
+  ...list('.', /\.(?:js|css|html)$/),
+  ...list('css', /\.css$/),
+  ...list('modules', /\.js$/),
+  ...list('decouvrir', /\.(?:html|css)$/),
+  'decouvrir/ar/index.html',
+  'manifest.webmanifest',
 ];
+
+// Un nom de couleur ne compte que dans un style (« color: red », fill="red") : 'red' est aussi le nom d'une zone des émotions.
+const NOM_ROUGE = /(?<=(?:color|background|fill|stroke|border|shadow|outline)[\w-]*['"]?\s*[:=]\s*['"]?(?:[^;'"{}\n]*\s)?)(?:red|darkred|firebrick|crimson|indianred|tomato|orangered)(?![\w-])/;
+const COULEUR = new RegExp(`#[0-9a-fA-F]{3,8}(?![\\w-])|rgba?\\([^)]*\\)|hsla?\\([^)]*\\)|${NOM_ROUGE.source}`, 'gi');
+
+/** La couleur écrite, en teinte, saturation et luminosité. null : ce n'est pas une couleur (« #abc12 », variable…). */
+function toHsl(text) {
+  if (text.startsWith('#')) {
+    const hex = text.slice(1);
+    if (![3, 4, 6, 8].includes(hex.length)) return null;
+    const full = hex.length < 6 ? [...hex.slice(0, 3)].map((c) => c + c).join('') : hex;
+    return rgbToHsl(...[0, 2, 4].map((k) => parseInt(full.slice(k, k + 2), 16)));
+  }
+  const n = (text.match(/-?[\d.]+%?/g) || []).map((v) => (v.endsWith('%') && /^rgb/i.test(text) ? parseFloat(v) * 2.55 : parseFloat(v)));
+  if (/^rgb/i.test(text)) return n.length >= 3 ? rgbToHsl(...n) : null;
+  if (/^hsl/i.test(text)) return n.length >= 3 ? { h: ((n[0] % 360) + 360) % 360, s: n[1], l: n[2] } : null;
+  return { h: 0, s: 100, l: 50 };
+}
 
 let problems = 0;
 let checked = 0;
 const content = new Map();
 
 for (const file of files) {
-  const txt = read(file);
-  const hexes = txt.match(/#[0-9a-fA-F]{6}\b/g) || [];
-  for (const hex of hexes) {
+  for (const text of read(file).match(COULEUR) || []) {
+    const hsl = toHsl(text);
+    if (!hsl) continue;
     checked += 1;
-    const { h, s, l } = hexToHsl(hex);
+    const { h, s, l } = hsl;
     const red = (h <= 18 || h >= 340) && s > 22 && l > 18 && l < 88;
     if (!red) continue;
     if (CONTENT_FILES.has(file)) {
@@ -70,11 +92,12 @@ for (const file of files) {
       continue;
     }
     problems += 1;
-    console.log(`ROUGE ${file} ${hex} h=${h.toFixed(1)} s=${s.toFixed(0)} l=${l.toFixed(0)}`);
+    console.log(`ROUGE ${file} ${text} h=${h.toFixed(1)} s=${s.toFixed(0)} l=${l.toFixed(0)}`);
   }
 }
+if (checked < 500) { console.error(`${checked} couleurs lues seulement : le contrôle n'a presque rien vu.`); process.exit(1); }
 
-console.log(`\n${checked} couleurs hexadécimales analysées dans ${files.length} fichiers.`);
+console.log(`\n${checked} couleurs analysées dans ${files.length} fichiers.`);
 if (content.size) {
   console.log('Couleurs de contenu autorisées (objets, couleurs nommées, teints) :');
   for (const [file, count] of content) console.log(`  ${file} : ${count} — ${CONTENT_FILES.get(file)}`);

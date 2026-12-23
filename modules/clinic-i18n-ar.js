@@ -1,4 +1,4 @@
-// Généré par tools/gen-clinic-i18n.mjs — ne pas modifier à la main.
+// Commencé par tools/gen-clinic-i18n.mjs. À corriger ici, à la main : l’outil ne refait pas un texte déjà traduit (Lot AL, A23-06).
 // Traductions arabe standard (arabe) demandées à OpenAI gpt-5.5, générées le 2026-11-23.
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 export const CLINIC_AR = {

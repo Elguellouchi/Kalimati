@@ -1,9 +1,12 @@
 -- ============================================================================
 -- Kalimati — Lot « Espace Pro » (comptes professionnels de santé) + Super-Admin
 -- ----------------------------------------------------------------------------
--- À exécuter dans Supabase → SQL Editor (une seule fois). Le script est réexécutable
--- sans risque : il ne supprime aucune donnée existante et ne touche pas aux tables
--- de la v10.3 / v10.5 (kalimati_encrypted_relay, kalimati_clinical_cohort).
+-- À exécuter dans Supabase → SQL Editor, UNE SEULE FOIS, sur un projet neuf.
+-- NE PAS LE RELANCER (Lot AL, A22-06) : il n'efface aucune ligne, mais il remet les anciennes fonctions et annule
+-- ce que les fichiers suivants ont corrigé (surnom de nouveau gardé sur le serveur, résumé 60 secondes refusé,
+-- psychologue rangé en orthophoniste, compte suspendu qui lit encore). La garde ci-dessous l'arrête s'il est déjà passé.
+-- Pour vraiment le rejouer : retirer la garde, puis relancer TOUS les fichiers suivants dans l'ordre de leur date.
+-- Il ne touche pas aux tables de la v10.3 / v10.5 (kalimati_encrypted_relay, kalimati_clinical_cohort).
 --
 -- Modèle de sécurité (loi 09-08 CNDP, données de santé pseudonymisées) :
 --   1. Les trois tables sont fermées : RLS activée, AUCUNE politique, et tous les
@@ -32,7 +35,16 @@
 --   passer son statut à « active » (impossible sans numéro RPPS/INPE).
 -- ============================================================================
 
--- pgcrypto fournit sha256() ; Supabase l'active déjà, ce garde-fou est sans effet sinon.
+-- Garde (Lot AL, A22-06) : si l'Espace Pro est déjà installé, tout s'arrête ici, rien ne change.
+do $$
+begin
+  if to_regprocedure('public.kalimati_pro_child_create(text, text, text, text)') is not null then
+    raise exception 'Déjà installé : ne pas relancer ce fichier, il annulerait les corrections suivantes.';
+  end if;
+end;
+$$;
+
+-- sha256() fait partie de PostgreSQL. pgcrypto (digest) est déjà actif chez Supabase et ne sert pas ici ; sans effet.
 create extension if not exists pgcrypto;
 
 -- ----------------------------------------------------------------------------
@@ -82,6 +94,8 @@ alter table public.kalimati_pro_children add column if not exists archived_at ti
 
 comment on table public.kalimati_pro_children is
   'Dossiers enfants par praticien. room_hash relie le relais chiffré v10.3 ; alias_label reste un surnom local.';
+-- (Lot AL, A22-35 : c'était faux ici. Avec ce fichier seul, le surnom est gardé sur le serveur ; il ne l'est plus depuis
+--  20261213090000_lot_m_surnom_local.sql.)
 
 -- Index : listes par praticien (filtre pro_id + statut), recherche de relais par room_hash.
 create index if not exists kalimati_pro_children_pro_status_idx
@@ -347,8 +361,8 @@ end;
 $$;
 
 -- 3.7 Encaisser un lot de fiches (max 200) : une seule requête réseau, atomique.
---     Le schéma est re-vérifié côté serveur : aucune clé inconnue ne peut entrer,
---     et le code de la fiche doit correspondre au dossier.
+--     Le serveur revérifie les clés du premier niveau et le code du dossier. Il ne relit pas le contenu des blocs
+--     (goals, abc…). Version, type et date sont vraiment contrôlés depuis 20261223130000_lot_al_serveur.sql (A22-18).
 create or replace function public.kalimati_pro_followup_put_many(p_items jsonb)
 returns integer
 language plpgsql

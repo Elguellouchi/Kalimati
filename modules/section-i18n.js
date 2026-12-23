@@ -242,7 +242,7 @@ const EX_UI_FR = {
 };
 
 // v10.74 (lot design D) : les tables générées ne contiennent pas encore les consignes d'exercice.
-// On les garde ici, hors des fichiers marqués « ne pas modifier à la main ». La darija suit
+// On les garde ici, hors des fichiers commencés par un outil. La darija suit
 // l'écriture choisie dans les réglages : lettres latines ou lettres arabes.
 const EX_UI_DR_LATIN = {
   exShowLetter: 'Wri li {letter}',

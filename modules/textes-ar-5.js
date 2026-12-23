@@ -448,7 +448,7 @@ export const TEXTES = [
   ["Aucun dossier pour l'instant","لا يوجد أي ملف حاليا"],
   ["Créez un dossier pseudonymisé pour suivre les objectifs et les séances. Aucun nom complet n'est demandé.","أنشئوا ملفا بدون اسم الطفل لمتابعة الأهداف والحصص. لا نطلب أي اسم كامل."],
   ["+ Créer un dossier KALI-…","+ إنشاء ملف كالي-…"],
-  ["Importer une fiche Kalimati","استيراد ورقة كاليماتي"],
+  ["Importer une fiche Kalimati","استيراد ورقة كلماتي"],
   ["Les dossiers restent dans ce téléphone. Rien ne part sans votre accord explicite.","الملفات تبقى في هذا الهاتف. لا يُرسل أي شيء بدون موافقتكم الواضحة."],
   ["Vous êtes orthophoniste ? Le mode équipe s'active dans Réseau, jamais par défaut.","هل أنتم أخصائي النطق؟ وضع الفريق يتم تشغيله من الشبكة، ولا يعمل أبدا من تلقاء نفسه."],
   ["Tous","الكل"],
