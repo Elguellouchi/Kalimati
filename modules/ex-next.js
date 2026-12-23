@@ -11,7 +11,7 @@ import { hygieneHubScreen } from './ex-hygiene.js';
 // Les images viennent du catalogue (pictogrammes / photos en ligne, dessins hors ligne) : aucun appel réseau n'est obligatoire.
 // Lot AL (A12) : les moules sont dans jeux-outils.js ; lettres, lecture, calcul et écriture (Q à T) dans ex-next-ecole.js.
 import { h, btn, escapeHtml, svgNode } from './util.js';
-import { speak, direBientot, aSaVoix, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE, COUPE } from '../speech.js';
+import { speak, direBientot, aSaVoix, defaultVoiceUrl, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE, COUPE } from '../speech.js';
 import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, midSister, people } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
@@ -39,6 +39,7 @@ import {
   boutonEnregistrer, choiceGame, orderGame, coachGame, showSequence, suiteRejouable,
 } from './jeux-outils.js';
 import { ECOLE_EXERCISES, shapeOptions } from './ex-next-ecole.js';
+import { avecSon, consigneDuJeu } from './consigne-dite.js'; // 11.07 (réponses 2, 3 et 5)
 
 // ---------- A : coopération ----------
 // Lot AL (A12-15) : réussie seulement après 3 minutes de sablier. Avant, un toucher à 0 minute donnait « séance valide ».
@@ -80,7 +81,8 @@ const a6 = coachGame('A.6', (rand) => {
   return { item: `${first[1]}>${other[1]}`, body: [board, change], labels: { plus: 'A accepté le changement ✅', minus: 'Opposition 🌱' } };
 });
 
-const a7 = coachGame('A.7', () => ({ item: 'apres-erreur', body: [bigCard('🙂', 'On se trompe, ce n’est pas grave. On recommence !')],
+// 11.07 (réponse 2) : la phrase est pour l'enfant, donc dite à l'ouverture, une fois ; l'adulte la redit avec 🔊 quand l'erreur arrive.
+const a7 = coachGame('A.7', () => ({ item: 'apres-erreur', ask: 'On se trompe, ce n’est pas grave. On recommence !', debut: 'Ce n’est pas grave.', uneFois: true, body: [bigCard('🙂', '')],
   expected: 'Après une erreur, l’enfant continue la tâche sans cri ni refus.', labels: { plus: 'A continué calmement ✅' } }));
 
 // ---------- B : performance visuelle ----------
@@ -117,7 +119,7 @@ const b8 = choiceGame('B.8', (rand, p, pick) => {
     choices: [missing, ...others].map((c) => ({ correct: c === missing, render: () => emojiTile(c) })) };
 });
 
-const b9 = () => trialLoop((next) => {
+const b9 = () => trialLoop((next, ecrire) => {
   const p = P('B.9');
   const rand = nextTrialRandom('B.9');
   const k = Math.min(3, 1 + Math.floor(p.level / 250));
@@ -129,7 +131,10 @@ const b9 = () => trialLoop((next) => {
     if (!stage.isConnected) return; // Lot AL (A11-06) : jeu quitté pendant le sablier
     let found = 0; let errors = 0;
     const after = h('div', { class: 'row center' });
-    stage.replaceChildren(askLine(k > 1 ? (getActiveLang() === 'fr' ? `Retrouve les ${k} images` : exTx('Retrouve les images', getActiveLang())) : exTx('Retrouve l’image', getActiveLang())),
+    // 11.07 (réponses 3 et 5) : les deux consignes sont dites. « لقى التصويرة » n'a pas de son : « قلب على نفس التصويرة » la remplace en attendant.
+    const consigne = k > 1 ? (getActiveLang() === 'fr' ? `Retrouve les ${k} images` : exTx('Retrouve les images', getActiveLang()))
+      : avecSon(exTx('Retrouve l’image', getActiveLang()), exTx('Cherche la même image', getActiveLang()));
+    stage.replaceChildren(ecrire(consigne),
       h('div', { class: 'choices', style: { '--cols': 3 } }, rShuffle(rand, all).map((c) => h('button', { type: 'button', class: 'choice', onclick: (e) => {
         if (e.currentTarget.classList.contains('right') || found === k) return;
         if (!shown.includes(c)) { errors += 1; e.currentTarget.classList.add('faded'); return; }
@@ -137,7 +142,7 @@ const b9 = () => trialLoop((next) => {
         if (found === k) { playClap(); rateFromOutcome('B.9', outcomeFromErrors(errors), { item: `${k}`, meta: { level: p.level, stage: p.stage, game: 'memoire' } }); after.replaceChildren(nextBtn(next)); }
       } }, emojiTile(c)))), after);
   });
-  stage.append(askLine(exTx('Regarde bien…', getActiveLang())), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c))), glass.element);
+  stage.append(ecrire(exTx('Regarde bien…', getActiveLang())), h('div', { class: 'pattern-row' }, shown.map((c) => emojiTile(c))), glass.element);
   setTimeout(() => glass.run(), 50);
   return stage;
 });
@@ -242,7 +247,7 @@ function prepScene(emoji, prep) {
   const obj = (x, y, s = 60) => drawMark(emoji, x, y, s);
   const svg = {
     sur: box + obj(100, 65),
-    sous: '<rect x="40" y="40" width="120" height="16" rx="6" fill="#C8A26B"/><rect x="48" y="56" width="10" height="110" fill="#A1887F"/><rect x="142" y="56" width="10" height="110" fill="#A1887F"/>' + obj(100, 130, 54),
+    sous: `<g transform="translate(0,-76)">${box}</g>` + obj(100, 130, 60), // 11.07 (réponse 14) : la même boîte, posée sur l'objet (avant : une table)
     dans: '<rect x="50" y="95" width="100" height="70" rx="10" fill="#E6CFA8" stroke="#8D6E63" stroke-width="4"/>' + obj(100, 118, 46) + '<rect x="50" y="135" width="100" height="30" rx="6" fill="#C8A26B"/>',
     devant: box + obj(100, 160, 64),
     derrière: obj(150, 85, 56) + box,
@@ -251,6 +256,13 @@ function prepScene(emoji, prep) {
   el.append(gameSvg(`<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#F3F7F6"/>${svg}</svg>`));
   return el;
 }
+// 11.07 (réponse 14) : le mot dit après la réussite est celui de la question. En darija, « وسط », « قدام » et « مور » seuls n'ont pas encore
+// de son : « وسط الصندوق », accepté par Aziz, les dit en attendant, et le mot seul prend sa place le jour où son son arrive.
+const MOTS_PLACE = { dr: { dans: 'وسط', devant: 'قدام', derrière: 'مور' }, ar: { dans: 'داخل' } };
+const motPlace = (prep) => {
+  const mot = MOTS_PLACE[getActiveLang()]?.[prep];
+  return (mot && [mot, `${mot} الصندوق`].find((x) => aSaVoix(x))) || prep;
+};
 const c6 = choiceGame('C.6', (rand, p, pick) => {
   const c = rPick(rand, pool('C.6', (x) => ['ferme', 'jouets', 'fruits'].includes(x.cat)));
   const preps = PREPS.slice(0, p.level <= 150 ? 3 : 5);
@@ -259,7 +271,7 @@ const c6 = choiceGame('C.6', (rand, p, pick) => {
   // C.6 : 5 prépositions au plus (3 avant le niveau 151), donc 5 images au plus.
   const want = Math.min(preps.length, choicesWant('C.6'));
   const shown = [target, ...rSample(rand, preps.filter((x) => x !== target), want - 1)];
-  return { ask: `Montre : ${leMot(c)} ${target} la boîte`, item: target, word: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c, x) })) };
+  return { ask: `Montre : ${leMot(c)} ${target} la boîte`, item: target, word: motPlace(target), choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c, x) })) };
 });
 
 // Lot AL (A12-11) : « ce qui n'est pas à manger » ne doit jamais attendre une cerise. Les familles proches sont écartées avec le groupe.
@@ -369,9 +381,22 @@ const e5 = coachGame('E.5', (rand, p) => {
   const words = p.level <= 300 && AR.inArabic() ? ph.words.slice(1) : ph.words;
   return { item: ph.id, body: [...showSequence(words.map((w, i) => [i === words.length - 1 ? ph : '', w]))], labels: { plus: 'Phrase répétée ✅' } };
 });
+// 11.07 (réponse 6) : l'exemple « voix douce » et l'exemple « voix forte » seront deux vrais sons, l'un dit doucement, l'autre dit fort, sans
+// toucher au volume. Textes attendus dans voix/index.json : « صوت خافت. صباح الخير! » et « صوت قوي. صباح الخير! » (darija),
+// « Voix douce. Bonjour ! » et « Voix forte. Bonjour ! » (français). Tant qu'il en manque un, les deux exemples restent dits comme avant.
+const exemple = (text) => `${text}. Bonjour !`;
+const PAIRE = ['Voix douce', 'Voix forte'];
+const direExemple = (text, opts) => {
+  const lang = getActiveLang();
+  const dit = (x) => (lang === 'dr' ? arabicText(exemple(x), lang) : exemple(x));
+  const sons = ['fr', 'dr'].includes(lang) ? PAIRE.filter((x) => defaultVoiceUrl({ ar: dit(x), fr: dit(x) }, lang)) : [];
+  // Un seul des deux sons est arrivé : la phrase est dite en deux morceaux, donc avec les sons d'avant.
+  const morceaux = sons.length === 1 && sons[0] === text ? dit(text).split(/(?<=\.) /) : [exemple(text)];
+  morceaux.forEach((x) => speak(x, opts));
+};
 const e6 = coachGame('E.6', (rand) => {
   const [emoji, text, opts] = rPick(rand, VOICES);
-  return { item: text, body: [bigCard(emoji, text), btn('🔊 Exemple', () => speak(`${text}. Bonjour !`, opts), 'primary')], ask: AR.inArabic() ? `${getActiveLang() === 'dr' ? 'ڭول' : 'قل'} «صباح الخير» ب${arabicText(text)}` : `Dis « Bonjour » avec une ${text.toLowerCase()}`, labels: { plus: 'Voix adaptée ✅' } };
+  return { item: text, body: [bigCard(emoji, text), btn('🔊 Exemple', () => direExemple(text, opts), 'primary')], ask: AR.inArabic() ? `${getActiveLang() === 'dr' ? 'ڭول' : 'قل'} «صباح الخير» ب${arabicText(text)}` : `Dis « Bonjour » avec une ${text.toLowerCase()}`, labels: { plus: 'Voix adaptée ✅' } };
 });
 
 // ---------- F : demandes ----------
@@ -524,7 +549,10 @@ const v4 = () => {
       if (plates.every((g) => g.children.length === order.length)) { playClap(); out.replaceChildren(praise('La table est mise !'), h('div', { class: 'row center' }, btn('🔄 Rejouer', () => { plates.forEach((g) => g.replaceChildren()); out.replaceChildren(); }, 'primary'))); }
     } }, h('span', { class: 'emoji' }, face), h('span', {}, name), plate);
   }));
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, 'On met la table : assiette, verre, cuillère, fourchette'), table, out, ratingPanel('V.4', { item: 'table', labels: { plus: 'Table mise sans aide ✅' } }));
+  // 11.07 (réponse 5) : la consigne est dite à l'ouverture. En darija, les quatre objets ont leur son ; la phrase entière l'attend.
+  const ecrire = consigneDuJeu();
+  const consigne = exTx('On met la table : assiette, verre, cuillère, fourchette', getActiveLang());
+  return h('div', { class: 'stack' }, ecrire(consigne, { debut: exTx('Assiette, verre, cuillère, fourchette', getActiveLang()) }), table, out, ratingPanel('V.4', { item: 'table', labels: { plus: 'Table mise sans aide ✅' } }));
 };
 const w4 = (ctx) => hygieneHubScreen(ctx);
 // Lot AL (A13-52, A16-22) : un toucher = une note, et « Annuler » l'enlève.

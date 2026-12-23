@@ -1,8 +1,8 @@
 // ex-writing.js — Section S (+ copie de T.2) : atelier d'écriture sur <canvas> à 3 niveaux et calcul de précision du tracé.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, aba.js, widgets.js, trace-sound.js, error-log.js.
+// Dépendances : util.js, speech.js, aba.js, widgets.js, trace-sound.js, error-log.js, ex-i18n.js, consigne-dite.js.
 // API exportée : traceScore, writingPad, workshop, copyCanvas, SHAPES, LOWER_LETTERS, EXERCISES.
-// État partagé : aucun.
+// État partagé : sonCoupe, la case « Son du tracé » décochée par l'adulte (en mémoire seulement).
 // Journal erreurs : essai non enregistré (JS_RUNTIME).
 // Tests : tools/test-lot-al-a14.mjs et les e2e généraux.
 // Section S (+ copie de T.2) : atelier d'écriture sur <canvas> à 3 niveaux et calcul de précision du tracé.
@@ -14,6 +14,9 @@ import { rateFromOutcome } from './auto-rating.js';
 import { praise } from './widgets.js';
 import { humStart, humMove, humStop, sayLetter } from './trace-sound.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { exTx } from './ex-i18n.js';
+import { getActiveLang } from './section-i18n.js';
+import { consigneDuJeu } from './consigne-dite.js';
 
 const TOLERANCE = 20;
 const WIDE_TOLERANCE = 30; // couloir large pour les courbes (tolérance à la dyspraxie fine)
@@ -355,6 +358,9 @@ export function writingPad(spec, level, tolerance = TOLERANCE, { sound = () => f
 }
 
 const NOT_SAVED = 'L’essai n’a pas pu être noté. On réessaie.';
+// 11.07 (réponse 2) : la consigne des jeux d'écriture (S.1 à S.5, Z.4), la même pour les traits, les lettres et les mots.
+const CONSIGNE = 'Suis le trait avec ton doigt.';
+let sonCoupe = false; // case « Son du tracé » décochée par l'adulte : gardée quand le niveau monte, et la consigne ne part plus seule
 const NO_MODEL = 'La mesure n’est pas possible pour ce mot sur ce téléphone. L’adulte regarde le tracé.';
 // Écran d'écriture : choix du modèle, du niveau, puis vérification.
 export function workshop({ goalId, options, plusFromLevel, tolerance = TOLERANCE }) {
@@ -366,7 +372,8 @@ export function workshop({ goalId, options, plusFromLevel, tolerance = TOLERANCE
   let pad = null;
   let checked = 0; // traits déjà vérifiés
   let passed = false;
-  const soundBox = h('input', { type: 'checkbox', checked: 'checked', 'aria-label': 'Son pendant le tracé' });
+  const soundBox = h('input', { type: 'checkbox', checked: !sonCoupe, 'aria-label': 'Son pendant le tracé', onchange: (e) => { sonCoupe = !e.target.checked; } });
+  const ecrire = consigneDuJeu({ muet: () => !soundBox.checked });
   const build = () => {
     pad = writingPad(option.spec(), level, tolerance, { sound: () => soundBox.checked });
     holder.replaceChildren(pad.element);
@@ -409,6 +416,7 @@ export function workshop({ goalId, options, plusFromLevel, tolerance = TOLERANCE
     h('option', { value: 1 }, '1. Rail guidé avec flèches'), h('option', { value: 2 }, '2. Pointillés'), h('option', { value: 3 }, '3. Points repères seuls'));
   requestAnimationFrame(build);
   return h('div', { class: 'stack' },
+    goalId ? ecrire(exTx(CONSIGNE, getActiveLang())) : null, // T.2 a déjà sa consigne : le mot à écrire
     h('div', { class: 'row center wrap' }, optionSelect, levelSelect, h('label', { class: 'check' }, soundBox, ' 🔊 Son du tracé')),
     model,
     holder,

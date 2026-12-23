@@ -21,6 +21,8 @@ import { pickContent, inArabic, LETTERS_AR, SOUNDS_AR, CONSONANTS_AR, VOWELS_AR,
 import { tx, getActiveLang } from './section-i18n.js';
 import { hasTxTranslation } from './section-i18n.js'; // ligne à part : tools/test-design-d.mjs lit la précédente mot à mot
 import { isAmazighLang } from './languages.js';
+import { arabicText } from './ecran-arabe.js';
+import { consigneDuJeu } from './consigne-dite.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rInt, rShuffle, rSample } from './levels.js';
 import { pickCloseDistractors, modelMemory, letterFamilyFor, confusableLetters, confusableSounds, letterCasing, applyCase, soundForStage } from './lot-q.js';
 
@@ -216,6 +218,7 @@ function r1(ctx) {
   const mat = h('div', { class: 'count-mat' });
   const after = h('div', { class: 'stack' });
   const ask = h('p', { class: 'ask' });
+  const ecrire = consigneDuJeu(); // 11.07 (réponse 5) : la consigne est écrite à toutes les étapes et dite dès l'ouverture, comme en ligne
   let quantity = 3;
   const select = h('select', { onchange: (e) => { quantity = Number(e.target.value) || 1; draw(false); } });
   const draw = (fresh = true) => {
@@ -226,9 +229,10 @@ function r1(ctx) {
     quantity = Math.max(1, Math.min(max, quantity));
     select.replaceChildren(...Array.from({ length: max }, (_, i) => h('option', { value: i + 1, selected: i + 1 === quantity }, `${i + 1}`)));
     mat.classList.toggle('scattered', stage >= 3);
-    const seulement = 'Compte seulement les pommes.';
-    ask.replaceChildren(...(stage >= 4 ? [seulement, consigne(seulement)] : []));
-    ask.hidden = stage < 4;
+    // En darija, les phrases d'ex-online.js : leurs morceaux sont enregistrés (avant : la voix du téléphone).
+    const pomme = arabicText('pomme');
+    ecrire(stage >= 4 ? enDarija(`عد فقط: ${pomme}`, 'Compte seulement les pommes.')
+      : enDarija(`شحال من ${pomme}؟`, inArabic() ? `كم ${pomme} هنا؟` : 'Compte les pommes.'), { ligne: ask });
     after.replaceChildren();
     let counted = 0;
     const makeToken = (emoji, isTarget) => {
@@ -292,14 +296,13 @@ export const numberChoices = (answer, { count = 2, near = [], rand = Math.random
 
 // R.2 : constellation → chiffre. L Q-19 : maximum par étape (3 à 20).
 // Étape 5 : petite addition. Étape 6 : « Il en reste combien ? » avec des objets barrés en gris (jamais rouges).
-const r2 = () => trialLoop((next) => {
+const r2 = () => trialLoop((next, ecrire) => {
   const { p, stage } = levelFor('R.2');
   const rand = nextTrialRandom('R.2');
   const max = Math.min(20, Math.max(1, p.maxCount));
   const after = h('div', { class: 'row center' });
   let answer;
   let askText = enDarija('شحال بالكل؟', L('exHowMany'));
-  let voix = voixDe('exHowMany');
   let visual;
   let addition = false;
   if (stage >= 6) {
@@ -307,7 +310,6 @@ const r2 = () => trialLoop((next) => {
     const gone = rInt(rand, 1, total - 1);
     answer = total - gone;
     askText = enDarija('شحال بقى؟', 'Il en reste combien ?');
-    voix = {};
     visual = h('div', { class: `dots dots-${total}` }, Array.from({ length: total }, (_, i) => h('span', {
       class: `dot on${i >= answer ? ' count-gone count-crossed' : ''}`,
     })));
@@ -317,7 +319,6 @@ const r2 = () => trialLoop((next) => {
     const b = rInt(rand, 1, Math.max(1, max - a));
     answer = a + b;
     askText = enDarija('شحال بالكل؟', 'Combien en tout ?');
-    voix = {};
     const group = (k) => h('div', { class: 'dots' }, Array.from({ length: k }, () => h('span', { class: 'dot on' })));
     visual = h('div', { class: 'addition' }, group(a), h('span', { class: 'op' }, '+'), group(b));
   } else {
@@ -326,7 +327,7 @@ const r2 = () => trialLoop((next) => {
   }
   const count = Math.min(8, p.choices + 1);
   const choices = numberChoices(answer, { count, near: nearDigits(answer, count, rand), rand });
-  return h('div', { class: 'stack' }, h('p', { class: 'ask' }, askText, consigne(askText, voix)), visual,
+  return h('div', { class: 'stack' }, ecrire(askText), visual, // 11.07 (réponse 5) : redite seulement si elle change
     h('div', { class: 'letters' }, choiceBoard({ gameId: 'R.2', targetId: String(answer), choices, cols: 4, onAnswer: (first, choice, outcome) => {
       rateFromOutcome('R.2', outcome, { item: String(answer), meta: { addition, level: p.level, stage } });
       after.replaceChildren(nextBtn(next));

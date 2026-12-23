@@ -9,12 +9,12 @@
 // Section B : performance visuelle (matching, puzzle, modèle 3D, associations, tri) + C.4 qui partage les paires.
 import { h, btn, pick, shuffle } from './util.js';
 import { speak, direBientot } from '../speech.js';
-import { exPraise } from './ex-i18n.js';
+import { exTx, exPraise } from './ex-i18n.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext, getFixedChoiceCount } from './widgets.js';
 import { PAIRS } from './content.js';
-import { FUNCTIONS, GROUPS, isConceptHidden } from './catalog.js';
+import { CATALOG, FUNCTIONS, GROUPS, isConceptHidden } from './catalog.js';
 import { groupesDits } from './consignes-darija.js';
 import { B1_OBJECTS } from './visuals.js';
 import { levelOf, levelParams, nextTrialRandom } from './levels.js';
@@ -24,14 +24,17 @@ import { tx, getActiveLang } from './section-i18n.js';
 import { sceneNode, pieceNode } from './puzzle-scene.js';
 import { boitesVoisines, boitesEloignees, objetsDesBoites } from './tri-boites.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { consigneDuJeu } from './consigne-dite.js'; // 11.07 (réponse 5)
 
 // v10.74 (lot design D) : les consignes suivent la langue de l'enfant.
 const L = (key, vars) => tx(key, getActiveLang(), vars);
 
-// Boucle d'essais : render(next) construit un essai ; next() passe au suivant.
+// Boucle d'essais : render(next, ecrire) construit un essai ; next() passe au suivant.
+// 11.07 (réponse 5) : ecrire(consigne) l'écrit et la dit dès l'ouverture, puis seulement quand elle change.
 export function trialLoop(render) {
   const root = h('div', { class: 'trial' });
-  const next = () => root.replaceChildren(render(next));
+  const ecrire = consigneDuJeu();
+  const next = () => root.replaceChildren(render(next, ecrire));
   next();
   return root;
 }
@@ -52,7 +55,7 @@ export function nombreImages(goalId) {
 // et modèle caché à partir de l'étape 4 (L Q-01, L Q-02, L Q-10).
 const B1_FAMILY = { pomme: 'cuisine', tasse: 'cuisine', chaise: 'maison', chaussure: 'vetements', chien: 'animaux', ballon: 'jouets' };
 function b1() {
-  return trialLoop((next) => {
+  return trialLoop((next, ecrire) => {
     const p = levelParams(levelOf('B.1').currentLevel);
     const stage = p.stage;
     const rand = nextTrialRandom('B.1');
@@ -83,7 +86,7 @@ function b1() {
     });
     boardEl = board;
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, `${L('exFindSame')} :`, btn('🔊', () => speak(L('exFindSame')), 'ghost tiny')),
+      ecrire(`${L('exFindSame')} :`),
       memory ? memory.element : modelCard,
       board,
       after);
@@ -157,9 +160,13 @@ export function buildPuzzle(area, source, pieces, onDone) {
   }
 }
 
+// Le mot du puzzle : celui de la carte choisie par le parent, sinon celui du catalogue pour ce dessin.
+const nomDuPuzzle = (valeur, photos) => (valeur.startsWith('p:') ? photos.find((c) => `p:${c.id}` === valeur)?.fr : CATALOG.find((c) => `e:${c.emoji}` === valeur)?.fr) || '';
 function b2(ctx) {
   const area = h('div', { class: 'puzzle-area' });
   const modelBox = h('div', { class: 'stack' });
+  const title = h('p', { class: 'ask' });
+  const ecrire = consigneDuJeu();
   const result = h('div', { class: 'stack' });
   // === [DEBUT MODIF v10.9-lot-A : Pépite 2 — Exclure les cartes masquées] ===
   const photos = (ctx.cards || []).filter((c) => !c.hidden && c.photo && !String(c.photo.type).includes('gif'));
@@ -191,6 +198,7 @@ function b2(ctx) {
       if (moi !== tour) return; // un autre puzzle a été demandé pendant la lecture de la photo
     }
     if (memory) memory.cleanup();
+    ecrire(exTx(`Puzzle : ${nomDuPuzzle(sourceSelect.value, photos)}`, getActiveLang()), { ligne: title }); // 11.07 (réponse 5) : comme en ligne, le mot est dit
     result.replaceChildren();
     modelBox.replaceChildren();
     if (avis) modelBox.append(avis);
@@ -220,7 +228,7 @@ function b2(ctx) {
   };
   requestAnimationFrame(start);
   ctx.onCleanup?.(() => { tour += 1; memory?.cleanup(); });
-  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, sourceSelect, btn('🔀 Nouveau puzzle', start, 'primary')), modelBox, area, result);
+  return h('div', { class: 'stack' }, h('div', { class: 'row center' }, sourceSelect, btn('🔀 Nouveau puzzle', start, 'primary')), title, modelBox, area, result);
 }
 
 // B.3 : modèle 2D à reproduire avec de vrais cubes. Étape 5+ : le modèle se cache (L Q-12).
@@ -253,7 +261,7 @@ function b3() {
   };
   tower();
   return h('div', { class: 'stack' },
-    h('p', { class: 'ask' }, L('exCopyCubes')),
+    consigneDuJeu()(L('exCopyCubes'), { debut: exTx('Fais pareil', getActiveLang()) }), // 11.07 (réponses 2 et 5)
     stage,
     h('div', { class: 'row center' }, btn('🧱 Nouvelle tour', tower, 'ghost'), btn('🔺 Suite de formes', shapes, 'ghost')),
     ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, autoHelp: () => replayed }));
@@ -268,7 +276,7 @@ export function autresReponses(pair, liste = PAIRS) {
   return liste.filter((x) => !pareil(x.b, pair.b) && !pareil(x.a, pair.a) && !justes.some((b) => pareil(b, x.b)));
 }
 function pairsExercise(goalId, spoken) {
-  return () => trialLoop((next) => {
+  return () => trialLoop((next, ecrire) => {
     const p = levelParams(levelOf(goalId).currentLevel);
     const stage = p.stage;
     const rand = nextTrialRandom(goalId);
@@ -305,7 +313,7 @@ function pairsExercise(goalId, spoken) {
     return h('div', { class: 'stack' },
       spokenHidden
         ? h('p', { class: 'ask' }, btn('🔊', () => speak(ask), 'ghost tiny'))
-        : h('p', { class: 'ask' }, ask, spoken ? btn('🔊', () => speak(ask), 'ghost tiny') : null),
+        : spoken ? h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')) : ecrire(ask),
       spokenHidden ? null : (memory ? memory.element : modelCard),
       board,
       after);
@@ -330,7 +338,7 @@ function pickSortGroups(useFunctions, stage, boxes, perBox, rand) {
   return stage <= 2 ? boitesEloignees(pool, boxes, rand) : boitesVoisines(pool, boxes, rand);
 }
 function sortExercise(goalId, useFunctions) {
-  return () => trialLoop((next) => {
+  return () => trialLoop((next, ecrire) => {
     const p = levelParams(levelOf(goalId).currentLevel);
     const stage = p.stage;
     const rand = nextTrialRandom(goalId);
@@ -340,7 +348,7 @@ function sortExercise(goalId, useFunctions) {
     const items = objetsDesBoites(groups, perBox, rand);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, L('exSortBoxes')),
+      ecrire(L('exSortBoxes')), // 11.07 (réponses 2 et 5)
       sorter({
         bins: groups.map((g) => ({ id: g.id, emoji: g.emoji || (g.items[0] && g.items[0].emoji) || '📦', fr: g.label || g.fr })),
         items,
