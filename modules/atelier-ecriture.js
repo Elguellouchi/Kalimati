@@ -32,12 +32,18 @@ export function writingWorkshop(ctx = {}) {
   let helpLevel = 1;
   let successes = 0;
   let pad = null;
+  let niveau = 1; // l'aide montrée sur CE tracé : c'est elle qui dit « seul » ou « avec aide »
+  let verifie = 0; // traits déjà vérifiés
+  let reussi = false;
 
   const holder = h('div', { class: 'pad-holder n3-pad' });
   const result = h('div');
   const pills = h('div', { class: 'row center wrap' });
 
   const build = () => {
+    niveau = helpLevel;
+    verifie = 0;
+    reussi = false;
     pad = writingPad({ strokes: SHAPES[shapeId].strokes }, helpLevel, WIDE_TOLERANCE, { sound: () => false });
     const faded = guideOpacity(helpLevel, successes);
     holder.style.setProperty('--guide-opacity', String(faded));
@@ -73,16 +79,27 @@ export function writingWorkshop(ctx = {}) {
       result.replaceChildren(h('p', { class: 'note' }, 'Trace d’abord avec le doigt, sans te presser.'));
       return;
     }
+    // Lot AL (A15-34, A14-20) : un tracé = un essai, quel que soit le nombre de touchers sur « J'ai fini ».
+    if (reussi || pad.inkCount() === verifie || !pad.hasModel()) return;
+    verifie = pad.inkCount();
+    const trace = pad;
     const score = pad.score();
     const ok = score >= PASS_SCORE;
+    reussi = ok;
     try {
-      await rateFromOutcome(goalForShape(shapeId), writingOutcome({ ok, helpLevel }), {
+      await rateFromOutcome(goalForShape(shapeId), writingOutcome({ ok, helpLevel: niveau }), {
         item: shapeId,
-        meta: { atelier: 'ecriture-tolerante', niveau: helpLevel, precision: score },
+        meta: { atelier: 'ecriture-tolerante', niveau, precision: score },
       });
-    } catch (err) {
+    } catch {
       noteIncident('caught_ecriture_essai_non_ecrit');
+      if (pad !== trace) return;
+      verifie = 0; // « J'ai fini » peut le noter à nouveau
+      reussi = false;
+      result.replaceChildren(h('p', { class: 'note', role: 'status' }, 'L’essai n’a pas pu être noté. On réessaie.'));
+      return;
     }
+    if (pad !== trace) return; // l'enfant a déjà choisi une autre forme
     if (!ok) {
       result.replaceChildren(
         h('p', { class: 'note' }, `Précision ${score} %. On recommence doucement, la forme reste la même.`),
@@ -95,6 +112,13 @@ export function writingWorkshop(ctx = {}) {
       h('p', { class: 'note' }, `Beau tracé. Précision ${score} %. L’aide s’efface un peu.`),
       btn('↺ Encore', build, 'ghost'),
       btn('👀 Revoir l’aide', backToHelp, 'ghost'));
+  };
+
+  // Après une réussite, « Effacer » ouvre un nouveau tracé avec l'aide du moment (l'ancien modèle restait affiché).
+  const effacer = () => {
+    if (reussi) { build(); return; }
+    pad?.clear();
+    result.replaceChildren();
   };
 
   syncPills();
@@ -112,7 +136,7 @@ export function writingWorkshop(ctx = {}) {
     demoZone,
     h('div', { class: 'row center wrap atelier-actions' },
       btn('🔊 Écouter', () => speak(SPOKEN[shapeId]), 'ghost'),
-      btn('🧽 Effacer', () => { if (pad) pad.clear(); }, 'ghost'),
+      btn('🧽 Effacer', effacer, 'ghost'),
       btn('👀 Revoir l’aide', backToHelp, 'ghost'),
       btn('✔ J’ai fini', check, 'primary')),
     result);

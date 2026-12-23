@@ -1,10 +1,10 @@
 // calm.js — Coin calme toujours accessible : respiration, compter, bulles et demande de pause.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, speech.js, visuals.js, media.js, friends.js, error-log.js.
+// Dépendances : util.js, speech.js, visuals.js, media.js, friends.js, error-log.js, calm-sounds.js, section-i18n-emotions.js.
 // API exportée : closeCalm, openCalm.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-al-a15.mjs et les e2e généraux.
 // v7.1 : coin calme, toujours accessible (bouton 🌈 en haut). Inspiré des meilleurs outils d'autorégulation :
 // respiration guidée lente, compter, éclater des bulles (sans limite depuis la v9.5), dire ce que je ressens, demander une pause.
 import { h, btn } from './util.js';
@@ -17,7 +17,8 @@ import { profile, saveProfile } from './aba.js';
 import { getChildGender } from './morphology.js';
 import { attendreSilence } from './file-voix.js';
 import { lotLText } from './lot-l-i18n.js';
-import { calmSoundsSupported, calmSoundState, startCalmSound, stopCalmSound, setCalmVolume, getCalmVolume } from './calm-sounds.js';
+import { calmSoundsSupported, calmSoundKind, startCalmSound, stopCalmSound, setCalmVolume, getCalmVolume } from './calm-sounds.js';
+import { texteCalme, motEmotion, phraseEmotion, traduitIci } from './section-i18n-emotions.js';
 
 const BREATH_SECONDS = 4;
 const FEELINGS = ['content', 'triste', 'colere', 'peur', 'fatigue', 'mal'];
@@ -42,10 +43,15 @@ const MAX_BUBBLES = 7;
 let overlay = null;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const say = (fr, ar, lang) => (lang === 'dr' && ar && arabicVoiceLikely() ? speak(ar, { lang: 'ar', rate: 0.75 }) : speak(fr, { rate: 0.75 }));
+// Lot AL (A15-55) : en anglais, espagnol… la phrase traduite, avec la voix de cette langue ; sans traduction, français et voix française.
+const say = (fr, ar, lang) => {
+  const autre = texteCalme(fr, lang);
+  if (autre !== fr) return speak(autre, { lang, rate: 0.75 });
+  return lang === 'dr' && ar && arabicVoiceLikely() ? speak(ar, { lang: 'ar', rate: 0.75 }) : speak(fr, { rate: 0.75 });
+};
 
 function calmDone(text, lang) {
-  text.textContent = 'Bravo, je suis calme 🌈';
+  text.textContent = texteCalme('Bravo, je suis calme 🌈', lang);
   try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_telephone_sans_son_le_coin_calme_reste_u', { module: 'modules/calm.js', sev: 'warn' }); }
   say('Bravo, je suis calme', getChildGender() === 'boy' ? 'برافو، أنا هادئ' : 'برافو، أنا هادئة', lang);
   // Lot 10 (L10-03) : « 😌 Je suis calme » ferme le coin calme après un court merci.
@@ -56,12 +62,13 @@ function calmDone(text, lang) {
 }
 
 function breathing(lang) {
+  const T = (fr, vars) => texteCalme(fr, lang, vars);
   // Lot I (E12) : le texte de respiration vit DANS le cercle. L'emoji de décor est une
   // pastille à part : avant, « circle.textContent = emoji » effaçait le texte à chaque souffle.
   const glow = h('span', { class: 'calm-glow', 'aria-hidden': 'true' }, '🌸');
   const circle = h('div', { class: 'calm-circle' }, glow);
-  const text = h('p', { class: 'calm-text' }, 'Je respire');
-  const count = h('p', { class: 'note' }, `${BREATH_SECONDS} secondes`);
+  const text = h('p', { class: 'calm-text' }, T('Je respire'));
+  const count = h('p', { class: 'note' }, T('{n} secondes', { n: BREATH_SECONDS }));
   let token = 0;
   const run = async () => {
     // Lot I (E12) : la respiration devient un écran calme plein, sans les autres blocs.
@@ -69,51 +76,59 @@ function breathing(lang) {
     // Le texte de respiration passe à l'intérieur du grand cercle, comme sur la maquette.
     if (!circle.contains(text)) circle.append(text, count);
     const me = ++token;
-    for (let i = 0; overlay && me === token; i += 1) {
+    // Lot AL (A15-53) : la respiration s'arrête avec SA fenêtre. Fermé puis rouvert en moins de 4 s, elle repartait toute seule.
+    const mien = overlay;
+    const encore = () => overlay && overlay === mien && me === token;
+    for (let i = 0; encore(); i += 1) {
       const [emoji, inhale, exhale] = BREATH_THEMES[Math.floor(i / 3) % BREATH_THEMES.length];
       glow.textContent = emoji;
       // Le cercle grandit et diminue ; le titre reste stable, comme sur la maquette E12.
       circle.classList.add('in'); say(inhale, 'نتنفس', lang);
       await wait(BREATH_SECONDS * 1000);
-      if (!overlay || me !== token) break;
+      if (!encore()) break;
       circle.classList.remove('in'); say(exhale, 'نخرج النفس', lang);
       await wait(BREATH_SECONDS * 1000);
     }
-    circle.classList.remove('in');
+    if (me === token) circle.classList.remove('in');
   };
-  const stop = () => { token += 1; calmDone(text, lang); };
+  const arreter = () => { token += 1; circle.classList.remove('in'); };
+  const stop = () => { arreter(); calmDone(text, lang); };
   circle.onclick = () => { if (!circle.classList.contains('in')) run(); };
   const leaveFocus = (selector) => {
+    // Lot AL (A15-54) : l'enfant fait autre chose, la voix de la respiration se tait.
+    arreter();
+    stopSpeaking();
     overlay?.classList.remove('calm-focus');
     overlay?.querySelector(selector)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   };
-  return h('section', { class: 'calm-block calm-breath' }, h('h3', {}, '🫁 Respirer (autant qu’il faut)'), circle, text, count,
-    h('p', { class: 'calm-focus-note' }, 'Tu peux rester ici aussi longtemps que tu veux. Rien ne presse.'),
-    h('div', { class: 'row center' }, btn('▶ Commencer', run, 'primary'), btn('😌 Je suis calme', stop, 'ghost')),
+  return h('section', { class: 'calm-block calm-breath' }, h('h3', {}, T('🫁 Respirer (autant qu’il faut)')), circle, text, count,
+    h('p', { class: 'calm-focus-note' }, T('Tu peux rester ici aussi longtemps que tu veux. Rien ne presse.')),
+    h('div', { class: 'row center' }, btn(T('▶ Commencer'), run, 'primary'), btn(T('😌 Je suis calme'), stop, 'ghost')),
     h('div', { class: 'calm-focus-actions' },
-      btn('Compter', () => leaveFocus('.calm-count'), 'ghost'),
-      btn('Bulles', () => leaveFocus('.calm-bubbles'), 'ghost'),
-      btn('Demander une pause', () => leaveFocus('.calm-feel'), 'ghost')));
+      btn(T('Compter'), () => leaveFocus('.calm-count'), 'ghost'),
+      btn(T('Bulles'), () => leaveFocus('.calm-bubbles'), 'ghost'),
+      btn(T('Demander une pause'), () => leaveFocus('.calm-feel'), 'ghost')));
 }
 
 function counting(lang) {
+  const T = (fr, vars) => texteCalme(fr, lang, vars);
   let total = 0;
   let round = 0;
   const grid = h('div', { class: 'calm-stars' });
   const title = h('p', { class: 'note' });
-  const total$ = h('p', { class: 'calm-text' }, 'Touche, je compte avec toi');
+  const total$ = h('p', { class: 'calm-text' }, T('Touche, je compte avec toi'));
   let left = ROUND;
   const tapStar = (item) => {
     if (item.classList.contains('on')) return;
     total += 1; left -= 1;
     item.classList.add('on'); item.textContent = String(total);
     speak(String(total), { rate: 0.7 });
-    total$.textContent = `J’ai compté jusqu’à ${total}`;
-    if (left === 0) { round += 1; setTimeout(() => { if (overlay) { playBeep(); draw(); } }, 1300); }
+    total$.textContent = T('J’ai compté jusqu’à {n}', { n: total });
+    if (left === 0) { round += 1; setTimeout(() => { if (grid.isConnected) { playBeep(); draw(); } }, 1300); }
   };
   function draw() {
     const [emoji, name] = COUNT_THEMES[round % COUNT_THEMES.length];
-    title.textContent = `Touche les ${name}, une par une, doucement.`;
+    title.textContent = T('Touche les {x}, une par une, doucement.', { x: T(name) });
     left = ROUND;
     grid.replaceChildren(...Array.from({ length: ROUND }, () => {
       const item = h('button', { type: 'button', class: 'calm-star' }, emoji);
@@ -122,13 +137,14 @@ function counting(lang) {
     }));
   }
   draw();
-  const done = () => { calmDone(total$, lang); total = 0; round = 0; setTimeout(() => { if (overlay) { draw(); total$.textContent = 'Touche, je compte avec toi'; } }, 2500); };
-  return h('section', { class: 'calm-block calm-count' }, h('h3', {}, '🔢 Compter avec moi (sans fin)'), title, grid, total$, btn('😌 Je suis calme', done, 'ghost'));
+  const done = () => { calmDone(total$, lang); total = 0; round = 0; setTimeout(() => { if (grid.isConnected) { draw(); total$.textContent = T('Touche, je compte avec toi'); } }, 2500); };
+  return h('section', { class: 'calm-block calm-count' }, h('h3', {}, T('🔢 Compter avec moi (sans fin)')), title, grid, total$, btn(T('😌 Je suis calme'), done, 'ghost'));
 }
 
 function bubbles(lang) {
-  const field = h('div', { class: 'calm-field', 'aria-label': 'Bulles à éclater' });
-  const score = h('p', { class: 'calm-text' }, 'Éclate les bulles doucement');
+  const T = (fr, vars) => texteCalme(fr, lang, vars);
+  const field = h('div', { class: 'calm-field', 'aria-label': T('Bulles à éclater') });
+  const score = h('p', { class: 'calm-text' }, T('Éclate les bulles doucement'));
   let popped = 0;
   let timer = null;
   const add = () => {
@@ -143,8 +159,9 @@ function bubbles(lang) {
     const left = `clamp(4px, ${5 + Math.random() * 75}%, calc(100% - ${size + 4}px))`;
     const bubble = h('button', { type: 'button', class: 'calm-bubble', style: { left, '--bubble-top': `${8 + Math.random() * 52}%`, width: `${size}px`, height: `${size}px`, animationDuration: `${9 + Math.random() * 5}s` },
       onclick: () => {
+        if (bubble.classList.contains('pop')) return; // Lot AL (A15-56) : une bulle compte une fois
         popped += 1; playBeep(); bubble.classList.add('pop');
-        score.textContent = `${popped} bulle${popped > 1 ? 's' : ''} éclatée${popped > 1 ? 's' : ''} 🫧`;
+        score.textContent = traduitIci(lang) ? T('{n} bulles éclatées 🫧', { n: popped }) : `${popped} bulle${popped > 1 ? 's' : ''} éclatée${popped > 1 ? 's' : ''} 🫧`;
         if (popped % 20 === 0) say('Bravo, continue doucement', 'برافو، بشوية', lang);
         setTimeout(() => bubble.remove(), 250);
       } }, BUBBLES[Math.floor(Math.random() * BUBBLES.length)]);
@@ -155,17 +172,23 @@ function bubbles(lang) {
   const tickBubbles = () => { if (!field.isConnected) { clearInterval(timer); timer = null; return; } add(); };
   const done = () => { clearInterval(timer); timer = null; field.replaceChildren(); calmDone(score, lang); popped = 0; };
   setTimeout(start, 400);
-  return h('section', { class: 'calm-block calm-bubbles' }, h('h3', {}, '🫧 Bulles à éclater'), field, score,
-    h('div', { class: 'row center' }, btn('▶ Encore des bulles', () => { start(); add(); }, 'primary'), btn('😌 Je suis calme', done, 'ghost')));
+  return h('section', { class: 'calm-block calm-bubbles' }, h('h3', {}, T('🫧 Bulles à éclater')), field, score,
+    h('div', { class: 'row center' }, btn(T('▶ Encore des bulles'), () => { start(); add(); }, 'primary'), btn(T('😌 Je suis calme'), done, 'ghost')));
 }
 
 function feelings(lang) {
   const list = EMOTIONS.filter((e) => FEELINGS.includes(e.id));
-  return h('section', { class: 'calm-block calm-feel' }, h('h3', {}, '💬 Je me sens…'),
-    h('div', { class: 'choices', style: { '--cols': 3 } }, list.map((e) => h('button', { type: 'button', class: 'choice', onclick: () => { const f = FEELING_SAY[e.id]; const g = getChildGender() === 'boy' || f.length < 4 ? 0 : 2; say(f[g], f[g + 1], lang); } },
-      renderVisual({ vkey: e.vkey }, { button: false }), h('span', { class: 'label' }, e.fr)))),
+  const ailleurs = traduitIci(lang);
+  const dire = (e) => {
+    const f = FEELING_SAY[e.id]; const g = getChildGender() === 'boy' || f.length < 4 ? 0 : 2;
+    if (!ailleurs) return say(f[g], f[g + 1], lang);
+    return speak(phraseEmotion(e.id, null, lang) || lotLText('pain', lang), { lang, rate: 0.75 });
+  };
+  return h('section', { class: 'calm-block calm-feel' }, h('h3', {}, ailleurs ? `💬 ${lotLText('feelTitle', lang)}…` : '💬 Je me sens…'),
+    h('div', { class: 'choices', style: { '--cols': 3 } }, list.map((e) => h('button', { type: 'button', class: 'choice', onclick: () => dire(e) },
+      renderVisual({ vkey: e.vkey }, { button: false }), h('span', { class: 'label' }, ailleurs ? motEmotion(e, lang) : e.fr)))),
     h('div', { class: 'choices', style: { '--cols': 2 } }, NEEDS.map(([emoji, fr, ar]) => h('button', { type: 'button', class: 'choice', onclick: () => say(fr, ar, lang) },
-      h('span', { class: 'emoji' }, emoji), h('span', { class: 'label' }, fr)))));
+      h('span', { class: 'emoji' }, emoji), h('span', { class: 'label' }, texteCalme(fr, lang))))));
 }
 
 // Lot L (L5.1) : sons doux fabriqués par l'appli. Aucun fichier, aucune licence.
@@ -173,22 +196,18 @@ function feelings(lang) {
 function sounds(lang) {
   if (!calmSoundsSupported()) return null;
   const state = h('p', { class: 'note calm-sound-state', 'aria-live': 'polite' }, lotLText('silence', lang));
-  const choose = async (kind, label) => {
-    const ok = await startCalmSound(kind);
-    state.textContent = ok ? label : lotLText('silence', lang);
-    mark(ok ? kind : 'silence');
-  };
+  const choose = async (kind) => { await startCalmSound(kind); montrer(); };
   const slider = h('input', {
     type: 'range', min: '0', max: '100', step: '5',
     value: String(Math.round(getCalmVolume() * 100)),
-    class: 'calm-volume', 'aria-label': 'Volume des sons',
+    class: 'calm-volume', 'aria-label': texteCalme('Volume des sons', lang),
     oninput: () => setCalmVolume(Number(slider.value) / 100),
   });
-  const stop = () => { stopCalmSound(); state.textContent = lotLText('silence', lang); mark('silence'); };
+  const stop = () => { stopCalmSound(); montrer(); };
   // Lot AE : le bouton rempli est le son choisi (avant, Pluie et Mer semblaient toujours actifs).
   const buttons = {
-    rain: btn(`🌧️ ${lotLText('rain', lang)}`, () => choose('rain', lotLText('rain', lang)), 'ghost'),
-    sea: btn(`🌊 ${lotLText('sea', lang)}`, () => choose('sea', lotLText('sea', lang)), 'ghost'),
+    rain: btn(`🌧️ ${lotLText('rain', lang)}`, () => choose('rain'), 'ghost'),
+    sea: btn(`🌊 ${lotLText('sea', lang)}`, () => choose('sea'), 'ghost'),
     silence: btn(`🤫 ${lotLText('silence', lang)}`, stop, 'ghost'),
   };
   function mark(kind) {
@@ -198,7 +217,14 @@ function sounds(lang) {
       el.setAttribute('aria-pressed', String(id === kind));
     });
   }
-  mark('silence');
+  // Lot AL (A15-52, A15-57) : l'écran montre le son qui joue vraiment, aussi au retour d'un verrouillage du téléphone.
+  function montrer() {
+    const kind = calmSoundKind() || 'silence';
+    state.textContent = lotLText(kind, lang);
+    mark(kind);
+  }
+  montrer();
+  auRetour = montrer;
   return h('section', { class: 'calm-block calm-sounds' },
     h('h3', {}, `🎵 ${lotLText('sounds', lang)}`),
     h('div', { class: 'row center calm-sounds-row' },
@@ -220,6 +246,8 @@ function calmModeRow(lang) {
 let jmimlaTimer = 0;
 let calmTriggerEl = null;
 let doneTimer = 0;
+let auRetour = null; // Lot AL (A15-57) : remet les boutons Pluie / Mer d'accord avec le son, quand le téléphone est déverrouillé
+function onCalmVisible() { if (overlay && auRetour) auRetour(); }
 
 // Lot 10 (L10-03) : Échap ferme, Tab reste dans le coin calme, le focus revient au 🌈.
 function calmFocusables() {
@@ -249,6 +277,8 @@ export function closeCalm() {
   if (jmimlaTimer) { clearTimeout(jmimlaTimer); jmimlaTimer = 0; }
   if (doneTimer) { clearTimeout(doneTimer); doneTimer = 0; }
   document.removeEventListener('keydown', onCalmKeyDown);
+  document.removeEventListener('visibilitychange', onCalmVisible);
+  auRetour = null;
   if (overlay) { overlay.remove(); overlay = null; }
   if (calmTriggerEl && typeof calmTriggerEl.focus === 'function') {
     try { calmTriggerEl.focus(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_le_focus_peut_echouer_sans_consequence', { module: 'modules/calm.js', sev: 'warn' }); }
@@ -264,14 +294,15 @@ export function openCalm(lang = 'fr') {
     if (overlay) unlockFriendSticker('jmimla').catch(() => {});
   }, 30000);
   const closeBtn = btn(lotLText('close', lang), closeCalm, 'ghost calm-close'); // Lot AD : jamais « Fermer » en darija
-  overlay = h('div', { class: 'calm-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Coin calme' },
+  overlay = h('div', { class: 'calm-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': texteCalme('Mon coin calme', lang) },
     h('div', { class: 'calm-panel' },
-      h('div', { class: 'row calm-head' }, h('h2', {}, '🌈 Mon coin calme'), closeBtn),
+      h('div', { class: 'row calm-head' }, h('h2', {}, texteCalme('🌈 Mon coin calme', lang)), closeBtn),
       friendCompanionBanner('calm', { lang }),
       calmModeRow(lang),
       sounds(lang),
       breathing(lang), bubbles(lang), counting(lang), feelings(lang)));
   document.addEventListener('keydown', onCalmKeyDown);
+  document.addEventListener('visibilitychange', onCalmVisible);
   // Lot 10 (L10-03) : un appui à côté du panneau ferme aussi le coin calme.
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCalm(); });
   document.body.append(overlay);
