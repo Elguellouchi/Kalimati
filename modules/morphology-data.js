@@ -259,37 +259,40 @@ export const ADJECTIVES = {
 };
 
 // ---------- 4. Genre et déterminants des noms (Aliments, Boissons, Jouets, Lieux) ----------
+// 11.07 (réponse 15) : gender est le genre français. genreDr : le genre du mot darija quand il est différent (« الما بارد », « الكورة حمرا »).
+// defDr, defAr : le mot avec « ال », sans « ب » ni « ل » (« الدار كبيرة »). Sans eux, le mot de la carte. الكورة، الجردة، البيضة، البنانة، الطابليط،
+// المونيكا، الطياشة، الطوموبيل، الترامبولين attendent leur enregistrement : en attendant « كورة حمرا », « جردة كبيرة », « بيضة صغيرة ».
 export const NOUNS = {
   pain: { gender: 'm', partFr: 'du pain', defFr: 'le pain', dr: 'l-khobz', ar: 'الخبز', impliedVerb: 'manger' },
-  pomme: { gender: 'f', partFr: 'une pomme', defFr: 'la pomme', dr: 'teffa7a', ar: 'تفاحة', impliedVerb: 'manger' },
+  pomme: { gender: 'f', partFr: 'une pomme', defFr: 'la pomme', dr: 'teffa7a', ar: 'تفاحة', defDr: 't-teffa7a', defAr: 'التفاحة', impliedVerb: 'manger' },
   banane: { gender: 'f', partFr: 'une banane', defFr: 'la banane', dr: 'banana', ar: 'بنانة', impliedVerb: 'manger' },
   gateau: { gender: 'm', partFr: 'du gâteau', defFr: 'le gâteau', dr: 'l-gato', ar: 'الگاطو', impliedVerb: 'manger' },
   yaourt: { gender: 'm', partFr: 'un yaourt', defFr: 'le yaourt', dr: 'danone', ar: 'دانون', impliedVerb: 'manger' },
   riz: { gender: 'm', partFr: 'du riz', defFr: 'le riz', dr: 'r-rouz', ar: 'الروز', impliedVerb: 'manger' },
   biscuit: { gender: 'm', partFr: 'un biscuit', defFr: 'le biscuit', dr: 'biskwi', ar: 'بيسكوي', impliedVerb: 'manger' },
-  '-uf': { gender: 'm', partFr: 'un œuf', defFr: "l'œuf", dr: 'bida', ar: 'بيضة', impliedVerb: 'manger' },
-  oeuf: { gender: 'm', partFr: 'un œuf', defFr: "l'œuf", dr: 'bida', ar: 'بيضة', impliedVerb: 'manger' },
-  chips: { gender: 'f', partFr: 'des chips', defFr: 'les chips', dr: 'chips', ar: 'شيبس', impliedVerb: 'manger' },
+  '-uf': { gender: 'm', genreDr: 'f', partFr: 'un œuf', defFr: "l'œuf", dr: 'bida', ar: 'بيضة', impliedVerb: 'manger' },
+  oeuf: { gender: 'm', genreDr: 'f', partFr: 'un œuf', defFr: "l'œuf", dr: 'bida', ar: 'بيضة', impliedVerb: 'manger' },
+  chips: { gender: 'f', genreDr: 'm', partFr: 'des chips', defFr: 'les chips', dr: 'chips', ar: 'شيبس', impliedVerb: 'manger' },
   fromage: { gender: 'm', partFr: 'du fromage', defFr: 'le fromage', dr: 'l-frmaj', ar: 'الفرماج', impliedVerb: 'manger' },
   pancake: { gender: 'm', partFr: 'un pancake', defFr: 'le pancake', dr: 'pancake', ar: 'بانكيك', impliedVerb: 'manger' },
   mcdo: { gender: 'm', partFr: 'McDo', defFr: 'McDo', dr: 'makdo', ar: 'ماكدو', impliedVerb: 'manger' },
-  eau: { gender: 'f', partFr: "de l'eau", defFr: "l'eau", dr: 'l-ma', ar: 'الما', impliedVerb: 'boire' },
+  eau: { gender: 'f', genreDr: 'm', partFr: "de l'eau", defFr: "l'eau", dr: 'l-ma', ar: 'الما', impliedVerb: 'boire' },
   lait: { gender: 'm', partFr: 'du lait', defFr: 'le lait', dr: 'l-7lib', ar: 'الحليب', impliedVerb: 'boire' },
   jus: { gender: 'm', partFr: 'du jus', defFr: 'le jus', dr: 'l-3assir', ar: 'العصير', impliedVerb: 'boire' },
-  'coca-cola': { gender: 'm', partFr: 'du Coca', defFr: 'le Coca', dr: 'koka', ar: 'كوكا', impliedVerb: 'boire' },
+  'coca-cola': { gender: 'm', genreDr: 'f', partFr: 'du Coca', defFr: 'le Coca', dr: 'koka', ar: 'كوكا', impliedVerb: 'boire' },
   trampoline: { gender: 'm', partFr: 'du trampoline', locFr: 'au trampoline', dr: 'f trampoline', ar: 'ف الترامبولين', impliedVerb: 'jouer' },
-  ballon: { gender: 'm', partFr: 'le ballon', locFr: 'au ballon', dr: 'b l-kora', ar: 'بالكورة', impliedVerb: 'jouer' },
+  ballon: { gender: 'm', genreDr: 'f', partFr: 'le ballon', locFr: 'au ballon', dr: 'b l-kora', ar: 'بالكورة', impliedVerb: 'jouer' },
   tablette: { gender: 'f', partFr: 'la tablette', locFr: 'à la tablette', dr: 'f t-tablette', ar: 'ف الطابليط', impliedVerb: 'jouer' },
-  'dessin-anime': { gender: 'm', partFr: 'le dessin animé', defFr: 'le dessin animé', dr: 'r-rassoum', ar: 'الرسوم', impliedVerb: 'regarder' },
+  'dessin-anime': { gender: 'm', genreDr: 'f', partFr: 'le dessin animé', defFr: 'le dessin animé', dr: 'r-rassoum', ar: 'الرسوم', impliedVerb: 'regarder' },
   poupee: { gender: 'f', partFr: 'la poupée', locFr: 'à la poupée', dr: 'b l-mounika', ar: 'بالمونيكا', impliedVerb: 'jouer' },
   musique: { gender: 'f', partFr: 'de la musique', defFr: 'la musique', dr: 'l-mousi9a', ar: 'الموسيقى', impliedVerb: 'ecouter' },
   balancoire: { gender: 'f', partFr: 'de la balançoire', locFr: 'à la balançoire', dr: 'f t-teyacha', ar: 'ف الطياشة', impliedVerb: 'jouer' },
   dehors: { gender: 'm', partFr: 'dehors', locFr: 'dehors', dr: 'berra', ar: 'برا', impliedVerb: 'aller' },
-  maison: { gender: 'f', partFr: 'la maison', locFr: 'à la maison', dr: 'l-dar', ar: 'لدار', impliedVerb: 'aller' },
+  maison: { gender: 'f', partFr: 'la maison', locFr: 'à la maison', dr: 'l-dar', ar: 'لدار', defDr: 'd-dar', defAr: 'الدار', impliedVerb: 'aller' },
   voiture: { gender: 'f', partFr: 'la voiture', locFr: 'en voiture', dr: 'f t-tomobil', ar: 'ف الطوموبيل', impliedVerb: 'aller' },
-  parc: { gender: 'm', partFr: 'le parc', locFr: 'au parc', dr: 'l-jarda', ar: 'للجردة', impliedVerb: 'aller' },
-  ecole: { gender: 'f', partFr: "l'école", locFr: "à l'école", dr: 'l-madrasa', ar: 'للمدرسة', impliedVerb: 'aller' },
-  bain: { gender: 'm', partFr: 'un bain', locFr: 'au bain', dr: 'l-7ammam', ar: 'للحمام', impliedVerb: 'aller' },
+  parc: { gender: 'm', genreDr: 'f', partFr: 'le parc', locFr: 'au parc', dr: 'l-jarda', ar: 'للجردة', impliedVerb: 'aller' },
+  ecole: { gender: 'f', partFr: "l'école", locFr: "à l'école", dr: 'l-madrasa', ar: 'للمدرسة', defDr: 'l-madrasa', defAr: 'المدرسة', impliedVerb: 'aller' },
+  bain: { gender: 'm', partFr: 'un bain', locFr: 'au bain', dr: 'l-7ammam', ar: 'للحمام', defDr: 'l-7ammam', defAr: 'الحمام', impliedVerb: 'aller' },
 };
 
 // ---------- 4 bis. v10.7 : conjugaison amazighe (shi, tzm, rif, zgh) — déplacée de morphology.js (Lot 17, LCode-03).

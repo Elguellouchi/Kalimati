@@ -3,7 +3,7 @@
 // inconnu n'est jamais inventé : la phrase garde alors l'infinitif, sans « Je ».
 // Darija : seulement ce qui est régulier (« نطيح » → « كيطيح »), pour les verbes du lexique relus un par un. Le passé n'est pas deviné.
 // Dépendances : aucune.
-// API exportée : verbeFr, formeFr, avecJe, reprise, etreFr, avecAdjectif, sansArticle, genreEcrit, plusieurs, formeDarija.
+// API exportée : verbeFr, formeFr, avecJe, reprise, etreFr, avecAdjectif, sansArticle, genreEcrit, plusieurs, genreMotDarija, formeDarija.
 // État partagé : aucun.
 // Journal erreurs : aucun (calcul pur).
 // Tests : tools/test-lot-al-a19.mjs.
@@ -107,6 +107,16 @@ export function genreEcrit(card) {
 }
 const PLUSIEURS = /\bparents\b|\benfants\b|\bet\b|^les |\/|(?:frère|sœur|ami|amie|copain|copine|cousin|cousine|voisin|voisine)s$/i;
 export const plusieurs = (mots) => PLUSIEURS.test(mots || '');
+
+// 11.07 (réponse 15) : le genre d'un nom darija, pour son adjectif (« البيضة صغيرة », « السوق كبير »). Le premier mot compte (« شيتة سنان »).
+// Finale « ة », « ا » ou « ى » : féminin, sauf quelques mots. Les autres féminins sont dans la liste : le corps, les mots pris au français, les pluriels de choses.
+const FEMININS_DR = liste('دار عين ودن يد رجل شمس شمش كرش أرض طريق نار روح عقرب طابليط طوموبيل باغيط بريوش كريپ أومليت تروتينيت كونسول كرافاط مونطر فاليز سالوبيت بانيوار فرماسيان لابيلانص بوسيت برويت بريز كويت ناب سيرور سونيت كوزينيار كانتين ريكرياسيون سورتي لسيف بينس بيرسوز بيوش فيس سي راب ليم فيزيل سماء رسوم حوايج تقاشر كارطات كورات فقاعات نضاضر ليڭات دروج رفوف مناديل سنان ألعاب');
+const MASCULINS_DR = liste('ما ماء شوكولا غنى برا غدا بعد عشا هوا دوا ضو شتاء ميناء ببغاء');
+export function genreMotDarija(mot) {
+  const premier = sansVoyelles(mot).split(/\s+/)[0].replace(/^(?:بال|لل|ال)(?=.{2})/, '');
+  if (!premier || MASCULINS_DR.has(premier)) return premier ? 'm' : null;
+  return /[ةاى]$/.test(premier) || FEMININS_DR.has(premier) || FEMININS_DR.has(premier.replace(/^ا/, 'أ')) ? 'f' : 'm';
+}
 
 // Verbes du lexique écrits à « je » (« نطيح ») dont les autres personnes sont régulières en darija : ن → ي (il), ت (elle).
 // Écartés exprès : نفخ، نشف، نجح، نوّر (écrits sans le « ن » de la personne) et les verbes écrits au passé (جا، خدا…).

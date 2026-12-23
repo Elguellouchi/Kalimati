@@ -28,7 +28,7 @@ import { isAmazighLang, formatAmazighText, cardSpeechText, getDarijaScript } fro
 import { amazighEntry } from './amazigh-lexicon.js';
 import { VERBS, COPULA_ETRE_FR, COPULA_AVOIR_FR, ADJECTIVES, NOUNS, AMAZIGH_SUBJECTS, AMAZIGH_VERBS } from './morphology-data.js';
 import { darijaOf } from './word-lang.js';
-import { avecAdjectif, avecJe, etreFr, formeDarija, formeFr, genreEcrit, plusieurs, reprise, sansArticle, verbeFr } from './conjugaison.js';
+import { avecAdjectif, avecJe, etreFr, formeDarija, formeFr, genreEcrit, genreMotDarija, plusieurs, reprise, sansArticle, verbeFr } from './conjugaison.js';
 
 // v10.24 : le moteur conjugue déjà la darija dans les deux écritures (les tableaux « dr » et « ar »).
 // Le mot affiché sous la carte suit donc le réglage parent « Écriture darija » ; la forme latine ne
@@ -158,11 +158,27 @@ const genreNom = (card) => {
   if (sujetDe(card, cle)) return null;
   return !ADJECTIVES[cle] && (card.gram === 'noun' || NOUNS[cle]) ? (NOUNS[cle]?.gender || 'm') : null;
 };
-// Genre du nom darija, pour un adjectif posé avant lui (« Petit » + « Ballon » : الكورة est au féminin, « ballon » non).
+// 11.07 (réponse 15) : genre du nom DARIJA, pour l'adjectif posé avant ou après lui (« الما بارد », « الكورة حمرا »). Avant, l'adjectif
+// posé après suivait le genre français : « الما باردة », « الكورة حمر ». Un mot écrit par la famille est jugé sur ce mot.
 const genreNomDarija = (card) => {
-  const ar = entreeDarija(NOUNS, card)?.ar || card.ar || '';
-  return /ة$/.test(ar) ? 'f' : (['eau', 'chips'].includes(cardSlugKey(card)) ? 'm' : genreNom(card));
+  const connu = entreeDarija(NOUNS, card);
+  return connu ? (connu.genreDr || connu.gender) : (genreMotDarija(card.ar) || genreNom(card) || 'm');
 };
+const estAdjectif = (card) => Boolean(card) && card.gram === 'adj' && !ADJECTIVES[cardSlugKey(card)]?.auxType && !RELATIONS.has(cardSlugKey(card)) && !['beaucoup', 'un-peu', 'encore'].includes(cardSlugKey(card));
+const AVEC_LIEU = new Set(['jouer', 'courir', 'sauter', 'dormir', 'aller']); // « jouer au ballon », « aller au parc »
+// Le nom darija dans la phrase : { ar, dr }. Les tables l'écrivent avec sa préposition (« بالكورة », « للجردة »), juste après « نلعب » ou « نمشي ».
+// Ailleurs (« ballon rouge », « où est le ballon ? », « regarder le ballon »), le mot sans elle.
+function nomDarija(card, { verbe, qualifie, seul, elliptique }) {
+  const connu = entreeDarija(NOUNS, card);
+  const [ar, dr] = [card.ar || card.dr || card.fr || '', card.dr || card.ar || card.fr || ''];
+  const latin = (mot) => (!latinChange(card) && mot) || dr;
+  if (!connu) return { ar, dr };
+  if (!connu.locFr || AVEC_LIEU.has(verbe) || (elliptique && !qualifie)) {
+    const defini = qualifie && !verbe && connu.defAr; // « التفاحة حمرا » ; après un verbe : « ناكل تفاحة حمرا »
+    return defini ? { ar: connu.defAr, dr: latin(connu.defDr) } : { ar: connu.ar || ar, dr: latin(connu.dr) };
+  }
+  return !seul && connu.defAr ? { ar: connu.defAr, dr: latin(connu.defDr) } : { ar, dr: seul ? dr : dr.charAt(0).toLowerCase() + dr.slice(1) };
+}
 // « Moi » devient « Je » seulement devant un mot qui a un « je » (A19-12) : avant, « Je J'ai mal », « Je Toilettes ».
 function appelleUnSujet(card, apres, tense) {
   if (estJeVeux(card)) return true;
@@ -278,6 +294,7 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
   let vouloir = false; // « Je veux » sans verbe : le nom qui suit reçoit le sien (« manger », « boire »)
   let lastActionVerb = null;
   let lastNounGender = null;
+  let lastNounDarija = null; // genre du mot darija, quand un nom vient d'être posé
   let lastNounPlural = false;
   let apresNom = false; // le mot d'avant est un nom : « du pain et de l'eau »
   let sujetDit = false; // « Moi » est déjà dit : pas de deuxième « أنا »
@@ -424,7 +441,7 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
       const targetGender = emotion ? activeGender : (nomSuivant || lastNounGender || activeGender);
       const adjFr = (adj.fr[targetGender] || adj.fr.m) + (!emotion && !nomSuivant && lastNounGender && lastNounPlural ? 's' : '');
       const adjDarija = entreeDarija(ADJECTIVES, card);
-      const genreDarija = nomSuivant ? genreNomDarija(nextCard) : targetGender;
+      const genreDarija = nomSuivant ? genreNomDarija(nextCard) : (!emotion && lastNounGender && lastNounDarija) || targetGender;
       const adjDrBase = adjDarija ? (adjDarija.dr[genreDarija] || adjDarija.dr.m) : (card.dr || card.ar || '');
       const adjArBase = adjDarija ? (adjDarija.ar[genreDarija] || adjDarija.ar.m) : (card.ar || card.dr || '');
 
@@ -474,7 +491,6 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
     // Cas 5 : Nom (Aliment, Boisson, Jouet, Lieu) + Insertion automatique du verbe sous-entendu après « Je veux »
     if (card.gram === 'noun' || NOUNS[key]) {
       const nEntry = NOUNS[key] || {};
-      const nDarija = entreeDarija(NOUNS, card);
       const ecrit = String(card.fr || card.dr || card.ar || ''); // une carte partagée peut n'avoir que la darija (A19-21)
       const mot = NOUNS[key] || darijaOf(ecrit) ? ecrit.toLowerCase() : ecrit; // « Oreo », « Peppa Pig » : écrit comme le parent
 
@@ -503,7 +519,7 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
         impliedVerbCardId = impliedVerb.cardId || null;
       }
 
-      const isLocativeContext = ['jouer', 'courir', 'sauter', 'dormir', 'aller'].includes(lastActionVerb) && nEntry.locFr;
+      const isLocativeContext = AVEC_LIEU.has(lastActionVerb) && nEntry.locFr;
       const isPartitiveContext = ['want', 'manger', 'boire', 'donner', 'couper', 'ecouter'].includes(lastActionVerb);
 
       const frNoun = isLocativeContext
@@ -511,9 +527,11 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
         : isPartitiveContext
           ? (nEntry.partFr || nEntry.defFr || mot)
           : (nEntry.defFr || mot);
-      const drNoun = (!latinChange(card) && nDarija?.dr) || card.dr || card.ar || card.fr || '';
-      const arNoun = nDarija?.ar || card.ar || card.dr || card.fr || '';
+      // « بابا للجردة » (Papa, au parc), « كورة للجردة » (le ballon, au parc) : sans verbe, le lieu garde sa préposition.
+      const elliptique = etat === 'sujet' || (apresNom && card.cat === 'lieux');
+      const { ar: arNoun, dr: drNoun } = nomDarija(card, { verbe: lastActionVerb === 'want' ? null : lastActionVerb, qualifie: attente.length > 0 || estAdjectif(nextCard), seul: !arParts.length && !nextCard && !attente.length, elliptique });
       lastNounGender = nEntry.gender || 'm';
+      lastNounDarija = genreNomDarija(card);
       lastNounPlural = /^(?:des|les) /.test(frNoun);
 
       frParts.push(attente.reduce((nom, a) => avecAdjectif(nom, a, lastNounGender, lastNounPlural), frNoun));
@@ -527,7 +545,7 @@ export function inflectStrip(stripItems = [], { tense = currentTense, lang: optL
       if (amzNoun) {
         let prepLat = '';
         let prepTif = '';
-        if (['jouer', 'courir', 'sauter', 'dormir', 'aller'].includes(lastActionVerb) && card.cat === 'lieux') {
+        if (AVEC_LIEU.has(lastActionVerb) && card.cat === 'lieux') {
           prepLat = amazighCode === 'rif' ? 'ɣer ' : 's ';
           prepTif = amazighCode === 'rif' ? 'ⵖⵔ ' : 'ⵙ ';
         } else if (lastActionVerb === 'jouer' && card.cat === 'jouer') {

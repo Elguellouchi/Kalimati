@@ -16,7 +16,6 @@ const S = await import('../speech.js');
 await S.voicesReady?.();
 const langue = async (lang) => { garder('lang', lang); state.strip = []; await app.refreshAfterDataUpdate({ entier: true }); await dodo(60); setActiveLang(lang); await syncArabicScreen(lang); assert.equal(state.lang, lang); };
 const ecouter = async (geste, ms = 200) => { entendu.length = 0; await geste(); await dodo(ms); return entendu.map((e) => e.texte); };
-const sons = Object.values(JSON.parse(lire('voix/index.json')).dr);
 const acceptes = new Set(Object.values(JSON.parse(lire('tools/sons-valides.json'))).map(([texte]) => texte));
 const lettres = (t) => String(t).replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
 const aucunFrancais = (t) => assert.doesNotMatch(String(t), /[A-Za-zÀ-ÿ]{2}/, t);
@@ -76,6 +75,41 @@ essai(13, 'éteint « نقص الحوايج فالشاشة », allumé « حوا
   encore.box.checked = false; partir(encore.box, 'change'); await dodo(60); assert.equal(lettres(encore.ligne.textContent), 'نقص الحوايج فالشاشة'); closeCalm(); await dodo(40);
   setDarijaScript('latin'); const latin = reglage('dr'); aucunFrancais(latin.ligne.textContent.replace(/N9ess l7wayej f chacha/, '')); closeCalm(); await dodo(40); setDarijaScript('arabe');
   for (const [lang, texte] of [['fr', 'Moins de choses à l’écran'], ['ar', 'أشياء أقل على الشاشة'], ['en', 'Less on the screen']]) { await langue(lang); const x = reglage(lang); assert.equal(lettres(x.ligne.textContent), texte); x.box.checked = true; partir(x.box, 'change'); await dodo(30); assert.equal(lettres(x.ligne.textContent), texte); x.box.checked = false; partir(x.box, 'change'); await dodo(30); closeCalm(); await dodo(40); }
+});
+
+// ---------- 15. L'adjectif suit le genre du mot darija ----------
+const { inflectStrip } = await M('morphology'); const { defaultCards } = await import('../data.js'); const { morceauxDarija } = await M('morceaux-darija');
+const depart = new Map(defaultCards().map((c) => [c.id.slice(2), c]));
+const carte = (x) => (typeof x === 'string' ? depart.get(x) || assert.fail(`carte ${x}`) : x);
+const phrase = (mots, tense = 'present', lang = 'dr') => inflectStrip(mots.map((x) => ({ card: carte(x), lang })), { tense });
+const ar = (mots, t) => phrase(mots, t).sentenceAr; const fr = (mots, t) => phrase(mots, t, 'fr').sentenceFr; const latin = (mots, t) => phrase(mots, t).sentenceDr;
+const auTelephone = (texte) => morceauxDarija(texte, (t) => S.defaultVoiceUrl({ id: 'zz', ar: t }, 'dr'), []).filter((x) => !x.file).map((x) => x.said);
+essai(15, '« الما بارد », « كورة حمرا », « بيضة صغيرة », « جردة كبيرة », chips au masculin ; sans « ب » ni « ل » hors de « نلعب بالكورة »', async () => {
+  await langue('dr');
+  const attendu = [
+    [['boire-eau', 'decrire-froid'], 'الما بارد', 'l-ma bared'], [['decrire-froid', 'boire-eau'], 'الما بارد', 'l-ma bared'], [['manger-chips', 'decrire-chaud'], 'شيبس سخون', 'chips skhoun'],
+    // « الكورة », « البيضة » et « الجردة » n'ont pas encore leur son : le mot de la carte, déjà enregistré, en attendant.
+    [['jouer-ballon', 'decrire-rouge'], 'كورة حمرا', 'kora 7emra'], [['manger--uf', 'decrire-petit'], 'بيضة صغيرة', 'bida sghira'], [['lieux-parc', 'decrire-grand'], 'جردة كبيرة', 'jarda kbira'], [['decrire-grand', 'lieux-parc'], 'جردة كبيرة', 'jarda kbira'],
+    [['lieux-maison', 'decrire-grand'], 'الدار كبيرة', 'd-dar kbira'], [['lieux-ecole', 'decrire-petit'], 'المدرسة صغيرة', 'l-madrasa sghira'], [['besoins-bain', 'decrire-chaud'], 'الحمام سخون', 'l-7ammam skhoun'], [['manger-pomme', 'decrire-rouge'], 'التفاحة حمرا', 't-teffa7a 7emra'],
+    [['jouer-dessin-anime', 'decrire-petit'], 'الرسوم صغيرة', 'r-rassoum sghira'], [['boire-coca-cola', 'decrire-froid'], 'كوكا باردة', 'koka barda'],
+  ];
+  for (const [mots, arabe, lat] of attendu) { assert.equal(ar(mots), arabe); assert.equal(latin(mots), lat); }
+  // Avec un verbe, rien ne casse.
+  assert.equal(ar(['base-je-veux', 'jouer-ballon']), 'بغيت نلعب بالكورة'); assert.equal(ar(['base-je-veux', 'jouer-ballon', 'decrire-rouge']), 'بغيت نلعب بالكورة حمرا'); assert.equal(ar(['actions-jouer', 'jouer-ballon']), 'كنلعب بالكورة');
+  assert.equal(ar(['base-je-veux', 'lieux-parc']), 'بغيت نمشي للجردة'); assert.equal(ar(['personnes-papa', 'lieux-parc']), 'بابا للجردة'); assert.equal(ar(['base-je-veux', 'boire-eau', 'decrire-froid']), 'بغيت نشرب الما بارد');
+  assert.equal(ar(['jouer-ballon']), 'كورة', 'seule, la carte dit son mot'); assert.equal(ar(['base-avec', 'jouer-ballon']), 'مع كورة'); assert.equal(ar(['base-ou-est-', 'lieux-maison']), 'فين؟ الدار');
+  // Le français garde le genre français.
+  assert.equal(fr(['boire-eau', 'decrire-froid']), "l'eau froide"); assert.equal(fr(['base-je-veux', 'jouer-ballon', 'decrire-vert']), 'Je veux jouer au ballon vert'); assert.equal(fr(['manger-chips', 'decrire-chaud']), 'les chips chaudes');
+  // Un nom hors des tables, ou réécrit par la famille : jugé sur son mot darija.
+  const nom = (mot, arabe, cat = 'jouer') => ({ id: 'u-x', cat, fr: mot, dr: '', ar: arabe, gram: 'noun' });
+  for (const [mot, arabe, adjectif, juste] of [['Citron', 'حامض', 'decrire-jaune', 'حامض صفر'], ['Bouteille', 'قرعة', 'decrire-petit', 'قرعة صغيرة'], ['Pizza', 'بيتزا', 'decrire-chaud', 'بيتزا سخونة'], ['Chocolat', 'شوكولا', 'decrire-chaud', 'شوكولا سخون'], ['Main', 'يدّ', 'decrire-petit', 'يدّ صغيرة'], ['Brosse à dents', 'شيتة سنان', 'decrire-bleu', 'شيتة سنان زرقا'], ['Lunettes', 'نضاضر', 'decrire-petit', 'نضاضر صغيرة']]) {
+    assert.equal(ar([nom(mot, arabe), adjectif]), juste); assert.equal(ar([adjectif, nom(mot, arabe)]), juste);
+  }
+  assert.equal(ar([{ ...carte('lieux-parc'), fr: 'Jardin', ar: 'جنان' }, 'decrire-grand']), 'جنان كبير', 'mot réécrit par la famille');
+  // Aucune de ces phrases ne passe à la voix du téléphone : tous les noms de départ avec tous les adjectifs, posés avant ou après.
+  const noms = [...depart.values()].filter((c) => c.gram === 'noun'); const adjectifs = ['grand', 'petit', 'rouge', 'bleu', 'jaune', 'vert', 'chaud', 'froid', 'rond'].map((x) => carte(`decrire-${x}`)); const muettes = [];
+  for (const n of noms) for (const a of adjectifs) for (const mots of [[n, a], [a, n], ['base-je-veux', n, a], ['personnes-papa', n, a]]) { const t = ar(mots); if (auTelephone(t).length) muettes.push(`${t} : ${auTelephone(t)}`); }
+  assert.deepEqual(muettes, []); assert.ok(noms.length > 25);
 });
 
 // ---------- 18. Toilettes : « Passage sec » ----------
