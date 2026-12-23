@@ -607,7 +607,7 @@ export async function sayTargetWord(targetId, word, lang = 'fr', cards = []) {
   const card = findCardForTarget(targetId, word, cards);
   const said = word ? spokenWord(word, lang, targetId) : null;
   const gameId = /^[a-z0-9-]+$/.test(String(targetId || '')) ? `jeu-${targetId}` : '';
-  const gameCard = lang === 'dr' && said?.translated && gameId ? carteDuMot(word) || { id: gameId, fr: String(word), ar: said.text, audios: {} } : null;
+  const gameCard = lang === 'dr' && said?.translated ? carteDuMot(word) || (gameId ? { id: gameId, fr: String(word), ar: said.text, audios: {} } : null) : null;
   const cardSaysIt = card && ((card.sayAr || card.ar) === said?.text || recordingFor(card, lang));
   if (gameCard && !cardSaysIt) return sayCard(gameCard, lang);
   if (card) return sayCard(card, lang);
