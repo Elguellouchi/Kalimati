@@ -1,6 +1,6 @@
 // children-box.js — Passer d'un enfant à l'autre rouvre Kalimati sur la mémoire de cet enfant (touche voulue par l'adulte).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, child-profiles.js, aba.js, error-log.js.
+// Dépendances : util.js, child-profiles.js, nom-fichier.js, aba.js, error-log.js.
 // API exportée : childrenBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (child_name_save_failed).

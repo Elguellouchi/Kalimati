@@ -1,10 +1,10 @@
 // ortho-report.js — Dossier orthophonique (espace adulte, cadenas ouvert).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-abc.js (csvCell), ex-ortho.js, ortho-path-data.js, impression.js, error-log.js.
-// API exportée : latenceMesuree, orthoSummaryCard, orthoReportScreen.
+// Dépendances : db.js, util.js, ui-icons.js, speech.js, aba.js, ex-abc.js (csvCell), ex-ortho.js, ortho-path-data.js, carte-partagee.js, impression.js, error-log.js.
+// API exportée : latenceMesuree, cibleSansPrenom, orthoSummaryCard, orthoReportScreen.
 // État partagé : aucun.
 // Journal erreurs : JS_RUNTIME (dossier, parcours ou voix illisibles, ouverture de l’écran Parcours).
-// Tests : tools/test-lot-al-a21.mjs et les e2e généraux.
+// Tests : tools/test-lot-al-a21.mjs, tools/test-reponses-c.mjs et les e2e généraux.
 // v9.0 : Dossier orthophonique (espace adulte, cadenas ouvert). Lit « ortho_logs » et les voix de « recordings ».
 // Tout est calculé et généré dans le téléphone : indicateurs, profil pragmatique, matrice des sons, écoute, CSV, bilan à imprimer.
 import * as db from '../db.js';

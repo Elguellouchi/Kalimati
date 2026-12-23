@@ -1,11 +1,11 @@
 // cabinet.js — Espace thérapeute (psychologue / orthophoniste).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Lot Pro : le cabinet reste 100 % hors ligne ; l'Espace Pro Cloud n'agit que sur toucher explicite.
-// Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js, pro-auth.js, pro-cabinet.js, admin-dashboard.js, deux-touchers.js.
+// Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js, meme-enfant.js, pro-auth.js, pro-cabinet.js, admin-dashboard.js, deux-touchers.js.
 // API exportée : cabinetScreen.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, sans code de dossier ni surnom (les modules pro journalisent leurs propres refus).
-// Tests : tools/test-cabinet.mjs, tools/test-pro-backend.mjs, tools/test-lot-al-a07.mjs.
+// Tests : tools/test-cabinet.mjs, tools/test-pro-backend.mjs, tools/test-lot-al-a07.mjs, tools/test-reponses-c.mjs.
 // v10.16 : Espace thérapeute (psychologue / orthophoniste). Un cabinet local, plusieurs patients.
 // Chaque patient arrive avec une fiche de suivi pseudonymisée (aucun prénom, photo ni voix).
 // Le tableau de bord est collectif (météo, autonomie, chaleur des sections) et individuel (objectifs, AVS, langage).
@@ -49,7 +49,7 @@ const plat = (text) => String(text || '').toLowerCase().normalize('NFD').replace
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/cabinet.js', sev: 'warn' });
 // Lot AL (A19-04) : un surnom tapé (« Rose ») n'est jamais traduit ; « Enfant 3 », donné par défaut, l'est.
 const surnomTape = (label) => (/^Enfant \d+$/.test(label || '') ? null : 'no');
-const cleanLabel = (value) => String(value || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+const cleanLabel = (value) => String(value || '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 function mergeCard(record, card) {
   const kept = record.snapshots.filter((snap) => snap.day !== card.day);
@@ -651,15 +651,18 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const ranger = async (card, cible = null) => {
       if (isFutureDay(card.day)) throw new Error(`Cette fiche est datée du ${shortDay(card.day)}, un jour qui n’est pas encore arrivé. La famille doit régler la date de son téléphone, puis refaire la fiche.`);
       status.textContent = '';
-      const possibles = cible ? [cible] : dossiersDuCode(patients, card.code);
-      if (possibles.length > 1) {
-        choice.replaceChildren(choixDuDossier({ records: possibles, onChoix: (record) => attempt(() => importCard(card, record)), onAutre: () => aPart(card), onAnnuler: annuler }));
-        return;
-      }
+      const partages = dossiersDuCode(patients, card.code);
+      const demander = (records) => choice.replaceChildren(choixDuDossier({ records, onChoix: (record) => attempt(() => importCard(card, record)), onAutre: () => aPart(card), onAnnuler: annuler }));
+      const possibles = cible ? [cible] : partages;
+      if (possibles.length > 1) { demander(possibles); return; }
       const [record = null] = possibles;
       const ecarts = record ? ecartEnfant(record, card) : [];
       if (!ecarts.length) { await importCard(card, record); return; }
-      choice.replaceChildren(questionMemeEnfant({ record, ecarts, onOui: () => attempt(() => importCard(card, record)), onNon: () => aPart(card), onAnnuler: annuler }));
+      choice.replaceChildren(questionMemeEnfant({ record, ecarts, onOui: () => attempt(() => importCard(card, record)), onAnnuler: annuler,
+        onNon: () => { // un dossier déjà séparé de celui-ci est proposé d'abord : sinon chaque fiche en créerait un nouveau
+          const autres = partages.filter((other) => other.code !== record.code);
+          if (autres.length) demander(autres); else aPart(card);
+        } }));
     };
     const attempt = async (work) => {
       try { await work(); } catch (err) {

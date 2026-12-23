@@ -1,10 +1,10 @@
 // admin-files.js — Écrans d'administration : invitations, assistant de configuration et sauvegarde chiffrée.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, backup.js, backup-ui.js, restauration.js…
+// Dépendances : db.js, util.js, aba.js, languages.js, speech.js, data.js, morphology.js, backup.js, backup-ui.js, nom-fichier.js, restauration.js…
 // API exportée : checkUrlInvite, openSetupWizard, exportEncryptedBackup, importEncryptedBackup, parentBetaSettingsBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a06.mjs, tools/test-lot-ac.mjs et les e2e généraux.
+// Tests : tools/test-lot-al-a06.mjs, tools/test-lot-ac.mjs, tools/test-reponses-c.mjs et les e2e généraux.
 // Fichier : modules/admin-files.js
 // Rôle : écrans et fichiers d'administration — liens d'invitation (?invite / ?team), assistant
 //        de configuration, sauvegarde/restauration chiffrée AES-256 et boîte « Partage Équipe ».

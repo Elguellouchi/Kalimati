@@ -1,6 +1,6 @@
 // Fichier : modules/backup-ui.js
 // Rôle : panneau adulte — sauvegarde, restauration, mot de passe, langue, taille des cartes, mode secours.
-// Dépendances : backup.js, restauration.js, donnees-famille.js, db.js, languages.js, rewards-kids.js, child-profiles.js, db-fallback.js,
+// Dépendances : backup.js, restauration.js, donnees-famille.js, db.js, languages.js, rewards-kids.js, child-profiles.js, nom-fichier.js, db-fallback.js,
 //   grid-layout.js, error-log.js ; admin-files.js, dashboard.js et local-encryption.js à la demande.
 // API exportée : createBackupUi, collectBackup, backupNotes.
 // État partagé : state.parent, state.cards, state.strip (via l'objet app).

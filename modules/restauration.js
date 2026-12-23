@@ -2,10 +2,10 @@
 // Lot AL (A02-09 à A02-13, A02-18, A02-36, A09-03, A06-05) : on lit et on calcule tout d'abord ; ensuite tout est écrit dans une seule
 // transaction, ou rien n'est changé. Une donnée du téléphone n'est jamais effacée. À la fin, la page se recharge : aucun ancien état gardé
 // en mémoire ne peut réécrire ce qui vient de revenir (A02-12, A09-04).
-// Dépendances : db.js, backup.js, donnees-famille.js, grid-layout.js, aba.js, aac-plus.js, stories.js, rewards-kids.js, db-fallback.js.
+// Dépendances : db.js, backup.js, donnees-famille.js, grid-layout.js, aba.js, aac-plus.js, stories.js, rewards-kids.js, db-fallback.js, child-profiles.js, nom-fichier.js.
 // API exportée : lireSauvegarde, preparer, ecrire, telephoneNeuf, proposerRestauration, dire.
 // État partagé : aucun. Journal erreurs : LOG_TYPES.JS_RUNTIME (backup_restore_failed, backup_rewards_failed).
-// Tests : tools/test-lot-al-a02.mjs, tools/test-lexique.mjs (règles de fusion des cartes).
+// Tests : tools/test-lot-al-a02.mjs, tools/test-lexique.mjs (règles de fusion des cartes), tools/test-reponses-c.mjs.
 import * as db from '../db.js';
 import { mergeBackupCards, mergeUtteranceLogs, openBackup, parseBackup, separateCards } from '../backup.js';
 import { profile } from './aba.js';

@@ -5,7 +5,7 @@
 //   normaliserCle, familyKeyProblem, cleFacile, nouvelleCleProblem, salonDe, jetonDe.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (essai de déchiffrement suivant).
-// Tests : tools/test-sync-zero-knowledge.mjs, tools/test-lot-al-a04.mjs.
+// Tests : tools/test-sync-zero-knowledge.mjs, tools/test-lot-al-a04.mjs, tools/test-reponses-c.mjs.
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 function bufToB64(buf) {
