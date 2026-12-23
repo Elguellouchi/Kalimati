@@ -298,7 +298,8 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
   const latestAtec = atecHistory.length ? atecHistory[atecHistory.length - 1] : null;
   const area = h('div', { class: 'print-area pei-print' },
     h('div', { class: 'print-sheet ortho-print' },
-      h('h1', {}, `Bilan de suivi PEI & ATEC · ${firstName()} (${dayKey()})`),
+      h('h1', {}, `Bilan de suivi PEI & ATEC (${dayKey()})`),
+      h('p', {}, 'Prénom : ____________________'), // 11.07 (réponse 70) : à remplir à la main, jamais écrit par l'application
       h('p', {}, `Objectifs PEI atteints : ${doneCount} / ${peiGoals.length} · En cours : ${progressCount} · Notes orthophonie : ${orthoLogs.length} · Journal ABC : ${abcLogs.length}`),
       latestAtec ? h('p', {}, `Dernier bilan inspiré de l’ATEC (${latestAtec.day || '—'}) : score total ${latestAtec.total ?? '?'} / 179. Questions adaptées, à ne pas comparer à un ATEC rempli ailleurs.`) : null,
       h('h2', {}, 'Objectifs travaillés'),

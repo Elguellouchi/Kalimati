@@ -16,7 +16,8 @@ import { buildBackupFile, deliverBackup, encryptBackupFile } from '../backup.js'
 import { backupNotes, collectBackup } from './backup-ui.js';
 import { isFallbackMode } from './db-fallback.js';
 import { dire, proposerRestauration } from './restauration.js';
-import { h, btn, dayKey } from './util.js';
+import { h, btn } from './util.js';
+import { dateHeure, noteRepere, numeroEnfant, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { profile, saveProfile, clinic, saveClinic, INTERVENANTS } from './aba.js';
 import { LANGS, langInfo, isExtraLang, cardSpeechText } from './languages.js';
 import { getActiveLang, setActiveLang } from './section-i18n.js';
@@ -373,6 +374,7 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
 
     if (step === 5) {
       const copyNotice = h('span', { class: 'note' });
+      const repereNote = h('p', { class: 'note' });
       const echec = h('p', { class: 'note err-text', role: 'status' });
       const finir = btn('🚀 Activer Kalimati maintenant ✅', async () => {
         if (dryRun) {
@@ -405,7 +407,8 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
           `==========================================================`,
           `🔐 CLÉ DE CHIFFREMENT FAMILIALE KALIMATI (AES-256-GCM)`,
           `==========================================================`,
-          `Enfant : ${draft.name} (${draft.city})`,
+          // 11.07 (réponse 71) : ni prénom ni ville à côté de la clé. Avec plusieurs enfants, le même repère que la sauvegarde.
+          ...(numeroEnfant() ? [`Repère : enfant ${numeroEnfant()} (comme dans le nom des sauvegardes)`] : []),
           ...(isStoreApp() ? [] : [`Code d'invitation Bêta : ${draft.inviteCode}`]),
           `Clé secrète AES-256 : ${draft.familyKey}`,
           `Date de création : ${new Date().toLocaleString('fr-FR')}`,
@@ -417,9 +420,10 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
         // Lot AL (A06-49) : même chemin que les sauvegardes (feuille de partage, appli des stores, temps laissé à Safari).
         // « ✅ » seulement si le fichier est vraiment parti.
         try {
-          const file = new File([txt], `kalimati-cle-secours-${draft.name.toLowerCase()}.txt`, { type: 'text/plain;charset=utf-8' });
+          const file = new File([txt], `kalimati-cle-secours-${dateHeure()}${repereEnfant()}.txt`, { type: 'text/plain;charset=utf-8' });
           const result = await deliverBackup(file, { title: 'Clé Kalimati' });
           copyNotice.textContent = { shared: 'Clé envoyée ✅', downloaded: 'Clé téléchargée ✅' }[result] || '';
+          repereNote.textContent = noteRepere(draft.name);
         } catch (error) {
           noter('key_file_failed', error);
           copyNotice.textContent = 'Le fichier n’a pas pu être créé. Copiez la clé ci-dessus.';
@@ -437,7 +441,8 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
               try { await navigator.clipboard.writeText(draft.familyKey); copyNotice.textContent = 'Copiée dans le presse-papiers ✅'; } catch { copyNotice.textContent = 'Sélectionnez le code ci-dessus.'; }
             }, 'ghost tiny'),
             btn('📥 Télécharger ma clé de secours (.txt)', downloadKeyTxt, 'ghost tiny'),
-            copyNotice)),
+            copyNotice),
+          repereNote),
         h('div', { class: 'row spread' },
           btn('⬅ Retour', () => { step = 4; renderStep(); }, 'ghost'),
           finir),
@@ -468,8 +473,6 @@ async function nommerCarteMoi({ name, gender }) {
 // ---------- Sauvegarde & Restauration Chiffrée AES-256 (.kalimati.enc) ----------
 // Lot AL (A06-05, A02-36) : même contenu et même chemin que la sauvegarde simple. Avant, cette sauvegarde oubliait les bilans, les histoires,
 // les routines et 25 réglages, et la restauration effaçait toutes les cartes avant d'écrire les nouvelles.
-const fileSlug = () => String(profile.name || '').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'enfant';
-
 export async function exportEncryptedBackup() {
   if (isFallbackMode()) { window.alert('Mode secours : la mémoire du téléphone n’a pas répondu. Rouvrez Kalimati, puis sauvegardez.'); return; }
   try {
@@ -481,7 +484,8 @@ export async function exportEncryptedBackup() {
     if (!pass) return;
     const content = await collectBackup({ includeMedia: true });
     const sealed = await encryptBackupFile(await buildBackupFile(content), pass);
-    const file = new File([sealed], `kalimati-${fileSlug()}-${dayKey()}.kalimati.enc`, { type: 'application/json' });
+    // 11.07 (réponse 71) : le contenu est chiffré, le nom du fichier ne l'est pas. Les anciens fichiers, avec le prénom, s'ouvrent toujours.
+    const file = new File([sealed], `kalimati-dossier-${dateHeure()}${repereEnfant()}.kalimati.enc`, { type: 'application/json' });
     const result = await deliverBackup(file);
     if (result === 'cancelled') return;
     // Le fichier est parti : un échec de la date n'en fait pas un échec de sauvegarde.
@@ -489,7 +493,7 @@ export async function exportEncryptedBackup() {
     window.alert(dire([result === 'shared'
       ? '✅ Sauvegarde envoyée. Gardez ce fichier en lieu sûr (Fichiers, Drive ou e-mail).'
       : '✅ Sauvegarde téléchargée. Vous la trouverez dans « Téléchargements » ou « Fichiers ».',
-    ...backupNotes(content, db.unreadableCount())]));
+    noteRepere(profile.name), ...backupNotes(content, db.unreadableCount())]));
   } catch (err) {
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'encrypted_backup_failed', { module: 'modules/admin-files.js', sev: 'error' });
     window.alert(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${err?.message || 'erreur inconnue'})`);

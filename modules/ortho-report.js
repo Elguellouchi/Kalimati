@@ -11,7 +11,8 @@ import * as db from '../db.js';
 import { h, btn, dayKey, addDays, percent } from './util.js';
 import { iconLabel } from './ui-icons.js';
 import { playBlob } from '../speech.js';
-import { firstName, INTERVENANTS, ENVIRONMENTS } from './aba.js';
+import { profile, INTERVENANTS, ENVIRONMENTS } from './aba.js';
+import { nomsPrives } from './carte-partagee.js';
 import { csvCell } from './ex-abc.js';
 import { PHONEMES, FUNCTIONS } from './ex-ortho.js';
 import { PATH_SETTING_KEY, PATH_STEPS, WINS_TO_OPEN, cleanPath, isOpen } from './ortho-path-data.js';
@@ -131,10 +132,17 @@ function audioList(logs) {
 // ---------- Exports ----------
 const nameOf = (list, id) => { const found = list.find((x) => x.id === id); return found ? found.label : (id || ''); };
 
+// 11.07 (réponse 70) : l'atelier « Construction de phrases » écrit le prénom du profil dans ses phrases (« … mange la pomme »). Il ne sort pas
+// dans le fichier. Les essais gardés dans le téléphone ne changent pas ; les phrases dites par l'enfant dans Parler non plus.
+export function cibleSansPrenom(log, noms = nomsPrives(profile)) {
+  if (log.protocol !== 'mlu') return log.target;
+  return noms.reduce((texte, nom) => texte.replace(new RegExp(`(^|[^\\p{L}])${nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}])`, 'giu'), '$1…'), String(log.target ?? ''));
+}
+
 function exportCsv(logs) {
   const header = ['date', 'heure', 'atelier', 'cible', 'son', 'palier', 'resultat', 'latence_s', 'mots_par_phrase', 'fonction', 'spontane', 'voix_enregistree', 'intervenant', 'lieu'];
   const rows = [...logs].sort((a, b) => a.ts - b.ts).map((l) => [
-    l.day, new Date(l.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), PROTOCOLS[l.protocol] || l.protocol, l.target, l.phoneme, l.step,
+    l.day, new Date(l.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), PROTOCOLS[l.protocol] || l.protocol, cibleSansPrenom(l), l.phoneme, l.step,
     l.result, latenceMesuree(l) ? (l.latencyMs / 1000).toFixed(2).replace('.', ',') : '', l.mlu, l.fn, l.spontaneous ? 'oui' : 'non',
     l.recordingId ? 'oui' : 'non', nameOf(INTERVENANTS, l.intervenant), nameOf(ENVIRONMENTS, l.place),
   ].map(csvCell).join(';'));
@@ -161,7 +169,8 @@ function printReport(logs, path) {
   const line = (label, a, b) => h('tr', {}, h('th', {}, label), h('td', {}, a), h('td', {}, b));
   const counts = Object.entries(PROTOCOLS).map(([id, label]) => [label, logs.filter((l) => l.protocol === id).length]);
   const area = h('div', { class: 'print-area' }, h('div', { class: 'print-sheet ortho-print' },
-    h('h1', {}, `Bilan orthophonique · ${firstName()}`),
+    h('h1', {}, 'Bilan orthophonique'),
+    h('p', {}, 'Prénom : ____________________'), // 11.07 (réponse 70) : à remplir à la main, jamais écrit par l'application
     h('p', {}, `Édité le ${new Date().toLocaleDateString('fr-FR')} avec Kalimati. Données notées par les adultes pendant les ateliers et relevées dans l’espace Parler.`),
     h('h2', {}, 'Indicateurs'),
     h('table', {}, h('tr', {}, h('th', {}, ''), h('th', {}, '7 derniers jours'), h('th', {}, '30 derniers jours')),

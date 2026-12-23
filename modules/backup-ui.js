@@ -15,6 +15,7 @@ import { assignPositions, relayout } from './grid-layout.js';
 import { LANGS, getLocalNumbers, htmlDirFor, htmlLangFor, isAmazighLang, langInfo, setLocalNumbers, spokenUi } from './languages.js';
 import { backupAgeDays, backupReminderElement } from './backup-reminder.js';
 import { activeChildId } from './child-profiles.js';
+import { noteRepere, repereEnfant } from './nom-fichier.js'; // 11.07 (réponse 71)
 import { fallbackBannerElement, getFallbackCards, isFallbackMode, rememberDisplay, rememberedDisplay, watchReturn } from './db-fallback.js';
 import { exportedKeys } from './donnees-famille.js';
 import { proposerRestauration } from './restauration.js';
@@ -49,7 +50,7 @@ export async function collectBackup({ includeMedia = false, journal = false } = 
   const options = { cards: await db.getAllCards(), trials: await db.getAllTrials(), settings, sceneImages,
     visuals: includeMedia ? await db.getAllVisualOverrides() : [], abcLogs: await db.getAllAbcLogs(), orthoLogs: await db.getAllOrthoLogs(),
     scheduleConfigs: await db.getAllScheduleConfigs(), scheduleLogs: await db.getAllScheduleLogs(), followups: await db.getAllFollowups(),
-    rewards: rewardsForBackup(), childId: activeChildId(), includeMedia };
+    rewards: rewardsForBackup(), childId: activeChildId(), repere: repereEnfant(), includeMedia };
   if (journal) {
     options.motsEnRetard = (await flushUtteranceLogs()) === false; // Lot AL (A17) : des mots attendent encore d'être écrits, le fichier ne les a pas
     options.utteranceLogs = await db.getAllUtteranceLogs();
@@ -365,7 +366,7 @@ export function createBackupUi(app) {
         }
         const size = backupFile.size >= 1048576 ? `${(backupFile.size / 1048576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(backupFile.size / 1024))} Ko`;
         showPanel([`✅ Sauvegarde prête (${size}, ${includeMedia ? 'AVEC photos et voix' : 'sans photo ni voix'}${backupEncrypted ? ', chiffrée par mot de passe' : ''}). Touchez « Enregistrer le fichier » pour la garder.`,
-          ...backupNotes(options, db.unreadableCount())], true);
+          noteRepere(options.settings?.profile?.name), ...backupNotes(options, db.unreadableCount())], true);
       } catch (error) {
         failed('backup_build_failed');
         showPanel(`⚠️ La sauvegarde n’a pas pu être préparée. Réessayez. (${reason(error)})`);

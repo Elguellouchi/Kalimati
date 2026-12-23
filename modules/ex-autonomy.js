@@ -298,7 +298,7 @@ function printStrips() {
     h('span', { class: 'cut-start' }, '✂️'), h('div', { class: 'cut-line' }), h('span', { class: 'cut-end' }, '⭐')));
   const feuille = h('div', { class: 'print-sheet' }, h('h1', {}, `Atelier découpage ${ofName()}`), ...strips);
   // Lot AL (A07-20, A08-61) : l'outil commun retire la feuille (avec le prénom) après coup ; dans l'application des stores, il la partage.
-  void imprimerFeuille(h('div', { class: 'print-area' }, feuille), { titre: arabicText(`Atelier découpage ${ofName()}`) });
+  void imprimerFeuille(h('div', { class: 'print-area' }, feuille), { titre: arabicText('Atelier découpage') }); // 11.07 (réponse 71) : le titre du partage n'a pas le prénom
 }
 
 // Z.3 : pince digitale multi-touch — rapprocher pouce et index pour saisir une perle et la glisser sur le fil.

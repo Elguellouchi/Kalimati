@@ -195,11 +195,12 @@ export function creerEditeur(env) {
 // Fiche imprimable fidèle au tableau plastifié : deux colonnes, ronds vides à cocher au feutre.
 // Lot AL (A13-39) : la feuille montre la routine choisie, avec la darija dans l'écriture choisie par le parent.
 // Lot AL (A09-36, A08-61) : l'outil commun attend les images, retire la feuille après coup, et la partage en fichier dans l'application des stores.
-export function imprimerRoutines(routines, titre, stepVisual) {
+// `envoi` : titre du partage (objet d'un e-mail) ; sans prénom, comme un nom de fichier (11.07, réponse 71).
+export function imprimerRoutines(routines, titre, stepVisual, envoi = titre) {
   const colonne = (routine) => h('div', { class: 'ps-col' }, h('h2', {}, `${routine.emoji} ${routine.title.toUpperCase()}`),
     routine.steps.filter((s) => !s.hidden).map((s, i) => h('div', { class: 'ps-row' }, h('span', { class: 'ps-num' }, String(i + 1)),
       stepVisual(s, false), h('span', { class: 'ps-label' }, s.fr, h('small', {}, formatDarijaText(s))), h('span', { class: 'ps-circle' }))));
   const area = h('div', { class: 'print-area routine-print' }, h('div', { class: 'print-sheet routine-sheet' },
     h('h1', {}, titre), h('div', { class: 'ps-cols' }, routines.map(colonne))));
-  return imprimerFeuille(area, { titre: arabicText(titre) });
+  return imprimerFeuille(area, { titre: arabicText(envoi) });
 }

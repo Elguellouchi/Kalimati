@@ -9,6 +9,8 @@
 import * as db from '../db.js';
 import { mergeBackupCards, mergeUtteranceLogs, openBackup, parseBackup, separateCards } from '../backup.js';
 import { profile } from './aba.js';
+import { activeChildId, listChildren } from './child-profiles.js';
+import { nomAffiche } from './nom-fichier.js';
 import { isFallbackMode } from './db-fallback.js';
 import { fusionnerFiches, fusionnerReglage, fusionnerRoutines, isExportedKey, preferencesRecues } from './donnees-famille.js';
 import { arabicText } from './ecran-arabe.js';
@@ -148,13 +150,20 @@ function resume(backup) {
 
 // Lot AL (A02-13) : la sauvegarde d'un enfant ne se mélange pas à celle d'un autre sans que l'adulte le sache.
 function bonEnfant(backup) {
-  const [fichier, ici] = [nom(backup.settings.profile?.name), nom(profile.name)];
-  if (!fichier || !ici || fichier.toLocaleLowerCase() === ici.toLocaleLowerCase()) return true;
+  let [fichier, ici] = [nom(backup.settings.profile?.name), nom(profile.name)];
+  // 11.07 (réponse 71) : le nom du fichier ne porte plus le prénom, et un profil peut être sans prénom. Sur un téléphone à plusieurs enfants,
+  // le fichier dit alors pour quel enfant de cette liste il a été fait.
+  if (!fichier || !ici) {
+    const autre = backup.childId && backup.childId !== activeChildId() && listChildren().length > 1 && listChildren().some((child) => child.id === backup.childId);
+    if (!autre) return true;
+    [fichier, ici] = [nomAffiche(backup.childId, fichier), nomAffiche(undefined, ici)];
+  } else if (fichier.toLocaleLowerCase() === ici.toLocaleLowerCase()) return true;
   return window.confirm(dire([`Attention : cette sauvegarde est celle de « ${fichier} ». L’enfant ouvert est « ${ici} ».`,
     'Les cartes et les bilans des deux enfants seraient mélangés.', 'Continuer quand même ?']));
 }
 const accord = (backup) => window.confirm(dire([
-  nom(backup.settings.profile?.name) ? `Sauvegarde de « ${nom(backup.settings.profile.name)} ».` : '',
+  nom(backup.settings.profile?.name) ? `Sauvegarde de « ${nom(backup.settings.profile.name)} ».` : 'Cette sauvegarde ne dit pas le prénom de l’enfant.',
+  listChildren().length > 1 ? `Elle sera ajoutée à l’enfant ouvert : « ${nomAffiche(undefined, nom(profile.name))} ».` : '',
   backup.exportedAt ? `Faite le ${jour(backup.exportedAt)}.` : '',
   ...resume(backup),
   'Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.',
