@@ -5,7 +5,7 @@
 
 export const TX_DR = {
   'facesTitle': 'Lwjouh',
-  'facesSub': 'Chouf w werri nafs lwjeh',
+  'facesSub': 'Nchoufou w nwerriw nafs lwjeh',
   'showMeShort': 'WERRI',
   'withAdult': 'm3a kbir',
   'familyPhotos': 'tsawer l3aila',

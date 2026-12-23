@@ -162,6 +162,8 @@ const net = (t) => String(t || '').toLowerCase().replace(/['’]/g, "'").replace
 const ditTout = () => journal.map((x) => x.texte);
 // Attend que les premiers sons fassent exactement ce texte ; rend ce qui a été entendu et par quelle voix.
 // Réponse 27 d'Aziz : « نلعب مع خويا ولا ختي » n'est pas encore enregistré ; en attendant, la vraie voix dit ses deux mots, l'un après l'autre.
+// 11.07 (réponses 24 et 28) : quelques petites étapes disent « je » avant que leur son soit livré ; liste fermée.
+const { enAttente } = await import('./consignes-en-attente.mjs');
 const SONS_DR = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'voix/index.json'), 'utf8')).dr));
 const EN_ATTENDANT = { 'نلعب مع خويا ولا ختي': 'نلعب مع خويا ختي' };
 async function entendu(phrase) {
@@ -200,7 +202,7 @@ async function toucher(ou, bouton, montre, attendu, image, lang) {
   const e = await entendu(attendu);
   verifier(e.juste, `${ou} : dit « ${e.dit} » au lieu de « ${attendu} »`);
   // Darija : seulement les sons enregistrés de voix/dr. Français : son enregistré, sinon voix française du téléphone.
-  if (e.juste) verifier(e.voix.every((v) => (lang === 'dr' ? v === 'dr' : v === 'fr' || v === 'téléphone fr-FR')), `${ou} : dit par ${e.voix.join(', ')}`);
+  if (e.juste) verifier(e.voix.every((v) => (lang === 'dr' ? v === 'dr' || enAttente(attendu) : v === 'fr' || v === 'téléphone fr-FR')), `${ou} : dit par ${e.voix.join(', ')}`);
 }
 // Les textes des quatre routines, tels que la famille les a : dessin, français, darija. Un texte changé, échangé ou déplacé se voit ici.
 const TEXTES = {

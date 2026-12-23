@@ -204,15 +204,15 @@ export const VOWELS = ['A', 'I', 'O', 'U'];
 
 // Toilettes (X.2) : la séquence complète, en français et en darija (lettres latines et arabes pour la voix du téléphone).
 export const TOILET_STEPS = [
-  ['baisser', '🩲', 'Baisser le pantalon', 'Hbbet s-serwal', 'هبط السروال'],
+  ['baisser', '🩲', 'Baisser le pantalon', 'Nhebbet s-serwal', 'نهبط السروال'],
   ['asseoir', '🚽', 'S’asseoir sur les toilettes', 'Gles f twalit', 'جلس فالطواليط'],
-  ['essuyer', '🧻', 'S’essuyer avec du papier', 'Msa7 b l papier', 'مسح بالورق'],
-  ['remonter', '👖', 'Remonter son pantalon', 'Tle3 s-serwal', 'طلع السروال'],
-  ['chasse', '💦', 'Tirer la chasse d’eau', 'Tiri l chasse', 'تيري الشاس'],
+  ['essuyer', '🧻', 'S’essuyer avec du papier', 'Nmse7 b l papier', 'نمسح بالورق'],
+  ['remonter', '👖', 'Remonter son pantalon', 'Ntelle3 s-serwal', 'نطلع السروال'],
+  ['chasse', '💦', 'Tirer la chasse d’eau', 'Ntle9 lma', 'نطلق الما'],
   ['mouiller', '💧', 'Mouiller les mains', 'N7ell robini w nfezzeg idiya', 'نحل الروبيني ونفزك يديا'],
   ['savon', '🧴', 'Mettre le savon', 'Ndir s-sabon f idi', 'ندير الصابون فيدي'],
   ['frotter', '🧼', 'Frotter les mains avec le savon', 'N7okk yeddi m3a yeddi', 'نحك يدي مع يدي'],
-  ['rincer', '🚿', 'Rincer et essuyer les mains', 'Chellel w nchef ydik', 'شلل ونشف يديك'],
+  ['rincer', '🚿', 'Rincer et essuyer les mains', 'Nchellel w nnechef idiya', 'نشلل وننشف يديا'],
 ].map(([id, emoji, fr, dr, ar]) => ({ id, emoji, fr, dr, ar, vkey: `toilet:${id}` }));
 
 // Séquences (analyse de tâche) : [emoji, étape]

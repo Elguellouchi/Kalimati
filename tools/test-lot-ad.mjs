@@ -112,7 +112,7 @@ ok('L AD-05 — mot cible : « chèvre » → « معزة » en darija, « chèv
 // L AD-06 : consignes avec un nom d'objet traduites en darija, jamais un prénom ni un mot à écrire.
 const exI18n = await load('modules/ex-i18n.js');
 assert.equal(exI18n.exTx('Montre : verre', 'dr'), 'وري: كاس');
-assert.equal(exI18n.exTx('Écris le mot : chat', 'dr'), 'كتب الكلمة: chat', 'mot à écrire : il reste en français');
+assert.equal(exI18n.exTx('Écris le mot : chat', 'dr'), 'نكتبو الكلمة: chat', 'mot à écrire : il reste en français');
 assert.equal(exI18n.exTx('Montre : verre', 'fr'), 'Montre : verre');
 ok('L AD-06 — consigne « Montre : verre » → « وري: كاس » ; le mot à écrire reste tel quel');
 
@@ -219,7 +219,7 @@ for (const st of [...steps, ...schedSteps]) {
   const extra = Object.values(content.SEQUENCES).flat().find((s) => s[1] === st)?.[2];
   assert.ok(noLatin(rep.stepWord(st, extra, 'dr', 'arabe')), `étape encore en français : « ${st} »`);
 }
-assert.equal(rep.stepWord('Baisser le pantalon', content.TOILET_STEPS[0], 'dr', 'arabe'), 'هبط السروال', 'toilettes : la darija existante garde la main');
+assert.equal(rep.stepWord('Baisser le pantalon', content.TOILET_STEPS[0], 'dr', 'arabe'), 'نهبط السروال', 'toilettes : la darija existante garde la main');
 assert.equal(rep.stepWord('Prendre la cuillère', null, 'fr'), 'Prendre la cuillère', 'en français rien ne change');
 assert.match(read('modules/ex-schedule.js'), /btn\(tx\('close', getActiveLang\(\)\), close, 'ghost'\)/, 'bouton « Fermer » traduit (سدي)');
 assert.match(read('modules/calm.js'), /btn\(lotLText\('close', lang\), closeCalm/);

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { EN_ATTENTE, enAttente } from './consignes-en-attente.mjs';
 
 const ICI = fileURLToPath(import.meta.url);
 const F = await import('./fausse-page-j.mjs');
@@ -56,11 +57,14 @@ const SANS_VOIX_VOULU = ['A.4', 'G.1', 'G.4', 'M.4', 'P.1', 'P.2', 'P.3', 'X.1',
 const DISENT = ['A.7', 'B.1', 'B.2', 'B.3', 'B.4', 'B.9', 'R.1', 'R.2', 'V.4']; // consigne dite en darija avec un son enregistré
 const ATTENDENT = ['B.5', 'B.6', 'S.1', 'S.2', 'S.3', 'S.4', 'S.5', 'Z.4']; // consigne écrite en darija ; son à enregistrer
 const NIVEAUX = [1, 200, 400, 600, 900];
+// 11.07 (réponses 24 et 28) : les consignes passées au « nous » se taisent à l'ouverture tant que leur son n'est pas livré ; le deuxième passage les essaie avec leur son.
+const attendSon = (id, el) => ATTENDENT.includes(id) || enAttente(consigne(el));
 const SONS_PLUS_TARD = {
   dr: {
     'essai-doux': 'صوت خافت. صباح الخير!', 'essai-fort': 'صوت قوي. صباح الخير!', 'essai-wast': 'وسط', 'essai-goddam': 'قدام', 'essai-mor': 'مور',
     'essai-tri': 'نحطو كل تصويرة ف الصندوق المقاد.', 'essai-trait': 'نتبعو الخط بالصبع.', 'essai-fratrie': 'نلعب مع خويا ولا ختي', 'essai-arret': 'الصندوق تسد، نحبسو',
-    'essai-pasgrave': 'غلطنا، لا بأس. نعاودو!', 'essai-table': 'نوجدو الطبلة: طبسيل، كاس، معيلقة، فرشيطة', 'essai-cubes': 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', 'essai-retrouve': 'نلقاو التصويرة',
+    'essai-pasgrave': 'غلطنا، لا بأس. نعاودو!', 'essai-table': 'نوجدو الطبلة: طبسيل، كاس، معيلقة، فرشيطة', 'essai-cubes': 'نديرو كيف كيف بالكوبات الحقيقيين فوق الطابلة.', 'essai-retrouve': 'نلقاو التصويرة',
+    ...Object.fromEntries(EN_ATTENTE.filter((t) => !t.includes('بالكوبات')).map((t, i) => [`essai-nous${i}`, t])),
   },
   fr: { 'essai-doux': 'Voix douce. Bonjour !', 'essai-fort': 'Voix forte. Bonjour !' },
 };
@@ -140,6 +144,15 @@ if (process.env.SONS_EN_PLUS) {
       ouvrir(id, 'dr'); await jusque(() => journal.some((x) => x.id === son), 1500);
       verifier(journal.some((x) => x.id === son), `${n} : ${id}, le son arrivé n'est pas dit (${entendu() || 'rien'})`); await quitter();
     }
+    // Les consignes au « nous » : avec leur son, chaque jeu parle dès l'ouverture, une seule fois, jamais par la voix du téléphone.
+    for (const id of DISENT) for (const enLigne of [true, false]) for (const niveau of NIVEAUX) {
+      const el = ouvrir(id, 'dr', { niveau, enLigne }); await ecouter(true); const dits = journal.map((x) => nu(x.texte));
+      verifier(dits.length > 0 && !parTelephone().length && (id === 'V.4' || id === 'B.9' || new Set(dits).size === dits.length), `2 : ${id} niveau ${niveau}, ${enLigne ? 'en ligne' : 'hors ligne'}, « ${consigne(el)} » → dit « ${entendu() || 'rien'} »`);
+      await quitter();
+    }
+    for (const id of ['C.3', 'B.10', 'B.11', 'C.8', 'D.4', 'D.5', 'D.6', 'G.5', 'P.4', 'Q.7', 'R.4']) { // pas T.4 : le mot français à écrire garde la voix française du téléphone
+      ouvrir(id, 'dr'); await ecouter(true, 28); verifier(journal.length > 0 && !parTelephone().length, `2 : ${id}, le son arrivé n'est pas dit (« ${entendu() || 'rien'} »)`); await quitter();
+    }
     const semaine = (await montrerWeekend('dr')).dit; verifier(semaine[0]?.id === 'essai-fratrie', `27 : « خويا ولا ختي » enregistré n'est pas dit (${semaine[0]?.texte})`);
     const arret = await coffreFerme(); verifier(arret.dit[0]?.id === 'essai-arret', '3 : la phrase d’arrêt enregistrée n’est pas prise');
     for (const l of ['dr', 'fr']) {
@@ -170,9 +183,9 @@ await reponse(2, 'une voix pour les jeux de l’enfant ; les jeux de l’adulte 
   await langue('dr');
   const muets = [];
   for (const { id } of GOALS) { // les 134 jeux, vraiment ouverts
-    ouvrir(id, 'dr'); await ecouter(DISENT.includes(id), 28);
-    if (!journal.length) muets.push(id);
-    verifier(!parTelephone().length, `2 : ${id} s'ouvre avec la voix du téléphone (« ${parTelephone()[0]?.texte} »)`);
+    const attend = enAttente(consigne(ouvrir(id, 'dr'))); await ecouter(DISENT.includes(id) && !attend, 28);
+    if (!journal.length && !attend) muets.push(id);
+    const seules = parTelephone().filter((x) => !enAttente(x.texte)); verifier(!seules.length, `2 : ${id} s'ouvre avec la voix du téléphone (« ${seules[0]?.texte} »)`);
     await quitter();
   }
   for (const id of DISENT) verifier(!muets.includes(id), `2 : ${id} reste muet à l'ouverture`);
@@ -186,7 +199,7 @@ await reponse(2, 'une voix pour les jeux de l’enfant ; les jeux de l’adulte 
       await quitter();
     }
     for (const id of ['A.7', 'B.3', ...ATTENDENT]) for (const enLigne of [true, false]) {
-      const el = ouvrir(id, l, { enLigne, niveau: 200 }); const attend = l === 'dr' && ATTENDENT.includes(id); await ecouter(!attend);
+      const el = ouvrir(id, l, { enLigne, niveau: 200 }); const attend = l === 'dr' && attendSon(id, el); await ecouter(!attend);
       const ou = `2 : ${id} (${l}, ${enLigne ? 'en ligne' : 'hors ligne'})`;
       verifier(consigne(el).length > 5, `${ou} : consigne non écrite`);
       verifier(attend ? !journal.length : journal.length > 0, `${ou} : ${attend ? 'sans son enregistré, rien ne doit partir tout seul' : 'consigne muette à l’ouverture'} (« ${entendu()} »)`);
@@ -206,7 +219,7 @@ await reponse(3, 'quatre petites phrases dites par Achird en attendant leur son'
   await langue('dr');
   let el = ouvrir('B.9', 'dr'); await jusque(() => /التصويرة/.test(consigne(el)), 1500); await attendre(40);
   const fin = journal.at(-1);
-  verifier(/التصويرة/.test(consigne(el)) && fin?.voix === 'dr' && nu(fin.texte) === nu(consigne(el)), `3 : B.9 écrit « ${consigne(el)} » et dit « ${fin?.texte} » (${fin?.voix})`);
+  verifier(/التصويرة/.test(consigne(el)) && (fin ? fin.voix === 'dr' && nu(fin.texte) === nu(consigne(el)) : enAttente('نقلبو على نفس التصويرة')), `3 : B.9 écrit « ${consigne(el)} » et dit « ${fin?.texte} » (${fin?.voix})`);
   await quitter();
   verifier(speech.aSaVoix(tx('won', 'dr')), `3 : jetons gagnés, « ${tx('won', 'dr')} » sans son`);
   const c = await coffreFerme();
@@ -217,7 +230,7 @@ await reponse(3, 'quatre petites phrases dites par Achird en attendant leur son'
     for (const cle of ['exTouchFirstThen', 'exCloudCount']) { const t = tx(cle, 'dr', { first: 'x', second: 'y' }); verifier(/نكبسو|[Nn]kebsou/.test(t) && !/كبسي|\b[Kk]ebsi/.test(t), `3 : ${cle} « ${t} » parle à une fille`); }
   }
   setDarijaScript('arabe');
-  for (const enLigne of [true, false]) { el = ouvrir('C.3', 'dr', { enLigne }); await ecouter(true); verifier(journal.length > 0 && !parTelephone().length && !/كبسي/.test(consigne(el)), `3 : C.3 dit « ${entendu()} »`); await quitter(); }
+  for (const enLigne of [true, false]) { el = ouvrir('C.3', 'dr', { enLigne }); await ecouter(true); verifier(journal.length > 0 && parTelephone().every((x) => enAttente(x.texte)) && !/كبسي/.test(consigne(el)), `3 : C.3 dit « ${entendu()} »`); await quitter(); }
   defautsPlusTard(3);
 });
 
@@ -227,9 +240,9 @@ await reponse(5, 'dix jeux disent leur consigne dès l’ouverture, une seule fo
     await langue(l);
     for (const id of ['B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'B.6', 'B.9', 'R.1', 'R.2', 'V.4']) for (const enLigne of [true, false]) for (const niveau of NIVEAUX) {
       if (l === 'fr' && niveau !== 1) continue;
-      const el = ouvrir(id, l, { enLigne, niveau }); await ecouter(l === 'fr' || !ATTENDENT.includes(id));
+      const el = ouvrir(id, l, { enLigne, niveau }); const attend = l === 'dr' && attendSon(id, el); await ecouter(!attend);
       const ou = `5 : ${id} (${l}, niveau ${niveau}, ${enLigne ? 'en ligne' : 'hors ligne'})`; const dits = journal.map((x) => nu(x.texte));
-      if (l === 'dr' && ATTENDENT.includes(id)) verifier(!journal.length && consigne(el), `${ou} : sans son enregistré, elle reste écrite (« ${entendu()} »)`);
+      if (attend) verifier(!journal.length && consigne(el), `${ou} : sans son enregistré, elle reste écrite (« ${entendu()} »)`);
       else {
         verifier(dits.length > 0 && (l === 'fr' || !parTelephone().length), `${ou} : « ${consigne(el)} » → dit « ${entendu() || 'rien'} »`);
         verifier(id === 'V.4' || id === 'B.9' || new Set(dits).size === dits.length, `${ou} : dite deux fois (« ${dits.join(' + ')} »)`);
@@ -366,7 +379,7 @@ await reponse(41, 'soins et toilettes : toutes les étapes aux niveaux moyens ; 
       const carte = vue.querySelectorAll('.toilet-card').find((c) => c.querySelector('.label').textContent === s.ar);
       if (!carte) return `« ${s.fr} » n’est pas proposée`;
       await touche(carte, 9);
-      if (!journal.length || journal.some((x) => x.voix !== 'dr')) return `« ${s.ar} » est dite par ${journal[0]?.voix || 'personne'}`;
+      if (!journal.length || (journal.some((x) => x.voix !== 'dr') && !enAttente(s.ar))) return `« ${s.ar} » est dite par ${journal[0]?.voix || 'personne'}`;
     }
     return vue.querySelectorAll('.puzzle-slot.filled').length === etapes.length ? '' : 'le puzzle n’est pas fini dans l’ordre';
   };

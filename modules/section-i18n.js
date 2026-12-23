@@ -252,8 +252,8 @@ const EX_UI_DR_LATIN = {
   exYesName: 'Iyeh, hada smiytek !',
   exCopyModel: 'Nketbou ta7t nnamoudaj',
   exPointLetters: 'ttfel kaychir 3la kol 7arf w kaygolo.',
-  exFindSame: 'L9a li kif kif',
-  exCopyCubes: 'Dir kif kif b les cubes l7a9i9yin fo9 tabla.',
+  exFindSame: 'Nel9aw li kif kif',
+  exCopyCubes: 'Ndirou kif kif b les cubes l7a9i9yin fo9 tabla.',
   exWhatGoesWith: 'Chno kaymchi m3a ?',
   exShowGoesWith: 'Wri li chno kaymchi m3a {word}',
   exSortBoxes: 'N7ettou kol tsawra f sandou9 lme9ada.',
@@ -304,8 +304,8 @@ const EX_UI_DR_ARABE = {
   exYesName: 'إيه، هادا سميتك!',
   exCopyModel: 'نكتبو تحت النموذج',
   exPointLetters: 'الطفل كيشير على كل حرف وكيڭولو.',
-  exFindSame: 'لقى لي كيف كيف',
-  exCopyCubes: 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', // 11.07 (réponses 2 et 5) : les trois mêmes phrases qu'avec internet, un seul son chacune
+  exFindSame: 'نلقاو لي كيف كيف',
+  exCopyCubes: 'نديرو كيف كيف بالكوبات الحقيقيين فوق الطابلة.', // 11.07 (réponses 2 et 5) : les trois mêmes phrases qu'avec internet, un seul son chacune
   exWhatGoesWith: 'شنو كيمشي مع؟',
   exShowGoesWith: 'وري لي شنو كيمشي مع {word}',
   exSortBoxes: 'نحطو كل تصويرة ف الصندوق المقاد.',

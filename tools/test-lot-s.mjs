@@ -905,9 +905,9 @@ await check('exTx et tx darija : ttfel / الطفل, jamais {name} ni lwld/ال�
     assert.equal(exI18n.exTx('Trouve le même :', 'ar'), 'نبحث عن نفس الشيء:', '11.07 (réponse 28) : arabe, « nous » pour tous');
     assert.equal(exI18n.exTx('Trouve le même', 'ar'), 'نبحث عن نفس الشيء');
     lang.setDarijaScript('latin');
-    assert.equal(exI18n.exTx('Trouve le même :', 'dr'), 'L9a li kif kif :', 'darija latine');
+    assert.equal(exI18n.exTx('Trouve le même :', 'dr'), 'Nel9aw li kif kif :', 'darija latine');
     lang.setDarijaScript('arabe');
-    assert.equal(exI18n.exTx('Trouve le même :', 'dr'), 'لقى لي كيف كيف :', 'darija arabe');
+    assert.equal(exI18n.exTx('Trouve le même :', 'dr'), 'نلقاو لي كيف كيف :', 'darija arabe');
     const key = 'Ne posez pas de question : attendez que l’enfant nomme l’image.';
     for (const script of ['latin', 'arabe']) {
       lang.setDarijaScript(script);
@@ -951,14 +951,14 @@ await check('exInstruction/exPraise : étapes 1–2, 3–4, 5–6 en darija lati
       {
         lang: 'dr', script: 'latin',
         instrKey: 'Trouve le même',
-        instr: { short: 'L9a li kif kif', normal: 'L9a li kif kif :', long: ['9elleb 3la nafs tsawra', 'Wri liya nafs tsawra', 'Fin kayna nafs tsawra ?'] },
+        instr: { short: 'Nel9aw li kif kif', normal: 'Nel9aw li kif kif :', long: ['N9elbou 3la nafs tsawra', 'Wri liya nafs tsawra', 'Fin kayna nafs tsawra ?'] },
         praiseKey: 'Bravo !',
         praise: { short: 'Bravo !', normal: 'Bravo !', long: ['Bravo, mzyan !', 'Mzyan bzzaf !', 'Zwin !'] },
       },
       {
         lang: 'dr', script: 'arabe',
         instrKey: 'Trouve le même',
-        instr: { short: 'لقى لي كيف كيف', normal: 'لقى لي كيف كيف :', long: ['قلب على نفس التصويرة', 'وري ليا نفس التصويرة', 'فين كاينة نفس التصويرة؟'] },
+        instr: { short: 'نلقاو لي كيف كيف', normal: 'نلقاو لي كيف كيف :', long: ['نقلبو على نفس التصويرة', 'وري ليا نفس التصويرة', 'فين كاينة نفس التصويرة؟'] },
         praiseKey: 'Bravo !',
         praise: { short: 'برافو!', normal: 'برافو!', long: ['برافو، مزيان!', 'مزيان بزاف!', 'زوين!'] },
       },

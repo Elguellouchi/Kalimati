@@ -437,7 +437,7 @@ export const TEXTES = [
   ["Erreur serveur relai Supabase ({0}) : {1}","خطأ في الخادم ({0}): {1}"],
   ["Tourne-toi","دور"],
   ["Couche-toi","نعس"],
-  ["Assieds-toi","نجلس","جلس"],
+  ["Assieds-toi","نجلس","نجلسو"],
   ["Silencieux : le disque se remplit doucement, sans chiffres","بدون صوت: القرص يمتلئ بهدوء، بلا أرقام"],
   ["🌿 Mode calme (pas de petits sons, animations lentes ; la voix reste)","🌿 الوضع الهادئ (بلا أصوات صغيرة، حركات بطيئة؛ الصوت يبقى)"],
   ["Maximum : {0} essai{1} sur un jour.","أقصى عدد: {0} محاولات في يوم واحد."],

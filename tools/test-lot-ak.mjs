@@ -90,6 +90,7 @@ ok(`L AK-08 — ${urgence.length} cartes d'urgence, toutes avec leur enregistrem
 // L AK-09 : à tous les niveaux, une consigne ou un bravo dit à voix haute a son enregistrement (les formulations longues n'arrivent qu'à partir du niveau 501).
 const { exInstruction, exPraise } = await import('../modules/ex-i18n.js');
 const { morceauxDarija } = await import('../modules/morceaux-darija.js');
+const { enAttente } = await import('./consignes-en-attente.mjs'); // 11.07 (réponses 24 et 28) : consignes au « nous » dont le son n'est pas encore livré, liste fermée
 const nu = (t) => String(t).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
 const nus = new Set([...textes].map(nu));
 const muet = (t) => { const dits = morceauxDarija(t, (x) => (nus.has(nu(x)) ? 'son' : null), []); return !dits.length || dits.some((x) => !x.file); }; // rien à dire = muet aussi
@@ -97,7 +98,7 @@ let dites = 0;
 for (const [dire, cles] of [[exInstruction, ['Trouve le même :', 'Qu’est-ce qui va avec ?', 'Qu’est-ce qui vient après ?', 'Qu’est-ce qui manque ?', 'Regarde, puis fais pareil']], [exPraise, ['Bravo !', 'Bravo', 'Bravo, tout est rangé !']]]) {
   for (const cle of cles) for (let stage = 1; stage <= 6; stage += 1) for (let turn = 0; turn < 3; turn += 1) {
     const dit = dire(cle, 'dr', { stage, turn });
-    assert.ok(/[\u0621-\u064A]/.test(dit) && !muet(dit), `« ${cle} », étape ${stage}, tour ${turn} : ${dit} sans enregistrement`); dites += 1;
+    assert.ok(/[\u0621-\u064A]/.test(dit) && (!muet(dit) || enAttente(dit)), `« ${cle} », étape ${stage}, tour ${turn} : ${dit} sans enregistrement`); dites += 1;
   }
 }
 ok(`L AK-09 — ${dites} consignes et bravos vérifiés, à toutes les étapes`);
@@ -120,7 +121,7 @@ for (let n = 1; n <= 20; n += 1) consignes.add(`Il y en a ${n}`);
 const fautes = [];
 for (const fr of consignes) {
   const dit = toArabic(exTx(fr, 'dr'), 'dr');
-  if (/[A-Za-zÀ-ÿ]{2}/.test(dit) || muet(dit)) fautes.push(`${fr} : ${dit}`);
+  if (/[A-Za-zÀ-ÿ]{2}/.test(dit) || (muet(dit) && !enAttente(dit))) fautes.push(`${fr} : ${dit}`);
 }
 assert.deepEqual(fautes, []);
 ok(`L AK-10 — ${consignes.size} consignes à trous, toutes avec leur enregistrement`);
