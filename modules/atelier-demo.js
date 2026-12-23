@@ -39,7 +39,7 @@ export const CONSIGNES = Object.freeze({
   },
   syllabes: {
     fr: 'Prends une syllabe et pose-la dans la bonne case, dans l’ordre du mot.',
-    dr: 'ناخدو سيلاب ونحطوها فالمكان الصحيح، على ترتيب الكلمة.',
+    dr: 'ناخدو مقطع ونحطوه فالمكان الصحيح، على ترتيب الكلمة.',
   },
   ecriture: {
     fr: 'Choisis une forme et trace lentement. La tolérance est large : le trait peut passer à côté.',
