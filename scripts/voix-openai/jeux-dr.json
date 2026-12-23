@@ -304,8 +304,8 @@
     {
       "id": "jeu-couscous",
       "fr": "couscous",
-      "texte": "كسكس",
-      "latin": "Kskou"
+      "texte": "كسكسو",
+      "latin": "kseksou"
     },
     {
       "id": "jeu-soupe",
@@ -382,7 +382,7 @@
     {
       "id": "jeu-cheval",
       "fr": "cheval",
-      "texte": "عاود",
+      "texte": "عود",
       "latin": "3awd"
     },
     {
@@ -1168,8 +1168,8 @@
     {
       "id": "jeu-shampoing",
       "fr": "shampoing",
-      "texte": "شامبو",
-      "latin": "Champouing"
+      "texte": "الشامبوان",
+      "latin": "champouing"
     },
     {
       "id": "jeu-brosse-a-dents",
@@ -1240,8 +1240,8 @@
     {
       "id": "jeu-robinet",
       "fr": "robinet",
-      "texte": "روبان",
-      "latin": "Robinet"
+      "texte": "روبيني",
+      "latin": "robini"
     },
     {
       "id": "jeu-couches",

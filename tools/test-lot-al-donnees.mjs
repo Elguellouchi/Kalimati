@@ -226,7 +226,8 @@ const nu = (t) => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(
 const large = (t) => nu(t).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
 const dits = new Set(Object.values(voix.dr).flatMap((t) => [nu(t), large(t)]));
 const muet = (t) => !dits.has(nu(t)) && !dits.has(large(t));
-const MUETS = new Exceptions('mots sans son', ['ختي / خويا']); // « Sœur / Frère » : deux mots, jamais dits d'un coup
+const { TEXTES_ATTENDUS } = await import('./attendent-leur-son.mjs'); // 11.07 : mots relus par Aziz qui attendent le son d'Achird, liste fermée
+const MUETS = new Exceptions('mots sans son', ['ختي / خويا', ...TEXTES_ATTENDUS]); // « Sœur / Frère » : deux mots, jamais dits d'un coup
 {
   const fautes = []; const vus = new Map();
   const colonnes = { wordId: 'wordId', niveau: 'niveau', palier: 'palier', categorie: 'categorie', role: 'role', emoji: 'emoji', fr: 'fr', dr_lat: 'drLat', dr_ar: 'drAr', dr_lat_pluriel: 'drLatPluriel', dr_lat_passe: 'drLatPasse', dr_ar_pluriel: 'drArPluriel', dr_ar_passe: 'drArPasse', fonction: 'fonction' };
@@ -254,10 +255,10 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا']); // « Sœu
   const { CATALOG } = await importer('modules/catalog.js');
   const attendu = buildMap(LEXIQUE.words, loadCorrections()); const fautes = [];
   // Réponse 8 : « وجه » (visage) attend son son ; attendSonMot (catalog.js) ne le propose dans aucun jeu en darija d'ici là.
-  const muetsJeux = new Exceptions('mots de jeux sans son', ['ختي / خويا', 'وجه']);
+  const muetsJeux = new Exceptions('mots de jeux sans son', ['ختي / خويا', 'وجه', ...TEXTES_ATTENDUS]);
   // Mots 12 et 13 : le jeu dit maintenant « دجاج » et « ڭرعة » par le son d'une autre carte. Ces deux sons-ci disent encore l'ancien mot, qui sert
   // toujours (« دجاجة » la poule, « قرعة » la bouteille) ; speech.js ne les joue jamais pour le nouveau mot.
-  const anciensSons = new Exceptions('sons de jeu d’un ancien mot', ['jeu-courgette', 'jeu-poulet', 'jeu-visage']);
+  const anciensSons = new Exceptions('sons de jeu d’un ancien mot', ['jeu-courgette', 'jeu-poulet', 'jeu-visage', 'jeu-shampoing', 'jeu-couscous', 'jeu-robinet', 'jeu-cheval']);
   for (const [k, [ar, lat]] of Object.entries(GAME_WORDS_DR)) {
     if (normWord(k) !== k) fautes.push(`clé « ${k} » jamais retrouvée (attendu « ${normWord(k)} »)`);
     if (JSON.stringify(attendu[k]) !== JSON.stringify([ar, lat])) fautes.push(`« ${k} » différent de sa source`);
@@ -267,7 +268,7 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا']); // « Sœu
   for (const k of Object.keys(attendu)) if (!GAME_WORDS_DR[k]) fautes.push(`« ${k} » manque`);
   const { mots } = json('scripts/voix-openai/jeux-dr.json');
   if (new Set(mots.map((m) => m.id)).size !== mots.length) fautes.push('jeux-dr.json : numéro en double');
-  for (const m of mots) if (voix.dr[m.id] !== m.texte && !(anciensSons.a(m.id) && (!muet(m.texte) || m.texte === 'وجه'))) fautes.push(`jeux-dr.json ${m.id} : « ${m.texte} », le son dit « ${voix.dr[m.id]} »`);
+  for (const m of mots) if (voix.dr[m.id] !== m.texte && !(anciensSons.a(m.id) && (!muet(m.texte) || m.texte === 'وجه' || TEXTES_ATTENDUS.includes(m.texte)))) fautes.push(`jeux-dr.json ${m.id} : « ${m.texte} », le son dit « ${voix.dr[m.id]} »`);
   for (const c of CATALOG) for (const langue of ['ar', 'dr']) if (hasFrench(toArabic(c.fr, langue))) fautes.push(`catalogue : « ${c.fr} » reste en français (${langue})`);
   regle('Mots des jeux : clés retrouvables, égaux à leur source, chacun a un son ; catalogue traduit', Object.keys(GAME_WORDS_DR).length + mots.length + CATALOG.length, [...fautes, ...muetsJeux.fin(), ...anciensSons.fin()]);
 }

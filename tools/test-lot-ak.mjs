@@ -60,7 +60,9 @@ ok(`L AK-05 — ${cartes.length} cartes comparées aux jeux, ${DEUX_MOTS.length}
 // Défaut connu : cette carte est dite par la voix du téléphone. Son mot attend l’avis d’Aziz.
 const PACKS_SANS_SON = ['c-rural-iger'];
 // « ختي / خويا » : la voix dit les deux mots l'un après l'autre, chacun avec son enregistrement.
-const SANS_SON = [...PACKS_SANS_SON, 'c-personnes-sibling', 'w-personnes-sibling'];
+// 11.07 : les mots relus par Aziz qui attendent le son d'Achird sont dans une liste fermée (attendent-leur-son.mjs).
+const { ATTENDENT_LEUR_SON } = await import('./attendent-leur-son.mjs');
+const SANS_SON = [...PACKS_SANS_SON, 'c-personnes-sibling', 'w-personnes-sibling', ...Object.keys(ATTENDENT_LEUR_SON)];
 const textes = new Set(Object.values(JSON.parse(read('voix/index.json')).dr));
 const muettes = cartes.filter((c) => !textes.has(c.ar)).map((c) => c.id).sort();
 assert.deepEqual(muettes, [...SANS_SON].sort(), 'cartes sans enregistrement');
@@ -104,12 +106,10 @@ ok(`L AK-09 — ${dites} consignes et bravos vérifiés, à toutes les étapes`)
 
 // L AK-10 : toutes les consignes à trous, avec chaque mot du catalogue, sont dites par la vraie voix, sans un mot français.
 const { exTx } = await import('../modules/ex-i18n.js');
-const { CATALOG: TOUT_LE_CATALOGUE, FUNCTIONS, GROUPS, attendSonMot } = await import('../modules/catalog.js');
-// 11.07 (réponse 8) : « visage » n'est proposé dans aucun jeu en darija tant que « وجه » n'a pas son enregistrement. Tous les autres mots en ont un.
-(await import('../modules/section-i18n.js')).setActiveLang('dr');
-const CATALOG = TOUT_LE_CATALOGUE.filter((c) => !attendSonMot(c));
-(await import('../modules/section-i18n.js')).setActiveLang('fr');
-assert.deepEqual(TOUT_LE_CATALOGUE.filter((c) => !CATALOG.includes(c)).map((c) => c.fr), ['visage'], 'un seul mot attend son son');
+const { CATALOG: TOUT_LE_CATALOGUE, FUNCTIONS, GROUPS } = await import('../modules/catalog.js');
+// 11.07 : cinq mots de jeux relus par Aziz attendent le son d'Achird (mots 6, 68, 87 et 92, réponse 8). Tous les autres mots en ont un. Liste fermée.
+const CATALOG = TOUT_LE_CATALOGUE.filter((c) => !['وجه', ...Object.values(ATTENDENT_LEUR_SON)].includes(GAME_WORDS_DR[normWord(c.fr)]?.[0]));
+assert.deepEqual(TOUT_LE_CATALOGUE.filter((c) => !CATALOG.includes(c)).map((c) => c.fr).sort(), ['cheval', 'couscous', 'robinet', 'shampoing', 'visage'], 'mots de jeux qui attendent leur son');
 const { loadArabicTexts, toArabic } = await import('../modules/texte-arabe.js');
 await loadArabicTexts();
 const LIEUX = ['sur', 'sous', 'dans', 'devant', 'derrière'];
