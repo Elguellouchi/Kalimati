@@ -39,6 +39,7 @@ import { isStudyMode } from './study-mode.js';
 import { effectiveChoices } from './level-engine.js';
 import { appIcon } from './ui-icons.js';
 import { openCalm } from './calm.js';
+import { retirerFinDeSeance } from './session-plan.js';
 import { feelingsChoices } from './feelings.js';
 import { aboutMeOpenButton } from './about-me.js';
 import { LOT_L_TEXT } from './lot-l-i18n.js';
@@ -229,6 +230,7 @@ export function createNavigator(app) {
     // === [FIN MODIF v10.9-lot-A] ===
     cleanups.forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ecran_deja_ferme', { module: 'modules/spaces.js', sev: 'warn' }); } });
     cleanups = [];
+    retirerFinDeSeance(); // Lot AL (A18-17) : la carte « C'est fini » ne reste pas par-dessus l'écran suivant
     stopSpeaking();
   };
   // v10.69 : un écran peut arriver après un import dynamique (ex. tableau de bord adulte).
@@ -248,6 +250,8 @@ export function createNavigator(app) {
   };
   const show = (screen) => {
     runCleanups();
+    document.addEventListener('kalimati-session-fini', finir);
+    cleanups.push(() => document.removeEventListener('kalimati-session-fini', finir));
     let result;
     try { result = screen(); } catch (error) { result = ecranAbsent(error); }
     if (result && typeof result.then === 'function') {
@@ -289,6 +293,8 @@ export function createNavigator(app) {
       else affiche.querySelectorAll('.clinic-bar, .photo-hint').forEach((el) => el.remove());
     });
   }
+  // Lot AL (A18-17) : « Fini » ramène à l'écran d'avant (la liste des jeux). Le jeu, et l'essai suivant qu'il préparait, s'arrêtent.
+  const finir = () => back();
   // Partout : 🏠 Accueil (retour direct à l'écran d'accueil) et ← Retour (écran précédent).
   // I5 : pour l'enfant, un seul bouton rond « ← » à gauche du titre, comme sur la maquette.
   // Le parent garde ses deux boutons texte.

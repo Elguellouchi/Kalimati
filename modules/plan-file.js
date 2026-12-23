@@ -1,23 +1,25 @@
 // Fichier : modules/plan-file.js
 // Rôle : Lot X — petit fichier « plan » entre le cabinet et la famille (objectifs de période + fiches).
 // Version : v10.93 (Lot X, L X-14).
-// Dépendances : goals.js, focus-goals.js, tips-cards.js.
+// Dépendances : goals.js, focus-goals.js, tips-cards.js, util.js (dates).
 // API exportée : PLAN_KIND, PLAN_VERSION, buildPlan, readPlan, planFileName, applyPlanLists.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-x.mjs.
+// Tests : tools/test-lot-x.mjs, tools/test-lot-al-a18.mjs.
 // Aucun texte libre n'est accepté : uniquement des identifiants vérifiés (objectif, fréquence, lieu, fiche).
 
 import { GOALS } from './goals.js';
 import { FOCUS_FREQ, FOCUS_PLACE, MAX_FOCUS, MAX_PINNED, normalizeFocus, normalizePinned, activeFocus, activePinned } from './focus-goals.js';
 import { TIP_IDS } from './tips-cards.js';
+import { addDays, dayKey } from './util.js';
 
 export const PLAN_KIND = 'kalimati-plan';
 export const PLAN_VERSION = 1;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const GOAL_IDS = new Set(GOALS.map((goal) => goal.id));
 const TIPS = new Set(TIP_IDS);
-const validDay = (value) => typeof value === 'string' && DAY_RE.test(value) && !Number.isNaN(Date.parse(value));
+// Lot AL (A18-43) : une date qui n'existe pas (31 février) est refusée sur tous les téléphones, pas seulement sur iPhone.
+const validDay = (value) => typeof value === 'string' && DAY_RE.test(value) && addDays(value, 0) === value;
 
 // Construit un plan propre : 3 objectifs actifs au plus, 3 fiches au plus, aucun champ libre.
 export function buildPlan({ focus = [], pinned = [], day } = {}) {
@@ -73,11 +75,12 @@ export function readPlan(input) {
 
 export function planFileName(code, day) {
   const cleanCode = /^KALI-[A-HJ-NP-Z2-9]{4}$/.test(String(code || '')) ? String(code) : 'KALI-XXXX';
-  const cleanDay = validDay(day) ? day : new Date().toISOString().slice(0, 10);
+  const cleanDay = validDay(day) ? day : dayKey(); // Lot AL (A11-36) : le jour du téléphone, pas celui de Londres
   return `plan-${cleanCode}-${cleanDay}.json`;
 }
 
 // Applique un plan aux réglages locaux : il remplace les actifs, avec suppressions douces pour la synchro.
+// Lot AL (A18-18) : une liste vide dans le plan ne touche à rien. Une fiche conseil envoyée seule n'enlève plus les objectifs en cours.
 export function applyPlanLists(localFocus, localPinned, plan, { ts = 0 } = {}) {
   const cleanPlan = readPlan(plan);
   const stamp = Number.isFinite(Number(ts)) && Number(ts) >= 0 ? Math.round(Number(ts)) : 0;
@@ -89,10 +92,10 @@ export function applyPlanLists(localFocus, localPinned, plan, { ts = 0 } = {}) {
   const newerThan = (previous) => Math.max(stamp, (Number(previous?.updatedAt) || 0) + 1);
   const focusByGoal = new Map(currentFocus.map((item) => [item.goalId, item]));
   const pinnedByTip = new Map(currentPinned.map((item) => [item.tipId, item]));
-  const removedFocus = currentFocus
+  const removedFocus = !cleanPlan.focus.length ? [] : currentFocus
     .filter((item) => !item.deleted && !wantedGoals.has(item.goalId))
     .map((item) => ({ goalId: item.goalId, deleted: true, updatedAt: newerThan(item) }));
-  const removedPinned = currentPinned
+  const removedPinned = !cleanPlan.pinned.length ? [] : currentPinned
     .filter((item) => !item.deleted && !wantedTips.has(item.tipId))
     .map((item) => ({ tipId: item.tipId, deleted: true, updatedAt: newerThan(item) }));
   const nextFocus = [...removedFocus, ...cleanPlan.focus.map((item) => ({

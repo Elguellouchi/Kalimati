@@ -140,6 +140,7 @@ const FILES = [
   // Lot AL (A01) : relecture des réglages de l'écran et vidéo d'une carte.
   './modules/relecture.js', './modules/carte-video.js',
   './modules/temps-pause.js', './modules/jeux-langues.js', // Lot AL (A11)
+  './modules/archive-zip.js', './modules/carte-partagee.js', './modules/imported-grids.js', // Lot AL (A18)
 ];
 
 // v9.1 : pictogrammes Mulberry et émojis OpenMoji (liste dans assets/manifest.json), réutilisés depuis l'ancien cache.

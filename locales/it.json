@@ -46,6 +46,20 @@
     "Descrivere",
     "Luoghi"
   ],
+  "categoriesById": {
+    "animaux": "Animali",
+    "corps": "Corpo",
+    "vetements": "Vestiti",
+    "maison": "Casa",
+    "ecole": "Scuola",
+    "temps": "Tempo e date",
+    "nature": "Natura",
+    "transport": "Trasporti",
+    "metiers": "Mestieri",
+    "hygiene": "Igiene",
+    "nombres": "Numeri",
+    "outils": "Attrezzi"
+  },
   "lexicon": {
     "c-base-je-veux": {
       "label": "Voglio",

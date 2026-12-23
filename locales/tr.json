@@ -46,6 +46,20 @@
     "Tanımla",
     "Yerler"
   ],
+  "categoriesById": {
+    "animaux": "Hayvanlar",
+    "corps": "Vücut",
+    "vetements": "Giysiler",
+    "maison": "Ev",
+    "ecole": "Okul",
+    "temps": "Zaman ve tarih",
+    "nature": "Doğa",
+    "transport": "Ulaşım",
+    "metiers": "Meslekler",
+    "hygiene": "Temizlik",
+    "nombres": "Sayılar",
+    "outils": "Aletler"
+  },
   "lexicon": {
     "c-base-je-veux": {
       "label": "İstiyorum",

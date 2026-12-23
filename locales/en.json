@@ -46,6 +46,20 @@
     "Describe",
     "Places"
   ],
+  "categoriesById": {
+    "animaux": "Animals",
+    "corps": "Body",
+    "vetements": "Clothes",
+    "maison": "Home",
+    "ecole": "School",
+    "temps": "Time and dates",
+    "nature": "Nature",
+    "transport": "Transport",
+    "metiers": "Jobs",
+    "hygiene": "Hygiene",
+    "nombres": "Numbers",
+    "outils": "Tools"
+  },
   "lexicon": {
     "c-base-je-veux": {
       "label": "I want",

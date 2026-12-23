@@ -1,10 +1,10 @@
-// languages.js — Le lexique est repéré par l'identifiant technique de la carte (cardId) : « c-base-je-veux ».
+// languages.js — Langues de l'application : mot affiché et mot dit d'une carte, noms des dossiers, menus, sens de lecture, écritures.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : amazigh-lexicon.js, locales.js, texte-dit.js.
 // API exportée : formatAmazighText, formatDarijaText, htmlDirFor, cardWord, porteSonMot, cardSpeechText, lexiconApplies, germanNoun, zhClassifierAt, categoryName, spokenUi…
-// État partagé : aucun.
+// État partagé : écriture de la darija (darijaScriptMode), chiffres locaux (localNumbers).
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-locales.mjs, tools/test-i18n*.mjs, tools/test-lot-al-a18.mjs, e2e généraux.
 // v10.21 — Lot 1 : plus de tableau français « pivot ». Chaque langue a son fichier locales/<lang>.json
 // (menus « ui », « categories », « lexicon »), chargé hors-ligne par modules/locales.js.
 // Le lexique est repéré par l'identifiant technique de la carte (cardId) : « c-base-je-veux ».
@@ -13,7 +13,7 @@
 // Un mot amazigh sans voix sur le téléphone reste muet : jamais de lecture française approximative.
 
 import { amazighEntry, hasAmazighWord } from './amazigh-lexicon.js';
-import { localeCategories, localeHasWord, localeEntry, localeTtsText, localeUi, localeWord } from './locales.js';
+import { localeCategories, localeCategoryById, localeHasWord, localeEntry, localeTtsText, localeUi, localeWord, sansTraductionArabe } from './locales.js';
 import { noter } from './texte-dit.js';
 
 export const AMAZIGH_LANGS = ['shi', 'tzm', 'rif', 'zgh'];
@@ -109,8 +109,19 @@ const CATEGORY_ORDER = ['base', 'manger', 'boire', 'jouer', 'actions', 'personne
 // Une carte copiée (première grille) a un nouvel identifiant et garde wordId : elle retrouve ainsi sa traduction. Si le parent
 // a changé le mot, il n'y a plus de traduction à reprendre.
 const enIdentifiant = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const porteSonMot = (card, id) => Boolean(card?.fr && id) && enIdentifiant(String(id).replace(/^[a-z]-[a-z0-9]+-/, '')) === enIdentifiant(card.fr);
+// Lot AL (A18-05) : « Œuf » a l'identifiant « c-manger--uf » (data.js) mais « …-oeuf » dans le lexique : les deux formes comptent. Deux
+// cartes du profil ont un identifiant sans rapport avec leur mot.
+const MOTS_PROFIL = { 'c-personnes-sibling': 'Sœur / Frère', 'c-personnes-therapist': 'Thérapeute' };
+export const porteSonMot = (card, id) => Boolean(card?.fr && id) && (MOTS_PROFIL[id] === card.fr
+  || [card.fr, String(card.fr).replace(/œ/gi, '')].map(enIdentifiant).includes(enIdentifiant(String(id).replace(/^[a-z]-[a-z0-9]+-/, ''))));
 const lexId = (card, code) => (!card?.wordId || card.wordId === card.id || localeEntry(code, card.id) || !localeEntry(code, card.wordId) || !porteSonMot(card, card.wordId) ? card?.id : card.wordId);
+
+// Lot AL (A18-25) : mot venu d'une grille écrite dans cette langue, et pas changé depuis.
+const motRecu = (card, code) => Boolean(card.fr) && card.i18n?.[code] === card.fr;
+
+// Lot AL (A18-23) : en arabe, une carte écrite par la famille montre son mot arabe, celui que la voix dit déjà (sayCard, speech.js). Un mot connu de la
+// table reste en français ici : l'écran le met en arabe classique.
+const motArabeFamille = (card) => (card.ar && sansTraductionArabe(card.fr) ? card.ar : '');
 
 // Mot d'une carte dans une langue. Carte « Moi » du profil : le prénom reste, « Moi » est traduit.
 export function cardWord(card, code, { scriptMode = 'both' } = {}) {
@@ -129,10 +140,11 @@ export function cardWord(card, code, { scriptMode = 'both' } = {}) {
     const moi = localeWord(code, 'c-personnes-moi');
     if (moi) return `${self[1].trim()} (${moi})`;
   }
-  return card.fr;
+  return (code === 'ar' && motArabeFamille(card)) || card.fr;
 }
 // Vrai si la carte a une traduction (sinon elle est dite en français).
 export const hasWord = (card, code) => {
+  if (motRecu(card, code)) return true;
   if (isAmazighLang(code)) return Boolean((card[code] && typeof card[code] === 'object') || hasAmazighWord(card.fr, code));
   return !isExtraLang(code) || ((lexiconApplies(card, code) && localeHasWord(code, lexId(card, code))) || /\(Moi\)\s*$/.test(card.fr || ''));
 };
@@ -176,7 +188,8 @@ export function categoryName(category, code) {
   if (code === 'dr') return formatDarijaText(category) || category.fr;
   const i = CATEGORY_ORDER.indexOf(category.id);
   const names = localeCategories(code);
-  return (i >= 0 && names[i]) || category.fr;
+  // Lot AL (A18-24) : les douze dossiers du lexique (Animaux, Corps…) ont leur nom dans chaque langue.
+  return (i >= 0 && names[i]) || localeCategoryById(code, category.id) || category.fr;
 }
 
 // Menu d'une langue. La darija suit le réglage « Écriture darija » (lettres arabes par défaut).

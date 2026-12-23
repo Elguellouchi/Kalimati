@@ -56,7 +56,13 @@
     "toiletAccident": "L7adssa",
     "toiletSnooze": "F 10 d9ayq",
     "adultMode": "Wad3 lkbar",
-    "holdAdult3s": "Bqa daght 3 tawani"
+    "holdAdult3s": "Bqa daght 3 tawani",
+    "talkHintIdle": "D9 3la tswira, w men be3d sme3 ljomla dyalek",
+    "talkHintAdult": "Wad3 lkbar — lbita9at katbeddel",
+    "talkHintWord": "{n} kelma f ljomla dyalek",
+    "talkHintWords": "{n} kelmat f ljomla dyalek",
+    "gridEmpty": "Chabaka khawya",
+    "adultOptions": "Khiyarat lkbar"
   },
   "categories": [
     "الأساسيات",

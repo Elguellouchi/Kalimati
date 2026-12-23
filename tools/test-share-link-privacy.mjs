@@ -33,6 +33,12 @@ const cards = [
     order: 1, gridRow: 2, gridCol: 1, positions: { 3: { row: 2, col: 1 } },
   },
 ];
+// Lot AL (A18-02) : la carte « Moi » écrite par l'assistant, et une carte où la famille a mis le prénom.
+const cartesPrenom = [
+  { id: 'c-personnes-moi', cat: 'personnes', fr: `${SECRET} (Moi)`, sayFr: `Je m'appelle ${SECRET}`, dr: SECRET, ar: 'أنا', emoji: '👦', gridRow: 1, gridCol: 1 },
+  { id: 'u-1', cat: 'personnes', fr: `Vélo de ${SECRET}`, sayFr: `Le vélo de ${SECRET}`, dr: `Bichklita ${SECRET}`, gridRow: 1, gridCol: 2 },
+  { id: 'u-2', cat: 'personnes', fr: SECRET, gridRow: 1, gridCol: 3 },
+];
 
 let checks = 0;
 function ok(condition, message) {
@@ -47,7 +53,7 @@ function rejects(run, label) {
 }
 
 // ---------- 1. La structure ne contient que les mots, l'ordre et la taille ----------
-const structure = shareableStructure({ cols: 3, cards });
+const structure = shareableStructure({ cols: 3, cards, prenoms: [SECRET] });
 ok(JSON.stringify(Object.keys(structure).sort()) === JSON.stringify(['buttons', 'cols', 'v']), 'la structure ne porte que v, cols, buttons (pas de nom, pas de prénom)');
 ok(structure.v === SHARE_FORMAT, 'la structure porte le format 1');
 ok(structure.cols === 3, 'la taille des cases est conservée');
@@ -55,8 +61,14 @@ ok(structure.buttons.length === 3, 'les trois cartes sont présentes');
 ok(structure.buttons[0].l === 'Manger' && structure.buttons[0].r === 1 && structure.buttons[0].c === 1, 'le premier bouton garde son mot et sa place');
 ok(structure.buttons[1].l === 'Maman' && structure.buttons[2].l === 'Boire', 'les boutons suivent l’ordre de la grille');
 for (const button of structure.buttons) {
-  ok(JSON.stringify(Object.keys(button).sort()) === JSON.stringify(['c', 'l', 'r']), 'un bouton ne porte que l, r, c');
+  // Lot AL (A18-05, A18-06) : le mot voyage avec sa darija, son arabe, son dessin et son rôle ; rien d'autre.
+  ok(['c', 'l', 'r'].every((key) => key in button) && Object.keys(button).every((key) => 'lrcimegda'.includes(key)), 'un bouton ne porte que le mot, sa place, son dessin, sa darija, son arabe et son rôle');
 }
+ok(structure.buttons[1].a === 'ماما' && structure.buttons[1].e === '👩', 'le mot arabe et le dessin voyagent');
+const sansNom = shareableStructure({ cols: 4, cards: cartesPrenom, prenoms: [SECRET] });
+ok(JSON.stringify(sansNom.buttons.map((button) => button.l)) === JSON.stringify(['Moi', 'Vélo']), 'la carte du prénom part sans le prénom, ou ne part pas');
+ok(!JSON.stringify(sansNom).includes(SECRET), 'le prénom n’est nulle part dans le lien');
+ok(shareableStructure({ cols: 4, cards: [cartesPrenom[0]] }).buttons[0].l === 'Moi', 'la carte « (Moi) » perd le prénom même si le profil est vide');
 
 const rawJson = JSON.stringify(structure);
 for (const forbidden of ['photo', 'video', 'audio', 'sayFr', 'sayAr', 'data:', 'base64', 'journal', 'profile', 'SECRET-darija', SECRET, 'جملة']) {
@@ -67,7 +79,8 @@ for (const forbidden of ['photo', 'video', 'audio', 'sayFr', 'sayAr', 'data:', '
 const code = encodeShare(structure);
 ok(/^[A-Za-z0-9_-]+$/.test(code), 'le code du lien est en base64url (aucun caractère cassant)');
 const link = buildShareLink(structure);
-ok(link.startsWith(`${SHARE_BASE}#grille=`), 'le lien commence par https://kalimati.app/#grille=');
+ok(link.startsWith(`${SHARE_BASE}#grille=`), 'le lien commence par l’adresse de l’application (Lot AL, A18-01)');
+ok(SHARE_BASE === 'https://app.kalimati.ma/', 'l’adresse est bien celle de Kalimati');
 ok(link === `${SHARE_BASE}#grille=${code}`, 'le lien ne porte rien d’autre que le code');
 assert.deepEqual(decodeShare(code), structure, 'le décodage redonne exactement la structure');
 const parsed = parseShareHash(link.slice(link.indexOf('#')));
@@ -97,7 +110,7 @@ rejects(() => decodeShare(encodeShare([1, 2, 3])), 'tableau au lieu d’un objet
 // Les libellés sont nettoyés : caractères de contrôle retirés, longueur bornée.
 const cleaned = shareableStructure({ cols: 4, cards: [{ fr: ` ${'a'.repeat(SHARE_LABEL_MAX + 20)}\u0000 `, gridRow: 1, gridCol: 1 }] });
 ok(cleaned.buttons[0].l.length === SHARE_LABEL_MAX, 'un mot trop long est coupé à 40 caractères');
-ok(!/[\u0000-\u001F]/.test(cleaned.buttons[0].l), 'les caractères de contrôle sont retirés');
+ok(!/\p{Cc}/u.test(cleaned.buttons[0].l), 'les caractères de contrôle sont retirés');
 ok(shareableStructure({ cols: 4, cards: [] }).buttons.length === 0, 'une grille vide donne une structure vide');
 
 // ---------- 4. Import : de NOUVELLES cartes, jamais un écrasement ----------

@@ -475,6 +475,9 @@ async function readCard(raw, lost) {
   };
   // Lot AL (A02-09) : la date de la carte revient, pour savoir si celle du téléphone est plus récente.
   if (Number(raw.updatedAt) > 0) card.updatedAt = Number(raw.updatedAt);
+  // Lot AL (A18-25) : langue du mot d'une carte venue d'une grille anglaise, espagnole… Sans elle, le mot serait dit avec l'accent français.
+  const motRecu = Object.entries(isPlain(raw.i18n) ? raw.i18n : {}).find(([code, mot]) => /^[a-z]{2,3}$/.test(code) && mot === card.fr);
+  if (motRecu) card.i18n = { [motRecu[0]]: motRecu[1] };
   card.photo = await textToMedia(raw.photo, 'image|video', lost);
   card.video = await textToMedia(raw.video, 'video|image', lost);
   // v10.21 (Lot 1) : voix par langue ; on relit aussi les anciennes sauvegardes (audioFr/audioDr).

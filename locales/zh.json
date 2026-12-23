@@ -46,6 +46,20 @@
     "描述",
     "地点"
   ],
+  "categoriesById": {
+    "animaux": "动物",
+    "corps": "身体",
+    "vetements": "衣服",
+    "maison": "家",
+    "ecole": "学校",
+    "temps": "时间和日期",
+    "nature": "自然",
+    "transport": "交通",
+    "metiers": "职业",
+    "hygiene": "卫生",
+    "nombres": "数字",
+    "outils": "工具"
+  },
   "lexicon": {
     "c-base-je-veux": {
       "label": "我要",

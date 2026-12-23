@@ -594,6 +594,41 @@ export const LOCALES = {
         "label": "قليلا",
         "tts": "قَلِيلًا"
       },
+      "w-manger-sel": {
+        "label": "ملح",
+        "tts": "مِلْح",
+        "whenFr": "Sel"
+      },
+      "w-base-pourquoi": {
+        "label": "لماذا؟",
+        "tts": "لِمَاذَا؟",
+        "whenFr": "Pourquoi ?"
+      },
+      "w-base-comment": {
+        "label": "كيف؟",
+        "tts": "كَيْفَ؟",
+        "whenFr": "Comment ?"
+      },
+      "w-base-lequel": {
+        "label": "أيّ واحد؟",
+        "tts": "أَيُّ وَاحِد؟",
+        "whenFr": "Lequel ?"
+      },
+      "w-base-a-toi": {
+        "label": "هذا لك",
+        "tts": "هَذَا لَكَ",
+        "whenFr": "À toi"
+      },
+      "w-base-ton": {
+        "label": "لك",
+        "tts": "لَكَ",
+        "whenFr": "Ton"
+      },
+      "w-decrire-mou": {
+        "label": "طري",
+        "tts": "طَرِيّ",
+        "whenFr": "Mou"
+      },
       "c-personnes-moi": {
         "label": "أنا",
         "tts": "أَنَا"
@@ -648,6 +683,20 @@ export const LOCALES = {
       "Beschreiben",
       "Orte"
     ],
+    "categoriesById": {
+      "animaux": "Tiere",
+      "corps": "Körper",
+      "vetements": "Kleidung",
+      "maison": "Zuhause",
+      "ecole": "Schule",
+      "temps": "Zeit und Datum",
+      "nature": "Natur",
+      "transport": "Verkehr",
+      "metiers": "Berufe",
+      "hygiene": "Hygiene",
+      "nombres": "Zahlen",
+      "outils": "Werkzeuge"
+    },
     "lexicon": {
       "c-base-je-veux": "Ich möchte",
       "c-base-oui": "Ja",
@@ -813,7 +862,13 @@ export const LOCALES = {
       "toiletAccident": "L7adssa",
       "toiletSnooze": "F 10 d9ayq",
       "adultMode": "Wad3 lkbar",
-      "holdAdult3s": "Bqa daght 3 tawani"
+      "holdAdult3s": "Bqa daght 3 tawani",
+      "talkHintIdle": "D9 3la tswira, w men be3d sme3 ljomla dyalek",
+      "talkHintAdult": "Wad3 lkbar — lbita9at katbeddel",
+      "talkHintWord": "{n} kelma f ljomla dyalek",
+      "talkHintWords": "{n} kelmat f ljomla dyalek",
+      "gridEmpty": "Chabaka khawya",
+      "adultOptions": "Khiyarat lkbar"
     },
     "categoriesLatin": [
       "Lmouhim",
@@ -871,6 +926,20 @@ export const LOCALES = {
       "Describe",
       "Places"
     ],
+    "categoriesById": {
+      "animaux": "Animals",
+      "corps": "Body",
+      "vetements": "Clothes",
+      "maison": "Home",
+      "ecole": "School",
+      "temps": "Time and dates",
+      "nature": "Nature",
+      "transport": "Transport",
+      "metiers": "Jobs",
+      "hygiene": "Hygiene",
+      "nombres": "Numbers",
+      "outils": "Tools"
+    },
     "lexicon": {
       "c-base-je-veux": "I want",
       "c-base-oui": "Yes",
@@ -1013,6 +1082,20 @@ export const LOCALES = {
       "Describir",
       "Lugares"
     ],
+    "categoriesById": {
+      "animaux": "Animales",
+      "corps": "Cuerpo",
+      "vetements": "Ropa",
+      "maison": "Casa",
+      "ecole": "Escuela",
+      "temps": "Tiempo y fechas",
+      "nature": "Naturaleza",
+      "transport": "Transporte",
+      "metiers": "Oficios",
+      "hygiene": "Higiene",
+      "nombres": "Números",
+      "outils": "Herramientas"
+    },
     "lexicon": {
       "c-base-je-veux": "Quiero",
       "c-base-oui": "Sí",
@@ -1224,6 +1307,20 @@ export const LOCALES = {
       "Descrivere",
       "Luoghi"
     ],
+    "categoriesById": {
+      "animaux": "Animali",
+      "corps": "Corpo",
+      "vetements": "Vestiti",
+      "maison": "Casa",
+      "ecole": "Scuola",
+      "temps": "Tempo e date",
+      "nature": "Natura",
+      "transport": "Trasporti",
+      "metiers": "Mestieri",
+      "hygiene": "Igiene",
+      "nombres": "Numeri",
+      "outils": "Attrezzi"
+    },
     "lexicon": {
       "c-base-je-veux": "Voglio",
       "c-base-oui": "Sì",
@@ -1396,6 +1493,20 @@ export const LOCALES = {
       "Beschrijven",
       "Plaatsen"
     ],
+    "categoriesById": {
+      "animaux": "Dieren",
+      "corps": "Lichaam",
+      "vetements": "Kleding",
+      "maison": "Huis",
+      "ecole": "School",
+      "temps": "Tijd en datum",
+      "nature": "Natuur",
+      "transport": "Vervoer",
+      "metiers": "Beroepen",
+      "hygiene": "Hygiëne",
+      "nombres": "Getallen",
+      "outils": "Gereedschap"
+    },
     "lexicon": {
       "c-base-je-veux": "Ik wil",
       "c-base-oui": "Ja",
@@ -1538,6 +1649,20 @@ export const LOCALES = {
       "Descrever",
       "Lugares"
     ],
+    "categoriesById": {
+      "animaux": "Animais",
+      "corps": "Corpo",
+      "vetements": "Roupa",
+      "maison": "Casa",
+      "ecole": "Escola",
+      "temps": "Tempo e datas",
+      "nature": "Natureza",
+      "transport": "Transportes",
+      "metiers": "Profissões",
+      "hygiene": "Higiene",
+      "nombres": "Números",
+      "outils": "Ferramentas"
+    },
     "lexicon": {
       "c-base-je-veux": "Eu quero",
       "c-base-oui": "Sim",
@@ -1778,6 +1903,20 @@ export const LOCALES = {
       "Tanımla",
       "Yerler"
     ],
+    "categoriesById": {
+      "animaux": "Hayvanlar",
+      "corps": "Vücut",
+      "vetements": "Giysiler",
+      "maison": "Ev",
+      "ecole": "Okul",
+      "temps": "Zaman ve tarih",
+      "nature": "Doğa",
+      "transport": "Ulaşım",
+      "metiers": "Meslekler",
+      "hygiene": "Temizlik",
+      "nombres": "Sayılar",
+      "outils": "Aletler"
+    },
     "lexicon": {
       "c-base-je-veux": "İstiyorum",
       "c-base-oui": "Evet",
@@ -1988,6 +2127,20 @@ export const LOCALES = {
       "描述",
       "地点"
     ],
+    "categoriesById": {
+      "animaux": "动物",
+      "corps": "身体",
+      "vetements": "衣服",
+      "maison": "家",
+      "ecole": "学校",
+      "temps": "时间和日期",
+      "nature": "自然",
+      "transport": "交通",
+      "metiers": "职业",
+      "hygiene": "卫生",
+      "nombres": "数字",
+      "outils": "工具"
+    },
     "lexicon": {
       "c-base-je-veux": "我要",
       "c-base-oui": "是",

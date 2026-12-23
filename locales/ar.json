@@ -666,6 +666,55 @@
       "grammar": "adjectif",
       "disambiguation": "Quantité : un peu."
     },
+    "w-manger-sel": {
+      "label": "ملح",
+      "tts": "مِلْح",
+      "grammar": "nom",
+      "disambiguation": "Aliment : ce qui sale les plats.",
+      "whenFr": "Sel"
+    },
+    "w-base-pourquoi": {
+      "label": "لماذا؟",
+      "tts": "لِمَاذَا؟",
+      "grammar": "mot social",
+      "disambiguation": "Demander la raison.",
+      "whenFr": "Pourquoi ?"
+    },
+    "w-base-comment": {
+      "label": "كيف؟",
+      "tts": "كَيْفَ؟",
+      "grammar": "mot social",
+      "disambiguation": "Demander la manière.",
+      "whenFr": "Comment ?"
+    },
+    "w-base-lequel": {
+      "label": "أيّ واحد؟",
+      "tts": "أَيُّ وَاحِد؟",
+      "grammar": "mot social",
+      "disambiguation": "Demander de choisir dans un groupe.",
+      "whenFr": "Lequel ?"
+    },
+    "w-base-a-toi": {
+      "label": "هذا لك",
+      "tts": "هَذَا لَكَ",
+      "grammar": "mot social",
+      "disambiguation": "Donner : c’est pour toi, ou cela t’appartient.",
+      "whenFr": "À toi"
+    },
+    "w-base-ton": {
+      "label": "لك",
+      "tts": "لَكَ",
+      "grammar": "mot social",
+      "disambiguation": "Possession de l’autre, devant un nom.",
+      "whenFr": "Ton"
+    },
+    "w-decrire-mou": {
+      "label": "طري",
+      "tts": "طَرِيّ",
+      "grammar": "adjectif",
+      "disambiguation": "Toucher : souple, le contraire de dur.",
+      "whenFr": "Mou"
+    },
     "c-personnes-moi": {
       "label": "أنا",
       "tts": "أَنَا",

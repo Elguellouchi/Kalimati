@@ -67,6 +67,16 @@ assert.ok(!/https?:\/\/|data:/i.test(payloadText), 'aucune adresse ni image dans
 assert.ok(!/https?:\/\/|data:/i.test(json), 'aucune adresse ni image dans la structure');
 ok('transfert : libellés, ordre et noms de pictogrammes seulement ; aucun secret de la famille');
 
+// ---------- Lot AL (A18-02) : la carte « Moi » porte le prénom écrit par l'assistant ----------
+const cartesPrenom = [
+  { id: 'c-personnes-moi', fr: `${SECRETS.child} (Moi)`, sayFr: `Je m'appelle ${SECRETS.child}`, ar: 'أنا', emoji: '👦', gridRow: 1, gridCol: 1 },
+  { id: 'u-1', fr: `Vélo de ${SECRETS.child}`, dr: `Bichklita ${SECRETS.child}`, gridRow: 1, gridCol: 2 },
+];
+const sansNom = transferableStructure({ cols: 4, cards: cartesPrenom, prenoms: [SECRETS.child] });
+assert.deepEqual(sansNom.b.map((item) => item[2]), ['Moi', 'Vélo']);
+assert.ok(!JSON.stringify(sansNom).includes(SECRETS.child), 'le prénom n’est nulle part dans le QR');
+ok('la carte « Prénom (Moi) » part avec « Moi », et une autre carte part sans le prénom');
+
 // ---------- La structure ne lit que les champs autorisés ----------
 const snapshot = JSON.stringify(privateCard);
 const structureOnly = transferableStructure({ cols: 4, cards: [privateCard] });

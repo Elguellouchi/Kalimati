@@ -48,6 +48,8 @@ function buildBundle() {
     locales[locale.code] = {
       ui: locale.ui || {},
       categories: locale.categories || [],
+      // Lot AL (A18-24) : les douze dossiers du lexique, par identifiant. Une langue sans relecteur (amazigh) garde le nom français.
+      ...(locale.categoriesById ? { categoriesById: locale.categoriesById } : {}),
       lexicon: runtimeLexicon(locale.lexicon || {}),
       ...(locale.lexiconSource ? { lexiconSource: locale.lexiconSource } : {}),
       // v10.24 : la darija s'affiche en lettres arabes ; les lettres latines restent disponibles si le

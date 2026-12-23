@@ -418,11 +418,11 @@ test('TAcc-14 — l’export CSV reste local et porte un nom neutre', async ({ p
 test('TAcc-15 — la grille imprimée tient sur A4 et garde des cases d’au moins 3 cm', async ({ page }) => {
   await startSeeded(page);
   const contract = await page.evaluate(async () => {
-    window.print = () => {};
     const module = await import('/modules/print-grid.js');
     const db = await import('/db.js');
     const cards = (await db.getAllCards()).filter((card) => card.id.startsWith('test-tacc-'));
-    module.printCategoryGrid({
+    // Lot AL (A18-33) : l'impression est faite par impression.js ; ici, seule la feuille est mesurée.
+    document.body.append(module.buildPrintArea({
       cards,
       cols: 4,
       categoryLabel: 'Test',
@@ -431,7 +431,7 @@ test('TAcc-15 — la grille imprimée tient sur A4 et garde des cases d’au moi
       word: (card) => card.fr,
       renderVisual: () => null,
       grammarColor: () => '#8A8175',
-    });
+    }));
     return { page: module.PRINT_PAGE, cols: module.PRINT_COLS };
   });
   expect(contract.page).toMatchObject({ widthMm: 186, heightMm: 250, minCellMm: 30 });

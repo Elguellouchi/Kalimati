@@ -33,7 +33,7 @@ ok('export : grille 2 × 4, ordre des cartes conservé, 4 images libres');
 const obfText = serializeObf(built.board, built.images, { embedImages: true });
 const plain = JSON.parse(obfText);
 assert.equal(plain.format, OBF_FORMAT);
-assert.ok(plain.images.every((image) => image.data_url.startsWith('data:image/')), 'images embarquées en data:');
+assert.ok(plain.images.every((image) => image.data.startsWith('data:image/') && image.content_type === 'image/svg+xml'), 'images embarquées dans le champ « data » (Lot AL, A18-07)');
 assert.ok(!obfText.includes('https://arasaac.org/'), 'aucune image chargée depuis une URL distante');
 const parsed = parseObfBoard(obfText);
 const { cards } = cardsFromBoard(parsed, { cat: 'obf-test1', cols: 4, now: 1700000000000 });

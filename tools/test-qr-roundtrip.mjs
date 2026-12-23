@@ -213,13 +213,14 @@ for (const part of scanOrder) {
 assert.equal(cameraParts.length, many.total, 'toutes les parties lues par la caméra sont gardées');
 const cameraStructure = await decodeQrText(cameraParts);
 assert.deepEqual(cameraStructure.b.map((b) => b.label), LONG.map((card) => card.fr), 'caméra : mêmes libellés, même ordre');
-// Un QR d'une autre grille est ignoré, un doublon identique ne compte qu'une fois.
+// Un QR d'une autre grille ne se mélange pas : la lecture repart de zéro avec elle (Lot AL, A18-28 : avant, elle était
+// ignorée pour toujours et la bonne grille restait bloquée). Un doublon identique ne compte qu'une fois.
 const before = cameraParts.length;
 const foreign = mergeQrParts(cameraParts, extractQrParts(`${QR_PREFIX}:1/2:AAAA`));
-assert.equal(foreign.parts.length, before, 'une partie d’une autre grille ne se mélange pas');
+assert.deepEqual([foreign.parts.length, foreign.total, foreign.parts[0].chunk, foreign.autre], [1, 2, 'AAAA', true], 'une partie d’une autre grille repart de zéro, sans mélange');
 const twice = mergeQrParts(cameraParts, extractQrParts(many.parts[0]));
 assert.equal(twice.parts.length, before, 'relire le même QR ne crée pas de doublon');
-ok('caméra : QR lus un par un et assemblés (ordre inverse), grille étrangère ignorée');
+ok('caméra : QR lus un par un et assemblés (ordre inverse), grille étrangère jamais mélangée');
 
 // ---------- 4. Erreurs calmes ----------
 assert.equal(extractQrParts('bonjour').length, 0, 'texte sans partie reconnue');

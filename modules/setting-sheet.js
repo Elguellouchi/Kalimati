@@ -3,11 +3,13 @@
 //        (aucune bibliothèque, aucun envoi réseau). Mots de la grille, taille des cases, langue, mode étude, date.
 //        Lot AL (A20-35) : autant de pages qu'il faut, sur trois colonnes quand la liste est longue.
 // Version : v10.64 (Lot 14) — écrivain PDF minimal en JavaScript pur (Helvetica, WinAnsi).
-// Dépendances : aucune (fonctions pures, testables dans Node).
+// Dépendances : carte-partagee.js (la carte de l'enfant). Fonctions pures, testables dans Node.
 // API exportée : colsLabel, langLabel, publicWord, buildSettingSheetModel, buildSettingSheetPdf.
 // État partagé : aucun.
 // Journal erreurs : aucun (l'appelant journalise).
 // Tests : tools/test-share-link-privacy.mjs (forme du PDF), tools/test-lot-al-a20.mjs, tools/e2e/premier-reglage.spec.mjs.
+
+import { estMoi } from './carte-partagee.js';
 
 const PAGE = { width: 595, height: 842 }; // A4 en points
 const MARGIN = 50;
@@ -39,7 +41,7 @@ function todayLabel(date) {
 }
 
 // Lot AL (A18-02) : la carte de l'enfant s'appelle « prénom (Moi) ». Sur une feuille qui sort du téléphone, elle devient « Moi ».
-export const publicWord = (card) => (card?.id === 'c-personnes-moi' || /\(Moi\)\s*$/.test(card?.fr || '') ? 'Moi' : (card?.fr || card?.dr || ''));
+export const publicWord = (card) => (estMoi(card) ? 'Moi' : (card?.fr || card?.dr || ''));
 
 // Les mots restent en français (écriture latine) pour rester lisibles dans un PDF standard.
 const safeLabel = (card) => String(publicWord(card)).trim().slice(0, 60);

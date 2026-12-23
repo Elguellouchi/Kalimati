@@ -104,7 +104,8 @@ test('L14-07 c — lien de partage : structure seule, import en nouvelle grille'
   await page.locator('#share-grid-btn').click();
   await expect(page.locator('#share-link-box')).toBeVisible();
   const link = await page.locator('#share-link-out').inputValue();
-  expect(link.startsWith('https://kalimati.app/#grille=')).toBe(true);
+  // Lot AL (A18-01) : le lien ouvre l'adresse où l'application tourne, jamais une adresse qui n'est pas à Kalimati.
+  expect(link.startsWith(`${new URL('/', page.url()).href}#grille=`)).toBe(true);
   const code = shareCodeFromHash(link.slice(link.indexOf('#')));
   expect(code.length).toBeGreaterThan(0);
   const structure = decodeShare(code);
@@ -121,8 +122,13 @@ test('L14-07 c — lien de partage : structure seule, import en nouvelle grille'
   const dialogs = [];
   page.on('dialog', async (dialog) => { dialogs.push(dialog.message()); await dialog.accept(); });
   // Comme un vrai lien reçu : la page se recharge entièrement avec le fragment #grille=….
+  await page.goto('about:blank');
   await page.goto(`/#grille=${code}`);
-  await page.reload();
+  // Lot AL (A18-13) : mode parent fermé, l'enfant ne peut pas accepter. La grille attend l'adulte.
+  await expect(page.locator('.session-announce')).toContainText('Une grille partagée vous attend');
+  expect(dialogs).toEqual([]);
+  expect(page.url()).toContain('grille=');
+  await unlockParent(page);
   await expect.poll(() => dialogs.length, { timeout: 10_000 }).toBe(1);
   expect(dialogs[0]).toContain('nouvelle grille');
   await expect(page.locator('.talk-cat', { hasText: 'Grille partagée' })).toBeVisible();

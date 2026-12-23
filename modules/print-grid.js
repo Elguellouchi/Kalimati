@@ -1,14 +1,15 @@
 // print-grid.js — Grille à imprimer (L6-01 à L6-06).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : aucune.
-// API exportée : cellSizeMm, placeOf, planPrintSheets, footerText, buildPrintArea, printCategoryGrid, PRINT_PAGE, PRINT_GAP_MM, PRINT_COLS.
+// Dépendances : carte-partagee.js (place d'une carte). L'impression elle-même est dans impression.js (imprimerFeuille).
+// API exportée : cellSizeMm, placeOf, planPrintSheets, footerText, buildPrintArea, PRINT_PAGE, PRINT_GAP_MM, PRINT_COLS.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-print-grid.mjs.
+// Tests : tools/test-print-grid.mjs, tools/test-lot-al-a18.mjs, tools/e2e/print.spec.mjs.
 // Lot 6 — Grille à imprimer (L6-01 à L6-06).
 // Le plan (positions, pagination) est calculé ici sans toucher au DOM : il est testé par
 // tools/test-print-grid.mjs. Le rendu HTML est construit avec le document du navigateur.
 // Aucune requête réseau : les photos viennent des blobs déjà présents dans le téléphone.
+import { cardPlace } from './carte-partagee.js';
 
 // Zone utile d'une feuille A4 portrait, en millimètres (marges et en-tête/pied retirés).
 export const PRINT_PAGE = Object.freeze({ widthMm: 186, heightMm: 250, minCellMm: 30 });
@@ -25,32 +26,31 @@ export function cellSizeMm(cols) {
 
 // Place d'une carte pour la taille active. `positions` est la source de vérité (L6-02) ;
 // on retombe sur l'ancienne place gridRow/gridCol si la taille n'a pas encore été calculée.
-export function placeOf(card, cols) {
-  const sizeKey = String(cols);
-  const saved = card && card.positions && typeof card.positions === 'object' ? card.positions[sizeKey] : null;
-  const valid = (place) => place && Number.isInteger(place.row) && Number.isInteger(place.col)
-    && place.row >= 1 && place.col >= 1 && place.col <= cols;
-  if (valid(saved)) return { row: saved.row, col: saved.col };
-  if (valid({ row: card?.gridRow, col: card?.gridCol })) return { row: card.gridRow, col: card.gridCol };
-  return null;
-}
+export const placeOf = (card, cols) => cardPlace(card, cols, Infinity);
 
 // Plan de pagination pour une catégorie. Les cases vides restent des places vides (L6-02).
+// Lot AL (A18-33) : une carte sans place, hors de la largeur ou sur une case déjà prise n'est plus oubliée : elle est posée après la
+// dernière ligne, de gauche à droite. `leftover` les compte, pour le dire avant d'imprimer.
 export function planPrintSheets(cards, cols) {
   const { width, height } = cellSizeMm(cols);
   const rowsPerPage = Math.max(1, Math.floor((PRINT_PAGE.heightMm + PRINT_GAP_MM) / (height + PRINT_GAP_MM)));
   const placed = [];
+  const leftover = [];
   const seen = new Set();
   let maxRow = 0;
   for (const card of Array.isArray(cards) ? cards : []) {
     const place = placeOf(card, cols);
-    if (!place) continue;
-    const key = `${place.row}:${place.col}`;
-    if (seen.has(key)) continue;
+    const key = place ? `${place.row}:${place.col}` : '';
+    if (!place || seen.has(key)) { leftover.push(card); continue; }
     seen.add(key);
     placed.push({ card, row: place.row, col: place.col });
     if (place.row > maxRow) maxRow = place.row;
   }
+  const derniere = maxRow;
+  leftover.forEach((card, i) => {
+    maxRow = derniere + 1 + Math.floor(i / cols);
+    placed.push({ card, row: maxRow, col: (i % cols) + 1 });
+  });
   const totalRows = maxRow;
   const pages = Math.max(1, Math.ceil(totalRows / rowsPerPage));
   return {
@@ -61,6 +61,7 @@ export function planPrintSheets(cards, cols) {
     totalRows,
     pages,
     placed,
+    leftover,
   };
 }
 
@@ -151,22 +152,5 @@ export function buildPrintArea(options) {
   for (let pageIndex = 0; pageIndex < plan.pages; pageIndex += 1) {
     area.append(buildPrintSheet(doc, plan, pageIndex, ctx));
   }
-  return area;
-}
-
-// Ouvre l'impression du navigateur, puis retire la grille temporaire après la boîte d'impression.
-export function printCategoryGrid(options) {
-  const doc = options.document || globalThis.document;
-  const win = options.window || globalThis.window;
-  const area = buildPrintArea(options);
-  area.setAttribute('aria-hidden', 'true');
-  doc.body.append(area);
-  const cleanup = () => {
-    area.remove();
-    win.removeEventListener('afterprint', cleanup);
-  };
-  win.addEventListener('afterprint', cleanup);
-  // Laisse le navigateur peindre les images (blobs du téléphone) avant la boîte d'impression.
-  win.setTimeout(() => win.print(), 250);
   return area;
 }

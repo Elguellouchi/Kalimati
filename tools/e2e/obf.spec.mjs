@@ -40,7 +40,7 @@ test('L13-07 a — exporter la grille en .obf et en .obz', async ({ page }) => {
   expect(obf.grid.order.flat().filter(Boolean).length).toBe(obf.buttons.length);
   expect(obf.buttons.every((button) => typeof button.label === 'string' && button.label.length > 0)).toBe(true);
   if (obf.images.length) {
-    expect(obf.images.every((image) => image.data_url.startsWith('data:image/'))).toBe(true);
+    expect(obf.images.every((image) => image.data.startsWith('data:image/'))).toBe(true);
     expect(obf.images.every((image) => image.license && image.license.type)).toBe(true);
   }
   await expect(page.locator('#obf-status')).toContainText('Grille exportée');

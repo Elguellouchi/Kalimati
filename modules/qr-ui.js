@@ -3,25 +3,30 @@
 //        L'envoi affiche un ou plusieurs QR Codes (texte de secours à coller). La réception lit la
 //        caméra du téléphone (BarcodeDetector + getUserMedia) et propose toujours le repli « coller le texte ».
 // Version : v10.65 (Lot 15) — aucune requête réseau, textes FR / darija / arabe, repli français.
-// Dépendances : db.js, error-log.js, lexique-rules.js, languages.js, qr-code.js, qr-transfer.js, util.js.
+// Dépendances : aba.js (prénoms à retirer), capteurs.js, carte-partagee.js, error-log.js, imported-grids.js, languages.js,
+//        lexique-rules.js, qr-code.js, qr-transfer.js, share-link.js (lien collé), util.js.
 // API exportée : createQrUi (setupQrBar).
 // État partagé : state.parent, state.cards, state.cat, state.cols, state.lang (via l'objet app).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (nom d'erreur seulement, jamais de contenu de grille).
-// Tests : tools/e2e/qr.spec.mjs.
+// Tests : tools/test-lot-al-a18.mjs, tools/e2e/qr.spec.mjs.
 //
 // Règles de vie privée tenues ici :
 // - la caméra ne sert qu'à lire le QR : aucune image n'est enregistrée, affichée ailleurs ni envoyée ;
 // - le texte reçu est nettoyé et affiché par des nœuds DOM (jamais innerHTML) ;
 // - aucune adresse reçue n'est chargée : les pictogrammes viennent de la base locale du téléphone.
 
-import * as db from '../db.js';
+import { profile } from './aba.js';
+import { creerCamera } from './capteurs.js';
+import { nomsPrives } from './carte-partagee.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { allCategories, registerExtraCategory } from './lexique-rules.js';
+import { catalogueEnvoi, copierTexte, grilleTexte, proposerGrille } from './imported-grids.js';
+import { allCategories } from './lexique-rules.js';
 import { categoryName } from './languages.js';
 import { qrMatrix } from './qr-code.js';
 import {
   QR_NAME, buildQrParts, cardsFromQr, decodeQrText, extractQrParts, mergeQrParts,
 } from './qr-transfer.js';
+import { SHARE_NAME, cardsFromShare, decodeShare, shareCodeFromText } from './share-link.js';
 import { h, btn } from './util.js';
 
 const STRINGS = {
@@ -37,18 +42,27 @@ const STRINGS = {
     fallbackLabel: 'Texte de secours (à coller sur l’autre téléphone)',
     receiveTitle: 'Recevoir une grille',
     receiveHelp: 'Montrez le QR Code de l’autre téléphone à la caméra, ou collez le texte reçu.',
-    pasteLabel: 'Texte reçu (une ou plusieurs parties)',
+    receiveHelpSansCamera: 'Sur l’autre téléphone, touchez « Partager le texte » ou « Partager la grille », puis collez ici le texte ou le lien reçu.',
+    copierTexte: 'Copier le texte',
+    partagerTexte: 'Partager le texte',
+    texteCopie: 'Texte copié.',
+    texteAMain: 'Le texte est sélectionné : copiez-le à la main.',
+    dessinRate: 'Ce QR n’a pas pu être dessiné : utilisez le texte de secours ci-dessous.',
+    precedent: 'QR précédent',
+    suivant: 'QR suivant',
+    autreGrille: 'Autre grille détectée : la lecture recommence avec elle.',
+    pasteLabel: 'Texte ou lien reçu (une ou plusieurs parties)',
     importBtn: 'Importer le texte collé',
     cameraBtn: '📷 Lire avec la caméra',
     cameraUnavailable: 'La lecture par caméra n’est pas disponible sur ce téléphone. Collez le texte reçu.',
     cameraDenied: 'La caméra n’a pas pu s’ouvrir. Collez le texte reçu.',
     partial: 'Morceaux reçus : %have% sur %total%.',
     emptyText: 'Ce texte ne contient pas de grille Kalimati.',
-    importAsk: 'Ajouter la grille reçue comme nouvelle grille (%count% cartes) ? Rien n’est effacé.',
+    importAsk: 'Ajouter la grille reçue comme nouvelle grille (%cartes%) ? Rien n’est effacé.',
     imported: 'Nouvelle grille ajoutée. Rien n’a été effacé.',
     importError: 'Ce texte n’a pas pu être lu. La grille n’a pas été ajoutée.',
     tooBig: 'Cette grille est trop volumineuse (maximum 100 Ko).',
-    privacy: 'Le QR contient seulement les mots, l’ordre, la taille de la grille et le nom des pictogrammes de la base. Aucune photo, aucune voix, aucun prénom. Rien ne passe par internet.',
+    privacy: 'Le QR contient seulement les mots, l’ordre, la taille de la grille et le nom des pictogrammes de la base. Aucune photo, aucune voix, aucun prénom de votre profil. Un prénom écrit sur une autre carte part avec elle. Rien ne passe par internet.',
     license: 'Les pictogrammes viennent de la base de ce téléphone (ARASAAC : CC BY-NC-SA, Sergio Palao).',
     close: 'Fermer',
     cancel: 'Annuler',
@@ -65,6 +79,15 @@ const STRINGS = {
     fallbackLabel: 'النص الاحتياطي (تلصقو فالتليفون الآخر)',
     receiveTitle: 'تلقّى شبكة',
     receiveHelp: 'ورّي رمز QR ديال التليفون الآخر للكاميرا، ولا لصق النص اللي توصل.',
+    receiveHelpSansCamera: 'في الهاتف الآخر، اضغطوا على « مشاركة النص » أو « شارك الشبكة »، ثم ألصقوا هنا النص أو الرابط المستلم.',
+    copierTexte: 'نسخ النص',
+    partagerTexte: 'مشاركة النص',
+    texteCopie: 'تم نسخ النص.',
+    texteAMain: 'النص محدّد: انسخوه يدويًا.',
+    dessinRate: 'تعذّر رسم هذا الرمز: استعملوا النص الاحتياطي أسفله.',
+    precedent: 'الرمز السابق',
+    suivant: 'الرمز التالي',
+    autreGrille: 'شبكة أخرى: تبدأ القراءة من جديد معها.',
     pasteLabel: 'النص اللي توصل (واجد ولا كثر)',
     importBtn: 'دخّل النص اللي لصقت',
     cameraBtn: '📷 قرا بالكاميرا',
@@ -76,7 +99,7 @@ const STRINGS = {
     imported: 'الشبكة الجديدة تزادت. حتى شي حاجة ما تمحات.',
     importError: 'ما قدرناش نقراو هاد النص. الشبكة ما تزادتش.',
     tooBig: 'هاد الشبكة كبيرة بزاف (100 كيلو فالأقصى).',
-    privacy: 'الـ QR فيه غير الكلمات، الترتيب، قياس الشبكة وسمية الصور ديال القاعدة. حتى تصويرة، حتى صوت، حتى سمية. حتى شي حاجة ما كتدوز فالإنترنت.',
+    privacy: 'الـ QR فيه غير الكلمات، الترتيب، قياس الشبكة وسمية الصور ديال القاعدة. حتى تصويرة، حتى صوت، حتى سمية من ملفكم الشخصي. الاسم المكتوب على بطاقة أخرى يُرسل معها. حتى شي حاجة ما كتدوز فالإنترنت.',
     license: 'الصور كتجيو من قاعدة هاد التليفون (ARASAAC : CC BY-NC-SA، Sergio Palao).',
     close: 'سد',
     cancel: 'لا',
@@ -93,6 +116,15 @@ const STRINGS = {
     fallbackLabel: 'النص الاحتياطي (يُلصق في الهاتف الآخر)',
     receiveTitle: 'استقبال شبكة',
     receiveHelp: 'أظهر رمز QR من الهاتف الآخر للكاميرا، أو الصق النص المستلم.',
+    receiveHelpSansCamera: 'في الهاتف الآخر، اضغطوا على « مشاركة النص » أو « شارك الشبكة »، ثم ألصقوا هنا النص أو الرابط المستلم.',
+    copierTexte: 'نسخ النص',
+    partagerTexte: 'مشاركة النص',
+    texteCopie: 'تم نسخ النص.',
+    texteAMain: 'النص محدّد: انسخوه يدويًا.',
+    dessinRate: 'تعذّر رسم هذا الرمز: استعملوا النص الاحتياطي أسفله.',
+    precedent: 'الرمز السابق',
+    suivant: 'الرمز التالي',
+    autreGrille: 'شبكة أخرى: تبدأ القراءة من جديد معها.',
     pasteLabel: 'النص المستلم (جزء أو أكثر)',
     importBtn: 'استيراد النص الملصق',
     cameraBtn: '📷 القراءة بالكاميرا',
@@ -104,7 +136,7 @@ const STRINGS = {
     imported: 'أُضيفت الشبكة الجديدة. لم يُحذف شيء.',
     importError: 'تعذّرت قراءة هذا النص. لم تُضف الشبكة.',
     tooBig: 'هذه الشبكة كبيرة جدًا (100 كيلوبايت كحد أقصى).',
-    privacy: 'الـ QR يحتوي فقط على الكلمات والترتيب وحجم الشبكة واسم الصور من القاعدة. لا صورة، لا صوت، لا اسم. لا شيء يمر عبر الإنترنت.',
+    privacy: 'الـ QR يحتوي فقط على الكلمات والترتيب وحجم الشبكة واسم الصور من القاعدة. لا صورة، لا صوت، لا اسم من ملفكم الشخصي. الاسم المكتوب على بطاقة أخرى يُرسل معها. لا شيء يمر عبر الإنترنت.',
     license: 'الصور تأتي من قاعدة هذا الهاتف (ARASAAC : CC BY-NC-SA، Sergio Palao).',
     close: 'إغلاق',
     cancel: 'إلغاء',
@@ -119,12 +151,14 @@ export function createQrUi(app) {
   const state = app.state;
   const $ = (selector) => document.querySelector(selector);
   let busy = false;
-  let cameraStream = null;
+  const camera = creerCamera(); // Lot AL (A18-04) : refermée même si la fenêtre est fermée pendant que le téléphone la prépare
   let cameraTimer = 0;
   let cameraBusy = false;
   let cameraWarned = false;
   let dialogWired = false;
   let scannedParts = [];
+
+  const noter = (code, error, zone = 'dialog') => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: `qr-ui.js:${zone}`, sev: 'warn' });
 
   function setStatus(element, message) {
     if (element) element.textContent = message || '';
@@ -172,7 +206,8 @@ export function createQrUi(app) {
     try {
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
-    } catch {
+    } catch (error) {
+      noter('qr_dialog_open_failed', error);
       dialog.setAttribute('open', '');
     }
   }
@@ -184,7 +219,8 @@ export function createQrUi(app) {
     try {
       if (typeof dialog.close === 'function') dialog.close();
       else dialog.removeAttribute('open');
-    } catch {
+    } catch (error) {
+      noter('qr_dialog_close_failed', error);
       dialog.removeAttribute('open');
     }
   }
@@ -205,16 +241,24 @@ export function createQrUi(app) {
     const cards = activeCards();
     if (!cards.length) { setStatus(mainStatus, text.empty); return; }
     const category = allCategories.find((entry) => entry.id === state.cat) || allCategories[0];
-    const title = text.sendTitle.replace('%name%', category ? categoryName(category, 'fr') : '');
+    const title = text.sendTitle.replace('%name%', () => (category ? categoryName(category, 'fr') : ''));
     const body = h('div', { class: 'qr-body' },
       h('h2', {}, title),
       h('p', { class: 'note qr-wait' }, text.preparing));
     openDialog([body]);
     setStatus(mainStatus, text.preparing);
     try {
-      const result = await buildQrParts({ cols: Number(state.cols) || 4, cards });
-      const partsNote = result.total === 1 ? text.partsOne : text.partsMany.replace('%count%', String(result.total));
-      const grid = h('div', { class: 'qr-parts' }, result.parts.map((part, index) => qrFigure(part, index, result.total)));
+      const result = await buildQrParts({
+        cols: Number(state.cols) || 4, cards, prenoms: nomsPrives(profile), catalogue: await catalogueEnvoi(cards),
+      });
+      if (result.sansCompression) noter('qr_compression_failed', null, 'send');
+      if (!body.isConnected) { setStatus(mainStatus, ''); return; } // fenêtre refermée, ou rouverte pour autre chose, entre-temps
+      const oubliees = cards.length - result.structure.b.length;
+      const partsNote = [
+        result.total === 1 ? text.partsOne : text.partsMany.replace('%count%', String(result.total)),
+        oubliees ? grilleTexte('oubliees', state.lang, { n: oubliees }) : '',
+      ].filter(Boolean).join(' ');
+      const texte = result.parts.join('\n');
       const fallback = h('textarea', {
         id: 'qr-send-text',
         class: 'qr-text',
@@ -222,37 +266,78 @@ export function createQrUi(app) {
         rows: 3,
         'aria-label': text.fallbackLabel,
       });
-      fallback.value = result.parts.join('\n');
+      fallback.value = texte;
+      const secours = h('details', { class: 'qr-fallback' },
+        h('summary', {}, text.fallbackLabel),
+        fallback);
+      const etat = h('p', { class: 'note qr-status', role: 'status', 'aria-live': 'polite' });
+      const copier = async () => {
+        secours.open = true;
+        if (await copierTexte(fallback)) setStatus(etat, text.texteCopie);
+        else setStatus(etat, text.texteAMain);
+      };
+      const partager = async () => {
+        try { await navigator.share({ text: texte }); } catch (error) {
+          if (error?.name === 'AbortError') return;
+          noter('qr_share_text_failed', error, 'send');
+          await copier();
+        }
+      };
       body.replaceChildren(
         h('h2', {}, title),
         h('p', { class: 'qr-count', role: 'status' }, partsNote),
-        grid,
-        h('details', { class: 'qr-fallback' },
-          h('summary', {}, text.fallbackLabel),
-          fallback),
+        qrPages(result.parts, text, () => { secours.open = true; }),
+        // Lot AL (A18-12) : l'iPhone ne lit pas les QR par la caméra de l'application. Le texte s'envoie par un message.
+        h('div', { class: 'row wrap qr-actions' }, btn(text.copierTexte, copier, 'ghost'),
+          typeof navigator.share === 'function' ? btn(text.partagerTexte, partager, 'ghost') : null),
+        etat,
+        secours,
         h('p', { class: 'note' }, text.privacy),
         h('p', { class: 'note qr-license' }, text.license),
         h('div', { class: 'row wrap qr-actions' }, closeButton(text.close)));
-      setStatus(mainStatus, result.total === 1 ? text.partsOne : text.partsMany.replace('%count%', String(result.total)));
+      setStatus(mainStatus, partsNote);
     } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `qr_send_failed:${error?.name || 'error'}`, { module: 'qr-ui.js:send', sev: 'warn' });
-      setStatus(mainStatus, text.sendError);
+      noter('qr_send_failed', error, 'send');
+      setStatus(mainStatus, error?.qr ? error.message : text.sendError); // Lot AL (A18-42) : la vraie raison (grille trop grande…)
       closeDialog();
     }
   }
 
-  function qrFigure(part, index, total) {
+  // Lot AL (A18-11) : un seul QR à la fois, en grand. Côte à côte, ils étaient trop petits et la caméra en voyait deux.
+  function qrPages(parts, text, surEchec) {
+    const total = parts.length;
+    const box = h('div', { class: 'qr-parts' });
+    let index = 0;
+    const pas = (delta) => { index = (index + delta + total) % total; montrer(); };
+    const bouton = (signe, label, delta) => {
+      const el = btn(signe, () => pas(delta), 'ghost');
+      el.setAttribute('aria-label', label);
+      return el;
+    };
+    function montrer() {
+      box.replaceChildren(qrFigure(parts[index], index, total, text, surEchec, total > 1
+        ? h('div', { class: 'row qr-actions' }, bouton('←', text.precedent, -1), h('b', {}, `${index + 1} / ${total}`), bouton('→', text.suivant, 1))
+        : `${index + 1} / ${total}`));
+    }
+    montrer();
+    return box;
+  }
+
+  function qrFigure(part, index, total, text, surEchec, legende) {
     const canvas = h('canvas', {
       class: 'qr-canvas',
       role: 'img',
       'aria-label': `QR Code ${index + 1} sur ${total}`,
     });
+    let image = canvas;
     try {
       drawQr(canvas, part);
     } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `qr_draw_failed:${error?.name || 'error'}`, { module: 'qr-ui.js:draw', sev: 'warn' });
+      noter('qr_draw_failed', error, 'draw');
+      image = h('p', { class: 'note' }, text.dessinRate); // Lot AL (A18-42) : avant, un carré blanc sans un mot
+      surEchec();
     }
-    return h('figure', { class: 'qr-part' }, canvas, h('figcaption', {}, `${index + 1} / ${total}`));
+    return h('figure', { class: 'qr-part' }, image, h('figcaption', {}, legende));
   }
 
   // Chaque module fait 1 pixel, avec la marge blanche de 4 modules demandée par le format QR.
@@ -287,6 +372,8 @@ export function createQrUi(app) {
       placeholder: 'KLI15:1/1:…',
       'aria-label': text.pasteLabel,
     });
+    // Lot AL (A18-12) : sans lecteur de QR dans le navigateur (iPhone, Firefox), le bouton caméra n'est pas proposé.
+    const canScan = typeof globalThis.BarcodeDetector === 'function' && Boolean(navigator.mediaDevices?.getUserMedia);
     const video = h('video', { id: 'qr-video', class: 'qr-video', hidden: true, autoplay: true, playsinline: true, muted: true });
     const importBtn = h('button', {
       type: 'button',
@@ -303,8 +390,8 @@ export function createQrUi(app) {
     openDialog([
       h('div', { class: 'qr-body' },
         h('h2', {}, text.receiveTitle),
-        h('p', { class: 'note' }, text.receiveHelp),
-        h('div', { class: 'row wrap qr-actions' }, cameraBtn),
+        h('p', { class: 'note' }, canScan ? text.receiveHelp : text.receiveHelpSansCamera),
+        canScan ? h('div', { class: 'row wrap qr-actions' }, cameraBtn) : null,
         video,
         h('label', { class: 'qr-label', for: 'qr-receive-text' }, text.pasteLabel),
         input,
@@ -320,6 +407,8 @@ export function createQrUi(app) {
     if (busy) return false;
     const text = qrText(state.lang);
     const parts = extractQrParts(raw);
+    const lien = parts.length ? '' : shareCodeFromText(raw); // Lot AL (A18-36) : un lien de grille collé ici s'ouvre aussi
+    if (lien) return ajouter(() => decodeShare(lien), status);
     if (!parts.length) {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'qr_text_without_grid', { module: 'qr-ui.js:receive', sev: 'warn' });
       setStatus(status, text.emptyText);
@@ -337,8 +426,9 @@ export function createQrUi(app) {
     scannedParts = merged.parts;
     if (!merged.total) return false;
     if (merged.have < merged.total) {
-      setStatus(status, qrText(state.lang).partial
-        .replace('%have%', String(merged.have)).replace('%total%', String(merged.total)));
+      const text = qrText(state.lang);
+      setStatus(status, `${merged.autre ? `${text.autreGrille} ` : ''}${text.partial
+        .replace('%have%', String(merged.have)).replace('%total%', String(merged.total))}`);
       return false;
     }
     await ingestCollected(merged.parts, status);
@@ -355,74 +445,37 @@ export function createQrUi(app) {
       setStatus(status, text.partial.replace('%have%', String(have)).replace('%total%', String(total)));
       return false;
     }
+    return ajouter(() => decodeQrText(parts), status);
+  }
+
+  // lire : rend la structure vérifiée, d'un QR ({ c, b }) ou d'un lien ({ cols, buttons }).
+  async function ajouter(lire, status) {
+    const text = qrText(state.lang);
     busy = true;
     try {
-      const structure = await decodeQrText(parts);
-      return await importStructure(structure, status);
+      return await importStructure(await lire());
     } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `qr_receive_failed:${error?.name || 'error'}`, { module: 'qr-ui.js:receive', sev: 'warn' });
-      setStatus(status, error?.qr ? error.message : text.importError);
+      noter('qr_receive_failed', error, 'receive');
+      setStatus(status, error?.qr || error?.share || error?.grille ? error.message : text.importError);
       return false;
     } finally {
       busy = false;
     }
   }
 
-  function uniqueGridName(base) {
-    const names = new Set(allCategories.map((entry) => entry.family));
-    let candidate = base;
-    let index = 2;
-    while (names.has(candidate)) { candidate = `${base.slice(0, 34)} (${index})`; index += 1; }
-    return candidate;
-  }
-
-  function makeCategory(id, name) {
-    return { family: name, id, fr: name, dr: name, ar: name, emoji: '📲', color: '#6B8E7B', colorSoft: '#A9C3B3' };
-  }
-
-  async function saveGridEntry(id, name) {
-    try {
-      const saved = await db.getSetting('obfGrids');
-      const list = Array.isArray(saved) ? saved.filter((entry) => entry && entry.id !== id && /^obf-[a-z0-9]+$/.test(String(entry.id))) : [];
-      await db.setSetting('obfGrids', [...list, { id, name }].slice(-20));
-    } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `qr_grids_save_failed:${error?.name || 'error'}`, { module: 'qr-ui.js', sev: 'warn' });
-    }
-  }
-
-  function confirmImport(text, count) {
-    try {
-      return window.confirm(text.importAsk.replace('%count%', String(count)));
-    } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `qr_confirm_failed:${error?.name || 'error'}`, { module: 'qr-ui.js', sev: 'warn' });
-      return false;
-    }
-  }
-
-  async function importStructure(structure, status) {
+  async function importStructure(structure) {
     const text = qrText(state.lang);
-    const now = Date.now();
-    const id = `obf-${now.toString(36)}`;
-    const name = uniqueGridName(QR_NAME);
-    const { cards } = cardsFromQr(structure, { cat: id, cols: structure.c, now });
-    if (!cards.length) throw Object.assign(new Error(text.importError), { qr: true });
-    if (!confirmImport(text, cards.length)) return false;
-    registerExtraCategory(makeCategory(id, name));
-    await saveGridEntry(id, name);
-    await db.putCards(cards);
-    state.cards = [...state.cards, ...cards];
-    state.cat = id;
-    state.cols = structure.c;
-    state.space = 'talk';
-    if (typeof app.renderSpaces === 'function') app.renderSpaces();
-    if (typeof app.renderAll === 'function') app.renderAll();
-    if (typeof app.saveLayoutFingerprint === 'function') {
-      try {
-        await app.saveLayoutFingerprint(state.cards);
-      } catch (error) {
-        logDiagnostic(LOG_TYPES.JS_RUNTIME, `qr_fingerprint_failed:${error?.name || 'error'}`, { module: 'qr-ui.js', sev: 'warn' });
-      }
-    }
+    const lien = Array.isArray(structure.buttons);
+    const cartes = (n) => `${n} carte${n > 1 ? 's' : ''}`;
+    const id = await proposerGrille(app, {
+      nom: lien ? SHARE_NAME : QR_NAME,
+      origine: lien ? 'share' : 'qr',
+      colonnes: lien ? structure.cols : structure.c,
+      mots: lien ? structure.buttons.map((button) => ({ m: button.m, mot: button.l })) : structure.b.map((button) => ({ m: button.fiche?.m, mot: button.label })),
+      fabriquer: (options) => (lien ? cardsFromShare(structure, options) : cardsFromQr(structure, options)),
+      question: (n) => text.importAsk.replace('%cartes%', cartes(n)).replace('%count%', String(n)),
+    });
+    if (!id) return false;
     setStatus($('#qr-status'), text.imported);
     closeDialog();
     return true;
@@ -432,10 +485,7 @@ export function createQrUi(app) {
   function stopCamera() {
     scannedParts = [];
     if (cameraTimer) { clearInterval(cameraTimer); cameraTimer = 0; }
-    if (cameraStream) {
-      cameraStream.getTracks().forEach((track) => track.stop());
-      cameraStream = null;
-    }
+    camera.fermer();
     const video = $('#qr-video');
     if (video) {
       try { video.pause(); } catch (error) {
@@ -454,22 +504,29 @@ export function createQrUi(app) {
       setStatus(status, text.cameraUnavailable);
       return;
     }
+    const encore = () => Boolean($('#qr-dialog')?.hasAttribute('open')) && video.isConnected;
+    let flux;
     try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      flux = await camera.ouvrir({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
     } catch (error) {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, `qr_camera_refused:${error?.name || 'error'}`, { module: 'qr-ui.js:camera', sev: 'warn' });
       setStatus(status, text.cameraDenied);
       return;
     }
+    if (!flux) return; // fenêtre fermée ou bouton touché deux fois pendant l'attente : la caméra est déjà refermée
+    if (!encore()) { stopCamera(); return; }
     video.hidden = false;
-    video.srcObject = cameraStream;
+    video.srcObject = flux;
     try {
       await video.play();
-    } catch {
+    } catch (error) {
+      if (video.srcObject !== flux) return; // l'écran a été fermé, ou la caméra rouverte, pendant le démarrage
+      noter('qr_video_play_failed', error, 'camera');
       setStatus(status, text.cameraDenied);
       stopCamera();
       return;
     }
+    if (video.srcObject !== flux) return;
     let detector;
     try {
       detector = new Detector({ formats: ['qr_code'] });
@@ -481,14 +538,13 @@ export function createQrUi(app) {
     }
     cameraWarned = false;
     cameraTimer = setInterval(async () => {
-      if (cameraBusy || !cameraStream) return;
+      if (cameraBusy || !camera.ouverte) return;
       cameraBusy = true;
       try {
         const codes = await detector.detect(video);
-        const value = codes && codes.length ? codes[0].rawValue : '';
-        if (value) {
-          const done = await ingestScan(value, status);
-          if (done) stopCamera();
+        for (const code of codes || []) { // Lot AL (A18-11) : tous les QR visibles, pas seulement le premier
+          if (!camera.ouverte) break; // fenêtre fermée pendant la lecture
+          if (await ingestScan(code.rawValue, status)) { stopCamera(); break; }
         }
       } catch (error) {
         // Une image floue ne doit rien casser ; on ne journalise que la première pour ne pas remplir le journal.
