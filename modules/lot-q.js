@@ -1,17 +1,37 @@
 // lot-q.js — Outils partagés du Lot Q (v10.87) : difficulté par étape, distracteurs proches,
 // modèle caché avec bouton « 👀 Revoir », aide plus tardive et lettres/sons proches.
 // Dépendances : level-engine.js (fonctions pures). Aucun réseau, aucune donnée personnelle.
-// API exportée : pickCloseDistractors, modelHideDelayMs, helpDelayBonusMs, autoHelpAllowed,
-//   applyStageHelpDelay, modelMemory, confusableLetters, confusableSounds, applyCase, letterCasing,
+// API exportée : pickCloseDistractors, repondAussi, modelHideDelayMs, helpDelayBonusMs, autoHelpAllowed,
+//   applyStageHelpDelay, modelMemory, confusableLetters, letterFamilyFor, confusableSounds, applyCase, letterCasing,
 //   soundPoolForStage, soundForStage.
 // État partagé : aucun. Journal erreurs : aucun.
 
-import { levelParams } from './level-engine.js';
 export { FIRST_LOOK_MS } from './trial-engine.js'; // Lot AD : temps laissé à l'enfant avant toute aide
 
-// Étape 1 à 6 d'un niveau (même calcul que partout : levelParams(level).stage).
-export function stageOfLevel(level) {
-  return levelParams(level).stage;
+// Lot AL (A10-07, A10-32) : ce mot du catalogue répond-il lui aussi à la question posée ? Si oui, il ne doit jamais
+// être proposé comme piège : l'enfant qui le touche a raison et serait noté « raté ».
+// `question` : la catégorie demandée (« fruits », « repas »… : target.cat) ou une question de FUNCTION_QUESTIONS
+// (« animal », « manger »…). `mot` : un mot de CATALOG ({ id, cat, fn, tag }).
+const PETITES_BETES = ['escargot', 'araignee'];
+const estAnimal = (m) => ['ferme', 'sauvages'].includes(m.cat) || m.tag === 'insecte' || PETITES_BETES.includes(m.id);
+const REPONDENT = {
+  repas: (m) => ['repas', 'fruits', 'legumes'].includes(m.cat),
+  nature: (m) => m.cat === 'nature' || m.cat === 'fruits' || m.cat === 'legumes' || estAnimal(m),
+  sauvages: (m) => m.cat === 'sauvages' || (m.cat === 'nature' && estAnimal(m)),
+  maison: (m) => ['maison', 'cuisine', 'hygiene'].includes(m.cat),
+  cuisine: (m) => m.cat === 'cuisine' || m.tag === 'cuisine',
+  animal: estAnimal,
+  fruit: (m) => m.cat === 'fruits',
+  vetement: (m) => m.cat === 'vetements',
+  vehicule: (m) => m.cat === 'vehicules',
+  manger: (m) => m.cat === 'cuisine' && (m.fn === 'manger' || m.id === 'couteau'),
+  boire: (m) => m.fn === 'boire',
+  dormir: (m) => m.fn === 'dormir',
+  ecrire: (m) => m.fn === 'écrire',
+};
+export function repondAussi(question, mot) {
+  if (!mot) return false;
+  return Object.prototype.hasOwnProperty.call(REPONDENT, question) ? REPONDENT[question](mot) : mot.cat === question;
 }
 
 // Choisit des distracteurs selon l'étape (L Q-01) :
@@ -52,7 +72,7 @@ export function pickCloseDistractors(pool, { count, correct, key = (x) => x, fam
   const take = (arr, n) => arr.splice(0, Math.max(0, Math.min(n, arr.length)));
   const available = c.length + f.length;
   const need = Math.min(want, available);
-  let picked = [];
+  let picked;
   const s = Number(stage) || 1;
   if (s <= 2) {
     picked = take(f, need);
@@ -188,13 +208,19 @@ export function modelMemory({ stage, model, onReveal = null, label = '👀 Revoi
   };
 }
 
-// Lettres proches (L Q-18) : b/d/p/q, m/n, e/f, o/q.
+// Lettres proches (L Q-18) : b/d/p/q, m/n, e/f, o/q. Une lettre peut être dans deux groupes (Q ressemble à P et à O).
 const LETTER_GROUPS = ['BDPQ', 'MN', 'EF', 'OQ', 'بتثني', 'جحخ', 'دذ', 'رزو', 'سش', 'صض', 'طظ', 'عغ', 'فق', 'لاك']; // Lot AE : lettres arabes qui se ressemblent
 export function confusableLetters(letter) {
   const c = String(letter || '').toUpperCase();
-  const group = LETTER_GROUPS.find((g) => g.includes(c));
-  if (!group) return [];
-  return [...group].filter((x) => x !== c);
+  if (c.length !== 1) return [];
+  return [...new Set(LETTER_GROUPS.filter((g) => g.includes(c)).join(''))].filter((x) => x !== c);
+}
+// Famille d'une lettre à trouver, pour pickCloseDistractors : elle-même et ses lettres proches. Lot AL (A10-28) : la
+// famille part de la bonne réponse ; en comparant deux familles, « Q » n'était jamais un piège choisi pour « O ».
+export function letterFamilyFor(answer) {
+  const key = String(answer || '').toUpperCase();
+  const close = new Set([key, ...confusableLetters(key)]);
+  return (letter) => (close.has(String(letter || '').toUpperCase()) ? key : null);
 }
 
 // Sons proches (L Q-21 Q.2) : b/p, d/t, f/v, m/n.

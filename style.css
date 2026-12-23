@@ -3504,7 +3504,6 @@ body:not(.parent) .measure-timer { display: none; }
 .session-announce { position: fixed; top: 12px; inset-inline: 0; margin-inline: auto; width: fit-content; max-width: 90%; background: #FFF8E1; color: #4A4A4A; padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); z-index: 61; }
 .goal-chart { width: 100%; height: auto; max-height: 190px; }
 .goal-chart-card { overflow-x: auto; }
-.g1-wait { visibility: hidden; }
 /* Les choix de lettres et de nombres gardent leur place habituelle quand l'interface est en arabe.
    Une rangée qui épelle un mot suit l'écriture de ce mot : son sens est posé par l'exercice (attribut dir). */
 [dir="rtl"] .letters { direction: ltr; unicode-bidi: isolate; }

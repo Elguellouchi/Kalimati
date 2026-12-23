@@ -14,7 +14,6 @@ import { clinicBar, firstName, midName, ofName, sisterName, onTrial } from './ab
 import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from './friends.js';
 import { SECTIONS, GOALS, goalById, goalsOf } from './goals.js';
 import { evaluate } from './progress.js';
-import { nour } from './nour.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
 // v10.9 (lot A) : jeux = cartes non masquées seulement ; minuteurs d'aide coupés en quittant l'écran.
@@ -30,11 +29,11 @@ import { EXERCISES as QRT } from './ex-academic.js';
 import { EXERCISES as S } from './ex-writing.js';
 import { EXERCISES as UZ, mealTitle } from './ex-autonomy.js';
 import { ONLINE_EXERCISES as ONLINE_BASE } from './ex-online.js';
-import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL, levelParams, followsLevel } from './levels.js';
+import { levelHeader, onLevelChange, levelOf, TRIALS_PER_LEVEL, levelParams, followsLevel, jeuPret } from './levels.js';
 import { orthoScreen } from './ex-ortho.js';
 import { hygieneHubScreen } from './ex-hygiene.js';
 import { ateliersScreen } from './ateliers-n3.js';
-import { tx, sectionLabel, goalTitle, routineText } from './section-i18n.js';
+import { tx, goalTitle, routineText } from './section-i18n.js';
 import { cardWord } from './languages.js';
 import { isStudyMode } from './study-mode.js';
 import { effectiveChoices } from './level-engine.js';
@@ -225,8 +224,10 @@ export async function evaluateAll() {
 export function createNavigator(app) {
   const history = [];
   let cleanups = [];
+  let visites = 0; // augmente à chaque écran quitté
 
   const runCleanups = () => {
+    visites += 1;
     // === [DEBUT MODIF v10.9-lot-A : Arrêt immédiat des minuteurs d'aide et de démo en quittant l'écran] ===
     stopAllChoiceTimers();
     // === [FIN MODIF v10.9-lot-A] ===
@@ -312,6 +313,11 @@ export function createNavigator(app) {
         return h('div', { class: 'screen' }, header(''), h('p', { class: 'ask' }, tx('exerciseUnavailable', app.state.lang, { msg: '' })));
       }
     }
+    // Lot AL (A10-01) : la mémoire des images et le niveau sont lus AVANT de choisir la première image ; sinon le jeu
+    // repartait d'une mémoire vide et l'écrivait. Écran quitté pendant la lecture : le jeu ne démarre pas en cachette.
+    const ouverture = visites;
+    await jeuPret(goalId);
+    if (ouverture !== visites) return h('div', { class: 'screen' });
     const goal = goalById(goalId);
     let local = []; // nettoyages propres à l'exercice affiché (micro, caméra, minuteurs)
     const mount = () => {

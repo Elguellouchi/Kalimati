@@ -5,13 +5,13 @@
 // État partagé : aucun.
 import * as db from '../db.js';
 import { h, btn, dayKey } from './util.js';
-import { profile, saveProfile, isHardDay, setHardDay } from './aba.js';
+import { saveProfile, isHardDay, setHardDay } from './aba.js';
 import { arabicText as enArabe } from './ecran-arabe.js';
 import { goalChartData, goalChartSvg, decisionTips, recordSwitch, switchLog } from './goal-charts.js';
-import { SESSION_LENGTHS, sessionLength } from './session-plan.js';
+import { SESSION_LENGTHS } from './session-plan.js';
 import {
-  setSessionLengthFor, helpTypeFor, setHelpTypeFor,
-  TRIAL_SWITCHES, trialSwitchesFor, setTrialSwitchFor,
+  sessionLengthFor, setSessionLengthFor, helpTypeFor, setHelpTypeFor,
+  trialSwitchesFor, setTrialSwitchFor,
   equalPraiseFor, setEqualPraise, refreshTrialSwitches,
 } from './choice-trial.js';
 import { GOALS } from './goals.js';
@@ -328,7 +328,7 @@ export function lotRSettingsBox() {
   };
   const sel = h('select', { 'aria-label': 'Longueur de la séance' },
     SESSION_LENGTHS.map((n) => h('option', { value: n }, n === 0 ? 'Sans limite' : `${n} essais${n === 8 ? ' (séance courte)' : n === 12 ? ' (par défaut)' : ''}`)));
-  sel.value = String(sessionLength(profile));
+  sel.value = String(sessionLengthFor()); // Lot AL (A10-27) : la durée vraiment utilisée par les jeux
   sel.onchange = async () => {
     try {
       const n = Number(sel.value);

@@ -13,6 +13,7 @@ import * as db from '../db.js';
 import { h, btn } from './util.js';
 import { searchPictograms, downloadPictogram } from './arasaac.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js'; // v10.8
+import { setRegard } from './temps-acces.js'; // Lot AL (A10-06) : les jeux laissent le temps de fixer avant d'aider
 
 const EYE_KEY = 'eyeTrackingConfig';
 const INSTALLED_PACKS_KEY = 'installedThematicPacks';
@@ -45,6 +46,7 @@ export async function loadEyeTracking() {
     eyeCfg.headCamera = false;
     await db.setSetting(EYE_KEY, eyeCfg);
   }
+  setRegard(eyeCfg.dwellMs);
   applyEyeTrackingStyles();
   initDwellListener();
   if (eyeCfg.headCamera && !IS_IOS) startHeadTrackingCamera().catch(() => {});
@@ -451,6 +453,7 @@ export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
     const dwellSelect = h('select', {
       onchange: async (e) => {
         eyeCfg.dwellMs = Number(e.target.value) || 0;
+        setRegard(eyeCfg.dwellMs);
         await db.setSetting(EYE_KEY, eyeCfg);
         clearDwell();
         statusNote.textContent = eyeCfg.dwellMs
@@ -489,6 +492,7 @@ export function eyeTrackingAndPacksBox({ onCardsAdded } = {}) {
         if (eyeCfg.headCamera) {
           try {
             if (!eyeCfg.dwellMs) eyeCfg.dwellMs = 1200;
+            setRegard(eyeCfg.dwellMs);
             await startHeadTrackingCamera();
             statusNote.textContent = '📷 Suivi de tête local activé (100 % dans le téléphone, aucune image envoyée).';
           } catch (err) {

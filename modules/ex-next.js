@@ -14,7 +14,7 @@ import { speak, sayWordIn, aSaVoix, recognizeSpeech, canRecognizeSpeech, SPEECH_
 import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, midSister, people, profile } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
-import { choiceBoard, sequenceBoard, tokenBoard, praise, bigCard, autoNext, getGameChoiceCount } from './widgets.js';
+import { choiceBoard, sequenceBoard, tokenBoard, praise, bigCard, autoNext, getGameChoiceCount, getFixedChoiceCount } from './widgets.js';
 import { visualTimer, hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop, SHAPES, LOWER_LETTERS } from './ex-writing.js';
@@ -31,7 +31,7 @@ import { getActiveLang } from './section-i18n.js';
 import { arabicText, sansHomonymes } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; import { nomLettre } from './lettres-arabe.js'; // Lots AE, AJ
 import { leMot, unMot, leGrand, horsGroupe, personne, dePersonne, enTete } from './articles-fr.js';
-import { getTrialState, pickTarget } from './choice-trial.js';
+import { getTrialState, pickTarget, pendingTransferTarget } from './choice-trial.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // ---------- Outils communs ----------
@@ -44,9 +44,9 @@ const pool = (goalId, filter) => sansHomonymes(conceptsForLevel(P(goalId).catalo
 // choicesN : nombre de choix du niveau, borné par min/max (max 8 par défaut).
 // choicesWant : images à fournir au plateau, nombre du niveau + 1 de marge (plafonné à 8) pour la règle des 8 essais.
 const choicesN = (goalId, min = 2, max = 8) => Math.max(min, Math.min(max, P(goalId).choices));
-const choicesWant = (goalId) => Math.min(8, P(goalId).choices + 1);
+const choicesWant = (goalId) => Math.min(8, Math.max(P(goalId).choices + 1, Number(getFixedChoiceCount()) || 0)); // Lot AL (A10-15) : « Toujours 4 » demande 4 images dès le niveau 1
 const emojiTile = (emoji, variant = 0) => { const s = h('span', { class: 'visual concept-visual' }); s.append(gameSvg(emojiSvg(emoji, variant))); return s; };
-const pic = (c, style = 'picto') => conceptVisual(c, { style });
+const pic = (c, style = 'picto', famille = true) => conceptVisual(c, { style, famille });
 const say = (text) => setTimeout(() => speak(text), 300);
 const askLine = (text, dit = text) => h('p', { class: 'ask' }, text, btn('🔊', () => speak(dit), 'ghost tiny')); // Lot AJ : dit = ce que la voix lit
 const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
@@ -263,17 +263,17 @@ const b9 = () => trialLoop((next) => {
 });
 
 const b10 = choiceGame('B.10', (rand, p, pick) => {
-  const groups = GROUPS.filter((g) => g.items.length >= 5);
-  const [g1, g2] = rSample(rand, groups, 2);
+  const groups = GROUPS.filter((g) => g.items.length >= 5); const du = String(pendingTransferTarget('B.10') || '').split('/'); // Lot AL (A10-09) : l'intrus raté doit revenir, donc son groupe aussi
+  const [h1, h2] = rSample(rand, groups, 2); const g1 = groups.find((g) => g.id === du[0]) || h1; const g2 = g1 === h2 ? h1 : h2;
   const same = rSample(rand, g1.items, choicesWant('B.10') - 1);
   const outside = g2.items.filter((c) => !g1.items.includes(c));
-  const oddPool = outside.length ? outside : CATALOG.filter((c) => !g1.items.includes(c));
+  const oddPool = [...(outside.length ? outside : CATALOG.filter((c) => !g1.items.includes(c))), ...CATALOG.filter((c) => c.id === du[1] && !g1.items.includes(c) && !outside.includes(c))];
   // L S-06 : le moteur choisit l'intrus (clé « groupe/intrus » comme item enregistré).
   const pickedOdd = pick(oddPool.map((c) => `${g1.id}/${c.id}`), () => `${g1.id}/${rPick(rand, oddPool).id}`);
   const odd = oddPool.find((c) => `${g1.id}/${c.id}` === pickedOdd.id) || rPick(rand, oddPool);
   // Lot AE : à deux images, il n'y a pas d'intrus ; il en faut au moins trois, même au niveau 1.
   return { ask: 'Trouve l’intrus', count: Math.max(3, getGameChoiceCount('B.10')), item: `${g1.id}/${odd.id}`, word: odd.fr,
-    choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
+    choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c, 'picto', false) })) }; // une photo de famille parmi des dessins ferait un faux intrus
 });
 
 const NATURAL = [[['🥚', 'œuf'], ['🐣', 'poussin'], ['🐔', 'poule']], [['🌱', 'graine'], ['🌿', 'jeune plante'], ['🌻', 'fleur']], [['🥣', 'préparer'], ['🍰', 'gâteau'], ['😋', 'manger']], [['😴', 'dormir'], ['⏰', 'réveil'], ['🥐', 'petit-déjeuner']], [['🍎', 'pomme entière'], ['🔪', 'couper'], ['🍽️', 'manger']]];
@@ -577,8 +577,8 @@ const p4 = choiceGame('P.4', (rand, p, pick) => {
   const allP4 = pool('P.4', (c) => c.cat !== 'formes');
   const { target, set, kind } = pickSet(pick, rand, allP4, (c) => c.id, choicesWant('P.4'));
   prefetch(set);
-  const modelStyle = kind === 'probe-generalisation' ? 'picto' : 'photo';
-  return { ask: 'Trouve le même en dessin', item: target.id, word: target.fr, form: modelStyle, top: h('div', { class: 'big-card model-card' }, pic(target, modelStyle)), choices: set.map((c) => ({ correct: c === target, render: () => conceptVisual(c, { style: 'drawing', variant: 2 }) })) };
+  const modelStyle = kind === 'probe-generalisation' || kind === 'generalisation' ? 'picto' : 'photo'; // Lot AL (A10-25)
+  return { ask: 'Trouve le même en dessin', item: target.id, word: target.fr, form: modelStyle, top: h('div', { class: 'big-card model-card' }, pic(target, modelStyle, modelStyle === 'photo')), choices: set.map((c) => ({ correct: c === target, render: () => conceptVisual(c, { style: 'drawing', variant: 2 }) })) };
 });
 
 // ---------- Q, R, S, T : académique ----------

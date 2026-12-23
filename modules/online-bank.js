@@ -1,10 +1,10 @@
 // online-bank.js — Banque d'images en ligne : pictogrammes ARASAAC (jusqu'à 4 par mot) et photo réelle Wikipédia.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, visuals.js, images-jeux.js, network-policy.js, net-fetch.js.
-// API exportée : loadOnlineLookupSetting, setOnlineLookupAllowed, cachedVisuals, fetchOnlineVisuals, prefetch, emojiSvg, conceptVisual, cacheSize, isOnline, ONLINE_LOOKUP_KEY…
-// État partagé : aucun.
-// Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Dépendances : db.js, util.js, visuals.js, images-jeux.js, network-policy.js, net-fetch.js, error-log.js.
+// API exportée : loadOnlineLookupSetting, setOnlineLookupAllowed, cachedVisuals, fetchOnlineVisuals, prefetch, emojiSvg, conceptVisual, isOnline, ONLINE_LOOKUP_KEY…
+// État partagé : réglage « recherches permises », images déjà lues (memory) et recherches en cours (pending).
+// Journal erreurs : LOG_TYPES.JS_RUNTIME, sans le mot cherché (Lot AL, A10-30).
+// Tests : tools/test-lot-al-a10.mjs et e2e généraux.
 // Banque d'images en ligne : pictogrammes ARASAAC (jusqu'à 4 par mot) et photo réelle Wikipédia.
 // Seul le mot cherché part sur internet. Tout est gardé dans IndexedDB (online_cache) pour le mode hors ligne.
 // Si rien n'arrive en 1,5 s, on affiche aussitôt une image de secours (emoji dessiné), sans bloquer l'exercice.
@@ -16,6 +16,7 @@ import { drawMark, gameSvg } from './images-jeux.js';
 import { hasPhoto, renderVisual } from './visuals.js';
 import { isTeamMode } from './network-policy.js';
 import { fetchWithTimeout } from './net-fetch.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const ARASAAC_SEARCH = 'https://api.arasaac.org/v1/pictograms/fr/search/';
 const ARASAAC_IMAGE = (id) => `https://static.arasaac.org/pictograms/${id}/${id}_300.png`;
@@ -38,6 +39,8 @@ export async function setOnlineLookupAllowed(value) {
   await db.setSetting(ONLINE_LOOKUP_KEY, lookupAllowed);
 }
 
+const noter = (code) => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/online-bank.js', sev: 'warn' });
+
 const memory = new Map(); // id → { pictos: [url], photo: url | null }
 const pending = new Map();
 
@@ -56,9 +59,9 @@ async function downloadPictos(concept) {
     const response = await fetchWithTimeout(`${ARASAAC_SEARCH}${encodeURIComponent(concept.fr)}`);
     if (!response.ok) return [];
     const ids = (await response.json()).slice(0, MAX_PICTOS).map((p) => p._id);
-    const blobs = await Promise.all(ids.map((id) => fetchBlob(ARASAAC_IMAGE(id)).catch(() => null)));
+    const blobs = await Promise.all(ids.map((id) => fetchBlob(ARASAAC_IMAGE(id)).catch(() => { noter('caught_pictogramme_non_telecharge'); return null; })));
     return blobs.filter(Boolean);
-  } catch { return []; }
+  } catch { noter('caught_recherche_pictogrammes'); return []; }
 }
 
 async function downloadPhoto(concept) {
@@ -68,7 +71,7 @@ async function downloadPhoto(concept) {
     const data = await response.json();
     const source = data.thumbnail && data.thumbnail.source;
     return source ? await fetchBlob(source) : null;
-  } catch { return null; }
+  } catch { noter('caught_recherche_photo'); return null; }
 }
 
 function remember(id, record) {
@@ -80,8 +83,10 @@ function remember(id, record) {
 // Images déjà connues (mémoire puis IndexedDB), sans réseau.
 export async function cachedVisuals(concept) {
   if (memory.has(concept.id)) return memory.get(concept.id);
-  const record = await db.getOnlineCache(concept.id).catch(() => null);
-  return record ? remember(concept.id, record) : null;
+  const record = await db.getOnlineCache(concept.id).catch(() => { noter('caught_images_gardees_illisibles'); return null; });
+  if (!record) return null;
+  // Image gardée abîmée : on fait comme si elle n'existait pas. En ligne, elle est retéléchargée et remplacée.
+  try { return remember(concept.id, record); } catch { noter('caught_image_gardee_abimee'); return null; }
 }
 
 // Images d'un mot : cache, sinon téléchargement (en ligne seulement), mis en cache pour toujours.
@@ -93,16 +98,15 @@ export async function fetchOnlineVisuals(concept) {
     pending.set(concept.id, (async () => {
       const [pictos, photo] = await Promise.all([downloadPictos(concept), downloadPhoto(concept)]);
       const record = { key: concept.id, pictos, photo, ts: Date.now() };
-      if (pictos.length || photo) await db.putOnlineCache(record).catch(() => {});
-      pending.delete(concept.id);
+      if (pictos.length || photo) await db.putOnlineCache(record).catch(() => noter('caught_image_en_ligne_non_gardee'));
       return remember(concept.id, record);
-    })());
+    })().finally(() => pending.delete(concept.id)));
   }
   return pending.get(concept.id);
 }
 
 // Prépare les images des mots d'un essai pendant que l'enfant regarde (sans attendre).
-export function prefetch(concepts) { if (lookupAllowed && isTeamMode() && isOnline()) concepts.forEach((c) => { fetchOnlineVisuals(c).catch(() => {}); }); }
+export function prefetch(concepts) { if (lookupAllowed && isTeamMode() && isOnline()) concepts.forEach((c) => { fetchOnlineVisuals(c).catch(() => noter('caught_image_en_ligne')); }); }
 
 // ---------- Images de secours dessinées (variantes : couleur de fond, taille, angle, miroir) ----------
 const BACKGROUNDS = ['#FDE7EF', '#E3F4EF', '#FFF3D6', '#E3ECFB', '#F1E6FA', '#E8F5E9'];
@@ -116,18 +120,21 @@ export function emojiSvg(item, variant = 0) { // item : emoji seul ou mot du cat
 }
 
 // Élément image d'un mot. style : 'best' (photo du parent > photo réelle > picto > dessin), 'photo', 'picto', 'picto2', 'drawing'.
-export function conceptVisual(concept, { style = 'best', variant = 0, size = '' } = {}) {
+// Lot AL (A11-25) : la photo mise par la famille passe d'abord dans 'best', 'photo' et 'picto', comme promis dans la
+// galerie. Jamais dans 'picto2' ni 'drawing' : les jeux « même objet, deux images différentes » s'en servent justement
+// pour montrer AUTRE chose. `famille: false` demande cette autre image pour les autres styles.
+export function conceptVisual(concept, { style = 'best', variant = 0, size = '', famille = true } = {}) {
   const box = h('span', { class: `visual concept-visual ${size}`.trim(), dataset: { concept: concept.id } });
   const parentKey = `obj:${concept.id}`;
   const showDrawing = () => { box.replaceChildren(gameSvg(emojiSvg(concept, variant))); };
   const show = (url) => { box.replaceChildren(h('img', { src: url, alt: '', class: 'visual-photo', loading: 'lazy' })); };
-  if (style === 'best' && hasPhoto(parentKey)) return renderVisual({ vkey: parentKey, emoji: concept.emoji, label: concept.fr }, { button: false });
+  if (famille && ['best', 'photo', 'picto'].includes(style) && hasPhoto(parentKey)) return renderVisual({ vkey: parentKey, emoji: concept.emoji, label: concept.fr }, { button: false });
   showDrawing();
   if (style === 'drawing') return box;
   withTimeout(fetchOnlineVisuals(concept), QUICK_MS).then((v) => {
-    if (!v) { fetchOnlineVisuals(concept).then((late) => late && apply(late)); return; }
-    apply(v);
-  });
+    if (!v) return fetchOnlineVisuals(concept).then((late) => late && apply(late));
+    return apply(v);
+  }).catch(() => noter('caught_image_en_ligne')); // le dessin de secours reste affiché
   function apply(v) {
     const pick = {
       photo: v.photo || v.pictos[0],
@@ -139,5 +146,3 @@ export function conceptVisual(concept, { style = 'best', variant = 0, size = '' 
   }
   return box;
 }
-
-export async function cacheSize() { return (await db.getAllOnlineKeys().catch(() => [])).length; }

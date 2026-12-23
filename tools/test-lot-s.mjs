@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   defaultTrialState, normalizeTrialState, planNextTrial, scheduleTransfer, applyTrial,
-  celebrationFor, levelGate, stageGate, reviewDue, probeDue, stageReviewSuggestion,
+  celebrationFor, levelGate, stageGate, stageReviewSuggestion,
   helpDelayFor, daysBetween,
 } from '../modules/trial-engine.js';
 import * as exI18n from '../modules/ex-i18n.js';
@@ -25,6 +25,19 @@ const stripComments = (src) => String(src || '')
   .replace(/([^:])\/\/.*$/gm, '$1');
 const seeded = (n) => { let a = n >>> 0; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; };
 const load = async (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+
+// Lot AL (A10-33) : ces contrôles passaient par des fonctions que l'application n'appelait jamais (nextTarget, isNewTarget,
+// reviewDue, probeDue). Ils passent maintenant par planNextTrial et helpDelayFor, le vrai chemin des jeux.
+const horsEchauffement = (s, day) => ({ ...s, session: { ...s.session, day, warmup: 2, planned: 0, probeDay: null, probeTarget: null, lastReviewPlanned: null } });
+const auCalme = (s, day) => ({ ...horsEchauffement(s, day), pendingTransfer: null, pendingGeneralisation: null, recentOutcomes: [] });
+const reviewDue = (s, day) => {
+  const r = planNextTrial(auCalme(s, day), Object.keys(s.targets), { rand: () => 0, day, settings: { probes: false } });
+  return r.kind === 'review' ? r.targetId : null;
+};
+const probeDue = (s, day) => {
+  const r = planNextTrial(auCalme(s, day), Object.keys(s.targets), { rand: () => 0, day, settings: { stage: 3, reviews: false } });
+  return r.kind.startsWith('probe-') ? { kind: r.kind, targetId: r.targetId } : null;
+};
 
 const results = { pass: 0, fail: 0, failures: [] };
 async function check(name, fn) {
@@ -736,8 +749,9 @@ await check('interrupteurs : 6 réglages par défaut actifs, noms figés, chacun
   assert.deepEqual(spOff, { type: 'full', star: false, banner: true, confetti: 18 }, 'soloPraise coupé : réussite aidée = même bravo, sans étoile');
   await ct.setTrialSwitchFor('LS-SW-SP3', 'soloPraise', false, { persist: false });
   ct.setTrialState('LS-SW-SP3', defaultTrialState());
-  ct.observeRecordedTrial({ goalId: 'LS-SW-SP3', result: 'prompt', day: '2026-12-16', meta: { target: 'x', kind: 'target', stage: 2 } });
-  assert.deepEqual(globalThis.__kaliCelebration, { type: 'full', star: false, banner: true, confetti: 18 }, 'grand bravo réel enregistré sans étoile quand soloPraise est coupé');
+  // Lot AL (A10-11) : la fête d'un essai enregistré est renvoyée ; elle n'est plus posée en retard pour le jeu suivant.
+  const reel = ct.observeRecordedTrial({ goalId: 'LS-SW-SP3', result: 'prompt', day: '2026-12-16', meta: { target: 'x', kind: 'target', stage: 2 } });
+  assert.deepEqual(reel, { type: 'full', star: false, banner: true, confetti: 18 }, 'grand bravo réel enregistré sans étoile quand soloPraise est coupé');
   // equalPraise global : même effet pour tous les jeux.
   ct.resetChoiceTrialCache();
   await ct.setEqualPraise(true, { persist: false });
@@ -755,7 +769,8 @@ await check('interrupteurs : 6 réglages par défaut actifs, noms figés, chacun
   assert.match(levelsCode, /if \(!countsForLevel\(trial\)\) return;/, 'applyOne ignore les types non comptés');
   assert.match(levelsCode, /canFinishLevel:\s*gatesOn\s*\?\s*gate\.canFinishLevel\s*:\s*true/, 'porte de niveau coupée sans gates');
   assert.match(levelsCode, /if \(gatesOn && event === 'levelup'\)/, 'porte de palier coupée sans gates');
-  assert.match(levelsCode, /if \(gatesOn && \(event === 'star' \|\| event === 'hold' \|\| event === 'levelup'\)\)/, 'descente douce coupée sans gates');
+  // Lot AL (A10-04) : la descente est vérifiée après chaque essai ('trial' = essai sans étoile), sinon elle n'arrivait qu'après une réussite.
+  assert.match(levelsCode, /if \(gatesOn && \(event === 'trial' \|\| event === 'star' \|\| event === 'hold' \|\| event === 'levelup'\)\)/, 'descente douce coupée sans gates, vérifiée après chaque essai');
   // fadeHelp : la règle doit être lue quelque part dans le chemin réel (pas seulement déclarée).
   const ctCode = stripComments(read('modules/choice-trial.js'));
   const widgetsCode = stripComments(read('modules/widgets.js'));

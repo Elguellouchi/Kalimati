@@ -7,7 +7,7 @@
 // Tests : couvert par les e2e généraux.
 // Composants réutilisés par les exercices : choix sans erreur, séquences, jetons, tri, vidéo modèle.
 import * as db from '../db.js';
-import { h, btn, shuffle } from './util.js';
+import { h } from './util.js';
 import { speak, sayTargetWord } from '../speech.js'; import { attendreSilence } from './file-voix.js';
 import { setCalmModeAudio, isCalmModeAudio } from '../media.js';
 import { nour } from './nour.js';
@@ -15,16 +15,16 @@ import { renderVisual } from './visuals.js';
 import { addStar } from './rewards-kids.js';
 import { setHiddenConceptSlugs, slug } from './catalog.js';
 import { cardPassesReviewFilter } from './lexique-rules.js';
-import { tx, getActiveLang } from './section-i18n.js';
+import { getActiveLang } from './section-i18n.js';
 import { boardWords, stepIn } from './word-lang.js'; // Lot AD : mot montré et dit dans la langue de l'enfant
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed, FIRST_LOOK_MS } from './lot-q.js';
 import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf, boardKind, boardAwardsStar } from './choice-trial.js';
+import { attenteAcces } from './temps-acces.js';
 import { maybeSessionUI } from './session-plan.js';
 import {
-  MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, ADAPT_UP_THRESHOLD, ADAPT_DOWN_THRESHOLD,
-  normalizeTrialScore, computeAdaptiveChoiceCount as computeAdaptiveChoiceCountPure,
+  MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, normalizeTrialScore, computeAdaptiveChoiceCount as computeAdaptiveChoiceCountPure,
 } from './choice-level.js';
 
 // Lot AL : jetons, tri, compteur, vidéo modèle et onglets vivent dans widgets-jeux.js (plafond de 800 lignes).
@@ -296,7 +296,8 @@ export function getGameChoiceCount(gameId, { availableCount = MAX_CHOICES, fallb
     levelChoices: ctx ? ctx.choices : null,
   });
   // Lot R (L R-27) : 2 images aux niveaux 1 à 10, 3 images de 11 à 50, sans marge adaptative.
-  if (ctx && ctx.level <= 50 && Number(ctx.choices) <= 3) return effectiveChoices(ctx.level, adaptive);
+  // Lot AL (A10-15) : le réglage de l'adulte (« Toujours 2, 3 ou 4 ») passe avant cette règle.
+  if (fixedChoiceCountState === 'auto' && ctx && ctx.level <= 50 && Number(ctx.choices) <= 3) return effectiveChoices(ctx.level, adaptive);
   return adaptive;
 }
 
@@ -622,7 +623,7 @@ export function choiceBoard({
     const stage = ctx ? levelParams(ctx.level).stage : 1;
     if (!hasSeenGameDemo(gId)) {
       markGameDemoSeen(gId);
-      if (autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) demoTimer = setTimeout(playSilentDemo, Math.max(0, Number(demoDelayMs) || 0));
+      if (autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) demoTimer = setTimeout(playSilentDemo, Math.max(0, Number(demoDelayMs) || 0) + attenteAcces(buttons.length)); // Lot AL (A10-06)
       else scheduleHelp();
     } else scheduleHelp();
   }

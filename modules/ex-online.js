@@ -14,7 +14,7 @@ import { speak, sayWordIn } from '../speech.js';
 import { nomLettre } from './lettres-arabe.js'; // Lot AJ
 import { ratingPanel, childName } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
-import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
+import { choiceBoard, sorter, praise, autoNext, getFixedChoiceCount } from './widgets.js';
 import { hourglass } from './timer.js';
 import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
@@ -23,12 +23,11 @@ import { effectiveChoices } from './level-engine.js';
 import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
-import { PAIRS } from './content.js';
-import { LETTERS as PEI_LETTERS, VERBS } from './content.js';
+import { PAIRS, VERBS } from './content.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
-import { pickCloseDistractors, modelMemory, confusableLetters, letterCasing, applyCase } from './lot-q.js';
-import { letterPoolForLevel, g1ModelDelayMs } from './lot-r-exercices.js';
+import { pickCloseDistractors, modelMemory, letterFamilyFor, letterCasing, applyCase } from './lot-q.js';
+import { letterPoolForLevel } from './lot-r-exercices.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
@@ -44,7 +43,7 @@ const pool = (goalId, filter) => sansHomonymes(conceptsForLevel(params(goalId).c
 // Nombre de choix demandé par le jeu : suit le niveau (2 à 8), sans minimum forcé à 4.
 // Le jeu fournit un candidat de marge (+1, plafonné à 8) pour que la règle des 8 essais puisse ajouter une image.
 const cap = (n, max) => Math.max(2, Math.min(max, n));
-const wantChoices = (p) => cap(p.choices + 1, 8);
+const wantChoices = (p) => cap(Math.max(p.choices + 1, Number(getFixedChoiceCount()) || 0), 8); // Lot AL (A10-15) : « Toujours 4 » demande 4 images dès le niveau 1
 // v10.45 : « Compte les voitures » (et non « les voiture »). Pluriel français simple ; dans « pomme de terre », seul le 1er mot change.
 const IRREGULAR_PLURAL = { oeil: 'yeux', œil: 'yeux', bal: 'bals', pneu: 'pneus', bleu: 'bleus', chou: 'choux', genou: 'genoux', bijou: 'bijoux', caillou: 'cailloux', hibou: 'hiboux', jouet: 'jouets' };
 export function frPlural(word = '') {
@@ -112,9 +111,9 @@ function b1() {
     // Étape 1 : dessin ↔ dessin ; étape 2 : pictogramme ↔ autre pictogramme ; étape 3 et plus : photo ↔ picto.
     const stageStyles = stageN <= 1 ? ['drawing', 'drawing']
       : (stageN === 2 ? ['picto', 'picto2'] : ['photo', 'picto']);
-    // Sonde de généralisation : une autre forme d'image (dessin, photo, picto) quand elle existe.
+    // Généralisation (sonde ou essai, Lot AL A10-25) : une autre forme d'image (dessin, photo, picto) quand elle existe.
     let styles = stageStyles;
-    if (picked.kind === 'probe-generalisation') {
+    if (picked.kind === 'probe-generalisation' || picked.kind === 'generalisation') {
       const seenForms = (((getTrialState('B.1').targets || {})[target.id]) || {}).forms || [];
       const options = [['drawing', 'photo'], ['picto', 'drawing'], ['photo', 'picto2']];
       styles = options.find((o) => !seenForms.includes(o[1])) || rPick(rand, options);
@@ -126,7 +125,7 @@ function b1() {
     let boardEl = null;
     const model = h('div', { class: 'big-card model-card' }, conceptVisual(target, { style: modelStyle }));
     const { element: modelEl, memory } = memoryModel(stageN, model, () => { if (boardEl && boardEl.markHelped) boardEl.markHelped(); });
-    const choice = (c, correct) => ({ correct, targetId: c.id, word: c.fr, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant }) });
+    const choice = (c, correct) => ({ correct, targetId: c.id, word: c.fr, render: () => conceptVisual(c, { style: answerStyle, variant: answerVariant, famille: false }) }); // Lot AL (A11-25) : la photo de la famille est le modèle ; la réponse montre une autre image du même objet
     const after = h('div', { class: 'row center' });
     const mode = stageN <= 1 ? 'dessin' : (stageN === 2 ? 'picto' : 'photo');
     const ask = askTx('B.1', 'Trouve le même :', p);
@@ -391,7 +390,7 @@ function c2() {
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
-      choiceBoard({ gameId: 'C.2', targetId: target.id, targetWord: target.fr, choices: [target, ...others].map((c) => ({ correct: c === target, targetId: c.id, word: c.fr, render: () => conceptVisual(c, { style: 'picto' }) })),
+      choiceBoard({ gameId: 'C.2', targetId: target.id, targetWord: target.fr, choices: [target, ...others].map((c) => ({ correct: c === target, targetId: c.id, word: c.fr, render: () => conceptVisual(c, { style: 'picto', famille: !/color/i.test(kind) }) })), // question de couleur : la pomme de la photo de famille peut être verte
         cols: Math.min(4, others.length + 1), praise: praiseTx('C.2', 'Bravo !', p), onAnswer: (first, choice, outcome) => {
           rateFromOutcome('C.2', outcome, { item: target.id, meta: { ask, question: kind, level: p.level, stage: stageN } });
           after.replaceChildren(nextBtn(next));
@@ -473,13 +472,7 @@ function g1() {
     progress.textContent = `Image ${index + 1}/${G1_ROUND}`;
     const visual = item.verb ? h('span', { class: 'emoji' }, item.emoji) : conceptVisual(item, { style: 'best' });
     const bigCard = h('div', { class: 'big-card' }, visual);
-    // Lot R (L R-26) : modèle immédiat aux présentations 1-2, puis 2 s, 4 s, puis sablier 5 s ; aucun chrono bloquant.
-    const g1Presentations = (getTrialState('G.1').targets[item.id] || {}).presentations || 0;
-    const revealDelay = g1ModelDelayMs(g1Presentations);
-    if (revealDelay > 0) {
-      bigCard.classList.add('g1-wait');
-      setTimeout(() => { bigCard.classList.remove('g1-wait'); }, revealDelay);
-    }
+    // Lot AL (A10-22) : l'image est là tout de suite, à chaque fois (avant, elle restait cachée 2, 4 ou 5 s). Aucun chrono bloquant.
     stage.replaceChildren(bigCard, glass.element,
       h('details', {}, h('summary', {}, expected.label), h('p', { class: 'adult-text' }, expected.text)),
       ratingPanel('G.1', { item: item.id, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: () => { index += 1; draw(); } }));
@@ -490,11 +483,6 @@ function g1() {
 }
 
 // ---------- Q.1 : 10 lettres du PEI, puis les 26 ; lettres proches, casses et initiale (L Q-01, Q-18) ----------
-// Famille de lettres proches : b/d/p/q, m/n, e/f, o/q.
-const letterFamily = (letter) => {
-  const close = confusableLetters(letter);
-  return close.length ? [letter, ...close].sort().join('') : null;
-};
 function q1() {
   return trialLoop((next) => {
     const p = params('Q.1');
@@ -519,7 +507,7 @@ function q1() {
     const basePool = letters.includes(letter) ? letters : alphabet;
     const count = wantChoices(p) - 1;
     const others = stageN >= 3
-      ? pickCloseDistractors(basePool, { count, correct: letter, key: (l) => l, family: letterFamily, stage: stageN, rand })
+      ? pickCloseDistractors(basePool, { count, correct: letter, key: (l) => l, family: letterFamilyFor(letter), stage: stageN, rand })
       : rSample(rand, basePool.filter((l) => l !== letter), count);
     if (!others.length && basePool.length > 1) others.push(...rSample(rand, basePool.filter((l) => l !== letter), 1));
     // La consigne suit la casse du modèle affiché (L Q-18).

@@ -1,9 +1,11 @@
 // trial-engine.js — Moteur pur des essais, cibles, positions, aides et célébrations (Lot R, v10.88).
 // Sans DOM, sans base, sans réseau, sans horloge : le jour est toujours passé par l'appelant.
 // Exigences : L R-03, R-04, R-05, R-06, R-07, R-09, R-10, R-11, R-12, R-15, R-16, R-17, R-18, R-19, R-20, R-29, R-30, R-32.
-// API exportée : defaultTrialState, normalizeTrialState, nextTarget, balancedPosition, notePosition,
-//   helpDelayFor, isNewTarget, applyTrial, levelGate, stageGate, stepDown, reviewDue, probeDue,
+// API exportée : defaultTrialState, normalizeTrialState, balancedPosition, notePosition,
+//   helpDelayFor, applyTrial, levelGate, stageGate, stepDown, replayTarget,
 //   errorlessOpacity, adjustErrorless, trialTargetId, countDistinctTargets, MAX_TARGETS.
+// Lot AL : planNextTrial est le seul choix de cible (nextTarget, reviewDue, probeDue et isNewTarget, que
+//   l'application n'appelait jamais, sont retirés) ; replayTarget refait la mémoire d'une image après une correction.
 // Lot S (v10.89) : contrat figé — planNextTrial, scheduleTransfer, celebrationFor.
 //   planNextTrial(state, pool, { rand, day, settings }) -> { targetId, kind, state }
 //     kind : 'target' | 'transfer' | 'warmup' | 'review' | 'probe-maintien' | 'probe-generalisation'
@@ -14,7 +16,8 @@
 // Lot S (paquet A) : ajout de stageReviewSuggestion(state) pour lire la suggestion « Revoir l'étape X ? ».
 // État partagé : aucun. Journal erreurs : aucun.
 
-export const MAX_TARGETS = 200;
+// Lot AL (A10-19) : le catalogue compte 304 mots ; avec 200 places, des images déjà apprises étaient oubliées.
+export const MAX_TARGETS = 400;
 const RECENT_KEEP = 12;
 const OUTCOMES_KEEP = 60;
 
@@ -50,7 +53,6 @@ export function defaultTrialState() {
     trialCount: 0,
     stagePassDays: [],
     stagePassedDay: null,
-    hardDay: false,
     celebrationCount: 0,
     stage: 1,
     probeFailStreak: 0,
@@ -78,6 +80,22 @@ export function daysBetween(fromDay, toDay) {
   return dayNumber(toDay) - dayNumber(fromDay);
 }
 
+// Lot AL (A10-19) : quand la mémoire est pleine, on oublie d'abord une image pas encore apprise, vue il y a le plus
+// longtemps ; une image apprise n'est oubliée que s'il n'y a plus que cela. `garder` : l'image de l'essai en cours.
+function oublierUneCible(state, garder = null) {
+  let choix = null;
+  state.targetOrder.forEach((id) => {
+    if (id === garder) return;
+    const t = state.targets[id] || {};
+    const rang = [t.acquired === true ? 1 : 0, dayNumber(t.lastSeenDay)];
+    if (!choix || rang[0] < choix.rang[0] || (rang[0] === choix.rang[0] && rang[1] < choix.rang[1])) choix = { id, rang };
+  });
+  if (!choix) return false;
+  state.targetOrder = state.targetOrder.filter((id) => id !== choix.id);
+  delete state.targets[choix.id];
+  return true;
+}
+
 // Normalise un état relu du téléphone (ancien ou abîmé) sans jamais perdre les champs connus.
 export function normalizeTrialState(raw) {
   const base = defaultTrialState();
@@ -86,13 +104,9 @@ export function normalizeTrialState(raw) {
   out.version = 1;
   out.targets = raw.targets && typeof raw.targets === 'object' ? clone(raw.targets) : {};
   out.targetOrder = Array.isArray(raw.targetOrder) ? raw.targetOrder.map(String) : Object.keys(out.targets);
-  // Borne la mémoire à 200 cibles : on garde les plus récemment vues.
-  if (out.targetOrder.length > MAX_TARGETS) {
-    const keep = new Set(out.targetOrder.slice(-MAX_TARGETS));
-    out.targetOrder = out.targetOrder.filter((id) => keep.has(id));
-    Object.keys(out.targets).forEach((id) => { if (!keep.has(id)) delete out.targets[id]; });
-  }
-  out.targetOrder = [...new Set(out.targetOrder)].filter((id) => out.targets[id]);
+  out.targetOrder = [...new Set([...out.targetOrder, ...Object.keys(out.targets)])].filter((id) => out.targets[id]);
+  // Mémoire bornée à MAX_TARGETS cibles.
+  while (out.targetOrder.length > MAX_TARGETS && oublierUneCible(out));
   Object.keys(out.targets).forEach((id) => {
     const t = { ...EMPTY_TARGET(), ...out.targets[id] };
     t.presentations = Math.max(0, Math.round(Number(t.presentations) || 0));
@@ -111,8 +125,6 @@ export function normalizeTrialState(raw) {
   out.recentPositions = Array.isArray(raw.recentPositions)
     ? raw.recentPositions.filter((p) => p && typeof p === 'object').map((p) => ({ n: Math.round(Number(p.n) || 0), pos: Math.round(Number(p.pos) || 0) })).slice(-RECENT_KEEP)
     : [];
-  // R-bis défaut 5 : le champ s'appelle désormais pendingGeneralisation (généralisation acquise).
-  // L'ancien nom pendingTransfer est relu puis converti, sans perte pour les téléphones déjà mis à jour.
   // R-bis défaut 5 : le champ s'appelle pendingGeneralisation (généralisation acquise).
   // Lot S (L S-02) : pendingTransfer devient le transfert après erreur, distinct de la généralisation.
   // Un ancien pendingTransfer (v10.88 ou avant) porte toujours un champ form : il est relu comme
@@ -149,7 +161,6 @@ export function normalizeTrialState(raw) {
   };
   out.trialCount = Math.max(0, Math.round(Number(raw.trialCount) || 0));
   out.stagePassDays = Array.isArray(raw.stagePassDays) ? [...new Set(raw.stagePassDays.map(String))].slice(-14) : [];
-  out.hardDay = raw.hardDay === true;
   out.celebrationCount = Math.max(0, Math.round(Number(raw.celebrationCount) || 0));
   out.stage = Math.max(1, Math.min(6, Math.round(Number(raw.stage) || 1)));
   out.probeFailStreak = Math.max(0, Math.round(Number(raw.probeFailStreak) || 0));
@@ -171,19 +182,10 @@ const ensureTarget = (state, id) => {
   if (!state.targets[id]) {
     state.targets[id] = EMPTY_TARGET();
     state.targetOrder.push(id);
-    if (state.targetOrder.length > MAX_TARGETS) {
-      const drop = state.targetOrder.shift();
-      delete state.targets[drop];
-    }
+    if (state.targetOrder.length > MAX_TARGETS) oublierUneCible(state, id);
   }
   return state.targets[id];
 };
-
-export function isNewTarget(state, targetId) {
-  const s = state && state.targets ? state.targets : {};
-  const t = s[targetId];
-  return !t || (t.presentations || 0) < 2;
-}
 
 const targetKey = (value) => {
   let raw;
@@ -193,48 +195,8 @@ const targetKey = (value) => {
   return !s || s === '_' ? '' : s;
 };
 
-// Choisit la cible suivante dans le pool : rotation équitable, jamais 3 fois de suite la même,
-// et respecte une généralisation en attente (LR-17). Ce n'est pas le nouvel essai de la même cible
-// après erreur (L R-07).
-export function nextTarget(state, pool, { rand = Math.random, kind = 'target' } = {}) {
-  const s = normalizeTrialState(state);
-  const choices = [...new Set((Array.isArray(pool) ? pool : []).map(targetKey).filter(Boolean))];
-  if (!choices.length) return { targetId: null, kind };
-
-  // Généralisation due (un seul à la fois) : on la sert avant la rotation normale.
-  if (kind === 'target' && s.pendingGeneralisation && s.pendingGeneralisation.dueIn <= 0 && choices.includes(s.pendingGeneralisation.targetId)) {
-    const targetId = s.pendingGeneralisation.targetId;
-    s.pendingGeneralisation = null;
-    return { targetId, kind: 'generalisation', state: s };
-  }
-
-  const recent = s.recentTargets.slice(-RECENT_KEEP);
-  const lastTwo = recent.slice(-2);
-  const lastUsed = (id) => {
-    for (let i = recent.length - 1; i >= 0; i -= 1) if (recent[i] === id) return i;
-    return -1;
-  };
-  let allowed = choices;
-  // Évite de répéter 3 fois de suite la même cible (si le pool le permet).
-  if (recent.length >= 2 && recent[recent.length - 1] === recent[recent.length - 2]) {
-    const filtered = choices.filter((id) => id !== recent[recent.length - 1]);
-    if (filtered.length) allowed = filtered;
-  }
-  void lastTwo;
-  // Priorité aux cibles jamais vues, puis aux moins récemment vues.
-  const scores = new Map(allowed.map((id) => [id, lastUsed(id)]));
-  const minScore = Math.min(...scores.values());
-  const best = allowed.filter((id) => scores.get(id) === minScore);
-  const targetId = best[Math.min(best.length - 1, Math.floor(Math.max(0, Math.min(0.999999, Number(rand()) || 0)) * best.length))];
-  s.recentTargets.push(targetId);
-  if (s.recentTargets.length > RECENT_KEEP) s.recentTargets = s.recentTargets.slice(-RECENT_KEEP);
-  const t = ensureTarget(s, targetId);
-  if (kind === 'generalisation' && t.forms.indexOf(kind) === -1) t.forms.push('generalisation');
-  return { targetId, kind, state: s };
-}
-
 // Position équilibrée de la bonne réponse dans un plateau de n images (LR-04).
-// Jamais 3 fois de suite la même position, écart de fréquence ≤ 1 sur les 12 derniers plateaux.
+// Jamais 3 fois de suite la même position, écart de fréquence ≤ 2 sur les 12 derniers plateaux.
 export function balancedPosition(state, nChoices, { rand = Math.random } = {}) {
   const n = Math.max(1, Math.round(Number(nChoices) || 1));
   if (n === 1) return 0;
@@ -261,29 +223,27 @@ export function notePosition(state, nChoices, pos) {
   return s;
 }
 
-// Délai d'aide d'une cible (LR-05) :
-// 1re et 2e présentation : aide immédiate (0 ms) ; 3e : 2 000 ms ; 4e : 4 000 ms ;
-// 5e et plus : délai de base réglé par l'adulte. `null` = pas d'aide.
-// Étape 6 : plus d'aide automatique, sauf cible nouvelle (0 ms).
-// `scanning` (contacteurs) : l'appelant gère un tour complet de balayage, le moteur ne chronomètre pas.
-// Lot S (L S-02, S-07, S-08) : le type d'essai et l'interrupteur « Aide qui s'efface » modifient le délai.
+// Délai d'aide d'une cible (LR-05, Lot S L S-02, S-07, S-08, Lot AD). `null` = pas d'aide automatique.
+// Lot AD (retour d'Aziz sur iPhone) : jamais d'aide à 0 s, l'enfant a toujours FIRST_LOOK_MS (3 s) pour essayer seul.
 // - sonde (maintien ou généralisation) : jamais d'aide automatique ;
-// - transfert après erreur : aide au bout de 2 s (sauf étape 6 ou cible toute nouvelle) ;
-// - « Aide qui s'efface » éteint : l'aide reste immédiate aux étapes 1 à 5 (elle n'est plus espacée) ;
-// - étape 6 : aucune main automatique, sauf cible nouvelle (deux premières présentations).
-// Lot AD (retour d'Aziz sur iPhone) : plus d'aide à 0 s. L'enfant a toujours FIRST_LOOK_MS pour essayer seul.
+// - cible nouvelle (2 premières présentations) : 3 s, à toutes les étapes ;
+// - étape 6 : ensuite, plus aucune main automatique ;
+// - transfert après erreur : 2 s ;
+// - « Aide qui s'efface » éteint : toujours 3 s, l'aide ne s'espace pas (Lot AL, A10-13 : avant 0 s, l'enfant ne
+//   pouvait plus jamais réussir seul) ;
+// - sinon 3 s à la 3e présentation, 4 s à la 4e, puis le délai réglé par l'adulte (`baseSec`).
+// Le temps d'accès (contacteurs, regard) est ajouté par choice-trial.js (boardHelpDelay).
 export const FIRST_LOOK_MS = 3000;
-export function helpDelayFor(state, targetId, { baseSec = null, stage = 1, scanning = false, kind = 'target', fadeHelp = true } = {}) {
-  if (scanning) return null;
+export function helpDelayFor(state, targetId, { baseSec = null, stage = 1, kind = 'target', fadeHelp = true } = {}) {
   const k = String(kind || 'target');
   if (k === 'probe-maintien' || k === 'probe-generalisation') return null;
   const s = state && state.targets ? state.targets : {};
   const t = s[targetId];
   const presentations = t ? (t.presentations || 0) : 0;
-  if (presentations < 2) return FIRST_LOOK_MS; // cible nouvelle : aide après 3 s (plus jamais à 0 s)
-  if (Number(stage) >= 6) return null; // maîtrise : aide automatique coupée
-  if (k === 'transfer') return 2000; // transfert après erreur : même cible, aide au bout de 2 s
-  if (fadeHelp === false) return 0; // aide qui ne s'efface plus : main disponible tout de suite
+  if (presentations < 2) return FIRST_LOOK_MS;
+  if (Number(stage) >= 6) return null;
+  if (k === 'transfer') return 2000;
+  if (fadeHelp === false) return FIRST_LOOK_MS;
   if (presentations === 2) return FIRST_LOOK_MS;
   if (presentations === 3) return 4000;
   const base = Number(baseSec);
@@ -306,10 +266,9 @@ export function adjustErrorless(state, targetId, delta) {
   return s;
 }
 
-// Célébration (LR-09, LR-11 ; Lot S L S-04, S-05) : plein = confettis + étoile ; demie = moitié des confettis + étoile ;
-// sobre = petite validation sans confetti ni étoile (avec aide, après erreur, révision, sonde) ; aucune = non réussi.
+// Célébration (LR-09, LR-11 ; Lot S L S-04, S-05) : plein = confettis + étoile ; demie = moitié des confettis + étoile
+// (étapes 5–6) ; sobre = petite validation sans confetti ni étoile (avec aide, après erreur, révision, sonde) ; aucune = non réussi.
 // Contrat figé Lot S : exportée avec kind, hadError, equalPraise, nthAlone.
-// Célébration (LR-09, LR-11) : plein = confettis + étoile ; demie = moitié des confettis + étoile (étapes 5–6) ;
 // Lot S (L S-02, S-04, S-05, S-08) :
 // - réussite seule d'un transfert = grand bravo complet (full) avec star true ;
 // - étapes 5–6 : une réussite seule sur deux a la demi-fête (half), l'autre garde sa phrase
@@ -343,7 +302,9 @@ const clampRand = (value) => {
 };
 
 // Choisit une cible en rotation équitable : jamais 3 fois de suite la même quand une autre
-// cible est possible, la moins récemment servie d'abord, avec le hasard injecté.
+// cible est possible, la moins récemment servie d'abord, avec le hasard injecté. Seules les RECENT_KEEP (12)
+// dernières cibles servies sont regardées : dans un grand catalogue, une image vue il y a longtemps compte comme
+// une image jamais vue, donc presque chaque essai montre une image « nouvelle » (A10-31, à décider par Aziz).
 function chooseRotation(s, candidates, rand) {
   const recent = s.recentTargets.slice(-RECENT_KEEP);
   let allowed = candidates;
@@ -379,7 +340,7 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
   const today = day || s.session.day || null;
   const todayNum = dayNumber(today);
   if (today && s.session.day !== today) {
-    s.session = { ...s.session, day: today, n: 0, warmup: 0, probeDay: null, probeTarget: null, planned: 0, lastReviewPlanned: null };
+    s.session = { day: today, n: 0, warmup: 0, probeDay: null, probeTarget: null, planned: 0, lastReviewPlanned: null };
   }
   const stage = Math.max(1, Math.min(6, Math.round(Number(cfg.stage) || Number(s.stage) || 1)));
   const reviewsOn = cfg.reviews !== false;
@@ -421,8 +382,10 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
     }
     if (s.pendingTransfer.dueIn <= 0) {
       const id = s.pendingTransfer.targetId;
+      // Lot AL (A10-09) : l'image attendue n'existe plus dans ce jeu (autre langue, autre étape, hors ligne) :
+      // on l'oublie, sinon aucune erreur suivante ne pouvait plus programmer de nouvel essai.
+      s.pendingTransfer = null;
       if (choiceSet.has(id)) {
-        s.pendingTransfer = null;
         remember(id);
         return { targetId: id, kind: 'transfer', state: s };
       }
@@ -496,11 +459,14 @@ export function planNextTrial(state, pool, { rand = Math.random, day = null, set
     }
   }
 
-  // Généralisation acquise (LR-17) : même place que l'ancienne rotation, avant le tirage normal.
-  if (s.pendingGeneralisation && s.pendingGeneralisation.dueIn <= 0 && choiceSet.has(s.pendingGeneralisation.targetId)) {
+  // Généralisation acquise (LR-17) : avant le tirage normal. Lot AL (A10-09) : absente du jeu, elle est oubliée.
+  if (s.pendingGeneralisation && s.pendingGeneralisation.dueIn <= 0) {
     const targetId = s.pendingGeneralisation.targetId;
     s.pendingGeneralisation = null;
-    return { targetId, kind: 'generalisation', state: s };
+    if (choiceSet.has(targetId)) {
+      remember(targetId);
+      return { targetId, kind: 'generalisation', state: s };
+    }
   }
 
   // 6. Rotation normale.
@@ -537,7 +503,7 @@ export function applyTrial(state, trial = {}) {
   const isRevision = kind === 'review';
   const targetId = targetKey(trial.targetId);
   const t = targetId ? ensureTarget(s, targetId) : null;
-  const hardDay = s.hardDay === true || trial.hardDay === true;
+  const hardDay = trial.hardDay === true;
   const equalPraise = Boolean(trial.equalPraise);
   const stageInput = Number(trial.stage);
   const stage = Number.isFinite(stageInput) && stageInput >= 1
@@ -548,9 +514,8 @@ export function applyTrial(state, trial = {}) {
   const reviewDelays = [1, 3, 7, 14, 30];
 
   if (t) {
-    if (hardDay) t.hardDayTouched = day;
     if (isProbe) {
-      // Sondes (LR-19) : maintien tous les 7 jours, généralisation une fois après 3 jours.
+      // Sondes (LR-19) : maintien tous les 7 jours, généralisation une fois, 5 jours après l'acquisition.
       // Sonde (L S-08) : notée sans toucher à l'acquisition, à la révision ni aux portes.
       t.presentations += 1;
       t.lastSeenDay = day;
@@ -575,7 +540,7 @@ export function applyTrial(state, trial = {}) {
         }
       }
     } else if (isRevision) {
-      // Révision (LR-18) : réussie → on espace (1 jour, 3 jours, 7 jours) ; sinon on revoit demain.
+      // Révision (LR-18) : réussie → on espace (3, 7, 14 puis 30 jours) ; sinon on revoit demain.
       // L S-03 : même règle, sans effet sur l'étoile, le niveau ni les portes.
       t.presentations += 1;
       t.lastSeenDay = day;
@@ -657,7 +622,7 @@ export function applyTrial(state, trial = {}) {
   });
 
   // File des essais récents (bornée) pour les portes de niveau et de palier.
-  s.recentOutcomes.push({ day, result, kind, targetId: targetId || null, ts: trial.ts || null, hardDay: trial.hardDay === true || s.hardDay === true, alone: result === 'plus' });
+  s.recentOutcomes.push({ day, result, kind, targetId: targetId || null, ts: trial.ts || null, hardDay, alone: result === 'plus' });
   if (s.recentOutcomes.length > OUTCOMES_KEEP) s.recentOutcomes = s.recentOutcomes.slice(-OUTCOMES_KEEP);
 
   // Séance : compteur du jour.
@@ -764,32 +729,53 @@ export function stepDown(recentTrials, ctx = {}) {
   return { down, to: downTo, plus, minus, total };
 }
 
-// Révision due (LR-18) : cible acquise dont la date de révision est atteinte. Renvoie son id ou null.
-export function reviewDue(state, nowDay) {
+// Lot AL (A10-12) : après la correction ou l'annulation d'un essai, la mémoire de SON image est refaite à partir des
+// essais enregistrés du jeu (`trials`, déjà corrigés ou sans l'essai annulé). Fonction pure.
+// Seuls les essais du moteur R1 comptent : la mémoire par image n'existait pas avant lui.
+// L'affichage « sans erreur » (errorless) ne vient pas des essais : il est gardé tel quel.
+export function replayTarget(state, trial, trials, { removed = false } = {}) {
   const s = normalizeTrialState(state);
-  const today = dayNumber(nowDay);
-  for (const id of s.targetOrder) {
-    const t = s.targets[id];
-    if (t && t.acquired && t.nextReviewDay && dayNumber(t.nextReviewDay) && dayNumber(t.nextReviewDay) <= today) return id;
-  }
-  return null;
-}
-
-// Sonde due (LR-19) : maintien (cible acquise revue après 7 jours) ou généralisation (autre contexte).
-export function probeDue(state, nowDay) {
-  const s = normalizeTrialState(state);
-  const today = dayNumber(nowDay);
-  for (const id of s.targetOrder) {
-    const t = s.targets[id];
-    if (!t || !t.acquired) continue;
-    if (t.probeDueDay && dayNumber(t.probeDueDay) && dayNumber(t.probeDueDay) <= today) {
-      return { kind: 'probe-maintien', targetId: id };
+  if (!trial || typeof trial !== 'object') return s;
+  const genre = (t) => (t.meta && t.meta.kind) || 'target';
+  const difficile = (t) => Boolean(t.meta && t.meta.hardDay === true);
+  const notes = (Array.isArray(trials) ? trials : [])
+    .filter((t) => t && t.meta && t.meta.engine === 'R1' && ['plus', 'prompt', 'minus'].includes(t.result))
+    .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const id = trialTargetId(trial);
+  if (id) {
+    const siens = notes.filter((t) => trialTargetId(t) === id);
+    const errorless = s.targets[id] ? s.targets[id].errorless : 0;
+    const neuf = siens.reduce((acc, t) => applyTrial(acc, {
+      targetId: id, result: t.result, day: t.day, kind: genre(t), stage: t.meta.stage, form: t.meta.form || null, hardDay: difficile(t),
+    }).state, defaultTrialState()).targets[id];
+    if (neuf || errorless) {
+      ensureTarget(s, id);
+      s.targets[id] = { ...EMPTY_TARGET(), ...neuf, errorless };
+    } else {
+      delete s.targets[id];
+      s.targetOrder = s.targetOrder.filter((x) => x !== id);
     }
+    if (s.pendingGeneralisation && s.pendingGeneralisation.targetId === id && !(neuf && neuf.acquired)) s.pendingGeneralisation = null;
+    const dernier = siens[siens.length - 1];
+    if (s.pendingTransfer && s.pendingTransfer.targetId === id && (!dernier || dernier.result !== 'minus')) s.pendingTransfer = null;
   }
-  for (const id of s.targetOrder) {
-    const t = s.targets[id];
-    if (!t || !t.acquired || t.generalisationDone || !t.acquiredDay) continue;
-    if (daysBetween(t.acquiredDay, nowDay) >= 5) return { kind: 'probe-generalisation', targetId: id };
+  // Deux contrôles ratés de suite proposent de revoir l'étape : la suite est recomptée si l'essai était un contrôle.
+  if (genre(trial) === 'probe-maintien') {
+    const controles = notes.filter((t) => genre(t) === 'probe-maintien' && t.result !== 'prompt' && !difficile(t));
+    const suite = [];
+    controles.forEach((t) => { if (t.result === 'plus') suite.length = 0; else suite.push(t); });
+    const fin = suite[suite.length - 1];
+    s.probeFailStreak = suite.length;
+    s.stageReviewSuggestion = suite.length >= 2 ? { stage: Math.max(1, Math.min(6, Number(fin.meta.stage) || s.stage)), day: fin.day || null } : null;
   }
-  return null;
+  if (trial.ts) {
+    s.recentOutcomes = s.recentOutcomes
+      .filter((o) => !(removed && o && o.ts === trial.ts))
+      .map((o) => (o && o.ts === trial.ts ? { ...o, result: trial.result, alone: trial.result === 'plus' } : o));
+  }
+  if (removed) {
+    s.trialCount = Math.max(0, s.trialCount - 1);
+    if (trial.day && trial.day === s.session.day && !genre(trial).startsWith('probe')) s.session.n = Math.max(0, s.session.n - 1);
+  }
+  return s;
 }

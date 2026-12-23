@@ -16,7 +16,7 @@ import { pickContent } from './contenu-arabe.js'; // Lot AE
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { consumeBoardMeta, observeRecordedTrial, sessionMeta, previewCelebration, cleanTargetId } from './choice-trial.js';
+import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
 import { setNomsProfil } from './morceaux-darija.js'; // Lot AF : un prénom écrit en arabe est dit à part
@@ -73,7 +73,11 @@ export const people = () => [
   { id: 'camarade', name: 'Un camarade', vkey: 'person:camarade' },
 ];
 
+let contexteLu = false;
 export async function loadContext() {
+  // Lot AL (A10-27) : après une restauration ou une synchro, les réglages des jeux sont relus aussi.
+  if (contexteLu) await refreshTrialSwitches();
+  contexteLu = true;
   const [savedClinic, savedProfile, savedHardDay] = await db.getSettings(['clinic', 'profile', 'hardDayDay']);
   if (savedHardDay) hardDayDay = savedHardDay;
   Object.assign(clinic, savedClinic || {});
@@ -81,16 +85,26 @@ export async function loadContext() {
   // Un téléphone déjà installé garde son profil dans IndexedDB ; un téléphone neuf reste
   // neutre (NEUTRAL) jusqu'à l'assistant d'accueil ou « Progrès ➜ Profil ».
   Object.assign(profile, savedProfile || {});
+  syncSessionLength(profile);
   try { await loadLotASettings(profile); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglages_lot_a_valeurs_par_defaut', { module: 'modules/aba.js', sev: 'warn' }); }
 }
 export const saveClinic = () => db.setSetting('clinic', { ...clinic });
-export const saveProfile = (values) => { Object.assign(profile, values); syncLotAFromProfile(profile); return db.setSetting('profile', { ...profile }); };
+export const saveProfile = (values) => { Object.assign(profile, values); syncSessionLength(profile); syncLotAFromProfile(profile); return db.setSetting('profile', { ...profile }); };
 
 const listeners = new Set();
 export function onTrial(listener) { listeners.add(listener); return () => listeners.delete(listener); }
 // Lot R (L R-02) : la correction d'un essai est signalée pour recalculer le niveau une seule fois.
 const correctionListeners = new Set();
 export function onTrialCorrection(listener) { correctionListeners.add(listener); return () => correctionListeners.delete(listener); }
+// Lot AL (A10-12, A16-17) : un essai annulé est signalé aussi : le niveau et la mémoire de l'image sont recalculés.
+// L'étoile de l'enfant reste (règle : aucune erreur n'enlève d'étoile).
+const removalListeners = new Set();
+export function onTrialRemoved(listener) { removalListeners.add(listener); return () => removalListeners.delete(listener); }
+// Efface un essai et prévient. `trial` : l'essai entier (rendu par recordTrial), pas seulement son identifiant.
+export async function removeTrial(trial) {
+  await db.deleteTrial(trial.id);
+  removalListeners.forEach((listener) => listener(trial));
+}
 
 // result : 'plus' (autonome) | 'prompt' (guidé) | 'minus' (non réussi) | 'log' (simple pointage)
 // Lot N1 : skipOutcome = true quand la cotation vient déjà d'un résultat de jeu mesuré
@@ -124,6 +138,7 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
     helpType: bm.helpType || meta.helpType || null,
     stage: bm.stage || meta.stage || null,
     session: sm.session,
+    rank: sm.rank,
     firstOfDay: sm.firstOfDay,
   };
   if (hd) mergedMeta.hardDay = true;
@@ -233,9 +248,11 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   };
   promptRow.append(...PROMPTS.map((p) => btn(p.label, () => rate('prompt', p.id), 'ghost')));
   const undo = btn('↩︎ Annuler la dernière note', async () => {
-    if (!lastTrial) return;
-    await db.deleteTrial(lastTrial.id);
-    lastTrial = null; undo.disabled = true; refresh();
+    const essai = lastTrial;
+    if (!essai) return;
+    lastTrial = null; undo.disabled = true; // tout de suite : un double toucher n'annule qu'une fois
+    try { await removeTrial(essai); } catch { lastTrial = essai; undo.disabled = false; logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_note_non_annulee', { module: 'modules/aba.js', sev: 'error' }); }
+    refresh();
   }, 'ghost tiny');
   undo.disabled = true;
 
