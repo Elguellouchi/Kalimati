@@ -108,7 +108,7 @@ function a2() {
   const group = (kind, title) => h('div', {},
     h('h3', {}, title),
     h('div', { class: 'choices', style: { '--cols': 5 } }, REINFORCERS.filter((r) => r.kind === kind).map((r) =>
-      h('button', { type: 'button', class: 'choice', onclick: () => choose(r) }, renderVisual({ emoji: r.emoji, fr: r.fr }), h('span', { class: 'label' }, r.fr)))));
+      h('button', { type: 'button', class: 'choice', onclick: () => choose(r) }, renderVisual({ vkey: r.vkey, emoji: r.emoji, fr: r.fr }), h('span', { class: 'label' }, r.fr)))));
 
   drawActive();
   drawTable();

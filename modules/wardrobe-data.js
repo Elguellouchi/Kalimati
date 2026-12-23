@@ -20,7 +20,7 @@ export const WARDROBE = [
   ['soleil', '🕶️', 'Lunettes de soleil', 'yeux', 6],
   ['echarpe', '🧣', 'Écharpe', 'cou', 5],
   ['medaille', '🏅', 'Médaille', 'cou', 10],
-  ['ballon', '🎈', 'Ballon', 'main', 3],
+  ['ballon', '🎈', 'Ballon gonflable', 'main', 3], // 11.07 (réponse 11) : « Ballon » donnait le ballon de foot (كورة, كرة)
   ['sac', '🎒', 'Sac à dos', 'main', 7],
   ['etoile', '🌟', 'Baguette étoile', 'main', 9],
 ].map(([id, emoji, name, slot, price]) => ({ id, emoji, name, slot, price }));

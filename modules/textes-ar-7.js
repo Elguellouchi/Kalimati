@@ -611,6 +611,7 @@ export const TEXTES = [
   ["Jus","عصير"],
   ["Jouer","اللعب"],
   ["Ballon","كرة"],
+  ["Ballon gonflable","بالون","كورة"], // 11.07 (réponse 11) : en darija, « نفاخة » attend son enregistrement (« كورة » a le sien)
   ["Poupée","دمية"],
   ["Musique","موسيقى"],
   ["Chaussures","حذاء"],

@@ -232,7 +232,7 @@ export const TEXTES = [
   ["Reconnaissance de la voix : ce que dit l'enfant passe par Google, le temps d'être compris.","التعرف على الصوت: ما يقوله الطفل يمر عبر جوجل، فقط الوقت اللازم لفهمه."],
   ["Images en ligne : le mot affiché ou cherché est envoyé à ARASAAC et à Wikipédia.","الصور عبر الإنترنت: الكلمة المعروضة أو التي تبحثون عنها تُرسل إلى ARASAAC وويكيبيديا."],
   // Lot AL (A21) : parcours et dossier d'orthophonie, carnet, objectifs, mode étude, tableaux. Troisième colonne : les noms des boutons en darija.
-  ["L'atelier ballon est dans « Jeux », carte « Mon parcours de voix », avec le cadenas ouvert. Il garde ici chaque réussite notée « Réussi ».", 'ورشة البالون في « ألعاب »، بطاقة « مساري في الصوت »، والقفل مفتوح. وهي تحفظ هنا كل نجاح مؤشر عليه بـ « نجح ».', 'ورشة البالون في « لعب »، بطاقة « الطريق ديال صوتي »، والقفل مفتوح. وهي تحفظ هنا كل نجاح مؤشر عليه بـ « نجح ».'],
+  ["L'atelier ballon est dans « Jeux », carte « Mon parcours de voix », avec le cadenas ouvert. Il garde ici chaque réussite notée « Réussi ».", 'ورشة البالون في « ألعاب »، بطاقة « مساري في الصوت »، والقفل مفتوح. وهي تحفظ هنا كل نجاح مؤشر عليه بـ « نجح ».', 'ورشة النفاخة في « لعب »، بطاقة « الطريق ديال صوتي »، والقفل مفتوح. وهي تحفظ هنا كل نجاح مؤشر عليه بـ « نجح ».'],
   ['Souffle → mots', 'من النفخ إلى الكلمات'],
   ['{0} réussites · étape terminée', '{0} نجاحات · الخطوة منتهية'],
   ["pas encore ouverte · {0} réussites à l'étape d'avant · déjà une réussite", 'غير مفتوحة بعد · تحتاج إلى {0} نجاحات في الخطوة السابقة · نجاح واحد حتى الآن'],
