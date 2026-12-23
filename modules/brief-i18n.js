@@ -121,6 +121,16 @@ export const BRIEF_TEXT = {
   planFromDraft: t('Plan gardé le {day}.', 'L-khitta tsajjlat f {day}.', 'الخطة تسجّلات ف {day}.', 'حُفظت الخطة في {day}.'),
   planAllGoals: t('Voir tous les objectifs', 'Chouf ga3 l-ahdaf', 'شوف كاع الأهداف', 'عرض كل الأهداف'),
   planSave: t('Garder ce plan', 'Sajjel had l-khitta', 'سجّل هاد الخطة', 'احفظ هذه الخطة'),
+  // Lot AL (A07) : dire ce qui s'est vraiment passé, et ce que le plan reçu va changer.
+  planFicheAgain: t('Reprendre les choix de la fiche', 'Rje3 l l-ikhtiyarat dyal l-wer9a', 'رجع للاختيارات ديال الورقة', 'استرجع اختيارات البطاقة'),
+  planSaveError: t('Le plan n’a pas pu être gardé. Réessayez.', 'L-khitta ma tsajjlatch. 3awed men be3d.', 'الخطة ما تسجّلاتش. عاود من بعد.', 'تعذّر حفظ الخطة. حاول مرة أخرى.'),
+  planSendError: t('Le plan n’a pas pu partir. Réessayez.', 'L-khitta ma tseftatch. 3awed men be3d.', 'الخطة ما تصيفطاتش. عاود من بعد.', 'تعذّر إرسال الخطة. حاول مرة أخرى.'),
+  planApplyError: t('Le plan n’a pas pu être appliqué. Réessayez.', 'L-khitta ma ttab9atch. 3awed men be3d.', 'الخطة ما تطبقاتش. عاود من بعد.', 'تعذّر تطبيق الخطة. حاول مرة أخرى.'),
+  planTooNew: t('Ce plan vient d’une version plus récente de Kalimati. Mettez l’application à jour, puis recommencez.', 'Had l-khitta jaya mn nouskha jdida dyal Kalimati. Jedded t-tatbi9, w 3awed.', 'هاد الخطة جاية من نسخة جديدة ديال كاليماتي. جدّد التطبيق، وعاود.', 'هذه الخطة من نسخة أحدث من كاليماتي. حدّث التطبيق ثم أعد المحاولة.'),
+  planReplaces: t('Ce plan remplace : {list}.', 'Had l-khitta katji f blast: {list}.', 'هاد الخطة كتجي فبلاصة: {list}.', 'هذه الخطة تحل محل: {list}.'),
+  planOtherChild: t('⚠️ Ce plan porte le code {code}. Le code de cet enfant est {own}. Il est peut-être pour un autre enfant.', '⚠️ Had l-khitta fiha l-code {code}. L-code dyal had t-tfel howa {own}. Ymken tkoun l tfel akhor.', '⚠️ هاد الخطة فيها الرمز {code}. الرمز ديال هاد الطفل هو {own}. يمكن تكون لطفل آخر.', '⚠️ تحمل هذه الخطة الرمز {code}. رمز هذا الطفل هو {own}. ربما هي لطفل آخر.'),
+  planNoChild: t('Ce fichier ne dit pas pour quel enfant est le plan.', 'Had l-milf ma kaygoulch l-khitta dyal ach mn tfel.', 'هاد الملف ما كيقولش الخطة ديال أشمن طفل.', 'هذا الملف لا يذكر لأي طفل هذه الخطة.'),
+  planApplyAnyway: t('Oui, appliquer quand même', 'Iyeh, tebbe9 wakha', 'إيه، طبق واخا', 'نعم، طبّق رغم ذلك'),
   planSaved: t('Plan gardé sur ce téléphone.', 'L-khitta tsajjlat f had t-tilifoun.', 'الخطة تسجّلات فهاد التيليفون.', 'حُفظت الخطة في هذا الهاتف.'),
 };
 

@@ -135,7 +135,8 @@ for (const oldText of ['Patient ${patients.length + 1}', 'Créer le patient', 'N
 }
 for (const newText of ['Surnom local de l’enfant', 'Dossier créé.', 'Créer le dossier', 'Nouveau dossier',
   'Nouvelle fiche reçue', 'Dossier retiré du cabinet', 'Fiche de suivi', 'Aucun dossier dans le cabinet',
-  'Enfant ${patients.length + 1}', 'dossier(s) · moyenne d’autonomie', "reconnaître l’enfant"]) {
+  // Lot AL (A07-17) : le numéro suit le plus grand numéro déjà donné ; compter les dossiers redonnait un numéro déjà pris.
+  'Enfant ${nextChildNumber(patients)}', 'dossier(s) · moyenne d’autonomie', "reconnaître l’enfant"]) {
   assert.ok(cabinet.includes(newText), `cabinet : nouveau texte « ${newText} »`);
 }
 const proCabinet = read('modules/pro-cabinet.js');

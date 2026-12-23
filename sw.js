@@ -134,6 +134,7 @@ const FILES = [
   './modules/mots-lieux.js',
   './modules/dashboard-voix.js', './modules/progres-chiffres.js', // Lot AL (A16)
   './modules/tri-boites.js', './modules/section-i18n-emotions.js', // Lot AL (A15)
+  './modules/dossiers-cabinet.js', './modules/cabinet-boites.js', './modules/cahier-de-vie.js', './modules/clinic-mots.js', // Lot AL (A07)
 ];
 
 // v9.1 : pictogrammes Mulberry et émojis OpenMoji (liste dans assets/manifest.json), réutilisés depuis l'ancien cache.

@@ -16,11 +16,12 @@
 import * as db from '../db.js';
 import { h } from './util.js';
 import { appIcon } from './ui-icons.js';
-import { LANGS, htmlDirFor } from './languages.js';
+import { LANGS, htmlDirFor, ui } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { arabicText } from './ecran-arabe.js';
 import { ONBOARDING_KEY } from './onboarding.js';
 import { setStudyMode, spaceVisibleInStudy, ETUDE_NON_GARDEE } from './study-mode.js';
+import { appuiLong, feuilleAppui } from './parent-lock.js';
 import {
   PROFILE_IDS, PROFILES, profileStrings, readUsageProfile, writeUsageProfile,
   profileDestinations, profileHomeDoors, isProfileId,
@@ -123,6 +124,20 @@ export function createProfileJourney(app) {
           h('button', { type: 'button', class: 'btn primary onboarding-next', id: 'profile-next', onclick: () => { step = 3; render(); } }, t.next)));
     }
 
+    // Lot AL (A07-03) : un départ dans un espace adulte (cabinet, suivi) ouvre le mode adulte. Il demande donc le même geste que le
+    // cadenas : garder le doigt 3 secondes, sur ce bouton. Un simple toucher (celui d'un enfant) dit seulement quoi faire.
+    function finishButton(t) {
+      const adult = !state.parent && destinations.find((item) => item.id === start)?.adult === true;
+      const button = h('button', { type: 'button', class: 'btn primary onboarding-finish', id: 'profile-finish' }, t.open);
+      if (!adult) { button.onclick = () => { void complete(); }; return [button]; }
+      const hint = h('p', { class: 'note', role: 'status', id: 'profile-finish-hint' }, ui('holdAdult3s', chosenLang));
+      button.style.touchAction = 'none';
+      button.setAttribute('aria-describedby', 'profile-finish-hint');
+      const sheet = feuilleAppui();
+      appuiLong(button, { ouvrir: () => { void complete(); }, debut: () => sheet.montrer(chosenLang), fin: () => sheet.cacher() });
+      return [button, hint];
+    }
+
     function readyStep(t) {
       return h('div', { class: 'onboarding-block' },
         h('h2', { class: 'onboarding-title' }, t.readyTitle),
@@ -130,7 +145,7 @@ export function createProfileJourney(app) {
         h('ul', { class: 'profile-ready-list pro-card pro-card--soft' }, destinations.map((dest) => h('li', {},
           h('span', { class: 'profile-dest-icon', 'aria-hidden': 'true' }, appIcon(dest.icon, 16)),
           t[`dest_${dest.id}`]))),
-        h('button', { type: 'button', class: 'btn primary onboarding-finish', id: 'profile-finish', onclick: () => { void complete(); } }, t.open),
+        finishButton(t),
         h('div', { class: 'pro-banner pro-banner--ok onboarding-privacy', style: 'margin-top:10px' }, appIcon('shield', 16), t.privacy));
     }
 
@@ -167,7 +182,7 @@ export function createProfileJourney(app) {
         }
         if (typeof app.setLang === 'function') await app.setLang(chosenLang);
         const dest = destinations.find((item) => item.id === start) || destinations[0];
-        // Fin du démarrage : un adulte est devant l'écran, les espaces adultes s'ouvrent.
+        // Fin du démarrage : un adulte a gardé le doigt 3 secondes (finishButton), les espaces adultes s'ouvrent.
         // Il referme le cadenas d'un toucher, comme d'habitude.
         if (dest?.adult) state.parent = true;
         // Lot AL (A08-49) : tout redessiner d'abord, ouvrir l'écran choisi ensuite. Avant, le tableau de bord

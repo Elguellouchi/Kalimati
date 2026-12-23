@@ -1,6 +1,8 @@
 // v10.5.3 : filet de sécurité au démarrage. Si l'appli ne s'affiche pas en 10 s (iPhone, réseau, mémoire bloquée),
 // on montre un message et un bouton « Réessayer » au lieu d'un écran vide.
 (function () {
+  // Lot AL (A07-39) : l'écran « Socle clinique » compte les requêtes ; sans ceci le navigateur n'en garde que 250.
+  try { performance.setResourceTimingBufferSize(5000); } catch (e) { /* vieux navigateur : l'écran dira « au moins » */ }
   function showHelp(reason) {
     if (document.documentElement.hasAttribute('data-kalimati-started') || document.getElementById('boot-help')) return;
     // Lot F (v10.76) : le voile de theme ne doit pas cacher ce filet de securite.

@@ -2,10 +2,10 @@
 // Rôle : Lot AA — préparer le plan envoyé à la famille depuis le dossier (choix des objectifs et fiches).
 // Version : v10.95 (Lot AA, L AA-03 à L AA-05).
 // Dépendances : db.js, util.js, languages.js, error-log.js, goals.js, focus-goals.js,
-//   tips-cards.js, brief-i18n.js, plan-draft.js, cabinet-plan.js.
+//   tips-cards.js, brief-i18n.js, plan-draft.js, cabinet-plan.js, section-i18n.js (titres des objectifs).
 // API exportée : planPanel, forgetPlanDraft.
 // État partagé : réglage IndexedDB « cabinetPlanDrafts ». Journal : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-aa.mjs, tools/e2e/lot-aa-manques.spec.mjs.
+// Tests : tools/test-lot-aa.mjs, tools/test-lot-al-a07.mjs, tools/e2e/lot-aa-manques.spec.mjs.
 // Aucun texte libre : seulement des objectifs, fréquences, lieux et fiches connus.
 
 import * as db from '../db.js';
@@ -18,6 +18,7 @@ import { TIPS, tipText } from './tips-cards.js';
 import { briefT } from './brief-i18n.js';
 import { DRAFTS_KEY, normalizeDrafts, draftFor, setDraft, removeDraft, listsForPlan } from './plan-draft.js';
 import { sendPlanButton } from './cabinet-plan.js';
+import { goalTitle } from './section-i18n.js';
 
 function warn(code, error) {
   logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'cabinet-plan-picker.js', sev: 'warn' });
@@ -30,7 +31,6 @@ function dirOf(lang) {
 }
 
 const goalById = new Map(GOALS.map((goal) => [goal.id, goal]));
-const goalTitleOf = (goalId) => goalById.get(goalId)?.title || goalId;
 const dayOfStamp = (stamp) => {
   const date = new Date(Number(stamp) || Date.now());
   return Number.isNaN(date.getTime()) ? dayKey() : dayKey(date);
@@ -41,11 +41,11 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
   const script = getDarijaScript();
   const t = (key, vars) => briefT(key, lang, script, vars);
   const variant = variantOf(lang, script);
+  const goalTitleOf = (goalId) => (goalById.has(goalId) ? goalTitle(goalById.get(goalId), lang) : goalId);
   const bodyId = `plan-body-${String(code || 'KALI')}`;
   const state = {
     busy: true,
     error: false,
-    drafts: {},
     draft: null,
     focus: [],
     pinned: [],
@@ -69,6 +69,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
       expanded = !expanded;
       body.hidden = !expanded;
       toggle.setAttribute('aria-expanded', String(expanded));
+      if (expanded && state.error) void load(); // la mémoire du téléphone n'avait pas répondu : on réessaie
       if (expanded) paint();
     },
   }, t('planPrepare'));
@@ -101,7 +102,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
       const goals = GOALS.filter((goal) => goal.id.startsWith(`${section.id}.`));
       if (!goals.length) return null;
       return h('optgroup', { label: `${section.id} — ${section.name}` },
-        goals.map((goal) => h('option', { value: goal.id }, `${goal.id} — ${goal.title}`)));
+        goals.map((goal) => h('option', { value: goal.id }, `${goal.id} — ${goalTitleOf(goal.id)}`)));
     }).filter(Boolean);
   };
 
@@ -113,13 +114,13 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
 
   const addGoal = (goalId, freq, place) => {
     if (!goalById.has(goalId)) return;
-    const exists = state.focus.some((item) => item.goalId === goalId);
+    const exists = state.focus.find((item) => item.goalId === goalId);
     if (!exists && state.focus.length >= MAX_FOCUS) {
       state.message = t('periodFull');
       paint();
       return;
     }
-    const item = { goalId, freq, place, since: dayKey(), updatedAt: Date.now() };
+    const item = { goalId, freq, place, since: exists?.since || dayKey(), updatedAt: Date.now() }; // la date de début reste (A21-29)
     const cleaned = normalizeFocus([...state.focus.filter((entry) => entry.goalId !== goalId), item]);
     state.focus = cleaned.filter((entry) => !entry.deleted);
     state.message = '';
@@ -145,21 +146,31 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
 
   const saveDraft = async () => {
     try {
-      const next = setDraft(state.drafts, code, { focus: state.focus, pinned: state.pinned }, Date.now());
-      await db.setSetting(DRAFTS_KEY, next);
-      state.drafts = next;
+      // Relu au moment d'écrire : le plan gardé entre-temps pour un autre dossier n'est pas effacé.
+      const next = await db.updateSetting(DRAFTS_KEY, (kept) => setDraft(kept, code, { focus: state.focus, pinned: state.pinned }, Date.now()));
       const saved = draftFor(next, code);
       if (saved) {
         state.focus = saved.focus;
         state.pinned = saved.pinned;
-        state.source = saved.focus.length || saved.pinned.length ? 'draft' : 'none';
+        state.source = 'draft';
         state.draft = saved;
       }
       state.message = t('planSaved');
     } catch (error) {
       warn('plan_draft_save_failed', error);
-      state.message = t('planLoadError');
+      state.message = t('planSaveError');
     }
+    paint();
+  };
+
+  // Lot AL (A07-23) : remettre les choix de la dernière fiche reçue. Rien n'est gardé tant que l'adulte ne touche pas « Garder ce plan ».
+  const fromFiche = () => listsForPlan(null, latest?.brief || null);
+  const takeFiche = () => {
+    const lists = fromFiche();
+    state.focus = lists.focus;
+    state.pinned = lists.pinned;
+    state.source = lists.source;
+    state.message = '';
     paint();
   };
 
@@ -231,6 +242,9 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
 
     body.replaceChildren(
       sourceText ? h('p', { class: 'note cab-plan-source', 'data-lotaa': 'plan-source' }, sourceText) : null,
+      state.source === 'draft' && fromFiche().source === 'fiche'
+        ? h('button', { type: 'button', class: 'btn ghost tiny cab-plan-again', 'data-lotaa': 'plan-fiche-again', onclick: takeFiche }, t('planFicheAgain'))
+        : null,
       h('div', { class: 'cab-plan-list' }, selected.length
         ? selected
         : [h('p', { class: 'note cab-plan-empty' }, t('noFocus'))]),
@@ -248,12 +262,12 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
       }, t('planSave')));
   };
 
-  paint();
-  (async () => {
+  async function load() {
+    state.busy = true;
+    state.error = false;
     try {
       const raw = await db.getSetting(DRAFTS_KEY);
-      state.drafts = normalizeDrafts(raw);
-      const draft = draftFor(state.drafts, code);
+      const draft = draftFor(raw, code);
       const lists = listsForPlan(draft, latest?.brief || null);
       state.focus = lists.focus;
       state.pinned = lists.pinned;
@@ -269,7 +283,9 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
       loaded = false;
       if (expanded) paint();
     }
-  })();
+  }
+  paint();
+  void load();
 
   return section;
 }
