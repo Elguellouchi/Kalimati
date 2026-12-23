@@ -1,0 +1,53 @@
+# Lot AL — Audit du code ligne par ligne, puis correction (v11.07)
+
+Demande d'Aziz (23/12/2026, 02:02) : lire chaque ligne de code, mettre chaque erreur dans une liste, puis corriger toute la liste. Le code, pas le design.
+
+## Ce qui change pour la famille
+- **Rien n'est effacé.** Un téléphone en 11.06 s'ouvre avec la 11.07 : cartes, photos, voix, essais et réglages sont gardés (essayé sur une famille d'essai fabriquée par le vrai code de 11.06).
+- **Mettre à jour tous les téléphones de la famille en même temps**, l'iPhone de test compris. Une sauvegarde faite en 11.07 ne s'ouvre pas sur un téléphone resté en 11.06. Une suppression, ou une histoire avec une voix, ne lui arrive pas non plus.
+- Ma routine : toucher l'image d'une étape dit cette étape. Avant, l'application disait la suivante.
+- Jeux : plus de consigne impossible (deux bonnes réponses, une image en double, un objet manquant, « ce qui n'est pas à manger » qui attendait une cerise).
+- Français parlé : « la grande étoile verte », « de couleur verte ».
+- « Pas d'aide » coupe aussi la main de démonstration du premier jeu.
+- Mode étude : plus d'autocollant, comme pour les étoiles.
+- Le message « image absente » ne s'affiche plus devant l'enfant.
+- Les comptines inconnues sont réduites à 5 pour rester sur les mêmes (H.2). « Je » est de nouveau dit aux niveaux 1 à 300 du jeu E.5.
+- L'adulte peut imprimer Ma routine et les bandes dans l'application des stores. Une vidéo de carte n'est lue qu'au toucher.
+- Écrans de l'adulte : « Chercher un mot » n'est plus caché sous la barre de l'iPhone. La légende des couleurs et la case « mots relus », qui ne changeaient rien, sont retirées.
+- Textes de confidentialité : ils citent le compteur anonyme et la sauvegarde iCloud. La fiche de réglage en PDF ne porte plus le prénom.
+- Cabinet et Espace Pro : « Révoquer » et « Suspendre » coupent vraiment, une fois les deux fichiers Supabase lancés.
+
+## Exigences faites
+- Code de l'application lu en entier, ligne par ligne, avec un registre par tranche : 1 206 points, plus 29 dans les listes de mots (83 327 valeurs contrôlées par un programme).
+- 148 fichiers de contrôle lus en entier (31 500 lignes) : 329 points. Beaucoup de contrôles ne pouvaient pas échouer : ils sont maintenant plus exigeants.
+- 1 564 points en tout. 1 462 corrigés, 13 en double, 2 fausses alertes, 2 sans effet, 75 choix pour Aziz, 10 pas faits.
+- Toutes les corrections ont été relues une deuxième fois par quelqu'un d'autre : 42 défauts trouvés dans les corrections elles-mêmes.
+- Essais dans de vrais navigateurs (Safari et Chrome, sur GitHub) : 3 vrais défauts de plus, corrigés.
+- 32 nouveaux fichiers de contrôle : chaque correction importante a son essai.
+
+## Exigences non faites et pourquoi
+- 75 points attendent un choix d'Aziz : la liste est dans « DECISIONS_AZIZ » (dossier partagé).
+- Images manquantes sur les vieux téléphones (nid, théière, seau, bougie…) : le travail sur les images est en pause (« Stop » du 23/12, 01:58).
+- Sons à enregistrer avec Achird : 11 consignes d'ateliers, « برافو، نص الطريق! », et quelques phrases. Aucun son n'a été fabriqué ni changé.
+- 938 mots du lexique sans traduction dans 8 langues, 48 menus amazighs : il faut des personnes dont c'est la langue.
+- Photos de scènes, vidéos modèles, voix d'histoires et de routines : pas encore chiffrées dans le téléphone. L'écran le dit.
+- Versions des outils Apple pas figées : il faut un envoi TestFlight pour les relever.
+- Page « découvrir » en arabe : la capture d'écran reste en français, le texte le dit.
+- `db.js` fait plus de 800 lignes : la règle vise les modules, il n'a pas été découpé.
+
+## Fichiers Supabase
+Aziz les lance lui-même, dans cet ordre, avant ou après la 11.07 (l'application marche dans les deux cas) :
+1. `supabase/migrations/20261223120000_lot_al_comptes_pro.sql`
+2. `supabase/migrations/20261223130000_lot_al_serveur.sql`
+Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent pas vraiment l'accès, et « Remettre » un dossier ne marche pas. Essayés 3 fois de suite sur une base locale : aucune ligne effacée.
+
+## Tests lancés et résultat
+- `npm test` : 140 contrôles sur 140.
+- Vrais navigateurs (GitHub, 4 profils) : 1er passage 11 essais en échec, 2e passage 11 autres, 3e et 4e passages 1 (une attente périmée). Résultat du passage sur la 11.07 : voir GitHub, branche `lot-al-audit-code`.
+- 134 jeux sur 134 ouverts et joués dans une page simulée : 5 628 parties, 0 plantage.
+
+## Vérifié sur quels appareils
+Aucun vrai téléphone, aucune vraie imprimante, aucun vrai compte, aucun son écouté. Pages simulées et navigateurs de GitHub seulement.
+
+## Questions pour Aziz
+Regroupées dans « DECISIONS_AZIZ » : garçon ou fille, prénom sur les papiers, mots en darija, sons à enregistrer, règles de réussite (à voir avec la psychologue), Espace Pro.

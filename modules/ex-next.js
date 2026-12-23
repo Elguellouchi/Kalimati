@@ -172,6 +172,10 @@ const b11 = orderGame('B.11', (rand, p) => {
 
 const MATRIX_SHAPES = [['●', 'rond'], ['▲', 'triangle'], ['■', 'carré'], ['★', 'étoile']];
 const MATRIX_COLORS = [['#E57373', 'rouge'], ['#64B5F6', 'bleu'], ['#FFD54F', 'jaune'], ['#81C784', 'vert']];
+// Lot AL (A12-20) : « étoile bleue », « la grande étoile verte ». Les autres langues traduisent la consigne d'avant : rien n'y change.
+const AU_FEMININ = { vert: 'verte', bleu: 'bleue', grand: 'grande', petit: 'petite' };
+const feminin = (forme) => forme === 'étoile' && getActiveLang() === 'fr';
+const accorde = (mot, forme) => (feminin(forme) && AU_FEMININ[mot]) || mot;
 const shapeTile = ([glyph], [color]) => h('span', { class: 'shape-tile', style: { color } }, glyph);
 const b12 = choiceGame('B.12', (rand, p, pick) => {
   const n = p.level <= 300 ? 2 : 3;
@@ -185,7 +189,7 @@ const b12 = choiceGame('B.12', (rand, p, pick) => {
   const r = shapes.indexOf(answer.s); const c = colors.indexOf(answer.col);
   const grid = h('div', { class: 'matrix-grid', style: { '--n': n } }, shapes.flatMap((s, i) => colors.map((col, j) => (i === r && j === c ? h('span', { class: 'mystery' }, '❓') : shapeTile(s, col)))));
   const wrong = rShuffle(rand, combos.filter((x) => x !== answer)).slice(0, choicesWant('B.12') - 1);
-  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: AR.inArabic() ? AR.shapeWords(answer.s[1], answer.col[1]) : `${answer.s[1]} ${answer.col[1]}`, top: grid,
+  return { ask: 'Qu’est-ce qui manque ?', item: answer.id, word: AR.inArabic() ? AR.shapeWords(answer.s[1], answer.col[1]) : `${answer.s[1]} ${accorde(answer.col[1], answer.s[1])}`, top: grid,
     choices: [answer, ...wrong].map(({ s, col }) => ({ correct: s === answer.s && col === answer.col, render: () => shapeTile(s, col) })) };
 });
 
@@ -258,13 +262,20 @@ const c6 = choiceGame('C.6', (rand, p, pick) => {
   return { ask: `Montre : ${leMot(c)} ${target} la boîte`, item: target, word: target, choices: shown.map((x) => ({ correct: x === target, render: () => prepScene(c, x) })) };
 });
 
+// Lot AL (A12-11) : « ce qui n'est pas à manger » ne doit jamais attendre une cerise. Les familles proches sont écartées avec le groupe.
+const FAMILLES_PROCHES = {
+  repas: ['fruits', 'legumes', 'tag-boisson'], fruits: ['repas'], legumes: ['repas'], 'tag-boisson': ['repas'], maison: ['cuisine', 'hygiene', 'tag-meuble'],
+  cuisine: ['maison', 'tag-meuble'], hygiene: ['maison'], 'tag-meuble': ['maison', 'cuisine'], nature: ['ferme', 'sauvages', 'fruits', 'legumes', 'tag-insecte', 'tag-marin', 'tag-ciel'],
+  'tag-ciel': ['tag-insecte', 'nature'], 'tag-insecte': ['nature'], 'tag-marin': ['sauvages', 'ferme'], sauvages: ['ferme', 'tag-marin', 'tag-insecte'], ferme: ['sauvages', 'tag-marin'],
+};
+const procheDe = (g, c) => (FAMILLES_PROCHES[g.id] || []).some((id) => GROUPS.find((x) => x.id === id)?.items.includes(c));
 const c7 = choiceGame('C.7', (rand, p, pick) => {
   const want = choicesWant('C.7');
   // L S-06 : le moteur choisit le groupe-cible (item enregistré = identifiant du groupe).
   const taille = Math.max(5, want - 1);
   const eligible = groupesVisibles(groupesDits(GROUPS, getActiveLang()), taille, 1).filter((x) => x.items.length >= taille);
   const g = pickSet(pick, rand, eligible, (x) => x.id, 1).target;
-  const odd = rPick(rand, visibles(CATALOG.filter((c) => !g.items.includes(c) && c.cat !== 'formes')));
+  const odd = rPick(rand, visibles(CATALOG.filter((c) => !g.items.includes(c) && !procheDe(g, c) && c.cat !== 'formes')));
   const same = rSample(rand, g.items, want - 1);
   return { ask: `Montre celui qui ${horsGroupe(g)}`, item: g.id, word: odd.fr, choices: [odd, ...same].map((c) => ({ correct: c === odd, render: () => pic(c) })) };
 });
@@ -562,8 +573,8 @@ const b15 = choiceGame('B.15', (rand, p, pick) => {
   const near = rShuffle(rand, all).sort((a, b) => a.diff - b.diff).slice(0, choicesWant('B.15') - 1);
 
   const flipped = Boolean(f0[0]);
-  const named = AR.inArabic() ? AR.shapeWords(s0[1], c0[1], z0[1], flipped) : `${z0[1]} ${s0[1]} ${c0[1]}${flipped ? ' à l’envers' : ''}`;
-  const ask = `Montre le ${named}`;
+  const named = AR.inArabic() ? AR.shapeWords(s0[1], c0[1], z0[1], flipped) : `${accorde(z0[1], s0[1])} ${s0[1]} ${accorde(c0[1], s0[1])}${flipped ? ' à l’envers' : ''}`;
+  const ask = `Montre le ${named}`.replace(' le ', !AR.inArabic() && feminin(s0[1]) ? ' la ' : ' le ');
   return {
     ask,
     item: `${z0[1]}-${s0[1]}-${c0[1]}-${f0[1]}`, word: named,

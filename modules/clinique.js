@@ -136,7 +136,7 @@ function clinicHub(ctx) {
     done,
     h('div', { class: 'clinic-tiles pro-tiles' }, tiles),
     h('div', { class: 'pro-banner pro-banner--info clinic-local' }, appIcon('shield', 16),
-      h('span', {}, 'Aucun atelier ne note l’enfant. Les essais restent dans le dossier local.')));
+      h('span', {}, 'Ces ateliers n’ajoutent rien au suivi. Le téléphone retient seulement l’aide à donner.')));
 }
 
 // ---------- Outils partagés ----------

@@ -120,9 +120,9 @@ assert.deepEqual(permissions.sort(), ['CAMERA', 'INTERNET', 'MODIFY_AUDIO_SETTIN
 assert.doesNotMatch(manifest, /ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_CONTACTS|AD_ID/, 'aucune permission de localisation, contacts ou publicité');
 assert.match(manifest, /android.intent.action.TTS_SERVICE/);
 const gradle = read('mobile/android/app/build.gradle');
-assert.match(gradle, /versionName "11\.06"/);
-assert.match(gradle, /versionCode 1106/);
-ok('L V-07 — Android : pas de sauvegarde Google, permissions micro et caméra seulement, version 11.06');
+assert.match(gradle, /versionName "11\.07"/);
+assert.match(gradle, /versionCode 1107/);
+ok('L V-07 — Android : pas de sauvegarde Google, permissions micro et caméra seulement, version 11.07');
 
 // L V-08 : iOS — chaque permission est expliquée en français, version alignée.
 const plist = read('mobile/ios/App/App/Info.plist');
@@ -130,10 +130,10 @@ for (const key of ['NSMicrophoneUsageDescription', 'NSCameraUsageDescription', '
   assert.match(plist, new RegExp(`<key>${key}</key>\\s*<string>[^<]{20,}</string>`), `${key} doit être expliqué`);
 }
 const pbx = read('mobile/ios/App/App.xcodeproj/project.pbxproj');
-assert.deepEqual(pbx.match(/MARKETING_VERSION = [^;]+;/g), Array(2).fill('MARKETING_VERSION = 11.06;'), 'la même version partout');
-assert.deepEqual(pbx.match(/CURRENT_PROJECT_VERSION = [^;]+;/g), Array(2).fill('CURRENT_PROJECT_VERSION = 1106;'), 'le même numéro de fabrication partout');
+assert.deepEqual(pbx.match(/MARKETING_VERSION = [^;]+;/g), Array(2).fill('MARKETING_VERSION = 11.07;'), 'la même version partout');
+assert.deepEqual(pbx.match(/CURRENT_PROJECT_VERSION = [^;]+;/g), Array(2).fill('CURRENT_PROJECT_VERSION = 1107;'), 'le même numéro de fabrication partout');
 assert.match(pbx, /PRODUCT_BUNDLE_IDENTIFIER = ma\.kalimati\.app;/);
-ok('L V-08 — iOS : micro, caméra et photos expliqués, version 11.06');
+ok('L V-08 — iOS : micro, caméra et photos expliqués, version 11.07');
 
 // L V-09 : le dossier www est fabriqué depuis la même liste que le site publié, jamais commité.
 const build = await import(pathToFileURL(path.join(ROOT, 'mobile/scripts/build-www.mjs')).href);
@@ -141,7 +141,7 @@ const lists = await build.webFileLists();
 assert.ok(lists.files.includes('index.html') && lists.files.includes('app.js'));
 assert.ok(lists.dirs.includes('modules') && lists.dirs.includes('voix'));
 assert.match(read('mobile/.gitignore'), /^www\/$/m);
-assert.equal(rootPkg.version, '11.06');
+assert.equal(rootPkg.version, '11.07');
 assert.ok(exists('.github/workflows/mobile.yml'), 'la fabrication Android et iOS tourne sur GitHub');
 // Lot AL (A05-47) : dans l'appli des stores, toute la boîte (connexion et inscription) est remplacée par une note, avant tout le reste.
 assert.match(read('modules/pro-cabinet.js'), /export function proCloudBox\(ctx\) \{\n\s+if \(isStoreApp\(\)\) return storeAppProNote\(\);/, 'pas de création de compte dans l’appli des stores');

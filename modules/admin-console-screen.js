@@ -210,7 +210,8 @@ export function adminInviteCard({ invite, url, waHref, onCopy, onGrow, onReset, 
           h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => onReset(invite) }, 'Réinitialiser le téléphone'),
           h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => onToggleStatus(invite) },
             invite.status === 'suspended' ? 'Réactiver' : 'Suspendre'),
-          h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => onRemove(invite) }, 'Supprimer')))),
+          h('button', { type: 'button', class: 'pro-btn pro-btn--ghost pro-btn--sm ac-btn', onclick: () => onRemove(invite) }, 'Supprimer'),
+          h('small', {}, 'Noté sur ce téléphone seulement : la famille garde son accès.')))),
     manualUrl);
 }
 

@@ -12,7 +12,7 @@
 
 import { h, svgNode } from './util.js';
 import { appIcon } from './ui-icons.js';
-import { STORE_PRIVACY_URL, privacyUrlForPage, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96) : lien confidentialité
+import { STORE_PRIVACY_URL, isStoreApp, privacyUrlForPage, storeTextsForPage } from './store-app.js'; // Lot AB (v10.96) : lien confidentialité
 import { firstName } from './aba.js';
 import { listChildren } from './child-profiles.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
@@ -192,7 +192,9 @@ export function setupParentHub() {
     apparence: [languageSeg, labelFor('local-numbers')],
     aide: [
       trailingHint,
-      h('p', { class: 'hub-help' }, 'Aucune donnée ne part sans vous. Sauvegardez régulièrement : photos et voix vivent seulement dans ce téléphone.'),
+      h('p', { class: 'hub-help' }, isStoreApp()
+        ? 'Aucune donnée ne part sans vous. Sauvegardez régulièrement : photos et voix vivent seulement dans ce téléphone.'
+        : 'Aucune donnée de votre enfant ne part sans vous. Une seule exception : un compteur anonyme d’installations, qui se coupe dans Progrès ➜ Réseau. Sauvegardez régulièrement.'),
       privacyLink(),
     ],
   };

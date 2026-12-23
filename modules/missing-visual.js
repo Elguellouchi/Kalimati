@@ -24,15 +24,16 @@ function panelFor() {
 }
 
 export function signalerImageAbsente({ key, label } = {}) {
+  // Lot AL (A06-38) : ce message, avec son signe d'alerte, est pour l'adulte. Devant l'enfant, l'image de secours suffit ; le journal garde la trace.
+  if (!document.body.classList.contains('parent')) return;
   const panel = panelFor();
   if (!panel) return;
-  const parent = document.body.classList.contains('parent');
   const retry = h('button', {
     type: 'button', class: 'btn ghost',
     // Lot AL (A06-37) : redessine l'écran (app.js), la photo est relue. Sans `key` : avec elle, views.js croirait la photo retirée.
     onclick: () => { panel.hidden = true; document.dispatchEvent(new CustomEvent('visual-changed')); },
   }, '↻ Réessayer');
-  const choose = parent && key ? h('button', {
+  const choose = key ? h('button', {
     type: 'button', class: 'btn primary',
     onclick: () => { openPhotoPickerModal(key, label || ''); panel.hidden = true; },
   }, 'Choisir une image') : null;

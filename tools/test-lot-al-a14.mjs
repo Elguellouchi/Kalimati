@@ -109,6 +109,14 @@ const A = await M('ex-academic');
   assert.equal(A.lettersOf('عبد الله').join(''), 'عبدالله');
 }
 
+// A14-12 : « I » en modèle et « l » en choix ont la même forme. En même casse, les deux restent.
+{
+  const casses = (model, answer) => ({ model, answer }); const abc = [...'ABCILMT'];
+  for (const [m, r] of [['upper', 'lower'], ['lower', 'upper']]) { assert.ok(!A.lettresPieges('I', abc, casses(m, r)).includes('L')); assert.ok(!A.lettresPieges('L', abc, casses(m, r)).includes('I')); assert.ok(A.lettresPieges('M', abc, casses(m, r)).includes('L')); }
+  assert.ok(A.lettresPieges('I', abc, casses('upper', 'upper')).includes('L'));
+  assert.ok(A.lettresPieges('I', abc, casses('upper', 'lower')).includes('I'), 'la bonne lettre reste');
+}
+
 // ---------- 2. Nombres : la bonne réponse n'a pas toujours le même rang (A14-04) ----------
 for (const count of [4, 5, 6]) {
   for (const answer of [3, 7, 12, 19]) {

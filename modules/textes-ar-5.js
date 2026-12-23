@@ -646,7 +646,7 @@ export const TEXTES = [
   ["3 cycles maximum. Aucun son d'échec.","3 دورات على الأكثر. لا يوجد أي صوت للخطأ."],
   ["Outils de séance · prêts hors-ligne","أدوات الحصة · جاهزة بدون إنترنت"],
   ["Choisissez un atelier. Tout se passe dans le téléphone, sans erreur ni note rouge.","اختاروا ورشة. كل شيء يتم داخل الهاتف، بدون أخطاء وبدون نقطة حمراء."],
-  ["Aucun atelier ne note l'enfant. Les essais restent dans le dossier local.","لا توجد ورشة تعطي نقطة للطفل. المحاولات تبقى في الملف داخل الجهاز."],
+  ["Ces ateliers n'ajoutent rien au suivi. Le téléphone retient seulement l'aide à donner.","هذه الورشات لا تضيف شيئا إلى المتابعة. الهاتف يحتفظ فقط بمقدار المساعدة المناسبة."],
   ["Bravo !","أحسنت!"],
   ["du pain","الخبز"],
   ["Lkhobz","الخبز"],

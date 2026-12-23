@@ -274,8 +274,6 @@ body.parent .photo-btn { display: grid; }
 .card:has(.badge.hidden-badge) .badge.amz-voice { top: 36px; }
 .badge.add-photo { top: 10px; left: 4px; right: 4px; text-align: center; background: var(--brand); color: var(--text-on-brand); }
 body.parent .grid .card:not(.add) { outline: 3px dashed var(--brand); outline-offset: -9px; }
-.legend { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 var(--gap) var(--gap); font-size: 12px; color: var(--muted); }
-.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-inline-end: 4px; vertical-align: middle; }
 .video-overlay { position: fixed; inset: 0; background: rgb(0 0 0 / .55); display: grid; place-items: center; z-index: 80; }
 .video-overlay video { max-width: 90vw; max-height: 70vh; border-radius: 22px; background: #000; }
 
@@ -1898,7 +1896,7 @@ summary, .dash-section > summary, .beta-fb-details summary { min-height: 44px; p
 
 /* 5. Micro-textes : 12 px minimum, 13 px pour les textes utiles. */
 .badge { font-size: 12px; }
-.friend-sub, .lang-sub, .goal-title small, .legend, .chip, .hint-muted,
+.friend-sub, .lang-sub, .goal-title small, .chip, .hint-muted,
 .sub-hint, .sched-auto, .kpi, .audio-help-btn.tiny { font-size: 13px; }
 .hint { font-size: 15px; }
 .praise .nour-says { color: #4A3426; }
@@ -3016,11 +3014,6 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .lexique-stat strong { font-size: 18px; }
 .lexique-revision { overflow-wrap: anywhere; }
 /* P11 : le filtre de relecture en tête, puis chaque statut expliqué (pas de couleur seule). */
-.lexique-review-card { padding: 12px 14px; }
-.lexique-review-row { display: flex; align-items: center; gap: 12px; }
-.lexique-review-row .grow { display: grid; gap: 2px; min-width: 0; }
-.lexique-review-row b { font-size: 14px; }
-.lexique-review-row input { inline-size: 22px; block-size: 22px; flex: none; accent-color: var(--brand); }
 .lexique-status { grid-column: 1 / -1; justify-content: flex-start; padding: 8px 10px; }
 .lexique-status-lead { flex: none; font-size: 16px; }
 .lexique-status-text { display: grid; gap: 2px; }
@@ -3048,7 +3041,6 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   .lexique-box { gap: 6px; }
   .lexique-box h3, .lexique-box h4 { margin: 0; }
   .lexique-revision { margin: 0; font-size: 13px; }
-  .lexique-review-card { padding: 8px 12px; }
   .lexique-stat { min-height: 40px; padding: 4px 10px; }
   .lexique-status { padding: 6px 10px; }
   .lexique-box .ds-banner { padding: 8px 10px; font-size: 13px; }

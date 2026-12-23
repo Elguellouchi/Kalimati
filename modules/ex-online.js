@@ -349,6 +349,7 @@ const FN_LABEL = Object.fromEntries(FUNCTIONS.map((f) => [f.id, f.label.toLowerC
 const PLACE_PHRASE = { cuisine: 'dans la cuisine', ferme: 'dans la ferme', savane: 'dans la savane', dehors: 'dehors', chambre: 'dans la chambre', maison: 'dans la maison', 'salle de bain': 'dans la salle de bain', école: "à l'école" };
 // Ce qui se mange : fruits, légumes et plats (les boissons ne se mangent pas).
 const isEdible = (c) => ['fruits', 'legumes', 'repas'].includes(c.cat) && c.fn !== 'boire';
+const COULEUR_AU_FEMININ = { vert: 'verte', bleu: 'bleue', blanc: 'blanche', noir: 'noire', violet: 'violette', gris: 'grise' };
 function c2() {
   return trialLoop((next) => {
     const p = params('C.2');
@@ -394,6 +395,8 @@ function c2() {
       ? rSample(rand, wrong, wantChoices(p) - 1)
       // Lot AL (A12-34) : question de couleur ; un mot dont la couleur n'est pas écrite est peut-être de la couleur demandée.
       : pickCloseDistractors(wrong.filter((c) => c.color || !/color/i.test(kind) || (kind === 'catColor' && c.cat !== target.cat)), { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: closeFamily, stage: stageN, rand });
+    // Lot AL (A12-20) : « de couleur verte ». Dans les autres langues, la phrase reste celle qui a sa traduction.
+    if (getActiveLang() === 'fr') ask = ask.replace(/( de couleur )(\S+)$/, (t, debut, c) => debut + (COULEUR_AU_FEMININ[c] || c));
     ask = askTx('C.2', ask, p);
     direBientot(ask);
     const after = h('div', { class: 'row center' });

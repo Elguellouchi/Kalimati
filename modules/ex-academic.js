@@ -2,7 +2,7 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Lot Q (v10.87) : chaque essai lit l'étape du niveau (levelParams) et adapte la difficulté.
 // Dépendances : util.js, speech.js, aba.js, widgets.js, drag.js, ex-visual.js, ex-writing.js, content.js, levels.js, lot-q.js.
-// API exportée : EXERCISES, boutonEncore, siAffiche, nameDistractors, numberChoices, nearDigits, lettersOf, direLettre, direMot.
+// API exportée : EXERCISES, boutonEncore, siAffiche, lettresPieges, nameDistractors, numberChoices, nearDigits, lettersOf, direLettre, direMot.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a14.mjs et les e2e généraux.
@@ -72,6 +72,11 @@ const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 
 // Q.1 : réceptif (montre le M) et expressif (comment s'appelle cette lettre ?).
 // L Q-18 : étape 3 distracteurs proches, étape 4 minuscules, étapes 5-6 casses opposées.
+// Lot AL (A14-12) : modèle et réponses en casses opposées, « I » et « l » ont la même forme : l'un n'est jamais un piège de l'autre.
+export function lettresPieges(letter, letters, casing) {
+  const sosie = casing.model !== casing.answer ? { I: 'L', L: 'I' }[letter] : null;
+  return [...new Set([...letters, ...confusableLetters(letter)])].filter((l) => l !== sosie);
+}
 const q1receptive = () => trialLoop((next) => {
   const { p, stage } = levelFor('Q.1');
   const rand = nextTrialRandom('Q.1');
@@ -81,7 +86,7 @@ const q1receptive = () => trialLoop((next) => {
   const after = h('div', { class: 'row center' });
   const ask = L('exShowLetter', { letter: applyCase(letter, casing.model) });
   const dire = consigne(L('exShowLetter', { letter: nomLettre(applyCase(letter, casing.model)) }), voixDe('exShowLetter')); // Lot AJ : « وري لي حرف اللام »
-  const pool = [...new Set([...LETTERS, ...confusableLetters(letter)])];
+  const pool = lettresPieges(letter, LETTERS, casing);
   const choices = letterChoices(letter, {
     pool, family: letterFamilyFor(letter), stage, count: Math.min(8, p.choices + 1), rand, caseMode: casing.answer,
   });

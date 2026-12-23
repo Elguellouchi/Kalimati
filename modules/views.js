@@ -472,7 +472,7 @@ export function createViews(app) { installerMissingVisual();
       state.parent ? btn('🖨️ Imprimer / PDF le tableau CAA', () => printAacBoard({ cards: state.cards.filter(childSees), cardVisual, label }), 'ghost') : null,
       state.parent ? keyringBox() : null,
       state.parent ? twinBox() : null,
-      state.parent ? touchSettingsBox() : null, state.parent ? motorPlanBox() : null, state.parent ? legend() : null);
+      state.parent ? touchSettingsBox() : null, state.parent ? motorPlanBox() : null);
     // Lot I (E02) : un titre simple, puis les catégories, puis les images.
     // E03 : le sous-titre est mis à jour à chaque mot posé par strip-controller (id talk-sub).
     // Maquette E04 : la loupe ouvre la recherche déjà présente dans les options adultes.
@@ -569,7 +569,6 @@ export function createViews(app) { installerMissingVisual();
     base: '⭐', manger: '🍽️', boire: '🥤', jouer: '🧸', actions: '🏃',
     personnes: '👨‍👩‍👧', besoins: '🆘', emotions: '😊', decrire: '🎨', lieux: '📍',
   };
-  const legend = () => h('div', { class: 'legend' }, Object.values(GRAMMAR).map((g) => h('span', {}, h('i', { style: { '--gram-soft': g.colorSoft || '#8A8175', background: g.color } }), g.label)));
   // Lot AL (A02-01) : en mode secours, l'écran montre les cartes de départ. Les écrire remplacerait les vraies cartes.
   function refuseInFallback() {
     if (!isFallbackMode()) return false;

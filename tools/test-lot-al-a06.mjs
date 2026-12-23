@@ -201,15 +201,10 @@ assert.equal(toutes.length, famille.length + 1);
 await parId('lexique-apply').click();
 assert.ok((await db.getAllCards()).length > 1000, 'A06-18 : les mots retirés d’un bloc peuvent revenir');
 assert.deepEqual(await db.getSetting('syncDeleted'), { 'cards:w-manger-the': 7 }, 'une carte remise n’est plus notée comme supprimée');
-faults.write = (name) => name === 'settings';
-const relu = parId('only-reviewed');
-relu.checked = false;
-await relu.onchange();
-faults.write = null;
-assert.equal(relu.checked, true);
-const volet = parId('lexique-pros').textContent;
-assert.match(etats(), /Le réglage n’a pas pu être enregistré/);
-assert.doesNotMatch(volet, /Le réglage n’a pas pu/, 'A06-16 : le message n’est pas dans le volet fermé');
+// A06-15 : la case « N'afficher que les mots relus » ne changeait rien (décision du 05/12) ; elle est retirée et l'écran dit la règle.
+assert.equal(parId('only-reviewed'), undefined, 'la case sans effet a disparu');
+assert.match(ecran.textContent, /reste caché à l’enfant tant qu’il n’est pas relu/, 'l’écran dit la règle appliquée');
+assert.doesNotMatch(ecran.textContent, /reste utilisable/);
 ok('Écran du lexique : question avant l’ajout, retour en arrière, compte rendu vrai, messages visibles');
 
 // ---------- 3. Les jeux gardent leurs mots (A06-02) ----------
@@ -402,3 +397,17 @@ const credits = (await import('../modules/credits.js')).creditsBox().textContent
 assert.match(credits, /darija, « Achird »/);
 assert.doesNotMatch(credits, /darija, « Shimmer »/);
 ok('Crédits : la voix darija est bien celle qui parle');
+
+// ---------- 9. Image absente : le message est pour l'adulte (A06-38) ----------
+{
+  const { signalerImageAbsente } = await import('../modules/missing-visual.js');
+  const vrai = globalThis.document; let demandes = 0; let adulte = false;
+  const faux = { body: { classList: { contains: (c) => c === 'parent' && adulte } }, getElementById: () => { demandes += 1; return null; }, querySelector: () => { demandes += 1; return null; } };
+  Object.defineProperty(globalThis, 'document', { value: faux, configurable: true, writable: true });
+  signalerImageAbsente({ key: 'k', label: 'Pomme' });
+  assert.equal(demandes, 0, 'devant l’enfant : aucun panneau n’est cherché ni posé');
+  adulte = true; signalerImageAbsente({ key: 'k', label: 'Pomme' });
+  assert.ok(demandes > 0, 'chez l’adulte : le panneau est cherché');
+  Object.defineProperty(globalThis, 'document', { value: vrai, configurable: true, writable: true });
+  ok('Image absente : le message d’alerte est pour l’adulte seulement');
+}

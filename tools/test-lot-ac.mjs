@@ -39,7 +39,7 @@ assert.match(wf, /secrets\.ASC_KEY_ID/);
 assert.match(wf, /secrets\.ASC_ISSUER_ID/);
 assert.match(wf, /secrets\.ASC_KEY_P8/);
 assert.match(wf, /npm test/);
-assert.match(wf, /KALIMATI_BUILD_NUMBER: 1106\.\$\{\{ github\.run_number \}\}/);
+assert.match(wf, /KALIMATI_BUILD_NUMBER: 1107\.\$\{\{ github\.run_number \}\}/);
 assert.match(fast, /skip_submission: true/);
 assert.match(fast, /distribute_external: false/);
 assert.doesNotMatch(fast + wf, /submit_for_review|upload_to_app_store|deliver\(/);
@@ -114,17 +114,17 @@ assert.match(fiche, /https:\/\/www\.kalimati\.ma\/confidentialite/);
 assert.ok(exists('docs/stores/testflight.md'));
 ok('L AC-05 — fiche App Store : nom, sous-titre, mots-clés dans les limites, aucun mot médical, notes pour Apple');
 
-// L AC-06 : version 11.06 partout, test branché, compte rendu.
+// L AC-06 : version 11.07 partout, test branché, compte rendu.
 const { APP_VERSION, CACHE_VERSION } = await import(pathToFileURL(path.join(ROOT, 'modules/version.js')).href);
-assert.equal(APP_VERSION, 'v11.06');
-assert.equal(CACHE_VERSION, 'kalimati-v11-06');
-assert.match(read('sw.js'), /const CACHE_VERSION = 'v11-06';/);
-assert.equal(JSON.parse(read('package.json')).version, '11.06');
+assert.equal(APP_VERSION, 'v11.07');
+assert.equal(CACHE_VERSION, 'kalimati-v11-07');
+assert.match(read('sw.js'), /const CACHE_VERSION = 'v11-07';/);
+assert.equal(JSON.parse(read('package.json')).version, '11.07');
 assert.equal(JSON.parse(read('mobile/package.json')).version, '11.1.0');
 const pbx = read('mobile/ios/App/App.xcodeproj/project.pbxproj');
-assert.equal((pbx.match(/MARKETING_VERSION = 11\.06;/g) || []).length, 2);
-assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1106;/g) || []).length, 2);
-assert.match(read('mobile/android/app/build.gradle'), /versionCode 1106\n\s+versionName "11\.06"/);
+assert.equal((pbx.match(/MARKETING_VERSION = 11\.07;/g) || []).length, 2);
+assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 1107;/g) || []).length, 2);
+assert.match(read('mobile/android/app/build.gradle'), /versionCode 1107\n\s+versionName "11\.07"/);
 assert.ok(JSON.parse(read('package.json')).scripts.test.includes('node tools/test-lot-ac.mjs'));
 assert.ok(exists('docs/comptes-rendus/lot-AC.md'));
-ok('L AC-06 — version 11.06 alignée (web, Android 1106, iOS 11.06 build 1106), test branché, compte rendu');
+ok('L AC-06 — version 11.07 alignée (web, Android 1107, iOS 11.07 build 1107), test branché, compte rendu');

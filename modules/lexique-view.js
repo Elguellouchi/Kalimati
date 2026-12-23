@@ -5,7 +5,7 @@
 // Lot AL (A06-13, A06-18) : l'adulte confirme avant l'ajout, peut retirer les mots ajoutés, et aucune carte présente ne change de place.
 // Dépendances : ../db.js, ../data.js, ./util.js, ./voice-packs.js, ./error-log.js, ./idb-crypto.js, ./lexique-rules.js, ./lexique-core.js, ./lexique-data.js, ./lexicon-badge.js, ./lexique-search.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
 // API exportée : lexiqueScreen, toutesLesPlaces, motsRetirables.
-// État partagé : nav.state.lang, nav.state.cols, nav.state.cards (écrit), nav.state.onlyReviewed (écrit), nav.state.emojiSkinTone (écrit).
+// État partagé : nav.state.lang, nav.state.cols, nav.state.cards (écrit), nav.state.emojiSkinTone (écrit).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (lexique_…_failed), sans mot ni nom.
 // Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-theme.mjs, tools/test-lot-al-a06.mjs.
 
@@ -195,7 +195,6 @@ export function lexiqueScreen(nav, self) {
   const functions = h('div', { class: 'lexique-stats' });
   const planCounts = h('div', { class: 'lexique-stats' });
   const status = h('p', { role: 'status' });
-  const reviewToggle = h('input', { id: 'only-reviewed', type: 'checkbox' });
   // Lot AL (A06-16) : les messages du haut de l'écran se lisent en haut ; « status » vit dans un volet fermé.
   const topStatus = h('p', { class: 'note', role: 'status', hidden: true });
   const direEnHaut = (text) => { topStatus.hidden = false; topStatus.textContent = text; };
@@ -272,32 +271,11 @@ export function lexiqueScreen(nav, self) {
   searchBtn.id = 'lexique-search-open';
   searchBtn.setAttribute('aria-controls', 'lexique-search');
   searchBtn.setAttribute('aria-expanded', 'false');
-  reviewToggle.checked = nav.state.onlyReviewed;
-  reviewToggle.onchange = async () => {
-    reviewToggle.disabled = true;
-    try {
-      await db.setSetting('onlyReviewed', reviewToggle.checked);
-      nav.state.onlyReviewed = reviewToggle.checked;
-      nav.renderAllTalk();
-      direEnHaut('Réglage enregistré. Les cartes et leurs places ne changent pas.');
-    } catch (error) {
-      reviewToggle.checked = !reviewToggle.checked;
-      noter('lexique_review_setting_failed', error);
-      direEnHaut(`Le réglage n’a pas pu être enregistré : ${phrase(error)}`);
-    } finally {
-      reviewToggle.disabled = false;
-    }
-  };
   const selectedTone = SKIN_TONES.includes(nav.state.emojiSkinTone) ? nav.state.emojiSkinTone : 'default';
   const toneStatus = h('p', { class: 'note', role: 'status' });
   const toneChoices = toneChoicesFor(nav, selectedTone, toneStatus);
-  // Maquette P11 : le filtre de relecture est la première décision de l’écran, avant les chiffres.
-  const reviewCard = h('div', { class: 'ds-card ds-card--pad lexique-review-card' },
-    h('label', { class: 'row lexique-review-row' },
-      h('span', { class: 'grow' },
-        h('b', {}, 'N’afficher que les mots relus'),
-        h('span', { class: 'note' }, 'Recommandé pour la famille')),
-      reviewToggle));
+  // Lot AL (A06-15) : la case « N'afficher que les mots relus » ne changeait rien depuis la décision d'Aziz (05/12) : un mot nouveau
+  // non relu reste caché dans tous les cas. Elle est retirée, et la phrase plus bas dit la règle.
   const totalCounts = h('div', { class: 'lexique-stats' });
   // Lot K (K3) : les chiffres et les réglages adultes sont repliés, fermés par défaut.
   const pros = h('details', { class: 'lexique-pros', id: 'lexique-pros' },
@@ -320,7 +298,6 @@ export function lexiqueScreen(nav, self) {
       report));
   shell.append(
     revision,
-    reviewCard,
     topStatus,
     // Lot AL (T03-07) : sur un iPhone, « Chercher un mot » finissait sous la barre du bas ; il passe avant les trois niveaux.
     searchBtn,
@@ -328,7 +305,7 @@ export function lexiqueScreen(nav, self) {
     h('h4', {}, 'État des mots'),
     counts,
     h('div', { class: 'ds-banner ds-banner--info' },
-      h('span', {}, 'Un mot non relu reste utilisable, mais peut être masqué d’un toucher.')),
+      h('span', {}, 'Un mot ajouté par le lexique reste caché à l’enfant tant qu’il n’est pas relu. L’adulte le voit.')),
     pros,
   );
 

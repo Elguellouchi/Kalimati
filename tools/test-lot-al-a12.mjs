@@ -177,6 +177,23 @@ await check('A12-01 : B.15, jamais deux images au même dessin', async () => {
   });
   assert.equal(boards, 180);
 });
+await check('A12-11 : C.7, « ce qui n’est pas à manger » n’attend jamais un fruit, un légume ou une boisson', async () => {
+  const manger = new Set(['fruits', 'legumes', 'repas']); let vus = 0; const groupes = new Set();
+  await parcourir('C.7', [1, 151, 301, 501, 900], 120, (el) => {
+    const t = titre(el); groupes.add(t); const c = concepts(el);
+    if (!/manger/.test(t)) return;
+    vus += 1; assert.equal(c.filter((x) => !manger.has(x.cat)).length, 1, `${t} : ${c.map((x) => x.fr).join(', ')}`);
+  });
+  assert.ok(vus >= 5 && groupes.size >= 10, `${vus} plateaux « à manger », ${groupes.size} consignes`);
+});
+await check('A12-20 : en français, « la grande étoile verte » et « de couleur verte » ; les autres langues gardent leur consigne', async () => {
+  const phrases = [];
+  await parcourir('B.15', [151, 501, 900], 60, (el) => phrases.push(titre(el)));
+  await parcourir('C.2', [51, 301, 700], 80, (el) => phrases.push(titre(el)));
+  assert.ok(phrases.some((p) => /étoile (?:verte|bleue)/.test(p)) && phrases.some((p) => / de couleur /.test(p)), 'des étoiles et des couleurs ont été demandées');
+  for (const p of phrases) assert.doesNotMatch(p, /(?:^| )le (?:grand|petit)e? étoile|(?:grand|petit) étoile|étoile (?:vert|bleu)(?!e)|de couleur (?:vert|bleu|blanc|noir|violet|gris)$/, p);
+  for (const p of phrases) assert.doesNotMatch(p, /la (?:grand|petit)e? (?:rond|triangle|carré)|(?:rond|triangle|carré) (?:verte|bleue)/, p);
+});
 await check('A12-02 : C.10 en français, seulement des verbes où « il » et « ils » s’entendent', async () => {
   await parcourir('C.10', [1, 151, 1000], 40, (el) => assert.match(titre(el), /^Montre : (?:ils? (?:boit|boivent|dort|dorment|lit|lisent|écrit|écrivent)|elles? (?:boit|boivent|dort|dorment|lit|lisent|écrit|écrivent))$/));
 });

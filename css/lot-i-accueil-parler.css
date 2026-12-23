@@ -232,9 +232,6 @@ body .screen.home .home-tile .ht-note svg { width: 13px; height: 13px; flex: non
 :root[data-theme="doux"] body .screen.home .home-tile.tile-day { --tile-bg: #F1EBDD; --tile-ink: #573F0B; }
 :root[data-theme="doux"] body .screen.home .home-tile.tile-feel { --tile-bg: #F1E6DC; --tile-ink: #6B452A; }
 
-/* Légende des classes de mots (visible en mode adulte) : en Doux, les pastilles restent
-   des repères neutres. Les couleurs de grammaire vivent sur le bord des cartes. */
-:root[data-theme="doux"] .legend i { background: var(--line) !important; }
 :root[data-theme="doux"] body .screen.home .home-tile.tile-clinic,
 :root[data-theme="doux"] body .screen.home .home-tile.tile-atelier { --tile-bg: #ECE4F2; --tile-ink: #43304F; }
 
