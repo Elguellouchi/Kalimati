@@ -60,7 +60,6 @@ const PERMIS = [
   [/^Sami marahil/, 'modules/home-now.js', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
   [/^Montre 5 sur fond 5$/, 'modules/ex-next.js', 'consigne assemblée : contrôlée plus bas avec tous les mots du catalogue'],
   [/^Sami Dossier · 5$/, 'modules/pro-cabinet.js', 'le premier trou est un dessin, pas un prénom'],
-  [/^contente$/, 'modules/visuals.js', 'mot de l’exercice français'],
 ];
 // Phrases dont un trou ne reçoit jamais un prénom (nombre, verbe) : essayées avec un nombre seulement.
 // Lot AL (A19, A14-75) : « 5 étapes », « 5 enfants sur ce téléphone » comptent. Le traducteur demande maintenant un vrai nombre devant (« Mon enfant » donnait « عدد الأطفال »).

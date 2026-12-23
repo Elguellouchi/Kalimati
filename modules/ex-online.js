@@ -20,13 +20,13 @@ import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { effectiveChoices } from './level-engine.js';
-import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug, memeCouleur, memeFonction, memeLieu } from './catalog.js';
+import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug } from './catalog.js';
 import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
 import { PAIRS, VERBS } from './content.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
-import { pickCloseDistractors, modelMemory, repondAussi, letterFamilyFor, letterCasing, applyCase } from './lot-q.js';
+import { pickCloseDistractors, modelMemory, letterFamilyFor, letterCasing, applyCase } from './lot-q.js';
 import { letterPoolForLevel } from './lot-r-exercices.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
@@ -342,6 +342,8 @@ const FN_LABEL = Object.fromEntries(FUNCTIONS.map((f) => [f.id, f.label.toLowerC
 const PLACE_PHRASE = { cuisine: 'dans la cuisine', ferme: 'dans la ferme', savane: 'dans la savane', dehors: 'dehors', chambre: 'dans la chambre', maison: 'dans la maison', 'salle de bain': 'dans la salle de bain', école: "à l'école" };
 // Ce qui se mange : fruits, légumes et plats (les boissons ne se mangent pas).
 const isEdible = (c) => ['fruits', 'legumes', 'repas'].includes(c.cat) && c.fn !== 'boire';
+import { memeCouleur, memeFonction, memeLieu } from './catalog.js'; // Lot AL (A11) : ici, et non en tête, pour l'assemblage avec le groupe A12
+import { repondAussi } from './lot-q.js';
 function c2() {
   return trialLoop((next) => {
     const p = params('C.2');

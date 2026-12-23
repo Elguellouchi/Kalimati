@@ -33,12 +33,13 @@ const LISTES = { mulberry: './assets/mulberry/index.json', emoji: './assets/emoj
 const listesLues = new Set();
 
 async function loadJson(nom) {
+  let liste = null;
   try {
     const response = await fetchWithTimeout(LISTES[nom]);
-    if (response.ok) return await response.json();
-  } catch { /* noté juste après */ }
-  noter(`caught_liste_images_${nom}`);
-  return null;
+    if (response.ok) liste = await response.json();
+  } catch { liste = null; }
+  if (!liste) noter(`caught_liste_images_${nom}`);
+  return liste;
 }
 
 // Lot AL (A11-32) : une liste reçue est gardée, l'autre est redemandée (au retour du réseau, ou 20 s après, trois fois au plus).
@@ -297,13 +298,13 @@ function objectSvg(id, style) {
     <g transform="translate(200 0) scale(-1 1)">${object.draw('#fff', 'stroke="#222" stroke-width="7" stroke-linejoin="round"')}</g>`;
 }
 
-// Lot AL (A18-10) : un nom reçu d'ailleurs (« person:constructor ») ne doit trouver que ce qui est écrit dans la table.
-const dans = (table, id) => Object.prototype.hasOwnProperty.call(table, id);
+// Lot AL (A18-10) : seulement un dessin de la liste. « person:constructor » trouvait un morceau du navigateur et plantait l'écran.
+const dessin = (table, id) => (Object.hasOwn(table, id) ? table[id] : null);
 function illustration(key) {
   const [kind, id, style] = String(key || '').split(':');
   if (kind === 'emotion') { const e = EMOTIONS.find((x) => x.id === id); return e ? face(e.face) : null; }
-  if (kind === 'person') return dans(PORTRAITS, id) ? portrait(PORTRAITS[id]) : null;
-  if (kind === 'b1') return dans(OBJECTS, id) ? objectSvg(id, style) : null;
+  if (kind === 'person') return dessin(PORTRAITS, id) ? portrait(PORTRAITS[id]) : null;
+  if (kind === 'b1') return dessin(OBJECTS, id) ? objectSvg(id, style) : null;
   return null;
 }
 export const hasIllustration = (key) => /^(emotion|person|b1):/.test(key) && Boolean(illustration(key));
@@ -383,6 +384,12 @@ export async function setVisual(key, blob, meta = {}) {
   if (photos.has(key)) URL.revokeObjectURL(photos.get(key));
   photos.set(key, URL.createObjectURL(blob));
   refresh(key);
+}
+
+// La photo gardée pour cette clé, l'ancienne clé commune comprise (voir rangerPhotos). Rend { blob, meta } ou null.
+export async function photoGardee(key) {
+  const gardee = await db.getVisualOverride(key);
+  return gardee || (key === motDeLaPhotoCommune ? await db.getVisualOverride(CLE_COMMUNE) : null) || null;
 }
 
 export async function clearVisual(key) {

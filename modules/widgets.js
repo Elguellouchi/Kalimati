@@ -12,6 +12,9 @@ import { h, dayKey } from './util.js';
 import { speak, sayTargetWord } from '../speech.js'; import { attendreSilence } from './file-voix.js';
 import { setCalmModeAudio, isCalmModeAudio } from '../media.js';
 import { nour } from './nour.js';
+import { enPause, minuteurJeu } from './temps-pause.js';
+import { texteJeu } from './jeux-langues.js';
+import { libererVideos } from './widgets-jeux.js';
 import { renderVisual } from './visuals.js';
 import { addStar } from './rewards-kids.js';
 import { setHiddenConceptSlugs, slug } from './catalog.js';
@@ -23,9 +26,6 @@ import { levelParams, effectiveChoices } from './level-engine.js';
 import { applyStageHelpDelay, autoHelpAllowed, FIRST_LOOK_MS } from './lot-q.js';
 import { prepareBoardChoices, markBoardShown, ignoreBoardTap, boardWrongTap, boardCorrect, boardHelpDelay, boardErrorlessOpacity, markBoardHelped, helpTypeFor, previewCelebration, targetKeyOf, boardKind, boardAwardsStar } from './choice-trial.js';
 import { attenteAcces } from './temps-acces.js';
-import { enPause, minuteurJeu } from './temps-pause.js';
-import { texteJeu } from './jeux-langues.js';
-import { libererVideos } from './widgets-jeux.js';
 import { maybeSessionUI } from './session-plan.js';
 import {
   MIN_CHOICES, MAX_CHOICES, ADAPT_WINDOW_SIZE, normalizeTrialScore, computeAdaptiveChoiceCount as computeAdaptiveChoiceCountPure,

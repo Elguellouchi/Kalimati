@@ -129,7 +129,6 @@ const FILES = [
   './assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2', './assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2',
   './assets/fonts/NunitoSans-400.woff2', './assets/fonts/NunitoSans-700.woff2', './assets/fonts/NunitoSans-800.woff2',
   './assets/amis/nour.svg', './assets/amis/mchicha.svg', './assets/amis/bouma.svg',
-  './modules/temps-pause.js', './modules/jeux-langues.js', // Lot AL (A11)
   './modules/conjugaison.js', './modules/genre-enfant.js', './modules/section-i18n-monde.js', // Lot AL (A19)
   './modules/enregistrer.js', './modules/textes-enfant-monde.js', './modules/ce-qui-part.js', // Lot AL (A20)
   './modules/mots-lieux.js',
@@ -138,6 +137,7 @@ const FILES = [
   './modules/dossiers-cabinet.js', './modules/cabinet-boites.js', './modules/cahier-de-vie.js', './modules/clinic-mots.js', // Lot AL (A07)
   // Lot AL (A01) : relecture des réglages de l'écran et vidéo d'une carte.
   './modules/relecture.js', './modules/carte-video.js',
+  './modules/temps-pause.js', './modules/jeux-langues.js', // Lot AL (A11)
 ];
 
 // v9.1 : pictogrammes Mulberry et émojis OpenMoji (liste dans assets/manifest.json), réutilisés depuis l'ancien cache.

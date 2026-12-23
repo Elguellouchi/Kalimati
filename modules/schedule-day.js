@@ -45,7 +45,9 @@ export function avecDefauts(routines, origine) {
 
 // ---------- Remplacer une étape ----------
 // La photo suit l'activité : le même dessin animé retrouve sa photo le lendemain.
-export const cleActivite = (fr) => `step:act-${cleTexte(fr)}`; // Lot AL (A11-23) : sans signe « % », que la sauvegarde refusait
+// Lot AL (A11-23) : sans signe « % », que la sauvegarde refusait. Un nom fait d'émojis seulement garde les numéros de ses signes.
+const cleSignes = (fr) => [...String(fr || '').trim()].map((c) => c.codePointAt(0).toString(16)).join('-').slice(0, 60);
+export const cleActivite = (fr) => `step:act-${cleTexte(fr) || cleSignes(fr)}`;
 const VOIX = ['audioFr', 'audioDr', 'audios'];
 const PROPRE_A_L_ACTIVITE = ['emoji', 'fr', 'dr', 'ar', 'minutes', 'sub', 'goalId', 'photo', ...VOIX];
 const garder = (s) => Object.fromEntries(PROPRE_A_L_ACTIVITE.map((k) => [k, s[k]]));

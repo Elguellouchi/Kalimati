@@ -40,6 +40,7 @@ export function timerVisualState(remaining, total, showNumbers = timerShowNumber
 
 // Lot AL (A11-49) : l'écran reste allumé pendant que le sablier tourne, sinon l'enfant ne le voit plus au bout de 30 secondes.
 // Le navigateur relâche tout seul quand l'application est cachée ; on redemande au retour. Refusé ou absent : rien ne change.
+const noterEcran = () => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ecran_non_garde_allume', { module: 'modules/timer.js', sev: 'info' });
 function ecranAllume() {
   let verrou = null;
   let voulu = false;
@@ -47,12 +48,10 @@ function ecranAllume() {
     if (!voulu || verrou || typeof navigator === 'undefined' || !navigator.wakeLock || document.visibilityState === 'hidden') return;
     try {
       const obtenu = await navigator.wakeLock.request('screen');
-      if (!voulu || verrou) { obtenu.release().catch(() => {}); return; }
+      if (!voulu || verrou) { obtenu.release().catch(noterEcran); return; }
       verrou = obtenu;
       obtenu.addEventListener?.('release', () => { if (verrou === obtenu) verrou = null; });
-    } catch {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ecran_non_garde_allume', { module: 'modules/timer.js', sev: 'info' });
-    }
+    } catch { noterEcran(); }
   };
   return {
     garder() {
@@ -67,7 +66,7 @@ function ecranAllume() {
       document.removeEventListener?.('visibilitychange', prendre);
       const ancien = verrou;
       verrou = null;
-      if (ancien) ancien.release().catch(() => {});
+      if (ancien) ancien.release().catch(noterEcran);
     },
   };
 }

@@ -13,7 +13,6 @@ import { h } from './util.js';
 import * as db from '../db.js';
 import { speak } from '../speech.js';
 import { logDiagnostic, LOG_TYPES } from './error-log.js';
-import { enPause } from './temps-pause.js';
 import {
   SCAN_DELAYS_MS,
   SCAN_SETTING_KEY,
@@ -155,7 +154,7 @@ function mountBox(box) {
 export function setupSwitchScan(app = {}) {
   const getLang = () => (app.state && app.state.lang) || 'fr';
   const engine = createSwitchScan({
-    isBlocked: () => Boolean(app.state && app.state.parent) || enPause(), // Lot AL (A11-13) : ni défilement ni nom dit pendant la pause
+    isBlocked: () => Boolean(app.state && app.state.parent),
     announce: (text) => speak(text),
   });
 
