@@ -64,6 +64,20 @@ essai(11, '🎈 : « Ballon gonflable », بالون en arabe ; les autres phras
   for (const mot of ['étoiles', 'bulles', 'poissons', 'fleurs', 'cœurs', 'ballons', 'coccinelles', 'papillons', 'fraises', 'lunes']) for (const l of ['dr', 'ar']) aucunFrancais(arabicText(`Touche les ${mot}, une par une, doucement.`, l));
 });
 
+// ---------- 12. « Stop » ----------
+const urgences = async (lang) => {
+  const { clinicHome, closeClinic } = await M('clinique'); await langue(lang);
+  const ecran = clinicHome({ lang, cards: state.cards }); document.body.append(ecran); ecran.querySelectorAll('.clinic-tile').find((t) => t.textContent.includes('🆘')).click(); await dodo(40);
+  const cartes = ecran.querySelectorAll('.clinic-urgent-card').map((b) => ({ b, emoji: b.querySelector('.clinic-big-emoji').textContent, mot: b.querySelector('.label').textContent }));
+  return { cartes, stop: cartes.find((c) => c.emoji === '✋'), fermer: () => { closeClinic(); ecran.remove(); } };
+};
+essai(12, 'carte d’urgence « Stop » : « وقف », dit par son enregistrement, en attendant celui de « حبس » ; le bouton « Stop » dit déjà « حبس » (7bess)', async () => {
+  const { cartes, stop, fermer } = await urgences('dr'); assert.equal(cartes.length, 24);
+  assert.equal(stop.mot, 'وقف'); assert.deepEqual(await ecouter(() => stop.b.click()), ['وقف']); assert.equal(entendu[0].par, 'son'); assert.ok(acceptes.has('وقف')); fermer();
+  const { tx } = await M('section-i18n'); assert.equal(tx('exStop', 'dr'), '⏹ حبس'); setDarijaScript('latin'); assert.equal(tx('exStop', 'dr'), '⏹ 7bess'); setDarijaScript('arabe');
+  await langue('fr');
+});
+
 // ---------- 13. Moins de choses à l'écran ----------
 essai(13, 'éteint « نقص الحوايج فالشاشة », allumé « حوايج قل فالشاشة » ; le français et l’arabe gardent leur texte', async () => {
   const { openCalm, closeCalm } = await M('calm'); const { profile } = await M('aba');
