@@ -1,0 +1,2176 @@
+{
+ "note": "Treizième passage : routine, hygiène et phrases sans son accepté.",
+ "textes": [
+  {
+   "cle": "s001",
+   "texte": "نلعب مع ختي",
+   "dire": "نلعب مع ختي",
+   "guide": "\"nel3eb m3a khti\", I play with my sister (3 = a clear ع; kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8a5ecd05"
+   ],
+   "latin": "nel3eb m3a khti",
+   "question": 0
+  },
+  {
+   "cle": "s002",
+   "texte": "سالينا",
+   "dire": "سالينا",
+   "guide": "\"salina\", we have finished. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-ad5641b5"
+   ],
+   "latin": "salina",
+   "question": 0
+  },
+  {
+   "cle": "s003",
+   "texte": "كلشي سالا",
+   "dire": "كلشي سالا",
+   "guide": "\"koulchi sala\", everything is finished. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f03127d1"
+   ],
+   "latin": "koulchi sala",
+   "question": 0
+  },
+  {
+   "cle": "s004",
+   "texte": "برافو، نهارك سالا",
+   "dire": "برافو، نهارك سالا",
+   "guide": "\"bravo, nharek sala\", well done, your day is finished. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5e4ed478"
+   ],
+   "latin": "bravo, nharek sala",
+   "question": 0
+  },
+  {
+   "cle": "s005",
+   "texte": "ندير الوضوء ونصلي",
+   "dire": "ندير الوضوء ونصلي",
+   "guide": "\"ndir l-woudou w nsselli\", I do the ablutions and I pray. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-72993a63"
+   ],
+   "latin": "ndir l-woudou w nsselli",
+   "question": 0
+  },
+  {
+   "cle": "s006",
+   "texte": "نغسل سناني",
+   "dire": "نغسل سناني",
+   "guide": "\"neghssel snani\", I brush my teeth (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b5822e29"
+   ],
+   "latin": "neghssel snani",
+   "question": 0
+  },
+  {
+   "cle": "s007",
+   "texte": "ندير التمارين",
+   "dire": "ندير التمارين",
+   "guide": "\"ndir t-tamarin\", I do my homework. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-90fcea00"
+   ],
+   "latin": "ndir t-tamarin",
+   "question": 5
+  },
+  {
+   "cle": "s008",
+   "texte": "نقرا قصة",
+   "dire": "نقرا قصة",
+   "guide": "\"ne9ra 9issa\", I read a story (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-001830b0"
+   ],
+   "latin": "ne9ra 9issa",
+   "question": 0
+  },
+  {
+   "cle": "s009",
+   "texte": "نمشط شعري",
+   "dire": "نمشط شعري",
+   "guide": "\"nemchet ch3ri\", I comb my hair (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b9c3433d"
+   ],
+   "latin": "nemchet ch3ri",
+   "question": 0
+  },
+  {
+   "cle": "s010",
+   "texte": "ندوش",
+   "dire": "ندوش",
+   "guide": "\"ndouwech\", I take a shower. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-dccbf386"
+   ],
+   "latin": "ndouwech",
+   "question": 0
+  },
+  {
+   "cle": "s011",
+   "texte": "نتعشى",
+   "dire": "نتعشى",
+   "guide": "\"nt3echcha\", I have dinner (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-4411e713"
+   ],
+   "latin": "nt3echcha",
+   "question": 0
+  },
+  {
+   "cle": "s012",
+   "texte": "نفيق",
+   "dire": "نفيق",
+   "guide": "\"nfi9\", I wake up (9 = a deep q, ق). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-aca8182b"
+   ],
+   "latin": "nfi9",
+   "question": 0
+  },
+  {
+   "cle": "s013",
+   "texte": "نوجد المحفظة",
+   "dire": "نوجد المحفظة",
+   "guide": "\"nwejjed l-me7fada\", I get my school bag ready (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fec50568"
+   ],
+   "latin": "nwejjed l-me7fada",
+   "question": 0
+  },
+  {
+   "cle": "s014",
+   "texte": "نرجع للدار",
+   "dire": "نرجع للدار",
+   "guide": "\"nerje3 l-ddar\", I go back home (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c6029e3a"
+   ],
+   "latin": "nerje3 l-ddar",
+   "question": 0
+  },
+  {
+   "cle": "s015",
+   "texte": "نرتب بيتي",
+   "dire": "نرتب بيتي",
+   "guide": "\"nretteb biti\", I tidy my room. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c30912bd"
+   ],
+   "latin": "nretteb biti",
+   "question": 0
+  },
+  {
+   "cle": "s016",
+   "texte": "نتسارا حدا البحر",
+   "dire": "نتسارا حدا البحر",
+   "guide": "\"ntssara 7da l-b7er\", I go for a walk by the sea (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a79f220c"
+   ],
+   "latin": "ntssara 7da l-b7er",
+   "question": 0
+  },
+  {
+   "cle": "s017",
+   "texte": "نتغدى",
+   "dire": "نتغدى",
+   "guide": "\"ntghedda\", I have lunch (gh = غ). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-0785f89c"
+   ],
+   "latin": "ntghedda",
+   "question": 0
+  },
+  {
+   "cle": "s018",
+   "texte": "نقطع ضفاري",
+   "dire": "نقطع ضفاري",
+   "guide": "\"n9ette3 dfari\", I cut my nails (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6406132c"
+   ],
+   "latin": "n9ette3 dfari",
+   "question": 0
+  },
+  {
+   "cle": "s019",
+   "texte": "نرتاح",
+   "dire": "نرتاح",
+   "guide": "\"nerta7\", I rest (7 = a strong breathy ح). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-c9ef192a"
+   ],
+   "latin": "nerta7",
+   "question": 0
+  },
+  {
+   "cle": "s020",
+   "texte": "نلعب البوزل فالدار",
+   "dire": "نلعب البوزل فالدار",
+   "guide": "\"nel3eb l-pouzel f-ddar\", I do the puzzle at home (3 = a clear ع). \"pouzel\" is the French word \"puzzle\", with a French p. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-ebfeed37"
+   ],
+   "latin": "nel3eb l-pouzel f-ddar",
+   "question": 0
+  },
+  {
+   "cle": "s021",
+   "texte": "نرسم ونلون",
+   "dire": "نرسم ونلون",
+   "guide": "\"nerssem w nlouwen\", I draw and I colour. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fcef08e7"
+   ],
+   "latin": "nerssem w nlouwen",
+   "question": 0
+  },
+  {
+   "cle": "s022",
+   "texte": "ننقز فالترامبولين",
+   "dire": "ننقز فالترامبولين",
+   "guide": "\"nne99ez f t-trampoline\", I jump on the trampoline (9 = a deep q, ق). \"trampoline\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-ad570d6a"
+   ],
+   "latin": "nne99ez f t-trampoline",
+   "question": 0
+  },
+  {
+   "cle": "s023",
+   "texte": "برافو، تسنيتي مزيان",
+   "dire": "برافو، تسنيتي مزيان",
+   "guide": "\"bravo, tssenniti mezyan\", well done, you waited well. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-bc52410c"
+   ],
+   "latin": "bravo, tssenniti mezyan",
+   "question": 0
+  },
+  {
+   "cle": "s024",
+   "texte": "نخرجو فالطوموبيل",
+   "dire": "نخرجو فالطوموبيل",
+   "guide": "\"nkherjou f t-tomobil\", we go out in the car (kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-1c4c59d4"
+   ],
+   "latin": "nkherjou f t-tomobil",
+   "question": 0
+  },
+  {
+   "cle": "s025",
+   "texte": "نزورو العائلة",
+   "dire": "نزورو العائلة",
+   "guide": "\"nzourou l-3a2ila\", we visit the family (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3b774886"
+   ],
+   "latin": "nzourou l-3a2ila",
+   "question": 0
+  },
+  {
+   "cle": "s026",
+   "texte": "نمشي للطبيب",
+   "dire": "نمشي للطبيب",
+   "guide": "\"nemchi l-tbib\", I go to the doctor. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-aeee4b64"
+   ],
+   "latin": "nemchi l-tbib",
+   "question": 0
+  },
+  {
+   "cle": "s027",
+   "texte": "نتقداو",
+   "dire": "نتقداو",
+   "guide": "\"nt9eddaw\", we do the shopping (9 = a deep q, ق). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-fcafc056"
+   ],
+   "latin": "nt9eddaw",
+   "question": 0
+  },
+  {
+   "cle": "s028",
+   "texte": "الحفلة",
+   "dire": "الحفلة",
+   "guide": "\"l-7efla\", the party (7 = a strong breathy ح). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-353d873b"
+   ],
+   "latin": "l-7efla",
+   "question": 0
+  },
+  {
+   "cle": "s029",
+   "texte": "نعيطو بالفيديو",
+   "dire": "نعيطو بالڤيديو",
+   "guide": "\"n3eyytou b l-vidéo\", we make a video call (3 = a clear ع). \"vidéo\" as in French, with a clear v. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-ae30f13c"
+   ],
+   "latin": "n3eyytou b l-vidéo",
+   "question": 4
+  },
+  {
+   "cle": "s030",
+   "texte": "نمشيو للجردة",
+   "dire": "نمشيو لجَردة",
+   "guide": "\"nemchiw le-jerda\", we go to the park. only ONE single short l before \"jerda\", never doubled, never \"lel\"; j as in the French word \"je\", said once. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d503561e"
+   ],
+   "latin": "nemchiw le-jerda",
+   "question": 0
+  },
+  {
+   "cle": "s031",
+   "texte": "نصاوبو الحلوى",
+   "dire": "نصاوبو الحلوى",
+   "guide": "\"nssawbou l-7elwa\", we make a cake (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-59f57cc4"
+   ],
+   "latin": "nssawbou l-7elwa",
+   "question": 0
+  },
+  {
+   "cle": "s032",
+   "texte": "نتقداو فمرجان",
+   "dire": "نتقداو فمرجان",
+   "guide": "\"nt9eddaw f Marjane\", we do the shopping at Marjane (9 = a deep q, ق). \"Marjane\" is the name of a Moroccan supermarket, with a soft French j. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-bd8a7ef7"
+   ],
+   "latin": "nt9eddaw f Marjane",
+   "question": 0
+  },
+  {
+   "cle": "s033",
+   "texte": "نتفرج فالرسوم",
+   "dire": "نتفرج فالرسوم",
+   "guide": "\"ntferrej f r-rsoum\", I watch cartoons. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b9979868"
+   ],
+   "latin": "ntferrej f r-rsoum",
+   "question": 0
+  },
+  {
+   "cle": "s034",
+   "texte": "نتساراو فالطوموبيل",
+   "dire": "نتساراو فالطوموبيل",
+   "guide": "\"ntssaraw f t-tomobil\", we go for a ride in the car. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-52d2e0e1"
+   ],
+   "latin": "ntssaraw f t-tomobil",
+   "question": 0
+  },
+  {
+   "cle": "s035",
+   "texte": "نقرا كتاب فالصالون",
+   "dire": "نقرا كتاب فالصالون",
+   "guide": "\"ne9ra ktab f s-salon\", I read a book in the living room (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ded92a6c"
+   ],
+   "latin": "ne9ra ktab f s-salon",
+   "question": 0
+  },
+  {
+   "cle": "s036",
+   "texte": "ناخد الشيتة د السنان ونفزكها",
+   "dire": "ناخد الشيتة د السنان ونفزكها",
+   "guide": "\"nakhoud ch-chita d s-snan w nfezzegha\", I take the toothbrush and I wet it (kh = خ; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9bff4b09"
+   ],
+   "latin": "nakhoud ch-chita d s-snan w nfezzegha",
+   "question": 0
+  },
+  {
+   "cle": "s037",
+   "texte": "ندير شوية د معجون الأسنان",
+   "dire": "ندير شوية د معجون الأسنان",
+   "guide": "\"ndir chwia d ma3joun l-asnan\", I put on a little toothpaste (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-275305d8"
+   ],
+   "latin": "ndir chwia d ma3joun l-asnan",
+   "question": 0
+  },
+  {
+   "cle": "s038",
+   "texte": "نحك السنان د الفوق",
+   "dire": "نحك السنان د الفوق",
+   "guide": "\"n7okk s-snan d l-fou9\", I brush the top teeth (7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-411931d3"
+   ],
+   "latin": "n7okk s-snan d l-fou9",
+   "question": 0
+  },
+  {
+   "cle": "s039",
+   "texte": "نحك السنان د التحت",
+   "dire": "نحك السنان د التحت",
+   "guide": "\"n7okk s-snan d t-te7t\", I brush the bottom teeth (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c3e29285"
+   ],
+   "latin": "n7okk s-snan d t-te7t",
+   "question": 0
+  },
+  {
+   "cle": "s040",
+   "texte": "نحك السنان د القدام ولساني",
+   "dire": "نحك السنان د القدام ولساني",
+   "guide": "\"n7okk s-snan d l-9oddam w lssani\", I brush the front teeth and my tongue (7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-98869044"
+   ],
+   "latin": "n7okk s-snan d l-9oddam w lssani",
+   "question": 0
+  },
+  {
+   "cle": "s041",
+   "texte": "نشلل فمي بالما",
+   "dire": "نشلل فمي بالما",
+   "guide": "\"nchellel fommi b l-ma\", I rinse my mouth with water. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5d775be4"
+   ],
+   "latin": "nchellel fommi b l-ma",
+   "question": 0
+  },
+  {
+   "cle": "s042",
+   "texte": "نشلل الشيتة ونمسح فمي",
+   "dire": "نشلل الشيتة ونمسح فمي",
+   "guide": "\"nchellel ch-chita w nemsse7 fommi\", I rinse the brush and wipe my mouth (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9b9f21c2"
+   ],
+   "latin": "nchellel ch-chita w nemsse7 fommi",
+   "question": 0
+  },
+  {
+   "cle": "s043",
+   "texte": "نوجد الفوطة وحوايجي النقيين",
+   "dire": "نوجد الفوطة وحوايجي النقيين",
+   "guide": "\"nwejjed l-fouta w 7wayji n-n9iyin\", I get the towel and my clean clothes ready (7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-0d909470"
+   ],
+   "latin": "nwejjed l-fouta w 7wayji n-n9iyin",
+   "question": 0
+  },
+  {
+   "cle": "s044",
+   "texte": "نحيد حوايجي",
+   "dire": "نحيد حوايجي",
+   "guide": "\"n7eyyed 7wayji\", I take off my clothes (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-cbb76135"
+   ],
+   "latin": "n7eyyed 7wayji",
+   "question": 0
+  },
+  {
+   "cle": "s045",
+   "texte": "نقلب الما واش دافي",
+   "dire": "نقلب الما واش دافي",
+   "guide": "\"n9elleb l-ma wach dafi\", I check whether the water is warm (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e1a369d9"
+   ],
+   "latin": "n9elleb l-ma wach dafi",
+   "question": 0
+  },
+  {
+   "cle": "s046",
+   "texte": "نفزك جسمي كامل",
+   "dire": "نفزك جسمي كامل",
+   "guide": "\"nfezzeg jismi kamel\", I wet my whole body. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9543be7a"
+   ],
+   "latin": "nfezzeg jismi kamel",
+   "question": 0
+  },
+  {
+   "cle": "s047",
+   "texte": "ندير الصابون فالكيس",
+   "dire": "ندير الصابون فالكيس",
+   "guide": "\"ndir s-saboun f l-kis\", I put soap on the glove. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8f063837"
+   ],
+   "latin": "ndir s-saboun f l-kis",
+   "question": 0
+  },
+  {
+   "cle": "s048",
+   "texte": "نغسل عنقي ويديا وكرشي",
+   "dire": "نغسل عنقي ويديا وكرشي",
+   "guide": "\"neghssel 3en9i w yeddiya w kerchi\", I wash my neck, my arms and my tummy (3 = a clear ع; 9 = a deep q, ق; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-483a19f0"
+   ],
+   "latin": "neghssel 3en9i w yeddiya w kerchi",
+   "question": 0
+  },
+  {
+   "cle": "s049",
+   "texte": "نغسل رجليا وركابيا",
+   "dire": "نغسل رجليا وركابيا",
+   "guide": "\"neghssel rejliya w rkabiya\", I wash my feet and my knees (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ea6727b5"
+   ],
+   "latin": "neghssel rejliya w rkabiya",
+   "question": 0
+  },
+  {
+   "cle": "s050",
+   "texte": "نشلل الصابون كامل",
+   "dire": "نشلل الصابون كامل",
+   "guide": "\"nchellel s-saboun kamel\", I rinse off all the soap. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-94231cd5"
+   ],
+   "latin": "nchellel s-saboun kamel",
+   "question": 0
+  },
+  {
+   "cle": "s051",
+   "texte": "نسد الروبيني ونخرج بشوية",
+   "dire": "نسد الروبيني ونخرج بشوية",
+   "guide": "\"nsedd r-robini w nekhrej b-chwia\", I turn off the tap and get out slowly (kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4b02cc62"
+   ],
+   "latin": "nsedd r-robini w nekhrej b-chwia",
+   "question": 0
+  },
+  {
+   "cle": "s052",
+   "texte": "ننشف مزيان بالفوطة",
+   "dire": "ننشف مزيان بالفوطة",
+   "guide": "\"nnechchef mezyan b l-fouta\", I dry myself well with the towel. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d50791f3"
+   ],
+   "latin": "nnechchef mezyan b l-fouta",
+   "question": 0
+  },
+  {
+   "cle": "s053",
+   "texte": "نغسل شعري",
+   "dire": "نغسل شعري",
+   "guide": "\"neghssel ch3ri\", I wash my hair (3 = a clear ع; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d6dbd339"
+   ],
+   "latin": "neghssel ch3ri",
+   "question": 0
+  },
+  {
+   "cle": "s054",
+   "texte": "ندير فوطة صغيرة على عينيا",
+   "dire": "ندير فوطة صغيرة على عينيا",
+   "guide": "\"ndir fouta sghira 3la 3iniya\", I put a small towel over my eyes (3 = a clear ع; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9d9e58ab"
+   ],
+   "latin": "ndir fouta sghira 3la 3iniya",
+   "question": 0
+  },
+  {
+   "cle": "s055",
+   "texte": "نرجع راسي للور",
+   "dire": "نرجع راسي للور",
+   "guide": "\"nrejje3 rassi l-lour\", I tilt my head back (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-bb173320"
+   ],
+   "latin": "nrejje3 rassi l-lour",
+   "question": 0
+  },
+  {
+   "cle": "s056",
+   "texte": "نفزك شعري بما دافي",
+   "dire": "نفزك شعري بما دافي",
+   "guide": "\"nfezzeg ch3ri b-ma dafi\", I wet my hair with warm water (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2aca7e2e"
+   ],
+   "latin": "nfezzeg ch3ri b-ma dafi",
+   "question": 0
+  },
+  {
+   "cle": "s057",
+   "texte": "ندير شوية د الشامبوان فيديا",
+   "dire": "ندير شوية د الشامبوان فيديا",
+   "guide": "\"ndir chwia d ch-champouing f yeddiya\", I put a little shampoo in my hands. \"champouing\" exactly like the French word \"shampooing\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-ffc56d3f"
+   ],
+   "latin": "ndir chwia d ch-champouing f yeddiya",
+   "question": 0
+  },
+  {
+   "cle": "s058",
+   "texte": "نحك راسي بشوية",
+   "dire": "نحك راسي بشوية",
+   "guide": "\"n7okk rassi b-chwia\", I rub my head gently (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d3b133f9"
+   ],
+   "latin": "n7okk rassi b-chwia",
+   "question": 0
+  },
+  {
+   "cle": "s059",
+   "texte": "نشلل شعري مزيان",
+   "dire": "نشلل شعري مزيان",
+   "guide": "\"nchellel ch3ri mezyan\", I rinse my hair well (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3e6d49a2"
+   ],
+   "latin": "nchellel ch3ri mezyan",
+   "question": 0
+  },
+  {
+   "cle": "s060",
+   "texte": "نعصر شعري بيديا",
+   "dire": "نعصر شعري بيديا",
+   "guide": "\"ne3sser ch3ri b-yeddiya\", I squeeze my hair with my hands (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d18e0304"
+   ],
+   "latin": "ne3sser ch3ri b-yeddiya",
+   "question": 0
+  },
+  {
+   "cle": "s061",
+   "texte": "نلف شعري فالفوطة",
+   "dire": "نلف شعري فالفوطة",
+   "guide": "\"nleff ch3ri f l-fouta\", I wrap my hair in the towel (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c0aafba8"
+   ],
+   "latin": "nleff ch3ri f l-fouta",
+   "question": 0
+  },
+  {
+   "cle": "s062",
+   "texte": "نوجد مقص الضفار",
+   "dire": "نوجد مقص الضفار",
+   "guide": "\"nwejjed m9ess d-dfar\", I get the nail clipper ready (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ac88c0a8"
+   ],
+   "latin": "nwejjed m9ess d-dfar",
+   "question": 0
+  },
+  {
+   "cle": "s063",
+   "texte": "نقطع ضفار اليد اللولة",
+   "dire": "نقطع ضفار اليد اللولة",
+   "guide": "\"n9ette3 dfar l-yedd l-lowla\", I cut the nails of the first hand (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-3208913a"
+   ],
+   "latin": "n9ette3 dfar l-yedd l-lowla",
+   "question": 1
+  },
+  {
+   "cle": "s064",
+   "texte": "نقطع ضفار اليد الأخرى",
+   "dire": "نقطع ضفار اليد الأخرى",
+   "guide": "\"n9ette3 dfar l-yedd l-lokhra\", I cut the nails of the other hand (3 = a clear ع; 9 = a deep q, ق; kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-47113841"
+   ],
+   "latin": "n9ette3 dfar l-yedd l-lokhra",
+   "question": 1
+  },
+  {
+   "cle": "s065",
+   "texte": "نقطع ضفار رجليا",
+   "dire": "نقطع ضفار رجليا",
+   "guide": "\"n9ette3 dfar rejliya\", I cut my toenails (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-7bee6a25"
+   ],
+   "latin": "n9ette3 dfar rejliya",
+   "question": 0
+  },
+  {
+   "cle": "s066",
+   "texte": "نبرد ضفاري بشوية",
+   "dire": "نْبرَد ضفاري بشوية",
+   "guide": "\"nbred dfari b-chwia\", I file my nails gently. \"nbred\" is short, two consonants together then \"red\"; the r is never doubled: never \"nberred\", which means to cool down. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-06fca78e"
+   ],
+   "latin": "nbred dfari b-chwia",
+   "question": 10
+  },
+  {
+   "cle": "s066b",
+   "texte": "نبرد ضفاري بشوية",
+   "dire": "نبرد ضفاري بشوية",
+   "guide": "\"nbred dfari b-chwia\", I file my nails gently. \"nbred\" is short, two consonants together then \"red\"; the r is never doubled: never \"nberred\", which means to cool down. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-06fca78e"
+   ],
+   "latin": "nbred dfari b-chwia",
+   "question": 10
+  },
+  {
+   "cle": "s067",
+   "texte": "نلوح فالزبل ونغسل يديا",
+   "dire": "نلوح فالزبل ونغسل يديا",
+   "guide": "\"nlou7 f z-zbel w neghssel yeddiya\", I throw it in the bin and wash my hands (7 = a strong breathy ح; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-36f42095"
+   ],
+   "latin": "nlou7 f z-zbel w neghssel yeddiya",
+   "question": 0
+  },
+  {
+   "cle": "s068",
+   "texte": "نحك كفوفي بجوج",
+   "dire": "نحك كفوفي بجوج",
+   "guide": "\"n7okk kfoufi b-jouj\", I rub both my palms together (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-138ff5d8"
+   ],
+   "latin": "n7okk kfoufi b-jouj",
+   "question": 0
+  },
+  {
+   "cle": "s069",
+   "texte": "نحك بين الصباع والفوق د يدي",
+   "dire": "نحك بين الصباع والفوق د يدي",
+   "guide": "\"n7okk bin s-sba3 w l-fou9 d yeddi\", I rub between my fingers and the top of my hand (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-bc04ce4d"
+   ],
+   "latin": "n7okk bin s-sba3 w l-fou9 d yeddi",
+   "question": 0
+  },
+  {
+   "cle": "s070",
+   "texte": "نشلل يديا بالما",
+   "dire": "نشلل يديا بالما",
+   "guide": "\"nchellel yeddiya b l-ma\", I rinse my hands with water. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a89e6aed"
+   ],
+   "latin": "nchellel yeddiya b l-ma",
+   "question": 0
+  },
+  {
+   "cle": "s071",
+   "texte": "نسد الروبيني",
+   "dire": "نسد الروبيني",
+   "guide": "\"nsedd r-robini\", I turn off the tap. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-983fe93a"
+   ],
+   "latin": "nsedd r-robini",
+   "question": 0
+  },
+  {
+   "cle": "s072",
+   "texte": "ننشف يديا بالفوطة",
+   "dire": "ننشف يديا بالفوطة",
+   "guide": "\"nnechchef yeddiya b l-fouta\", I dry my hands with the towel. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9cb7c7c7"
+   ],
+   "latin": "nnechchef yeddiya b l-fouta",
+   "question": 0
+  },
+  {
+   "cle": "s073",
+   "texte": "نغسل وجهي",
+   "dire": "نغسل وجهي",
+   "guide": "\"neghssel wejhi\", I wash my face (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5292f5e9"
+   ],
+   "latin": "neghssel wejhi",
+   "question": 0
+  },
+  {
+   "cle": "s074",
+   "texte": "نفزك يديا ولا الفوطة بما دافي",
+   "dire": "نفزك يديا ولا الفوطة بما دافي",
+   "guide": "\"nfezzeg yeddiya wla l-fouta b-ma dafi\", I wet my hands or the towel with warm water. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fa518f64"
+   ],
+   "latin": "nfezzeg yeddiya wla l-fouta b-ma dafi",
+   "question": 0
+  },
+  {
+   "cle": "s075",
+   "texte": "نسد عينيا ونمسحهم بشوية",
+   "dire": "نسد عينيا ونمسحهم بشوية",
+   "guide": "\"nsedd 3iniya w nemsse7hom b-chwia\", I close my eyes and wipe them gently (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-15f9faf6"
+   ],
+   "latin": "nsedd 3iniya w nemsse7hom b-chwia",
+   "question": 0
+  },
+  {
+   "cle": "s076",
+   "texte": "نغسل جبهتي وحناكي ودقني",
+   "dire": "نغسل جبهتي وحناكي ودقني",
+   "guide": "\"neghssel jbehti w 7naki w de9ni\", I wash my forehead, my cheeks and my chin (7 = a strong breathy ح; 9 = a deep q, ق; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-d5e8d10a"
+   ],
+   "latin": "neghssel jbehti w 7naki w de9ni",
+   "question": 0
+  },
+  {
+   "cle": "s077",
+   "texte": "نغسل داير بفمي ونيفي",
+   "dire": "نغسل داير بفمي ونيفي",
+   "guide": "\"neghssel dayer b fommi w nifi\", I wash around my mouth and my nose (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f960ca58"
+   ],
+   "latin": "neghssel dayer b fommi w nifi",
+   "question": 0
+  },
+  {
+   "cle": "s078",
+   "texte": "ننشف وجهي بالفوطة بشوية",
+   "dire": "ننشف وجهي بالفوطة بشوية",
+   "guide": "\"nnechchef wejhi b l-fouta b-chwia\", I dry my face gently with the towel. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4a589ce5"
+   ],
+   "latin": "nnechchef wejhi b l-fouta b-chwia",
+   "question": 0
+  },
+  {
+   "cle": "s079",
+   "texte": "نمسح نيفي",
+   "dire": "نمسح نيفي",
+   "guide": "\"nemsse7 nifi\", I wipe my nose (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-53fd5c8b"
+   ],
+   "latin": "nemsse7 nifi",
+   "question": 0
+  },
+  {
+   "cle": "s080",
+   "texte": "نسد فمي ونصوط بنيفي",
+   "dire": "نسد فمي ونصوط بنيفي",
+   "guide": "\"nsedd fommi w nssout b nifi\", I close my mouth and blow through my nose. \"nssout\" is one word, heavy s, long \"ou\", ends on a heavy emphatic T (ط), no vowel after it; never \"nsewwet\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-0d5b3fc0"
+   ],
+   "latin": "nsedd fommi w nssout b nifi",
+   "question": 2
+  },
+  {
+   "cle": "s080b",
+   "texte": "نسد فمي ونصوط بنيفي",
+   "dire": "نسدّ فمّي ونْصوط بْنيفي",
+   "guide": "\"nsedd fommi w nssout b nifi\", I close my mouth and blow through my nose. \"nssout\" is one word, heavy s, long \"ou\", ends on a heavy emphatic T (ط), no vowel after it; never \"nsewwet\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-0d5b3fc0"
+   ],
+   "latin": "nsedd fommi w nssout b nifi",
+   "question": 2
+  },
+  {
+   "cle": "s081",
+   "texte": "نمسح نيفي بشوية",
+   "dire": "نمسح نيفي بشوية",
+   "guide": "\"nemsse7 nifi b-chwia\", I wipe my nose gently (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e9204511"
+   ],
+   "latin": "nemsse7 nifi b-chwia",
+   "question": 0
+  },
+  {
+   "cle": "s082",
+   "texte": "نغسل يديا بالصابون",
+   "dire": "نغسل يديا بالصابون",
+   "guide": "\"neghssel yeddiya b s-saboun\", I wash my hands with soap (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-691baaf0"
+   ],
+   "latin": "neghssel yeddiya b s-saboun",
+   "question": 0
+  },
+  {
+   "cle": "s083",
+   "texte": "ناخد المشطة ولاستيك",
+   "dire": "ناخد المشطة ولاستيك",
+   "guide": "\"nakhoud l-mechta w lastik\", I take the hairbrush and a hair tie (kh = خ). \"lastik\" is the French word \"élastique\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-fc0e4829"
+   ],
+   "latin": "nakhoud l-mechta w lastik",
+   "question": 3
+  },
+  {
+   "cle": "s084",
+   "texte": "ندير رشيشة د الما على شعري",
+   "dire": "ندير رشيشة د الما على شعري",
+   "guide": "\"ndir rchicha d l-ma 3la ch3ri\", I put a little spray of water on my hair (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-60a2593d"
+   ],
+   "latin": "ndir rchicha d l-ma 3la ch3ri",
+   "question": 0
+  },
+  {
+   "cle": "s085",
+   "texte": "نمشط التحت د شعري بشوية",
+   "dire": "نمشط التحت د شعري بشوية",
+   "guide": "\"nemchet t-te7t d ch3ri b-chwia\", I comb the ends of my hair gently (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5855bd3c"
+   ],
+   "latin": "nemchet t-te7t d ch3ri b-chwia",
+   "question": 0
+  },
+  {
+   "cle": "s086",
+   "texte": "نمشط من الفوق للتحت",
+   "dire": "نمشط من الفوق للتحت",
+   "guide": "\"nemchet men l-fou9 l-te7t\", I comb from top to bottom (7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-b14644ec"
+   ],
+   "latin": "nemchet men l-fou9 l-te7t",
+   "question": 0
+  },
+  {
+   "cle": "s087",
+   "texte": "ندير لاستيك ولا باريط",
+   "dire": "ندير لاستيك ولا باريط",
+   "guide": "\"ndir lastik wla barrette\", I put on a hair tie or a hair clip. \"lastik\" and \"barrette\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-ef5c7639"
+   ],
+   "latin": "ndir lastik wla barrette",
+   "question": 3
+  },
+  {
+   "cle": "s088",
+   "texte": "نشوف راسي فالمراية",
+   "dire": "نشوف راسي فالمراية",
+   "guide": "\"nchouf rassi f l-mraya\", I look at myself in the mirror. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-f54db8a9"
+   ],
+   "latin": "nchouf rassi f l-mraya",
+   "question": 0
+  },
+  {
+   "cle": "s089",
+   "texte": "ندير الوضوء",
+   "dire": "ندير الوضوء",
+   "guide": "\"ndir l-woudou\", I do the ablutions. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-65cee168"
+   ],
+   "latin": "ndir l-woudou",
+   "question": 0
+  },
+  {
+   "cle": "s090",
+   "texte": "نقول بسم الله ونغسل يديا 3 مرات",
+   "dire": "نقول بسم الله ونغسل يديا تلاتة مرات",
+   "guide": "\"n9oul bismillah w neghssel yeddiya tlata marrat\", I say bismillah and wash my hands three times (9 = a deep q, ق; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9c937673"
+   ],
+   "latin": "n9oul bismillah w neghssel yeddiya tlata marrat",
+   "question": 0
+  },
+  {
+   "cle": "s091",
+   "texte": "نمضمض فمي 3 مرات",
+   "dire": "نمضمض فمي تلاتة مرات",
+   "guide": "\"nmedmed fommi tlata marrat\", I rinse my mouth three times. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-290432fd"
+   ],
+   "latin": "nmedmed fommi tlata marrat",
+   "question": 0
+  },
+  {
+   "cle": "s092",
+   "texte": "نغسل وجهي 3 مرات",
+   "dire": "نغسل وجهي تلاتة مرات",
+   "guide": "\"neghssel wejhi tlata marrat\", I wash my face three times (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c7c92867"
+   ],
+   "latin": "neghssel wejhi tlata marrat",
+   "question": 0
+  },
+  {
+   "cle": "s093",
+   "texte": "نغسل يدي اليمنى واليسرى حتى للمرفق",
+   "dire": "نغسل يدي ليمنى وليسرى حتى للمرفق",
+   "guide": "\"neghssel yeddi l-limna w l-lissra 7ta l-merfe9\", I wash my right arm and my left arm up to the elbow (7 = a strong breathy ح; 9 = a deep q, ق; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-866f2184"
+   ],
+   "latin": "neghssel yeddi l-limna w l-lissra 7ta l-merfe9",
+   "question": 0
+  },
+  {
+   "cle": "s094",
+   "texte": "نمسح على راسي",
+   "dire": "نمسح على راسي",
+   "guide": "\"nemsse7 3la rassi\", I pass my wet hands over my head (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6720f41a"
+   ],
+   "latin": "nemsse7 3la rassi",
+   "question": 0
+  },
+  {
+   "cle": "s095",
+   "texte": "نغسل رجلي اليمنى واليسرى",
+   "dire": "نغسل رجلي ليمنى وليسرى",
+   "guide": "\"neghssel rejli l-limna w l-lissra\", I wash my right foot and my left foot (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9eb2d4e0"
+   ],
+   "latin": "neghssel rejli l-limna w l-lissra",
+   "question": 0
+  },
+  {
+   "cle": "s096",
+   "texte": "ننشف ونمشي نصلي على الزربية",
+   "dire": "ننشف ونمشي نصلي على الزربية",
+   "guide": "\"nnechchef w nemchi nsselli 3la z-zerbiya\", I dry myself and go and pray on the rug (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-4d5ea9af"
+   ],
+   "latin": "nnechchef w nemchi nsselli 3la z-zerbiya",
+   "question": 0
+  },
+  {
+   "cle": "s097",
+   "texte": "ودنيا وحوايجي نقيين",
+   "dire": "ودنيا وحوايجي نقيين",
+   "guide": "\"wedniya w 7wayji n9iyin\", my ears and my clothes are clean (7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a9d7eb04"
+   ],
+   "latin": "wedniya w 7wayji n9iyin",
+   "question": 0
+  },
+  {
+   "cle": "s098",
+   "texte": "نمسح ودنيا ومورا ودنيا بالفوطة",
+   "dire": "نمسح ودنيا ومورا ودنيا بالفوطة",
+   "guide": "\"nemsse7 wedniya w mora wedniya b l-fouta\", I wipe my ears and behind my ears with the towel (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-82713043"
+   ],
+   "latin": "nemsse7 wedniya w mora wedniya b l-fouta",
+   "question": 0
+  },
+  {
+   "cle": "s099",
+   "texte": "نمسح عينيا وعنقي",
+   "dire": "نمسح عينيا وعنقي",
+   "guide": "\"nemsse7 3iniya w 3en9i\", I wipe my eyes and my neck (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-0e5d6141"
+   ],
+   "latin": "nemsse7 3iniya w 3en9i",
+   "question": 0
+  },
+  {
+   "cle": "s100",
+   "texte": "ندير شوية ديال الكريم على شفايفي",
+   "dire": "ندير شوية ديال الكريم على شفايفي",
+   "guide": "\"ndir chwia dyal l-crème 3la chfayfi\", I put a little cream on my lips (3 = a clear ع). \"crème\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-5183c8fe"
+   ],
+   "latin": "ndir chwia dyal l-crème 3la chfayfi",
+   "question": 7
+  },
+  {
+   "cle": "s101",
+   "texte": "ندير الكريم على يديا وحناكي",
+   "dire": "ندير الكريم على يديا وحناكي",
+   "guide": "\"ndir l-crème 3la yeddiya w 7naki\", I put cream on my hands and my cheeks (3 = a clear ع; 7 = a strong breathy ح). \"crème\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-0b9c42d9"
+   ],
+   "latin": "ndir l-crème 3la yeddiya w 7naki",
+   "question": 9
+  },
+  {
+   "cle": "s102",
+   "texte": "نلبس سليپ وتقاشر نقيين",
+   "dire": "نلبس سليپ وتقاشر نقيين",
+   "guide": "\"nelbess slip w t9acher n9iyin\", I put on clean underpants and clean socks (9 = a deep q, ق). \"slip\" as in French, with a clear p. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-fad23f7e"
+   ],
+   "latin": "nelbess slip w t9acher n9iyin",
+   "question": 8
+  },
+  {
+   "cle": "s103",
+   "texte": "نلبس حوايج نقيين وزوينين",
+   "dire": "نلبس حوايج نقيين وزوينين",
+   "guide": "\"nelbess 7wayej n9iyin w zwinin\", I put on clean, nice clothes (7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e8c58197"
+   ],
+   "latin": "nelbess 7wayej n9iyin w zwinin",
+   "question": 0
+  },
+  {
+   "cle": "s104",
+   "texte": "رتب الخطوات",
+   "dire": "رتب الخطوات",
+   "guide": "\"retteb l-khotwat\", put the steps in order (kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ec7ea577"
+   ],
+   "latin": "retteb l-khotwat",
+   "question": 0
+  },
+  {
+   "cle": "s105",
+   "texte": "نهاري",
+   "dire": "نهاري",
+   "guide": "\"nhari\", my day. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-33d66edc"
+   ],
+   "latin": "nhari",
+   "question": 0
+  },
+  {
+   "cle": "s106",
+   "texte": "نهضر",
+   "dire": "نهضر",
+   "guide": "\"nehder\", I speak. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-03008da8"
+   ],
+   "latin": "nehder",
+   "question": 0
+  },
+  {
+   "cle": "s107",
+   "texte": "عاوني عافاك",
+   "dire": "عاوني عافاك",
+   "guide": "\"3aweni 3afak\", help me please (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-be0347e8"
+   ],
+   "latin": "3aweni 3afak",
+   "question": 0
+  },
+  {
+   "cle": "s108",
+   "texte": "وري",
+   "dire": "وري",
+   "guide": "\"werri\", show. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-3dd441b2"
+   ],
+   "latin": "werri",
+   "question": 0
+  },
+  {
+   "cle": "s109",
+   "texte": "مسدود",
+   "dire": "مسدود",
+   "guide": "\"messdoud\", closed. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-05b7dda9"
+   ],
+   "latin": "messdoud",
+   "question": 0
+  },
+  {
+   "cle": "s110",
+   "texte": "لوحة",
+   "dire": "لوحة",
+   "guide": "\"lou7a\", a board (7 = a strong breathy ح). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-34948aed"
+   ],
+   "latin": "lou7a",
+   "question": 0
+  },
+  {
+   "cle": "s111",
+   "texte": "ودنين",
+   "dire": "ودنين",
+   "guide": "\"wednin\", ears. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-d9822ab3"
+   ],
+   "latin": "wednin",
+   "question": 0
+  },
+  {
+   "cle": "s112",
+   "texte": "مساعدة",
+   "dire": "مساعدة",
+   "guide": "\"moussa3ada\", help (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-97c478e6"
+   ],
+   "latin": "moussa3ada",
+   "question": 0
+  },
+  {
+   "cle": "s113",
+   "texte": "مازال خاصك نجوم",
+   "dire": "مازال خاصك نجوم",
+   "guide": "\"mazal khassek njoum\", you still need some stars (kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9ee9e071"
+   ],
+   "latin": "mazal khassek njoum",
+   "question": 0
+  },
+  {
+   "cle": "s114",
+   "texte": "نمضمض فمي",
+   "dire": "نمضمض فمي",
+   "guide": "\"nmedmed fommi\", I rinse my mouth. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ad8f41aa"
+   ],
+   "latin": "nmedmed fommi",
+   "question": 0
+  },
+  {
+   "cle": "s115",
+   "texte": "نغسل يديا حتى للمرفق",
+   "dire": "نغسل يديا حتى للمرفق",
+   "guide": "\"neghssel yeddiya 7ta l-merfe9\", I wash my arms up to the elbow (7 = a strong breathy ح; 9 = a deep q, ق; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-849b91cb"
+   ],
+   "latin": "neghssel yeddiya 7ta l-merfe9",
+   "question": 0
+  },
+  {
+   "cle": "s116",
+   "texte": "نغسل رجليا",
+   "dire": "نغسل رجليا",
+   "guide": "\"neghssel rejliya\", I wash my feet (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-ddced84f"
+   ],
+   "latin": "neghssel rejliya",
+   "question": 0
+  },
+  {
+   "cle": "s117",
+   "texte": "نصلي على الزربية",
+   "dire": "نصلي على الزربية",
+   "guide": "\"nsselli 3la z-zerbiya\", I pray on the rug (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-89ceb718"
+   ],
+   "latin": "nsselli 3la z-zerbiya",
+   "question": 0
+  },
+  {
+   "cle": "s118",
+   "texte": "نحط المخدة",
+   "dire": "نحط المخدة",
+   "guide": "\"n7ett l-mkhedda\", I put the pillow down (7 = a strong breathy ح; kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-891b0ded"
+   ],
+   "latin": "n7ett l-mkhedda",
+   "question": 0
+  },
+  {
+   "cle": "s119",
+   "texte": "نقاد الفراش بيديا",
+   "dire": "نقاد الفراش بيديا",
+   "guide": "\"n9added l-frach b-yeddiya\", I smooth the bed with my hands (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-53a248b7"
+   ],
+   "latin": "n9added l-frach b-yeddiya",
+   "question": 0
+  },
+  {
+   "cle": "s120",
+   "texte": "سد",
+   "dire": "سد",
+   "guide": "\"sedd\", close. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-fa623108"
+   ],
+   "latin": "sedd",
+   "question": 0
+  },
+  {
+   "cle": "s121",
+   "texte": "نغسل شعري بالشامبوان",
+   "dire": "نغسل شعري بالشامبوان",
+   "guide": "\"neghssel ch3ri b ch-champouing\", I wash my hair with shampoo (3 = a clear ع; gh = غ). \"champouing\" exactly like the French word \"shampooing\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-2c16f488"
+   ],
+   "latin": "neghssel ch3ri b ch-champouing",
+   "question": 0
+  },
+  {
+   "cle": "s122",
+   "texte": "نغسل يديا مزيان",
+   "dire": "نغسل يديا مزيان",
+   "guide": "\"neghssel yeddiya mezyan\", I wash my hands well (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a81b3e58"
+   ],
+   "latin": "neghssel yeddiya mezyan",
+   "question": 0
+  },
+  {
+   "cle": "s123",
+   "texte": "نمسح ودنيا وعنقي",
+   "dire": "نمسح ودنيا وعنقي",
+   "guide": "\"nemsse7 wedniya w 3en9i\", I wipe my ears and my neck (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-7001ca5a"
+   ],
+   "latin": "nemsse7 wedniya w 3en9i",
+   "question": 0
+  },
+  {
+   "cle": "s124",
+   "texte": "ناخد المعلقة",
+   "dire": "ناخد المعلقة",
+   "guide": "\"nakhoud l-me3l9a\", I take the spoon (3 = a clear ع; 9 = a deep q, ق; kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-89154e3e"
+   ],
+   "latin": "nakhoud l-me3l9a",
+   "question": 0
+  },
+  {
+   "cle": "s125",
+   "texte": "نوكل المونيكة",
+   "dire": "نوكل المونيكة",
+   "guide": "\"nwekkel l-mounika\", I feed the doll. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-1eddce18"
+   ],
+   "latin": "nwekkel l-mounika",
+   "question": 0
+  },
+  {
+   "cle": "s126",
+   "texte": "ننعس المونيكة ونغطيها",
+   "dire": "ننعس المونيكة ونغطيها",
+   "guide": "\"nna33ess l-mounika w nghettiha\", I put the doll to sleep and cover her (3 = a clear ع; gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-03ca493b"
+   ],
+   "latin": "nna33ess l-mounika w nghettiha",
+   "question": 0
+  },
+  {
+   "cle": "s127",
+   "texte": "نعلق الشكارة ديالي",
+   "dire": "نعلق الشكارة ديالي",
+   "guide": "\"n3elle9 ch-chkara dyali\", I hang up my school bag (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-9f171718"
+   ],
+   "latin": "n3elle9 ch-chkara dyali",
+   "question": 0
+  },
+  {
+   "cle": "s128",
+   "texte": "نجلس فبلاصتي",
+   "dire": "نڭلس فبلاصتي",
+   "guide": "\"ngles f blassti\", I sit in my place. a hard \"g\" as in \"go\", never \"j\". One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-380a0279"
+   ],
+   "latin": "ngles f blassti",
+   "question": 0
+  },
+  {
+   "cle": "s129",
+   "texte": "ناخد التيشورت",
+   "dire": "ناخد التيشورت",
+   "guide": "\"nakhoud t-tee-shirt\", I take the T-shirt (kh = خ). \"tee-shirt\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-5c6c0a6e"
+   ],
+   "latin": "nakhoud t-tee-shirt",
+   "question": 0
+  },
+  {
+   "cle": "s130",
+   "texte": "ندخل راسي",
+   "dire": "ندخل راسي",
+   "guide": "\"ndekhel rassi\", I put my head through (kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-e1082efb"
+   ],
+   "latin": "ndekhel rassi",
+   "question": 0
+  },
+  {
+   "cle": "s131",
+   "texte": "ندخل يد وحدة",
+   "dire": "ندخل يد وحدة",
+   "guide": "\"ndekhel yedd we7da\", I put one arm in (7 = a strong breathy ح; kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-0d9ef59a"
+   ],
+   "latin": "ndekhel yedd we7da",
+   "question": 0
+  },
+  {
+   "cle": "s132",
+   "texte": "ندخل اليد الأخرى",
+   "dire": "ندخل اليد الأخرى",
+   "guide": "\"ndekhel l-yedd l-lokhra\", I put the other arm in (kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-7db116af"
+   ],
+   "latin": "ndekhel l-yedd l-lokhra",
+   "question": 0
+  },
+  {
+   "cle": "s133",
+   "texte": "نجبد التيشورت للتحت",
+   "dire": "نجبد التيشورت للتحت",
+   "guide": "\"nejbed t-tee-shirt l-te7t\", I pull the T-shirt down (7 = a strong breathy ح). \"tee-shirt\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-3f5b4982"
+   ],
+   "latin": "nejbed t-tee-shirt l-te7t",
+   "question": 0
+  },
+  {
+   "cle": "s134",
+   "texte": "نشد لسان الصباط",
+   "dire": "نشد لسان الصباط",
+   "guide": "\"nchedd lssan s-sebbat\", I hold the tongue of the shoe. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-012fef34"
+   ],
+   "latin": "nchedd lssan s-sebbat",
+   "question": 0
+  },
+  {
+   "cle": "s135",
+   "texte": "نجبد السكراتش",
+   "dire": "نجبد السكراتش",
+   "guide": "\"nejbed s-scratch\", I pull the scratch strap. \"scratch\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-6fcb62af"
+   ],
+   "latin": "nejbed s-scratch",
+   "question": 0
+  },
+  {
+   "cle": "s136",
+   "texte": "نجلس",
+   "dire": "نڭلس",
+   "guide": "\"ngles\", I sit down. a hard \"g\" as in \"go\", never \"j\". One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-52920098"
+   ],
+   "latin": "ngles",
+   "question": 0
+  },
+  {
+   "cle": "s137",
+   "texte": "نحل الصباط",
+   "dire": "نحل الصباط",
+   "guide": "\"n7ell s-sebbat\", I open the shoe (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-7743c718"
+   ],
+   "latin": "n7ell s-sebbat",
+   "question": 0
+  },
+  {
+   "cle": "s138",
+   "texte": "ندخل رجلي",
+   "dire": "ندخل رجلي",
+   "guide": "\"ndekhel rejli\", I put my foot in (kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-73537992"
+   ],
+   "latin": "ndekhel rejli",
+   "question": 0
+  },
+  {
+   "cle": "s139",
+   "texte": "نسد السكراتش",
+   "dire": "نسد السكراتش",
+   "guide": "\"nsedd s-scratch\", I close the scratch strap. \"scratch\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-9b38a9a0"
+   ],
+   "latin": "nsedd s-scratch",
+   "question": 0
+  },
+  {
+   "cle": "s140",
+   "texte": "ننقز فالدواور",
+   "dire": "ننقز فالدواور",
+   "guide": "\"nne99ez f d-dwawer\", I jump in the hoops (9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-fed6610c"
+   ],
+   "latin": "nne99ez f d-dwawer",
+   "question": 0
+  },
+  {
+   "cle": "s141",
+   "texte": "نحبي تحت النفق",
+   "dire": "نحبي تحت النفق",
+   "guide": "\"ne7bi te7t n-nafa9\", I crawl under the tunnel (7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-abf1149c"
+   ],
+   "latin": "ne7bi te7t n-nafa9",
+   "question": 0
+  },
+  {
+   "cle": "s142",
+   "texte": "نرمي الكرة فالسلة",
+   "dire": "نرمي الكرة فالسلة",
+   "guide": "\"nermi l-koura f s-sella\", I throw the ball into the basket. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-aae1d68e"
+   ],
+   "latin": "nermi l-koura f s-sella",
+   "question": 0
+  },
+  {
+   "cle": "s143",
+   "texte": "ندير الدفتر",
+   "dire": "ندير الدفتر",
+   "guide": "\"ndir d-defter\", I put the notebook in. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-cc43bb49"
+   ],
+   "latin": "ndir d-defter",
+   "question": 0
+  },
+  {
+   "cle": "s144",
+   "texte": "ندير الطروس",
+   "dire": "ندير الطروس",
+   "guide": "\"ndir t-trousse\", I put the pencil case in. \"trousse\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-63a4b2de"
+   ],
+   "latin": "ndir t-trousse",
+   "question": 0
+  },
+  {
+   "cle": "s145",
+   "texte": "ندير الڭوتي",
+   "dire": "ندير الڭوتي",
+   "guide": "\"ndir l-goûter\", I put my snack in. \"goûter\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-a58f7764"
+   ],
+   "latin": "ndir l-goûter",
+   "question": 0
+  },
+  {
+   "cle": "s146",
+   "texte": "نسد المحفظة",
+   "dire": "نسد المحفظة",
+   "guide": "\"nsedd l-me7fada\", I close the school bag (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-bc743f0f"
+   ],
+   "latin": "nsedd l-me7fada",
+   "question": 0
+  },
+  {
+   "cle": "s147",
+   "texte": "كوزينة",
+   "dire": "كوزينة",
+   "guide": "\"kouzina\", a kitchen. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-f7b7d3a3"
+   ],
+   "latin": "kouzina",
+   "question": 0
+  },
+  {
+   "cle": "s148",
+   "texte": "دوّارة",
+   "dire": "دوّارة",
+   "guide": "\"douwwara\", a circle. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-6c4edec2"
+   ],
+   "latin": "douwwara",
+   "question": 0
+  },
+  {
+   "cle": "s149",
+   "texte": "برافو، نجمة!",
+   "dire": "برافو، نجمة!",
+   "guide": "\"bravo, nejma!\", well done, a star!. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-89c43b14"
+   ],
+   "latin": "bravo, nejma!",
+   "question": 0
+  },
+  {
+   "cle": "s150",
+   "texte": "صافي! كلشي سالا",
+   "dire": "صافي، كلشي سالا",
+   "guide": "\"safi! koulchi sala\", done! everything is finished. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-5a08e25f"
+   ],
+   "latin": "safi! koulchi sala",
+   "question": 0
+  },
+  {
+   "cle": "s151",
+   "texte": "برافو، عشرة!",
+   "dire": "برافو، عشرة!",
+   "guide": "\"bravo, 3echra!\", well done, ten! (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-addd56cf"
+   ],
+   "latin": "bravo, 3echra!",
+   "question": 0
+  },
+  {
+   "cle": "s152",
+   "texte": "برافو، زوين!",
+   "dire": "برافو، زوين!",
+   "guide": "\"bravo, zwin!\", well done, beautiful!. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-caf61e72"
+   ],
+   "latin": "bravo, zwin!",
+   "question": 0
+  },
+  {
+   "cle": "s153",
+   "texte": "الصوت",
+   "dire": "الصوت",
+   "guide": "\"s-sowt\", the sound. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-dfd68f27"
+   ],
+   "latin": "s-sowt",
+   "question": 0
+  },
+  {
+   "cle": "s154",
+   "texte": "برافو، خمسة!",
+   "dire": "برافو، خمسة!",
+   "guide": "\"bravo, khemssa!\", well done, five! (kh = خ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-bc1069f9"
+   ],
+   "latin": "bravo, khemssa!",
+   "question": 0
+  },
+  {
+   "cle": "s155",
+   "texte": "نقوم",
+   "dire": "نقوم",
+   "guide": "\"n9oum\", I get up (9 = a deep q, ق). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-fad22348"
+   ],
+   "latin": "n9oum",
+   "question": 0
+  },
+  {
+   "cle": "s156",
+   "texte": "نرجع",
+   "dire": "نرجع",
+   "guide": "\"nerje3\", I come back (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-b2c050dd"
+   ],
+   "latin": "nerje3",
+   "question": 0
+  },
+  {
+   "cle": "s157",
+   "texte": "نكمل",
+   "dire": "نكمل",
+   "guide": "\"nkemmel\", I continue. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-d3c5010e"
+   ],
+   "latin": "nkemmel",
+   "question": 0
+  },
+  {
+   "cle": "s158",
+   "texte": "رعد",
+   "dire": "رعد",
+   "guide": "\"r3ed\", thunder (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-b0c8ed20"
+   ],
+   "latin": "r3ed",
+   "question": 0
+  },
+  {
+   "cle": "s159",
+   "texte": "نفطر",
+   "dire": "نفطر",
+   "guide": "\"nefter\", I have breakfast. One single breath, no gap inside the word",
+   "groupe": "secours",
+   "son": false,
+   "ids": [
+    "dit-8d20fadb"
+   ],
+   "latin": "nefter",
+   "question": 0
+  },
+  {
+   "cle": "s160",
+   "texte": "نلبس حوايجي",
+   "dire": "نلبس حوايجي",
+   "guide": "\"nelbess 7wayji\", I put on my clothes (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "secours",
+   "son": false,
+   "ids": [
+    "dit-39584469"
+   ],
+   "latin": "nelbess 7wayji",
+   "question": 0
+  },
+  {
+   "cle": "s161",
+   "texte": "ندوش بما دافي",
+   "dire": "ندوش بما دافي",
+   "guide": "\"ndouwech b-ma dafi\", I take a warm shower. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "secours",
+   "son": false,
+   "ids": [
+    "dit-df538aea"
+   ],
+   "latin": "ndouwech b-ma dafi",
+   "question": 0
+  },
+  {
+   "cle": "s162",
+   "texte": "نمشي للمدرسة",
+   "dire": "نمشي للمدرسة",
+   "guide": "\"nemchi l-medrassa\", I go to school. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "secours",
+   "son": false,
+   "ids": [
+    "dit-0610320d"
+   ],
+   "latin": "nemchi l-medrassa",
+   "question": 0
+  },
+  {
+   "cle": "s163",
+   "texte": "ناكل الڭوتي",
+   "dire": "ناكل الڭوتي",
+   "guide": "\"nakoul l-goûter\", I eat my snack. \"goûter\" as in French. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-ee217ddd"
+   ],
+   "latin": "nakoul l-goûter",
+   "question": 6
+  },
+  {
+   "cle": "s164",
+   "texte": "ناكل شي حاجة",
+   "dire": "ناكل شي حاجة",
+   "guide": "\"nakoul chi 7aja\", I eat something (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "secours",
+   "son": false,
+   "ids": [
+    "dit-ca973501"
+   ],
+   "latin": "nakoul chi 7aja",
+   "question": 0
+  },
+  {
+   "cle": "s165",
+   "texte": "نفطر مع العائلة",
+   "dire": "نفطر مع العائلة",
+   "guide": "\"nefter m3a l-3a2ila\", I have breakfast with the family (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "secours",
+   "son": false,
+   "ids": [
+    "dit-d459d28f"
+   ],
+   "latin": "nefter m3a l-3a2ila",
+   "question": 0
+  }
+ ]
+}
