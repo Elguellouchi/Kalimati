@@ -219,7 +219,8 @@ test('1 — famille neuve : filtre actif, comptes exacts et badges parent seulem
     await expect(page.locator(`[data-stat="palier-${palier}"]`)).toHaveText(count);
   }
   await expect(page.locator(`[data-stat="category-${CATEGORY.id}"]`)).toHaveText('5');
-  await expect(page.locator('#only-reviewed')).toBeChecked();
+  await expect(page.locator('#only-reviewed')).toHaveCount(0); // Lot AL (A06-15) : la case ne changeait rien, elle est retirée ; la règle est écrite
+  await expect(page.locator('#lexique')).toContainText('reste caché à l’enfant tant qu’il n’est pas relu');
   await page.locator('#lexique-apply').click();
   await expect(page.locator('[data-stat="applied"]')).toHaveText('5');
   await expect(page.locator('[data-stat="additions"]')).toHaveText('5');
@@ -389,12 +390,11 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   const storedAfter = await page.evaluate(async () => (await (await import('/db.js')).getAllCards()).map(({ id, hidden, positions, gridRow, gridCol }) => ({ id, hidden, positions, gridRow, gridCol })));
   expect(storedAfter).toEqual(storedBefore);
 
-  await openParentLexique(page);
-  await page.locator('#only-reviewed').uncheck();
-  await expect(page.locator('#only-reviewed')).not.toBeChecked();
-  await page.waitForTimeout(1600);
+  // Une famille d'avant la 11.07 a pu décocher la case : son réglage est encore dans le téléphone.
+  await page.evaluate(async () => { await (await import('/db.js')).setSetting('onlyReviewed', false); });
+  await page.reload();
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await openTalkCategory(page);
-  await page.locator('#lock').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
   // Même avec le réglage « non relus » désactivé, un mot non relu cliniquement reste caché.
   await page.locator(`main .grid button.card[data-card-id="w-test-langue"]`).evaluate((element) => element.click());
@@ -403,10 +403,8 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   await expect(page.locator('#model-line [data-card-id="w-test-langue"]')).toHaveCount(0);
   await expect(page.locator('#model-line [data-card-id="w-test-brouillon"]')).toHaveCount(0);
 
+  await page.evaluate(async () => { await (await import('/db.js')).setSetting('onlyReviewed', true); });
   await openParentLexique(page);
-  await page.locator('#only-reviewed').check();
-  await expect(page.locator('#only-reviewed')).toBeChecked();
-  await expect(page.locator('#only-reviewed')).toBeEnabled();
   await openTalkCategory(page);
   await page.evaluate(() => { window.print = () => {}; });
   await page.locator('.keyring-box summary').click();

@@ -732,7 +732,7 @@ test('Lot 9 — seuls les repères actifs sont colorés et les couleurs Doux res
     return { background: style.backgroundColor, border: style.borderTopColor, band: band.backgroundColor };
   });
   expect(cardColors.background).toBe('rgb(250, 248, 243)');
-  expect(cardColors.border).toBe('rgb(199, 153, 108)'); // le repère de grammaire (nom), en couleur douce
+  expect(cardColors.border).toBe('rgb(216, 209, 197)'); // Lot I : toutes les cartes de Parler ont le même bord calme
   expect(cardColors.band).toBe('rgb(199, 153, 108)');
   const palette = await page.evaluate(async () => {
     const { CATEGORIES, GRAMMAR } = await import('/data.js');

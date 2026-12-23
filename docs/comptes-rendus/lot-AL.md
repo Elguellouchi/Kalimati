@@ -20,14 +20,15 @@ Demande d'Aziz (23/12/2026, 02:02) : lire chaque ligne de code, mettre chaque er
 ## Exigences faites
 - Code de l'application lu en entier, ligne par ligne, avec un registre par tranche : 1 206 points, plus 29 dans les listes de mots (83 327 valeurs contrôlées par un programme).
 - 148 fichiers de contrôle lus en entier (31 500 lignes) : 329 points. Beaucoup de contrôles ne pouvaient pas échouer : ils sont maintenant plus exigeants.
-- 1 564 points en tout. 1 462 corrigés, 13 en double, 2 fausses alertes, 2 sans effet, 75 choix pour Aziz, 10 pas faits.
+- 1 564 points en tout. 1 462 corrigés, 13 en double, 2 fausses alertes, 2 sans effet, 74 choix pour Aziz, 11 pas faits.
 - Toutes les corrections ont été relues une deuxième fois par quelqu'un d'autre : 42 défauts trouvés dans les corrections elles-mêmes.
 - Essais dans de vrais navigateurs (Safari et Chrome, sur GitHub) : 3 vrais défauts de plus, corrigés.
 - 32 nouveaux fichiers de contrôle : chaque correction importante a son essai.
 
 ## Exigences non faites et pourquoi
-- 75 points attendent un choix d'Aziz : la liste est dans « DECISIONS_AZIZ » (dossier partagé).
+- 74 points attendent un choix d'Aziz : la liste est dans « DECISIONS_AZIZ » (dossier partagé).
 - Images manquantes sur les vieux téléphones (nid, théière, seau, bougie…) : le travail sur les images est en pause (« Stop » du 23/12, 01:58).
+- Les 486 sons choisis par Aziz ne sont pas encore remis à l'identique : ce travail est en pause depuis le « Stop » du 23/12, 01:58. La 11.07 garde les sons de la 11.06.
 - Sons à enregistrer avec Achird : 11 consignes d'ateliers, « برافو، نص الطريق! », et quelques phrases. Aucun son n'a été fabriqué ni changé.
 - 938 mots du lexique sans traduction dans 8 langues, 48 menus amazighs : il faut des personnes dont c'est la langue.
 - Photos de scènes, vidéos modèles, voix d'histoires et de routines : pas encore chiffrées dans le téléphone. L'écran le dit.
@@ -43,7 +44,8 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 
 ## Tests lancés et résultat
 - `npm test` : 140 contrôles sur 140.
-- Vrais navigateurs (GitHub, 4 profils) : 1er passage 11 essais en échec, 2e passage 11 autres, 3e et 4e passages 1 (une attente périmée). Résultat du passage sur la 11.07 : voir GitHub, branche `lot-al-audit-code`.
+- Vrais navigateurs (GitHub, 4 profils) : 1er passage 11 essais en échec, 2e passage 11 autres, 3e et 4e passages 1, 5e passage 4 (les quatre attendaient des éléments retirés ou un ancien réglage de couleur). Le 6e passage confirme : voir GitHub, branche `lot-al-audit-code`.
+- Applications iPhone et Android : fabriquées sans erreur par GitHub avec la 11.07.
 - 134 jeux sur 134 ouverts et joués dans une page simulée : 5 628 parties, 0 plantage.
 
 ## Vérifié sur quels appareils

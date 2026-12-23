@@ -270,7 +270,8 @@ test.describe('Lot K — vrai Safari 390 × 664', () => {
     expect(await words.count(), 'aucune ligne de mot dans le DOM visible').toBe(0);
     const visibleWords = page.locator('#lexique .lexique-word').filter({ visible: true });
     expect(await visibleWords.count()).toBe(0);
-    await expect(page.locator('#lexique .lexique-review-card')).toBeVisible();
+    // Lot AL (A06-15) : la case « mots relus », sans effet, est retirée ; « Chercher un mot » est la première décision de l'écran.
+    await expect(page.locator('#lexique .lexique-review-card')).toHaveCount(0);
     await expect(page.locator('[data-stat="status-relu-clinique"]')).toHaveCount(1);
     await expect(page.locator('[data-stat="status-relu-langue"]')).toHaveCount(1);
     await expect(page.locator('[data-stat="status-brouillon"]')).toHaveCount(1);
