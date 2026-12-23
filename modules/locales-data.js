@@ -859,7 +859,7 @@ export const LOCALES = {
       "hello": "Salam",
       "ask": "Chnou ghadi ndirou lyoum ?",
       "toiletTime": "W9t twalit",
-      "toiletDry": "Bqa nachef",
+      "toiletDry": "B9a nachef",
       "toiletAccident": "L7adssa",
       "toiletSnooze": "F 10 d9ayq",
       "adultMode": "Wad3 lkbar",

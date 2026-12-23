@@ -42,15 +42,15 @@ const DICT = {
   'Nouvelles images': { dr: 'Tsawer jdad', dra: 'تصاور جداد', ar: 'صور جديدة' },
   '🔀 Nouvelles images': { dr: '🔀 Tsawer jdad', dra: '🔀 تصاور جداد', ar: '🔀 صور جديدة' },
   'Autre exemple': { dr: 'Mital akhor', dra: 'مثال آخر', ar: 'مثال آخر' },
-  'Essai suivant': { dr: 'Essai li jay', dra: 'المحاولة الجاية', ar: 'المحاولة التالية' },
+  'Essai suivant': { dr: 'Lmo7awala ljaya', dra: 'المحاولة الجاية', ar: 'المحاولة التالية' },
   'Retrouve l’image': { dr: 'Nel9aw tsawra', dra: 'نلقاو التصويرة', ar: 'نبحث عن الصورة' },
   'Retrouve les images': { dr: 'L9a tsawer', dra: 'لقى التصاور', ar: 'نبحث عن الصور' },
   'Regarde bien…': { dr: 'Chouf mzyan…', dra: 'شوف مزيان…', ar: 'ننظر جيداً…' },
   'Puzzle terminé !': { dr: 'Puzzle kmel !', dra: 'البازل كمل!', ar: 'اكتمل اللغز!' },
-  'Tout est rangé !': { dr: 'Kolchi terta7 !', dra: 'كلشي ترتب!', ar: 'كل شيء مرتب!' },
-  'Bravo, tout est rangé !': { dr: 'Bravo, kolchi terta7 !', dra: 'برافو، كلشي ترتب!', ar: 'أحسنت، كل شيء مرتب!' },
+  'Tout est rangé !': { dr: 'Kolchi trettab !', dra: 'كلشي ترتب!', ar: 'كل شيء مرتب!' },
+  'Bravo, tout est rangé !': { dr: 'Bravo, kolchi trettab !', dra: 'برافو، كلشي ترتب!', ar: 'أحسنت، كل شيء مرتب!' },
   'Réponse attendue (pour l’adulte)': { dr: 'Jawab lmontader (l kbir)', dra: 'الجواب المنتظر (للكبير)', ar: 'الإجابة المتوقعة (للبالغ)' },
-  'Fais pareil avec tes vrais cubes sur la table.': { dr: 'Dir kif kif b les cubes l7a9i9yin fo9 tabla.', dra: 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', ar: 'نفعل مثله بالمكعبات الحقيقية على الطاولة.' },
+  'Fais pareil avec tes vrais cubes sur la table.': { dr: 'Dir kif kif bel-koubat l7a9i9yin fo9 tabla.', dra: 'دير كيف كيف بالكوبات الحقيقيين فوق الطابلة.', ar: 'نفعل مثله بالمكعبات الحقيقية على الطاولة.' },
   'Range chaque image dans la bonne boîte.': { dr: 'N7ettou kol tsawra f sandou9 lme9ada.', dra: 'نحطو كل تصويرة ف الصندوق المقاد.', ar: 'نضع كل صورة في الصندوق الصحيح.' },
   'Qu’est-ce qui va avec ?': { dr: 'Chno kaymchi m3a ?', dra: 'شنو كيمشي مع؟', ar: 'ما الذي يتوافق معها؟' },
   'Il en reste combien ?': { dr: 'Ch7al b9a ?', dra: 'شحال بقى؟', ar: 'كم بقي؟' },
@@ -61,7 +61,7 @@ const DICT = {
   // L S-13 : consignes fixes des générateurs ex-next.js et ex-online.js.
   'Du plus petit au plus grand': { dr: 'Men sghir l kbir', dra: 'من صغير لكبير', ar: 'من الأصغر إلى الأكبر' },
   'À qui est cette ombre ?': { dr: 'Lmen had ddel ?', dra: 'لمن هاد الضل؟', ar: 'لمن هذا الظل؟' },
-  'Regarde ce que je fais avec les objets': { dr: 'Chouf chno kandir b l7wayej', dra: 'شوف شنو كندير بالحوايج', ar: 'ننظر ماذا أفعل بالأشياء' },
+  'Regarde ce que je fais avec les objets': { dr: 'Chouf chno kandir b l7wayej', dra: 'شوف شنو كندير بالحوايج', ar: 'ننظر: هكذا نفعل بالأشياء' },
   'Comment on appelle tout ça ?': { dr: 'Chno smiyat hadchi kaml ?', dra: 'شنو سميات هادشي كامل؟', ar: 'ماذا نسمي كل هذا؟' },
   'Memory : chacun son tour !': { dr: 'Memory : kol wa7ed b dor !', dra: 'ميموري: كل واحد بدور!', ar: 'لعبة الذاكرة: كل واحد بدوره!' },
   'Trouve le même en dessin': { dr: 'L9a li kif kif f rrasm', dra: 'لقى لي كيف كيف فالرسم', ar: 'نبحث عن نفس الشيء في الرسم' },
@@ -442,7 +442,7 @@ const PRAISE_VARIANTS = {
   },
   'Tout est rangé !': {
     short: { fr: 'Bien rangé !', dr: 'Mrtteb !', dra: 'مرتب!', ar: 'مرتب!' },
-    normal: { fr: 'Tout est rangé !', dr: 'Kolchi terta7 !', dra: 'كلشي ترتب!', ar: 'كل شيء مرتب!' },
+    normal: { fr: 'Tout est rangé !', dr: 'Kolchi trettab !', dra: 'كلشي ترتب!', ar: 'كل شيء مرتب!' },
     long: [
       { fr: 'Tout est bien rangé !', dr: 'Kolchi mrtteb mzyan !', dra: 'كلشي مرتب مزيان!', ar: 'كل شيء مرتب جيداً!' },
       { fr: 'Chaque chose est à sa place !', dr: 'Kol chi f blasto !', dra: 'كل شي ف بلاصتو!', ar: 'كل شيء في مكانه!' },
@@ -451,7 +451,7 @@ const PRAISE_VARIANTS = {
   },
   'Bravo, tout est rangé !': {
     short: { fr: 'Bravo, rangé !', dr: 'Bravo, mrtteb !', dra: 'برافو، مرتب!', ar: 'أحسنت، مرتب!' },
-    normal: { fr: 'Bravo, tout est rangé !', dr: 'Bravo, kolchi terta7 !', dra: 'برافو، كلشي ترتب!', ar: 'أحسنت، كل شيء مرتب!' },
+    normal: { fr: 'Bravo, tout est rangé !', dr: 'Bravo, kolchi trettab !', dra: 'برافو، كلشي ترتب!', ar: 'أحسنت، كل شيء مرتب!' },
     long: [
       { fr: 'Bravo, tout est bien rangé !', dr: 'Bravo, kolchi mrtteb mzyan !', dra: 'برافو، كلشي مرتب مزيان!', ar: 'أحسنت، كل شيء مرتب جيداً!' },
       { fr: 'Bravo, chaque chose est à sa place !', dr: 'Bravo, kol chi f blasto !', dra: 'برافو، كل شي ف بلاصتو!', ar: 'أحسنت، كل شيء في مكانه!' },

@@ -227,7 +227,7 @@ export const FRIENDS = [
     missionLabel: '🫧 Soins du corps',
     phrases: [
       { fr: 'On se lave les mains.', dr: 'Yallah nghslou yeddina.', ar: 'يالله نغسلو يدينا' },
-      { fr: 'Tout propre !', dr: 'Nqi w zwin!', ar: 'نقي وزوين!' },
+      { fr: 'Tout propre !', dr: 'N9i w zwin!', ar: 'نقي وزوين!' },
     ],
   },
   {
@@ -237,7 +237,7 @@ export const FRIENDS = [
     missionId: 'stories',
     missionLabel: '📚 Histoires & école',
     phrases: [
-      { fr: 'Viens, on lit une histoire.', dr: 'Aji nqraw qissa.', ar: 'أجي نقراو قصة' },
+      { fr: 'Viens, on lit une histoire.', dr: 'Aji n9raw 9issa.', ar: 'أجي نقراو قصة' },
       { fr: 'Un, deux, trois !', dr: 'Wa7ed, jouj, tlata!', ar: 'واحد، جوج، تلاتة!' },
     ],
   },

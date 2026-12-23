@@ -189,7 +189,7 @@ essai(10, '« Donne-moi » : carte, voix, phrases au présent, passé, futur, ap
 // ---------- 18. Toilettes : « Passage sec » ----------
 essai(18, '« Passage sec » = بقى ناشف, sur le rappel et dans le journal des toilettes', async () => {
   const { ui } = await M('languages'); await langue('dr');
-  assert.equal(ui('toiletDry', 'dr'), 'بقى ناشف'); setDarijaScript('latin'); assert.equal(ui('toiletDry', 'dr'), 'Bqa nachef'); setDarijaScript('arabe');
+  assert.equal(ui('toiletDry', 'dr'), 'بقى ناشف'); setDarijaScript('latin'); assert.equal(ui('toiletDry', 'dr'), 'B9a nachef'); setDarijaScript('arabe');
   assert.equal(arabicText('Passage sec', 'dr'), 'بقى ناشف'); assert.equal(arabicText('Passage sec ✅', 'dr'), 'بقى ناشف ✅'); assert.equal(arabicText('Passage sec ✅', 'ar'), 'بقي جافا ✅', 'l’arabe ne change pas');
 });
 
