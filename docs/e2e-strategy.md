@@ -343,7 +343,7 @@ Ces exigences **complètent** le cahier v11. Elles sont numérotées `LE2E-` pou
 
 | Code | Exigence |
 |---|---|
-| **LE2E-72** | Accueil parent : encart « Mot de la semaine » (mot, 3 jeux, 3 phrases), fiches non relues cachées par défaut, compteur du journal de la semaine, « Je montre ce mot » éclaire la case (contour 3 px, couleur du rôle, sans clignotement), choix dans la liste et « Mot suivant » (L7-02, L7-03, L7-04, L7-05, L7-06). |
+| **LE2E-72** | Accueil parent : encart « Mot de la semaine » (mot, 3 jeux, 3 phrases), encart caché tant qu'aucune fiche n'est relue, compteur du journal de la semaine, « Je montre ce mot » éclaire la case (contour 3 px, couleur du rôle, sans clignotement), choix dans la liste et « Mot suivant » (L7-02, L7-03, L7-04, L7-05, L7-06). |
 | **LE2E-73** | Page « Vos questions » : 4 réponses courtes avec citation complète et lien PubMed/DOI ; aucun rappel serveur ; vidéo de jeu proposée et gardée dans le téléphone (L7-07, L7-08, L7-09). |
 
 ### 9.8 Lot 8 — Mode Étude

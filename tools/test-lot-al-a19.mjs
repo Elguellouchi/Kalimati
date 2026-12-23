@@ -308,7 +308,7 @@ const MONDE = ['en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
   const db = await import('../db.js');
   const { createWordWeekScreen } = await M('word-week-screen');
   const { createParentLock } = await M('parent-lock');
-  const contenu = JSON.parse(lire('contenu/mot-semaine.json'));
+  const contenu = JSON.parse(lire('contenu/mot-semaine.json')).map((fiche) => ({ ...fiche, relecteur: 'Relecteur' })); // 11.07 (réponse 69) : sans fiche relue, l'encart est caché
   poser('fetch', async () => ({ ok: true, status: 200, json: async () => contenu }));
   await db.setSetting('showUnreviewedContent', true);
   const { dayKey } = await M('util');

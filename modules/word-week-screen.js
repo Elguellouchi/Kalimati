@@ -222,9 +222,10 @@ export function createWordWeekScreen(app, deps = {}) {
           ? `Mot de la grille : ${label(card, state.lang)} · aucune donnée envoyée`
           : 'Aucune donnée envoyée'))));
 
+  // 11.07 (réponse 69) : l'encart reste caché tant qu'aucune fiche n'a de relecteur. Il revient seul dès qu'une fiche livrée en a un.
   function wordOfWeekBox() {
     const body = h('div', { class: 'wow-body stack' }, h('p', { class: 'note' }, 'Chargement du mot de la semaine…'));
-    const root = h('section', { class: 'card-box wow-box', id: 'word-of-week' }, h('h3', {}, '⭐ Mot de la semaine'), body);
+    const root = h('section', { class: 'card-box wow-box', id: 'word-of-week', hidden: true }, h('h3', {}, '⭐ Mot de la semaine'), body);
     let sheets = [];
     let showUnreviewed = false;
     let selected = null;
@@ -234,14 +235,6 @@ export function createWordWeekScreen(app, deps = {}) {
 
     const paint = () => {
       const visible = visibleSheets(sheets, { showUnreviewed });
-      if (!visible.length) {
-        body.replaceChildren(
-          h('p', { class: 'note' }, sheets.length
-            ? 'Cette fiche d’exemple attend la relecture d’un orthophoniste. Elle reste cachée par défaut.'
-            : 'Aucun mot de la semaine n’est disponible dans ce téléphone.'),
-          unreviewedToggle(showUnreviewed, (checked) => { showUnreviewed = checked; void saveSetting(SHOW_UNREVIEWED_KEY, checked); paint(); }));
-        return;
-      }
       selected = pickSheet(visible, selected?.wordId);
       const sheet = selected;
       const card = wordCardFor(sheet);
@@ -267,6 +260,14 @@ export function createWordWeekScreen(app, deps = {}) {
       void fillWeekCounter(counter, card ? (card.wordId || card.id) : sheet.wordId); // A19-32 : le journal range l'identifiant de la carte
     };
 
+    // Une vidéo déjà filmée reste à la famille : sans fiche relue, elle garde sa place ici (lire, remplacer, supprimer).
+    const videoSeule = async () => {
+      const gardee = await db.getSetting(WEEK_VIDEO_KEY).catch(() => { wowDiagnostic('word_of_week_video_read_failed'); return null; });
+      if (!gardee?.blob) return;
+      root.replaceChildren(weekVideoBox());
+      root.hidden = false;
+    };
+
     const selectSheet = async (wordId) => {
       const visible = visibleSheets(sheets, { showUnreviewed });
       selected = pickSheet(visible, wordId);
@@ -284,6 +285,8 @@ export function createWordWeekScreen(app, deps = {}) {
         wowDiagnostic('word_of_week_content_failed');
       }
       sheets = parseContent(raw);
+      if (!visibleSheets(sheets).length) { await videoSeule(); return; }
+      root.hidden = false;
       showUnreviewed = (await db.getSetting(SHOW_UNREVIEWED_KEY).catch(() => false)) === true;
       selected = pickSheet(visibleSheets(sheets, { showUnreviewed }), await db.getSetting(WORD_OF_WEEK_KEY).catch(() => null));
       if (root.isConnected) paint();

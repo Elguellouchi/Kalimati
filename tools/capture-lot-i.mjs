@@ -62,6 +62,12 @@ const page = await context.newPage();
 page.setDefaultTimeout(12000);
 if (SCHEME === 'dark') await page.emulateMedia({ colorScheme: 'dark' });
 
+// 11.07 (réponse 69) : l'encart « Mot de la semaine » est caché sans fiche relue ; ces deux captures simulent une relecture.
+const ficheRelue = () => page.route('**/contenu/mot-semaine.json', async (route) => {
+  const reponse = await route.fetch();
+  await route.fulfill({ response: reponse, json: (await reponse.json()).map((fiche) => ({ ...fiche, relecteur: 'Relecteur' })) });
+});
+
 async function reset(extra = {}) {
   await page.goto(`${BASE}/`, { waitUntil: 'load' });
   // Laisser le premier démarrage finir avant d’écrire les réglages : sinon l’initialisation
@@ -264,7 +270,7 @@ const steps = {
   },
   async E15() {
     // E15 : fiche du mot de la semaine. L'aperçu non relu s'ouvre sur choix explicite de l'adulte.
-    await reset(); await unlock();
+    await ficheRelue(); await reset(); await unlock();
     const box = page.locator('#word-of-week');
     await box.scrollIntoViewIfNeeded();
     const check = box.locator('.wow-unreviewed input[type="checkbox"]').first();
@@ -304,7 +310,7 @@ const steps = {
   async P11() { await reset(); await unlock(); await space('progress'); await page.waitForTimeout(900); await page.locator('.pg-tab').filter({ hasText: 'Lexique' }).click(); await page.waitForTimeout(1200); await shot('P11'); },
   async P12() {
     // P12 : « Vos questions » s'ouvre depuis la fiche du mot de la semaine.
-    await reset(); await unlock();
+    await ficheRelue(); await reset(); await unlock();
     const box = page.locator('#word-of-week');
     await box.scrollIntoViewIfNeeded();
     const check = box.locator('.wow-unreviewed input[type="checkbox"]').first();
