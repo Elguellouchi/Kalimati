@@ -1,5 +1,5 @@
 {
- "note": "Onzième passage : les 50 sons refusés par Aziz le 23/12 (20:51 et 21:54), avec ses mots de 21:59, et 4 phrases voisines.",
+ "note": "Onzième passage : les 50 sons refusés par Aziz le 23/12 (20:51 et 21:54), avec ses mots de 21:59, 4 phrases voisines et 5 textes oubliés.",
  "textes": [
   {
    "cle": "rb24a",
@@ -1498,6 +1498,146 @@
    "avant": "مرتاحة وصعيبة",
    "code10": "X4",
    "fr": "Posée et difficile"
+  },
+  {
+   "cle": "rx5a",
+   "texte": "نحسبو من عشرة حتى لواحد",
+   "dire": "نحسبو من عشرة حتى لواحد",
+   "guide": "\"n7esbou men 3achra 7tta l wa7ed\", we count from ten down to one (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-71feef98"
+   ],
+   "avant": "نعدّ تنازليا من عشرة",
+   "code10": "X5",
+   "fr": "Compte à rebours depuis 10"
+  },
+  {
+   "cle": "rx5b",
+   "texte": "نحسبو من عشرة حتى لواحد",
+   "dire": "نْحَسبو من عشرة حتّى لواحد",
+   "guide": "\"n7esbou men 3achra 7tta l wa7ed\", we count from ten down to one (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-71feef98"
+   ],
+   "avant": "نعدّ تنازليا من عشرة",
+   "code10": "X5",
+   "fr": "Compte à rebours depuis 10"
+  },
+  {
+   "cle": "rx6a",
+   "texte": "نجمع الرسم ديالي",
+   "dire": "نجمع الرسم ديالي",
+   "guide": "\"njme3 r-rsem dyali\", I put my drawing away (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-16c4d0c1"
+   ],
+   "avant": "نرتب الرسم ديالي",
+   "code10": "X6",
+   "fr": "Ranger le dessin"
+  },
+  {
+   "cle": "rx6b",
+   "texte": "نجمع الرسم ديالي",
+   "dire": "نْجمع الرّسم ديالي",
+   "guide": "\"njme3 r-rsem dyali\", I put my drawing away (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-16c4d0c1"
+   ],
+   "avant": "نرتب الرسم ديالي",
+   "code10": "X6",
+   "fr": "Ranger le dessin"
+  },
+  {
+   "cle": "rx7a",
+   "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+   "dire": "التطبيق ما كيعرفش الوجه، وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على درت الوجه. كل دقة هي محاولة مسجلة. بالمساعدة، كتحسب نجاح بالمساعدة.",
+   "guide": "\"t-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada kat7seb naja7 b l-moussa3ada\", a calm note for the parent: the app does not recognise the face and measures nothing; the child taps \"I made the face\"; each tap is one try (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-70aabfd2"
+   ],
+   "avant": "",
+   "code10": "X7",
+   "fr": "Atelier miroir, note pour l’adulte"
+  },
+  {
+   "cle": "rx7b",
+   "texte": "التطبيق ما كيعرفش الوجه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدق على «درت الوجه». كل دقة = محاولة D.1 مسجلة. «بالمساعدة» كتحسب نجاح بالمساعدة.",
+   "dire": "التطبيق ما كيعرفش الوْجَه وما كيقيس والو فالكاميرا. الطفل هو اللي كيدقّ على درت الوْجَه. كل دقّة محاولة مسجلة. بالمساعدة كتحسب نجاح بالمساعدة.",
+   "guide": "\"t-tatbi9 ma kay3refch l-wjeh w ma kay9iss walou f l-kamira. t-tefl howa lli kaydo99 3la dert l-wjeh. koul de99a hiya mou7awala msejjla. b l-moussa3ada kat7seb naja7 b l-moussa3ada\", a calm note for the parent: the app does not recognise the face and measures nothing; the child taps \"I made the face\"; each tap is one try (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-70aabfd2"
+   ],
+   "avant": "",
+   "code10": "X7",
+   "fr": "Atelier miroir, note pour l’adulte"
+  },
+  {
+   "cle": "rx8a",
+   "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+   "dire": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+   "guide": "\"l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet\", a calm note for the parent: the camera only shows the child live, no picture or video is saved or sent (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6bef90e4"
+   ],
+   "avant": "",
+   "code10": "X8",
+   "fr": "Atelier miroir, note sur la caméra"
+  },
+  {
+   "cle": "rx8b",
+   "texte": "الكاميرا غير كتبيّن الطفل مباشرة. ما كاين حتى تصويرة ولا فيديو كيتسجل ولا كيتصيفط.",
+   "dire": "الكاميرا غير كتبيّن الطفل مباشرة، ما كاين حتّى تصويرة ولا ڤيديو كيتسجّل ولا كيتصيفط.",
+   "guide": "\"l-kamira ghir katbeyyen t-tefl moubacharatan. ma kayn 7tta teswira w la video kaytsejjel w la kaytsifet\", a calm note for the parent: the camera only shows the child live, no picture or video is saved or sent (7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6bef90e4"
+   ],
+   "avant": "",
+   "code10": "X8",
+   "fr": "Atelier miroir, note sur la caméra"
+  },
+  {
+   "cle": "rx9a",
+   "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+   "dire": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+   "guide": "\"tlata d l-awrach 9sar. koul wa7ed kaysejjel l-hadaf b wa7dou, w 3emrou ma kaysta3mel l-kamira\", a calm note for the parent: three short workshops; each one records the goal by itself and never uses the camera (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-62fbc140"
+   ],
+   "avant": "ثلاثة أوراش قصيرة. كل واحد كيسجل الهدف بوحدو، أبداً بالكاميرا.",
+   "code10": "X9",
+   "fr": "Liste des trois ateliers, note pour l’adulte"
+  },
+  {
+   "cle": "rx9b",
+   "texte": "تلاتة د الأوراش قصار. كل واحد كيسجل الهدف بوحدو، وعمرو ما كيستعمل الكاميرا.",
+   "dire": "تلاتة دالأوراش قصار. كل واحد كيسجّل الهدف بوحدو، وعَمرو ما كيستعمل الكاميرا.",
+   "guide": "\"tlata d l-awrach 9sar. koul wa7ed kaysejjel l-hadaf b wa7dou, w 3emrou ma kaysta3mel l-kamira\", a calm note for the parent: three short workshops; each one records the goal by itself and never uses the camera (3 = a clear ع; 7 = a strong breathy ح; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-62fbc140"
+   ],
+   "avant": "ثلاثة أوراش قصيرة. كل واحد كيسجل الهدف بوحدو، أبداً بالكاميرا.",
+   "code10": "X9",
+   "fr": "Liste des trois ateliers, note pour l’adulte"
   },
   {
    "cle": "rx2a",
