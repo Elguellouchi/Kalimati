@@ -522,7 +522,8 @@
       "disambiguation": "L’enfant lui-même (« moi »)."
     },
     "c-personnes-therapist": {
-      "label": "Therapeutin",
+      "label": "Therapeutin / Therapeut",
+      "tts": "Therapeutin oder Therapeut",
       "whenFr": "Thérapeute",
       "grammar": "personne",
       "disambiguation": "La personne qui accompagne l’enfant (orthophoniste, psychologue). Si le parent a écrit un prénom, le prénom reste."

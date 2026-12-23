@@ -7,7 +7,7 @@
 // Traductions à faire relire par une personne de langue maternelle arabe (docs/comptes-rendus/).
 export const TEXTES = [
   ["👩‍⚕️ {0} (Psychologue)","👩‍⚕️ {0} (الأخصائي النفسي)"],
-  ["👩‍⚕️ Psychologue / Thérapeute","👩‍⚕️ الأخصائي النفسي / الأخصائي"],
+  ["👩‍⚕️ Psychologue / Thérapeute","👩‍⚕️ الأخصائي / الأخصائية"],
   ["👨‍👧 Papa / Maman","👨‍👧 بابا / ماما"],
   ["👩‍🏫 Enseignant(e)","👩‍🏫 المعلم(ة)"],
   ["🧩 Cabinet","🧩 المكتب"],
@@ -53,7 +53,7 @@ export const TEXTES = [
   ["Ex. : le bruit du sèche-mains","مثال: صوت مجفف اليدين"],
   ["Pour m'aider à me calmer","ما يساعدني على الهدوء"],
   ["Ex. : un câlin","مثال: عناق"],
-  ["Mes besoins (allergies, médicaments, toilettes…)","احتياجاتي (الحساسية، الأدوية، بيت الماء…)","احتياجاتي (الحساسية، الأدوية، الطواليط…)"],
+  ["Mes besoins (allergies, médicaments, toilettes…)","احتياجاتي (الحساسية، الأدوية، المرحاض…)","احتياجاتي (الحساسية، الأدوية، الطواليط…)"],
   ["Qui appeler","بمن نتصل"],
   ["La fiche est vide pour le moment. Un adulte peut la remplir dans Progrès ➜ « Sur moi ».","الورقة فارغة الآن. يمكن لشخص كبير أن يملأها في التقدم ➜ « عني »."],
   ["La fiche n'a pas pu être lue.","تعذرت قراءة الورقة."],

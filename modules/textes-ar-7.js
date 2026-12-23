@@ -622,7 +622,7 @@ export const TEXTES = [
   ["Nez","أنف"],
   ["Oreille","أذن"],
   ["Pied","قدم"],
-  ["Toilettes","الحمام"],
+  ["Toilettes","المرحاض"],
   ["Câlin","عناق"],
   ["Dormir","النوم"],
   ["Oui","نعم"],

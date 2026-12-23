@@ -49,7 +49,7 @@ export const REQUESTS = {
 const darijaWord = (request) => formatDarijaText({ ar: request.dr, dr: request.drLat });
 // Lot AL (A20-13, A20-36) : en darija, le mot écrit est celui que la voix dit, dans l'écriture choisie par la famille.
 const labelOf = (id, lang) => {
-  if (id === 'toilets') return lang === 'dr' ? formatDarijaText({ ar: 'طواليط', dr: 'Twalit' }) : lang === 'ar' ? 'الحمام' : 'Toilettes';
+  if (id === 'toilets') return lang === 'dr' ? formatDarijaText({ ar: 'طواليط', dr: 'Twalit' }) : lang === 'ar' ? 'المرحاض' : 'Toilettes';
   if (lang === 'dr' && REQUESTS[id]) return darijaWord(REQUESTS[id]);
   if (id === 'calme') return lotLText('calm', lang);
   return lotLText(id === 'pause' ? 'pause' : id === 'aide' ? 'help' : id === 'mal' ? 'pain' : 'drink', lang);

@@ -67,7 +67,7 @@ const SUBJECTS = {
   'c-personnes-papi': { person: '3ms', gender: () => 'm', fr: 'Papi', dr: 'Jeddi', ar: 'جدي' },
   'c-personnes-maman': { person: '3fs', gender: () => 'f', fr: 'Maman', dr: 'Mama', ar: 'ماما' },
   'c-personnes-sibling': { person: '3fs', gender: () => 'f', fr: 'Sœur / Frère', dr: 'Khti / Khoya', ar: 'ختي / خويا' },
-  'c-personnes-therapist': { person: '3fs', gender: () => 'f', fr: 'Thérapeute', dr: 'Psy', ar: 'المعالج' },
+  'c-personnes-therapist': { person: '3fs', gender: () => 'f', fr: 'Thérapeute', dr: 'Tbiba', ar: 'الطبيبة' },
   'c-personnes-maitresse': { person: '3fs', gender: () => 'f', fr: 'La maîtresse', dr: 'L-oustada', ar: 'الأستاذة' },
   'c-personnes-mamie': { person: '3fs', gender: () => 'f', fr: 'Mamie', dr: 'Jedda', ar: 'جدّة' },
 };

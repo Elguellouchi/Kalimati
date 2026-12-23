@@ -312,11 +312,12 @@ await loadArabicTexts();
   let toilettes = 0;
   for (const f of tables) {
     for (const [fr, ar] of (await import(`../modules/${f}`)).TEXTES) {
-      if (!ar.includes('بيت الما')) continue;
+      if (!ar.includes('المرحاض')) continue; // 11.07 (réponse 30) : « المرحاض » partout en arabe classique, avant « بيت الماء »
       toilettes += 1;
       const dr = toArabic(fr, 'dr');
+      if (/^papier toilette$/i.test(fr)) continue; // un seul mot en darija : « باپيجينيك »
       assert.ok(!dr.includes('بيت الما') && dr.includes('طواليط'), `A20-20 : « ${fr} » → « ${dr} »`);
-      assert.ok(toArabic(fr, 'ar').includes('بيت الماء'), 'l’arabe classique ne change pas');
+      assert.ok(toArabic(fr, 'ar').includes('المرحاض') && !ar.includes('بيت الماء'), 'l’arabe classique garde un seul mot');
     }
   }
   assert.ok(toilettes > 20);

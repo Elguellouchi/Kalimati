@@ -715,7 +715,7 @@ const URGENT_CARDS = [
   ['😣', 'J’ai mal', 'Kaydarni', 'كيضرني'],
   ['😨', 'J’ai peur', 'Khayef', 'خايف'],
   ['💧', 'Eau', 'Lma', 'الماء'],
-  ['🚽', 'Toilettes', 'Twalit', 'الحمام'],
+  ['🚽', 'Toilettes', 'Twalit', 'طواليط'],
   ['👩', 'Maman', 'Mama', 'ماما'],
   ['👨', 'Papa', 'Baba', 'بابا'],
   ['🤗', 'Câlin', '3enqa', 'عناق'],

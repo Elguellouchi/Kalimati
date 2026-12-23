@@ -634,8 +634,8 @@ export const LOCALES = {
         "tts": "أَنَا"
       },
       "c-personnes-therapist": {
-        "label": "المعالجة",
-        "tts": "الْمُعَالِجَة",
+        "label": "الأخصائي / الأخصائية",
+        "tts": "الْأَخِصَّائِيّ أَوِ الْأَخِصَّائِيَّة",
         "whenFr": "Thérapeute"
       }
     }
@@ -791,7 +791,8 @@ export const LOCALES = {
       "c-decrire-un-peu": "Ein bisschen",
       "c-personnes-moi": "Ich",
       "c-personnes-therapist": {
-        "label": "Therapeutin",
+        "label": "Therapeutin / Therapeut",
+        "tts": "Therapeutin oder Therapeut",
         "whenFr": "Thérapeute"
       }
     }
