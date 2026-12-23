@@ -574,5 +574,30 @@ ok('carnet du jour : aucune note perdue, les deux textes restent');
   assert.equal((await c.setInstallCountRefused(true)).ecrit, false, 'et l’écran saura que le choix n’est pas gardé');
   ok('compteur : un état par téléphone, refus jamais oublié');
 }
+
+{ // 11.07 (réponses 10 et 22, mots relus) : un téléphone resté en 11.06 renvoie les anciens mots de départ. L'enfant ne les revoit pas après la synchro.
+  const { defaultCards } = await import('../data.js');
+  const { LEXIQUE } = await import('../modules/lexique-data.js');
+  const { planLexiqueApplication } = await import('../modules/lexique-core.js');
+  const { motRenomme } = await import('../modules/mots-corriges.js');
+  const ANCIENS = { 'c-actions-donner': ['Donner', '3tini', 'عطيني'], 'c-emotions-triste': ['Triste', 'Hzin', 'حزين'], 'w-decrire-bon': ['Bon', 'zwin', 'زوين'] };
+  const ancien = (card) => (ANCIENS[card.id] ? { ...card, fr: ANCIENS[card.id][0], dr: ANCIENS[card.id][1], ar: ANCIENS[card.id][2] } : card);
+  const mots = (card) => card && [card.fr, card.dr, card.ar].join(' ');
+  const lexique = (cards) => { const plan = planLexiqueApplication({ words: LEXIQUE.words.map(motRenomme), cards, cols: 4, revision: LEXIQUE.revision }); return [...new Map([...cards, ...plan.changed].map((c) => [c.id, c])).values()].filter((c) => ANCIENS[c.id]); };
+  const usine = () => defaultCards().filter((c) => ANCIENS[c.id]);
+  const sansMedia = (card) => Object.fromEntries(Object.entries(card).filter(([cle]) => !['audios', 'photo', 'video'].includes(cle)));
+  const ici = { 'sans lexique': usine(), 'avec le lexique': lexique(defaultCards()) };
+  for (const [nom, cartes] of Object.entries(ici)) for (const [quoi, recues] of Object.entries({ 'autre sans lexique': usine(), 'autre avec le lexique': lexique(defaultCards()) })) for (const date of [undefined, T0]) {
+    const paquetDes = recues.map((c) => sansMedia({ ...ancien(c), ...(date ? { updatedAt: date } : {}), ...(c.lexicon ? { lexicon: { ...c.lexicon, applied: undefined, customized: c.id === 'c-emotions-triste' } } : {}) }));
+    const rendues = new Map((await fusion.fusionnerCartes(cartes, paquetDes, { usine: (id) => defaultCards().find((c) => c.id === id) || null })).cartes.map((c) => [c.id, c]));
+    for (const [id, voulu] of [['c-actions-donner', 'Donne-moi 3tini عطيني'], ['c-emotions-triste', 'Triste Hazine حزين'], ['w-decrire-bon', 'Bon mezyan مزيان']]) if (rendues.has(id)) assert.equal(mots(rendues.get(id)), voulu, `${nom}, ${quoi}, ${date ? 'daté' : 'sans date'} : ${id}`);
+  }
+  // La famille a enregistré sa voix sur « Donner » : la carte garde son mot. Et un mot réécrit par la famille passe toujours.
+  const donner = ancien(usine().find((c) => c.id === 'c-actions-donner'));
+  const avecVoix = { ...donner, audios: { dr: son(9) }, updatedAt: T0 };
+  assert.equal(mots((await fusion.fusionnerCartes([avecVoix], [sansMedia({ ...donner, updatedAt: T0 + 5 })])).cartes[0]), mots(donner), 'la voix de la famille dit ce mot : il reste');
+  assert.equal((await fusion.fusionnerCartes([usine().find((c) => c.id === 'c-actions-donner')], [sansMedia({ ...donner, dr: 'Ara', ar: 'أرا', updatedAt: T0 })])).cartes[0].ar, 'أرا');
+  ok('téléphone resté en 11.06 : ses anciens mots de départ sont corrigés à l’arrivée ; la voix et les mots de la famille restent');
+}
 console.log(`✅ Lot AL, groupe A04 : ${faits} groupes d’essais, deux téléphones, deux sens, deux fois.`);
 process.exit(0);
