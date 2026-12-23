@@ -27,6 +27,8 @@ async function openParentLexique(page) {
 // Lot K (K3) : le bouton d'application est maintenant dans « Détails pour les pros »,
 // fermé par défaut. Le contrôle et le libellé restent identiques.
 async function openPros(page) {
+  // Lot AL (A06-13) : « Appliquer le lexique » demande maintenant une confirmation avant d'ajouter des cartes.
+  page.on('dialog', (dialog) => dialog.accept().catch(() => {}));
   const pros = page.locator('#lexique-pros');
   if (!(await pros.evaluate((element) => element.open))) {
     await page.locator('#lexique-pros > summary').click();

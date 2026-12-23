@@ -742,7 +742,7 @@ export function dashboardScreen(nav) {
       safePart('Écriture darija', () => darijaScriptBox()),
       safePart('Écriture amazighe', () => amazighScriptBox()),
       safePart('Voix amazighes', () => h('div', { class: 'stack' },
-        btn('Ouvrir la fiche voix amazighes', () => nav.openScreen(() => amazighVoicesParentScreen(nav, nav.state), self), 'ghost tiny'),
+        btn('Ouvrir la fiche voix amazighes', () => nav.openScreen(() => amazighVoicesParentScreen(nav), self), 'ghost tiny'),
         amazighVoicePacksBox())),
       safePart('Mots dits', () => h('div', { id: 'pg-mots-dits', class: 'pg-anchor' }, utteranceJournalSummaryCard(() => {
         if (nav.state.parent === true) nav.openScreen(() => utteranceJournalScreen(nav), self);

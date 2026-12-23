@@ -4,10 +4,10 @@
 // Dépendances : data.js, lexique-forms-data.js.
 // API exportée : normalizeForbiddenText, containsForbiddenName, textProblem, computeReviewStatus,
 //   isLexicallyCustomized, matchesHistoricalCard, sanitizeLexiconMetadata, mergeLexicalCard,
-//   planLexiqueApplication, cardPassesReviewFilter, computeLexiqueStats, LEVELS, ROLES, FUNCTIONS.
+//   planLexiqueApplication, cardPassesReviewFilter, computeLexiqueStats, legacyIdOf, supprimeesUneParUne, LEVELS, ROLES, FUNCTIONS.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-lexique.mjs.
+// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-lexique.mjs, tools/test-lot-al-a06.mjs.
 import { CATEGORIES, defaultCards } from '../data.js';
 import { wordForms, hasForms, sanitizeForms } from './lexique-forms-data.js';
 
@@ -53,6 +53,11 @@ export function computeReviewStatus({ relecteurFr = '', relecteurDr = '', dateRe
 const GRID_SIZES = [2, 3, 4, 5];
 const BASE_CATEGORY_IDS = new Set(CATEGORIES.map((category) => category.id));
 const BASE_CARD_IDS = new Set(defaultCards().map((card) => card.id));
+
+// Lot AL (A06-12) : trois cartes de départ ont un identifiant qu'un mot du lexique ne peut pas porter (« -- », tiret à la fin).
+// Sans cette table, le lexique ne les reconnaissait pas et ajoutait une deuxième carte « Œuf », « C'est quoi ? », « Où est ? ».
+const LEGACY_IDS = { 'w-manger-uf': 'c-manger--uf', 'w-base-c-est-quoi': 'c-base-c-est-quoi-', 'w-base-ou-est': 'c-base-ou-est-' };
+export const legacyIdOf = (wordId) => LEGACY_IDS[wordId] || `c-${String(wordId || '').slice(2)}`;
 
 function sameValue(left, right) {
   if (Object.is(left, right)) return true;
@@ -157,6 +162,9 @@ export function sanitizeLexiconMetadata(raw) {
   return { ...metadata, status: computeReviewStatus(metadata) };
 }
 
+// Le texte et le dessin d'une carte, tels que la famille peut les réécrire dans l'éditeur.
+const FAMILY_TEXT = CUSTOM_FIELDS.filter((field) => field !== 'cat');
+
 export function mergeLexicalCard(local, incoming, { defaultCards: defaults = defaultCards() } = {}) {
   const remoteLexicon = sanitizeLexiconMetadata(incoming?.lexicon);
   if (!local?.id || local.id !== incoming?.id || String(local.id).startsWith('u-') || !remoteLexicon?.owned) return null;
@@ -165,13 +173,12 @@ export function mergeLexicalCard(local, incoming, { defaultCards: defaults = def
   const localLexicon = localWordId ? sanitizeLexiconMetadata(local.lexicon) : null;
   if (localWordId && (!localLexicon || localWordId !== remoteLexicon.wordId)) return null;
   if (!localWordId) {
-    const legacyId = `c-${remoteLexicon.wordId.slice(2)}`;
-    const word = { wordId: remoteLexicon.wordId, legacyId, categorie: remoteLexicon.sourceCategory };
+    const word = { wordId: remoteLexicon.wordId, legacyId: legacyIdOf(remoteLexicon.wordId), categorie: remoteLexicon.sourceCategory };
     if (!remoteLexicon.legacy || !matchesHistoricalCard(local, word, defaults)) return null;
   }
   const baseline = defaults.find((card) => card.id === local.id);
-  const customized = localLexicon?.customized === true || remoteLexicon.customized === true
-    || isLexicallyCustomized(local, baseline) || isLexicallyCustomized(incoming, baseline);
+  const localCustomized = localLexicon?.customized === true || isLexicallyCustomized(local, baseline);
+  const customized = localCustomized || remoteLexicon.customized === true || isLexicallyCustomized(incoming, baseline);
   const localRank = localLexicon ? ['brouillon', 'relu-langue', 'relu-clinique'].indexOf(computeReviewStatus(localLexicon)) : -1;
   const remoteRank = ['brouillon', 'relu-langue', 'relu-clinique'].indexOf(computeReviewStatus(remoteLexicon));
   const source = remoteRank > localRank ? { card: incoming, lexicon: remoteLexicon } : { card: local, lexicon: localLexicon };
@@ -180,6 +187,10 @@ export function mergeLexicalCard(local, incoming, { defaultCards: defaults = def
     next.fr = source.card.fr;
     next.dr = source.card.dr;
     next.ar = source.card.ar;
+  } else if (!localCustomized) {
+    // Lot AL (A06-20) : le mot a été réécrit par la famille sur l'autre téléphone, celui d'ici est resté d'usine. Avant, la carte
+    // était marquée « personnalisée » ici avec l'ancien texte : le mot de la famille n'arrivait jamais.
+    for (const field of FAMILY_TEXT) if (Object.hasOwn(incoming, field)) next[field] = incoming[field];
   }
   next.lexicon = {
     ...source.lexicon,
@@ -213,12 +224,24 @@ function firstFreePlace(occupied, category, cols, maxRows) {
   return null;
 }
 
+// Lot AL (A06-18) : `marks` = réglage « syncDeleted » ({ 'cards:ID': date }). Rend les cartes que l'adulte a supprimées une à une : elles ne
+// reviennent jamais avec « Appliquer le lexique ». Les mots partis ensemble par « Retirer les mots ajoutés » portent tous la même date
+// (deux suppressions à la main ne tombent jamais sur la même milliseconde) : ceux-là peuvent revenir si l'adulte applique de nouveau.
+export function supprimeesUneParUne(marks) {
+  const dates = new Map();
+  const list = Object.entries(marks || {}).filter(([key]) => key.startsWith('cards:')).map(([key, date]) => [key.slice(6), date]);
+  for (const [id, date] of list) if (id.startsWith('w-')) dates.set(date, (dates.get(date) || 0) + 1);
+  return new Set(list.filter(([id, date]) => !id.startsWith('w-') || dates.get(date) < 2).map(([id]) => id));
+}
+
+// `supprimees` : cartes à ne pas ramener. Le plan ne date jamais une carte (A06-19) : la date de modification est celle de la famille, et
+// appliquer le lexique n'est pas un choix de la famille. Une date écrite en texte par une ancienne version ne vaut rien : elle est retirée.
 export function planLexiqueApplication({
   words = [],
   cards = [],
   cols,
   revision = '',
-  now = new Date().toISOString(),
+  supprimees = new Set(),
   maxRows = Infinity,
   defaultCards: defaults = defaultCards(),
 } = {}) {
@@ -226,7 +249,7 @@ export function planLexiqueApplication({
   const updates = [];
   const conflicts = [];
   const changed = [];
-  const report = { total: words.length, additions: 0, updates: 0, conflicts: 0, moved: 0, customizedPreserved: 0, unchanged: 0 };
+  const report = { total: words.length, additions: 0, updates: 0, conflicts: 0, moved: 0, customizedPreserved: 0, unchanged: 0, deleted: 0 };
   if (!GRID_SIZES.includes(cols)) {
     for (const word of words) conflicts.push({ wordId: word.wordId, reason: 'taille_active_invalide' });
     report.conflicts = conflicts.length;
@@ -273,6 +296,15 @@ export function planLexiqueApplication({
       conflicts.push({ wordId: word.wordId, reason: 'identite_presente' });
       continue;
     }
+    // Lot AL (A06-11) : la famille a déjà cette carte, avec son propre mot ou dans un autre dossier. Aucun double n'est ajouté.
+    if (!card && word.legacyId && byCardId.has(word.legacyId)) {
+      report.customizedPreserved += 1;
+      continue;
+    }
+    if (!card && (supprimees.has(word.wordId) || (word.legacyId && supprimees.has(word.legacyId)))) {
+      report.deleted += 1;
+      continue;
+    }
 
     if (card) {
       if (card.cat !== word.categorie) {
@@ -296,7 +328,7 @@ export function planLexiqueApplication({
         report.unchanged += 1;
         continue;
       }
-      next.updatedAt = now;
+      if (typeof next.updatedAt === 'string') next.updatedAt = null;
       updates.push(next);
       changed.push(next);
       if (customized) report.customizedPreserved += 1;
@@ -348,7 +380,7 @@ export function planLexiqueApplication({
       gridCol: activePlace.col,
       visualKey: null,
       lexicon: lexiconMetadata(word, null, revision),
-      updatedAt: now,
+      updatedAt: null,
     };
     additions.push(newCard);
     changed.push(newCard);
