@@ -6,7 +6,7 @@
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
 // Contenus des exercices du PEI (images = emojis par défaut ; le parent peut filmer des modèles).
-import { CATALOG } from './catalog.js';
+import { CATALOG, syllables, syllabesEntendues } from './catalog.js';
 import { MORE_COMMANDS, MORE_GESTURES, MORE_FINE_GESTURES, MORE_VERBS, MORE_RHYMES, MORE_ASSOCIATIONS, MORE_PAIRS, MORE_PHRASES } from './content-plus.js';
 
 export const REINFORCERS = [
@@ -119,10 +119,9 @@ export const SONGS = [
 
 // E
 const BASE_ECHO_WORDS = [
-  ['vélo', 'Vé', 'lo', '🚲'], ['gâteau', 'Gâ', 'teau', '🍰'], ['chapeau', 'Cha', 'peau', '👒'], ['ballon', 'Ba', 'llon', '⚽'],
-  ['mouton', 'Mou', 'ton', '🐑'], ['pomme', 'Po', 'mme', '🍎'], ['banane', 'Ba', 'nane', '🍌'], ['poupée', 'Pou', 'pée', '🪆'],
-  ['camion', 'Ca', 'mion', '🚚'], ['lapin', 'La', 'pin', '🐰'],
-].map(([fr, s1, s2, emoji]) => ({ id: fr, fr, syllables: [s1, s2], emoji }));
+  ['vélo', '🚲'], ['gâteau', '🍰'], ['chapeau', '👒'], ['ballon', '⚽'], ['mouton', '🐑'],
+  ['pomme', '🍎'], ['banane', '🍌'], ['poupée', '🪆'], ['camion', '🚚'], ['lapin', '🐰'],
+];
 
 const BASE_ECHO_PHRASES = [
   { id: 'jeveux', words: [['🙋', 'Je veux'], ['👉', 'ça']] },
@@ -283,10 +282,8 @@ export const ASSOCIATIONS = [...BASE_ASSOCIATIONS, ...MORE_ASSOCIATIONS];
 export const ECHO_PHRASES = [...BASE_ECHO_PHRASES, ...MORE_PHRASES];
 // E.1 et aimants syllabes : tous les mots de 2 syllabes du catalogue, puis ceux de 3.
 // Lot AL (A11-15, A11-43) : la liste coupée à 120 ne gardait aucun mot de 3 syllabes, et « étoile » et « orange » y étaient deux fois.
-const vus = new Set(BASE_ECHO_WORDS.map((w) => w.fr));
-const motsDe = (n) => CATALOG.filter((c) => !c.fr.includes(' ') && c.syllables.length === n && !(n === 3 && /[gq]ue$/.test(c.fr)) && !vus.has(c.fr) && vus.add(c.fr));
-export const ECHO_WORDS = [
-  ...BASE_ECHO_WORDS,
-  ...[2, 3].flatMap(motsDe)
-    .map((c) => ({ id: c.fr, fr: c.fr, syllables: c.syllables.map((s, i) => (i ? s : s.charAt(0).toUpperCase() + s.slice(1))), emoji: c.emoji })),
-];
+// 11.07 (réponse 38) : tous coupés par la même règle (catalog.js). « trot-ti-net-te » s'écrit en 4 et se dit en 3 : il reste dans la liste.
+const vus = new Set(BASE_ECHO_WORDS.map(([fr]) => fr));
+const motsDe = (n) => CATALOG.filter((c) => !c.fr.includes(' ') && c.syllables.length === n && syllabesEntendues(c.fr) <= 3 && !vus.has(c.fr) && vus.add(c.fr));
+export const ECHO_WORDS = [...BASE_ECHO_WORDS, ...[2, 3, 4].flatMap(motsDe).map((c) => [c.fr, c.emoji])]
+  .map(([fr, emoji]) => ({ id: fr, fr, syllables: syllables(fr).map((s, i) => (i ? s : s.charAt(0).toUpperCase() + s.slice(1))), emoji }));

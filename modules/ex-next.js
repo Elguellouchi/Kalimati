@@ -21,7 +21,7 @@ import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { workshop } from './ex-writing.js';
 import { boutonObservation, ligneStatut, ECRITURE_REFUSEE } from './ex-social.js';
 import { nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
-import { CATALOG, GROUPS, isConceptHidden } from './catalog.js'; import { groupesDits } from './consignes-darija.js';
+import { CATALOG, GROUPS, isConceptHidden, syllabeDite, syllabesEntendues } from './catalog.js'; import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, prefetch } from './online-bank.js';
 import { drawMark, gameSvg, gameTile } from './images-jeux.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
@@ -352,11 +352,12 @@ const d6 = coachGame('D.6', (rand, p, tour) => {
   show.addEventListener('click', () => { annuler(); row.style.visibility = ''; });
   return { item: pair.map((a) => a[1]).join('>'), ask: 'Regarde ce que je fais avec les objets', body: [row, show, hide], labels: { plus: 'Les 2 actions, plus tard ✅' } };
 });
-const longWords = () => visibles((AR.inArabic() ? AR.LONG_WORDS_AR : CATALOG).filter((c) => !c.fr.includes(' ') && c.syllables.length >= 3 && c.syllables.length <= 4));
+// 11.07 (réponse 38) : les mots longs se choisissent à l'oreille (3 ou 4 syllabes dites) : « ba-na-ne » a trois morceaux mais reste un mot court.
+const longWords = () => visibles((AR.inArabic() ? AR.LONG_WORDS_AR : CATALOG).filter((c) => { const n = AR.inArabic() ? c.syllables.length : syllabesEntendues(c.fr); return !c.fr.includes(' ') && n >= 3 && n <= 4; }));
 const e4 = coachGame('E.4', (rand, p, tour) => {
   const w = rPick(rand, longWords());
   const pills = h('div', { class: 'syllables' }, emojiTile(w), w.syllables.map((s) => h('span', { class: 'pill' }, s))); // Lot AL (A12-18) : l'image du mot, pas celle d'un autre mot au même emoji
-  const model = btn('🔊 Écouter', async () => { for (const s of w.syllables) if (await speak(s, { rate: 0.7 }) === COUPE) return; speak(w.fr); }, 'primary');
+  const model = btn('🔊 Écouter', async () => { for (let i = 0; i < w.syllables.length; i += 1) if (await speak(syllabeDite(w.syllables, i), { rate: 0.7 }) === COUPE) return; speak(w.fr); }, 'primary');
   const status = h('span', { class: 'note' });
   const autoMic = canRecognizeSpeech() ? btn('🎙️ Parler (auto)', async () => {
     if (autoMic.disabled || !tour.actif()) return;
@@ -391,7 +392,7 @@ const direExemple = (text, opts) => {
   const dit = (x) => (lang === 'dr' ? arabicText(exemple(x), lang) : exemple(x));
   const sons = ['fr', 'dr'].includes(lang) ? PAIRE.filter((x) => defaultVoiceUrl({ ar: dit(x), fr: dit(x) }, lang)) : [];
   // Un seul des deux sons est arrivé : la phrase est dite en deux morceaux, donc avec les sons d'avant.
-  const morceaux = sons.length === 1 && sons[0] === text ? dit(text).split(/(?<=\.) /) : [exemple(text)];
+  const morceaux = sons.length === 1 && sons[0] === text ? dit(text).replace('. ', '.\n').split('\n') : [exemple(text)];
   morceaux.forEach((x) => speak(x, opts));
 };
 const e6 = coachGame('E.6', (rand) => {

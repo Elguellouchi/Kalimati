@@ -1,7 +1,7 @@
 // catalog.js — Méga-catalogue de mots illustrés (300+) pour le mode connecté.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : aucune.
-// API exportée : syllables, setHiddenConceptSlugs, isConceptHidden, conceptsForLevel, slug, CATEGORIES, CATALOG, FUNCTIONS, GROUPS,
+// API exportée : syllables, syllabesEntendues, syllabeDite, setHiddenConceptSlugs, isConceptHidden, conceptsForLevel, slug, CATEGORIES, CATALOG, FUNCTIONS, GROUPS,
 //   memeCouleur, memeFonction, memeLieu.
 // État partagé : les mots masqués par l'adulte dans Parler (hiddenConceptSlugs).
 // Journal erreurs : aucun.
@@ -153,40 +153,37 @@ export const memeLieu = (lieu, mot) => !mot.place || mot.place === lieu || (LIEU
 
 export const slug = (text) => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// Découpage en syllabes écrites (approximatif, suffisant pour des mots courts) :
-// coupe avant une consonne seule entre deux voyelles (ba-nane), et entre deux consonnes (pas-tè-que)
-// sauf les groupes qui restent ensemble (fr, bl, ch, gn…). Un « e » final muet reste avec la syllabe d'avant.
-const VOWELS = 'aeiouyàâäéèêëîïôöùûüœ';
-const KEEP = ['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'tr', 'vr', 'ch', 'ph', 'gn', 'th', 'qu', 'gu'];
-const isV = (c) => VOWELS.includes(c);
-
-export function syllables(word) {
-  const w = word.toLowerCase();
-  if (w.includes(' ') || w.includes('-')) return w.split(/[ -]+/);
-  const cuts = [];
-  for (let i = 1; i < w.length - 1; i += 1) {
-    if (isV(w[i]) || !isV(w[i - 1])) continue;
-    // w[i] est une consonne qui suit une voyelle : on regarde le groupe de consonnes
-    let j = i;
-    while (j < w.length && !isV(w[j])) j += 1;
-    if (j >= w.length) break; // consonnes finales : pas de coupe
-    const group = w.slice(i, j);
-    let cut = i;
-    if (group.length === 2 && !KEEP.includes(group)) cut = i + 1;
-    if (group.length >= 3) cut = KEEP.includes(group.slice(-2)) ? j - 2 : j - 1;
-    cuts.push(cut);
-    i = j - 1;
-  }
-  const parts = [];
-  let start = 0;
-  for (const cut of cuts) { parts.push(w.slice(start, cut)); start = cut; }
-  parts.push(w.slice(start));
-  // « e » final muet (po-mme → pomme) : on le rattache à la syllabe d'avant
-  if (parts.length > 1 && /^[^aeiouyàâäéèêëîïôöùûüœ]*e[s]?$/.test(parts[parts.length - 1]) && !w.endsWith('é')) {
-    const last = parts.pop();
-    parts[parts.length - 1] += last;
-  }
-  return parts;
+// 11.07 (réponse 38) : une seule règle pour toute la liste, les syllabes écrites comme à l'école.
+//   - le « e » de la fin compte avec sa consonne : man-gue, pom-me, ta-ble ; après une voyelle il ne compte pas : fu-sée, joues ;
+//   - deux consonnes se séparent (pas-tè-que, bal-lon), sauf celles qui se disent ensemble : ch, gn, br, bl… (é-char-pe, ta-ble) ;
+//   - deux voyelles qui se disent l'une après l'autre se séparent : nu-a-ge, ma-ïs, tri-an-gle ; pas « ou, oi, ion, ier, ui » (ca-mion) ;
+//   - un « y » entre deux voyelles commence une syllabe : cra-yon ;
+//   - un mot composé : chaque morceau est coupé (tail-le-cra-yon).
+const V = 'aeiouyàâäéèêëîïôöùûüœ';
+const ENSEMBLE = /[bcfgkpz]l|[bcdfgkptv]r|(?:ch|ph|th)[lr]/;
+// Dans ces deux modèles, V est une voyelle et E deux consonnes dites ensemble. Le premier : « tri-an-gle ». Le second : tout le reste.
+const SYLLABE = new RegExp([
+  /(?:E)i(?=[V])(?!es?$)/,
+  /(?:E|ch|ph|th|gn|qu(?=[V])|gu(?=[eéèêiîy])|y(?=[V])|[^V])?(?:i?(?:eau|œu|(?:ou|eu)i(?=l)|[ae]u|[aeo]y(?![V])|o[uùûiîê]|[ae][iî]|ui)|i[aàâeéèêoôu]|[V])(?:e(?=s?$))?/,
+].map((r) => r.source.replaceAll('V', V).replaceAll('E', ENSEMBLE.source)).join('|'), 'g');
+const MUETTE = new RegExp(/^(?:qu|gu|[^V])+es?$/.source.replace('V', V));
+const morceaux = (word) => word.toLowerCase().split(/[ -]+/);
+const couper = (mot) => {
+  const debuts = [...mot.matchAll(SYLLABE)].map((m) => m.index);
+  return debuts.length < 2 ? [mot] : debuts.map((d, i) => mot.slice(i ? d : 0, debuts[i + 1]));
+};
+export const syllables = (word) => morceaux(word).flatMap(couper);
+// Les syllabes qu'on entend : sans celle du « e » muet de la fin (« ba-na-ne » : trois écrites, deux entendues).
+export const syllabesEntendues = (word) => morceaux(word).map(couper)
+  .reduce((n, s) => n + s.length - (s.length > 1 && MUETTE.test(s.at(-1)) ? 1 : 0), 0);
+// Ce que la voix dit pour chaque morceau : « pâ-tes » se dit « te » (« tes » donnait « pâté »), « ce-ri-se » se dit « ze »,
+// et « feuil-le » se dit « ye ». Les syllabes arabes sont dites telles quelles.
+export function syllabeDite(liste, i) {
+  const [avant, s] = [String(liste[i - 1] || '').toLowerCase(), liste[i]];
+  if (!avant) return s;
+  const dite = i === liste.length - 1 && MUETTE.test(s) ? s.replace(/s$/, '') : s;
+  if (avant.endsWith('il') && dite.startsWith('l')) return `y${dite.slice(1)}`;
+  return dite[0] === 's' && [avant.at(-1), dite[1]].every((c) => V.includes(c)) ? `z${dite.slice(1)}` : dite;
 }
 
 export const CATEGORIES = CATS.map(({ items, ...c }) => c);

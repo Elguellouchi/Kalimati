@@ -22,6 +22,7 @@ import { renderVisual } from './visuals.js';
 import { GESTURE_SEQUENCE, FINE_GESTURES, SONGS, ECHO_WORDS, ECHO_PHRASES, PHONEMES } from './content.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { arabicText } from './ecran-arabe.js';
+import { syllabeDite } from './catalog.js'; // 11.07 (réponse 38)
 import { inArabic, pickContent, ECHO_WORDS_AR, SONGS_AR, PHONEME_WORDS_AR } from './contenu-arabe.js'; // Lot AE
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
@@ -160,7 +161,7 @@ function e1(ctx) {
     const cells = [...pills.querySelectorAll('.pill')];
     for (let i = 0; i < syllables.length; i += 1) {
       allumer(cells, i);
-      if (await speak(syllables[i], { rate: 0.7, cle: String(i) }) === COUPE || !encore()) { allumer(cells, -1); return; }
+      if (await speak(syllabeDite(syllables, i), { rate: 0.7, cle: String(i) }) === COUPE || !encore()) { allumer(cells, -1); return; }
       await sleep(250);
       if (!encore()) { allumer(cells, -1); return; }
     }

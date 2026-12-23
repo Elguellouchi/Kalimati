@@ -2,7 +2,7 @@
 // Les mots viennent du catalogue déjà relu (modules/content.js, champ syllables). Rien de nouveau côté contenu.
 // Une pose juste prononce la syllabe, la dernière prononce le mot. Une pose fausse revient doucement,
 // sans rouge ni son d'échec : seule la fin du mot est notée (une seule ligne d'essai Q.3).
-// Dépendances : util.js, speech.js, visuals.js, content.js, drag.js, auto-rating.js, ateliers-n3-logic.js,
+// Dépendances : util.js, speech.js, visuals.js, content.js, catalog.js, drag.js, auto-rating.js, ateliers-n3-logic.js,
 //                atelier-demo.js (lot N4 : démonstration muette et consigne lue), error-log.js.
 // API exportée : wordsOfSyllables, syllablesWorkshop.
 // État partagé : aucun.
@@ -12,6 +12,7 @@ import { h, btn, shuffle } from './util.js';
 import { speak, direBientot } from '../speech.js';
 import { renderVisual } from './visuals.js';
 import { ECHO_WORDS } from './content.js';
+import { syllabeDite } from './catalog.js'; // 11.07 (réponse 38)
 import { pickContent, ECHO_WORDS_AR } from './contenu-arabe.js'; // Lot AE
 import { draggable, hitTest } from './drag.js';
 import { rateFromOutcome } from './auto-rating.js';
@@ -79,7 +80,8 @@ export function syllablesWorkshop(ctx = {}) {
   // Une seule syllabe par case : la sienne. 11.07 (réponse 45) : dans l'ordre que l'enfant veut, « lo » peut être posé avant « vé ».
   const place = (slotEl, magnet) => {
     if (done || !slotEl || !magnet || magnet.classList.contains('used')) return false;
-    if (!libre(slotEl) || magnet.dataset.syllable !== word.syllables[Number(slotEl.dataset.index)]) {
+    const rang = Number(slotEl.dataset.index);
+    if (!libre(slotEl) || magnet.dataset.syllable !== word.syllables[rang]) {
       errors += 1;
       softReturn(magnet);
       return false;
@@ -89,7 +91,7 @@ export function syllablesWorkshop(ctx = {}) {
     magnet.classList.add('used');
     magnet.disabled = true;
     placed += 1;
-    say(magnet.dataset.syllable, { cle: String(placed) }); // Lot AL (A03-19) : « ma » puis « ma », les deux sont dits
+    say(syllabeDite(word.syllables, rang), { cle: String(placed) }); // Lot AL (A03-19) : « ma » puis « ma », les deux sont dits
     if (placed === word.syllables.length) finish();
     return true;
   };
