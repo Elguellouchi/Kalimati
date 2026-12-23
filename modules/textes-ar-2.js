@@ -109,7 +109,7 @@ export const TEXTES = [
   ["Ce n'est pas grave.","لا بأس."],
   ["▶ Démarrer le rappel","▶ تشغيل التذكير"],
   ["⏹ Arrêter","⏹ إيقاف"],
-  ["Passage sec ✅","بقي جافا ✅"],
+  ["Passage sec ✅","بقي جافا ✅","بقى ناشف ✅"], // 11.07 (réponse 18)
   ["Demande spontanée 🌟","طلب من تلقاء نفسه 🌟"],
   ["Accident ⚠️","حادث صغير ⚠️"],
   ["Chaque appui sur le bouton 🚽 en haut de l'écran compte une demande spontanée.","كل ضغطة على زر 🚽 في أعلى الشاشة تحسب طلبا من تلقاء نفس الطفل."],
