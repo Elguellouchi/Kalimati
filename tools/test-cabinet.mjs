@@ -52,11 +52,18 @@ const baseCard = {
 };
 
 // --- 1. Le code de fiche se lit sans confusion --------------------------------------
-for (let i = 0; i < 25; i += 1) {
-  const code = newFollowupCode();
+// Les 256 tirages possibles sont tous essayés : avant, 25 codes au hasard pouvaient passer à côté d'une mauvaise lettre.
+let tirage = 0;
+Object.defineProperty(crypto, 'getRandomValues', { configurable: true, value: (bytes) => bytes.map((_, i) => { bytes[i] = tirage; tirage += 1; return bytes[i]; }) });
+const codes = Array.from({ length: 64 }, () => newFollowupCode());
+delete crypto.getRandomValues; // le vrai hasard revient
+assert.equal(tirage, 256, 'les 256 tirages ont servi');
+for (const code of codes) {
   assert.match(code, CODE_RE, 'code KALI-XXXX attendu');
   assert.doesNotMatch(code.slice(5), /[IO01]/, 'les 4 caractères du code ne doivent contenir ni I, O, 0 ni 1');
 }
+assert.equal(new Set(codes.join('').replaceAll('KALI-', '')).size, 32, 'les 32 signes servent tous');
+assert.notEqual(newFollowupCode() + newFollowupCode(), newFollowupCode() + newFollowupCode(), 'les codes changent');
 assert.equal(ageBandOf('8 ans'), '7 à 9 ans');
 assert.equal(ageBandOf(4), '4 à 6 ans');
 assert.equal(ageBandOf(''), null);
@@ -125,7 +132,7 @@ assert.equal(kpis.patients, 2);
 assert.equal(kpis.active7, 1);
 assert.equal(kpis.goalsDone, 1);
 assert.equal(kpis.autonomy, 60);
-assert.ok(kpis.trialsWeek >= 22);
+assert.equal(kpis.trialsWeek, 22, 'les 7 derniers jours : 10 hier et 12 aujourd’hui');
 
 const rows = avsRows(patients);
 assert.equal(rows[0].school.autonomy, 40);
@@ -161,13 +168,18 @@ has('sw.js', /\.\/modules\/followup-schema\.js/, 'sw.js doit précacher le sché
 has('style.css', /\.cab-patient/, 'le style du cabinet doit exister');
 has('style.css', /\.cabinet-print/, 'le style du bilan imprimé doit exister');
 
-for (const file of ['modules/cabinet.js', 'modules/followup.js', 'modules/followup-schema.js', 'modules/pro-cabinet.js']) {
+// Le cabinet est maintenant découpé en plusieurs fichiers : tous sont lus, pas seulement cabinet.js.
+const CABINET = fs.readdirSync(path.join(ROOT, 'modules')).filter((name) => /^(cabinet.*|dossiers-cabinet)\.js$/.test(name)).map((name) => `modules/${name}`);
+assert.ok(CABINET.length >= 8 && CABINET.includes('modules/cabinet.js'), `fichiers du cabinet trouvés : ${CABINET.join(', ')}`);
+for (const file of [...CABINET, 'modules/followup.js', 'modules/followup-schema.js', 'modules/pro-cabinet.js', 'modules/pro-fiches.js']) {
   lacks(file, /\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon|\.supabase\.co/, `${file} ne doit jamais appeler le réseau`);
 }
 lacks('modules/followup.js', /profile\.(name|father|mother|sister|psy|city)/, 'aucun prénom ni ville du profil ne doit entrer dans la fiche');
 lacks('modules/followup.js', /getAllCards|getAllLifeBook|life_book|recordings|getRecordingsOf/, 'la fiche ne doit lire ni cartes, ni cahier de vie, ni voix');
-lacks('modules/cabinet.js', /getAllTrials|getAllAbcLogs|getAllOrthoLogs|getAllScheduleLogs|getLifeBook|recordings/, 'le cabinet ne lit que les fiches reçues, jamais les données de l’enfant');
-lacks('modules/cabinet.js', /buzzer|fail-|wrong-|punish/, 'aucun style punitif dans le cabinet');
+for (const file of CABINET) {
+  lacks(file, /getAllTrials|getAllAbcLogs|getAllOrthoLogs|getAllScheduleLogs|getLifeBook|getAllLifeBook|recordings/, `${file} : le cabinet ne lit que les fiches reçues, jamais les données de l’enfant`);
+  lacks(file, /buzzer|fail-|wrong-|punish/, `${file} : aucun style punitif dans le cabinet`);
+}
 has('modules/cabinet.js', /l’espace thérapeute est réservé aux adultes/i, 'le cabinet doit être verrouillé hors mode parent');
 
 console.log('✅ Espace thérapeute v10.16 : schéma pseudonymisé, agrégats et invariants locaux vérifiés.');

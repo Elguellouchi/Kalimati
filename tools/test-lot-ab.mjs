@@ -44,6 +44,7 @@ assert.deepEqual(store.storeLangFromHtml('ar-Latn'), { lang: 'dr', script: 'lati
 assert.equal(store.storeLangFromHtml('ar-SA').lang, 'ar');
 assert.equal(store.storeLangFromHtml('fr-FR').lang, 'fr');
 assert.equal(store.STORE_PRIVACY_URL, 'https://www.kalimati.ma/confidentialite');
+assert.equal(store.STORE_PRIVACY_URL_AR, 'https://www.kalimati.ma/ar/confidentialite');
 assert.doesNotMatch(read('modules/store-app.js'), /\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|indexedDB/, 'aucune requête, aucun stockage');
 ok('L AB-01 — textes de l’appli des stores en français, arabe, darija arabe et darija latine, sans mot interdit');
 
@@ -67,6 +68,15 @@ assert.equal(await policy.setTeamMode(true), false, 'le Mode équipe ne s’allu
 assert.equal(policy.isTeamMode(), false);
 assert.throws(() => policy.requireTeamMode('la synchro'), /Mode Socle Clinique/);
 delete globalThis.Capacitor;
+// Dans un navigateur, l'adulte peut toujours l'allumer ; et un ancien « oui » gardé en mémoire ne compte pas dans l'appli des stores.
+assert.equal(await policy.setTeamMode(true), true, 'navigateur : le Mode équipe s’allume comme avant');
+assert.equal(policy.isTeamMode(), true);
+assert.equal(policy.requireTeamMode('la synchro'), true);
+nativeMock();
+assert.equal(policy.isTeamMode(), false, 'appli des stores : fermé même si le choix était allumé');
+assert.throws(() => policy.requireTeamMode('la synchro'), /Mode Socle Clinique/);
+delete globalThis.Capacitor;
+assert.equal(await policy.setTeamMode(false), false);
 const policySource = read('modules/network-policy.js');
 assert.match(policySource, /export const isTeamMode = \(\) => teamMode && !forcedOffline && !isNativeApp\(\);/);
 for (const rel of ['modules/team-mode.js', 'modules/socle-clinic-screen.js', 'modules/network-screen.js']) {
@@ -82,6 +92,14 @@ assert.match(counter, /import \{ isNativeApp \} from '\.\/native-bridge\.js';/);
 assert.match(counter, /if \(\(options\.native \?\? isNativeApp\(\)\) === true\) return false;/);
 const contextFn = counter.slice(counter.indexOf('function contextAllowed'), counter.indexOf('function isOnline'));
 assert.ok(contextFn.includes('isNativeApp()'), 'la garde est dans contextAllowed (avant toute écriture ou envoi)');
+// La garde en vrai : même adresse, même téléphone ; seule l'appli des stores coupe le compteur.
+const { compteurPossible } = await load('modules/install-count.js');
+globalThis.location = { hostname: 'app.kalimati.ma', pathname: '/', search: '', hash: '', href: 'https://app.kalimati.ma/' };
+assert.equal(compteurPossible(), true, 'navigateur : le compteur reste possible');
+nativeMock();
+assert.equal(compteurPossible(), false, 'appli des stores : aucun compteur');
+delete globalThis.Capacitor;
+delete globalThis.location;
 assert.match(read('modules/network-screen.js'), /storeTexts\.counter/);
 ok('L AB-03 — aucun compteur dans l’appli des stores, la carte Réseau le dit');
 

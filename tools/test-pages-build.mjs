@@ -213,8 +213,9 @@ require('node:module').syncBuiltinESMExports();
   await fs.mkdir(path.join(temp, 'main', 'style.css'));
   await write('main/style.css/neutral.txt', 'not-a-stylesheet');
   result = await runBuild(temp);
-  assert.notEqual(result.code, 0, 'un fichier optionnel invalide doit refuser la construction');
-  assert.equal(await read('_site/index.html'), 'main-index', 'une copie échouée doit conserver le dernier artefact valide');
+  assert.notEqual(result.code, 0, 'un dossier à la place d’un fichier doit refuser la construction');
+  assert.match(result.stderr, /style\.css absent de/);
+  assert.equal(await read('_site/index.html'), 'main-index', 'un refus doit conserver le dernier artefact valide');
   assert.equal(await read('_site/app.js'), 'main-app');
   assert.equal(await read('_site/essai/index.html'), 'trial-index');
   assert.equal((await fs.readdir(temp)).some((name) => name.startsWith('_site.tmp-')), false, 'le dossier temporaire doit être nettoyé');
@@ -229,6 +230,8 @@ require('node:module').syncBuiltinESMExports();
   assert.match(result.stderr, /lien/i);
   assert.equal(await exists('_site/assets/leak/secret.txt'), false, 'un lien ne doit pas exposer de fichier extérieur');
   assert.equal(await read('_site/index.html'), 'main-index');
+  // Lecture T08 : c'est ici que la copie échoue vraiment en route (le cas « style.css » est refusé avant toute copie).
+  assert.equal((await fs.readdir(temp)).some((name) => name.startsWith('_site.tmp-')), false, 'une copie arrêtée en route ne laisse aucun dossier temporaire');
   await fs.rm(assetLink, { recursive: true, force: true });
 
   const sourceLink = path.join(temp, 'alias');

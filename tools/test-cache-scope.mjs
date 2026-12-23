@@ -23,6 +23,11 @@ for (const file of ['./modules/idb-crypto.js', './modules/credits.js', './module
   assert.ok(sw.includes(`'${file}'`), `sw.js doit mettre en cache ${file}`);
 }
 
+// Laisse finir le travail de fond du worker (rien ici n'attend un vrai réseau) : des tours de boucle, pas une durée au hasard.
+async function laisserFinir(tours = 50) {
+  for (let i = 0; i < tours; i += 1) await new Promise((resolve) => { setImmediate(resolve); });
+}
+
 function deferred() {
   let resolve;
   const promise = new Promise((done) => { resolve = done; });
@@ -143,11 +148,11 @@ assert.equal(copying.copies.find((copy) => copy.file === VOICE).response, cached
 assert.equal(copying.copies.find((copy) => copy.file === SECOND_VOICE).response, cachedSecondVoice, 'la seconde voix vient aussi de l’ancien cache');
 assert.equal(copying.copies.find((copy) => copy.file === IMAGE).response, cachedImage, 'l’image vient de l’ancien cache sans nouveau téléchargement');
 assert.equal(copying.copies.find((copy) => copy.file === SECOND_IMAGE).response, cachedSecondImage, 'la seconde image vient aussi de l’ancien cache');
-assert.deepEqual([...new Set(copying.opened)], ['kalimati-v11-06'], 'le worker principal installe son cache v10.87');
+assert.deepEqual([...new Set(copying.opened)], ['kalimati-v11-06'], 'le worker principal installe seulement le cache de sa version');
 
 const trialInstalling = runInstall({ pathname: '/Kalimati/essai/sw.js' });
 await trialInstalling.install;
-assert.deepEqual([...new Set(trialInstalling.opened)], ['kalimati-essai-v11-06'], 'le worker d’essai installe son cache séparé v10.86');
+assert.deepEqual([...new Set(trialInstalling.opened)], ['kalimati-essai-v11-06'], 'le worker d’essai installe seulement son cache séparé');
 
 const fallbackDownloads = [];
 const fallback = runInstall({
@@ -161,7 +166,7 @@ const fallback = runInstall({
   },
 });
 await fallback.install;
-await new Promise((resolve) => setTimeout(resolve, 20));
+await laisserFinir();
 assert.deepEqual([...fallbackDownloads].sort(), [VOICE, MISSING_IMAGE].sort(), 'une recopie locale ratée rejoint les téléchargements réseau pour ne pas perdre la voix');
 
 const networkStarted = deferred();
@@ -176,6 +181,7 @@ const downloading = runInstall({
 });
 await networkStarted.promise;
 await downloading.install;
+await laisserFinir(); // fillVoices() travaille encore après l'installation : un son redemandé à tort arrivait après le contrôle
 assert.deepEqual(downloading.downloads, [MISSING_IMAGE], 'les ressources déjà copiées ne sont pas retéléchargées');
 networkDownload.resolve();
 await networkDownload.promise;
@@ -360,6 +366,8 @@ self.addEventListener('fetch', (event) => {
     source: `const TRIAL = true;\n${guardedListener}`,
   },
 ];
+// Témoin : le même écouteur, sans défaut, est accepté. Sinon tous les refus ci-dessous pourraient venir d'une panne du contrôle.
+assert.equal(await mainWorkerIgnoresTrial(`const TRIAL = false;\n${guardedListener}`), true, 'le contrôle G0 accepte un worker correct');
 const acceptedRegressions = [];
 for (const regression of gateRegressions) {
   const accepted = await mainWorkerIgnoresTrial(regression.source);

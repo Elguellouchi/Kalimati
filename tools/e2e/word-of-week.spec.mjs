@@ -7,7 +7,8 @@ import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES } from './support.mjs'
 async function unlockParent(page) {
   await page.locator('#lock').focus();
   await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
+  // La touche reste enfoncée jusqu'à l'ouverture (3 secondes), sans durée fixe.
+  await expect(page.locator('body')).toHaveClass(/\bparent\b/, { timeout: 10_000 });
   await page.keyboard.up('Space');
   await expect(page.locator('body')).toHaveClass(/\bparent\b/);
 }
@@ -30,7 +31,7 @@ async function seedJournal(page) {
 
 for (const mode of ['contenu relu', 'contenus non relus affichés']) {
   test(`mot de la semaine — ${mode}`, async ({ page }, testInfo) => {
-    if (testInfo.project.name !== SANS_CACHES) await page.addInitScript(disableOfflineCache);
+    if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
     await page.goto('/');
     if (mode === 'contenus non relus affichés') {
       await page.evaluate(async () => {

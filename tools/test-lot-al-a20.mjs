@@ -352,6 +352,9 @@ await loadArabicTexts();
     const cards = [{ id: 'c-personnes-moi', fr: 'Prénom (Moi)' }, { id: 'b', fr: 'Sœur 👧🏽' }, { id: 'c', fr: 'Œuf (5 €)' }, ...Array.from({ length: n }, (_, i) => ({ id: `x${i}`, fr: `Mot${i}.` }))];
     return Buffer.from(buildSettingSheetPdf(buildSettingSheetModel({ cards, lang: 'nl' }))).toString('latin1');
   };
+  // T08-33 : le prénom part aussi des autres cartes, comme dans le lien et le QR ; un mot ordinaire ne bouge pas.
+  const mots = buildSettingSheetModel({ prenoms: ['Zouzou'], cards: [{ id: 'p1', fr: 'Vélo de Zouzou' }, { id: 'p2', fr: 'Pomme' }, { id: 'p3', fr: 'Zouzou' }] }).lines.join('\n');
+  assert.ok(!/zouzou/i.test(mots) && mots.includes('1. Vélo\n2. Pomme') && mots.includes('(2)'), `T08-33 : ${mots}`);
   for (const n of [0, 30, 38, 39, 60, 400]) {
     const text = pdf(n);
     for (let i = 0; i < n; i += 1) assert.ok(text.includes(`Mot${i}.`), `A20-35 : le mot ${i} sur ${n} est imprimé`);

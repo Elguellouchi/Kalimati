@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,6 +44,27 @@ assert.match(fast, /skip_submission: true/);
 assert.match(fast, /distribute_external: false/);
 assert.doesNotMatch(fast + wf, /submit_for_review|upload_to_app_store|deliver\(/);
 assert.doesNotMatch(fast + wf, /-----BEGIN PRIVATE KEY-----\s*[A-Za-z0-9+/]{20}/, 'aucune clé privée écrite dans le dépôt');
+// Tout le dépôt, pas seulement ces deux fichiers : ni clé collée dans un texte, ni fichier de clé ou de certificat.
+const SAUTES = new Set(['node_modules', '.git', 'voix', 'playwright-report', 'test-results']);
+const fichiers = (dossier) => fs.readdirSync(path.join(ROOT, dossier), { withFileTypes: true }).flatMap((e) => {
+  const rel = dossier ? `${dossier}/${e.name}` : e.name;
+  if (e.isDirectory()) return SAUTES.has(e.name) ? [] : fichiers(rel);
+  return e.isFile() ? [rel] : [];
+});
+// Seulement ce qui est dans git : un fichier gardé à part sur l'ordinateur d'Aziz (.env, clé Android) ne fait pas crier le contrôle.
+const depot = (() => {
+  try {
+    const suivis = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).split('\0');
+    return suivis.filter((rel) => rel && !/^voix\//.test(rel) && exists(rel));
+  } catch { return fichiers(''); } // copie sans git : tous les fichiers du dossier
+})();
+assert.ok(depot.length > 300 && depot.includes('mobile/fastlane/Fastfile'), 'le dépôt est bien parcouru');
+assert.deepEqual(depot.filter((rel) => /\.(p8|p12|pem|key|jks|keystore|mobileprovision|cer)$/i.test(rel)), [], 'aucun fichier de clé dans le dépôt');
+const CLE_PRIVEE = /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/]{20}/;
+assert.ok(CLE_PRIVEE.test(`-----BEGIN ${'PRIVATE'} KEY-----\n${'A'.repeat(64)}`), 'le contrôle reconnaît une clé');
+for (const rel of depot.filter((f) => /\.(m?js|cjs|json|ya?ml|md|txt|rb|sh|ts|html|css|sql|plist|xcprivacy|pbxproj|gradle|properties|xml|toml|log|env)$/i.test(f) || !/\.[^/]+$/.test(f) || /(^|\/)\.env/.test(f))) {
+  assert.doesNotMatch(read(rel), CLE_PRIVEE, `clé privée écrite dans ${rel}`);
+}
 assert.match(read('mobile/fastlane/Appfile'), /ma\.kalimati\.app/);
 assert.match(read('mobile/.gitignore'), /^build\/$/m);
 ok('L AC-03 — TestFlight : machine Apple, 3 secrets d’Aziz, tests avant construction, aucune soumission');
@@ -69,6 +91,15 @@ const fields = {
 for (const [value, max] of Object.entries(fields)) {
   assert.ok(fiche.includes(value), `champ présent : ${value}`);
   assert.ok([...value].length <= max, `trop long : ${value}`);
+}
+// Les vrais champs du tableau : un texte plus long que la limite d'Apple est vu, même si le début n'a pas changé.
+const lignes = [...fiche.matchAll(/^\| (Nom|Sous-titre|Mots-clés|Texte promotionnel) \| (\d+) \| (.+) \((\d+)\) \| (.+) \((\d+)\) \|$/gm)];
+assert.deepEqual(lignes.map((l) => [l[1], Number(l[2])]), [['Nom', 30], ['Sous-titre', 30], ['Mots-clés', 100], ['Texte promotionnel', 170]], 'les 4 champs et leurs limites');
+for (const [, champ, max, fr, longFr, ar, longAr] of lignes) {
+  for (const [texte, annonce] of [[fr, longFr], [ar, longAr]]) {
+    assert.ok([...texte].length <= Number(max), `${champ} trop long : ${[...texte].length} signes pour ${max}`);
+    assert.equal([...texte].length, Number(annonce), `${champ} : longueur notée fausse pour « ${texte} »`);
+  }
 }
 const kwFr = 'CAA,communication,non verbal,pictogramme,darija,arabe,orthophonie,TSA,parler,images,enfant,école';
 assert.ok(fiche.includes(kwFr));

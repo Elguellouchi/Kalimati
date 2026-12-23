@@ -194,7 +194,11 @@ for (let i = 0; i < 8; i += 1) {
   const d = new Date(2026, 11, 18 - 7 * i);
   weekKeys.unshift(brief.weekKeyOfDay(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`));
 }
-assert.equal(brief.weekKeyOfDay(weekday), brief.weekKeyOfDay(weekday));
+// Valeurs du calendrier, écrites à la main : le test compare à une vraie semaine, pas à la fonction elle-même.
+assert.equal(brief.weekKeyOfDay(weekday), '2026-W51');
+assert.equal(brief.weekKeyOfDay('2026-12-13'), '2026-W50', 'le dimanche finit la semaine');
+assert.equal(brief.weekKeyOfDay('2027-01-01'), '2026-W53', 'le 1er janvier 2027 est encore dans la dernière semaine de 2026');
+assert.equal(brief.weekKeyOfDay('2024-12-30'), '2025-W01', 'le 30 décembre 2024 est déjà dans la première semaine de 2025');
 const trialsForBrief = [
   { id: 't1', goalId: knownGoal, day: '2026-12-18', ts: 100, result: 'plus' },
   { id: 't2', goalId: knownGoal, day: '2026-12-18', ts: 101, result: 'prompt', prompt: 'gestuel' },
@@ -273,7 +277,7 @@ addTrials(firstGoal, prevWeekDays, 'plus');
 addTrials(firstGoal, lastWeekDays, 'minus');
 addTrials(secondGoal, prevWeekDays, 'plus');
 addTrials(secondGoal, lastWeekDays, 'minus');
-addTrials(secondGoal, [...prevWeekDays, ...lastWeekDays], 'minus'); // 8 essais,worked plus élevé
+addTrials(secondGoal, [...prevWeekDays, ...lastWeekDays], 'minus'); // 16 essais : le plus travaillé
 addTrials(thirdGoal, prevWeekDays, 'plus');
 addTrials(thirdGoal, lastWeekDays, 'minus');
 addTrials(fourthGoal, ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'], 'minus');
@@ -283,7 +287,10 @@ const watch = brief.watchGoals(watchTrials, { [firstGoal]: { status: 'progress' 
 assert.ok(watch.includes(firstGoal));
 assert.equal(watch.includes(secondGoal), false, 'objectif atteint exclu');
 assert.equal(watch.includes(fourthGoal), false, '8 essais hors journée difficile requis');
-assert.equal(watch.length, 2, '2 objectifs au plus');
+assert.deepEqual(watch, [firstGoal, thirdGoal].sort(), 'les deux objectifs sans avancée');
+const watchTrois = brief.watchGoals(watchTrials, { [firstGoal]: { status: 'progress' }, [secondGoal]: { status: 'progress' }, [thirdGoal]: { status: 'progress' } }, { day: weekday });
+assert.equal(watchTrois.length, 2, 'trois objectifs sans avancée : 2 au plus');
+assert.equal(watchTrois[0], secondGoal, 'le plus travaillé d’abord');
 assert.equal(briefText.BRIEF_TEXT.watchLine.fr, 'Peu d’avancée ces 2 semaines : à regarder ensemble.');
 assert.equal(briefText.BRIEF_TEXT.sheetMade.fr, 'Résumé fait sur l’appareil avec Kalimati. Rien n’a été envoyé sur internet.');
 assert.equal(briefText.BRIEF_TEXT.printUnavailable.fr, 'L’impression n’est pas disponible ici. Utilisez la fiche de suivi.');
@@ -293,7 +300,8 @@ assert.equal(briefText.BRIEF_TEXT.regularityLine.fr, 'Régularité : {n} jours s
 assert.equal(briefText.BRIEF_TEXT.sheetFrom.fr, 'Fiche du {day}.');
 
 const same = [{ prompts: { verbal: 2, gestuel: 1, partiel: 0, physique: 0, appli: 0 } }];
-assert.equal(brief.promptTrend(same).sentence, null, 'aucune phrase quand rien ne change');
+assert.equal(brief.promptTrend(same).sentence, null, 'une seule semaine : pas assez pour parler de tendance');
+assert.equal(brief.promptTrend(Array(8).fill(same[0])).sentence, null, 'huit semaines pareilles : aucune phrase quand rien ne change');
 const changed = [
   { prompts: { verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 1 } },
   { prompts: { verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 1 } },
@@ -318,7 +326,7 @@ ok('L X-08/L X-09/L X-10 — résumé 8 semaines, activité partagée, veille 2 
 // L X-16 : normalisation stricte du résumé reçu, rejet des champs libres.
 const dirtyMarkVariants = ['repere_sante', 'repere_ecole', 'repere_maison', 'repere_vacances', 'repere_autre'];
 const dirty = {
-  v: 1, name: 'Alice', libre: 'bonjour',
+  v: 1, name: 'PRENOMTEST', libre: 'bonjour',
   weeks: Array.from({ length: 10 }, (_, i) => ({ week: `2026-W${String(i + 1).padStart(2, '0')}`, activeDays: 9, trials: 3, note: 'libre' })),
   marks: Array.from({ length: 35 }, (_, i) => ({ day: new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10), kind: dirtyMarkVariants[i % dirtyMarkVariants.length] })),
   tags28: { ecole: 2, inconnu: 9 },
@@ -340,7 +348,9 @@ assert.equal(clean.watch.length, 2);
 assert.equal(clean.focus.length, 1);
 assert.deepEqual(clean.pinned, ['montrer', 'attendre']);
 const cleanJson = JSON.stringify(clean);
-assert.equal(/Alice|bonjour|libre/.test(cleanJson), false);
+assert.equal(/PRENOMTEST|bonjour|libre/.test(cleanJson), false);
+const trop = brief.normalizeBrief({ v: 1, focus: goals.GOALS.slice(0, 5).map((g) => ({ goalId: g.id, freq: '1_jour', place: 'maison' })), pinned: tips.TIP_IDS, milestones: goals.GOALS.slice(0, 5).map((g) => ({ goalId: g.id, day: weekday })) });
+assert.deepEqual([trop.focus.length, trop.pinned.length, trop.milestones.length], [3, 3, 3], '3 objectifs, 3 fiches et 3 réussites au plus, même si la fiche reçue en contient plus');
 assert.equal(brief.normalizeBrief({ ...dirty, v: 2 }), null);
 ok('L X-16 — résumé reçu nettoyé : texte libre jeté, bornes 8 semaines / 30 repères / 3 objectifs');
 
@@ -362,7 +372,9 @@ const hugeCarnet = Array.from({ length: 600 }, (_, i) => ({
 const bigBrief = brief.buildBrief({ day: weekday, carnet: hugeCarnet });
 const bigCard = schema.normalizeFollowup({ ...baseCard, brief: bigBrief });
 const bigText = JSON.stringify(bigCard);
-assert.ok(bigText.length < 65536, `fiche avec résumé sous 64 Ko (${bigText.length} octets)`);
+// Le serveur compte des octets (une lettre arabe ou accentuée en vaut 2) et ajoute une espace après chaque « : » et « , ».
+const bigOctets = Buffer.byteLength(bigText.replace(/[:,]/g, '$& '), 'utf8');
+assert.ok(bigOctets < 65536, `fiche avec résumé sous 64 Ko (${bigOctets} octets)`);
 assert.equal(bigText.includes('xxxx'), false);
 
 const localBackupCarnet = [{ id: 'b1', day: DAY, ts: 1, tag: 'ecole', note: 'note locale', updatedAt: 1 }];
@@ -456,6 +468,13 @@ assert.match(sql, /v_allowed text\[\] := array\[[\s\S]*'atec', 'brief'[\s\S]*\];
 assert.match(sql, /À exécuter par Aziz uniquement/);
 assert.doesNotMatch(sql, /drop\s+table|disable\s+row\s+level|grant\s+/i);
 assert.equal((sql.match(/'brief'/g) || []).length, 1);
+// « Aucun autre changement » : la fonction entière est comparée à celle de l'Espace Pro.
+const fonctionDe = (texte) => {
+  const debut = texte.indexOf('create or replace function public.kalimati_pro_followup_put_many');
+  assert.ok(debut >= 0, 'fonction kalimati_pro_followup_put_many trouvée');
+  return texte.slice(debut, texte.indexOf('$$;', debut) + 3).replace(/\r\n/g, '\n');
+};
+assert.equal(fonctionDe(sql).replace(", 'brief'", ''), fonctionDe(read('supabase/migrations/20261205090000_lot_pro_backend.sql')), 'fonction recopiée à l’identique, « brief » en plus');
 ok('L X-14 — SQL Lot X : seul « brief » ajouté à v_allowed, aucun autre changement');
 
 // L X-05 : cotation détaillée, 6 choix exacts, un toucher = un essai, parent garde le défaut simple.
@@ -482,7 +501,6 @@ assert.match(reportSource, /helpWeeksFor/);
 assert.match(reportSource, /promptTrend/);
 const chartSource = read('modules/goal-charts.js');
 assert.match(chartSource, /goal-carnet-marks/);
-assert.match(chartSource, /marks/);
 assert.match(chartSource, /goal-switch-marks/);
 ok('L X-06/L X-07 — barres d’aide empilées, légende écrite, repères distincts sur les graphiques');
 
@@ -540,24 +558,25 @@ const newRuntimeFiles = [
   'modules/carnet.js', 'modules/carnet-ui.js', 'modules/carnet-i18n.js',
   'modules/brief-data.js', 'modules/brief-view.js', 'modules/brief-i18n.js',
   'modules/focus-goals.js', 'modules/focus-goals-ui.js', 'modules/tips-cards.js',
-  'modules/plan-file.js', 'modules/cabinet-plan.js', 'modules/lot-x-i18n.js',
+  'modules/plan-file.js', 'modules/cabinet-plan.js', 'modules/cabinet-plan-picker.js', 'modules/plan-draft.js', 'modules/lot-x-i18n.js',
   'css/lot-x-carnet.css', 'css/lot-x-resume.css', 'css/lot-x-periode.css',
 ];
 for (const file of newRuntimeFiles) {
   const text = read(file);
   for (const word of forbidden) {
-    assert.equal(new RegExp(`\\b${word}`, 'i').test(text), false, `${file} ne doit pas contenir « ${word} »`);
+    // « \b » ne marche pas devant une lettre accentuée : « échec » n'était jamais cherché.
+    assert.equal(new RegExp(`(?<!\\p{L})${word}`, 'iu').test(text), false, `${file} ne doit pas contenir « ${word} »`);
   }
   assert.equal(text.split('\n').length < 800, true, `${file} fait moins de 800 lignes`);
 }
 assert.equal(/\bred\b/i.test(read('css/lot-x-carnet.css') + read('css/lot-x-resume.css') + read('css/lot-x-periode.css')), false, 'aucun rouge dans les nouveaux styles');
-assert.doesNotMatch(read('css/lot-x-carnet.css'), /text-align:\s*(left|right)/, 'pas de gauche/droite en dur');
+for (const css of ['carnet', 'resume', 'periode']) assert.doesNotMatch(read(`css/lot-x-${css}.css`), /text-align:\s*(left|right)/, `${css} : pas de gauche/droite en dur`);
 ok('L X-17 — textes fr / darija latine / darija arabe / arabe complets, repli français, mots interdits absents');
 
 // L X-18 : branchements, précache, version, feuille de style, app.js sous 700 lignes.
 const sw = read('sw.js');
 for (const file of newRuntimeFiles) {
-  const rel = file.startsWith('css/') ? `./${file}` : `./${file}`;
+  const rel = `./${file}`;
   assert.ok(sw.includes(`'${rel}'`), `${rel} dans le précache`);
 }
 const indexHtml = read('index.html');
@@ -581,6 +600,6 @@ assert.match(read('modules/cabinet-patient.js'), /briefSummaryCard/);
 assert.match(read('modules/profile-data.js'), /dest_resume/);
 const packageJson = JSON.parse(read('package.json'));
 assert.ok(packageJson.scripts.test.includes('tools/test-lot-x.mjs'));
-ok('L X-18 — fichiers branchés, précachés, version v10.95 alignée, app.js sous 700 lignes');
+ok(`L X-18 — fichiers branchés, précachés, version ${version.APP_VERSION} alignée, app.js sous 700 lignes`);
 
 console.log('✅ Lot X : carnet, cotation détaillée, résumé 60 secondes, période et fiches vérifiés.');

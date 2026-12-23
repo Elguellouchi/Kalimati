@@ -38,6 +38,8 @@ const SAME_ON_PURPOSE = new Set(['en:pauseTimer', 'de:pauseTimer', 'nl:levelBadg
 // 11/12/2026 (lot I correction) : le verrou parent (adultMode, holdAdult3s) attend aussi le relecteur
 // natif. Aucune traduction inventée : ces deux clés sortiront de la liste après relecture.
 const AMAZIGH_TO_REVIEW = { ui: ['toiletTime', 'toiletDry', 'toiletAccident', 'toiletSnooze', 'talkHintIdle', 'talkHintAdult', 'talkHintWord', 'talkHintWords', 'gridEmpty', 'adultOptions', 'adultMode', 'holdAdult3s'], cards: ['c-personnes-sibling', 'c-personnes-therapist'] };
+// Textes d'écran en amazigh : aucun n'est traduit aujourd'hui. Un texte ajouté doit d'abord être relu par un natif, puis écrit ici.
+const AMAZIGH_TX_RELUS = [];
 let amazighTx = 0;
 for (const l of LANGS) {
   if (l.code === 'fr') continue;
@@ -46,17 +48,18 @@ for (const l of LANGS) {
   const missCards = cards.filter((c) => !hasWord(c, l.code)).map((c) => c.id);
   const missTx = TX_FR_KEYS.filter((k) => tx(k, l.code) === tx(k, 'fr') && !SAME_ON_PURPOSE.has(`${l.code}:${k}`));
   if (isAmazighLang(l.code)) {
-    assert.ok(missUi.every((k) => AMAZIGH_TO_REVIEW.ui.includes(k)), `${l.code} : nouveau menu sans traduction ${missUi}`);
-    assert.ok(missCards.every((k) => AMAZIGH_TO_REVIEW.cards.includes(k)), `${l.code} : nouvelle carte sans traduction ${missCards}`);
+    // Égalité dans les deux sens : un mot ajouté sans traduction, ou traduit sans être retiré de la liste, fait échouer le test.
+    assert.deepEqual([...missUi].sort(), [...AMAZIGH_TO_REVIEW.ui].sort(), `${l.code} : liste des menus à relire`);
+    assert.deepEqual([...missCards].sort(), [...AMAZIGH_TO_REVIEW.cards].sort(), `${l.code} : liste des cartes à relire`);
     amazighTx = Math.max(amazighTx, missTx.length);
-    assert.ok(missTx.length <= TX_FR_KEYS.length);
+    assert.deepEqual(TX_FR_KEYS.filter((k) => !missTx.includes(k)), AMAZIGH_TX_RELUS, `${l.code} : textes amazighs ajoutés sans être inscrits comme relus`);
     continue;
   }
   assert.deepEqual(missUi, [], `${l.code} : menus en français ${missUi}`);
   assert.deepEqual(missCards, [], `${l.code} : cartes en français ${missCards}`);
   assert.deepEqual(missTx, [], `${l.code} : textes en français ${missTx}`);
 }
-ok(`11 langues : 100 % des menus (${frUi.length}), des textes (${TX_FR_KEYS.length}) et des ${cards.length} cartes traduits`);
+ok(`${LANGS.filter((l) => !isAmazighLang(l.code)).length} langues : 100 % des menus (${frUi.length}), des textes (${TX_FR_KEYS.length}) et des ${cards.length} cartes traduits`);
 ok(`amazigh : ${AMAZIGH_TO_REVIEW.ui.length} menus, ${AMAZIGH_TO_REVIEW.cards.length} cartes et ${amazighTx} textes attendent un relecteur natif (liste figée)`);
 
 // ---------- 4.2 Voix : jamais le français forcé sur un texte d'une autre langue ----------
@@ -115,7 +118,7 @@ assert.match(read('modules/rewards-kids.js'), /const KEY = perChildKey\('kalimat
 assert.match(read('modules/voice-packs.js'), /parentCacheName = \(lang\) => perChildKey\(/);
 assert.match(read('modules/child-profiles.js'), /n\.endsWith\(`:\$\{id\}`\)/);
 assert.match(read('modules/child-profiles.js'), /const perChildKey = \(key\) => \(activeChildId\(\) === MAIN_ID \? key : `\$\{key\}:\$\{activeChildId\(\)\}`\)/);
-assert.ok(typeof perChildKey === 'function');
+assert.equal(perChildKey('kalimati-x'), 'kalimati-x', 'le premier enfant garde les noms d’origine');
 for (const f of ['modules/talk-tools.js']) {
   const src = read(f);
   for (const key of ['sceneImageKey(', 'videoBlobKey(']) assert.ok(src.includes(`db.setSetting(${key}`), `${f} : ${key} doit rester dans la base de l’enfant`);
@@ -125,6 +128,7 @@ ok('étoiles, habits, voix du parent : propres à chaque enfant ; enlever un enf
 // ---------- 4.3 Métriques de qualité (LCode-17, Lot 17) ----------
 const { analyze, dashboard } = await import('./quality-metrics.mjs');
 const metrics = dashboard(analyze());
+assert.ok(metrics.totalFunctions > 2500, `le code est bien lu (${metrics.totalFunctions} fonctions)`);
 assert.deepEqual(metrics.filesOver800, [], `fichier > 800 lignes : ${metrics.filesOver800.join(', ')}`);
 assert.deepEqual(metrics.deepFunctions, [], `imbrication > 4 : ${metrics.deepFunctions.join(', ')}`);
 assert.equal(metrics.consoleCount, 0, `console.* restants : ${metrics.consoleCount}`);

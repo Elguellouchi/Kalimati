@@ -108,33 +108,53 @@ assert.equal(adminStatusLabel('autre'), 'autre');
 assert.equal(adminStatusLabel(''), '—');
 
 // --- 4. SQL : RPC admin fermée, agrégats sans nominatif, anti-auto-suspension -------
-const migration = fs.readdirSync(path.join(ROOT, 'supabase/migrations')).find((name) => name.includes('lot_pro_backend'));
-assert.ok(migration, 'migration Lot Pro absente');
-const sql = fs.readFileSync(path.join(ROOT, 'supabase/migrations', migration), 'utf8');
-const adminStart = sql.indexOf('function public.kalimati_admin_stats()');
-const adminEnd = sql.indexOf('function public.kalimati_admin_set_account_status');
-assert.ok(adminStart > 0 && adminEnd > adminStart, 'kalimati_admin_stats doit précéder set_account_status');
-const adminSql = sql.slice(adminStart, adminEnd);
+// Les fichiers SQL passent dans l'ordre de leur date : la dernière définition d'une fonction est celle du serveur.
+// Avant, seul le premier fichier (05/12) était lu, alors que le tableau admin a été réécrit le 23/12 (Lot AL).
+const MIGRATIONS = path.join(ROOT, 'supabase/migrations');
+const migrations = fs.readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql')).sort()
+  .map((name) => ({ name, sql: fs.readFileSync(path.join(MIGRATIONS, name), 'utf8') }));
+assert.ok(migrations.some(({ name }) => name.includes('lot_pro_backend')), 'migration Lot Pro absente');
+const definitionsOf = (signature) => migrations.flatMap(({ name, sql }) => {
+  const start = sql.indexOf(`create or replace function public.${signature}`);
+  if (start < 0) return [];
+  const end = sql.indexOf('\n$$;', start);
+  assert.ok(end > start, `${name} : fin de ${signature} introuvable`);
+  return [{ name, sql: sql.slice(start, end) }];
+});
 
-assert.match(adminSql, /a\.role = 'admin' and a\.status = 'active'/, 'seul un admin actif lit les statistiques');
-assert.match(adminSql, /errcode = '42501'/, 'un non-admin reçoit un refus explicite');
-assert.match(adminSql, /percentile_cont\(0\.5\)/, 'la médiane doit être calculée par le serveur');
-assert.match(adminSql, /jsonb_object_agg/, 'les répartitions sont agrégées en jsonb');
-assert.match(adminSql, /rpps_or_license/, 'le numéro professionnel est exposé à l’admin (jamais les données patient)');
-assert.doesNotMatch(adminSql, /email|alias_label|snapshot|patient_code/i,
-  'les statistiques admin ne doivent exposer ni email, ni alias, ni contenu de fiche');
+const statsVersions = definitionsOf('kalimati_admin_stats()');
+assert.ok(statsVersions.length >= 2, 'la version du 05/12 et celle du Lot AL doivent être lues');
+for (const { name, sql } of statsVersions) {
+  assert.match(sql, /security definer/, name);
+  assert.match(sql, /a\.role = 'admin' and a\.status = 'active'/, `${name} : seul un admin actif lit les statistiques`);
+  assert.match(sql, /if v_is_admin is not true then\s+raise exception [^;]*errcode = '42501'/, `${name} : un non-admin reçoit un refus explicite`);
+  assert.match(sql, /percentile_cont\(0\.5\)/, `${name} : la médiane doit être calculée par le serveur`);
+  assert.match(sql, /jsonb_object_agg/, `${name} : les répartitions sont agrégées en jsonb`);
+  assert.match(sql, /rpps_or_license/, `${name} : le numéro professionnel est exposé à l’admin (jamais les données patient)`);
+  // « email_confirmed » est un oui / non (A22-26). L'adresse elle-même ne doit jamais sortir.
+  assert.doesNotMatch(sql.replace(/\bemail_confirmed(?:_at)?\b/g, ''), /email|alias_label|snapshot|patient_code|raw_user_meta_data/i,
+    `${name} : les statistiques admin ne doivent exposer ni email, ni alias, ni contenu de fiche`);
+}
+const currentStats = statsVersions.at(-1);
+assert.match(currentStats.sql, /u\.email_confirmed_at is not null\) as email_confirmed/, 'l’e-mail confirmé sort en oui / non, sans la date');
+assert.match(currentStats.sql, /where role <> 'admin' and status = 'active'/, 'A05-36 : moyenne et médiane sur les praticiens actifs');
 
-const statusSql = sql.slice(adminEnd);
-assert.match(statusSql, /p_account_id = auth\.uid\(\)/, 'un admin ne peut pas se suspendre lui-même');
-assert.match(statusSql, /'pending'[\s\S]*'active'[\s\S]*'suspended'/, 'les trois statuts sont acceptés');
-assert.match(statusSql, /rpps_requis_activation/, 'aucune activation sans numéro professionnel');
-assert.match(statusSql, /suspended_at = case when v_next = 'suspended' then now\(\)/, 'la suspension date la purge future');
+const statusVersions = definitionsOf('kalimati_admin_set_account_status(');
+assert.ok(statusVersions.length >= 1, 'kalimati_admin_set_account_status absente');
+for (const { name, sql } of statusVersions) {
+  assert.match(sql, /a\.role = 'admin' and a\.status = 'active'/, `${name} : seul un admin actif change un compte`);
+  assert.match(sql, /if v_is_admin is not true then\s+raise exception [^;]*errcode = '42501'/, `${name} : un non-admin reçoit un refus explicite`);
+  assert.match(sql, /if p_account_id = auth\.uid\(\) and v_next <> 'active' then\s+raise exception/, `${name} : un admin ne peut pas se suspendre lui-même`);
+  assert.match(sql, /v_next not in \('pending', 'active', 'suspended'\)/, `${name} : les trois statuts sont acceptés, aucun autre`);
+  assert.match(sql, /rpps_requis_activation/, `${name} : aucune activation sans numéro professionnel`);
+  assert.match(sql, /suspended_at = case when v_next = 'suspended' then now\(\)/, `${name} : la suspension date la purge future`);
+}
 
-// Les RPC d'administration ne sont jamais ouvertes à anon.
-assert.match(sql, /grant execute on function public\.kalimati_admin_stats\(\) to authenticated;/);
-assert.match(sql, /grant execute on function public\.kalimati_admin_set_account_status\(uuid, text\) to authenticated;/);
-assert.doesNotMatch(sql, /grant execute on function public\.kalimati_admin_stats\(\) to anon/);
-assert.doesNotMatch(sql, /grant execute on function public\.kalimati_admin_set_account_status\(uuid, text\) to anon/);
+// Les RPC d'administration ne sont jamais ouvertes à anon, dans aucun fichier.
+const allSql = migrations.map(({ sql }) => sql).join('\n');
+assert.match(allSql, /grant execute on function public\.kalimati_admin_stats\(\) to authenticated;/);
+assert.match(allSql, /grant execute on function public\.kalimati_admin_set_account_status\(uuid, text\) to authenticated;/);
+assert.doesNotMatch(allSql, /grant [^;]*\bkalimati_admin_\w+[^;]*\bto\b[^;]*\b(?:anon|public)\s*[,;]/i);
 
 // --- 5. Écran admin : squelette, deux états d'action, aucun email -------------------
 const screen = read('modules/admin-dashboard.js');

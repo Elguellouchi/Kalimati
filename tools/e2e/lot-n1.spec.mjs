@@ -3,7 +3,7 @@
 // doit être écrit tout seul dans IndexedDB avec le bon résultat. Puis erreur avant réussite :
 // une seule ligne, « non réussi ». Enfin, la note de l'adulte reste possible et prioritaire.
 import { test, expect } from '@playwright/test';
-import { SANS_CACHES, disableOfflineCache } from './support.mjs';
+import { SANS_CACHES, disableOfflineCache, unlockParent as deverrouillerParent } from './support.mjs';
 
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
@@ -24,14 +24,6 @@ async function preparerEssaiSansAide(page) {
 }
 
 // Le mode parent affiche l'identifiant du but sur chaque ligne : la ligne Q.1 est alors sûre.
-async function deverrouillerParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
-
 async function ouvrirQ1(page) {
   await page.locator('#spaces .space-btn[data-space="session"]').click();
   await page.locator('.kid-groups .kid-tile', { hasText: 'Lettres et nombres' }).click();
@@ -103,7 +95,9 @@ test("une erreur d'abord donne « non réussi », une seule ligne pour l'essai",
   const lettre = await lettreDemandee(page);
   await mauvaisChoix(page, lettre).click();
   // L'erreur seule ne s'écrit pas : c'est la fin de l'essai qui compte.
-  await expect.poll(async () => (await essaisQ1(page)).length).toBe(0);
+  // Lot AL (T01) : on laisse à une écriture fautive le temps d'arriver ; « zéro » lu tout de suite était toujours vrai.
+  await page.waitForTimeout(400);
+  expect(await essaisQ1(page)).toHaveLength(0);
   await bonChoix(page, lettre).click();
 
   await expect.poll(async () => (await essaisQ1(page)).length).toBe(1);
@@ -112,6 +106,8 @@ test("une erreur d'abord donne « non réussi », une seule ligne pour l'essai",
   expect(essai.meta.erred).toBe(true);
   expect(essai.meta.auto).toBe(true);
   expect(essai.prompt).toBeNull();
+  await page.waitForTimeout(400);
+  expect(await essaisQ1(page)).toHaveLength(1); // toujours une seule ligne
 });
 
 test('la note de l’adulte reste possible à côté de la cotation automatique', async ({ page }) => {

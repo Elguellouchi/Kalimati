@@ -322,12 +322,13 @@ export function lexiqueScreen(nav, self) {
     revision,
     reviewCard,
     topStatus,
+    // Lot AL (T03-07) : sur un iPhone, « Chercher un mot » finissait sous la barre du bas ; il passe avant les trois niveaux.
+    searchBtn,
+    search.section,
     h('h4', {}, 'État des mots'),
     counts,
     h('div', { class: 'ds-banner ds-banner--info' },
       h('span', {}, 'Un mot non relu reste utilisable, mais peut être masqué d’un toucher.')),
-    searchBtn,
-    search.section,
     pros,
   );
 

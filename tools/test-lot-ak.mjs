@@ -15,11 +15,11 @@ for (const [fr, attendu] of [['un fruit', 'A'], ["ce qu'on trouve à l'école", 
 }
 ok('L AK-02 — un morceau connu sort en darija, un morceau absent laisse la place à l’arabe classique');
 
-// L AK-03 : la liste est vide, ou complète. Une liste à moitié remplie mélangerait darija et arabe classique.
+// L AK-03 : la liste est complète. Une liste à moitié remplie mélangerait darija et arabe classique.
 const net = (s) => s.replace(/[’']/g, '’');
 const attendues = [...Object.keys(CAT_AR), ...Object.keys(FN_AR).map((k) => `ce qui ${k}`), ...Object.keys(PLACE_AR).map((k) => `ce qu’on trouve ${k}`)].map(net);
-const remplie = Object.keys(PARTIES).length > 0;
-if (remplie) {
+assert.ok(attendues.length >= 25 && Object.keys(PARTIES).length > 0, 'liste remplie : relue par Aziz et enregistrée le 22/12, elle ne peut plus redevenir vide');
+{
   for (const p of attendues) assert.ok(PARTIES[p], `« ${p} » n’a pas de darija`);
   for (const c of Object.keys(COLOR_AR)) assert.ok(COULEURS[c], `couleur ${c}`);
   for (const p of ['dans', 'devant', 'derrière']) assert.ok(POSITIONS[p], p);
@@ -31,7 +31,7 @@ if (remplie) {
   for (const c of Object.values(COULEURS)) { dit(c); assert.ok(sons.has(`وري لي شي حاجة ${c}`), `pas de son : وري لي شي حاجة ${c}`); }
   for (const p of [...Object.values(POSITIONS), ...Object.values(TAILLES)]) dit(p);
 }
-ok(`L AK-03 — liste ${remplie ? `complète, ${attendues.length} morceaux, tous avec leur son` : 'vide : les consignes attendent la relecture d’Aziz et leurs sons'}`);
+ok(`L AK-03 — liste complète, ${attendues.length} morceaux, tous avec leur son`);
 
 const i18n = read('modules/ex-i18n.js');
 assert.equal(i18n.split('partieDarija(').length - 1, 1, 'un seul appel, dans la branche darija');
@@ -92,7 +92,7 @@ const { exInstruction, exPraise } = await import('../modules/ex-i18n.js');
 const { morceauxDarija } = await import('../modules/morceaux-darija.js');
 const nu = (t) => String(t).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
 const nus = new Set([...textes].map(nu));
-const muet = (t) => morceauxDarija(t, (x) => (nus.has(nu(x)) ? 'son' : null), []).some((x) => !x.file);
+const muet = (t) => { const dits = morceauxDarija(t, (x) => (nus.has(nu(x)) ? 'son' : null), []); return !dits.length || dits.some((x) => !x.file); }; // rien à dire = muet aussi
 let dites = 0;
 for (const [dire, cles] of [[exInstruction, ['Trouve le même :', 'Qu’est-ce qui va avec ?', 'Qu’est-ce qui vient après ?', 'Qu’est-ce qui manque ?', 'Regarde, puis fais pareil']], [exPraise, ['Bravo !', 'Bravo', 'Bravo, tout est rangé !']]]) {
   for (const cle of cles) for (let stage = 1; stage <= 6; stage += 1) for (let turn = 0; turn < 3; turn += 1) {

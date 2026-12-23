@@ -5,22 +5,14 @@
 // 2. Un jeu qui ne suit pas encore le niveau (C.1) garde ses étoiles mais remplace
 //    les outils de saut par la phrase exacte.
 import { test, expect } from '@playwright/test';
-import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK } from './support.mjs';
+import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, unlockParent } from './support.mjs';
 
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
 
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-  await expect(page.locator('#lock')).toHaveAttribute('aria-pressed', 'true');
-}
-
 async function openGoalFromProgress(page, goalId) {
+  await expect(page.locator('#lock')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
   const all = page.locator('.goal-filter[data-filter="all"]');
   await expect(all).toBeVisible();

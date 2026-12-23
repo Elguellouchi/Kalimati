@@ -1,6 +1,12 @@
 // Lot AE (v10.99) — en darija et en arabe, aucun mot de français ne reste à l'écran de l'enfant,
 // et les dessins du puzzle sont bien peints (Chromium et WebKit, le moteur de l'iPhone).
 import { test, expect } from '@playwright/test';
+import { SANS_CACHES, disableOfflineCache } from './support.mjs';
+
+// Lot AL (T01) : le profil « sans cache » (Chrome d'iPhone) jouait ces essais avec le cache.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+});
 
 const open = async (page, lang) => {
   await page.goto('/');
@@ -35,8 +41,9 @@ for (const lang of ['dr', 'ar']) {
     for (const tile of ['tile-talk', 'tile-play', 'tile-day', 'tile-feel']) {
       await open(page, lang);
       const target = page.locator(`.home-grid .${tile}`);
-      if (!(await target.count())) continue;
+      await expect(target).toHaveCount(1); // Lot AL (T01) : une tuile disparue était sautée sans le dire
       await target.dispatchEvent('click');
+      await expect(page.locator('body'), `${tile} ouvre son écran`).not.toHaveClass(/\bscreen-home\b/);
       await page.waitForTimeout(400);
       expect(await latin(page), tile).toEqual([]);
     }

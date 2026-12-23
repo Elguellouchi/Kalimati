@@ -64,10 +64,11 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
     s = r.state;
     draws.push(r.targetId);
   }
+  assert.deepEqual([...new Set(draws)].sort(), pool, 'toutes les cibles sont servies');
   for (let i = 2; i < draws.length; i += 1) {
     assert.ok(!(draws[i] === draws[i - 1] && draws[i - 1] === draws[i - 2]), 'jamais 3 fois de suite');
   }
-  for (let start = 0; start + 12 <= draws.length; start += 12) {
+  for (let start = 0; start + 12 <= draws.length; start += 1) {
     const counts = pool.map((p) => draws.slice(start, start + 12).filter((x) => x === p).length);
     assert.ok(Math.max(...counts) - Math.min(...counts) <= 2, `écart ≤ 2 sur la fenêtre ${start}`);
   }
@@ -165,6 +166,8 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   }
   assert.ok(served && served.targetId === id, 'généralisation servie dans 1 à 3 essais');
   assert.equal(served.state.pendingGeneralisation, null, 'une seule généralisation à la fois');
+  const encore = applyTrial(served.state, { targetId: id, result: 'plus', day: '2026-12-15', kind: 'target', stage: 1 });
+  assert.equal(encore.generalisationDue, false, 'image déjà acquise : pas proposée une deuxième fois');
   // Ancien état déjà enregistré sur un téléphone : pendingTransfer relu sans perte.
   const oldState = normalizeTrialState({ targets: {}, pendingTransfer: { targetId: 'chat', dueIn: 0, form: 'photo' } });
   assert.equal(oldState.pendingGeneralisation.targetId, 'chat');
@@ -227,6 +230,17 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   const two = { '2026-12-14': dayOk('2026-12-14'), '2026-12-15': dayOk('2026-12-15') };
   assert.equal(stageGate(two, { targetsInGame: 5 }).canChangeStage, true);
   assert.equal(stageGate(two, { targetsInGame: 12 }).canChangeStage, true, 'minimum = min(5, 12) = 5 cibles');
+  // Exactement 5 cibles vues, toutes réussies : assez, même si le jeu en a 12.
+  const cinq = (day) => dayOk(day, 5).map((t) => ({ ...t, result: 'plus' }));
+  assert.equal(stageGate({ '2026-12-14': cinq('2026-12-14'), '2026-12-15': cinq('2026-12-15') }, { targetsInGame: 12 }).canChangeStage, true, '5 cibles vues suffisent');
+  // Seul le PREMIER essai du jour de chaque cible compte, dans les deux sens.
+  const matinPuisSoir = (day, matin, soir) => Array.from({ length: 10 }, (_, i) => [
+    { day, ts: 100 + i, goalId: 'B.1', item: `c${i}`, result: soir }, // écrit avant dans la liste, mais fait après
+    { day, ts: i + 1, goalId: 'B.1', item: `c${i}`, result: matin },
+  ]).flat();
+  const deuxJours = (matin, soir) => stageGate({ '2026-12-14': matinPuisSoir('2026-12-14', matin, soir), '2026-12-15': matinPuisSoir('2026-12-15', matin, soir) }, { targetsInGame: 5 }).canChangeStage;
+  assert.equal(deuxJours('minus', 'plus'), false, 'raté le matin, réussi le soir : le jour ne compte pas');
+  assert.equal(deuxJours('plus', 'minus'), true, 'réussi le matin, raté le soir : le jour compte');
   const few = { '2026-12-14': dayOk('2026-12-14', 3), '2026-12-15': dayOk('2026-12-15', 3) };
   assert.equal(stageGate(few, { targetsInGame: 12 }).canChangeStage, false, 'trop peu de cibles vues');
   ok('porte de palier : 90 % sur 2 jours, premier essai du jour par cible, minimum de cibles');
@@ -244,6 +258,11 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   assert.equal(stepDown(weak, { currentLevel: 51, stageStart: 51, trialsSinceChange: 12 }).down, false, 'jamais sous le début d’étape');
   assert.equal(stepDown(weak, { currentLevel: 80, stageStart: 51, trialsSinceChange: 4 }).down, false, 'délai de 10 essais');
   assert.equal(stepDown(weak, { currentLevel: 80, stageStart: 51, trialsSinceChange: 12, afterImageWithdrawal: true }).down, false);
+  const melange = (plus, prompt, minus) => [...Array(plus).fill('plus'), ...Array(prompt).fill('prompt'), ...Array(minus).fill('minus')].map((result, i) => ({ result, ts: i }));
+  const ctx = { currentLevel: 80, stageStart: 51, trialsSinceChange: 12 };
+  assert.equal(stepDown(melange(5, 0, 5), ctx).down, false, 'la moitié réussie seul : on reste');
+  assert.equal(stepDown(melange(3, 4, 3), ctx).down, false, 'moins de 4 échecs : on reste');
+  assert.equal(stepDown(melange(3, 0, 6), ctx).down, false, 'moins de 10 essais : on attend');
   const hardWeak = weak.map((t) => ({ ...t, meta: { hardDay: true } }));
   assert.equal(stepDown(hardWeak, { currentLevel: 80, stageStart: 51, trialsSinceChange: 12 }).down, false, 'jours difficiles exclus');
   ok('retour en arrière doux : conditions, délai, plancher d’étape, retrait d’image');
@@ -269,6 +288,13 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   s = pr.state;
   const gen = probeDue(s, '2026-12-18');
   assert.ok(gen && gen.kind === 'probe-generalisation');
+  // Révision suivante réussie à 3 jours : la prochaine est 7 jours plus tard.
+  const rev2 = applyTrial(rev.state, { targetId: 'chat', result: 'plus', day: '2026-12-14', kind: 'review', stage: 2 }).state;
+  assert.equal(reviewDue(rev2, '2026-12-20'), null);
+  assert.equal(reviewDue(rev2, '2026-12-21'), 'chat', 'puis 7 jours');
+  for (const kind of ['review', 'probe-maintien', 'probe-generalisation']) {
+    assert.equal(levelGate(Array.from({ length: 10 }, () => ({ result: 'plus', meta: { kind } }))).total, 0, `${kind} : ne fait pas monter de niveau`);
+  }
   ok('révision 1/3/7 jours et sondes maintien/généralisation, sans étoile ni niveau');
 }
 
@@ -282,7 +308,6 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   assert.equal(s.targets.chat.errorless, 2);
   s = adjustErrorless(s, 'chat', -1);
   assert.equal(s.targets.chat.errorless, 1);
-  assert.equal(s.targets.chat.errorless, 1);
   ok('apprentissage sans erreur : 35 %, 65 %, 100 %, baisse après erreur/hésitation');
 }
 
@@ -290,7 +315,8 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
 {
   let s = defaultTrialState();
   for (let i = 0; i < MAX_TARGETS + 10; i += 1) s = applyTrial(s, { targetId: `c${i}`, result: 'plus', day: '2026-12-15' }).state;
-  assert.ok(Object.keys(s.targets).length <= MAX_TARGETS);
+  assert.equal(Object.keys(s.targets).length, MAX_TARGETS, 'pleine, mais pas plus');
+  assert.ok(s.targets[`c${MAX_TARGETS + 9}`], 'la dernière image vue est gardée');
   const old = normalizeTrialState({ targets: { a: { presentations: 4 } }, inconnu: 7 });
   assert.equal(old.targets.a.aloneStreak, 0);
   assert.equal(old.inconnu, 7, 'garde les champs inconnus');
@@ -299,21 +325,25 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   ok('mémoire bornée, ancien état normalisé, essai ignoré sans effet');
 }
 
-// 14. Contrats de source : nouveaux champs d'essai, export CSV, pas de rouge, pas de fichier > 800 lignes.
+// 14. Contrats de source : l'essai lit le résultat du plateau, l'export CSV a une valeur pour chaque titre de colonne.
 {
   const aba = read('modules/aba.js');
   assert.match(aba, /consumeLastChoiceOutcome\(goalId\)/, 'contrat skipOutcome conservé');
   const dash = read('modules/dashboard.js');
-  assert.match(dash, /exportCsv/);
-  const config = JSON.parse(read('package.json'));
-  assert.equal(config.name, 'kalimati');
+  const titres = dash.match(/const header = \[([^\]]+)\]/)[1].split(',').map((t) => t.trim().replace(/'/g, ''));
+  for (const c of ['cible', 'position', 'latence_ms', 'erreurs', 'aide_type', 'aide_delai_ms', 'seance', 'jour_difficile', 'moteur']) assert.ok(titres.includes(c), `export CSV : colonne ${c}`);
+  const ligne = dash.match(/return \[(t\.day, [^\n]+), qui\(m\)\]; \}\)/)[1];
+  let niveau = 0;
+  const valeurs = [...ligne].reduce((n, c) => { if ('(['.includes(c)) niveau += 1; else if (')]'.includes(c)) niveau -= 1; return n + (c === ',' && niveau === 0 ? 1 : 0); }, 2); // + « qui(m) »
+  assert.equal(valeurs, titres.length, 'export CSV : autant de valeurs que de titres');
   ok('contrats de source conservés');
 }
 
-// 15. Journalisation des messages bannis et fichiers servis : plafond 800 lignes.
+// 15. Fichiers servis : plafond 800 lignes.
 {
   // locales-data.js et lexique-data.js sont des dictionnaires générés (comme la liste de voix) : hors plafond.
   const files = fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js') && f !== 'locales-data.js' && f !== 'lexique-data.js');
+  assert.ok(files.length > 200, 'le dossier modules est bien lu');
   for (const f of files) {
     const lines = read(`modules/${f}`).split('\n').length;
     assert.ok(lines <= 800, `${f} : ${lines} lignes (plafond 800)`);
@@ -324,13 +354,13 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
 // 16. Séance : 12 par défaut, 8 / 20 / illimité, annonce 2 avant, carte Encore / Fini.
 {
   const src = read('modules/session-plan.js');
-  const code = src.slice(src.indexOf('export const SESSION_LENGTHS'), src.indexOf('// Carte de fin de séance')).replace(/export /g, '');
-  const sp = new Function(`${code}; return { SESSION_LENGTHS, sessionLength, sessionInfo };`)();
+  const sp = await import(pathToFileURL(path.join(ROOT, 'modules/session-plan.js')).href);
   assert.deepEqual(sp.SESSION_LENGTHS, [8, 12, 20, 0]);
   assert.equal(sp.sessionLength({}), 12);
   assert.equal(sp.sessionLength({ sessionLength: 8 }), 8);
   assert.equal(sp.sessionLength({ sessionLength: 20 }), 20);
   assert.equal(sp.sessionLength({ sessionLength: 0 }), 0);
+  assert.equal(sp.sessionLength({ sessionLength: '' }), 12, 'valeur vide : 12, pas « sans limite »');
   const i10 = sp.sessionInfo(10, 12);
   assert.equal(i10.announceEnd, true, 'annonce à 2 essais de la fin');
   assert.equal(i10.finished, false);
@@ -361,10 +391,15 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   assert.match(svg, /nouveau calcul/); // Lot AL (A16-42) : « moteur R1 » ne disait rien à une famille
   assert.match(svg, /aria-label/);
   assert.match(svg, /journée difficile/);
-  const tips = gc.decisionTips(trials, { goalId: 'A' });
-  assert.ok(tips.length >= 1);
-  assert.ok(tips.every((t) => !/\b(validé|validée|soigne|diagnostic|thérapie)\b/i.test(t)), 'aucun mot banni dans les conseils');
-  assert.deepEqual(gc.SWITCH_NAMES.includes('duree-seance'), true);
+  // Tous les conseils possibles sont lus, pas un seul. Le mot est cherché entre deux « non-lettres » : \b ne voit pas la fin de « validé ».
+  const dix = (plus, prompt, minus, meta) => [...Array(plus).fill('plus'), ...Array(prompt).fill('prompt'), ...Array(minus).fill('minus')].map((result, i) => ({ goalId: 'A', ts: i, day: '2026-12-15', result, meta }));
+  const cas = [trials, [], dix(9, 1, 0), dix(6, 1, 3), dix(3, 2, 5), dix(4, 6, 0), dix(2, 0, 0, { hardDay: true })];
+  const tips = new Set(cas.flatMap((liste) => [false, true].flatMap((hardDay) => gc.decisionTips(liste, { goalId: 'A', hardDay }))));
+  assert.equal(tips.size, 9, 'les 9 conseils possibles sont tous relus');
+  const BANNI = /(?<!\p{L})(valid(?:é|ée|és|ées)|soigne|diagnostic|thérapie)(?!\p{L})/iu;
+  assert.ok(BANNI.test('Un test validé par nous.'), 'le filtre voit bien « validé »');
+  for (const t of tips) assert.ok(!BANNI.test(t), `mot banni dans un conseil : ${t}`);
+  assert.equal(gc.SWITCH_NAMES.includes('duree-seance'), true);
   ok('graphiques par objectif : filtres, ligne moteur R1, jour difficile, conseils sans mot banni');
 }
 
@@ -376,6 +411,10 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   assert.deepEqual(lr.letterPoolForLevel(50), ['a', 'm', 's', 'i', 'r']);
   assert.ok(lr.letterPoolForLevel(60).length > 5);
   assert.equal(lr.letterPoolForLevel(1000).length, 26);
+  for (const [avant, apres] of [[1, 60], [60, 151], [151, 301], [301, 501]]) {
+    const vues = lr.letterPoolForLevel(avant);
+    assert.deepEqual(lr.letterPoolForLevel(apres).slice(0, vues.length), vues, `niveau ${apres} : reprend les lettres du niveau ${avant}`);
+  }
   assert.equal(lr.g1ModelDelayMs(0), 0);
   assert.equal(lr.g1ModelDelayMs(1), 0);
   assert.equal(lr.g1ModelDelayMs(2), 2000);
@@ -397,6 +436,7 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   let out = null;
   for (let i = 0; i < 3; i += 1) out = le.applyLevelTrial(out ? out.state : st, 'minus', { fastClimb: true, hardDay: true });
   assert.notEqual(out.event, 'return', 'jour difficile : le filet ne fait pas baisser le niveau');
+  assert.equal(out.state.currentLevel, 12, 'jour difficile : le niveau reste 12');
   let normal = st;
   for (let i = 0; i < 3; i += 1) normal = le.applyLevelTrial(normal, 'minus', { fastClimb: true }).state;
   assert.equal(normal.currentLevel, 11, 'hors jour difficile, le filet ramène au niveau d’avant');
@@ -411,11 +451,11 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
 {
   const { exTx } = await import(pathToFileURL(path.join(ROOT, 'modules/ex-i18n.js')).href);
   assert.match(exTx('Montre le A', 'ar'), /^أرني A$/);
-  assert.match(exTx('Montre le A', 'dr'), /^(Wri|وري) A$/);
+  assert.match(exTx('Montre le A', 'dr'), /^وري A$/);
   const ar = exTx("Touche d'abord l'image « a », puis « chien »", 'ar');
-  assert.ok(!/, puis/.test(ar), 'arabe : la suite est traduite');
+  assert.ok(!/, puis|Touche/.test(ar) && /ثم «chien»$/.test(ar), 'arabe : le début et la suite sont traduits');
   const dr = exTx("Touche d'abord l'image « a », puis « chien »", 'dr');
-  assert.ok(!/, puis/.test(dr), 'darija : la suite est traduite');
+  assert.ok(!/, puis|Touche/.test(dr) && /من بعد «chien»$/.test(dr), 'darija : le début et la suite sont traduits');
   ok('consignes : « Montre le … » et « , puis … » traduits');
 }
 

@@ -94,7 +94,7 @@ await check('planNextTrial : 200 tirages, jamais 3 fois de suite, écart ≤ 2 p
     for (let i = 2; i < a.length; i += 1) {
       assert.ok(!(a[i] === a[i - 1] && a[i - 1] === a[i - 2]), `pool ${size} : jamais 3 fois de suite (index ${i})`);
     }
-    for (let start = 0; start + 12 <= a.length; start += 12) {
+    for (let start = 0; start + 12 <= a.length; start += 1) {
       const counts = pool.map((p) => a.slice(start, start + 12).filter((x) => x === p).length);
       assert.ok(Math.max(...counts) - Math.min(...counts) <= 2, `pool ${size} : écart ≤ 2 fenêtre ${start}`);
     }
@@ -228,7 +228,6 @@ await check('scheduleTransfer : dueIn 1..3, même cible, jamais remplacé ni en 
         assert.equal(s.pendingTransfer, null, 'transfert effacé après service');
         break;
       }
-      assert.notEqual(r.kind, 'transfer', `pas de transfert avant l’essai ${expectedDue}`);
     }
     assert.equal(servedAt, expectedDue, `dueIn ${expectedDue} : transfert servi à l’essai ${expectedDue}`);
     const after = planNextTrial(s, ['x', 'y'], { day: '2026-12-16', rand: seeded(6), settings: { probes: false, reviews: false } });
@@ -713,10 +712,17 @@ await check('boardAwardsStar : étoile pour target ou transfer réussi seul, tra
     ct.observeRecordedTrial({ goalId: 'LS-SEED-TR', result: 'minus', day: '2026-12-16', meta: { target: 'a', kind: 'target', erred: true, status: 'apres_erreur' } });
     return ct.getTrialState('LS-SEED-TR').pendingTransfer;
   };
-  const seededOne = runSeededTransfer();
-  const seededTwo = runSeededTransfer();
-  assert.deepEqual(seededOne, seededTwo, 'même graine du jeu : même transfert programmé');
-  assert.equal(seededOne && seededOne.targetId, 'a');
+  // Sans hasard du téléphone : avec un seul essai comparé, un tirage au hasard donnait le même délai une fois sur trois.
+  const hasard = Math.random;
+  Math.random = () => { throw new Error('Math.random interdit pour programmer le transfert'); };
+  try {
+    const seededOne = runSeededTransfer();
+    const seededTwo = runSeededTransfer();
+    assert.deepEqual(seededOne, seededTwo, 'même graine du jeu : même transfert programmé');
+    assert.equal(seededOne && seededOne.targetId, 'a');
+  } finally {
+    Math.random = hasard;
+  }
   ct.resetChoiceTrialCache();
 });
 
@@ -771,13 +777,35 @@ await check('interrupteurs : 6 réglages par défaut actifs, noms figés, chacun
   assert.match(levelsCode, /if \(gatesOn && event === 'levelup'\)/, 'porte de palier coupée sans gates');
   // Lot AL (A10-04) : la descente est vérifiée après chaque essai ('trial' = essai sans étoile), sinon elle n'arrivait qu'après une réussite.
   assert.match(levelsCode, /if \(gatesOn && \(event === 'trial' \|\| event === 'star' \|\| event === 'hold' \|\| event === 'levelup'\)\)/, 'descente douce coupée sans gates, vérifiée après chaque essai');
-  // fadeHelp : la règle doit être lue quelque part dans le chemin réel (pas seulement déclarée).
-  const ctCode = stripComments(read('modules/choice-trial.js'));
-  const widgetsCode = stripComments(read('modules/widgets.js'));
-  const engineCode = stripComments(read('modules/trial-engine.js'));
-  const ctUses = (ctCode.match(/fadeHelp/g) || []).length;
-  const runtimeUses = ctUses + (widgetsCode.match(/fadeHelp/g) || []).length + (engineCode.match(/fadeHelp/g) || []).length;
-  assert.ok(runtimeUses > 2, 'interrupteur fadeHelp (aide-efface) lu par une règle réelle, pas seulement déclaré');
+  // fadeHelp : le délai du plateau change vraiment (image déjà vue 5 fois, aide de l'adulte à 5 s).
+  const vueCinqFois = { targets: { a: { presentations: 5 } }, targetOrder: ['a'] };
+  const delaiAvec = async (id, fadeHelp) => {
+    await ct.setTrialSwitchFor(id, 'fadeHelp', fadeHelp, { persist: false });
+    ct.setTrialState(id, vueCinqFois);
+    ct.prepareBoardChoices(id, [{ targetId: 'a', correct: true }, { targetId: 'b' }], 0, { kind: 'target' });
+    return ct.boardHelpDelay(id, { baseMs: 5000, stage: 2 });
+  };
+  assert.equal(await delaiAvec('LS-SW-FADE1', true), 5000, 'aide qui s’efface : délai de l’adulte');
+  assert.equal(await delaiAvec('LS-SW-FADE2', false), 3000, 'interrupteur coupé : aide toujours après 3 s');
+  // Sondes, révisions et retour après erreur : coupés un par un dans le vrai tirage du jeu (pickTarget, date du jour).
+  const { dayKey } = await load('modules/util.js');
+  const prete = (cible, plus = {}) => ({
+    targets: { x: { presentations: 5, aloneTotal: 5, acquired: true, acquiredDay: '2020-01-01', generalisationDone: true, ...cible } },
+    targetOrder: ['x'], session: { day: dayKey(), warmup: 2 }, ...plus,
+  });
+  for (const [cle, attendu, etat] of [
+    ['probes', 'probe-maintien', prete({ probeDueDay: '2020-01-08' })],
+    ['reviews', 'review', prete({ nextReviewDay: '2020-01-02' })],
+    ['errorBlock', 'transfer', prete({}, { pendingTransfer: { targetId: 'x', dueIn: 1 } })],
+  ]) {
+    for (const actif of [true, false]) {
+      const id = `LS-SW-${cle}-${actif}`;
+      await ct.setTrialSwitchFor(id, cle, actif, { persist: false });
+      ct.setTrialState(id, etat);
+      assert.equal(ct.pickTarget(id, ['x', 'y'], seeded(3)).kind, actif ? attendu : 'target', `${cle} ${actif ? 'actif' : 'coupé'}`);
+    }
+  }
+  ct.resetChoiceTrialCache();
 });
 
 // 16. Journal daté des décisions : source/entrée decisionSwitchLog, entrées datées, borne à 100.
@@ -869,7 +897,7 @@ await check('exTx et tx darija : ttfel / الطفل, jamais {name} ni lwld/ال�
   const aba = await load('modules/aba.js');
   const originalName = aba.profile.name;
   try {
-    aba.profile.name = 'Lina';
+    aba.profile.name = 'PRENOMTEST'; // nom inventé, jamais un vrai prénom
     assert.equal(exI18n.exTx('Trouve le même :', 'fr'), 'Trouve le même :', '2 arguments en français');
     assert.equal(exI18n.exTx('Trouve le même :', 'ar'), 'اعثر على نفس الشيء:', 'arabe standard inchangé');
     assert.equal(exI18n.exTx('Trouve le même', 'ar'), 'اعثر على نفس الشيء');
@@ -881,16 +909,16 @@ await check('exTx et tx darija : ttfel / الطفل, jamais {name} ni lwld/ال�
     for (const script of ['latin', 'arabe']) {
       lang.setDarijaScript(script);
       const expectedWord = script === 'latin' ? 'ttfel' : 'الطفل';
-      for (const args of [[], [{ name: 'Lina' }]]) {
+      for (const args of [[], [{ name: 'PRENOMTEST' }]]) {
         const text = exI18n.exTx(key, 'dr', ...args);
         assert.ok(text.includes(expectedWord), `mot neutre ${expectedWord} (${script})`);
-        assert.ok(!text.includes('Lina') && !/\{name\}/.test(text), 'ni prénom ni {name}');
+        assert.ok(!text.includes('PRENOMTEST') && !/\{name\}/.test(text), 'ni prénom ni {name}');
         assert.ok(!/lwld/i.test(text) && !text.includes('الولد'), `pas de lwld/الولد (${script})`);
       }
       for (const k of ['exCloudCount', 'exPointLetters', 'exMirrorNote']) {
         const text = i18n.tx(k, 'dr');
         assert.ok(text.includes(expectedWord), `${k} : ${expectedWord} (${script})`);
-        assert.ok(!text.includes('Lina') && !/\{name\}/.test(text), `${k} : ni prénom ni {name}`);
+        assert.ok(!text.includes('PRENOMTEST') && !/\{name\}/.test(text), `${k} : ni prénom ni {name}`);
         assert.ok(!/lwld/i.test(text) && !text.includes('الولد'), `${k} : pas de lwld/الولد`);
       }
       assert.equal(i18n.tx('exCloudCount', 'dr'), script === 'latin'
@@ -990,15 +1018,11 @@ await check('exInstruction/exPraise : variantes françaises (étape 3–4 normal
   assert.deepEqual(praiseLong6, praiseLong, 'français étape 6 : mêmes trois bravos');
 });
 
-// 21. Aucun « lwld » / « الولد » dans les modules ciblés ; aucun {name} dans les textes darija/arabes ciblés.
+// 21. Aucun « lwld » / « الولد » dans tous les modules ; aucun {name} dans les textes darija/arabes ciblés.
 await check('aucun texte « lwld » / « الولد » ni {name} dans les textes darija/arabes ciblés', async () => {
-  const files = [
-    'modules/trial-engine.js', 'modules/choice-trial.js', 'modules/levels.js',
-    'modules/ex-next.js', 'modules/ex-next-ecole.js', 'modules/ex-online.js', 'modules/ex-online-mots.js', 'modules/jeux-outils.js', 'modules/goal-charts.js',
-    'modules/goal-report.js', 'modules/section-i18n.js', 'modules/section-i18n-dr.js',
-    'modules/section-i18n-dr-ar.js', 'modules/section-i18n-ar.js', 'modules/ex-i18n.js',
-    'modules/atelier-miroir.js', 'modules/session-plan.js', 'modules/widgets.js', 'speech.js',
-  ];
+  // Tous les fichiers servis, pas une liste : un texte déplacé dans un nouveau fichier reste contrôlé.
+  const files = [...fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js')).map((f) => `modules/${f}`), 'speech.js', 'app.js', 'editor.js', 'media.js'];
+  assert.ok(files.length > 200, 'le dossier modules est bien lu');
   const found = [];
   for (const rel of files) {
     const src = read(rel);
@@ -1060,8 +1084,15 @@ await check('pickTarget/planNextTrial exposés ; pickTarget + prepareBoardChoice
     const ordered = ct.prepareBoardChoices('LS-PLACE', choices, 0, { kind: pick.kind, stage: 1 });
     assert.equal(ordered.length, 4);
     assert.equal(ordered.filter((c) => c && c.correct).length, 1, 'bonne réponse présente une fois');
-    assert.ok(ordered.some((c) => c && c.correct), 'bonne réponse conservée');
     assert.equal(ct.boardKind('LS-PLACE'), 'target');
+    // Placement équilibré : sur 24 questions, la bonne image passe autant à chaque place (la première question comprise).
+    const places = [0, 0, 0, 0];
+    places[ordered.findIndex((c) => c.correct)] += 1;
+    for (let i = 1; i < 24; i += 1) {
+      ct.pickTarget('LS-PLACE', ['a', 'b', 'c', 'd'], () => 0); // hasard figé : seule la mémoire des places peut équilibrer
+      places[ct.prepareBoardChoices('LS-PLACE', choices, 0, { stage: 1 }).findIndex((c) => c.correct)] += 1;
+    }
+    assert.ok(Math.max(...places) - Math.min(...places) <= 2, `places équilibrées (reçu ${places.join(', ')})`);
   } finally {
     Math.random = originalRandom;
     ct.resetChoiceTrialCache();

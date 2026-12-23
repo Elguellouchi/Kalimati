@@ -8,7 +8,7 @@ const empty = cleanPath(null);
 ok(isOpen(empty, 0) && !isOpen(empty, 1), 'au début : seule l’étape Souffle est ouverte');
 const two = cleanPath({ wins: { souffle: WINS_TO_OPEN } });
 ok(isOpen(two, 1) && !isOpen(two, 2), `${WINS_TO_OPEN} réussites au souffle ouvrent la voix longue`);
-ok(cleanPath({ wins: { souffle: -4, mots: 'x', autre: 5 } }).wins.souffle === 0 && !('autre' in cleanPath({ wins: { autre: 5 } }).wins), 'réglage abîmé nettoyé');
+ok(cleanPath({ wins: { souffle: -4, mots: 'x', autre: 5 } }).wins.souffle === 0 && cleanPath({ wins: { mots: 'x' } }).wins.mots === 0 && !('autre' in cleanPath({ wins: { autre: 5 } }).wins), 'réglage abîmé nettoyé');
 let size = 0; for (let i = 0; i < 200; i += 1) size = nextBalloon(size, 0.5);
 ok(size === 1, 'une voix qui dure remplit le ballon');
 let quiet = 0.5; for (let i = 0; i < 400; i += 1) quiet = nextBalloon(quiet, 0.02);

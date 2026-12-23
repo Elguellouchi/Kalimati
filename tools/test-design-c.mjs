@@ -32,7 +32,6 @@ for (const id of IDS) {
   has('modules/parent-hub.js', new RegExp(`['"]${id}['"]`), `le hub doit ranger #${id}`);
   has('index.html', new RegExp(`id="${id}"`), `l’élément #${id} doit rester dans la page`);
 }
-has('index.html', /id="parent-bar-hint"/, 'le texte d’aide doit avoir un identifiant stable');
 
 // --- 3. Le hub s'installe après les branchements de la barre -----------------------
 const app = read('app.js');

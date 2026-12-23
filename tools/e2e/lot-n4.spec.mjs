@@ -64,6 +64,10 @@ test('au premier lancement, les trois ateliers montrent la démonstration muette
     await expect(atelier.locator('.n4-demo-target')).toHaveCount(1);
     await expect(atelier.locator('.n4-demo-hand')).toBeVisible();
 
+    // Lot AL (T01) : on regarde à la fin de la démonstration (2,5 s), pas à son début : le doigt s'en va tout seul, l'anneau aussi.
+    await expect(atelier.locator('.n4-demo-hand')).toHaveCount(0);
+    await expect(atelier.locator('.n4-demo-target')).toHaveCount(0);
+
     // Aucun essai n'est écrit par la démonstration : elle ne cote rien.
     expect(await essais(page, OBJECTIF[id])).toHaveLength(0);
 
@@ -98,7 +102,8 @@ test('la deuxième ouverture ne rejoue pas la démonstration, le bouton « Revoi
   await page.keyboard.press('Enter');
   await expect(atelier2.locator('.n4-demo-hand')).toBeVisible();
 
-  // La relecture ne marque rien de nouveau et n'écrit aucun essai.
+  // La relecture ne marque rien de nouveau et n'écrit aucun essai, jusqu'à sa fin.
+  await expect(atelier2.locator('.n4-demo-hand')).toHaveCount(0);
   expect(await essais(page, 'D.1')).toHaveLength(0);
 });
 
@@ -135,7 +140,7 @@ test('le bouton « Écouter la consigne » est présent sur les trois ateliers, 
   await miroir.locator('summary', { hasText: 'Pour l’adulte' }).click();
   await expect(miroir).toContainText('ne reconnaît pas le visage');
   // Le compte se fait sur la valeur résolue : sans await, on comparait une promesse.
-  await expect(await miroir.getByRole('button', { name: 'Écouter la consigne' }).count()).toBeGreaterThan(1);
+  expect(await miroir.getByRole('button', { name: 'Écouter la consigne' }).count()).toBeGreaterThan(1);
 });
 
 test('après la démonstration, un essai terminé reste jugé sur le vrai geste, jamais sur la démo', async ({ page }) => {

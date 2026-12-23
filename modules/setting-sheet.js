@@ -9,7 +9,7 @@
 // Journal erreurs : aucun (l'appelant journalise).
 // Tests : tools/test-share-link-privacy.mjs (forme du PDF), tools/test-lot-al-a20.mjs, tools/e2e/premier-reglage.spec.mjs.
 
-import { estMoi } from './carte-partagee.js';
+import { ficheDuMot, sansPrenom } from './carte-partagee.js';
 
 const PAGE = { width: 595, height: 842 }; // A4 en points
 const MARGIN = 50;
@@ -41,15 +41,16 @@ function todayLabel(date) {
 }
 
 // Lot AL (A18-02) : la carte de l'enfant s'appelle « prénom (Moi) ». Sur une feuille qui sort du téléphone, elle devient « Moi ».
-export const publicWord = (card) => (estMoi(card) ? 'Moi' : (card?.fr || card?.dr || ''));
+// Lot AL (T08-33) : les autres cartes aussi perdent le prénom (« Vélo de Prénom » → « Vélo »), comme dans le lien et le QR.
+export const publicWord = (card, prenoms = []) => ficheDuMot(card, { prenoms, max: 60 })?.mot || sansPrenom(card?.dr || '', prenoms);
 
 // Les mots restent en français (écriture latine) pour rester lisibles dans un PDF standard.
-const safeLabel = (card) => String(publicWord(card)).trim().slice(0, 60);
+const safeLabel = (card, prenoms) => String(publicWord(card, prenoms)).trim().slice(0, 60);
 
-export function buildSettingSheetModel({ cards = [], cols = 4, lang = 'fr', studyMode = false, date = new Date(), title = 'Fiche de réglage' } = {}) {
+export function buildSettingSheetModel({ cards = [], cols = 4, lang = 'fr', studyMode = false, date = new Date(), title = 'Fiche de réglage', prenoms = [] } = {}) {
   const words = (Array.isArray(cards) ? cards : [])
     .filter((card) => card && !card.hidden)
-    .map((card) => safeLabel(card))
+    .map((card) => safeLabel(card, prenoms))
     .filter(Boolean);
   const head = [
     `Date : ${todayLabel(date)}`,

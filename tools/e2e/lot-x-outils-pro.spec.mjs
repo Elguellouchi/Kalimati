@@ -4,20 +4,14 @@
 // Aucun compte, aucun réseau, rien dans le mode enfant.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { openTalkGrid, SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, waitCachedApp } from './support.mjs';
+import {
+  openTalkGrid, SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, waitCachedApp, unlockParent, estRouge,
+} from './support.mjs';
 
 test.beforeEach(async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
 
 // Accueil en mode adulte : la grille Parler est ouverte (comme les autres parcours adultes),
 // le cadenas est tenu, puis on revient sur l'accueil.
@@ -290,8 +284,8 @@ test('L X-e2e d — objectifs de période, fiches conseils épinglées au maximu
   await page.locator('.period-row[data-goal="D.1"] .period-remove').click();
   await expect(page.locator('.period-row[data-goal="D.1"]')).toHaveCount(0);
   await expect(page.locator('.period-empty')).toBeVisible();
-  await page.waitForTimeout(5300);
-  await expect(page.locator('.period-undo-btn')).toHaveCount(0);
+  await expect(page.locator('.period-undo-btn')).toBeVisible();
+  await expect(page.locator('.period-undo-btn')).toHaveCount(0, { timeout: 8000 });
   await page.locator('.period-panel .lotx-close').click();
   await expect(page.locator('.period-panel')).toHaveCount(0);
 });
@@ -299,6 +293,14 @@ test('L X-e2e d — objectifs de période, fiches conseils épinglées au maximu
 test('L X-e2e e — graphiques : repère du carnet et barres d’aide hebdomadaires, sans rouge', async ({ page }) => {
   await gotoHomeAdult(page);
   const today = await todayOf(page);
+
+  // Trois essais du jour : sans eux, aucune barre n'est dessinée et « sans rouge » ne se vérifie pas.
+  await page.evaluate(async () => {
+    const aba = await import(new URL('modules/aba.js', location.href).href);
+    await aba.recordTrial('D.1', 'plus', { skipOutcome: true });
+    await aba.recordTrial('D.1', 'prompt', { prompt: 'verbal', skipOutcome: true });
+    await aba.recordTrial('D.1', 'prompt', { prompt: 'physique', skipOutcome: true });
+  });
 
   // Objectif de période et repère daté, ajoutés par l'interface.
   await addFocusD1ViaProgress(page);
@@ -311,7 +313,16 @@ test('L X-e2e e — graphiques : repère du carnet et barres d’aide hebdomadai
   const mark = page.locator(`.goal-carnet-mark[data-mark-day="${today}"]`).first();
   await expect(mark.locator('title')).toContainText('Changement école (rentrée, nouvelle AVS)');
   await expect(page.locator('.goal-help-weekly .goal-help-bars')).toHaveCount(1);
+  await expect(page.locator('.goal-help-weekly .goal-help-bars rect')).toHaveCount(3);
   await expect(page.locator('.goal-help-legend .goal-help-key')).toHaveCount(6);
+  // Aucune barre, pastille ni repère rouge, sur la couleur vraiment affichée.
+  const couleurs = await page.locator('.goal-help-bars rect, .goal-help-swatch, .goal-carnet-mark rect, .goal-carnet-mark line').evaluateAll((els) => els.map((el) => {
+    const style = getComputedStyle(el);
+    if (el.classList.contains('goal-help-swatch')) return style.backgroundColor;
+    return el.tagName === 'line' ? style.stroke : style.fill;
+  }));
+  expect(couleurs.length).toBeGreaterThanOrEqual(11); // 3 barres, 6 pastilles, 1 repère (carré et trait)
+  expect(couleurs.filter(estRouge)).toEqual([]);
   await expect(page.locator('.goal-help-encourage')).toContainText('progrès');
   // Attendre le dessin après lecture des réglages.
   await expect(page.locator('.goal-report, .screen.progress-screen')).toContainText('Cette période');
@@ -321,10 +332,9 @@ test('L X-e2e f — résumé 60 secondes : 3 mini-graphiques, repères, prénom 
   const external = [];
   page.on('request', (req) => {
     const url = req.url();
-    if (!url.startsWith('http://127.0.0.1') && !url.startsWith('data:') && !url.startsWith('blob:')) external.push(url);
+    if (!url.startsWith('http://127.0.0.1') && !/^(data|blob|about):/.test(url)) external.push(url);
   });
   await startOrtho(page);
-  const today = await todayOf(page);
   await page.evaluate(async () => {
     const { saveProfile } = await import(new URL('modules/aba.js', location.href).href);
     await saveProfile({ name: 'Nour' });
@@ -375,7 +385,7 @@ test('L X-e2e f — résumé 60 secondes : 3 mini-graphiques, repères, prénom 
   });
   await page.locator('.brief-print').click();
   await expect(page.locator('.brief-status')).toHaveText('L’impression n’est pas disponible ici. Utilisez la fiche de suivi.');
-  expect(external.filter((url) => !/supabase|arasaac|wiki/.test(url))).toEqual([]);
+  expect(external).toEqual([]); // sans exception : Supabase, ARASAAC et Wikipédia étaient écartés de ce contrôle
 });
 
 test('L X-e2e g — cabinet : importer une fiche avec résumé et envoyer un plan à la famille', async ({ page }) => {

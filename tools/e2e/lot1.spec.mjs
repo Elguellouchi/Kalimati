@@ -1,14 +1,14 @@
+// Lot 1 (L1-10) : dans un vrai navigateur, une panne du téléphone (base bloquée, pas de cache, pas de voix, mémoire presque pleine)
+// n'enlève jamais ses cartes à l'enfant.
 import { test, expect } from '@playwright/test';
 import {
-  HOME_TILE_TALK, disableOfflineCache, openTalkGrid, tapThreeCards, stripCards,
+  HOME_TILE_TALK, disableOfflineCache, openTalkGrid, tapThreeCards, stripCards, unlockParent,
 } from './support.mjs';
 
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
+// L'écran de panne s'appelle « .fatal-screen » (app.js) ; l'ancien contrôle cherchait « .fatal », qui n'existe pas.
+async function expectPasDePanne(page) {
+  await expect(page.locator('.fatal-screen, #boot-help')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/\bis-fatal\b/);
 }
 
 test('L1-10 — IndexedDB bloqué : les cartes de secours restent utilisables', async ({ page }) => {
@@ -24,7 +24,7 @@ test('L1-10 — IndexedDB bloqué : les cartes de secours restent utilisables', 
   await expect(page.locator('main .grid button.card').first()).toBeVisible();
   await tapThreeCards(page);
   await expect(stripCards(page)).toHaveCount(3);
-  await expect(page.locator('.fatal')).toHaveCount(0);
+  await expectPasDePanne(page);
 });
 
 test('L1-10 — sans window.caches : ouverture et trois cartes restent possibles', async ({ page }) => {
@@ -32,7 +32,7 @@ test('L1-10 — sans window.caches : ouverture et trois cartes restent possibles
   await openTalkGrid(page);
   await tapThreeCards(page);
   await expect(stripCards(page)).toHaveCount(3);
-  await expect(page.locator('.fatal')).toHaveCount(0);
+  await expectPasDePanne(page);
 });
 
 test('L1-10 — synthèse vocale absente : les cartes restent utilisables en silence', async ({ page }) => {
@@ -53,14 +53,12 @@ test('L1-10 — synthèse vocale absente : les cartes restent utilisables en sil
   expect(await page.evaluate(() => 'speechSynthesis' in window)).toBe(false);
   await tapThreeCards(page);
   await expect(stripCards(page)).toHaveCount(3);
-  await expect(page.locator('.fatal')).toHaveCount(0);
+  await expectPasDePanne(page);
 });
 
-// D-2 : WebKit échoue avant l’injection des médias ; ce scénario reste donc en Chromium seulement.
-// L’alerte devra être vérifiée séparément sur un vrai iPhone.
-test('L1-10 — stockage simulé à plus de 85 % : alerte parent et trois plus gros médias', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'iphone-13-webkit',
-    'scénario de stockage : Chromium seulement (décision D-2), vrai iPhone à vérifier');
+// Lot AL : ce scénario était sauté sur « iphone-13-webkit » (décision D-2 : WebKit ne gardait pas les médias). Il passe maintenant
+// sur le même moteur (profil « iphone-13-safari-reel »), donc il tourne partout.
+test('L1-10 — stockage simulé à plus de 85 % : alerte parent et trois plus gros médias', async ({ page }) => {
   await page.addInitScript(() => {
     const estimate = async () => ({ usage: 86, quota: 100 });
     if (navigator.storage) {

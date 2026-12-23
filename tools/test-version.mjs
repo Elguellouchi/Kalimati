@@ -36,7 +36,7 @@ for (const file of ['profile-data', 'profile-journey']) {
 assert.match(sw, /\.\/modules\/level-engine\.js/, 'modules/level-engine.js absent de la liste précachée de sw.js');
 // Lot R (v10.88) : les sept nouveaux modules servis au navigateur sont précachés.
 for (const file of ['trial-engine', 'choice-trial', 'session-plan', 'goal-charts', 'goal-report', 'ex-i18n', 'lot-r-exercices']) {
-  assert.match(sw, new RegExp(`\./modules/${file}\.js`), `modules/${file}.js absent de la liste précachée de sw.js`);
+  assert.match(sw, new RegExp(`\\./modules/${file}\\.js`), `modules/${file}.js absent de la liste précachée de sw.js`);
 }
 assert.match(sw, /\.\/modules\/obf\.js/, 'modules/obf.js absent de la liste précachée de sw.js');
 assert.match(sw, /\.\/modules\/obf-ui\.js/, 'modules/obf-ui.js absent de la liste précachée de sw.js');
@@ -71,6 +71,14 @@ const precacheFiles = Function(`return ${filesLiteral[1]}`)();
 const precacheDoubles = [...new Set(precacheFiles.filter((file, index) => precacheFiles.indexOf(file) !== index))];
 assert.deepEqual(precacheDoubles, [], `sw.js : fichiers précachés en double (cache.addAll échoue) : ${precacheDoubles.join(', ')}`);
 
+// Tous les modules et toutes les feuilles de style, pas seulement ceux nommés plus haut : un fichier oublié = écran vide sans internet.
+// lexique-import.js ne sert qu'aux outils (lexique-core.js le dit), jamais au téléphone.
+const PAS_POUR_LE_TELEPHONE = ['./modules/lexique-import.js'];
+const servis = ['modules', 'css'].flatMap((dossier) => fs.readdirSync(path.join(ROOT, dossier)).filter((f) => /\.(js|css)$/.test(f)).map((f) => `./${dossier}/${f}`));
+assert.ok(servis.length > 250, 'les dossiers modules et css sont bien lus');
+const precacheNus = new Set(precacheFiles.map((f) => f.split('?')[0]));
+assert.deepEqual(servis.filter((f) => !precacheNus.has(f)), PAS_POUR_LE_TELEPHONE, 'fichiers absents de la liste hors ligne de sw.js');
+
 const admin = read('modules/admin-beta.js');
 assert.equal(/export const APP_VERSION = 'v/.test(admin), false, 'admin-beta.js doit importer APP_VERSION, pas le redéfinir');
 assert.match(read('app.js'), /import \{ APP_VERSION \} from '\.\/modules\/version\.js'/);
@@ -88,7 +96,7 @@ assert.match(db, /const DB_VERSION = 13;/, 'db.js doit déclarer DB_VERSION = 13
 const pkg = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));
 assert.equal(pkg.type, 'module', 'package.json doit déclarer "type": "module"');
-assert.ok(pkg.version.startsWith(APP_VERSION.replace(/^v/, '')), `package.json doit être en version ${APP_VERSION}`);
+assert.equal(pkg.version, APP_VERSION.replace(/^v/, ''), `package.json doit être en version ${APP_VERSION}`);
 assert.equal(lock.version, pkg.version, 'package-lock.json doit rester aligné sur package.json');
 assert.equal(lock.packages[''].version, pkg.version, 'le paquet racine du lockfile doit rester aligné sur package.json');
 

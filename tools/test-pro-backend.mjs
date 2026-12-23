@@ -136,7 +136,8 @@ assert.equal(normalizeProChildRow({ patient_code: 'KALI-0000' }), null, 'code am
 assert.equal(normalizeProChildRow({ patient_code: 'PRENOM' }), null);
 assert.equal(normalizeProChildRow(null), null);
 
-// --- 6. Isolation RLS : un praticien ne voit jamais les dossiers d'un autre ---------
+// --- 6. Isolation : le contrat attendu, écrit dans un petit magasin de test ----------
+// Lecture T08 : cette partie vérifie pro-child-store.mjs (un modèle), pas le serveur. Le vrai SQL est contrôlé en 6 bis.
 const store = createProChildStore({
   accounts: [
     { id: 'pro-a', status: 'active' },
@@ -182,14 +183,60 @@ assert.throws(
 quotaStore.archive('pro-quota', quotaRows[0].id);
 assert.ok(quotaStore.create('pro-quota', { patientCode: 'KALI-Y9Y9' }), 'un dossier archivé libère une place');
 
+// --- 6 bis. Isolation dans le vrai SQL : la DERNIÈRE version de chaque fonction ouverte aux praticiens ---
+const dossierSql = path.join(ROOT, 'supabase/migrations');
+const migrations = fs.readdirSync(dossierSql).filter((name) => name.endsWith('.sql')).sort();
+const sansCommentaires = (texte) => texte.replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((ligne) => ligne.replace(/--.*$/, '')).join('\n');
+const toutSql = migrations.map((name) => sansCommentaires(fs.readFileSync(path.join(dossierSql, name), 'utf8')));
+const fonctions = new Map();
+for (const texte of toutSql) {
+  for (const [, nom, balise, corps] of texte.matchAll(/create or replace function public\.(\w+)\s*\([\s\S]*?\bas\s+(\$\w*\$)([\s\S]*?)\2/gi)) fonctions.set(nom, { corps, balise });
+}
+const SIEN = /pro_id\s*=\s*(?:v_uid|auth\.uid\(\))/;
+const PRATICIEN = {
+  kalimati_pro_children_list: SIEN,
+  kalimati_pro_child_create: SIEN,
+  kalimati_pro_child_archive: SIEN,
+  kalimati_pro_child_unarchive: SIEN,
+  kalimati_pro_child_revoke: SIEN,
+  kalimati_pro_followup_put_many: SIEN,
+  kalimati_pro_followup_list: SIEN,
+  kalimati_pro_me: /a\.id\s*=\s*auth\.uid\(\)/,
+};
+for (const [nom, attendu] of Object.entries(PRATICIEN)) {
+  const fonction = fonctions.get(nom);
+  assert.ok(fonction, `SQL : ${nom} doit exister`);
+  assert.match(fonction.corps, attendu, `SQL : ${nom} ne touche que les dossiers du praticien connecté`);
+  assert.match(fonction.corps, /auth\.uid\(\)/, `SQL : ${nom} lit le compte connecté`);
+  // Chaque lecture, modification ou effacement de dossiers porte le filtre : autant de filtres que d'accès à la table.
+  const acces = (fonction.corps.match(/\b(?:from|update|delete from)\s+public\.kalimati_pro_children\b/g) || []).length;
+  const filtres = (fonction.corps.match(new RegExp(SIEN.source, 'g')) || []).length;
+  assert.ok(filtres >= acces, `SQL : ${nom}, ${acces} accès aux dossiers pour ${filtres} filtre(s)`);
+}
+// Une fonction pro nouvelle doit être ajoutée ici (ou être réservée au serveur, à l'administrateur ou à un déclencheur).
+const RESERVEES = ['kalimati_pro_on_auth_user_created', 'kalimati_pro_is_active', 'kalimati_pro_require_active', 'kalimati_pro_followups_require_active', 'kalimati_pro_followups_check', 'kalimati_pro_purge_retention'];
+assert.deepEqual([...fonctions.keys()].filter((nom) => nom.startsWith('kalimati_pro_') && !(nom in PRATICIEN)).sort(), [...RESERVEES].sort(),
+  'SQL : toute nouvelle fonction kalimati_pro_… doit être classée dans ce test');
+// Toutes les tables, dans toutes les migrations : RLS allumée, jamais éteinte, et aucune politique qui rouvrirait un accès direct.
+const sqlEntier = toutSql.join('\n');
+const tables = [...new Set([...sqlEntier.matchAll(/create table (?:if not exists )?public\.(\w+)/gi)].map((match) => match[1]))];
+assert.ok(tables.length >= 5, `SQL : ${tables.length} tables trouvées`);
+for (const table of tables) assert.match(sqlEntier, new RegExp(`alter table public\\.${table}\\s+enable row level security`, 'i'), `SQL : RLS allumée sur ${table}`);
+assert.doesNotMatch(sqlEntier, /disable row level security|create policy/i, 'SQL : aucune migration ne rouvre un accès direct');
+
 // --- 7. Invariants statiques : pseudonymisation et aucune lecture interdite ---------
 const backend = read('modules/pro-backend.js');
 assert.match(backend, /normalizeFollowup/, 'pro-backend doit passer chaque fiche par normalizeFollowup');
 assert.match(backend, /snapshotOfCard/, 'pro-backend doit blanchir chaque instantané');
 assert.doesNotMatch(backend, /getAllCards|getAllLifeBook|getLifeBook|recordings|getRecordingsOf/,
   'la liaison praticien ne lit ni cartes, ni cahier de vie, ni voix');
-assert.doesNotMatch(read('modules/cabinet.js'), /\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon|\.supabase\.co/,
-  'le cabinet reste une vue hors ligne : le réseau vit dans pro-backend/pro-auth');
+// Lecture T08 : le cabinet est découpé en plusieurs fichiers ; tous sont lus, et l'enveloppe net-fetch.js compte comme du réseau.
+const cabinet = fs.readdirSync(path.join(ROOT, 'modules')).filter((name) => /^(?:cabinet.*|dossiers-cabinet)\.js$/.test(name));
+assert.ok(cabinet.includes('cabinet.js') && cabinet.length >= 6, `fichiers du cabinet trouvés (${cabinet.length})`);
+for (const name of cabinet) {
+  assert.doesNotMatch(read(`modules/${name}`), /\bfetch\w*\s*\(|net-fetch\.js|XMLHttpRequest|sendBeacon|\.supabase\.co/,
+    `${name} : le cabinet reste une vue hors ligne ; le réseau vit dans pro-backend/pro-auth`);
+}
 
 const migration = fs.readdirSync(path.join(ROOT, 'supabase/migrations')).find((name) => name.includes('lot_pro_backend'));
 assert.ok(migration, 'la migration du Lot Pro doit exister');
@@ -308,9 +355,9 @@ assert.equal(applyServerNickname(emptyRecord, '   '), emptyRecord, 'M-04 : un su
 assert.equal(applyServerNickname(null, 'Ancien'), null, 'M-04 : sans fiche locale, rien n’est inventé');
 
 // M-02 : le surnom tapé est écrit dans la fiche locale, jamais par-dessus un surnom existant.
-const createdLocal = withLocalNickname(null, 'KALI-9X2B', '  Mounir  ');
+const createdLocal = withLocalNickname(null, 'KALI-9X2B', '  Zouzou  ');
 assert.equal(createdLocal.code, 'KALI-9X2B');
-assert.equal(createdLocal.label, 'Mounir', 'M-02 : le surnom est rattaché au code KALI-XXXX');
+assert.equal(createdLocal.label, 'Zouzou', 'M-02 : le surnom est rattaché au code KALI-XXXX');
 assert.equal(createdLocal.labelIsPlaceholder, false);
 assert.deepEqual(createdLocal.snapshots, []);
 assert.equal(withLocalNickname(localRecord, localRecord.code, 'Nouveau'), localRecord,

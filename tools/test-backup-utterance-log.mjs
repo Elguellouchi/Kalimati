@@ -115,7 +115,12 @@ await check('un fichier chiffré avec opt-in se restaure sans texte de mot en cl
     cards: [], utteranceLogs: [entry(recentDay, 'u-1764000000000-eeeeeeee')],
   });
   const encrypted = await encryptBackupFile(file, password);
-  assert.equal((await encrypted.text()).includes('w-neutre-a'), false);
+  const encryptedText = await encrypted.text();
+  assert.equal(encryptedText.includes('w-neutre-a'), false);
+  // Le contenu est en base64 : on l'ouvre avant de chercher, sinon un fichier non chiffré passerait aussi.
+  const opened = Buffer.from(JSON.parse(encryptedText).ciphertext, 'base64').toString('latin1');
+  assert.ok(opened.length > 100, 'le contenu chiffré est bien dans le fichier');
+  assert.equal(/w-neutre-a|utteranceLogs/.test(opened), false, 'aucun mot lisible sous le base64');
   assert.deepEqual((await readBackup(encrypted, password)).utteranceLogs, [entry(recentDay, 'u-1764000000000-eeeeeeee')]);
 });
 

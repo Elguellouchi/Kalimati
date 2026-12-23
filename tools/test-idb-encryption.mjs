@@ -2,7 +2,7 @@
 /**
  * Lot 11 (LSec-05 à LSec-08) : chiffrement au repos dans IndexedDB.
  * Vérifie :
- *  1. une carte écrite (photo + voix par langue) est chiffrée dans la base : aucun octet en clair ;
+ *  1. une carte écrite (photo + vidéo + voix par langue) est chiffrée dans la base : aucun octet en clair ;
  *  2. les champs non sensibles (texte, place, wordId) restent en clair pour les requêtes ;
  *  3. la relecture rend des Blobs identiques (octet pour octet) ;
  *  4. les voix (recordings), photos personnalisées (visual_overrides) et le cahier de vie le sont aussi ;
@@ -146,9 +146,11 @@ const database = {
   onversionchange: null,
 };
 
+const ouvertures = []; // version demandée à chaque ouverture de la base
 globalThis.indexedDB = {
   databases: async () => Array.from(state.keys()).map((name) => ({ name })),
-  open() {
+  open(name, version) {
+    ouvertures.push(version);
     const request = new FakeRequest();
     const txn = makeTransaction();
     database._txn = txn;
@@ -190,9 +192,11 @@ async function assertSameBlob(actual, expected, label) {
 const photo = blobOf([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4], 'image/png');
 const frenchVoice = blobOf([9, 8, 7, 6, 5], 'audio/mpeg');
 const darijaVoice = blobOf([4, 3, 2, 1], 'audio/mpeg');
+const video = blobOf([0x1a, 0x45, 0xdf, 0xa3, 7, 7], 'video/webm');
 
 await check('la base s\'ouvre en v13 et crée les magasins', async () => {
   await db.getSetting('cols');
+  assert.deepEqual([...new Set(ouvertures)], [13], 'la base est ouverte en version 13');
   for (const name of ['cards', 'settings', 'recordings', 'visual_overrides', 'life_book']) {
     assert.ok(state.has(name), `magasin attendu : ${name}`);
   }
@@ -201,13 +205,18 @@ await check('la base s\'ouvre en v13 et crée les magasins', async () => {
 await check('carte : photo et voix chiffrées, texte et place en clair', async () => {
   await db.putCard({
     id: 'c1', fr: 'chat', cat: 'animaux', gridRow: 2, gridCol: 3, wordId: 'w-chat',
-    photo, audios: { fr: frenchVoice, dr: darijaVoice },
+    photo, video, audios: { fr: frenchVoice, dr: darijaVoice },
   });
   const raw = rawCards().get('c1');
   assert.equal(raw.fr, 'chat', 'le texte reste en clair');
   assert.equal(raw.gridRow, 2, 'la place reste en clair');
   assert.equal(raw.wordId, 'w-chat', 'le wordId reste en clair');
   assert.ok(idbCrypto.isEnvelope(raw.photo), 'la photo est un paquet chiffré');
+  assert.ok(idbCrypto.isEnvelope(raw.video), 'la vidéo est un paquet chiffré');
+  for (const [nom, paquet, clair] of [['photo', raw.photo, photo], ['voix', raw.audios.fr, frenchVoice]]) {
+    const octets = Buffer.from(await clair.arrayBuffer());
+    assert.equal(Buffer.from(paquet.ciphertext, 'base64').includes(octets), false, `${nom} : aucun octet en clair dans la base`);
+  }
   assert.ok(idbCrypto.isEnvelope(raw.audios.fr), 'la voix française est un paquet chiffré');
   assert.ok(idbCrypto.isEnvelope(raw.audios.dr), 'la voix darija est un paquet chiffré');
 });
@@ -261,6 +270,19 @@ await check('ancienne donnée en clair : chiffrée une seule fois, sans perte', 
   const card = await db.getCard('old-1');
   await assertSameBlob(card.photo, photo, 'photo ancienne relue');
   assert.deepEqual(await db.encryptSensitiveAtRest(), { skipped: true }, 'la migration ne repasse pas');
+});
+
+// Lot AL (T05) : db.js reconnaissait un fichier à sa taille et à son type. Deux voix de la même taille devenaient la même voix.
+await check('ancienne carte avec deux voix de la même taille : chacune garde la sienne', async () => {
+  const voixFr = blobOf([1, 1, 1, 1, 1], 'audio/webm');
+  const voixDr = blobOf([2, 2, 2, 2, 2], 'audio/webm');
+  rawCards().set('old-2', { id: 'old-2', fr: 'pain', audios: { fr: voixFr, dr: voixDr } });
+  await db.deleteSetting('idbEncryptionMigrated');
+  await db.encryptSensitiveAtRest();
+  const card = await db.getCard('old-2');
+  await assertSameBlob(card.audios.fr, voixFr, 'voix française');
+  await assertSameBlob(card.audios.dr, voixDr, 'voix darija');
+  rawCards().delete('old-2');
 });
 
 await check('renouvellement de clé : la clé change, les données restent lisibles', async () => {

@@ -128,7 +128,7 @@ ok(cardsFromShare(structure, { cat: 'interdit', cols: 3, now: 3000 }).cards.ever
 // ---------- 5. Aucun appel réseau dans le module de lien ni dans son interface ----------
 for (const rel of ['modules/share-link.js', 'modules/share-ui.js', 'modules/setting-sheet.js']) {
   const source = read(rel);
-  for (const call of [/\bfetch\s*\(/, /\bXMLHttpRequest\b/, /\bsendBeacon\b/, /\bWebSocket\b/, /\bEventSource\b/]) {
+  for (const call of [/\bfetch\w*\s*\(/, /net-fetch\.js/, /\bXMLHttpRequest\b/, /\bsendBeacon\b/, /\bWebSocket\b/, /\bEventSource\b/]) {
     ok(!call.test(source), `${rel} ne fait aucun appel réseau (${call})`);
   }
 }
@@ -144,6 +144,8 @@ ok(modelText.includes('Langue : Français'), 'la langue est sur la fiche');
 ok(modelText.includes('Moyennes (4 colonnes)'), 'la taille des cases est sur la fiche');
 ok(modelText.includes('Mode étude : activé'), 'le mode étude est sur la fiche');
 ok(modelText.includes('1. Maman') && modelText.includes('2. Manger'), 'les mots de la grille sont sur la fiche');
+ok(!modelText.includes('SECRET'), 'ni photo, ni voix, ni phrase personnelle sur la fiche');
+ok(buildSettingSheetModel({ cards: [cartesPrenom[0]] }).lines.join('\n').includes('1. Moi') && !buildSettingSheetModel({ cards: [cartesPrenom[0]] }).lines.join('\n').includes(SECRET), 'la carte « Prénom (Moi) » devient « Moi » sur la fiche');
 ok(modelText.includes('Aucune donnée de l’enfant n’a été envoyée'), 'la fiche rappelle qu’aucune donnée n’est partie');
 const pdf = buildSettingSheetPdf(model);
 const text = Buffer.from(pdf).toString('latin1');

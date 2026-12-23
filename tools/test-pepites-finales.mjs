@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { WARDROBE, cleanWardrobe, coinsLeft, buyItem, toggleWear } from '../modules/wardrobe-data.js';
 import { cleanVideos, videoProblem, videoBlobKey, newVideoId, VIDEO_SETTING_KEY } from '../modules/model-videos.js';
 import { smoothMouth, maskPose, countBursts, MASKS } from '../modules/voice-mask-data.js';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { appSource } from './app-source.mjs';
 
 const ok = (m) => console.log(`✓ ${m}`);
@@ -43,8 +43,12 @@ ok('vidéo vérifiée avant enregistrement');
 const app = appSource(); // v10.42 : app.js + ses modules découpés
 const exported = app.match(/const EXPORTED_SETTINGS = \[([\s\S]*?)\];/)[1];
 assert.ok(!exported.includes(VIDEO_SETTING_KEY) && !exported.includes('modelVideo'));
-const sync = readFileSync(new URL('../modules/cloud-sync.js', import.meta.url), 'utf8');
-assert.ok(!sync.includes('modelVideo'));
+// Lecture T08 : cloud-sync.js est découpé depuis le Lot AL ; tous les fichiers qui composent le paquet sont lus.
+const dossier = new URL('../modules/', import.meta.url);
+const synchro = [...readdirSync(dossier).filter((name) => /^sync-.*\.js$/.test(name)), 'cloud-sync.js', 'donnees-famille.js'];
+assert.ok(synchro.length >= 5, 'les fichiers de la synchro sont trouvés');
+for (const name of synchro) assert.ok(!readFileSync(new URL(name, dossier), 'utf8').includes('modelVideo'), `${name} ne parle pas des vidéos modèles`);
+assert.ok(!readFileSync(new URL('../backup.js', import.meta.url), 'utf8').includes('modelVideo'), 'backup.js ne parle pas des vidéos modèles');
 ok('vidéos absentes de la sauvegarde et de la synchro');
 
 // Masque
@@ -64,6 +68,6 @@ ok('les paroles sont comptées une à une');
 assert.ok(MASKS.length >= 4);
 // Le masque n'enregistre rien.
 const mask = readFileSync(new URL('../modules/voice-mask.js', import.meta.url), 'utf8');
-assert.ok(!/MediaRecorder|record\s*:\s*true|fetch\(|toDataURL|toBlob/.test(mask));
+assert.ok(!/MediaRecorder|record\s*:\s*true|\bfetch\w*\s*\(|net-fetch|sendBeacon|XMLHttpRequest|toDataURL|toBlob/.test(mask));
 ok('le masque n’enregistre ni n’envoie rien');
 console.log('test-pepites-finales : OK');

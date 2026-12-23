@@ -292,10 +292,8 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
 
 export async function forgetPlanDraft(code) {
   try {
-    const raw = await db.getSetting(DRAFTS_KEY);
-    const drafts = normalizeDrafts(raw);
-    if (!draftFor(drafts, code)) return;
-    await db.setSetting(DRAFTS_KEY, removeDraft(drafts, code));
+    // Lot AL (T06-07) : relu et réécrit d'un seul coup ; le plan gardé au même instant pour un autre dossier n'est pas perdu.
+    await db.updateSetting(DRAFTS_KEY, (kept) => (draftFor(normalizeDrafts(kept), code) ? removeDraft(kept, code) : undefined));
   } catch (error) {
     warn('plan_draft_forget_failed', error);
   }

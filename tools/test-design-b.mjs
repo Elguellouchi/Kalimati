@@ -30,7 +30,8 @@ assert.equal(sanitizeOnboardingDraft({ lang: 'fr', selection: ['a'], step: 9, at
 
 // --- 2. L'encart de première ouverture est hors du flux enfant ---------------------
 const home = read('modules/views-home.js');
-assert.ok(home.indexOf('app.onboardingCallout?.()') < home.indexOf("class: 'home-grid'"),
+const encartAt = home.indexOf('app.onboardingCallout?.()');
+assert.ok(encartAt >= 0 && encartAt < home.indexOf("class: 'home-grid'"),
   'l’encart de première ouverture doit précéder la grille enfant');
 has('modules/onboarding.js', /onboarding-callout--first-run/, 'l’encart doit avoir sa classe de première ouverture');
 has('modules/onboarding.js', /onboarding-restore/, 'l’encart doit proposer « J’ai déjà une sauvegarde »');
@@ -39,7 +40,7 @@ has('modules/views-home.js', /parent-mode-banner/, 'le mode parent doit avoir so
 has('modules/views-home.js', /adult-door/, 'une seule porte adulte doit exister');
 has('modules/views-home.js', /'aria-pressed': String\(state\.parent\)/, 'la porte doit dire si le cadenas est ouvert');
 has('modules/views-home.js', /state\.parent \? h\('button', \{ type: 'button', class: 'home-adult home-therapist'/, 'l’espace thérapeute reste accessible en mode parent');
-has('modules/views-home.js', /Sauvegarde il y a|Sauvegardé aujourd|Jamais sauvegardé/, 'la porte doit rappeler l’âge de la sauvegarde');
+for (const texte of ['Sauvegarde il y a', 'Sauvegardé aujourd', 'Jamais sauvegardé']) assert.ok(home.includes(texte), `la porte doit rappeler l’âge de la sauvegarde : ${texte}`);
 
 // --- 3. Onboarding : CTA lisible, wordId, reprise ----------------------------------
 const onboarding = read('modules/onboarding.js');

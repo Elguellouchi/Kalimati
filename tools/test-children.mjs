@@ -25,6 +25,12 @@ mem.set('kalimati-active-child', 'cinconnu1');
 ok(P.activeChildId() === 'main', 'enfant inconnu dans le réglage : retour au premier enfant');
 ok(P.cleanChildren([{ id: 'cabcde', name: 'x'.repeat(50) }, { id: 'bad id' }, null]).length === 2, 'liste nettoyée (premier enfant toujours présent)');
 
+ok(P.cleanChildren([{ id: 'cabcde', name: 'x'.repeat(50) }]).find((c) => c.id === 'cabcde').name.length === 30, 'prénom trop long coupé à 30 signes');
+ok(P.cleanChildren([{ id: 'cabcde', name: 'A' }, { id: 'cabcde', name: 'B' }]).filter((c) => c.id === 'cabcde').length === 1, 'le même enfant n’est jamais deux fois dans la liste');
+let ajoutes = 0;
+while (ajoutes < 20 && P.addChild(`Enfant ${ajoutes}`, '🙂', 1795440001000 + ajoutes)) ajoutes += 1;
+ok(P.listChildren().length === 8 && P.childrenFull() && P.addChild('Un de trop', '🙂', 1795440009000) === null, 'huit enfants au plus, le neuvième est refusé sans rien perdre');
+
 // Lot 2 (L2-01) : une base v10 remplie passe en v11 en gardant la place actuelle de chaque carte.
 const DB = await import('../db.js');
 const migrated = DB.upgradeCardToV11({ id: 'c-base-test', cat: 'base', gridRow: 3, gridCol: 2, positions: undefined }, 4);

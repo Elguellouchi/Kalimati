@@ -16,13 +16,14 @@ assert.deepEqual(sortByLocale(['Zèbre', 'école', 'apple'], 'fr'), ['apple', '�
 // Chinois : ordre pinyin de la locale zh-CN.
 assert.deepEqual(sortByLocale(['张', '李', '王'], 'zh'), ['李', '王', '张']);
 
-// Tamazight : le tri reste stable et ne perd aucun élément.
+// Tamazight : ordre de l'alphabet tifinagh, stable, sans perdre d'élément ni changer la liste reçue.
 const tifinagh = ['ⵣ', 'ⴰ', 'ⵎ', 'ⵉ'];
 const once = sortByLocale(tifinagh, 'shi');
 const twice = sortByLocale(tifinagh, 'shi');
 assert.deepEqual(once, twice);
 assert.equal(once.length, tifinagh.length);
-assert.deepEqual([...once].sort(), [...tifinagh].sort());
+assert.deepEqual(once, ['ⴰ', 'ⵉ', 'ⵎ', 'ⵣ'], 'ordre tifinagh');
+assert.deepEqual(tifinagh, ['ⵣ', 'ⴰ', 'ⵎ', 'ⵉ'], 'la liste reçue ne change pas');
 
 // Un sous-ensemble d'objectifs suit aussi la locale (majuscules et accents ignorés).
 const goals = [

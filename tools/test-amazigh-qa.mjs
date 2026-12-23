@@ -66,7 +66,10 @@ async function main() {
   const lexSrc = read('modules/amazigh-lexicon.js') + read('modules/amazigh-lexicon-data.js');
   const pairRe = /\{ lat: '([^']*)', tif: '([^']*)' \}/g;
   await check('Tifinagh = lettres latines (lexique)', () => {
-    const bad = [...lexSrc.matchAll(pairRe)].filter((m) => toTifinagh(m[1]) !== m[2].normalize('NFC'));
+    const pairs = [...lexSrc.matchAll(pairRe)];
+    // Sans ce nombre, un changement d'écriture du fichier (guillemets, ordre) rendait la liste vide et le contrôle passait.
+    assert.ok(pairs.length >= 400, `seulement ${pairs.length} mots trouvés`);
+    const bad = pairs.filter((m) => toTifinagh(m[1]) !== m[2].normalize('NFC'));
     assert.equal(bad.length, 0, bad.map((m) => `${m[1]} -> ${m[2]} (attendu ${toTifinagh(m[1])})`).join('\n'));
   });
 
@@ -199,6 +202,7 @@ async function main() {
         assert.ok(fs.existsSync(path.join(ROOT, 'voix/LICENCE-voix-amazighes.txt')), 'voix/LICENCE-voix-amazighes.txt absent');
       }
     }
+    assert.equal(packs, VARIETIES.length, 'un pack de voix publié a disparu (voix/amz-*-index.json)');
     console.log(`   (${packs} pack(s) de voix vérifié(s))`);
   });
 

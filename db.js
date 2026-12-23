@@ -731,7 +731,12 @@ async function encryptStoredRecord(store, first) {
       stored.onsuccess = guard(() => {
         now = stored.result || null;
         if (!now || cleanKey(current.result) !== key) return;
-        const next = idbCrypto.replaceSensitive(store, now, (value) => (ready.find(([blob]) => sameFile(blob, value)) || [null, value])[1]);
+        // Lot AL (T05-38) : deux voix de même taille se ressemblent ; chaque fichier préparé ne sert donc qu'une fois, dans l'ordre de la fiche.
+        const restants = [...ready];
+        const next = idbCrypto.replaceSensitive(store, now, (value) => {
+          const i = restants.findIndex(([blob]) => sameFile(blob, value));
+          return i < 0 ? value : restants.splice(i, 1)[0][1];
+        });
         if (next !== now) { open(store).put(next); now = next; }
       });
       return () => now;

@@ -78,7 +78,7 @@ export function darijaOf(fr, id = '') {
 
 // Lot AE : les nombres se disent en darija (« 2 » → جوج), jamais « deux » par la voix française.
 const NUMBERS_DR = 'زيرو واحد جوج تلاتة ربعة خمسة ستة سبعة تمنية تسعود عشرة حداش طناش تلاتاش ربعتاش خمستاش ستاش سبعتاش تمنتاش تسعتاش عشرين'.split(' ');
-export const numbersInDarija = (text) => String(text || '').replace(/(^|[^\d.,/%])(\d{1,2})(?![\d%/]|[.,]\d)/g, (all, before, n) => (NUMBERS_DR[Number(n)] ? before + NUMBERS_DR[Number(n)] : all));
+export const numbersInDarija = (text) => String(text || '').replace(/(^|[^\d.,/%:])(\d{1,2})(?![\d%/]|[.,:]\d)/g, (all, before, n) => (NUMBERS_DR[Number(n)] ? before + NUMBERS_DR[Number(n)] : all));
 
 const missing = new Set();
 export const missingDarijaWords = () => [...missing];

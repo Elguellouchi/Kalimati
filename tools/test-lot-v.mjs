@@ -42,7 +42,9 @@ globalThis.Capacitor = {
 assert.equal(bridge.isNativeApp(), true);
 assert.equal(bridge.nativePlatform(), 'android');
 assert.equal(await bridge.nativeSpeak('Manger', { lang: 'fr', tts: 'fr-FR', rate: 0.9 }), true);
-assert.deepEqual(calls[0].plugin, 'TextToSpeech');
+assert.equal(calls[0].plugin, 'TextToSpeech');
+assert.equal(calls[0].method, 'speak');
+assert.equal(calls[0].options.text, 'Manger');
 assert.equal(calls[0].options.lang, 'fr-FR');
 assert.equal(calls[0].options.rate, 0.9);
 assert.equal(await bridge.nativeSpeak('ناكل', { lang: 'dr' }), true);
@@ -56,11 +58,14 @@ globalThis.FileReader ??= class {
 };
 const file = new File(['{"ok":true}'], 'kalimati sauvegarde/../x.json', { type: 'application/json' });
 assert.equal(await bridge.nativeSaveFile(file), 'shared');
+assert.equal(calls.length, 2, 'écrire puis partager, rien d’autre');
 assert.equal(calls[0].plugin, 'Filesystem');
+assert.equal(calls[0].method, 'writeFile');
 assert.equal(calls[0].options.directory, 'CACHE', 'le fichier reste dans le cache privé de l’appli');
 assert.doesNotMatch(calls[0].options.path, /\/|\.\.\//, 'nom de fichier nettoyé');
 assert.equal(Buffer.from(calls[0].options.data, 'base64').toString(), '{"ok":true}');
 assert.equal(calls[1].plugin, 'Share');
+assert.equal(calls[1].method, 'share');
 assert.deepEqual(calls[1].options.files, ['file:///cache/kalimati.json']);
 delete globalThis.Capacitor;
 ok('L V-03 — sauvegarde et exports : cache privé puis feuille de partage');
@@ -103,8 +108,15 @@ ok('L V-06 — fichiers embarqués, débogage coupé, pas de détour réseau');
 const manifest = read('mobile/android/app/src/main/AndroidManifest.xml');
 assert.match(manifest, /android:allowBackup="false"/);
 assert.match(manifest, /android:dataExtractionRules="@xml\/data_extraction_rules"/);
-assert.ok(exists('mobile/android/app/src/main/res/xml/data_extraction_rules.xml'));
-for (const permission of ['INTERNET', 'RECORD_AUDIO', 'CAMERA']) assert.match(manifest, new RegExp(`android.permission.${permission}`));
+const regles = read('mobile/android/app/src/main/res/xml/data_extraction_rules.xml');
+for (const bloc of ['cloud-backup', 'device-transfer']) {
+  const contenu = regles.split(`<${bloc}>`)[1]?.split(`</${bloc}>`)[0] || '';
+  for (const domaine of ['root', 'file', 'database', 'sharedpref', 'external']) assert.ok(contenu.includes(`<exclude domain="${domaine}"`), `${bloc} : « ${domaine} » doit être exclu`);
+  assert.doesNotMatch(contenu, /<include/, `${bloc} : rien n’est ajouté`);
+}
+// La liste entière : une permission ajoutée plus tard doit être voulue, puis écrite ici.
+const permissions = [...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1].replace('android.permission.', ''));
+assert.deepEqual(permissions.sort(), ['CAMERA', 'INTERNET', 'MODIFY_AUDIO_SETTINGS', 'RECORD_AUDIO'], 'seules permissions demandées');
 assert.doesNotMatch(manifest, /ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_CONTACTS|AD_ID/, 'aucune permission de localisation, contacts ou publicité');
 assert.match(manifest, /android.intent.action.TTS_SERVICE/);
 const gradle = read('mobile/android/app/build.gradle');
@@ -118,7 +130,8 @@ for (const key of ['NSMicrophoneUsageDescription', 'NSCameraUsageDescription', '
   assert.match(plist, new RegExp(`<key>${key}</key>\\s*<string>[^<]{20,}</string>`), `${key} doit être expliqué`);
 }
 const pbx = read('mobile/ios/App/App.xcodeproj/project.pbxproj');
-assert.equal((pbx.match(/MARKETING_VERSION = 11.06;/g) || []).length, 2);
+assert.deepEqual(pbx.match(/MARKETING_VERSION = [^;]+;/g), Array(2).fill('MARKETING_VERSION = 11.06;'), 'la même version partout');
+assert.deepEqual(pbx.match(/CURRENT_PROJECT_VERSION = [^;]+;/g), Array(2).fill('CURRENT_PROJECT_VERSION = 1106;'), 'le même numéro de fabrication partout');
 assert.match(pbx, /PRODUCT_BUNDLE_IDENTIFIER = ma\.kalimati\.app;/);
 ok('L V-08 — iOS : micro, caméra et photos expliqués, version 11.06');
 

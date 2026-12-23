@@ -43,6 +43,7 @@ const similarPath = load('/Kalimati/essai-copie/');
 // Lot Vercel : sur une autre adresse, les liens renvoient vers cette même adresse.
 const vercelMain = load('/', 'https://kalimati-app.vercel.app');
 const vercelTrial = load('/essai/', 'https://kalimati-app.vercel.app');
+const site = load('/', 'https://app.kalimati.ma'); // l'adresse des familles
 const pagesWithOrigin = load('/Kalimati/essai/', 'https://elguellouchi.github.io');
 
 assert.equal(main.voiceCachePrefix(), 'kalimati-amazigh-voices-');
@@ -71,6 +72,8 @@ assert.equal(pagesWithOrigin.testAdmin.BASE_APP_URL, 'https://elguellouchi.githu
 assert.equal(vercelMain.testAdmin.buildInviteUrl('KALI-TEST'), 'https://kalimati-app.vercel.app/?invite=KALI-TEST');
 assert.equal(vercelTrial.testAdmin.buildTeamUrl('KALI-TEST-AVS'), 'https://kalimati-app.vercel.app/essai/?team=KALI-TEST-AVS');
 assert.equal(vercelTrial.appBaseUrl(), 'https://kalimati-app.vercel.app/');
+assert.equal(site.testAdmin.buildInviteUrl('KALI-TEST'), 'https://app.kalimati.ma/?invite=KALI-TEST');
+assert.equal(site.voiceCachePrefix(), 'kalimati-amazigh-voices-');
 
 assert.match(voicePacks, /import \{ voiceCachePrefix \} from '\.\/voice-cache\.js'/);
 assert.match(voicePacks, /export const VOICE_CACHE_PREFIX = voiceCachePrefix\(\)/);

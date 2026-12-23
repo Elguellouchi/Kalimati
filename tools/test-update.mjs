@@ -2,8 +2,8 @@
 // Sur iPhone, un rechargement automatique pendant l'utilisation laissait IndexedDB
 // endormie (écran vide) et pouvait se répéter.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSource } from './app-source.mjs';
 
@@ -13,7 +13,10 @@ const has = (rel, pattern, message) => assert.match(read(rel), pattern, message)
 const lacks = (rel, pattern, message) => assert.doesNotMatch(read(rel), pattern, message);
 
 // 1. Le service worker attend son tour : aucun skipWaiting à l'installation.
-lacks('sw.js', /await self\.skipWaiting\(\)/, 'sw.js ne doit plus prendre la main pendant l’utilisation');
+// Lecture T08 : une seule prise de main dans tout le fichier, celle du message. Avant, seule l'écriture « await self.skipWaiting() » était refusée :
+// la même ligne sans « await » serait passée.
+const swSource = read('sw.js').split('\n').map((line) => line.replace(/(^|\s)\/\/.*$/, '')).join('\n');
+assert.equal((swSource.match(/skipWaiting/g) || []).length, 1, 'sw.js ne doit plus prendre la main pendant l’utilisation : un seul appel, à la demande');
 has('sw.js', /SKIP_WAITING/, 'sw.js doit accepter l’actualisation manuelle (SKIP_WAITING)');
 has('sw.js', /'\.\/modules\/app-update\.js'/, 'app-update.js doit être précaché');
 
@@ -25,7 +28,7 @@ has('modules/app-update.js', /export function updateBox/, 'app-update.js doit ex
 has('modules/app-update.js', /register\(['"]\.\/sw\.js['"]\s*,\s*\{\s*updateViaCache:\s*['"]none['"]\s*,\s*scope:\s*['"]\.\/['"]\s*,?\s*\}/, 'portée explicite du service worker');
 has('modules/dashboard.js', /updateBox\(\)/, 'Progrès doit proposer le bloc de mise à jour');
 has('modules/app-update.js', /Mise à jour de l’application/, 'le titre du bloc de mise à jour doit exister');
-lacks('modules/app-update.js', /Actualiser maintenant|setTimeout\s*\(/, 'aucune activation immédiate ni relance de secours');
+lacks('modules/app-update.js', /Actualiser maintenant|set(?:Timeout|Interval)\s*\(/, 'aucune activation immédiate ni relance de secours');
 
 for (const name of ['Element', 'DocumentFragment', 'Document']) globalThis[name] = class {};
 globalThis.Node = class {};
@@ -66,8 +69,7 @@ async function startHarness() {
   const harness = updateHarness();
   const { startAppUpdateWatch } = await import(`${pathToFileURL(path.join(ROOT, 'modules/app-update.js')).href}?test=${Date.now()}-${Math.random()}`);
   startAppUpdateWatch();
-  await Promise.resolve();
-  await Promise.resolve();
+  await new Promise((resolve) => { setImmediate(resolve); }); // l'inscription (promesse) est terminée, quel que soit le nombre d'étapes
   return harness;
 }
 
@@ -96,6 +98,37 @@ async function startHarness() {
 }
 
 // 3. Le réseau ne peut plus bloquer indéfiniment une ouverture.
-has('sw.js', /Gateway Timeout/, 'le service worker doit couper une requête qui ne répond jamais');
+// Lecture T08 : le vrai sw.js tourne avec un réseau muet et aucune copie gardée. Avant, seul le mot « Gateway Timeout » était cherché.
+{
+  const handlers = {};
+  let taken = 0;
+  const attentes = [];
+  const context = {
+    URL, Response, Headers, Request, Promise, console, Date,
+    self: {
+      location: new URL('https://app.test/sw.js'), navigator: { onLine: true }, skipWaiting: () => { taken += 1; },
+      addEventListener: (type, handler) => { handlers[type] = handler; },
+    },
+    caches: { open: async () => ({ match: async () => undefined, put: async () => {}, keys: async () => [] }), has: async () => false, match: async () => undefined },
+    fetch: () => new Promise(() => {}),
+    setTimeout: (fn, ms) => { attentes.push(ms); return setTimeout(fn, 5); }, // l'attente voulue est notée, puis raccourcie
+  };
+  vm.runInNewContext(read('sw.js'), context, { filename: 'sw.js' });
+  for (const [url, mode] of [['https://app.test/', 'navigate'], ['https://app.test/app.js', 'cors']]) {
+    attentes.length = 0;
+    let answer;
+    handlers.fetch({ request: { url, method: 'GET', mode, headers: new Headers() }, respondWith: (value) => { answer = value; }, waitUntil: () => {} });
+    const response = await Promise.race([answer, new Promise((resolve) => { setTimeout(() => resolve(null), 3000); })]);
+    assert.ok(response, `le service worker doit couper une requête qui ne répond jamais (${url})`);
+    assert.equal(response.status, 504);
+    assert.ok(attentes.reduce((somme, ms) => somme + ms, 0) <= 10000, `réponse en dix secondes au plus (${attentes.join(' + ')} ms)`);
+  }
+  // La nouvelle version prend la main seulement sur le message de l'application.
+  handlers.message({ data: { type: 'AUTRE' } });
+  handlers.message({ data: null });
+  assert.equal(taken, 0, 'un autre message ne change rien');
+  handlers.message({ data: { type: 'SKIP_WAITING' } });
+  assert.equal(taken, 1, 'SKIP_WAITING active la nouvelle version');
+}
 
 console.log('Mise à jour en arrière-plan uniquement (L1-08) : contrôles passés.');

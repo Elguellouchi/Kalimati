@@ -7,7 +7,6 @@
  */
 
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSource } from './app-source.mjs';
@@ -43,6 +42,37 @@ async function main() {
   await policy.setTeamMode(false);
   assert.throws(() => policy.requireTeamMode('la synchronisation'), /Mode Socle Clinique/,
     'Revenir au mode strict doit refermer le réseau');
+
+  // Les verrous eux-mêmes, avec un faux internet qui compte les départs (le texte du code est relu plus bas).
+  const speechApi = await load('speech.js');
+  const arasaac = await load('modules/arasaac.js');
+  const bank = await load('modules/online-bank.js');
+  const departs = [];
+  const vraiFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => { departs.push(String(url?.url || url)); throw new TypeError('réseau coupé par le test'); };
+  Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, value: true });
+  const mot = (id) => ({ id: `test-mode-${id}`, fr: 'chat', wiki: 'Chat', emoji: '🐱' });
+  try {
+    speechApi.setCloudSpeechAllowed(true);
+    assert.equal(speechApi.isCloudSpeechAllowed(), false, 'Mode Socle : la voix Google refuse de s’allumer');
+    await bank.setOnlineLookupAllowed(true).catch(() => {}); // pas de base sous Node : le choix reste en mémoire
+    assert.equal(bank.isOnlineLookupAllowed(), false, 'Mode Socle : les images en ligne refusent de s’allumer');
+    await bank.fetchOnlineVisuals(mot('ferme'));
+    await assert.rejects(async () => arasaac.searchPictograms('chat'), /Mode Socle Clinique/);
+    await assert.rejects(async () => arasaac.downloadPictogram('1'), /Mode Socle Clinique/);
+    assert.deepEqual(departs, [], 'Mode Socle : aucun départ sur internet');
+    // Témoin : en Mode équipe, avec l'accord du parent, les mêmes appels partent bien. Puis le mode refermé coupe tout.
+    await policy.setTeamMode(true);
+    await bank.setOnlineLookupAllowed(true).catch(() => {});
+    await bank.fetchOnlineVisuals(mot('ouvert'));
+    assert.ok(departs.some((url) => url.includes('arasaac.org')) && departs.some((url) => url.includes('wikipedia.org')), 'témoin : le faux internet voit les départs');
+    await policy.setTeamMode(false);
+    departs.length = 0;
+    await bank.fetchOnlineVisuals(mot('referme'));
+    assert.deepEqual(departs, [], 'Mode équipe refermé : plus aucun départ, même si les images étaient permises');
+  } finally {
+    globalThis.fetch = vraiFetch;
+  }
 
   const cloudSync = read('modules/cloud-sync.js');
   assert.match(cloudSync, /export async function syncNowWithTeam[\s\S]{0,200}requireTeamMode\('la synchronisation avec l’équipe'\)/,
@@ -90,6 +120,11 @@ async function main() {
   const numbered = timer.timerVisualState(300, 600, true);
   assert.equal(numbered.fraction, 0.5, 'Option chiffrée : le disque suit le temps restant');
   assert.equal(numbered.showClock, true, 'Option chiffrée : les chiffres sont visibles');
+  // À mi-temps, « rempli » et « restant » valent tous les deux 0,5 : le début et la fin font la différence.
+  assert.equal(timer.timerVisualState(600, 600, true).fraction, 1, 'Option chiffrée : plein au départ');
+  assert.equal(timer.timerVisualState(0, 600, true).fraction, 0, 'Option chiffrée : vide à la fin');
+  assert.equal(timer.getTimerShowNumbers(), false, 'sans réglage du parent, aucun chiffre');
+  assert.equal(timer.timerVisualState(300, 600).showClock, false, 'le défaut suit ce réglage');
 
   const widgets = read('modules/widgets.js');
   assert.match(widgets, /export const DEFAULT_HINT_DELAY_SEC = 5;/, 'L’aide avant l’erreur doit être de 5 s par défaut');

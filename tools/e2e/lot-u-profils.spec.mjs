@@ -1,15 +1,11 @@
 // Lot U (v10.91) : dans un vrai navigateur — démarrage propre à chaque profil professionnel,
 // accueil adapté, profil modifiable en mode adulte. Aucun réseau, aucun compte.
 import { test, expect } from '@playwright/test';
-import { openTalkGrid } from './support.mjs';
+import { openTalkGrid, visibleCards, unlockParent, SANS_CACHES, disableOfflineCache } from './support.mjs';
 
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+});
 
 test('L U-e2e a — premier lancement : le parent garde un seul bouton principal, les pros ont leurs boutons', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -26,7 +22,7 @@ test('L U-e2e b — orthophoniste : langue, départ « cabinet », espace adulte
   const external = [];
   page.on('request', (req) => {
     const url = req.url();
-    if (!url.startsWith('http://127.0.0.1') && !url.startsWith('data:') && !url.startsWith('blob:')) external.push(url);
+    if (!url.startsWith('http://127.0.0.1') && !/^(data|blob|about):/.test(url)) external.push(url);
   });
   await page.goto('/');
   await page.locator('.profile-pro-btn[data-profile="ortho"]').click();
@@ -52,7 +48,7 @@ test('L U-e2e b — orthophoniste : langue, départ « cabinet », espace adulte
   await expect(page.locator('.onboarding-callout')).toHaveCount(0);
   await expect(page.locator('.profile-home[data-profile="ortho"]')).toBeVisible();
   await expect(page.locator('.profile-home-door[data-dest="cabinet"]')).toHaveClass(/is-locked/);
-  expect(external.filter((url) => !/supabase|arasaac|wiki/.test(url))).toEqual([]);
+  expect(external).toEqual([]); // sans exception : Supabase, ARASAAC et Wikipédia étaient écartés de ce contrôle
 });
 
 test('L U-e2e c — AVS / école : jeux cachés par défaut, grille ouverte', async ({ page }) => {
@@ -65,17 +61,23 @@ test('L U-e2e c — AVS / école : jeux cachés par défaut, grille ouverte', as
   await page.locator('#profile-next').click();
   await page.locator('#profile-finish').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
+  await expect(visibleCards(page).first()).toBeVisible(); // la grille est ouverte
   // Le réglage est écrit pendant la fin du démarrage : on attend qu'il soit en base.
   await expect.poll(() => page.evaluate(async () => (await (await import('/db.js')).getSetting('studyMode'))), { timeout: 10_000 }).toBe(true);
+  await expect(page.locator('#spaces [data-space="session"]')).toHaveCount(0); // les jeux sont cachés tout de suite…
   await page.goto('/');
   await expect(page.locator('.profile-home[data-profile="ecole"]')).toBeVisible();
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await expect(page.locator('.home-grid .tile-play, #spaces [data-space="session"]')).toHaveCount(0); // … et à l'ouverture suivante
 });
 
 test('L U-e2e d — mode adulte : la ligne « Profil de cet appareil » change le profil sans rien effacer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Comme les autres parcours adultes : application prête (grille ouverte), puis cadenas, puis Accueil.
   await openTalkGrid(page);
-  const before = await page.evaluate(async () => (await (await import('/db.js')).getAllCards?.())?.length ?? null);
+  const cardIds = () => page.evaluate(async () => (await (await import('/db.js')).getAllCards()).map((card) => card.id).sort());
+  const before = await cardIds();
+  expect(before.length).toBeGreaterThan(0);
   await unlockParent(page);
   await page.locator('#spaces [data-space="home"]').click();
   const line = page.locator('.profile-line');
@@ -85,6 +87,5 @@ test('L U-e2e d — mode adulte : la ligne « Profil de cet appareil » change l
   await expect(page.locator('.profile-picker [role="status"]')).toContainText('Profil enregistré');
   const saved = await page.evaluate(() => globalThis.KalimatiStorage.getItem('usageProfile'));
   expect(saved).toBe('psy');
-  const after = await page.evaluate(async () => (await (await import('/db.js')).getAllCards?.())?.length ?? null);
-  expect(after).toBe(before);
+  expect(await cardIds()).toEqual(before);
 });

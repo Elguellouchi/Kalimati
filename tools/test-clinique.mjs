@@ -3,11 +3,8 @@
 // cœur CAA renforcé (anti-tremblement, Explorer, recherche, questions, écho).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { readSource } from './app-source.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readSource(rel); // v10.42 : « app.js » = app.js + ses modules découpés
 const has = (rel, pattern, message) => assert.match(read(rel), pattern, message);
 const lacks = (rel, pattern, message) => assert.doesNotMatch(read(rel), pattern, message);
@@ -24,9 +21,14 @@ has('sw.js', /\.\/modules\/clinique\.js/, 'sw.js doit précacher clinique.js');
 has('sw.js', /\.\/modules\/clinic-i18n-dr\.js/, 'sw.js doit précacher la darija des ateliers');
 
 // --- 2. Aucun réseau et aucun texte personnel dans les ateliers --------------------
-const CLINIC_FILES = ['modules/clinique.js', 'modules/clinic-i18n.js', 'modules/clinic-i18n-dr.js'];
+// Lot AL : le cahier de vie, les mots et le micro des ateliers vivent dans leurs propres fichiers : ils suivent la même règle.
+// La liste se contrôle elle-même : un nouveau fichier d'atelier appelé par clinique.js doit y entrer.
+const CLINIC_FILES = ['modules/clinique.js', 'modules/clinic-i18n.js', 'modules/clinic-i18n-dr.js', 'modules/clinic-brief.js', 'modules/clinic-mots.js', 'modules/cahier-de-vie.js', 'modules/capteurs.js'];
+const ateliers = [...read('modules/clinique.js').matchAll(/from '\.\/((?:clinic|cahier|capteurs)[^']*)'/g)].map((m) => `modules/${m[1]}`);
+assert.ok(ateliers.length >= 5, 'les fichiers appelés par clinique.js doivent être retrouvés');
+for (const file of ateliers) assert.ok(CLINIC_FILES.includes(file), `${file} : fichier d’atelier à ajouter au contrôle sans réseau`);
 for (const file of CLINIC_FILES) {
-  lacks(file, /\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon|\.supabase\.co/, `${file} ne doit jamais appeler le réseau`);
+  lacks(file, /\bfetch\s*\(|fetchWithTimeout|net-fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.supabase\.co|cloud-(?:sync|cohort)/, `${file} ne doit jamais appeler le réseau`);
 }
 
 // --- 3. Les 8 ateliers et le cahier de vie local ------------------------------------
@@ -39,8 +41,13 @@ has('modules/clinique.js', /creerMicro\(\)[\s\S]*micro\.ecouter\(/, 'la séance 
 has('modules/capteurs.js', /ecouteur = startListening/, 'le micro commun doit rester celui du téléphone, sans réseau');
 has('db.js', /DB_VERSION = 13/, 'db.js doit être en version 13 (life_book + followups + plan moteur + journal + séances de mesure)');
 has('db.js', /createObjectStore\('life_book'/, 'le store life_book doit être créé');
-has('db.js', /putLifeBook|getAllLifeBook/, 'les accès au cahier de vie doivent exister');
+has('db.js', /export const putLifeBook =/, 'le cahier de vie doit pouvoir être écrit');
+has('db.js', /export const getAllLifeBook =/, 'le cahier de vie doit pouvoir être relu');
 lacks('db.js', /life_book[\s\S]{0,200}?sync/i, 'le cahier de vie ne doit jamais être synchronisé');
+// La synchro ne vit pas dans db.js : ses propres fichiers ne doivent pas connaître le cahier de vie.
+const SYNCHRO = fs.readdirSync(new URL('../modules/', import.meta.url)).filter((nom) => /^(?:cloud-|sync-|donnees-famille).*\.js$/.test(nom));
+assert.ok(SYNCHRO.includes('cloud-sync.js') && SYNCHRO.includes('sync-fusion.js'), 'les fichiers de la synchro doivent être retrouvés');
+for (const nom of SYNCHRO) lacks(`modules/${nom}`, /life_?book|cahier-de-vie/i, `modules/${nom} ne doit jamais envoyer le cahier de vie`);
 
 // --- 4. Planning : étape annulée gardée, rétablie par le parent (pépite 31) ---------
 has('modules/ex-schedule.js', /annulled: true/, 'ex-schedule doit marquer les étapes annulées');
@@ -55,7 +62,8 @@ has('modules/aac-plus.js', /export const TREMOR_PX = 14/, 'seuil anti-tremblemen
 has('modules/aac-plus.js', /_movedPx/, 'trackPress doit mesurer le glissement du doigt');
 has('modules/aac-plus.js', /steadyHandEnabled/, 'le réglage anti-tremblement doit être exposé');
 has('modules/tap-engine.js', /movedPx > TREMOR_PX/, 'le moteur tactile central doit ignorer une carte touchée après un glissement');
-has('app.js', /bindTap\(/, 'les cartes du tableau passent par le moteur tactile central');
+// app.js seul : talk-tools.js appelle aussi bindTap et cacherait un oubli sur les cartes du tableau.
+assert.match(fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8'), /return bindTap\(el, \(\) => onCardTap\(card, el\)/, 'les cartes du tableau passent par le moteur tactile central');
 has('modules/aac-plus.js', /echoPracticeEnabled/, 'le mode écho doit être exposé');
 
 // --- 6. Cœur CAA : pépites 11, 16, 17, 23, 29 --------------------------------------
@@ -65,7 +73,7 @@ has('app.js', /clinic-search-input/, 'la recherche parent doit exister');
 has('app.js', /flashSearch/, 'le chemin lumineux onglet → carte doit exister');
 has('app.js', /toggleExplore/, 'l’Explorer 30 s doit exister');
 has('app.js', /showEchoCue/, 'le mode écho « À toi ! » doit exister');
-has('app.js', /data-card-id|dataset\.cardId/, 'les cartes doivent porter leur identifiant pour la recherche');
+has('app.js', /button\.dataset\.cardId = card\.id/, 'les cartes doivent porter leur identifiant pour la recherche');
 has('style.css', /\.echo-cue/, 'le style du mode écho doit exister');
 has('style.css', /\.search-flash/, 'le style du chemin lumineux doit exister');
 
@@ -82,7 +90,8 @@ has('style.css', /\.coach-tense/, 'le style du coach de conjugaison doit exister
 has('style.css', /\.card-tense/, 'le style de la forme conjuguée doit exister');
 
 // --- 7. Invariants cliniques : pas de punition, aide avant l'erreur -----------------
-lacks('modules/clinique.js', /buzzer|fail-|wrong-/, 'aucun son ni style punitif dans les ateliers');
-has('modules/widgets.js', /choiceBoard/, 'le moteur sans échec reste la base des jeux');
+for (const file of CLINIC_FILES) lacks(file, /buzzer|fail-|wrong-/, `${file} : aucun son ni style punitif dans les ateliers`);
+has('modules/widgets.js', /export function choiceBoard\(/, 'le moteur sans échec doit exister');
+has('modules/clinique.js', /choiceBoard\(\{/, 'le moteur sans échec reste la base des jeux');
 
 console.log('✅ Ateliers cliniques, planning annulé, cœur CAA v10.15 et page Parler v10.19 : contrôles passés.');

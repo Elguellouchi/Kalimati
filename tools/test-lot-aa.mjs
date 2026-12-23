@@ -16,6 +16,7 @@ import { CLINIC_FR, clinicT } from '../modules/clinic-i18n.js';
 import { CLINIC_DR } from '../modules/clinic-i18n-dr.js';
 import { CLINIC_DRA } from '../modules/clinic-i18n-dr-ar.js';
 import { CLINIC_AR } from '../modules/clinic-i18n-ar.js';
+import { isExportedKey } from '../modules/donnees-famille.js';
 import { APP_VERSION, CACHE_VERSION, TRIAL_CACHE_VERSION } from '../modules/version.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,8 +28,6 @@ const lines = (rel) => {
 };
 let passed = 0;
 const ok = (label) => { passed += 1; console.log(`✅ ${label}`); };
-const checks = [];
-const check = (label, fn) => { fn(); checks.push(label); };
 
 // Mots que l'application ne doit jamais écrire (assemblés pour ne pas les citer en clair).
 const FORBIDDEN = ['pati' + 'ents?', 'dia' + 'gnostic', 'dép' + 'istage', 'soi' + 'gne', 'soi' + 'ns? thérapeutiques?',
@@ -36,9 +35,12 @@ const FORBIDDEN = ['pati' + 'ents?', 'dia' + 'gnostic', 'dép' + 'istage', 'soi'
   'score de gravit' + 'é', 'valid' + 'é médicalement', 'prouv' + 'é', 'é' + 'chec', 'cri' + 'se'];
 const banned = (text, where) => {
   for (const word of FORBIDDEN) {
-    assert.equal(new RegExp(`\\b${word}`, 'i').test(text), false, `${where} : mot interdit « ${word} »`);
+    // Pas « \b » : devant une lettre accentuée il ne marche pas, et « échec » n'était jamais trouvé.
+    assert.equal(new RegExp(`(?<![\\p{L}\\p{N}])${word}`, 'iu').test(text), false, `${where} : mot interdit « ${word} »`);
   }
 };
+
+assert.throws(() => banned('Un ' + 'é' + 'chec.', 'essai'), /mot interdit/, 'le contrôle voit aussi un mot qui commence par un accent');
 
 // 1. Brouillons de plan : données pures, bornées, aucun texte libre.
 assert.equal(DRAFTS_KEY, 'cabinetPlanDrafts');
@@ -71,7 +73,7 @@ assert.deepEqual(Object.keys(draft), ['KALI-7Q4M']);
 assert.deepEqual(draftFor(draft, 'KALI-7Q4M').pinned, [{ tipId: 'montrer', since: null, updatedAt: 1234 }]);
 assert.equal(draftFor(draft, 'KALI-ZZZZ'), null);
 assert.deepEqual(removeDraft(draft, 'KALI-7Q4M'), {});
-assert.equal(setDraft({}, 'mauvais', { focus: [], pinned: [] }, 1).constructor, Object);
+assert.deepEqual(setDraft({}, 'mauvais', { focus: [], pinned: [] }, 1), {}, 'code impossible refusé');
 assert.deepEqual(listsForPlan(draftFor(draft, 'KALI-7Q4M'), { focus: [{ goalId: 'B.1', freq: '3_jour', place: 'ecole' }], pinned: ['attendre'] }).source, 'draft');
 assert.equal(listsForPlan(null, { focus: [{ goalId: 'B.1', freq: '3_jour', place: 'ecole', updatedAt: 2 }], pinned: ['attendre'] }).source, 'fiche');
 const fromFiche = listsForPlan(null, { focus: [{ goalId: 'B.1', freq: '3_jour', place: 'ecole', updatedAt: 2 }], pinned: ['attendre'] });
@@ -87,6 +89,7 @@ assert.equal(appSource.includes('cabinetPlanDrafts'), false, 'brouillons hors sa
 const cloudSource = read('modules/cloud-sync.js');
 assert.equal(cloudSource.includes('cabinetPlanDrafts'), false, 'brouillons hors synchro cloud');
 assert.equal(read('backup.js').includes('cabinetPlanDrafts'), false, 'brouillons hors sauvegarde JSON');
+assert.equal(isExportedKey(DRAFTS_KEY), false, 'brouillons absents de la liste des réglages sauvegardés');
 ok('L AA-05 — les brouillons de plan restent locaux, jamais dans la sauvegarde ni la synchro');
 
 // 3. Panneau de préparation : squelettes, listes fermées, sauvegarde explicite, oubli à la suppression.
@@ -94,7 +97,8 @@ const picker = read('modules/cabinet-plan-picker.js');
 assert.match(picker, /export function planPanel/);
 assert.match(picker, /export async function forgetPlanDraft/);
 assert.match(picker, /await db\.getSetting\(DRAFTS_KEY\)/);
-assert.match(picker, /await db\.setSetting\(DRAFTS_KEY, /);
+assert.match(picker, /await db\.updateSetting\(DRAFTS_KEY, \(kept\) => setDraft\(kept, code, /, 'garder un plan relit la liste au moment d’écrire : les autres dossiers ne sont pas effacés');
+assert.match(picker, /await db\.updateSetting\(DRAFTS_KEY, \(kept\) => \(draftFor\(normalizeDrafts\(kept\), code\) \? removeDraft\(kept, code\) : undefined\)\)/, 'dossier supprimé : son plan est oublié');
 assert.match(picker, /skeleton\(2, t\('planPrepare'\)\)/);
 assert.match(picker, /sendPlanButton\(\{/);
 assert.match(picker, /getLists: \(\) => \(loaded \? \{ focus: state\.focus, pinned: state\.pinned \} : null\)/);
@@ -260,6 +264,8 @@ const markDay = '2026-12-19';
 const withMark = miniChartSvg({ values: [1, 2, 3, 4, 5, 6, 7, 8], max: 7, weekKeys: [weekKeyOfDay(markDay)], marks: [{ day: markDay, label: 'École' }], label: 'Test', kind: 'regularity' });
 assert.ok(withMark.includes('<title>') && withMark.includes(' : École</title>'), 'repère avec jour et libellé');
 assert.equal(/&|<script/i.test(miniChartSvg({ values: [1], max: 1, weekKeys: [], marks: [], label: '<x> & "y"', kind: 'success' }).replace(/<[^>]+>/g, '').replace(/&amp;|&lt;|&gt;|&quot;|&#39;/g, '')), false, 'libellé échappé');
+assert.ok(miniChartSvg({ values: [1], max: 1, weekKeys: [], marks: [], label: '<x> & "y"', kind: 'success' }).includes('aria-label="&lt;x&gt; &amp; &quot;y&quot;"'), 'libellé échappé, guillemets compris');
+assert.ok(miniChartSvg({ values: [1], max: 1, weekKeys: [weekKeyOfDay(markDay)], marks: [{ day: markDay, label: '<b>' }], label: 'Test', kind: 'success' }).includes(' : &lt;b&gt;</title>'), 'libellé d’un repère échappé');
 const noNs = '<svg class="x" viewBox="0 0 10 10"><rect width="1" height="1"/></svg>';
 assert.equal(withSvgNamespace(noNs), '<svg xmlns="http://www.w3.org/2000/svg" class="x" viewBox="0 0 10 10"><rect width="1" height="1"/></svg>');
 const withNs = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>';
@@ -285,11 +291,13 @@ ok('L AA-15 — les 3 mini-graphiques ont un xmlns, des barres mesurables et des
 const dashboard = read('modules/dashboard.js');
 const targetsLine = /const targets = \[(.*?)\];/.exec(dashboard);
 assert.ok(targetsLine, 'liste des onglets présente');
-assert.ok(targetsLine[1].indexOf("['Résumé 60 s', 'pg-resume']") < targetsLine[1].indexOf("['Vue d’ensemble', 'pg-overview']"), 'Résumé 60 s avant Vue d’ensemble');
+assert.ok(targetsLine[1].startsWith("['Résumé 60 s', 'pg-resume'], ['Vue d’ensemble', 'pg-overview']"), 'Résumé 60 s premier onglet, juste avant Vue d’ensemble');
 assert.equal((dashboard.match(/safePart\('Résumé 60 s'/g) || []).length, 1, 'un seul bloc Résumé 60 s');
 const overviewStart = dashboard.indexOf('const overview = h(');
 const overviewEnd = dashboard.indexOf('const parts = [');
+assert.ok(overviewStart > 0 && overviewEnd > overviewStart, 'aperçu trouvé dans dashboard.js');
 const overview = dashboard.slice(overviewStart, overviewEnd);
+assert.ok(overview.includes('progressTabs()') && overview.includes("safePart('Cette semaine'"), 'onglets et carte de la semaine présents');
 assert.ok(overview.includes("safePart('Résumé 60 s'"), 'bloc Résumé 60 s dans l’aperçu');
 assert.ok(overview.indexOf("safePart('Résumé 60 s'") < overview.indexOf("class: 'pg-kpis'"), '#pg-resume avant les indicateurs');
 assert.ok(overview.indexOf("safePart('Résumé 60 s'") < overview.indexOf("safePart('Cette semaine'"), 'Résumé 60 s avant la carte de la semaine');
@@ -297,7 +305,7 @@ assert.ok(overview.indexOf('progressTabs()') < overview.indexOf("safePart('Résu
 assert.match(read('modules/brief-view.js'), /id: 'pg-resume'/);
 ok('L AA-16 — onglet « Résumé 60 s » en premier, bloc au-dessus des indicateurs');
 
-// 11. Tailles, précache, version v10.95, ligne de commande des tests.
+// 11. Tailles, précache, version de l'application, ligne de commande des tests.
 assert.ok(lines('modules/cabinet.js') <= 795, `cabinet.js ${lines('modules/cabinet.js')} lignes (≤ 795)`);
 assert.ok(lines('modules/clinique.js') <= 777, `clinique.js ${lines('modules/clinique.js')} lignes (≤ 777)`);
 assert.ok(lines('modules/dashboard.js') <= 786, 'dashboard.js ne grossit pas (≤ 786 lignes)'); // Lot AL (A16) : les réglages de voix sont dans dashboard-voix.js
@@ -319,6 +327,6 @@ const testCmd = JSON.parse(raw('package.json')).scripts.test;
 assert.ok(testCmd.includes('node tools/test-lot-aa.mjs'));
 assert.ok(testCmd.indexOf('tools/test-lot-aa.mjs') < testCmd.indexOf('audit-zero-red.mjs'));
 assert.match(read('modules/pro-cabinet.js'), /proSignUp/);
-ok('L AA-14 — tests branchés, fichiers précachés, version v10.95 alignée, tailles respectées');
+ok('L AA-14 — tests branchés, fichiers précachés, version 11.06 alignée, tailles respectées');
 
 console.log(`✅ Lot AA : ${passed} paquets de contrôles réussis.`);

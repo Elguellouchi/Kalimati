@@ -4,15 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { decodeShare, shareCodeFromHash } from '../../modules/share-link.js';
-import { HOME_TILE_TALK, openTalkGrid } from './support.mjs';
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
+import { estRouge, HOME_TILE_TALK, openTalkGrid, unlockParent } from './support.mjs';
 
 async function openParentBar(page) {
   const toggle = page.locator('#pb-toggle');
@@ -20,7 +12,6 @@ async function openParentBar(page) {
   await expect(page.locator('#setting-sheet-btn')).toBeVisible();
 }
 
-const RED = /rgb\(\s*2[0-5]\d,\s*[0-9]{1,2},\s*[0-9]{1,2}\s*\)/;
 const realCards = (page) => page.locator('main .grid button.card[data-card-id]').filter({ visible: true });
 
 test('L14-07 a — premier lancement : langue, 1 à 3 mots, grille prête', async ({ page }) => {
@@ -62,7 +53,7 @@ test('L14-07 a — premier lancement : langue, 1 à 3 mots, grille prête', asyn
   const saved = await page.evaluate(async () => (await (await import('/db.js')).getSetting('onboardingDone')));
   expect(saved).toBe(true);
   const color = await page.locator('body').evaluate((element) => getComputedStyle(element).color);
-  expect(color).not.toMatch(RED);
+  expect(estRouge(color), color).toBe(false);
 
   // La proposition ne revient pas une fois la grille faite.
   await page.goto('/');
@@ -76,6 +67,10 @@ test('L14-07 b — fiche de réglage : un vrai PDF A4, fabriqué sans réseau', 
   await unlockParent(page);
   await openParentBar(page);
 
+  // Lot AL (T03) : « sans réseau » est vérifié : aucune demande ne part vers un autre serveur que celui de l'application.
+  const dehors = [];
+  const origine = new URL(page.url()).origin;
+  page.on('request', (request) => { if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== origine) dehors.push(request.url()); });
   const pending = page.waitForEvent('download');
   await page.locator('#setting-sheet-btn').click();
   const download = await pending;
@@ -90,8 +85,9 @@ test('L14-07 b — fiche de réglage : un vrai PDF A4, fabriqué sans réseau', 
   // Le PDF ramène la ponctuation typographique à un caractère simple (WinAnsi).
   expect(text).toContain("Aucune donnée de l'enfant n'a été envoyée");
   await expect(page.locator('#share-status')).toContainText('Fiche prête');
+  expect(dehors, 'aucune demande hors de l’application').toEqual([]);
   const color = await page.locator('#share-status').evaluate((element) => getComputedStyle(element).color);
-  expect(color).not.toMatch(RED);
+  expect(estRouge(color), color).toBe(false);
 });
 
 test('L14-07 c — lien de partage : structure seule, import en nouvelle grille', async ({ page }) => {
@@ -117,7 +113,7 @@ test('L14-07 c — lien de partage : structure seule, import en nouvelle grille'
   }
   await expect(page.locator('#share-status')).toContainText('Lien prêt');
   const statusColor = await page.locator('#share-status').evaluate((element) => getComputedStyle(element).color);
-  expect(statusColor).not.toMatch(RED);
+  expect(estRouge(statusColor), statusColor).toBe(false);
 
   const dialogs = [];
   page.on('dialog', async (dialog) => { dialogs.push(dialog.message()); await dialog.accept(); });
@@ -140,8 +136,8 @@ test('L14-07 c — lien de partage : structure seule, import en nouvelle grille'
   await expect(page.locator('.talk-cat[data-cat="manger"]')).toBeVisible();
   expect(page.url()).not.toContain('grille=');
   const bodyColor = await page.locator('body').evaluate((element) => getComputedStyle(element).color);
-  expect(bodyColor).not.toMatch(RED);
-  await expect(page.locator('body')).not.toHaveClass(/\berror\b/);
+  expect(estRouge(bodyColor), bodyColor).toBe(false);
+  await expect(page.locator('body')).not.toHaveClass(/\bis-fatal\b/); // écran « Kalimati n'a pas pu s'ouvrir »
 
   // La grille importée revient au démarrage suivant.
   await page.reload();

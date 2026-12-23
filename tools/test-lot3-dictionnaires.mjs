@@ -19,6 +19,7 @@ for (const code of EXTRA) {
     assert.ok(e && typeof e === 'object', `${code} : ${c.id} absent`);
     assert.ok(e.label && e.label.trim(), `${code} : ${c.id} sans mot`);
     assert.ok(e.grammar, `${code} : ${c.id} sans rôle`);
+    assert.ok(SENSES[c.id], `${c.id} : sens absent de locale-senses.mjs`);
     assert.equal(e.disambiguation, SENSES[c.id], `${code} : ${c.id} sans sens`);
   }
   // Deux sens différents ne partagent pas le même mot (sauf « dormir », besoin et action = même sens).
@@ -41,7 +42,7 @@ ok('darija et amazigh : aucun mot ajouté sans relecture humaine');
 const therapist = cards.find((c) => c.id === 'c-personnes-therapist');
 assert.equal(cardWord({ ...therapist, fr: 'Thérapeute' }, 'es'), 'Terapeuta');
 assert.equal(cardWord({ ...therapist, fr: 'Thérapeute' }, 'zh'), '治疗师');
-assert.equal(cardWord({ ...therapist, fr: 'Hosna' }, 'es'), 'Hosna');
+assert.equal(cardWord({ ...therapist, fr: 'Prenomtest' }, 'es'), 'Prenomtest'); // nom inventé, jamais celui d'une vraie personne
 ok('« Thérapeute » traduite ; un prénom reste un prénom');
 
 // 3.1 Hors ligne : les dictionnaires sont dans l'appli, gardée par le service worker.
@@ -56,8 +57,10 @@ ok('dictionnaires dans l’appli, gardés hors ligne, sans les notes de relectur
 const runtimeFiles = ['index.html', 'manifest.webmanifest', 'style.css',
   ...readdirSync(new URL('../', import.meta.url)).filter((name) => name.endsWith('.js')).map((name) => name),
   ...readdirSync(new URL('../modules/', import.meta.url)).filter((name) => name.endsWith('.js')).map((name) => `modules/${name}`),
+  ...readdirSync(new URL('../css/', import.meta.url)).filter((name) => name.endsWith('.css')).map((name) => `css/${name}`),
   ...readdirSync(new URL('../locales/', import.meta.url)).filter((name) => name.endsWith('.json')).map((name) => `locales/${name}`)];
-const refusedWording = runtimeFiles.filter((file) => /\bvalidé(?:e|s|es)?\b|(?<![\p{L}\p{N}_])validé(?![\p{L}\p{N}_])/iu.test(read(file)));
+const refusedWording = runtimeFiles.filter((file) => /\bvalidé(?:e|s|es)?\b|(?<![\p{L}\p{N}_])validé(?![\p{L}\p{N}_])/iu.test(file.endsWith('.css') ? read(file).replace(/\/\*[\s\S]*?\*\//g, '') : read(file)));
+assert.ok(runtimeFiles.length > 250, 'les dossiers modules, css et locales sont bien lus');
 assert.deepEqual(refusedWording, [], 'aucune forme de « validé » dans les sources runtime');
 ok('vocabulaire runtime : aucune promesse de relecture clinique');
 console.log('test-lot3-dictionnaires : OK');

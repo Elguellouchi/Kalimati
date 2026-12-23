@@ -31,6 +31,7 @@ for (const autre of ['M', 'a', 'ما', '7', '']) assert.equal(nomLettre(autre), 
 ok(`L AJ-01 — ${arabes.length} lettres arabes rencontrées dans les mots et les jeux : toutes ont leur nom ; le reste ne change pas`);
 
 // L AJ-02 : Q.2 fait entendre un son tenu, jamais une syllabe ni un nom ; la syllabe reste la syllabe.
+assert.ok(AR.SOUNDS_AR.length >= 10 && AR.SYLLABLES_AR.length >= 10, 'sons et syllabes présents');
 for (const s of AR.SOUNDS_AR) {
   assert.equal(s.say, SONS_TENUS[s.letter], `son de ${s.letter}`);
   const lettres = s.say.replace(/[\u064B-\u0652]/g, '').split(' ');
@@ -42,7 +43,7 @@ ok(`L AJ-02 — ${AR.SOUNDS_AR.length} sons tenus (« مممممم »), ${AR.SYL
 // L AJ-03 : aucun jeu ne donne une lettre nue à la voix.
 for (const f of ['ex-academic.js', 'ex-online.js', 'ex-online-mots.js', 'ex-next.js', 'ex-next-ecole.js', 'jeux-outils.js', 'ex-writing.js']) {
   const code = read(`modules/${f}`).replace(/\/\/.*$/gm, '');
-  assert.ok(!/\bspeak\((?:letter|l)\)/.test(code), `${f} dit une lettre nue`);
+  assert.ok(!/\b(?:speak|direBientot)\((?:letter|lettre|l)\s*[,)]/.test(code), `${f} dit une lettre nue`);
   assert.ok(!/targetWord: applyCase\(/.test(code), `${f} : lettre nue après le bravo`);
 }
 assert.match(read('modules/ex-next-ecole.js'), /word: nomLettre\(letter\)/);

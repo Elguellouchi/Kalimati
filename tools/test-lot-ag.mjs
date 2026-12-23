@@ -69,5 +69,8 @@ for (const lang of ['dr', 'ar']) {
 }
 setActiveLang('fr');
 assert.deepEqual(await dit('Choisis un autocollant.'), ['fr Choisis un autocollant.'], 'en français, rien ne change');
+// L AG-04 en vrai : la liste des sons est chargée (vide) ; sans mot arabe, aucune adresse de son n'est inventée.
+assert.equal(S.defaultVoiceUrl({ id: 'carte-sans-arabe', fr: 'Zorglub' }, 'dr'), null, 'carte sans mot arabe : aucun fichier demandé');
+assert.equal(S.defaultVoiceUrl({ id: 'carte-sans-arabe', fr: 'Zorglub', ar: '' }, 'dr'), null);
 ok('L AG-06 — en darija et en arabe, la voix française ne parle que si on le demande exprès');
 process.exit(0);

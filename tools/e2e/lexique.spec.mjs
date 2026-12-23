@@ -1,7 +1,7 @@
 // lexique.spec.mjs — Lot 16 (L16-11) : lexique réel, formes en mode parent, statut de relecture,
-// changement de langue et respect de « mouvement réduit ». Pas de rouge, pas de son d'échec.
+// nom des catégories en darija et respect de « mouvement réduit ». Pas de rouge, pas de son d'échec.
 import { test, expect } from '@playwright/test';
-import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES } from './support.mjs';
+import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES, unlockParent } from './support.mjs';
 
 // L'application du lexique réel écrit ~940 cartes : WebKit peut dépasser 45 s sur un PC lent.
 test.describe.configure({ timeout: 90_000 });
@@ -9,14 +9,6 @@ test.describe.configure({ timeout: 90_000 });
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
 
 async function openParentLexique(page) {
   await unlockParent(page);
@@ -44,7 +36,7 @@ async function openTalkCategory(page, category) {
   await page.locator(`.talk-cat[data-cat="${category}"]`).click();
 }
 
-test('1 — lexique réel : ~1 000 mots, aucun relu clinique, fonctions et changement de langue', async ({ page }) => {
+test('1 — lexique réel : ~1 000 mots, aucun relu clinique, fonctions et catégorie en darija', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await openParentLexique(page);
@@ -58,7 +50,7 @@ test('1 — lexique réel : ~1 000 mots, aucun relu clinique, fonctions et chang
   }
   await expect(page.locator('#lexique')).not.toContainText('thérapie');
 
-  // Changement de langue : le même écran lit le nom de la catégorie en darija (lettres arabes).
+  // Le nom de la catégorie existe en darija (lettres arabes). L'écran lui-même est vérifié en darija dans lot-ae et lot-ag.
   const arabic = await page.evaluate(async () => {
     const { allCategories } = await import('/modules/lexique-rules.js');
     const { categoryName, setDarijaScript } = await import('/modules/languages.js');
@@ -99,11 +91,17 @@ test('3 — garde-fou : une catégorie de mots neufs reste invisible pour l’en
   await openPros(page);
   await page.locator('#lexique-apply').click();
   await expect(page.locator('[data-stat="applied"]')).not.toHaveText('0', { timeout: 30_000 });
+  // Lot AL (T01) : sans carte « animaux » dans le téléphone, « aucune carte visible » serait toujours vrai.
+  expect(await page.evaluate(async () => {
+    const db = await import('/db.js');
+    return (await db.getAllCards()).filter((card) => card.cat === 'animaux' && !card.hidden).length;
+  })).toBeGreaterThan(10);
 
   await page.waitForTimeout(1600);
   await page.locator('#lock').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
   await openTalkCategory(page, 'animaux');
+  await expect(page.locator('.talk-cat[data-cat="animaux"]')).toHaveAttribute('aria-current', 'true');
   await expect(page.locator('main .grid button.card[data-card-id]').filter({ visible: true })).toHaveCount(0);
 });
 
@@ -119,5 +117,10 @@ test('4 — mouvement réduit : la fiche des formes s’ouvre sans animation', a
   await page.locator('.forms-badge').first().click();
   const sheet = page.locator('.forms-sheet');
   await expect(sheet).toBeVisible();
-  expect(await sheet.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe('0s');
+  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+  // Lot AL (T01) : la fiche et tout ce qu'elle contient, transitions ET animations (avant : la seule transition du cadre).
+  expect(await sheet.evaluate((element) => [element, ...element.querySelectorAll('*')].filter((el) => {
+    const style = getComputedStyle(el);
+    return style.animationName !== 'none' || style.transitionDuration.split(',').some((duree) => parseFloat(duree) > 0);
+  }).map((el) => el.className))).toEqual([]);
 });

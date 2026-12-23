@@ -77,10 +77,12 @@ window.__lot4Snapshot = async () => {
   const names = Object.keys(stores);
   const transaction = db.transaction(names, 'readonly');
   const reads = names.map((name) => requestResult(transaction.objectStore(name).getAll()));
-  const rows = await Promise.all(reads);
+  // Lot AL (T03) : le nom d'un réglage est sa clé, pas un champ de la fiche. Avant, « key » et « value » étaient lus dans la valeur : la
+  // comparaison des réglages portait toujours sur « rien » et ne pouvait pas échouer.
+  const [settingNames, ...rows] = await Promise.all([requestResult(transaction.objectStore('settings').getAllKeys()), ...reads]);
   const values = Object.fromEntries(names.map((name, index) => [name, rows[index]]));
   await transactionDone(transaction);
-  const settings = Object.fromEntries(values.settings.map(({ key, value }) => [key, value]));
+  const settings = Object.fromEntries(settingNames.map((name, index) => [name, values.settings[index]]));
   const snapshot = {
     version: db.version,
     stores: Array.from(db.objectStoreNames).sort(),
@@ -223,6 +225,11 @@ test('migration native v11 → v13 : 93 cartes, photos, voix, positions et senti
   const before = await page.evaluate(() => window.__lot4Before);
   expect(before.version).toBe(11);
   expect(before.cards).toHaveLength(93);
+  // Les réglages semés sont vraiment lus : sans cette ligne, comparer « rien » à « rien » serait toujours vrai.
+  expect(before.settings).toEqual({
+    cols: 4, lang: 'fr', seeded: true, v2migrated: true, v3migrated: true, v7migrated: true, v92migrated: true, 'v10.20migrated': true,
+    onlyReviewed: false, migrationSentinel: 'v11-conserve',
+  });
   const baseCards = before.cards.filter((card) => card.id.startsWith('c-'));
   const familyCard = before.cards.find((card) => card.id === 'u-migration-famille');
   expect(baseCards).toHaveLength(92);
@@ -232,6 +239,7 @@ test('migration native v11 → v13 : 93 cartes, photos, voix, positions et senti
   expect(familyCard?.audioDr?.sha256).toBeTruthy();
   expect(before.cards.every((card) => Object.keys(card.positions).sort().join(',') === '2,3,4,5')).toBe(true);
   expect(before.stores).not.toContain('utterance_log');
+  expect(before.stores).not.toContain('measure_sessions');
 
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
@@ -243,13 +251,16 @@ test('migration native v11 → v13 : 93 cartes, photos, voix, positions et senti
       request.onerror = () => reject(request.error);
     });
     const transaction = opened.transaction(['cards', 'settings', 'pei_goals', 'trials', 'recordings', 'visual_overrides', 'online_cache', 'schedule_logs', 'schedule_config', 'abc_logs', 'ortho_logs', 'life_book', 'followups'], 'readonly');
-    const all = (name) => new Promise((resolve, reject) => {
-      const read = transaction.objectStore(name).getAll();
+    const answer = (read) => new Promise((resolve, reject) => {
       read.onsuccess = () => resolve(read.result);
       read.onerror = () => reject(read.error);
     });
     const names = Array.from(transaction.objectStoreNames);
-    const values = Object.fromEntries(await Promise.all(names.map(async (name) => [name, await all(name)])));
+    const [settingNames, ...rows] = await Promise.all([
+      answer(transaction.objectStore('settings').getAllKeys()),
+      ...names.map((name) => answer(transaction.objectStore(name).getAll())),
+    ]);
+    const values = Object.fromEntries(names.map((name, index) => [name, rows[index]]));
     const done = new Promise((resolve, reject) => {
       transaction.oncomplete = resolve;
       transaction.onerror = () => reject(transaction.error);
@@ -268,7 +279,7 @@ test('migration native v11 → v13 : 93 cartes, photos, voix, positions et senti
       return value ?? null;
     };
     await done;
-    const settings = Object.fromEntries(values.settings.map(({ key, value }) => [key, value]));
+    const settings = Object.fromEntries(settingNames.map((name, index) => [name, values.settings[index]]));
     // Lot 11 : photo et voix sont chiffrées au repos. On relit le contenu déchiffré pour comparer
     // exactement les mêmes octets qu'avant la migration (la garantie est inchangée).
     const idbCrypto = await import('/modules/idb-crypto.js');
@@ -299,6 +310,7 @@ test('migration native v11 → v13 : 93 cartes, photos, voix, positions et senti
 
   expect(after.version).toBe(13);
   expect(after.stores).toEqual(expect.arrayContaining([...before.stores, 'utterance_log', 'measure_sessions']));
+  expect(after.stores).toHaveLength(before.stores.length + 2);
   expect(after.utteranceIndexes).toEqual(['day', 'session', 'ts']);
   expect(after.utteranceCount).toBe(0);
   expect(after.measureIndexes).toEqual(['activity', 'startTs', 'type']);

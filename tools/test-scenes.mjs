@@ -13,7 +13,9 @@ for (const n of [4, 9, 12, 15]) {
 const cleaned = cleanScenes([{ id: 's1', title: ' Cuisine ', size: 9, cells: { 0: 'pain', 4: 'eau', 12: 'trop loin', x: 'non', 2: '  ' } },
   { id: 's2', title: 'x', size: 7, cells: {} }, null, { title: 'sans id', size: 4 }]);
 ok(cleaned.length === 1 && cleaned[0].title === 'Cuisine' && Object.keys(cleaned[0].cells).join(',') === '0,4', 'scènes nettoyées (cases hors quadrillage écartées)');
-ok(!JSON.stringify(cleaned).includes('blob'), 'la liste des scènes ne contient jamais la photo');
+// Lecture T08 : une scène avec photo est vraiment donnée au nettoyage. Avant, on cherchait une photo dans une liste où il n'y en avait pas.
+const avecPhoto = cleanScenes([{ id: 's3', title: 'Salon', size: 4, cells: { 1: 'jouer' }, photo: new Blob(['PHOTO']), image: 'data:image/jpeg;base64,UEhPVE8=', url: 'blob:https://x/1' }]);
+ok(avecPhoto.length === 1 && Object.keys(avecPhoto[0]).sort().join(',') === 'cells,id,size,title', 'la liste des scènes ne contient jamais la photo : numéro, titre, taille et mots seulement');
 
 const cards = defaultCards();
 const index = buildIndex([...cards, ...extraConcepts()], (c) => (c.extra ? [c.fr, ...(c.alt || [])] : [c.fr, c.dr]));

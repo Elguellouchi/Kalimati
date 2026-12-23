@@ -110,23 +110,31 @@ for (const kind of ['ecran_accueil', 'ecranAccueil']) {
 }
 
 // Jour local, jamais UTC : on vérifie plusieurs heures limites, y compris quand UTC change de jour.
+// Le serveur qui lance les tests est à l'heure UTC : sans fuseau choisi ici, les deux jours étaient toujours les mêmes et rien n'était prouvé.
 const dayTimes = [
-  new Date(2026, 11, 17, 0, 5),
-  new Date(2026, 11, 17, 12, 0),
-  new Date(2026, 11, 17, 23, 55),
-  new Date(2026, 0, 1, 0, 1),
-  new Date(2026, 11, 31, 23, 59),
+  [2026, 11, 17, 0, 5],
+  [2026, 11, 17, 12, 0],
+  [2026, 11, 17, 23, 55],
+  [2026, 0, 1, 0, 1],
+  [2026, 11, 31, 23, 59],
 ];
-for (const when of dayTimes) {
-  const env = { ...baseEnv(), now: when };
-  const ping = buildPing('ouverture', {}, env);
-  const expected = localDayString(when);
-  assert.equal(ping.p_day, expected, `p_day doit suivre le jour local de ${when.toString()}`);
-  const utcDay = when.toISOString().slice(0, 10);
-  if (utcDay !== expected) {
-    assert.notEqual(ping.p_day, utcDay, 'p_day ne doit jamais être le jour UTC quand il diffère du jour local');
+const fuseauDeDepart = process.env.TZ;
+try {
+  for (const zone of ['Africa/Casablanca', 'America/Los_Angeles', 'Pacific/Auckland']) {
+    process.env.TZ = zone;
+    let joursDifferents = 0;
+    for (const heure of dayTimes) {
+      const when = new Date(...heure);
+      const ping = buildPing('ouverture', {}, { ...baseEnv(), now: when });
+      const expected = localDayString(when);
+      assert.equal(ping.p_day, expected, `${zone} : p_day doit suivre le jour local de ${when.toString()}`);
+      assert.match(ping.p_day, /^\d{4}-\d{2}-\d{2}$/, 'p_day au format AAAA-MM-JJ');
+      if (when.toISOString().slice(0, 10) !== expected) joursDifferents += 1;
+    }
+    if (zone !== 'Africa/Casablanca') assert.ok(joursDifferents >= 2, `${zone} : le jour UTC est bien différent dans au moins 2 cas`);
   }
-  assert.match(ping.p_day, /^\d{4}-\d{2}-\d{2}$/, 'p_day au format AAAA-MM-JJ');
+} finally {
+  if (fuseauDeDepart === undefined) delete process.env.TZ; else process.env.TZ = fuseauDeDepart;
 }
 
 // Le paquet ne contient jamais l'agent utilisateur fourni ni une clé en plus.
@@ -325,7 +333,7 @@ assert.deepEqual(lotTSql, [SQL_T], `seul le fichier SQL Lot T prévu doit existe
 const sqlRaw = read(SQL_T);
 const sqlLower = sqlRaw.toLowerCase();
 const sqlFlat = sqlLower.replace(/\s+/g, ' ');
-assert.ok(sqlFlat.includes('enable row level security'), 'RLS obligatoire (enable row level security)');
+assert.ok(sqlFlat.includes('alter table public.kalimati_install_counts enable row level security'), 'RLS obligatoire (enable row level security)');
 assert.ok(sqlFlat.includes('revoke all on public.kalimati_install_counts from public, anon, authenticated'),
   'accès direct révoqué pour public, anon et authenticated');
 assert.ok(sqlFlat.includes('security_invoker = true'), 'vue ou fonction en security_invoker = true');
@@ -335,6 +343,10 @@ for (const column of ['ip', 'user_agent', 'device']) {
   assert.equal(new RegExp(`(^|[\\s,(])${column}([\\s,]|$)`).test(tableBlock), false,
     `la table ne doit pas contenir de colonne ${column}`);
 }
+// La liste complète des colonnes, pour refuser aussi « device_id », « ip_address » ou toute autre colonne ajoutée plus tard.
+const colonnes = [...tableBlock.matchAll(/^\s+([a-z_]+)\s+(?:date|text|integer|bigint|uuid|inet|jsonb?|timestamptz?|boolean)\b/gm)].map((m) => m[1]);
+assert.deepEqual(colonnes, ['day', 'kind', 'platform', 'origin', 'total'], 'la table a exactement 5 colonnes, sans identifiant');
+assert.equal(sqlFiles.some((file) => /alter table[^;]*kalimati_install_counts[^;]*add column/i.test(read(file))), false, 'aucun fichier SQL n’ajoute de colonne au compteur');
 ok('SQL Lot T : RLS, revoke, security_invoker et colonnes sans IP/UA/appareil vérifiés');
 
 // ---------- 8. Garde-fous de branchement (écran, application, précache) ----------
@@ -413,5 +425,8 @@ const doubles = [...new Set(precacheFiles.filter((file, index) => precacheFiles.
 assert.deepEqual(doubles, [], `sw.js : fichiers précachés en double : ${doubles.join(', ')}`);
 ok(`branchements : écran Réseau, team-mode intact, app.js (${appLines} lignes), précache sans doublon`);
 
-assert.ok(INSTALL_COUNT_MAX_DAYS >= 1, 'durée de relance bornée');
+// Le téléphone abandonne avant que le serveur ne refuse le jour : sinon un « +1 » en retard serait rangé au mauvais jour.
+assert.equal(INSTALL_COUNT_MAX_DAYS, 30, 'durée de relance bornée à 30 jours');
+const joursServeur = Number(/v_day < current_date - (\d+)/.exec(sqlRaw)[1]);
+assert.ok(joursServeur > INSTALL_COUNT_MAX_DAYS, `le serveur accepte ${joursServeur} jours, plus que le téléphone`);
 console.log('✅ Lot T : compteur anonyme d’installations vérifié (plateforme, origine, ping 4 champs, textes, vie privée, garde-fous).');

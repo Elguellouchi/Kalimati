@@ -2,18 +2,9 @@
 // lit le texte de secours, le colle dans la réception, confirme, et retrouve la même grille
 // après redémarrage. Un texte abîmé donne un message calme, sans rouge. Mouvement réduit respecté.
 import { test, expect } from '@playwright/test';
-import { HOME_TILE_TALK, openTalkGrid } from './support.mjs';
+import { estRouge, HOME_TILE_TALK, openTalkGrid, unlockParent } from './support.mjs';
 
-const RED = /rgb\(\s*2[0-5]\d,\s*[0-9]{1,2},\s*[0-9]{1,2}\s*\)/;
 const realCards = (page) => page.locator('main .grid button.card[data-card-id]').filter({ visible: true });
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
 
 async function openParentBar(page) {
   const toggle = page.locator('#pb-toggle');
@@ -56,7 +47,7 @@ test('L15-07 a — envoyer la grille « Manger » : QR visible et texte de secou
   expect(parts).toContain('KLI15:1/');
   const status = await page.locator('#qr-status').textContent();
   expect(status).toMatch(/QR Code/);
-  expect(await page.locator('#qr-status').evaluate((element) => getComputedStyle(element).color)).not.toMatch(RED);
+  expect(estRouge(await page.locator('#qr-status').evaluate((element) => getComputedStyle(element).color))).toBe(false);
   // Les pictogrammes de la base sont rappelés, et la promesse de confidentialité est affichée.
   await page.locator('#qr-send-btn').click();
   await expect(page.locator('#qr-dialog')).toContainText('Aucune photo, aucune voix, aucun prénom');
@@ -90,11 +81,13 @@ test('L15-07 b — recevoir le texte collé : même grille, rien d’effacé, ga
   await expect(page.locator('#qr-status')).toContainText('Nouvelle grille ajoutée');
   await expect(page.locator('.talk-cat', { hasText: 'Grille reçue' })).toBeVisible();
   await expect(page.locator('#qr-dialog')).not.toBeVisible();
+  // Lot AL (T03) : c'est bien la grille reçue qui est ouverte. Sans cela, on comparait peut-être « Manger » avec elle-même.
+  await expect(page.locator('.talk-cat[aria-current="true"]')).toContainText('Grille reçue');
   const after = await realCards(page).count();
   expect(after).toBe(before);
   const labelsAfter = await cardLabels(page);
   expect(labelsAfter).toEqual(labelsBefore);
-  expect(await page.locator('#qr-status').evaluate((element) => getComputedStyle(element).color)).not.toMatch(RED);
+  expect(estRouge(await page.locator('#qr-status').evaluate((element) => getComputedStyle(element).color))).toBe(false);
 
   // La grille reçue est dans le téléphone : elle revient au démarrage suivant.
   await page.reload();
@@ -103,6 +96,7 @@ test('L15-07 b — recevoir le texte collé : même grille, rien d’effacé, ga
   await expect(page.locator('.talk-cat', { hasText: 'Grille reçue' })).toBeVisible();
   await page.locator('.talk-cat', { hasText: 'Grille reçue' }).click();
   await expect(realCards(page)).toHaveCount(before);
+  expect(await cardLabels(page), 'les mêmes mots après redémarrage').toEqual(labelsBefore);
 });
 
 test('L15-07 c — texte abîmé ou incomplet : message calme, aucun rouge, rien ajouté', async ({ page }) => {
@@ -115,7 +109,7 @@ test('L15-07 c — texte abîmé ou incomplet : message calme, aucun rouge, rien
   await page.locator('#qr-receive-text').fill('bonjour, ceci n’est pas une grille');
   await page.locator('#qr-do-import').click();
   await expect(page.locator('#qr-dialog-status')).toContainText('ne contient pas de grille Kalimati');
-  expect(await page.locator('#qr-dialog-status').evaluate((element) => getComputedStyle(element).color)).not.toMatch(RED);
+  expect(estRouge(await page.locator('#qr-dialog-status').evaluate((element) => getComputedStyle(element).color))).toBe(false);
 
   // Un morceau sur deux : la famille voit ce qui manque, sans alerte.
   await page.locator('#qr-receive-text').fill('KLI15:1/2:AAAA');
@@ -123,5 +117,5 @@ test('L15-07 c — texte abîmé ou incomplet : message calme, aucun rouge, rien
   await expect(page.locator('#qr-dialog-status')).toContainText('Morceaux reçus : 1 sur 2.');
   expect(dialogs).toEqual([]);
   await expect(page.locator('.talk-cat', { hasText: 'Grille reçue' })).toHaveCount(0);
-  await expect(page.locator('body')).not.toHaveClass(/\berror\b/);
+  await expect(page.locator('body')).not.toHaveClass(/\bis-fatal\b/); // écran « Kalimati n'a pas pu s'ouvrir »
 });

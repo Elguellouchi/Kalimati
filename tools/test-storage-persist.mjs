@@ -23,6 +23,7 @@ for (const name of ['Element', 'DocumentFragment', 'Document']) if (!globalThis[
 
 // ---- Faux IndexedDB minimal : suffit à db.getSetting / db.setSetting ----
 const settings = new Map();
+let transactions = 0;
 
 class FakeRequest {
   constructor() {
@@ -42,6 +43,7 @@ function makeFakeIndexedDB() {
     onclose: null,
     onversionchange: null,
     transaction: () => {
+      transactions += 1;
       const transaction = { oncomplete: null, onerror: null, onabort: null, error: null };
       transaction.objectStore = () => ({
         get(key) {
@@ -163,8 +165,13 @@ await check('Aucun réglage et aucune API : "pas encore déterminé" (null)', as
 
 await check('Réglages groupés : une transaction pour plusieurs clés', async () => {
   reset();
+  // Lecture T08 : les transactions sont comptées. Avant, le titre le promettait sans le vérifier.
+  transactions = 0;
   await db.setSettings({ alpha: 1, beta: 'deux' });
+  assert.equal(transactions, 1, 'deux écritures, une seule transaction');
+  transactions = 0;
   assert.deepEqual(await db.getSettings(['alpha', 'beta', 'absent']), [1, 'deux', undefined], 'lecture groupée dans l’ordre demandé');
+  assert.equal(transactions, 1, 'trois lectures, une seule transaction');
   await db.setSetting('gamma', 3);
   assert.deepEqual(await db.getSettings(['gamma']), [3], 'les écritures séparées restent lisibles');
 });

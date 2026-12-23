@@ -3,7 +3,7 @@
 // après erreur, bravo égal sans étoile, fin de séance en darija latine et arabe, étape 6,
 // voix de carte CAA câblée, absence de « lwld » / « الولد » et respect du mouvement réduit.
 import { test, expect } from '@playwright/test';
-import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK } from './support.mjs';
+import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, unlockParent, openGoal, trialsOf } from './support.mjs';
 
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
@@ -12,44 +12,6 @@ test.beforeEach(async ({ page }, testInfo) => {
 async function boot(page) {
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
-}
-
-const SECTIONS = {
-  B: 'B. Performance visuelle',
-};
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
-
-async function openGoal(page, goalId) {
-  await page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' }).click();
-  const all = page.locator('.goal-filter[data-filter="all"]');
-  await expect(all).toBeVisible();
-  await all.click();
-  const section = page.locator('details.dash-section').filter({ hasText: SECTIONS[goalId[0]] });
-  await expect(section).toBeVisible();
-  if (await section.getAttribute('open') === null) await section.locator('summary').click();
-  const exactId = new RegExp(`^${goalId.replace('.', '\.')}$`);
-  const row = section.locator('.dash-row').filter({ has: page.locator('strong', { hasText: exactId }) });
-  await expect(row).toBeVisible();
-  await row.click();
-  await expect(page.locator('.exercise-body')).toBeVisible();
-  await expect(page.locator('.level-bar')).toBeVisible();
-}
-
-async function trialsOf(page, goalId) {
-  return page.evaluate(async (id) => {
-    const db = await import(new URL('db.js', location.href).href);
-    const rows = await db.getTrialsOf(id);
-    return rows.sort((a, b) => (a.ts || 0) - (b.ts || 0)).map((t) => ({
-      result: t.result, item: t.item, meta: t.meta || {},
-    }));
-  }, goalId);
 }
 
 async function cleanOverlays(page) {
@@ -247,7 +209,7 @@ test('Lot S : bravo égal — même fête sans étoile pour aide et après erreu
       state: { targets: { cible: { presentations: 4, errorless: 2 } }, trialCount: 4 },
     });
     const total2 = rk.rewardState().total;
-    // Réussite seule (cible connue, aide à 2 s non déclenchée avant 460 ms) : étoile cumulée +1.
+    // Réussite seule (cible connue, aide à 3 s non déclenchée avant 460 ms) : étoile cumulée +1.
     const soloOn = await runBoard('LS-BE-5', {
       targetId: 'cible', helpType: 'main',
       state: { targets: { cible: { presentations: 2, errorless: 2 } }, trialCount: 2 },

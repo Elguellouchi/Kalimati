@@ -1,8 +1,8 @@
-// Lot L (v10.82) — « clair et calme » : un test par exigence L1-a … L7-d.
+// Lot L (v10.82) — « clair et calme » : un test par exigence L1-a … L7-c.
 // Ces tests ont d'abord été rouges (voir pilotage/journaux-L/avant-e2e.log).
 // Ils tournent sur les 4 profils ; iphone-13-safari-reel (390 × 664) reste la référence.
 import { test, expect } from '@playwright/test';
-import { SANS_CACHES, disableOfflineCache } from './support.mjs';
+import { SANS_CACHES, disableOfflineCache, estRouge, unlockParent } from './support.mjs';
 
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
@@ -13,14 +13,6 @@ const KEY_REWARDS = 'kalimati-rewards-v1';
 async function start(page, path = '/') {
   await page.goto(path);
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
-}
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
 }
 
 async function setSetting(page, key, value) {
@@ -53,7 +45,6 @@ async function seedUtteranceDays(page, days) {
     const pad = (n) => String(n).padStart(2, '0');
     const entries = [];
     const today = new Date();
-    const sameDayEntries = [];
     for (let i = 0; i < nbDays; i += 1) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -69,7 +60,6 @@ async function seedUtteranceDays(page, days) {
         page: 'base:test',
         session: null,
       };
-      sameDayEntries.push(entry);
       entries.push(entry);
     }
     await db.putUtteranceLogs(entries);
@@ -124,7 +114,7 @@ test('L1-c — le choix des raccourcis est réglable et gardé après rechargeme
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
   const labels = await page.$$eval('.util-rail .kid-shortcut .util-label', (els) => els.map((e) => e.textContent.trim()));
   expect(labels.length).toBe(3);
-  expect(labels.join(' ')).toMatch(/Aide/);
+  expect(labels.sort()).toEqual(['Aide', 'Boire', 'Calme']); // les trois choisis, pas seulement « Aide »
   await unlockParent(page);
   await openSpace(page, 'progress');
   await expect(page.locator('.kid-shortcut-select')).toHaveCount(3);
@@ -160,7 +150,8 @@ test('L1-f — carte Pause en arabe (RTL) et en Doux sombre, contraste ≥ 4,5:1
   await start(page);
   await page.emulateMedia({ colorScheme: 'dark' });
   await setLang(page, 'ar');
-  await page.locator('.util-rail .kid-shortcut[data-kind="aide"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
+  await page.locator('.util-rail .kid-shortcut[data-kind="pause"]').click(); // le titre dit « Pause » ; l'essai ouvrait « Aide »
   const card = page.locator('.kid-request');
   await expect(card).toHaveAttribute('dir', 'rtl');
   const colors = await card.evaluate((el) => {
@@ -202,15 +193,15 @@ test('L2-b — aucun libellé coupé au milieu d’un mot, ponctuation insécabl
   await start(page);
   for (const lang of ['fr', 'dr', 'ar']) {
     if (lang !== 'fr') await setLang(page, lang);
-    if (lang !== 'fr') {
-      await page.locator('.home-grid .tile-talk').click();
-      await expect(page.locator('main .grid button.card').first()).toBeVisible();
-    }
+    // Lot AL (T01) : en français, Parler n'était pas ouvert. Aucun libellé n'était lu et l'essai passait quand même.
+    await page.locator('.home-grid .tile-talk').click();
+    await expect(page.locator('main .grid button.card').first()).toBeVisible();
     const labels = await page.$$eval('main .grid button.card .label', (els) => els.map((el) => ({
       text: el.textContent,
       wordBreak: getComputedStyle(el).wordBreak,
       overflowWrap: getComputedStyle(el).overflowWrap,
     })));
+    expect(labels.length, `${lang} : libellés lus`).toBeGreaterThan(5);
     for (const item of labels) {
       expect(item.wordBreak, `${lang} : coupure`).not.toBe('break-all');
       expect(item.overflowWrap, `${lang} : coupure`).not.toBe('anywhere');
@@ -232,11 +223,12 @@ test('L2-c — trois rangées complètes visibles à 390 × 664', async ({ page 
   await expect(page.locator('main .grid button.card').first()).toBeVisible();
   const tops = await page.$$eval('main .grid button.card', (cards) => [...new Set(cards.filter((c) => c.offsetParent !== null).map((c) => Math.round(c.getBoundingClientRect().top)))].sort((a, b) => a - b));
   expect(tops.length).toBeGreaterThanOrEqual(3);
-  const thirdRow = await page.evaluate((top) => {
+  // Lot AL (T01) : la limite est le bas de la zone qui défile. Avant, le bas de l'écran : une rangée cachée par la barre du bas comptait.
+  const { bas, zone } = await page.evaluate((top) => {
     const card = [...document.querySelectorAll('main .grid button.card')].find((c) => Math.round(c.getBoundingClientRect().top) === top);
-    return card.getBoundingClientRect().bottom;
+    return { bas: card.getBoundingClientRect().bottom, zone: Math.min(innerHeight, card.closest('.board-scroll').getBoundingClientRect().bottom) };
   }, tops[2]);
-  expect(thirdRow).toBeLessThanOrEqual(page.viewportSize().height + 1);
+  expect(bas).toBeLessThanOrEqual(zone + 1);
 });
 
 test('L2-d — le choix touché reçoit un rond vert coché, les autres s’estompent', async ({ page }) => {
@@ -292,13 +284,15 @@ test('L3-b — cocher l’étape 1 met l’étape 2 en « Maintenant » et met �
   await openSpace(page, 'routines');
   const rows = page.locator('.sched-row');
   await expect(rows.first()).toBeVisible();
-  const secondLabel = await rows.nth(1).locator('.sched-step .sched-label, .sched-step .label, .sched-step b, .sched-step strong').first().textContent({ timeout: 3000 }).catch(() => '');
+  const secondLabel = (await rows.nth(1).locator('.sched-step .sched-label').textContent()).trim();
+  expect(secondLabel).not.toBe('');
   await rows.first().locator('.sched-check').click();
   await expect(rows.first()).toHaveClass(/done/);
   await expect(rows.nth(1).locator('.now-pill')).toHaveText(/MAINTENANT/i);
   await openSpace(page, 'home');
   await expect(page.locator('.home-now')).toBeVisible();
-  if (secondLabel && secondLabel.trim()) await expect(page.locator('.home-now')).toContainText(secondLabel.trim().slice(0, 8));
+  // Lot AL (T01) : sans nom trouvé, l'accueil n'était pas vérifié. Le nom entier est maintenant exigé, après « Maintenant ».
+  await expect(page.locator('.home-now strong')).toHaveText(new RegExp(`^Maintenant.*${secondLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
 });
 
 test('L3-c — la coche survit au rechargement le même jour et disparaît le lendemain', async ({ page }) => {
@@ -368,8 +362,17 @@ test('L3-e — le jardin grandit une fois par jour, jamais ne recule', async ({ 
     await expect(page.locator('.sched-row.done')).toHaveCount(remaining - 1);
     remaining -= 1;
   }
+  expect(await stageOf(), 'décocher ne fait pas reculer le jardin').toBe(first);
   await tickAll();
-  expect(await stageOf()).toBe(first);
+  expect(await stageOf(), 'même jour : rien de plus').toBe(first);
+  // Lot AL (T01) : le lendemain, une nouvelle journée finie le fait grandir. Sans cette étape, un jardin bloqué à 1 passait.
+  await page.clock.setFixedTime(new Date('2026-12-09T09:00:00'));
+  await page.reload();
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await openSpace(page, 'routines');
+  await expect(page.locator('.sched-check:not(.locked)').first()).toBeVisible();
+  await tickAll();
+  expect(await stageOf(), 'le lendemain : une étape de plus').toBe(first + 1);
 });
 
 // ---------- L4 ----------
@@ -393,13 +396,13 @@ test('L4-b — aucun rond rouge et contraste du mot ≥ 4,5:1 (clair et sombre)'
     await page.goto('/');
     await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
     await openSpace(page, 'emotions');
+    await expect(page.locator('.feel-circle')).toHaveCount(5); // sans ronds à l'écran, la boucle ne vérifiait rien
     const data = await page.$$eval('.feel-circle', (els) => els.map((el) => ({
       bg: getComputedStyle(el).backgroundColor,
       color: getComputedStyle(el.querySelector('.feel-label')).color,
     })));
     for (const item of data) {
-      const [r, g, b] = item.bg.match(/\d+/g).map(Number);
-      expect(r > 200 && g < 90 && b < 90, `rond rouge ${item.bg} (${scheme})`).toBe(false);
+      expect(estRouge(item.bg), `rond rouge ${item.bg} (${scheme})`).toBe(false);
       expect(contrast(item.color, item.bg)).toBeGreaterThanOrEqual(4.5);
     }
   }
@@ -411,6 +414,7 @@ test('L4-c — toucher « Triste » dit la phrase et note l’émotion dans le j
   await openSpace(page, 'emotions');
   await page.locator('.feel-circle[data-feeling="triste"]').click();
   await expect(page.locator('.feel-circle[data-feeling="triste"] .check-dot')).toBeVisible();
+  await expect(page.locator('.feel-said')).toHaveText('Je suis triste');
   await expect.poll(() => utteranceCount(page)).toBeGreaterThan(before);
 });
 
@@ -534,6 +538,9 @@ test('L6-d — les 3 filtres d’objectifs affichent des nombres cohérents', as
       other: Number(document.querySelector('.goal-filters')?.dataset.other),
     };
   });
+  // Lot AL (T01) : un nombre absent devenait « NaN », et NaN = NaN passait.
+  for (const [nom, n] of Object.entries(counts)) expect(Number.isInteger(n), `${nom} : ${n}`).toBe(true);
+  expect(counts.all).toBeGreaterThan(0);
   expect(counts.all).toBe(counts.ongoing + counts.done + counts.other);
 });
 
@@ -564,11 +571,11 @@ test('L7-a — la page Découvrir tient sans défilement horizontal à 390 et 12
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('L7-b — aucune requête vers un autre domaine sur la page Découvrir', async ({ page }) => {
+test('L7-b — aucune requête vers un autre domaine sur la page Découvrir', async ({ page, baseURL }) => {
   const external = [];
   page.on('request', (req) => {
     const url = req.url();
-    if (!url.startsWith('http://127.0.0.1:4173') && !url.startsWith('data:') && !url.startsWith('blob:')) external.push(url);
+    if (!url.startsWith(`${new URL(baseURL).origin}/`) && !url.startsWith('data:') && !url.startsWith('blob:')) external.push(url);
   });
   await page.goto('/decouvrir/');
   await expect(page.locator('.d-hero')).toBeVisible();

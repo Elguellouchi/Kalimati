@@ -1,5 +1,6 @@
+import { inflateSync } from 'node:zlib';
 import { test, expect } from '@playwright/test';
-import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES, visibleCards } from './support.mjs';
+import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES, unlockParent, visibleCards } from './support.mjs';
 
 // L6-07 : rendu d'impression réel (page.pdf) pour 2, 4 et 5 colonnes, en français et en arabe (RTL).
 // page.pdf n'existe que dans Chromium : le profil WebKit (iPhone) est ignoré avec sa raison.
@@ -14,12 +15,12 @@ const CASES = [
 
 const MIN_CELL_PX = (3 * 96) / 2.54; // 3 cm à 96 dpi
 
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
+// Nombre de pages écrit dans le PDF. L'arbre des pages est en clair, ou rangé dans un bloc d'objets compressé : on lit les deux. 0 = introuvable.
+function pagesDuPdf(pdf) {
+  const brut = pdf.toString('latin1');
+  const blocs = [...brut.matchAll(/\/Type\s*\/ObjStm[\s\S]*?stream\r?\n([\s\S]*?)\r?\nendstream/g)]
+    .map((bloc) => inflateSync(Buffer.from(bloc[1], 'latin1')).toString('latin1'));
+  return Math.max(0, ...[brut, ...blocs].flatMap((texte) => [...texte.matchAll(/\/Count\s+(\d+)/g)].map((trouve) => Number(trouve[1]))));
 }
 
 async function openBaseCategory(page, { cols, lang }) {
@@ -79,7 +80,7 @@ for (const item of CASES) {
     const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true });
     expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
     expect(pdf.length).toBeGreaterThan(1000);
-    const counts = [...pdf.toString('latin1').matchAll(/\/Count\s+(\d+)/g)].map((match) => Number(match[1]));
-    if (counts.length) expect(Math.max(...counts)).toBe(sheetCount);
+    // Lot AL (T03) : une feuille de la grille = une page de papier. Avant, si le nombre de pages n'était pas trouvé, rien n'était vérifié.
+    expect(pagesDuPdf(pdf), 'pages du PDF').toBe(sheetCount);
   });
 }

@@ -119,6 +119,15 @@ await check('A15-27 : une consigne complétée en arabe n’est plus notée comm
   assert.match(exTx('Écris le mot : eau', 'dr'), /eau$/, 'le mot à écrire garde sa langue');
   assert.deepEqual(missingExTranslations(), []);
 });
+await check('T01-41 : une consigne déjà écrite en arabe (jeux de lettres) n’est pas notée comme un manque ; une vraie phrase française l’est', () => {
+  for (const code of ['dr', 'ar']) {
+    enLangue(code); clearMissingExTranslations();
+    assert.equal(exTx('فين حرف ح في أول الكلمة؟', code), 'فين حرف ح في أول الكلمة؟');
+    assert.deepEqual(missingExTranslations(), [], code);
+    exTx('zorglub parle à son voisin', code);
+    assert.equal(missingExTranslations().length, 1, `${code} : le vrai manque est noté`);
+  }
+});
 await check('A17-01 : le journal reçoit la tournure ou un code, jamais la phrase', () => {
   enLangue('dr'); clearMissingExTranslations();
   exTx('Fais comme moi : zorglub zorglub', 'dr'); exTx('zorglub parle à son voisin', 'dr');

@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 import { chargerSynchro } from './sync-contexte.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -315,7 +316,8 @@ const envoi = requests.find((request) => request.url.includes('kalimati_relay_pu
 const corps = JSON.parse(envoi.options.body);
 assert.ok(corps.p_bundle && corps.p_bundle.ciphertext, 'seul un paquet chiffré part');
 const dechiffre = await context.decryptSyncBundle(corps.p_bundle, FAMILY_KEY);
-assert.equal(Object.hasOwn(dechiffre, 'familyKey'), false, 'le paquet chiffré ne embarque pas la clé');
+assert.equal(JSON.stringify(dechiffre).includes(FAMILY_KEY), false, 'le paquet chiffré n’embarque la clé nulle part, une fois ouvert');
+assert.ok(JSON.stringify(dechiffre).includes('Bonjour'), 'le paquet a bien été ouvert : la carte y est');
 ok('synchro : la clé familiale reste sur le téléphone (empreinte de salon et jeton seulement)');
 
 // ---------- (b2) Ni dans un OBF, un lien de partage ni un QR ----------
@@ -344,10 +346,19 @@ const obf = serializeObf(board.board, board.images, { embedImages: false });
 assert.equal(obf.includes(FAMILY_KEY), false, 'un OBF ne contient jamais la clé familiale');
 
 const lien = buildShareLink(shareableStructure({ cols: 3, cards: cartes }));
-assert.equal(lien.includes(FAMILY_KEY), false, 'un lien de partage ne contient jamais la clé familiale');
+// Le lien et le QR sont codés (et le QR compressé) : chercher la clé dans ce charabia ne prouve rien. On les ouvre d'abord.
+const contenuLien = Buffer.from(lien.split('#grille=')[1], 'base64url').toString('utf8');
+assert.ok(contenuLien.includes('Manger'), 'le lien a bien été ouvert : le mot y est');
+assert.equal(contenuLien.includes(FAMILY_KEY), false, 'un lien de partage ne contient jamais la clé familiale');
+assert.equal(/image\/jpeg|audio\/mpeg/.test(contenuLien), false, 'un lien de partage ne contient ni photo ni voix');
 
 const qr = await buildQrParts({ cols: 3, cards: cartes });
-assert.equal([...qr.parts].join('').includes(FAMILY_KEY), false, 'un transfert QR ne contient jamais la clé familiale');
+const charge = qr.parts.map((part) => /^KLI15:\d+\/\d+:([A-Za-z0-9_-]+)/.exec(part)[1]).join('');
+const octets = Buffer.from(charge.slice(1), 'base64url');
+const contenuQr = (charge[0] === 'z' ? inflateRawSync(octets) : octets).toString('utf8');
+assert.ok(contenuQr.includes('Manger'), 'le QR a bien été ouvert : le mot y est');
+assert.equal(contenuQr.includes(FAMILY_KEY), false, 'un transfert QR ne contient jamais la clé familiale');
+assert.equal(/image\/jpeg|audio\/mpeg/.test(contenuQr), false, 'un transfert QR ne contient ni photo ni voix');
 ok('OBF, lien de partage et QR : la clé familiale n’y entre jamais');
 
 // ---------- (b3) Ni dans une sauvegarde ----------

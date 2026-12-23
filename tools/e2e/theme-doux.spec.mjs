@@ -203,9 +203,15 @@ async function seedInstalledCards(page, { calm = false } = {}) {
 async function unlockParent(page) {
   await page.locator('#lock').focus();
   await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
+  // La touche reste enfoncée jusqu'à l'ouverture (3 secondes), sans durée fixe : une machine lente ne fait plus échouer le test.
+  await expect(page.locator('body')).toHaveClass(/\bparent\b/, { timeout: 10_000 });
   await page.keyboard.up('Space');
   await expect(page.locator('body')).toHaveClass(/\bparent\b/);
+}
+
+// Certains écrans arrivent après un import (Ma journée, Progrès). Sans cette attente, on mesurait l'écran d'attente.
+async function waitForLoadedView(page) {
+  await expect(page.locator('#view :is(.skeleton, .skeleton-tiles, .pg-skel)').filter({ visible: true })).toHaveCount(0, { timeout: 15_000 });
 }
 
 async function openDisplaySettings(page) {
@@ -259,8 +265,14 @@ async function assertNoHorizontalOverflow(page, label) {
 }
 
 async function auditDouxScreen(page, countHues = false) {
-  return page.evaluate((countHues) => {
+  const audit = await page.evaluate((countHues) => {
     const parseColor = (value) => {
+      // Une couleur faite avec color-mix() se lit « color(srgb 0.9 0.8 0.7 / 0.5) » : elle était ignorée sans rien dire.
+      const mixed = value.match(/color\(srgb ([^)]+)\)/);
+      if (mixed) {
+        const [r, g, b, a = 1] = mixed[1].split(/[\s/]+/).filter(Boolean).map(Number);
+        return { r: r * 255, g: g * 255, b: b * 255, a };
+      }
       const match = value.match(/rgba?\(([^)]+)\)/);
       if (!match) return null;
       const parts = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
@@ -340,6 +352,7 @@ async function auditDouxScreen(page, countHues = false) {
     };
     const hues = new Set();
     const red = []; const gradients = []; const animations = []; const saturated = []; const white = []; const shadows = []; const contrast = [];
+    let measuredTexts = 0;
     const colorProperties = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'textDecorationColor'];
     const surfaces = [document.body, ...document.querySelectorAll('body *')].filter(visible);
     const inspect = (element, style, suffix = '') => {
@@ -387,6 +400,7 @@ async function auditDouxScreen(page, countHues = false) {
         const foreground = parseColor(style.color);
         const behind = background(element);
         if (!foreground || foreground.a === 0 || !behind) continue;
+        measuredTexts += 1;
         const front = blend(foreground, behind);
         const first = luminance(front); const second = luminance(behind);
         const ratio = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
@@ -400,8 +414,10 @@ async function auditDouxScreen(page, countHues = false) {
         if (style.content !== 'none' && style.display !== 'none' && style.visibility !== 'hidden') inspect(element, style, pseudo);
       }
     }
-    return { red, gradients, animations, saturated, white, shadows, contrast, hues: [...hues].sort((a, b) => a - b) };
+    return { red, gradients, animations, saturated, white, shadows, contrast, measuredTexts, hues: [...hues].sort((a, b) => a - b) };
   }, countHues);
+  expect(audit.measuredTexts, 'aucun texte mesuré : le contrôle serait vide').toBeGreaterThan(0);
+  return audit;
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -436,14 +452,14 @@ test('Lot 9 — un téléphone v10.45 sans marqueur lexique ni thème passe une 
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'doux');
-  const boot = await page.evaluate(() => ({
+  const boot = await page.evaluate(async () => ({
     firstVisible: window.__firstVisibleTheme,
     events: window.__themeEvents,
     theme: localStorage.getItem('kalimati-theme'),
     migrated: localStorage.getItem('kalimati-theme-migrated'),
     history: localStorage.getItem('kalimati-themeHistory'),
     lexiqueMarker: localStorage.getItem('kalimati-lexique-v1-seen'),
-    cards: (window.__themeEvents || []).length,
+    cards: (await (await import('/db.js')).getAllCards()).filter((card) => card.id.startsWith('test-v1045-')).length,
   }));
   expect(boot.firstVisible).toBe('doux');
   expect(boot.events[0]).toBe('doux');
@@ -452,7 +468,7 @@ test('Lot 9 — un téléphone v10.45 sans marqueur lexique ni thème passe une 
   expect(boot.migrated).toBe('i1');
   expect(boot.history).toBeNull();
   expect(boot.lexiqueMarker).toBe('1');
-  expect(boot.cards).toBeGreaterThan(0);
+  expect(boot.cards).toBe(3); // les cartes déjà installées sont toujours là
 });
 
 test('Lot 9 — des données IndexedDB seules n’empêchent pas le thème Doux par défaut ni sa note de migration', async ({ page }) => {
@@ -515,6 +531,8 @@ test('Lot 9 — les clés physiques essai-kalimati-* sont reconnues', async ({ p
 });
 
 test('Lot 9 — une détection indisponible n’empêche pas le thème Doux et rend l’écran visible', async ({ page }) => {
+  // Depuis la v10.79, le thème ne dépend plus de cette détection (theme-boot.js, needsDetection = false).
+  // Ce test garde la promesse : si quelqu'un la rebranche et qu'elle échoue, l'écran doit rester visible, en Doux.
   await observeTheme(page);
   await page.route('**/db.js', async (route) => {
     const response = await route.fetch();
@@ -573,8 +591,10 @@ test('Lot 9 — « Essayer » applique Doux, enregistre le vrai choix, préserve
   const state = await page.evaluate(() => ({
     history: JSON.parse(localStorage.getItem('kalimati-themeHistory') || '[]'),
     notice: localStorage.getItem('kalimati-theme-doux-notice'),
+    theme: localStorage.getItem('kalimati-theme'),
   }));
   expect(state.notice).toBe('tried');
+  expect(state.theme).toBe('doux'); // vérifié avant le rechargement : observeTheme réécrit « scolaire » à chaque ouverture
   expect(state.history).toHaveLength(1);
   expect(state.history[0]).toMatchObject({ kind: 'theme', value: 'doux' });
   await page.reload();
@@ -693,7 +713,9 @@ test('Lot 9 — seuls les repères actifs sont colorés et les couleurs Doux res
     const style = getComputedStyle(tab);
     return { active: tab.classList.contains('active'), background: style.backgroundColor, border: style.borderTopColor, color: style.color };
   }));
-  for (const tab of tabColors.filter((entry) => !entry.active)) {
+  const inactive = tabColors.filter((entry) => !entry.active);
+  expect(inactive.length).toBeGreaterThan(0);
+  for (const tab of inactive) {
     expect(tab.background).toBe('rgb(250, 248, 243)');
     expect(tab.border).toBe('rgb(216, 209, 197)');
     expect(tab.color).toBe('rgb(47, 42, 37)');
@@ -710,11 +732,13 @@ test('Lot 9 — seuls les repères actifs sont colorés et les couleurs Doux res
     return { background: style.backgroundColor, border: style.borderTopColor, band: band.backgroundColor };
   });
   expect(cardColors.background).toBe('rgb(250, 248, 243)');
+  expect(cardColors.border).toBe('rgb(199, 153, 108)'); // le repère de grammaire (nom), en couleur douce
   expect(cardColors.band).toBe('rgb(199, 153, 108)');
   const palette = await page.evaluate(async () => {
     const { CATEGORIES, GRAMMAR } = await import('/data.js');
     return [...CATEGORIES.map((entry) => entry.colorSoft), ...Object.values(GRAMMAR).map((entry) => entry.colorSoft)];
   });
+  expect(palette.length).toBeGreaterThan(0);
   for (const color of palette) {
     expect.soft(color).toMatch(/^#[0-9A-Fa-f]{6}$/);
     const hsl = await page.evaluate((hex) => {
@@ -743,6 +767,7 @@ test('Lot 9 — les six espaces respectent contraste AA, absence de rouge, surfa
       await page.locator('#spaces .space-btn').nth(index).click();
       await expect(page.locator('#spaces .space-btn').nth(index)).toHaveAttribute('aria-current', 'page');
       if (name === 'Parler') await expect(visibleCards(page).first()).toBeVisible();
+      await waitForLoadedView(page);
       const label = `${name} (${colorScheme})`;
       const audit = await auditDouxScreen(page, name === 'Parler');
       expect.soft(audit.red, `${label} — rouge`).toEqual([]);
@@ -900,18 +925,23 @@ test('Lot 9 — les impressions CAA et porte-clés utilisent les couleurs Doux s
   const keyrings = await page.locator('.print-area .keyring-card').evaluateAll((cards) => cards.map((card) => {
     const style = getComputedStyle(card);
     const band = getComputedStyle(card, '::before');
-    const color = document.createElement('span');
-    color.style.color = style.getPropertyValue('--cat-soft').trim();
-    document.body.append(color);
-    const expected = getComputedStyle(color).color;
-    color.remove();
-    return { content: band.content, background: band.backgroundColor, expected, border: style.borderTopColor, grammar: style.getPropertyValue('--gram-soft').trim() };
+    const rgb = (value) => {
+      const color = document.createElement('span');
+      color.style.color = value.trim();
+      document.body.append(color);
+      const computed = getComputedStyle(color).color;
+      color.remove();
+      return computed;
+    };
+    const grammar = style.getPropertyValue('--gram-soft').trim();
+    return { content: band.content, background: band.backgroundColor, expected: rgb(style.getPropertyValue('--cat-soft')), border: style.borderTopColor, expectedBorder: rgb(grammar), grammar };
   }));
   expect(keyrings.length).toBeGreaterThan(0);
   for (const card of keyrings) {
     expect.soft(card.content).not.toBe('none');
     expect.soft(card.background).toBe(card.expected);
     expect.soft(card.grammar).toMatch(/^#[0-9a-f]{6}$/i);
+    expect.soft(card.border).toBe(card.expectedBorder);
   }
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await expect(page.locator('.print-area:not(#print-area)')).toHaveCount(0);
@@ -959,11 +989,12 @@ test('Lot 9 — les six espaces tiennent dans 390 px sans défilement horizontal
     await page.locator('#spaces .space-btn').nth(index).click();
     await expect(page.locator('#spaces .space-btn').nth(index)).toHaveAttribute('aria-current', 'page');
     if (name === 'Parler') await expect(visibleCards(page).first()).toBeVisible();
+    await waitForLoadedView(page);
     await assertNoHorizontalOverflow(page, name);
   }
 });
 
-test('Lot 9 — le mode Doux neutralise les confettis et les animations même en mouvement réduit forcé', async ({ page }) => {
+test('Lot 9 — le mode Doux neutralise les confettis et les animations, même quand « mouvement réduit » est coupé', async ({ page }) => {
   await observeTheme(page, { savedTheme: 'doux' });
   await seedInstalledCards(page);
   await page.goto('/');

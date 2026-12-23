@@ -3,38 +3,21 @@
 // distracteurs proches, modèle caché avec « 👀 Revoir », aide plus tardive, consignes qui montent,
 // et que les jeux hors ligne (L Q-21) suivent aussi le niveau. Aucun test n'est sauté ni affaibli.
 import { test, expect } from '@playwright/test';
-import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK } from './support.mjs';
+import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, unlockParent, openGoal, trialsOf, expectJeuOuvert } from './support.mjs';
 
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
 
-const SECTIONS = {
-  B: 'B. Performance visuelle',
-  C: 'C. Langage réceptif',
-  G: 'G. Dénomination',
-  H: 'H. Intraverbal',
-  Q: 'Q. Lecture',
-  R: 'R. Mathématiques',
-  T: 'T. Orthographe',
-};
 const LEVELS = [1, 51, 151, 301, 501, 751];
 const CONFUSABLE_LETTERS = [['B', 'D', 'P', 'Q'], ['M', 'N'], ['E', 'F'], ['O', 'Q']];
 const CONFUSABLE_SOUNDS = [['B', 'P'], ['D', 'T'], ['F', 'V'], ['M', 'N']];
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-  await expect(page.locator('#lock')).toHaveAttribute('aria-pressed', 'true');
-}
 
 async function boot(page, { offline = false } = {}) {
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await unlockParent(page);
+  await expect(page.locator('#lock')).toHaveAttribute('aria-pressed', 'true');
   if (offline) {
     // L'écran Progrès arrive par import dynamique : on l'ouvre une fois avant de couper le réseau
     // (en usage réel le Service Worker garde ces modules ; ce profil sans caches ne les a pas encore).
@@ -43,27 +26,6 @@ async function boot(page, { offline = false } = {}) {
     await page.context().setOffline(true);
     expect(await page.evaluate(() => navigator.onLine)).toBe(false);
   }
-}
-
-async function openGoal(page, goalId) {
-  const space = page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' });
-  await space.click();
-  const all = page.locator('.goal-filter[data-filter="all"]');
-  await expect(all).toBeVisible();
-  await all.click();
-  const section = page.locator('details.dash-section').filter({ hasText: SECTIONS[goalId[0]] });
-  await expect(section).toBeVisible();
-  if (await section.getAttribute('open') === null) await section.locator('summary').click();
-  const exactId = new RegExp(`^${goalId.replace('.', '\\.')}$`);
-  const row = section.locator('.dash-row').filter({ has: page.locator('strong', { hasText: exactId }) });
-  await expect(row).toBeVisible();
-  await row.click();
-  await expect(page.locator('.exercise-body')).toBeVisible();
-  await expect(page.locator('.level-bar')).toBeVisible();
-  // L Q-04 : chaque jeu traité affiche le menu Palier, en ligne comme hors ligne.
-  await expect(page.locator('.level-bar select[aria-label="Paliers"]')).toBeVisible();
-  await expect(page.locator('.level-bar .level-not-following')).toHaveCount(0);
-  await expect(page.locator('.exercise-body .note').filter({ hasText: 'Exercice indisponible' })).toHaveCount(0);
 }
 
 async function setLevel(page, level) {
@@ -77,22 +39,53 @@ async function setLevel(page, level) {
   await expect(badge).toHaveText(new RegExp(`Niveau ${level}\\b`));
 }
 
-async function trialsOf(page, goalId) {
-  return page.evaluate(async (id) => {
-    const db = await import(new URL('db.js', location.href).href);
-    const rows = await db.getTrialsOf(id);
-    return rows.sort((a, b) => (a.ts || 0) - (b.ts || 0)).map((t) => ({
-      result: t.result, prompt: t.prompt, item: t.item, meta: t.meta || {},
-    }));
-  }, goalId);
+// Saute à un niveau et mesure dans la page, depuis le saut, quand l'élément se montre ou se cache (en millisecondes).
+// Une attente fixe suivie d'une attente automatique acceptait tout délai plus court, ou plus long de 5 secondes.
+async function sauterEtMesurer(page, level, selecteur, quand) {
+  const ms = await page.evaluate(async ({ niveau, sel, etat }) => {
+    const visible = () => [...document.querySelectorAll(sel)].some((el) => el.getClientRects().length > 0);
+    const champ = document.querySelector('.level-bar input[aria-label="Aller au niveau"]');
+    const depart = performance.now();
+    champ.value = String(niveau);
+    champ.onchange();
+    if (visible() !== (etat === 'se cache')) return -1; // déjà caché, ou déjà montré, dès l'ouverture
+    while (performance.now() - depart < 15000) {
+      if (visible() === (etat === 'se montre')) return Math.round(performance.now() - depart);
+      await new Promise((ok) => { setTimeout(ok, 25); });
+    }
+    return 99999;
+  }, { niveau: level, sel: selecteur, etat: quand });
+  await expect(page.locator('.level-badge')).toHaveText(new RegExp(`Niveau ${level}\\b`));
+  return ms;
 }
+
+function expectDelai(ms, attendu, quoi) {
+  expect(ms, `${quoi} : pas avant ${attendu} ms`).toBeGreaterThanOrEqual(attendu - 100);
+  expect(ms, `${quoi} : vers ${attendu} ms`).toBeLessThan(attendu + 1500);
+}
+
+// Regarde sans arrêt pendant ce temps et rend tout ce qui est apparu. « toHaveCount(0) » attend que l'élément s'en aille :
+// il ne prouve pas que l'élément n'est jamais venu.
+async function vusPendant(page, ms, selecteur) {
+  return page.evaluate(async ({ duree, sel }) => {
+    const vus = new Set();
+    const noter = () => document.querySelectorAll(sel).forEach((el) => vus.add(el.className));
+    noter();
+    const oeil = new MutationObserver(noter);
+    oeil.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    await new Promise((ok) => { setTimeout(ok, duree); });
+    oeil.disconnect();
+    return [...vus];
+  }, { duree: ms, sel: selecteur });
+}
+
+const MODELE_A_REVOIR = '.exercise-body .model-memory .model-memory-model';
+
+// La bonne réponse du plateau affiché, écrite par l'application (data-target-id).
+const cibleDuPlateau = (page) => page.locator('.exercise-body .choices').getAttribute('data-target-id');
 
 async function waitTrialCount(page, goalId, n) {
   await expect.poll(async () => (await trialsOf(page, goalId)).length).toBe(n);
-}
-
-async function choiceTexts(page) {
-  return page.locator('.exercise-body .choices .choice').evaluateAll((els) => els.map((el) => el.textContent.trim()));
 }
 
 async function choiceEmojis(page) {
@@ -150,33 +143,12 @@ async function allPairs(page) {
   });
 }
 
-async function q2Target(page) {
-  return page.evaluate(async () => {
-    const levels = await import(new URL('modules/levels.js', location.href).href);
-    const lotQ = await import(new URL('modules/lot-q.js', location.href).href);
-    const content = await import(new URL('modules/content.js', location.href).href);
-    const level = levels.levelOf('Q.2').currentLevel;
-    const stage = levels.levelParams(level).stage;
-    const rand = levels.seeded(`Q.2|${level}|0`);
-    // Même tirage que l'application : 5 sons d'origine aux étapes 1-2, 12 sons dès l'étape 3.
-    const sound = lotQ.soundForStage(rand, stage, content.SOUNDS);
-    return { id: sound.id, letter: sound.letter };
-  });
-}
-
 async function childName(page) {
   return page.evaluate(async () => {
     const aba = await import(new URL('modules/aba.js', location.href).href);
     return aba.childName();
   });
 }
-
-async function setOfflineForTest(page, offline) {
-  await page.context().setOffline(offline);
-  expect(await page.evaluate(() => navigator.onLine)).toBe(offline ? false : true);
-}
-
-void setOfflineForTest;
 
 test('L Q-10 — B.1 : dessin, puis picto, puis photo, et pièges proches dès l’étape 3', async ({ page }) => {
   await boot(page);
@@ -196,6 +168,7 @@ test('L Q-10 — B.1 : dessin, puis picto, puis photo, et pièges proches dès l
     await waitTrialCount(page, 'B.1', expectedCount);
     const trials = await trialsOf(page, 'B.1');
     expect(trials[trials.length - 1].meta.mode).toBe(mode);
+    expect(trials[trials.length - 1].meta.form).toBe({ dessin: 'drawing', picto: 'picto2', photo: 'picto' }[mode]); // l'image des réponses
     expect(trials[trials.length - 1].meta.stage).toBe(stage);
   };
 
@@ -233,20 +206,20 @@ test('L Q-01 — les distracteurs proches arrivent étape 3, moitié étape 4, t
     const shown = choices.length;
     const close = choices.filter((b) => b !== pair.b && familyByB.get(b) === pair.fam).length;
     if (expectedAtLeast === 'all-available') {
-      const info = await page.evaluate(async ({ wantedFam, answerB, levelNow }) => {
-        const content = await import(new URL('modules/content.js', location.href).href);
-        const engine = await import(new URL('modules/level-engine.js', location.href).href);
-        const p = engine.levelParams(levelNow);
-        const reachable = content.PAIRS.slice(0, Math.max(12, Math.round(content.PAIRS.length * p.catalogShare)));
-        const seen = new Set([answerB]);
-        const poolPairs = content.PAIRS.filter((x) => { if (seen.has(x.b.fr)) return false; seen.add(x.b.fr); return true; });
-        return {
-          available: poolPairs.filter((x) => x.fam === wantedFam).length,
-          reachableHasFamily: reachable.some((x) => x.fam === wantedFam),
-        };
-      }, { wantedFam: pair.fam, answerB: pair.b, levelNow: level });
-      if (info.reachableHasFamily) expect(close).toBe(Math.min(shown - 1, info.available));
-      else expect(close).toBe(0);
+      // Les réponses de la même famille que le jeu a le droit de proposer : jamais une image qui irait aussi avec le départ
+      // (Lot AL, A11-17, A15-03). Sans cette règle, l'attente était fausse pour 15 paires sur 80.
+      const possibles = await page.evaluate(async (paireId) => {
+        const { PAIRS } = await import(new URL('modules/content.js', location.href).href);
+        const { autresReponses } = await import(new URL('modules/ex-visual.js', location.href).href);
+        const { vaAussi } = await import(new URL('modules/jeux-outils.js', location.href).href);
+        const paire = PAIRS.find((p) => p.id === paireId);
+        return autresReponses(paire, PAIRS).filter((x) => !vaAussi(paire.a, x.b)).map((x) => x.b.fr);
+      }, pair.id);
+      const memeFamille = new Set(possibles.filter((b) => b !== pair.b && familyByB.get(b) === pair.fam));
+      expect(memeFamille.size).toBeGreaterThan(0);
+      expect(close).toBe(Math.min(shown - 1, memeFamille.size));
+    } else if (expectedAtLeast === 'aucun') {
+      expect(close).toBe(0);
     } else if (expectedAtLeast === 'half') {
       expect(close).toBeGreaterThanOrEqual(Math.ceil((shown - 1) / 2));
     } else {
@@ -255,8 +228,8 @@ test('L Q-01 — les distracteurs proches arrivent étape 3, moitié étape 4, t
     return { pair, choices, close };
   };
 
-  await closeForLevel(1, 0);
-  await closeForLevel(51, 0);
+  await closeForLevel(1, 'aucun'); // « au moins 0 » était toujours vrai
+  await closeForLevel(51, 'aucun');
   await closeForLevel(151, 1);
   await closeForLevel(301, 'half');
   await closeForLevel(501, 'all-available');
@@ -268,10 +241,8 @@ test('L Q-02 — modèle caché 5 s / 3 s / 2 s et « 👀 Revoir » compte comm
   await openGoal(page, 'B.1');
 
   // Étape 4 (301) : modèle visible 5 s, puis caché ; « 👀 Revoir » le réaffiche.
-  await setLevel(page, 301);
   const model = page.locator('.exercise-body .model-memory .model-card');
-  await expect(model).toBeVisible();
-  await page.waitForTimeout(5300);
+  expectDelai(await sauterEtMesurer(page, 301, MODELE_A_REVOIR, 'se cache'), 5000, 'étape 4, modèle caché');
   await expect(model).toBeHidden();
   const reveal = page.locator('.exercise-body .model-memory .model-reveal');
   await expect(reveal).toBeVisible();
@@ -291,20 +262,14 @@ test('L Q-02 — modèle caché 5 s / 3 s / 2 s et « 👀 Revoir » compte comm
   await expect(page.locator('.star-bar .kid-star.on')).toHaveCount(0);
 
   // Étape 5 (501) : 3 s.
-  await setLevel(page, 501);
-  const model5 = page.locator('.exercise-body .model-memory .model-card');
-  await expect(model5).toBeVisible();
-  await page.waitForTimeout(3300);
-  await expect(model5).toBeHidden();
-  await expect(page.locator('.exercise-body .model-memory .model-reveal')).toBeVisible();
+  expectDelai(await sauterEtMesurer(page, 501, MODELE_A_REVOIR, 'se cache'), 3000, 'étape 5, modèle caché');
+  await expect(model).toBeHidden();
+  await expect(reveal).toBeVisible();
 
   // Étape 6 (751) : 2 s.
-  await setLevel(page, 751);
-  const model6 = page.locator('.exercise-body .model-memory .model-card');
-  await expect(model6).toBeVisible();
-  await page.waitForTimeout(2300);
-  await expect(model6).toBeHidden();
-  await expect(page.locator('.exercise-body .model-memory .model-reveal')).toBeVisible();
+  expectDelai(await sauterEtMesurer(page, 751, MODELE_A_REVOIR, 'se cache'), 2000, 'étape 6, modèle caché');
+  await expect(model).toBeHidden();
+  await expect(reveal).toBeVisible();
 });
 
 test('L Q-03 — aide de l’adulte +2 s étape 4, +4 s étape 5 (base 3 s)', async ({ page }) => {
@@ -312,11 +277,10 @@ test('L Q-03 — aide de l’adulte +2 s étape 4, +4 s étape 5 (base 3 s)', as
   await openGoal(page, 'B.1');
   await callWidgets(page, 'setHintDelaySec', 3, { persist: false });
   await callWidgets(page, 'markGameDemoSeen', 'B.1'); // Lot AL (A11-50) : la démonstration n'est « vue » que montrée ; ici on mesure l'aide seule
-  const hand = page.locator('.exercise-body .choice-hand-hint.help-hand');
+  const MAIN = '.exercise-body .choice-hand-hint.help-hand';
 
   // Lot R (L R-05) puis Lot AD : sur une cible nouvelle, la main arrive après 3 s (plus jamais à 0 s).
-  await setLevel(page, 301);
-  await expect(hand).toBeVisible({ timeout: 5000 });
+  expectDelai(await sauterEtMesurer(page, 301, MAIN, 'se montre'), 3000, 'cible nouvelle, main');
 
   // Cible déjà vue 4 fois : les délais de l'adulte s'appliquent (+2 s étape 4, +4 s étape 5).
   // L S-06 : la cible vient du moteur ; on marque comme connues toutes les cibles possibles de B.1.
@@ -328,19 +292,9 @@ test('L Q-03 — aide de l’adulte +2 s étape 4, +4 s étape 5 (base 3 s)', as
     ct.setTrialState('B.1', { targets, targetOrder: [], trialCount: 4 });
   });
 
-  // Étape 4 : 3 s + 2 s = 5 s. Pas de main à 3,4 s, puis main vers 5 s.
-  await setLevel(page, 302);
-  await page.waitForTimeout(3400);
-  await expect(hand).toHaveCount(0);
-  await page.waitForTimeout(1900);
-  await expect(hand).toBeVisible();
-
-  // Étape 5 : 3 s + 4 s = 7 s. Pas de main à 5,4 s (même +2 seul serait déjà passé), puis main vers 7 s.
-  await setLevel(page, 501);
-  await page.waitForTimeout(5400);
-  await expect(hand).toHaveCount(0);
-  await page.waitForTimeout(1900);
-  await expect(hand).toBeVisible();
+  // Étape 4 : 3 s + 2 s = 5 s. Étape 5 : 3 s + 4 s = 7 s.
+  expectDelai(await sauterEtMesurer(page, 302, MAIN, 'se montre'), 5000, 'étape 4, main');
+  expectDelai(await sauterEtMesurer(page, 501, MAIN, 'se montre'), 7000, 'étape 5, main');
 });
 
 test('L Q-03 — étape 6 sans main automatique et « Pas d’aide » ne montre jamais la main', async ({ page }) => {
@@ -360,17 +314,16 @@ test('L Q-03 — étape 6 sans main automatique et « Pas d’aide » ne montre 
     catalog.CATALOG.forEach((c) => { targets[c.id] = { presentations: 4 }; });
     ct.setTrialState('B.1', { targets, targetOrder: [], trialCount: 4 });
   });
+  const AIDES = '.exercise-body .choice-hand-hint, .exercise-body .choice-demo, .exercise-body .choice-hint';
   await setLevel(page, 760);
-  await expect(page.locator('.level-badge')).toHaveText(/Niveau 760\b/);
-  await page.waitForTimeout(7300);
-  await expect(page.locator('.exercise-body .choice-hand-hint')).toHaveCount(0);
-  await expect(page.locator('.exercise-body .choice-demo')).toHaveCount(0);
+  expect(await vusPendant(page, 7300, AIDES), 'étape 6 : ni démonstration, ni main').toEqual([]);
 
-  // « Pas d'aide » (0) : même à l'étape 1, aucune main ne doit apparaître (même après 5 s).
+  // « Pas d'aide » (0) : même à l'étape 1, aucune main n'apparaît, à aucun moment. La démonstration muette du premier lancement
+  // est un autre réglage : elle est marquée vue ici (sinon sa main se montre de 3 s à 5,5 s, même avec « Pas d'aide »).
   await callWidgets(page, 'setHintDelaySec', 0, { persist: false });
+  await callWidgets(page, 'markGameDemoSeen', 'B.1');
   await setLevel(page, 1);
-  await page.waitForTimeout(5400);
-  await expect(page.locator('.exercise-body .choice-hand-hint')).toHaveCount(0);
+  expect(await vusPendant(page, 7000, AIDES), '« Pas d’aide » : aucune main').toEqual([]);
 });
 
 test('L Q-11 — B.2 puzzle : 4, 6, 9, 12, 16, 20 pièces et aperçu caché étape 4+', async ({ page }) => {
@@ -389,6 +342,9 @@ test('L Q-11 — B.2 puzzle : 4, 6, 9, 12, 16, 20 pièces et aperçu caché éta
       await expect(page.locator('.exercise-body .model-memory .model-reveal')).toHaveCount(1);
     }
   }
+  // Étape 6 : l'aperçu se cache vraiment (2 s), et « Revoir » apparaît.
+  await expect(page.locator('.exercise-body .model-memory .model-card')).toBeHidden();
+  await expect(page.locator('.exercise-body .model-memory .model-reveal')).toBeVisible();
 });
 
 test('L Q-12 — B.3 cubes : modèle visible étape 4, caché étape 5+ et « Revoir » = aide', async ({ page }) => {
@@ -399,9 +355,7 @@ test('L Q-12 — B.3 cubes : modèle visible étape 4, caché étape 5+ et « Re
   await expect(page.locator('.exercise-body .model-reveal')).toHaveCount(0);
   await expect(page.locator('.exercise-body .model-stage .tower, .exercise-body .model-stage .cube-row, .exercise-body .model-stage .pyramid').first()).toBeVisible();
 
-  await setLevel(page, 501);
-  await expect(page.locator('.exercise-body .model-memory .model-reveal')).toHaveCount(1);
-  await page.waitForTimeout(3300);
+  expectDelai(await sauterEtMesurer(page, 501, MODELE_A_REVOIR, 'se cache'), 3000, 'étape 5, cubes cachés');
   await expect(page.locator('.exercise-body .model-memory .model-hidden')).toHaveCount(1);
   await page.locator('.exercise-body .model-memory .model-reveal').click();
   await expect(page.locator('.exercise-body .model-memory .model-hidden')).toHaveCount(0);
@@ -411,10 +365,9 @@ test('L Q-12 — B.3 cubes : modèle visible étape 4, caché étape 5+ et « Re
   expect(trial.result).toBe('prompt');
   expect(trial.meta.aide).toBe('avec_aide');
 
-  await setLevel(page, 751);
-  await expect(page.locator('.exercise-body .model-memory .model-reveal')).toHaveCount(1);
-  await page.waitForTimeout(2300);
+  expectDelai(await sauterEtMesurer(page, 751, MODELE_A_REVOIR, 'se cache'), 2000, 'étape 6, cubes cachés');
   await expect(page.locator('.exercise-body .model-memory .model-hidden')).toHaveCount(1);
+  await expect(page.locator('.exercise-body .model-memory .model-reveal')).toBeVisible();
 });
 
 test('L Q-13 — C.4 étape 4 : plus d’image ni de texte du mot, 🔊 ne compte pas comme aide', async ({ page }) => {
@@ -471,14 +424,13 @@ test('L Q-14 — B.5/B.6 tri : 2..5 boîtes, 2..4 objets par boîte, boîtes voi
     await expect(page.locator('.exercise-body .sorter .bin')).toHaveCount(boxes[i]);
     await expect(page.locator('.exercise-body .sorter .sort-item')).toHaveCount(boxes[i] * perBox[i]);
   }
+  // Étape 3 : les boîtes se suivent dans la liste des boîtes voisines (en boucle). Lot AL (A11-22, A15-01) : une boîte n'est sautée
+  // que si elle se mélange avec une boîte déjà prise (« ouvrir » et « ranger » : la porte et l'armoire iraient dans les deux).
   const neighborOk = async (goalId) => page.evaluate(async (id) => {
     const catalog = await import(new URL('modules/catalog.js', location.href).href);
     const engine = await import(new URL('modules/level-engine.js', location.href).href);
-    const chooses = await import(new URL('modules/choices.js', location.href).href).catch(() => null);
-    void chooses;
-    const p = engine.levelParams(engine.stageOf ? 151 : 151);
-    const level = 151;
-    const params = engine.levelParams(level);
+    const outils = await import(new URL('modules/jeux-outils.js', location.href).href);
+    const params = engine.levelParams(151);
     const order = id === 'B.5'
       ? ['manger', 'boire', 'cuire', 'laver', 'brosser', 'coiffer', 'essuyer', 'dormir', 's’asseoir', 'ouvrir', 'ranger', 'jouer', 'écrire', 'peindre', 'couper', 'rouler', 'voler', 'naviguer', 'nager']
       : ['fruits', 'legumes', 'repas', 'tag-boisson', 'ferme', 'sauvages', 'tag-marin', 'nature', 'tag-insecte', 'corps', 'vetements', 'tag-pieds', 'maison', 'tag-meuble', 'cuisine', 'hygiene', 'ecole', 'jouets', 'tag-musique', 'formes', 'vehicules', 'tag-ciel', 'tag-secours', 'metiers', 'lieux'];
@@ -489,16 +441,21 @@ test('L Q-14 — B.5/B.6 tri : 2..5 boîtes, 2..4 objets par boîte, boîtes voi
     if (eligible.length < params.boxes) eligible = ordered.filter((g) => g.items.length >= 2);
     if (!eligible.length) eligible = ordered;
     const chosen = [...document.querySelectorAll('.exercise-body .sorter .bins .bin')].map((el) => el.dataset.id);
-    let contiguous = false;
-    for (let start = 0; start + params.boxes <= eligible.length && !contiguous; start += 1) {
-      contiguous = chosen.every((cid, i) => cid === eligible[start + i].id);
+    const depart = eligible.findIndex((g) => g.id === chosen[0]);
+    const liste = [...eligible.slice(depart), ...eligible.slice(0, depart)];
+    const prises = [];
+    const sauteesSansRaison = [];
+    for (const g of liste) {
+      if (prises.length === chosen.length) break;
+      if (g.id === chosen[prises.length]) { prises.push(g); continue; }
+      const ensemble = [...prises, g];
+      if (ensemble.every((x) => outils.imagesPropres(x, ensemble).length >= params.perBox)) sauteesSansRaison.push(g.id);
     }
-    void p;
-    return { contiguous, allKnown: chosen.every((cid) => source.some((g) => g.id === cid)), chosen };
+    return { seSuivent: prises.length === chosen.length, sauteesSansRaison, allKnown: chosen.every((cid) => source.some((g) => g.id === cid)), chosen };
   }, goalId);
 
   await setLevel(page, 151);
-  expect(await neighborOk('B.5')).toMatchObject({ contiguous: true, allKnown: true });
+  expect(await neighborOk('B.5')).toMatchObject({ seSuivent: true, sauteesSansRaison: [], allKnown: true });
 
   await openGoal(page, 'B.6');
   for (let i = 0; i < LEVELS.length; i += 1) {
@@ -507,7 +464,7 @@ test('L Q-14 — B.5/B.6 tri : 2..5 boîtes, 2..4 objets par boîte, boîtes voi
     await expect(page.locator('.exercise-body .sorter .sort-item')).toHaveCount(boxes[i] * perBox[i]);
   }
   await setLevel(page, 151);
-  expect(await neighborOk('B.6')).toMatchObject({ contiguous: true, allKnown: true });
+  expect(await neighborOk('B.6')).toMatchObject({ seSuivent: true, sauteesSansRaison: [], allKnown: true });
 });
 
 test('L Q-15 — C.2 : catégorie/fonction, couleur, négation, 2 critères, lieu', async ({ page }) => {
@@ -587,6 +544,7 @@ test('L Q-15 — C.2 : catégorie/fonction, couleur, négation, 2 critères, lie
     if (sawPlace6 && sawTwoCriteria6) break;
   }
   expect(sawPlace6).toBe(true);
+  expect(sawTwoCriteria6).toBe(true);
 });
 
 test('L Q-16 — C.3 : 2 à 4 éléments dans l’ordre, grille 4/6/8, consigne cachée étape 5+', async ({ page }) => {
@@ -619,6 +577,25 @@ test('L Q-16 — C.3 : 2 à 4 éléments dans l’ordre, grille 4/6/8, consigne 
     const trial = (await trialsOf(page, 'C.3'))[before];
     expect(trial.meta.steps).toBe(expectedSteps);
     expect(trial.meta.stage).toBe(expectedSteps === 3 ? 5 : 6);
+  }
+  // L'ordre compte : les trois images dans l'ordre de la consigne = réussi, les mêmes à l'envers = non réussi (étape 4, consigne écrite).
+  for (const [level, envers] of [[301, false], [302, true]]) {
+    await setLevel(page, level);
+    const consigne = await page.locator('.exercise-body .ask').innerText();
+    const mots = [...consigne.matchAll(/«\s*([^»]+?)\s*»/g)].map((m) => m[1]);
+    expect(mots).toHaveLength(3);
+    const ids = await page.evaluate(async (demandes) => {
+      const { CATALOG } = await import(new URL('modules/catalog.js', location.href).href);
+      const affichees = [...document.querySelectorAll('.exercise-body .choices .concept-visual')].map((el) => el.dataset.concept);
+      return demandes.map((mot) => affichees.find((id) => CATALOG.find((c) => c.id === id)?.fr === mot) || null);
+    }, mots);
+    expect(ids).not.toContain(null);
+    const before = (await trialsOf(page, 'C.3')).length;
+    for (const id of envers ? [...ids].reverse() : ids) {
+      await page.locator('.exercise-body .choices .choice').filter({ has: page.locator(`.concept-visual[data-concept="${id}"]`) }).click();
+    }
+    await waitTrialCount(page, 'C.3', before + 1);
+    expect((await trialsOf(page, 'C.3'))[before].result, consigne).toBe(envers ? 'minus' : 'plus');
   }
 });
 
@@ -787,6 +764,7 @@ test('L Q-19 — R.2 : maximum par étape, addition étape 5, « Il en reste com
     const dots = await page.locator('.exercise-body .object-group > span').count();
     expect(dots).toBeGreaterThanOrEqual(1);
     expect(dots).toBeLessThanOrEqual(max);
+    expect(await cibleDuPlateau(page)).toBe(String(dots)); // la bonne réponse est bien le nombre d'objets montrés
     await expect(page.locator('.exercise-body .addition')).toHaveCount(0);
     await expect(page.locator('.exercise-body .count-gone')).toHaveCount(0);
   }
@@ -802,6 +780,7 @@ test('L Q-19 — R.2 : maximum par étape, addition étape 5, « Il en reste com
       const total = await page.locator('.exercise-body .addition .object-group > span').count();
       expect(total).toBeGreaterThanOrEqual(2);
       expect(total).toBeLessThanOrEqual(15);
+      expect(await cibleDuPlateau(page)).toBe(String(total));
       await expect(page.locator('.exercise-body .choices .choice')).toHaveCount(6);
     }
   }
@@ -812,15 +791,14 @@ test('L Q-19 — R.2 : maximum par étape, addition étape 5, « Il en reste com
   expect(await askText()).toBe('Il en reste combien ?');
   await expect(page.locator('.exercise-body .addition')).toHaveCount(0);
   // R.2 garde 5 nombres proches au plus (6 images) même quand le niveau demande 8 choix.
-  const choices6 = await page.locator('.exercise-body .choices .choice').count();
-  expect(choices6).toBeGreaterThanOrEqual(2);
-  expect(choices6).toBeLessThanOrEqual(8);
+  await expect(page.locator('.exercise-body .choices .choice')).toHaveCount(6);
   const gone = await page.locator('.exercise-body .object-group .count-gone.count-crossed').count();
   const remaining = await page.locator('.exercise-body .object-group > span:not(.count-gone)').count();
   const total6 = gone + remaining;
   expect(gone).toBeGreaterThanOrEqual(1);
   expect(remaining).toBeGreaterThanOrEqual(1);
   expect(total6).toBeLessThanOrEqual(20);
+  expect(await cibleDuPlateau(page)).toBe(String(remaining));
 });
 
 test('L Q-20 — T.2/T.3 : lettres pièges et modèle écrit caché', async ({ page }) => {
@@ -843,13 +821,10 @@ test('L Q-20 — T.2/T.3 : lettres pièges et modèle écrit caché', async ({ p
   await expect(page.locator('.exercise-body details')).toHaveCount(1);
 
   // Étape 4 (301) : modèle écrit caché après 5 s avec « 👀 Revoir », plus de copie.
-  await setLevel(page, 301);
+  expectDelai(await sauterEtMesurer(page, 301, '.exercise-body .model-memory .model-word', 'se cache'), 5000, 'T.2 étape 4, mot caché');
   await expect(page.locator('.exercise-body details')).toHaveCount(0);
-  const model4 = page.locator('.exercise-body .model-memory .model-word');
-  await expect(model4).toBeVisible();
   await expect(page.locator('.exercise-body .magnet.trap')).toHaveCount(2);
-  await page.waitForTimeout(5300);
-  await expect(model4).toBeHidden();
+  await expect(page.locator('.exercise-body .model-memory .model-word')).toBeHidden();
   await expect(page.locator('.exercise-body .model-memory .model-reveal')).toBeVisible();
   await expect(page.locator('.exercise-body .big-card').first()).toBeVisible();
 
@@ -875,11 +850,9 @@ test('L Q-20 — T.2/T.3 : lettres pièges et modèle écrit caché', async ({ p
   await expect(page.locator('.exercise-body .model-memory')).toHaveCount(0);
   await expect(page.locator('.exercise-body .model-word')).toHaveCount(1);
   await expect(page.locator('.exercise-body .model-word')).toBeVisible();
-  await setLevel(page, 301);
-  const modelT3 = page.locator('.exercise-body .model-memory .model-word');
-  await expect(modelT3).toBeVisible();
-  await page.waitForTimeout(5300);
-  await expect(modelT3).toBeHidden();
+  expectDelai(await sauterEtMesurer(page, 301, '.exercise-body .model-memory .model-word', 'se cache'), 5000, 'T.3 étape 4, mot caché');
+  await expect(page.locator('.exercise-body .letter-card.small.trap')).toHaveCount(2);
+  await expect(page.locator('.exercise-body .model-memory .model-word')).toBeHidden();
   await expect(page.locator('.exercise-body .model-memory .model-reveal')).toBeVisible();
   for (const level of [501, 751]) {
     await setLevel(page, level);
@@ -920,12 +893,13 @@ test('L Q-21 — Q.2 sons : nombre d’images par niveau et sons proches étape 
     await setLevel(page, LEVELS[i]);
     const emojis = await choiceEmojis(page);
     expect(emojis.length).toBe(counts[i]);
-    const target = await q2Target(page);
-    expect(emojis.map((e) => e.toUpperCase())).toContain(target.letter.toUpperCase());
+    const target = (await cibleDuPlateau(page)).toUpperCase();
+    expect(emojis.map((e) => e.toUpperCase())).toContain(target);
+    if (LEVELS[i] < 151) expect(['A', 'M', 'S', 'I', 'R']).toContain(target); // étapes 1-2 : les 5 premiers sons seulement
     if (LEVELS[i] >= 151) {
-      const group = CONFUSABLE_SOUNDS.find((g) => g.includes(target.letter.toUpperCase()));
+      const group = CONFUSABLE_SOUNDS.find((g) => g.includes(target));
       if (group) {
-        const close = emojis.map((e) => e.toUpperCase()).filter((e) => e !== target.letter.toUpperCase() && group.includes(e));
+        const close = emojis.map((e) => e.toUpperCase()).filter((e) => e !== target && group.includes(e));
         expect(close.length).toBeGreaterThanOrEqual(1);
       }
     }
@@ -934,11 +908,11 @@ test('L Q-21 — Q.2 sons : nombre d’images par niveau et sons proches étape 
   let sawClose = false;
   for (let level = 151; level <= 180 && !sawClose; level += 1) {
     await setLevel(page, level);
-    const target = await q2Target(page);
-    const group = CONFUSABLE_SOUNDS.find((g) => g.includes(target.letter.toUpperCase()));
+    const target = (await cibleDuPlateau(page)).toUpperCase();
+    const group = CONFUSABLE_SOUNDS.find((g) => g.includes(target));
     if (!group) continue;
     const emojis = await choiceEmojis(page);
-    const close = emojis.map((e) => e.toUpperCase()).filter((e) => e !== target.letter.toUpperCase() && group.includes(e));
+    const close = emojis.map((e) => e.toUpperCase()).filter((e) => e !== target && group.includes(e));
     expect(close.length).toBeGreaterThanOrEqual(1);
     sawClose = true;
   }
@@ -1031,30 +1005,24 @@ test('L Q-21 — Q.3 syllabes : jeu libre étapes 1-2, consigne « Fais … » �
   }
 });
 
-test('L Q-04 / hors ligne — les 21 jeux traités s’ouvrent sans erreur à chaque étape (B, C.2 à C.4)', async ({ page }) => {
+test('L Q-04 / hors ligne — les 21 jeux traités s’ouvrent sans erreur à chaque étape (B.1 à C.2)', async ({ page }) => {
   await boot(page, { offline: true });
   for (const goalId of ['B.1', 'B.2', 'B.3', 'B.4', 'B.5', 'B.6', 'C.2']) {
     await openGoal(page, goalId);
     for (const level of LEVELS) {
       await setLevel(page, level);
-      await expect(page.locator('.exercise-body')).toBeVisible();
-      await expect(page.locator('.exercise-body .note').filter({ hasText: 'Exercice indisponible' })).toHaveCount(0);
-      const children = await page.locator('.exercise-body > *').count();
-      expect(children).toBeGreaterThan(0);
+      await expectJeuOuvert(page);
     }
   }
 });
 
-test('L Q-04 / hors ligne — les 21 jeux traités s’ouvrent sans erreur à chaque étape (C.3 à T.1)', async ({ page }) => {
+test('L Q-04 / hors ligne — les 21 jeux traités s’ouvrent sans erreur à chaque étape (C.3, C.4, G.1, Q.1, R.1, R.2, T.1)', async ({ page }) => {
   await boot(page, { offline: true });
   for (const goalId of ['C.3', 'C.4', 'G.1', 'Q.1', 'R.1', 'R.2', 'T.1']) {
     await openGoal(page, goalId);
     for (const level of LEVELS) {
       await setLevel(page, level);
-      await expect(page.locator('.exercise-body')).toBeVisible();
-      await expect(page.locator('.exercise-body .note').filter({ hasText: 'Exercice indisponible' })).toHaveCount(0);
-      const children = await page.locator('.exercise-body > *').count();
-      expect(children).toBeGreaterThan(0);
+      await expectJeuOuvert(page);
     }
   }
 });
@@ -1065,12 +1033,9 @@ test('L Q-04 / hors ligne — les jeux L Q-21 suivent le niveau et affichent le 
     await openGoal(page, goalId);
     for (const level of LEVELS) {
       await setLevel(page, level);
-      await expect(page.locator('.exercise-body')).toBeVisible();
+      await expectJeuOuvert(page);
       await expect(page.locator('.level-bar select[aria-label="Paliers"]')).toBeVisible();
       await expect(page.locator('.level-bar .level-not-following')).toHaveCount(0);
-      await expect(page.locator('.exercise-body .note').filter({ hasText: 'Exercice indisponible' })).toHaveCount(0);
-      const children = await page.locator('.exercise-body > *').count();
-      expect(children).toBeGreaterThan(0);
     }
   }
 });

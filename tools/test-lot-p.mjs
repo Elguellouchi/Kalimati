@@ -7,7 +7,7 @@
  * 4. Montée rapide : +10 niveaux, deux fois de suite = palier suivant, aide = +1,
  *    filet de sécurité (3 essais non autonomes sur 5), réglage coupé = +1.
  * 5. Ancien réglage « levels » sans cleanRun chargé sans erreur.
- * 6. Jeux qui suivent le niveau (ex-next, ex-online en ligne seulement).
+ * 6. Jeux qui suivent le niveau (ex-next et jeux du Lot Q), en ligne comme hors ligne.
  * 7. Au changement de niveau, la règle des 8 essais repart du nombre d'images du niveau.
  */
 
@@ -89,7 +89,6 @@ class FakeNode {
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
 }
 
-let reducedMotionFlag = false;
 globalThis.Node = FakeNode;
 globalThis.Element = FakeNode;
 globalThis.DocumentFragment = class DocumentFragment {};
@@ -117,9 +116,7 @@ globalThis.document = {
   querySelector: () => null,
 };
 globalThis.window = {
-  matchMedia: (q) => ({
-    matches: q.includes('prefers-reduced-motion') ? reducedMotionFlag : q.includes('max-width: 430px') ? false : false,
-  }),
+  matchMedia: () => ({ matches: false }), // ni mouvement réduit, ni petit écran
   addEventListener: () => {},
   removeEventListener: () => {},
   dispatchEvent: () => true,

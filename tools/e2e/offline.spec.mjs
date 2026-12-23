@@ -32,17 +32,20 @@ test('e — réseau coupé : l’application s’ouvre encore', async ({ page, c
 test('les images d’étapes (robinet fermé, mains sous l’eau) s’affichent aussi réseau coupé', async ({ page, context }) => {
   await openTalkGrid(page);
   await waitCachedApp(page);
-  const images = () => page.evaluate(async () => {
+  const attendu = ['tap_closed.svg vue', 'tap_closed.svg vue', 'tap_closed.svg vue', 'tap_closed.svg vue', 'wash_hands___to.svg vue', 'toothpaste.svg vue'];
+  const images = () => page.evaluate(async (voulu) => {
     const { sequenceBoard } = await import('/modules/widgets.js');
     const pas = [['🛑', 'Fermer le robinet'], ['🛑', 'Fermer le robinet sans gaspiller l’eau'], ['🚰', 'Fermer le robinet'], ['🚰', 'Fermer le robinet et sortir doucement'], ['🙌', 'Se laver les mains'], ['🪥', 'Mettre un petit pois de dentifrice']];
     const board = sequenceBoard(pas); board.element.style.cssText = 'position:fixed;inset:0;z-index:900;background:#fff;overflow:auto';
     document.body.append(board.element);
-    await new Promise((r) => { setTimeout(r, 1500); });
-    const vues = [...board.element.querySelectorAll('.step img')].map((i) => `${i.src.split('/').pop()} ${i.naturalWidth > 0 ? 'vue' : 'absente'}`);
+    // Lot AL (T03) : on attend les images, dix secondes au plus, au lieu d'une durée fixe de 1,5 s trop courte sur une machine chargée.
+    const lire = () => [...board.element.querySelectorAll('.step img')].map((i) => `${i.src.split('/').pop()} ${i.naturalWidth > 0 ? 'vue' : 'absente'}`);
+    const fin = performance.now() + 10_000;
+    while (performance.now() < fin && lire().join() !== voulu.join()) await new Promise((r) => { setTimeout(r, 100); });
+    const vues = lire();
     board.element.remove();
     return vues;
-  });
-  const attendu = ['tap_closed.svg vue', 'tap_closed.svg vue', 'tap_closed.svg vue', 'tap_closed.svg vue', 'wash_hands___to.svg vue', 'toothpaste.svg vue'];
+  }, attendu);
   expect(await images()).toEqual(attendu);
   await context.setOffline(true);
   await page.reload();

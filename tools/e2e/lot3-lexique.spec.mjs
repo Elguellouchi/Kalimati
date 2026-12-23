@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES, gridCardIds, stripCards, waitCachedApp } from './support.mjs';
+import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES, gridCardIds, stripCards, unlockParent, waitCachedApp } from './support.mjs';
 
 const LEXIQUE_MODULES = [
   'modules/lexique-core.js',
@@ -23,7 +23,8 @@ const LEXIQUE_MODULES = [
   'modules/emoji-skin-tone.js',
 ];
 
-// D-2 : Playwright WebKit ne persiste pas les Blob ; Chromium vérifie les médias, WebKit les autres protections.
+// Lot AL (T03) : photos, vidéos et voix sont vérifiées aussi sur le navigateur de l'iPhone (WebKit). L'application les range chiffrées, en
+// texte (Lot 11) : l'ancienne limite « WebKit de test ne garde pas les fichiers » ne concerne plus que les vieux champs audioFr et audioDr.
 const CATEGORY = {
   id: 'test-zone', fr: 'Zone test', dr: 'Zone test', ar: 'منطقة اختبار', emoji: '🧪', color: '#336699',
 };
@@ -84,14 +85,6 @@ async function routeLexique(page, getFixture, { serviceWorker = false } = {}) {
   });
 }
 
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
-
 async function openParentLexique(page) {
   await unlockParent(page);
   await page.locator('.space-btn').filter({ hasText: 'Progrès' }).click();
@@ -148,6 +141,9 @@ async function protectedSnapshot(page) {
     return Promise.all(cards.map(async (card) => ({
       id: card.id,
       wordId: card.wordId,
+      fr: card.fr, // Lot AL (T03) : les mots aussi ; avant, un mot de la famille réécrit passait inaperçu
+      dr: card.dr,
+      ar: card.ar,
       photo: await descriptor(card.photo),
       video: await descriptor(card.video),
       audios: Object.fromEntries(await Promise.all(Object.entries(card.audios || {}).map(async ([lang, blob]) => [lang, await descriptor(blob)]))),
@@ -251,12 +247,12 @@ test('1 — famille neuve : filtre actif, comptes exacts et badges parent seulem
   await expect(page.locator('main .grid button.card[data-card-id="w-test-personnalise"]')).toBeHidden();
 });
 
-test('2 — installation v10.45 : 93 cartes neutres et une carte familiale strictement préservées', async ({ page }, testInfo) => {
+test('2 — installation v10.45 : 93 cartes neutres et une carte familiale strictement préservées', async ({ page }) => {
   const migration = fixture([
     sourceWord('w-test-migration', 1, { categorie: 'test-migration' }),
   ], { ...CATEGORY, id: 'test-migration', fr: 'Migration test' });
   await routeLexique(page, () => migration);
-  const installed = await seedBeforeApp(page, async ({ withMedia }) => {
+  const installed = await seedBeforeApp(page, async () => {
     const db = await import('/db.js');
     const { CATEGORIES } = await import('/data.js');
     const { layoutFingerprint } = await import('/modules/grid-layout.js');
@@ -272,8 +268,8 @@ test('2 — installation v10.45 : 93 cartes neutres et une carte familiale stric
         fr: `Carte neutre ${index}`, dr: `Carte neutre ${index}`, ar: '', emoji: '🙂', gram: 'noun',
         sub: '', sayFr: '', sayAr: '', hidden: index % 13 === 0, order: index,
         positions, gridRow: place.row, gridCol: place.col, visualKey: null,
-        photo: withMedia ? new Blob([`photo-${index}`], { type: 'image/png' }) : null,
-        audios: withMedia ? { fr: new Blob([`voix-${index}`], { type: 'audio/webm' }) } : {},
+        photo: new Blob([`photo-${index}`], { type: 'image/png' }),
+        audios: { fr: new Blob([`voix-${index}`], { type: 'audio/webm' }) },
       };
     });
     const positions = { 2: { row: 20, col: 1 }, 3: { row: 20, col: 1 }, 4: { row: 20, col: 1 }, 5: { row: 20, col: 1 } };
@@ -281,8 +277,8 @@ test('2 — installation v10.45 : 93 cartes neutres et une carte familiale stric
       id: 'u-test-family', wordId: 'u-test-family', cat: categoryIds[0], fr: 'Carte familiale test',
       dr: '', ar: '', emoji: '🙂', gram: 'noun', sub: '', sayFr: '', sayAr: '', hidden: false, order: 93,
       positions, gridRow: 20, gridCol: 1, visualKey: 'person:child',
-      photo: withMedia ? new Blob(['photo-famille'], { type: 'image/png' }) : null,
-      audios: withMedia ? { fr: new Blob(['voix-famille'], { type: 'audio/webm' }) } : {},
+      photo: new Blob(['photo-famille'], { type: 'image/png' }),
+      audios: { fr: new Blob(['voix-famille'], { type: 'audio/webm' }) },
     });
     await db.putCards(cards);
     await db.setSetting('cols', 4);
@@ -295,13 +291,16 @@ test('2 — installation v10.45 : 93 cartes neutres et une carte familiale stric
     await db.setSetting('v10.20migrated', true);
     await db.setSetting('layoutFingerprint', await layoutFingerprint(cards));
     return cards.length;
-  }, { withMedia: testInfo.project.name !== 'iphone-13-webkit' });
+  });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   expect(await installed()).toBe(94);
   expect(await page.evaluate(async () => (await (await import('/db.js')).getSetting('onlyReviewed')))).toBe(false);
   const before = await protectedSnapshot(page);
   expect(before).toHaveLength(94);
+  // Lot AL (T03) : l'ouverture elle-même n'a rien perdu. Sans cela, une photo déjà partie serait « égale » à elle-même plus bas.
+  expect(before.filter((card) => !card.photo || !card.audios.fr).map((card) => card.id), 'chaque carte garde sa photo et sa voix').toEqual([]);
+  expect(before.map((card) => card.fr).sort()).toEqual(['Carte familiale test', ...Array.from({ length: 93 }, (_, index) => `Carte neutre ${index}`)].sort());
 
   await openParentLexique(page);
   await openPros(page);
@@ -428,10 +427,12 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
 
   await page.locator('.place-tab').click();
   await page.getByRole('button', { name: 'Lieu test', exact: true }).click();
+  await expect(page.locator('.place-head strong')).toContainText('Lieu test'); // le lieu est bien ouvert avant de dire « rien dedans »
   await expect(page.locator('.place-grid [data-card-id="w-test-brouillon"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Revenir à mes mots', exact: true }).click();
   await page.locator('.place-tab').click();
   await page.getByRole('button', { name: 'La cuisine', exact: true }).click();
+  await expect(page.locator('.explore-stage')).toHaveCount(1);
   await expect(page.locator('.scene-target[aria-label="Pain"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Revenir à mes mots', exact: true }).click();
   if (!(await page.locator('.picto-box summary').isVisible())) await page.locator('.talk-adult > summary').click();
@@ -440,6 +441,20 @@ test('3 — filtre enfant : cartes masquées sans mutation du DOM, des places ou
   await page.getByRole('textbox', { name: 'Phrase à montrer en images' }).fill('Pain');
   await expect(page.locator('.picto-line')).toContainText('Pain');
   await expect(page.locator('.picto-line .picto-card[data-card-id="w-test-brouillon"]')).toHaveCount(0);
+
+  // Lot AL (T03) : le même geste sur une carte relue ajoute bien son mot. Sans cette preuve, « rien n'est ajouté » ne dirait rien.
+  const toucher = (id) => page.locator(`main .grid button.card[data-card-id="${id}"]`).evaluate((element) => element.click());
+  await toucher('w-test-clinique');
+  await expect(stripCards(page)).toHaveCount(1);
+  // La ligne « Je montre » n'existe que quand l'adulte l'allume : on l'allume, puis on vérifie ce qu'elle montre.
+  await page.locator('.model-toggle').evaluate((element) => element.click());
+  await expect(page.locator('#model-line')).toHaveCount(1);
+  await toucher('w-test-langue');
+  await toucher('w-test-brouillon');
+  await toucher('w-test-clinique');
+  await expect(page.locator('#model-line [data-card-id="w-test-clinique"]')).toHaveCount(1);
+  await expect(page.locator('#model-line [data-card-id="w-test-langue"]')).toHaveCount(0);
+  await expect(page.locator('#model-line [data-card-id="w-test-brouillon"]')).toHaveCount(0);
 });
 
 test('4 — collision : première place libre, existantes immobiles et seconde application sans écriture', async ({ page }) => {
@@ -504,18 +519,18 @@ test('4 — collision : première place libre, existantes immobiles et seconde a
   expect(await page.evaluate(() => window.__lexiqueCardWrites)).toBe(0);
 });
 
-test('5 — personnalisation parent : texte local conservé après une révision plus récente', async ({ page }, testInfo) => {
+test('5 — personnalisation parent : texte local conservé après une révision plus récente', async ({ page }) => {
   let current = fixture([sourceWord('w-test-personnalise', 1)]);
   await routeLexique(page, () => current);
-  const seeded = await seedBeforeApp(page, async ({ category, withMedia }) => {
+  const seeded = await seedBeforeApp(page, async ({ category }) => {
     const db = await import('/db.js');
     const positions = { 2: { row: 2, col: 2 }, 3: { row: 2, col: 2 }, 4: { row: 2, col: 2 }, 5: { row: 2, col: 2 } };
     const card = {
       id: 'w-test-personnalise', wordId: 'w-test-personnalise', cat: category.id,
       fr: 'Marqueur 1', dr: 'Marqueur 1', ar: 'فيxtures 1', emoji: '🙂', gram: 'noun', sub: '', sayFr: '', sayAr: '',
       hidden: true, order: 4, positions, gridRow: 2, gridCol: 2, visualKey: null,
-      photo: withMedia ? new Blob(['photo-parent'], { type: 'image/png' }) : null,
-      audios: withMedia ? { fr: new Blob(['voix-parent'], { type: 'audio/webm' }) } : {},
+      photo: new Blob(['photo-parent'], { type: 'image/png' }),
+      audios: { fr: new Blob(['voix-parent'], { type: 'audio/webm' }) },
       lexicon: {
         owned: true, customized: false, legacy: false, wordId: 'w-test-personnalise', revision: 'revision-test',
         niveau: 'noyau', palier: 1, fonction: '', sourceCategory: category.id, role: 'noun', arStandard: '', legacyFr: '',
@@ -526,7 +541,7 @@ test('5 — personnalisation parent : texte local conservé après une révision
     await db.setSetting('cols', 4);
     await db.setSetting('onlyReviewed', false);
     return card.id;
-  }, { category: CATEGORY, withMedia: testInfo.project.name !== 'iphone-13-webkit' });
+  }, { category: CATEGORY });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   expect(await seeded()).toBe('w-test-personnalise');
@@ -537,10 +552,12 @@ test('5 — personnalisation parent : texte local conservé après une révision
   await expect(page.locator('#editor')).toBeVisible();
   await page.locator('#ed-fr').fill('Texte parent test');
   await page.locator('#ed-save').click();
-  // Lot AL (A08-31) : quand la carte garde une ancienne voix ou un ancien mot arabe, l'éditeur demande une fois
-  // « La garder ? » ; le 2e toucher (après 600 ms) garde le tout.
-  await page.waitForTimeout(700);
-  if (await page.locator('#editor').isVisible()) await page.locator('#ed-save').click();
+  // Lot AL (A08-31) : la carte garde l'ancienne voix et l'ancien mot arabe : l'éditeur le demande une fois, puis le 2e toucher garde le tout.
+  // Lot AL (T03) : la question doit vraiment être posée ; avant, le test passait aussi quand elle manquait.
+  await expect(page.locator('#ed-save')).toContainText('Votre voix dit encore l’ancien mot. La garder ?');
+  await expect(page.locator('#ed-save')).toContainText('Le mot arabe est encore l’ancien. Le garder ?');
+  await page.waitForTimeout(700); // un 2e toucher à moins de 0,6 s est ignoré exprès ; la question reste 8 s
+  await page.locator('#ed-save').click();
   await expect(page.locator('#editor')).not.toBeVisible();
   expect(await page.evaluate(async () => (await (await import('/db.js')).getCard('w-test-personnalise')).lexicon.customized)).toBe(true);
 
@@ -560,7 +577,8 @@ test('5 — personnalisation parent : texte local conservé après une révision
   await page.locator('#lexique-apply').click();
   await expect(page.locator('#lexique-report')).toContainText('Textes personnalisés conservés : 1');
   const after = (await protectedSnapshot(page)).find((card) => card.id === 'w-test-personnalise');
-  expect(after).toEqual(before);
+  expect(before.fr).toBe('Marqueur 1');
+  expect(after).toEqual({ ...before, fr: 'Texte parent test' });
   const card = await page.evaluate(async () => (await (await import('/db.js')).getCard('w-test-personnalise')));
   expect(card.fr).toBe('Texte parent test');
   expect(card.lexicon.revision).toBe('revision-plus-recente');
@@ -568,11 +586,10 @@ test('5 — personnalisation parent : texte local conservé après une révision
   expect(card.lexicon.customized).toBe(true);
 });
 
-test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset non teinté', async ({ page }, testInfo) => {
+test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset non teinté', async ({ page }) => {
   test.setTimeout(90_000);
-  const withMedia = testInfo.project.name !== 'iphone-13-webkit';
   await routeLexique(page, () => fixture([], CATEGORY));
-  const seeded = await seedBeforeApp(page, async ({ category, withMedia }) => {
+  const seeded = await seedBeforeApp(page, async ({ category }) => {
     const db = await import('/db.js');
     const { layoutFingerprint } = await import('/modules/grid-layout.js');
     // Une vraie photo se décode toujours. La maquette X05 remplace désormais une image
@@ -602,11 +619,11 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
       make('u-test-role-personne', 5, { fr: 'Rôle personne test', emoji: '👩🏻‍⚕️', gram: 'noun', lexicon: { role: 'person' } }),
       make('u-test-photo', 6, {
         fr: 'Personne photo test', emoji: '👩🏽‍⚕️', gram: 'person', visualKey: 'obj:personne-photo-test',
-        photo: withMedia ? photoBlob() : null,
+        photo: photoBlob(),
       }),
       make('u-test-illustration', 7, { fr: 'Illustration test', emoji: '👩🏽‍⚕️', gram: 'person', visualKey: 'person:therapist' }),
     ];
-    if (withMedia) await db.putVisualOverride('obj:personne-photo-test', photoBlob());
+    await db.putVisualOverride('obj:personne-photo-test', photoBlob());
     await db.putCards(cards);
     await db.setSetting('cols', 4);
     await db.setSetting('lang', 'fr');
@@ -621,7 +638,7 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
     await db.setSetting('v10.20migrated', true);
     await db.setSetting('layoutFingerprint', await layoutFingerprint(cards));
     return cards.length;
-  }, { category: CATEGORY, withMedia });
+  }, { category: CATEGORY });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   expect(await seeded()).toBe(7);
@@ -659,11 +676,9 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
   const illustration = card('u-test-illustration').locator('.visual-art');
   const illustrationBefore = await illustration.innerHTML();
   const photo = card('u-test-photo').locator('img.visual-photo');
-  if (withMedia) {
-    await expect(photo).toBeVisible();
-    await expect(card('u-test-photo').locator('.visual > .emoji')).toHaveCount(0);
-  }
-  const photoBefore = withMedia ? await photo.getAttribute('src') : null;
+  await expect(photo).toBeVisible();
+  await expect(card('u-test-photo').locator('.visual > .emoji')).toHaveCount(0);
+  const photoBefore = await photo.getAttribute('src');
 
   for (const [tone, label] of choices) {
     await page.locator('.space-btn').filter({ hasText: 'Progrès' }).click();
@@ -675,10 +690,8 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
     await expectRenderedTone(tone);
     await expect(card('u-test-person').locator('.visual > img')).toHaveCount(0);
     expect(await illustration.innerHTML()).toBe(illustrationBefore);
-    if (withMedia) {
-      await expect(photo).toBeVisible();
-      expect(await photo.getAttribute('src')).toBe(photoBefore);
-    }
+    await expect(photo).toBeVisible();
+    expect(await photo.getAttribute('src')).toBe(photoBefore);
   }
   expect(await protectedSnapshot(page)).toEqual(before);
 
@@ -693,13 +706,12 @@ test('6 — teintes : six choix, personnes et ZWJ rendus sans mutation ni asset 
   await expectRenderedTone('5', false);
   await expect(card('u-test-person').locator('.visual > img')).toHaveCount(0);
   await expect(card('u-test-non-compatible').locator('.visual')).toHaveAttribute('data-rendered-emoji', '🙂');
-  if (withMedia) await expect(photo).toBeVisible();
+  await expect(photo).toBeVisible();
   expect(await protectedSnapshot(page)).toEqual(before);
 });
 
-test('7 — voix : parent prioritaire, MP3 exacts, texte modifié et repli local', async ({ page }, testInfo) => {
+test('7 — voix : parent prioritaire, MP3 exacts, texte modifié et repli local', async ({ page }) => {
   test.setTimeout(90_000);
-  const withMedia = testInfo.project.name !== 'iphone-13-webkit';
   const requests = [];
   page.on('request', (request) => {
     if (/^https?:/.test(request.url())) requests.push(request.url());
@@ -770,7 +782,7 @@ test('7 — voix : parent prioritaire, MP3 exacts, texte modifié et repli local
     });
   });
   await routeLexique(page, () => fixture([], CATEGORY));
-  const seeded = await seedBeforeApp(page, async ({ category, withMedia }) => {
+  const seeded = await seedBeforeApp(page, async ({ category }) => {
     const db = await import('/db.js');
     const { layoutFingerprint } = await import('/modules/grid-layout.js');
     const positionsFor = (index) => {
@@ -790,7 +802,7 @@ test('7 — voix : parent prioritaire, MP3 exacts, texte modifié et repli local
     const cards = [
       make('u-voix-parent', 1, {
         lexicon: { wordId: 'w-voix-lexique' }, wordId: 'w-voix-historique', sayFr: 'Texte indexé de fixture',
-        audios: withMedia ? { fr: new Blob(['voix-parent-fixture'], { type: 'audio/webm' }) } : {},
+        audios: { fr: new Blob(['voix-parent-fixture'], { type: 'audio/webm' }) },
       }),
       make('u-voix-mp3', 2, { lexicon: { wordId: 'w-voix-lexique' }, wordId: 'w-voix-historique', sayFr: 'Texte indexé de fixture' }),
       make('u-voix-historique', 3, { wordId: 'w-voix-historique', sayFr: 'Ancien texte indexé de fixture' }),
@@ -811,7 +823,7 @@ test('7 — voix : parent prioritaire, MP3 exacts, texte modifié et repli local
     await db.setSetting('v10.20migrated', true);
     await db.setSetting('layoutFingerprint', await layoutFingerprint(cards));
     return cards.length;
-  }, { category: CATEGORY, withMedia });
+  }, { category: CATEGORY });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   expect(await seeded()).toBe(5);
@@ -850,7 +862,8 @@ test('7 — voix : parent prioritaire, MP3 exacts, texte modifié et repli local
     const db = await import('/db.js');
     const { sayCard } = await import('/speech.js');
     const card = (await db.getAllCards()).find((entry) => entry.id === 'u-voix-parent');
-    if (!card.audios?.fr) card.audios = { fr: new Blob(['voix-parent-fixture'], { type: 'audio/webm' }) };
+    // Lot AL (T03) : avant, une voix perdue était refabriquée ici par le test, qui restait vert.
+    if (!(card.audios?.fr instanceof Blob)) throw new Error('la voix du parent n’est plus dans le téléphone');
     await sayCard(card, 'fr');
   });
   await expect.poll(observed).toEqual({ media: [expect.stringMatching(/^blob:/)], speech: [] });
@@ -918,7 +931,7 @@ test('8 — Lexique iPhone : largeur 390 px, révision courte et six teintes con
   expect.soft(await revisionLine.evaluate((element) => getComputedStyle(element).overflowWrap)).toBe('anywhere');
 });
 
-test('9 — hors ligne : six modules précachés, Lexique chargé, aucun rechargement automatique', async ({ page, context }, testInfo) => {
+test('9 — hors ligne : modules du Lexique précachés, Lexique chargé, aucun rechargement automatique', async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== 'pixel-5-chromium',
     'service workers : Chromium seulement (décision D-2)');
   test.setTimeout(90_000);
@@ -965,16 +978,15 @@ test('9 — hors ligne : six modules précachés, Lexique chargé, aucun recharg
 
 test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte familiale restaurée, positions locales', async ({ page }, testInfo) => {
   test.setTimeout(90_000);
-  const withMedia = testInfo.project.name !== 'iphone-13-webkit';
   // Le WebKit de test (Playwright) ne sait pas ranger un Blob brut dans IndexedDB : la
   // transaction échoue sans message. Les champs photo/video/audios sont chiffrés en texte
   // par l'application, donc stockables ; les anciens champs audioFr/audioDr, non chiffrés,
   // restent des Blobs. On les sème seulement là où le moteur les accepte (Chromium).
   // Le même contrôle (sauvegarde puis restauration) reste joué partout ailleurs.
   const webkitHarness = testInfo.project.name.includes('webkit') || testInfo.project.name.includes('safari-reel');
-  const seedLegacyAudio = withMedia && !webkitHarness;
+  const seedLegacyAudio = !webkitHarness;
   await routeLexique(page, () => fixture([], CATEGORY));
-  const seeded = await seedBeforeApp(page, async ({ category, withMedia, seedLegacyAudio }) => {
+  const seeded = await seedBeforeApp(page, async ({ category, seedLegacyAudio }) => {
     const db = await import('/db.js');
     const { layoutFingerprint } = await import('/modules/grid-layout.js');
     const lexicon = (wordId, overrides = {}) => ({
@@ -987,9 +999,9 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
       fr: 'Texte parent local', dr: 'Texte local', ar: 'نص محلي', emoji: '👨🏽‍👩🏽‍👧🏽‍👦🏽', gram: 'person',
       sub: 'local', sayFr: 'voix fr locale', sayAr: 'voix ar locale', hidden: true, order: 7,
       positions: { 2: { row: 4, col: 1 }, 4: { row: 2, col: 1 } }, gridRow: 2, gridCol: 1, visualKey: 'visuel-local',
-      photo: withMedia ? new Blob(['photo-parent-fixture'], { type: 'image/png' }) : null,
-      video: withMedia ? new Blob(['video-parent-fixture'], { type: 'video/webm' }) : null,
-      audios: withMedia ? { fr: new Blob(['voix-parent-fixture'], { type: 'audio/webm' }) } : {},
+      photo: new Blob(['photo-parent-fixture'], { type: 'image/png' }),
+      video: new Blob(['video-parent-fixture'], { type: 'video/webm' }),
+      audios: { fr: new Blob(['voix-parent-fixture'], { type: 'audio/webm' }) },
       ...(seedLegacyAudio ? {
         audioFr: new Blob(['voix-fr-legacy-fixture'], { type: 'audio/webm' }),
         audioDr: new Blob(['voix-dr-legacy-fixture'], { type: 'audio/webm' }),
@@ -1026,7 +1038,7 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
     await db.setSetting('v10.20migrated', true);
     await db.setSetting('layoutFingerprint', await layoutFingerprint(cards));
     return cards.length;
-  }, { category: CATEGORY, withMedia, seedLegacyAudio });
+  }, { category: CATEGORY, seedLegacyAudio });
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   expect(await seeded()).toBe(3);
@@ -1036,7 +1048,7 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
   await openParentLexique(page);
   const parentToggle = page.locator('#pb-toggle');
   if (await parentToggle.getAttribute('aria-expanded') !== 'true') await parentToggle.click();
-  if (withMedia) await page.locator('#backup-media').check();
+  await page.locator('#backup-media').check();
   await page.locator('#export').click();
   await expect(page.locator('#backup-save')).toBeVisible();
   const downloadPending = page.waitForEvent('download');
@@ -1045,16 +1057,16 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
   const payload = JSON.parse(readFileSync(await download.path(), 'utf8'));
   expect(payload.settings.onlyReviewed).toBe(false);
   expect(payload.settings.emojiSkinTone).toBe('3');
-  expect(payload.includesMedia).toBe(withMedia);
+  expect(payload.includesMedia).toBe(true);
   const exportedLocal = payload.cards.find((card) => card.id === 'w-test-backup-local');
   expect(exportedLocal.emoji).toBe('👨🏽‍👩🏽‍👧🏽‍👦🏽');
   expect(exportedLocal.lexicon.status).toBe('relu-langue');
   for (const field of ['note', 'url', 'email', 'phone', 'path', 'unknown']) expect(exportedLocal.lexicon[field]).toBeUndefined();
 
-  const remotePhoto = withMedia ? 'data:image/png;base64,cGhvdG8gZGlzdGFudGU=' : null;
-  const remoteVideo = withMedia ? 'data:video/webm;base64,dmlkZW8gZGlzdGFudGU=' : null;
-  const remoteAudio = withMedia ? 'data:audio/webm;base64,dm9peCBkaXN0YW50ZQ==' : null;
-  const remoteAudios = withMedia ? { fr: remoteAudio } : {};
+  const remotePhoto = 'data:image/png;base64,cGhvdG8gZGlzdGFudGU=';
+  const remoteVideo = 'data:video/webm;base64,dmlkZW8gZGlzdGFudGU=';
+  const remoteAudio = 'data:audio/webm;base64,dm9peCBkaXN0YW50ZQ==';
+  const remoteAudios = { fr: remoteAudio };
   const remotePositions = { 2: { row: 9, col: 2 }, 3: { row: 7, col: 3 }, 4: { row: 6, col: 4 }, 5: { row: 5, col: 5 } };
   const incomingLocal = payload.cards.find((card) => card.id === 'w-test-backup-local');
   Object.assign(incomingLocal, {
@@ -1172,34 +1184,31 @@ test('10 — sauvegarde/restauration (Spec E2E 8) : lexique protégé, carte fam
   expect(afterById.get('w-test-backup-neuf').fields.positions.value).toEqual(remotePositions);
   expect(afterById.get('w-test-backup-neuf').fields.gridRow.value).toBe(6);
   expect(afterById.get('w-test-backup-neuf').fields.gridCol.value).toBe(4);
-  if (withMedia) {
-    const media = await page.evaluate(async () => {
-      const db = await import('/db.js');
-      const cards = await db.getAllCards();
-      const readMedia = async (id) => {
-        const card = cards.find((entry) => entry.id === id);
-        return {
-          photo: card.photo instanceof Blob ? await card.photo.text() : null,
-          video: card.video instanceof Blob ? await card.video.text() : null,
-          audio: card.audios?.fr instanceof Blob ? await card.audios.fr.text() : null,
-        };
-      };
+  const media = await page.evaluate(async () => {
+    const db = await import('/db.js');
+    const cards = await db.getAllCards();
+    const readMedia = async (id) => {
+      const card = cards.find((entry) => entry.id === id);
       return {
-        newCard: await readMedia('w-test-backup-neuf'),
-        lexical: await readMedia('w-test-backup-absent'),
-        family: await readMedia('u-test-backup-family'),
+        photo: card.photo instanceof Blob ? await card.photo.text() : null,
+        video: card.video instanceof Blob ? await card.video.text() : null,
+        audio: card.audios?.fr instanceof Blob ? await card.audios.fr.text() : null,
       };
-    });
-    expect(media).toEqual({
-      newCard: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
-      lexical: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
-      family: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
-    });
-  }
+    };
+    return {
+      newCard: await readMedia('w-test-backup-neuf'),
+      lexical: await readMedia('w-test-backup-absent'),
+      family: await readMedia('u-test-backup-family'),
+    };
+  });
+  expect(media).toEqual({
+    newCard: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
+    lexical: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
+    family: { photo: 'photo distante', video: 'video distante', audio: 'voix distante' },
+  });
 });
 
-test('11 — restauration sans lexique : 93 cartes, photo et voix restaurées, positions locales inchangées', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'iphone-13-webkit', 'La persistance exacte des Blobs est vérifiée sur Chromium.');
+test('11 — restauration sans lexique : 93 cartes, photo et voix restaurées, positions locales inchangées', async ({ page }) => {
   test.setTimeout(120_000);
   const targetId = 'c-test-restauration-01';
   const seeded = await seedBeforeApp(page, async () => {

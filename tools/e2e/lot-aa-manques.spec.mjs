@@ -5,7 +5,7 @@
 // Aucun compte, aucune requête Supabase, rien dans le mode enfant.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { openTalkGrid, SANS_CACHES, disableOfflineCache, HOME_TILE_TALK } from './support.mjs';
+import { openTalkGrid, SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, unlockParent } from './support.mjs';
 
 const WORD_TO_REMOVE = 'pat' + 'ient';
 
@@ -13,14 +13,6 @@ test.beforeEach(async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
 
 async function gotoHomeAdult(page) {
   await openTalkGrid(page);
@@ -191,7 +183,7 @@ test('L AA-e2e b — cabinet : import avec dossiers existants, AVS, bilan collec
   await expect(page.locator('.cab-patient')).toHaveCount(1);
   await expect(page.locator('[data-lotaa="hub-actions"]')).toBeVisible();
 
-  // Importer une fiche alors que deux dossiers existent déjà.
+  // Importer deux autres fiches alors que des dossiers existent déjà.
   await page.locator('[data-lotaa="hub-import"]').click();
   await importFiche(page, makeFollowup('KALI-4B7H', today, { withBrief: false }));
   await backToHub(page);
@@ -288,8 +280,7 @@ test('L AA-e2e c — plan préparé : reprise de la fiche, ajout d’un objectif
   await page.locator('.cab-patient').click();
   const reopened = page.locator('.cab-plan-panel[data-code="KALI-7Q4M"]');
   // Lot AL (A07) : le panneau reste ouvert, avec ses choix, quand on revient dans le dossier.
-  const bouton = reopened.locator('[data-lotaa="plan-toggle"]');
-  if (await bouton.getAttribute('aria-expanded') !== 'true') await bouton.click();
+  await expect(reopened.locator('[data-lotaa="plan-toggle"]')).toHaveAttribute('aria-expanded', 'true');
   await expect(reopened.locator('.cab-plan-source')).toContainText('Plan gardé le');
   await expect(reopened.locator('.cab-plan-goal[data-goal="B.1"]')).toBeVisible();
   await expect(reopened.locator('.cab-plan-tip[data-tip="attendre"] .tip-pin')).toHaveAttribute('aria-pressed', 'true');
@@ -335,17 +326,19 @@ test('L AA-e2e d — plan sans fiche : choisir un objectif et une fiche, envoyer
 
   await panel.locator('[data-lotaa="plan-save"]').click();
   await expect(panel.locator('[data-lotaa="plan-status"]')).toContainText('Plan gardé sur ce téléphone');
+  const brouillons = () => page.evaluate(async () => {
+    const db = await import(new URL('db.js', location.href).href);
+    const drafts = await db.getSetting('cabinetPlanDrafts');
+    return drafts && typeof drafts === 'object' ? Object.keys(drafts) : [];
+  });
+  expect(await brouillons()).toEqual(['KALI-4B7H']); // il y a bien un brouillon à effacer
   await page.locator('[aria-label="Réglages du dossier"]').click();
   const remove = page.getByRole('button', { name: '🗑️ Retirer du cabinet', exact: true });
   await remove.click();
   await page.waitForTimeout(700); // plus vite que 0,6 s, le 2e toucher est ignoré (double toucher involontaire)
   await page.getByRole('button', { name: 'Confirmer le retrait ?', exact: true }).click();
   await expect(page.locator('.screen.cabinet')).toContainText('Aucun dossier pour l’instant');
-  await expect.poll(async () => page.evaluate(async () => {
-    const db = await import(new URL('db.js', location.href).href);
-    const drafts = await db.getSetting('cabinetPlanDrafts');
-    return drafts && typeof drafts === 'object' ? Object.keys(drafts) : [];
-  })).toEqual([]);
+  await expect.poll(brouillons).toEqual([]);
 });
 
 test('L AA-e2e e — porte Ateliers guidés : note corrigée en français, darija (2 écritures) et arabe', async ({ page }) => {
@@ -388,6 +381,8 @@ test('L AA-e2e f — Espace Pro : rôle Psychologue proposé, numéro avec ADELI
   page.on('request', (req) => {
     if (req.url().includes('supabase')) supabaseHits.push(req.url());
   });
+  // Lot AL (T01) : si le blocage de l'application cassait un jour, ce test créerait un compte sur le vrai serveur. On coupe le chemin.
+  await page.context().route(/supabase\.co/, (route) => route.abort());
   await startOrtho(page);
   const today = await todayOf(page);
   await page.getByRole('button', { name: 'Importer une fiche Kalimati', exact: true }).click();

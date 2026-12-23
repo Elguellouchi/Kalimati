@@ -50,6 +50,11 @@ assert.deepEqual(PROFILE_STRING_LANGS, ['fr', 'dr', 'ar']);
 for (const code of PROFILE_STRING_LANGS) {
   const strings = profileStrings(code);
   for (const key of keys) assert.ok(String(strings[key] || '').trim(), `texte « ${key} » vide en ${code}`);
+  // profileStrings remplace un texte oublié par le français : un texte oublié se voit donc à ce qu'il est resté français.
+  if (code !== 'fr') {
+    const oublies = keys.filter((key) => strings[key] === profileStrings('fr')[key]);
+    assert.deepEqual(oublies, [], `textes restés en français dans « ${code} »`);
+  }
 }
 for (const id of PROFILE_IDS) {
   assert.ok(profileStrings('fr')[`name_${id}`], `nom du profil ${id}`);
@@ -98,7 +103,9 @@ const onboarding = read('modules/onboarding.js');
 assert.match(onboarding, /app\.profileProRow\(\)/, 'l’encart doit proposer les profils professionnels');
 const journey = read('modules/profile-journey.js');
 assert.match(journey, /class: 'btn ghost profile-pro-btn'/, 'les boutons professionnels ne sont pas des boutons principaux');
-assert.doesNotMatch(journey.slice(journey.indexOf('function proRow'), journey.indexOf('async function open')), /btn primary/);
+const [debutRangee, finRangee] = [journey.indexOf('function proRow'), journey.indexOf('async function open')];
+assert.ok(debutRangee >= 0 && finRangee > debutRangee, 'proRow puis open sont bien dans profile-journey.js');
+assert.doesNotMatch(journey.slice(debutRangee, finRangee), /btn primary/);
 assert.match(journey, /writeUsageProfile\(profileId\)/);
 assert.match(journey, /db\.setSetting\(ONBOARDING_KEY, true\)/, 'le démarrage pro ferme l’encart du parent');
 assert.match(journey, /data-step/);

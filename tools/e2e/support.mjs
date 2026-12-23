@@ -38,9 +38,41 @@ export async function openTalkGrid(page, path = '/') {
 
 export const openTrialTalkGrid = (page) => openTalkGrid(page, '/essai/');
 
+// Lot AL (T03) : le vrai nom trouvé, quelle que soit la version. Avec un numéro écrit en dur, « aucun cache d'essai »
+// restait vrai pour toujours après un changement de version.
 export async function trialCacheName(page) {
   return page.evaluate(async () =>
-    (await caches.keys()).find((name) => name === 'kalimati-essai-v11-06') || null);
+    (await caches.keys()).find((name) => /^kalimati-essai-v\d/.test(name)) || null);
+}
+
+// Ouvrir le mode adulte au clavier. Lot AL (T03) : on garde la touche jusqu'à ce que le cadenas soit vraiment ouvert.
+// Avec une durée fixe (3,1 s pour un appui de 3 s), un navigateur chargé relâchait trop tôt et le test criait à tort.
+export async function unlockParent(page) {
+  await page.locator('#lock').focus();
+  await page.keyboard.down('Space');
+  try {
+    await expect(page.locator('body')).toHaveClass(/\bparent\b/, { timeout: 10_000 });
+  } finally {
+    await page.keyboard.up('Space');
+  }
+}
+
+// Règle « aucun rouge » : vrai si la couleur rendue par le navigateur est un rouge (teinte à 18° près, vraie couleur).
+// Lot AL (T03) : l'ancienne règle ne voyait que les rouges très vifs ; #C0392B, #B3261E ou #E57373 passaient.
+// Pêche, ambre et prune, les couleurs d'attention de Kalimati, ne sont pas des rouges. Une couleur illisible est une erreur.
+export function estRouge(couleur) {
+  const texte = String(couleur || '').trim();
+  const entier = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/.exec(texte);
+  const relatif = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(texte);
+  const lu = entier || relatif;
+  if (!lu) throw new Error(`couleur illisible : « ${texte} »`);
+  if (lu[4] !== undefined && Number.parseFloat(lu[4]) === 0) return false; // transparent
+  const [r, g, b] = lu.slice(1, 4).map((valeur) => Number(valeur) / (entier ? 255 : 1));
+  const max = Math.max(r, g, b);
+  const ecart = max - Math.min(r, g, b);
+  if (max !== r || ecart === 0) return false;
+  const teinte = 60 * ((g - b) / ecart); // 0° = rouge pur, négatif vers le rose, positif vers l'orange
+  return Math.abs(teinte) <= 18 && ecart / max >= 0.35 && max >= 0.35;
 }
 
 export async function installMainWorkerFixture(page, source, label = 'main') {
@@ -110,4 +142,50 @@ export async function waitCachedApp(page) {
     const [html, js] = await Promise.all([cache.match('./index.html'), cache.match('./app.js')]);
     return html && js ? `cache ${main} prêt` : 'cache incomplet';
   }), { timeout: 20_000 }).toMatch(/prêt/);
+}
+
+// Lot AL (T02-31) : ouvrir un jeu depuis Progrès et lire ses essais. Ces aides étaient recopiées dans trois fichiers.
+const SECTIONS = {
+  B: 'B. Performance visuelle',
+  C: 'C. Langage réceptif',
+  G: 'G. Dénomination',
+  H: 'H. Intraverbal',
+  Q: 'Q. Lecture',
+  R: 'R. Mathématiques',
+  T: 'T. Orthographe',
+};
+// Un jeu qui plante est remplacé par une phrase d'excuse posée seule dans .exercise-body (spaces.js, mount). L'ancien contrôle
+// cherchait « Exercice indisponible », un texte qui n'est plus jamais écrit : un jeu cassé passait pour ouvert.
+export async function expectJeuOuvert(page) {
+  await expect(page.locator('.exercise-body > :not(p.note)').first()).toBeVisible();
+  await expect(page.locator('.exercise-body > p.note')).toHaveCount(0);
+}
+export async function openGoal(page, goalId) {
+  const space = page.locator('#spaces .space-btn').filter({ hasText: 'Progrès' });
+  await space.click();
+  const all = page.locator('.goal-filter[data-filter="all"]');
+  await expect(all).toBeVisible();
+  await all.click();
+  const section = page.locator('details.dash-section').filter({ hasText: SECTIONS[goalId[0]] });
+  await expect(section).toBeVisible();
+  if (await section.getAttribute('open') === null) await section.locator('summary').click();
+  const exactId = new RegExp(`^${goalId.replace('.', '\\.')}$`);
+  const row = section.locator('.dash-row').filter({ has: page.locator('strong', { hasText: exactId }) });
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(page.locator('.exercise-body')).toBeVisible();
+  await expect(page.locator('.level-bar')).toBeVisible();
+  // L Q-04 : chaque jeu traité affiche le menu Palier, en ligne comme hors ligne.
+  await expect(page.locator('.level-bar select[aria-label="Paliers"]')).toBeVisible();
+  await expect(page.locator('.level-bar .level-not-following')).toHaveCount(0);
+  await expectJeuOuvert(page);
+}
+export async function trialsOf(page, goalId) {
+  return page.evaluate(async (id) => {
+    const db = await import(new URL('db.js', location.href).href);
+    const rows = await db.getTrialsOf(id);
+    return rows.sort((a, b) => (a.ts || 0) - (b.ts || 0)).map((t) => ({
+      result: t.result, prompt: t.prompt, item: t.item, meta: t.meta || {},
+    }));
+  }, goalId);
 }

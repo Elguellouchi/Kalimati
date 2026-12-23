@@ -12,6 +12,7 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -170,7 +171,7 @@ async function main() {
     assert.equal(second.event, 'levelup');
     assert.equal(second.next, 771, 'deuxième montée rapide : 761 → 771 (+10), jamais 1000');
     assert.notEqual(second.next, 1000);
-    // Une montée rapide simple à 950 reste bornée à 1000.
+    // Une montée rapide simple à 995 reste bornée à 1000.
     const high = { currentLevel: 995, maxUnlocked: 995, starsInLevel: 4, cleanRun: 4, fastStreak: 0, safety: null, returnedTo: null };
     assert.equal(engine.applyLevelTrial(high, 'plus').next, 1000);
     // Fin de l'étape 5 : deux montées rapides sautent bien au début de l'étape 6 (751).
@@ -195,7 +196,7 @@ async function main() {
     assert.equal(countClose(s2), 0, 'étape 2 : aucun proche quand il y a assez de loin');
     const s3 = q.pickCloseDistractors(pool, { ...opts, stage: 3 });
     assert.equal(s3.length, 4);
-    assert.ok(countClose(s3) >= 1, 'étape 3 : au moins 1 proche');
+    assert.equal(countClose(s3), 1, 'étape 3 : 1 seul proche quand il y a assez de loin');
     const s4 = q.pickCloseDistractors(pool, { ...opts, stage: 4 });
     assert.equal(s4.length, 4);
     assert.equal(countClose(s4), 2, 'étape 4 : la moitié (2 sur 4) de proches');
@@ -204,6 +205,11 @@ async function main() {
     assert.equal(countClose(s5), 4, 'étape 5 : tous proches quand il y en a assez');
     const s6 = q.pickCloseDistractors(pool, { ...opts, stage: 6 });
     assert.equal(countClose(s6), 4, 'étape 6 : tous proches');
+    // La bonne réponse est de la même famille que les proches : sans cette ligne, un piège qui la répète compterait comme un proche.
+    [s2, s3, s4, s5, s6].forEach((list, i) => {
+      assert.ok(!list.some((x) => x.id === 'correct'), `étape ${i + 2} : la bonne réponse n'est jamais un piège`);
+      assert.equal(new Set(list.map((x) => x.id)).size, 4, `étape ${i + 2} : aucun piège en double`);
+    });
     // Pas assez de proches : on complète avec des loin, sans doublon ni bonne réponse.
     const few = [correct, close[0], close[1], ...far];
     const fallback = q.pickCloseDistractors(few, { ...opts, stage: 6, count: 4 });
@@ -240,10 +246,12 @@ async function main() {
       assert.equal(mem.isHidden(), true, 'le modèle disparaît après 5 s');
       assert.equal(mem.button.hidden, false, 'le bouton Revoir apparaît');
       assert.ok(model.classList.contains('model-hidden'));
+      assert.equal(model.hidden, true, 'le modèle lui-même est caché, pas seulement noté caché');
       mem.button.click();
       assert.equal(reveals, 1, 'Revoir rappelle onReveal (aide)');
       assert.equal(mem.wasRevealed(), true);
       assert.equal(mem.isHidden(), false);
+      assert.equal(model.hidden, false, 'Revoir montre de nouveau le modèle');
       // Revoir replanifie une disparition, sans animation.
       assert.equal(timers.length, 1);
       assert.equal(timers[0].ms, 5000);
@@ -269,6 +277,10 @@ async function main() {
       assert.equal(memH.isHidden(), true);
       assert.equal(memH.button.hidden, false);
       memH.cleanup();
+      // « Aucune animation » : le modèle disparaît d'un coup (display: none), et le cadre n'a ni animation ni transition.
+      const regles = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8').match(/\.model-(?:hidden|memory)[^{]*\{[^}]*\}/g) || [];
+      assert.ok(regles.some((r) => /^\.model-hidden\s*\{\s*display:\s*none/.test(r)), 'style.css cache le modèle');
+      assert.ok(regles.every((r) => !/animation|transition/.test(r)), 'aucune animation sur le modèle caché');
     } finally {
       globalThis.setTimeout = realSetTimeout;
       globalThis.clearTimeout = realClearTimeout;
@@ -390,8 +402,10 @@ async function main() {
     assert.equal(content.PAIRS.length, 80);
     for (const pair of content.PAIRS) {
       assert.equal(typeof pair.fam, 'string');
-      assert.ok(pair.fam.length > 0, `paire ${pair.id} sans famille`);
+      // content.js met « quotidien » quand la famille a été oubliée : c'est ce repli qu'il faut refuser.
+      assert.ok(pair.fam && pair.fam !== 'quotidien', `paire ${pair.id} sans famille`);
     }
+    assert.equal(new Set(content.PAIRS.map((p) => p.id)).size, 80, 'aucun nom de paire en double');
   });
 
   console.log(`\n${passed} vérifications Lot Q réussies.`);

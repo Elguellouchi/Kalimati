@@ -1,5 +1,5 @@
 // son-delai.spec.mjs — Lot K (K4) : le son part-il avec le doigt ?
-// Mesure, pour 10 cartes de « Mes mots » puis 10 de « Manger », le délai entre
+// Mesure, pour 6 cartes de « Mes mots » puis 6 de « Manger », le délai entre
 // `pointerdown` sur la carte et le vrai début de lecture (événement `playing`).
 // Trois cas : premier toucher à froid, toucher répété, réseau ralenti (800 ms).
 import { test, expect } from '@playwright/test';
@@ -210,6 +210,10 @@ test.describe('Lot K — délai du son', () => {
     }
     console.log('K4 premier toucher (froid) :', JSON.stringify(first));
     console.log('K4 toucher répété :', JSON.stringify(repeated));
+    // Lot AL (T03) : chaque toucher a été mesuré. Une carte sans mesure était sautée en silence, et le plus grand délai d'une liste vide
+    // est « moins l'infini », donc toujours sous la limite.
+    expect(first, 'douze premiers touchers mesurés').toHaveLength(12);
+    expect(repeated.every(Number.isFinite), 'dix touchers répétés mesurés').toBe(true);
     if (voice.supported && voice.url) {
       const startsAfter = await page.evaluate(() => window.__bufferStarts || 0);
       console.log('K ter départs Web Audio (toucher répété) :', startsAfter - startsBefore);
@@ -230,6 +234,7 @@ test.describe('Lot K — délai du son', () => {
     await page.waitForTimeout(3000);
     const delays = await measureFreshCategory(page, 'manger', 5);
     console.log('KB2 catégorie neuve, réseau normal :', JSON.stringify(delays));
+    expect(delays, 'cinq touchers mesurés').toHaveLength(5);
     expect(median(delays), 'médiane au premier toucher d’une catégorie jamais ouverte').toBeLessThan(300);
     expect(Math.max(...delays), 'maximum au premier toucher d’une catégorie jamais ouverte').toBeLessThan(300);
   });
@@ -247,6 +252,7 @@ test.describe('Lot K — délai du son', () => {
     await page.waitForTimeout(5000);
     const delays = await measureFreshCategory(page, 'boire', 5);
     console.log('KB2 catégorie neuve, réseau ralenti (800 ms) :', JSON.stringify(delays));
+    expect(delays, 'cinq touchers mesurés').toHaveLength(5);
     expect(Math.max(...delays), 'maximum au premier toucher sous latence').toBeLessThan(400);
   });
 
@@ -278,6 +284,7 @@ test.describe('Lot K — délai du son', () => {
       .toBe(true);
     const delays = await measureCategory(page, 'manger', 10, 80);
     console.log('K4 réseau ralenti (800 ms) :', JSON.stringify(delays));
+    expect(delays, 'dix touchers mesurés').toHaveLength(10);
     expect(Math.max(...delays), 'aucun toucher muet de plus de 400 ms').toBeLessThan(400);
   });
 });

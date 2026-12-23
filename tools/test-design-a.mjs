@@ -34,9 +34,19 @@ for (const rule of spacesRules) {
 }
 
 // 4. Mouvement réduit : on coupe le décor, on garde les repères de temps.
-const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-for (const timer of ['.hourglass-fill', '.bubble-fill', '.auto-next-bar > span', '.lock.holding::after', '.dwell-ring-bar']) {
-  assert.ok(reduced.includes(timer), `repère de temps conservé en mouvement réduit : ${timer}`);
+// Seulement l'intérieur des blocs « mouvement réduit » : la suite de style.css nomme aussi ces repères et cacherait un oubli.
+const blocs = [];
+for (const { index } of css.matchAll(/@media \(prefers-reduced-motion: reduce\)\s*\{/g)) {
+  let fin = css.indexOf('{', index) + 1;
+  for (let ouvertes = 1; ouvertes > 0 && fin < css.length; fin += 1) ouvertes += { '{': 1, '}': -1 }[css[fin]] || 0;
+  blocs.push(css.slice(index, fin));
+}
+assert.ok(blocs.length > 5, 'les blocs « mouvement réduit » doivent être retrouvés');
+const reduced = blocs.join('\n');
+for (const [timer, mouvement] of [['.hourglass-fill:not(.no-anim)', 'transition: transform var(--hourglass-s'], ['.bubble-fill', 'animation: bubble-drain var(--bubble-s'],
+  ['.auto-next-bar > span', 'animation: auto-next-fill var(--t'], ['.lock.holding::after', 'animation: fill 3s'], ['.dwell-ring-bar', 'transition: width var(--dwell-ms']]) {
+  const regle = reduced.slice(reduced.indexOf(`${timer} {`)).split('}')[0];
+  assert.ok(reduced.includes(`${timer} {`) && regle.includes(mouvement) && regle.includes('!important'), `repère de temps conservé en mouvement réduit : ${timer}`);
 }
 const timerJs = read('modules/timer.js');
 assert.match(timerJs, /--hourglass-s/, 'le sablier transmet sa durée');

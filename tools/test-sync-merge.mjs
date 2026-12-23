@@ -5,7 +5,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -53,9 +53,14 @@ assert.equal(added.gridCol, remote.gridCol);
 assert.equal(added.order, remote.order);
 
 // Lot 5 : le paquet cloud ne doit jamais lire le magasin des séances de mesure (initiales, notes, identifiants).
-const cloudSource = await readFile(path.join(ROOT, 'modules/cloud-sync.js'), 'utf8');
-for (const banned of ['measureSessions', 'measure_sessions', 'getAllMeasureSessions', 'putMeasureSession']) {
-  assert.equal(cloudSource.includes(banned), false, `le paquet cloud ne doit jamais mentionner ${banned}`);
+// Lecture T08 : la synchro est découpée depuis le Lot AL ; tous les fichiers qui composent ou fusionnent le paquet sont lus.
+const synchro = [...(await readdir(path.join(ROOT, 'modules'))).filter((name) => /^sync-.*\.js$/.test(name)), 'cloud-sync.js', 'donnees-famille.js'];
+assert.ok(synchro.length >= 5, 'les fichiers de la synchro sont trouvés');
+for (const name of synchro) {
+  const cloudSource = await readFile(path.join(ROOT, 'modules', name), 'utf8');
+  for (const banned of ['measureSessions', 'measure_sessions', 'getAllMeasureSessions', 'putMeasureSession']) {
+    assert.equal(cloudSource.includes(banned), false, `${name} : le paquet cloud ne doit jamais mentionner ${banned}`);
+  }
 }
 
 console.log('✅ Fusion de synchro : timestamp et layout local protégés, carte nouvelle conservée, séances de mesure exclues.');

@@ -9,7 +9,8 @@ import {
 } from '../modules/word-of-week.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FORBIDDEN = /\b(validé|validée|validés|soigne|soigner|diagnostic|thérapie|progrès|régression)\b/i;
+// Entre deux « non-lettres » : « \b » ne voit pas la fin de « validé » (lettre accentuée), ce mot n'était jamais trouvé.
+const FORBIDDEN = /(?<!\p{L})(validé|validée|validés|validées|soigne|soigner|diagnostic|thérapie|progrès|régression)(?!\p{L})/iu;
 let checks = 0;
 const check = (name, fn) => { fn(); checks += 1; console.log(`OK ${checks} — ${name}`); };
 
@@ -17,6 +18,7 @@ const raw = JSON.parse(await readFile(path.join(ROOT, 'contenu/mot-semaine.json'
 const content = parseContent(raw);
 const settingsSource = await readFile(path.join(ROOT, 'modules/donnees-famille.js'), 'utf8'); // Lot AL (A06-05) : liste sortie d'app.js
 const moduleSource = await readFile(path.join(ROOT, 'modules/word-of-week.js'), 'utf8');
+const screenSource = await readFile(path.join(ROOT, 'modules/word-week-screen.js'), 'utf8'); // l'écran lui-même
 
 check('L7-01 : une seule fiche d’exemple, marquée relecteur vide', () => {
   assert.equal(content.length, 1);
@@ -29,6 +31,7 @@ check('L7-01 : une seule fiche d’exemple, marquée relecteur vide', () => {
 });
 
 check('le contenu livré ne contient aucun mot interdit (G-05)', () => {
+  assert.ok(FORBIDDEN.test('Un jeu validé par nous.'), 'le filtre voit bien « validé »');
   assert.equal(FORBIDDEN.test(JSON.stringify(raw)), false);
 });
 
@@ -68,6 +71,8 @@ check('L7-06 : choix libre et « suivant » dans l’ordre du fichier', () => {
 check('la semaine du compteur commence le lundi et s’arrête aujourd’hui', () => {
   assert.deepEqual(weekBounds(new Date(2026, 11, 2)), { startDay: '2026-11-30', endDay: '2026-12-02' });
   assert.deepEqual(weekBounds(new Date(2026, 10, 30)), { startDay: '2026-11-30', endDay: '2026-11-30' });
+  assert.deepEqual(weekBounds(new Date(2026, 11, 6)), { startDay: '2026-11-30', endDay: '2026-12-06' }, 'le dimanche finit la semaine');
+  assert.deepEqual(weekBounds(new Date(2027, 0, 1)), { startDay: '2026-12-28', endDay: '2027-01-01' }, 'semaine à cheval sur deux années');
 });
 
 check('L7-05 : le compteur lit le journal, pour le mot et la semaine seulement', () => {
@@ -122,7 +127,7 @@ check('L7-07 / L7-09 : aucun rappel serveur, vidéo et réglages hors sauvegarde
   assert.ok(exported, 'EXPORTED_SETTINGS introuvable dans modules/donnees-famille.js');
   assert.equal(exported[1].includes(WEEK_VIDEO_KEY), false, 'la vidéo de la semaine ne doit pas être sauvegardée');
   assert.equal(exported[1].includes(SHOW_UNREVIEWED_KEY), false, 'le réglage de relecture ne doit pas être sauvegardé');
-  assert.doesNotMatch(moduleSource, /\bnew Notification\b|requestPermission\s*\(/);
+  for (const source of [moduleSource, screenSource]) assert.doesNotMatch(source, /\bnew Notification\b|requestPermission\s*\(/);
 });
 
 check('le contenu est lu sur place, jamais sur un autre site', () => {

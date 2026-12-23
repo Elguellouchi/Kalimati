@@ -56,6 +56,7 @@ const PERMIS = [
   [/^(?:Montre : 5 5 la boîte|Montre celui qui 5)$/, 'modules/ex-next.js', 'consigne assemblée : contrôlée plus bas avec tous les mots du catalogue'],
   [/^(?:Corriger l’exception JS|Ajuster l’ergonomie tactile sur grille)/, 'modules/error-log.js', 'rapport technique : nom du fichier en cause'],
   [/^Sami marahil/, 'modules/home-now.js', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
+  [/^(?:Content-Range|Accept-Ranges|Content-Length|Partial Content|Offline|Gateway Timeout)$/, 'sw.js', 'mots du réseau entre le téléphone et le navigateur, jamais montrés'],
   [/^Montre 5 sur fond 5$/, 'modules/ex-next.js', 'consigne assemblée : contrôlée plus bas avec tous les mots du catalogue'],
   [/^Sami Dossier · 5$/, 'modules/pro-cabinet.js', 'le premier trou est un dessin, pas un prénom'],
 ];
@@ -75,7 +76,9 @@ const morceaux = (t) => (/<\/?[a-z][^>]*>/i.test(t)
   : [t]);
 
 let lues = 0;
-const fichiers = [...modules.filter((f) => !TRADUCTIONS.test(f)).map((f) => `modules/${f}`), ...['app.js', 'speech.js', 'media.js', 'editor.js', 'backup.js', 'data.js', 'boot-guard.js'].filter((f) => fs.existsSync(path.join(ROOT, f)))];
+const RACINE = ['app.js', 'speech.js', 'media.js', 'editor.js', 'backup.js', 'data.js', 'boot-guard.js', 'db.js', 'theme-boot.js', 'sw.js'];
+if (ROOT === ICI) for (const f of RACINE) if (!fs.existsSync(path.join(ROOT, f))) faute(f, 'fichier attendu, pas lu : il a changé de nom ou de place');
+const fichiers = [...modules.filter((f) => !TRADUCTIONS.test(f)).map((f) => `modules/${f}`), ...RACINE.filter((f) => fs.existsSync(path.join(ROOT, f)))];
 for (const f of fichiers) {
   const toutes = phrases(lire(f));
   const avecArabe = new Set(toutes.filter((p) => /[\u0600-\u06FF]/.test(p.text)).map((p) => p.boite));
@@ -106,6 +109,19 @@ for (const f of fichiers) {
       if (avecArabe.has(p.boite) && premier.get(p.boite) !== p) continue;
       faute(`${f}:${p.ligne}`, `« ${t.slice(0, 140)} » reste en français en ${reste.map(([, n]) => n).join(' et en ')}`);
     }
+  }
+}
+
+// La page de départ : ses textes écrits en dur, visibles ou lus par le lecteur d'écran.
+if (fs.existsSync(path.join(ROOT, 'index.html'))) {
+  const page = lire('index.html').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|head)\b[\s\S]*?<\/\1>/g, '');
+  const textes = new Set([...page.matchAll(/>([^<]+)|\b(?:aria-label|placeholder|title|alt)="([^"]+)"/g)].map((m) => (m[1] ?? m[2]).replaceAll('&amp;', '&').trim()).filter((t) => /[A-Za-zà-ÿ]{2}/.test(t)));
+  if (textes.size < 30) faute('index.html', `page illisible par le contrôle (${textes.size} textes)`);
+  for (const t of textes) {
+    lues += 1;
+    if (t === 'FR' || t === 'DR') continue; // le nom court de la langue sur le bouton : le même dans toutes les langues
+    const reste = LANGUES.filter(([l]) => hasFrench(enArabe(t, l)));
+    if (reste.length) faute('index.html', `« ${t.slice(0, 140)} » reste en français en ${reste.map(([, n]) => n).join(' et en ')}`);
   }
 }
 
@@ -163,6 +179,7 @@ section.setActiveLang('fr');
 const exI18n = await charger('ex-i18n.js');
 const articles = await charger('articles-fr.js').catch(() => null);
 const { CATALOG, GROUPS } = await charger('catalog.js');
+if (ROOT === ICI && (!articles || !GROUPS?.length)) faute('modules/articles-fr.js', 'consignes des jeux non essayées : articles ou groupes introuvables');
 if (articles) for (const [code, nom] of LANGUES) {
   section.setActiveLang(code);
   const asks = new Set((GROUPS || []).map((g) => `Montre celui qui ${articles.horsGroupe(g)}`));
@@ -195,7 +212,9 @@ if (!/noterFrancais\(run\.text/.test(speech)) faute('speech.js', 'un texte rest�
 // ex-academic.js : le nom d'une lettre latine du prénom (Lot AL, A14-03), comme le tracé d'une lettre dans trace-sound.js.
 // stories.js : seulement la phrase que le parent a écrite dans son histoire (Lot AL, A15-50), montrée et dite telle quelle.
 const VOULUS = ['modules/trace-sound.js', 'modules/ex-academic.js', 'modules/stories.js', 'modules/backup-ui.js', 'modules/dashboard-voix.js', 'modules/admin-files.js'];
-for (const f of modules) if (/enFrancais/.test(textesModules[f]) && !VOULUS.includes(`modules/${f}`)) faute(`modules/${f}`, 'demande la voix française : à justifier dans ce contrôle');
+// speech.js définit « enFrancais » ; tous les autres fichiers de l'application sont regardés.
+for (const f of [...modules.map((m) => `modules/${m}`), ...fichiers.filter((x) => !x.includes('/') && x !== 'speech.js')]) if (/enFrancais/.test(lire(f)) && !VOULUS.includes(f)) faute(f, 'demande la voix française : à justifier dans ce contrôle');
+if (ROOT === ICI) for (const f of VOULUS) if (!/enFrancais/.test(lire(f))) faute('contrôle', `exception inutile : ${f} ne demande plus la voix française`);
 
 if (ROOT === ICI) PERMIS.forEach(([re, f, pourquoi], i) => { if (!servis.has(i)) faute('contrôle', `exception inutile : ${re} (${f}, ${pourquoi})`); });
 if (LISTE) console.log(fautes.join('\n'));

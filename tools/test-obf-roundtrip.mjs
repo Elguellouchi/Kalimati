@@ -34,7 +34,9 @@ const obfText = serializeObf(built.board, built.images, { embedImages: true });
 const plain = JSON.parse(obfText);
 assert.equal(plain.format, OBF_FORMAT);
 assert.ok(plain.images.every((image) => image.data.startsWith('data:image/') && image.content_type === 'image/svg+xml'), 'images embarquées dans le champ « data » (Lot AL, A18-07)');
-assert.ok(!obfText.includes('https://arasaac.org/'), 'aucune image chargée depuis une URL distante');
+// Lecture T08 : aucun champ « url » (image en ligne) ni « path » : tout est dans le fichier. Avant, seule l'adresse d'ARASAAC était cherchée.
+assert.equal(plain.images.length, 4);
+assert.ok(plain.images.every((image) => !('url' in image) && !('path' in image)), 'aucune image chargée depuis une URL distante');
 const parsed = parseObfBoard(obfText);
 const { cards } = cardsFromBoard(parsed, { cat: 'obf-test1', cols: 4, now: 1700000000000 });
 assert.deepEqual(cards.map((card) => card.fr), ['Manger', 'Boire', 'Dormir', 'Jouer'], 'mêmes libellés, même ordre');

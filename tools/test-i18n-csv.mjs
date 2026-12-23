@@ -42,7 +42,9 @@ const entries = [{
 const csv = buildUtteranceCsv(entries, { period: 'all', date: new Date(2026, 11, 1), cards });
 assert.equal(csv.content.charCodeAt(0), 0xFEFF, 'BOM UTF-8 en tête');
 assert.equal(csv.content.includes('\r\n'), true, 'fins de ligne CRLF');
-const [header, row] = parseCsv(csv.content);
+const [header, row, ...autres] = parseCsv(csv.content);
+assert.equal(autres.length, 0, 'une ligne par message');
+assert.deepEqual(row.slice(0, 9), ['u-1764547200000-abcdef12', '1764547200000', '2026-11-30', 'w-ar', 'enfant', 'carte', 'ar', 'base:manger', ''], 'chaque colonne à sa place');
 assert.equal(header.join(';'), 'id;ts;day;wordIds;source;mode;lang;page;session;mots_fr;mots_dr');
 assert.equal(row[9], 'خبز ; pain', 'arabe relu sans perte');
 assert.equal(row[10], 'ⴰⵖⵔⵓⵎ 😀', 'tifinagh et emoji relus sans perte');
@@ -59,8 +61,16 @@ const sessions = [{
   activity: 'repas',
   place: 'maison',
 }];
-const measure = buildMeasureSessionsCsv(sessions, []);
+const paroles = [
+  { ...entries[0], ts: 1764514860000, session: sessions[0].id },
+  { ...entries[0], id: 'u-1764514890000-abcdef14', ts: 1764514890000, session: sessions[0].id },
+  { ...entries[0], id: 'u-1764514920000-abcdef13', ts: 1764514920000, source: 'modele', session: sessions[0].id },
+];
+const measure = buildMeasureSessionsCsv(sessions, paroles);
 assert.equal(measure.content.charCodeAt(0), 0xFEFF);
-assert.equal(parseCsv(measure.content)[0].join(';'), 'id;type;startTs;endTs;plannedMin;activity;place;duree_reelle_sec;messages_enfant;messages_modele;mots_differents_enfant');
+const [enTete, seance, ...reste] = parseCsv(measure.content);
+assert.deepEqual(seance, ['ms-1764514800000-12345678', 'baseline', '1764514800000', '1764515400000', '10', 'repas', 'maison', '600', '2', '1', '1'], 'la séance de 10 min : 2 messages de l’enfant, 1 de l’adulte, 1 mot différent');
+assert.equal(reste.length, 0, 'une ligne par séance');
+assert.equal(enTete.join(';'), 'id;type;startTs;endTs;plannedMin;activity;place;duree_reelle_sec;messages_enfant;messages_modele;mots_differents_enfant');
 
 console.log('test-i18n-csv : BOM, point-virgule et aller-retour arabe/tifinagh OK');

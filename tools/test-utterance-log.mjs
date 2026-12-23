@@ -173,9 +173,19 @@ await check('le schéma supprime les champs inconnus et conserve exactement les 
 });
 
 await check('le jour et la rétention utilisent le calendrier local', () => {
-  assert.equal(localDay(new Date(2026, 0, 2, 0, 30)), '2026-01-02');
-  assert.equal(localDay(new Date(2026, 11, 31, 23, 59)), '2026-12-31');
-  assert.equal(retentionCutoff(new Date(2026, 10, 28, 23, 59)), '2025-10-25');
+  // Le serveur qui lance les tests est à l'heure UTC : sans fuseau choisi ici, une erreur « jour UTC » ne se voyait pas.
+  const depart = process.env.TZ;
+  try {
+    for (const zone of ['UTC', 'Africa/Casablanca', 'America/Los_Angeles', 'Pacific/Auckland']) {
+      process.env.TZ = zone;
+      assert.equal(localDay(new Date(2026, 0, 2, 0, 30)), '2026-01-02', zone);
+      assert.equal(localDay(new Date(2026, 11, 31, 23, 59)), '2026-12-31', zone);
+      assert.equal(retentionCutoff(new Date(2026, 10, 28, 23, 59)), '2025-10-25', zone);
+      assert.equal(retentionCutoff(new Date(2026, 10, 28, 0, 1)), '2025-10-25', zone);
+    }
+  } finally {
+    if (depart === undefined) delete process.env.TZ; else process.env.TZ = depart;
+  }
 });
 
 await check('la validation refuse les types, énumérations, jours, pages et séances invalides', () => {
@@ -183,13 +193,18 @@ await check('la validation refuse les types, énumérations, jours, pages et sé
     id: 'u-1764000000000-a1b2c3d4', ts: 1764000000000, day: '2026-11-24',
     wordIds: ['w-eau'], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger', session: null,
   };
+  assert.ok(validateUtteranceLogEntry(valid), 'la fiche de départ est valide : chaque refus vient bien du champ changé');
   for (const patch of [
     { id: 'x-1' }, { ts: 1.5 }, { day: '2026-02-30' }, { wordIds: [] },
     { source: 'parent' }, { mode: 'jeu' }, { lang: 'français' },
     { page: 'texte libre' }, { session: 'session-1' }, { session: 'ms-1-abcdef01' },
     { session: 'ms-1764000000000-ABCDEF01' }, { session: 42 }, { session: undefined },
   ]) assert.equal(validateUtteranceLogEntry({ ...valid, ...patch }), null);
-  assert.equal(validateUtteranceLogEntry({ ...valid, wordIds: Array(65).fill('w-eau') }), null);
+  // Une phrase a 64 mots au plus ; une carte a un seul mot.
+  const phrase = { ...valid, mode: 'phrase', page: 'phrase' };
+  assert.ok(validateUtteranceLogEntry({ ...phrase, wordIds: Array(64).fill('w-eau') }));
+  assert.equal(validateUtteranceLogEntry({ ...phrase, wordIds: Array(65).fill('w-eau') }), null);
+  assert.equal(validateUtteranceLogEntry({ ...valid, wordIds: ['w-eau', 'w-pain'] }), null);
   assert.equal(validateUtteranceLogEntry({ ...valid, wordIds: ['mot avec texte'] }), null);
 });
 
@@ -339,9 +354,11 @@ await check('la purge conserve J−399 et supprime strictement avant J−399', a
 await check('l’effacement coordonne l’écriture en cours et conserve les entrées post-effacement', async () => {
   let releaseWrite;
   let calls = 0;
+  const ecrits = [];
   const h = harness({ storage: {
     putLogs: (entries) => {
       calls += 1;
+      ecrits.push(entries.flatMap((entry) => entry.wordIds));
       if (calls === 1) return new Promise((resolve) => { releaseWrite = () => resolve(entries); });
       return Promise.resolve(entries);
     },
@@ -361,36 +378,46 @@ await check('l’effacement coordonne l’écriture en cours et conserve les ent
   await h.controller.flush();
   assert.equal(h.controller.queueSize(), 0);
   assert.equal(calls, 2);
+  assert.deepEqual(ecrits, [['w-avant'], ['w-apres']], 'après l’effacement, seul le mot dit ensuite est écrit');
 });
 
 await check('recordUtterance ne dépend jamais de la résolution du stockage', async () => {
+  let appels = 0;
   const h = harness({ storage: {
-    putLogs: () => new Promise(() => {}), clearLogs: async () => {}, purgeBefore: async () => {},
+    putLogs: () => { appels += 1; return new Promise(() => {}); }, clearLogs: async () => {}, purgeBefore: async () => {},
   } });
-  const started = performance.now();
+  // Pas de chronomètre : la fiche est rendue tout de suite (pas une promesse), avant tout appel au stockage.
   const returned = h.controller.record({ cards: [card()], source: 'enfant', mode: 'carte', lang: 'fr', page: 'base:manger' });
-  assert.ok(returned);
-  assert.ok(performance.now() - started < 20);
+  assert.deepEqual(returned.wordIds, ['w-eau']);
+  assert.equal(appels, 0, 'aucune écriture pendant le toucher');
   const pending = h.controller.flush();
   await settle();
   assert.equal(h.controller.flushing(), true);
   assert.ok(pending instanceof Promise);
 });
 
+// a est écrit avant b, et les deux existent (sans cela, un texte absent donnait −1, donc « avant »).
+const avant = (source, a, b) => {
+  const [i, j] = [source.indexOf(a), source.indexOf(b)];
+  assert.ok(i >= 0, `texte introuvable : ${a}`);
+  assert.ok(j > i, `« ${b} » doit venir après « ${a} »`);
+};
+
 await check('les frontières de parole gardent la parole avant le journal et excluent le parent', async () => {
   const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
   const strip = await readFile(new URL('../modules/strip-controller.js', import.meta.url), 'utf8');
   const speech = await readFile(new URL('../speech.js', import.meta.url), 'utf8');
   assert.ok(app.includes("from './modules/utterance-log.js'"));
-  assert.ok(app.indexOf('sayCard(card, state.lang);') < app.indexOf('recordUtterance({ cards: [journalCard]'));
   assert.ok(strip.includes('const speaking = sayCards(state.strip'));
   const phraseSetup = strip.slice(strip.indexOf('function setupStrip'));
-  assert.ok(phraseSetup.indexOf('const speaking = sayCards(state.strip') < phraseSetup.indexOf('recordUtterance({ cards: state.strip'));
+  avant(phraseSetup, 'const speaking = sayCards(state.strip', 'recordUtterance({ cards: state.strip');
   assert.equal(speech.includes('recordUtterance'), false);
   const cardTap = app.slice(app.indexOf('function onCardTap'), app.indexOf('const tappableCard'));
   const parentReturn = cardTap.indexOf('if (state.parent)');
   const journal = cardTap.indexOf('recordUtterance(');
   assert.ok(parentReturn >= 0 && journal > parentReturn);
+  // Dans le toucher de l'enfant lui-même : la carte parle, puis le mot est noté (cherché dans tout app.js, le premier « sayCard » était ailleurs).
+  avant(cardTap, 'earlyVoice.confirm(element, () => { tapFeedback(element); stopSpeaking(); sayCard(card, state.lang); });', 'recordUtterance({ cards: [journalCard]');
   assert.ok(cardTap.includes('const journalCard = isFallbackMode() ? null : stableJournalCard(card);'));
   assert.ok(cardTap.includes("if (journalCard) recordUtterance({ cards: [journalCard], source: state.modeling ? 'modele' : 'enfant'"));
   assert.ok(strip.includes('if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.strip'));
@@ -425,7 +452,7 @@ await check('la base cible est v13 avec store utterance_log, index day/ts/sessio
   for (const index of ['startTs', 'activity', 'type']) {
     assert.match(measureStore, new RegExp(`createIndex\\('${index}', '${index}'\\)`), `index ${index} absent de measure_sessions`);
   }
-  assert.ok(db.indexOf('if (oldVersion < 11 && transaction)') < db.indexOf("createObjectStore('utterance_log'"));
+  avant(db, 'if (oldVersion < 11 && transaction)', "createObjectStore('utterance_log'");
 });
 
 await check('4b — état du réglage lisible sans changer la file', async () => {

@@ -3,18 +3,13 @@
 // Les modules de l'écran touchent le DOM : comme dans test-clinique.mjs, la vérification est statique,
 // sauf pour les données pures (quadrants, stratégies) extraites des fichiers et recoupées ici.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { readSource } from './app-source.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readSource(rel); // v10.42 : « app.js » = app.js + ses modules découpés
 const has = (rel, pattern, message) => assert.match(read(rel), pattern, message);
 const lacks = (rel, pattern, message) => assert.doesNotMatch(read(rel), pattern, message);
 
 // --- 1. Sprint 1 : un seul moteur tactile, utilisé partout où l'enfant pose un mot -----------------
-const engine = read('modules/tap-engine.js');
 has('modules/tap-engine.js', /export const TAP_COOLDOWN_MS = 400/, 'le filtre anti-rebond central est de 400 ms');
 has('modules/tap-engine.js', /export function acceptTap/, 'acceptTap doit être exposé');
 has('modules/tap-engine.js', /export function bindTap/, 'bindTap doit être exposé');
@@ -36,11 +31,15 @@ has('app.js', /rail = state\.parent \? null : h\('div'/, 'la barre est pour l’
 lacks('app.js', /class: 'talk-quick'/, 'l’ancienne rangée cachée tant que la phrase est vide doit avoir disparu');
 has('app.js', /railChip\('⏳', 'quickWait'/, 'la barre doit laisser dire « Attends » sans toucher à la phrase');
 has('app.js', /railChip\('🙈', 'quickOups'/, 'la barre doit laisser dire « Oups » sans toucher à la phrase');
-has('style.css', /\.talk-rail \{[^}]*position: sticky/, 'la barre doit rester visible pendant le défilement');
+has('style.css', /\.talk-rail \{[^}]*position: sticky/, 'la barre doit rester visible pendant le défilement (écran de plus de 600 px)');
+// Lecture T08 : sur téléphone, cette barre est cachée depuis la v10.30 ; la ligne de mots de base (.talk-start) doit alors exister.
+has('style.css', /\.talk > \.board-scroll > \.talk-rail, [^{]*\{ display: none !important; \}/, 'téléphone : la barre laisse la place à la ligne de mots de base');
+has('app.js', /class: 'quick-pills talk-start'/, 'téléphone : la ligne de mots de base est là pour la remplacer');
 // Vérifié dans un navigateur à 390 px : si tout défile sur une ligne, « Oups » sort de l'écran.
 const railSrc = appSrc.slice(appSrc.indexOf("class: 'talk-rail'"));
-assert.ok(railSrc.indexOf('rail-help') < railSrc.indexOf('rail-cards'), 'les trois aides sont posées avant les cartes qui peuvent défiler');
+assert.ok(railSrc.includes("class: 'rail-help'") && railSrc.indexOf('rail-help') < railSrc.indexOf('rail-cards'), 'les trois aides sont posées avant les cartes qui peuvent défiler');
 has('style.css', /\.rail-cards \{[^}]*overflow-x: auto/, 'les cartes rapides seules peuvent défiler');
+has('style.css', /^\.rail-help \{ display: flex;/m, 'la règle des mots qui réparent doit exister');
 lacks('style.css', /\.rail-help \{[^}]*overflow/, 'les mots qui réparent ne défilent jamais hors écran');
 has('modules/clinic-i18n.js', /quickOups: 'Oups, je me suis trompé ! 🙈'/, 'le mot qui répare doit être en français');
 has('modules/clinic-i18n-dr.js', /'quickOups': '.*🙈'/, 'le mot qui répare doit être en darija');

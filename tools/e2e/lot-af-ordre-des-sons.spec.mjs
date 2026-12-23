@@ -78,7 +78,9 @@ test('Lot AF : le mot en entier, puis le bravo, en darija, en français et en ar
     const [mot, bravo] = voix;
     expect(mot.fin, `${code} : le mot est dit jusqu'au bout`).not.toBeNull();
     expect(bravo.debut, `${code} : le bravo attend la fin du mot`).toBeGreaterThanOrEqual(mot.fin - 60);
-    for (const n of sons.filter((s) => s.qui === 'note')) expect(n.debut, `${code} : la musique attend la fin du mot`).toBeGreaterThanOrEqual(mot.fin - 60);
+    const notes = sons.filter((s) => s.qui === 'note');
+    expect(notes.length, `${code} : la petite musique est jouée`).toBeGreaterThan(0); // Lot AL (T01) : sans musique, la ligne suivante ne vérifiait rien
+    for (const n of notes) expect(n.debut, `${code} : la musique attend la fin du mot`).toBeGreaterThanOrEqual(mot.fin - 60);
     if (code === 'dr') expect(voix.map((s) => s.qui), 'darija : la vraie voix, pas celle du téléphone').toEqual(['enregistré', 'enregistré']);
   }
 });

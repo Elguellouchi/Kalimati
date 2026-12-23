@@ -1,7 +1,11 @@
 // Lot AJ : règle des lettres d'Aziz, jouée dans les vrais jeux. Nom quand l'enfant épelle ou montre une lettre, son tenu dans Q.2.
 import { test, expect } from '@playwright/test';
+import { SANS_CACHES, disableOfflineCache } from './support.mjs';
 
 test.use({ serviceWorkers: 'block' });
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+});
 const JEUX = ['Q.1', 'Q.2', 'Q.3', 'Q.4', 'Q.5', 'T.2', 'T.3'];
 
 const jouer = async (page, lang) => {

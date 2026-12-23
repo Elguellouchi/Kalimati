@@ -471,6 +471,7 @@ export const TEXTES = [
   ["Aide : Sans erreur","المساعدة: بدون خطأ"],
   ["Comparer : plus, moins, autant","المقارنة: أكثر، أقل، نفس العدد"],
   ["Ces données sont chiffrées mais ce navigateur ne peut pas les lire.","هذه البيانات مشفرة لكن هذا المتصفح لا يستطيع قراءتها."],
+  ["des photos ou des voix changent en ce moment","هناك صور أو أصوات تتغير الآن"],
   ["Données chiffrées illisibles : la clé locale de ce téléphone ne correspond plus.","لا يمكن قراءة البيانات المشفرة: مفتاح هذا الهاتف لم يعد مطابقا."],
   ["Compteur d'installations","عداد التثبيتات"],
   ["Compter cette installation (anonyme)","احتساب هذا التثبيت (بدون اسم)"],

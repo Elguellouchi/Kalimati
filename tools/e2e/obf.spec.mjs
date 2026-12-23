@@ -3,15 +3,7 @@
 // mouvement réduit respecté. Les fichiers restent sur le téléphone (téléchargement local).
 import { test, expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { HOME_TILE_TALK, openTalkGrid } from './support.mjs';
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
+import { estRouge, HOME_TILE_TALK, openTalkGrid, unlockParent } from './support.mjs';
 
 async function openParentBar(page) {
   const toggle = page.locator('#pb-toggle');
@@ -19,7 +11,6 @@ async function openParentBar(page) {
   await expect(page.locator('#obf-export-json')).toBeVisible();
 }
 
-const RED = /rgb\(\s*2[0-5]\d,\s*[0-9]{1,2},\s*[0-9]{1,2}\s*\)/;
 // La tuile « ＋ Ajouter » du parent n'est pas une carte : on ne compte que les vraies cartes.
 const realCards = (page) => page.locator('main .grid button.card[data-card-id]').filter({ visible: true });
 
@@ -39,10 +30,10 @@ test('L13-07 a — exporter la grille en .obf et en .obz', async ({ page }) => {
   expect(obf.buttons.length).toBeGreaterThan(3);
   expect(obf.grid.order.flat().filter(Boolean).length).toBe(obf.buttons.length);
   expect(obf.buttons.every((button) => typeof button.label === 'string' && button.label.length > 0)).toBe(true);
-  if (obf.images.length) {
-    expect(obf.images.every((image) => image.data.startsWith('data:image/'))).toBe(true);
-    expect(obf.images.every((image) => image.license && image.license.type)).toBe(true);
-  }
+  // Lot AL (T03) : les 12 cartes de « Manger » ont une image libre dans la base. Un fichier sans aucune image est un vrai défaut.
+  expect(obf.images.length).toBeGreaterThan(0);
+  expect(obf.images.every((image) => image.data.startsWith('data:image/'))).toBe(true);
+  expect(obf.images.every((image) => image.license && image.license.type)).toBe(true);
   await expect(page.locator('#obf-status')).toContainText('Grille exportée');
 
   const obzPending = page.waitForEvent('download');
@@ -51,6 +42,8 @@ test('L13-07 a — exporter la grille en .obf et en .obz', async ({ page }) => {
   expect(obzDownload.suggestedFilename()).toMatch(/\.obz$/);
   const obz = readFileSync(await obzDownload.path());
   expect(obz.subarray(0, 2).toString('latin1')).toBe('PK');
+  expect(obz.includes('manifest.json'), 'le classeur contient son sommaire').toBe(true);
+  expect(obz.includes('images/'), 'le classeur contient des images').toBe(true);
   await expect(page.locator('#obf-status')).toContainText('Grille exportée');
 });
 
@@ -93,7 +86,7 @@ test('L13-07 b — importer un .obf : une nouvelle grille s’ajoute, rien n’e
   expect(labels.join(' ')).toContain('Poire');
   const after = await page.evaluate(async () => (await (await import('/db.js')).getAllCards()).length);
   expect(after).toBe(before + 2);
-  expect(await page.locator('#obf-status').evaluate((element) => getComputedStyle(element).color)).not.toMatch(RED);
+  expect(estRouge(await page.locator('#obf-status').evaluate((element) => getComputedStyle(element).color))).toBe(false);
 
   // La grille importée revient au démarrage suivant (elle est gardée dans le téléphone).
   await page.reload();
@@ -118,6 +111,6 @@ test('L13-07 c — un fichier illisible : message calme, aucun rouge, aucune ale
   await expect(page.locator('#obf-status')).toContainText('n’est pas une grille au format ouvert');
   expect(dialogs).toEqual([]);
   const color = await page.locator('#obf-status').evaluate((element) => getComputedStyle(element).color);
-  expect(color).not.toMatch(RED);
-  await expect(page.locator('body')).not.toHaveClass(/\berror\b/);
+  expect(estRouge(color), color).toBe(false);
+  await expect(page.locator('body')).not.toHaveClass(/\bis-fatal\b/); // écran « Kalimati n'a pas pu s'ouvrir »
 });

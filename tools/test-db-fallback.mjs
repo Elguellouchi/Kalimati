@@ -7,7 +7,7 @@
  *  3. getFallbackCards() renvoie des cartes complètes (id, libellé, catégorie, emoji, voix) placées dans la grille ;
  *  4. l'incident est consigné dans le journal (détail idb_fallback_mode, aucune donnée d'enfant) ;
  *  5. le bandeau est absent en mode enfant et présent en mode parent, sans alerte rouge ;
- *  6. app.js borne le chargement à 6 s, bascule en mode secours et continue l'interface (cadenas, barre parent, rendu) ;
+ *  6. app.js borne le chargement à 6 s (limite essayée pour de vrai), bascule en mode secours et continue l'interface (cadenas, barre parent, rendu) ;
  *  7. le panneau parent branche le bandeau, sw.js garde le module hors ligne et package.json lance ce test.
  */
 
@@ -166,16 +166,25 @@ await check('app.js : chargement borné à 6 s, mode secours puis interface comp
   assert.match(app, /Promise\.race/);
   const start = app.indexOf('async function loadInitialState');
   assert.ok(start >= 0, 'Le chargement initial doit vivre dans loadInitialState()');
-  const end = app.indexOf('async function init', start);
-  const block = app.slice(start, end);
-  assert.match(block, /await loadLevels\(\)/);
-  assert.match(block, /await loadCards\(\)/);
-  assert.match(app, /enableFallbackMode\(err\)/);
-  assert.match(app, /state\.cards = getFallbackCards\(\)/);
+  // Jusqu'à la fin de cette fonction seulement : relireTout(), plus bas, lit aussi les cartes et cacherait un oubli.
+  const block = app.slice(start, app.indexOf('\n}\n', start));
+  assert.match(app, /await withinStartupBudget\(loadInitialState\(\), DB_STARTUP_TIMEOUT_MS\);\s*\} catch \(err\) \{\s*enableFallbackMode\(err\);\s*state\.cards = getFallbackCards\(\);/, 'Le chargement doit passer par la limite de temps, puis par le mode secours');
+  assert.match(block, /const levelsReady = loadLevels\(\);[\s\S]*await Promise\.all\(\[[^\]]*\blevelsReady\b/, 'Les niveaux sont lus et attendus');
+  assert.match(block, /const cards = await loadCards\(\);/, 'Les cartes sont lues et attendues');
   const catchAt = app.indexOf('enableFallbackMode(err)');
   const lockAt = app.indexOf('setupLock(); setupParentBar();', catchAt);
   assert.ok(lockAt > catchAt, 'L’interface continue après le mode secours');
   assert.ok(app.indexOf('renderAll();', lockAt) > lockAt, 'La grille doit être rendue');
+});
+
+await check('La limite de temps coupe vraiment une base muette, et laisse passer une base qui répond', async () => {
+  const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const debut = app.indexOf('function withinStartupBudget(');
+  assert.ok(debut >= 0, 'withinStartupBudget() doit exister');
+  const withinStartupBudget = new Function(`${app.slice(debut, app.indexOf('\n}\n', debut) + 2)}; return withinStartupBudget;`)();
+  await assert.rejects(withinStartupBudget(new Promise(() => {}), 5), /idb_startup_timeout/, 'une base qui ne répond jamais');
+  assert.equal(await withinStartupBudget(Promise.resolve('cartes'), 5000), 'cartes', 'une base qui répond');
+  await assert.rejects(withinStartupBudget(Promise.reject(new Error('base refusée')), 5000), /base refusée/, 'une base en erreur');
 });
 
 await check('Panneau parent : le bandeau est branché ; sw.js et package.json suivent', () => {

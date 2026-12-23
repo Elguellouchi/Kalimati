@@ -33,9 +33,21 @@ const EXACT_CONNECT_SRC = [
 ];
 assert.deepEqual(directives.get('connect-src'), EXACT_CONNECT_SRC,
   'M-T3 : connect-src doit rester exactement la liste autorisée (tout nouveau site fait échouer ce test)');
-assert.equal(directives.has('default-src'), true, 'la CSP doit garder default-src');
-assert.equal(directives.get('default-src').includes("'self'"), true, 'default-src doit rester limité à self');
-assert.equal(directives.get('script-src').includes("'self'"), true, 'script-src doit rester limité à self');
+// Lecture T08 : chaque destination est comparée en entier. Avant, on vérifiait seulement que « self » y figurait : un site ajouté à côté passait.
+const EXACT_AUTRES = {
+  'default-src': ["'self'"],
+  'script-src': ["'self'"],
+  'worker-src': ["'self'"],
+  'manifest-src': ["'self'"],
+  'object-src': ["'none'"],
+  'base-uri': ["'self'"],
+  'font-src': ["'self'", 'data:'],
+  'media-src': ["'self'", 'data:', 'blob:'],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'img-src': ["'self'", 'data:', 'blob:', 'https://api.arasaac.org', 'https://static.arasaac.org', 'https://*.wikimedia.org', 'https://*.wikipedia.org'],
+};
+for (const [name, expected] of Object.entries(EXACT_AUTRES)) assert.deepEqual(directives.get(name), expected, `M-T3 : ${name} doit rester exactement la liste autorisée`);
+assert.deepEqual([...directives.keys()].sort(), ['connect-src', ...Object.keys(EXACT_AUTRES)].sort(), 'M-T3 : aucune ligne de la CSP ajoutée ou retirée sans mettre ce test à jour');
 
 // --- M-T4 : chaque fetch() passe par une porte connue -------------------------------
 // Exceptions acceptées : elles ne visent aucun site distant (adresse du site uniquement).
@@ -55,9 +67,9 @@ const GATES = [
   { file: 'install-count.js', reason: 'compteur anonyme d\'installations, interrupteur propre, 4 champs' },
 ];
 
-const moduleFiles = fs.readdirSync(path.join(ROOT, 'modules'))
+const moduleFiles = fs.readdirSync(path.join(ROOT, 'modules'), { recursive: true })
   .filter((name) => name.endsWith('.js'))
-  .map((name) => `modules/${name}`);
+  .map((name) => `modules/${name.replaceAll('\\', '/')}`);
 const rootFiles = fs.readdirSync(ROOT)
   .filter((name) => name.endsWith('.js') && name !== 'sw.js')
   .map((name) => name);
@@ -86,6 +98,32 @@ for (const rel of fetchers) {
   assert.ok(gate, `M-T4 : ${rel} appelle fetch() sans passer par une porte connue (${GATES.map((g) => g.file).join(', ')})`);
 }
 
+// --- Lecture T08 : l'enveloppe commune ----------------------------------------------
+// Depuis le Lot AL, presque tout passe par net-fetch.js : la recherche de « fetch( » ne voyait plus ces modules. Chacun est listé avec sa raison :
+// « site » = seulement les fichiers de Kalimati, aucune adresse https dans le fichier ; sinon, la porte qu'il doit importer ET utiliser.
+const ENVELOPPE = {
+  'modules/arasaac.js': /import \{ requireTeamMode \} from '\.\/network-policy\.js';[\s\S]*requireTeamMode\('la recherche[\s\S]*requireTeamMode\('le téléchargement/,
+  'modules/cloud-sync.js': /import \{ isTeamMode, requireTeamMode \} from '\.\/network-policy\.js';[\s\S]*requireTeamMode\('la synchronisation/,
+  'modules/darija-lexicon.js': 'site',
+  'modules/install-count.js': /import \{ isForcedOffline \} from '\.\/network-policy\.js';[\s\S]*isForcedOffline\(\)/,
+  'modules/online-bank.js': /import \{ isTeamMode \} from '\.\/network-policy\.js';[\s\S]*if \(!lookupAllowed \|\| !isTeamMode\(\)/,
+  'modules/visuals.js': 'site',
+  'modules/voice-preload.js': 'site',
+  'modules/word-week-screen.js': 'site',
+  'speech.js': 'site',
+};
+const envelopeUsers = appFiles.filter((rel) => rel !== 'modules/net-fetch.js' && /(?:from\s+|import\s*\(\s*)['"][^'"]*net-fetch\.js['"]/.test(read(rel))).sort();
+assert.deepEqual(envelopeUsers, Object.keys(ENVELOPPE).sort(), 'M-T4 : la liste des modules qui passent par net-fetch.js a changé : mettre à jour ce test (et sa raison)');
+for (const [rel, gate] of Object.entries(ENVELOPPE)) {
+  const source = read(rel).split('\n').filter((line) => !/^\s*\/\//.test(line)).join('\n');
+  if (gate === 'site') assert.doesNotMatch(source, /https?:\/\/(?!www\.w3\.org\/)|DEFAULT_SUPABASE_URL/, `M-T4 : ${rel} ne lit que les fichiers du site : aucune adresse en ligne`);
+  else assert.match(source, gate, `M-T4 : ${rel} doit garder sa porte avant tout appel réseau`);
+}
+// Aucune autre façon de parler à Internet dans l'application.
+for (const rel of appFiles) {
+  assert.doesNotMatch(read(rel), /\bnew\s+(?:XMLHttpRequest|WebSocket|EventSource|WebTransport|RTCPeerConnection)\b|\bsendBeacon\s*\(|\bimport\s*\(\s*['"`]https?:/, `M-T4 : ${rel} ne doit utiliser aucun autre moyen d’envoi`);
+}
+
 // Lot AL (A04) : la synchro garde ses deux gardes (essai, Mode équipe) même si elle passe par l'enveloppe commune.
 const syncSource = read('modules/cloud-sync.js');
 assert.match(syncSource, /import \{ fetchWithTimeout as lireAvecDelai \} from '\.\/net-fetch\.js';/, 'cloud-sync.js passe par ./net-fetch.js');
@@ -94,11 +132,12 @@ assert.match(syncSource, /async function fetchWithTimeout\(url, options\) \{\n {
 // --- Lot T (v10.90) : la porte du compteur anonyme d'installations ---------------------
 // Elle n'apparaît pas dans la liste M-T4 ci-dessus car elle n'appelle jamais fetch() brut :
 // elle passe par fetchWithTimeout et n'a qu'une seule destination, le RPC kalimati_install_ping.
-const installGate = GATES.find((entry) => entry.file === 'install-count.js');
-assert.ok(installGate, 'GATES doit documenter la porte install-count.js');
-assert.match(installGate.reason, /compteur anonyme d'installations, interrupteur propre, 4 champs/,
-  'la raison de la porte install-count.js doit rester exacte');
+// Lecture T08 : la raison écrite plus haut était comparée à elle-même. Les quatre champs envoyés sont maintenant lus dans le module.
 const installCountSource = read('modules/install-count.js');
+const pingFields = /return \{ (p_kind[^}]*) \};/.exec(installCountSource);
+assert.ok(pingFields, 'l’objet envoyé par le compteur doit être trouvé');
+assert.deepEqual([...pingFields[1].matchAll(/\b(p_\w+)/g)].map((match) => match[1]).sort(), ['p_day', 'p_kind', 'p_origin', 'p_platform'],
+  'le compteur n’envoie que ses quatre champs : sorte, appareil, provenance, jour');
 assert.match(installCountSource, /import\s*\{[^}]*\bfetchWithTimeout\b[^}]*\}\s*from\s*'\.\/net-fetch\.js'/,
   'install-count.js doit passer par fetchWithTimeout de ./net-fetch.js');
 assert.doesNotMatch(installCountSource, /\bfetch\s*\(/,

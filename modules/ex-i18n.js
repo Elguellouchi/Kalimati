@@ -101,6 +101,8 @@ const missingKeys = new Set();
 const tournure = (re) => re.source.replace(/^\^|\$$/g, '').replace(/\(\.\+\??\)|\(\.\*\)/g, '…').replace(/\\/g, '');
 const empreinte = (texte) => `${texte.length}-${[...texte].reduce((n, c) => (Math.imul(n, 31) + c.codePointAt(0)) >>> 0, 7).toString(36)}`;
 function noteMissing(kind, lang, key, re = null) {
+  // Lot AL (T01-41) : une consigne déjà écrite en arabe (jeux de lettres) n'a rien à traduire.
+  if (kind === 'consigne' && (lang === 'ar' || arabeScript(lang)) && /\p{Script=Arabic}/u.test(key) && !hasLatinWords(key)) return;
   const texte = re ? tournure(re) : String(key || '');
   const code = `${kind}:${lang || '?'}:${texte.slice(0, 120)}`;
   if (missingKeys.has(code)) return;

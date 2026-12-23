@@ -12,6 +12,7 @@ const TRIAL_CACHE = 'kalimati-essai-v11-06';
 const HISTORICAL_CACHE = 'kalimati-v10-45';
 const HISTORICAL_REVISION = 'c3060ab';
 const CLOUD_MARKER = 'KALI-NEUTRAL-TEST-MARKER';
+const TEST_CLOUD_HOST = 'neutral.invalid'; // le serveur écrit dans les réglages du scénario : un départ vers lui compte aussi
 
 async function putNeutralCard(page, id, label) {
   const sourceId = await page.locator('main .grid button.card').first().getAttribute('data-card-id');
@@ -43,7 +44,8 @@ async function putNeutralCard(page, id, label) {
 async function unlockParent(page) {
   await page.locator('#lock').focus();
   await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
+  // La touche reste enfoncée jusqu'à l'ouverture (3 secondes), sans durée fixe.
+  await expect(page.locator('body')).toHaveClass(/\bparent\b/, { timeout: 10_000 });
   await page.keyboard.up('Space');
   await expect(page.locator('body')).toHaveClass(/\bparent\b/);
   await expect(page.locator('#lock')).toHaveAttribute('aria-pressed', 'true');
@@ -190,7 +192,7 @@ test('badge d’essai — absent du site principal et visible seulement en mode 
   await expect(page.locator('#trial-badge')).toBeVisible();
   await expect(page.locator('#trial-badge')).toHaveText('Version d’essai');
 
-  await page.waitForTimeout(1600);
+  await page.waitForTimeout(1600); // l'application ignore exprès les touchers pendant 1,5 s après l'ouverture (RELOCK_GUARD_MS)
   await page.locator('#lock').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
   await expect(page.locator('#trial-badge')).toBeHidden();
@@ -199,33 +201,34 @@ test('badge d’essai — absent du site principal et visible seulement en mode 
 test('cloud d’essai — Mode équipe actif, commandes grisées et aucun départ Supabase', async ({ page }) => {
   const observedRequests = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).hostname.endsWith('.supabase.co')) observedRequests.push(request.url());
+    const { hostname } = new URL(request.url());
+    if (hostname.endsWith('.supabase.co') || hostname === TEST_CLOUD_HOST) observedRequests.push(request.url());
   });
-  await page.addInitScript(() => {
+  await page.addInitScript((testCloudHost) => {
     window.__e2eCloudRequests = [];
     const nativeFetch = window.fetch.bind(window);
     window.fetch = (input, init) => {
-      const url = new URL(typeof input === 'string' ? input : input.url, location.href);
-      if (url.hostname.endsWith('.supabase.co')) {
+      const url = new URL(input instanceof Request ? input.url : String(input), location.href);
+      if (url.hostname.endsWith('.supabase.co') || url.hostname === testCloudHost) {
         window.__e2eCloudRequests.push(url.href);
         return Promise.reject(new TypeError('Cloud bloqué par le scénario E2E.'));
       }
       return nativeFetch(input, init);
     };
-  });
+  }, TEST_CLOUD_HOST);
 
   await openTrialTalkGrid(page);
-  await page.evaluate(async (marker) => {
+  await page.evaluate(async ({ marker, host }) => {
     const db = await import(new URL('db.js', location.href).href);
     await db.setSetting('cloudSyncConfig', {
-      supabaseUrl: 'https://neutral.invalid',
+      supabaseUrl: `https://${host}`,
       supabaseAnonKey: 'neutral',
       familyKey: marker,
       autoSyncWifi: true,
       includeMedia: true,
     });
     await db.setSetting('clinicalCohortOptIn', true);
-  }, CLOUD_MARKER);
+  }, { marker: CLOUD_MARKER, host: TEST_CLOUD_HOST });
   await openTrialTalkGrid(page);
   await unlockParent(page);
   await openProgress(page);
@@ -366,7 +369,7 @@ test('service workers — le worker principal réel ignore /essai/ et les deux c
   }, [MAIN_CACHE, TRIAL_CACHE])).toBe(true);
 });
 
-test('G0 navigateur — le worker principal v10.64 ignore /essai/ sans worker d’essai', async ({ page }, testInfo) => {
+test('G0 navigateur — le worker principal actuel ignore /essai/ sans worker d’essai', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'pixel-5-chromium',
     'service workers : Chromium seulement (décision D-2)');
   test.setTimeout(90_000);
@@ -441,13 +444,14 @@ test('G0 — un worker principal v10.45 déjà actif met encore /essai/ dans son
   test.setTimeout(90_000);
   // Le préchauffage historique de 771 fichiers optionnels peut rester bloqué dans Chromium sans interface ;
   // G0 porte sur son gestionnaire fetch, conservé ici à l'identique.
-  const historicalSource = execFileSync('git', ['show', `${HISTORICAL_REVISION}:sw.js`], { encoding: 'utf8' })
-    .replace(/self\.addEventListener\('install', \(event\) => \{[\s\S]*?\n\}\);/, `self.addEventListener('install', (event) => {
+  const originalSource = execFileSync('git', ['show', `${HISTORICAL_REVISION}:sw.js`], { encoding: 'utf8' });
+  const historicalSource = originalSource.replace(/self\.addEventListener\('install', \(event\) => \{[\s\S]*?\n\}\);/, `self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.addAll(FILES.map((file) => new Request(file, { cache: 'no-cache' })));
   })());
 });`);
+  if (historicalSource === originalSource) throw new Error('Le gestionnaire install du worker historique n’a pas été isolé.');
   const cleanup = await installMainWorkerFixture(page, historicalSource, 'historical');
   try {
     await openTalkGrid(page);

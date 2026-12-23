@@ -14,7 +14,6 @@ if (!globalThis.localStorage) globalThis.localStorage = { getItem: () => null, s
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const has = (rel, pattern, message) => assert.match(read(rel), pattern, message);
-const hasNot = (rel, pattern, message) => assert.doesNotMatch(read(rel), pattern, message);
 const load = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 
 // --- 1. La cotation est hors de la vue enfant --------------------------------------
@@ -22,7 +21,6 @@ has('modules/aba.js', /class: 'rating rating-adult'/, 'le panneau de cotation do
 has('style.css', /body:not\(\.parent\) \.rating-adult \{ display: none !important; \}/,
   'la cotation doit être masquée tant que le mode parent est fermé');
 has('style.css', /\.rating \{ background: var\(--surface\)/, 'le style de cotation existant doit rester');
-assert.ok(read('modules/aba.js').indexOf('rating rating-adult') > 0, 'le marqueur doit être dans le rendu réel');
 
 // --- 2. Choix : 96 px et deux colonnes sous 430 px ---------------------------------
 has('style.css', /\.choices \.choice \{ min-height: 96px; \}/, 'un choix doit mesurer au moins 96 px');
@@ -60,7 +58,9 @@ const REMOVED = [
   ['modules/ex-imitation.js', /Écouter le modèle/],
   ['modules/ex-imitation.js', /Écouter la phrase/],
 ];
-for (const [file, pattern] of REMOVED) hasNot(file, pattern, `${file} ne doit plus coder en dur : ${pattern}`);
+// Les deux apostrophes (' et ’) comptent pareil : une phrase recopiée avec l'autre passait sans être vue.
+const droites = (texte) => texte.replace(/’/g, "'");
+for (const [file, pattern] of REMOVED) assert.doesNotMatch(droites(read(file)), new RegExp(droites(pattern.source)), `${file} ne doit plus coder en dur : ${pattern}`);
 
 const i18n = read('modules/section-i18n.js');
 for (const marker of ['const EX_UI_FR =', 'const EX_UI_DR_LATIN =', 'const EX_UI_DR_ARABE =', 'const EX_UI_AR =']) {
@@ -99,14 +99,13 @@ has('modules/ex-schedule.js', /if \(!isDone\) check\(step\); else uncheck\(step\
 has('style.css', /\.sched-row\.annulled \.sched-check\.locked \{[^}]*border-style: dashed/,
   'le cadenas doit être visible mais clairement inactif');
 
-// --- 5. Les tests cliniques et planning gardent leurs contrôles --------------------
-const clinical = read('tools/test-clinical-mode.mjs');
-assert.ok(clinical.includes(String.raw`getTimerShowNumbers\(\)`), 'test-clinical-mode doit toujours lire le sablier des routines');
-assert.ok(clinical.includes(String.raw`clock\.hidden = !view\.showClock;`), 'test-clinical-mode doit toujours lire le masquage des chiffres');
-const lot4 = read('tools/test-lot4-qualite.mjs');
+// --- 5. Sablier et voix du planning --------------------------------------------------
+// Lot AL (T05) : ces lignes relisaient le texte de deux autres tests ; elles lisent maintenant l'application elle-même.
+has('modules/ex-schedule.js', /const showNumbers = getTimerShowNumbers\(\);/, 'le sablier des routines doit suivre l’option parentale');
+has('modules/ex-schedule.js', /clock\.hidden = !view\.showClock;/, 'le sablier des routines doit masquer les chiffres par défaut');
 // Lot L (L3-b) : la voix dit « Fini » (avant : « Bravo ! Maintenant : … »).
-assert.ok(lot4.includes(String.raw`Fini ! Maintenant : \$\{next\.fr\}`), 'test-lot4-qualite doit toujours lire la voix de routine');
-assert.ok(!/test-design-d/.test(clinical), 'test-clinical-mode ne doit pas être contourné par le lot D');
+has('modules/ex-schedule.js', /speak\(`Fini ! Maintenant : \$\{next\.fr\}`\)/, 'la voix de routine annonce l’étape suivante');
+for (const nom of ['clinical-mode', 'lot4-qualite']) has('package.json', new RegExp(`node tools/test-${nom}\\.mjs`), `test-${nom} doit rester dans npm test`);
 
 // --- 6. Chaîne de tests ------------------------------------------------------------
 has('package.json', /test-design-d\.mjs/, 'le test du lot D doit entrer dans npm test');

@@ -116,6 +116,8 @@ check('Age : null quand jamais sauvegardé, jours entiers sinon', () => {
   assert.equal(backupAgeDays(NOW - 15 * DAY, NOW), 15);
   assert.equal(backupAgeDays(NOW - 14 * DAY, NOW), 14);
   assert.equal(backupAgeDays(NOW - 13 * DAY, NOW), 13);
+  assert.equal(backupAgeDays(NOW - 14 * DAY + 60000, NOW), 13, 'une minute avant 14 jours, on est encore à 13');
+  assert.equal(backupAgeDays(NOW - 60000, NOW), 0, 'sauvegardé il y a une minute : aujourd’hui');
 });
 
 check('Mode enfant : aucun rappel, même sans sauvegarde', () => {
@@ -174,7 +176,8 @@ check('Branchement : panneau parent -> #export, et module gardé hors ligne', ()
   assert.match(panel, /refreshBackupReminder/, 'backup-ui.js doit rafraîchir le rappel');
   assert.match(panel, /backupReminderElement/, 'backup-ui.js doit construire le rappel');
   assert.match(panel, /onBackup: \(\) => exportBtn\.click\(\)/, 'Le bouton doit équivaloir à #export');
-  assert.match(panel, /state\.parent/, 'Le rappel ne doit apparaître qu’en mode parent');
+  assert.match(panel, /async function refreshBackupReminder\(\) \{(?:(?!\n {2}\}\n)[\s\S])*?if \(!state\.parent\) return;/, 'Le rappel ne doit apparaître qu’en mode parent');
+  assert.match(panel, /if \(parent\) refreshBackupReminder\(\)[^\n]*\n\s*else document\.getElementById\('backup-reminder'\)\?\.remove\(\);/, 'refermer le cadenas retire le rappel');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert.match(sw, /'\.\/modules\/backup-reminder\.js'/, 'sw.js doit mettre backup-reminder.js en cache');
 });

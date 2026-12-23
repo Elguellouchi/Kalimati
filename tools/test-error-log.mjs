@@ -36,8 +36,9 @@ async function main() {
   } = await import(pathToFileURL(path.join(ROOT, 'modules/error-log.js')).href);
 
   let passed = 0;
-  const check = (name, fn) => {
-    fn();
+  // await obligatoire : deux contrôles attendent la remise à zéro du journal. Sans lui, ils tournaient en même temps et « réussi » s'affichait avant eux.
+  const check = async (name, fn) => {
+    await fn();
     passed += 1;
     console.log(`✅ ${name}`);
   };
@@ -45,7 +46,7 @@ async function main() {
   await clearErrorLog();
   setDiagnosticContextProvider(() => ({ v: '10.10', lang: 'tzm', space: 'talk', online: false }));
 
-  check('Masquage des cartes personnelles et conservation des cartes catalogue', () => {
+  await check('Masquage des cartes personnelles et conservation des cartes catalogue', () => {
     assert.equal(sanitizeCardId('c-personnes-moi'), 'card:personal');
     assert.equal(sanitizeCardId('c-personnes-soeur'), 'card:personal');
     assert.equal(sanitizeCardId('c-personnes-therapeute'), 'card:personal');
@@ -54,15 +55,15 @@ async function main() {
     assert.equal(sanitizeCardId('c-manger-pain'), 'c-manger-pain');
   });
 
-  check('Purge des prénoms, clés #key=, ?token= et URLs blob:/data:', () => {
-    const dirty = 'Erreur pour Lina et Sara avec Nadia sur https://elguellouchi.github.io/Kalimati/#key=maCleSecrete123456 et ?token=abc et blob:https://site/123-456';
-    const clean = sanitizeText(dirty, ['Lina', 'Sara', 'Nadia']);
-    assert.equal(/lina|sara|nadia|maCleSecrete123456|token=abc|blob:https/i.test(clean), false, `Fuite détectée : ${clean}`);
+  await check('Purge des prénoms, clés #key=, ?token= et URLs blob:/data:', () => {
+    const dirty = 'Erreur pour Exemplia et Fictiva avec Inventa sur https://elguellouchi.github.io/Kalimati/#key=maCleSecrete123456 et ?token=abc et blob:https://site/123-456';
+    const clean = sanitizeText(dirty, ['Exemplia', 'Fictiva', 'Inventa']);
+    assert.equal(/exemplia|fictiva|inventa|maCleSecrete123456|token=abc|blob:https/i.test(clean), false, `Fuite détectée : ${clean}`);
     assert.match(clean, /#key=\[REDACTED\]/);
     assert.match(clean, /blob:\[REDACTED\]/);
   });
 
-  check('Déduplication par empreinte (count++) sur carte muette répétée', () => {
+  await check('Déduplication par empreinte (count++) sur carte muette répétée', () => {
     for (let i = 0; i < 7; i += 1) {
       logDiagnostic(LOG_TYPES.AUDIO_SILENT, 'missing_voice_recording', { cardId: 'c-actions-boire' });
     }
@@ -73,7 +74,7 @@ async function main() {
     assert.equal(snap[0].ctx.lang, 'tzm');
   });
 
-  check('Détection de rafale anti-rebond (>= 4 rejets en 2 s -> 1 entrée UX_FRICTION)', () => {
+  await check('Détection de rafale anti-rebond (>= 4 rejets en 2 s -> 1 entrée UX_FRICTION)', () => {
     for (let i = 0; i < 5; i += 1) {
       recordRejectedTap({ cardId: 'c-manger-pain', space: 'talk' });
     }
@@ -83,7 +84,7 @@ async function main() {
     assert.equal(ux.count, 1);
   });
 
-  check('Plafond strict du tampon circulaire à 150 entrées', async () => {
+  await check('Plafond strict du tampon circulaire à 150 entrées', async () => {
     await clearErrorLog();
     for (let i = 0; i < 190; i += 1) {
       logDiagnostic(LOG_TYPES.SYNC_PACK, `timeout_item_${i}`, { packId: 'vie-au-village' });
@@ -94,7 +95,7 @@ async function main() {
     assert.equal(snap[snap.length - 1].detail, 'timeout_item_189');
   });
 
-  check('Rapport de pré-vol obligatoire (buildPreImprovementReport) & CLI preflight', async () => {
+  await check('Rapport de pré-vol obligatoire (buildPreImprovementReport) & CLI preflight', async () => {
     await clearErrorLog();
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'TypeError: null element', { module: 'dashboard.js:142' });
     for (let i = 0; i < 12; i += 1) {
@@ -106,9 +107,15 @@ async function main() {
     assert.equal(report.blockersToFixFirst[0].priority, 'P0-CRASH');
     assert.equal(report.blockersToFixFirst[1].priority, 'P1-AUDIO');
 
-    const tmpJson = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kalimati-journal-')), 'sample-journal.json');
-    fs.writeFileSync(tmpJson, JSON.stringify(report, null, 2));
-    const cliOut = execFileSync('node', [path.join(ROOT, 'tools/audit-error-log-preflight.mjs'), tmpJson], { encoding: 'utf8' });
+    const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'kalimati-journal-'));
+    const tmpJson = path.join(dossier, 'sample-journal.json');
+    let cliOut;
+    try {
+      fs.writeFileSync(tmpJson, JSON.stringify(report, null, 2));
+      cliOut = execFileSync(process.execPath, [path.join(ROOT, 'tools/audit-error-log-preflight.mjs'), tmpJson], { encoding: 'utf8' });
+    } finally {
+      fs.rmSync(dossier, { recursive: true, force: true });
+    }
     assert.match(cliOut, /0\. Traitement obligatoire du journal d’erreurs en amont/);
     assert.match(cliOut, /P0-CRASH/);
     assert.match(cliOut, /P1-AUDIO/);

@@ -4,7 +4,7 @@
 // API exportée : loadNetworkMode, setForcedOffline, setTeamMode, requireTeamMode, NETWORK_MODE_KEY, NETWORK_MODE_CLINIC, NETWORK_MODE_TEAM, isForcedOffline, isTeamMode.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-mode-etude.mjs, tools/test-network-allowlist.mjs.
 // 🔒 Politique réseau du Socle Clinique : hors ligne strict par défaut.
 // Aucune fonction réseau (Supabase, cohorte, ARASAAC/Wikipédia, voix Google) ne part
 // tant que le parent n'a pas activé explicitement le « Mode équipe » dans Progrès.

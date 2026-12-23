@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP_VERSION } from '../modules/version.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -27,7 +28,8 @@ has(themeBoot, /function revealShell\(\)/, 'theme-boot doit savoir retirer le vo
 has(themeBoot, /clearTimeout\(revealTimer\)/, 'la fin de détection doit annuler le filet');
 has(themeBoot, /setTimeout\(revealShell, 1500\)/, 'le voile doit tomber après 1,5 s au plus');
 const finishBlock = themeBoot.slice(themeBoot.indexOf('function finish'), themeBoot.indexOf('window.KalimatiThemeBoot'));
-assert.ok(finishBlock.indexOf('revealShell();') < finishBlock.indexOf('storage.setItem'),
+const voileAt = finishBlock.indexOf('revealShell();');
+assert.ok(voileAt >= 0 && voileAt < finishBlock.indexOf('storage.setItem'),
   'le voile doit tomber AVANT l’écriture du réglage (stockage plein compris)');
 has(themeBoot, /try \{ storage\.setItem\('kalimati-theme', value\); \} catch/,
   'un stockage indisponible ne doit pas casser l’affichage');
@@ -73,11 +75,12 @@ has(errorLog, /Aucun incident enregistré sur ce téléphone\./, 'l’état vide
 
 // 6. Les médias manquants hors ligne renvoient une vraie erreur 503 (jamais la page d'accueil).
 has(sw, /status: 503/, 'le Service Worker doit garder les réponses 503 réelles');
-has(index, /script-src 'self'/, 'la CSP stricte ne doit pas changer');
-has(index, /object-src 'none'/, 'object-src doit rester interdit');
+const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(index)?.[1].split(/;\s*/) || [];
+assert.ok(csp.includes("script-src 'self'"), 'la CSP stricte ne doit pas changer : aucun autre programme que ceux du site');
+assert.ok(csp.includes("object-src 'none'"), 'object-src doit rester interdit');
 
 // 7. La chaîne de tests inclut ce contrôle et la version suit.
 has(pkg.scripts.test, /node tools\/test-design-f\.mjs/, 'package.json doit lancer test-design-f.mjs');
-assert.equal(pkg.version, '11.06', 'package.json doit être en version 11.06');
+assert.equal(`v${pkg.version}`, APP_VERSION, 'package.json doit suivre la version de l’application');
 
 console.log('✅ Lot design F : écran fatal dans la coque, voile de thème borné, grille vide expliquée et mode secours vérifiés.');

@@ -17,7 +17,6 @@ const { GAME_WORDS_DR } = await load('modules/game-words-dr.js');
 const { LEXIQUE } = await load('modules/lexique-data.js');
 const { CATALOG } = await load('modules/catalog.js');
 const gen = await load('tools/generer-mots-jeux-dr.mjs');
-const { normWord } = await load('modules/word-key.js');
 
 // L AD-01 : la voix suit l'écriture du texte.
 assert.equal(wl.voiceLangFor('facteur', 'dr'), 'fr', 'mot français en darija : voix française');
@@ -145,7 +144,7 @@ assert.ok(list.mots.every((m) => /^jeu-[a-z0-9-]+$/.test(m.id) && knownAr.has(m.
 const gen2 = read('scripts/voix-openai/gen-openai-voix.mjs');
 assert.match(gen2, /--jeux/);
 assert.match(gen2, /opt\('--voix', 'shimmer'\)/, 'voix Shimmer par défaut pour les jeux');
-assert.ok(!/sk-[A-Za-z0-9]{10,}/.test(gen2), 'aucune clé dans le script');
+assert.ok(!/sk-[A-Za-z0-9_-]{10,}/.test(gen2), 'aucune clé dans le script (les clés d’aujourd’hui commencent par « sk-proj- »)');
 const fakeMp3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(2000, 1)]).toString('base64');
 const { kept, skipped } = prep.unpack({ mots: {
   'jeu-chevre': { texte: 'معزة', mp3: fakeMp3 },
@@ -215,6 +214,7 @@ for (const a of asks) assert.ok(noLatin(ex2.exTx(a, 'dr')), `consigne mélangée
 const steps = [...new Set(Object.values(content.SEQUENCES).flat().map((s) => s[1]))];
 const sched = read('modules/ex-schedule.js');
 const schedSteps = [...sched.slice(sched.indexOf('const WUDU'), sched.indexOf('const toilets')).matchAll(/\['[^']*', (['"])(.*?)\1\]/g)].map((m) => m[2]);
+assert.ok(steps.length >= 40 && schedSteps.length >= 35, `étapes bien trouvées dans le code : ${steps.length} + ${schedSteps.length}`);
 for (const st of [...steps, ...schedSteps]) {
   const extra = Object.values(content.SEQUENCES).flat().find((s) => s[1] === st)?.[2];
   assert.ok(noLatin(rep.stepWord(st, extra, 'dr', 'arabe')), `étape encore en français : « ${st} »`);

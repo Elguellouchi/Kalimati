@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES, visibleCards } from './support.mjs';
+import { disableOfflineCache, HOME_TILE_TALK, SANS_CACHES, unlockParent, visibleCards } from './support.mjs';
 
 const SESSION_RE = /^ms-\d{10,16}-[a-f0-9]{8}$/;
 const HELP_SENTENCE = "Cet outil sert seulement à compter. Il ne remplace pas l'avis d'un professionnel.";
@@ -17,14 +17,6 @@ async function flush(page) {
     const journal = await import('/modules/utterance-log.js');
     await journal.flushUtteranceLogs();
   });
-}
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
 }
 
 async function lockParent(page) {
@@ -356,9 +348,11 @@ test('séances : historique, filtre d’activité, trait de phase, CSV et 390 px
     const db = await import('/db.js');
     const cloud = await import('/modules/cloud-sync.js');
     const backup = await import('/backup.js');
+    // Lot AL (T03) : la vraie collecte du bouton « Sauvegarder », avec les médias et le journal des mots. Avant, le test ne donnait que les
+    // cartes au fichier : une séance ne pouvait pas y être, et le contrôle ne pouvait pas échouer.
+    const { collectBackup } = await import('/modules/backup-ui.js');
     const payload = await cloud.buildLocalSyncPayload({ includeMedia: true });
-    const cards = await db.getAllCards();
-    const file = await backup.buildBackupFile({ cards, includeMedia: true });
+    const file = await backup.buildBackupFile(await collectBackup({ includeMedia: true, journal: true }));
     return {
       sync: JSON.stringify(payload),
       backup: await file.text(),
@@ -366,6 +360,12 @@ test('séances : historique, filtre d’activité, trait de phase, CSV et 390 px
     };
   });
   expect(exclusion.stored).toBe(4);
+  // Les deux paquets sont bien remplis : les cartes partent, et le journal choisi par l'adulte aussi, mais sans dire de quelle séance il vient.
+  expect(JSON.parse(exclusion.sync).cards.length).toBeGreaterThan(0);
+  const sauvegarde = JSON.parse(exclusion.backup);
+  expect(sauvegarde.cards.length).toBeGreaterThan(0);
+  expect(sauvegarde.utteranceLogs).toHaveLength(9);
+  expect(sauvegarde.utteranceLogs.every((entry) => entry.session === null)).toBe(true);
   for (const text of [exclusion.sync, exclusion.backup]) {
     expect(text).not.toContain('measureSessions');
     expect(text).not.toContain('measure_sessions');

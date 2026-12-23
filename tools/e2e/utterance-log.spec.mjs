@@ -102,7 +102,8 @@ async function flush(page) {
 async function unlockParent(page) {
   await page.locator('#lock').focus();
   await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
+  // La touche reste enfoncée jusqu'à l'ouverture (3 secondes), sans durée fixe.
+  await expect(page.locator('body')).toHaveClass(/\bparent\b/, { timeout: 10_000 });
   await page.keyboard.up('Space');
   await expect(page.locator('body')).toHaveClass(/\bparent\b/);
 }
@@ -256,7 +257,7 @@ function parseCsvText(text) {
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
-  if (testInfo.project.name !== SANS_CACHES) await page.addInitScript(disableOfflineCache);
+  if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
   await page.goto('/');
   await page.locator(HOME_TILE_TALK).click();
   // Lot I (E02) : « Parler » s’ouvre sur « Essentiel ». Ces tests travaillent sur la grille
@@ -322,6 +323,9 @@ test('parent, Explorer, secours, texte en images et jeu sont exclus', async ({ p
   await unlockParent(page);
   await page.locator('.explore-toggle').click();
   await journalCard(page, CARD_ONE).click();
+  // Contrôle tout de suite : les mots attendent en mémoire, et le rechargement plus bas les effacerait sans qu'on les voie.
+  await flush(page);
+  expect(await readLogs(page), 'mode adulte + Explorer').toEqual([]);
   await page.locator('#lock').click();
   await page.waitForTimeout(1600);
   await page.locator('#lock').click();
@@ -332,6 +336,8 @@ test('parent, Explorer, secours, texte en images et jeu sont exclus', async ({ p
     fallback.enableFallbackMode(new Error('scénario E2E neutre'));
   });
   await journalCard(page, CARD_TWO).click();
+  await flush(page);
+  expect(await readLogs(page), 'mode secours').toEqual([]);
   await page.reload();
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await page.locator('.home-grid .tile-talk').click();
@@ -423,7 +429,8 @@ test('désactivation, réactivation, effacement et exclusions synchro/sauvegarde
   });
   await journalCard(page, CARD_ONE).click();
   await flush(page);
-  expect(await readLogs(page)).toHaveLength(2);
+  const written = await readLogs(page);
+  expect(written).toHaveLength(2);
 
   const privacy = await page.evaluate(async () => {
     const journal = await import('/modules/utterance-log.js');
@@ -440,6 +447,7 @@ test('désactivation, réactivation, effacement et exclusions synchro/sauvegarde
   expect(privacy).not.toContain('utterance_log');
   expect(privacy).not.toContain('utteranceLogs');
   expect(privacy).not.toContain('utteranceJournalEnabled');
+  for (const entry of written) expect(privacy).not.toContain(entry.id); // aucun mot du journal, même rangé sous un autre nom
   expect(await readLogs(page)).toEqual([]);
 });
 
@@ -622,6 +630,9 @@ test('4b — verrouillage bloquant et largeur iPhone sans débordement', async (
   await staleClear.evaluate((button) => button.click());
   await staleCsv.evaluate((button) => button.click());
   await stalePdf.evaluate((button) => button.click());
+  // L'effacement demande deux touchers espacés de plus de 0,6 s : un seul toucher n'effaçait rien, cadenas ouvert ou fermé.
+  await page.waitForTimeout(700);
+  await staleClear.evaluate((button) => button.click());
   expect(await page.evaluate(() => window.__utteranceReads)).toBe(0);
   expect(await page.evaluate(() => window.__utteranceObjectUrls)).toBe(0);
   expect(await page.evaluate(() => window.__utterancePrintCalls)).toBe(0);
@@ -776,6 +787,7 @@ test('4c — sauvegarde : opt-in explicite et restauration fusionnée', async ({
       photoSize: card?.photo?.size || 0,
     };
   }, CARD_ONE);
+  expect(cardBefore.wordId).toBe(CARD_ONE); // la carte existe : sinon la comparaison finale serait vide des deux côtés
   await page.evaluate(async ({ localCollision, localOnly }) => {
     const db = await import('/db.js');
     const journal = await import('/modules/utterance-log.js');
@@ -845,7 +857,8 @@ test('latence : 40 paires, médiane des écarts <= 20 ms', async ({ page }) => {
     window.__journalTiming = events;
   });
   await journalCard(page, CARD_ONE).click();
-  await page.waitForTimeout(100);
+  // On attend le vrai départ du son, pas 100 ms au hasard.
+  await expect.poll(() => page.evaluate(() => window.__journalTiming.some((event) => event.kind === 'media')), { timeout: 5000 }).toBe(true);
   const timingState = await page.evaluate(async () => {
     const db = await import(new URL('db.js', location.href).href);
     const cards = await db.getAllCards();

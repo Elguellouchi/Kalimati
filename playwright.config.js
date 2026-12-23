@@ -23,7 +23,9 @@ export default defineConfig({
     {
       name: 'iphone-13-webkit',
       testIgnore: ['**/lot4-migration.spec.mjs', '**/lot5-migration.spec.mjs'],
-      use: { ...devices['iPhone 13'], browserName: 'webkit' },
+      // Lot AL (T03-25) : « iPhone 13 » mesure déjà 390 × 664 chez Playwright, comme le profil Safari plus bas. Ici, le grand écran :
+      // l'application installée ou venue de l'App Store, sans les barres de Safari.
+      use: { ...devices['iPhone 13'], browserName: 'webkit', viewport: { width: 390, height: 844 } },
       grepInvert: /latence/,
     },
     {
@@ -37,8 +39,7 @@ export default defineConfig({
     },
     {
       // Lot K (K0) : le vrai espace utile de l'iPhone d'Aziz, barres de Safari visibles.
-      // WebKit + tactile, mais 390 × 664 au lieu des 844 px simulés : les écrans doivent
-      // tenir dans la main, pas seulement dans la fenêtre de test.
+      // WebKit + tactile, 390 × 664 : les écrans doivent tenir dans la main, pas seulement dans la fenêtre de test.
       name: 'iphone-13-safari-reel',
       testIgnore: ['**/lot4-migration.spec.mjs', '**/lot5-migration.spec.mjs'],
       use: { ...devices['iPhone 13'], browserName: 'webkit', viewport: { width: 390, height: 664 } },

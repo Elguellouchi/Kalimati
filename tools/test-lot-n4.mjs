@@ -65,7 +65,8 @@ assert.doesNotMatch(demo, /rateFromOutcome|recordTrial|addTrial/, 'la démo n’
 assert.doesNotMatch(demo, /\bfetch\(/, 'aucun appel réseau dans la démo');
 assert.doesNotMatch(demo, /https?:\/\//, 'aucune adresse internet dans la démo');
 // Le doigt est décoratif : il ne doit jamais intercepter le toucher de l'enfant.
-assert.match(read(DEMO_CSS), /\.n4-demo-hand[\s\S]*pointer-events: none/, 'le doigt de la démo laisse passer le toucher');
+assert.match(read(DEMO_CSS), /\.n4-demo-hand\s*\{[^}]*pointer-events: none/, 'le doigt de la démo laisse passer le toucher');
+assert.match(read(DEMO_CSS), /\.n4-demo-target::after\s*\{[^}]*pointer-events: none/, 'l’anneau de la démo laisse passer le toucher');
 
 // La démonstration ne s'invite qu'une fois : marquage avant lecture, puis un seul point d'appel par atelier.
 assert.match(demo, /if \(key && !seen\) \{[\s\S]*markGameDemoSeen\(key\)/, 'la démo est marquée comme vue dès le premier affichage');
@@ -109,6 +110,16 @@ for (const atelier of ATELIERS) {
   assert.match(block[2], /[\u0600-\u06FF]/, `la consigne ${atelier.id} est en lettres arabes`);
   assert.match(read(atelier.file), /atelierConsigneRow\(/, `${atelier.file} affiche la consigne adulte avec son bouton`);
 }
+// La vraie fonction : le texte dit suit la langue, et un atelier inconnu ne plante pas.
+const { atelierConsigne, CONSIGNES, ATELIER_DEMO_KEYS } = await import(new URL('../modules/atelier-demo.js', import.meta.url).href);
+assert.deepEqual(Object.keys(CONSIGNES).sort(), ATELIERS.map((a) => a.id).sort(), 'une consigne par atelier');
+assert.deepEqual(ATELIER_DEMO_KEYS, Object.fromEntries(ATELIERS.map((a) => [a.id, `atelier:${a.id}`])), 'une clé de démonstration par atelier');
+for (const { id } of ATELIERS) {
+  assert.equal(atelierConsigne(id, 'fr').text, CONSIGNES[id].fr, `${id} : français lu en français`);
+  assert.equal(atelierConsigne(id, 'dr').text, CONSIGNES[id].dr, `${id} : darija lue en darija`);
+  assert.doesNotMatch(CONSIGNES[id].dr, /[A-Za-zÀ-ÿ]/, `${id} : aucun mot français dans la darija`);
+}
+
 // La note honnête du miroir est couverte : elle est lue, en français et en darija.
 assert.match(miroir, /NOTE_ADULTE_DR/, 'la note honnête du miroir existe aussi en darija');
 assert.match(miroir, /ne reconnaît pas le visage/, 'la note honnête du miroir reste affichée');
@@ -176,7 +187,7 @@ assert.match(css, /prefers-reduced-motion: reduce/, 'le mouvement réduit du sys
 assert.match(css, /html\.motion-reduced/, 'le réglage « mouvement réduit » de l’application est respecté');
 assert.match(css, /44px/, 'les cibles tactiles font au moins 44 px');
 assert.doesNotMatch(css, /(margin|padding|border|inset)-(left|right)\s*:/, 'aucune marge ou bordure gauche/droite en dur (RTL)');
-assert.doesNotMatch(css, /(^|\n)\s*(left|right)\s*:/, 'aucun décalage gauche/droite en dur (RTL)');
+assert.doesNotMatch(css, /(^|[{;\s])(left|right)\s*:/, 'aucun décalage gauche/droite en dur (RTL), même écrit sur une seule ligne');
 assert.doesNotMatch(css, /animation:[^;]*infinite/, 'aucune animation sans fin (pas de clignotement)');
 
 console.log('✅ Lot N4 : démonstration muette une seule fois par atelier (mémoire de widgets.js), jamais la caméra, jamais un essai ; consignes français + darija lues sur les trois ateliers ; DB_VERSION 13 et aucun réseau.');

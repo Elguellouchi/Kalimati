@@ -4,7 +4,7 @@
  * - la voix de l'enfant (recordings), le cahier de vie (life_book) et le journal des mots
  *   ne sont JAMAIS lus par la sauvegarde ni par la synchronisation ;
  * - sans case « médias », aucune photo ni voix parentale ne sort ;
- * - avec la case « médias », seules les photos personnalisées (visual_overrides) sortent ;
+ * - avec la case « médias », seules les photos et les voix ajoutées par le parent sortent ;
  *   la voix de l'enfant et le cahier de vie restent toujours dans le téléphone.
  */
 
@@ -23,9 +23,23 @@ const backupUiSource = fs.readFileSync(path.join(ROOT, 'modules/backup-ui.js'), 
 for (const name of ['recordings', 'life_book', 'lifeBook', 'measure_sessions', 'measureSessions']) {
   assert.equal(backupSource.includes(name), false, `backup.js ne doit jamais citer ${name}`);
 }
-for (const name of ['getAllRecordings', 'getRecordingsOf', 'getRecording(', 'getAllLifeBook', 'getLifeBook(', 'getAllMeasureSessions', 'putMeasureSession']) {
-  assert.equal(cloudSource.includes(name), false, `cloud-sync.js ne doit jamais appeler ${name}`);
-  assert.equal(backupUiSource.includes(name), false, `backup-ui.js ne doit jamais appeler ${name}`);
+// Lot AL : la synchro et la sauvegarde sont découpées en plusieurs fichiers ; tous sont lus. Les fonctions interdites viennent de db.js,
+// pas d'une liste écrite à la main : une nouvelle porte vers la voix de l'enfant est surveillée d'office.
+const dbSource = fs.readFileSync(path.join(ROOT, 'db.js'), 'utf8');
+const childDoors = [...dbSource.matchAll(/^export (?:const|(?:async )?function) (\w*(?:Recording|LifeBook|MeasureSession)\w*)/gm)].map((m) => m[1]);
+const journalDoors = [...dbSource.matchAll(/^export (?:const|(?:async )?function) (get\w*UtteranceLog\w*)/gm)].map((m) => m[1]);
+for (const name of ['getAllRecordings', 'getRecordingsOf', 'getRecording', 'getAllLifeBook', 'getLifeBook', 'getAllMeasureSessions', 'putMeasureSession']) {
+  assert.ok(childDoors.includes(name), `db.js : ${name} introuvable, la liste des portes interdites est à revoir`);
+}
+assert.ok(journalDoors.includes('getAllUtteranceLogs'), 'db.js : getAllUtteranceLogs introuvable');
+const syncFiles = fs.readdirSync(path.join(ROOT, 'modules')).filter((name) => /^(?:sync-|cloud-).*\.js$/.test(name)).map((name) => `modules/${name}`);
+const outFiles = ['backup.js', 'modules/backup-ui.js', 'modules/restauration.js', 'modules/donnees-famille.js', ...syncFiles];
+assert.ok(syncFiles.length >= 6 && syncFiles.includes('modules/cloud-sync.js') && syncFiles.includes('modules/cloud-cohort.js'), `fichiers de synchro trouvés : ${syncFiles.join(', ')}`);
+for (const file of outFiles) {
+  const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  for (const name of [...childDoors, ...(syncFiles.includes(file) ? journalDoors : [])]) {
+    assert.doesNotMatch(source, new RegExp(`\\b${name}\\b`), `${file} ne doit jamais appeler ${name}`);
+  }
 }
 assert.match(backupUiSource, /visuals: includeMedia \? await db\.getAllVisualOverrides\(\) : \[\]/,
   'la sauvegarde ne joint les photos personnalisées que si le parent coche la case');
@@ -55,6 +69,7 @@ assert.equal(plainJson.includesMedia, false);
 
 const withMedia = await buildBackupFile({ cards, includeMedia: true });
 const withMediaJson = JSON.parse(await withMedia.text());
+assert.match(withMediaJson.cards[0].audios.fr, /^data:audio\/mpeg;base64,/, 'avec la case médias : la voix du parent part aussi');
 assert.match(withMediaJson.cards[0].photo, /^data:image\/jpeg;base64,/, 'avec la case médias : la photo parentale part en data URL (chiffrée ensuite par le paquet)');
 
 // ---- 3. Synchronisation : les stores de l'enfant ne sont jamais lus ----
@@ -66,11 +81,7 @@ const fakeDb = {
   getAllOrthoLogs: async () => [],
   getAllScheduleLogs: async () => [],
   getAllVisualOverrides: async () => [{ key: 'emotion:joie', blob: photo, meta: {}, ts: 1 }],
-  getAllRecordings: async () => { forbiddenReads.push('recordings'); return []; },
-  getRecordingsOf: async () => { forbiddenReads.push('recordings'); return []; },
-  getAllLifeBook: async () => { forbiddenReads.push('life_book'); return []; },
-  getAllUtteranceLogs: async () => { forbiddenReads.push('utterance_log'); return []; },
-  getAllMeasureSessions: async () => { forbiddenReads.push('measure_sessions'); return []; },
+  ...Object.fromEntries([...childDoors, ...journalDoors].map((name) => [name, async () => { forbiddenReads.push(name); return []; }])),
   getSetting: async (key) => (key === 'familyAesKey' ? 'KALI-SYNC-TEST-KEY-2026' : null),
   getScheduleConfig: async () => null,
 };
@@ -115,7 +126,9 @@ for (const banned of ['recordings', 'lifeBook', 'life_book', 'utteranceLogs', 'm
   assert.equal(Object.hasOwn(payload, banned), false, `le paquet de synchro ne contient pas ${banned}`);
 }
 assert.equal(payload.visuals.length, 0, 'sans case médias : aucune photo personnalisée dans la synchro');
+assert.equal(JSON.stringify(payload).includes('KALI-SYNC-TEST-KEY-2026'), false, 'la clé de la famille n’est jamais dans le paquet');
 const outgoing = payload.cards[0];
+assert.equal(outgoing.id, 'c-chat-1', 'la carte elle-même part bien');
 for (const field of ['photo', 'video', 'audios']) {
   assert.equal(Object.hasOwn(outgoing, field), false, `carte synchronisée sans média : ${field} absent`);
 }
@@ -124,8 +137,9 @@ const mediaPayload = await context.buildLocalSyncPayload({ includeMedia: true })
 assert.deepEqual(forbiddenReads, [], 'la synchro avec médias ne lit toujours aucun store de l’enfant');
 assert.equal(mediaPayload.visuals.length, 1, 'avec la case médias : les photos parentales sont jointes');
 assert.match(mediaPayload.visuals[0].data, /^data:image\/jpeg;base64,/, 'la photo parentale jointe reste un data URL (chiffré dans le paquet)');
-assert.equal(Object.hasOwn(mediaPayload, 'recordings'), false, 'voix de l’enfant jamais jointe');
-assert.equal(Object.hasOwn(mediaPayload, 'lifeBook'), false, 'cahier de vie jamais joint');
+for (const banned of ['recordings', 'lifeBook', 'life_book', 'utteranceLogs', 'measureSessions']) {
+  assert.equal(Object.hasOwn(mediaPayload, banned), false, `même avec la case médias, le paquet ne contient pas ${banned}`);
+}
 assert.match(mediaPayload.cards[0].photo, /^data:image\/jpeg;base64,/, 'avec la case médias, la photo de carte du parent peut sortir (chiffrée)');
 
 console.log('✅ Isolation des médias de l’enfant : voix, cahier de vie et journal jamais sauvegardés ni synchronisés.');

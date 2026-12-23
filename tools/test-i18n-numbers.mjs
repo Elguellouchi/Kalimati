@@ -25,6 +25,7 @@ assert.equal(ARABIC_DIGITS.test(arNumber), false, 'pas de chiffres arabe-indiens
 const arDate = formatDate(Date.UTC(2026, 11, 3, 12), 'ar');
 assert.match(arDate, /[0-9]/);
 assert.equal(ARABIC_DIGITS.test(arDate), false, 'dates arabes en chiffres occidentaux par défaut');
+assert.match(arDate, /2026/, 'année du calendrier courant en arabe, jamais celle de l’hégire');
 assert.match(formatDate(Date.UTC(2026, 11, 3, 12), 'fr'), /03\/12\/2026/);
 assert.match(formatTime(Date.UTC(2026, 11, 3, 12), 'fr', { timeZone: 'UTC' }), /^12:00$/);
 
@@ -32,7 +33,7 @@ assert.match(formatTime(Date.UTC(2026, 11, 3, 12), 'fr', { timeZone: 'UTC' }), /
 setLocalNumbers(true);
 assert.equal(getLocalNumbers(), true);
 assert.equal(ARABIC_DIGITS.test(formatNumber(1234, 'ar')), true, 'les chiffres locaux sont utilisés sur demande');
-assert.equal(ARABIC_DIGITS.test(formatDate(Date.UTC(2026, 11, 3, 12), 'ar')), true);
+assert.match(formatDate(Date.UTC(2026, 11, 3, 12), 'ar'), /٢٠٢٦/, 'la date arabe suit la case, année 2026 comprise');
 assert.equal(ARABIC_DIGITS.test(formatNumber(1234, 'dr')), true, 'la case vaut aussi en darija (A18-22)');
 assert.equal(ARABIC_DIGITS.test(formatDate(Date.UTC(2026, 11, 3, 12), 'dr')), true, 'dates en darija comprises (A18-22)');
 assert.match(formatNumber(1234, 'fr'), /[0-9]/, 'les langues latines gardent 0-9');

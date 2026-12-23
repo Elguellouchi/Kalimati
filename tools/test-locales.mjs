@@ -1,12 +1,12 @@
 // v10.21 — Lot 1 : contrôle des fichiers locales/<lang>.json et du paquet modules/locales-data.js.
 // Usage : node tools/test-locales.mjs
 // Vérifie : le paquet correspond aux fichiers ; chaque carte de départ (hors cartes personnelles) a
-// un mot dans chacune des 10 langues traduites ; les menus ont les mêmes clés ; aucune trace de la
+// un mot dans chacune des 9 langues traduites (le français et la darija sont sur la carte) ; les menus ont les mêmes clés ; aucune trace de la
 // table française « pivot » ne subsiste dans modules/languages.js.
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 for (const name of ['Element', 'DocumentFragment', 'Document', 'HTMLElement']) if (!globalThis[name]) globalThis[name] = class {};
 if (!globalThis.navigator) globalThis.navigator = { userAgent: 'node' };
@@ -43,11 +43,14 @@ const runtimeLexicon = (lexicon) => Object.fromEntries(Object.entries(lexicon).m
   const keys = Object.keys(keep);
   return [id, keys.length === 1 && keys[0] === 'label' ? keep.label : keep];
 }));
-const drift = Object.keys(disk).filter((code) => JSON.stringify({
-  ui: disk[code].ui || {}, categories: disk[code].categories || [], lexicon: runtimeLexicon(disk[code].lexicon || {}),
-}) !== JSON.stringify({
-  ui: LOCALES[code].ui, categories: LOCALES[code].categories, lexicon: LOCALES[code].lexicon,
-}));
+// Lot AL (T05) : tout le contenu compte, comme dans build-locales.mjs. Avant, les dossiers du lexique et la darija en lettres latines
+// (categoriesById, uiLatin, categoriesLatin) pouvaient être corrigés dans le fichier sans jamais arriver dans l'application.
+const attendu = (l) => ({
+  ui: l.ui || {}, categories: l.categories || [], lexicon: runtimeLexicon(l.lexicon || {}),
+  ...Object.fromEntries(['categoriesById', 'lexiconSource', 'uiLatin', 'categoriesLatin'].filter((cle) => l[cle]).map((cle) => [cle, l[cle]])),
+});
+const fiche = (l) => ({ code: l.code, name: l.name, short: l.short, tts: l.tts, rtl: Boolean(l.rtl), ...(l.amazigh ? { amazigh: true } : {}) });
+const drift = Object.keys(disk).filter((code) => !isDeepStrictEqual(attendu(disk[code]), LOCALES[code]) || !isDeepStrictEqual(fiche(disk[code]), LOCALE_META[code]));
 check(!drift.length, `Paquet à jour (node tools/build-locales.mjs)${drift.length ? ` — à régénérer : ${drift.join(', ')}` : ''}`);
 
 const sameLangs = [...LANGS.map((l) => l.code)].sort().join() === [...Object.keys(LOCALE_META)].sort().join();
@@ -66,7 +69,7 @@ for (const code of EXTRA) {
     if (!LOCALES[code].lexicon[card.id]) missing.push(`${code}:${card.id}`);
   }
 }
-check(!missing.length, `Lexique complet dans les 10 langues${missing.length ? ` — manque : ${missing.slice(0, 8).join(', ')}${missing.length > 8 ? '…' : ''}` : ''}`);
+check(!missing.length, `Lexique complet dans les ${EXTRA.length} langues traduites${missing.length ? ` — manque : ${missing.slice(0, 8).join(', ')}${missing.length > 8 ? '…' : ''}` : ''}`);
 
 // Le mot est bien rendu par l'API de l'appli.
 const pain = cards.find((c) => c.id === 'c-manger-pain');
@@ -94,6 +97,8 @@ check(cardWord(pain, 'ar') === 'خبز' && cardSpeechText(pain, 'ar') === 'خُ�
 const categories = (await load('data.js')).CATEGORIES;
 check(categories.every((c, i) => categoryName(c, 'en') === LOCALES.en.categories[i]),
   'categoryName suit l’ordre des locales');
+const dossiersFaux = Object.keys(LOCALES).filter((code) => LOCALES[code].categories.length !== categories.length || LOCALES[code].categories.some((nom) => !String(nom).trim()));
+check(!dossiersFaux.length, `Les ${categories.length} dossiers ont un nom dans toutes les langues${dossiersFaux.length ? ` — ${dossiersFaux.join(', ')}` : ''}`);
 
 check(ui('home', 'de') === 'Start' && ui('hello', 'zh') === '你好',
   'Les menus viennent des locales');

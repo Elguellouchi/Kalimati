@@ -148,6 +148,7 @@ export function createShareUi(app) {
         cols: Number(state.cols) || 4,
         lang: state.lang,
         studyMode: isStudyMode(),
+        prenoms: nomsPrives(profile),
         date: new Date(),
       });
       const bytes = buildSettingSheetPdf(model);

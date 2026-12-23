@@ -83,8 +83,8 @@ assert.equal(new Set(c.ALPHABET_AR).size, 28, '28 lettres');
 assert.equal(c.shapeWords('rond', 'rouge', 'grand'), 'دائرة حمراء كبيرة', 'accord au féminin');
 assert.equal(c.shapeWords('carré', 'rouge', 'petit', true), 'مربع أحمر صغير مقلوب');
 const { ECHO_WORDS } = await load('modules/content.js');
-const { wordsOfSyllables } = await load('modules/atelier-syllabes.js').catch(() => ({ wordsOfSyllables: null }));
-if (wordsOfSyllables) assert.ok(wordsOfSyllables(3).every((w) => c.ECHO_WORDS_AR.includes(w)));
+const { wordsOfSyllables } = await load('modules/atelier-syllabes.js');
+assert.ok(wordsOfSyllables(3).length > 0 && wordsOfSyllables(3).every((w) => c.ECHO_WORDS_AR.includes(w)), 'atelier syllabes : que des mots arabes');
 assert.ok(ECHO_WORDS.length > 50);
 setActiveLang('fr');
 ok(`L AE-04 — lettres, syllabes, ${c.ECHO_WORDS_AR.length} mots, phrases et formes : contenu arabe accordé`);
@@ -116,7 +116,7 @@ const { numbersInDarija } = await load('modules/word-lang.js');
 assert.equal(numbersInDarija('2'), 'جوج');
 assert.equal(numbersInDarija('2 زايد 1، شحال بالكل؟'), 'جوج زايد واحد، شحال بالكل؟');
 assert.equal(numbersInDarija('20'), 'عشرين');
-assert.equal(numbersInDarija('v10.99 · 35 · 12:30 · 0,5 · 10%'), 'v10.99 · 35 · طناش:30 · 0,5 · 10%');
+assert.equal(numbersInDarija('v10.99 · 35 · 12:30 · 0,5 · 10%'), 'v10.99 · 35 · 12:30 · 0,5 · 10%');
 ok('L AE-07 — nombres de 0 à 20 dits en darija');
 
 // L AE-08 : en français, chaque mot du catalogue garde le bon petit mot, et rien ne suppose une fille.
@@ -153,6 +153,13 @@ assert.match(swText, /\?h=\$\{index\.h\[id\]\}/);
 assert.match(read('speech.js'), /\?h=\$\{mark\}/);
 ok('L AE-11 — voix darija renouvelées sur les téléphones installés');
 
-// L AE-12 : aucun mot arabe ne contient de lettre russe ou latine (« plafond » s'écrivait « بلاфон »).
-for (const file of ['modules/game-words-dr.js', 'modules/lexique-words-1.js', 'modules/lexique-words-2.js', 'modules/lexique-words-3.js', 'modules/lexique-words-4.js', 'modules/lexique-words-5.js', 'modules/lexique-words-6.js', 'voix/index.json']) assert.doesNotMatch(read(file), /[\u0400-\u04FF]/, file);
+// L AE-12 : aucun mot arabe ne contient de lettre russe, latine ou autre (« plafond » s'écrivait « بلاфон »).
+for (const file of ['modules/game-words-dr.js', 'voix/index.json', ...fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => /^lexique-words-\d+\.js$/.test(f)).map((f) => `modules/${f}`)]) assert.doesNotMatch(read(file), /[\u0400-\u04FF]/, file);
+const { GAME_WORDS_DR } = await load('modules/game-words-dr.js');
+const { LEXIQUE } = await load('modules/lexique-data.js');
+const AUTRE_LETTRE = /(?![\u0600-\u06FF])\p{L}/u;
+assert.ok(AUTRE_LETTRE.test('بلاфон') && AUTRE_LETTRE.test('بلاfون') && !AUTRE_LETTRE.test('بلافون'), 'le contrôle reconnaît une lettre étrangère');
+const motsArabes = [...Object.values(GAME_WORDS_DR).map((x) => x[0]), ...LEXIQUE.words.flatMap((w) => [w.drAr, w.arStandard]), ...Object.values(voices.dr)].filter(Boolean);
+assert.ok(motsArabes.length > 4000, `${motsArabes.length} mots lus`);
+for (const mot of motsArabes) assert.doesNotMatch(mot, AUTRE_LETTRE, `lettre étrangère dans « ${mot} »`);
 ok('L AE-12 — pas de lettre étrangère dans les mots darija');

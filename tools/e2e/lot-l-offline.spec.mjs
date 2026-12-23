@@ -31,7 +31,7 @@ test('L8.7 — sans réseau, Parler, raccourcis, Pause, Ma journée, Je me sens,
   // Les trois raccourcis et le cadenas restent là.
   await expect(page.locator('#toilet')).toBeVisible();
   await expect(page.locator('#kid-pause')).toBeVisible();
-  await expect(page.locator('#kid-help, #kid-aide')).toHaveCount(1);
+  await expect(page.locator('#kid-aide')).toBeVisible();
   await expect(page.locator('#lock')).toBeVisible();
 
   // Parler : la grille des cartes s'ouvre encore.

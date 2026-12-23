@@ -264,6 +264,7 @@ try {
     await writeFile(missing, 'SENTINELLE-B', 'utf8');
     const run = spawnSync(process.execPath, [cli, '--source', source, '--categories', categories, '--forbidden', forbidden, '--output', output, '--missing-output', missing], { encoding: 'utf8' });
     assert.notEqual(run.status, 0);
+    assert.match(`${run.stdout}${run.stderr}`, /wordId_invalide/, 'le refus vient bien du mot invalide, pas d’une autre panne');
     assert.equal(await readFile(output, 'utf8'), 'SENTINELLE-A');
     assert.equal(await readFile(missing, 'utf8'), 'SENTINELLE-B');
 
@@ -1118,6 +1119,8 @@ function memoryLocal(values = {}) {
   assert.equal(eat.drArPasse, 'كلا');
   const allText = words.map((word) => [word.fr, word.drLat, word.drAr, word.drLatPluriel, word.drLatPasse].join(' ')).join(' ');
   assert.equal(containsForbiddenName(allText, forbiddenNames), false, 'aucun mot interdit dans le lexique');
+  // Les vrais prénoms ne sont jamais dans le dépôt : ce contrôle prouve seulement que la recherche marche sur le vrai lexique.
+  assert.equal(containsForbiddenName(`${allText} NOMTEMPORAIRE`, forbiddenNames), true, 'un mot interdit serait trouvé');
   assert.ok(result.missingCsv.startsWith('wordId;langue\n'));
   assert.ok(result.missingCsv.includes('w-actions-manger;dr'), 'voix darija manquante listée');
   console.log('test-lexique 26 lexique réel : OK');
@@ -1151,6 +1154,8 @@ function memoryLocal(values = {}) {
   const { LEXIQUE } = await import('../modules/lexique-data.js');
   // Lot AL (A06-29) : le numéro de version livré correspond aux mots livrés (sinon relancer tools/import-lexique.mjs).
   assert.equal(LEXIQUE.revision, canonicalRevision(LEXIQUE.categories, LEXIQUE.words));
+  // Lot AL (T05) : les ~1 000 mots livrés sont ceux du fichier relu, pas seulement les 8 mots corrigés ci-dessous (détail mot par mot : test-lot-al-donnees.mjs).
+  assert.equal(LEXIQUE.revision, result.data.revision, 'lexique livré différent de lexique/lexique-v1.csv : relancer tools/import-lexique.mjs');
   const fromData = new Map(LEXIQUE.words.map((word) => [word.wordId, word]));
   for (const [wordId, expected] of Object.entries(corrections)) {
     assert.equal(fromCsv.get(wordId).drLat, expected.drLat, wordId);

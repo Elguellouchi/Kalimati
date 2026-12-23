@@ -661,7 +661,8 @@ export function choiceBoard({
   if (!assessment) {
     activeBoardCleanups.add(clearTimers);
     const stage = ctx ? levelParams(ctx.level).stage : 1;
-    if (!hasSeenGameDemo(gId) && autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) {
+    const aideCoupee = !(Number(hintDelaySec !== undefined ? hintDelaySec : hintDelaySecState) > 0); // Lot AL (T02-07) : « Pas d'aide » coupe aussi la démonstration du premier jeu
+    if (!aideCoupee && !hasSeenGameDemo(gId) && autoHelpAllowed(stage) && !boardKind(gId).startsWith('probe')) {
       demoTimer = minuteurJeu(playSilentDemo, Math.max(0, Number(demoDelayMs) || 0) + attenteAcces(buttons.length)); // Lot AL (A10-06)
     } else scheduleHelp();
   }

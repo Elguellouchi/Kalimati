@@ -9,8 +9,8 @@ const HISTORY_FILE = path.join(ROOT, 'modules/theme-history.js');
 assert.ok(fs.existsSync(FILTER_FILE), 'modules/reading-filter.js doit exister');
 assert.ok(fs.existsSync(HISTORY_FILE), 'modules/theme-history.js doit exister');
 
-const { READING_FILTERS, READING_FILTER_OPACITY, normalizeReadingFilter, currentReadingFilter, applyReadingFilter } = await import(pathToFileURL(FILTER_FILE).href);
-const { THEME_HISTORY_KEY, MAX_THEME_HISTORY, readThemeHistory, recordDisplayChange, dismissDouxNotice, shouldShowDouxNotice } = await import(pathToFileURL(HISTORY_FILE).href);
+const { READING_FILTERS, READING_FILTER_KEY, READING_FILTER_OPACITY, normalizeReadingFilter, currentReadingFilter, applyReadingFilter } = await import(pathToFileURL(FILTER_FILE).href);
+const { THEME_HISTORY_KEY, THEME_NOTICE_KEY, MAX_THEME_HISTORY, readThemeHistory, recordDisplayChange, dismissDouxNotice, shouldShowDouxNotice } = await import(pathToFileURL(HISTORY_FILE).href);
 
 function memoryStore(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -37,14 +37,14 @@ globalThis.document = {
 };
 try {
   assert.equal(currentReadingFilter(filterStore), 'none');
-  const first = applyReadingFilter('blue', { storage: filterStore, record: false });
+  const first = applyReadingFilter('blue', { storage: filterStore });
   assert.equal(first.filter, 'blue');
   assert.equal(first.changed, true);
   assert.equal(globalThis.document.documentElement.dataset.readingFilter, 'blue');
   assert.equal(filterStore.getItem('kalimati-reading-filter'), 'blue');
   assert.equal(overlay.hidden, false);
-  assert.equal(applyReadingFilter('blue', { storage: filterStore, record: false }).changed, false);
-  assert.equal(applyReadingFilter('none', { storage: filterStore, record: false }).changed, true);
+  assert.equal(applyReadingFilter('blue', { storage: filterStore }).changed, false);
+  assert.equal(applyReadingFilter('none', { storage: filterStore }).changed, true);
   assert.equal(overlay.hidden, true);
 } finally {
   globalThis.document = previousDocument;
@@ -91,7 +91,15 @@ const exported = app.match(/const EXPORTED_SETTINGS = \[([\s\S]*?)\];/)?.[1] || 
 for (const key of ['themeHistory', 'readingFilter', 'kalimati-theme', 'theme-doux-notice']) {
   assert.equal(exported.includes(key), false, `${key} reste hors de la sauvegarde par défaut`);
 }
-for (const file of ['backup.js', 'modules/backup-ui.js', 'modules/cloud-sync.js']) {
+// La vraie règle, avec les vraies clés : un réglage d'affichage propre à ce téléphone n'entre ni dans une sauvegarde ni dans une restauration.
+const { exportedKeys, isExportedKey } = await import(pathToFileURL(path.join(ROOT, 'modules/donnees-famille.js')).href);
+assert.equal(isExportedKey('lang'), true, 'la règle doit répondre oui pour un réglage sauvegardé');
+for (const key of [READING_FILTER_KEY, THEME_HISTORY_KEY, THEME_NOTICE_KEY, 'kalimati-theme', 'readingFilter', 'themeHistory']) {
+  assert.equal(isExportedKey(key), false, `${key} : jamais repris d’une sauvegarde`);
+  assert.equal(exportedKeys([key]).includes(key), false, `${key} : jamais mis dans une sauvegarde`);
+}
+// Lot AL : la synchro et la restauration ont maintenant plusieurs fichiers.
+for (const file of ['backup.js', 'modules/backup-ui.js', 'modules/restauration.js', 'modules/cloud-sync.js', 'modules/sync-fusion.js']) {
   const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
   for (const key of ['themeHistory', 'kalimati-reading-filter', 'kalimati-theme', 'theme-doux-notice']) {
     assert.equal(source.includes(key), false, `${file} ne transporte pas ${key}`);

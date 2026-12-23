@@ -84,6 +84,8 @@ for (const category of CATEGORIES) {
   check(hueDistance(vivid, soft) <= 3, `${category.id} conserve sa teinte en Doux`);
   check(contrast(soft) >= 4.5, `${category.id} atteint AA avec le texte Doux`);
 }
+// Lecture T08 : un rôle nouveau sans couleur Doux passait, car « rien » était comparé à « rien ».
+check(Object.keys(GRAMMAR).sort().join() === Object.keys(GRAMMAR_SOFT).sort().join(), 'chaque rôle de mot a sa couleur Doux');
 for (const [role, gram] of Object.entries(GRAMMAR)) {
   check(gram.colorSoft?.toUpperCase() === GRAMMAR_SOFT[role], `${role} utilise sa couleur grammaticale Doux`);
   if (gram.colorSoft) check(hsl(gram.colorSoft).s <= 0.45 && contrast(gram.colorSoft) >= 4.5, `${role} respecte saturation et contraste AA`);
@@ -107,7 +109,9 @@ check(/@media print\s*\{[^}]*\.reading-filter\s*\{[^}]*display:\s*none/s.test(v5
 check(/\.auto-next-confetti\s*\{[^}]*display:\s*none/s.test(v55), 'les confettis sont désactivés en Doux');
 check(/:root\[data-theme="doux"\] \*,\s*:root\[data-theme="doux"\] \*::before,\s*:root\[data-theme="doux"\] \*::after\s*\{[^}]*animation:\s*none\s*!important[^}]*transition:\s*none\s*!important/s.test(v55), 'Doux désactive les animations vives et respecte le mouvement réduit');
 for (const filter of ['#E1ECF3', '#E2EBE3', '#E1E1E1', '#EDE2D2']) check(v55.includes(filter), `le filtre ${filter} est disponible`);
-for (const shadow of v55.matchAll(/box-shadow:\s*([^;]+);/g)) {
+const ombres = [...v55.matchAll(/box-shadow:\s*([^;]+);/g)];
+check(ombres.length > 0, `règles d’ombre Doux trouvées (${ombres.length}, dont ${ombres.filter((ombre) => /^none/.test(ombre[1].trim())).length} « aucune ombre »)`);
+for (const shadow of ombres) {
   const value = shadow[1];
   if (/^none(?:\s+!important)?$/.test(value.trim())) continue;
   const lengths = [...value.matchAll(/(-?\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
@@ -135,6 +139,7 @@ check(!/#(F00|FF0000|E53935|D32F2F|F44336)\b/i.test(v25), 'Aucun rouge vif dans 
 check(!/animation\s*:/.test(v25), 'Aucune animation dans les décors v10.25');
 // Le décor « cahier » ne s'applique qu'au thème scolaire : le thème simple reste sans décor.
 const v22 = css.slice(css.indexOf('Habillage « SCOLAIRE »'), css.indexOf('Sens de lecture de droite à gauche (arabe)'));
+check(v22.includes(':root[data-theme="scolaire"]'), 'le décor cahier est bien trouvé dans style.css'); // sinon le contrôle suivant lirait du vide
 const naked = v22.split('\n').filter((l) => /^[.:a-z]/i.test(l) && l.includes('{') && !l.startsWith(':root[data-theme="scolaire"]') && !l.startsWith(':root {') && !l.startsWith('@media') && !l.startsWith('  :root'));
 check(naked.length === 0, `Décor cahier v10.22 limité au thème scolaire${naked.length ? ` (hors thème : ${naked.join(' | ')})` : ''}`);
 // Les décors sont dessinés dans la page (data:), jamais chargés sur internet.
@@ -217,7 +222,8 @@ check(about.includes('Texte plus grand') && about.includes('Mouvement réduit'),
   'l’écran Apparence propose « Texte plus grand » et « Mouvement réduit »');
 check(about.includes('Ancien thème : cahier d’école'), 'l’ancien thème reste accessible par un lien discret');
 const coque = read('css/lot-i-coque.css');
-check(/theme-tiles/.test(coque) && /theme-tile/.test(coque), 'l’écran Apparence montre ses trois tuiles');
+const tuiles = [.../^export const THEME_TILES = \[([\s\S]*?)^\];/m.exec(about)?.[1].matchAll(/\{ id: '(\w+)'/g) || []].map((match) => match[1]);
+check(/\.theme-tiles\b/.test(coque) && tuiles.join() === 'doux,simple,contraste', `l’écran Apparence montre ses trois tuiles (${tuiles.join(', ')})`);
 
 if (failed) { console.error(`\n❌ ${failed} contrôle(s) des thèmes en échec.`); process.exit(1); }
 console.log('🎉 Thèmes v10.25 (cahier d’école, simple, noir et blanc) : contrôlés.');

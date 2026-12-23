@@ -1,7 +1,7 @@
 // Ateliers cliniques et aides CAA : la darija et l'arabe doivent couvrir le français, avec les
 // mêmes variables {…} et les mêmes emojis. Trois écritures : arabizi (option parent), lettres
 // arabes (défaut v10.24) et arabe standard.
-// Une clé française peut manquer en darija : clinicT retombe alors sur le français.
+// Aucune clé française ne peut manquer : clinicT retomberait sur le français au milieu de la darija.
 import { CLINIC_FR } from '../modules/clinic-i18n.js';
 import { CLINIC_DR } from '../modules/clinic-i18n-dr.js';
 import { CLINIC_DRA } from '../modules/clinic-i18n-dr-ar.js';
@@ -53,8 +53,8 @@ for (const [tag, table] of [['lettres arabes', CLINIC_DRA], ['arabe standard', C
   check(!emj.length, `${tag} : emojis préservés${emj.length ? ` — ${emj.join(', ')}` : ''}`);
 }
 
-const empty = FR.filter((k) => CLINIC_DR[k] !== undefined && !String(CLINIC_DR[k]).trim());
-check(!empty.length, `Aucune traduction vide${empty.length ? ` — ${empty.join(', ')}` : ''}`);
+const empty = [CLINIC_FR, CLINIC_DR, CLINIC_DRA, CLINIC_AR].flatMap((table) => FR.filter((k) => table[k] !== undefined && !String(table[k]).trim()));
+check(!empty.length, `Aucune traduction vide, dans les quatre écritures${empty.length ? ` — ${empty.join(', ')}` : ''}`);
 
 // Les clés du cœur CAA ajoutées en v10.15 doivent exister côté français et darija.
 const CAA_KEYS = ['echoOn', 'echoCue', 'explore', 'exploreOn', 'search', 'searchPlaceholder', 'searchNotFound', 'searchFound',

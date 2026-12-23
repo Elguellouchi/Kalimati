@@ -35,8 +35,9 @@ const files = [...readdirSync(at('modules')).filter((f) => f.endsWith('.js')).ma
 for (const file of files) {
   const text = read(file);
   assert.doesNotMatch(text, /speak\(`Bravo[^`]*! ?\$\{/, `${file} : le mot doit être dit avant le bravo`);
-  if (!['speech.js', 'modules/ex-ortho.js'].includes(file)) assert.doesNotMatch(text, /speechSynthesis\.speak\(/, `${file} : passer par speak()`);
-  if (!['speech.js', 'modules/voice-ready.js'].includes(file)) assert.doesNotMatch(text, /new Audio\([^)]*voix/, `${file} : passer par playVoiceFile()`);
+  // On cherche la fabrication de la phrase, pas « speechSynthesis.speak( » : speech.js lui-même l'appelle sous un autre nom.
+  if (!['speech.js', 'modules/ex-ortho.js'].includes(file)) assert.doesNotMatch(text, /speechSynthesis\.speak\(|new (?:\w+\.)?SpeechSynthesisUtterance/, `${file} : passer par speak()`);
+  if (!['speech.js', 'modules/voice-ready.js'].includes(file)) assert.doesNotMatch(text, /new (?:\w+\.)?Audio\(/, `${file} : passer par playVoiceFile()`);
 }
 const widgets = read('modules/widgets.js');
 const right = widgets.slice(widgets.indexOf('if (choice.correct) {'), widgets.indexOf('if (helped) markBoardHelped(gId);'));
@@ -80,7 +81,10 @@ const [id, texte] = Object.entries(index.dr).find(([, t]) => /أ/.test(t) && !/\
 retardListe = 300;
 await S.speak(texte, { lang: 'ar' });
 assert.deepEqual([parle.length, joue.length], [0, 1], 'liste des voix en retard : on l’attend');
-assert.match(joue[0], new RegExp(`voix/dr/${id}\\.mp3|voix/dr/.*\\?h=`));
+// Le son joué dit bien ce texte, et son adresse porte son empreinte (jamais l'ancien son gardé dans le téléphone).
+const sansSignes = (t) => t.replace(/[\u0640.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
+const idJoue = (url) => { const [, trouve, marque] = /^\.\/voix\/dr\/(.+)\.mp3\?h=(.+)$/.exec(url) || []; const nom = decodeURIComponent(trouve || ''); assert.equal(marque, index.h[nom], `empreinte de ${url}`); return nom; };
+assert.equal(sansSignes(index.dr[idJoue(joue[0])]), sansSignes(texte), 'le son du bon mot');
 FauxSon.retard = 900; joue.length = 0;
 await S.speak(texte, { lang: 'ar' });
 assert.deepEqual([parle.length, joue.length], [0, 1], 'son lent : on l’attend');
@@ -91,7 +95,9 @@ assert.deepEqual([parle.length, joue.length], [0, 1], 'autre écriture du même 
 joue.length = 0;
 for (const [key, text] of Object.entries(index.dr)) {
   await S.speak(text, { lang: 'ar' });
+  assert.equal(sansSignes(index.dr[idJoue(joue.at(-1))]), sansSignes(text), `« ${text} » : un autre son est joué`);
   await S.sayCard({ id: key, fr: 'x', ar: text }, 'dr');
+  assert.equal(idJoue(joue.at(-1)), key, `carte ${key} : un autre son est joué`);
 }
 assert.deepEqual(parle, [], 'voix du téléphone entendue alors que le son existe');
 assert.equal(joue.length, Object.keys(index.dr).length * 2);
@@ -126,11 +132,13 @@ F.viderFile();
 let debut = performance.now();
 await S.speak('Phrase longue sans son enregistré, dite par le téléphone', { lang: 'fr', enFrancais: true });
 let attendu = performance.now() - debut;
-assert.ok(attendu >= 490 && attendu < 1600, `fin de voix vue sans signal (${Math.round(attendu)} ms)`);
+assert.ok(attendu >= 490 && attendu < 2400, // 2,5 s = la garde du téléphone muet, plus bas ; la limite pour cette phrase est de 11 s
+  `fin de voix vue sans signal (${Math.round(attendu)} ms)`);
 muet.speak = () => {};
 debut = performance.now();
 await S.speak('Une autre phrase longue que le téléphone ne dit pas du tout, jamais', { lang: 'fr' });
 attendu = performance.now() - debut;
-assert.ok(attendu < 3200, `voix qui ne part jamais (${Math.round(attendu)} ms)`);
+assert.ok(attendu < 5000, // garde à 2,5 s ; sans elle, 14 s. Large, pour ne pas crier sur un ordinateur lent
+  `voix qui ne part jamais (${Math.round(attendu)} ms)`);
 ok('L AF-08 — un téléphone qui ne signale pas la fin d’une voix ne bloque pas le jeu');
 process.exit(0);

@@ -50,7 +50,7 @@ const cards = Array.from({ length: 50 }, (_, index) => ({
   emoji: '👋',
   order: index,
   gram: 'social',
-  positions: { 2: { row: 1, col: (index % 2) + 1 }, 4: { row: 2, col: (index % 4) + 1 }, 5: { row: 3, col: (index % 5) + 1 } },
+  positions: { 2: { row: 1, col: (index % 2) + 1 }, 3: { row: 4, col: (index % 3) + 1 }, 4: { row: 2, col: (index % 4) + 1 }, 5: { row: 3, col: (index % 5) + 1 } },
   gridRow: 1, gridCol: 1,
   photo: new Blob([photoBytes(index)], { type: 'image/jpeg' }),
   audios: index % 2 === 0 ? { fr: new Blob([voiceBytes(index)], { type: 'audio/mpeg' }) } : {},
@@ -62,6 +62,10 @@ const password = 'mot-de-passe-famille-2026';
 const encrypted = await encryptBackupFile(file, password);
 const encryptedText = await encrypted.text();
 assert.doesNotMatch(encryptedText, /Bonjour/, 'aucun libellé de carte en clair dans le fichier chiffré');
+// Le contenu est en base64 : on l'ouvre avant de chercher, sinon un fichier non chiffré passerait aussi.
+const cipherText = Buffer.from(JSON.parse(encryptedText).ciphertext, 'base64').toString('latin1');
+assert.ok(cipherText.length > 5000, 'le contenu chiffré est bien dans le fichier');
+assert.doesNotMatch(cipherText, /Bonjour|w-chat|kalimati-backup/, 'aucun libellé lisible sous le base64');
 assert.doesNotMatch(encryptedText, new RegExp(password), 'aucun mot de passe en clair');
 
 const restored = await readBackup(encrypted, password);
@@ -81,9 +85,10 @@ for (let index = 0; index < cards.length; index += 1) {
   assert.deepEqual(back.positions, source.positions, `positions conservées pour toutes les tailles (${source.id})`);
   assert.equal(back.fr, source.fr, `libellé conservé (${source.id})`);
   assert.ok(await sameBytes(source.photo, back.photo), `photo identique octet par octet (${source.id})`);
+  assert.equal(back.photo.type, source.photo.type, `type de la photo conservé (${source.id})`);
   const sourceVoice = source.audios.fr;
   const backVoice = back.audios && back.audios.fr;
-  if (sourceVoice) assert.ok(backVoice && await sameBytes(sourceVoice, backVoice), `voix identique octet par octet (${source.id})`);
+  if (sourceVoice) assert.ok(backVoice && backVoice.type === sourceVoice.type && await sameBytes(sourceVoice, backVoice), `voix identique octet par octet (${source.id})`);
   else assert.equal(backVoice, undefined, `aucune voix inventée (${source.id})`);
   for (const [key, value] of Object.entries(lexicon)) {
     assert.equal(back.lexicon[key], value, `lexique intact : ${key} (${source.id})`);

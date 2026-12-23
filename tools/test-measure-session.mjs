@@ -337,10 +337,18 @@ await check('buildMeasureSessionsCsv trie les séances terminées et exclut note
   }
 });
 
-await check('le CSV réutilise la protection contre les formules du journal', async () => {
-  const source = await readFile(new URL('../modules/measure-session.js', import.meta.url), 'utf8');
-  assert.match(source, /\^\[=\+\\-@\\t\\r\\n\]/);
-  assert.match(source, /text = `'\$\{text\}`/);
+await check('le CSV neutralise une cellule qui ressemble à une formule de tableur', async () => {
+  // Lecture T08 : la vraie fonction csvCell est exécutée. Avant, seul son texte était cherché dans le fichier.
+  const source = (await readFile(new URL('../modules/measure-session.js', import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
+  const code = /^function csvCell\(value\) \{\n[\s\S]*?\n\}$/m.exec(source);
+  assert.ok(code, 'csvCell introuvable dans measure-session.js');
+  const csvCell = new Function(`${code[0]}; return csvCell;`)();
+  for (const start of ['=', '+', '-', '@']) assert.equal(csvCell(`${start}1+1`), `'${start}1+1`, `« ${start} » en tête`);
+  assert.equal(csvCell('\t=1'), "'\t=1", 'tabulation en tête');
+  assert.equal(csvCell('\r=1'), '"\'\r=1"', 'retour chariot en tête');
+  assert.equal(csvCell('a;"b"'), '"a;""b"""', 'séparateur et guillemets protégés');
+  assert.equal(csvCell('repas'), 'repas');
+  assert.match(source, /\]\.map\(csvCell\)\.join\(';'\)/, 'chaque ligne exportée passe par csvCell');
 });
 
 await check('R1 — la fin fige les comptes dans la fiche et le journal effacé ne les remet pas à zéro', async () => {
@@ -389,6 +397,7 @@ await check('R3 — abandonMeasureSession ferme la séance même si l’horloge 
   const abandoned = await abandonMeasureSession({ now: () => T(15), storage });
   assert.notEqual(abandoned, null);
   assert.equal(abandoned.endTs, start);
+  assert.equal(abandoned.abandonnee, true, 'la séance abandonnée porte sa marque : elle ne comptera dans aucune mesure');
   assert.equal(getActiveMeasureSessionId(), null);
   // Une nouvelle séance peut démarrer après l'abandon.
   const next = await startMeasureSession(

@@ -79,6 +79,7 @@ test('Lot AD : « Trouve le même » en darija dit « كاس » (voix arabe), en
   // Français : « verre » par la voix française.
   expect(res.fr.label).toBe('verre');
   expect(res.fr.said.some((u) => u.text === 'verre' && u.lang.startsWith('fr'))).toBe(true);
+  expect(res.fr.said.some((u) => /[\u0600-\u06FF]/.test(u.text) && !u.lang.startsWith('ar'))).toBe(false);
   // Consigne darija sans langue donnée : voix arabe.
   expect(res.ask).toHaveLength(1);
   expect(res.ask[0].lang.startsWith('ar')).toBe(true);

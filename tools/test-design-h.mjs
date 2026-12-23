@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP_VERSION } from '../modules/version.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -18,8 +19,10 @@ const pkg = JSON.parse(read('package.json'));
 // 1. Dans le thème Doux, le ✕ et les boutons de bande non « play » ont un texte lisible.
 has(css, /:root\[data-theme="doux"\] #btn-clear,\s*:root\[data-theme="doux"\] \.strip-btn:not\(\.play\) \{\s*color: var\(--text\)/s,
   'les boutons de bande non « play » doivent prendre la couleur de texte du thème Doux');
-const douxBlock = css.slice(css.indexOf(':root[data-theme="doux"] #btn-clear {'));
-assert.ok(douxBlock.indexOf('color: var(--text)') < douxBlock.indexOf('.card {'),
+// La règle du ✕ (couleur prune) vient d'abord ; celle qui la corrige doit venir après, sinon le ✕ redevient illisible.
+const croixAt = css.indexOf(':root[data-theme="doux"] #btn-clear {');
+const texteAt = css.search(/:root\[data-theme="doux"\] #btn-clear,\s*:root\[data-theme="doux"\] \.strip-btn:not\(\.play\) \{/);
+assert.ok(croixAt >= 0 && texteAt > croixAt && texteAt < css.indexOf(':root[data-theme="doux"] .card {', croixAt),
   'la couleur de texte doit être posée après la règle du ✕ et avant les cartes');
 
 // 2. L'échelle d'intensité garde quatre niveaux, leurs chiffres et leurs mots.
@@ -42,6 +45,6 @@ has(audit, /Rouges non autorisés/, 'l’audit doit continuer à compter les rou
 
 // 4. La chaîne de tests inclut ce contrôle et la version suit.
 has(pkg.scripts.test, /node tools\/test-design-h\.mjs/, 'package.json doit lancer test-design-h.mjs');
-assert.equal(pkg.version, '11.06', 'package.json doit être en version 11.06');
+assert.equal(`v${pkg.version}`, APP_VERSION, 'package.json doit suivre la version de l’application');
 
-console.log('✅ Lot design H : contraste de la bande Doux, intensités ABC sans rouge et version 11.06 vérifiés.');
+console.log('✅ Lot design H : contraste de la bande Doux, intensités ABC sans rouge et version vérifiés.');

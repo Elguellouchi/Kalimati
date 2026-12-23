@@ -89,6 +89,10 @@ for (const [file, { calls, goals }] of Object.entries(AUTO_RATED)) {
   for (const goal of goals) assert.match(source, new RegExp(`rateFromOutcome\\('${goal.replace('.', '\\.')}'`), `${file} : cote ${goal} automatiquement`);
 }
 
+// Un nouveau jeu noté tout seul doit entrer dans la liste ci-dessus : sinon personne ne vérifie ce qu'il note.
+const AILLEURS = ['auto-rating.js', 'atelier-ecriture.js', 'atelier-miroir.js', 'atelier-syllabes.js']; // la règle elle-même, et les trois ateliers vus par test-lot-n3
+assert.deepEqual(moduleFiles().filter((file) => read(`modules/${file}`).includes('rateFromOutcome(')).sort(), [...Object.keys(AUTO_RATED), ...AILLEURS].sort(), 'tous les fichiers qui notent un essai sont contrôlés');
+
 // 4. La cotation manuelle de l'adulte reste intacte et prioritaire.
 const aba = read('modules/aba.js');
 assert.match(aba, /export function ratingPanel\(/, 'ratingPanel existe toujours');

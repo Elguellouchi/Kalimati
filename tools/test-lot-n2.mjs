@@ -225,6 +225,7 @@ const originalQuery = dialog.doc.querySelector;
 dialog.doc.querySelector = (sel) => (String(sel).includes('dialog') ? {} : originalQuery(sel));
 const dialogEvent = dialog.press(' ', { code: 'Space' });
 assert.equal(dialogEvent.prevented, false, 'devant un dialogue, Espace n’est pas consommé');
+assert.equal(dialog.targets[0].clicks + dialog.targets[1].clicks, 0, 'devant un dialogue, la carte cachée derrière n’est jamais choisie');
 dialog.doc.querySelector = originalQuery;
 
 // Écran sans portée (accueil, progrès) : le clavier normal garde ses touches.
@@ -233,6 +234,7 @@ noScope.root.querySelectorAll = () => [];
 noScope.engine.setSettings({ enabled: true, switches: 2, delayMs: 1200 });
 const noScopeEvent = noScope.press(' ', { code: 'Space' });
 assert.equal(noScopeEvent.prevented, false, 'hors portée, Espace n’est pas consommé');
+assert.equal(noScope.targets[0].clicks + noScope.targets[1].clicks, 0, 'hors portée, rien n’est choisi');
 assert.equal(noScope.engine.isActive(), true, 'le moteur reste armé pour le prochain écran');
 
 // Défilement sonore : le nom de la cible est annoncé, et seulement si l'option est cochée.

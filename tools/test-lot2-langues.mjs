@@ -1,7 +1,7 @@
 // v10.40 — Lot 2 : sens de lecture arabe, accords fille/garçon, voix arabe vocalisée,
 // majuscules des noms allemands, classificateurs chinois.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { appSource } from './app-source.mjs';
 for (const name of ['Element', 'DocumentFragment', 'Document', 'HTMLElement']) if (!globalThis[name]) globalThis[name] = class {};
 if (!globalThis.navigator) globalThis.navigator = { userAgent: 'node' };
@@ -42,12 +42,16 @@ setLocaleChildGender('girl');
 const HARAKAT = /[ً-ْ]/;
 const forms = (v) => (typeof v === 'string' ? [{ tts: v }] : [v, ...(v.gender && typeof v.gender === 'object' ? Object.values(v.gender) : [])]);
 const missing = Object.entries(localeLexicon('ar')).filter(([, v]) => forms(v).some((f) => !f.tts || !HARAKAT.test(f.tts)));
+assert.ok(Object.keys(localeLexicon('ar')).length >= cards.length, 'lexique arabe chargé, au moins un mot par carte');
 assert.deepEqual(missing.map(([k]) => k), []);
 ok(`arabe : ${Object.keys(localeLexicon('ar')).length} mots avec voyelles pour la voix`);
 
 // 2.3 Allemand : nom avec majuscule
-for (const c of cards.filter((x) => x.gram === 'noun')) {
+const noms = cards.filter((x) => x.gram === 'noun');
+assert.ok(noms.length >= 20, 'les noms des cartes de départ sont bien trouvés');
+for (const c of noms) {
   const w = cardWord(c, 'de');
+  assert.ok(w, `${c.id} : mot allemand vide`);
   assert.equal(w.charAt(0), w.charAt(0).toLocaleUpperCase('de'), `${c.id} : ${w}`);
 }
 assert.equal(germanNoun({ gram: 'noun' }, 'apfel'), 'Apfel');
@@ -76,8 +80,13 @@ const app = appSource(); // v10.42 : app.js + ses modules découpés
 assert.match(app, /document\.documentElement\.dir = htmlDirFor\(state\.lang\)/);
 // v10.70 (lot design A) : la langue de la page suit l'écriture réelle (arabizi = ar-Latn).
 assert.match(app, /document\.documentElement\.lang = htmlLangFor\(state\.lang\)/);
-const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-assert.ok(!/text-align:\s*left/.test(css), 'text-align: left reste dans style.css');
-assert.ok(!/(^|[;{\s])(border-left|padding-left|margin-right):/m.test(css), 'côté gauche/droit fixe dans style.css');
+// style.css et toutes les feuilles du dossier css : un écran récent n'est pas dans style.css.
+const feuilles = ['style.css', ...readdirSync(new URL('../css/', import.meta.url)).filter((f) => f.endsWith('.css')).map((f) => `css/${f}`)];
+assert.ok(feuilles.length > 10, 'le dossier css est bien lu');
+for (const feuille of feuilles) {
+  const css = readFileSync(new URL(`../${feuille}`, import.meta.url), 'utf8');
+  assert.ok(!/text-align:\s*(left|right)/.test(css), `text-align gauche ou droite dans ${feuille}`);
+  assert.ok(!/(^|[;{\s])(border|padding|margin)-(left|right):/m.test(css), `côté gauche/droit fixe dans ${feuille}`);
+}
 ok('arabe : page en rtl, flèches retournées, marges qui suivent le sens de lecture');
 console.log('test-lot2-langues : OK');

@@ -1,24 +1,17 @@
 // Lot 0, exigence L0-03 : les chemins critiques de l'enfant, ouverts dans un vrai navigateur.
 // (a) ouverture à froid, (b) trois cartes touchées, (c) rechargement, (d) les mêmes sans window.caches.
-// (e) géométrie de la grille sur iPhone WebKit ; (f) « réseau coupé » dans offline.spec.mjs (Chromium seulement).
+// (e) géométrie de la grille sur iPhone WebKit ; (f) remise en ordre automatique.
+// « Réseau coupé » est dans offline.spec.mjs (Chromium seulement).
 import { test, expect } from '@playwright/test';
 import {
   SANS_CACHES, disableOfflineCache, HOME_TILE_TALK,
-  openTalkGrid, visibleCards, stripCards, gridCardIds, tapThreeCards,
+  openTalkGrid, visibleCards, stripCards, gridCardIds, tapThreeCards, unlockParent,
 } from './support.mjs';
 
 // Le profil « chromium-sans-caches » joue les mêmes scénarios que les autres, sans cache ni service worker.
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
 
 test('a — ouverture à froid : la grille « Parler » s’affiche en moins de 3 s', async ({ page }) => {
   const ms = await openTalkGrid(page);
@@ -140,6 +133,8 @@ test('f — remise en ordre automatique : retour visible même si les cartes son
       .map((card) => ({ id: card.id, position: card.positions?.[cols] || null }))
       .sort((a, b) => a.id.localeCompare(b.id));
   });
+  // Lot AL (T01) : sans places lues, on comparait « rien » à « rien ».
+  expect(positionsBefore.filter((card) => card.position).length).toBeGreaterThan(10);
 
   await button.click();
   await expect(button).toHaveText('Toucher encore pour confirmer');

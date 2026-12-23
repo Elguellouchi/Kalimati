@@ -119,7 +119,17 @@ async function bootAfterReload(page) {
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.kalimatiStarted), { timeout: 15_000 }).toBe('1');
 }
 
+// L'état qui compte : la clé du téléphone, commune à tous les enfants (Lot AL, A04-08). Lire seulement la copie de la base
+// laissait passer un refus jamais gardé sur le téléphone.
 async function readInstallState(page) {
+  return page.evaluate(() => {
+    const kept = globalThis.KalimatiStorage.getItem('kalimati-install-count');
+    return kept ? JSON.parse(kept) : null;
+  });
+}
+
+// La copie rangée avec l'enfant ouvert, dans IndexedDB.
+async function readInstallCopy(page) {
   return page.evaluate(async () => {
     const db = await import(new URL('db.js', location.href).href);
     const value = await db.getSetting('installCount');
@@ -241,6 +251,7 @@ test('LT-14 ouverture : rien pendant 15 s, puis un seul ping de 4 champs anonyme
   expect(external.filter((url) => !url.includes('/rest/v1/rpc/kalimati_install_ping'))).toEqual([]);
 
   await expect.poll(() => readInstallState(page).then((state) => state?.ouverture?.status)).toBe('envoye');
+  await expect.poll(() => readInstallCopy(page)).toEqual(await readInstallState(page));
 });
 
 test('LT-14 rechargement : toujours un seul envoi au total', async ({ page, context }) => {
@@ -269,8 +280,11 @@ test('LT-14 hors ligne : rien ne part ; le retour en ligne déclenche l’envoi'
   expect(before?.ouverture?.status).toBe('a_envoyer');
 
   await context.setOffline(false);
-  await page.clock.runFor(1000);
-  await expect.poll(() => counter.calls.length, { timeout: 8000 }).toBe(1);
+  // L'horloge est gelée : on l'avance jusqu'à ce que le retour en ligne soit vu, sinon l'envoi peut rester en attente.
+  await expect.poll(async () => { await page.clock.runFor(1000); return counter.calls.length; }, { timeout: 8000 }).toBe(1);
+  await page.clock.runFor(25000);
+  await page.waitForTimeout(250);
+  expect(counter.calls.length).toBe(1);
   expectPingShape(counter.calls[0]);
   expect(counter.calls[0].body.p_kind).toBe('ouverture');
   expect(counter.calls[0].body.p_day).toBe('2026-12-17');
@@ -326,6 +340,7 @@ test('LT-14 case décochée avant l’envoi : textes exacts, refus enregistré, 
   const state = await readInstallState(page);
   expect(state.ouverture.status).toBe('a_envoyer');
   expect(state.ecranAccueil.status).toBe('aucun');
+  await expect.poll(() => readInstallCopy(page)).toEqual(state);
 
   await page.clock.runFor(25000);
   await page.waitForTimeout(400);
@@ -365,8 +380,8 @@ test('LT-14 /essai/ : aucun appel et aucun réglage installCount écrit', async 
   expect(counter.calls.length).toBe(0);
   expect(counter.unexpected).toEqual([]);
   expect(external).toEqual([]);
-  const state = await readInstallState(page);
-  expect(state == null).toBe(true);
+  expect(await readInstallState(page)).toBeNull();
+  expect(await readInstallCopy(page)).toBeNull();
 });
 
 test('LT-14 écran d’accueil : un seul ping ecran_accueil, jamais renvoyé après rechargement', async ({ page, context }) => {
@@ -401,14 +416,23 @@ test('LT-14 premier écran enfant : aucun texte, aucune alerte du compteur', asy
   await startWithClock(page);
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
 
-  const bodyText = await page.locator('body').innerText();
-  for (const forbidden of ['Compteur d\'installations', 'Compter cette installation', 'Déjà compté', 'En attente d\'Internet', 'Une seule exception']) {
-    expect(bodyText).not.toContain(forbidden);
-  }
-  await expect(page.locator('.net-install-count')).toHaveCount(0);
-  await expect(page.locator('.fatal-screen')).toHaveCount(0);
-  expect(dialogs).toEqual([]);
+  const rienALEcran = async () => {
+    const bodyText = await page.locator('body').innerText();
+    for (const forbidden of ['Compteur d\'installations', 'Compter cette installation', 'Déjà compté', 'En attente d\'Internet', 'Une seule exception']) {
+      expect(bodyText).not.toContain(forbidden);
+    }
+    await expect(page.locator('.net-install-count')).toHaveCount(0);
+    await expect(page.locator('.fatal-screen')).toHaveCount(0);
+    expect(dialogs).toEqual([]);
+  };
+  await rienALEcran();
   expect(counter.calls.length).toBe(0);
+
+  // Toujours rien à l'écran une fois l'envoi parti : c'est à ce moment qu'un message pourrait se montrer.
+  await page.clock.runFor(25000);
+  await expect.poll(() => counter.calls.length, { timeout: 8000 }).toBe(1);
+  await expect.poll(() => readInstallState(page).then((state) => state?.ouverture?.status)).toBe('envoye');
+  await rienALEcran();
 });
 
 test('LT-14 réponse 422 : le compteur abandonne et ne réessaie plus', async ({ page, context }) => {

@@ -1,6 +1,6 @@
 // L0-03b : tout petit serveur statique pour les tests, écrit avec node:http seul (aucune dépendance).
 // Il imite GitHub Pages : mêmes types de contenu, pas de listing de dossier, introuvable hors du projet.
-// Usage : node tools/serve.mjs   (port 4173, ou PORT=5199 pour tools/test-privacy-network.mjs)
+// Usage : node tools/serve.mjs   (port 4173, ou un autre avec PORT=…)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

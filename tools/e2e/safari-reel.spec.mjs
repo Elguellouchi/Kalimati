@@ -3,15 +3,19 @@
 // Ces tests mesurent le vrai cadre, pas une capture d'écran : ils doivent d'abord échouer,
 // puis rester verts après les corrections (K1 à K4).
 import { test, expect } from '@playwright/test';
-import { HOME_TILE_TALK } from './support.mjs';
+import { HOME_TILE_TALK, unlockParent } from './support.mjs';
 
 const REEL = 'iphone-13-safari-reel';
 
 // Mesure les rangées entièrement visibles dans la zone de défilement de la grille.
+// Lot AL (T03) : la zone qui défile est « .board-scroll » (Lot K), et elle s'arrête au-dessus de la barre du bas. Avant, on comparait
+// chaque rangée au cadre de la grille elle-même, qui descend plus bas que l'écran : une rangée cachée était comptée comme visible.
 function rowsInGrid() {
   const grid = document.querySelector('main .grid');
   if (!grid) return { error: 'grille absente' };
-  const box = grid.getBoundingClientRect();
+  const zone = grid.closest('.board-scroll')?.getBoundingClientRect();
+  if (!zone) return { error: 'zone de défilement absente' };
+  const box = { top: Math.max(0, zone.top), bottom: Math.min(window.innerHeight, zone.bottom) };
   const cols = Number.parseInt(getComputedStyle(grid).getPropertyValue('--cols'), 10) || 3;
   const cards = [...grid.querySelectorAll('button.card[data-card-id]')].filter((el) => {
     const style = getComputedStyle(el);
@@ -21,7 +25,8 @@ function rowsInGrid() {
   const rows = new Map();
   for (const el of cards) {
     const rect = el.getBoundingClientRect();
-    const key = Math.round(rect.top);
+    // La ligne de la grille, pas la hauteur mesurée : une carte qu'on vient de toucher s'enfonce de 2 px et semblait être une autre rangée.
+    const key = getComputedStyle(el).gridRowStart;
     if (!rows.has(key)) rows.set(key, []);
     rows.get(key).push({
       top: rect.top,
@@ -33,8 +38,8 @@ function rowsInGrid() {
   const full = [...rows.values()].filter((list) => list.length >= cols && list.every((item) => item.inside));
   return {
     cols,
-    gridTop: Math.round(box.top),
-    gridBottom: Math.round(box.bottom),
+    zoneTop: Math.round(box.top),
+    zoneBottom: Math.round(box.bottom),
     viewport: window.innerHeight,
     fullRows: full.length,
     rows: [...rows.values()].map((list) => ({ count: list.length, inside: list.every((item) => item.inside), top: Math.round(list[0].top) })),
@@ -44,7 +49,7 @@ function rowsInGrid() {
 // Chaque carte visible dans la grille : image décodée (ou pictogramme non vide) + libellé dans sa boîte.
 function cardsLookWhole() {
   const grid = document.querySelector('main .grid');
-  const box = grid.getBoundingClientRect();
+  const box = grid.closest('.board-scroll').getBoundingClientRect(); // la zone qui défile : une carte n'est jamais plus haute que sa propre grille
   const faults = [];
   for (const el of grid.querySelectorAll('button.card[data-card-id]')) {
     const style = getComputedStyle(el);
@@ -181,14 +186,6 @@ function bubblesInField() {
   return { field: { top: Math.round(box.top), bottom: Math.round(box.bottom) }, bubbles };
 }
 
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
-
 async function openLexique(page) {
   await unlockParent(page);
   await page.locator('.space-btn').filter({ hasText: 'Progrès' }).click();
@@ -279,10 +276,12 @@ test.describe('Lot K — vrai Safari 390 × 664', () => {
     await expect(page.locator('[data-stat="status-brouillon"]')).toHaveCount(1);
     const search = page.getByRole('button', { name: /Chercher un mot/ }).first();
     await expect(search).toBeVisible();
-    const bottom = await search.evaluate((el) => el.getBoundingClientRect().bottom);
-    const viewport = await page.evaluate(() => window.innerHeight);
-    console.log('K0 e — bas du bouton Chercher :', bottom, 'sur', viewport);
-    expect(bottom, 'le haut de l’écran tient sans défilement').toBeLessThanOrEqual(viewport);
+    // Lot AL (T03) : la limite est le haut de la barre du bas, pas le bas de l'écran : derrière la barre, le bouton ne se voit pas.
+    const { bottom, limite } = await search.evaluate((el) => ({
+      bottom: el.getBoundingClientRect().bottom, limite: document.getElementById('view').getBoundingClientRect().bottom,
+    }));
+    console.log('K0 e — bas du bouton Chercher :', bottom, 'sur', limite);
+    expect(bottom, '« Chercher un mot » se voit sans défiler, au-dessus de la barre du bas').toBeLessThanOrEqual(limite);
   });
 
   test('f — Chercher un mot : rien avant une lettre, 50 résultats puis « Voir plus »', async ({ page }) => {

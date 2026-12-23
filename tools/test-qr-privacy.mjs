@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { inflateRawSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import {
   QR_MAX_BYTES, QR_MAX_BUTTONS, buildQrParts, decodeQrText, transferableStructure,
@@ -45,8 +46,16 @@ const plainCard = { id: 'c-simple', fr: 'Boire', gridRow: 1, gridCol: 2, visualK
 
 const result = await buildQrParts({ cols: 4, cards: [privateCard, plainCard] });
 const payloadText = result.parts.join('\n');
+// Lecture T08 : le texte du QR est compressé, un secret n'y serait jamais lisible. On l'ouvre donc ici, sans passer par le lecteur de
+// l'application : il jette les champs inconnus, et cacherait une fuite.
+const charge = result.parts.map((part) => /^KLI15:\d+\/\d+:([A-Za-z0-9_-]+)\.[0-9a-z]{4}$/.exec(part)[1]).join('');
+const octetsQr = Buffer.from(charge.slice(1), 'base64url');
+const brut = (charge[0] === 'z' ? inflateRawSync(octetsQr) : octetsQr).toString('utf8');
+assert.deepEqual(JSON.parse(brut), { v: 1, c: 4, b: [[1, 1, 'Manger'], [1, 2, 'Boire', 'emotion:content']] }, 'contenu exact du QR, champ par champ');
 for (const secret of Object.values(SECRETS)) {
-  assert.ok(!payloadText.includes(secret), `secret présent dans le QR : ${secret}`);
+  for (const forme of [secret, Buffer.from(secret).toString('base64').slice(0, 32), [...Buffer.from(secret)].join(',')]) {
+    assert.ok(!brut.includes(forme), `secret présent dans le QR : ${secret}`);
+  }
 }
 
 // La structure décodée ne porte que des places, des libellés et un nom de pictogramme.
@@ -63,7 +72,7 @@ for (const secret of Object.values(SECRETS)) {
 for (const forbidden of ['photo', 'audios', 'voice', 'video', 'journal', 'seance', 'profile', 'childName', 'utterance']) {
   assert.ok(!json.toLowerCase().includes(forbidden), `champ privé présent : ${forbidden}`);
 }
-assert.ok(!/https?:\/\/|data:/i.test(payloadText), 'aucune adresse ni image dans le transfert');
+assert.ok(!/https?:\/\/|data:/i.test(brut), 'aucune adresse ni image dans le transfert');
 assert.ok(!/https?:\/\/|data:/i.test(json), 'aucune adresse ni image dans la structure');
 ok('transfert : libellés, ordre et noms de pictogrammes seulement ; aucun secret de la famille');
 
@@ -93,7 +102,7 @@ const withoutComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').spli
 for (const [name, source] of [['qr-transfer.js', transfer], ['qr-code.js', code], ['qr-ui.js', ui]]) {
   const bare = withoutComments(source);
   assert.doesNotMatch(bare, /\.\s*(photo|video|audios|utteranceLog|childName|journal|sessions)\b/, `${name} : aucun accès aux médias privés`);
-  assert.doesNotMatch(bare, /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource/, `${name} : aucune requête réseau`);
+  assert.doesNotMatch(bare, /\bfetch\w*\s*\(|net-fetch\.js|sendBeacon|XMLHttpRequest|WebSocket|EventSource/, `${name} : aucune requête réseau`);
 }
 assert.doesNotMatch(withoutComments(transfer), /innerHTML/, 'qr-transfer.js : aucun innerHTML');
 assert.doesNotMatch(withoutComments(ui), /innerHTML/, 'qr-ui.js : aucun innerHTML');
@@ -107,7 +116,8 @@ assert.equal(QR_MAX_BYTES, 100 * 1024, 'limite de 100 Ko');
 assert.equal(QR_MAX_BUTTONS, 500, 'limite de 500 boutons');
 assert.match(transfer, /100 Ko/, 'message calme au-delà de 100 Ko');
 assert.match(transfer, /maximum 500/, 'message calme au-delà de 500 boutons');
-assert.doesNotMatch(ui, /\b(alert|throw)\b[^(]*rouge/i, 'aucune alerte rouge');
+// Lecture T08 : l'ancienne recherche (« alert… rouge ») ne pouvait rien trouver.
+assert.doesNotMatch(withoutComments(ui), /\balert\s*\(|\b(?:red|crimson|rouge)\b|#(?:F00|FF0000|E53935|D32F2F|F44336|B3261E)\b/i, 'aucune alerte du navigateur, aucun rouge');
 ok('réception : 100 Ko, 500 boutons, messages calmes');
 
 console.log('test-qr-privacy : OK');

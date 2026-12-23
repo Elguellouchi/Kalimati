@@ -4,7 +4,7 @@ let fail = 0;
 const ok = (cond, msg) => { if (!cond) { fail += 1; console.error('✗', msg); } else console.log('✓', msg); };
 const C = (id, fr, dr = '') => ({ id, fr, dr });
 const cards = [C('veux', 'Je veux'), C('manger', 'Manger', 'Nakoul'), C('pain', 'Pain', 'Khobz'), C('ecole', 'École', 'Lmadrasa'),
-  C('voiture', 'Voiture'), C('mal', "J'ai mal"), C('dessin', 'Dessin animé'), C('boire', 'Boire'), C('maman', 'Maman'), C('moi', 'Abir (Moi)'), C('aller', 'Aller')];
+  C('voiture', 'Voiture'), C('mal', "J'ai mal"), C('dessin', 'Dessin animé'), C('boire', 'Boire'), C('maman', 'Maman'), C('moi', 'Zouzou (Moi)'), C('aller', 'Aller')];
 const idx = buildIndex(cards, (c) => [c.fr, c.dr]);
 const ids = (t) => matchPictos(t, idx).map((x) => x.card ? x.card.id : `«${x.text}»`).join(' ');
 ok(normWord("L'École !") === 'l ecole', 'accents et ponctuation retirés');
@@ -14,7 +14,7 @@ ok(ids("J'ai mal") === 'mal', "J'ai mal → une seule image");
 ok(ids('Tu regardes un dessin animé') === '«regardes» dessin', 'groupe de deux mots (dessin animé)');
 ok(ids('Maman mange') === 'maman manger', 'verbe conjugué → infinitif');
 ok(ids('Tu bois') === 'boire', 'verbe irrégulier → infinitif');
-ok(ids('Abir va chez le médecin') === 'moi aller «chez» «médecin»', 'prénom (Moi) reconnu, mots sans image gardés');
+ok(ids('Zouzou va chez le médecin') === 'moi aller «chez» «médecin»', 'prénom (Moi) reconnu, mots sans image gardés');
 ok(ids('bghit nakoul khobz') === '«bghit» manger pain', 'darija en lettres latines reconnue');
 ok(ids('') === '', 'phrase vide');
 const idx2 = buildIndex([...cards, ...extraConcepts()], (c) => (c.extra ? [c.fr, ...c.alt] : [c.fr, c.dr]));

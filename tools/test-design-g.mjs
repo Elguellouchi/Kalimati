@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP_VERSION } from '../modules/version.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -41,7 +42,7 @@ has(views, /formatNumber\(boardCards\.filter\(\(card\) => visibleFor\(card\) && 
 // 4. Thème sombre : les nouveaux états restent lisibles, sans rouge.
 has(css, /:root\[data-theme="contraste"\] \.fatal-screen/, 'l’écran fatal doit être prévu en contraste');
 has(css, /:root\[data-theme="contraste"\] \.grid-empty/, 'l’état vide doit être prévu en contraste');
-has(css, /:root\[data-theme="contraste"\] \.fallback-banner \{[\s\S]*?background: #3A2A00 !important;/,
+has(css, /:root\[data-theme="contraste"\] \.fallback-banner \{[^}]*background: #3A2A00 !important;/,
   'le bandeau de secours doit rester ambre sur fond noir');
 
 // 5. Vocabulaire unique : Jeux, Ateliers, Progrès.
@@ -51,6 +52,6 @@ has(clinic, /clinic: 'Ateliers'/, 'les ateliers cliniques doivent rester « Atel
 
 // 6. La chaîne de tests inclut ce contrôle et la version suit.
 has(pkg.scripts.test, /node tools\/test-design-g\.mjs/, 'package.json doit lancer test-design-g.mjs');
-assert.equal(pkg.version, '11.06', 'package.json doit être en version 11.06');
+assert.equal(`v${pkg.version}`, APP_VERSION, 'package.json doit suivre la version de l’application');
 
 console.log('✅ Lot design G : typographie par rôle, RTL arabe, chiffres alignés et thème contraste vérifiés.');

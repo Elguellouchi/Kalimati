@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, visibleCards } from './support.mjs';
+import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, unlockParent, visibleCards } from './support.mjs';
 
 // Lot 10 — accessibilité autisme (L10-02 à L10-06). TAcc-01 à TAcc-18.
 // Chaque test ouvre la vraie application ; aucune requête ne sort de la machine.
@@ -47,14 +47,6 @@ async function startSeeded(page, { rows = 2, theme = null, shortcuts = null } = 
   await page.unroute('**/app.js', handler);
 }
 
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-}
-
 async function openParentBar(page) {
   const toggle = page.locator('#pb-toggle');
   if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
@@ -70,10 +62,8 @@ async function openTalk(page) {
   }
   await expect(page.locator('.talk')).toBeVisible();
   const cat = page.locator('.talk-cat[data-cat="manger"]');
-  if (await cat.count()) {
-    await cat.click();
-    await expect(cat).toHaveAttribute('aria-current', 'true');
-  }
+  await cat.click();
+  await expect(cat).toHaveAttribute('aria-current', 'true');
   await expect(visibleCards(page).first()).toBeVisible();
 }
 
@@ -177,75 +167,85 @@ test('TAcc-05 — « 😌 Je suis calme » ferme le coin calme après un court m
   await page.locator(CALM_TRIGGER).click();
   const bubbles = page.locator('.calm-block').filter({ hasText: 'Bulles à éclater' });
   await expect(bubbles).toBeVisible();
+  // Lot AL (T01) : le merci ne reste qu'une seconde. Un témoin le note au passage ; avant, il n'était pas vérifié.
+  await bubbles.locator('.calm-text').evaluate((ligne) => {
+    window.__merci = [];
+    new MutationObserver(() => window.__merci.push(ligne.textContent)).observe(ligne, { childList: true, characterData: true, subtree: true });
+  });
   await bubbles.getByRole('button', { name: '😌 Je suis calme' }).click();
   await expect(page.locator('.calm-overlay')).toHaveCount(0, { timeout: 4000 });
+  expect(await page.evaluate(() => window.__merci)).toContain('Bravo, je suis calme 🌈');
   await expect(page.locator(CALM_TRIGGER)).toBeFocused();
 });
 
+// Lot AL (T01) : TAcc-06 et TAcc-07 parcouraient ces groupes sans vérifier qu'il y avait quelque chose à mesurer.
+// « départs » et « calme » n'étaient jamais affichés à ce moment-là : zéro cible mesurée, test vert quand même.
+const PHRASE_VIDE = { départs: '.talk-start .card.starter', grille: 'main .grid button.card' };
+const RANGEES = {
+  phrase: '#strip .strip-btn',
+  'cartes phrase': '#strip-cards button.card',
+  catégories: '.talk-cats .talk-cat',
+  aides: '.rail-help .rail-chip',
+  'mots rapides': '.rail-cards .quick-card',
+  grille: 'main .grid button.card',
+  espaces: '#spaces .space-btn',
+};
+const PHRASE_COMMENCEE = { ...RANGEES, toilettes: '#toilet', parent: '#lock', calme: '#calm' };
+// Sur téléphone (600 px au plus), ces trois groupes sont cachés exprès : les mêmes mots sont dans la grille.
+const GRAND_ECRAN = ['départs', 'aides', 'mots rapides'];
+const groupesVides = (page, vus) => Object.keys(vus)
+  .filter((label) => !vus[label] && (page.viewportSize().width > 600 || !GRAND_ECRAN.includes(label)));
+
 test('TAcc-06 — les cibles de l’enfant font au moins 44 × 44 pixels', async ({ page }) => {
-  await startSeeded(page);
+  await startSeeded(page, { shortcuts: ['toilets', 'pause', 'calme'] });
   await openTalk(page);
-  await visibleCards(page).nth(0).click();
-  await visibleCards(page).nth(1).click();
-  await expect(page.locator(STRIP_CARD)).toHaveCount(2);
-  const failures = await page.evaluate(() => {
-    const groups = {
-      phrase: '#strip .strip-btn',
-      'cartes phrase': '#strip-cards button.card',
-      catégories: '.talk-cats .talk-cat',
-      aides: '.rail-help .rail-chip',
-      'mots rapides': '.rail-cards .quick-card',
-      grille: 'main .grid button.card',
-      départs: '.talk-start .card.starter',
-      espaces: '#spaces .space-btn',
-      toilettes: '#toilet',
-      parent: '#lock',
-      calme: '#calm',
-    };
+  const mesurer = (cibles) => page.evaluate((groups) => {
     const small = [];
+    const vus = {};
     for (const [label, selector] of Object.entries(groups)) {
+      vus[label] = 0;
       for (const element of document.querySelectorAll(selector)) {
         const style = getComputedStyle(element);
         if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
         const rect = element.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) continue;
+        vus[label] += 1;
         if (rect.width < 43.5 || rect.height < 43.5) {
           small.push(`${label} ${element.id || element.className}: ${rect.width}×${rect.height}`);
         }
       }
     }
-    return small;
-  });
-  expect(failures).toEqual([]);
+    return { small, vus };
+  }, cibles);
+  const avant = await mesurer(PHRASE_VIDE);
+  await visibleCards(page).nth(0).click();
+  await visibleCards(page).nth(1).click();
+  await expect(page.locator(STRIP_CARD)).toHaveCount(2);
+  const apres = await mesurer(PHRASE_COMMENCEE);
+  for (const { small, vus } of [avant, apres]) {
+    expect(groupesVides(page, vus), 'groupes où rien n’a été mesuré').toEqual([]);
+    expect(small).toEqual([]);
+  }
 });
 
 test('TAcc-07 — les cibles gardent au moins 8 pixels entre elles et ne se chevauchent pas', async ({ page }) => {
   await startSeeded(page);
   await openTalk(page);
-  await visibleCards(page).nth(0).click();
-  await visibleCards(page).nth(1).click();
-  await expect(page.locator(STRIP_CARD)).toHaveCount(2);
-  const failures = await page.evaluate(() => {
-    const groups = {
-      phrase: '#strip .strip-btn',
-      'cartes phrase': '#strip-cards button.card',
-      catégories: '.talk-cats .talk-cat',
-      aides: '.rail-help .rail-chip',
-      'mots rapides': '.rail-cards .quick-card',
-      grille: 'main .grid button.card',
-      départs: '.talk-start .card.starter',
-      espaces: '#spaces .space-btn',
-    };
+  const mesurer = (cibles, auRepos) => page.evaluate(([groups, repos]) => {
     const problems = [];
+    const vus = {};
     for (const [label, selector] of Object.entries(groups)) {
       const rects = [...document.querySelectorAll(selector)].map((element) => element.getBoundingClientRect())
         .filter((rect) => rect.width > 0 && rect.height > 0);
+      vus[label] = rects.length;
       for (let i = 0; i < rects.length; i += 1) {
         for (let j = i + 1; j < rects.length; j += 1) {
           const a = rects[i]; const b = rects[j];
           const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
           const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
           if (overlapX > 0.5 && overlapY > 0.5) problems.push(`${label}: chevauchement`);
+          // Lot AL (T01) : l'écart se mesure aussi de haut en bas. Avant le premier toucher : une carte touchée s'enfonce de 2 px.
+          else if (repos && overlapX > 0.5 && -overlapY < 7.5) problems.push(`${label}: écart vertical ${(-overlapY).toFixed(1)}px`);
         }
       }
       const rows = new Map();
@@ -262,9 +262,17 @@ test('TAcc-07 — les cibles gardent au moins 8 pixels entre elles et ne se chev
         }
       }
     }
-    return problems;
-  });
-  expect(failures).toEqual([]);
+    return { problems, vus };
+  }, [cibles, auRepos]);
+  const avant = await mesurer(PHRASE_VIDE, true);
+  await visibleCards(page).nth(0).click();
+  await visibleCards(page).nth(1).click();
+  await expect(page.locator(STRIP_CARD)).toHaveCount(2);
+  const apres = await mesurer(RANGEES, false);
+  for (const { problems, vus } of [avant, apres]) {
+    expect(groupesVides(page, vus), 'groupes où rien n’a été mesuré').toEqual([]);
+    expect(problems).toEqual([]);
+  }
 });
 
 test('TAcc-08 — Tab atteint une carte et les flèches déplacent le focus avec un anneau visible', async ({ page }) => {
@@ -369,6 +377,8 @@ test('TAcc-12 — le parent met en pause et reprend avec le même bouton', async
   await expect(pause).toHaveText('▶ Reprendre');
   await expect(pause).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.pause-banner')).toBeVisible();
+  // Lot AL (T01) : les réglages ouverts peuvent couvrir la carte ; le doigt ne prouve alors rien. On regarde aussi l'écran gelé.
+  expect(await page.evaluate(() => document.querySelector('#view').inert)).toBe(true);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator(STRIP_CARD)).toHaveCount(0);
   await pause.click();
@@ -410,7 +420,7 @@ test('TAcc-14 — l’export CSV reste local et porte un nom neutre', async ({ p
   for await (const chunk of await download.createReadStream()) chunks.push(Buffer.from(chunk));
   const content = Buffer.concat(chunks).toString('utf8');
   expect(content.startsWith('\uFEFF')).toBe(true);
-  expect(content.length).toBeGreaterThan(0);
+  expect(content.slice(1).split('\r\n')[0]).toBe('id;ts;day;wordIds;source;mode;lang;page;session;mots_fr;mots_dr');
   expect(content).not.toMatch(/https?:\/\//i);
   expect(external).toEqual([]);
 });
@@ -440,6 +450,21 @@ test('TAcc-15 — la grille imprimée tient sur A4 et garde des cases d’au moi
   await expect(area).toHaveCount(1);
   await page.emulateMedia({ media: 'print' });
   await expect(area.locator('.print-grid-sheet').first()).toBeVisible();
+  // Lot AL (T01) : « tient sur A4 » se mesure. Une feuille de 210 × 297 mm, et chaque case entière dedans.
+  await expect(area.locator('.print-grid-sheet')).toHaveCount(1);
+  const feuille = await area.locator('.print-grid-sheet').evaluate((sheet) => {
+    const cadre = sheet.getBoundingClientRect();
+    const cases = [...sheet.querySelectorAll('.print-cell:not(.print-cell-empty)')].map((c) => c.getBoundingClientRect());
+    return {
+      width: cadre.width,
+      height: cadre.height,
+      cases: cases.length,
+      dehors: cases.filter((c) => c.left < cadre.left || c.right > cadre.right || c.top < cadre.top || c.bottom > cadre.bottom).length,
+    };
+  });
+  expect(feuille.width).toBeLessThanOrEqual(mmToPx(210) + 2);
+  expect(feuille.height).toBeLessThanOrEqual(mmToPx(297) + 2);
+  expect(feuille).toMatchObject({ cases: 8, dehors: 0 });
   const cell = await page.locator('.print-cell:not(.print-cell-empty)').first().boundingBox();
   expect(cell).not.toBeNull();
   expect(cell.width).toBeGreaterThanOrEqual(mmToPx(30) - 2);
@@ -518,7 +543,7 @@ test('TAcc-16 — le thème Doux garde un contraste lisible et aucun rouge, clai
         return rect.width > 0 && rect.height > 0 && style.display !== 'none'
           && style.visibility !== 'hidden' && Number(style.opacity) > 0;
       };
-      const reds = []; const contrast = [];
+      const reds = []; const contrast = []; let mesures = 0;
       const elements = [document.body, ...document.querySelectorAll('body *')].filter(visible);
       for (const element of elements) {
         const style = getComputedStyle(element);
@@ -534,14 +559,17 @@ test('TAcc-16 — le thème Doux garde un contraste lisible et aucun rouge, clai
           const front = blend(foreground, behind);
           const first = luminance(front); const second = luminance(behind);
           const ratio = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+          mesures += 1;
           if (ratio < 4.5) contrast.push(`${element.tagName}.${element.className}: ${ratio.toFixed(2)}`);
         }
       }
-      return { reds, contrast, theme: document.documentElement.getAttribute('data-theme') };
+      return { reds, contrast, mesures, theme: document.documentElement.getAttribute('data-theme') };
     });
     expect(audit.theme).toBe('doux');
     expect(audit.reds, `${colorScheme} — rouge`).toEqual([]);
     expect(audit.contrast, `${colorScheme} — contraste`).toEqual([]);
+    // Un texte posé sur une image ou un dégradé n'est pas mesurable : il faut qu'il en reste assez pour que le test dise quelque chose.
+    expect(audit.mesures, `${colorScheme} — textes mesurés`).toBeGreaterThan(20);
   }
 });
 
@@ -589,6 +617,7 @@ test('TAcc-18 — un changement d’écran ne déplace jamais les cartes sans l�
       .map((card) => ({ id: card.id, gridRow: card.gridRow, gridCol: card.gridCol, positions: card.positions }));
   });
   const before = await snapshot();
+  expect(before).toHaveLength(8); // deux rangées de quatre : une liste vide serait toujours « inchangée »
   await page.reload();
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   expect(await snapshot()).toEqual(before);

@@ -158,7 +158,7 @@ assert.match(css, /prefers-reduced-motion: reduce/, 'le mouvement réduit du sys
 assert.match(css, /html\.motion-reduced/, 'le réglage « mouvement réduit » de l’application est respecté');
 assert.match(css, /44px/, 'les cibles tactiles font au moins 44 px');
 assert.doesNotMatch(css, /(margin|padding|border)-(left|right)\s*:/, 'aucune marge ou bordure gauche/droite en dur (RTL)');
-assert.doesNotMatch(css, /(^|\n)\s*(left|right)\s*:/, 'aucun décalage gauche/droite en dur (RTL)');
+assert.doesNotMatch(css, /(^|[{;\s])(left|right)\s*:/, 'aucun décalage gauche/droite en dur (RTL), même écrit sur une seule ligne');
 
 // Les trois fichiers d'atelier existent réellement à côté du hub.
 for (const file of LOT) assert.ok(exists(file), `${file} existe`);

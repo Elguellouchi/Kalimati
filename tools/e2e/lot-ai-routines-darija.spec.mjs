@@ -1,5 +1,6 @@
 // Lot AI : en darija, chaque étape de chaque routine s'affiche en darija et se dit avec le même texte (capture d'Aziz du 22/12/2026 : les dents).
 import { test, expect } from '@playwright/test';
+import { SANS_CACHES, disableOfflineCache } from './support.mjs';
 
 const etapes = async (page, lang) => {
   await page.addInitScript(() => {
@@ -29,6 +30,7 @@ const etapes = async (page, lang) => {
       window.voix.length = 0;
       board.element.querySelector('.step').click();
       for (let i = 0; i < 40 && !window.voix.length; i += 1) await new Promise((r) => { setTimeout(r, 50); });
+      await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }); // l'écran se traduit juste après l'affichage
       const son = window.voix[0] || '';
       out.push({ fr: one[1], vu: board.element.querySelector('.label').textContent, darija: (one[2] && one[2].ar) || phraseDarija(one[1]), son, dit: index[son.replace('dr/', '')] || son.replace('téléphone ', '') });
       board.element.remove();
@@ -40,6 +42,9 @@ const etapes = async (page, lang) => {
 const nu = (t) => String(t).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"()]/g, ' ').replace(/\s+/g, ' ').trim();
 
 test.use({ serviceWorkers: 'block' });
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+});
 
 test('darija : chaque étape des routines s’affiche et se dit en darija quand elle existe', async ({ page }) => {
   test.setTimeout(120000);
@@ -60,5 +65,12 @@ test('arabe : les étapes restent en arabe classique', async ({ page }) => {
   test.setTimeout(120000);
   const liste = await etapes(page, 'ar');
   const { STEPS_AR } = await import('../../modules/arabe-repli.js');
-  for (const e of liste) if (STEPS_AR[e.fr]) expect.soft(e.vu, e.fr).toBe(STEPS_AR[e.fr]);
+  expect(liste.length).toBeGreaterThan(45);
+  // Lot AL (T01) : si les noms français des étapes changent, plus aucune étape n'était comparée et l'essai restait vert.
+  expect(liste.filter((e) => STEPS_AR[e.fr]).length).toBeGreaterThan(45);
+  for (const e of liste) {
+    if (STEPS_AR[e.fr]) expect.soft(e.vu, e.fr).toBe(STEPS_AR[e.fr]);
+    expect.soft(e.vu, `${e.fr} : français`).not.toMatch(/[A-Za-z\u00C0-\u024F]{2}/);
+    if (e.son.startsWith('téléphone')) expect.soft(nu(e.dit), `${e.fr} : le son suit le texte`).toBe(nu(e.vu));
+  }
 });

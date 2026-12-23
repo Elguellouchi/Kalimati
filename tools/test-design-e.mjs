@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP_VERSION } from '../modules/version.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -66,9 +67,13 @@ lacks(cabinet, /`Fiche de suivi · \$\{single\.label\}`/, 'la fiche imprimée ne
 has(cabinet, /h\('td', \{\}, row\.code\)/, 'le bilan collectif imprimé doit afficher le code');
 lacks(cabinet, /h\('td', \{\}, row\.label\)/, 'le bilan collectif imprimé ne doit pas afficher le surnom local');
 has(cabinet, /l'impression ne porte que le code pseudonymisé/, 'la raison de l’impression pseudonymisée doit être écrite');
+// Toute la fonction d'impression : le surnom ne doit y passer sous aucune forme (« 🦊 surnom », titre de la feuille, nom du fichier…).
+const impression = cabinet.slice(cabinet.indexOf('  function printReport('), cabinet.indexOf('\n  }\n', cabinet.indexOf('  function printReport(')));
+has(impression, /imprimerFeuille\(area/, 'la fonction d’impression doit être retrouvée en entier');
+lacks(impression, /\blabel\b|\.emoji\b/, 'aucune feuille imprimée ne doit contenir le surnom ni l’image du dossier');
 
 // 5. La chaîne de tests inclut ce contrôle.
 has(pkg.scripts.test, /node tools\/test-design-e\.mjs/, 'package.json doit lancer test-design-e.mjs');
-assert.equal(pkg.version, '11.06', 'package.json doit être en version 11.06');
+assert.equal(`v${pkg.version}`, APP_VERSION, 'package.json doit suivre la version de l’application');
 
 console.log('✅ Lot design E : dénominateurs, période, graphique étiqueté, squelette et cabinet pseudonymisé vérifiés.');

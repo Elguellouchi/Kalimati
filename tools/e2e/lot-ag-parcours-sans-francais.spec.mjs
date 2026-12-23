@@ -3,8 +3,12 @@
 // toujours un jeu d'abord, ce qui mettait la bonne langue. Ici, on part de l'accueil, sans passer par un jeu.
 // Le témoin regarde chaque image dessinée : un message qui passe une demi-seconde est vu aussi.
 import { test, expect } from '@playwright/test';
+import { SANS_CACHES, disableOfflineCache } from './support.mjs';
 
 test.use({ serviceWorkers: 'block' });
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
+});
 
 // Faux téléphone et témoin, posés avant l'application.
 const poser = (page) => page.addInitScript(() => {
@@ -50,6 +54,9 @@ const verdict = async (page, etape) => {
   expect.soft(vus, `${etape} : français à l’écran`).toEqual([]);
   expect.soft(dits, `${etape} : français dit`).toEqual([]);
   expect.soft(sons, `${etape} : enregistrement français`).toEqual([]);
+  // Lot AL (T01) : une phrase restée en français n'est pas dite du tout en darija ou en arabe. Ce silence passait pour un bon résultat.
+  const muettes = await page.evaluate(async () => (await import('/speech.js')).textesFrancaisNonDits());
+  expect.soft(muettes, `${etape} : phrase pas traduite, donc jamais dite`).toEqual([]);
   await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; });
 };
 const toucher = (page, selector, n = 0) => page.locator(selector).nth(n).dispatchEvent('click');
@@ -121,6 +128,7 @@ for (const lang of ['dr', 'ar']) {
       await page.waitForTimeout(350);
       if (await page.locator('.kid-overlay').count()) await page.evaluate(() => document.querySelector('.kid-overlay').click());
     }
+    await expect(page.locator('.sched-row:not(.done)'), 'toutes les étapes sont cochées').toHaveCount(0);
     await page.waitForTimeout(1500);
     await verdict(page, 'routine finie');
   });
@@ -148,6 +156,7 @@ for (const lang of ['dr', 'ar']) {
       await page.locator('#essai .btn.primary').last().dispatchEvent('click');
       await page.waitForTimeout(250);
     }
+    await expect(page.locator('#essai .story-page'), 'l’histoire est allée jusqu’à la fin').toHaveCount(0);
     await verdict(page, 'histoire finie');
     await page.evaluate(async (l) => {
       const spaces = await import('/modules/spaces.js'); const db = await import('/db.js');
@@ -172,13 +181,9 @@ for (const lang of ['dr', 'ar']) {
     await poser(page);
     await accueil(page, 'fr');
     await page.evaluate(() => { window.temoin = false; });
-    await toucher(page, `[data-lang-choice="${lang}"]`).catch(() => {});
-    await page.evaluate(async (l) => {
-      const { getActiveLang } = await import('/modules/section-i18n.js');
-      if (getActiveLang() !== l) document.getElementById('btn-lang')?.click();
-    }, lang);
-    const choix = page.locator('.lang-dialog .lang-choice');
-    if (await choix.count()) await page.locator(`.lang-dialog .lang-choice[lang^="ar"]`).nth(lang === 'dr' ? 0 : 1).dispatchEvent('click');
+    // Lot AL (T01) : le vrai geste, le bouton de langue puis la fenêtre. Avant, l'essai touchait un bouton caché des réglages et avalait l'erreur.
+    await toucher(page, '#btn-lang');
+    await toucher(page, `.lang-dialog .lang-choice[lang="${lang === 'dr' ? 'ar-MA' : 'ar-SA'}"]`);
     await expect.poll(() => page.evaluate(async () => (await import('/modules/section-i18n.js')).getActiveLang())).toBe(lang);
     await page.waitForTimeout(1500);
     await page.evaluate(() => { window.vus.clear(); window.dits.length = 0; window.sons.length = 0; window.temoin = true; });
@@ -202,9 +207,12 @@ for (const lang of ['dr', 'ar']) {
       holder.append((await import('/modules/voice-mask.js')).voiceMaskWorkshop({ onCleanup() {} }));
     });
     await expect(page.locator('#essai .voice-mask')).toBeVisible();
-    for (const b of await page.locator('#essai button').all()) { await b.dispatchEvent('click'); await page.waitForTimeout(80); }
+    const masques = await page.locator('#essai button').all();
+    expect(masques.length).toBeGreaterThan(0);
+    for (const b of masques) { await b.dispatchEvent('click'); await page.waitForTimeout(80); }
     await verdict(page, 'atelier des masques');
   });
+
   test(`${lang} : aide, pause, toilettes, coin calme, bande de phrase et cadenas`, async ({ page }) => {
     test.setTimeout(90000);
     await poser(page);
@@ -237,6 +245,7 @@ for (const lang of ['dr', 'ar']) {
     await toucher(page, '.home-grid .tile-talk');
     await expect(page.locator('#grid .card, .grid .card').first()).toBeVisible();
     for (let i = 0; i < 4; i += 1) { await toucher(page, '#grid .card, .grid .card', i); await page.waitForTimeout(200); }
+    await expect(page.locator('#strip-cards button.card'), 'la phrase contient des mots').not.toHaveCount(0);
     await page.evaluate(async () => {
       for (const b of document.querySelectorAll('.strip-btn, #strip button')) { if (b.id !== 'btn-lang' && b.offsetParent) { b.click(); await new Promise((r) => { setTimeout(r, 250); }); } }
     });

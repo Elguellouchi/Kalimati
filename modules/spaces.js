@@ -326,6 +326,7 @@ export function createNavigator(app) {
     .catch((error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_autocollant:${error?.name || 'error'}`, { module: 'modules/spaces.js', sev: 'warn' }));
   // Lot AL (A09-31) : seules les réussites de cette mission comptent. Avant, trois appuis sur « Toilettes » donnaient l'ami du jeu.
   const missionReward = (friendId, compte = (trial) => trial.meta?.source !== 'bouton') => {
+    if (isStudyMode()) return null; // Lot AL (T08-07) : mode étude = pas d'autocollant, comme pour les étoiles
     const holder = h('div', { class: 'friend-reward-slot' });
     let count = 0;
     const off = onTrial((trial) => {

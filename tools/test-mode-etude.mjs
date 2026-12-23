@@ -9,14 +9,16 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSource } from './app-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFile(path.join(ROOT, rel), 'utf8');
-const FORBIDDEN = /\b(validé|validée|validés|soigne|soigner|diagnostic|thérapie)\b/i;
+// Lecture T08 : \b ne connaît pas les lettres accentuées, donc « validé » n'était jamais trouvé. On regarde les vraies lettres autour du mot.
+const FORBIDDEN = /(?<!\p{L})(validé|validée|validés|soigne|soigner|diagnostic|thérapie)(?!\p{L})/iu;
+assert.match('outil validé par', FORBIDDEN, 'le filtre des mots interdits doit voir « validé »');
 
 if (typeof globalThis.Element === 'undefined') {
   globalThis.Element = class {};
@@ -44,9 +46,12 @@ const spaces = await read('modules/spaces.js');
 const talkTools = await read('modules/talk-tools.js');
 const stripController = await read('modules/strip-controller.js');
 const voicePacks = await read('modules/voice-packs.js');
-const rewards = await read('modules/rewards-kids.js');
+const rewardsKids = await import(pathToFileURL(path.join(ROOT, 'modules/rewards-kids.js')).href);
+const moduleNames = (await readdir(path.join(ROOT, 'modules'))).filter((name) => name.endsWith('.js'));
 const about = await read('modules/about.js');
-const cloudSync = await read('modules/cloud-sync.js');
+// Tout le code qui compose le paquet de synchro (cloud-sync.js est découpé depuis le Lot AL).
+const syncNames = [...moduleNames.filter((name) => /^sync-/.test(name)), 'cloud-sync.js', 'donnees-famille.js'];
+const syncSources = await Promise.all(syncNames.map(async (name) => [name, await read(`modules/${name}`)]));
 const cloudCohort = await read('modules/cloud-cohort.js');
 const dashboard = await read('modules/dashboard.js');
 const dashboardVoix = await read('modules/dashboard-voix.js');
@@ -75,6 +80,8 @@ check('L8-01 : le réglage est local, hors sauvegarde et hors synchro', () => {
   const exported = appAll.match(/const EXPORTED_SETTINGS = \[([\s\S]*?)\];/);
   assert.ok(exported, 'EXPORTED_SETTINGS introuvable dans app.js');
   assert.equal(exported[1].includes(study.STUDY_MODE_KEY), false, 'le mode étude ne doit pas être sauvegardé');
+  assert.ok(syncSources.length >= 5, 'les fichiers de la synchro doivent être trouvés');
+  for (const [name, code] of syncSources) assert.doesNotMatch(code, /studyMode|STUDY_MODE_KEY/, `${name} : le mode étude ne part pas dans la synchro`);
   const source = readSource('modules/study-mode.js');
   assert.doesNotMatch(source, /\bfetch\s*\(|XMLHttpRequest|supabase/i, 'aucune requête réseau');
   assert.doesNotMatch(source, FORBIDDEN, 'aucun mot interdit (G-05)');
@@ -103,6 +110,10 @@ check('L8-02 : jeux, jardin, habits, étoiles, masque et ballon sont dans la lis
   for (const zone of ['session', 'garden', 'wardrobe', 'stars', 'mask', 'balloons']) {
     assert.equal(study.ZONES_JEU_CACHEES_ETUDE.includes(zone), true, `${zone} doit être caché en mode étude`);
   }
+  // Lecture T08 : cette liste ne pilote aucun écran. Ce qui cache vraiment : les espaces « Jeux » et « Ateliers » (masque, ballon), fermés ici.
+  assert.equal(study.isStudyMode(), true, 'le mode étude est allumé pour ce contrôle');
+  for (const espace of ['session', 'clinique']) assert.equal(study.spaceVisibleInStudy(espace), false, `espace « ${espace} » fermé en mode étude`);
+  assert.match(views, /const id = state\.parent \|\| spaceVisibleInStudy\(asked\) \? asked : 'home';/, 'openSpace renvoie à l’accueil quand l’espace demandé est caché');
 });
 
 check('L8-02 : la barre d’espaces, l’accueil et les étoiles suivent le mode (rien n’est supprimé)', () => {
@@ -112,8 +123,20 @@ check('L8-02 : la barre d’espaces, l’accueil et les étoiles suivent le mode
   assert.match(spaces, /isStudyMode\(\) \? null : starBar\(/, 'la barre des étoiles est retirée en mode étude');
 });
 
-check('L8-02 : les étoiles, le jardin et les habits ne s’ouvrent pas en mode étude', () => {
-  assert.match(rewards, /export function addStar\(\)[\s\S]{0,120}if \(isStudyMode\(\)\) return false/, 'addStar doit être neutralisé en mode étude');
+await asyncCheck('L8-02 : les étoiles, le jardin et les habits ne s’ouvrent pas en mode étude', async () => {
+  // Lecture T08 : la vraie fonction addStar est appelée. Avant, seul son texte était cherché.
+  assert.equal(study.isStudyMode(), true);
+  const before = rewardsKids.rewardState().total;
+  assert.equal(rewardsKids.addStar(), false, 'mode étude : aucune étoile');
+  assert.equal(rewardsKids.rewardState().total, before, 'mode étude : le total ne bouge pas');
+  await study.setStudyMode(false);
+  assert.equal(rewardsKids.addStar(), true, 'hors mode étude : l’étoile est donnée');
+  assert.equal(rewardsKids.rewardState().total, before + 1);
+  await study.setStudyMode(true);
+  // Le jardin et les habits s'ouvrent seulement depuis la barre des étoiles, retirée en mode étude (contrôle précédent).
+  for (const name of moduleNames.filter((item) => item !== 'rewards-kids.js')) {
+    assert.doesNotMatch(await read(`modules/${name}`), /\b(openGarden|openWardrobe|openStickerPicker)\s*\(/, `${name} n’ouvre ni le jardin, ni les habits, ni les autocollants`);
+  }
 });
 
 // ---------- L8-03 : Parler sans récompense, dans tous les modes ----------

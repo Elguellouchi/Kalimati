@@ -78,12 +78,67 @@ function readFormat(modules, size) {
   const expected = ((data << 10) | rem) ^ 0x5412;
   assert.equal(bits >>> 0, expected >>> 0, 'BCH du format QR valide');
   assert.equal(data >>> 3, 0, 'niveau de correction M (bits 00)');
+  let copie = 0;
+  for (let i = 0; i < 8; i += 1) copie |= modules[8 * size + (size - 1 - i)] << i;
+  for (let i = 8; i < 15; i += 1) copie |= modules[(size - 15 + i) * size + 8] << i;
+  assert.equal(copie, bits, 'les deux copies du format sont identiques');
   return data & 7;
+}
+
+// ---------- Lecture T08 : ce qu'une vraie caméra exige, et que le décodeur ne regardait pas ----------
+// Correction Reed-Solomon, sur GF(256) avec des tables de puissances (une autre méthode que celle du générateur).
+const EXP = new Uint8Array(510);
+const LOG = new Uint8Array(256);
+for (let i = 0, x = 1; i < 255; i += 1) { EXP[i] = x; EXP[i + 255] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11D; }
+function verifierCorrection(bloc, eccLen) {
+  for (let racine = 0; racine < eccLen; racine += 1) {
+    let somme = 0;
+    for (const octet of bloc) somme = (somme ? EXP[LOG[somme] + racine] : 0) ^ octet;
+    assert.equal(somme, 0, 'octets de correction justes : sinon aucun téléphone ne lit ce QR');
+  }
+}
+
+// Les repères que la caméra cherche : trois grands carrés, lignes en pointillés, petits carrés, module noir, version (deux copies).
+function verifierReperes(version, size, modules) {
+  const noir = (x, y) => modules[y * size + x] === 1;
+  for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]]) {
+    for (let dy = -4; dy <= 4; dy += 1) {
+      for (let dx = -4; dx <= 4; dx += 1) {
+        if (cx + dx < 0 || cy + dy < 0 || cx + dx >= size || cy + dy >= size) continue;
+        const dist = Math.max(Math.abs(dx), Math.abs(dy));
+        assert.equal(noir(cx + dx, cy + dy), dist !== 2 && dist !== 4, 'grand carré de repérage dessiné');
+      }
+    }
+  }
+  for (let i = 8; i < size - 8; i += 1) assert.ok(noir(6, i) === (i % 2 === 0) && noir(i, 6) === (i % 2 === 0), 'ligne en pointillés dessinée');
+  const align = alignPositions(version);
+  const last = align.length - 1;
+  align.forEach((x, i) => align.forEach((y, j) => {
+    if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) return;
+    for (let dy = -2; dy <= 2; dy += 1) {
+      for (let dx = -2; dx <= 2; dx += 1) assert.equal(noir(x + dx, y + dy), Math.max(Math.abs(dx), Math.abs(dy)) !== 1, 'petit carré d’alignement dessiné');
+    }
+  }));
+  assert.ok(noir(8, size - 8), 'module noir présent');
+  if (version >= 7) {
+    let droite = 0; let bas = 0;
+    for (let i = 0; i < 18; i += 1) {
+      const a = size - 11 + (i % 3); const b = Math.floor(i / 3);
+      droite |= Number(noir(a, b)) << i;
+      bas |= Number(noir(b, a)) << i;
+    }
+    assert.equal(droite, bas, 'les deux copies de la version sont identiques');
+    assert.equal(droite >>> 12, version, 'numéro de version écrit dans le QR');
+    let reste = droite;
+    for (let i = 17; i >= 12; i -= 1) if (reste & (1 << i)) reste ^= 0x1F25 << (i - 12);
+    assert.equal(reste, 0, 'BCH de la version valide');
+  }
 }
 
 function decodeQr({ size, modules }) {
   assert.equal((size - 17) % 4, 0, 'taille de QR cohérente');
   const version = (size - 17) / 4;
+  verifierReperes(version, size, modules);
   const func = functionMap(version, size);
   const mask = readFormat(modules, size);
   const cells = modules.slice();
@@ -129,7 +184,11 @@ function decodeQr({ size, modules }) {
   }
   const data = [];
   for (const block of blocks) data.push(...block);
-  // Le reste (octets de correction) n'est pas nécessaire pour relire le texte.
+  // Lecture T08 : le reste, ce sont les octets de correction. Un téléphone les vérifie : une seule erreur de calcul et le QR est illisible.
+  assert.equal(total - pos, numBlocks * eccLen, 'nombre d’octets de correction');
+  const corrections = blocks.map(() => []);
+  for (let i = 0; i < eccLen; i += 1) for (let j = 0; j < numBlocks; j += 1) { corrections[j].push(words[pos]); pos += 1; }
+  blocks.forEach((block, j) => verifierCorrection([...block, ...corrections[j]], eccLen));
 
   let cursor = 0;
   const readBits = (count) => {
@@ -154,6 +213,15 @@ for (const sample of samples) {
   const matrix = qrMatrix(sample);
   assert.equal(decodeQr(matrix), sample, `QR relu : ${sample.slice(0, 24)}…`);
 }
+// Lecture T08 : toutes les tailles de QR qu'une partie peut demander (jusqu'à 1 000 caractères, plus l'en-tête et le numéro).
+const taillesVues = new Set();
+for (let longueur = 10; longueur <= 1020; longueur += 10) {
+  const texte = `${QR_PREFIX}:`.padEnd(longueur, 'aB3_-x');
+  const matrix = qrMatrix(texte);
+  taillesVues.add((matrix.size - 17) / 4);
+  assert.equal(decodeQr(matrix), texte, `QR relu : ${longueur} caractères`);
+}
+assert.ok(taillesVues.size >= 18, `tailles de QR essayées : ${[...taillesVues].join(', ')}`);
 ok('QR : matrice relue à l’identique (latin, long, ponctuation, lettres arabes)');
 
 // ---------- 2. Grille courte : une seule partie ----------
@@ -229,19 +297,25 @@ await assert.rejects(
   (error) => error.qr === true && error.missing.length === 1,
   'il manque un morceau : message calme',
 );
-const contradictory = [...many.parts, `${QR_PREFIX}:2/${many.total}:AAAA`];
-assert.throws(() => assembleParts(extractQrParts(contradictory.join('\n'))), (error) => error.qr === true, 'deux morceaux contradictoires refusés');
+// Lecture T08 : même numéro de grille, morceau différent. Avant, le faux morceau n'avait pas de numéro : il était refusé pour une autre raison.
+const contradictory = [...many.parts, many.parts[1].replace(/:[A-Za-z0-9_-]+\./, ':AAAA.')];
+assert.throws(() => assembleParts(extractQrParts(contradictory.join('\n'))), (error) => error.qr === true && /se contredisent/.test(error.message), 'deux morceaux contradictoires refusés');
+const etranger = [...many.parts, `${QR_PREFIX}:2/${many.total}:AAAA`];
+assert.throws(() => assembleParts(extractQrParts(etranger.join('\n'))), (error) => error.qr === true && /même grille/.test(error.message), 'un morceau d’une autre grille est refusé');
 const forged = `${QR_PREFIX}:1/1:${'A'.repeat(Math.ceil((QR_MAX_BYTES * 4) / 3) + 32)}`;
 await assert.rejects(() => decodeQrText(forged), (error) => error.qr === true && /100 Ko/.test(error.message), 'au-delà de 100 Ko : refus calme');
 ok('réception : parties manquantes, contradictoires ou trop grosses = message calme');
 
 // ---------- 5. Validation stricte de la structure ----------
 const bad = (data) => `${QR_PREFIX}:1/1:r${Buffer.from(`${JSON.stringify(data)}`, 'utf8').toString('base64url')}`;
-await assert.rejects(() => decodeQrText(bad({ v: 9, c: 4, b: [[1, 1, 'X']] })), (error) => error.qr === true, 'version inconnue refusée');
-await assert.rejects(() => decodeQrText(bad({ v: 1, c: 99, b: [[1, 1, 'X']] })), (error) => error.qr === true, 'grille trop large refusée');
-await assert.rejects(() => decodeQrText(bad({ v: 1, c: 4, b: [] })), (error) => error.qr === true, 'grille vide refusée');
-await assert.rejects(() => decodeQrText(bad({ v: 1, c: 4, b: [[1, 1, 42]] })), (error) => error.qr === true, 'libellé non texte refusé');
-await assert.rejects(() => decodeQrText(bad({ v: 1, c: 4, b: [[1, 1, 'X']].concat(Array.from({ length: QR_MAX_BUTTONS }, () => [1, 1, 'Y'])) })), (error) => error.qr === true, 'plus de 500 boutons refusé');
+// Lecture T08 : la même fabrique donne d'abord une grille correcte, acceptée ; ensuite chaque refus doit venir de la bonne règle.
+const refus = (motif) => (error) => error.qr === true && motif.test(error.message);
+assert.deepEqual((await decodeQrText(bad({ v: 1, c: 20, b: [[1, 20, 'X']] }))).b, [{ r: 1, c: 20, label: 'X', id: '' }], 'témoin : une grille correcte de 20 colonnes est acceptée');
+await assert.rejects(() => decodeQrText(bad({ v: 9, c: 4, b: [[1, 1, 'X']] })), refus(/version de grille/), 'version inconnue refusée');
+await assert.rejects(() => decodeQrText(bad({ v: 1, c: 21, b: [[1, 1, 'X']] })), refus(/taille de la grille/), 'grille trop large refusée');
+await assert.rejects(() => decodeQrText(bad({ v: 1, c: 4, b: [] })), refus(/aucune carte/), 'grille vide refusée');
+await assert.rejects(() => decodeQrText(bad({ v: 1, c: 4, b: [[1, 1, 42]] })), refus(/carte invalide/), 'libellé non texte refusé');
+await assert.rejects(() => decodeQrText(bad({ v: 1, c: 4, b: [[1, 1, 'X']].concat(Array.from({ length: QR_MAX_BUTTONS }, () => [1, 1, 'Y'])) })), refus(/maximum 500/), 'plus de 500 boutons refusé');
 await assert.rejects(() => decodeQrText('<html><script>alert(1)</script></html>'), (error) => error.qr === true, 'HTML refusé');
 assert.equal(safeVisualId('emotion:content'), 'emotion:content');
 assert.equal(safeVisualId('https://exemple.test/x.png'), '', 'une adresse n’est jamais un identifiant');

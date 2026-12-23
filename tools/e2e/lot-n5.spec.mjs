@@ -10,7 +10,7 @@
 // Le marqueur FAMILY_KEY_MARKER ne doit apparaître ni dans le stockage restant, ni dans une URL.
 // Le serveur Supabase est simulé par page.route : aucune requête réelle ne sort de la machine.
 import { test, expect } from '@playwright/test';
-import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK } from './support.mjs';
+import { SANS_CACHES, disableOfflineCache, HOME_TILE_TALK, unlockParent } from './support.mjs';
 
 // Marqueur : une clé familiale factice, reconnaissable, qui ne doit jamais réapparaître.
 const FAMILY_KEY_MARKER = 'KALI-SYNC-N5-E2E-FUITE-4321';
@@ -32,15 +32,6 @@ function watchNetwork(page) {
     if (!local) external.push(request.url());
   });
   return external;
-}
-
-async function unlockParent(page) {
-  await page.locator('#lock').focus();
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(3100);
-  await page.keyboard.up('Space');
-  await expect(page.locator('body')).toHaveClass(/\bparent\b/);
-  await expect(page.locator('#lock')).toHaveAttribute('aria-pressed', 'true');
 }
 
 // Progrès → le détail « Réseau » → le bouton qui ouvre l'écran plein.
@@ -84,6 +75,7 @@ async function seedRelayAndReload(page) {
   await page.reload();
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   await unlockParent(page);
+  await expect(page.locator('#lock')).toHaveAttribute('aria-pressed', 'true');
 }
 
 async function readRelay(page) {
@@ -262,6 +254,8 @@ test.describe('effacement avec faux serveur', () => {
   ])));
   expect(reste).not.toContain(FAMILY_KEY_MARKER);
 
+  // Un seul appel d'effacement, du début à la fin.
+  expect(server.calls).toHaveLength(1);
   // Aucune autre requête n'est sortie du téléphone pendant l'effacement.
   expect(external).toEqual([]);
   });

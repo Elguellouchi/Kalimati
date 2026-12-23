@@ -31,7 +31,7 @@ const badVars = Object.keys(FR).filter((k) => TX_DR[k] && placeholders(TX_DR[k])
 check(!badVars.length, `Variables {…} préservées${badVars.length ? ` — ${badVars.join(', ')}` : ''}`);
 const badEmoji = Object.keys(FR).filter((k) => TX_DR[k] && emojis(TX_DR[k]) !== emojis(FR[k]));
 check(!badEmoji.length, `Emojis préservés${badEmoji.length ? ` — ${badEmoji.join(', ')}` : ''}`);
-const arabic = [...Object.entries(TX_DR), ...Object.entries(GOAL_DR), ...Object.entries(SITUATION_DR)]
+const arabic = [TX_DR, GOAL_DR, SECTION_DR, EMOTION_DR, SITUATION_DR, STORY_DR, ROUTINE_TEXT_DR, THEME_DR].flatMap((table) => Object.entries(table))
   .filter(([, v]) => /[\u0600-\u06FF]/.test(v)).map(([k]) => k);
 check(!arabic.length, `Jeu latin (option parent) sans caractères arabes${arabic.length ? ` — ${arabic.join(', ')}` : ''}`);
 
@@ -58,6 +58,12 @@ for (const [tag, tables] of Object.entries({ DRA: { TX: TX_DRA, GOAL: GOAL_DRA, 
   ecritureOk(tables.TX, `${tag} interface`);
   ecritureOk(tables.SECTION, `${tag} domaines`);
   ecritureOk(tables.GOAL, `${tag} objectifs`);
+  // Émotions, situations, histoires, routines et thèmes étaient importés mais jamais lus : l'enfant les voit pourtant tous les jours.
+  for (const [nom, table, reference] of [['émotions', tables.EMOTION, EMOTION_DR], ['situations', tables.SITUATION, SITUATION_DR], ['histoires', tables.STORY, STORY_DR],
+    ['routines', tables.ROUTINE_TEXT, ROUTINE_TEXT_DR], ['thèmes', tables.THEME, THEME_DR]]) {
+    check(cle(table) === cle(reference), `${tag} ${nom} : mêmes entrées qu'en darija latine (${Object.keys(table).length})`);
+    ecritureOk(table, `${tag} ${nom}`);
+  }
 }
 const arabizi = Object.entries(TX_DRA).filter(([, v]) => /[A-Za-z]\d|\d[A-Za-z]/.test(v)).map(([k]) => k);
 check(!arabizi.length, `Darija en lettres arabes sans chiffres arabizi${arabizi.length ? ` — ${arabizi.join(', ')}` : ''}`);
@@ -75,7 +81,10 @@ check(Object.keys(THEME_DR).length === 4, `4 thèmes d'autocollants traduits (${
 // ne doivent jamais mélanger les deux écritures dans une seule valeur — sinon l'option parent
 // « lettres latines » affiche des caractères arabes, le défaut signalé sur téléphone (« Bit lma »).
 const DATA_FILES = ['modules/ex-hygiene.js', 'modules/ex-schedule.js', 'modules/ex-autonomy.js',
-  'modules/stories.js', 'modules/clinique.js', 'modules/friends.js', 'data.js'];
+  'modules/stories.js', 'modules/clinique.js', 'modules/friends.js', 'data.js',
+  // Lot AL (T05) : les autres fichiers qui portent des colonnes darija montrées à l'enfant.
+  'modules/ex-i18n.js', 'modules/eye-and-packs.js', 'modules/atelier-demo.js', 'modules/core-vocabulary-plan.js', 'modules/morphology-data.js', 'modules/morphology.js',
+  'modules/kid-requests.js', 'modules/spaces.js', 'modules/sky-banner.js', 'modules/amazigh-lexicon-data.js'];
 // Deux libellés d'interface assument le mélange : le bouton de langue et le nom du réglage d'écriture.
 const PERMIS = [/Langue \/ اللغة \/ Language/, /Lettres arabes \(دارجة\)/];
 const melanges = [];

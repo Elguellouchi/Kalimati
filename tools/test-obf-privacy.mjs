@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ARASAAC_LICENSE, MULBERRY_LICENSE, OBF_MAX_FILE_BYTES, OBF_MAX_BUTTONS,
   buildObfBoard, buildObzBytes, isExportableImageSource, parseObfBoard,
-  readObfFile, serializeObf,
+  readObfFile, readZip, serializeObf,
 } from '../modules/obf.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,6 +19,25 @@ const PHOTO_SECRET = 'PHOTO_PRIVEE_DE_L_ENFANT_XYZ';
 const VOICE_SECRET = 'VOIX_PRIVEE_DE_LA_MAMAN_XYZ';
 const VIDEO_SECRET = 'VIDEO_PRIVEE_DU_PAPA_XYZ';
 const CHILD_SECRET = 'PRENOM_SECRET_DU_JOURNAL_XYZ';
+
+// Lecture T08 : dans un .obf, une image voyage en base64, et son texte n'y est donc plus lisible. On cherche aussi le secret en base64
+// (les trois décalages possibles) et en liste de nombres. Avant, une photo partie dans le fichier serait passée inaperçue.
+const formesDe = (secret) => {
+  const bytes = Buffer.from(secret, 'utf8');
+  const enBase64 = [0, 1, 2].map((decalage) => {
+    const debut = decalage ? 3 - decalage : 0;
+    const utile = bytes.subarray(debut, debut + Math.floor((bytes.length - debut) / 3) * 3);
+    return utile.toString('base64');
+  });
+  return [secret, ...enBase64, [...bytes].join(','), JSON.stringify(Object.fromEntries([...bytes].slice(0, 8).map((octet, i) => [i, octet]))).slice(1, -1)];
+};
+const contient = (texte, secret) => { const serre = texte.replace(/\s/g, ''); return formesDe(secret).some((forme) => texte.includes(forme) || serre.includes(forme)); };
+for (const secret of [PHOTO_SECRET, VOICE_SECRET, VIDEO_SECRET, CHILD_SECRET]) {
+  for (const avant of ['', 'a', 'ab']) {
+    assert.ok(contient(`data:image/png;base64,${Buffer.from(`${avant}${secret}zz`).toString('base64')}`, secret), 'la recherche voit un secret écrit en base64');
+  }
+  assert.ok(contient(JSON.stringify({ photo: new TextEncoder().encode(secret) }, null, 2), secret), 'la recherche voit des octets écrits en JSON');
+}
 
 // Une carte comme dans le téléphone : photo, vidéo, voix et journal personnels présents.
 const privateCard = {
@@ -53,15 +72,18 @@ assert.ok(!('photo' in built.board.buttons[0]), 'aucun champ photo dans le bouto
 assert.ok(!('audios' in built.board.buttons[0]), 'aucun champ voix dans le bouton');
 for (const secret of [PHOTO_SECRET, VOICE_SECRET, VIDEO_SECRET, CHILD_SECRET]) {
   assert.ok(!obf.includes(secret), `secret présent dans le .obf : ${secret}`);
-  assert.ok(!Buffer.from(obf).includes(Buffer.from(secret)), `octets personnels dans le .obf : ${secret}`);
+  assert.ok(!contient(obf, secret), `photo ou voix (en base64 ou en octets) dans le .obf : ${secret}`);
 }
 ok('un .obf ne contient ni photo, ni vidéo, ni voix, ni prénom, ni journal');
 
 const obz = buildObzBytes(built.board, built.images);
 const obzUtf8 = Buffer.from(obz).toString('utf8');
 for (const secret of [PHOTO_SECRET, VOICE_SECRET, VIDEO_SECRET, CHILD_SECRET]) {
-  assert.ok(!obzUtf8.includes(secret), `secret présent dans le .obz : ${secret}`);
+  assert.ok(!contient(obzUtf8, secret), `secret présent dans le .obz : ${secret}`);
 }
+// Le .obz ne porte que ces trois fichiers : une photo ajoutée sous un autre nom serait vue ici.
+const fichiersObz = (await readZip(obz)).map((file) => file.name).sort();
+assert.deepEqual(fichiersObz, ['boards/kalimati-prive.obf', 'images/image-1.svg', 'manifest.json'], 'contenu exact du .obz');
 ok(`un .obz (${obz.length} octets) ne contient que manifest, grille et pictogrammes libres`);
 
 // ---------- Lot AL (A18-02) : la carte « Moi » porte le prénom écrit par l'assistant ----------

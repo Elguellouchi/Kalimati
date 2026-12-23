@@ -79,6 +79,12 @@ await check('L’alerte est réservée à Progrès et gardée hors ligne', () =>
   assert.match(dashboard, /from '\.\/storage-warning\.js'/);
   assert.match(dashboard, /storageWarningBox\(nav\)/);
   assert.doesNotMatch(app, /storage-warning/, 'aucun inventaire au démarrage de l’application');
+  // Lecture T08 : app.js est découpé. Aucun autre fichier n'affiche l'alerte, et l'inventaire complet reste dans les écrans adultes.
+  for (const name of fs.readdirSync(path.join(ROOT, 'modules')).filter((item) => item.endsWith('.js') && item !== 'storage-warning.js')) {
+    const code = fs.readFileSync(path.join(ROOT, 'modules', name), 'utf8');
+    if (name !== 'dashboard.js') assert.doesNotMatch(code, /storageWarningBox/, `${name} n’affiche pas l’alerte de stockage`);
+    if (!['dashboard.js', 'storage-screen.js'].includes(name)) assert.doesNotMatch(code, /collectMediaTotals/, `${name} ne lance pas l’inventaire des médias`);
+  }
   assert.match(sw, /'\.\/modules\/storage-warning\.js'/);
 });
 

@@ -6,7 +6,7 @@
  *  2. Cartes jouables : exclusion stricte des cartes masquées (card.hidden === true).
  *  3. Nombre de choix réduit si pas assez de cartes (et repli propre si toutes masquées : jamais d'écran vide).
  *  4. Mode calme : playBeep et playClap coupés (0 son), voix conservée, classe calm-mode (fond crème, sans confettis).
- *  5. Règle 65 % / 80 % sur les 8 derniers essais du jeu (bornée 2..4, demi-réussite 0,5 si aidé, blocage parent).
+ *  5. Règle 65 % / 80 % sur les 8 derniers essais du jeu (bornée 2..8, demi-réussite 0,5 si aidé, blocage parent).
  *  6. Démonstration muette de 2,5 s jouée une seule fois au 1er lancement de chaque jeu, rejouable via « ? », respect de prefers-reduced-motion.
  */
 
@@ -154,6 +154,14 @@ globalThis.window = {
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Attend un état, sans durée fixe : sur un ordinateur chargé, une attente courte tombait à côté de la démonstration.
+async function attendre(vrai, quoi, max = 3000) {
+  const fin = Date.now() + max;
+  while (!vrai()) {
+    if (Date.now() > fin) assert.fail(`${quoi} : rien au bout de ${max} ms`);
+    await sleep(5);
+  }
+}
 
 async function main() {
   const load = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
@@ -296,6 +304,11 @@ async function main() {
     assert.equal(beepRes, false);
     assert.equal(clapRes, false);
     assert.equal(media.getSoundPlayedCount(), 0, 'En mode calme, aucun petit son ne doit être joué');
+    // La voix ne dépend pas du mode calme, et la feuille de style pose le fond et retire les confettis.
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'speech.js'), 'utf8'), /calmMode|calm-mode|isCalm/i, 'la voix ne doit jamais être coupée par le mode calme');
+    const style = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+    assert.match(style, /body\.calm-mode \{ background: var\(--cream/, 'fond crème en mode calme');
+    assert.match(style, /body\.calm-mode \.auto-next-confetti \{ display: none; \}/, 'pas de confettis en mode calme');
     widgets.setCalmMode(false);
   });
 
@@ -383,6 +396,8 @@ async function main() {
     widgets.resetGameDemos();
     widgets.resetGameStats();
     widgets.setReducedMotionForTest(false);
+    assert.equal(widgets.DEMO_DURATION_MS, 2500, 'la démonstration dure 2,5 s dans l’application (raccourcie ici)');
+    media.resetSoundPlayedCount();
 
     const makeChoices = () => [
       { id: 'c1', label: 'Chat', emoji: '🐱', correct: true },
@@ -393,7 +408,7 @@ async function main() {
     const board1 = widgets.choiceBoard({
       gameId: 'game-demo-1',
       choices: makeChoices(),
-      demoDurationMs: 80,
+      demoDurationMs: 400,
       demoDelayMs: 40,
     });
     // Lot AL (A11-50) : depuis que la démo attend 3 s, elle est « vue » quand la main se montre. Avant, un enfant qui touchait
@@ -401,7 +416,7 @@ async function main() {
     assert.equal(widgets.hasSeenGameDemo('game-demo-1'), false, 'La démo n’est pas « vue » avant d’être montrée');
     // Lot AD : la démo attend que l'enfant ait eu le temps d'essayer (3 s par défaut, 40 ms ici).
     assert.equal(board1.querySelector('.choice-demo'), null, 'La démo ne montre pas la réponse dès l’ouverture');
-    await sleep(60);
+    await attendre(() => board1.querySelector('.choice-demo'), 'Démonstration au 1er lancement');
 
     const demoCard1 = board1.querySelector('.choice-demo');
     assert.ok(demoCard1, 'Au 1er lancement, la bonne carte doit afficher la démonstration muette (.choice-demo)');
@@ -410,16 +425,25 @@ async function main() {
     assert.ok(hand1, 'La petite main 👆 de démonstration doit être présente au 1er lancement');
     assert.ok(hand1.classList.contains('choice-hand-moving'), 'Sans réduction des animations, la main bouge doucement');
 
-    await sleep(110);
-    assert.equal(board1.querySelector('.choice-demo'), null, 'La démonstration muette doit s’effacer après sa durée');
+    await attendre(() => !board1.querySelector('.choice-demo'), 'Fin de la démonstration muette');
+    assert.equal(board1.querySelector('.choice-hand-hint'), null, 'La petite main s’efface avec la démonstration');
+    assert.equal(media.getSoundPlayedCount(), 0, 'La démonstration est muette');
 
     // 2e lancement du même jeu : la démo ne doit PAS se rejouer toute seule
     const board2 = widgets.choiceBoard({
       gameId: 'game-demo-1',
       choices: makeChoices(),
-      demoDurationMs: 80,
+      demoDurationMs: 2000,
+      demoDelayMs: 10, // sans ce délai court, la démo n'aurait commencé qu'après 3 s : le contrôle passait toujours
     });
+    await sleep(80);
     assert.equal(board2.querySelector('.choice-demo'), null, 'La démo ne doit être jouée automatiquement qu’une seule fois par jeu');
+
+    // Lot AL (T02-07) : l'adulte a choisi « Pas d'aide » → la main ne vient pas non plus au premier lancement ; « ? » reste possible.
+    const boardSansAide = widgets.choiceBoard({ gameId: 'game-demo-sans-aide', choices: makeChoices(), demoDurationMs: 400, demoDelayMs: 10, hintDelaySec: 0 });
+    await sleep(80);
+    assert.equal(boardSansAide.querySelector('.choice-demo'), null, '« Pas d’aide » : aucune démonstration au premier lancement');
+    assert.equal(widgets.hasSeenGameDemo('game-demo-sans-aide'), false, '« Pas d’aide » : la démonstration n’est pas comptée comme vue');
 
     // Le bouton « ? » (mode parent) rejoue la démo à la demande, et respecte prefers-reduced-motion (image fixe)
     widgets.setReducedMotionForTest(true);
@@ -437,17 +461,15 @@ async function main() {
     widgets.stopAllChoiceTimers();
   });
 
-  // 7. Vérification statique des interdits absolus (aucun chiffre non vérifié 75 % / CNRS / 87 % / 2,3 fois, zéro rouge)
-  await check('Conformité stricte : aucun chiffre interdit (« 75 % », « CNRS », « 87 % », « 2,3 fois ») ni croix rouge dans les fichiers du Lot A', () => {
-    const filesToCheck = [
-      'media.js',
-      'modules/widgets.js',
-      'modules/aba.js',
-      'modules/spaces.js',
-      'modules/dashboard.js',
-      'modules/catalog.js',
-      'style.css',
-    ];
+  // 7. Vérification statique des interdits absolus (aucun chiffre non vérifié 75 % / CNRS / 87 % / 2,3 fois ; les couleurs : audit-zero-red.mjs)
+  await check('Conformité stricte : aucun chiffre interdit (« 75 % », « CNRS », « 87 % », « 2,3 fois ») dans les fichiers livrés, ni croix rouge ni buzzer dans les jeux', () => {
+    // Les commentaires sont retirés : media.js y écrit « jamais de buzzer ».
+    const code = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/(^|\s)\/\/.*$/gm, '');
+    for (const rel of ['media.js', 'modules/widgets.js']) assert.doesNotMatch(code(rel), /❌|✖|❎|buzzer/i, `${rel} : jamais de signe ni de son d’échec`);
+    // Tous les fichiers livrés : la règle vaut pour chaque écran, et les textes ont changé de fichier depuis le Lot A.
+    const liste = (dossier, fin) => fs.readdirSync(path.join(ROOT, dossier)).filter((nom) => fin.test(nom)).map((nom) => path.join(dossier, nom));
+    const filesToCheck = [...liste('.', /\.(?:js|css|html)$/), ...liste('modules', /\.js$/), ...liste('css', /\.css$/), ...liste('decouvrir', /\.(?:html|css)$/)];
+    assert.ok(filesToCheck.length > 100 && filesToCheck.includes(path.join('modules', 'widgets.js')), 'les fichiers livrés doivent être retrouvés');
     for (const rel of filesToCheck) {
       const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
       const isCss = rel.endsWith(".css");
