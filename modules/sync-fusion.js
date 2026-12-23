@@ -15,7 +15,7 @@
 // Dépendances : donnees-famille.js, grid-layout.js, lexique-core.js, media.js.
 // API exportée : quand, tropRecent, horloge, corrigerDates, remettreALHeure, depuisEnvoi, nettoyerTraces, reunirTraces, fusionnerJournal, enTextes, enSons, voixDes, porteUneVoix, poserVoix,
 //   fichiersDe, garnirCarte, fusionnerCartes, fusionnerNiveaux, fusionnerCarnet, reglageRecu, texteHistoire, histoiresPropres, empreinteHistoire, histoiresRecues, suppressionsDepuis, cleAtec,
-//   fusionnerAtec, daterReglages, mediasDuPaquet, mediasARetransmettre, MEDIAS_JOURS, PAQUET_MAX, tailleDuPaquet, alleger.
+//   fusionnerAtec, daterReglages, photosParties, photoDejaPartie, mediasDuPaquet, mediasARetransmettre, MEDIAS_JOURS, PAQUET_MAX, tailleDuPaquet, alleger.
 // État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a04.mjs, tools/test-cloud-lexique.mjs.
 import { blobToDataUrl, dataUrlToBlob } from '../media.js';
@@ -485,11 +485,17 @@ export function suppressionsDepuis(base, { histoires, atec }, maintenant) {
   return out;
 }
 export const cleAtec = (bilan) => String(bilan?.id || `${bilan?.day || ''}-${bilan?.ts || bilan?.total || ''}`);
-export function fusionnerAtec(ici, recus, { miennes = {}, leurs = {} } = {}) {
+// Relecture R1 : un bilan supprimé ici, puis remis par une sauvegarde, reste. La synchro suivante l'effaçait encore.
+export function fusionnerAtec(ici, recus, { miennes = {}, leurs = {}, oubliees = new Set(), ...envoi } = {}) {
+  const { revenue } = depuisEnvoi({ ...envoi, leurs });
   const out = new Map();
-  for (const bilan of [...liste(recus), ...liste(ici)]) {
-    const cle = `atec:${cleAtec(bilan)}`;
-    if (estObjet(bilan) && !miennes[cle] && !leurs[cle]) out.set(cle, bilan);
+  const cleDe = (bilan) => `atec:${cleAtec(bilan)}`;
+  const remis = new Set(liste(ici).filter(estObjet).map(cleDe).filter((cle) => miennes[cle]));
+  for (const bilan of [...liste(recus), ...liste(ici)].filter(estObjet)) {
+    const cle = cleDe(bilan);
+    if (remis.has(cle) || revenue(cle)) oubliees.add(cle);
+    else if (miennes[cle] || leurs[cle]) continue;
+    out.set(cle, bilan);
   }
   return [...out.values()].sort((a, b) => nombre(a.ts) - nombre(b.ts));
 }
@@ -511,6 +517,10 @@ export function daterReglages(reglages, { base = null, dates = {}, recus = null,
 }
 
 // ---------- Photos et voix reçues, à faire suivre ----------
+// Relecture R1 : un téléphone en 11.06 date du jour toute photo qu'il reçoit. Notre ancienne photo revenait donc de chez lui « plus récente »
+// que celle choisie ici depuis, et l'effaçait. `envoyees` : { clé: [empreintes] } des photos déjà parties d'ici (réglage cloudSyncBase).
+export const photosParties = (avant, visuals) => liste(visuals).reduce((out, v) => ({ ...out, [v.key]: [...new Set([...liste(out[v.key]), code32(v.data)])].slice(-5) }), { ...(estObjet(avant) ? avant : {}) });
+export const photoDejaPartie = (envoyees, v) => liste(envoyees?.[v.key]).includes(code32(v.data));
 // Lot AL (A04-14) : le serveur ne garde qu'un paquet. Les photos envoyées « exceptionnellement » disparaissaient au premier envoi sans photos,
 // avant que l'autre parent les ait reçues. Chaque téléphone les fait donc suivre pendant 7 jours. Rien de nouveau ne part : elles y étaient.
 export const MEDIAS_JOURS = 7;

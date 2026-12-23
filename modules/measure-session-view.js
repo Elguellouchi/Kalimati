@@ -397,7 +397,8 @@ export function measureSessionScreen(nav) {
           frozen ? asideButton(session) : null);
       }
       return h('li', { class: 'measure-history-item' }, head,
-        h('p', {}, `${sessionLine(session)} · ${formatNumber(realMin, lang())} min réelles · ${formatNumber(summary.messagesEnfant, lang())} enfant · ${formatNumber(summary.messagesModele, lang())} modèle · ${formatNumber(summary.motsDifferentsEnfant, lang())} mots différents enfant`),
+        h('p', {}, sessionLine(session), ' · ', // deux morceaux : ensemble, ils restaient à moitié en français en darija
+          `${formatNumber(realMin, lang())} min réelles · ${formatNumber(summary.messagesEnfant, lang())} enfant · ${formatNumber(summary.messagesModele, lang())} modèle · ${formatNumber(summary.motsDifferentsEnfant, lang())} mots différents enfant`),
         h('details', {}, h('summary', {}, 'Notes locales'), h('p', {}, session.notes || 'Aucune note.')),
         asideButton(session));
     }) : [h('li', {}, 'Aucune séance terminée.')]));

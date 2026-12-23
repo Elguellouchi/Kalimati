@@ -189,10 +189,20 @@ function fillVoices() {
   })().catch(() => {}).finally(() => { filling = null; });
   return filling;
 }
+// Relecture R1 : jusqu'à 11.06, l'adresse d'un son français ne portait pas son empreinte. Sa copie est reprise si c'est bien le même son :
+// sans cela, les cartes en français restaient muettes hors ligne jusqu'au téléchargement suivant.
+async function undatedCopy(file) {
+  const [address, mark] = file.split('?h=');
+  if (!mark) return null;
+  const old = await caches.match(address);
+  if (!old) return null;
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await old.clone().arrayBuffer()));
+  return [...digest.slice(0, 4)].map((byte) => byte.toString(16).padStart(2, '0')).join('') === mark ? old : null;
+}
 async function warmOptionalAssets(cache) {
   const missing = [];
   const reuse = async (file) => {
-    const old = await caches.match(file).catch(() => null);
+    const old = await caches.match(file).catch(() => null) || await undatedCopy(file).catch(() => null);
     if (old) {
       try {
         await cache.put(file, old);
@@ -353,14 +363,19 @@ self.addEventListener('fetch', (event) => {
       if (copy) return give(copy);
     }
     let found = version;
-    const network = fetch(request, { cache: 'no-cache' }).then(async (response) => {
+    const begun = fetch(request, { cache: 'no-cache' });
+    const network = begun.then(async (response) => {
       // Lot AL (A01-12) : le fichier entier doit arriver. Avant, une coupure au milieu d'un fichier laissait l'écran vide.
+      const copy = response.clone();
       if (response.ok) { const text = await response.clone().text(); if (page) found = versionIn(text); }
-      saveCode(request, url, response, found);
+      saveCode(request, url, copy, found);
       return response;
     });
+    // Relecture R1 : un fichier qui a commencé à arriver, et dont ce téléphone n'a pas la bonne copie, est donné au fur et à mesure. Attendre
+    // sa fin puis rendre la copie d'une autre version mélangeait deux versions sur un réseau lent, pendant une mise à jour.
+    const flowing = (page ? network : begun).catch(() => null);
     const wait = () => new Promise((resolve) => setTimeout(() => resolve('slow'), NETWORK_WAIT_MS));
-    const first = await Promise.race([network.catch(() => null), wait()]);
+    const first = await Promise.race([Date.now() < slowUntil ? flowing : network.catch(() => null), wait()]);
     if (first === 'slow') slowUntil = Date.now() + SLOW_MS;
     else if (first && first.ok) return give(first, found);
     // Trop lent, hors ligne, ou site en panne (erreur) : la copie gardée d'abord.
@@ -369,7 +384,7 @@ self.addEventListener('fetch', (event) => {
     if (first && first !== 'slow') return first;
     // v10.17 : sans copie gardée, le réseau ne peut plus bloquer indéfiniment l'ouverture
     // (c'était un écran vide sans fin sur iPhone quand une requête restait en attente).
-    const late = await Promise.race([network.catch(() => null), wait()]);
+    const late = await Promise.race([flowing, wait()]);
     if (late && late !== 'slow') return give(late, found);
     const other = await caches.match(page ? './index.html' : request); // dernier recours : une copie d'une autre version
     if (other) { event.waitUntil(network.catch(() => {})); return give(other); }

@@ -41,7 +41,6 @@ const PERMIS = [
   [/^(?:Kalimati|Sergio Palao|Mulberry Symbols|OpenMoji|English|Español|Deutsch|Italiano|Português|Nederlands|Türkçe|hello|Azul|fr)$/, '*', 'nom propre, ou nom d’une langue écrit dans cette langue'],
   [/^(?:Pictogrammes : Sergio Palao|Licence MIT)/, '*', 'mention légale avec des noms propres'],
   [/^(?:Schlosser|Drysdale)/, 'modules/word-of-week.js', 'titre d’une étude, en anglais partout'],
-  [/^Tifinagh/, 'modules/languages.js', 'nom de l’alphabet amazigh'],
   [/^(?:Daba: 5|Kmelt: 5|Akhir ssimana f 5)/, '*', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
   // Règles de la phrase française : le code prend un autre chemin en darija et en arabe (inArabic, wantsArabic).
   [/./, 'modules/articles-fr.js', 'articles français'],
