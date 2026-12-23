@@ -3,28 +3,31 @@
 //        impression A4 noir et blanc, partage natif de la feuille HTML.
 // Version : v10.93 (Lot X, L X-08 à L X-11, L X-17, L X-18).
 // Dépendances : db.js, util.js, ui-icons.js, languages.js, error-log.js, goals.js, brief-data.js,
-//   brief-i18n.js, carnet-i18n.js, focus-goals.js, followup.js (code KALI), aba.js (profil),
-//   spaces.js (evaluateAll), native-bridge.js (partage dans l'application du store).
+//   brief-i18n.js, carnet-i18n.js, focus-goals.js, followup.js (code KALI), aba.js (profil), progress.js (evaluate),
+//   spaces.js (evaluateAll), section-i18n.js, feuille-impression.js, native-bridge.js (partage dans l'application du store).
 // API exportée : briefProgressSection, briefSummaryCard, openBriefScreen, renderBriefSheet, printBriefSheet, miniChartSvg.
-// État partagé : aucun (lecture seule des réglages du carnet, des objectifs et des fiches conseils).
+// État partagé : l'ouverture en cours de la fenêtre (réglages du carnet, des objectifs et des fiches : lecture seule).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, jamais de texte libre ni de prénom.
 // Tests : tools/test-lot-x.mjs, tools/e2e/lot-x-outils-pro.spec.mjs.
 
 import * as db from '../db.js';
-import { h, btn, dayKey, svgNode } from './util.js';
+import { h, btn, addDays, dayKey, svgNode } from './util.js';
 import { appIcon } from './ui-icons.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { GOALS } from './goals.js';
-import { buildBrief, promptTrend, weekKeyOfDay, normalizeBrief } from './brief-data.js';
+import { buildBrief, promptTrend, weekKeyOfDay, weekStartOf, normalizeBrief } from './brief-data.js';
 import { briefT } from './brief-i18n.js';
 import { carnetT } from './carnet-i18n.js';
 import { CARNET_KEY, CARNET_TAGS } from './carnet.js';
 import { FOCUS_KEY, PINNED_KEY } from './focus-goals.js';
-import { getFollowupCode } from './followup.js';
+import { cardCode } from './followup.js';
 import { profile } from './aba.js';
+import { evaluate } from './progress.js';
 import { evaluateAll } from './spaces.js';
-import { isNativeApp, nativeSaveFile } from './native-bridge.js';
+import { goalTitle as translatedTitle, langueEcran } from './section-i18n.js';
+import { imprimerFeuille, partagerFeuille } from './feuille-impression.js';
+import { isNativeApp } from './native-bridge.js';
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MARK_LABELS = {
@@ -62,8 +65,10 @@ function dirOf(lang, script) {
   return 'ltr';
 }
 
-function goalTitle(goalId) {
-  return GOALS.find((goal) => goal.id === goalId)?.title || goalId;
+// Lot AL (A17-14) : le titre de l'objectif dans la langue de la feuille.
+function goalTitle(goalId, lang) {
+  const goal = GOALS.find((item) => item.id === goalId);
+  return goal ? translatedTitle(goal, langueEcran(lang)) : goalId;
 }
 
 async function resolveLang(fallback = null) {
@@ -75,15 +80,22 @@ async function resolveLang(fallback = null) {
   return 'fr';
 }
 
-async function readSetting(key, fallback) {
+// Lot AL (A17-33) : chaque lecture ratée est retenue dans failed ; la feuille le dit au lieu de montrer des zéros.
+async function readOr(promise, fallback, failed, name) {
   try {
-    const raw = await db.getSetting(key);
-    return raw === undefined || raw === null ? fallback : raw;
+    return (await promise) ?? fallback;
   } catch (error) {
-    warn('brief_read_failed', error);
+    failed.push(name);
+    warn(`brief_read_failed_${name}`, error);
     return fallback;
   }
 }
+const readLists = (failed) => Promise.all([
+  readOr(db.getSetting(CARNET_KEY), [], failed, 'carnet'),
+  readOr(db.getSetting(FOCUS_KEY), [], failed, 'focus'),
+  readOr(db.getSetting(PINNED_KEY), [], failed, 'pinned'),
+  readOr(cardCode(), '', failed, 'code'),
+]);
 
 // ---------- Mini-graphique 8 semaines avec les repères du carnet ----------
 export function miniChartSvg({ values, max, weekKeys, marks, label, kind }) {
@@ -104,8 +116,7 @@ export function miniChartSvg({ values, max, weekKeys, marks, label, kind }) {
     const n = Number(value);
     if (!Number.isFinite(n)) return '';
     const ratio = Math.max(0, Math.min(1, n / scaleMax));
-    const bh = n > 0 ? Math.max(2, Math.round(ratio * plotH)) : 0;
-    if (!bh) return '';
+    const bh = n > 0 ? Math.max(2, Math.round(ratio * plotH)) : 1.5; // zéro connu : trait bas (A17-13) ; vide = pas de donnée
     const x = padL + index * colW + Math.max(1, colW * 0.18);
     const bw = Math.max(3, colW * 0.64);
     return `<rect x="${x.toFixed(1)}" y="${(y0 - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="1.5" fill="${color}"/>`;
@@ -137,6 +148,17 @@ function buildMarks(marks, lang, script) {
   return out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)).slice(-30);
 }
 
+// Lot AL (A17-11) : les grands chiffres. Chez la famille : les 7 derniers jours. Sur une fiche reçue, qui n'a que des
+// semaines : la dernière semaine finie, avec sa date.
+function recentOf(brief, weeks, day) {
+  const last7 = brief?.last7;
+  if (last7 && typeof last7 === 'object') return { row: last7, week: null };
+  const current = weekKeyOfDay(day);
+  const running = weekKeyOfDay(addDays(day, 1)) === current;
+  const row = [...weeks].reverse().find((week) => !running || week.week !== current) || weeks[weeks.length - 1] || {};
+  return { row, week: weekStartOf(row.week) };
+}
+
 // ---------- Contenu de la feuille « Résumé pour le rendez-vous » ----------
 export function renderBriefSheet(brief, {
   lang = 'fr', script = 'arabe', code = '', name = '', showName = false,
@@ -148,18 +170,21 @@ export function renderBriefSheet(brief, {
   const today = safeDay(day);
   const weeks = Array.isArray(data.weeks) ? data.weeks : [];
   const weekKeys = weeks.map((week) => week.week);
-  const last = weeks[weeks.length - 1] || {};
-  const activeLast = Math.min(7, Number(last.activeDays) || 0);
-  const scoredLast = (Number(last.plus) || 0) + (Number(last.prompt) || 0) + (Number(last.minus) || 0);
-  const successLast = scoredLast > 0 ? Math.round((100 * (Number(last.plus) || 0)) / scoredLast) : null;
-  const difficultLast = Number(last.difficult) || 0;
-  const valuesRegularity = weeks.map((week) => Math.min(7, Number(week.activeDays) || 0));
+  const count = (value) => Math.max(0, Math.round(Number(value) || 0));
+  const { row: last, week: lastWeek } = recentOf(brief, weeks, today);
+  const period = lastWeek ? t('weekOf', { day: shortDay(lastWeek) }) : t('last7Days');
+  const scoredLast = count(last.plus) + count(last.prompt) + count(last.minus);
+  // Une semaine où rien n'a été noté reste vide ; un zéro mesuré se voit.
+  const empty = (week) => !count(week.activeDays) && !count(week.trials) && !count(week.difficult);
+  const valuesRegularity = weeks.map((week) => (empty(week) ? null : Math.min(7, count(week.activeDays))));
   const valuesSuccess = weeks.map((week) => {
-    const total = (Number(week.plus) || 0) + (Number(week.prompt) || 0) + (Number(week.minus) || 0);
-    return total > 0 ? Math.round((100 * (Number(week.plus) || 0)) / total) : null;
+    const total = count(week.plus) + count(week.prompt) + count(week.minus);
+    return total > 0 ? Math.round((100 * count(week.plus)) / total) : null;
   });
-  const valuesDifficult = weeks.map((week) => Number(week.difficult) || 0);
-  const maxDifficult = Math.max(1, ...valuesDifficult);
+  const valuesDifficult = weeks.map((week) => (empty(week) ? null : count(week.difficult)));
+  const successText = scoredLast > 0 ? `${Math.round((100 * count(last.plus)) / scoredLast)} %`
+    : (valuesSuccess.some((value) => value !== null) ? '—' : t('noDataYet'));
+  const maxDifficult = Math.max(1, ...valuesDifficult.filter((value) => value !== null));
   const markList = buildMarks(data.marks, lang, script)
     .filter((mark) => !weekKeys.length || weekKeys.includes(weekKeyOfDay(mark.day)));
   const whoText = family && showName && name ? name : t('codeLabel', { code: code || 'KALI-…' });
@@ -170,33 +195,33 @@ export function renderBriefSheet(brief, {
     h('div', { class: 'brief-mini-chart' }, svgNode(miniChartSvg({ values, max, weekKeys, marks: markList, label: title, kind }))),
     h('p', { class: 'brief-mini-caption' }, caption));
   const miniRow = h('div', { class: 'brief-minis' },
-    mini('regularity', t('regularity'), valuesRegularity, 7, `${t('regularity')} : ${activeLast}/7`),
-    mini('success', t('success'), valuesSuccess, 100, successLast === null ? t('noDataYet') : `${t('success')} : ${successLast} %`),
-    mini('difficult', t('difficult'), valuesDifficult, maxDifficult, `${t('difficult')} : ${difficultLast} ${t('difficultUnit')}`));
+    mini('regularity', t('regularity'), valuesRegularity, 7, `${period} : ${Math.min(7, count(last.activeDays))}/7`),
+    mini('success', t('success'), valuesSuccess, 100, `${period} : ${successText}`),
+    mini('difficult', t('difficult'), valuesDifficult, maxDifficult, `${period} : ${count(last.difficult)}`));
   const chartsCaption = h('p', { class: 'brief-caption' }, `${t('captionWeeks')} · ${t('legendRegularity')} · ${t('captionMarks')}`);
 
   const focusSection = h('section', { class: 'brief-block brief-focus' },
     h('h3', {}, t('sectionFocus')),
     data.focus.length
       ? h('ul', { class: 'brief-list' }, data.focus.map((item) => h('li', { 'data-goal': item.goalId },
-        `${goalTitle(item.goalId)} · ${t(`freq_${item.freq}`)} · ${t(`place_${item.place}`)}`)))
+        `${goalTitle(item.goalId, lang)} · ${t(`freq_${item.freq}`)} · ${t(`place_${item.place}`)}`)))
       : h('p', { class: 'note' }, t('noFocus')));
 
   const milestonesSection = h('section', { class: 'brief-block brief-milestones' },
     h('h3', {}, t('sectionMilestones')),
     data.milestones.length
       ? h('ul', { class: 'brief-list' }, data.milestones.map((item) => h('li', { 'data-goal': item.goalId },
-        `${goalTitle(item.goalId)} — ${t('reachedOn', { day: shortDay(item.day) })}`)))
+        `${goalTitle(item.goalId, lang)} — ${t('reachedOn', { day: shortDay(item.day) })}`)))
       : h('p', { class: 'note' }, t('noMilestones')));
 
   const watchSection = h('section', { class: 'brief-block brief-watch' },
     h('h3', {}, t('sectionWatch')),
     data.watch.length
       ? h('ul', { class: 'brief-list' }, data.watch.map((goalId) => h('li', { 'data-goal': goalId },
-        h('strong', {}, goalTitle(goalId)), ' — ', t('watchLine'))))
+        h('strong', {}, goalTitle(goalId, lang)), ' — ', t('watchLine'))))
       : h('p', { class: 'note' }, t('noWatch')));
 
-  const trend = promptTrend(weeks);
+  const trend = promptTrend(weeks, { day: today });
   const topChange = trend.changes && trend.changes[0] ? trend.changes[0] : null;
   const trendLine = topChange
     ? t('trendSentence', { help: t(`trendHelp_${topChange.key}`), from: topChange.from, to: topChange.to })
@@ -213,7 +238,7 @@ export function renderBriefSheet(brief, {
     tagRows.length ? h('ul', { class: 'brief-list brief-tags' }, tagRows) : h('p', { class: 'note' }, t('noCarnetCounts')));
 
   const footer = h('p', { class: 'brief-footer' },
-    receivedDay ? t('sheetReceived', { day: shortDay(receivedDay) }) : t('sheetMade'));
+    receivedDay ? t('sheetFrom', { day: shortDay(receivedDay) }) : t('sheetMade'));
 
   const sheet = h('article', { class: 'brief-sheet', 'data-lotx': 'brief-sheet' },
     h('h2', { class: 'brief-sheet-title' }, t('summaryTitle')),
@@ -233,46 +258,16 @@ export function renderBriefSheet(brief, {
 // ---------- Impression A4 (même méthode que les autres feuilles de l'application) ----------
 export function printBriefSheet(sheet, { title = 'Résumé Kalimati' } = {}) {
   try {
-    const printArea = typeof document !== 'undefined' ? document.getElementById('print-area') : null;
-    if (!printArea || typeof window === 'undefined' || typeof window.print !== 'function') return false;
-    const previousChildren = [...printArea.childNodes];
-    const previousTitle = document.title;
-    const previousAria = printArea.getAttribute('aria-hidden');
-    let cleaned = false;
-    const cleanup = () => {
-      if (cleaned) return;
-      cleaned = true;
-      try { window.removeEventListener('afterprint', cleanup); } catch (error) { warn('brief_cleanup_failed', error); }
-      printArea.replaceChildren(...previousChildren);
-      if (previousAria === null) printArea.removeAttribute('aria-hidden');
-      else printArea.setAttribute('aria-hidden', previousAria);
-      document.title = previousTitle;
-    };
     const clone = sheet.cloneNode(true);
     clone.classList.add('brief-print-sheet');
-    printArea.replaceChildren(clone);
-    printArea.setAttribute('aria-hidden', 'false');
-    document.title = title;
-    window.addEventListener('afterprint', cleanup);
-    try {
-      window.print();
-      return true;
-    } catch (error) {
-      warn('brief_print_failed', error);
-      cleanup();
-      return false;
-    }
+    return imprimerFeuille(clone, { titre: title });
   } catch (error) {
     warn('brief_print_failed', error);
     return false;
   }
 }
 
-function shareHtml(sheet, lang, title) {
-  const safeTitle = String(title).replace(/[<>&"]/g, '');
-  const css = 'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#000;background:#fff;margin:20px;line-height:1.4}h2{font-size:20px;margin:0 0 4px}h3{font-size:15px;margin:10px 0 4px}.brief-sheet-head,.brief-caption,.brief-mini-caption,.note,.brief-footer{font-size:12px}.brief-minis{display:flex;gap:10px;flex-wrap:wrap}.brief-mini{flex:1;min-width:150px}.brief-mini-svg{width:100%;height:auto}ul{margin:2px 0 6px;padding-left:18px;font-size:13px}p{margin:3px 0}';
-  return `<!doctype html><html lang="${escapeXml(lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeXml(safeTitle)}</title><style>${css}</style></head><body>${sheet.outerHTML}</body></html>`;
-}
+const SHARE_CSS = '.brief-sheet-head,.brief-caption,.brief-mini-caption,.note,.brief-footer{font-size:12px}.brief-minis{display:flex;gap:10px;flex-wrap:wrap}.brief-mini{flex:1;min-width:150px}.brief-mini-svg{width:100%;height:auto}';
 
 function fileNameFor(code, day) {
   const safeCode = String(code || 'KALI').replace(/[^A-Za-z0-9-]/g, '') || 'KALI';
@@ -284,7 +279,7 @@ function makeSheetNode(brief, opts) {
   const { lang, script } = opts;
   const t = (key, vars) => briefT(key, lang, script, vars);
   const sheetHolder = h('div', { class: 'brief-sheet-holder' });
-  const status = h('p', { class: 'note brief-status', role: 'status' });
+  const status = h('p', { class: 'note brief-status', role: 'status' }, opts.failed?.length ? t('partialData') : null);
   const repaint = () => {
     const sheet = renderBriefSheet(brief, { ...opts, showName });
     sheetHolder.replaceChildren(sheet);
@@ -293,13 +288,12 @@ function makeSheetNode(brief, opts) {
   const shareBtn = btn(t('shareSheet'), async () => {
     const sheet = repaint();
     try {
-      const file = new File([shareHtml(sheet, lang, t('summaryTitle'))], fileNameFor(opts.code, opts.day), { type: 'text/html' });
-      const result = await nativeSaveFile(file, { title: t('summaryTitle') });
-      if (result === 'failed') status.textContent = t('printUnavailable');
+      const result = await partagerFeuille(sheet, { titre: t('summaryTitle'), nom: fileNameFor(opts.code, opts.day), langue: lang || 'fr', css: SHARE_CSS });
+      if (result === 'failed') status.textContent = t('shareFailed');
       else if (result === 'shared') status.textContent = '';
     } catch (error) {
       warn('brief_share_failed', error);
-      status.textContent = t('printUnavailable');
+      status.textContent = t('shareFailed');
     }
   }, 'ghost brief-share');
   shareBtn.setAttribute('data-lotx', 'brief-share');
@@ -307,14 +301,12 @@ function makeSheetNode(brief, opts) {
   const printBtn = btn(t('printBtn'), () => {
     const sheet = repaint();
     const ok = printBriefSheet(sheet, { title: t('summaryTitle') });
-    if (!ok) {
-      status.textContent = t('printUnavailable');
-      if (isNativeApp()) shareBtn.hidden = false;
-    } else {
-      status.textContent = '';
-    }
+    status.textContent = ok ? '' : t('printUnavailable');
   }, 'primary brief-print');
   printBtn.setAttribute('data-lotx', 'brief-print');
+  printBtn.hidden = isNativeApp(); // l'application des stores n'imprime pas : elle partage la feuille (A17-32)
+  // Sans les essais, la feuille ne montrerait que des zéros : elle ne sort pas (A17-33).
+  if (opts.failed?.includes('trials')) { printBtn.hidden = true; shareBtn.hidden = true; }
 
   const controls = [printBtn, shareBtn];
   if (opts.family) {
@@ -322,10 +314,6 @@ function makeSheetNode(brief, opts) {
     box.checked = false;
     box.onchange = () => { showName = Boolean(box.checked); repaint(); };
     controls.unshift(h('label', { class: 'row brief-name-toggle' }, box, ' ', t('showName')));
-  }
-  if (typeof opts.onClose === 'function') {
-    const close = h('button', { type: 'button', class: 'btn ghost tiny brief-close', 'aria-label': t('close'), onclick: opts.onClose }, appIcon('x', 18));
-    controls.push(close);
   }
   const root = h('div', { class: 'brief-view', 'data-lotx': 'brief-view' },
     h('div', { class: 'row wrap brief-toolbar' }, controls),
@@ -344,26 +332,23 @@ export function briefProgressSection({ lang = 'fr', trials = [], abcLogs = [], o
     h('p', { class: 'note' }, '…'));
   (async () => {
     try {
-      const [carnet, focus, pinned, code] = await Promise.all([
-        readSetting(CARNET_KEY, []),
-        readSetting(FOCUS_KEY, []),
-        readSetting(PINNED_KEY, []),
-        getFollowupCode().catch(() => ''),
-      ]);
+      const failed = [];
+      if (goalResults instanceof Map && !goalResults.size) failed.push('trials'); // Progrès n'a pas pu lire les essais
+      const [carnet, focus, pinned, code] = await readLists(failed);
       const today = dayKey();
       const brief = buildBrief({
         trials, abcLogs, carnet, focus, pinned, goalResults,
-        day: today, orthoLogs, scheduleLogs,
+        day: today, orthoLogs, scheduleLogs, evaluate,
       });
       const node = makeSheetNode(brief, {
-        lang, script, code, name: profile.name || '', day: today, receivedDay: null, family: true,
+        failed, lang, script, code, name: profile.name || '', day: today, receivedDay: null, family: true,
       });
       box.replaceChildren(h('h3', {}, briefT('summaryTitle', lang, script)),
         h('p', { class: 'note' }, briefT('summarySub', lang, script)), node);
     } catch (error) {
       warn('brief_progress_failed', error);
       box.replaceChildren(h('h3', {}, briefT('summaryTitle', lang, script)),
-        h('p', { class: 'note' }, briefT('printUnavailable', lang, script)));
+        h('p', { class: 'note' }, briefT('briefFailed', lang, script)));
     }
   })();
   return box;
@@ -384,16 +369,13 @@ export function briefSummaryCard({ brief, code = '', receivedDay = null, lang = 
 }
 
 async function loadAllBriefData() {
-  const safe = (promise, fallback) => promise.catch((error) => { warn('brief_load_failed', error); return fallback; });
-  const [evaluated, abcLogs, orthoLogs, scheduleLogs, carnet, focus, pinned, code] = await Promise.all([
-    safe(evaluateAll(), { all: [], results: null }),
-    safe(db.getAllAbcLogs(), []),
-    safe(db.getAllOrthoLogs(), []),
-    safe(db.getAllScheduleLogs(), []),
-    safe(readSetting(CARNET_KEY, []), []),
-    safe(readSetting(FOCUS_KEY, []), []),
-    safe(readSetting(PINNED_KEY, []), []),
-    safe(getFollowupCode().catch(() => ''), ''),
+  const failed = [];
+  const [evaluated, abcLogs, orthoLogs, scheduleLogs, [carnet, focus, pinned, code]] = await Promise.all([
+    readOr(evaluateAll(), null, failed, 'trials'),
+    readOr(db.getAllAbcLogs(), [], failed, 'abc'),
+    readOr(db.getAllOrthoLogs(), [], failed, 'ortho'),
+    readOr(db.getAllScheduleLogs(), [], failed, 'routines'),
+    readLists(failed),
   ]);
   const today = dayKey();
   const brief = buildBrief({
@@ -406,12 +388,27 @@ async function loadAllBriefData() {
     day: today,
     orthoLogs,
     scheduleLogs,
+    evaluate,
   });
-  return { brief, code, day: today };
+  return { brief, code, day: today, failed };
 }
 
 // Écran « Résumé pour le rendez-vous » (porte du profil psy / ortho, mode adulte).
-export async function openBriefScreen({ lang = null, onClose = null } = {}) {
+// Lot AL (A17-35) : une seule fenêtre, même avec deux touchers rapides ; Échap la ferme et le bouton d'avant reprend le focus.
+let opening = null;
+export function openBriefScreen(options = {}) {
+  const already = document.querySelector('.brief-overlay');
+  if (already) { already.querySelector('.lotx-close')?.focus?.(); return Promise.resolve(already); }
+  if (!opening) {
+    const mine = showBriefScreen(options);
+    opening = mine;
+    mine.catch(() => {}).then(() => { if (opening === mine) opening = null; });
+  }
+  return opening;
+}
+
+async function showBriefScreen({ lang = null, onClose = null } = {}) {
+  const prevFocus = document.activeElement;
   const currentLang = await resolveLang(lang);
   const script = getDarijaScript();
   const t = (key, vars) => briefT(key, currentLang, script, vars);
@@ -419,29 +416,35 @@ export async function openBriefScreen({ lang = null, onClose = null } = {}) {
     class: 'lotx-overlay brief-overlay', role: 'dialog', 'aria-modal': 'true',
     'aria-label': t('summaryTitle'), dir: dirOf(currentLang, script),
   });
-  const panel = h('div', { class: 'lotx-panel brief-panel' },
-    h('p', { class: 'note' }, '…'));
+  const onKey = (event) => { if (event.key === 'Escape') close(); };
+  const close = () => {
+    if (!overlay.isConnected) return;
+    document.removeEventListener('keydown', onKey);
+    overlay.remove();
+    prevFocus?.focus?.();
+    if (typeof onClose === 'function') onClose();
+  };
+  const closeBtn = h('button', { type: 'button', class: 'btn ghost tiny lotx-close', 'aria-label': t('close'), onclick: close }, appIcon('x', 18));
+  const head = (sub) => h('div', { class: 'row between lotx-head' },
+    h('div', {}, h('h2', {}, t('summaryTitle')), sub ? h('p', { class: 'note' }, sub) : null), closeBtn);
+  const panel = h('div', { class: 'lotx-panel brief-panel' }, head(null), h('p', { class: 'note' }, '…'));
   overlay.append(panel);
   document.body.append(overlay);
-  const close = () => { overlay.remove(); if (typeof onClose === 'function') onClose(); };
+  opening = null;
+  document.addEventListener('keydown', onKey);
   overlay.addEventListener('click', (event) => { if (event.target === overlay) close(); });
+  closeBtn.focus?.({ preventScroll: true });
   try {
-    const { brief, code, day } = await loadAllBriefData();
+    const { brief, code, day, failed } = await loadAllBriefData();
     const node = makeSheetNode(brief, {
-      lang: currentLang, script, code, name: profile.name || '', day, receivedDay: null, family: true, onClose: close,
+      failed, lang: currentLang, script, code, name: profile.name || '', day, receivedDay: null, family: true,
     });
-    panel.replaceChildren(
-      h('div', { class: 'row between lotx-head' },
-        h('div', {}, h('h2', {}, t('summaryTitle')), h('p', { class: 'note' }, t('summarySub'))),
-        h('button', { type: 'button', class: 'btn ghost tiny lotx-close', 'aria-label': t('close'), onclick: close }, appIcon('x', 18))),
-      node);
+    const focused = document.activeElement === closeBtn;
+    panel.replaceChildren(head(t('summarySub')), node);
+    if (focused) closeBtn.focus?.({ preventScroll: true });
   } catch (error) {
     warn('brief_screen_failed', error);
-    panel.replaceChildren(
-      h('div', { class: 'row between lotx-head' },
-        h('h2', {}, t('summaryTitle')),
-        h('button', { type: 'button', class: 'btn ghost tiny lotx-close', 'aria-label': t('close'), onclick: close }, appIcon('x', 18))),
-      h('p', { class: 'note' }, t('printUnavailable')));
+    panel.replaceChildren(head(null), h('p', { class: 'note' }, t('briefFailed')));
   }
   return overlay;
 }

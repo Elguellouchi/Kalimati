@@ -15,7 +15,7 @@ import { tx } from './section-i18n.js';
 import { pickContent } from './contenu-arabe.js'; // Lot AE
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
-import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
 import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
@@ -53,6 +53,8 @@ export const profile = { name: PROFIL.name, age: PROFIL.age, father: PROFIL.fath
 export const childName = () => (profile.name || pickContent(NEUTRAL.name, 'طفلي')).toUpperCase();
 // v10.24 : sans prénom renseigné par le parent, l'écran enfant doit rester dans sa langue —
 // « Mon enfant » en français sinon se lisait sur chaque titre en darija comme en arabe.
+// Lot AL (A17-01) : tous les prénoms du profil sont masqués dans le journal d'erreurs, même changés après le démarrage.
+setDiagnosticForbiddenNames(() => [profile.name, profile.sister, profile.psy, profile.father, profile.mother]);
 setNomsProfil(() => [profile.name, profile.sister, profile.psy, profile.father, profile.mother].filter(Boolean).flatMap((x) => String(x).split(/\s+/)));
 export const firstName = (lang = 'fr') => profile.name || (lang === 'fr' ? NEUTRAL.name : tx('childPlaceholder', lang));
 // Lot AE : le prénom dans une phrase. Sans prénom : « avec mon enfant », « de mon enfant » (avant : « d'Mon enfant »).

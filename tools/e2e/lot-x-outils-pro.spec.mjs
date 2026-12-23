@@ -421,7 +421,7 @@ test('L X-e2e g — cabinet : importer une fiche avec résumé et envoyer un pla
   const card = page.locator('.cab-brief[data-lotx="cab-brief"]');
   await expect(card).toBeVisible();
   await expect(card.locator('.brief-sheet')).toBeVisible();
-  await expect(card.locator('.brief-footer')).toContainText('Fiche reçue le');
+  await expect(card.locator('.brief-footer')).toContainText('Fiche du'); // Lot AL (A17-34) : jour où la fiche a été faite
   await expect(card.locator('.brief-mark').first()).toBeAttached();
   await expect(card.locator('.brief-tags [data-tag="sommeil_dur"]')).toContainText('1');
   await expect(card.locator('.brief-focus [data-goal="D.1"]')).toBeVisible();
@@ -577,7 +577,7 @@ test('L X-e2e k — profil psy : porte « Résumé pour le rendez-vous » et fic
   const view = page.locator('.brief-view[data-lotx="brief-view"]');
   await expect(view).toBeVisible();
   await expect(view.locator('.brief-sheet-title')).toHaveText('Résumé pour le rendez-vous');
-  await view.locator('.brief-close').click();
+  await page.locator('.brief-overlay .lotx-close').click(); // Lot AL (A17-35) : un seul bouton Fermer
   await expect(view).toHaveCount(0);
 
   await page.locator('.profile-home-door[data-dest="cabinet"]').click();

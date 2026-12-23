@@ -1,17 +1,46 @@
 // utterance-stats.js — comptes du journal « Mots dits » : totaux, mots fréquents, non-dits, semaines et CSV.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ./intl-format.js, ./utterance-log.js.
-// API exportée : periodBounds, resolveWordCards, weeklyUtteranceBars, calculateUtteranceStats, utteranceExportRows, buildUtteranceCsv.
+// Dépendances : ./intl-format.js, ./utterance-log.js, ./languages.js, ./lot-l-i18n.js.
+// API exportée : periodBounds, resolveWordCards, functionsReadable, weeklyUtteranceBars, calculateUtteranceStats, utteranceExportRows, buildUtteranceCsv.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-i18n-csv.mjs, tools/test-utterance-log.mjs.
 import { localeFor } from './intl-format.js';
 import { validateUtteranceLogEntry } from './utterance-log.js';
+import { cardWord, formatDarijaText, getDarijaScript } from './languages.js';
+import { LOT_L_TEXT, lotLText } from './lot-l-i18n.js';
 
 const FUNCTION_ORDER = ['demande', 'commentaire', 'refus', 'social', 'question', 'non classé'];
 const KNOWN_FUNCTIONS = new Set(FUNCTION_ORDER.slice(0, 5));
 const TOP_WORD_LIMIT = 20;
 const UNUSED_DAYS = 30;
+// Lot AL (A17-29) : mots notés sans carte. key : le mot montré à l'enfant (lot-l-i18n.js) ; ar : la darija dite
+// (kid-requests.js, feelings.js). Une émotion inconnue ici resterait « carte indisponible ».
+const OWN_WORDS = {
+  'req-pause': { key: 'pause', ar: 'نرتاح', fonction: 'demande' },
+  'req-aide': { key: 'help', ar: 'عاوني', fonction: 'demande' },
+  'req-mal': { key: 'pain', ar: 'كيضرني', fonction: 'commentaire' }, // comme « J’ai mal » dans le lexique
+  'req-boire': { key: 'drink', ar: 'نشرب', fonction: 'demande' },
+  'emotion-content': { key: 'joy', ar: 'فرحان', fonction: 'commentaire' },
+  'emotion-triste': { key: 'sad', ar: 'حزين', fonction: 'commentaire' },
+  'emotion-colere': { key: 'angry', ar: 'معصب', fonction: 'commentaire' },
+  'emotion-peur': { key: 'scared', ar: 'خايف', fonction: 'commentaire' },
+  'emotion-fatigue': { key: 'tired', ar: 'عيان', fonction: 'commentaire' },
+};
+// Lot AL (A17-30) : fonctions déjà décidées dans lexique/lexique-v1.csv (colonne « fonction »), pour les cartes
+// « Essentiel » de départ, qui ne portent pas ce champ tant que le lexique n'est pas appliqué.
+const BASE_FUNCTIONS = {
+  demande: ['je-veux', 'encore', 'aide-moi'],
+  commentaire: ['j-ai-mal'],
+  refus: ['non', 'assez', 'je-ne-veux-pas'],
+  social: ['bonjour', 'au-revoir', 'merci', 'pardon', 'bravo', 'je-t-aime'],
+  question: ['c-est-quoi', 'pourquoi', 'qui', 'quand', 'comment', 'combien', 'lequel'],
+};
+const baseFunction = (card) => {
+  if (card.cat !== 'base') return undefined;
+  const slug = String(card.fr || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return Object.keys(BASE_FUNCTIONS).find((name) => BASE_FUNCTIONS[name].includes(slug));
+};
 const pad = (value) => String(value).padStart(2, '0');
 
 const dayKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -30,18 +59,24 @@ export function periodBounds(period, date = new Date()) {
   return { startDay: shiftDay(endDay, -(Number(period) - 1)), endDay };
 }
 
-export function resolveWordCards(cards) {
+// Lot AL (A17-31) : le mot affiché est celui de la grille de l'enfant : darija selon l'écriture choisie, arabe…
+// Une carte sans mot arabe traduit montre son mot en lettres arabes plutôt que le français.
+const shownWord = (card, lang, dr) => {
+  if (lang === 'dr') return dr;
+  const word = cardWord(card, lang);
+  return lang === 'ar' && word === card.fr ? (card.ar || word) : word;
+};
+
+export function resolveWordCards(cards, { lang = 'fr', script = getDarijaScript() } = {}) {
   const resolved = new Map();
   const add = (key, card) => {
     if (typeof key !== 'string' || !key || resolved.has(key) || !card || typeof card !== 'object') return;
-    const lexicon = card.lexicon && typeof card.lexicon === 'object' ? card.lexicon : {};
-    const fr = lexicon.fr || card.fr || '';
-    const dr = lexicon.dr || card.dr || '';
-    const label = fr || dr || 'carte indisponible';
-    const rawFunction = lexicon.fonction ?? card.fonction;
+    const fr = card.fr || '';
+    const dr = formatDarijaText(card, script);
+    const rawFunction = card.lexicon?.fonction || card.fonction || baseFunction(card);
     resolved.set(key, {
       wordId: key,
-      label,
+      label: shownWord(card, lang, dr) || fr || dr || 'carte indisponible',
       fr,
       dr,
       fonction: KNOWN_FUNCTIONS.has(rawFunction) ? rawFunction : 'non classé',
@@ -50,10 +85,29 @@ export function resolveWordCards(cards) {
   };
   for (const card of Array.isArray(cards) ? cards : []) add(card?.lexicon?.wordId, card);
   for (const card of Array.isArray(cards) ? cards : []) add(card?.wordId || card?.id, card);
+  for (const [key, word] of Object.entries(OWN_WORDS)) {
+    if (resolved.has(key)) continue;
+    resolved.set(key, {
+      wordId: key,
+      label: lang === 'dr' ? word.ar : lotLText(word.key, lang),
+      fr: LOT_L_TEXT.fr[word.key],
+      dr: word.ar,
+      fonction: word.fonction,
+      available: true,
+    });
+  }
   return resolved;
 }
 
-function wordDetails(wordId, count, resolved) {
+// Le tableau « Fonctions lexicales » ne dit quelque chose que si au moins 1 mot sur 5 est classé.
+export function functionsReadable(stats) {
+  const all = [stats?.enfant, stats?.modele].filter(Boolean);
+  const total = all.reduce((sum, source) => sum + (source.occurrences || 0), 0);
+  const unknown = all.reduce((sum, source) => sum + (source.functions?.['non classé'] || 0), 0);
+  return total === 0 || unknown / total <= 0.8;
+}
+
+function wordDetails(wordId, resolved) {
   return resolved.get(wordId) || {
     wordId,
     label: 'carte indisponible',
@@ -66,8 +120,8 @@ function labelSorter(resolved, lang) {
   // v10.61 (Lot 12, LI18n-06) : à nombre égal, l'ordre suit l'alphabet de la langue choisie.
   const collator = new Intl.Collator(localeFor(lang), { sensitivity: 'base', numeric: true });
   return (aWord, bWord) => collator.compare(
-    wordDetails(aWord, 0, resolved).label,
-    wordDetails(bWord, 0, resolved).label,
+    wordDetails(aWord, resolved).label,
+    wordDetails(bWord, resolved).label,
   ) || (aWord < bWord ? -1 : aWord > bWord ? 1 : 0);
 }
 
@@ -82,7 +136,7 @@ function tallyPeriod(periodEntries, resolved) {
     else phrases += 1;
     for (const wordId of entry.wordIds) {
       counts.set(wordId, (counts.get(wordId) || 0) + 1);
-      const { fonction } = wordDetails(wordId, 0, resolved);
+      const { fonction } = wordDetails(wordId, resolved);
       functions[fonction] += 1;
       occurrences += 1;
     }
@@ -94,7 +148,7 @@ function topWordsOf(counts, resolved, byLabel) {
   return [...counts.entries()]
     .sort(([aWord, aCount], [bWord, bCount]) => bCount - aCount || byLabel(aWord, bWord))
     .slice(0, TOP_WORD_LIMIT)
-    .map(([wordId, count]) => ({ ...wordDetails(wordId, count, resolved), count }));
+    .map(([wordId, count]) => ({ ...wordDetails(wordId, resolved), count }));
 }
 
 function unusedWordsOf(sourceEntries, endDay, cutoffDay, resolved, byLabel) {
@@ -108,7 +162,7 @@ function unusedWordsOf(sourceEntries, endDay, cutoffDay, resolved, byLabel) {
   return [...lastUse.entries()]
     .filter(([, day]) => day < cutoffDay)
     .sort(([a], [b]) => byLabel(a, b))
-    .map(([wordId]) => ({ ...wordDetails(wordId, 0, resolved), count: 0 }));
+    .map(([wordId]) => ({ ...wordDetails(wordId, resolved), count: 0 }));
 }
 
 function summarizeSource(entries, source, startDay, endDay, cutoffDay, resolved, lang = 'fr') {
@@ -163,7 +217,7 @@ export function calculateUtteranceStats(entries, options = {}) {
   const validEntries = (Array.isArray(entries) ? entries : [])
     .map((entry) => validateUtteranceLogEntry(entry))
     .filter(Boolean);
-  const resolved = resolveWordCards(options.cards);
+  const resolved = resolveWordCards(options.cards, options);
   const cutoffDay = shiftDay(endDay, -(UNUSED_DAYS - 1));
 
   return {
@@ -178,7 +232,7 @@ export function calculateUtteranceStats(entries, options = {}) {
 
 export function utteranceExportRows(entries, options = {}) {
   const { startDay, endDay } = periodBounds(options.period ?? '30', options.date ?? new Date());
-  const resolved = resolveWordCards(options.cards);
+  const resolved = resolveWordCards(options.cards, options);
   return (Array.isArray(entries) ? entries : [])
     .map((entry) => validateUtteranceLogEntry(entry))
     .filter((entry) => entry && (startDay === null || entry.day >= startDay) && entry.day <= endDay)
@@ -186,7 +240,7 @@ export function utteranceExportRows(entries, options = {}) {
     .map((entry) => ({
       entry,
       words: entry.wordIds.map((wordId) => {
-        const details = wordDetails(wordId, 0, resolved);
+        const details = wordDetails(wordId, resolved);
         return {
           wordId,
           label: details.available ? details.label : '',

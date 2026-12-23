@@ -1,13 +1,13 @@
 // measure-session-view.js — écrans adultes « Séances de mesure » : démarrer/terminer une séance, graphique, historique et export CSV.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../db.js, ./util.js, ./intl-format.js, ./utterance-log.js, ./measure-session.js.
+// Dépendances : ../db.js, ./util.js, ./intl-format.js, ./utterance-log.js, ./measure-session.js, ./profile-data.js, ./error-log.js.
 // API exportée : measureSessionSummaryCard, measureSessionScreen, initMeasureSessionTimer.
 // État partagé : nav.state.parent, nav.state.lang.
-// Journal erreurs : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (un code par panne, sans initiales ni notes).
 // Tests : tools/e2e/measure-session.spec.mjs.
 
 import * as db from '../db.js';
-import { h, btn } from './util.js';
+import { h, btn, dayKey } from './util.js';
 import { formatDate, formatNumber, formatTime } from './intl-format.js';
 import { flushUtteranceLogs, getUtteranceJournalEnabled } from './utterance-log.js';
 import {
@@ -21,10 +21,17 @@ import {
   findBaselineInterventionBoundary,
   finishMeasureSession,
   getActiveMeasureSession,
+  measureCountsFrozen,
+  measureSessionIsLate,
   onMeasureSessionChange,
+  plannedEndOf,
+  setMeasureSessionAside,
   startMeasureSession,
 } from './measure-session.js';
 import { readUsageProfile, defaultMeasurePlace } from './profile-data.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+const warn = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/measure-session-view.js', sev: 'warn' });
 
 const TYPE_LABELS = { baseline: 'Ligne de base', intervention: 'Intervention', suivi: 'Suivi' };
 const ACTIVITY_LABELS = { repas: 'Repas', jeu_libre: 'Jeu libre', livre: 'Livre', bain: 'Bain', autre: 'Autre' };
@@ -95,10 +102,15 @@ function measureChart(series, lang = 'fr') {
   ...bars);
 }
 
+const countsLine = (summary, lang) =>
+  `${formatNumber(summary.messagesEnfant, lang)} message(s) enfant · ${formatNumber(summary.messagesModele, lang)} message(s) modèle · ${formatNumber(summary.motsDifferentsEnfant, lang)} mot(s) différent(s) enfant.`;
+
 export function measureSessionSummaryCard(onOpen) {
+  const active = getActiveMeasureSession();
   return h('section', { class: 'card-box measure-summary' },
     h('h3', {}, 'Séances de mesure'),
     h('p', {}, 'Compter sans rien envoyer. Gardé seulement dans ce téléphone.'),
+    active && measureSessionIsLate(active) ? h('p', { class: 'note' }, 'Une séance est encore ouverte. Ouvrez l’écran pour la terminer.') : null,
     btn('Ouvrir Séances de mesure', onOpen, 'ghost'));
 }
 
@@ -107,6 +119,9 @@ export function measureSessionScreen(nav) {
   let revision = 0;
   let busy = false;
   let finishing = false;
+  let draftNotes = '';
+  let shown = '';
+  let last = { sessions: [], entries: [] };
 
   const canAct = () => nav?.state?.parent === true && root.isConnected;
   const lang = () => nav?.state?.lang || 'fr';
@@ -163,6 +178,15 @@ export function measureSessionScreen(nav) {
         status.textContent = 'Choisissez le type, la durée, les initiales, l’activité et le lieu.';
         return;
       }
+      if (!/^\p{L}{2,4}$/u.test(observer)) {
+        status.textContent = 'Initiales : 2 à 4 lettres, sans point ni tiret.';
+        return;
+      }
+      if (getActiveMeasureSession()) { // déjà démarrée (autre onglet de l'écran, double toucher)
+        status.textContent = 'Une séance est déjà en cours.';
+        await loadData();
+        return;
+      }
       status.textContent = '';
       setBusy(true);
       try {
@@ -179,7 +203,8 @@ export function measureSessionScreen(nav) {
           return;
         }
         await loadData();
-      } catch {
+      } catch (error) {
+        warn('measure_start_failed', error);
         if (canAct()) status.textContent = 'Démarrage impossible pour le moment.';
       } finally {
         setBusy(false);
@@ -195,36 +220,50 @@ export function measureSessionScreen(nav) {
       startButton);
   };
 
-  const confirmFinish = async (notesArea) => {
+  const finishButtons = () => ['measure-finish-confirm', 'measure-finish-all'].map((id) => document.getElementById(id)).filter(Boolean);
+
+  // endTs : fin choisie par l'adulte ; absente = maintenant.
+  const confirmFinish = async (endTs = null) => {
     if (!canAct() || busy) return;
+    const active = getActiveMeasureSession();
+    if (endTs === null && active && measureSessionIsLate(active)) { // la durée a été dépassée pendant que l'écran était ouvert
+      shown = '';
+      await loadData();
+      if (canAct()) status.textContent = 'La séance a duré plus longtemps que prévu : choisissez ce qui compte.';
+      return;
+    }
     setBusy(true);
-    const confirm = document.getElementById('measure-finish-confirm');
-    if (confirm) confirm.disabled = true;
+    finishButtons().forEach((button) => { button.disabled = true; });
     try {
-      await flushUtteranceLogs();
+      // Lot AL (A17-38) : les comptes sont figés pour toujours ; pas de fin tant qu'un mot dit n'est pas écrit.
+      const written = await flushUtteranceLogs();
       if (!canAct()) return;
-      const endTs = Date.now();
+      if (!written) {
+        warn('measure_finish_words_not_written');
+        status.textContent = 'Fin impossible pour le moment. Les derniers mots dits ne sont pas encore écrits dans le téléphone.';
+        return;
+      }
+      const end = endTs ?? Date.now();
       // R1 : le journal est lu avant la fin pour figer les comptes dans la fiche.
       const entries = await db.getAllUtteranceLogs();
-      const finished = await finishMeasureSession({ notes: notesArea.value, endTs }, { entries });
+      const finished = await finishMeasureSession({ notes: draftNotes, endTs: end }, { entries });
       if (!canAct()) return;
       if (!finished) {
         status.textContent = 'Fin impossible pour le moment.';
         return;
       }
       finishing = false;
-      const summary = calculateMeasureSummary(finished, entries, { now: endTs });
+      draftNotes = '';
+      const summary = calculateMeasureSummary(finished, entries, { now: end });
       await loadData();
       if (!canAct()) return;
       status.textContent = summaryLine(summary, lang());
-    } catch {
+    } catch (error) {
+      warn('measure_finish_failed', error);
       if (canAct()) status.textContent = 'Fin impossible pour le moment.';
     } finally {
       setBusy(false);
-      if (canAct()) {
-        const again = document.getElementById('measure-finish-confirm');
-        if (again) again.disabled = false;
-      }
+      if (canAct()) finishButtons().forEach((button) => { button.disabled = false; });
     }
   };
 
@@ -232,15 +271,17 @@ export function measureSessionScreen(nav) {
     if (!canAct() || busy) return;
     setBusy(true);
     try {
-      const abandoned = await abandonMeasureSession();
+      const abandoned = await abandonMeasureSession({ notes: draftNotes });
       if (!canAct()) return;
       finishing = false;
+      draftNotes = '';
       await loadData();
       if (!canAct()) return;
       status.textContent = abandoned
         ? 'Séance abandonnée. Vous pouvez en démarrer une nouvelle.'
         : 'Aucune séance à abandonner.';
-    } catch {
+    } catch (error) {
+      warn('measure_abandon_failed', error);
       if (canAct()) status.textContent = 'Abandon impossible pour le moment.';
     } finally {
       setBusy(false);
@@ -261,33 +302,45 @@ export function measureSessionScreen(nav) {
       endButton);
   };
 
+  // Lot AL (A17-04) : séance commencée un autre jour et jamais terminée : l'écran propose tout de suite de la fermer.
+  const isForgotten = (session) => measureSessionIsLate(session) && dayKey(new Date(session.startTs)) !== dayKey();
+
   const buildFinish = (session, entries) => {
-    const summary = calculateMeasureSummary(session, entries);
+    const late = measureSessionIsLate(session);
+    const forgotten = isForgotten(session);
     const notesArea = h('textarea', {
       id: 'measure-finish-notes',
       maxlength: '500',
       rows: '4',
       'aria-label': 'Notes locales de fin de séance',
+      value: draftNotes,
+      oninput: (event) => { draftNotes = event.target.value; },
     });
+    const finishBtn = (id, label, kind, endTs) => h('button', {
+      id, type: 'button', class: `btn ${kind}`, onclick: () => { void confirmFinish(endTs); },
+    }, label);
+    const now = Date.now();
+    const line = (endTs) => countsLine(calculateMeasureSummary({ ...session, endTs }, entries), lang());
     return h('div', { class: 'measure-finish' },
       h('p', { class: 'measure-active-title' }, `Séance en cours : ${sessionLine(session)}`),
-      h('p', { id: 'measure-finish-summary', class: 'note' },
-        `${formatNumber(summary.messagesEnfant, lang())} message(s) enfant · ${formatNumber(summary.messagesModele, lang())} message(s) modèle · ${formatNumber(summary.motsDifferentsEnfant, lang())} mot(s) différent(s) enfant.`),
+      forgotten ? h('p', { class: 'note' }, `Séance du ${formatDate(session.startTs, lang())} jamais terminée.`) : null,
+      late ? h('p', { class: 'note' }, `Pendant les ${session.plannedMin} minutes prévues :`) : null,
+      h('p', { id: 'measure-finish-summary', class: 'note' }, line(late ? plannedEndOf(session) : now)),
+      late ? h('p', { class: 'note' }, 'Depuis le début, jusqu’à maintenant :') : null,
+      late ? h('p', { class: 'note' }, line(now)) : null,
       h('label', {}, 'Notes locales (500 caractères maximum)', notesArea),
       h('div', { class: 'measure-finish-actions' },
-        h('button', {
-          id: 'measure-finish-confirm',
-          type: 'button',
-          class: 'btn primary',
-          onclick: () => { void confirmFinish(notesArea); },
-        }, 'Confirmer la fin'),
+        late
+          ? [finishBtn('measure-finish-confirm', `Compter seulement les ${session.plannedMin} minutes prévues`, 'primary', plannedEndOf(session)),
+            finishBtn('measure-finish-all', 'Compter tout', 'ghost', now)]
+          : finishBtn('measure-finish-confirm', 'Confirmer la fin', 'primary', null),
         h('button', {
           id: 'measure-abandon',
           type: 'button',
           class: 'btn ghost',
           onclick: () => { void abandon(); },
         }, 'Abandonner la séance'),
-        btn('Annuler', () => {
+        forgotten ? null : btn('Annuler', () => {
           if (!canAct()) return;
           finishing = false;
           status.textContent = '';
@@ -295,15 +348,36 @@ export function measureSessionScreen(nav) {
         }, 'ghost')));
   };
 
+  // Lot AL (A17-03) : le formulaire et les notes en cours de frappe ne sont refaits que si l'état de la séance change.
   const paintActive = (entries) => {
     const active = getActiveMeasureSession();
-    if (!active) {
-      finishing = false;
-      activeHolder.replaceChildren(buildForm());
-      return;
-    }
-    activeHolder.replaceChildren(finishing ? buildFinish(active, entries) : buildActive(active));
+    if (!active) finishing = false;
+    else if (isForgotten(active)) finishing = true;
+    const key = active ? `${active.id}:${finishing}:${finishing && measureSessionIsLate(active)}` : 'form';
+    if (key === shown) return;
+    shown = key;
+    if (!active) activeHolder.replaceChildren(buildForm());
+    else activeHolder.replaceChildren(finishing ? buildFinish(active, entries) : buildActive(active));
   };
+
+  // Lot AL (A17-02) : une séance ratée sort des mesures et peut y revenir ; rien n'est effacé.
+  const asideButton = (session) => btn(session.abandonnee ? 'Remettre dans les mesures' : 'Retirer des mesures', async () => {
+    if (!canAct() || busy) return;
+    setBusy(true);
+    try {
+      const saved = await setMeasureSessionAside(session, !session.abandonnee, { entries: last.entries });
+      if (!canAct()) return;
+      await loadData();
+      if (!canAct()) return;
+      status.textContent = !saved ? 'Changement impossible pour le moment.'
+        : saved.abandonnee ? 'Séance retirée : elle ne compte plus dans le graphique ni dans le CSV.' : 'Séance remise dans les mesures.';
+    } catch (error) {
+      warn('measure_aside_failed', error);
+      if (canAct()) status.textContent = 'Changement impossible pour le moment.';
+    } finally {
+      setBusy(false);
+    }
+  }, 'ghost tiny');
 
   const paintHistory = (sessions, entries) => {
     const ended = (Array.isArray(sessions) ? sessions : [])
@@ -312,9 +386,20 @@ export function measureSessionScreen(nav) {
     historyList.replaceChildren(...(ended.length ? ended.map((session) => {
       const summary = calculateMeasureSummary(session, entries);
       const realMin = Math.max(0, Math.round(summary.dureeReelleSec / 60));
-      return h('li', { class: 'measure-history-item' },
+      // Lot AL (A17-05) : d'abord le jour, l'heure et qui observait.
+      const head = h('p', {}, h('strong', {}, `${formatDate(session.startTs, lang())} ${formatTime(session.startTs, lang())}`), ` · ${session.observer}`);
+      const frozen = measureCountsFrozen(session);
+      if (session.abandonnee) {
+        return h('li', { class: 'measure-history-item' }, head,
+          h('p', {}, sessionLine(session)),
+          h('p', {}, frozen ? 'Séance retirée des mesures.' : 'Séance abandonnée.'),
+          h('details', {}, h('summary', {}, 'Notes locales'), h('p', {}, session.notes || 'Aucune note.')),
+          frozen ? asideButton(session) : null);
+      }
+      return h('li', { class: 'measure-history-item' }, head,
         h('p', {}, `${sessionLine(session)} · ${formatNumber(realMin, lang())} min réelles · ${formatNumber(summary.messagesEnfant, lang())} enfant · ${formatNumber(summary.messagesModele, lang())} modèle · ${formatNumber(summary.motsDifferentsEnfant, lang())} mots différents enfant`),
-        h('details', {}, h('summary', {}, 'Notes locales'), h('p', {}, session.notes || 'Aucune note.')));
+        h('details', {}, h('summary', {}, 'Notes locales'), h('p', {}, session.notes || 'Aucune note.')),
+        asideButton(session));
     }) : [h('li', {}, 'Aucune séance terminée.')]));
   };
 
@@ -323,10 +408,11 @@ export function measureSessionScreen(nav) {
       chartHolder.replaceChildren(h('p', { class: 'note' }, 'Choisissez une activité pour voir le graphique.'));
       return;
     }
-    let series = [];
+    let series;
     try {
       series = buildMeasureSessionSeries(sessions, entries, { activity: selectedActivity });
-    } catch {
+    } catch (error) {
+      warn('measure_series_failed', error);
       series = [];
     }
     if (!series.length) {
@@ -345,10 +431,12 @@ export function measureSessionScreen(nav) {
       if (!canAct() || token !== revision) return;
       const [sessions, entries] = await Promise.all([db.getAllMeasureSessions(), db.getAllUtteranceLogs()]);
       if (!canAct() || token !== revision) return;
+      last = { sessions, entries };
       paintActive(entries);
       paintHistory(sessions, entries);
       paintChart(sessions, entries);
-    } catch {
+    } catch (error) {
+      warn('measure_load_failed', error);
       if (canAct() && token === revision) status.textContent = 'Séances indisponibles pour le moment.';
     } finally {
       if (canAct() && token === revision) root.setAttribute('aria-busy', 'false');
@@ -364,7 +452,7 @@ export function measureSessionScreen(nav) {
         candidate.setAttribute('aria-pressed', String(active));
         candidate.classList.toggle('active', active);
       }
-      void loadData();
+      paintChart(last.sessions, last.entries); // le graphique seul : rien d'autre ne change à l'écran (A17-03)
     }, 'ghost measure-activity');
     button.dataset.activity = activity;
     button.setAttribute('aria-pressed', 'false');
@@ -386,9 +474,10 @@ export function measureSessionScreen(nav) {
       document.body.append(link);
       link.click();
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setTimeout(() => URL.revokeObjectURL(url), 120000); // le parent peut répondre tard à « Télécharger ? »
       if (canAct()) csvStatus.textContent = 'CSV préparé.';
-    } catch {
+    } catch (error) {
+      warn('measure_csv_failed', error);
       if (canAct()) csvStatus.textContent = 'Export impossible pour le moment.';
     } finally {
       setBusy(false);

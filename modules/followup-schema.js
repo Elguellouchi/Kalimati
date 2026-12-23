@@ -1,7 +1,7 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : brief-data.js (Lot X : résumé facultatif de la fiche).
-// API exportée : newFollowupCode, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, sectionAverages…
+// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -32,9 +32,18 @@ export function newFollowupCode() {
   return `KALI-${[...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join('')}`;
 }
 
+// Lot AL (A17-21) : l'âge est un texte libre. « 30 mois » = 2 ans et demi ; « 2 ans 6 mois » = 2 ans ; au-delà de 25, illisible.
+export function ageYearsOf(age) {
+  const text = String(age ?? '').replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660));
+  let years = Number.parseInt(text, 10);
+  const months = /mois|month|mes|ch?har|ch?her|\d ?m\b|شهر|شهور|أشهر/i.test(text) && !/\ban|year|año|3am|عام|سن/i.test(text);
+  if (months) years /= 12;
+  return Number.isFinite(years) && years > 0 && years <= 25 ? years : null;
+}
+
 export function ageBandOf(age) {
-  const years = Number.parseInt(String(age ?? ''), 10);
-  if (!Number.isFinite(years) || years <= 0) return null;
+  const years = ageYearsOf(age);
+  if (years === null) return null;
   if (years < 4) return AGE_BANDS[0];
   if (years < 7) return AGE_BANDS[1];
   if (years < 10) return AGE_BANDS[2];
@@ -47,10 +56,16 @@ const int = (value, max = 1e6) => {
   return Number.isFinite(n) ? Math.max(0, Math.min(max, Math.round(n))) : 0;
 };
 const pct = (value) => {
+  if (value === null || value === undefined || value === '') return null; // pas de mesure n'est pas 0 % (A17-20)
   const n = Number(value);
   return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null;
 };
-const dayOrNull = (value) => (typeof value === 'string' && DAY_RE.test(value) && !Number.isNaN(Date.parse(value)) ? value : null);
+// Lot AL (A05-31) : un jour qui n'existe pas (« 2026-02-30 ») est refusé ici, pas par le serveur.
+const dayOrNull = (value) => {
+  if (typeof value !== 'string' || !DAY_RE.test(value)) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null;
+};
 const safeId = (value) => (typeof value === 'string' && SAFE_ID_RE.test(value) ? value : null);
 
 // Reconstruit la fiche champ par champ : tout ce qui n'est pas prévu ici est écarté.
@@ -136,7 +151,8 @@ export function normalizeFollowup(raw) {
     day,
     ageBand: AGE_BANDS.includes(raw.ageBand) ? raw.ageBand : null,
     totals: normalizeTotals(totals),
-    autonomy: pct(raw.autonomy),
+    // Les fiches faites avant le Lot AL écrivaient 0 quand aucun essai n'était noté : ce 0-là veut dire « pas de mesure ».
+    autonomy: int(totals.scored) === 0 && Number(raw.autonomy) === 0 ? null : pct(raw.autonomy),
     goals: normalizeGoals(raw.goals),
     days: normalizeDays(raw.days),
     intervenants: normalizeRows(raw.intervenants),
@@ -189,7 +205,7 @@ export function promptTotal(card) {
   return Object.values(card?.prompts || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
 }
 
-export function summaryOf(card) {
+export function summaryOf(card, today = todayKey()) {
   if (!card) return { hasData: false, autonomy: null, trials: 0, goalsDone: 0, goalsProgress: 0, goalsWorked: 0, lastDay: null, daysSince: null };
   const done = card.goals.filter((g) => g.status === 'done').length;
   const progress = card.goals.filter((g) => g.status === 'progress').length;
@@ -202,7 +218,7 @@ export function summaryOf(card) {
     goalsProgress: progress,
     goalsWorked: card.goals.length,
     lastDay,
-    daysSince: dayGap(lastDay),
+    daysSince: dayGap(lastDay, today),
   };
 }
 
@@ -241,7 +257,7 @@ export function collectiveKpis(patients, endDay = todayKey()) {
   let trialsWeek = 0;
   let active7 = 0;
   latest.forEach((card) => {
-    const summary = summaryOf(card);
+    const summary = summaryOf(card, endDay);
     if (summary.autonomy !== null) { autonomySum += summary.autonomy; autonomyCount += 1; }
     goalsDone += summary.goalsDone;
     if (summary.daysSince !== null && summary.daysSince <= 7) active7 += 1;
@@ -261,6 +277,7 @@ export function collectiveKpis(patients, endDay = todayKey()) {
 export function avsRows(patients) {
   return patients.map((patient) => {
     const card = patient.snapshots[patient.snapshots.length - 1] || null;
+    const previous = patient.snapshots[patient.snapshots.length - 2] || null;
     const summary = summaryOf(card);
     const env = (id) => card?.environments.find((e) => e.id === id) || null;
     const teacher = card?.intervenants.find((e) => e.id === 'teacher') || null;
@@ -276,7 +293,7 @@ export function avsRows(patients) {
       teacher,
       prompts: promptTotal(card),
       routines: card?.routines || { logs: 0, autonomous: 0, reminded: 0, days: 0 },
-      weather: weatherOf(summary),
+      weather: weatherOf(summary, previous?.autonomy ?? null), // même météo que dans le dossier (A07-16)
     };
   });
 }

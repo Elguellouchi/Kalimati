@@ -2,14 +2,14 @@
 // Rôle : Lot X — logique pure du résumé « 60 secondes » (8 semaines, repères, comptes, veille).
 // Version : v10.93 (Lot X, L X-08 à L X-11, L X-16, L X-18).
 // Dépendances : carnet.js, focus-goals.js, tips-cards.js, goals.js.
-// API exportée : buildBrief, normalizeBrief, watchGoals, promptTrend, activityDaysOf.
+// API exportée : buildBrief, normalizeBrief, watchGoals, helpWeeksFor, promptTrend, activityDaysOf, weekKeyOfDay, weekStartOf.
 // État partagé : aucun. Aucune date cachée : le jour est toujours passé en paramètre.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-x.mjs.
 // Règle : aucun texte libre, aucun prénom, aucun auteur dans le résumé. Seulement jours, comptes et identifiants.
 
 import { CARNET_TAGS, CARNET_MARKS, marksOf, tagCountsOf, normalizeCarnet } from './carnet.js';
-import { FOCUS_FREQ, FOCUS_PLACE, normalizeFocus, activeFocus, normalizePinned, activePinned } from './focus-goals.js';
+import { FOCUS_FREQ, FOCUS_PLACE, activeFocus, activePinned } from './focus-goals.js';
 import { TIP_IDS } from './tips-cards.js';
 import { GOALS } from './goals.js';
 
@@ -24,7 +24,12 @@ const PROMPT_KEYS = ['verbal', 'gestuel', 'partiel', 'physique', 'appli'];
 const PROMPT_VALUES = ['verbal', 'gestuel', 'partiel', 'physique'];
 const SCORED = ['plus', 'prompt', 'minus'];
 const pad = (n) => String(n).padStart(2, '0');
-const validDay = (value) => typeof value === 'string' && DAY_RE.test(value) && !Number.isNaN(Date.parse(value));
+// Lot AL (A05-31) : « 2026-02-30 » a la bonne forme mais n'existe pas.
+const validDay = (value) => {
+  if (typeof value !== 'string' || !DAY_RE.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
 const int = (value, max = 1e6) => {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.min(max, Math.round(n)) : 0;
@@ -45,6 +50,15 @@ export function weekKeyOfDay(day) {
   const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
   const week = Math.ceil(((dt - yearStart) / 86400000 + 1) / 7);
   return `${dt.getUTCFullYear()}-W${pad(week)}`;
+}
+
+// Lundi d'une semaine AAAA-Wss, en clé de jour (null si la clé est illisible).
+export function weekStartOf(week) {
+  if (!WEEK_RE.test(String(week || ''))) return null;
+  const [year, number] = week.split('-W').map(Number);
+  const fourth = new Date(Date.UTC(year, 0, 4)); // le 4 janvier est toujours dans la semaine 1
+  fourth.setUTCDate(fourth.getUTCDate() - ((fourth.getUTCDay() || 7) - 1) + 7 * (number - 1));
+  return fourth.toISOString().slice(0, 10);
 }
 
 // Jours distincts où une activité a eu lieu : essais (tous), orthophonie, ABC, routines.
@@ -81,41 +95,76 @@ function goalEntries(goalResults) {
 
 function isAutoPrompt(trial) {
   const meta = trial?.meta || {};
-  if (meta.auto === true || meta.aide === 'avec_aide') return true;
+  if (meta.auto === true || meta.aide) return true;
   const prompt = String(trial?.prompt || '');
-  return prompt === 'aide-visuelle' || prompt === 'auto' || prompt.startsWith('auto-');
+  return prompt === 'aide-visuelle' || prompt === 'visuel' || prompt === 'auto' || prompt.startsWith('auto-');
 }
 
 function promptBuckets(trial) {
   // Renvoie la catégorie d'aide d'un essai guidé, ou null.
   if (!trial || trial.result !== 'prompt') return null;
-  if (isAutoPrompt(trial)) return 'appli';
+  // Lot AL (A17-09) : le type choisi par l'adulte passe avant la marque « essai rempli par le jeu ».
   const prompt = String(trial.prompt || '');
   if (PROMPT_VALUES.includes(prompt)) return prompt;
+  if (isAutoPrompt(trial)) return 'appli';
   if (trial.meta?.helpType && PROMPT_VALUES.includes(trial.meta.helpType)) return trial.meta.helpType;
-  return 'appli';
+  return null; // aide de l'adulte sans type précisé : ce n'est pas une aide de l'appli
 }
 
-function difficultKeys(abcLogs, carnet) {
-  const keys = new Set();
-  const keyFor = (day, ts) => {
-    if (!validDay(day)) return null;
-    const stamp = Number(ts);
-    if (Number.isFinite(stamp) && stamp > 0) return `${day}|h${Math.floor(stamp / 3600000)}`;
-    return `${day}|d`;
-  };
-  if (Array.isArray(abcLogs)) {
-    for (const log of abcLogs) {
-      const key = log && keyFor(log.day, log.ts);
-      if (key) keys.add(key);
-    }
-  }
+// Jours des moments difficiles, un par moment. Lot AL (A17-10) : chaque fiche ABC compte ; une note du carnet saisie à
+// moins d'une heure d'une fiche ABC raconte le même moment et ne compte pas en plus (une note au plus par fiche).
+function difficultDays(abcLogs, carnet) {
+  const sheets = (Array.isArray(abcLogs) ? abcLogs : []).filter((log) => log && validDay(log.day));
+  const days = sheets.map((log) => log.day);
+  const free = sheets.map((log) => Number(log.ts)).filter((ts) => ts > 0);
   for (const entry of normalizeCarnet(carnet)) {
-    if (entry.deleted || entry.tag !== 'moment_difficile') continue;
-    const key = keyFor(entry.day, entry.ts);
-    if (key) keys.add(key);
+    if (entry.deleted || entry.tag !== 'moment_difficile' || !validDay(entry.day)) continue;
+    let match = -1;
+    let gap = 3600000;
+    free.forEach((ts, index) => {
+      const distance = Math.abs(ts - Number(entry.ts));
+      if (distance < gap) { gap = distance; match = index; }
+    });
+    if (match >= 0) free.splice(match, 1);
+    else days.push(entry.day);
   }
-  return keys;
+  return days;
+}
+
+// Lot AL (A17-06) : premier jour où la règle de l'objectif a été remplie, et non jour du dernier essai.
+// evaluate est modules/progress.js evaluate, passé en paramètre : ce fichier reste sans écran ni réglage.
+function reachedDayOf(goalId, trials, evaluate, day) {
+  const goal = GOALS.find((item) => item.id === goalId);
+  if (!goal || typeof evaluate !== 'function') return null;
+  const until = trials.filter((t) => t && t.day && t.day <= day)
+    .sort((a, b) => (a.day === b.day ? (a.ts || 0) - (b.ts || 0) : (a.day < b.day ? -1 : 1)));
+  const own = until.filter((t) => t.goalId === goalId);
+  const { rule } = goal;
+  if (rule.type === 'daily') { // cette règle regarde les jours de suite jusqu'à aujourd'hui : on la suit jour par jour
+    const counts = new Map();
+    for (const t of own) if (t.result === 'plus') counts.set(t.day, (counts.get(t.day) || 0) + 1);
+    for (const start of [...counts.keys()].sort()) {
+      const run = Array.from({ length: rule.days }, (_, i) => addDays(start, i));
+      if (run.every((d) => (counts.get(d) || 0) >= rule.perDay)) return run[run.length - 1];
+    }
+    return null;
+  }
+  const shared = ['reinforcers', 'envSkills', 'interveners'].includes(rule.type); // règles calculées sur tous les jeux
+  const source = shared ? until : own;
+  const ends = source.map((_, i) => i).filter((i) => i + 1 === source.length || source[i + 1].day !== source[i].day);
+  const doneAt = (i) => {
+    const part = source.slice(0, i + 1);
+    return evaluate(goal, shared ? part.filter((t) => t.goalId === goalId) : part, part)?.status === 'done';
+  };
+  // Sur tous les essais, on avance de 7 jours notés en 7 jours notés, puis jour par jour dans le bon morceau.
+  const step = shared ? 7 : 1;
+  for (let from = 0; from < ends.length; from += step) {
+    const block = ends.slice(from, from + step);
+    if (step > 1 && !doneAt(block[block.length - 1])) continue;
+    const hit = block.find(doneAt);
+    if (hit !== undefined) return source[hit].day;
+  }
+  return null;
 }
 
 function scoredTrials(trials) {
@@ -123,7 +172,8 @@ function scoredTrials(trials) {
 }
 
 // Calcule le résumé complet à partir des données déjà chargées. Aucune requête, aucune horloge cachée.
-export function buildBrief({ trials = [], abcLogs = [], carnet = [], focus = [], pinned = [], goalResults = null, day, orthoLogs = [], scheduleLogs = [] } = {}) {
+// last7 sert seulement à l'écran de la famille : normalizeBrief le retire, il ne part donc jamais dans la fiche.
+export function buildBrief({ trials = [], abcLogs = [], carnet = [], focus = [], pinned = [], goalResults = null, day, orthoLogs = [], scheduleLogs = [], evaluate = null } = {}) {
   if (!validDay(day)) throw new Error('Date du résumé invalide.');
   const allTrials = Array.isArray(trials) ? trials : [];
   const scored = scoredTrials(allTrials);
@@ -137,7 +187,7 @@ export function buildBrief({ trials = [], abcLogs = [], carnet = [], focus = [],
   for (let i = 7; i >= 0; i -= 1) weekKeys.push(weekKeyOfDay(addDays(day, -7 * i)));
   // Par sécurité, on garde 8 semaines distinctes triées de la plus ancienne à la plus récente.
   const uniqueWeeks = [...new Set(weekKeys)].sort().slice(-8);
-  const hardKeys = difficultKeys(abcLogs, carnet);
+  const hardDays = difficultDays(abcLogs, carnet);
   const byWeek = new Map(uniqueWeeks.map((week) => [week, {
     week, activeDays: 0, trials: 0, plus: 0, prompt: 0, minus: 0, difficult: 0,
     prompts: { verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 0 },
@@ -156,15 +206,20 @@ export function buildBrief({ trials = [], abcLogs = [], carnet = [], focus = [],
       if (cat) bucket.prompts[cat] += 1;
     } else if (trial.result === 'minus') bucket.minus += 1;
   }
-  // Moments difficiles : ABC + tag du carnet, comptés une seule fois par jour et heure, chacun dans sa semaine.
-  const difficultWeek = new Map();
-  for (const key of hardKeys) {
-    const dayPart = key.slice(0, 10);
-    const week = weekKeyOfDay(dayPart);
-    if (!byWeek.has(week)) continue;
-    difficultWeek.set(key, week);
+  for (const hardDay of hardDays) {
+    const bucket = byWeek.get(weekKeyOfDay(hardDay));
+    if (bucket) bucket.difficult += 1;
   }
-  for (const week of difficultWeek.values()) byWeek.get(week).difficult += 1;
+  // Lot AL (A17-11) : les grands chiffres parlent des 7 derniers jours, pas de la semaine à peine commencée.
+  const recent = (value) => value >= addDays(day, -6) && value <= day;
+  const scored7 = scored.filter((t) => recent(t.day));
+  const last7 = {
+    activeDays: [...activityDays].filter(recent).length,
+    plus: scored7.filter((t) => t.result === 'plus').length,
+    prompt: scored7.filter((t) => t.result === 'prompt').length,
+    minus: scored7.filter((t) => t.result === 'minus').length,
+    difficult: hardDays.filter(recent).length,
+  };
 
   const weeks = uniqueWeeks.map((week) => byWeek.get(week));
   const from120 = addDays(day, -119);
@@ -173,15 +228,12 @@ export function buildBrief({ trials = [], abcLogs = [], carnet = [], focus = [],
   const tags28 = {};
   for (const tag of CARNET_TAGS) if (counts[tag] > 0) tags28[tag] = counts[tag];
 
-  // Derniers objectifs atteints : jour fourni par le résultat, sinon dernier essai coté de l'objectif.
+  // Derniers objectifs atteints : jour fourni par le résultat, sinon premier jour où la règle a été remplie.
+  // Sans jour sûr, l'objectif n'est pas listé : jamais une date inventée.
   const milestones = [];
   for (const [goalId, result] of goalEntries(goalResults)) {
     if (!GOAL_IDS.has(goalId) || result?.status !== 'done') continue;
-    let reached = validDay(result.day) ? result.day : (validDay(result.dayKey) ? result.dayKey : null);
-    if (!reached) {
-      const days = scored.filter((t) => t.goalId === goalId && t.day <= day).map((t) => t.day).sort();
-      reached = days.length ? days[days.length - 1] : null;
-    }
+    const reached = validDay(result.day) ? result.day : reachedDayOf(goalId, allTrials, evaluate, day);
     if (reached) milestones.push({ goalId, day: reached });
   }
   milestones.sort((a, b) => (a.day === b.day ? a.goalId.localeCompare(b.goalId) : (a.day < b.day ? 1 : -1)));
@@ -202,11 +254,13 @@ export function buildBrief({ trials = [], abcLogs = [], carnet = [], focus = [],
     watch,
     focus: focusOut,
     pinned: pinnedOut,
+    last7,
   };
 }
 
 // Objectifs en cours à regarder ensemble : 8 essais cotés sur 14 jours (hors journée difficile),
 // part de réussites sans aide de la dernière semaine non supérieure à la précédente et sous 50 %.
+// Lot AL (A17-07) : les deux semaines doivent avoir des essais ; un objectif laissé de côté n'est pas « sans avancée ».
 export function watchGoals(trials, goalResults, { day } = {}) {
   if (!validDay(day)) return [];
   const start14 = addDays(day, -13);
@@ -227,7 +281,8 @@ export function watchGoals(trials, goalResults, { day } = {}) {
     if (list.length < 8) continue;
     const last = list.filter((t) => t.day >= startLast);
     const prev = list.filter((t) => t.day >= startPrev && t.day <= endPrev);
-    const share = (rows) => (rows.length ? rows.filter((t) => t.result === 'plus').length / rows.length : 0);
+    if (!last.length || !prev.length) continue;
+    const share = (rows) => rows.filter((t) => t.result === 'plus').length / rows.length;
     const lastShare = share(last);
     const prevShare = share(prev);
     if (lastShare <= prevShare && lastShare < 0.5) candidates.push({ goalId, worked: list.length });
@@ -238,13 +293,15 @@ export function watchGoals(trials, goalResults, { day } = {}) {
 
 // Comptes d'aide par semaine pour un objectif (8 semaines, de la plus ancienne à la plus récente).
 // Sert aux petites barres empilées « Progrès par objectif » (L X-06) ; mêmes catégories que le résumé.
+// trials : tous les essais cotés de la semaine ; partial : semaine en cours (pour promptTrend).
 export function helpWeeksFor(trials, goalId, { day, environment = null, intervenant = null } = {}) {
   if (!validDay(day)) return [];
   const weekKeys = [];
   for (let i = 7; i >= 0; i -= 1) weekKeys.push(weekKeyOfDay(addDays(day, -7 * i)));
   const uniqueWeeks = [...new Set(weekKeys)].sort().slice(-8);
   const byWeek = new Map(uniqueWeeks.map((week) => [week, {
-    week, plus: 0, verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 0,
+    week, trials: 0, partial: week === weekKeyOfDay(day) && weekKeyOfDay(addDays(day, 1)) === week,
+    plus: 0, verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 0,
     prompts: { verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 0 },
   }]));
   const pool = (Array.isArray(trials) ? trials : []).filter((t) => t && t.day && SCORED.includes(t.result)
@@ -256,6 +313,7 @@ export function helpWeeksFor(trials, goalId, { day, environment = null, interven
   for (const trial of pool) {
     const bucket = byWeek.get(weekKeyOfDay(trial.day));
     if (!bucket) continue;
+    bucket.trials += 1;
     if (trial.result === 'plus') bucket.plus += 1;
     else if (trial.result === 'prompt') {
       const cat = promptBuckets(trial);
@@ -266,28 +324,28 @@ export function helpWeeksFor(trials, goalId, { day, environment = null, interven
 }
 
 // Compare les 4 premières et les 4 dernières semaines : moyennes par semaine et phrase si ça bouge.
-export function promptTrend(weeks) {
-  const empty = () => ({ verbal: 0, gestuel: 0, partiel: 0, physique: 0, appli: 0 });
+// Lot AL (A17-12) : la semaine en cours et les semaines sans essai ne comptent pas, et il faut au moins 2 semaines
+// utiles de chaque côté. day : jour du résumé (sans lui, seule la marque « partial » de helpWeeksFor est regardée).
+export function promptTrend(weeks, { day = null } = {}) {
   const list = Array.isArray(weeks) ? weeks.filter((w) => w && typeof w === 'object') : [];
-  const sum = (part) => {
-    const totals = empty();
-    for (const week of part) {
-      for (const key of PROMPT_KEYS) totals[key] += int(week.prompts?.[key]);
-    }
-    const count = part.length || 1;
-    const avg = {};
-    for (const key of PROMPT_KEYS) avg[key] = Math.round(totals[key] / count);
-    return avg;
-  };
-  const from = sum(list.slice(0, 4));
-  const to = sum(list.slice(-4));
+  const current = validDay(day) && weekKeyOfDay(addDays(day, 1)) === weekKeyOfDay(day) ? weekKeyOfDay(day) : null;
+  const useful = (week) => week.partial !== true && (!current || week.week !== current)
+    && (week.trials === undefined || int(week.trials) > 0);
+  const half = Math.ceil(list.length / 2);
+  const before = list.slice(0, half).filter(useful);
+  const after = list.slice(half).filter(useful);
+  const average = (part) => Object.fromEntries(PROMPT_KEYS.map((key) => [key,
+    Math.round(part.reduce((total, week) => total + int(week.prompts?.[key]), 0) / (part.length || 1))]));
+  const from = average(before);
+  const to = average(after);
+  if (before.length < 2 || after.length < 2) return { from, to, changes: [], sentence: null };
   const changes = [];
   for (const key of PROMPT_KEYS) {
     if (from[key] !== to[key]) changes.push({ key, from: from[key], to: to[key], delta: to[key] - from[key] });
   }
   changes.sort((a, b) => (Math.abs(b.delta) === Math.abs(a.delta) ? a.key.localeCompare(b.key) : Math.abs(b.delta) - Math.abs(a.delta)));
   let sentence = null;
-  if (changes.length && list.length) {
+  if (changes.length) {
     const top = changes[0];
     const label = top.key === 'appli' ? 'de l’appli' : ({ verbal: 'verbale', gestuel: 'gestuelle', partiel: 'partielle', physique: 'physique' }[top.key] || top.key);
     const startWord = top.key === 'appli' ? 'L’aide de l’appli' : `L’aide ${label}`;
