@@ -522,7 +522,7 @@ export const TEXTES = [
   ["Je suis content","أنا فرحان"],
   ["Je suis fatigué","أنا متعب"],
   ["très","جدا"],
-  ["J'ai {0} peur","أنا خائف {0}"],
+  ["J'ai {0} peur","أشعر بالخوف {0}"],
   ["Je suis {0} {1}","أنا {1} {0}"],
   ["Nour","نور"],
   ["la petite loutre","ثعلب الماء الصغير"],

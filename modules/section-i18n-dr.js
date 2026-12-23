@@ -354,7 +354,7 @@ export const GOAL_DR = {
   'Z.4': 'N9essou l7niyat w nressmou f tri9 dey9a',
 };
 export const SECTION_DR = {
-  'A': 'T3awen w l7wayj li kay7emmsou',
+  'A': 'T3awen w l7wayj li kat7emmes',
   'B': 'Khdma b l3inin',
   'C': 'Fhem dyal lhdra',
   'D': 'T9lid l7rakat',
@@ -364,7 +364,7 @@ export const SECTION_DR = {
   'H': 'Ljawab b lhdra',
   'K': 'L3ab w tfrraj',
   'L': 'T3amol m3a nnas',
-  'M': 'Lkhdma m3a lmajmou3a',
+  'M': 'Ttiba3 d ta3limat west lmajmou3a',
   'N': 'Routine dyal l9ism',
   'P': 'T3mim',
   'Q': 'L9raya',
