@@ -1,6 +1,6 @@
 // children-box.js — Passer d'un enfant à l'autre rouvre Kalimati sur la mémoire de cet enfant (touche voulue par l'adulte).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js, child-profiles.js, aba.js, error-log.js.
+// Dépendances : util.js, child-profiles.js, nom-fichier.js, aba.js, error-log.js.
 // API exportée : childrenBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (child_name_save_failed).
@@ -10,6 +10,7 @@
 import { h, btn } from './util.js';
 import { listChildren, activeChildId, childrenFull, countFollowups, setActiveChild, addChild, renameChild, removeChild, recoverChildren, MAIN_ID } from './child-profiles.js';
 import { firstName, saveProfile } from './aba.js';
+import { numeroEnfant } from './nom-fichier.js';
 import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
 
 const REFUSED = 'La mémoire du téléphone a refusé. Rien n’a été enregistré.'; // Lot AL (A02-29)
@@ -55,6 +56,8 @@ export function childrenBox() {
       const nameInput = h('input', { type: 'text', maxlength: 30, value: c.name, placeholder: shown, 'aria-label': `Prénom affiché pour ${shown}` });
       nameInput.addEventListener('change', () => { void rename(c, nameInput.value.trim(), isActive); });
       return h('li', { class: `child-row${isActive ? ' active' : ''}` },
+        // 11.07 (réponse 71) : le numéro écrit dans le nom des fichiers de sauvegarde, à la place du prénom.
+        numeroEnfant(c.id) ? h('span', { class: 'note child-number' }, `n° ${numeroEnfant(c.id)}`) : null,
         h('span', { class: 'child-emoji', 'aria-hidden': 'true' }, c.emoji), nameInput,
         isActive ? h('strong', { class: 'child-here' }, '✔ ouvert') : btn('Ouvrir', () => { if (setActiveChild(c.id)) location.reload(); else msg.textContent = REFUSED; }, 'primary tiny'),
         del);

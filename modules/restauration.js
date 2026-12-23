@@ -2,13 +2,15 @@
 // Lot AL (A02-09 à A02-13, A02-18, A02-36, A09-03, A06-05) : on lit et on calcule tout d'abord ; ensuite tout est écrit dans une seule
 // transaction, ou rien n'est changé. Une donnée du téléphone n'est jamais effacée. À la fin, la page se recharge : aucun ancien état gardé
 // en mémoire ne peut réécrire ce qui vient de revenir (A02-12, A09-04).
-// Dépendances : db.js, backup.js, donnees-famille.js, grid-layout.js, aba.js, aac-plus.js, stories.js, rewards-kids.js, db-fallback.js.
+// Dépendances : db.js, backup.js, donnees-famille.js, grid-layout.js, aba.js, aac-plus.js, stories.js, rewards-kids.js, db-fallback.js, child-profiles.js, nom-fichier.js.
 // API exportée : lireSauvegarde, preparer, ecrire, telephoneNeuf, proposerRestauration, dire.
 // État partagé : aucun. Journal erreurs : LOG_TYPES.JS_RUNTIME (backup_restore_failed, backup_rewards_failed).
-// Tests : tools/test-lot-al-a02.mjs, tools/test-lexique.mjs (règles de fusion des cartes).
+// Tests : tools/test-lot-al-a02.mjs, tools/test-lexique.mjs (règles de fusion des cartes), tools/test-reponses-c.mjs.
 import * as db from '../db.js';
 import { mergeBackupCards, mergeUtteranceLogs, openBackup, parseBackup, separateCards } from '../backup.js';
 import { profile } from './aba.js';
+import { activeChildId, listChildren } from './child-profiles.js';
+import { nomAffiche } from './nom-fichier.js';
 import { isFallbackMode } from './db-fallback.js';
 import { fusionnerFiches, fusionnerReglage, fusionnerRoutines, isExportedKey, preferencesRecues } from './donnees-famille.js';
 import { arabicText } from './ecran-arabe.js';
@@ -148,13 +150,20 @@ function resume(backup) {
 
 // Lot AL (A02-13) : la sauvegarde d'un enfant ne se mélange pas à celle d'un autre sans que l'adulte le sache.
 function bonEnfant(backup) {
-  const [fichier, ici] = [nom(backup.settings.profile?.name), nom(profile.name)];
-  if (!fichier || !ici || fichier.toLocaleLowerCase() === ici.toLocaleLowerCase()) return true;
+  let [fichier, ici] = [nom(backup.settings.profile?.name), nom(profile.name)];
+  // 11.07 (réponse 71) : le nom du fichier ne porte plus le prénom, et un profil peut être sans prénom. Sur un téléphone à plusieurs enfants,
+  // le fichier dit alors pour quel enfant de cette liste il a été fait.
+  if (!fichier || !ici) {
+    const autre = backup.childId && backup.childId !== activeChildId() && listChildren().length > 1 && listChildren().some((child) => child.id === backup.childId);
+    if (!autre) return true;
+    [fichier, ici] = [nomAffiche(backup.childId, fichier), nomAffiche(undefined, ici)];
+  } else if (fichier.toLocaleLowerCase() === ici.toLocaleLowerCase()) return true;
   return window.confirm(dire([`Attention : cette sauvegarde est celle de « ${fichier} ». L’enfant ouvert est « ${ici} ».`,
     'Les cartes et les bilans des deux enfants seraient mélangés.', 'Continuer quand même ?']));
 }
 const accord = (backup) => window.confirm(dire([
-  nom(backup.settings.profile?.name) ? `Sauvegarde de « ${nom(backup.settings.profile.name)} ».` : '',
+  nom(backup.settings.profile?.name) ? `Sauvegarde de « ${nom(backup.settings.profile.name)} ».` : 'Cette sauvegarde ne dit pas le prénom de l’enfant.',
+  listChildren().length > 1 ? `Elle sera ajoutée à l’enfant ouvert : « ${nomAffiche(undefined, nom(profile.name))} ».` : '',
   backup.exportedAt ? `Faite le ${jour(backup.exportedAt)}.` : '',
   ...resume(backup),
   'Rien n’est effacé : les cartes, bilans, histoires et notes plus récents du téléphone sont gardés.',

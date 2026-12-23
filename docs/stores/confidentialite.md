@@ -10,7 +10,7 @@ Dernière mise à jour : à remplir le jour de la publication.
 
 ## En bref
 - Kalimati est gratuit. Il n'y a ni publicité, ni suivi des personnes, ni revente de données.
-- Les cartes, photos, voix, essais et notes de l'enfant restent sur l'appareil.
+- Les cartes, photos, voix, essais et notes de l'enfant restent sur l'appareil. Sur iPhone, ils suivent la sauvegarde iCloud, si elle est allumée.
 - Aucun compte n'est nécessaire pour utiliser Kalimati.
 
 ## Ce qui reste sur l'appareil
@@ -18,7 +18,7 @@ Dernière mise à jour : à remplir le jour de la publication.
 - Les essais, objectifs, routines, notes et séances de mesure.
 - Le profil choisi (parent, orthophoniste, pédopsychiatre ou psychologue, AVS / école).
 Kalimati n'envoie ces données nulle part. Sur Android, elles sont exclues de la sauvegarde Google.
-Sur iPhone, elles suivent la sauvegarde du téléphone (iCloud ou ordinateur), si la famille l'a allumée. (Lot AL, A22-09 : phrase à garder ou à retirer selon le choix d'Aziz.)
+Sur iPhone, elles suivent la sauvegarde du téléphone (iCloud ou ordinateur), si la famille l'a allumée.
 
 ## Ce qui peut sortir de l'appareil, et seulement si l'adulte le décide
 Mode équipe, Espace Pro et images en ligne existent seulement dans la version du site. Ils sont fermés dans l'application des stores.

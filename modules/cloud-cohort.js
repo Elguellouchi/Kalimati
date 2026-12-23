@@ -17,7 +17,7 @@ import { profile } from './aba.js';
 import { isTeamMode, requireTeamMode } from './network-policy.js';
 import { nomDuRole, ouvrirPuisRevenir, syncScreen, screenNavigator } from './sync-screen.js';
 import { sha256Hex, normaliserCle } from './sync-chiffre.js';
-import { getUnifiedAtecList, getCloudSyncConfig, saveCloudSyncConfig, syncNowWithTeam, DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, SYNC_KEY_MIN_LENGTH, COHORT_OPTIN_KEY, LAST_SYNC_KEY, TRIAL_CLOUD_MESSAGE, isTrial, cloudAllowed, cloudRefusal, supabaseFetch, phraseServeur, arreterSynchro } from './cloud-sync.js';
+import { getUnifiedAtecList, getCloudSyncConfig, saveCloudSyncConfig, syncNowWithTeam, DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, SYNC_KEY_MIN_LENGTH, cleFacile, generateSyncPassphrase, salonExiste, COHORT_OPTIN_KEY, LAST_SYNC_KEY, TRIAL_CLOUD_MESSAGE, isTrial, cloudAllowed, cloudRefusal, supabaseFetch, phraseServeur, arreterSynchro } from './cloud-sync.js';
 import { ACCORD_ETUDE, ACCORD_ETUDE_KEY, JETON_ETUDE_KEY, accordEtude, copieRetiree, jetonEtude, jetonFamilial, oublierSalon, salonsEnAttente } from './sync-oubli.js';
 import { appBaseUrl } from './app-address.js';
 import { ageYearsOf } from './followup-schema.js';
@@ -378,12 +378,16 @@ export function cloudSyncAndCohortBox(options = {}) {
       syncBtn.disabled = true; // un deuxième toucher ne relance rien (A04-48)
       try {
         statusMsg.textContent = '🔄 Chiffrement AES-256 et synchronisation avec l’équipe en cours…';
+        // 11.07 (réponse 66) : une famille qui garde une clé facile peut toujours ajouter un téléphone. Son salon existe déjà : elle le rejoint.
+        const serveur = { supabaseUrl: urlInput.value.trim() || DEFAULT_SUPABASE_URL, supabaseAnonKey: anonInput.value.trim() || DEFAULT_SUPABASE_PUBLISHABLE_KEY };
+        const dejaUtilisee = async (cle) => await salonExiste(cle, serveur)
+          && window.confirm('Un partage existe déjà avec cette clé. Est-ce bien celui de votre famille ? Si oui, ce téléphone le rejoint.');
         await saveCloudSyncConfig({
           familyKey: keyInput.value.trim(),
           supabaseUrl: urlInput.value.trim() || DEFAULT_SUPABASE_URL,
           supabaseAnonKey: anonInput.value.trim() || DEFAULT_SUPABASE_PUBLISHABLE_KEY,
           autoSyncWifi: autoWifiChk.checked,
-        }, { enforceKey: true });
+        }, { enforceKey: true, dejaUtilisee });
         const res = await syncNowWithTeam({ includeMedia: mediaChk.checked });
         keyInput.value = (await getCloudSyncConfig()).familyKey;
         statusMsg.replaceChildren(...[
@@ -456,9 +460,17 @@ export function cloudSyncAndCohortBox(options = {}) {
     cohortChk.checked = cloudAllowed() && accord.oui;
     cohortChk.disabled = !cloudAllowed();
 
-    const legacyKeyWarning = !isTrial() && cfg.familyKey && cfg.familyKey.trim().length < SYNC_KEY_MIN_LENGTH
-      ? h('p', { class: 'note note-warn' },
-        `⚠️ Cette clé familiale est ancienne et courte (${cfg.familyKey.trim().length}/${SYNC_KEY_MIN_LENGTH} caractères). Remplacez-la par une clé KALI-SYNC complète ci-dessous, puis envoyez la nouvelle clé à chaque téléphone de l’équipe.`)
+    // 11.07 (réponse 66) : la clé créée par Kalimati est proposée, jamais imposée. Rien ne change tant que l'adulte n'enregistre pas.
+    const proposerCle = () => {
+      keyInput.value = generateSyncPassphrase();
+      reglages.open = true;
+      statusMsg.textContent = '🔑 Nouvelle clé prête, pas encore enregistrée. Touchez « Enregistrer la configuration Cloud », puis copiez-la sur chaque téléphone de la famille. Un téléphone qui garde l’ancienne clé ne recevra plus rien.';
+    };
+    const boutonCle = () => { const b = btn('🔑 Créer une clé sûre', proposerCle, 'ghost tiny cle-sure'); b.disabled = isTrial(); return b; };
+    const legacyKeyWarning = !isTrial() && cfg.familyKey && cleFacile(cfg.familyKey)
+      ? h('div', { class: 'cle-conseil' },
+        h('p', { class: 'note' }, 'Votre clé familiale marche toujours : rien n’est perdu. Mais elle est facile à deviner. Quand vous avez un moment, créez une clé sûre, puis donnez-la à chaque téléphone de la famille.'),
+        boutonCle())
       : null;
 
     const syncBtn = btn('🔄 Synchroniser maintenant avec l’équipe', doSync, 'primary');
@@ -494,7 +506,8 @@ export function cloudSyncAndCohortBox(options = {}) {
         }, { enforceKey: true });
         statusMsg.textContent = 'Configuration Cloud enregistrée ✅';
       } catch (err) {
-        statusMsg.textContent = `⚠️ ${err.message || err}`;
+        statusMsg.replaceChildren(...[`⚠️ ${err.message || err}`, err.cleRefusee ? 'Votre famille utilise déjà cette clé sur un autre téléphone ? Touchez « Synchroniser maintenant ».' : '']
+          .filter(Boolean).map((phrase) => h('span', { style: { display: 'block' } }, phrase)));
       }
     }, 'ghost tiny');
     saveCloudBtn.disabled = isTrial();
@@ -510,6 +523,16 @@ export function cloudSyncAndCohortBox(options = {}) {
       ouvrirPuisRevenir(nav, () => syncScreen(nav)); // Lot AL (A04-28) : Retour ramène à la page Progrès entière
     }, 'ghost tiny');
 
+    const reglages = h('details', {},
+      h('summary', {}, '⚙️ Paramètres de connexion Cloud Zero-Knowledge ( Clé AES-256 & Supabase pré-rempli )'),
+      h('div', { class: 'stack' },
+        h('label', { class: 'field' }, '🔑 Clé secrète familiale AES-256 (identique sur le téléphone de chaque adulte de l’équipe)', keyInput),
+        h('div', { class: 'row' }, boutonCle()),
+        h('p', { class: 'note' }, `Clé créée par Kalimati : 24 caractères (KALI-SYNC-XXXX-XXXX-XXXX). Kalimati refuse les nouvelles clés de moins de ${SYNC_KEY_MIN_LENGTH} caractères, ou faciles à deviner.`),
+        h('label', { class: 'field' }, '🌐 URL du projet Supabase (pré-configurée)', urlInput),
+        h('label', { class: 'field' }, '🛡️ Clé publique Supabase (publishable key pré-configurée)', anonInput),
+        h('div', { class: 'row' }, saveCloudBtn)));
+
     body.replaceChildren(
       statusMsg,
       legacyKeyWarning,
@@ -523,14 +546,7 @@ export function cloudSyncAndCohortBox(options = {}) {
         '⚠️ Le lien magique contient la clé secrète de la famille. Envoyez-le seulement en privé, à une personne de confiance. Jamais dans un groupe ni sur un réseau social.'),
       h('label', { class: 'check' }, autoWifiChk, ' Synchroniser automatiquement à l’ouverture quand Internet est actif. Sur iPhone, cela peut aussi utiliser les données mobiles.'),
       h('label', { class: 'check' }, mediaChk, ' Inclure exceptionnellement les photos et voix parentales chiffrées dans cet envoi (par défaut : textes et journaux uniquement)'),
-      h('details', {},
-        h('summary', {}, '⚙️ Paramètres de connexion Cloud Zero-Knowledge ( Clé AES-256 & Supabase pré-rempli )'),
-        h('div', { class: 'stack' },
-          h('label', { class: 'field' }, '🔑 Clé secrète familiale AES-256 (identique sur le téléphone de chaque adulte de l’équipe)', keyInput),
-          h('p', { class: 'note' }, `Clé créée par Kalimati : 24 caractères (KALI-SYNC-XXXX-XXXX-XXXX). Kalimati refuse maintenant les clés de moins de ${SYNC_KEY_MIN_LENGTH} caractères.`),
-          h('label', { class: 'field' }, '🌐 URL du projet Supabase (pré-configurée)', urlInput),
-          h('label', { class: 'field' }, '🛡️ Clé publique Supabase (publishable key pré-configurée)', anonInput),
-          h('div', { class: 'row' }, saveCloudBtn))),
+      reglages,
       cohortBox(metrics, [
         accord.aRedemander ? h('p', { class: 'note note-warn' }, 'La liste de ce qui part a été complétée. Vos scores ne partent plus : cochez de nouveau si vous êtes toujours d’accord.') : null,
         h('label', { class: 'check' }, cohortChk, ' Je consens à participer à l’étude clinique Kalimati (facultatif, consentement libre et révocable à tout moment). Envoyé : un numéro tiré au hasard, une tranche d’âge, les scores ATEC (total et 4 parties) avec la date des bilans, la longueur des phrases (LME), le nombre d’essais, le taux d’autonomie, le nombre de moments difficiles notés et le nombre de jours d’utilisation. Jamais de prénom, de date de naissance, de photo ni de voix.'),

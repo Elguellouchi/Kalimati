@@ -14,7 +14,7 @@ import { formatDate, formatNumber, formatTime } from './intl-format.js';
 import { isTeamMode } from './network-policy.js';
 import {
   DEFAULT_SUPABASE_URL, LAST_SYNC_KEY, LAST_FAILURE_KEY, TRIAL_CLOUD_MESSAGE,
-  PBKDF2_ITERATIONS, cloudAllowed, familyKeyProblem, getCloudSyncConfig, isTrial,
+  PBKDF2_ITERATIONS, cloudAllowed, cleFacile, getCloudSyncConfig, isTrial,
 } from './cloud-sync.js';
 import { accordEtude } from './sync-oubli.js';
 import { isStoreApp, storeTextsForPage } from './store-app.js';
@@ -113,7 +113,8 @@ function configRow(title, sub, chip, tone = 'todo') {
 
 function configCard(cfg, optIn) {
   const key = String(cfg?.familyKey || '').trim();
-  const problem = key ? familyKeyProblem(key) : '';
+  // 11.07 (réponse 66) : une clé déjà utilisée n'est jamais en faute. Si elle est facile à deviner, un conseil calme.
+  const facile = Boolean(key) && cleFacile(key);
   const server = !cfg?.supabaseUrl
     ? ['non configuré', 'todo']
     : cfg.supabaseUrl === DEFAULT_SUPABASE_URL
@@ -121,8 +122,8 @@ function configCard(cfg, optIn) {
       : ['serveur personnalisé', 'info'];
   return h('section', { class: 'pro-card' },
     h('h3', { class: 'sync-card-title' }, 'Configuration'),
-    configRow('Clé familiale', key ? `${formatNumber(key.length, 'fr')} caractères, gardée dans ce téléphone` : 'pas encore créée', problem ? 'à changer' : 'prête', problem ? 'warn' : key ? 'done' : 'todo'),
-    problem ? h('p', { class: 'pro-note sync-sub' }, problem) : null,
+    configRow('Clé familiale', key ? `${formatNumber(key.length, 'fr')} caractères, gardée dans ce téléphone` : 'pas encore créée', facile ? 'à renforcer' : 'prête', facile ? 'info' : key ? 'done' : 'todo'),
+    facile ? h('p', { class: 'pro-note sync-sub' }, 'Cette clé marche toujours. Mais elle est facile à deviner. Quand vous avez un moment : Progrès → Synchronisation → « Créer une clé sûre ».') : null,
     configRow('Serveur relai', String(cfg?.supabaseUrl || 'adresse absente').replace(/^https?:\/\//, ''), server[0], server[1]),
     configRow('Envoi automatique', 'à chaque ouverture, avec Internet, seulement si le Mode équipe est actif', cfg?.autoSyncWifi ? 'activé' : 'désactivé', cfg?.autoSyncWifi ? 'done' : 'todo'),
     configRow('Étude clinique', 'consentement libre et révocable', optIn && cloudAllowed() ? 'actif' : 'sans consentement', optIn && cloudAllowed() ? 'done' : 'todo'));

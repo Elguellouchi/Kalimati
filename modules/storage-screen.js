@@ -167,7 +167,9 @@ export function storageScreen(nav, state = {}) {
           h('span', { style: { width: `${Math.min(100, Math.max(0, percent ?? 0))}%` } })),
         h('div', { class: 'storage-legend' },
           ...['video', 'voice', 'photo'].filter((kind) => totals[kind] > 0)
-            .map((kind) => h('span', {}, `${MEDIA_WORDS[kind]} : ${formatBytes(totals[kind])}`)))),
+            .map((kind) => h('span', {}, `${MEDIA_WORDS[kind]} : ${formatBytes(totals[kind])}`))),
+        // 11.07 (réponse 51) : le cahier de vie garde des photos chaque jour. L'adulte voit sa place, et où effacer une page.
+        totals.cahier > 0 ? h('p', { class: 'note storage-book' }, `Dont le cahier de vie : ${formatBytes(totals.cahier)}. Pour effacer une page, ouvrez « Mon cahier de vie ».`) : null),
       h('p', { class: 'storage-section-label' }, 'Libérer de la place'),
       videoRow, backupRow, trialsRow, note);
     body.removeAttribute('aria-busy');

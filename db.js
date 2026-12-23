@@ -668,9 +668,32 @@ export const putFollowup = (record) => dossiers.ecrire(record);
 export const deleteFollowup = (code) => dossiers.retirer(code);
 
 // Cahier de vie : { slot, day, updatedAt, text, photoBlob, audioBlob }. Jamais exporté, jamais synchronisé.
+// 11.07 (réponse 51) : une ligne par jour et par moment, « repas:2026-12-23 ». Les anciennes lignes, « repas », restent telles quelles.
 export const getLifeBook = (slot) => readDecrypted('life_book', (s) => s.get(slot));
 export const getAllLifeBook = () => readDecrypted('life_book', (s) => s.getAll());
+// Les noms des lignes suffisent pour savoir quels jours ont une page : aucune photo n'est lue ni déchiffrée.
+export const getLifeBookKeys = () => run('life_book', 'readonly', (s) => s.getAllKeys());
 export const putLifeBook = (rec) => putEncrypted('life_book', rec);
+export const deleteLifeBook = (slot) => removeInOrder('life_book', slot);
+// Poids des photos et des voix du cahier, sans rien déchiffrer et une ligne à la fois : après un an, il y en a des centaines.
+export function getLifeBookSizes() {
+  return inStores(['life_book'], 'readonly', (open, guard) => {
+    const sizes = { photo: [], voice: [] };
+    const weigh = (value) => (idbCrypto.isEnvelope(value) ? Math.max(0, Math.floor((String(value.ciphertext || '').length * 3) / 4) - 16) : Number(value?.size) || 0);
+    const names = open('life_book').getAllKeys();
+    const step = (at) => {
+      if (at >= names.result.length) return;
+      const row = open('life_book').get(names.result[at]);
+      row.onsuccess = guard(() => {
+        if (row.result?.photoBlob) sizes.photo.push(weigh(row.result.photoBlob));
+        if (row.result?.audioBlob) sizes.voice.push(weigh(row.result.audioBlob));
+        step(at + 1);
+      });
+    };
+    names.onsuccess = guard(() => step(0));
+    return () => sizes;
+  });
+}
 
 // === [DEBUT MODIF v10.5 : S9 / S12 — Suppression d'un réglage, place utilisée] ===
 export const deleteSetting = (key) => run('settings', 'readwrite', (s) => s.delete(key));

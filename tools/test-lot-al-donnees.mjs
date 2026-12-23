@@ -4,6 +4,7 @@
 // Ce contrôle ne juge pas le sens d'une traduction : cela reste une relecture par une personne qui parle la langue.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { lire, lireJson, lireModule } from './lire-donnees.mjs';
+import { compteRendu, controlerDepot, lirePrenoms } from './prenoms-prives.mjs';
 
 for (const nom of ['Element', 'DocumentFragment', 'Document', 'HTMLElement']) globalThis[nom] ??= class {};
 globalThis.window ??= globalThis;
@@ -383,7 +384,7 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا']); // « Sœu
     /治疗(?!师)|诊断|疗法|医疗/u, /علاج|تشخيص|شفاء/u,
   ];
   // Deux emplois permis : le métier « Thérapeute » n'est pas ici (il ne contient pas ces mots) ; « Curé » et « cure-dent » n'existent pas dans les tables.
-  const prenoms = texte('tools/prenoms-interdits.txt').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const prenoms = lirePrenoms(texte('tools/prenoms-interdits.txt'));
   const fautes = []; let passees = 0;
   if (!prenoms.length) fautes.push('prenoms-interdits.txt est vide');
   for (const [f, r] of fichiers) for (const { ligne, chemin, valeur } of r.feuilles) {
@@ -392,7 +393,15 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا']); // « Sœu
     for (const re of INTERDITS) if (re.test(valeur)) fautes.push(`${f}:${ligne} ${chemin.at(-1)} : ${court(valeur)}`);
     for (const p of prenoms) if (new RegExp(`(?<!\\p{L})${p}(?!\\p{L})`, 'iu').test(valeur)) fautes.push(`${f}:${ligne} : prénom interdit`);
   }
-  regle('Aucun mot médical interdit, aucun prénom interdit, dans toutes les langues', passees, fautes);
+  regle('Aucun mot médical interdit, aucun nom inventé de la liste publique, dans toutes les langues', passees, fautes);
+}
+
+// ---------- 10 bis. Les vrais prénoms (11.07, réponse 73) : liste privée, tout le dépôt, aucun prénom dans le journal ----------
+{
+  const resultat = controlerDepot();
+  const { ok, lignes } = compteRendu(resultat);
+  for (const l of lignes) (ok ? console.log : console.error)(l);
+  total += resultat.passes; if (!ok) rates += Math.max(1, resultat.endroits.length);
 }
 
 // ---------- 11. Clés que le code n'utilise plus ----------

@@ -65,8 +65,11 @@ export async function collectLargestMedia() {
 
 // Lot I (X06) : la même lecture, réduite aux trois totaux utiles à l'écran Stockage.
 export async function collectMediaTotals() {
-  const totals = { video: 0, voice: 0, photo: 0 };
-  for (const item of await collectMediaItems()) totals[item.kind] += item.size;
+  const totals = { video: 0, voice: 0, photo: 0, cahier: 0 };
+  for (const item of await collectMediaItems()) {
+    totals[item.kind] += item.size;
+    if (item.cahier) totals.cahier += item.size; // déjà compté dans les photos et les voix
+  }
   return totals;
 }
 
@@ -75,7 +78,7 @@ async function collectMediaItems() {
     read(() => db.getAllCards()),
     read(() => db.getAllRecordings()),
     read(() => db.getAllVisualOverrides()),
-    read(() => db.getAllLifeBook()),
+    read(() => db.getLifeBookSizes(), {}), // 11.07 (réponse 51) : des photos chaque jour ; leur poids est lu sans les ouvrir
     read(() => db.getAllOnlineCache()),
     read(() => db.getSetting(VIDEO_SETTING_KEY), []),
     read(() => db.getSetting(SCENE_SETTING_KEY), []),
@@ -102,10 +105,7 @@ async function collectMediaItems() {
   }
   for (const recording of recordings) add(recording?.kind === 'model' ? 'video' : 'voice', recording?.blob);
   for (const visual of visuals) add('photo', visual?.blob);
-  for (const entry of lifeBook) {
-    add('photo', entry?.photoBlob);
-    add('voice', entry?.audioBlob);
-  }
+  for (const kind of ['photo', 'voice']) for (const size of lifeBook[kind] || []) if (size > 0) items.push({ kind, size, cahier: true });
   for (const entry of onlineCache) {
     for (const picto of entry?.pictos || []) add('photo', picto);
     add('photo', entry?.photo);

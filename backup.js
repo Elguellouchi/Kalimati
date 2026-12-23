@@ -161,7 +161,7 @@ async function cardForFile(card, includeMedia) {
 // `sceneImages` ([{ id, blob }]) et `childId` (pour ne pas mélanger deux enfants) complètent le fichier.
 export async function buildBackupFile({
   cards, trials = [], settings = {}, visuals = [], abcLogs = [], orthoLogs = [], utteranceLogs, includeMedia = false,
-  scheduleConfigs = [], scheduleLogs = [], followups = [], rewards = null, sceneImages = [], childId = '',
+  scheduleConfigs = [], scheduleLogs = [], followups = [], rewards = null, sceneImages = [], childId = '', repere = '',
 }, onProgress = () => {}) {
   const photos = includeMedia ? visuals.filter((v) => v && v.blob) : [];
   const scenes = includeMedia ? sceneImages.filter((scene) => scene && scene.blob) : [];
@@ -198,7 +198,8 @@ export async function buildBackupFile({
   parts.push(']}');
   onProgress(100);
   // Lot AL (A02-40) : le jour du téléphone, pas celui de l'heure universelle (la veille entre minuit et 1 h au Maroc).
-  const name = `kalimati-sauvegarde-${dayKey()}.json`;
+  // 11.07 (réponse 71) : jamais le prénom. `repere` (« -enfant-2 ») n'est là qu'avec plusieurs enfants sur le téléphone (nom-fichier.js).
+  const name = `kalimati-sauvegarde-${dayKey()}${/^-enfant-\d+$/.test(repere) ? repere : ''}.json`;
   return new File(parts, name, { type: 'application/json' });
 }
 

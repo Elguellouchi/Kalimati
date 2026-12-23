@@ -41,6 +41,7 @@ POUR L'ÉCOLE
 
 VIE PRIVÉE
 • Tout reste sur l'appareil. Pas de compte, pas de publicité, aucun suivi.
+• Vos données suivent la sauvegarde iCloud de votre iPhone, si elle est allumée.
 • Marche sans internet.
 • Les espaces adultes sont protégés par un cadenas.
 
@@ -74,6 +75,7 @@ Conditions d'utilisation : contrat de licence standard d'Apple (EULA).
 
 الخصوصية
 • كل شيء يبقى على الجهاز. لا حساب، لا إشهار، لا تتبع.
+• بياناتكم تدخل في نسخة iCloud الاحتياطية لهاتف آيفون، إذا كانت مشغلة.
 • يعمل دون إنترنت.
 • فضاءات الكبار محمية بقفل.
 
@@ -115,7 +117,7 @@ Conditions d'utilisation : contrat de licence standard d'Apple (EULA).
 
 - Données collectées : **aucune** (« Data Not Collected »).
   - Dans l'app des stores, l'Espace Pro, le mode équipe et le compteur d'installations sont coupés (Lot AB).
-  - Les cartes, photos, voix et notes restent dans le téléphone.
+  - Les cartes, photos, voix et notes restent dans le téléphone. Elles suivent sa sauvegarde iCloud si la famille l'a allumée : Kalimati n'y a pas accès, donc rien n'est « collecté ».
 - Suivi publicitaire : **non**.
 - La recherche d'images en ligne (ARASAAC) est fermée dans l'app des stores, comme tout ce qui passe par Internet. (Lot AL : corrigé, l'ancien texte disait le contraire.)
 
@@ -132,7 +134,7 @@ Conseil : **garder l'iPad**.
 Kalimati is a free picture-communication app (AAC) for children who do not speak yet, in French, Moroccan Arabic (Darija) and Arabic. It is made by a parent for families, speech and language professionals and schools.
 
 - No account is needed. There is no sign-in screen in this version.
-- The app works fully offline. All data (cards, photos, recorded voices, notes) stays on the device. Nothing is sent to a server.
+- The app works fully offline. All data (cards, photos, recorded voices, notes) stays on the device (and in the user's own iCloud device backup, if it is turned on). Nothing is sent to a server.
 - Team mode, the professional cloud space, the online picture search and the install counter of the web version are switched off in the App Store version.
 - How to test: on first launch, tap "Commencer maintenant" (parent setup). The home screen shows the "Parler" grid: tap a picture and the app speaks the word.
 - Adult areas (settings, progress, privacy policy link) are behind a lock: press and hold the lock icon at the top for 3 seconds.

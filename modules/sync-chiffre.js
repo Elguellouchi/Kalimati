@@ -2,10 +2,10 @@
 // le format : un téléphone resté en version 11.06 lit les paquets d'ici, et l'inverse.
 // Dépendances : error-log.js.
 // API exportée : sha256Hex, PBKDF2_ITERATIONS, SYNC_KEY_MIN_LENGTH, encryptSyncBundle, decryptSyncBundle, generateSyncPassphrase,
-//   normaliserCle, familyKeyProblem, salonDe, jetonDe.
+//   normaliserCle, familyKeyProblem, cleFacile, nouvelleCleProblem, salonDe, jetonDe.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (essai de déchiffrement suivant).
-// Tests : tools/test-sync-zero-knowledge.mjs, tools/test-lot-al-a04.mjs.
+// Tests : tools/test-sync-zero-knowledge.mjs, tools/test-lot-al-a04.mjs, tools/test-reponses-c.mjs.
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 function bufToB64(buf) {
@@ -103,8 +103,7 @@ export function normaliserCle(key) {
   return /^kali\s*-\s*(?:sync|pro)\s*-/i.test(clean) ? clean.toUpperCase().replace(/\s+/g, '') : clean;
 }
 
-// Refuse les clés trop courtes ou faites d'un seul motif répété quand le parent en choisit une nouvelle.
-// Une clé déjà enregistrée reste utilisable : on ne casse pas une famille existante.
+// Clé trop courte, ou faite d'un seul motif répété. Sert pour une clé reçue par un lien : la famille qui l'envoie l'utilise déjà.
 export function familyKeyProblem(key) {
   const clean = String(key || '').trim();
   if (!clean) return 'Clé familiale manquante.';
@@ -113,6 +112,39 @@ export function familyKeyProblem(key) {
   }
   if (/^(.{1,4})\1+$/.test(clean)) return 'Cette clé est trop simple : elle répète le même motif. Choisissez une clé plus variée.';
   return '';
+}
+
+// 11.07 (réponse 66) : une clé écrite à la main se devine vite (« notre maison bleue 2026 »). On compte à peu près ce qu'il faudrait essayer :
+// un mot connu vaut peu, un nombre très peu, des lettres et des chiffres mélangés au hasard beaucoup. Il faut autant qu'une clé créée par
+// Kalimati (60) : six mots différents, cinq mots et un nombre, ou des signes tirés au hasard. Une clé de Kalimati passe toujours.
+const CLE_KALIMATI = /^KALI-(?:SYNC|PRO|AES)-/;
+const FORME_KALIMATI = /^KALI-(?:SYNC|PRO|AES)((?:-[A-HJ-NP-Z2-9]{4}){3})$/;
+const FORCE_VOULUE = 60;
+function forceDe(key) {
+  const mots = new Set(key.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+  let force = 0;
+  for (const mot of mots) {
+    const bouts = mot.match(/\p{L}+|\p{N}+/gu);
+    if (bouts.length > 3) force += new Set(mot).size * 5; // « x7k29q » : un vrai mélange
+    else for (const bout of bouts) force += /\p{N}/u.test(bout) ? Math.min(10, bout.length * 3) : Math.min(11, bout.length * 4);
+  }
+  return force;
+}
+export function cleFacile(key) {
+  const clean = normaliserCle(key);
+  if (!CLE_KALIMATI.test(clean)) return forceDe(clean) < FORCE_VOULUE;
+  const creee = FORME_KALIMATI.exec(clean);
+  return !creee || new Set(creee[1].replace(/-/g, '')).size < 4; // KALI-SYNC-AAAA-AAAA-AAAA n'a pas été tirée au hasard
+}
+
+// La clé qu'un adulte CHOISIT : refusée si elle est courte ou facile. Une clé déjà gardée dans le téléphone n'est jamais jugée ici : la
+// famille garde son salon et ses données, avec un simple conseil (cloud-cohort.js, sync-screen.js).
+export function nouvelleCleProblem(key) {
+  const clean = normaliserCle(key);
+  const problem = familyKeyProblem(clean);
+  if (problem || !cleFacile(clean)) return problem;
+  if (CLE_KALIMATI.test(clean) && !FORME_KALIMATI.test(clean)) return 'Cette clé KALI-SYNC n’est pas complète, ou une lettre est fausse. Copiez-la de nouveau depuis l’autre téléphone.';
+  return 'Cette clé est facile à deviner. Touchez « Créer une clé sûre » : Kalimati en prépare une.';
 }
 
 // Adresse du salon et droit d'y écrire : deux empreintes, jamais la clé. Même calcul que syncNowWithTeam (cloud-sync.js) et pro-backend.js.

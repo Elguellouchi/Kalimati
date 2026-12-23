@@ -687,7 +687,7 @@ export function scheduleView(ctx) {
   function printSheet() {
     const id = todaySteps(state).routine.id;
     const ids = ['matin', 'soir'].includes(id) ? ['matin', 'soir'] : [id];
-    void imprimerRoutines(state.routines.filter((r) => ids.includes(r.id)), `Ma routine quotidienne · ${firstName()}`, stepVisual);
+    void imprimerRoutines(state.routines.filter((r) => ids.includes(r.id)), `Ma routine quotidienne · ${firstName()}`, stepVisual, 'Ma routine quotidienne');
   }
 
   // ---------- Éditeur parent (schedule-editor.js) ----------

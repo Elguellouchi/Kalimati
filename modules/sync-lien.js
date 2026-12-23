@@ -5,7 +5,7 @@
 // API exportée : lireCleDuLien, recevoirLien.
 // État partagé : le numéro de la dernière demande (une seule question à la fois).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (clé non enregistrée), jamais la clé.
-// Tests : tools/test-lot-al-a04.mjs.
+// Tests : tools/test-lot-al-a04.mjs, tools/test-reponses-c.mjs (réponse 65).
 import { h } from './util.js';
 import { familyKeyProblem, normaliserCle } from './sync-chiffre.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';

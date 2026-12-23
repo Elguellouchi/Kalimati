@@ -5,7 +5,7 @@
 // qu'on garde quand la clé change dans sync-oubli.js. Ici : lire, écrire, envoyer.
 // Règle : rien de local n'est perdu ; en cas de doute, les deux versions restent.
 // Dépendances : db.js, data.js, aba.js, media.js, network-policy.js, net-fetch.js, lexique-core.js, donnees-famille.js, sync-chiffre.js, sync-fusion.js, sync-lien.js, sync-oubli.js, error-log.js.
-// API exportée : DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, TRIAL_CLOUD_MESSAGE, isTrial, cloudAllowed, cloudRefusal, LAST_SYNC_KEY, LAST_FAILURE_KEY, COHORT_OPTIN_KEY, supabaseFetch, phraseServeur, getUnifiedAtecList, captureMagicKeyFromUrl, initCloudSyncFromUrlAndAuto, buildLocalSyncPayload, mergeRemoteSyncPayload, mergeSyncedSetting, getCloudSyncConfig, saveCloudSyncConfig, syncNowWithTeam, arreterSynchro ; et, venus de sync-chiffre.js : sha256Hex, PBKDF2_ITERATIONS, SYNC_KEY_MIN_LENGTH, encryptSyncBundle, decryptSyncBundle, generateSyncPassphrase, familyKeyProblem.
+// API exportée : DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY, TRIAL_CLOUD_MESSAGE, isTrial, cloudAllowed, cloudRefusal, LAST_SYNC_KEY, LAST_FAILURE_KEY, COHORT_OPTIN_KEY, supabaseFetch, phraseServeur, getUnifiedAtecList, captureMagicKeyFromUrl, initCloudSyncFromUrlAndAuto, buildLocalSyncPayload, mergeRemoteSyncPayload, mergeSyncedSetting, getCloudSyncConfig, saveCloudSyncConfig, salonExiste, syncNowWithTeam, arreterSynchro ; et, venus de sync-chiffre.js : sha256Hex, PBKDF2_ITERATIONS, SYNC_KEY_MIN_LENGTH, encryptSyncBundle, decryptSyncBundle, generateSyncPassphrase, familyKeyProblem, cleFacile.
 // État partagé : la synchro en cours (une seule à la fois) et la clé d'un lien en attente ; réglages IndexedDB (cloudSyncConfig, cloudSyncLastState,
 //   cloudSyncLastFailure, cloudSyncBase : ce que ce téléphone a envoyé la dernière fois, syncDeleted : les suppressions).
 // Journal : LOG_TYPES.JS_RUNTIME (refus essai, échecs réseau). Tests : tools/test-sync-zero-knowledge.mjs, tools/test-trial-cloud.mjs, tools/test-lot-al-a04.mjs.
@@ -28,12 +28,12 @@ import { sanitizeLexiconMetadata } from './lexique-core.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import './storage.js';
 import { fusionnerRoutines, pareil, reglagesValides, sansFichiers } from './donnees-famille.js';
-import { sha256Hex, PBKDF2_ITERATIONS, SYNC_KEY_MIN_LENGTH, encryptSyncBundle, decryptSyncBundle, generateSyncPassphrase, familyKeyProblem, normaliserCle } from './sync-chiffre.js';
+import { sha256Hex, PBKDF2_ITERATIONS, SYNC_KEY_MIN_LENGTH, encryptSyncBundle, decryptSyncBundle, generateSyncPassphrase, familyKeyProblem, cleFacile, nouvelleCleProblem, normaliserCle, salonDe } from './sync-chiffre.js';
 import { alleger, cleAtec, corrigerDates, daterReglages, empreinteHistoire, enSons, enTextes, fichiersDe, fusionnerAtec, fusionnerCartes, fusionnerJournal, garnirCarte, histoiresPropres, histoiresRecues, horloge, mediasARetransmettre, mediasDuPaquet, nettoyerTraces, PAQUET_MAX, photoDejaPartie, photosParties, porteUneVoix, poserVoix, quand, reglageRecu, reunirTraces, suppressionsDepuis, tailleDuPaquet, voixDes } from './sync-fusion.js';
 import { lireCleDuLien, recevoirLien } from './sync-lien.js';
 import { accordEtude, avantOubli, noterEnvoi } from './sync-oubli.js';
 
-export { sha256Hex, PBKDF2_ITERATIONS, SYNC_KEY_MIN_LENGTH, encryptSyncBundle, decryptSyncBundle, generateSyncPassphrase, familyKeyProblem };
+export { sha256Hex, PBKDF2_ITERATIONS, SYNC_KEY_MIN_LENGTH, encryptSyncBundle, decryptSyncBundle, generateSyncPassphrase, familyKeyProblem, cleFacile };
 
 export const DEFAULT_SUPABASE_URL = 'https://ytemnsbigymgvogarzzp.supabase.co';
 export const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8jLXfni_FP6x_NAqGKiRMQ_E3aOkKSV';
@@ -163,7 +163,7 @@ function traiterLien() {
   recevoirLien({
     cle,
     actuelle: async () => (await getCloudSyncConfig({ creer: false })).familyKey,
-    enregistrer: () => saveCloudSyncConfig({ familyKey: cle, autoSyncWifi: false }, { enforceKey: true }),
+    enregistrer: () => saveCloudSyncConfig({ familyKey: cle, autoSyncWifi: false }, { enforceKey: true, recue: true }),
     fini: () => { if (pendingMagicKey === cle) pendingMagicKey = null; },
   });
 }
@@ -527,18 +527,20 @@ export async function getCloudSyncConfig({ creer = isTeamMode() } = {}) {
 }
 
 const ADRESSE_SERVEUR = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/;
-export async function saveCloudSyncConfig(nextCfg, { enforceKey = false } = {}) {
+// 11.07 (réponse 66) : `enforceKey` refuse une nouvelle clé courte ou facile à deviner. Deux exceptions, car la clé n'est pas choisie mais déjà
+// utilisée par la famille : `recue` (clé d'un lien, avec l'ancienne règle) et `dejaUtilisee(cle)`, qui rend vrai si l'adulte rejoint un salon existant.
+export async function saveCloudSyncConfig(nextCfg, { enforceKey = false, recue = false, dejaUtilisee = null } = {}) {
   if (isTrial()) throw cloudRefusal();
   const current = await getCloudSyncConfig();
   const typedKey = String(nextCfg.familyKey ?? '').trim();
   const requestedKey = typedKey === current.familyKey.trim() ? typedKey : normaliserCle(typedKey); // la clé déjà gardée n'est jamais réécrite
   const newKey = Boolean(requestedKey) && requestedKey !== current.familyKey.trim();
-  if (enforceKey && newKey) {
-    const problem = familyKeyProblem(requestedKey);
-    if (problem) throw new Error(problem);
-  }
   const url = String(nextCfg.supabaseUrl ?? '').trim();
   if (url && url !== current.supabaseUrl && !ADRESSE_SERVEUR.test(url)) throw new Error('L’adresse du serveur n’est pas valide. Remettez celle de Kalimati.'); // A04-50
+  if (enforceKey && newKey) {
+    const problem = recue ? familyKeyProblem(requestedKey) : nouvelleCleProblem(requestedKey);
+    if (problem && !(!recue && dejaUtilisee && await dejaUtilisee(requestedKey))) throw Object.assign(new Error(problem), { cleRefusee: true });
+  }
   if (newKey) await avantOubli(current); // l'ancien salon reste effaçable (A04-05, A04-09)
   const merged = { ...current, ...nextCfg, familyKey: requestedKey || current.familyKey };
   await db.setSetting(SYNC_SETTINGS_KEY, merged);
@@ -547,6 +549,19 @@ export async function saveCloudSyncConfig(nextCfg, { enforceKey = false } = {}) 
     await db.setSetting('supabaseConfig', { url: merged.supabaseUrl, anonKey: merged.supabaseAnonKey });
   }
   return merged;
+}
+
+// Ce salon contient-il déjà un paquet qui s'ouvre avec cette clé ? Même lecture que la synchro, faite seulement quand l'adulte la demande.
+export async function salonExiste(cle, { supabaseUrl, supabaseAnonKey } = {}) {
+  requireTeamMode('la synchronisation avec l’équipe');
+  const res = await supabaseFetch(`${String(supabaseUrl).replace(/\/$/, '')}/rest/v1/rpc/kalimati_relay_get`, supabaseAnonKey, {
+    method: 'POST',
+    body: JSON.stringify({ p_room_hash: await salonDe(cle) }),
+  });
+  const rows = res.ok ? await res.json().catch(() => null) : null;
+  if (!Array.isArray(rows)) { noter(`relay_get_${res.status}`); throw new Error('Le serveur n’a pas pu être lu. Rien n’a été envoyé : réessayez plus tard.'); }
+  if (!rows[0]?.cipher_bundle) return false;
+  try { await decryptSyncBundle(rows[0].cipher_bundle, cle); return true; } catch { return false; }
 }
 
 // ---------- Synchroniser ----------

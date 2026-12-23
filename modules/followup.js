@@ -358,7 +358,7 @@ export function followupShareBox() {
   body.append(
     h('p', { class: 'note' }, 'Une fiche de suivi pseudonymisée, préparée sur ce téléphone. Le thérapeute la reçoit par fichier ou par le partage du téléphone.'),
     h('div', { class: 'cab-code-row' }, h('div', { class: 'grow' }, h('small', {}, 'Code de la fiche'), codeInput), copyBtn),
-    h('label', { class: 'field' }, 'Code du dossier de votre enfant (si le thérapeute vous en a donné un)', therapistInput),
+    h('label', { class: 'field' }, 'Code du dossier de votre enfant (donné par le thérapeute)', therapistInput),
     therapistNote,
     h('details', { class: 'cab-privacy' }, h('summary', {}, '🔒 Ce que contient la fiche — et ce qui ne part jamais'),
       h('div', { class: 'stack' },

@@ -20,6 +20,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        env:
+          # 11.07 (réponse 73) : la vraie liste des prénoms à ne jamais écrire, un par ligne. Elle vit dans
+          # Settings → Secrets and variables → Actions, jamais dans le code. Absente : le journal le dit.
+          KALIMATI_PRENOMS: ${{ secrets.KALIMATI_PRENOMS }}
 
   e2e:
     runs-on: ubuntu-latest

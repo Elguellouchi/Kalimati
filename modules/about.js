@@ -259,6 +259,8 @@ export function aboutBox() {
     h('summary', {}, h('span', { class: 'ui-icon-wrap' }, svgNode(uiIcon('info'))), ' À propos et crédits'),
     h('div', { class: 'stack' },
       h('p', {}, 'Kalimati est gratuite et sans publicité. Sans votre accord, les photos, les voix enregistrées et les essais restent dans ce téléphone.'),
+      // 11.07 (réponse 72) : la même phrase que docs/stores/confidentialite.md et la page Découvrir.
+      h('p', { class: 'note' }, 'Sur iPhone, vos données, photos et voix comprises, suivent la sauvegarde iCloud du téléphone, si elle est allumée.'),
       h('p', { class: 'note' }, part.intro),
       part.suite ? h('p', { class: 'note' }, part.suite) : null,
       part.liste.length ? h('ul', { class: 'credits' }, part.liste.map((ligne) => h('li', {}, ligne))) : null,

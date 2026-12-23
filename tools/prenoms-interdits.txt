@@ -1,4 +1,5 @@
 # Liste synthétique de format. Ajouter uniquement des marqueurs neutres.
+# 11.07 (réponse 73) : la vraie liste n'est JAMAIS ici, ce dépôt est public. Voir tools/prenoms-prives.mjs.
 # Un nom par ligne ; les lignes vides et les commentaires sont ignorés.
 NOMSYNTHETIQUE
 NOMTEMPORAIRE
