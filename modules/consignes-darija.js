@@ -1,6 +1,6 @@
 // consignes-darija.js — Lot AK : morceaux de consigne en darija (« un fruit », « ce qui sert à couper », « de couleur rouge »).
 // Dépendances : aucune.
-// API exportée : PARTIES, COULEURS, POSITIONS, TAILLES, SANS_SON, groupesDits, partieDarija.
+// API exportée : PARTIES, COULEURS, POSITIONS, TAILLES, groupesDits, partieDarija.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-ak.mjs.
@@ -49,7 +49,7 @@ export const PARTIES = {
   "ce qu’on trouve dehors": "شي حاجة كنلقاوها برا",
   "ce qu’on trouve dans la chambre": "شي حاجة كنلقاوها فبيت النعاس",
   "ce qu’on trouve dans la maison": "شي حاجة كنلقاوها فالدار",
-  "ce qu’on trouve dans la salle de bain": "شي حاجة ديال بيت الحمام", // son de « كنلقاوها فبيت الحمام » refusé le 23/12, à refaire
+  "ce qu’on trouve dans la salle de bain": "شي حاجة كنلقاوها فبيت الحمام",
   "ce qu’on trouve à l’école": "شي حاجة كنلقاوها فالمدرسة",
 };
 export const COULEURS = {
@@ -79,11 +79,6 @@ export const TAILLES = {
   "petit|vert": "التصويرة الصغيرة فالكادر الخضر ديال",
 };
 
-// Sons refusés par Aziz le 23/12, à refaire : en attendant, la consigne entière est dite en arabe classique, qui a sa vraie voix.
-// Enlever un texte d'ici quand son nouveau son arrive (tests L AK-03 et L AK-10).
-export const SANS_SON = ['شي خضرة', 'شي حاجة ديال الماكلة', 'شي حاجة فين كنرتبو', 'مور الصندوق', 'باللون الصفر'];
-const enAttente = (said) => said !== 'شي حاجة باللون الصفر' && SANS_SON.some((x) => said === x || said.startsWith(`${x} `) || said.endsWith(` ${x}`));
-
 // Noms de groupe sans enregistrement : en darija, les jeux de tri et d'intrus prennent un autre groupe (test L AK-10).
 const GROUPES_SANS_SON = new Set(['tag-boisson', 'tag-insecte', 'tag-ciel', 'tag-musique', 'tag-pieds', 'tag-secours']);
 export const groupesDits = (groups, lang) => (lang === 'dr' ? groups.filter((g) => !GROUPES_SANS_SON.has(g.id)) : groups);
@@ -91,11 +86,7 @@ export const groupesDits = (groups, lang) => (lang === 'dr' ? groups.filter((g) 
 const net = (s) => String(s || '').replace(/[’']/g, '’').replace(/\s+/g, ' ').trim();
 
 // nom(mot) : le mot du catalogue en darija, ou null. d : dictionnaires (remplacés par le test).
-export function partieDarija(part, nom, d) {
-  const said = traduire(part, nom, d);
-  return said && !(d === undefined && enAttente(said)) ? said : null;
-}
-function traduire(part, nom = () => null, d = { PARTIES, COULEURS, POSITIONS, TAILLES }) {
+export function partieDarija(part, nom = () => null, d = { PARTIES, COULEURS, POSITIONS, TAILLES }) {
   const x = net(part);
   if (!x) return null;
   if (d.PARTIES[x]) return d.PARTIES[x];

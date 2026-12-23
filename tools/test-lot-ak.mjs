@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const ok = (m) => console.log(`✅ ${m}`);
-const { PARTIES, COULEURS, POSITIONS, TAILLES, SANS_SON: ATTENTE, groupesDits, partieDarija } = await import('../modules/consignes-darija.js');
+const { PARTIES, COULEURS, POSITIONS, TAILLES, groupesDits, partieDarija } = await import('../modules/consignes-darija.js');
 const { CAT_AR, FN_AR, PLACE_AR, COLOR_AR } = await import('../modules/arabe-repli.js');
 
 // L AK-02 : le mécanisme, avec une petite liste d'essai.
@@ -26,13 +26,12 @@ if (remplie) {
   for (const t of ['grand', 'petit']) for (const f of ['', 'rose', 'vert']) assert.ok(TAILLES[`${t}|${f}`], `${t}|${f}`);
   // Chaque consigne a son enregistrement : sinon la voix du téléphone reviendrait.
   const sons = new Set(Object.values(JSON.parse(read('voix/index.json')).dr));
-  // Un son refusé par Aziz est dans la liste d'attente jusqu'au nouvel enregistrement, et n'y reste pas une fois arrivé.
-  const dit = (cle, texte) => assert.ok(sons.has(cle) !== ATTENTE.includes(texte), `son et liste d'attente en désaccord : ${cle}`);
-  for (const p of attendues) dit(`وري لي ${PARTIES[p]}`, PARTIES[p]);
-  for (const c of Object.values(COULEURS)) { dit(c, c); assert.ok(sons.has(`وري لي شي حاجة ${c}`), `pas de son : وري لي شي حاجة ${c}`); }
-  for (const p of [...Object.values(POSITIONS), ...Object.values(TAILLES)]) dit(p, p);
+  const dit = (cle) => assert.ok(sons.has(cle), `pas de son : ${cle}`);
+  for (const p of attendues) dit(`وري لي ${PARTIES[p]}`);
+  for (const c of Object.values(COULEURS)) { dit(c); assert.ok(sons.has(`وري لي شي حاجة ${c}`), `pas de son : وري لي شي حاجة ${c}`); }
+  for (const p of [...Object.values(POSITIONS), ...Object.values(TAILLES)]) dit(p);
 }
-ok(`L AK-03 — liste ${remplie ? `complète, ${attendues.length} morceaux, ${ATTENTE.length} en attente d'un nouveau son` : 'vide : les consignes attendent la relecture d’Aziz et leurs sons'}`);
+ok(`L AK-03 — liste ${remplie ? `complète, ${attendues.length} morceaux, tous avec leur son` : 'vide : les consignes attendent la relecture d’Aziz et leurs sons'}`);
 
 const i18n = read('modules/ex-i18n.js');
 assert.equal(i18n.split('partieDarija(').length - 1, 1, 'un seul appel, dans la branche darija');
@@ -59,7 +58,7 @@ ok(`L AK-05 — ${cartes.length} cartes comparées aux jeux, ${DEUX_MOTS.length}
 
 // L AK-06 : chaque carte a un enregistrement avec exactement son texte. Aucune nouvelle carte ne peut arriver sans son.
 // Défaut connu : cette carte est dite par la voix du téléphone. Son mot attend l’avis d’Aziz.
-const PACKS_SANS_SON = ['c-pack-medicament', 'c-rural-iger']; // médicament : son refusé par Aziz le 23/12, à refaire
+const PACKS_SANS_SON = ['c-rural-iger'];
 // « ختي / خويا » : la voix dit les deux mots l'un après l'autre, chacun avec son enregistrement.
 const SANS_SON = [...PACKS_SANS_SON, 'c-personnes-sibling', 'w-personnes-sibling'];
 const textes = new Set(Object.values(JSON.parse(read('voix/index.json')).dr));
