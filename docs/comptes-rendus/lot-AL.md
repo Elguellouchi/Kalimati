@@ -17,10 +17,21 @@ Demande d'Aziz (23/12/2026, 02:02) : lire chaque ligne de code, mettre chaque er
 - Textes de confidentialité : ils citent le compteur anonyme et la sauvegarde iCloud. La fiche de réglage en PDF ne porte plus le prénom.
 - Cabinet et Espace Pro : « Révoquer » et « Suspendre » coupent vraiment, une fois les deux fichiers Supabase lancés.
 
+## Les 74 réponses d'Aziz (23/12, 16:10, 16:34 et 16:36)
+Le détail, réponse par réponse, est dans « BILAN_74_REPONSES » (dossier partagé, choix-74).
+- **Mots et gestes** : « Donner » devient « Donne-moi ». Les consignes disent « nous » pour tous. Les émotions suivent l'enfant, garçon ou fille.
+- **Progrès** : 12 images à la fois dans les très grands jeux. « 2 semaines » demande 8 jours différents. Un pourcentage en cours peut baisser ; un objectif déjà « Atteint » le reste, avec « à consolider » si la règle n'est plus remplie.
+- **Jeux** : dix jeux disent leur consigne à l'ouverture. Le rond vert ne va que sur la bonne image. L'autocollant de l'ami arrive après 5 réussites.
+- **Parler** : une carte jamais touchée par la famille prend le mot et l'image corrigés. Une carte touchée ne change jamais. Les anciens dessins des lieux reviennent.
+- **Cahier de vie** : une page par jour ; l'ancienne page est gardée.
+- **Papiers** : le prénom quitte les deux comptes rendus imprimés et les noms de fichiers.
+- 50 anciens sons retirés (réponse 7). Les 486 sons acceptés n'ont pas bougé.
+- Les textes qui attendent un son d'Achird ne sont pas dans cette version : ils sont sur la branche `sons-en-attente-11.07`, à ne pas réunir avant l'écoute d'Aziz.
+
 ## Exigences faites
 - Code de l'application lu en entier, ligne par ligne, avec un registre par tranche : 1 206 points, plus 29 dans les listes de mots (83 327 valeurs contrôlées par un programme).
 - 148 fichiers de contrôle lus en entier (31 500 lignes) : 329 points. Beaucoup de contrôles ne pouvaient pas échouer : ils sont maintenant plus exigeants.
-- 1 564 points en tout. 1 462 corrigés, 13 en double, 2 fausses alertes, 2 sans effet, 74 choix pour Aziz, 11 pas faits.
+- 1 564 points en tout. 1 462 corrigés, 13 en double, 2 fausses alertes, 2 sans effet, 74 choix pour Aziz (il a répondu à tous), 11 pas faits.
 - Toutes les corrections ont été relues une deuxième fois par quelqu'un d'autre : 42 défauts trouvés dans les corrections elles-mêmes.
 - Essais dans de vrais navigateurs (Safari et Chrome, sur GitHub) : 3 vrais défauts de plus, corrigés.
 - 33 nouveaux fichiers de contrôle : chaque correction importante a son essai.
@@ -30,7 +41,9 @@ Demande d'Aziz (23/12/2026, 02:02) : lire chaque ligne de code, mettre chaque er
 - `tools/test-sons-valides.mjs` : 1 458 mots demandés à l'application. Il échoue sur la 11.06, sur un octet changé, sur un texte changé et sur un deuxième son. Travail comparé à celui d'une autre session, fait à part : mêmes fichiers, sauf ces quatre mots.
 
 ## Exigences non faites et pourquoi
-- 74 points attendent un choix d'Aziz : la liste est dans « DECISIONS_AZIZ » (dossier partagé).
+- Réponses d'Aziz qui attendent un son : 1, 4, 6, 8 (en darija), 11, 12 et deux paires de la 35. Liste des sons : `SONS_A_FAIRE.csv` (dossier partagé).
+- Réponse 29 : attend un lecteur natif. Réponse 43 : attend la psychologue. Réponse 65 : lot à part, juste après la 11.07.
+- Environ 300 textes darija et 380 textes arabes ont changé : aucun lecteur natif ne les a relus.
 - Images manquantes sur les vieux téléphones (nid, théière, seau, bougie…) : le travail sur les images est en pause (« Stop » du 23/12, 01:58).
 - 2 562 sons darija sur 3 081 n'ont jamais été écoutés un par un par Aziz. 70 ont un silence d'une seconde ou plus au milieu (`tools/voix-a-refaire.json`). Aucun nouveau son n'est fabriqué sans son accord (« Stop » du 23/12, 01:58).
 - Sons à enregistrer avec Achird : 11 consignes d'ateliers, « برافو، نص الطريق! », et quelques phrases. Aucun son n'a été fabriqué.
@@ -47,8 +60,8 @@ Aziz les lance lui-même, dans cet ordre, avant ou après la 11.07 (l'applicatio
 Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent pas vraiment l'accès, et « Remettre » un dossier ne marche pas. Essayés 3 fois de suite sur une base locale : aucune ligne effacée.
 
 ## Tests lancés et résultat
-- `npm test` : 141 contrôles sur 141.
-- Vrais navigateurs (GitHub, 4 profils) : 1er passage 11 essais en échec, 2e passage 11 autres, 3e et 4e passages 1, 5e passage 4 (les quatre attendaient des éléments retirés ou un ancien réglage de couleur). 6e passage : 7 groupes sur 7 réussis. 7e passage, avec les sons remis : voir GitHub, branche `lot-al-audit-code`.
+- `npm test` : 149 contrôles sur 149, dont 8 écrits pour les réponses d'Aziz.
+- Vrais navigateurs (GitHub, 4 profils) : 1er passage 11 essais en échec, 2e passage 11 autres, 3e et 4e passages 1, 5e passage 4 (les quatre attendaient des éléments retirés ou un ancien réglage de couleur). 6e passage : 7 groupes sur 7 réussis. 7e passage, avec les sons remis : tout réussi. 8e passage, avec les 74 réponses : 3 essais en échec, qui attendaient les anciens textes ou l'ancienne règle (réponses 5, 24 et 63). 9e passage : voir GitHub, branche `lot-al-audit-code`.
 - Applications iPhone et Android : fabriquées sans erreur par GitHub avec la 11.07.
 - 134 jeux sur 134 ouverts et joués dans une page simulée : 5 628 parties, 0 plantage.
 
@@ -56,4 +69,4 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 Aucun vrai téléphone, aucune vraie imprimante, aucun vrai compte, aucun son écouté (seuls les fichiers sont comparés). Pages simulées et navigateurs de GitHub seulement.
 
 ## Questions pour Aziz
-Regroupées dans « DECISIONS_AZIZ » : garçon ou fille, prénom sur les papiers, mots en darija, sons à enregistrer, règles de réussite (à voir avec la psychologue), Espace Pro.
+Regroupées à la fin de « BILAN_74_REPONSES » (dossier partagé, choix-74).
