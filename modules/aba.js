@@ -105,6 +105,13 @@ export async function removeTrial(trial) {
   await db.deleteTrial(trial.id);
   removalListeners.forEach((listener) => listener(trial));
 }
+// Lot AL (A16-17) : corriger un essai noté par le téléphone (F.3) : même identifiant, donc toujours un seul essai, et niveau recalculé.
+export async function corrigerEssai(trial, result, meta = {}) {
+  const updated = { ...trial, result, prompt: null, meta: { ...(trial.meta || {}), ...meta, corrige: true, corrigeLe: Date.now() } };
+  await db.addTrial(updated);
+  correctionListeners.forEach((listener) => listener({ trial: updated, previous: trial }));
+  return updated;
+}
 
 // result : 'plus' (autonome) | 'prompt' (guidé) | 'minus' (non réussi) | 'log' (simple pointage)
 // Lot N1 : skipOutcome = true quand la cotation vient déjà d'un résultat de jeu mesuré
