@@ -2,19 +2,25 @@
 // v10.62 : en-tête de documentation ajouté.
 // v10.69 : la pastille de statut vit dans ./lexicon-badge.js ; cet écran (chargé à la demande) importe les mots.
 // v10.80 : la liste complète des mots quitte le chargement ; « Chercher un mot » la remplace (Lot K, K3).
-// Dépendances : ../db.js, ./util.js, ./lexique-rules.js, ./lexique-data.js, ./lexicon-badge.js, ./lexique-search.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
-// API exportée : lexiqueScreen.
+// Lot AL (A06-13, A06-18) : l'adulte confirme avant l'ajout, peut retirer les mots ajoutés, et aucune carte présente ne change de place.
+// Dépendances : ../db.js, ../data.js, ./util.js, ./voice-packs.js, ./error-log.js, ./idb-crypto.js, ./lexique-rules.js, ./lexique-core.js, ./lexique-data.js, ./lexicon-badge.js, ./lexique-search.js, ./grid-layout.js, ./languages.js, ./emoji-skin-tone.js, ./intl-format.js.
+// API exportée : lexiqueScreen, toutesLesPlaces, motsRetirables.
 // État partagé : nav.state.lang, nav.state.cols, nav.state.cards (écrit), nav.state.onlyReviewed (écrit), nav.state.emojiSkinTone (écrit).
-// Journal erreurs : aucun.
-// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-theme.mjs.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (lexique_…_failed), sans mot ni nom.
+// Tests : tools/e2e/lot3-lexique.spec.mjs, tools/test-theme.mjs, tools/test-lot-al-a06.mjs.
 
 import * as db from '../db.js';
+import { cardAudio, visualKeyOf } from '../data.js';
 import { h, btn } from './util.js';
-import { allCategories, planLexiqueApplication, computeLexiqueStats } from './lexique-rules.js';
+import { cartesAvecVoixAmazighe } from './voice-packs.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { ILLISIBLE } from './idb-crypto.js';
+import { allCategories, cardPassesReviewFilter, planLexiqueApplication, computeLexiqueStats, supprimeesUneParUne } from './lexique-rules.js';
+import { normalizeForbiddenText } from './lexique-core.js';
 import { LEXIQUE } from './lexique-data.js';
 import { STATUS_LABELS } from './lexicon-badge.js';
 import { lexiqueSearch } from './lexique-search.js';
-import { layoutFingerprint } from './grid-layout.js';
+import { GRID_SIZES, assignPositions, layoutFingerprint } from './grid-layout.js';
 import { categoryName } from './languages.js';
 import { SKIN_TONES, SKIN_TONE_LABELS, setEmojiSkinTone } from './emoji-skin-tone.js';
 import { formatNumber, sortByLocale } from './intl-format.js';
@@ -57,14 +63,95 @@ function categoryLabel(id, lang = 'fr') {
   return category ? `${category.emoji || ''} ${categoryName(category, lang)}`.trim() : id;
 }
 
+const noter = (code, error, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/lexique-view.js', sev });
+// Mémoire pleine et mode secours ont déjà une phrase pour le parent ; tout autre message technique reste au journal.
+const phrase = (error) => (['QuotaExceededError', 'ModeSecoursError'].includes(error?.name) ? error.message : 'Réessayez dans un instant.');
+
+// ---------- Avant d'ajouter des mots (Lot AL, A06-13) ----------
+// Les places des autres tailles de grille ne sont calculées qu'à leur première utilisation. Une famille en 4 colonnes n'avait donc rien de
+// réservé en 2, 3 et 5 : les mots ajoutés prenaient ces cases, et « McDo » passait de la ligne 3 à la ligne 37 au changement de taille.
+// Ici chaque carte reçoit d'abord toutes ses places, celles qu'elle aurait eues sans le lexique. Une place déjà écrite ne bouge jamais.
+export function toutesLesPlaces(cards, cols) {
+  const actives = assignPositions(cards, cols);
+  let out = actives;
+  for (const size of GRID_SIZES.filter((n) => n !== Number(cols))) {
+    const key = String(size);
+    const places = new Map(assignPositions(actives, size).map((card) => [card.id, card.positions?.[key]]));
+    out = out.map((card) => {
+      const place = places.get(card.id);
+      const now = card.positions?.[key];
+      return !place || (now && now.row === place.row && now.col === place.col) ? card : { ...card, positions: { ...card.positions, [key]: place } };
+    });
+  }
+  return out;
+}
+
+async function preparer(cols) {
+  const [cards, marks] = await Promise.all([db.getAllCards(), db.getSetting('syncDeleted')]);
+  const placees = toutesLesPlaces(cards, cols);
+  const plan = planLexiqueApplication({ words: LEXIQUE.words, cards: placees, cols, revision: LEXIQUE.revision, supprimees: supprimeesUneParUne(marks) });
+  const neuves = new Map(plan.changed.map((card) => [card.id, card]));
+  const rangees = placees.map((card) => neuves.get(card.id) || card);
+  const avant = new Map(cards.map((card) => [card.id, card]));
+  return {
+    plan,
+    cards,
+    toutes: [...rangees, ...plan.additions],
+    aEcrire: [...rangees.filter((card) => card !== avant.get(card.id)), ...plan.additions],
+  };
+}
+
+// ---------- Retirer les mots ajoutés (Lot AL, A06-18) ----------
+// Seulement les mots posés par le lexique et jamais touchés par la famille. Reste toujours : une carte avec une photo, une vidéo ou une voix
+// (même illisible aujourd'hui), un mot réécrit, une carte masquée, un mot que l'enfant voit déjà, un mot utilisé dans un tableau ou une scène.
+// `photos` : clés des images partagées. `voix` : cartes avec une voix amazighe de la famille. `textes` : réglages où un adulte a pu choisir un mot (tableaux, scènes, mot de la semaine, raccourcis).
+const mots = new Map(LEXIQUE.words.map((word) => [word.wordId, word.fr]));
+export function motsRetirables(cards, { photos = new Set(), voix = new Set(), textes = [] } = {}) {
+  const brut = JSON.stringify(textes || []);
+  const utilises = ` ${normalizeForbiddenText(brut)} `;
+  const media = (card) => card[ILLISIBLE] || card.photo || card.video || cardAudio(card, 'fr') || cardAudio(card, 'dr')
+    || Object.values(card.audios || {}).some(Boolean) || photos.has(visualKeyOf(card)) || voix.has(card.id);
+  return cards.filter((card) => String(card.id).startsWith('w-') && card.lexicon?.owned === true && card.lexicon.legacy !== true
+    && card.lexicon.customized !== true && card.fr === (mots.get(card.lexicon.wordId) ?? card.fr) && card.hidden !== true && !media(card) && !cardPassesReviewFilter(card)
+    && !brut.includes(`"${card.id}"`) && !utilises.includes(` ${normalizeForbiddenText(card.fr)} `));
+}
+
+async function chercherRetirables() {
+  const [cards, overrides, voix, textes] = await Promise.all([db.getAllCards(), db.getAllVisualOverrides(), cartesAvecVoixAmazighe(), db.getSettings(['placeBoards', 'visualScenes', 'wordOfWeekId', 'kidShortcuts'])]);
+  return motsRetirables(cards, { photos: new Set(overrides.map((item) => item.key)), voix, textes });
+}
+
+// La date des suppressions empêche la synchro de ramener une carte retirée ici (voir views.js). `date` null : la carte est revenue.
+const marquer = (ids, date) => db.updateSetting('syncDeleted', (before) => {
+  const marks = { ...(before || {}) };
+  if (!date && !ids.some((id) => `cards:${id}` in marks)) return undefined;
+  for (const id of ids) if (date) marks[`cards:${id}`] = date; else delete marks[`cards:${id}`];
+  return marks;
+}).catch((error) => noter('lexique_delete_marks_failed', error));
+
+const nouvelleEmpreinte = async (cards) => {
+  try { await db.setSetting('layoutFingerprint', await layoutFingerprint(cards)); } catch (error) { noter('lexique_fingerprint_failed', error); }
+};
+
+// Lot AL (A06-17) : pourquoi un mot n'a pas été posé, en phrase simple.
+const CONFLIT = {
+  categorie_differente: 'carte rangée dans un autre dossier',
+  identite_dupliquee: 'carte en double',
+  identite_presente: 'carte déjà sur le téléphone',
+  espace_epuise: 'plus de place dans la grille',
+  taille_active_invalide: 'taille de grille inconnue',
+};
+const motDe = (wordId) => mots.get(wordId) || wordId;
+
 // Résumé du plan d'application, affiché dans le panneau de statut.
-function applyReportNodes(plan) {
+function applyReportNodes(plan, ecrites) {
   return [
     h('p', {}, `Total : ${plan.report.total} · Ajouts : ${plan.report.additions} · Mises à jour : ${plan.report.updates} · Conflits : ${plan.report.conflicts}`),
-    h('p', {}, `Déplacements : ${plan.report.moved} · Textes personnalisés conservés : ${plan.report.customizedPreserved} · Sans changement : ${plan.report.unchanged}`),
-    plan.changed.length ? h('p', {}, `${plan.changed.length} carte${plan.changed.length > 1 ? 's' : ''} enregistrée${plan.changed.length > 1 ? 's' : ''} dans une seule transaction.`) : h('p', {}, 'Aucune modification.'),
-    plan.conflicts.length ? h('ul', {}, plan.conflicts.map((conflict) => h('li', {}, `${conflict.wordId} : ${conflict.reason}`))) : null,
-  ];
+    h('p', {}, `Cartes neuves posées dans une autre case : ${plan.report.moved} · Textes personnalisés conservés : ${plan.report.customizedPreserved} · Sans changement : ${plan.report.unchanged}`),
+    plan.report.deleted ? h('p', {}, `Mots supprimés par un adulte, non remis : ${plan.report.deleted}`) : null,
+    ecrites ? h('p', {}, `${ecrites} carte${ecrites > 1 ? 's' : ''} enregistrée${ecrites > 1 ? 's' : ''} dans une seule transaction.`) : h('p', {}, 'Aucune modification.'),
+    plan.conflicts.length ? h('ul', {}, plan.conflicts.map((conflict) => h('li', {}, h('span', {}, motDe(conflict.wordId)), ' : ', h('span', {}, CONFLIT[conflict.reason] || 'mot laissé de côté')))) : null,
+  ].filter(Boolean);
 }
 
 // Choix de la teinte des émojis de personnes (réglage local, sans toucher aux cartes).
@@ -88,7 +175,8 @@ function toneChoicesFor(nav, selectedTone, toneStatus) {
         } catch (error) {
           input.checked = tone === previous;
           choices.forEach((choice) => { choice.querySelector('input').checked = choice.querySelector('input').value === previous; });
-          toneStatus.textContent = `La teinte n’a pas pu être enregistrée : ${String(error?.message || error)}`;
+          noter('lexique_tone_save_failed', error);
+          toneStatus.textContent = `La teinte n’a pas pu être enregistrée : ${phrase(error)}`;
         } finally {
           choices.forEach((choice) => { choice.querySelector('input').disabled = false; });
         }
@@ -108,30 +196,63 @@ export function lexiqueScreen(nav, self) {
   const planCounts = h('div', { class: 'lexique-stats' });
   const status = h('p', { role: 'status' });
   const reviewToggle = h('input', { id: 'only-reviewed', type: 'checkbox' });
-  const apply = btn('Appliquer le lexique', async () => {
+  // Lot AL (A06-16) : les messages du haut de l'écran se lisent en haut ; « status » vit dans un volet fermé.
+  const topStatus = h('p', { class: 'note', role: 'status', hidden: true });
+  const direEnHaut = (text) => { topStatus.hidden = false; topStatus.textContent = text; };
+  const montrer = (cards) => {
+    nav.state.cards = cards;
+    const ids = new Set(cards.map((card) => card.id));
+    if (Array.isArray(nav.state.strip)) nav.state.strip = nav.state.strip.filter((item) => ids.has(item.card.id));
+    nav.renderAllTalk();
+  };
+  const enCours = async (code, action) => {
     apply.disabled = true;
+    retirer.disabled = true;
     status.textContent = 'Application en cours…';
     try {
-      const cards = await db.getAllCards();
-      const plan = planLexiqueApplication({ words: LEXIQUE.words, cards, cols: nav.state.cols, revision: LEXIQUE.revision });
-      if (plan.changed.length) {
-        await db.putCards(plan.changed);
-        nav.state.cards = cards.map((card) => plan.changed.find((changed) => changed.id === card.id) || card).concat(plan.changed.filter((changed) => !cards.some((card) => card.id === changed.id)));
-        await db.setSetting('layoutFingerprint', await layoutFingerprint(nav.state.cards));
-      }
-      report.replaceChildren(...applyReportNodes(plan));
-      paintPlan(plan, nav.state.cards);
-      status.textContent = 'Application terminée.';
-      nav.renderAllTalk();
+      status.textContent = await action();
     } catch (error) {
-      status.textContent = `L’application n’a pas abouti : ${String(error?.message || error)}`;
+      noter(code, error, 'error');
+      status.textContent = `L’application n’a pas abouti : ${phrase(error)}`;
     } finally {
       apply.disabled = false;
+      retirer.disabled = false;
     }
-  }, 'primary');
+  };
+  const RIEN = 'Rien n’a été changé sur ce téléphone.';
+  const apply = btn('Appliquer le lexique', () => enCours('lexique_apply_failed', async () => {
+    const { plan, toutes, aEcrire } = await preparer(nav.state.cols);
+    const n = plan.additions.length;
+    if (n && !window.confirm(`Cartes à ajouter : ${n}. Les mots pas encore relus restent cachés à l’enfant. Vous pourrez les retirer ici. Continuer ?`)) return RIEN;
+    if (aEcrire.length) {
+      await db.putCards(aEcrire);
+      await marquer(plan.additions.map((card) => card.id), null);
+      await nouvelleEmpreinte(toutes);
+    }
+    report.replaceChildren(...applyReportNodes(plan, aEcrire.length));
+    montrer(toutes);
+    paintPlan(plan, toutes);
+    return 'Application terminée.';
+  }), 'primary');
   apply.id = 'lexique-apply';
+  const retirer = btn('Retirer les mots ajoutés', () => enCours('lexique_remove_failed', async () => {
+    const ids = (await chercherRetirables()).map((card) => card.id);
+    if (!ids.length) return 'Aucun mot ajouté à retirer.';
+    if (!window.confirm(`Mots à retirer : ${ids.length}. Une carte avec une photo, une voix ou un mot à vous reste. Continuer ?`)) return RIEN;
+    await db.deleteCards(ids);
+    await marquer(ids, Date.now());
+    const cards = await db.getAllCards();
+    await nouvelleEmpreinte(cards);
+    report.replaceChildren();
+    montrer(cards);
+    paintPlan((await preparer(nav.state.cols)).plan, cards);
+    return `Mots retirés : ${ids.length}.`;
+  }), 'ghost');
+  retirer.id = 'lexique-remove';
+  retirer.hidden = true;
 
   const paintPlan = (plan, cards) => {
+    retirer.hidden = !cards.some((card) => String(card.id).startsWith('w-') && card.lexicon?.owned === true);
     planCounts.replaceChildren(
       stat('Appliquées', 'applied', computeLexiqueStats(LEXIQUE.words, cards, allCategories).applied, lang),
       stat('Ajouts', 'additions', plan.report.additions, lang),
@@ -158,10 +279,11 @@ export function lexiqueScreen(nav, self) {
       await db.setSetting('onlyReviewed', reviewToggle.checked);
       nav.state.onlyReviewed = reviewToggle.checked;
       nav.renderAllTalk();
-      status.textContent = 'Réglage enregistré. Les cartes et leurs places ne changent pas.';
+      direEnHaut('Réglage enregistré. Les cartes et leurs places ne changent pas.');
     } catch (error) {
       reviewToggle.checked = !reviewToggle.checked;
-      status.textContent = `Le réglage n’a pas pu être enregistré : ${String(error?.message || error)}`;
+      noter('lexique_review_setting_failed', error);
+      direEnHaut(`Le réglage n’a pas pu être enregistré : ${phrase(error)}`);
     } finally {
       reviewToggle.disabled = false;
     }
@@ -191,11 +313,13 @@ export function lexiqueScreen(nav, self) {
       h('h4', {}, 'Application sur ce téléphone'),
       planCounts,
       apply,
+      retirer,
       status,
       report));
   shell.append(
     revision,
     reviewCard,
+    topStatus,
     h('h4', {}, 'État des mots'),
     counts,
     h('div', { class: 'ds-banner ds-banner--info' },
@@ -205,7 +329,7 @@ export function lexiqueScreen(nav, self) {
     pros,
   );
 
-  const paint = (cards) => {
+  const paint = ({ plan, cards }) => {
     const stats = computeLexiqueStats(LEXIQUE.words, cards, allCategories);
     const revisionLabel = LEXIQUE.revision ? String(LEXIQUE.revision).slice(0, 8) : 'non renseignée';
     revision.textContent = `Révision ${revisionLabel} · ${LEXIQUE.words.length} mot${LEXIQUE.words.length > 1 ? 's' : ''}.`;
@@ -224,10 +348,10 @@ export function lexiqueScreen(nav, self) {
         h('i', { class: 'lexique-cat-dot', 'aria-hidden': 'true', style: {
           '--cat': category.color,
           '--cat-soft': category.colorSoft || '#8A8175',
-        } }), categoryLabel(category.id)), `category-${category.id}`, stats.byCategory[category.id] || 0, lang)),
+        } }), categoryLabel(category.id, lang)), `category-${category.id}`, stats.byCategory[category.id] || 0, lang)),
     );
-    paintPlan(planLexiqueApplication({ words: LEXIQUE.words, cards, cols: nav.state.cols, revision: LEXIQUE.revision }), cards);
+    paintPlan(plan, cards);
   };
-  db.getAllCards().then(paint).catch((error) => { status.textContent = `Lecture impossible : ${String(error?.message || error)}`; });
+  preparer(nav.state.cols).then(paint).catch((error) => { noter('lexique_read_failed', error); direEnHaut(`Lecture impossible : ${phrase(error)}`); });
   return shell;
 }

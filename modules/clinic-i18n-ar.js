@@ -1,10 +1,8 @@
-// Généré par tools/gen-clinic-i18n.mjs — ne pas modifier à la main.
+// Commencé par tools/gen-clinic-i18n.mjs. À corriger ici, à la main : l’outil ne refait pas un texte déjà traduit (Lot AL, A23-06).
 // Traductions arabe standard (arabe) demandées à OpenAI gpt-5.5, générées le 2026-11-23.
 // Aucun texte n'est envoyé au serveur lors de l'utilisation de l'application.
 export const CLINIC_AR = {
   'clinic': 'أنشطة',
-  'clinicTitle': '🧩 أنشطة مساعدة',
-  'clinicSub': 'وقت قصير، ألعاب هادئة وأدواتي كل يوم',
   'tClinic': 'أنشطتي',
   'sClinic': 'نشاطي في خمس عشرة دقيقة وألعاب هادئة',
   'daily': 'نشاط اليوم (خمس عشرة دقيقة)',
@@ -31,19 +29,12 @@ export const CLINIC_AR = {
   'sessionDoneToday': '✅ قمت بالحصة اليوم. يمكنك إعادتها',
   'cardsTitle': 'كلماتي الخمس اليوم',
   'cardsHint': 'المسي كل بطاقة لتسمعيها',
-  'cardsSeen': 'تم',
   'matrixTitle': 'ابحثي عن الصورة الصحيحة',
   'voiceTitle': 'صوتي يرفع البالون',
   'voiceHint': 'تكلمي أو انفخي قرب الهاتف، فيصعد البالون',
   'voiceMicOff': 'الميكروفون لا يعمل، نكمل بدونه',
   'balloons': '🎈 فرقعي البالونات',
   'balloonsHint': 'المسي البالونات لتفرقع',
-  'verbEat': 'أكل',
-  'verbDrink': 'شرب',
-  'verbPlay': 'لعب',
-  'verbPut': 'وضع',
-  'verbTakeOff': 'خلع',
-  'verbTouch': 'لمس',
   'sayEat': 'أنا آكل {x}',
   'sayDrink': 'أنا أشرب {x}',
   'sayPlay': 'أنا ألعب مع {x}',
@@ -84,8 +75,7 @@ export const CLINIC_AR = {
   'drawClear': '🧽 مسح',
   'drawSave': '💾 حفظ الصورة',
   'urgentHint': 'المسي كلمة لتقوليها',
-  'urgentEmpty': 'لا توجد كلمات مهمة الآن. يمكن للكبير إضافتها في الكلام',
-  'localNote': 'كل شيء يبقى في هذا الهاتف. لا يذهب شيء إلى الإنترنت',
+  'localNote': 'هذه اللعبة لا تسجل شيئا ولا ترسل شيئا',
   'echoOn': '🎧 وضع الصدى',
   'echoCue': '🎧 دورك',
   'explore': '👁️ استكشفي ثلاثين ثانية',
@@ -107,7 +97,5 @@ export const CLINIC_AR = {
   'annulled': 'ألغينا ❌',
   'restoreStep': '↩ تراجع',
   'tremor': '🖐️ لمسة ثابتة (عند رفع الإصبع)',
-  'tremorOn': 'تم تشغيل اللمسة الثابتة',
-  'tremorOff': 'تم إيقاف اللمسة الثابتة',
   'clinicMoreInGames': 'المرآة ومغناطيس المقاطع والكتابة موجودة في {jeux} › {ateliers}.',
 };

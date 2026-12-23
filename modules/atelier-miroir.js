@@ -2,7 +2,7 @@
 // L'enfant regarde un visage modèle, l'imite, puis déclare lui-même « J'ai fait le visage ».
 // L'application ne regarde pas la caméra et ne reconnaît aucun visage : la caméra ne sert
 // qu'à montrer l'enfant en direct, comme un miroir. Aucune image ne sort du flux vidéo.
-// Dépendances : util.js, speech.js, visuals.js, aba.js (panneau adulte), auto-rating.js, ateliers-n3-logic.js,
+// Dépendances : util.js, speech.js, visuals.js, capteurs.js, section-i18n-emotions.js, aba.js (panneau adulte), auto-rating.js, ateliers-n3-logic.js,
 //                atelier-demo.js (lot N4 : démonstration muette et consigne lue), error-log.js.
 // API exportée : MIRROR_FACES, mirrorWorkshop.
 // État partagé : aucun.
@@ -11,6 +11,8 @@
 import { h, btn } from './util.js';
 import { speak } from '../speech.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
+import { creerCamera } from './capteurs.js';
+import { motEmotion } from './section-i18n-emotions.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { MIRROR_GOAL, mirrorTrial } from './ateliers-n3-logic.js';
@@ -45,10 +47,12 @@ export function mirrorWorkshop(ctx = {}) {
   const arabic = lang === 'ar' || lang === 'dr';
   const withAdultPanel = Boolean(ctx.parent);
   let current = MIRROR_FACES[0];
-  let stream = null;
+  const camera = creerCamera();
   let recorded = 0;
 
-  const label = (face) => (arabic ? face.dr : face.fr);
+  // Lot AL (A15-37) : une seule source par visage, le mot écrit est le mot dit. Avant, l'enfant lisait « مقلق » et entendait
+  // « مغضوب ». Darija : les mots enregistrés de MIRROR_FACES. Autres langues : le mot des cartes, accordé avec l'enfant.
+  const label = (face) => (lang === 'dr' ? face.dr : (lang === 'fr' ? face.fr : motEmotion(faceById(face.id), lang)));
   const say = (text) => (arabic ? speak(text, { lang: 'ar' }) : speak(text));
 
   const video = h('video', { class: 'atelier-video', autoplay: true, playsinline: true, muted: true });
@@ -61,9 +65,8 @@ export function mirrorWorkshop(ctx = {}) {
 
   // Le flux est fermé à la fermeture de l'écran et dès que l'onglet passe en arrière-plan.
   const stopCamera = () => {
-    if (!stream) return;
-    stream.getTracks().forEach((track) => track.stop());
-    stream = null;
+    camera.fermer();
+    if (!video.srcObject) return;
     video.srcObject = null;
     previewBox.replaceChildren(h('p', { class: 'note' }, 'Le miroir reste dans cet écran. Rien n’est gardé.'));
   };
@@ -79,15 +82,16 @@ export function mirrorWorkshop(ctx = {}) {
     });
   }
 
+  // Lot AL (A15-08) : une seule caméra, refermée même si l'enfant sort pendant que le téléphone la demande.
   const openCamera = async () => {
-    if (stream) return;
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
       message.textContent = 'Pas de caméra ici. On peut faire le visage devant le dessin.';
       return;
     }
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-      video.srcObject = stream;
+      const flux = await camera.ouvrir({ video: { facingMode: 'user' }, audio: false });
+      if (!flux) return;
+      video.srcObject = flux;
       previewBox.replaceChildren(video);
       message.textContent = '';
     } catch {
@@ -105,12 +109,20 @@ export function mirrorWorkshop(ctx = {}) {
       'aria-pressed': String(item.id === current.id),
       onclick: () => { showFace(item); say(label(item)); },
     }, h('span', { class: 'atelier-pill-face', 'aria-hidden': 'true' }, renderVisual({ vkey: faceById(item.id).vkey, label: label(item) }, { button: false })),
-    h('b', {}, item.fr),
+    h('b', {}, label(item)),
     arabic ? null : h('small', { dir: 'rtl' }, item.dr))));
   };
 
   // Un seul essai écrit par appui. L'adulte peut corriger ensuite avec son propre panneau.
+  // Lot AL (A15-35) : les deux boutons attendent le visage suivant ; un double toucher notait un essai jamais fait.
+  const boutons = [
+    h('button', { type: 'button', class: 'btn primary atelier-big', onclick: () => record(false) }, '✔ J’ai fait le visage'),
+    btn('👉 Avec aide', () => record(true), 'ghost'),
+  ];
+  const attendre = (value) => boutons.forEach((b) => { b.disabled = value; });
   const record = (helped) => {
+    if (boutons[0].disabled) return;
+    attendre(true);
     rateFromOutcome(MIRROR_GOAL, mirrorTrial(helped), {
       item: current.id,
       meta: { atelier: 'miroir', aide: helped ? 'adulte' : 'aucune' },
@@ -123,7 +135,7 @@ export function mirrorWorkshop(ctx = {}) {
     }).catch(() => {
       noteIncident('caught_miroir_essai_non_ecrit');
       message.textContent = 'L’essai n’a pas pu être noté. On réessaie.';
-    });
+    }).finally(() => attendre(false));
   };
 
   showFace(current);
@@ -146,9 +158,7 @@ export function mirrorWorkshop(ctx = {}) {
     pills,
     h('div', { class: 'mirror-stage' }, modelBox, previewBox),
     h('div', { class: 'mirror-actions' },
-      btn('📷 Ouvrir le miroir', openCamera, 'ghost'),
-      h('button', { type: 'button', class: 'btn primary atelier-big', onclick: () => record(false) }, '✔ J’ai fait le visage'),
-      btn('👉 Avec aide', () => record(true), 'ghost')),
+      btn('📷 Ouvrir le miroir', openCamera, 'ghost'), boutons),
     message,
     adultBox);
 

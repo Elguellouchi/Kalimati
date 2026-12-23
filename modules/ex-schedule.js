@@ -184,7 +184,8 @@ function sayStep(step, lang) {
   return traduit ? speak(traduit, { lang }) : sayCard(carte, lang);
 }
 const stepVisual = (step, button = true) => renderVisual({ vkey: step.photo || `step:${step.id}`, emoji: step.emoji, label: step.fr }, { button });
-const stepLabel = (step, lang) => h('span', { class: 'sched-label', dir: lang === 'ar' ? 'rtl' : null }, texteEtape(step, lang),
+// Lot AL (A19-04) : une étape tapée par le parent, sans darija, reste telle quelle : la voix la dit ainsi (« Goûter », pas « ندوق »).
+const stepLabel = (step, lang) => h('span', { class: 'sched-label', dir: lang === 'ar' ? 'rtl' : null, translate: step.dr || step.ar || step.fr === 'Nouvelle étape' ? null : 'no' }, texteEtape(step, lang),
   lang === 'dr' && !isDarijaArabicScript() && step.ar ? h('small', { class: 'ar', dir: 'rtl' }, step.ar) : null);
 // Petites étapes : dans les autres langues du monde, leur traduction voyage avec elles (sequenceBoard, word-lang.js).
 const gestesDans = (sub, lang) => sub.map(([emoji, fr, plus]) => { const mot = etapeDans(fr, lang); return mot ? [emoji, fr, { ...plus, [lang]: mot }] : [emoji, fr, plus]; });

@@ -1,10 +1,10 @@
 // ortho-path-data.js — Données et calculs du parcours souffle → mots, sans écran.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : aucune.
-// API exportée : cleanPath, nextBalloon, PATH_SETTING_KEY, WINS_TO_OPEN, PATH_STEPS, isOpen.
+// API exportée : cleanPath, nextBalloon, IMAGE_MS, PATH_SETTING_KEY, WINS_TO_OPEN, PATH_STEPS, isOpen.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-ortho-path.mjs, tools/test-lot-al-a21.mjs.
 // v10.38 : données et calculs du parcours souffle → mots (sans écran : testés par tools/test-ortho-path.mjs).
 export const PATH_SETTING_KEY = 'orthoPath';
 export const WINS_TO_OPEN = 3;
@@ -26,14 +26,16 @@ export const PATH_STEPS = [
 export function cleanPath(value) {
   const v = value && typeof value === 'object' ? value : {};
   const wins = {};
-  for (const s of PATH_STEPS) wins[s.id] = Math.max(0, Math.min(99, Number(v.wins && v.wins[s.id]) || 0));
+  for (const s of PATH_STEPS) wins[s.id] = Math.max(0, Math.min(99, Math.floor(Number(v.wins && v.wins[s.id])) || 0));
   return { wins };
 }
 // Une étape est ouverte si l'étape d'avant a assez de réussites (la première est toujours ouverte).
 export const isOpen = (path, index) => index === 0 || (path.wins[PATH_STEPS[index - 1].id] || 0) >= WINS_TO_OPEN;
 
 // Le ballon : chaque instant de voix au-dessus du seuil l'aide à grandir ; il redescend doucement sinon.
-export function nextBalloon(size, level, threshold = 0.1) {
-  const grown = level > threshold ? size + 0.002 + level * 0.009 : size - 0.003;
+// Lot AL (A21-46) : `dt` = temps écoulé en soixantièmes de seconde. Le ballon grandit à la même vitesse sur tous les écrans.
+export const IMAGE_MS = 1000 / 60;
+export function nextBalloon(size, level, threshold = 0.1, dt = 1) {
+  const grown = size + (level > threshold ? 0.002 + level * 0.009 : -0.003) * dt;
   return Math.max(0, Math.min(1, grown));
 }

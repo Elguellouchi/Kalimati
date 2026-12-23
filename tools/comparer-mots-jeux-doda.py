@@ -1,7 +1,10 @@
 # comparer-mots-jeux-doda.py — Lot AD : compare les mots darija des jeux (catalogue) avec le Darija Open Dataset.
 # DODa traduit vers l'anglais : chaque mot français a son anglais choisi à la main (EN ci-dessous).
 # Usage (dossier kalimati) : git clone --depth 1 https://github.com/darija-open-dataset/dataset _vendor/dataset
-#   puis python3 tools/comparer-mots-jeux-doda.py  → lexique/darija-jeux-doda.csv (feuille à relire, rien n'est remplacé).
+#   puis python3 tools/comparer-mots-jeux-doda.py            dit ce que la feuille contiendrait, sans rien écrire
+#   et   python3 tools/comparer-mots-jeux-doda.py --ecrire   refait lexique/darija-jeux-doda.csv (feuille à relire)
+# Lot AL (A23-27) : les réponses déjà écrites dans la colonne « choix_ar » sont toujours reprises, et sans le dictionnaire
+# DODa rien n'est écrit (avant, la feuille devenait « Pas dans DODa » pour les 304 mots).
 # DODa : Aissam Outchakoucht et Hamza Es-Samaali, CC BY-NC 4.0.
 EN = {
 'pomme':'apple','banane':'banana','orange':'orange','fraise':'strawberry','raisin':'grapes','poire':'pear','pastèque':'watermelon','melon':'melon','pêche':'peach','abricot':'apricot','cerise':'cherry','citron':'lemon','ananas':'pineapple','kiwi':'kiwi','mangue':'mango','datte':'dates','figue':'fig','grenade':'pomegranate','clémentine':'clementine','framboise':'raspberry',
@@ -28,6 +31,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 D=ROOT/'_vendor'/'dataset'
 files=sorted((D/'semantic categories').glob('*.csv'))+sorted((D/'syntactic categories').glob('*.csv'))
+if not files: sys.exit('Dossier _vendor/dataset absent ou vide : rien n’est écrit.')
 skip={'femalenames.csv','malenames.csv','conjug_past.csv','conjug_present.csv','imperatives.csv','pronouns.csv','prepositions.csv','(in)definite.csv'}
 idx={}
 def keys(eng):
@@ -48,10 +52,11 @@ for f in files:
             lat=[(row.get(k) or '').strip() for k in ('n1','n2','n3','n4') if (row.get(k) or '').strip()]
             for k in keys(row.get('eng')):
                 idx.setdefault(k,[]).append((ar, lat[0] if lat else '', f.stem))
+if len(idx)<1000: sys.exit(f'Dictionnaire DODa incomplet ({len(idx)} mots anglais) : rien n’est écrit.')
 # Catalogue + mots actuels
 out=subprocess.run(['node','-e',"""
 Promise.all([import('./modules/catalog.js'),import('./modules/word-lang.js')]).then(([{CATALOG},wl])=>{
-console.log(JSON.stringify(CATALOG.map(c=>({fr:c.fr,cat:c.catPlural,d:wl.darijaOf(c.fr)}))))})"""],capture_output=True,text=True,check=True).stdout
+console.log(JSON.stringify(CATALOG.map(c=>({fr:c.fr,cat:c.catPlural,d:wl.darijaOf(c.fr,c.id)}))))})"""],capture_output=True,text=True,check=True,cwd=ROOT,encoding='utf-8').stdout
 cat=json.loads(out)
 def nz(s):
     s=unicodedata.normalize('NFKC',s or '')
@@ -78,8 +83,18 @@ for c in cat:
                  'doda':' / '.join(a for a,_,_ in cands[:3]),'doda_lat':' / '.join(l for _,l,_ in cands[:3]),'etat':etat})
 order={'Différent':0,'Nouveau (DODa)':1,'À trouver':2,'Pas dans DODa':3,'Pareil':4}
 rows.sort(key=lambda r:(order[r['etat']], r['cat'], r['fr']))
-with open(ROOT/'lexique'/'darija-jeux-doda.csv','w',newline='',encoding='utf-8') as fh:
-    w=csv.writer(fh); w.writerow(['etat','categorie','fr','kalimati_ar','kalimati_lat','doda_ar','doda_lat','choix_ar'])
-    for r in rows: w.writerow([r['etat'],r['cat'],r['fr'],r['kal_ar'],r['kal_lat'],r['doda'],r['doda_lat'],''])
+target=ROOT/'lexique'/'darija-jeux-doda.csv'
+choix={}
+if target.exists():
+    with open(target,encoding='utf-8',newline='') as fh:
+        for r in csv.DictReader(fh):
+            if (r.get('choix_ar') or '').strip(): choix[(r['categorie'],r['fr'])]=r['choix_ar'].strip()
+perdus=sorted(set(choix)-{(r['cat'],r['fr']) for r in rows})
+if perdus: sys.exit(f'{len(perdus)} réponse(s) de « choix_ar » n’ont plus leur mot dans le catalogue : {perdus[:5]}. Rien n’est écrit.')
 from collections import Counter
-print(Counter(r['etat'] for r in rows))
+print(dict(Counter(r['etat'] for r in rows)),'·',len(choix),'réponse(s) « choix_ar » reprises')
+if '--ecrire' not in sys.argv[1:]:
+    print('Rien n’est écrit. Pour refaire la feuille : --ecrire'); sys.exit(0)
+with open(target,'w',newline='',encoding='utf-8') as fh:
+    w=csv.writer(fh,lineterminator='\n'); w.writerow(['etat','categorie','fr','kalimati_ar','kalimati_lat','doda_ar','doda_lat','choix_ar'])
+    for r in rows: w.writerow([r['etat'],r['cat'],r['fr'],r['kal_ar'],r['kal_lat'],r['doda'],r['doda_lat'],choix.get((r['cat'],r['fr']),'')])

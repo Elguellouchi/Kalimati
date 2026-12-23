@@ -50,6 +50,11 @@ jobs:
         working-directory: .pages-essai
         run: npm test
 
+      # Lot AL (A22-03) : la racine publiée vient de main. Ses propres tests doivent passer, pas seulement ceux d'essai.
+      - name: Tester la branche principale, celle qui part à la racine
+        working-directory: .pages-main
+        run: npm ci && npm test
+
       - name: Construire les artefacts de test et de publication
         working-directory: .pages-essai
         run: |
@@ -71,6 +76,15 @@ jobs:
         env:
           SERVE_ROOT: ${{ github.workspace }}/.pages-build/_site
         run: npm run test:e2e -- --trace off
+
+      # Lot AL (A22-03) : l'essai précédent ouvre essai + essai. Ici, on ouvre exactement ce qui part (main + essai).
+      - name: Ouvrir la racine qui va être publiée (grille, phrase, rechargement, réseau coupé)
+        working-directory: .pages-main
+        env:
+          SERVE_ROOT: ${{ github.workspace }}/.pages-build/_pages-site
+        run: |
+          npx playwright install --with-deps webkit chromium
+          npm run test:e2e -- --trace off tools/e2e/critical-flows.spec.mjs tools/e2e/offline.spec.mjs
 
       - name: Configurer GitHub Pages
         id: pages

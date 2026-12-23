@@ -1,5 +1,7 @@
 -- 🛡️ Kalimati v10.3 : Supabase verrouillé (synchro équipe chiffrée + cohorte clinique).
--- À coller dans Supabase -> SQL Editor -> New query -> Run. On peut le relancer sans risque.
+-- À coller dans Supabase -> SQL Editor -> New query -> Run, UNE SEULE FOIS, sur un projet neuf.
+-- NE PAS LE RELANCER (Lot AL, A22-06) : il n'efface rien, mais il remet des portes sans taille maximale et annule la
+-- fermeture des liens révoqués. La garde ci-dessous l'arrête si la suite (v10.5) est déjà passée.
 --
 -- Ce qui change par rapport à la v10.0 :
 -- 1. Personne ne peut plus lire ni modifier directement les tables avec la clé publique.
@@ -8,7 +10,16 @@
 -- 3. Un paquet de synchro ne peut être remplacé que par un téléphone qui a la même clé familiale.
 -- 4. Les scores de la cohorte ne sont plus lisibles par personne avec la clé publique.
 --    Vous les voyez toujours dans Supabase -> Table Editor (compte administrateur).
--- 5. Toujours aucun effacement possible depuis l'appli.
+-- 5. Aucun effacement depuis l'appli avec ce fichier seul. Les portes d'effacement arrivent avec
+--    supabase-v10.5-effacement.sql, à lancer juste après.
+
+do $$
+begin
+  if to_regprocedure('public.kalimati_relay_delete(text, text)') is not null then
+    raise exception 'Déjà installé (v10.5 ou plus) : ne pas relancer ce fichier, il annulerait les corrections suivantes.';
+  end if;
+end;
+$$;
 
 -- ---------- 1. Tables (inchangées, + une colonne « write_hash ») ----------
 create table if not exists public.kalimati_encrypted_relay (

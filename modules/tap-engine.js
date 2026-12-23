@@ -6,7 +6,7 @@
 // tap-engine.js — décide si un toucher est un vrai choix (appui suffisant, pas de glissement, pas de double toucher).
 // v10.62 : en-tête de documentation ajouté.
 // Dépendances : ./aac-plus.js, ./native-bridge.js (Lot AB).
-// API exportée : TAP_COOLDOWN_MS, resetTapMemory, acceptTap, tapFeedback, bindTap.
+// API exportée : TAP_COOLDOWN_MS, acceptTap, tapFeedback, bindTap.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-pepites.mjs, tools/test-clinique.mjs, tools/test-lot-al-a08.mjs.
@@ -17,8 +17,6 @@ import { nativeTapFeedback } from './native-bridge.js'; // Lot AB (v10.96) : ret
 export const TAP_COOLDOWN_MS = 400;
 
 let lastTap = { key: null, at: 0 };
-
-export const resetTapMemory = () => { lastTap = { key: null, at: 0 }; };
 
 const nomDe = (key) => (key === undefined || key === null ? 'default' : key);
 // Le toucher qui commence sera-t-il refusé parce qu'il suit de trop près le dernier choix ? Ne retient rien.

@@ -38,7 +38,7 @@ test('L U-e2e b — orthophoniste : langue, départ « cabinet », espace adulte
   await expect(page.locator('.profile-dest[data-dest="cabinet"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#profile-next').click();
   await expect(screen).toHaveAttribute('data-step', '3');
-  await page.locator('#profile-finish').click();
+  await page.locator('#profile-finish').click({ delay: 3200 }); // Lot AL (A07-03) : garder 3 secondes
   await expect(page.locator('body')).toHaveClass(/\bparent\b/);
   await expect(page.locator('.screen.cabinet')).toBeVisible();
 

@@ -82,7 +82,7 @@ export const TEXTES = [
   ["avec","مع"],
   ["Bonjour","مرحبا"],
   ["Viens jouer","تعال نلعب"],
-  ["toilettes","بيت الماء"],
+  ["toilettes","بيت الماء","طواليط"],
   ["genou","ركبة"],
   ["dormir","نوم"],
   ["aller","ذهاب"],
@@ -352,7 +352,7 @@ export const TEXTES = [
   ["Importer une grille (format ouvert)","استيراد لوحة (صيغة مفتوحة)"],
   ["Inclure exceptionnellement les photos et les voix","إضافة الصور والأصوات استثناء"],
   ["Inclure le journal des mots","إضافة سجل الكلمات"],
-  ["Lien de la grille (mots et taille des cases seulement)","رابط اللوحة (الكلمات وحجم الخانات فقط)"],
+  ["Lien de la grille (mots, places et taille des cases seulement)","رابط اللوحة (الكلمات وأماكنها وحجم الخانات فقط)"],
   ["Nouvelle version prête","نسخة جديدة جاهزة"],
   ["Pas d'Internet. Tout marche quand même : cartes, voix, jeux.","لا يوجد إنترنت. كل شيء يعمل رغم ذلك: البطاقات والأصوات والألعاب."],
   ["Passer à la langue jumelle","الانتقال إلى اللغة الثانية"],
@@ -708,4 +708,8 @@ export const TEXTES = [
   ["Maintenant : {0}","الآن: {0}"],
   ["Langue : {0}","اللغة: {0}"],
   ["Masque {0}","القناع {0}"],
+  // Lot AL (A01) : mise à jour de l'application.
+  ["Une nouvelle version se télécharge. Elle s'appliquera quand l'application passera en arrière-plan.", 'يتم تنزيل إصدار جديد. سيتم تركيبه عندما تخرجون من التطبيق ويبقى مفتوحا في الخلفية.'],
+  ["Pas de réponse d'Internet : la vérification n'a pas pu se faire. Réessayez plus tard.", 'لا يوجد رد من الإنترنت: لم يتم البحث عن تحديث. حاولوا مرة أخرى لاحقا.'],
+  ["Version {0} · la mise à jour se fait par le magasin d'applications du téléphone.", 'الإصدار {0} · يتم تحديث التطبيق من متجر تطبيقات الهاتف.'],
 ];

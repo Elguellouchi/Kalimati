@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // v10.40+ (Lot 3.1) : met chaque dictionnaire locales/<lang>.json au format clinique :
 //   "c-emotions-content": { "label": …, "tts": …, "gender": …, "grammar": "adjectif", "disambiguation": "…" }
-// Sans effacer ce qui existe (forme vocale arabe, accords, classificateurs). Relançable sans risque.
+// Sans effacer ce qui existe : forme vocale arabe, accords, classificateurs, et (Lot AL, A23-39) les notes « grammar » et
+// « disambiguation » qu'un relecteur a corrigées. Seules les notes absentes sont ajoutées. Relançable sans risque.
 // Puis : node tools/build-locales.mjs (le paquet de l'appli n'emporte pas ces notes de relecture).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,8 +22,8 @@ for (const code of EXTRA) {
   for (const [id, value] of Object.entries(locale.lexicon)) {
     const entry = typeof value === 'string' ? { label: value } : { ...value };
     const gram = gramOf.get(id);
-    if (gram) entry.grammar = GRAMMAR_NAMES[gram] || gram;
-    if (SENSES[id]) entry.disambiguation = SENSES[id];
+    if (gram && !entry.grammar) entry.grammar = GRAMMAR_NAMES[gram] || gram;
+    if (SENSES[id] && !entry.disambiguation) entry.disambiguation = SENSES[id];
     out[id] = entry;
   }
   locale.lexicon = out;

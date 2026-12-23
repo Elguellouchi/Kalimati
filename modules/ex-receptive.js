@@ -117,11 +117,16 @@ function c2() {
 // l'enfant l'entend seulement, et le bouton 🔊 la rejoue sans compter comme une aide.
 // Lot AL (A03-29) : en darija, la même phrase qu'en ligne : ses morceaux sont enregistrés, « كبسي على » ne l'était pas.
 const sansArticle = (mot) => mot.replace(/^(la|le) /, '');
+// Lot AL (A19, demande de A14-11) : la suite de la consigne dans les langues du monde.
+const C3_THEN = {
+  fr: 'puis touche', en: 'then touch', es: 'luego toca', de: 'dann auf', it: 'poi tocca', pt: 'depois toca em', nl: 'dan op', tr: 'sonra', zh: '再点',
+};
 function c3Instruction(targets) {
   const lang = getActiveLang();
   if (lang === 'dr' || lang === 'ar') return exTx(consigneOrdre(targets.map((t) => sansArticle(t.fr))), lang);
   const base = L('exTouchFirstThen', { first: targets[0].fr, second: targets[1].fr });
-  return targets.length <= 2 ? base : `${base}, puis touche ${targets.slice(2).map((t) => t.fr).join(', puis touche ')}`;
+  const suite = C3_THEN[lang] || C3_THEN.fr;
+  return targets.length <= 2 ? base : `${base}, ${suite} ${targets.slice(2).map((t) => t.fr).join(`, ${suite} `)}`;
 }
 
 // C.3 : mode écran (ordre des touches vérifié) et mode réel (l'adulte note).

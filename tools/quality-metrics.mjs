@@ -6,32 +6,81 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-// Remplace commentaires et chaînes par des espaces : les accolades comptées sont celles du code.
-function strip(src) {
+// Une barre « / » ouvre une expression régulière après ces signes ou ces mots ; ailleurs, c'est une division.
+const REGEX_AVANT = /(?:^|[(,=:[!&|?{};+\-*%~^<>]|(?<![\w$.])(?:return|typeof|case|in|of|delete|void|throw|new|else|do|await|yield))$/;
+
+/** Fin d'une expression régulière ouverte en i (juste après ses lettres finales). */
+function endOfRegex(src, start) {
+  let j = start + 1;
+  let inClass = false;
+  while (j < src.length && src[j] !== '\n' && (src[j] !== '/' || inClass)) {
+    if (src[j] === '\\') j += 1;
+    else if (src[j] === '[') inClass = true;
+    else if (src[j] === ']') inClass = false;
+    j += 1;
+  }
+  if (src[j] !== '/') throw new Error('expression régulière sans fin');
+  j += 1;
+  while (/[a-z]/.test(src[j] || '')) j += 1;
+  return j;
+}
+
+// Remplace commentaires, chaînes et expressions régulières par des espaces : les accolades comptées sont celles du code.
+// Lot AL (A23-19) : les expressions régulières n'étaient pas reconnues ; un guillemet dedans faisait passer tout le reste
+// du fichier pour du texte (error-log.js : 8 accolades vues sur 113). Le code écrit dans un ${…} est lu lui aussi.
+export function strip(src) {
   const out = src.split('');
-  let i = 0;
   const n = src.length;
-  let state = 'code';
-  let quote = '';
+  const blank = (from, to) => { for (let k = from; k < to && k < n; k += 1) if (out[k] !== '\n') out[k] = ' '; };
+  const holes = []; // pour chaque ${ ouvert : combien d'accolades sont ouvertes dedans
+  let before = '';
+  let i = 0;
+  const template = (from) => { // lit le texte d'un gabarit jusqu'à son ` ou jusqu'au prochain ${
+    let j = from;
+    while (j < n && src[j] !== '`') {
+      if (src[j] === '\\') { j += 2; continue; }
+      if (src[j] === '$' && src[j + 1] === '{') { blank(from, j + 2); holes.push(0); before = '('; return j + 2; }
+      j += 1;
+    }
+    if (j >= n) throw new Error('gabarit sans fin');
+    blank(from, j + 1); before = ')';
+    return j + 1;
+  };
   while (i < n) {
     const c = src[i];
     const d = src[i + 1];
-    if (state === 'code') {
-      if (c === '/' && d === '/') { state = 'line'; out[i] = ' '; out[i + 1] = ' '; i += 2; continue; }
-      if (c === '/' && d === '*') { state = 'block'; out[i] = ' '; out[i + 1] = ' '; i += 2; continue; }
-      if (c === "'" || c === '"' || c === '`') { state = 'str'; quote = c; out[i] = ' '; i += 1; continue; }
-      i += 1; continue;
+    if (c === '/' && d === '/') { let j = src.indexOf('\n', i); if (j < 0) j = n; blank(i, j); i = j; continue; }
+    if (c === '/' && d === '*') { const end = src.indexOf('*/', i + 2); if (end < 0) throw new Error('commentaire sans fin'); blank(i, end + 2); i = end + 2; continue; }
+    if (c === "'" || c === '"') {
+      let j = i + 1;
+      while (j < n && src[j] !== c && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
+      if (src[j] !== c) throw new Error('texte sans guillemet de fin');
+      blank(i, j + 1); i = j + 1; before = ')'; continue;
     }
-    if (state === 'line') { if (c === '\n') state = 'code'; else out[i] = ' '; i += 1; continue; }
-    if (state === 'block') { if (c === '*' && d === '/') { out[i] = ' '; out[i + 1] = ' '; state = 'code'; i += 2; continue; } if (c !== '\n') out[i] = ' '; i += 1; continue; }
-    if (state === 'str') {
-      if (c === '\\') { out[i] = ' '; if (i + 1 < n && src[i + 1] !== '\n') out[i + 1] = ' '; i += 2; continue; }
-      if (c === quote) { state = 'code'; out[i] = ' '; i += 1; continue; }
-      if (c !== '\n') out[i] = ' ';
-      i += 1; continue;
+    if (c === '`') { blank(i, i + 1); i = template(i + 1); continue; }
+    if (c === '/' && REGEX_AVANT.test(before.trimEnd())) { const j = endOfRegex(src, i); blank(i, j); i = j; before = ')'; continue; }
+    if (holes.length && c === '{') holes[holes.length - 1] += 1;
+    if (holes.length && c === '}') {
+      if (holes.at(-1) === 0) { holes.pop(); blank(i, i + 1); i = template(i + 1); continue; }
+      holes[holes.length - 1] -= 1;
     }
+    if (!/\s/.test(c)) before = (before + c).slice(-20);
+    else if (/[\w$]$/.test(before)) before = `${before} `.slice(-20); // « a in b » garde ses espaces, « return /…/ » aussi
+    i += 1;
   }
   return out.join('');
+}
+
+/** Lit un fichier ; refuse de compter si les accolades ne tombent pas juste (mieux vaut une erreur qu'un « 0 défaut » faux). */
+export function lire(src, file) {
+  let clean;
+  try { clean = strip(src); } catch (error) { throw new Error(`${file} : fichier mal lu par le contrôle qualité (${error.message}).`, { cause: error }); }
+  for (const [open, close] of ['{}', '()', '[]'].map((p) => p.split(''))) {
+    const a = clean.split(open).length - 1;
+    const b = clean.split(close).length - 1;
+    if (a !== b) throw new Error(`${file} : ${a} « ${open} » pour ${b} « ${close} » ; le contrôle qualité a mal lu ce fichier, rien n'est compté.`);
+  }
+  return clean;
 }
 
 function lineOf(src, pos) { let line = 1; for (let i = 0; i < pos; i += 1) if (src[i] === '\n') line += 1; return line; }
@@ -114,7 +163,7 @@ export function analyze(extraFiles = []) {
   const files = ['app.js', ...fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js')).map((f) => `modules/${f}`), ...extraFiles];
   return files.filter((rel) => fs.existsSync(path.join(ROOT, rel))).map((rel) => {
     const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-    const clean = strip(src);
+    const clean = lire(src, rel);
     const fns = findFunctions(clean, src);
     return {
       file: rel,
@@ -138,7 +187,7 @@ export function dashboard(results) {
     functionsOver40: real.reduce((n, r) => n + r.functions.filter((f) => f.length > 40).length, 0),
     deepFunctions: real.flatMap((r) => r.deepFunctions.map((f) => `${r.file}:${f.line} ${f.name} (${f.nesting})`)),
     consoleCount: real.reduce((n, r) => n + r.consoleCount, 0),
-    // error-log.js ne peut pas se journaliser lui-même (boucle infinie) : ses 2 catch restent muets par conception.
+    // error-log.js ne peut pas se journaliser lui-même (boucle infinie) : ses catch restent muets par conception.
     emptyCatch: real.reduce((n, r) => n + (r.file === 'modules/error-log.js' ? 0 : r.emptyCatch), 0),
     totalFunctions: real.reduce((n, r) => n + r.functions.length, 0),
   };

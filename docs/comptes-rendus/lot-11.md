@@ -60,4 +60,4 @@ Commande : `npm run test:e2e > e2e.log 2>&1`. Résultat réel : `24 skipped · 2
 
 1. La consigne demandait d'écrire `docs/comptes-rendus/lot-10.md`. Ce fichier contient déjà le compte rendu du Lot 10. J'ai écrit `lot-11.md` pour ne rien écraser. Confirmez-vous que c'était une coquille ?
 2. Voulez-vous que j'ajoute un bouton « Chiffrer maintenant » visible avant la migration automatique (qui démarre 4 secondes après l'ouverture) ?
-3. Le fichier `docs/supabase-rls.sql` est prêt mais **non exécuté**. Voulez-vous le relire avant de l'exécuter vous-même côté Supabase ?
+3. Le fichier `docs/supabase-rls.sql` est prêt mais **non exécuté**. Voulez-vous le relire avant de l'exécuter vous-même côté Supabase ? **Réponse du Lot AL (23/12/2026) : ne pas l'exécuter, il est obsolète (voir sa première ligne).**

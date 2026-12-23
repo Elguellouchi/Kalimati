@@ -29,7 +29,8 @@ export function signalerImageAbsente({ key, label } = {}) {
   const parent = document.body.classList.contains('parent');
   const retry = h('button', {
     type: 'button', class: 'btn ghost',
-    onclick: () => { panel.hidden = true; document.querySelectorAll('.visual').forEach((box) => box.dispatchEvent(new CustomEvent('visual-retry'))); },
+    // Lot AL (A06-37) : redessine l'écran (app.js), la photo est relue. Sans `key` : avec elle, views.js croirait la photo retirée.
+    onclick: () => { panel.hidden = true; document.dispatchEvent(new CustomEvent('visual-changed')); },
   }, '↻ Réessayer');
   const choose = parent && key ? h('button', {
     type: 'button', class: 'btn primary',

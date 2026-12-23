@@ -99,6 +99,7 @@ export async function preparer(backup, { origine = [] } = {}) {
   // Deux noms pour les mêmes bilans : l'écran lit « atec_history », d'anciens fichiers n'ont que l'autre.
   if (settings.atecHistory) settings.atec_history = fusionnerReglage('atec_history', settings.atec_history, settings.atecHistory);
   for (const { id, blob } of backup.sceneImages) settings[`sceneImage:${id}`] = blob;
+  settings.onboardingDone = true; // Lot AL (A20-11) : la famille a retrouvé ses cartes, l'accueil guidé ne lui est plus proposé
   if (changed.length) settings.layoutFingerprint = await layoutFingerprint(all); // Lot 2 (L2-10) : restauration = action adulte → nouvelle empreinte
   const merges = { settings, schedule_config: backup.scheduleConfigs, followups: backup.followups };
   return { lots, merges, neuf, origine, cartes };

@@ -9,7 +9,7 @@
 // Journal erreurs : aucun.
 // Tests : tools/test-lexique.mjs.
 import { FORM_COLUMNS, formProblems } from './lexique-forms-data.js';
-import { FUNCTIONS, LEVELS, ROLES, computeReviewStatus, textProblem } from './lexique-core.js';
+import { FUNCTIONS, LEVELS, ROLES, computeReviewStatus, legacyIdOf, textProblem } from './lexique-core.js';
 import { renderMissingVoices } from './lexique-voices.js';
 
 export { renderMissingVoices };
@@ -36,11 +36,13 @@ export function parseCsv(text, expectedHeader) {
   let afterQuote = false;
   let rowHasContent = false;
   let rowLine = 1;
+  let quoteLine = 1;
   let line = 1;
   let i = 0;
 
   const finishRow = () => {
-    if (!rowHasContent) return;
+    // Lot AL (A06-25) : une ligne d'espaces ne laisse plus rien derrière elle (la ligne suivante, si elle commençait par un guillemet, était mal lue).
+    if (!rowHasContent) { cells = []; field = ''; afterQuote = false; return; }
     cells.push(field);
     rows.push({ line: rowLine, column: 1, cells });
     cells = [];
@@ -67,8 +69,10 @@ export function parseCsv(text, expectedHeader) {
       i += 1;
       continue;
     }
-    if (char === '"' && !field) {
+    if (char === '"' && !field.trim() && !afterQuote) {
+      field = '';
       quoted = true;
+      quoteLine = line;
       if (!rowHasContent) rowLine = line;
       rowHasContent = true;
     } else if (char === ';') {
@@ -93,7 +97,7 @@ export function parseCsv(text, expectedHeader) {
     }
     i += 1;
   }
-  if (quoted) errors.push(failure(line, '', 'guillemet_non_ferme'));
+  if (quoted) errors.push(failure(quoteLine, '', 'guillemet_non_ferme')); // la ligne où il a été ouvert, pas la fin du fichier
   else finishRow();
 
   const header = rows.shift()?.cells ?? [];
@@ -119,8 +123,10 @@ function dateError(value, today) {
   return value > today ? 'date_future' : '';
 }
 
+// Lot AL (A06-27) : toute la cellule est faite d'emojis. Avant, « chat 🐱 » passait.
 function validEmoji(value) {
-  return /\p{Extended_Pictographic}/u.test(value) || /\p{Regional_Indicator}{2}/u.test(value);
+  return /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|\u200d|\ufe0f|\u20e3|[0-9#*])+$/u.test(value)
+    && (/\p{Extended_Pictographic}|\u20e3/u.test(value) || /\p{Regional_Indicator}{2}/u.test(value));
 }
 
 function headerErrors(header, required, optional = [], order = [...required, ...optional]) {
@@ -145,7 +151,7 @@ function headerErrors(header, required, optional = [], order = [...required, ...
   return errors;
 }
 
-export function validateCategoriesCsv(text, { baseCategories = [], forbiddenNames = [], today = new Date().toISOString().slice(0, 10) } = {}) {
+export function validateCategoriesCsv(text, { baseCategories = [], forbiddenNames = [] } = {}) {
   const parsed = parseCsv(text);
   const errors = [...parsed.errors, ...headerErrors(parsed.header, CATEGORY_COLUMNS, ['colorSoft'])];
   for (const row of parsed.rows) {
@@ -182,17 +188,16 @@ export function validateCategoriesCsv(text, { baseCategories = [], forbiddenName
   return { categories, errors };
 }
 
-function parsePosition(value, cols, line, field, errors) {
+function parsePosition(value, cols) {
   const match = /^([1-9]\d*):([1-9]\d*)$/.exec(value || '');
-  if (!match || Number(match[2]) > cols) {
-    errors.push(failure(line, field, 'position_invalide', COLUMNS.indexOf(field) + 1));
-    return null;
-  }
+  if (!match || Number(match[2]) > cols) return null;
   return { row: Number(match[1]), col: Number(match[2]) };
 }
 
 export function validateLexiqueCsv(text, { categories = [], defaultCards = [], forbiddenNames = [], today = new Date().toISOString().slice(0, 10) } = {}) {
   const parsed = parseCsv(text);
+  // Lot AL (A06-26) : la colonne annoncée est celle du fichier lu, où les colonnes facultatives peuvent manquer.
+  const colonne = (field) => (parsed.header.indexOf(field) + 1) || 1;
   const errors = [...parsed.errors, ...headerErrors(parsed.header, REQUIRED_COLUMNS, OPTIONAL_COLUMNS, COLUMNS)];
   for (const row of parsed.rows) {
     if (row.cells.length !== parsed.header.length) errors.push(failure(row.line, '', 'nombre_cellules_incorrect', parsed.header.length + 1));
@@ -208,63 +213,64 @@ export function validateLexiqueCsv(text, { categories = [], defaultCards = [], f
     const values = Object.fromEntries(parsed.header.map((name, index) => [name, (row.cells[index] ?? '').trim()]));
     const wordId = values.wordId || '';
     if (!/^w-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(wordId) || wordId.length > 80) {
-      errors.push(failure(row.line, 'wordId', 'wordId_invalide', 1));
+      errors.push(failure(row.line, 'wordId', 'wordId_invalide', colonne('wordId')));
     }
-    if (wordId && seenWords.has(wordId)) errors.push(failure(row.line, 'wordId', 'wordId_duplique', 1));
+    if (wordId && seenWords.has(wordId)) errors.push(failure(row.line, 'wordId', 'wordId_duplique', colonne('wordId')));
     seenWords.add(wordId);
-    if (!LEVELS.includes(values.niveau)) errors.push(failure(row.line, 'niveau', 'valeur_invalide', 2));
-    if (!['1', '2', '3', '4'].includes(values.palier)) errors.push(failure(row.line, 'palier', 'valeur_invalide', 3));
-    if (!categoryIds.has(values.categorie)) errors.push(failure(row.line, 'categorie', 'categorie_invalide', 4));
-    if (!ROLES.includes(values.role)) errors.push(failure(row.line, 'role', 'valeur_invalide', 5));
-    if (!validEmoji(values.emoji || '')) errors.push(failure(row.line, 'emoji', 'emoji_invalide', 6));
-    if ((values.emoji || '').length > 32) errors.push(failure(row.line, 'emoji', 'emoji_trop_long', 6));
+    if (!LEVELS.includes(values.niveau)) errors.push(failure(row.line, 'niveau', 'valeur_invalide', colonne('niveau')));
+    if (!['1', '2', '3', '4'].includes(values.palier)) errors.push(failure(row.line, 'palier', 'valeur_invalide', colonne('palier')));
+    if (!categoryIds.has(values.categorie)) errors.push(failure(row.line, 'categorie', 'categorie_invalide', colonne('categorie')));
+    if (!ROLES.includes(values.role)) errors.push(failure(row.line, 'role', 'valeur_invalide', colonne('role')));
+    if (!validEmoji(values.emoji || '')) errors.push(failure(row.line, 'emoji', 'emoji_invalide', colonne('emoji')));
+    if ((values.emoji || '').length > 32) errors.push(failure(row.line, 'emoji', 'emoji_trop_long', colonne('emoji')));
 
     for (const field of TEXT_FIELDS) {
       const value = values[field] || '';
-      if (field !== 'ar' && !value) errors.push(failure(row.line, field, 'champ_obligatoire_vide', COLUMNS.indexOf(field) + 1));
-      if (Array.from(value).length > 40) errors.push(failure(row.line, field, 'texte_trop_long', COLUMNS.indexOf(field) + 1));
+      if (field !== 'ar' && !value) errors.push(failure(row.line, field, 'champ_obligatoire_vide', colonne(field)));
+      if (Array.from(value).length > 40) errors.push(failure(row.line, field, 'texte_trop_long', colonne(field)));
       const problem = textProblem(value, names);
-      if (problem) errors.push(failure(row.line, field, problem, COLUMNS.indexOf(field) + 1));
+      if (problem) errors.push(failure(row.line, field, problem, colonne(field)));
     }
 
     const positions = {};
     for (const cols of [2, 3, 4, 5]) {
       const field = `pos_${cols}`;
-      const position = parsePosition(values[field], cols, row.line, field, errors);
-      if (position) {
+      const position = parsePosition(values[field], cols);
+      if (!position) errors.push(failure(row.line, field, 'position_invalide', colonne(field)));
+      else {
         positions[String(cols)] = position;
         const key = `${values.categorie}|${cols}|${position.row}:${position.col}`;
-        if (seenPlaces.has(key)) errors.push(failure(row.line, field, 'position_dupliquee', COLUMNS.indexOf(field) + 1));
+        if (seenPlaces.has(key)) errors.push(failure(row.line, field, 'position_dupliquee', colonne(field)));
         seenPlaces.add(key);
       }
     }
 
     // L16-02 : formes darija facultatives, vérifiées comme les autres textes (taille, noms interdits).
     for (const problem of formProblems(values, textProblem, names)) {
-      errors.push(failure(row.line, problem.field, problem.reason, COLUMNS.indexOf(problem.field) + 1));
+      errors.push(failure(row.line, problem.field, problem.reason, colonne(problem.field)));
     }
 
     for (const field of ['relecteur_fr', 'relecteur_dr']) {
       if (values[field] && !/^[A-Z]{2,4}$/.test(values[field])) {
-        errors.push(failure(row.line, field, 'relecteur_invalide', COLUMNS.indexOf(field) + 1));
+        errors.push(failure(row.line, field, 'relecteur_invalide', colonne(field)));
       }
     }
     const dateProblem = dateError(values.date_relecture || '', today);
-    if (dateProblem) errors.push(failure(row.line, 'date_relecture', dateProblem, COLUMNS.indexOf('date_relecture') + 1));
+    if (dateProblem) errors.push(failure(row.line, 'date_relecture', dateProblem, colonne('date_relecture')));
 
     let secondVoice = '';
     const note = values.note || '';
     if (note) {
       const match = /^2e_voix\s*=\s*([A-Z]{2,4})$/.exec(note);
-      if (!match) errors.push(failure(row.line, 'note', 'note_invalide', COLUMNS.indexOf('note') + 1));
+      if (!match) errors.push(failure(row.line, 'note', 'note_invalide', colonne('note')));
       else secondVoice = match[1];
     }
     if (secondVoice && [values.relecteur_fr, values.relecteur_dr].includes(secondVoice)) {
-      errors.push(failure(row.line, 'note', 'seconde_voix_identique', COLUMNS.indexOf('note') + 1));
+      errors.push(failure(row.line, 'note', 'seconde_voix_identique', colonne('note')));
     }
-    if (!FUNCTIONS.includes(values.fonction || '')) errors.push(failure(row.line, 'fonction', 'valeur_invalide', COLUMNS.indexOf('fonction') + 1));
+    if (!FUNCTIONS.includes(values.fonction || '')) errors.push(failure(row.line, 'fonction', 'valeur_invalide', colonne('fonction')));
 
-    const legacyId = `c-${wordId.slice(2)}`;
+    const legacyId = legacyIdOf(wordId);
     words.push({
       wordId,
       niveau: values.niveau || '',
@@ -403,7 +409,7 @@ export function renderLexiqueModule(data) {
 }
 
 export function importLexique({ sourceText, categoriesText, forbiddenNames = [], today = new Date().toISOString().slice(0, 10), baseCategories = [], defaultCards = [], voiceIndex = {}, voiceFiles = null }) {
-  const categoryResult = validateCategoriesCsv(categoriesText, { baseCategories, forbiddenNames, today });
+  const categoryResult = validateCategoriesCsv(categoriesText, { baseCategories, forbiddenNames });
   const wordResult = validateLexiqueCsv(sourceText, { categories: [...baseCategories, ...categoryResult.categories], defaultCards, forbiddenNames, today });
   const errors = [...categoryResult.errors, ...wordResult.errors];
   if (errors.length) return { data: null, missingCsv: null, errors };

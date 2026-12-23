@@ -1,11 +1,20 @@
 // build-lexique-draft.mjs — fabrique le brouillon du lexique (~1 000 mots) à partir des cartes
 // publiées, du lexique darija DODa et d'une liste candidat. AUCUN mot n'est publié : tous restent
 // « brouillon » (à relire par 2 orthophonistes) et sont donc cachés aux familles (décision du 05/12).
-// Outil de fabrication, jamais chargé par l'application. Usage : node tools/build-lexique-draft.mjs
+// Outil de fabrication, jamais chargé par l'application.
+//
+// ANCIEN OUTIL, TRAVAIL FINI (Lot AL, A23-08). La source de vérité est maintenant lexique/lexique-v1.csv : les mots corrigés
+// par Aziz, les couleurs et les fonctions y ont été changés à la main, pas dans la liste ci-dessous. Cet outil n'écrit donc
+// JAMAIS dans lexique/ : il dit combien de lignes seraient différentes, ou écrit un brouillon dans un autre dossier.
+// Usage : node tools/build-lexique-draft.mjs                      → compare, n'écrit rien
+//         node tools/build-lexique-draft.mjs --sortie <dossier>   → écrit un brouillon neuf dans ce dossier
+//
+// À savoir avant de s'en servir : « palier » et « niveau » suivent seulement la place dans la liste (A23-10), ce n'est pas
+// un choix pédagogique ; l'emoji est celui de la catégorie (A06-01), pas celui du mot.
 // Dépendances : data.js, modules/core-vocabulary-plan.js.
 // Tests : tools/test-lexique.mjs (import du CSV produit).
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { defaultCards } from '../data.js';
@@ -698,7 +707,7 @@ Escalier|Draj|درج
 Toit|Sath|سطح
 Mur|7it|حيط
 Sol|Ard|أرض
-Plafond|Plafond|بلاфон
+Plafond|Plafond|بلافون
 Matelas|Matelas|مطرح
 Oreiller|Mkhadda|مخدة
 Couverture|Ghatta|غطا
@@ -1054,7 +1063,13 @@ const csvCell = (value) => {
   return /[;"\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 
+// Lot AL (A23-11) : les clés sont comparées sans accent, comme les mots. Avant, « écouter » ou « où ? » n'étaient jamais trouvés.
+const parCle = (table) => Object.fromEntries(Object.entries(table).map(([key, value]) => [normFr(key), value]));
+const FORMS_CLE = parCle(FORMS);
+const FUNCTIONS_CLE = parCle(FUNCTIONS);
+
 const words = [];
+const ecartes = [];
 const seenIds = new Set();
 const seenFr = new Set();
 const used = new Map();
@@ -1077,8 +1092,10 @@ function nextPlace(category, cols) {
 function addWord({ wordId, cat, fr, drLat, drAr, arStandard = '', role, emoji, palier, fonction = '' }) {
   if (!/^w-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(wordId) || seenIds.has(wordId)) return false;
   const frKey = normFr(fr);
-  if (seenFr.has(frKey)) return false;
-  const forms = FORMS[frKey] || {};
+  // Lot AL (A23-09) : même mot français dans deux catégories (« neuf » le nombre, « neuf » nouveau ; « rose » la fleur…) : le
+  // second reste écarté, car l'application cherche un mot par son texte, mais il est dit à la fin au lieu de disparaître.
+  if (seenFr.has(frKey)) { ecartes.push(`${fr} (${cat}, ${drAr})`); return false; }
+  const forms = FORMS_CLE[frKey] || {};
   const row = {
     wordId, cat, fr, drLat, drAr, arStandard, role, emoji, palier, fonction,
     formePlurielLat: forms.pl || '', formePasseLat: forms.pass || '',
@@ -1100,7 +1117,7 @@ for (const card of defaultCards()) {
   addWord({
     wordId, cat: card.cat, fr: card.fr, drLat: card.dr, drAr: card.ar,
     role: card.gram, emoji: card.emoji || CATEGORY_EMOJI[card.cat] || '🙂',
-    palier, fonction: FUNCTIONS[normFr(card.fr)] || '',
+    palier, fonction: FUNCTIONS_CLE[normFr(card.fr)] || '',
   });
 }
 
@@ -1117,7 +1134,7 @@ for (const [index, entry] of (doda.words || []).entries()) {
   addWord({
     wordId: `w-${cat}-${slug(fr)}`, cat, fr, drLat: entry.dr_lat, drAr: entry.dr_ar,
     role: entry.cat === 'verbs' ? 'verb' : (entry.cat === 'adj' || entry.cat === 'colors' || entry.cat === 'emotions' ? 'adj' : (entry.cat === 'family' ? 'person' : 'noun')),
-    emoji: CATEGORY_EMOJI[cat] || '🙂', palier: 1 + (index % 4), fonction: FUNCTIONS[normFr(fr)] || '',
+    emoji: CATEGORY_EMOJI[cat] || '🙂', palier: 1 + (index % 4), fonction: FUNCTIONS_CLE[normFr(fr)] || '',
   });
 }
 
@@ -1130,7 +1147,7 @@ for (const [cat, block] of Object.entries(WORDS)) {
     addWord({
       wordId: `w-${cat}-${slug(fr)}`, cat, fr, drLat, drAr,
       role: CATEGORY_ROLE[cat] || 'noun', emoji: CATEGORY_EMOJI[cat] || '🙂',
-      palier: 1 + (index % 4), fonction: FUNCTIONS[normFr(fr)] || '',
+      palier: 1 + (index % 4), fonction: FUNCTIONS_CLE[normFr(fr)] || '',
     });
   }
 }
@@ -1147,6 +1164,21 @@ const rows = words.map((word) => {
 const sourceCsv = `${HEADER}\n${rows.map((row) => row.map(csvCell).join(';')).join('\n')}\n`;
 const categoriesCsv = `id;fr;dr;ar;emoji;color;colorSoft\n${NEW_CATEGORIES.map((row) => row.map(csvCell).join(';')).join('\n')}\n`;
 
-await writeFile(resolve(root, 'lexique/lexique-v1.csv'), sourceCsv, 'utf8');
-await writeFile(resolve(root, 'lexique/categories.csv'), categoriesCsv, 'utf8');
+const sortie = process.argv.includes('--sortie') ? process.argv[process.argv.indexOf('--sortie') + 1] : '';
+if (sortie && resolve(sortie) === resolve(root, 'lexique')) {
+  console.error('Refusé : lexique/ contient les corrections d’Aziz. Choisir un autre dossier.');
+  process.exit(1);
+}
 console.log(`lexique brouillon : ${words.length} mots, ${NEW_CATEGORIES.length} catégories (relu par 2 orthophonistes : à faire). Date ${TODAY}.`);
+if (ecartes.length) console.log(`${ecartes.length} mots écartés, déjà vus dans une autre catégorie : ${ecartes.join(' ; ')}`);
+if (sortie) {
+  await mkdir(resolve(sortie), { recursive: true });
+  await writeFile(resolve(sortie, 'lexique-v1.csv'), sourceCsv, { encoding: 'utf8', flag: 'wx' });
+  await writeFile(resolve(sortie, 'categories.csv'), categoriesCsv, { encoding: 'utf8', flag: 'wx' });
+  console.log(`Brouillon écrit dans ${resolve(sortie)}. lexique/ n’a pas changé.`);
+} else {
+  const lignes = (text) => new Set(text.split('\n').filter(Boolean));
+  const actuel = lignes(await readFile(resolve(root, 'lexique/lexique-v1.csv'), 'utf8'));
+  const differentes = [...lignes(sourceCsv)].filter((line) => !actuel.has(line)).length;
+  console.log(`${differentes} lignes diffèrent de lexique/lexique-v1.csv, qui contient les corrections et reste tel quel. Rien n’a été écrit.`);
+}

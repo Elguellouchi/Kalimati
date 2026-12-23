@@ -1,7 +1,7 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : brief-data.js (Lot X : résumé facultatif de la fiche).
-// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, sectionAverages…
+// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, recentAutonomy, latestCard, previousCard, isFutureDay, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -218,15 +218,41 @@ export function summaryOf(card, today = todayKey()) {
     goalsProgress: progress,
     goalsWorked: card.goals.length,
     lastDay,
-    daysSince: dayGap(lastDay, today),
+    daysSince: lastDay ? Math.max(0, dayGap(lastDay, today)) : null, // jamais « il y a -5 j » (A07-57)
   };
+}
+
+// Lot AL (A07-57) : un téléphone de famille mal réglé envoie une fiche datée du futur. Elle ne cache plus les vraies fiches.
+export const isFutureDay = (day) => String(day || '') > shiftDay(todayKey(), 1);
+const usableCards = (record) => {
+  const all = record?.snapshots || [];
+  const real = all.filter((card) => !isFutureDay(card.day));
+  return real.length ? real : all;
+};
+export const latestCard = (record) => usableCards(record).at(-1) || null;
+export const previousCard = (record) => usableCards(record).at(-2) || null;
+
+// Lot AL (A07-14) : autonomie des 28 jours de la fiche (card.days), pesée par le nombre d'essais. null = aucun essai noté.
+// Le chiffre de la fiche, lui, compte tous les essais depuis le début : un mois difficile n'y changeait presque rien.
+export function recentAutonomy(card) {
+  const days = (card?.days || []).filter((d) => d.trials > 0 && d.autonomy !== null);
+  const trials = days.reduce((sum, d) => sum + d.trials, 0);
+  return trials ? Math.round(days.reduce((sum, d) => sum + d.autonomy * d.trials, 0) / trials) : null;
+}
+
+// Repère d'un dossier : le recul (10 points, règle d'avant) compare les 28 jours de la fiche à ceux de la fiche d'avant.
+export function weatherBetween(card, previous = null) {
+  const summary = summaryOf(card);
+  const [now, before] = [recentAutonomy(card), recentAutonomy(previous)];
+  if (now === null || before === null) return weatherOf(summary, previous?.autonomy ?? null);
+  return weatherOf({ ...summary, recent: now }, before);
 }
 
 // Météo douce : jamais de rouge ni de note punitive, seulement un repère de suivi.
 export function weatherOf(summary, previousAutonomy = null) {
   if (!summary?.hasData) return { id: 'new', emoji: '🌱', label: 'En attente de fiche', tone: 'neutral' };
   if (summary.daysSince !== null && summary.daysSince > 7) return { id: 'wait', emoji: '🌧️', label: 'À relancer', tone: 'wait' };
-  if (previousAutonomy !== null && previousAutonomy !== undefined && summary.autonomy !== null && summary.autonomy - previousAutonomy <= -10) {
+  if (previousAutonomy !== null && previousAutonomy !== undefined && summary.autonomy !== null && (summary.recent ?? summary.autonomy) - previousAutonomy <= -10) {
     return { id: 'watch', emoji: '⛅', label: 'Léger recul', tone: 'watch' };
   }
   if ((summary.autonomy ?? 0) >= 75) return { id: 'great', emoji: '☀️', label: 'Belle dynamique', tone: 'good' };
@@ -250,7 +276,7 @@ export function sectionAverages(card) {
 }
 
 export function collectiveKpis(patients, endDay = todayKey()) {
-  const latest = patients.map((p) => p.snapshots[p.snapshots.length - 1]).filter(Boolean);
+  const latest = patients.map(latestCard).filter(Boolean);
   let autonomySum = 0;
   let autonomyCount = 0;
   let goalsDone = 0;
@@ -276,8 +302,7 @@ export function collectiveKpis(patients, endDay = todayKey()) {
 // Lignes du suivi de l'accompagnement (école / AVS / maison / routines).
 export function avsRows(patients) {
   return patients.map((patient) => {
-    const card = patient.snapshots[patient.snapshots.length - 1] || null;
-    const previous = patient.snapshots[patient.snapshots.length - 2] || null;
+    const card = latestCard(patient);
     const summary = summaryOf(card);
     const env = (id) => card?.environments.find((e) => e.id === id) || null;
     const teacher = card?.intervenants.find((e) => e.id === 'teacher') || null;
@@ -293,7 +318,7 @@ export function avsRows(patients) {
       teacher,
       prompts: promptTotal(card),
       routines: card?.routines || { logs: 0, autonomous: 0, reminded: 0, days: 0 },
-      weather: weatherOf(summary, previous?.autonomy ?? null), // même météo que dans le dossier (A07-16)
+      weather: weatherBetween(card, previousCard(patient)), // même météo que dans le dossier (A07-16)
     };
   });
 }

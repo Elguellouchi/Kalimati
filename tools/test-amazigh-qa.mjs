@@ -49,7 +49,7 @@ async function main() {
   };
 
   const files = ['app.js', 'db.js', 'speech.js', 'editor.js', 'sw.js', 'style.css', 'modules/languages.js', 'modules/amazigh-lexicon.js',
-    'modules/amazigh-lexicon-data.js', 'modules/morphology.js', 'modules/morphology-data.js', 'modules/eye-and-packs.js', 'modules/voice-packs.js', 'modules/dashboard.js', 'tools/generate-amazigh-voices.py'];
+    'modules/amazigh-lexicon-data.js', 'modules/morphology.js', 'modules/morphology-data.js', 'modules/eye-and-packs.js', 'modules/voice-packs.js', 'modules/dashboard.js', 'modules/dashboard-voix.js', 'tools/generate-amazigh-voices.py'];
 
   await check('Aucun secret dans les fichiers touchés', () => {
     const forbidden = [/service_role/i, /sb_secret_/i, /sk-proj-/i, /sk-live-/i, /OPENAI_API_KEY\s*=/, /AIza[0-9A-Za-z_-]{20}/];
@@ -132,9 +132,10 @@ async function main() {
       for (const tense of ['past', 'present', 'future']) {
         const res = inflectStrip([{ card: want, lang: code }, { card: pain, lang: code }], { tense, lang: code });
         assert.ok(res.sentenceAmazighLat.length > 5 && res.sentenceAmazighTif.length > 5);
-        assert.equal(res.speechText, res.sentenceFr, 'la phrase amazighe ne doit pas partir vers la voix du téléphone');
+        assert.doesNotMatch(res.sentenceFr, /[\u2D30-\u2D7FɣɛḍṭẓṣḥṛčǧƔƐ]/, 'la phrase française ne contient jamais de mot amazigh');
         forms.add(inflectStrip([{ card: manger, lang: code }], { tense, lang: code }).sentenceAmazighLat);
       }
+      assert.match(read('speech.js'), /export async function sayNaturalSentence[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(isAmazighLang\(lang\)\) return false;/, 'la phrase amazighe ne doit pas partir vers la voix du téléphone');
       assert.equal(forms.size, 3, `« Manger » doit changer avec le temps (${code}) : ${[...forms].join(' | ')}`);
     }
     const shi = inflectStrip([{ card: want, lang: 'shi' }, { card: pain, lang: 'shi' }], { tense: 'present', lang: 'shi' });

@@ -4,7 +4,7 @@
 // API exportée : loadContext, onTrial, recordTrial, todayTrials, clinicBar, ratingPanel, INTERVENANTS, ENVIRONMENTS, PROMPTS, clinic…
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-n1.mjs, tools/test-lot-al-a10.mjs, tools/test-lot-al-a16.mjs et e2e généraux.
 // Collecte de données ABA : intervenant, lieu, renforçateur actif, cotation rapide de chaque essai.
 // Machine à états de la cotation : idle → (👉) choix de la guidance → idle. Chaque essai est daté et rangé par jour.
 import * as db from '../db.js';
@@ -16,7 +16,7 @@ import { pickContent } from './contenu-arabe.js'; // Lot AE
 // v10.9 (lot A) : mode calme, délai d'aide et nombre de choix rangés dans le profil ; réussite « avec aide » notée.
 import { loadLotASettings, syncLotAFromProfile, consumeLastChoiceOutcome } from './widgets.js';
 import { LOG_TYPES, logDiagnostic, setDiagnosticForbiddenNames } from './error-log.js';
-import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength } from './choice-trial.js';
+import { consumeBoardMeta, observeRecordedTrial, sessionMeta, cleanTargetId, refreshTrialSwitches, syncSessionLength, rebuildTarget } from './choice-trial.js';
 // Lot X (L X-05) : cotation détaillée par défaut pour les profils professionnels de l'appareil.
 import { readUsageProfile } from './profile-data.js';
 import { setNomsProfil } from './morceaux-darija.js'; // Lot AF : un prénom écrit en arabe est dit à part
@@ -25,6 +25,7 @@ export const INTERVENANTS = [
   { id: 'psy', get label() { return profile.psy ? `👩‍⚕️ ${profile.psy} (Psychologue)` : '👩‍⚕️ Psychologue / Thérapeute'; } },
   { id: 'parents', label: '👨‍👧 Papa / Maman' },
   { id: 'teacher', label: '👩‍🏫 Enseignant(e)' },
+  { id: 'ortho', label: '🗣️ Orthophoniste' }, // Lot AL (A06-50) : son lien l'enregistrait comme « Psychologue »
 ];
 export const ENVIRONMENTS = [
   { id: 'clinic', label: '🧩 Cabinet' },
@@ -44,7 +45,7 @@ let hardDayDay = null;
 export const isHardDay = () => hardDayDay === dayKey();
 export function setHardDay(on) {
   hardDayDay = on ? dayKey() : null;
-  return db.setSetting('hardDayDay', hardDayDay).then(() => hardDayDay).catch(() => hardDayDay);
+  return db.setSetting('hardDayDay', hardDayDay).then(() => hardDayDay); // Lot AL (A16-21) : un refus remonte à l'écran, qui le dit
 }
 // La lecture se fait dans loadContext(), avant tout essai.
 
@@ -59,7 +60,8 @@ setNomsProfil(() => [profile.name, profile.sister, profile.psy, profile.father, 
 export const firstName = (lang = 'fr') => profile.name || (lang === 'fr' ? NEUTRAL.name : tx('childPlaceholder', lang));
 // Lot AE : le prénom dans une phrase. Sans prénom : « avec mon enfant », « de mon enfant » (avant : « d'Mon enfant »).
 export const midName = (lang = 'fr') => (profile.name || lang !== 'fr' ? firstName(lang) : 'mon enfant');
-export const ofName = () => (/^[aeiouyàâäéèêëîïôöùûü]/i.test(profile.name || '') ? `d'${profile.name}` : `de ${midName()}`);
+// Lot AL (A16-25) : « de Youssef », « de Yasmine » (y suivi d'une voyelle), mais « d'Yves ». Même règle : dePersonne (articles-fr.js).
+export const ofName = () => (/^(?:[aeiouàâäéèêëîïôöùûüœ]|y(?![aeiouàâäéèêëîïôöùûü]))/i.test(profile.name || '') ? `d'${profile.name}` : `de ${midName()}`);
 // poss : « mon frère ou ma sœur » (l'enfant parle) ; false : « son frère ou sa sœur » (on parle au parent).
 export const midSister = (mine = true) => profile.sister || pickContent(mine ? 'mon frère ou ma sœur' : 'son frère ou sa sœur', 'أخي أو أختي');
 export const sisterName = () => profile.sister || pickContent(NEUTRAL.sister, 'أخي أو أختي');
@@ -80,18 +82,26 @@ export async function loadContext() {
   // Lot AL (A10-27) : après une restauration ou une synchro, les réglages des jeux sont relus aussi.
   if (contexteLu) await refreshTrialSwitches();
   contexteLu = true;
-  const [savedClinic, savedProfile, savedHardDay] = await db.getSettings(['clinic', 'profile', 'hardDayDay']);
+  const [savedClinic, savedProfile, savedHardDay, therapist] = await db.getSettings(['clinic', 'profile', 'hardDayDay', 'therapistName']);
   if (savedHardDay) hardDayDay = savedHardDay;
   Object.assign(clinic, savedClinic || {});
+  // Lot AL (A21-12) : le carnet du jour rangeait ici « doctor » ou « other », inconnus des jeux : aucun bouton n'était coché.
+  if (!INTERVENANTS.some((who) => who.id === clinic.intervenant)) clinic.intervenant = 'parents';
   // v10.10 : plus aucun profil par défaut dans le code (ni prénom, ni ville).
   // Un téléphone déjà installé garde son profil dans IndexedDB ; un téléphone neuf reste
   // neutre (NEUTRAL) jusqu'à l'assistant d'accueil ou « Progrès ➜ Profil ».
   Object.assign(profile, savedProfile || {});
+  // Lot AL (A06-08) : le nom tapé dans l'ancien assistant n'était jamais relu. « Orthophoniste » y était écrit d'office : ignoré.
+  if (!profile.psy && typeof therapist === 'string' && therapist.trim() !== 'Orthophoniste') profile.psy = therapist.trim();
   syncSessionLength(profile);
   try { await loadLotASettings(profile); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglages_lot_a_valeurs_par_defaut', { module: 'modules/aba.js', sev: 'warn' }); }
 }
 export const saveClinic = () => db.setSetting('clinic', { ...clinic });
-export const saveProfile = (values) => { Object.assign(profile, values); syncSessionLength(profile); syncLotAFromProfile(profile); return db.setSetting('profile', { ...profile }); };
+export const saveProfile = async (values) => {
+  Object.assign(profile, values); syncSessionLength(profile); syncLotAFromProfile(profile);
+  await db.setSetting('profile', { ...profile });
+  if (typeof values.psy === 'string') await db.setSetting('therapistName', values.psy); // un nom effacé par le parent ne revient pas (A06-08)
+};
 
 const listeners = new Set();
 export function onTrial(listener) { listeners.add(listener); return () => listeners.delete(listener); }
@@ -107,9 +117,21 @@ export async function removeTrial(trial) {
   await db.deleteTrial(trial.id);
   removalListeners.forEach((listener) => listener(trial));
 }
-// Lot AL (A16-17) : corriger un essai noté par le téléphone (F.3) : même identifiant, donc toujours un seul essai, et niveau recalculé.
-export async function corrigerEssai(trial, result, meta = {}) {
-  const updated = { ...trial, result, prompt: null, meta: { ...(trial.meta || {}), ...meta, corrige: true, corrigeLe: Date.now() } };
+// Lot AL (A16-23) : un essai corrigé ne garde pas des détails qui disent le contraire (« après erreur, score 0 » pour une réussite).
+// Ce que le jeu avait noté reste lisible dans meta.avant ; les mesures (temps, touchers) ne bougent pas.
+function metaCorrigee(meta, trial, result) {
+  const { status, aide, helped, erred, errors, score, avant, ...mesures } = meta || {};
+  const jeu = Object.fromEntries(Object.entries({ result: trial.result, prompt: trial.prompt, status, aide, helped, erred, errors, score })
+    .filter(([, value]) => value !== undefined && value !== null));
+  return {
+    ...mesures, score: { plus: 1, prompt: 0.5, minus: 0 }[result], ...(result === 'prompt' ? { aide: 'avec_aide' } : {}),
+    avant: avant || jeu, corrige: true, corrigeLe: Date.now(),
+  };
+}
+// Lot AL (A16-17) : corriger un essai : même identifiant, donc toujours un seul essai, et niveau recalculé.
+// updatedAt (A04-17) : la synchro garde la version corrigée, pas la plus ancienne.
+export async function corrigerEssai(trial, result, meta = {}, { prompt = null } = {}) {
+  const updated = { ...trial, result, prompt, meta: { ...metaCorrigee(trial.meta, trial, result), ...meta }, updatedAt: Date.now() };
   await db.addTrial(updated);
   correctionListeners.forEach((listener) => listener({ trial: updated, previous: trial }));
   return updated;
@@ -158,7 +180,11 @@ export async function recordTrial(goalId, result, { item = null, prompt = null, 
   };
   // État de la cible et célébration calculés tout de suite (avant l'attente de la base).
   observeRecordedTrial(trial);
-  await db.addTrial(trial);
+  try { await db.addTrial(trial); } catch (error) {
+    // Lot AL (A16-20) : l'essai n'est pas gardé, la mémoire de l'image ne doit pas le compter non plus.
+    await rebuildTarget(goalId, trial, { removed: true });
+    throw error;
+  }
   listeners.forEach((listener) => listener(trial));
   return trial;
 }
@@ -179,9 +205,14 @@ function segmented(options, current, onPick) {
 
 // Barre clinique discrète en haut des espaces Séance et Routines.
 export function clinicBar() {
+  const refus = h('p', { class: 'note', role: 'status', hidden: true }, 'Pas enregistré. Réessayez.');
+  const garder = () => saveClinic().then(() => { refus.hidden = true; }, () => { // Lot AL (A16-20) : un refus se voit
+    refus.hidden = false;
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_contexte_seance_non_enregistre', { module: 'modules/aba.js', sev: 'warn' });
+  });
   return h('div', { class: 'clinic-bar', role: 'group', 'aria-label': 'Contexte de la séance (adulte)' },
-    segmented(INTERVENANTS, clinic.intervenant, (id) => { clinic.intervenant = id; saveClinic(); }),
-    segmented(ENVIRONMENTS, clinic.environment, (id) => { clinic.environment = id; saveClinic(); }));
+    segmented(INTERVENANTS, clinic.intervenant, (id) => { clinic.intervenant = id; garder(); }),
+    segmented(ENVIRONMENTS, clinic.environment, (id) => { clinic.environment = id; garder(); }), refus);
 }
 
 const DEFAULT_LABELS = { plus: '✅ Autonome', prompt: '👉 Guidé', minus: '🌱 Pas encore' };
@@ -217,16 +248,41 @@ export async function setRatingDetail(on) {
   return value;
 }
 
+// Lot AL (A16-22) : un double toucher ne crée (ou n'annule) qu'un essai. L'heure est commune à tous les panneaux : beaucoup de
+// jeux posent la question suivante tout de suite, et le deuxième toucher tombait sur le nouveau panneau. Même délai que les images.
+const DOUBLE_TOUCHER_MS = 350;
+const dernierToucher = { noter: -Infinity, annuler: -Infinity };
+
 // Panneau de cotation d'un essai. item : valeur ou fonction (ex. image affichée).
 export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPrompts = true, meta = null, autoHelp = null } = {}) {
   const names = { ...DEFAULT_LABELS, ...labels };
   const tally = h('p', { class: 'tally', role: 'status', 'aria-live': 'polite' }, '…');
   const promptRow = h('div', { class: 'row prompt-row', hidden: true });
-  let lastTrial = null;
-  let latestTrial = null;
+  const correction = h('span', { class: 'note', role: 'status', 'aria-live': 'polite' }, '');
+  const notes = []; // essais notés avec ce panneau, pour « Annuler la dernière note »
+  let latestTrial = null; // dernier essai du jour, noté par l'adulte OU par le jeu
+  let panneau = null;
+  let occupe = false;
+  const unSeulGeste = (geste, action) => async (...args) => {
+    const heure = performance.now();
+    if (occupe || heure - dernierToucher[geste] < DOUBLE_TOUCHER_MS) return;
+    dernierToucher[geste] = heure;
+    occupe = true;
+    try { await action(...args); } finally { occupe = false; }
+  };
+  // Lot AL (A16-20) : si le téléphone refuse d'écrire, l'adulte le voit, et rien ne fait croire que c'est noté.
+  const refuse = (message, code) => {
+    correction.textContent = message;
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/aba.js', sev: 'error' });
+  };
+  const essaisDuJour = async () => (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
 
+  let lecture = 0;
   const refresh = async () => {
-    const trials = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const tour = lecture += 1;
+    let trials;
+    try { trials = await essaisDuJour(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_compteur_essais_illisible', { module: 'modules/aba.js', sev: 'warn' }); return; }
+    if (tour !== lecture) return; // une lecture plus récente est partie
     const plus = trials.filter((t) => t.result === 'plus').length;
     tally.textContent = trials.length
       ? `Aujourd'hui : ${trials.length} essai${trials.length > 1 ? 's' : ''} · ${plus} ✅ (${percent(plus, trials.length)} %)`
@@ -234,8 +290,9 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
     latestTrial = trials[trials.length - 1] || null;
     paintHelpFix();
   };
-  const rate = async (result, prompt = null) => {
+  const rate = unSeulGeste('noter', async (result, prompt = null) => {
     promptRow.hidden = true;
+    correction.textContent = '';
     const currentItem = typeof item === 'function' ? item() : item;
     const extra = typeof meta === 'function' ? meta() : (meta || {});
     let finalResult = result;
@@ -248,45 +305,60 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
       finalPrompt = prompt || 'aide-visuelle';
       finalMeta = { ...extra, aide: 'avec_aide', score: 0.5 };
     }
-    lastTrial = await recordTrial(goalId, finalResult, { item: currentItem, prompt: finalPrompt, meta: finalMeta });
+    let essai;
+    try { essai = await recordTrial(goalId, finalResult, { item: currentItem, prompt: finalPrompt, meta: finalMeta }); } catch {
+      refuse('L’essai n’a pas pu être noté. Réessayez.', 'caught_note_non_enregistree');
+      return;
+    }
+    notes.push(essai);
     undo.disabled = false;
     await refresh();
     // v9.9 : réussite autonome = une étoile pour l'enfant.
     if (finalResult === 'plus') addStar();
-    if (onRated) onRated(finalResult, lastTrial);
-  };
+    // Lot AL (A14-05) : le jeu a déjà quitté l'écran (montée de niveau, retour) : il ne pose pas une autre question.
+    if (onRated && panneau.isConnected !== false) onRated(finalResult, essai);
+  });
   promptRow.append(...PROMPTS.map((p) => btn(p.label, () => rate('prompt', p.id), 'ghost')));
-  const undo = btn('↩︎ Annuler la dernière note', async () => {
-    const essai = lastTrial;
+  // Lot AL (A16-22) : plusieurs notes peuvent être annulées, une par toucher.
+  const undo = btn('↩︎ Annuler la dernière note', unSeulGeste('annuler', async () => {
+    const essai = notes.pop();
     if (!essai) return;
-    lastTrial = null; undo.disabled = true; // tout de suite : un double toucher n'annule qu'une fois
-    try { await removeTrial(essai); } catch { lastTrial = essai; undo.disabled = false; logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_note_non_annulee', { module: 'modules/aba.js', sev: 'error' }); }
-    refresh();
-  }, 'ghost tiny');
+    undo.disabled = true;
+    try { await removeTrial(essai); correction.textContent = ''; } catch {
+      notes.push(essai);
+      refuse('La note n’a pas pu être annulée. Réessayez.', 'caught_note_non_annulee');
+    }
+    undo.disabled = !notes.length;
+    await refresh();
+  }), 'ghost tiny');
   undo.disabled = true;
 
   // Lot O (réponse Aziz) : corriger le dernier essai du jour avec trois petits boutons,
   // un seul toucher chacun, sans faire tourner le résultat (fini l'hésitation « encore ? »).
   // L'essai automatique garde son identifiant et meta.auto ; on ajoute meta.corrige = true.
   const RESULT_LABEL = { plus: 'seul', prompt: 'avec aide', minus: 'non réussi' };
-  const correction = h('span', { class: 'note', role: 'status', 'aria-live': 'polite' }, '');
-  const fixResult = async (result) => {
-    const today = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    const target = (lastTrial && today.find((t) => t.id === lastTrial.id)) || today[today.length - 1];
-    if (!target) { correction.textContent = 'Aucun essai à corriger aujourd’hui.'; return; }
-    const updated = {
-      ...target,
-      result,
-      prompt: result === 'prompt' ? (target.prompt || 'aide-visuelle') : null,
-      meta: { ...(target.meta || {}), corrige: true, corrigeLe: Date.now() },
-    };
-    await db.addTrial(updated);
-    const correctionInfo = { trial: updated, previous: target };
-    correctionListeners.forEach((listener) => listener(correctionInfo));
-    lastTrial = updated;
-    correction.textContent = `Dernier essai corrigé : ${RESULT_LABEL[result]}.`;
-    refresh();
+  // Lot AL (A16-02) : toujours le dernier essai du jour. Avant, un essai corrigé restait la cible : l'essai suivant,
+  // noté par le jeu, gardait son erreur et l'ancien changeait encore.
+  const corriger = async (choisir) => {
+    try {
+      const jour = await essaisDuJour();
+      const target = jour[jour.length - 1];
+      const updated = await choisir(target);
+      if (!updated) return;
+      const place = notes.findIndex((t) => t.id === updated.id);
+      if (place >= 0) notes[place] = updated;
+    } catch {
+      refuse('La correction n’a pas pu être enregistrée. Réessayez.', 'caught_correction_non_enregistree');
+      return;
+    }
+    await refresh();
   };
+  const fixResult = (result) => corriger(async (target) => {
+    if (!target) { correction.textContent = 'Aucun essai à corriger aujourd’hui.'; return null; }
+    const updated = await corrigerEssai(target, result, {}, { prompt: result === 'prompt' ? (target.prompt || 'aide-visuelle') : null });
+    correction.textContent = `Dernier essai corrigé : ${RESULT_LABEL[result]}.`;
+    return updated;
+  });
   const fix = h('span', { class: 'row wrap n1-fix', role: 'group', 'aria-label': 'Corriger le dernier essai' },
     btn('Seul', () => fixResult('plus'), 'ghost tiny n1-fix-plus'),
     btn('Avec aide', () => fixResult('prompt'), 'ghost tiny n1-fix-prompt'),
@@ -295,7 +367,7 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   // Lot X (L X-05) : quand le dernier essai est « avec aide », préciser le type d'aide en un toucher.
   const helpFix = h('span', { class: 'row wrap last-help-fix', hidden: true, role: 'group', 'aria-label': 'Préciser le type d’aide du dernier essai' });
   const paintHelpFix = () => {
-    const target = lastTrial || latestTrial;
+    const target = latestTrial;
     const show = Boolean(target && target.result === 'prompt' && !['verbal', 'gestuel', 'partiel', 'physique'].includes(String(target.prompt || '')));
     helpFix.hidden = !show;
     if (!show) { helpFix.replaceChildren(); return; }
@@ -303,23 +375,12 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
       h('span', { class: 'note' }, 'Dernier essai avec aide : préciser'),
       ...PROMPTS.map((p) => btn(p.label, () => fixHelpType(p.id), 'ghost tiny last-help-type')));
   };
-  const fixHelpType = async (promptId) => {
-    const today = (await todayTrials(goalId)).filter((t) => t.result !== 'log').sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    const target = (lastTrial && today.find((t) => t.id === lastTrial.id)) || today[today.length - 1];
-    if (!target || target.result !== 'prompt') return;
-    const updated = {
-      ...target,
-      prompt: promptId,
-      meta: { ...(target.meta || {}), corrige: true, corrigeLe: Date.now() },
-    };
-    await db.addTrial(updated);
-    const correctionInfo = { trial: updated, previous: target };
-    correctionListeners.forEach((listener) => listener(correctionInfo));
-    lastTrial = updated;
+  const fixHelpType = (promptId) => corriger(async (target) => {
+    if (!target || target.result !== 'prompt') return null;
+    const updated = await corrigerEssai(target, 'prompt', {}, { prompt: promptId });
     correction.textContent = `Dernier essai : ${DETAIL_HELP_LABELS[promptId]}.`;
-    await refresh();
-    paintHelpFix();
-  };
+    return updated;
+  });
 
   // Lot X (L X-05) : rangée détaillée à un toucher (un essai par bouton), activée par défaut
   // pour ortho / psy / école, désactivée pour le parent qui garde ses trois boutons simples.
@@ -349,16 +410,23 @@ export function ratingPanel(goalId, { item = null, labels = {}, onRated, withPro
   };
   const detailToggle = h('label', { class: 'row rating-detail-toggle' }, detailToggleBox, ' Cotation détaillée');
   applyDetail();
-  readRatingDetail().then((value) => { detailEnabled = value; applyDetail(); }).catch(() => {});
+  readRatingDetail().then((value) => { detailEnabled = value; applyDetail(); })
+    .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_cotation_detaillee_affichage', { module: 'modules/aba.js', sev: 'warn' }));
 
   refresh();
   // v10.74 (lot design D) : la cotation est repliée hors de la vue enfant.
   // Le CSS la masque tant que le mode parent n'est pas ouvert ; le mode parent la révèle
   // sans re-rendre l'exercice, donc aucune note n'est perdue.
-  return h('div', { class: 'rating rating-adult', role: 'group', 'aria-label': 'Notation de l’adulte' },
+  panneau = h('div', { class: 'rating rating-adult', role: 'group', 'aria-label': 'Notation de l’adulte' },
     rowsBox,
     promptRow,
     helpFix,
     h('div', { class: 'row between' }, tally, detailToggle),
     h('div', { class: 'row wrap' }, correction, fix, undo));
+  // Lot AL (A16-19) : un essai noté par le jeu met le compteur à jour tout de suite. Panneau parti de l'écran : il se débranche.
+  const debrancher = onTrial((t) => {
+    if (panneau.isConnected === false) { debrancher(); return; }
+    if (t.goalId === goalId && !occupe) refresh();
+  });
+  return panneau;
 }
