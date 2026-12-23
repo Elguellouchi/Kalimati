@@ -3,18 +3,15 @@
 // (terminée, en cours, à venir) et le compteur de réussites réel enregistré dans le téléphone.
 // Aucune durée, aucune date, aucun chiffre inventé : seuls les compteurs de ortho-path-data.js.
 // Dépendances : db.js, util.js, ui-icons.js, ortho-path-data.js, error-log.js.
-// API exportée : orthoJourneyScreen(nav).
+// API exportée : orthoJourneyScreen(nav), stepDetail.
 // État partagé : aucun (lecture seule du réglage « orthoPath »).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME si la lecture du parcours échoue.
-// Tests : tools/test-ortho-path.mjs (données), tools/test-lot4-qualite.mjs (ce fichier).
+// Tests : tools/test-ortho-path.mjs (données), tools/test-lot4-qualite.mjs, tools/test-lot-al-a21.mjs (ce fichier).
 import * as db from '../db.js';
 import { h, skeleton } from './util.js';
 import { appIcon } from './ui-icons.js';
 import { PATH_SETTING_KEY, PATH_STEPS, WINS_TO_OPEN, cleanPath, isOpen } from './ortho-path-data.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-
-// Si le journal échoue lui-même (stockage saturé), on compte l'échec sans boucler.
-let journalFailures = 0;
 
 const STATE_LABEL = { done: 'terminée', now: 'en cours', next: 'à venir' };
 const STATE_CHIP = { done: 'done', now: 'progress', next: 'todo' };
@@ -28,9 +25,11 @@ function stepState(path, index) {
 }
 
 // Ce que l'adulte a réellement noté, sans ajouter de durée ni de date.
-function stepDetail(state, wins) {
-  if (state === 'done') return `${wins} réussites sur ${WINS_TO_OPEN} · étape ouverte`;
+export function stepDetail(state, wins) {
+  if (state === 'done') return `${wins} réussites · étape terminée`; // Lot AL (A21-43) : plus de « 9 réussites sur 3 »
   if (state === 'now') return `${wins} réussite${wins > 1 ? 's' : ''} sur ${WINS_TO_OPEN}`;
+  if (wins === 1) return `pas encore ouverte · ${WINS_TO_OPEN} réussites à l’étape d’avant · déjà une réussite`;
+  if (wins > 1) return `pas encore ouverte · ${WINS_TO_OPEN} réussites à l’étape d’avant · déjà ${wins} réussites`;
   return `pas encore ouverte · ${WINS_TO_OPEN} réussites à l’étape d’avant`;
 }
 
@@ -55,15 +54,13 @@ function stepItem(step, index, path) {
       meter));
 }
 
-// Le parcours enregistré, ou un parcours vide : l'écran reste lisible même si la base dort.
+// Le parcours enregistré, ou null si la base n'a pas répondu : l'écran le dit, et ne montre jamais « tout est à refaire ».
 async function readPath() {
   try {
     return cleanPath(await db.getSetting(PATH_SETTING_KEY));
   } catch (error) {
-    try {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'journey_path_read_failed', { module: 'modules/ortho-journey-screen.js', detail: String(error?.name || 'error') });
-    } catch { journalFailures += 1; }
-    return cleanPath(null);
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, `journey_path_read_failed:${error?.name || 'error'}`, { module: 'modules/ortho-journey-screen.js', sev: 'warn' });
+    return null;
   }
 }
 
@@ -78,6 +75,7 @@ export function orthoJourneyScreen(nav) {
 
   async function paint() {
     const path = await readPath();
+    if (!path) { unreadable(); return; }
     const done = PATH_STEPS.filter((s) => (Number(path.wins[s.id]) || 0) >= WINS_TO_OPEN).length;
     subtitle.textContent = `${done} étape${done > 1 ? 's' : ''} terminée${done > 1 ? 's' : ''} sur ${PATH_STEPS.length}`;
     body.replaceChildren(
@@ -86,17 +84,20 @@ export function orthoJourneyScreen(nav) {
         h('span', {}, 'Le parcours est une proposition. Vous pouvez sauter ou revenir à une étape : aucune durée n’est imposée.')),
       h('section', { class: 'pro-card' },
         h('h3', {}, 'Où continuer'),
-        h('p', { class: 'note' }, 'L’atelier ballon reste dans l’espace Parler, onglet Orthophonie, avec l’adulte. Il enregistre ici chaque réussite notée « Réussi ».')),
+        h('p', { class: 'note' }, 'L’atelier ballon est dans « Jeux », carte « Mon parcours de voix », avec le cadenas ouvert. Il garde ici chaque réussite notée « Réussi ».')),
       h('p', { class: 'note' }, 'Les compteurs viennent uniquement des notations faites dans le téléphone. Rien n’est envoyé.'));
     body.removeAttribute('aria-busy');
   }
 
-  paint().catch((error) => {
+  function unreadable() {
     body.removeAttribute('aria-busy');
+    subtitle.textContent = 'Souffle → mots';
     body.replaceChildren(h('p', { class: 'note' }, 'Le parcours ne peut pas être lu pour le moment. Rouvrez l’écran dans un instant.'));
-    try {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'journey_screen_failed', { module: 'modules/ortho-journey-screen.js', detail: String(error?.name || 'error') });
-    } catch { journalFailures += 1; }
+  }
+
+  paint().catch((error) => {
+    unreadable();
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, `journey_screen_failed:${error?.name || 'error'}`, { module: 'modules/ortho-journey-screen.js', sev: 'error' });
   });
   return screen;
 }

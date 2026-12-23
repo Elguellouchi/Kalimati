@@ -256,6 +256,8 @@ export function fusionnerReglage(cle, local, recu, { neuf = false, origine = [] 
   if (cle === 'focusGoals') return normalizeFocus(mergeFocusById(local, recu));
   if (cle === 'pinnedTips') return normalizePinned(mergeFocusById(local, recu));
   if (cle === 'stories') return fusionnerHistoires(local, recu, { gagne: neuf ? 'recu' : 'local', origine });
+  // Lot AL (A09-21) : le curseur suivi par la caméra se choisit sur chaque appareil. Une sauvegarde n'allume jamais la caméra d'un autre téléphone.
+  if (cle === 'eyeTrackingConfig' && isPlain(recu)) return { ...(isPlain(local) ? mergeObjects(cle, local, recu, neuf) : recu), headCamera: isPlain(local) && local.headCamera === true };
   if (!filled(local)) return recu;
   if (!filled(recu)) return local;
   if (cle in LIST_LIMITS) {

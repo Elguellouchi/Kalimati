@@ -16,7 +16,7 @@ const NOW = 1_800_000_000_000;
 assert.equal(sanitizeOnboardingDraft(null, IDS, NOW), null, 'un brouillon absent reste absent');
 assert.equal(sanitizeOnboardingDraft('texte', IDS, NOW), null, 'un brouillon non objet est ignoré');
 assert.equal(sanitizeOnboardingDraft({ lang: 'fr', selection: ['a'], step: 2, at: NOW - (ONBOARDING_DRAFT_DAYS + 1) * 86400000 }, IDS, NOW), null,
-  'un brouillon de plus de 7 jours est ignoré');
+  'un brouillon trop ancien est ignoré');
 assert.equal(sanitizeOnboardingDraft({ lang: 'fr', selection: ['a'], step: 2, at: NOW + 3600000 }, IDS, NOW), null,
   'un brouillon daté dans le futur est ignoré');
 const clean = sanitizeOnboardingDraft({ lang: 'dr', selection: ['a', 'zz', 'a', 'b', 'c', 'd'], step: 3, at: NOW }, IDS, NOW);

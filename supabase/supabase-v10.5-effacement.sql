@@ -1,5 +1,7 @@
--- 🛡️ Kalimati v10.5 : complément au SQL v10.3 (à lancer APRÈS lui). On peut le relancer sans risque.
+-- 🛡️ Kalimati v10.5 : complément au SQL v10.3 (à lancer APRÈS lui).
 -- À coller dans Supabase -> SQL Editor -> New query -> Run.
+-- Ne plus le relancer après supabase/migrations/20261223130000_lot_al_serveur.sql (Lot AL, A22-06) : il remettrait
+-- l'ancien effacement, qui répond « non » sans dire que la copie existe encore. La garde ci-dessous l'arrête.
 --
 -- Ce script N'EFFACE AUCUNE donnée. Il ajoute seulement :
 -- 1. Une taille maximale : 5 Mo pour un paquet de synchro, 64 Ko pour des scores de cohorte.
@@ -11,6 +13,14 @@
 -- Relu par Claude le 19/11 à partir du fichier v10.5 du Drive. Changements par rapport à ce fichier :
 -- - la table « kalimati_beta_telemetry » et sa porte ne sont pas créées (l'appli ne s'en sert pas) ;
 -- - les portes d'effacement refusent les lignes sans jeton (sinon n'importe qui connaissant l'identifiant pouvait les effacer).
+
+do $$
+begin
+  if to_regprocedure('public.kalimati_relay_guard_new()') is not null then
+    raise exception 'Déjà remplacé par 20261223130000_lot_al_serveur.sql : ne pas relancer ce fichier.';
+  end if;
+end;
+$$;
 
 -- ---------- 1. Plafond de taille dans les portes d'écriture ----------
 create or replace function public.kalimati_relay_put(p_room_hash text, p_bundle jsonb, p_write_token text, p_role text default 'Parent')

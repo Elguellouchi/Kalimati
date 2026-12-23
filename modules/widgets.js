@@ -142,10 +142,13 @@ export function setPlayableCards(cards = [], { parent = false, onlyReviewed = fa
   hiddenCardIds = new Set();
   hiddenCardWords = new Set();
   for (const c of catalogCardsState) {
-    if (c && !cardPassesReviewFilter(c, { parent, onlyReviewed })) {
+    if (c?.hidden === true) {
       if (c.id) hiddenCardIds.add(String(c.id));
       if (c.vkey) hiddenCardIds.add(String(c.vkey));
       if (c.fr) hiddenCardWords.add(normalizeWord(c.fr));
+    } else if (c && !cardPassesReviewFilter(c, { parent, onlyReviewed })) {
+      // Lot AL (A06-02) : une carte neuve pas encore relue reste cachée, mais le mot des jeux, déjà publié, reste jouable.
+      if (c.id) hiddenCardIds.add(String(c.id));
     }
   }
   setHiddenConceptSlugs(hiddenCardWords);

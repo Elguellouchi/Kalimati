@@ -246,9 +246,11 @@ async function main() {
     // Même avec « Afficher les contenus non relus », un mot non relu cliniquement reste caché.
     assert.deepEqual(widgets.setPlayableCards(cards, { onlyReviewed: true }).map((card) => card.id), ['w-test-clinique']);
     assert.deepEqual(widgets.setPlayableCards(cards).map((card) => card.id), ['w-test-clinique']);
-    assert.equal(catalog.isConceptHidden({ fr: 'Marqueur brouillon' }), true);
-    assert.equal(catalog.isConceptHidden({ fr: 'Marqueur langue' }), true);
-    assert.equal(widgets.isChoiceHidden({ label: 'Marqueur brouillon' }), true);
+    // Lot AL (A06-02) : la carte reste cachée, mais son mot ne disparaît plus des jeux (230 des 304 mots illustrés partaient).
+    assert.equal(widgets.isChoiceHidden({ id: 'w-test-brouillon', fr: 'Marqueur brouillon' }), true);
+    assert.equal(catalog.isConceptHidden({ fr: 'Marqueur brouillon' }), false);
+    assert.equal(catalog.isConceptHidden({ fr: 'Marqueur langue' }), false);
+    assert.equal(widgets.isChoiceHidden({ label: 'Marqueur brouillon' }), false);
     assert.deepEqual(widgets.setPlayableCards(cards, { parent: true, onlyReviewed: true }).map((card) => card.id), ['w-test-brouillon', 'w-test-langue', 'w-test-clinique']);
     widgets.setPlayableCards([]);
   });

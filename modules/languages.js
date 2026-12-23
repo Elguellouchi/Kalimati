@@ -1,7 +1,7 @@
 // languages.js — Le lexique est repéré par l'identifiant technique de la carte (cardId) : « c-base-je-veux ».
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : amazigh-lexicon.js, locales.js, texte-dit.js.
-// API exportée : formatAmazighText, formatDarijaText, htmlDirFor, cardWord, cardSpeechText, lexiconApplies, germanNoun, zhClassifierAt, categoryName, spokenUi…
+// API exportée : formatAmazighText, formatDarijaText, htmlDirFor, cardWord, porteSonMot, cardSpeechText, lexiconApplies, germanNoun, zhClassifierAt, categoryName, spokenUi…
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -105,6 +105,13 @@ export const isExtraLang = (code) => COLUMNS.includes(code);
 // Ordre des catégories, identique à celui des tableaux « categories » de locales/<lang>.json.
 const CATEGORY_ORDER = ['base', 'manger', 'boire', 'jouer', 'actions', 'personnes', 'besoins', 'emotions', 'decrire', 'lieux'];
 
+// Lot AL (A20-08, A20-01) : une carte qui porte encore son mot d'origine. « c-actions-manger » = catégorie « actions », mot « manger ».
+// Une carte copiée (première grille) a un nouvel identifiant et garde wordId : elle retrouve ainsi sa traduction. Si le parent
+// a changé le mot, il n'y a plus de traduction à reprendre.
+const enIdentifiant = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const porteSonMot = (card, id) => Boolean(card?.fr && id) && enIdentifiant(String(id).replace(/^[a-z]-[a-z0-9]+-/, '')) === enIdentifiant(card.fr);
+const lexId = (card, code) => (!card?.wordId || card.wordId === card.id || localeEntry(code, card.id) || !localeEntry(code, card.wordId) || !porteSonMot(card, card.wordId) ? card?.id : card.wordId);
+
 // Mot d'une carte dans une langue. Carte « Moi » du profil : le prénom reste, « Moi » est traduit.
 export function cardWord(card, code, { scriptMode = 'both' } = {}) {
   if (code === 'dr') return formatDarijaText(card) || card.fr;
@@ -115,7 +122,7 @@ export function cardWord(card, code, { scriptMode = 'both' } = {}) {
     return (lex && formatAmazighText(lex, scriptMode)) || card.fr;
   }
   if (code === 'fr') return card.fr;
-  const found = lexiconApplies(card, code) ? localeWord(code, card.id) : undefined;
+  const found = lexiconApplies(card, code) ? localeWord(code, lexId(card, code)) : undefined;
   if (found) return code === 'de' ? germanNoun(card, found) : found;
   const self = /^(.*)\(Moi\)\s*$/.exec(card.fr || '');
   if (self) {
@@ -127,14 +134,14 @@ export function cardWord(card, code, { scriptMode = 'both' } = {}) {
 // Vrai si la carte a une traduction (sinon elle est dite en français).
 export const hasWord = (card, code) => {
   if (isAmazighLang(code)) return Boolean((card[code] && typeof card[code] === 'object') || hasAmazighWord(card.fr, code));
-  return !isExtraLang(code) || ((lexiconApplies(card, code) && localeHasWord(code, card.id)) || /\(Moi\)\s*$/.test(card.fr || ''));
+  return !isExtraLang(code) || ((lexiconApplies(card, code) && localeHasWord(code, lexId(card, code))) || /\(Moi\)\s*$/.test(card.fr || ''));
 };
 
 // v10.22 (Lot 2) : forme prononcée par la voix du téléphone. Le mot affiché peut différer de la forme
 // dite : l'arabe s'affiche sans les harakat (« خبز ») mais se dit vocalisé (« خُبْز »), ce que la voix du
 // téléphone lit sans se tromper. Repli sur le mot affiché si la locale ne donne pas de forme vocale.
 export function cardSpeechText(card, code) {
-  if (isExtraLang(code)) return (lexiconApplies(card, code) && localeTtsText(code, card.id)) || cardWord(card, code);
+  if (isExtraLang(code)) return (lexiconApplies(card, code) && localeTtsText(code, lexId(card, code))) || cardWord(card, code);
   return cardWord(card, code);
 }
 
@@ -142,7 +149,7 @@ export function cardSpeechText(card, code) {
 // La carte « Thérapeute » se traduit ; si le parent y a écrit un prénom, le prénom reste.
 export function lexiconApplies(card, code) {
   if (card?.lexicon?.legacy && card.fr !== card.lexicon.legacyFr) return false;
-  const entry = localeEntry(code, card.id);
+  const entry = localeEntry(code, lexId(card, code));
   return !(entry && typeof entry === 'object' && entry.whenFr && entry.whenFr !== card.fr);
 }
 
@@ -160,7 +167,7 @@ export function zhClassifierAt(items, i) {
   if (i < 1 || !items[i] || items[i].lang !== 'zh' || !items[i - 1] || items[i - 1].lang !== 'zh') return '';
   const before = String(cardWord(items[i - 1].card, 'zh') || '').trim();
   if (!ZH_COUNTER.test(before)) return '';
-  const entry = localeEntry('zh', items[i].card.id);
+  const entry = localeEntry('zh', lexId(items[i].card, 'zh'));
   return (entry && typeof entry === 'object' && entry.classifier) || (items[i].card.gram === 'noun' ? '个' : '');
 }
 

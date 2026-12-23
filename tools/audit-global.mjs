@@ -60,6 +60,7 @@ let unresolved = 0;
 for (const file of ['app.js', ...walk('modules').filter((f) => f.endsWith('.js'))]) {
   const src = read(file);
   for (const m of src.matchAll(importRe)) {
+    if (m[1].includes('${')) continue; // Lot AL (A23-23) : texte d'un fichier fabriqué, pas un vrai import
     const target = path.normalize(path.join(path.dirname(path.join(ROOT, file)), m[1]));
     if (!fs.existsSync(target)) { unresolved += 1; fail(`Import introuvable : ${file} → ${m[1]}`); }
   }
@@ -93,8 +94,13 @@ const SECRETS = [
   [/service_role\s*[:=]\s*['"][A-Za-z0-9._-]{20,}/i, 'clé service_role'],
   [/SUPABASE_SERVICE_ROLE_KEY\s*=\s*\S+/, 'SUPABASE_SERVICE_ROLE_KEY'],
   [/eyJhbGciOi[A-Za-z0-9_-]{20,}/, 'JWT (eyJ…)'],
+  [/AIza[0-9A-Za-z_-]{30}/, 'clé Google (AIza…)'],
+  [/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----\s*[A-Za-z0-9+/]{20}/, 'clé privée'],
 ];
-const scanned = [...jsFiles, 'index.html', 'sw.js', 'package.json'].filter((f, i, all) => all.indexOf(f) === i);
+// Lot AL (A23-23) : tous les fichiers de texte du dépôt, pas seulement le JavaScript (une clé se glisse aussi bien dans un
+// automate, un compte rendu ou un fichier SQL).
+const TEXTE = /\.(?:js|mjs|ts|html|css|json|ya?ml|sql|py|md|txt|csv|log|sh|toml|xml|plist|gradle|properties|swift|java|rb)$/;
+const scanned = [...walk('.'), ...walk('.github')].filter((f) => TEXTE.test(f));
 let secretHits = 0;
 for (const file of scanned) {
   const src = read(file);
@@ -102,7 +108,7 @@ for (const file of scanned) {
     if (re.test(src)) { secretHits += 1; fail(`Secret potentiel (${label}) dans ${file}`); }
   }
 }
-if (!secretHits) pass(`Aucun secret dans ${scanned.length} fichiers (OpenAI, service_role, JWT)`);
+if (!secretHits) pass(`Aucun secret dans ${scanned.length} fichiers de texte (OpenAI, service_role, JWT, Google, clé privée)`);
 
 // ---------- 7. Données personnelles -------------------------------------------------
 const profil = read('modules/profil.js');
@@ -119,15 +125,17 @@ const nominativeIds = (dict) => Object.keys(dict || {}).filter((id) => /^c-perso
 // v10.20 : on contrôle TOUTES les langues de voix/index.json. Le bug historique ne scannait que la section
 // « fr » alors que des prénoms se cachaient dans la section « dr » (l’audit passait à vide, 12/12 trompeur).
 const voiceIndex = JSON.parse(read('voix/index.json'));
+const voiceLanguages = Object.keys(voiceIndex).filter((code) => !['h', 'hf'].includes(code)); // h et hf : empreintes des sons, pas des langues
 const voiceHits = Object.entries(voiceIndex).flatMap(([code, dict]) => nominativeIds(dict).map((id) => `${code}:${id}`));
 const amzIndexes = walk('voix').filter((f) => /-index\.json$/.test(f));
 for (const file of amzIndexes) for (const id of nominativeIds(JSON.parse(read(file)))) voiceHits.push(`${file}:${id}`);
 if (voiceHits.length) fail(`Fichiers de voix contenant des cartes nominatives : ${voiceHits.join(', ')}`);
-else pass(`Aucune carte nominative dans voix/index.json (${Object.keys(voiceIndex).length} langues) ni dans ${amzIndexes.length} packs amazighs`);
+else pass(`Aucune carte nominative dans voix/index.json (${voiceLanguages.join(', ')}) ni dans ${amzIndexes.length} packs amazighs`);
 
 // Aucun « visualKey person:<prénom> » dans le code : seuls les rôles neutres connus sont tolérés.
 const NEUTRAL_PERSON_KEYS = new Set(['child', 'sibling', 'therapist', 'papa', 'maman', 'papi', 'mamie', 'maitresse', 'camarade', 'profil', 'compagnon']);
-const badPersonKeys = appFiles.filter((f) => [...read(f).matchAll(/person:([A-Za-z0-9_-]+)/g)].some((m) => !NEUTRAL_PERSON_KEYS.has(m[1])));
+const PERSON_KEY = /(?<!« )person:([A-Za-z0-9_-]+)/g; // une clé citée entre « » dans un commentaire n'est pas une carte
+const badPersonKeys = appFiles.filter((f) => [...read(f).matchAll(PERSON_KEY)].some((m) => !NEUTRAL_PERSON_KEYS.has(m[1])));
 if (badPersonKeys.length) fail(`visualKey « person:<prénom> » non neutre dans : ${badPersonKeys.join(', ')}`);
 else pass('Aucun visualKey « person:<prénom> » : les rôles de famille restent neutres');
 
@@ -143,13 +151,21 @@ if (notIgnored.length) fail(`.gitignore doit exclure du dépôt : ${notIgnored.j
 else pass('Journaux, transcripts et brouillons locaux exclus du dépôt (.gitignore)');
 
 // ---------- 8. Réseau : liste blanche -------------------------------------------------
+// Lot AL (A23-23) : deux listes, relues module par module. Appel direct : fetch(). Appel par la porte commune : fetchWithTimeout(),
+// qui n'était pas surveillé ici. tools/test-network-allowlist.mjs vérifie en plus la règle d'accord de chacun.
 const NETWORK_ALLOWED = new Set([
-  'media.js', 'modules/arasaac.js', 'modules/cloud-sync.js', 'modules/darija-lexicon.js',
-  'modules/ex-next.js', 'modules/ex-online.js', 'modules/online-bank.js', 'modules/visuals.js',
-  'modules/voice-packs.js', 'modules/voice-preload.js', 'speech.js', 'sw.js',
+  'modules/cloud-sync.js', 'modules/net-fetch.js', 'modules/obf-ui.js', 'modules/pro-auth.js', 'modules/pro-backend.js',
+  'modules/voice-packs.js', 'sw.js',
 ]);
-const network = appFiles.filter((f) => /\bfetch\s*\(/.test(read(f)));
-const unexpected = network.filter((f) => !NETWORK_ALLOWED.has(f.replace(/^\.\//, '')));
+const NETWORK_BY_GATE = new Set([
+  'modules/arasaac.js', 'modules/darija-lexicon.js', 'modules/ex-online.js', 'modules/install-count.js', 'modules/online-bank.js',
+  'modules/visuals.js', 'modules/voice-preload.js', 'modules/word-week-screen.js', 'speech.js',
+]);
+const short = (f) => f.replace(/^\.\//, '');
+const direct = appFiles.filter((f) => /\bfetch\s*\(|\b(?:XMLHttpRequest|sendBeacon|WebSocket|EventSource)\b/.test(read(f)));
+const byGate = appFiles.filter((f) => !direct.includes(f) && /\bfetchWithTimeout\s*\(/.test(read(f)));
+const network = [...direct, ...byGate];
+const unexpected = [...direct.filter((f) => !NETWORK_ALLOWED.has(short(f))), ...byGate.filter((f) => !NETWORK_BY_GATE.has(short(f)))];
 if (unexpected.length) fail(`Appels réseau dans des modules non prévus : ${unexpected.join(', ')}`);
 else pass(`Réseau limité à ${network.length} modules connus (banques d’images, voix, synchro opt-in, service worker)`);
 // Lot T (v10.90) : le compteur anonyme passe par fetchWithTimeout, un seul RPC, jamais fetch() nu.

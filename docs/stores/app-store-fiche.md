@@ -117,7 +117,7 @@ Conditions d'utilisation : contrat de licence standard d'Apple (EULA).
   - Dans l'app des stores, l'Espace Pro, le mode équipe et le compteur d'installations sont coupés (Lot AB).
   - Les cartes, photos, voix et notes restent dans le téléphone.
 - Suivi publicitaire : **non**.
-- La recherche facultative de pictogrammes ARASAAC envoie seulement le mot cherché, sans identifiant. Cela ne compte pas comme une collecte.
+- La recherche d'images en ligne (ARASAAC) est fermée dans l'app des stores, comme tout ce qui passe par Internet. (Lot AL : corrigé, l'ancien texte disait le contraire.)
 
 ## 5. iPhone seul ou iPhone + iPad ?
 
@@ -133,11 +133,10 @@ Kalimati is a free picture-communication app (AAC) for children who do not speak
 
 - No account is needed. There is no sign-in screen in this version.
 - The app works fully offline. All data (cards, photos, recorded voices, notes) stays on the device. Nothing is sent to a server.
-- The only optional network use: an adult can search the free ARASAAC pictogram library. Only the search word is sent.
-- Team mode, the professional cloud space and the install counter of the web version are switched off in the App Store version.
+- Team mode, the professional cloud space, the online picture search and the install counter of the web version are switched off in the App Store version.
 - How to test: on first launch, tap "Commencer maintenant" (parent setup). The home screen shows the "Parler" grid: tap a picture and the app speaks the word.
 - Adult areas (settings, progress, privacy policy link) are behind a lock: press and hold the lock icon at the top for 3 seconds.
-- Native features used: system text-to-speech, haptic feedback on each tap, saving and sharing files, camera and microphone only when the adult records a card.
+- Native features used: system text-to-speech, haptic feedback on each tap, saving and sharing files, microphone (recording a voice; breath and sound games), camera (photos and short videos chosen by the adult; mirror, masks and imitation games; optional gaze tracking). Sound and images are never sent anywhere.
 - No ads, no tracking, no in-app purchase.
 - The app does not give medical advice and does not diagnose anything. It is a communication tool.
 
@@ -166,4 +165,5 @@ Fabriquées par le workflow « Captures pour les stores » depuis la vraie app 1
 - Captures FR : 5 iPhone (1179 × 2556) et 5 iPad 13 pouces (2064 × 2752).
 - Infos de l'app : sous-titre, catégorie Éducation.
 - Confidentialité : URL https://www.kalimati.ma/confidentialite (les étiquettes « données » ne sont pas remplies).
+- À corriger par Aziz ou avec son oui (Lot AL, 23 déc. 2026) : les notes pour le testeur collées ce jour-là parlent encore de la recherche ARASAAC et d'un micro « seulement pour une carte ». Recoller le §6 ci-dessus.
 - Pas fait : arabe (attend la relecture), copyright, coordonnées du testeur (nom, téléphone), questionnaires, prix et pays.

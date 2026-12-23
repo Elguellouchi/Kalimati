@@ -205,6 +205,16 @@ export async function removeParentAmazighVoicesOfCard(cardId) {
   for (const lang of ['shi', 'tzm', 'rif', 'zgh']) await removeParentAmazighVoice(lang, cardId);
 }
 
+// Lot AL (A06-18) : les cartes qui ont une voix amazighe enregistrée par la famille, toutes variétés. Une lecture ratée remonte.
+export async function cartesAvecVoixAmazighe() {
+  const ids = new Set();
+  if (!hasCaches()) return ids;
+  for (const name of ['shi', 'tzm', 'rif', 'zgh'].map(parentCacheName)) {
+    if (await caches.has(name)) for (const request of await (await caches.open(name)).keys()) ids.add(cardIdFromKey(request.url));
+  }
+  return ids;
+}
+
 // ---------- Packs vocaux à la carte ----------
 export async function getInstalledVoicePacks() {
   const saved = await db.getSetting(PACK_STATE_KEY);
@@ -341,6 +351,7 @@ export async function downloadAmazighVoicePack(lang, { onProgress, index: knownI
           if (inconnue && blob.size) keepHuman = true;
           if (blob.size) { saved += 1; keep(id, keepHuman ? blob : asMpeg(blob)); return; }
         }
+        if (isStudyMode()) return; // Lot AL (A21) : mode étude allumé pendant l'arrivée des voix, plus rien ne part
         const recu = await fetchWithin(key, (response) => response.blob());
         if (!recu) return;
         const blob = asMpeg(recu);

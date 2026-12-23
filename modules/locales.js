@@ -10,6 +10,7 @@
 // tout est dans l'appli (100 % hors-ligne). Le lexique est repéré par l'identifiant technique
 // de la carte (cardId), jamais par le texte français : renommer un mot ne casse plus sa traduction.
 import { LOCALES, LOCALE_META } from './locales-data.js';
+import { MOTS_DESSINES } from './mots-lieux.js';
 
 export const LOCALE_CODES = Object.keys(LOCALES);
 export const localeMeta = (code) => LOCALE_META[code] || LOCALE_META.fr;
@@ -29,6 +30,8 @@ export const localeCategories = (code, script) => {
   return script === 'latin' ? (latin.length ? latin : arab) : (arab.length ? arab : latin);
 };
 export const localeLexicon = (code) => (LOCALES[code] && LOCALES[code].lexicon) || {};
+// Une carte, ou un mot dessiné des lieux et des scènes (Lot AL, A21-22).
+const entree = (code, cardId) => localeLexicon(code)[cardId] ?? MOTS_DESSINES[code]?.[cardId];
 
 // v10.22 (Lot 2) : une entrée de lexique peut être une simple chaîne (compat) ou un objet
 // { label, tts, gender, classifier }. « label » = mot affiché ; « tts » = forme prononcée par
@@ -50,14 +53,14 @@ const pickGender = (entry) => {
   return typeof form === 'string' ? { ...entry, label: form, tts: form } : { ...entry, ...form };
 };
 export const localeWord = (code, cardId) => {
-  const entry = pickForm(localeLexicon(code)[cardId]);
+  const entry = pickForm(entree(code, cardId));
   if (entry == null) return undefined;
   return typeof entry === 'string' ? entry : (entry.label ?? entry.tts ?? undefined);
 };
 export const localeTtsText = (code, cardId) => {
-  const entry = pickForm(localeLexicon(code)[cardId]);
+  const entry = pickForm(entree(code, cardId));
   if (entry == null) return undefined;
   return typeof entry === 'string' ? entry : (entry.tts ?? entry.label ?? undefined);
 };
-export const localeEntry = (code, cardId) => pickForm(localeLexicon(code)[cardId]);
-export const localeHasWord = (code, cardId) => Object.prototype.hasOwnProperty.call(localeLexicon(code), cardId);
+export const localeEntry = (code, cardId) => pickForm(entree(code, cardId));
+export const localeHasWord = (code, cardId) => Object.prototype.hasOwnProperty.call(localeLexicon(code), cardId) || Boolean(MOTS_DESSINES[code]?.[cardId]);

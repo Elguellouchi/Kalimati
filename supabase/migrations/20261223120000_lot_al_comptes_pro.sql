@@ -22,7 +22,8 @@
 --   passés (ils le sont, l'Espace Pro s'en sert). Les autres fichiers (20261213, 20261217, 20261219, 20261220)
 --   peuvent être lancés avant ou après celui-ci.
 --   Ne pas relancer ensuite supabase-cloud-sync.sql ni 20261205… : ils remettraient les anciennes
---   fonctions. Si cela arrive, relancer simplement ce fichier.
+--   fonctions (une garde les en empêche maintenant). Si cela arrive, relancer simplement ce fichier.
+--   Lancer ensuite 20261223130000_lot_al_serveur.sql. Si ce fichier-ci est relancé, relancer aussi le suivant.
 --   On peut le lancer plusieurs fois sans dégât. Tout passe d'un coup, ou rien ne change.
 --
 -- COMMENT VÉRIFIER, juste après (copier dans le SQL Editor) :

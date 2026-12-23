@@ -1,0 +1,178 @@
+// textes-enfant-monde.js — Lot AL (A20-12, A20-19, A20-25, A20-31) : amis, étoiles, habits, fiche « Sur moi » et grandes cartes
+// dans les 8 autres langues (anglais, espagnol, allemand, italien, portugais, néerlandais, turc, chinois).
+// Avant, ces textes restaient en français, et la phrase traduite était lue avec l'accent français (ou l'inverse).
+// Le texte français reste écrit dans chaque écran : en darija et en arabe, c'est lui que texte-arabe.js traduit.
+// Dépendances : texte-dit.js (note la langue du texte, pour que la bonne voix le dise).
+// API exportée : TEXTES_MONDE, enLangue.
+// État partagé : aucun.
+// Journal erreurs : aucun.
+// Tests : tools/test-lot-al-a20.mjs (mêmes clés et mêmes trous dans les 8 langues).
+import { noter } from './texte-dit.js';
+
+export const TEXTES_MONDE = {
+  en: {
+    // Étoiles, jardin et habits de Nour
+    bienJoue: 'well done!', monJardin: 'My reward garden', autresThemes: '← Other themes',
+    habiller: 'Dress Nour', aDepenser: 'You have {n} ⭐ to spend.', encoreEtoiles: 'A few more stars',
+    manque: '{n} more ⭐ for: {nom}. Keep playing!', achete: '🎉 {nom} for Nour!',
+    habitPorte: '{nom}, on', habitPrix: '{nom}, {n} stars', mis: '✔ on', mettre: 'put on',
+    sansPerte: 'Every star you earn counts. Buying an outfit never takes away a game star or a sticker.',
+    'habit-noeud': 'Bow', 'habit-casquette': 'Cap', 'habit-fleur': 'Flower', 'habit-couronne': 'Crown', 'habit-chapeau': 'Hat', 'habit-lunettes': 'Glasses',
+    'habit-soleil': 'Sunglasses', 'habit-echarpe': 'Scarf', 'habit-medaille': 'Medal', 'habit-ballon': 'Balloon', 'habit-sac': 'Backpack', 'habit-etoile': 'Star wand',
+    // Les 7 amis : nom + espèce, espace, phrases
+    nomAmi: '{nom} the {espece}',
+    'espece-nour': 'little otter', 'espece-fennou': 'little fennec', 'espece-fakroun': 'tortoise', 'espece-hmama': 'dove', 'espece-jmimla': 'little camel', 'espece-mchicha': 'little cat', 'espece-bouma': 'little owl',
+    'mission-nour': '🗣️ Talk & Speech workshop', 'mission-fennou': '🎮 Play (ABA session)', 'mission-fakroun': '📅 My day (Schedule)', 'mission-hmama': '😊 Feelings & family', 'mission-jmimla': '🌙 Calm corner', 'mission-mchicha': '🫧 Body care', 'mission-bouma': '📚 Stories & school',
+    'nour-1': 'Hello! Show me what you want.', 'nour-2': 'Well done, you said your sentence!', 'fennou-1': 'Listen carefully.', 'fennou-2': 'Shall we play together?',
+    'fakroun-1': 'Slowly, slowly.', 'fakroun-2': 'First this, then that.', 'hmama-1': 'How do you feel?', 'hmama-2': 'It is okay to be sad.',
+    'jmimla-1': 'Breathe with me.', 'jmimla-2': 'I am here, with you.', 'mchicha-1': 'Let’s wash our hands.', 'mchicha-2': 'All clean!', 'bouma-1': 'Come, let’s read a story.', 'bouma-2': 'One, two, three!',
+    // Grande carte de demande et fiche « Sur moi »
+    redire: 'Say it again', arreter: '⏹ Stop',
+    'fiche-prenom': 'First name', 'fiche-age': 'Age', 'fiche-oui': 'My yes', 'fiche-non': 'My no', 'fiche-aime': 'I like', 'fiche-aimePas': 'I don’t like / it scares me',
+    'fiche-calme': 'To help me calm down', 'fiche-besoins': 'My needs (allergies, medicines, toilet…)', 'fiche-appeler': 'Who to call',
+    ficheVide: 'This page is empty for now. An adult can fill it in under Progress ➜ “About me”.', ficheIllisible: 'This page could not be read. Close it and try again.',
+  },
+  es: {
+    bienJoue: '¡muy bien!', monJardin: 'Mi jardín de premios', autresThemes: '← Otros temas',
+    habiller: 'Vestir a Nour', aDepenser: 'Tienes {n} ⭐ para gastar.', encoreEtoiles: 'Faltan algunas estrellas',
+    manque: 'Faltan {n} ⭐ para: {nom}. ¡Sigue jugando!', achete: '🎉 ¡{nom} para Nour!',
+    habitPorte: '{nom}, puesto', habitPrix: '{nom}, {n} estrellas', mis: '✔ puesto', mettre: 'poner',
+    sansPerte: 'Cada estrella ganada cuenta. Comprar ropa no quita ni estrellas del juego ni pegatinas.',
+    'habit-noeud': 'Lazo', 'habit-casquette': 'Gorra', 'habit-fleur': 'Flor', 'habit-couronne': 'Corona', 'habit-chapeau': 'Sombrero', 'habit-lunettes': 'Gafas',
+    'habit-soleil': 'Gafas de sol', 'habit-echarpe': 'Bufanda', 'habit-medaille': 'Medalla', 'habit-ballon': 'Globo', 'habit-sac': 'Mochila', 'habit-etoile': 'Varita de estrella',
+    nomAmi: '{nom} {espece}',
+    'espece-nour': 'la pequeña nutria', 'espece-fennou': 'el pequeño fénec', 'espece-fakroun': 'la tortuga', 'espece-hmama': 'la paloma', 'espece-jmimla': 'la pequeña camella', 'espece-mchicha': 'la gatita', 'espece-bouma': 'el pequeño búho',
+    'mission-nour': '🗣️ Hablar y taller de lenguaje', 'mission-fennou': '🎮 Jugar (sesión ABA)', 'mission-fakroun': '📅 Mi día (planificación)', 'mission-hmama': '😊 Emociones y familia', 'mission-jmimla': '🌙 Rincón tranquilo', 'mission-mchicha': '🫧 Cuidado del cuerpo', 'mission-bouma': '📚 Cuentos y escuela',
+    'nour-1': '¡Hola! Enséñame lo que quieres.', 'nour-2': '¡Muy bien, has dicho tu frase!', 'fennou-1': 'Escucha bien.', 'fennou-2': '¿Jugamos juntos?',
+    'fakroun-1': 'Despacio, despacio.', 'fakroun-2': 'Primero esto, después aquello.', 'hmama-1': '¿Cómo te sientes?', 'hmama-2': 'Es normal estar triste.',
+    'jmimla-1': 'Respira conmigo.', 'jmimla-2': 'Estoy aquí, contigo.', 'mchicha-1': 'Nos lavamos las manos.', 'mchicha-2': '¡Todo limpio!', 'bouma-1': 'Ven, leemos un cuento.', 'bouma-2': '¡Uno, dos, tres!',
+    redire: 'Repetir', arreter: '⏹ Parar',
+    'fiche-prenom': 'Nombre', 'fiche-age': 'Edad', 'fiche-oui': 'Mi sí', 'fiche-non': 'Mi no', 'fiche-aime': 'Me gusta', 'fiche-aimePas': 'No me gusta / me da miedo',
+    'fiche-calme': 'Para ayudarme a calmarme', 'fiche-besoins': 'Mis necesidades (alergias, medicinas, baño…)', 'fiche-appeler': 'A quién llamar',
+    ficheVide: 'La ficha está vacía por ahora. Un adulto puede rellenarla en Progreso ➜ «Sobre mí».', ficheIllisible: 'No se ha podido leer la ficha. Ciérrala y vuelve a intentarlo.',
+  },
+  de: {
+    bienJoue: 'gut gemacht!', monJardin: 'Mein Belohnungsgarten', autresThemes: '← Andere Themen',
+    habiller: 'Nour anziehen', aDepenser: 'Du hast {n} ⭐ zum Ausgeben.', encoreEtoiles: 'Noch ein paar Sterne',
+    manque: 'Noch {n} ⭐ für: {nom}. Spiel weiter!', achete: '🎉 {nom} für Nour!',
+    habitPorte: '{nom}, angezogen', habitPrix: '{nom}, {n} Sterne', mis: '✔ an', mettre: 'anziehen',
+    sansPerte: 'Jeder gewonnene Stern zählt. Ein Kleidungsstück kostet weder Sterne im Spiel noch Sticker.',
+    'habit-noeud': 'Schleife', 'habit-casquette': 'Kappe', 'habit-fleur': 'Blume', 'habit-couronne': 'Krone', 'habit-chapeau': 'Hut', 'habit-lunettes': 'Brille',
+    'habit-soleil': 'Sonnenbrille', 'habit-echarpe': 'Schal', 'habit-medaille': 'Medaille', 'habit-ballon': 'Luftballon', 'habit-sac': 'Rucksack', 'habit-etoile': 'Sternenstab',
+    nomAmi: '{nom}, {espece}',
+    'espece-nour': 'der kleine Otter', 'espece-fennou': 'der kleine Wüstenfuchs', 'espece-fakroun': 'die Schildkröte', 'espece-hmama': 'die Taube', 'espece-jmimla': 'das kleine Kamel', 'espece-mchicha': 'die kleine Katze', 'espece-bouma': 'die kleine Eule',
+    'mission-nour': '🗣️ Sprechen & Sprachwerkstatt', 'mission-fennou': '🎮 Spielen (ABA-Stunde)', 'mission-fakroun': '📅 Mein Tag (Tagesplan)', 'mission-hmama': '😊 Gefühle & Familie', 'mission-jmimla': '🌙 Ruheecke', 'mission-mchicha': '🫧 Körperpflege', 'mission-bouma': '📚 Geschichten & Schule',
+    'nour-1': 'Hallo! Zeig mir, was du möchtest.', 'nour-2': 'Super, du hast deinen Satz gesagt!', 'fennou-1': 'Hör gut zu.', 'fennou-2': 'Spielen wir zusammen?',
+    'fakroun-1': 'Langsam, langsam.', 'fakroun-2': 'Zuerst das, dann das.', 'hmama-1': 'Wie fühlst du dich?', 'hmama-2': 'Es ist normal, traurig zu sein.',
+    'jmimla-1': 'Atme mit mir.', 'jmimla-2': 'Ich bin da, bei dir.', 'mchicha-1': 'Wir waschen uns die Hände.', 'mchicha-2': 'Alles sauber!', 'bouma-1': 'Komm, wir lesen eine Geschichte.', 'bouma-2': 'Eins, zwei, drei!',
+    redire: 'Noch mal sagen', arreter: '⏹ Stopp',
+    'fiche-prenom': 'Vorname', 'fiche-age': 'Alter', 'fiche-oui': 'Mein Ja', 'fiche-non': 'Mein Nein', 'fiche-aime': 'Ich mag', 'fiche-aimePas': 'Ich mag nicht / macht mir Angst',
+    'fiche-calme': 'So beruhige ich mich', 'fiche-besoins': 'Was ich brauche (Allergien, Medikamente, Toilette…)', 'fiche-appeler': 'Wen anrufen',
+    ficheVide: 'Diese Seite ist noch leer. Ein Erwachsener kann sie unter Fortschritt ➜ „Über mich“ ausfüllen.', ficheIllisible: 'Diese Seite konnte nicht gelesen werden. Schließe sie und versuche es noch einmal.',
+  },
+  it: {
+    bienJoue: 'ottimo lavoro!', monJardin: 'Il mio giardino dei premi', autresThemes: '← Altri temi',
+    habiller: 'Vestire Nour', aDepenser: 'Hai {n} ⭐ da spendere.', encoreEtoiles: 'Ancora qualche stella',
+    manque: 'Ancora {n} ⭐ per: {nom}. Continua a giocare!', achete: '🎉 {nom} per Nour!',
+    habitPorte: '{nom}, indossato', habitPrix: '{nom}, {n} stelle', mis: '✔ messo', mettre: 'mettere',
+    sansPerte: 'Ogni stella vinta conta. Comprare un vestito non toglie né stelle del gioco né adesivi.',
+    'habit-noeud': 'Fiocco', 'habit-casquette': 'Berretto', 'habit-fleur': 'Fiore', 'habit-couronne': 'Corona', 'habit-chapeau': 'Cappello', 'habit-lunettes': 'Occhiali',
+    'habit-soleil': 'Occhiali da sole', 'habit-echarpe': 'Sciarpa', 'habit-medaille': 'Medaglia', 'habit-ballon': 'Palloncino', 'habit-sac': 'Zaino', 'habit-etoile': 'Bacchetta con stella',
+    nomAmi: '{nom} {espece}',
+    'espece-nour': 'la piccola lontra', 'espece-fennou': 'il piccolo fennec', 'espece-fakroun': 'la tartaruga', 'espece-hmama': 'la colomba', 'espece-jmimla': 'la piccola cammella', 'espece-mchicha': 'la gattina', 'espece-bouma': 'il piccolo gufo',
+    'mission-nour': '🗣️ Parlare e laboratorio di linguaggio', 'mission-fennou': '🎮 Giocare (sessione ABA)', 'mission-fakroun': '📅 La mia giornata (programma)', 'mission-hmama': '😊 Emozioni e famiglia', 'mission-jmimla': '🌙 Angolo calmo', 'mission-mchicha': '🫧 Cura del corpo', 'mission-bouma': '📚 Storie e scuola',
+    'nour-1': 'Ciao! Fammi vedere cosa vuoi.', 'nour-2': 'Ottimo, hai detto la tua frase!', 'fennou-1': 'Ascolta bene.', 'fennou-2': 'Giochiamo insieme?',
+    'fakroun-1': 'Piano, piano.', 'fakroun-2': 'Prima questo, poi quello.', 'hmama-1': 'Come ti senti?', 'hmama-2': 'È normale essere tristi.',
+    'jmimla-1': 'Respira con me.', 'jmimla-2': 'Sono qui, con te.', 'mchicha-1': 'Ci laviamo le mani.', 'mchicha-2': 'Tutto pulito!', 'bouma-1': 'Vieni, leggiamo una storia.', 'bouma-2': 'Uno, due, tre!',
+    redire: 'Ripetere', arreter: '⏹ Fermare',
+    'fiche-prenom': 'Nome', 'fiche-age': 'Età', 'fiche-oui': 'Il mio sì', 'fiche-non': 'Il mio no', 'fiche-aime': 'Mi piace', 'fiche-aimePas': 'Non mi piace / mi fa paura',
+    'fiche-calme': 'Per aiutarmi a calmarmi', 'fiche-besoins': 'I miei bisogni (allergie, medicine, bagno…)', 'fiche-appeler': 'Chi chiamare',
+    ficheVide: 'La scheda è vuota per ora. Un adulto può compilarla in Progressi ➜ «Su di me».', ficheIllisible: 'Non è stato possibile leggere la scheda. Chiudila e riprova.',
+  },
+  pt: {
+    bienJoue: 'muito bem!', monJardin: 'O meu jardim de prémios', autresThemes: '← Outros temas',
+    habiller: 'Vestir a Nour', aDepenser: 'Tens {n} ⭐ para gastar.', encoreEtoiles: 'Faltam algumas estrelas',
+    manque: 'Faltam {n} ⭐ para: {nom}. Continua a brincar!', achete: '🎉 {nom} para a Nour!',
+    habitPorte: '{nom}, vestido', habitPrix: '{nom}, {n} estrelas', mis: '✔ posto', mettre: 'pôr',
+    sansPerte: 'Cada estrela ganha conta. Comprar uma roupa não tira nem estrelas do jogo nem autocolantes.',
+    'habit-noeud': 'Laço', 'habit-casquette': 'Boné', 'habit-fleur': 'Flor', 'habit-couronne': 'Coroa', 'habit-chapeau': 'Chapéu', 'habit-lunettes': 'Óculos',
+    'habit-soleil': 'Óculos de sol', 'habit-echarpe': 'Cachecol', 'habit-medaille': 'Medalha', 'habit-ballon': 'Balão', 'habit-sac': 'Mochila', 'habit-etoile': 'Varinha de estrela',
+    nomAmi: '{nom} {espece}',
+    'espece-nour': 'a pequena lontra', 'espece-fennou': 'o pequeno feneco', 'espece-fakroun': 'a tartaruga', 'espece-hmama': 'a pomba', 'espece-jmimla': 'a pequena camela', 'espece-mchicha': 'a gatinha', 'espece-bouma': 'o pequeno mocho',
+    'mission-nour': '🗣️ Falar e oficina da fala', 'mission-fennou': '🎮 Brincar (sessão ABA)', 'mission-fakroun': '📅 O meu dia (planeamento)', 'mission-hmama': '😊 Emoções e família', 'mission-jmimla': '🌙 Cantinho calmo', 'mission-mchicha': '🫧 Cuidados do corpo', 'mission-bouma': '📚 Histórias e escola',
+    'nour-1': 'Olá! Mostra-me o que queres.', 'nour-2': 'Muito bem, disseste a tua frase!', 'fennou-1': 'Escuta bem.', 'fennou-2': 'Brincamos juntos?',
+    'fakroun-1': 'Devagar, devagar.', 'fakroun-2': 'Primeiro isto, depois aquilo.', 'hmama-1': 'Como te sentes?', 'hmama-2': 'É normal estar triste.',
+    'jmimla-1': 'Respira comigo.', 'jmimla-2': 'Estou aqui, contigo.', 'mchicha-1': 'Vamos lavar as mãos.', 'mchicha-2': 'Tudo limpo!', 'bouma-1': 'Vem, vamos ler uma história.', 'bouma-2': 'Um, dois, três!',
+    redire: 'Repetir', arreter: '⏹ Parar',
+    'fiche-prenom': 'Nome', 'fiche-age': 'Idade', 'fiche-oui': 'O meu sim', 'fiche-non': 'O meu não', 'fiche-aime': 'Gosto de', 'fiche-aimePas': 'Não gosto / mete-me medo',
+    'fiche-calme': 'Para me ajudar a acalmar', 'fiche-besoins': 'As minhas necessidades (alergias, medicamentos, casa de banho…)', 'fiche-appeler': 'A quem ligar',
+    ficheVide: 'A ficha está vazia por agora. Um adulto pode preenchê-la em Progresso ➜ «Sobre mim».', ficheIllisible: 'Não foi possível ler a ficha. Fecha-a e tenta outra vez.',
+  },
+  nl: {
+    bienJoue: 'goed gedaan!', monJardin: 'Mijn beloningstuin', autresThemes: '← Andere thema’s',
+    habiller: 'Nour aankleden', aDepenser: 'Je hebt {n} ⭐ om uit te geven.', encoreEtoiles: 'Nog een paar sterren',
+    manque: 'Nog {n} ⭐ voor: {nom}. Speel verder!', achete: '🎉 {nom} voor Nour!',
+    habitPorte: '{nom}, aan', habitPrix: '{nom}, {n} sterren', mis: '✔ aan', mettre: 'aandoen',
+    sansPerte: 'Elke verdiende ster telt. Kleding kopen kost geen ster in het spel en geen sticker.',
+    'habit-noeud': 'Strik', 'habit-casquette': 'Pet', 'habit-fleur': 'Bloem', 'habit-couronne': 'Kroon', 'habit-chapeau': 'Hoed', 'habit-lunettes': 'Bril',
+    'habit-soleil': 'Zonnebril', 'habit-echarpe': 'Sjaal', 'habit-medaille': 'Medaille', 'habit-ballon': 'Ballon', 'habit-sac': 'Rugzak', 'habit-etoile': 'Sterrenstaf',
+    nomAmi: '{nom} {espece}',
+    'espece-nour': 'de kleine otter', 'espece-fennou': 'de kleine fennek', 'espece-fakroun': 'de schildpad', 'espece-hmama': 'de duif', 'espece-jmimla': 'de kleine kameel', 'espece-mchicha': 'het kleine katje', 'espece-bouma': 'de kleine uil',
+    'mission-nour': '🗣️ Praten & taalatelier', 'mission-fennou': '🎮 Spelen (ABA-sessie)', 'mission-fakroun': '📅 Mijn dag (planning)', 'mission-hmama': '😊 Gevoelens & familie', 'mission-jmimla': '🌙 Rustig hoekje', 'mission-mchicha': '🫧 Lichaamsverzorging', 'mission-bouma': '📚 Verhalen & school',
+    'nour-1': 'Hallo! Laat me zien wat je wilt.', 'nour-2': 'Goed zo, je hebt je zin gezegd!', 'fennou-1': 'Luister goed.', 'fennou-2': 'Spelen we samen?',
+    'fakroun-1': 'Rustig, rustig.', 'fakroun-2': 'Eerst dit, dan dat.', 'hmama-1': 'Hoe voel je je?', 'hmama-2': 'Het is normaal om verdrietig te zijn.',
+    'jmimla-1': 'Adem met mij mee.', 'jmimla-2': 'Ik ben hier, bij jou.', 'mchicha-1': 'We wassen onze handen.', 'mchicha-2': 'Helemaal schoon!', 'bouma-1': 'Kom, we lezen een verhaal.', 'bouma-2': 'Eén, twee, drie!',
+    redire: 'Nog eens zeggen', arreter: '⏹ Stoppen',
+    'fiche-prenom': 'Voornaam', 'fiche-age': 'Leeftijd', 'fiche-oui': 'Mijn ja', 'fiche-non': 'Mijn nee', 'fiche-aime': 'Ik hou van', 'fiche-aimePas': 'Ik hou niet van / maakt mij bang',
+    'fiche-calme': 'Om mij te helpen rustig te worden', 'fiche-besoins': 'Wat ik nodig heb (allergieën, medicijnen, toilet…)', 'fiche-appeler': 'Wie bellen',
+    ficheVide: 'Deze pagina is nog leeg. Een volwassene kan haar invullen bij Vooruitgang ➜ “Over mij”.', ficheIllisible: 'Deze pagina kon niet worden gelezen. Sluit haar en probeer het opnieuw.',
+  },
+  tr: {
+    bienJoue: 'aferin!', monJardin: 'Ödül bahçem', autresThemes: '← Diğer temalar',
+    habiller: 'Nour’u giydir', aDepenser: 'Harcayabileceğin {n} ⭐ var.', encoreEtoiles: 'Birkaç yıldız daha',
+    manque: '{nom} için {n} ⭐ daha. Oynamaya devam et!', achete: '🎉 Nour için {nom}!',
+    habitPorte: '{nom}, giyili', habitPrix: '{nom}, {n} yıldız', mis: '✔ giyili', mettre: 'giydir',
+    sansPerte: 'Kazanılan her yıldız sayılır. Kıyafet almak ne oyun yıldızını ne de çıkartmayı azaltır.',
+    'habit-noeud': 'Fiyonk', 'habit-casquette': 'Kasket', 'habit-fleur': 'Çiçek', 'habit-couronne': 'Taç', 'habit-chapeau': 'Şapka', 'habit-lunettes': 'Gözlük',
+    'habit-soleil': 'Güneş gözlüğü', 'habit-echarpe': 'Atkı', 'habit-medaille': 'Madalya', 'habit-ballon': 'Balon', 'habit-sac': 'Sırt çantası', 'habit-etoile': 'Yıldızlı değnek',
+    nomAmi: '{nom}, {espece}',
+    'espece-nour': 'küçük su samuru', 'espece-fennou': 'küçük çöl tilkisi', 'espece-fakroun': 'kaplumbağa', 'espece-hmama': 'güvercin', 'espece-jmimla': 'küçük deve', 'espece-mchicha': 'küçük kedi', 'espece-bouma': 'küçük baykuş',
+    'mission-nour': '🗣️ Konuşma ve dil atölyesi', 'mission-fennou': '🎮 Oyun (ABA seansı)', 'mission-fakroun': '📅 Günüm (plan)', 'mission-hmama': '😊 Duygular ve aile', 'mission-jmimla': '🌙 Sakin köşe', 'mission-mchicha': '🫧 Vücut bakımı', 'mission-bouma': '📚 Hikâyeler ve okul',
+    'nour-1': 'Merhaba! Ne istediğini bana göster.', 'nour-2': 'Aferin, cümleni söyledin!', 'fennou-1': 'İyi dinle.', 'fennou-2': 'Birlikte oynayalım mı?',
+    'fakroun-1': 'Yavaş yavaş.', 'fakroun-2': 'Önce bu, sonra şu.', 'hmama-1': 'Kendini nasıl hissediyorsun?', 'hmama-2': 'Üzgün olmak normaldir.',
+    'jmimla-1': 'Benimle nefes al.', 'jmimla-2': 'Buradayım, seninleyim.', 'mchicha-1': 'Ellerimizi yıkıyoruz.', 'mchicha-2': 'Tertemiz!', 'bouma-1': 'Gel, bir hikâye okuyalım.', 'bouma-2': 'Bir, iki, üç!',
+    redire: 'Tekrar söyle', arreter: '⏹ Durdur',
+    'fiche-prenom': 'Adım', 'fiche-age': 'Yaşım', 'fiche-oui': 'Evet deme şeklim', 'fiche-non': 'Hayır deme şeklim', 'fiche-aime': 'Sevdiklerim', 'fiche-aimePas': 'Sevmediklerim / beni korkutanlar',
+    'fiche-calme': 'Sakinleşmeme yardım eden', 'fiche-besoins': 'İhtiyaçlarım (alerjiler, ilaçlar, tuvalet…)', 'fiche-appeler': 'Kimi aramalı',
+    ficheVide: 'Bu sayfa şimdilik boş. Bir yetişkin İlerleme ➜ “Hakkımda” bölümünde doldurabilir.', ficheIllisible: 'Bu sayfa okunamadı. Kapatıp yeniden deneyin.',
+  },
+  zh: {
+    bienJoue: '做得好！', monJardin: '我的奖励花园', autresThemes: '← 其他主题',
+    habiller: '给 Nour 穿衣服', aDepenser: '你有 {n} ⭐ 可以用。', encoreEtoiles: '还差几颗星',
+    manque: '{nom}还差 {n} ⭐。继续玩吧！', achete: '🎉 {nom}送给 Nour！',
+    habitPorte: '{nom}，已穿上', habitPrix: '{nom}，{n} 颗星', mis: '✔ 已穿', mettre: '穿上',
+    sansPerte: '得到的每颗星都算数。买衣服不会减少游戏里的星星，也不会减少贴纸。',
+    'habit-noeud': '蝴蝶结', 'habit-casquette': '鸭舌帽', 'habit-fleur': '花', 'habit-couronne': '王冠', 'habit-chapeau': '帽子', 'habit-lunettes': '眼镜',
+    'habit-soleil': '太阳镜', 'habit-echarpe': '围巾', 'habit-medaille': '奖牌', 'habit-ballon': '气球', 'habit-sac': '背包', 'habit-etoile': '星星棒',
+    nomAmi: '{nom}，{espece}',
+    'espece-nour': '小水獭', 'espece-fennou': '小耳廓狐', 'espece-fakroun': '乌龟', 'espece-hmama': '鸽子', 'espece-jmimla': '小骆驼', 'espece-mchicha': '小猫', 'espece-bouma': '小猫头鹰',
+    'mission-nour': '🗣️ 说话和语言练习', 'mission-fennou': '🎮 游戏（ABA 课）', 'mission-fakroun': '📅 我的一天（日程）', 'mission-hmama': '😊 情绪和家人', 'mission-jmimla': '🌙 安静角', 'mission-mchicha': '🫧 身体护理', 'mission-bouma': '📚 故事和学校',
+    'nour-1': '你好！给我看看你想要什么。', 'nour-2': '真棒，你说出了你的句子！', 'fennou-1': '仔细听。', 'fennou-2': '我们一起玩好吗？',
+    'fakroun-1': '慢慢来，慢慢来。', 'fakroun-2': '先做这个，再做那个。', 'hmama-1': '你感觉怎么样？', 'hmama-2': '难过是正常的。',
+    'jmimla-1': '和我一起呼吸。', 'jmimla-2': '我在这里，陪着你。', 'mchicha-1': '我们来洗手。', 'mchicha-2': '干干净净！', 'bouma-1': '来，我们读一个故事。', 'bouma-2': '一，二，三！',
+    redire: '再说一遍', arreter: '⏹ 停止',
+    'fiche-prenom': '名字', 'fiche-age': '年龄', 'fiche-oui': '我怎样说“是”', 'fiche-non': '我怎样说“不”', 'fiche-aime': '我喜欢', 'fiche-aimePas': '我不喜欢 / 让我害怕',
+    'fiche-calme': '帮助我安静下来', 'fiche-besoins': '我的需要（过敏、药、上厕所……）', 'fiche-appeler': '打电话给谁',
+    ficheVide: '这一页现在是空的。大人可以在“进步”➜“关于我”里填写。', ficheIllisible: '这一页没有读出来。请关闭后再试一次。',
+  },
+};
+
+const remplir = (texte, vars) => (vars ? String(texte).replace(/\{(\w+)\}/g, (tout, nom) => (vars[nom] === undefined ? tout : String(vars[nom]))) : texte);
+
+// Rend le texte dans la langue de l'écran ; dans les autres langues (français, darija, arabe, amazigh), le français de l'appelant.
+// Le texte rendu garde sa langue : speak(texte) prend alors la voix de l'enfant, jamais l'accent français.
+export function enLangue(lang, cle, fr, vars = null) {
+  const table = TEXTES_MONDE[lang];
+  if (!table) return remplir(fr, vars);
+  return noter(remplir(table[cle] ?? fr, vars), lang, { traduit: table[cle] !== undefined });
+}

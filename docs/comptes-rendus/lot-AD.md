@@ -59,7 +59,7 @@ cd $HOME\Downloads
 Invoke-WebRequest https://github.com/Elguellouchi/Kalimati/archive/refs/heads/lot-ad-voix-ortho-darija.zip -OutFile kalimati-voix.zip
 Expand-Archive kalimati-voix.zip -DestinationPath kalimati-voix -Force
 cd kalimati-voix\Kalimati-lot-ad-voix-ortho-darija\scripts\voix-openai
-node gen-openai-voix.mjs --env "C:\Users\HP\Projets\b2b-contact-platform\.env" --jeux
+node gen-openai-voix.mjs --env "<chemin du fichier .env>" --jeux
 ```
 
 Le fichier à envoyer est `voix-jeux-dr.json`, dans ce même dossier. Il ne contient pas la clé. Si la commande s'arrête, la relancer : les mots déjà faits sont gardés.

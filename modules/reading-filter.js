@@ -1,10 +1,10 @@
-// reading-filter.js — Journal chargé à la demande : ce module est importé par les tests Node (sans DOM).
+// reading-filter.js — filtre de lecture : un voile de couleur très léger au-dessus de l'écran (thème Doux seulement, voir style.css).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : aucune.
-// API exportée : normalizeReadingFilter, currentReadingFilter, applyReadingFilter, initReadingFilter, READING_FILTERS, READING_FILTER_KEY, READING_FILTER_OPACITY.
+// API exportée : normalizeReadingFilter, currentReadingFilter, applyReadingFilter, readingFilterVisible, initReadingFilter, READING_FILTERS, READING_FILTER_KEY, READING_FILTER_OPACITY.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-display-settings.mjs, tools/test-theme.mjs, tools/test-lot-al-a19.mjs.
 // Journal chargé à la demande : ce module est importé par les tests Node (sans DOM).
 const journal = (detail) => import('./error-log.js')
   .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/reading-filter.js', sev: 'warn' }))
@@ -31,7 +31,10 @@ export function currentReadingFilter(storage = globalThis.KalimatiStorage) {
   }
 }
 
-export function applyReadingFilter(value, { storage = globalThis.KalimatiStorage, record = true } = {}) {
+// Lot AL (A19-41) : dans les autres thèmes, le choix est gardé mais rien ne change à l'écran. L'écran « Affichage » doit le dire.
+export const readingFilterVisible = () => typeof document === 'undefined' || document.documentElement.dataset.theme === 'doux';
+
+export function applyReadingFilter(value, { storage = globalThis.KalimatiStorage } = {}) {
   const filter = normalizeReadingFilter(value);
   const changed = currentReadingFilter(storage) !== filter;
   if (typeof document !== 'undefined') {
@@ -40,7 +43,8 @@ export function applyReadingFilter(value, { storage = globalThis.KalimatiStorage
     if (overlay) overlay.hidden = filter === 'none';
   }
   if (changed) {
-    try { storage?.setItem(READING_FILTER_KEY, filter); } catch { journal('caught_stockage_indisponible'); }
+    // KalimatiStorage ne lève pas d'erreur : il rend false quand le téléphone refuse (A20-28).
+    try { if (storage?.setItem(READING_FILTER_KEY, filter) === false) journal('reading_filter_save_refused'); } catch { journal('caught_stockage_indisponible'); }
   }
   return { filter, changed };
 }
@@ -54,5 +58,5 @@ export function initReadingFilter(options = {}) {
     overlay.hidden = true;
     document.body.append(overlay);
   }
-  return applyReadingFilter(currentReadingFilter(options.storage), { ...options, record: false });
+  return applyReadingFilter(currentReadingFilter(options.storage), options);
 }

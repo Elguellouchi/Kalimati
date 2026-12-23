@@ -37,7 +37,7 @@ async function startPro(page, profile = 'ortho') {
   await page.locator('[data-profile-lang="fr"]').click();
   await expect(screen).toHaveAttribute('data-step', '2');
   await page.locator('#profile-next').click();
-  await page.locator('#profile-finish').click();
+  await page.locator('#profile-finish').click({ delay: 3200 }); // Lot AL (A07-03) : garder 3 secondes
   await expect(page.locator('body')).toHaveClass(/\bparent\b/);
   await expect(page.locator('.screen.cabinet')).toBeVisible();
 }
@@ -355,7 +355,7 @@ test('L AA-e2e e — porte Ateliers guidés : note corrigée en français, darij
   await expect(page.locator('.profile-dest[data-dest="ateliers"] small'))
     .toHaveText('Séance du jour, verbes, attendre, cahier de vie, cartes d’urgence.');
   await page.locator('#profile-next').click();
-  await page.locator('#profile-finish').click();
+  await page.locator('#profile-finish').click({ delay: 3200 }); // Lot AL (A07-03) : garder 3 secondes
   await expect(page.locator('.screen.cabinet')).toBeVisible();
 
   const rows = [

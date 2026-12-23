@@ -1,4 +1,5 @@
 // captures-lot-l.mjs — captures d'écran du lot L, à 390 × 664, pour les planches « avant / après ».
+// Ancien outil, fait pour le lot L (fini) : gardé pour refaire l'image de la page « Découvrir », rien d'autre ne l'appelle.
 // Outil de travail, jamais servi au navigateur : il n'entre pas dans le cache du service worker.
 // Usage :
 //   node tools/captures-lot-l.mjs --root <dossier de l'application> --out <dossier de sortie> --tag avant|apres
@@ -26,6 +27,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function serve() {
+  // Lot AL (A23-35) : un serveur oublié sur ce port montrerait une ancienne application ; on refuse, comme capture-lot-i.mjs.
+  if (await fetch(`${BASE}/index.html`).then((r) => r.ok).catch(() => false)) throw new Error(`port ${PORT} déjà occupé : capture refusée`);
   const child = spawn(process.execPath, [path.join(ROOT, 'tools', 'serve.mjs')], {
     cwd: ROOT,
     env: { ...process.env, PORT: String(PORT) },
@@ -319,6 +322,7 @@ async function runDecouvrir(browser) {
 }
 
 const server = await serve();
+process.on('exit', () => server.kill()); // même si le navigateur ne démarre pas
 const browser = await webkit.launch();
 let exitCode = 0;
 try {

@@ -13,8 +13,10 @@ import { EX_TABLES } from './ex-i18n.js';
 import { BRIEF_TEXT } from './brief-i18n.js';
 import { CARNET_TEXT } from './carnet-i18n.js';
 import { LOCALES } from './locales-data.js';
+import { LETTRES_LATINES } from './word-lang.js';
 
 const ARABE = /[\u0600-\u06FF]/;
+const MOT_LATIN = new RegExp(`[${LETTRES_LATINES}]{2}`);
 const arabe = (...forms) => forms.find((x) => typeof x === 'string' && ARABE.test(x));
 
 // Une ligne de table = un objet avec « fr » et ses traductions (« dra » ou « dr-ar », « ar »). La phrase française peut aussi être la clé.
@@ -33,5 +35,5 @@ export function toutesLesPhrases() {
     const [dr, ar] = [LOCALES.dr?.ui?.[key], LOCALES.ar?.ui?.[key]];
     if (typeof fr === 'string' && arabe(dr, ar)) out.push([fr, arabe(dr, ar), arabe(ar, dr)]);
   }
-  return out.filter(([fr]) => /[A-Za-z\u00C0-\u024F]{2}/.test(fr));
+  return out.filter(([fr]) => MOT_LATIN.test(fr));
 }

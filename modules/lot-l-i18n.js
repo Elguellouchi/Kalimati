@@ -1,6 +1,6 @@
 // lot-l-i18n.js — textes du lot L (design « clair et calme ») dans les 11 langues de Kalimati.
 // Aucun texte français dans les valeurs des huit langues du monde. Repli : français.
-// API exportée : LOT_L_LANGS, LOT_L_TEXT, lotLText.
+// Dépendances : section-i18n.js. API exportée : LOT_L_LANGS, LOT_L_TEXT, lotLText, phrasesTraduites (lu par filet-arabe.js).
 export const LOT_L_LANGS = ['fr', 'dr', 'ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
 
 import { langueEcran } from './section-i18n.js';
@@ -16,7 +16,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'Cette semaine', allGoals: 'Tous', ongoingGoals: 'En cours', doneGoals: 'Atteints',
     plus: 'de plus que la semaine dernière', minus: 'de moins que la semaine dernière', same: 'Comme la semaine dernière',
     notEnough: 'La courbe apparaîtra après 7 jours d’utilisation.', already: 'Déjà',
-    startNow: 'Commencer maintenant', later: 'Plus tard', fini: 'Fini', dayDone: 'Bravo, ta journée est finie',
   },
   dr: {
     calm: 'هدوء', pause: 'استراحة', help: 'مساعدة', pain: 'كيضرني', drink: 'نشرب',
@@ -28,7 +27,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'هاد السيمانة', allGoals: 'كولشي', ongoingGoals: 'جاري', doneGoals: 'تحقق',
     plus: 'زيادة على السيمانة اللي فاتت', minus: 'ناقص على السيمانة اللي فاتت', same: 'بحال السيمانة اللي فاتت',
     notEnough: 'الخط غادي يبان من بعد 7 أيام ديال الاستعمال.', already: 'دابا',
-    startNow: 'بدا دابا', later: 'من بعد', fini: 'سالا', dayDone: 'برافو، نهارك سالا',
   },
   ar: {
     calm: 'هدوء', pause: 'استراحة', help: 'مساعدة', pain: 'يوجعني', drink: 'أشرب',
@@ -40,7 +38,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'هذا الأسبوع', allGoals: 'الكل', ongoingGoals: 'جارٍ', doneGoals: 'محقق',
     plus: 'أكثر من الأسبوع الماضي', minus: 'أقل من الأسبوع الماضي', same: 'مثل الأسبوع الماضي',
     notEnough: 'سيظهر المنحنى بعد 7 أيام من الاستخدام.', already: 'حتى الآن',
-    startNow: 'ابدأ الآن', later: 'لاحقاً', fini: 'انتهى', dayDone: 'أحسنت، انتهى يومك',
   },
   en: {
     calm: 'Calm', pause: 'Break', help: 'Help', pain: 'It hurts', drink: 'Drink',
@@ -52,7 +49,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'This week', allGoals: 'All', ongoingGoals: 'In progress', doneGoals: 'Achieved',
     plus: 'more than last week', minus: 'fewer than last week', same: 'Same as last week',
     notEnough: 'The curve will appear after 7 days of use.', already: 'Already',
-    startNow: 'Start now', later: 'Later', fini: 'Done', dayDone: 'Well done, your day is over',
   },
   es: {
     calm: 'Calma', pause: 'Pausa', help: 'Ayuda', pain: 'Me duele', drink: 'Beber',
@@ -64,7 +60,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'Esta semana', allGoals: 'Todos', ongoingGoals: 'En curso', doneGoals: 'Logrados',
     plus: 'más que la semana pasada', minus: 'menos que la semana pasada', same: 'Como la semana pasada',
     notEnough: 'La curva aparecerá después de 7 días de uso.', already: 'Ya',
-    startNow: 'Empezar ahora', later: 'Más tarde', fini: 'Terminado', dayDone: 'Bien, tu día ha terminado',
   },
   de: {
     calm: 'Ruhe', pause: 'Auszeit', help: 'Hilfe', pain: 'Es tut weh', drink: 'Trinken',
@@ -76,7 +71,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'Diese Woche', allGoals: 'Alle', ongoingGoals: 'Laufend', doneGoals: 'Erreicht',
     plus: 'mehr als letzte Woche', minus: 'weniger als letzte Woche', same: 'Wie letzte Woche',
     notEnough: 'Die Kurve erscheint nach 7 Tagen Nutzung.', already: 'Schon',
-    startNow: 'Jetzt beginnen', later: 'Später', fini: 'Fertig', dayDone: 'Super, dein Tag ist zu Ende',
   },
   it: {
     calm: 'Calma', pause: 'Pausa', help: 'Aiuto', pain: 'Mi fa male', drink: 'Bere',
@@ -88,7 +82,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'Questa settimana', allGoals: 'Tutti', ongoingGoals: 'In corso', doneGoals: 'Raggiunti',
     plus: 'più della settimana scorsa', minus: 'meno della settimana scorsa', same: 'Come la settimana scorsa',
     notEnough: 'La curva apparirà dopo 7 giorni di uso.', already: 'Già',
-    startNow: 'Inizia ora', later: 'Più tardi', fini: 'Finito', dayDone: 'Bravo, la tua giornata è finita',
   },
   pt: {
     calm: 'Calma', pause: 'Pausa', help: 'Ajuda', pain: 'Dói-me', drink: 'Beber',
@@ -100,7 +93,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'Esta semana', allGoals: 'Todos', ongoingGoals: 'Em curso', doneGoals: 'Alcançados',
     plus: 'mais do que na semana passada', minus: 'menos do que na semana passada', same: 'Como na semana passada',
     notEnough: 'A curva aparecerá após 7 dias de uso.', already: 'Já',
-    startNow: 'Começar agora', later: 'Mais tarde', fini: 'Terminado', dayDone: 'Boa, o teu dia terminou',
   },
   nl: {
     calm: 'Rust', pause: 'Pauze', help: 'Hulp', pain: 'Het doet pijn', drink: 'Drinken',
@@ -112,7 +104,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'Deze week', allGoals: 'Alle', ongoingGoals: 'Bezig', doneGoals: 'Behaald',
     plus: 'meer dan vorige week', minus: 'minder dan vorige week', same: 'Zoals vorige week',
     notEnough: 'De curve verschijnt na 7 dagen gebruik.', already: 'Al',
-    startNow: 'Nu beginnen', later: 'Later', fini: 'Klaar', dayDone: 'Knap, je dag is klaar',
   },
   tr: {
     calm: 'Sakin', pause: 'Mola', help: 'Yardım', pain: 'Canım acıyor', drink: 'İçmek',
@@ -124,7 +115,6 @@ export const LOT_L_TEXT = {
     weekTitle: 'Bu hafta', allGoals: 'Tümü', ongoingGoals: 'Sürmekte', doneGoals: 'Başarıldı',
     plus: 'geçen haftadan fazla', minus: 'geçen haftadan az', same: 'Geçen haftayla aynı',
     notEnough: 'Eğri 7 günlük kullanımdan sonra görünecek.', already: 'Şimdiden',
-    startNow: 'Şimdi başla', later: 'Sonra', fini: 'Bitti', dayDone: 'Aferin, günün bitti',
   },
   zh: {
     calm: '安静', pause: '休息', help: '帮助', pain: '我疼', drink: '喝水',
@@ -136,7 +126,6 @@ export const LOT_L_TEXT = {
     weekTitle: '这一周', allGoals: '全部', ongoingGoals: '进行中', doneGoals: '已达成',
     plus: '比上周多', minus: '比上周少', same: '和上周一样',
     notEnough: '使用 7 天后会显示曲线。', already: '已经',
-    startNow: '现在开始', later: '稍后', fini: '完成', dayDone: '真棒，你的一天结束了',
   },
 };
 

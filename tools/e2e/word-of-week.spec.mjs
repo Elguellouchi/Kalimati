@@ -57,9 +57,10 @@ for (const mode of ['contenu relu', 'contenus non relus affichés']) {
     await expect(box.locator('.wow-word')).toHaveText('Encore');
     await expect(box.locator('.wow-games li')).toHaveCount(3);
     await expect(box.locator('.wow-pending')).toHaveText('En attente de relecture');
-    // L7-06 : choix libre dans la liste et « Mot suivant ».
-    await expect(box.locator('#wow-word-choice')).toHaveCount(1);
-    await expect(box.getByRole('button', { name: /Mot suivant/ })).toBeVisible();
+    // L7-06 : choix libre et « Mot suivant » seulement s'il y a plusieurs fiches (Lot AL, A19-31 : avec une seule, ces boutons ne faisaient rien).
+    await expect(box.locator('#wow-word-choice')).toHaveCount(0);
+    await expect(box.getByRole('button', { name: /Mot suivant/ })).toHaveCount(0);
+    await expect(box.locator('.wow-why')).toContainText('Un mot court et très utile');
     // L7-09 : la vidéo de jeu est proposée et reste dans le téléphone.
     await expect(box.locator('details.wow-video summary')).toHaveText('🎥 Filmer 5 minutes de jeu');
     // L7-05 : compteur de la semaine tiré du journal.
@@ -72,6 +73,10 @@ for (const mode of ['contenu relu', 'contenus non relus affichés']) {
     await expect(lit).toBeVisible();
     const outline = await lit.evaluate((el) => getComputedStyle(el).outlineWidth);
     expect(outline).toBe('3px');
+
+    // Lot AL (A19-26) : ce bouton referme le cadenas, pour que toucher la carte dise le mot au lieu d'ouvrir l'éditeur.
+    await expect(page.locator('body')).not.toHaveClass(/parent/);
+    await unlockParent(page);
 
     // L7-08 : la page « Vos questions » montre 4 réponses et leurs sources.
     await page.locator('#spaces .space-btn').first().click();
