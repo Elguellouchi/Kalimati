@@ -49,7 +49,7 @@ async function main() {
   };
 
   const files = ['app.js', 'db.js', 'speech.js', 'editor.js', 'sw.js', 'style.css', 'modules/languages.js', 'modules/amazigh-lexicon.js',
-    'modules/amazigh-lexicon-data.js', 'modules/morphology.js', 'modules/morphology-data.js', 'modules/eye-and-packs.js', 'modules/voice-packs.js', 'modules/dashboard.js', 'tools/generate-amazigh-voices.py'];
+    'modules/amazigh-lexicon-data.js', 'modules/morphology.js', 'modules/morphology-data.js', 'modules/eye-and-packs.js', 'modules/voice-packs.js', 'modules/dashboard.js', 'modules/dashboard-voix.js', 'tools/generate-amazigh-voices.py'];
 
   await check('Aucun secret dans les fichiers touchés', () => {
     const forbidden = [/service_role/i, /sb_secret_/i, /sk-proj-/i, /sk-live-/i, /OPENAI_API_KEY\s*=/, /AIza[0-9A-Za-z_-]{20}/];

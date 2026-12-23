@@ -132,6 +132,7 @@ const FILES = [
   './modules/conjugaison.js', './modules/genre-enfant.js', './modules/section-i18n-monde.js', // Lot AL (A19)
   './modules/enregistrer.js', './modules/textes-enfant-monde.js', './modules/ce-qui-part.js', // Lot AL (A20)
   './modules/mots-lieux.js',
+  './modules/dashboard-voix.js', './modules/progres-chiffres.js', // Lot AL (A16)
 ];
 
 // v9.1 : pictogrammes Mulberry et émojis OpenMoji (liste dans assets/manifest.json), réutilisés depuis l'ancien cache.

@@ -175,7 +175,7 @@ export const TEXTES = [
   ['Toucher encore : cette routine reprend ses étapes d’origine (vos voix et vos photos restent)', 'اضغطوا مرة أخرى: يسترجع هذا البرنامج خطواته الأصلية (تبقى أصواتكم وصوركم محفوظة)'],
   // Lot AL (A19) : fille ou garçon, conjugaison
   ['Votre enfant est une fille ou un garçon ?', 'هل طفلكم بنت أم ولد؟', 'بنت ولا ولد؟'], ['Pour dire « contente » ou « content ».', 'لنقول « سعيدة » أو « سعيد ».', 'باش نقولو « فرحانة » ولا « فرحان ».'],
-  ['À choisir', 'اختاروا'], ['Pourquoi ?', 'لماذا؟', 'علاش؟'], ['Comment ?', 'كيف؟', 'كيفاش؟'], ['Lequel ?', 'أي واحد؟', 'أش من واحد؟'], // mots du lexique
+  ['Pourquoi ?', 'لماذا؟', 'علاش؟'], ['Comment ?', 'كيف؟', 'كيفاش؟'], ['Lequel ?', 'أي واحد؟', 'أش من واحد؟'], // mots du lexique
   ['Un mot court et très utile : il permet de demander la suite d’un jeu, d’un câlin ou d’une chanson.', 'كلمة قصيرة ومفيدة جدا: بها يطلب الطفل المزيد من لعبة أو حضن أو أغنية.', 'كلمة قصيرة ونافعة بزاف: بها الطفل كيطلب المزيد من اللعب ولا الحضنة ولا الأغنية.'],
   ['Une vidéo est déjà gardée. Touchez « Enregistrer la vidéo » pour la remplacer.', 'هناك فيديو محفوظ من قبل. اضغطوا على « حفظ الفيديو » لتعويضه.', 'كاين فيديو محفوظ من قبل. كبسو على « حفظ الفيديو » باش تبدلوه.'],
   ['Choix gardé. Le filtre se voit seulement avec le thème Doux.', 'تم حفظ الاختيار. يظهر المرشح فقط مع المظهر « هادئ ».'],
