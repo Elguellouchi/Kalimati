@@ -488,7 +488,8 @@ const VARIANT_ALIASES = {
 };
 
 // Lot AK : formulations dites à voix haute qui attendent leur enregistrement. L'enlever d'ici quand le son arrive (test L AK-09).
-const SANS_SON = new Set(['نشوفو بشوية', 'نعاودو بشوية.', 'نجمعو التصاور واحدة واحدة ف الصنادق.']);
+// Vide depuis le 11e passage (23/12) : toutes les formulations ont leur son.
+const SANS_SON = new Set();
 function variantTx(kind, table, fr, langue, stage, turn) {
   const lang = langueEcran(langue);
   const key = String(fr === undefined || fr === null ? '' : fr);

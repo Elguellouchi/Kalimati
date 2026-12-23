@@ -55,8 +55,8 @@ await essai(25, 'sans réponse du parent, chaque écran garde sa forme d’avant
   langue('fr'); assert.equal((await histoire('fr', 'docteur')).at(-1), 'C’est fini ! Je suis fière de moi.'); assert.deepEqual(ronds('fr'), ['Content', 'Triste', 'En colère', 'Peur', 'Fatigué']);
 });
 for (const [genre, dr, humeur, latin, fr, bravo, enfant] of [
-  ['boy', MOTS_GARCON, ['فايق ومزيان', 'فايق ومقلق', 'مرتاح ومزيان', 'عيان وحزين'], ['Fer7an', 'Hazine', 'Mqele9', 'Khayef', '3yan', 'Hadi', 'Kayderni', 'Fakhour'], 'Réveillé et bien', 'fier', 'ولدي'],
-  ['girl', MOTS_FILLE, ['فايقة ومزيانة', 'فايقة ومقلقة', 'مرتاحة ومزيانة', 'عيانة وحزينة'], ['Fer7ana', 'Hazina', 'Mqel9a', 'Khayfa', '3yana', 'Hadya', 'Kayderni', 'Fakhoura'], 'Réveillée et bien', 'fière', 'بنتي'],
+  ['boy', MOTS_GARCON, ['فايق ومزيان', 'فايق ومقلق', 'مرتاح ومزيان', 'عيان وحزين'], ['Fer7an', 'Hazine', 'Mqele9', 'Khayef', '3yan', 'Hadi', 'Kayderni', 'Fakhour'], ['Réveillé et bien', 'Réveillé et énervé', 'Posé et bien', 'Fatigué et triste'], 'fier', 'ولدي'],
+  ['girl', MOTS_FILLE, ['فايقة ومزيانة', 'فايقة ومقلقة', 'مرتاحة ومزيانة', 'عيانة وحزينة'], ['Fer7ana', 'Hazina', 'Mqel9a', 'Khayfa', '3yana', 'Hadya', 'Kayderni', 'Fakhoura'], ['Réveillée et bien', 'Réveillée et énervée', 'Posée et bien', 'Fatiguée et triste'], 'fière', 'بنتي'],
 ]) await essai(25, genre === 'boy' ? 'un garçon : tout au masculin' : 'une fille : tout au féminin', async () => {
   await G.setChildGender(genre);
   langue('dr'); assert.deepEqual(mots('dr'), dr, 'studio et quadrillage'); assert.deepEqual(humeurs('dr'), humeur); assert.equal(S.tx('childPlaceholder', 'dr'), enfant);
@@ -64,7 +64,7 @@ for (const [genre, dr, humeur, latin, fr, bravo, enfant] of [
   const cases = moodMeterView({ lang: 'dr' }, { wordOf: (e) => E.motEmotion(e, 'dr') }); assert.deepEqual(texteDe('.mood-name', cases).map((t) => t.replace(/^\P{L}+/u, '')), humeur);
   for (const mot of dr.filter((m) => m !== 'هادية')) assert.ok(aSaVoix(mot), `${mot} : dit par un son enregistré`);
   langue('dr', 'latin'); assert.deepEqual(mots('dr'), latin, 'lettres latines');
-  langue('fr'); assert.equal(humeurs('fr')[0], fr); assert.equal(ronds('fr')[0], genre === 'boy' ? 'Content' : 'Contente'); assert.equal(C.clinicT('lifeSlot2', 'fr'), genre === 'boy' ? 'Où je suis allé' : 'Où je suis allée');
+  langue('fr'); assert.deepEqual(humeurs('fr'), fr); assert.equal(ronds('fr')[0], genre === 'boy' ? 'Content' : 'Contente'); assert.equal(C.clinicT('lifeSlot2', 'fr'), genre === 'boy' ? 'Où je suis allé' : 'Où je suis allée');
   assert.equal((await histoire('fr', 'docteur')).at(-1), `C’est fini ! Je suis ${bravo} de moi.`); assert.match((await histoire('fr', 'fratrie_jeu'))[1], genre === 'boy' ? /^Chacun son/ : /^Chacune son/);
   langue('ar'); assert.equal(ronds('ar')[0], genre === 'boy' ? 'سعيد' : 'سعيدة'); langue('es'); assert.equal(ronds('es')[4], genre === 'boy' ? 'Cansado' : 'Cansada');
 });
@@ -79,7 +79,7 @@ await essai(25, 'la phrase du parent et ce qui est rangé dans le téléphone ne
 });
 
 await essai('24 et 28', 'les textes qui attendent leur son : liste fermée, chacun vraiment utilisé, aucun déjà enregistré', () => {
-  const code = ['content', 'contenu-arabe', 'ex-academic', 'ex-hygiene', 'ex-i18n', 'ex-online', 'friends', 'phrases-darija', 'section-i18n', 'section-i18n-dr-ar', ...Array.from({ length: 11 }, (_, i) => `textes-ar-${i + 1}`)]
+  const code = ['atelier-demo', 'content', 'contenu-arabe', 'ex-academic', 'ex-hygiene', 'ex-i18n', 'ex-online', 'friends', 'phrases-darija', 'section-i18n', 'section-i18n-dr-ar', ...Array.from({ length: 11 }, (_, i) => `textes-ar-${i + 1}`)]
     .map((f) => lire(`modules/${f}.js`)).join('\n').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"()]/g, ' ').replace(/\s+/g, ' ');
   const sons = new Set(Object.values(JSON.parse(lire('voix/index.json')).dr));
   assert.equal(new Set(EN_ATTENTE).size, EN_ATTENTE.length); assert.deepEqual(EN_ATTENTE.filter((t) => !code.includes(t)), [], 'textes de la liste que l’application ne montre plus');

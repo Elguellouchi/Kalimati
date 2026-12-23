@@ -69,7 +69,7 @@ export const TEXTES = [
   ["Bravo, jusqu'à {0} !","أحسنت، وصلت إلى {0}!"],
   ["Compte à rebours terminé !","انتهى العد التنازلي!"],
   ["Jusqu'à {0} !","وصلت إلى {0}!"],
-  ["Compte à rebours depuis 10","نعدّ تنازليا من 10"],
+  ["Compte à rebours depuis 10","نعدّ تنازليا من 10","نحسبو من عشرة حتى لواحد"],
   ["Commence à {0}","نبدأ من {0}"],
   ["Récitation complète ✅","عد كامل ✅"],
   ["Incomplète 🌱","غير كامل 🌱"],

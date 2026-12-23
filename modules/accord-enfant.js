@@ -18,9 +18,9 @@ const choisir = (paire) => {
 const ECRAN = {
   fr: {
     moodYellow: ['☀️ Réveillé et bien', '☀️ Réveillée et bien'],
-    moodRed: ['🌋 Réveillé et difficile', '🌋 Réveillée et difficile'],
+    moodRed: ['🌋 Réveillé et énervé', '🌋 Réveillée et énervée'],
     moodGreen: ['🌿 Posé et bien', '🌿 Posée et bien'],
-    moodBlue: ['🌧️ Posé et difficile', '🌧️ Posée et difficile'],
+    moodBlue: ['🌧️ Fatigué et triste', '🌧️ Fatiguée et triste'],
   },
   dra: {
     moodYellow: ['☀️ فايق ومزيان', '☀️ فايقة ومزيانة'],

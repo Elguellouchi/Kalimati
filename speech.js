@@ -185,7 +185,7 @@ export function direBientot(words, options = {}, ms = 300) {
 // Lot AL (A03-06, A03-07) : « await speak(...) » rend COUPE quand le son a été coupé exprès : la suite ne doit pas être dite.
 export { COUPE };
 // Lot AF : en darija, la vraie voix (Achird) passe avant celle du téléphone. Une phrase qui n'est pas
-// enregistrée d'un bloc est dite morceau par morceau (« قيس التصويرة » + « بوط ») avec les sons qui existent.
+// enregistrée d'un bloc est dite morceau par morceau (« قيس التصويرة » + « بوط ») avec les sons qui existent. Enregistrée d'un bloc, elle n'est jamais coupée, même avec « D.1 » au milieu.
 // evite : adresse d'un son qui vient d'échouer sur la carte ; il n'est pas attendu une deuxième fois.
 async function direTexte(dit, { lang: demandee, rate = RATE, enFrancais = false, duParent = false, evite = null } = {}) {
   if (!/[\p{L}\p{N}]/u.test(String(dit || ''))) return undefined; // Lot AF : un dessin seul ne se lit pas
@@ -199,7 +199,7 @@ async function direTexte(dit, { lang: demandee, rate = RATE, enFrancais = false,
   const text = lang === 'fr' ? words : arabicText(words, child);
   // Lot AE : un nombre seul n'a pas de lettres ; en darija et en arabe, il est dit par la voix arabe.
   const plain = wantsArabic(child) && !LETTRE_LATINE.test(text);
-  const runs = scriptRuns(text, lang || (text !== words || plain ? 'ar' : 'fr'));
+  const runs = child === 'dr' && lang !== 'fr' && darijaFile(text) ? [{ text, lang: 'ar' }] : scriptRuns(text, lang || (text !== words || plain ? 'ar' : 'fr'));
   if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
   for (const run of runs) {
     if (arabe && run.lang === 'fr' && !duParent && !texteDuParent(run.text)) { noterFrancais(run.text, child); continue; }

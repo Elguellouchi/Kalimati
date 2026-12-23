@@ -42,8 +42,8 @@ export const CONSIGNES = Object.freeze({
     dr: 'ناخدو مقطع ونحطوه فالمكان الصحيح، على ترتيب الكلمة.',
   },
   ecriture: {
-    fr: 'Choisis une forme et trace lentement. La tolérance est large : le trait peut passer à côté.',
-    dr: 'نختارو شكل ونرسموه بشوية. السماح واسع: الخط يقدر يعدي من الجناب.',
+    fr: 'Choisis une forme et trace lentement. Ce n’est pas grave si le trait sort un peu.',
+    dr: 'نختارو شكل ونرسموه بشوية. ماشي مشكل إلا خرج الخط شوية.',
   },
 });
 

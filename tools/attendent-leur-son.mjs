@@ -3,6 +3,5 @@
 // Tant qu'il reste une ligne, cette version ne doit pas être publiée : la voix du téléphone dirait ces mots à la place d'Achird.
 // Utilisé par : test-lot-ad, test-lot-ak, test-lot-al-donnees, test-reponses-w.
 export const ATTENDENT_LEUR_SON = {
-  'w-besoins-pipi': 'پيپي',
 };
 export const TEXTES_ATTENDUS = [...new Set(Object.values(ATTENDENT_LEUR_SON))];

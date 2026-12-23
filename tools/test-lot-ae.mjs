@@ -158,8 +158,11 @@ for (const file of ['modules/game-words-dr.js', 'voix/index.json', ...fs.readdir
 const { GAME_WORDS_DR } = await load('modules/game-words-dr.js');
 const { LEXIQUE } = await load('modules/lexique-data.js');
 const AUTRE_LETTRE = /(?![\u0600-\u06FF])\p{L}/u;
+// Le code d'un exercice (« D.1 ») s'écrit pareil dans toutes les langues : c'est le seul texte latin admis, seul et entier.
+const sansCode = (t) => t.replace(/(?<![\p{L}\p{N}])[A-Z]\.\d{1,2}(?![\p{L}\p{N}])/gu, '');
 assert.ok(AUTRE_LETTRE.test('بلاфон') && AUTRE_LETTRE.test('بلاfون') && !AUTRE_LETTRE.test('بلافون'), 'le contrôle reconnaît une lettre étrangère');
+assert.ok(!AUTRE_LETTRE.test(sansCode('محاولة D.1 مسجلة')) && AUTRE_LETTRE.test(sansCode('بلاD.1فون')) && AUTRE_LETTRE.test(sansCode('محاولة D مسجلة')), 'seul un code d’exercice entier est admis');
 const motsArabes = [...Object.values(GAME_WORDS_DR).map((x) => x[0]), ...LEXIQUE.words.flatMap((w) => [w.drAr, w.arStandard]), ...Object.values(voices.dr)].filter(Boolean);
 assert.ok(motsArabes.length > 4000, `${motsArabes.length} mots lus`);
-for (const mot of motsArabes) assert.doesNotMatch(mot, AUTRE_LETTRE, `lettre étrangère dans « ${mot} »`);
+for (const mot of motsArabes) assert.doesNotMatch(sansCode(mot), AUTRE_LETTRE, `lettre étrangère dans « ${mot} »`);
 ok('L AE-12 — pas de lettre étrangère dans les mots darija');

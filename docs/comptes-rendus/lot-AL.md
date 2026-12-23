@@ -65,25 +65,31 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 - Applications iPhone et Android : fabriquées sans erreur par GitHub avec la 11.07.
 - 134 jeux sur 134 ouverts et joués dans une page simulée : 5 628 parties, 0 plantage.
 
-## Sons du 10e passage (branche `sons-en-attente-11.07` seulement)
-- Aziz a écouté 377 sons le 23/12, en deux fois (20:51 et 21:54) : 327 acceptés, 50 à refaire (11e passage).
-- Les 813 sons acceptés à ce jour sont livrés à l'octet près (`tools/sons-valides.json`). Pour les nouveaux, seul le volume a bougé, sans recompression.
+## Sons des 10e, 11e et 12e passages (branche `sons-en-attente-11.07` seulement)
+- 10e passage, le 23/12 (20:51 et 21:54) : 377 sons écoutés, 327 acceptés, 50 à refaire.
+- 11e passage, le 23/12 (23:12 et 23:17) : 56 sons acceptés sur 57. La phrase de l'atelier dessin a changé de mots.
+- 12e passage, le 23/12 (23:23) : la nouvelle phrase de l'atelier dessin est acceptée.
+- Les 870 sons acceptés à ce jour sont livrés à l'octet près (`tools/sons-valides.json`). Pour les nouveaux, seul le volume a bougé, sans recompression.
 - « se lever », « revenir », « rendre », « continuer » et « tonnerre » se servaient du son d'une autre carte, qui a changé de mot : ce son est maintenant le leur.
-- « طين » est à refaire : la paire تين / طين reste cachée en darija (`SONS_A_REFAIRE`, modules/ortho-mots-arabe.js).
-- Six groupes de tri (boissons, insectes, dans le ciel, instruments, pour les pieds, secours) et deux verbes du jeu C.9 (« colle », « téléphone ») reviennent en darija : leur son est arrivé.
-- Jeu E.6 : « voix forte » est acceptée, « voix douce » est à refaire. Les deux exemples restent dits comme avant tant que la deuxième manque.
+- « Baignoire » : le jeu et la carte ont le même son accepté. « Boulangerie » : la carte du lexique prend le son accepté du jeu (même mot).
+- « طين » est accepté : la paire تين / طين revient en darija. Les six groupes de tri et les deux verbes de C.9 sont revenus aussi.
+- Jeu E.6 : « voix douce » et « voix forte » sont acceptées toutes les deux, et dites en darija.
+- Une phrase enregistrée d'un bloc n'est plus coupée quand elle contient un code latin (« D.1 ») : avant, `speak` la coupait et le téléphone la disait.
 
-## Mots donnés par Aziz le 23/12 (21:59 à 22:05)
+## Mots donnés par Aziz le 23/12 (21:59 à 23:20)
 - Compter : نحسبو. Ranger : نجمعو (نرتبو reste pour « mettre dans l'ordre »). Câlin : تعنيقة. En prenant son temps : بشوية.
 - « Touche d'abord l'image » devient « Montre d'abord l'image » : نوريو التصويرة فالأول. Le français et l'arabe du jeu C.3 suivent, en ligne et hors ligne.
-- « Mon énergie et mon cœur » : فايق ومقلق et عيان وحزين (فايقة ومقلقة et عيانة وحزينة pour une fille). Le français ne change pas.
-- Trois formulations de ces mots attendent leur son : le jeu en prend une autre en attendant (`SANS_SON`, modules/ex-i18n.js).
+- Compte à rebours de R.3 : نحسبو من عشرة حتى لواحد.
+- Atelier dessin : نختارو شكل ونرسموه بشوية. ماشي مشكل إلا خرج الخط شوية. En français : « Ce n'est pas grave si le trait sort un peu. »
+- « Mon énergie et mon cœur » : فايق ومقلق et عيان وحزين (فايقة ومقلقة et عيانة وحزينة pour une fille). En français : « Réveillé et énervé », « Fatigué et triste ».
+- La phrase sous les cases ne dit plus « difficile » : « À gauche ça ne va pas, à droite ça va bien. » Elle est écrite, jamais dite. Aziz n'a pas choisi ces mots-là.
+- Les deux cases et la phrase suivent dans les 8 autres langues et en arabe classique : 27 textes à relire par un natif (« A_RELIRE_PAR_UN_NATIF_11.07.csv », dossier partagé, choix-74).
 
 ## Sons qui manquent encore
-- 57 textes darija : 28 sans aucun son, 5 dits en morceaux enregistrés, 24 qui gardent un ancien son jamais accepté. 5 textes français aussi.
-- Les 57 sont dans le 11e passage. 5 d'entre eux n'étaient dans aucun passage avant le 23/12, 22:22 : le compte à rebours de R.3, « ranger le dessin » (N.3) et trois notes d'atelier.
-- « Ranger le dessin » se dit نجمع الرسم ديالي. La note des trois ateliers est réécrite. Le compte à rebours de R.3 et la phrase sous les cases d'humeur attendent l'avis d'Aziz.
-- La liste, avec les identifiants : « SONS_ENCORE_ABSENTS.csv » (dossier partagé, choix-74).
+- Darija : aucun dans la liste des réponses d'Aziz. Les 134 jeux, ouverts huit fois chacun dans une page simulée, ne demandent plus la voix du téléphone.
+- Français : 9 textes (autre voix, lot à part), dont les quatre formes des deux cases d'humeur.
+- Les textes encore en arabe classique dans le mode darija (224, tableau « ARABE_CLASSIQUE_PAR_ECRAN ») ne sont pas dans ce lot.
+- La liste : « SONS_ENCORE_ABSENTS.csv » (dossier partagé, choix-74).
 
 ## Vérifié sur quels appareils
 Aucun vrai téléphone, aucune vraie imprimante, aucun vrai compte, aucun son écouté (seuls les fichiers sont comparés). Pages simulées et navigateurs de GitHub seulement.

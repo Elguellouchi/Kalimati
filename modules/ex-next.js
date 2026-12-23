@@ -389,9 +389,9 @@ const e5 = coachGame('E.5', (rand, p) => {
   const words = p.level <= 300 && AR.inArabic() ? ph.words.slice(1) : ph.words;
   return { item: ph.id, body: [...showSequence(words.map((w, i) => [i === words.length - 1 ? ph : '', w]))], labels: { plus: 'Phrase répétée ✅' } };
 });
-// 11.07 (réponse 6) : l'exemple « voix douce » et l'exemple « voix forte » seront deux vrais sons, l'un dit doucement, l'autre dit fort, sans
-// toucher au volume. Textes attendus dans voix/index.json : « صوت خافت. صباح الخير! » et « صوت قوي. صباح الخير! » (darija),
-// « Voix douce. Bonjour ! » et « Voix forte. Bonjour ! » (français). Tant qu'il en manque un, les deux exemples restent dits comme avant.
+// 11.07 (réponse 6) : l'exemple « voix douce » et l'exemple « voix forte » sont deux vrais sons, l'un dit doucement, l'autre dit fort, sans
+// toucher au volume. En darija, les deux sont là : « صوت خافت. صباح الخير! » et « صوت قوي. صباح الخير! ». En français, « Voix douce. Bonjour ! » et
+// « Voix forte. Bonjour ! » sont attendus. Tant qu'il en manque un, les deux exemples restent dits comme avant.
 const exemple = (text) => `${text}. Bonjour !`;
 const PAIRE = ['Voix douce', 'Voix forte'];
 const direExemple = (text, opts) => {

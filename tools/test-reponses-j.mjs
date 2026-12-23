@@ -174,7 +174,7 @@ const avecSons = (sons, un = '') => {
   controles += Number(/CONTROLES (\d+)/.exec(r.stdout)[1]);
   return r.stdout.split('\n').filter((x) => x.startsWith('DEFAUT ')).map((x) => x.slice(7));
 };
-const plusTard = [...avecSons(SONS_PLUS_TARD), ...avecSons({ dr: { 'essai-doux': SONS_PLUS_TARD.dr['essai-doux'], 'dit-c335478f': null } }, 'oui')];
+const plusTard = [...avecSons(SONS_PLUS_TARD), ...avecSons({ dr: { 'essai-doux': SONS_PLUS_TARD.dr['essai-doux'], 'dit-f842019c': null, 'dit-c335478f': null } }, 'oui')];
 const defautsPlusTard = (n) => { plusTard.filter((x) => x.startsWith(`${n} :`) || /^2, 3/.test(x)).forEach((x) => erreurs.push(x)); };
 
 // ---------- Réponse 2 ----------
@@ -276,8 +276,8 @@ await reponse(5, 'dix jeux disent leur consigne dès l’ouverture, une seule fo
 await reponse(6, 'E.6 : deux vrais sons, voix douce et voix forte, quand ils arrivent', async () => {
   await langue('dr');
   const e = await exemples('dr');
-  verifier(e.douce?.length && e.forte?.length && [...e.douce, ...e.forte].every((x) => x.voix === 'dr'), '6 : en attendant, les deux exemples sont dits par Achird');
-  verifier([...e.douce, ...e.forte].every((x) => x.id !== 'dit-c335478f') || e.douce.some((x) => x.id === 'dit-f842019c'), '6 : « voix forte » est prise sans « voix douce »');
+  verifier(e.douce?.map((x) => x.id).join() === 'dit-f842019c' && e.forte?.map((x) => x.id).join() === 'dit-c335478f', '6 : en darija, les deux sons acceptés par Aziz, un pour chaque exemple');
+  verifier(e.douce?.[0].volume === e.forte?.[0].volume, '6 : le volume ne doit pas être réglé');
   defautsPlusTard(6);
 });
 

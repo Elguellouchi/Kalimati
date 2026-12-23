@@ -143,7 +143,7 @@ export const TX_DR = {
   // (section-i18n-dr-ar.js), à relire par Aziz. Écrit à la main : à garder si le fichier est régénéré.
   'moodTitle': '🧭 Ta9ti w 9elbi',
   'moodAsk': 'Kifach kan7ess f rassi daba?',
-  'moodAxes': 'Lfo9 jismi faye9, lte7t jismi merta7. F liser s3ib, f limen zwin.',
+  'moodAxes': 'Lfo9 jismi faye9, lte7t jismi merta7. F liser machi mezyan, f limen mezyan.',
   'moodYellow': '☀️ Fay9a w mezyana',
   'moodRed': '🌋 Fay9a w mqel9a',
   'moodGreen': '🌿 Merta7a w mezyana',
