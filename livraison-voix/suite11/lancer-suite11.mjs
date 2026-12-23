@@ -1,4 +1,4 @@
-// lancer-suite11.mjs — Onzième passage : les 54 sons à refaire, envoyés bruts (wav) à Claude, qui les nettoie.
+// lancer-suite11.mjs — Onzième passage : les 59 sons à faire, envoyés bruts (wav) à Claude, qui les nettoie.
 // Aucune conversion sur ce PC. Lance : node lancer-suite11.mjs   (relançable : un essai déjà fait n'est jamais refait)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ function envoyer() {
   const faits = new Map(lire(path.join(SORTIE, 'journal.jsonl')).map((j) => [j.fichier, j])); // un essai repris compte une seule fois
   for (const j of faits.values()) {
     const son = path.join(SORTIE, 'sons', j.fichier || '-');
-    if (j.statut === 'ÉCHEC' || !fs.existsSync(son) || fs.statSync(son).size > 900000) continue;
+    if (j.statut === 'ÉCHEC' || !fs.existsSync(son) || fs.statSync(son).size > 2500000) continue;
     if (!fs.existsSync(path.join(DEPOT, j.fichier))) fs.copyFileSync(son, path.join(DEPOT, j.fichier));
     index.push({ cle: j.cle, texte: j.texte, ids: j.ids, fichier: j.fichier, transcription: j.transcription, parlee: j.parlee, alertes: j.alertes });
   }
