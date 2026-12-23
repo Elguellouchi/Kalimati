@@ -20,7 +20,7 @@ const pkg = JSON.parse(read('package.json'));
 has(dashboard, /\$\{formatNumber\(started, lang\)\}\/\$\{formatNumber\(goals\.length, lang\)\}/,
   'le nombre d’objectifs en cours doit garder son dénominateur');
 has(dashboard, /kpi-period/, 'chaque bloc KPI doit afficher sa période');
-has(dashboard, /Trimestre en cours · essais du jour/, 'la période du PEI doit être écrite');
+has(dashboard, /Depuis le début du suivi · essais du jour/, 'la période du PEI doit être écrite'); // Lot AL (A16-37) : le compte part du début, pas du trimestre
 has(dashboard, /Depuis le début du suivi · niveau actuel/, 'la période ABLLS-R doit être écrite');
 has(dashboard, /Période : essais du jour, courbe sur 7 jours, objectifs depuis le début du suivi\./,
   'l’écran Progrès doit annoncer sa période');

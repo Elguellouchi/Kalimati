@@ -38,6 +38,7 @@ const ROLE_NAMES = {
   parents: 'Famille',
   teacher: 'École / AVS',
   avs: 'Auxiliaire de vie (AVS)',
+  ortho: 'Orthophoniste', // Lot AL (A06-50)
 };
 const ENV_NAMES = { clinic: '🧩 Cabinet', home: '🏠 Maison', school: '🏫 École' };
 const MAX_SNAPSHOTS = 12;

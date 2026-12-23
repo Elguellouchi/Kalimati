@@ -358,7 +358,7 @@ const estNouvelle = (s, id) => helpDelayFor(s, id, { baseSec: 5, stage: 6 }) ===
   const home = gc.goalChartData(trials, 'A', { days: 2, today: '2026-12-15', environment: 'home', intervenant: 'parents' });
   assert.equal(home.total, 2, 'filtres lieu et intervenant');
   const svg = gc.goalChartSvg(all);
-  assert.match(svg, /moteur R1/);
+  assert.match(svg, /nouveau calcul/); // Lot AL (A16-42) : « moteur R1 » ne disait rien à une famille
   assert.match(svg, /aria-label/);
   assert.match(svg, /journée difficile/);
   const tips = gc.decisionTips(trials, { goalId: 'A' });

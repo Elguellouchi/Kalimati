@@ -1,7 +1,7 @@
 // Fichier : modules/dashboard.js
 // Rôle : écran Progrès PEI (objectifs ABLLS-R), accès Réseau, Partage Équipe et Console Super-Admin.
 // Version : v10.62 (Lot 17) — écran de synchro lu depuis cloud-cohort.js.
-// Dépendances : aba.js, spaces.js, levels.js, ex-*.js, admin-files.js, cloud-cohort.js, voice-packs.js, error-log.js.
+// Dépendances : aba.js, spaces.js, levels.js, ex-*.js, admin-files.js, cloud-cohort.js, dashboard-voix.js, progres-chiffres.js, error-log.js.
 // API exportée : dashboardScreen.
 // État partagé : state.* en lecture via l'objet app/nav.
 // Journal : LOG_TYPES.JS_RUNTIME (zones safePart). Tests : tools/e2e/*.spec.mjs.
@@ -9,36 +9,38 @@
 import { getChildGender, setChildGender } from './morphology.js';
 import * as db from '../db.js';
 import { h, btn, dayKey, addDays, percent, svgNode } from './util.js';
+import { septJours, semaineDesMots, moyenneParJour } from './progres-chiffres.js'; // Lot AL (A16) : les calculs, à part
 import { iconLabel, uiIcon } from './ui-icons.js';
 import { visualStyleBox, textDisplayBox, aboutBox, speechCloudBox, onlineImagesBox } from './about.js';
 import { friendsSettingsBox } from './friends.js';
 import { cloudSyncAndCohortBox } from './cloud-cohort.js';
 import { eyeTrackingAndPacksBox } from './eye-and-packs.js';
-import { availableVoices, setPreferredVoice, speak } from '../speech.js';
+import { voiceSettingsBox, darijaScriptBox, amazighScriptBox, amazighVoicePacksBox } from './dashboard-voix.js';
 import { profile, saveProfile, firstName } from './aba.js';
 import { SECTIONS, GOALS, goalsOf, sortedGoals } from './goals.js';
 import { formatNumber, formatTime, formatDate, localeFor } from './intl-format.js';
 import { calculateUtteranceStats } from './utterance-stats.js';
-import { reinforcerStats, accidentStats } from './progress.js';
+import { reinforcerStats, accidentStats, accidentSentence } from './progress.js';
 import { evaluateAll, statusChip } from './spaces.js';
 import { matrixTable } from './ex-social.js';
 import { levelOf } from './levels.js';
-import { abcSummaryCard, abcScreen } from './ex-abc.js';
+import { abcSummaryCard, abcScreen, csvCell } from './ex-abc.js';
 import { orthoSummaryCard, orthoReportScreen } from './ortho-report.js';
 import { getAtecHistory, atecSummaryCard, atecScreen } from './atec.js';
 import { parentBetaSettingsBox } from './admin-files.js';
-import { LANGS, isAmazighLang, isAmazighScript, AMAZIGH_SCRIPTS, DARIJA_SCRIPTS, isDarijaScript, getDarijaScript } from './languages.js';
-import { getInstalledVoicePacks, downloadAmazighVoicePack, removeAmazighVoicePack, exportDouarVoicePack, importDouarVoicePack } from './voice-packs.js';
+import { getDarijaScript } from './languages.js';
 import { deliverBackup } from '../backup.js';
-import { errorLogSettingsBox } from './error-log.js';
 import { getStoragePersistedStatus, requestPersistentStorage } from './storage-persist.js';
 import { networkModeBox } from './team-mode.js';
-import { isStudyMode, studyModeBox } from './study-mode.js';
+import { studyModeBox } from './study-mode.js';
 import { followupShareBox } from './followup.js';
 import { getTimerShowNumbers, setTimerShowNumbers, TIMER_SETTING_KEY } from './timer.js';
-import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { LOG_TYPES, logDiagnostic, errorLogSettingsBox } from './error-log.js';
 import { openAboutMeEditor } from './about-me.js';
 import { goalReportsBox, lotRSettingsBox } from './goal-report.js';
+import { recordSwitch } from './goal-charts.js';
+import { imprimerFeuille } from './impression.js';
+import { arabicText } from './ecran-arabe.js';
 import { lotLText } from './lot-l-i18n.js';
 import { updateBox } from './app-update.js';
 import { kidShortcutsSettingsBox } from './kid-requests.js'; // Lot L (L1.2) : les trois raccourcis de l'enfant
@@ -57,6 +59,16 @@ import { briefProgressSection } from './brief-view.js';
 import { activityDaysOf } from './brief-data.js';
 import { briefT } from './brief-i18n.js';
 
+const noter = (code, error = null) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}${error ? `:${error.name || 'error'}` : ''}`, { module: 'modules/dashboard.js', sev: 'warn' });
+const PAS_ENREGISTRE = 'Pas enregistré. Réessayez.';
+
+// Lot AL (A16-45) : ces trois réglages changent les résultats de l'enfant : chaque changement va au journal, avec un repère sur les courbes.
+const REGLAGES_SUIVIS = [
+  ['fastClimb', 'montee-rapide', (v) => v !== false],
+  ['hintDelaySec', 'aide-visuelle', (v) => Number(v ?? 5)],
+  ['fixedChoiceCount', 'nombre-images', (v) => String(v ?? 'auto')],
+];
+
 function profileForm() {
   const fields = [['name', 'Prénom de l’enfant'], ['age', 'Âge (ex. 8 ans)'], ['father', 'Prénom du papa'], ['mother', 'Comment l’enfant appelle sa maman'], ['sister', 'Prénom de la sœur ou du frère'], ['psy', 'Prénom de la psychologue / thérapeute'], ['city', 'Ville']];
   const inputs = Object.fromEntries(fields.map(([key]) => [key, h('input', { value: profile[key] || '', maxlength: 30 })]));
@@ -64,11 +76,18 @@ function profileForm() {
   // v10.9 (lot A) : mode calme, aide avant l'erreur et nombre de choix dans les jeux.
   const calm = h('input', { type: 'checkbox' });
   calm.checked = Boolean(profile.calmMode);
-  calm.onchange = () => saveProfile({ calmMode: calm.checked });
+  // Lot AL (A16-20) : « Enregistré » seulement si c'est vrai.
+  const garder = async (values) => {
+    const changes = REGLAGES_SUIVIS.filter(([key, , lire]) => key in values && lire(values[key]) !== lire(profile[key]));
+    try { await saveProfile(values); } catch (error) { noter('profil_non_enregistre', error); saved.textContent = PAS_ENREGISTRE; return; }
+    saved.textContent = 'Enregistré ✅';
+    for (const [key, name, lire] of changes) await recordSwitch(db, name, lire(values[key]), dayKey());
+  };
+  calm.onchange = () => garder({ calmMode: calm.checked });
   // v10.86 (Lot P) : montée rapide des niveaux (oui par défaut quand le réglage est absent).
   const fastClimb = h('input', { type: 'checkbox' });
   fastClimb.checked = profile.fastClimb !== false;
-  fastClimb.onchange = () => saveProfile({ fastClimb: fastClimb.checked });
+  fastClimb.onchange = () => garder({ fastClimb: fastClimb.checked });
   const options = (list, current) => list.map(([value, label]) => {
     const o = h('option', { value }, label);
     if (String(current) === String(value)) o.selected = true;
@@ -80,11 +99,20 @@ function profileForm() {
   timerSel.onchange = async () => {
     const on = timerSel.value === 'numbers';
     setTimerShowNumbers(on);
-    await db.setSetting(TIMER_SETTING_KEY, on);
+    try { await db.setSetting(TIMER_SETTING_KEY, on); saved.textContent = 'Enregistré ✅'; } catch (error) { noter('sablier_non_enregistre', error); saved.textContent = PAS_ENREGISTRE; }
   };
   // v10.40 (Lot 2.2) : fille ou garçon, pour accorder les mots (« Cansada » / « Cansado », « تعبانة » / « تعبان »).
   const genderSel = h('select', { 'aria-label': 'L’enfant est' }, options([['girl', 'Une fille'], ['boy', 'Un garçon']], getChildGender()));
-  genderSel.onchange = async () => { await setChildGender(genderSel.value); saved.textContent = 'Accords mis à jour ✅'; };
+  genderSel.onchange = async () => {
+    if (!genderSel.value) return;
+    try { await setChildGender(genderSel.value); saved.textContent = 'Accords mis à jour ✅'; } catch (error) { noter('accords_non_enregistres', error); saved.textContent = PAS_ENREGISTRE; }
+  };
+  // Lot AL (A19-14) : tant que personne n'a répondu, le menu ne fait pas croire que « Une fille » a été choisi.
+  db.getSetting('childGender').then((choisi) => {
+    if (choisi === 'girl' || choisi === 'boy') return;
+    genderSel.prepend(h('option', { value: '' }, 'À choisir'));
+    genderSel.value = '';
+  }).catch((error) => noter('accords_illisibles', error));
   const lotA = () => ({ calmMode: calm.checked, fastClimb: fastClimb.checked, hintDelaySec: Number(hintSel.value), fixedChoiceCount: choiceSel.value === 'auto' ? 'auto' : Number(choiceSel.value) });
   return h('details', { class: 'card-box' },
     h('summary', {}, '👧 Profil de l’enfant (reste dans ce téléphone)'),
@@ -95,24 +123,27 @@ function profileForm() {
       h('label', { class: 'field' }, '👆 Aide avant l’erreur dans les jeux (la bonne image grossit doucement)', hintSel),
       h('label', { class: 'field' }, '🎯 Nombre d’images à choisir dans les jeux', choiceSel),
       h('label', { class: 'field' }, '⏳ Sablier (jeux et routines)', timerSel),
-      h('div', { class: 'row' }, btn('Enregistrer le profil', async () => {
-        await saveProfile({ ...Object.fromEntries(fields.map(([key]) => [key, inputs[key].value.trim()])), ...lotA() });
-        saved.textContent = 'Enregistré ✅';
-      }, 'primary'), saved)));
+      h('div', { class: 'row' }, btn('Enregistrer le profil', () => garder({ ...Object.fromEntries(fields.map(([key]) => [key, inputs[key].value.trim()])), ...lotA() }), 'primary'), saved)));
 }
 
 const PHASE = new Map(GOALS.map((g) => [g.id, g.phase === 'next' ? 'prochains niveaux' : 'PEI']));
-const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 async function exportCsv(lang = 'fr') {
-  const trials = (await db.getAllTrials()).sort((a, b) => a.ts - b.ts);
-  // Lot R (L R-01) : colonnes séparées pour la cible, la position, la latence, les erreurs, l'aide, la séance et le moteur.
-  const header = ['date', 'heure', 'objectif', 'parcours', 'resultat', 'guidance', 'item', 'intervenant', 'lieu', 'renforcateur', 'cible', 'position', 'latence_ms', 'erreurs', 'aide_type', 'aide_delai_ms', 'seance', 'jour_difficile', 'moteur', 'details'];
-  const rows = trials.map((t) => { const m = t.meta || {}; return [t.day, formatTime(t.ts, lang), t.goalId, PHASE.get(t.goalId) || '', t.result, t.prompt, t.item, t.intervenant, t.environment, t.reinforcer, m.target ?? '', m.pos ?? '', m.latencyMs ?? '', m.wrongTaps ?? '', m.helpType ?? '', m.helpDelayMs ?? '', m.session ?? '', m.hardDay ? 'oui' : '', m.engine ?? '', JSON.stringify(m)]; }).map((r) => r.map(csvCell).join(';'));
-  const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
-  const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-essais-${dayKey()}.csv` });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  try {
+    const trials = (await db.getAllTrials()).sort((a, b) => a.ts - b.ts);
+    // Lot R (L R-01) : colonnes séparées pour la cible, la position, la latence, les erreurs, l'aide, la séance et le moteur.
+    // Lot AL (A16-24) : « note_par » dit qui a noté : le jeu, le jeu puis corrigé par l'adulte, ou l'adulte.
+    const header = ['date', 'heure', 'objectif', 'parcours', 'resultat', 'guidance', 'item', 'intervenant', 'lieu', 'renforcateur', 'cible', 'position', 'latence_ms', 'erreurs', 'aide_type', 'aide_delai_ms', 'seance', 'jour_difficile', 'moteur', 'details', 'note_par'];
+    const qui = (m) => (m.auto !== true ? 'adulte' : m.corrige ? 'jeu_corrige' : 'jeu');
+    const rows = trials.map((t) => { const m = t.meta || {}; return [t.day, formatTime(t.ts, lang), t.goalId, PHASE.get(t.goalId) || '', t.result, t.prompt, t.item, t.intervenant, t.environment, t.reinforcer, m.target ?? '', m.pos ?? '', m.latencyMs ?? '', m.wrongTaps ?? '', m.helpType ?? '', m.helpDelayMs ?? '', m.session ?? '', m.hardDay ? 'oui' : '', m.engine ?? '', JSON.stringify(m), qui(m)]; }).map((r) => r.map(csvCell).join(';'));
+    const blob = new Blob([`\uFEFF${header.join(';')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8' });
+    const link = h('a', { href: URL.createObjectURL(blob), download: `kalimati-essais-${dayKey()}.csv` });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 120000); // Lot AL (A04-40) : le téléphone peut demander où ranger le fichier
+  } catch (error) {
+    noter('export_essais', error);
+    window.alert(arabicText('Le fichier n’a pas pu être préparé. Réessayez.'));
+  }
 }
 
 // v7 (Aegon) : Graphique SVG d'évolution sur 7 jours (essais autonomes ✅ vs guidés 👉) + Sélecteur de voix naturelles
@@ -120,16 +151,9 @@ async function exportCsv(lang = 'fr') {
 const PERIOD_NOTE = 'Période : essais du jour, courbe sur 7 jours, objectifs depuis le début du suivi.';
 
 function weeklyTrendChart(all) {
-  const today = dayKey();
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
-  const byDay = days.map((d) => {
-    const list = all.filter((t) => t.day === d && (t.result === 'plus' || t.result === 'prompt' || t.result === 'minus'));
-    const plus = list.filter((t) => t.result === 'plus').length;
-    const prompt = list.filter((t) => t.result === 'prompt').length;
-    const rate = list.length ? Math.round((100 * plus) / list.length) : 0;
-    return { day: d, label: d.slice(8) + '/' + d.slice(5, 7), total: list.length, plus, prompt, rate };
-  });
-  const maxTotal = Math.max(5, ...byDay.map((x) => x.total));
+  const { jours, maximum: maxTotal } = septJours(all, dayKey());
+  const byDay = jours.map((d) => ({ ...d, label: d.day.slice(8) + '/' + d.day.slice(5, 7) }));
+  const echelle = Math.max(5, maxTotal); // hauteur du dessin ; le nombre écrit au-dessus est le vrai maximum (A16-36)
   const hasData = byDay.some((x) => x.total > 0);
   const w = 520; const hgt = 170; const padL = 32; const padB = 28; const padT = 18;
   const chartH = hgt - padB - padT;
@@ -137,8 +161,8 @@ function weeklyTrendChart(all) {
   const bars = byDay.map((d, i) => {
     const x = padL + i * colW + 10;
     const bw = Math.max(18, colW - 20);
-    const hPlus = Math.round((d.plus / maxTotal) * chartH);
-    const hPrompt = Math.round((d.prompt / maxTotal) * chartH);
+    const hPlus = Math.round((d.plus / echelle) * chartH);
+    const hPrompt = Math.round((d.prompt / echelle) * chartH);
     const yPlus = padT + chartH - hPlus;
     const yPrompt = yPlus - hPrompt;
     const value = d.total ? `${d.total} essai${d.total > 1 ? 's' : ''} · ${d.rate} % d’autonomie` : 'aucun essai';
@@ -167,21 +191,9 @@ function weeklyTrendChart(all) {
 
 // Lot L (L6-a/L6-b) : « Cette semaine » — un chiffre, une comparaison neutre, une petite courbe.
 // Le chiffre est le nombre de mots dits par l'enfant (source « enfant ») depuis lundi.
-// La courbe montre 7 jours (lundi → dimanche), la semaine dernière en gris clair derrière.
+// La courbe verte s'arrête à aujourd'hui, la semaine dernière (lundi → dimanche) est en gris clair derrière.
 function weekCard(logs, lang) {
-  const entries = (logs || []).filter((e) => e && e.source === 'enfant' && e.day);
-  const todayKey = dayKey();
-  const day = new Date().getDay();
-  const weekday = day === 0 ? 7 : day; // lundi = 1 … dimanche = 7
-  const monday = addDays(todayKey, 1 - weekday);
-  const daysSinceMonday = Array.from({ length: weekday }, (_, i) => addDays(monday, i));
-  const lastWeekDays = daysSinceMonday.map((d) => addDays(d, -7));
-  const countWords = (list) => {
-    const set = new Set(list);
-    return entries.filter((e) => set.has(e.day)).length;
-  };
-  const weekNumber = countWords(daysSinceMonday);
-  const lastNumber = countWords(lastWeekDays);
+  const { mots: weekNumber, avant: lastNumber, parJour: thisWeek, parJourAvant: previousWeek, recul } = semaineDesMots(logs, dayKey());
   const diff = weekNumber - lastNumber;
   const plural = (n) => (n > 1 ? 's' : '');
   const compare = diff > 0
@@ -190,19 +202,13 @@ function weekCard(logs, lang) {
       ? `${formatNumber(-diff, lang)} de moins que la semaine dernière`
       : 'Comme la semaine dernière';
   // Moins de 7 jours de suivi : on le dit, au lieu d'afficher une courbe presque vide.
-  const lastSeven = Array.from({ length: 7 }, (_, i) => addDays(todayKey, i - 6));
-  const spoken = new Set(entries.map((e) => e.day));
-  const dataDays = lastSeven.filter((d) => spoken.has(d)).length;
-  if (dataDays < 7) {
+  if (recul < 7) {
     return h('section', { class: 'card-box week-card' },
       h('h3', {}, '📅 Cette semaine'),
       h('div', { class: 'week-empty' },
         h('p', {}, 'La courbe apparaîtra après 7 jours d’utilisation.'),
-        h('p', { class: 'note' }, `Déjà ${formatNumber(dataDays, lang)} jour${plural(dataDays)}.`)));
+        h('p', { class: 'note' }, `Déjà ${formatNumber(recul, lang)} jour${plural(recul)}.`)));
   }
-  const perDay = (list) => list.map((d) => entries.filter((e) => e.day === d).length);
-  const thisWeek = perDay(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
-  const previousWeek = perDay(Array.from({ length: 7 }, (_, i) => addDays(monday, i - 7)));
   const max = Math.max(1, ...thisWeek, ...previousWeek);
   const w = 280; const hgt = 64; const pad = 6;
   const point = (list, i) => {
@@ -211,7 +217,8 @@ function weekCard(logs, lang) {
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   };
   const greyLine = previousWeek.map((_, i) => point(previousWeek, i)).join(' ');
-  const greenLine = thisWeek.map((_, i) => point(thisWeek, i)).join(' ');
+  // Le lundi, un seul point : répété, il se dessine comme un rond.
+  const greenLine = (thisWeek.length > 1 ? thisWeek : [thisWeek[0], thisWeek[0]]).map((_, i) => point(thisWeek, thisWeek.length > 1 ? i : 0)).join(' ');
   return h('section', { class: 'card-box week-card' },
     h('h3', {}, '📅 Cette semaine'),
     h('p', { class: 'week-line' },
@@ -219,7 +226,7 @@ function weekCard(logs, lang) {
       h('span', {}, ` mot${plural(weekNumber)} dit${plural(weekNumber)} cette semaine`)),
     h('p', { class: 'week-compare' }, compare),
     h('div', { class: 'week-chart' },
-      svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Mots dits par l’enfant, ces 7 derniers jours">
+      svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Mots dits par l’enfant cette semaine, depuis lundi">
         <polyline class="week-last" points="${greyLine}" fill="none" stroke="#C9C9C4" stroke-width="2" stroke-linejoin="round"/>
         <g class="week-spark"><polyline points="${greenLine}" fill="none" stroke="#1F6F5C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
       </svg>`),
@@ -227,12 +234,14 @@ function weekCard(logs, lang) {
 }
 
 // Lot L (L6-c/L6-d) : trois filtres d'objectifs (Tous, En cours, Atteints), « En cours » par défaut.
+// Lot AL (A16-40) : sans aucun objectif en cours (téléphone neuf), on commence par « Tous » : les sections s'ouvraient vides.
 // Les nombres viennent du même calcul que les objectifs affichés : le total est toujours cohérent.
 function goalFilters(results, lang) {
   const statusOf = (g) => results.get(g.id)?.status || 'todo';
   const done = GOALS.filter((g) => statusOf(g) === 'done').length;
   const ongoing = GOALS.filter((g) => statusOf(g) === 'progress').length;
   const other = GOALS.length - done - ongoing;
+  const depart = ongoing ? 'progress' : 'all';
   const apply = (key) => {
     bar.dataset.goalFilter = key;
     [...bar.querySelectorAll('.goal-filter')].forEach((b) => {
@@ -243,211 +252,30 @@ function goalFilters(results, lang) {
     document.querySelectorAll('.dash-row').forEach((row) => {
       row.hidden = key !== 'all' && row.dataset.status !== key;
     });
+    document.querySelectorAll('.dash-section').forEach((section) => {
+      const shown = [...section.querySelectorAll('.dash-row')].filter((row) => !row.hidden);
+      const next = section.querySelector('.phase-title');
+      if (next) next.hidden = !shown.some((row) => row.dataset.phase === 'next');
+      const empty = section.querySelector('.dash-vide');
+      if (empty) empty.hidden = shown.length > 0;
+    });
   };
   const mk = (key, label, n) => h('button', {
     type: 'button',
-    class: `goal-filter${key === 'progress' ? ' on' : ''}`,
+    class: `goal-filter${key === depart ? ' on' : ''}`,
     'data-filter': key,
     'data-count': String(n),
-    'aria-pressed': key === 'progress' ? 'true' : 'false',
+    'aria-pressed': key === depart ? 'true' : 'false',
     onclick: () => apply(key),
   }, `${label} ${formatNumber(n, lang)}`);
-  const bar = h('div', { class: 'goal-filters', role: 'group', 'aria-label': 'Filtrer les objectifs', 'data-other': String(other), 'data-goal-filter': 'progress' },
+  const bar = h('div', { class: 'goal-filters', role: 'group', 'aria-label': 'Filtrer les objectifs', 'data-other': String(other), 'data-goal-filter': depart },
     mk('all', 'Tous', GOALS.length),
     mk('progress', 'En cours', ongoing),
     mk('done', 'Atteints', done),
     h('span', { class: 'note goal-filters-other' }, `${formatNumber(other, lang)} à commencer`));
-  // Les lignes d'objectifs sont créées après cette barre : on applique « En cours » juste après.
-  requestAnimationFrame(() => apply('progress'));
+  // Les lignes d'objectifs sont créées après cette barre : on applique le filtre de départ juste après.
+  requestAnimationFrame(() => apply(depart));
   return bar;
-}
-
-function voiceSettingsBox() {  const frVoices = availableVoices('fr');
-  const arVoices = availableVoices('ar');
-  const makeSelect = (lang, list) => {
-    const sel = h('select', { onchange: (e) => { setPreferredVoice(lang, e.target.value); speak(lang === 'ar' ? 'سلام' : `Bonjour ${firstName()}`, { lang, enFrancais: lang === 'fr' }); } },
-      h('option', { value: '' }, '🌟 Automatique (meilleure voix naturelle)'),
-      ...list.map((v) => h('option', { value: v.name }, `${v.name} (${v.lang})`)));
-    return sel;
-  };
-  return h('details', { class: 'card-box' },
-    h('summary', {}, '🔊 Réglage des voix (Français & Darija / Arabe) ', helpSpeaker('Choisissez la voix du téléphone pour le français et pour la darija.')),
-    h('div', { class: 'stack' },
-      h('label', { class: 'field' }, 'Voix française du téléphone', makeSelect('fr', frVoices)),
-      h('label', { class: 'field' }, 'Voix arabe / darija du téléphone', makeSelect('ar', arVoices)),
-      h('p', { class: 'note' }, 'Astuce iPhone / iPad : dans Réglages ➔ Accessibilité ➔ Contenu énoncé ➔ Voix, téléchargez une voix « Améliorée » ou « Premium » (ex. Audrey / Thomas en Français, Majed / Laila en Arabe) pour une voix très humaine hors ligne.')));
-}
-
-// v10.7 : petit haut-parleur 🔊 dans un titre replié : il dit l'aide à voix haute (parents qui ne lisent pas).
-function helpSpeaker(text) {
-  return h('button', {
-    type: 'button', class: 'audio-help-btn tiny', 'aria-label': 'Écouter l’aide',
-    onclick: (e) => { e.preventDefault(); e.stopPropagation(); speak(text); },
-  }, '🔊');
-}
-
-// v10.7 : écriture des mots amazighs (tifinagh + latin, latin seul, tifinagh seul).
-function amazighScriptBox() {
-  const select = h('select', {
-    'aria-label': 'Écriture des mots amazighs',
-    onchange: async (e) => {
-      const mode = isAmazighScript(e.target.value) ? e.target.value : 'both';
-      await db.setSetting('amazighScript', mode);
-      document.dispatchEvent(new CustomEvent('kalimati-amazigh-script', { detail: mode }));
-    },
-  }, AMAZIGH_SCRIPTS.map((opt) => h('option', { value: opt.id }, opt.label)));
-  db.getSetting('amazighScript').then((v) => { if (isAmazighScript(v)) select.value = v; }).catch(() => {});
-  return h('details', { class: 'card-box' },
-    h('summary', {}, 'ⵣ Écriture amazighe (tifinagh / latin) ', helpSpeaker('Choisissez comment écrire les mots amazighs : tifinagh et lettres latines, lettres latines seules, ou tifinagh seul.')),
-    h('div', { class: 'stack' },
-      h('p', { class: 'note' }, 'Pour les 4 variétés amazighes : tachelhit, tamazight, tarifit et tamazight IRCAM. Les mots sont à faire relire par un locuteur natif.'),
-      select));
-}
-
-// v10.24 : écriture de la darija. Par défaut les lettres arabes — c'est ce que lit la voix arabe du
-// téléphone, et ce que reconnaît un enfant marocain scolarisé. Les lettres latines (« Twalit »)
-// restent choisissables pour les familles qui les utilisent à la maison.
-function darijaScriptBox() {
-  const select = h('select', {
-    'aria-label': 'Écriture des mots en darija',
-    onchange: async (e) => {
-      const mode = isDarijaScript(e.target.value) ? e.target.value : 'arabe';
-      await db.setSetting('darijaScript', mode);
-      document.dispatchEvent(new CustomEvent('kalimati-darija-script', { detail: mode }));
-    },
-  }, DARIJA_SCRIPTS.map((opt) => h('option', { value: opt.id }, opt.label)));
-  db.getSetting('darijaScript').then((v) => { if (isDarijaScript(v)) select.value = v; }).catch(() => {});
-  return h('details', { class: 'card-box' },
-    h('summary', {}, '✍️ Écriture darija (arabe / latin) ', helpSpeaker('Choisissez comment écrire les mots en darija : lettres arabes, ou lettres latines.')),
-    h('div', { class: 'stack' },
-      h('p', { class: 'note' }, 'Lettres arabes : ce que voit l’enfant est ce que dit la voix arabe. Les titres des jeux, de « Ma journée » et des domaines ABA suivent le même choix. Rien ne change aux mots enregistrés ni aux fiches du thérapeute.'),
-      select));
-}
-
-// v10.7 : voix amazighes. Packs vocaux (une seule variété) et « Voix du Douar ».
-// v10.7.1 : packs d'essai publiés (voix de synthèse Meta MMS, licence non commerciale) ; celui de la variété
-// choisie arrive tout seul (voir autoInstallAmazighVoicePack). Un pack supprimé ici ne revient pas tout seul.
-function amazighVoicePacksBox() {
-  const amzLangs = LANGS.filter((l) => isAmazighLang(l.code));
-  const body = h('div', { class: 'stack' });
-  const status = h('p', { class: 'note', role: 'status' });
-  const wrap = h('details', { class: 'card-box' },
-    h('summary', {}, 'ⵣ Voix amazighes & « Voix du Douar » ', helpSpeaker('En amazigh, la carte dit votre voix si vous l’avez enregistrée, en mode parent. Sinon, elle dit une voix d’essai, faite par un robot. Vous pouvez aussi partager vos voix avec d’autres familles.')),
-    body);
-  let douarFile = null;
-
-  async function render() {
-    const installed = await getInstalledVoicePacks().catch(() => ({}));
-    const usage = await db.storageEstimate().catch(() => null);
-    const study = isStudyMode(); // Lot 8 (L8-04) : packs de voix grisés en mode étude
-    const rows = amzLangs.map((l) => {
-      const info = installed[l.code];
-      const dl = h('button', { type: 'button', class: 'btn ghost tiny', disabled: study, title: study ? 'Désactivé en mode étude' : null }, info ? '🔄 Mettre à jour' : '📥 Télécharger');
-      dl.onclick = async () => {
-        dl.disabled = true;
-        dl.textContent = '⏳…';
-        try {
-          const res = await downloadAmazighVoicePack(l.code, { onProgress: (done, total) => { dl.textContent = `⏳ ${done}/${total}`; } });
-          status.textContent = `✅ Pack ${l.name} prêt sans internet (${res.count} voix).`;
-          render();
-        } catch (err) {
-          status.textContent = `⚠️ ${err?.message || err}`;
-          dl.disabled = false;
-          dl.textContent = info ? '🔄 Mettre à jour' : '📥 Télécharger';
-        }
-      };
-      const rm = info ? h('button', { type: 'button', class: 'btn ghost tiny', 'aria-label': `Supprimer le pack ${l.name}` }, '🗑️') : null;
-      if (rm) {
-        let confirmRm = false;
-        rm.onclick = async () => {
-          if (!confirmRm) { confirmRm = true; rm.textContent = 'Supprimer ?'; setTimeout(() => { confirmRm = false; rm.textContent = '🗑️'; }, 4000); return; }
-          await removeAmazighVoicePack(l.code);
-          status.textContent = `Pack ${l.name} supprimé. Vos voix enregistrées restent.`;
-          render();
-        };
-      }
-      // v10.7.1 : on dit clairement d'où viennent les voix (robot d'essai, accent, licence).
-      const accent = info && l.code !== 'shi' && /mms-tts-shi/.test(String(info.model || '')) ? ', accent tachelhit' : '';
-      const kind = info && info.trial ? ` (${info.source === 'douar' ? 'voix du Douar et ' : ''}voix d’essai, robot${accent})` : '';
-      return h('div', { class: `amz-pack-card${info ? ' is-ready' : ''}` },
-        h('div', { class: 'amz-pack-head' },
-          h('div', { class: 'amz-pack-name' },
-            h('strong', {}, `${l.flag} ${l.name}`),
-            h('small', { class: 'lang-sub' }, info ? `${info.count} voix dans le téléphone${kind}` : `${l.sub} · non installé`)),
-          h('span', { class: `amz-chip${info ? ' ok' : ''}` }, info ? '✓ prêtes' : 'à installer')),
-        h('div', { class: 'row wrap' }, dl, rm));
-    });
-
-    const expLang = h('select', { 'aria-label': 'Variété à partager' }, amzLangs.map((l) => h('option', { value: l.code }, l.name)));
-    const adultsOnly = h('input', { type: 'checkbox' });
-    const share = h('button', { type: 'button', class: 'btn primary', hidden: true }, '📤 Envoyer le fichier');
-    const prepare = h('button', { type: 'button', class: 'btn ghost' }, '📦 Préparer « Voix du Douar »');
-    prepare.onclick = async () => {
-      if (!adultsOnly.checked) { status.textContent = '⚠️ Cochez d’abord la case : voix d’adultes seulement.'; return; }
-      prepare.disabled = true;
-      try {
-        const res = await exportDouarVoicePack(expLang.value);
-        douarFile = res.file;
-        share.hidden = false;
-        status.textContent = `✅ Fichier prêt (${res.count} voix d’adultes, aucune donnée d’enfant). Touchez « Envoyer le fichier ».`;
-      } catch (err) {
-        status.textContent = `⚠️ ${err?.message || err}`;
-      } finally {
-        prepare.disabled = false;
-      }
-    };
-    // Sur iPhone, l'envoi doit partir directement du toucher : le fichier est donc préparé avant.
-    share.onclick = async () => {
-      if (!douarFile) return;
-      share.disabled = true;
-      try {
-        const result = await deliverBackup(douarFile);
-        if (result !== 'cancelled') { douarFile = null; share.hidden = true; status.textContent = '✅ « Voix du Douar » envoyé.'; }
-      } catch (err) {
-        status.textContent = `⚠️ ${err?.message || err}`;
-      } finally {
-        share.disabled = false;
-      }
-    };
-
-    const importInput = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
-    importInput.onchange = async (e) => {
-      const file = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      try {
-        const res = await importDouarVoicePack(file);
-        const name = (LANGS.find((l) => l.code === res.lang) || {}).name || res.lang;
-        status.textContent = `✅ ${res.importedCount} voix ${name} ajoutées${res.skipped ? ` (${res.skipped} ignorées)` : ''}. Vos propres voix passent toujours avant.`;
-        render();
-      } catch (err) {
-        status.textContent = `⚠️ ${err?.message || err}`;
-      }
-    };
-    const importBtn = h('button', { type: 'button', class: 'btn ghost' }, '📥 Importer « Voix du Douar »');
-    importBtn.onclick = () => importInput.click();
-
-    body.replaceChildren(
-      h('p', { class: 'note' }, 'Sur ce téléphone, sans réseau. Ces voix ne sont pas dans la sauvegarde.'),
-      h('h4', {}, '📥 Packs de voix d’essai (une variété à la fois)'),
-      ...rows,
-      // E17 : les explications longues restent là, mais repliées sous les cartes.
-      h('details', { class: 'amz-more' },
-        h('summary', {}, 'À savoir sur ces voix'),
-        h('p', { class: 'note' }, 'En amazigh, la carte dit la voix enregistrée en mode parent (éditeur de la carte). Sans voix, elle reste muette : en mode parent, elle porte la pastille « 🎙️ » suivie de la variété (par exemple 🎙️ SHI).'),
-        h('p', { class: 'note' }, 'Voix faites par un robot, en attendant de vraies voix. Elles peuvent mal prononcer : un locuteur natif doit les écouter. Le pack de la langue choisie arrive tout seul. Votre voix enregistrée passe toujours avant.'),
-        h('p', { class: 'note' }, 'Origine : synthèse vocale Meta MMS-TTS (facebook/mms-tts), licence CC BY-NC 4.0 : usage non commercial seulement.')),
-      usage ? h('p', { class: 'note' }, `Mémoire utilisée par Kalimati : ${usage.usageMb} Mo.`) : null,
-      h('h4', {}, '🤝 « Voix du Douar » : partager vos voix avec d’autres familles'),
-      h('p', { class: 'note' }, 'Seules les voix d’adultes partent, jamais celle d’un enfant ni les cartes « Moi », « Sœur / Frère » ou « Thérapeute ».'),
-      h('label', { class: 'check' }, adultsOnly, ' Ce sont des voix d’adultes seulement (aucune voix d’enfant).'),
-      h('div', { class: 'row wrap' }, expLang, prepare, share),
-      h('div', { class: 'row wrap' }, importBtn, importInput),
-      status);
-  }
-
-  wrap.addEventListener('toggle', () => { if (wrap.open) render().catch(() => {}); });
-  return wrap;
 }
 
 function kpiBlock(title, goals, results, today = null, lang = 'fr', period = '') {
@@ -473,12 +301,11 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
   const doneCount = peiGoals.filter((g) => results.get(g.id)?.status === 'done').length;
   const progressCount = peiGoals.filter((g) => results.get(g.id)?.status === 'progress').length;
   const latestAtec = atecHistory.length ? atecHistory[atecHistory.length - 1] : null;
-  document.querySelectorAll('.print-area.pei-print').forEach((n) => n.remove());
   const area = h('div', { class: 'print-area pei-print' },
     h('div', { class: 'print-sheet ortho-print' },
       h('h1', {}, `Bilan de suivi PEI & ATEC · ${firstName()} (${dayKey()})`),
       h('p', {}, `Objectifs PEI atteints : ${doneCount} / ${peiGoals.length} · En cours : ${progressCount} · Notes orthophonie : ${orthoLogs.length} · Journal ABC : ${abcLogs.length}`),
-      latestAtec ? h('p', {}, `Dernier bilan ATEC (${latestAtec.day || ''}) : score total ${latestAtec.total ?? '?'} / 179.`) : null,
+      latestAtec ? h('p', {}, `Dernier bilan inspiré de l’ATEC (${latestAtec.day || '—'}) : score total ${latestAtec.total ?? '?'} / 179. Questions adaptées, à ne pas comparer à un ATEC rempli ailleurs.`) : null,
       h('h2', {}, 'Objectifs travaillés'),
       worked.length ? h('table', {},
         h('thead', {}, h('tr', {}, h('th', {}, 'Code'), h('th', {}, 'Objectif'), h('th', {}, 'Statut'), h('th', {}, 'Détail'))),
@@ -489,10 +316,7 @@ function printPeiReport(results, atecHistory, orthoLogs, abcLogs) {
             h('td', {}, `${r.detail} (${r.count} essais, niv. ${levelOf(g.id).currentLevel})`));
         }))) : h('p', {}, 'Aucun essai noté pour le moment.'),
       h('p', { class: 'print-note' }, 'Rapport créé sur le téléphone avec Kalimati. Rien n’a été envoyé sur internet.')));
-  document.body.append(area);
-  const cleanup = () => { area.remove(); window.removeEventListener('afterprint', cleanup); };
-  window.addEventListener('afterprint', cleanup);
-  setTimeout(() => window.print(), 250);
+  return imprimerFeuille(area, { titre: `kalimati-bilan-${dayKey()}` }); // Lot AL (A08-61) : partagée en fichier dans l'application des stores
 }
 
 // v10.3.1 : la page Progrès s'affiche toujours. Une partie en panne affiche un petit message au lieu de tout bloquer.
@@ -541,7 +365,7 @@ function storageProtectionBox() {
     }
   };
   checkBtn.hidden = true;
-  getStoragePersistedStatus().then(paint).catch(() => paint(null));
+  getStoragePersistedStatus().then(paint).catch((error) => { noter('protection_stockage_illisible', error); paint(null); });
   return h('section', { class: 'card-box' }, h('h3', {}, '🔒 Protection du stockage'), line, help, checkBtn);
 }
 
@@ -568,8 +392,8 @@ function progressSkeleton(lang = 'fr') {
 // déjà lus par l'écran. Aucune requête réseau.
 function progressHead(lang) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(dayKey(), i - 6));
-  const first = formatDate(days[0], lang, { day: 'numeric', month: 'short' });
-  const last = formatDate(days[6], lang, { day: 'numeric', month: 'short' });
+  // Lot AL (A16-46) : à midi, heure du téléphone. « 2026-12-16 » seul est lu à minuit UTC : un jour d'écart au Canada.
+  const [first, last] = [days[0], days[6]].map((day) => formatDate(`${day}T12:00:00`, lang, { day: 'numeric', month: 'short' }));
   const exportBtn = h('button', {
     type: 'button',
     class: 'pg-round',
@@ -598,7 +422,7 @@ function progressTabs() {
         tab.classList.add('on');
         tab.setAttribute('aria-pressed', 'true');
         const node = document.getElementById(target);
-        const reduce = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+        const reduce = document.documentElement.classList.contains('motion-reduced') || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true; // Lot AL (A20-22) : le réglage de l'application aussi
         node?.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
       },
     }, label);
@@ -623,7 +447,10 @@ export function dashboardScreen(nav) {
     const evaluated = await safeAsync(evaluateAll(), null);
     const all = evaluated?.all || [];
     const results = evaluated?.results || new Map();
-    const today = all.filter((t) => t.day === dayKey() && t.result !== 'log').length;
+    const peiGoals = GOALS.filter((g) => g.phase !== 'next');
+    // Lot AL (A16-37) : dans le bloc PEI, « essais aujourd'hui » ne compte que les objectifs du PEI.
+    const peiIds = new Set(peiGoals.map((g) => g.id));
+    const today = all.filter((t) => t.day === dayKey() && t.result !== 'log' && peiIds.has(t.goalId)).length;
     // Lot O (réponse Aziz) : repère « auto » discret pour distinguer les essais remplis par un
     // atelier des essais cotés par l'adulte. Aucun calcul nouveau : meta.auto est déjà écrit.
     const autoByGoal = new Map();
@@ -631,9 +458,6 @@ export function dashboardScreen(nav) {
       if (t && t.meta && t.meta.auto === true && (t.result === 'plus' || t.result === 'prompt' || t.result === 'minus')) {
         autoByGoal.set(t.goalId, (autoByGoal.get(t.goalId) || 0) + 1);
       }
-    }
-    if (evaluated) {
-      safeAsync(Promise.all(GOALS.filter((g) => results.get(g.id)).map((g) => db.putGoal({ ...g, status: results.get(g.id).status, pct: results.get(g.id).pct, updatedAt: Date.now() }))), null);
     }
     const [abcLogs, orthoLogs, atecHistory, utteranceLogs, lastBackupAt, scheduleLogs] = await Promise.all([
       safeAsync(db.getAllAbcLogs(), []),
@@ -648,14 +472,10 @@ export function dashboardScreen(nav) {
     const activeWeek = Array.from({ length: 7 }, (_, i) => addDays(dayKey(), i - 6)).filter((d) => activityDays.has(d)).length;
     const briefLabel = (key, vars = {}) => briefT(key, lang, getDarijaScript(), vars);
     // Lot I (I7, écran P08) : quatre indicateurs, tous calculés avec les données déjà lues.
-    const peiGoals = GOALS.filter((g) => g.phase !== 'next');
     const doneCount = peiGoals.filter((g) => results.get(g.id)?.status === 'done').length;
-    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(dayKey(), i - 6));
-    const weekSet = new Set(weekDays);
-    const weekTotal = all.filter((t) => weekSet.has(t.day) && (t.result === 'plus' || t.result === 'prompt' || t.result === 'minus')).length;
+    const weekTotal = septJours(all, dayKey()).jours.reduce((n, d) => n + d.total, 0);
     let words = { occurrences: 0, distinct: 0 };
     try { words = calculateUtteranceStats(utteranceLogs, { period: '7', lang }).enfant; } catch {
-      words = { occurrences: 0, distinct: 0 };
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'progress_kpi_words_failed', { module: 'dashboard.js:kpis', sev: 'warn' });
     }
     const backupDays = lastBackupAt ? Math.floor((Date.now() - lastBackupAt) / 86400000) : null;
@@ -666,8 +486,8 @@ export function dashboardScreen(nav) {
       // Lot L (L6.1) : la carte « Cette semaine » passe en tout premier, avant les indicateurs.
       safePart('Cette semaine', () => weekCard(utteranceLogs, lang)),
       h('div', { class: 'pg-kpis' },
-        pgKpi('Objectifs atteints', `${formatNumber(doneCount, lang)} / ${formatNumber(peiGoals.length, lang)}`, 'Trimestre en cours', 'good'),
-        pgKpi('Essais notés', formatNumber(weekTotal, lang), `${formatNumber(Math.round(weekTotal / 7), lang)} par jour en moyenne`, ''),
+        pgKpi('Objectifs atteints', `${formatNumber(doneCount, lang)} / ${formatNumber(peiGoals.length, lang)}`, 'Depuis le début du suivi', 'good'),
+        pgKpi('Essais notés', formatNumber(weekTotal, lang), `${formatNumber(moyenneParJour(weekTotal), lang)} par jour en moyenne`, ''),
         pgKpi(briefLabel('regularity'), `${formatNumber(activeWeek, lang)} / 7`, briefLabel('regularityLine', { n: formatNumber(activeWeek, lang) }), ''),
         pgKpi('Mots dits', formatNumber(words.occurrences, lang), `${formatNumber(words.distinct, lang)} mots différents`, ''),
         pgKpi('Sauvegarde',
@@ -679,7 +499,7 @@ export function dashboardScreen(nav) {
       evaluated && safePart('Filtres des objectifs', () => goalFilters(results, lang)),
       safePart('Courbe de la semaine', () => weeklyTrendChart(all)),
       safePart('Progrès par objectif', () => goalReportsBox(all)),
-      evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Trimestre en cours · essais du jour'))),
+      evaluated && safePart('Objectifs PEI', () => h('div', { id: 'pg-objectifs', class: 'pg-anchor' }, kpiBlock('🎯 PEI 3 mois (objectifs prioritaires)', peiGoals, results, today, lang, 'Depuis le début du suivi · essais du jour'))),
       evaluated && safePart('Parcours ABLLS-R', () => kpiBlock('🚀 Parcours ABLLS-R complet (PEI + prochains niveaux)', GOALS, results, null, lang, 'Depuis le début du suivi · niveau actuel')),
       // v10.6 (F18) : impression locale du bilan pour l'orthophoniste.
       evaluated && h('div', { class: 'row' }, btn(iconLabel('printer', 'Imprimer le bilan PEI & ATEC (orthophoniste)'), () => printPeiReport(results, atecHistory, orthoLogs, abcLogs), 'ghost')),
@@ -689,7 +509,7 @@ export function dashboardScreen(nav) {
       // Lot L (L4.3) : la fiche « Sur moi » se remplit ici, en mode parent. Elle reste locale.
       safePart('Fiche « Sur moi »', () => h('section', { class: 'card-box about-me-entry' },
         h('h3', {}, '📝 Fiche « Sur moi »'),
-        h('p', { class: 'note' }, 'Remplie par l’adulte. L’enfant la montre quand il en a besoin ; elle ne sort jamais du téléphone.'),
+        h('p', { class: 'note' }, 'Remplie par l’adulte. L’enfant la montre quand il en a besoin. Elle reste dans ce téléphone ; elle est dans votre fichier de sauvegarde seulement si vous y mettez les photos et les voix.'),
         h('div', { class: 'row' }, btn(lotLText('aboutMe', lang), () => openAboutMeEditor(lang), 'ghost')))),
       // v10.6 (F14) : les 23 sections sont repliées ; on ouvre seulement celle qu'on veut.
       ...(evaluated ? SECTIONS.map((s) => safePart(`Section ${s.id}`, () => {
@@ -704,20 +524,21 @@ export function dashboardScreen(nav) {
             const r = results.get(g.id);
             if (!r) return null;
             const divider = g.phase === 'next' && (i === 0 || list[i - 1].phase !== 'next') ? h('p', { class: 'phase-title small' }, '🚀 Prochains niveaux') : null;
-            return [divider, h('button', { type: 'button', class: 'dash-row', 'data-status': r.status, onclick: () => nav.openGoal(g.id, self) },
+            return [divider, h('button', { type: 'button', class: 'dash-row', 'data-status': r.status, 'data-phase': g.phase || 'pei', onclick: () => nav.openGoal(g.id, self) },
               h('strong', {}, g.id), h('span', { class: 'goal-title' }, g.title,
                 h('small', {}, `${r.detail} · ${formatNumber(r.count, lang)} essai(s) · 🌟 niveau ${formatNumber(levelOf(g.id).currentLevel, lang)}`),
                 autoByGoal.get(g.id)
                   ? h('small', { class: 'auto-mark', title: 'Essais remplis par un atelier, sans cotation de l’adulte' }, `auto ${formatNumber(autoByGoal.get(g.id), lang)}`)
                   : null),
               statusChip(r), h('div', { class: 'progress-bar' }, h('span', { style: { width: `${r.pct}%` } })))];
-          }));
+          }),
+          h('p', { class: 'note dash-vide', hidden: true }, 'Aucun objectif ici avec ce filtre. Touchez « Tous » pour voir tous les jeux.'));
       })) : []),
       safePart('Lieu × intervenant', () => h('section', { class: 'card-box' }, h('h3', {}, '🌍 P.3 Lieu × intervenant (taux de réussite)'), matrixTable(all))),
       safePart('Accidents', () => {
         const accidents = accidentStats(all.filter((t) => t.goalId === 'X.3'));
         return h('section', { class: 'card-box' }, h('h3', {}, '🚽 X.3 Accidents'),
-          h('p', {}, accidents.weeks ? `Semaine 1 : ${accidents.baseline.toFixed(1)}/jour · cette semaine : ${accidents.current.toFixed(1)}/jour · baisse ${Math.round(accidents.reduction)} %` : 'Pas encore de journal.'));
+          h('p', {}, accidents.weeks ? accidentSentence(accidents) : 'Pas encore de journal.'));
       }),
       safePart('Renforçateurs', () => {
         const reinforcers = reinforcerStats(all).filter((r) => r.trials);
@@ -780,6 +601,7 @@ export function dashboardScreen(nav) {
     ];
     body.replaceChildren(overview, ...parts.filter(Boolean));
   })().catch((err) => {
+    noter('progres_non_affiche', err);
     body.replaceChildren(h('p', { class: 'note' }, `⚠️ La page Progrès n’a pas pu s’afficher (${String(err?.message || err).slice(0, 80)}). Rouvrez Kalimati.`));
   });
   return h('div', { class: 'screen progress-screen' }, body);

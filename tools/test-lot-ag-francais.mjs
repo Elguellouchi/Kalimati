@@ -193,7 +193,7 @@ for (const [f, texte] of Object.entries(textesModules)) for (const m of texte.ma
 const speech = lire('speech.js');
 if (!/noterFrancais\(run\.text/.test(speech)) faute('speech.js', 'un texte resté en français est encore lu par la voix française');
 // ex-academic.js : le nom d'une lettre latine du prénom (Lot AL, A14-03), comme le tracé d'une lettre dans trace-sound.js.
-const VOULUS = ['modules/trace-sound.js', 'modules/ex-academic.js', 'modules/backup-ui.js', 'modules/dashboard.js', 'modules/admin-files.js'];
+const VOULUS = ['modules/trace-sound.js', 'modules/ex-academic.js', 'modules/backup-ui.js', 'modules/dashboard-voix.js', 'modules/admin-files.js'];
 for (const f of modules) if (/enFrancais/.test(textesModules[f]) && !VOULUS.includes(`modules/${f}`)) faute(`modules/${f}`, 'demande la voix française : à justifier dans ce contrôle');
 
 if (ROOT === ICI) PERMIS.forEach(([re, f, pourquoi], i) => { if (!servis.has(i)) faute('contrôle', `exception inutile : ${re} (${f}, ${pourquoi})`); });

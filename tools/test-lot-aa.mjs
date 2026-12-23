@@ -299,7 +299,7 @@ ok('L AA-16 — onglet « Résumé 60 s » en premier, bloc au-dessus des indica
 // 11. Tailles, précache, version v10.95, ligne de commande des tests.
 assert.ok(lines('modules/cabinet.js') <= 795, `cabinet.js ${lines('modules/cabinet.js')} lignes (≤ 795)`);
 assert.ok(lines('modules/clinique.js') <= 777, `clinique.js ${lines('modules/clinique.js')} lignes (≤ 777)`);
-assert.equal(lines('modules/dashboard.js'), 786, 'dashboard.js reste à 786 lignes');
+assert.ok(lines('modules/dashboard.js') <= 786, 'dashboard.js ne grossit pas (≤ 786 lignes)'); // Lot AL (A16) : les réglages de voix sont dans dashboard-voix.js
 for (const file of ['modules/plan-draft.js', 'modules/cabinet-plan-picker.js', 'modules/cabinet-hub-actions.js',
   'modules/cabinet.js', 'modules/clinique.js', 'modules/dashboard.js', 'modules/brief-view.js', 'modules/util.js']) {
   assert.ok(lines(file) < 800, `${file} sous 800 lignes (${lines(file)})`);
