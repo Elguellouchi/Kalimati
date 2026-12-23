@@ -1,10 +1,10 @@
 // scenes.js — 1) Scène sur vraie photo : le parent prend une photo (la cuisine, la chambre…), choisit un quadrillage.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : place-boards.js (nom de la scène dans la langue de l'application).
-// API exportée : cleanScenes, cellBox, GRID_SIZES, SCENE_SETTING_KEY, sceneImageKey, newSceneId, EXPLORE_SCENES.
+// API exportée : cleanScenes, cellBox, deplacerMots, GRID_SIZES, SCENE_SETTING_KEY, sceneImageKey, newSceneId, EXPLORE_SCENES.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-scenes.mjs.
+// Tests : tools/test-scenes.mjs, tools/test-lot-al-a09.mjs.
 // v10.34 (pépites « Scènes visuelles » TouchChat et « Scènes d'exploration » Sago Mini).
 // 1) Scène sur vraie photo : le parent prend une photo (la cuisine, la chambre…), choisit un quadrillage
 //    de 4, 9, 12 ou 15 cases et met un mot sur les cases utiles. L'enfant touche l'objet dans la photo.
@@ -62,4 +62,20 @@ export function cellBox(size, index) {
   const col = index % cols;
   const row = Math.floor(index / cols);
   return { left: (100 * col) / cols, top: (100 * row) / rows, width: 100 / cols, height: 100 / rows };
+}
+
+// Lot AL (A09-39) : le quadrillage change, les mots restent au même endroit de la photo : chacun va dans la case qui contient le
+// centre de son ancienne case. Deux mots dans la même case : le premier reste, l'autre est rendu dans « retires » pour prévenir l'adulte.
+export function deplacerMots(cells, avant, apres) {
+  const [cols, rows] = GRID_SIZES[apres];
+  const nouvelles = {};
+  const retires = [];
+  for (const [i, mot] of Object.entries(cells)) {
+    const b = cellBox(avant, Number(i));
+    const col = Math.min(cols - 1, Math.floor(((b.left + b.width / 2) * cols) / 100));
+    const row = Math.min(rows - 1, Math.floor(((b.top + b.height / 2) * rows) / 100));
+    const place = row * cols + col;
+    if (nouvelles[place]) retires.push(mot); else nouvelles[place] = mot;
+  }
+  return { cells: nouvelles, retires };
 }

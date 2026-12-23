@@ -132,6 +132,7 @@ const FILES = [
   './modules/jeux-outils.js', './modules/ex-next-ecole.js', './modules/ex-online-mots.js', // Lot AL (A12)
   './modules/conjugaison.js', './modules/genre-enfant.js', './modules/section-i18n-monde.js', // Lot AL (A19)
   './modules/enregistrer.js', './modules/textes-enfant-monde.js', './modules/ce-qui-part.js', // Lot AL (A20)
+  './modules/garder-reglage.js', './modules/textes-jeux-monde.js', // Lot AL (A09)
   './modules/mots-lieux.js',
   './modules/dashboard-voix.js', './modules/progres-chiffres.js', // Lot AL (A16)
   './modules/tri-boites.js', './modules/section-i18n-emotions.js', // Lot AL (A15)

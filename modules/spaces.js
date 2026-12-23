@@ -1,14 +1,14 @@
 // spaces.js — Espaces « Séance ABA », « Routines & autonomie » et « Émotions & famille ».
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, speech.js, aba.js, friends.js, goals.js, progress.js, nour.js…
-// API exportée : statusChip, evaluateAll, createNavigator, REGISTRY, missingExercises, routines.
+// API exportée : statusChip, evaluateAll, createNavigator, REGISTRY, routines.
 // État partagé : state.parent, state.onlyReviewed.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-al-a09.mjs et e2e généraux.
 // Espaces « Séance ABA », « Routines & autonomie » et « Émotions & famille ».
 // Machine à états de navigation : home → section → exercise (retour = état précédent).
 import * as db from '../db.js';
-import { h, btn, skeleton } from './util.js';
+import { h, btn, skeleton, sleep } from './util.js';
 import { speak, stopSpeaking } from '../speech.js';
 import { clinicBar, firstName, midName, ofName, sisterName, onTrial } from './aba.js';
 import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from './friends.js';
@@ -17,7 +17,7 @@ import { evaluate } from './progress.js';
 import { starBar } from './rewards-kids.js';
 import { renderVisual } from './visuals.js';
 // v10.9 (lot A) : jeux = cartes non masquées seulement ; minuteurs d'aide coupés en quittant l'écran.
-import { setPlayableCards, playableCards, setActiveGameId, stopAllChoiceTimers, setLevelChoiceProvider, getFixedChoiceCount } from './widgets.js';
+import { AUTO_NEXT_MS, setPlayableCards, playableCards, setActiveGameId, stopAllChoiceTimers, setLevelChoiceProvider, getFixedChoiceCount } from './widgets.js';
 import { emotionStudio, photoGallery } from './ex-emotions.js';
 import { EXERCISES as A } from './ex-coop.js';
 import { EXERCISES as B } from './ex-visual.js';
@@ -43,6 +43,10 @@ import { feelingsChoices } from './feelings.js';
 import { aboutMeOpenButton } from './about-me.js';
 import { LOT_L_TEXT } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+import { attendreSilence } from './file-voix.js';
+import { arabicScreenReady, wantsArabic } from './ecran-arabe.js';
+import { arabicTextsReady } from './texte-arabe.js';
+import { TEXTES_JEUX_MONDE } from './textes-jeux-monde.js';
 
 // v10.86 (Lot P) : le niveau pilote le nombre d'images des jeux qui le suivent.
 // Les objectifs hors liste retournent null : le mode enfant ne change pas pour eux.
@@ -55,7 +59,7 @@ setLevelChoiceProvider((goalId) => {
 
 // === Lot I (exigence I5) : textes des écrans enfant ===
 // Le français suit la maquette « après ». L'anglais et l'arabe sont fournis.
-// Dans les autres langues, on retombe sur un texte déjà traduit quand la clé existe.
+// Lot AL (A09-54) : les sept autres langues du monde sont dans textes-jeux-monde.js.
 const KID_COPY = {
   fr: {
     gamesTitle: 'Jeux', gamesSub: 'Choisis une activité avec {name}',
@@ -131,16 +135,9 @@ const KID_COPY = {
     level: 'المستوى {n}',
   },
 };
-// Clés déjà traduites (15 langues) utilisées quand la table ci-dessus n'a pas la langue.
-const KID_TX_FALLBACK = {
-  gamesTitle: 'gamesTitle', gamesSub: 'gamesKidHint', emotionsTitle: 'emotionsTitle',
-  dayTitle: 'dayTitle', parcours: 'orthoTitle', open: 'continue',
-};
 function kidText(key, lang, vars) {
-  const table = KID_COPY[lang] || (lang === 'dr' ? KID_COPY.ar : null);
-  let raw = table && table[key] !== undefined ? table[key] : undefined;
-  if (raw === undefined && KID_TX_FALLBACK[key]) raw = tx(KID_TX_FALLBACK[key], lang, vars);
-  if (raw === undefined) raw = KID_COPY.fr[key] !== undefined ? KID_COPY.fr[key] : key;
+  const table = KID_COPY[lang] || TEXTES_JEUX_MONDE[lang] || KID_COPY.fr; // l'amazigh attend un relecteur : français
+  const raw = table[key] ?? KID_COPY.fr[key] ?? key;
   return String(raw).replace(/\{(\w+)\}/g, (match, name) => (vars && vars[name] !== undefined ? String(vars[name]) : match));
 }
 
@@ -184,7 +181,6 @@ const loadNext = () => {
   }
   return nextPromise;
 };
-export const missingExercises = () => GOALS.filter((goal) => !REGISTRY[goal.id] && !NEXT_IDS.has(goal.id)).map((goal) => goal.id);
 
 // Les routines sont ancrées dans la vraie vie de l'enfant (sa famille, sa maison, sa classe).
 export const routines = (lang = 'fr') => {
@@ -237,25 +233,62 @@ export function createNavigator(app) {
   };
   // v10.69 : un écran peut arriver après un import dynamique (ex. tableau de bord adulte).
   // Dans ce cas on montre tout de suite un squelette stable, remplacé par la vraie vue à l'arrivée.
+  let affiche = null; // l'écran posé dans la page en ce moment
+  const poser = (node) => { affiche = node; app.container.replaceChildren(node); };
+  // Lot AL (A09-56, A09-57) : un écran ou un jeu qui ne s'ouvre pas garde sa flèche de retour, dit une phrase entière
+  // (sans message technique) et laisse une trace dans le journal.
+  const texteAbsent = () => {
+    const L = app.state.lang;
+    if (L === 'fr' || wantsArabic(L)) return 'Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.';
+    return tx('exerciseUnavailable', L, { msg: '' }).replace(/[\s:：]+$/, '');
+  };
+  const ecranAbsent = (error) => {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, `screen_load_failed:${error?.name || 'error'}`, { module: 'modules/spaces.js', sev: 'error' });
+    return h('div', { class: 'screen' }, header(''), h('p', { class: 'ask' }, texteAbsent()));
+  };
   const show = (screen) => {
     runCleanups();
-    const result = screen();
+    let result;
+    try { result = screen(); } catch (error) { result = ecranAbsent(error); }
     if (result && typeof result.then === 'function') {
       const pending = h('div', { class: 'screen' }, skeleton(6, tx('loading', app.state.lang)));
-      app.container.replaceChildren(pending);
-      result.then((node) => {
-        if (pending.isConnected) app.container.replaceChildren(node);
-      }).catch(() => {
-        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: 'modules/spaces.js', sev: 'error' });
-        if (pending.isConnected) pending.replaceChildren(h('p', { class: 'ask' }, tx('exerciseUnavailable', app.state.lang, { msg: '' })));
-      });
+      poser(pending);
+      result.catch(ecranAbsent).then((node) => { if (pending.isConnected) poser(node); });
     } else {
-      app.container.replaceChildren(result);
+      poser(result);
     }
     app.container.scrollTop = 0;
   };
   const go = (screen) => { history.push(screen); show(screen); };
-  const back = () => { history.pop(); show(history[history.length - 1]); };
+  // Lot AL (A09-28) : sans écran précédent (écran ouvert depuis le carnet, l'accueil ou Progrès), « Retour » ramène à la page
+  // Progrès si l'adulte y était, sinon à l'accueil. Avant, il ne faisait rien.
+  const back = () => {
+    history.pop();
+    const screen = history[history.length - 1];
+    if (screen) { show(screen); return; }
+    runCleanups();
+    if (app.state.space === 'progress' && app.state.parent && app.renderAll) app.renderAll();
+    else if (app.goHome) app.goHome();
+  };
+  // Lot AL (A09-27) : un écran chargé à la demande vérifie qu'il est encore voulu avant de démarrer. Avant, un jeu quitté
+  // pendant son chargement posait sa question sur l'écran suivant.
+  const encoreVoulu = () => { const ouverture = visites; return () => ouverture === visites; };
+  const ecranQuitte = () => h('div', { class: 'screen' });
+
+  // Lot AL (A09-29) : quand l'adulte referme le cadenas, un écran qui montre ses outils est redessiné pour l'enfant. Un jeu,
+  // une histoire ou le studio en cours ne sont pas interrompus : seuls la barre de séance et l'aide photo s'en vont.
+  const pourAdulte = (screen, quand = () => true) => Object.assign(screen, { pourAdulte: quand });
+  let parentAvant = Boolean(app.state.parent);
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('kalimati-parent', () => {
+      const ferme = parentAvant && !app.state.parent;
+      parentAvant = Boolean(app.state.parent);
+      if (!ferme || !affiche?.isConnected) return;
+      const screen = history[history.length - 1];
+      if (screen?.pourAdulte?.(affiche)) show(screen);
+      else affiche.querySelectorAll('.clinic-bar, .photo-hint').forEach((el) => el.remove());
+    });
+  }
   // Partout : 🏠 Accueil (retour direct à l'écran d'accueil) et ← Retour (écran précédent).
   // I5 : pour l'enfant, un seul bouton rond « ← » à gauche du titre, comme sur la maquette.
   // Le parent garde ses deux boutons texte.
@@ -281,17 +314,21 @@ export function createNavigator(app) {
   // v9.12 : un seul ami par écran. Le bandeau en haut de chaque espace ; l'autocollant de l'ami après 3 essais notés.
   const friendBanner = (mission) => friendCompanionBanner(mission, { lang: app.state.lang });
   const MISSION_TRIALS = 3;
-  const missionReward = (friendId) => {
+  const gagner = (friendId, holder) => unlockFriendSticker(friendId)
+    .then(({ isNew }) => holder.replaceChildren(...[friendCalmRewardCard(friendId, { lang: app.state.lang, isNew })].filter(Boolean)))
+    .catch((error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_autocollant:${error?.name || 'error'}`, { module: 'modules/spaces.js', sev: 'warn' }));
+  // Lot AL (A09-31) : seules les réussites de cette mission comptent. Avant, trois appuis sur « Toilettes » donnaient l'ami du jeu.
+  const missionReward = (friendId, compte = (trial) => trial.meta?.source !== 'bouton') => {
     const holder = h('div', { class: 'friend-reward-slot' });
     let count = 0;
     const off = onTrial((trial) => {
+      if (!compte(trial)) return;
       // Lot R (L R-10) : l'ami arrive après 3 réussites seules (avec aide et échecs ne comptent pas).
       if (trial.result !== 'plus') return;
       if (!trial.meta || trial.meta.engine !== 'R1') return; // seules les réussites seules du moteur comptent (LR-13)
       count += 1;
       if (count !== MISSION_TRIALS) return;
-      unlockFriendSticker(friendId).then(({ isNew }) => holder.replaceChildren(...[friendCalmRewardCard(friendId, { lang: app.state.lang, isNew })].filter(Boolean))) // A20-32
-        .catch(() => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'friend_sticker_save_failed', { module: 'modules/spaces.js', sev: 'warn' }));
+      gagner(friendId, holder);
     });
     cleanups.push(off);
     return holder;
@@ -305,31 +342,47 @@ export function createNavigator(app) {
   const exerciseFor = (goalId) => (navigator.onLine && ONLINE_EXERCISES[goalId]) || REGISTRY[goalId];
 
   async function exerciseScreen(goalId) {
+    const voulu = encoreVoulu();
     // v10.69 : seul un but « next » déclenche l'import ; les autres jeux restent déjà en mémoire.
     if (!REGISTRY[goalId] && NEXT_IDS.has(goalId)) {
       try {
         await loadNext();
-      } catch {
-        logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: 'modules/spaces.js', sev: 'error' });
-        return h('div', { class: 'screen' }, header(''), h('p', { class: 'ask' }, tx('exerciseUnavailable', app.state.lang, { msg: '' })));
+      } catch (error) {
+        return voulu() ? ecranAbsent(error) : ecranQuitte();
       }
     }
     // Lot AL (A10-01) : la mémoire des images et le niveau sont lus AVANT de choisir la première image ; sinon le jeu
     // repartait d'une mémoire vide et l'écrivait. Écran quitté pendant la lecture : le jeu ne démarre pas en cachette.
-    const ouverture = visites;
-    await jeuPret(goalId);
-    if (ouverture !== visites) return h('div', { class: 'screen' });
+    // Lot AL (A10-36) : en arabe et en darija, les textes du jeu sont attendus aussi (jamais longtemps).
+    const arabe = wantsArabic(app.state.lang) && !arabicTextsReady();
+    await Promise.all([jeuPret(goalId), arabe ? arabicScreenReady(app.state.lang) : null]);
+    if (!voulu()) return ecranQuitte();
     const goal = goalById(goalId);
     let local = []; // nettoyages propres à l'exercice affiché (micro, caméra, minuteurs)
+    let niveauAffiche = 0; // niveau du jeu posé dans la page
+    let relance = 0; // change quand une relance en attente ne doit plus avoir lieu
     const mount = () => {
       setActiveGameId(goalId); // v10.9 : démo muette et règle des 8 essais propres à chaque jeu
+      niveauAffiche = levelOf(goalId).currentLevel;
       const ctx = { ...context(), goalId, onCleanup: (fn) => local.push(fn) };
-      try { return exerciseFor(goalId)(ctx); } catch (error) { return h('p', { class: 'note' }, tx('exerciseUnavailable', app.state.lang, { msg: error.message })); }
+      try { return exerciseFor(goalId)(ctx); } catch (error) {
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, `exercise_mount_failed:${goalId}:${error?.name || 'error'}`, { module: 'modules/spaces.js', sev: 'error' });
+        return h('p', { class: 'note' }, texteAbsent());
+      }
     };
     const unmount = () => { stopAllChoiceTimers(); local.forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_deja_ferme', { module: 'modules/spaces.js', sev: 'warn' }); } }); local = []; stopSpeaking(); };
     const holder = h('div', { class: 'exercise-body' }, mount());
     // Changer de niveau relance l'exercice avec les nouveaux paramètres.
-    const remount = () => { unmount(); holder.replaceChildren(mount()); };
+    const remount = () => { relance += 1; unmount(); holder.replaceChildren(mount()); };
+    // Lot AL (A09-25) : le jeu du nouveau niveau arrive quand le mot et le « Bravo » sont finis, juste avant le passage automatique à
+    // la question suivante. Avant, il remplaçait tout au moment de la bonne réponse : l'enfant n'entendait et ne voyait rien.
+    const relancerApresBravo = async () => {
+      relance += 1;
+      const moi = relance;
+      await sleep(AUTO_NEXT_MS - 150);
+      await attendreSilence();
+      if (moi === relance && holder.isConnected && levelOf(goalId).currentLevel > niveauAffiche) remount(); // réponse corrigée entre-temps : rien
+    };
     const kid = !app.state.parent;
     // I5 : pour l'enfant, une ligne de niveau simple (nom, barre, « 3/5 ») remplace les outils d'adulte.
     const paintLevel = () => {
@@ -340,23 +393,34 @@ export function createNavigator(app) {
         h('span', { class: 'kid-level-count' }, `${done}/${TRIALS_PER_LEVEL}`)];
     };
     const levelLine = h('div', { class: 'kid-level' }, paintLevel());
+    const levelText = () => kidText('level', app.state.lang, { n: levelOf(goalId).currentLevel });
+    const levelChip = kid ? h('span', { class: 'level-chip' }, levelText()) : null;
     const bar = kid ? null : levelHeader(goalId, remount, { fixedChoices: getFixedChoiceCount() });
     // Montée de niveau automatique : tout jeu qui suit le niveau repart avec les nouveaux paramètres.
     // Le retour à un niveau précédent reste silencieux : la barre adulte et la ligne enfant se mettent à jour seules.
     const offLevel = onLevelChange((id, state, reason) => {
       if (id !== goalId) return;
-      if (kid) levelLine.replaceChildren(...paintLevel());
+      if (kid) { levelLine.replaceChildren(...paintLevel()); levelChip.textContent = levelText(); }
       const online = typeof navigator === 'undefined' ? true : navigator.onLine;
-      if (reason === 'levelup' && followsLevel(goalId, online)) remount();
+      if (reason === 'levelup' && followsLevel(goalId, online)) void relancerApresBravo();
     });
-    cleanups.push(() => { unmount(); if (bar) bar.cleanup(); offLevel(); });
+    // Lot AL (A18-17) : « Fini » en fin de séance ramène à la liste. La carte de fin ne reste pas sur l'écran suivant.
+    const onFini = (event) => { if (event.detail?.goalId === goalId) back(); };
+    document.addEventListener('kalimati-session-fini', onFini);
+    cleanups.push(() => {
+      relance += 1;
+      unmount();
+      if (bar) bar.cleanup();
+      offLevel();
+      document.removeEventListener('kalimati-session-fini', onFini);
+      document.querySelectorAll('.session-end-card, .session-announce').forEach((el) => el.remove());
+    });
     const title = goalTitle(goal, app.state.lang);
     const group = groupOfGoal(goalId);
     const headTitle = kid && group ? kidText(group.title, app.state.lang) : title;
-    const levelChip = kid ? h('span', { class: 'level-chip' }, kidText('level', app.state.lang, { n: levelOf(goalId).currentLevel })) : null;
     return h('div', { class: `screen${kid ? ' kid-screen screen-exercise' : ''}` },
       header(app.state.parent ? `${goal.id} · ${title}` : headTitle, app.state.parent ? tx('criterion', app.state.lang, { text: goal.criterion }) : title, levelChip),
-      isStudyMode() ? null : starBar(app.state.lang), kid ? levelLine : bar, adultClinicBar(), photoHint(), holder, missionReward(friendOfGoal(goalId)));
+      isStudyMode() ? null : starBar(app.state.lang), kid ? levelLine : bar, adultClinicBar(), photoHint(), holder, missionReward(friendOfGoal(goalId), (trial) => trial.goalId === goalId));
   }
 
   // Liste d'objectifs d'une activité enfant (I5, maquette E06).
@@ -368,7 +432,6 @@ export function createNavigator(app) {
     const goals = SECTIONS.filter((s) => sectionIds.has(s.id)).flatMap((s) => goalsOf(s.id));
     const list = h('div', { class: 'goal-list' });
     let cached = null;
-    let scored = new Map();
     // v10.6 (F14) : le filtre « jeux en cours » reste un outil d'adulte.
     let onlyInProgress = false;
     const row = (g) => {
@@ -377,7 +440,7 @@ export function createNavigator(app) {
       const started = result.status !== 'todo' || level.currentLevel > 1;
       const sub = result.status === 'todo' && !started
         ? kidText('notStarted', L)
-        : kidText('successes', L, { n: Math.max(0, scored.get(g.id) || 0), max: TRIALS_PER_LEVEL });
+        : kidText('successes', L, { n: Math.max(0, Math.min(level.starsInLevel, TRIALS_PER_LEVEL)), max: TRIALS_PER_LEVEL }); // étoiles du niveau en cours, comme dans le jeu (A09-26)
       return h('button', { type: 'button', class: 'goal-row kid-goal', onclick: () => go(() => exerciseScreen(g.id)) },
         app.state.parent ? h('strong', {}, g.id) : null,
         h('div', { class: 'goal-main' },
@@ -400,10 +463,8 @@ export function createNavigator(app) {
       });
       list.replaceChildren(...(children.length ? children : [h('p', { class: 'note' }, tx('noGames', L))]));
     };
-    evaluateAll().then(({ all, results }) => {
+    evaluateAll().then(({ results }) => {
       cached = results;
-      scored = new Map();
-      all.forEach((t) => { if (t.result === 'plus' && t.goalId) scored.set(t.goalId, (scored.get(t.goalId) || 0) + 1); });
       renderList();
     }).catch(() => {
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_liste_objectifs_indisponible', { module: 'modules/spaces.js', sev: 'warn' });
@@ -443,7 +504,7 @@ export function createNavigator(app) {
         h('span', { class: 'grow' }, h('b', {}, kidText('parcours', L)), h('span', {}, kidText('parcoursSub', L))),
         h('span', { class: 'tile-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 22))),
       isStudyMode() ? null : starBar(L),
-      h('div', { class: 'section-grid kid-groups' }, KID_GROUPS.map((g) => h('button', { type: 'button', class: 'section-tile kid-tile', onclick: () => go(() => groupScreen(g.id)) },
+      h('div', { class: 'section-grid kid-groups' }, KID_GROUPS.map((g) => h('button', { type: 'button', class: 'section-tile kid-tile', onclick: () => go(pourAdulte(() => groupScreen(g.id))) },
         h('span', { class: 'ico', 'aria-hidden': 'true' }, g.emoji),
         h('span', { class: 'tile-text' }, h('b', {}, kidText(g.title, L)), h('span', {}, kidText(g.sub, L)))))),
       h('button', { type: 'button', class: 'section-tile big ateliers-entry', onclick: () => go(ateliersHome) },
@@ -452,7 +513,7 @@ export function createNavigator(app) {
         h('span', { class: 'tile-chevron', 'aria-hidden': 'true' }, appIcon('chevron', 22))),
       adultClinicBar(),
       app.state.parent ? h('div', { class: 'row wrap parent-shortcuts' },
-        h('button', { type: 'button', class: 'section-tile', onclick: () => go(() => hygieneHome()) },
+        h('button', { type: 'button', class: 'section-tile', onclick: () => go(hygieneHome) },
           h('span', { class: 'ico', 'aria-hidden': 'true' }, '🫧'), h('span', { class: 'tile-text' }, h('b', {}, tx('hygieneTitle', L)), h('span', {}, tx('hygieneSub', L))))) : null);
   }
 
@@ -462,7 +523,9 @@ export function createNavigator(app) {
   // restent dans la rangée discrète du planning.
   // v10.69 : le planning (44 Ko) arrive à la demande ; show() affiche un squelette en attendant.
   async function routinesHome() {
+    const voulu = encoreVoulu();
     const { scheduleView } = await import('./ex-schedule.js');
+    if (!voulu()) return ecranQuitte();
     const L = app.state.lang;
     const summary = h('p', { class: 'kid-sub' }, '');
     const planning = scheduleView({
@@ -483,29 +546,42 @@ export function createNavigator(app) {
   }
 
   // v10.69 : les histoires ne sont chargées qu'à l'ouverture de l'écran (13 Ko hors du premier écran).
-  const storiesScreen = async () => {
-    // Bouma : l'autocollant arrive quand l'enfant a passé au moins 20 secondes dans ses histoires.
-    const start = Date.now();
-    cleanups.push(() => { if (Date.now() - start >= 20000) unlockFriendSticker('bouma').catch(() => {}); });
+  // Bouma : son autocollant est donné par stories.js, seulement quand c'est l'enfant qui lit (Lot AL, A15-51).
+  const storiesScreen = pourAdulte(async () => {
+    const voulu = encoreVoulu();
     const { storiesView } = await import('./stories.js');
-    return storiesScreenBody(storiesView);
-  };
+    return voulu() ? storiesScreenBody(storiesView) : ecranQuitte();
+  }, (node) => !node.querySelector('.story-page'));
   const storiesScreenBody = (storiesView) => h('div', { class: 'screen' }, header(`📖 ${tx('storiesTitle', app.state.lang)}`), friendBanner('stories'),
     storiesView({ isParent: () => app.state.parent, lang: () => app.state.lang, onCleanup: (fn) => cleanups.push(fn) }));
   // v10.5 (G-09) : l'atelier orthophonie (notation par l'adulte) s'ouvre en mode parent seulement.
-  const orthoTitle = `🗣️ ${tx('orthoTitle', app.state.lang)}`;
-  const orthoHome = () => (app.state.parent
-    ? h('div', { class: 'screen' }, header(orthoTitle), friendBanner('talk'), clinicBar(), orthoScreen(context()), missionReward('nour'))
-    : h('div', { class: 'screen' }, header(orthoTitle), friendBanner('talk'),
+  const orthoTitle = () => `🗣️ ${tx('orthoTitle', app.state.lang)}`; // lu à l'ouverture, dans la langue du moment (A09-53)
+  const orthoHome = pourAdulte(() => (app.state.parent
+    ? h('div', { class: 'screen' }, header(orthoTitle()), friendBanner('talk'), clinicBar(), orthoScreen(context()), missionReward('nour'))
+    : h('div', { class: 'screen' }, header(orthoTitle()), friendBanner('talk'),
       h('div', { class: 'card-box stack' },
         h('p', { class: 'ask' }, '🔒 L’atelier orthophonie se fait avec un adulte.'),
-        h('p', { class: 'note' }, 'Adulte : restez appuyé 3 secondes sur le cadenas en haut, puis rouvrez l’atelier.'))));
-  const hygieneHome = (initialId = null) => (setActiveGameId('hygiene-hub'), h('div', { class: 'screen' }, header(`🫧 ${tx('hygieneTitle', app.state.lang)}`, tx('hygieneSub', app.state.lang)), friendBanner('hygiene'), adultClinicBar(), photoHint(), hygieneHubScreen(context(), initialId), missionReward('mchicha')));
+        h('p', { class: 'note' }, 'Adulte : restez appuyé 3 secondes sur le cadenas en haut, puis rouvrez l’atelier.')))));
+  const hygieneHome = () => (setActiveGameId('hygiene-hub'), h('div', { class: 'screen' }, header(`🫧 ${tx('hygieneTitle', app.state.lang)}`, tx('hygieneSub', app.state.lang)), friendBanner('hygiene'), adultClinicBar(), photoHint(), hygieneHubScreen(context()), missionReward('mchicha', (trial) => String(trial.goalId).startsWith('W.'))));
   // Lot I (E11) : le studio porte son propre en-tête compact (flèche + titre) pour que
   // la consigne et les six visages tiennent dans le premier écran, comme sur la maquette.
-  const studioScreen = () => (setActiveGameId('emotions-studio'), h('div', { class: 'screen kid-screen screen-studio' }, emotionStudio(context()), missionReward('hmama')));
-  const galleryScreen = () => h('div', { class: 'screen' }, header(`📸 ${tx('photosTitle', app.state.lang)}`),
-    app.state.parent ? photoGallery() : h('p', { class: 'ask' }, '🔒 Réservé aux adultes : restez appuyé sur le cadenas en haut à droite.'));
+  // Lot AL (A09-31) : le studio ne note aucun essai, Hmama ne pouvait donc jamais être gagnée. Elle arrive après trois
+  // visages trouvés (la bonne image devient verte).
+  const studioScreen = () => {
+    setActiveGameId('emotions-studio');
+    const holder = h('div', { class: 'friend-reward-slot' });
+    const trouves = new Set();
+    const studio = h('div', { class: 'screen kid-screen screen-studio' }, emotionStudio(context()), holder);
+    studio.addEventListener('click', () => {
+      const bon = studio.querySelector('.face-tile.right, .choice.right');
+      if (!bon || trouves.has(bon)) return;
+      trouves.add(bon);
+      if (trouves.size === MISSION_TRIALS) gagner('hmama', holder);
+    });
+    return studio;
+  };
+  const galleryScreen = pourAdulte(() => h('div', { class: 'screen' }, header(`📸 ${tx('photosTitle', app.state.lang)}`),
+    app.state.parent ? photoGallery() : h('p', { class: 'ask' }, '🔒 Réservé aux adultes : restez appuyé sur le cadenas en haut à droite.')));
 
   // Écran « Émotions » enfant (I5, maquette E10) :
   // quatre visages pastel grands, puis la carte « J'ai besoin de calme ».
@@ -554,12 +630,13 @@ export function createNavigator(app) {
     renderAll: app.renderAll,
     renderAllTalk: app.renderAllTalk,
     attach(container) { app.container = container; },
-    openSession() { history.length = 0; go(sessionHome); },
+    openSession() { history.length = 0; go(pourAdulte(sessionHome)); },
     openRoutines() { history.length = 0; go(routinesHome); },
-    openEmotions() { history.length = 0; go(emotionsHome); },
-    openGallery() { history.length = 0; history.push(emotionsHome); go(galleryScreen); },
+    openEmotions() { history.length = 0; go(pourAdulte(emotionsHome)); },
+    openGallery() { history.length = 0; history.push(pourAdulte(emotionsHome)); go(galleryScreen); },
     openGoal(goalId, home) { history.length = 0; if (home) history.push(home); go(() => exerciseScreen(goalId)); },
     openScreen(screenFn, home) { history.length = 0; if (home) history.push(home); go(screenFn); },
+    pushScreen: go, // ouvre un écran par-dessus celui d'avant : « Retour » y ramène (A04-28, A21-13)
     back,
     leave: runCleanups,
   };

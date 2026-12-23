@@ -32,6 +32,16 @@ export const SCAN_FOCUS_CLASS = 'scan-focus';
 /** Attribut qui délimite une portée de défilement (grille, liste, plateau). */
 export const SCAN_SCOPE_ATTRIBUTE = 'data-scan-scope';
 
+/** Portée visitée après les autres : les boutons « retour » d'un lieu ou d'une scène. */
+const SCAN_LAST_ATTRIBUTE = 'data-scan-last';
+
+/** Fenêtre posée par-dessus l'écran (coin calme, vidéo, « Sur moi », demande, fin de séance). */
+const WINDOW_SELECTOR = '[role="dialog"]';
+
+/** Défilement sonore : l'anneau attend la fin de la voix, au plus ce temps, vérifié à ce rythme. */
+const VOICE_WAIT_MAX_MS = 8000;
+const VOICE_WAIT_STEP_MS = 120;
+
 /** Cibles acceptées : de vrais boutons atteignables au clavier. */
 const TARGET_SELECTOR = 'button:not([disabled]), [role="button"], a[href]';
 
@@ -63,7 +73,7 @@ export function normalizeScanSettings(raw) {
   };
 }
 
-/** Délai courant en millisecondes, toujours l'une des quatre vitesses. */
+/** Délai courant en millisecondes, toujours l'une des vitesses de SCAN_DELAYS_MS. */
 export function scanDelayMs(settings) {
   return normalizeScanSettings(settings).delayMs;
 }
@@ -118,7 +128,9 @@ function labelOf(el) {
  *  - settings    réglages de départ (normalisés)
  *  - getRoot     fonction qui rend le conteneur d'écran (par défaut #view)
  *  - isBlocked   fonction qui dit si le défilement doit se taire (mode parent…)
- *  - announce    fonction appelée avec le nom de la cible (option sonore)
+ *  - isPaused    fonction qui dit si l'adulte a mis l'écran en pause : rien n'avance et l'appui ne fait rien
+ *  - isTalking   fonction qui dit si une voix parle : avec l'option sonore, l'anneau l'attend
+ *  - announce    fonction appelée avec le nom à dire et sa cible (null pour le nom de la catégorie)
  *  - document / window  injectables pour les tests
  */
 export function createSwitchScan(options = {}) {
@@ -128,6 +140,8 @@ export function createSwitchScan(options = {}) {
     ? options.getRoot
     : () => (doc ? doc.getElementById('view') : null);
   const isBlocked = typeof options.isBlocked === 'function' ? options.isBlocked : () => false;
+  const isPaused = typeof options.isPaused === 'function' ? options.isPaused : () => false;
+  const isTalking = typeof options.isTalking === 'function' ? options.isTalking : () => false;
   const announce = typeof options.announce === 'function' ? options.announce : () => {};
 
   let settings = normalizeScanSettings(options.settings);
@@ -136,6 +150,11 @@ export function createSwitchScan(options = {}) {
   let current = null;
   let active = false;
   let attached = false;
+  let here = null; // portée balayée en ce moment (grille, plateau, ou fenêtre posée par-dessus)
+  let named = null; // portée dont le nom a déjà été dit
+  let waited = 0; // temps passé à attendre la fin d'une voix
+  let held = ''; // contacteur gardé appuyé : la touche déjà prise en compte
+  let byTab = false; // un adulte se déplace au clavier (touche Tab)
 
   function reducedMotion() {
     // Deux sources : le réglage du téléphone et le réglage « Mouvement réduit » de l'application.
@@ -148,7 +167,7 @@ export function createSwitchScan(options = {}) {
   }
 
   function blocked() {
-    return dialogOpen() || Boolean(isBlocked());
+    return dialogOpen() || Boolean(isBlocked()) || Boolean(isPaused());
   }
 
   // Une portée est un simple conteneur (div) : elle n'est jamais focusable, donc
@@ -156,8 +175,10 @@ export function createSwitchScan(options = {}) {
   function rendered(el) {
     if (!el || !el.isConnected) return false;
     if (el.getAttribute('aria-hidden') === 'true') return false;
-    if (el.closest('[hidden]')) return false;
+    if (el.closest('[hidden], [inert]')) return false;
     if (el.style && el.style.visibility === 'hidden') return false;
+    // Une image retirée par l'aide du jeu (« masked ») garde sa place mais ne se voit plus : l'anneau ne s'y pose pas.
+    if (win && typeof win.getComputedStyle === 'function' && win.getComputedStyle(el).visibility === 'hidden') return false;
     return typeof el.getClientRects === 'function' && el.getClientRects().length > 0;
   }
 
@@ -165,21 +186,42 @@ export function createSwitchScan(options = {}) {
     return rendered(el) && el.tabIndex !== -1;
   }
 
-  /** Portée visible du moment ; sans portée, pas de défilement. */
-  function scope() {
-    const root = getRoot();
-    if (!root || !root.querySelectorAll) return null;
-    const scopes = [...root.querySelectorAll(`[${SCAN_SCOPE_ATTRIBUTE}]`)].filter(rendered);
-    return scopes[0] || null;
+  /**
+   * Lot AL (A09-22) : la fenêtre posée par-dessus l'écran, s'il y en a une. Avant, le défilement continuait derrière :
+   * l'appui choisissait une carte cachée. Il passe maintenant sur les boutons de la fenêtre, « Fermer » compris :
+   * un enfant qui n'a que son contacteur peut en sortir.
+   */
+  function topWindow() {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return null;
+    return [...doc.querySelectorAll(WINDOW_SELECTOR)].filter(rendered).pop() || null;
   }
 
-  /** Cibles visibles de la portée, sans doublon ni bouton imbriqué. */
-  function targets() {
-    const host = scope();
-    if (!host) return [];
-    return [...host.querySelectorAll(TARGET_SELECTOR)]
+  /** Portées visibles du moment, dans l'ordre de la page, les « retour » à la fin ; sans portée, pas de défilement. */
+  function scopes() {
+    const over = topWindow();
+    if (over) return [over];
+    const root = getRoot();
+    if (!root || !root.querySelectorAll) return [];
+    const last = (el) => Number(Boolean(el.getAttribute && el.getAttribute(SCAN_LAST_ATTRIBUTE)));
+    return [...root.querySelectorAll(`[${SCAN_SCOPE_ATTRIBUTE}]`)].filter(rendered).sort((a, b) => last(a) - last(b));
+  }
+
+  /** Cibles visibles des portées, sans doublon ni bouton imbriqué. */
+  function targets(from = scopes()) {
+    const all = new Set(from.flatMap((host) => [...host.querySelectorAll(TARGET_SELECTOR)]));
+    return [...all]
       .filter((el) => !el.closest(IGNORE_SELECTOR) && visible(el))
       .filter((el) => !(el.parentElement && el.parentElement.closest('button, [role="button"]')));
+  }
+
+  /** Cibles du moment. Si la portée a changé (fenêtre ouverte ou fermée), on repart de la première. */
+  function liveTargets() {
+    const from = scopes();
+    if ((from[0] || null) !== here) {
+      here = from[0] || null;
+      index = -1;
+    }
+    return targets(from);
   }
 
   function clearTimer() {
@@ -203,14 +245,35 @@ export function createSwitchScan(options = {}) {
     }
     if (settings.sound) {
       const name = labelOf(current);
-      if (name) announce(name);
+      if (name) announce(name, current);
     }
   }
 
   function schedule() {
     clearTimer();
+    waited = 0;
     if (!active || !win || !win.setTimeout) return;
     timer = win.setTimeout(tick, settings.delayMs);
+  }
+
+  /**
+   * Option sonore. Rend vrai s'il faut attendre avant de bouger l'anneau.
+   * Lot AL (A09-24) : la voix en cours (nom de l'image, consigne du jeu, carte choisie) finit d'abord. Avant, les noms
+   * s'ajoutaient dans la file : l'enfant entendait « Aide-moi » quand l'anneau était déjà sur « Encore ».
+   * Lot O : la catégorie est dite une seule fois à chaque entrée dans l'écran, avant le premier nom d'image.
+   */
+  function voiceFirst() {
+    if (!settings.sound) return false;
+    if (here && here !== named && here.getAttribute('role') !== 'dialog') {
+      named = here;
+      const name = scopeLabelOf(here);
+      if (name) announce(name, null);
+    }
+    if (!isTalking() || waited >= VOICE_WAIT_MAX_MS) return false;
+    waited += VOICE_WAIT_STEP_MS;
+    clearTimer();
+    timer = win.setTimeout(tick, VOICE_WAIT_STEP_MS);
+    return true;
   }
 
   function tick() {
@@ -218,10 +281,12 @@ export function createSwitchScan(options = {}) {
     if (!active) return;
     if (blocked()) {
       paint(null);
+      named = null; // de retour en mode enfant, la catégorie est redite avant la première image (A09-50)
       schedule();
       return;
     }
-    const list = targets();
+    const list = liveTargets();
+    if (voiceFirst()) return;
     if (!list.length) {
       paint(null);
       index = -1;
@@ -235,8 +300,8 @@ export function createSwitchScan(options = {}) {
   }
 
   function advance(direction = 1) {
-    if (!active) return;
-    const list = targets();
+    if (!active || blocked()) return;
+    const list = liveTargets();
     if (!list.length) return;
     index = nextScanIndex(index, list.length, direction);
     paint(list[index]);
@@ -244,11 +309,9 @@ export function createSwitchScan(options = {}) {
 
   function choose() {
     if (!active || blocked()) return;
-    const list = targets();
-    if (!list.length) return;
-    const el = current && list.includes(current) ? current : list[index];
-    if (!el) return;
-    if (typeof el.click === 'function') el.click();
+    // Seule l'image entourée peut être choisie : jamais une autre qui aurait pris sa place entre-temps.
+    if (!current || !liveTargets().includes(current)) return;
+    if (typeof current.click === 'function') current.click();
   }
 
   function act(kind) {
@@ -261,40 +324,58 @@ export function createSwitchScan(options = {}) {
     schedule();
   }
 
+  /** Le contacteur remplace le clic : on ne laisse pas la touche cliquer deux fois. */
+  function swallow(event) {
+    event.preventDefault();
+    if (event.stopPropagation) event.stopPropagation();
+  }
+
   function onKeyDown(event) {
     if (!active || !event || event.defaultPrevented) return;
-    if (blocked() || isTyping(event.target)) return;
-    if (event.target && event.target.closest && event.target.closest('#lock, #parent-bar, .util-rail')) return;
-
     const key = event.key;
     const code = event.code || '';
+    const pressed = code || key;
+    if (key === 'Tab') { byTab = true; return; }
     const space = key === ' ' || key === 'Spacebar' || code === 'Space';
     const enter = key === 'Enter' || code === 'Enter' || code === 'NumpadEnter';
     const f1 = key === 'F1';
     const f2 = key === 'F2';
     const escape = key === 'Escape' || key === 'Esc';
+    const ours = space || enter || f1 || f2;
+    // Pause de l'adulte, en mode enfant : l'appui ne relance rien et n'ouvre rien (A11-13).
+    if (ours && !isBlocked() && !dialogOpen() && isPaused()) { swallow(event); return; }
+    if (blocked() || isTyping(event.target)) return;
+    // Lot AL (A09-22) : ces boutons gardent leurs touches seulement pour un adulte venu au clavier (Tab). Sinon le
+    // bouton touché en dernier au doigt (cadenas, coin calme, toilettes) prenait tous les appuis du contacteur.
+    if (byTab && event.target && event.target.closest && event.target.closest('#lock, #parent-bar, .util-rail')) return;
 
     if (escape) {
       // Échap arrête le défilement et laisse l'événement filer (fermeture de dialogue).
       stop();
       return;
     }
-    if (!space && !enter && !f1 && !f2) return;
+    if (!ours) return;
+    // Lot AL (A09-07) : contacteur gardé appuyé. Le clavier répète la touche : un appui, même long, ne fait qu'un choix.
+    if (event.repeat && (held === pressed || targets().length)) { swallow(event); return; }
     // Aucune portée à balayer sur cet écran : le clavier normal garde ses touches.
     if (!targets().length) return;
 
     const two = settings.switches === 2;
-    let kind = '';
-    if (f1) kind = 'advance';
-    else if (f2) kind = 'choose';
-    else if (space) kind = two ? 'advance' : 'choose';
-    else if (enter) kind = 'choose';
-    if (!kind) return;
-
-    // Le contacteur remplace le clic : on ne laisse pas la touche cliquer deux fois.
-    event.preventDefault();
-    if (event.stopPropagation) event.stopPropagation();
+    const kind = f1 || (space && two) ? 'advance' : 'choose';
+    held = pressed;
+    swallow(event);
     act(kind);
+  }
+
+  // Certains navigateurs cliquent quand la barre d'espace se relève : le bouton actif serait touché une deuxième fois.
+  function onKeyUp(event) {
+    if (!event || !held || (event.code || event.key) !== held) return;
+    held = '';
+    swallow(event);
+  }
+
+  function onPointerDown() {
+    byTab = false;
   }
 
   function onVisibility() {
@@ -308,6 +389,8 @@ export function createSwitchScan(options = {}) {
   function attach() {
     if (attached || !win || !doc) return;
     win.addEventListener('keydown', onKeyDown, true);
+    win.addEventListener('keyup', onKeyUp, true);
+    win.addEventListener('pointerdown', onPointerDown, true);
     doc.addEventListener('visibilitychange', onVisibility);
     attached = true;
   }
@@ -315,6 +398,8 @@ export function createSwitchScan(options = {}) {
   function detach() {
     if (!attached || !win || !doc) return;
     win.removeEventListener('keydown', onKeyDown, true);
+    win.removeEventListener('keyup', onKeyUp, true);
+    win.removeEventListener('pointerdown', onPointerDown, true);
     doc.removeEventListener('visibilitychange', onVisibility);
     attached = false;
   }
@@ -325,14 +410,11 @@ export function createSwitchScan(options = {}) {
     active = true;
     setDefilement(settings);
     clearTimer();
+    waited = 0;
     index = -1;
+    here = null;
+    named = null;
     paint(null);
-    // Lot O : la catégorie est dite une seule fois à chaque entrée dans l'écran,
-    // avant le premier nom d'image. Ensuite, chaque pas ne dit que le nom de sa cible.
-    if (settings.sound) {
-      const name = scopeLabelOf(scope());
-      if (name) announce(name);
-    }
     tick();
   }
 
@@ -343,6 +425,8 @@ export function createSwitchScan(options = {}) {
     if (current) current.classList.remove(SCAN_FOCUS_CLASS);
     current = null;
     index = -1;
+    held = '';
+    byTab = false;
   }
 
   function setSettings(next) {

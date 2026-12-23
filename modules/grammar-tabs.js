@@ -41,8 +41,8 @@ export function grammarCounts(cards) {
 // Rangée de pilules, l'active en noir. Chaque appui prévient l'appelant pour redessiner la grille.
 export function grammarTabs({ cards = [], active = 'all', lang = 'fr', onPick } = {}) {
   const counts = grammarCounts(cards);
-  // Les quatre familles restent proposées comme sur la maquette E04. Le nombre est le vrai
-  // compte du dossier ouvert : « 0 » veut dire qu'aucune carte de cette famille n'est là.
+  // Les quatre familles restent proposées comme sur la maquette E04. Le nombre est le vrai compte des cartes
+  // reçues (toutes celles du téléphone, tous dossiers réunis) : « 0 » veut dire qu'il n'y en a aucune de cette famille.
   return h('nav', { class: 'talk-grams', 'aria-label': 'Familles de mots' },
     GRAMMAR_FILTERS.map((filter) => {
       const selected = filter.id === active;
