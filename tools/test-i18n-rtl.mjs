@@ -26,9 +26,12 @@ setDarijaScript('arabe');
 const backupUi = read('modules/backup-ui.js');
 assert.match(backupUi, /document\.documentElement\.dir = htmlDirFor\(state\.lang\)/, 'applyLangDir doit suivre htmlDirFor');
 const app = read('app.js');
-const darijaAt = app.indexOf('setDarijaScript(isDarijaScript(savedDarijaScript)');
+// Lot AL (A01-05) : la lecture des réglages est sortie d'app.js ; elle sert à l'ouverture et après une synchro.
+const relecture = read('modules/relecture.js');
+const darijaAt = relecture.indexOf('setDarijaScript(isDarijaScript(saved.darijaScript)');
 assert.ok(darijaAt !== -1);
-assert.ok(app.indexOf('applyLangDir();', darijaAt) > darijaAt, 'le sens de lecture est reposé après le choix darija');
+assert.ok(relecture.indexOf('app.applyLangDir();', darijaAt) > darijaAt, 'le sens de lecture est reposé après le choix darija');
+assert.equal((app.match(/applySavedSettings\(app,/g) || []).length, 2, 'à l’ouverture et après une relecture des données');
 assert.match(app, /kalimati-darija-script[\s\S]{0,160}applyLangDir\(\)/, 'changer l’écriture darija met à jour le sens de lecture');
 
 // 3. Les règles RTL existent, sans html[dir="rtl"] trop fort.

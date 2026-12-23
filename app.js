@@ -2,42 +2,30 @@
 import { markStartupStart, recordFirstRender } from './modules/startup-timing.js'; // Lot 1, L1-04 : chronomètre de démarrage, le plus tôt possible
 import './modules/util.js'; // en premier : garde-fou contre les textes « null »
 import './modules/storage.js'; import { startInstallCount } from './modules/install-count.js'; // Lot T (v10.90) : compteur anonyme d'installations
-import { GRAMMAR, visualKeyOf, TOILET_CARD_ID, cardAudio, foldLegacyAudio } from './data.js';
+import { GRAMMAR, visualKeyOf, TOILET_CARD_ID, cardAudio } from './data.js';
 import * as db from './db.js';
-import { sayCard, sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, speak, unlockAudio, loadDefaultVoices, defaultVoiceUrl, setCloudSpeechAllowed, SPEECH_SETTING_KEY, lastAmazighPlay } from './speech.js';
-import { unlockSounds, resizePhoto } from './media.js';
-import { buildBackupFile, deliverBackup, readBackup, encryptBackupFile, BACKUP_PASSWORD_MIN } from './backup.js';
-import { h, btn, skeleton } from './modules/util.js';
-import { loadContext, recordTrial, todayTrials, firstName, profile, saveProfile } from './modules/aba.js';
+import { sayCard, stopSpeaking, speak, unlockAudio, loadDefaultVoices, defaultVoiceUrl, setCloudSpeechAllowed, SPEECH_SETTING_KEY } from './speech.js';
+import { unlockSounds } from './media.js';
+import { h, btn, skeleton, sleep } from './modules/util.js';
+import { loadContext, recordTrial, todayTrials, profile, saveProfile } from './modules/aba.js';
 import { listChildren, activeChildId, MAIN_ID } from './modules/child-profiles.js';
-import { nour } from './modules/nour.js';
-import { nextFreeSlot, moveCard } from './modules/grid-layout.js';
 import { createNavigator } from './modules/spaces.js';
-import { applyUppercase, UPPERCASE_SETTING_KEY } from './modules/about.js';
 import { toiletReminder, logToilet } from './modules/ex-autonomy.js';
 import { loadLevels } from './modules/levels.js';
 import { openCalm } from './modules/calm.js';
-import { setupPause } from './modules/pause.js'; import { startReadyServices } from './modules/boot-readiness.js'; import { primeKidShortcuts } from './modules/kid-requests.js';
+import { setupPause } from './modules/pause.js'; import { startReadyServices } from './modules/boot-readiness.js';
 import { paintBackupPill, setupShellPills, paintCalmLabel } from './modules/shell-pills.js'; // Lot I (v10.79) : pilules de la coque
 import { setupParentHub } from './modules/parent-hub.js'; import { setupSwitchScan } from './modules/switch-scan-ui.js'; // Lot C (v10.73), Lot N2
-import { logOrtho } from './modules/ex-ortho.js';
-import { LANGS, langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, cardSpeechText, categoryName, ui, spokenUi, zhClassifierAt } from './modules/languages.js';
-import { loadAmazighVoices, amazighVoiceFor, autoInstallAmazighVoicePack, amazighVoiceStatus, readAmazighPackState, retryAmazighVoicePack, amazighAutoStep } from './modules/voice-packs.js';
-import { MOTOR_STAGES, applyProgressiveStage } from './modules/core-vocabulary-plan.js';
-import { loadAacPlus, learnTap, suggestionsFor, touchSettingsBox, scanSpeed, clearConfirmNeeded, echoPracticeEnabled } from './modules/aac-plus.js';
+import { langInfo, isAmazighLang, isAmazighScript, isDarijaScript, setDarijaScript, isExtraLang, cardWord, hasWord, cardSpeechText, ui, spokenUi } from './modules/languages.js';
+import { loadAmazighVoices, amazighVoiceFor, autoInstallAmazighVoicePack, readAmazighPackState } from './modules/voice-packs.js';
+import { loadAacPlus, learnTap } from './modules/aac-plus.js';
 // v10.23 (Sprint 1) : un seul moteur tactile pour toute l'application (Sprint 1).
-import { bindTap, tapFeedback, resetTapMemory } from './modules/tap-engine.js'; import { createEarlyVoice } from './modules/voice-early.js';
+import { bindTap, tapFeedback } from './modules/tap-engine.js'; import { createEarlyVoice } from './modules/voice-early.js';
 // v10.23 (pépite 1) : deux langues simultanées sur la même grille, sans déplacer une seule carte.
-import { twinOf, twinSwap, saveTwin, loadTwin, suggestPartner, normalizeTwin, TWIN_SETTING_KEY } from './modules/twin-language.js';
-import { buildIndex, matchPictos, extraConcepts } from './modules/text-to-picto.js';
-import { PLACES, PLACE_SETTING_KEY, cleanCustomBoards, newBoardId, boardItems, passingCard } from './modules/place-boards.js';
-import { tipOfDay } from './modules/caregiver-tips.js';
-import { TALK_MODES, TALK_MODE_KEY, normalizeTalkMode, showsHints, showsCoach, cardsForIntent } from './modules/talk-modes.js';
-import { VIDEO_SETTING_KEY, VIDEO_WHO, videoBlobKey, newVideoId, cleanVideos, videoProblem } from './modules/model-videos.js';
-import { GRID_SIZES, SCENE_SETTING_KEY, sceneImageKey, newSceneId, cleanScenes, EXPLORE_SCENES, cellBox } from './modules/scenes.js';
-import { loadVisuals, renderVisual, photoVisual, hasPhoto, setVisual, clearVisual } from './modules/visuals.js';
-import { loadFriendsState, friendCompanionBanner, unlockFriendSticker } from './modules/friends.js';
-import { loadMorphologyState, inflectStrip, getTense, setTense } from './modules/morphology.js';
+import { twinOf } from './modules/twin-language.js';
+import { loadVisuals, renderVisual, photoVisual, hasPhoto } from './modules/visuals.js';
+import { loadFriendsState } from './modules/friends.js';
+import { loadMorphologyState } from './modules/morphology.js';
 import { loadEyeTracking } from './modules/eye-and-packs.js';
 import { initCloudSyncFromUrlAndAuto, captureMagicKeyFromUrl } from './modules/cloud-sync.js';
 import { checkInviteEntry } from './modules/invite-boot.js';
@@ -47,12 +35,14 @@ import { isFallbackMode, enableFallbackMode, getFallbackCards } from './modules/
 import { loadOnlineLookupSetting } from './modules/online-bank.js';
 import { loadNetworkMode } from './modules/network-policy.js';
 import { loadStudyMode, spaceVisibleInStudy } from './modules/study-mode.js';
-import { setTimerShowNumbers, TIMER_SETTING_KEY } from './modules/timer.js';
-import { setActiveLang, tx } from './modules/section-i18n.js'; import { arabicScreenReady } from './modules/ecran-arabe.js';
-import { clinicT } from './modules/clinic-i18n.js';
+import { arabicScreenReady, arabicText } from './modules/ecran-arabe.js';
+import { playableCards, setPlayableCards } from './modules/widgets.js';
 import { startAppUpdateWatch } from './modules/app-update.js';
 import { createCardLoader } from './modules/app-boot.js';
+import { applySavedSettings, readSavedSettings, screenAtRest, textInProgress, watchScreen } from './modules/relecture.js'; // Lot AL (A01-05)
+import { backupAgeDays, backupReminderNeeded } from './modules/backup-reminder.js';
 import { createTalkTools } from './modules/talk-tools.js';
+import { playCardVideo } from './modules/carte-video.js';
 import { createStripController } from './modules/strip-controller.js';
 import { recordUtterance, purgeExpiredUtteranceLogs } from './modules/utterance-log.js';
 import { initMeasureSession } from './modules/measure-session.js';
@@ -68,7 +58,6 @@ import { allCategories, cardPassesReviewFilter } from './modules/lexique-rules.j
 import { lexiconBadge } from './modules/lexicon-badge.js';
 import { cardForms, openCardForms } from './modules/lexique-forms.js';
 import { initLexiqueSettings } from './modules/lexique-init.js';
-import { setEmojiSkinTone } from './modules/emoji-skin-tone.js';
 import { initReadingFilter } from './modules/reading-filter.js';
 
 // Lot 1, L1-04 : départ du chronomètre au tout début du script (les imports ES sont déjà chargés ici).
@@ -78,22 +67,29 @@ const MAX_STRIP = 8;
 const CORE_CAT = 'base';
 const REMINDER_CHECK_MS = 30000;
 const SNOOZE_MS = 10 * 60000;
-// Lot I (E02) : trois colonnes par défaut, comme la maquette de référence.
-// Un parent qui choisit 2, 4 ou 5 dans « Taille » garde son choix enregistré.
+const TOILET_ASK_MS = 60000; // Lot AL (A01-11) : dix touchers de suite sur 🚽 sont une seule demande
+// Lot AL (A01-10) : quatre colonnes (« Moyennes ») tant que le parent n'a rien choisi dans « Taille ». C'est la grille que les familles voient.
 // Le dossier « Essentiel » ouvre Parler, comme « Mes mots » sur l'image E02.
-const state = { cards: [], cat: 'base', lang: 'fr', twin: null, amazighScript: 'both', cols: 3, parent: false, strip: [], space: 'home', playing: -1, modeling: false, model: [], wordLit: null, place: null, placeBoards: [], scenes: [], videos: [], talkMode: 'coach', intent: null, onlyReviewed: false, emojiSkinTone: 'default' };
+const state = { cards: [], cat: 'base', lang: 'fr', twin: null, amazighScript: 'both', cols: 4, parent: false, strip: [], space: 'home', playing: -1, modeling: false, model: [], wordLit: null, place: null, placeBoards: [], scenes: [], videos: [], talkMode: 'coach', intent: null, onlyReviewed: false, emojiSkinTone: 'default' };
 const photoUrls = new Map();
 const $ = (selector) => document.querySelector(selector);
 const nav = createNavigator({ container: null, state, renderAll: () => renderAll(), renderAllTalk: () => { if (state.space === 'talk') renderAll(); }, goHome: () => openSpace('home') });
 const journalRenderFailure = (zone) => logDiagnostic(LOG_TYPES.JS_RUNTIME, 'render_zone_failed', { module: `app.js:${zone}`, sev: 'error' });
+const noter = (code) => (error) => { logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'app.js', sev: 'warn' }); };
 // v10.42 (Lot 4.1) : le chef d'orchestre partage l'état et ses fonctions avec les modules découpés.
 const app = { state, nav, photoUrls, CORE_CAT, renderAllTalk: () => { if (state.space === 'talk') renderAll(); } };
 
 // ---------- Cartes ----------
 // v10.7 : en amazigh, le mot s'affiche en tifinagh et/ou en lettres latines (réglage « Écriture amazighe » dans Progrès).
-const label = (card, lang = state.lang) => cardWord(card, lang, { scriptMode: state.amazighScript });
-// Voix du téléphone pour un texte de menu : la langue choisie (darija en lettres latines : voix française ;
-// amazigh : le menu en français, car aucune voix du téléphone ne lit l'amazigh).
+// Lot AL (A18-23) : en arabe, une carte sans traduction montre le mot que la voix dit (même règle que sayCard dans speech.js).
+const label = (card, lang = state.lang) => {
+  const word = cardWord(card, lang, { scriptMode: state.amazighScript });
+  if (lang !== 'ar' || hasWord(card, lang)) return word;
+  const traduit = arabicText(card.fr, lang);
+  return traduit === card.fr ? card.ar || word : traduit;
+};
+// Voix du téléphone pour un texte de menu : la langue choisie, la darija toujours par la voix arabe
+// (amazigh : le menu en français, car aucune voix du téléphone ne lit l'amazigh).
 const sayMenu = (key, suffix = '') => { const said = spokenUi(key, state.lang); return speak(`${said.text}${suffix}`, { lang: said.lang }); };
 
 function photoUrl(card) {
@@ -175,29 +171,6 @@ function cardElement(card, { small = false, lang = state.lang, className = '' } 
   return button;
 }
 
-function playCardVideo(card) {
-  const url = URL.createObjectURL(card.video);
-  const video = h('video', { src: url, autoplay: true, muted: true, playsinline: true });
-  // v10.5 (A11) : bouton « Fermer » visible, touche Échap, et retour à la carte touchée.
-  const opener = document.activeElement;
-  let closed = false;
-  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
-  const closeBtn = h('button', { type: 'button', class: 'btn primary video-close-btn', 'aria-label': 'Fermer la vidéo', onclick: (e) => { e.stopPropagation(); close(); } }, '✕ Fermer');
-  const overlay = h('div', { class: 'video-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Vidéo : ${card.fr || ''}`, onclick: () => close() }, video, closeBtn);
-  function close() {
-    if (closed) return;
-    closed = true;
-    document.removeEventListener('keydown', onKey);
-    overlay.remove(); URL.revokeObjectURL(url);
-    try { opener?.focus?.(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'app.js', sev: 'warn' }); }
-  }
-  document.addEventListener('keydown', onKey);
-  video.onended = close;
-  video.onerror = close;
-  document.body.append(overlay);
-  closeBtn.focus();
-}
-
 // Les cartes extra du catalogue n'ont pas d'identifiant de carte locale : elles n'entrent pas au journal.
 function stableJournalCard(card) {
   return card && !card.extra && typeof card.id === 'string' ? card : null;
@@ -243,15 +216,15 @@ const tappableCard = (card, options = {}) => {
     key: card && card.id != null ? card.id : el,
     skip: () => state.parent,
     onPress: () => earlyVoice.start(card, el), onCancel: () => earlyVoice.cancel(el),
-    onRejected: () => recordRejectedTap({ cardId: card?.id, space: state.space }),
+    onRejected: (reason) => recordRejectedTap({ cardId: card?.id, space: state.space, reason }), // Lot AL (A17-42)
   });
 };
 
 const { loadCards, saveLayoutFingerprint } = createCardLoader(() => state.cols);
-Object.assign(app, { $, label, sayMenu, cardElement, cardVisual, fillLabel, onCardTap, tappableCard, renderAll, renderView, loadCards, saveLayoutFingerprint, showBackupAge });
+Object.assign(app, { $, label, sayMenu, cardElement, cardVisual, fillLabel, onCardTap, tappableCard, renderAll, renderView, loadCards, saveLayoutFingerprint, showBackupAge, refreshAfterDataUpdate });
 // v10.42 (Lot 4.1) : Bande de phrase : cartes touchées, accords, temps, suggestions, lecture → modules/strip-controller.js
 Object.assign(app, createStripController(app));
-const { renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, setupStrip } = app;
+const { renderStrip, renderMorphSlot, renderModel, setupStrip } = app;
 // v10.42 (Lot 4.1) : Vues : espace Parler, les 5 espaces et l’écran d’accueil → modules/views.js
 Object.assign(app, createViews(app));
 const { exploreActive, renderTalk, editCard, renderSpaces, openSpace, homeScreen, fillAmazighVoiceLine } = app;
@@ -261,7 +234,9 @@ function lazyView(view, name, load) {
   const pending = h('div', { class: 'screen' }, skeleton(6, 'Chargement'));
   view.replaceChildren(pending);
   load().then((node) => {
-    if (pending.isConnected) view.replaceChildren(node);
+    if (!pending.isConnected) return;
+    view.replaceChildren(node);
+    ecranDeBase = node;
   }).catch(() => {
     if (pending.isConnected) pending.replaceChildren(h('p', { class: 'ask' }, 'Cet écran n’a pas pu s’ouvrir. Réessayez dans un instant.'));
     logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: `app.js:${name}`, sev: 'error' });
@@ -271,14 +246,26 @@ function lazyView(view, name, load) {
 // closeClinic n'existe qu'une fois l'atelier clinique chargé : rien à fermer sinon.
 let closeClinicRef = null;
 
+// Lot AL (A01-05, A08-54) : après une synchro, une photo ou une voix arrivée, l'écran se redessine seulement si rien n'est perdu :
+// aucun texte en train d'être écrit, et aucun autre écran (journal ABC, bilan, carnet…) ouvert par-dessus celui de l'onglet.
+let ecranDeBase = null;
+const peutRepeindre = () => {
+  const now = $('#view').firstElementChild;
+  return !textInProgress() && (!now || now === ecranDeBase || now.className === ecranDeBase?.className);
+};
+const repeindre = () => { if (peutRepeindre()) renderView(); };
+
 function renderView() {
-  const view = $('#view');
+  paintView($('#view'));
+  ecranDeBase = $('#view').firstElementChild;
+}
+function paintView(view) {
   nav.leave();
   renderMorphSlot();
   // Lot I (P01) : sur l'accueil parent, la barre de phrase s'efface. Elle revient ailleurs.
   document.body.classList.toggle('screen-home', state.space === 'home');
   if (state.space !== 'clinique' && closeClinicRef) closeClinicRef();
-  if (state.space === 'home') { view.replaceChildren(homeScreen()); return; }
+  if (state.space === 'home') { view.replaceChildren(homeScreen()); recordFirstRender(); return; }
   if (state.space === 'clinique') {
     lazyView(view, 'clinique', () => import('./modules/clinique.js').then(({ clinicHome, closeClinic }) => {
       closeClinicRef = closeClinic;
@@ -305,23 +292,31 @@ function renderView() {
 
 // v9.7 : rappel discret dans le mode parent. Photos et voix ne vivent que dans ce téléphone :
 // si le téléphone est perdu ou le navigateur vidé, seule une sauvegarde les garde.
-const BACKUP_REMIND_DAYS = 14;
 async function showBackupAge() {
   const span = document.getElementById('backup-age');
   if (!span) return;
-  const at = await db.getSetting('lastBackupAt').catch(() => null);
-  const days = at ? Math.floor((Date.now() - at) / 86400000) : null;
+  const days = backupAgeDays(await db.getSetting('lastBackupAt').catch(() => null));
+  const late = backupReminderNeeded(days);
   span.textContent = days === null ? '⚠️ Jamais sauvegardé sur ce téléphone.'
     : days === 0 ? '✅ Sauvegardé aujourd’hui.'
-      : `${days >= BACKUP_REMIND_DAYS ? '⚠️' : '✅'} Dernière sauvegarde : il y a ${days} jour${days > 1 ? 's' : ''}.`;
-  span.classList.toggle('late', days === null || days >= BACKUP_REMIND_DAYS);
+      : `${late ? '⚠️' : '✅'} Dernière sauvegarde : il y a ${days} jour${days > 1 ? 's' : ''}.`;
+  span.classList.toggle('late', late);
   paintBackupPill(days, state.parent); // Lot I (v10.79) : même état, en trois mots, dans la rangée d'outils
 }
 
 // v10.42 (Lot 4.1) : Outils adulte de Parler : lieux, scènes, vidéos modèles, porte-clés, texte en images, modes → modules/talk-tools.js
 Object.assign(app, createTalkTools(app));
-const { keyringBox, placeBoardView, placeEditorBox, sceneEditorBox, videoEditorBox, talkModeBox, textToPictoBox, motorPlanBox, twinBox } = app;
-function renderAll() {
+
+// Lot AL (A09-29) : écrans d'adulte des espaces Jeux, Ma journée et Émotions (photos de la famille, atelier noté, soins). Refermer le cadenas
+// les remplace par l'écran de l'enfant. Un exercice ouvert et le planning restent : ils se gèrent eux-mêmes.
+const ECRANS_ADULTE = '.gallery, .parent-emotions, .screen:not(.screen-day) > .clinic-bar';
+let etaitParent = false;
+const ecranAdulteOuvert = () => { const view = $('#view'); return Boolean(view.querySelector(ECRANS_ADULTE)) && !view.querySelector('.exercise-body'); };
+
+// doux : après une relecture des données, l'écran affiché n'est redessiné que si rien n'est perdu (voir peutRepeindre).
+function renderAll({ doux = false } = {}) {
+  const cadenasReferme = etaitParent && !state.parent;
+  etaitParent = state.parent;
   document.body.classList.toggle('parent', state.parent);
   // v10.5 (A06) : le cadenas dit son état aux lecteurs d'écran.
   const lockEl = $('#lock');
@@ -342,7 +337,9 @@ function renderAll() {
   document.dispatchEvent(new CustomEvent('kalimati-parent', { detail: { parent: state.parent, lang: state.lang } }));
   // On ne coupe pas un exercice en cours quand le parent verrouille ou déverrouille.
   try {
-    if (['home', 'talk', 'progress', 'cabinet'].includes(state.space) || !$('#view').firstChild) renderView();
+    if (['home', 'talk', 'progress', 'cabinet'].includes(state.space) || !$('#view').firstChild || (cadenasReferme && ecranAdulteOuvert())) {
+      if (doux) repeindre(); else renderView();
+    }
   } catch { journalRenderFailure('renderView'); }
   renderToiletCount();
 }
@@ -364,6 +361,7 @@ async function renderToiletCount() {
 }
 
 function setupToilet() {
+  let demandeA = 0;
   $('#toilet').onclick = async () => {
     stopSpeaking();
     const card = state.cards.find((c) => c.id === TOILET_CARD_ID);
@@ -373,9 +371,12 @@ function setupToilet() {
       if (!state.parent && !isFallbackMode()) recordUtterance({ cards: [card], source: 'enfant', mode: 'carte', lang: state.lang, page: 'toilet' });
     } else if (isExtraLang(state.lang)) speak(cardSpeechText({ id: 'c-besoins-toilettes', fr: 'Toilettes', gram: 'social' }, state.lang), { lang: state.lang });
     else speak(state.lang === 'dr' ? 'طواليط' : 'Toilettes', { lang: state.lang === 'dr' ? 'ar' : 'fr' });
-    await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'bouton' } });
     $('#toilet').classList.add('pressed');
     setTimeout(() => $('#toilet').classList.remove('pressed'), 600);
+    // Lot AL (A01-11) : le mot est dit à chaque toucher ; une seule demande par minute est comptée.
+    if (isFallbackMode() || Date.now() - demandeA < TOILET_ASK_MS) return;
+    demandeA = Date.now();
+    try { await recordTrial('X.1', 'plus', { item: 'spontanee', meta: { source: 'bouton' } }); } catch (error) { demandeA = 0; noter('toilet_request_save_failed')(error); }
     renderToiletCount();
   };
 }
@@ -400,23 +401,35 @@ async function checkReminder() {
   banner.hidden = false;
 }
 
+// Lot AL (A01-03) : sur iPhone, une page mise en réserve puis rouverte ne redémarre pas. Le rappel repart à son retour ; avant, il restait
+// arrêté jusqu'au prochain démarrage. Au retour au premier plan, l'heure est vérifiée tout de suite.
+let reminderTimer = 0;
+const verifierRappel = () => checkReminder().catch(noter('toilet_reminder_failed'));
+function relancerRappel() {
+  verifierRappel();
+  if (!reminderTimer) reminderTimer = setInterval(verifierRappel, REMINDER_CHECK_MS);
+}
+function setupReminder() {
+  relancerRappel();
+  window.addEventListener('pagehide', () => { clearInterval(reminderTimer); reminderTimer = 0; });
+  window.addEventListener('pageshow', (event) => { if (event.persisted) relancerRappel(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') relancerRappel(); });
+}
+
 // ---------- Mode parent (appui long de 3 secondes sur le cadenas) ----------
 // v9.10 : panneau « Réglages parent » repliable (fermé par défaut, choix gardé sur ce téléphone).
 function setupParentPanel() {
   const bar = $('#parent-bar');
   const toggle = $('#pb-toggle');
   if (!bar || !toggle) return;
-  let open = false;
-  try { open = globalThis.KalimatiStorage.getItem('kalimati-pb-open') === '1'; } catch { open = false; }
+  let open = globalThis.KalimatiStorage.getItem('kalimati-pb-open') === '1';
   const apply = () => { bar.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
-  toggle.onclick = () => { open = !open; apply(); try { globalThis.KalimatiStorage.setItem('kalimati-pb-open', open ? '1' : '0'); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_rien', { module: 'app.js', sev: 'warn' }); } };
+  toggle.onclick = () => { open = !open; apply(); if (!globalThis.KalimatiStorage.setItem('kalimati-pb-open', open ? '1' : '0')) noter('panel_state_save_failed')(); };
   document.addEventListener('click', (event) => { if (open && event.target?.closest?.('#spaces .space-btn')) toggle.click(); }, true); // Lot AE : un onglet du bas montre son écran, plus caché par les réglages
   apply();
 }
 
-function setupLock() {
-  createParentLock({ state, renderAll }).setupLock();
-}
+const { setupLock } = createParentLock({ state, renderAll });
 
 // v10.42 (Lot 4.1) : Panneau adulte : sauvegarde et restauration par fusion, mot de passe, choix de la langue → modules/backup-ui.js
 Object.assign(app, createBackupUi(app));
@@ -457,9 +470,9 @@ function bindStartupListeners() {
     if (state.space === 'progress') { try { renderStrip(); } catch { journalRenderFailure('renderStrip'); } } else renderAll();
   });
   document.addEventListener('kalimati-amazigh-voices-changed', () => {
-    loadAmazighVoices(state.lang).then(() => { if (isAmazighLang(state.lang) && ['talk', 'home'].includes(state.space)) renderView(); }).catch(() => {});
+    loadAmazighVoices(state.lang).then(() => { if (isAmazighLang(state.lang) && ['talk', 'home'].includes(state.space)) repeindre(); }).catch(noter('amazigh_voices_reload_failed'));
   });
-  document.addEventListener('kalimati-friends-changed', () => { if (state.space === 'talk') renderView(); });
+  document.addEventListener('kalimati-friends-changed', () => { if (state.space === 'talk') repeindre(); });
   // Lot 8 : le réglage parent « Mode étude » change la barre d'espaces sans recharger.
   window.addEventListener('kalimati-study-mode', () => { renderSpaces(); if (!spaceVisibleInStudy(state.space)) return openSpace('home'); if (['home', 'talk', 'routines', 'emotions'].includes(state.space)) renderView(); });
 }
@@ -469,106 +482,101 @@ function bindStartupListeners() {
 // reposée quand les visuels sont là. Avant, on attendait jusqu'à 2,5 s sur réseau lent.
 function warmVisuals() {
   loadVisuals().then(() => {
-    try {
-      if (state.space === 'talk') { renderView(); renderStrip(); }
-    } catch {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_ecran_deja_affiche', { module: 'app.js', sev: 'warn' });
-    }
-  }).catch(() => {});
+    if (state.space === 'talk') { repeindre(); renderStrip(); }
+  }).catch(noter('visuals_load_failed'));
+}
+
+// Lot 8 : le mode étude est lu avant le réseau, pour que les options en ligne restent éteintes.
+async function lireChoixReseau() {
+  await loadStudyMode().catch(noter('study_mode_load_failed'));
+  await loadNetworkMode().catch(noter('network_mode_load_failed'));
+  setCloudSpeechAllowed((await db.getSetting(SPEECH_SETTING_KEY)) === true);
+  await loadOnlineLookupSetting().catch(noter('online_images_load_failed'));
 }
 
 async function loadInitialState() {
+  // Lot AL (A01-16) : ces trois-là n'attendent pas la base : en mode secours aussi, l'enfant a les voix enregistrées et le coin calme.
+  $('#calm').onclick = () => openCalm(state.lang);
+  bindStartupListeners();
+  loadDefaultVoices().catch(noter('default_voices_failed'));
   await globalThis.KalimatiThemeBoot.resolve(db);
   initReadingFilter();
-  // v10.68 : les réglages du premier écran sont lus dans UNE transaction, en parallèle de
-  // l'initialisation du lexique. Avant, chaque clé ouvrait sa propre transaction : sur iPhone,
-  // c'était une part visible du délai d'ouverture à froid.
-  const FIRST_KEYS = ['lang', PLACE_SETTING_KEY, SCENE_SETTING_KEY, VIDEO_SETTING_KEY, TALK_MODE_KEY,
-    'darijaScript', 'amazighScript', 'cols', TWIN_SETTING_KEY, TIMER_SETTING_KEY, UPPERCASE_SETTING_KEY, 'kidShortcuts'];
-  const [lexiqueSettings, firstValues] = await Promise.all([
+  // v10.68 : les réglages du premier écran sont lus dans UNE transaction, en parallèle de l'initialisation du lexique (voir relecture.js).
+  const [lexiqueSettings, saved] = await Promise.all([
     initLexiqueSettings({ db, localStorage: globalThis.KalimatiStorage, rawChildren: globalThis.KalimatiStorage.getItem('kalimati-children') }),
-    db.getSettings(FIRST_KEYS).catch(() => []),
+    readSavedSettings(),
   ]);
-  const saved = Object.fromEntries(FIRST_KEYS.map((key, i) => [key, firstValues[i]])); primeKidShortcuts(saved.kidShortcuts); // v10.82 : lu avec les réglages du premier écran (une lecture de plus attendait le semis des cartes, ~1,4 s sur WebKit)
-  state.onlyReviewed = lexiqueSettings.onlyReviewed;
-  state.emojiSkinTone = lexiqueSettings.emojiSkinTone;
-  setEmojiSkinTone(state.emojiSkinTone);
-  state.lang = langInfo(saved.lang || 'fr').code;
-  setActiveLang(state.lang);
-  state.twin = normalizeTwin(saved[TWIN_SETTING_KEY]); // v10.23 (pépite 1) : deux langues simultanées, si le parent les a choisies
-  state.placeBoards = cleanCustomBoards(saved[PLACE_SETTING_KEY]); // v10.33 : tableaux express
-  state.scenes = cleanScenes(saved[SCENE_SETTING_KEY]); // v10.34 : scènes sur photo
-  state.videos = cleanVideos(saved[VIDEO_SETTING_KEY]); // v10.39 : vidéos modèles (jamais sauvegardées)
-  state.talkMode = normalizeTalkMode(saved[TALK_MODE_KEY]); // v10.37 : Simple / Aide / Coach
-  // v10.24 : écriture de la darija choisie par le parent (lettres arabes par défaut). Elle doit être
-  // connue avant le premier écran : sinon les mots s'affichent en arabizi une seconde puis sautent.
-  const savedDarijaScript = saved.darijaScript;
-  setDarijaScript(isDarijaScript(savedDarijaScript) ? savedDarijaScript : 'arabe');
-  const arabicReady = arabicScreenReady(state.lang); applyLangDir(); // Lot AE : textes arabes prêts avant le premier écran ; v10.22 (Lot 2) : langue + sens de lecture (arabe et darija arabe = rtl)
-  bindStartupListeners();
-  // v10.7 : écriture amazighe choisie (tifinagh + latin par défaut) et voix amazighes en mémoire (sans bloquer l'ouverture).
-  state.amazighScript = isAmazighScript(saved.amazighScript) ? saved.amazighScript : 'both';
-  state.cols = saved.cols || 4;
-  setTimerShowNumbers(saved[TIMER_SETTING_KEY] === true);
-  applyUppercase(saved[UPPERCASE_SETTING_KEY] === true);
+  // Lot AL (A01-16) : la base a répondu après le passage en mode secours. L'écran affiché garde sa langue et sa taille : rien ne change sous les
+  // yeux de l'enfant. Tout est relu quand le mode secours se termine (watchReturn dans db-fallback.js).
+  if (!isFallbackMode()) applySavedSettings(app, { ...saved, ...lexiqueSettings });
+  const arabicReady = arabicScreenReady(state.lang); // Lot AE : textes arabes prêts avant le premier écran
 
   // v10.68 : tous les chargements indépendants démarrent ensemble. Les dépendances restent
   // respectées : profil avant les cartes, mode étude avant le réseau, et les visuels terminés
   // avant le premier rendu (sinon les pictogrammes seraient remplacés par des émojis).
-  loadAmazighVoices(state.lang).catch(() => {});
+  loadAmazighVoices(state.lang).catch(noter('amazigh_voices_load_failed'));
   readAmazighPackState(); // v10.7.2 : pour la ligne « voix » de l'Accueil (ne bloque pas l'ouverture)
-  loadDefaultVoices().catch(() => {});
   const contextReady = loadContext();
   warmVisuals(); // v10.69 : en arrière-plan, ne retarde plus le premier écran
   const aacReady = loadAacPlus();
-  const friendsReady = loadFriendsState().catch(() => {});
-  const morphologyReady = loadMorphologyState().catch(() => {});
-  const eyeReady = loadEyeTracking().catch(() => {}); // v10.1 : mode regard (désactivé par défaut)
+  const friendsReady = loadFriendsState().catch(noter('friends_load_failed'));
+  const morphologyReady = loadMorphologyState().catch(noter('morphology_load_failed'));
+  const eyeReady = loadEyeTracking().catch(noter('eye_tracking_load_failed')); // v10.1 : mode regard (désactivé par défaut)
   const levelsReady = loadLevels();
   // Lot 14 (L14-01) : lu avant le semis pour savoir si c'est vraiment un premier lancement.
   const onboardingReady = onboarding.load();
 
-  $('#calm').onclick = () => openCalm(state.lang);
   await contextReady;
   // v10.36 : un nouvel enfant ouvert pour la première fois reçoit le prénom écrit dans « Enfants sur ce téléphone ».
   try {
     const child = listChildren().find((c) => c.id === activeChildId());
     if (child && child.id !== MAIN_ID && child.name && !profile.name) await saveProfile({ name: child.name });
-  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'child_name_restore_failed', { module: 'app.js:loadInitialState', sev: 'warn' }); }
-  try { setDiagnosticForbiddenNames([firstName()]); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_pas_de_prenom', { module: 'app.js', sev: 'warn' }); } // v10.8
+  } catch (error) { noter('child_name_restore_failed')(error); }
+  setDiagnosticForbiddenNames(listChildren().map((c) => c.name)); // v10.8, Lot AL (A17-01) : les prénoms de tous les enfants du téléphone (ceux du profil ouvert : aba.js)
 
-  await loadStudyMode().catch(() => {}); // Lot 8 : avant le réseau, pour que les options en ligne restent éteintes
-  await loadNetworkMode().catch(() => {});
-  setCloudSpeechAllowed((await db.getSetting(SPEECH_SETTING_KEY)) === true);
-  await loadOnlineLookupSetting().catch(() => {});
+  await lireChoixReseau();
   await aacReady;
   await Promise.all([friendsReady, morphologyReady, eyeReady, levelsReady, onboardingReady]);
   await arabicReady; const cards = await loadCards();
-  // Le délai de 6 s a pu déjà basculer en mode secours : les cartes du téléphone ne remplacent
-  // alors plus les cartes de secours (elles reviendront au prochain démarrage, comme annoncé).
-  if (!isFallbackMode()) state.cards = cards; try { app.startIdleVoiceScan(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'voice_idle_scan_failed', { module: 'app.js:loadInitialState', sev: 'warn' }); } // Lot K bis (KB2) : prépare les voix pendant l'accueil ; une touche de clavier arrête ce travail (voir views.js).
+  // Le délai de 6 s a pu déjà basculer en mode secours : les cartes du téléphone ne remplacent alors pas les cartes de secours.
+  if (!isFallbackMode()) state.cards = cards;
+  try { app.startIdleVoiceScan(); } catch (error) { noter('voice_idle_scan_failed')(error); } // Lot K bis (KB2) : prépare les voix pendant l'accueil ; une touche de clavier arrête ce travail (voir views.js).
 }
 
-// Relecture complète après un pack de cartes ou une synchro (sans recharger la page).
-async function refreshAfterDataUpdate() {
+// Relecture complète après un pack de cartes, une synchro, une invitation ou la fin du mode secours (sans recharger la page).
+// Lot AL (A01-05) : les mêmes réglages qu'à l'ouverture (applySavedSettings), les mots proposés et les grilles importées. Une relecture à la fois.
+// entier : l'adulte vient de finir un réglage, l'écran se redessine tout de suite. Sinon on attend que l'enfant ait fini son geste ou sa phrase.
+let relecture = Promise.resolve();
+function refreshAfterDataUpdate({ entier = false } = {}) {
+  relecture = relecture.then(() => relireTout(entier)).catch(noter('data_refresh_failed'));
+  return relecture;
+}
+async function relireTout(entier) {
+  if (isFallbackMode()) return;
   try {
+    const saved = await readSavedSettings();
     await loadContext();
-    await loadFriendsState().catch(() => {});
-    await loadMorphologyState().catch(() => {});
-    await loadVisuals().catch(() => {});
+    await loadFriendsState().catch(noter('friends_reload_failed'));
+    await loadMorphologyState().catch(noter('morphology_reload_failed'));
+    await loadVisuals().catch(noter('visuals_reload_failed'));
     await loadLevels();
-    state.lang = langInfo((await db.getSetting('lang')) || state.lang).code;
-    setActiveLang(state.lang);
-    state.twin = await loadTwin(); // v10.23 (pépite 1) : le binôme de langues vient de la sauvegarde
-    loadAmazighVoices(state.lang).catch(() => {});
+    await loadAacPlus();
+    await lireChoixReseau();
+    applySavedSettings(app, saved);
+    loadAmazighVoices(state.lang).catch(noter('amazigh_voices_load_failed'));
     if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang);
+    const avant = new Set(state.cards.map((c) => c.id));
     state.cards = await loadCards();
+    await obfUi.registerSavedGrids(state.cards); // A18-15 : le dossier d'une grille reçue apparaît tout de suite
+    // Un mot de la phrase ne disparaît que si sa carte vient d'être supprimée : un mot pris dans un lieu ou une scène n'est pas dans state.cards.
     const ids = new Set(state.cards.map((c) => c.id));
-    state.strip = state.strip.filter((item) => ids.has(item.card.id));
-    renderAll();
-  } catch {
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'data_update_failed', { module: 'app.js:init', sev: 'error' });
+    const garde = state.strip.filter((item) => ids.has(item.card.id) || !avant.has(item.card.id));
+    if (garde.length !== state.strip.length) state.strip = garde;
+  } catch (error) {
+    logDiagnostic(LOG_TYPES.JS_RUNTIME, `data_update_failed:${error?.name || 'error'}`, { module: 'app.js:relireTout', sev: 'error' });
   }
+  if (!entier) for (let essai = 0; !screenAtRest(state) && essai < 60; essai += 1) await sleep(1000);
+  renderAll({ doux: !entier });
 }
 
 // Point d'entrée par l'adresse : ?admin=1 montre la clé maître, ?invite=/?team= ouvre l'assistant.
@@ -583,16 +591,7 @@ async function handleUrlEntry() {
   } else if (!isFallbackMode()) {
     // L1-07 : en mode secours, la base ne répond pas : on n'ouvre pas l'assistant d'invitation
     // (il lirait la base) et l'écran de secours reste affiché.
-    await checkInviteEntry({
-      onConfigured: async () => {
-        await loadContext();
-        state.lang = langInfo((await db.getSetting('lang')) || 'fr').code;
-        setActiveLang(state.lang);
-        state.cols = (await db.getSetting('cols')) || 4;
-        state.cards = await loadCards();
-        renderAll();
-      },
-    });
+    await checkInviteEntry({ onConfigured: () => refreshAfterDataUpdate({ entier: true }) });
   }
 }
 
@@ -611,7 +610,11 @@ async function init() {
   initGlobalErrorLogger({
     getContext: () => ({ v: APP_VERSION, lang: state.lang || 'fr', space: state.space || 'home', online: typeof navigator !== 'undefined' ? Boolean(navigator.onLine) : true }),
   });
-  window.addEventListener('kalimati-diagnostic', (e) => { if (e?.detail?.type) logDiagnostic(e.detail.type, e.detail.detail, e.detail); });
+  // Lot AL (A17-43) : preventDefault dit à boot-guard.js que le message est au journal ; un retard noté avant l'arrivée d'app.js est relu ici.
+  window.addEventListener('kalimati-diagnostic', (e) => { if (e?.detail?.type) { e.preventDefault(); logDiagnostic(e.detail.type, e.detail.detail, e.detail); } });
+  const retard = globalThis.KalimatiStorage.getItem('kalimati-boot-retard');
+  if (retard) { logDiagnostic(LOG_TYPES.JS_RUNTIME, `boot_slow_${retard}`, { module: 'boot-guard.js', sev: 'warn' }); globalThis.KalimatiStorage.removeItem('kalimati-boot-retard'); }
+  watchScreen();
   nav.attach($('#view'));
   try {
     await withinStartupBudget(loadInitialState(), DB_STARTUP_TIMEOUT_MS);
@@ -622,11 +625,7 @@ async function init() {
   // L1-07 : le mode secours n'interrompt jamais l'interface : l'enfant garde ses cartes et sa voix.
   // R2 (Lot 5) : en mode secours, la base ne répond pas : on n'appelle pas la reprise de séance.
   // Sinon elle part sans await : elle ne retarde plus l'écran de l'enfant (~2 s sur iPhone).
-  if (!isFallbackMode()) {
-    initMeasureSession().catch(() => {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'measure_session_init_failed');
-    });
-  }
+  if (!isFallbackMode()) initMeasureSession().catch(noter('measure_session_init_failed'));
   initMeasureSessionTimer();
   setupLock(); setupParentBar(); setupParentPanel(); setupStrip(); setupToilet();
   await startReadyServices(app); // Lot L (L8) : journal + raccourcis, sans attendre la base en secours
@@ -643,30 +642,29 @@ async function init() {
   // Une photo changée dans un exercice se met aussi à jour sur les cartes de l'espace Parler.
   // v10.4 : après un pack de cartes ou une synchro, on relit les données sans recharger la page
   // (la phrase en cours et le son ne sont pas coupés).
-  document.addEventListener('kalimati-data-updated', () => { void refreshAfterDataUpdate(); }); window.addEventListener('kalimati-open-abc', async () => { if (state.parent !== true) return; try { const { abcScreen } = await import('./modules/ex-abc.js'); nav.openScreen(() => abcScreen(nav)); } catch (error) { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'lot_x_abc_ouverture', { module: 'app.js', sev: 'warn' }); } }); window.addEventListener('kalimati-period-changed', () => { if (state.space === 'home') renderView(); }); // Lot X : lien ABC depuis le carnet, et carte « Pour cette période »
-  document.addEventListener('visual-changed', () => { if (['talk', 'home'].includes(state.space)) renderView(); renderStrip(); });
+  document.addEventListener('kalimati-data-updated', () => { void refreshAfterDataUpdate(); }); window.addEventListener('kalimati-open-abc', async () => { if (state.parent !== true) return; try { const { abcScreen } = await import('./modules/ex-abc.js'); nav.openScreen(() => abcScreen(nav)); } catch (error) { noter('lot_x_abc_ouverture')(error); } }); window.addEventListener('kalimati-period-changed', () => { if (state.space === 'home') repeindre(); }); // Lot X : lien ABC depuis le carnet, et carte « Pour cette période »
+  document.addEventListener('visual-changed', () => { if (['talk', 'home'].includes(state.space)) repeindre(); renderStrip(); });
   renderAll();
   // Lot 13 (C1) : les grilles importées reviennent au démarrage, sans retenir le premier écran.
   // En mode secours la base ne répond pas : la reprise se fera au prochain démarrage où elle répond.
   // La lecture démarre après le rendu ; si elle ajoute des dossiers, seule la vue Parler est reposée.
   if (!isFallbackMode()) {
     obfUi.registerSavedGrids(state.cards).then((added) => {
-      if (added && state.space === 'talk') { renderView(); renderStrip(); }
-    }).catch(() => {});
+      if (added && state.space === 'talk') { repeindre(); renderStrip(); }
+    }).catch(noter('saved_grids_failed'));
   }
   void purgeExpiredUtteranceLogs();
   // v10.7.3 : l'arrivée des voix amazighes part dès que l'écran est affiché (avant, elle attendait la fin
   // du démarrage, qui pouvait rester bloquée sur iPhone : « elles arrivent dans un instant » sans fin).
   setTimeout(() => { if (isAmazighLang(state.lang)) autoInstallAmazighVoicePack(state.lang); }, 800);
   // Détection automatique de ?invite=KALI-XXX, ?team=KALI-XXX ou ?admin=1
-  await handleUrlEntry();
+  await handleUrlEntry().catch(noter('url_entry_failed')); // Lot AL (A05-06) : une invitation illisible n'arrête jamais l'ouverture
   // Lot 14 (L14-05) : un lien #grille=… propose une NOUVELLE grille, sans rien effacer.
   await shareUi.handleShareLink();
-  checkReminder();
-  const reminderTimer = setInterval(checkReminder, REMINDER_CHECK_MS);
-  window.addEventListener('pagehide', () => clearInterval(reminderTimer));
+  window.addEventListener('hashchange', () => { void shareUi.handleShareLink(); }); // Lot AL (A18-36) : lien collé quand Kalimati est déjà ouvert
+  setupReminder();
   // v10.1 : lien #key=KALI-SYNC-… (clé gardée dans le téléphone) + synchro auto si le parent l'a activée. Ne bloque jamais l'ouverture.
-  if (!KalimatiStorage.isTrial()) initCloudSyncFromUrlAndAuto().catch(() => {});
+  if (!globalThis.KalimatiStorage.isTrial()) initCloudSyncFromUrlAndAuto().catch(noter('cloud_sync_start_failed')); // Lot AL (A04-24)
   enableAmazighPackSoon();
   // L1-08 : la nouvelle version s'applique seulement quand l'application passe en arrière-plan.
   startAppUpdateWatch();
@@ -676,7 +674,7 @@ init().then(() => { startInstallCount(); document.documentElement.dataset.kalima
   document.documentElement.dataset.kalimatiStarted = '1'; // le message d'erreur ci-dessous remplace le filet de démarrage
   document.documentElement.classList.remove('theme-pending');
   document.getElementById('boot-help')?.remove();
-  logDiagnostic(LOG_TYPES.JS_RUNTIME, 'app_init_failed', { module: 'app.js:init', sev: 'error' });
+  logDiagnostic(LOG_TYPES.JS_RUNTIME, `app_init_failed:${error?.name || 'error'}`, { module: 'app.js:init', sev: 'error' });
   // Lot F (v10.76) : l'écran fatal reste DANS la coque (fond, carte, bouton), jamais une page nue.
   // Les commandes mortes sont masquées par la classe is-fatal ; aucune donnée n'est effacée.
   document.body.classList.add('is-fatal');

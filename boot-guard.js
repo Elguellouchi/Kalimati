@@ -21,11 +21,14 @@
     b.onclick = function () { window.location.reload(); };
     box.appendChild(p); box.appendChild(b);
     (document.body || document.documentElement).appendChild(box);
+    // Lot AL (A01-15, A17-43) : app.js écoute sur window et répond par preventDefault. S'il n'écoute pas encore (ou n'a pas pu démarrer),
+    // la raison est gardée dans le téléphone et rejoint le journal au prochain démarrage.
     try {
-      document.dispatchEvent(new CustomEvent('kalimati-diagnostic', { detail: { type: 'JS_RUNTIME', detail: `boot_slow_${reason}`, module: 'boot-guard.js', sev: 'warn' } }));
-    } catch (e) { /* journal encore absent au démarrage */ }
+      var heard = !window.dispatchEvent(new CustomEvent('kalimati-diagnostic', { cancelable: true, detail: { type: 'JS_RUNTIME', detail: 'boot_slow_' + reason, module: 'boot-guard.js', sev: 'warn' } }));
+      if (!heard) window.KalimatiStorage.setItem('kalimati-boot-retard', reason);
+    } catch (e) { /* stockage absent : rien à garder */ }
   }
-  setTimeout(function () { showHelp('délai'); }, 10000);
+  setTimeout(function () { showHelp('delai'); }, 10000);
   window.addEventListener('error', function (e) {
     var t = e && e.target;
     if (t && t.tagName === 'SCRIPT') setTimeout(function () { showHelp('script'); }, 1500);

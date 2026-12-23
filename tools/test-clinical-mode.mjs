@@ -69,7 +69,7 @@ async function main() {
     'Le téléchargement ARASAAC manuel doit exiger le Mode équipe');
 
   const app = read('app.js');
-  assert.match(app, /await loadNetworkMode\(\)\.catch\(\(\) => \{\}\);\s+setCloudSpeechAllowed\(\(await db\.getSetting\(SPEECH_SETTING_KEY\)\) === true\);/,
+  assert.match(app, /await loadNetworkMode\(\)\.catch\(noter\('network_mode_load_failed'\)\);\s+setCloudSpeechAllowed\(\(await db\.getSetting\(SPEECH_SETTING_KEY\)\) === true\);/,
     'Le mode réseau doit être chargé avant la voix Google');
 
   assert.match(read('modules/timer.js'), /let timerShowNumbers = false;/, 'Le sablier doit être silencieux par défaut');

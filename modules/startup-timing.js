@@ -40,7 +40,7 @@ export function markStartupStart() {
   firstRenderDone = false;
 }
 
-// Appelé au premier rendu de la grille Parler. Une seule mesure par démarrage.
+// Lot AL (A01-09) : appelé au premier écran affiché (accueil ou Parler). Une seule mesure par démarrage.
 // Renvoie le délai en millisecondes (utile aux tests), ou null si déjà mesuré.
 export function recordFirstRender() {
   if (firstRenderDone) return null;
