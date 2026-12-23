@@ -380,7 +380,9 @@ for (const lang of ['dr', 'ar', 'en', 'fr']) {
 }
 
 // ---------- 5. Cahier de vie et ardoise (A07-28, 29, 30, 31, 37, 60, 61, 65, 71) ----------
+// 11.07 (réponse 51 d'Aziz) : une page par jour. Chaque moment a sa ligne du jour, « repas:AAAA-MM-JJ », et non plus « repas ».
 await langue('fr');
+const repasDuJour = `repas:${util.dayKey()}`;
 const urls = new Set(); URL.createObjectURL = () => { const u = `blob:${Math.random()}`; urls.add(u); return u; }; URL.revokeObjectURL = (u) => urls.delete(u);
 const moment = (n = 0) => r.querySelectorAll('.clinic-life')[n];
 const voix = (n = 0) => boutons(moment(n), /Ma voix|Enregistrement/)[0];
@@ -393,14 +395,14 @@ verifier(voix().textContent === '🎙️ Ma voix' && texte(r).includes('Rien ent
 micro.taille = 5; micro.delai = 25; voix().click(); voix().click(); verifier(voix().disabled, 'A07-28 : bouton fermé pendant la demande'); voix(1).click(); await attendre(60);
 egal(microsOuverts(), 1, 'A07-28 : un seul micro'); micro.delai = 0;
 envoyerPhoto(0, new Blob(['photo'])); await attendre(30); voix().click(); await attendre(40);
-let page = await db.getLifeBook('repas');
+let page = await db.getLifeBook(repasDuJour);
 verifier(page?.photoBlob && page?.audioBlob?.size === 5, 'A07-71 : la photo ajoutée pendant l’enregistrement est perdue'); egal(microsOuverts(), 0, 'micro refermé');
 envoyerPhoto(0, Object.assign(new Blob(['?']), { illisible: true })); await attendre(30);
 verifier(texte(r).includes('Cette image n’a pas pu être lue'), 'A07-60 : photo illisible sans message');
 verifier(getErrorLogSnapshot().some((e) => JSON.stringify(e).includes('life_photo_failed')), 'A07-60 : absente du journal');
 const zone = moment().querySelector('textarea'); zone.value = 'des pâtes avec Mamie'; cadenas(false);
 verifier(!r.querySelector('textarea') && !voix(), 'A07-37 : boutons de l’adulte encore là, cadenas fermé'); await attendre(30);
-page = await db.getLifeBook('repas'); egal(page.text, 'des pâtes avec Mamie', 'A07-37 : texte tapé juste avant de fermer');
+page = await db.getLifeBook(repasDuJour); egal(page.text, 'des pâtes avec Mamie', 'A07-37 : texte tapé juste avant de fermer');
 verifier(page.photoBlob && page.audioBlob, 'A07-71 : le texte garde la photo et la voix'); verifier(texte(r).includes('des pâtes avec Mamie'), 'texte montré à l’enfant');
 cadenas(true); await attendre(10); verifier(r.querySelector('textarea'), 'A07-37 : cadenas ouvert sur place, les boutons arrivent');
 voix().click(); await attendre(5); cadenas(false); await attendre(30); egal(microsOuverts(), 0, 'A07-37 : micro ouvert après avoir fermé le cadenas');
@@ -420,7 +422,9 @@ egal(traits.length, 2, 'A07-65 : le deuxième doigt trace'); doigt('up', 1, 15);
 bouton(r, /Garder/).click(); await attendre(20); bouton(r, /Garder/).click(); await attendre(20); doigt('down', 1, 20, true); doigt('up', 1, 20); bouton(r, /Garder/).click(); await attendre(20);
 egal((await db.getAllLifeBook()).filter((x) => x.slot.startsWith('dessin-')).length, 2, 'A07-31 : deux dessins gardés, sans doublon');
 await db.putLifeBook({ slot: 'dessin', updatedAt: 1, photoBlob: new Blob(['ancien']) });
-await cahier({ parent: false }); egal(moment(3)?.querySelectorAll('img').length, 3, 'A07-31 : dessins visibles dans le cahier, l’ancien aussi');
+// 11.07 (réponse 51) : les dessins du jour sont sur la page du jour ; l'ancien, sans jour, est sur « Ancienne page ».
+await cahier({ parent: false }); egal(moment(3)?.querySelectorAll('img').length, 2, 'A07-31 : les dessins du jour visibles dans le cahier');
+bouton(r, /Page d’avant/).click(); await jusque(() => texte(r).includes('Ancienne page')); egal(moment(3)?.querySelectorAll('img').length, 1, 'A07-31 : l’ancien dessin aussi, sur sa page');
 closeClinic(); vue.replaceChildren();
 
 // ---------- 6. Cadenas parent (A07-03, 41, 42) ----------

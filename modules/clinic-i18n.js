@@ -91,6 +91,12 @@ export const CLINIC_FR = {
   lifeParentOnly: '🔒 Un adulte ajoute la photo ou la voix.',
   lifeRecording: '⏺ Enregistrement… touche pour arrêter.',
   lifeSaved: '✅ Gardé dans ce téléphone.',
+  // 11.07 (réponse 51) : une page par jour.
+  lifeToday: 'Aujourd’hui',
+  lifeYesterday: 'Hier',
+  lifePrev: '← Page d’avant',
+  lifeNext: 'Page d’après →',
+  lifeOld: 'Ancienne page',
 
   painWhere: 'Où as-tu mal ?',
   painHow: 'C’est fort comment ?',
