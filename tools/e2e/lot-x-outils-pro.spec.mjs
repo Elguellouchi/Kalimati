@@ -536,6 +536,7 @@ test('L X-e2e i — cotation détaillée : parent en rangée simple puis détail
   await expect(page.locator('.detail-help-partiel')).toContainText('Aide partielle');
   await expect(page.locator('.detail-help-physique')).toContainText('Aide physique');
   await expect(page.locator('.detail-pas-encore')).toContainText('Pas encore');
+  await page.waitForTimeout(400); // Lot AL (A16-22) : deux touchers en moins de 350 ms ne comptent que pour un
   await page.locator('.detail-help-partiel').click();
   await expect.poll(async () => (await trials()).length).toBe(2);
   expect((await trials())[1]).toEqual({ result: 'prompt', prompt: 'partiel' });

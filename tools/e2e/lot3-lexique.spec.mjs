@@ -239,7 +239,7 @@ test('1 — famille neuve : filtre actif, comptes exacts et badges parent seulem
   await page.waitForTimeout(1600);
   await page.locator('#lock').click();
   await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
-  await expect(page.locator('main .grid button.card[data-card-id]')).toHaveCount(5);
+  // Lot AL (A08) : une carte pas encore relue, plus bas que la dernière carte visible, n'est plus posée du tout chez l'enfant.
   await expect(page.locator('main .grid .lexicon-badge')).toHaveCount(0);
   await expect(page.locator('main .grid button.card[data-card-id]').filter({ visible: true })).toHaveCount(1);
   await expect(page.locator('main .grid button.card[data-card-id="w-test-brouillon"]')).toBeHidden();
@@ -464,6 +464,10 @@ test('4 — collision : première place libre, existantes immobiles et seconde a
   const existing = await seeded();
   await openParentLexique(page);
   await openPros(page);
+  // Lot AL (A06-13) : avant d'ajouter des mots, chaque carte reçoit ses places dans les autres tailles de grille. Une carte déjà placée
+  // partout n'est pas réécrite.
+  const sansPlaces = await page.evaluate(async () => (await (await import('/db.js')).getAllCards())
+    .filter((card) => ['2', '3', '4', '5'].some((size) => !card.positions?.[size])).length);
   await page.evaluate(() => {
     window.__lexiqueCardWrites = 0;
     const original = IDBObjectStore.prototype.put;
@@ -483,7 +487,7 @@ test('4 — collision : première place libre, existantes immobiles et seconde a
       collision: cards.find((card) => card.id === 'w-test-collision'),
     };
   });
-  expect(result.writes).toBe(2);
+  expect(result.writes).toBe(2 + sansPlaces);
   expect(result.existing.positions).toEqual(existing.positions);
   expect(result.existing.gridRow).toBe(1);
   expect(result.existing.gridCol).toBe(1);
@@ -884,6 +888,8 @@ test('8 — Lexique iPhone : largeur 390 px, révision courte et six teintes con
       scrollWidth: document.documentElement.scrollWidth,
       viewClientWidth: view.clientWidth,
       viewScrollWidth: view.scrollWidth,
+      debordent: [...view.querySelectorAll('*')].filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > view.getBoundingClientRect().right + 1)
+        .slice(0, 8).map((el) => `${el.tagName}.${el.className} ${Math.round(el.getBoundingClientRect().right)} « ${el.textContent.trim().slice(0, 50)} »`),
       grids: [...document.querySelectorAll('#lexique .lexique-stats')].map((grid) => ({
         columns: getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length,
         outside: [...grid.querySelectorAll('.lexique-stat')].filter((item) => !fits(item)).map((item) => item.textContent.trim()),
@@ -894,6 +900,7 @@ test('8 — Lexique iPhone : largeur 390 px, révision courte et six teintes con
   });
   expect.soft(geometry.innerWidth).toBe(390);
   expect.soft(geometry.scrollWidth).toBeLessThanOrEqual(geometry.innerWidth);
+  expect.soft(geometry.debordent, 'rien ne dépasse à droite').toEqual([]);
   expect.soft(geometry.viewScrollWidth).toBeLessThanOrEqual(geometry.viewClientWidth);
   for (const grid of geometry.grids) {
     expect.soft(grid.columns).toBeLessThanOrEqual(2);

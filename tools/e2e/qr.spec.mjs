@@ -44,7 +44,7 @@ async function sendParts(page) {
     await expect(page.locator('#qr-dialog .qr-part figcaption')).toContainText(`2 / ${total}`);
   }
   await expect(page.locator('#qr-license, #qr-dialog .qr-license')).toContainText('ARASAAC');
-  await page.getByRole('button', { name: 'Fermer' }).click();
+  await page.locator('#qr-dialog').getByRole('button', { name: 'Fermer', exact: true }).click();
   await expect(page.locator('#qr-dialog')).not.toBeVisible();
   return { parts, canvasCount };
 }
@@ -61,7 +61,7 @@ test('L15-07 a — envoyer la grille « Manger » : QR visible et texte de secou
   await page.locator('#qr-send-btn').click();
   await expect(page.locator('#qr-dialog')).toContainText('Aucune photo, aucune voix, aucun prénom');
   await expect(page.locator('#qr-dialog')).toContainText('ARASAAC');
-  await page.getByRole('button', { name: 'Fermer' }).click();
+  await page.locator('#qr-dialog').getByRole('button', { name: 'Fermer', exact: true }).click();
 });
 
 test('L15-07 b — recevoir le texte collé : même grille, rien d’effacé, gardée après redémarrage', async ({ page }) => {

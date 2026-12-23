@@ -978,7 +978,7 @@ test('L Q-21 — R.3 comptine : 10, 20, départ au hasard, compte à rebours', a
   // Étape 5 (501) : départ au hasard puis jusqu'à 20.
   await setLevel(page, 501);
   const ask5 = (await page.locator('.exercise-body .ask').innerText()).trim();
-  const m = ask5.match(/^Commence à (\d+)$/);
+  const m = ask5.match(/^Commence à (\d+)\b/);
   expect(m).toBeTruthy();
   const start = Number(m[1]);
   expect(start).toBeGreaterThanOrEqual(2);

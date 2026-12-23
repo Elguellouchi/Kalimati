@@ -97,7 +97,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 test('TAcc-01 — le coin calme reste visible et nommé dans les cinq espaces de l’enfant', async ({ page }) => {
   await startSeeded(page, { shortcuts: ['toilets', 'pause', 'calme'] });
   const calm = page.locator(CALM_TRIGGER);
-  await expect(calm).toHaveAttribute('aria-label', 'Coin calme');
+  await expect(calm).toHaveAttribute('aria-label', 'Mon coin calme');
   // Lot L (L1.3) : Progrès n'est plus un espace de l'enfant (il ne s'ouvre qu'en mode
   // parent). Le contrôle des six espaces devient cinq espaces enfant ; le test L1-g
   // vérifie les cinq entrées enfant et la sixième en mode parent.
@@ -153,7 +153,7 @@ test('TAcc-03 — le coin calme est une fenêtre nommée, Échap ferme et le foc
   await expect(overlay).toBeVisible();
   await expect(overlay).toHaveAttribute('role', 'dialog');
   await expect(overlay).toHaveAttribute('aria-modal', 'true');
-  await expect(overlay).toHaveAttribute('aria-label', 'Coin calme');
+  await expect(overlay).toHaveAttribute('aria-label', 'Mon coin calme');
   await page.keyboard.press('Shift+Tab');
   expect(await overlay.evaluate((root) => root.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Tab');

@@ -287,7 +287,9 @@ test('L AA-e2e c — plan préparé : reprise de la fiche, ajout d’un objectif
   await backToHub(page);
   await page.locator('.cab-patient').click();
   const reopened = page.locator('.cab-plan-panel[data-code="KALI-7Q4M"]');
-  await reopened.locator('[data-lotaa="plan-toggle"]').click();
+  // Lot AL (A07) : le panneau reste ouvert, avec ses choix, quand on revient dans le dossier.
+  const bouton = reopened.locator('[data-lotaa="plan-toggle"]');
+  if (await bouton.getAttribute('aria-expanded') !== 'true') await bouton.click();
   await expect(reopened.locator('.cab-plan-source')).toContainText('Plan gardé le');
   await expect(reopened.locator('.cab-plan-goal[data-goal="B.1"]')).toBeVisible();
   await expect(reopened.locator('.cab-plan-tip[data-tip="attendre"] .tip-pin')).toHaveAttribute('aria-pressed', 'true');
@@ -360,9 +362,9 @@ test('L AA-e2e e — porte Ateliers guidés : note corrigée en français, darij
 
   const rows = [
     { lang: 'fr', script: 'arabe', rtl: false, text: 'Le miroir, les aimants syllabes et l’écriture sont dans Jeux › Ateliers.' },
-    { lang: 'dr', script: 'latin', rtl: false, text: 'L-mraya, l-maghnatis dyal l-maqati3 w l-ktaba kaynin f الألعاب › ورشات.' },
-    { lang: 'dr', script: 'arabe', rtl: true, text: 'المراية، مغناطيس المقاطع و الكتابة كاينين ف الألعاب › ورشات.' },
-    { lang: 'ar', script: 'arabe', rtl: true, text: 'المرآة ومغناطيس المقاطع والكتابة موجودة في الألعاب › ورشات.' },
+    { lang: 'dr', script: 'latin', rtl: false, text: 'L-mraya, l-maghnatis dyal l-maqati3 w l-ktaba kaynin f L3ab › الورشات.' },
+    { lang: 'dr', script: 'arabe', rtl: true, text: 'المراية، مغناطيس المقاطع و الكتابة كاينين ف لعب › الورشات.' },
+    { lang: 'ar', script: 'arabe', rtl: true, text: 'المرآة ومغناطيس المقاطع والكتابة موجودة في ألعاب › ورشات.' },
   ];
   for (const row of rows) {
     await page.evaluate(async ({ lang, script }) => {
