@@ -2,10 +2,10 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : aucune.
 // API exportée : hasSubtle, isEnvelope, envelopeId, encryptBlob, decryptBlob, encryptRecord, decryptRecord, needsWork, sensitiveValues, replaceSensitive,
-//   randomFamilyKey, ILLISIBLE, ENVELOPE_TAG, LOCAL_KEY_SETTING, SENSITIVE_FIELDS…
+//   randomFamilyKey, ILLISIBLE, ENVELOPE_TAG, LOCAL_KEY_SETTING, SENSITIVE_FIELDS, VIDEO_RANGEE, estRangee…
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-idb-encryption.mjs, tools/test-lot-al-a02.mjs.
+// Tests : tools/test-idb-encryption.mjs, tools/test-lot-al-a02.mjs, tools/test-lot-al-raccords.mjs.
 // Lot 11 (LSec-05 à LSec-08) : chiffrement au repos des magasins sensibles d'IndexedDB (liste : SENSITIVE_FIELDS).
 // Lot AL (A02-24) : les fichiers rangés dans les réglages ne sont PAS chiffrés ici : photos de scènes, vidéos modèles,
 // vidéo du mot de la semaine, voix des histoires, voix des étapes de routine (magasin schedule_config).
@@ -41,6 +41,11 @@ export const ILLISIBLE = Symbol('kalimati-illisible');
 
 export const isBlobLike = (value) => Boolean(value) && typeof value === 'object'
   && typeof value.arrayBuffer === 'function' && typeof value.size === 'number';
+
+// Lot AL (A02-39) : à l'ouverture, la vidéo d'une carte n'est plus déchiffrée (long, et lourd en mémoire). La carte porte cette marque à la
+// place : « il y a une vidéo, elle est rangée ». db.js remet le vrai fichier à chaque écriture ; carte-video.js le lit au toucher.
+export const VIDEO_RANGEE = Object.freeze({ rangee: true });
+export const estRangee = (value) => Boolean(value) && typeof value === 'object' && value.rangee === true;
 
 export function isEnvelope(value) {
   return Boolean(value) && typeof value === 'object' && value.__k === ENVELOPE_TAG;

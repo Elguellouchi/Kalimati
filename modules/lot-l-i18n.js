@@ -1,6 +1,8 @@
 // lot-l-i18n.js — textes du lot L (design « clair et calme ») dans les 11 langues de Kalimati.
 // Aucun texte français dans les valeurs des huit langues du monde. Repli : français.
 // Dépendances : section-i18n.js. API exportée : LOT_L_LANGS, LOT_L_TEXT, lotLText, phrasesTraduites (lu par filet-arabe.js).
+// Lot AL (A21-38) : les 9 textes de « Cette semaine » (weekTitle, allGoals, ongoingGoals, doneGoals…) ne sont affichés nulle part. Gardés : ils
+// servent si Aziz décide que les écrans des adultes suivent la langue choisie (A17-46, A15-28).
 export const LOT_L_LANGS = ['fr', 'dr', 'ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
 
 import { langueEcran } from './section-i18n.js';

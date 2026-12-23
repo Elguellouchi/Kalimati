@@ -319,7 +319,7 @@ const MONDE = ['en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
     renderAll: () => ordre.push(`rendu, cadenas ${app.state.parent ? 'ouvert' : 'fermé'}`), resetTalkFilters: () => ordre.push('filtres'), openSpace: (x) => ordre.push(x),
   };
   magasins.utteranceLogs = new Map();
-  const encart = async () => { const b = createWordWeekScreen(app).wordOfWeekBox(); document.body.replaceChildren(b); await dodo(80); return b; };
+  const encart = async () => { const b = createWordWeekScreen(app).wordOfWeekBox(); document.body.replaceChildren(b); await dodo(250); return b; };
   let boite = await encart();
   const bouton = (re) => boite.querySelectorAll('button').find((b) => re.test(b.textContent));
   assert.match(boite.textContent, /Un mot court et très utile/);
@@ -332,7 +332,7 @@ const MONDE = ['en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh'];
   const gardee = async () => (await db.getSetting('wordOfWeekVideo'))?.blob?.name ?? null;
   await choisir('un.mp4'); assert.equal(await gardee(), 'un.mp4', 'gardée dès qu’elle est choisie');
   await choisir('deux.mp4'); assert.equal(await gardee(), 'un.mp4', 'jamais remplacée sans le bouton'); assert.match(etat.textContent, /déjà gardée/);
-  bouton(/Mot suivant/).click(); await dodo(60);
+  bouton(/Mot suivant/).click(); await dodo(200);
   assert.equal(boite.querySelector('.wow-word').textContent, 'Eau');
   assert.equal(boite.querySelector('input[type="file"]'), champ, 'l’encart vidéo n’est pas refait');
   await bouton(/Enregistrer la vidéo/).click(); assert.equal(await gardee(), 'deux.mp4');

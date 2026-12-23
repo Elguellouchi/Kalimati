@@ -1,13 +1,13 @@
 // widgets-jeux.js — Jetons, jeux de tri, compteur, vidéo modèle et onglets d'un jeu.
 // Lot AL : sorti de widgets.js (plafond de 800 lignes), qui continue de les exporter : aucun appelant ne change.
-// Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, error-log.js.
-// API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs.
+// Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, deux-touchers.js, error-log.js.
+// API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs, voixDeLEnfant.
 // État partagé : les vidéos modèles ouvertes (leur adresse en mémoire est rendue à la fermeture du jeu).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-al-a11.mjs et e2e généraux.
 import * as db from '../db.js';
 import { h, btn, shuffle, uid } from './util.js';
-import { speak, stopSpeaking, sayWordIn } from '../speech.js';
+import { speak, stopSpeaking, sayWordIn, playBlob } from '../speech.js';
 import { prepareVideo } from '../media.js';
 import { draggable, hitTest } from './drag.js';
 import { renderVisual } from './visuals.js';
@@ -15,6 +15,7 @@ import { CATALOG, GROUPS, FUNCTIONS } from './catalog.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { texteJeu } from './jeux-langues.js';
 import { arabicText } from './ecran-arabe.js';
+import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const noter = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/widgets-jeux.js', sev });
@@ -179,4 +180,30 @@ export function modeTabs(modes, start = 0, ctx = null) {
   ctx?.onCleanup?.(nettoyer);
   show(start);
   return h('div', { class: 'stack' }, tabs, body);
+}
+
+// Lot AL (A15-23) : les voix de l'enfant gardées pour un mot (E.3 et atelier Articulation). Les cinq dernières sont montrées ; une plus
+// ancienne prend la place de celle qui est effacée. En mode parent, chaque voix s'efface en deux touchers. `avis` : la ligne qui dit un refus.
+export function voixDeLEnfant(key, { parent = false, avis = null } = {}) {
+  const element = h('div', { class: 'recs' });
+  const effacer = (r) => {
+    const garde = deuxTouchers();
+    return btn('🗑️', async (e) => {
+      const b = e.target;
+      if (!garde.confirme({ montrer: () => { b.textContent = 'Confirmer 🗑 ?'; }, cacher: () => { b.textContent = '🗑️'; } })) return;
+      try { await db.deleteRecording(r.id); } catch {
+        noter('caught_voix_enfant_non_effacee', 'error');
+        if (avis) avis.textContent = 'Rien n’a été effacé. Réessayez.';
+      }
+      await montrer();
+    }, 'ghost tiny');
+  };
+  const montrer = async () => {
+    try {
+      const items = (await db.getRecordingsOf(key)).sort((a, b) => b.ts - a.ts).slice(0, 5);
+      element.replaceChildren(...items.map((r) => h('span', { class: 'rec' },
+        btn(`▶ ${new Date(r.ts).toLocaleDateString('fr-FR')} ${new Date(r.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`, () => playBlob(r.blob), 'ghost tiny'), parent ? effacer(r) : null)));
+    } catch { noter('caught_voix_enfant_illisibles'); }
+  };
+  return { element, montrer };
 }

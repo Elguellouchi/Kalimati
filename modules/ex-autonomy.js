@@ -24,7 +24,8 @@ import { TOILET_STEPS } from './content.js';
 import { isDarijaArabicScript } from './languages.js';
 import { hygieneRoutineView, direSoin, direPhrase } from './ex-hygiene.js';
 import { texteSoin, phraseSoin } from './hygiene-langues.js';
-import { isNativeApp } from './native-bridge.js';
+import { arabicText } from './ecran-arabe.js';
+import { imprimerFeuille } from './impression.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `caught_${code}:${error?.name || 'error'}`, { module: 'modules/ex-autonomy.js', sev: 'warn' });
@@ -293,16 +294,11 @@ function flamingo(ctx) {
 // ---------- Z : motricité fine ----------
 // Z.2 : « Atelier découpage » — bandes à imprimer.
 function printStrips() {
-  const area = document.getElementById('print-area');
   const strips = Array.from({ length: 5 }, () => h('div', { class: 'cut-strip' },
     h('span', { class: 'cut-start' }, '✂️'), h('div', { class: 'cut-line' }), h('span', { class: 'cut-end' }, '⭐')));
   const feuille = h('div', { class: 'print-sheet' }, h('h1', {}, `Atelier découpage ${ofName()}`), ...strips);
-  area.replaceChildren(feuille);
-  // Lot AL (A07-20) : la feuille (avec le prénom) ne reste pas dans la page pour l'impression suivante.
-  const vider = () => { window.removeEventListener('afterprint', vider); feuille.remove(); };
-  window.addEventListener('afterprint', vider);
-  setTimeout(vider, 60000);
-  window.print();
+  // Lot AL (A07-20, A08-61) : l'outil commun retire la feuille (avec le prénom) après coup ; dans l'application des stores, il la partage.
+  void imprimerFeuille(h('div', { class: 'print-area' }, feuille), { titre: arabicText(`Atelier découpage ${ofName()}`) });
 }
 
 // Z.3 : pince digitale multi-touch — rapprocher pouce et index pour saisir une perle et la glisser sur le fil.
@@ -340,7 +336,7 @@ function pinchGame() {
       const slot = slots[threaded];
       if (Math.hypot(held.pos.x - slot.x, held.pos.y - slot.y) <= 45) {
         place(held, slot); held.done = true; held.el.classList.add('done'); threaded += 1;
-        playBeep(); speak(String(threaded));
+        playBeep(); speak(String(threaded), { garder: true }); // Lot AL (A03-18)
         if (threaded === 5) { playClap(); speak('Bravo, le collier est fini !'); result.replaceChildren(praise('5 perles enfilées !')); }
       } else place(held, held.home);
       held.el.classList.remove('held');
@@ -540,7 +536,7 @@ export const EXERCISES = {
   'Y.1': sequenceExercise('Y.1', { intro: 'Parcours réel : cerceaux, tunnel, panier.' }), 'Y.2': passes, 'Y.3': flamingo,
   'Z.1': () => h('div', { class: 'stack' }, bigCard('✏️', 'Prise tripode : pouce, index, majeur', '', 'obj:prise-tripode'),
     h('p', { class: 'note' }, 'Vérifiez la prise pendant toute l’activité de graphisme.'), ratingPanel('Z.1', { item: 'seance', labels: { plus: 'Prise tenue toute l’activité ✅' } })),
-  'Z.2': () => h('div', { class: 'stack' }, bigCard('✂️', 'Découper le long de la ligne'), isNativeApp() ? null : btn(`🖨️ Imprimer : Atelier découpage ${ofName()}`, printStrips, 'primary'), // Lot AL (A08-61) : l'appli des stores n'imprime pas
+  'Z.2': () => h('div', { class: 'stack' }, bigCard('✂️', 'Découper le long de la ligne'), btn(`🖨️ Imprimer : Atelier découpage ${ofName()}`, printStrips, 'primary'),
     ratingPanel('Z.2', { item: 'ligne-droite', labels: { plus: 'Ligne suivie à 80 % ✅' } })),
   'Z.3': pinchGame,
 };

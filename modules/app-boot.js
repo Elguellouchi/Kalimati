@@ -122,7 +122,10 @@ export function createCardLoader(getCols) {
 
   async function loadCards() {
     const settings = await readFlags();
-    const stored = await db.getAllCards();
+    // Lot AL (A02-39) : une ouverture ordinaire laisse les vidéos rangées ; elles sont lues au toucher. Une migration à faire (identifiants qui
+    // changent) lit les cartes entières.
+    const aJour = !settings || FLAG_KEYS.every((key) => settings[key]);
+    const stored = await (aJour ? db.getCardsLegeres() : db.getAllCards());
     // Lot AL (A01-01) : sans drapeaux, on montre les cartes du téléphone telles quelles : ni migration, ni écriture. Sans cartes non plus,
     // rien ne dit si c'est un premier lancement : app.js passe en mode secours (les cartes de départ s'affichent, la base reste intacte).
     if (!settings) {

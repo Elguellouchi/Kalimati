@@ -54,7 +54,7 @@ export function languageCabinetBox(patients) {
       kpi('🗣️', sum.ortho, 'notes orthophonie'),
       kpi('📏', sum.mluCount ? Math.round((sum.mluSum / sum.mluCount) * 10) / 10 : '—', 'MLU moyen'),
       kpi('🧩', sum.abc, 'épisodes ABC'),
-      kpi('📋', sum.atec ? `${sum.atec}/${latest.length}` : '—', 'bilans ATEC')),
+      kpi('📋', sum.atec ? `${sum.atec}/${latest.length}` : '—', 'bilans inspirés de l’ATEC')), // Lot AL (A16-26) : le questionnaire de Kalimati n'est pas l'ATEC officiel
     h('p', { class: 'note' }, `Sur les 30 derniers jours : ${sum.ortho30} note(s) orthophonie, ${sum.abc30} épisode(s) ABC.`));
 }
 
@@ -91,7 +91,7 @@ export function languageBox(card) {
   const abc = card.abc;
   const atec = card.atec;
   if (!ortho.total && !abc.total && !atec) {
-    return h('details', { class: 'card-box' }, h('summary', {}, '🗣️ Langage & comportements'), h('p', { class: 'note' }, 'Pas encore de notes orthophonie, de journal ABC ni de bilan ATEC dans les fiches reçues.'));
+    return h('details', { class: 'card-box' }, h('summary', {}, '🗣️ Langage & comportements'), h('p', { class: 'note' }, 'Pas encore de notes orthophonie, de journal ABC ni de bilan inspiré de l’ATEC dans les fiches reçues.'));
   }
   const atecDelta = atec && atec.baseline !== null ? atec.total - atec.baseline : null;
   return h('details', { class: 'card-box' },
@@ -100,7 +100,7 @@ export function languageBox(card) {
       kpi('🗣️', ortho.total, 'notes orthophonie'),
       kpi('📏', ortho.mlu === null ? '—' : ortho.mlu, 'MLU récent'),
       kpi('🧩', abc.total, 'épisodes ABC'),
-      kpi('📋', atec ? `${atec.total}/179` : '—', 'dernier ATEC')),
-    atecDelta !== null ? h('p', { class: 'note' }, `ATEC : ${atecDelta === 0 ? 'stable' : atecDelta < 0 ? `baisse de ${Math.abs(atecDelta)} points (progrès)` : `hausse de ${atecDelta} points`} depuis le premier bilan.`) : null,
+      kpi('📋', atec ? `${atec.total}/179` : '—', 'dernier bilan inspiré de l’ATEC')),
+    atecDelta !== null ? h('p', { class: 'note' }, `Bilan inspiré de l’ATEC : ${atecDelta === 0 ? 'stable' : atecDelta < 0 ? `baisse de ${Math.abs(atecDelta)} points (progrès)` : `hausse de ${atecDelta} points`} depuis le premier bilan.`) : null,
     h('p', { class: 'note' }, `Sur les 30 derniers jours : ${ortho.last30} note(s) orthophonie, ${abc.last30} épisode(s) ABC.`));
 }

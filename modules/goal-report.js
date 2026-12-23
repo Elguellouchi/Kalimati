@@ -37,6 +37,8 @@ const HELP_COLORS = {
   plus: '#4E8F6D', verbal: '#5B7FA3', gestuel: '#7C9A6D',
   partiel: '#C2A35A', physique: '#B07D62', appli: '#8A7FA8',
 };
+// Lot AL (A16-20, A16-21) : le réglage marche, mais seulement jusqu'à la fermeture : l'adulte le sait.
+const PAS_GARDE = 'Pas enregistré : ce réglage vaut seulement jusqu’à la fermeture de Kalimati.';
 const HELP_KEYS = ['plus', 'verbal', 'gestuel', 'partiel', 'physique', 'appli'];
 
 function goalTitle(goalId) {
@@ -275,9 +277,11 @@ export function goalReportsBox(allTrials = []) {
         h('option', { value: 'moins-images' }, 'Aide : Moins d’images'),
         h('option', { value: 'sans-erreur' }, 'Aide : Sans erreur'));
       helpSel.value = helpTypeFor(goalId);
+      const aideNote = h('p', { class: 'note', role: 'status' });
       helpSel.onchange = async () => {
+        aideNote.textContent = '';
         try {
-          const v = setHelpTypeFor(goalId, helpSel.value);
+          const v = setHelpTypeFor(goalId, helpSel.value, { refuse: () => { aideNote.textContent = PAS_GARDE; } }); // Lot AL (A16-20)
           await recordSwitch(db, `aide-${goalId}`, v, dayKey());
         } catch {
           logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglage_aide_non_enregistre', { module: 'modules/goal-report.js', sev: 'warn' });
@@ -305,7 +309,7 @@ export function goalReportsBox(allTrials = []) {
         wrap,
         probeNote,
         helps,
-        h('label', { class: 'field' }, helpSel),
+        h('label', { class: 'field' }, helpSel), aideNote,
         h('ul', { class: 'note' }, tips.map((t) => h('li', {}, t))));
     });
     body.replaceChildren(periodBlock, ...blocks,
@@ -341,8 +345,7 @@ export function lotRSettingsBox() {
       await recordSwitch(db, 'journee-difficile', hard.checked ? 'oui' : 'non', dayKey());
       ls.textContent = hard.checked ? 'Journée difficile : pas de changement de niveau ni de retour en arrière aujourd’hui.' : 'Journée difficile désactivée.';
     } catch {
-      // Lot AL (A16-21) : le réglage marche, mais seulement jusqu'à la fermeture : l'adulte le sait.
-      ls.textContent = 'Pas enregistré : ce réglage vaut seulement jusqu’à la fermeture de Kalimati.';
+      ls.textContent = PAS_GARDE;
       logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_journee_difficile_non_enregistree', { module: 'modules/goal-report.js', sev: 'warn' });
     }
   };
@@ -381,6 +384,8 @@ export function lotRSettingsBox() {
     GOALS.map((g) => h('option', { value: g.id }, `${g.id} — ${enArabe(g.title)}`)));
   if (GOALS.length) goalSel.value = GOALS[0].id;
   const switchesBox = h('div', { class: 'stack' });
+  const jeuNote = h('p', { class: 'note', role: 'status' });
+  const bravoNote = h('p', { class: 'note', role: 'status' });
   const switchInputs = new Map();
   const syncSwitches = () => {
     const goalId = goalSel.value;
@@ -397,13 +402,14 @@ export function lotRSettingsBox() {
     const rows = LOT_S_SWITCHES.map(({ key, labelKey }) => {
       const input = h('input', { type: 'checkbox', role: 'switch', 'aria-checked': 'true' });
       input.onchange = async () => {
+        jeuNote.textContent = '';
         try {
           const clean = await setTrialSwitchFor(goalId, key, input.checked);
           input.checked = clean === true;
           input.setAttribute('aria-checked', String(clean === true));
           await drawLog();
         } catch {
-          logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_interrupteur_jeu_non_enregistre', { module: 'modules/goal-report.js', sev: 'warn' });
+          jeuNote.textContent = PAS_GARDE;
         }
       };
       switchInputs.set(key, input);
@@ -419,13 +425,14 @@ export function lotRSettingsBox() {
   const eqInput = h('input', { type: 'checkbox', role: 'switch', 'aria-checked': String(equalPraiseFor()) });
   eqInput.checked = equalPraiseFor();
   eqInput.onchange = async () => {
+    bravoNote.textContent = '';
     try {
       const on = await setEqualPraise(eqInput.checked);
       eqInput.checked = on === true;
       eqInput.setAttribute('aria-checked', String(on === true));
       await drawLog();
     } catch {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_bravo_egal_non_enregistre_ui', { module: 'modules/goal-report.js', sev: 'warn' });
+      bravoNote.textContent = PAS_GARDE;
     }
   };
   // Recharge les réglages enregistrés au démarrage de l'écran (L S-07).
@@ -447,10 +454,10 @@ export function lotRSettingsBox() {
       h('div', { class: 'stack' },
         h('strong', {}, 'Interrupteurs par jeu'),
         h('label', { class: 'field' }, 'Jeu à régler', goalSel),
-        switchesBox),
+        switchesBox, jeuNote),
       h('div', { class: 'stack' },
         h('label', { class: 'row' }, eqInput, ' ', tS('lotSEqualPraise')),
-        h('p', { class: 'note' }, tS('lotSEqualPraiseWhy'))),
+        h('p', { class: 'note' }, tS('lotSEqualPraiseWhy')), bravoNote),
       h('div', {}, h('strong', {}, 'Journal des changements'), logBox),
       btn('Actualiser le journal', () => drawLog(), 'ghost tiny')));
 }

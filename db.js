@@ -314,14 +314,15 @@ function noteUnreadable(store, record, id) {
 const idOf = (store, record) => record && (record.id ?? record.key ?? record.slot); // clé d'une fiche des magasins chiffrés
 
 // Lit des fiches ET la clé dans la même transaction : une clé renouvelée ailleurs au même moment ne les rend pas illisibles.
-async function readDecrypted(store, action) {
+// `alleger` (facultatif) : change la fiche avant le déchiffrement (vidéos laissées de côté, voir getCardsLegeres).
+async function readDecrypted(store, action, alleger = (record) => record) {
   const [value, key, oldKeys] = await inStores([store, 'settings'], 'readonly', (open) => {
     const records = action(open(store));
     const current = open('settings').get(KEY);
     const older = open('settings').get(OLD_KEYS);
     return () => [records.result, cleanKey(current.result), cleanKeys(older.result)];
   });
-  const decrypt = async (record) => noteUnreadable(store, await idbCrypto.decryptRecord(store, record, key, oldKeys), idOf(store, record));
+  const decrypt = async (record) => noteUnreadable(store, await idbCrypto.decryptRecord(store, alleger(record), key, oldKeys), idOf(store, record));
   return Array.isArray(value) ? Promise.all(value.map(decrypt)) : decrypt(value);
 }
 
@@ -338,24 +339,76 @@ function inOrder(store, write) {
 // Attend que les écritures déjà demandées soient finies (avant de lire tout le téléphone pour une sauvegarde ou une restauration).
 export const writesDone = () => Promise.all([...lastWrite.keys()].map((store) => inOrder(store, () => null)));
 
+// Lot AL (A02-39) : une carte lue sans sa vidéo porte la marque VIDEO_RANGEE. À l'écriture, la vidéo rangée sous cette carte est reprise telle
+// quelle, dans la même transaction. Carte supprimée puis remise par « Annuler » : la vidéo attend ici, dix minutes au plus.
+const videosRetirees = new Map(); // identifiant → { video telle qu'elle était rangée, clés du moment }
+const CORBEILLE_MS = 10 * 60000;
+const signaler = (detail) => {
+  try { window.dispatchEvent(new CustomEvent('kalimati-diagnostic', { detail: { type: 'JS_RUNTIME', detail, module: 'db.js', sev: 'error' } })); } catch { /* hors navigateur */ }
+};
+async function videosARendre(ids, key) {
+  const rendues = new Map();
+  for (const id of ids) {
+    const { video, cles } = videosRetirees.get(id) || {};
+    if (!video) continue;
+    rendues.set(id, video);
+    if (idbCrypto.isEnvelope(video) && cles[0] === key) continue;
+    // La clé du téléphone a changé depuis la suppression : la vidéo est ouverte avec l'ancienne, puis refermée avec la nouvelle.
+    for (const cle of cles) {
+      try { rendues.set(id, await idbCrypto.encryptBlob(await idbCrypto.decryptBlob(video, cle, 'cards'), key, 'cards')); break; } catch { continue; /* clé suivante */ }
+    }
+  }
+  return rendues;
+}
+function poser(magasin, record, rendues, guard) {
+  if (!idbCrypto.estRangee(record.video)) { magasin.put(record); return; }
+  const gardee = magasin.get(record.id);
+  gardee.onsuccess = guard(() => {
+    const video = (gardee.result ? gardee.result.video : rendues.get(record.id)) || null;
+    if (!video) signaler('card_video_missing');
+    magasin.put({ ...record, video });
+  });
+}
+async function retirerCartes(ids) {
+  const { videos, cles } = await inStores(['cards', 'settings'], 'readwrite', (open, guard) => {
+    const trouvees = new Map();
+    const key = open('settings').get(KEY);
+    const anciennes = open('settings').get(OLD_KEYS);
+    ids.forEach((id) => {
+      const gardee = open('cards').get(id); // lue avant l'effacement demandé juste après : les demandes passent dans l'ordre
+      gardee.onsuccess = guard(() => { if (gardee.result?.video) trouvees.set(id, gardee.result.video); });
+      open('cards').delete(id);
+    });
+    return () => ({ videos: trouvees, cles: [cleanKey(key.result), ...cleanKeys(anciennes.result)] });
+  });
+  videos.forEach((video, id) => {
+    const garde = { video, cles };
+    videosRetirees.set(id, garde);
+    const minuteur = setTimeout(() => { if (videosRetirees.get(id) === garde) videosRetirees.delete(id); }, CORBEILLE_MS);
+    minuteur?.unref?.(); // node : les essais n'attendent pas ce délai
+  });
+}
+
 // Écrit des fiches après chiffrement. `put(magasin, fiches, guard)` fait l'écriture dans la transaction.
 async function encryptAndPut(store, records) {
-  if (!records.some((record) => idbCrypto.needsWork(store, record))) {
+  const legeres = records.filter((record) => idbCrypto.estRangee(record?.video)).map((record) => record.id);
+  if (!legeres.length && !records.some((record) => idbCrypto.needsWork(store, record))) {
     return run(store, 'readwrite', (s) => { records.forEach((record) => s.put(record)); return null; });
   }
   for (let i = 0; i < KEY_TRIES; i += 1) {
     const key = await localFamilyKey();
     const ready = await Promise.all(records.map((record) => idbCrypto.encryptRecord(store, record, key)));
+    const rendues = await videosARendre(legeres, key);
     const written = await inStores([store, 'settings'], 'readwrite', (open, guard) => {
       let same = false;
       const current = open('settings').get(KEY);
       current.onsuccess = guard(() => {
         same = cleanKey(current.result) === key;
-        if (same) ready.forEach((record) => open(store).put(record));
+        if (same) ready.forEach((record) => poser(open(store), record, rendues, guard));
       });
       return () => same;
     });
-    if (written) return undefined;
+    if (written) { legeres.forEach((id) => videosRetirees.delete(id)); return undefined; }
   }
   throw new Error('Le téléphone change la clé de protection. Réessayez dans un instant.');
 }
@@ -389,7 +442,7 @@ export function syncWrite(store, { puts = [], removed = [] }, ok) {
         current.onsuccess = guard(() => {
           if (secret && cleanKey(current.result) !== key) return;
           done = 0;
-          ready.forEach((record, at) => each(idOf(store, record), (kept) => ok(kept, puts[at]) && open(store).put(record)));
+          ready.forEach((record, at) => each(idOf(store, record), (kept) => ok(kept, puts[at]) && open(store).put(idbCrypto.estRangee(record.video) ? { ...record, video: kept?.video || null } : record)));
           removed.forEach((id) => each(id, (kept) => kept && ok(kept, null) && open(store).delete(id)));
         });
         return () => done;
@@ -414,12 +467,15 @@ const deleteAndMark = (store, name, id) => inOrder(store, () => inStores([store,
 }));
 
 export const getAllCards = () => readDecrypted('cards', (s) => s.getAll());
+// Lot AL (A02-39) : pour l'écran seulement. Tout y est, sauf les vidéos (marque VIDEO_RANGEE) : getCard(id) rend la vraie. La sauvegarde, la
+// synchro, la restauration et le rangement de la mémoire lisent toujours getAllCards().
+export const getCardsLegeres = () => readDecrypted('cards', (s) => s.getAll(), (card) => (card?.video ? { ...card, video: idbCrypto.VIDEO_RANGEE } : card));
 export const getCard = (id) => readDecrypted('cards', (s) => s.get(id));
 export const putCard = (card) => ifCardsOpen(() => putEncrypted('cards', card));
 export const putCards = (cards) => ifCardsOpen(() => putAllEncrypted('cards', cards));
-export const deleteCard = (id) => ifCardsOpen(() => removeInOrder('cards', id));
+export const deleteCard = (id) => ifCardsOpen(() => inOrder('cards', () => retirerCartes([id])));
 // Lot AL (A06-18) : plusieurs cartes d'un coup, toutes ou aucune.
-export const deleteCards = (ids) => ifCardsOpen(() => inOrder('cards', () => run('cards', 'readwrite', (s) => { ids.forEach((id) => s.delete(id)); return null; })));
+export const deleteCards = (ids) => ifCardsOpen(() => inOrder('cards', () => retirerCartes(ids)));
 export const clearCards = () => ifCardsOpen(() => inOrder('cards', () => run('cards', 'readwrite', (s) => s.clear())));
 
 // ---------- Réglages ----------
@@ -532,22 +588,9 @@ export const getUtteranceLogsBySession = (session) => run('utterance_log', 'read
 
 // Séances de mesure (Lot 5) : comptages locaux, jamais synchronisés ni sauvegardés.
 export const putMeasureSession = (session) => run('measure_sessions', 'readwrite', (s) => s.put(session));
-export const getMeasureSession = (id) => run('measure_sessions', 'readonly', (s) => s.get(id));
 export const getAllMeasureSessions = () => run('measure_sessions', 'readonly', (s) => s.getAll());
 
-// Objectifs du PEI : amorcés à la première utilisation, sans ralentir l'ouverture des cartes.
-let goalsReady = null;
-function ensureGoals() {
-  if (!goalsReady) {
-    goalsReady = run('pei_goals', 'readonly', (s) => s.getAll()).then((goals) => {
-      if (goals.length) return;
-      return run('pei_goals', 'readwrite', (s) => { GOALS.forEach((goal) => s.put({ ...goal, status: 'todo', updatedAt: null })); return null; });
-    }).catch((err) => { goalsReady = null; throw err; });
-  }
-  return goalsReady;
-}
-
-export const putGoal = async (goal) => { await ensureGoals(); return run('pei_goals', 'readwrite', (s) => s.put(goal)); };
+// La table pei_goals n'est écrite qu'à une mise à jour de la base (upgrade) : gardée telle quelle, jamais effacée (A16-48).
 
 // Essais ABA
 export const addTrial = (trial) => run('trials', 'readwrite', (s) => s.put(trial));
@@ -585,7 +628,6 @@ export const deleteVisualOverride = (key) => deleteAndMark('visual_overrides', '
 // Images en ligne mises en cache : { key: <id du mot>, pictos: [Blob], photo: Blob | null, ts }
 export const getOnlineCache = (key) => run('online_cache', 'readonly', (s) => s.get(key));
 export const putOnlineCache = (rec) => run('online_cache', 'readwrite', (s) => s.put(rec));
-export const getAllOnlineKeys = () => run('online_cache', 'readonly', (s) => s.getAllKeys());
 export const getAllOnlineCache = () => run('online_cache', 'readonly', (s) => s.getAll());
 
 // Planning visuel : une coche = { id, day, ts, routineId, stepId, autonomy: 'seule' | 'rappel' } ; réglages = { id, ... }

@@ -1,6 +1,6 @@
 // schedule-editor.js — « Ma journée », côté parent : éditeur des étapes, voix du parent, assistant étape par étape, feuille à imprimer.
 // Lot AL : sorti de ex-schedule.js (plafond de 800 lignes). Un seul appelant : scheduleView.
-// Dépendances : util.js, capteurs.js, media.js, speech.js, languages.js, section-i18n.js, schedule-day.js, error-log.js.
+// Dépendances : util.js, capteurs.js, media.js, speech.js, languages.js, section-i18n.js, schedule-day.js, ecran-arabe.js, impression.js, error-log.js.
 // API exportée : creerEditeur, imprimerRoutines.
 // État partagé : aucun (chaque écran crée le sien).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
@@ -12,6 +12,8 @@ import { playBlob } from '../speech.js';
 import { formatDarijaText } from './languages.js';
 import { tx, getActiveLang } from './section-i18n.js';
 import { premierSigne } from './schedule-day.js';
+import { arabicText } from './ecran-arabe.js';
+import { imprimerFeuille } from './impression.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const TROP_VITE_MS = 600; // un double toucher nerveux ne confirme rien (A08-37)
@@ -192,16 +194,12 @@ export function creerEditeur(env) {
 
 // Fiche imprimable fidèle au tableau plastifié : deux colonnes, ronds vides à cocher au feutre.
 // Lot AL (A13-39) : la feuille montre la routine choisie, avec la darija dans l'écriture choisie par le parent.
+// Lot AL (A09-36, A08-61) : l'outil commun attend les images, retire la feuille après coup, et la partage en fichier dans l'application des stores.
 export function imprimerRoutines(routines, titre, stepVisual) {
-  document.querySelectorAll('.print-area.routine-print').forEach((zone) => zone.remove());
   const colonne = (routine) => h('div', { class: 'ps-col' }, h('h2', {}, `${routine.emoji} ${routine.title.toUpperCase()}`),
     routine.steps.filter((s) => !s.hidden).map((s, i) => h('div', { class: 'ps-row' }, h('span', { class: 'ps-num' }, String(i + 1)),
       stepVisual(s, false), h('span', { class: 'ps-label' }, s.fr, h('small', {}, formatDarijaText(s))), h('span', { class: 'ps-circle' }))));
   const area = h('div', { class: 'print-area routine-print' }, h('div', { class: 'print-sheet routine-sheet' },
     h('h1', {}, titre), h('div', { class: 'ps-cols' }, routines.map(colonne))));
-  document.body.append(area);
-  const cleanup = () => { area.remove(); window.removeEventListener('afterprint', cleanup); };
-  window.addEventListener('afterprint', cleanup);
-  setTimeout(() => window.print(), 300);
-  setTimeout(cleanup, 60000); // sans « afterprint », la feuille ne reste pas dans la page
+  return imprimerFeuille(area, { titre: arabicText(titre) });
 }

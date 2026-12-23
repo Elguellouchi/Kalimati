@@ -58,7 +58,7 @@ export function helpTypeFor(goalId) {
   return HELP_TYPE_VALUES.includes(t) ? t : 'main';
 }
 const objet = (raw) => (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {});
-export function setHelpTypeFor(goalId, type, { persist = true } = {}) {
+export function setHelpTypeFor(goalId, type, { persist = true, refuse = null } = {}) {
   const id = String(goalId || '');
   const clean = HELP_TYPE_VALUES.includes(type) ? type : 'main';
   if (!id) return clean;
@@ -70,7 +70,7 @@ export function setHelpTypeFor(goalId, type, { persist = true } = {}) {
   helpTypesCache = avec(helpTypesCache);
   reglagesChanges += 1;
   // Lot AL (A10-03) : seul ce jeu est changé dans la base, les aides des autres jeux ne sont jamais réécrites.
-  if (persist) db.updateSetting('helpTypes', avec).catch(() => noter('caught_aide_jeu_non_enregistree'));
+  if (persist) db.updateSetting('helpTypes', avec).catch(() => { noter('caught_aide_jeu_non_enregistree'); refuse?.(); });
   return clean;
 }
 
@@ -114,19 +114,19 @@ export function trialSwitchesFor(goalId) {
 export function equalPraiseFor() {
   return equalPraiseCache === true;
 }
+// Lot AL (A16-20) : un réglage refusé par le téléphone vaut jusqu'à la fermeture. Il est noté, puis l'erreur remonte : l'écran le dit.
+async function garderReglageJeu(ecrire, code, nom, valeur) {
+  try { await ecrire(); } catch (error) { noter(code); throw error; }
+  try {
+    const { recordSwitch } = await import('./goal-charts.js');
+    await recordSwitch(db, nom, valeur, dayKey());
+  } catch { noter('caught_journal_changements_non_enregistre'); }
+}
 export async function setEqualPraise(on, { persist = true } = {}) {
   const clean = on === true;
   equalPraiseCache = clean;
   reglagesChanges += 1;
-  if (persist) {
-    try {
-      await db.setSetting('equalPraise', clean);
-      const gc = await import('./goal-charts.js').catch(() => null);
-      if (gc && typeof gc.recordSwitch === 'function') await gc.recordSwitch(db, 'bravo-egal', clean, dayKey());
-    } catch (e) {
-      noter('caught_bravo_egal_non_enregistre');
-    }
-  }
+  if (persist) await garderReglageJeu(() => db.setSetting('equalPraise', clean), 'caught_bravo_egal_non_enregistre', 'bravo-egal', clean);
   return clean;
 }
 export async function setTrialSwitchFor(goalId, key, value, { persist = true } = {}) {
@@ -136,15 +136,8 @@ export async function setTrialSwitchFor(goalId, key, value, { persist = true } =
   const avec = (tous) => ({ ...objet(tous), [id]: { ...objet(objet(tous)[id]), [key]: clean } });
   trialSwitchesCache = avec(trialSwitchesCache);
   reglagesChanges += 1;
-  if (persist) {
-    try {
-      await db.updateSetting('lotSSwitches', avec); // Lot AL (A10-03) : les interrupteurs des autres jeux restent
-      const gc = await import('./goal-charts.js').catch(() => null);
-      if (gc && typeof gc.recordSwitch === 'function') await gc.recordSwitch(db, `${TRIAL_SWITCHES[key]}:${id}`, clean, dayKey());
-    } catch (e) {
-      noter('caught_interrupteur_lot_s_non_enregistre');
-    }
-  }
+  // Lot AL (A10-03) : les interrupteurs des autres jeux restent.
+  if (persist) await garderReglageJeu(() => db.updateSetting('lotSSwitches', avec), 'caught_interrupteur_lot_s_non_enregistre', `${TRIAL_SWITCHES[key]}:${id}`, clean);
   return clean;
 }
 
@@ -473,10 +466,15 @@ export function sessionMeta(goalId, day, targetId = null) {
   };
 }
 
+// Lot AL (A13-18) : cocher « Ma journée », remplacer une étape ou bien attendre n'est pas jouer. Ces essais restent dans le suivi, mais ne
+// montent aucun niveau (levels.js) et n'entrent ni dans la séance ni dans la mémoire des images du jeu qui porte le même objectif.
+export const HORS_JEU = new Set(['planning', 'replace-step', 'waiting-board']);
+
 // Enregistre l'essai dans l'état de la cible et calcule la célébration (LR-09, R-11).
 export function observeRecordedTrial(trial) {
   if (!trial || !trial.goalId) return null;
   const meta = trial.meta && typeof trial.meta === 'object' ? trial.meta : {};
+  if (HORS_JEU.has(meta.source)) return null;
   const id = String(trial.goalId);
   const targetId = cleanTargetId(meta.target) || cleanTargetId(trial.item);
   const day = trial.day || dayKey();

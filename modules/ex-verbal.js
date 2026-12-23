@@ -1,7 +1,7 @@
 // ex-verbal.js — Sections F, G, H : demandes avec le PECS (phases 1-2, délai vocal), dénomination et intraverbal.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : db.js, util.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, drag.js, timer.js…
-// API exportée : answerKey, autresImages, g1Phrase, EXERCISES.
+// API exportée : answerKey, autresImages, g1Phrase, comptinesATravailler, EXERCISES.
 // État partagé : aucun.
 // Journal erreurs : essai non enregistré (JS_RUNTIME).
 // Tests : tools/test-lot-al-a14.mjs et les e2e généraux.
@@ -392,8 +392,23 @@ export function autresImages(items, current, count) {
   }).slice(0, count);
 }
 
-function completion(goalId, items) {
+// Lot AL (A16-13) : le but de H.2 est 5 comptines, à 4 réussites sur 5. Tirées parmi 25, il fallait des centaines d'essais. L'enfant reste sur
+// les 5 premières pas encore sues ; une nouvelle entre quand une autre est sue.
+const H2_GROUPE = 5;
+const sue = (essais) => { const cinq = essais.slice(-5); return cinq.length === 5 && cinq.filter((t) => t.result === 'plus').length >= 4; };
+export async function comptinesATravailler(items) {
+  try {
+    const essais = (await db.getTrialsOf('H.2')).sort((a, b) => a.ts - b.ts);
+    const reste = items.filter((i) => !sue(essais.filter((t) => t.item === i.id)));
+    return (reste.length > 1 ? reste : items).slice(0, H2_GROUPE);
+  } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_essais_h2_illisibles', { module: 'modules/ex-verbal.js', sev: 'warn' }); return items.slice(0, H2_GROUPE); }
+}
+
+// aTravailler (facultatif) : rend le petit groupe du moment, relu à chaque question.
+function completion(goalId, items, aTravailler = null) {
   return (ctx) => {
+    let groupe = aTravailler ? items.slice(0, H2_GROUPE) : items;
+    const relire = async () => { if (aTravailler) groupe = await aTravailler(items); };
     let current = items[0];
     let mode = 'vocal';
     // Lot AL (A14-33, A14-34, A21-04, A21-15) : une écoute appartient à sa question. Question suivante, autre onglet ou
@@ -401,11 +416,12 @@ function completion(goalId, items) {
     const micro = creerMicro();
     let limit = 0;
     let turn = 0;
-    const cut = () => { turn += 1; clearTimeout(limit); micro.fermer(); };
+    let annulerDebut = () => {}; // la première question peut être remplacée avant d'être dite (H.2)
+    const cut = () => { turn += 1; clearTimeout(limit); annulerDebut(); micro.fermer(); };
     ctx.onCleanup(cut);
     const stage = h('div', { class: 'stack' });
     const reveal = (box) => { playClap(); speak(current.end); box.replaceChildren(bigCard(current.emoji, current.end, 'reveal-card', answerKey(current))); };
-    const next = () => { current = pick(items.filter((i) => i !== current)); draw(); };
+    const next = () => { current = pick(groupe.filter((i) => i !== current)); draw(); void relire(); };
     const finishTurn = async (srPromise, answer, gauge, rating, here) => {
       const [result, sr] = await Promise.all([micro.arreter(), srPromise]);
       if (!here()) return;
@@ -464,18 +480,20 @@ function completion(goalId, items) {
         h('div', { class: 'row center' }, btn('🔊 Écouter', say, 'primary')),
         body,
         h('details', {}, h('summary', {}, 'Texte pour l’adulte'), h('p', { class: 'adult-text' }, `${arabicText(current.start)} ${arabicText(current.end)}`)));
-      direBientot(current.start, {}, 400);
+      annulerDebut = direBientot(current.start, {}, 400);
     }
     const tabs = h('div', { class: 'seg' });
     const drawTabs = () => tabs.replaceChildren(...[['vocal', '🎙️ Je dis le mot'], ['choix', '🖼️ Je choisis l’image']].map(([id, label]) =>
       h('button', { type: 'button', class: id === mode ? 'active' : '', onclick: () => { mode = id; drawTabs(); draw(); } }, label)));
     drawTabs();
     draw();
+    // Rien n'a encore été touché et la première est déjà sue : on commence par une comptine à apprendre.
+    void relire().then(() => { if (turn === 1 && !groupe.includes(current)) { [current] = groupe; draw(); } });
     return h('div', { class: 'stack' }, tabs, stage);
   };
 }
 
 export const EXERCISES = {
   'F.1': f1, 'F.2': f2, 'F.3': f3, 'G.1': g1, 'G.2': g2, 'G.3': g3,
-  'H.1': h1, 'H.2': (ctx) => completion('H.2', pickContent(RHYMES, RHYMES_AR))(ctx), 'H.3': completion('H.3', ASSOCIATIONS),
+  'H.1': h1, 'H.2': (ctx) => completion('H.2', pickContent(RHYMES, RHYMES_AR), comptinesATravailler)(ctx), 'H.3': completion('H.3', ASSOCIATIONS),
 };

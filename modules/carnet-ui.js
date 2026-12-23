@@ -22,7 +22,7 @@ import { csvCell } from './ex-abc.js';
 const MAX_DAYS_BACK = 120;
 const RECENT_DAYS = 14;
 const NOTE_MAX = 140;
-const WHO_IDS = ['parents', 'psy', 'teacher', 'doctor', 'other'];
+const WHO_IDS = ['parents', 'psy', 'ortho', 'teacher', 'doctor', 'other']; // Lot AL (A06-50) : le carnet de l'orthophoniste s'ouvrait sur « Papa / Maman »
 // Lot AL (A21-12) : « Qui note ? » du carnet a son propre réglage. Avant, « Santé » changeait aussi l'adulte noté dans tous les jeux.
 const WHO_KEY = 'carnetWho';
 

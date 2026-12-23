@@ -692,14 +692,14 @@ export function createViews(app) { installerMissingVisual();
 
   function renderSpaces() {
     // Lot 8 (L8-02) : en mode étude, la barre ne garde que Parler, Ma journée et Émotions (et les passages).
-    // Lot I (E01/E16) : icône au trait, nom dessous, petit cadenas au trait sur Progrès.
+    // Lot I (E01/E16) : icône au trait, nom dessous.
     // Lot L (L1-g) : cinq espaces pour l'enfant ; Progrès n'apparaît qu'une fois le parent déverrouillé.
-    $('#spaces').replaceChildren(...SPACES.filter(([id]) => spaceVisibleInStudy(id)).filter(([id]) => id !== 'progress' || state.parent).map(([id, emoji, text, icon]) => {
+    $('#spaces').replaceChildren(...SPACES.filter(([id]) => spaceVisibleInStudy(id)).filter(([id]) => id !== 'progress' || state.parent).map(([id, , text, icon]) => {
       const button = h('button', {
         type: 'button', class: `space-btn${state.space === id ? ' active' : ''}`, 'aria-current': state.space === id ? 'page' : null,
         'aria-label': ui(id, state.lang) || text, title: ui(id, state.lang) || text,
         onclick: () => openSpace(id),
-      }, h('span', { class: 'space-icon', 'aria-hidden': 'true' }, appIcon(icon)), h('span', { class: 'space-text' }, ui(id, state.lang) || text), id === 'progress' && !state.parent ? h('span', { class: 'mini-lock', 'aria-hidden': 'true' }, appIcon('lock')) : null);
+      }, h('span', { class: 'space-icon', 'aria-hidden': 'true' }, appIcon(icon)), h('span', { class: 'space-text' }, ui(id, state.lang) || text));
       button.dataset.space = id;
       return button;
     }));
