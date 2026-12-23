@@ -1,10 +1,12 @@
 // lot-q.js — Outils partagés du Lot Q (v10.87) : difficulté par étape, distracteurs proches,
 // modèle caché avec bouton « 👀 Revoir », aide plus tardive et lettres/sons proches.
-// Dépendances : level-engine.js (fonctions pures). Aucun réseau, aucune donnée personnelle.
+// Dépendances : level-engine.js (fonctions pures), temps-pause.js. Aucun réseau, aucune donnée personnelle.
 // API exportée : pickCloseDistractors, repondAussi, modelHideDelayMs, helpDelayBonusMs, autoHelpAllowed,
 //   applyStageHelpDelay, modelMemory, confusableLetters, letterFamilyFor, confusableSounds, applyCase, letterCasing,
 //   soundPoolForStage, soundForStage.
 // État partagé : aucun. Journal erreurs : aucun.
+
+import { minuteurJeu } from './temps-pause.js';
 
 export { FIRST_LOOK_MS } from './trial-engine.js'; // Lot AD : temps laissé à l'enfant avant toute aide
 
@@ -58,7 +60,8 @@ export function pickCloseDistractors(pool, { count, correct, key = (x) => x, fam
   const targetFamily = correct ? family(correct) : null;
   // Lot AL (A11-17) : pour « Qu'est-ce qui va avec le savon ? », les mains et la serviette sont justes toutes les deux. Une paire
   // qui part du même objet ({ a, b }, content.js) n'est jamais un piège.
-  const memeDepart = (item) => Boolean(correct && correct.a && item.a && (item.a.fr === correct.a.fr || item.a.emoji === correct.a.emoji));
+  // R3-01 : dans B.1 sans internet, `a` est le nom d'un dessin, pas un objet : tous passaient pour le même départ, il ne restait qu'une image.
+  const memeDepart = (item) => Boolean(correct?.a?.fr && item.a && (item.a.fr === correct.a.fr || item.a.emoji === correct.a.emoji));
   const pushUnique = (arr, item) => {
     if (!arr.some((x) => same(x, item))) arr.push(item);
   };
@@ -157,7 +160,7 @@ export function modelMemory({ stage, model, onReveal = null, label = '👀 Revoi
   let timer = null;
   const clear = () => {
     if (timer !== null) {
-      clearTimeout(timer);
+      timer();
       timer = null;
     }
   };
@@ -171,7 +174,7 @@ export function modelMemory({ stage, model, onReveal = null, label = '👀 Revoi
   const schedule = () => {
     clear();
     if (delay > 0 && !hidden) {
-      timer = setTimeout(() => {
+      timer = minuteurJeu(() => { // Lot AL (R3-07) : la pause de l'adulte arrête aussi ce temps, sinon le modèle se cachait derrière l'écran
         timer = null;
         if (!hidden) {
           setHidden(true);

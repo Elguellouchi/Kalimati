@@ -8,7 +8,7 @@
 // Espaces « Séance ABA », « Routines & autonomie » et « Émotions & famille ».
 // Machine à états de navigation : home → section → exercise (retour = état précédent).
 import * as db from '../db.js';
-import { h, btn, skeleton, sleep } from './util.js';
+import { h, btn, skeleton } from './util.js';
 import { speak, stopSpeaking } from '../speech.js';
 import { clinicBar, firstName, midName, ofName, sisterName, onTrial } from './aba.js';
 import { friendCompanionBanner, friendCalmRewardCard, unlockFriendSticker } from './friends.js';
@@ -45,6 +45,7 @@ import { aboutMeOpenButton } from './about-me.js';
 import { LOT_L_TEXT } from './lot-l-i18n.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { attendreSilence } from './file-voix.js';
+import { enPause, minuteurJeu } from './temps-pause.js';
 import { arabicScreenReady, wantsArabic } from './ecran-arabe.js';
 import { arabicTextsReady } from './texte-arabe.js';
 import { TEXTES_JEUX_MONDE } from './textes-jeux-monde.js';
@@ -382,12 +383,16 @@ export function createNavigator(app) {
     const remount = () => { relance += 1; unmount(); holder.replaceChildren(mount()); };
     // Lot AL (A09-25) : le jeu du nouveau niveau arrive quand le mot et le « Bravo » sont finis, juste avant le passage automatique à
     // la question suivante. Avant, il remplaçait tout au moment de la bonne réponse : l'enfant n'entendait et ne voyait rien.
-    const relancerApresBravo = async () => {
+    // R3-02 : comme le passage automatique, la relance attend la fin de la pause de l'adulte (elle parlait derrière l'écran « Pause »).
+    const relancerApresBravo = () => {
       relance += 1;
       const moi = relance;
-      await sleep(AUTO_NEXT_MS - 150);
-      await attendreSilence();
-      if (moi === relance && holder.isConnected && levelOf(goalId).currentLevel > niveauAffiche) remount(); // réponse corrigée entre-temps : rien
+      const relancer = async () => {
+        await attendreSilence();
+        if (enPause()) { minuteurJeu(relancer, 0); return; }
+        if (moi === relance && holder.isConnected && levelOf(goalId).currentLevel > niveauAffiche) remount(); // réponse corrigée entre-temps : rien
+      };
+      minuteurJeu(relancer, AUTO_NEXT_MS - 150);
     };
     const kid = !app.state.parent;
     // I5 : pour l'enfant, une ligne de niveau simple (nom, barre, « 3/5 ») remplace les outils d'adulte.
@@ -408,7 +413,7 @@ export function createNavigator(app) {
       if (id !== goalId) return;
       if (kid) { levelLine.replaceChildren(...paintLevel()); levelChip.textContent = levelText(); }
       const online = typeof navigator === 'undefined' ? true : navigator.onLine;
-      if (reason === 'levelup' && followsLevel(goalId, online)) void relancerApresBravo();
+      if (reason === 'levelup' && followsLevel(goalId, online)) relancerApresBravo();
     });
     cleanups.push(() => {
       relance += 1;

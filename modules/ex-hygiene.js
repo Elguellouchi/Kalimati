@@ -48,7 +48,7 @@ export const HYGIENE_ROUTINES = [
       ['bas', '😁', 'Brosser les dents du bas (gauche et droite)', 'N7okk snan lte7t', 'نحك السنان د التحت', 20],
       ['devant', '👄', 'Brosser les dents de devant et la langue', 'N7okk snan l9oddam w lsani', 'نحك السنان د القدام ولساني', 15],
       ['cracher', '💦', 'Cracher la mousse dans le lavabo', 'Nbze9 rghwa f lavabo', 'نبزق الرغوة فلافابو'],
-      ['rincer', '🥛', 'Rincer la bouche avec de l’eau et cracher', 'Nchellel fommi b l ma', 'نشلل فمي بالما'],
+      ['rincer', '💧', 'Rincer la bouche avec de l’eau et cracher', 'Nchellel fommi b l ma', 'نشلل فمي بالما'],
       ['ranger', '✨', 'Rincer la brosse, la ranger et essuyer ma bouche', 'Nchellel chita w nmse7 fommi', 'نشلل الشيتة ونمسح فمي'],
     ].map((s) => stepItem('dents', s)),
   },

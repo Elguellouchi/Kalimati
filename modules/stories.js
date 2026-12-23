@@ -249,11 +249,14 @@ export function storiesView(ctx) {
     const last = index === story.pages.length - 1;
     const label = lang === 'dr' && page.dr ? page.dr : page.text;
     const telQuel = (texte) => (PHRASES_DORIGINE.has(texte) ? null : 'no'); // la phrase du parent n'est pas traduite à moitié
-    const go = (i) => { reader(id, i); readPage(story.pages[i], ctx.lang()); };
+    // Lot AL (R3-08) : la page est relue au moment du toucher. La voix du parent finit de s'écrire juste après « Terminé » ;
+    // avec la page d'avant, la voix du téléphone parlait à sa place.
+    const pageActuelle = (i) => histoire(id)?.pages[i] || story.pages[i];
+    const go = (i) => { reader(id, i); readPage(pageActuelle(i), ctx.lang()); };
     montrer(
       h('div', { class: 'row' }, btn(tx('allStories', lang), list, 'ghost'), ctx.isParent() ? btn('✏️ Modifier', () => editor(id), 'ghost') : null),
       h('h3', {}, `${story.emoji} `, titre(story, lang)),
-      h('button', { type: 'button', class: 'big-card story-page', onclick: () => readPage(page, ctx.lang()) }, pageVisual(story, page),
+      h('button', { type: 'button', class: 'big-card story-page', onclick: () => readPage(pageActuelle(index), ctx.lang()) }, pageVisual(story, page),
         h('span', { class: 'label', translate: telQuel(label) }, label), lang === 'dr' && page.text && page.dr ? h('small', { translate: telQuel(page.text) }, page.text) : null),
       h('div', { class: 'order-slots' }, story.pages.map((_, j) => h('span', { class: `order-slot${j <= index ? ' on' : ''}` }, String(j + 1)))),
       h('div', { class: 'row center' },
