@@ -350,10 +350,10 @@ await reponse(38, 'syllabes comme à l’école, une seule règle pour toute la 
   // Ce que la voix dit : jamais « pâté » pour « pâ-tes », ni « mme » (« madame ») pour « pom-me ».
   const { syllabeDite } = catalogue; const dites = (m) => { const s = catalogue.syllables(m); return s.map((_, i) => syllabeDite(s, i)).join('-'); };
   assert.deepEqual(['pâtes', 'cerise', 'feuille', 'pomme'].map(dites), ['pâ-te', 'ce-ri-ze', 'feuil-ye', 'pom-me']);
-  // E.4 (mots de 3 ou 4 syllabes à répéter) garde des mots longs à l'oreille : ni « banane », ni « pomme ».
+  // E.4 travaille 12 mots à la fois (réponse 37). Mots de 3 ou 4 syllabes à répéter : des mots longs à l'oreille : ni « banane », ni « pomme ».
   await langue('fr'); const longs = new Set();
   for (let i = 0; i < 80; i += 1) { ouvrir('E.4', 'fr', { niveau: 1 + i * 11 }); longs.add(document.body.querySelectorAll('.pill').map((x) => x.textContent).join('')); await quitter(); }
-  verifier(longs.size > 15 && !['banane', 'pomme', 'tomate', 'orange'].some((m) => longs.has(m)), `38 : E.4 propose ${[...longs].filter((m) => ['banane', 'pomme', 'tomate', 'orange'].includes(m))}`);
+  verifier(longs.size >= 12 && !['banane', 'pomme', 'tomate', 'orange'].some((m) => longs.has(m)), `38 : E.4 propose ${[...longs].filter((m) => ['banane', 'pomme', 'tomate', 'orange'].includes(m))}`);
 });
 
 // ---------- Réponse 41 ----------
