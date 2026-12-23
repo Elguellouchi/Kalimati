@@ -36,7 +36,7 @@ assert.equal(cleanVideos([{ id: 'vabc', title: 'Bonjour', who: 'inconnu' }])[0].
 ok('liste des vidéos nettoyée');
 assert.equal(videoProblem(null), 'Choisissez ou filmez une vidéo.');
 assert.match(videoProblem({ type: 'image/png', size: 10 }), /pas une vidéo/);
-assert.match(videoProblem({ type: 'video/mp4', size: 500 * 1024 * 1024 }), /trop longue/);
+assert.match(videoProblem({ type: 'video/mp4', size: 500 * 1024 * 1024 }), /trop lourde/);
 assert.equal(videoProblem({ type: 'video/quicktime', size: 5e6 }), '');
 ok('vidéo vérifiée avant enregistrement');
 // La vidéo ne part ni dans la sauvegarde ni dans la synchro.

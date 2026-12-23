@@ -53,7 +53,7 @@ for (const atelier of ATELIERS) {
 assert.match(demo, /export const ATELIER_DEMO_KEYS/, 'les clés sont nommées et exportées');
 assert.doesNotMatch(demo, /createObjectStore|deleteObjectStore|indexedDB|DB_VERSION/, 'aucune table touchée par la démo');
 assert.doesNotMatch(demo, /setSetting\(/, 'aucune nouvelle clé de réglage : markGameDemoSeen écrit lotADemosSeen');
-assert.match(read('modules/widgets.js'), /setSetting\('lotADemosSeen'/, 'la mémoire des démos reste settings.lotADemosSeen');
+assert.match(read('modules/widgets.js'), /enregistrerJeu\('lotADemosSeen'/, 'la mémoire des démos reste settings.lotADemosSeen');
 assert.equal(fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => /^atelier-demo/.test(f)).length, 1, 'un seul fichier de démonstration');
 
 // ---------- 3. Démonstration : muette, sans essai, sans caméra, bornée ----------

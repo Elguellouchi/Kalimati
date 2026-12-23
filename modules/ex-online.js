@@ -20,13 +20,13 @@ import { trialLoop, buildPuzzle } from './ex-visual.js';
 import { copyCanvas } from './ex-writing.js';
 import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
 import { effectiveChoices } from './level-engine.js';
-import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug } from './catalog.js';
+import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug, memeCouleur, memeFonction, memeLieu } from './catalog.js';
 import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
 import { PAIRS, VERBS } from './content.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
-import { pickCloseDistractors, modelMemory, letterFamilyFor, letterCasing, applyCase } from './lot-q.js';
+import { pickCloseDistractors, modelMemory, repondAussi, letterFamilyFor, letterCasing, applyCase } from './lot-q.js';
 import { letterPoolForLevel } from './lot-r-exercices.js';
 import { getTrialState, pickTarget } from './choice-trial.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
@@ -353,34 +353,35 @@ function c2() {
     const kinds = stageN >= 6 ? ['place', 'catColor']
       : (stageN === 5 ? ['catColor']
         : (stageN === 4 ? ['cat', 'fn', 'color', 'notEat'] : (stageN === 3 ? ['cat', 'fn', 'color'] : ['cat', 'fn'])));
-    let target; let test; let ask; let kind = 'cat';
     // L S-06 : le moteur choisit la cible parmi celles qui acceptent la question de l'étape
     // (étape 5 : couleur obligatoire ; étape 6 : lieu ou couleur), puis on choisit une question applicable.
     const targetItems = stageN >= 6 ? items.filter((c) => c.color || c.place)
       : (stageN === 5 ? items.filter((c) => c.color) : items);
     const targetPool = targetItems.length ? targetItems : items;
     const pickedC2 = engineTarget('C.2', targetPool.map((c) => c.id), rand, () => rPick(rand, targetPool).id);
-    target = targetPool.find((c) => c.id === pickedC2.id) || rPick(rand, targetPool);
-    for (const k of rShuffle(rand, kinds)) {
-      if (test) break;
-      if (k === 'cat') { test = (c) => c.cat === target.cat; ask = `Montre-moi ${target.catLabel}`; kind = k; }
-      if (k === 'fn' && FN_LABEL[target.fn]) { test = (c) => c.fn === target.fn; ask = `Montre-moi ce qui ${FN_LABEL[target.fn]}`; kind = k; }
-      if (k === 'color' && target.color) { test = (c) => target.color && c.color === target.color; ask = `Montre-moi quelque chose de couleur ${target.color}`; kind = k; }
-      if (k === 'catColor' && target.color) { test = (c) => c.cat === target.cat && c.color === target.color; ask = `Montre-moi ${target.catLabel} de couleur ${target.color}`; kind = k; }
-      if (k === 'place' && target.place) { test = (c) => c.place === target.place; ask = `Montre-moi ce qu'on trouve ${PLACE_PHRASE[target.place] || `dans ${target.place}`}`; kind = k; }
-      if (k === 'notEat' && !isEdible(target)) {
-        const food = items.filter(isEdible);
-        // Une seule image ne se mange pas (la bonne réponse) ; tous les autres choix se mangent.
-        if (food.length >= wantChoices(p) - 1) {
-          test = (c) => !isEdible(c);
-          ask = 'Montre-moi ce qui ne se mange pas';
-          kind = k;
-        }
-      }
+    const target = targetPool.find((c) => c.id === pickedC2.id) || rPick(rand, targetPool);
+    // Lot AL (A11-03, A11-05, A11-21, A10-32) : `aussi` dit si un autre mot répond (ou pourrait répondre) lui aussi. Ces mots ne sont
+    // jamais proposés comme pièges : l'enfant qui touchait la pomme pour « quelque chose à manger » était noté « raté ».
+    const boisson = target.cat === 'repas' && !isEdible(target); // le lait n'est pas « quelque chose à manger »
+    const QUESTIONS = {
+      cat: () => !boisson && { ask: `Montre-moi ${target.catLabel}`, aussi: (c) => repondAussi(target.cat, c) },
+      fn: () => FN_LABEL[target.fn] && { ask: `Montre-moi ce qui ${FN_LABEL[target.fn]}`, aussi: (c) => memeFonction(target.fn, c) },
+      color: () => target.color && { ask: `Montre-moi quelque chose de couleur ${target.color}`, aussi: (c) => memeCouleur(target.color, c) },
+      catColor: () => target.color && !boisson && { ask: `Montre-moi ${target.catLabel} de couleur ${target.color}`, aussi: (c) => repondAussi(target.cat, c) && memeCouleur(target.color, c) },
+      place: () => target.place && { ask: `Montre-moi ce qu'on trouve ${PLACE_PHRASE[target.place] || `dans ${target.place}`}`, aussi: (c) => memeLieu(target.place, c) },
+      // Une seule image ne se mange pas (la bonne réponse) ; tous les autres choix se mangent.
+      notEat: () => !isEdible(target) && !boisson && { ask: 'Montre-moi ce qui ne se mange pas', aussi: (c) => !isEdible(c) },
+    };
+    let choisie = null; // la première question qui a assez de pièges sûrs, sinon celle qui en a le plus
+    for (const k of [...rShuffle(rand, kinds), 'cat', 'fn', 'color']) {
+      const q = QUESTIONS[k]();
+      if (!q) continue;
+      const wrong = items.filter((c) => c !== target && !q.aussi(c));
+      if (!choisie || wrong.length > choisie.wrong.length) choisie = { ask: q.ask, kind: k, wrong };
+      if (choisie.wrong.length >= wantChoices(p) - 1) break;
     }
-    if (!test) { test = (c) => c.cat === target.cat; ask = `Montre-moi ${target.catLabel}`; kind = 'cat'; }
+    const { wrong, kind } = choisie; let { ask } = choisie;
     // Distracteurs proches selon l'étape (L Q-01) : même fonction pour une catégorie, même catégorie sinon.
-    const wrong = items.filter((c) => !test(c));
     const closeFamily = kind === 'cat' ? (c) => c.fn || null : (c) => c.cat;
     const others = kind === 'notEat'
       ? rSample(rand, wrong, wantChoices(p) - 1)

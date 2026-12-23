@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { enPause, minuteurJeu } from '../modules/temps-pause.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Windows : sans cette normalisation, la découpe de widgets.js plus bas ne trouve pas « \n}\n » et autoNext est extrait vide.
@@ -32,7 +33,7 @@ ok(`${games.length} fichiers de jeux : plus de bouton « suivant » après une b
 const widgets = read('modules/widgets.js');
 const code = widgets.slice(widgets.indexOf('export const AUTO_NEXT_MS'), widgets.indexOf('\n}\n', widgets.indexOf('export function autoNext')) + 3).replace(/export /g, '');
 const h = (tag, attrs, ...kids) => ({ isConnected: true, attrs, kids: kids.flat(), style: { setProperty() {} }, get firstChild() { return this.kids[0]; } });
-const { autoNext, AUTO_NEXT_MS } = new Function('h', 'setTimeout', 'attendreSilence', `${code}; return { autoNext, AUTO_NEXT_MS };`)(h, setTimeout, async () => true);
+const { autoNext, AUTO_NEXT_MS } = new Function('h', 'minuteurJeu', 'enPause', 'attendreSilence', `${code}; return { autoNext, AUTO_NEXT_MS };`)(h, minuteurJeu, enPause, async () => true); // Lot AL (A11-13) : minuterie qui s'arrête pendant la pause
 assert.ok(AUTO_NEXT_MS >= 1500 && AUTO_NEXT_MS <= 3000, 'pause courte');
 let calls = 0;
 const el = autoNext(() => { calls += 1; }, { delay: 20 });

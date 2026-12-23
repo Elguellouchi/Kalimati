@@ -43,7 +43,8 @@ export function cleanVideos(value) {
 export function videoProblem(file) {
   if (!file) return 'Choisissez ou filmez une vidéo.';
   if (file.type && !file.type.startsWith('video/')) return 'Ce fichier n’est pas une vidéo.';
-  if (file.size > MAX_VIDEO_BYTES) return 'Vidéo trop longue : gardez moins de 2 minutes.';
+  // Lot AL (A11-47) : la limite compte le poids, pas les minutes (50 s en haute qualité peuvent la dépasser).
+  if (file.size > MAX_VIDEO_BYTES) return 'Vidéo trop lourde : filmez plus court ou en qualité normale.';
   if (!file.size) return 'Vidéo vide.';
   return '';
 }

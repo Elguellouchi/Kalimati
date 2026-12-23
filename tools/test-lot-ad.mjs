@@ -190,7 +190,7 @@ const te = await load('modules/trial-engine.js');
 assert.equal(te.FIRST_LOOK_MS, 3000);
 assert.equal(te.helpDelayFor(te.defaultTrialState(), 'tout-neuf', { baseSec: 5, stage: 1 }), 3000, 'mot nouveau : main après 3 s');
 assert.equal(te.helpDelayFor(te.defaultTrialState(), 'tout-neuf', { baseSec: 0, stage: 1 }), 3000, 'le moteur seul ; « pas d’aide » est géré par le plateau');
-assert.match(read('modules/widgets.js'), /demoTimer = setTimeout\(playSilentDemo, Math\.max\(0, Number\(demoDelayMs\) \|\| 0\) \+ attenteAcces\(buttons\.length\)\)/, 'la démo attend aussi, contacteurs et regard compris (Lot AL, A10-06)');
+assert.match(read('modules/widgets.js'), /demoTimer = minuteurJeu\(playSilentDemo, Math\.max\(0, Number\(demoDelayMs\) \|\| 0\) \+ attenteAcces\(buttons\.length\)\)/, 'la démo attend aussi, contacteurs et regard compris (Lot AL, A10-06)');
 assert.match(read('modules/widgets.js'), /demoDelayMs = FIRST_LOOK_MS/);
 ok('L AD-10 — aide et démo : 3 s pour que l’enfant essaie avant de voir la réponse');
 

@@ -394,13 +394,16 @@ async function main() {
       demoDurationMs: 80,
       demoDelayMs: 40,
     });
-    assert.equal(widgets.hasSeenGameDemo('game-demo-1'), true, 'Le jeu doit être marqué comme ayant vu la démo dès le 1er lancement');
+    // Lot AL (A11-50) : depuis que la démo attend 3 s, elle est « vue » quand la main se montre. Avant, un enfant qui touchait
+    // tout de suite ou quittait le jeu ne la voyait jamais.
+    assert.equal(widgets.hasSeenGameDemo('game-demo-1'), false, 'La démo n’est pas « vue » avant d’être montrée');
     // Lot AD : la démo attend que l'enfant ait eu le temps d'essayer (3 s par défaut, 40 ms ici).
     assert.equal(board1.querySelector('.choice-demo'), null, 'La démo ne montre pas la réponse dès l’ouverture');
     await sleep(60);
 
     const demoCard1 = board1.querySelector('.choice-demo');
     assert.ok(demoCard1, 'Au 1er lancement, la bonne carte doit afficher la démonstration muette (.choice-demo)');
+    assert.equal(widgets.hasSeenGameDemo('game-demo-1'), true, 'Le jeu est marqué comme ayant vu la démo dès qu’elle se montre');
     const hand1 = demoCard1.querySelector('.choice-hand-hint.demo-hand');
     assert.ok(hand1, 'La petite main 👆 de démonstration doit être présente au 1er lancement');
     assert.ok(hand1.classList.contains('choice-hand-moving'), 'Sans réduction des animations, la main bouge doucement');

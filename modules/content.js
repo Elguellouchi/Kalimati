@@ -1,7 +1,7 @@
 // content.js — Contenus des exercices du PEI (images = emojis par défaut ; le parent peut filmer des modèles).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : catalog.js, content-plus.js.
-// API exportée : REINFORCERS, ACTIVITIES, NON_IDENTICAL, DISTRACTORS, FUNCTION_BASKETS, CATEGORY_BOXES, FUNCTION_QUESTIONS, TWO_STEP_OBJECTS, TWO_STEP_REAL, SONGS…
+// API exportée : REINFORCERS, ACTIVITIES, DISTRACTORS, FUNCTION_BASKETS, CATEGORY_BOXES, FUNCTION_QUESTIONS, TWO_STEP_OBJECTS, TWO_STEP_REAL, SONGS…
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -30,19 +30,6 @@ export const ACTIVITIES = [
   { id: 'tablette', emoji: '📱', fr: 'Tablette' }, { id: 'dodo', emoji: '😴', fr: 'Dodo' },
 ];
 
-// B.1 : non identiques (même catégorie, couleur ou fonction)
-export const NON_IDENTICAL = [
-  { id: 'pomme', model: '🍎', answer: '🍏', label: 'pomme', why: 'même catégorie' },
-  { id: 'bleu', model: '🔵', answer: '🧢', label: 'bleu', why: 'même couleur' },
-  { id: 'voiture', model: '🚗', answer: '🚙', label: 'voiture', why: 'même catégorie' },
-  { id: 'chien', model: '🐕', answer: '🐩', label: 'chien', why: 'même catégorie' },
-  { id: 'chaussure', model: '👟', answer: '👞', label: 'chaussure', why: 'même fonction' },
-  { id: 'vert', model: '🟢', answer: '🥦', label: 'vert', why: 'même couleur' },
-  { id: 'fleur', model: '🌷', answer: '🌻', label: 'fleur', why: 'même catégorie' },
-  { id: 'jaune', model: '🟡', answer: '🍋', label: 'jaune', why: 'même couleur' },
-  { id: 'chat', model: '🐈', answer: '🐱', label: 'chat', why: 'même catégorie' },
-  { id: 'tasse', model: '☕', answer: '🍵', label: 'tasse', why: 'même fonction' },
-];
 export const DISTRACTORS = ['🚲', '🧦', '📘', '🔑', '🪑', '🍌', '⚽', '🛏️', '✂️', '🐟', '🎈', '🚪'];
 
 // B.4 et C.4 : paires logiques
@@ -61,7 +48,7 @@ const BASE_PAIRS = [
   { id: 'menage', a: { emoji: '🧹', fr: 'balai' }, b: { emoji: '🗑️', fr: 'poubelle' } },
 ];
 
-// B.5 : paniers fonctionnels
+// B.5 : paniers fonctionnels (servent aujourd'hui à la seule galerie de photos)
 export const FUNCTION_BASKETS = [
   { id: 'couper', fr: 'Sert à couper', emoji: '✂️', items: [{ emoji: '✂️', fr: 'ciseaux' }, { emoji: '🔪', fr: 'couteau' }] },
   { id: 'ecrire', fr: 'Sert à écrire', emoji: '✏️', items: [{ emoji: '✏️', fr: 'crayon' }, { emoji: '🖊️', fr: 'stylo' }, { emoji: '🖍️', fr: 'feutre' }] },
@@ -70,7 +57,7 @@ export const FUNCTION_BASKETS = [
   { id: 'laver', fr: 'Sert à laver', emoji: '🫧', items: [{ emoji: '🧼', fr: 'savon' }, { emoji: '🧴', fr: 'shampoing' }, { emoji: '🧽', fr: 'gant' }] },
 ];
 
-// B.6 : boîtes de catégories
+// B.6 : boîtes de catégories (galerie de photos aussi)
 export const CATEGORY_BOXES = [
   { id: 'fruits', fr: 'Fruits', emoji: '🍎', items: [{ emoji: '🍌', fr: 'banane' }, { emoji: '🍇', fr: 'raisin' }, { emoji: '🍐', fr: 'poire' }, { emoji: '🍊', fr: 'orange' }] },
   { id: 'animaux', fr: 'Animaux', emoji: '🐱', items: [{ emoji: '🐶', fr: 'chien' }, { emoji: '🐮', fr: 'vache' }, { emoji: '🐔', fr: 'poule' }, { emoji: '🐟', fr: 'poisson' }] },
@@ -197,7 +184,7 @@ export const SITUATIONS = [
   { id: 'casse', label: 'puzzle', scene: '🧩', text: 'Quelqu’un a cassé mon puzzle', who: 'Quelqu’un a cassé le puzzle {of}', emotion: 'colere' },
   { id: 'genou', label: 'genou', scene: '🩹', text: '{name} a mal au genou', who: '{who} a mal au genou', emotion: 'mal' },
   { id: 'bravo', label: 'médaille', scene: '🏅', text: '{name} a fini son travail sans aide', who: '{who} a fini son travail sans aide', emotion: 'fier' },
-  { id: 'calin', label: 'câlin', scene: '🤗', text: 'Un câlin avec Maman sur le canapé', who: '{who} écoute une musique douce sur le canapé', emotion: 'calme' },
+  { id: 'calin', label: 'câlin', scene: '🤗', text: 'Un câlin avec Maman sur le canapé', who: '{who} fait un câlin sur le canapé', emotion: 'calme' },
 ];
 
 // Q
@@ -294,10 +281,12 @@ export const VERBS = [...BASE_VERBS, ...MORE_VERBS];
 export const RHYMES = [...BASE_RHYMES, ...MORE_RHYMES];
 export const ASSOCIATIONS = [...BASE_ASSOCIATIONS, ...MORE_ASSOCIATIONS];
 export const ECHO_PHRASES = [...BASE_ECHO_PHRASES, ...MORE_PHRASES];
-// E.1 : mots de 2 syllabes (puis 3) tirés du catalogue, 120 au total.
-const knownWords = new Set(BASE_ECHO_WORDS.map((w) => w.fr));
+// E.1 et aimants syllabes : tous les mots de 2 syllabes du catalogue, puis ceux de 3.
+// Lot AL (A11-15, A11-43) : la liste coupée à 120 ne gardait aucun mot de 3 syllabes, et « étoile » et « orange » y étaient deux fois.
+const vus = new Set(BASE_ECHO_WORDS.map((w) => w.fr));
+const motsDe = (n) => CATALOG.filter((c) => !c.fr.includes(' ') && c.syllables.length === n && !(n === 3 && /[gq]ue$/.test(c.fr)) && !vus.has(c.fr) && vus.add(c.fr));
 export const ECHO_WORDS = [
   ...BASE_ECHO_WORDS,
-  ...[2, 3].flatMap((n) => CATALOG.filter((c) => !c.fr.includes(' ') && c.syllables.length === n && !knownWords.has(c.fr)))
+  ...[2, 3].flatMap(motsDe)
     .map((c) => ({ id: c.fr, fr: c.fr, syllables: c.syllables.map((s, i) => (i ? s : s.charAt(0).toUpperCase() + s.slice(1))), emoji: c.emoji })),
-].slice(0, 120);
+];

@@ -22,10 +22,10 @@ export const MORE_COMMANDS = [
 
 // D.1 / D.2 : gestes (20 globaux + 10 fins = 30)
 export const MORE_GESTURES = [
-  ['nez', '👃', 'Toucher son nez'], ['oreilles', '👂', 'Toucher ses oreilles'], ['epaules', '🤷', 'Toucher ses épaules'], ['genoux', '🦵', 'Toucher ses genoux'],
+  ['nez', '👃', 'Toucher son nez'], ['oreilles', '👂', 'Toucher ses oreilles'], ['epaules', '🤷', 'Toucher ses épaules'], ['genoux', '🧎', 'Toucher ses genoux'],
   ['sauter', '🦘', 'Sauter sur place'], ['tourner', '🔄', 'Tourner sur soi'], ['assis', '🪑', 'S’asseoir'], ['debout', '🧍', 'Se lever'],
   ['bisou', '😘', 'Envoyer un bisou'], ['chut', '🤫', 'Faire chut'], ['bras-croises', '🙅', 'Croiser les bras'], ['tapis-cuisses', '🦵', 'Taper sur ses cuisses'],
-  ['yeux', '🙈', 'Cacher ses yeux'], ['coucou-deux', '🙌', 'Faire coucou à deux mains'],
+  ['yeux', '🙈', 'Cacher ses yeux'], ['coucou-deux', '👐', 'Faire coucou à deux mains'],
 ].map(([id, emoji, fr]) => ({ id, emoji, fr }));
 export const MORE_FINE_GESTURES = [
   ['v', '✌️', 'Faire le V avec deux doigts'], ['ok', '👌', 'Faire « OK »'], ['agiter', '👋', 'Agiter les doigts'], ['pianoter', '🎹', 'Pianoter sur la table'],
@@ -105,6 +105,8 @@ export const MORE_ASSOCIATIONS = [
 ].map(([start, end, emoji, scene, sceneLabel], i) => ({ id: `a${i + 11}`, start, end, emoji, scene, sceneLabel }));
 
 // B.4 / C.4 : 68 paires logiques de plus (80 au total) — quotidien, animaux, métiers.
+// Lot AL (A11-19) : pas de mot à deux sens. « Glace » (la banquise) montrait et disait une glace à manger, « tableau » (du peintre)
+// un tableau d'école, en français comme en darija. Une feuille de papier et une balle de tennis ont leur image dans l'index.
 export const MORE_PAIRS = [
   ['assiette', '🍽️', 'fourchette', '🍴'], ['pain', '🍞', 'beurre', '🧈'], ['lit', '🛏️', 'pyjama', '👚'], ['savon', '🧼', 'serviette', '🧻'],
   ['peigne', '🪮', 'cheveux', '💇'], ['lunettes', '👓', 'yeux', '👀'], ['chapeau', '👒', 'tête', '🙆'], ['gants', '🧤', 'mains', '✋'],
@@ -117,16 +119,18 @@ export const MORE_PAIRS = [
   ['lapin', '🐰', 'carotte', '🥕'], ['singe', '🐒', 'banane', '🍌'], ['chien', '🐶', 'os', '🦴'], ['chat', '🐱', 'souris', '🐭'],
   ['souris', '🐭', 'fromage', '🧀'], ['abeille', '🐝', 'fleur', '🌷'], ['vache', '🐮', 'lait', '🥛'], ['panda', '🐼', 'bambou', '🎋'],
   ['oiseau', '🐦', 'nid', '🪺'], ['écureuil', '🐿️', 'noisette', '🌰'], ['ours', '🐻', 'miel', '🍯'], ['poule', '🐔', 'œuf', '🥚'],
-  ['araignée', '🕷️', 'toile', '🕸️'], ['chameau', '🐫', 'désert', '🏜️'], ['pingouin', '🐧', 'glace', '🧊'], ['dauphin', '🐬', 'mer', '🌊'],
+  ['araignée', '🕷️', 'toile', '🕸️'], ['chameau', '🐫', 'désert', '🏜️'], ['pingouin', '🐧', 'poisson', '🐟'], ['dauphin', '🐬', 'mer', '🌊'],
   ['escargot', '🐌', 'salade', '🥬'], ['grenouille', '🐸', 'nénuphar', '🪷'], ['pompier', '🧑‍🚒', 'camion de pompiers', '🚒'], ['docteur', '🧑‍⚕️', 'stéthoscope', '🩺'],
-  ['cuisinier', '🧑‍🍳', 'casserole', '🍲'], ['boulanger', '🥖', 'pain', '🍞'], ['peintre', '🧑‍🎨', 'tableau', '🖼️'], ['jardinier', '🧑‍🌾', 'fleurs', '💐'],
+  ['cuisinier', '🧑‍🍳', 'casserole', '🍲'], ['boulanger', '🥖', 'pain', '🍞'], ['peintre', '🧑‍🎨', 'peinture', '🎨'], ['jardinier', '🧑‍🌾', 'fleurs', '💐'],
   ['pilote', '🧑‍✈️', 'avion', '🛩️'], ['policier', '👮', 'voiture de police', '🚓'], ['facteur', '📬', 'lettre', '✉️'], ['maîtresse', '👩‍🏫', 'tableau noir', '🟩'],
   ['astronaute', '🧑‍🚀', 'fusée', '🚀'], ['mécanicien', '🧑‍🔧', 'clé à molette', '🔧'], ['musicien', '🧑‍🎤', 'guitare', '🎸'], ['coiffeur', '💈', 'ciseaux', '✂️'],
   ['dentiste', '🦷', 'brosse à dents', '🪥'], ['pêcheur', '🎣', 'poisson', '🐟'], ['agriculteur', '👨‍🌾', 'tracteur', '🚜'], ['chauffeur', '🧑‍✈️', 'bus', '🚌'],
 ].map(([af, ae, bf, be], i) => ({ id: `p${i + 13}`, a: { emoji: ae, fr: af }, b: { emoji: be, fr: bf } }));
 
 // E.2 : phrases fonctionnelles de 2 à 4 mots (55 de plus, 60 au total)
-const FOODS = CATALOG.filter((c) => ['fruits', 'repas'].includes(c.cat)).slice(0, 20);
+// Lot AL (A11-40) : 10 aliments du repas et 10 fruits, l'un après l'autre (les 20 premiers étaient tous des fruits : jamais « Je veux du pain » ni « de l'eau »).
+const aliments = (cat) => CATALOG.filter((c) => c.cat === cat).slice(0, 10);
+const FOODS = aliments('repas').flatMap((c, i) => [c, aliments('fruits')[i]]);
 const TOYS = CATALOG.filter((c) => c.cat === 'jouets').slice(0, 10);
 export const MORE_PHRASES = [
   ...FOODS.map((c) => ({ id: `veux-${c.id}`, words: [['🙋', 'Je veux'], [c.emoji, c.fr]] })),

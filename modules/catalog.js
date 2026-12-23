@@ -1,16 +1,18 @@
 // catalog.js — Méga-catalogue de mots illustrés (300+) pour le mode connecté.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : aucune.
-// API exportée : syllables, setHiddenConceptSlugs, isConceptHidden, conceptsForLevel, slug, CATEGORIES, CATALOG, conceptById, FUNCTIONS, GROUPS…
-// État partagé : aucun.
+// API exportée : syllables, setHiddenConceptSlugs, isConceptHidden, conceptsForLevel, slug, CATEGORIES, CATALOG, FUNCTIONS, GROUPS,
+//   memeCouleur, memeFonction, memeLieu.
+// État partagé : les mots masqués par l'adulte dans Parler (hiddenConceptSlugs).
 // Journal erreurs : aucun.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-al-a11.mjs et les e2e généraux.
 // Méga-catalogue de mots illustrés (300+) pour le mode connecté.
 // Chaque mot : catégorie, lieu, fonction (« sert à… »), couleur, sous-groupe, première lettre, syllabes.
 // L'emoji sert d'image de secours ; en ligne, les pictogrammes ARASAAC et les photos Wikipédia le remplacent.
 
 // [mot, emoji, couleur?, fonction?, sous-groupe?, titre Wikipédia?]
-// Lot AE : la couleur est celle de l'image montrée (assets/mulberry/index.json). Vide = plusieurs couleurs ou couleur douteuse.
+// Lot AE : la couleur est celle de l'image montrée (assets/mulberry/index.json). Vide = plusieurs couleurs ou couleur douteuse :
+// ces mots ne sont ni la réponse ni un piège d'une question de couleur (Lot AL, A11-03).
 const CATS = [
   { id: 'fruits', label: 'un fruit', plural: 'Fruits', place: 'cuisine', fn: 'manger', items: [
     ['pomme', '🍎', 'vert'], ['banane', '🍌', 'jaune'], ['orange', '🍊', 'orange', '', '', 'Orange (fruit)'], ['fraise', '🍓', 'rouge'], ['raisin', '🍇', 'vert'],
@@ -35,14 +37,14 @@ const CATS = [
     ['chat', '🐱', ''], ['chien', '🐶', 'marron'], ['lapin', '🐰', 'marron'], ['cheval', '🐴', 'marron'], ['vache', '🐮', ''],
     ['mouton', '🐑', 'blanc'], ['chèvre', '🐐', 'marron'], ['poule', '🐔', 'marron'], ['coq', '🐓', ''], ['poussin', '🐤', 'jaune'],
     ['canard', '🦆', ''], ['âne', '🫏', ''], ['dinde', '🦃', ''], ['oie', '🪿', 'blanc'], ['cochon', '🐷', 'rose'],
-    ['tortue', '🐢', ''], ['oiseau', '🐦', 'marron'], ['poisson rouge', '🐠', 'orange'], ['hamster', '🐹', ''], ['perroquet', '🦜', 'bleu'],
+    ['tortue', '🐢', ''], ['oiseau', '🐦', 'marron'], ['poisson rouge', '🐠', ''], ['hamster', '🐹', ''], ['perroquet', '🦜', 'bleu'],
   ] },
   { id: 'sauvages', label: 'un animal sauvage', plural: 'Animaux sauvages', place: 'savane', fn: '', items: [
     ['lion', '🦁', 'jaune'], ['éléphant', '🐘', 'gris'], ['girafe', '🦒', 'jaune'], ['singe', '🐒', 'marron'], ['zèbre', '🦓', ''],
     ['tigre', '🐯', 'orange'], ['ours', '🐻', 'marron'], ['loup', '🐺', 'gris'], ['renard', '🦊', ''], ['crocodile', '🐊', ''],
     ['hippopotame', '🦛', 'gris'], ['rhinocéros', '🦏', 'gris'], ['kangourou', '🦘', 'marron'], ['panda', '🐼', '', '', '', 'Panda géant'], ['chameau', '🐫', ''],
     ['dauphin', '🐬', 'gris', 'nager', 'marin'], ['baleine', '🐋', 'bleu', 'nager', 'marin'], ['requin', '🦈', 'gris', 'nager', 'marin'],
-    ['pieuvre', '🐙', 'rouge', 'nager', 'marin'], ['crabe', '🦀', 'orange', 'nager', 'marin'], ['étoile de mer', '⭐', '', 'nager', 'marin'], ['grenouille', '🐸', 'vert', 'nager'],
+    ['pieuvre', '🐙', 'rouge', 'nager', 'marin'], ['crabe', '🦀', '', 'nager', 'marin'], ['étoile de mer', '⭐', '', 'nager', 'marin'], ['grenouille', '🐸', 'vert', 'nager'],
   ] },
   { id: 'nature', label: 'quelque chose de la nature', plural: 'Insectes et nature', place: 'dehors', fn: '', items: [
     ['papillon', '🦋', 'orange', 'voler', 'insecte'], ['abeille', '🐝', 'jaune', 'voler', 'insecte'], ['coccinelle', '🐞', 'rouge', 'voler', 'insecte'],
@@ -58,7 +60,7 @@ const CATS = [
   ] },
   { id: 'corps', label: 'une partie du corps', plural: 'Corps', place: '', fn: '', items: [
     ['tête', '🙆', ''], ['cheveux', '💇', ''], ['yeux', '👀', ''], ['nez', '👃', ''], ['bouche', '👄', ''], ['dents', '🦷', 'blanc'],
-    ['langue', '👅', 'rose'], ['oreilles', '👂', ''], ['joues', '😊', ''], ['cou', '🧣', ''], ['épaules', '🤷', ''], ['bras', '💪', ''],
+    ['langue', '👅', 'rouge'], ['oreilles', '👂', ''], ['joues', '😊', ''], ['cou', '🧣', ''], ['épaules', '🤷', ''], ['bras', '💪', ''],
     ['coude', '💪', ''], ['main', '✋', ''], ['doigts', '🖐️', ''], ['ventre', '🫃', ''], ['genou', '🦵', ''], ['pied', '🦶', ''],
   ] },
   { id: 'maison', label: 'un objet de la maison', plural: 'Maison', place: 'maison', fn: '', items: [
@@ -66,7 +68,7 @@ const CATS = [
     ['lampe', '💡', '', 'éclairer'], ['table', '🍽️', 'marron', '', 'meuble'], ['chaise', '🪑', '', 's’asseoir', 'meuble'], ['fauteuil', '🛋️', '', 's’asseoir', 'meuble'],
     ['canapé', '🛋️', 'vert', 's’asseoir', 'meuble'], ['tapis', '🟥', 'violet'], ['télévision', '📺', 'noir', 'regarder'], ['téléphone', '📱', '', 'appeler'],
     ['porte', '🚪', 'vert', 'ouvrir'], ['fenêtre', '🪟', '', 'ouvrir'], ['clé', '🔑', 'orange', 'ouvrir'], ['escalier', '🪜', 'jaune'],
-    ['horloge', '🕰️', ''], ['miroir', '🪞', '', 'regarder'], ['rideau', '🪟', 'violet'], ['coussin', '🛋️', 'orange'], ['réfrigérateur', '🧊', 'blanc', '', 'cuisine'], ['four', '🔥', '', 'cuire', 'cuisine'],
+    ['horloge', '🕰️', ''], ['miroir', '🪞', '', 'regarder'], ['rideau', '🪟', 'violet'], ['coussin', '🛋️', ''], ['réfrigérateur', '🧊', 'blanc', '', 'cuisine'], ['four', '🔥', '', 'cuire', 'cuisine'],
   ] },
   { id: 'cuisine', label: 'un objet de la cuisine', plural: 'Cuisine et vaisselle', place: 'cuisine', fn: '', items: [
     ['assiette', '🍽️', 'blanc', 'manger'], ['bol', '🥣', 'gris', 'manger'], ['verre', '🥛', 'blanc', 'boire'], ['tasse', '☕', 'blanc', 'boire'],
@@ -89,14 +91,14 @@ const CATS = [
   ] },
   { id: 'vehicules', label: 'un véhicule', plural: 'Véhicules', place: 'dehors', fn: 'rouler', items: [
     ['voiture', '🚗', 'bleu', 'rouler'], ['bus', '🚌', 'jaune', 'rouler'], ['camion', '🚚', 'blanc', 'rouler'], ['vélo', '🚲', '', 'rouler'],
-    ['trottinette', '🛴', '', 'rouler'], ['moto', '🏍️', 'bleu', 'rouler'], ['train', '🚆', 'bleu', 'rouler'], ['tramway', '🚊', 'bleu', 'rouler'],
+    ['trottinette', '🛴', '', 'rouler'], ['moto', '🏍️', 'bleu', 'rouler'], ['train', '🚆', 'bleu', 'rouler'], ['tramway', '🚊', 'gris', 'rouler'],
     ['avion', '✈️', 'bleu', 'voler', 'ciel'], ['hélicoptère', '🚁', 'vert', 'voler', 'ciel'], ['bateau', '🚢', 'jaune', 'naviguer', 'mer'], ['voilier', '⛵', '', 'naviguer', 'mer'],
     ['ambulance', '🚑', '', 'rouler', 'secours'], ['camion de pompiers', '🚒', 'rouge', 'rouler', 'secours'], ['tracteur', '🚜', 'vert', 'rouler'], ['fusée', '🚀', '', 'voler', 'ciel'],
   ] },
   { id: 'jouets', label: 'un jouet', plural: 'Jouets et musique', place: 'chambre', fn: 'jouer', items: [
     ['ballon', '⚽', ''], ['balle', '🎾', ''], ['poupée', '🪆', 'rose'], ['peluche', '🧸', 'orange'], ['puzzle', '🧩', 'bleu'],
     ['cubes', '🧱', ''], ['petites voitures', '🏎️', 'rouge'], ['train électrique', '🚂', 'vert'], ['toboggan', '🛝', ''], ['balançoire', '🛝', ''],
-    ['cerceau', '⭕', 'rouge'], ['corde à sauter', '🪢', ''], ['bulles de savon', '🫧', 'vert'], ['pâte à modeler', '🟢', ''],
+    ['cerceau', '⭕', 'rouge'], ['corde à sauter', '🪢', ''], ['bulles de savon', '🫧', 'bleu'], ['pâte à modeler', '🟢', ''],
     ['tambour', '🥁', 'rouge', 'jouer', 'musique'], ['piano', '🎹', '', 'jouer', 'musique'], ['guitare', '🎸', '', 'jouer', 'musique'], ['flûte', '🪈', 'gris', 'jouer', 'musique'],
   ] },
   { id: 'formes', label: 'une couleur ou une forme', plural: 'Couleurs et formes', place: '', fn: '', items: [
@@ -107,7 +109,7 @@ const CATS = [
   ] },
   { id: 'metiers', label: 'un métier', plural: 'Métiers', place: '', fn: '', items: [
     ['docteur', '🧑‍⚕️', 'blanc', '', '', 'Médecin'], ['pompier', '🧑‍🚒', '', '', '', 'Sapeur-pompier'], ['policier', '👮', 'bleu'], ['cuisinier', '🧑‍🍳', 'blanc'],
-    ['boulanger', '🥖', ''], ['maîtresse', '👩‍🏫', '', '', '', 'Enseignant'], ['pilote', '🧑‍✈️', 'bleu', '', '', 'Pilote d’aéronef'], ['facteur', '📬', ''],
+    ['boulanger', '🥖', ''], ['maîtresse', '👩‍🏫', '', '', '', 'Enseignant'], ['pilote', '🧑‍✈️', '', '', '', 'Pilote d’aéronef'], ['facteur', '📬', ''],
     ['jardinier', '🧑‍🌾', ''], ['coiffeur', '💇', ''], ['dentiste', '🦷', ''], ['peintre', '🧑‍🎨', '', '', '', 'Artiste peintre'],
     ['mécanicien', '🧑‍🔧', 'bleu'], ['astronaute', '🧑‍🚀', ''],
   ] },
@@ -117,10 +119,42 @@ const CATS = [
   ] },
 ];
 
+// Lot AL (A11-05, A10-32) : le lieu d'un mot, quand ce n'est pas celui de sa catégorie. Vide = on le trouve à plusieurs endroits (un chat
+// vit à la ferme et dans la maison, le dauphin ne vit pas dans la savane) : ni la réponse ni un piège d'une question de lieu.
+const LIEUX = {
+  lit: 'chambre', oreiller: 'chambre', couverture: 'chambre', armoire: 'chambre', réfrigérateur: 'cuisine', four: 'cuisine',
+  toboggan: 'dehors', balançoire: 'dehors',
+  ...Object.fromEntries(['chat', 'chien', 'hamster', 'poisson rouge', 'perroquet', 'tortue', 'oiseau',
+    'singe', 'tigre', 'ours', 'loup', 'renard', 'crocodile', 'kangourou', 'panda', 'chameau', 'grenouille',
+    'dauphin', 'baleine', 'requin', 'pieuvre', 'crabe', 'étoile de mer',
+    'sac à dos', 'parapluie', 'ballon', 'balle', 'cerceau', 'corde à sauter', 'bulles de savon'].map((fr) => [fr, ''])),
+};
+// Lot AL (A11-21) : ce que le mot fait ou sert à faire en plus de sa fonction principale. L'oiseau vole, même si ce n'est pas écrit.
+const FAIT_AUSSI = {
+  oiseau: ['voler'], perroquet: ['voler'], canard: ['voler', 'nager'], oie: ['voler', 'nager'],
+  poisson: ['nager'], 'poisson rouge': ['nager'], tortue: ['nager'], crocodile: ['nager'], hippopotame: ['nager'],
+  crayon: ['dessiner'], stylo: ['dessiner'], feutre: ['écrire'], craie: ['dessiner'], pinceau: ['dessiner'], peinture: ['dessiner'],
+  'feuille de papier': ['dessiner'], cahier: ['dessiner'], tableau: ['dessiner'],
+  bol: ['boire'], couteau: ['manger'], lit: ['s’asseoir'], canapé: ['dormir'], fauteuil: ['dormir'],
+  éponge: ['essuyer'], 'gant de toilette': ['essuyer'], mouchoir: ['essuyer'], 'serviette de bain': ['laver'],
+  'brosse à dents': ['laver'], dentifrice: ['laver'], 'sac à dos': ['ranger'], ballon: ['rouler'], balle: ['rouler'],
+  'petites voitures': ['rouler'], 'train électrique': ['rouler'], voiture: ['jouer'], vélo: ['jouer'], trottinette: ['jouer'],
+};
+// Lieux où l'on trouve souvent les mêmes choses : jamais un piège l'un pour l'autre.
+const LIEUX_PROCHES = {
+  cuisine: ['maison', 'salle de bain'], 'salle de bain': ['maison', 'cuisine'], chambre: ['maison', 'salle de bain', 'école'],
+  maison: ['cuisine', 'chambre', 'salle de bain', 'école'], école: ['maison', 'chambre'],
+  ferme: ['dehors', 'cuisine'], savane: ['dehors'], dehors: ['ferme', 'savane'],
+};
+// Ce mot répond-il (ou peut-il répondre) à la question ? Alors il n'est jamais un piège.
+export const memeCouleur = (couleur, mot) => !mot.color || mot.color === couleur;
+export const memeFonction = (fn, mot) => mot.fn === fn || mot.aussi.includes(fn);
+export const memeLieu = (lieu, mot) => !mot.place || mot.place === lieu || (LIEUX_PROCHES[lieu] || []).includes(mot.place);
+
 export const slug = (text) => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // Découpage en syllabes écrites (approximatif, suffisant pour des mots courts) :
-// coupe avant une consonne seule entre deux voyelles (ba-nane), et entre deux consonnes (pas-tèque)
+// coupe avant une consonne seule entre deux voyelles (ba-nane), et entre deux consonnes (pas-tè-que)
 // sauf les groupes qui restent ensemble (fr, bl, ch, gn…). Un « e » final muet reste avec la syllabe d'avant.
 const VOWELS = 'aeiouyàâäéèêëîïôöùûüœ';
 const KEEP = ['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'tr', 'vr', 'ch', 'ph', 'gn', 'th', 'qu', 'gu'];
@@ -167,12 +201,10 @@ const uniqueId = (fr, cat) => {
 };
 
 export const CATALOG = CATS.flatMap((c) => c.items.map(([fr, emoji, color = '', fn = '', tag = '', wiki = '']) => ({
-  id: uniqueId(fr, c.id), fr, emoji, cat: c.id, catLabel: c.label, catPlural: c.plural, place: c.place,
-  fn: fn || c.fn, color, tag, wiki: wiki || fr.charAt(0).toUpperCase() + fr.slice(1),
+  id: uniqueId(fr, c.id), fr, emoji, cat: c.id, catLabel: c.label, catPlural: c.plural, place: LIEUX[fr] ?? c.place,
+  fn: fn || c.fn, aussi: FAIT_AUSSI[fr] || [], color, tag, wiki: wiki || fr.charAt(0).toUpperCase() + fr.slice(1),
   letter: fr.normalize('NFD').charAt(0).toUpperCase(), syllables: syllables(fr),
 })));
-
-export const conceptById = (id) => CATALOG.find((c) => c.id === id) || null;
 
 // === [DEBUT MODIF v10.9-lot-A : Pépite 2 — Filtrage des mots masqués dans Parler pour les jeux] ===
 let hiddenConceptSlugs = new Set();
@@ -215,5 +247,3 @@ export const GROUPS = [
     ['musique', 'Instruments de musique'], ['pieds', 'Pour les pieds'], ['secours', 'Véhicules de secours']]
     .map(([tag, label]) => ({ id: `tag-${tag}`, label, items: CATALOG.filter((x) => x.tag === tag) })),
 ].filter((g) => g.items.length >= 2);
-
-export const COLORS = ['rouge', 'jaune', 'vert', 'bleu', 'orange', 'blanc', 'marron', 'rose', 'violet', 'noir', 'gris'];

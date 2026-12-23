@@ -1,23 +1,28 @@
 // widgets-jeux.js — Jetons, jeux de tri, compteur, vidéo modèle et onglets d'un jeu.
 // Lot AL : sorti de widgets.js (plafond de 800 lignes), qui continue de les exporter : aucun appelant ne change.
-// Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, section-i18n.js, error-log.js.
-// API exportée : tokenBoard, sorter, counter, videoModel, modeTabs.
-// État partagé : aucun.
+// Dépendances : db.js, util.js, speech.js, media.js, drag.js, visuals.js, catalog.js, section-i18n.js, jeux-langues.js, ecran-arabe.js, error-log.js.
+// API exportée : tokenBoard, sorter, counter, videoModel, libererVideos, modeTabs.
+// État partagé : les vidéos modèles ouvertes (leur adresse en mémoire est rendue à la fermeture du jeu).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-*.mjs et e2e généraux.
+// Tests : tools/test-lot-al-a11.mjs et e2e généraux.
 import * as db from '../db.js';
 import { h, btn, shuffle, uid } from './util.js';
 import { speak, stopSpeaking, sayWordIn } from '../speech.js';
 import { prepareVideo } from '../media.js';
 import { draggable, hitTest } from './drag.js';
 import { renderVisual } from './visuals.js';
+import { CATALOG, GROUPS, FUNCTIONS } from './catalog.js';
 import { tx, getActiveLang } from './section-i18n.js';
+import { texteJeu } from './jeux-langues.js';
+import { arabicText } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+const noter = (code, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, code, { module: 'modules/widgets-jeux.js', sev });
 
 export function tokenBoard({ count = 5, onFull } = {}) {
   let filled = 0;
   const stars = h('div', { class: 'tokens' });
-  const select = h('select', { 'aria-label': 'Nombre de jetons' },
+  const select = h('select', { 'aria-label': texteJeu('Nombre de jetons') },
     [3, 4, 5, 6, 7, 8, 9, 10].map((n) => h('option', { value: n, selected: n === count }, `${n} ⭐`)));
   const draw = () => {
     const total = Number(select.value);
@@ -37,19 +42,36 @@ export function tokenBoard({ count = 5, onFull } = {}) {
   };
 }
 
+// Lot AL (A11-22, A11-21) : l'avion va dans « Véhicules » et dans « Dans le ciel ». Si les deux boîtes sont là, les deux sont justes.
+const vaDans = (item, binId) => binId === item.bin
+  || Boolean([...GROUPS, ...FUNCTIONS].find((g) => g.id === binId)?.items.some((c) => c.fr === item.fr))
+  || CATALOG.some((c) => c.fr === item.fr && c.aussi.includes(binId));
+
 export function sorter({ bins, items, onPlace, onDone }) {
   let selected = null;
   let remaining = items.length;
   const binEls = bins.map((bin) => h('div', { class: 'bin', dataset: { id: bin.id } },
     renderVisual({ emoji: bin.emoji, vkey: `bin:${bin.id}`, label: bin.fr }), h('span', { class: 'label' }, bin.fr), h('div', { class: 'bin-content' })));
   const pile = h('div', { class: 'pile' });
+  const choisir = (suivant) => {
+    if (selected) selected.el.classList.remove('selected');
+    selected = suivant;
+    if (selected) selected.el.classList.add('selected');
+  };
 
-  const place = (itemEl, item, binEl) => {
-    const correct = binEl.dataset.id === item.bin;
+  const place = (entree, binEl) => {
+    const { el: itemEl, item } = entree;
+    if (entree.rangee) return true;
+    const correct = vaDans(item, binEl.dataset.id);
     if (onPlace) onPlace(correct, item, binEl.dataset.id);
     if (!correct) { itemEl.classList.add('wiggle-soft'); setTimeout(() => itemEl.classList.remove('wiggle-soft'), 400); return false; }
+    // Lot AL (A11-01) : une image rangée ne se glisse plus. Avant, chaque toucher sur elle notait une réussite de plus
+    // et le jeu annonçait la fin trop tôt.
+    entree.rangee = true;
+    entree.fixer();
+    choisir(null);
     itemEl.style.transform = '';
-    itemEl.classList.remove('selected');
+    itemEl.style.touchAction = '';
     itemEl.onclick = null;
     binEl.querySelector('.bin-content').append(itemEl);
     sayWordIn(item.fr, getActiveLang()); // Lot AD : darija si le mot est au lexique, jamais avec la mauvaise voix
@@ -60,11 +82,13 @@ export function sorter({ bins, items, onPlace, onDone }) {
 
   shuffle(items).forEach((item) => {
     const el = h('button', { type: 'button', class: 'sort-item' }, (item.render ? item.render() : renderVisual({ emoji: item.emoji, fr: item.fr }, { button: false })));
-    el.onclick = () => { pile.querySelectorAll('.selected').forEach((s) => s.classList.remove('selected')); selected = { el, item }; el.classList.add('selected'); };
-    draggable(el, { onDrop: ({ x, y }) => { const target = hitTest(x, y, binEls); return target ? place(el, item, target) : false; } });
+    const entree = { el, item, rangee: false, fixer: null };
+    el.onclick = () => choisir(entree);
+    entree.fixer = draggable(el, { onDrop: ({ x, y }) => { const target = hitTest(x, y, binEls); return target ? place(entree, target) : false; } });
     pile.append(el);
   });
-  binEls.forEach((binEl) => { binEl.onclick = () => { if (selected && selected.el.parentElement === pile) { place(selected.el, selected.item, binEl); selected = null; } }; });
+  // Lot AL (A11-10) : après une mauvaise boîte, l'image reste choisie : toucher la bonne boîte la range.
+  binEls.forEach((binEl) => { binEl.onclick = () => { if (selected) place(selected, binEl); }; });
   return h('div', { class: 'sorter' }, h('div', { class: 'bins', style: { '--cols': Math.min(bins.length, 5) } }, binEls), pile);
 }
 
@@ -75,39 +99,63 @@ export function counter(label, { start = 0, onChange } = {}) {
     btn('＋', () => { value += 1; out.textContent = String(value); if (onChange) onChange(value); }, 'primary'));
 }
 
+// Lot AL (A11-39) : l'adresse d'une vidéo garde toute la vidéo en mémoire tant qu'elle n'est pas rendue. Elle l'est quand la vidéo
+// change, quand son jeu n'est plus à l'écran, et quand on quitte les jeux (stopAllChoiceTimers, widgets.js).
+const videosOuvertes = new Set();
+export function libererVideos({ fermees = false } = {}) {
+  [...videosOuvertes].filter((v) => !fermees || (!v.box.isConnected && Date.now() - v.ts > 1000)).forEach((v) => { v.liberer(); videosOuvertes.delete(v); });
+}
+
 export function videoModel(key, emoji, { canEdit = false } = {}) {
+  libererVideos({ fermees: true });
   const stage = h('div', { class: 'video-model' }, h('span', { class: 'emoji' }, emoji));
-  let current = null;
+  const box = h('div', { class: 'video-model-box' }, stage);
+  let url = null;
   let rate = 1;
+  const entree = { box, ts: 0, liberer: () => { if (url) URL.revokeObjectURL(url); url = null; } };
   const show = async () => {
-    const [rec] = (await db.getRecordingsOf(`model:${key}`)).sort((a, b) => b.ts - a.ts);
-    current = rec || null;
-    if (!current) { stage.replaceChildren(h('span', { class: 'emoji' }, emoji)); return; }
-    const url = URL.createObjectURL(current.blob);
+    const [rec] = (await db.getRecordingsOf(`model:${key}`)).filter((r) => r.blob).sort((a, b) => b.ts - a.ts);
+    entree.liberer();
+    if (!rec) { stage.replaceChildren(h('span', { class: 'emoji' }, emoji)); return; }
+    entree.ts = Date.now();
+    videosOuvertes.add(entree);
+    url = URL.createObjectURL(rec.blob);
     const video = h('video', { src: url, playsinline: true, muted: true, loop: true });
+    video.defaultMuted = true; // Lot AL (A11-27) : le modèle se regarde, il ne parle pas
     video.playbackRate = rate;
     stage.replaceChildren(video);
   };
+  const montrer = () => show().catch(() => noter('caught_video_modele_illisible'));
   const play = () => { const v = stage.querySelector('video'); if (v) { v.playbackRate = rate; v.currentTime = 0; v.play().catch(() => {}); } };
-  const slow = btn('🐢 Ralenti 0,5x', () => { rate = rate === 1 ? 0.5 : 1; slow.classList.toggle('active', rate !== 1); play(); }, 'ghost');
-  const controls = h('div', { class: 'row center' }, btn('▶ Voir le modèle', play, 'ghost'), slow);
+  const slow = btn(texteJeu('🐢 Ralenti 0,5x'), () => { rate = rate === 1 ? 0.5 : 1; slow.classList.toggle('active', rate !== 1); play(); }, 'ghost');
+  const controls = h('div', { class: 'row center' }, btn(texteJeu('▶ Voir le modèle'), play, 'ghost'), slow);
   if (canEdit) {
     const input = h('input', { type: 'file', accept: 'video/*', capture: 'user', hidden: true });
     input.onchange = async () => {
       const file = input.files && input.files[0];
       input.value = '';
       if (!file) return;
+      let blob;
+      try { blob = await prepareVideo(file); } catch (error) { window.alert(arabicText(error.message)); return; } // trop lourde, trop longue
+      // Lot AL (A11-07) : la nouvelle vidéo est écrite d'abord. Avant, l'ancienne était effacée en premier : téléphone plein,
+      // la famille perdait les deux.
+      let anciennes = null;
       try {
-        const blob = await prepareVideo(file);
-        (await db.getRecordingsOf(`model:${key}`)).forEach((r) => db.deleteRecording(r.id));
+        anciennes = await db.getRecordingsOf(`model:${key}`);
         await db.putRecording({ id: uid('rec'), key: `model:${key}`, ts: Date.now(), kind: 'model', blob });
-        show();
-      } catch (error) { window.alert(error.message); }
+      } catch {
+        noter('caught_video_modele_non_enregistree', 'error');
+        window.alert(arabicText(texteJeu(anciennes && anciennes.length ? 'La vidéo n’a pas pu être enregistrée. L’ancienne est gardée.' : 'La vidéo n’a pas pu être enregistrée (place du téléphone ?).')));
+        return;
+      }
+      await Promise.all(anciennes.map((r) => db.deleteRecording(r.id).catch(() => noter('caught_ancienne_video_non_effacee'))));
+      await montrer();
     };
-    controls.append(h('label', { class: 'btn ghost' }, '📹 Filmer le modèle', input));
+    controls.append(h('label', { class: 'btn ghost' }, texteJeu('📹 Filmer le modèle'), input));
   }
-  show();
-  return h('div', { class: 'video-model-box' }, stage, controls);
+  box.append(controls);
+  montrer();
+  return box;
 }
 
 // Lot AL (A21-06) : chaque onglet a son propre nettoyage. Passer `ctx` en troisième : les onglets reçoivent un
@@ -119,7 +167,7 @@ export function modeTabs(modes, start = 0, ctx = null) {
   const nettoyer = () => {
     const liste = nettoyages;
     nettoyages = [];
-    liste.forEach((fn) => { try { fn(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_deja_ferme', { module: 'modules/widgets-jeux.js', sev: 'warn' }); } });
+    liste.forEach((fn) => { try { fn(); } catch { noter('caught_deja_ferme'); } });
   };
   let affiche = -1;
   const show = (i) => {

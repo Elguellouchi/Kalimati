@@ -206,4 +206,10 @@ export const TEXTES = [
   ["Aujourd'hui : {0}/{1}","اليوم: {0}/{1}"],
   ["Touchez d'abord une case de la photo, puis écrivez son mot.","المسوا أولًا خانة من الصورة، ثم اكتبوا كلمتها."],
   ["Écrivez d'abord votre message.","اكتبوا رسالتكم أولًا."],
+  // Lot AL (A11) : photo et vidéo modèle qui n'ont pas pu être gardées.
+  ["La photo n'a pas pu être enregistrée (place du téléphone ?).","تعذر حفظ الصورة (ربما لا توجد مساحة كافية في الهاتف)."],
+  ["La photo n'a pas pu être retirée. Réessayez.","تعذر حذف الصورة. أعيدوا المحاولة."],
+  ["La vidéo n'a pas pu être enregistrée. L'ancienne est gardée.","تعذر حفظ الفيديو. الفيديو القديم ما زال محفوظا."],
+  ["Vidéo trop lourde : filmez plus court ou en qualité normale.","الفيديو ثقيل جدا: صوّروا مدة أقصر أو بجودة عادية."],
+  ["{0} fait un câlin sur le canapé","{0}: عناق على الأريكة","{0}: تحضينة فالكنبة"],
 ];
