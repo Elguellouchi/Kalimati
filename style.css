@@ -45,14 +45,13 @@
   --info-fill: #DEEAF2;
   --info-ink: #24445C;
   --danger: var(--plum);
-  --warning-ochre: var(--amber);
   --sunshine: #F2C24E;
-  --sky: #4B6A87;
+
   /* Pastels de catégories */
-  --pastel-verb: #E4E8F7;  --pastel-verb-ink: #2C3557;
-  --pastel-social: #FAE3D0; --pastel-social-ink: #6B452A;
-  --pastel-noun: #DFEFF7;  --pastel-noun-ink: #234A5C;
-  --pastel-place: #E0F0E6; --pastel-place-ink: #24523A;
+  --pastel-verb: #E4E8F7;
+  --pastel-social: #FAE3D0;
+  --pastel-noun: #DFEFF7;
+  --pastel-place: #E0F0E6;
   /* Formes */
   --radius-xs: 10px;
   --radius-sm: 14px;
@@ -60,7 +59,6 @@
   --radius-lg: 28px;
   --radius-pill: 999px;
   --radius-tile: 20px;
-  --radius-strip: 24px;
   --gap: 10px;
   /* Typographie (lot design G) : une seule famille par rôle, jamais de police distante. */
   --font-child: "Nunito Sans", "Atkinson Hyperlegible Next", "Noto Sans Tifinagh", system-ui, sans-serif;
@@ -79,22 +77,17 @@
   /* Mouvement */
   --motion-fast: 120ms;
   --motion: 200ms;
-  --motion-slow: 320ms;
   --ease-calm: cubic-bezier(.16, 1, .3, 1);
-  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
   /* Focus */
   --focus: #124F42;
   /* Typographie */
   --font-ui: "Nunito Sans", "Atkinson Hyperlegible Next", "Noto Sans Tifinagh", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Nunito Sans", "Atkinson Hyperlegible Next", "Noto Sans Tifinagh", system-ui, sans-serif;
   --font-clinic: "Atkinson Hyperlegible Next", "Nunito Sans", "Noto Sans Tifinagh", system-ui, sans-serif;
-  --font-arabic: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", system-ui, sans-serif;
   /* Décors et compatibilité */
   --cream: var(--surface-low);
   --card: var(--surface);
   --accent: #FFD54F;
-  --tertiary: #6F88A5;
-  --neutral: #76726B;
+  --accent-soft: #E2F2EA;
   --terracotta: var(--peach);
   --ochre: var(--amber);
   --paper: #FBFAF4;
@@ -136,11 +129,10 @@
     --info-ink: #DCEAF4;
     --text-on-brand: #08231C;
     --sunshine: #F5CE6B;
-    --sky: #9DBCD8;
-    --pastel-verb: #232A45;  --pastel-verb-ink: #DCE3FF;
-    --pastel-social: #3B2C22; --pastel-social-ink: #F7D6C0;
-    --pastel-noun: #16323D;  --pastel-noun-ink: #D3EEFA;
-    --pastel-place: #1B362C; --pastel-place-ink: #D7F3E6;
+    --pastel-verb: #232A45;
+    --pastel-social: #3B2C22;
+    --pastel-noun: #16323D;
+    --pastel-place: #1B362C;
     --shadow-1: 0 1px 2px rgb(0 0 0 / .35);
     --shadow-2: 0 6px 18px rgb(0 0 0 / .38);
     --shadow-3: 0 18px 44px rgb(0 0 0 / .55);
@@ -149,6 +141,7 @@
     --focus: #F5CE6B;
     --cream: var(--surface);
     --card: var(--surface);
+    --accent-soft: #1B362C;
     --paper: #161B19;
     --paper-line: #232B28;
     --margin-line: #4A3B2C;
@@ -172,43 +165,34 @@ body {
   padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
   user-select: none; -webkit-user-select: none; overscroll-behavior: none;
 }
+/* Lot AL (C01-17) : une clé, un lien ou un code se sélectionne au doigt quand la copie automatique est refusée. */
+:is(.magic-url, .key-code, .cab-code-big, .share-link-out, .qr-text, input, textarea) { user-select: text; -webkit-user-select: text; }
 button { font: inherit; color: inherit; cursor: pointer; }
 h2 { margin: 0; font-size: 20px; }
 h3 { margin: 6px 0; font-size: 16px; color: var(--brand); }
 details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 
-/* ---------- Barre du haut : phrase + toilettes + cadenas ---------- */
-.top { display: flex; gap: var(--gap); padding: var(--gap); align-items: stretch; }
-.strip {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 84px;
-  background: var(--surface); border-radius: var(--radius); padding: 6px; box-shadow: 0 1px 3px rgb(0 0 0 / .12);
-}
-.strip-cards { flex: 1; display: flex; gap: 8px; overflow-x: auto; }
+/* ---------- Barre du haut : phrase + toilettes + cadenas ----------
+   Lot AL (C01-26) : sa mise en page, et celle de la barre du bas, sont dans css/lot-i-coque.css, chargée après.
+   Les anciennes lignes écrites ici ne gagnaient jamais, sur aucun écran ni thème : elles sont parties. */
+.strip { flex: 1; }
 .strip.empty .strip-btn:not(.lang):not(.undo) { opacity: .35; pointer-events: none; }
-.strip-btn { flex: none; width: 52px; height: 52px; border: 0; border-radius: 14px; background: var(--bg); font-size: 22px; }
-.strip-btn.play { background: var(--brand); color: #fff; }
-.strip-btn.lang { font-size: 15px; font-weight: 800; color: var(--brand); border: 2px solid var(--brand); background: transparent; }
-.toilet {
-  flex: none; width: 86px; border: 4px solid var(--peach); border-radius: var(--radius); background: var(--surface);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 30px; line-height: 1; position: relative;
-  transition: transform .3s ease;
-}
-.toilet span { font-size: 11px; font-weight: 700; margin-top: 4px; text-align: center; }
-.toilet b { position: absolute; top: 2px; right: 4px; font-size: 11px; color: var(--muted); }
+.toilet { transition: transform .3s ease; }
+.toilet b { top: 2px; right: 4px; }
 .toilet.pressed { transform: var(--press-transform); }
-.lock { flex: none; width: 60px; border: 0; border-radius: var(--radius); background: var(--surface); font-size: 26px; position: relative; overflow: hidden; touch-action: none; }
 .lock.holding::after { content: ""; position: absolute; inset: 0; background: rgb(31 111 92 / .35); animation: fill 3s linear forwards; transform-origin: bottom; }
 @keyframes fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-body.parent .lock { background: var(--brand); color: #fff; }
+body.parent .lock { color: var(--text-on-brand); }
 .lock .lock-on, body.parent .lock .lock-off { display: none; }
 body.parent .lock .lock-on { display: inline; }
-.lock .ui-icon { display: block; margin: auto; }
+.lock .ui-icon { display: block; }
 
 .reminder {
   margin: 0 var(--gap) var(--gap); padding: 10px 14px; border-radius: var(--radius); background: #FFF3D6; color: #4A3426;
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
 }
 .reminder[hidden] { display: none; }
+.reminder .btn.ghost { color: inherit; } /* Lot AL (C01-08) : ce bandeau reste clair en sombre, « plus tard » y était écrit en blanc */
 
 /* ---------- Mode parent ---------- */
 .parent-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 var(--gap) var(--gap); font-size: 15px; }
@@ -219,18 +203,13 @@ html.trial body.parent .trial-badge { display: inline-flex; }
 .pb-hint { color: var(--muted); font-size: 13px; width: 100%; }
 .seg { display: inline-flex; flex-wrap: wrap; border-radius: 12px; overflow: hidden; border: 2px solid var(--brand); }
 .seg button { border: 0; background: transparent; padding: 8px 12px; }
-.seg button.active { background: var(--brand); color: #fff; }
+.seg button.active { background: var(--brand); color: var(--text-on-brand); }
 .seg.small button { padding: 5px 9px; font-size: 13px; }
 select, input { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--muted); background: var(--surface); color: var(--text); }
 input[type="checkbox"] { width: 20px; height: 20px; }
 
 /* ---------- Vue principale et barre des 5 espaces ---------- */
 .view { flex: 1; overflow-y: auto; min-height: 0; }
-.spaces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 6px var(--gap) var(--gap); background: var(--bg); border-top: 1px solid var(--line); }
-.space-btn { border: 0; border-radius: 14px; background: var(--surface); padding: 6px 2px; display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 700; position: relative; min-height: 56px; }
-.space-btn .emoji { font-size: 24px; }
-.space-btn.active { background: var(--brand); color: #fff; }
-.mini-lock { position: absolute; top: 2px; right: 6px; font-size: 11px; }
 
 /* ---------- Images : vraie photo > illustration > emoji en grand ---------- */
 .visual { --vs: 72px; position: relative; display: grid; place-items: center; width: var(--vs); height: var(--vs); flex: none; }
@@ -255,7 +234,6 @@ body.parent .photo-btn { display: grid; }
 .bin-content .sort-item .visual { --vs: 28px; }
 
 /* ---------- Parler : cartes ---------- */
-.core { display: flex; gap: 6px; overflow-x: auto; padding: 0 var(--gap) 6px; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 var(--gap) var(--gap); }
 .tab { flex: none; border: 3px solid var(--cat); background: var(--surface); border-radius: 999px; padding: 8px 16px; font-size: 17px; font-weight: 600; }
 .tab.active { background: var(--cat); color: #fff; }
@@ -263,7 +241,8 @@ body.parent .photo-btn { display: grid; }
   padding: 0 var(--gap) var(--gap);
   display: grid; gap: var(--gap); grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start;
 }
-/* Double codage : bordure = clé de Fitzgerald (rôle du mot), bandeau du haut = catégorie. */
+/* Lot AL (C01-22) : le bandeau du haut donne la catégorie. Le rôle du mot (--gram) ne se voit plus sur le bord :
+   css/lot-i-accueil-parler.css met le même bord à toutes les cartes de Parler. Il reste une teinte légère du fond (sauf en Doux). */
 .card {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   aspect-ratio: 1 / 1.12; padding: 10px 6px 6px; border: 5px solid var(--gram, #999); border-radius: var(--radius);
@@ -293,18 +272,17 @@ body.parent .photo-btn { display: grid; }
 /* v10.7 : pastille courte « 🎙️ SHI » (voix amazighe à enregistrer), en haut à gauche, sans cacher l'image. */
 .badge.amz-voice { top: 8px; left: 6px; white-space: nowrap; font-size: 10px; padding: 2px 4px; background: #FFF3D6; color: #6B4E00; }
 .card:has(.badge.hidden-badge) .badge.amz-voice { top: 36px; }
-.badge.add-photo { top: 10px; left: 4px; right: 4px; text-align: center; background: var(--brand); color: #fff; }
-body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed var(--brand); outline-offset: -9px; }
+.badge.add-photo { top: 10px; left: 4px; right: 4px; text-align: center; background: var(--brand); color: var(--text-on-brand); }
+body.parent .grid .card:not(.add) { outline: 3px dashed var(--brand); outline-offset: -9px; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 var(--gap) var(--gap); font-size: 12px; color: var(--muted); }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-inline-end: 4px; vertical-align: middle; }
-.video-overlay { position: fixed; inset: 0; background: rgb(0 0 0 / .55); display: grid; place-items: center; z-index: 20; }
+.video-overlay { position: fixed; inset: 0; background: rgb(0 0 0 / .55); display: grid; place-items: center; z-index: 80; }
 .video-overlay video { max-width: 90vw; max-height: 70vh; border-radius: 22px; background: #000; }
 
 /* ---------- Écrans Séance / Routines / Émotions / Progrès ---------- */
 .screen { padding: var(--gap); display: flex; flex-direction: column; gap: 12px; max-width: 900px; margin: 0 auto; }
 .screen-head { display: flex; gap: 10px; align-items: flex-start; }
 .screen-head h2 { font-size: 18px; }
-.space-intro { display: flex; gap: 12px; align-items: center; }
 .section-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .section-tile { border: 0; border-radius: var(--radius); background: var(--surface); padding: 12px 8px; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 14px; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
 .section-tile .emoji { font-size: 32px; }
@@ -341,7 +319,7 @@ body.parent .grid .card:not(.add), body.parent .core .card { outline: 3px dashed
 
 /* Boutons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--bg); color: var(--text); font-size: 15px; min-height: 44px; }
-.btn.primary { background: var(--brand); color: #fff; }
+.btn.primary { background: var(--brand); color: var(--text-on-brand); }
 .btn.danger { background: var(--danger); color: #fff; }
 .btn.ghost { background: transparent; border: 1px solid var(--muted); }
 .btn.ghost.active { background: var(--soft); border-color: var(--brand); }
@@ -411,7 +389,7 @@ body:not(.parent) .rating-adult { display: none !important; }
 .step .label { font-size: 14px; font-weight: 600; text-align: center; }
 .step-num { position: absolute; top: 4px; left: 8px; font-weight: 800; color: var(--muted); }
 .step.current { border-color: #4FC3B8; }
-.step.done { border-color: #1F6F5C; background: #E2F4EB; }
+.step.done { border-color: var(--success); background: var(--success-fill); color: var(--success-ink); }
 .step.done::after { content: "✅"; position: absolute; top: 4px; right: 6px; }
 .step.faded-img .visual { opacity: 0; }
 
@@ -515,13 +493,14 @@ body:not(.parent) .rating-adult { display: none !important; }
 /* PECS, dénomination */
 .pecs-hand { align-self: center; display: flex; flex-direction: column; align-items: center; font-size: 56px; padding: 10px 30px; border: 4px dashed var(--peach); border-radius: 26px; background: var(--surface); transition: background .4s ease; }
 .pecs-hand span { font-size: 14px; font-weight: 700; }
-.pecs-hand.received { background: #FDE7EF; }
+.pecs-hand.received { background: var(--pastel-social); }
 .pecs-center { display: flex; justify-content: center; padding: 20px 0; }
 .pecs-card { touch-action: none; cursor: grab; }
 .g3-row { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 6px; align-items: center; background: var(--surface); border-radius: 12px; padding: 6px 10px; }
 .g3-row .emoji { font-size: 28px; }
 .pill-btn { border: 2px solid var(--line); border-radius: 999px; background: transparent; padding: 6px 10px; font-size: 13px; }
-.pill-btn.on { border-color: #1F6F5C; background: #E2F4EB; }
+/* Lot AL (C01-09) : « active » sert à l'assistant de création (Fille / Garçon). */
+.pill-btn:is(.on, .active) { border-color: var(--success); background: var(--success-fill); color: var(--success-ink); }
 .reveal[hidden] { display: none; }
 
 /* Social */
@@ -541,7 +520,7 @@ body:not(.parent) .rating-adult { display: none !important; }
 .ft-arrow { font-size: 36px; color: var(--brand); }
 .eff-table { display: flex; flex-direction: column; gap: 4px; }
 .eff-row { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 6px; padding: 6px 8px; border-radius: 10px; background: var(--surface); font-size: 14px; }
-.eff-row.ok { background: #E2F4EB; }
+.eff-row.ok { background: var(--success-fill); color: var(--success-ink); }
 
 /* Académique */
 .letter-card { align-self: center; font-size: clamp(90px, 30vw, 160px); font-weight: 800; color: var(--brand); background: var(--surface); border-radius: 26px; padding: 0 40px; line-height: 1.2; border: 4px solid var(--line); }
@@ -561,7 +540,7 @@ body:not(.parent) .rating-adult { display: none !important; }
 .count-mat { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 20px 0; }
 .count-token { position: relative; width: 74px; height: 74px; border-radius: 50%; border: 4px solid var(--line); background: var(--surface); font-size: 40px; transition: background .3s ease, border-color .3s ease; }
 .count-token.counted { background: var(--soft); border-color: #4FC3B8; }
-.count-badge { position: absolute; top: -10px; right: -6px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 16px; font-weight: 800; display: grid; place-items: center; }
+.count-badge { position: absolute; top: -10px; right: -6px; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: var(--text-on-brand); font-size: 16px; font-weight: 800; display: grid; place-items: center; }
 .dots { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 220px; align-self: center; padding: 20px; background: var(--surface); border-radius: 22px; }
 .dots .dot { width: 36px; height: 36px; border-radius: 50%; background: #F57C00; }
 .clouds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -592,16 +571,16 @@ body:not(.parent) .rating-adult { display: none !important; }
 .progress-bar span { display: block; height: 100%; background: #4FC3B8; border-radius: 999px; }
 .matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
 .matrix th, .matrix td { padding: 6px; border-bottom: 1px solid var(--line); text-align: center; }
-.matrix td.ok { background: #E2F4EB; color: var(--plus); font-weight: 700; }
+.matrix td.ok { background: var(--success-fill); color: var(--success-ink); font-weight: 700; }
 
 /* ---------- Fenêtres (carte, photo) ---------- */
-dialog { border: 0; border-radius: 22px; padding: 0; width: min(560px, 94vw); max-height: 92vh; background: var(--surface); color: var(--text); }
+dialog { border: 0; border-radius: 22px; padding: 0; width: min(560px, 94vw); max-height: 92vh; max-height: 92dvh; background: var(--surface); color: var(--text); }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 .editor { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
 .editor h2 { margin: 0; font-size: 20px; }
 .editor label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
 .editor label.btn { flex-direction: row; color: var(--text); font-size: 15px; }
-.editor label.btn.primary { color: #fff; }
+.editor label.btn.primary { color: var(--text-on-brand); }
 .editor label.check { flex-direction: row; align-items: center; }
 .editor fieldset { border: 1px solid var(--muted); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
 .ed-photo { height: 180px; display: grid; place-items: center; background: var(--bg); border-radius: 14px; overflow: hidden; }
@@ -620,7 +599,7 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 .ed-preview-word { font-size: 20px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
 .ed-preview-sub { font-size: 13px; color: var(--muted); }
 /* Annulation d'une suppression : barre discrète, sans rouge, qui s'efface seule. */
-.ed-undo { position: fixed; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; gap: 10px; width: min(520px, calc(100% - 24px)); margin-inline: auto; padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.ed-undo { position: fixed; inset-inline: 12px; bottom: calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); z-index: 60; display: flex; align-items: center; gap: 10px; width: min(520px, calc(100% - 24px)); margin-inline: auto; padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
 .ed-undo-text { flex: 1; font-size: 14px; color: var(--text); }
 .ed-undo .btn { min-height: 44px; }
 .ed-undo-close { border: 0; background: transparent; color: var(--muted); font-size: 18px; min-width: 44px; min-height: 44px; }
@@ -631,10 +610,8 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 .ed-picto img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .ed-voice { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .voice-name { min-width: 110px; font-weight: 600; color: var(--text); }
-.badge-dr { font-size: 12px; font-weight: 700; background: #FFF3D6; color: #6B4E00; border-radius: 8px; padding: 3px 6px; }
 .hint { color: var(--danger); font-size: 14px; margin: 0; min-height: 1em; }
 .hint-muted { color: var(--muted); font-size: 12px; margin: 0; }
-.fatal { padding: 24px; font-size: 18px; }
 
 /* Lot F (v10.76) — états transverses cohérents : écran fatal dans la coque, grille vide, mode secours.
    Aucun rouge, aucune alerte en mode enfant : le ton reste calme et rassurant. */
@@ -731,15 +708,9 @@ body.is-fatal #morph-slot { display: none; }
 .fallback-note { margin: 6px auto 12px; max-width: 46ch; text-align: center; color: var(--muted); }
 
 @media (max-width: 480px) {
-  .strip { min-height: 72px; }
-  .strip-btn { width: 44px; height: 44px; font-size: 18px; }
-  .toilet { width: 66px; font-size: 24px; }
-  .toilet span { font-size: 9px; }
-  .lock { width: 48px; }
   .first-then { grid-template-columns: 1fr; }
   .ft-arrow { transform: rotate(90deg); justify-self: center; }
   .rating-row { grid-template-columns: 1fr; }
-  .space-btn { font-size: 10px; }
 }
 
 /* Pas d'animation pour qui le demande au système. */
@@ -756,10 +727,25 @@ body.is-fatal #morph-slot { display: none; }
 
 /* ---------- Impression de l'atelier découpage (Z.2) ---------- */
 .print-area { display: none; }
+/* Lot AL (C01-19) : même chose avec un téléphone réglé en sombre, dans tous les thèmes : jamais d'encre claire sur le papier. */
+@media print and (prefers-color-scheme: dark) {
+  :root[data-theme] .print-area {
+    --bg: #FFF; --surface: #FFF; --surface-low: #FFF; --surface-mid: #FFF; --surface-high: #FFF; --soft: #FFF; --brand-soft: #FFF;
+    --text: #000; --muted: #333; --line: #999; --line-strong: #000; --brand: #1F6F5C; --brand-dark: #165546;
+  }
+}
 @media print {
   body > *:not(.print-area) { display: none !important; }
   body { background: #fff; display: block; }
   .print-area { display: block; color: #000; }
+  /* Lot AL (C01-19) : le thème Noir et blanc écrit en blanc sur noir à l'écran ; sur le papier, tout redevient noir sur blanc. */
+  :root[data-theme="contraste"] body { background: #FFF !important; }
+  :root[data-theme="contraste"] .print-area {
+    --bg: #FFF; --surface: #FFF; --surface-low: #FFF; --surface-mid: #FFF; --surface-high: #FFF; --soft: #FFF; --brand-soft: #FFF;
+    --text: #000; --muted: #333; --line: #000; --line-strong: #000; --brand: #000; --brand-dark: #000;
+  }
+  :root[data-theme="contraste"] .print-area :is(*, .note, .card-box) { color: #000 !important; }
+  :root[data-theme="contraste"] .print-area .card-box { background: #FFF !important; }
   .print-sheet h1 { font-size: 20px; }
   .cut-strip { display: flex; align-items: center; gap: 10px; height: 3.2cm; border: 2px solid #ccc; border-radius: 10px; margin-bottom: .6cm; padding: 0 .4cm; }
   .cut-line { flex: 1; border-top: 3px dashed #000; }
@@ -824,8 +810,8 @@ body.is-fatal #morph-slot { display: none; }
 .level-badge { font-size: 17px; color: #8A5A00; }
 .level-stars { font-size: 18px; letter-spacing: 2px; }
 .net { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
-.net.on { background: #E2F4EB; color: var(--plus); }
-.net.off { background: #EFE9E2; color: var(--minus); }
+.net.on { background: var(--success-fill); color: var(--success-ink); }
+.net.off { background: var(--surface-mid); color: var(--minus); }
 .level-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .level-tools input { width: 84px; padding: 5px 8px; }
 .level-tools select { padding: 5px 8px; }
@@ -857,17 +843,11 @@ body.is-fatal #morph-slot { display: none; }
 
 /* ---------- v4.1 : plus ludique pour l'enfant (couleurs vives mais douces, gros boutons, rien qui clignote) ---------- */
 .spaces { grid-template-columns: repeat(6, 1fr); }
-.space-btn { min-height: 62px; border: 2px solid transparent; }
-.space-btn .emoji { font-size: 26px; }
-.space-btn.active { box-shadow: 0 3px 0 rgb(0 0 0 / .15); }
 
 /* Accueil */
 .home { gap: 16px; }
 .home-hello { display: flex; align-items: center; gap: 12px; border: 0; border-radius: 26px; padding: 10px 16px; text-align: start;
   background: linear-gradient(135deg, #CDEFEA, #FFF3D6); box-shadow: 0 3px 8px rgb(0 0 0 / .08); }
-.home-hello-text { display: flex; flex-direction: column; gap: 2px; font-size: 16px; color: #4A3426; }
-.home-hello-text strong { font-size: clamp(22px, 6vw, 30px); color: var(--brand); }
-.home-nour svg { display: block; }
 .home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .home-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 170px;
@@ -875,7 +855,6 @@ body.is-fatal #morph-slot { display: none; }
   box-shadow: 0 6px 0 rgb(0 0 0 / .12), 0 8px 16px rgb(0 0 0 / .08); transition: transform .2s ease, box-shadow .2s ease;
 }
 .home-tile:active { transform: var(--press-transform); box-shadow: 0 2px 0 rgb(0 0 0 / .12); }
-.home-emoji { font-size: clamp(56px, 16vw, 84px); line-height: 1; }
 .home-tile strong { font-size: clamp(20px, 5vw, 26px); }
 .home-tile small { font-size: 13px; opacity: .8; }
 .tile-talk { background: linear-gradient(160deg, #FFE0B2, #FFCC80); }
@@ -899,7 +878,6 @@ body.is-fatal #morph-slot { display: none; }
   border-radius: var(--radius); background: var(--surface); color: var(--muted);
   text-align: start; font: inherit; cursor: pointer;
 }
-.adult-door-icon { flex: 0 0 auto; font-size: 18px; line-height: 1; }
 .adult-door-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .adult-door-text strong { font-size: 15px; color: var(--text); }
 .adult-door-note { font-size: 12px; color: var(--muted); }
@@ -909,9 +887,8 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 /* Le texte reste dans l'encre du thème : le prune ne sert qu'au liseré et à l'icône ouverte.
    En « Doux », le fond reste clair même si le téléphone est en sombre : un prune clair
    tomberait sous AA. L'état est porté par le libellé, le cadenas et la bordure. */
-:root[data-theme="contraste"] .parent-mode-banner { background: #FFF !important; color: #000 !important; border: 2px solid #000; }
-:root[data-theme="contraste"] .home-adult.adult-door { background: #FFF !important; color: #000 !important; border: 2px solid #000; }
-:root[data-theme="contraste"] .adult-door-text strong { color: #000 !important; }
+/* Lot AL (C01-15) : ce thème est à fond noir. Les restes à fond blanc rendaient « Réglages et suivi » invisible. */
+:root[data-theme="contraste"] .parent-mode-banner { background: #000 !important; color: #FFF !important; border: 2px solid #FFE600; }
 
 /* Boutons de navigation : gros et toujours au même endroit */
 .screen-head { flex-wrap: wrap; align-items: center; }
@@ -930,7 +907,10 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .section-grid .section-tile:nth-child(6n+6) { background: #FFFDE7; }
 .section-tile .emoji { font-size: 40px; }
 @media (prefers-color-scheme: dark) {
-  .home-tile, .section-tile { color: #2B2B2B; }
+  .home-tile { color: #2B2B2B; }
+  /* Lot AL (C01-08, C02-10) : tuiles sombres sur téléphone sombre, sinon le texte clair tombait sur un pastel clair. */
+  .section-tile { color: var(--text); }
+  .section-grid .section-tile:nth-child(n) { background: var(--surface); }
 }
 
 /* Réponses et récompenses : plus grandes, apparition douce (pas de clignotement) */
@@ -942,8 +922,6 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .goal-row { border-radius: 18px; min-height: 64px; box-shadow: 0 3px 0 rgb(0 0 0 / .06); }
 
 @media (max-width: 480px) {
-  .space-btn { font-size: 9px; min-height: 56px; }
-  .space-btn .emoji { font-size: 22px; }
   .home-tile { min-height: 150px; }
 }
 
@@ -998,11 +976,11 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .sched-tab.on { border-color: var(--brand); background: var(--soft); color: var(--brand); }
 .sched-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .sched-stars { font-size: 22px; font-weight: 800; color: #8A5A00; background: #FFF8E1; border: 2px solid #FFE082; border-radius: 999px; padding: 4px 14px; }
-.sched-stars small { font-size: 14px; color: var(--muted); }
+.sched-stars small { font-size: 14px; color: inherit; }
 .sched-list { display: flex; flex-direction: column; gap: 8px; }
 .sched-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 3px solid var(--line); border-radius: 18px; padding: 6px 10px; transition: background .6s ease, border-color .6s ease, transform .6s ease; }
 .sched-row.current { border-color: #4FC3B8; box-shadow: 0 0 0 3px var(--soft); }
-.sched-row.done { background: #E2F4EB; border-color: #A5D6A7; }
+.sched-row.done { background: var(--success-fill); border-color: #A5D6A7; }
 .sched-row.done .sched-step .visual { opacity: .55; }
 .sched-row.surprise { border-style: dashed; border-color: #FFB74D; }
 .sched-row.just-done { animation: sched-soft 1s ease; }
@@ -1012,7 +990,7 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .sched-label { display: flex; flex-direction: column; font-size: 19px; font-weight: 700; flex: 1; min-width: 120px; }
 .sched-label .ar { font-size: 17px; font-weight: 600; color: var(--muted); }
 .sub-hint, .chip-surprise { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: var(--soft); color: var(--brand); }
-.chip-surprise { background: #FFF3E0; color: var(--amber); }
+.chip-surprise { background: var(--amber-fill); color: var(--amber-ink); }
 .sched-check { flex: none; width: 58px; height: 58px; border-radius: 50%; border: 4px solid #4FC3B8; background: #fff; font-size: 32px; font-weight: 800; color: #fff; display: grid; place-items: center; transition: background .5s ease; }
 .sched-row.done .sched-check { background: #1F6F5C; border-color: #1F6F5C; }
 .sched-auto { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -1066,7 +1044,7 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .shake-soft { animation: none; box-shadow: 0 0 0 4px var(--amber-fill); border-color: var(--amber); }
 .puzzle-slots { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 8px; }
 .puzzle-slot { position: relative; min-height: 110px; border: 3px dashed var(--line); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; background: var(--bg); text-align: center; font-size: 13px; font-weight: 700; }
-.puzzle-slot.filled { border-style: solid; border-color: #A5D6A7; background: #E2F4EB; animation: pop-in .4s ease; }
+.puzzle-slot.filled { border-style: solid; border-color: var(--success); background: var(--success-fill); color: var(--success-ink); animation: pop-in .4s ease; }
 .puzzle-slot .visual { --vs: 56px; width: 56px; height: 56px; }
 .slot-num { position: absolute; top: 4px; left: 8px; font-weight: 800; color: var(--muted); }
 .puzzle-slot:not(.filled) .slot-num { position: static; font-size: 30px; }
@@ -1085,8 +1063,7 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .trend-chart { width: 100%; overflow-x: auto; padding: 4px 0; }
 .trend-chart svg { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; color: var(--text); }
 /* v10.75 (lot design E) : période lisible, légende d'état et graphique étiqueté. */
-.screen-sub, .kpi-period { color: var(--muted); font-size: 13px; line-height: 1.4; }
-.screen-sub { margin: -4px 0 10px; }
+.kpi-period { color: var(--muted); font-size: 13px; line-height: 1.4; }
 .kpi-period { margin: -4px 0 8px; }
 .status-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 4px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 13px; }
 .chart-max { margin: 0 0 4px; color: var(--muted); font-size: 12px; }
@@ -1109,19 +1086,16 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 @keyframes calm-breath { 0%, 100% { transform: scale(0.82); } 50% { transform: scale(1.18); } }
 
 /* v7.1 : le meilleur des applis de CAA (Je montre, mots proposés, toucher adapté), histoires sociales, coin calme */
-.calm-btn { flex: none; width: 70px; border: 4px solid #81C784; border-radius: var(--radius); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 26px; line-height: 1; }
-.calm-btn span { font-size: 11px; font-weight: 700; margin-top: 4px; }
-.suggest-row { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 4px 6px; border-radius: 14px; background: #FFF8E1; border: 2px dashed #FFE082; }
+.suggest-row { border-radius: 14px; }
 .suggest-row[hidden] { display: none; }
 .suggest-label { font-weight: 800; color: #8A5A00; white-space: nowrap; }
 .model-toggle { align-self: flex-end; }
 .model-toggle.on { border-color: #FF9800; color: var(--amber); }
 .model-line { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 6px; border-radius: 14px; background: #FFF3E0; border: 2px solid #FFB74D; min-height: 60px; }
-.talk.modeling .grid .card, .talk.modeling .core .card { outline: 2px dashed #FFB74D; outline-offset: -4px; }
-.card.modeled { box-shadow: 0 0 0 5px #FFB74D; transform: scale(1.04); transition: transform .3s ease, box-shadow .3s ease; }
+.talk.modeling .grid .card { outline: 2px dashed #FFB74D; outline-offset: -4px; }
+:root .card.modeled { box-shadow: 0 0 0 5px #FFB74D !important; transform: scale(1.04); transition: transform .3s ease, box-shadow .3s ease; }
 /* Lot 7 (L7-04) : le mot de la semaine garde un contour doux de 3 px, couleur du rôle, sans clignoter. */
 .card.wow-lit, .talk.modeling .grid .card.wow-lit { outline: 3px solid var(--gram, #8A8175); outline-offset: -3px; box-shadow: none; }
-.wow-box .wow-head { display: flex; gap: 12px; align-items: center; }
 .wow-box .wow-visual { --vs: 72px; width: 72px; height: 72px; flex: none; }
 .wow-box .wow-word { font-size: 1.4rem; }
 .wow-box .wow-games { margin-block: 4px 6px; padding-inline-start: 1.1rem; }
@@ -1134,7 +1108,8 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .story-page .visual { --vs: 180px; width: 180px; height: 180px; }
 .story-page .label { font-size: 22px; font-weight: 700; text-align: center; line-height: 1.35; }
 .big-arrow { font-size: 22px; min-width: 64px; }
-.calm-overlay { position: fixed; inset: 0; z-index: 40; background: rgb(207 235 210 / .97); overflow: auto; padding: 16px; }
+/* Lot AL (C02-28) : le titre et « Fermer » restent sous l'encoche et l'heure du téléphone. */
+.calm-overlay { position: fixed; inset: 0; z-index: 40; overflow: auto; padding: max(16px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
 .calm-panel { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .calm-head { justify-content: space-between; align-items: center; }
 .calm-block { background: var(--surface); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -1145,25 +1120,19 @@ body.parent .home-adult.adult-door { border-color: var(--plum); }
 .calm-stars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; }
 .calm-star { height: 56px; border-radius: 16px; border: 3px solid #FFE082; background: #FFFDE7; font-size: 20px; font-weight: 800; color: #8A5A00; }
 .calm-star.on { background: #FFD54F; }
-/* Sur téléphone, le bouton 🌈 flotte au-dessus de la barre du bas pour laisser toute la place à la phrase. */
-@media (max-width: 600px) {
-  .calm-btn { position: fixed; inset-inline-end: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 50%; z-index: 25; box-shadow: 0 4px 14px rgb(0 0 0 / .18); font-size: 24px; }
-  .calm-btn span { display: none; }
-}
 
 /* Lot 10 (L10-04) : pause parent. L'écran de l'enfant ne répond plus, le 🌈 reste au-dessus. */
 .pause-banner {
   position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
-  background: rgb(244 241 234 / .88); color: var(--text); pointer-events: none;
+  background: var(--bg); color: var(--text); pointer-events: none;
   font-size: clamp(56px, 18vw, 140px); font-weight: 900; letter-spacing: .04em;
 }
 .pause-banner[hidden] { display: none; }
 body.paused .talk-rail { display: none; }
 /* Double sécurité quand `inert` n'existe pas : aucune touche ne passe pendant la pause. */
-body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
+body.paused :is(#view, #strip, #spaces, #morph-slot) { pointer-events: none; }
 
 /* v7.2 : 11 langues */
-.home-lang { align-self: center; border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 700; color: var(--brand); }
 .lang-dialog .pad { padding: 16px; }
 .lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .lang-choice { display: flex; align-items: center; gap: 8px; border: 3px solid var(--line); border-radius: 16px; background: var(--surface); padding: 10px 12px; font-size: 17px; font-weight: 700; color: var(--text); }
@@ -1189,8 +1158,6 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 
 /* v9.0 : atelier orthophonie et dossier orthophonique */
 .row.wrap { flex-wrap: wrap; }
-.ortho-tile { width: 100%; border: 3px solid #4FC3B8; }
-.ortho-tile small { font-size: 13px; color: var(--muted); }
 .dttc-pickers .pill-btn { font-size: 14px; padding: 8px 12px; }
 .dttc-card { position: relative; width: 100%; border-color: #4FC3B8; }
 .dttc-phoneme { position: absolute; top: 8px; left: 12px; font-size: 18px; font-weight: 800; color: var(--brand); background: var(--soft); border-radius: 999px; padding: 2px 10px; }
@@ -1216,10 +1183,11 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 .phoneme-cell { display: flex; flex-direction: column; align-items: center; text-align: center; border-radius: 14px; padding: 8px 4px; border: 3px solid var(--line); background: var(--bg); font-size: 13px; }
 .phoneme-cell strong { font-size: 22px; }
 .phoneme-cell small { font-size: 11px; color: var(--muted); }
-.phoneme-cell.ok { border-color: #1F6F5C; background: #E2F4EB; }
-.phoneme-cell.mid { border-color: #FFB300; background: #FFF8E1; }
-.phoneme-cell.low { border-color: #C28236; background: #FFF4E0; }
-.phoneme-cell .phoneme-status { font-weight: 700; color: var(--text); }
+.phoneme-cell.ok { border-color: var(--success); background: var(--success-fill); color: var(--success-ink); }
+.phoneme-cell.mid { border-color: #FFB300; background: var(--amber-fill); color: var(--amber-ink); }
+.phoneme-cell.low { border-color: #C28236; background: var(--amber-fill); color: var(--amber-ink); }
+.phoneme-cell:is(.ok, .mid, .low) small { color: inherit; }
+.phoneme-cell .phoneme-status { font-weight: 700; }
 .audio-list { display: flex; flex-direction: column; gap: 6px; }
 .audio-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); border-radius: 12px; padding: 6px 10px; font-size: 14px; }
 @media (min-width: 700px) { .ortho-kpis { grid-template-columns: repeat(4, 1fr); } .phoneme-grid { grid-template-columns: repeat(5, 1fr); } }
@@ -1270,6 +1238,8 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 /* Lot K (K2) : sans animation, la bulle apparaît à sa place finale, dans le cadre.
    Le thème Doux coupe `calm-float` : sans `top`, la bulle restait à `bottom: -90px`. */
 :root[data-theme="doux"] .calm-bubble { animation: none; bottom: auto; top: var(--bubble-top, 40%); }
+/* Lot AL (C01-10) : pareil avec « Mouvement réduit » et « Moins de choses à l'écran » de l'application. */
+:is(html.motion-reduced, body.calm-screen) .calm-bubble { animation: none !important; bottom: auto; top: var(--bubble-top, 30%); }
 @media (prefers-reduced-motion: reduce) {
   .calm-bubble { animation: none; bottom: auto; top: var(--bubble-top, 30%); }
   .calm-circle { transition: none; }
@@ -1277,16 +1247,12 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 
 /* ---------- v9.6 : Console Super-Admin Bêta, Liens d'invitation magiques, Setup Wizard & Chiffrement AES-256 ---------- */
 .beta-parent-box { border-inline-start: 5px solid #1F6F5C; }
-.admin-summary-card { border-inline-start: 5px solid #3949AB; background: linear-gradient(135deg, #F5F7FF 0%, #FFFFFF 100%); }
 .status-pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 800; }
 .status-pill.ok { background: #E8F5E9; color: #1B5E20; border: 1.5px solid #81C784; }
-.status-pill.pending { background: #FFF8E1; color: var(--amber); border: 1.5px solid #FFB74D; }
+.status-pill.pending { background: var(--amber-fill); color: var(--amber-ink); border: 1.5px solid #FFB74D; }
 .status-pill.low { background: #FFF4E0; color: #8A5A12; border: 1.5px solid #C28236; }
 .invite-result-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px; border-radius: 16px; border: 2px solid #81C784; background: #F4FBF7; margin-top: 8px; }
-.invite-result-card.highlight { border-width: 3px; border-color: #1F6F5C; box-shadow: 0 8px 24px rgb(31 111 92 / .12); }
-.qr-wrap { flex: none; display: grid; place-items: center; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
-.magic-url { display: block; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px dashed #1F6F5C; font-size: 13px; font-weight: 700; color: #0F3D33; word-break: break-all; }
-.admin-invite-row { padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); }
+.magic-url { display: block; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px dashed #1F6F5C; font-size: 13px; font-weight: 700; color: var(--text); word-break: break-all; }
 .zk-table th, .zk-table td { text-align: start; padding: 10px 12px; vertical-align: top; font-size: 14px; }
 .zk-table thead th:first-child { background: #E8F5E9; color: #1B5E20; }
 .zk-table thead th:last-child { background: #E8EAF6; color: #1A237E; }
@@ -1294,7 +1260,7 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 .beta-fb-details summary { font-weight: 700; cursor: pointer; color: var(--brand); padding: 4px 0; }
 
 /* Assistant de configuration 1re connexion (Setup Wizard) */
-.wizard-dialog { width: min(640px, 95vw); max-height: 92vh; border: 0; border-radius: 24px; padding: 0; box-shadow: 0 20px 50px rgb(0 0 0 / .32); background: var(--surface); color: var(--text); }
+.wizard-dialog { width: min(640px, 95vw); max-height: 92vh; max-height: 92dvh; border: 0; border-radius: 24px; padding: 0; box-shadow: 0 20px 50px rgb(0 0 0 / .32); background: var(--surface); color: var(--text); }
 .wizard-dialog::backdrop { background: rgb(12 32 27 / .65); backdrop-filter: blur(4px); }
 .wizard-box { padding: 20px; }
 .wizard-header { display: flex; flex-direction: column; gap: 8px; }
@@ -1306,24 +1272,15 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 .wizard-size-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 2.5px solid var(--line); background: var(--bg); text-align: start; cursor: pointer; }
 .wizard-size-card.active { border-color: var(--brand); background: var(--soft); }
 .key-vault-box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: #FFF8E1; border: 2px solid #FFB74D; }
-.key-code { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: var(--brand-dark); background: #fff; padding: 8px 12px; border-radius: 10px; border: 1px solid #FFE082; text-align: center; }
+.key-code { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: var(--brand-dark); background: var(--surface); padding: 8px 12px; border-radius: 10px; border: 1px solid #FFE082; text-align: center; }
 .soft-green { background: #F1F8F5; border-color: #A5D6A7; }
 .err-text { color: #A0631F; font-weight: 700; }
 .row.spread { justify-content: space-between; }
 
-/* v9.7 : sur téléphone, la phrase prend toute la largeur de la bande.
-   Les boutons ▶ ⌫ ✕ FR passent dessous, pour voir plusieurs cartes à la fois. */
 @media (max-width: 600px) {
-  .strip { flex-wrap: wrap; align-content: center; row-gap: 4px; min-height: 72px; }
-  .strip-cards { flex: 1 1 100%; min-height: 62px; scroll-behavior: smooth; }
-  .strip.empty .strip-cards { min-height: 0; flex-basis: 0; }
-  .strip .strip-btn { width: 44px; height: 36px; font-size: 17px; }
+  .strip-cards { scroll-behavior: smooth; }
   .strip .strip-btn.play { margin-inline-start: auto; }
-  .strip-cards .card.small { width: 58px; height: 62px; padding: 3px 2px 2px; }
-  .strip-cards .card.small > .visual { --vs: 28px; }
-  .strip-cards .card.small .label { font-size: 11px; }
 }
-.strip-cards { position: relative; }
 .backup-age { font-weight: 700; }
 .backup-age.late { color: var(--amber); }
 
@@ -1334,8 +1291,6 @@ body.paused :is(#view, #strip, #spaces) { pointer-events: none; }
 /* Alias historiques : ils pointent tous vers le contrat ci-dessus. */
 :root {
   --accent: var(--sunshine);
-  --tertiary: var(--sky);
-  --neutral: var(--muted);
   --terracotta: var(--peach);
   --ochre: var(--amber);
   --tile-radius: var(--radius-tile);
@@ -1352,7 +1307,10 @@ body { letter-spacing: .015em; }
 .section-tile:active, .choice:active, .card:active, .goal-row:active, .theme-tile:active, .sticker-pick:active {
   transform: var(--press-transform); box-shadow: var(--tile-shadow-pressed);
 }
-.card { background: color-mix(in srgb, var(--gram, #999) 9%, var(--surface)); }
+/* Lot AL (C01-24) : un vieux téléphone sans color-mix garde le fond simple (avant : fond transparent). */
+@supports (color: color-mix(in srgb, black, white)) {
+  .card { background: color-mix(in srgb, var(--gram, #999) 9%, var(--surface)); }
+}
 .btn, .choice, .section-tile, .rating-row .btn { min-height: 64px; }
 .btn.tiny, .btn.ghost.tiny { min-height: 44px; }
 .strip-btn.play:active, .btn.primary:active { transform: var(--press-transform); }
@@ -1371,7 +1329,6 @@ dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px
 
 /* v10.70 (lot design A) : plus aucune secousse sur un toucher faux.
    Halo ambre fixe sur la bonne réponse, choix faux estompé. Aucune croix. */
-.choice.nudge { animation: none; box-shadow: 0 0 0 4px var(--amber-fill); }
 .choice.hint { border-color: var(--ochre); box-shadow: 0 0 0 6px rgb(255 213 79 / .55), 0 0 22px 4px rgb(194 130 54 / .35); animation: kid-glow .32s ease-out; }
 .wiggle-soft { opacity: .6; animation: none; box-shadow: 0 0 0 5px rgb(255 213 79 / .5); }
 @keyframes kid-glow { from { box-shadow: 0 0 0 0 rgb(255 213 79 / 0); } }
@@ -1384,10 +1341,7 @@ dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px
 .step.done { animation: kid-pop .3s ease-out; }
 
 /* « Tout effacer » : appui long 0,8 s, en ambre. */
-#btn-clear { background: #FBE6DA; color: var(--terracotta); position: relative; overflow: hidden; touch-action: manipulation; }
-#btn-clear.undo { background: #E3F1EC; color: var(--brand-dark, #1F6F5C); }
-#btn-clear.holding::after { content: ""; position: absolute; inset: 0; background: rgb(217 125 84 / .35); transform-origin: left; animation: clear-hold .8s linear forwards; }
-@keyframes clear-hold { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+#btn-clear { touch-action: manipulation; }
 
 /* ---------- Barre des 5 étoiles ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1402,18 +1356,19 @@ dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px
 .garden-ico { font-size: 30px; }
 
 /* ---------- Fenêtre « choisis ton autocollant » et Jardin ---------- */
-.kid-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(255 248 240 / .25); backdrop-filter: blur(3px); animation: fade-in .25s ease-out; }
-.kid-modal { width: min(560px, 100%); max-height: 92vh; overflow: auto; background: var(--surface); border-radius: 28px; padding: 18px; box-shadow: var(--modal-shadow); display: flex; flex-direction: column; gap: 12px; animation: pop-in .3s ease-out; }
+.kid-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(16px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: rgb(255 248 240 / .25); backdrop-filter: blur(3px); animation: fade-in .25s ease-out; }
+.kid-modal { width: min(560px, 100%); max-height: 92vh; max-height: 92dvh; overflow: auto; background: var(--surface); border-radius: 28px; padding: 18px; box-shadow: var(--modal-shadow); display: flex; flex-direction: column; gap: 12px; animation: pop-in .3s ease-out; }
 @keyframes fade-in { from { opacity: 0; } }
 .picker-head, .garden-head { display: flex; align-items: center; gap: 12px; }
 .garden-head { justify-content: space-between; }
 .friend { width: 84px; height: 98px; flex: none; }
 .friend.hop { animation: kid-pop .32s ease-out; }
 .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.theme-tile { border: 0; min-height: 110px; background: var(--pastel-noun); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 18px; font-weight: 700; }
-.theme-tile:nth-child(2) { background: var(--pastel-verb); }
-.theme-tile:nth-child(3) { background: var(--pastel-place); }
-.theme-tile:nth-child(4) { background: var(--pastel-social); }
+/* Lot AL (C02-11) : seulement les tuiles d'autocollants ; le choix du thème (.theme-tiles) a sa propre mise en page. */
+.theme-grid .theme-tile { border: 0; padding: 0; min-height: 110px; background: var(--pastel-noun); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 18px; font-weight: 700; }
+.theme-grid .theme-tile:nth-child(2) { background: var(--pastel-verb); }
+.theme-grid .theme-tile:nth-child(3) { background: var(--pastel-place); }
+.theme-grid .theme-tile:nth-child(4) { background: var(--pastel-social); }
 .theme-ico { font-size: 52px; }
 .sticker-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .sticker-pick { border: 0; min-height: 64px; background: var(--cream); font-size: clamp(30px, 8vw, 44px); }
@@ -1448,10 +1403,8 @@ dialog::backdrop { background: rgb(255 248 240 / .25); backdrop-filter: blur(2px
    ne défilait que dans une petite bande en bas. Replié par défaut ; ouvert, il ne dépasse pas 45 % de l'écran. */
 .pb-head { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 6px 12px;
   border: 1px solid var(--brand); border-radius: 14px; background: var(--soft); color: var(--brand); font-size: 16px; }
-.pb-chevron { transition: transform .2s; font-size: 18px; }
-body.parent .parent-bar.open .pb-chevron { transform: rotate(180deg); }
 body.parent .parent-bar:not(.open) > :not(.pb-head) { display: none !important; }
-body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-behavior: contain; }
+body.parent .parent-bar.open { max-height: 45vh; max-height: 45dvh; overflow-y: auto; overscroll-behavior: contain; }
 
 /* Lot C (v10.73) : hub de la barre parent. Six sections repliables ; les réglages ne changent pas,
    ils sont seulement rangés pour éviter un long défilement. Toutes ouvertes par défaut,
@@ -1482,10 +1435,6 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
    🎨 KALIMATI KIDS-FRIENDLY DESIGN SYSTEM (Extrait de DESIGN.md + 7 Amis)
    "Calm AAC Sensory Workspace" — Tactile 3D Soft-Press, Pastels & Zero-Red
    ========================================================================== */
-
-:root {
-  --slate-sky: var(--tertiary);
-}
 
 /* 1. Tuiles CAA Tactiles 3D "Soft Silicone Block" (Physical Lip + Inner Glow) */
 .card {
@@ -1518,12 +1467,8 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 }
 
 /* Rétroaction visuelle douce pendant le filtre anti-rebond (450 ms) : contour apaisant indiquant que le toucher a été pris en compte */
-.card.card-just-tapped {
-  box-shadow:
-    0 0 0 4px rgba(31, 111, 92, 0.26),
-    0 2px 6px rgba(31, 111, 92, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
+/* Lot AL (C01-12) : les repères des cartes (touchée, conseillée, trouvée) gagnent sur l'ombre ordinaire de la grille de Parler. */
+:root .card.card-just-tapped { box-shadow: 0 0 0 4px var(--brand) !important; }
 
 /* Anneau de focus Soft Warm Sunshine (#FFD54F) pour contacteur & suivi oculaire */
 .card:focus-visible,
@@ -1534,20 +1479,8 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 }
 
 /* 2. Bande de phrase (Sentence Strip) aimantée & Bouton Effacer sécurisé */
-.strip {
-  border-radius: var(--radius-strip);
-  background: #FFFFFF;
-  border: 2px solid var(--line);
-  box-shadow:
-    inset 0 2px 5px rgba(29, 27, 22, 0.04),
-    0 4px 14px rgba(31, 111, 92, 0.06);
-  padding: 8px 12px;
-}
 
 .strip-btn.play {
-  background: var(--brand);
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 var(--brand-dark);
   transition: transform 0.18s var(--ease-calm);
 }
 .strip-btn.play:active {
@@ -1556,22 +1489,12 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 }
 
 #btn-clear {
-  background: #FFF3EC;
-  color: var(--danger);
-  border: 1.5px solid rgba(217, 125, 84, 0.35);
   position: relative;
   overflow: hidden;
 }
 
-/* 3. Politique Zero-Red : Oscillation calme 4Hz + Halo ocre au lieu d'erreur rouge */
-@keyframes calmWiggle {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-
+/* 3. Politique Zero-Red : halo ocre fixe, jamais de rouge ni de secousse (Lot AL, C01-20) */
 .wiggle-soft {
-  animation: calmWiggle 0.35s ease-in-out;
   box-shadow: 0 0 0 4px rgba(194, 130, 54, 0.28) !important;
 }
 
@@ -1708,15 +1631,14 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
    3) Petit écran : bandeau compact, le tableau CAA garde sa place.
    4) Si le téléphone demande moins de mouvements, les amis restent immobiles. */
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #141917; --surface: #1F2623; --surface-low: #1A201E; --surface-mid: #222A27; --surface-high: #28312D; --text: #EEF2F0; --muted: #A3B0AB; --line: #34403B; --brand: #4DB89A; --brand-dark: #2F7E69; --soft: #213430; }
+  :root { --bg: #141917; --surface: #1F2623; --surface-low: #1A201E; --surface-mid: #222A27; --surface-high: #28312D; --text: #EEF2F0; --muted: #A3B0AB; --line: #34403B; --brand: #4DB89A; --brand-dark: #8ADCC0; --soft: #213430; }
   .friend-banner, .album-friend-card, .strip, .friend-reward-card { background: var(--surface); }
   .album-friend-card.is-unlocked { background: var(--surface-mid); }
-  #btn-clear { background: var(--surface-mid); }
 }
 .friend-banner { color: var(--text); }
 .friend-avatar { flex: none; }
 .friend-reward-slot:empty { display: none; }
-.album-dialog { max-width: min(760px, 96vw); max-height: 90dvh; border: 0; border-radius: 24px; padding: 16px; background: var(--surface); color: var(--text); }
+.album-dialog { max-width: min(760px, 96vw); max-height: 90vh; max-height: 90dvh; border: 0; border-radius: 24px; padding: 16px; background: var(--surface); color: var(--text); }
 .album-dialog::backdrop { background: rgb(0 0 0 / .35); }
 @media (max-width: 480px) {
   .friend-banner { padding: 6px 10px; gap: 10px; }
@@ -1733,22 +1655,7 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 
 /* v9.13 : barre des temps (Hier / Maintenant / Après) + aperçu de la phrase conjuguée, sous la bande de phrase. Zéro rouge. */
 .morph-slot { padding: 6px 12px 0; }
-.morph-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.morph-tenses { display: flex; gap: 6px; flex-wrap: wrap; }
-.morph-tense-btn { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface, #fff); color: var(--text); font-weight: 700; font-size: 14px; }
-.morph-tense-btn.active { background: var(--soft); border-color: var(--brand); color: var(--brand); box-shadow: 0 2px 0 var(--brand); }
-.morph-sentence-preview { flex: 1 1 220px; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 12px; border-radius: 18px; border: 2px solid var(--sunshine, #FFD54F); background: #FFFDF7; color: var(--text); text-align: start; }
-.morph-sentence-preview strong { font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
-.morph-sentence-preview small { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
 .card .label.inflected { color: var(--brand); }
-@media (max-width: 480px) {
-  .morph-slot { padding: 4px 8px 0; }
-  .morph-tense-btn { padding: 4px 9px; font-size: 13px; min-height: 36px; }
-  .morph-sentence-preview strong { font-size: 15px; }
-}
-@media (prefers-color-scheme: dark) {
-  .morph-sentence-preview { background: var(--surface, #1f2421); }
-}
 
 /* v9.16.2 : numéro de version discret sur l’accueil */
 .app-version { text-align: center; font-size: 12px; color: var(--muted); margin: 8px 0 0; }
@@ -1772,7 +1679,7 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
   padding: 10px 16px;
   border-radius: 14px;
   background: var(--brand, #1F6F5C);
-  color: #FFFFFF;
+  color: var(--text-on-brand, #FFFFFF);
   font-weight: 800;
   text-decoration: none;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -1818,24 +1725,14 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
 /* 4.41 · A11 : Bouton de fermeture visible sur la surcouche vidéo */
 .video-close-btn {
   position: fixed;
-  top: 16px;
-  inset-inline-end: 16px;
+  top: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  inset-inline-end: calc(16px + var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
   z-index: 10001;
   min-height: 48px;
   padding: 8px 16px;
 }
 
 /* 4.53 · A23 : Cibles tactiles minimales 44x44 px sur petit écran */
-@media (max-width: 600px) {
-  .strip .strip-btn {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .morph-tense-btn {
-    min-height: 44px;
-    padding: 6px 12px;
-  }
-}
 
 /* 4.48 · A18 : Compléments Mode Sombre pour éviter tout fond clair aveuglant */
 @media (prefers-color-scheme: dark) {
@@ -1858,9 +1755,6 @@ body.parent .parent-bar.open { max-height: 45dvh; overflow-y: auto; overscroll-b
     background: #1B362C;
     color: #D7F3E6;
     border-color: #2F7E69;
-  }
-  .calm-overlay {
-    background: rgba(20, 25, 23, 0.97);
   }
   .rate-prompt,
   .chip.progress {
@@ -1907,7 +1801,6 @@ body:not(.parent) .level-bar { display: none; }
 .audio-help-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 6px 10px; border-radius: 12px; border: 1.5px solid var(--brand); background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer; }
 .audio-help-btn.tiny { min-width: 40px; min-height: 36px; padding: 4px 8px; font-size: .9rem; }
 summary .audio-help-btn.tiny { margin-inline-start: 6px; vertical-align: middle; }
-.amz-pack-row { padding: 6px 0; border-bottom: 1px solid var(--line); }
 /* v10.7 : mots amazighs (souvent plus longs) : coupés proprement, tifinagh sous le mot latin. */
 .card .label.amz { overflow-wrap: anywhere; font-size: clamp(12px, 3.3vw, 21px); }
 .card .label .label-tif { display: block; font-size: .82em; font-weight: 600; line-height: 1.15; opacity: .9; }
@@ -1927,7 +1820,7 @@ body.parent .choice-parent-tools { display: flex; }
 .choice-demo-btn { min-width: 48px; min-height: 48px; border-radius: 14px; font-weight: 800; font-size: 18px; border: 2px solid var(--brand); background: var(--surface); color: var(--brand); cursor: pointer; }
 /* Mode calme : fond crème doux (thème clair), pas de rebonds, mouvements lents. La voix n'est pas touchée. */
 body.calm-mode { background: var(--cream, var(--bg)); }
-body.calm-mode .choice.right, body.calm-mode .choice.nudge, body.calm-mode .choice.hint,
+body.calm-mode .choice.right, body.calm-mode .choice.hint,
 body.calm-mode .token.on, body.calm-mode .step.done, body.calm-mode .praise .nour-box,
 body.calm-mode .nour-box.nour-pop, body.calm-mode .kid-star.pop, body.calm-mode .friend.hop,
 body.calm-mode .card.pressed, body.calm-mode .plate.pressed, body.calm-mode .shake-soft { animation: none !important; }
@@ -1952,7 +1845,7 @@ body {
 }
 /* Lot design G : la famille de l'enfant et des grands titres reste Nunito Sans.
    Une seule famille par rôle, sans mélange au fil des écrans. */
-:is(.card .label, .strip-cards .card .label, .home-tile strong, .home-hello-text strong, .talk-board-title, .big-card strong) {
+:is(.card .label, .strip-cards .card .label, .home-tile strong, .talk-board-title, .big-card strong) {
   font-family: var(--font-child);
 }
 
@@ -1965,11 +1858,8 @@ body {
 }
 :root { --danger: var(--plum); }
 .btn.danger { background: var(--plum); color: #fff; }
-#btn-clear { color: var(--plum); }
 .backup-age.late { color: var(--plum); }
 .magnet.vowel { border-color: var(--peach); color: var(--plum); }
-.chip-surprise { color: var(--amber-ink); }
-.status-pill.pending { color: var(--amber-ink); }
 
 /* Anneau de focus : contour sombre + halo jaune, visible sur fond clair comme sombre. */
 :focus-visible {
@@ -1979,13 +1869,12 @@ body {
 }
 
 /* 3. Cibles tactiles : jamais moins de 44 px, même sur petit écran. */
-.tab, .pill-btn, .home-adult, .home-lang, .lang-choice, .photo-btn, .skip-link { min-height: 44px; }
+.tab, .pill-btn, .home-adult, .lang-choice, .photo-btn, .skip-link { min-height: 44px; }
 select, input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
 input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex: 0 0 auto; }
 .check { min-height: 44px; }
 .seg button, .clinic-bar button, .sched-tab, .pill-btn { min-height: 44px; }
 .pill-btn { min-width: 44px; }
-.strip .strip-btn { min-width: 44px; min-height: 44px; }
 summary, .dash-section > summary, .beta-fb-details summary { min-height: 44px; padding: 10px 0; }
 .audio-help-btn.tiny { min-width: 44px; min-height: 44px; }
 .photo-btn { width: 44px; height: 44px; }
@@ -2004,28 +1893,13 @@ summary, .dash-section > summary, .beta-fb-details summary { min-height: 44px; p
 .big-card .visual { --vs: clamp(104px, 31vw, 184px); }
 
 /* 5. Micro-textes : 12 px minimum, 13 px pour les textes utiles. */
-.badge, .badge-dr, .mini-lock { font-size: 12px; }
-.toilet span { font-size: 12px; }
-.toilet b { font-size: 12px; }
-.space-btn { font-size: 13px; }
-.space-btn .emoji { font-size: 27px; }
+.badge { font-size: 12px; }
 .friend-sub, .lang-sub, .goal-title small, .legend, .chip, .hint-muted,
 .sub-hint, .sched-auto, .kpi, .audio-help-btn.tiny { font-size: 13px; }
 .hint { font-size: 15px; }
 .praise .nour-says { color: #4A3426; }
 
 /* 6. Bandeau de phrase sur téléphone : boutons plus grands, cartes plus lisibles. */
-@media (max-width: 600px) {
-  .strip .strip-btn { width: 46px; height: 44px; font-size: 19px; }
-  .strip-cards .card.small { width: 64px; height: 72px; }
-  .strip-cards .card.small > .visual { --vs: 30px; }
-  .strip-cards .card.small .label { font-size: 12px; }
-}
-@media (max-width: 480px) {
-  .space-btn { font-size: 12px; }
-  .space-btn .emoji { font-size: 24px; }
-  .toilet span { font-size: 11px; }
-}
 
 /* 7. Pépite 22 : option « TEXTE EN MAJUSCULES » (AA), appliquée aux mots de l'enfant seulement. */
 body.uppercase .card .label,
@@ -2054,16 +1928,14 @@ body.uppercase .phrase-card {
     --pastel-place: #1B362C;
     --danger: var(--plum);
   }
-  .strip, .friend-banner, .admin-summary-card, .invite-result-card, .tsara-box { background: var(--surface); }
+  .strip, .friend-banner, .invite-result-card, .tsara-box { background: var(--surface); }
   .friend-banner { border-color: var(--line); }
   .level-bar { background: #2A2313; border-color: #8A6D2B; color: var(--text); }
-  .pecs-hand.received { background: var(--pastel-social); }
   .sched-check { background: var(--surface); color: var(--surface); }
   .sched-row.done .sched-check { background: #1F6F5C; color: #fff; }
   .btn.primary, .space-btn.active, .seg button.active, .strip-btn.play { color: #08231C; }
-  .btn.danger { background: var(--plum); color: #fff; }
-  #btn-clear { background: #3A2418; color: var(--plum); border-color: #8A5A3A; }
-  .theme-tile, .choice.right, .big-card.lit, .step.done, .pill-btn.on,
+  .btn.danger { background: var(--plum); color: var(--text-on-brand); } /* Lot AL (C02-12) : la prune devient claire en sombre */
+  .theme-tile, .choice.right, .big-card.lit,
   .count-token.counted, .cloud.open, .magnet.merged { color: var(--text); }
   :focus-visible { outline-color: #FFD54F; box-shadow: 0 0 0 6px rgb(11 74 61 / .9); }
 }
@@ -2134,7 +2006,7 @@ body.uppercase .phrase-card {
 .sched-row.annulled { background: var(--plum-fill); border-color: var(--plum); }
 .sched-row.annulled .sched-step .visual { opacity: .5; }
 .sched-row.annulled .sched-label { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--plum); color: var(--muted); }
-.sched-row.annulled .sched-check { border-color: var(--plum); color: var(--plum); background: #fff; }
+.sched-row.annulled .sched-check { border-color: var(--plum); color: var(--plum); background: var(--surface); }
 /* v10.74 (lot design D) : en mode enfant, l'étape annulée montre un cadenas, pas « Rétablir ». */
 .sched-row.annulled .sched-check.locked { background: transparent; border-style: dashed; font-size: 22px; }
 .chip-annulled { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: var(--plum-fill); color: var(--plum-ink); }
@@ -2147,8 +2019,8 @@ body.uppercase .phrase-card {
 /* Pastilles d'interruption : Oui / Non / Attends / Aide / Blague. Elles parlent sans vider la phrase. */
 .quick-pills, .ask-pills { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--gap) 6px; scrollbar-width: none; }
 .quick-pills::-webkit-scrollbar, .ask-pills::-webkit-scrollbar { display: none; }
-.quick-pill, .ask-pill { flex: 0 0 auto; min-height: 44px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--brand); background: var(--surface); color: var(--brand); font: inherit; font-weight: 800; cursor: pointer; }
-.quick-pill:active, .ask-pill:active { transform: var(--press-transform); }
+.ask-pill { flex: 0 0 auto; min-height: 44px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--brand); background: var(--surface); color: var(--brand); font: inherit; font-weight: 800; cursor: pointer; }
+.ask-pill:active { transform: var(--press-transform); }
 .ask-pill { border-color: #2BA69B; color: #176B62; }
 .ask-pill.active { background: #176B62; border-color: #176B62; color: #fff; }
 @media (prefers-color-scheme: dark) { .ask-pill { color: #8FE0C4; } .ask-pill.active { background: #8FE0C4; color: #08231C; } }
@@ -2163,10 +2035,10 @@ body.uppercase .phrase-card {
 .clinic-search { padding: 0 var(--gap) var(--gap); }
 .clinic-search .row { display: flex; gap: 6px; }
 .clinic-search-input { flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
-.search-flash { box-shadow: 0 0 0 6px #FFD54F; }
+.search-flash, :root[data-theme] .search-flash { box-shadow: 0 0 0 6px #FFD54F !important; }
 
 /* Explorer 30 s : toutes les cartes visibles, les masquées estompées. */
-.explore-toggle.on { background: var(--brand); color: #fff; }
+.explore-toggle.on { background: var(--brand); color: var(--text-on-brand); }
 .grid.exploring .card.is-hidden { opacity: .62; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2176,10 +2048,6 @@ body.uppercase .phrase-card {
 /* ==== v10.16 : Espace thérapeute (cabinet multi-patients, fiches pseudonymisées) ==== */
 .home-adult.home-therapist { border-color: var(--brand); color: var(--brand); background: var(--soft); }
 .cabinet { display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap); }
-.cab-hero { background: linear-gradient(145deg, var(--soft), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
-.cab-hero h1 { margin: 0 0 6px; font-size: clamp(22px, 5vw, 30px); }
-.cab-hero p { margin: 0; color: var(--muted); }
-.cab-hero .cab-hero-tag { margin-top: 8px; color: var(--brand); font-weight: 700; }
 .cab-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cab-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .cab-kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -2189,27 +2057,16 @@ body.uppercase .phrase-card {
 .cab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 10px; }
 .cab-patient { text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 2px rgb(0 0 0 / .05); }
 .cab-patient:active { transform: var(--press-transform); }
-.cab-patient-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.cab-patient-top > div { display: flex; flex-direction: column; min-width: 0; }
-.cab-patient-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cab-patient-top small, .cab-code { color: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; }
+.cab-code { color: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; }
 .cab-avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; flex: none; }
 .cab-avatar.big { width: 62px; height: 62px; font-size: 34px; }
 .cab-weather { align-self: flex-start; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 800; background: var(--bg); color: var(--muted); white-space: nowrap; }
 .cab-weather.good { background: #E2F4EB; color: #1F6F5C; }
 .cab-weather.watch { background: #FFF1D6; color: #8A5A00; }
 .cab-weather.wait { background: #EDEBFA; color: #4B3E86; }
-.cab-patient-mid { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cab-ring { width: 82px; height: 82px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-.cab-ring-in { width: 64px; height: 64px; border-radius: 50%; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.cab-ring-in strong { font-size: 17px; }
-.cab-ring-in small { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
-.cab-await { width: 82px; height: 82px; border-radius: 50%; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px; color: var(--muted); flex: none; }
-.cab-await span { font-size: 20px; }
 .cab-spark { color: var(--brand); flex: 1; min-width: 0; }
 .cab-spark svg { width: 100%; height: auto; display: block; }
 .cab-spark.empty { color: var(--muted); text-align: center; }
-.cab-patient-foot { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 12px; }
 .cab-empty { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .cab-empty ol { text-align: start; max-width: 470px; margin: 0 auto; padding-inline-start: 20px; color: var(--muted); line-height: 1.55; }
 .cab-empty-emoji { font-size: 42px; }
@@ -2304,56 +2161,32 @@ body.uppercase .phrase-card {
 .talk-start .card.starter .label { font-size: clamp(16px, 4.4vw, 21px); font-weight: 800; padding-top: 2px; }
 .talk-start .card.starter[data-card-id="c-base-je-veux"] { background: linear-gradient(165deg, #FFFDF4, var(--soft)); }
 
-/* Après le premier mot, les départs s'effacent et une rangée rapide les remplace. */
+/* Après le premier mot, les départs s'effacent. */
 .talk.has-phrase .talk-start { display: none; }
-.talk-quick { display: none; gap: 6px; overflow-x: auto; padding: 0 var(--gap) 6px; scroll-snap-type: x proximity; }
-.talk.has-phrase .talk-quick { display: flex; }
-.talk-quick .card.small.quick-card { width: 82px; height: 88px; border-width: 4px; border-radius: 16px; scroll-snap-align: start; }
-.talk-quick .card.small.quick-card .label { font-size: 13px; }
 /* Rangées horizontales : la barre grise du navigateur n'a rien à faire sur un écran d'enfant. */
-.talk-quick, .talk-cats, .coach-tenses { scrollbar-width: none; -ms-overflow-style: none; }
-.talk-quick::-webkit-scrollbar, .talk-cats::-webkit-scrollbar, .coach-tenses::-webkit-scrollbar { display: none; }
-
-/* Deux aides côte à côte, compactes : elles ne doivent pas voler la place des mots. */
-.talk-fun { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--gap) 8px; }
-.talk-chip {
-  flex: 1 1 150px; max-width: 280px;
-  min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px;
-  border: 2px dashed #E0B030; border-radius: 999px;
-  background: #FFF8E1; color: #5A4300; padding: 6px 8px;
-  font-size: 12px; font-weight: 800; line-height: 1.15; text-align: center;
-}
-.talk-chip:active { transform: var(--press-transform); }
+.talk-cats, .coach-tenses { scrollbar-width: none; -ms-overflow-style: none; }
+.talk-cats::-webkit-scrollbar, .coach-tenses::-webkit-scrollbar { display: none; }
 
 /* Catégories : grandes tuiles illustrées, toujours visibles pendant le défilement. */
 .talk-cats {
-  display: flex; gap: 8px; overflow-x: auto; padding: 8px var(--gap);
+  display: flex; overflow-x: auto;
   position: sticky; top: 0; z-index: 6; background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .talk-cat {
-  flex: none; width: 82px; min-height: 70px; padding: 5px 4px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  border: 3px solid var(--cat); border-radius: 18px; background: var(--surface);
-  color: var(--text); font-size: 12px; font-weight: 800; line-height: 1.05; text-align: center;
-  box-shadow: 0 2px 0 rgb(0 0 0 / .08);
+  flex: none;
+  justify-content: center;
+  font-size: 12px; line-height: 1.05; text-align: center;
 }
-.talk-cat-emoji { font-size: 25px; line-height: 1; }
-.talk-cat-name { white-space: nowrap; font-size: 11px; }
-.talk-cat.active {
-  background: var(--cat); color: #fff; transform: translateY(-2px);
-  box-shadow: 0 3px 0 rgb(0 0 0 / .22), inset 0 0 0 3px rgb(255 255 255 / .45);
-}
-.talk-cat.active .talk-cat-name { background: rgb(0 0 0 / .22); border-radius: 999px; padding: 0 4px; }
+.talk-cat.active .talk-cat-name { border-radius: 999px; padding: 0 4px; }
 
-.talk-board-head { display: flex; align-items: center; gap: 8px; padding: 4px var(--gap) 6px; }
+.talk-board-head { align-items: center; gap: 8px; padding: 4px var(--gap) 6px; }
 .talk-board-emoji { font-size: 25px; line-height: 1; }
 .talk-board-title { margin: 0; font-size: 19px; line-height: 1.1; }
 .talk-board-count { margin-inline-start: auto; min-width: 30px; text-align: center; border-radius: 999px; background: var(--soft); color: var(--brand); font-size: 13px; font-weight: 800; padding: 3px 8px; }
-.talk .suggest-row { margin: 0 var(--gap) 8px; }
 .talk .grid { padding-top: 0; gap: 8px; }
 .talk .card:active { transform: var(--press-transform); }
-.talk.modeling .talk-start .card, .talk.modeling .talk-quick .card { outline: 2px dashed #FFB74D; outline-offset: -4px; }
+.talk.modeling .talk-start .card { outline: 2px dashed #FFB74D; outline-offset: -4px; }
 
 /* La forme conjuguée apparaît sur le verbe, au temps choisi. */
 .card-tense {
@@ -2372,7 +2205,7 @@ body.uppercase .phrase-card {
   border: 2px solid var(--line); background: var(--surface); color: var(--text);
   font-size: 13px; font-weight: 800;
 }
-.coach-tense.active { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 2px 0 rgb(0 0 0 / .16); }
+.coach-tense.active { background: var(--brand); border-color: var(--brand); color: var(--text-on-brand); box-shadow: 0 2px 0 rgb(0 0 0 / .16); }
 .coach-sentence {
   width: 100%; min-height: 46px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
   padding: 6px 11px; border: 2px solid #FFD54F; border-radius: 16px;
@@ -2382,12 +2215,7 @@ body.uppercase .phrase-card {
 .coach-sentence small { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 
 /* Tous les outils adulte derrière un seul bouton. */
-.talk-adult { margin: 4px var(--gap) 0; }
-.talk-adult > summary {
-  list-style: none; display: inline-flex; align-items: center; min-height: 44px;
-  padding: 6px 14px; border: 2px solid var(--line); border-radius: 999px;
-  background: var(--surface); font-size: 14px; font-weight: 800; color: var(--brand);
-}
+.talk-adult > summary { border: 2px solid var(--line); border-radius: 999px; background: var(--surface); }
 .talk-adult > summary::-webkit-details-marker { display: none; }
 .talk-adult[open] {
   display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 12px;
@@ -2398,36 +2226,25 @@ body.uppercase .phrase-card {
 .talk-adult .model-toggle { align-self: flex-start; }
 
 @media (max-width: 600px) {
-  .talk-start { gap: 6px; }
-  .talk-start .card.starter { border-width: 3px; border-radius: 16px; }
-  .talk-cat { width: 74px; min-height: 64px; border-width: 3px; }
-  .talk-cat-emoji { font-size: 22px; }
   .talk-board-title { font-size: 17px; }
-  .coach-tense { min-height: 44px; padding: 4px 8px; font-size: 12px; }
-  .coach-sentence strong { font-size: 14px; }
-  .talk-quick .card.small.quick-card { width: 76px; height: 84px; }
 }
 
 @media (prefers-color-scheme: dark) {
-  .talk-chip { background: #2A2313; border-color: #8A6D2B; color: var(--text); }
   .coach-tense.active { color: #08231C; }
   .coach-sentence { background: var(--surface); border-color: #8A6D2B; }
   .talk-start .card.starter[data-card-id="c-base-je-veux"] { background: var(--surface); }
-  .talk-cat.active { color: #08231C; }
-  .talk-cat.active .talk-cat-name { background: rgb(255 255 255 / .55); }
   .card-tense { background: #1B362C; color: #8FE0C4; }
 }
 
 /* Option « TEXTE EN MAJUSCULES » : les nouveaux libellés suivent aussi. */
 body.uppercase .talk-cat,
 body.uppercase .coach-tense,
-body.uppercase .coach-sentence strong,
-body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
+body.uppercase .coach-sentence strong { text-transform: uppercase; letter-spacing: .04em; }
 
 /* ============================================================
    v10.22 (Lot 2) — Habillage « SCOLAIRE » : la page devient un cahier.
    Petits carreaux bleutés, fiches à bords nets, titres soulignés d'un
-   double filet et marge rouge à l'entrée de la grille. La charte
+   double filet et marge ocre à l'entrée de la grille. La charte
    sensorielle reste tenue : couleurs douces, aucun clignotement, aucun
    mouvement brusque. Le sens de lecture suit <html dir="rtl">.
    ============================================================ */
@@ -2457,7 +2274,7 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
   padding-bottom: 6px;
 }
 
-/* Marge rouge du cahier, à l'entrée de la grille (suit le sens de lecture). */
+/* Marge ocre du cahier, à l'entrée de la grille (suit le sens de lecture). */
 :root[data-theme="scolaire"] .grid { border-inline-start: 3px solid var(--margin-line); padding-inline-start: calc(var(--gap) + 4px); }
 
 /* Fiches-élève : bords nets + légère ombre « feuille posée sur le bureau ». */
@@ -2470,7 +2287,6 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
 
 /* ---------- Sens de lecture de droite à gauche (arabe) ---------- */
 [dir="rtl"] .toilet b { right: auto; left: 4px; }
-[dir="rtl"] .mini-lock { right: auto; left: 6px; }
 [dir="rtl"] .badge.video { right: auto; left: 6px; }
 [dir="rtl"] .badge.hidden-badge { left: auto; right: 6px; }
 [dir="rtl"] .photo-btn { right: auto; left: -6px; }
@@ -2497,6 +2313,8 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
 [dir="rtl"] :is(.label, .btn, .tab, .section-tile, .card .label, .talk-board-title, .home-tile strong, .goal-title) {
   letter-spacing: 0;
 }
+/* Lot AL (C01-18) : tout le reste aussi (mot modèle, titres, étiquettes) : une écriture attachée n'a jamais d'écart. */
+[dir="rtl"] body, [dir="rtl"] body *, :lang(ar) { letter-spacing: 0 !important; }
 /* Les six espaces gardent le même ordre physique dans les deux sens de lecture :
    les cartes ne se déplacent jamais d'un changement de langue. Le texte reste RTL. */
 [dir="rtl"] #spaces { direction: ltr; }
@@ -2509,7 +2327,7 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
   unicode-bidi: isolate;
 }
 /* Textes d'aide adulte à 15 px et interligne 1,45 (écrans Progrès, cabinet, hub). */
-:is(.screen-sub, .kpi-period, .status-legend, .hub-help, .chart-empty, .cab-search-count, .cab-search-empty) {
+:is(.kpi-period, .status-legend, .hub-help, .chart-empty, .cab-search-count, .cab-search-empty) {
   font-size: var(--text-adult);
   line-height: var(--leading-adult);
 }
@@ -2527,7 +2345,6 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
   border-color: #FFE600 !important;
 }
 
-
 /* ============ v10.23 : barre de mots rapides, langue jumelle, quadrillage des émotions ============ */
 
 /* Pépite 2 (Quick Fires) : les mots essentiels restent à l'écran, quoi qu'on lise.
@@ -2544,8 +2361,8 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
 .rail-help { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 /* Sur téléphone, le 🌈 flotte en bas à droite : la barre s'arrête avant son disque pour qu'un mot
    ne disparaisse jamais sous lui. */
-@media (max-width: 600px) { .talk-rail { padding-inline-end: 74px; } .rail-help { flex: 1 1 100%; } }
-.talk-rail .card.small.quick-card { width: 78px; height: 84px; border-width: 4px; border-radius: 16px; flex: none; }
+@media (max-width: 600px) { .rail-help { flex: 1 1 100%; } }
+.talk-rail .card.small.quick-card { width: 78px; height: 84px; border-width: 4px; flex: none; }
 .talk-rail .card.small.quick-card .label { font-size: 13px; }
 .rail-chip {
   flex: 1 1 96px; min-height: 52px; min-width: 44px; max-width: 190px; padding: 6px 8px;
@@ -2565,11 +2382,9 @@ body.uppercase .talk-chip { text-transform: uppercase; letter-spacing: .04em; }
   max-width: 100%; overflow-wrap: anywhere; white-space: normal;
 }
 @media (prefers-color-scheme: dark) { .card .twin-label { background: rgb(0 0 0 / .35); } }
-.strip-btn.twin { border-style: dashed; }
 
 /* Pépites 6 et 4 : le quadrillage 2×2 énergie / agréable, et les stratégies liées à la zone touchée. */
 .mood-meter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mood-axis { font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; }
 .mood-cell {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   min-height: 150px; padding: 10px 6px; border: 4px solid transparent; border-radius: 22px;
@@ -2621,7 +2436,6 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="contraste"] .auto-next-confetti { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="contraste"]) .auto-next { background: linear-gradient(135deg, #3A3320 0%, #1F3A2A 50%, #1E2F40 100%); } }
 
-
 /* ============================================================
    v10.55 — Thème Doux : neutres mats, repères de couleur discrets,
    aucune animation vive. Les couleurs vives restent disponibles.
@@ -2643,12 +2457,9 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   --plus: #4F6258;
   --minus: #6F5C48;
   --accent: #C9B273;
-  --tertiary: #7CA8C0;
-  --neutral: #5B544A;
   --cream: #FAF8F3;
   --terracotta: #C7996C;
   --ochre: #665846;
-  --warning-ochre: #665846;
   --pastel-verb: #E2EBE3;
   --pastel-social: #E7DEE2;
   --pastel-noun: #E1ECF3;
@@ -2662,19 +2473,18 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   --doux-blue: #E1ECF3;
   --doux-green: #E2EBE3;
   --doux-pink: #E7DEE2;
-  --doux-lilac: #E4DFE9;
   --doux-orange: #EDE2D2;
 }
 :root[data-theme="doux"] body { background: var(--bg); color: var(--text); }
-:root[data-theme="doux"] :is(.view, .screen, .talk-board, .home, .print-area) { background: var(--bg); color: var(--text); }
-:root[data-theme="doux"] :is(.card-box, .home-hello, .home-tile, .home-lang, .home-adult, .utterance-panel, .section-tile, .friend-banner, .big-card, .reminder, .choice, .toilet, .lock, .nour-says, dialog, .admin-summary-card) {
+:root[data-theme="doux"] :is(.view, .screen, .home, .print-area) { background: var(--bg); color: var(--text); }
+:root[data-theme="doux"] :is(.card-box, .home-hello, .home-tile, .home-adult, .utterance-panel, .section-tile, .friend-banner, .big-card, .reminder, .choice, .toilet, .lock, .nour-says, dialog) {
   background: var(--surface) !important;
   color: var(--text) !important;
   border-color: var(--line);
   box-shadow: none;
 }
-:root[data-theme="doux"] :is(.note, small, .home-tile small, .home-hello-text small) { color: var(--muted); }
-:root[data-theme="doux"] :is(.home-tile strong, .home-hello-text strong, .friend-speech, .friend-sub, .section-tile span) { color: var(--text); }
+:root[data-theme="doux"] :is(.note, small, .home-tile small) { color: var(--muted); }
+:root[data-theme="doux"] :is(.home-tile strong, .friend-speech, .friend-sub, .section-tile span) { color: var(--text); }
 :root[data-theme="doux"] :is(.tile-talk, .tile-play, .tile-day, .tile-feel, .tile-clinic) { background: var(--surface); border-color: var(--line); transform: none; }
 :root[data-theme="doux"] :is(.tile-talk, .tile-day) { border-top: 5px solid #C9B273; }
 :root[data-theme="doux"] :is(.tile-play, .tile-feel, .tile-clinic) { border-top: 5px solid #80B382; }
@@ -2684,7 +2494,19 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   border-color: var(--line);
   box-shadow: none;
 }
-:root[data-theme="doux"] .spaces { background: var(--bg); border-top-color: var(--line); }
+:root[data-theme="doux"] .spaces { border-top-color: var(--line); }
+/* Lot AL (C01-13, C02-15) : un bouton allumé (Je montre, Explorer, ralenti, épingle, qui écrit, micro) se voit de nouveau :
+   la règle des boutons, juste au-dessus, est plus forte que celle de l'état. */
+:root[data-theme="doux"] :is(.btn.ghost.active, .tip-pin.active, .carnet-who-btn.active, .model-toggle.on, .explore-toggle.on, .ask-pill.active) {
+  background: var(--soft);
+  border-color: var(--brand);
+}
+:root[data-theme="doux"] .btn.recording { border-color: var(--danger); color: var(--danger); }
+/* Lot AL (C01-02) : la bonne réponse, l'aide, la démonstration et le choix posé ressortent aussi en Doux. */
+:root[data-theme="doux"] .choice:is(.picked, .choice-demo) { border-color: var(--brand); outline: 4px solid var(--brand); outline-offset: 1px; }
+:root[data-theme="doux"] .choice.hint { border-color: var(--amber); outline: 4px solid var(--amber); outline-offset: 1px; }
+:root[data-theme="doux"] .choice.right { background: var(--success-fill) !important; border-color: var(--brand); outline: 3px solid var(--brand); outline-offset: -3px; }
+:root[data-theme="doux"] .big-card.lit { background: var(--soft) !important; border-color: var(--brand); }
 :root[data-theme="doux"] :is(.space-btn.active, .btn.primary, .seg button.active, .seg button[aria-pressed="true"], .strip-btn.play) {
   background: var(--soft) !important;
   color: var(--text) !important;
@@ -2693,13 +2515,12 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 /* v10.69 : le thème doux posait border-color sans épaisseur — le bouton principal se fondait
    dans le fond (même --soft). Un liseré de 2 px rend l'action à nouveau repérable, sans couleur vive. */
 :root[data-theme="doux"] .btn.primary { border: 2px solid var(--brand); font-weight: 600; }
-:root[data-theme="doux"] .talk-cat { border-color: var(--line); background: var(--surface); color: var(--text); transform: none; }
-:root[data-theme="doux"] .talk-cat:not(.active) { --cat: var(--line); border-color: var(--line); background: var(--surface); color: var(--text); }
+:root[data-theme="doux"] .talk-cat { transform: none; }
+:root[data-theme="doux"] .talk-cat:not(.active) { --cat: var(--line); }
 :root[data-theme="doux"] .talk-cat[data-cat="lieux"] { --cat-soft: #74B4AE; }
 :root[data-theme="doux"] .tab:not(.active) { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: none; }
 :root[data-theme="doux"] .tab.active { background: var(--soft); border-color: var(--brand); color: var(--text); background-image: none; box-shadow: none; }
-:root[data-theme="doux"] .talk-cat.active { --cat: var(--cat-soft); background: var(--cat-soft); border-color: var(--cat-soft); color: var(--text); transform: none; box-shadow: none; }
-:root[data-theme="doux"] .talk-cat.active .talk-cat-name { background: transparent; color: var(--text); }
+:root[data-theme="doux"] .talk-cat.active { --cat: var(--cat-soft); box-shadow: none; }
 :root[data-theme="doux"] #btn-clear { background: var(--surface); color: var(--danger); border-color: var(--line); }
 /* v10.78 : en schéma sombre du téléphone, --danger devient un prune clair et le ✕ tombait à
    2,22 de contraste sur la surface crème. Les boutons de bande non « play » prennent donc
@@ -2708,34 +2529,29 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="doux"] .strip-btn:not(.play) {
   color: var(--text);
 }
-:root[data-theme="doux"] #btn-clear.holding::after { background: rgb(122 102 80 / .12); }
 :root[data-theme="doux"] .card { background: var(--surface); border-color: var(--gram-soft, #8A8175); box-shadow: none; }
 :root[data-theme="doux"] :is(.card:focus-visible, .card.scan-active, .wiggle-soft) { outline: 3px solid var(--brand) !important; outline-offset: 2px !important; box-shadow: none !important; }
 :root[data-theme="doux"] :is(.strip-btn.play, .strip-btn.play:active) { box-shadow: none; }
 :root[data-theme="doux"] .card::before { background: var(--cat-soft, transparent); }
-:root[data-theme="doux"] .card :is(.label, .card-label, .word) { color: var(--text); }
-:root[data-theme="doux"] .grid { --cat-board: var(--cat-soft, #C9B273); }
-:root[data-theme="doux"] .talk > .board-scroll > .grid { box-shadow: inset 0 0 0 3px var(--cat-soft, var(--line)); }
+:root[data-theme="doux"] .card :is(.label, .word) { color: var(--text); }
 :root[data-theme="doux"] :is(.talk-start .card.starter, .aac-print-card, .keyring-card, .keyring-badge) { background: var(--surface) !important; border-color: var(--gram-soft, #8A8175); box-shadow: none; }
 :root[data-theme="doux"] .aac-print-cat h3 { color: var(--text) !important; border-bottom-color: var(--cat-soft, var(--line)) !important; }
 :root[data-theme="doux"] .keyring-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3mm; border-radius: 4mm 4mm 0 0; background: var(--cat-soft, #8A8175); }
-:root[data-theme="doux"] .legend i { background: var(--gram-soft, #8A8175) !important; }
-:root[data-theme="doux"] :is(.place-head, .card.place-tile, .place-picker) { --place-soft: #74B4AE; border-color: var(--place-soft); box-shadow: none; }
+:root[data-theme="doux"] :is(.place-head, .card.place-tile) { --place-soft: #74B4AE; border-color: var(--place-soft); box-shadow: none; }
 :root[data-theme="doux"] .place-head { background: var(--surface); color: var(--text); }
-:root[data-theme="doux"] :is(.category-chip, .cat-badge, .lex-cat, .lexique-category) { color: var(--muted); border-color: var(--line); background: var(--surface); }
 :root[data-theme="doux"] :is(.talk-rail, .rail-chip) { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: none; }
-:root[data-theme="doux"] :is(.auto-next, .auto-next-btn, .calm-field, .garden, .cab-hero) { background: var(--surface) !important; border-color: var(--line); box-shadow: none; }
+:root[data-theme="doux"] :is(.auto-next, .calm-field, .garden) { background: var(--surface) !important; border-color: var(--line); box-shadow: none; }
 :root[data-theme="doux"] :is(.calm-bubble, .balloon, .tt-disc, .bubble-fill, .latency-bar span) { background: var(--doux-blue) !important; box-shadow: none; }
 :root[data-theme="doux"] .auto-next-confetti { display: none; }
 :root[data-theme="doux"] :is(.screen-head h2, .screen > h2) { background: none; color: var(--text); border-bottom-color: var(--line); }
 :root[data-theme="doux"] :is(.home-tile, .home-hello, .card-box, .btn, .tab, .talk-cat, .rail-chip)::before,
-:root[data-theme="doux"] :is(.home-tile, .home-hero, .cab-hero)::after { content: none; }
-:root[data-theme="doux"] :is(.tile-talk, .tile-play, .tile-day, .tile-feel, .tile-clinic, .home-hello, .home-lang, .home-adult, .card-box, .admin-summary-card, .cab-hero, .talk-start .card.starter, .calm-field, .garden, .auto-next, .scene, .scene-card, .balloon, .calm-bubble, .tt-disc, .bubble-fill, .latency-bar span, .tab.active) {
+:root[data-theme="doux"] .home-tile::after { content: none; }
+:root[data-theme="doux"] :is(.tile-talk, .tile-play, .tile-day, .tile-feel, .tile-clinic, .home-hello, .home-adult, .card-box, .talk-start .card.starter, .calm-field, .garden, .auto-next, .scene, .scene-card, .balloon, .calm-bubble, .tt-disc, .bubble-fill, .latency-bar span, .tab.active) {
   background-image: none !important;
 }
-:root[data-theme="doux"] :is(.error, .error-text, .danger, .warning, .invalid, [role="alert"]) { color: var(--danger) !important; background: var(--doux-orange) !important; border-color: var(--danger) !important; }
-:root[data-theme="doux"] :is(.visual.buddy, .visual > img.visual-picto, .sched-check, .photo-btn, .star-bar, .garden-btn, .clinic-canvas-wrap, .qr-wrap, .magic-url, .key-code) { background: var(--surface); }
-:root[data-theme="doux"] :is(.visual.buddy, .photo-btn, .star-bar, .garden-btn, .garden-btn:active, .skip-link, .clinic-tile, .clinic-life, .cab-patient, .invite-result-card.highlight, .wizard-dialog, .kid-modal, .echo-cue, .search-flash) { box-shadow: none; }
+:root[data-theme="doux"] :is(.danger, [role="alert"]) { color: var(--danger) !important; background: var(--doux-orange) !important; border-color: var(--danger) !important; }
+:root[data-theme="doux"] :is(.visual.buddy, .visual > img.visual-picto, .sched-check, .photo-btn, .star-bar, .garden-btn, .clinic-canvas-wrap, .magic-url, .key-code) { background: var(--surface); }
+:root[data-theme="doux"] :is(.visual.buddy, .photo-btn, .star-bar, .garden-btn, .garden-btn:active, .skip-link, .clinic-tile, .clinic-life, .cab-patient, .wizard-dialog, .kid-modal, .echo-cue) { box-shadow: none; }
 :root[data-theme="doux"] .garden-btn { background: var(--soft); color: var(--brand); }
 :root[data-theme="doux"] :is(.garden-ico, .garden-num) { color: var(--brand); }
 :root[data-theme="doux"] .kid-star { color: var(--muted); opacity: 1; }
@@ -2747,7 +2563,6 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="doux"] :is(.toilet, .social-card, .pecs-hand) { border-color: var(--terracotta); }
 :root[data-theme="doux"] .flamingo-count { color: var(--terracotta); }
 :root[data-theme="doux"] :is(.btn.danger, .backup-age.late, .magnet.vowel, .status-pill.pending, .chip-annulled, .key-code, .chip-surprise) { color: var(--danger); }
-:root[data-theme="doux"] .btn.danger { background: var(--danger); color: var(--surface); border-color: var(--danger); }
 :root[data-theme="doux"] .magnet.vowel { border-color: var(--danger); }
 :root[data-theme="doux"] .rate-minus { background: var(--doux-orange); color: var(--danger); border-color: var(--danger); }
 :root[data-theme="doux"] .status-pill.pending { background: var(--doux-yellow); }
@@ -2781,6 +2596,17 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   animation: none !important;
   transition: none !important;
 }
+/* Lot AL (C01-04) : les repères de temps continuent d'avancer, comme pour un téléphone en « mouvement réduit » :
+   sans eux, le sablier était vide dès le début. La respiration garde son mouvement lent, sauf si la famille le refuse. */
+:root[data-theme="doux"] .hourglass-fill:not(.no-anim) { transition: transform var(--hourglass-s, 4s) linear !important; }
+:root[data-theme="doux"] .bubble-fill { animation: bubble-drain var(--bubble-s, 10s) linear forwards !important; }
+:root[data-theme="doux"] .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) linear both !important; }
+:root[data-theme="doux"] .lock.holding::after { animation: fill 3s linear forwards !important; }
+:root[data-theme="doux"] .dwell-ring-bar { transition: width var(--dwell-ms, 1200ms) linear !important; }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="doux"]:not(.motion-reduced) .calm-overlay .calm-circle { transition: transform 4s ease-in-out !important; }
+  :root[data-theme="doux"]:not(.motion-reduced) .breath-circle { animation: calm-breath 6s ease-in-out infinite !important; }
+}
 @media print {
   .reading-filter { display: none; }
 }
@@ -2790,11 +2616,10 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 :root[data-theme="doux"] .lexique-cat-dot { background: var(--cat-soft, #8A8175); }
 
 /* ============================================================
-   v10.25 — Thèmes : « Cahier d'école » (par défaut), « Simple », « Noir et blanc ».
+   v10.25 — Thèmes : « Cahier d'école », « Simple », « Noir et blanc ». Le thème de départ est « Doux » (theme-boot.js).
    Cahier d'école : la phrase s'écrit sur une ardoise, les grandes tuiles
    de l'accueil sont des post-it, le bonjour est une page lignée tenue par
-   un trombone, la barre du bas est une trousse et l'onglet actif est
-   surligné au feutre jaune. Charte sensorielle tenue : aucun rouge vif,
+   un trombone et l'onglet actif est surligné au feutre jaune. Charte sensorielle tenue : aucun rouge vif,
    aucun mouvement, aucun clignotement ; les couleurs de rôle des cartes
    (clé de Fitzgerald) ne changent jamais.
    ============================================================ */
@@ -2803,12 +2628,11 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   --slate-edge: #B98A5A;   /* cadre en bois */
   --chalk: #F4F1E6;        /* craie */
   --highlight: #FFE45C;    /* surligneur */
-  --kraft: #EADCC3;        /* trousse en toile */
   --pi-yellow: #FFE58A; --pi-green: #C4E8C2; --pi-blue: #C3DEF7; --pi-pink: #F8CFDD; --pi-lilac: #DCD0F4;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="scolaire"] {
-    --slate: #22332D; --slate-edge: #6B5035; --chalk: #EDEAE0; --highlight: #6E6118; --kraft: #2A2620;
+    --slate: #22332D; --slate-edge: #6B5035; --chalk: #EDEAE0; --highlight: #6E6118;
     --pi-yellow: #4A4120; --pi-green: #25402A; --pi-blue: #213A52; --pi-pink: #4A2A36; --pi-lilac: #352E4C;
   }
 }
@@ -2819,12 +2643,9 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   /* cadre en bois dessiné par une ombre : la largeur de l'ardoise ne change pas, rien ne passe à la ligne */
   box-shadow: 0 0 0 4px var(--slate-edge), 0 4px 8px 2px rgb(0 0 0 / .18);
 }
-:root[data-theme="scolaire"] .strip-btn { background: rgb(255 255 255 / .12); color: var(--chalk); }
+:root[data-theme="scolaire"] .strip.empty .strip-cards::before { color: var(--chalk); } /* Lot AL (C01-08) : l'invite était écrite en gris foncé sur l'ardoise */
 :root[data-theme="scolaire"] .strip-btn.play { background: var(--chalk); color: var(--slate); }
-:root[data-theme="scolaire"] .strip-btn.lang { color: var(--chalk); border-color: var(--chalk); background: transparent; }
 :root[data-theme="scolaire"] .strip.empty .strip-btn:not(.lang):not(.undo) { opacity: .4; }
-/* Les boutons Toilettes, Calme et cadenas : des étiquettes de papier épais. */
-:root[data-theme="scolaire"] :is(.toilet, .calm-btn, .lock) { border-radius: 12px; box-shadow: 0 2px 0 rgb(0 0 0 / .1); }
 
 /* --- Bonjour : une page lignée, marge à gauche, tenue par un trombone --- */
 :root[data-theme="scolaire"] .home-hello {
@@ -2843,12 +2664,6 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   :root[data-theme="scolaire"] .home-hello { background-color: #1E2522; background-image:
     linear-gradient(90deg, transparent 12px, #4A3B2C 12px, #4A3B2C 14px, transparent 14px),
     repeating-linear-gradient(transparent 0 27px, #2C3833 27px 28px); }
-  :root[data-theme="scolaire"] .home-hello-text { color: var(--text); }
-}
-
-/* --- La langue : une étiquette de cahier --- */
-:root[data-theme="scolaire"] .home-lang {
-  border: 2px dashed #9AA7B4; border-radius: 6px; background: var(--surface); box-shadow: 0 2px 0 rgb(0 0 0 / .06);
 }
 
 /* --- Les grandes tuiles de l'accueil : des post-it collés de travers --- */
@@ -2887,12 +2702,6 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 /* --- Boîtes de réglages : fiches bristol avec une marge --- */
 :root[data-theme="scolaire"] .card-box { border-radius: 6px; border-top: 5px solid #A9C8E8; box-shadow: 0 1px 0 rgb(0 0 0 / .05), 0 4px 10px rgb(0 0 0 / .06); }
 
-/* --- La barre du bas : une trousse ; l'espace ouvert est surligné --- */
-:root[data-theme="scolaire"] .spaces { background: var(--kraft); border-top: 3px dashed rgb(0 0 0 / .18); }
-:root[data-theme="scolaire"] .space-btn { border-radius: 8px; box-shadow: 0 2px 0 rgb(0 0 0 / .1); }
-:root[data-theme="scolaire"] .space-btn.active { background: var(--highlight); color: #2B2600; border-color: #C9A800; }
-@media (prefers-color-scheme: dark) { :root[data-theme="scolaire"] .space-btn.active { color: #FFF8D0; border-color: #C9A800; } }
-
 /* --- Mots rapides : de vrais post-it jaunes --- */
 :root[data-theme="scolaire"] .rail-chip {
   border: 0; border-radius: 2px 2px 10px 2px; background: #FFF1A8; color: #4A3B00;
@@ -2903,11 +2712,8 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 
 /* ---------- Barre des mots rapides : plus compacte sur téléphone (elle cachait un tiers de l'écran) ---------- */
 @media (max-width: 600px) {
-  .talk-rail { gap: 8px; padding: 6px 70px 6px 8px; }
   .rail-help { gap: 8px; min-width: 0; width: 100%; }
-  .rail-chip { flex: 1 1 0; min-width: 44px; max-width: none; min-height: 44px; font-size: 12px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 36px; }
-  .talk-rail .card.small.quick-card { width: 64px; height: 66px; }
-  .talk-rail .card.small.quick-card > .visual { --vs: 28px; }
+  .rail-chip { flex: 1 1 0; min-width: 44px; max-width: none; font-size: 12px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 }
 
 /* ============================================================
@@ -2927,39 +2733,47 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   --plum: #F0C6E0; --plum-fill: #1A1A1A; --plum-ink: #FFE3F4;
   --success: #7FE3B8; --success-fill: #1A1A1A; --success-ink: #C9F7E2;
   --info: #A9CCE8; --info-fill: #1A1A1A; --info-ink: #DCEAF4;
-  --danger: var(--plum); --warning-ochre: #FFE600;
-  --sunshine: #FFE600; --sky: #A9CCE8;
+  --danger: var(--plum);
+  --sunshine: #FFE600;
+  /* Lot AL (C01-07, C02-09) : sans elles, ces fonds restaient clairs sous un texte blanc. */
+  --paper: #000; --accent-soft: #1A1A1A;
+  --pastel-verb: #1A1A1A; --pastel-social: #1A1A1A; --pastel-noun: #1A1A1A; --pastel-place: #1A1A1A;
   --tile-shadow: none; --tile-shadow-pressed: none; --modal-shadow: none;
 }
 :root[data-theme="contraste"] body { background: #000; color: #FFF; }
 :root[data-theme="contraste"] .view { background: #000; }
 :root[data-theme="contraste"] *, :root[data-theme="contraste"] *::before, :root[data-theme="contraste"] *::after { box-shadow: none !important; text-shadow: none !important; }
-:root[data-theme="contraste"] :is(.home-hello, .home-tile, .home-lang, .home-adult, .card-box, .space-btn, .tab, .toilet, .calm-btn, .lock, .nour-says, .rail-chip, .talk-rail, .btn, .reminder, .ask-pill, .choice, .big-card, dialog, .section-tile, .friend-banner, .star-bar, .talk-start .card.starter, .seg button) {
+:root[data-theme="contraste"] :is(.home-hello, .home-tile, .home-adult, .card-box, .space-btn, .tab, .toilet, .calm-btn, .lock, .nour-says, .rail-chip, .talk-rail, .btn, .reminder, .ask-pill, .choice, .big-card, dialog, .section-tile, .friend-banner, .star-bar, .seg button) {
   background: #000 !important; color: #FFF !important; border: 3px solid #FFF !important; transform: none !important;
 }
-:root[data-theme="contraste"] :is(.home-hello-text, .home-hello-text strong, .home-tile strong, .home-tile small, h2, h3, .note, .pb-title, .hub-title) { color: #FFF !important; }
+/* Lot AL (C01-03, C02-30) : règle à part. Dans la liste ci-dessus, ce sélecteur plus fort empêchait tout bouton choisi de passer en jaune. */
+:root[data-theme="contraste"] .talk-start .card.starter { background: #000 !important; color: #FFF !important; border: 3px solid #FFF !important; transform: none !important; }
+:root[data-theme="contraste"] :is(.home-tile strong, .home-tile small, h2, h3, .note, .pb-title, .hub-title) { color: #FFF !important; }
 :root[data-theme="contraste"] .home-tile small { opacity: 1; }
 :root[data-theme="contraste"] :is(.friend-speech, .friend-sub, .section-tile span) { color: #FFF !important; }
 :root[data-theme="contraste"] .friend-banner-text strong { color: #FFE600 !important; }
-:root[data-theme="contraste"] :is(.space-btn.active, .tab.active, .strip-btn.play, .btn.primary, .seg button.active, .seg button[aria-pressed="true"]) { background: #FFE600 !important; color: #000 !important; border-color: #FFE600 !important; }
+:root[data-theme="contraste"] .child-here { color: var(--success-ink); }
+:root[data-theme="contraste"] .chip.todo { color: var(--muted); }
+:root[data-theme="contraste"] :is(.space-btn.active, .tab.active, .strip-btn.play, .btn.primary, .btn.active, .btn.recording, .model-toggle.on, .explore-toggle.on, .ask-pill.active, .coach-tense.active, .seg button.active, .seg button[aria-pressed="true"]) { background: #FFE600 !important; color: #000 !important; border-color: #FFE600 !important; }
+:root[data-theme="contraste"] :is(.space-btn.active, .tab.active, .btn.primary, .btn.active, .btn.recording, .seg button.active) * { color: inherit !important; }
+:root[data-theme="contraste"] #spaces .space-btn.active { background: #FFE600 !important; color: #000 !important; border-color: #FFE600 !important; }
+:root[data-theme="contraste"] .choice:is(.right, .picked, .choice-demo) { border-color: #FFE600 !important; outline: 4px solid #FFE600; }
+:root[data-theme="contraste"] .choice.hint { border-style: dashed !important; border-color: #FFE600 !important; outline: 4px dashed #FFE600; }
+:root[data-theme="contraste"] .big-card.lit { border-color: #FFE600 !important; }
+/* Lot AL (C01-07) : cartes à fond pâle écrit en dur ; le texte de ce thème est blanc, elles passent en noir. */
+:root[data-theme="contraste"] :is(.level-bar, .model-line, .suggest-row, .key-vault-box, .invite-result-card, .tsara-box, .soft-green, .coach-sentence, .friend-reward-card, .album-friend-card, .garden, .sched-stars) { background: #000; color: #FFF; border-color: #FFF; }
 :root[data-theme="contraste"] .strip { background: #000; outline: 3px solid #FFF; outline-offset: -3px; }
-:root[data-theme="contraste"] .strip-btn { background: #000; color: #FFF; border: 2px solid #FFF; }
+:root[data-theme="contraste"] .strip-btn { border: 2px solid #FFF; }
 :root[data-theme="contraste"] .card { background: #000; }
 :root[data-theme="contraste"] .card .label { color: #FFF; }
 :root[data-theme="contraste"] .card > .visual > img, :root[data-theme="contraste"] .card > img { background: #FFF; }
-:root[data-theme="contraste"] .spaces { background: #000; border-top: 3px solid #FFF; }
 :root[data-theme="contraste"] :focus-visible { outline: 4px solid #FFE600 !important; outline-offset: 2px; }
 :root[data-theme="contraste"] :is(input, select, textarea) { background: #000; color: #FFF; border: 2px solid #FFF; }
-:root[data-theme="contraste"] a { color: #FFE600; }
-
-/* v10.25 : en mode sombre, le titre « Atelier Orthophonie » était écrit gris foncé sur fond sombre (illisible). */
-@media (prefers-color-scheme: dark) { .ortho-tile { color: var(--text); } }
+:root[data-theme="contraste"] a:not(.skip-link) { color: #FFE600; }
 
 /* ============================================================
    v10.29 — Écran Parler sur téléphone (retour d'Aziz, iPhone) :
-   1. La phrase a sa propre ligne, pleine largeur, avec ▶ à côté ; les autres boutons
-      (⌫ ✕ langue, Toilettes, Calme, cadenas) passent sur une seule ligne fine dessous.
-      Le 🌈 ne flotte plus par-dessus les cartes.
+   1. La phrase et ses boutons : voir css/lot-i-coque.css, qui a repris leur mise en page.
    2. La barre des mots rapides ne répète plus Oui / Non tant que les six grands mots
       du début sont à l'écran ; ensuite, ses six cartes tiennent sur une ligne, sans défiler.
    ============================================================ */
@@ -2967,45 +2781,17 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 /* Sur téléphone, une seule ligne à la fois : les trois aides avant la phrase, les six mots rapides pendant. */
 @media (max-width: 600px) { .talk.has-phrase .talk-rail .rail-help { display: none; } }
 @media (max-width: 600px) {
-  :root .top { flex-wrap: wrap; gap: 8px; padding: 6px 8px; align-items: stretch; }
-  :root .top > .strip { display: contents; }
-  :root .top::after { content: ''; order: 3; flex: 0 0 100%; height: 0; margin-top: -6px; }
-  :root .top #strip-cards {
-    order: 1; flex: 1 1 0; min-width: 0; min-height: 66px; align-items: center; gap: 8px; padding: 4px 6px;
-    background: var(--surface); border: 2px solid var(--line); border-radius: 14px; box-shadow: inset 0 2px 4px rgb(0 0 0 / .06);
-  }
   :root[data-theme="scolaire"] .top #strip-cards { background: var(--slate); border: 0; box-shadow: 0 0 0 3px var(--slate-edge); }
   :root[data-theme="contraste"] .top #strip-cards { background: #000; border: 2px solid #FFF; }
-  :root .top .strip-cards .card.small { width: 58px; height: 58px; }
-  :root .top .strip-cards .card.small > .visual { --vs: 26px; }
-  :root .top .strip-cards .card.small .label { font-size: 11px; }
-  :root .top #btn-play { order: 2; flex: 0 0 64px; width: 64px; height: auto; min-height: 66px; font-size: 26px; border-radius: 14px; }
-  :root .top :is(#btn-back, #btn-clear, #btn-lang, #btn-twin, #toilet, #calm, #lock) {
-    order: 4; flex: 1 1 0; min-width: 0; width: auto; height: 46px; min-height: 46px; position: static;
-    border-radius: 12px; box-shadow: none;
-  }
-  :root[data-theme] .top :is(#btn-back, #btn-clear) { background: var(--surface); color: var(--text); border: 2px solid var(--line); }
-  :root[data-theme] .top :is(#btn-lang, #btn-twin) { background: var(--surface); color: var(--brand); border: 2px solid var(--brand); }
-  :root[data-theme="contraste"] .top :is(#btn-back, #btn-clear, #btn-lang, #btn-twin) { background: #000; color: #FFF; border-color: #FFF; }
-  :root .top #toilet { flex: 1.7 1 0; flex-direction: row; gap: 4px; font-size: 20px; border-width: 3px; padding: 0 4px; }
-  :root .top #toilet span { font-size: 10.5px; line-height: 1.1; margin: 0; text-align: start; }
-  :root .top #calm { order: 5; display: flex; border-width: 3px; font-size: 22px; border-radius: 12px; }
-  :root .top #calm span { display: none; }
-  :root .top #lock { order: 6; font-size: 20px; }
+  :root .top :is(#btn-back, #btn-clear, #btn-lang, #btn-twin, #toilet, #calm, #lock) { min-width: 0; }
   /* La barre des mots rapides : plus de marge réservée au 🌈, six cartes sur une ligne. */
   .talk-rail { padding: 6px 8px; gap: 8px; }
   .talk-rail .rail-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; overflow: visible; flex: 1 1 100%; }
-  .talk-rail .card.small.quick-card { width: auto; min-width: 0; max-width: 100%; height: 60px; padding: 2px; border-width: 3px; border-radius: 12px; overflow: hidden; }
+  .talk-rail .card.small.quick-card { width: auto; min-width: 0; max-width: 100%; height: 60px; padding: 2px; border-width: 3px; overflow: hidden; }
   .talk-rail .card.small.quick-card > .visual { --vs: 26px; }
   .talk-rail .card.small.quick-card .label { font-size: 11px; }
   .talk-rail .rail-chip { min-height: 44px; line-height: 32px; }
   /* Temps du verbe + phrase entendue : une ligne fine au lieu de deux gros blocs. */
-  .morph-slot { padding: 2px 8px 0; }
-  .morph-bar { gap: 4px; }
-  .morph-tense-btn { min-height: 36px; padding: 2px 8px; font-size: 12.5px; }
-  .morph-sentence-preview { min-height: 36px; padding: 3px 10px; border-radius: 12px; }
-  .morph-sentence-preview strong { font-size: 14px; }
-  .morph-sentence-preview small { font-size: 11.5px; }
 }
 
 /* ============================================================
@@ -3023,25 +2809,9 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   body:not(.parent) .view:has(> .talk:not(.modeling)) { overflow: hidden; display: flex; flex-direction: column; }
   .view > .talk { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 4px 0 0; }
   .view > .talk > * { flex: 0 0 auto; }
-  .talk > .friend-banner, .talk > .board-scroll > .talk-rail, .talk > .talk-quick, .talk > .talk-board-head { display: none !important; }
-  /* Mots de base : six cartes sur une ligne, même après « Je veux ». */
-  .talk > .talk-start, .talk.has-phrase > .talk-start {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 0 8px 6px;
-  }
-  .talk > .talk-start .card.starter {
-    aspect-ratio: auto; height: 62px; min-width: 0; padding: 3px 2px 2px; border-width: 3px; border-radius: 12px;
-    box-shadow: 0 2px 0 rgb(0 0 0 / .10);
-  }
-  .talk > .talk-start .card.starter > .visual { --vs: 28px; }
-  /* v10.69 : à 11 px « Aide-moi » ne tenait pas dans les 55 px de la carte et s'affichait « Aide-… ».
-     Un demi-point et un tracking neutre rendent les six mots de base entiers, sans changer la rangée. */
-  .talk > .talk-start .card.starter .label { font-size: 10.5px; font-weight: 800; letter-spacing: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .talk > .friend-banner, .talk > .board-scroll > .talk-rail, .talk > .talk-board-head { display: none !important; }
   /* Dossiers de couleur : une ligne d'onglets colorés. */
-  .talk > .talk-cats { position: static; padding: 4px 8px 6px; gap: 8px; border-bottom: 0; background: transparent; }
-  .talk > .talk-cats .talk-cat { width: 66px; min-height: 52px; padding: 3px; border-radius: 14px; }
-  .talk > .talk-cats .talk-cat-emoji { font-size: 20px; }
-  .talk > .talk-cats .talk-cat-name { font-size: 10.5px; }
-  .talk > .talk-cats .talk-cat.active { transform: none; }
+  .talk > .talk-cats { position: static; border-bottom: 0; background: transparent; }
   /* Lot K (K1) : une seule zone défile — la grille, puis les suggestions et « Options adultes ».
      Elle prend la hauteur restante : la grille garde ainsi trois rangées complètes, même
      après « Je veux ». Aucune hauteur fixe : tout suit la taille réelle de l'écran. */
@@ -3054,61 +2824,29 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   }
   .talk > .board-scroll > .grid {
     flex: none; overflow: visible;
-    gap: 8px; padding: 6px 8px 10px; margin: 0 6px; border-radius: 14px;
-    background: var(--surface); box-shadow: inset 0 0 0 3px var(--cat-board, var(--line));
+    gap: 8px;
   }
-  .talk > .board-scroll > .grid .card { aspect-ratio: 1 / 1.06; padding: 5px 3px 3px; border-width: 4px; }
-  .talk > .board-scroll > .grid .card > .visual { --vs: clamp(30px, 9.5vw, 48px); }
-  .talk > .board-scroll > .grid .card .label { font-size: 13px; }
   /* Les suggestions ne sont plus une bande figée : elles se lisent sous la grille. */
-  .talk > .board-scroll > .suggest-row:not([hidden]) { margin: 8px 12px 4px; }
   /* Lot K bis (KB3) : mêmes marges que SUGGESTIONS (12 px), cadre jamais collé au bord. */
-  .talk > .board-scroll > .talk-adult { margin: 4px 12px 8px; }
-  .talk > .board-scroll > .talk-adult:not([open]) > summary { min-height: 32px; padding: 4px 10px; font-size: 12px; }
   /* Phrase en haut plus basse : une ligne de cartes, ▶ à côté. */
-  :root .top #strip-cards { min-height: 58px; }
-  :root .top .strip-cards .card.small { width: 50px; height: 54px; padding: 2px; }
-  :root .top .strip-cards .card.small > .visual { --vs: 24px; }
-  :root .top .strip-cards .card.small .label { font-size: 10px; }
-  :root .top #btn-play { min-height: 58px; }
-  :root .top :is(#btn-back, #btn-clear, #btn-lang, #btn-twin, #calm, #lock) { height: 44px; min-height: 44px; }
   /* v10.70 (lot design A) : les toilettes gardent leurs deux lignes lisibles, sans déborder. */
-  :root .top #toilet { width: 96px; height: 56px; min-height: 56px; font-size: 22px; }
-  :root .top #toilet span { font-size: 10px; line-height: 1.05; margin-top: 2px; }
   /* Temps du verbe et phrase entendue : une seule ligne qui défile de côté. */
   .morph-slot { padding: 2px 8px 2px; }
-  .morph-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .morph-bar::-webkit-scrollbar { display: none; }
-  .morph-tenses { flex-wrap: nowrap; flex: none; }
-  .morph-tense-btn { min-height: 34px; padding: 2px 8px; white-space: nowrap; }
-  .morph-sentence-preview { flex: 1 0 140px; min-height: 34px; padding: 2px 10px; }
-  .morph-sentence-preview small { display: none; }
   /* v10.70 (lot design A) : un seul retrait bas, porté par body. Pas de double inset. */
-  .spaces { padding-top: 4px; padding-bottom: 6px; }
   :root .top #strip-cards > .card { width: 50px !important; height: 54px !important; min-width: 0 !important; min-height: 0 !important; }
   /* Coach de conjugaison : temps et phrase sur une seule ligne. */
   .coach { flex-direction: row; align-items: center; gap: 6px; }
   .coach-row { flex: none; gap: 4px; }
   .coach-icon { font-size: 15px; }
   .coach-tenses { flex: none; overflow: visible; padding: 0; gap: 4px; }
-  .coach-tense { min-height: 36px; padding: 2px 7px; font-size: 12px; }
-  .coach-sentence { flex: 1 1 0; min-width: 0; width: auto; min-height: 36px; padding: 2px 8px; border-radius: 12px; justify-content: center; }
+  .coach-tense { min-height: 44px; padding: 2px 7px; font-size: 12px; }
+  .coach-sentence { flex: 1 1 0; min-width: 0; width: auto; min-height: 44px; padding: 2px 8px; border-radius: 12px; justify-content: center; }
   .coach-sentence strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .coach-sentence small { display: none; }
   /* Barre des espaces un peu plus fine. */
-  .space-btn { min-height: 48px; padding: 4px 2px; line-height: 1.1; }
-  .space-btn .emoji { font-size: 20px; }
-}
-/* v10.70 : sous 400 px, la rangée des mots de base gagne de la place sur les bords et dans les cartes,
-   jamais entre elles : 8 px entre deux cibles (TAcc-07), « Aide-moi » entier, six mots visibles. */
-@media (max-width: 400px) {
-  .talk > .talk-start, .talk.has-phrase > .talk-start { gap: 8px; padding-inline: 4px; }
-  .talk > .talk-start .card.starter { padding-inline: 1px; }
 }
 @media (max-width: 360px) {
   .coach-sentence { display: none; }
-  .spaces { padding-inline: 4px; }
-  .talk > .talk-start .card.starter .label { font-size: 10px; }
 }
 
 /* v10.32 — Phrase écrite par l'adulte → images (pépite DictaPicto). */
@@ -3119,7 +2857,10 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .picto-line .card.picto-card .label { font-size: 11px; }
 .picto-word { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 10px; border: 2px dashed var(--line); border-radius: 12px; font-weight: 700; }
 .picto-card.speaking, .picto-word.speaking { outline: 4px solid var(--accent, #176B62); outline-offset: 2px; }
-.picto-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: var(--bg, #fff); overflow-y: auto; }
+.picto-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; gap: 18px; padding: max(16px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: var(--bg, #fff); overflow-y: auto; }
+/* Lot AL (C01-11) : centré tant que ça tient ; une longue phrase défile depuis sa première image. */
+.picto-overlay > :first-child { margin-top: auto; }
+.picto-overlay > :last-child { margin-bottom: auto; }
 .picto-big-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .picto-big-line .card.picto-card.big { width: clamp(96px, 28vw, 150px); height: auto; aspect-ratio: 1 / 1.1; }
 .picto-big-line .card.picto-card.big > .visual { --vs: clamp(52px, 16vw, 90px); }
@@ -3153,7 +2894,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .scene-photo.editor > img { object-fit: cover; }
 .scene-target { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
 .scene-target.photo-cell { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55); }
-.scene-target.photo-cell > .visual, .scene-target.photo-cell > .scene-emoji, .scene-target.photo-cell > img { display: none; }
+.scene-target.photo-cell > .visual, .scene-target.photo-cell > img { display: none; }
 .scene-label { max-width: 100%; padding: 2px 8px; border-radius: 999px; background: rgb(255 255 255 / .92); color: #1d2a33; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
 .scene-target:focus-visible { outline: 4px solid #F4B400; outline-offset: -4px; }
 .scene-target.card-just-tapped, .scene-target:active { box-shadow: inset 0 0 0 5px #F4B400; }
@@ -3161,7 +2902,6 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .explore-item { transform: translate(-50%, -50%); width: clamp(64px, 20%, 110px); height: auto; justify-content: center; }
 .explore-item > .visual { --vs: clamp(34px, 10vw, 56px); }
 .explore-item > img { width: clamp(34px, 10vw, 56px); height: clamp(34px, 10vw, 56px); object-fit: cover; border-radius: 10px; }
-.explore-item .scene-emoji { font-size: clamp(30px, 9vw, 48px); line-height: 1; }
 .explore-item .scene-label { font-size: 11px; }
 .bg-kitchen { background: linear-gradient(#FFF4D6 0 35%, #E9C48E 35% 40%, #F7E7C6 40% 64%, #D9B27C 64% 68%, #EFD9B4 68%); }
 .bg-bedroom { background: linear-gradient(#E3ECFA 0 60%, #C9A27A 60% 63%, #E8D2B5 63%); }
@@ -3201,8 +2941,8 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 .talk-mode-box .note { flex: 1 1 100%; margin: 0; }
 .talk-mode-btn { min-height: 44px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-weight: 700; }
 .talk-mode-btn.on { border-color: #176B62; background: #176B62; color: #fff; }
-.grid .card.hint-glow { box-shadow: 0 0 0 4px #F4B40099, 0 2px 0 rgb(0 0 0 / .1); }
-.grid .card.hint-first { box-shadow: 0 0 0 6px #F4B400CC, 0 2px 0 rgb(0 0 0 / .1); } /* fixe : aucune animation (charte calme) */
+.grid .card.hint-glow { box-shadow: 0 0 0 4px #F4B400 !important; }
+.grid .card.hint-first { box-shadow: 0 0 0 6px #F4B400 !important; } /* fixe : aucune animation (charte calme) */
 
 /* v10.38 — Parcours souffle → mots et ballon à la voix. */
 .path-map { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
@@ -3308,7 +3048,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   .lexique-stat { min-height: 40px; padding: 4px 10px; }
   .lexique-status { padding: 6px 10px; }
   .lexique-box .ds-banner { padding: 8px 10px; font-size: 13px; }
-  .lexique-search-open { min-height: 40px; }
+  .lexique-search-open { min-height: 44px; }
 }
 .lexicon-badge { position: absolute; top: 8px; inset-inline-end: 4px; z-index: 2; max-width: calc(100% - 8px); padding: 2px 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700; line-height: 1.05; text-align: end; }
 .card:has(.badge.video) .lexicon-badge { top: 38px; }
@@ -3432,12 +3172,10 @@ body:not(.parent) .measure-timer { display: none; }
 }
 .onboarding-restore, .onboarding-later { width: 100%; min-height: 44px; }
 .onboarding-root { padding-block: 8px; }
-.onboarding-welcome { margin-block: 0 4px; }
 .onboarding-progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .onboarding-progress i { display: block; height: 100%; background: var(--brand); border-radius: inherit; }
 .onboarding-resume { margin-block: 0; color: var(--brand); font-weight: 700; }
 .onboarding-steps, .onboarding-block { display: flex; flex-direction: column; gap: 10px; }
-.onboarding-step-title { margin-block: 6px 0; }
 .onboarding-langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .onboarding-lang.active { border-color: var(--brand, #1F6F5C); background: var(--soft, #E3F4EF); }
 .onboarding-words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -3446,11 +3184,7 @@ body:not(.parent) .measure-timer { display: none; }
 .onboarding-word-emoji { font-size: 1.5rem; }
 .onboarding-count { margin-block: 0; }
 .onboarding-chosen { margin-block: 0; padding-inline-start: 1.2em; }
-:root[data-theme="contraste"] .onboarding-callout { background: #FFF !important; color: #000 !important; border: 2px solid #000; border-inline-start-width: 5px; }
-:root[data-theme="contraste"] .onboarding-kicker { color: #000 !important; }
-:root[data-theme="contraste"] .onboarding-preview-card { background: #FFF !important; color: #000 !important; border: 2px solid #000; }
-:root[data-theme="contraste"] .onboarding-progress { background: #000; }
-:root[data-theme="contraste"] .onboarding-progress i { background: #000; }
+:root[data-theme="contraste"] .onboarding-callout { background: #000; color: #FFF; border: 2px solid #FFF; border-inline-start-width: 5px; }
 .share-link-box { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-block: 6px 0; }
 .share-link-out { width: 100%; padding: 8px; border: 1px solid var(--line, #DDD8CE); border-radius: 10px; background: var(--bg, #F7F5F0); color: inherit; font-size: .85rem; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
@@ -3458,7 +3192,7 @@ body:not(.parent) .measure-timer { display: none; }
 }
 
 /* Lot 15 — transfert de grille par QR (affichage calme, jamais de rouge) */
-.qr-dialog { width: min(640px, 96vw); max-height: 92dvh; border: 0; border-radius: 22px; padding: 16px; background: var(--surface, #FFFFFF); color: var(--text, inherit); overflow: auto; }
+.qr-dialog { width: min(640px, 96vw); max-height: 92vh; max-height: 92dvh; border: 0; border-radius: 22px; padding: 16px; background: var(--surface, #FFFFFF); color: var(--text, inherit); overflow: auto; }
 .qr-dialog::backdrop { background: rgb(12 32 27 / .55); }
 .qr-body { display: flex; flex-direction: column; gap: 10px; }
 .qr-count { margin-block: 0; font-weight: 700; }
@@ -3466,7 +3200,7 @@ body:not(.parent) .measure-timer { display: none; }
 .qr-part { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .qr-canvas { width: 100%; max-width: 300px; height: auto; background: #FFFFFF; border-radius: 10px; image-rendering: pixelated; }
 .qr-text { width: 100%; padding: 8px; border: 1px solid var(--line, #DDD8CE); border-radius: 10px; background: var(--bg, #F7F5F0); color: inherit; font-size: .85rem; resize: vertical; }
-.qr-video { width: 100%; max-height: 40dvh; border-radius: 14px; background: #000000; object-fit: contain; }
+.qr-video { width: 100%; max-height: 40vh; max-height: 40dvh; border-radius: 14px; background: #000000; object-fit: contain; }
 .qr-video[hidden] { display: none; }
 .qr-label { font-size: .9rem; }
 .qr-actions { margin-block: 4px 0; }
@@ -3477,11 +3211,15 @@ body:not(.parent) .measure-timer { display: none; }
 /* v10.68 — Squelettes de chargement partagés (aucun nouveau fichier : rien à ajouter au Service Worker).
    Ils reprennent la forme réelle du contenu pour éviter le saut de mise en page et rassurer l'enfant. */
 .skeleton { display: grid; gap: 10px; padding: 8px var(--gap, 16px); }
-.skeleton-line { display: block; height: 16px; border-radius: 8px; background: color-mix(in srgb, var(--line) 70%, var(--surface)); }
+.skeleton-line { display: block; height: 16px; border-radius: 8px; background: var(--line); }
 .skeleton-line:nth-child(2) { width: 84%; }
 .skeleton-line:nth-child(3) { width: 62%; }
 .skeleton-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px var(--gap, 16px); }
-.skeleton-tile { aspect-ratio: 1 / 1.12; border-radius: 18px; background: color-mix(in srgb, var(--line) 55%, var(--surface)); }
+.skeleton-tile { aspect-ratio: 1 / 1.12; border-radius: 18px; background: var(--line); }
+@supports (color: color-mix(in srgb, black, white)) {
+  .skeleton-line { background: color-mix(in srgb, var(--line) 70%, var(--surface)); }
+  .skeleton-tile { background: color-mix(in srgb, var(--line) 55%, var(--surface)); }
+}
 
 /* Lot Q (v10.87) : modèle caché avec 👀 Revoir, comptage éparpillé ou avec objets en trop. */
 .model-hidden { display: none !important; }
@@ -3491,18 +3229,21 @@ body:not(.parent) .measure-timer { display: none; }
 .count-mat.scattered .count-token:nth-child(2n) { transform: translateY(22px); }
 .count-mat.scattered .count-token:nth-child(3n) { transform: translateY(-14px) translateX(8px); }
 .count-token.count-other { border-style: dashed; opacity: .8; }
-.count-token.count-gone { opacity: .38; filter: grayscale(1); }
-.count-token.count-crossed::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--muted); pointer-events: none; }
+/* Lot AL (C01-01) : R.2 « Il en reste combien ? » pose ces classes sur des points et des emoji, pas sur .count-token. */
+.count-gone { opacity: .38; filter: grayscale(1); }
+.count-crossed { position: relative; }
+.count-crossed::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; font-weight: 800; line-height: 1; color: var(--text); pointer-events: none; }
 
-/* Lot R (v10.88) : aides, célébrations adaptées, séance et graphiques par objectif. */
+/* Lot R (v10.88) : aides, célébrations adaptées, séance et graphiques par objectif.
+   Lot AL (C01-16) : « sobre » (aide, après une erreur) = petite validation visible ; « aucune » = rien. C'était l'inverse. */
 .choice.masked { visibility: hidden; }
 .auto-next-soft .auto-next-confetti, .auto-next-none .auto-next-confetti,
 .auto-next-soft .auto-next-stars, .auto-next-none .auto-next-stars { display: none; }
-.auto-next-soft .auto-next-burst, .auto-next-none .auto-next-burst { opacity: 0; }
-.auto-next-none .auto-next-burst { opacity: .55; }
-.session-end-card { position: fixed; inset-inline: 12px; bottom: 16px; margin-inline: auto; max-width: 420px; background: #FFFDF7; border: 2px solid #B8D8BA; border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); z-index: 60; text-align: center; }
+.auto-next-soft .auto-next-burst { opacity: .55; }
+.auto-next-none .auto-next-burst { opacity: 0; }
+.session-end-card { position: fixed; inset-inline: 12px; bottom: calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); margin-inline: auto; max-width: 420px; background: var(--surface); color: var(--text); border: 2px solid #B8D8BA; border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); z-index: 60; text-align: center; }
 .session-end-title { font-weight: 800; font-size: 1.1rem; margin: 0 0 4px; }
-.session-announce { position: fixed; top: 12px; inset-inline: 0; margin-inline: auto; width: fit-content; max-width: 90%; background: #FFF8E1; color: #4A4A4A; padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); z-index: 61; }
+.session-announce { position: fixed; top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); inset-inline: 0; margin-inline: auto; width: fit-content; max-width: 90%; background: #FFF8E1; color: #4A4A4A; padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); z-index: 61; }
 .goal-chart { width: 100%; height: auto; max-height: 190px; }
 .goal-chart-card { overflow-x: auto; }
 /* Les choix de lettres et de nombres gardent leur place habituelle quand l'interface est en arabe.
@@ -3515,7 +3256,7 @@ body:not(.parent) .measure-timer { display: none; }
 /* « Retour » montre le côté d'où l'on vient : à droite en arabe. */
 [dir="rtl"] .app-icon.icone-retour { transform: scaleX(-1); }
 @media (max-width: 480px) { [dir="rtl"] .ft-arrow .fleche-sens { transform: none; } }
-[dir="rtl"] .hourglass-fill, [dir="rtl"] .auto-next-bar > span { transform-origin: right center; }
+[dir="rtl"] :is(.hourglass-fill, .bubble-fill, .auto-next-bar > span) { transform-origin: right center; }
 
 /* Lot U (v10.91) — démarrage et accueil par profil (orthophoniste, pédopsy, AVS/école). Jamais de rouge. */
 .profile-pro-row { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
@@ -3544,7 +3285,8 @@ body:not(.parent) .measure-timer { display: none; }
 .profile-home-note { margin: 0; font-size: .85rem; }
 .profile-line b { font-weight: 800; }
 .profile-picker { display: flex; flex-direction: column; gap: 12px; }
-:root[data-theme="contraste"] .profile-home, :root[data-theme="contraste"] .profile-dest, :root[data-theme="contraste"] .profile-home-door { background: #FFF !important; color: #000 !important; border: 2px solid #000; }
+:root[data-theme="contraste"] :is(.profile-home, .profile-dest, .profile-home-door) { background: #000; color: #FFF; border: 2px solid #FFF; }
+:root[data-theme="contraste"] .profile-dest.on { border-color: #FFE600; }
 @media (prefers-reduced-motion: reduce) {
   .profile-dest, .profile-home-door { transition: none; }
 }

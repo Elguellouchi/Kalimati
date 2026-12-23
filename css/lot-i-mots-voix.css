@@ -81,13 +81,11 @@
 .amz-voices .pro-banner { display: flex; align-items: center; gap: 8px; }
 .amz-voices .pro-banner svg { width: 16px; height: 16px; flex: none; }
 
-/* ---------- Thème contraste : traits noirs, fond blanc ---------- */
-:root[data-theme="contraste"] .wow-info-line { background: #FFF; border-color: #000; }
-:root[data-theme="contraste"] .wow-visual--hero { background: #FFF; border-color: #000; }
-:root[data-theme="contraste"] .wow-info-icon { background: #FFF; color: #000; border: 1px solid #000; }
-:root[data-theme="contraste"] .amz-open { background: #FFF; border: 1px solid #000; color: #000; }
-:root[data-theme="contraste"] .amz-card { border-color: #000; }
-:root[data-theme="contraste"] .amz-meter { background: #FFF; border: 1px solid #000; }
+/* ---------- Thème contraste ----------
+   Lot AL (C01-15) : ce thème est noir. Les anciennes lignes « fond blanc, traits noirs » mettaient du blanc sur du blanc
+   et effaçaient le cadre des cartes. Seule l'image garde un fond blanc ; le reste suit les variables du thème. */
+:root[data-theme="contraste"] .wow-visual--hero { background: #FFF; }
+:root[data-theme="contraste"] .amz-meter { border: 1px solid #FFF; }
 
 /* ---------- Mouvement réduit : plus aucun appui qui bouge ---------- */
 @media (prefers-reduced-motion: reduce) {

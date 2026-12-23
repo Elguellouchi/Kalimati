@@ -25,7 +25,6 @@
   justify-content: center;
   gap: 4px;
   padding: 10px;
-  border: 0;
   border-radius: 50%;
   color: #3A3320;
   text-align: center;
@@ -145,6 +144,8 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
+  /* Lot AL (C02-28) : ni l'encoche ni l'heure du téléphone ne cachent le titre et « Fermer ». */
+  padding-block: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -200,6 +201,10 @@ body.calm-screen::after {
   opacity: .2;
   pointer-events: none;
   z-index: 9000;
+}
+/* Lot AL (C02-26) : ce voile reste sur l'écran, il ne grise jamais une feuille imprimée. */
+@media print {
+  body.calm-screen::after { display: none; }
 }
 body.calm-screen *,
 body.calm-screen *::before,

@@ -81,7 +81,7 @@
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: #E7F3EC;
+  background: var(--brand-soft, #E7F3EC); /* Lot AL (C02-10) : le texte suit le thème, le fond aussi */
   box-shadow: none;
   text-align: start;
   color: var(--text);
@@ -473,13 +473,17 @@ body:not(.parent) .screen-day .sched-top { display: none; }
   position: absolute;
   inset-inline-start: -29px;
   inset-block-start: 50%;
-  translate: 0 -50%;
+  transform: translateY(-50%); /* Lot AL (C02-25) : « translate » seul est ignoré par les vieux téléphones */
   width: 16px;
   height: 16px;
   border-radius: 50%;
   background: var(--surface);
   border: 2px solid #C9B893;
 }
+
+/* Lot AL (C02-29) : la règle ci-dessus effaçait le cadre des étapes « changement » et « pas aujourd'hui ». */
+.screen-day .sched-row.surprise { border-style: dashed; border-color: #FFB74D; }
+.screen-day .sched-row.annulled { background: var(--plum-fill); border-color: var(--plum); }
 
 .screen-day .sched-row.done::before { background: #7FA98F; border-color: #7FA98F; }
 .screen-day .sched-row.current::before {
@@ -551,7 +555,7 @@ body:not(.parent) .screen-day .sched-top { display: none; }
   flex: none;
   white-space: nowrap;
   background: var(--brand);
-  color: #fff;
+  color: var(--text-on-brand);
   border-radius: 999px;
   padding: 8px 14px;
   font-size: 12.5px;
@@ -560,22 +564,8 @@ body:not(.parent) .screen-day .sched-top { display: none; }
   text-transform: uppercase;
 }
 
-/* La case reste dans le document (44 px) pour le clavier et les tests,
-   mais c'est la pastille qui porte l'état, comme sur la maquette. */
-.screen-day .sched-check {
-  position: absolute;
-  inset-inline-end: 8px;
-  inset-block-start: 50%;
-  translate: 0 -50%;
-  width: 112px;
-  height: 44px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  opacity: 0;
-}
-.screen-day .sched-row.done .sched-check { background: transparent; border: 0; }
+/* Lot AL (C02-23) : la taille, la place et la couleur de la case « Fini » sont dans css/lot-l-journee.css, et là seulement. */
+.screen-day .sched-check { position: absolute; padding: 0; margin: 0; }
 .screen-day .sched-tabs { gap: 8px; }
 .screen-day .sched-tab { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 15px; font-weight: 700; }
 .screen-day .sched-tab.on { border-color: var(--brand); background: var(--brand-soft, #E1F1EA); color: var(--brand-dark, var(--brand)); }
@@ -612,16 +602,15 @@ body:not(.parent) .screen-day .sched-top { display: none; }
   .emotion-card { min-height: 140px; }
 }
 
-
 /* ---------- 4. E12 · le coin calme plein écran ---------- */
 .calm-overlay {
-  background: #E9F4EE !important;
+  background: #E9F4EE;
 }
 
 .calm-overlay .calm-panel { max-width: none; }
 
 .calm-overlay.calm-focus {
-  padding-block: 46px 24px;
+  padding-block: max(46px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) max(24px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .calm-overlay .calm-circle {
@@ -632,6 +621,15 @@ body:not(.parent) .screen-day .sched-top { display: none; }
   border: 1.5px solid #BFDCCB;
   box-shadow: 0 0 0 26px rgb(255 255 255 / .38), 0 0 0 58px rgb(255 255 255 / .18);
 }
+
+/* Lot AL (C02-08, C01-08) : téléphone en sombre et thème Contraste. Les textes y deviennent clairs : le fond et le
+   cercle suivent le thème, sinon « Mon coin calme », « Je respire » et « Fermer » disparaissent. */
+@media (prefers-color-scheme: dark) {
+  .calm-overlay { background: var(--bg); }
+  .calm-overlay :is(.calm-circle, .calm-circle.in) { background: var(--brand-soft); border-color: var(--line); box-shadow: none; }
+}
+:root[data-theme="contraste"] .calm-overlay { background: #000; }
+:root[data-theme="contraste"] .calm-overlay :is(.calm-circle, .calm-circle.in) { background: var(--brand-soft); border-color: var(--line); }
 
 /* L'emoji de décor ne doit pas apparaître au centre : le cercle porte le texte. */
 .calm-overlay.calm-focus .calm-glow { display: none; }
@@ -717,9 +715,9 @@ body:not(.parent) .screen-day .sched-top { display: none; }
 }
 
 /* Mode parent : les maquettes P01 à P19 ne montrent que « Réglages parent »
-   et « Sauvegarde » en haut. Toilettes et Calme sont des raccourcis enfant. */
+   et « Sauvegarde » en haut. Calme est un raccourci enfant.
+   Lot AL (C02-23) : Toilettes n'est plus cité ici, css/lot-l-coque.css le garde affiché au parent avec son compteur (L1-b). */
 @media (max-width: 600px) {
-  body.parent #toilet,
   body.parent #calm { display: none !important; }
   body.parent .util-rail { flex-wrap: nowrap; }
 }
@@ -732,7 +730,7 @@ body.parent #parent-bar.open ~ main#view .screen.home { display: none; }
    Le texte DOM reste exactement « ⏸ Pause » (vérifié par les e2e) ; le nuage
    est un simple décor CSS, absent du texte lu par les lecteurs d'écran. */
 .pause-banner {
-  background: rgb(250 247 240 / .97);
+  background: var(--bg); /* Lot AL (C02-02) : le mot suit le thème, le fond aussi */
   font-size: 30px;
   font-weight: 800;
   letter-spacing: 0;
@@ -746,17 +744,33 @@ body.parent #parent-bar.open ~ main#view .screen.home { display: none; }
   line-height: 1;
 }
 
+/* Lot AL (C02-03) : pendant la pause, « ▶ Reprendre » (#pause, dans la barre du parent) était caché derrière le voile.
+   Il passe au-dessus, seul, en bas de l'écran ; les autres réglages ne se voient plus et ne se touchent plus. */
+body.paused #parent-bar { visibility: hidden; }
+/* Panneau replié pendant la pause : « Reprendre » reste là. */
+body.parent.paused #parent-bar:not(.open) > .hub-grille { display: block !important; }
+body.paused #pause {
+  visibility: visible;
+  position: fixed;
+  z-index: 21;
+  inset-inline: 0;
+  inset-block-end: calc(32px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  margin-inline: auto;
+  width: max-content;
+  min-width: 220px;
+  min-height: 56px;
+  font-size: 18px;
+}
+
 /* Thème Doux en mode sombre du téléphone : --brand devient un vert clair (#8FC9B4).
-   Le texte blanc de « Maintenant » et la pastille « Seule » à fond clair fixe
-   n'avaient plus de contraste (1,88 et 1,01 ; test Lot 9, contraste AA). */
+   La pastille « Seule » à fond clair fixe n'avait plus de contraste (test Lot 9, contraste AA). */
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="doux"] .screen-day .now-pill { color: #1B1A17; }
-  :root[data-theme="doux"] .pill-btn.on { background: var(--brand-soft); border-color: var(--brand); color: var(--text); }
+  :root[data-theme="doux"] .pill-btn:is(.on, .active) { background: var(--brand-soft); border-color: var(--brand); color: var(--text); }
 }
 
 /* Lot AE — lettres arabes entières : ي ع ج و descendent plus bas que les lettres latines.
    Avec l'interligne serré du français, leur pied était coupé sur toutes les cartes. */
-html[dir="rtl"] :is(.card .label, .choice .label, .strip-cards button.card .label, .sentence-card .label, .label.target-word) {
+html[dir="rtl"] :is(.card .label, .choice .label, .strip-cards button.card .label, .label.target-word) {
   line-height: 1.3;
   padding-bottom: .1em;
   flex-shrink: 0; /* l'image se serre, jamais le mot */

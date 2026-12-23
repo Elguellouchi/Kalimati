@@ -1,7 +1,9 @@
 /* lot-n-ateliers.css — Lot N3 : écran « Ateliers » et ses trois ateliers
    (miroir des émotions, aimants syllabes, écriture tolérante).
    Formes rondes, pastels, cibles ≥ 44 px, aucune couleur rouge, aucun clignotement.
-   Propriétés logiques partout : la disposition suit la direction de lecture (arabe et darija à droite). */
+   Propriétés logiques partout : la disposition suit la direction de lecture (arabe et darija à droite).
+   Lot AL (C02-07) : un texte posé sur le fond de l'écran suit le thème (--text) ; une encre foncée fixe ne sert
+   que sur un fond clair fixe. Avant, le mot à reconstituer et la consigne disparaissaient en sombre. */
 
 /* ---------- Écran d'accueil des ateliers ---------- */
 .screen-ateliers .atelier-body { display: flex; flex-direction: column; gap: 12px; padding-block: 4px 16px; }
@@ -16,7 +18,7 @@
 
 .atelier-top { gap: 8px; justify-content: flex-start; flex-wrap: wrap; padding-block-end: 4px; }
 .atelier-top .btn { min-block-size: 44px; }
-.atelier-name { font-size: 18px; color: #2C3A33; }
+.atelier-name { font-size: 18px; color: var(--text); }
 
 /* ---------- Miroir des émotions (D.1) ---------- */
 .mirror-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -36,6 +38,9 @@
 }
 .atelier-pill b { font-size: 15px; line-height: 1.1; }
 .atelier-pill small { font-size: 13px; line-height: 1.1; color: #3B3B34; }
+/* Le fond de ces pastilles et de la zone du miroir reste clair dans tous les thèmes : leur texte reste foncé. */
+:root[data-theme] .atelier-pill :is(b, small),
+:root[data-theme] .atelier-preview .note { color: #3B3B34 !important; }
 .atelier-pill.on { border-color: #1F6F5C; background: #E4EFE9; }
 .atelier-pill-face { inline-size: 40px; block-size: 40px; display: grid; place-items: center; }
 .atelier-pill-face .visual,
@@ -65,9 +70,9 @@
 .mirror-actions .btn { min-block-size: 52px; }
 .atelier-big { min-block-size: 68px; font-size: 21px; font-weight: 800; border-radius: 18px; }
 
-.atelier-message { min-block-size: 24px; margin: 0; font-size: 16px; color: #2C3A33; }
-.atelier-adult { border-radius: 14px; background: #F3F0E7; padding: 10px 12px; }
-.atelier-adult summary { cursor: pointer; font-weight: 700; color: #2C3A33; }
+.atelier-message { min-block-size: 24px; margin: 0; font-size: 16px; color: var(--text); }
+.atelier-adult { border-radius: 14px; background: var(--surface-mid); padding: 10px 12px; }
+.atelier-adult summary { cursor: pointer; font-weight: 700; color: var(--text); }
 .atelier-adult .note { margin-block: 6px 0; }
 
 /* ---------- Aimants syllabes (Q.3) ---------- */
@@ -76,7 +81,7 @@
 .syllable-visual .visual,
 .syllable-visual .visual svg,
 .syllable-visual .visual img { inline-size: 100%; block-size: 100%; object-fit: contain; }
-.syllable-word { font-size: 24px; color: #23231F; }
+.syllable-word { font-size: 24px; color: var(--text); }
 
 .syllable-slots { display: flex; flex-direction: row; justify-content: center; gap: 10px; }
 

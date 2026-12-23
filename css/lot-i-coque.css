@@ -37,7 +37,6 @@
 
 /* Le vieux balisage mobile donnait `display: contents` à #strip : la carte de phrase
    se cassait en morceaux. On rétablit une seule ligne, du plus grand au plus petit écran. */
-:root .top > .strip,
 .strip {
   min-width: 0;
   display: flex;
@@ -74,10 +73,12 @@
 .strip-cards::-webkit-scrollbar { display: none; }
 
 /* Le texte d'invite de la barre vide : « Touchez une image pour commencer ».
-   Posé en calque : il ne pousse jamais les boutons hors de l'écran. */
+   Posé en calque : il ne pousse jamais les boutons hors de l'écran.
+   Lot AL (C02-18) : le texte vient de modules/strip-controller.js (data-invite), dans la langue de l'enfant.
+   Avant, il était écrit ici en français : l'anglais, l'espagnol ou la darija en lettres latines voyaient du français. */
 .strip-cards { position: relative; }
 .strip.empty .strip-cards::before {
-  content: "Touchez une image pour commencer";
+  content: attr(data-invite);
   position: absolute;
   inset-block: 0;
   inset-inline-start: 4px;
@@ -85,12 +86,7 @@
   display: flex;
   align-items: center;
   color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.25;
 }
-
-/* X09 : même invite, en arabe, quand la page est de droite à gauche. */
-:root[dir="rtl"] .strip.empty .strip-cards::before { content: "المس صورة للبدء"; }
 
 :root .top .strip-cards .card.small,
 .strip-cards button.card {
@@ -99,7 +95,6 @@
   height: 52px;
   min-height: 0;
   padding: 2px;
-  border-radius: 12px;
   border: 1.5px solid var(--line);
   background: var(--surface-low, var(--bg));
   display: flex;
@@ -129,7 +124,6 @@
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--surface);
-  color: var(--brand);
   font-size: 14px;
   font-weight: 600;
   display: inline-flex;
@@ -150,12 +144,14 @@
   border-radius: 50%;
   background: var(--brand);
   border-color: var(--brand);
-  color: #fff;
+  color: var(--text-on-brand);
   font-size: 0;
   box-shadow: 0 1px 2px rgb(31 111 92 / .10);
 }
 
 .strip-btn.play svg { width: 22px; height: 22px; }
+/* Lot AL (STY) : « Redire » de la ligne « Je montre » est un signe écrit, pas un dessin : à 0 px, le rond restait vide. */
+.model-line .strip-btn.play { font-size: 20px; }
 .strip-btn.play svg polygon { fill: currentColor; stroke: currentColor; stroke-width: .5; }
 
 /* Effacer le dernier mot : discret quand la phrase est vide, dessiné quand elle a des mots. */
@@ -181,7 +177,9 @@
 }
 
 /* « Effacer » : le ✕ reste l'identifiant #btn-clear, le mot est écrit à côté.
-   Il n'apparaît que quand il y a quelque chose à effacer. */
+   Il n'apparaît que quand il y a quelque chose à effacer.
+   Lot AL (C02-01) : ou quelque chose à remettre. La phrase vient d'être effacée, la bande est vide, et le bouton
+   devient « ↩ » (.undo) pendant 4 s : il était caché, une phrase effacée par erreur était perdue. */
 :root .top #btn-clear,
 .strip-btn.clear {
   width: auto;
@@ -195,8 +193,8 @@
   font-weight: 600;
 }
 
-.strip.empty .strip-btn.clear,
-.strip.empty #btn-clear { display: none; }
+.strip.empty .strip-btn.clear:not(.undo),
+.strip.empty #btn-clear:not(.undo) { display: none; }
 
 /* La maquette garde le bouton « Dire » vert même quand la phrase est vide.
    Il reste inactif au toucher, mais sa couleur ne s'éteint pas. La règle de style.css
@@ -209,7 +207,6 @@
    (le bouton garde son aria-label et son rôle « Tout effacer »). */
 @media (max-width: 600px) {
   .strip-btn.clear .clear-label { display: none; }
-  .strip-btn.clear { padding: 0; width: 44px; justify-content: center; }
 }
 
 /* Un bouton `hidden` doit vraiment disparaître : `display: inline-flex` l'emportait. */
@@ -306,6 +303,9 @@
 :root .top #lock svg { width: 17px; height: 17px; flex: none; }
 :root .top #lock { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
 :root .top #lock .ui-icon { margin: 0; }
+/* Lot AL (C02-17) : pendant l'appui de 3 secondes, le vert reste dans le cadenas. Sans ces deux lignes,
+   il se calait sur l'en-tête et couvrait la phrase de l'enfant. */
+:root .top #lock.holding { position: relative; overflow: hidden; }
 
 .measure-timer { order: -1; }
 
@@ -315,7 +315,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(44px, 1fr);
   gap: 8px;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 8px; /* Lot AL (C02-19, C01-28) : la marge du bas de l'iPhone est déjà donnée par body */
   min-height: 74px;
   background: var(--surface);
   border-top: 1.5px solid var(--line);
@@ -343,7 +343,6 @@
 
 #spaces .space-btn .space-icon { display: inline-flex; }
 #spaces .space-btn svg { width: 22px; height: 22px; }
-#spaces .space-btn .emoji { display: none; }
 
 #spaces .space-btn[aria-current="page"],
 #spaces .space-btn.active {
@@ -355,27 +354,34 @@
 
 #spaces .space-btn[aria-current="page"] svg { stroke-width: 2.2; }
 
-/* Le petit cadenas de Progrès : un trait, jamais un emoji. */
-#spaces .space-btn .mini-lock {
-  position: absolute;
-  inset-block-start: 4px;
-  inset-inline-end: 10px;
-  display: inline-flex;
-  color: #A9761E;
-  opacity: .9;
-}
-
-#spaces .space-btn .mini-lock svg { width: 9px; height: 9px; stroke-width: 2.4; }
-
-/* Quatre boutons en mode étude (E16) : Progrès est un passage adulte, hors de la barre. */
-body.study #spaces .space-btn[data-space="progress"] { display: none; }
-
 /* ---------- 5. Réglages d'affichage : « Texte plus grand » et « Mouvement réduit » ---------- */
+/* Lot AL (C02-06) : chaque taille part de la taille normale et grandit. Avant, « 1.06em » donnait une taille fixe :
+   les mots rapetissaient sur tablette, et doublaient à 5 ou 6 colonnes (ils sortaient de la carte).
+   À 5 et 6 colonnes, le mot garde sa taille normale : plus grand, il serait coupé. */
 html.large-text { font-size: 112.5%; }
-html.large-text #view .card .label,
-html.large-text #view .card .sub { font-size: 1.06em; }
-html.large-text .util-label,
-html.large-text #spaces .space-btn { font-size: 12px; }
+html.large-text #view .grid .card .label { font-size: calc(clamp(15px, 3.6vw, 22px) * 1.15); }
+html.large-text #view .grid .card .sub { font-size: calc(clamp(10px, 2.5vw, 15px) * 1.15); }
+html.large-text #view .grid .card .twin-label { font-size: 14px; }
+html.large-text #view .grid .card .label:is(.long, .tres-long),
+html.large-text #view .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .label { font-size: clamp(15px, 3.6vw, 22px); }
+html.large-text #view .suggest-row .card.small .label { font-size: 15.5px; }
+html.large-text .util-label { font-size: 14px; }
+html.large-text #spaces .space-btn { font-size: 14px; }
+
+@media (max-width: 600px) {
+  html.large-text #view .grid .card .label { font-size: 17px; }
+  html.large-text #view .grid .card .label.long { font-size: 15.5px; }
+  html.large-text #view .grid .card .label.tres-long { font-size: 13px; }
+  html.large-text #view .grid .card .label.deux { font-size: 15px; }
+  html.large-text #view .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label { font-size: clamp(15px, 4.1vw, 16px); }
+  html.large-text #view .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label.long { font-size: 13.5px; }
+  html.large-text #view .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label.tres-long { font-size: 12.5px; }
+  html.large-text #view .grid:is([style*="--cols: 4"], [style*="--cols:4"]) .card .label.deux { font-size: 13px; }
+  html.large-text #view .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .label { font-size: 13px; }
+  html.large-text #view .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .label.long { font-size: 11px; }
+  html.large-text #view .grid:is([style*="--cols: 5"], [style*="--cols:5"], [style*="--cols: 6"], [style*="--cols:6"]) .card .label.tres-long { font-size: 9.5px; }
+  html.large-text #spaces .space-btn { font-size: 12px; }
+}
 
 html.motion-reduced *,
 html.motion-reduced *::before,
@@ -386,12 +392,13 @@ html.motion-reduced *::after {
   scroll-behavior: auto !important;
 }
 /* Lot AL (A20-21) : les repères de temps gardent leur durée, comme pour le réglage du téléphone (style.css). Sans cela, le
-   sablier d'attente et la barre de mousse étaient vides dès la première seconde. */
-html.motion-reduced .hourglass-fill:not(.no-anim) { transition: transform var(--hourglass-s, 4s) linear !important; }
-html.motion-reduced .bubble-fill { animation: bubble-drain var(--bubble-s, 10s) linear forwards !important; }
-html.motion-reduced .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) linear both !important; }
-html.motion-reduced .lock.holding::after { animation: fill 3s linear forwards !important; }
-html.motion-reduced .dwell-ring-bar { transition: width var(--dwell-ms, 1200ms) linear !important; }
+   sablier d'attente et la barre de mousse étaient vides dès la première seconde. Pareil avec « Moins de choses à l'écran »
+   (body.calm-screen). */
+:is(html.motion-reduced, body.calm-screen) .hourglass-fill:not(.no-anim) { transition: transform var(--hourglass-s, 4s) linear !important; }
+:is(html.motion-reduced, body.calm-screen) .bubble-fill { animation: bubble-drain var(--bubble-s, 10s) linear forwards !important; }
+:is(html.motion-reduced, body.calm-screen) .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) linear both !important; }
+:is(html.motion-reduced, body.calm-screen) .lock.holding::after { animation: fill 3s linear forwards !important; }
+:is(html.motion-reduced, body.calm-screen) .dwell-ring-bar { transition: width var(--dwell-ms, 1200ms) linear !important; }
 
 /* ---------- 6. Écran Apparence (P18) ---------- */
 .theme-tiles {
@@ -451,7 +458,7 @@ html.motion-reduced .dwell-ring-bar { transition: width var(--dwell-ms, 1200ms) 
   font-size: 12.5px;
   text-decoration: underline;
   text-underline-offset: 2px;
-  min-height: 32px;
+  min-height: 44px;
   text-align: start;
 }
 
@@ -643,8 +650,6 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
 
   :root .top::after { content: none; display: none; }
 
-  :root .top > .strip { display: flex; }
-
   :root .top #strip-cards {
     order: 0;
     flex: 1 1 auto;
@@ -663,14 +668,10 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
     flex-basis: auto;
     min-height: 44px;
   }
-  :root .top .strip.empty #strip-cards::before { font-size: 14px; }
 
   :root .top .strip-cards .card.small {
-    width: 46px;
-    height: 52px;
     padding: 2px;
     border-width: 1.5px;
-    border-radius: 12px;
   }
 
   :root .top .strip-cards .card.small > .visual { --vs: 26px; }
@@ -730,9 +731,6 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
     border: 1.5px solid var(--brand);
   }
 
-  :root .top #btn-back { color: var(--muted); }
-  .strip:not(.empty) #btn-back { color: var(--brand); }
-
   :root .top #toilet,
   :root .top #calm,
   :root .top .calm-btn,
@@ -743,13 +741,11 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
     width: auto;
     height: 44px;
     min-height: 44px;
-    border-width: 1.5px;
     font-size: 13px;
-    padding: 0 12px;
   }
 
   :root .top #toilet { width: auto; }
-  :root .top #toilet span { font-size: 13px; line-height: 1; margin: 0; }
+  :root .top #toilet span { line-height: 1; margin: 0; }
   :root .top #calm,
   :root .top .calm-btn { display: inline-flex; flex-direction: row; }
   :root .top #calm span,
@@ -789,11 +785,18 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
     --tile-shadow: none;
     --tile-shadow-pressed: none;
     --modal-shadow: none;
+    --plus: var(--brand);
+    --minus: var(--amber);
+    /* Lot AL (C01-06, C01-08) : les fonds tendres suivent aussi le sombre, sinon le texte clair y disparaît. */
+    --accent-soft: var(--doux-green);
+    --pastel-verb: var(--doux-green);
+    --pastel-social: var(--doux-pink);
+    --pastel-noun: var(--doux-blue);
+    --pastel-place: var(--surface-mid);
     --doux-yellow: #3A3325;
     --doux-blue: #22303A;
     --doux-green: #26332E;
     --doux-pink: #332A30;
-    --doux-lilac: #2C2833;
     --doux-orange: #33291F;
     /* Ombres du thème Doux en sombre : discrètes et mates (flou ≤ 4 px, opacité ≤ 0,12). */
     --shadow-1: 0 1px 2px rgb(0 0 0 / .10);
@@ -805,7 +808,6 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
      sinon le blanc sur #8FC9B4 tombe sous 4,5:1 (contrôle TAcc-16). */
   :root[data-theme="doux"] .skip-link { background: var(--brand); color: #1B1A17; }
   :root[data-theme="doux"] .phrase { border-color: var(--line); box-shadow: none; }
-  :root[data-theme="doux"] .strip-btn.play { background: var(--brand-dark); border-color: var(--brand-dark); color: #1B1A17; }
   :root[data-theme="doux"] #spaces { background: var(--surface); border-top-color: var(--line); }
   :root[data-theme="doux"] #spaces .space-btn { color: var(--muted); }
   :root[data-theme="doux"] #spaces .space-btn[aria-current="page"],
@@ -868,7 +870,7 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   display: none;
   align-items: flex-end;
   justify-content: center;
-  padding: 0 12px calc(88px + env(safe-area-inset-bottom, 0px));
+  padding: 0 12px calc(88px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   background: rgb(28 27 22 / .32);
   pointer-events: none;
 }
@@ -912,7 +914,11 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   transform-origin: left center;
   transform: scaleX(0);
 }
-/* Le remplissage est piloté par parent-lock.js : le thème Doux coupe les animations CSS. */
+/* Le remplissage est piloté par parent-lock.js : le thème Doux coupe les animations CSS.
+   Lot AL (C02-21) : en arabe et en darija, il part de la droite. */
+[dir="rtl"] .hold-sheet-fill { transform-origin: right center; }
+/* Lot AL (C01-07) : en Contraste, le jaune sur le blanc ne montrait pas que le maintien avance. */
+:root[data-theme="contraste"] .hold-sheet-track { background: #333; }
 
 /* Lot J bis (08/12/2026) — en thème Doux sombre, la zone image garde un fond papier clair.
    Les pictogrammes dessinés au trait noir (« C'est quoi ? », « Où est ? »…) restent visibles.
@@ -939,12 +945,9 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   }
   /* Progrès en Doux sombre : trois textes gardaient une couleur prévue pour le clair.
      La pastille « À commencer » reprend le gris doux du thème (#4A5450 sur fond sombre : 2,2:1). */
-  :root[data-theme="doux"] .chip.todo { color: var(--muted); }
-  /* Les aperçus Simple et Contraste gardent un fond clair : leur texte redevient foncé. */
-  :root[data-theme="doux"] .theme-tile:is(.tile-simple, .tile-contraste) .theme-name { color: #2F2A25; }
-  :root[data-theme="doux"] .theme-tile:is(.tile-simple, .tile-contraste) .theme-sub { color: #5A534B; }
+  :root[data-theme] .chip.todo { color: var(--muted); }
   /* « ✔ ouvert » : vert éclairci, lisible sur la carte sombre (#176B62 : 2,5:1). */
-  :root[data-theme="doux"] .child-here { color: #8CCFC0; }
+  :root[data-theme] .child-here { color: #8CCFC0; }
 }
 :root[data-theme="contraste"] .visual {
   background: #FFF;

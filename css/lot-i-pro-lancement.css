@@ -9,7 +9,7 @@
 .pro-head h2 { margin: 0; font-size: 22px; line-height: 1.18; font-weight: 800; color: var(--text); }
 .pro-head .pro-sub { margin: 3px 0 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
 .pro-head-actions { display: flex; gap: 6px; flex: none; }
-.pro-round { width: 38px; height: 38px; flex: none; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); display: grid; place-items: center; padding: 0; box-shadow: var(--shadow-1); }
+.pro-round { width: 44px; height: 44px; flex: none; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); display: grid; place-items: center; padding: 0; box-shadow: var(--shadow-1); }
 .pro-round svg { width: 18px; height: 18px; }
 .pro-round:active { transform: scale(.96); }
 
@@ -18,7 +18,6 @@
 .pro-card + .pro-card, .pro-card + .pro-banner, .pro-banner + .pro-card, .pro-card + .pro-section, .pro-section + .pro-card { margin-top: 12px; }
 .pro-card--tight { padding: 12px; }
 .pro-card--center { text-align: center; }
-.pro-card--guard { border: 1.5px solid var(--brand); background: var(--brand-soft); box-shadow: none; }
 .pro-card--soft { background: var(--surface-low); }
 .pro-card h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800; }
 .pro-card h4 { margin: 0; font-size: 15px; font-weight: 800; }
@@ -49,7 +48,7 @@
 .pro-btn--primary:active { background: var(--brand-dark); transform: scale(.99); }
 .pro-btn--ghost { background: var(--surface); border-color: var(--line-strong); color: var(--text); box-shadow: none; }
 .pro-btn--quiet { background: transparent; border-color: transparent; color: var(--muted); box-shadow: none; min-height: 44px; font-weight: 700; }
-.pro-btn--sm { min-height: 40px; font-size: 14px; padding: 0 14px; width: auto; }
+.pro-btn--sm { min-height: 44px; font-size: 14px; padding: 0 14px; width: auto; }
 .pro-btn[disabled], .pro-btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 
 /* ---------- Mesure (barre de progression) ---------- */
@@ -70,7 +69,6 @@
 .pro-section { margin: 18px 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 
 /* ---------- Listes ---------- */
-.pro-list { display: flex; flex-direction: column; gap: 8px; }
 .pro-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); text-align: start; }
 .pro-row .pro-lead { flex: none; display: grid; place-items: center; width: 58px; height: 38px; border-radius: 12px; font-size: 13px; font-weight: 800; background: var(--surface-mid); color: var(--text); letter-spacing: .02em; }
 .pro-row .pro-row-main { flex: 1; min-width: 0; }
@@ -82,7 +80,6 @@
 /* ---------- Champs ---------- */
 .pro-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .pro-field input, .pro-field select { min-height: 46px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 0 12px; font-family: inherit; }
-.pro-field .pro-field-help { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
 
 /* ---------- Recherche ---------- */
 .pro-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 46px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); }
@@ -91,7 +88,6 @@
 
 /* ---------- Grilles ---------- */
 .pro-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.pro-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
 /* ---------- Divers ---------- */
 .pro-stack { display: flex; flex-direction: column; gap: 8px; }
@@ -100,7 +96,6 @@
 .pro-note { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 0; }
 .pro-note--center { text-align: center; }
 .pro-avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-pill); background: var(--surface-mid); font-size: 17px; }
-.pro-gap { height: 12px; }
 
 /* ==========================================================================
    P20 · Premier lancement (accueil guidé)
@@ -121,14 +116,15 @@
 .onboarding-callout--first-run .onboarding-preview-emoji { font-size: 22px; line-height: 1; opacity: .55; }
 .onboarding-callout--first-run .onboarding-preview-note { margin: 10px 0 0; text-align: start; }
 .onboarding-callout--first-run .onboarding-actions { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; }
-.onboarding-callout--first-run .onboarding-actions .onboarding-start { width: 100%; min-height: 56px; padding: 0 18px; border-radius: 18px; font-size: 17px; font-weight: 800; }
+.onboarding-callout--first-run .onboarding-main-action .onboarding-start { width: 100%; min-height: 56px; padding: 0 18px; border-radius: 18px; font-size: 17px; font-weight: 800; }
 .onboarding-callout--first-run .onboarding-actions .onboarding-restore { width: 100%; min-height: 46px; border: 0; background: transparent !important; box-shadow: none; color: var(--muted); font-weight: 800; font-size: 16px; }
-.onboarding-callout--first-run .onboarding-actions .onboarding-later { width: 100%; min-height: 36px; border: 0; background: transparent !important; color: var(--muted); font-weight: 600; font-size: 13px; }
+.onboarding-callout--first-run .onboarding-actions .onboarding-later { width: 100%; min-height: 44px; border: 0; background: transparent !important; color: var(--muted); font-weight: 600; font-size: 13px; }
 .onboarding-callout--first-run .onboarding-privacy { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
-/* Le thème doux pâlit les boutons principaux : les écrans « pro » gardent une action pleine. */
-:root[data-theme="doux"] .onboarding-callout--first-run .onboarding-actions .onboarding-start,
+/* Le thème doux pâlit les boutons principaux : les écrans « pro » gardent une action pleine.
+   Lot AL (C02-22) : « Commencer » est dans .onboarding-main-action ; l'ancien nom ne le trouvait pas. */
+:root[data-theme="doux"] .onboarding-callout--first-run .onboarding-main-action .onboarding-start,
 :root[data-theme="doux"] .screen.onboarding .onboarding-nav .onboarding-next,
-:root[data-theme="doux"] .screen.onboarding .onboarding-block .onboarding-finish { background: var(--brand) !important; color: #FFFFFF !important; border: 0 !important; }
+:root[data-theme="doux"] .screen.onboarding .onboarding-block .onboarding-finish { background: var(--brand) !important; color: var(--text-on-brand) !important; border: 0 !important; }
 
 /* --- P20-2 à P20-4 : les trois étapes --- */
 /* L’assistant est un écran plein : la barre de phrase et la navigation basse
@@ -140,7 +136,7 @@ body:has(.screen.onboarding) > #spaces { display: none; }
 .screen.onboarding { padding-top: 22px; padding-bottom: 24px; }
 .screen.onboarding .onboarding-steprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; }
 .screen.onboarding .onboarding-steprow .onboarding-stepcount { font-size: 12px; font-weight: 700; color: var(--muted); }
-.screen.onboarding .onboarding-steprow .onboarding-skip { min-height: 40px; padding: 0 10px; border: 0; background: transparent !important; color: var(--muted); font-size: 13.5px; font-weight: 700; }
+.screen.onboarding .onboarding-steprow .onboarding-skip { min-height: 44px; padding: 0 10px; border: 0; background: transparent !important; color: var(--muted); font-size: 13.5px; font-weight: 700; }
 .screen.onboarding .onboarding-progress { height: 8px; border-radius: var(--radius-pill); background: var(--surface-mid); overflow: hidden; margin: 4px 0 14px; }
 .screen.onboarding .onboarding-progress > i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width var(--motion) var(--ease-calm); }
 .screen.onboarding .onboarding-title { margin: 0; font-size: 28px; line-height: 1.12; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
@@ -175,7 +171,7 @@ body:has(.screen.onboarding) > #spaces { display: none; }
 .screen.onboarding .onboarding-chosen .onboarding-chosen-sub { font-size: 12.5px; font-weight: 500; color: var(--muted); }
 /* Le bandeau d’information reprend la pastille ⓘ de la maquette, sans texte lu en plus. */
 .screen.onboarding .pro-banner--info::before { content: "ⓘ"; flex: none; font-size: 16px; font-weight: 700; line-height: 1; }
-.screen.onboarding .onboarding-ready, .screen.onboarding .onboarding-resume { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.screen.onboarding .onboarding-resume { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .screen.onboarding .onboarding-privacy.pro-note, .screen.onboarding .onboarding-privacy { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 .screen.onboarding .pro-banner.onboarding-privacy { color: var(--success-ink); font-size: 13px; }
 .screen.onboarding .onboarding-finish { width: 100%; min-height: 54px; border-radius: 16px; font-size: 16px; font-weight: 800; margin-top: 14px; }
@@ -184,19 +180,17 @@ body:has(.screen.onboarding) > #spaces { display: none; }
    T01 · Espace clinique vide / T02 · Cabinet
    ========================================================================== */
 .pro-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 20px 14px; }
-.pro-empty .pro-empty-icon { font-size: 34px; line-height: 1; }
 .pro-empty .pro-empty-title { margin: 2px 0 0; font-size: 19px; font-weight: 800; color: var(--text); }
 .pro-empty .pro-empty-note { margin: 0; max-width: 30ch; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.pro-empty .pro-empty-actions { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 12px; }
 
 .pro-filters { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 2px; margin: 10px 0 12px; }
-.pro-filter { flex: none; min-height: 38px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; font-family: inherit; white-space: nowrap; }
+.pro-filter { flex: none; min-height: 44px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; font-family: inherit; white-space: nowrap; }
 .pro-filter[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
 
 /* T02 : la liste du cabinet reprend les lignes « pro », une par dossier. */
 .screen.cabinet .cab-grid { grid-template-columns: 1fr; gap: 8px; }
 .cab-filters { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; margin: 10px 0 12px; }
-.cab-filters .pro-chip { flex: none; min-height: 36px; padding: 0 12px; }
+.cab-filters .pro-chip { flex: none; min-height: 44px; padding: 0 12px; }
 .cab-patient.pro-row { flex-direction: row; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); }
 .cab-patient.pro-row .pro-lead { border-radius: 12px; font-size: 12px; letter-spacing: .02em; }
 .cab-patient.pro-row .pro-row-main b { font-size: 13.5px; }
@@ -214,7 +208,7 @@ body:has(.screen.onboarding) > #spaces { display: none; }
 .cab-head--patient h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .01em; }
 .cab-head--patient .note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .cab-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: 12px 0 14px; }
-.cab-tab { flex: none; min-height: 42px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.cab-tab { flex: none; min-height: 44px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .cab-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
 .cab-summary { display: flex; flex-direction: column; gap: 14px; }
 .cab-summary-top, .cab-summary-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -263,12 +257,6 @@ body:has(.screen.onboarding) > #spaces { display: none; }
 .pro-step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-low); }
 .pro-step .pro-step-num { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark); font-size: 12.5px; font-weight: 800; }
 .pro-step p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text); }
-
-/* ==========================================================================
-   T07 · Réseau (dans les réglages parent)
-   ========================================================================== */
-.pro-network-status { margin: 0 0 4px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-.pro-checkline { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--text); }
 
 /* ---------- Contraste et mouvement réduit ---------- */
 [data-theme="contraste"] .pro-card,

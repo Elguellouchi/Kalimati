@@ -133,17 +133,8 @@
   margin: 0;
 }
 
+/* Lot AL (C02-20) : « start » suit déjà le sens de lecture. Une règle pour l'arabe le remettait du côté gauche. */
 .cab-plan-save {
   justify-self: start;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cab-plan-panel,
-  .cab-hub-actions {
-    scroll-behavior: auto;
-  }
-}
-
-[dir="rtl"] .cab-plan-save {
-  justify-self: end;
-}

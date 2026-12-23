@@ -10,14 +10,14 @@
   flex-direction: column;
   gap: 6px;
 }
-.n4-consigne-fr { margin: 0; font-size: 16px; color: #2C3A33; }
-.n4-consigne-dr { margin: 0; font-size: 16px; color: #3B3B34; }
+.n4-consigne-fr { margin: 0; font-size: 16px; color: var(--text); } /* Lot AL (C02-07) */
+.n4-consigne-dr { margin: 0; font-size: 16px; color: var(--text); }
 .n4-consigne-tools { gap: 8px; align-items: center; }
 .n4-consigne .btn { min-block-size: 44px; }
 .n4-consigne .btn.tiny { min-block-size: 44px; padding-block: 6px; font-size: 15px; }
 .n4-consigne .btn:focus-visible { outline: 3px solid #1F6F5C; outline-offset: 2px; }
 
-.n4-demo-replay { color: #2C3A33; }
+.n4-demo-replay { color: var(--text); }
 
 /* ---------- Démonstration muette : la zone désignée ---------- */
 .n4-demo-zone { position: relative; }
