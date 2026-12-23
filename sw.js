@@ -129,6 +129,8 @@ const FILES = [
   './assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2', './assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2',
   './assets/fonts/NunitoSans-400.woff2', './assets/fonts/NunitoSans-700.woff2', './assets/fonts/NunitoSans-800.woff2',
   './assets/amis/nour.svg', './assets/amis/mchicha.svg', './assets/amis/bouma.svg',
+  // Lot AL (A01) : relecture des réglages de l'écran et vidéo d'une carte.
+  './modules/relecture.js', './modules/carte-video.js',
 ];
 
 // v9.1 : pictogrammes Mulberry et émojis OpenMoji (liste dans assets/manifest.json), réutilisés depuis l'ancien cache.
@@ -234,6 +236,14 @@ self.addEventListener('activate', (event) => {
 // Avant, un réseau lent pouvait laisser l'écran vide sans limite de temps.
 // Seuls les fichiers de l'application sont mis en cache (pas les recherches ARASAAC).
 const NETWORK_WAIT_MS = 3000;
+// Lot AL (A01-12) : les modules se chargent par étages. Dès qu'un fichier a dépassé les 3 s, les suivants viennent tout de suite de la
+// copie gardée, pendant 30 s : on attend une seule fois, et non une fois par étage.
+const SLOW_MS = 30000;
+let slowUntil = 0;
+// Version de la dernière page ouverte. Une page plus récente que ce fichier (mise à jour en cours) ne reçoit pas nos vieux fichiers, sauf en
+// dernier recours, et les siens ne se mélangent pas aux nôtres : la copie hors ligne reste entière, d'une seule version.
+let pageVersion = CACHE_VERSION;
+const versionIn = (html) => (/name="kalimati-version" content="(v[\d.]+)"/.exec(html)?.[1] || CACHE_VERSION).replace(/\./g, '-');
 const isStatic = (url) => /\/(voix|assets|icons)\//.test(url.pathname) || /\.(mp3|png|jpe?g|svg|webp|woff2?|json)$/.test(url.pathname);
 
 // v10.7 : les packs vocaux amazighs ont leur propre cache (choisi par le parent) : pas de deuxième copie ici.
@@ -245,6 +255,23 @@ function saveCopy(request, response) {
     caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
   }
   return response;
+}
+
+// Lot AL (A01-13) : une adresse avec « ? » (invitation, code d'équipe) n'est jamais gardée, et une page l'est sous son adresse courte.
+const shortUrl = (url) => `${url.origin}${url.pathname}`;
+const copyKey = (request, url) => (request.mode === 'navigate' ? shortUrl(url) : request);
+function saveCode(request, url, response, version) {
+  if (!response.ok || url.search || version !== CACHE_VERSION) return;
+  const copy = response.clone();
+  caches.open(CACHE).then((cache) => cache.put(copyKey(request, url), copy)).catch(() => {});
+}
+// La copie de la version demandée, ou rien.
+async function rightCopy(request, url, version) {
+  try {
+    const name = CACHE.replace(CACHE_VERSION, version);
+    if (version !== CACHE_VERSION && !(await caches.has(name))) return undefined;
+    return await (await caches.open(name)).match(copyKey(request, url));
+  } catch { return undefined; }
 }
 
 // v10.5 : l'iPhone demande les sons « par morceaux » (en-tête Range). On répond avec le morceau
@@ -306,20 +333,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   event.respondWith((async () => {
-    const network = fetch(request, { cache: 'no-cache' }).then((r) => saveCopy(request, r));
-    const wait = (ms) => new Promise((resolve) => setTimeout(() => resolve(null), ms));
-    const first = await Promise.race([network.catch(() => null), wait(NETWORK_WAIT_MS)]);
-    if (first) return first;
-    const hit = await caches.match(request);
-    if (hit) { event.waitUntil(network.catch(() => {})); return hit; }
+    const page = request.mode === 'navigate';
+    const version = page ? CACHE_VERSION : pageVersion;
+    const give = (response, from = version) => { if (page) pageVersion = from; return response; };
+    if (Date.now() < slowUntil) {
+      const copy = await rightCopy(request, url, version);
+      if (copy) return give(copy);
+    }
+    let found = version;
+    const network = fetch(request, { cache: 'no-cache' }).then(async (response) => {
+      // Lot AL (A01-12) : le fichier entier doit arriver. Avant, une coupure au milieu d'un fichier laissait l'écran vide.
+      if (response.ok) { const text = await response.clone().text(); if (page) found = versionIn(text); }
+      saveCode(request, url, response, found);
+      return response;
+    });
+    const wait = () => new Promise((resolve) => setTimeout(() => resolve('slow'), NETWORK_WAIT_MS));
+    const first = await Promise.race([network.catch(() => null), wait()]);
+    if (first === 'slow') slowUntil = Date.now() + SLOW_MS;
+    else if (first && first.ok) return give(first, found);
+    // Trop lent, hors ligne, ou site en panne (erreur) : la copie gardée d'abord.
+    const copy = await rightCopy(request, url, version);
+    if (copy) { event.waitUntil(network.catch(() => {})); return give(copy); }
+    if (first && first !== 'slow') return first;
     // v10.17 : sans copie gardée, le réseau ne peut plus bloquer indéfiniment l'ouverture
     // (c'était un écran vide sans fin sur iPhone quand une requête restait en attente).
-    const late = await Promise.race([network.catch(() => null), wait(NETWORK_WAIT_MS)]);
-    if (late) return late;
-    if (request.mode === 'navigate') {
-      const fallback = await caches.match('./index.html');
-      if (fallback) return fallback;
-    }
+    const late = await Promise.race([network.catch(() => null), wait()]);
+    if (late && late !== 'slow') return give(late, found);
+    const other = await caches.match(page ? './index.html' : request); // dernier recours : une copie d'une autre version
+    if (other) { event.waitUntil(network.catch(() => {})); return give(other); }
     return new Response('', { status: 504, statusText: 'Gateway Timeout' });
   })());
 });

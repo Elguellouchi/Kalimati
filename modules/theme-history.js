@@ -11,6 +11,13 @@ const journal = (detail) => import('./error-log.js')
   .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/theme-history.js', sev: 'warn' }))
   .catch(() => {});
 
+// Lot AL (A20-28) : KalimatiStorage ne lève pas d'erreur, il rend false quand la mémoire est pleine ou refusée.
+function garder(storage, key, value) {
+  let ok = !storage;
+  try { ok = ok || storage.setItem(key, value) !== false; } catch { ok = false; }
+  if (!ok) void journal('caught_stockage_indisponible');
+}
+
 export const THEME_HISTORY_KEY = 'kalimati-themeHistory';
 export const THEME_NOTICE_KEY = 'kalimati-theme-doux-notice';
 export const MAX_THEME_HISTORY = 50;
@@ -48,13 +55,13 @@ export function recordDisplayChange(kind, value, { storage = globalThis.Kalimati
   const entry = validEntry({ at, kind, value: normalized });
   if (!entry) return history;
   const next = [...history, entry].slice(-MAX_THEME_HISTORY);
-  try { storage?.setItem(THEME_HISTORY_KEY, JSON.stringify(next)); } catch { journal('caught_stockage_indisponible'); }
+  garder(storage, THEME_HISTORY_KEY, JSON.stringify(next));
   return next;
 }
 
 export function dismissDouxNotice(decision = 'later', { storage = globalThis.KalimatiStorage } = {}) {
   const value = decision === 'tried' ? 'tried' : 'later';
-  try { storage?.setItem(THEME_NOTICE_KEY, value); } catch { journal('caught_stockage_indisponible'); }
+  garder(storage, THEME_NOTICE_KEY, value);
   return value;
 }
 

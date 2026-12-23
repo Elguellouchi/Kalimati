@@ -54,7 +54,7 @@ has('modules/twin-language.js', /export const twinOf = \(twin, lang\) =>/, 'l’
 has('modules/twin-language.js', /export const suggestPartner = \(lang\) =>/, 'la seconde langue doit être proposée d’office');
 has('modules/twin-language.js', /gridRow|gridCol/, 'le module doit rappeler que les places sont fixes');
 has('app.js', /'lang', 'twinLang', 'cols'/, 'le binôme part dans la sauvegarde simple');
-has('app.js', /state\.twin = await loadTwin\(\)/, 'l’ouverture relit le binôme choisi');
+has('modules/relecture.js', /state\.twin = normalizeTwin\(saved\[TWIN_SETTING_KEY\]\)/, 'l’ouverture et la synchro relisent le binôme choisi'); // Lot AL (A01-05) : sorti d’app.js
 has('index.html', /id="btn-twin"/, 'la bascule de langue doit être dans la bande de phrase');
 has('app.js', /twinBtn\.onclick = \(\) => \{ const next = twinSwap/, 'un seul toucher doit basculer de langue');
 has('app.js', /class: 'twin-label'/, 'les cartes doivent montrer les deux mots');
