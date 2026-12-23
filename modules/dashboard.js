@@ -9,7 +9,7 @@
 import { childGenderKnown, getChildGender, questionGenre, setChildGender } from './genre-enfant.js';
 import * as db from '../db.js';
 import { h, btn, dayKey, addDays, percent, svgNode } from './util.js';
-import { iconLabel, uiIcon } from './ui-icons.js';
+import { iconLabel, uiIcon } from './ui-icons.js'; import { isReducedMotion } from './widgets.js';
 import { visualStyleBox, textDisplayBox, aboutBox, speechCloudBox, onlineImagesBox } from './about.js';
 import { friendsSettingsBox } from './friends.js';
 import { cloudSyncAndCohortBox } from './cloud-cohort.js';
@@ -597,7 +597,7 @@ function progressTabs() {
         tab.classList.add('on');
         tab.setAttribute('aria-pressed', 'true');
         const node = document.getElementById(target);
-        const reduce = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+        const reduce = isReducedMotion(); // A20-22
         node?.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
       },
     }, label);
@@ -689,7 +689,7 @@ export function dashboardScreen(nav) {
       // Lot L (L4.3) : la fiche « Sur moi » se remplit ici, en mode parent. Elle reste locale.
       safePart('Fiche « Sur moi »', () => h('section', { class: 'card-box about-me-entry' },
         h('h3', {}, '📝 Fiche « Sur moi »'),
-        h('p', { class: 'note' }, 'Remplie par l’adulte. L’enfant la montre quand il en a besoin ; elle ne sort jamais du téléphone.'),
+        h('p', { class: 'note' }, 'Remplie par l’adulte. L’enfant la montre quand il en a besoin. Elle part seulement dans une sauvegarde faite avec les photos et les voix.'),
         h('div', { class: 'row' }, btn(lotLText('aboutMe', lang), () => openAboutMeEditor(lang), 'ghost')))),
       // v10.6 (F14) : les 23 sections sont repliées ; on ouvre seulement celle qu'on veut.
       ...(evaluated ? SECTIONS.map((s) => safePart(`Section ${s.id}`, () => {

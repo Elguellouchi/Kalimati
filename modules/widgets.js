@@ -350,6 +350,8 @@ export function setReducedMotionForTest(val) {
 
 export function isReducedMotion() {
   if (reducedMotionOverride !== null) return reducedMotionOverride;
+  // Lot AL (A20-22) : le réglage « Mouvement réduit » de l'application compte autant que celui du téléphone.
+  if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('motion-reduced')) return true;
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     try {
       return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches);

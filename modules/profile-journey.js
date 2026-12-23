@@ -159,6 +159,7 @@ export function createProfileJourney(app) {
         writeUsageProfile(profileId);
         // L'encart parent ne revient plus : ce téléphone a déjà son démarrage.
         await db.setSetting(ONBOARDING_KEY, true).catch((error) => warn('profile_onboarding_flag_failed', error));
+        await app.onboardingDone?.(); // Lot AL (A20-04) : l'encart part aussi de l'accueil déjà ouvert
         if (profileId === 'ecole') await setStudyMode(hideGames).catch((error) => warn('profile_study_failed', error));
         if (typeof app.setLang === 'function') await app.setLang(chosenLang);
         const dest = destinations.find((item) => item.id === start) || destinations[0];

@@ -129,7 +129,7 @@ export const TX_NL = {
   'openAlbum': '📒 Mijn Vriendenalbum openen',
   'albumTitle': '📒 Het Vriendenalbum ({n} / {total})',
   'albumLocked': 'Doe een activiteit in deze ruimte om deze vriend wakker te maken!',
-  'albumNote': 'Tik op een vrijgespeelde vriend om hem Frans of Darija te horen praten. Geen punten, geen tijd: elke afgemaakte opdracht maakt een vriend wakker!',
+  'albumNote': 'Tik op een vrijgespeelde vriend om hem te horen praten. Geen punten, geen tijd: elke afgemaakte opdracht maakt een vriend wakker!',
   'startTimer': '▶ Beginnen',
   'pauseTimer': '⏸ Pauze',
   'resumeTimer': '▶ Verder',

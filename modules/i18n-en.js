@@ -122,7 +122,7 @@ export const TX_EN = {
   'openAlbum': '📒 Open my Friends Album',
   'albumTitle': '📒 Friends Album ({n} / {total})',
   'albumLocked': 'Do an activity in this area to wake up this friend!',
-  'albumNote': 'Tap an unlocked friend to hear them speak in French or Darija. No points, no timer: each finished mission wakes up a friend!',
+  'albumNote': 'Tap an unlocked friend to hear them speak. No points, no timer: each finished mission wakes up a friend!',
   'startTimer': '▶ Start',
   'pauseTimer': '⏸ Pause',
   'resumeTimer': '▶ Continue',

@@ -2,36 +2,41 @@
 // Rôle : accueil guidé « en 3 minutes » au premier lancement — sans compte, sans donnée envoyée.
 //        3 étapes : (1) langue FR/darija/arabe, (2) 1 à 3 mots de départ parmi 6, (3) grille prête.
 // Version : v10.79 (Lot I) — mise en page « Papier & Jardin » des images P20-1 à P20-4.
-// Dépendances : db.js, util.js, error-log.js, lexique-rules.js, languages.js, ui-icons.js, aba.js.
-// API exportée : ONBOARDING_KEY, SUGGESTED_WORDS, onboardingStrings, createOnboarding.
+// Dépendances : db.js, util.js, error-log.js, lexique-rules.js, languages.js, locales.js, ui-icons.js, aba.js, db-fallback.js.
+// API exportée : ONBOARDING_KEY, ONBOARDING_PENDING_KEY, SUGGESTED_WORDS, onboardingStrings, createOnboarding.
 // État partagé : lit state.lang, state.cols, state.cards ; écrit state.lang, state.cat via app.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/e2e/premier-reglage.spec.mjs, tools/test-design-b.mjs, tools/test-i18n-rtl.mjs.
+// Tests : tools/e2e/premier-reglage.spec.mjs, tools/test-design-b.mjs, tools/test-i18n-rtl.mjs, tools/test-lot-al-a20.mjs.
 import * as db from '../db.js';
 import { h } from './util.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { registerExtraCategory } from './lexique-rules.js';
+import { allCategories, registerExtraCategory } from './lexique-rules.js';
 import { LANGS, htmlDirFor } from './languages.js';
+import { localeWord } from './locales.js';
 import { ONBOARDING_DRAFT_KEY, sanitizeOnboardingDraft } from './onboarding-draft.js';
 import { appIcon } from './ui-icons.js';
-import { firstName } from './aba.js';
+import { firstName, midName } from './aba.js';
 import { questionGenre } from './genre-enfant.js';
+import { isFallbackMode } from './db-fallback.js';
 
 export const ONBOARDING_KEY = 'onboardingDone';
 // Lot design B : « Plus tard » met l'encart en pause sans le supprimer pour toujours.
 // Il revient au bout de 7 jours, et les trois étapes reprennent où le parent s'est arrêté.
 export const ONBOARDING_SNOOZE_KEY = 'onboardingLaterAt';
 const SNOOZE_DAYS = 7;
+// Lot AL (A20-04) : posé au tout premier lancement, retiré quand l'accueil est fini. Sans lui, l'encart ne revenait jamais : « jamais
+// lancé » était faux dès la deuxième ouverture. Un téléphone installé avant cette version n'a pas ce drapeau : rien ne change pour lui.
+export const ONBOARDING_PENDING_KEY = 'onboardingPending';
 
 // Les 6 mots proposés au départ. Ils reprennent des cartes qui existent déjà : le parent pourra
 // les modifier ensuite avec 📷 en mode parent. Aucune photo, aucune voix n'est copiée ici.
 export const SUGGESTED_WORDS = [
-  { id: 'c-personnes-maman', fr: 'Maman', dr: 'Mama', ar: 'ماما', emoji: '👩', cat: 'personnes' },
-  { id: 'c-actions-manger', fr: 'Manger', dr: 'Nakoul', ar: 'ناكل', emoji: '🍽️', cat: 'actions' },
-  { id: 'c-actions-boire', fr: 'Boire', dr: 'Nchreb', ar: 'نشرب', emoji: '🥤', cat: 'actions' },
-  { id: 'c-besoins-toilettes', fr: 'Toilettes', dr: 'Twalit', ar: 'طواليط', emoji: '🚽', cat: 'besoins' },
-  { id: 'c-actions-jouer', fr: 'Jouer', dr: 'Nl3eb', ar: 'نلعب', emoji: '🧸', cat: 'actions' },
-  { id: 'c-base-fini', fr: 'Fini', dr: 'Safi', ar: 'صافي', emoji: '✋', cat: 'base' },
+  { id: 'c-personnes-maman', fr: 'Maman', dr: 'Mama', ar: 'ماما', emoji: '👩' },
+  { id: 'c-actions-manger', fr: 'Manger', dr: 'Nakoul', ar: 'ناكل', emoji: '🍽️' },
+  { id: 'c-actions-boire', fr: 'Boire', dr: 'Nchreb', ar: 'نشرب', emoji: '🥤' },
+  { id: 'c-besoins-toilettes', fr: 'Toilettes', dr: 'Twalit', ar: 'طواليط', emoji: '🚽' },
+  { id: 'c-actions-jouer', fr: 'Jouer', dr: 'Nl3eb', ar: 'نلعب', emoji: '🧸' },
+  { id: 'c-base-fini', fr: 'Fini', dr: 'Safi', ar: 'صافي', emoji: '✋' },
 ];
 
 // Les trois mots montrés en aperçu (image P20-1) : manger, toilettes, fini.
@@ -43,13 +48,10 @@ const STRINGS = {
   fr: {
     welcome: 'Bienvenue dans Kalimati',
     noAccount: 'aucun compte',
-    tagline: 'Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte, tout reste dans ce téléphone.',
+    tagline: 'Votre enfant peut dire son premier mot ce soir. Trois minutes, sans compte. Vos données restent dans ce téléphone.',
     emphasis: 'ce soir',
     privacy: 'Les photos et la voix de votre enfant restent dans ce téléphone. Sans compte.',
     start: 'Commencer maintenant',
-    step1: '1 sur 3 · Choisissez la langue',
-    step2: '2 sur 3 · Choisissez 1 à 3 mots pour commencer',
-    step3: '3 sur 3 · Votre grille est prête',
     oneOfThree: '1 sur 3',
     twoOfThree: '2 sur 3',
     threeOfThree: '3 sur 3',
@@ -70,9 +72,8 @@ const STRINGS = {
     gridName: 'Mes premiers mots',
     readyTitle: 'La grille de %n% est prête',
     ready: 'Touchez une image pour entendre le mot. Les photos viendront après.',
-    backupNote: 'Pensez à sauvegarder dans 2 semaines.',
-    stayNote: 'Tout reste dans ce téléphone. Pensez à sauvegarder dans 2 semaines.',
-    chosen: 'Mots choisis :',
+    stayNote: 'Vos données restent dans ce téléphone. Pensez à sauvegarder dans 2 semaines.',
+    saveFailed: 'La grille n’a pas pu être gardée. Vos choix sont toujours là : réessayez.',
     count: '%n% mot%p% sur 3',
     preview: 'Voici à quoi ressemblera sa grille.',
     restore: 'J’ai déjà une sauvegarde',
@@ -81,13 +82,10 @@ const STRINGS = {
   dr: {
     welcome: 'مرحبا ف كلماتي',
     noAccount: 'بلا حساب',
-    tagline: 'ولدك يقدر يقول أول كلمة ديالو هاد الليلة. تلاتة د الدقايق، بلا حساب، كلشي كيبقى ف هاد التليفون.',
+    tagline: 'ولدك يقدر يقول أول كلمة ديالو هاد الليلة. تلاتة د الدقايق، بلا حساب. المعطيات ديالكم كيبقاو ف هاد التليفون.',
     emphasis: 'هاد الليلة',
     privacy: 'التصاور والصوت ديال ولدك كيبقاو فهاد التليفون. بلا حساب.',
     start: 'بدا دابا',
-    step1: '1 من 3 · اختار اللغة',
-    step2: '2 من 3 · اختار من 1 حتى 3 كلمات',
-    step3: '3 من 3 · الشبكة ديالك واجدة',
     oneOfThree: '1 من 3',
     twoOfThree: '2 من 3',
     threeOfThree: '3 من 3',
@@ -108,9 +106,8 @@ const STRINGS = {
     gridName: 'كلماتي اللولة',
     readyTitle: 'الشبكة ديال %n% واجدة',
     ready: 'دوس على تصويرة باش تسمع الكلمة. التصاور غادي تجيو من بعد.',
-    backupNote: 'ما تنساش دير سوفجارد من بعد أسبوعين.',
-    stayNote: 'كلشي كيبقى ف هاد التليفون. ما تنساش دير سوفجارد من بعد أسبوعين.',
-    chosen: 'الكلمات المختارة:',
+    stayNote: 'المعطيات ديالكم كيبقاو ف هاد التليفون. ما تنساش دير سوفجارد من بعد أسبوعين.',
+    saveFailed: 'الشبكة ما تسجلاتش. الاختيارات ديالك باقيين: عاود جرب.',
     count: '%n% كلمة من 3',
     preview: 'هاكا غادي تكون الشبكة ديالو.',
     restore: 'عندي سوفجارد من قبل',
@@ -119,13 +116,10 @@ const STRINGS = {
   ar: {
     welcome: 'مرحبًا في كلماتي',
     noAccount: 'دون حساب',
-    tagline: 'يمكن لطفلك أن يقول كلمته الأولى هذه الليلة. ثلاث دقائق، دون حساب، وكل شيء يبقى في هذا الهاتف.',
+    tagline: 'يمكن لطفلك أن يقول كلمته الأولى هذه الليلة. ثلاث دقائق، دون حساب. تبقى بياناتكم في هذا الهاتف.',
     emphasis: 'هذه الليلة',
     privacy: 'تبقى صور طفلك وصوته في هذا الهاتف. بدون حساب.',
     start: 'ابدأ الآن',
-    step1: '١ من ٣ · اختر اللغة',
-    step2: '٢ من ٣ · اختر من ١ إلى ٣ كلمات',
-    step3: '٣ من ٣ · شبكتك جاهزة',
     oneOfThree: '١ من ٣',
     twoOfThree: '٢ من ٣',
     threeOfThree: '٣ من ٣',
@@ -146,9 +140,8 @@ const STRINGS = {
     gridName: 'كلماتي الأولى',
     readyTitle: 'شبكة %n% جاهزة',
     ready: 'المس صورة لتسمع الكلمة. الصور ستأتي لاحقًا.',
-    backupNote: 'تذكّر النسخ الاحتياطي بعد أسبوعين.',
-    stayNote: 'كل شيء يبقى في هذا الهاتف. تذكّر النسخ الاحتياطي بعد أسبوعين.',
-    chosen: 'الكلمات المختارة:',
+    stayNote: 'تبقى بياناتكم في هذا الهاتف. تذكّر النسخ الاحتياطي بعد أسبوعين.',
+    saveFailed: 'تعذّر حفظ الشبكة. اختياراتك ما زالت محفوظة: أعد المحاولة.',
     count: '%n% من 3 كلمات',
     preview: 'هكذا ستبدو شبكته.',
     restore: 'لديّ نسخة احتياطية',
@@ -161,8 +154,10 @@ export function onboardingStrings(code) {
   return { ...STRINGS.fr, ...(STRINGS[code] || {}) };
 }
 
+// Lot AL (A20-08) : en arabe, le mot montré est celui que la carte montrera et dira (« آكل »), pas le mot darija.
 function wordLabel(word, code) {
-  if (code === 'dr' || code === 'ar') return word.ar || word.fr;
+  if (code === 'ar') return localeWord('ar', word.id) || word.ar;
+  if (code === 'dr') return word.ar || word.fr;
   return word.fr;
 }
 
@@ -198,15 +193,27 @@ export function createOnboarding(app) {
   let done = false;
   let fresh = false;
   let snoozedUntil = 0;
+  let savedDraft = null; // accueil commencé et pas fini : { lang, selection, step }
+  const warn = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
 
   // Lu une seule fois au démarrage, AVANT que les cartes de départ soient semées : « aucune grille ».
+  // Lot AL (A20-04) : l'accueil pas fini est proposé de nouveau, sauf si la famille a réglé son téléphone autrement
+  // (prénom écrit, assistant terminé, grille reçue) et n'a rien commencé ici.
   async function load() {
     try {
-      const [doneValue, seeded, migrated, laterValue] = await db.getSettings([ONBOARDING_KEY, 'seeded', 'v3migrated', ONBOARDING_SNOOZE_KEY]);
+      const [doneValue, seeded, migrated, laterValue, pending, rawDraft, kept, wizardDone, grids] = await db.getSettings([ONBOARDING_KEY, 'seeded', 'v3migrated',
+        ONBOARDING_SNOOZE_KEY, ONBOARDING_PENDING_KEY, ONBOARDING_DRAFT_KEY, 'profile', 'onboardingCompleted', 'obfGrids']);
       done = doneValue === true;
-      fresh = !done && !seeded && !migrated;
+      const firstLaunch = !done && !seeded && !migrated;
+      savedDraft = sanitizeOnboardingDraft(rawDraft, SUGGESTED_WORDS.map((word) => word.id));
+      const setUpElsewhere = Boolean(kept?.name) || wizardDone === true || (Array.isArray(grids) && grids.length > 0);
+      fresh = firstLaunch || (!done && pending === true && (Boolean(savedDraft) || !setUpElsewhere));
       snoozedUntil = Number(laterValue) || 0;
-    } catch {
+      if (snoozedUntil > Date.now() + SNOOZE_DAYS * 86400000) snoozedUntil = 0; // date du téléphone changée : jamais une pause sans fin
+      // Écrit avant les cartes de départ (même file d'attente de la base), sans faire attendre le premier écran.
+      if (firstLaunch && pending !== true) db.setSetting(ONBOARDING_PENDING_KEY, true).catch((error) => warn('onboarding_pending_save_failed', error));
+    } catch (error) {
+      warn('onboarding_read_failed', error);
       done = true;
       fresh = false;
     }
@@ -216,11 +223,12 @@ export function createOnboarding(app) {
   // Lot I (P20-1) : l'encart reste au-dessus du flux enfant, avec la promesse, la preuve de
   // confidentialité, l'aperçu du résultat, une seule action principale et la reprise d'une sauvegarde.
   function callout() {
-    if (!loaded || !fresh || done || Date.now() < snoozedUntil) return null;
-    const t = onboardingStrings(state.lang);
+    if (!loaded || !fresh || done || Date.now() < snoozedUntil || isFallbackMode()) return null;
+    const lang = state.lang === 'fr' && savedDraft ? savedDraft.lang : state.lang; // l'encart revient dans la langue déjà choisie
+    const t = onboardingStrings(lang);
     const preview = PREVIEW_IDS.map((id) => SUGGESTED_WORDS.find((word) => word.id === id)).filter(Boolean);
     const previewWords = preview.length ? preview : SUGGESTED_WORDS.slice(-3);
-    const section = h('section', { class: 'onboarding-callout onboarding-callout--first-run', 'aria-label': t.welcome },
+    const section = h('section', { class: 'onboarding-callout onboarding-callout--first-run', 'aria-label': t.welcome, dir: htmlDirFor(lang) },
       h('span', { class: 'pro-chip pro-chip--done onboarding-kicker' }, appIcon('shield', 13), t.noAccount),
       welcomeNode(t.welcome),
       taglineNode(t),
@@ -228,7 +236,7 @@ export function createOnboarding(app) {
       h('div', { class: 'onboarding-main-action' },
         h('button', {
           type: 'button', class: 'btn primary onboarding-start',
-          onclick: () => { void open(); },
+          onclick: () => open(),
         }, t.start)),
       h('p', { class: 'onboarding-privacy pro-note pro-note--center' }, t.privacy),
       // Lot U : les professionnels (orthophoniste, pédopsy, AVS/école) ont leur propre démarrage.
@@ -240,7 +248,7 @@ export function createOnboarding(app) {
           h('div', { class: 'onboarding-preview', 'aria-hidden': 'true' },
             previewWords.map((word) => h('span', { class: 'onboarding-preview-card' },
               h('span', { class: 'onboarding-preview-emoji' }, word.emoji),
-              h('small', {}, wordLabel(word, state.lang)))))),
+              h('small', {}, wordLabel(word, lang)))))),
         h('p', { class: 'onboarding-preview-note pro-note' }, t.preview)),
       h('div', { class: 'onboarding-actions' },
         h('button', {
@@ -259,17 +267,19 @@ export function createOnboarding(app) {
     try {
       await db.setSetting(ONBOARDING_SNOOZE_KEY, snoozedUntil);
     } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `onboarding_snooze_failed:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
+      warn('onboarding_snooze_failed', error);
     }
   }
 
-  async function markDone() {
+  // L'accueil est fini : drapeau, langue, brouillon et attente dans une seule écriture. L'encart ne revient plus, même dans cette séance.
+  async function markDone(lang = null) {
     done = true;
     fresh = false;
+    savedDraft = null;
     try {
-      await db.setSetting(ONBOARDING_KEY, true);
+      await db.setSettings({ ...(lang ? { lang } : {}), [ONBOARDING_KEY]: true, [ONBOARDING_PENDING_KEY]: false, [ONBOARDING_DRAFT_KEY]: null });
     } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `onboarding_save_failed:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
+      warn('onboarding_save_failed', error);
     }
   }
 
@@ -277,26 +287,37 @@ export function createOnboarding(app) {
     return { family: name, id, fr: name, dr: name, ar: name, emoji: '⭐', color: '#F4B400', colorSoft: '#C9B273' };
   }
 
-  async function saveGridEntry(id, name) {
+  // Le nom, l'image et la couleur du dossier (A18-14). Aucun ancien dossier n'est oublié (A18-32). Le dossier marche sans cette ligne :
+  // il s'appelle alors « Grille importée ».
+  async function saveGridEntry({ id, fr: name, emoji, color, colorSoft }) {
     try {
-      const saved = await db.getSetting('obfGrids');
-      const list = Array.isArray(saved) ? saved.filter((entry) => entry && entry.id !== id && /^obf-[a-z0-9]+$/.test(String(entry.id))) : [];
-      await db.setSetting('obfGrids', [...list, { id, name }].slice(-20));
+      await db.updateSetting('obfGrids', (saved) => [
+        ...(Array.isArray(saved) ? saved.filter((entry) => entry && entry.id !== id) : []),
+        { id, name, emoji, color, colorSoft },
+      ]);
     } catch (error) {
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `onboarding_grids_save_failed:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
+      warn('onboarding_grids_save_failed', error);
     }
   }
 
+  function uniqueName(base) {
+    const names = new Set(allCategories.map((entry) => entry.fr));
+    let name = base;
+    for (let n = 2; names.has(name); n += 1) name = `${base} (${n})`;
+    return name;
+  }
+
   // Crée une grille neuve (catégorie « Mes premiers mots ») : rien n'est déplacé ni effacé.
+  // Lot AL (A20-07) : les cartes d'abord. Si le téléphone les refuse, aucun dossier vide ne reste.
   async function createStarterGrid(selection, code) {
     const width = Number(state.cols) || 4;
     const now = Date.now();
     const catId = `obf-${now.toString(36)}`;
-    const name = onboardingStrings(code).gridName;
     const chosen = SUGGESTED_WORDS.filter((word) => selection.includes(word.id));
     const cards = chosen.map((word, index) => {
       const base = state.cards.find((card) => card.id === word.id) || {};
-      const col = Math.min(index + 1, width);
+      // Lot AL (A20-05) : la ligne suivante quand la première est pleine. Avec 2 colonnes, le troisième mot cachait le deuxième.
+      const place = { row: Math.floor(index / width) + 1, col: (index % width) + 1 };
       return {
         id: `onb-${now.toString(36)}-${index + 1}`,
         // Lot design B : la carte garde l'identité du mot choisi, même si son identifiant change.
@@ -315,57 +336,53 @@ export function createOnboarding(app) {
         video: null,
         audios: {},
         order: index,
-        gridRow: 1,
-        gridCol: col,
-        positions: { [String(width)]: { row: 1, col } },
+        gridRow: place.row,
+        gridCol: place.col,
+        positions: { [String(width)]: place },
         hidden: false,
       };
     }).filter((card) => card.fr);
     if (!cards.length) return null;
-    registerExtraCategory(makeCategory(catId, name));
-    await saveGridEntry(catId, name);
     await db.putCards(cards);
+    const category = makeCategory(catId, uniqueName(onboardingStrings(code).gridName));
+    registerExtraCategory(category);
+    await saveGridEntry(category);
     state.cards = [...state.cards, ...cards];
+    // Lot AL (A20-10) : des cartes ajoutées par l'adulte. Sans cette empreinte, le journal notait une fausse alerte à chaque ouverture.
+    if (typeof app.saveLayoutFingerprint === 'function') await app.saveLayoutFingerprint(state.cards);
     return catId;
   }
 
-  async function open() {
-    let chosenLang = (['fr', 'dr', 'ar'].includes(state.lang) ? state.lang : 'fr');
-    let selection = [];
-    let step = 1;
-    let resumed = false;
-    // Lot design B : si le parent a fermé l'application en route, ses choix reviennent.
-    try {
-      const draft = sanitizeOnboardingDraft(
-        await db.getSetting(ONBOARDING_DRAFT_KEY),
-        SUGGESTED_WORDS.map((word) => word.id),
-      );
-      if (draft) {
-        chosenLang = draft.lang;
-        selection = draft.selection;
-        step = draft.step;
-        resumed = true;
-      }
-    } catch (error) {
-      // Sans brouillon lisible, on repart de l'étape 1 ; l'incident reste dans le journal local.
-      logDiagnostic(LOG_TYPES.JS_RUNTIME, `onboarding_draft_read_failed:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
-    }
+  function open() {
+    // Lot design B : si le parent a fermé l'application en route, ses choix reviennent. Lot AL (A20-04) : ils sont déjà lus par load(),
+    // donc l'accueil s'ouvre tout de suite, même si la mémoire du téléphone ne répond plus.
+    const resumed = Boolean(savedDraft);
+    let chosenLang = savedDraft?.lang || (['fr', 'dr', 'ar'].includes(state.lang) ? state.lang : 'fr');
+    let selection = savedDraft?.selection || [];
+    let step = savedDraft?.step || 1;
     const mount = h('div', { class: 'onboarding-root', dir: htmlDirFor(chosenLang), 'aria-label': onboardingStrings(chosenLang).welcome });
 
     function saveDraft() {
-      db.setSetting(ONBOARDING_DRAFT_KEY, { lang: chosenLang, selection, step, at: Date.now() }).catch(() => {});
+      savedDraft = { lang: chosenLang, selection, step };
+      db.setSetting(ONBOARDING_DRAFT_KEY, { ...savedDraft, at: Date.now() }).catch((error) => warn('onboarding_draft_save_failed', error));
     }
 
     // « Plus tard » : l'encart est mis en pause sept jours et l'écran se referme.
-    async function leave() {
-      await snooze();
+    let leaving = false;
+    function leave() {
+      if (leaving) return; // un double toucher ne revient pas deux écrans en arrière
+      leaving = true;
+      void snooze(); // la pause vaut tout de suite ; l'écriture ne retient pas le parent
       try {
         if (typeof app.nav?.back === 'function') app.nav.back();
       } catch (error) {
-        logDiagnostic(LOG_TYPES.JS_RUNTIME, `onboarding_leave_failed:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
+        warn('onboarding_leave_failed', error);
       }
     }
 
+    let finishing = false;
+    let failed = false; // la grille n'a pas pu être gardée : dit à l'étape 3
+    let madeId = null; // dossier déjà créé : un nouvel essai ne le refait pas
     const languages = ['fr', 'dr', 'ar'].map((code) => LANGS.find((lang) => lang.code === code)).filter(Boolean);
 
     function languageStep(t) {
@@ -427,10 +444,10 @@ export function createOnboarding(app) {
 
     function readyStep(t) {
       const chosen = SUGGESTED_WORDS.filter((word) => selection.includes(word.id));
-      const title = fill(t.readyTitle, { n: firstName(state.lang) });
+      const title = fill(t.readyTitle, { n: midName(chosenLang) }); // Lot AL (A20-09) : « de mon enfant », ou « ولدي » en darija
       const finish = h('button', {
         type: 'button', class: 'btn primary onboarding-finish', id: 'onb-finish',
-        onclick: () => { void complete(); },
+        onclick: () => { finish.disabled = true; void complete(); },
       }, t.show);
       return h('div', { class: 'onboarding-block' },
         h('h2', { class: 'onboarding-title' }, title),
@@ -441,6 +458,7 @@ export function createOnboarding(app) {
             h('span', { class: 'onboarding-chosen-emoji', 'aria-hidden': 'true' }, word.emoji),
             wordLabel(word, chosenLang),
             h('span', { class: 'onboarding-chosen-sub', dir: 'rtl', lang: 'ar' }, word.ar))))),
+        failed ? h('p', { class: 'onboarding-failed note', role: 'alert' }, t.saveFailed) : null,
         finish,
         h('div', { class: 'pro-banner pro-banner--ok onboarding-privacy', style: 'margin-top:10px' },
           appIcon('shield', 16), t.stayNote));
@@ -448,7 +466,7 @@ export function createOnboarding(app) {
 
     function stepAction(t) {
       if (step === 1) {
-        return h('button', { type: 'button', class: 'btn ghost onboarding-skip', onclick: () => { void leave(); } }, t.later);
+        return h('button', { type: 'button', class: 'btn ghost onboarding-skip', onclick: () => leave() }, t.later);
       }
       if (step === 2) {
         return h('button', { type: 'button', class: 'btn ghost onboarding-skip', id: 'onb-back', onclick: () => { step = 1; saveDraft(); render(); } }, t.back);
@@ -471,23 +489,38 @@ export function createOnboarding(app) {
         body));
     }
 
+    // Lot AL (A20-06, A20-07) : une seule fois, et « terminé » seulement quand la grille est vraiment gardée. Un refus du téléphone
+    // se voit à l'écran, les choix restent, et un nouvel essai ne crée pas un deuxième dossier.
     async function complete() {
+      if (finishing) return;
+      finishing = true;
+      failed = false;
       try {
-        await markDone();
-        db.setSetting(ONBOARDING_DRAFT_KEY, null).catch(() => {});
-        const catId = await createStarterGrid(selection, chosenLang);
+        if (isFallbackMode()) throw new Error('mode secours');
+        if (!madeId) madeId = await createStarterGrid(selection, chosenLang);
+      } catch (error) {
+        warn('onboarding_grid_save_failed', error);
+        failed = true;
+        finishing = false;
+        render();
+        return;
+      }
+      await markDone(chosenLang);
+      try {
+        if (madeId) state.cat = madeId;
         if (typeof app.setLang === 'function') await app.setLang(chosenLang);
-        if (catId) state.cat = catId;
         if (typeof app.openSpace === 'function') app.openSpace('talk');
         else if (typeof app.renderAll === 'function') app.renderAll();
       } catch (error) {
-        logDiagnostic(LOG_TYPES.JS_RUNTIME, `onboarding_finish_failed:${error?.name || 'error'}`, { module: 'onboarding.js', sev: 'warn' });
+        warn('onboarding_finish_failed', error);
+        render();
       }
+      finishing = false;
     }
 
     render();
     app.nav.openScreen(() => mount, app.homeScreen);
   }
 
-  return { load, callout, open, isFresh: () => fresh && !done };
+  return { load, callout, open, markDone, isFresh: () => fresh && !done };
 }

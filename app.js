@@ -425,7 +425,7 @@ const onboarding = createOnboarding(app); // Lot 14 : accueil guidé (3 étapes,
 const shareUi = createShareUi(app); // Lot 14 : fiche de réglage PDF + lien de partage (structure seule)
 const qrUi = createQrUi(app); // Lot 15 : envoyer / recevoir une grille par QR (aucun serveur)
 app.onboardingCallout = () => onboarding.callout();
-app.openOnboarding = () => onboarding.open();
+app.openOnboarding = () => onboarding.open(); app.onboardingDone = () => onboarding.markDone();
 const { applyLangDir, setupParentBar } = app;
 // ---------- Démarrage et passages v1 → v2 → v3 (aucune carte ni photo existante n'est perdue) ----------
 // Le chargement et les migrations vivent dans modules/app-boot.js (v10.62, Lot 17).

@@ -129,7 +129,7 @@ export const TX_ZH = {
   'openAlbum': '📒 打开我的朋友相册',
   'albumTitle': '📒 朋友相册（{n} / {total}）',
   'albumLocked': '在这个空间完成一个活动，就能叫醒这位朋友！',
-  'albumNote': '点一位已解锁的朋友，听它说法语或达里亚语。没有分数，没有计时：每完成一个任务，就会叫醒一位朋友！',
+  'albumNote': '点一位已解锁的朋友，听它说话。没有分数，没有计时：每完成一个任务，就会叫醒一位朋友！',
   'startTimer': '▶ 开始',
   'pauseTimer': '⏸ 暂停',
   'resumeTimer': '▶ 继续',

@@ -59,7 +59,7 @@ export const TEXTES = [
   ["La fiche n'a pas pu être lue.","تعذرت قراءة الورقة."],
   ["Enregistrer","حفظ"],
   ["Enregistré ✅","تم الحفظ ✅"],
-  ["Réservé à l'adulte. Cette fiche reste dans ce téléphone : elle n'est jamais envoyée ni partagée.","خاص بالكبار. تبقى هذه الورقة في هذا الهاتف: لا يتم إرسالها ولا مشاركتها أبدا."],
+  ["Réservé à l'adulte. Cette fiche reste dans ce téléphone. Elle part seulement dans une sauvegarde faite avec les photos et les voix : gardez ce fichier en lieu sûr.","خاص بالكبار. تبقى هذه الورقة في هذا الهاتف. لا تخرج منه إلا في نسخة احتياطية مع الصور والأصوات: احفظوا هذا الملف في مكان آمن."],
   ["Choisis un visage, imite-le, puis touche le gros bouton.","اختر وجها، قلده، ثم اضغط على الزر الكبير."],
   ["Prends une syllabe et pose-la dans la bonne case, dans l'ordre du mot.","خذ مقطعا وضعه في الخانة المناسبة، حسب ترتيب الكلمة."],
   ["Choisis une forme et trace lentement. La tolérance est large : le trait peut passer à côté.","اختر شكلا وارسمه ببطء. لا بأس إذا خرج الخط قليلا عن المسار."],

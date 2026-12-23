@@ -210,4 +210,17 @@ export const TEXTES = [
   ['Neuf (nombre)', 'تسعة'],
   ['Numéro déjà utilisé par un autre compte.', 'هذا الرقم مستعمل في حساب آخر.'],
   ['Email non confirmé.', 'البريد الإلكتروني غير مؤكد.'],
+  // Lot AL (A20) : à faire relire comme le reste.
+  ["Habiller Nour","إلباس نور"],
+  ["Non enregistré : la mémoire du téléphone a refusé. Réessayez.","لم يتم الحفظ: ذاكرة الهاتف رفضت ذلك. حاولوا مرة أخرى."],
+  ["Choisissez trois raccourcis différents.","اختاروا ثلاثة اختصارات مختلفة."],
+  ["La fiche n'a pas pu être lue. Rien n'est effacé. Fermez cette fenêtre, puis réessayez.","تعذرت قراءة الورقة. لم يُحذف أي شيء. أغلقوا هذه النافذة، ثم حاولوا مرة أخرى."],
+  ["Le filtre de lecture marche seulement avec le thème « Papier ».","مرشح القراءة يعمل فقط مع مظهر « ورق »."],
+  ["Dans l'application des stores, rien ne part sur Internet.","في التطبيق الذي تم تنزيله من المتجر، لا يُرسل أي شيء عبر الإنترنت."],
+  ["Le reste est éteint. Il faut activer le « Mode équipe » dans Progrès ➜ Réseau, puis chaque fonction une par une :","كل ما تبقى متوقف. يجب تشغيل « وضع الفريق » في التقدم ➜ الشبكة، ثم كل وظيفة على حدة:"],
+  ["Synchro familiale : les cartes, les essais, les notes et le prénom partent chiffrés vers le serveur. Les photos et les voix partent seulement si vous cochez leur case.","المزامنة العائلية: البطاقات والمحاولات والملاحظات والاسم تُرسل مشفرة إلى الخادم. الصور والأصوات تُرسل فقط إذا حددتم خانتها."],
+  ["Étude : des résultats sans prénom, seulement si vous acceptez de participer.","الدراسة: نتائج بدون اسم، فقط إذا وافقتم على المشاركة."],
+  ["Espace Pro : les fiches de suivi envoyées par le professionnel, sans le surnom de l'enfant.","الفضاء المهني: أوراق المتابعة التي يرسلها المختص، بدون لقب الطفل."],
+  ["Reconnaissance de la voix : ce que dit l'enfant passe par Google, le temps d'être compris.","التعرف على الصوت: ما يقوله الطفل يمر عبر جوجل، فقط الوقت اللازم لفهمه."],
+  ["Images en ligne : le mot affiché ou cherché est envoyé à ARASAAC et à Wikipédia.","الصور عبر الإنترنت: الكلمة المعروضة أو التي تبحثون عنها تُرسل إلى ARASAAC وويكيبيديا."],
 ];
