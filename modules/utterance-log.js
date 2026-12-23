@@ -2,7 +2,7 @@
 // v10.62 : les catchs du diagnostic local sont journalisés à la demande (JS_RUNTIME).
 // Dépendances : ../db.js, ./measure-session.js (et ./error-log.js importé à la demande).
 // API exportée : localDay, retentionCutoff, validateUtteranceLogEntry, buildUtteranceEntry, createUtteranceLogController, initUtteranceLog, recordUtterance, flushUtteranceLogs, setUtteranceJournalEnabled, getUtteranceJournalEnabled, clearUtteranceLogs, purgeExpiredUtteranceLogs.
-// État partagé : aucun (réglage « utteranceJournalEnabled » en base).
+// État partagé : la file des mots pas encore écrits (mémoire vive) ; réglage « utteranceJournalEnabled » en base.
 // Journal erreurs : JS_RUNTIME.
 // Tests : tools/test-utterance-log.mjs, tools/test-backup-utterance-log.mjs, tools/e2e/utterance-log.spec.mjs.
 import * as db from '../db.js';
@@ -14,6 +14,7 @@ const journal = (detail) => import('./error-log.js')
 
 const SETTING_KEY = 'utteranceJournalEnabled';
 const FLUSH_MS = 5000;
+const MAX_RETRY_MS = 300000;
 const MAX_WORD_IDS = 64;
 const WORD_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const ENTRY_ID = /^u-\d{10,16}-[a-f0-9]{8}$/;
@@ -99,10 +100,15 @@ export function createUtteranceLogController(options = {}) {
   const visibilityTarget = options.visibilityTarget ?? globalThis.document;
   const onDiagnostic = options.onDiagnostic || (() => {});
   const saveEnabled = options.saveEnabled || (async () => {});
+  // Lot AL (A17-40) : fourni seulement si le réglage n'a pas pu être lu au démarrage. Les mots attendent alors en
+  // mémoire et le choix du parent est relu avant toute écriture.
+  let readEnabled = options.readEnabled || null;
+  let chosen = false;
   const getSession = options.getSession || (() => null);
   let enabled = options.enabled !== false;
   let queue = [];
   let timer = null;
+  let waitMs = flushMs;
   let flushing = false;
   let clearing = false;
   let flushPromise = null;
@@ -116,19 +122,37 @@ export function createUtteranceLogController(options = {}) {
     timer = null;
   };
   const armFlushTimer = () => {
-    if (timer !== null || !queue.length || !enabled || clearing || flushing) return;
-    timer = setTimer(() => { timer = null; void flush(); }, flushMs);
+    if (timer !== null || !queue.length || clearing || flushing) return;
+    timer = setTimer(() => { timer = null; void flush(); }, waitMs);
   };
+  const settleSetting = async () => {
+    const read = readEnabled;
+    if (!read) return;
+    const saved = await read();
+    if (readEnabled !== read) return;
+    readEnabled = null;
+    if (saved !== false) return;
+    queue = []; // le journal était en pause : rien de ce qui a été dit depuis l'ouverture n'est gardé
+    if (!chosen) enabled = false;
+  };
+  // Vrai = tous les mots acceptés jusqu'ici sont écrits. Lot AL (A17-38) : un mot dit pendant une écriture en cours
+  // part dans l'écriture suivante, au lieu d'être annoncé comme écrit.
   const flush = () => {
-    if (flushing) return flushPromise || Promise.resolve(false);
-    if (clearing || !queue.length) return Promise.resolve(false);
-    const snapshot = queue.slice();
+    if (clearing) return clearPromise.then(() => flush());
+    if (flushing) return flushPromise.then(() => (queue.length ? flush() : true));
+    if (!queue.length) return Promise.resolve(true);
     flushing = true;
-    const operation = Promise.resolve().then(() => storage.putLogs(snapshot)).then(() => {
+    const operation = (readEnabled ? settleSetting() : Promise.resolve()).then(async () => {
+      const snapshot = queue.slice();
+      if (!snapshot.length) return true;
+      await storage.putLogs(snapshot);
       const written = new Set(snapshot.map((entry) => entry.id));
       queue = queue.filter((entry) => !written.has(entry.id));
+      waitMs = flushMs;
       return true;
     }).catch(() => {
+      // Lot AL (A17-39) : mémoire pleine, on réessaie de moins en moins souvent (5 minutes au plus).
+      waitMs = Math.min(waitMs * 2, MAX_RETRY_MS);
       diagnostic('utterance_log_flush_failed');
       return false;
     }).finally(() => {
@@ -151,18 +175,23 @@ export function createUtteranceLogController(options = {}) {
       let session = null;
       try { session = getSession(); } catch { session = null; }
       entry = buildUtteranceEntry(context, { now, date: options.date, random: options.random, session });
-    } catch { return null; }
+    } catch { diagnostic('utterance_log_record_failed'); return null; } // la voix, elle, est déjà partie
     if (!entry) return null;
     queue.push(entry);
     armFlushTimer();
     return entry;
   };
+  // Le choix vaut tout de suite, même si le téléphone refuse de le garder ; l'erreur remonte alors à l'écran (A17-28).
   const setEnabled = async (value) => {
     enabled = Boolean(value);
+    chosen = true;
     if (!enabled) clearFlushTimer();
-    try { await saveEnabled(enabled); } catch { diagnostic('utterance_log_setting_failed'); }
+    try { await settleSetting(); } catch { diagnostic('utterance_log_setting_failed'); }
+    let saveError = null;
+    try { await saveEnabled(enabled); } catch (error) { saveError = error; diagnostic('utterance_log_setting_failed'); }
     if (!enabled) await flush();
     armFlushTimer();
+    if (saveError) throw saveError;
     return enabled;
   };
   const clear = () => {
@@ -175,8 +204,8 @@ export function createUtteranceLogController(options = {}) {
       let ok = false;
       try {
         await pendingWrite;
-        ok = await storage.clearLogs();
-        if (!ok) diagnostic('utterance_log_clear_failed');
+        await storage.clearLogs(); // ne rend rien : seule une exception est un échec (A17-27)
+        ok = true;
       } catch {
         diagnostic('utterance_log_clear_failed');
       } finally {
@@ -190,7 +219,8 @@ export function createUtteranceLogController(options = {}) {
   };
   const purge = async () => {
     try {
-      return Boolean(await storage.purgeBefore(retentionCutoff(new Date(now()))));
+      await storage.purgeBefore(retentionCutoff(new Date(now())));
+      return true;
     } catch {
       diagnostic('utterance_log_purge_failed');
       return false;
@@ -203,6 +233,7 @@ export function createUtteranceLogController(options = {}) {
     setEnabled,
     clear,
     purge,
+    settleSetting,
     queueSize: () => queue.length,
     queueEntries: () => queue.map((entry) => ({ ...entry, wordIds: [...entry.wordIds] })),
     flushing: () => flushing,
@@ -213,25 +244,21 @@ export function createUtteranceLogController(options = {}) {
 let controller = null;
 let controllerPromise = null;
 
-async function reportDiagnostic(type) {
-  try {
-    const { logDiagnostic } = await import('./error-log.js');
-    logDiagnostic(type, 'journal_local');
-  } catch { journal('caught_le_diagnostic_local_ne_doit_pas_casser_l'); }
-}
-
 export async function initUtteranceLog() {
   if (!controllerPromise) {
     controllerPromise = (async () => {
       let enabled = true;
+      let readEnabled = null;
       try {
         const saved = await db.getSetting(SETTING_KEY);
         if (typeof saved === 'boolean') enabled = saved;
       } catch {
-        void reportDiagnostic('utterance_log_setting_failed');
+        void journal('utterance_log_setting_failed');
+        readEnabled = () => db.getSetting(SETTING_KEY);
       }
       controller = createUtteranceLogController({
         enabled,
+        readEnabled,
         storage: {
           putLogs: db.putUtteranceLogs,
           clearLogs: db.clearUtteranceLogs,
@@ -239,7 +266,7 @@ export async function initUtteranceLog() {
         },
         saveEnabled: (value) => db.setSetting(SETTING_KEY, value),
         getSession: getActiveMeasureSessionId,
-        onDiagnostic: (type) => { void reportDiagnostic(type); },
+        onDiagnostic: (type) => { void journal(type); }, // Lot AL (A17-22) : le nom de la panne reste lisible
       });
       return controller;
     })();
@@ -256,6 +283,7 @@ export async function flushUtteranceLogs() {
   return controller.flush();
 }
 
+// Rejette si le choix n'a pas pu être gardé dans le téléphone (il vaut quand même jusqu'à la fermeture).
 export async function setUtteranceJournalEnabled(enabled) {
   if (!controller) await initUtteranceLog();
   return controller.setEnabled(enabled);
@@ -263,6 +291,7 @@ export async function setUtteranceJournalEnabled(enabled) {
 
 export async function getUtteranceJournalEnabled() {
   if (!controller) await initUtteranceLog();
+  try { await controller.settleSetting(); } catch { void journal('utterance_log_setting_failed'); }
   return controller.enabled();
 }
 

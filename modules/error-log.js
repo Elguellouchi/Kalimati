@@ -3,7 +3,7 @@
 // Version : v10.62 (Lot 17) — documenté LCode-20 ; ne se journalise jamais lui-même.
 // Dépendances : db.js, util.js.
 // API exportée : ERROR_LOG_KEY, LOG_TYPES, setDiagnosticForbiddenNames, setDiagnosticContextProvider, loadErrorLog, logDiagnostic, flushErrorLogNow, clearErrorLog, getErrorLogSnapshot, initGlobalErrorLogger, recordRejectedTap, buildPreImprovementReport, exportDiagnosticFile, errorLogSettingsBox.
-// État partagé : aucun state.* ; réglage IndexedDB diagnosticLog.
+// État partagé : aucun state.* ; tampon en mémoire vive, réglage IndexedDB diagnosticLog.
 // Tests : tools/test-error-log.mjs.
 // 🛠️ Journal d'erreurs & de diagnostic local-first (v10.8)
 // Règle obligatoire d'ingénierie : ce journal DOIT être consulté et traité en amont
@@ -15,7 +15,7 @@
 // - Zéro alerte ni rouge en mode enfant : interception silencieuse.
 
 import * as db from '../db.js';
-import { h, btn } from './util.js';
+import { h, btn, dayKey } from './util.js';
 
 export const ERROR_LOG_KEY = 'diagnosticLog';
 export const ERROR_LOG_FORMAT = 'kalimati-diagnostic-log-v1';
@@ -24,7 +24,7 @@ export const MAX_LOG_ENTRIES = 150;
 export const LOG_TYPES = {
   AUDIO_SILENT: 'AUDIO_SILENT',   // Carte muette, fichier voix absent, échec audio.play() iOS
   STORAGE_QUOTA: 'STORAGE_QUOTA', // QuotaExceededError IndexedDB / CacheStorage
-  UX_FRICTION: 'UX_FRICTION',     // Rafale de touchers rejetés (anti-rebond 450 ms), cadenas
+  UX_FRICTION: 'UX_FRICTION',     // Rafale de touchers refusés (appui trop court, doigt qui glisse, double toucher), cadenas
   JS_RUNTIME: 'JS_RUNTIME',       // window.onerror, unhandledrejection, erreur DOM
   SYNC_PACK: 'SYNC_PACK',         // Délai ARASAAC 6 s, pack vocal incomplet, fichier Douar refusé
 };
@@ -33,17 +33,24 @@ export const LOG_TYPES = {
 // aucun identifiant nominatif n'a besoin d'être écrit ici.
 
 let memoryRing = [];
-let loadedFromDb = false;
+let loadedFromDb = false; // vrai seulement après une lecture réussie : sinon l'ancien journal serait écrasé
+let loading = null;       // une seule lecture en cours
+let dirty = false;        // des entrées attendent d'être écrites
+let writing = false;
+let failures = 0;
 let flushTimer = 0;
 let listenersInstalled = false;
 let contextProvider = () => ({ v: '10.8', lang: 'fr', space: 'home' });
 // v10.8 (fusion Claude) : prénoms de la famille (profil) à effacer aussi des entrées.
+// Lot AL (A17-01) : une liste, ou une fonction relue à chaque entrée (le profil change après le démarrage).
 let familyNames = [];
+let familyNamesNow = null;
 export function setDiagnosticForbiddenNames(names) {
-  familyNames = (Array.isArray(names) ? names : []).map((n) => String(n || '').trim()).filter((n) => n.length >= 2).slice(0, 10);
+  if (typeof names === 'function') familyNamesNow = names;
+  else familyNames = Array.isArray(names) ? names : [];
 }
 
-// Suivi des rafales de touchers rejetés par l'anti-rebond (UX_FRICTION)
+// Suivi des rafales de touchers refusés par modules/tap-engine.js (UX_FRICTION)
 let rejectedTapWindowStart = 0;
 let rejectedTapCount = 0;
 
@@ -56,19 +63,55 @@ export function sanitizeCardId(cardId) {
   if (!cardId || typeof cardId !== 'string') return '';
   const clean = cardId.trim();
   if (!clean) return '';
+  if (clean === 'card:personal' || clean === 'card:custom') return clean; // entrée déjà masquée, relue du téléphone
   // v10.8 (fusion Claude) : même règle que les packs de voix : toute carte « personnes » propre à la famille
   // (prénom de l'enfant, de la sœur, de la thérapeute…) est masquée ; Papa, Maman, Papi, Mamie, Maîtresse restent.
   if (/^c-personnes-(?!papa$|maman$|papi$|mamie$|maitresse$)/.test(clean)) return 'card:personal';
   // Seules les cartes du catalogue standard (c-<cat>-<slug> ou c-rural-<slug> ou c-pack-<slug>) sont gardées telles quelles
   if (/^c-(base|manger|boire|jouer|actions|personnes|besoins|emotions|decrire|lieux|rural|pack)-[a-z0-9-]+$/.test(clean)) {
-    return clean;
+    return !clean.startsWith('c-personnes-') && slugHasName(clean) ? 'card:personal' : clean;
   }
+  // Lot AL (A17-26) : mots du lexique (w-…), demandes (req-…) et émotions (emotion-…) : listes publiques du dépôt.
+  // Les cartes de la famille (u-…, obf-…, qr-…) restent masquées, et un mot importé qui porte un prénom aussi.
+  if (/^(?:w|req|emotion)-[a-z0-9-]{1,80}$/.test(clean)) return slugHasName(clean) ? 'card:personal' : clean;
   return 'card:custom';
 }
 
+// Prénoms à masquer : le nom entier et chacun de ses morceaux (« Zoé El Amrani » : aussi « Zoé » et « Amrani »).
+// Les mots neutres (« Mon enfant », « Papa ») ne sont pas des prénoms.
+const NEUTRAL_WORDS = /^(?:mon|ma|mes|enfant|fr[èe]re|s(?:œ|oe)ur|papa|maman|طفلي|بابا|ماما)$/i;
+function forbiddenNames(extra = []) {
+  let live;
+  try { live = familyNamesNow?.() || []; } catch { live = []; }
+  const out = new Set();
+  for (const raw of [...familyNames, ...live, ...extra]) {
+    const name = String(raw || '').normalize('NFC').trim();
+    for (const part of [name, ...name.split(/[\s-]+/).filter((bit) => bit.length >= 3)]) {
+      if (part.length >= 2 && !NEUTRAL_WORDS.test(part)) out.add(part);
+    }
+  }
+  return [...out].sort((a, b) => b.length - a.length).slice(0, 60);
+}
+
+// « \b » ne connaît que les lettres sans accent : « Zoé », « Élie » ou « ياسين » passaient. La limite est donc
+// « pas une lettre, pas un chiffre » ; en arabe, و ف ب ل ك collés devant le prénom ne le cachent pas.
+const nameRegexes = new Map();
+function nameRegex(name) {
+  if (!nameRegexes.has(name)) {
+    if (nameRegexes.size > 200) nameRegexes.clear();
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const joined = /^[\u0600-\u06FF]/.test(name) ? '[وفبلكد]{0,2}' : '';
+    nameRegexes.set(name, new RegExp(`(^|[^\\p{L}\\p{N}])(${joined})${escaped}(?=$|[^\\p{L}\\p{N}])`, 'giu'));
+  }
+  return nameRegexes.get(name);
+}
+
+const slugOf = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugHasName = (id) => forbiddenNames().some((name) => { const slug = slugOf(name); return slug.length >= 2 && `-${id}-`.includes(`-${slug}-`); });
+
 export function sanitizeText(raw, extraForbidden = []) {
   if (raw === null || raw === undefined) return '';
-  let s = String(raw).trim();
+  let s = String(raw).trim().slice(0, 4000);
   if (!s) return '';
 
   // Purge des fragments secrets (#key=..., ?key=..., token=..., bearer)
@@ -83,31 +126,30 @@ export function sanitizeText(raw, extraForbidden = []) {
   s = s.replace(/https?:\/\/[^\s/]+\/(?:Kalimati\/)?/gi, '');
   s = s.replace(/file:\/\/\/[^\s]+?\/([^/\s]+)$/gi, '$1');
 
-  // Purge des prénoms du profil (remplis sur le téléphone) et de la liste passée par l'appelant.
-  const allForbidden = [...familyNames, ...extraForbidden]
-    .map((n) => String(n || '').trim())
-    .filter((n) => n.length >= 2);
+  // Adresses e-mail (compte de l'Espace Pro recopié dans un message d'erreur).
+  s = s.replace(/[^\s@<>"'(]+@[^\s@<>"')]+\.[A-Za-z]{2,}/g, '[EMAIL]');
 
-  for (const name of allForbidden) {
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    s = s.replace(new RegExp(`\\b${escaped}\\b`, 'gi'), '[ENFANT]');
-  }
+  // Purge des prénoms du profil (remplis sur le téléphone) et de la liste passée par l'appelant.
+  s = s.normalize('NFC');
+  for (const name of forbiddenNames(extraForbidden)) s = s.replace(nameRegex(name), '$1$2[PRENOM]');
 
   return s.slice(0, 180);
 }
 
 export function sanitizeLogEntry(raw = {}, extraForbidden = []) {
-  const type = LOG_TYPES[raw.type] || LOG_TYPES.JS_RUNTIME;
+  const known = typeof LOG_TYPES[raw.type] === 'string';
+  const type = known ? LOG_TYPES[raw.type] : LOG_TYPES.JS_RUNTIME;
   const sev = ['error', 'warn', 'info'].includes(raw.sev)
     ? raw.sev
     : (type === LOG_TYPES.JS_RUNTIME || type === LOG_TYPES.STORAGE_QUOTA ? 'error' : 'warn');
 
-  const detail = sanitizeText(raw.detail || 'unknown', extraForbidden);
+  // Lot AL (A17-22) : un type inconnu devient JS_RUNTIME, mais son nom reste dans le détail.
+  const detail = sanitizeText((known || !raw.type ? raw.detail : `${raw.type}:${raw.detail || ''}`) || 'unknown', extraForbidden);
   const cardId = raw.cardId ? sanitizeCardId(raw.cardId) : undefined;
   const moduleName = raw.module ? sanitizeText(raw.module, extraForbidden).slice(0, 64) : undefined;
   const packId = raw.packId ? sanitizeText(raw.packId, extraForbidden).slice(0, 48) : undefined;
 
-  let rawCtx = {};
+  let rawCtx;
   try {
     rawCtx = { ...(contextProvider() || {}), ...(raw.ctx || {}) };
   } catch {
@@ -125,7 +167,9 @@ export function sanitizeLogEntry(raw = {}, extraForbidden = []) {
 
   // Horodatage arrondi à la minute (YYYY-MM-DDTHH:MMZ)
   const nowIso = (raw.at ? new Date(raw.at) : new Date()).toISOString().slice(0, 16) + 'Z';
-  const fpParts = [type, ctx.lang, cardId || moduleName || packId || '', detail.slice(0, 60)];
+  // Lot AL (A17-23) : une durée ou un compte (« 1043ms », « 12/300 ») ne crée pas une nouvelle ligne à chaque fois.
+  const sameDetail = detail.replace(/\d+(?:[.,]\d+)?\s?ms\b/g, '#ms').replace(/\b\d+\/\d+\b/g, '#/#').slice(0, 60);
+  const fpParts = [type, ctx.lang, cardId || moduleName || packId || '', sameDetail];
   const fp = fpParts.filter(Boolean).join(':');
 
   const clean = {
@@ -147,23 +191,31 @@ export function sanitizeLogEntry(raw = {}, extraForbidden = []) {
 }
 
 // ---------- 2. Tampon circulaire local (150 entrées max, dédupliqué par empreinte) ----------
-export async function loadErrorLog() {
-  if (loadedFromDb) return memoryRing;
-  try {
-    const saved = await db.getSetting(ERROR_LOG_KEY);
-    if (Array.isArray(saved)) {
-      const merged = [...saved, ...memoryRing];
-      memoryRing = [];
-      for (const item of merged) {
-        upsertIntoRing(sanitizeLogEntry(item));
+// Lot AL (A17-24) : une seule lecture à la fois ; si elle échoue, le journal gardé dans le téléphone n'est pas touché
+// et la lecture sera refaite avant la prochaine écriture.
+export function loadErrorLog() {
+  if (loadedFromDb) return Promise.resolve(memoryRing);
+  if (!loading) loading = (async () => {
+    try {
+      const saved = await db.getSetting(ERROR_LOG_KEY);
+      if (!loadedFromDb) { // le parent a pu vider le journal pendant la lecture
+        const recent = memoryRing;
+        memoryRing = [];
+        for (const item of [...(Array.isArray(saved) ? saved : []), ...recent]) {
+          try { upsertIntoRing(sanitizeLogEntry(item)); } catch { /* entrée illisible : les autres restent */ }
+        }
+        loadedFromDb = true;
+        if (recent.length) scheduleFlush();
       }
-    }
-  } catch {
-    // Garde le tampon RAM si IndexedDB est indisponible
-  }
-  loadedFromDb = true;
-  return memoryRing;
+    } catch {
+      // Garde le tampon RAM si IndexedDB est indisponible
+    } finally { loading = null; }
+    return memoryRing;
+  })();
+  return loading;
 }
+
+const msOf = (detail) => Number(/(\d+(?:\.\d+)?)\s?ms\b/.exec(detail || '')?.[1]) || 0;
 
 function upsertIntoRing(entry) {
   const existingIdx = memoryRing.findIndex((x) => x.fp === entry.fp);
@@ -172,6 +224,7 @@ function upsertIntoRing(entry) {
     prev.count = (Number(prev.count) || 1) + (Number(entry.count) || 1);
     prev.lastAt = entry.lastAt;
     prev.ctx = entry.ctx;
+    if (msOf(entry.detail) > msOf(prev.detail)) prev.detail = entry.detail; // on garde la durée la plus longue
     // Remonte l'entrée récente en fin de tampon
     memoryRing.splice(existingIdx, 1);
     memoryRing.push(prev);
@@ -185,17 +238,42 @@ function upsertIntoRing(entry) {
 
 // v10.8 (fusion Claude) : mémoire pleine = pas d'écriture du journal pendant 60 s (sinon chaque échec
 // d'écriture créerait une nouvelle entrée, puis un nouvel échec, sans fin).
+// Lot AL (A17-25) : l'écriture est retardée, jamais oubliée ; après un échec, 5 nouveaux essais de plus en plus espacés.
+const FLUSH_MS = 350;
+const QUOTA_PAUSE_MS = 60000;
 let quotaPauseUntil = 0;
 function scheduleFlush() {
-  if (flushTimer || Date.now() < quotaPauseUntil) return;
-  flushTimer = setTimeout(async () => {
-    flushTimer = 0;
-    try {
-      await db.setSetting(ERROR_LOG_KEY, memoryRing.slice(-MAX_LOG_ENTRIES));
-    } catch {
-      // Ne jamais boucler si IndexedDB est saturé (QuotaExceededError)
-    }
-  }, 350);
+  dirty = true;
+  if (flushTimer) return;
+  const wait = Math.max(FLUSH_MS, quotaPauseUntil - Date.now());
+  flushTimer = setTimeout(() => { flushTimer = 0; void writeLog(); }, wait);
+  if (wait > FLUSH_MS) flushTimer?.unref?.(); // sous Node, les tests ne doivent pas attendre la fin de la pause
+}
+
+async function writeLog() {
+  if (!loadedFromDb) await loadErrorLog();
+  let ok = loadedFromDb; // lecture ratée : ne rien écrire par-dessus l'ancien journal
+  if (ok) {
+    cleanRing();
+    dirty = false;
+    writing = true;
+    try { await db.setSetting(ERROR_LOG_KEY, memoryRing.slice(-MAX_LOG_ENTRIES)); } catch { ok = false; } finally { writing = false; }
+  }
+  if (ok) { failures = 0; return true; }
+  dirty = true;
+  quotaPauseUntil = Date.now() + QUOTA_PAUSE_MS * 2 ** Math.min(failures, 5);
+  failures += 1;
+  if (failures <= 5) scheduleFlush();
+  return false;
+}
+
+// Les entrées notées avant que le profil soit lu (ou avant un changement de prénom) sont masquées à leur tour.
+function cleanRing() {
+  const before = memoryRing;
+  memoryRing = [];
+  for (const item of before) {
+    try { upsertIntoRing(sanitizeLogEntry(item)); } catch { /* entrée illisible : les autres restent */ }
+  }
 }
 
 export function logDiagnostic(type, detail, meta = {}) {
@@ -205,34 +283,39 @@ export function logDiagnostic(type, detail, meta = {}) {
       detail,
       ...meta,
     });
+    // Le journal ne se journalise pas lui-même : sa propre écriture refusée relancerait un échec sans fin.
+    if (writing && entry.type === LOG_TYPES.STORAGE_QUOTA && /^idb_quota_settings/.test(entry.detail)) return null;
     upsertIntoRing(entry);
-    if (entry.type === LOG_TYPES.STORAGE_QUOTA) quotaPauseUntil = Date.now() + 60000;
-    else scheduleFlush();
+    if (entry.type === LOG_TYPES.STORAGE_QUOTA && Date.now() >= quotaPauseUntil) quotaPauseUntil = Date.now() + QUOTA_PAUSE_MS;
+    scheduleFlush();
     return entry;
   } catch {
     return null;
   }
 }
 
+// Écrit tout de suite ce qui attend (page cachée ou fermée).
 export async function flushErrorLogNow() {
   if (flushTimer) {
     clearTimeout(flushTimer);
     flushTimer = 0;
   }
-  try {
-    await db.setSetting(ERROR_LOG_KEY, memoryRing.slice(-MAX_LOG_ENTRIES));
-  } catch { /* le journal ne peut pas se journaliser lui-même */ }
+  return writeLog();
 }
 
+// Renvoie true si le journal gardé dans le téléphone est vraiment vidé.
 export async function clearErrorLog() {
   memoryRing = [];
+  loadedFromDb = true; // l'ancien journal n'est plus à relire : il est remplacé
+  dirty = false;
   if (flushTimer) {
     clearTimeout(flushTimer);
     flushTimer = 0;
   }
   try {
     await db.setSetting(ERROR_LOG_KEY, []);
-  } catch { /* le journal ne peut pas se journaliser lui-même */ }
+    return true;
+  } catch { return false; /* le journal ne peut pas se journaliser lui-même */ }
 }
 
 export function getErrorLogSnapshot() {
@@ -256,6 +339,11 @@ export function initGlobalErrorLogger({ getContext } = {}) {
     logDiagnostic(LOG_TYPES.JS_RUNTIME, msg, { module: loc, sev: 'error' });
   });
 
+  // Lot AL (A17-47) : la dernière erreur avant une fermeture est écrite sans attendre.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && dirty) void flushErrorLogNow();
+  });
+
   window.addEventListener('unhandledrejection', (event) => {
     const reason = event?.reason;
     const name = reason?.name || 'UnhandledRejection';
@@ -265,8 +353,9 @@ export function initGlobalErrorLogger({ getContext } = {}) {
   });
 }
 
-// Capteur anti-rebond : enregistre une friction UX uniquement si l'enfant fait une rafale (>= 4 rejets en 2 s)
-export function recordRejectedTap({ cardId, space } = {}) {
+// Capteur de touchers refusés : une friction UX seulement si l'enfant fait une rafale (>= 4 refus en 2 s).
+// Lot AL (A17-42) : reason dit pourquoi (court, glisse, double) ; sans raison, « burst » : aucune durée inventée.
+export function recordRejectedTap({ cardId, space, reason } = {}) {
   const now = Date.now();
   if (now - rejectedTapWindowStart > 2000) {
     rejectedTapWindowStart = now;
@@ -275,7 +364,7 @@ export function recordRejectedTap({ cardId, space } = {}) {
   }
   rejectedTapCount += 1;
   if (rejectedTapCount === 4) {
-    logDiagnostic(LOG_TYPES.UX_FRICTION, 'rapid_tap_burst_450ms', {
+    logDiagnostic(LOG_TYPES.UX_FRICTION, `tap_rejected_${['court', 'glisse', 'double'].includes(reason) ? reason : 'burst'}`, {
       cardId,
       sev: 'info',
       ctx: space ? { space } : undefined,
@@ -303,6 +392,9 @@ function groupEntriesByType(list) {
   return byType;
 }
 
+// Un son parti en retard n'est pas une carte muette (A17-23).
+const isSlowSound = (e) => /^audio_slow\b/.test(e?.detail || '');
+
 // Traduit chaque type d'incident en action prioritaire pour l'adulte.
 function blockerRowsForType(priority, entries, summaryOf) {
   return entries.map((e) => ({ priority, fp: e.fp, count: e.count, summary: summaryOf(e) }));
@@ -316,7 +408,9 @@ function buildBlockers(byType) {
     ...blockerRowsForType('P0-QUOTA', byType[LOG_TYPES.STORAGE_QUOTA].slice(0, 3),
       (e) => `Résoudre la saturation mémoire (${e.detail}) — vue ${e.count} fois.`),
     ...blockerRowsForType('P1-AUDIO', byType[LOG_TYPES.AUDIO_SILENT].slice(0, 10),
-      (e) => `Ajouter ou réparer la voix manquante pour ${e.cardId || 'carte'} en « ${e.ctx?.lang || '?'} » (${e.detail}) — touchée ${e.count} fois.`),
+      (e) => (isSlowSound(e)
+        ? `Son en retard pour ${e.cardId || 'carte'} en « ${e.ctx?.lang || '?'} » (${e.detail}) — ${e.count} fois.`
+        : `Ajouter ou réparer la voix manquante pour ${e.cardId || 'carte'} en « ${e.ctx?.lang || '?'} » (${e.detail}) — touchée ${e.count} fois.`)),
     ...blockerRowsForType('P1-PACK', byType[LOG_TYPES.SYNC_PACK].slice(0, 5),
       (e) => `Fiabiliser le chargement du pack ${e.packId || ''} (${e.detail}) — ${e.count} occurrences.`),
     ...blockerRowsForType('P2-UX', byType[LOG_TYPES.UX_FRICTION].slice(0, 5),
@@ -338,9 +432,10 @@ export function buildPreImprovementReport(entries = memoryRing) {
       totalOccurrences: list.reduce((s, x) => s + (Number(x.count) || 1), 0),
       jsErrors: byType[LOG_TYPES.JS_RUNTIME].length,
       quotaErrors: byType[LOG_TYPES.STORAGE_QUOTA].length,
-      silentCards: byType[LOG_TYPES.AUDIO_SILENT].length,
+      silentCards: byType[LOG_TYPES.AUDIO_SILENT].filter((e) => !isSlowSound(e)).length,
+      slowSounds: list.filter(isSlowSound).length,
       packIssues: byType[LOG_TYPES.SYNC_PACK].length,
-      uxFrictions: byType[LOG_TYPES.UX_FRICTION].length,
+      uxFrictions: byType[LOG_TYPES.UX_FRICTION].filter((e) => !isSlowSound(e)).length,
     },
     blockersToFixFirst,
     entries: list,
@@ -348,9 +443,10 @@ export function buildPreImprovementReport(entries = memoryRing) {
 }
 
 export function exportDiagnosticFile() {
+  cleanRing(); // ce qui sort du téléphone est masqué avec les prénoms d'aujourd'hui
   const report = buildPreImprovementReport();
   const json = JSON.stringify(report, null, 2);
-  const dateStr = new Date().toISOString().slice(0, 10);
+  const dateStr = dayKey();
   const fileName = `kalimati-journal-erreurs-${dateStr}.json`;
   return {
     fileName,
@@ -367,7 +463,7 @@ function kpiLineFor(t) {
       ? '✅ Aucun incident enregistré sur ce téléphone.'
       : `📊 ${t.uniqueIssues} sujet(s) détecté(s) (${t.totalOccurrences} occurrences) : `),
     t.uniqueIssues > 0
-      ? `${t.silentCards} carte(s) muette(s) · ${t.jsErrors} erreur(s) JS · ${t.quotaErrors} alerte(s) mémoire · ${t.packIssues} délai(s) réseau/pack · ${t.uxFrictions} friction(s) tactile(s)`
+      ? `${t.silentCards} carte(s) muette(s) · ${t.jsErrors} erreur(s) JS · ${t.quotaErrors} alerte(s) mémoire · ${t.packIssues} délai(s) réseau/pack · ${t.uxFrictions} friction(s) tactile(s) · ${t.slowSounds} son(s) en retard`
       : '');
 }
 
@@ -394,7 +490,8 @@ export function errorLogSettingsBox({ onDeliverFile } = {}) {
         const { json } = exportDiagnosticFile();
         await navigator.clipboard.writeText(json);
         statusNote.textContent = '✅ Journal anonyme copié dans le presse-papiers (prêt à coller pour l’audit en amont).';
-      } catch {
+      } catch (error) {
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, `error_log_copy_failed:${error?.name || 'error'}`, { module: 'modules/error-log.js', sev: 'info' });
         statusNote.textContent = '⚠️ Copie directe non disponible sur ce navigateur : utilisez Exporter (.json).';
       }
     }, 'primary tiny');
@@ -404,36 +501,38 @@ export function errorLogSettingsBox({ onDeliverFile } = {}) {
         const { fileName, blob } = exportDiagnosticFile();
         const file = new File([blob], fileName, { type: 'application/json' });
         if (typeof onDeliverFile === 'function') {
-          await onDeliverFile(file);
+          const result = await onDeliverFile(file);
+          if (result === 'cancelled') { statusNote.textContent = 'Envoi annulé.'; return; }
         } else {
           const url = URL.createObjectURL(file);
           const a = h('a', { href: url, download: file.name });
           document.body.append(a);
           a.click();
           a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          setTimeout(() => URL.revokeObjectURL(url), 120000);
         }
         statusNote.textContent = `✅ Fichier « ${fileName} » généré (0 donnée d’enfant).`;
       } catch (err) {
-        statusNote.textContent = `⚠️ ${err.message || err}`;
+        logDiagnostic(LOG_TYPES.JS_RUNTIME, `error_log_export_failed:${err?.name || 'error'}`, { module: 'modules/error-log.js', sev: 'warn' });
+        statusNote.textContent = `⚠️ ${err?.message || err}`;
       }
     }, 'ghost tiny');
     return { copyBtn, exportBtn };
   }
 
-  async function render() {
+  async function render(message = '') {
     await loadErrorLog();
+    cleanRing();
     const report = buildPreImprovementReport();
     const t = report.totals;
 
     const statusNote = h('p', { class: 'note', role: 'status', 'aria-live': 'polite' },
-      'Ce journal 100 % local et anonyme (zéro prénom, zéro voix, zéro phrase) recense les blocages techniques et les cartes restées muettes. Il est obligatoirement traité en amont de chaque mise à jour.');
+      message || 'Ce journal 100 % local et anonyme (zéro prénom, zéro voix, zéro phrase) recense les blocages techniques et les cartes restées muettes. Il est obligatoirement traité en amont de chaque mise à jour.');
 
     const { copyBtn, exportBtn } = actionButtons(statusNote);
     const clearBtn = t.uniqueIssues > 0 ? btn('🗑️ Vider le journal', async () => {
-      await clearErrorLog();
-      statusNote.textContent = '🗑️ Journal d’erreurs vidé.';
-      render();
+      const ok = await clearErrorLog();
+      render(ok ? '🗑️ Journal d’erreurs vidé.' : 'Effacement impossible pour le moment.');
     }, 'ghost tiny') : null;
 
     body.replaceChildren(

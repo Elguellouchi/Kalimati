@@ -1,17 +1,24 @@
 // utterance-journal.js — écran « Mots dits » : comptes, listes de mots, graphique des semaines et exports.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../db.js, ./util.js, ./utterance-stats.js, ./utterance-log.js, ./measure-session.js, ./theme-history.js, ./intl-format.js.
+// Dépendances : ../db.js, ./util.js, ./utterance-stats.js, ./utterance-log.js, ./measure-session.js, ./theme-history.js, ./intl-format.js,
+//   ./feuille-impression.js, ./native-bridge.js, ./error-log.js.
 // API exportée : utteranceJournalSummaryCard, utteranceJournalScreen.
 // État partagé : nav.state.lang et nav.state.parent (lecture seule).
-// Journal erreurs : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (un code par panne, jamais un mot de l'enfant).
 // Tests : tools/e2e/utterance-log.spec.mjs, tools/test-theme.mjs, tools/e2e/theme-doux.spec.mjs.
 import * as db from '../db.js';
-import { h, btn } from './util.js';
-import { buildUtteranceCsv, calculateUtteranceStats, utteranceExportRows } from './utterance-stats.js';
+import { h, btn, sleep } from './util.js';
+import { buildUtteranceCsv, calculateUtteranceStats, functionsReadable, utteranceExportRows } from './utterance-stats.js';
 import { clearUtteranceLogs, flushUtteranceLogs, getUtteranceJournalEnabled, setUtteranceJournalEnabled } from './utterance-log.js';
 import { getActiveMeasureSessionId } from './measure-session.js';
 import { readThemeHistory } from './theme-history.js';
 import { formatDate, formatNumber, formatTime } from './intl-format.js';
+import { imprimerFeuille, partagerFeuille } from './feuille-impression.js';
+import { isNativeApp } from './native-bridge.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
+
+const warn = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/utterance-journal.js', sev: 'warn' });
+const LATE_WORDS = 'Les derniers mots dits ne sont pas encore écrits dans le téléphone.';
 
 const PERIODS = [['7', '7 jours'], ['30', '30 jours'], ['all', 'Tout']];
 const FUNCTION_LABELS = {
@@ -95,7 +102,6 @@ export function utteranceJournalScreen(nav) {
   let armedAt = 0;
   let clearTimer = null;
   let exportBusy = false;
-  let printing = false;
 
   const canAct = () => nav?.state?.parent === true && root.isConnected;
   const countRows = [
@@ -106,7 +112,7 @@ export function utteranceJournalScreen(nav) {
     ['Mots nouveaux', 0, 0],
     ['Occurrences', 0, 0],
   ];
-  const functionRows = Object.entries(FUNCTION_LABELS).map(([key, label]) => [label, 0, 0]);
+  const functionRows = Object.values(FUNCTION_LABELS).map((label) => [label, 0, 0]);
   const counts = comparisonTable(['Mesure', 'Enfant', 'Modèle'], countRows, 'utterance-table utterance-counts', lang());
   const functions = comparisonTable(['Fonction lexicale', 'Enfant', 'Modèle'], functionRows, 'utterance-table utterance-functions', lang());
   const childTop = wordList([], 'enfant', 'top');
@@ -115,6 +121,7 @@ export function utteranceJournalScreen(nav) {
   const modelUnused = wordList([], 'modele', 'unused');
   // Lot K (K3.6) : les mots « non dits » s'affichent par 50, avec « Voir plus ».
   const unusedLimit = { enfant: 50, modele: 50 };
+  const functionsNote = h('p', { class: 'note', hidden: true }, 'Tableau caché : la plupart des mots dits n’ont pas encore de fonction (demande, refus, commentaire…).');
   const chartHolder = h('div', { class: 'utterance-chart-holder' });
   const themeHistory = h('ul', { class: 'utterance-history-list' });
   const weekRows = h('tbody', {});
@@ -143,6 +150,11 @@ export function utteranceJournalScreen(nav) {
   });
   const periods = h('div', { class: 'utterance-periods', 'aria-label': 'Période du journal' }, periodButtons);
 
+  const paintEnabled = (value) => {
+    journalEnabled = value;
+    enabledButton.setAttribute('aria-pressed', String(journalEnabled));
+    enabledButton.textContent = journalEnabled ? 'Journal actif' : 'Journal en pause';
+  };
   const enabledButton = btn('Journal actif', async () => {
     if (!canAct() || settingBusy) return;
     settingBusy = true;
@@ -152,15 +164,19 @@ export function utteranceJournalScreen(nav) {
     try {
       const saved = await setUtteranceJournalEnabled(next);
       if (!canAct()) return;
-      journalEnabled = saved;
-      enabledButton.setAttribute('aria-pressed', String(journalEnabled));
-      enabledButton.textContent = journalEnabled ? 'Journal actif' : 'Journal en pause';
+      paintEnabled(saved);
       // R1 : avertir si l'on met le journal en pause pendant une séance de mesure ouverte.
       const measureOpen = !journalEnabled && Boolean(getActiveMeasureSessionId());
       settingStatus.textContent = (journalEnabled ? 'Les nouveaux messages sont enregistrés.' : 'Les nouveaux messages ne sont plus enregistrés.')
         + (measureOpen ? ' Attention : une séance de mesure est en cours ; les mots dits pendant la pause ne seront pas comptés dans cette séance.' : '');
-    } catch {
-      if (canAct()) settingStatus.textContent = 'Réglage non enregistré.';
+    } catch (error) {
+      // Lot AL (A17-28) : le choix vaut jusqu'à la fermeture, et l'écran dit qu'il n'a pas pu être gardé.
+      warn('utterance_setting_not_saved', error);
+      if (!canAct()) return;
+      paintEnabled(next);
+      settingStatus.textContent = next
+        ? 'Actif jusqu’à la fermeture : le réglage n’a pas pu être enregistré.'
+        : 'En pause jusqu’à la fermeture : le réglage n’a pas pu être enregistré.';
     } finally {
       settingBusy = false;
       if (canAct()) enabledButton.disabled = false;
@@ -200,11 +216,12 @@ export function utteranceJournalScreen(nav) {
     clearButton.disabled = true;
     clearStatus.textContent = 'Effacement en cours…';
     try {
-      await clearUtteranceLogs();
+      const erased = await clearUtteranceLogs(); // rend false si le téléphone a refusé (A17-27)
       if (!canAct()) return;
-      clearStatus.textContent = 'Journal effacé.';
+      clearStatus.textContent = erased ? 'Journal effacé.' : 'Effacement impossible pour le moment.';
       await loadStats();
-    } catch {
+    } catch (error) {
+      warn('utterance_clear_failed', error);
       if (canAct()) clearStatus.textContent = 'Effacement impossible pour le moment.';
     } finally {
       clearBusy = false;
@@ -214,11 +231,11 @@ export function utteranceJournalScreen(nav) {
   clearButton.id = 'utterance-clear';
 
   const csvButton = btn('Exporter en CSV', async () => {
-    if (!canAct() || exportBusy || printing) return;
+    if (!canAct() || exportBusy) return;
     setExportBusy(true);
     exportStatus.textContent = 'Préparation du CSV…';
     try {
-      await flushUtteranceLogs();
+      const written = await flushUtteranceLogs();
       if (!canAct()) return;
       const [entries, cards] = await Promise.all([db.getAllUtteranceLogs(), db.getAllCards()]);
       if (!canAct()) return;
@@ -228,9 +245,10 @@ export function utteranceJournalScreen(nav) {
       document.body.append(link);
       link.click();
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      if (canAct()) exportStatus.textContent = 'CSV préparé.';
-    } catch {
+      setTimeout(() => URL.revokeObjectURL(url), 120000); // le parent peut répondre tard à « Télécharger ? »
+      if (canAct()) exportStatus.textContent = written ? 'CSV préparé.' : 'CSV préparé. Les derniers mots dits ne sont pas encore écrits dans le téléphone.';
+    } catch (error) {
+      warn('utterance_csv_failed', error);
       if (canAct()) exportStatus.textContent = 'Export CSV impossible pour le moment.';
     } finally {
       setExportBusy(false);
@@ -239,17 +257,18 @@ export function utteranceJournalScreen(nav) {
   csvButton.id = 'utterance-csv';
 
   const pdfButton = btn('Imprimer ou enregistrer en PDF', async () => {
-    if (!canAct() || exportBusy || printing) return;
+    if (!canAct() || exportBusy) return;
     setExportBusy(true);
     exportStatus.textContent = 'Préparation de l’impression…';
-    let restorePrint = null;
     try {
-      await flushUtteranceLogs();
+      const written = await flushUtteranceLogs();
       if (!canAct()) return;
       const [entries, cards] = await Promise.all([db.getAllUtteranceLogs(), db.getAllCards()]);
       if (!canAct()) return;
       const rows = utteranceExportRows(entries, { period, cards, lang: lang() });
       const stats = calculateUtteranceStats(entries, { period, cards, lang: lang() });
+      const arabicWords = ['dr', 'ar'].includes(lang());
+      const wordText = (word) => (arabicWords ? word.label : [word.fr, word.dr].filter(Boolean).join(' — ')) || 'carte indisponible';
       const periodLabel = PERIODS.find(([value]) => value === period)?.[1] || 'Tout';
       const sheet = h('article', { class: 'utterance-print-sheet' },
         h('h1', {}, 'Mots dits — Kalimati'),
@@ -258,34 +277,26 @@ export function utteranceJournalScreen(nav) {
         h('div', { class: 'utterance-print-entries' }, rows.length
           ? rows.map(({ entry, words }) => h('article', { class: 'utterance-print-entry' },
             h('h3', {}, `${entry.day} — ${entry.source === 'enfant' ? 'Enfant' : 'Modèle'} — ${entry.mode === 'carte' ? 'Carte' : 'Phrase'}`),
-            h('p', {}, words.map((word) => [word.fr, word.dr].filter(Boolean).join(' — ') || 'carte indisponible').join(' | '))))
+            h('p', {}, words.map(wordText).join(' | '))))
           : h('p', {}, 'Aucun message sur cette période.')));
-      const printArea = document.getElementById('print-area');
-      if (!printArea) throw new TypeError('Zone d’impression manquante');
-      const previousChildren = [...printArea.childNodes];
-      const previousTitle = document.title;
-      const previousAria = printArea.getAttribute('aria-hidden');
-      printing = true;
-      const cleanup = () => {
-        if (!printing) return;
-        window.removeEventListener('afterprint', cleanup);
-        printArea.replaceChildren(...previousChildren);
-        if (previousAria === null) printArea.removeAttribute('aria-hidden');
-        else printArea.setAttribute('aria-hidden', previousAria);
-        document.title = previousTitle;
-        printing = false;
-        setExportBusy(false);
-        if (canAct()) exportStatus.textContent = '';
-      };
-      restorePrint = cleanup;
-      printArea.replaceChildren(sheet);
-      printArea.setAttribute('aria-hidden', 'false');
-      document.title = 'Mots dits — Kalimati';
-      window.addEventListener('afterprint', cleanup);
-      window.print();
-    } catch {
-      restorePrint?.();
+      if (arabicWords) { // la feuille passe un instant (cachée) dans la page : ecran-arabe.js la traduit avant qu'elle parte
+        const holder = h('div', { hidden: true }, sheet);
+        root.append(holder);
+        await sleep(0);
+        holder.remove();
+      }
+      // Lot AL (A17-32) : les boutons sont rendus tout de suite. Dans l'application des stores, la feuille part en partage.
+      const titre = 'Mots dits — Kalimati';
+      let message = '';
+      if (isNativeApp()) {
+        const result = await partagerFeuille(sheet, { titre, nom: 'kalimati-mots.html', langue: lang() });
+        if (result !== 'shared') message = result === 'cancelled' ? 'Envoi annulé.' : 'Impression impossible pour le moment.';
+      } else if (!imprimerFeuille(sheet, { titre })) message = 'Impression impossible pour le moment.';
+      if (canAct()) exportStatus.textContent = message || (written ? '' : LATE_WORDS);
+    } catch (error) {
+      warn('utterance_print_failed', error);
       if (canAct()) exportStatus.textContent = 'Impression impossible pour le moment.';
+    } finally {
       setExportBusy(false);
     }
   }, 'ghost');
@@ -308,6 +319,9 @@ export function utteranceJournalScreen(nav) {
       h('th', { scope: 'row' }, label),
       h('td', {}, formatNumber(stats.enfant.functions[key], lang())),
       h('td', {}, formatNumber(stats.modele.functions[key], lang())))));
+    const readable = functionsReadable(stats); // Lot AL (A17-30)
+    functions.hidden = !readable;
+    functionsNote.hidden = readable;
     childTop.replaceChildren(...(stats.enfant.topWords.length
       ? stats.enfant.topWords.map((word) => h('li', {}, h('span', {}, word.label), h('strong', {}, ` × ${formatNumber(word.count, lang())}`)))
       : [h('li', {}, 'Aucun mot à afficher.')]));
@@ -350,7 +364,7 @@ export function utteranceJournalScreen(nav) {
     root.setAttribute('aria-busy', 'true');
     status.textContent = 'Chargement du journal…';
     try {
-      await flushUtteranceLogs();
+      const written = await flushUtteranceLogs();
       if (!canAct() || token !== revision) return;
       const [entries, cards, enabled, displayHistory] = await Promise.all([
         db.getAllUtteranceLogs(),
@@ -360,14 +374,13 @@ export function utteranceJournalScreen(nav) {
       ]);
       if (!canAct() || token !== revision) return;
       if (settingToken === settingRevision) {
-        journalEnabled = enabled;
-        enabledButton.setAttribute('aria-pressed', String(journalEnabled));
-        enabledButton.textContent = journalEnabled ? 'Journal actif' : 'Journal en pause';
+        paintEnabled(enabled);
       }
       paintStats(calculateUtteranceStats(entries, { period, cards, lang: lang() }));
       paintThemeHistory(displayHistory);
-      status.textContent = '';
-    } catch {
+      status.textContent = written ? '' : LATE_WORDS;
+    } catch (error) {
+      warn('utterance_stats_failed', error);
       if (canAct() && token === revision) status.textContent = 'Journal indisponible pour le moment.';
     } finally {
       if (canAct() && token === revision) root.setAttribute('aria-busy', 'false');
@@ -390,7 +403,7 @@ export function utteranceJournalScreen(nav) {
       h('section', { class: 'utterance-panel' }, h('h3', {}, 'Mots les plus dits — modèle'), modelTop),
       h('section', { class: 'utterance-panel' }, h('h3', {}, 'Non dits depuis 30 jours — enfant'), childUnused),
       h('section', { class: 'utterance-panel' }, h('h3', {}, 'Non dits depuis 30 jours — modèle'), modelUnused)),
-    h('div', { class: 'utterance-section' }, h('h3', {}, 'Fonctions lexicales'), functions),
+    h('div', { class: 'utterance-section' }, h('h3', {}, 'Fonctions lexicales'), functions, functionsNote),
     h('div', { class: 'utterance-section' },
       h('h3', {}, 'Messages enfant par semaine'),
       h('p', { class: 'note' }, 'Les huit dernières semaines, du lundi au dimanche. La semaine en cours va jusqu’à aujourd’hui.'),

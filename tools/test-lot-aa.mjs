@@ -249,7 +249,9 @@ ok('L AA-13 — dix nouveaux textes fr / darija latine / darija arabe / arabe co
 // 9. Graphiques du résumé : xmlns sur le SVG, barres réelles, repères datés.
 const sample = miniChartSvg({ values: [1, 0, 3, null, 7, 2, 5, 4], max: 7, weekKeys: [], marks: [], label: 'Test', kind: 'regularity' });
 assert.ok(sample.startsWith('<svg xmlns="http://www.w3.org/2000/svg" '), 'xmlns présent dès la balise ouvrante');
-assert.equal((sample.match(/<rect /g) || []).length, 6, '6 barres pour 8 semaines dont 1 zéro et 1 vide');
+// Lot AL (A17-13) : un zéro connu se dessine (trait bas) ; seule une semaine sans donnée reste vide.
+assert.equal((sample.match(/<rect /g) || []).length, 7, '7 barres pour 8 semaines dont 1 zéro (trait bas) et 1 vide');
+assert.equal((sample.match(/height="1\.5"/g) || []).length, 1, 'le zéro est un trait bas');
 assert.ok(sample.includes('<line '), 'ligne de base');
 assert.equal(sample.includes('<text'), false, 'aucun texte visible dans le graphique');
 const markDay = '2026-12-19';

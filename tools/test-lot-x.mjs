@@ -284,8 +284,10 @@ assert.equal(watch.length, 2, '2 objectifs au plus');
 assert.equal(briefText.BRIEF_TEXT.watchLine.fr, 'Peu d’avancée ces 2 semaines : à regarder ensemble.');
 assert.equal(briefText.BRIEF_TEXT.sheetMade.fr, 'Résumé fait sur l’appareil avec Kalimati. Rien n’a été envoyé sur internet.');
 assert.equal(briefText.BRIEF_TEXT.printUnavailable.fr, 'L’impression n’est pas disponible ici. Utilisez la fiche de suivi.');
-assert.equal(briefText.BRIEF_TEXT.regularityLine.fr, 'Régularité : {n} jours sur 7 cette semaine');
-assert.equal(briefText.BRIEF_TEXT.sheetReceived.fr, 'Fiche reçue le {day}.');
+// Lot AL (A16-37) : le chiffre compte les 7 derniers jours glissants, pas la semaine en cours.
+assert.equal(briefText.BRIEF_TEXT.regularityLine.fr, 'Régularité : {n} jours sur les 7 derniers');
+// Lot AL (A17-34) : c'est le jour où la fiche a été faite ; le jour de réception n'est gardé nulle part.
+assert.equal(briefText.BRIEF_TEXT.sheetFrom.fr, 'Fiche du {day}.');
 
 const same = [{ prompts: { verbal: 2, gestuel: 1, partiel: 0, physique: 0, appli: 0 } }];
 assert.equal(brief.promptTrend(same).sentence, null, 'aucune phrase quand rien ne change');

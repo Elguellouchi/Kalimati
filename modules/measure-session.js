@@ -1,8 +1,8 @@
 // measure-session.js — logique des séances de mesure (validation, démarrage, fin, abandon, résumés, séries et CSV), sans DOM.
 // v10.62 : en-tête de documentation ajouté.
 // Dépendances : ../db.js ; ./error-log.js (import dynamique).
-// API exportée : MEASURE_TYPES, MEASURE_ACTIVITIES, MEASURE_PLACES, MEASURE_SESSION_ID_RE, isMeasureSessionId, validateMeasureSession, getActiveMeasureSession, getActiveMeasureSessionId, onMeasureSessionChange, initMeasureSession, startMeasureSession, finishMeasureSession, abandonMeasureSession, calculateMeasureSummary, buildMeasureSessionSeries, findBaselineInterventionBoundary, buildMeasureSessionsCsv.
-// État partagé : aucun.
+// API exportée : MEASURE_TYPES, MEASURE_ACTIVITIES, MEASURE_PLACES, isMeasureSessionId, validateMeasureSession, getActiveMeasureSession, getActiveMeasureSessionId, onMeasureSessionChange, initMeasureSession, startMeasureSession, finishMeasureSession, abandonMeasureSession, setMeasureSessionAside, measureCountsFrozen, plannedEndOf, measureSessionIsLate, calculateMeasureSummary, buildMeasureSessionSeries, findBaselineInterventionBoundary, buildMeasureSessionsCsv.
+// État partagé : la séance en cours (mémoire vive) et ses abonnés.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (import dynamique, cas attrapés).
 // Tests : tools/test-measure-session.mjs, tools/test-i18n-csv.mjs, tools/e2e/measure-session.spec.mjs.
 
@@ -16,14 +16,13 @@ const MAX_NOTES = 500;
 const SESSION_ID = /^ms-\d{10,16}-[a-f0-9]{8}$/;
 const OBSERVER = /^[\p{L}]{2,4}$/u;
 const SUMMARY_FIELDS = ['messagesEnfant', 'messagesModele', 'motsDifferentsEnfant', 'dureeReelleSec'];
-const FIELDS = new Set(['id', 'type', 'startTs', 'endTs', 'plannedMin', 'observer', 'notes', 'activity', 'place', ...SUMMARY_FIELDS]);
+const FIELDS = new Set(['id', 'type', 'startTs', 'endTs', 'plannedMin', 'observer', 'notes', 'activity', 'place', 'abandonnee', ...SUMMARY_FIELDS]);
 const CSV_COLUMNS = ['id', 'type', 'startTs', 'endTs', 'plannedMin', 'activity', 'place', 'duree_reelle_sec', 'messages_enfant', 'messages_modele', 'mots_differents_enfant'];
 const pad = (value) => String(value).padStart(2, '0');
 
 export const MEASURE_TYPES = ['baseline', 'intervention', 'suivi'];
 export const MEASURE_ACTIVITIES = ['repas', 'jeu_libre', 'livre', 'bain', 'autre'];
 export const MEASURE_PLACES = ['maison', 'ecole', 'cabinet'];
-export const MEASURE_SESSION_ID_RE = SESSION_ID;
 
 export function isMeasureSessionId(value) {
   return typeof value === 'string' && SESSION_ID.test(value);
@@ -43,6 +42,11 @@ export function validateMeasureSession(raw) {
   if (!MEASURE_ACTIVITIES.includes(activity)) return null;
   if (!MEASURE_PLACES.includes(place)) return null;
   const out = { id, type, startTs, endTs, plannedMin, observer, notes, activity, place };
+  // Lot AL (A17-02) : séance abandonnée ou retirée : gardée, montrée comme telle, jamais comptée. Seule valeur admise : true.
+  if (raw.abandonnee !== undefined) {
+    if (raw.abandonnee !== true || endTs === null) return null;
+    out.abandonnee = true;
+  }
   // R1 : les comptes figés à la fin d'une séance voyagent avec la fiche. Soit tous présents, soit aucun.
   const present = SUMMARY_FIELDS.filter((field) => raw[field] !== undefined);
   if (present.length) {
@@ -152,18 +156,41 @@ export async function abandonMeasureSession(options = {}) {
   if (!activeSession) return null;
   const now = typeof options.now === 'function' ? options.now : Date.now;
   const storage = options.storage || dbStorage;
-  const abandoned = validateMeasureSession({ ...activeSession, endTs: Math.max(now(), activeSession.startTs) });
+  const notes = typeof options.notes === 'string' ? options.notes.slice(0, MAX_NOTES) : activeSession.notes; // une note déjà tapée n'est pas perdue
+  const abandoned = validateMeasureSession({ ...activeSession, notes, endTs: Math.max(now(), activeSession.startTs), abandonnee: true });
   if (!abandoned) return null;
   await storage.put(abandoned);
   setActive(null);
   return abandoned;
 }
 
+// Les comptes d'une séance terminée normalement sont figés dans sa fiche ; pas ceux d'une séance abandonnée.
+export const measureCountsFrozen = (session) => SUMMARY_FIELDS.every((field) => typeof session?.[field] === 'number');
+
+// Lot AL (A17-02) : retire une séance terminée des mesures, ou l'y remet. Rien n'est effacé : ses comptes sont figés avant.
+export async function setMeasureSessionAside(session, aside, options = {}) {
+  const valid = validateMeasureSession(session);
+  if (!valid || valid.endTs === null) return null;
+  const storage = options.storage || dbStorage;
+  const rest = { ...valid };
+  delete rest.abandonnee;
+  const next = validateMeasureSession(aside
+    ? { ...rest, ...calculateMeasureSummary(rest, options.entries), abandonnee: true }
+    : rest);
+  if (!next) return null;
+  await storage.put(next);
+  return next;
+}
+
+// Lot AL (A17-04) : une séance oubliée. Au-delà d'une fois et demie la durée prévue, l'adulte choisit ce qui compte.
+export const plannedEndOf = (session) => session.startTs + session.plannedMin * 60000;
+export const measureSessionIsLate = (session, now = Date.now()) => now - session.startTs > session.plannedMin * 90000;
+
 export function calculateMeasureSummary(session, entries, options = {}) {
   const valid = validateMeasureSession(session);
   if (!valid) return { messagesEnfant: 0, messagesModele: 0, motsDifferentsEnfant: 0, dureeReelleSec: 0 };
   // R1 : une séance terminée garde ses comptes figés. Effacer le journal ne la remet jamais à zéro.
-  if (SUMMARY_FIELDS.every((field) => typeof valid[field] === 'number')) {
+  if (measureCountsFrozen(valid)) {
     return {
       messagesEnfant: valid.messagesEnfant,
       messagesModele: valid.messagesModele,
@@ -201,7 +228,7 @@ export function buildMeasureSessionSeries(sessions, entries, options = {}) {
   const now = Number.isFinite(options.now) ? options.now : Date.now();
   return (Array.isArray(sessions) ? sessions : [])
     .map((session) => validateMeasureSession(session))
-    .filter((session) => session && session.endTs !== null && session.activity === activity)
+    .filter((session) => session && session.endTs !== null && !session.abandonnee && session.activity === activity)
     .sort((a, b) => a.startTs - b.startTs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .map((session) => ({
       id: session.id,
@@ -236,7 +263,7 @@ export function buildMeasureSessionsCsv(sessions, entries, options = {}) {
   const lines = [CSV_COLUMNS.join(';')];
   const ended = (Array.isArray(sessions) ? sessions : [])
     .map((session) => validateMeasureSession(session))
-    .filter((session) => session && session.endTs !== null)
+    .filter((session) => session && session.endTs !== null && !session.abandonnee)
     .sort((a, b) => a.startTs - b.startTs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const session of ended) {
     const summary = calculateMeasureSummary(session, entries, { now });

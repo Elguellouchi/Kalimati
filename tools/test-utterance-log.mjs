@@ -601,7 +601,8 @@ await check('4c — les lignes d’export sont valides, filtrées, triées et sa
 
 await check('4c — CSV : colonnes exactes, échappement, cartes supprimées, BOM, CRLF et nom générique', () => {
   const cards = [
-    { id: 'c-csv-eau', wordId: 'w-eau', lexicon: { wordId: 'w-eau', fr: 'Libellé, "apaisant"', dr: 'Libellé neutre DR' } },
+    // Lot AL (A17-31) : le mot est sur la carte ; « lexicon » ne porte jamais fr ni dr (modules/lexique-core.js, lexiconMetadata).
+    { id: 'c-csv-eau', wordId: 'w-eau', fr: 'Libellé, "apaisant"', dr: 'Libellé neutre DR', lexicon: { wordId: 'w-eau' } },
     { id: 'c-csv-vouloir', wordId: 'w-vouloir', fr: 'Vouloir neutre', dr: 'Vouloir neutre DR' },
   ];
   const csv = statsApi.buildUtteranceCsv(fixtureEntries, { period: '7', date: statDate, cards });
