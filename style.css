@@ -572,6 +572,9 @@ body:not(.parent) .rating-adult { display: none !important; }
 .matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
 .matrix th, .matrix td { padding: 6px; border-bottom: 1px solid var(--line); text-align: center; }
 .matrix td.ok { background: var(--success-fill); color: var(--success-ink); font-weight: 700; }
+/* Lot AL (R5) : quatre personnes au lieu de trois : sans ces lignes, l'écran Progrès mesurait 432 px sur un iPhone de 390. */
+.matrix-scroll { overflow-x: auto; }
+@media (max-width: 480px) { .matrix { font-size: 12px; } .matrix th, .matrix td { padding: 6px 2px; } }
 
 /* ---------- Fenêtres (carte, photo) ---------- */
 dialog { border: 0; border-radius: 22px; padding: 0; width: min(560px, 94vw); max-height: 92vh; max-height: 92dvh; background: var(--surface); color: var(--text); }
@@ -1785,6 +1788,7 @@ body:not(.parent) .level-bar { display: none; }
 .goal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 56px; }
 .goal-row > strong { flex: 0 0 auto; min-width: 36px; }
 .goal-row > .goal-title { flex: 1 1 60%; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.dash-row > .goal-title { min-width: 0; overflow-wrap: anywhere; } /* Lot AL (R5) : sur 320 px, un mot long poussait la pastille hors de l'écran */
 .goal-row > .chip, .goal-row > .level-badge { flex: 0 0 auto; margin-inline-start: auto; font-size: 12px; padding: 2px 8px; line-height: 1.4; }
 .goal-row > .chip.todo { background: transparent; border: 1px solid var(--line, #E2DED6); }
 

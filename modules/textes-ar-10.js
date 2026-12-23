@@ -320,7 +320,7 @@ export const TEXTES = [
   ["A conscience du danger (escalier, route, chaud)","ينتبه للخطر (الدرج، الطريق، الأشياء الساخنة)"],
   ["Montre de la curiosité pour les nouvelles choses","عنده فضول ويهتم بالأشياء الجديدة"],
   // Lot AL (A07) : cabinet du praticien, cahier de vie, panneau parent, socle clinique
-  ["Plan Kalimati",'خطة كاليماتي'],
+  ["Plan Kalimati",'خطة كلماتي'],
   ["Fichier trop grand pour un plan.",'الملف كبير جدا على خطة.'],
   ["Lecture impossible.",'القراءة غير ممكنة.'],
   ["🔒 Aucun envoi sur internet. Les dossiers restent dans cet appareil, et dans la sauvegarde que vous faites vous-même. Le surnom que vous notez ici n'est jamais envoyé au serveur.",'🔒 لا يُرسل أي شيء عبر الإنترنت. تبقى الملفات في هذا الجهاز، وفي النسخة الاحتياطية التي تنجزونها بأنفسكم. اللقب الذي تكتبونه هنا لا يُرسل أبدا إلى الخادم.'],
