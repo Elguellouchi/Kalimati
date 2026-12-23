@@ -22,7 +22,7 @@
     "hello": "مرحبا",
     "ask": "ماذا نفعل اليوم؟",
     "toiletTime": "وقت المرحاض",
-    "toiletDry": "تبوّل في المرحاض",
+    "toiletDry": "بقي جافا",
     "toiletAccident": "حادث",
     "toiletSnooze": "بعد 10 دقائق",
     "talkHintIdle": "المس صورة، ثم استمع إلى جملتك",
@@ -451,8 +451,18 @@
       "disambiguation": "Émotion : être en colère (s’accorde avec l’enfant)."
     },
     "c-emotions-peur": {
-      "label": "خائف",
-      "tts": "خَائِف",
+      "label": "خائفة",
+      "tts": "خَائِفَة",
+      "gender": {
+        "m": {
+          "label": "خائف",
+          "tts": "خَائِف"
+        },
+        "f": {
+          "label": "خائفة",
+          "tts": "خَائِفَة"
+        }
+      },
       "grammar": "adjectif",
       "disambiguation": "Émotion : avoir peur."
     },

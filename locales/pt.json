@@ -455,6 +455,10 @@
     },
     "c-base-merci": {
       "label": "Obrigada",
+      "gender": {
+        "m": "Obrigado",
+        "f": "Obrigada"
+      },
       "grammar": "mot social",
       "disambiguation": "Remercier."
     },

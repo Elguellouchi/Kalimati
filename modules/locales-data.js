@@ -132,7 +132,7 @@ export const LOCALES = {
       "hello": "مرحبا",
       "ask": "ماذا نفعل اليوم؟",
       "toiletTime": "وقت المرحاض",
-      "toiletDry": "تبوّل في المرحاض",
+      "toiletDry": "بقي جافا",
       "toiletAccident": "حادث",
       "toiletSnooze": "بعد 10 دقائق",
       "talkHintIdle": "المس صورة، ثم استمع إلى جملتك",
@@ -441,8 +441,18 @@ export const LOCALES = {
         }
       },
       "c-emotions-peur": {
-        "label": "خائف",
-        "tts": "خَائِف"
+        "label": "خائفة",
+        "tts": "خَائِفَة",
+        "gender": {
+          "m": {
+            "label": "خائف",
+            "tts": "خَائِف"
+          },
+          "f": {
+            "label": "خائفة",
+            "tts": "خَائِفَة"
+          }
+        }
       },
       "c-emotions-fatigue": {
         "label": "متعبة",
@@ -795,15 +805,15 @@ export const LOCALES = {
       "sTalk": "Bitaqati w souti",
       "sPlay": "L3ab bach net3llem",
       "sDay": "Sba7 w l3chiya",
-      "sFeel": "Fer7ana, 7zina, m3esba…",
+      "sFeel": "Fer7an, 7zin, m3esseb…",
       "hello": "Salam",
       "ask": "Chnou ghadi ndirou lyoum ?",
       "toiletTime": "W9t twalit",
       "toiletDry": "Bla ma",
       "toiletAccident": "L7adssa",
       "toiletSnooze": "F 10 d9ayq",
-      "adultMode": "Wad lkbar",
-      "holdAdult3s": "Bqa daght 3 secondes"
+      "adultMode": "Wad3 lkbar",
+      "holdAdult3s": "Bqa daght 3 tawani"
     },
     "categoriesLatin": [
       "Lmouhim",
@@ -1631,7 +1641,13 @@ export const LOCALES = {
       "c-lieux-parc": "Parque",
       "c-lieux-ecole": "Escola",
       "c-base-s-il-te-plait": "Por favor",
-      "c-base-merci": "Obrigada",
+      "c-base-merci": {
+        "label": "Obrigada",
+        "gender": {
+          "m": "Obrigado",
+          "f": "Obrigada"
+        }
+      },
       "c-base-c-est-quoi-": "O que é?",
       "c-base-ou-est-": "Onde está?",
       "c-base-avec": "Com",

@@ -206,4 +206,8 @@ export const TEXTES = [
   ["L'enregistrement n'a pas marché. Libérez de la place dans le téléphone, puis réessayez.", 'لم ينجح الحفظ. وفروا مساحة في الهاتف، ثم حاولوا مرة أخرى.'],
   ["Le code d'invitation n'a pas pu être enregistré. Le reste est bien gardé.", 'لم نتمكن من حفظ رمز الدعوة. أما الباقي فهو محفوظ.'],
   ["Votre retour n'a pas pu être enregistré. Réessayez dans un instant.", 'لم نتمكن من حفظ ملاحظتكم. حاولوا بعد لحظة.'],
+  // Lot AL (DON) : quatre mots du lexique restaient en français, donc muets, en arabe ; puis des morceaux d'écrans pour adultes.
+  ['Sel', 'ملح'], ['Mou', 'طري'], ['Ton', 'لك'], ['À toi', 'لك'],
+  ['AVS / enseignant', 'المرافق / المعلم'], ['4-6 ans', '4-6 سنوات'], ['7-9 ans', '7-9 سنوات'], ['10-12 ans', '10-12 سنة'],
+  ['sondes : {0} maintien, {1} généralisation', 'محاولات التحقق: {0} للتثبيت، {1} للتعميم'],
 ];

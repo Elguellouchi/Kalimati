@@ -1,4 +1,4 @@
-// textes-ar-3.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 3 sur 10).
+// textes-ar-3.js — Lot AE (v10.99) : textes de l'application en arabe simple (partie 3 sur 11).
 // Dépendances : aucune.
 // API exportée : TEXTES (paires [texte français, texte arabe] ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -434,8 +434,8 @@ export const TEXTES = [
   ["Snani kayderroni","أسناني تؤلمني"],
   ["Mal aux oreilles","ألم في الأذنين"],
   ["Wedni katderni","أذني تؤلمني"],
-  ["Médicament / Sirop","دواء / شراب"],
-  ["Dwa","دواء"],
+  ["Médicament / Sirop","دواء / شراب","الدوا"],
+  ["Dwa","دواء","الدوا"],
   ["Pansement","ضمادة"],
   ["Thermomètre","ميزان الحرارة"],
   ["Mizane s-skhana","ميزان الحرارة"],
