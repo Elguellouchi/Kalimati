@@ -9,7 +9,7 @@ const end = src.indexOf('\n}\n', src.indexOf('export function frPlural')) + 3;
 const code = src.slice(start, end).replace(/export /g, '');
 const frPlural = new Function(`${code}; return frPlural;`)();
 
-const cases = { voiture: 'voitures', 'pomme de terre': 'pommes de terre', cheval: 'chevaux', bateau: 'bateaux', ananas: 'ananas', noix: 'noix', chou: 'choux', tracteur: 'tracteurs', bal: 'bals' };
+const cases = { voiture: 'voitures', 'pomme de terre': 'pommes de terre', cheval: 'chevaux', bateau: 'bateaux', ananas: 'ananas', noix: 'noix', chou: 'choux', tracteur: 'tracteurs', bal: 'bals', 'chou-fleur': 'choux-fleurs', 'poisson rouge': 'poissons rouges', 'train électrique': 'trains électriques' };
 for (const [one, many] of Object.entries(cases)) assert.equal(frPlural(one), many, one);
 assert.match(src, /`Compte les \$\{frPlural\(thing\.fr\)\.toLowerCase\(\)\}`/);
 console.log('✓ pluriel français du jeu Compter');

@@ -2,51 +2,47 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Lot Q (v10.87) : distracteurs proches par étape, modèle caché avec « 👀 Revoir », lettres pièges,
 // consignes négatives ou en plusieurs critères (L Q-01, Q-02, Q-10 à Q-20).
-// Dépendances : util.js, speech.js, aba.js, widgets.js, timer.js, ex-visual.js, ex-writing.js, levels.js, lot-q.js…
+// Lot AL (A12) : outils communs dans jeux-outils.js ; dénommer, reconstituer et épeler (G.1, T.2, T.3) dans ex-online-mots.js.
+// Dépendances : jeux-outils.js, ex-online-mots.js, util.js, speech.js, aba.js, widgets.js, ex-visual.js, levels.js, lot-q.js…
 // API exportée : frPlural, ONLINE_EXERCISES, catalogSize.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : couvert par les e2e généraux.
+// Tests : tools/test-lot-al-a12.mjs et e2e généraux.
 // Exercices enrichis du mode connecté : ils puisent dans le catalogue de 300+ mots et suivent le niveau (1 → 1000).
 // Hors ligne, spaces.js garde les exercices d'origine (aucune erreur réseau ne coupe un exercice).
-import { h, btn, wordDir } from './util.js';
-import { speak, sayWordIn } from '../speech.js';
+import { h, btn, dayKey } from './util.js';
+import { speak, direBientot, sayWordIn } from '../speech.js';
 import { nomLettre } from './lettres-arabe.js'; // Lot AJ
-import { ratingPanel, childName } from './aba.js';
+import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
-import { choiceBoard, sorter, praise, autoNext, getFixedChoiceCount } from './widgets.js';
-import { hourglass } from './timer.js';
-import { trialLoop, buildPuzzle } from './ex-visual.js';
-import { copyCanvas } from './ex-writing.js';
-import { levelOf, levelParams, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
-import { effectiveChoices } from './level-engine.js';
-import { CATALOG, FUNCTIONS, GROUPS, conceptsForLevel, slug } from './catalog.js';
+import { choiceBoard, sorter, praise, autoNext } from './widgets.js';
+import { trialLoop, buildPuzzle, autresReponses } from './ex-visual.js';
+import { nearDigits, siAffiche, boutonEncore } from './ex-academic.js';
+import { levelOf, nextTrialRandom, rPick, rSample, rShuffle, rInt } from './levels.js';
+import { CATALOG, FUNCTIONS, GROUPS, slug } from './catalog.js';
 import { groupesDits } from './consignes-darija.js';
 import { conceptVisual, fetchOnlineVisuals, prefetch } from './online-bank.js';
-import { PAIRS, VERBS } from './content.js';
+import { hasPhoto } from './visuals.js';
+import { PAIRS } from './content.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { fetchWithTimeout } from './net-fetch.js';
-import { pickCloseDistractors, modelMemory, letterFamilyFor, letterCasing, applyCase } from './lot-q.js';
+import { pickCloseDistractors, letterFamilyFor, letterCasing, applyCase } from './lot-q.js';
 import { letterPoolForLevel } from './lot-r-exercices.js';
-import { getTrialState, pickTarget } from './choice-trial.js';
+import { getTrialState, previewCelebration } from './choice-trial.js';
 import { exTx, exInstruction, exPraise } from './ex-i18n.js';
 import { getActiveLang } from './section-i18n.js';
 import { arabicText, sansHomonymes } from './ecran-arabe.js';
 import * as AR from './contenu-arabe.js'; // Lot AE
+import {
+  P as params, pool, choixVoulus as wantChoices, engineTarget, turnFor, memoryModel, chainCleanup, memeImage, imagesUniques, visibles,
+  groupesVisibles, itemsClairs, boitesSansDouble, vaAussi, boutonEnregistrer, consigneOrdre, nextBtn, emojiTile,
+} from './jeux-outils.js';
+import { MOTS_EXERCISES } from './ex-online-mots.js';
 
-const params = (goalId) => {
-  const l = levelOf(goalId).currentLevel;
-  const base = levelParams(l);
-  return { ...base, choices: effectiveChoices(l, base.choices) };
-};
-const pool = (goalId, filter) => sansHomonymes(conceptsForLevel(params(goalId).catalogShare, filter), getActiveLang());
-// Nombre de choix demandé par le jeu : suit le niveau (2 à 8), sans minimum forcé à 4.
-// Le jeu fournit un candidat de marge (+1, plafonné à 8) pour que la règle des 8 essais puisse ajouter une image.
-const cap = (n, max) => Math.max(2, Math.min(max, n));
-const wantChoices = (p) => cap(Math.max(p.choices + 1, Number(getFixedChoiceCount()) || 0), 8); // Lot AL (A10-15) : « Toujours 4 » demande 4 images dès le niveau 1
 // v10.45 : « Compte les voitures » (et non « les voiture »). Pluriel français simple ; dans « pomme de terre », seul le 1er mot change.
-const IRREGULAR_PLURAL = { oeil: 'yeux', œil: 'yeux', bal: 'bals', pneu: 'pneus', bleu: 'bleus', chou: 'choux', genou: 'genoux', bijou: 'bijoux', caillou: 'cailloux', hibou: 'hiboux', jouet: 'jouets' };
+const IRREGULAR_PLURAL = { oeil: 'yeux', œil: 'yeux', bal: 'bals', pneu: 'pneus', bleu: 'bleus', chou: 'choux', genou: 'genoux', bijou: 'bijoux', caillou: 'cailloux', hibou: 'hiboux', jouet: 'jouets', 'chou-fleur': 'choux-fleurs' };
+const TOUT_S_ACCORDE = /^(?:poisson rouge|train électrique)$/i; // Lot AL (A12-27) : « poissons rouges », mais « pommes de terre »
 export function frPlural(word = '') {
+  if (TOUT_S_ACCORDE.test(word)) return String(word).split(' ').map((mot) => frPlural(mot)).join(' ');
   const [first, ...rest] = String(word).split(' ');
   const low = first.toLowerCase();
   let pl;
@@ -58,43 +54,12 @@ export function frPlural(word = '') {
   if (first !== low && pl === IRREGULAR_PLURAL[low]) pl = pl.charAt(0).toUpperCase() + pl.slice(1);
   return [pl, ...rest].join(' ');
 }
-const nextBtn = (next) => autoNext(next); // v10.43 : passage automatique
 const retryBtn = (next) => btn('➜ Essai suivant', next, 'primary'); // après une erreur, l'adulte aide puis continue
 // Un mot hors catalogue (paires, etc.) devient un « concept » : ses pictogrammes sont cherchés par son nom.
 const asConcept = (x) => ({ id: slug(x.fr), fr: x.fr, emoji: x.emoji, wiki: x.fr.charAt(0).toUpperCase() + x.fr.slice(1) });
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-// Modèle à mémoriser (L Q-02) : visible aux étapes 1 à 3 ; à partir de l'étape 4, il disparaît après un délai
-// et le bouton « 👀 Revoir » le réaffiche en comptant l'essai comme aidé.
-function memoryModel(stage, modelEl, onReveal) {
-  if (stage < 4) return { element: modelEl, memory: null };
-  const memory = modelMemory({ stage, model: modelEl, onReveal });
-  return { element: memory.element, memory };
-}
-// Chaîne le nettoyage du minuteur du modèle avec celui du plateau de choix.
-function chainCleanup(boardEl, memory) {
-  if (!boardEl || !memory) return;
-  const prev = boardEl.cleanup;
-  boardEl.cleanup = () => { if (typeof prev === 'function') prev(); memory.cleanup(); };
-}
-// Lot S (L S-06) : lit la cible décidée par le moteur (pickTarget) puis retombe sur l'ancien
-// tirage si le moteur ne répond rien (pool vide ou erreur). Jamais de cible « _ ».
-function engineTarget(goalId, ids, rand, fallback) {
-  try {
-    const res = pickTarget(goalId, ids, rand);
-    const raw = res && typeof res === 'object' ? res.targetId : res;
-    const id = raw !== null && raw !== undefined ? String(raw).trim() : '';
-    const kind = res && typeof res === 'object' && res.kind ? String(res.kind) : 'target';
-    if (id && id !== '_' && ids.includes(id)) return { id, kind, picked: true };
-  } catch (e) {
-    logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_cible_moteur_illisible', { module: 'modules/ex-online.js', sev: 'warn' });
-  }
-  const fb = typeof fallback === 'function' ? fallback() : fallback;
-  const fid = fb !== null && fb !== undefined ? String(fb).trim() : '';
-  return { id: fid && fid !== '_' ? fid : null, kind: 'target', picked: false };
-}
 // Lot S (L S-13) : consignes et félicitations traduites, avec l'étape et un tour déterministe.
-const turnFor = (goalId) => { try { return Math.max(0, Math.round(Number(getTrialState(goalId).trialCount) || 0)); } catch (e) { return 0; } };
 const askTx = (goalId, fr, p) => exInstruction(fr, getActiveLang(), { stage: (p && p.stage) || 1, turn: turnFor(goalId) });
 const praiseTx = (goalId, fr, p) => exPraise(fr, getActiveLang(), { stage: (p && p.stage) || 1, turn: turnFor(goalId) });
 
@@ -120,7 +85,7 @@ function b1() {
     }
     const [modelStyle, answerStyle] = styles;
     const answerVariant = stageN <= 1 ? rInt(rand, 1, 5) : 0;
-    const others = pickCloseDistractors(items, { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: (c) => c.cat, stage: stageN, rand });
+    const others = pickCloseDistractors(items.filter((c) => !memeImage(c, target)), { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: (c) => c.cat, stage: stageN, rand }); // Lot AL (A11-28)
     prefetch([target, ...others]);
     let boardEl = null;
     const model = h('div', { class: 'big-card model-card' }, conceptVisual(target, { style: modelStyle }));
@@ -144,16 +109,28 @@ function b1() {
 }
 
 // ---------- B.2 : puzzle d'une vraie photo ou d'un pictogramme, de 4 à 20 pièces (L Q-11) ----------
+// Lot AL (A12-07) : la page a le droit de montrer une image gardée dans le téléphone (« blob: »), pas de la relire avec fetch.
+async function photoDuPuzzle(url) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  return createImageBitmap(img);
+}
 function b2(ctx) {
   const area = h('div', { class: 'puzzle-area' });
   const result = h('div', { class: 'stack' });
   const title = h('p', { class: 'ask' });
   const previewBox = h('div', { class: 'row center' });
   let memory = null;
+  let tour = 0; // jeu quitté, ou « Autre puzzle » touché deux fois : l'image attendue ne s'installe plus
   const clearMemory = () => { if (memory) { memory.cleanup(); memory = null; } };
-  if (ctx && typeof ctx.onCleanup === 'function') ctx.onCleanup(clearMemory);
+  if (ctx && typeof ctx.onCleanup === 'function') ctx.onCleanup(() => { tour = -1; clearMemory(); });
   const start = async () => {
+    if (tour < 0) return;
+    tour += 1;
+    const moi = tour;
     clearMemory();
+    area.replaceChildren();
     result.replaceChildren();
     previewBox.replaceChildren();
     let replayed = false;
@@ -163,7 +140,8 @@ function b2(ctx) {
     const concept = rPick(rand, pool('B.2', (c) => ['ferme', 'sauvages', 'vehicules', 'fruits', 'jouets', 'lieux', 'nature'].includes(c.cat)));
     title.textContent = `Puzzle : ${concept.fr}`;
     // Aperçu du puzzle : toujours visible aux étapes 1 à 3 ; à partir de l'étape 4, il se cache (L Q-02).
-    const preview = h('div', { class: 'big-card model-card' }, conceptVisual(concept, { style: 'best' }));
+    const visuel = conceptVisual(concept, { style: 'best' });
+    const preview = h('div', { class: 'big-card model-card' }, visuel);
     if (stageN >= 4) {
       const block = memoryModel(stageN, preview, () => { replayed = true; });
       memory = block.memory;
@@ -171,21 +149,25 @@ function b2(ctx) {
     } else {
       previewBox.replaceChildren(preview);
     }
-    let source = concept.emoji;
-    const visuals = await Promise.race([fetchOnlineVisuals(concept), new Promise((r) => setTimeout(() => r(null), 2500))]);
-    const url = visuals && (visuals.photo || visuals.pictos[0]);
-    if (url) { try { source = await createImageBitmap(await (await fetchWithTimeout(url, {}, 15000)).blob()); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_image_illisible_dessin', { module: 'modules/ex-online.js', sev: 'warn' }); } }
+    // Lot AL (A12-06) : les morceaux montrent l'image du modèle : la photo de la famille, sinon la photo en ligne, sinon le dessin du mot.
+    let source = concept;
+    let url = hasPhoto(`obj:${concept.id}`) ? visuel.querySelector('img')?.src : '';
+    if (!url) {
+      const visuals = await Promise.race([fetchOnlineVisuals(concept), new Promise((r) => setTimeout(() => r(null), 2500))]);
+      url = visuals && (visuals.photo || visuals.pictos[0]);
+    }
+    if (url) { try { source = await photoDuPuzzle(url); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_image_illisible_dessin', { module: 'modules/ex-online.js', sev: 'warn' }); } }
+    if (moi !== tour) return;
     buildPuzzle(area, source, p.pieces, () => {
       sayWordIn(concept.fr, getActiveLang()); speak('Bravo, le puzzle est fini !'); // Lot AF : le mot, puis le bravo
       const alone = h('input', { type: 'checkbox', checked: true });
       result.replaceChildren(praise(exTx('Puzzle terminé !', getActiveLang())),
         h('label', { class: 'check' }, alone, ' Réalisé sans aide physique'),
-        btn('Enregistrer et puzzle suivant', async () => {
+        boutonEnregistrer('Enregistrer et puzzle suivant', () => {
           const helped = !alone.checked || replayed;
           const prompt = !alone.checked ? 'physique' : (replayed ? 'aide-visuelle' : null);
-          await rateFromOutcome('B.2', { erred: false, helped, prompt }, { item: concept.id, meta: { pieces: p.pieces, level: p.level, stage: stageN, game: 'puzzle' } });
-          start();
-        }, 'primary'));
+          return rateFromOutcome('B.2', { erred: false, helped, prompt }, { item: concept.id, meta: { pieces: p.pieces, level: p.level, stage: stageN, game: 'puzzle' } });
+        }, start));
     });
   };
   requestAnimationFrame(start);
@@ -228,7 +210,7 @@ function b3(ctx) {
   return h('div', { class: 'stack' },
     h('p', { class: 'ask' }, exTx('Fais pareil avec tes vrais cubes sur la table.', getActiveLang())), stage,
     btn('🔀 Nouveau modèle', draw, 'ghost'),
-    ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, onRated: draw, autoHelp: () => replayed }));
+    ratingPanel('B.3', { item: () => current, labels: { plus: 'Fidèle ✅', minus: 'Non fidèle 🌱' }, onRated: siAffiche(stage, draw), autoHelp: () => replayed }));
 }
 
 // ---------- B.4 / C.4 : 80 paires logiques, de 2 à 8 choix, familles proches (L Q-01, Q-02, Q-13) ----------
@@ -237,18 +219,21 @@ function pairsGame(goalId, spoken) {
     const p = params(goalId);
     const stageN = p.stage;
     const rand = nextTrialRandom(goalId);
-    const reachable = PAIRS.slice(0, Math.max(12, Math.round(PAIRS.length * p.catalogShare)));
+    const paires = visibles(PAIRS, (x) => [x.a.fr, x.b.fr], 8); // Lot AL (A12-10)
+    const reachable = paires.slice(0, Math.max(12, Math.round(paires.length * p.catalogShare)));
     // L S-06 : le moteur choisit la paire-cible ; repli sur l'ancien tirage si sa réponse est vide.
     const pickedPair = engineTarget(goalId, reachable.map((x) => x.id), rand, () => rPick(rand, reachable).id);
     const pair = reachable.find((x) => x.id === pickedPair.id) || rPick(rand, reachable);
-    const seenB = new Set([pair.b.fr]);
-    const poolPairs = PAIRS.filter((x) => { if (seenB.has(x.b.fr)) return false; seenB.add(x.b.fr); return true; });
+    // Lot AL : un piège n'a ni le mot de la bonne réponse, comme il s'écrit dans la langue de l'enfant (A10-35), ni une image qui
+    // irait aussi avec le départ (A11-17, A15-03).
+    const candidats = [pair, ...autresReponses(pair, paires).filter((x) => !vaAussi(pair.a, x.b))].map((x) => ({ id: slug(x.b.fr), fr: x.b.fr, paire: x }));
+    const poolPairs = sansHomonymes(candidats, getActiveLang()).map((c) => c.paire).filter((x, i, l) => l.findIndex((y) => y.b.fr === x.b.fr) === i);
     const others = pickCloseDistractors(poolPairs, { count: wantChoices(p) - 1, correct: pair, key: (x) => x.id, family: (x) => x.fam, stage: stageN, rand });
     const visual = (x) => () => conceptVisual(asConcept(x), { style: 'picto' });
     const ask = askTx(goalId, spoken ? `Montre-moi ce qui va avec : ${pair.a.fr}` : 'Qu’est-ce qui va avec ?', p);
     // C.4 étape 4 et plus : consigne seulement entendue, aucun texte ni image de départ (L Q-13).
     const askMasked = spoken && stageN >= 4;
-    if (spoken) setTimeout(() => speak(ask), 300);
+    if (spoken) direBientot(ask);
     const after = h('div', { class: 'row center' });
     let boardEl = null;
     let memory = null;
@@ -284,56 +269,80 @@ const SORT_NEIGHBORS = {
   'B.5': ['manger', 'boire', 'cuire', 'laver', 'brosser', 'coiffer', 'essuyer', 'dormir', 's’asseoir', 'ouvrir', 'ranger', 'jouer', 'écrire', 'peindre', 'couper', 'rouler', 'voler', 'naviguer', 'nager'],
   'B.6': ['fruits', 'legumes', 'repas', 'tag-boisson', 'ferme', 'sauvages', 'tag-marin', 'nature', 'tag-insecte', 'corps', 'vetements', 'tag-pieds', 'maison', 'tag-meuble', 'cuisine', 'hygiene', 'ecole', 'jouets', 'tag-musique', 'formes', 'vehicules', 'tag-ciel', 'tag-secours', 'metiers', 'lieux'],
 };
-// Deux boîtes ne doivent pas partager le même objet (les sous-groupes recoupent les catégories).
-const groupsDisjoint = (groups) => {
-  const seen = new Set();
-  for (const g of groups) {
-    for (const item of g.items) {
-      const key = item.fr || item.emoji;
-      if (seen.has(key)) return false;
-      seen.add(key);
-    }
-  }
-  return true;
-};
 function sortGame(goalId, tous) {
-  return () => trialLoop((next) => {
-    const groups = groupesDits(tous, getActiveLang());
-    const p = params(goalId);
-    const stageN = p.stage;
-    const rand = nextTrialRandom(goalId);
-    const order = SORT_NEIGHBORS[goalId] || [];
-    const ordered = [...order.map((id) => groups.find((g) => g.id === id)).filter(Boolean), ...groups.filter((g) => !order.includes(g.id))];
-    let eligible = ordered.filter((g) => g.items.length >= p.perBox);
-    if (eligible.length < p.boxes) eligible = ordered.filter((g) => g.items.length >= Math.min(p.perBox, 2));
-    if (eligible.length < p.boxes) eligible = ordered.filter((g) => g.items.length >= 2);
-    if (!eligible.length) eligible = ordered;
-    let chosen;
-    if (stageN >= 3 && eligible.length >= p.boxes) {
-      // Fenêtres de boîtes voisines, sans objet en double entre deux boîtes.
-      const windows = [];
-      for (let i = 0; i + p.boxes <= eligible.length; i += 1) windows.push(eligible.slice(i, i + p.boxes));
-      const clean = windows.filter(groupsDisjoint);
-      chosen = rPick(rand, clean.length ? clean : windows);
-    } else {
-      chosen = rSample(rand, eligible, p.boxes);
-    }
-    const tries = new Map();
-    const items = chosen.flatMap((g) => rSample(rand, g.items, p.perBox).map((c) => ({ emoji: c.emoji, fr: c.fr, bin: g.id, render: () => conceptVisual(c, { style: 'picto' }) })));
-    prefetch(chosen.flatMap((g) => g.items));
-    const after = h('div', { class: 'row center' });
-    return h('div', { class: 'stack' },
-      h('p', { class: 'ask' }, askTx(goalId, 'Range chaque image dans la bonne boîte.', p)),
-      sorter({
-        bins: chosen.map((g) => ({ id: g.id, emoji: g.items[0].emoji, fr: g.label })), items,
-        onPlace: (correct, item) => {
-          if (!correct) { tries.set(item.fr, true); return; }
-          rateFromOutcome(goalId, outcomeFromErrors(tries.get(item.fr) ? 1 : 0), { item: item.bin, meta: { object: item.fr, level: p.level, stage: stageN, game: 'tri' } });
-        },
-        onDone: () => { speak(praiseTx(goalId, 'Bravo, tout est rangé !', p)); after.replaceChildren(praise(praiseTx(goalId, 'Tout est rangé !', p)), autoNext(next, { delay: 2500 })); },
-      }),
-      after);
-  });
+  return (ctx) => {
+    // Lot AL (A12-14) : les essais s'écrivent quand tout est rangé. Avant, la montée de niveau effaçait le plateau au milieu.
+    // Jeu quitté ou application fermée avant la fin : ce qui est rangé est gardé quand même.
+    let noter = () => {};
+    const enFond = () => { if (document.visibilityState === 'hidden') noter(); };
+    document.addEventListener('visibilitychange', enFond);
+    ctx?.onCleanup?.(() => { document.removeEventListener('visibilitychange', enFond); noter(); });
+    return trialLoop((next) => sortBoard(goalId, tous, next, (fn) => { noter = fn; }));
+  };
+}
+function sortBoard(goalId, tous, next, quandInterrompu) {
+  const groups = groupesVisibles(groupesDits(tous, getActiveLang()));
+  const p = params(goalId);
+  const stageN = p.stage;
+  const rand = nextTrialRandom(goalId);
+  const order = SORT_NEIGHBORS[goalId] || [];
+  const ordered = [...order.map((id) => groups.find((g) => g.id === id)).filter(Boolean), ...groups.filter((g) => !order.includes(g.id))];
+  let eligible = ordered.filter((g) => g.items.length >= p.perBox);
+  if (eligible.length < p.boxes) eligible = ordered.filter((g) => g.items.length >= Math.min(p.perBox, 2));
+  if (eligible.length < p.boxes) eligible = ordered.filter((g) => g.items.length >= 2);
+  if (!eligible.length) eligible = ordered;
+  // Lot AL (A11-22, A15-01) : à toutes les étapes, aucune image n'a sa place dans deux boîtes affichées. À partir de l'étape 3,
+  // les boîtes se suivent dans la liste : elles se ressemblent.
+  const depart = rInt(rand, 0, eligible.length - 1);
+  const chosen = boitesSansDouble(stageN >= 3 ? [...eligible.slice(depart), ...eligible.slice(0, depart)] : rShuffle(rand, eligible), p.boxes, p.perBox);
+  const erres = new Set(); // objets posés d'abord dans une mauvaise boîte
+  const ranges = new Set(); // objets rangés, pas encore notés
+  let dernier = null;
+  let ecriture = Promise.resolve();
+  const noter = () => {
+    const faits = [...ranges];
+    ranges.clear();
+    ecriture = ecriture.then(async () => {
+      for (const item of faits) {
+        try { await rateFromOutcome(goalId, outcomeFromErrors(erres.has(item) ? 1 : 0), { item: item.bin, meta: { object: item.fr, level: p.level, stage: stageN, game: 'tri' } }); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_tri_non_enregistre', { module: 'modules/ex-online.js', sev: 'error' }); }
+      }
+    });
+    return ecriture;
+  };
+  quandInterrompu(noter);
+  // Le plateau suivant. Après une montée de niveau, spaces.js relance le jeu lui-même : un plateau dessiné ici serait effacé
+  // sous les doigts de l'enfant. S'il ne vient pas, on continue.
+  const suite = async () => {
+    await noter();
+    if (after.isConnected && levelOf(goalId).currentLevel > p.level) await new Promise((ok) => { setTimeout(ok, 8000); });
+    if (after.isConnected) next();
+  };
+  const dessins = new Set(); // le même dessin n'est jamais dans deux boîtes (l'étoile et l'étoile de mer)
+  const items = chosen.flatMap((g) => rSample(rand, imagesUniques(itemsClairs(g, chosen)).filter((c) => !dessins.has(c.emoji)), p.perBox).map((c) => {
+    dessins.add(c.emoji);
+    return { emoji: c.emoji, fr: c.fr, bin: g.id, render: () => conceptVisual(c, { style: 'picto' }) };
+  }));
+  prefetch(chosen.flatMap((g) => g.items));
+  const after = h('div', { class: 'row center' });
+  return h('div', { class: 'stack' },
+    h('p', { class: 'ask' }, askTx(goalId, 'Range chaque image dans la bonne boîte.', p)),
+    sorter({
+      bins: chosen.map((g) => ({ id: g.id, emoji: g.items[0].emoji, fr: g.label })), items,
+      onPlace: (correct, item) => {
+        if (!correct) { erres.add(item); return; }
+        ranges.add(item);
+        dernier = item;
+      },
+      onDone: () => {
+        // La fête du plateau : celle du dernier objet rangé, comme avant.
+        const erreur = erres.has(dernier);
+        const fete = previewCelebration(goalId, { targetId: dernier.bin, result: erreur ? 'minus' : 'plus', day: dayKey(), kind: 'target', stage: stageN, hadError: erreur });
+        speak(praiseTx(goalId, 'Bravo, tout est rangé !', p));
+        after.replaceChildren(praise(praiseTx(goalId, 'Tout est rangé !', p)), autoNext(suite, { delay: 2500, celebration: fete }));
+        noter();
+      },
+    }),
+    after);
 }
 
 // ---------- C.2 : désigner par catégorie, fonction, couleur, négation, lieu, puis 2 critères (L Q-01, Q-15) ----------
@@ -384,9 +393,10 @@ function c2() {
     const closeFamily = kind === 'cat' ? (c) => c.fn || null : (c) => c.cat;
     const others = kind === 'notEat'
       ? rSample(rand, wrong, wantChoices(p) - 1)
-      : pickCloseDistractors(wrong, { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: closeFamily, stage: stageN, rand });
+      // Lot AL (A12-34) : question de couleur ; un mot dont la couleur n'est pas écrite est peut-être de la couleur demandée.
+      : pickCloseDistractors(wrong.filter((c) => c.color || !/color/i.test(kind) || (kind === 'catColor' && c.cat !== target.cat)), { count: wantChoices(p) - 1, correct: target, key: (c) => c.id, family: closeFamily, stage: stageN, rand });
     ask = askTx('C.2', ask, p);
-    setTimeout(() => speak(ask), 300);
+    direBientot(ask);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(ask), 'ghost tiny')),
@@ -407,14 +417,14 @@ function c3() {
     const rand = nextTrialRandom('C.3');
     const steps = p.steps || p.commandSteps;
     const gridSize = p.gridSize;
-    const objects = rSample(rand, pool('C.3', (c) => c.cat !== 'lieux' && c.cat !== 'formes'), gridSize);
+    const objects = imagesUniques(rShuffle(rand, pool('C.3', (c) => c.cat !== 'lieux' && c.cat !== 'formes', gridSize))).slice(0, gridSize);
     const targets = rSample(rand, objects, steps);
-    const ask = askTx('C.3', `Touche d'abord l'image « ${targets[0].fr} », ${targets.slice(1).map((t) => `puis « ${t.fr} »`).join(', ')}`, p);
+    const ask = askTx('C.3', consigneOrdre(targets.map((t) => t.fr)), p);
     const order = [];
     const after = h('div', { class: 'stack' });
-    setTimeout(() => speak(ask), 300);
+    direBientot(ask);
     const grid = h('div', { class: 'choices', style: { '--cols': gridSize > 4 ? 4 : 2 } }, objects.map((o) => h('button', { type: 'button', class: 'choice', onclick: (e) => {
-      if (order.length >= targets.length) return;
+      if (order.length >= targets.length || order.includes(o.id)) return; // Lot AL (A12-04) : la même image touchée deux fois n'est pas un deuxième choix
       order.push(o.id);
       e.currentTarget.classList.add('picked');
       e.currentTarget.dataset.order = String(order.length);
@@ -428,58 +438,6 @@ function c3() {
     const askLine = h('p', { class: 'ask' }, stageN >= 5 ? null : ask, btn('🔊', () => speak(ask), 'ghost tiny'));
     return h('div', { class: 'stack' }, askLine, grid, after);
   });
-}
-
-// ---------- G.1 : 15 nouvelles images à dénommer, sans question (critère 12/15 du PEI) (L Q-17) ----------
-const G1_ROUND = 15;
-const G1_SHORT_VERBS = VERBS.filter((v) => v.fr && !v.fr.includes(' '));
-function g1() {
-  const stage = h('div', { class: 'stack' });
-  const progress = h('p', { class: 'note' });
-  let index = 0;
-  let used = new Set();
-  // Attendu pour l'adulte selon l'étape : mot, verbe, catégorie ou petite phrase de 3 mots.
-  const expectedFor = (p, item, rand) => {
-    const stageN = p.stage;
-    if (stageN <= 3) return { label: 'Mot attendu (pour l’adulte)', text: item.fr };
-    if (stageN === 4) return { label: 'Verbe attendu (pour l’adulte)', text: item.fr };
-    if (stageN === 5) return { label: 'Catégorie attendue (pour l’adulte)', text: item.catLabel || item.cat || item.fr };
-    const verb = rPick(rand, G1_SHORT_VERBS.length ? G1_SHORT_VERBS : VERBS);
-    const fem = /^une\b/.test(item.catLabel || '');
-    return { label: 'Phrase attendue (pour l’adulte)', text: AR.inArabic() ? AR.nounVerb(item.fr, verb) : `${fem ? 'la' : 'le'} ${item.fr} ${verb.fr}` };
-  };
-  const pickItem = (p, rand) => {
-    const stageN = p.stage;
-    let candidates;
-    if (stageN <= 2) candidates = pool('G.1', (c) => c.cat !== 'formes'); // mots fréquents du niveau
-    else if (stageN === 3) candidates = CATALOG.filter((c) => c.emoji); // tout le catalogue
-    else if (stageN === 4) candidates = VERBS.map((v) => ({ id: `verb:${v.id}`, fr: AR.verbLabel(v), emoji: v.emoji, verb: true })); // actions
-    else candidates = CATALOG.filter((c) => c.emoji && c.cat !== 'formes' && !c.fr.includes(' ')); // objets pour catégorie / phrase
-    const base = candidates.length ? candidates : CATALOG;
-    const fresh = base.filter((c) => !used.has(c.id));
-    return rPick(rand, fresh.length ? fresh : base);
-  };
-  const newRound = () => { index = 0; used = new Set(); draw(); };
-  const draw = () => {
-    if (index >= G1_ROUND) { progress.textContent = ''; stage.replaceChildren(praise('Toutes les images sont passées !'), btn('🔀 Nouvelles images', newRound, 'primary')); return; }
-    const p = params('G.1');
-    const rand = nextTrialRandom('G.1');
-    const item = pickItem(p, rand);
-    used.add(item.id);
-    if (!item.verb) prefetch([item]);
-    const glass = hourglass(5);
-    const expected = expectedFor(p, item, rand);
-    progress.textContent = `Image ${index + 1}/${G1_ROUND}`;
-    const visual = item.verb ? h('span', { class: 'emoji' }, item.emoji) : conceptVisual(item, { style: 'best' });
-    const bigCard = h('div', { class: 'big-card' }, visual);
-    // Lot AL (A10-22) : l'image est là tout de suite, à chaque fois (avant, elle restait cachée 2, 4 ou 5 s). Aucun chrono bloquant.
-    stage.replaceChildren(bigCard, glass.element,
-      h('details', {}, h('summary', {}, expected.label), h('p', { class: 'adult-text' }, expected.text)),
-      ratingPanel('G.1', { item: item.id, labels: { plus: '✅ Dénommé spontanément', prompt: '👉 Après aide', minus: '🌱 Pas de mot' }, onRated: () => { index += 1; draw(); } }));
-    glass.run();
-  };
-  newRound();
-  return h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Ne posez pas de question : attendez que l’enfant nomme l’image.'), progress, stage);
 }
 
 // ---------- Q.1 : 10 lettres du PEI, puis les 26 ; lettres proches, casses et initiale (L Q-01, Q-18) ----------
@@ -513,7 +471,7 @@ function q1() {
     // La consigne suit la casse du modèle affiché (L Q-18).
     const ask = askTx('Q.1', concept ? `Par quelle lettre commence « ${arabicText(concept.fr)} » ?` : `Montre le ${applyCase(letter, casing.model)}`, p);
     const askSay = concept ? ask : askTx('Q.1', `Montre le ${nomLettre(applyCase(letter, casing.model))}`, p); // Lot AJ : « وري حرف الميم »
-    setTimeout(() => speak(askSay), 300);
+    direBientot(askSay);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask, btn('🔊', () => speak(askSay), 'ghost tiny')),
@@ -527,7 +485,7 @@ function q1() {
 }
 
 // ---------- R.1 : dénombrer de 1 à 20 objets variés, pointage un à un (L Q-19) ----------
-function r1() {
+function r1(ctx) {
   return trialLoop((next) => {
     const p = params('R.1');
     const stageN = p.stage;
@@ -550,17 +508,17 @@ function r1() {
     let counted = 0;
     const after = h('div', { class: 'stack' });
     const makeToken = (isOther) => {
-      const el = h('button', { type: 'button', class: `count-token${isOther ? ' count-other' : ''}` }, (isOther ? other : thing).emoji);
+      const el = h('button', { type: 'button', class: `count-token${isOther ? ' count-other' : ''}` }, h('span', { style: { '--vs': '50px', display: 'grid' }, class: 'token-image' }, emojiTile(isOther ? other : thing))); // Lot AL (A12-22) : l'image du mot demandé (une datte, pas un palmier)
       if (isOther) return el; // un objet d'une autre sorte ne compte pas, sans rouge ni son d'échec
       el.onclick = () => {
         if (el.classList.contains('counted')) return;
         counted += 1;
         el.classList.add('counted');
         el.append(h('span', { class: 'count-badge' }, String(counted)));
-        speak(String(counted));
+        speak(String(counted), { garder: true }); // Lot AL (A03-18) : un enfant rapide entend tous les nombres
         if (counted === n) {
-          setTimeout(() => speak(`Il y en a ${n}`), 700);
-          after.replaceChildren(ratingPanel('R.1', { item: String(n), meta: { level: p.level, stage: stageN, objet: thing.fr, autres: other ? other.fr : null }, labels: { plus: 'Compté juste à voix haute ✅' }, onRated: next }));
+          direBientot(`Il y en a ${n}`, {}, 700);
+          after.replaceChildren(ratingPanel('R.1', { item: String(n), meta: { level: p.level, stage: stageN, objet: thing.fr, autres: other ? other.fr : null }, labels: { plus: 'Compté juste à voix haute ✅' }, onRated: siAffiche(after, next) }), boutonEncore(ctx, next));
         }
       };
       return el;
@@ -613,9 +571,8 @@ function r2() {
       ask = askTx('R.2', 'Combien ?', p);
       visual = group(total);
     }
-    // R.2 : 5 nombres proches au plus (total - 2, - 1, + 1, + 2, + 3), donc 6 images au plus.
-    const near = [total - 2, total - 1, total + 1, total + 2, total + 3].filter((x) => x >= 1 && x <= 20);
-    const others = rSample(rand, near, wantChoices(p) - 1);
+    // R.2 : 5 nombres proches au plus, donc 6 images au plus. Lot AL (A14-04) : la réponse n'est plus toujours au même rang.
+    const others = nearDigits(total, Math.min(6, wantChoices(p)), rand);
     const after = h('div', { class: 'row center' });
     return h('div', { class: 'stack' },
       h('p', { class: 'ask' }, ask),
@@ -628,124 +585,9 @@ function r2() {
   });
 }
 
-// ---------- T.2 / T.3 : mots illustrés de plus en plus longs (PAPA, MAMA et le prénom d'abord) (L Q-02, Q-20) ----------
-const plain = (word) => word.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-function wordFor(goalId, rand) {
-  const p = params(goalId);
-  if (p.level <= 25) return rPick(rand, [{ fr: AR.pickContent('papa', 'بابا'), emoji: '👨' }, { fr: AR.pickContent('mama', 'ماما'), emoji: '👩' }, { fr: childName().toLowerCase(), emoji: '👧' }].filter((x) => !/\s/.test(x.fr.trim()))); // « mon enfant » (sans prénom) : une lettre vide
-  const maxLen = p.level <= 150 ? 4 : (p.level <= 500 ? 6 : 10);
-  if (AR.inArabic()) { const c = rPick(rand, pool(goalId, (x) => AR.arabicOneWord(x, 3, maxLen))); return { ...c, mot: c.fr, fr: AR.arabicOneWord(c, 3, maxLen) }; }
-  return rPick(rand, pool(goalId, (c) => /^[a-zà-ÿœ]+$/i.test(c.fr) && plain(c.fr).length <= maxLen && plain(c.fr).length >= 3));
-}
-// Lettres pièges (L Q-20) : 1 ou 2 à l'étape 3, 2 à l'étape 4, 3 aux étapes 5 et 6.
-function trapLetterCount(stage, rand) {
-  if (stage <= 2) return 0;
-  if (stage === 3) return rInt(rand, 1, 2);
-  if (stage === 4) return 2;
-  return 3;
-}
-const trapsFor = (word, stage, rand) => {
-  const n = trapLetterCount(stage, rand);
-  if (!n) return [];
-  return rSample(rand, AR.pickContent(ALPHABET, AR.TRAP_LETTERS_AR).filter((l) => !word.includes(l)), n);
-};
-
-function t2(ctx) {
-  const stage = h('div', { class: 'stack' });
-  let memory = null;
-  const clearMemory = () => { if (memory) { memory.cleanup(); memory = null; } };
-  if (ctx && typeof ctx.onCleanup === 'function') ctx.onCleanup(clearMemory);
-  const draw = () => {
-    clearMemory();
-    const p = params('T.2');
-    const stageN = p.stage;
-    const rand = nextTrialRandom('T.2');
-    const concept = wordFor('T.2', rand);
-    const word = plain(concept.fr);
-    let filled = 0;
-    let replayed = false;
-    const traps = trapsFor(word, stageN, rand);
-    const slots = [...word].map(() => h('span', { class: 'slot' }, ''));
-    // Les lettres pièges portent la classe « trap » (comme la version hors ligne), sans style rouge.
-    const tiles = rShuffle(rand, [...[...word].map((letter) => ({ letter, trap: false })), ...traps.map((letter) => ({ letter, trap: true }))]).map(({ letter, trap }) => {
-      const tile = h('button', { type: 'button', class: `magnet${trap ? ' trap' : ''}` }, letter);
-      tile.onclick = () => {
-        if (letter !== word[filled]) { tile.classList.add('wiggle-soft'); setTimeout(() => tile.classList.remove('wiggle-soft'), 400); return; }
-        slots[filled].textContent = letter; slots[filled].classList.add('on');
-        tile.style.visibility = 'hidden';
-        filled += 1;
-        const nom = speak(nomLettre(letter)); // Lot AJ : le nom en entier, puis le mot
-        if (filled === word.length) nom.then(() => speak(concept.fr));
-      };
-      return tile;
-    });
-    const visual = h('div', { class: 'big-card' }, concept.id ? conceptVisual(concept, { style: 'best' }) : h('span', { class: 'emoji' }, concept.emoji));
-    // Modèle écrit : visible aux étapes 1 à 3, caché à l'étape 4 avec « 👀 Revoir », absent à l'étape 5 et plus.
-    let modelEl = null;
-    if (stageN <= 3) modelEl = h('div', { class: 'model-word' }, word);
-    else if (stageN === 4) {
-      const block = memoryModel(stageN, h('div', { class: 'model-word' }, word), () => { replayed = true; });
-      modelEl = block.element;
-      memory = block.memory;
-    }
-    const copyBox = stageN <= 3 ? h('details', {}, h('summary', {}, 'Copie sous le modèle'), copyCanvas(word)) : null;
-    stage.replaceChildren(...[
-      visual, modelEl, h('div', { class: 'slots' }, slots), h('div', { class: 'magnet-row' }, tiles), copyBox,
-      ratingPanel('T.2', { item: concept.fr, labels: { plus: 'Mot reconstitué ✅' }, onRated: draw, autoHelp: () => replayed }),
-    ].filter(Boolean));
-  };
-  draw();
-  return stage;
-}
-
-function t3(ctx) {
-  const stage = h('div', { class: 'stack' });
-  let memory = null;
-  const clearMemory = () => { if (memory) { memory.cleanup(); memory = null; } };
-  if (ctx && typeof ctx.onCleanup === 'function') ctx.onCleanup(clearMemory);
-  const draw = () => {
-    clearMemory();
-    const p = params('T.3');
-    const stageN = p.stage;
-    const rand = nextTrialRandom('T.3');
-    const concept = wordFor('T.3', rand);
-    const word = plain(concept.fr);
-    let index = 0;
-    let replayed = false;
-    const traps = trapsFor(word, stageN, rand);
-    const entries = [...word].map((letter, i) => ({ letter, i, trap: false })).concat(traps.map((letter) => ({ letter, i: -1, trap: true })));
-    // Étape 3 et plus : les lettres sont mélangées avec les pièges ; les pièges ne font pas avancer.
-    const rowEntries = stageN >= 3 ? rShuffle(rand, entries) : entries;
-    const row = h('div', { class: 'spell-row', dir: wordDir(word) }, rowEntries.map(({ letter, i, trap }) => h('button', { type: 'button', class: `letter-card small${trap ? ' trap' : ''}`, onclick: async (e) => {
-      const card = e.currentTarget; // gardé : le navigateur l'efface dès la fin du toucher
-      if (i < 0) { card.classList.add('wiggle-soft'); setTimeout(() => card.classList.remove('wiggle-soft'), 400); return; }
-      if (i !== index) return;
-      index += 1;
-      card.classList.add('lit');
-      await speak(nomLettre(letter));
-      if (index === word.length) speak(concept.fr);
-    } }, letter)));
-    const visual = h('div', { class: 'big-card' }, concept.id ? conceptVisual(concept, { style: 'best' }) : h('span', { class: 'emoji' }, concept.emoji));
-    // Même règle de modèle écrit que T.2 : visible étapes 1-3, caché étape 4, absent étape 5 et plus.
-    let modelEl = null;
-    if (stageN <= 3) modelEl = h('div', { class: 'model-word' }, word);
-    else if (stageN === 4) {
-      const block = memoryModel(stageN, h('div', { class: 'model-word' }, word), () => { replayed = true; });
-      modelEl = block.element;
-      memory = block.memory;
-    }
-    stage.replaceChildren(...[
-      visual, modelEl, h('p', { class: 'note' }, 'L’enfant pointe chaque lettre en la disant.'), row,
-      ratingPanel('T.3', { item: concept.fr, labels: { plus: 'Épelé correctement ✅' }, onRated: draw, autoHelp: () => replayed }),
-    ].filter(Boolean));
-  };
-  draw();
-  return stage;
-}
-
 export const ONLINE_EXERCISES = {
   'B.1': b1, 'B.2': b2, 'B.3': b3, 'B.4': pairsGame('B.4', false), 'C.4': pairsGame('C.4', true),
   'B.5': sortGame('B.5', FUNCTIONS), 'B.6': sortGame('B.6', GROUPS),
-  'C.2': c2, 'C.3': c3, 'G.1': g1, 'Q.1': q1, 'R.1': r1, 'R.2': r2, 'T.2': t2, 'T.3': t3,
+  'C.2': c2, 'C.3': c3, 'Q.1': q1, 'R.1': r1, 'R.2': r2, ...MOTS_EXERCISES, // G.1, T.2, T.3
 };
 export const catalogSize = () => CATALOG.length;

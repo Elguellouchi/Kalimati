@@ -96,7 +96,7 @@ assert.equal(pronounVerb('ils', 'se lave'), 'ils se lavent');
 assert.equal(pronounVerb('ils', 'court'), 'ils courent');
 assert.equal(pronounVerb('il', 'mange'), 'il mange');
 assert.ok(!/EMOTIONS\.find\(\(x\) => x\.id === rPick/.test(read('modules/ex-next.js')), 'D.5 : émotion tirée une seule fois');
-assert.ok(!/setTimeout\(\(\) => e\.currentTarget/.test(read('modules/ex-online.js')), 'T.3 : carte gardée avant le délai');
+assert.ok(!/setTimeout\(\(\) => e\.currentTarget/.test(read('modules/ex-online-mots.js')), 'T.3 : carte gardée avant le délai');
 const voices = JSON.parse(read('voix/index.json'));
 for (const l of ['fr', 'dr']) for (const id of Object.keys(voices[l])) assert.ok(fs.existsSync(path.join(ROOT, `voix/${l}/${id}.mp3`)), `son annoncé mais absent : ${l}/${id}`);
 ok('L AE-05 — pluriels de C.10, D.5, T.3 et sons absents : réparés');
@@ -132,7 +132,7 @@ ok('L AE-08 — articles français justes, phrases neutres fille ou garçon');
 const { wordDir } = await load('modules/util.js');
 assert.deepEqual(['ماما', 'MAMAN', 'نحلة'].map(wordDir), ['rtl', 'ltr', 'rtl']);
 assert.doesNotMatch(read('style.css'), /\.spell-row \{ direction: ltr/);
-for (const file of ['modules/ex-online.js', 'modules/ex-academic.js']) assert.match(read(file), /wordDir\(word\)/);
+for (const file of ['modules/ex-online-mots.js', 'modules/ex-academic.js']) assert.match(read(file), /wordDir\(word\)/);
 for (const file of ['modules/ex-next.js', 'modules/ex-coop.js', 'modules/ex-verbal.js']) assert.match(read(file), /fleche-sens/);
 assert.match(read('style.css'), /\[dir="rtl"\] \.app-icon\.icone-retour \{ transform: scaleX\(-1\)/);
 assert.match(read('modules/ui-icons.js'), /icone-retour/);
@@ -142,7 +142,7 @@ ok('L AE-09 — lettres et flèches dans le sens de lecture');
 const { asPicture } = await load('modules/images-jeux.js');
 assert.deepEqual(asPicture({ emoji: '🧼', mot: 'savon', fr: 'صابون' }), { emoji: '🧼', word: 'savon' });
 assert.deepEqual(asPicture({ emoji: '🧼', fr: 'savon' }), { emoji: '🧼', word: 'savon' });
-assert.match(read('modules/ex-online.js'), /mot: c\.fr, fr: AR\.arabicOneWord/);
+assert.match(read('modules/ex-online-mots.js'), /mot: c\.fr, fr: AR\.arabicOneWord/);
 ok('L AE-10 — image du mot gardée en arabe');
 
 // L AE-11, puis Lot AF : chaque son darija a son empreinte dans l'adresse ; un son refait n'est jamais remplacé par l'ancien.

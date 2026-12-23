@@ -72,7 +72,8 @@ const AUTO_RATED = {
   'ex-visual.js': { calls: 4, goals: ['B.1', 'B.2'] },
   'ex-receptive.js': { calls: 2, goals: ['C.2', 'C.3'] },
   'ex-online.js': { calls: 8, goals: ['B.1', 'B.2', 'C.2', 'C.3', 'Q.1', 'R.2'] },
-  'ex-next.js': { calls: 6, goals: ['B.9', 'B.14', 'C.8', 'E.4'] },
+  'ex-next.js': { calls: 4, goals: ['B.9', 'B.14', 'C.8', 'E.4'] },
+  'jeux-outils.js': { calls: 2, goals: [] }, // Lot AL (A12) : choiceGame et orderGame, sortis de ex-next.js
   'ex-hygiene.js': { calls: 2, goals: [] },
   'ex-autonomy.js': { calls: 2, goals: ['X.2'] }, // Lot AL (A13-32) : le puzzle ET « Étape suivante ? » sont notés
   'ex-social.js': { calls: 2, goals: ['L.1'] },

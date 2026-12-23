@@ -694,7 +694,7 @@ export function canRecognizeSpeech() {
 }
 
 // Écoute et transcrit un mot ou une phrase prononcée par l'enfant (renvoie { heard, transcript, match, confidence }).
-export function recognizeSpeech({ expected = '', lang = 'fr', timeoutMs = 4500 } = {}) {
+export function recognizeSpeech({ expected = '', lang = 'fr', timeoutMs = 4500, surDepart = null } = {}) {
   return new Promise((resolve) => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR || !cloudSpeechAllowed || !isTeamMode()) { resolve({ supported: false, heard: false, transcript: '', match: false }); return; }
@@ -733,7 +733,7 @@ export function recognizeSpeech({ expected = '', lang = 'fr', timeoutMs = 4500 }
     rec.onerror = () => finish(Boolean(best));
     rec.onend = () => finish(Boolean(best));
     sessionMicro(true); // Lot AL (A03-04) : sur iPhone, l'écoute a aussi besoin du mode « lecture et micro »
-    try { rec.start(); } catch { finish(false); }
+    try { rec.start(); surDepart?.(() => finish(false)); } catch { finish(false); } // Lot AL (A12-17) : surDepart reçoit de quoi couper le micro
   });
 }
 
