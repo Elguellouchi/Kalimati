@@ -367,7 +367,7 @@ export function loadDefaultVoices() {
       const response = await fetchWithTimeout(`./voix/index.json?v=${APP_VERSION}`); // la liste de cette version, jamais celle d'avant
       if (!response.ok) return;
       defaultVoices = { fr: {}, dr: {}, ...(await response.json()) };
-      const list = Object.entries(defaultVoices.dr);
+      const list = Object.entries(defaultVoices.dr).sort(([a], [b]) => a.startsWith('c-') - b.startsWith('c-')); // 11.07 : le mot seul prend le son de la carte de départ
       darijaExact = new Map(list.map(([id, text]) => [exactText(text), id]));
       francaisByText = new Map(Object.entries(defaultVoices.fr).map(([id, text]) => [cleFrancaise(text), id]));
       const parVoyelles = [...list.filter(([, text]) => VOYELLES.test(text)), ...list.filter(([, text]) => !VOYELLES.test(text))]; // le mot sans voyelle écrite gagne
@@ -394,12 +394,12 @@ export function defaultVoiceUrl(card, lang) {
   return key === 'dr' ? darijaFile(text) : francaisFile(text);
 }
 
-// v10.5 : si le son ne part pas (hors ligne), on le relit depuis la copie gardée dans le téléphone.
+// v10.5 : si le son ne part pas (hors ligne), on le relit depuis la copie du téléphone. 11.07 : ce son-là, jamais une ancienne version du même mot.
 async function playCachedUrlAsBlob(url, cardId = null, lire = lireBlob) {
   const token = queueToken;
   try {
     if (!('caches' in window)) return false;
-    const hit = await caches.match(url, { ignoreSearch: true });
+    const hit = await caches.match(url, { ignoreSearch: !/[?&]h=/.test(url) });
     if (!hit || !hit.ok) return false;
     const blob = await hit.blob();
     if (token !== queueToken) return true; // l'enfant a touché autre chose pendant la lecture du fichier

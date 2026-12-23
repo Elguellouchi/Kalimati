@@ -23,13 +23,17 @@ Demande d'Aziz (23/12/2026, 02:02) : lire chaque ligne de code, mettre chaque er
 - 1 564 points en tout. 1 462 corrigés, 13 en double, 2 fausses alertes, 2 sans effet, 74 choix pour Aziz, 11 pas faits.
 - Toutes les corrections ont été relues une deuxième fois par quelqu'un d'autre : 42 défauts trouvés dans les corrections elles-mêmes.
 - Essais dans de vrais navigateurs (Safari et Chrome, sur GitHub) : 3 vrais défauts de plus, corrigés.
-- 32 nouveaux fichiers de contrôle : chaque correction importante a son essai.
+- 33 nouveaux fichiers de contrôle : chaque correction importante a son essai.
+- Les 486 sons acceptés par Aziz sont remis à l'octet près (sa demande du 23/12, 14:52). En 11.06, 356 avaient été changés : volume, puis deuxième compression.
+- 16 autres sons disaient un mot accepté avec une prise jamais acceptée (jeux « pain », « lait », « banane »…) : ils jouent maintenant le son accepté. Quatre mots ont un son accepté par carte (ننعس, شنو هادا, فين, گاطو) : chaque carte garde le sien, le mot seul prend celui de la carte de départ.
+- Un ancien son gardé dans le téléphone n'est plus jamais joué, même sans internet (`speech.js`, `sw.js`). L'application iPhone embarque ses sons : une mise à jour les remplace tous.
+- `tools/test-sons-valides.mjs` : 1 458 mots demandés à l'application. Il échoue sur la 11.06, sur un octet changé, sur un texte changé et sur un deuxième son. Travail comparé à celui d'une autre session, fait à part : mêmes fichiers, sauf ces quatre mots.
 
 ## Exigences non faites et pourquoi
 - 74 points attendent un choix d'Aziz : la liste est dans « DECISIONS_AZIZ » (dossier partagé).
 - Images manquantes sur les vieux téléphones (nid, théière, seau, bougie…) : le travail sur les images est en pause (« Stop » du 23/12, 01:58).
-- Les 486 sons choisis par Aziz ne sont pas encore remis à l'identique : ce travail est en pause depuis le « Stop » du 23/12, 01:58. La 11.07 garde les sons de la 11.06.
-- Sons à enregistrer avec Achird : 11 consignes d'ateliers, « برافو، نص الطريق! », et quelques phrases. Aucun son n'a été fabriqué ni changé.
+- 2 562 sons darija sur 3 081 n'ont jamais été écoutés un par un par Aziz. 70 ont un silence d'une seconde ou plus au milieu (`tools/voix-a-refaire.json`). Aucun nouveau son n'est fabriqué sans son accord (« Stop » du 23/12, 01:58).
+- Sons à enregistrer avec Achird : 11 consignes d'ateliers, « برافو، نص الطريق! », et quelques phrases. Aucun son n'a été fabriqué.
 - 938 mots du lexique sans traduction dans 8 langues, 48 menus amazighs : il faut des personnes dont c'est la langue.
 - Photos de scènes, vidéos modèles, voix d'histoires et de routines : pas encore chiffrées dans le téléphone. L'écran le dit.
 - Versions des outils Apple pas figées : il faut un envoi TestFlight pour les relever.
@@ -43,13 +47,13 @@ Aziz les lance lui-même, dans cet ordre, avant ou après la 11.07 (l'applicatio
 Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent pas vraiment l'accès, et « Remettre » un dossier ne marche pas. Essayés 3 fois de suite sur une base locale : aucune ligne effacée.
 
 ## Tests lancés et résultat
-- `npm test` : 140 contrôles sur 140.
-- Vrais navigateurs (GitHub, 4 profils) : 1er passage 11 essais en échec, 2e passage 11 autres, 3e et 4e passages 1, 5e passage 4 (les quatre attendaient des éléments retirés ou un ancien réglage de couleur). Le 6e passage confirme : voir GitHub, branche `lot-al-audit-code`.
+- `npm test` : 141 contrôles sur 141.
+- Vrais navigateurs (GitHub, 4 profils) : 1er passage 11 essais en échec, 2e passage 11 autres, 3e et 4e passages 1, 5e passage 4 (les quatre attendaient des éléments retirés ou un ancien réglage de couleur). 6e passage : 7 groupes sur 7 réussis. 7e passage, avec les sons remis : voir GitHub, branche `lot-al-audit-code`.
 - Applications iPhone et Android : fabriquées sans erreur par GitHub avec la 11.07.
 - 134 jeux sur 134 ouverts et joués dans une page simulée : 5 628 parties, 0 plantage.
 
 ## Vérifié sur quels appareils
-Aucun vrai téléphone, aucune vraie imprimante, aucun vrai compte, aucun son écouté. Pages simulées et navigateurs de GitHub seulement.
+Aucun vrai téléphone, aucune vraie imprimante, aucun vrai compte, aucun son écouté (seuls les fichiers sont comparés). Pages simulées et navigateurs de GitHub seulement.
 
 ## Questions pour Aziz
 Regroupées dans « DECISIONS_AZIZ » : garçon ou fille, prénom sur les papiers, mots en darija, sons à enregistrer, règles de réussite (à voir avec la psychologue), Espace Pro.

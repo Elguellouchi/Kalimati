@@ -16,6 +16,7 @@ Le cahier des charges complet est dans `docs/cahier-des-charges-v11.md`. En cas 
 
 ## 3. Interdits absolus
 - Aucun prénom réel d'enfant, photo, voix ou phrase d'enfant dans le code.
+- Un son accepté par Aziz (`tools/sons-valides.json`) n'est jamais recompressé, ni changé de volume, ni remplacé sans son accord. `node tools/test-sons-valides.mjs` le contrôle.
 - Aucune nouvelle requête réseau. Aucun script externe. Ne pas toucher à la CSP de `index.html` sauf demande écrite.
 - Aucune copie de code, mot, image ou disposition de Proloquo2Go, TD Snap, LAMP, TouchChat, Grid. Aucun code GPL ou AGPL (Cboard, AsTeRICS Grid).
 - Aucune nouvelle fonction de jeu, récompense, décor, personnage.
