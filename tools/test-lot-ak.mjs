@@ -117,6 +117,7 @@ const consignes = new Set([...Object.keys(PARTIES).map((x) => `Montre-moi ${x}`)
     ...(c.color ? [`Montre-moi quelque chose de couleur ${c.color}`, `Montre-moi ${c.catLabel} de couleur ${c.color}`] : []),
     ...LIEUX.flatMap((x) => [`Montre : ${c.fr} ${x} la boîte`, `Montre-moi ${c.fr} ${x} la boîte`]),
     ...['grand', 'petit'].flatMap((x) => ['', ' sur fond rose', ' sur fond vert'].map((f) => `Montre-moi ${x} ${c.fr}${f}`))])]);
+for (let n = 1; n <= 20; n += 1) consignes.add(`Il y en a ${n}`);
 const fautes = [];
 for (const fr of consignes) {
   const dit = toArabic(exTx(fr, 'dr'), 'dr');
@@ -124,3 +125,17 @@ for (const fr of consignes) {
 }
 assert.deepEqual(fautes, []);
 ok(`L AK-10 — ${consignes.size} consignes à trous, toutes avec leur enregistrement`);
+
+// L AK-11 : fins de jeu, changements d'activité, « C’est … », calculs : tout ce qu'un jeu dit autour des mots a sa vraie voix.
+const { ACTIVITY_CARDS, VOICES } = await import('../modules/contenu-niveaux.js');
+const { ACTIVITIES } = await import('../modules/content.js');
+const { unMot } = await import('../modules/articles-fr.js');
+const phrases = new Set(['Bravo, un jeton !', 'Le repas est fini.', 'Dix passes, bravo !', 'Bravo, le collier est fini !', 'Le regroupement est fini.', 'Bravo, beau tracé !', 'Bravo, cinq échanges !', 'Gagné !', 'À toi !',
+  'Bravo, compte à rebours terminé !', 'برافو، 20!', 'La place de Papa est prête', 'La place de Maman est prête', ...ACTIVITY_CARDS.map((x) => `Changement : ensuite, ${x[1]}`), ...ACTIVITIES.map((x) => `Fini ! Maintenant, ${x.fr}`), ...VOICES.map((x) => `${x[1]}. Bonjour !`), ...CATALOG.map((c) => `C’est ${unMot(c)}`)]);
+for (const x of phrases) { const dit = toArabic(x, 'dr'); assert.ok(!muet(dit) && !/[A-Za-zÀ-ÿ]{2}/.test(dit), `${x} : ${dit} sans enregistrement`); }
+// Chaque résultat garde au moins un calcul enregistré : le jeu choisit celui-là (aSaVoix).
+const calcul = (a, b, mot, fin) => !muet(exTx(`${a} ${mot} ${b}, combien ${fin} ?`, 'dr'));
+for (let total = 3; total <= 10; total += 1) assert.ok(Array.from({ length: total - 2 }, (_, i) => i + 2).some((a) => calcul(a, total - a, 'plus', 'en tout')), `addition ${total}`);
+for (let reste = 1; reste <= 9; reste += 1) assert.ok(Array.from({ length: 10 - reste }, (_, i) => i + 1).some((b) => calcul(reste + b, b, 'moins', 'il en reste')), `soustraction ${reste}`);
+ok(`L AK-11 — ${phrases.size} phrases autour des jeux et 17 résultats de calcul, avec leur enregistrement`);
+

@@ -30,3 +30,8 @@
 - Voix du téléphone : الدوا (son refusé) et فدان (mot à valider par Aziz).
 - 8 formulations de consignes et de bravos n'ont pas d'enregistrement : en darija, l'application en dit une autre à leur place (`SANS_SON` dans ex-i18n.js).
 - 6 noms de groupe sans enregistrement (boissons, insectes, dans le ciel, instruments, pour les pieds, véhicules de secours) : en darija, les jeux de tri et d'intrus prennent un autre groupe (`groupesDits`).
+
+## Voix du téléphone trouvée aux niveaux élevés (23/12)
+- Chaque jeu a été ouvert 12 fois à 9 niveaux : 7 jeux parlaient encore avec la voix du téléphone, sur le site aussi.
+- Compter des objets : « شحال بالكل؟ » puis le nombre. Calculs : le jeu choisit une question enregistrée, chaque résultat en garde une au moins (`aSaVoix`). « Qui … ? » : 2 verbes sans son ne sont plus demandés.
+- Fins de jeu (jeton, repas, passes, collier, tracé, échanges, compte à rebours) et changements d'activité : seulement des mots d'Aziz déjà enregistrés.

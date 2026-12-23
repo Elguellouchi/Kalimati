@@ -46,7 +46,11 @@ export const DARIJA = [
   ['Tamponner mon visage avec la serviette', 'ننشف وجهي بالفوطة بشوية'], ['Sauter dans les cerceaux', 'ننقز فالدواور'], ['Ramper sous le tunnel', 'نحبي تحت النفق'],
   ['Lancer la balle dans le panier', 'نرمي الكرة فالسلة'], ['Mettre le cahier', 'ندير الدفتر'], ['Mettre la trousse', 'ندير الطروس'],
   ['Mettre le goûter', 'ندير الڭوتي'], ['Fermer le cartable', 'نسد المحفظة'],
-  ['Cuisine et vaisselle', 'كوزينة'], // Lot AK : nom de groupe des jeux, avec le mot d'Aziz déjà enregistré
+  // Lot AK : nom de groupe et fins de jeu, faits seulement avec des mots d'Aziz déjà enregistrés (avant : arabe classique dit par le téléphone).
+  ['Cuisine et vaisselle', 'كوزينة'], ['Le pied', 'رجل'], ['Un rond', 'دوّارة'],
+  ['Bravo, un jeton !', 'برافو، نجمة!'], ['Le repas est fini.', 'تم! كلشي سالا'], ['Dix passes, bravo !', 'برافو، عشرة!'],
+  ['Bravo, le collier est fini !', 'برافو، سالينا!'], ['Le regroupement est fini.', 'تم! كلشي سالا'], ['Bravo, beau tracé !', 'برافو، زوين!'],
+  ['Bravo, cinq échanges !', 'برافو، خمسة!'], ['Gagné !', 'برافو، سالينا!'], ['Bravo, compte à rebours terminé !', 'برافو، سالينا!'],
 ];
 
 // Même phrase, quelle que soit l'apostrophe, l'espace ou la majuscule (« l’eau » = « l'eau »).

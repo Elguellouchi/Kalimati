@@ -306,6 +306,8 @@ const darijaFile = (text) => {
   if (court <= 2 && VOYELLES.test(defaultVoices.dr[id]) && (court === 1 || VOYELLES.test(text))) return null;
   return voiceFile('dr', id);
 };
+// Lot AK : vrai si tout le texte a sa vraie voix en darija. Un jeu choisit alors une question enregistrée (« ربعة ناقص واحد »), jamais la voix du téléphone.
+export const aSaVoix = (text) => !voicesLoaded || getActiveLang() !== 'dr' || morceauxDarija(arabicText(text, 'dr'), darijaFile).every((x) => x.file);
 let voicesLoading = null;
 let voicesLoaded = false;
 export function loadDefaultVoices() {

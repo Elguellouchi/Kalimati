@@ -10,7 +10,7 @@ import { hygieneHubScreen } from './ex-hygiene.js';
 // Trois types de jeu : choisir (choiceGame), mettre dans l'ordre (orderGame), activité guidée notée par l'adulte (coachGame).
 // Les images viennent du catalogue (pictogrammes / photos en ligne, dessins hors ligne) : aucun appel réseau n'est obligatoire.
 import { h, btn, escapeHtml, svgNode } from './util.js';
-import { speak, sayWordIn, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
+import { speak, sayWordIn, aSaVoix, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { playClap } from '../media.js';
 import { recordTrial, ratingPanel, firstName, sisterName, midSister, people, profile } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
@@ -399,8 +399,8 @@ const c8 = () => trialLoop((next) => {
 });
 
 const c9 = choiceGame('C.9', (rand, p, pick) => {
-  // L S-06 : le moteur choisit le verbe-cible.
-  const { target: verb, set } = pickSet(pick, rand, VERBS, (v) => v.id, choicesWant('C.9'));
+  // L S-06 : le moteur choisit le verbe-cible, parmi ceux qui ont leur enregistrement en darija (Lot AK).
+  const { target: verb, set } = pickSet(pick, rand, VERBS.filter((v) => aSaVoix(exTx(`Qui ${AR.verbLabel(v)} ?`, getActiveLang()))), (v) => v.id, choicesWant('C.9'));
   return { ask: `Qui ${AR.verbLabel(verb)} ?`, item: verb.id, word: AR.verbLabel(verb), choices: set.map((v) => ({ correct: v === verb, render: () => emojiTile(v.emoji) })) };
 });
 
@@ -642,20 +642,20 @@ const mathGame = (goalId, minus) => choiceGame(goalId, (rand, p, pick) => {
   const max = Math.min(10, Math.max(4, p.maxCount));
   const emoji = thingFor(goalId, rand);
   // L S-06 : le moteur choisit le résultat-cible ; on tire une opération qui donne ce résultat.
-  const minTotal = minus ? 1 : 3;
-  const maxTotal = minus ? max - 1 : max;
+  const minTotal = minus ? 1 : 3, maxTotal = minus ? max - 1 : max;
   const totals = []; for (let x = minTotal; x <= maxTotal; x += 1) totals.push(String(x));
   const fbTotal = String(rInt(rand, minTotal, Math.max(minTotal, maxTotal)));
   const pickedM = pick(totals, () => fbTotal);
   const total = totals.includes(pickedM.id) ? Number(pickedM.id) : Number(fbTotal);
-  const a = minus ? total + rInt(rand, 1, Math.max(1, max - total)) : rInt(rand, 2, Math.max(2, total - 1));
-  const b = minus ? a - total : total - a;
+  const ask = (x) => (minus ? `${x} moins ${x - total}, combien il en reste ?` : `${x} plus ${total - x}, combien en tout ?`);
+  const tous = Array.from({ length: Math.max(1, minus ? max - total : total - 2) }, (_, i) => i + (minus ? total + 1 : 2)), dits = tous.filter((x) => aSaVoix(exTx(ask(x), getActiveLang()))); // Lot AK
+  const a = rPick(rand, dits.length ? dits : tous), b = minus ? a - total : total - a;
   const top = minus
     ? h('div', { class: 'object-group' }, Array.from({ length: a }, (_, i) => h('span', { class: i >= a - b ? 'crossed' : '' }, emoji)))
     : h('div', { class: 'addition' }, items(a, emoji), h('span', { class: 'op' }, '+'), items(b, emoji));
   // R.6 / R.7 : 4 nombres proches au plus, donc 5 images au plus.
   const others = rSample(rand, [total - 2, total - 1, total + 1, total + 2].filter((x) => x >= 0 && x <= 20), choicesWant(goalId) - 1);
-  return { ask: minus ? `${a} moins ${b}, combien il en reste ?` : `${a} plus ${b}, combien en tout ?`, item: `${a}${minus ? '-' : '+'}${b}`, target: String(total), word: String(total), top, wrap: 'letters', choices: [total, ...others].map((x) => ({ correct: x === total, emoji: String(x) })) };
+  return { ask: ask(a), item: `${a}${minus ? '-' : '+'}${b}`, target: String(total), word: String(total), top, wrap: 'letters', choices: [total, ...others].map((x) => ({ correct: x === total, emoji: String(x) })) };
 });
 const r8 = choiceGame('R.8', (rand, p, pick) => {
   const max = Math.min(20, Math.max(10, p.maxCount));

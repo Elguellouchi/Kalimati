@@ -8,6 +8,7 @@
 // Section B : performance visuelle (matching, puzzle, modèle 3D, associations, tri) + C.4 qui partage les paires.
 import { h, btn, pick, sample, shuffle } from './util.js';
 import { speak } from '../speech.js';
+import { exPraise } from './ex-i18n.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome, outcomeFromErrors } from './auto-rating.js';
 import { choiceBoard, sorter, bigCard, praise, autoNext } from './widgets.js';
@@ -304,7 +305,7 @@ function sortExercise(goalId, useFunctions) {
           if (!correct) { tries.set(key, true); return; }
           rateFromOutcome(goalId, outcomeFromErrors(tries.get(key) ? 1 : 0), { item: item.bin, meta: { object: item.fr, game: 'tri', stage } });
         },
-        onDone: () => { speak('Bravo, tout est rangé !'); after.replaceChildren(praise('Tout est rangé !'), autoNext(next, { delay: 2500 })); },
+        onDone: () => { speak(exPraise('Bravo, tout est rangé !', getActiveLang())); after.replaceChildren(praise('Tout est rangé !'), autoNext(next, { delay: 2500 })); },
       }),
       after);
   });

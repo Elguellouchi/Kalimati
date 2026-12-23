@@ -326,7 +326,7 @@ function r3() {
         if (revealed === sequence.length) {
           const end = sequence[sequence.length - 1];
           const countdown = currentStage >= 6;
-          speak(countdown ? 'Bravo, compte à rebours terminé !' : `Bravo, jusqu’à ${end} !`);
+          speak(countdown ? 'Bravo, compte à rebours terminé !' : (getActiveLang() === 'dr' ? `برافو، ${end}!` : `Bravo, jusqu’à ${end} !`)); // Lot AK : deux sons déjà enregistrés
           after.replaceChildren(praise(countdown ? 'Compte à rebours terminé !' : `Jusqu’à ${end} !`));
         }
       },
