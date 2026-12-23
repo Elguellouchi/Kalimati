@@ -238,4 +238,11 @@ export const TEXTES = [
   ["Bilan inspiré de l'ATEC : {0} depuis le premier bilan.", "حصيلة مستوحاة من ATEC: {0} منذ أول تقييم."],
   ["Bilan inspiré de l'ATEC : {0} → {1}{2}", "حصيلة مستوحاة من ATEC: {0} ← {1}{2}"],
   ["✅ Contient : tranche d'âge, scores d'autonomie, objectifs travaillés, essais par rôle (psychologue, famille, école/AVS), routines sans aide ou avec rappel, activité orthophonie, journal ABC, dernier score du bilan inspiré de l'ATEC, comptes du carnet des 28 derniers jours (sommeil, santé, repas, école, moments difficiles…), dates des changements notés (santé, école, maison, vacances), objectifs de la période et fiches conseils.", "✅ تحتوي على: الفئة العمرية، نتائج الاستقلالية، الأهداف التي عملنا عليها، المحاولات حسب الدور (الأخصائي النفسي، الأسرة، المدرسة أو المرافق المدرسي)، الأنشطة اليومية بمفرده أو مع تذكير، نشاط النطق، سجل المواقف، آخر نتيجة للحصيلة المستوحاة من ATEC، أعداد الدفتر في آخر 28 يوما (النوم، الصحة، الوجبات، المدرسة، اللحظات الصعبة…)، تواريخ التغييرات المسجلة (الصحة، المدرسة، البيت، العطل)، أهداف الفترة وبطاقات النصائح."],
+  // 11.07 (réponse 27) : frère ou sœur dans le profil, et l'étape du week-end (à faire relire).
+  ['Sœur ou frère', 'الأخت أو الأخ'],
+  ['Les deux, ou pas précisé', 'الاثنان، أو غير محدد'],
+  ['👫 Sœur ou frère (pour la routine du week-end)', '👫 أخت أو أخ (من أجل روتين نهاية الأسبوع)'],
+  ['Jouer avec ma sœur', 'اللعب مع أختي', 'نلعب مع ختي'],
+  ['Jouer avec mon frère', 'اللعب مع أخي', 'نلعب مع خويا'],
+  ['Jouer avec mon frère ou ma sœur', 'اللعب مع أخي أو أختي', 'نلعب مع خويا ولا ختي'],
 ];

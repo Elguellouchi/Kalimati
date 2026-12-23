@@ -161,7 +161,11 @@ const langue = async (l) => { setActiveLang(l); await speech.loadDefaultVoices()
 const net = (t) => String(t || '').toLowerCase().replace(/['’]/g, "'").replace(/[^\p{L}\p{N}']+/gu, '');
 const ditTout = () => journal.map((x) => x.texte);
 // Attend que les premiers sons fassent exactement ce texte ; rend ce qui a été entendu et par quelle voix.
-async function entendu(attendu) {
+// Réponse 27 d'Aziz : « نلعب مع خويا ولا ختي » n'est pas encore enregistré ; en attendant, la vraie voix dit ses deux mots, l'un après l'autre.
+const SONS_DR = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'voix/index.json'), 'utf8')).dr));
+const EN_ATTENDANT = { 'نلعب مع خويا ولا ختي': 'نلعب مع خويا ختي' };
+async function entendu(phrase) {
+  const attendu = SONS_DR.has(phrase) ? phrase : EN_ATTENDANT[phrase] || phrase;
   const debut = () => { let s = ''; for (let i = 0; i < journal.length; i += 1) { s += net(journal[i].texte); if (s === net(attendu)) return i + 1; if (!net(attendu).startsWith(s)) return -1; } return 0; };
   await jusque(() => debut() !== 0);
   const n = debut();
@@ -229,13 +233,14 @@ const TEXTES = {
     w-habiller|👕|S’habiller|نلبس حوايجي
     w-ranger|🧸|Ranger sa chambre|نرتب بيتي
     w-mer|🌊|Promenade au bord de la mer|نتسارا حدا البحر
-    w-sibling|👧|Jouer avec mon frère ou ma sœur|نلعب مع ختي
+    w-sibling|👧|Jouer avec mon frère ou ma sœur|نلعب مع خويا ولا ختي
     w-dejeuner|🍲|Déjeuner en famille|نتغدى
     w-ongles|💅|Couper ses ongles et soins|نقطع ضفاري
     w-calme|🛋️|Temps calme|نرتاح
     w-histoire|📖|Lire une histoire|نقرا قصة`,
 };
 await langue('fr');
+// Réponse 27 d'Aziz (23/12/2026) : sans frère ni sœur dans le profil, « خويا ولا ختي » (avant : toujours « ختي »).
 for (const r of planning.DEFAULT_ROUTINES()) assert.equal(r.steps.map((x) => [x.id, x.emoji, x.fr, x.ar].join('|')).join('\n'), TEXTES[r.id].replace(/\n +/g, '\n'), `les textes de « ${r.title} » ont changé`);
 
 for (const lang of ['dr', 'fr']) {

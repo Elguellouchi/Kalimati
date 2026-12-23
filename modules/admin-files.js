@@ -156,6 +156,7 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
     age: connu.age || '',
     gender: !dryRun && ['girl', 'boy'].includes(genre) ? genre : '',
     sister: connu.sister || '',
+    siblingKind: connu.siblingKind || '', // 11.07 (réponse 27) : 'sister', 'brother', ou rien
     father: connu.father || 'Papa',
     mother: connu.mother || 'Maman',
     therapist: dryRun ? '' : (profile.psy || ancienNom || ''),
@@ -200,6 +201,7 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
         name: draft.name,
         age: draft.age,
         sister: draft.sister,
+        siblingKind: draft.siblingKind,
         father: draft.father,
         mother: draft.mother,
         city: draft.city,
@@ -269,6 +271,7 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
       const nameIn = h('input', { value: draft.name, placeholder: 'Prénom de l’enfant' });
       const ageIn = h('input', { value: draft.age, placeholder: 'Ex. 8 ans' });
       const sisterIn = h('input', { value: draft.sister, placeholder: 'Prénom sœur / frère' });
+      const siblingSel = h('select', { value: draft.siblingKind }, h('option', { value: '' }, 'Les deux, ou pas précisé'), h('option', { value: 'sister' }, 'Une sœur'), h('option', { value: 'brother' }, 'Un frère'));
       const fatherIn = h('input', { value: draft.father, placeholder: 'Ex. Papa ou prénom' });
       const motherIn = h('input', { value: draft.mother, placeholder: 'Ex. Maman' });
       const psyIn = h('input', { value: draft.therapist, placeholder: 'Ex. prénom de la psychologue ou de l’orthophoniste' });
@@ -279,6 +282,7 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
         draft.name = nameIn.value.trim();
         draft.age = ageIn.value.trim();
         draft.sister = sisterIn.value.trim();
+        draft.siblingKind = siblingSel.value;
         draft.father = fatherIn.value.trim() || 'Papa';
         draft.mother = motherIn.value.trim() || 'Maman';
         draft.therapist = psyIn.value.trim();
@@ -306,6 +310,7 @@ export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false 
           h('label', { class: 'field' }, 'Prénom de l’enfant', nameIn),
           h('label', { class: 'field' }, 'Âge', ageIn),
           h('label', { class: 'field' }, 'Prénom sœur / frère', sisterIn),
+          h('label', { class: 'field' }, 'Sœur ou frère', siblingSel),
           h('label', { class: 'field' }, 'Ville', cityIn),
           h('label', { class: 'field' }, 'Comment il/elle appelle Papa', fatherIn),
           h('label', { class: 'field' }, 'Comment il/elle appelle Maman', motherIn)),

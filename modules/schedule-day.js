@@ -2,7 +2,8 @@
 // que devient une étape remplacée, comment relire les routines déjà enregistrées dans le téléphone.
 // Lot AL : sorti de ex-schedule.js, pour être vérifié sans navigateur.
 // Dépendances : util.js (jour), sky-banner.js (moments de la journée), visuals.js (clé d'une photo).
-// API exportée : momentDuJour, routineDuMoment, avecDefauts, remplacerEtape, cleActivite, remettreOrigine, lireImprevus, avecImprevus, premierSigne.
+// API exportée : momentDuJour, routineDuMoment, avecDefauts, motsFratrie, titreWeekend, suivreProfil, SIBLING_KINDS, remplacerEtape, cleActivite,
+//   remettreOrigine, lireImprevus, avecImprevus, premierSigne.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a13.mjs.
@@ -41,6 +42,39 @@ export function avecDefauts(routines, origine) {
     const enlevees = s.sub === null || (Array.isArray(s.sub) && !s.sub.length);
     return { ...s, goalId, sub: d?.sub && !enlevees ? d.sub : s.sub };
   }) }));
+}
+
+// ---------- Le profil ----------
+// 11.07 (réponse 27) : « Jouer avec… » et le titre du week-end suivent le profil : prénom, frère ou sœur, ville. Sans réponse, les deux mots.
+const FRATRIE = {
+  sister: { fr: 'ma sœur', dr: 'Nl3eb m3a khti', ar: 'نلعب مع ختي', emoji: '👧' },
+  brother: { fr: 'mon frère', dr: 'Nl3eb m3a khouya', ar: 'نلعب مع خويا', emoji: '👦' },
+  both: { fr: 'mon frère ou ma sœur', dr: 'Nl3eb m3a khouya wla khti', ar: 'نلعب مع خويا ولا ختي', emoji: '👧' },
+};
+export const SIBLING_KINDS = ['sister', 'brother']; // profil.siblingKind ; autre chose = pas précisé, ou les deux
+// `auto` : la phrase écrite par l'application. Tant que l'étape la porte, elle n'a pas été réécrite par le parent.
+export function motsFratrie({ sister = '', siblingKind = '' } = {}) {
+  const { fr, ...mots } = FRATRIE[SIBLING_KINDS.includes(siblingKind) ? siblingKind : 'both'];
+  const phrase = `Jouer avec ${sister || fr}`;
+  return { ...mots, fr: phrase, auto: phrase };
+}
+export const titreWeekend = (city) => (city ? `Week-end à ${city}` : 'Week-end en famille');
+
+// Phrases écrites par l'application jusqu'à la 11.06, sans la marque `auto` (la deuxième, quand l'écran était en darija ou en arabe).
+const ANCIENNES = ['Jouer avec mon frère ou ma sœur', 'Jouer avec أخي أو أختي'];
+const connu = (cle, valeur) => Object.values(FRATRIE).some((mots) => mots[cle] === valeur);
+const voixDuParent = (s) => [s.audioFr, s.audioDr, ...Object.values(s.audios || {})].some(Boolean);
+// Une étape réécrite, remplacée ou enregistrée avec la voix du parent ne bouge jamais.
+const intacte = (s, neuve) => (s.auto ? s.auto === s.fr : [...ANCIENNES, neuve.fr].includes(s.fr))
+  && connu('dr', s.dr) && connu('ar', s.ar) && !s.photo && !voixDuParent(s);
+// Relit les routines gardées dans le téléphone. Rien n'est écrit ici : la durée, la place et l'image choisies par le parent restent.
+export function suivreProfil(routines, profil) {
+  const neuve = motsFratrie(profil);
+  return routines.map((r) => ({
+    ...r,
+    ...(r.id === 'weekend' && /^Week-end (?:à .+|en famille)$/.test(r.title || '') ? { title: titreWeekend(profil.city) } : {}),
+    steps: (r.steps || []).map((s) => (s.id === 'w-sibling' && intacte(s, neuve) ? { ...s, ...neuve, emoji: connu('emoji', s.emoji) ? neuve.emoji : s.emoji } : s)),
+  }));
 }
 
 // ---------- Remplacer une étape ----------
