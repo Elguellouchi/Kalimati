@@ -16,7 +16,7 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { profile, saveProfile } from './aba.js';
 import { getChildGender } from './morphology.js';
 import { attendreSilence } from './file-voix.js';
-import { lotLText } from './lot-l-i18n.js';
+import { lotLText, moinsDeChoses } from './lot-l-i18n.js';
 import { calmSoundsSupported, calmSoundKind, startCalmSound, stopCalmSound, setCalmVolume, getCalmVolume } from './calm-sounds.js';
 import { texteCalme, motEmotion, phraseEmotion, traduitIci } from './section-i18n-emotions.js';
 
@@ -46,14 +46,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Lot AL (A15-55) : en anglais, espagnol… la phrase traduite, avec la voix de cette langue ; sans traduction, français et voix française.
 const say = (fr, ar, lang) => {
   const autre = texteCalme(fr, lang);
-  if (autre !== fr) return speak(autre, { lang, rate: 0.75 });
+  if (autre !== fr) return speak(autre, { lang: lang === 'dr' ? 'ar' : lang, rate: 0.75 });
   return lang === 'dr' && ar && arabicVoiceLikely() ? speak(ar, { lang: 'ar', rate: 0.75 }) : speak(fr, { rate: 0.75 });
 };
 
 function calmDone(text, lang) {
   text.textContent = texteCalme('Bravo, je suis calme 🌈', lang);
   try { playClap(); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_telephone_sans_son_le_coin_calme_reste_u', { module: 'modules/calm.js', sev: 'warn' }); }
-  say('Bravo, je suis calme', getChildGender() === 'boy' ? 'برافو، أنا هادئ' : 'برافو، أنا هادئة', lang);
+  say('Bravo, je suis calme', getChildGender() === 'boy' ? 'برافو، أنا هادي' : 'برافو، أنا هادية', lang);
   // Lot 10 (L10-03) : « 😌 Je suis calme » ferme le coin calme après un court merci.
   if (doneTimer) clearTimeout(doneTimer);
   // Lot AG : la fermeture coupait la phrase ; elle attend sa fin (2,5 s au plus).
@@ -236,10 +236,14 @@ function sounds(lang) {
 function calmModeRow(lang) {
   const box = h('input', { type: 'checkbox', class: 'calm-mode-toggle' });
   box.checked = Boolean(profile.calmMode);
+  const texte = h('span', {});
+  const ecrire = () => { texte.textContent = `🌿 ${moinsDeChoses(box.checked, lang)}`; };
+  ecrire();
   box.onchange = async () => {
+    ecrire(); // 11.07 (réponse 13) : en darija, la phrase change quand c'est allumé
     try { await saveProfile({ calmMode: box.checked }); } catch { logDiagnostic(LOG_TYPES.JS_RUNTIME, 'caught_reglage_calme_non_garde', { module: 'modules/calm.js', sev: 'warn' }); }
   };
-  return h('label', { class: 'row calm-mode-row' }, box, h('span', {}, `🌿 ${lotLText('lessStuff', lang)}`));
+  return h('label', { class: 'row calm-mode-row' }, box, texte);
 }
 
 // === [DEBUT MODIF v10.5 : 4.22 · F08 & 4.42 · A12 — Jmimla la chamelle après 30 s, aria-modal, touche Échap et restauration du focus] ===

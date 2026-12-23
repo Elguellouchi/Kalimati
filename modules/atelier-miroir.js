@@ -9,10 +9,10 @@
 // Journal erreurs : caméra refusée, essai non écrit.
 // Tests : tools/test-lot-n3.mjs et tools/test-lot-n4.mjs.
 import { h, btn } from './util.js';
-import { speak } from '../speech.js';
+import { aSaVoix, speak } from '../speech.js';
 import { EMOTIONS, renderVisual } from './visuals.js';
 import { creerCamera } from './capteurs.js';
-import { motEmotion } from './section-i18n-emotions.js';
+import { darijaDuVisage, motEmotion } from './section-i18n-emotions.js';
 import { ratingPanel } from './aba.js';
 import { rateFromOutcome } from './auto-rating.js';
 import { MIRROR_GOAL, mirrorTrial } from './ateliers-n3-logic.js';
@@ -21,11 +21,12 @@ import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 // Quatre visages suffisent pour un premier atelier. La darija reste sous le français,
 // comme dans les autres écrans bilingues de l'application.
+// 11.07 (réponse 9) : le mot darija vient de section-i18n-emotions.js, le même que sur la page Émotions (« En colère » = مقلق).
 export const MIRROR_FACES = [
-  { id: 'content', fr: 'Content', dr: 'فرحان' },
-  { id: 'triste', fr: 'Triste', dr: 'حزين' },
-  { id: 'colere', fr: 'En colère', dr: 'مغضوب' },
-  { id: 'calme', fr: 'Calme', dr: 'هادي' },
+  { id: 'content', fr: 'Content' },
+  { id: 'triste', fr: 'Triste' },
+  { id: 'colere', fr: 'En colère' },
+  { id: 'calme', fr: 'Calme' },
 ];
 
 const faceById = (id) => EMOTIONS.find((e) => e.id === id) || EMOTIONS[0];
@@ -51,8 +52,9 @@ export function mirrorWorkshop(ctx = {}) {
   let recorded = 0;
 
   // Lot AL (A15-37) : une seule source par visage, le mot écrit est le mot dit. Avant, l'enfant lisait « مقلق » et entendait
-  // « مغضوب ». Darija : les mots enregistrés de MIRROR_FACES. Autres langues : le mot des cartes, accordé avec l'enfant.
-  const label = (face) => (lang === 'dr' ? face.dr : (lang === 'fr' ? face.fr : motEmotion(faceById(face.id), lang)));
+  // « مغضوب ». Darija : les mots enregistrés de la page Émotions. Autres langues : le mot des cartes, accordé avec l'enfant.
+  const darija = (face) => darijaDuVisage(face.id, aSaVoix);
+  const label = (face) => (lang === 'dr' ? darija(face) : (lang === 'fr' ? face.fr : motEmotion(faceById(face.id), lang)));
   const say = (text) => (arabic ? speak(text, { lang: 'ar' }) : speak(text));
 
   const video = h('video', { class: 'atelier-video', autoplay: true, playsinline: true, muted: true });
@@ -110,7 +112,7 @@ export function mirrorWorkshop(ctx = {}) {
       onclick: () => { showFace(item); say(label(item)); },
     }, h('span', { class: 'atelier-pill-face', 'aria-hidden': 'true' }, renderVisual({ vkey: faceById(item.id).vkey, label: label(item) }, { button: false })),
     h('b', {}, label(item)),
-    arabic ? null : h('small', { dir: 'rtl' }, item.dr))));
+    arabic ? null : h('small', { dir: 'rtl' }, darija(item)))));
   };
 
   // Un seul essai écrit par appui. L'adulte peut corriger ensuite avec son propre panneau.
