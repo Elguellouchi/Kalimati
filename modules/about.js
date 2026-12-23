@@ -194,7 +194,7 @@ export function textDisplayBox() {
   const filterNote = h('p', { class: 'note' }, FILTER_NOTE);
   // Lot AL (A19-41) : le voile n'existe que dans le thème « Papier » (style.css). Ailleurs, le choix disait « changé ✔ » sans rien changer.
   function paintFilter() {
-    const usable = currentTheme() === 'doux';
+    const usable = readingFilterVisible();
     filterChoices.forEach((choice) => { choice.querySelector('input').disabled = !usable; });
     filterNote.textContent = usable ? FILTER_NOTE : 'Le filtre de lecture marche seulement avec le thème « Papier ».';
   }
@@ -204,9 +204,8 @@ export function textDisplayBox() {
       onchange: () => {
         const result = applyReadingFilter(filter.id);
         if (result.changed) recordDisplayChange('filter', filter.id);
-          filterNote.textContent = currentReadingFilter() !== filter.id ? NON_ENREGISTRE
-            : !readingFilterVisible() ? 'Choix gardé. Le filtre se voit seulement avec le thème Doux.' // Lot AL (A19-41)
-              : result.changed ? 'Filtre de lecture changé ✔' : 'Filtre de lecture déjà actif.';
+        filterNote.textContent = currentReadingFilter() !== filter.id ? NON_ENREGISTRE
+          : result.changed ? 'Filtre de lecture changé ✔' : 'Filtre de lecture déjà actif.';
       } }),
     ` ${filter.label}`));
   paintFilter();

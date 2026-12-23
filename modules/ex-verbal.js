@@ -11,6 +11,7 @@ import { h, btn, shuffle, pick, sleep } from './util.js';
 import { speak, direBientot, sayCard, sayCards, recognizeSpeech, canRecognizeSpeech, SPEECH_CLOUD_NOTE } from '../speech.js';
 import { canRecord, playClap } from '../media.js';
 import { creerMicro } from './capteurs.js';
+import { deuxTouchers } from './deux-touchers.js';
 import { recordTrial, removeTrial, corrigerEssai, ratingPanel, profile } from './aba.js';
 import { boutonEncore, siAffiche } from './ex-academic.js';
 import { rateFromOutcome } from './auto-rating.js';
@@ -313,16 +314,11 @@ function g3(ctx) {
   let busy = false;
   // Lot AL (A14-43) : une case déjà cochée s'enlève en deux touchers (« Supprimer ? »), au lieu d'ajouter un essai de plus.
   const mark = (item, place, label, done) => {
-    let armed = 0;
+    const garde = deuxTouchers();
     const cell = h('button', { type: 'button', class: `pill-btn${done.length ? ' on' : ''}`, 'aria-pressed': String(Boolean(done.length)) }, label);
     cell.onclick = async () => {
       if (busy) return;
-      if (done.length && !armed) {
-        cell.textContent = 'Supprimer ?';
-        armed = setTimeout(() => { armed = 0; cell.textContent = label; }, 4000);
-        return;
-      }
-      clearTimeout(armed); armed = 0;
+      if (done.length && !garde.confirme({ montrer: () => { cell.textContent = 'Supprimer ?'; }, cacher: () => { cell.textContent = label; } })) return;
       busy = true;
       try {
         if (done.length) await removeTrial(done[done.length - 1]); // Lot AL (A16-17) : le niveau suit l'annulation

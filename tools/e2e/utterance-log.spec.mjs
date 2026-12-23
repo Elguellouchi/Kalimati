@@ -539,6 +539,7 @@ test('4b — réglage et effacement confirmé en deux touchers', async ({ page }
   expect(await readLogs(page)).toHaveLength(20);
 
   await clear.click();
+  await page.waitForTimeout(700); // plus vite que 0,6 s, le 2e toucher est ignoré (double toucher involontaire)
   await clear.click();
   await expect(page.locator('#utterance-clear-status')).toHaveText('Journal effacé.');
   await expect(clear).toHaveText('Effacer le journal');

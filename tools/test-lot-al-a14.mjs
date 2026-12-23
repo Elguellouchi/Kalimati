@@ -260,8 +260,8 @@ const J = await M('ex-abc');
   // A14-50 : écriture refusée = message, saisie gardée, puis réussite.
   panne.put = true; await garder(); assert.match(el.textContent, /Observation non enregistrée/); assert.doesNotMatch(el.textContent, /enregistrée ✅/); assert.equal(saisie().value, 'brouillon'); panne.put = false;
   await garder(); assert.equal((await dernier()).note, 'brouillon'); assert.match(el.textContent, /enregistrée ✅/);
-  // A16-03 : deux touchers pour supprimer.
-  const rm = bouton(el, 'Supprimer'); rm.click(); await dodo(20); assert.equal((await journal()).length, 2); rm.click(); await dodo(60); assert.equal((await journal()).length, 1);
+  // A16-03 : deux touchers pour supprimer. Relecture R4 : trop vite (double toucher involontaire), rien n'est supprimé.
+  const rm = bouton(el, 'Supprimer'); rm.click(); await dodo(20); rm.click(); await dodo(60); assert.equal((await journal()).length, 2); await dodo(600); rm.click(); await dodo(60); assert.equal((await journal()).length, 1);
 }
 
 // ---------- 7. En darija et en arabe ----------

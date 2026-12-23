@@ -1,7 +1,7 @@
 // cabinet.js — Espace thérapeute (psychologue / orthophoniste).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Lot Pro : le cabinet reste 100 % hors ligne ; l'Espace Pro Cloud n'agit que sur toucher explicite.
-// Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js, pro-auth.js, pro-cabinet.js, admin-dashboard.js.
+// Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js, pro-auth.js, pro-cabinet.js, admin-dashboard.js, deux-touchers.js.
 // API exportée : cabinetScreen.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, sans code de dossier ni surnom (les modules pro journalisent leurs propres refus).
@@ -26,6 +26,7 @@ import { apercuTab, monthOf } from './cabinet-patient.js';
 import { sparkline, kpi } from './cabinet-charts.js';
 import { heatmap, languageCabinetBox, languageBox, avsPatientBox, roleName } from './cabinet-boites.js';
 import { imprimerFeuille } from './impression.js';
+import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { planPanel, forgetPlanDraft } from './cabinet-plan-picker.js'; // Lot AA : préparer le plan pour la famille.
 import { hubActionsRow } from './cabinet-hub-actions.js'; // Lot AA : import, AVS et bilan depuis l'accueil.
@@ -501,17 +502,14 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   }
 
   function removeBox(record) {
-    let armed = false;
+    const garde = deuxTouchers({ delai: 5000 }); // Relecture R4 : un double toucher involontaire effaçait tout le dossier
     const removeBtn = h('button', { type: 'button', class: 'btn ghost tiny' }, '🗑️ Retirer du cabinet');
     const note = h('p', { class: 'note', role: 'status' });
     removeBtn.onclick = async () => {
-      if (!armed) {
-        armed = true;
-        removeBtn.textContent = 'Confirmer le retrait ?';
-        removeBtn.classList.add('cab-danger-soft');
-        setTimeout(() => { armed = false; removeBtn.textContent = '🗑️ Retirer du cabinet'; removeBtn.classList.remove('cab-danger-soft'); }, 5000);
-        return;
-      }
+      if (!garde.confirme({
+        montrer: () => { removeBtn.textContent = 'Confirmer le retrait ?'; removeBtn.classList.add('cab-danger-soft'); },
+        cacher: () => { removeBtn.textContent = '🗑️ Retirer du cabinet'; removeBtn.classList.remove('cab-danger-soft'); },
+      })) return;
       try {
         await db.deleteFollowup(record.code);
       } catch (error) {

@@ -338,6 +338,7 @@ test('L AA-e2e d — plan sans fiche : choisir un objectif et une fiche, envoyer
   await page.locator('[aria-label="Réglages du dossier"]').click();
   const remove = page.getByRole('button', { name: '🗑️ Retirer du cabinet', exact: true });
   await remove.click();
+  await page.waitForTimeout(700); // plus vite que 0,6 s, le 2e toucher est ignoré (double toucher involontaire)
   await page.getByRole('button', { name: 'Confirmer le retrait ?', exact: true }).click();
   await expect(page.locator('.screen.cabinet')).toContainText('Aucun dossier pour l’instant');
   await expect.poll(async () => page.evaluate(async () => {

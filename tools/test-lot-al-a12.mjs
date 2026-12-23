@@ -258,7 +258,7 @@ await check('A12-17 : E.4, le micro note une fois ; jeu quitté pendant l’éco
 await check('A16-22 : A.2, un double toucher sur un renforçateur ne compte qu’un choix', async () => {
   const el = ouvrir('A.2'); const [a, b] = el.querySelectorAll('button.choice');
   a.click(); await jusque(async () => (await essais('A.2')).length); await dodo(10); a.click(); await dodo(15); assert.equal((await essais('A.2')).length, 1);
-  b.click(); await dodo(15); avance += 1000; b.click(); await dodo(15); assert.equal((await essais('A.2')).length, 3, 'choisir encore, plus tard, compte');
+  b.click(); await jusque(async () => (await essais('A.2')).length >= 2); await dodo(15); avance += 1000; b.click(); await jusque(async () => (await essais('A.2')).length >= 3); await dodo(15); assert.equal((await essais('A.2')).length, 3, 'choisir encore, plus tard, compte');
 });
 
 // ---------- Séances et sabliers ----------
@@ -344,7 +344,7 @@ await check('A16-13 : C.1 reste sur les 10 premières consignes pas encore acqui
   const premieres = new Set(COMMANDS.slice(0, 10).map((c) => c.id));
   for (let i = 0; i < 10; i += 1) for (const c of COMMANDS.slice(0, 2)) await db.addTrial({ id: `c1-${c.id}-${i}`, goalId: 'C.1', item: c.id, result: 'plus', ts: 1000 + i, day: '2026-01-01', meta: {} });
   const attendues = new Set(COMMANDS.slice(2, 12).map((c) => c.id)); const lues = new Set();
-  for (let i = 0; i < 40; i += 1) { const el = ouvrir('C.1'); await dodo(6); lues.add(tous(el).find((x) => x.tagName === 'SELECT').value); await quitter(); }
+  for (let i = 0; i < 40; i += 1) { const el = ouvrir('C.1'); const choix = () => tous(el).find((x) => x.tagName === 'SELECT')?.value; await dodo(6); await jusque(() => attendues.has(choix()), 500); lues.add(choix()); await quitter(); }
   assert.ok(lues.size >= 6 && [...lues].every((x) => attendues.has(x)), [...lues].filter((x) => !attendues.has(x)).join(', ')); assert.ok([...premieres].slice(0, 2).every((x) => !lues.has(x)));
 });
 

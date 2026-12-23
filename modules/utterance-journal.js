@@ -1,7 +1,7 @@
 // utterance-journal.js — écran « Mots dits » : comptes, listes de mots, graphique des semaines et exports.
 // v10.62 : en-tête de documentation ajouté.
 // Dépendances : ../db.js, ./util.js, ./utterance-stats.js, ./utterance-log.js, ./measure-session.js, ./theme-history.js, ./intl-format.js,
-//   ./feuille-impression.js, ./native-bridge.js, ./error-log.js.
+//   ./feuille-impression.js, ./native-bridge.js, ./deux-touchers.js, ./error-log.js.
 // API exportée : utteranceJournalSummaryCard, utteranceJournalScreen.
 // État partagé : nav.state.lang et nav.state.parent (lecture seule).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (un code par panne, jamais un mot de l'enfant).
@@ -15,6 +15,7 @@ import { readThemeHistory } from './theme-history.js';
 import { formatDate, formatNumber, formatTime } from './intl-format.js';
 import { imprimerFeuille, partagerFeuille } from './feuille-impression.js';
 import { isNativeApp } from './native-bridge.js';
+import { TROP_VITE_MS } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const warn = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/utterance-journal.js', sev: 'warn' });
@@ -207,6 +208,7 @@ export function utteranceJournalScreen(nav) {
       clearTimer = setTimeout(disarmClear, 5000);
       return;
     }
+    if (Date.now() - armedAt < TROP_VITE_MS) return; // Relecture R4 : un double toucher involontaire effaçait tous les mots
     if (Date.now() - armedAt >= 5000) {
       disarmClear();
       return;
