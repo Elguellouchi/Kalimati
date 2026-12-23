@@ -8,11 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { readSource } from './app-source.mjs';
 import {
   PRO_PAIRING_RE, newPairingKey, pairingKeyProblem, roomHashForKey, writeTokenForKey,
-  pairingLink, snapshotOfCard, mergeSnapshotIntoRecord, normalizeProChildRow, createProChildStore,
+  pairingLink, snapshotOfCard, mergeSnapshotIntoRecord, normalizeProChildRow,
   proAvatarFor, PRO_LIMITS, PRO_ERROR_MESSAGES, proErrorMessage,
   proChildCreatePayload, isLocalNickname, cleanNickname, withLocalNickname,
   applyServerNickname, localNicknameOf,
 } from '../modules/pro-backend.js';
+import { createProChildStore } from './pro-child-store.mjs'; // Lot AL (A05-48) : sorti de l'application, sert aux tests seulement
 import { PRO_LICENSE_RE, proLicenseProblem, PRO_ROLES, cleanProRole } from '../modules/pro-auth.js';
 import { FOLLOWUP_KIND, CODE_RE } from '../modules/followup-schema.js';
 
@@ -245,7 +246,9 @@ assert.match(sql, /drop column if exists cipher_bundle/, 'une ancienne colonne c
 // Aucun profil créé côté client : le trigger serveur en est l'unique source.
 assert.doesNotMatch(backend, /registerProAccount/, 'pro-backend ne crée plus de profil');
 const proCabinet = read('modules/pro-cabinet.js');
-assert.doesNotMatch(proCabinet, /registerProAccount|getProProfile/, 'la vue ne crée ni ne complète de profil');
+assert.doesNotMatch(proCabinet, /registerProAccount/, 'la vue ne crée ni ne complète de profil');
+// Lot AL (A05-19) : la vue LIT le statut du compte pour l'annoncer. La seule porte appelée est une lecture sans paramètre.
+assert.match(backend, /export async function getProProfile\(\) \{\n\s+const rows = await rpc\('kalimati_pro_me', \{\}\);/, 'getProProfile lit seulement mon profil');
 assert.match(proCabinet, /proLicenseProblem/, 'le formulaire contrôle le numéro avant l’inscription');
 assert.match(proCabinet, /rpps/, 'le numéro part dans les métadonnées d’inscription');
 const authSource = read('modules/pro-auth.js');

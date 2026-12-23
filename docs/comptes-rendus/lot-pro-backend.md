@@ -49,7 +49,7 @@ Trois tables, toutes avec `enable row level security` (sans `FORCE` : le propri�
 - Un code est unique **par praticien** : deux praticiens peuvent suivre un enfant partagé, un praticien ne peut pas dupliquer son propre code.
 - `kalimati_pro_child_create` exige un compte `active`, refuse un doublon (`23505` → 409) puis applique le quota de **50 dossiers actifs** (`quota_dossiers_50`, SQLSTATE `23514`). Un archivage libère une place.
 - Toutes les RPC filtrent par `pro_id = auth.uid()` : `children_list`, `child_archive`, `child_revoke` refusent un dossier d’autrui (`42501`).
-- `revoke` remet `room_hash` et `write_token_hash` à `null` : le relais ne peut plus lire ni écrire, la fiche déjà reçue reste locale.
+- `revoke` remet `room_hash` et `write_token_hash` à `null` ; la fiche déjà reçue reste locale. Corrigé au Lot AL (A05-04) : cela seul ne fermait pas le relais. L'application efface maintenant aussi la copie du serveur, et le SQL `20261223120000_lot_al_comptes_pro.sql` (à lancer par Aziz) refuse ensuite toute lecture et toute écriture dans ce salon.
 
 ### `kalimati_pro_followups`
 - Instantanés pseudonymisés v1 uniquement (`snapshot jsonb not null`), un par `(child_id, day)`.

@@ -102,7 +102,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   let patientTab = 'apercu';
   let patientSettings = false;
   // Lot Pro : état local de l'Espace Pro Cloud. Aucune requête au chargement de l'écran.
-  const pro = { session: null, email: '', children: [], message: '', busy: false, loadedOnce: false };
+  const pro = { session: null, email: '', children: [], message: '', warning: '' };
   // Contexte transmis aux vues pro (pro-cabinet.js) : elles ne connaissent pas ce module.
   const proUi = () => ({
     pro, draw, reload, copyText, shortDay,

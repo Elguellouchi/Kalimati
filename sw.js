@@ -55,7 +55,7 @@ const FILES = [
   // v10.16 : espace thérapeute et fiches de suivi pseudonymisées (100 % locales)
   './modules/cabinet.js', './modules/cabinet-patient.js', './modules/cabinet-charts.js', './modules/followup.js', './modules/followup-schema.js',
   // v10.68 : Lot Pro — comptes praticiens et super-admin (réseau seulement sur action explicite)
-  './modules/pro-auth.js', './modules/pro-backend.js', './modules/pro-cabinet.js', './modules/admin-dashboard.js',
+  './modules/pro-auth.js', './modules/pro-backend.js', './modules/pro-fiches.js', './modules/pro-cabinet.js', './modules/admin-dashboard.js',
   // Lot design J (T09, T10) : porte et tableau de bord de la console super-admin
   './modules/admin-console-screen.js',
   // v10.17 : mise à jour sans rechargement automatique

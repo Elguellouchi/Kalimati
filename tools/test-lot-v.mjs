@@ -130,7 +130,9 @@ assert.ok(lists.dirs.includes('modules') && lists.dirs.includes('voix'));
 assert.match(read('mobile/.gitignore'), /^www\/$/m);
 assert.equal(rootPkg.version, '11.06');
 assert.ok(exists('.github/workflows/mobile.yml'), 'la fabrication Android et iOS tourne sur GitHub');
-assert.match(read('modules/pro-cabinet.js'), /isNativeApp\(\) \? h\('p', \{ class: 'note pro-signup-web' \}/, 'pas de création de compte dans l’appli des stores');
+// Lot AL (A05-47) : dans l'appli des stores, toute la boîte (connexion et inscription) est remplacée par une note, avant tout le reste.
+assert.match(read('modules/pro-cabinet.js'), /export function proCloudBox\(ctx\) \{\n\s+if \(isStoreApp\(\)\) return storeAppProNote\(\);/, 'pas de création de compte dans l’appli des stores');
+assert.equal((read('modules/pro-cabinet.js').match(/proSignInBox\(/g) || []).length, 2, 'le formulaire de compte (écrit une fois) n’est dessiné qu’à un endroit, dans proCloudBox, après cette garde');
 ok('L V-09 — www fabriqué depuis la liste du site, construction Android/iOS sur GitHub, pas d’inscription Espace Pro dans l’appli');
 
 console.log('✅ Lot V : coque iOS / Android prête à construire, sans rien changer dans le navigateur.');
