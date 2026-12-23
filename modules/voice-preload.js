@@ -2,9 +2,9 @@
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Lot K bis (KB2) : pré-chargement au repos des premières cartes de chaque catégorie, et
 // pré-chargement immédiat d'une catégorie dès que le doigt touche son onglet.
-// Dépendances : net-fetch.js, voice-ready.js.
-// API exportée : preloadVisibleVoices, preloadCategoryVoices, preloadGridIdle, VOICE_PRELOAD_MAX,
-// IDLE_CATEGORY_MAX, IDLE_TOTAL_MAX.
+// Dépendances : net-fetch.js, voice-ready.js, voice-audio.js.
+// API exportée : preloadVisibleVoices, preloadCategoryVoices, preloadGridIdle, cancelIdlePreload, VOICE_PRELOAD_MAX,
+// IDLE_CATEGORY_MAX, IDLE_TOTAL_MAX, NEXT_IDLE_PRIME_MAX.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-voice-preload.mjs, tools/e2e/son-delai.spec.mjs.
@@ -13,7 +13,7 @@
 // Service Worker garde hors ligne (cache: 'force-cache').
 
 import { fetchWithTimeout } from './net-fetch.js';
-import { primeVoice } from './voice-ready.js';
+import { primeVoice, hasVoice } from './voice-ready.js';
 import { canUseVoiceBuffers, decodeVoiceBytes, pinVoiceBuffers, bufferPending } from './voice-audio.js';
 
 export const VOICE_PRELOAD_MAX = 40;
@@ -123,10 +123,13 @@ function queueVoices(urls, { idle = false, front = false } = {}) {
     if (readySeen.has(url)) {
       if (!front) continue;
       const at = readyQueue.findIndex((item) => item.url === url);
-      if (at < 0) continue; // déjà en chargement : on ne peut pas la déplacer
-      const [item] = readyQueue.splice(at, 1);
-      items.push({ ...item, idle });
-      continue;
+      if (at >= 0) {
+        const [item] = readyQueue.splice(at, 1);
+        items.push({ ...item, idle });
+        continue;
+      }
+      if (activeLoads.has(url) || hasVoice(url)) continue; // en chargement, ou déjà ouverte
+      // Lot AL (A03-34) : sortie de la réserve (place prise par d'autres, ou lecteur en erreur), elle est rouverte.
     }
     readySeen.add(url);
     items.push({ url, idle });
@@ -308,7 +311,6 @@ export function preloadGridIdle(categoryIds, cardsFor, lang, { getDefaultUrl = n
   if (dataSaver()) return 0;
   // Une nouvelle campagne remplace l'ancienne : ses téléchargements en cours sont annulés.
   cancelIdleFetches();
-  idleFetchAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const token = ++idleToken;
   const batches = [];
   let total = 0;

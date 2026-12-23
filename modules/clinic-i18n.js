@@ -21,6 +21,7 @@ import { CLINIC_NL } from './i18n-nl.js';
 import { CLINIC_TR } from './i18n-tr.js';
 import { CLINIC_ZH } from './i18n-zh.js';
 import { getDarijaScript } from './languages.js';
+import { noter } from './texte-dit.js'; // Lot AL (A03-30, A03-31)
 import { langueEcran } from './section-i18n.js';
 
 // v10.24 : l'atelier se lit dans l'écriture choisie au réglage parent, et l'arabe ne tombe plus en français.
@@ -173,7 +174,8 @@ export function clinicT(key, langue = 'fr', vars) {
   const values = key === 'clinicMoreInGames'
     ? { ...(KID_LABELS[lang] || KID_LABELS.fr), ...(vars || {}) }
     : vars;
-  return values ? raw.replace(/\{(\w+)\}/g, (m, name) => (values[name] === undefined ? m : String(values[name]))) : raw;
+  const out = values ? raw.replace(/\{(\w+)\}/g, (m, name) => (values[name] === undefined ? m : String(values[name]))) : raw;
+  return noter(out, lang, { traduit: Boolean(TABLES[lang]) && table[key] !== undefined, refaire: () => clinicT(key, lang, vars) });
 }
 
 // Lot AG : filet de sécurité de texte-arabe.js (voir section-i18n.js).

@@ -4,10 +4,10 @@
 // depuis la copie hors ligne. Le fichier est demandé pendant que l'enfant regarde la grille,
 // donc son premier toucher ne paie plus le chargement ni l'initialisation du décodeur.
 // Dépendances : aucune.
-// API exportée : primeVoice, takeVoice, voiceReadySize, releaseAllVoices.
+// API exportée : primeVoice, takeVoice, hasVoice, forgetVoice, releaseAllVoices.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-voice-preload.mjs, tools/e2e/son-delai.spec.mjs.
+// Tests : tools/test-voice-preload.mjs, tools/test-lot-al-a03.mjs, tools/e2e/son-delai.spec.mjs.
 
 // Un plafond raisonnable : une page de cartes tient largement dedans, la mémoire reste bornée.
 // Lot K bis (KB2) : le repos prépare le premier écran de chaque catégorie (douze par catégorie,
@@ -55,6 +55,8 @@ export function primeVoice(url) {
       try { if (audio.currentTime > 0) audio.currentTime = 0; } catch { audio.preload = 'metadata'; }
     }, 120);
   });
+  // Lot AL (A03-33) : ouvert sans réseau, un lecteur reste en erreur toute la séance. On l'oublie : le suivant sera neuf.
+  audio.addEventListener('error', () => { if (pool.get(url) === audio) pool.delete(url); });
   audio.src = url;
   try { audio.load(); } catch { audio.preload = 'metadata'; } // chargement refusé : on reste léger
   pool.set(url, audio);
@@ -68,13 +70,22 @@ export function primeVoice(url) {
 export function takeVoice(url) {
   const kept = typeof url === 'string' ? pool.get(url) : null;
   if (!kept) return null;
+  if (kept.error) { forgetVoice(url); return null; } // lecteur en erreur : jamais rendu
   try {
     if (kept.currentTime > 0) kept.currentTime = 0;
   } catch { kept.load(); } // pas de seek possible : on recharge
   return kept;
 }
 
-export const voiceReadySize = () => pool.size;
+export const hasVoice = (url) => pool.has(url);
+
+// Un lecteur qui n'a pas voulu partir ne sert plus : le prochain toucher en ouvre un neuf.
+export function forgetVoice(url) {
+  const audio = pool.get(url);
+  if (!audio) return;
+  pool.delete(url);
+  releaseReader(audio);
+}
 
 // KB2 : quand la page est vraiment fermée, on rend tous les lecteurs au moteur média.
 // WebKit garde sinon les décodeurs d'un ancien écran et les sons de l'écran suivant

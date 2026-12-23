@@ -1,0 +1,47 @@
+// texte-dit.js — Lot AL (A03-30, A03-31) : ce que l'on sait d'un texte traduit au moment de le dire.
+// Un texte affiché est aussi le texte dit. Deux défauts venaient de là :
+//   - darija écrite en lettres latines : « Wri li » partait à la voix française, alors que « وري لي » est enregistré ;
+//   - anglais, espagnol… : « Choose a sticker. » partait à la voix française, et une consigne restée en français à la voix anglaise.
+// Les fonctions de traduction (tx, exTx, clinicT…) notent ici ce qu'elles viennent de rendre ; speech.js le relit pour choisir la voix.
+// Dépendances : languages.js (écriture de la darija).
+// API exportée : noter, noteDe, enLettresArabes.
+// État partagé : les 1 500 derniers textes traduits (en mémoire seulement, jamais enregistrés).
+// Journal erreurs : aucun.
+// Tests : tools/test-lot-al-a03.mjs.
+import { getDarijaScript, setDarijaScript, isExtraLang } from './languages.js';
+
+const NOTES_MAX = 1500;
+const notes = new Map(); // texte simplifié → { lang, jumeau, mots }
+// Un émoji, un point ou une majuscule en plus ne change pas la phrase.
+const cle = (texte) => String(texte ?? '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().toLowerCase();
+
+// Fait un calcul comme si la famille avait choisi les lettres arabes, puis remet son choix.
+export function enLettresArabes(faire) {
+  const avant = getDarijaScript();
+  setDarijaScript('arabe');
+  try { return faire(); } finally { setDarijaScript(avant); }
+}
+
+// Note un texte traduit et le rend tel quel.
+//   lang    : la langue demandée par l'écran ;
+//   traduit : faux si la traduction manque (le texte est resté en français) ;
+//   refaire : refait le même texte ; appelé seulement s'il faut le dire, en lettres arabes ;
+//   mots    : faux quand un mot français du texte EST l'exercice (« écris le mot : eau »).
+export function noter(texte, lang, { traduit = true, refaire = null, mots = true } = {}) {
+  const latine = lang === 'dr' && getDarijaScript() === 'latin';
+  if (!latine && !(isExtraLang(lang) && lang !== 'ar')) return texte;
+  const k = cle(texte);
+  if (!k) return texte;
+  notes.delete(k);
+  notes.set(k, { lang: traduit ? lang : 'fr', jumeau: latine ? refaire : null, mots });
+  if (notes.size > NOTES_MAX) notes.delete(notes.keys().next().value);
+  return texte;
+}
+
+// { lang, jumeau, mots } ou null. jumeau : le même texte en lettres arabes, ou ''.
+export function noteDe(texte) {
+  const note = notes.get(cle(texte));
+  if (!note) return null;
+  const jumeau = note.jumeau ? String(enLettresArabes(note.jumeau) || '') : '';
+  return { lang: note.lang, mots: note.mots, jumeau: /[\u0600-\u06FF]/.test(jumeau) ? jumeau : '' };
+}

@@ -17,6 +17,7 @@
 // Les tables sont lues par nom (« TX_DRA », « GOAL_AR »…) : une langue qui en manque une reste
 // silencieuse plutôt que de casser l'ouverture de l'application.
 import { getDarijaScript } from './languages.js';
+import { noter } from './texte-dit.js'; // Lot AL (A03-30, A03-31) : la voix saura dans quelle langue est le texte rendu
 import * as DR_LATIN from './section-i18n-dr.js';
 import * as DR_ARABE from './section-i18n-dr-ar.js';
 import * as ARABE from './section-i18n-ar.js';
@@ -464,9 +465,10 @@ export function tx(key, langue, vars) {
     ? (EX_UI_AR[key] || (tablesFor('ar') && tablesFor('ar').ui[key])) : null;
   const raw = arabe || ((extra && extra[key]) || (t && t.ui[key]) || EX_UI_FR[key] || TX.fr[key] || key);
   const useVars = vars ? { ...vars } : {};
-  return Object.keys(useVars).length
+  const out = Object.keys(useVars).length
     ? raw.replace(/\{(\w+)\}/g, (match, name) => (useVars[name] === undefined ? match : String(useVars[name])))
     : raw;
+  return noter(out, lang, { traduit: Boolean(t && t.ui[key]), refaire: () => tx(key, lang, vars) });
 }
 
 // L S-13 : indique si une clé a une vraie traduction pour cette langue (sinon tx() retombe sur le français).
@@ -500,13 +502,13 @@ export function emotionLabel(emotion, lang) {
   const t = tablesFor(lang);
   if (!t) return emotion.fr;
   // Une émotion écrite à la main par la famille garde sa priorité dans son écriture d'origine.
-  return (ecritureLatine(lang) ? emotion.dr : '') || t.emotion[emotion.id] || emotion.fr;
+  return noter((ecritureLatine(lang) ? emotion.dr : '') || t.emotion[emotion.id] || emotion.fr, lang, { traduit: Boolean(t.emotion[emotion.id]), refaire: () => emotionLabel(emotion, lang) });
 }
 
 export function situationLabel(situation, lang) {
   const t = tablesFor(lang);
   if (!t) return situation.text;
-  return (ecritureLatine(lang) ? situation.dr : '') || t.situation[situation.id] || situation.text;
+  return noter((ecritureLatine(lang) ? situation.dr : '') || t.situation[situation.id] || situation.text, lang, { traduit: Boolean(t.situation[situation.id]), refaire: () => situationLabel(situation, lang) });
 }
 
 export function storyLabel(story, lang) {
@@ -520,13 +522,13 @@ export function storyLabel(story, lang) {
 export function routineText(lang, fr, drFallback = '') {
   const t = tablesFor(lang);
   if (!t) return fr;
-  return t.routine[fr] || (ecritureLatine(lang) ? drFallback : fr);
+  return noter(t.routine[fr] || (ecritureLatine(lang) ? drFallback : fr), lang, { traduit: Boolean(t.routine[fr]), refaire: () => routineText(lang, fr, drFallback) });
 }
 
 export function themeText(lang, fr) {
   const t = tablesFor(lang);
   if (!t) return fr;
-  return t.theme[fr] || fr;
+  return noter(t.theme[fr] || fr, lang, { traduit: Boolean(t.theme[fr]), refaire: () => themeText(lang, fr) });
 }
 export const TX_FR_KEYS = Object.keys(TX.fr);
 
