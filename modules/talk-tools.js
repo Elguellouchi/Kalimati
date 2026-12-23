@@ -434,10 +434,10 @@ export function createTalkTools(app) {
     // Carte de Kalimati : sa voix (parent, livrée ou téléphone). Mot de secours : le mot écrit, dit par la voix du téléphone.
     const sayPicto = (item) => (item.card.extra ? speak(item.text, { lang: state.lang === 'dr' || isAmazighLang(state.lang) ? 'fr' : state.lang, duParent: true }) : sayCard(item.card, state.lang));
     const pictoEl = (item, big) => {
-      if (!item.card) return h('span', { class: `picto-word${big ? ' big' : ''}` }, item.text);
+      if (!item.card) return h('span', { class: `picto-word${big ? ' big' : ''}`, translate: 'no' }, item.text); // Lot AL (A19-04) : mot tapé
       if (item.card.extra) {
         return h('button', { type: 'button', class: `card small picto-card picto-extra${big ? ' big' : ''}`, 'aria-label': item.text, onclick: () => { unlockAudio(); stopSpeaking(); sayPicto(item); } },
-          h('span', { class: 'picto-emoji', 'aria-hidden': 'true' }, item.card.emoji), h('span', { class: 'label' }, item.text));
+          h('span', { class: 'picto-emoji', 'aria-hidden': 'true' }, item.card.emoji), h('span', { class: 'label', translate: 'no' }, item.text));
       }
       const el = cardElement(item.card, { small: !big, className: `picto-card${big ? ' big' : ''}` });
       el.onclick = () => { unlockAudio(); stopSpeaking(); sayCard(item.card, state.lang); };

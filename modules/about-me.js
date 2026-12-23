@@ -94,7 +94,7 @@ export function aboutMeOpenButton(lang = 'fr') {
 }
 
 function sheetRow(label, value) {
-  return h('section', { class: 'about-me-row' }, h('h3', {}, label), h('p', {}, value));
+  return h('section', { class: 'about-me-row' }, h('h3', {}, label), h('p', { translate: 'no' }, value)); // Lot AL (A19-04) : les mots du parent restent les siens
 }
 
 // Écran plein, gros textes, une section par carte, défilement vertical.

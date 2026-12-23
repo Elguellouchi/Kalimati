@@ -102,7 +102,10 @@ function c2() {
 // C.3 (Lot Q, L Q-16) : 2 à 4 éléments à toucher dans l'ordre, sur 4 ou 6 images (le contenu hors ligne
 // propose 6 objets ; la grille de 8 est donc plafonnée à 6). Aux étapes 5-6, la consigne écrite disparaît :
 // l'enfant l'entend seulement, et le bouton 🔊 la rejoue sans compter comme une aide.
-const C3_THEN = { fr: 'puis touche', ar: 'ثم المس', drLatin: '3ad kebsi 3la', drArabe: 'ثم المس' };
+const C3_THEN = {
+  fr: 'puis touche', ar: 'ثم المس', drLatin: '3ad kebsi 3la', drArabe: 'ثم المس',
+  en: 'then touch', es: 'luego toca', de: 'dann auf', it: 'poi tocca', pt: 'depois toca em', nl: 'dan op', tr: 'sonra', zh: '再点', // Lot AL (A19, demande A14-11)
+};
 function c3Instruction(targets) {
   const base = L('exTouchFirstThen', { first: targets[0].fr, second: targets[1].fr });
   if (targets.length <= 2) return base;

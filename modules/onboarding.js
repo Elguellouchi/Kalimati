@@ -15,6 +15,7 @@ import { LANGS, htmlDirFor } from './languages.js';
 import { ONBOARDING_DRAFT_KEY, sanitizeOnboardingDraft } from './onboarding-draft.js';
 import { appIcon } from './ui-icons.js';
 import { firstName } from './aba.js';
+import { questionGenre } from './genre-enfant.js';
 
 export const ONBOARDING_KEY = 'onboardingDone';
 // Lot design B : « Plus tard » met l'encart en pause sans le supprimer pour toujours.
@@ -434,6 +435,7 @@ export function createOnboarding(app) {
       return h('div', { class: 'onboarding-block' },
         h('h2', { class: 'onboarding-title' }, title),
         h('p', { class: 'onboarding-subtitle' }, t.ready),
+        questionGenre(chosenLang), // Lot AL (A19-14) : fille ou garçon, une seule fois
         h('div', { class: 'pro-card pro-card--soft', style: 'margin-top:14px' },
           h('ul', { class: 'onboarding-chosen' }, chosen.map((word) => h('li', {},
             h('span', { class: 'onboarding-chosen-emoji', 'aria-hidden': 'true' }, word.emoji),

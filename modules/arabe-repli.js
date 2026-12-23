@@ -147,7 +147,7 @@ const lookup = (dict, s) => {
 };
 
 // Vrai si le texte garde des mots en lettres latines (un mot français au milieu de l'arabe).
-export const hasLatinWords = (text) => /[A-Za-zÀ-ÿ]{2,}/.test(String(text || ''));
+export const hasLatinWords = (text) => /[A-Za-zÀ-ÖØ-öø-ÿ]{2,}/.test(String(text || ''));
 
 // Morceau variable d'une consigne (« quelque chose de la nature », « ce qui sert à manger »…) en arabe classique.
 // nounAr : traduction d'un mot du catalogue (darija d'Aziz), pour « le petit chat », « le chat sur la boîte ».
@@ -187,8 +187,10 @@ export function stepWord(fr, extra, lang, script = 'arabe') {
   // Lot AL (A13-23) : « Ma journée » donne la traduction de l'étape dans les autres langues du monde.
   if (lang !== 'dr' && lang !== 'ar') return (lang !== 'fr' && extra && typeof extra === 'object' && extra[lang]) || text;
   if (lang === 'dr') {
-    const own = extra && typeof extra === 'object' ? (script === 'latin' ? extra.dr : extra.ar) : null;
-    const said = own || phraseDarija(text);
+    // Lot AL (A19-38) : lettres latines choisies par le parent : jamais une étape en lettres arabes au milieu des autres.
+    // Sans forme latine, le texte français reste à l'écran ; la voix dit quand même la darija (texte-dit.js).
+    if (script === 'latin') return (extra && typeof extra === 'object' && extra.dr) || text;
+    const said = (extra && typeof extra === 'object' && extra.ar) || phraseDarija(text);
     if (said) return said;
   }
   return lookup(STEPS_AR, text) || text;

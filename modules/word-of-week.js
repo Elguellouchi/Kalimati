@@ -1,6 +1,6 @@
 // word-of-week.js — Mot de la semaine (L7-01 à L7-09).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : aucune.
+// Dépendances : util.js (dayKey).
 // API exportée : cleanSheet, parseContent, visibleSheets, pickSheet, nextSheet, weekBounds, countWeek, weekSummary, videoProblemForWeek, CONTENT_URL…
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -8,14 +8,15 @@
 // Lot 7 — Mot de la semaine (L7-01 à L7-09).
 // Ce module ne touche ni au DOM ni à la base : il nettoie le contenu, choisit la fiche,
 // compte les mots du journal et prépare les réponses parent. Il est testé par
-// tools/test-word-of-week.mjs. L'écran lui-même vit dans modules/views.js.
+// tools/test-word-of-week.mjs. L'écran lui-même vit dans modules/word-week-screen.js.
+import { dayKey } from './util.js';
 
 export const CONTENT_URL = './contenu/mot-semaine.json';
 export const WORD_OF_WEEK_KEY = 'wordOfWeekId';
 export const SHOW_UNREVIEWED_KEY = 'showUnreviewedContent';
 export const WEEK_VIDEO_KEY = 'wordOfWeekVideo';
 export const MAX_WEEK_VIDEO_BYTES = 400 * 1024 * 1024; // 5 minutes filmées sur un téléphone
-export const MAX_SHEETS = 200;
+const MAX_SHEETS = 200;
 
 const text = (value, max) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const day = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) ? String(value) : '');
@@ -50,7 +51,7 @@ export function parseContent(raw) {
   return out;
 }
 
-export const sheetIsReviewed = (sheet) => Boolean(sheet && sheet.relecteur);
+const sheetIsReviewed = (sheet) => Boolean(sheet && sheet.relecteur);
 
 // L7-02 : une fiche sans relecteur n'est visible qu'avec « Afficher les contenus non relus ».
 export function visibleSheets(sheets, { showUnreviewed = false } = {}) {
@@ -69,9 +70,6 @@ export function nextSheet(sheets, currentWordId) {
   const index = list.findIndex((sheet) => sheet.wordId === currentWordId);
   return list[(index + 1) % list.length];
 }
-
-const pad = (value) => String(value).padStart(2, '0');
-const dayKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 // Semaine du lundi au jour même (heure locale), pour le compteur L7-05.
 export function weekBounds(date = new Date()) {

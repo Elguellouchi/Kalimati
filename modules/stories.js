@@ -18,6 +18,7 @@ import { unlockFriendSticker } from './friends.js';
 import { tx, storyLabel } from './section-i18n.js';
 
 const STORIES_KEY = 'stories';
+const A_REMPLIR = ['Écrivez ici la première phrase.', 'Nouvelle phrase.'];
 const P = (emoji, text, dr = '') => ({ emoji, text, dr, audio: null });
 
 export const DEFAULT_STORIES = () => [
@@ -101,7 +102,7 @@ export function storiesView(ctx) {
         h('span', { class: 'emoji' }, story.emoji), h('span', {}, storyLabel(story, ctx.lang()))))),
       ctx.isParent() ? h('div', { class: 'row' },
         btn('➕ Nouvelle histoire', async () => {
-          const story = { id: uid('story'), emoji: '📖', title: 'Mon histoire', pages: [P('⭐', 'Écrivez ici la première phrase.')] };
+          const story = { id: uid('story'), emoji: '📖', title: 'Mon histoire', pages: [P('⭐', A_REMPLIR[0])] };
           await persist([...stories, story]);
           editor(story);
         }, 'primary'),
@@ -137,7 +138,7 @@ export function storiesView(ctx) {
       h('div', { class: 'row' }, btn(tx('allStories', lang), list, 'ghost'), ctx.isParent() ? btn('✏️ Modifier', () => editor(story), 'ghost') : null),
       h('h3', {}, `${story.emoji} ${storyLabel(story, lang)}`),
       h('button', { type: 'button', class: 'big-card story-page', onclick: () => readPage(page, ctx.lang()) }, pageVisual(story, index, page),
-        h('span', { class: 'label' }, label), lang === 'dr' && page.text && page.dr ? h('small', {}, page.text) : null),
+        h('span', { class: 'label', translate: page.dr || A_REMPLIR.includes(page.text) ? null : 'no' }, label), lang === 'dr' && page.text && page.dr ? h('small', {}, page.text) : null),
       h('div', { class: 'order-slots' }, story.pages.map((_, j) => h('span', { class: `order-slot${j <= index ? ' on' : ''}` }, String(j + 1)))),
       h('div', { class: 'row center' },
         index > 0 ? btn('◀', () => go(index - 1), 'ghost big-arrow') : null,
@@ -184,7 +185,7 @@ export function storiesView(ctx) {
           h('label', { class: 'ed-field' }, h('span', {}, 'Phrase (français)'), input(page.text, (v) => setPage(i, { text: v }))),
           h('label', { class: 'ed-field' }, h('span', {}, 'Darija'), input(page.dr, (v) => setPage(i, { dr: v })))),
         voiceButton(page, (audio) => setPage(i, { audio }))))),
-      btn('➕ Ajouter une page', () => update({ pages: [...story.pages, P('⭐', 'Nouvelle phrase.')] }), 'primary'));
+      btn('➕ Ajouter une page', () => update({ pages: [...story.pages, P('⭐', A_REMPLIR[1])] }), 'primary'));
   }
 
   function voiceButton(page, save) {

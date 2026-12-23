@@ -129,6 +129,7 @@ const FILES = [
   './assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2', './assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2',
   './assets/fonts/NunitoSans-400.woff2', './assets/fonts/NunitoSans-700.woff2', './assets/fonts/NunitoSans-800.woff2',
   './assets/amis/nour.svg', './assets/amis/mchicha.svg', './assets/amis/bouma.svg',
+  './modules/conjugaison.js', './modules/genre-enfant.js', './modules/section-i18n-monde.js', // Lot AL (A19)
 ];
 
 // v9.1 : pictogrammes Mulberry et émojis OpenMoji (liste dans assets/manifest.json), réutilisés depuis l'ancien cache.

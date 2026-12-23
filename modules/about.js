@@ -8,7 +8,7 @@
 // v9.1 : choix du style des images (espace adulte) et « À propos » avec les crédits des ressources libres.
 import './storage.js';
 import { h, btn, svgNode } from './util.js';
-import { READING_FILTERS, applyReadingFilter, currentReadingFilter } from './reading-filter.js';
+import { READING_FILTERS, applyReadingFilter, currentReadingFilter, readingFilterVisible } from './reading-filter.js';
 import { dismissDouxNotice, recordDisplayChange, shouldShowDouxNotice } from './theme-history.js';
 import { VISUAL_STYLES, getVisualStyle, setVisualStyle } from './visuals.js';
 import { ARASAAC_CREDIT } from './arasaac.js';
@@ -171,7 +171,8 @@ export function textDisplayBox() {
       onchange: () => {
         const result = applyReadingFilter(filter.id);
         if (result.changed) recordDisplayChange('filter', filter.id);
-        filterNote.textContent = result.changed ? 'Filtre de lecture changé ✔' : 'Filtre de lecture déjà actif.';
+        filterNote.textContent = !readingFilterVisible() ? 'Choix gardé. Le filtre se voit seulement avec le thème Doux.' // Lot AL (A19-41)
+          : result.changed ? 'Filtre de lecture changé ✔' : 'Filtre de lecture déjà actif.';
       } }),
     ` ${filter.label}`));
   const note = h('p', { class: 'note' }, 'Certains enfants reconnaissent mieux les mots en capitales. Seuls les mots des cartes et des boutons changent ; les réglages adultes restent en minuscules.');

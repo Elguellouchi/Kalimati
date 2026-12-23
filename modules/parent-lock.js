@@ -2,7 +2,7 @@
 // v10.62 : extrait de app.js pour garder le chef d'orchestre sous 600 lignes (LCode-01/LCode-03).
 // Dépendances : storage-persist.js, ui-icons.js, util.js, error-log.js.
 // API exportée : createParentLock.
-// État partagé : state.parent (lu et écrit).
+// État partagé : state.parent (lu et écrit) ; state.modeling, state.model, state.wordLit (éteints à la fermeture).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
 // Tests : outils e2e du mode parent (tools/e2e/).
 import { h, svgNode } from './util.js';
@@ -84,7 +84,10 @@ export function createParentLock({ state, renderAll }) {
     lock.addEventListener('blur', cancel);
     lock.addEventListener('click', () => {
       if (Date.now() - unlockedAt < RELOCK_GUARD_MS) return;
-      if (state.parent) { state.parent = false; renderAll(); }
+      if (!state.parent) return;
+      // Lot AL (A19-26) : l'adulte referme le cadenas et rend le téléphone ; « Je montre » s'éteint, les mots de l'enfant vont de nouveau dans sa phrase.
+      Object.assign(state, { parent: false, modeling: false, model: [], wordLit: null });
+      renderAll();
     });
     lock.addEventListener('contextmenu', (e) => e.preventDefault());
   }
