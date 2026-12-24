@@ -87,6 +87,12 @@ const eau = defaultCards().find((card) => card.id === 'c-boire-eau');
 const renommee = { ...defaultCards().find((card) => card.id === 'c-manger-pain'), fr: 'Pizzadedomi' };
 const cartes = [...defaultCards().filter((card) => card.id !== 'c-manger-pain'), renommee, carteFamille];
 const mots = motsDeLaFiche(cartes, LEXIQUE.words);
+// Une carte supprimée par la famille : ses anciens messages gardent leur fonction (« Encore » reste une demande).
+{
+  const avec = motsDeLaFiche(defaultCards(), LEXIQUE.words); const sans = motsDeLaFiche([], LEXIQUE.words);
+  for (const { id } of defaultCards()) assert.equal(sans.get(id)?.fonction, avec.get(id)?.fonction, `fonction de ${id} sans sa carte`);
+  assert.equal(sans.get('c-base-encore').fonction, 'demande'); assert.equal(sans.get('c-base-non').fonction, 'refus');
+}
 let rang = 0;
 const dit = (jour, wordIds, source = 'enfant') => ({ id: `u-${1700000000000 + rang}-0000000${(rang += 1) % 10}`, ts: ts(jour, 9), day: jour, wordIds, source, mode: wordIds.length > 1 ? 'phrase' : 'carte', lang: 'fr', page: 'base:favoris', session: null });
 const entrees = [

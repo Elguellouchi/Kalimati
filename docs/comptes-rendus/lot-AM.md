@@ -61,6 +61,11 @@ Aucun.
 - Écrans photographiés un par un : téléphone clair (français), téléphone sombre (arabe), tablette noir et blanc (français), pages A4 (français et arabe). Enfant inventé, huit semaines de notes.
 - Aucun vrai téléphone, aucune vraie imprimante.
 
+## Corrigé juste avant la mise en ligne
+- Une carte supprimée par la famille sortait du tableau « À quoi servent les mots » : ses anciens messages gardent maintenant leur place. « S'il te plaît » et « Où est ? » y entrent aussi.
+- Ce tableau ne range que 11 petits mots de départ (encore, non, bonjour…). L'écran et la page à imprimer le disent maintenant.
+- Cabinet vide : la phrase « Vous êtes orthophoniste ? » s'affichait aussi au psychologue.
+
 ## Mise en ligne
 - Aziz, le 24/12 à 13:58 : « Applique les espaces et publie les ». Site seulement. L'application iPhone reste en 11.07, pour son envoi à Apple.
 - La 11.09 part de la 11.08 en ligne : ses sons, sa liste de sons et ses mesures n'ont pas bougé.

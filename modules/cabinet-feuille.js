@@ -9,7 +9,7 @@ import { imprimerFeuille } from './impression.js';
 import { ANTECEDENTS, BEHAVIORS, CONSEQUENCES, FUNCTIONS_SEAT } from './ex-abc.js';
 import { ESPACES, paires } from './cabinet-espaces.js';
 import { bilanPsy } from './cabinet-psy.js';
-import { bilanOrtho, communicationTab, sonsTab } from './cabinet-ortho.js';
+import { LIMITE_DES_MOTS, bilanOrtho, communicationTab, sonsTab } from './cabinet-ortho.js';
 
 const nom = (liste, id) => liste.find((item) => item.id === id)?.label || id;
 const premiers = (liste, comptes) => Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id, n]) => [nom(liste, id), n]);
@@ -26,9 +26,11 @@ function pagePsy(record, card) {
 }
 
 function pageOrtho(card) {
+  const detail = card.ortho.detail;
   // Les tableaux de l'écran, sans le dessin, les listes repliées ni les boutons.
   const tables = (nodes) => nodes.filter(Boolean).flatMap((node) => [...node.querySelectorAll('.esp-table')].filter((table) => !table.closest('details')));
   return [bilanOrtho(card), ...tables([...communicationTab({ card }), ...sonsTab({ card })]),
+    detail ? h('p', { class: 'print-note' }, LIMITE_DES_MOTS) : null,
     h('p', { class: 'print-note' }, 'Touchers comptés par l’application. Aucune comparaison avec d’autres enfants.')];
 }
 
