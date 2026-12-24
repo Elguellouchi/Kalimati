@@ -34,7 +34,7 @@ export const REQUESTS = {
   },
   aide: {
     label: 'Aide', dr: 'عاوني', drLat: '3awnni', emoji: '🤝', cardIds: ['c-base-aide-moi'],
-    say: ['Aide-moi, s’il te plaît', 'عاوني عفاك', 'ساعدني من فضلك'],
+    say: ['Aide-moi, s’il te plaît', 'عاوني عافاك', 'ساعدني من فضلك'],
   },
   mal: {
     label: 'J’ai mal', dr: 'كيضرني', drLat: 'Kayderni', emoji: '🤕', cardIds: ['c-base-j-ai-mal'],
