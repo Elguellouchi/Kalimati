@@ -76,7 +76,7 @@ const prayer = (id) => S(id, 'Faire les ablutions et la prière', 'Ndir l wudu w
 const breakfast = (id) => S(id, 'Prendre le petit-déjeuner', 'Nfter', 'نفطر', '🥣', 15);
 const dress = (id) => S(id, 'S’habiller', 'Nlbes hwayji', 'نلبس حوايجي', '👕', 10, { sub: DRESS });
 const teeth = (id) => S(id, 'Se brosser les dents', 'Nghsel snani', 'نغسل سناني', '🪥', 3, { goalId: 'W.3', sub: TEETH });
-const homework = (id) => S(id, 'Faire ses devoirs', 'Ndir l wajibat', 'ندير الواجبات', '📚', 30);
+const homework = (id) => S(id, 'Faire ses devoirs', 'Ndir ttamarin', 'ندير التمارين', '📚', 30);
 const story = (id) => S(id, 'Lire une histoire', 'Nqra qissa', 'نقرا قصة', '📖', 10);
 
 // 11.07 (réponse 27) : frère, sœur et ville viennent du profil (schedule-day.js).
@@ -102,7 +102,7 @@ export const DEFAULT_ROUTINES = () => [
     S('e-cartable', 'Préparer le cartable', 'Nwejjed l mehfda', 'نوجد المحفظة', '🎒', 5, { sub: BAG }),
     S('e-ecole', 'Aller à l’école', 'Nemchi l medrasa', 'نمشي للمدرسة', '🏫', 240),
     S('e-retour', 'Rentrer à la maison', 'Nrje3 l dar', 'نرجع للدار', '🏠', 15),
-    S('e-gouter', 'Prendre le goûter', 'Nakoul chi haja', 'ناكل شي حاجة', '🍪', 15), homework('e-devoirs'),
+    S('e-gouter', 'Prendre le goûter', 'Nakoul l-gouté', 'ناكل الڭوتي', '🍪', 15), homework('e-devoirs'),
   ] },
   { id: 'weekend', title: titreWeekend(profile.city), emoji: '🏡', steps: [
     S('w-petitdej', 'Petit-déjeuner en famille', 'Nfter m3a l3a2ila', 'نفطر مع العائلة', '🥣', 20), dress('w-habiller'),
@@ -131,8 +131,9 @@ const READING = [['0', 'imageText'], ['1', 'imageFaded'], ['2', 'textOnly']]; //
 // ---------- Lecture / écriture ----------
 // v11.05 : une activité choisie avant la correction du mot garde son ancien texte dans le téléphone. Elle est relue avec le nouveau, comme le son.
 const ANCIENS = { 'نلعب البوزل فالدار': '🧩', 'نرسم ونلون': '🎨', 'ننكز فالترامبولين': '🤸‍♀️' };
-// Lot AK : « Toilettes » se dit طواليط, « dormir » se dit ننعس.
-const TEXTES_CORRIGES = { 'نمشي لبيت الما': ['Nemchi l twalit', 'نمشي للطواليط'], 'نغسل سناني ونمشي لبيت الما': ['Nghsel snani w nemchi l twalit', 'نغسل سناني ونمشي للطواليط'], نعس: ['Nn3ess', 'ننعس'] };
+// Lot AK : « Toilettes » se dit طواليط, « dormir » se dit ننعس. 11.07 (réponses d'Aziz, 23/12, 23:42) : devoirs, goûter et appel vidéo.
+const TEXTES_CORRIGES = { 'نمشي لبيت الما': ['Nemchi l twalit', 'نمشي للطواليط'], 'نغسل سناني ونمشي لبيت الما': ['Nghsel snani w nemchi l twalit', 'نغسل سناني ونمشي للطواليط'], نعس: ['Nn3ess', 'ننعس'],
+  'ندير الواجبات': ['Ndir ttamarin', 'ندير التمارين'], 'ناكل شي حاجة': ['Nakoul l-gouté', 'ناكل الڭوتي'], 'نعيطو فالتيليفون': ['N3ayto b l-vidéo', 'نعيطو بالفيديو'] };
 export const motAJour = (step) => {
   const direct = step && TEXTES_CORRIGES[step.ar];
   if (direct) return { ...step, dr: direct[0], ar: direct[1] };
@@ -333,13 +334,13 @@ export function scheduleView(ctx) {
     const arabic = dr && arabicVoiceLikely();
     if (!next) {
       const fin = SCHED_WORDS[motFin(routine)];
-      speak(arabic ? `تم! ${fin.dr}` : `Fini ! ${fin.fr}`, { lang: voiceLang() });
+      speak(arabic ? `صافي! ${fin.dr}` : `Fini ! ${fin.fr}`, { lang: voiceLang() });
       return;
     }
     const recording = vraiSon(dr ? next.audioDr : next.audioFr);
     // Lot AL (A13-38) : les deux sons entrent ensemble dans la file ; écran quitté, aucun des deux n'est dit.
-    if (recording) { speak(arabic ? 'تم' : 'Fini', { lang: voiceLang() }); playBlob(recording); return; }
-    if (arabic && next.ar) speak(`تم! دابا: ${arDit(next)}`, { lang: 'ar' });
+    if (recording) { speak(arabic ? 'صافي' : 'Fini', { lang: voiceLang() }); playBlob(recording); return; }
+    if (arabic && next.ar) speak(`صافي! دابا: ${arDit(next)}`, { lang: 'ar' });
     else speak(`Fini ! Maintenant : ${next.fr}`);
   }
 

@@ -167,7 +167,7 @@ export const TEXTES = [
   ['Cet espace contient aussi {0} dossiers du cabinet. Ils seront effacés pour toujours.', 'هذه المساحة تحتوي أيضا على ملفات من العيادة: {0}. ستُحذف نهائيا.'],
   ['Cet espace contient aussi 1 dossier du cabinet. Il sera effacé pour toujours.', 'هذه المساحة تحتوي أيضا على ملف واحد من العيادة. سيُحذف نهائيا.'],
   // Lot AL (A13) : « Ma journée », soins et jeux sociaux
-  ['Bravo, tout est fait', 'أحسنت، انتهى كل شيء', 'برافو، كلشي سالا'], ['Fini ! Bravo, tout est fait', 'انتهينا! أحسنت، انتهى كل شيء', 'تم! برافو، كلشي سالا'],
+  ['Bravo, tout est fait', 'أحسنت، انتهى كل شيء', 'برافو، كلشي سالا'], ['Fini ! Bravo, tout est fait', 'انتهينا! أحسنت، انتهى كل شيء', 'صافي! برافو، كلشي سالا'],
   ['8 étapes détaillées', 'ثماني خطوات مفصلة'], ['Noté ✔', 'تم التسجيل ✔'],
   ["L'enfant est-il resté assis et attentif {0} minutes ?", 'هل بقي الطفل جالسا ومنتبها {0} دقائق؟'],
   ['Rien entendu : recommencez', 'لم نسمع شيئا: أعيدوا التسجيل'],

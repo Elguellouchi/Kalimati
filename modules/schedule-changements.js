@@ -14,7 +14,7 @@ import { phraseJournee, texteEtape } from './schedule-langues.js';
 const SURPRISES = [
   ['🚗', 'Sortie en voiture', 'Nkhrjou f tomobil', 'نخرجو فالطوموبيل', 20], ['🧕', 'Visite à la famille', 'Nzouro l3a2ila', 'نزورو العائلة', 60],
   ['🩺', 'Rendez-vous chez le docteur', 'Nemchi l tbib', 'نمشي للطبيب', 45], ['🛒', 'Faire les courses', 'Ntqdaw', 'نتقداو', 30],
-  ['🎉', 'Une fête', 'L 7efla', 'الحفلة', 60], ['📞', 'Appel vidéo', 'N3ayto f telephone', 'نعيطو فالتيليفون', 10],
+  ['🎉', 'Une fête', 'L 7efla', 'الحفلة', 60], ['📞', 'Appel vidéo', 'N3ayto b l-vidéo', 'نعيطو بالفيديو', 10],
 ];
 
 // Catalogue de remplacement rapide d'une étape (ex. remplacer « Promenade au bord de la mer » s'il pleut ou si ce n'est pas prévu).

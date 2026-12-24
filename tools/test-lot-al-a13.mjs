@@ -213,7 +213,7 @@ const TEXTES = {
     m-habiller|👕|S’habiller|نلبس حوايجي
     m-dents|🪥|Se brosser les dents|نغسل سناني
     m-coiffer|💇‍♀️|Se coiffer|نمشط شعري`,
-  soir: `s-devoirs|📚|Faire ses devoirs|ندير الواجبات
+  soir: `s-devoirs|📚|Faire ses devoirs|ندير التمارين
     s-jouer|🧸|Jouer / Ranger sa chambre|نلعب ونرتب بيتي
     s-douche|🚿|Prendre sa douche|ندوش
     s-diner|🍽️|Dîner|نتعشى
@@ -229,8 +229,8 @@ const TEXTES = {
     e-cartable|🎒|Préparer le cartable|نوجد المحفظة
     e-ecole|🏫|Aller à l’école|نمشي للمدرسة
     e-retour|🏠|Rentrer à la maison|نرجع للدار
-    e-gouter|🍪|Prendre le goûter|ناكل شي حاجة
-    e-devoirs|📚|Faire ses devoirs|ندير الواجبات`,
+    e-gouter|🍪|Prendre le goûter|ناكل الڭوتي
+    e-devoirs|📚|Faire ses devoirs|ندير التمارين`,
   weekend: `w-petitdej|🥣|Petit-déjeuner en famille|نفطر مع العائلة
     w-habiller|👕|S’habiller|نلبس حوايجي
     w-ranger|🧸|Ranger sa chambre|نرتب بيتي
@@ -319,7 +319,7 @@ const ranger = (liste) => db.putScheduleConfig({ id: 'routines', routines: liste
   const rond = (id) => o.ligne(id).querySelector('.sched-check');
   rond('s-devoirs').click(); rond('s-devoirs').click(); await jusque(() => o.ligne('s-devoirs').classList.contains('done')); await attendre(15);
   verifier((await db.getAllScheduleLogs()).length === 1 && o.ligne('s-devoirs').classList.contains('done'), 'deux touchers rapides = une seule coche');
-  verifier(net(await premier('s-devoirs')) === net('ندير الواجبات') && o.ligne('s-devoirs').classList.contains('done'), 'toucher l’image d’une étape faite la redit');
+  verifier(net(await premier('s-devoirs')) === net('ندير التمارين') && o.ligne('s-devoirs').classList.contains('done'), 'toucher l’image d’une étape faite la redit');
   rond('s-devoirs').click(); await jusque(() => !o.ligne('s-devoirs').classList.contains('done'));
   verifier((await db.getAllScheduleLogs()).length === 0, 'le rond décoche');
   // Routine finie puis une étape décochée : « routine faite » est enlevée ; refaite, elle est notée une seule fois.
@@ -348,6 +348,10 @@ const ranger = (liste) => db.putScheduleConfig({ id: 'routines', routines: liste
   const gardee = (await db.getScheduleConfig('routines')).routines[1].steps.find((s) => s.id === 's-dents');
   verifier(gardee.avant?.[0]?.audioDr?.nom === 'ancienne', 'la voix enregistrée pour l’ancienne activité est gardée');
   o.quitter();
+}
+// Mots d'Aziz (23/12/2026, 23:42) : une routine déjà rangée dans le téléphone prend les nouveaux mots, écrits et dits. Les autres étapes ne bougent pas.
+for (const [avant, apres, latin] of [['ندير الواجبات', 'ندير التمارين', 'Ndir ttamarin'], ['ناكل شي حاجة', 'ناكل الڭوتي', 'Nakoul l-gouté'], ['نعيطو فالتيليفون', 'نعيطو بالفيديو', 'N3ayto b l-vidéo'], ['نتعشى', 'نتعشى', 'x']]) {
+  const relue = planning.motAJour({ id: 'x', fr: 'x', dr: 'x', ar: avant }); verifier(relue.ar === apres && relue.dr === latin && relue.id === 'x', `routine rangée : « ${avant} » relue « ${relue.ar} »`);
 }
 for (const [emoji, fr, dr, ar] of STEP_REPLACEMENTS) verifier(net(langues.texteEtape({ emoji, fr, dr, ar }, 'dr')) === net(ar), `remplacement « ${fr} » : bouton et voix identiques`);
 

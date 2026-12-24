@@ -79,7 +79,7 @@ await essai(25, 'la phrase du parent et ce qui est rangé dans le téléphone ne
 });
 
 await essai('24 et 28', 'les textes qui attendent leur son : liste fermée, chacun vraiment utilisé, aucun déjà enregistré', () => {
-  const code = ['atelier-demo', 'content', 'contenu-arabe', 'ex-academic', 'ex-hygiene', 'ex-i18n', 'ex-online', 'friends', 'phrases-darija', 'section-i18n', 'section-i18n-dr-ar', ...Array.from({ length: 11 }, (_, i) => `textes-ar-${i + 1}`)]
+  const code = ['atelier-demo', 'content', 'contenu-arabe', 'ex-academic', 'ex-hygiene', 'ex-i18n', 'ex-online', 'ex-schedule', 'friends', 'phrases-darija', 'schedule-changements', 'section-i18n', 'section-i18n-dr-ar', ...Array.from({ length: 11 }, (_, i) => `textes-ar-${i + 1}`)]
     .map((f) => lire(`modules/${f}.js`)).join('\n').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"()]/g, ' ').replace(/\s+/g, ' ');
   const sons = new Set(Object.values(JSON.parse(lire('voix/index.json')).dr));
   assert.equal(new Set(EN_ATTENTE).size, EN_ATTENTE.length); assert.deepEqual(EN_ATTENTE.filter((t) => !code.includes(t)), [], 'textes de la liste que l’application ne montre plus');

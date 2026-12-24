@@ -62,7 +62,7 @@ export const HYGIENE_ROUTINES = [
     sub: '10 étapes complètes du déshabillage au séchage',
     sensoryTip: 'Adaptation sensorielle : vérifier la température de l’eau sur la main avant d’entrer, lumière douce, gant doux et serviette chaude.',
     steps: [
-      ['preparer', '🧺', 'Préparer ma serviette et mes habits propres', 'Nwejjed l fouta w 7wayji n9iyin', 'نوجد الفوطة وحوايجي نقيين'],
+      ['preparer', '🧺', 'Préparer ma serviette et mes habits propres', 'Nwejjed l fouta w 7wayji n-n9iyin', 'نوجد الفوطة وحوايجي النقيين'],
       ['deshabiller', '👕', 'Enlever mes vêtements sales et les mettre au panier', 'N7eyyed 7wayji', 'نحيد حوايجي'],
       ['temperature', '🌡️', 'Ouvrir l’eau et toucher avec la main (eau tiède)', 'N9elleb l ma wach dafi', 'نقلب الما واش دافي'],
       ['mouiller', '🚿', 'Mouiller tout mon corps sous la douche', 'Nfezzeg jismi kamel', 'نفزك جسمي كامل'],
@@ -86,7 +86,7 @@ export const HYGIENE_ROUTINES = [
     steps: [
       ['gant_yeux', '🙈', 'Prendre un petit gant sec pour protéger mes yeux', 'Ndir fouta sghira 3la 3iniya', 'ندير فوطة صغيرة على عينيا'],
       ['tete_arriere', '🙆‍♀️', 'Pencher un peu la tête en arrière', 'Nrejje3 rasi l lor', 'نرجع راسي للور'],
-      ['mouiller_ch', '🚿', 'Mouiller mes cheveux avec l’eau tiède', 'Nfezzeg cha3ri b l ma dafi', 'نفزك شعري بالما دافي'],
+      ['mouiller_ch', '🚿', 'Mouiller mes cheveux avec l’eau tiède', 'Nfezzeg cha3ri b ma dafi', 'نفزك شعري بما دافي'],
       ['noisette', '🧴', 'Mettre un peu de shampoing dans mes mains', 'Ndir chwiya d champouing f idiya', 'ندير شوية د الشامبوان فيديا'],
       ['masser', '💆‍♀️', 'Frotter et masser doucement toute la tête', 'N7okk rasi b chwiya', 'نحك راسي بشوية', 20],
       ['rincer_ch', '💦', 'Pencher la tête et rincer toute la mousse', 'Nchellel cha3ri mzyan', 'نشلل شعري مزيان', 20],
@@ -108,8 +108,8 @@ export const HYGIENE_ROUTINES = [
       ['apres_bain', '🛁', 'Choisir un moment calme (après la douche ou le bain)', 'Ngles b chwiya men b3d douch', 'نجلس بشوية من بعد الدوش'],
       ['outil', '✂️', 'Prendre le coupe-ongles (ou la lime douce) et un mouchoir', 'Nwejjed m9ess dfar', 'نوجد مقص الضفار'],
       ['asseoir', '🪑', 'S’asseoir confortablement et respirer calmement', 'Ngles b ra7a w ntneffes', 'نجلس بالراحة ونتنفس'],
-      ['main_gauche', '🖐️', 'Donner la première main et couper les 5 ongles un par un (1 à 5)', 'N9ette3 khamsa d sbe3 d lyedd lowla', 'نقطع خمسة د الصباع د اليد اللولة'],
-      ['main_droite', '✋', 'Donner l’autre main et couper les 5 ongles un par un (6 à 10)', 'N9ette3 khamsa d sbe3 d lyedd tanya', 'نقطع خمسة د الصباع د اليد التانية'],
+      ['main_gauche', '🖐️', 'Donner la première main et couper les 5 ongles un par un (1 à 5)', 'N9ette3 dfar lyedd lowla', 'نقطع ضفار اليد اللولة'],
+      ['main_droite', '✋', 'Donner l’autre main et couper les 5 ongles un par un (6 à 10)', 'N9ette3 dfar lyedd lokhra', 'نقطع ضفار اليد الأخرى'],
       ['pieds', '🦶', 'Couper les ongles des pieds si besoin', 'N9ette3 dfar rejliya', 'نقطع ضفار رجليا'],
       ['limer', '✨', 'Passer la lime douce pour que ça ne gratte pas', 'Nbred dfari b chwiya', 'نبرد ضفاري بشوية'],
       ['jeter_laver', '🗑️', 'Jeter les petits bouts à la poubelle et laver mes mains', 'Nlou7 f zbel w nghsel idiya', 'نلوح فالزبل ونغسل يديا'],
@@ -146,10 +146,10 @@ export const HYGIENE_ROUTINES = [
     steps: [
       ['eau_tiede', '💧', 'Ouvrir l’eau tiède et mouiller mes mains ou mon gant', 'Nfezzeg idiya wla l fouta b ma dafi', 'نفزك يديا ولا الفوطة بما دافي'],
       ['yeux', '😌', 'Fermer les yeux et laver doucement le coin des yeux', 'Nsedd 3iniya w nmse7hom b chwiya', 'نسد عينيا ونمسحهم بشوية'],
-      ['front_joues', '😊', 'Passer l’eau sur le front, les joues et le menton', 'Nghsel jbehti w 7naki', 'نغسل جبهتي وحناكي'],
+      ['front_joues', '😊', 'Passer l’eau sur le front, les joues et le menton', 'Nghsel jbehti w 7naki w de9ni', 'نغسل جبهتي وحناكي ودقني'],
       ['bouche_nez', '👄', 'Nettoyer autour de la bouche et du nez', 'Nghsel dayer b fmmi w nifi', 'نغسل داير بفمي ونيفي'],
       ['fermer_v', '🚰', 'Fermer le robinet', 'Nsedd robini', 'نسد الروبيني'],
-      ['tamponner', '🧖‍♀️', 'Tamponner mon visage avec ma serviette douce', 'Nnechef wejhi b l fouta rteba', 'ننشف وجهي بالفوطة رطبة'],
+      ['tamponner', '🧖‍♀️', 'Tamponner mon visage avec ma serviette douce', 'Nnechef wejhi b l fouta b chwiya', 'ننشف وجهي بالفوطة بشوية'],
     ].map((s) => stepItem('visage', s)),
   },
   {
@@ -164,7 +164,7 @@ export const HYGIENE_ROUTINES = [
     steps: [
       ['mouchoir', '🧻', 'Prendre un mouchoir propre dans la boîte', 'Nakhoud mnadil n9iyin', 'ناخد مناديل نقيين'],
       ['poser_nez', '👃', 'Plier et poser le mouchoir sur mon nez', 'N7ett l-mnadil 3la nifi', 'نحط المناديل على نيفي'],
-      ['souffler', '💨', 'Fermer la bouche et souffler fort par le nez (comme un petit train)', 'Nsedd fommi w nsewwet b nifi', 'نسد فمي ونصوت بنيفي'],
+      ['souffler', '💨', 'Fermer la bouche et souffler fort par le nez (comme un petit train)', 'Nsedd fommi w nssout b nifi', 'نسد فمي ونصوط بنيفي'],
       ['essuyer_nez', '🤏', 'Pincer et essuyer doucement sous le nez', 'Nmse7 nifi b chwiya', 'نمسح نيفي بشوية'],
       ['poubelle', '🗑️', 'Jeter le mouchoir sale dans la poubelle', 'Nlou7 l-mnadil f zbel', 'نلوح المناديل فالزبل'],
       ['laver_apres', '🧼', 'Me laver les mains à l’eau et au savon', 'Nghsel idiya b s-sabon', 'نغسل يديا بالصابون'],
@@ -180,11 +180,11 @@ export const HYGIENE_ROUTINES = [
     sub: '6 étapes sans douleur : spray démêlant, pointes puis racines',
     sensoryTip: 'Adaptation sensorielle : tenir la mèche dans la main pour ne pas tirer sur le cuir chevelu, commencer par le bas des cheveux avec une brosse souple.',
     steps: [
-      ['brosse', '🪮', 'Prendre ma brosse douce et mes élastiques / barrettes', 'Nakhoud lmechta w lbandat', 'ناخد المشطة والباندات'],
+      ['brosse', '🪮', 'Prendre ma brosse douce et mes élastiques / barrettes', 'Nakhoud lmechta w lastik', 'ناخد المشطة ولاستيك'],
       ['spray', '💦', 'Mettre un peu d’eau ou de spray démêlant si c’est emmêlé', 'Ndir rchicha d lma 3la cha3ri', 'ندير رشيشة د الما على شعري'],
       ['pointes', '💇‍♀️', 'Tenir la mèche et brosser d’abord le bas des cheveux', 'Nmchet lte7t d cha3ri b chwiya', 'نمشط التحت د شعري بشوية'],
       ['haut_bas', '🙆‍♀️', 'Brosser doucement du haut vers le bas des deux côtés', 'Nmchet men lfou9 l te7t', 'نمشط من الفوق للتحت'],
-      ['attacher', '🎀', 'Mettre mon élastique, mon bandeau ou mes barrettes', 'Ndir lbanda wla lfilali', 'ندير الباندة ولا الفيلالي'],
+      ['attacher', '🎀', 'Mettre mon élastique, mon bandeau ou mes barrettes', 'Ndir lastik wla barrette', 'ندير لاستيك ولا باريط'],
       ['miroir', '🪞', 'Me regarder dans le miroir et ranger la brosse', 'Nchouf rasi f lmraya', 'نشوف راسي فالمراية'],
     ].map((s) => stepItem('coiffer', s)),
   },
@@ -221,9 +221,9 @@ export const HYGIENE_ROUTINES = [
     steps: [
       ['oreilles_ext', '👂', 'Essuyer doucement le bord et derrière les oreilles avec la serviette', 'Nmse7 wdunya w mora wdunya b l fouta', 'نمسح ودنيا ومورا ودنيا بالفوطة'],
       ['yeux_coins', '👀', 'Vérifier que les yeux et le cou sont bien propres', 'Nmse7 3yniya w 3on9i', 'نمسح عينيا وعنقي'],
-      ['levres', '💄', 'Mettre un peu de baume si mes lèvres sont sèches', 'Ndir mrteb chfayef ila kanou nachfin', 'ندير مرطب الشفاه إلى كانو ناشفين'],
-      ['creme', '🧴', 'Mettre un peu de crème douce sur mes mains ou mes joues', 'Ndir crème f idiya w 7naki', 'ندير كريم رطب فيديا وحناكي'],
-      ['sous_vet', '🩲', 'Mettre une culotte et des chaussettes propres chaque jour', 'Nlbes t9acher w 7wayej dakhliya n9iya', 'نلبس تقاشر وملابس داخلية نقية'],
+      ['levres', '💄', 'Mettre un peu de baume si mes lèvres sont sèches', 'Ndir chwiya dyal l-crème 3la chfayfi', 'ندير شوية ديال الكريم على شفايفي'],
+      ['creme', '🧴', 'Mettre un peu de crème douce sur mes mains ou mes joues', 'Ndir l-crème 3la idiya w 7naki', 'ندير الكريم على يديا وحناكي'],
+      ['sous_vet', '🩲', 'Mettre une culotte et des chaussettes propres chaque jour', 'Nlbes slip w t9acher n9iyin', 'نلبس سليپ وتقاشر نقيين'],
       ['sentir_bon', '🌸', 'Vérifier que mes vêtements sont propres et sentir bon', 'Nlbes 7wayj n9iyin w zwinin', 'نلبس حوايج نقيين وزوينين'],
     ].map((s) => stepItem('soins', s)),
   },
@@ -356,7 +356,7 @@ function hygienePuzzle(routine, ctx) {
       h('p', { class: 'ask' }, arabicAsk(ctx.lang) ? `${ctx.lang === 'dr' ? 'نرتبو' : 'نرتب'} خطوات « ${routineTitle(routine, ctx.lang)} »`
         : ctx.lang === 'dr' ? `Nrettbou l khotwat d « ${routine.drTitle} »`
           : phraseSoin('ordreDe', ctx.lang, routineTitle(routine, ctx.lang)) || `Remets les étapes de « ${routine.title} » dans l’ordre`,
-        btn('🔊', () => (arabicVoice(ctx.lang) ? speak(ctx.lang === 'dr' ? 'رتّب الخطوات بالترتيب' : 'نرتب الخطوات بالترتيب', { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
+        btn('🔊', () => (arabicVoice(ctx.lang) ? speak(ctx.lang === 'dr' ? 'رتب الخطوات' : 'نرتب الخطوات بالترتيب', { lang: 'ar' }) : direPhrase('ordre', ctx.lang, 'Remets les étapes dans l’ordre')), 'ghost tiny')),
       h('div', { class: 'puzzle-slots', style: { '--cols': Math.min(steps.length, 3) } }, slots),
       tray,
       after);

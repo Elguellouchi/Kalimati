@@ -15,15 +15,15 @@ export const DARIJA = [
   // Lot AG : petites étapes des routines (ablutions, cheveux, douche, ongles, lit, dents), avec les phrases darija déjà écrites dans l'hygiène.
   ['Se laver les mains', 'نغسل يديا'], ['Se rincer la bouche', 'نمضمض فمي'], ['Se rincer le nez', 'نستنشق الما'], ['Se laver le visage', 'نغسل وجهي'],
   ['Se laver les bras', 'نغسل يديا حتى للمرفق'], ["Passer l'eau sur la tête", 'نمسح على راسي'], ['Les oreilles', 'ودنين'], ['Se laver les pieds', 'نغسل رجليا'],
-  ['Prier sur le tapis', 'نصلي على الزربية'], ['Prendre ma brosse douce et mes élastiques', 'ناخد المشطة والباندات'],
+  ['Prier sur le tapis', 'نصلي على الزربية'], ['Prendre ma brosse douce et mes élastiques', 'ناخد المشطة ولاستيك'],
   ["Mettre un peu d'eau ou de spray démêlant", 'ندير رشيشة د الما على شعري'], ['Tenir la mèche et brosser le bas des cheveux', 'نمشط التحت د شعري بشوية'],
-  ['Brosser doucement du haut vers le bas', 'نمشط من الفوق للتحت'], ['Mettre mon élastique ou ma barrette', 'ندير الباندة ولا الفيلالي'],
-  ['Me regarder dans le miroir et ranger la brosse', 'نشوف راسي فالمراية'], ['Préparer ma serviette et mes habits propres', 'نوجد الفوطة وحوايجي نقيين'],
+  ['Brosser doucement du haut vers le bas', 'نمشط من الفوق للتحت'], ['Mettre mon élastique ou ma barrette', 'ندير لاستيك ولا باريط'],
+  ['Me regarder dans le miroir et ranger la brosse', 'نشوف راسي فالمراية'], ['Préparer ma serviette et mes habits propres', 'نوجد الفوطة وحوايجي النقيين'],
   ['Enlever mes vêtements sales', 'نحيد حوايجي'], ["Vérifier que l'eau est tiède avec la main", 'نقلب الما واش دافي'], ['Mouiller tout mon corps', 'نفزك جسمي كامل'],
   ['Mettre le savon sur le gant', 'ندير الصابون فالكيس'], ['Laver le cou, les bras et le ventre', 'نغسل عنقي ويديا وكرشي'], ['Laver les jambes et les pieds', 'نغسل رجليا وركابيا'],
   ['Rincer toute la mousse', 'نشلل الصابون كامل'], ['Fermer le robinet', 'نسد الروبيني'], ['Bien me sécher avec ma serviette', 'ننشف مزيان بالفوطة'],
   ["S'installer au calme après le bain", 'نجلس بشوية من بعد الدوش'], ['Prendre le coupe-ongles et la lime', 'نوجد مقص الضفار'],
-  ['Couper les 5 ongles de la première main (1 à 5)', 'نقطع خمسة د الصباع د اليد اللولة'], ["Couper les 5 ongles de l'autre main (6 à 10)", 'نقطع خمسة د الصباع د اليد التانية'],
+  ['Couper les 5 ongles de la première main (1 à 5)', 'نقطع ضفار اليد اللولة'], ["Couper les 5 ongles de l'autre main (6 à 10)", 'نقطع ضفار اليد الأخرى'],
   ['Couper les ongles des pieds si besoin', 'نقطع ضفار رجليا'], ['Passer la lime douce', 'نبرد ضفاري بشوية'], ['Jeter les petits bouts et laver mes mains', 'نلوح فالزبل ونغسل يديا'],
   ['Tirer la couverture', 'نجبد الملايا'], ['Poser le coussin', 'نحط المخدة'], ['Lisser avec les mains', 'نقاد الفراش بيديا'],
   ['Prendre et mouiller ma brosse à dents', 'ناخد الشيتة د السنان ونفزكها'], ['Mettre un petit pois de dentifrice', 'ندير شوية د معجون الأسنان'],
@@ -48,8 +48,8 @@ export const DARIJA = [
   ['Mettre le goûter', 'ندير الڭوتي'], ['Fermer le cartable', 'نسد المحفظة'],
   // Lot AK : nom de groupe et fins de jeu, faits seulement avec des mots d'Aziz déjà enregistrés (avant : arabe classique dit par le téléphone).
   ['Cuisine et vaisselle', 'كوزينة'], ['Le pied', 'رجل'], ['Un rond', 'دوّارة'],
-  ['Bravo, un jeton !', 'برافو، نجمة!'], ['Le repas est fini.', 'تم! كلشي سالا'], ['Dix passes, bravo !', 'برافو، عشرة!'],
-  ['Bravo, le collier est fini !', 'برافو، سالينا!'], ['Le regroupement est fini.', 'تم! كلشي سالا'], ['Bravo, beau tracé !', 'برافو، زوين!'],
+  ['Bravo, un jeton !', 'برافو، نجمة!'], ['Le repas est fini.', 'صافي! كلشي سالا'], ['Dix passes, bravo !', 'برافو، عشرة!'],
+  ['Bravo, le collier est fini !', 'برافو، سالينا!'], ['Le regroupement est fini.', 'صافي! كلشي سالا'], ['Bravo, beau tracé !', 'برافو، زوين!'],
   ['Son', 'الصوت'], ['Le son', 'الصوت'], // Lot AL (A19-35) : la colonne « Son » du bilan devenait « ديالو » (à lui)
   ['Bravo, cinq échanges !', 'برافو، خمسة!'], ['Gagné !', 'برافو، سالينا!'], ['Bravo, compte à rebours terminé !', 'برافو، سالينا!'],
 ];

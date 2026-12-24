@@ -85,6 +85,17 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 - La phrase sous les cases ne dit plus « difficile » : « À gauche ça ne va pas, à droite ça va bien. » Elle est écrite, jamais dite. Aziz n'a pas choisi ces mots-là.
 - Les deux cases et la phrase suivent dans les 8 autres langues et en arabe classique : 27 textes à relire par un natif (« A_RELIRE_PAR_UN_NATIF_11.07.csv », dossier partagé, choix-74).
 
+## Routine et hygiène : mots donnés par Aziz le 23/12 (23:42)
+- Devoirs : ندير التمارين. Goûter : ناكل الڭوتي. Appel vidéo : نعيطو بالفيديو. Se moucher : نسد فمي ونصوط بنيفي.
+- Ongles : نقطع ضفار اليد اللولة, puis اليد الأخرى. « Limer » garde نبرد.
+- Cheveux : ناخد المشطة ولاستيك, puis ندير لاستيك ولا باريط.
+- Soins : ندير شوية ديال الكريم على شفايفي, ندير الكريم على يديا وحناكي, نلبس سليپ وتقاشر نقيين.
+- Sans question à Aziz : نغسل جبهتي وحناكي ودقني, ننشف وجهي بالفوطة بشوية, رتب الخطوات (ses phrases du 22/12), نوجد الفوطة وحوايجي النقيين, نفزك شعري بما دافي.
+- « تم » devient « صافي » dans les textes darija seulement. L'arabe classique garde « تم ».
+- Une routine déjà rangée dans le téléphone prend les nouveaux mots à l'ouverture (`TEXTES_CORRIGES`, modules/ex-schedule.js).
+- 14 textes attendent leur son du 13e passage (`tools/voix-en-fabrication.json`). Ne pas publier avant.
+- « الخبز » : Aziz a dit le 23/12 à 23:35 l'avoir déjà écouté et validé. Le registre le note maintenant (871 sons).
+
 ## Sons qui manquent encore
 - Darija : aucun dans la liste des réponses d'Aziz. Les 134 jeux, ouverts huit fois chacun dans une page simulée, ne demandent plus la voix du téléphone.
 - Français : 9 textes (autre voix, lot à part), dont les quatre formes des deux cases d'humeur.
