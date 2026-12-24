@@ -1,4 +1,5 @@
 node_modules/
+vendor/
 www/
 android/app/build/
 android/build/

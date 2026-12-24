@@ -11,10 +11,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERBOSE = process.argv.includes('--verbose');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
+// 11.07 : outils écrits par d'autres, installés par la machine Apple de GitHub (Ruby). Comme node_modules : ils ne sont pas dans le dépôt.
+const INSTALLES = new Set(['mobile/vendor']);
 const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
   .flatMap((entry) => {
     const rel = `${dir}/${entry.name}`;
     if (entry.name === 'node_modules' || entry.name.startsWith('.')) return [];
+    if (INSTALLES.has(rel.replace(/^\.\//, ''))) return [];
     return entry.isDirectory() ? walk(rel) : [rel];
   });
 

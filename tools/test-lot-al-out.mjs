@@ -155,7 +155,18 @@ process.on('exit', () => rmSync(temp, { recursive: true, force: true }));
   for (const part of ["list('css'", "list('decouvrir'", 'rgba?', 'hsla?']) assert.ok(zeroRed.includes(part), `« pas de rouge » : ${part} (A23-24)`);
   const audit = read('tools/audit-global.mjs');
   for (const part of ['AIza', 'fetchWithTimeout', "'h', 'hf'"]) assert.ok(audit.includes(part), `grand contrôle : ${part} (A23-23)`);
-  ok('contrôles : code vraiment lu, journal absent refusé, rouge cherché partout');
+  // 11.07 : sur la machine Apple, les outils Ruby installés dans mobile/vendor contiennent un faux jeton d'exemple. L'envoi à TestFlight
+  // s'arrêtait là. Ils ne sont pas à nous : ignorés. Un jeton partout ailleurs, même juste à côté, est toujours trouvé.
+  const copie = path.join(temp, 'copie-audit'); mkdirSync(path.join(copie, 'tools'), { recursive: true }); mkdirSync(path.join(copie, 'mobile/vendor/bundle'), { recursive: true });
+  for (const nom of readdirSync(ROOT)) if (!['tools', 'mobile', 'node_modules', '.git'].includes(nom)) symlinkSync(path.join(ROOT, nom), path.join(copie, nom));
+  writeFileSync(path.join(copie, 'tools/audit-global.mjs'), audit);
+  const jeton = `# ${'eyJhbGci'}${'OiJIUzI1NiIsInR5cCI6IkpXVCJ9abcdef'}`; const secrets = () => run([path.join(copie, 'tools/audit-global.mjs')], { cwd: copie }).stdout.split('\n').filter((l) => l.startsWith('❌ Secret')).map((l) => l.split(' dans ')[1]).sort();
+  writeFileSync(path.join(copie, 'mobile/vendor/bundle/client.rb'), jeton);
+  assert.deepEqual(secrets(), [], 'un outil installé par la machine Apple n’arrête plus l’envoi');
+  for (const f of ['mobile/client.rb', 'mobile/vendor.rb', 'tools/essai.md']) writeFileSync(path.join(copie, f), jeton);
+  assert.deepEqual(secrets(), ['./mobile/client.rb', './mobile/vendor.rb', './tools/essai.md'], 'un secret à nous est toujours trouvé');
+  assert.match(read('mobile/.gitignore'), /^vendor\/$/m, 'mobile/vendor n’entre jamais dans le dépôt');
+  ok('contrôles : code vraiment lu, journal absent refusé, rouge cherché partout, secrets cherchés chez nous seulement');
 }
 
 // ---- 6. Outils Python : ils n'écrivent qu'avec --ecrire (lecture seule, Python n'est pas toujours installé) ----
