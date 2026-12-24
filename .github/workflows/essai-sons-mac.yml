@@ -1,0 +1,31 @@
+name: Essai des sons sur Mac
+on:
+  push:
+    branches: [essai-sons-mac]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: silences-courts
+          path: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: git -C app log --oneline -1
+      - name: Décodeur d'Apple
+        run: node lire-apple.mjs app
+      - name: Safari et Firefox sur Mac
+        if: always()
+        working-directory: app
+        run: |
+          npm ci
+          npx playwright install webkit firefox
+          sed -i '' "s/const NAVIGATEURS = .*/const NAVIGATEURS = ['iphone-13-webkit', 'firefox'];/" tools/e2e/voix-lisibles.spec.mjs
+          sed "s#^  projects: \[#  projects: [ { name: 'firefox', use: { ...devices['Desktop Firefox'] } },#" playwright.config.js > playwright.essai.config.js
+          npx playwright test -c playwright.essai.config.js voix-lisibles --project=iphone-13-webkit --project=firefox
