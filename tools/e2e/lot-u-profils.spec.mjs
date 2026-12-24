@@ -22,7 +22,7 @@ test('L U-e2e b — orthophoniste : langue, départ « cabinet », espace adulte
   const external = [];
   page.on('request', (req) => {
     const url = req.url();
-    if (!url.startsWith('http://127.0.0.1') && !/^(data|blob|about):/.test(url)) external.push(url);
+    if (!url.startsWith('https://kalimati-three.vercel.app/') && !/^(data|blob|about):/.test(url)) external.push(url);
   });
   await page.goto('/');
   await page.locator('.profile-pro-btn[data-profile="ortho"]').click();

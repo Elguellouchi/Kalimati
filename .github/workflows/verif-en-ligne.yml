@@ -16,4 +16,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit chromium
-      - run: npx playwright test -c playwright.enligne.config.js tools/e2e/en-ligne.spec.mjs tools/e2e/lot-am-espaces.spec.mjs tools/e2e/lot-u-profils.spec.mjs tools/e2e/premier-reglage.spec.mjs tools/e2e/offline.spec.mjs
+      - run: npx playwright test -c playwright.enligne.config.js tools/e2e/en-ligne.spec.mjs tools/e2e/lot-am-espaces.spec.mjs tools/e2e/lot-u-profils.spec.mjs

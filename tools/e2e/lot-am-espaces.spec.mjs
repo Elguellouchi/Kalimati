@@ -302,7 +302,7 @@ test('L AM-e2e f — dans l’application iPhone : fiche, plan et feuille passen
     };
   });
   const dehors = [];
-  page.on('request', (requete) => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(requete.url())) dehors.push(requete.url()); });
+  page.on('request', (requete) => { if (!/^(https:\/\/kalimati-three\.vercel\.app\/|data:|blob:|about:)/.test(requete.url())) dehors.push(requete.url()); });
   // Le dernier fichier écrit, et la preuve qu'il a été donné à la feuille de partage.
   const partage = async (debut) => {
     await expect.poll(() => page.evaluate(() => window.appels.at(-1)?.action)).toBe('share');
