@@ -265,3 +265,23 @@ test('L AM-e2e d — en arabe : les deux espaces et le partage, sans un mot de f
     await expect(page.locator('.print-area.esp-print')).toHaveCount(0);
   }
 });
+
+test('L AM-e2e e — une famille qui commence : pas de dessin vide, pas de comparaison, et rien ne casse', async ({ page }) => {
+  await openTalkGrid(page);
+  await unlockParent(page);
+  await ouvrirPartage(page);
+  const fiche = await fichePour(page, 'deux');
+  await ouvrirCabinet(page, 'psy');
+  await importer(page, fiche);
+  await expect(page.locator('.esp-bref')).toContainText('trop peu de notes pour comparer');
+  await onglet(page, 'Comportements').click();
+  await expect(page.locator('.esp-graphe')).toContainText('Rien de noté depuis le');
+  await expect(page.locator('.screen.cabinet')).toContainText('Cela ne veut pas dire qu’il n’y en a pas eu.');
+  await page.locator('.esp-bascule-btn[data-espace="ortho"]').click();
+  await onglet(page, 'Communication').click();
+  await expect(page.locator('.esp-graphe')).toContainText('Rien de noté depuis le');
+  await expect(page.locator('.esp-graphe svg')).toHaveCount(0);
+  await expect(page.locator('.screen.cabinet')).not.toContainText('Par jour utilisé');
+  await onglet(page, 'Sons').click();
+  await expect(page.locator('.screen.cabinet')).toContainText('Aucun essai noté');
+});

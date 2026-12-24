@@ -84,6 +84,9 @@ export const partieRepliee = (titre, ...contenu) => h('details', { class: 'card-
 // `series` : [{ nom, classe: 'a'|'b', valeurs: [n | null] }] (deux au plus). `reperes` : dates notées par la famille (école, santé…), un trait chacune.
 // Les nombres se lisent aussi dans un tableau : le dessin n'est jamais le seul moyen de savoir.
 export function barresSemaines({ titre, semaines, series, reperes = [], enCours = false }) {
+  const debut = (week) => shortDay(weekStartOf(week));
+  // Une famille qui commence : pas de dessin vide, une phrase.
+  if (!series.some((serie) => serie.valeurs.some((n) => n > 0))) return h('figure', { class: 'esp-graphe esp-graphe-vide' }, h('figcaption', {}, titre), h('p', { class: 'note' }, `Rien de noté depuis le ${debut(semaines[0])}.`));
   const [large, haut, gauche, bas] = [344, 128, 22, 4];
   const max = Math.max(1, ...series.flatMap((serie) => serie.valeurs.map((n) => n || 0)));
   const pas = (large - gauche) / Math.max(1, semaines.length);
@@ -98,7 +101,6 @@ export function barresSemaines({ titre, semaines, series, reperes = [], enCours 
   const traits = [...new Set(reperes.map((mark) => semaines.indexOf(weekKeyOfDay(mark.day))).filter((i) => i >= 0))]
     .map((i) => `<line class="esp-repere" x1="${(gauche + i * pas).toFixed(1)}" x2="${(gauche + i * pas).toFixed(1)}" y1="2" y2="${haut - bas}"/>`).join('');
   const dessin = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${large} ${haut}" role="img" aria-hidden="true"><line class="esp-axe" x1="${gauche}" x2="${large}" y1="${haut - bas}" y2="${haut - bas}"/><line class="esp-grille" x1="${gauche}" x2="${large}" y1="${y(max).toFixed(1)}" y2="${y(max).toFixed(1)}"/>${traits}${semaines.map((_, i) => series.map((serie, j) => barre(serie.valeurs[i], i, j, serie)).join('')).join('')}</svg>`;
-  const debut = (week) => shortDay(weekStartOf(week));
   return h('figure', { class: 'esp-graphe' },
     h('figcaption', {}, titre),
     series.length > 1 ? h('ul', { class: 'esp-legende' }, series.map((serie) => h('li', {}, h('span', { class: `esp-puce esp-puce-${serie.classe}`, 'aria-hidden': 'true' }), serie.nom))) : null,

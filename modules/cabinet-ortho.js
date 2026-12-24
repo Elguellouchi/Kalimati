@@ -86,7 +86,7 @@ export function communicationTab({ card }) {
       semaines: semaines.map((row) => row.week),
       series: [{ nom: 'Enfant', classe: 'a', valeurs: semaines.map((row) => row.enfant) }, { nom: 'Adulte qui montre', classe: 'b', valeurs: semaines.map((row) => row.adulte) }],
       reperes: card.brief?.marks || [], enCours: semaineEnCours(card),
-    }), h('p', { class: 'note' }, `Par jour utilisé : ${parJour(m.enfant, m.jours)} messages de l’enfant. Les 28 jours d’avant : ${parJour(a.enfant, a.jours)}.`),
+    }), m.jours ? h('p', { class: 'note' }, `Par jour utilisé : ${parJour(m.enfant, m.jours)} messages de l’enfant. Les 28 jours d’avant : ${parJour(a.enfant, a.jours)}.`) : null,
     h('p', { class: 'note' }, 'L’application ne voit pas la main qui touche. Un adulte qui aide sans ouvrir « Montrer » compte comme l’enfant.')) : null,
     h('section', { class: 'card-box' }, h('h3', {}, '💬 À quoi servent les mots'),
       tableau(['', 'Enfant', 'Adulte qui montre'], FONCTIONS_MOTS.map((id) => [NOMS_FONCTIONS[id], fonctions[id]?.enfant || PAS_VU, fonctions[id]?.adulte || PAS_VU])),

@@ -81,6 +81,7 @@ export const TEXTES = [
   ['{0} sec', '{0} ثانية'], ['{0} min {1} sec', '{0} دقيقة و{1} ثانية'],
   ['Ces nombres viennent des notes de la famille, sur 28 jours. Ils décrivent. Ils ne prouvent pas une cause.', 'هذه الأرقام من ملاحظات الأسرة خلال 28 يوما. إنها تصف، ولا تثبت السبب.'],
   ['Moments difficiles par semaine', 'اللحظات الصعبة كل أسبوع'], ['Moments notés', 'اللحظات المسجلة'],
+  ['Rien de noté depuis le {0}.', 'لم يُسجل أي شيء منذ {0}.'],
   ["Aucun moment difficile n'a été détaillé par la famille sur 56 jours.", 'لم تفصل الأسرة أي لحظة صعبة خلال 56 يوما.'],
   ["Cela ne veut pas dire qu'il n'y en a pas eu.", 'هذا لا يعني أنه لم تقع أي لحظة صعبة.'],
   ['🌙 Sommeil et santé, à côté', '🌙 النوم والصحة، جانبا'], ['Notes de santé', 'ملاحظات الصحة'],

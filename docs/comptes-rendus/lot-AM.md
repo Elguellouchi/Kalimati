@@ -33,7 +33,7 @@ Le même cabinet, les mêmes dossiers, et deux boutons en haut : « Espace Psy �
 
 ## Exigences non faites et pourquoi
 - **Aucun psychologue et aucune orthophoniste n'a essayé ces espaces.** Il en faut un de chaque avant de les annoncer.
-- 275 textes arabes (dont 67 aussi en darija) attendent une personne dont c'est la langue : `espaces-pro/TEXTES_A_RELIRE.csv` dans le dossier partagé. En darija, « كيضر راسو » (se faire mal) est à vérifier en premier.
+- 276 textes arabes (dont 67 aussi en darija) attendent une personne dont c'est la langue : `espaces-pro/TEXTES_A_RELIRE.csv` dans le dossier partagé. En darija, « كيضر راسو » (se faire mal) est à vérifier en premier.
 - Les deux espaces passent par un fichier, comme le cabinet d'aujourd'hui. L'envoi par internet de l'Espace Pro porte le même détail, mais il n'a pas été essayé avec un vrai compte.
 - « Ma lecture » et l'échelle restent sur l'appareil du professionnel : elles ne partent ni à la famille ni au serveur.
 - Un pseudo n'est pas un anonymat complet : la famille et le professionnel savent qui est derrière le code. La loi 09-08 s'applique toujours.
@@ -46,7 +46,7 @@ Aucun.
 ## Tests lancés et résultat
 - `npm test` : 150 commandes, 0 échec, le 24/12.
 - `tools/test-lot-am.mjs` : 9 blocs, nouveau.
-- `tools/e2e/lot-am-espaces.spec.mjs` : 4 essais, nouveau. Famille → fiche → cabinet → plan → famille → réponse, puis tout en arabe, page imprimée comprise.
+- `tools/e2e/lot-am-espaces.spec.mjs` : 5 essais, nouveau. Famille → fiche → cabinet → plan → famille → réponse, puis tout en arabe, page imprimée comprise.
 - Tous les essais du téléphone Android (Chromium) : 285 sur 286. Le dernier compare avec une très ancienne version, absente de la copie de travail ; il tourne chez GitHub.
 
 ```
