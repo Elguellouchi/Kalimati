@@ -213,7 +213,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       h('button', { type: 'button', class: 'pro-btn pro-btn--primary', onclick: () => { newFormOpen = true; draw(); } }, '+ Créer un dossier KALI-…'),
       h('button', { type: 'button', class: 'pro-btn pro-btn--ghost', onclick: () => go({ name: 'import' }) }, 'Importer une fiche Kalimati'),
       h('div', { class: 'pro-banner pro-banner--info' }, appIcon('shield', 16), h('span', {}, 'Les dossiers restent dans ce téléphone. Rien ne part sans votre accord explicite.')),
-      h('div', { class: 'pro-banner pro-banner--soft' }, h('span', {}, 'Vous êtes orthophoniste ? Le mode équipe s’active dans Réseau, jamais par défaut.')),
+      h('div', { class: 'pro-banner pro-banner--soft' }, h('span', {}, 'Vous suivez un enfant à plusieurs ? Le mode équipe s’active dans Réseau, jamais par défaut.')),
       proCloudBox(proUi()), // Lot AL (A07-21) : sur un téléphone neuf, c'est ici qu'on retrouve ses dossiers en ligne
     ];
 

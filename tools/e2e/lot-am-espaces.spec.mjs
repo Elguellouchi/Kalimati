@@ -272,6 +272,11 @@ test('L AM-e2e e — une famille qui commence : pas de dessin vide, pas de compa
   await ouvrirPartage(page);
   const fiche = await fichePour(page, 'deux');
   await ouvrirCabinet(page, 'psy');
+  // Cabinet vide : la même phrase dans les deux espaces, sans demander au psychologue s'il est orthophoniste.
+  for (const role of ['ortho', 'psy']) {
+    await page.locator(`.esp-bascule-btn[data-espace="${role}"]`).click();
+    await expect(page.locator('.pro-banner--soft')).toHaveText('Vous suivez un enfant à plusieurs ? Le mode équipe s’active dans Réseau, jamais par défaut.');
+  }
   await importer(page, fiche);
   await expect(page.locator('.esp-bref')).toContainText('trop peu de notes pour comparer');
   await onglet(page, 'Comportements').click();
