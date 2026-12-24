@@ -231,6 +231,7 @@ export function goalReportsBox(allTrials = []) {
         btn(briefLabel('periodOpen'), async () => {
           try {
             const { openPeriodScreen } = await import('./focus-goals-ui.js');
+            if (!document.body.classList.contains('parent')) return; // 11.10 : cadenas refermé pendant le chargement
             await openPeriodScreen({
               onChanged: () => {
                 removedFocus = null; undoBar.hidden = true; // Lot AL (A21-28) : la liste a changé, l'ancien retrait ne s'annule plus

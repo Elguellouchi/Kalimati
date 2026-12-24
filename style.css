@@ -3300,8 +3300,6 @@ body:not(.parent) .measure-timer { display: none; }
 .profile-home-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; color: var(--brand); }
 .profile-home-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .profile-home-door { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg, var(--surface)); color: var(--text, inherit); font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
-.profile-home-door.is-locked { opacity: .7; cursor: default; }
-.profile-home-note { margin: 0; font-size: .85rem; }
 .profile-line b { font-weight: 800; }
 .profile-picker { display: flex; flex-direction: column; gap: 12px; }
 :root[data-theme="contraste"] :is(.profile-home, .profile-dest, .profile-home-door) { background: #000; color: #FFF; border: 2px solid #FFF; }

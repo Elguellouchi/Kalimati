@@ -140,12 +140,14 @@ function showTeamWelcomeModal(roleLabel, code, onDone) {
 // ---------- Assistant de configuration (Onboarding Setup Wizard en 5 étapes) ----------
 // dryRun (A05-07) : l'administrateur essaie un lien sur son propre téléphone. Tout se montre, rien ne s'enregistre.
 let assistant = null;
-export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false } = {}) {
+// permis() est relu juste avant d'ouvrir : le cadenas a pu se refermer pendant le chargement (11.10). Au premier démarrage, il n'y a pas de cadenas à ouvrir.
+export async function openSetupWizard({ inviteCode = '', onDone, dryRun = false, permis = () => true } = {}) {
   const store = isStoreApp();
   const lu = await db.getSettings(['activeInviteCode', 'cndpConsentAt', 'childGender', 'therapistName', 'lang', 'cols']);
   const [codeActif, consentement, genre, psyNote, langue, colonnes] = lu;
   const currentCode = inviteCode || codeActif || '';
   const familyKey = dryRun ? generateFamilyKey() : await cleFamille();
+  if (!permis()) return;
   // Un essai s'ouvre vide, comme chez une nouvelle famille. Sinon, tout ce qui est déjà connu est montré : une case vide effacerait
   // le prénom ou la ville écrits dans Progrès.
   const connu = dryRun ? {} : profile;

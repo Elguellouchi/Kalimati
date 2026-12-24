@@ -49,7 +49,8 @@ table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #9
 .ps-cols{display:grid;grid-template-columns:1fr 1fr;gap:1cm}.ps-row{display:flex;align-items:center;gap:8px;border:2px solid #999;border-radius:10px;padding:4px 8px;margin-bottom:6px;break-inside:avoid}.ps-row img,.ps-row svg{width:15mm;height:15mm}.ps-num{font-weight:800;width:18px}
 .ps-label{flex:1;display:flex;flex-direction:column;font-size:14px;font-weight:700}.ps-circle{width:1.1cm;height:1.1cm;border:3px solid #000;border-radius:50%;flex:none}
 .cut-strip{display:flex;align-items:center;gap:10px;height:3.2cm;border:2px solid #ccc;border-radius:10px;margin-bottom:.6cm;padding:0 .4cm}.cut-line{flex:1;border-top:3px dashed #000}.cut-start,.cut-end{font-size:26px}
-.print-cell-word{font-weight:700}.print-cell-word-second,small,footer{font-size:12px;font-weight:400}`;
+.print-cell-word{font-weight:700}.print-cell-word-second,small,footer{font-size:12px;font-weight:400}
+.esp-ligne{border-top:1px solid #ccc;padding:5px 0;break-inside:avoid}.esp-ligne dd{margin:0}.esp-ligne dd>*{margin-inline-end:8px}.esp-ligne small{display:block}.esp-paire{display:block}td>*+*{margin-inline-start:6px}`; // 11.10 : page des deux espaces
 
 async function partager(area, titre) {
   const copie = area.cloneNode(true);

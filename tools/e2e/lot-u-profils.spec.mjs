@@ -34,6 +34,8 @@ test('L U-e2e b — orthophoniste : langue, départ « cabinet », espace adulte
   await expect(page.locator('.profile-dest[data-dest="cabinet"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#profile-next').click();
   await expect(screen).toHaveAttribute('data-step', '3');
+  await expect(screen).toContainText('Sur l’accueil, quand le cadenas est ouvert, vous trouverez :'); // 11.10
+  await expect(screen).toContainText('Restez appuyé 3 secondes sur le cadenas');
   await page.locator('#profile-finish').click({ delay: 3200 }); // Lot AL (A07-03) : garder 3 secondes
   await expect(page.locator('body')).toHaveClass(/\bparent\b/);
   await expect(page.locator('.screen.cabinet')).toBeVisible();
@@ -43,11 +45,11 @@ test('L U-e2e b — orthophoniste : langue, départ « cabinet », espace adulte
   const done = await page.evaluate(async () => (await (await import('/db.js')).getSetting('onboardingDone')));
   expect(done).toBe(true);
 
-  // L'accueil montre maintenant l'espace orthophoniste, et plus l'encart du parent.
+  // À l'ouverture suivante, le cadenas est fermé : l'accueil est celui de l'enfant, sans l'encart de première ouverture.
   await page.goto('/');
-  await expect(page.locator('.onboarding-callout')).toHaveCount(0);
-  await expect(page.locator('.profile-home[data-profile="ortho"]')).toBeVisible();
-  await expect(page.locator('.profile-home-door[data-dest="cabinet"]')).toHaveClass(/is-locked/);
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await expect(page.locator('.onboarding-callout, .profile-pro-btn')).toHaveCount(0);
+  await expect(page.locator('.profile-home')).toHaveCount(0);
   expect(external).toEqual([]); // sans exception : Supabase, ARASAAC et Wikipédia étaient écartés de ce contrôle
 });
 
@@ -66,8 +68,9 @@ test('L U-e2e c — AVS / école : jeux cachés par défaut, grille ouverte', as
   await expect.poll(() => page.evaluate(async () => (await (await import('/db.js')).getSetting('studyMode'))), { timeout: 10_000 }).toBe(true);
   await expect(page.locator('#spaces [data-space="session"]')).toHaveCount(0); // les jeux sont cachés tout de suite…
   await page.goto('/');
-  await expect(page.locator('.profile-home[data-profile="ecole"]')).toBeVisible();
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  await expect(page.locator('.home-grid .tile-day')).toBeVisible();
+  await expect(page.locator('.profile-home')).toHaveCount(0); // 11.10 : cadenas fermé, rien d'adulte sur l'accueil
   await expect(page.locator('.home-grid .tile-play, #spaces [data-space="session"]')).toHaveCount(0); // … et à l'ouverture suivante
 });
 
@@ -88,4 +91,73 @@ test('L U-e2e d — mode adulte : la ligne « Profil de cet appareil » change l
   const saved = await page.evaluate(() => globalThis.KalimatiStorage.getItem('usageProfile'));
   expect(saved).toBe('psy');
   expect(await cardIds()).toEqual(before);
+});
+
+// 11.10 (Aziz, 24/12) : « l'espace pedopsychiatre apparait sur l'ecran d'accueil même quand le cadenas est fermé ».
+// Fermé : l'accueil de l'enfant, le même que chez un parent. Ouvert : le bloc et toutes ses portes. Refermé : il part, sans recharger.
+const PORTES = {
+  ortho: ['cabinet', 'ateliers', 'grille', 'resume'],
+  psy: ['cabinet', 'suivi', 'grille', 'resume'],
+  ecole: ['grille', 'journee', 'seance'],
+};
+const accueilEnfant = (page) => page.locator('.screen.home').evaluate((home) => [...home.children].map((bloc) => bloc.className));
+for (const [profil, portes] of Object.entries(PORTES)) {
+  test(`L U-e2e e — ${profil} : cadenas fermé, ouvert, refermé`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openTalkGrid(page);
+    await page.locator('#spaces [data-space="home"]').click();
+    await expect(page.locator('.screen.home')).toBeVisible();
+    const chezUnParent = await accueilEnfant(page);
+    await page.evaluate((id) => globalThis.KalimatiStorage.setItem('usageProfile', id), profil);
+    await page.goto('/');
+    await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+    await page.evaluate(() => { window.memePage = true; });
+
+    const ferme = async () => {
+      await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
+      await expect(page.locator('.profile-home, .profile-home-door, .profile-line, .home-therapist')).toHaveCount(0);
+      expect(await accueilEnfant(page)).toEqual(chezUnParent);
+    };
+    await ferme();
+
+    await unlockParent(page);
+    const bloc = page.locator(`.profile-home[data-profile="${profil}"]`);
+    await expect(bloc).toBeVisible();
+    expect(await bloc.locator('.profile-home-door').evaluateAll((list) => list.map((porte) => porte.dataset.dest))).toEqual(portes);
+    for (const porte of portes) await expect(bloc.locator(`[data-dest="${porte}"]`)).toBeEnabled();
+
+    // Chaque porte s'ouvre et ramène à l'accueil de l'adulte.
+    for (const porte of portes) {
+      await page.locator(`.profile-home-door[data-dest="${porte}"]`).click();
+      await expect(page.locator('.screen.home:visible .profile-home').or(page.locator('.brief-overlay'))).toHaveCount(porte === 'resume' ? 2 : 0);
+      if (porte === 'resume') await page.locator('.brief-overlay .lotx-close').click();
+      else await page.locator('#spaces [data-space="home"]').click();
+      await expect(bloc).toBeVisible();
+    }
+    await expect(async () => { // le cadenas ne se referme pas dans la seconde et demie qui suit son ouverture
+      await page.locator('#lock').click();
+      await expect(page.locator('body')).not.toHaveClass(/\bparent\b/, { timeout: 300 });
+    }).toPass({ timeout: 10_000 });
+    await ferme();
+    expect(await page.evaluate(() => window.memePage)).toBe(true); // rien n'a été rechargé
+  });
+}
+
+// 11.10 : une fenêtre d'adulte met un instant à se charger. Cadenas refermé pendant ce temps, elle s'ouvrait par-dessus l'écran de l'enfant.
+test('L U-e2e f — cadenas refermé juste après le toucher : l’assistant et le résumé ne s’ouvrent pas', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openTalkGrid(page);
+  await page.evaluate(() => globalThis.KalimatiStorage.setItem('usageProfile', 'psy'));
+  await page.goto('/');
+  await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  for (const bouton of ['#wizard-btn', '.profile-home-door[data-dest="resume"]']) {
+    await unlockParent(page);
+    await expect(page.locator(bouton)).toBeAttached();
+    await page.waitForTimeout(1700); // le cadenas ne se referme pas dans la seconde et demie qui suit son ouverture
+    await page.evaluate((cible) => { document.querySelector(cible).click(); document.getElementById('lock').click(); }, bouton);
+    await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
+    await page.waitForTimeout(2500);
+    await expect(page.locator('dialog[open], .brief-overlay, [data-fenetre]')).toHaveCount(0);
+    await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
+  }
 });

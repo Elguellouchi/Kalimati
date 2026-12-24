@@ -290,3 +290,73 @@ test('L AM-e2e e — une famille qui commence : pas de dessin vide, pas de compa
   await onglet(page, 'Sons').click();
   await expect(page.locator('.screen.cabinet')).toContainText('Aucun essai noté');
 });
+
+// 11.10 : la même chose dans l'application iPhone. Le navigateur y est enfermé dans la coque : pas de téléchargement, pas de fenêtre
+// d'impression. La fiche, le plan et la feuille doivent passer par le partage du téléphone, et rien ne doit partir sur le réseau.
+test('L AM-e2e f — dans l’application iPhone : fiche, plan et feuille passent par le partage du téléphone', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.appels = [];
+    window.Capacitor = {
+      isNativePlatform: () => true, getPlatform: () => 'ios', isPluginAvailable: (nom) => ['Filesystem', 'Share'].includes(nom),
+      nativePromise: async (nom, action, options) => { window.appels.push({ nom, action, ...options }); return action === 'writeFile' ? { uri: `file:///cache/${options.path}` } : {}; },
+    };
+  });
+  const dehors = [];
+  page.on('request', (requete) => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(requete.url())) dehors.push(requete.url()); });
+  // Le dernier fichier écrit, et la preuve qu'il a été donné à la feuille de partage.
+  const partage = async (debut) => {
+    await expect.poll(() => page.evaluate(() => window.appels.at(-1)?.action)).toBe('share');
+    const [fichier, envoi] = await page.evaluate(() => window.appels.splice(0).slice(-2));
+    expect(fichier).toMatchObject({ nom: 'Filesystem', action: 'writeFile', directory: 'CACHE' });
+    expect(fichier.path).toMatch(debut);
+    expect(envoi.files).toEqual([`file:///cache/${fichier.path}`]);
+    return Buffer.from(fichier.data, 'base64').toString('utf8');
+  };
+
+  await openTalkGrid(page);
+  await page.evaluate(semerEspaces, { motDeLaFamille: MOT_FAMILLE });
+  await unlockParent(page);
+  await ouvrirPartage(page);
+  await page.locator('.fiche-pour-btn[data-pour="deux"]').click();
+  await page.getByRole('button', { name: /Préparer la fiche/ }).click();
+  await expect(page.getByText(/Fiche prête/)).toBeVisible();
+  await page.getByRole('button', { name: /Enregistrer le fichier/ }).click();
+  const fiche = JSON.parse(await partage(/^kalimati-fiche-.*\.json$/));
+  expect(fiche.abc.detail.maintenant.n).toBeGreaterThan(5);
+  expect(fiche.ortho.detail.maintenant.enfant).toBeGreaterThan(50);
+
+  // Chez le professionnel : la fiche est choisie dans les fichiers du téléphone, puis la feuille et le plan sont partagés.
+  await ouvrirCabinet(page, 'psy');
+  await page.locator('[data-lotaa="hub-import"]').or(page.getByRole('button', { name: 'Importer une fiche Kalimati', exact: true })).first().click();
+  await page.locator('.screen.cabinet input[type="file"]').setInputFiles({ name: 'kalimati-fiche.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fiche)) });
+  await expect(page.locator('.esp-bref[data-espace="psy"]')).toContainText('Moments détaillés dans le journal ABC');
+  await page.getByRole('button', { name: /Page à imprimer/ }).click();
+  const feuille = await partage(/^kalimati-feuille-.*\.html$/);
+  expect(feuille).toContain(fiche.code);
+  expect(feuille).toContain('Blocage / refus complet');
+  // Ouverte seule, sans l'application, la feuille reste lisible : un nombre n'est jamais collé au mot qui le suit.
+  const seule = await page.context().newPage();
+  await seule.setContent(feuille);
+  expect(await seule.locator('.esp-ligne').first().locator('dd > *').evaluateAll((list) => { const [nombre, suite] = list.map((el) => el.getBoundingClientRect()); return suite.left - nombre.right; })).toBeGreaterThan(4);
+  expect(await seule.locator('.esp-paire').first().evaluate((el) => getComputedStyle(el).display)).toBe('block');
+  await seule.close();
+  const panneau = page.locator('.cab-plan-panel');
+  await panneau.locator('[data-lotaa="plan-toggle"]').click();
+  await panneau.getByLabel('Message à apprendre à la place').selectOption('break');
+  await panneau.locator('.cab-plan-send').click();
+  const plan = JSON.parse(await partage(/^plan-KALI-.*\.json$/));
+  expect(plan).toMatchObject({ v: 2, par: 'psy', pro: { message: 'break' } });
+
+  // De retour chez la famille : le plan s'ouvre depuis les fichiers du téléphone.
+  await page.evaluate(async () => {
+    const { planImportBox } = await import(new URL('modules/cabinet-plan.js', location.href).href);
+    document.querySelector('main').replaceChildren(planImportBox());
+  });
+  await page.locator('main input[type="file"]').setInputFiles({ name: 'kalimati-plan.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
+  await expect(page.locator('.plan-preview-pro')).toContainText('Pause');
+  await page.locator('main .plan-apply').click();
+  await expect(page.locator('main .plan-status')).not.toBeEmpty();
+  await accueilAdulte(page);
+  await expect(page.locator('.plan-pro[data-role="psy"] .plan-pro-vignette')).toContainText('Pause');
+  expect(dehors).toEqual([]);
+});

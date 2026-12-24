@@ -342,7 +342,7 @@ test('L X-e2e f — résumé 60 secondes : 3 mini-graphiques, repères, prénom 
 
   await gotoHomeAdult(page);
   await expect(page.locator('.profile-home[data-profile="ortho"]')).toBeVisible();
-  await expect(page.locator('.profile-home-door[data-dest="resume"]')).not.toHaveClass(/is-locked/);
+  await expect(page.locator('.profile-home-door[data-dest="resume"]')).toBeEnabled();
 
   await saveQuickTag(page, 'sommeil_dur');
   await saveQuickMark(page, 'repere_ecole');
@@ -583,7 +583,7 @@ test('L X-e2e k — profil psy : porte « Résumé pour le rendez-vous » et fic
   await page.locator('#spaces [data-space="home"]').click();
   const door = page.locator('.profile-home-door[data-dest="resume"]');
   await expect(door).toBeVisible();
-  await expect(door).not.toHaveClass(/is-locked/);
+  await expect(door).toBeEnabled();
   await door.click();
   const view = page.locator('.brief-view[data-lotx="brief-view"]');
   await expect(view).toBeVisible();

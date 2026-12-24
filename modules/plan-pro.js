@@ -26,7 +26,7 @@ const JOURS_GARDES = 120;
 const t = (fr, dr, drAr, ar) => ({ fr, dr, 'dr-ar': drAr, ar });
 export const PLAN_PRO_TEXT = {
   titre_psy: t('🧠 Le plan du psychologue', '🧠 L-khitta dyal l-akhissa2i n-nafsi', '🧠 الخطة ديال الأخصائي النفسي', '🧠 خطة الأخصائي النفسي'),
-  titre_ortho: t('🗣️ Le plan de l’orthophoniste', '🗣️ L-khitta dyal l-ortofonist', '🗣️ الخطة ديال الأرطوفونيست', '🗣️ خطة أخصائي النطق'),
+  titre_ortho: t('🗣️ Le plan de l’orthophoniste', '🗣️ L-khitta dyal l-ortofonist', '🗣️ الخطة ديال أخصائي النطق', '🗣️ خطة أخصائي النطق'),
   message: t('Le message à apprendre : {mot}', 'R-risala li ghadi nt3ellmouha: {mot}', 'الرسالة اللي غادي نتعلموها: {mot}', 'الرسالة التي نتعلمها: {mot}'),
   message_note: t('Montrez cette image avant que ce soit trop difficile. Acceptez la demande tout de suite.', 'Werriw had t-tswira 9bel ma tes3ab l-7ala. 9eblou t-talab dghya.', 'وريو هاد التصويرة قبل ما تصعاب الحالة. قبلو الطلب دغيا.', 'أظهروا هذه الصورة قبل أن يصعب الأمر. اقبلوا الطلب فورا.'),
   avant: t('Avant : {liste}', 'Men 9bel: {liste}', 'من قبل: {liste}', 'قبل ذلك: {liste}'),

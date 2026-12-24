@@ -20,7 +20,7 @@ import { LANGS, htmlDirFor, ui } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { arabicText } from './ecran-arabe.js';
 import { ONBOARDING_KEY } from './onboarding.js';
-import { setStudyMode, spaceVisibleInStudy, ETUDE_NON_GARDEE } from './study-mode.js';
+import { setStudyMode, ETUDE_NON_GARDEE } from './study-mode.js';
 import { appuiLong, feuilleAppui } from './parent-lock.js';
 import {
   PROFILE_IDS, PROFILES, profileStrings, readUsageProfile, writeUsageProfile,
@@ -43,7 +43,7 @@ export function createProfileJourney(app) {
         // Lot X (L X-08) : porte adulte « Résumé pour le rendez-vous » (profils psy et ortho).
         if (state.parent !== true) return;
         const { openBriefScreen } = await import('./brief-view.js');
-        await openBriefScreen({ lang: state.lang });
+        if (state.parent === true) await openBriefScreen({ lang: state.lang }); // 11.10 : le cadenas a pu se fermer pendant le chargement
         return;
       }
       if (dest.id === 'seance') {
@@ -145,6 +145,7 @@ export function createProfileJourney(app) {
         h('ul', { class: 'profile-ready-list pro-card pro-card--soft' }, destinations.map((dest) => h('li', {},
           h('span', { class: 'profile-dest-icon', 'aria-hidden': 'true' }, appIcon(dest.icon, 16)),
           t[`dest_${dest.id}`]))),
+        h('p', { class: 'note profile-ready-lock' }, t.readyLock),
         finishButton(t),
         h('div', { class: 'pro-banner pro-banner--ok onboarding-privacy', style: 'margin-top:10px' }, appIcon('shield', 16), t.privacy));
     }
@@ -201,26 +202,20 @@ export function createProfileJourney(app) {
   }
 
   // ---------- Accueil : les portes du profil professionnel ----------
+  // 11.10 (Aziz, 24/12) : cadenas fermé, l'écran est à l'enfant. Ce bloc n'existe que cadenas ouvert ; toutes ses portes sont alors ouvertes.
   function homeStrip() {
+    if (!state.parent) return null;
     const profileId = readUsageProfile();
     if (!PROFILES[profileId].pro) return null;
     const t = profileStrings(state.lang);
     const doors = profileHomeDoors(profileId);
     return h('section', { class: 'profile-home', 'data-profile': profileId, 'aria-label': t[`homeTitle_${profileId}`] },
       h('h2', { class: 'profile-home-title' }, appIcon(PROFILES[profileId].icon, 18), t[`homeTitle_${profileId}`]),
-      h('div', { class: 'profile-home-doors' }, doors.map((dest) => {
-        // Lot AL (A21-21) : en mode étude, une porte vers un espace caché reste fermée pour l'enfant.
-        const locked = (dest.adult || !spaceVisibleInStudy(dest.space)) && !state.parent;
-        return h('button', {
-          type: 'button', class: `profile-home-door${locked ? ' is-locked' : ''}`, 'data-dest': dest.id,
-          'aria-disabled': locked ? 'true' : null,
-          onclick: () => { if (!locked) void goTo(dest); },
-        },
-        h('span', { class: 'profile-dest-icon', 'aria-hidden': 'true' }, appIcon(dest.icon, 18)),
-        h('span', {}, t[`dest_${dest.id}`]),
-        locked ? h('span', { class: 'adult-door-lock', 'aria-hidden': 'true' }, appIcon('lock', 15)) : null);
-      })),
-      doors.some((dest) => dest.adult) && !state.parent ? h('p', { class: 'profile-home-note note' }, t.homeLocked) : null);
+      h('div', { class: 'profile-home-doors' }, doors.map((dest) => h('button', {
+        type: 'button', class: 'profile-home-door', 'data-dest': dest.id, onclick: () => { void goTo(dest); },
+      },
+      h('span', { class: 'profile-dest-icon', 'aria-hidden': 'true' }, appIcon(dest.icon, 18)),
+      h('span', {}, t[`dest_${dest.id}`])))));
   }
 
   // ---------- Mode adulte : la ligne « Profil de cet appareil · Changer » ----------
