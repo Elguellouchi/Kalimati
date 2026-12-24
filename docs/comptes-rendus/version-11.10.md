@@ -34,3 +34,6 @@ Une ronde ouvre chaque écran en mode adulte (profil Psy, deux touchers de profo
 ## Pas vérifié
 - Un vrai iPhone et un vrai Android.
 - Les textes arabes et darija, à relire : `TEXTES_A_RELIRE.csv`, 281 lignes.
+
+## Deux essais qui lisaient trop tôt
+Ils existaient avant la 11.10 et ne disaient rien de faux sur l'application. `tools/test-reponses-c.mjs` (réponse 51) attendait 30 ms fixes : sur une machine chargée, il échouait aussi sur la 11.09. `tools/e2e/lot-t-compteur.spec.mjs` (LT-14) lisait le nombre d'essais avant que la réponse soit rangée. Les deux attendent maintenant le bon état, avec les mêmes contrôles.

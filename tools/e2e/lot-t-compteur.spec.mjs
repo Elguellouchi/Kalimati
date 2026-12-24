@@ -296,7 +296,8 @@ test('LT-14 réponse 500 : un seul essai ce jour-là, statut gardé, code court 
   await startWithClock(page);
   await page.clock.runFor(25000);
   await expect.poll(() => counter.calls.length, { timeout: 8000 }).toBe(1);
-  await expect.poll(() => readInstallState(page).then((state) => state?.ouverture?.lastTryDay)).toBe('2026-12-17');
+  // Le jour est écrit AVANT l'envoi (réservation), le nombre d'essais APRÈS la réponse : on attend donc le second.
+  await expect.poll(() => readInstallState(page).then((state) => state?.ouverture?.tries)).toBe(1);
 
   const after = await readInstallState(page);
   expect(after.ouverture.status).toBe('a_envoyer');
@@ -602,7 +603,7 @@ test('LT-14 envoi différé après minuit : p_day reste le jour de l’événeme
   await startWithClock(page);
   await page.clock.runFor(25000);
   await expect.poll(() => counter.calls.length, { timeout: 8000 }).toBe(1);
-  await expect.poll(() => readInstallState(page).then((state) => state?.ouverture?.lastTryDay)).toBe('2026-12-17');
+  await expect.poll(() => readInstallState(page).then((state) => state?.ouverture?.tries)).toBe(1); // la réponse est rangée
 
   // Le lendemain, le serveur répond : le ping garde le jour de l'événement (17), pas celui de l'essai (18).
   counter.setResponse({ status: 200, body: 'null' });
