@@ -42,6 +42,11 @@ ok('L AG-04 — jamais de son demandé pour une carte sans mot arabe');
 // L AG-05 : « ختي / خويا » se dit avec deux sons enregistrés.
 const { morceauxDarija } = await import('../modules/morceaux-darija.js');
 assert.deepEqual(morceauxDarija('ختي / خويا', (x) => (/^(ختي|خويا)$/.test(x) ? `${x}.mp3` : null), []).map((x) => x.file), ['ختي.mp3', 'خويا.mp3']);
+// 11.07 : une étape « … 3 مرات » a son propre son, accepté par Aziz. Dans une phrase, elle garde ce son-là. Sans ce son, le chiffre est dit en darija.
+const connus = (...l) => (x) => (l.includes(x.replace(/[.!؟:،]+$/, '')) ? x.replace(/[.!؟:،]+$/, '') : null);
+const suite = 'كملت: نغسل وجهي 3 مرات. شنو ندير من بعد؟';
+assert.deepEqual(morceauxDarija(suite, connus('كملت', 'نغسل وجهي 3 مرات', 'نغسل وجهي تلاتة مرات', 'شنو ندير من بعد'), []).map((x) => x.file), ['كملت', 'نغسل وجهي 3 مرات', 'شنو ندير من بعد']);
+assert.deepEqual(morceauxDarija(suite, connus('كملت', 'نغسل وجهي تلاتة مرات', 'شنو ندير من بعد'), []).map((x) => x.file), ['كملت', 'نغسل وجهي تلاتة مرات', 'شنو ندير من بعد']);
 ok('L AG-05 — une carte à deux mots (sœur / frère) prend deux sons');
 
 // L AG-06 : la voix française ne parle jamais par défaut en darija ni en arabe. Faux téléphone : on note texte et langue.

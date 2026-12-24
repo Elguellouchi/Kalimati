@@ -73,7 +73,8 @@ const sons = new Set(Object.values(JSON.parse(read('voix/index.json')).dr).map(n
 const muettes = Object.keys(repli.STEPS_AR).map(phraseDarija).filter((dr) => dr && !sons.has(nu(dr)) && !EN_FABRICATION.has(dr));
 assert.deepEqual(muettes, [], 'étape en darija sans son enregistré');
 assert.deepEqual(routines.map(([fr, extra]) => repli.stepWord(fr, extra, 'dr')).filter((dr) => !sons.has(nu(dr)) && !EN_FABRICATION.has(dr)), [], 'étape d’une routine ou d’une suite d’images sans son enregistré');
-for (const dr of EN_FABRICATION) assert.ok(!sons.has(nu(dr)), `« ${dr} » a son son : le retirer de tools/voix-en-fabrication.json`);
+const acceptes = new Set(Object.values(JSON.parse(read('tools/sons-valides.json'))).map(([texte]) => nu(texte)));
+for (const dr of EN_FABRICATION) assert.ok(!acceptes.has(nu(dr)), `« ${dr} » a son son accepté : le retirer de tools/voix-en-fabrication.json`);
 ok(`L AI-06 — les étapes passées en darija ont leur son Achird (${EN_FABRICATION.size} textes en fabrication)`);
 assert.equal(cleDarija('  L’EAU  '), "l'eau");
 console.log('\n🎉 test-lot-ai : OK (6 vérifications).');

@@ -26,7 +26,7 @@ export const DARIJA = [
   ['Couper les 5 ongles de la première main (1 à 5)', 'نقطع ضفار اليد اللولة'], ["Couper les 5 ongles de l'autre main (6 à 10)", 'نقطع ضفار اليد الأخرى'],
   ['Couper les ongles des pieds si besoin', 'نقطع ضفار رجليا'], ['Passer la lime douce', 'نبرد ضفاري بشوية'], ['Jeter les petits bouts et laver mes mains', 'نلوح فالزبل ونغسل يديا'],
   ['Tirer la couverture', 'نجبد الملايا'], ['Poser le coussin', 'نحط المخدة'], ['Lisser avec les mains', 'نقاد الفراش بيديا'],
-  ['Prendre et mouiller ma brosse à dents', 'ناخد الشيتة د السنان ونفزكها'], ['Mettre un petit pois de dentifrice', 'ندير شوية د معجون الأسنان'],
+  ['Prendre et mouiller ma brosse à dents', 'ناخد الشيتة د السنان ونفزكها'], ['Mettre un petit pois de dentifrice', 'ندير شوية د معجون د السنان'],
   ['Brosser les dents du haut', 'نحك السنان د الفوق'], ['Brosser les dents du bas', 'نحك السنان د التحت'], ['Brosser les dents de devant et la langue', 'نحك السنان د القدام ولساني'],
   ['Cracher la mousse dans le lavabo', 'نبزق الرغوة فلافابو'], ["Rincer la bouche avec de l'eau", 'نشلل فمي بالما'], ['Rincer la brosse et essuyer ma bouche', 'نشلل الشيتة ونمسح فمي'],
   // Lot AJ : les 47 phrases relues par Aziz, avec son accord, le 22/12/2026 (hygiène, habits, chaussures, cartable, poupée, parcours).
@@ -42,9 +42,9 @@ export const DARIJA = [
   ['Ouvrir la chaussure', 'نحل الصباط'], ['Mettre le pied', 'ندخل رجلي'], ['Fermer le scratch', 'نسد السكراتش'],
   ['Ouvrir l’eau et mouiller mes mains', 'نحل الروبيني ونفزك يديا'], ['Mettre le savon', 'ندير الصابون فيدي'], ['Frotter les paumes ensemble', 'نحك يدي مع يدي'],
   ['Frotter le dos des mains et entre les doigts', 'نحك بين الصباع والفوق د يدي'], ['Bien sécher mes mains avec la serviette', 'ننشف يديا بالفوطة'], ['Mouiller mes mains ou mon gant à l’eau tiède', 'نفزك يديا ولا الفوطة بما دافي'],
-  ['Fermer les yeux et laver le coin des yeux', 'نسد عينيا ونمسحهم بشوية'], ['Laver le front, les joues et le menton', 'نغسل جبهتي وحناكي ودقني'], ['Nettoyer autour de la bouche et du nez', 'نغسل داير بفمي ونيفي'],
+  ['Fermer les yeux et laver le coin des yeux', 'نسد عينيا ونمسحهم بشوية'], ['Laver le front, les joues et le menton', 'نغسل جبهتي وحناكي ودقني'], ['Nettoyer autour de la bouche et du nez', 'نغسل جناب فمي ونيفي'],
   ['Tamponner mon visage avec la serviette', 'ننشف وجهي بالفوطة بشوية'], ['Sauter dans les cerceaux', 'ننقز فالدواور'], ['Ramper sous le tunnel', 'نحبي تحت النفق'],
-  ['Lancer la balle dans le panier', 'نرمي الكرة فالسلة'], ['Mettre le cahier', 'ندير الدفتر'], ['Mettre la trousse', 'ندير الطروس'],
+  ['Lancer la balle dans le panier', 'نرمي الكرة فالسلة'], ['Mettre le cahier', 'ندير الدفتر'], ['Mettre la trousse', 'ندير لاطروس'],
   ['Mettre le goûter', 'ندير الڭوتي'], ['Fermer le cartable', 'نسد المحفظة'],
   // Lot AK : nom de groupe et fins de jeu, faits seulement avec des mots d'Aziz déjà enregistrés (avant : arabe classique dit par le téléphone).
   ['Cuisine et vaisselle', 'كوزينة'], ['Le pied', 'رجل'], ['Un rond', 'دوّارة'],

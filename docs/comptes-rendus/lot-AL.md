@@ -93,11 +93,24 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 - Sans question à Aziz : نغسل جبهتي وحناكي ودقني, ننشف وجهي بالفوطة بشوية, رتب الخطوات (ses phrases du 22/12), نوجد الفوطة وحوايجي النقيين, نفزك شعري بما دافي.
 - « تم » devient « صافي » dans les textes darija seulement. L'arabe classique garde « تم ».
 - Une routine déjà rangée dans le téléphone prend les nouveaux mots à l'ouverture (`TEXTES_CORRIGES`, modules/ex-schedule.js).
-- 14 textes attendent leur son du 13e passage (`tools/voix-en-fabrication.json`). Ne pas publier avant.
+- Ses 14 textes ont leur son depuis le 13e passage (24/12).
 - « الخبز » : Aziz a dit le 23/12 à 23:35 l'avoir déjà écouté et validé. Le registre le note maintenant (871 sons).
 
+## Sons du 13e passage : routine, hygiène et autres phrases (24/12, 00:52)
+- Aziz a écouté 164 textes. 159 acceptés, 5 refusés. S'y ajoute نفطر, son d'origine choisi le 21/12 (« Achird essai 2 »).
+- 160 sons rangés à l'octet près : 1 031 sons acceptés dans `tools/sons-valides.json`. Aucun mot ne perd sa vraie voix.
+- Un même texte sous un autre identifiant prend le même son (24 copies).
+- « نغسل وجهي 3 مرات » et les autres étapes des ablutions ont leur son accepté. Dans « كملت: … شنو ندير من بعد؟ », l'application prenait un ancien son. Corrigé dans modules/morceaux-darija.js.
+- Mots d'Aziz (24/12, 00:55) : ندير شوية د معجون د السنان, ندير لاطروس. Proposition qu'il a acceptée : نغسل جناب فمي ونيفي. Le mot seul de la carte « Dentifrice » reste معجون الأسنان (sa réponse 52).
+
+## Sons à refaire : 14e passage
+- 6 lignes dans `tools/voix-en-fabrication.json` : les trois textes ci-dessus, نحك السنان د التحت, عاوني عافاك et « refroidir » (نبرد, dit « nberred »). Ne pas publier avant.
+- Pour ces six lignes, l'application dit encore un ancien son jamais accepté, ou la voix du téléphone.
+- La carte « Refroidir » reste écrite نبرد, sans le signe qui double le « r » : `tools/import-lexique.mjs` refuse d'écrire le lexique sans la liste privée des prénoms, absente d'ici.
+- Routine et hygiène : 21 petits sons autour des étapes sont anciens, sans accord noté d'Aziz (« كملت », « شنو ندير من بعد؟ », les chiffres de 1 à 10…). Liste : « ROUTINE_SONS_NON_ACCEPTES.csv » (dossier partagé, choix-74).
+
 ## Sons qui manquent encore
-- Darija : aucun dans la liste des réponses d'Aziz. Les 134 jeux, ouverts huit fois chacun dans une page simulée, ne demandent plus la voix du téléphone.
+- Darija : les trois textes changés le 24/12, ci-dessus. Les 134 jeux, ouverts huit fois chacun dans une page simulée, ne demandent plus la voix du téléphone.
 - Français : 9 textes (autre voix, lot à part), dont les quatre formes des deux cases d'humeur.
 - Les textes encore en arabe classique dans le mode darija (224, tableau « ARABE_CLASSIQUE_PAR_ECRAN ») ne sont pas dans ce lot.
 - La liste : « SONS_ENCORE_ABSENTS.csv » (dossier partagé, choix-74).

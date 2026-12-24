@@ -5,7 +5,7 @@
 // Usage : node tools/test-reponses-g.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EN_ATTENTE, enAttente } from './consignes-en-attente.mjs';
+import { ACCEPTES, EN_ATTENTE, enAttente } from './consignes-en-attente.mjs';
 import { dodo, entendu, garder, lire, ouvrirLApplication } from './page-factice.mjs';
 
 const M = (f) => import(`../modules/${f}.js`);
@@ -78,12 +78,11 @@ await essai(25, 'la phrase du parent et ce qui est rangé dans le téléphone ne
   garder('stories', undefined);
 });
 
-await essai('24 et 28', 'les textes qui attendent leur son : liste fermée, chacun vraiment utilisé, aucun déjà enregistré', () => {
-  const code = ['atelier-demo', 'content', 'contenu-arabe', 'ex-academic', 'ex-hygiene', 'ex-i18n', 'ex-online', 'ex-schedule', 'friends', 'phrases-darija', 'schedule-changements', 'section-i18n', 'section-i18n-dr-ar', ...Array.from({ length: 11 }, (_, i) => `textes-ar-${i + 1}`)]
+await essai('24 et 28', 'les textes qui attendent leur son : liste fermée, chacun vraiment utilisé, aucun déjà accepté', () => {
+  const code = ['atelier-demo', 'content', 'contenu-arabe', 'ex-academic', 'ex-hygiene', 'ex-i18n', 'ex-online', 'ex-schedule', 'friends', 'lexique-words-4', 'phrases-darija', 'schedule-changements', 'section-i18n', 'section-i18n-dr-ar', ...Array.from({ length: 11 }, (_, i) => `textes-ar-${i + 1}`)]
     .map((f) => lire(`modules/${f}.js`)).join('\n').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"()]/g, ' ').replace(/\s+/g, ' ');
-  const sons = new Set(Object.values(JSON.parse(lire('voix/index.json')).dr));
   assert.equal(new Set(EN_ATTENTE).size, EN_ATTENTE.length); assert.deepEqual(EN_ATTENTE.filter((t) => !code.includes(t)), [], 'textes de la liste que l’application ne montre plus');
-  assert.deepEqual(EN_ATTENTE.filter((t) => sons.has(t)), [], 'sons arrivés : retirer la ligne de tools/voix-en-fabrication.json');
+  assert.deepEqual(EN_ATTENTE.filter((t) => ACCEPTES.has(t)), [], 'sons acceptés arrivés : retirer la ligne de tools/voix-en-fabrication.json');
 });
 
 // ---------- 24, 26, 28. Tout ce que l'application peut dire ou écrire, par langue ----------

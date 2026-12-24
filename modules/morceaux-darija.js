@@ -51,7 +51,10 @@ export function morceauxDarija(text, find, noms = nomsProfil()) {
   const said = numbersInDarija(text);
   const whole = find(text) || find(said);
   if (whole) return [{ said: text, file: whole }];
-  const parts = said.split(/(?<=[.!?؟،؛:…])\s+|\s*[«»"]\s*|\s+[—–/-]\s+/).map((x) => x.trim()).filter((x) => PAROLE.test(x)).flatMap((x) => (find(x) ? [x] : sansNoms(x, noms)));
+  // 11.07 : « نغسل وجهي 3 مرات » a son propre son. Au milieu d'une phrase aussi, le morceau garde ce son-là, sinon le chiffre est dit en darija.
+  const couper = (t) => t.split(/(?<=[.!?؟،؛:…])\s+|\s*[«»"]\s*|\s+[—–/-]\s+/).map((x) => x.trim()).filter((x) => PAROLE.test(x));
+  const ecrits = couper(String(text || ''));
+  const parts = couper(said).map((x, i, tous) => (ecrits.length === tous.length && find(ecrits[i]) ? ecrits[i] : x)).flatMap((x) => (find(x) ? [x] : sansNoms(x, noms)));
   const out = [];
   for (const part of parts) {
     const file = find(part);

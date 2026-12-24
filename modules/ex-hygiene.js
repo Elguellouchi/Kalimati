@@ -43,7 +43,7 @@ export const HYGIENE_ROUTINES = [
     sensoryTip: 'Adaptation sensorielle : dentifrice au goût doux ou sans menthe forte, brosse souple, eau tiède et miroir à hauteur d’enfant.',
     steps: [
       ['prendre', '🪥', 'Prendre ma brosse à dents et la mouiller', 'Nakhoud chita d snan w nfezzegha', 'ناخد الشيتة د السنان ونفزكها'],
-      ['dentifrice', '🧴', 'Mettre un petit pois de dentifrice', 'Ndir chwiya d ma3joun l-asnan', 'ندير شوية د معجون الأسنان'],
+      ['dentifrice', '🧴', 'Mettre un petit pois de dentifrice', 'Ndir chwia d ma3joun d s-snan', 'ندير شوية د معجون د السنان'],
       ['haut', '🦷', 'Brosser les dents du haut (gauche et droite)', 'N7okk snan lfou9', 'نحك السنان د الفوق', 20],
       ['bas', '😁', 'Brosser les dents du bas (gauche et droite)', 'N7okk snan lte7t', 'نحك السنان د التحت', 20],
       ['devant', '👄', 'Brosser les dents de devant et la langue', 'N7okk snan l9oddam w lsani', 'نحك السنان د القدام ولساني', 15],
@@ -147,7 +147,7 @@ export const HYGIENE_ROUTINES = [
       ['eau_tiede', '💧', 'Ouvrir l’eau tiède et mouiller mes mains ou mon gant', 'Nfezzeg idiya wla l fouta b ma dafi', 'نفزك يديا ولا الفوطة بما دافي'],
       ['yeux', '😌', 'Fermer les yeux et laver doucement le coin des yeux', 'Nsedd 3iniya w nmse7hom b chwiya', 'نسد عينيا ونمسحهم بشوية'],
       ['front_joues', '😊', 'Passer l’eau sur le front, les joues et le menton', 'Nghsel jbehti w 7naki w de9ni', 'نغسل جبهتي وحناكي ودقني'],
-      ['bouche_nez', '👄', 'Nettoyer autour de la bouche et du nez', 'Nghsel dayer b fmmi w nifi', 'نغسل داير بفمي ونيفي'],
+      ['bouche_nez', '👄', 'Nettoyer autour de la bouche et du nez', 'Neghssel jnab fommi w nifi', 'نغسل جناب فمي ونيفي'],
       ['fermer_v', '🚰', 'Fermer le robinet', 'Nsedd robini', 'نسد الروبيني'],
       ['tamponner', '🧖‍♀️', 'Tamponner mon visage avec ma serviette douce', 'Nnechef wejhi b l fouta b chwiya', 'ننشف وجهي بالفوطة بشوية'],
     ].map((s) => stepItem('visage', s)),
