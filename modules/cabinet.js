@@ -14,7 +14,7 @@ import * as db from '../db.js';
 import { h, btn, dayKey, svgNode } from './util.js';
 import { GOALS, SECTIONS } from './goals.js';
 import {
-  summaryOf, weatherBetween, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, isFutureDay, goalStateText,
+  summaryOf, weatherBetween, collectiveKpis, avsRows, seriesOf, shortDay, newFollowupCode, parseFollowupText, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, CODE_RE,
 } from './followup-schema.js';
 import { readFollowupFile } from './followup.js';
 import { loadProSession } from './pro-auth.js';
@@ -59,7 +59,8 @@ const cleanLabel = (value) => String(value || '').replace(/\p{Cc}/gu, ' ').repla
 function mergeCard(record, card) {
   const kept = record.snapshots.filter((snap) => snap.day !== card.day);
   // Un dossier revenu d'une sauvegarde peut avoir plus de 12 fiches : en recevoir une de plus n'en efface pas vingt.
-  const snapshots = [...kept, card].sort((a, b) => a.day.localeCompare(b.day)).slice(-Math.max(MAX_SNAPSHOTS, record.snapshots.length));
+  const complete = completerDetails(card, record.snapshots.find((snap) => snap.day === card.day)); // Lot AM : fiche « psychologue » puis « orthophoniste » le même jour
+  const snapshots = [...kept, complete].sort((a, b) => a.day.localeCompare(b.day)).slice(-Math.max(MAX_SNAPSHOTS, record.snapshots.length));
   return { ...record, snapshots, updatedDay: [record.updatedDay, card.day].filter(Boolean).sort().pop() || card.day };
 }
 
@@ -450,6 +451,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const ageLine = latest.ageBand ? `${latest.ageBand}` : 'Tranche d’âge non renseignée';
     const since = monthOf(record.createdDay) ? ` · suivi depuis ${monthOf(record.createdDay)}` : '';
     const espace = espaceOuvert();
+    const detaillee = cardDeLEspace(record, espace) || latest; // la dernière fiche faite pour ce métier
     const tabs = [
       ['apercu', 'Aperçu'],
       ...(espace === 'psy' ? [['comportements', 'Comportements']] : [['communication', 'Communication'], ['sons', 'Sons']]),
@@ -481,11 +483,12 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       barreEspaces(),
       tabBar,
       messageLine(),
+      detaillee.day !== latest.day ? h('p', { class: 'note' }, `Le détail de cet espace vient de la fiche du ${shortDay(detaillee.day)}. La dernière fiche, du ${shortDay(latest.day)}, ne le porte pas.`) : null,
       record.codeRecu ? h('p', { class: 'note' }, `Dossier séparé de ${record.codeRecu}. Donnez le code ${record.code} à la famille : ses prochaines fiches arriveront ici.`) : null,
-      ...(patientTab === 'apercu' ? [bilanBox(espace, record, latest), ...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planOf(record, latest)] : []),
-      ...(patientTab === 'comportements' ? comportementsTab({ record: () => record, card: latest, garderPro: garderPro(record) }) : []),
-      ...(patientTab === 'communication' ? communicationTab({ card: latest }) : []),
-      ...(patientTab === 'sons' ? sonsTab({ card: latest }) : []),
+      ...(patientTab === 'apercu' ? [bilanBox(espace, record, detaillee), ...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planOf(record, latest)] : []),
+      ...(patientTab === 'comportements' ? comportementsTab({ record: () => record, card: detaillee, garderPro: garderPro(record) }) : []),
+      ...(patientTab === 'communication' ? communicationTab({ card: detaillee }) : []),
+      ...(patientTab === 'sons' ? sonsTab({ card: detaillee }) : []),
       ...(patientTab === 'objectifs' ? [echelleBox({ record: () => record, card: latest, garderPro: garderPro(record) }), goalsBox(latest)] : []),
       ...(patientTab === 'seances' ? [seancesTab(record, latest, summary, weather)] : []),
       ...(patientTab === 'notes' ? [languageBox(latest), proRightsBox(proUi(), record)] : []),
@@ -656,7 +659,7 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
         ? mergeCard(existing, card)
         : { code, label: `Enfant ${nextChildNumber(patients)}`, labelIsPlaceholder: true, emoji: avatarFor(code), createdDay: dayKey(), updatedDay: card.day, snapshots: [card], ...(code === recue.code ? {} : { codeRecu: recue.code }) };
       if (existing?.codeRecu && recue.code === code) delete record.codeRecu; // la famille utilise maintenant le nouveau code
-      if (!record.snapshots.includes(card)) throw new Error('Cette fiche est plus ancienne que toutes celles du dossier, déjà complet : elle n’a pas été ajoutée.');
+      if (!record.snapshots.some((snap) => snap.day === card.day)) throw new Error('Cette fiche est plus ancienne que toutes celles du dossier, déjà complet : elle n’a pas été ajoutée.');
       await db.putFollowup(record);
       await reload();
       go({ name: 'patient', code }, `✅ Fiche du ${shortDay(card.day)} importée pour ${record.label} (${code}).`);

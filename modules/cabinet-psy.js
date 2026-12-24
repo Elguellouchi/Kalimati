@@ -15,7 +15,7 @@ import { barresSemaines, choixGarde, comparaison, essaisPlan, ligneBilan, partie
 const nomDe = (liste, id) => liste.find((item) => item.id === id)?.label || id;
 const lignesDe = (liste, comptes, max = 6) => Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, max).map(([id, n]) => [nomDe(liste, id), n]);
 const NOMS_MOMENTS = { morning: 'Matin', noon: 'Midi', afternoon: 'Après-midi', evening: 'Soir et nuit' };
-const NOMS_FORCE = ['Légère', 'Moyenne', 'Forte', 'Danger']; // les quatre forces du journal ABC
+const NOMS_FORCE = ['Légère', 'Modérée', 'Forte', 'Danger']; // les quatre forces du journal ABC
 const NOMS_LIEUX = { home: '🏠 Maison', school: '🏫 École', clinic: '🧩 Cabinet' };
 const pluriel = (n, un, des) => `${n} ${n > 1 ? des : un}`;
 

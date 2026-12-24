@@ -1,17 +1,20 @@
 // cabinet-espaces.js — Lot AM (v11.08) : les deux espaces du cabinet, Psy et orthophoniste. Mêmes dossiers, même code par enfant, deux regards.
 // Rôle : quel espace est ouvert, le bouton pour changer, et les petites pièces communes (comparaison, tableau, graphique, choix gardés).
-// Dépendances : util.js, fiche-detail.js, profile-data.js, brief-data.js, followup-schema.js.
+// Dépendances : util.js, fiche-detail.js, profile-data.js, brief-data.js, followup-schema.js, error-log.js.
 // API exportée : ESPACES, espaceOuvert, ouvrirEspace, bascule, comparaison, semaineEnCours, ligneBilan, barresSemaines, sansDetail, pastilles, choixGarde, essaisPlan, partieRepliee.
 // État partagé : l'espace choisi, gardé sur cet appareil (clé « cabinetEspace »), jamais envoyé.
-// Journal erreurs : aucun.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME (choix d'espace pas gardé).
 // Tests : tools/test-lot-am.mjs, tools/e2e/lot-am-espaces.spec.mjs.
 import { h, svgNode } from './util.js';
 import { comparer, ROLES_PRO } from './fiche-detail.js';
 import { readUsageProfile } from './profile-data.js';
 import { weekKeyOfDay, weekStartOf } from './brief-data.js';
 import { shortDay } from './followup-schema.js';
+import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const CLE = 'cabinetEspace';
+let choixDuMoment = '';
+const warn = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'cabinet-espaces.js', sev: 'warn' });
 export const ESPACES = {
   psy: { nom: 'Espace Psy', bouton: '🧠 Espace Psy', sous: 'Comportements, sommeil, plan pour la maison', qui: '« Psychologue »' },
   ortho: { nom: 'Espace orthophoniste', bouton: '🗣️ Espace orthophoniste', sous: 'Messages, mots, sons, exercice pour la maison', qui: '« Orthophoniste »' },
@@ -20,15 +23,16 @@ export const ESPACES = {
 // Le profil de l'appareil ouvre son espace. Un choix fait à la main reste, tant que le profil ne change pas.
 export function espaceOuvert() {
   const profil = readUsageProfile();
-  let choix = '';
-  try { choix = globalThis.KalimatiStorage?.getItem(CLE) || ''; } catch { choix = ''; }
+  let choix = choixDuMoment;
+  try { choix ||= globalThis.KalimatiStorage?.getItem(CLE) || ''; } catch (error) { warn('espace_read_failed', error); }
   const [role, pour] = String(choix).split('|');
   if (ROLES_PRO.includes(role) && pour === profil) return role;
   return profil === 'ortho' ? 'ortho' : 'psy';
 }
 export function ouvrirEspace(role) {
   if (!ROLES_PRO.includes(role)) return;
-  try { globalThis.KalimatiStorage?.setItem(CLE, `${role}|${readUsageProfile()}`); } catch { /* sans mémoire, l'espace du profil revient à la prochaine ouverture */ }
+  choixDuMoment = `${role}|${readUsageProfile()}`; // vaut tout de suite, même si le téléphone ne garde rien
+  try { globalThis.KalimatiStorage?.setItem(CLE, choixDuMoment); } catch (error) { warn('espace_not_saved', error); }
 }
 
 export function bascule(actuel, onChange) {

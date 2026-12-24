@@ -20,7 +20,7 @@ import { visualKeyOf } from '../data.js';
 const warn = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'plan-famille.js', sev: 'warn' });
 const jourMois = (day) => `${day.slice(8)}/${day.slice(5, 7)}`;
 // L'image que l'enfant connaît déjà (la carte de sa grille, avec la photo de la famille s'il y en a une) ; sinon le dessin de Kalimati.
-const CARTES_MESSAGE = { help: ['c-base-aide-moi', '🤝'], break: ['c-besoins-pause', '⏸️'], wait: ['c-base-attends', '⏳'], done: ['c-base-fini', '✋'], calm: ['c-besoins-calme', '🤫'], want: ['c-base-je-veux', '🙋'] };
+const CARTES_MESSAGE = new Map([['help', 'c-base-aide-moi', '🤝'], ['break', 'c-besoins-pause', '⏸️'], ['wait', 'c-base-attends', '⏳'], ['done', 'c-base-fini', '✋'], ['calm', 'c-besoins-calme', '🤫'], ['want', 'c-base-je-veux', '🙋']].map(([id, ...reste]) => [id, reste]));
 async function vignette(id, emoji, nom) {
   const card = await db.getCard(id).catch(() => null);
   return h('li', { class: 'plan-pro-vignette' }, renderVisual({ ...(card ? { visualKey: visualKeyOf(card), gram: card.gram, lexicon: card.lexicon } : {}), emoji: card?.emoji || emoji, label: card?.fr || nom }, { button: false }), h('span', {}, nom));
@@ -28,7 +28,7 @@ async function vignette(id, emoji, nom) {
 async function vignettes(role, pro, { mots, langue }) {
   const script = getDarijaScript();
   const choix = role === 'psy'
-    ? (pro.message ? [[...CARTES_MESSAGE[pro.message], planProT(`msg_${pro.message}`, langue, script).replace(/[«»]/g, '').trim()]] : [])
+    ? (pro.message ? [[...CARTES_MESSAGE.get(pro.message), planProT(`msg_${pro.message}`, langue, script).replace(/[«»]/g, '').trim()]] : [])
     : (pro.mots || []).map((id) => [id, mots?.get(id)?.emoji, nomDuMot(mots, id, langue, script, { image: false })]).filter(([, , nom]) => nom);
   return choix.length ? h('ul', { class: 'plan-pro-vignettes' }, await Promise.all(choix.map((un) => vignette(...un)))) : null;
 }

@@ -1,7 +1,7 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
 // Dépendances : brief-data.js (Lot X : résumé facultatif de la fiche), fiche-detail.js (Lot AM : détail facultatif pour le psychologue et l'orthophoniste).
-// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, recentAutonomy, latestCard, previousCard, isFutureDay, goalStateText, sectionAverages…
+// API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, recentAutonomy, latestCard, previousCard, cardDeLEspace, completerDetails, isFutureDay, goalStateText, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : couvert par les e2e généraux.
@@ -242,6 +242,15 @@ const usableCards = (record) => {
 };
 export const latestCard = (record) => usableCards(record).at(-1) || null;
 export const previousCard = (record) => usableCards(record).at(-2) || null;
+
+// Lot AM : la famille peut envoyer une fiche au psychologue, puis une à l'orthophoniste. Chaque espace lit la dernière fiche qui porte son détail…
+const PART = { psy: 'abc', ortho: 'ortho' };
+export const cardDeLEspace = (record, role) => [...usableCards(record)].reverse().find((card) => card[PART[role]]?.detail) || null;
+// … et deux fiches du même jour se complètent : la deuxième n'efface pas le détail que seule la première portait.
+export function completerDetails(card, memeJour) {
+  const manque = Object.values(PART).filter((part) => !card[part]?.detail && memeJour?.[part]?.detail);
+  return manque.length ? { ...card, ...Object.fromEntries(manque.map((part) => [part, { ...card[part], detail: memeJour[part].detail }])) } : card;
+}
 
 // Lot AL (A07-14) : autonomie des 28 jours de la fiche (card.days), pesée par le nombre d'essais. null = aucun essai noté.
 // Le chiffre de la fiche, lui, compte tous les essais depuis le début : un mois difficile n'y changeait presque rien.

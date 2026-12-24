@@ -18,7 +18,7 @@ const NOMS_SITUATIONS = { mand: '🤝 Demander de l’aide', refusal: '🙅 Refu
 const NOMS_TYPES = { person: 'Personnes', verb: 'Verbes', noun: 'Noms', adj: 'Adjectifs', social: 'Mots sociaux' };
 const NOMS_LIEUX = { maison: '🏠 Maison', ecole: '🏫 École', cabinet: '🧩 Cabinet' };
 const NOMS_ACTIVITES = { repas: 'Repas', jeu_libre: 'Jeu libre', livre: 'Livre', bain: 'Bain', autre: 'Autre' };
-const COLONNES_SON = [['debut', 'Début'], ['milieu', 'Milieu'], ['fin', 'Fin'], ['mot', 'Mot entier']];
+const COLONNES_SON = [['debut', 'Au début'], ['milieu', 'Au milieu'], ['fin', 'À la fin'], ['mot', 'Mot entier']];
 const virgule = (n) => (n === null ? '—' : String(n).replace('.', ','));
 const parMinute = (n, secondes) => virgule(Math.round((600 * n) / secondes) / 10);
 const parJour = (n, jours) => (jours ? virgule(Math.round((10 * n) / jours) / 10) : '—');

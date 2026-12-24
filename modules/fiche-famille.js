@@ -47,12 +47,10 @@ export function motsDeLaFiche(cards, lexique = []) {
     out.set(cle, mot);
     parId.set(id, mot);
   }
-  // Une carte supprimée depuis : son numéro dit encore quel mot de Kalimati c'était.
+  // Une carte supprimée depuis : son numéro dit encore quel mot de Kalimati c'était. Et le même mot a pu être noté sous son numéro du lexique (w-…).
   for (const [id, connu] of usine) {
-    if (parId.has(id)) continue;
-    const mot = { id, fonction: 'non classé', role: connu.role, famille: false };
-    out.set(id, mot);
-    out.set(`w-${id.slice(2)}`, mot);
+    const mot = parId.get(id) || { id, fonction: 'non classé', role: connu.role, famille: false };
+    for (const cle of [id, `w-${id.slice(2)}`]) if (!out.has(cle)) out.set(cle, mot);
   }
   return out;
 }

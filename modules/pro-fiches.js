@@ -7,7 +7,7 @@
 //   sameCard, mergeServerCard.
 // État partagé : aucun. Journal erreurs : aucun.
 // Tests : tools/test-pro-backend.mjs, tools/test-lot-al-a05.mjs.
-import { normalizeFollowup } from './followup-schema.js';
+import { completerDetails, normalizeFollowup } from './followup-schema.js';
 
 export const MAX_SNAPSHOTS = 12;
 const SNAPSHOT_ALLOWED = new Set([
@@ -45,7 +45,8 @@ export function mergeSnapshotIntoRecord(record, card) {
   const base = record && typeof record === 'object' ? record : {};
   const snapshots = Array.isArray(base.snapshots) ? base.snapshots : [];
   const kept = snapshots.filter((snap) => snap && snap.day !== card.day);
-  const nextSnapshots = [...kept, card].sort((a, b) => String(a.day).localeCompare(String(b.day))).slice(-MAX_SNAPSHOTS);
+  const complete = completerDetails(card, snapshots.find((snap) => snap && snap.day === card.day)); // Lot AM
+  const nextSnapshots = [...kept, complete].sort((a, b) => String(a.day).localeCompare(String(b.day))).slice(-MAX_SNAPSHOTS);
   const updatedDay = [base.updatedDay, card.day].filter(Boolean).sort().pop() || card.day;
   return { ...base, snapshots: nextSnapshots, updatedDay };
 }
