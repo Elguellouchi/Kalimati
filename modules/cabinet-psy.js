@@ -10,7 +10,7 @@ import { SETTING_EVENTS, ANTECEDENTS, BEHAVIORS, CONSEQUENCES, REPLACEMENTS, FUN
 import { MOMENTS, LIEUX } from './fiche-detail.js';
 import { shortDay } from './followup-schema.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { barresSemaines, choixGarde, comparaison, essaisPlan, ligneBilan, partieRepliee, pastilles, sansDetail, semaineEnCours } from './cabinet-espaces.js';
+import { barresSemaines, choixGarde, comparaison, essaisPlan, ligneBilan, paires, partieRepliee, pastilles, sansDetail, semaineEnCours } from './cabinet-espaces.js';
 
 const nomDe = (liste, id) => liste.find((item) => item.id === id)?.label || id;
 const lignesDe = (liste, comptes, max = 6) => Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, max).map(([id, n]) => [nomDe(liste, id), n]);
@@ -81,9 +81,9 @@ function unComportement(row, record, garderPro, ouvert) {
       h('div', {}, h('h4', {}, 'Ce jour-là'), pastilles(lignesDe(SETTING_EVENTS, row.contexte)))) : null,
     row.n ? h('dl', { class: 'esp-bilan' },
       ligneBilan('Durée moyenne', duree(row.duree), row.durees ? `sur ${pluriel(row.durees, 'moment chronométré', 'moments chronométrés')}` : ''),
-      ligneBilan('Force', force.length ? force.map(([nom, n]) => `${nom} : ${n}`).join(' · ') : '—'),
-      ligneBilan('Message utilisé à la place', lignesDe(REPLACEMENTS, row.remplace).map(([nom, n]) => `${nom} : ${n}`).join(' · ') || 'pas encore observé'),
-      famille.length ? ligneBilan('Impression de la famille', famille.map(([nom, n]) => `${nom} : ${n}`).join(' · '), '', 'C’est une impression, pas une conclusion.') : null) : null,
+      ligneBilan('Force', paires(force)),
+      ligneBilan('Message utilisé à la place', paires(lignesDe(REPLACEMENTS, row.remplace), 'pas encore observé')),
+      famille.length ? ligneBilan('Impression de la famille', paires(famille), '', 'C’est une impression, pas une conclusion.') : null) : null,
     maLecture(record, row.id, garderPro));
 }
 

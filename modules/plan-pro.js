@@ -27,7 +27,7 @@ const t = (fr, dr, drAr, ar) => ({ fr, dr, 'dr-ar': drAr, ar });
 export const PLAN_PRO_TEXT = {
   titre_psy: t('🧠 Le plan du psychologue', '🧠 L-khitta dyal l-akhissa2i n-nafsi', '🧠 الخطة ديال الأخصائي النفسي', '🧠 خطة الأخصائي النفسي'),
   titre_ortho: t('🗣️ Le plan de l’orthophoniste', '🗣️ L-khitta dyal l-ortofonist', '🗣️ الخطة ديال الأرطوفونيست', '🗣️ خطة أخصائي النطق'),
-  message: t('Le message à apprendre : {mot}', 'L-message li ghadi nt3ellmouh: {mot}', 'الميساج اللي غادي نتعلموه: {mot}', 'الرسالة التي نتعلمها: {mot}'),
+  message: t('Le message à apprendre : {mot}', 'R-risala li ghadi nt3ellmouha: {mot}', 'الرسالة اللي غادي نتعلموها: {mot}', 'الرسالة التي نتعلمها: {mot}'),
   message_note: t('Montrez cette image avant que ce soit trop difficile. Acceptez la demande tout de suite.', 'Werriw had t-tswira 9bel ma tes3ab l-7ala. 9eblou t-talab dghya.', 'وريو هاد التصويرة قبل ما تصعاب الحالة. قبلو الطلب دغيا.', 'أظهروا هذه الصورة قبل أن يصعب الأمر. اقبلوا الطلب فورا.'),
   avant: t('Avant : {liste}', 'Men 9bel: {liste}', 'من قبل: {liste}', 'قبل ذلك: {liste}'),
   apres: t('Pendant et après : {liste}', 'Felwe9t w men be3d: {liste}', 'فالوقت ومن بعد: {liste}', 'أثناء ذلك وبعده: {liste}'),
@@ -67,7 +67,7 @@ export const PLAN_PRO_TEXT = {
   ap_accepter: t('accepter tout de suite la bonne demande', 'n9eblou dghya t-talab l-mezyan', 'نقبلو دغيا الطلب المزيان', 'نقبل الطلب المناسب فورا'),
   ap_peu_mots: t('parler peu, d’une voix douce', 'nhedrou 9lil b sout hadi', 'نهضرو قليل بصوت هادي', 'نتكلم قليلا وبصوت هادئ'),
   ap_securite: t('éloigner ce qui peut blesser', 'nbe3dou dakchi li y9der ydr', 'نبعدو داكشي اللي يقدر يضر', 'نبعد ما قد يؤذي'),
-  ap_montrer_message: t('montrer l’image du message à apprendre', 'nwerriw t-tswira dyal l-message', 'نوريو التصويرة ديال الميساج', 'نشير إلى صورة الرسالة'),
+  ap_montrer_message: t('montrer l’image du message à apprendre', 'nwerriw t-tswira dyal r-risala', 'نوريو التصويرة ديال الرسالة', 'نشير إلى صورة الرسالة'),
   ap_rester: t('rester près de l’enfant, sans insister', 'nb9aw 7da t-tfel bla ma nzeyrou 3lih', 'نبقاو حدا الطفل بلا ما نزيرو عليه', 'نبقى قرب الطفل دون إلحاح'),
   ap_bravo_vite: t('dire bravo dès que ça va mieux', 'ngoulou bravo melli tet7essen l-7ala', 'نقولو برافو ملي تتحسن الحالة', 'نشجع الطفل حين يتحسن الوضع'),
   // Comportements, dits simplement à la famille.

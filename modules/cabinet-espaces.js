@@ -1,7 +1,7 @@
 // cabinet-espaces.js — Lot AM (v11.08) : les deux espaces du cabinet, Psy et orthophoniste. Mêmes dossiers, même code par enfant, deux regards.
 // Rôle : quel espace est ouvert, le bouton pour changer, et les petites pièces communes (comparaison, tableau, graphique, choix gardés).
 // Dépendances : util.js, fiche-detail.js, profile-data.js, brief-data.js, followup-schema.js, error-log.js.
-// API exportée : ESPACES, espaceOuvert, ouvrirEspace, bascule, comparaison, semaineEnCours, ligneBilan, barresSemaines, sansDetail, pastilles, choixGarde, essaisPlan, partieRepliee.
+// API exportée : ESPACES, espaceOuvert, ouvrirEspace, bascule, comparaison, semaineEnCours, paires, ligneBilan, barresSemaines, sansDetail, pastilles, choixGarde, essaisPlan, partieRepliee.
 // État partagé : l'espace choisi, gardé sur cet appareil (clé « cabinetEspace »), jamais envoyé.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (choix d'espace pas gardé).
 // Tests : tools/test-lot-am.mjs, tools/e2e/lot-am-espaces.spec.mjs.
@@ -52,10 +52,13 @@ const SENS = {
 export const semaineEnCours = (card) => new Date(`${card.day}T12:00:00`).getDay() !== 0;
 export const comparaison = (maintenant, avant) => SENS[comparer(maintenant, avant)];
 
+// Des noms suivis de leur nombre, chacun dans son morceau de texte : une phrase assemblée (« Évitement : 1 ») restait à moitié en français en arabe.
+export const paires = (lignes, vide = '—') => (lignes.length ? lignes.map(([nom, n]) => h('span', { class: 'esp-paire' }, h('span', {}, nom), ' ', h('b', {}, String(n)))) : [vide]);
+
 export function ligneBilan(titre, valeur, detail = '', suite = '') {
   return h('div', { class: 'esp-ligne' },
     h('dt', {}, titre),
-    h('dd', {}, h('strong', {}, String(valeur)), detail ? h('span', {}, detail) : null, suite ? h('small', {}, suite) : null));
+    h('dd', {}, h('strong', {}, Array.isArray(valeur) ? valeur : String(valeur)), detail ? h('span', {}, detail) : null, suite ? h('small', {}, suite) : null));
 }
 
 // La fiche reçue ne porte pas le détail de cet espace : dire comment l'obtenir, sans jamais montrer de zéro.

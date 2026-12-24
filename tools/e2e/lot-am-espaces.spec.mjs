@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { semerEspaces } from './graine-espaces.mjs';
-import { openTalkGrid, SANS_CACHES, disableOfflineCache, unlockParent, estRouge } from './support.mjs';
+import { HOME_TILE_TALK, openTalkGrid, SANS_CACHES, disableOfflineCache, unlockParent, estRouge } from './support.mjs';
 
 const MOT_FAMILLE = 'Doudoublanc'; // le mot ajouté par la famille inventée : il ne doit sortir nulle part
 
@@ -11,6 +11,9 @@ test.beforeEach(async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
+
+// Fermer et rouvrir : on attend l'accueil avant de garder le doigt sur le cadenas, sinon le bouton est redessiné sous le doigt.
+const rouvrir = async (page) => { await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible(); };
 
 const accueilAdulte = async (page) => {
   await page.locator('#spaces [data-space="home"]').click();
@@ -145,7 +148,7 @@ test('L AM-e2e b — deux espaces, un seul dossier : lecture du psychologue, son
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
   // Après fermeture : l'espace choisi et la lecture sont gardés.
-  await page.reload();
+  await rouvrir(page);
   await unlockParent(page);
   await accueilAdulte(page);
   await page.locator('.home-therapist').click();
@@ -218,19 +221,19 @@ test('L AM-e2e d — en arabe : les deux espaces et le partage, sans un mot de f
   await openTalkGrid(page);
   await page.evaluate(semerEspaces, { motDeLaFamille: 'دبدوب' });
   await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); await db.setSetting('lang', 'ar'); });
-  await page.reload();
+  await rouvrir(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await unlockParent(page);
   await page.evaluate(async () => {
     const charger = (p) => import(new URL(p, location.href).href);
     const [db, { buildFollowupCard }, { normalizeFollowup }] = await Promise.all([charger('db.js'), charger('modules/followup.js'), charger('modules/followup-schema.js')]);
-    const card = normalizeFollowup(JSON.parse(JSON.stringify(await buildFollowupCard({ pour: 'deux' }))));
+    const card = normalizeFollowup({ ...JSON.parse(JSON.stringify(await buildFollowupCard({ pour: 'deux' }))), code: 'KALI-7Q4M' });
     await db.putFollowup({ code: card.code, label: '', emoji: '🦊', createdDay: card.day, updatedDay: card.day, snapshots: [card] });
   });
   await accueilAdulte(page);
   await page.locator('.home-therapist').click();
   await page.locator('.cab-patient').click();
-  const francais = () => page.locator('.screen.cabinet').evaluate((box) => {
+  const francais = (ou = '.screen.cabinet') => page.locator(ou).evaluate((box) => {
     const permis = /\b(?:KALI-?\w*|ABC|ATEC|ABLLS-R|CAA|PDF|JSON|QR|KALI|[A-Z]\.\d+)\b/g;
     return [...box.querySelectorAll('*')].flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3 && el.getClientRects().length).map((n) => n.textContent.trim()))
       .filter((t) => /[A-Za-zÀ-ÿ]{3,}/.test(t.replace(permis, ' ')));
@@ -241,8 +244,22 @@ test('L AM-e2e d — en arabe : les deux espaces et le partage, sans un mot de f
       await page.locator('.cab-tab').nth(i).click();
       const toggle = page.locator('[data-lotaa="plan-toggle"]');
       if (i === 0 && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
-      await expect.poll(francais, { message: `${role}, onglet ${i + 1}` }).toEqual([]);
+      await expect.poll(() => francais(), { message: `${role}, onglet ${i + 1}` }).toEqual([]);
     }
   }
   expect(await page.locator('.screen.cabinet').evaluate((box) => getComputedStyle(box).direction)).toBe('rtl');
+  // La page à imprimer de chaque espace : le code, les nombres, et pas de français non plus.
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => { window.__imprime = 0; window.print = () => { window.__imprime += 1; }; });
+  for (const role of ['ortho', 'psy']) {
+    await page.locator(`.esp-bascule-btn[data-espace="${role}"]`).dispatchEvent('click');
+    await page.locator('.cab-tab').first().dispatchEvent('click');
+    await page.locator('.esp-imprimer').dispatchEvent('click');
+    await expect(page.locator('.print-area.esp-print')).toContainText('KALI-');
+    await expect(page.locator('.print-area.esp-print table').first()).toBeAttached();
+    await expect.poll(() => francais('.print-area.esp-print'), { message: `feuille ${role}` }).toEqual([]);
+    await expect.poll(() => page.evaluate(() => window.__imprime)).toBe(role === 'ortho' ? 1 : 2);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(page.locator('.print-area.esp-print')).toHaveCount(0);
+  }
 });

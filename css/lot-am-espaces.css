@@ -23,6 +23,9 @@
 .screen.cabinet .card-box .esp-pastilles + .note { margin-top: 10px; }
 .screen.cabinet .card-box h4 { margin-block: 14px 6px; }
 
+.esp-paire { display: inline-block; margin-inline-end: 12px; font-size: 16px; font-weight: 400; }
+.esp-paire b { font-weight: 800; font-variant-numeric: tabular-nums; }
+
 /* Un comportement, une carte. */
 .screen.cabinet .card-box + .card-box { margin-top: 12px; }
 .esp-comportement > * + * { margin-top: 10px; }
@@ -118,6 +121,7 @@
 @media print {
   .esp-print .esp-bilan { grid-template-columns: repeat(3, 1fr); }
   .esp-print .esp-ligne dd strong { font-size: 12pt; }
+  .esp-print .esp-paire { display: block; margin: 0; font-size: 9.5pt; }
   .esp-print table { width: 100%; margin: 8pt 0; border-collapse: collapse; }
   .esp-print :is(th, td) { border: 1px solid #999; padding: 4pt; font-size: 9.5pt; text-align: start; }
 }
