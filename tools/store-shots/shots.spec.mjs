@@ -80,10 +80,10 @@ for (const lang of ['fr', 'ar']) {
     await start(page, lang);
     await page.locator(TALK).dispatchEvent('click');
     await expect(cards(page).first()).toBeVisible();
-    // 11.07 : une vraie phrase, « Je veux » puis le premier mot de l'onglet Manger (2e onglet, FR et AR).
+    // 11.07 : une vraie phrase, « Je veux » puis le premier mot de l'onglet Jouer (4e onglet, FR et AR). Pas Manger : la 3e ligne montre « Mcdo », une marque.
     await cards(page).first().click();
     await page.waitForTimeout(500);
-    await page.locator('.tab[data-cat]').filter({ visible: true }).nth(1).click();
+    await page.locator('.tab[data-cat]').filter({ visible: true }).nth(3).click();
     await page.waitForTimeout(700);
     await cards(page).first().click();
     await page.waitForTimeout(500);
