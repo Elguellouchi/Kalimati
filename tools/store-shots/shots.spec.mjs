@@ -23,6 +23,10 @@ async function start(page, lang) {
   await page.goto('/');
   await expect(page.locator(TALK)).toBeVisible();
   await setSetting(page, 'lang', lang);
+  // 11.07 : depuis le Lot AL (A20-04), l'accueil de premier lancement revient tant qu'il n'est pas fini.
+  // Les captures montrent l'application en usage : on le marque fini, comme un parent qui l'a terminé.
+  await setSetting(page, 'onboardingDone', true);
+  await setSetting(page, 'onboardingPending', false);
   await page.reload();
   await expect(page.locator(TALK)).toBeVisible();
 }
@@ -76,11 +80,13 @@ for (const lang of ['fr', 'ar']) {
     await start(page, lang);
     await page.locator(TALK).dispatchEvent('click');
     await expect(cards(page).first()).toBeVisible();
-    // 11.07 : une vraie phrase (« Je veux » + « Encore »), plus « Je veux Oui Non ».
-    for (const i of [0, 3]) {
-      await cards(page).nth(i).click();
-      await page.waitForTimeout(500);
-    }
+    // 11.07 : une vraie phrase, « Je veux » puis le premier mot de l'onglet Manger (2e onglet, FR et AR).
+    await cards(page).first().click();
+    await page.waitForTimeout(500);
+    await page.locator('.tab[data-cat]').filter({ visible: true }).nth(1).click();
+    await page.waitForTimeout(700);
+    await cards(page).first().click();
+    await page.waitForTimeout(500);
     await shot(page, testInfo, lang, '02-parler');
   });
 
