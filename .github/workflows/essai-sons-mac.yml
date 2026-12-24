@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: silences-courts
+          ref: vitesse-2
           path: app
       - uses: actions/setup-node@v4
         with:
