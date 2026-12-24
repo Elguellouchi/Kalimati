@@ -1,0 +1,257 @@
+{
+ "note": "Quinzième passage : 21 petits textes autour de la routine.",
+ "textes": [
+  {
+   "cle": "t01",
+   "texte": "كملت",
+   "dire": "كملت",
+   "guide": "\"kemmelt\", I have finished. the m is doubled. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-3f9d7e8f"
+   ],
+   "fr": "J'ai fini  (devant l'étape faite)"
+  },
+  {
+   "cle": "t02",
+   "texte": "شنو ندير من بعد؟",
+   "dire": "شنو ندير من بعد؟",
+   "guide": "\"chnou ndir men be3d?\", what do I do next? (3 = a clear ع). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-dc2fcc05"
+   ],
+   "fr": "Qu'est-ce que je fais après ?"
+  },
+  {
+   "cle": "t03",
+   "texte": "اليوم غانديرو",
+   "dire": "اليوم غانديرو",
+   "guide": "\"l-youm ghandirou\", today we are going to do (gh = غ). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-199b91c0"
+   ],
+   "fr": "Aujourd'hui, on va faire"
+  },
+  {
+   "cle": "t04",
+   "texte": "تبديل!",
+   "dire": "تبديل!",
+   "guide": "\"tebdil!\", a change!. cheerful, not worried. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-12061129"
+   ],
+   "fr": "Changement !"
+  },
+  {
+   "cle": "t05",
+   "texte": "ندير الكاسك",
+   "dire": "ندير الكاسك",
+   "guide": "\"ndir l-casque\", I put on my headphones. \"casque\" exactly like the French word. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-c5fefc5e"
+   ],
+   "fr": "Mettre mon casque"
+  },
+  {
+   "cle": "t06",
+   "texte": "نحسب حتى لعشرة",
+   "dire": "نحسب حتى لعشرة",
+   "guide": "\"n7sseb 7ta l-3echra\", I count up to ten (3 = a clear ع; 7 = a strong breathy ح). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-a556b2e8"
+   ],
+   "fr": "Compter jusqu'à dix"
+  },
+  {
+   "cle": "t07",
+   "texte": "نشرب شوية د الما",
+   "dire": "نشرب شوية د الما",
+   "guide": "\"nechreb chwia d l-ma\", I drink a little water. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-6dbeeba9"
+   ],
+   "fr": "Boire un peu d'eau"
+  },
+  {
+   "cle": "t08",
+   "texte": "نسمع موسيقى",
+   "dire": "نسمع موسيقى",
+   "guide": "\"nesme3 mousi9a\", I listen to music (3 = a clear ع; 9 = a deep q, ق). One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-2e199472"
+   ],
+   "fr": "Écouter de la musique"
+  },
+  {
+   "cle": "t09",
+   "texte": "نهارك سالا",
+   "dire": "نهارك سالا",
+   "guide": "\"nharek sala\", your day is finished. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-dee2f065"
+   ],
+   "fr": "Ta journée est finie"
+  },
+  {
+   "cle": "t10",
+   "texte": "سالينا العشرة كاملين!",
+   "dire": "سالينا العشرة كاملين!",
+   "guide": "\"salina l-3echra kamlin!\", we have done all ten! (3 = a clear ع). happy. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-57638527"
+   ],
+   "fr": "On a fini les dix"
+  },
+  {
+   "cle": "t11",
+   "texte": "نقي",
+   "dire": "نقي",
+   "guide": "\"n9i\", clean (9 = a deep q, ق). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-decrire-propre"
+   ],
+   "fr": "propre  (Bravo, tout est propre)"
+  },
+  {
+   "cle": "t12",
+   "texte": "واحد",
+   "dire": "واحد",
+   "guide": "\"wa7ed\", one (7 = a strong breathy ح). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-un"
+   ],
+   "fr": "Le chiffre 1"
+  },
+  {
+   "cle": "t13",
+   "texte": "جوج",
+   "dire": "جوج",
+   "guide": "\"jouj\", two. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-deux"
+   ],
+   "fr": "Le chiffre 2"
+  },
+  {
+   "cle": "t14",
+   "texte": "تلاتة",
+   "dire": "تلاتة",
+   "guide": "\"tlata\", three. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-trois"
+   ],
+   "fr": "Le chiffre 3"
+  },
+  {
+   "cle": "t15",
+   "texte": "ربعة",
+   "dire": "ربعة",
+   "guide": "\"reb3a\", four (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-quatre"
+   ],
+   "fr": "Le chiffre 4"
+  },
+  {
+   "cle": "t16",
+   "texte": "خمسة",
+   "dire": "خمسة",
+   "guide": "\"khemssa\", five (kh = خ). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-cinq"
+   ],
+   "fr": "Le chiffre 5"
+  },
+  {
+   "cle": "t17",
+   "texte": "ستة",
+   "dire": "ستة",
+   "guide": "\"setta\", six. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-six"
+   ],
+   "fr": "Le chiffre 6"
+  },
+  {
+   "cle": "t18",
+   "texte": "سبعة",
+   "dire": "سبعة",
+   "guide": "\"seb3a\", seven (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-sept"
+   ],
+   "fr": "Le chiffre 7"
+  },
+  {
+   "cle": "t19",
+   "texte": "تمنية",
+   "dire": "تمنية",
+   "guide": "\"tmenya\", eight. One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-huit"
+   ],
+   "fr": "Le chiffre 8"
+  },
+  {
+   "cle": "t20",
+   "texte": "تسعود",
+   "dire": "تسعود",
+   "guide": "\"tes3oud\", nine (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "dit-f545cd9a"
+   ],
+   "fr": "Le chiffre 9"
+  },
+  {
+   "cle": "t21",
+   "texte": "عشرة",
+   "dire": "عشرة",
+   "guide": "\"3echra\", ten (3 = a clear ع). One single breath, no gap inside the word",
+   "groupe": "mot",
+   "son": false,
+   "ids": [
+    "w-nombres-dix"
+   ],
+   "fr": "Le chiffre 10"
+  }
+ ]
+}
