@@ -26,7 +26,7 @@ Le détail, réponse par réponse, est dans « BILAN_74_REPONSES » (dossier par
 - **Cahier de vie** : une page par jour ; l'ancienne page est gardée.
 - **Papiers** : le prénom quitte les deux comptes rendus imprimés et les noms de fichiers.
 - 50 anciens sons retirés (réponse 7). Les 486 sons acceptés n'ont pas bougé.
-- Les textes qui attendent un son d'Achird ne sont pas dans cette version : ils sont sur la branche `sons-en-attente-11.07`, à ne pas réunir avant l'écoute d'Aziz.
+- Les textes qui attendaient un son d'Achird sont dans cette version depuis le 24/12 : Aziz a écouté et accepté chaque son (10e au 15e passage, plus bas).
 
 ## Exigences faites
 - Code de l'application lu en entier, ligne par ligne, avec un registre par tranche : 1 206 points, plus 29 dans les listes de mots (83 327 valeurs contrôlées par un programme).
@@ -65,7 +65,7 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 - Applications iPhone et Android : fabriquées sans erreur par GitHub avec la 11.07.
 - 134 jeux sur 134 ouverts et joués dans une page simulée : 5 628 parties, 0 plantage.
 
-## Sons des 10e, 11e et 12e passages (branche `sons-en-attente-11.07` seulement)
+## Sons des 10e, 11e et 12e passages (préparés sur la branche `sons-en-attente-11.07`)
 - 10e passage, le 23/12 (20:51 et 21:54) : 377 sons écoutés, 327 acceptés, 50 à refaire.
 - 11e passage, le 23/12 (23:12 et 23:17) : 56 sons acceptés sur 57. La phrase de l'atelier dessin a changé de mots.
 - 12e passage, le 23/12 (23:23) : la nouvelle phrase de l'atelier dessin est acceptée.
@@ -107,7 +107,12 @@ Tant qu'ils ne sont pas lancés, « Révoquer » et « Suspendre » ne coupent p
 - Les 5 phrases refusées et « refroidir » : 6 sons écoutés, 6 acceptés. 1 037 sons acceptés en tout. `tools/voix-en-fabrication.json` est vide.
 - La carte « Refroidir » dit maintenant « nberred ». Elle reste écrite نبرد, sans le signe qui double le « r » : `tools/import-lexique.mjs` refuse d'écrire le lexique sans la liste privée des prénoms, absente d'ici.
 - Le grand bouton « Aide » de l'enfant écrivait عاوني عفاك : il prenait un ancien son. Il dit maintenant عاوني عافاك, avec le son accepté (modules/kid-requests.js).
-- Routine et hygiène, 449 endroits contrôlés : toutes les étapes jouent un son accepté. 21 petits sons autour des étapes sont anciens, sans accord noté d'Aziz (« كملت », « شنو ندير من بعد؟ », les chiffres de 1 à 10…). Liste : « ROUTINE_SONS_NON_ACCEPTES.csv » (dossier partagé, choix-74).
+
+## Sons du 15e passage (24/12, 01:19)
+- Les 21 petits textes autour des étapes (« كملت », « شنو ندير من بعد؟ », les chiffres de 1 à 10…) : 21 écoutés, 21 acceptés. 1 058 sons acceptés en tout.
+- Routine et hygiène, 449 endroits contrôlés : tous jouent un son accepté par Aziz. Aucun ne prend la voix du téléphone.
+- Chaque chiffre de 1 à 10 a un seul son, le même dans les cartes, les jeux et l'hygiène.
+- Sur 3 353 sons darija, ceux qui ne sont pas dans `tools/sons-valides.json` sont plus anciens. Aziz ne les a pas écoutés un par un.
 
 ## Sons qui manquent encore
 - Darija : aucun dans la liste des réponses d'Aziz. Les 134 jeux, ouverts huit fois chacun dans une page simulée, ne demandent plus la voix du téléphone.
