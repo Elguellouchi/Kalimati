@@ -78,8 +78,8 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
   }, t('planPrepare'));
 
   const section = h('section', { class: 'card-box cab-plan-panel', 'data-lotaa': 'plan-panel', 'data-code': String(code || '') },
-    h('div', { class: 'row wrap cab-plan-actions' }, toggle, sendBox),
-    body);
+    h('div', { class: 'row wrap cab-plan-actions' }, toggle),
+    body, sendBox); // Lot AM : on remplit, on garde, puis on envoie : le bouton d'envoi vient après la feuille
   section.dir = dirOf(lang);
 
   const latestGoalIds = () => {

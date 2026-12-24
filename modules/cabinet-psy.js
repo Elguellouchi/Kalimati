@@ -10,7 +10,7 @@ import { SETTING_EVENTS, ANTECEDENTS, BEHAVIORS, CONSEQUENCES, REPLACEMENTS, FUN
 import { MOMENTS, LIEUX } from './fiche-detail.js';
 import { shortDay } from './followup-schema.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { barresSemaines, choixGarde, comparaison, essaisPlan, ligneBilan, paires, partieRepliee, pastilles, sansDetail, semaineEnCours } from './cabinet-espaces.js';
+import { barresSemaines, choixGarde, comparaison, comparaisonCourte, essaisPlan, ligneBilan, paires, partieRepliee, pastilles, sansDetail, semaineEnCours } from './cabinet-espaces.js';
 
 const nomDe = (liste, id) => liste.find((item) => item.id === id)?.label || id;
 const lignesDe = (liste, comptes, max = 6) => Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, max).map(([id, n]) => [nomDe(liste, id), n]);
@@ -74,7 +74,7 @@ function unComportement(row, record, garderPro, ouvert) {
   const famille = lignesDe(FUNCTIONS_SEAT, row.famille);
   return h('details', { class: 'card-box esp-comportement', 'data-comportement': row.id, open: ouvert },
     h('summary', { class: 'esp-tete' }, h('h3', {}, nomDe(BEHAVIORS, row.id)), h('strong', { class: 'esp-nombre' }, `${row.n} fois`)),
-    h('p', { class: 'note' }, `${row.avantN} fois les 28 jours d’avant : ${comparaison(row.n, row.avantN)}.`),
+    h('p', { class: 'note' }, `${row.avantN} fois les 28 jours d’avant : ${comparaisonCourte(row.n, row.avantN)}.`),
     row.n ? h('div', { class: 'esp-trois' },
       h('div', {}, h('h4', {}, 'Juste avant'), pastilles(lignesDe(ANTECEDENTS, row.juste))),
       h('div', {}, h('h4', {}, 'Juste après'), pastilles(lignesDe(CONSEQUENCES, row.apres))),

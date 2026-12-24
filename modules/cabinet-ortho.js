@@ -59,7 +59,7 @@ function motsBox(detail) {
     h('dl', { class: 'esp-bilan' },
       ligneBilan('Mots différents', m.mots, '', comparaison(m.mots, detail.avant.mots)),
       mots.nouveaux === null ? null : ligneBilan('Jamais dits avant ces 28 jours', mots.nouveaux),
-      mots.famille ? ligneBilan('Mots ajoutés par la famille', mots.famille, 'comptés, jamais nommés') : null),
+      mots.famille ? ligneBilan('Mots ajoutés par la famille', mots.famille, 'un nombre, jamais le mot') : null),
     h('h4', {}, 'Les plus dits'), liste,
     h('h4', {}, 'Mots différents, par type'), pastilles(TYPES_MOTS.filter((id) => types[id]).map((id) => [NOMS_TYPES[id], types[id]])),
     h('p', { class: 'note' }, 'Peu de verbes ou d’adjectifs peut aussi venir des cartes visibles sur la grille.'));
@@ -90,7 +90,7 @@ export function communicationTab({ card }) {
     h('p', { class: 'note' }, 'L’application ne voit pas la main qui touche. Un adulte qui aide sans ouvrir « Montrer » compte comme l’enfant.')) : null,
     h('section', { class: 'card-box' }, h('h3', {}, '💬 À quoi servent les mots'),
       tableau(['', 'Enfant', 'Adulte qui montre'], FONCTIONS_MOTS.map((id) => [NOMS_FONCTIONS[id], fonctions[id]?.enfant || PAS_VU, fonctions[id]?.adulte || PAS_VU])),
-      h('p', { class: 'note' }, 'Un mot est rangé selon son usage le plus courant. « Eau » peut être une demande ou un commentaire : vous seul le voyez.')),
+      h('p', { class: 'note' }, 'Un mot est rangé selon son usage le plus courant. Vous seul entendez si l’enfant demande ou commente.')),
     motsBox(detail),
     h('section', { class: 'card-box' }, h('h3', {}, '🧱 Les phrases'),
       phrases.n ? h('dl', { class: 'esp-bilan' }, ligneBilan('Longueur moyenne', `${virgule(phrases.moyenne)} mots`, `sur ${phrases.n} phrase${phrases.n > 1 ? 's' : ''}`), ligneBilan('La plus longue', `${virgule(phrases.max)} mots`))

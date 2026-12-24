@@ -33,18 +33,19 @@ export function echelleBox({ record, card, garderPro }) {
           etat.textContent = '⚠️ Le choix n’a pas été gardé. Réessayez.';
         }
       },
-    }, h('strong', {}, signe(niveau)), h('span', {}, nom)));
+    }, h('strong', { dir: 'ltr' }, signe(niveau)), h('span', {}, nom)));
     const montrer = () => {
       const notes = record().pro?.echelles?.[id] || [];
       const derniere = notes.at(-1);
       for (const bouton of boutons) bouton.setAttribute('aria-pressed', String(derniere?.niveau === Number(bouton.dataset.niveau)));
-      histoire.textContent = notes.length ? notes.slice(-6).map((un) => `${shortDay(un.day)} : ${signe(un.niveau)}`).join(' → ') : 'Pas encore noté.';
+      // Une date et sa marche par morceau, le signe toujours à gauche : en arabe, « +1 » s'écrivait « 1+ » et la flèche reculait.
+      histoire.replaceChildren(...(notes.length ? notes.slice(-6).map((un) => h('span', { class: 'esp-paire' }, h('span', { dir: 'ltr' }, shortDay(un.day)), ' : ', h('b', { dir: 'ltr' }, signe(un.niveau)))) : ['Pas encore noté.']));
     };
     montrer();
     return h('div', { class: 'esp-echelle', 'data-goal': id }, h('p', { class: 'esp-echelle-titre' }, h('strong', {}, `${id} `), goal.title), h('div', { class: 'esp-marches', role: 'group', 'aria-label': `Où en est l’objectif ${id}` }, boutons), histoire, etat);
   });
   return h('section', { class: 'card-box' },
     h('h3', {}, '🪜 Où en est-on, objectif par objectif'),
-    h('p', { class: 'note' }, 'Décidez avec la famille ce que veut dire « comme prévu ». Notez ensuite une marche à chaque séance. Ces notes restent sur cet appareil.'),
+    h('p', { class: 'note' }, 'Décidez d’abord avec la famille à quoi ressemble le 0. Notez ensuite une marche à chaque séance. Ces notes restent sur cet appareil.'),
     lignes.length ? lignes : h('p', {}, 'Choisissez un objectif de période dans le plan, onglet Aperçu. Il apparaîtra ici avec la prochaine fiche.'));
 }

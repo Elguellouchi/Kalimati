@@ -1,7 +1,7 @@
 // cabinet-espaces.js — Lot AM (v11.08) : les deux espaces du cabinet, Psy et orthophoniste. Mêmes dossiers, même code par enfant, deux regards.
 // Rôle : quel espace est ouvert, le bouton pour changer, et les petites pièces communes (comparaison, tableau, graphique, choix gardés).
 // Dépendances : util.js, fiche-detail.js, profile-data.js, brief-data.js, followup-schema.js, error-log.js.
-// API exportée : ESPACES, espaceOuvert, ouvrirEspace, bascule, comparaison, semaineEnCours, paires, ligneBilan, barresSemaines, sansDetail, pastilles, choixGarde, essaisPlan, partieRepliee.
+// API exportée : ESPACES, espaceOuvert, ouvrirEspace, bascule, comparaison, comparaisonCourte, semaineEnCours, paires, ligneBilan, barresSemaines, sansDetail, pastilles, choixGarde, essaisPlan, partieRepliee.
 // État partagé : l'espace choisi, gardé sur cet appareil (clé « cabinetEspace »), jamais envoyé.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (choix d'espace pas gardé).
 // Tests : tools/test-lot-am.mjs, tools/e2e/lot-am-espaces.spec.mjs.
@@ -45,12 +45,15 @@ export function bascule(actuel, onChange) {
 
 // ---------- Comparer deux périodes, avec des mots ----------
 const SENS = {
-  plus: 'plus que les 28 jours d’avant', moins: 'moins que les 28 jours d’avant', autant: 'autant que les 28 jours d’avant',
+  plus: 'plus que les 28 jours d’avant', moins: 'moins que les 28 jours d’avant', autant: 'à peu près autant que les 28 jours d’avant',
   peu: 'trop peu de notes pour comparer', inconnu: 'pas de comparaison possible',
 };
 // La semaine commence le lundi : une fiche faite avant dimanche laisse une dernière barre plus courte, sans que rien n'ait baissé.
 export const semaineEnCours = (card) => new Date(`${card.day}T12:00:00`).getDay() !== 0;
 export const comparaison = (maintenant, avant) => SENS[comparer(maintenant, avant)];
+// La même, quand la phrase a déjà dit « les 28 jours d’avant ».
+const COURT = { plus: 'plus maintenant', moins: 'moins maintenant', autant: 'à peu près autant maintenant' };
+export const comparaisonCourte = (maintenant, avant) => COURT[comparer(maintenant, avant)] || comparaison(maintenant, avant);
 
 // Des noms suivis de leur nombre, chacun dans son morceau de texte : une phrase assemblée (« Évitement : 1 ») restait à moitié en français en arabe.
 export const paires = (lignes, vide = '—') => (lignes.length ? lignes.map(([nom, n]) => h('span', { class: 'esp-paire' }, h('span', {}, nom), ' ', h('b', {}, String(n)))) : [vide]);

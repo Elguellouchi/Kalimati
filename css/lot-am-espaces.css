@@ -5,8 +5,10 @@
 
 /* Le choix de l'espace : deux boutons larges, en haut du cabinet et de chaque dossier. */
 .esp-bascule { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin: 8px 0 12px; background: var(--surface-mid); border-radius: var(--radius-sm); }
-.esp-bascule-btn { min-height: 48px; padding: 6px 8px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.esp-bascule-btn[aria-pressed="true"] { background: var(--surface); color: var(--brand); box-shadow: 0 0 0 1px var(--line-strong), 0 1px 3px rgb(0 0 0 / .18); }
+.esp-bascule-btn { min-height: 48px; padding: 6px 8px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.esp-bascule-btn[aria-pressed="true"] { background: var(--surface); color: var(--brand); border-color: var(--line-strong); box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
+:root[data-theme="contraste"] .esp-bascule { border: 1px solid var(--line-strong); }
+:root[data-theme="contraste"] .esp-bascule-btn[aria-pressed="true"] { background: var(--brand); color: var(--text-on-brand); }
 
 /* Bilan : un titre, un nombre, une phrase. */
 .esp-bref { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
@@ -24,7 +26,12 @@
 .screen.cabinet .card-box h4 { margin-block: 14px 6px; }
 
 .esp-paire { display: inline-block; margin-inline-end: 12px; font-size: 16px; font-weight: 400; }
+.note .esp-paire { font-size: 14px; }
+.esp-paire [dir="ltr"] { display: inline-block; }
 .esp-paire b { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* L'ombre du code ne sert que sur la page qui défile ; posée au milieu de l'en-tête, elle dessinait un cadre cassé. */
+.cab-head--patient .cab-id-sticky { box-shadow: none; }
 
 /* Un comportement, une carte. */
 .screen.cabinet .card-box + .card-box { margin-top: 12px; }
@@ -79,7 +86,7 @@
 .esp-echelle-titre { margin: 0 0 8px; }
 .esp-marches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .esp-marche { min-height: 64px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
-.esp-marche span { font-size: 11.5px; line-height: 1.2; hyphens: auto; }
+.esp-marche span { font-size: 12.5px; line-height: 1.2; hyphens: auto; }
 .esp-marche[aria-pressed="true"] { background: var(--brand); color: var(--text-on-brand); border-color: var(--brand); }
 @media (max-width: 480px) { .esp-marches { grid-template-columns: 1fr; } .esp-marche { min-height: 44px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 12px; } .esp-marche strong { min-width: 2ch; } .esp-marche span { font-size: 14px; } }
 

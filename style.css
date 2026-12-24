@@ -738,6 +738,8 @@ body.is-fatal #morph-slot { display: none; }
 @media print {
   body > *:not(.print-area) { display: none !important; }
   body { background: #fff; display: block; }
+  /* Lot AM : à l'écran la page fait la hauteur du téléphone ; sur le papier, cette hauteur ajoutait une feuille blanche à la fin. */
+  html, body { height: auto; min-height: 0; overflow: visible; }
   .print-area { display: block; color: #000; }
   /* Lot AL (C01-19) : le thème Noir et blanc écrit en blanc sur noir à l'écran ; sur le papier, tout redevient noir sur blanc. */
   :root[data-theme="contraste"] body { background: #FFF !important; }

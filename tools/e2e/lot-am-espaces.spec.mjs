@@ -259,6 +259,8 @@ test('L AM-e2e d — en arabe : les deux espaces et le partage, sans un mot de f
     await expect(page.locator('.print-area.esp-print table').first()).toBeAttached();
     await expect.poll(() => francais('.print-area.esp-print'), { message: `feuille ${role}` }).toEqual([]);
     await expect.poll(() => page.evaluate(() => window.__imprime)).toBe(role === 'ortho' ? 1 : 2);
+    // Sur le papier, la page n'est pas plus haute que la feuille : sinon une feuille blanche sort à la fin.
+    expect(await page.evaluate(() => Math.round(document.body.getBoundingClientRect().height - document.querySelector('.print-area.esp-print').getBoundingClientRect().height)), 'feuille blanche').toBeLessThanOrEqual(1);
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await expect(page.locator('.print-area.esp-print')).toHaveCount(0);
   }
