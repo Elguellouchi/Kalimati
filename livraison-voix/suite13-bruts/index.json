@@ -1,0 +1,7977 @@
+[
+ {
+  "cle": "s003",
+  "texte": "كلشي سالا",
+  "ids": [
+   "dit-f03127d1"
+  ],
+  "fichier": "s003__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "كلشي سالا",
+  "parlee": 0.97,
+  "alertes": []
+ },
+ {
+  "cle": "s001",
+  "texte": "نلعب مع ختي",
+  "ids": [
+   "dit-8a5ecd05"
+  ],
+  "fichier": "s001__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نلعب مع ختي",
+  "parlee": 1.96,
+  "alertes": []
+ },
+ {
+  "cle": "s004",
+  "texte": "برافو، نهارك سالا",
+  "ids": [
+   "dit-5e4ed478"
+  ],
+  "fichier": "s004__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، نهارك",
+  "parlee": 2.38,
+  "alertes": [
+   "mots manquants: سالا"
+  ]
+ },
+ {
+  "cle": "s003",
+  "texte": "كلشي سالا",
+  "ids": [
+   "dit-f03127d1"
+  ],
+  "fichier": "s003__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "كلشي سالا",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "cle": "s001",
+  "texte": "نلعب مع ختي",
+  "ids": [
+   "dit-8a5ecd05"
+  ],
+  "fichier": "s001__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نلعب مع ختي",
+  "parlee": 1.53,
+  "alertes": []
+ },
+ {
+  "cle": "s004",
+  "texte": "برافو، نهارك سالا",
+  "ids": [
+   "dit-5e4ed478"
+  ],
+  "fichier": "s004__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، نهارك",
+  "parlee": 2.01,
+  "alertes": [
+   "mots manquants: سالا"
+  ]
+ },
+ {
+  "cle": "s003",
+  "texte": "كلشي سالا",
+  "ids": [
+   "dit-f03127d1"
+  ],
+  "fichier": "s003__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "كلشي سالا",
+  "parlee": 0.82,
+  "alertes": []
+ },
+ {
+  "cle": "s001",
+  "texte": "نلعب مع ختي",
+  "ids": [
+   "dit-8a5ecd05"
+  ],
+  "fichier": "s001__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نلعب مع ختي",
+  "parlee": 1.36,
+  "alertes": []
+ },
+ {
+  "cle": "s003",
+  "texte": "كلشي سالا",
+  "ids": [
+   "dit-f03127d1"
+  ],
+  "fichier": "s003__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "كلشي سالا",
+  "parlee": 0.77,
+  "alertes": []
+ },
+ {
+  "cle": "s004",
+  "texte": "برافو، نهارك سالا",
+  "ids": [
+   "dit-5e4ed478"
+  ],
+  "fichier": "s004__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، نهارك سالا",
+  "parlee": 2.01,
+  "alertes": []
+ },
+ {
+  "cle": "s003",
+  "texte": "كلشي سالا",
+  "ids": [
+   "dit-f03127d1"
+  ],
+  "fichier": "s003__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "كلشي سالا",
+  "parlee": 1.05,
+  "alertes": []
+ },
+ {
+  "cle": "s001",
+  "texte": "نلعب مع ختي",
+  "ids": [
+   "dit-8a5ecd05"
+  ],
+  "fichier": "s001__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نلعب مع ختي",
+  "parlee": 1.76,
+  "alertes": []
+ },
+ {
+  "cle": "s004",
+  "texte": "برافو، نهارك سالا",
+  "ids": [
+   "dit-5e4ed478"
+  ],
+  "fichier": "s004__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، نهارك",
+  "parlee": 2.16,
+  "alertes": [
+   "mots manquants: سالا"
+  ]
+ },
+ {
+  "cle": "s003",
+  "texte": "كلشي سالا",
+  "ids": [
+   "dit-f03127d1"
+  ],
+  "fichier": "s003__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "كلشي سالا",
+  "parlee": 0.84,
+  "alertes": []
+ },
+ {
+  "cle": "s001",
+  "texte": "نلعب مع ختي",
+  "ids": [
+   "dit-8a5ecd05"
+  ],
+  "fichier": "s001__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نلعب مع ختي",
+  "parlee": 2.47,
+  "alertes": []
+ },
+ {
+  "cle": "s004",
+  "texte": "برافو، نهارك سالا",
+  "ids": [
+   "dit-5e4ed478"
+  ],
+  "fichier": "s004__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، نهارك سالا",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "s005",
+  "texte": "ندير الوضوء ونصلي",
+  "ids": [
+   "dit-72993a63"
+  ],
+  "fichier": "s005__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندير الوضوء ونصلي",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "s001",
+  "texte": "نلعب مع ختي",
+  "ids": [
+   "dit-8a5ecd05"
+  ],
+  "fichier": "s001__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نلعب مع ختي",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s004",
+  "texte": "برافو، نهارك سالا",
+  "ids": [
+   "dit-5e4ed478"
+  ],
+  "fichier": "s004__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، نهارك سالا",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s005",
+  "texte": "ندير الوضوء ونصلي",
+  "ids": [
+   "dit-72993a63"
+  ],
+  "fichier": "s005__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندير الوضوء ونصلي",
+  "parlee": 2.33,
+  "alertes": []
+ },
+ {
+  "cle": "s006",
+  "texte": "نغسل سناني",
+  "ids": [
+   "dit-b5822e29"
+  ],
+  "fichier": "s006__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل سناني",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "cle": "s007",
+  "texte": "ندير التمارين",
+  "ids": [
+   "dit-90fcea00"
+  ],
+  "fichier": "s007__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندير التمارين",
+  "parlee": 1.86,
+  "alertes": []
+ },
+ {
+  "cle": "s006",
+  "texte": "نغسل سناني",
+  "ids": [
+   "dit-b5822e29"
+  ],
+  "fichier": "s006__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل سناني",
+  "parlee": 1.4,
+  "alertes": []
+ },
+ {
+  "cle": "s005",
+  "texte": "ندير الوضوء ونصلي",
+  "ids": [
+   "dit-72993a63"
+  ],
+  "fichier": "s005__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندير الوضوء ونصلي",
+  "parlee": 2.1,
+  "alertes": []
+ },
+ {
+  "cle": "s007",
+  "texte": "ندير التمارين",
+  "ids": [
+   "dit-90fcea00"
+  ],
+  "fichier": "s007__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندير التمارين",
+  "parlee": 1.93,
+  "alertes": []
+ },
+ {
+  "cle": "s006",
+  "texte": "نغسل سناني",
+  "ids": [
+   "dit-b5822e29"
+  ],
+  "fichier": "s006__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل سناني",
+  "parlee": 1.55,
+  "alertes": []
+ },
+ {
+  "cle": "s005",
+  "texte": "ندير الوضوء ونصلي",
+  "ids": [
+   "dit-72993a63"
+  ],
+  "fichier": "s005__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندير الوضوء ونصلي",
+  "parlee": 2.19,
+  "alertes": []
+ },
+ {
+  "cle": "s007",
+  "texte": "ندير التمارين",
+  "ids": [
+   "dit-90fcea00"
+  ],
+  "fichier": "s007__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندير التمارين",
+  "parlee": 1.52,
+  "alertes": []
+ },
+ {
+  "cle": "s006",
+  "texte": "نغسل سناني",
+  "ids": [
+   "dit-b5822e29"
+  ],
+  "fichier": "s006__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل سناني",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "cle": "s007",
+  "texte": "ندير التمارين",
+  "ids": [
+   "dit-90fcea00"
+  ],
+  "fichier": "s007__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندير التمارين",
+  "parlee": 1.6,
+  "alertes": []
+ },
+ {
+  "cle": "s005",
+  "texte": "ندير الوضوء ونصلي",
+  "ids": [
+   "dit-72993a63"
+  ],
+  "fichier": "s005__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندير الوضوء ونصلي",
+  "parlee": 2.28,
+  "alertes": []
+ },
+ {
+  "cle": "s006",
+  "texte": "نغسل سناني",
+  "ids": [
+   "dit-b5822e29"
+  ],
+  "fichier": "s006__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل سناني",
+  "parlee": 1.21,
+  "alertes": []
+ },
+ {
+  "cle": "s007",
+  "texte": "ندير التمارين",
+  "ids": [
+   "dit-90fcea00"
+  ],
+  "fichier": "s007__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندير التمارين",
+  "parlee": 1.27,
+  "alertes": []
+ },
+ {
+  "cle": "s005",
+  "texte": "ندير الوضوء ونصلي",
+  "ids": [
+   "dit-72993a63"
+  ],
+  "fichier": "s005__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندير الوضوء ونصلي",
+  "parlee": 2.34,
+  "alertes": []
+ },
+ {
+  "cle": "s006",
+  "texte": "نغسل سناني",
+  "ids": [
+   "dit-b5822e29"
+  ],
+  "fichier": "s006__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل سناني",
+  "parlee": 0.94,
+  "alertes": []
+ },
+ {
+  "cle": "s007",
+  "texte": "ندير التمارين",
+  "ids": [
+   "dit-90fcea00"
+  ],
+  "fichier": "s007__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندير التمارين",
+  "parlee": 2.33,
+  "alertes": []
+ },
+ {
+  "cle": "s008",
+  "texte": "نقرا قصة",
+  "ids": [
+   "dit-001830b0"
+  ],
+  "fichier": "s008__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقرا قصة",
+  "parlee": 1.1,
+  "alertes": []
+ },
+ {
+  "cle": "s009",
+  "texte": "نمشط شعري",
+  "ids": [
+   "dit-b9c3433d"
+  ],
+  "fichier": "s009__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمشط شعري",
+  "parlee": 1.37,
+  "alertes": []
+ },
+ {
+  "cle": "s013",
+  "texte": "نوجد المحفظة",
+  "ids": [
+   "dit-fec50568"
+  ],
+  "fichier": "s013__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نوجد المحفظة",
+  "parlee": 1.55,
+  "alertes": []
+ },
+ {
+  "cle": "s008",
+  "texte": "نقرا قصة",
+  "ids": [
+   "dit-001830b0"
+  ],
+  "fichier": "s008__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقرا قصة",
+  "parlee": 0.99,
+  "alertes": []
+ },
+ {
+  "cle": "s009",
+  "texte": "نمشط شعري",
+  "ids": [
+   "dit-b9c3433d"
+  ],
+  "fichier": "s009__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمشط شعري",
+  "parlee": 1.64,
+  "alertes": []
+ },
+ {
+  "cle": "s013",
+  "texte": "نوجد المحفظة",
+  "ids": [
+   "dit-fec50568"
+  ],
+  "fichier": "s013__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نوجد المحفظة",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "cle": "s008",
+  "texte": "نقرا قصة",
+  "ids": [
+   "dit-001830b0"
+  ],
+  "fichier": "s008__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ne9ra 9issa",
+  "parlee": 1.67,
+  "alertes": [
+   "mots manquants: نقرا قصه",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s009",
+  "texte": "نمشط شعري",
+  "ids": [
+   "dit-b9c3433d"
+  ],
+  "fichier": "s009__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمشط شعري",
+  "parlee": 1.78,
+  "alertes": []
+ },
+ {
+  "cle": "s013",
+  "texte": "نوجد المحفظة",
+  "ids": [
+   "dit-fec50568"
+  ],
+  "fichier": "s013__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نوجد المحفظة",
+  "parlee": 1.59,
+  "alertes": []
+ },
+ {
+  "cle": "s008",
+  "texte": "نقرا قصة",
+  "ids": [
+   "dit-001830b0"
+  ],
+  "fichier": "s008__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ne9ra 9issa",
+  "parlee": 1.7,
+  "alertes": [
+   "mots manquants: نقرا قصه",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s009",
+  "texte": "نمشط شعري",
+  "ids": [
+   "dit-b9c3433d"
+  ],
+  "fichier": "s009__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمشط شعري",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "cle": "s013",
+  "texte": "نوجد المحفظة",
+  "ids": [
+   "dit-fec50568"
+  ],
+  "fichier": "s013__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نوجد المحفظة",
+  "parlee": 1.31,
+  "alertes": []
+ },
+ {
+  "cle": "s008",
+  "texte": "نقرا قصة",
+  "ids": [
+   "dit-001830b0"
+  ],
+  "fichier": "s008__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ne9ra 9issa",
+  "parlee": 1.78,
+  "alertes": [
+   "mots manquants: نقرا قصه",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s009",
+  "texte": "نمشط شعري",
+  "ids": [
+   "dit-b9c3433d"
+  ],
+  "fichier": "s009__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمشط شعري",
+  "parlee": 1.66,
+  "alertes": []
+ },
+ {
+  "cle": "s013",
+  "texte": "نوجد المحفظة",
+  "ids": [
+   "dit-fec50568"
+  ],
+  "fichier": "s013__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نوجد المحفظة",
+  "parlee": 1.47,
+  "alertes": []
+ },
+ {
+  "cle": "s014",
+  "texte": "نرجع للدار",
+  "ids": [
+   "dit-c6029e3a"
+  ],
+  "fichier": "s014__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نرجع للدار",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "cle": "s009",
+  "texte": "نمشط شعري",
+  "ids": [
+   "dit-b9c3433d"
+  ],
+  "fichier": "s009__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمشط شعري",
+  "parlee": 1.54,
+  "alertes": []
+ },
+ {
+  "cle": "s015",
+  "texte": "نرتب بيتي",
+  "ids": [
+   "dit-c30912bd"
+  ],
+  "fichier": "s015__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نرتّب بيتي",
+  "parlee": 1.24,
+  "alertes": []
+ },
+ {
+  "cle": "s014",
+  "texte": "نرجع للدار",
+  "ids": [
+   "dit-c6029e3a"
+  ],
+  "fichier": "s014__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نرجع للدار",
+  "parlee": 1.15,
+  "alertes": []
+ },
+ {
+  "cle": "s016",
+  "texte": "نتسارا حدا البحر",
+  "ids": [
+   "dit-a79f220c"
+  ],
+  "fichier": "s016__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نتسارا حدا البحر",
+  "parlee": 1.38,
+  "alertes": []
+ },
+ {
+  "cle": "s014",
+  "texte": "نرجع للدار",
+  "ids": [
+   "dit-c6029e3a"
+  ],
+  "fichier": "s014__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نرجع للدار",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "cle": "s016",
+  "texte": "نتسارا حدا البحر",
+  "ids": [
+   "dit-a79f220c"
+  ],
+  "fichier": "s016__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نتسارا حدا البحر.",
+  "parlee": 1.77,
+  "alertes": []
+ },
+ {
+  "cle": "s015",
+  "texte": "نرتب بيتي",
+  "ids": [
+   "dit-c30912bd"
+  ],
+  "fichier": "s015__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "nretteb biti",
+  "parlee": 1.35,
+  "alertes": [
+   "mots manquants: نرتب بيتي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s014",
+  "texte": "نرجع للدار",
+  "ids": [
+   "dit-c6029e3a"
+  ],
+  "fichier": "s014__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نرجع للدار",
+  "parlee": 1.21,
+  "alertes": []
+ },
+ {
+  "cle": "s016",
+  "texte": "نتسارا حدا البحر",
+  "ids": [
+   "dit-a79f220c"
+  ],
+  "fichier": "s016__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نتسارا حدا البحر",
+  "parlee": 1.32,
+  "alertes": []
+ },
+ {
+  "cle": "s015",
+  "texte": "نرتب بيتي",
+  "ids": [
+   "dit-c30912bd"
+  ],
+  "fichier": "s015__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "nretteb biti",
+  "parlee": 1.47,
+  "alertes": [
+   "mots manquants: نرتب بيتي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s014",
+  "texte": "نرجع للدار",
+  "ids": [
+   "dit-c6029e3a"
+  ],
+  "fichier": "s014__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نرجع للدار",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "cle": "s016",
+  "texte": "نتسارا حدا البحر",
+  "ids": [
+   "dit-a79f220c"
+  ],
+  "fichier": "s016__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نتسارا حدا البحر",
+  "parlee": 1.54,
+  "alertes": []
+ },
+ {
+  "cle": "s015",
+  "texte": "نرتب بيتي",
+  "ids": [
+   "dit-c30912bd"
+  ],
+  "fichier": "s015__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "nretteb biti",
+  "parlee": 1.32,
+  "alertes": [
+   "mots manquants: نرتب بيتي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s014",
+  "texte": "نرجع للدار",
+  "ids": [
+   "dit-c6029e3a"
+  ],
+  "fichier": "s014__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نرجع للدار",
+  "parlee": 1.32,
+  "alertes": []
+ },
+ {
+  "cle": "s016",
+  "texte": "نتسارا حدا البحر",
+  "ids": [
+   "dit-a79f220c"
+  ],
+  "fichier": "s016__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نتسارا حدا البحر",
+  "parlee": 2.23,
+  "alertes": []
+ },
+ {
+  "cle": "s015",
+  "texte": "نرتب بيتي",
+  "ids": [
+   "dit-c30912bd"
+  ],
+  "fichier": "s015__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "nretteb biti",
+  "parlee": 1.67,
+  "alertes": [
+   "mots manquants: نرتب بيتي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s018",
+  "texte": "نقطع ضفاري",
+  "ids": [
+   "dit-6406132c"
+  ],
+  "fichier": "s018__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقطع ضفاري",
+  "parlee": 1.73,
+  "alertes": []
+ },
+ {
+  "cle": "s016",
+  "texte": "نتسارا حدا البحر",
+  "ids": [
+   "dit-a79f220c"
+  ],
+  "fichier": "s016__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نتسارا حدا البحر",
+  "parlee": 1.84,
+  "alertes": []
+ },
+ {
+  "cle": "s021",
+  "texte": "نرسم ونلون",
+  "ids": [
+   "dit-fcef08e7"
+  ],
+  "fichier": "s021__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نرسم ونلون",
+  "parlee": 2.36,
+  "alertes": []
+ },
+ {
+  "cle": "s018",
+  "texte": "نقطع ضفاري",
+  "ids": [
+   "dit-6406132c"
+  ],
+  "fichier": "s018__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نقطع ضفاري",
+  "parlee": 1.95,
+  "alertes": []
+ },
+ {
+  "cle": "s023",
+  "texte": "برافو، تسنيتي مزيان",
+  "ids": [
+   "dit-bc52410c"
+  ],
+  "fichier": "s023__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، تسنيتي مزيان",
+  "parlee": 2.23,
+  "alertes": []
+ },
+ {
+  "cle": "s021",
+  "texte": "نرسم ونلون",
+  "ids": [
+   "dit-fcef08e7"
+  ],
+  "fichier": "s021__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نرسم ونلون",
+  "parlee": 1.66,
+  "alertes": []
+ },
+ {
+  "cle": "s018",
+  "texte": "نقطع ضفاري",
+  "ids": [
+   "dit-6406132c"
+  ],
+  "fichier": "s018__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقطع ضفاري",
+  "parlee": 1.92,
+  "alertes": []
+ },
+ {
+  "cle": "s021",
+  "texte": "نرسم ونلون",
+  "ids": [
+   "dit-fcef08e7"
+  ],
+  "fichier": "s021__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نرسم ونلون",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "cle": "s023",
+  "texte": "برافو، تسنيتي مزيان",
+  "ids": [
+   "dit-bc52410c"
+  ],
+  "fichier": "s023__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، تسنيتي مزيان",
+  "parlee": 2.69,
+  "alertes": []
+ },
+ {
+  "cle": "s018",
+  "texte": "نقطع ضفاري",
+  "ids": [
+   "dit-6406132c"
+  ],
+  "fichier": "s018__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نقطع ضفاري",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "cle": "s021",
+  "texte": "نرسم ونلون",
+  "ids": [
+   "dit-fcef08e7"
+  ],
+  "fichier": "s021__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نرسم ونلون",
+  "parlee": 1.75,
+  "alertes": []
+ },
+ {
+  "cle": "s023",
+  "texte": "برافو، تسنيتي مزيان",
+  "ids": [
+   "dit-bc52410c"
+  ],
+  "fichier": "s023__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، تسنيتي",
+  "parlee": 2.47,
+  "alertes": [
+   "mots manquants: مزيان"
+  ]
+ },
+ {
+  "cle": "s018",
+  "texte": "نقطع ضفاري",
+  "ids": [
+   "dit-6406132c"
+  ],
+  "fichier": "s018__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نقطع ضفاري",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "s021",
+  "texte": "نرسم ونلون",
+  "ids": [
+   "dit-fcef08e7"
+  ],
+  "fichier": "s021__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "nerssem w",
+  "parlee": 2,
+  "alertes": [
+   "mots manquants: نرسم ونلون",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s023",
+  "texte": "برافو، تسنيتي مزيان",
+  "ids": [
+   "dit-bc52410c"
+  ],
+  "fichier": "s023__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، تسنيتي مزيان",
+  "parlee": 2.12,
+  "alertes": []
+ },
+ {
+  "cle": "s018",
+  "texte": "نقطع ضفاري",
+  "ids": [
+   "dit-6406132c"
+  ],
+  "fichier": "s018__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقطع ضفاري",
+  "parlee": 1.49,
+  "alertes": []
+ },
+ {
+  "cle": "s021",
+  "texte": "نرسم ونلون",
+  "ids": [
+   "dit-fcef08e7"
+  ],
+  "fichier": "s021__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "nerssem w",
+  "parlee": 1.61,
+  "alertes": [
+   "mots manquants: نرسم ونلون",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s023",
+  "texte": "برافو، تسنيتي مزيان",
+  "ids": [
+   "dit-bc52410c"
+  ],
+  "fichier": "s023__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، تسنيتي مزيان",
+  "parlee": 2.28,
+  "alertes": []
+ },
+ {
+  "cle": "s024",
+  "texte": "نخرجو فالطوموبيل",
+  "ids": [
+   "dit-1c4c59d4"
+  ],
+  "fichier": "s024__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نخرجو فالطوموبيل",
+  "parlee": 1.59,
+  "alertes": []
+ },
+ {
+  "cle": "s025",
+  "texte": "نزورو العائلة",
+  "ids": [
+   "dit-3b774886"
+  ],
+  "fichier": "s025__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نزورو العائلة",
+  "parlee": 1.2,
+  "alertes": []
+ },
+ {
+  "cle": "s023",
+  "texte": "برافو، تسنيتي مزيان",
+  "ids": [
+   "dit-bc52410c"
+  ],
+  "fichier": "s023__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، تسنيتي مزيان",
+  "parlee": 1.77,
+  "alertes": []
+ },
+ {
+  "cle": "s024",
+  "texte": "نخرجو فالطوموبيل",
+  "ids": [
+   "dit-1c4c59d4"
+  ],
+  "fichier": "s024__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نخرجو فالطوموبيل",
+  "parlee": 1.84,
+  "alertes": []
+ },
+ {
+  "cle": "s025",
+  "texte": "نزورو العائلة",
+  "ids": [
+   "dit-3b774886"
+  ],
+  "fichier": "s025__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نزورو العائلة",
+  "parlee": 1.16,
+  "alertes": []
+ },
+ {
+  "cle": "s026",
+  "texte": "نمشي للطبيب",
+  "ids": [
+   "dit-aeee4b64"
+  ],
+  "fichier": "s026__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمشي للطبيب",
+  "parlee": 1.2,
+  "alertes": []
+ },
+ {
+  "cle": "s024",
+  "texte": "نخرجو فالطوموبيل",
+  "ids": [
+   "dit-1c4c59d4"
+  ],
+  "fichier": "s024__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نخرجو فالطوموبيل",
+  "parlee": 1.85,
+  "alertes": []
+ },
+ {
+  "cle": "s025",
+  "texte": "نزورو العائلة",
+  "ids": [
+   "dit-3b774886"
+  ],
+  "fichier": "s025__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نزورو العائلة",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "s026",
+  "texte": "نمشي للطبيب",
+  "ids": [
+   "dit-aeee4b64"
+  ],
+  "fichier": "s026__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمشي للطبيب",
+  "parlee": 1.18,
+  "alertes": []
+ },
+ {
+  "cle": "s024",
+  "texte": "نخرجو فالطوموبيل",
+  "ids": [
+   "dit-1c4c59d4"
+  ],
+  "fichier": "s024__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نخرجو فالطوموبيل",
+  "parlee": 2.05,
+  "alertes": []
+ },
+ {
+  "cle": "s025",
+  "texte": "نزورو العائلة",
+  "ids": [
+   "dit-3b774886"
+  ],
+  "fichier": "s025__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نزورو العائلة",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "cle": "s026",
+  "texte": "نمشي للطبيب",
+  "ids": [
+   "dit-aeee4b64"
+  ],
+  "fichier": "s026__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمشي للطبيب",
+  "parlee": 1.67,
+  "alertes": []
+ },
+ {
+  "cle": "s024",
+  "texte": "نخرجو فالطوموبيل",
+  "ids": [
+   "dit-1c4c59d4"
+  ],
+  "fichier": "s024__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نخرجو فالطوموبيل",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "cle": "s026",
+  "texte": "نمشي للطبيب",
+  "ids": [
+   "dit-aeee4b64"
+  ],
+  "fichier": "s026__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمشي للطبيب",
+  "parlee": 1.15,
+  "alertes": []
+ },
+ {
+  "cle": "s025",
+  "texte": "نزورو العائلة",
+  "ids": [
+   "dit-3b774886"
+  ],
+  "fichier": "s025__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نزورو العائلة",
+  "parlee": 1.6,
+  "alertes": []
+ },
+ {
+  "cle": "s026",
+  "texte": "نمشي للطبيب",
+  "ids": [
+   "dit-aeee4b64"
+  ],
+  "fichier": "s026__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمشي للطبيب",
+  "parlee": 1.23,
+  "alertes": []
+ },
+ {
+  "cle": "s025",
+  "texte": "نزورو العائلة",
+  "ids": [
+   "dit-3b774886"
+  ],
+  "fichier": "s025__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نزورو العائلة",
+  "parlee": 1.25,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "cle": "s024",
+  "texte": "نخرجو فالطوموبيل",
+  "ids": [
+   "dit-1c4c59d4"
+  ],
+  "fichier": "s024__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نخرجو ف الطوموبيل",
+  "parlee": 1.78,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: ف الطوموبيل",
+   "mots manquants: فالطوموبيل"
+  ]
+ },
+ {
+  "cle": "s026",
+  "texte": "نمشي للطبيب",
+  "ids": [
+   "dit-aeee4b64"
+  ],
+  "fichier": "s026__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمشي للطبيب",
+  "parlee": 1.54,
+  "alertes": []
+ },
+ {
+  "cle": "s031",
+  "texte": "نصاوبو الحلوى",
+  "ids": [
+   "dit-59f57cc4"
+  ],
+  "fichier": "s031__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نصاوبو الحلوى",
+  "parlee": 1.35,
+  "alertes": []
+ },
+ {
+  "cle": "s030",
+  "texte": "نمشيو للجردة",
+  "ids": [
+   "dit-d503561e"
+  ],
+  "fichier": "s030__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمشيو لجَردة",
+  "parlee": 1.28,
+  "alertes": []
+ },
+ {
+  "cle": "s032",
+  "texte": "نتقداو فمرجان",
+  "ids": [
+   "dit-bd8a7ef7"
+  ],
+  "fichier": "s032__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نتقداو فمرجان",
+  "parlee": 1.57,
+  "alertes": []
+ },
+ {
+  "cle": "s030",
+  "texte": "نمشيو للجردة",
+  "ids": [
+   "dit-d503561e"
+  ],
+  "fichier": "s030__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمشيو لجَردة",
+  "parlee": 0.98,
+  "alertes": []
+ },
+ {
+  "cle": "s031",
+  "texte": "نصاوبو الحلوى",
+  "ids": [
+   "dit-59f57cc4"
+  ],
+  "fichier": "s031__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نصاوبو الحلوى",
+  "parlee": 1.15,
+  "alertes": []
+ },
+ {
+  "cle": "s032",
+  "texte": "نتقداو فمرجان",
+  "ids": [
+   "dit-bd8a7ef7"
+  ],
+  "fichier": "s032__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نتقداو فمرجان",
+  "parlee": 1.58,
+  "alertes": []
+ },
+ {
+  "cle": "s030",
+  "texte": "نمشيو للجردة",
+  "ids": [
+   "dit-d503561e"
+  ],
+  "fichier": "s030__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمشيو لجَردة",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "s031",
+  "texte": "نصاوبو الحلوى",
+  "ids": [
+   "dit-59f57cc4"
+  ],
+  "fichier": "s031__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نصاوبو الحلوى",
+  "parlee": 1.12,
+  "alertes": []
+ },
+ {
+  "cle": "s032",
+  "texte": "نتقداو فمرجان",
+  "ids": [
+   "dit-bd8a7ef7"
+  ],
+  "fichier": "s032__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نتقداو فمرجان",
+  "parlee": 1.55,
+  "alertes": []
+ },
+ {
+  "cle": "s030",
+  "texte": "نمشيو للجردة",
+  "ids": [
+   "dit-d503561e"
+  ],
+  "fichier": "s030__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمشيو لجَردة",
+  "parlee": 1.71,
+  "alertes": []
+ },
+ {
+  "cle": "s031",
+  "texte": "نصاوبو الحلوى",
+  "ids": [
+   "dit-59f57cc4"
+  ],
+  "fichier": "s031__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نصاوبو الحلوى",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "cle": "s032",
+  "texte": "نتقداو فمرجان",
+  "ids": [
+   "dit-bd8a7ef7"
+  ],
+  "fichier": "s032__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نتقداو فمرجان",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s030",
+  "texte": "نمشيو للجردة",
+  "ids": [
+   "dit-d503561e"
+  ],
+  "fichier": "s030__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمشيو لجَردة",
+  "parlee": 1.01,
+  "alertes": []
+ },
+ {
+  "cle": "s031",
+  "texte": "نصاوبو الحلوى",
+  "ids": [
+   "dit-59f57cc4"
+  ],
+  "fichier": "s031__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نصاوبو الحلوى",
+  "parlee": 1.71,
+  "alertes": []
+ },
+ {
+  "cle": "s032",
+  "texte": "نتقداو فمرجان",
+  "ids": [
+   "dit-bd8a7ef7"
+  ],
+  "fichier": "s032__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نتقداو فمرجان",
+  "parlee": 1.14,
+  "alertes": []
+ },
+ {
+  "cle": "s030",
+  "texte": "نمشيو للجردة",
+  "ids": [
+   "dit-d503561e"
+  ],
+  "fichier": "s030__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمشيو لجَردة",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s033",
+  "texte": "نتفرج فالرسوم",
+  "ids": [
+   "dit-b9979868"
+  ],
+  "fichier": "s033__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نتفرج فالرسوم",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "cle": "s034",
+  "texte": "نتساراو فالطوموبيل",
+  "ids": [
+   "dit-52d2e0e1"
+  ],
+  "fichier": "s034__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نتساراو فالطوموبيل",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "cle": "s032",
+  "texte": "نتقداو فمرجان",
+  "ids": [
+   "dit-bd8a7ef7"
+  ],
+  "fichier": "s032__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نتقداو فمرجان",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "cle": "s033",
+  "texte": "نتفرج فالرسوم",
+  "ids": [
+   "dit-b9979868"
+  ],
+  "fichier": "s033__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نتفرج ف الرسوم",
+  "parlee": 1.96,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: ف الرسوم",
+   "mots manquants: فالرسوم"
+  ]
+ },
+ {
+  "cle": "s034",
+  "texte": "نتساراو فالطوموبيل",
+  "ids": [
+   "dit-52d2e0e1"
+  ],
+  "fichier": "s034__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نتساراو ف الطوموبيل",
+  "parlee": 1.78,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: ف الطوموبيل",
+   "mots manquants: فالطوموبيل"
+  ]
+ },
+ {
+  "cle": "s035",
+  "texte": "نقرا كتاب فالصالون",
+  "ids": [
+   "dit-ded92a6c"
+  ],
+  "fichier": "s035__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقرا كتاب فالصالون",
+  "parlee": 1.58,
+  "alertes": []
+ },
+ {
+  "cle": "s033",
+  "texte": "نتفرج فالرسوم",
+  "ids": [
+   "dit-b9979868"
+  ],
+  "fichier": "s033__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نتفرج فالرسوم",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "cle": "s034",
+  "texte": "نتساراو فالطوموبيل",
+  "ids": [
+   "dit-52d2e0e1"
+  ],
+  "fichier": "s034__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نتساراو ف الطوموبيل",
+  "parlee": 1.86,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots, beaucoup de mots en plus)",
+   "mots en plus: ف الطوموبيل",
+   "mots manquants: فالطوموبيل"
+  ]
+ },
+ {
+  "cle": "s035",
+  "texte": "نقرا كتاب فالصالون",
+  "ids": [
+   "dit-ded92a6c"
+  ],
+  "fichier": "s035__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نقرا كتاب فالصالون",
+  "parlee": 1.96,
+  "alertes": []
+ },
+ {
+  "cle": "s033",
+  "texte": "نتفرج فالرسوم",
+  "ids": [
+   "dit-b9979868"
+  ],
+  "fichier": "s033__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نتفرج فالرسوم",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "cle": "s034",
+  "texte": "نتساراو فالطوموبيل",
+  "ids": [
+   "dit-52d2e0e1"
+  ],
+  "fichier": "s034__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نتساراو فالطوموبيل",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s033",
+  "texte": "نتفرج فالرسوم",
+  "ids": [
+   "dit-b9979868"
+  ],
+  "fichier": "s033__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نتفرج فالرسوم",
+  "parlee": 1.04,
+  "alertes": []
+ },
+ {
+  "cle": "s035",
+  "texte": "نقرا كتاب فالصالون",
+  "ids": [
+   "dit-ded92a6c"
+  ],
+  "fichier": "s035__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقرا كتاب فالصالون",
+  "parlee": 2.07,
+  "alertes": []
+ },
+ {
+  "cle": "s034",
+  "texte": "نتساراو فالطوموبيل",
+  "ids": [
+   "dit-52d2e0e1"
+  ],
+  "fichier": "s034__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نتساراو فالطوموبيل",
+  "parlee": 1.72,
+  "alertes": []
+ },
+ {
+  "cle": "s033",
+  "texte": "نتفرج فالرسوم",
+  "ids": [
+   "dit-b9979868"
+  ],
+  "fichier": "s033__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نتفرج فالرسوم",
+  "parlee": 1.6,
+  "alertes": []
+ },
+ {
+  "cle": "s035",
+  "texte": "نقرا كتاب فالصالون",
+  "ids": [
+   "dit-ded92a6c"
+  ],
+  "fichier": "s035__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ne9ra ktab f s-salon",
+  "parlee": 1.84,
+  "alertes": [
+   "mots manquants: نقرا كتاب فالصالون",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s034",
+  "texte": "نتساراو فالطوموبيل",
+  "ids": [
+   "dit-52d2e0e1"
+  ],
+  "fichier": "s034__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نتساراو فالطوموبيل",
+  "parlee": 1.41,
+  "alertes": []
+ },
+ {
+  "cle": "s035",
+  "texte": "نقرا كتاب فالصالون",
+  "ids": [
+   "dit-ded92a6c"
+  ],
+  "fichier": "s035__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ne9ra ktab f s-salon.",
+  "parlee": 2.41,
+  "alertes": [
+   "mots manquants: نقرا كتاب فالصالون",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s036",
+  "texte": "ناخد الشيتة د السنان ونفزكها",
+  "ids": [
+   "dit-9bff4b09"
+  ],
+  "fichier": "s036__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ناخد الشيتة د السنان ونفزكها",
+  "parlee": 2.87,
+  "alertes": []
+ },
+ {
+  "cle": "s037",
+  "texte": "ندير شوية د معجون الأسنان",
+  "ids": [
+   "dit-275305d8"
+  ],
+  "fichier": "s037__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندير شوية د معجون الأسنان",
+  "parlee": 1.86,
+  "alertes": []
+ },
+ {
+  "cle": "s035",
+  "texte": "نقرا كتاب فالصالون",
+  "ids": [
+   "dit-ded92a6c"
+  ],
+  "fichier": "s035__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقرا كتاب فالصالون",
+  "parlee": 1.89,
+  "alertes": []
+ },
+ {
+  "cle": "s036",
+  "texte": "ناخد الشيتة د السنان ونفزكها",
+  "ids": [
+   "dit-9bff4b09"
+  ],
+  "fichier": "s036__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ناخد الشيتة د السنان ونفزكها",
+  "parlee": 2.94,
+  "alertes": []
+ },
+ {
+  "cle": "s037",
+  "texte": "ندير شوية د معجون الأسنان",
+  "ids": [
+   "dit-275305d8"
+  ],
+  "fichier": "s037__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندير شوية د معجون الأسنان",
+  "parlee": 2.27,
+  "alertes": []
+ },
+ {
+  "cle": "s038",
+  "texte": "نحك السنان د الفوق",
+  "ids": [
+   "dit-411931d3"
+  ],
+  "fichier": "s038__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحك السنان د الفوق",
+  "parlee": 2.43,
+  "alertes": []
+ },
+ {
+  "cle": "s036",
+  "texte": "ناخد الشيتة د السنان ونفزكها",
+  "ids": [
+   "dit-9bff4b09"
+  ],
+  "fichier": "s036__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ناخد الشيتة د السنان ونفزكها",
+  "parlee": 3.08,
+  "alertes": []
+ },
+ {
+  "cle": "s037",
+  "texte": "ندير شوية د معجون الأسنان",
+  "ids": [
+   "dit-275305d8"
+  ],
+  "fichier": "s037__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندير شوية د معجون الأسنان",
+  "parlee": 2.1,
+  "alertes": []
+ },
+ {
+  "cle": "s038",
+  "texte": "نحك السنان د الفوق",
+  "ids": [
+   "dit-411931d3"
+  ],
+  "fichier": "s038__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحك السنان د الفوق",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "cle": "s036",
+  "texte": "ناخد الشيتة د السنان ونفزكها",
+  "ids": [
+   "dit-9bff4b09"
+  ],
+  "fichier": "s036__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ناخد الشيتة د السنان ونفزكها",
+  "parlee": 2.98,
+  "alertes": []
+ },
+ {
+  "cle": "s037",
+  "texte": "ندير شوية د معجون الأسنان",
+  "ids": [
+   "dit-275305d8"
+  ],
+  "fichier": "s037__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندير شوية د معجون الأسنان",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "s038",
+  "texte": "نحك السنان د الفوق",
+  "ids": [
+   "dit-411931d3"
+  ],
+  "fichier": "s038__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "n7okk s-snan d l-fou9",
+  "parlee": 2.98,
+  "alertes": [
+   "mots manquants: نحك السنان د الفوق",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s036",
+  "texte": "ناخد الشيتة د السنان ونفزكها",
+  "ids": [
+   "dit-9bff4b09"
+  ],
+  "fichier": "s036__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ناخد الشيتة د السنان ونفزقها",
+  "parlee": 2.94,
+  "alertes": [
+   "mots en plus: ونفزقها",
+   "mots manquants: ونفزكها"
+  ]
+ },
+ {
+  "cle": "s037",
+  "texte": "ندير شوية د معجون الأسنان",
+  "ids": [
+   "dit-275305d8"
+  ],
+  "fichier": "s037__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندير شوية د معجون الأسنان",
+  "parlee": 1.79,
+  "alertes": []
+ },
+ {
+  "cle": "s038",
+  "texte": "نحك السنان د الفوق",
+  "ids": [
+   "dit-411931d3"
+  ],
+  "fichier": "s038__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحك السنان د الفوق",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "cle": "s037",
+  "texte": "ندير شوية د معجون الأسنان",
+  "ids": [
+   "dit-275305d8"
+  ],
+  "fichier": "s037__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندير شوية د معجون الأسنان",
+  "parlee": 1.93,
+  "alertes": []
+ },
+ {
+  "cle": "s036",
+  "texte": "ناخد الشيتة د السنان ونفزكها",
+  "ids": [
+   "dit-9bff4b09"
+  ],
+  "fichier": "s036__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ناخد الشيتة د السنان ونفزغها",
+  "parlee": 2.4,
+  "alertes": [
+   "mots en plus: ونفزغها",
+   "mots manquants: ونفزكها"
+  ]
+ },
+ {
+  "cle": "s038",
+  "texte": "نحك السنان د الفوق",
+  "ids": [
+   "dit-411931d3"
+  ],
+  "fichier": "s038__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحك السنان د الفوق",
+  "parlee": 1.51,
+  "alertes": []
+ },
+ {
+  "cle": "s039",
+  "texte": "نحك السنان د التحت",
+  "ids": [
+   "dit-c3e29285"
+  ],
+  "fichier": "s039__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحك السنان د التحت",
+  "parlee": 2.24,
+  "alertes": []
+ },
+ {
+  "cle": "s040",
+  "texte": "نحك السنان د القدام ولساني",
+  "ids": [
+   "dit-98869044"
+  ],
+  "fichier": "s040__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحك السنان د القدام ولساني",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "s038",
+  "texte": "نحك السنان د الفوق",
+  "ids": [
+   "dit-411931d3"
+  ],
+  "fichier": "s038__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحك السنان د الفوق",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "cle": "s039",
+  "texte": "نحك السنان د التحت",
+  "ids": [
+   "dit-c3e29285"
+  ],
+  "fichier": "s039__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحك السنان د التحت",
+  "parlee": 2.15,
+  "alertes": []
+ },
+ {
+  "cle": "s041",
+  "texte": "نشلل فمي بالما",
+  "ids": [
+   "dit-5d775be4"
+  ],
+  "fichier": "s041__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل فمي بالما",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "cle": "s040",
+  "texte": "نحك السنان د القدام ولساني",
+  "ids": [
+   "dit-98869044"
+  ],
+  "fichier": "s040__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحك السنان د القدام ولساني",
+  "parlee": 2.68,
+  "alertes": []
+ },
+ {
+  "cle": "s039",
+  "texte": "نحك السنان د التحت",
+  "ids": [
+   "dit-c3e29285"
+  ],
+  "fichier": "s039__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحك السنان د التحت",
+  "parlee": 1.83,
+  "alertes": []
+ },
+ {
+  "cle": "s041",
+  "texte": "نشلل فمي بالما",
+  "ids": [
+   "dit-5d775be4"
+  ],
+  "fichier": "s041__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل فمي بالما",
+  "parlee": 2.27,
+  "alertes": []
+ },
+ {
+  "cle": "s040",
+  "texte": "نحك السنان د القدام ولساني",
+  "ids": [
+   "dit-98869044"
+  ],
+  "fichier": "s040__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحك السنان د القدام ولساني",
+  "parlee": 3.11,
+  "alertes": []
+ },
+ {
+  "cle": "s039",
+  "texte": "نحك السنان د التحت",
+  "ids": [
+   "dit-c3e29285"
+  ],
+  "fichier": "s039__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحك السنان د التحت",
+  "parlee": 1.93,
+  "alertes": []
+ },
+ {
+  "cle": "s041",
+  "texte": "نشلل فمي بالما",
+  "ids": [
+   "dit-5d775be4"
+  ],
+  "fichier": "s041__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل فمي بالما",
+  "parlee": 1.7,
+  "alertes": []
+ },
+ {
+  "cle": "s039",
+  "texte": "نحك السنان د التحت",
+  "ids": [
+   "dit-c3e29285"
+  ],
+  "fichier": "s039__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحك السنان د التحت",
+  "parlee": 1.95,
+  "alertes": []
+ },
+ {
+  "cle": "s040",
+  "texte": "نحك السنان د القدام ولساني",
+  "ids": [
+   "dit-98869044"
+  ],
+  "fichier": "s040__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحك السنان د القدام ولساني",
+  "parlee": 2.85,
+  "alertes": []
+ },
+ {
+  "cle": "s041",
+  "texte": "نشلل فمي بالما",
+  "ids": [
+   "dit-5d775be4"
+  ],
+  "fichier": "s041__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل فمي بالما",
+  "parlee": 2.06,
+  "alertes": []
+ },
+ {
+  "cle": "s039",
+  "texte": "نحك السنان د التحت",
+  "ids": [
+   "dit-c3e29285"
+  ],
+  "fichier": "s039__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحك السنان د التحت",
+  "parlee": 2.04,
+  "alertes": []
+ },
+ {
+  "cle": "s041",
+  "texte": "نشلل فمي بالما",
+  "ids": [
+   "dit-5d775be4"
+  ],
+  "fichier": "s041__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل فمي",
+  "parlee": 1.45,
+  "alertes": [
+   "mots manquants: بالما"
+  ]
+ },
+ {
+  "cle": "s040",
+  "texte": "نحك السنان د القدام ولساني",
+  "ids": [
+   "dit-98869044"
+  ],
+  "fichier": "s040__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحك السنان د القدام ولساني",
+  "parlee": 3.03,
+  "alertes": []
+ },
+ {
+  "cle": "s041",
+  "texte": "نشلل فمي بالما",
+  "ids": [
+   "dit-5d775be4"
+  ],
+  "fichier": "s041__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل فمي",
+  "parlee": 1.66,
+  "alertes": [
+   "mots manquants: بالما"
+  ]
+ },
+ {
+  "cle": "s042",
+  "texte": "نشلل الشيتة ونمسح فمي",
+  "ids": [
+   "dit-9b9f21c2"
+  ],
+  "fichier": "s042__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل الشيتة ونمسح فمي.",
+  "parlee": 2.9,
+  "alertes": []
+ },
+ {
+  "cle": "s040",
+  "texte": "نحك السنان د القدام ولساني",
+  "ids": [
+   "dit-98869044"
+  ],
+  "fichier": "s040__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحك السنان د القدام ولساني",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "cle": "s043",
+  "texte": "نوجد الفوطة وحوايجي النقيين",
+  "ids": [
+   "dit-0d909470"
+  ],
+  "fichier": "s043__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نوجد الفوطة وحوايجي النقيين.",
+  "parlee": 2.67,
+  "alertes": []
+ },
+ {
+  "cle": "s044",
+  "texte": "نحيد حوايجي",
+  "ids": [
+   "dit-cbb76135"
+  ],
+  "fichier": "s044__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحيد حوايجي",
+  "parlee": 1.16,
+  "alertes": []
+ },
+ {
+  "cle": "s042",
+  "texte": "نشلل الشيتة ونمسح فمي",
+  "ids": [
+   "dit-9b9f21c2"
+  ],
+  "fichier": "s042__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل الشيتة ونمسح فمي",
+  "parlee": 2.92,
+  "alertes": []
+ },
+ {
+  "cle": "s043",
+  "texte": "نوجد الفوطة وحوايجي النقيين",
+  "ids": [
+   "dit-0d909470"
+  ],
+  "fichier": "s043__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نوجد الفوطة وحوايجي النقيين.",
+  "parlee": 2.41,
+  "alertes": []
+ },
+ {
+  "cle": "s042",
+  "texte": "نشلل الشيتة ونمسح فمي",
+  "ids": [
+   "dit-9b9f21c2"
+  ],
+  "fichier": "s042__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل الشيتة ونمسح فمي.",
+  "parlee": 2.47,
+  "alertes": []
+ },
+ {
+  "cle": "s044",
+  "texte": "نحيد حوايجي",
+  "ids": [
+   "dit-cbb76135"
+  ],
+  "fichier": "s044__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحيد حوايجي",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s043",
+  "texte": "نوجد الفوطة وحوايجي النقيين",
+  "ids": [
+   "dit-0d909470"
+  ],
+  "fichier": "s043__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نوجد الفوطة وحوايجي النقيين",
+  "parlee": 3.1,
+  "alertes": []
+ },
+ {
+  "cle": "s042",
+  "texte": "نشلل الشيتة ونمسح فمي",
+  "ids": [
+   "dit-9b9f21c2"
+  ],
+  "fichier": "s042__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل الشيتة ونمسح فمي",
+  "parlee": 2.88,
+  "alertes": []
+ },
+ {
+  "cle": "s044",
+  "texte": "نحيد حوايجي",
+  "ids": [
+   "dit-cbb76135"
+  ],
+  "fichier": "s044__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحيد حوايجي",
+  "parlee": 1.41,
+  "alertes": []
+ },
+ {
+  "cle": "s043",
+  "texte": "نوجد الفوطة وحوايجي النقيين",
+  "ids": [
+   "dit-0d909470"
+  ],
+  "fichier": "s043__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نوجد الفوطة وحوايجي النقيين",
+  "parlee": 2.52,
+  "alertes": []
+ },
+ {
+  "cle": "s044",
+  "texte": "نحيد حوايجي",
+  "ids": [
+   "dit-cbb76135"
+  ],
+  "fichier": "s044__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحيد حوايجي",
+  "parlee": 1.16,
+  "alertes": []
+ },
+ {
+  "cle": "s042",
+  "texte": "نشلل الشيتة ونمسح فمي",
+  "ids": [
+   "dit-9b9f21c2"
+  ],
+  "fichier": "s042__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل الشيتة ونمسح فمي",
+  "parlee": 2.46,
+  "alertes": []
+ },
+ {
+  "cle": "s044",
+  "texte": "نحيد حوايجي",
+  "ids": [
+   "dit-cbb76135"
+  ],
+  "fichier": "s044__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحيد حوايجي",
+  "parlee": 1.51,
+  "alertes": []
+ },
+ {
+  "cle": "s043",
+  "texte": "نوجد الفوطة وحوايجي النقيين",
+  "ids": [
+   "dit-0d909470"
+  ],
+  "fichier": "s043__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "nwejjed l-fouta w 7wayji n-n9iyin",
+  "parlee": 3.65,
+  "alertes": [
+   "mots manquants: نوجد الفوطه وحوايجي النقيين",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s042",
+  "texte": "نشلل الشيتة ونمسح فمي",
+  "ids": [
+   "dit-9b9f21c2"
+  ],
+  "fichier": "s042__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل الشيتة ونمسح فمي",
+  "parlee": 3.02,
+  "alertes": []
+ },
+ {
+  "cle": "s045",
+  "texte": "نقلب الما واش دافي",
+  "ids": [
+   "dit-e1a369d9"
+  ],
+  "fichier": "s045__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقلب الما واش دافي",
+  "parlee": 2.23,
+  "alertes": []
+ },
+ {
+  "cle": "s043",
+  "texte": "نوجد الفوطة وحوايجي النقيين",
+  "ids": [
+   "dit-0d909470"
+  ],
+  "fichier": "s043__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نوجد الفوطة وحوايجي النقيين",
+  "parlee": 2.25,
+  "alertes": []
+ },
+ {
+  "cle": "s046",
+  "texte": "نفزك جسمي كامل",
+  "ids": [
+   "dit-9543be7a"
+  ],
+  "fichier": "s046__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نفزك جسمي كامل",
+  "parlee": 2.63,
+  "alertes": []
+ },
+ {
+  "cle": "s045",
+  "texte": "نقلب الما واش دافي",
+  "ids": [
+   "dit-e1a369d9"
+  ],
+  "fichier": "s045__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نقلب الما واش دافي",
+  "parlee": 2.2,
+  "alertes": []
+ },
+ {
+  "cle": "s047",
+  "texte": "ندير الصابون فالكيس",
+  "ids": [
+   "dit-8f063837"
+  ],
+  "fichier": "s047__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندير الصابون فالكيس",
+  "parlee": 1.6,
+  "alertes": []
+ },
+ {
+  "cle": "s046",
+  "texte": "نفزك جسمي كامل",
+  "ids": [
+   "dit-9543be7a"
+  ],
+  "fichier": "s046__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نفزك جسمي كامل",
+  "parlee": 2.6,
+  "alertes": []
+ },
+ {
+  "cle": "s045",
+  "texte": "نقلب الما واش دافي",
+  "ids": [
+   "dit-e1a369d9"
+  ],
+  "fichier": "s045__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقلب الما واش دافي",
+  "parlee": 1.9,
+  "alertes": []
+ },
+ {
+  "cle": "s047",
+  "texte": "ندير الصابون فالكيس",
+  "ids": [
+   "dit-8f063837"
+  ],
+  "fichier": "s047__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندير الصابون فالكيس",
+  "parlee": 1.8,
+  "alertes": []
+ },
+ {
+  "cle": "s046",
+  "texte": "نفزك جسمي كامل",
+  "ids": [
+   "dit-9543be7a"
+  ],
+  "fichier": "s046__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نفزك جسمي كامل",
+  "parlee": 2.48,
+  "alertes": []
+ },
+ {
+  "cle": "s045",
+  "texte": "نقلب الما واش دافي",
+  "ids": [
+   "dit-e1a369d9"
+  ],
+  "fichier": "s045__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "n9elleb l-ma wach dafi",
+  "parlee": 1.93,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (mots de réponse en lettres latines)",
+   "mots manquants: نقلب الما واش دافي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s047",
+  "texte": "ندير الصابون فالكيس",
+  "ids": [
+   "dit-8f063837"
+  ],
+  "fichier": "s047__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندير الصابون فالكيس",
+  "parlee": 1.71,
+  "alertes": []
+ },
+ {
+  "cle": "s046",
+  "texte": "نفزك جسمي كامل",
+  "ids": [
+   "dit-9543be7a"
+  ],
+  "fichier": "s046__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نفزك جسمي كامل",
+  "parlee": 2.52,
+  "alertes": []
+ },
+ {
+  "cle": "s045",
+  "texte": "نقلب الما واش دافي",
+  "ids": [
+   "dit-e1a369d9"
+  ],
+  "fichier": "s045__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نقلب الما واش دافي",
+  "parlee": 2.27,
+  "alertes": []
+ },
+ {
+  "cle": "s047",
+  "texte": "ندير الصابون فالكيس",
+  "ids": [
+   "dit-8f063837"
+  ],
+  "fichier": "s047__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندير الصابون فالكيس",
+  "parlee": 2.06,
+  "alertes": []
+ },
+ {
+  "cle": "s046",
+  "texte": "نفزك جسمي كامل",
+  "ids": [
+   "dit-9543be7a"
+  ],
+  "fichier": "s046__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نفزك جسمي كامل",
+  "parlee": 1.85,
+  "alertes": []
+ },
+ {
+  "cle": "s045",
+  "texte": "نقلب الما واش دافي",
+  "ids": [
+   "dit-e1a369d9"
+  ],
+  "fichier": "s045__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقلب الما واش دافي",
+  "parlee": 2.02,
+  "alertes": []
+ },
+ {
+  "cle": "s047",
+  "texte": "ندير الصابون فالكيس",
+  "ids": [
+   "dit-8f063837"
+  ],
+  "fichier": "s047__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندير الصابون ف الكيس",
+  "parlee": 1.68,
+  "alertes": [
+   "mots en plus: ف الكيس",
+   "mots manquants: فالكيس"
+  ]
+ },
+ {
+  "cle": "s046",
+  "texte": "نفزك جسمي كامل",
+  "ids": [
+   "dit-9543be7a"
+  ],
+  "fichier": "s046__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نفزك جسمي كامل",
+  "parlee": 1.94,
+  "alertes": []
+ },
+ {
+  "cle": "s047",
+  "texte": "ندير الصابون فالكيس",
+  "ids": [
+   "dit-8f063837"
+  ],
+  "fichier": "s047__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندير الصابون فالكيس",
+  "parlee": 2.2,
+  "alertes": []
+ },
+ {
+  "cle": "s048",
+  "texte": "نغسل عنقي ويديا وكرشي",
+  "ids": [
+   "dit-483a19f0"
+  ],
+  "fichier": "s048__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل عنقي ويديا وكرشي",
+  "parlee": 3.38,
+  "alertes": []
+ },
+ {
+  "cle": "s049",
+  "texte": "نغسل رجليا وركابيا",
+  "ids": [
+   "dit-ea6727b5"
+  ],
+  "fichier": "s049__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل رجليا وركابيا",
+  "parlee": 2.88,
+  "alertes": []
+ },
+ {
+  "cle": "s050",
+  "texte": "نشلل الصابون كامل",
+  "ids": [
+   "dit-94231cd5"
+  ],
+  "fichier": "s050__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل الصابون كامل",
+  "parlee": 2.37,
+  "alertes": []
+ },
+ {
+  "cle": "s049",
+  "texte": "نغسل رجليا وركابيا",
+  "ids": [
+   "dit-ea6727b5"
+  ],
+  "fichier": "s049__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل رجليا وركابيا",
+  "parlee": 2.95,
+  "alertes": []
+ },
+ {
+  "cle": "s048",
+  "texte": "نغسل عنقي ويديا وكرشي",
+  "ids": [
+   "dit-483a19f0"
+  ],
+  "fichier": "s048__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل عنقي ويديا وكرشي",
+  "parlee": 3.99,
+  "alertes": []
+ },
+ {
+  "cle": "s050",
+  "texte": "نشلل الصابون كامل",
+  "ids": [
+   "dit-94231cd5"
+  ],
+  "fichier": "s050__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل الصابون كامل",
+  "parlee": 1.86,
+  "alertes": []
+ },
+ {
+  "cle": "s049",
+  "texte": "نغسل رجليا وركابيا",
+  "ids": [
+   "dit-ea6727b5"
+  ],
+  "fichier": "s049__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل رجليا وركابيا",
+  "parlee": 3.02,
+  "alertes": []
+ },
+ {
+  "cle": "s048",
+  "texte": "نغسل عنقي ويديا وكرشي",
+  "ids": [
+   "dit-483a19f0"
+  ],
+  "fichier": "s048__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل عنقي ويديا وكرشي",
+  "parlee": 3.43,
+  "alertes": []
+ },
+ {
+  "cle": "s050",
+  "texte": "نشلل الصابون كامل",
+  "ids": [
+   "dit-94231cd5"
+  ],
+  "fichier": "s050__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل الصابون كامل.",
+  "parlee": 2.3,
+  "alertes": []
+ },
+ {
+  "cle": "s049",
+  "texte": "نغسل رجليا وركابيا",
+  "ids": [
+   "dit-ea6727b5"
+  ],
+  "fichier": "s049__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل رجليا وركابيا",
+  "parlee": 3.18,
+  "alertes": []
+ },
+ {
+  "cle": "s050",
+  "texte": "نشلل الصابون كامل",
+  "ids": [
+   "dit-94231cd5"
+  ],
+  "fichier": "s050__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل الصابون كامل",
+  "parlee": 2.29,
+  "alertes": []
+ },
+ {
+  "cle": "s048",
+  "texte": "نغسل عنقي ويديا وكرشي",
+  "ids": [
+   "dit-483a19f0"
+  ],
+  "fichier": "s048__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل عنقي ويديا وكرشي",
+  "parlee": 3.78,
+  "alertes": []
+ },
+ {
+  "cle": "s050",
+  "texte": "نشلل الصابون كامل",
+  "ids": [
+   "dit-94231cd5"
+  ],
+  "fichier": "s050__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل الصابون كامل",
+  "parlee": 1.75,
+  "alertes": []
+ },
+ {
+  "cle": "s049",
+  "texte": "نغسل رجليا وركابيا",
+  "ids": [
+   "dit-ea6727b5"
+  ],
+  "fichier": "s049__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل رجليا وركابيا",
+  "parlee": 2.93,
+  "alertes": []
+ },
+ {
+  "cle": "s048",
+  "texte": "نغسل عنقي ويديا وكرشي",
+  "ids": [
+   "dit-483a19f0"
+  ],
+  "fichier": "s048__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل عنقي ويديا وكرشي",
+  "parlee": 3.66,
+  "alertes": []
+ },
+ {
+  "cle": "s050",
+  "texte": "نشلل الصابون كامل",
+  "ids": [
+   "dit-94231cd5"
+  ],
+  "fichier": "s050__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل الصابون",
+  "parlee": 1.78,
+  "alertes": [
+   "mots manquants: كامل"
+  ]
+ },
+ {
+  "cle": "s049",
+  "texte": "نغسل رجليا وركابيا",
+  "ids": [
+   "dit-ea6727b5"
+  ],
+  "fichier": "s049__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل رجليا وركابيا",
+  "parlee": 2.7,
+  "alertes": []
+ },
+ {
+  "cle": "s048",
+  "texte": "نغسل عنقي ويديا وكرشي",
+  "ids": [
+   "dit-483a19f0"
+  ],
+  "fichier": "s048__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل عنقي ويديا وكرشي",
+  "parlee": 3.35,
+  "alertes": []
+ },
+ {
+  "cle": "s051",
+  "texte": "نسد الروبيني ونخرج بشوية",
+  "ids": [
+   "dit-4b02cc62"
+  ],
+  "fichier": "s051__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نسد الروبيني ونخرج بشوية",
+  "parlee": 3.01,
+  "alertes": []
+ },
+ {
+  "cle": "s052",
+  "texte": "ننشف مزيان بالفوطة",
+  "ids": [
+   "dit-d50791f3"
+  ],
+  "fichier": "s052__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ننشف مزيان بالفوطة",
+  "parlee": 1.75,
+  "alertes": []
+ },
+ {
+  "cle": "s053",
+  "texte": "نغسل شعري",
+  "ids": [
+   "dit-d6dbd339"
+  ],
+  "fichier": "s053__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل شعري",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "cle": "s052",
+  "texte": "ننشف مزيان بالفوطة",
+  "ids": [
+   "dit-d50791f3"
+  ],
+  "fichier": "s052__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ننشف مزيان بالفوطة.",
+  "parlee": 2.12,
+  "alertes": []
+ },
+ {
+  "cle": "s051",
+  "texte": "نسد الروبيني ونخرج بشوية",
+  "ids": [
+   "dit-4b02cc62"
+  ],
+  "fichier": "s051__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نسد الروبيني ونخرج بشوية.",
+  "parlee": 2.58,
+  "alertes": []
+ },
+ {
+  "cle": "s053",
+  "texte": "نغسل شعري",
+  "ids": [
+   "dit-d6dbd339"
+  ],
+  "fichier": "s053__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل شعري",
+  "parlee": 1.47,
+  "alertes": []
+ },
+ {
+  "cle": "s052",
+  "texte": "ننشف مزيان بالفوطة",
+  "ids": [
+   "dit-d50791f3"
+  ],
+  "fichier": "s052__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ننشف مزيان بالفوطة",
+  "parlee": 1.78,
+  "alertes": []
+ },
+ {
+  "cle": "s051",
+  "texte": "نسد الروبيني ونخرج بشوية",
+  "ids": [
+   "dit-4b02cc62"
+  ],
+  "fichier": "s051__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نسد الروبيني ونخرج بشوية",
+  "parlee": 3.01,
+  "alertes": []
+ },
+ {
+  "cle": "s053",
+  "texte": "نغسل شعري",
+  "ids": [
+   "dit-d6dbd339"
+  ],
+  "fichier": "s053__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل شعري",
+  "parlee": 1.14,
+  "alertes": []
+ },
+ {
+  "cle": "s052",
+  "texte": "ننشف مزيان بالفوطة",
+  "ids": [
+   "dit-d50791f3"
+  ],
+  "fichier": "s052__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ننشف مزيان بالفوطة",
+  "parlee": 1.66,
+  "alertes": []
+ },
+ {
+  "cle": "s051",
+  "texte": "نسد الروبيني ونخرج بشوية",
+  "ids": [
+   "dit-4b02cc62"
+  ],
+  "fichier": "s051__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نسد الروبيني ونخرج بشوية",
+  "parlee": 2.48,
+  "alertes": []
+ },
+ {
+  "cle": "s053",
+  "texte": "نغسل شعري",
+  "ids": [
+   "dit-d6dbd339"
+  ],
+  "fichier": "s053__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل شعري",
+  "parlee": 1.49,
+  "alertes": []
+ },
+ {
+  "cle": "s052",
+  "texte": "ننشف مزيان بالفوطة",
+  "ids": [
+   "dit-d50791f3"
+  ],
+  "fichier": "s052__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ننشف مزيان بالفوطة",
+  "parlee": 2.6,
+  "alertes": []
+ },
+ {
+  "cle": "s053",
+  "texte": "نغسل شعري",
+  "ids": [
+   "dit-d6dbd339"
+  ],
+  "fichier": "s053__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل شعري",
+  "parlee": 1.51,
+  "alertes": []
+ },
+ {
+  "cle": "s051",
+  "texte": "نسد الروبيني ونخرج بشوية",
+  "ids": [
+   "dit-4b02cc62"
+  ],
+  "fichier": "s051__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نسد الروبيني ونخرج بشوية",
+  "parlee": 2.67,
+  "alertes": []
+ },
+ {
+  "cle": "s052",
+  "texte": "ننشف مزيان بالفوطة",
+  "ids": [
+   "dit-d50791f3"
+  ],
+  "fichier": "s052__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ننشف مزيان بالفوطة",
+  "parlee": 1.7,
+  "alertes": []
+ },
+ {
+  "cle": "s053",
+  "texte": "نغسل شعري",
+  "ids": [
+   "dit-d6dbd339"
+  ],
+  "fichier": "s053__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل شعري",
+  "parlee": 1.43,
+  "alertes": []
+ },
+ {
+  "cle": "s051",
+  "texte": "نسد الروبيني ونخرج بشوية",
+  "ids": [
+   "dit-4b02cc62"
+  ],
+  "fichier": "s051__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نسد الروبيني ونخرج بشوية",
+  "parlee": 2.56,
+  "alertes": []
+ },
+ {
+  "cle": "s054",
+  "texte": "ندير فوطة صغيرة على عينيا",
+  "ids": [
+   "dit-9d9e58ab"
+  ],
+  "fichier": "s054__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندير فوطة صغيرة على عينيا",
+  "parlee": 4.56,
+  "alertes": []
+ },
+ {
+  "cle": "s055",
+  "texte": "نرجع راسي للور",
+  "ids": [
+   "dit-bb173320"
+  ],
+  "fichier": "s055__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نرجع راسي للور",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "cle": "s056",
+  "texte": "نفزك شعري بما دافي",
+  "ids": [
+   "dit-2aca7e2e"
+  ],
+  "fichier": "s056__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نفزك شعري بما دافي.",
+  "parlee": 2.3,
+  "alertes": []
+ },
+ {
+  "cle": "s055",
+  "texte": "نرجع راسي للور",
+  "ids": [
+   "dit-bb173320"
+  ],
+  "fichier": "s055__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نرجع راسي للور",
+  "parlee": 1.55,
+  "alertes": []
+ },
+ {
+  "cle": "s054",
+  "texte": "ندير فوطة صغيرة على عينيا",
+  "ids": [
+   "dit-9d9e58ab"
+  ],
+  "fichier": "s054__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندير فوطة صغيرة على عينيا",
+  "parlee": 2.72,
+  "alertes": []
+ },
+ {
+  "cle": "s056",
+  "texte": "نفزك شعري بما دافي",
+  "ids": [
+   "dit-2aca7e2e"
+  ],
+  "fichier": "s056__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نفزك شعري بما دافي",
+  "parlee": 2.35,
+  "alertes": []
+ },
+ {
+  "cle": "s055",
+  "texte": "نرجع راسي للور",
+  "ids": [
+   "dit-bb173320"
+  ],
+  "fichier": "s055__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نرجع راسي للور",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "s054",
+  "texte": "ندير فوطة صغيرة على عينيا",
+  "ids": [
+   "dit-9d9e58ab"
+  ],
+  "fichier": "s054__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندير فوطة صغيرة على عينيا",
+  "parlee": 2.46,
+  "alertes": []
+ },
+ {
+  "cle": "s056",
+  "texte": "نفزك شعري بما دافي",
+  "ids": [
+   "dit-2aca7e2e"
+  ],
+  "fichier": "s056__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نفزك شعري بما دافي",
+  "parlee": 2.23,
+  "alertes": []
+ },
+ {
+  "cle": "s055",
+  "texte": "نرجع راسي للور",
+  "ids": [
+   "dit-bb173320"
+  ],
+  "fichier": "s055__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نرجع راسي للور",
+  "parlee": 1.27,
+  "alertes": []
+ },
+ {
+  "cle": "s054",
+  "texte": "ندير فوطة صغيرة على عينيا",
+  "ids": [
+   "dit-9d9e58ab"
+  ],
+  "fichier": "s054__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندير فوطة صغيرة على عينيا",
+  "parlee": 2.5,
+  "alertes": []
+ },
+ {
+  "cle": "s056",
+  "texte": "نفزك شعري بما دافي",
+  "ids": [
+   "dit-2aca7e2e"
+  ],
+  "fichier": "s056__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نفزك شعري بما دافي.",
+  "parlee": 2.3,
+  "alertes": []
+ },
+ {
+  "cle": "s055",
+  "texte": "نرجع راسي للور",
+  "ids": [
+   "dit-bb173320"
+  ],
+  "fichier": "s055__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نرجع راسي للور",
+  "parlee": 1.6,
+  "alertes": []
+ },
+ {
+  "cle": "s054",
+  "texte": "ندير فوطة صغيرة على عينيا",
+  "ids": [
+   "dit-9d9e58ab"
+  ],
+  "fichier": "s054__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندير فوطة صغيرة على عينيا",
+  "parlee": 3.19,
+  "alertes": []
+ },
+ {
+  "cle": "s056",
+  "texte": "نفزك شعري بما دافي",
+  "ids": [
+   "dit-2aca7e2e"
+  ],
+  "fichier": "s056__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نفزك شعري بْ ما دافي.",
+  "parlee": 2.36,
+  "alertes": [
+   "mots en plus: ب ما",
+   "mots manquants: بما"
+  ]
+ },
+ {
+  "cle": "s055",
+  "texte": "نرجع راسي للور",
+  "ids": [
+   "dit-bb173320"
+  ],
+  "fichier": "s055__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نرجع راسي للور",
+  "parlee": 1.37,
+  "alertes": []
+ },
+ {
+  "cle": "s054",
+  "texte": "ندير فوطة صغيرة على عينيا",
+  "ids": [
+   "dit-9d9e58ab"
+  ],
+  "fichier": "s054__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندير فوطة صغيرة على عينيا",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "cle": "s056",
+  "texte": "نفزك شعري بما دافي",
+  "ids": [
+   "dit-2aca7e2e"
+  ],
+  "fichier": "s056__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نفزك شعري بما دافي",
+  "parlee": 2.01,
+  "alertes": []
+ },
+ {
+  "cle": "s058",
+  "texte": "نحك راسي بشوية",
+  "ids": [
+   "dit-d3b133f9"
+  ],
+  "fichier": "s058__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحك راسي بشوية",
+  "parlee": 1.47,
+  "alertes": []
+ },
+ {
+  "cle": "s059",
+  "texte": "نشلل شعري مزيان",
+  "ids": [
+   "dit-3e6d49a2"
+  ],
+  "fichier": "s059__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل شعري مزيان",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "cle": "s058",
+  "texte": "نحك راسي بشوية",
+  "ids": [
+   "dit-d3b133f9"
+  ],
+  "fichier": "s058__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحك راسي بشوية.",
+  "parlee": 2.11,
+  "alertes": []
+ },
+ {
+  "cle": "s060",
+  "texte": "نعصر شعري بيديا",
+  "ids": [
+   "dit-d18e0304"
+  ],
+  "fichier": "s060__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نعصر شعري بيديا",
+  "parlee": 2.92,
+  "alertes": []
+ },
+ {
+  "cle": "s059",
+  "texte": "نشلل شعري مزيان",
+  "ids": [
+   "dit-3e6d49a2"
+  ],
+  "fichier": "s059__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل شعري مزيان",
+  "parlee": 2.44,
+  "alertes": []
+ },
+ {
+  "cle": "s058",
+  "texte": "نحك راسي بشوية",
+  "ids": [
+   "dit-d3b133f9"
+  ],
+  "fichier": "s058__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحك راسي بشوية",
+  "parlee": 2.17,
+  "alertes": []
+ },
+ {
+  "cle": "s060",
+  "texte": "نعصر شعري بيديا",
+  "ids": [
+   "dit-d18e0304"
+  ],
+  "fichier": "s060__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نعصر شعري بيديا",
+  "parlee": 1.98,
+  "alertes": []
+ },
+ {
+  "cle": "s059",
+  "texte": "نشلل شعري مزيان",
+  "ids": [
+   "dit-3e6d49a2"
+  ],
+  "fichier": "s059__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل شعري مزيان",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "cle": "s058",
+  "texte": "نحك راسي بشوية",
+  "ids": [
+   "dit-d3b133f9"
+  ],
+  "fichier": "s058__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحك راسي بشوية",
+  "parlee": 1.52,
+  "alertes": []
+ },
+ {
+  "cle": "s060",
+  "texte": "نعصر شعري بيديا",
+  "ids": [
+   "dit-d18e0304"
+  ],
+  "fichier": "s060__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نعصر شعري بيديا",
+  "parlee": 1.74,
+  "alertes": []
+ },
+ {
+  "cle": "s059",
+  "texte": "نشلل شعري مزيان",
+  "ids": [
+   "dit-3e6d49a2"
+  ],
+  "fichier": "s059__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل شعري مزيان",
+  "parlee": 2.05,
+  "alertes": []
+ },
+ {
+  "cle": "s060",
+  "texte": "نعصر شعري بيديا",
+  "ids": [
+   "dit-d18e0304"
+  ],
+  "fichier": "s060__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نعصر شعري بيديا",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "cle": "s058",
+  "texte": "نحك راسي بشوية",
+  "ids": [
+   "dit-d3b133f9"
+  ],
+  "fichier": "s058__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحك راسي بشوية",
+  "parlee": 2.41,
+  "alertes": []
+ },
+ {
+  "cle": "s059",
+  "texte": "نشلل شعري مزيان",
+  "ids": [
+   "dit-3e6d49a2"
+  ],
+  "fichier": "s059__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل شعري مزيان",
+  "parlee": 1.67,
+  "alertes": []
+ },
+ {
+  "cle": "s060",
+  "texte": "نعصر شعري بيديا",
+  "ids": [
+   "dit-d18e0304"
+  ],
+  "fichier": "s060__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نعصر شعري",
+  "parlee": 1.31,
+  "alertes": [
+   "mots manquants: بيديا"
+  ]
+ },
+ {
+  "cle": "s058",
+  "texte": "نحك راسي بشوية",
+  "ids": [
+   "dit-d3b133f9"
+  ],
+  "fichier": "s058__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحك راسي بشوية",
+  "parlee": 1.39,
+  "alertes": []
+ },
+ {
+  "cle": "s059",
+  "texte": "نشلل شعري مزيان",
+  "ids": [
+   "dit-3e6d49a2"
+  ],
+  "fichier": "s059__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل شعري مزيان",
+  "parlee": 2.77,
+  "alertes": []
+ },
+ {
+  "cle": "s060",
+  "texte": "نعصر شعري بيديا",
+  "ids": [
+   "dit-d18e0304"
+  ],
+  "fichier": "s060__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نعصر شعري بيديا",
+  "parlee": 1.54,
+  "alertes": []
+ },
+ {
+  "cle": "s061",
+  "texte": "نلف شعري فالفوطة",
+  "ids": [
+   "dit-c0aafba8"
+  ],
+  "fichier": "s061__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نلف شعري فالفوطة",
+  "parlee": 1.8,
+  "alertes": []
+ },
+ {
+  "cle": "s062",
+  "texte": "نوجد مقص الضفار",
+  "ids": [
+   "dit-ac88c0a8"
+  ],
+  "fichier": "s062__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نوجد مقص الضفار.",
+  "parlee": 1.67,
+  "alertes": []
+ },
+ {
+  "cle": "s063",
+  "texte": "نقطع ضفار اليد اللولة",
+  "ids": [
+   "dit-3208913a"
+  ],
+  "fichier": "s063__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد اللولة",
+  "parlee": 2.89,
+  "alertes": []
+ },
+ {
+  "cle": "s061",
+  "texte": "نلف شعري فالفوطة",
+  "ids": [
+   "dit-c0aafba8"
+  ],
+  "fichier": "s061__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نلف شعري فالفوطة",
+  "parlee": 1.8,
+  "alertes": []
+ },
+ {
+  "cle": "s062",
+  "texte": "نوجد مقص الضفار",
+  "ids": [
+   "dit-ac88c0a8"
+  ],
+  "fichier": "s062__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نوجد مقص الضفار",
+  "parlee": 2.14,
+  "alertes": []
+ },
+ {
+  "cle": "s061",
+  "texte": "نلف شعري فالفوطة",
+  "ids": [
+   "dit-c0aafba8"
+  ],
+  "fichier": "s061__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نلف شعري فالفوطة",
+  "parlee": 1.77,
+  "alertes": []
+ },
+ {
+  "cle": "s063",
+  "texte": "نقطع ضفار اليد اللولة",
+  "ids": [
+   "dit-3208913a"
+  ],
+  "fichier": "s063__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد اللولة",
+  "parlee": 3.48,
+  "alertes": []
+ },
+ {
+  "cle": "s062",
+  "texte": "نوجد مقص الضفار",
+  "ids": [
+   "dit-ac88c0a8"
+  ],
+  "fichier": "s062__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نوجد مقص الضفار",
+  "parlee": 1.69,
+  "alertes": []
+ },
+ {
+  "cle": "s061",
+  "texte": "نلف شعري فالفوطة",
+  "ids": [
+   "dit-c0aafba8"
+  ],
+  "fichier": "s061__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نلف شعري فالفوطة",
+  "parlee": 1.4,
+  "alertes": []
+ },
+ {
+  "cle": "s063",
+  "texte": "نقطع ضفار اليد اللولة",
+  "ids": [
+   "dit-3208913a"
+  ],
+  "fichier": "s063__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد اللولة",
+  "parlee": 2.84,
+  "alertes": []
+ },
+ {
+  "cle": "s061",
+  "texte": "نلف شعري فالفوطة",
+  "ids": [
+   "dit-c0aafba8"
+  ],
+  "fichier": "s061__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نلف شعري فالفوطة",
+  "parlee": 1.52,
+  "alertes": []
+ },
+ {
+  "cle": "s062",
+  "texte": "نوجد مقص الضفار",
+  "ids": [
+   "dit-ac88c0a8"
+  ],
+  "fichier": "s062__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نوجد مقص الضفار",
+  "parlee": 1.88,
+  "alertes": []
+ },
+ {
+  "cle": "s063",
+  "texte": "نقطع ضفار اليد اللولة",
+  "ids": [
+   "dit-3208913a"
+  ],
+  "fichier": "s063__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد اللولة",
+  "parlee": 1.9,
+  "alertes": []
+ },
+ {
+  "cle": "s062",
+  "texte": "نوجد مقص الضفار",
+  "ids": [
+   "dit-ac88c0a8"
+  ],
+  "fichier": "s062__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نوجد مقص الضفار",
+  "parlee": 1.51,
+  "alertes": []
+ },
+ {
+  "cle": "s061",
+  "texte": "نلف شعري فالفوطة",
+  "ids": [
+   "dit-c0aafba8"
+  ],
+  "fichier": "s061__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نلف شعري فالفوطة",
+  "parlee": 1.91,
+  "alertes": []
+ },
+ {
+  "cle": "s062",
+  "texte": "نوجد مقص الضفار",
+  "ids": [
+   "dit-ac88c0a8"
+  ],
+  "fichier": "s062__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نوجد مقص الضفار",
+  "parlee": 2.39,
+  "alertes": []
+ },
+ {
+  "cle": "s063",
+  "texte": "نقطع ضفار اليد اللولة",
+  "ids": [
+   "dit-3208913a"
+  ],
+  "fichier": "s063__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "n9ette3 dfar l-yedd l-lowla",
+  "parlee": 3.46,
+  "alertes": [
+   "mots manquants: نقطع ضفار اليد اللوله",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s064",
+  "texte": "نقطع ضفار اليد الأخرى",
+  "ids": [
+   "dit-47113841"
+  ],
+  "fichier": "s064__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد الأخرى",
+  "parlee": 3.34,
+  "alertes": []
+ },
+ {
+  "cle": "s065",
+  "texte": "نقطع ضفار رجليا",
+  "ids": [
+   "dit-7bee6a25"
+  ],
+  "fichier": "s065__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقطع ضفار رجليا",
+  "parlee": 3.44,
+  "alertes": []
+ },
+ {
+  "cle": "s063",
+  "texte": "نقطع ضفار اليد اللولة",
+  "ids": [
+   "dit-3208913a"
+  ],
+  "fichier": "s063__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد اللولة",
+  "parlee": 3.35,
+  "alertes": []
+ },
+ {
+  "cle": "s064",
+  "texte": "نقطع ضفار اليد الأخرى",
+  "ids": [
+   "dit-47113841"
+  ],
+  "fichier": "s064__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد الأخرى",
+  "parlee": 2.71,
+  "alertes": []
+ },
+ {
+  "cle": "s065",
+  "texte": "نقطع ضفار رجليا",
+  "ids": [
+   "dit-7bee6a25"
+  ],
+  "fichier": "s065__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نقطع ضفار رجليا",
+  "parlee": 2.32,
+  "alertes": []
+ },
+ {
+  "cle": "s066",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نْبرَد ضفاري بشوية",
+  "parlee": 2.27,
+  "alertes": []
+ },
+ {
+  "cle": "s064",
+  "texte": "نقطع ضفار اليد الأخرى",
+  "ids": [
+   "dit-47113841"
+  ],
+  "fichier": "s064__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد الأخرى",
+  "parlee": 1.99,
+  "alertes": []
+ },
+ {
+  "cle": "s066",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نْبرَد ضفاري بشوية",
+  "parlee": 2.16,
+  "alertes": []
+ },
+ {
+  "cle": "s065",
+  "texte": "نقطع ضفار رجليا",
+  "ids": [
+   "dit-7bee6a25"
+  ],
+  "fichier": "s065__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقطع ضفار رجليا",
+  "parlee": 2.67,
+  "alertes": []
+ },
+ {
+  "cle": "s064",
+  "texte": "نقطع ضفار اليد الأخرى",
+  "ids": [
+   "dit-47113841"
+  ],
+  "fichier": "s064__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد الأخرى",
+  "parlee": 3.29,
+  "alertes": []
+ },
+ {
+  "cle": "s065",
+  "texte": "نقطع ضفار رجليا",
+  "ids": [
+   "dit-7bee6a25"
+  ],
+  "fichier": "s065__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نقطع ضفار رجليا",
+  "parlee": 2.45,
+  "alertes": []
+ },
+ {
+  "cle": "s064",
+  "texte": "نقطع ضفار اليد الأخرى",
+  "ids": [
+   "dit-47113841"
+  ],
+  "fichier": "s064__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد الأخرى",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "cle": "s066",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نْبرَد ضفاري",
+  "parlee": 1.4,
+  "alertes": [
+   "mots manquants: بشويه"
+  ]
+ },
+ {
+  "cle": "s065",
+  "texte": "نقطع ضفار رجليا",
+  "ids": [
+   "dit-7bee6a25"
+  ],
+  "fichier": "s065__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نقطع ضفار رجليا",
+  "parlee": 1.55,
+  "alertes": []
+ },
+ {
+  "cle": "s066",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نْبرَد ضفاري",
+  "parlee": 2.05,
+  "alertes": [
+   "mots manquants: بشويه"
+  ]
+ },
+ {
+  "cle": "s064",
+  "texte": "نقطع ضفار اليد الأخرى",
+  "ids": [
+   "dit-47113841"
+  ],
+  "fichier": "s064__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقطع ضفار اليد الاخرى",
+  "parlee": 1.8,
+  "alertes": []
+ },
+ {
+  "cle": "s065",
+  "texte": "نقطع ضفار رجليا",
+  "ids": [
+   "dit-7bee6a25"
+  ],
+  "fichier": "s065__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقطع ضفار رجليا",
+  "parlee": 2.7,
+  "alertes": []
+ },
+ {
+  "cle": "s066",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نْبرَد ضفاري بشوية",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "cle": "s066b",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نبرد ضفاري بشوية",
+  "parlee": 1.95,
+  "alertes": []
+ },
+ {
+  "cle": "s067",
+  "texte": "نلوح فالزبل ونغسل يديا",
+  "ids": [
+   "dit-36f42095"
+  ],
+  "fichier": "s067__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نلوح فالزبل ونغسل يديا",
+  "parlee": 2.59,
+  "alertes": []
+ },
+ {
+  "cle": "s066b",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نبرد ضفاري بشوية",
+  "parlee": 1.78,
+  "alertes": []
+ },
+ {
+  "cle": "s066",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نْبرَد ضفاري بشوية",
+  "parlee": 2.58,
+  "alertes": []
+ },
+ {
+  "cle": "s067",
+  "texte": "نلوح فالزبل ونغسل يديا",
+  "ids": [
+   "dit-36f42095"
+  ],
+  "fichier": "s067__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نلوح ف الزبل ونغسل يديا",
+  "parlee": 2.44,
+  "alertes": [
+   "mots en plus: ف الزبل",
+   "mots manquants: فالزبل"
+  ]
+ },
+ {
+  "cle": "s066b",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066b__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نبرد ضفاري بشوية",
+  "parlee": 2.58,
+  "alertes": []
+ },
+ {
+  "cle": "s068",
+  "texte": "نحك كفوفي بجوج",
+  "ids": [
+   "dit-138ff5d8"
+  ],
+  "fichier": "s068__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحك كفوفي بجوج",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "cle": "s067",
+  "texte": "نلوح فالزبل ونغسل يديا",
+  "ids": [
+   "dit-36f42095"
+  ],
+  "fichier": "s067__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نلوح ف الزبل ونغسل يديا",
+  "parlee": 3.03,
+  "alertes": [
+   "mots en plus: ف الزبل",
+   "mots manquants: فالزبل"
+  ]
+ },
+ {
+  "cle": "s066b",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نبرد ضفاري بشوية",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "s068",
+  "texte": "نحك كفوفي بجوج",
+  "ids": [
+   "dit-138ff5d8"
+  ],
+  "fichier": "s068__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحك كفوفي",
+  "parlee": 1.76,
+  "alertes": [
+   "mots manquants: بجوج"
+  ]
+ },
+ {
+  "cle": "s067",
+  "texte": "نلوح فالزبل ونغسل يديا",
+  "ids": [
+   "dit-36f42095"
+  ],
+  "fichier": "s067__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نلوح ف الزبل ونغسل يدينا",
+  "parlee": 2.27,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ف الزبل يدينا",
+   "mots manquants: فالزبل يديا"
+  ]
+ },
+ {
+  "cle": "s066b",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نبْرد ضفاري بشوية",
+  "parlee": 1.9,
+  "alertes": []
+ },
+ {
+  "cle": "s068",
+  "texte": "نحك كفوفي بجوج",
+  "ids": [
+   "dit-138ff5d8"
+  ],
+  "fichier": "s068__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحك كفوفي بجوج",
+  "parlee": 1.95,
+  "alertes": []
+ },
+ {
+  "cle": "s067",
+  "texte": "نلوح فالزبل ونغسل يديا",
+  "ids": [
+   "dit-36f42095"
+  ],
+  "fichier": "s067__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نلوح ف الزبل ونغسل يديا",
+  "parlee": 2.38,
+  "alertes": [
+   "mots en plus: ف الزبل",
+   "mots manquants: فالزبل"
+  ]
+ },
+ {
+  "cle": "s068",
+  "texte": "نحك كفوفي بجوج",
+  "ids": [
+   "dit-138ff5d8"
+  ],
+  "fichier": "s068__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحك كفوفي بجوج",
+  "parlee": 2.24,
+  "alertes": []
+ },
+ {
+  "cle": "s066b",
+  "texte": "نبرد ضفاري بشوية",
+  "ids": [
+   "dit-06fca78e"
+  ],
+  "fichier": "s066b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نبرد ضفاري بشوية",
+  "parlee": 1.94,
+  "alertes": []
+ },
+ {
+  "cle": "s068",
+  "texte": "نحك كفوفي بجوج",
+  "ids": [
+   "dit-138ff5d8"
+  ],
+  "fichier": "s068__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحك كفوفي",
+  "parlee": 1.19,
+  "alertes": [
+   "mots manquants: بجوج"
+  ]
+ },
+ {
+  "cle": "s067",
+  "texte": "نلوح فالزبل ونغسل يديا",
+  "ids": [
+   "dit-36f42095"
+  ],
+  "fichier": "s067__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نلوح ف الزبل ونغسل يديا",
+  "parlee": 2.36,
+  "alertes": [
+   "mots en plus: ف الزبل",
+   "mots manquants: فالزبل",
+   "son saturé"
+  ]
+ },
+ {
+  "cle": "s069",
+  "texte": "نحك بين الصباع والفوق د يدي",
+  "ids": [
+   "dit-bc04ce4d"
+  ],
+  "fichier": "s069__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحك بين الصباع والفوق د يدي",
+  "parlee": 2.81,
+  "alertes": []
+ },
+ {
+  "cle": "s070",
+  "texte": "نشلل يديا بالما",
+  "ids": [
+   "dit-a89e6aed"
+  ],
+  "fichier": "s070__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل يديا بالما",
+  "parlee": 1.64,
+  "alertes": []
+ },
+ {
+  "cle": "s068",
+  "texte": "نحك كفوفي بجوج",
+  "ids": [
+   "dit-138ff5d8"
+  ],
+  "fichier": "s068__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحك كفوفي بجوج",
+  "parlee": 1.66,
+  "alertes": []
+ },
+ {
+  "cle": "s069",
+  "texte": "نحك بين الصباع والفوق د يدي",
+  "ids": [
+   "dit-bc04ce4d"
+  ],
+  "fichier": "s069__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحك بين الصباع والفوق د يدي",
+  "parlee": 3.03,
+  "alertes": []
+ },
+ {
+  "cle": "s070",
+  "texte": "نشلل يديا بالما",
+  "ids": [
+   "dit-a89e6aed"
+  ],
+  "fichier": "s070__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل يديا بالما",
+  "parlee": 1.85,
+  "alertes": []
+ },
+ {
+  "cle": "s071",
+  "texte": "نسد الروبيني",
+  "ids": [
+   "dit-983fe93a"
+  ],
+  "fichier": "s071__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نسد الروبيني",
+  "parlee": 1.51,
+  "alertes": []
+ },
+ {
+  "cle": "s069",
+  "texte": "نحك بين الصباع والفوق د يدي",
+  "ids": [
+   "dit-bc04ce4d"
+  ],
+  "fichier": "s069__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحك بين الصباع والفوق د يدي",
+  "parlee": 2.82,
+  "alertes": []
+ },
+ {
+  "cle": "s070",
+  "texte": "نشلل يديا بالما",
+  "ids": [
+   "dit-a89e6aed"
+  ],
+  "fichier": "s070__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل يديا بالما",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "cle": "s071",
+  "texte": "نسد الروبيني",
+  "ids": [
+   "dit-983fe93a"
+  ],
+  "fichier": "s071__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نسد الروبيني",
+  "parlee": 1.23,
+  "alertes": []
+ },
+ {
+  "cle": "s071",
+  "texte": "نسد الروبيني",
+  "ids": [
+   "dit-983fe93a"
+  ],
+  "fichier": "s071__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نسد الروبيني",
+  "parlee": 1.39,
+  "alertes": []
+ },
+ {
+  "cle": "s069",
+  "texte": "نحك بين الصباع والفوق د يدي",
+  "ids": [
+   "dit-bc04ce4d"
+  ],
+  "fichier": "s069__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحك بين الصباع والفوق د يدي",
+  "parlee": 2.85,
+  "alertes": []
+ },
+ {
+  "cle": "s070",
+  "texte": "نشلل يديا بالما",
+  "ids": [
+   "dit-a89e6aed"
+  ],
+  "fichier": "s070__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نشلل يديا بالما",
+  "parlee": 1.79,
+  "alertes": []
+ },
+ {
+  "cle": "s071",
+  "texte": "نسد الروبيني",
+  "ids": [
+   "dit-983fe93a"
+  ],
+  "fichier": "s071__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نسد الروبيني",
+  "parlee": 1.18,
+  "alertes": []
+ },
+ {
+  "cle": "s070",
+  "texte": "نشلل يديا بالما",
+  "ids": [
+   "dit-a89e6aed"
+  ],
+  "fichier": "s070__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نشلل يديا بالما",
+  "parlee": 2.67,
+  "alertes": []
+ },
+ {
+  "cle": "s069",
+  "texte": "نحك بين الصباع والفوق د يدي",
+  "ids": [
+   "dit-bc04ce4d"
+  ],
+  "fichier": "s069__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحك بين الصباع والفوق د يدي",
+  "parlee": 2.89,
+  "alertes": []
+ },
+ {
+  "cle": "s071",
+  "texte": "نسد الروبيني",
+  "ids": [
+   "dit-983fe93a"
+  ],
+  "fichier": "s071__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نسد الروبيني",
+  "parlee": 1.08,
+  "alertes": []
+ },
+ {
+  "cle": "s070",
+  "texte": "نشلل يديا بالما",
+  "ids": [
+   "dit-a89e6aed"
+  ],
+  "fichier": "s070__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نشلل يديا بالما",
+  "parlee": 1.82,
+  "alertes": []
+ },
+ {
+  "cle": "s071",
+  "texte": "نسد الروبيني",
+  "ids": [
+   "dit-983fe93a"
+  ],
+  "fichier": "s071__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نسد الروبيني",
+  "parlee": 1.47,
+  "alertes": []
+ },
+ {
+  "cle": "s069",
+  "texte": "نحك بين الصباع والفوق د يدي",
+  "ids": [
+   "dit-bc04ce4d"
+  ],
+  "fichier": "s069__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحك بين الصباع والفوق د يدي",
+  "parlee": 2.42,
+  "alertes": []
+ },
+ {
+  "cle": "s072",
+  "texte": "ننشف يديا بالفوطة",
+  "ids": [
+   "dit-9cb7c7c7"
+  ],
+  "fichier": "s072__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ننشف يديا بالفوطة",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "s073",
+  "texte": "نغسل وجهي",
+  "ids": [
+   "dit-5292f5e9"
+  ],
+  "fichier": "s073__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل وجهي",
+  "parlee": 1.53,
+  "alertes": []
+ },
+ {
+  "cle": "s074",
+  "texte": "نفزك يديا ولا الفوطة بما دافي",
+  "ids": [
+   "dit-fa518f64"
+  ],
+  "fichier": "s074__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نفزك يديا ولا الفوطة بما دافي.",
+  "parlee": 3.38,
+  "alertes": []
+ },
+ {
+  "cle": "s072",
+  "texte": "ننشف يديا بالفوطة",
+  "ids": [
+   "dit-9cb7c7c7"
+  ],
+  "fichier": "s072__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ننشف يديا ب l-fouta.",
+  "parlee": 2.04,
+  "alertes": [
+   "mots en plus: ب",
+   "mots manquants: بالفوطه",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s073",
+  "texte": "نغسل وجهي",
+  "ids": [
+   "dit-5292f5e9"
+  ],
+  "fichier": "s073__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل وجهي",
+  "parlee": 1.47,
+  "alertes": []
+ },
+ {
+  "cle": "s072",
+  "texte": "ننشف يديا بالفوطة",
+  "ids": [
+   "dit-9cb7c7c7"
+  ],
+  "fichier": "s072__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ننشف يديا ب الفوطة.",
+  "parlee": 1.58,
+  "alertes": [
+   "mots en plus: ب الفوطه",
+   "mots manquants: بالفوطه"
+  ]
+ },
+ {
+  "cle": "s074",
+  "texte": "نفزك يديا ولا الفوطة بما دافي",
+  "ids": [
+   "dit-fa518f64"
+  ],
+  "fichier": "s074__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نفزك يديا ولا الفوطة بما دافي",
+  "parlee": 2.91,
+  "alertes": []
+ },
+ {
+  "cle": "s073",
+  "texte": "نغسل وجهي",
+  "ids": [
+   "dit-5292f5e9"
+  ],
+  "fichier": "s073__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل وجهي",
+  "parlee": 1.12,
+  "alertes": []
+ },
+ {
+  "cle": "s072",
+  "texte": "ننشف يديا بالفوطة",
+  "ids": [
+   "dit-9cb7c7c7"
+  ],
+  "fichier": "s072__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ننشف يديا بالفوطة",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "cle": "s073",
+  "texte": "نغسل وجهي",
+  "ids": [
+   "dit-5292f5e9"
+  ],
+  "fichier": "s073__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل وجهي",
+  "parlee": 1.39,
+  "alertes": []
+ },
+ {
+  "cle": "s074",
+  "texte": "نفزك يديا ولا الفوطة بما دافي",
+  "ids": [
+   "dit-fa518f64"
+  ],
+  "fichier": "s074__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نفزك يديا ولا الفوطة بما دافي.",
+  "parlee": 3.2,
+  "alertes": []
+ },
+ {
+  "cle": "s072",
+  "texte": "ننشف يديا بالفوطة",
+  "ids": [
+   "dit-9cb7c7c7"
+  ],
+  "fichier": "s072__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ننشف يديا بالفوطة",
+  "parlee": 1.68,
+  "alertes": []
+ },
+ {
+  "cle": "s073",
+  "texte": "نغسل وجهي",
+  "ids": [
+   "dit-5292f5e9"
+  ],
+  "fichier": "s073__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل وجهي",
+  "parlee": 1.59,
+  "alertes": []
+ },
+ {
+  "cle": "s074",
+  "texte": "نفزك يديا ولا الفوطة بما دافي",
+  "ids": [
+   "dit-fa518f64"
+  ],
+  "fichier": "s074__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نفزك يديا ولا الفوطة بما دافي.",
+  "parlee": 2.99,
+  "alertes": []
+ },
+ {
+  "cle": "s072",
+  "texte": "ننشف يديا بالفوطة",
+  "ids": [
+   "dit-9cb7c7c7"
+  ],
+  "fichier": "s072__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ننشف يديا بالفوطة",
+  "parlee": 1.53,
+  "alertes": []
+ },
+ {
+  "cle": "s073",
+  "texte": "نغسل وجهي",
+  "ids": [
+   "dit-5292f5e9"
+  ],
+  "fichier": "s073__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل وجهي",
+  "parlee": 1.09,
+  "alertes": []
+ },
+ {
+  "cle": "s074",
+  "texte": "نفزك يديا ولا الفوطة بما دافي",
+  "ids": [
+   "dit-fa518f64"
+  ],
+  "fichier": "s074__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نفزك يديا ولا الفوطة بما دافي",
+  "parlee": 4.33,
+  "alertes": []
+ },
+ {
+  "cle": "s075",
+  "texte": "نسد عينيا ونمسحهم بشوية",
+  "ids": [
+   "dit-15f9faf6"
+  ],
+  "fichier": "s075__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نسد عينيا ونمسحهم بشوية.",
+  "parlee": 3.03,
+  "alertes": []
+ },
+ {
+  "cle": "s076",
+  "texte": "نغسل جبهتي وحناكي ودقني",
+  "ids": [
+   "dit-d5e8d10a"
+  ],
+  "fichier": "s076__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل جبهتي وحناكي ودقني",
+  "parlee": 3.4,
+  "alertes": []
+ },
+ {
+  "cle": "s074",
+  "texte": "نفزك يديا ولا الفوطة بما دافي",
+  "ids": [
+   "dit-fa518f64"
+  ],
+  "fichier": "s074__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نفزك يديا ولا الفوطة بما دافي.",
+  "parlee": 3.19,
+  "alertes": []
+ },
+ {
+  "cle": "s075",
+  "texte": "نسد عينيا ونمسحهم بشوية",
+  "ids": [
+   "dit-15f9faf6"
+  ],
+  "fichier": "s075__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نسد عينيا ونمسحهم بشوية",
+  "parlee": 2.87,
+  "alertes": []
+ },
+ {
+  "cle": "s076",
+  "texte": "نغسل جبهتي وحناكي ودقني",
+  "ids": [
+   "dit-d5e8d10a"
+  ],
+  "fichier": "s076__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل جبهتي وحناكي ودقني",
+  "parlee": 3.01,
+  "alertes": []
+ },
+ {
+  "cle": "s077",
+  "texte": "نغسل داير بفمي ونيفي",
+  "ids": [
+   "dit-f960ca58"
+  ],
+  "fichier": "s077__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل داير بفمي ونيفي",
+  "parlee": 3.36,
+  "alertes": []
+ },
+ {
+  "cle": "s075",
+  "texte": "نسد عينيا ونمسحهم بشوية",
+  "ids": [
+   "dit-15f9faf6"
+  ],
+  "fichier": "s075__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نسد عينيا ونمسحهم بشوية.",
+  "parlee": 2.96,
+  "alertes": []
+ },
+ {
+  "cle": "s076",
+  "texte": "نغسل جبهتي وحناكي ودقني",
+  "ids": [
+   "dit-d5e8d10a"
+  ],
+  "fichier": "s076__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل جبهتي وحناكي ودقني",
+  "parlee": 4.01,
+  "alertes": []
+ },
+ {
+  "cle": "s077",
+  "texte": "نغسل داير بفمي ونيفي",
+  "ids": [
+   "dit-f960ca58"
+  ],
+  "fichier": "s077__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل داير بفمي ونيفي",
+  "parlee": 3.83,
+  "alertes": []
+ },
+ {
+  "cle": "s075",
+  "texte": "نسد عينيا ونمسحهم بشوية",
+  "ids": [
+   "dit-15f9faf6"
+  ],
+  "fichier": "s075__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نسد عينيا ونمسحهم بشوية",
+  "parlee": 3.27,
+  "alertes": []
+ },
+ {
+  "cle": "s076",
+  "texte": "نغسل جبهتي وحناكي ودقني",
+  "ids": [
+   "dit-d5e8d10a"
+  ],
+  "fichier": "s076__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل جبهتي وحناكي ودقني",
+  "parlee": 3.56,
+  "alertes": []
+ },
+ {
+  "cle": "s077",
+  "texte": "نغسل داير بفمي ونيفي",
+  "ids": [
+   "dit-f960ca58"
+  ],
+  "fichier": "s077__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل داير بفمي ونيفي",
+  "parlee": 3.03,
+  "alertes": []
+ },
+ {
+  "cle": "s075",
+  "texte": "نسد عينيا ونمسحهم بشوية",
+  "ids": [
+   "dit-15f9faf6"
+  ],
+  "fichier": "s075__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نسد عينيا ونمسحهم بشوية",
+  "parlee": 3.02,
+  "alertes": []
+ },
+ {
+  "cle": "s076",
+  "texte": "نغسل جبهتي وحناكي ودقني",
+  "ids": [
+   "dit-d5e8d10a"
+  ],
+  "fichier": "s076__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل جبهتي وحناكي ودقني",
+  "parlee": 3.5,
+  "alertes": []
+ },
+ {
+  "cle": "s077",
+  "texte": "نغسل داير بفمي ونيفي",
+  "ids": [
+   "dit-f960ca58"
+  ],
+  "fichier": "s077__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل داير بفمي ونيفي",
+  "parlee": 3.18,
+  "alertes": []
+ },
+ {
+  "cle": "s075",
+  "texte": "نسد عينيا ونمسحهم بشوية",
+  "ids": [
+   "dit-15f9faf6"
+  ],
+  "fichier": "s075__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نسد عينيا ونمسحهم بشوية.",
+  "parlee": 3.14,
+  "alertes": []
+ },
+ {
+  "cle": "s076",
+  "texte": "نغسل جبهتي وحناكي ودقني",
+  "ids": [
+   "dit-d5e8d10a"
+  ],
+  "fichier": "s076__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل جبهتي وحناكي ودقني",
+  "parlee": 3.65,
+  "alertes": []
+ },
+ {
+  "cle": "s078",
+  "texte": "ننشف وجهي بالفوطة بشوية",
+  "ids": [
+   "dit-4a589ce5"
+  ],
+  "fichier": "s078__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ننشف وجهي بالفوطة بشوية.",
+  "parlee": 2.98,
+  "alertes": []
+ },
+ {
+  "cle": "s079",
+  "texte": "نمسح نيفي",
+  "ids": [
+   "dit-53fd5c8b"
+  ],
+  "fichier": "s079__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح نيفي",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "cle": "s077",
+  "texte": "نغسل داير بفمي ونيفي",
+  "ids": [
+   "dit-f960ca58"
+  ],
+  "fichier": "s077__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل داير بفمي ونيفي",
+  "parlee": 3.5,
+  "alertes": []
+ },
+ {
+  "cle": "s079",
+  "texte": "نمسح نيفي",
+  "ids": [
+   "dit-53fd5c8b"
+  ],
+  "fichier": "s079__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح نيفي",
+  "parlee": 1.53,
+  "alertes": []
+ },
+ {
+  "cle": "s078",
+  "texte": "ننشف وجهي بالفوطة بشوية",
+  "ids": [
+   "dit-4a589ce5"
+  ],
+  "fichier": "s078__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ننشف وجهي بالفوطة بشوية",
+  "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "cle": "s077",
+  "texte": "نغسل داير بفمي ونيفي",
+  "ids": [
+   "dit-f960ca58"
+  ],
+  "fichier": "s077__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل داير بفمي ونيفي",
+  "parlee": 2.63,
+  "alertes": []
+ },
+ {
+  "cle": "s079",
+  "texte": "نمسح نيفي",
+  "ids": [
+   "dit-53fd5c8b"
+  ],
+  "fichier": "s079__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح نيفي",
+  "parlee": 1.47,
+  "alertes": []
+ },
+ {
+  "cle": "s078",
+  "texte": "ننشف وجهي بالفوطة بشوية",
+  "ids": [
+   "dit-4a589ce5"
+  ],
+  "fichier": "s078__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ننشف وجهي بالفوطة بشوية",
+  "parlee": 3.14,
+  "alertes": []
+ },
+ {
+  "cle": "s080",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نسد فمي ونصوط بنيفي",
+  "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "cle": "s079",
+  "texte": "نمسح نيفي",
+  "ids": [
+   "dit-53fd5c8b"
+  ],
+  "fichier": "s079__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح نيفي",
+  "parlee": 1.55,
+  "alertes": []
+ },
+ {
+  "cle": "s078",
+  "texte": "ننشف وجهي بالفوطة بشوية",
+  "ids": [
+   "dit-4a589ce5"
+  ],
+  "fichier": "s078__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ننشف وجهي بالفوطة بشوية",
+  "parlee": 2.44,
+  "alertes": []
+ },
+ {
+  "cle": "s080",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نسد فمي ونصوط بنيفي.",
+  "parlee": 3.08,
+  "alertes": []
+ },
+ {
+  "cle": "s079",
+  "texte": "نمسح نيفي",
+  "ids": [
+   "dit-53fd5c8b"
+  ],
+  "fichier": "s079__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح نيفي",
+  "parlee": 1.21,
+  "alertes": []
+ },
+ {
+  "cle": "s078",
+  "texte": "ننشف وجهي بالفوطة بشوية",
+  "ids": [
+   "dit-4a589ce5"
+  ],
+  "fichier": "s078__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ننشف وجهي بالفوطة بشوية",
+  "parlee": 1.99,
+  "alertes": []
+ },
+ {
+  "cle": "s080",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نسد فمي ونصوط بنيفي.",
+  "parlee": 2.86,
+  "alertes": []
+ },
+ {
+  "cle": "s080b",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080b__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نسدّ فمّي ونْصوط بْنيفي",
+  "parlee": 2.62,
+  "alertes": []
+ },
+ {
+  "cle": "s078",
+  "texte": "ننشف وجهي بالفوطة بشوية",
+  "ids": [
+   "dit-4a589ce5"
+  ],
+  "fichier": "s078__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ننشف وجهي بالفوطة بشوية",
+  "parlee": 2.02,
+  "alertes": []
+ },
+ {
+  "cle": "s080",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نسد فمي ونصوط بنيفي",
+  "parlee": 3.08,
+  "alertes": []
+ },
+ {
+  "cle": "s080b",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080b__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نسدّ فمّي ونْصوط بْنيفي",
+  "parlee": 2.92,
+  "alertes": []
+ },
+ {
+  "cle": "s081",
+  "texte": "نمسح نيفي بشوية",
+  "ids": [
+   "dit-e9204511"
+  ],
+  "fichier": "s081__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح نيفي بشوية",
+  "parlee": 3.06,
+  "alertes": []
+ },
+ {
+  "cle": "s080",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نسد فمي ونصوط بنيفي",
+  "parlee": 3.04,
+  "alertes": []
+ },
+ {
+  "cle": "s081",
+  "texte": "نمسح نيفي بشوية",
+  "ids": [
+   "dit-e9204511"
+  ],
+  "fichier": "s081__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح نيفي بشوية",
+  "parlee": 2.64,
+  "alertes": []
+ },
+ {
+  "cle": "s080b",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080b__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نسدّ فمّي ونْصوط بْنيفي",
+  "parlee": 2.53,
+  "alertes": []
+ },
+ {
+  "cle": "s081",
+  "texte": "نمسح نيفي بشوية",
+  "ids": [
+   "dit-e9204511"
+  ],
+  "fichier": "s081__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح نيفي بشوية",
+  "parlee": 2.09,
+  "alertes": []
+ },
+ {
+  "cle": "s080",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نسد فمي ونصوط بنيفي",
+  "parlee": 2.93,
+  "alertes": []
+ },
+ {
+  "cle": "s080b",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080b__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نسدّ فمّي ونْصوط بْنيفي",
+  "parlee": 2.3,
+  "alertes": []
+ },
+ {
+  "cle": "s081",
+  "texte": "نمسح نيفي بشوية",
+  "ids": [
+   "dit-e9204511"
+  ],
+  "fichier": "s081__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح نيفي",
+  "parlee": 1.56,
+  "alertes": [
+   "mots manquants: بشويه"
+  ]
+ },
+ {
+  "cle": "s082",
+  "texte": "نغسل يديا بالصابون",
+  "ids": [
+   "dit-691baaf0"
+  ],
+  "fichier": "s082__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل يديا بالصابون.",
+  "parlee": 2.34,
+  "alertes": []
+ },
+ {
+  "cle": "s080b",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080b__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نسدّ فمّي ونْصوط بْنيفي",
+  "parlee": 2.39,
+  "alertes": []
+ },
+ {
+  "cle": "s081",
+  "texte": "نمسح نيفي بشوية",
+  "ids": [
+   "dit-e9204511"
+  ],
+  "fichier": "s081__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح نيفي بشوية",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "cle": "s082",
+  "texte": "نغسل يديا بالصابون",
+  "ids": [
+   "dit-691baaf0"
+  ],
+  "fichier": "s082__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل يديا بالصابون.",
+  "parlee": 2.54,
+  "alertes": []
+ },
+ {
+  "cle": "s080b",
+  "texte": "نسد فمي ونصوط بنيفي",
+  "ids": [
+   "dit-0d5b3fc0"
+  ],
+  "fichier": "s080b__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نسدّ فمّي ونْصوط بْنيفي",
+  "parlee": 2.54,
+  "alertes": []
+ },
+ {
+  "cle": "s081",
+  "texte": "نمسح نيفي بشوية",
+  "ids": [
+   "dit-e9204511"
+  ],
+  "fichier": "s081__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح نيفي بشوية",
+  "parlee": 1.56,
+  "alertes": []
+ },
+ {
+  "cle": "s082",
+  "texte": "نغسل يديا بالصابون",
+  "ids": [
+   "dit-691baaf0"
+  ],
+  "fichier": "s082__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل يديا بالصابون",
+  "parlee": 2.55,
+  "alertes": []
+ },
+ {
+  "cle": "s084",
+  "texte": "ندير رشيشة د الما على شعري",
+  "ids": [
+   "dit-60a2593d"
+  ],
+  "fichier": "s084__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندير رشيشة د الما على شعري.",
+  "parlee": 2.35,
+  "alertes": []
+ },
+ {
+  "cle": "s085",
+  "texte": "نمشط التحت د شعري بشوية",
+  "ids": [
+   "dit-5855bd3c"
+  ],
+  "fichier": "s085__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمشط التحت د شعري بشوية",
+  "parlee": 2.68,
+  "alertes": []
+ },
+ {
+  "cle": "s082",
+  "texte": "نغسل يديا بالصابون",
+  "ids": [
+   "dit-691baaf0"
+  ],
+  "fichier": "s082__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل يدينا بالصابون",
+  "parlee": 2.14,
+  "alertes": [
+   "mots en plus: يدينا",
+   "mots manquants: يديا"
+  ]
+ },
+ {
+  "cle": "s084",
+  "texte": "ندير رشيشة د الما على شعري",
+  "ids": [
+   "dit-60a2593d"
+  ],
+  "fichier": "s084__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندير رشيشة د الما على شعري.",
+  "parlee": 2.88,
+  "alertes": []
+ },
+ {
+  "cle": "s085",
+  "texte": "نمشط التحت د شعري بشوية",
+  "ids": [
+   "dit-5855bd3c"
+  ],
+  "fichier": "s085__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمشط التحت د شعري بشوية",
+  "parlee": 2.25,
+  "alertes": []
+ },
+ {
+  "cle": "s082",
+  "texte": "نغسل يديا بالصابون",
+  "ids": [
+   "dit-691baaf0"
+  ],
+  "fichier": "s082__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل يديا بالصابون",
+  "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "cle": "s084",
+  "texte": "ندير رشيشة د الما على شعري",
+  "ids": [
+   "dit-60a2593d"
+  ],
+  "fichier": "s084__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندير رشيشة د الما على شعري.",
+  "parlee": 2.66,
+  "alertes": []
+ },
+ {
+  "cle": "s085",
+  "texte": "نمشط التحت د شعري بشوية",
+  "ids": [
+   "dit-5855bd3c"
+  ],
+  "fichier": "s085__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمشط التحت د شعري بشوية",
+  "parlee": 3.55,
+  "alertes": []
+ },
+ {
+  "cle": "s082",
+  "texte": "نغسل يديا بالصابون",
+  "ids": [
+   "dit-691baaf0"
+  ],
+  "fichier": "s082__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل يديا بالصابون.",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "s084",
+  "texte": "ندير رشيشة د الما على شعري",
+  "ids": [
+   "dit-60a2593d"
+  ],
+  "fichier": "s084__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندير رشيشة د الما على شعري",
+  "parlee": 3.14,
+  "alertes": []
+ },
+ {
+  "cle": "s085",
+  "texte": "نمشط التحت د شعري بشوية",
+  "ids": [
+   "dit-5855bd3c"
+  ],
+  "fichier": "s085__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمشط التحت د شعري بشوية",
+  "parlee": 3.94,
+  "alertes": []
+ },
+ {
+  "cle": "s086",
+  "texte": "نمشط من الفوق للتحت",
+  "ids": [
+   "dit-b14644ec"
+  ],
+  "fichier": "s086__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمشط من الفوق للتحت",
+  "parlee": 2.53,
+  "alertes": []
+ },
+ {
+  "cle": "s084",
+  "texte": "ندير رشيشة د الما على شعري",
+  "ids": [
+   "dit-60a2593d"
+  ],
+  "fichier": "s084__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندير رشيشة د الما على شعري",
+  "parlee": 2.32,
+  "alertes": []
+ },
+ {
+  "cle": "s085",
+  "texte": "نمشط التحت د شعري بشوية",
+  "ids": [
+   "dit-5855bd3c"
+  ],
+  "fichier": "s085__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمشط التحت د شعري بشوية",
+  "parlee": 1.98,
+  "alertes": []
+ },
+ {
+  "cle": "s084",
+  "texte": "ندير رشيشة د الما على شعري",
+  "ids": [
+   "dit-60a2593d"
+  ],
+  "fichier": "s084__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندير رشيشة د الما على شعري",
+  "parlee": 1.98,
+  "alertes": []
+ },
+ {
+  "cle": "s086",
+  "texte": "نمشط من الفوق للتحت",
+  "ids": [
+   "dit-b14644ec"
+  ],
+  "fichier": "s086__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمشط من الفوق للتحت",
+  "parlee": 2.34,
+  "alertes": []
+ },
+ {
+  "cle": "s085",
+  "texte": "نمشط التحت د شعري بشوية",
+  "ids": [
+   "dit-5855bd3c"
+  ],
+  "fichier": "s085__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمشط التحت",
+  "parlee": 2.27,
+  "alertes": [
+   "mots manquants: د شعري بشويه"
+  ]
+ },
+ {
+  "cle": "s088",
+  "texte": "نشوف راسي فالمراية",
+  "ids": [
+   "dit-f54db8a9"
+  ],
+  "fichier": "s088__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نشوف راسي فالمراية",
+  "parlee": 1.72,
+  "alertes": []
+ },
+ {
+  "cle": "s086",
+  "texte": "نمشط من الفوق للتحت",
+  "ids": [
+   "dit-b14644ec"
+  ],
+  "fichier": "s086__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمشط من الفوق للتحت",
+  "parlee": 3.01,
+  "alertes": []
+ },
+ {
+  "cle": "s089",
+  "texte": "ندير الوضوء",
+  "ids": [
+   "dit-65cee168"
+  ],
+  "fichier": "s089__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندير الوضوء",
+  "parlee": 1.1,
+  "alertes": []
+ },
+ {
+  "cle": "s088",
+  "texte": "نشوف راسي فالمراية",
+  "ids": [
+   "dit-f54db8a9"
+  ],
+  "fichier": "s088__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشوف راسي فالمراية",
+  "parlee": 1.88,
+  "alertes": []
+ },
+ {
+  "cle": "s089",
+  "texte": "ندير الوضوء",
+  "ids": [
+   "dit-65cee168"
+  ],
+  "fichier": "s089__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندير الوضوء",
+  "parlee": 1.13,
+  "alertes": []
+ },
+ {
+  "cle": "s086",
+  "texte": "نمشط من الفوق للتحت",
+  "ids": [
+   "dit-b14644ec"
+  ],
+  "fichier": "s086__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "nemchet men l-fou9 l-te7t",
+  "parlee": 2.55,
+  "alertes": [
+   "mots manquants: نمشط من الفوق للتحت",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s088",
+  "texte": "نشوف راسي فالمراية",
+  "ids": [
+   "dit-f54db8a9"
+  ],
+  "fichier": "s088__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نشوف راسي فالمراية",
+  "parlee": 2.68,
+  "alertes": []
+ },
+ {
+  "cle": "s089",
+  "texte": "ندير الوضوء",
+  "ids": [
+   "dit-65cee168"
+  ],
+  "fichier": "s089__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندير الوضوء",
+  "parlee": 1.56,
+  "alertes": []
+ },
+ {
+  "cle": "s086",
+  "texte": "نمشط من الفوق للتحت",
+  "ids": [
+   "dit-b14644ec"
+  ],
+  "fichier": "s086__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمشط من الفوق للتحت",
+  "parlee": 2.37,
+  "alertes": []
+ },
+ {
+  "cle": "s088",
+  "texte": "نشوف راسي فالمراية",
+  "ids": [
+   "dit-f54db8a9"
+  ],
+  "fichier": "s088__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نشوف راسي فالمراية",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "s089",
+  "texte": "ندير الوضوء",
+  "ids": [
+   "dit-65cee168"
+  ],
+  "fichier": "s089__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندير الوضوء",
+  "parlee": 1.02,
+  "alertes": []
+ },
+ {
+  "cle": "s086",
+  "texte": "نمشط من الفوق للتحت",
+  "ids": [
+   "dit-b14644ec"
+  ],
+  "fichier": "s086__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمشط من الفوق للتحت",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "s088",
+  "texte": "نشوف راسي فالمراية",
+  "ids": [
+   "dit-f54db8a9"
+  ],
+  "fichier": "s088__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نشوف راسي فالمراية",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "cle": "s089",
+  "texte": "ندير الوضوء",
+  "ids": [
+   "dit-65cee168"
+  ],
+  "fichier": "s089__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندير الوضوء",
+  "parlee": 1.19,
+  "alertes": []
+ },
+ {
+  "cle": "s089",
+  "texte": "ندير الوضوء",
+  "ids": [
+   "dit-65cee168"
+  ],
+  "fichier": "s089__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندير الوضوء",
+  "parlee": 1.4,
+  "alertes": []
+ },
+ {
+  "cle": "s090",
+  "texte": "نقول بسم الله ونغسل يديا 3 مرات",
+  "ids": [
+   "dit-9c937673"
+  ],
+  "fichier": "s090__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقول بسم الله ونغسل يديا تلاتة مرات",
+  "parlee": 3.84,
+  "alertes": []
+ },
+ {
+  "cle": "s088",
+  "texte": "نشوف راسي فالمراية",
+  "ids": [
+   "dit-f54db8a9"
+  ],
+  "fichier": "s088__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نشوف راسي فالمراية",
+  "parlee": 2.4,
+  "alertes": []
+ },
+ {
+  "cle": "s091",
+  "texte": "نمضمض فمي 3 مرات",
+  "ids": [
+   "dit-290432fd"
+  ],
+  "fichier": "s091__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمضمض فمي تلاتة مرات",
+  "parlee": 3.14,
+  "alertes": []
+ },
+ {
+  "cle": "s092",
+  "texte": "نغسل وجهي 3 مرات",
+  "ids": [
+   "dit-c7c92867"
+  ],
+  "fichier": "s092__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل وجهي تلاتة مرات",
+  "parlee": 2.47,
+  "alertes": []
+ },
+ {
+  "cle": "s090",
+  "texte": "نقول بسم الله ونغسل يديا 3 مرات",
+  "ids": [
+   "dit-9c937673"
+  ],
+  "fichier": "s090__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نقول بسم",
+  "parlee": 4.45,
+  "alertes": [
+   "mots manquants: الله ونغسل يديا تلاته مرات"
+  ]
+ },
+ {
+  "cle": "s091",
+  "texte": "نمضمض فمي 3 مرات",
+  "ids": [
+   "dit-290432fd"
+  ],
+  "fichier": "s091__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمضمض فمي تلاتة مرات",
+  "parlee": 3.92,
+  "alertes": []
+ },
+ {
+  "cle": "s092",
+  "texte": "نغسل وجهي 3 مرات",
+  "ids": [
+   "dit-c7c92867"
+  ],
+  "fichier": "s092__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل وجهي تلاتة مرات",
+  "parlee": 2.76,
+  "alertes": []
+ },
+ {
+  "cle": "s090",
+  "texte": "نقول بسم الله ونغسل يديا 3 مرات",
+  "ids": [
+   "dit-9c937673"
+  ],
+  "fichier": "s090__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقول بسم الله ونغسل ي PيدPيا تلاتة مرات",
+  "parlee": 4,
+  "alertes": [
+   "mots en plus: ي يد يا",
+   "mots manquants: يديا",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s092",
+  "texte": "نغسل وجهي 3 مرات",
+  "ids": [
+   "dit-c7c92867"
+  ],
+  "fichier": "s092__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل وجهي تلاتة مرات",
+  "parlee": 2.34,
+  "alertes": []
+ },
+ {
+  "cle": "s091",
+  "texte": "نمضمض فمي 3 مرات",
+  "ids": [
+   "dit-290432fd"
+  ],
+  "fichier": "s091__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمضمض فمي",
+  "parlee": 2.82,
+  "alertes": [
+   "mots manquants: تلاته مرات"
+  ]
+ },
+ {
+  "cle": "s090",
+  "texte": "نقول بسم الله ونغسل يديا 3 مرات",
+  "ids": [
+   "dit-9c937673"
+  ],
+  "fichier": "s090__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نقول بسم الله",
+  "parlee": 3.95,
+  "alertes": [
+   "mots manquants: ونغسل يديا تلاته مرات"
+  ]
+ },
+ {
+  "cle": "s092",
+  "texte": "نغسل وجهي 3 مرات",
+  "ids": [
+   "dit-c7c92867"
+  ],
+  "fichier": "s092__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل وجهي تلاتة مرات",
+  "parlee": 2.26,
+  "alertes": []
+ },
+ {
+  "cle": "s091",
+  "texte": "نمضمض فمي 3 مرات",
+  "ids": [
+   "dit-290432fd"
+  ],
+  "fichier": "s091__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمضمض فمي تلاتة مرات",
+  "parlee": 2.84,
+  "alertes": []
+ },
+ {
+  "cle": "s092",
+  "texte": "نغسل وجهي 3 مرات",
+  "ids": [
+   "dit-c7c92867"
+  ],
+  "fichier": "s092__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل وجهي تلاتة مرات",
+  "parlee": 2.27,
+  "alertes": []
+ },
+ {
+  "cle": "s090",
+  "texte": "نقول بسم الله ونغسل يديا 3 مرات",
+  "ids": [
+   "dit-9c937673"
+  ],
+  "fichier": "s090__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نقول بسم",
+  "parlee": 4.49,
+  "alertes": [
+   "mots manquants: الله ونغسل يديا تلاته مرات"
+  ]
+ },
+ {
+  "cle": "s091",
+  "texte": "نمضمض فمي 3 مرات",
+  "ids": [
+   "dit-290432fd"
+  ],
+  "fichier": "s091__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمضمض فمي تلاتة مرات",
+  "parlee": 3.25,
+  "alertes": []
+ },
+ {
+  "cle": "s092",
+  "texte": "نغسل وجهي 3 مرات",
+  "ids": [
+   "dit-c7c92867"
+  ],
+  "fichier": "s092__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل وجهي تلاتة مرات",
+  "parlee": 2.47,
+  "alertes": []
+ },
+ {
+  "cle": "s091",
+  "texte": "نمضمض فمي 3 مرات",
+  "ids": [
+   "dit-290432fd"
+  ],
+  "fichier": "s091__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمضمض فمي تلاتة مرات",
+  "parlee": 2.57,
+  "alertes": []
+ },
+ {
+  "cle": "s090",
+  "texte": "نقول بسم الله ونغسل يديا 3 مرات",
+  "ids": [
+   "dit-9c937673"
+  ],
+  "fichier": "s090__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نقول بسم",
+  "parlee": 3.81,
+  "alertes": [
+   "mots manquants: الله ونغسل يديا تلاته مرات"
+  ]
+ },
+ {
+  "cle": "s093",
+  "texte": "نغسل يدي اليمنى واليسرى حتى للمرفق",
+  "ids": [
+   "dit-866f2184"
+  ],
+  "fichier": "s093__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل يدي ليمنى وليسرى حتى للمرفق",
+  "parlee": 4.79,
+  "alertes": []
+ },
+ {
+  "cle": "s094",
+  "texte": "نمسح على راسي",
+  "ids": [
+   "dit-6720f41a"
+  ],
+  "fichier": "s094__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح على راسي",
+  "parlee": 1.45,
+  "alertes": []
+ },
+ {
+  "cle": "s095",
+  "texte": "نغسل رجلي اليمنى واليسرى",
+  "ids": [
+   "dit-9eb2d4e0"
+  ],
+  "fichier": "s095__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل رجلي ليمنى وليسرى",
+  "parlee": 3.29,
+  "alertes": []
+ },
+ {
+  "cle": "s094",
+  "texte": "نمسح على راسي",
+  "ids": [
+   "dit-6720f41a"
+  ],
+  "fichier": "s094__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح على راسي",
+  "parlee": 1.81,
+  "alertes": []
+ },
+ {
+  "cle": "s093",
+  "texte": "نغسل يدي اليمنى واليسرى حتى للمرفق",
+  "ids": [
+   "dit-866f2184"
+  ],
+  "fichier": "s093__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل يدي ليمنى وليسرى حتى للمرفق",
+  "parlee": 4.41,
+  "alertes": []
+ },
+ {
+  "cle": "s095",
+  "texte": "نغسل رجلي اليمنى واليسرى",
+  "ids": [
+   "dit-9eb2d4e0"
+  ],
+  "fichier": "s095__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل رجلي ليمنى ويسرى",
+  "parlee": 3.93,
+  "alertes": [
+   "mots en plus: ويسري",
+   "mots manquants: وليسري"
+  ]
+ },
+ {
+  "cle": "s094",
+  "texte": "نمسح على راسي",
+  "ids": [
+   "dit-6720f41a"
+  ],
+  "fichier": "s094__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح على راسي",
+  "parlee": 2.31,
+  "alertes": []
+ },
+ {
+  "cle": "s093",
+  "texte": "نغسل يدي اليمنى واليسرى حتى للمرفق",
+  "ids": [
+   "dit-866f2184"
+  ],
+  "fichier": "s093__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل يدي ليمنى وليسرى حتى للمرفق",
+  "parlee": 3.81,
+  "alertes": []
+ },
+ {
+  "cle": "s095",
+  "texte": "نغسل رجلي اليمنى واليسرى",
+  "ids": [
+   "dit-9eb2d4e0"
+  ],
+  "fichier": "s095__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل رجلي ليمنى وليسرى.",
+  "parlee": 2.81,
+  "alertes": []
+ },
+ {
+  "cle": "s094",
+  "texte": "نمسح على راسي",
+  "ids": [
+   "dit-6720f41a"
+  ],
+  "fichier": "s094__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح على راسي",
+  "parlee": 1.49,
+  "alertes": []
+ },
+ {
+  "cle": "s095",
+  "texte": "نغسل رجلي اليمنى واليسرى",
+  "ids": [
+   "dit-9eb2d4e0"
+  ],
+  "fichier": "s095__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل رجلي ليمنى وليسرى",
+  "parlee": 2.9,
+  "alertes": []
+ },
+ {
+  "cle": "s093",
+  "texte": "نغسل يدي اليمنى واليسرى حتى للمرفق",
+  "ids": [
+   "dit-866f2184"
+  ],
+  "fichier": "s093__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل يدي ليمنى وليسرى حتى للمرفق",
+  "parlee": 3.57,
+  "alertes": []
+ },
+ {
+  "cle": "s094",
+  "texte": "نمسح على راسي",
+  "ids": [
+   "dit-6720f41a"
+  ],
+  "fichier": "s094__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح على راسي",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "cle": "s094",
+  "texte": "نمسح على راسي",
+  "ids": [
+   "dit-6720f41a"
+  ],
+  "fichier": "s094__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح على راسي",
+  "parlee": 1.56,
+  "alertes": []
+ },
+ {
+  "cle": "s095",
+  "texte": "نغسل رجلي اليمنى واليسرى",
+  "ids": [
+   "dit-9eb2d4e0"
+  ],
+  "fichier": "s095__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل رجلي ليمنى وليسرى",
+  "parlee": 3.5,
+  "alertes": []
+ },
+ {
+  "cle": "s093",
+  "texte": "نغسل يدي اليمنى واليسرى حتى للمرفق",
+  "ids": [
+   "dit-866f2184"
+  ],
+  "fichier": "s093__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "neghssel yeddi l-limna w l-lissra 7ta l-merfe9",
+  "parlee": 4.49,
+  "alertes": [
+   "mots manquants: نغسل يدي ليمني وليسري حتي للمرفق",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s095",
+  "texte": "نغسل رجلي اليمنى واليسرى",
+  "ids": [
+   "dit-9eb2d4e0"
+  ],
+  "fichier": "s095__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل رجلي ليمنى وليسرى",
+  "parlee": 2.54,
+  "alertes": []
+ },
+ {
+  "cle": "s096",
+  "texte": "ننشف ونمشي نصلي على الزربية",
+  "ids": [
+   "dit-4d5ea9af"
+  ],
+  "fichier": "s096__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ننشف ونمشي نصلي على الزربية",
+  "parlee": 2.74,
+  "alertes": []
+ },
+ {
+  "cle": "s093",
+  "texte": "نغسل يدي اليمنى واليسرى حتى للمرفق",
+  "ids": [
+   "dit-866f2184"
+  ],
+  "fichier": "s093__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل يدي ليمنى وليسرى حتى للمرفق",
+  "parlee": 3.74,
+  "alertes": []
+ },
+ {
+  "cle": "s097",
+  "texte": "ودنيا وحوايجي نقيين",
+  "ids": [
+   "dit-a9d7eb04"
+  ],
+  "fichier": "s097__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ودنيا وحوايجي نقيين",
+  "parlee": 1.92,
+  "alertes": []
+ },
+ {
+  "cle": "s096",
+  "texte": "ننشف ونمشي نصلي على الزربية",
+  "ids": [
+   "dit-4d5ea9af"
+  ],
+  "fichier": "s096__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ننشف ونمشي نصلي على الزربية",
+  "parlee": 2.73,
+  "alertes": []
+ },
+ {
+  "cle": "s098",
+  "texte": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "ids": [
+   "dit-82713043"
+  ],
+  "fichier": "s098__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "parlee": 3.02,
+  "alertes": []
+ },
+ {
+  "cle": "s097",
+  "texte": "ودنيا وحوايجي نقيين",
+  "ids": [
+   "dit-a9d7eb04"
+  ],
+  "fichier": "s097__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ودنيا وحوايجي نقيين",
+  "parlee": 2.16,
+  "alertes": []
+ },
+ {
+  "cle": "s096",
+  "texte": "ننشف ونمشي نصلي على الزربية",
+  "ids": [
+   "dit-4d5ea9af"
+  ],
+  "fichier": "s096__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ننشف ونمشي نصلي على الزربية",
+  "parlee": 2.58,
+  "alertes": []
+ },
+ {
+  "cle": "s098",
+  "texte": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "ids": [
+   "dit-82713043"
+  ],
+  "fichier": "s098__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "parlee": 3.6,
+  "alertes": []
+ },
+ {
+  "cle": "s097",
+  "texte": "ودنيا وحوايجي نقيين",
+  "ids": [
+   "dit-a9d7eb04"
+  ],
+  "fichier": "s097__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ودنيا وحوايجي نقيين",
+  "parlee": 3.02,
+  "alertes": []
+ },
+ {
+  "cle": "s096",
+  "texte": "ننشف ونمشي نصلي على الزربية",
+  "ids": [
+   "dit-4d5ea9af"
+  ],
+  "fichier": "s096__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ننشف ونمشي نصلي على الزربية",
+  "parlee": 2.39,
+  "alertes": []
+ },
+ {
+  "cle": "s098",
+  "texte": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "ids": [
+   "dit-82713043"
+  ],
+  "fichier": "s098__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح ودنيا ومورا ودنيا بالفوطة.",
+  "parlee": 3.44,
+  "alertes": []
+ },
+ {
+  "cle": "s096",
+  "texte": "ننشف ونمشي نصلي على الزربية",
+  "ids": [
+   "dit-4d5ea9af"
+  ],
+  "fichier": "s096__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ننشف ونمشي نصلي على الزربية.",
+  "parlee": 2.85,
+  "alertes": []
+ },
+ {
+  "cle": "s097",
+  "texte": "ودنيا وحوايجي نقيين",
+  "ids": [
+   "dit-a9d7eb04"
+  ],
+  "fichier": "s097__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ودنيا وحوايجي نقيين",
+  "parlee": 3.15,
+  "alertes": []
+ },
+ {
+  "cle": "s096",
+  "texte": "ننشف ونمشي نصلي على الزربية",
+  "ids": [
+   "dit-4d5ea9af"
+  ],
+  "fichier": "s096__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ننشف ونمشي نصلي على الزربية.",
+  "parlee": 2.71,
+  "alertes": []
+ },
+ {
+  "cle": "s097",
+  "texte": "ودنيا وحوايجي نقيين",
+  "ids": [
+   "dit-a9d7eb04"
+  ],
+  "fichier": "s097__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ودنيا وحوايجي نقيين",
+  "parlee": 2.25,
+  "alertes": []
+ },
+ {
+  "cle": "s098",
+  "texte": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "ids": [
+   "dit-82713043"
+  ],
+  "fichier": "s098__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "parlee": 3.57,
+  "alertes": []
+ },
+ {
+  "cle": "s097",
+  "texte": "ودنيا وحوايجي نقيين",
+  "ids": [
+   "dit-a9d7eb04"
+  ],
+  "fichier": "s097__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ودنيا وحوايجي نقيين",
+  "parlee": 2.28,
+  "alertes": []
+ },
+ {
+  "cle": "s099",
+  "texte": "نمسح عينيا وعنقي",
+  "ids": [
+   "dit-0e5d6141"
+  ],
+  "fichier": "s099__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح عينيا وعنقي",
+  "parlee": 2.35,
+  "alertes": []
+ },
+ {
+  "cle": "s098",
+  "texte": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "ids": [
+   "dit-82713043"
+  ],
+  "fichier": "s098__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "parlee": 2.56,
+  "alertes": []
+ },
+ {
+  "cle": "s099",
+  "texte": "نمسح عينيا وعنقي",
+  "ids": [
+   "dit-0e5d6141"
+  ],
+  "fichier": "s099__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح عينيا وعنقي",
+  "parlee": 2.39,
+  "alertes": []
+ },
+ {
+  "cle": "s103",
+  "texte": "نلبس حوايج نقيين وزوينين",
+  "ids": [
+   "dit-e8c58197"
+  ],
+  "fichier": "s103__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نلبس حوايج نقيين وزوينين",
+  "parlee": 3.17,
+  "alertes": []
+ },
+ {
+  "cle": "s098",
+  "texte": "نمسح ودنيا ومورا ودنيا بالفوطة",
+  "ids": [
+   "dit-82713043"
+  ],
+  "fichier": "s098__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح ودنيا",
+  "parlee": 3.1,
+  "alertes": [
+   "mots manquants: ومورا بالفوطه"
+  ]
+ },
+ {
+  "cle": "s099",
+  "texte": "نمسح عينيا وعنقي",
+  "ids": [
+   "dit-0e5d6141"
+  ],
+  "fichier": "s099__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح عينيا وعنقي",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "cle": "s103",
+  "texte": "نلبس حوايج نقيين وزوينين",
+  "ids": [
+   "dit-e8c58197"
+  ],
+  "fichier": "s103__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نلبس حوايج نقيين وزوينين",
+  "parlee": 3.47,
+  "alertes": []
+ },
+ {
+  "cle": "s104",
+  "texte": "رتب الخطوات",
+  "ids": [
+   "dit-ec7ea577"
+  ],
+  "fichier": "s104__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "رتب الخطوات",
+  "parlee": 1.2,
+  "alertes": []
+ },
+ {
+  "cle": "s099",
+  "texte": "نمسح عينيا وعنقي",
+  "ids": [
+   "dit-0e5d6141"
+  ],
+  "fichier": "s099__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح عينيا وعنقي",
+  "parlee": 1.64,
+  "alertes": []
+ },
+ {
+  "cle": "s104",
+  "texte": "رتب الخطوات",
+  "ids": [
+   "dit-ec7ea577"
+  ],
+  "fichier": "s104__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "رتب الخطوات",
+  "parlee": 1.28,
+  "alertes": []
+ },
+ {
+  "cle": "s103",
+  "texte": "نلبس حوايج نقيين وزوينين",
+  "ids": [
+   "dit-e8c58197"
+  ],
+  "fichier": "s103__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نلبس حوايج نقيين وزوينين",
+  "parlee": 2.75,
+  "alertes": []
+ },
+ {
+  "cle": "s104",
+  "texte": "رتب الخطوات",
+  "ids": [
+   "dit-ec7ea577"
+  ],
+  "fichier": "s104__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "رتب الخطوات",
+  "parlee": 1.64,
+  "alertes": []
+ },
+ {
+  "cle": "s099",
+  "texte": "نمسح عينيا وعنقي",
+  "ids": [
+   "dit-0e5d6141"
+  ],
+  "fichier": "s099__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح عينيا",
+  "parlee": 2.01,
+  "alertes": [
+   "mots manquants: وعنقي"
+  ]
+ },
+ {
+  "cle": "s103",
+  "texte": "نلبس حوايج نقيين وزوينين",
+  "ids": [
+   "dit-e8c58197"
+  ],
+  "fichier": "s103__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نلبس حوايج نقيين وزوينين.",
+  "parlee": 3.7,
+  "alertes": []
+ },
+ {
+  "cle": "s104",
+  "texte": "رتب الخطوات",
+  "ids": [
+   "dit-ec7ea577"
+  ],
+  "fichier": "s104__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "رتب الخطوات",
+  "parlee": 1.27,
+  "alertes": []
+ },
+ {
+  "cle": "s099",
+  "texte": "نمسح عينيا وعنقي",
+  "ids": [
+   "dit-0e5d6141"
+  ],
+  "fichier": "s099__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح عينيا وعنقي",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "s103",
+  "texte": "نلبس حوايج نقيين وزوينين",
+  "ids": [
+   "dit-e8c58197"
+  ],
+  "fichier": "s103__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نلبس حوايج نقيين وزوينين",
+  "parlee": 3.2,
+  "alertes": []
+ },
+ {
+  "cle": "s104",
+  "texte": "رتب الخطوات",
+  "ids": [
+   "dit-ec7ea577"
+  ],
+  "fichier": "s104__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "retteb l-khotwat",
+  "parlee": 1.74,
+  "alertes": [
+   "mots manquants: رتب الخطوات",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s107",
+  "texte": "عاوني عافاك",
+  "ids": [
+   "dit-be0347e8"
+  ],
+  "fichier": "s107__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "عاوني عافاك",
+  "parlee": 0.9,
+  "alertes": []
+ },
+ {
+  "cle": "s104",
+  "texte": "رتب الخطوات",
+  "ids": [
+   "dit-ec7ea577"
+  ],
+  "fichier": "s104__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "رتب الخطوات",
+  "parlee": 1.22,
+  "alertes": []
+ },
+ {
+  "cle": "s107",
+  "texte": "عاوني عافاك",
+  "ids": [
+   "dit-be0347e8"
+  ],
+  "fichier": "s107__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "عاوني عافاك",
+  "parlee": 1.07,
+  "alertes": []
+ },
+ {
+  "cle": "s103",
+  "texte": "نلبس حوايج نقيين وزوينين",
+  "ids": [
+   "dit-e8c58197"
+  ],
+  "fichier": "s103__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "nelbess 7wayej n9iyin w zwinin",
+  "parlee": 3.63,
+  "alertes": [
+   "mots manquants: نلبس حوايج نقيين وزوينين",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s113",
+  "texte": "مازال خاصك نجوم",
+  "ids": [
+   "dit-9ee9e071"
+  ],
+  "fichier": "s113__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "مازال خاصك نجوم",
+  "parlee": 1.54,
+  "alertes": []
+ },
+ {
+  "cle": "s114",
+  "texte": "نمضمض فمي",
+  "ids": [
+   "dit-ad8f41aa"
+  ],
+  "fichier": "s114__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمضمض فمي",
+  "parlee": 1.78,
+  "alertes": []
+ },
+ {
+  "cle": "s113",
+  "texte": "مازال خاصك نجوم",
+  "ids": [
+   "dit-9ee9e071"
+  ],
+  "fichier": "s113__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "مازال خاصك نجوم",
+  "parlee": 1.67,
+  "alertes": []
+ },
+ {
+  "cle": "s107",
+  "texte": "عاوني عافاك",
+  "ids": [
+   "dit-be0347e8"
+  ],
+  "fichier": "s107__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "عاوني عافاك",
+  "parlee": 0.98,
+  "alertes": []
+ },
+ {
+  "cle": "s107",
+  "texte": "عاوني عافاك",
+  "ids": [
+   "dit-be0347e8"
+  ],
+  "fichier": "s107__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "عاوني عافاك",
+  "parlee": 0.85,
+  "alertes": []
+ },
+ {
+  "cle": "s113",
+  "texte": "مازال خاصك نجوم",
+  "ids": [
+   "dit-9ee9e071"
+  ],
+  "fichier": "s113__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "مازال خاصك نجوم",
+  "parlee": 1.73,
+  "alertes": []
+ },
+ {
+  "cle": "s114",
+  "texte": "نمضمض فمي",
+  "ids": [
+   "dit-ad8f41aa"
+  ],
+  "fichier": "s114__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمضمض فمي",
+  "parlee": 1.88,
+  "alertes": []
+ },
+ {
+  "cle": "s113",
+  "texte": "مازال خاصك نجوم",
+  "ids": [
+   "dit-9ee9e071"
+  ],
+  "fichier": "s113__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "مازال خاصك نجوم",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "cle": "s115",
+  "texte": "نغسل يديا حتى للمرفق",
+  "ids": [
+   "dit-849b91cb"
+  ],
+  "fichier": "s115__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل يديا حتى للمرفق",
+  "parlee": 3.17,
+  "alertes": []
+ },
+ {
+  "cle": "s114",
+  "texte": "نمضمض فمي",
+  "ids": [
+   "dit-ad8f41aa"
+  ],
+  "fichier": "s114__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمضمض فمي",
+  "parlee": 1.56,
+  "alertes": []
+ },
+ {
+  "cle": "s113",
+  "texte": "مازال خاصك نجوم",
+  "ids": [
+   "dit-9ee9e071"
+  ],
+  "fichier": "s113__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "مازال خاصك نجوم",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "cle": "s115",
+  "texte": "نغسل يديا حتى للمرفق",
+  "ids": [
+   "dit-849b91cb"
+  ],
+  "fichier": "s115__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل يديا حتى للمرفق",
+  "parlee": 2.7,
+  "alertes": []
+ },
+ {
+  "cle": "s114",
+  "texte": "نمضمض فمي",
+  "ids": [
+   "dit-ad8f41aa"
+  ],
+  "fichier": "s114__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمضمض فمي",
+  "parlee": 1.36,
+  "alertes": []
+ },
+ {
+  "cle": "s113",
+  "texte": "مازال خاصك نجوم",
+  "ids": [
+   "dit-9ee9e071"
+  ],
+  "fichier": "s113__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "مازال خاصك نجوم",
+  "parlee": 1.91,
+  "alertes": []
+ },
+ {
+  "cle": "s116",
+  "texte": "نغسل رجليا",
+  "ids": [
+   "dit-ddced84f"
+  ],
+  "fichier": "s116__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل رجليا",
+  "parlee": 1.25,
+  "alertes": []
+ },
+ {
+  "cle": "s115",
+  "texte": "نغسل يديا حتى للمرفق",
+  "ids": [
+   "dit-849b91cb"
+  ],
+  "fichier": "s115__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل يديا حتى للمرفق",
+  "parlee": 2.86,
+  "alertes": []
+ },
+ {
+  "cle": "s117",
+  "texte": "نصلي على الزربية",
+  "ids": [
+   "dit-89ceb718"
+  ],
+  "fichier": "s117__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نصلي على الزربية",
+  "parlee": 1.97,
+  "alertes": []
+ },
+ {
+  "cle": "s116",
+  "texte": "نغسل رجليا",
+  "ids": [
+   "dit-ddced84f"
+  ],
+  "fichier": "s116__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل رجليا",
+  "parlee": 1.66,
+  "alertes": []
+ },
+ {
+  "cle": "s115",
+  "texte": "نغسل يديا حتى للمرفق",
+  "ids": [
+   "dit-849b91cb"
+  ],
+  "fichier": "s115__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "neghssel yeddiya 7ta l-merfe9",
+  "parlee": 2.58,
+  "alertes": [
+   "mots manquants: نغسل يديا حتي للمرفق",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s117",
+  "texte": "نصلي على الزربية",
+  "ids": [
+   "dit-89ceb718"
+  ],
+  "fichier": "s117__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نصلي على الزربية",
+  "parlee": 1.98,
+  "alertes": []
+ },
+ {
+  "cle": "s116",
+  "texte": "نغسل رجليا",
+  "ids": [
+   "dit-ddced84f"
+  ],
+  "fichier": "s116__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل رجليا",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "cle": "s115",
+  "texte": "نغسل يديا حتى للمرفق",
+  "ids": [
+   "dit-849b91cb"
+  ],
+  "fichier": "s115__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل يديا حتى للمرفق",
+  "parlee": 2.59,
+  "alertes": []
+ },
+ {
+  "cle": "s117",
+  "texte": "نصلي على الزربية",
+  "ids": [
+   "dit-89ceb718"
+  ],
+  "fichier": "s117__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نصلي على الزربية",
+  "parlee": 2.15,
+  "alertes": []
+ },
+ {
+  "cle": "s116",
+  "texte": "نغسل رجليا",
+  "ids": [
+   "dit-ddced84f"
+  ],
+  "fichier": "s116__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل رجليا",
+  "parlee": 1.67,
+  "alertes": []
+ },
+ {
+  "cle": "s117",
+  "texte": "نصلي على الزربية",
+  "ids": [
+   "dit-89ceb718"
+  ],
+  "fichier": "s117__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نصلي على الزربية",
+  "parlee": 1.64,
+  "alertes": []
+ },
+ {
+  "cle": "s115",
+  "texte": "نغسل يديا حتى للمرفق",
+  "ids": [
+   "dit-849b91cb"
+  ],
+  "fichier": "s115__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل يديا",
+  "parlee": 2.98,
+  "alertes": [
+   "mots manquants: حتي للمرفق"
+  ]
+ },
+ {
+  "cle": "s116",
+  "texte": "نغسل رجليا",
+  "ids": [
+   "dit-ddced84f"
+  ],
+  "fichier": "s116__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل رجليا",
+  "parlee": 1.33,
+  "alertes": []
+ },
+ {
+  "cle": "s117",
+  "texte": "نصلي على الزربية",
+  "ids": [
+   "dit-89ceb718"
+  ],
+  "fichier": "s117__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نصلي على الزربية",
+  "parlee": 1.74,
+  "alertes": []
+ },
+ {
+  "cle": "s116",
+  "texte": "نغسل رجليا",
+  "ids": [
+   "dit-ddced84f"
+  ],
+  "fichier": "s116__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل رجليا",
+  "parlee": 1.14,
+  "alertes": []
+ },
+ {
+  "cle": "s118",
+  "texte": "نحط المخدة",
+  "ids": [
+   "dit-891b0ded"
+  ],
+  "fichier": "s118__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحط المخدة",
+  "parlee": 1.89,
+  "alertes": []
+ },
+ {
+  "cle": "s117",
+  "texte": "نصلي على الزربية",
+  "ids": [
+   "dit-89ceb718"
+  ],
+  "fichier": "s117__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نصلي على الزربية",
+  "parlee": 2.11,
+  "alertes": []
+ },
+ {
+  "cle": "s118",
+  "texte": "نحط المخدة",
+  "ids": [
+   "dit-891b0ded"
+  ],
+  "fichier": "s118__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحط المخدة",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "cle": "s119",
+  "texte": "نقاد الفراش بيديا",
+  "ids": [
+   "dit-53a248b7"
+  ],
+  "fichier": "s119__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نقاد الفراش بيديا.",
+  "parlee": 2.12,
+  "alertes": []
+ },
+ {
+  "cle": "s122",
+  "texte": "نغسل يديا مزيان",
+  "ids": [
+   "dit-a81b3e58"
+  ],
+  "fichier": "s122__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل يديا مزيان",
+  "parlee": 1.99,
+  "alertes": []
+ },
+ {
+  "cle": "s118",
+  "texte": "نحط المخدة",
+  "ids": [
+   "dit-891b0ded"
+  ],
+  "fichier": "s118__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحط المخدة",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "cle": "s119",
+  "texte": "نقاد الفراش بيديا",
+  "ids": [
+   "dit-53a248b7"
+  ],
+  "fichier": "s119__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "n9added l-frach b-yeddiya",
+  "parlee": 2.34,
+  "alertes": [
+   "mots manquants: نقاد الفراش بيديا",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s118",
+  "texte": "نحط المخدة",
+  "ids": [
+   "dit-891b0ded"
+  ],
+  "fichier": "s118__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحط المخدة",
+  "parlee": 1.09,
+  "alertes": []
+ },
+ {
+  "cle": "s122",
+  "texte": "نغسل يديا مزيان",
+  "ids": [
+   "dit-a81b3e58"
+  ],
+  "fichier": "s122__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل يديا مزيان",
+  "parlee": 1.88,
+  "alertes": []
+ },
+ {
+  "cle": "s119",
+  "texte": "نقاد الفراش بيديا",
+  "ids": [
+   "dit-53a248b7"
+  ],
+  "fichier": "s119__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نقاد الفراش بيديا.",
+  "parlee": 2.18,
+  "alertes": []
+ },
+ {
+  "cle": "s118",
+  "texte": "نحط المخدة",
+  "ids": [
+   "dit-891b0ded"
+  ],
+  "fichier": "s118__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحط المخدة",
+  "parlee": 1.14,
+  "alertes": []
+ },
+ {
+  "cle": "s122",
+  "texte": "نغسل يديا مزيان",
+  "ids": [
+   "dit-a81b3e58"
+  ],
+  "fichier": "s122__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل يديا مزيان",
+  "parlee": 1.89,
+  "alertes": []
+ },
+ {
+  "cle": "s119",
+  "texte": "نقاد الفراش بيديا",
+  "ids": [
+   "dit-53a248b7"
+  ],
+  "fichier": "s119__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "n9added l-frach",
+  "parlee": 2.08,
+  "alertes": [
+   "mots manquants: نقاد الفراش بيديا",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s118",
+  "texte": "نحط المخدة",
+  "ids": [
+   "dit-891b0ded"
+  ],
+  "fichier": "s118__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحط المخدة",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "cle": "s122",
+  "texte": "نغسل يديا مزيان",
+  "ids": [
+   "dit-a81b3e58"
+  ],
+  "fichier": "s122__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نغسل يديا مزيان",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "cle": "s119",
+  "texte": "نقاد الفراش بيديا",
+  "ids": [
+   "dit-53a248b7"
+  ],
+  "fichier": "s119__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "n9added l-frach",
+  "parlee": 1.57,
+  "alertes": [
+   "mots manquants: نقاد الفراش بيديا",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s123",
+  "texte": "نمسح ودنيا وعنقي",
+  "ids": [
+   "dit-7001ca5a"
+  ],
+  "fichier": "s123__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح ودنيا",
+  "parlee": 1.45,
+  "alertes": [
+   "mots manquants: وعنقي"
+  ]
+ },
+ {
+  "cle": "s122",
+  "texte": "نغسل يديا مزيان",
+  "ids": [
+   "dit-a81b3e58"
+  ],
+  "fichier": "s122__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نغسل يديا مزيان",
+  "parlee": 1.64,
+  "alertes": []
+ },
+ {
+  "cle": "s119",
+  "texte": "نقاد الفراش بيديا",
+  "ids": [
+   "dit-53a248b7"
+  ],
+  "fichier": "s119__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ن 9added l-frach b-yeddiya",
+  "parlee": 2.61,
+  "alertes": [
+   "RÉPONSE au lieu de lecture (la moitié du texte manque, remplacée par d'autres mots)",
+   "mots en plus: ن",
+   "mots manquants: نقاد الفراش بيديا",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s122",
+  "texte": "نغسل يديا مزيان",
+  "ids": [
+   "dit-a81b3e58"
+  ],
+  "fichier": "s122__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نغسل يديا مزيان",
+  "parlee": 1.57,
+  "alertes": []
+ },
+ {
+  "cle": "s123",
+  "texte": "نمسح ودنيا وعنقي",
+  "ids": [
+   "dit-7001ca5a"
+  ],
+  "fichier": "s123__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح ودنيا وعنقي",
+  "parlee": 1.79,
+  "alertes": []
+ },
+ {
+  "cle": "s124",
+  "texte": "ناخد المعلقة",
+  "ids": [
+   "dit-89154e3e"
+  ],
+  "fichier": "s124__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ناخد المعلقة",
+  "parlee": 0.93,
+  "alertes": []
+ },
+ {
+  "cle": "s125",
+  "texte": "نوكل المونيكة",
+  "ids": [
+   "dit-1eddce18"
+  ],
+  "fichier": "s125__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نوكل المونيكة",
+  "parlee": 1.24,
+  "alertes": []
+ },
+ {
+  "cle": "s123",
+  "texte": "نمسح ودنيا وعنقي",
+  "ids": [
+   "dit-7001ca5a"
+  ],
+  "fichier": "s123__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح ودنيا وعنقي",
+  "parlee": 2,
+  "alertes": []
+ },
+ {
+  "cle": "s124",
+  "texte": "ناخد المعلقة",
+  "ids": [
+   "dit-89154e3e"
+  ],
+  "fichier": "s124__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ناخد المعلقة",
+  "parlee": 1.03,
+  "alertes": []
+ },
+ {
+  "cle": "s125",
+  "texte": "نوكل المونيكة",
+  "ids": [
+   "dit-1eddce18"
+  ],
+  "fichier": "s125__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نوكل المونيكة",
+  "parlee": 2.15,
+  "alertes": []
+ },
+ {
+  "cle": "s124",
+  "texte": "ناخد المعلقة",
+  "ids": [
+   "dit-89154e3e"
+  ],
+  "fichier": "s124__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ناخد المعلقة",
+  "parlee": 1.31,
+  "alertes": []
+ },
+ {
+  "cle": "s123",
+  "texte": "نمسح ودنيا وعنقي",
+  "ids": [
+   "dit-7001ca5a"
+  ],
+  "fichier": "s123__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نمسح ودنيا وعنقي",
+  "parlee": 2.46,
+  "alertes": []
+ },
+ {
+  "cle": "s125",
+  "texte": "نوكل المونيكة",
+  "ids": [
+   "dit-1eddce18"
+  ],
+  "fichier": "s125__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نوكل المونيكة",
+  "parlee": 1.64,
+  "alertes": []
+ },
+ {
+  "cle": "s123",
+  "texte": "نمسح ودنيا وعنقي",
+  "ids": [
+   "dit-7001ca5a"
+  ],
+  "fichier": "s123__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نمسح ودنيا وعنقي",
+  "parlee": 1.18,
+  "alertes": []
+ },
+ {
+  "cle": "s124",
+  "texte": "ناخد المعلقة",
+  "ids": [
+   "dit-89154e3e"
+  ],
+  "fichier": "s124__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ناخد المعلقة",
+  "parlee": 1.06,
+  "alertes": []
+ },
+ {
+  "cle": "s125",
+  "texte": "نوكل المونيكة",
+  "ids": [
+   "dit-1eddce18"
+  ],
+  "fichier": "s125__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نوكل المونيكة",
+  "parlee": 1.23,
+  "alertes": []
+ },
+ {
+  "cle": "s123",
+  "texte": "نمسح ودنيا وعنقي",
+  "ids": [
+   "dit-7001ca5a"
+  ],
+  "fichier": "s123__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نمسح ودنيا وعنقي",
+  "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "cle": "s124",
+  "texte": "ناخد المعلقة",
+  "ids": [
+   "dit-89154e3e"
+  ],
+  "fichier": "s124__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ناخد المعلقة",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "cle": "s125",
+  "texte": "نوكل المونيكة",
+  "ids": [
+   "dit-1eddce18"
+  ],
+  "fichier": "s125__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نوكل المونيكة",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s126",
+  "texte": "ننعس المونيكة ونغطيها",
+  "ids": [
+   "dit-03ca493b"
+  ],
+  "fichier": "s126__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ننعس المونيكة ونغطيها.",
+  "parlee": 2.65,
+  "alertes": []
+ },
+ {
+  "cle": "s127",
+  "texte": "نعلق الشكارة ديالي",
+  "ids": [
+   "dit-9f171718"
+  ],
+  "fichier": "s127__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "n3elle9 ch-chkara",
+  "parlee": 2.56,
+  "alertes": [
+   "mots manquants: نعلق الشكاره ديالي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s128",
+  "texte": "نجلس فبلاصتي",
+  "ids": [
+   "dit-380a0279"
+  ],
+  "fichier": "s128__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نڭلس فبلاصتي",
+  "parlee": 1.53,
+  "alertes": []
+ },
+ {
+  "cle": "s126",
+  "texte": "ننعس المونيكة ونغطيها",
+  "ids": [
+   "dit-03ca493b"
+  ],
+  "fichier": "s126__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ننعس المونيكة ونغطيها",
+  "parlee": 2.47,
+  "alertes": []
+ },
+ {
+  "cle": "s127",
+  "texte": "نعلق الشكارة ديالي",
+  "ids": [
+   "dit-9f171718"
+  ],
+  "fichier": "s127__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "n3elle9 ch-chkara dyali.",
+  "parlee": 1.69,
+  "alertes": [
+   "mots manquants: نعلق الشكاره ديالي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s128",
+  "texte": "نجلس فبلاصتي",
+  "ids": [
+   "dit-380a0279"
+  ],
+  "fichier": "s128__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نڭلس فبلاصتي",
+  "parlee": 1.4,
+  "alertes": []
+ },
+ {
+  "cle": "s126",
+  "texte": "ننعس المونيكة ونغطيها",
+  "ids": [
+   "dit-03ca493b"
+  ],
+  "fichier": "s126__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ننعس المونيكة ونغطيها",
+  "parlee": 2.59,
+  "alertes": []
+ },
+ {
+  "cle": "s127",
+  "texte": "نعلق الشكارة ديالي",
+  "ids": [
+   "dit-9f171718"
+  ],
+  "fichier": "s127__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "n3elle9 ch-chkara dyali.",
+  "parlee": 3.63,
+  "alertes": [
+   "mots manquants: نعلق الشكاره ديالي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s128",
+  "texte": "نجلس فبلاصتي",
+  "ids": [
+   "dit-380a0279"
+  ],
+  "fichier": "s128__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نڭلس فبلاصتي",
+  "parlee": 1.83,
+  "alertes": []
+ },
+ {
+  "cle": "s126",
+  "texte": "ننعس المونيكة ونغطيها",
+  "ids": [
+   "dit-03ca493b"
+  ],
+  "fichier": "s126__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ننعس المونيكة ونغطيها",
+  "parlee": 2.17,
+  "alertes": []
+ },
+ {
+  "cle": "s128",
+  "texte": "نجلس فبلاصتي",
+  "ids": [
+   "dit-380a0279"
+  ],
+  "fichier": "s128__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نڭلس فبلاصتي",
+  "parlee": 1.49,
+  "alertes": []
+ },
+ {
+  "cle": "s127",
+  "texte": "نعلق الشكارة ديالي",
+  "ids": [
+   "dit-9f171718"
+  ],
+  "fichier": "s127__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "n3elle9 ch-chkara dyali",
+  "parlee": 3.31,
+  "alertes": [
+   "mots manquants: نعلق الشكاره ديالي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s126",
+  "texte": "ننعس المونيكة ونغطيها",
+  "ids": [
+   "dit-03ca493b"
+  ],
+  "fichier": "s126__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ننعس المونيكة ونغطيها",
+  "parlee": 2.42,
+  "alertes": []
+ },
+ {
+  "cle": "s128",
+  "texte": "نجلس فبلاصتي",
+  "ids": [
+   "dit-380a0279"
+  ],
+  "fichier": "s128__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نڭلس فبلاصتي",
+  "parlee": 1.51,
+  "alertes": []
+ },
+ {
+  "cle": "s127",
+  "texte": "نعلق الشكارة ديالي",
+  "ids": [
+   "dit-9f171718"
+  ],
+  "fichier": "s127__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "n3elle9 ch-chkara",
+  "parlee": 2.73,
+  "alertes": [
+   "mots manquants: نعلق الشكاره ديالي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s126",
+  "texte": "ننعس المونيكة ونغطيها",
+  "ids": [
+   "dit-03ca493b"
+  ],
+  "fichier": "s126__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ننعس المونيكة ونغطيها",
+  "parlee": 2.77,
+  "alertes": []
+ },
+ {
+  "cle": "s128",
+  "texte": "نجلس فبلاصتي",
+  "ids": [
+   "dit-380a0279"
+  ],
+  "fichier": "s128__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نڭلس فبلاصتي",
+  "parlee": 1.44,
+  "alertes": []
+ },
+ {
+  "cle": "s127",
+  "texte": "نعلق الشكارة ديالي",
+  "ids": [
+   "dit-9f171718"
+  ],
+  "fichier": "s127__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "n3elle9 ch-chkara",
+  "parlee": 1.51,
+  "alertes": [
+   "mots manquants: نعلق الشكاره ديالي",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s130",
+  "texte": "ندخل راسي",
+  "ids": [
+   "dit-e1082efb"
+  ],
+  "fichier": "s130__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندخل راسي",
+  "parlee": 0.99,
+  "alertes": []
+ },
+ {
+  "cle": "s131",
+  "texte": "ندخل يد وحدة",
+  "ids": [
+   "dit-0d9ef59a"
+  ],
+  "fichier": "s131__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندخل يد",
+  "parlee": 2.31,
+  "alertes": [
+   "mots manquants: وحده"
+  ]
+ },
+ {
+  "cle": "s132",
+  "texte": "ندخل اليد الأخرى",
+  "ids": [
+   "dit-7db116af"
+  ],
+  "fichier": "s132__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندخل اليد",
+  "parlee": 1.88,
+  "alertes": [
+   "mots manquants: الاخري"
+  ]
+ },
+ {
+  "cle": "s130",
+  "texte": "ندخل راسي",
+  "ids": [
+   "dit-e1082efb"
+  ],
+  "fichier": "s130__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندخل راسي",
+  "parlee": 1.73,
+  "alertes": []
+ },
+ {
+  "cle": "s131",
+  "texte": "ندخل يد وحدة",
+  "ids": [
+   "dit-0d9ef59a"
+  ],
+  "fichier": "s131__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندخل يد وحدة",
+  "parlee": 2.15,
+  "alertes": []
+ },
+ {
+  "cle": "s132",
+  "texte": "ندخل اليد الأخرى",
+  "ids": [
+   "dit-7db116af"
+  ],
+  "fichier": "s132__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندخل اليد الأخرى.",
+  "parlee": 1.33,
+  "alertes": []
+ },
+ {
+  "cle": "s130",
+  "texte": "ندخل راسي",
+  "ids": [
+   "dit-e1082efb"
+  ],
+  "fichier": "s130__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندخل راسي",
+  "parlee": 0.99,
+  "alertes": []
+ },
+ {
+  "cle": "s131",
+  "texte": "ندخل يد وحدة",
+  "ids": [
+   "dit-0d9ef59a"
+  ],
+  "fichier": "s131__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندخل يد وحدة",
+  "parlee": 2.59,
+  "alertes": []
+ },
+ {
+  "cle": "s132",
+  "texte": "ندخل اليد الأخرى",
+  "ids": [
+   "dit-7db116af"
+  ],
+  "fichier": "s132__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندخل اليد الأخرى",
+  "parlee": 2.56,
+  "alertes": []
+ },
+ {
+  "cle": "s130",
+  "texte": "ندخل راسي",
+  "ids": [
+   "dit-e1082efb"
+  ],
+  "fichier": "s130__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندخل راسي",
+  "parlee": 1.68,
+  "alertes": []
+ },
+ {
+  "cle": "s131",
+  "texte": "ندخل يد وحدة",
+  "ids": [
+   "dit-0d9ef59a"
+  ],
+  "fichier": "s131__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندخل يد وحدة",
+  "parlee": 2.05,
+  "alertes": []
+ },
+ {
+  "cle": "s132",
+  "texte": "ندخل اليد الأخرى",
+  "ids": [
+   "dit-7db116af"
+  ],
+  "fichier": "s132__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندخل اليد الأخرى",
+  "parlee": 1.38,
+  "alertes": []
+ },
+ {
+  "cle": "s130",
+  "texte": "ندخل راسي",
+  "ids": [
+   "dit-e1082efb"
+  ],
+  "fichier": "s130__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندخل راسي",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s131",
+  "texte": "ندخل يد وحدة",
+  "ids": [
+   "dit-0d9ef59a"
+  ],
+  "fichier": "s131__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندخل يد وحدة",
+  "parlee": 3.32,
+  "alertes": []
+ },
+ {
+  "cle": "s132",
+  "texte": "ندخل اليد الأخرى",
+  "ids": [
+   "dit-7db116af"
+  ],
+  "fichier": "s132__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندخل اليد الأخرى",
+  "parlee": 2.21,
+  "alertes": []
+ },
+ {
+  "cle": "s134",
+  "texte": "نشد لسان الصباط",
+  "ids": [
+   "dit-012fef34"
+  ],
+  "fichier": "s134__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نشد لسان الصباط",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "cle": "s131",
+  "texte": "ندخل يد وحدة",
+  "ids": [
+   "dit-0d9ef59a"
+  ],
+  "fichier": "s131__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ndekhel yedd we7da",
+  "parlee": 2.25,
+  "alertes": [
+   "mots manquants: ندخل يد وحده",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s132",
+  "texte": "ندخل اليد الأخرى",
+  "ids": [
+   "dit-7db116af"
+  ],
+  "fichier": "s132__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندخل اليد الأخرى",
+  "parlee": 1.52,
+  "alertes": []
+ },
+ {
+  "cle": "s134",
+  "texte": "نشد لسان الصباط",
+  "ids": [
+   "dit-012fef34"
+  ],
+  "fichier": "s134__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نشد لسان الصباط",
+  "parlee": 1.74,
+  "alertes": []
+ },
+ {
+  "cle": "s138",
+  "texte": "ندخل رجلي",
+  "ids": [
+   "dit-73537992"
+  ],
+  "fichier": "s138__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندخل رجلي",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "s137",
+  "texte": "نحل الصباط",
+  "ids": [
+   "dit-7743c718"
+  ],
+  "fichier": "s137__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحل الصباط",
+  "parlee": 2.33,
+  "alertes": []
+ },
+ {
+  "cle": "s134",
+  "texte": "نشد لسان الصباط",
+  "ids": [
+   "dit-012fef34"
+  ],
+  "fichier": "s134__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نشد لسان الصباط",
+  "parlee": 2.13,
+  "alertes": []
+ },
+ {
+  "cle": "s138",
+  "texte": "ندخل رجلي",
+  "ids": [
+   "dit-73537992"
+  ],
+  "fichier": "s138__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندخل رجلي",
+  "parlee": 1.62,
+  "alertes": []
+ },
+ {
+  "cle": "s137",
+  "texte": "نحل الصباط",
+  "ids": [
+   "dit-7743c718"
+  ],
+  "fichier": "s137__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحل الصباط",
+  "parlee": 1.66,
+  "alertes": []
+ },
+ {
+  "cle": "s134",
+  "texte": "نشد لسان الصباط",
+  "ids": [
+   "dit-012fef34"
+  ],
+  "fichier": "s134__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نشد لسان الصباط",
+  "parlee": 2.59,
+  "alertes": []
+ },
+ {
+  "cle": "s138",
+  "texte": "ندخل رجلي",
+  "ids": [
+   "dit-73537992"
+  ],
+  "fichier": "s138__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندخل رجلي",
+  "parlee": 1.05,
+  "alertes": []
+ },
+ {
+  "cle": "s137",
+  "texte": "نحل الصباط",
+  "ids": [
+   "dit-7743c718"
+  ],
+  "fichier": "s137__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحل الصباط",
+  "parlee": 1.73,
+  "alertes": []
+ },
+ {
+  "cle": "s134",
+  "texte": "نشد لسان الصباط",
+  "ids": [
+   "dit-012fef34"
+  ],
+  "fichier": "s134__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نشد لسان الصباط",
+  "parlee": 1.87,
+  "alertes": []
+ },
+ {
+  "cle": "s138",
+  "texte": "ندخل رجلي",
+  "ids": [
+   "dit-73537992"
+  ],
+  "fichier": "s138__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ندخل رجلي",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "cle": "s137",
+  "texte": "نحل الصباط",
+  "ids": [
+   "dit-7743c718"
+  ],
+  "fichier": "s137__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "n7ell s-sebbat",
+  "parlee": 1.67,
+  "alertes": [
+   "mots manquants: نحل الصباط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s134",
+  "texte": "نشد لسان الصباط",
+  "ids": [
+   "dit-012fef34"
+  ],
+  "fichier": "s134__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نشد لسان الصباط",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s137",
+  "texte": "نحل الصباط",
+  "ids": [
+   "dit-7743c718"
+  ],
+  "fichier": "s137__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "n7ell s-sebbat",
+  "parlee": 1.63,
+  "alertes": [
+   "mots manquants: نحل الصباط",
+   "lettres latines"
+  ]
+ },
+ {
+  "cle": "s138",
+  "texte": "ندخل رجلي",
+  "ids": [
+   "dit-73537992"
+  ],
+  "fichier": "s138__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندخل رجلي",
+  "parlee": 1.4,
+  "alertes": []
+ },
+ {
+  "cle": "s140",
+  "texte": "ننقز فالدواور",
+  "ids": [
+   "dit-fed6610c"
+  ],
+  "fichier": "s140__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ننقز فالدواور",
+  "parlee": 1.53,
+  "alertes": []
+ },
+ {
+  "cle": "s137",
+  "texte": "نحل الصباط",
+  "ids": [
+   "dit-7743c718"
+  ],
+  "fichier": "s137__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحل الصباط",
+  "parlee": 1.35,
+  "alertes": []
+ },
+ {
+  "cle": "s141",
+  "texte": "نحبي تحت النفق",
+  "ids": [
+   "dit-abf1149c"
+  ],
+  "fichier": "s141__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نحبي تحت النفق",
+  "parlee": 3.36,
+  "alertes": []
+ },
+ {
+  "cle": "s140",
+  "texte": "ننقز فالدواور",
+  "ids": [
+   "dit-fed6610c"
+  ],
+  "fichier": "s140__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ننقز فالدواور",
+  "parlee": 1.82,
+  "alertes": []
+ },
+ {
+  "cle": "s142",
+  "texte": "نرمي الكرة فالسلة",
+  "ids": [
+   "dit-aae1d68e"
+  ],
+  "fichier": "s142__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نرمي الكرة فالسلة",
+  "parlee": 2.01,
+  "alertes": []
+ },
+ {
+  "cle": "s141",
+  "texte": "نحبي تحت النفق",
+  "ids": [
+   "dit-abf1149c"
+  ],
+  "fichier": "s141__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نحبي تحت النفق",
+  "parlee": 3.91,
+  "alertes": []
+ },
+ {
+  "cle": "s140",
+  "texte": "ننقز فالدواور",
+  "ids": [
+   "dit-fed6610c"
+  ],
+  "fichier": "s140__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ننقز فالدواور",
+  "parlee": 1.91,
+  "alertes": []
+ },
+ {
+  "cle": "s142",
+  "texte": "نرمي الكرة فالسلة",
+  "ids": [
+   "dit-aae1d68e"
+  ],
+  "fichier": "s142__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نرمي الكرة فالسلة.",
+  "parlee": 2.05,
+  "alertes": []
+ },
+ {
+  "cle": "s141",
+  "texte": "نحبي تحت النفق",
+  "ids": [
+   "dit-abf1149c"
+  ],
+  "fichier": "s141__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نحبي تحت النفق",
+  "parlee": 2.14,
+  "alertes": []
+ },
+ {
+  "cle": "s140",
+  "texte": "ننقز فالدواور",
+  "ids": [
+   "dit-fed6610c"
+  ],
+  "fichier": "s140__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "ننقز فالدواور",
+  "parlee": 1.35,
+  "alertes": []
+ },
+ {
+  "cle": "s142",
+  "texte": "نرمي الكرة فالسلة",
+  "ids": [
+   "dit-aae1d68e"
+  ],
+  "fichier": "s142__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نرمي الكرة فالسلة",
+  "parlee": 1.89,
+  "alertes": []
+ },
+ {
+  "cle": "s140",
+  "texte": "ننقز فالدواور",
+  "ids": [
+   "dit-fed6610c"
+  ],
+  "fichier": "s140__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ننقز فالدواور",
+  "parlee": 1.59,
+  "alertes": []
+ },
+ {
+  "cle": "s141",
+  "texte": "نحبي تحت النفق",
+  "ids": [
+   "dit-abf1149c"
+  ],
+  "fichier": "s141__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نحبي تحت النفق",
+  "parlee": 3.02,
+  "alertes": []
+ },
+ {
+  "cle": "s142",
+  "texte": "نرمي الكرة فالسلة",
+  "ids": [
+   "dit-aae1d68e"
+  ],
+  "fichier": "s142__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نرمي الكرة فالسلة",
+  "parlee": 1.73,
+  "alertes": []
+ },
+ {
+  "cle": "s140",
+  "texte": "ننقز فالدواور",
+  "ids": [
+   "dit-fed6610c"
+  ],
+  "fichier": "s140__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ننقز فالدواور",
+  "parlee": 1.98,
+  "alertes": []
+ },
+ {
+  "cle": "s142",
+  "texte": "نرمي الكرة فالسلة",
+  "ids": [
+   "dit-aae1d68e"
+  ],
+  "fichier": "s142__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نرمي الكرة",
+  "parlee": 1.86,
+  "alertes": [
+   "mots manquants: فالسله"
+  ]
+ },
+ {
+  "cle": "s141",
+  "texte": "نحبي تحت النفق",
+  "ids": [
+   "dit-abf1149c"
+  ],
+  "fichier": "s141__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نحبي تحت النفق",
+  "parlee": 3.09,
+  "alertes": []
+ },
+ {
+  "cle": "s143",
+  "texte": "ندير الدفتر",
+  "ids": [
+   "dit-cc43bb49"
+  ],
+  "fichier": "s143__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "ندير الدفتر",
+  "parlee": 1.51,
+  "alertes": []
+ },
+ {
+  "cle": "s142",
+  "texte": "نرمي الكرة فالسلة",
+  "ids": [
+   "dit-aae1d68e"
+  ],
+  "fichier": "s142__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نرمي الكرة فالسلة.",
+  "parlee": 2.12,
+  "alertes": []
+ },
+ {
+  "cle": "s141",
+  "texte": "نحبي تحت النفق",
+  "ids": [
+   "dit-abf1149c"
+  ],
+  "fichier": "s141__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نحبي تحت النفق",
+  "parlee": 2.03,
+  "alertes": []
+ },
+ {
+  "cle": "s143",
+  "texte": "ندير الدفتر",
+  "ids": [
+   "dit-cc43bb49"
+  ],
+  "fichier": "s143__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "ندير الدفتر",
+  "parlee": 1.73,
+  "alertes": []
+ },
+ {
+  "cle": "s146",
+  "texte": "نسد المحفظة",
+  "ids": [
+   "dit-bc743f0f"
+  ],
+  "fichier": "s146__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "نسد المحفظة",
+  "parlee": 1.65,
+  "alertes": []
+ },
+ {
+  "cle": "s149",
+  "texte": "برافو، نجمة!",
+  "ids": [
+   "dit-89c43b14"
+  ],
+  "fichier": "s149__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، نجمة!",
+  "parlee": 1.58,
+  "alertes": []
+ },
+ {
+  "cle": "s143",
+  "texte": "ندير الدفتر",
+  "ids": [
+   "dit-cc43bb49"
+  ],
+  "fichier": "s143__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "ندير الدفتر",
+  "parlee": 1.11,
+  "alertes": []
+ },
+ {
+  "cle": "s146",
+  "texte": "نسد المحفظة",
+  "ids": [
+   "dit-bc743f0f"
+  ],
+  "fichier": "s146__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "نسد المحفظة",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "cle": "s149",
+  "texte": "برافو، نجمة!",
+  "ids": [
+   "dit-89c43b14"
+  ],
+  "fichier": "s149__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، نجمة!",
+  "parlee": 1.76,
+  "alertes": []
+ },
+ {
+  "cle": "s146",
+  "texte": "نسد المحفظة",
+  "ids": [
+   "dit-bc743f0f"
+  ],
+  "fichier": "s146__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "نسد المحفظة",
+  "parlee": 1.24,
+  "alertes": []
+ },
+ {
+  "cle": "s143",
+  "texte": "ندير الدفتر",
+  "ids": [
+   "dit-cc43bb49"
+  ],
+  "fichier": "s143__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "ندير الدفتر",
+  "parlee": 1.08,
+  "alertes": []
+ },
+ {
+  "cle": "s149",
+  "texte": "برافو، نجمة!",
+  "ids": [
+   "dit-89c43b14"
+  ],
+  "fichier": "s149__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، نجمة!",
+  "parlee": 1.67,
+  "alertes": []
+ },
+ {
+  "cle": "s146",
+  "texte": "نسد المحفظة",
+  "ids": [
+   "dit-bc743f0f"
+  ],
+  "fichier": "s146__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "نسد المحفظة",
+  "parlee": 1.34,
+  "alertes": []
+ },
+ {
+  "cle": "s143",
+  "texte": "ندير الدفتر",
+  "ids": [
+   "dit-cc43bb49"
+  ],
+  "fichier": "s143__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "ندير الدفتر",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "cle": "s149",
+  "texte": "برافو، نجمة!",
+  "ids": [
+   "dit-89c43b14"
+  ],
+  "fichier": "s149__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، نجمة!",
+  "parlee": 1.85,
+  "alertes": []
+ },
+ {
+  "cle": "s146",
+  "texte": "نسد المحفظة",
+  "ids": [
+   "dit-bc743f0f"
+  ],
+  "fichier": "s146__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "نسد المحفظة",
+  "parlee": 1.16,
+  "alertes": []
+ },
+ {
+  "cle": "s150",
+  "texte": "صافي! كلشي سالا",
+  "ids": [
+   "dit-5a08e25f"
+  ],
+  "fichier": "s150__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "صافي، كلشي سالا",
+  "parlee": 2.33,
+  "alertes": []
+ },
+ {
+  "cle": "s149",
+  "texte": "برافو، نجمة!",
+  "ids": [
+   "dit-89c43b14"
+  ],
+  "fichier": "s149__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، نجمة!",
+  "parlee": 1.48,
+  "alertes": []
+ },
+ {
+  "cle": "s146",
+  "texte": "نسد المحفظة",
+  "ids": [
+   "dit-bc743f0f"
+  ],
+  "fichier": "s146__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "نسد المحفظة",
+  "parlee": 1.41,
+  "alertes": []
+ },
+ {
+  "cle": "s150",
+  "texte": "صافي! كلشي سالا",
+  "ids": [
+   "dit-5a08e25f"
+  ],
+  "fichier": "s150__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "صافي، كلشي سالا",
+  "parlee": 1.87,
+  "alertes": []
+ },
+ {
+  "cle": "s149",
+  "texte": "برافو، نجمة!",
+  "ids": [
+   "dit-89c43b14"
+  ],
+  "fichier": "s149__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، نجمة!",
+  "parlee": 1.63,
+  "alertes": [
+   "son saturé"
+  ]
+ },
+ {
+  "cle": "s151",
+  "texte": "برافو، عشرة!",
+  "ids": [
+   "dit-addd56cf"
+  ],
+  "fichier": "s151__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، عشرة!",
+  "parlee": 1.42,
+  "alertes": []
+ },
+ {
+  "cle": "s150",
+  "texte": "صافي! كلشي سالا",
+  "ids": [
+   "dit-5a08e25f"
+  ],
+  "fichier": "s150__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "صافي، كلشي سالا",
+  "parlee": 1.11,
+  "alertes": []
+ },
+ {
+  "cle": "s152",
+  "texte": "برافو، زوين!",
+  "ids": [
+   "dit-caf61e72"
+  ],
+  "fichier": "s152__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، زوين!",
+  "parlee": 1.59,
+  "alertes": []
+ },
+ {
+  "cle": "s151",
+  "texte": "برافو، عشرة!",
+  "ids": [
+   "dit-addd56cf"
+  ],
+  "fichier": "s151__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، عشرة!",
+  "parlee": 1.51,
+  "alertes": []
+ },
+ {
+  "cle": "s150",
+  "texte": "صافي! كلشي سالا",
+  "ids": [
+   "dit-5a08e25f"
+  ],
+  "fichier": "s150__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "صافي، كلشي سالا",
+  "parlee": 1.97,
+  "alertes": []
+ },
+ {
+  "cle": "s152",
+  "texte": "برافو، زوين!",
+  "ids": [
+   "dit-caf61e72"
+  ],
+  "fichier": "s152__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، زوين!",
+  "parlee": 1.68,
+  "alertes": []
+ },
+ {
+  "cle": "s151",
+  "texte": "برافو، عشرة!",
+  "ids": [
+   "dit-addd56cf"
+  ],
+  "fichier": "s151__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، عشرة!",
+  "parlee": 1.63,
+  "alertes": []
+ },
+ {
+  "cle": "s150",
+  "texte": "صافي! كلشي سالا",
+  "ids": [
+   "dit-5a08e25f"
+  ],
+  "fichier": "s150__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "صافي، كلشي سالا",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "cle": "s152",
+  "texte": "برافو، زوين!",
+  "ids": [
+   "dit-caf61e72"
+  ],
+  "fichier": "s152__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، زوين!",
+  "parlee": 1.71,
+  "alertes": []
+ },
+ {
+  "cle": "s151",
+  "texte": "برافو، عشرة!",
+  "ids": [
+   "dit-addd56cf"
+  ],
+  "fichier": "s151__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، عشرة!",
+  "parlee": 1.5,
+  "alertes": []
+ },
+ {
+  "cle": "s150",
+  "texte": "صافي! كلشي سالا",
+  "ids": [
+   "dit-5a08e25f"
+  ],
+  "fichier": "s150__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "صافي، كلشي سالا",
+  "parlee": 2.02,
+  "alertes": []
+ },
+ {
+  "cle": "s152",
+  "texte": "برافو، زوين!",
+  "ids": [
+   "dit-caf61e72"
+  ],
+  "fichier": "s152__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، زوين!",
+  "parlee": 1.71,
+  "alertes": []
+ },
+ {
+  "cle": "s151",
+  "texte": "برافو، عشرة!",
+  "ids": [
+   "dit-addd56cf"
+  ],
+  "fichier": "s151__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، عشرة!",
+  "parlee": 1.69,
+  "alertes": []
+ },
+ {
+  "cle": "s154",
+  "texte": "برافو، خمسة!",
+  "ids": [
+   "dit-bc1069f9"
+  ],
+  "fichier": "s154__2.5-flash-na-latest_Achird_V7_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، خمسة!",
+  "parlee": 1.67,
+  "alertes": []
+ },
+ {
+  "cle": "s152",
+  "texte": "برافو، زوين!",
+  "ids": [
+   "dit-caf61e72"
+  ],
+  "fichier": "s152__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، زوين!",
+  "parlee": 1.56,
+  "alertes": []
+ },
+ {
+  "cle": "s151",
+  "texte": "برافو، عشرة!",
+  "ids": [
+   "dit-addd56cf"
+  ],
+  "fichier": "s151__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، عشرة!",
+  "parlee": 1.91,
+  "alertes": []
+ },
+ {
+  "cle": "s154",
+  "texte": "برافو، خمسة!",
+  "ids": [
+   "dit-bc1069f9"
+  ],
+  "fichier": "s154__2.5-flash-na-latest_Achird_V7_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، خمسة!",
+  "parlee": 1.61,
+  "alertes": []
+ },
+ {
+  "cle": "s152",
+  "texte": "برافو، زوين!",
+  "ids": [
+   "dit-caf61e72"
+  ],
+  "fichier": "s152__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، زوين!",
+  "parlee": 1.55,
+  "alertes": []
+ },
+ {
+  "cle": "s154",
+  "texte": "برافو، خمسة!",
+  "ids": [
+   "dit-bc1069f9"
+  ],
+  "fichier": "s154__2.5-flash-na-latest_Achird_V7_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، خمسة!",
+  "parlee": 1.46,
+  "alertes": []
+ },
+ {
+  "cle": "s154",
+  "texte": "برافو، خمسة!",
+  "ids": [
+   "dit-bc1069f9"
+  ],
+  "fichier": "s154__2.5-flash-na-latest_Achird_V8_tdef_g11_seul__e1.wav",
+  "transcription": "برافو، خمسة!",
+  "parlee": 1.38,
+  "alertes": []
+ },
+ {
+  "cle": "s154",
+  "texte": "برافو، خمسة!",
+  "ids": [
+   "dit-bc1069f9"
+  ],
+  "fichier": "s154__2.5-flash-na-latest_Achird_V8_tdef_g22_seul__e1.wav",
+  "transcription": "برافو، خمسة!",
+  "parlee": 1.25,
+  "alertes": []
+ },
+ {
+  "cle": "s154",
+  "texte": "برافو، خمسة!",
+  "ids": [
+   "dit-bc1069f9"
+  ],
+  "fichier": "s154__2.5-flash-na-latest_Achird_V8_tdef_g33_seul__e1.wav",
+  "transcription": "برافو، خمسة!",
+  "parlee": 1.37,
+  "alertes": []
+ }
+]
