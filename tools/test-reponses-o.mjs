@@ -40,7 +40,7 @@ async function reponse(n, nom, fn) {
   console.log(`${mal ? '❌' : '✅'} ${n} — ${nom}`);
 }
 
-const LATIN = { kelb: 'كلب', '9elb': 'قلب', sif: 'سيف', ssif: 'صيف' };
+const LATIN = { kelb: 'كلب', '9elb': 'قلب', sif: 'سيف', ssif: 'صيف', tin: 'تين', ttin: 'طين' };
 // Une paire jouée jusqu'à la bonne réponse : ce qui est dit, ce qui est écrit, ce qui est noté.
 async function jouerPaire(lang) {
   const el = await atelier(lang); journal.length = 0; onglets(el).at(-1).click(); await jusque(() => el.querySelectorAll('button.choice').length === 2 && journal.length > 0, 1500); await attendre(10);
@@ -211,7 +211,14 @@ await reponse(35, '« Deux mots qui se ressemblent » : de vraies paires, avec l
   }
   await langue('dr'); const dr = await pairesVues('dr', 40); assert.deepEqual(dr.vues, [...PAIRES].sort(), 'en darija : les trois paires, « طين » compris (son accepté au 11e passage)');
   for (const p of dr.parties) { sansTelephone(p.dit, 'mot de la paire'); sansTelephone(p.apres.slice(0, 1), 'mot redit'); }
-  await langue('dr', 'latin'); const lat = await jouerPaire('dr'); assert.ok(['9elb/kelb', 'sif/ssif', 'tin/ttin'].includes([...lat.choix].sort().join('/')), lat.choix.join('/')); sansTelephone(lat.dit, 'paire en lettres latines'); assert.match(lat.note.target, /^(?:كلب|قلب|سيف|صيف|تين|طين)$/);
+  // Lettres latines : jusqu'à voir les trois paires (une seule partie au hasard laissait passer un oubli deux fois sur trois).
+  await langue('dr', 'latin'); const latines = new Set();
+  for (let i = 0; i < 60 && latines.size < 3; i += 1) {
+    const lat = await jouerPaire('dr'); const paire = [...lat.choix].sort().join('/'); latines.add(paire);
+    assert.ok(['9elb/kelb', 'sif/ssif', 'tin/ttin'].includes(paire), paire); sansTelephone(lat.dit, 'paire en lettres latines');
+    assert.match(lat.note.target, /^(?:كلب|قلب|سيف|صيف|تين|طين)$/);
+  }
+  assert.equal(latines.size, 3, `paires vues en lettres latines : ${[...latines]}`);
   await langue('fr'); const fr = await jouerPaire('fr'); assert.ok(fr.choix.every((m) => /^[a-zéû]+$/.test(m)), `en français, rien ne change : ${fr.choix}`); assert.match(fr.note.phoneme, /^.\/.$/);
   traduit('Les sons de ce jeu ne sont pas encore prêts.', 'message du jeu qui attend');
 });
