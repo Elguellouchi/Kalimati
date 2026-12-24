@@ -27,11 +27,13 @@ const plat = (text) => String(text || '').toLowerCase().normalize('NFD').replace
 
 // Identifiant du journal → { id, fonction, role, famille }. Un même mot noté sous deux numéros (avant et après le lexique) ne compte qu'une fois.
 export function motsDeLaFiche(cards, lexique = []) {
-  const usine = new Map(defaultCards().map((card) => [card.id, { fr: card.fr, role: card.gram }]));
+  // La fonction du mot vient aussi de l'usine : une carte supprimée par la famille ne sort plus du tableau « À quoi servent les mots ».
+  const deBase = resolveWordCards(defaultCards(), { lang: 'fr' });
+  const usine = new Map(defaultCards().map((card) => [card.id, { fr: card.fr, role: card.gram, fonction: deBase.get(card.id)?.fonction }]));
   for (const mot of lexique) {
     const id = mot.legacyId || legacyIdOf(mot.wordId);
     const connu = usine.get(id);
-    usine.set(id, { fr: connu?.fr || mot.fr, aussi: mot.fr, role: mot.role || connu?.role });
+    usine.set(id, { fr: connu?.fr || mot.fr, aussi: mot.fr, role: mot.role || connu?.role, fonction: mot.fonction || connu?.fonction });
   }
   const canon = (id) => (/^w-/.test(id) ? legacyIdOf(id) : id);
   const parId = new Map();
@@ -43,13 +45,13 @@ export function motsDeLaFiche(cards, lexique = []) {
     const { card } = detail;
     const renomme = Boolean(card && connu) && !PRENOMS_ATTENDUS.has(id) && ![connu.fr, connu.aussi].some((fr) => fr && plat(fr) === plat(card.fr));
     const famille = MOTS_DE_L_APPLI.test(id) ? false : (!connu || renomme);
-    const mot = { id: famille ? `famille:${id}` : id, fonction: detail.fonction, role: card?.gram || connu?.role || (id.startsWith('emotion-') ? 'adj' : 'social'), famille };
+    const mot = { id: famille ? `famille:${id}` : id, fonction: detail.fonction === 'non classé' && !famille ? (connu?.fonction || 'non classé') : detail.fonction, role: card?.gram || connu?.role || (id.startsWith('emotion-') ? 'adj' : 'social'), famille };
     out.set(cle, mot);
     parId.set(id, mot);
   }
   // Une carte supprimée depuis : son numéro dit encore quel mot de Kalimati c'était. Et le même mot a pu être noté sous son numéro du lexique (w-…).
   for (const [id, connu] of usine) {
-    const mot = parId.get(id) || { id, fonction: 'non classé', role: connu.role, famille: false };
+    const mot = parId.get(id) || { id, fonction: connu.fonction || 'non classé', role: connu.role, famille: false };
     for (const cle of [id, `w-${id.slice(2)}`]) if (!out.has(cle)) out.set(cle, mot);
   }
   return out;

@@ -1,6 +1,6 @@
 // cabinet-ortho.js — Lot AM (v11.09) : l'Espace orthophoniste d'un dossier. Messages, mots, phrases, mesures courtes et sons travaillés.
 // Dépendances : util.js, cabinet-espaces.js, fiche-detail.js, followup-schema.js, mots-connus.js, languages.js, error-log.js.
-// API exportée : bilanOrtho, communicationTab, sonsTab.
+// API exportée : bilanOrtho, communicationTab, sonsTab, LIMITE_DES_MOTS.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (table des mots illisible).
 // Tests : tools/test-lot-am.mjs, tools/e2e/lot-am-espaces.spec.mjs.
@@ -37,6 +37,7 @@ export function bilanOrtho(card) {
     essaisPlan(detail.plan));
 }
 
+export const LIMITE_DES_MOTS = 'Seuls les petits mots comme encore, non ou bonjour sont rangés ici. Eau ou maman n’y sont pas : vous seul entendez si l’enfant demande ou commente.';
 const journalCoupe = () => h('p', { class: 'note' }, 'La famille a arrêté le journal « Mots dits ». Les messages ne sont donc pas comptés : ce n’est pas un zéro.');
 
 const tableau = (tetes, lignes) => h('div', { class: 'cab-table-scroll' }, h('table', { class: 'esp-table' },
@@ -90,7 +91,7 @@ export function communicationTab({ card }) {
     h('p', { class: 'note' }, 'L’application ne voit pas la main qui touche. Un adulte qui aide sans ouvrir « Montrer » compte comme l’enfant.')) : null,
     h('section', { class: 'card-box' }, h('h3', {}, '💬 À quoi servent les mots'),
       tableau(['', 'Enfant', 'Adulte qui montre'], FONCTIONS_MOTS.map((id) => [NOMS_FONCTIONS[id], fonctions[id]?.enfant || PAS_VU, fonctions[id]?.adulte || PAS_VU])),
-      h('p', { class: 'note' }, 'Un mot est rangé selon son usage le plus courant. Vous seul entendez si l’enfant demande ou commente.')),
+      h('p', { class: 'note' }, LIMITE_DES_MOTS)),
     motsBox(detail),
     h('section', { class: 'card-box' }, h('h3', {}, '🧱 Les phrases'),
       phrases.n ? h('dl', { class: 'esp-bilan' }, ligneBilan('Longueur moyenne', `${virgule(phrases.moyenne)} mots`, `sur ${phrases.n} phrase${phrases.n > 1 ? 's' : ''}`), ligneBilan('La plus longue', `${virgule(phrases.max)} mots`))

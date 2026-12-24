@@ -116,7 +116,7 @@ export const TEXTES = [
   ["Par jour utilisé : {0} messages de l'enfant. Les 28 jours d'avant : {1}.", 'رسائل الطفل في كل يوم استعمال: {0}. 28 يوما التي سبقت: {1}.'],
   ["L'application ne voit pas la main qui touche. Un adulte qui aide sans ouvrir « Montrer » compte comme l'enfant.", 'التطبيق لا يرى اليد التي تلمس. الكبير الذي يساعد بدون فتح «أشير» يُحسب مثل الطفل.'],
   ['💬 À quoi servent les mots', '💬 فيم تُستعمل الكلمات'],
-  ['Un mot est rangé selon son usage le plus courant. Vous seul entendez si l\'enfant demande ou commente.', 'تُصنف الكلمة حسب استعمالها الأكثر شيوعا. أنتم وحدكم تسمعون هل الطفل يطلب أم يعلق.'],
+  ['Seuls les petits mots comme encore, non ou bonjour sont rangés ici. Eau ou maman n\'y sont pas : vous seul entendez si l\'enfant demande ou commente.', 'هنا تُصنف فقط كلمات مثل «المزيد» و«لا» و«مرحبا». كلمات مثل «ماء» أو «ماما» ليست هنا: أنتم وحدكم تسمعون هل الطفل يطلب أم يعلق.'],
   ['🧱 Les phrases', '🧱 الجمل'], ['Longueur moyenne', 'الطول المتوسط'], ['La plus longue', 'الأطول'],
   ['Aucune phrase de plusieurs images sur 28 jours.', 'لا توجد أي جملة من عدة صور خلال 28 يوما.'],
   ['Moins de 10 phrases : cette moyenne bougera beaucoup.', 'أقل من 10 جمل: سيتغير هذا المتوسط كثيرا.'],
