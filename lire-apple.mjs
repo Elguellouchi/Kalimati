@@ -16,8 +16,10 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     if (mal) { fautes.push(`${id} : illisible (${mal})`); continue; }
     const b = readFileSync(path.join(T, `${id}.wav`)); let p = 12;
     while (b.toString('latin1', p, p + 4) !== 'data') p += 8 + b.readUInt32LE(p + 4) + (b.readUInt32LE(p + 4) & 1);
-    const [parle, , trou] = mesurerPcm(b.subarray(p + 8, p + 8 + b.readUInt32LE(p + 4))); const [, vParle, , vTrou] = mesures[id];
-    const ecart = Math.max(Math.abs(parle - vParle), Math.abs(trou - vTrou)); pire = Math.max(pire, ecart);
+    const pcm = b.subarray(p + 8, p + 8 + b.readUInt32LE(p + 4)); const [parle, , trou] = mesurerPcm(pcm); const [, vParle, , vTrou] = mesures[id];
+    // même découpage que dans tools/e2e/voix-lisibles.spec.mjs : le décodeur peut commencer quelques millisecondes ailleurs
+    let ecart = 9; for (let d = 0; d < 240 && ecart > 0.03; d += 8) { const [q, , t] = mesurerPcm(pcm.subarray(d * 2)); ecart = Math.min(ecart, Math.max(Math.abs(q - vParle), Math.abs(t - vTrou))); }
+    pire = Math.max(pire, ecart);
     if (ecart > 0.08) fautes.push(`${id} : ${parle} s parlées au lieu de ${vParle}, silence ${trou} s au lieu de ${vTrou}`);
     rmSync(path.join(T, `${id}.wav`));
   }
