@@ -21,7 +21,7 @@ export const CARNET_TEXT = {
   whoLabel: t('Qui note ?', 'Chkoun kaysajjel?', 'شكون كيسجل؟', 'من يسجّل؟'),
   who_parents: t('Parents', 'L-walidin', 'الوالدين', 'الوالدان'),
   who_psy: t('Psy', 'Ikhtissai', 'أخصائي', 'أخصائي'),
-  who_ortho: t('Orthophoniste', 'Ortofonist', 'أرطوفونيست', 'أخصائي النطق'), // Lot AL (A06-50) : mêmes mots que le profil et les jeux
+  who_ortho: t('Orthophoniste', 'Ortofonist', 'أخصائي النطق', 'أخصائي النطق'), // Lot AL (A06-50) : mêmes mots que le profil et les jeux
   who_teacher: t('École / AVS', 'L-mdrasa / l-murafik', 'المدرسة / المرافق', 'المدرسة / المرافق'),
   who_doctor: t('Santé', 'S-s7a', 'الصحة', 'الصحة'),
   who_other: t('Autre', 'Akhor', 'آخر', 'آخر'),

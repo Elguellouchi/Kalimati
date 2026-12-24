@@ -448,7 +448,7 @@ export function createBackupUi(app) {
         try {
           const { openSetupWizard } = await import('./admin-files.js');
           if (!wizardBtn.isConnected) return;
-          await openSetupWizard({ onDone: () => app.refreshAfterDataUpdate({ entier: true }) }); // Lot AL (A01-05) : tout est relu, sens de lecture compris
+          await openSetupWizard({ permis: () => state.parent, onDone: () => app.refreshAfterDataUpdate({ entier: true }) }); // Lot AL (A01-05) : tout est relu, sens de lecture compris
         } catch {
           logDiagnostic(LOG_TYPES.JS_RUNTIME, 'screen_load_failed', { module: 'modules/backup-ui.js', sev: 'error' });
         } finally {

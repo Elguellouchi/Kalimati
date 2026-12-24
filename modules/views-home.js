@@ -153,7 +153,7 @@ export function createHomeViews(app, deps) {
       state.parent ? periodHomeCard({ lang: state.lang }) : null,
       // Lot AM : le plan du psychologue et celui de l'orthophoniste. Boîte vide (donc invisible) tant qu'aucun plan n'est reçu.
       state.parent ? plansProBox() : null,
-      // Lot U : un profil professionnel voit d'abord ses propres portes (cabinet, ateliers, école).
+      // Lot U : un profil professionnel voit d'abord ses propres portes (cabinet, ateliers, école), cadenas ouvert seulement (11.10).
       app.profileHomeStrip?.() || null,
       // Lot I (E01) : une seule ligne de bienvenue — la pastille verte, le prénom, la question.
       h('button', { type: 'button', class: 'home-hello hello', onclick: () => sayMenu('hello', ` ${kidName} !`) },

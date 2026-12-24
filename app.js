@@ -646,7 +646,7 @@ async function init() {
   // Une photo changée dans un exercice se met aussi à jour sur les cartes de l'espace Parler.
   // v10.4 : après un pack de cartes ou une synchro, on relit les données sans recharger la page
   // (la phrase en cours et le son ne sont pas coupés).
-  document.addEventListener('kalimati-data-updated', () => { void refreshAfterDataUpdate(); }); window.addEventListener('kalimati-open-abc', async () => { if (state.parent !== true) return; try { const { abcScreen } = await import('./modules/ex-abc.js'); nav.openScreen(() => abcScreen(nav)); } catch (error) { noter('lot_x_abc_ouverture')(error); } }); window.addEventListener('kalimati-period-changed', () => { if (state.space === 'home') repeindre(); }); // Lot X : lien ABC depuis le carnet, et carte « Pour cette période »
+  document.addEventListener('kalimati-data-updated', () => { void refreshAfterDataUpdate(); }); window.addEventListener('kalimati-open-abc', async () => { if (state.parent !== true) return; try { const { abcScreen } = await import('./modules/ex-abc.js'); if (state.parent === true) nav.openScreen(() => abcScreen(nav)); } catch (error) { noter('lot_x_abc_ouverture')(error); } }); window.addEventListener('kalimati-period-changed', () => { if (state.space === 'home') repeindre(); }); // Lot X : lien ABC depuis le carnet, et carte « Pour cette période »
   document.addEventListener('visual-changed', () => { if (['talk', 'home'].includes(state.space)) repeindre(); renderStrip(); });
   renderAll();
   // Lot 13 (C1) : les grilles importées reviennent au démarrage, sans retenir le premier écran.

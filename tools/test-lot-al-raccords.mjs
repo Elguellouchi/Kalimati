@@ -346,8 +346,9 @@ await check('A02-50, A07-51, A17-23 : règle des 14 jours, titre du journal, mot
 await check('A06-50 : l’orthophoniste a son nom dans le carnet, dans les quatre écritures', async () => {
   const { CARNET_TEXT } = await load('modules/carnet-i18n.js');
   assert.match(source('modules/carnet-ui.js'), /WHO_IDS = \['parents', 'psy', 'ortho'/);
-  assert.equal(new Set(Object.values(CARNET_TEXT.who_ortho)).size, 4);
-  assert.doesNotMatch(CARNET_TEXT.who_ortho.ar, /[a-z]/i);
+  // 11.10 (Aziz : « الأرطوفونيست mot bizarre ») : la darija en lettres arabes dit le même mot que l'arabe.
+  assert.deepEqual(CARNET_TEXT.who_ortho, { fr: 'Orthophoniste', dr: 'Ortofonist', 'dr-ar': 'أخصائي النطق', ar: 'أخصائي النطق' });
+  for (const nom of fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(source(`modules/${nom}`), /أرطوفونيست/, nom);
 });
 
 await check('A16-26 : « inspiré de l’ATEC » partout où un score est montré, aussi en arabe', async () => {

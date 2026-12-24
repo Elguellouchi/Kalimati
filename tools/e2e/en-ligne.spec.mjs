@@ -1,10 +1,10 @@
 // Le site en ligne : son numéro, et une phrase en darija lue en entier, du début à la fin.
 import { test, expect } from '@playwright/test';
-test('en ligne — la version 11.09 est servie partout', async ({ page, request }) => {
+test('en ligne — la version 11.10 est servie partout', async ({ page, request }) => {
   await page.goto('/');
-  await expect(page.locator('meta[name="kalimati-version"]')).toHaveAttribute('content', 'v11.09');
-  await expect(page.getByText(/Kalimati v11\.09/)).toBeVisible();
-  expect(await (await request.get('/sw.js')).text()).toContain("CACHE_VERSION = 'v11-09'");
+  await expect(page.locator('meta[name="kalimati-version"]')).toHaveAttribute('content', 'v11.10');
+  await expect(page.getByText(/Kalimati v11\.10/)).toBeVisible();
+  expect(await (await request.get('/sw.js')).text()).toContain("CACHE_VERSION = 'v11-10'");
   for (const f of ['modules/cabinet-psy.js', 'modules/cabinet-ortho.js', 'modules/plan-famille.js', 'css/lot-am-espaces.css', 'modules/textes-ar-12.js']) expect((await request.get(`/${f}`)).status(), f).toBe(200);
 });
 test('en ligne — trois phrases en darija sont lues en entier', async ({ page }) => {

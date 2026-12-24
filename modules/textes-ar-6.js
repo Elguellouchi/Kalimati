@@ -611,7 +611,7 @@ export const TEXTES = [
   ["Dans quelle langue voulez-vous l'application ?","بأي لغة تريدون التطبيق؟"],
   ["Par où voulez-vous commencer ?","من أين تريدون أن تبدؤوا؟"],
   ["Votre espace est prêt","فضاؤكم جاهز"],
-  ["Sur l'accueil, vous trouverez :","في الصفحة الرئيسية ستجدون:"],
+  ["Sur l'accueil, quand le cadenas est ouvert, vous trouverez :","في الصفحة الرئيسية، عندما يكون القفل مفتوحًا، ستجدون:"],
   ["Mon cabinet · plusieurs enfants","مكتبي · عدة أطفال"],
   ["Fiches pseudonymisées, sans prénom ni photo.","أوراق برموز سرية، بدون اسم ولا صورة."],
   ["Ateliers guidés","ورشات موجهة"],

@@ -64,9 +64,11 @@ await reponse(51, async () => {
 
   // L'adulte retrouve les jours passés, puis l'ancienne page avec sa photo, sa voix et son texte.
   const liste = r.querySelector('select'); vrai(liste?.querySelectorAll('option').length >= 3, 'une liste des jours pour l’adulte');
-  liste.value = hier; liste.onchange(); await attendre(30);
+  // On attend la page demandée, pas un nombre fixe de millisecondes : sur une machine chargée, 30 ms ne suffisaient pas (11.10).
+  const pageLue = (texte) => jusque(() => moments()[0]?.querySelector('textarea')?.value === texte && images() === 1);
+  liste.value = hier; liste.onchange(); await pageLue('des pâtes');
   egal(moments()[0].querySelector('textarea').value, 'des pâtes', 'la page d’hier s’ouvre avec son texte'); egal(images(), 1, 'et sa photo');
-  bouton(r, /Page d’avant/).click(); await attendre(30);
+  bouton(r, /Page d’avant/).click(); await pageLue('le couscous');
   vrai(texteDe(r).includes('Ancienne page'), 'l’ancienne page se retrouve'); egal(moments()[0].querySelector('textarea').value, 'le couscous', 'ancienne page : le texte');
   egal(images(), 1, 'ancienne page : la photo'); vrai(bouton(moments()[0], /Écouter/), 'ancienne page : la voix');
   const gardee = await db.getLifeBook('repas'); egal(await lireTexte(gardee.photoBlob), 'vieille photo', 'ancienne page : la même photo'); egal(await lireTexte(gardee.audioBlob), 'vieille voix', 'ancienne page : la même voix');
