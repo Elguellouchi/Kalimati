@@ -10,13 +10,27 @@ const lire = (chemin) => JSON.parse(readFileSync(new URL(`../../${chemin}`, impo
 const NAVIGATEURS = ['iphone-13-webkit', 'pixel-5-chromium'];
 const LOT = 120; const ECART = 0.08; // secondes : les décodeurs n'arrondissent pas tous pareil
 
-// Débit écrit dans la première trame du fichier (MPEG 2, couche 3).
-const debit = (id) => {
-  const b = readFileSync(new URL(`../../voix/dr/${id}.mp3`, import.meta.url));
-  const i = b.toString('latin1', 0, 3) === 'ID3' ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) : 0;
-  const p = i + (72000 * [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160][b[i + 2] >> 4]) / 24000 + ((b[i + 2] >> 1) & 1); // la trame d'après l'étiquette
-  return b[p + 2] >> 4;
+// Safari commence un fichier quelques millisecondes plus tôt ou plus tard que l'outil de mesure. Un souffle à la limite du seuil tombe alors dans une autre
+// tranche de 10 ms, et le silence compté passe de 0,20 à 0,40 s pour le même son (19 sons sur 3 353 le 24/12). On compare donc au même découpage :
+// un des décalages de moins de 10 ms doit retrouver ET la durée parlée ET le silence. Un son coupé ou abîmé n'en retrouve aucun.
+const memeSon = (pcm, [, parle, , trou]) => {
+  for (let d = 0; d < 240; d += 8) { const [p, , t] = mesurerPcm(pcm.subarray(d * 2)); if (Math.abs(p - parle) <= ECART && Math.abs(t - trou) <= ECART) return true; }
+  return false;
 };
+
+// Lit les trames du fichier (MPEG 2, couche 3, 24 kHz) : débit et nombre d'échantillons à entendre. L'étiquette du début ne contient pas de son.
+const DEBITS = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+const trames = (id) => {
+  const b = readFileSync(new URL(`../../voix/dr/${id}.mp3`, import.meta.url)); let nombre = 0; let debit = 0;
+  let i = b.toString('latin1', 0, 3) === 'ID3' ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) : 0;
+  while (i + 4 <= b.length && b[i] === 0xFF) {
+    const etiquette = /^(Xing|Info)$/.test(b.toString('latin1', i + 13, i + 17));
+    if (!etiquette) { nombre += 1; debit = DEBITS[b[i + 2] >> 4]; }
+    i += (3 * DEBITS[b[i + 2] >> 4]) + ((b[i + 2] >> 1) & 1);
+  }
+  return { debit, taille: nombre * 576 };
+};
+const MARGE = 2400; // 0,1 s : ce qu'un lecteur saute au début et à la fin, écrit dans l'étiquette
 
 test('chaque son darija livré est lu en entier par ce navigateur', async ({ page }, testInfo) => {
   test.skip(!NAVIGATEURS.includes(testInfo.project.name), 'un seul passage par moteur');
@@ -44,15 +58,17 @@ test('chaque son darija livré est lu en entier par ce navigateur', async ({ pag
     }, lot);
     lot.forEach((id, i) => {
       if (lus[i][0] === '!') { fautes.push(`${id} : illisible (${lus[i].slice(1)})`); return; }
-      const [parle, , trou] = mesurerPcm(Buffer.from(lus[i], 'base64')); const [, vParle, , vTrou] = mesures[id];
-      if (Math.abs(parle - vParle) > ECART || Math.abs(trou - vTrou) > ECART) fautes.push(`${id} : ${parle} s parlées au lieu de ${vParle}, silence ${trou} s au lieu de ${vTrou}`);
+      const pcm = Buffer.from(lus[i], 'base64'); const { taille } = trames(id);
+      if (Math.abs(pcm.length / 2 - taille) > MARGE) { fautes.push(`${id} : ${pcm.length / 2} échantillons lus sur ${taille}`); return; }
+      if (memeSon(pcm, mesures[id])) return;
+      const [parle, , trou] = mesurerPcm(pcm); fautes.push(`${id} : ${parle} s parlées au lieu de ${mesures[id][1]}, silence ${trou} s au lieu de ${mesures[id][3]}`);
     });
   }
   console.log(`${testInfo.project.name} : ${ids.length} sons décodés, ${fautes.length} faute(s)`);
-  expect(fautes).toEqual([]);
+  expect.soft(fautes).toEqual([]); // la suite tourne quand même : les deux chemins sont jugés à chaque passage
 
   // Le lecteur ordinaire : trois sons de chaque débit, joués sans volume jusqu'à la fin.
-  const parDebit = {}; for (const id of ids) (parDebit[debit(id)] ||= []).push(id);
+  const parDebit = {}; for (const id of ids) (parDebit[trames(id).debit] ||= []).push(id);
   const choisis = Object.values(parDebit).flatMap((l) => [l[0], l[l.length >> 1], l.at(-1)]);
   const joues = await page.evaluate((noms) => Promise.all(noms.map((id) => new Promise((fin) => {
     const a = new Audio(`/voix/dr/${id}.mp3`); a.muted = true;
@@ -61,6 +77,6 @@ test('chaque son darija livré est lu en entier par ce navigateur', async ({ pag
     a.onerror = () => { clearTimeout(garde); fin(`${id} : erreur ${a.error?.code}`); };
     a.play().catch((e) => { clearTimeout(garde); fin(`${id} : ${e.name}`); });
   }))), choisis);
-  console.log(`${testInfo.project.name} : ${choisis.length} sons joués jusqu’au bout, débits ${Object.keys(parDebit).join(', ')}`);
+  console.log(`${testInfo.project.name} : ${choisis.length} sons joués jusqu’au bout, débits ${Object.keys(parDebit).join(', ')} kbit/s`);
   expect(joues.filter(Boolean)).toEqual([]);
 });
