@@ -23,19 +23,26 @@ def volume(y): e = force(y); return float(np.sqrt((e[e > max(.0012, e.max() * .1
 def lettres(texte):
     n = [len(re.sub(r'[^\u0621-\u064A\u0686\u06A4\u06AD]', '', m)) for m in texte.split()]
     return sum(3 if k == 1 else k for k in n)  # une lettre seule se dit par son nom : « م » = « mim »
+def bords(e, s, z):
+    """vrais bords du silence entre les tranches s et z. Un « ف », un « ه » ou un « ح » est 30 fois plus faible qu'une voyelle : sous le seuil de 3 %, il
+    passait pour du silence et « حرف السين » perdait son « ف ». On suit donc le souffle collé au mot tant qu'il dépasse nettement le fond du silence."""
+    seuil = max(e.max() * .005, float(np.percentile(e[s:z], 20)) * 2); u, v = s, z
+    while u < z and e[u] > seuil: u += 1
+    while v > u and e[v - 1] > seuil: v -= 1
+    return u, v
 def resserrer(y, cible, mini=.17):
-    a = bornes(force(y)); sortie = []; pos = 0
+    e = force(y); a = bornes(e); sortie = []; pos = 0
     for s, z in [(int(a[k]) + 1, int(a[k + 1])) for k in range(len(a) - 1) if a[k + 1] - a[k] - 1 >= mini * 100]:
-        n = int(cible * 24000); R = (z - s) * H - n
+        u, v = bords(e, s, z); n = max(int(cible * 24000), (u - s + z - v) * H + 960); R = (z - s) * H - n  # le souffle des mots reste entier, plus 0,04 s
         if R < 480: continue
-        lo = s * H + n // 3; hi = z * H - n // 3 - R  # la coupe tombe à l'endroit le plus calme, avec un fondu de 10 ms
+        lo = max(s * H + int(cible * 8000), u * H); hi = min(z * H - int(cible * 8000), v * H) - R  # la coupe tombe à l'endroit le plus calme, avec un fondu de 10 ms
         c = min(range(lo, max(lo, hi) + 1, 120), key=lambda q: float(np.abs(y[q - 120:q + 240]).max() + np.abs(y[q + R - 120:q + R + 240]).max()))
         w = np.linspace(0, 1, 240); bout = y[pos:c + 240].copy(); bout[-240:] = bout[-240:] * (1 - w) + y[c + R:c + R + 240] * w
         sortie.append(bout); pos = c + R + 240
     return np.concatenate(sortie + [y[pos:]])
-def regler(brut, texte, sortie, mini=1.05):
+def regler(brut, texte, sortie, mini=1.05, vitesse=None):
     y0 = lire(brut); y = resserrer(y0, .25 if PONCT.search(texte) else .12); a = bornes(force(y))
-    f = float(np.clip(CIBLE / (lettres(texte) / ((a[-1] - a[0] + 1) / 100)), mini, MAXI)); z = passer(y, f'atempo={f:.4f}')
+    f = vitesse or float(np.clip(CIBLE / (lettres(texte) / ((a[-1] - a[0] + 1) / 100)), mini, MAXI)); z = passer(y, f'atempo={f:.4f}')
     passer(z * min(volume(y0) / volume(z), .97 / np.abs(z).max()), None, sortie); return f
 
 if __name__ == '__main__':

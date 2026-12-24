@@ -99,6 +99,16 @@ def trous(y, mini):
     return [(int(a[k]) + 1, int(a[k + 1])) for k in range(len(a) - 1) if a[k + 1] - a[k] - 1 >= mini * 100], e
 
 
+def bords(e, s, z):
+    """vrais bords du silence : le souffle d'un « ف » ou d'un « ه » collé au mot n'est pas du silence (voir tools/regler-debit.py)"""
+    seuil = max(e.max() * .005, float(np.percentile(e[s:z], 20)) * 2); u, v = s, z
+    while u < z and e[u] > seuil:
+        u += 1
+    while v > u and e[v - 1] > seuil:
+        v -= 1
+    return u, v
+
+
 def saut(b):
     """échantillons que le lecteur saute au début : écrits dans l'étiquette du fichier, sinon rien"""
     e = lire(b)[0].get('etiquette')
@@ -111,7 +121,7 @@ def saut(b):
 def raccourcir(b, texte, mini=.30):
     """rend (nouveaux octets ou None, plus long silence avant, après)"""
     SAUT = saut(b); y = dec(b); g, e = trous(y, mini); cible = .35 if PONCT.search(texte) else .2; pl = []
-    for s, z in g:
+    for s, z in (bords(e, *t) for t in g):
         n = int(cible * 24000); m = round(((z - s) * H - n) / 576)
         if m < 1:
             continue
