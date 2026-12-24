@@ -1,0 +1,19 @@
+name: Vérification du site en ligne
+on:
+  push:
+    branches: [verif-11.09-en-ligne]
+permissions:
+  contents: read
+jobs:
+  en-ligne:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - run: npx playwright test -c playwright.enligne.config.js tools/e2e/en-ligne.spec.mjs tools/e2e/lot-am-espaces.spec.mjs tools/e2e/premier-reglage.spec.mjs tools/e2e/offline.spec.mjs
