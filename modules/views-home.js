@@ -106,6 +106,13 @@ export function createHomeViews(app, deps) {
     return parts.join(' · ');
   }
 
+  function plansProBox() {
+    const box = h('div', { class: 'plans-pro' });
+    import('./plan-famille.js').then(({ remplirPlansPro }) => remplirPlansPro(box, { lang: state.lang }))
+      .catch((error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `plans_pro_load_failed:${error?.name || 'error'}`, { module: 'views-home.js', sev: 'warn' }));
+    return box;
+  }
+
   const spokenLang = () => (isAmazighLang(state.lang) ? 'fr' : state.lang); // aucune voix du téléphone ne lit l'amazigh
   function homeScreen() {
     const kidName = firstName(state.lang);
@@ -144,6 +151,8 @@ export function createHomeViews(app, deps) {
       firstRunCallout,
       // Lot X (L X-15) : carte « Pour cette période » en mode adulte seulement.
       state.parent ? periodHomeCard({ lang: state.lang }) : null,
+      // Lot AM : le plan du psychologue et celui de l'orthophoniste. Boîte vide (donc invisible) tant qu'aucun plan n'est reçu.
+      state.parent ? plansProBox() : null,
       // Lot U : un profil professionnel voit d'abord ses propres portes (cabinet, ateliers, école).
       app.profileHomeStrip?.() || null,
       // Lot I (E01) : une seule ligne de bienvenue — la pastille verte, le prénom, la question.

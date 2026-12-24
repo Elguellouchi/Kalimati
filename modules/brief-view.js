@@ -62,7 +62,7 @@ function shortDay(day) {
 function dirOf(lang, script) {
   if (lang === 'ar') return 'rtl';
   if (lang === 'dr' && script !== 'latin') return 'rtl';
-  return 'ltr';
+  return globalThis.document?.documentElement?.dir === 'rtl' ? 'rtl' : 'ltr'; // Lot AM : au cabinet, les textes français sont traduits à l'écran ; la feuille suit le sens de la page
 }
 
 // Lot AL (A17-14) : le titre de l'objectif dans la langue de la feuille.

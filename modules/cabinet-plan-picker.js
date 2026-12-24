@@ -1,8 +1,8 @@
 // Fichier : modules/cabinet-plan-picker.js
 // Rôle : Lot AA — préparer le plan envoyé à la famille depuis le dossier (choix des objectifs et fiches).
-// Version : v10.95 (Lot AA, L AA-03 à L AA-05).
+// Version : v10.95 (Lot AA, L AA-03 à L AA-05) ; v11.08 (Lot AM) : ce que l'espace ouvert (Psy ou orthophoniste) ajoute au plan.
 // Dépendances : db.js, util.js, languages.js, error-log.js, goals.js, focus-goals.js,
-//   tips-cards.js, brief-i18n.js, plan-draft.js, cabinet-plan.js, section-i18n.js (titres des objectifs).
+//   tips-cards.js, brief-i18n.js, plan-draft.js, cabinet-plan.js, cabinet-plan-ajout.js, cabinet-espaces.js, section-i18n.js (titres des objectifs).
 // API exportée : planPanel, forgetPlanDraft, movePlanDraft.
 // État partagé : réglage IndexedDB « cabinetPlanDrafts ». Journal : LOG_TYPES.JS_RUNTIME.
 // Tests : tools/test-lot-aa.mjs, tools/test-lot-al-a07.mjs, tools/e2e/lot-aa-manques.spec.mjs.
@@ -19,6 +19,8 @@ import { briefT } from './brief-i18n.js';
 import { DRAFTS_KEY, normalizeDrafts, draftFor, setDraft, removeDraft, listsForPlan } from './plan-draft.js';
 import { sendPlanButton } from './cabinet-plan.js';
 import { goalTitle } from './section-i18n.js';
+import { ajoutDuPlan } from './cabinet-plan-ajout.js';
+import { espaceOuvert } from './cabinet-espaces.js';
 
 function warn(code, error) {
   logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'cabinet-plan-picker.js', sev: 'warn' });
@@ -27,7 +29,7 @@ function warn(code, error) {
 function dirOf(lang) {
   if (lang === 'ar') return 'rtl';
   if (lang === 'dr' && getDarijaScript() !== 'latin') return 'rtl';
-  return 'ltr';
+  return globalThis.document?.documentElement?.dir === 'rtl' ? 'rtl' : 'ltr'; // Lot AM : en arabe, le panneau traduit à l'écran suit le sens de la page
 }
 
 const goalById = new Map(GOALS.map((goal) => [goal.id, goal]));
@@ -49,6 +51,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
     draft: null,
     focus: [],
     pinned: [],
+    pro: {}, // Lot AM : { psy: …, ortho: … }, les choix de chaque espace
     source: 'none',
     showAll: false,
     message: '',
@@ -59,7 +62,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
   // Le bouton d'envoi reste visible même replié : sans feuille ouverte, il reprend la fiche reçue.
   const sendBox = sendPlanButton({
     code, latest, lang,
-    getLists: () => (loaded ? { focus: state.focus, pinned: state.pinned } : null),
+    getLists: () => (loaded ? { focus: state.focus, pinned: state.pinned, par: espaceOuvert(), pro: state.pro[espaceOuvert()] } : null),
   });
   const body = h('div', { class: 'cab-plan-body', id: bodyId, hidden: true });
   const toggle = h('button', {
@@ -145,14 +148,25 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
     paint();
   };
 
+  // Lot AM : un choix de l'espace ouvert. Le doigt reste où il est : le même bouton reprend la main après le dessin.
+  const changerPro = (morceau) => {
+    const role = espaceOuvert();
+    const cle = document.activeElement?.dataset?.id || document.activeElement?.dataset?.mot || '';
+    state.pro = { ...state.pro, [role]: { ...state.pro[role], ...morceau } };
+    state.message = '';
+    paint();
+    if (cle) body.querySelector(`.esp-ajout [data-id="${cle}"]`)?.focus();
+  };
+
   const saveDraft = async () => {
     try {
       // Relu au moment d'écrire : le plan gardé entre-temps pour un autre dossier n'est pas effacé.
-      const next = await db.updateSetting(DRAFTS_KEY, (kept) => setDraft(kept, code, { focus: state.focus, pinned: state.pinned }, Date.now()));
+      const next = await db.updateSetting(DRAFTS_KEY, (kept) => setDraft(kept, code, { focus: state.focus, pinned: state.pinned, pro: state.pro }, Date.now()));
       const saved = draftFor(next, code);
       if (saved) {
         state.focus = saved.focus;
         state.pinned = saved.pinned;
+        state.pro = saved.pro || {};
         state.source = 'draft';
         state.draft = saved;
       }
@@ -246,6 +260,8 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
       state.source === 'draft' && fromFiche().source === 'fiche'
         ? h('button', { type: 'button', class: 'btn ghost tiny cab-plan-again', 'data-lotaa': 'plan-fiche-again', onclick: takeFiche }, t('planFicheAgain'))
         : null,
+      ajoutDuPlan({ role: espaceOuvert(), pro: state.pro[espaceOuvert()] || {}, changer: changerPro }), // Lot AM : d'abord ce qui est propre au métier
+      h('h4', {}, t('periodTitle')),
       h('div', { class: 'cab-plan-list' }, selected.length
         ? selected
         : [h('p', { class: 'note cab-plan-empty' }, t('noFocus'))]),
@@ -274,6 +290,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
       state.pinned = lists.pinned;
       state.source = lists.source;
       state.draft = lists.source === 'draft' ? draft : null;
+      state.pro = draft?.pro || {};
       state.busy = false;
       loaded = true;
       if (expanded) paint();
@@ -287,6 +304,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
   }
   paint();
   void load();
+  section.addEventListener('espace-change', () => { if (!state.busy && !state.error) paint(); }); // Lot AM : l'autre espace vient de s'ouvrir
 
   return section;
 }

@@ -12,6 +12,7 @@ import { phrasesTraduites as surMoi } from './lot-l-i18n.js';
 import { EX_TABLES } from './ex-i18n.js';
 import { BRIEF_TEXT } from './brief-i18n.js';
 import { CARNET_TEXT } from './carnet-i18n.js';
+import { PLAN_PRO_TEXT } from './plan-pro.js';
 import { LOCALES } from './locales-data.js';
 import { LETTRES_LATINES } from './word-lang.js';
 
@@ -30,7 +31,7 @@ function lignes(node, key, out) {
 
 export function toutesLesPhrases() {
   const out = [...section(), ...clinique(), ...surMoi()];
-  for (const table of [EX_TABLES, BRIEF_TEXT, CARNET_TEXT]) lignes(table, '', out);
+  for (const table of [EX_TABLES, BRIEF_TEXT, CARNET_TEXT, PLAN_PRO_TEXT]) lignes(table, '', out);
   for (const [key, fr] of Object.entries(LOCALES.fr.ui)) {
     const [dr, ar] = [LOCALES.dr?.ui?.[key], LOCALES.ar?.ui?.[key]];
     if (typeof fr === 'string' && arabe(dr, ar)) out.push([fr, arabe(dr, ar), arabe(ar, dr)]);

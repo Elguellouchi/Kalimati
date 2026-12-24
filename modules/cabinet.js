@@ -1,7 +1,7 @@
 // cabinet.js — Espace thérapeute (psychologue / orthophoniste).
-// v10.62 : en-tête LCode-20 ajouté (Lot 17).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.08 (Lot AM) : deux espaces, Psy et orthophoniste, sur les mêmes dossiers (cabinet-espaces.js).
 // Lot Pro : le cabinet reste 100 % hors ligne ; l'Espace Pro Cloud n'agit que sur toucher explicite.
-// Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js, meme-enfant.js, pro-auth.js, pro-cabinet.js, admin-dashboard.js, deux-touchers.js.
+// Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js, meme-enfant.js, pro-auth.js, pro-cabinet.js, admin-dashboard.js, deux-touchers.js, cabinet-espaces.js, cabinet-psy.js, cabinet-ortho.js, cabinet-echelle.js, cabinet-feuille.js.
 // API exportée : cabinetScreen.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, sans code de dossier ni surnom (les modules pro journalisent leurs propres refus).
@@ -23,14 +23,19 @@ import { nextChildNumber, isLocalNickname } from './pro-backend.js';
 import { adminDashboardScreen } from './admin-dashboard.js';
 import { appIcon } from './ui-icons.js';
 import { apercuTab, monthOf } from './cabinet-patient.js';
-import { sparkline, kpi } from './cabinet-charts.js';
-import { heatmap, languageCabinetBox, languageBox, avsPatientBox, roleName } from './cabinet-boites.js';
+import { sparkline } from './cabinet-charts.js';
+import { heatmap, languageCabinetBox, languageBox, avsPatientBox, evolutionBox, roleName } from './cabinet-boites.js';
 import { imprimerFeuille } from './impression.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { planPanel, forgetPlanDraft } from './cabinet-plan-picker.js'; // Lot AA : préparer le plan pour la famille.
 import { choixDuDossier, dossiersDuCode, ecartEnfant, nouveauCode, questionMemeEnfant } from './meme-enfant.js'; // 11.07 (réponse 67)
 import { hubActionsRow } from './cabinet-hub-actions.js'; // Lot AA : import, AVS et bilan depuis l'accueil.
+import { ESPACES, bascule, espaceOuvert } from './cabinet-espaces.js'; // Lot AM : Espace Psy et Espace orthophoniste
+import { bilanPsy, comportementsTab } from './cabinet-psy.js';
+import { bilanOrtho, communicationTab, sonsTab } from './cabinet-ortho.js';
+import { echelleBox } from './cabinet-echelle.js';
+import { imprimerEspace } from './cabinet-feuille.js';
 
 // Lot J : deux traits Lucide absents du jeu généré (plus et loupe), écrits ici pour ne pas
 // toucher au fichier fabriqué par scripts/build_assets.py.
@@ -149,6 +154,20 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     return plans.get(record.code).panneau;
   };
 
+  // Lot AM : l'espace ouvert. En changer garde le dossier, et l'onglet s'il existe des deux côtés.
+  const changerEspace = () => {
+    if (['comportements', 'communication', 'sons'].includes(patientTab)) patientTab = espaceOuvert() === 'psy' ? 'comportements' : 'communication';
+    for (const { panneau } of plans.values()) panneau.dispatchEvent(new CustomEvent('espace-change'));
+    draw();
+  };
+  const barreEspaces = () => bascule(espaceOuvert(), changerEspace);
+  // Ce que le professionnel note lui-même (lecture, échelle) : dans le dossier, jamais dans une fiche ni vers le serveur.
+  const garderPro = (record) => async (change) => {
+    const avant = record.pro;
+    record.pro = change(record.pro || {});
+    try { await db.putFollowup(record); } catch (error) { record.pro = avant; throw error; }
+  };
+
   function recordOf(code) {
     return patients.find((record) => record.code === code) || null;
   }
@@ -182,7 +201,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
       ? h('button', { type: 'button', class: 'pro-round', 'aria-label': 'Fermer l’espace clinique', onclick: () => onClose() }, appIcon('x', 18))
       : null;
     if (!patients.length) return [
-      hubHead('Espace clinique', 'Sur ce téléphone · pseudonymisé', closeBtn),
+      hubHead(ESPACES[espaceOuvert()].nom, 'Sur ce téléphone · pseudonymisé', closeBtn),
+      barreEspaces(),
       messageLine(),
       newFormOpen ? newPatientForm() : null,
       h('section', { class: 'pro-card pro-card--center cab-empty' },
@@ -267,8 +287,9 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     sort.value = hubSort; sort.onchange = () => { hubSort = sort.value; hubVisible = 50; paintList(); };
     paintChips(); paintList();
     return [
-      hubHead('Cabinet', `${patients.length} dossier${patients.length > 1 ? 's' : ''} · ${reviewCount} à revoir`,
+      hubHead(ESPACES[espaceOuvert()].nom, `${patients.length} dossier${patients.length > 1 ? 's' : ''} · ${reviewCount} à revoir`,
         closeBtn ? [h('button', { type: 'button', class: 'pro-round', 'aria-label': 'Créer un dossier', onclick: () => { newFormOpen = !newFormOpen; draw(); } }, svgNode(ICON_PLUS)), closeBtn] : null),
+      barreEspaces(),
       newFormOpen ? newPatientForm() : null,
       h('div', { class: 'pro-search cab-search-box' }, svgNode(ICON_SEARCH), search),
       h('div', { class: 'cab-tools-row cab-filters-row' }, chips, h('label', { class: 'cab-sort' }, h('span', {}, 'Trier'), sort)),
@@ -308,11 +329,16 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
 
   function newPatientForm() {
     const input = h('input', { maxlength: 40, placeholder: 'Surnom local (facultatif)', 'aria-label': 'Surnom local de l’enfant' });
-    const note = h('p', { class: 'note' });
+    // Lot AM : un seul code par enfant. Le deuxième professionnel reprend celui que la famille a déjà.
+    const codeInput = h('input', { maxlength: 9, placeholder: 'KALI-XXXX (facultatif)', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code déjà utilisé par la famille' });
+    const note = h('p', { class: 'note', role: 'status' });
     const create = async () => {
       createBtn.disabled = true;
       try {
-        let code = newFollowupCode();
+        const donne = codeInput.value.trim().toUpperCase();
+        if (donne && !CODE_RE.test(donne)) throw new Error('Ce code n’est pas complet. Il s’écrit KALI- puis 4 lettres ou chiffres.');
+        if (donne && recordOf(donne)) throw new Error('Ce code a déjà un dossier ici.');
+        let code = donne || newFollowupCode();
         while (patients.some((record) => record.code === code)) code = newFollowupCode();
         const today = dayKey();
         const record = {
@@ -339,7 +365,8 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     return h('section', { class: 'card-box cab-new' },
       h('h3', {}, '➕ Nouveau dossier'),
       h('p', { class: 'note' }, 'Un code KALI-XXXX est créé pour relier la fiche de la famille à ce cabinet. Le surnom reste uniquement ici.'),
-      h('div', { class: 'row wrap' }, input, createBtn),
+      h('p', { class: 'note' }, 'La famille a déjà un code, donné par un autre professionnel ? Écrivez le même : un seul code par enfant.'),
+      h('div', { class: 'row wrap' }, input, codeInput, createBtn),
       note);
   }
 
@@ -422,8 +449,10 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
     const codeShort = record.code.replace(/^KALI-/, '');
     const ageLine = latest.ageBand ? `${latest.ageBand}` : 'Tranche d’âge non renseignée';
     const since = monthOf(record.createdDay) ? ` · suivi depuis ${monthOf(record.createdDay)}` : '';
+    const espace = espaceOuvert();
     const tabs = [
       ['apercu', 'Aperçu'],
+      ...(espace === 'psy' ? [['comportements', 'Comportements']] : [['communication', 'Communication'], ['sons', 'Sons']]),
       ['objectifs', 'Objectifs'],
       ['seances', 'Séances'],
       ['notes', 'Notes'],
@@ -449,16 +478,29 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           'aria-expanded': String(patientSettings),
           onclick: () => { patientSettings = !patientSettings; draw(); },
         }, appIcon('settings', 18))),
+      barreEspaces(),
       tabBar,
       messageLine(),
       record.codeRecu ? h('p', { class: 'note' }, `Dossier séparé de ${record.codeRecu}. Donnez le code ${record.code} à la famille : ses prochaines fiches arriveront ici.`) : null,
-      ...(patientTab === 'apercu' ? [...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planOf(record, latest)] : []),
-      ...(patientTab === 'objectifs' ? [goalsBox(latest)] : []),
+      ...(patientTab === 'apercu' ? [bilanBox(espace, record, latest), ...apercuTab({ record, summary, weather, onExport: () => exportCsv(record) }), planOf(record, latest)] : []),
+      ...(patientTab === 'comportements' ? comportementsTab({ record: () => record, card: latest, garderPro: garderPro(record) }) : []),
+      ...(patientTab === 'communication' ? communicationTab({ card: latest }) : []),
+      ...(patientTab === 'sons' ? sonsTab({ card: latest }) : []),
+      ...(patientTab === 'objectifs' ? [echelleBox({ record: () => record, card: latest, garderPro: garderPro(record) }), goalsBox(latest)] : []),
       ...(patientTab === 'seances' ? [seancesTab(record, latest, summary, weather)] : []),
       ...(patientTab === 'notes' ? [languageBox(latest), proRightsBox(proUi(), record)] : []),
       patientSettings ? h('section', { class: 'cab-settings' }, renameBox(record), removeBox(record)) : null,
       h('p', { class: 'note cab-privacy-note' }, '🔒 Fiche pseudonymisée : aucun prénom, photo, voix ni date de naissance.'),
     ];
+  }
+
+  // Lot AM : « En bref », la première chose lue dans chaque espace, avec sa page à imprimer.
+  function bilanBox(espace, record, latest) {
+    const bilan = espace === 'psy' ? bilanPsy(latest) : bilanOrtho(latest);
+    if (!bilan) return h('p', { class: 'note' }, `Pour voir le détail de cet espace, la famille choisit ${ESPACES[espace].qui} avant de préparer la fiche.`);
+    return h('section', { class: 'pro-card esp-bref', 'data-espace': espace },
+      h('h3', {}, 'En bref, sur 28 jours'), bilan,
+      h('button', { type: 'button', class: 'pro-btn pro-btn--ghost esp-imprimer', onclick: () => imprimerEspace(espace, record, latest) }, '🖨️ Page à imprimer'));
   }
 
   function seancesTab(record, latest, summary, weather) {
@@ -545,32 +587,6 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
           delta === null ? h('span', { class: 'note' }, '') : h('span', { class: `cab-delta ${delta >= 0 ? 'up' : 'down'}` }, delta >= 0 ? `+${delta}` : String(delta)));
       })),
       h('p', { class: 'note' }, 'Un envoi le même jour remplace la fiche du jour ; les 12 dernières fiches sont gardées.'));
-  }
-
-  // Évolution longue : 120 jours d'autonomie reconstitués depuis les fiches reçues, plus un avant/après.
-  function evolutionBox(record) {
-    if (record.snapshots.length < 2) return null;
-    const current = latestCard(record);
-    const reference = record.snapshots[0];
-    const nowSummary = summaryOf(current);
-    const thenSummary = summaryOf(reference);
-    // Lot AL (A07-11) : une fiche ne porte que 28 jours. Les 120 jours viennent de toutes les fiches gardées ; la plus récente gagne.
-    const days = new Map(record.snapshots.flatMap((snap) => snap.days).map((entry) => [entry.day, entry]));
-    const series = seriesOf({ days: [...days.values()] }, 120);
-    const delta = nowSummary.autonomy !== null && thenSummary.autonomy !== null
-      ? nowSummary.autonomy - thenSummary.autonomy
-      : null;
-    const deltaText = delta === null ? '—' : `${delta >= 0 ? '+' : ''}${delta} pts`;
-    const goalDelta = nowSummary.goalsDone - thenSummary.goalsDone;
-    return h('details', { class: 'card-box', open: true },
-      h('summary', {}, '📊 Évolution sur 120 jours'),
-      sparkline(series.map((entry) => entry.autonomy), { width: 520, height: 110 }),
-      h('div', { class: 'cab-kpis small' },
-        kpi('⏳', shortDay(reference.day), 'fiche de départ'),
-        kpi('🌟', thenSummary.autonomy === null ? '—' : `${thenSummary.autonomy}%`, 'autonomie de départ'),
-        kpi(delta === null ? '📊' : delta >= 0 ? '📈' : '📉', deltaText, 'écart autonomie'),
-        kpi('🎯', `${goalDelta >= 0 ? '+' : ''}${goalDelta}`, 'écart objectifs atteints')),
-      h('p', { class: 'note' }, `Entre le ${shortDay(reference.day)} et le ${shortDay(current.day)} : ${nowSummary.trials} essais notés sur la dernière fiche. Les jours sans essai restent vides, jamais inventés.`));
   }
 
   function goalsBox(card) {

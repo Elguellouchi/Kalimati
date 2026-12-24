@@ -101,7 +101,7 @@ assert.match(picker, /await db\.updateSetting\(DRAFTS_KEY, \(kept\) => setDraft\
 assert.match(picker, /await db\.updateSetting\(DRAFTS_KEY, \(kept\) => \(draftFor\(normalizeDrafts\(kept\), code\) \? removeDraft\(kept, code\) : undefined\)\)/, 'dossier supprimé : son plan est oublié');
 assert.match(picker, /skeleton\(2, t\('planPrepare'\)\)/);
 assert.match(picker, /sendPlanButton\(\{/);
-assert.match(picker, /getLists: \(\) => \(loaded \? \{ focus: state\.focus, pinned: state\.pinned \} : null\)/);
+assert.match(picker, /getLists: \(\) => \(loaded \? \{ focus: state\.focus, pinned: state\.pinned, par: espaceOuvert\(\), pro: state\.pro\[espaceOuvert\(\)\] \} : null\)/);
 assert.match(picker, /'data-lotaa': 'plan-toggle'/);
 assert.match(picker, /'data-lotaa': 'plan-save'/);
 assert.match(picker, /'data-lotaa': 'plan-goal-add'/);
@@ -318,15 +318,15 @@ for (const file of ['./css/lot-aa-plan.css', './modules/cabinet-hub-actions.js',
   assert.ok(sw.includes(`'${file}'`), `${file} dans le précache`);
 }
 assert.ok(read('index.html').includes('css/lot-aa-plan.css'), 'feuille de style du plan chargée');
-assert.equal(APP_VERSION, 'v11.07');
-assert.equal(CACHE_VERSION, 'kalimati-v11-07');
-assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-07');
-assert.match(sw, /const CACHE_VERSION = 'v11-07';/);
-assert.equal(JSON.parse(raw('package.json')).version, '11.07');
+assert.equal(APP_VERSION, 'v11.08');
+assert.equal(CACHE_VERSION, 'kalimati-v11-08');
+assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-08');
+assert.match(sw, /const CACHE_VERSION = 'v11-08';/);
+assert.equal(JSON.parse(raw('package.json')).version, '11.08');
 const testCmd = JSON.parse(raw('package.json')).scripts.test;
 assert.ok(testCmd.includes('node tools/test-lot-aa.mjs'));
 assert.ok(testCmd.indexOf('tools/test-lot-aa.mjs') < testCmd.indexOf('audit-zero-red.mjs'));
 assert.match(read('modules/pro-cabinet.js'), /proSignUp/);
-ok('L AA-14 — tests branchés, fichiers précachés, version 11.07 alignée, tailles respectées');
+ok('L AA-14 — tests branchés, fichiers précachés, version 11.08 alignée, tailles respectées');
 
 console.log(`✅ Lot AA : ${passed} paquets de contrôles réussis.`);

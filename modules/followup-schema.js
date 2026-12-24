@@ -1,6 +1,6 @@
 // followup-schema.js — Fiche de suivi pseudonymisée : schéma pur, sans DOM ni réseau.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : brief-data.js (Lot X : résumé facultatif de la fiche).
+// Dépendances : brief-data.js (Lot X : résumé facultatif de la fiche), fiche-detail.js (Lot AM : détail facultatif pour le psychologue et l'orthophoniste).
 // API exportée : newFollowupCode, ageYearsOf, ageBandOf, normalizeFollowup, parseFollowupText, seriesOf, percentOf, promptTotal, summaryOf, weatherOf, weatherBetween, recentAutonomy, latestCard, previousCard, isFutureDay, goalStateText, sectionAverages…
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -10,6 +10,7 @@
 // Rien d'identifiant ici : ni prénom, ni photo, ni voix, ni date de naissance, ni texte libre.
 
 import { normalizeBrief } from './brief-data.js';
+import { lireDetailPsy, lireDetailOrtho } from './fiche-detail.js';
 
 export { normalizeBrief };
 
@@ -145,6 +146,8 @@ export function normalizeFollowup(raw) {
   const abc = group(raw.abc);
   const ortho = group(raw.ortho);
   const mlu = Number(ortho.mlu);
+  // Lot AM : détail facultatif, rangé dans « abc » et « ortho ». Une fiche sans détail reste identique.
+  const detail = (value) => (value ? { detail: value } : {});
 
   return {
     kind: FOLLOWUP_KIND,
@@ -161,8 +164,8 @@ export function normalizeFollowup(raw) {
     environments: normalizeRows(raw.environments),
     prompts: normalizePrompts(raw.prompts),
     routines: { logs: routineLogs, autonomous: Math.min(int(routines.autonomous), routineLogs), reminded: Math.min(int(routines.reminded), routineLogs), days: int(routines.days, 4000) },
-    abc: { total: int(abc.total), last30: int(abc.last30) },
-    ortho: { total: int(ortho.total), last30: int(ortho.last30), mlu: Number.isFinite(mlu) && mlu > 0 ? Math.round(mlu * 10) / 10 : null },
+    abc: { total: int(abc.total), last30: int(abc.last30), ...detail(lireDetailPsy(abc.detail)) },
+    ortho: { total: int(ortho.total), last30: int(ortho.last30), mlu: Number.isFinite(mlu) && mlu > 0 ? Math.round(mlu * 10) / 10 : null, ...detail(lireDetailOrtho(ortho.detail)) },
     atec: normalizeAtec(raw.atec),
     // Lot X (L X-08, L X-16) : le résumé est facultatif ; une fiche sans résumé reste identique.
     ...(raw.brief !== undefined && raw.brief !== null ? { brief: normalizeBrief(raw.brief) } : {}),

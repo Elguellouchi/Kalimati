@@ -1,14 +1,14 @@
 // cabinet-boites.js — Lot AL : encadrés du cabinet qui ne font que montrer des chiffres (sortis de cabinet.js, plafond de 800 lignes).
 // Chaleur des sections, langage du cabinet, langage et accompagnement d'un dossier. Aucun bouton, aucune écriture, aucun réseau.
 // Dépendances : util.js, goals.js, followup-schema.js, cabinet-charts.js.
-// API exportée : roleName, heatmap, languageCabinetBox, languageBox, avsPatientBox.
+// API exportée : roleName, heatmap, languageCabinetBox, languageBox, avsPatientBox, evolutionBox.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a07.mjs.
 import { h } from './util.js';
 import { SECTIONS } from './goals.js';
-import { sectionAverages, promptTotal, latestCard } from './followup-schema.js';
-import { kpi } from './cabinet-charts.js';
+import { sectionAverages, promptTotal, latestCard, seriesOf, shortDay, summaryOf } from './followup-schema.js';
+import { kpi, sparkline } from './cabinet-charts.js';
 
 const ROLE_NAMES = {
   psy: 'Psychologue / thérapeute',
@@ -103,4 +103,30 @@ export function languageBox(card) {
       kpi('📋', atec ? `${atec.total}/179` : '—', 'dernier bilan inspiré de l’ATEC')),
     atecDelta !== null ? h('p', { class: 'note' }, `Bilan inspiré de l’ATEC : ${atecDelta === 0 ? 'stable' : atecDelta < 0 ? `baisse de ${Math.abs(atecDelta)} points (progrès)` : `hausse de ${atecDelta} points`} depuis le premier bilan.`) : null,
     h('p', { class: 'note' }, `Sur les 30 derniers jours : ${ortho.last30} note(s) orthophonie, ${abc.last30} épisode(s) ABC.`));
+}
+
+// Évolution longue : 120 jours d'autonomie reconstitués depuis les fiches reçues, plus un avant/après.
+export function evolutionBox(record) {
+  if (record.snapshots.length < 2) return null;
+  const current = latestCard(record);
+  const reference = record.snapshots[0];
+  const nowSummary = summaryOf(current);
+  const thenSummary = summaryOf(reference);
+  // Lot AL (A07-11) : une fiche ne porte que 28 jours. Les 120 jours viennent de toutes les fiches gardées ; la plus récente gagne.
+  const days = new Map(record.snapshots.flatMap((snap) => snap.days).map((entry) => [entry.day, entry]));
+  const series = seriesOf({ days: [...days.values()] }, 120);
+  const delta = nowSummary.autonomy !== null && thenSummary.autonomy !== null
+    ? nowSummary.autonomy - thenSummary.autonomy
+    : null;
+  const deltaText = delta === null ? '—' : `${delta >= 0 ? '+' : ''}${delta} pts`;
+  const goalDelta = nowSummary.goalsDone - thenSummary.goalsDone;
+  return h('details', { class: 'card-box', open: true },
+    h('summary', {}, '📊 Évolution sur 120 jours'),
+    sparkline(series.map((entry) => entry.autonomy), { width: 520, height: 110 }),
+    h('div', { class: 'cab-kpis small' },
+      kpi('⏳', shortDay(reference.day), 'fiche de départ'),
+      kpi('🌟', thenSummary.autonomy === null ? '—' : `${thenSummary.autonomy}%`, 'autonomie de départ'),
+      kpi(delta === null ? '📊' : delta >= 0 ? '📈' : '📉', deltaText, 'écart autonomie'),
+      kpi('🎯', `${goalDelta >= 0 ? '+' : ''}${goalDelta}`, 'écart objectifs atteints')),
+    h('p', { class: 'note' }, `Entre le ${shortDay(reference.day)} et le ${shortDay(current.day)} : ${nowSummary.trials} essais notés sur la dernière fiche. Les jours sans essai restent vides, jamais inventés.`));
 }

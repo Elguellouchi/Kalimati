@@ -1,8 +1,8 @@
 // Fichier : modules/plan-file.js
 // Rôle : Lot X — petit fichier « plan » entre le cabinet et la famille (objectifs de période + fiches).
-// Version : v10.93 (Lot X, L X-14).
-// Dépendances : goals.js, focus-goals.js, tips-cards.js, util.js (dates).
-// API exportée : PLAN_KIND, PLAN_VERSION, buildPlan, readPlan, planFileName, applyPlanLists.
+// Version : v10.93 (Lot X, L X-14) ; v11.08 (Lot AM) : version 2 du plan, seulement quand un professionnel ajoute un soutien ou un exercice.
+// Dépendances : goals.js, focus-goals.js, tips-cards.js, plan-pro.js, fiche-detail.js, util.js (dates).
+// API exportée : PLAN_KIND, PLAN_VERSION, PLAN_VERSION_PRO, buildPlan, readPlan, planFileName, applyPlanLists.
 // État partagé : aucun.
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-x.mjs, tools/test-lot-al-a18.mjs.
@@ -12,9 +12,12 @@ import { GOALS } from './goals.js';
 import { FOCUS_FREQ, FOCUS_PLACE, MAX_FOCUS, MAX_PINNED, normalizeFocus, normalizePinned, activeFocus, activePinned } from './focus-goals.js';
 import { TIP_IDS } from './tips-cards.js';
 import { addDays, dayKey } from './util.js';
+import { lirePlanPro, planProVide } from './plan-pro.js';
+import { ROLES_PRO } from './fiche-detail.js';
 
 export const PLAN_KIND = 'kalimati-plan';
 export const PLAN_VERSION = 1;
+export const PLAN_VERSION_PRO = 2; // Lot AM : le même plan, avec « par » (psy ou ortho) et « pro » (ce que ce professionnel ajoute)
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const GOAL_IDS = new Set(GOALS.map((goal) => goal.id));
 const TIPS = new Set(TIP_IDS);
@@ -22,7 +25,8 @@ const TIPS = new Set(TIP_IDS);
 const validDay = (value) => typeof value === 'string' && DAY_RE.test(value) && addDays(value, 0) === value;
 
 // Construit un plan propre : 3 objectifs actifs au plus, 3 fiches au plus, aucun champ libre.
-export function buildPlan({ focus = [], pinned = [], day } = {}) {
+// Lot AM : sans ajout du professionnel, le plan reste en version 1. Le téléphone d'une famille pas encore à jour le lit toujours.
+export function buildPlan({ focus = [], pinned = [], day, par = null, pro = null } = {}) {
   if (!validDay(day)) throw new Error('Date du plan invalide.');
   const focusOut = activeFocus(focus)
     .filter((item) => GOAL_IDS.has(item.goalId) && FOCUS_FREQ.includes(item.freq) && FOCUS_PLACE.includes(item.place))
@@ -34,6 +38,7 @@ export function buildPlan({ focus = [], pinned = [], day } = {}) {
     .map((item) => item.tipId)
     .filter((id) => TIPS.has(id))
     .slice(0, MAX_PINNED);
+  if (ROLES_PRO.includes(par) && !planProVide(par, pro)) return { kind: PLAN_KIND, v: PLAN_VERSION_PRO, day, par, focus: focusOut, pinned: pinnedOut, pro: lirePlanPro(par, pro) };
   return { kind: PLAN_KIND, v: PLAN_VERSION, day, focus: focusOut, pinned: pinnedOut };
 }
 
@@ -46,9 +51,12 @@ export function readPlan(input) {
     try { raw = JSON.parse(input); } catch { throw new Error('Le fichier n’est pas un JSON valide.'); }
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Plan illisible.');
-  if (!exactKeys(raw, ['kind', 'v', 'day', 'focus', 'pinned'])) throw new Error('Champ inconnu dans le plan.');
   if (raw.kind !== PLAN_KIND) throw new Error('Ce fichier n’est pas un plan Kalimati.');
-  if (Number(raw.v) !== PLAN_VERSION) throw new Error('Version de plan non prise en charge.');
+  // Lot AM : la version d'abord. Un plan plus récent, avec des champs nouveaux, doit dire « mettez à jour », pas « fichier invalide ».
+  const avecPro = Number(raw.v) === PLAN_VERSION_PRO;
+  if (Number(raw.v) !== PLAN_VERSION && !avecPro) throw new Error('Version de plan non prise en charge.');
+  if (!exactKeys(raw, ['kind', 'v', 'day', 'focus', 'pinned', ...(avecPro ? ['par', 'pro'] : [])])) throw new Error('Champ inconnu dans le plan.');
+  if (avecPro && !ROLES_PRO.includes(raw.par)) throw new Error('Plan sans professionnel connu.');
   if (!validDay(raw.day)) throw new Error('Date du plan invalide.');
   if (!Array.isArray(raw.focus) || !Array.isArray(raw.pinned)) throw new Error('Plan incomplet.');
   if (raw.focus.length > MAX_FOCUS || raw.pinned.length > MAX_PINNED) throw new Error('Trop d’éléments dans le plan.');
@@ -70,6 +78,7 @@ export function readPlan(input) {
     seenTip.add(value);
     return value;
   });
+  if (avecPro) return { kind: PLAN_KIND, v: PLAN_VERSION_PRO, day: raw.day, par: raw.par, focus, pinned, pro: lirePlanPro(raw.par, raw.pro, { strict: true }) };
   return { kind: PLAN_KIND, v: PLAN_VERSION, day: raw.day, focus, pinned };
 }
 
@@ -81,22 +90,25 @@ export function planFileName(code, day) {
 
 // Applique un plan aux réglages locaux : il remplace les actifs, avec suppressions douces pour la synchro.
 // Lot AL (A18-18) : une liste vide dans le plan ne touche à rien. Une fiche conseil envoyée seule n'enlève plus les objectifs en cours.
-export function applyPlanLists(localFocus, localPinned, plan, { ts = 0 } = {}) {
+// Lot AM : `garder` = objectifs et fiches de l'autre professionnel ({ focus: [], pinned: [] }) ou « tout » : ils ne sont pas retirés. S'il y en a trop,
+// normalizeFocus et normalizePinned gardent les trois plus récents, et l'aperçu dit à la famille ce qui part.
+export function applyPlanLists(localFocus, localPinned, plan, { ts = 0, garder = null } = {}) {
   const cleanPlan = readPlan(plan);
   const stamp = Number.isFinite(Number(ts)) && Number(ts) >= 0 ? Math.round(Number(ts)) : 0;
   const currentFocus = normalizeFocus(localFocus);
   const currentPinned = normalizePinned(localPinned);
   const wantedGoals = new Set(cleanPlan.focus.map((item) => item.goalId));
   const wantedTips = new Set(cleanPlan.pinned);
+  const reste = (cle, id) => garder === 'tout' || Boolean(garder?.[cle]?.includes(id));
   // Une entrée du plan doit toujours être plus récente que l'entrée locale qu'elle remplace ou supprime.
   const newerThan = (previous) => Math.max(stamp, (Number(previous?.updatedAt) || 0) + 1);
   const focusByGoal = new Map(currentFocus.map((item) => [item.goalId, item]));
   const pinnedByTip = new Map(currentPinned.map((item) => [item.tipId, item]));
   const removedFocus = !cleanPlan.focus.length ? [] : currentFocus
-    .filter((item) => !item.deleted && !wantedGoals.has(item.goalId))
+    .filter((item) => !item.deleted && !wantedGoals.has(item.goalId) && !reste('focus', item.goalId))
     .map((item) => ({ goalId: item.goalId, deleted: true, updatedAt: newerThan(item) }));
   const removedPinned = !cleanPlan.pinned.length ? [] : currentPinned
-    .filter((item) => !item.deleted && !wantedTips.has(item.tipId))
+    .filter((item) => !item.deleted && !wantedTips.has(item.tipId) && !reste('pinned', item.tipId))
     .map((item) => ({ tipId: item.tipId, deleted: true, updatedAt: newerThan(item) }));
   const nextFocus = [...removedFocus, ...cleanPlan.focus.map((item) => ({
     goalId: item.goalId, freq: item.freq, place: item.place, since: item.since,

@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v11-07';
+const CACHE_VERSION = 'v11-08';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -22,7 +22,7 @@ const FILES = [
   './modules/levels.js', './modules/catalog.js', './modules/content-plus.js', './modules/online-bank.js', './modules/ex-online.js', './modules/ex-next.js', './modules/ex-schedule.js', './modules/aac-plus.js', './modules/stories.js', './modules/calm.js', './modules/languages.js', './modules/locales.js', './modules/locales-data.js', './modules/amazigh-lexicon.js', './modules/amazigh-lexicon-data.js', './modules/voice-packs.js', './modules/error-log.js', './modules/db-fallback.js', './modules/storage-persist.js', './modules/app-boot.js', './modules/net-fetch.js', './modules/langues-des-jeux.js',
   './modules/schedule-day.js', './modules/schedule-editor.js', './modules/schedule-changements.js', './modules/schedule-langues.js',
   // Lot AE (v10.99) : textes et contenus arabes (chargés seulement en darija et en arabe, disponibles hors ligne).
-  './modules/texte-arabe.js', './modules/filet-arabe.js', './modules/ecran-arabe.js', './modules/contenu-arabe.js', './modules/lettres-arabe.js', './modules/consignes-darija.js', './modules/mots-corriges.js', './modules/sons-par-carte.js', './modules/contenu-niveaux.js', './modules/textes-ar-1.js', './modules/textes-ar-2.js', './modules/textes-ar-3.js', './modules/textes-ar-4.js', './modules/textes-ar-5.js', './modules/textes-ar-6.js', './modules/textes-ar-7.js', './modules/textes-ar-8.js', './modules/textes-ar-9.js', './modules/textes-ar-10.js', './modules/textes-ar-11.js',
+  './modules/texte-arabe.js', './modules/filet-arabe.js', './modules/ecran-arabe.js', './modules/contenu-arabe.js', './modules/lettres-arabe.js', './modules/consignes-darija.js', './modules/mots-corriges.js', './modules/sons-par-carte.js', './modules/contenu-niveaux.js', './modules/textes-ar-1.js', './modules/textes-ar-2.js', './modules/textes-ar-3.js', './modules/textes-ar-4.js', './modules/textes-ar-5.js', './modules/textes-ar-6.js', './modules/textes-ar-7.js', './modules/textes-ar-8.js', './modules/textes-ar-9.js', './modules/textes-ar-10.js', './modules/textes-ar-11.js', './modules/textes-ar-12.js',
   // Lot T (v10.90) : compteur anonyme d'installations (un seul ping différé, aucune donnée personnelle)
   './modules/install-count.js', './modules/install-count-texts.js',
   './modules/ex-coop.js', './modules/ex-visual.js', './modules/puzzle-scene.js', './modules/images-jeux.js', './modules/articles-fr.js', './modules/arabe-repli.js', './modules/phrases-darija.js', './modules/ex-receptive.js', './modules/ex-imitation.js',
@@ -125,6 +125,9 @@ const FILES = [
   './modules/plan-file.js', './modules/cabinet-plan.js',
   // Lot AA (v10.95) : actions du cabinet, préparation du plan pour la famille et brouillons locaux.
   './css/lot-aa-plan.css', './modules/cabinet-hub-actions.js', './modules/plan-draft.js', './modules/cabinet-plan-picker.js',
+  // Lot AM (v11.08) : Espace Psy, Espace orthophoniste, et le plan de chacun chez la famille.
+  './css/lot-am-espaces.css', './modules/fiche-detail.js', './modules/fiche-famille.js', './modules/plan-pro.js', './modules/plan-famille.js', './modules/mots-connus.js',
+  './modules/cabinet-espaces.js', './modules/cabinet-psy.js', './modules/cabinet-ortho.js', './modules/cabinet-plan-ajout.js', './modules/cabinet-echelle.js', './modules/cabinet-feuille.js',
   // v9.14 : voix des 7 Amis (Shimmer)
   './voix/dr/ami-nour-1.mp3', './voix/dr/ami-nour-2.mp3', './voix/dr/ami-fennou-1.mp3', './voix/dr/ami-fennou-2.mp3', './voix/dr/ami-fakroun-1.mp3', './voix/dr/ami-fakroun-2.mp3', './voix/dr/ami-hmama-1.mp3', './voix/dr/ami-hmama-2.mp3', './voix/dr/ami-jmimla-1.mp3', './voix/dr/ami-jmimla-2.mp3', './voix/dr/ami-mchicha-1.mp3', './voix/dr/ami-mchicha-2.mp3', './voix/dr/ami-bouma-1.mp3', './voix/dr/ami-bouma-2.mp3', './voix/fr/ami-nour-1.mp3', './voix/fr/ami-nour-2.mp3', './voix/fr/ami-fennou-1.mp3', './voix/fr/ami-fennou-2.mp3', './voix/fr/ami-fakroun-1.mp3', './voix/fr/ami-fakroun-2.mp3', './voix/fr/ami-hmama-1.mp3', './voix/fr/ami-hmama-2.mp3', './voix/fr/ami-jmimla-1.mp3', './voix/fr/ami-jmimla-2.mp3', './voix/fr/ami-mchicha-1.mp3', './voix/fr/ami-mchicha-2.mp3', './voix/fr/ami-bouma-1.mp3', './voix/fr/ami-bouma-2.mp3',
   './assets/manifest.json', './assets/mulberry/index.json', './assets/emoji/index.json', './assets/darija-lexicon.json',

@@ -38,7 +38,8 @@ export const EXPORTED_SETTINGS = ['lang', 'twinLang', 'cols', 'darijaScript', 'a
   'placeBoards', 'visualScenes', 'talkMode', 'onlyReviewed', 'emojiSkinTone', 'localNumbers', 'kidShortcuts', 'carnetJour', 'focusGoals',
   'pinnedTips', 'obfGrids', 'installedThematicPacks', 'orthoPath', 'wordOfWeekId', 'sessionLength', 'helpTypes', 'lotSSwitches', 'equalPraise',
   'hintDelaySec', 'fixedChoiceCount', 'calmMode', 'ratingDetail', 'lotAGameStats', 'lotADemosSeen', 'decisionSwitchLog', 'followupCode',
-  'followupTherapistCode', 'goalsReached'];
+  'followupTherapistCode', 'goalsReached',
+  'ficheFor', 'ficheWords', 'proPlans', 'proPlanAnswers']; // Lot AM : pour qui est la fiche, et les plans reçus du psychologue et de l'orthophoniste
 export const EXPORTED_PREFIXES = ['trialState:']; // les essais en cours de chaque jeu
 const hasPrefix = (key) => EXPORTED_PREFIXES.some((prefix) => key.startsWith(prefix));
 export const isExportedKey = (key) => EXPORTED_SETTINGS.includes(key) || hasPrefix(String(key));
@@ -359,7 +360,7 @@ export function fusionnerReglage(cle, local, recu, { neuf = false, origine = [] 
 // ---------- Contrôle d'un fichier (A02-47) ----------
 const LISTS = ['stories', 'atecHistory', 'atec_history', 'placeBoards', 'visualScenes', 'obfGrids', 'installedThematicPacks', 'decisionSwitchLog',
   'kidShortcuts', 'carnetJour', 'focusGoals', 'pinnedTips'];
-const OBJECTS = ['goalsReached', 'levels', 'aacHistory', 'friendsAlbum', 'orthoPath', 'toiletReminder', ...FORMS, ...TABLES];
+const OBJECTS = ['proPlans', 'proPlanAnswers', 'goalsReached', 'levels', 'aacHistory', 'friendsAlbum', 'orthoPath', 'toiletReminder', ...FORMS, ...TABLES];
 const SIMPLE = ['string', 'number', 'boolean'];
 function validSetting(key, value) {
   if (!filled(value)) return key === 'therapistName' && value === '';

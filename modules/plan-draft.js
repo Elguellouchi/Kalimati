@@ -1,7 +1,7 @@
 // Fichier : modules/plan-draft.js
 // Rôle : Lot AA — brouillons de plan gardés sur le téléphone du professionnel (données pures).
 // Version : v10.95 (Lot AA, L AA-03 à L AA-05).
-// Dépendances : followup-schema.js (CODE_RE), focus-goals.js (normaliseurs bornés).
+// Dépendances : followup-schema.js (CODE_RE), focus-goals.js (normaliseurs bornés), plan-pro.js (Lot AM : ajouts du psychologue et de l'orthophoniste).
 // API exportée : DRAFTS_KEY, MAX_DRAFTS, normalizeDrafts, draftFor, setDraft, removeDraft, listsForPlan.
 // État partagé : aucun (réglage IndexedDB « cabinetPlanDrafts », lu et écrit par cabinet-plan-picker.js).
 // Journal erreurs : aucun.
@@ -9,6 +9,8 @@
 
 import { CODE_RE } from './followup-schema.js';
 import { normalizeFocus, normalizePinned, MAX_FOCUS, MAX_PINNED } from './focus-goals.js';
+import { lirePlanPro, planProVide } from './plan-pro.js';
+import { ROLES_PRO } from './fiche-detail.js';
 
 export const DRAFTS_KEY = 'cabinetPlanDrafts';
 export const MAX_DRAFTS = 300;
@@ -24,6 +26,12 @@ const activePinnedOf = (raw) => {
   return normalizePinned(list).filter((item) => !item.deleted).slice(0, MAX_PINNED);
 };
 
+// Lot AM : ce que chaque professionnel ajoute au plan ({ psy: …, ortho: … }). Rien si rien n'est choisi : un ancien brouillon reste identique.
+const proOf = (raw) => {
+  const pro = Object.fromEntries(ROLES_PRO.filter((role) => !planProVide(role, raw?.[role])).map((role) => [role, lirePlanPro(role, raw[role])]));
+  return Object.keys(pro).length ? { pro } : {};
+};
+
 // Relit le réglage champ par champ : codes valides seulement, listes bornées, 300 dossiers au plus.
 export function normalizeDrafts(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
@@ -37,6 +45,7 @@ export function normalizeDrafts(raw) {
         focus: activeFocusOf(value.focus),
         pinned: activePinnedOf(value.pinned),
         updatedAt: stampOf(value.updatedAt),
+        ...proOf(value.pro),
       },
     });
   }
@@ -53,7 +62,7 @@ export function draftFor(drafts, code) {
   const all = normalizeDrafts(drafts);
   if (!all[clean]) return null;
   const value = all[clean];
-  return { focus: value.focus.map((item) => ({ ...item })), pinned: value.pinned.map((item) => ({ ...item })), updatedAt: value.updatedAt };
+  return { focus: value.focus.map((item) => ({ ...item })), pinned: value.pinned.map((item) => ({ ...item })), updatedAt: value.updatedAt, ...proOf(value.pro) };
 }
 
 export function setDraft(drafts, code, lists, ts = 0) {
@@ -63,7 +72,7 @@ export function setDraft(drafts, code, lists, ts = 0) {
   const focus = activeFocusOf(lists && lists.focus);
   const pinned = activePinnedOf(lists && lists.pinned);
   const stamp = stampOf(ts) || Date.now();
-  const next = { ...base, [clean]: { focus, pinned, updatedAt: stamp } };
+  const next = { ...base, [clean]: { focus, pinned, updatedAt: stamp, ...proOf(lists && lists.pro) } };
   return normalizeDrafts(next);
 }
 

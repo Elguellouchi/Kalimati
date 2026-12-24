@@ -1,0 +1,126 @@
+/* Lot AM (v11.08) : Espace Psy, Espace orthophoniste, plan reçu par la famille, choix du destinataire de la fiche. Aucun rouge. */
+:root { --esp-a: #2F6F9F; --esp-b: #C77A1B; }
+@media (prefers-color-scheme: dark) { :root { --esp-a: #4E8FC4; --esp-b: #C98A34; } }
+:root[data-theme="contraste"] { --esp-a: #4E8FC4; --esp-b: #C98A34; }
+
+/* Le choix de l'espace : deux boutons larges, en haut du cabinet et de chaque dossier. */
+.esp-bascule { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin: 8px 0 12px; background: var(--surface-mid); border-radius: var(--radius-sm); }
+.esp-bascule-btn { min-height: 48px; padding: 6px 8px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.esp-bascule-btn[aria-pressed="true"] { background: var(--surface); color: var(--brand); box-shadow: 0 0 0 1px var(--line-strong), 0 1px 3px rgb(0 0 0 / .18); }
+
+/* Bilan : un titre, un nombre, une phrase. */
+.esp-bref { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.esp-bref h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.esp-bilan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px 16px; margin: 0; }
+.esp-ligne { min-width: 0; padding: 8px 0; border-top: 1px solid var(--line); }
+.esp-ligne dt { color: var(--muted); font-size: 13px; }
+.esp-ligne dd { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; }
+.esp-ligne dd strong { font-size: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.esp-ligne dd span { font-size: 14px; }
+.esp-ligne dd small { flex: 1 1 100%; color: var(--muted); font-size: 13px; }
+.esp-regle { margin: 0 0 10px; }
+.screen.cabinet .card-box .cab-table-scroll + .note { margin-top: 10px; }
+.screen.cabinet .card-box .esp-pastilles + .note { margin-top: 10px; }
+.screen.cabinet .card-box h4 { margin-block: 14px 6px; }
+
+/* Un comportement, une carte. */
+.screen.cabinet .card-box + .card-box { margin-top: 12px; }
+.esp-comportement > * + * { margin-top: 10px; }
+.esp-comportement > .esp-tete { display: flex; align-items: center; gap: 10px; min-height: 44px; list-style: none; cursor: pointer; }
+.esp-tete::-webkit-details-marker { display: none; }
+.esp-tete::after { content: ''; flex: none; width: 9px; height: 9px; margin-inline: 4px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.esp-comportement[open] > .esp-tete::after { transform: rotate(225deg) translate(-2px, -2px); }
+.esp-tete h3 { flex: 1; min-width: 0; margin: 0; font-size: 17px; text-wrap: balance; }
+.esp-nombre { font-size: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.esp-trois { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px 16px; }
+.esp-trois > div { min-width: 0; }
+:is(.esp-trois, .esp-lecture, .esp-ajout) h4 { margin: 0 0 4px; font-size: 14px; }
+.esp-pastilles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.esp-pastilles li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.esp-pastilles li span { min-width: 0; overflow-wrap: anywhere; }
+.esp-pastilles strong { font-variant-numeric: tabular-nums; }
+.esp-lecture { background: var(--soft); border-radius: var(--radius-sm); padding: 10px 12px; }
+.esp-choix-grille { align-items: end; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px 12px; }
+:is(.esp-choix-grille, .esp-ajout) select { width: 100%; min-height: 44px; font-size: 16px; }
+
+/* Graphique : deux couleurs, une légende, et les nombres à lire dessous. */
+.esp-graphe { margin: 0; }
+.esp-graphe figcaption { font-weight: 800; margin-bottom: 6px; }
+.esp-legende { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; padding: 0; font-size: 13px; }
+.esp-legende li { display: inline-flex; align-items: center; gap: 6px; }
+.esp-puce { width: 12px; height: 12px; border-radius: 3px; }
+.esp-puce-a { background: var(--esp-a); }
+.esp-puce-b { background: var(--esp-b); }
+.esp-barre-a { fill: var(--esp-a); }
+.esp-barre-b { fill: var(--esp-b); }
+.esp-dessin, .esp-dates { max-width: 560px; }
+.esp-dessin { position: relative; direction: ltr; }
+.esp-dessin line { vector-effect: non-scaling-stroke; }
+.esp-dessin svg { display: block; width: 100%; height: auto; }
+.esp-max { position: absolute; inset: 4px auto auto 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.esp-axe { stroke: var(--line-strong); stroke-width: 1; }
+.esp-grille { stroke: var(--line); stroke-width: 1; }
+.esp-repere { stroke: var(--brand); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.esp-dates { direction: ltr; display: flex; justify-content: space-between; padding-inline-start: 22px; font-size: 12px; color: var(--muted); }
+.esp-nombres summary { min-height: 44px; display: flex; align-items: center; color: var(--brand); font-weight: 700; font-size: 14px; }
+.esp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.esp-table :is(th, td) { padding: 8px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
+.esp-table thead th { color: var(--muted); font-size: 12px; font-weight: 700; }
+.esp-table td { font-variant-numeric: tabular-nums; }
+.esp-table td small { display: block; color: var(--muted); }
+.esp-pasvu { color: var(--muted); font-size: 13px; }
+.esp-sons th[scope="row"] { font-size: 17px; }
+
+/* Échelle à cinq marches. */
+.esp-echelle { padding: 10px 0; border-top: 1px solid var(--line); }
+.esp-echelle-titre { margin: 0 0 8px; }
+.esp-marches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.esp-marche { min-height: 64px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
+.esp-marche span { font-size: 11.5px; line-height: 1.2; hyphens: auto; }
+.esp-marche[aria-pressed="true"] { background: var(--brand); color: var(--text-on-brand); border-color: var(--brand); }
+@media (max-width: 480px) { .esp-marches { grid-template-columns: 1fr; } .esp-marche { min-height: 44px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 12px; } .esp-marche strong { min-width: 2ch; } .esp-marche span { font-size: 14px; } }
+
+/* Ce que le professionnel ajoute au plan. */
+.esp-ajout { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.esp-ajout > h4:first-child { margin-top: 0; }
+.esp-ajout .note { margin: 0; }
+.esp-cases { min-width: 0; }
+.esp-cases-titre { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+:is(.esp-case, .fiche-pour-btn, .plan-pro-reponse) { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+:is(.esp-case, .fiche-pour-btn, .plan-pro-reponse)[aria-pressed="true"] { background: var(--brand); color: var(--text-on-brand); border-color: var(--brand); font-weight: 700; }
+.esp-case:disabled { opacity: .45; }
+.esp-mots input[type="search"] { width: 100%; min-height: 44px; font-size: 16px; margin: 8px 0; }
+
+/* Famille : pour qui est la fiche, et le plan reçu. */
+.fiche-pour { display: flex; flex-direction: column; gap: 8px; }
+.fiche-pour-titre { margin: 0; font-weight: 700; }
+.fiche-pour-choix, .plan-pro-reponses { display: flex; flex-wrap: wrap; gap: 8px; }
+.fiche-pour .note { margin: 0; }
+.fiche-mots-choix { min-height: 44px; }
+.fiche-mots-choix input { width: 22px; height: 22px; }
+.fiche-mots-vus summary { min-height: 44px; display: flex; align-items: center; }
+.plans-pro { display: flex; flex-direction: column; gap: 10px; }
+.plans-pro:empty { display: none; }
+.plan-pro { display: flex; flex-direction: column; gap: 8px; }
+.plan-pro h3 { margin: 0; font-size: 16px; }
+.plan-pro-cle { margin: 0; font-weight: 700; }
+.plan-pro-lignes, .plan-preview-pro ul { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 4px; }
+.plan-pro-vignettes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-pro-vignette { width: 84px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; color: #2B2B2B; font-size: 14px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.plan-pro-vignette .visual { width: 56px; height: 56px; }
+.plan-pro-question { margin: 6px 0; }
+.plan-pro-etat { min-height: 1.4em; margin: 4px 0 0; }
+.plan-pro-retirer, .plan-pro-noter { align-self: flex-start; min-height: 44px; }
+.plan-preview-pro { background: var(--soft); border-radius: var(--radius-sm); padding: 10px 12px; margin: 8px 0; }
+
+:is(.esp-bascule-btn, .esp-marche, .esp-case, .esp-tete, .fiche-pour-btn, .plan-pro-reponse):focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+@media print {
+  .esp-print .esp-bilan { grid-template-columns: repeat(3, 1fr); }
+  .esp-print .esp-ligne dd strong { font-size: 12pt; }
+  .esp-print table { width: 100%; margin: 8pt 0; border-collapse: collapse; }
+  .esp-print :is(th, td) { border: 1px solid #999; padding: 4pt; font-size: 9.5pt; text-align: start; }
+}
+/* Bouton d'une ligne de la file active : sans fond, Safari et le navigateur de l'ordinateur y mettaient leur gris. */
+button.cab-history-row { width: 100%; min-height: 44px; align-items: center; text-align: start; border-width: 0 0 1px; background: transparent; color: inherit; font-family: inherit; }
+.plan-pro .btn.plan-pro-retirer { border-color: transparent; padding-inline: 0; color: var(--muted); text-decoration: underline; background: transparent; box-shadow: none; }

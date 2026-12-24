@@ -583,10 +583,10 @@ const indexHtml = read('index.html');
 for (const css of ['css/lot-x-carnet.css', 'css/lot-x-resume.css', 'css/lot-x-periode.css']) {
   assert.ok(indexHtml.includes(css), `${css} chargé dans index.html`);
 }
-assert.ok(indexHtml.includes('v11.07'));
+assert.ok(indexHtml.includes('v11.08'));
 const version = await load('modules/version.js');
-assert.equal(version.APP_VERSION, 'v11.07');
-assert.match(read('sw.js'), /CACHE_VERSION = 'v11-07'/);
+assert.equal(version.APP_VERSION, 'v11.08');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v11-08'/);
 assert.ok(read('app.js').split('\n').length < 700, 'app.js sous 700 lignes');
 assert.ok(read('modules/dashboard.js').split('\n').length <= 800);
 assert.ok(read('modules/cabinet.js').split('\n').length <= 800);

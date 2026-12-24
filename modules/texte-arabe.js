@@ -11,7 +11,7 @@ import { DARIJA, cleDarija } from './phrases-darija.js';
 import { nomsDuProfil } from './morceaux-darija.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
-const PARTS = 11;
+const PARTS = 12;
 const L = LETTRES_LATINES;
 const LATIN = new RegExp(`[${L}]`);
 const LATINES = new RegExp(`[${L}]`, 'g');

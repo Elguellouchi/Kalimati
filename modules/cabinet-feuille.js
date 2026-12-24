@@ -1,0 +1,42 @@
+// cabinet-feuille.js — Lot AM (v11.08) : la page A4 de chaque espace, à garder dans le dossier papier ou à lire en réunion.
+// Dépendances : util.js, impression.js, cabinet-psy.js, cabinet-ortho.js, cabinet-espaces.js, ex-abc.js.
+// API exportée : imprimerEspace.
+// État partagé : aucun. Journal erreurs : aucun (impression.js journalise ses refus).
+// Tests : tools/test-lot-am.mjs.
+// La feuille porte le code KALI, jamais le surnom local.
+import { h } from './util.js';
+import { imprimerFeuille } from './impression.js';
+import { ANTECEDENTS, BEHAVIORS, CONSEQUENCES, FUNCTIONS_SEAT } from './ex-abc.js';
+import { ESPACES } from './cabinet-espaces.js';
+import { bilanPsy } from './cabinet-psy.js';
+import { bilanOrtho, communicationTab, sonsTab } from './cabinet-ortho.js';
+
+const nom = (liste, id) => liste.find((item) => item.id === id)?.label || id;
+const premiers = (liste, comptes) => Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id, n]) => `${nom(liste, id)} (${n})`).join(', ') || '—';
+
+function pagePsy(record, card) {
+  const detail = card.abc.detail;
+  return [bilanPsy(card), detail.comportements.length ? h('table', {},
+    h('thead', {}, h('tr', {}, ['Comportement', '28 jours', '28 jours d’avant', 'Juste avant', 'Juste après', 'Lecture du psychologue'].map((texte) => h('th', {}, texte)))),
+    h('tbody', {}, detail.comportements.map((row) => h('tr', {},
+      h('td', {}, nom(BEHAVIORS, row.id)), h('td', {}, String(row.n)), h('td', {}, String(row.avantN)),
+      h('td', {}, premiers(ANTECEDENTS, row.juste)), h('td', {}, premiers(CONSEQUENCES, row.apres)),
+      h('td', {}, nom([...FUNCTIONS_SEAT, { id: 'plusieurs', label: 'Plusieurs à la fois' }], record.pro?.lectures?.[row.id]?.fonction || '') || '—'))))) : null,
+  h('p', { class: 'print-note' }, 'Nombres notés par la famille. Ils décrivent. Ils ne prouvent pas une cause.')];
+}
+
+function pageOrtho(card) {
+  // Les tableaux de l'écran, sans le dessin, les listes repliées ni les boutons.
+  const tables = (nodes) => nodes.filter(Boolean).flatMap((node) => [...node.querySelectorAll('.esp-table')].filter((table) => !table.closest('details')));
+  return [bilanOrtho(card), ...tables([...communicationTab({ card }), ...sonsTab({ card })]),
+    h('p', { class: 'print-note' }, 'Touchers comptés par l’application. Aucune comparaison avec d’autres enfants.')];
+}
+
+export function imprimerEspace(role, record, card) {
+  const titre = `${ESPACES[role].nom} · ${record.code}`;
+  void imprimerFeuille(h('div', { class: 'print-area cabinet-print esp-print' }, h('div', { class: 'print-sheet' },
+    h('h1', {}, titre),
+    h('p', {}, `Fiche du ${card.day.split('-').reverse().join('/')} · tranche d’âge ${card.ageBand || 'non renseignée'}`),
+    ...(role === 'psy' ? pagePsy(record, card) : pageOrtho(card)),
+    h('p', { class: 'print-note' }, 'Rapport créé sur l’appareil avec Kalimati. Données pseudonymisées, rien n’a été envoyé sur internet.'))), { titre });
+}

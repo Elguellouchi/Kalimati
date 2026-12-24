@@ -1,6 +1,6 @@
 // followup.js — Fiche de suivi pour le thérapeute : construite uniquement sur ce téléphone, sur toucher explicite.
-// v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, aba.js, progress.js, spaces.js, atec.js, backup.js, brief-data.js, followup-schema.js, error-log.js.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.08 (Lot AM) : la famille choisit pour qui est la fiche ; chacun reçoit le détail utile à son métier.
+// Dépendances : db.js, util.js, aba.js, progress.js, spaces.js, atec.js, backup.js, brief-data.js, followup-schema.js, fiche-famille.js, mots-connus.js, error-log.js.
 // API exportée : getFollowupCode, getTherapistCode, setTherapistCode, cardCode, buildFollowupCard, followupFileName, followupFile, readFollowupFile, followupShareBox.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (un code par panne, jamais un code de dossier).
@@ -24,6 +24,8 @@ import {
 } from './followup-schema.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { arabicText } from './ecran-arabe.js';
+import { FICHE_POUR_KEY, FICHE_MOTS_KEY, lirePourQui, detailsPourLaFiche } from './fiche-famille.js';
+import { chargerMotsConnus, nomDuMot } from './mots-connus.js';
 
 const warn = (code, error, sev = 'warn') => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${error?.name || 'error'}`, { module: 'modules/followup.js', sev });
 
@@ -135,7 +137,8 @@ function atecSummary(atecLatest, atecFirst) {
   } : null;
 }
 
-export async function buildFollowupCard() {
+// `pour` : psy, ortho ou deux (Lot AM). Sans ce choix, la fiche ne porte que les chiffres généraux, comme avant la 11.08.
+export async function buildFollowupCard({ pour = null, avecMots = true } = {}) {
   const [evaluated, abcLogs, orthoLogs, scheduleLogs, atecHistory, code, carnet, focus, pinned] = await Promise.all([
     evaluateAll(),
     db.getAllAbcLogs(),
@@ -163,6 +166,7 @@ export async function buildFollowupCard() {
   const atecLatest = atecHistory.length ? atecHistory[atecHistory.length - 1] : null;
   const atecFirst = atecHistory.length > 1 ? atecHistory[0] : null;
   const goals = goalsOf(evaluated);
+  const detail = await detailsPourLaFiche({ pour, avecMots, abcLogs, orthoLogs, carnet, day });
 
   const card = {
     kind: FOLLOWUP_KIND,
@@ -186,11 +190,12 @@ export async function buildFollowupCard() {
     environments: groupByRole(scored, 'environment'),
     prompts,
     routines: routinesSummary(routines),
-    abc: { total: abcLogs.length, last30: abcLogs.filter((l) => l.day >= cutoff30).length },
+    abc: { total: abcLogs.length, last30: abcLogs.filter((l) => l.day >= cutoff30).length, detail: detail.psy },
     ortho: {
       total: orthoLogs.length,
       last30: orthoLogs.filter((l) => l.day >= cutoff30).length,
       mlu: mluLogs.length ? mluLogs.reduce((sum, l) => sum + Number(l.mlu), 0) / mluLogs.length : null,
+      detail: detail.ortho,
     },
     atec: atecSummary(atecLatest, atecFirst),
     // Lot X (L X-08, L X-16) : résumé 60 secondes joint à la fiche (comptes et repères seulement).
@@ -207,8 +212,8 @@ export function followupFileName(card) {
   return `kalimati-fiche-${card.code}-${card.day}.json`;
 }
 
-export async function followupFile() {
-  const card = await buildFollowupCard();
+export async function followupFile(choix = {}) {
+  const card = await buildFollowupCard(choix);
   return { card, file: new File([JSON.stringify(card, null, 2)], followupFileName(card), { type: 'application/json;charset=utf-8' }) };
 }
 
@@ -228,6 +233,49 @@ const CODE_NOTES = {
   interdit: '⏳ Le code n’utilise jamais les lettres I et O, ni les chiffres 0 et 1. Relisez-le.',
   incomplet: '⏳ Code incomplet : KALI- suivi de 4 lettres ou chiffres.',
 };
+
+// Lot AM : à qui la fiche est destinée, et ce que ce choix ajoute. Un même code pour l'enfant, quel que soit le professionnel.
+const POUR_QUI_TEXTES = [
+  ['psy', '🧠 Psychologue', 'Ajoute : les comportements notés, ce qui se passe avant et après, le sommeil et la santé en nombres. Sans les mots de l’enfant.'],
+  ['ortho', '🗣️ Orthophoniste', 'Ajoute : les messages de l’enfant et ceux de l’adulte, les mots de Kalimati les plus dits, les sons travaillés. Sans les comportements.'],
+  ['deux', '👥 Les deux', 'Ajoute les deux détails. À choisir si la même personne suit le comportement et le langage.'],
+];
+
+function choixDuDestinataire(onChange) {
+  const etat = { pour: null, avecMots: true };
+  const note = h('p', { class: 'note', id: 'fiche-pour-note' });
+  const motsBox = h('input', { type: 'checkbox', class: 'fiche-mots', onchange: () => { etat.avecMots = motsBox.checked; void garder(FICHE_MOTS_KEY, etat.avecMots); onChange(); } });
+  motsBox.checked = true;
+  const mots = h('label', { class: 'check fiche-mots-choix' }, motsBox, h('span', {}, 'Joindre la liste des mots les plus dits'));
+  const garder = (cle, valeur) => db.setSetting(cle, valeur).catch((error) => warn('followup_choice_not_saved', error));
+  const boutons = POUR_QUI_TEXTES.map(([id, label]) => h('button', { type: 'button', class: 'fiche-pour-btn', 'data-pour': id, onclick: () => { choisir(id); void garder(FICHE_POUR_KEY, id); onChange(); } }, label));
+  function choisir(id) {
+    etat.pour = id;
+    for (const bouton of boutons) bouton.setAttribute('aria-pressed', String(bouton.dataset.pour === id));
+    note.textContent = POUR_QUI_TEXTES.find(([un]) => un === id)?.[2] || 'Choisissez une personne : la fiche ne porte que ce qui lui est utile.';
+    mots.hidden = !id || id === 'psy';
+  }
+  choisir(null);
+  db.getSettings([FICHE_POUR_KEY, FICHE_MOTS_KEY]).then(([pour, avecMots]) => {
+    motsBox.checked = avecMots !== false;
+    etat.avecMots = motsBox.checked;
+    if (!etat.pour && lirePourQui(pour)) choisir(pour);
+  }).catch((error) => warn('followup_choice_read_failed', error));
+  const box = h('div', { class: 'fiche-pour', role: 'group', 'aria-label': 'Pour qui est cette fiche ?', 'aria-describedby': 'fiche-pour-note' },
+    h('p', { class: 'fiche-pour-titre' }, 'Pour qui est cette fiche ?'), h('div', { class: 'fiche-pour-choix' }, boutons), note, mots);
+  return { box, etat, viser: () => boutons[0].focus() };
+}
+
+// Les mots joints à la fiche, montrés à la famille avant l'envoi.
+async function motsEnvoyes(card) {
+  const mots = card.ortho.detail?.mots;
+  if (!mots) return null;
+  const connus = mots.top.length ? await chargerMotsConnus() : null;
+  const noms = mots.top.map(({ id, n }) => { const nom = nomDuMot(connus, id); return nom ? `${nom} (${n})` : null; }).filter(Boolean);
+  return h('details', { class: 'fiche-mots-vus' }, h('summary', {}, '👀 Voir les mots envoyés'),
+    noms.length ? h('p', {}, noms.join(' · ')) : h('p', {}, 'Aucun mot n’est nommé dans cette fiche.'),
+    mots.famille ? h('p', { class: 'note' }, `Mots ajoutés par votre famille : ${mots.famille}. Ils sont comptés, jamais nommés.`) : null);
+}
 
 export function followupShareBox() {
   const body = h('div', { class: 'stack' });
@@ -249,12 +297,16 @@ export function followupShareBox() {
   let busy = false;
   let codeRead = false; // tant que le code gardé n'est pas relu, une case vide ne veut pas dire « aucun code »
 
+  const vus = h('div', {});
   const invalidate = () => {
     prepared = null;
+    vus.replaceChildren();
     sendBtn.hidden = true;
     saveBtn.hidden = true;
     summary.textContent = '';
   };
+
+  const destinataire = choixDuDestinataire(() => { invalidate(); status.textContent = ''; });
 
   copyBtn.onclick = async () => {
     const code = codeInput.value;
@@ -308,13 +360,19 @@ export function followupShareBox() {
       therapistInput.focus();
       return;
     }
+    if (!destinataire.etat.pour) { // Lot AM : la fiche ne part jamais avec un détail que la famille n'a pas choisi
+      status.textContent = 'Choisissez d’abord pour qui est la fiche.';
+      destinataire.viser();
+      return;
+    }
     busy = true;
     prepareBtn.disabled = true;
     status.textContent = 'Préparation…';
     try {
       if ((codeRead || therapistInput.value) && therapistInput.value !== await getTherapistCode()) await setTherapistCode(therapistInput.value);
-      prepared = await followupFile();
+      prepared = await followupFile({ ...destinataire.etat });
       const { card } = prepared;
+      vus.replaceChildren(await motsEnvoyes(card) || '');
       summary.textContent = `✅ Fiche prête : ${card.goals.length} objectif(s), ${card.totals.scored} essai(s) noté(s), tranche d’âge ${card.ageBand || 'non renseignée'}.`;
       showCode(card.code);
       sendBtn.hidden = false;
@@ -357,16 +415,22 @@ export function followupShareBox() {
 
   body.append(
     h('p', { class: 'note' }, 'Une fiche de suivi pseudonymisée, préparée sur ce téléphone. Le thérapeute la reçoit par fichier ou par le partage du téléphone.'),
+    destinataire.box,
     h('div', { class: 'cab-code-row' }, h('div', { class: 'grow' }, h('small', {}, 'Code de la fiche'), codeInput), copyBtn),
+    h('p', { class: 'note' }, 'Un seul code pour votre enfant : donnez le même au psychologue et à l’orthophoniste.'),
     h('label', { class: 'field' }, 'Code du dossier de votre enfant (donné par le thérapeute)', therapistInput),
     therapistNote,
     h('details', { class: 'cab-privacy' }, h('summary', {}, '🔒 Ce que contient la fiche — et ce qui ne part jamais'),
       h('div', { class: 'stack' },
         h('p', {}, '✅ Contient : tranche d’âge, scores d’autonomie, objectifs travaillés, essais par rôle (psychologue, famille, école/AVS), routines sans aide ou avec rappel, activité orthophonie, journal ABC, dernier score du bilan inspiré de l’ATEC, comptes du carnet des 28 derniers jours (sommeil, santé, repas, école, moments difficiles…), dates des changements notés (santé, école, maison, vacances), objectifs de la période et fiches conseils.'),
+        h('p', {}, '🧠 Pour le psychologue, en plus : les comportements du journal ABC en nombres par semaine, ce qui se passe avant et après, et vos réponses sur son plan.'),
+        h('p', {}, '🗣️ Pour l’orthophoniste, en plus : le nombre de messages par semaine, les mots de Kalimati les plus dits, les sons travaillés, les mesures de quelques minutes, et vos réponses sur son plan.'),
         h('p', {}, '🚫 Ne contient jamais : prénom, nom, ville, photo, voix, date de naissance, texte libre, cahier de vie. Les notes écrites dans le carnet ne partent pas.'),
+        h('p', {}, '🚫 Jamais non plus : l’heure d’un message, une phrase entière, ou un mot que votre famille a ajouté.'),
         h('p', { class: 'note' }, 'La fiche reste un fichier : elle ne part sur internet que si vous choisissez vous-même de l’envoyer. Le code ne révèle aucune identité.'))),
     h('div', { class: 'row wrap' }, prepareBtn, sendBtn, saveBtn),
     summary,
+    vus,
     status);
 
   void refreshCode();
