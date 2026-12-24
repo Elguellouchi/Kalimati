@@ -1,0 +1,161 @@
+{
+ "note": "Quatorzième passage : 5 phrases à refaire et « refroidir ».",
+ "textes": [
+  {
+   "cle": "qdentifricea",
+   "texte": "ندير شوية د معجون د السنان",
+   "dire": "ندير شوية د معجون د السنان",
+   "guide": "\"ndir chwia d ma3joun d s-snan\", I put on a little toothpaste (3 = a clear ع). The s of \"s-snan\" is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8bc0aad4"
+   ],
+   "fr": "Mettre un petit pois de dentifrice"
+  },
+  {
+   "cle": "qdentifriceb",
+   "texte": "ندير شوية د معجون د السنان",
+   "dire": "ندير شويا د معجون د سّنان",
+   "guide": "\"ndir chwia d ma3joun d s-snan\", I put on a little toothpaste (3 = a clear ع). The s of \"s-snan\" is doubled. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-8bc0aad4"
+   ],
+   "fr": "Mettre un petit pois de dentifrice"
+  },
+  {
+   "cle": "qbasa",
+   "texte": "نحك السنان د التحت",
+   "dire": "نحك السنان د لتحت",
+   "guide": "\"n7okk s-snan d l-te7t\", I brush the bottom teeth (7 = a strong breathy ح). The l of \"l-te7t\" is clearly heard, then a single t. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c3e29285"
+   ],
+   "fr": "Brosser les dents du bas (gauche et droite)"
+  },
+  {
+   "cle": "qbasb",
+   "texte": "نحك السنان د التحت",
+   "dire": "نحك سّنان د لْتحت",
+   "guide": "\"n7okk s-snan d l-te7t\", I brush the bottom teeth (7 = a strong breathy ح). The l of \"l-te7t\" is clearly heard, then a single t. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-c3e29285"
+   ],
+   "fr": "Brosser les dents du bas (gauche et droite)"
+  },
+  {
+   "cle": "qbouchea",
+   "texte": "نغسل جناب فمي ونيفي",
+   "dire": "نغسل جناب فمي ونيفي",
+   "guide": "\"neghssel jnab fommi w nifi\", I wash around my mouth and my nose (gh = غ; j as in the French word \"je\"). Normal speed, about two seconds in all. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-68d88e23"
+   ],
+   "fr": "Nettoyer autour de la bouche et du nez"
+  },
+  {
+   "cle": "qboucheb",
+   "texte": "نغسل جناب فمي ونيفي",
+   "dire": "نغسل جْناب فمّي ونيفي",
+   "guide": "\"neghssel jnab fommi w nifi\", I wash around my mouth and my nose (gh = غ; j as in the French word \"je\"). Normal speed, about two seconds in all. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-68d88e23"
+   ],
+   "fr": "Nettoyer autour de la bouche et du nez"
+  },
+  {
+   "cle": "qaidea",
+   "texte": "عاوني عافاك",
+   "dire": "عاونّي عافاك",
+   "guide": "\"3awenni 3afak\", help me please (3 = a clear ع). Stress on -wen-, the n of \"3awenni\" is doubled and held. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-be0347e8"
+   ],
+   "fr": "Aide-moi, s’il te plaît"
+  },
+  {
+   "cle": "qaideb",
+   "texte": "عاوني عافاك",
+   "dire": "عاوني عافاك",
+   "guide": "\"3awenni 3afak\", help me please (3 = a clear ع). Stress on -wen-, the n of \"3awenni\" is doubled and held. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "dit-be0347e8"
+   ],
+   "fr": "Aide-moi, s’il te plaît"
+  },
+  {
+   "cle": "qtroussea",
+   "texte": "ندير لاطروس",
+   "dire": "ندير لاطروس",
+   "guide": "\"ndir la trousse\", I put the pencil case in. \"la trousse\" exactly like the French words \"la trousse\", said in one go, never cut in two. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-2a92d880"
+   ],
+   "fr": "Mettre la trousse"
+  },
+  {
+   "cle": "qtrousseb",
+   "texte": "ندير لاطروس",
+   "dire": "ندير لاتروس",
+   "guide": "\"ndir la trousse\", I put the pencil case in. \"la trousse\" exactly like the French words \"la trousse\", said in one go, never cut in two. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-2a92d880"
+   ],
+   "fr": "Mettre la trousse"
+  },
+  {
+   "cle": "qtroussec",
+   "texte": "ندير لاطروس",
+   "dire": "ندير la trousse",
+   "guide": "\"ndir la trousse\", I put the pencil case in. \"la trousse\" exactly like the French words \"la trousse\", said in one go, never cut in two. One calm sentence, the words follow each other with no pause between them",
+   "groupe": "phrasefr",
+   "son": false,
+   "ids": [
+    "dit-2a92d880"
+   ],
+   "fr": "Mettre la trousse"
+  },
+  {
+   "cle": "qrefroidira",
+   "texte": "نبرّد",
+   "dire": "نبرّد",
+   "guide": "\"nberred\", I cool something down. The r is doubled and rolled, stress on -berr-; never \"nbred\". One single breath, no gap inside the word",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "w-actions-refroidir"
+   ],
+   "fr": "Refroidir"
+  },
+  {
+   "cle": "qrefroidirb",
+   "texte": "نبرّد",
+   "dire": "نْبرّد",
+   "guide": "\"nberred\", I cool something down. The r is doubled and rolled, stress on -berr-; never \"nbred\". One single breath, no gap inside the word",
+   "groupe": "phrase",
+   "son": false,
+   "ids": [
+    "w-actions-refroidir"
+   ],
+   "fr": "Refroidir"
+  }
+ ]
+}
