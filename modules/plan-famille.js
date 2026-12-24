@@ -1,4 +1,4 @@
-// plan-famille.js — Lot AM (v11.08) : chez la famille, ce que le psychologue et l'orthophoniste ont ajouté à leur plan.
+// plan-famille.js — Lot AM (v11.09) : chez la famille, ce que le psychologue et l'orthophoniste ont ajouté à leur plan.
 // Rôle : le même texte dans l'aperçu du plan reçu et sur l'accueil adulte ; une question par jour et par plan (« Oui / Un peu / Pas aujourd'hui »).
 // Dépendances : db.js, util.js, languages.js, error-log.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-mots-arabe.js, deux-touchers.js, visuals.js, data.js.
 // API exportée : lignesDuPlan, garderPlanPro, remplirPlansPro.

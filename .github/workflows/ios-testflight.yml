@@ -108,7 +108,7 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          KALIMATI_BUILD_NUMBER: 1108.${{ github.run_number }}
+          KALIMATI_BUILD_NUMBER: 1109.${{ github.run_number }}
         run: bundle exec fastlane ios testflight_kalimati
       - name: Effacer la clé
         if: always()

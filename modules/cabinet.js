@@ -1,5 +1,5 @@
 // cabinet.js — Espace thérapeute (psychologue / orthophoniste).
-// v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.08 (Lot AM) : deux espaces, Psy et orthophoniste, sur les mêmes dossiers (cabinet-espaces.js).
+// v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.09 (Lot AM) : deux espaces, Psy et orthophoniste, sur les mêmes dossiers (cabinet-espaces.js).
 // Lot Pro : le cabinet reste 100 % hors ligne ; l'Espace Pro Cloud n'agit que sur toucher explicite.
 // Dépendances : db.js, util.js, goals.js, followup-schema.js, followup.js, meme-enfant.js, pro-auth.js, pro-cabinet.js, admin-dashboard.js, deux-touchers.js, cabinet-espaces.js, cabinet-psy.js, cabinet-ortho.js, cabinet-echelle.js, cabinet-feuille.js.
 // API exportée : cabinetScreen.

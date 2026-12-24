@@ -1,4 +1,4 @@
-// cabinet-plan-ajout.js — Lot AM (v11.08) : dans le plan pour la famille, ce que le psychologue ou l'orthophoniste ajoute aux objectifs et aux fiches conseils.
+// cabinet-plan-ajout.js — Lot AM (v11.09) : dans le plan pour la famille, ce que le psychologue ou l'orthophoniste ajoute aux objectifs et aux fiches conseils.
 // Dépendances : util.js, plan-pro.js, fiche-detail.js, mots-connus.js, error-log.js.
 // API exportée : ajoutDuPlan.
 // État partagé : aucun (le panneau du plan garde les choix, plan-draft.js les range).

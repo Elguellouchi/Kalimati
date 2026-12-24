@@ -1,4 +1,4 @@
-// textes-ar-12.js — Lot AM (v11.08) : Espace Psy, Espace orthophoniste, choix du destinataire de la fiche (partie 12 sur 12).
+// textes-ar-12.js — Lot AM (v11.09) : Espace Psy, Espace orthophoniste, choix du destinataire de la fiche (partie 12 sur 12).
 // Dépendances : aucune.
 // API exportée : TEXTES (texte français, texte arabe, et texte darija quand il est différent ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
@@ -31,7 +31,7 @@ export const TEXTES = [
   ["La fiche reçue n'a pas ce détail", 'الورقة المستلمة لا تحتوي على هذه التفاصيل'],
   ["La famille choisit pour qui est la fiche. Demandez-lui de toucher « Psychologue » dans Progrès › Partage avec le thérapeute, puis d'envoyer une nouvelle fiche.", 'الأسرة تختار لمن هذه الورقة. اطلبوا منها الضغط على «الأخصائي النفسي» في التقدم › المشاركة مع الأخصائي، ثم إرسال ورقة جديدة.'],
   ["La famille choisit pour qui est la fiche. Demandez-lui de toucher « Orthophoniste » dans Progrès › Partage avec le thérapeute, puis d'envoyer une nouvelle fiche.", 'الأسرة تختار لمن هذه الورقة. اطلبوا منها الضغط على «أخصائي النطق» في التقدم › المشاركة مع الأخصائي، ثم إرسال ورقة جديدة.'],
-  ["Une fiche faite avant la version 11.08 n'a jamais ce détail. Le reste du dossier se lit comme avant.", 'الورقة المحضرة قبل النسخة 11.08 لا تحتوي أبدا على هذه التفاصيل. باقي الملف يُقرأ كما كان.'],
+  ["Une fiche faite avant la version 11.09 n'a jamais ce détail. Le reste du dossier se lit comme avant.", 'الورقة المحضرة قبل النسخة 11.09 لا تحتوي أبدا على هذه التفاصيل. باقي الملف يُقرأ كما كان.'],
   ['Le détail de cet espace vient de la fiche du {0}. La dernière fiche, du {1}, ne le porte pas.', 'تفاصيل هذا الفضاء من ورقة يوم {0}. آخر ورقة، يوم {1}، لا تحتوي عليها.'],
   ['pas encore noté', 'لم يُسجل بعد'],
   ['Pas encore noté.', 'لم يُسجل بعد.'],

@@ -1,4 +1,4 @@
-// fiche-detail.js — Lot AM (v11.08) : le détail joint à la fiche, pour l'Espace Psy et pour l'Espace orthophoniste.
+// fiche-detail.js — Lot AM (v11.09) : le détail joint à la fiche, pour l'Espace Psy et pour l'Espace orthophoniste.
 // Rôle : compter (chez la famille), puis relire champ par champ (chez le professionnel). Module pur : ni écran, ni base, ni réseau.
 // Dépendances : brief-data.js (semaines), carnet.js (comptes du carnet).
 // API exportée : COMPORTEMENTS, AVANT, APRES, CONTEXTES, REMPLACEMENTS, MOMENTS, LIEUX, FONCTIONS_MOTS, SITUATIONS, TYPES_MOTS, SONS, PLACES_SON,

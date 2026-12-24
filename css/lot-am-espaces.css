@@ -1,4 +1,4 @@
-/* Lot AM (v11.08) : Espace Psy, Espace orthophoniste, plan reçu par la famille, choix du destinataire de la fiche. Aucun rouge. */
+/* Lot AM (v11.09) : Espace Psy, Espace orthophoniste, plan reçu par la famille, choix du destinataire de la fiche. Aucun rouge. */
 :root { --esp-a: #2F6F9F; --esp-b: #C77A1B; }
 @media (prefers-color-scheme: dark) { :root { --esp-a: #4E8FC4; --esp-b: #C98A34; } }
 :root[data-theme="contraste"] { --esp-a: #4E8FC4; --esp-b: #C98A34; }

@@ -1,6 +1,6 @@
 // Fichier : modules/cabinet-plan.js
 // Rôle : Lot X — envoyer un plan depuis le cabinet et recevoir/appliquer un plan côté famille.
-// Version : v10.93 (Lot X, L X-14, L X-15, L X-17) ; v11.08 (Lot AM) : plan du psychologue et plan de l'orthophoniste côte à côte.
+// Version : v10.93 (Lot X, L X-14, L X-15, L X-17) ; v11.09 (Lot AM) : plan du psychologue et plan de l'orthophoniste côte à côte.
 // Dépendances : db.js, util.js, languages.js, error-log.js, backup.js (deliverBackup), focus-goals.js, plan-file.js,
 //   tips-cards.js, brief-i18n.js, section-i18n.js (titres des objectifs), deux-touchers.js, ecran-arabe.js, plan-pro.js, plan-famille.js, mots-connus.js.
 // API exportée : sendPlanButton, planImportBox.

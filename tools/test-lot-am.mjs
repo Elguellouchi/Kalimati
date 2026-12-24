@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Lot AM (v11.08) : Espace Psy, Espace orthophoniste, et le partage par une fiche pseudonymisée (un seul code KALI par enfant).
+ * Lot AM (v11.09) : Espace Psy, Espace orthophoniste, et le partage par une fiche pseudonymisée (un seul code KALI par enfant).
  * Les nombres attendus sont comptés à la main sur un petit enfant inventé. Aucun écran ici : ils sont ouverts dans tools/e2e/lot-am-espaces.spec.mjs.
  */
 import assert from 'node:assert/strict';

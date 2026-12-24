@@ -1,4 +1,4 @@
-// plan-pro.js — Lot AM (v11.08) : ce que le psychologue ou l'orthophoniste ajoute au plan de la famille, en plus des objectifs et des fiches conseils.
+// plan-pro.js — Lot AM (v11.09) : ce que le psychologue ou l'orthophoniste ajoute au plan de la famille, en plus des objectifs et des fiches conseils.
 // Rôle : listes fermées, contrôle, et textes en français, darija (deux écritures) et arabe. Module pur : ni écran, ni base, ni réseau.
 // Dépendances : fiche-detail.js (listes d'identifiants).
 // API exportée : PRO_PLANS_KEY, PRO_ANSWERS_KEY, MESSAGES, AIDES_AVANT, AIDES_APRES, FOIS, MINUTES, REVOIR_SEMAINES, JOURS_OBSERVES, MAX_MOTS, PLAN_PRO_TEXT,

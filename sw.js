@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v11-08';
+const CACHE_VERSION = 'v11-09';
 const TRIAL = /(^|\/)essai(?:\/|$)/.test(self.location.pathname);
 const CACHE = TRIAL ? `kalimati-essai-${CACHE_VERSION}` : `kalimati-${CACHE_VERSION}`;
 const FILES = [
@@ -125,7 +125,7 @@ const FILES = [
   './modules/plan-file.js', './modules/cabinet-plan.js',
   // Lot AA (v10.95) : actions du cabinet, préparation du plan pour la famille et brouillons locaux.
   './css/lot-aa-plan.css', './modules/cabinet-hub-actions.js', './modules/plan-draft.js', './modules/cabinet-plan-picker.js',
-  // Lot AM (v11.08) : Espace Psy, Espace orthophoniste, et le plan de chacun chez la famille.
+  // Lot AM (v11.09) : Espace Psy, Espace orthophoniste, et le plan de chacun chez la famille.
   './css/lot-am-espaces.css', './modules/fiche-detail.js', './modules/fiche-famille.js', './modules/plan-pro.js', './modules/plan-famille.js', './modules/mots-connus.js',
   './modules/cabinet-espaces.js', './modules/cabinet-psy.js', './modules/cabinet-ortho.js', './modules/cabinet-plan-ajout.js', './modules/cabinet-echelle.js', './modules/cabinet-feuille.js',
   // v9.14 : voix des 7 Amis (Shimmer)

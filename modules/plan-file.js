@@ -1,6 +1,6 @@
 // Fichier : modules/plan-file.js
 // Rôle : Lot X — petit fichier « plan » entre le cabinet et la famille (objectifs de période + fiches).
-// Version : v10.93 (Lot X, L X-14) ; v11.08 (Lot AM) : version 2 du plan, seulement quand un professionnel ajoute un soutien ou un exercice.
+// Version : v10.93 (Lot X, L X-14) ; v11.09 (Lot AM) : version 2 du plan, seulement quand un professionnel ajoute un soutien ou un exercice.
 // Dépendances : goals.js, focus-goals.js, tips-cards.js, plan-pro.js, fiche-detail.js, util.js (dates).
 // API exportée : PLAN_KIND, PLAN_VERSION, PLAN_VERSION_PRO, buildPlan, readPlan, planFileName, applyPlanLists.
 // État partagé : aucun.

@@ -1,5 +1,5 @@
 // followup.js — Fiche de suivi pour le thérapeute : construite uniquement sur ce téléphone, sur toucher explicite.
-// v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.08 (Lot AM) : la famille choisit pour qui est la fiche ; chacun reçoit le détail utile à son métier.
+// v10.62 : en-tête LCode-20 ajouté (Lot 17). v11.09 (Lot AM) : la famille choisit pour qui est la fiche ; chacun reçoit le détail utile à son métier.
 // Dépendances : db.js, util.js, aba.js, progress.js, spaces.js, atec.js, backup.js, brief-data.js, followup-schema.js, fiche-famille.js, mots-connus.js, error-log.js.
 // API exportée : getFollowupCode, getTherapistCode, setTherapistCode, cardCode, buildFollowupCard, followupFileName, followupFile, readFollowupFile, followupShareBox.
 // État partagé : aucun.
@@ -137,7 +137,7 @@ function atecSummary(atecLatest, atecFirst) {
   } : null;
 }
 
-// `pour` : psy, ortho ou deux (Lot AM). Sans ce choix, la fiche ne porte que les chiffres généraux, comme avant la 11.08.
+// `pour` : psy, ortho ou deux (Lot AM). Sans ce choix, la fiche ne porte que les chiffres généraux, comme avant la 11.09.
 export async function buildFollowupCard({ pour = null, avecMots = true } = {}) {
   const [evaluated, abcLogs, orthoLogs, scheduleLogs, atecHistory, code, carnet, focus, pinned] = await Promise.all([
     evaluateAll(),

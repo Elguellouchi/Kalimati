@@ -1,4 +1,4 @@
-// cabinet-espaces.js — Lot AM (v11.08) : les deux espaces du cabinet, Psy et orthophoniste. Mêmes dossiers, même code par enfant, deux regards.
+// cabinet-espaces.js — Lot AM (v11.09) : les deux espaces du cabinet, Psy et orthophoniste. Mêmes dossiers, même code par enfant, deux regards.
 // Rôle : quel espace est ouvert, le bouton pour changer, et les petites pièces communes (comparaison, tableau, graphique, choix gardés).
 // Dépendances : util.js, fiche-detail.js, profile-data.js, brief-data.js, followup-schema.js, error-log.js.
 // API exportée : ESPACES, espaceOuvert, ouvrirEspace, bascule, comparaison, comparaisonCourte, semaineEnCours, paires, ligneBilan, barresSemaines, sansDetail, pastilles, choixGarde, essaisPlan, partieRepliee.
@@ -71,7 +71,7 @@ export function sansDetail(role) {
     h('p', {}, role === 'psy'
       ? 'La famille choisit pour qui est la fiche. Demandez-lui de toucher « Psychologue » dans Progrès › Partage avec le thérapeute, puis d’envoyer une nouvelle fiche.'
       : 'La famille choisit pour qui est la fiche. Demandez-lui de toucher « Orthophoniste » dans Progrès › Partage avec le thérapeute, puis d’envoyer une nouvelle fiche.'),
-    h('p', { class: 'note' }, 'Une fiche faite avant la version 11.08 n’a jamais ce détail. Le reste du dossier se lit comme avant.'));
+    h('p', { class: 'note' }, 'Une fiche faite avant la version 11.09 n’a jamais ce détail. Le reste du dossier se lit comme avant.'));
 }
 
 export const pastilles = (lignes, vide = 'pas encore noté') => (lignes.length

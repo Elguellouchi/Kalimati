@@ -1,4 +1,4 @@
-// fiche-famille.js — Lot AM (v11.08) : chez la famille, prépare le détail de la fiche pour la personne choisie (psychologue, orthophoniste, ou les deux).
+// fiche-famille.js — Lot AM (v11.09) : chez la famille, prépare le détail de la fiche pour la personne choisie (psychologue, orthophoniste, ou les deux).
 // Dépendances : db.js, data.js, lexique-core.js, lexique-data.js (à la demande), utterance-log.js, utterance-stats.js, measure-session.js, fiche-detail.js, plan-pro.js, languages.js.
 // API exportée : FICHE_POUR_KEY, FICHE_MOTS_KEY, POUR_QUI, lirePourQui, motsDeLaFiche, detailsPourLaFiche.
 // État partagé : aucun. Réglages « ficheFor » (pour qui) et « ficheWords » (liste des mots jointe ou non).

@@ -1,4 +1,4 @@
-// cabinet-feuille.js — Lot AM (v11.08) : la page A4 de chaque espace, à garder dans le dossier papier ou à lire en réunion.
+// cabinet-feuille.js — Lot AM (v11.09) : la page A4 de chaque espace, à garder dans le dossier papier ou à lire en réunion.
 // Dépendances : util.js, impression.js, cabinet-psy.js, cabinet-ortho.js, cabinet-espaces.js, ex-abc.js.
 // API exportée : imprimerEspace.
 // État partagé : aucun. Journal erreurs : aucun (impression.js journalise ses refus).

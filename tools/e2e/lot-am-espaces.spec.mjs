@@ -1,4 +1,4 @@
-// Lot AM (v11.08) : de la famille au psychologue et à l'orthophoniste, puis le plan qui revient. La vraie application, un enfant inventé.
+// Lot AM (v11.09) : de la famille au psychologue et à l'orthophoniste, puis le plan qui revient. La vraie application, un enfant inventé.
 // Aucun compte, aucune requête vers un serveur : la fiche et le plan passent par des fichiers, comme dans la vie.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';

@@ -1,6 +1,6 @@
 // Fichier : modules/cabinet-plan-picker.js
 // Rôle : Lot AA — préparer le plan envoyé à la famille depuis le dossier (choix des objectifs et fiches).
-// Version : v10.95 (Lot AA, L AA-03 à L AA-05) ; v11.08 (Lot AM) : ce que l'espace ouvert (Psy ou orthophoniste) ajoute au plan.
+// Version : v10.95 (Lot AA, L AA-03 à L AA-05) ; v11.09 (Lot AM) : ce que l'espace ouvert (Psy ou orthophoniste) ajoute au plan.
 // Dépendances : db.js, util.js, languages.js, error-log.js, goals.js, focus-goals.js,
 //   tips-cards.js, brief-i18n.js, plan-draft.js, cabinet-plan.js, cabinet-plan-ajout.js, cabinet-espaces.js, section-i18n.js (titres des objectifs).
 // API exportée : planPanel, forgetPlanDraft, movePlanDraft.

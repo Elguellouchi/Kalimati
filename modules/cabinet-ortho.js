@@ -1,4 +1,4 @@
-// cabinet-ortho.js — Lot AM (v11.08) : l'Espace orthophoniste d'un dossier. Messages, mots, phrases, mesures courtes et sons travaillés.
+// cabinet-ortho.js — Lot AM (v11.09) : l'Espace orthophoniste d'un dossier. Messages, mots, phrases, mesures courtes et sons travaillés.
 // Dépendances : util.js, cabinet-espaces.js, fiche-detail.js, followup-schema.js, mots-connus.js, languages.js, error-log.js.
 // API exportée : bilanOrtho, communicationTab, sonsTab.
 // État partagé : aucun.

@@ -1,4 +1,4 @@
-// mots-connus.js — Lot AM (v11.08) : du numéro d'un mot de Kalimati à son nom, dans les trois écritures.
+// mots-connus.js — Lot AM (v11.09) : du numéro d'un mot de Kalimati à son nom, dans les trois écritures.
 // Sert à la famille (mots joints à la fiche, mots du plan) et au cabinet (mots reçus, mots à choisir). Aucune carte de la famille n'est lue.
 // Dépendances : data.js, lexique-core.js, languages.js, ecran-arabe.js ; lexique-data.js chargé à la demande.
 // API exportée : chargerMotsConnus, nomDuMot, MOTS_NEUTRES.

@@ -1,4 +1,4 @@
-// cabinet-echelle.js — Lot AM (v11.08) : l'échelle à cinq marches d'un objectif, remplie par le professionnel, de séance en séance.
+// cabinet-echelle.js — Lot AM (v11.09) : l'échelle à cinq marches d'un objectif, remplie par le professionnel, de séance en séance.
 // Cinq marches, de « bien moins que prévu » à « bien mieux que prévu ». L'attendu se décide avec la famille ; aucun calcul, aucune note globale.
 // Dépendances : util.js, goals.js, followup-schema.js, error-log.js.
 // API exportée : echelleBox, noterMarche, MARCHES.

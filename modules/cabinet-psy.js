@@ -1,4 +1,4 @@
-// cabinet-psy.js — Lot AM (v11.08) : l'Espace Psy d'un dossier. Ce que la famille a noté sur les comportements, et la lecture du psychologue.
+// cabinet-psy.js — Lot AM (v11.09) : l'Espace Psy d'un dossier. Ce que la famille a noté sur les comportements, et la lecture du psychologue.
 // Dépendances : util.js, cabinet-espaces.js, fiche-detail.js, followup-schema.js, ex-abc.js (mots du journal), error-log.js.
 // API exportée : bilanPsy, comportementsTab.
 // État partagé : aucun. La lecture du psychologue est rangée dans le dossier (record.pro.lectures), sur cet appareil seulement.

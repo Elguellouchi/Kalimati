@@ -1,4 +1,4 @@
-# Lot AM — Espace Psy et Espace orthophoniste (v11.08)
+# Lot AM — Espace Psy et Espace orthophoniste (v11.09)
 
 Demande d'Aziz (24/12/2026, 11:04) : créer l'espace du psychologue et celui de l'orthophoniste, d'après les meilleures applications et les études, « avec le même modèle de partage avec un pseudo anonyme par enfant ».
 
@@ -63,4 +63,4 @@ Aucun.
 
 ## Questions pour Aziz
 1. Qui peut essayer l'Espace Psy et l'Espace orthophoniste avant la mise en ligne ?
-2. Mise en ligne de la 11.08 : rien ne part sans un nouveau oui.
+2. Mise en ligne de la 11.09 : rien ne part sans un nouveau oui.
