@@ -267,7 +267,7 @@ export const TEXTES = [
   ["{0}/4 semaines","{0}/4 أسابيع"],
   ["{0} réussites de suite · {1}/{2} jours","{0} نجاحات متتالية · {1}/{2} أيام"],
   ["{0}/{1} jours","{0}/{1} أيام"],
-  ["🗣️ Orthophoniste","🗣️ أخصائي النطق"],
+  ["🗣️ Orthophoniste","🗣️ أخصائي النطق","🗣️ الأرطوفونيست"],
   ["{0} : changement « {1} » = {2}","{0}: تغيير «{1}» = {2}"],
   ["nouveau calcul","حساب جديد"],
   ["Automatique","تلقائي"],

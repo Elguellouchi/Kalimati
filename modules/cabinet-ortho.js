@@ -80,7 +80,7 @@ export function communicationTab({ card }) {
   const { semaines, fonctions, situations, phrases, maintenant: m, avant: a } = detail;
   if (!detail.journal) return [h('section', { class: 'card-box' }, journalCoupe()), mesuresBox(detail.mesures)];
   return [
-    h('p', { class: 'note esp-regle' }, `Touchers comptés par l’application sur 28 jours${detail.langue ? `, en ${langInfo(detail.langue).name}` : ''}. Un message dit à voix haute, sans la grille, n’est pas compté.`),
+    h('p', { class: 'note esp-regle' }, `Touchers comptés par l’application sur 28 jours${detail.langue ? `, langue : ${langInfo(detail.langue).name}` : ''}. Un message dit à voix haute, sans la grille, n’est pas compté.`),
     semaines.length ? h('section', { class: 'card-box' }, barresSemaines({
       titre: 'Messages par semaine',
       semaines: semaines.map((row) => row.week),

@@ -134,4 +134,4 @@
 }
 /* Bouton d'une ligne de la file active : sans fond, Safari et le navigateur de l'ordinateur y mettaient leur gris. */
 button.cab-history-row { width: 100%; min-height: 44px; align-items: center; text-align: start; border-width: 0 0 1px; background: transparent; color: inherit; font-family: inherit; }
-.plan-pro .btn.plan-pro-retirer { border-color: transparent; padding-inline: 0; color: var(--muted); text-decoration: underline; background: transparent; box-shadow: none; }
+:root .plan-pro .btn.plan-pro-retirer { border-color: transparent; padding-inline: 0; color: var(--muted); text-decoration: underline; background: transparent; box-shadow: none; }

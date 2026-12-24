@@ -110,7 +110,7 @@ export const TEXTES = [
   ['Jour', 'اليوم'], ['Enfant, par minute', 'الطفل، في الدقيقة'], ['Adulte, par minute', 'الكبير، في الدقيقة'],
   ["Comparez la maison avec la maison, et une activité avec la même activité. D'un lieu à l'autre, les nombres changent beaucoup.", 'قارنوا البيت بالبيت، والنشاط بالنشاط نفسه. تتغير الأرقام كثيرا من مكان إلى آخر.'],
   ["Touchers comptés par l'application sur 28 jours. Un message dit à voix haute, sans la grille, n'est pas compté.", 'لمسات يحسبها التطبيق خلال 28 يوما. الرسالة المنطوقة بدون الشبكة لا تُحسب.'],
-  ["Touchers comptés par l'application sur 28 jours, en {0}. Un message dit à voix haute, sans la grille, n'est pas compté.", 'لمسات يحسبها التطبيق خلال 28 يوما، اللغة: {0}. الرسالة المنطوقة بدون الشبكة لا تُحسب.'],
+  ["Touchers comptés par l'application sur 28 jours, langue : {0}. Un message dit à voix haute, sans la grille, n'est pas compté.", 'لمسات يحسبها التطبيق خلال 28 يوما، اللغة: {0}. الرسالة المنطوقة بدون الشبكة لا تُحسب.'],
   ['Messages par semaine', 'الرسائل كل أسبوع'], ['Adulte qui montre', 'الكبير يشير'],
   ["Par jour utilisé : {0} messages de l'enfant. Les 28 jours d'avant : {1}.", 'رسائل الطفل في كل يوم استعمال: {0}. 28 يوما التي سبقت: {1}.'],
   ["L'application ne voit pas la main qui touche. Un adulte qui aide sans ouvrir « Montrer » compte comme l'enfant.", 'التطبيق لا يرى اليد التي تلمس. الكبير الذي يساعد بدون فتح «أشير» يُحسب مثل الطفل.'],
