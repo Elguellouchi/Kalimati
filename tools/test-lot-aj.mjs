@@ -72,6 +72,11 @@ for (const [id, texte] of Object.entries(livre.dr)) {
 for (const id of A_REFAIRE) assert.ok(coupes.includes(id), `${id} est réparé : le retirer de la liste`);
 assert.equal(defaut('حرف الحاء', [0.31, 0]), 'trop court pour son texte'); assert.equal(defaut('عالي', [0.42, 0.68]), 'coupé net à la fin'); assert.equal(defaut('حرف الباء', [1.4, 0]), '');
 assert.equal(defaut('موتو', [0.6, 0, 1.13]), 'mot coupé en deux'); assert.equal(defaut('طلب المساعدة', [1.5, 0, 0.79]), '', 'un silence entre deux mots est normal');
+// 24/12 (Aziz : « travaille sur les 600 anciennes phrases [qui] ont encore un silence au milieu ») : une phrase sans virgule ni point au milieu ne s'arrête
+// pas plus d'une demi-seconde. Un son qu'il a accepté reste comme il l'a entendu. Pour raccourcir : tools/raccourcir-silences.py, sans recompresser la voix.
+const acceptes = JSON.parse(read('tools/sons-valides.json'));
+const longs = Object.entries(livre.dr).filter(([id, texte]) => !acceptes[id] && /\S\s+\S/.test(texte) && !/[،,.:؛؟?!…]\s*\S/.test(texte) && mesures[id][3] > 0.5).map(([id]) => id);
+assert.deepEqual(longs, [], 'silence trop long au milieu : python3 tools/raccourcir-silences.py');
 ok(`L AJ-06 — ${Object.keys(livre.dr).length} sons darija mesurés, ${coupes.length} défauts connus en attente d’un nouveau son, aucun autre`);
 
 assert.match(read('sw.js'), /\.\/modules\/lettres-arabe\.js/);
