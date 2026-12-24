@@ -76,7 +76,8 @@ for (const lang of ['fr', 'ar']) {
     await start(page, lang);
     await page.locator(TALK).dispatchEvent('click');
     await expect(cards(page).first()).toBeVisible();
-    for (let i = 0; i < 3; i += 1) {
+    // 11.07 : une vraie phrase (« Je veux » + « Encore »), plus « Je veux Oui Non ».
+    for (const i of [0, 3]) {
       await cards(page).nth(i).click();
       await page.waitForTimeout(500);
     }
