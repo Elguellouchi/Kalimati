@@ -15,6 +15,7 @@ import { cp, lstat, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:f
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FILES, DIRS, checkSite, isPublished, requireSource } from './site-files.mjs';
+import { fairePaquets } from './paquets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEXT_FILE = /\.(?:html?|js|mjs|css|json|webmanifest|svg|xml|txt|csv)$/i;
@@ -59,6 +60,8 @@ for (const name of FILES) await cp(resolve(ROOT, name), resolve(appDir, name), {
 for (const name of DIRS) await cp(resolve(ROOT, name), resolve(appDir, name), { recursive: true, filter: noLinks });
 await normalizeTree(appDir);
 const checked = await checkSite(appDir);
+// Version légère (11.13) : les paquets se font en dernier, sur les fichiers tels qu'ils partent.
+const paquets = fairePaquets(appDir);
 
 if (mode === 'preview') {
   // Page d'accueil de l'aperçu : renvoie vers /essai/ (aucun script, aucune requête externe).
@@ -79,4 +82,4 @@ if (mode === 'preview') {
 `);
 }
 
-console.log(`Kalimati pour Vercel (${mode}) : ${out} — ${checked} fichiers hors ligne, sons et images vérifiés`);
+console.log(`Kalimati pour Vercel (${mode}) : ${out} — ${checked} fichiers hors ligne, sons et images vérifiés${paquets ? `, ${paquets.sons} sons identiques dans ${paquets.paquets} paquets (${paquets.empreinte})` : ', sans paquets'}`);

@@ -318,15 +318,15 @@ for (const file of ['./css/lot-aa-plan.css', './modules/cabinet-hub-actions.js',
   assert.ok(sw.includes(`'${file}'`), `${file} dans le précache`);
 }
 assert.ok(read('index.html').includes('css/lot-aa-plan.css'), 'feuille de style du plan chargée');
-assert.equal(APP_VERSION, 'v11.12');
-assert.equal(CACHE_VERSION, 'kalimati-v11-12');
-assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-12');
-assert.match(sw, /const CACHE_VERSION = 'v11-12';/);
-assert.equal(JSON.parse(raw('package.json')).version, '11.12');
+assert.equal(APP_VERSION, 'v11.13');
+assert.equal(CACHE_VERSION, 'kalimati-v11-13');
+assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-13');
+assert.match(sw, /const CACHE_VERSION = 'v11-13';/);
+assert.equal(JSON.parse(raw('package.json')).version, '11.13');
 const testCmd = JSON.parse(raw('package.json')).scripts.test;
 assert.ok(testCmd.includes('node tools/test-lot-aa.mjs'));
 assert.ok(testCmd.indexOf('tools/test-lot-aa.mjs') < testCmd.indexOf('audit-zero-red.mjs'));
 assert.match(read('modules/pro-cabinet.js'), /proSignUp/);
-ok('L AA-14 — tests branchés, fichiers précachés, version 11.12 alignée, tailles respectées');
+ok('L AA-14 — tests branchés, fichiers précachés, version 11.13 alignée, tailles respectées');
 
 console.log(`✅ Lot AA : ${passed} paquets de contrôles réussis.`);

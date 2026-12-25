@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fairePaquets } from '../paquets.mjs';
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPES = {
@@ -23,6 +24,24 @@ export function publier(nom, { source = RACINE, mode = 'production' } = {}) {
   return path.join(source, sortie);
 }
 
+// La version d'après : le même site publié, avec un autre numéro et les fichiers changés par `change(lire, ecrire)`.
+export function versionSuivante(dossier, nom, point, change = () => {}) {
+  const sortie = path.join(path.dirname(dossier), `.vercel-site-e2e-${nom}`);
+  fs.rmSync(sortie, { recursive: true, force: true });
+  fs.cpSync(dossier, sortie, { recursive: true });
+  const lire = (rel) => fs.readFileSync(path.join(sortie, rel));
+  const ecrire = (rel, corps) => fs.writeFileSync(path.join(sortie, rel), corps);
+  const remplacer = (rel, ...paires) => ecrire(rel, paires.reduce((texte, [avant, apres]) => texte.replace(avant, apres), lire(rel).toString('utf8')));
+  const tiret = `v${point.replaceAll('.', '-')}`;
+  remplacer('sw.js', [/const EMPREINTE = '[^']*'/, "const EMPREINTE = ''"], [/const CACHE_VERSION = '[^']*'/, `const CACHE_VERSION = '${tiret}'`]);
+  remplacer('modules/demarrage.js', ['const GROUPE = true;', 'const GROUPE = false;']);
+  remplacer('modules/version.js', [/v\d+\.\d+(?=')/, `v${point}`], [/kalimati-v[\d-]+/, `kalimati-${tiret}`], [/kalimati-essai-v[\d-]+/, `kalimati-essai-${tiret}`]);
+  remplacer('index.html', [/(name="kalimati-version" content=")[^"]+/, `$1v${point}`]);
+  change(lire, ecrire);
+  if (!fairePaquets(sortie)) throw new Error('version suivante : paquets non faits');
+  return sortie;
+}
+
 // Une ancienne version du dépôt, dans un dossier à part.
 export function ancienneVersion(commit, dossier) {
   if (!fs.existsSync(path.join(dossier, 'sw.js'))) {
@@ -35,6 +54,13 @@ export function ancienneVersion(commit, dossier) {
     fs.rmSync(archive);
   }
   return dossier;
+}
+
+// Les en-têtes de vercel.json de la version servie : le navigateur garde, ou redemande, comme sur le vrai site.
+const regles = new Map();
+function reglesDe(dossier, adresse) {
+  if (!regles.has(dossier)) regles.set(dossier, JSON.parse(fs.readFileSync(path.join(path.dirname(dossier), 'vercel.json'), 'utf8')).headers.map(({ source, has = [], headers }) => [new RegExp(`^${source}$`), has, headers]));
+  return Object.fromEntries(regles.get(dossier).filter(([source, has]) => source.test(adresse.pathname) && has.every(({ key }) => adresse.searchParams.has(key))).flatMap(([, , headers]) => headers.map(({ key, value }) => [key, value])));
 }
 
 export async function ouvrirSite(dossier, { port = 0, hote = '127.0.0.1' } = {}) {
@@ -53,7 +79,7 @@ export async function ouvrirSite(dossier, { port = 0, hote = '127.0.0.1' } = {})
     if (!fichier.startsWith(site.dossier) || !fs.existsSync(fichier) || !fs.statSync(fichier).isFile()) { ligne.code = 404; res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('absent'); return; }
     const corps = fs.readFileSync(fichier);
     const etag = `"${createHash('md5').update(corps).digest('hex')}"`;
-    const entetes = { 'Content-Type': TYPES[path.extname(fichier)] || 'application/octet-stream', 'Cache-Control': /(^|\/)(sw\.js|index\.html|manifest\.webmanifest)$/.test(chemin) ? 'no-cache' : 'public, max-age=0, must-revalidate', ETag: etag, 'Accept-Ranges': 'bytes' };
+    const entetes = { 'Content-Type': TYPES[path.extname(fichier)] || 'application/octet-stream', 'Cache-Control': 'public, max-age=0, must-revalidate', ...reglesDe(site.dossier, adresse), ETag: etag, 'Accept-Ranges': 'bytes' };
     if (req.headers['if-none-match'] === etag) { ligne.code = 304; res.writeHead(304, entetes); res.end(); return; }
     const plage = /^bytes=(\d+)-(\d*)$/.exec(ligne.plage);
     if (plage) {

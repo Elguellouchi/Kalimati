@@ -16,6 +16,9 @@ const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${er
 let registration = null;
 let applying = false;
 let reloadPending = false;
+// Version légère (11.13) : chaque recherche est une demande au site. Le navigateur en fait une à l'ouverture ; ensuite, une par heure suffit.
+const RECHERCHE_MS = 3600000;
+let derniereRecherche = Date.now();
 
 function activateWaiting() {
   if (!registration?.waiting || applying) return;
@@ -46,7 +49,9 @@ export function startAppUpdateWatch() {
     registration = reg;
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        if (navigator.onLine !== false) reg.update().catch((error) => noter('service_worker_update_failed', error));
+        if (navigator.onLine === false || Date.now() - derniereRecherche < RECHERCHE_MS) return;
+        derniereRecherche = Date.now();
+        reg.update().catch((error) => { derniereRecherche = 0; noter('service_worker_update_failed', error); });
         return;
       }
       if (reloadPending) {

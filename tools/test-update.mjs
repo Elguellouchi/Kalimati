@@ -97,6 +97,24 @@ async function startHarness() {
   assert.equal(app.reloads(), 1, 'le rechargement différé a lieu au prochain passage en arrière-plan');
 }
 
+// 2 bis. Version légère (11.13) : revenir dans l'application ne redemande pas sw.js à chaque fois. Le navigateur le relit déjà à l'ouverture ;
+// une application laissée ouverte regarde une fois par heure. Une recherche ratée (pas de réseau) est refaite au retour suivant.
+{
+  const vraie = Date.now; let heure = vraie(); Date.now = () => heure;
+  try {
+    const app = await startHarness(); app.registration.waiting = null;
+    let recherches = 0; let echec = false;
+    app.registration.update = async () => { recherches += 1; if (echec) throw new TypeError('pas de réseau'); };
+    const revenir = async () => { app.fireDocument(); await new Promise((resolve) => { setImmediate(resolve); }); };
+    for (let i = 0; i < 20; i += 1) { heure += 60000; await revenir(); }
+    assert.equal(recherches, 0, 'vingt retours en vingt minutes : aucune demande');
+    heure += 41 * 60000; await revenir(); await revenir();
+    assert.equal(recherches, 1, 'une heure après : une recherche, une seule');
+    echec = true; heure += 61 * 60000; await revenir(); await revenir();
+    assert.equal(recherches, 3, 'une recherche ratée est refaite au retour suivant');
+  } finally { Date.now = vraie; }
+}
+
 // 3. Le réseau ne peut plus bloquer indéfiniment une ouverture.
 // Lecture T08 : le vrai sw.js tourne avec un réseau muet et aucune copie gardée. Avant, seul le mot « Gateway Timeout » était cherché.
 {

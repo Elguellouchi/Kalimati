@@ -59,4 +59,20 @@ const swRule = config.headers.find((rule) => rule.source.includes('sw\\.js'));
 assert.equal(swRule.headers.find((h) => h.key === 'Cache-Control').value, 'no-cache');
 for (const source of ['/', '/essai/']) assert.equal(config.headers.find((rule) => rule.source === source)?.headers.find((h) => h.key === 'Cache-Control')?.value, 'no-cache', `${source} : la nouvelle version est lue tout de suite`);
 
+// 5. Version légère (11.13) : pour les navigateurs sans service worker (page ouverte dans Instagram, par exemple), un son daté (?h=…) et une image ne
+// sont pas redemandés à chaque ouverture. Le code, lui, n'est jamais gardé par le navigateur : deux versions pourraient se mélanger.
+const cacheDe = (chemin, recherche = '') => {
+  let valeur = null;
+  for (const { source, has: si = [], headers } of config.headers) {
+    if (!new RegExp(`^${source}$`).test(chemin) || !si.every(({ type, key }) => type === 'query' && new URLSearchParams(recherche).has(key))) continue;
+    valeur = headers.find((h) => h.key === 'Cache-Control')?.value ?? valeur;
+  }
+  return valeur;
+};
+for (const base of ['/', '/essai/']) {
+  assert.equal(cacheDe(`${base}voix/dr/c-pain.mp3`, '?h=0123abcd'), 'public, max-age=31536000, immutable', base);
+  assert.equal(cacheDe(`${base}assets/mulberry/pain.svg`), 'public, max-age=86400', base);
+  for (const chemin of ['app.js', 'modules/version.js', 'style.css', 'css/lot-i-coque.css', 'voix/dr/c-pain.mp3', 'voix/index.json', 'assets/manifest.json', 'contenu/mot-semaine.json', 'paquets/liste-0123.json', 'decouvrir/index.html']) assert.ok([null, 'no-cache'].includes(cacheDe(base + chemin, '?v=v11.13')), chemin);
+}
+
 console.log('test-vercel : OK');
