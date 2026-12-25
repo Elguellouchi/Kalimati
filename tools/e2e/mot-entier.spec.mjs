@@ -64,53 +64,56 @@ const mesurer = (page, lang) => page.evaluate(async (code) => {
     const interligne = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.1;
     return large || hauts.length > 2 || (!mot.classList.contains('amz') && boite.height + 2 < hauts.length * interligne) || boite.bottom > carte.getBoundingClientRect().bottom + 1;
   };
-  const compter = (avant) => { barre.replaceChildren(...poser(avant)); const cartesPosees = [...barre.children]; return { coupes: cartesPosees.filter(coupe).map((c) => c.querySelector('.label').textContent), larges: Math.max(...cartesPosees.map((c) => c.offsetWidth)), hauteurs: [...new Set(cartesPosees.map((c) => c.offsetHeight))] }; };
+  const compter = (avant) => { barre.replaceChildren(...poser(avant)); const cartesPosees = [...barre.children]; return { coupes: cartesPosees.filter(coupe).map((c) => c.querySelector('.label').textContent), depassent: cartesPosees.filter((c) => c.offsetWidth > place).map((c) => c.querySelector('.label').textContent), larges: Math.max(...cartesPosees.map((c) => c.offsetWidth)), hauteurs: [...new Set(cartesPosees.map((c) => c.offsetHeight))] }; };
   const ancien = document.createElement('style'); // les cartes d'avant la 11.11
   ancien.textContent = '@media (min-width: 601px) { :root .top #strip-cards > .card.small { width: 46px !important; min-width: 0 !important; } } @media (max-width: 600px) { :root .top #strip-cards > .card.small { width: 50px !important; min-width: 0 !important; } } :root .top .strip-cards .card.small .label:not(.amz) { max-height: 2.6em; }';
   document.head.append(ancien); const avant = compter(true); ancien.remove(); const apres = compter(false);
   return { mots: textes.size, place, avant, apres };
 }, lang);
 
-for (const [i, moitie] of [ECRITURES.slice(0, 10), ECRITURES.slice(10)].entries()) {
-  test(`mot entier ${i ? 'b' : 'a'} — la barre de Parler ne coupe aucun mot : ${moitie.map(([nom]) => nom).join(' ; ')}`, async ({ page }) => {
+for (const [i, moitie] of [ECRITURES.slice(0, 10), ECRITURES.slice(10)].entries()) for (const largeur of i ? [320] : [320, 360]) {
+  test(`mot entier ${i ? 'b' : 'a'} — à ${largeur} points de large, la barre de Parler ne coupe aucun mot : ${moitie.map(([nom]) => nom).join(' ; ')}`, async ({ page }) => {
     test.setTimeout(240_000);
-    await page.setViewportSize({ width: 320, height: 568 }); // le plus étroit et le plus court
+    await page.setViewportSize({ width: largeur, height: 568 });
     await page.goto('/');
     await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
     for (const [nom, lang, reglages] of moitie) {
       await ouvrir(page, lang, reglages);
       const { mots, place, avant, apres } = await mesurer(page, lang);
-      console.log(`MOTS COUPÉS ${nom} : ${mots} mots et formes, avant ${avant.coupes.length}, après ${apres.coupes.length}, carte la plus large ${apres.larges} sur ${place} points${apres.coupes.length ? `, restent : ${apres.coupes.slice(0, 12).join(' | ')}` : ''}`);
+      console.log(`MOTS COUPÉS ${nom} : ${mots} mots et formes, avant ${avant.coupes.length}, après ${apres.coupes.length}, carte la plus large ${apres.larges} sur ${place} points, plus larges que la barre ${apres.depassent.length}${apres.coupes.length ? `, restent : ${apres.coupes.slice(0, 12).join(' | ')}` : ''}${apres.depassent.length ? `, dépassent : ${apres.depassent.slice(0, 8).join(' | ')}` : ''}`);
       expect(mots, nom).toBeGreaterThan(900);
       expect.soft(apres.coupes, `${nom} : mots coupés`).toEqual([]);
+      expect.soft(apres.depassent, `${nom} : mots plus larges que la barre à ${largeur} points`).toEqual([]);
       expect.soft(apres.hauteurs, `${nom} : toutes les cartes gardent la même hauteur`).toEqual(avant.hauteurs);
     }
   });
 }
 
-test('mot entier c — « Je veux jouer au trampoline » : mot entier, dernier mot visible, grille à la même place, mots rapides entiers', async ({ page }) => {
+test('mot entier c — « Je veux jouer au trampoline », touché pour de vrai : mot entier, visible, grille à la même place, mots rapides entiers', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [820, 1180]]) {
     await page.setViewportSize({ width, height });
-    await ouvrir(page, 'fr');
+    await page.goto('/');
+    await page.locator(HOME_TILE_TALK).dispatchEvent('click');
     const lieu = `${width} × ${height}`;
-    const vu = await page.evaluate(async () => {
-      const charger = (p) => import(new URL(p, location.href).href);
-      const { ecrireEnEntier } = await charger('modules/mot-entier.js');
-      const barre = document.getElementById('strip-cards'); const grille = document.querySelector('.talk .grid'); const premiere = barre.querySelector('button.card');
-      const haut = () => [Math.round(document.querySelector('.top').getBoundingClientRect().height), Math.round(grille.getBoundingClientRect().top)];
-      const une = haut();
-      const cartes = ['je veux', 'jouer au trampoline'].map((texte) => { const carte = premiere.cloneNode(true); const mot = carte.querySelector('.label'); mot.textContent = texte; ecrireEnEntier(mot); return carte; });
-      barre.replaceChildren(...cartes); const derniere = cartes[1]; barre.scrollLeft = derniere.offsetLeft + derniere.offsetWidth - barre.clientWidth + 6;
-      const [a, b] = [barre.getBoundingClientRect(), derniere.getBoundingClientRect()];
-      const rapides = [...document.querySelectorAll('.rail-cards .label')].filter((mot) => mot.getClientRects().length).filter((mot) => { const zone = document.createRange(); zone.selectNodeContents(mot); const m = mot.getBoundingClientRect(); return [...zone.getClientRects()].some((r) => r.right > m.right + 1 || r.left < m.left - 1); }).map((mot) => mot.textContent);
-      return { memePlace: JSON.stringify(une) === JSON.stringify(haut()), visible: b.left >= a.left - 1 && b.right <= a.right + 1, lignes: [...derniere.querySelectorAll('.ligne')].map((l) => [l.textContent, l.scrollWidth <= l.clientWidth + 1]), rapides, deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    const hauteurs = () => page.evaluate(() => [Math.round(document.querySelector('.top').getBoundingClientRect().height), Math.round(document.querySelector('.phrase').getBoundingClientRect().height)]);
+    await page.locator('main .grid button.card[data-card-id="c-base-je-veux"]').click();
+    await expect(page.locator('#strip-cards button.card')).toHaveCount(1);
+    const une = await hauteurs();
+    await page.locator('.talk-cat').filter({ hasText: 'Jouer' }).first().click();
+    await page.locator('main .grid button.card').filter({ hasText: 'Trampoline' }).first().click();
+    await expect(page.locator('#strip-cards .label').last()).toHaveText('jouer au trampoline');
+    expect.soft(await hauteurs(), `${lieu} : la barre garde sa hauteur, la grille ne descend pas`).toEqual(une);
+    await expect.soft.poll(() => page.evaluate(() => { const [a, b] = [document.getElementById('strip-cards'), document.querySelector('#strip-cards button.card:last-child')].map((el) => el.getBoundingClientRect()); return b.left >= a.left - 1 && b.right <= a.right + 1; }), { message: `${lieu} : le dernier mot se voit en entier` }).toBe(true);
+    const vu = await page.evaluate(() => {
+      const depasse = (mot) => { const zone = document.createRange(); zone.selectNodeContents(mot); const m = mot.getBoundingClientRect(); return [...zone.getClientRects()].some((r) => r.right > m.right + 1 || r.left < m.left - 1); };
+      return { lignes: [...document.querySelectorAll('#strip-cards button.card:last-child .ligne')].map((l) => l.textContent), coupes: [...document.querySelectorAll('#strip-cards .label, .rail-cards .label')].filter((mot) => mot.getClientRects().length && depasse(mot)).map((mot) => mot.textContent),
+        boutons: [...document.querySelectorAll('#strip .strip-btn')].filter((b) => b.getClientRects().length).map((b) => Math.min(b.offsetWidth, b.offsetHeight)), deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
-    expect.soft(vu.lignes, lieu).toEqual([['jouer au', true], ['trampoline', true]]);
-    expect.soft(vu.memePlace, `${lieu} : la grille ne bouge pas`).toBe(true);
-    expect.soft(vu.visible, `${lieu} : le dernier mot se voit en entier`).toBe(true);
-    expect.soft(vu.rapides, `${lieu} : mots rapides coupés`).toEqual([]);
+    expect.soft(vu.lignes, lieu).toEqual(['jouer au', 'trampoline']);
+    expect.soft(vu.coupes, `${lieu} : mots coupés dans la barre et les mots rapides`).toEqual([]);
+    expect.soft(Math.min(...vu.boutons), `${lieu} : boutons d’au moins 44 points`).toBeGreaterThanOrEqual(44);
     expect.soft(vu.deborde, `${lieu} : rien ne dépasse de l’écran`).toBeLessThanOrEqual(1);
   }
 });

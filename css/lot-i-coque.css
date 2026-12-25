@@ -93,7 +93,6 @@
   flex: none;
   width: min-content; /* 11.11 : la largeur du mot. À largeur fixe, « trampoline » était coupé. La hauteur ne change pas : la grille reste à sa place. */
   min-width: 46px;
-  max-width: 100%;
   height: 52px;
   min-height: 0;
   padding: 2px;
@@ -111,9 +110,9 @@
 .strip-cards button.card .visual { width: 26px; height: 26px; --vs: 26px; }
 :root .top .strip-cards .card.small .label,
 .strip-cards button.card .label { font-size: 9px; line-height: 1.1; max-height: none; }
-/* 11.11 : deux lignes choisies par modules/mot-entier.js. Points de suspension seulement si un mot dépasse toute la barre. */
+/* 11.11 : deux lignes choisies par modules/mot-entier.js. La barre glisse de côté : un mot n'y a jamais de points de suspension. */
 .card.small .label.entier { display: block; }
-.card.small .label .ligne { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card.small .label .ligne { display: block; white-space: nowrap; }
 .strip-cards button.card .sub { display: none; }
 
 /* Les trois boutons de la carte : rond, 44 px, un seul vert plein. */
@@ -756,6 +755,14 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
   :root .top #calm span,
   :root .top .calm-btn span { display: inline; }
   :root .top #lock { width: 44px; min-width: 44px; padding: 0; }
+}
+
+/* 11.11 : téléphone étroit (320 à 380 points). Les boutons gardent 44 points, mais se rapprochent : la barre gagne une trentaine de points pour les mots.
+   Avant, à 320 points, il restait 54 points en français et 30 en darija : aucun mot long ne pouvait s'y voir en entier. */
+@media (max-width: 380px) {
+  .phrase { padding-inline: 6px; }
+  .strip { gap: 4px; }
+  :root .top :is(#btn-lang, #btn-twin) { min-width: 44px; padding-inline: 4px; }
 }
 
 /* Lot K bis (KB1) : en Doux, le halo blanc du cercle calme était une ombre forte

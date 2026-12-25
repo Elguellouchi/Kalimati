@@ -45,7 +45,7 @@ ok('La ligne « Je montre » suit la même règle');
 // 4. La carte prend la largeur de son mot. Elle ne prend jamais plus de hauteur : la grille ne descend pas.
 const coque = lu('css/lot-i-coque.css'); const style = lu('style.css');
 const regle = (feuille, debut) => { const i = feuille.indexOf(debut); assert.ok(i >= 0, `règle absente : ${debut}`); return feuille.slice(i, feuille.indexOf('}', i)); };
-const carte = regle(coque, ':root .top .strip-cards .card.small,'); assert.match(carte, /\n {2}width: min-content;/); assert.match(carte, /min-width: 46px;/); assert.match(carte, /max-width: 100%;/); assert.match(carte, /height: 52px;/);
+const carte = regle(coque, ':root .top .strip-cards .card.small,'); assert.match(carte, /\n {2}width: min-content;/); assert.match(carte, /min-width: 46px;/); assert.doesNotMatch(carte, /max-width/); assert.match(carte, /height: 52px;/);
 const telephone = regle(style, ':root .top #strip-cards > .card'); assert.match(telephone, /[ {]width: min-content !important/); assert.match(telephone, /min-width: 50px !important/); assert.match(telephone, /height: 54px !important/); assert.doesNotMatch(telephone, /[ {]width: 50px/);
 assert.match(regle(style, '.model-line .card.small'), /width: min-content;[\s\S]*min-width: 76px/);
 ok('Chaque carte de la barre a la largeur de son mot, à hauteur égale');

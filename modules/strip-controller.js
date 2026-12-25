@@ -157,7 +157,7 @@ export function createStripController(app) {
     const focus = items[state.playing] || items[items.length - 1];
     // v10.40 (Lot 2.1) : en arabe la bande défile vers la gauche : on montre le mot sans calcul de position.
     if (focus && document.documentElement.dir === 'rtl') focus.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    else if (focus) row.scrollLeft = focus.offsetLeft + focus.offsetWidth - row.clientWidth + 6;
+    else if (focus) row.scrollLeft = Math.min(focus.offsetLeft + focus.offsetWidth - row.clientWidth + 6, focus.offsetLeft); // 11.11 : un mot plus large que la barre se lit depuis son début
     $('#strip').classList.toggle('empty', state.strip.length === 0);
     row.dataset.invite = texteParler('invite', state.lang); // Lot AL (C02-18) : l'invite de la barre vide, affichée par la feuille de style
     nameClear();
