@@ -1,0 +1,32 @@
+// Mesure seulement (jamais à fusionner) : une nouvelle version est prête, on ferme l'application et on la rouvre aussitôt. La page arrive-t-elle toujours ?
+import { expect, test, webkit } from '@playwright/test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { ouvrirSite, publier, versionSuivante } from './site-compteur.mjs';
+const TOURS = 10; let versions;
+test.beforeAll(({}, info) => { info.setTimeout(400_000); const p = process.pid; const base = publier(`f-${p}`); versions = [base]; for (let n = 1; n <= TOURS; n += 1) versions.push(versionSuivante(base, `f${n}-${p}`, `90.${n + 9}`)); });
+test.afterAll(() => { for (const d of versions || []) fs.rmSync(d, { recursive: true, force: true }); });
+const borne = (p, ms, sinon) => Promise.race([p.catch((e) => `erreur ${String(e).split('\n')[0].slice(0, 120)}`), new Promise((r) => { setTimeout(() => r(sinon), ms); })]);
+test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
+  test.setTimeout(900_000); const site = await ouvrirSite(versions[0]); const garde = process.env.MODE === 'persistant' ? fs.mkdtempSync(path.join(os.tmpdir(), 'zz-')) : '';
+  const ctx = garde ? await webkit.launchPersistentContext(garde, { ...contextOptions, baseURL: site.url }) : await browser.newContext({ ...contextOptions, baseURL: site.url });
+  const tuile = (page) => page.locator('.home-grid .tile-talk'); const temps = []; let rates = 0;
+  let page = await ctx.newPage(); await page.goto(site.url); await expect(tuile(page)).toBeVisible({ timeout: 60_000 }); await site.compte({ calme: 3000 });
+  for (let n = 1; n <= TOURS; n += 1) {
+    site.dossier = versions[n]; await page.close(); page = await ctx.newPage(); await page.goto(site.url); await expect(tuile(page)).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 60_000, intervals: [200] }).toBe(true);
+    await page.waitForTimeout([0, 300, 1000, 3000, 8000][n % 5]); site.zero();
+    await page.close(); page = await ctx.newPage(); const t = Date.now(); const suite = []; const dire = (q) => suite.push(`${Date.now() - t} ${q}`);
+    page.on('framenavigated', (f) => { if (f === page.mainFrame()) dire('page reçue'); }); page.on('domcontentloaded', () => dire('page lue')); page.on('load', () => dire('page chargée')); page.on('requestfailed', (r) => dire(`raté ${r.url().slice(-40)} ${r.failure()?.errorText}`));
+    const arrivee = page.goto(site.url).then(() => dire('goto fini'), (e) => dire(`goto ${String(e).split('\n')[0].slice(0, 90)}`));
+    const vu = await expect(tuile(page)).toBeVisible({ timeout: 25_000 }).then(() => true, () => false); const duree = Date.now() - t; temps.push(duree); await borne(arrivee, 3000, '');
+    if (vu && suite.some((s) => s.endsWith('goto fini'))) continue;
+    rates += 1; const etat = await borne(page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return JSON.stringify({ pret: document.readyState, v: document.querySelector('meta[name=kalimati-version]')?.content, scripts: document.scripts.length, ouverte: document.documentElement.dataset.kalimatiStarted, tenue: navigator.serviceWorker.controller?.state, installe: r?.installing?.state, attend: r?.waiting?.state, actif: r?.active?.state }); }), 4000, 'ne répond pas');
+    console.log(`FERMER raté ${process.env.MODE} ${info.repeatEachIndex}.${n} vu=${vu} ${duree} ms | ${suite.join(' ; ')} | ${etat} | site : ${site.demandes.map((d) => `${d.chemin} ${d.code} ${d.quand - t}`).join(' ; ').slice(0, 500)}`);
+    const autre = await ctx.newPage(); const t2 = Date.now(); const la = await borne(autre.goto(site.url, { timeout: 20_000 }).then(() => expect(tuile(autre)).toBeVisible({ timeout: 20_000 })).then(() => 'ouverte'), 45_000, 'jamais'); console.log(`FERMER   une autre page : ${la} en ${Date.now() - t2} ms ; la première ensuite : ${await borne(tuile(page).isVisible().then(String), 3000, 'ne répond pas')}`);
+    await borne(page.close(), 5000, ''); page = autre; if (la !== 'ouverte') break;
+  }
+  const s = [...temps].sort((a, b) => a - b); console.log(`FERMER bilan ${process.env.MODE} : ${rates} ratés sur ${temps.length} | médiane ${s[s.length >> 1]} ms, max ${s.at(-1)} ms`);
+  await borne(ctx.close(), 10_000, ''); await site.fermer(); expect(rates).toBe(0);
+});

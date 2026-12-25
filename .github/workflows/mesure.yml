@@ -229,3 +229,26 @@ jobs:
       - run: npx playwright test tools/e2e/zz-recharge.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=8 --retries=0 --workers=1
         env:
           MODE: ${{ matrix.mode }}
+  fermer:
+    if: ${{ contains(github.event.head_commit.message, '[fermer]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [iphone-13-webkit]
+        mode: [ephemere, persistant]
+        lot: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/zz-fermer.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=4 --retries=0 --workers=1
+        env:
+          MODE: ${{ matrix.mode }}
