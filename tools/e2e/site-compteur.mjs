@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fairePaquets } from '../paquets.mjs';
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPES = {
@@ -21,6 +22,24 @@ export function publier(nom, { source = RACINE, mode = 'production' } = {}) {
   const fait = spawnSync(process.execPath, [path.join(source, 'tools/build-vercel.mjs'), '--out', sortie, '--mode', mode], { cwd: source, encoding: 'utf8' });
   if (fait.status !== 0) throw new Error(`publication ${nom} : ${fait.stderr}`);
   return path.join(source, sortie);
+}
+
+// La version d'après : le même site publié, avec un autre numéro et les fichiers changés par `change(lire, ecrire)`.
+export function versionSuivante(dossier, nom, point, change = () => {}) {
+  const sortie = path.join(path.dirname(dossier), `.vercel-site-e2e-${nom}`);
+  fs.rmSync(sortie, { recursive: true, force: true });
+  fs.cpSync(dossier, sortie, { recursive: true });
+  const lire = (rel) => fs.readFileSync(path.join(sortie, rel));
+  const ecrire = (rel, corps) => fs.writeFileSync(path.join(sortie, rel), corps);
+  const remplacer = (rel, ...paires) => ecrire(rel, paires.reduce((texte, [avant, apres]) => texte.replace(avant, apres), lire(rel).toString('utf8')));
+  const tiret = `v${point.replaceAll('.', '-')}`;
+  remplacer('sw.js', [/const EMPREINTE = '[^']*'/, "const EMPREINTE = ''"], [/const CACHE_VERSION = '[^']*'/, `const CACHE_VERSION = '${tiret}'`]);
+  remplacer('modules/demarrage.js', ['const GROUPE = true;', 'const GROUPE = false;']);
+  remplacer('modules/version.js', [/v\d+\.\d+(?=')/, `v${point}`], [/kalimati-v[\d-]+/, `kalimati-${tiret}`], [/kalimati-essai-v[\d-]+/, `kalimati-essai-${tiret}`]);
+  remplacer('index.html', [/(name="kalimati-version" content=")[^"]+/, `$1v${point}`]);
+  change(lire, ecrire);
+  if (!fairePaquets(sortie)) throw new Error('version suivante : paquets non faits');
+  return sortie;
 }
 
 // Une ancienne version du dépôt, dans un dossier à part.
