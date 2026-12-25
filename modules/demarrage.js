@@ -37,19 +37,17 @@
     const question = new MessageChannel();
     const reponse = new Promise((resolve) => { question.port1.onmessage = ({ data }) => resolve(data); setTimeout(() => resolve(null), 500); });
     ouvriers.controller.postMessage({ type: 'VERSION' }, [question.port2]);
-    // La version prête prend la place, seulement si aucune autre fenêtre de Kalimati n'est ouverte. Juste après un rechargement, l'ancienne page
-    // compte encore comme une fenêtre : on redemande. Et une dernière fois si rien ne s'est affiché : la version ouverte ne démarre peut-être pas.
-    const proposer = () => ouvriers.getRegistration().then((inscription) => {
-      if (inscription && inscription.waiting && !document.documentElement.dataset.kalimatiStarted) inscription.waiting.postMessage({ type: 'SKIP_WAITING', seul: true });
-    }).catch(ouvrir);
+    // La version prête prend la place, seulement si aucune autre fenêtre de Kalimati n'est ouverte.
+    const proposer = (inscription) => { if (inscription && inscription.waiting && !document.documentElement.dataset.kalimatiStarted) inscription.waiting.postMessage({ type: 'SKIP_WAITING', seul: true }); };
     let demandee = false;
     setTimeout(() => { if (!demandee) ouvrir(); }, 1000); // le navigateur ne répond pas
-    setTimeout(proposer, 8000);
+    // Toujours rien à l'écran : la version ouverte ne démarre peut-être pas, et sa correction a pu arriver entre-temps.
+    setTimeout(() => { ouvriers.getRegistration().then(proposer).catch(ouvrir); }, 8000);
     Promise.all([ouvriers.getRegistration(), reponse]).then(([inscription, servie]) => {
       if (servie && servie.version !== maVersion && !dejaRelue) { relire(); return; }
       if (faite || !inscription || !inscription.waiting) { ouvrir(); return; }
       demandee = true;
-      [0, 1000, 2000].forEach((ms) => setTimeout(proposer, ms));
+      proposer(inscription);
       setTimeout(ouvrir, 3000);
     }).catch(ouvrir);
     return;

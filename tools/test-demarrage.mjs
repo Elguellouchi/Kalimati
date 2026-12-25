@@ -85,7 +85,7 @@ await check('Le site change entre la page et ses paquets : la page se relit, jam
 await check('Visite suivante : ouverture tout de suite ; si une nouvelle version attend, elle prend la place avant l’ouverture, une seule fois', async () => {
   const rien = page({ controleur: true }); await calme(); assert.ok(rien.ouverte()); assert.equal(rien.inscriptions.length, 0); assert.deepEqual(rien.messages, []);
   // Une version qui ne démarre plus ne demande jamais à être remplacée : « Réessayer » doit suffire à recevoir la correction.
-  const prete = page({ controleur: true, prete: true }); await prete.passe(0);
+  const prete = page({ controleur: true, prete: true }); await calme();
   assert.deepEqual(prete.messages, ['SKIP_WAITING']); assert.equal(prete.ouverte(), false);
   await prete.prend(); assert.equal(prete.recharge, 1); await prete.passe(60000); assert.equal(prete.scripts.length, 0); assert.equal(prete.recharge, 1);
   const sourde = page({ controleur: true, prete: true }); await sourde.passe(5000); assert.ok(sourde.ouverte(), 'elle ne prend pas la place : l’application s’ouvre quand même'); sourde.racine.dataset.kalimatiStarted = '1'; await sourde.prend(); assert.equal(sourde.recharge, 0);
@@ -99,12 +99,10 @@ await check('La version change pendant l’ouverture : la page se relit avant qu
   const juste = page({ controleur: true }); await calme(); assert.ok(juste.ouverte()); await juste.prend(); assert.equal(juste.recharge, 1, 'le changement arrive avant le premier écran');
   const enUsage = page({ controleur: true }); await calme(); enUsage.racine.dataset.kalimatiStarted = '1'; await enUsage.prend(); assert.equal(enUsage.recharge, 0, 'pendant l’usage : jamais de rechargement ici');
 });
-// Vu dans un vrai navigateur : juste après « Réessayer », l'ancienne page compte encore comme une autre fenêtre, et la correction refusait de prendre la place.
-await check('Une correction attend, et la version ouverte ne démarre pas : elle est redemandée, puis une dernière fois à 8 secondes', async () => {
-  const p = page({ controleur: true, prete: true }); await p.passe(0); assert.equal(p.messages.length, 1);
-  await p.passe(2500); assert.equal(p.messages.length, 3); assert.equal(p.ouverte(), false); await p.passe(1000); assert.ok(p.ouverte());
-  await p.passe(6000); assert.equal(p.messages.length, 4); await p.prend(); assert.equal(p.recharge, 1); await p.passe(60000); assert.equal(p.messages.length, 4);
-  const marche = page({ controleur: true, prete: true }); await marche.passe(3500); marche.racine.dataset.kalimatiStarted = '1'; await marche.passe(60000); assert.equal(marche.messages.length, 3, 'l’application est ouverte : plus rien ici');
+await check('Rien à l’écran après 8 secondes : la correction arrivée entre-temps prend la place toute seule', async () => {
+  const p = page({ controleur: true, prete: true }); await calme(); assert.equal(p.messages.length, 1); await p.passe(3500); assert.ok(p.ouverte());
+  await p.passe(5000); assert.equal(p.messages.length, 2); await p.prend(); assert.equal(p.recharge, 1); await p.passe(60000); assert.equal(p.messages.length, 2);
+  const marche = page({ controleur: true, prete: true }); await marche.passe(3500); marche.racine.dataset.kalimatiStarted = '1'; await marche.passe(60000); assert.equal(marche.messages.length, 1, 'l’application est ouverte : plus rien ici');
   const lente = page({ controleur: true, prete: true, lente: 1500 }); await lente.passe(1200); assert.ok(lente.ouverte()); await lente.passe(9000); assert.equal(lente.messages.length, 1);
   const seule = page({ controleur: true }); await seule.passe(60000); assert.deepEqual(seule.messages, []);
 });
