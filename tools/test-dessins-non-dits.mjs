@@ -40,21 +40,28 @@ const dire = (lang, texte, options = {}) => entendre(lang, () => S.speak(texte, 
 assert.equal(index.dr['dit-cc9e1702'], 'آه غلطت');
 assert.deepEqual(await dire('dr', 'آه غلطت 🙈', { lang: 'dr' }), { sons: ['dr/dit-cc9e1702'], tel: [], voix: [] });
 setDarijaScript('latin');
-assert.deepEqual((await dire('dr', clinicT('quickOups', 'dr'), { lang: 'dr' })).sons, ['dr/dit-cc9e1702'], 'darija en lettres latines : le même son');
+assert.deepEqual((await dire('dr', `${clinicT('quickOups', 'dr')} 🙈`, { lang: 'dr' })).sons, ['dr/dit-cc9e1702'], 'darija en lettres latines : le même son');
 setDarijaScript('arabe');
 ok('« آه غلطت 🙈 » joue le son validé dit-cc9e1702, en lettres arabes et en lettres latines');
 
-// 2) Les mots rapides de Parler, dans toutes les langues : le texte entier est dit, jamais son dessin.
-let nombre = 0;
+// 2) Les mots rapides de Parler, dans toutes les langues, avec un dessin collé comme avant : le texte entier est dit, jamais le dessin.
 for (const lang of LANGUES) for (const cle of ['quickWait', 'quickJoke', 'quickOups', 'askFeel', 'askWant', 'askWhere', 'askWhat']) {
-  const texte = clinicT(cle, lang);
+  const texte = `${clinicT(cle, lang)} 🙈`;
   const { sons, tel } = await dire(lang, texte, { lang: isAmazighLang(lang) ? 'fr' : lang });
   assert.ok(sons.length + tel.length > 0, `${lang} ${cle} : muet`);
   for (const t of tel) assert.doesNotMatch(t, DESSIN, `${lang} ${cle} : « ${t} » donné à la voix du téléphone`);
   if (!sons.length) assert.equal(tel.join(' '), sansDessins(texte), `${lang} ${cle} : le texte entier`);
-  nombre += DESSIN.test(texte) ? 1 : 0;
 }
-ok(`mots rapides de Parler en ${LANGUES.length} langues : ${nombre} textes portent un dessin, aucun n'est lu`);
+ok(`mots rapides de Parler en ${LANGUES.length} langues, avec un dessin collé : aucun dessin n'est lu`);
+
+// 2 bis) À l'écran, le bouton pose son dessin devant le mot : le texte n'en porte pas un deuxième (« 🙈 آه غلطت 🙈 », vu par Aziz).
+const vues = read('modules/views.js');
+const boutons = [...vues.matchAll(/railChip\('([^']+)', '(\w+)'/g), ...vues.matchAll(/\['([^']+)', '(ask\w+)', '/g)].map((m) => [m[1], m[2]]);
+assert.equal(boutons.length, 8, 'quatre mots rapides (« Oups » a deux places) et quatre questions');
+const { setChildGender } = await import('../modules/genre-enfant.js');
+for (const genre of ['boy', 'girl']) { await setChildGender(genre).catch(() => {}); /* pas de base ici : le choix reste en mémoire */ for (const ecriture of ['arabe', 'latin']) { setDarijaScript(ecriture); for (const lang of LANGUES) for (const [dessin, cle] of boutons) assert.doesNotMatch(clinicT(cle, lang), DESSIN, `${lang} ${cle} : « ${dessin} ${clinicT(cle, lang)} » montre deux dessins`); } }
+setDarijaScript('arabe');
+ok(`${new Set(boutons.map(([, cle]) => cle)).size} boutons de Parler en ${LANGUES.length} langues : un seul dessin, devant le mot`);
 
 // 3) Un dessin n'importe où : au début, au milieu, à la fin, en plusieurs signes, drapeau, flèche, couleur de peau.
 for (const d of ['🙈', '❤️', '👨‍👩‍👧', '🇲🇦', '👍🏽', '➡️', '→', '★', '✔️', '☀', '🏴󠁧󠁢󠁥󠁮󠁧󠁿']) for (const lang of ['fr', 'dr', 'ar', 'en']) for (const [avant, apres] of [['', ''], [' ', ''], ['', ' '], [' ', ' ']]) {
@@ -97,7 +104,7 @@ ok('un jeu et une carte trouvent le son enregistré malgré le dessin');
 const recu = [];
 delete window.speechSynthesis;
 globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: (n) => n === 'TextToSpeech', nativePromise: async (plugin, methode, o) => { if (methode === 'speak') recu.push(o.text); } };
-await dire('fr', 'Maman 🌸 arrive', { lang: 'fr' }); await dire('en', clinicT('quickOups', 'en'), { lang: 'en' });
+await dire('fr', 'Maman 🌸 arrive', { lang: 'fr' }); await dire('en', 'Oops, I made a mistake! 🙈', { lang: 'en' });
 assert.deepEqual(recu, ['Maman arrive', 'Oops, I made a mistake!']);
 delete globalThis.Capacitor; window.speechSynthesis = synth;
 ok('application Android : pas de dessin non plus');

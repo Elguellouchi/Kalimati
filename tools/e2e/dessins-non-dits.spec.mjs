@@ -2,7 +2,7 @@
 // alors que « آه غلطت » a son enregistrement. Ici, les vrais boutons de Parler sont touchés, dans chaque langue.
 // Un faux téléphone note tout ce que sa voix reçoit ; les sons enregistrés sont notés quand l'application les demande.
 import { test, expect } from '@playwright/test';
-import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache } from './support.mjs';
+import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, unlockParent } from './support.mjs';
 
 const DESSIN = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u2190-\u21FF\u25A0-\u27BF\u2B00-\u2BFF\uFE0F\u20E3]/u;
 // Le texte du bouton comme il est dit : sans ses dessins, et sans le « ¡ » du début, que Parler n'a jamais donné à la voix.
@@ -44,6 +44,38 @@ test('darija : « آه غلطت » joue le son validé, la voix du téléphone s
     await page.waitForTimeout(1_200);
     expect(await page.evaluate(() => window.recuParLaVoix), darijaScript).toEqual([]);
   }
+  // Le même texte avec son dessin, comme il était écrit avant : le son est trouvé quand même.
+  await page.evaluate(async () => { const S = await import(new URL('speech.js', location.href).href); await S.speak('آه غلطت 🙈', { lang: 'dr' }); });
+  expect(await page.evaluate(() => window.recuParLaVoix)).toEqual([]);
+});
+
+// Vu sur la capture d'Aziz : « 🙈 آه غلطت 🙈 ». Tous les boutons de Parler sont lus à l'écran : enfant, « Options adultes », lieux, phrase commencée, mode adulte.
+test('Parler dans les 15 langues : aucun bouton ne montre deux fois le même dessin', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/');
+  let lus = 0; const doubles = [];
+  const relever = async (lang, vue) => {
+    const textes = await page.evaluate(() => {
+      const plier = document.querySelector('.talk-adult'); if (plier) plier.open = true;
+      return [...document.querySelectorAll('.talk button, .talk summary, .top button')].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()).filter(Boolean);
+    });
+    lus += textes.length;
+    for (const t of textes) { const d = [...t.matchAll(/\p{Extended_Pictographic}/gu)].map((m) => m[0]); if (new Set(d).size < d.length) doubles.push(`${lang}, ${vue} : ${t}`); }
+  };
+  for (const lang of ['fr', 'dr', 'ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh', 'shi', 'tzm', 'rif', 'zgh']) {
+    for (const darijaScript of lang === 'dr' ? ['arabe', 'latin'] : ['arabe']) {
+      await ouvrirParler(page, lang, { darijaScript });
+      await relever(lang, 'enfant');
+      await page.locator('main .grid button.card').filter({ visible: true }).first().click();
+      await relever(lang, 'phrase commencée');
+      await page.locator('.talk-cat.place-tab').click();
+      await expect(page.locator('.place-tile').first()).toBeVisible();
+      await relever(lang, 'lieux');
+    }
+  }
+  await ouvrirParler(page, 'fr'); await unlockParent(page); await relever('fr', 'mode adulte');
+  console.log(`${lus} boutons lus, ${doubles.length} avec un dessin en double${doubles.length ? ` : ${[...new Set(doubles)].join(' | ')}` : ''}`);
+  expect(doubles).toEqual([]);
 });
 
 test('Parler dans les 15 langues : chaque mot rapide et chaque question sont dits sans leur dessin', async ({ page }) => {
