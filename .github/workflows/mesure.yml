@@ -252,3 +252,27 @@ jobs:
       - run: npx playwright test tools/e2e/zz-fermer.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=5 --retries=0 --workers=1
         env:
           MODE: ${{ matrix.mode }}
+  fermerancien:
+    if: ${{ contains(github.event.head_commit.message, '[fermerancien]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [iphone-13-webkit]
+        mode: [ephemere]
+        lot: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/zz-fermer.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=5 --retries=0 --workers=1
+        env:
+          MODE: ${{ matrix.mode }}
+          VERSION: '11.12'

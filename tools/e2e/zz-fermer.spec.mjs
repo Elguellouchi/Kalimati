@@ -3,7 +3,7 @@ import { expect, test, webkit } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ouvrirSite, publier, versionSuivante } from './site-compteur.mjs';
+import { ancienneVersion, ouvrirSite, publier, versionSuivante } from './site-compteur.mjs';
 const TOURS = 10; let versions;
 const tracer = (lire, ecrire) => {
   const mettre = (avant, apres) => { const t = String(lire('sw.js')); if (!t.includes(avant)) throw new Error(`trace impossible ${avant}`); ecrire('sw.js', t.replace(avant, () => apres)); };
@@ -13,9 +13,20 @@ zz('réveillé'); let zzVus = 0;
 self.addEventListener('fetch', (e) => { if ((zzVus += 1) < 6) zz('fetch ' + e.request.mode + ' ' + new URL(e.request.url).pathname); });
 self.addEventListener('activate', (event) => {
   zz('activate reçu');`);
-  mettre("event.waitUntil(self.clients.claim()); remplir();", "event.waitUntil(self.clients.claim().then(() => zz('claim fini'), (e) => zz('claim raté ' + e))); remplir();");
+  if (process.env.VERSION === '11.12') mettre("      .then(() => self.clients.claim()),", "      .then(() => self.clients.claim()).then(() => zz('claim fini'), (e) => zz('claim raté ' + e)),");
+  else mettre("event.waitUntil(self.clients.claim()); remplir();", "event.waitUntil(self.clients.claim().then(() => zz('claim fini'), (e) => zz('claim raté ' + e))); remplir();");
 };
-test.beforeAll(({}, info) => { info.setTimeout(400_000); const p = process.pid; const base = publier(`f-${p}`); versions = [base]; for (let n = 1; n <= TOURS; n += 1) versions.push(versionSuivante(base, `f${n}-${p}`, `90.${n + 9}`, tracer)); });
+test.beforeAll(({}, info) => { info.setTimeout(400_000); const p = process.pid; const vieille = process.env.VERSION === '11.12';
+  const base = vieille ? publier(`f-${p}`, { source: ancienneVersion('e14fbbb', `/tmp/v-e14fbbb-${p}`) }) : publier(`f-${p}`); versions = [base];
+  for (let n = 1; n <= TOURS; n += 1) versions.push(vieille ? ancienneSuivante(base, `f${n}-${p}`, `90.${n + 9}`) : versionSuivante(base, `f${n}-${p}`, `90.${n + 9}`, tracer)); });
+// La même chose pour une 11.12, sans paquets.
+function ancienneSuivante(base, nom, point) {
+  const sortie = path.join(path.dirname(base), `.vercel-site-e2e-${nom}`); fs.cpSync(base, sortie, { recursive: true });
+  const lire = (rel) => fs.readFileSync(path.join(sortie, rel)); const ecrire = (rel, corps) => fs.writeFileSync(path.join(sortie, rel), corps); const tiret = `v${point.replaceAll('.', '-')}`;
+  const changer = (rel, ...paires) => ecrire(rel, paires.reduce((t, [a, b]) => { if (!a.test(t)) throw new Error(`${rel} ${a}`); return t.replace(a, b); }, String(lire(rel))));
+  changer('sw.js', [/const CACHE_VERSION = '[^']*'/, `const CACHE_VERSION = '${tiret}'`]); changer('modules/version.js', [/v\d+\.\d+(?=')/, `v${point}`], [/kalimati-v[\d-]+/, `kalimati-${tiret}`], [/kalimati-essai-v[\d-]+/, `kalimati-essai-${tiret}`]);
+  changer('index.html', [/(name="kalimati-version" content=")[^"]+/, `$1v${point}`]); tracer(lire, ecrire); return sortie;
+}
 test.afterAll(() => { for (const d of versions || []) fs.rmSync(d, { recursive: true, force: true }); });
 const borne = (p, ms, sinon) => Promise.race([p.catch((e) => `erreur ${String(e).split('\n')[0].slice(0, 120)}`), new Promise((r) => { setTimeout(() => r(sinon), ms); })]);
 test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
@@ -39,6 +50,6 @@ test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
     const autre = await ctx.newPage(); const t2 = Date.now(); const la = await borne(autre.goto(site.url, { timeout: 20_000 }).then(() => expect(tuile(autre)).toBeVisible({ timeout: 20_000 })).then(() => 'ouverte'), 45_000, 'jamais'); console.log(`FERMER   une autre page : ${la} en ${Date.now() - t2} ms ; la première ensuite : ${await borne(tuile(page).isVisible().then(String), 3000, 'ne répond pas')}`);
     await borne(page.close(), 5000, ''); page = autre; if (la !== 'ouverte') break;
   }
-  const s = [...temps].sort((a, b) => a - b); console.log(`FERMER bilan ${process.env.MODE} : ${rates} ratés sur ${temps.length} | médiane ${s[s.length >> 1]} ms, max ${s.at(-1)} ms`);
+  const s = [...temps].sort((a, b) => a - b); console.log(`FERMER bilan ${process.env.VERSION || '11.13'} ${process.env.MODE} : ${rates} ratés sur ${temps.length} | médiane ${s[s.length >> 1]} ms, max ${s.at(-1)} ms`);
   await borne(ctx.close(), 10_000, ''); await site.fermer(); expect(rates).toBe(0);
 });
