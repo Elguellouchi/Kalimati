@@ -31,12 +31,13 @@ test.beforeAll(async ({}, info) => {
 test.afterAll(() => { for (const dossier of Object.values(dossiers || {})) fs.rmSync(dossier, { recursive: true, force: true }); });
 // Un navigateur avec une vraie mémoire, comme sur un téléphone. En navigation privée (la mémoire habituelle des essais), WebKit oublie ce qu'une
 // installation interrompue avait rangé, et refuse de le ranger de nouveau (mesuré le 25/12/2026) : l'application s'ouvre alors depuis le site.
-let memoire = '';
+let memoire = ''; let lancer = null;
 test.beforeEach(async ({ playwright, browserName, contextOptions }, info) => {
   test.skip(!PROJETS.includes(info.project.name), 'un type iPhone et un type Android suffisent');
   site = await ouvrirSite(dossiers.legere);
   memoire = fs.mkdtempSync(path.join(os.tmpdir(), 'kalimati-memoire-'));
-  contexte = await playwright[browserName].launchPersistentContext(memoire, { ...contextOptions, baseURL: site.url });
+  lancer = async () => { contexte = await playwright[browserName].launchPersistentContext(memoire, { ...contextOptions, baseURL: site.url }); };
+  await lancer();
 });
 test.afterEach(async () => { await contexte?.close(); await site?.fermer(); if (memoire) fs.rmSync(memoire, { recursive: true, force: true }); contexte = null; site = null; memoire = ''; });
 
@@ -105,6 +106,18 @@ test('appareil neuf : moins de cent demandes, chaque son identique à l’octet 
   const dure = await page.evaluate((url) => new Promise((resolve) => { const son = new Audio(url); son.onloadedmetadata = () => resolve(son.duration); son.onerror = () => resolve(0); son.load(); }), `voix/dr/${id}.mp3?h=${marque}`);
   expect(dure, 'le lecteur du navigateur lit le son de la copie').toBeGreaterThan(0.1);
 });
+
+// Type iPhone, une page rechargée pendant que le service worker démarre le prive souvent de son installation. Trois fois, pour tomber dessus.
+for (const fois of [1, 2, 3]) {
+  test(`première visite rechargée aussitôt (${fois}) : l’application s’ouvre sans longue attente ; navigateur fermé puis rouvert, la copie se fait`, async () => {
+    let page = await contexte.newPage(); await page.goto(site.url); await page.reload();
+    await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 5_000 });
+    console.log('rechargée aussitôt :', JSON.stringify(await etat(page)));
+    await contexte.close(); await lancer();
+    page = await ouvrir(); await complet(page); await page.close(); site.zero();
+    page = await ouvrir(); await site.compte({ calme: 1500 }); expect(demandes().length, demandes().join(' ')).toBeLessThanOrEqual(6);
+  });
+}
 
 test('mise à jour : seuls les fichiers changés arrivent, sans rechargement pendant l’usage ; ensuite une seule version partout', async () => {
   let page = await ouvrir(); await complet(page); await carte(page, 'e2e-famille', true); await page.close();

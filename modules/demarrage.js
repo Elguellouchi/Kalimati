@@ -6,8 +6,7 @@
 // Seul le site publié avec ses paquets s'en sert : tools/paquets.mjs y met cette balise à la place de celle d'app.js. Partout ailleurs (application
 // iPhone et Android, essais, ancien site), index.html lance app.js directement, comme avant. Au moindre doute, l'application s'ouvre tout de suite :
 // jamais d'écran vide à cause de cette attente.
-// Chargé comme app.js l'était en 11.12, par une balise de type « module » : après un rechargement immédiat, WebKit n'exécutait pas toujours un script
-// ordinaire (mesuré le 25/12/2026), et l'application ne partait jamais. Dépendances : aucune. API exportée : aucune. État partagé : aucun.
+// Dépendances : aucune. API exportée : aucune. État partagé : aucun.
 // Journal erreurs : aucun (l'application n'est pas encore là) ; boot-guard.js montre « Réessayer » après 10 secondes, comme avant.
 // Tests : tools/test-demarrage.mjs, tools/e2e/version-legere.spec.mjs.
 (() => {
@@ -24,6 +23,14 @@
     document.body.appendChild(app);
   };
 
+  // Une question au service worker ; rien s'il ne répond pas dans une demi-seconde.
+  const demander = (ouvrier) => new Promise((resolve) => {
+    const question = new MessageChannel();
+    question.port1.onmessage = ({ data }) => resolve(data);
+    setTimeout(() => resolve(null), 500);
+    ouvrier.postMessage({ type: 'VERSION' }, [question.port2]);
+  });
+
   const ouvriers = navigator.serviceWorker;
   if (!ouvriers || !window.caches) { ouvrir(); return; }
 
@@ -36,9 +43,7 @@
     // Le navigateur a pu changer de version juste après avoir donné cette page (application fermée puis rouverte aussitôt). Une seule relecture.
     const { performance: mesures } = window; // Safari 13 et 14 ne connaissent que l'ancienne façon de le dire
     const dejaRelue = mesures.getEntriesByType('navigation').some(({ type }) => type === 'reload') || Boolean(mesures.navigation && mesures.navigation.type === 1);
-    const question = new MessageChannel();
-    const reponse = new Promise((resolve) => { question.port1.onmessage = ({ data }) => resolve(data); setTimeout(() => resolve(null), 500); });
-    ouvriers.controller.postMessage({ type: 'VERSION' }, [question.port2]);
+    const reponse = demander(ouvriers.controller);
     // La version prête prend la place, seulement si aucune autre fenêtre de Kalimati n'est ouverte.
     const proposer = (inscription) => { if (inscription && inscription.waiting && !document.documentElement.dataset.kalimatiStarted) inscription.waiting.postMessage({ type: 'SKIP_WAITING', seul: true }); };
     let demandee = false;
@@ -65,6 +70,14 @@
     if (copie && copie[1] !== document.querySelector('meta[name="kalimati-version"]').content) { faite = true; window.location.reload(); return; }
     ouvrir();
   });
+
+  // Type iPhone (WebKit, mesuré le 25/12/2026) : une page rechargée ou quittée pendant que le service worker démarre peut le priver de son installation.
+  // Il répond, mais ne rangera jamais rien, et la page suivante attendait huit secondes. L'application s'ouvre alors depuis le site, comme en 11.12 ;
+  // tout repart à neuf quand le navigateur a été fermé.
+  ouvriers.getRegistration().then((deja) => {
+    if (!deja || !deja.installing) return;
+    setTimeout(() => { if (deja.installing) demander(deja.installing).then((dit) => { if (dit && dit.commencee === false) ouvrir(); }); }, 1000);
+  }).catch(ouvrir);
 
   ouvriers.register('./sw.js', { updateViaCache: 'none', scope: './' }).then((inscription) => {
     if (inscription.active && inscription.active.state === 'activated') { ouvrir(); return; } // rechargement forcé : la copie est là, mais le navigateur l'ignore
