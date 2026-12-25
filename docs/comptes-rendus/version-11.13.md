@@ -1,6 +1,17 @@
 # Version 11.13 — demander beaucoup moins de fichiers au site
 
-**Préparée seulement, sur la branche `version-legere-11.13`.** Rien n'est en ligne. Aziz n'a pas encore dit oui.
+**Préparée seulement, sur la branche `version-legere-11.13`.** Rien n'est publié. Aziz n'a pas encore dit oui pour publier.
+
+## Deux choses dans cette version
+- **Le bouton « آه غلطت » :** il joue de nouveau le son choisi par Aziz. Avant, le petit singe collé au texte faisait parler la voix du téléphone.
+- **Le site plus léger :** beaucoup moins de fichiers demandés à l'hébergeur. C'est l'essentiel de ce compte rendu.
+
+## Le bouton « آه غلطت »
+- Aucun dessin n'est plus lu à voix haute, dans les 15 langues. À l'écran, un seul singe au lieu de deux.
+- Le détail est dans `docs/comptes-rendus/dessins-non-dits.md` (branche `dessins-non-dits`, 12f9471, réunie ici).
+- Vérifié après la réunion : le son `dit-cc9e1702` sort d'un paquet, identique à celui du dépôt. Il joue à la première ouverture, à la réouverture et sans internet, type iPhone et type Android. La voix du téléphone se tait.
+- 3 753 textes darija demandés à l'application réunie, dont 400 avec un singe collé. Chaque fois, un son enregistré est joué, il est dans un paquet, et la voix du téléphone n'est jamais appelée.
+- La réunion n'a créé aucun défaut que j'aie pu voir. Un seul fichier était à réunir à la main : la liste des contrôles.
 
 ## Pourquoi
 - L'hébergeur offre 1 million de demandes par mois. Le 25 décembre, le site en était à 919 000.
@@ -37,8 +48,39 @@ Une mise à jour qui change beaucoup de sons ou d'images coûte plus : un paquet
 - Dans le dépôt et dans l'application iPhone et Android, rien de tout cela n'est actif. L'empreinte est vide, et la page lance l'application comme en 11.12. Seule la publication du site change ces deux lignes.
 
 ## La vitesse d'ouverture
-- Réseau ordinaire imité (un dixième de seconde par fichier), application déjà installée : 6 secondes en 11.12, environ 1 seconde en 11.13.
-- Sur l'iPhone simulé d'Apple, avec un site sans aucun délai : 5,5 secondes en 11.12, 8,7 secondes en 11.13. Cette machine est lente, et sa mémoire se réveille lentement. Sur un vieux téléphone relié à un très bon réseau, l'ouverture peut donc être plus lente qu'avant. À regarder sur un vrai téléphone.
+Réseau ordinaire imité dans les navigateurs d'essai (un dixième de seconde par fichier), application déjà installée : 6 secondes en 11.12, environ 1 seconde en 11.13.
+
+Safari de l'iPhone simulé d'Apple, fermé puis rouvert, les deux versions tour à tour. Temps médian entre le toucher et l'accueil :
+
+| | 11.12 | 11.13 |
+|---|---|---|
+| Première machine, site sans aucun délai (8 fois) | 17,7 s | 12,2 s |
+| Deuxième machine, site sans aucun délai (8 fois) | 12,5 s | 11,5 s |
+| Première machine, un dixième de seconde par fichier (4 fois) | 21,1 s | 13,1 s |
+| Deuxième machine, un dixième de seconde par fichier (4 fois) | 19,9 s | 12,0 s |
+
+- Une mesure d'avant disait le contraire : 8,7 secondes en 11.13, 5,5 en 11.12 (14 fois, une seule machine, comptées à partir du réveil du site). Ces deux autres machines ne le confirment pas. Les machines prêtées par GitHub sont très inégales.
+- Ces temps ne sont pas ceux d'un vrai téléphone : Safari lui-même met environ 4 secondes à démarrer dans le simulateur. Ils servent à comparer.
+
+**Où passe le temps en 11.13, mesuré avec une horloge dans la page et dans `sw.js` :**
+- Premier accès à la mémoire hors ligne du navigateur : 3,0 à 3,3 secondes. C'est la plus grosse part, et c'est l'attente que le premier compte rendu supposait.
+- Vérification que la copie est entière : 0,3 à 0,4 seconde.
+- De la page à l'accueil, avec ses 301 fichiers de code : 2,6 à 3 secondes.
+
+**Ces 3 secondes dépendent du nombre de fichiers gardés sur le téléphone.** Mesuré avec de petits sites inventés, sur deux machines, 7 fois chacun :
+
+| Mémoire hors ligne | Premier accès, temps médian |
+|---|---|
+| 1 fichier | 0,01 s |
+| 400 fichiers | 0,4 à 0,5 s |
+| 4 900 fichiers, comme la 11.12 | 3,2 à 3,7 s |
+| 400 et 4 500 fichiers, comme la 11.13 | 3,3 à 3,9 s |
+| 400 fichiers et 45 paquets de 1 Mo | 0,4 s |
+
+- La 11.12 a donc la même attente. Mais elle demande d'abord les fichiers au site, sans attendre sa mémoire.
+- **Évitable en grande partie :** garder les sons en paquets sur le téléphone, au lieu d'un fichier par son. C'est un autre rangement des sons, à écrire et à essayer à part. Pas fait ici.
+- Avant de s'y mettre, il faut le temps d'ouverture d'un vrai iPhone. S'il est bon, ce travail est inutile.
+- Essayé aussi : ne plus attendre la grande liste des sons pour donner la page. Elle ne coûte qu'un centième de seconde. Aucun gain net, donc pas gardé.
 
 ## Les sons
 - Aucun son n'est réencodé ni modifié.
@@ -63,30 +105,40 @@ Une deuxième relecture, faite exprès pour casser la première écriture, a tro
 Les 14 sont corrigés.
 
 ## Tests lancés et résultat
-- `npm test` : 155 contrôles sur 155. Trois nouveaux : `test-version-legere`, `test-paquets`, `test-demarrage`.
-- Essais en navigateur : les 6 groupes sont verts, 1 124 essais (cfb8863).
-- `tools/e2e/version-legere.spec.mjs`, dans les deux navigateurs, répété : 240 essais sur 240.
+- `npm test` : 156 contrôles sur 156. Quatre nouveaux : `test-version-legere`, `test-paquets`, `test-demarrage`, `test-dessins-non-dits`.
+- Deux essais en navigateur ajoutés après la réunion : « آه غلطت » sorti d'un paquet, et la version légère sur un lien d'essai (`/essai/`) : 89 demandes à la première ouverture, 1 ou 2 à la réouverture.
+- Essais en navigateur sur la version réunie : les 6 groupes sont verts, 1 140 essais (9676c73).
+- Avant la réunion, `tools/e2e/version-legere.spec.mjs` répété dans les deux navigateurs : 240 essais sur 240. La réunion ne touche pas à `sw.js`.
 - 44 pannes glissées exprès dans `sw.js` : les 44 sont vues par les contrôles.
-- Page rechargée aussitôt, type iPhone : 1 350 fois, aucun raté. Sur les 450 chronométrées, l'application est là en 2 secondes au plus.
-- iPhone simulé d'Apple (iPhone 17, iOS 26.5) : 89 demandes à la première ouverture, 2 ou 3 à une réouverture, 7 à une mise à jour. 3 443 sons relus, tous bons. Coupure en pleine installation et réveil lent : réussis. 14 réouvertures de chaque version, tour à tour sur la même machine : l'accueil arrive chaque fois.
-- L'application iPhone et Android : mêmes fichiers qu'en 11.12, sauf le numéro, `app-update.js`, `sw.js` et `demarrage.js`. Les deux derniers n'y servent pas. Les deux applications se fabriquent sans erreur.
+- Avant la réunion, page rechargée aussitôt, type iPhone : 1 350 fois, aucun raté. Sur les 450 chronométrées, l'application est là en 2 secondes au plus.
+- Avant la réunion, iPhone simulé d'Apple (iPhone 17, iOS 26.5) : 89 demandes à la première ouverture, 2 ou 3 à une réouverture, 7 à une mise à jour. 3 443 sons relus, tous bons. Coupure en pleine installation et réveil lent : réussis. 14 réouvertures de chaque version, tour à tour sur la même machine : l'accueil arrive chaque fois.
+- L'application iPhone et Android : mêmes fichiers qu'en 11.12, sauf la correction du bouton, le numéro, `app-update.js`, `sw.js` et `demarrage.js`. Les deux derniers n'y servent pas. Les deux applications se fabriquent sans erreur sur la version réunie.
 
 ## Ce qu'il faut savoir avant de publier
-- **Le coût de la publication :** un appareil déjà installé en 11.12 fait une dernière ouverture à l'ancienne, 314 demandes au lieu de 307. Ensuite, 1 à 3 par ouverture. Sur un réseau très lent, cette dernière ouverture n'en demande que 16.
+- **Le coût de la publication :** un appareil déjà installé en 11.12 fait une dernière ouverture à l'ancienne, environ 320 demandes au lieu de 307. Ensuite, 1 à 3 par ouverture. Sur un réseau très lent, cette dernière ouverture n'en demande que 16.
 - Ses sons et ses images passent d'une version à l'autre sans être redemandés.
-- **Une autre correction à publier ?** Mieux vaut la mettre dans la même publication. Une version de plus à l'ancienne coûte environ 730 demandes par appareil. Cette branche part de la 11.12 (e14fbbb).
+- **Une autre correction à publier ?** Mieux vaut la mettre dans la même publication. Une version de plus à l'ancienne coûte environ 730 demandes par appareil. C'est fait pour le bouton « آه غلطت ». Cette branche part de la 11.12 (e14fbbb).
 - **Retour en arrière :** ne pas remettre l'ancienne version telle quelle. Publier le contenu voulu avec le nouveau `sw.js` et un numéro plus grand.
 - **Un navigateur sans mémoire :** la page ouverte dans Instagram sur iPhone, par exemple, demande encore plus de 300 fichiers à chaque ouverture.
 
-## Deux ratés rares, non corrigés
-Type iPhone, dans le navigateur d'essai. Il faut fermer la page et la rouvrir dans la même fraction de seconde. Environ 1 300 essais répétés en 11.13.
-- Page blanche au retour, quand une nouvelle version attendait : 1 fois dans ces essais, et 1 fois dans une autre mesure. Le navigateur ne finit pas de mettre la nouvelle version en place. Ouvrir l'application une deuxième fois a suffi, la seule fois où j'ai pu l'essayer.
-- Nouvelle version pas arrivée à cette ouverture : 2 fois. La page avait été fermée pendant que le navigateur cherchait la mise à jour. Je pense, sans l'avoir prouvé, qu'il faut fermer le navigateur pour qu'elle arrive.
-- La même série en 11.12 : 600 essais, aucun raté. C'est trop peu pour savoir si ces ratés sont nouveaux.
-- Piste, non vérifiée : dans `activate` de `sw.js`, ne plus attendre la fin de `clients.claim()`.
+## Un raté rare, non corrigé, déjà là en 11.12
+Type iPhone, dans le navigateur d'essai. Il faut fermer la page et la rouvrir dans la même fraction de seconde, pendant qu'une nouvelle version attend. La page reste blanche. Ouvrir l'application une deuxième fois a suffi, 25 fois sur 25.
+
+| | Réouvertures très rapides | Navigateur bloqué | dont page blanche |
+|---|---|---|---|
+| 11.12 | 1 650 | 8 | 5 |
+| 11.13 | 1 587 | 9 | 9 |
+| 11.13 avec le changement essayé | 1 457 | 6 | 6 |
+
+- **Ce n'est pas nouveau :** le navigateur se bloque aussi souvent en 11.12, environ 1 fois sur 200. La première série (600 fois en 11.12, aucun raté) était trop petite, sur des machines moins chargées.
+- En 11.12, l'accueil était quand même là 3 fois sur 8. Le nombre de pages blanches, 5 contre 9, est trop petit pour dire si la 11.13 en fait un peu plus.
+- **La piste `clients.claim()` est fausse.** Ne plus l'attendre ne change rien. Elle finit en un centième de seconde, et le navigateur reste quand même bloqué. Le changement n'est pas gardé.
+- **La cause est dans le navigateur.** Vu pendant deux pages blanches en 11.12 : le service worker est vivant, sa mémoire répond en 5 millièmes de seconde au plus, et il a rendu tout ce qu'on lui a demandé. Le navigateur ne lui transmet plus rien. Je n'ai donc rien trouvé à corriger dans Kalimati.
+- Une ouverture suivante débloque aussi la première page.
+- **« Nouvelle version pas arrivée » était une fausse alerte.** Dans les 35 cas relevés, 5 en 11.12 et 30 en 11.13, la nouvelle version était déjà installée ou en train de l'être. À la réouverture suivante, elle était là chaque fois.
 
 ## Pas vérifié
-- Un vrai téléphone, tenu en main, et d'abord le temps d'ouverture.
+- Un vrai téléphone, tenu en main, et d'abord le temps d'ouverture. Un lien d'essai privé est prêt, à la demande d'Aziz, jusqu'au 26 décembre à 22 h 20. La version légère y est active. Son essai est attendu.
 - Sur l'iPhone simulé, une réouverture sur une machine très lente n'a donné aucun signe pendant 20 secondes, une seule fois. Je pense que la machine était seulement lente : une autre fois, la page y est arrivée après 20 secondes. Pas revu en 14 réouvertures.
 - La navigation privée sur iPhone, après une coupure en pleine installation. Le navigateur d'essai y perd la copie : l'application s'ouvre, mais redemande tout au site.
 - Le vrai compteur de l'hébergeur. Les nombres viennent d'un site local.
