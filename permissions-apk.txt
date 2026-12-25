@@ -1,0 +1,8 @@
+package: ma.kalimati.app
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.VIBRATE'
+permission: ma.kalimati.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='ma.kalimati.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'

@@ -1,0 +1,2 @@
+total 38956
+-rw-r--r-- 1 runner runner 39889659 Dec 25 16:24 app-release.aab

@@ -1,0 +1,8 @@
+package: name='ma.kalimati.app' versionCode='1112' versionName='11.12' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='ma.kalimati.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
