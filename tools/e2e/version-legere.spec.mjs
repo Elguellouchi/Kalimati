@@ -26,7 +26,8 @@ test.beforeAll(async ({}, info) => {
   });
   const ancienne = publier(`ancienne-${process.pid}`, { source: ancienneVersion(AVANT, path.join(os.tmpdir(), `kalimati-${AVANT}-${process.pid}`)) });
   const cassee = versionSuivante(legere, `cassee-${process.pid}`, '99.0', (lire, ecrire) => ecrire('app.js', 'throw new Error("version cassée, pour l’essai");'));
-  dossiers = { legere, suivante, ancienne, cassee };
+  const apercu = publier(`apercu-${process.pid}`, { mode: 'preview' });
+  dossiers = { legere, suivante, ancienne, cassee, apercu };
 });
 test.afterAll(() => { for (const dossier of Object.values(dossiers || {})) fs.rmSync(dossier, { recursive: true, force: true }); });
 // Un navigateur avec une vraie mémoire, comme sur un téléphone. En navigation privée (la mémoire habituelle des essais), WebKit oublie ce qu'une
@@ -47,8 +48,8 @@ const demandes = () => site.demandes.map(({ chemin }) => chemin);
 // En cas d'échec, l'état du navigateur est écrit : sans lui, un raté rare reste un mystère.
 const etat = (page) => page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const copies = {}; for (const nom of await caches.keys()) copies[nom] = (await (await caches.open(nom)).keys()).length;
   return { tenue: Boolean(navigator.serviceWorker.controller), installe: r?.installing?.state, attend: r?.waiting?.state, actif: r?.active?.state, copies, rates: await (await caches.match('./paquets/rates'))?.text() }; }).catch((erreur) => String(erreur));
-const complet = async (page) => {
-  const fini = () => page.evaluate(async () => Boolean(await (await caches.open('kalimati-medias')).match('./paquets/complet'))).catch(() => false);
+const complet = async (page, medias = 'kalimati-medias') => {
+  const fini = () => page.evaluate(async (nom) => Boolean(await (await caches.open(nom)).match('./paquets/complet')), medias).catch(() => false);
   try { await expect.poll(fini, { timeout: 120_000, intervals: [500] }).toBe(true); } catch (erreur) {
     console.log('INCOMPLET', JSON.stringify(await etat(page)), site.demandes.slice(-12).map(({ chemin, code, octets, quand }) => `${chemin} ${code} ${octets} il y a ${Math.round((Date.now() - quand) / 1000)} s`).join(' ; ')); throw erreur;
   }
@@ -174,6 +175,19 @@ test('fermer puis rouvrir aussitôt, pendant que la nouvelle version prend la pl
   site.dossier = dossiers.suivante; page = await ouvrir(); await attendrePrete(page); await page.close(); page = await ouvrir();
   await expect.poll(() => version(page).catch(() => ''), { timeout: 20_000 }).toBe('v99.1');
   await uneSeuleVersion(page, dossiers.suivante);
+});
+
+test('lien d’essai (/essai/) : la version légère y est active aussi, avec ses propres armoires', async () => {
+  site.dossier = dossiers.apercu;
+  let page = await ouvrir(); expect(new URL(page.url()).pathname).toBe('/essai/');
+  await complet(page, 'kalimati-essai-medias');
+  const compte = await site.compte({ calme: 1500 }); console.log('lien d’essai, première ouverture :', JSON.stringify(compte));
+  expect(compte.total).toBeLessThan(100);
+  expect((await page.evaluate(() => caches.keys())).filter((nom) => !nom.startsWith('kalimati-essai-')), 'rien dans les armoires du vrai site').toEqual([]);
+  await page.close(); site.zero(); page = await ouvrir(); await site.compte({ calme: 1500 });
+  console.log('lien d’essai, réouverture :', demandes().join(' ')); expect(demandes().length, demandes().join(' ')).toBeLessThanOrEqual(4);
+  await page.close(); site.panne = () => 'coupe'; page = await contexte.newPage(); await page.goto(`${site.url}/essai/`);
+  await expect(page.locator(HOME_TILE_TALK), 'sans internet').toBeVisible({ timeout: 60_000 });
 });
 
 test('une version publiée qui ne démarre pas : « Réessayer » suffit à recevoir la correction', async () => {
