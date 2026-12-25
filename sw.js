@@ -252,10 +252,8 @@ self.addEventListener('message', (event) => {
     if (event.data.seul) event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((pages) => (pages.length < 2 ? prendreLaPlace() : null)));
     else prendreLaPlace();
   }
-  // modules/demarrage.js : la page ouverte est-elle bien de la version qui répond ? « copie » : c'est la copie de l'appareil qui l'ouvre, pas le site.
-  if (event.data && event.data.type === 'VERSION' && EMPREINTE) {
-    event.waitUntil(copieUtilisable().then(({ oui }) => event.ports[0].postMessage({ version: CACHE_VERSION.replace(/-/g, '.'), copie: oui && !muette })));
-  }
+  // modules/demarrage.js : la page ouverte vient-elle bien d'ici ? La version de la dernière page donnée ; la nôtre, si l'on vient de prendre la place.
+  if (event.data && event.data.type === 'VERSION' && EMPREINTE) event.ports[0].postMessage({ version: pageVersion.replace(/-/g, '.') });
   if (event.data && event.data.type === 'PLACE_PLEINE') copieLue = Promise.resolve({ entiere: true, oui: false });
 });
 
@@ -730,19 +728,24 @@ async function repondreLeger(event, request, url) {
     if (page) { event.waitUntil(refaite); return null; }
     await refaite; copie = await prendre();
   }
-  if (page) pageVersion = CACHE_VERSION;
   return copie || null;
 }
-// Le rangement du navigateur peut ne plus répondre du tout (vu sur iPhone, réglé au redémarrage) : l'application s'ouvre alors depuis le site.
+// Le rangement du navigateur peut être lent à se réveiller (vieux téléphone), ou ne plus répondre du tout (vu sur iPhone, réglé au redémarrage).
+// Après 4 secondes, la page vient du site, mais son code attend encore la copie : sinon, un téléphone lent redemanderait ses 300 fichiers à chaque
+// ouverture. Toujours aucun signe : tout vient du site. Une réponse, même tardive, rend la main à la copie.
 let muette = false;
+let reveillee = false;
 async function repondreSansAttendre(event, request, url) {
   if (muette) return null;
-  const chemin = cheminDe(url.href); const code = chemin !== null && CODE.has(chemin);
+  const chemin = cheminDe(url.href);
   const reponse = repondreLeger(event, request, url).catch(() => null);
-  if (!code) return reponse;
-  const premier = await Promise.race([reponse, delai(request.mode === 'navigate' ? 4000 : 15000, 'muette')]);
-  if (premier === 'muette') muette = true;
-  return premier === 'muette' ? null : premier;
+  if (chemin === null || !CODE.has(chemin)) return reponse;
+  reponse.then(() => { reveillee = true; muette = false; });
+  const page = request.mode === 'navigate';
+  const premier = await Promise.race([reponse, delai(page ? 4000 : reveillee ? 15000 : 8000, 'trop tard')]);
+  if (premier === 'trop tard') { if (!page) muette = true; return null; }
+  if (page && premier) pageVersion = CACHE_VERSION; // ici seulement : une copie arrivée trop tard n'est pas la page donnée
+  return premier;
 }
 
 self.addEventListener('fetch', (event) => {
@@ -804,6 +807,6 @@ async function repondre(event, request, url) {
   const late = await Promise.race([flowing, wait()]);
   if (late && late !== 'slow') return give(late, found);
   const other = await caches.match(page ? './index.html' : request); // dernier recours : une copie d'une autre version
-  if (other) { event.waitUntil(network.catch(() => {})); return give(other); }
+  if (other) { event.waitUntil(network.catch(() => {})); return give(other, page ? versionIn(await other.clone().text()) : version); }
   return new Response('', { status: 504, statusText: 'Gateway Timeout' });
 }

@@ -39,7 +39,15 @@ test.afterEach(async () => { await contexte?.close(); await site?.fermer(); cont
 const ouvrir = async () => { const page = await contexte.newPage(); await page.goto(site.url); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
 const version = (page) => page.evaluate(() => document.querySelector('meta[name="kalimati-version"]').content);
 const demandes = () => site.demandes.map(({ chemin }) => chemin);
-const complet = async (page) => { await expect.poll(() => page.evaluate(async () => Boolean(await (await caches.open('kalimati-medias')).match('./paquets/complet'))).catch(() => false), { timeout: 120_000, intervals: [500] }).toBe(true); };
+// En cas d'échec, l'état du navigateur est écrit : sans lui, un raté rare reste un mystère.
+const etat = (page) => page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const copies = {}; for (const nom of await caches.keys()) copies[nom] = (await (await caches.open(nom)).keys()).length;
+  return { tenue: Boolean(navigator.serviceWorker.controller), installe: r?.installing?.state, attend: r?.waiting?.state, actif: r?.active?.state, copies, rates: await (await caches.match('./paquets/rates'))?.text() }; }).catch((erreur) => String(erreur));
+const complet = async (page) => {
+  const fini = () => page.evaluate(async () => Boolean(await (await caches.open('kalimati-medias')).match('./paquets/complet'))).catch(() => false);
+  try { await expect.poll(fini, { timeout: 120_000, intervals: [500] }).toBe(true); } catch (erreur) {
+    console.log('INCOMPLET', JSON.stringify(await etat(page)), site.demandes.slice(-12).map(({ chemin, code, octets, quand }) => `${chemin} ${code} ${octets} il y a ${Math.round((Date.now() - quand) / 1000)} s`).join(' ; ')); throw erreur;
+  }
+};
 // Passer en arrière-plan, comme sur un téléphone : la version prête prend la place, et la page se recharge toute seule.
 const masquer = (page) => page.evaluate(() => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });

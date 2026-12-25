@@ -33,6 +33,8 @@ const B = petitSite({ version: 'v11-14', change: (f, poser) => { poser('app.js',
 const ancienSw = () => fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'); // sans empreinte, il travaille comme en 11.12
 const famille = async (options) => { const vieux = petitSite({ version: 'v11-12', leger: false, sw: ancienSw() }); const t = telephone(vieux, options); await t.ouvrir(); await t.fini(); await attendre(5); return t; };
 
+const versionServie = async (t) => { let reponse = null; const attendus = []; t.actif.ecoute.message({ data: { type: 'VERSION' }, ports: [{ postMessage: (x) => { reponse = x; } }], waitUntil: (p) => attendus.push(p) }); await Promise.all(attendus); return { ...reponse }; };
+
 await check('Appareil neuf : quelques paquets, pas un fichier à la fois ; tout est gardé, identique', async () => {
   const t = telephone(A);
   assert.equal(await t.verifier(), 'installé');
@@ -370,10 +372,13 @@ await check('Changement demandé à l’ouverture : seulement si aucune autre fe
   }
 });
 
-await check('« Quelle version sers-tu ? » : la bonne réponse, et dit quand la page vient du site', async () => {
-  const demander = async (t) => { let reponse = null; const attendus = []; t.actif.ecoute.message({ data: { type: 'VERSION' }, ports: [{ postMessage: (x) => { reponse = x; } }], waitUntil: (p) => attendus.push(p) }); await Promise.all(attendus); return { ...reponse }; };
-  const t = telephone(A); await ouvertures(t, 2); assert.deepEqual(await demander(t), { version: 'v11.13', copie: true });
-  t.site = B; t.refus = () => new TypeError('disque plein'); await ouvertures(t, 1); assert.deepEqual(await demander(t), { version: 'v11.13', copie: false });
+await check('« Quelle page as-tu donnée ? » : la version de la dernière page, de la copie ou du site ; la sienne, s’il n’en a pas encore donné', async () => {
+  const t = telephone(A); await ouvertures(t, 2); assert.deepEqual(await versionServie(t), { version: 'v11.13' });
+  t.site = B; await t.verifier(); assert.equal(await t.fermer(), true); assert.deepEqual(await versionServie(t), { version: 'v11.14' }, 'vient de prendre la place : la page déjà ouverte est d’avant');
+  const u = telephone(A); await ouvertures(u, 2); u.site = B; u.refus = () => new TypeError('disque plein'); await ouvertures(u, 2); assert.deepEqual(await versionServie(u), { version: 'v11.14' }, 'la page vient du site : pas de rechargement sans fin');
+  // Dernier recours, sans internet : la page d'une version plus ancienne. Il le dit aussi.
+  const v = telephone(A); await v.verifier(); v.armoires.get('kalimati-v11-13').clear(); v.armoires.set('kalimati-v11-9', new Map([[v.adresse('index.html'), { corps: Buffer.from('<meta name="kalimati-version" content="v11.9">'), entetes: {} }]]));
+  v.arreter(); v.reseau = false; assert.match(await v.texte('', { mode: 'navigate' }), /v11\.9/); assert.deepEqual(await versionServie(v), { version: 'v11.9' });
 });
 
 await check('Le navigateur efface la copie du code : elle se refait toute seule, et le hors ligne revient', async () => {
@@ -420,10 +425,31 @@ await check('Mise à jour à la maison, première ouverture sans internet à l�
 
 await check('Le rangement du navigateur ne répond plus : l’application s’ouvre depuis le site', async () => {
   const t = telephone(A); await ouvertures(t, 2); t.muet = true; t.arreter();
-  const page = await Promise.race([t.texte('', { mode: 'navigate' }), attendre(3000).then(() => 'rien')]);
-  assert.equal(page, String(A.fichiers.get('index.html')));
-  const debut = Date.now(); assert.equal(await Promise.race([t.texte('modules/m3.js'), attendre(3000).then(() => 'rien')]), String(A.fichiers.get('modules/m3.js')));
-  assert.ok(Date.now() - debut < 300, 'l’attente n’a lieu qu’une fois');
+  const lire = (nom, options) => Promise.race([t.texte(nom, options), attendre(3000).then(() => 'rien')]);
+  assert.equal(await lire('', { mode: 'navigate' }), String(A.fichiers.get('index.html')));
+  assert.equal(await lire('modules/m3.js'), String(A.fichiers.get('modules/m3.js')));
+  const debut = Date.now(); assert.equal(await lire('modules/m4.js'), String(A.fichiers.get('modules/m4.js'))); assert.ok(Date.now() - debut < 300, 'l’attente n’a lieu qu’une fois');
+});
+
+// Vu dans le Safari de l'iPhone simulé d'Apple : la copie a mis plus de 4 secondes à répondre, et les 300 fichiers ont été redemandés au site.
+await check('Téléphone lent à se réveiller : la page vient du site, tout le reste de la copie ; ensuite, une seule demande', async () => {
+  const t = telephone(A); await ouvertures(t, 2); t.reveil = 1000; t.arreter();
+  const vu = await t.ouvrir(); memeVersion(vu, A); assert.deepEqual(vu.demandes, ['index.html', 'sw.js']);
+  assert.deepEqual((await t.ouvrir()).demandes, ['sw.js']);
+  t.arreter(); t.reseau = false; memeVersion(await t.ouvrir(), A, 'lent et sans internet');
+});
+await check('Téléphone lent à se réveiller, le site a changé : la page et tout son code viennent du site, jamais un mélange', async () => {
+  const t = telephone(A); await ouvertures(t, 2); t.site = B; t.reveil = 550; t.arreter();
+  assert.equal(await t.texte('', { mode: 'navigate' }), String(B.fichiers.get('index.html')));
+  await attendre(400); // la copie s'est réveillée entre la page et son code : elle est de la version d'avant
+  for (const nom of ['app.js', 'modules/m3.js', 'modules/neuf.js']) assert.equal(await t.texte(nom), String(B.fichiers.get(nom)), nom);
+  assert.deepEqual(await versionServie(t), { version: 'v11.14' });
+  memeVersion(await t.ouvrir({ verifier: false }), A, 'réveillé :');
+});
+await check('Le rangement répond enfin, après une longue panne : la copie reprend la main, sans attendre la prochaine ouverture', async () => {
+  const t = telephone(A); await ouvertures(t, 2); t.reveil = 1800; t.arreter();
+  await t.texte('', { mode: 'navigate' }); await t.texte('modules/m3.js'); await attendre(700);
+  const vu = await t.ouvrir(); memeVersion(vu, A); assert.deepEqual(vu.demandes, ['sw.js']);
 });
 
 await check('Un son absent, et le site en a déjà un autre, ou une borne wifi répond à sa place : silence, jamais un autre son', async () => {
