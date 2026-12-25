@@ -52,12 +52,12 @@ export function petitSite({ version = 'v11-13', change = null, leger = true, dos
 
 // ---------- Le téléphone ----------
 // Les attentes de sw.js, raccourcies : presque rien, sauf les limites que le téléphone d'essai ne doit atteindre que si rien ne répond vraiment.
-const ATTENTES = { 4000: 400, 15000: 800, 45000: 3000 };
+const ATTENTES = { 4000: 400, 8000: 1000, 15000: 1200, 45000: 3000 };
 class Quota extends Error { constructor() { super('Quota exceeded'); this.name = 'QuotaExceededError'; } }
 
 export function telephone(depart, { place = Infinity } = {}) {
   const armoires = new Map(); // nom → Map(adresse → { corps, entetes })
-  const t = { site: depart, armoires, place, refus: null, muet: false, demandes: [], reseau: true, panne: null, actif: null, attente: null, installations: 0 };
+  const t = { site: depart, armoires, place, refus: null, muet: false, reveil: 0, demandes: [], reseau: true, panne: null, actif: null, attente: null, installations: 0 };
   const connus = new Map([[depart.point, depart]]);
   const poids = () => { let n = 0; for (const a of armoires.values()) for (const { corps } of a.values()) n += corps.length + 40; return n; };
   t.poids = poids;
@@ -99,10 +99,11 @@ export function telephone(depart, { place = Infinity } = {}) {
   t.demander = demander;
 
   function lancer(source) {
-    const ouvrier = { source, ecoute: {}, travaux: new Set(), mort: false };
+    const ouvrier = { source, ecoute: {}, travaux: new Set(), mort: false, ne: Date.now() };
     const garde = (x) => { const p = Promise.resolve(x).catch(() => {}).finally(() => ouvrier.travaux.delete(p)); ouvrier.travaux.add(p); };
     // Un ouvrier arrêté par le téléphone ne touche plus à rien : ses demandes et ses copies restent sans réponse.
-    const vivant = (fn) => async (...a) => { if (ouvrier.mort || (t.muet && fn !== demander)) return new Promise(() => {}); const r = await fn(...a); return ouvrier.mort ? new Promise(() => {}) : r; };
+    // « reveil » : après un redémarrage, les copies ne répondent qu'au bout de ce temps (vieux téléphone, application fermée depuis longtemps).
+    const vivant = (fn) => async (...a) => { if (ouvrier.mort || (t.muet && fn !== demander)) return new Promise(() => {}); if (t.reveil && fn !== demander) await attendre(ouvrier.ne + t.reveil - Date.now()); const r = await fn(...a); return ouvrier.mort ? new Promise(() => {}) : r; };
     const proteger = (a) => Object.fromEntries(Object.entries(a).map(([k, fn]) => [k, vivant(fn)]));
     const lieu = new URL(`${SITE}/${t.site.dossier}sw.js`);
     const contexte = {

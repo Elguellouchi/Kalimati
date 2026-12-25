@@ -17,7 +17,18 @@
 ## Les demandes, avant et après
 Mesurées sur un site local qui compte comme l'hébergeur, dans de vrais navigateurs. Aucune ouverture du site en ligne.
 
-@@MESURES@@
+| | Type iPhone, 11.12 | Type iPhone, 11.13 | Type Android, 11.12 | Type Android, 11.13 |
+|---|---|---|---|---|
+| Première ouverture | 4 912 | 88 | 4 944 | 86 à 96 |
+| Chaque réouverture | 307 | 1 | 306 | 1 |
+| Une mise à jour (un numéro et une feuille de style changés) | 730 | 5 | 729 | 5 |
+| Navigateur sans mémoire, à chaque ouverture | 406 | 407 | 353 | 305 |
+
+Type Android, l'écart vient de l'accueil : il demande parfois une dizaine de sons avant l'arrivée des paquets.
+
+Dans le Safari de l'iPhone simulé d'Apple (iPhone 17, iOS 26.5) : 89 à la première ouverture, 2 à une réouverture, 6 à une mise à jour.
+
+Une mise à jour qui change beaucoup de sons ou d'images coûte plus : un paquet pour 12 sons manquants ou plus, sinon une demande par son.
 
 ## Comment ça marche
 - À la publication, `tools/paquets.mjs` range les fichiers en 57 paquets d'environ 1 Mo. Il écrit aussi l'empreinte de chaque fichier.
@@ -40,13 +51,14 @@ Mesurées sur un site local qui compte comme l'hébergeur, dans de vrais navigat
 - Passage depuis la 11.12, et depuis des versions plus anciennes. Le dossier de l'enfant est toujours là.
 - Liens d'essai, pages Découvrir, voix amazighes, invitation par lien.
 
-Une deuxième relecture, faite exprès pour casser la première écriture, a trouvé 11 défauts. Les 11 sont corrigés, et chacun a son essai.
+Une deuxième relecture, faite exprès pour casser la première écriture, a trouvé 11 défauts. Les mesures en ont montré un douzième : fermer puis rouvrir très vite mélangeait deux versions. Les 12 sont corrigés, et chacun a son essai.
 
 ## Tests lancés et résultat
 @@TESTS@@
 
 ## Ce qu'il faut savoir avant de publier
-@@COUT@@
+- **Le coût de la publication :** un appareil déjà installé en 11.12 fait une dernière ouverture à l'ancienne, 314 demandes au lieu de 307. Ensuite, 1 ou 2 par ouverture.
+- Ses sons et ses images passent d'une version à l'autre sans être redemandés.
 - **Retour en arrière :** ne pas remettre l'ancienne version telle quelle. Publier le contenu voulu avec le nouveau `sw.js` et un numéro plus grand.
 - **Un navigateur sans mémoire :** la page ouverte dans Instagram sur iPhone, par exemple, demande encore plus de 300 fichiers à chaque ouverture.
 
