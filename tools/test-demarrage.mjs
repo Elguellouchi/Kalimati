@@ -12,7 +12,7 @@ let count = 0;
 async function check(nom, fn) { await fn(); count += 1; console.log(`✅ ${nom}`); }
 const calme = async () => { for (let i = 0; i < 40; i += 1) await Promise.resolve(); };
 
-function page({ groupe = true, controleur = false, sansSw = false, sansCopies = false, native = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false, lente = 0, arrivee = 'navigate', reponse = { version: 'v1' } } = {}) {
+function page({ groupe = true, controleur = false, sansSw = false, sansCopies = false, native = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false, lente = 0, arrivee = 'navigate', vieux = false, reponse = { version: 'v1' } } = {}) {
   const p = { scripts: [], inscriptions: [], recharge: 0, copies: 0, medias: 0, messages: [], questions: [], heure: 0, minuteurs: [] };
   const ecouteurs = {};
   const ouvrier = (state) => { const o = { state, suite: null, addEventListener: (type, fn) => { o.suite = fn; }, devient: (nouveau) => { o.state = nouveau; o.suite?.(); } }; return o; };
@@ -38,7 +38,7 @@ function page({ groupe = true, controleur = false, sansSw = false, sansCopies = 
     navigator: navigateur, Date: { now: () => p.heure }, Promise,
     setTimeout: (fn, ms) => { p.minuteurs.push({ fn, quand: p.heure + ms }); },
     MessageChannel: class { constructor() { this.port1 = {}; this.port2 = { autre: this.port1 }; } },
-    location: { reload: () => { p.recharge += 1; } }, performance: { getEntriesByType: () => [{ type: arrivee }] },
+    location: { reload: () => { p.recharge += 1; } }, performance: vieux ? { getEntriesByType: () => [], navigation: { type: arrivee === 'reload' ? 1 : 0 } } : { getEntriesByType: () => [{ type: arrivee }] },
     document: { documentElement: p.racine = { dataset: {} }, createElement: (nom) => ({ nom }), body: { appendChild: (s) => p.scripts.push(s) }, querySelector: () => ({ content: 'v1' }) },
   };
   if (!sansCopies) contexte.caches = { match: async (adresse) => { p.lu = adresse; return { text: async () => `<meta name="kalimati-version" content="${versionCopie}">` }; }, keys: () => (muette ? new Promise(() => {}) : Promise.resolve(['autre', 'kalimati-v9', 'kalimati-medias'])), open: async (nom) => ({ keys: async () => Array.from({ length: { 'kalimati-v9': p.copies, 'kalimati-medias': p.medias }[nom] || 0 }) }) };
@@ -95,6 +95,8 @@ await check('La version change pendant l’ouverture : la page se relit avant qu
   const change = page({ controleur: true, reponse: { version: 'v2' } }); await calme(); assert.equal(change.recharge, 1); assert.equal(change.scripts.length, 0);
   // Une seule relecture : jamais une page qui se recharge sans fin.
   const relue = page({ controleur: true, reponse: { version: 'v2' }, arrivee: 'reload' }); await calme(); assert.equal(relue.recharge, 0); assert.ok(relue.ouverte());
+  const safari14 = page({ controleur: true, reponse: { version: 'v2' }, arrivee: 'reload', vieux: true }); await calme(); assert.equal(safari14.recharge, 0, 'Safari 13 et 14 le disent autrement'); assert.ok(safari14.ouverte());
+  const neuf14 = page({ controleur: true, reponse: { version: 'v2' }, vieux: true }); await calme(); assert.equal(neuf14.recharge, 1);
   const ancien = page({ controleur: true, reponse: null }); await calme(); assert.equal(ancien.ouverte(), false); await ancien.passe(600); assert.ok(ancien.ouverte(), 'une 11.12 ne connaît pas la question : une demi-seconde, puis ouverture');
   const juste = page({ controleur: true }); await calme(); assert.ok(juste.ouverte()); await juste.prend(); assert.equal(juste.recharge, 1, 'le changement arrive avant le premier écran');
   const enUsage = page({ controleur: true }); await calme(); enUsage.racine.dataset.kalimatiStarted = '1'; await enUsage.prend(); assert.equal(enUsage.recharge, 0, 'pendant l’usage : jamais de rechargement ici');
