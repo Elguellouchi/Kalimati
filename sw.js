@@ -246,8 +246,13 @@ self.addEventListener('install', (event) => {
 
 // L1-08 : l'application envoie SKIP_WAITING uniquement quand elle passe en arrière-plan.
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
-  if (event.data && event.data.type === 'PLACE_PLEINE') reseauLu = Promise.resolve(true);
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    const prendreLaPlace = () => self.skipWaiting();
+    // « seul » : demandé à l'ouverture (modules/demarrage.js). Une autre fenêtre en cours d'usage garderait sa page, avec le code d'une autre version.
+    if (event.data.seul) event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((pages) => (pages.length < 2 ? prendreLaPlace() : null)));
+    else prendreLaPlace();
+  }
+  if (event.data && event.data.type === 'PLACE_PLEINE') copieLue = Promise.resolve({ entiere: true, oui: false });
 });
 
 // v10.7 : les voix amazighes (packs et voix des parents) sont gardées d'une version à l'autre.
@@ -257,7 +262,7 @@ const CACHE_SPACE = TRIAL ? /^kalimati-essai-v\d/ : /^kalimati-v\d/;
 
 self.addEventListener('activate', (event) => {
   // Version légère : rien n'est effacé ici. Les sons et les images de l'ancienne copie sont d'abord rangés (remplir), en arrière-plan.
-  if (EMPREINTE) { event.waitUntil(debloquer().then(() => self.clients.claim())); remplir(); return; }
+  if (EMPREINTE) { event.waitUntil(self.clients.claim()); remplir(); return; }
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && CACHE_SPACE.test(k) && !k.startsWith(AMAZIGH_VOICES)).map((k) => caches.delete(k))))
@@ -296,7 +301,8 @@ function saveCopy(request, response) {
 const shortUrl = (url) => `${url.origin}${url.pathname}`;
 const copyKey = (request, url) => (request.mode === 'navigate' ? shortUrl(url) : request);
 function saveCode(request, url, response, version) {
-  if (EMPREINTE || !response.ok || url.search || version !== CACHE_VERSION) return;
+  if (EMPREINTE) { if (request.mode === 'navigate' && response.ok && version === CACHE_VERSION) reprendreConfiance().catch(() => {}); return; }
+  if (!response.ok || url.search || version !== CACHE_VERSION) return;
   const copy = response.clone();
   caches.open(CACHE).then((cache) => cache.put(copyKey(request, url), copy)).catch(() => {});
 }
@@ -358,7 +364,10 @@ const VOIX = 'voix/index.json';
 const CODE = new Set([...FILES.filter((file) => !/\.mp3$/.test(file)).map((file) => file.slice(2) || 'index.html'), VOIX]);
 const COMPLET = 'paquets/complet'; // dans MEDIAS : tout ce qui est annoncé est là, pour la liste de cette empreinte. Dans CACHE : installation finie.
 const PLEIN = 'paquets/plein'; // plus de place pour les sons : on ne redemande pas tout à chaque ouverture
-const BLOQUEE = 'paquets/version-bloquee'; // une version plus récente n'a pas pu se ranger, même en retirant les sons
+// Dans CACHE : cette copie a le droit d'ouvrir l'application sans demander la page au site. Une version plus récente qui n'arrive pas à s'installer
+// (téléphone plein, essais ratés) l'efface : effacer marche même quand plus rien ne s'écrit. L'appareil relit alors le site, comme avant la 11.13.
+const CONFIANCE = 'paquets/confiance';
+const RATES = 'paquets/rates'; // dans MEDIAS : combien de fois de suite l'installation de cette empreinte a raté
 const REESSAI_MS = 7 * 86400000;
 const TYPES = { html: 'text/html; charset=utf-8', js: 'application/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg' };
 // Une page sortie d'un paquet garde les protections que l'hébergeur lui donne (vercel.json) ; tools/test-version-legere.mjs compare les deux.
@@ -379,7 +388,10 @@ async function conforme(octets, attendue) {
 const reponseDe = (chemin, octets) => new Response(octets, { headers: { 'Content-Type': TYPES[/\w+$/.exec(chemin)?.[0]] || 'application/octet-stream', 'Content-Length': String(octets.byteLength), ...(/\.html$/.test(chemin) ? PROTECTIONS : {}) } });
 const octetsDe = async (armoire, cle) => { const garde = await armoire.match(cle); return garde ? garde.arrayBuffer() : null; };
 const texteDe = async (armoire, chemin) => { const garde = await armoire.match(adresseDe(chemin)); return garde ? garde.text() : ''; };
-const pleine = (erreur) => erreur?.name === 'QuotaExceededError' || /quota/i.test(String(erreur?.message || ''));
+// Une écriture refusée, quel que soit le nom de l'erreur : « quota » chez l'un, un simple « TypeError » de disque plein chez l'autre.
+const pleine = (erreur) => erreur?.copieRefusee === true;
+const ranger = (armoire, cle, reponse) => armoire.put(cle, reponse).catch(() => { throw Object.assign(new Error('copie_refusee'), { copieRefusee: true }); });
+const delai = (ms, valeur) => new Promise((resolve) => { setTimeout(() => resolve(valeur), ms); });
 async function parGroupes(liste, nombre, faire) {
   const reste = [...liste];
   await Promise.all(Array.from({ length: nombre }, async () => { while (reste.length) await faire(reste.shift()); }));
@@ -391,6 +403,8 @@ function nomDeCopie() {
   nomLu = nomLu || (async () => (EMPREINTE && await caches.has(`${CACHE}+${EMPREINTE}`) ? `${CACHE}+${EMPREINTE}` : CACHE))();
   return nomLu;
 }
+// Une autre version s'installe, ou est prête et attend : ses copies ne sont pas à nous.
+const autreEnAttente = () => { const { installing, waiting } = self.registration || {}; return Boolean(installing || waiting); };
 // Les copies d'avant la nôtre. Celle d'une version plus récente, peut-être en train de se ranger, n'est jamais touchée.
 const numero = (nom) => (/-v(\d+(?:-\d+)*)/.exec(nom)?.[1] || '').split('-').map(Number);
 async function anciennesCopies() {
@@ -402,10 +416,26 @@ async function anciennesCopies() {
 let listeLue = null;
 function lireListe() {
   listeLue = listeLue || (async () => {
-    const garde = await (await caches.open(await nomDeCopie())).match(adresseDe(`paquets/liste-${EMPREINTE}.json`));
-    return garde ? garde.json() : null;
+    const garde = await (await caches.open(await nomDeCopie())).match(adresseDe(NOM_LISTE));
+    return garde ? garde.json() : retrouverListe();
   })().catch(() => null).then((liste) => { if (!liste) listeLue = null; return liste; });
   return listeLue;
+}
+// La liste publiée avec cette version, vérifiée ; elle se range avant tout le reste. Le site a changé de version : elle n'y est plus.
+const NOM_LISTE = `paquets/liste-${EMPREINTE}.json`;
+async function chercherListe() {
+  const reponse = await fetch(new Request(adresseDe(NOM_LISTE), { cache: 'no-store' }));
+  const octets = reponse.ok ? await reponse.arrayBuffer() : null;
+  if (!(await conforme(octets, EMPREINTE))) throw new Error('liste_absente');
+  await rangerMalgreTout(await caches.open(await nomDeCopie()), adresseDe(NOM_LISTE), octets, NOM_LISTE);
+  return JSON.parse(new TextDecoder().decode(octets));
+}
+// Le navigateur a effacé la copie (place, ménage) : elle se refait, une tentative par demi-minute au plus. En attendant, le site répond.
+let recherche = null;
+function retrouverListe() {
+  if (recherche) return null;
+  recherche = chercherListe().then((liste) => reparer(liste)).catch(() => {}).finally(() => { setTimeout(() => { recherche = null; }, SLOW_MS); });
+  return null;
 }
 
 // ---------- Télécharger ----------
@@ -444,25 +474,38 @@ async function telecharger(liste, chemins, garder, { patient = false } = {}) {
 }
 
 // ---------- Ranger le code d'une version ----------
-// Téléphone plein : les sons et les images laissent la place au code. Ils se retéléchargent ; l'application, elle, doit s'ouvrir.
+// Téléphone plein : des sons et des images laissent la place au code. Ils se retéléchargent ; l'application, elle, doit s'ouvrir.
+// Un vingtième à la fois. D'abord un seul son, retiré puis remis : si même lui ne se range plus, le téléphone est plein d'autre chose, retirer nos sons
+// n'y change rien, et ils restent. Rend le nombre d'octets libérés, 0 si c'est inutile.
 let liberation = null;
-function libererPlace() {
+let peutLiberer = true; // un deuxième essai de la même version, sur le même téléphone plein, ne retire plus rien
+let peutInsister = true;
+function libererPlace(insister = peutInsister) {
   liberation = liberation || (async () => {
     const medias = await caches.open(MEDIAS);
     for (const armoire of [...await Promise.all((await anciennesCopies()).map((nom) => caches.open(nom))), medias]) {
-      const partants = (await armoire.keys()).filter(({ url }) => /\/(voix\/(fr|dr)|assets\/(mulberry|emoji|kalimati))\//.test(url) && !CODE.has(cheminDe(url))).slice(-200);
-      if (!partants.length) continue;
+      const retirables = (await armoire.keys()).filter(({ url }) => /\/(voix\/(fr|dr)|assets\/(mulberry|emoji|kalimati))\//.test(url) && !CODE.has(cheminDe(url)));
+      if (!retirables.length) continue;
       await medias.delete(adresseDe(COMPLET));
-      await Promise.all(partants.map((requete) => armoire.delete(requete)));
-      return true;
+      const retirer = async (requete) => { const octets = await octetsDe(armoire, requete); return await armoire.delete(requete) && octets ? octets.byteLength : 0; };
+      const vingtieme = async () => (await Promise.all(retirables.splice(-Math.max(8, Math.ceil(retirables.length / 20))).map(retirer))).reduce((somme, n) => somme + n, 0);
+      const temoin = retirables.pop(); const corps = await octetsDe(armoire, temoin); await armoire.delete(temoin);
+      const remettre = () => armoire.put(temoin, reponseDe(cheminDe(temoin.url), corps)).then(() => true, () => false);
+      if (!(await remettre()) && (!insister || !(await vingtieme()) || !(await remettre()))) return 0;
+      return await vingtieme() || corps.byteLength;
     }
-    return false;
+    return 0;
   })().finally(() => { liberation = null; });
   return liberation;
 }
-async function rangerMalgreTout(copie, cle, reponse) {
-  for (;;) {
-    try { await copie.put(cle, reponse()); return; } catch (erreur) { if (!pleine(erreur) || !(await libererPlace())) throw erreur; }
+async function rangerMalgreTout(copie, cle, octets, chemin = '') {
+  for (let essai = 0, rendus = 0; ; essai += 1) {
+    try { await ranger(copie, cle, reponseDe(chemin, octets)); return; } catch (erreur) {
+      if (!peutLiberer || (essai > 1 && rendus > 3 * octets.byteLength)) throw erreur;
+      const pris = await libererPlace();
+      if (!pris) throw erreur;
+      rendus += pris;
+    }
   }
 }
 async function rangerLeCode(liste) {
@@ -470,7 +513,7 @@ async function rangerLeCode(liste) {
   const anciennes = await Promise.all((await anciennesCopies()).map((nom) => caches.open(nom)));
   const garder = async (chemin, octets) => {
     for (const cle of chemin === 'index.html' ? [adresseDe(''), adresseDe(chemin)] : [adresseDe(chemin)]) {
-      await rangerMalgreTout(copie, cle, () => reponseDe(chemin, octets));
+      await rangerMalgreTout(copie, cle, octets, chemin);
     }
   };
   const manquants = [];
@@ -486,42 +529,73 @@ async function rangerLeCode(liste) {
   await telecharger(liste, manquants, garder);
 }
 async function installerLeger() {
+  const medias = await caches.open(MEDIAS);
   const finie = await caches.has(CACHE) ? await texteDe(await caches.open(CACHE), COMPLET) : '';
   nomLu = Promise.resolve(finie && finie !== EMPREINTE ? `${CACHE}+${EMPREINTE}` : CACHE);
-  const chemin = `paquets/liste-${EMPREINTE}.json`;
+  const [connue, nombre] = (await texteDe(medias, RATES)).split(' ');
+  const rates = connue === EMPREINTE ? Number(nombre) : 0;
+  // Un premier essai raté a effacé CONFIANCE : le deuxième ne retire plus aucun son. Une copie de la 11.12 n'a pas ces marques : rien ne dirait que
+  // c'est le deuxième essai, alors on n'insiste pas dès le premier.
+  const marques = await Promise.all((await anciennesCopies()).map(async (nom) => { const copie = await caches.open(nom); return [await texteDe(copie, COMPLET), await texteDe(copie, CONFIANCE)]; }));
+  peutInsister = marques.some(([, confiance]) => confiance);
+  peutLiberer = peutInsister || !marques.some(([complet]) => complet);
   try {
-    const reponse = await fetch(new Request(adresseDe(chemin), { cache: 'no-store' }));
-    const octets = reponse.ok ? await reponse.arrayBuffer() : null;
-    if (!(await conforme(octets, EMPREINTE))) throw new Error('liste_absente'); // le site change au même moment : prochain essai à la prochaine ouverture
-    const copie = await caches.open(await nomDeCopie());
-    // La liste d'abord : à la première visite, c'est le premier signe que ça avance (modules/demarrage.js).
-    await rangerMalgreTout(copie, adresseDe(chemin), () => reponseDe(chemin, octets));
-    await rangerLeCode(JSON.parse(new TextDecoder().decode(octets)));
-    await copie.put(adresseDe(COMPLET), new Response(EMPREINTE));
+    const liste = await chercherListe(); // introuvable : le site change au même moment. Prochain essai à la prochaine ouverture.
+    await rangerLeCode(liste);
+    // Les sons et les images nouveaux arrivent avant le changement de version : l'enfant qui ouvre ensuite sans internet les a. Trois quarts de minute au plus,
+    // et jamais au premier passage : l'application attend cette installation pour s'ouvrir.
+    if (self.registration?.active) await Promise.race([avancerMedias(liste).catch(() => {}), delai(45000)]);
+    copieLue = null;
+    if (!(await copieUtilisable()).entiere) throw new Error('copie_effacee'); // une 11.12 qui prend la place au même moment efface les autres copies
+    await finirLaCopie();
+    copieLue = null;
+    await medias.delete(adresseDe(RATES));
   } catch (erreur) {
-    // Même sans les sons, plus de place : l'ancienne version reste, et relit le site à chaque ouverture, comme avant. Elle n'est jamais figée.
-    if (pleine(erreur)) {
-      await (await caches.open(MEDIAS)).put(adresseDe(BLOQUEE), new Response(EMPREINTE)).catch(() => {});
+    // Plus de place, ou trois essais ratés : l'ancienne version reste, et relit le site à chaque ouverture, comme avant. Elle n'est jamais figée.
+    await ranger(medias, adresseDe(RATES), new Response(`${EMPREINTE} ${rates + 1}`)).catch(() => {});
+    if (pleine(erreur) || rates >= 2) {
+      await Promise.all((await anciennesCopies()).map(async (nom) => (await caches.open(nom)).delete(adresseDe(CONFIANCE))));
       self.registration?.active?.postMessage({ type: 'PLACE_PLEINE' });
     }
     throw erreur;
-  }
+  } finally { peutLiberer = true; peutInsister = true; }
 }
-let reseauLu = null;
-function reseauDAbord() {
-  reseauLu = reseauLu || (async () => { const version = await texteDe(await caches.open(MEDIAS), BLOQUEE); return Boolean(version) && version !== EMPREINTE; })().catch(() => false);
-  return reseauLu;
+async function finirLaCopie({ reparee = false } = {}) {
+  const copie = await caches.open(await nomDeCopie());
+  // Réparée, mais retirée exprès par une version plus récente (CONFIANCE effacée, COMPLET toujours là) : elle n'ouvre toujours pas l'application.
+  const marques = reparee && await copie.match(adresseDe(COMPLET)) ? [] : [COMPLET, CONFIANCE];
+  for (const marque of marques) await rangerMalgreTout(copie, adresseDe(marque), new TextEncoder().encode(EMPREINTE));
 }
-// Levée quand la nouvelle prend la place, pas avant : jusque-là, une page déjà ouverte par le site continue de recevoir les fichiers du site.
-const debloquer = async () => { reseauLu = null; await (await caches.open(MEDIAS)).delete(adresseDe(BLOQUEE)).catch(() => {}); };
-let reparation = null; // un fichier de la copie a disparu : il est remis, sans attendre la prochaine version. Un essai par demi-minute au plus.
+// La copie peut ouvrir l'application : elle en a le droit, et il n'y manque aucun fichier. Sinon le site répond, pour la page et pour tout son code :
+// un seul fichier pris ailleurs mélangerait deux versions.
+let copieLue = null;
+function copieUtilisable() {
+  copieLue = copieLue || (async () => {
+    const copie = await caches.open(await nomDeCopie());
+    const presents = new Set((await copie.keys()).map(({ url }) => url));
+    const entiere = presents.has(adresseDe('')) && presents.has(adresseDe(NOM_LISTE)) && [...CODE].every((chemin) => presents.has(adresseDe(chemin)));
+    return { entiere, oui: entiere && presents.has(adresseDe(CONFIANCE)) };
+  })().catch(() => ({ entiere: false, oui: false }));
+  return copieLue;
+}
+// Le site sert de nouveau notre version : la plus récente a été retirée, la copie reprend son rôle.
+async function reprendreConfiance() {
+  const { entiere, oui } = await copieUtilisable();
+  if (!entiere || oui) return;
+  await ranger(await caches.open(await nomDeCopie()), adresseDe(CONFIANCE), new Response(EMPREINTE));
+  copieLue = null;
+}
+let reparation = null; // des fichiers de la copie ont disparu : ils sont remis, sans attendre la prochaine version. Un essai par demi-minute au plus.
 function reparer(liste) {
-  reparation = reparation || rangerLeCode(liste).catch(() => {}).finally(() => { setTimeout(() => { reparation = null; }, SLOW_MS); });
+  reparation = reparation || rangerLeCode(liste).then(() => finirLaCopie({ reparee: true })).then(() => { copieLue = null; }).catch(() => {}).finally(() => { setTimeout(() => { reparation = null; }, SLOW_MS); });
   return reparation;
 }
 
 // ---------- Ranger les sons et les images ----------
-const cleDeMedia = (liste, chemin) => adresseDe(chemin) + (liste.sons[chemin] ? `?h=${liste.sons[chemin].slice(0, 8)}` : '');
+// Chaque son et chaque image est rangé sous son empreinte : deux versions ont chacune les leurs, sans jamais prendre l'un pour l'autre.
+const cleDeMedia = (liste, chemin) => `${adresseDe(chemin)}?h=${(liste.sons[chemin] || liste.fichiers[chemin]).slice(0, 8)}`;
+const mediasVoulus = (liste) => new Map(liste.paquets.filter(({ t }) => t === 'images' || t === 'sons').flatMap(({ f }) => f.map((chemin) => [cleDeMedia(liste, chemin), chemin])));
+const garderMedia = (liste, medias) => (chemin, octets) => ranger(medias, cleDeMedia(liste, chemin), reponseDe(chemin, octets));
 let remplissage = null;
 function remplir() {
   remplissage = remplissage || faireRemplir().catch(() => {}).finally(() => { remplissage = null; });
@@ -545,43 +619,57 @@ async function adopter(liste, medias) {
     await caches.delete(nom);
   }
 }
+// Pendant l'installation d'une mise à jour : ce qui n'est ni dans l'armoire, ni dans une copie d'avant. Rien n'est déplacé ni retiré.
+async function avancerMedias(liste) {
+  const medias = await caches.open(MEDIAS); const voulus = mediasVoulus(liste);
+  (await medias.keys()).forEach(({ url }) => voulus.delete(url));
+  for (const nom of await anciennesCopies()) {
+    const ancienne = await caches.open(nom); const presents = new Set((await ancienne.keys()).map(({ url }) => url));
+    await parGroupes([...voulus], 12, async ([cle, chemin]) => {
+      if (presents.has(cle) || (presents.has(adresseDe(chemin)) && await conforme(await octetsDe(ancienne, adresseDe(chemin)), liste.sons[chemin] || liste.fichiers[chemin]))) voulus.delete(cle);
+    });
+  }
+  await telecharger(liste, voulus.values(), garderMedia(liste, medias), { patient: true });
+}
 async function faireRemplir() {
   const liste = await lireListe();
-  if (!liste) return;
+  if (!liste || (autreEnAttente() && (await anciennesCopies()).length)) return; // les copies restent en place ; la version qui attend s'en chargera
   const medias = await caches.open(MEDIAS);
   await adopter(liste, medias);
   if (await texteDe(medias, COMPLET) === EMPREINTE) return;
-  const voulus = new Map(liste.paquets.filter(({ t }) => t === 'images' || t === 'sons').flatMap(({ f }) => f.map((chemin) => [cleDeMedia(liste, chemin), chemin])));
-  await parGroupes(await medias.keys(), 16, async ({ url }) => {
-    const chemin = cheminDe(url);
-    if (chemin?.startsWith('paquets/')) return;
-    // Un son porte son empreinte dans son adresse. Une image, non : elle est relue, et retirée si elle a changé.
-    if (/[?]h=/.test(url) ? voulus.has(url) : await conforme(await octetsDe(medias, url), liste.fichiers[chemin])) voulus.delete(url);
-    else await medias.delete(url);
-  });
+  const voulus = mediasVoulus(liste); const partants = [];
+  for (const { url } of await medias.keys()) {
+    const chemin = cheminDe(url) || '';
+    if (!voulus.delete(url) && !chemin.startsWith('paquets/') && !((liste.sons[chemin] || liste.fichiers[chemin]) && url === cleDeMedia(liste, chemin))) partants.push(url);
+  }
+  // L'ancienne image reste jusqu'à l'arrivée de la nouvelle : sans internet, elle vaut mieux que rien.
+  const retirer = async () => { if (!autreEnAttente()) await Promise.all(partants.splice(0).map((url) => medias.delete(url))); };
   const plein = (await texteDe(medias, PLEIN)).split(' ');
   if (voulus.size && plein[0] === EMPREINTE && Date.now() - Number(plein[1]) < REESSAI_MS) return;
+  const garder = garderMedia(liste, medias);
   try {
-    if (!(await telecharger(liste, voulus.values(), (chemin, octets) => medias.put(cleDeMedia(liste, chemin), reponseDe(chemin, octets)), { patient: true }))) return;
+    if (!(await telecharger(liste, voulus.values(), (chemin, octets) => garder(chemin, octets).catch(async (erreur) => { if (!partants.length || autreEnAttente()) throw erreur; await retirer(); await garder(chemin, octets); }), { patient: true }))) return;
   } catch (erreur) {
     if (!pleine(erreur)) return;
-    await libererPlace(); // un peu de place rendue au dossier de l'enfant : photos, voix de la famille
-    await medias.put(adresseDe(PLEIN), new Response(`${EMPREINTE} ${Date.now()}`));
+    if ((await copieUtilisable()).oui) await libererPlace(false); // un peu de place rendue au dossier de l'enfant : photos, voix de la famille
+    await medias.put(adresseDe(PLEIN), new Response(`${EMPREINTE} ${Date.now()}`)).catch(() => {});
     return;
   }
+  await retirer();
   await medias.delete(adresseDe(PLEIN));
   await medias.put(adresseDe(COMPLET), new Response(EMPREINTE));
 }
 
 // ---------- Répondre ----------
 const enRoute = new Map(); // un son demandé deux fois en même temps (préparation, puis toucher) : une seule demande
-function duSite(cle, chemin, attendue) {
+function duSite(cle, adresse, chemin, attendue) {
   if (!enRoute.has(cle)) {
     enRoute.set(cle, (async () => {
-      const reponse = await fetch(new Request(cle, { cache: 'no-cache' }));
+      const reponse = await fetch(new Request(adresse, { cache: 'no-cache' }));
       if (!reponse.ok) return null;
       const octets = await reponse.arrayBuffer();
       if (await conforme(octets, attendue)) await (await caches.open(MEDIAS)).put(cle, reponseDe(chemin, octets)).catch(() => {});
+      else if (/\.mp3$/.test(chemin)) return null; // le site a déjà une autre version de ce mot, ou une borne wifi répond à sa place : le bon son, ou rien
       return octets;
     })().finally(() => enRoute.delete(cle)));
   }
@@ -591,7 +679,7 @@ async function media(request, url, chemin, liste) {
   const marque = /[?&]h=([0-9a-f]{8})/.exec(url.search)?.[1];
   const attendue = marque || liste.fichiers[chemin];
   if (!attendue) return null;
-  const cle = adresseDe(chemin) + (marque ? `?h=${marque}` : '');
+  const cle = `${adresseDe(chemin)}?h=${attendue.slice(0, 8)}`;
   const rendre = (octets) => (request.headers.has('range') && morceau(request, octets, reponseDe(chemin, octets).headers)) || reponseDe(chemin, octets);
   const medias = await caches.open(MEDIAS);
   // L'armoire commune, puis les copies d'avant pas encore rangées (jusqu'à la 11.06, un son français y est sans son empreinte).
@@ -599,7 +687,7 @@ async function media(request, url, chemin, liste) {
     const octets = await octetsDe(armoire, adresse);
     if (await conforme(octets, attendue)) return rendre(octets);
   }
-  const octets = await duSite(cle, chemin, attendue).catch(() => null);
+  const octets = await duSite(cle, marque ? cle : adresseDe(chemin), chemin, attendue).catch(() => null);
   if (octets) return rendre(octets);
   // Hors ligne : une image d'avant vaut mieux que rien. Un son daté est le bon, ou rien (otherCopy).
   return await otherCopy(request.url) || new Response('', { status: 503, statusText: 'Offline' });
@@ -628,11 +716,29 @@ async function repondreLeger(event, request, url) {
   if (!CODE.has(chemin)) return media(request, url, chemin, liste);
   if (chemin === VOIX) event.waitUntil(remplir());
   const page = request.mode === 'navigate';
-  if (await reseauDAbord() || (!page && pageVersion !== CACHE_VERSION)) return null;
-  const copie = await (await caches.open(await nomDeCopie())).match(adresseDe(chemin));
-  if (!copie) { event.waitUntil(reparer(liste)); return null; }
+  const { entiere, oui } = await copieUtilisable();
+  if (!entiere) event.waitUntil(reparer(liste));
+  if (!oui || (!page && pageVersion !== CACHE_VERSION)) return null;
+  const prendre = async () => (await caches.open(await nomDeCopie())).match(adresseDe(chemin));
+  let copie = await prendre();
+  if (!copie) { // il vient de disparaître. La page est déjà là : on attend le bon fichier, celui de sa version, vérifié ; le site a peut-être changé.
+    copieLue = null; const refaite = reparer(liste);
+    if (page) { event.waitUntil(refaite); return null; }
+    await refaite; copie = await prendre();
+  }
   if (page) pageVersion = CACHE_VERSION;
-  return copie;
+  return copie || null;
+}
+// Le rangement du navigateur peut ne plus répondre du tout (vu sur iPhone, réglé au redémarrage) : l'application s'ouvre alors depuis le site.
+let muette = false;
+async function repondreSansAttendre(event, request, url) {
+  if (muette) return null;
+  const chemin = cheminDe(url.href); const code = chemin !== null && CODE.has(chemin);
+  const reponse = repondreLeger(event, request, url).catch(() => null);
+  if (!code) return reponse;
+  const premier = await Promise.race([reponse, delai(request.mode === 'navigate' ? 4000 : 15000, 'muette')]);
+  if (premier === 'muette') muette = true;
+  return premier === 'muette' ? null : premier;
 }
 
 self.addEventListener('fetch', (event) => {
@@ -641,7 +747,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (!TRIAL && /(^|\/)essai(?:\/|$)/.test(url.pathname)) return;
   if (request.headers.has('range') && !isStatic(url)) return;
-  if (EMPREINTE) event.respondWith(repondreLeger(event, request, url).catch(() => null).then((reponse) => reponse || repondre(event, request, url)));
+  if (EMPREINTE) event.respondWith(repondreSansAttendre(event, request, url).then((reponse) => reponse || repondre(event, request, url)));
   else event.respondWith(repondre(event, request, url));
 });
 

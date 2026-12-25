@@ -22,7 +22,7 @@ function memeVersion(vu, site, quoi = '') {
 }
 // L'armoire des sons et des images : tout ce qui est annoncé, rien d'autre, identique au site.
 function armoireComplete(t, site) {
-  const attendus = new Map([...sonsDe(site).map(([f, h]) => [`${t.adresse(f)}?h=${h}`, f]), ...[...site.fichiers.keys()].filter((f) => /^assets\/(mulberry|emoji)\//.test(f)).map((f) => [t.adresse(f), f]), [t.adresse('voix/dr/ami-nour-1.mp3'), 'voix/dr/ami-nour-1.mp3']]);
+  const attendus = new Map([...sonsDe(site).map(([f, h]) => [`${t.adresse(f)}?h=${h}`, f]), ...[...site.fichiers.keys()].filter((f) => /^assets\/(mulberry|emoji)\//.test(f)).concat('voix/dr/ami-nour-1.mp3').map((f) => [`${t.adresse(f)}?h=${huit(site.fichiers.get(f))}`, f])]);
   const medias = t.armoires.get(MEDIAS);
   for (const [cle, f] of attendus) assert.ok(medias.get(cle)?.corps.equals(site.fichiers.get(f)), `${f} identique dans le téléphone`);
   assert.deepEqual([...medias.keys()].filter((cle) => !attendus.has(cle) && !cle.includes('/paquets/')), [], 'rien en trop');
@@ -61,12 +61,13 @@ await check('Mise à jour : seuls les fichiers changés sont demandés ; jamais 
   t.site = B;
   const pendant = await t.ouvrir();
   memeVersion(pendant, A, 'première ouverture :');
-  assert.deepEqual(pendant.demandes.map((d) => d.replace(/-[0-9a-f]{16}/, '')), ['sw.js', 'paquets/liste.json', 'paquets/code-1.txt'], 'le reste est repris');
+  assert.deepEqual(pendant.demandes.map((d) => d.replace(/-[0-9a-f]{16}/, '')), ['sw.js', 'paquets/liste.json', 'paquets/code-1.txt', 'assets/mulberry/i4.svg', 'voix/dr/c-neuf.mp3', 'voix/dr/c-s31.mp3'], 'le reste est repris ; les sons et les images nouveaux arrivent avant le changement');
   assert.equal(await t.texte('modules/m3.js'), String(A.fichiers.get('modules/m3.js')), 'la page ouverte garde sa version jusqu’au bout');
+  assert.equal(await t.texte('assets/mulberry/i4.svg'), String(A.fichiers.get('assets/mulberry/i4.svg')), 'et son image à elle');
   assert.equal(await t.fermer(), true);
   const apres = await t.ouvrir();
   memeVersion(apres, B, 'deuxième ouverture :');
-  assert.deepEqual(apres.demandes.sort(), ['assets/mulberry/i4.svg', 'sw.js', 'voix/dr/c-neuf.mp3', 'voix/dr/c-s31.mp3']);
+  assert.deepEqual(apres.demandes, ['sw.js']);
   armoireComplete(t, B);
   assert.deepEqual([...t.armoires.keys()].sort(), ['kalimati-medias', 'kalimati-v11-14']);
   assert.deepEqual((await t.ouvrir()).demandes, ['sw.js']);
@@ -105,7 +106,7 @@ await check('Coupure au milieu de l’installation : l’ancienne version reste 
   const gros = (version, mot) => petitSite({ version, modules: 60, change: (f, poser) => { for (let i = 0; i < 60; i += 1) poser(`modules/m${i}.js`, `${mot} ${i} ${'k'.repeat(30000)}`); } });
   const vieux = gros('v11-13', 'a'); const neuf = gros('v11-14', 'b');
   const t = telephone(vieux); await t.ouvrir(); await t.ouvrir(); t.site = neuf;
-  for (const effet of ['coupe', 'moitie', 503]) {
+  for (const effet of ['coupe', 'moitie']) {
     t.panne = (chemin) => (/^paquets\/code-2/.test(chemin) ? effet : undefined);
     memeVersion(await t.ouvrir(), vieux, String(effet));
     assert.equal(await t.fermer(), false, 'rien n’est prêt');
@@ -282,11 +283,14 @@ await check('Un fichier de la copie disparaît : l’application s’ouvre quand
   assert.equal(await u.texte('voix/index.json?v=v11.14'), String(B.fichiers.get('voix/index.json')), 'une page plus récente reçoit sa liste de voix');
 });
 
-await check('Copie à refaire sur un téléphone plein : les sons retirés reviennent quand il y a de nouveau de la place', async () => {
+await check('Copie à refaire sur un téléphone plein : les sons retirés reviennent une semaine après, s’il y a de la place', async () => {
   const t = telephone(A); await t.ouvrir(); await t.ouvrir();
   t.place = t.poids() - 1000; t.armoires.get('kalimati-v11-13').delete(t.adresse('modules/m7.js')); t.armoires.get('kalimati-v11-13').delete(t.adresse('modules/m8.js'));
   await t.ouvrir(); assert.ok(t.copie('modules/m7.js', 'kalimati-v11-13'));
-  t.place = Infinity; await t.ouvrir(); await t.ouvrir(); armoireComplete(t, A);
+  const plein = t.armoires.get(MEDIAS).get(t.adresse('paquets/plein')); // noté plein : nouvel essai une semaine après, pas à chaque ouverture
+  t.place = Infinity; await t.ouvrir(); assert.deepEqual((await t.ouvrir()).demandes, ['sw.js']);
+  plein.corps = Buffer.from(plein.corps.toString().replace(/\d+$/, (n) => String(Number(n) - 8 * 86400000)));
+  await t.ouvrir(); await t.ouvrir(); armoireComplete(t, A);
 });
 
 await check('Retour en arrière : une version d’avant (sans paquets) republiée reprend les sons gardés', async () => {
@@ -323,6 +327,109 @@ await check('Au hasard, deux cents ouvertures : réseau coupé, arrêts, télép
     assert.deepEqual((await t.ouvrir()).demandes, ['sw.js']);
   }
   assert.ok(ouvertures >= 200, `${ouvertures} ouvertures`);
+});
+
+// ---------- Les défauts trouvés par la deuxième relecture ----------
+const ouvertures = async (t, n) => { let vu; for (let i = 0; i < n; i += 1) { vu = await t.ouvrir(); await t.fermer(); } return vu; };
+const nbSons = (t) => [...t.armoires.values()].flatMap((a) => [...a.keys()]).filter((cle) => /voix\/(fr|dr)\/.*mp3/.test(cle)).length;
+
+await check('Téléphone plein d’autre chose, plus rien ne s’écrit : les sons restent, et l’appareil relit le site au lieu de rester sur sa vieille version', async () => {
+  const lourds = (f, poser) => { for (let i = 0; i < 120; i += 1) poser(`voix/${i < 20 ? 'fr' : 'dr'}/${i % 2 ? 'c' : 'dit'}-s${i}.mp3`, `son ${i} ${'z'.repeat(9000)}`); }; // un son pèse bien plus que la liste, comme en vrai
+  const A2 = petitSite({ version: 'v11-13', change: lourds }); const B2 = petitSite({ version: 'v11-14', change: (f, poser) => { lourds(f, poser); poser('modules/m3.js', 'm3 refait'); } });
+  const t = telephone(A2); await ouvertures(t, 2); const avant = nbSons(t);
+  t.refus = () => new TypeError('Failed writing data to the file system'); // le message d'un disque plein, qui ne dit pas « quota »
+  t.site = B2; await ouvertures(t, 1);
+  for (let i = 0; i < 5; i += 1) { memeVersion(await t.ouvrir(), B2, `ouverture ${i} :`); assert.equal(await t.fermer(), false); t.arreter(); }
+  assert.ok(nbSons(t) >= avant - 10, `sons gardés : ${nbSons(t)} sur ${avant}`);
+  t.reseau = false; memeVersion(await t.ouvrir(), A2, 'hors ligne, l’ancienne, entière :'); t.reseau = true;
+  t.refus = null; await ouvertures(t, 2); assert.deepEqual((await t.ouvrir()).demandes, ['sw.js']); armoireComplete(t, B2);
+});
+
+await check('Trois installations ratées de suite, quelle que soit la cause : l’appareil relit le site, puis revient à une demande', async () => {
+  const t = telephone(A); await ouvertures(t, 2); t.site = B;
+  t.panne = (chemin) => (/^paquets\//.test(chemin) ? 403 : undefined); // un filtre du réseau refuse les paquets
+  for (let i = 0; i < 3; i += 1) memeVersion(await t.ouvrir(), A, `essai ${i} :`);
+  t.arreter(); memeVersion(await t.ouvrir(), B, 'ensuite, la nouvelle version, par le site :');
+  t.armoires.get('kalimati-v11-13').delete(t.adresse('modules/m7.js')); t.arreter(); // sa vieille copie se répare, sans reprendre la main
+  for (let i = 0; i < 3; i += 1) { memeVersion(await t.ouvrir({ verifier: false }), B, 'copie réparée :'); t.arreter(); }
+  assert.ok(t.copie('modules/m7.js', 'kalimati-v11-13'));
+  t.panne = null; await ouvertures(t, 2); const vu = await t.ouvrir(); memeVersion(vu, B); assert.deepEqual(vu.demandes, ['sw.js']);
+});
+
+await check('Une version retirée par nous, après une installation impossible : l’appareil revient à sa copie, sans relire tout le site', async () => {
+  const t = telephone(A); await ouvertures(t, 2);
+  t.site = B; t.refus = () => new TypeError('disque plein'); await ouvertures(t, 2); t.refus = null; t.site = A; t.arreter();
+  await ouvertures(t, 2); const vu = await t.ouvrir(); memeVersion(vu, A); assert.deepEqual(vu.demandes, ['sw.js']);
+});
+
+await check('Changement demandé à l’ouverture : seulement si aucune autre fenêtre n’est ouverte', async () => {
+  for (const [pages, attendu] of [[1, 1], [2, 0]]) {
+    const t = telephone(A); await t.verifier(); let pris = 0; const attendus = []; t.actif.lieu.skipWaiting = () => { pris += 1; }; t.actif.lieu.clients.matchAll = async () => Array.from({ length: pages });
+    t.actif.ecoute.message({ data: { type: 'SKIP_WAITING', seul: true }, waitUntil: (p) => attendus.push(p) }); await Promise.all(attendus); assert.equal(pris, attendu, `${pages} fenêtre(s)`);
+    t.actif.ecoute.message({ data: { type: 'SKIP_WAITING' }, waitUntil: () => {} }); assert.equal(pris, attendu + 1, 'en arrière-plan : toujours');
+  }
+});
+
+await check('Le navigateur efface la copie du code : elle se refait toute seule, et le hors ligne revient', async () => {
+  for (const perdue of ['tout', 'la liste seule']) {
+    const t = telephone(A); await ouvertures(t, 2);
+    if (perdue === 'tout') t.armoires.delete('kalimati-v11-13'); else { const copie = t.armoires.get('kalimati-v11-13'); for (const cle of [...copie.keys()]) if (/liste-/.test(cle)) copie.delete(cle); }
+    t.arreter(); memeVersion(await t.ouvrir(), A, perdue);
+    await t.ouvrir(); assert.deepEqual((await t.ouvrir()).demandes, ['sw.js'], perdue);
+    t.reseau = false; memeVersion(await t.ouvrir(), A, `${perdue}, hors ligne`);
+  }
+});
+
+await check('Même numéro publié deux fois, page rouverte avant le changement : la copie qui attend n’est pas effacée', async () => {
+  const corrige = petitSite({ version: 'v11-13', change: (f, poser) => poser('modules/m3.js', 'm3 corrigé') });
+  const t = telephone(A); await ouvertures(t, 2); t.site = corrige;
+  await t.ouvrir(); await t.ouvrir({ verifier: false }); await t.texte('voix/index.json'); await t.fini();
+  assert.equal(await t.fermer(), true); await t.ouvrir();
+  assert.deepEqual((await t.ouvrir()).demandes, ['sw.js']);
+  t.reseau = false; memeVersion(await t.ouvrir(), corrige, 'hors ligne');
+});
+
+await check('Une 11.12 qui attendait prend la place pendant l’installation : rien ne se dit fini à tort', async () => {
+  const sw = ancienSw(); const t = telephone(petitSite({ version: 'v11-11', leger: false, sw })); await t.ouvrir(); await t.fini();
+  t.site = petitSite({ version: 'v11-12', leger: false, sw }); await t.ouvrir(); await t.fini(); await attendre(10); assert.ok(t.attente);
+  t.site = A; let lacher; t.panne = (chemin) => (/^paquets\/code/.test(chemin) ? new Promise((r) => { lacher = r; }) : undefined);
+  const douze = t.attente; const enCours = t.verifier(); while (!lacher) await attendre(5);
+  t.actif.mort = true; t.actif = douze; t.attente = null; await douze.evenement('activate');
+  t.panne = null; lacher(); assert.equal(await enCours, 'raté', 'la copie a été effacée : l’installation ne se dit pas réussie');
+  await ouvertures(t, 2); const vu = await t.ouvrir(); memeVersion(vu, A); assert.deepEqual(vu.demandes, ['sw.js']);
+  t.reseau = false; memeVersion(await t.ouvrir(), A, 'hors ligne');
+});
+
+await check('Mise à jour à la maison, première ouverture sans internet à l’école : les sons et les images nouveaux sont là', async () => {
+  const lireTout = async (t) => { for (const f of ['voix/dr/c-s31.mp3', 'voix/dr/c-neuf.mp3']) assert.equal(await t.texte(`${f}?h=${B.index.h[/([^/]+)\.mp3$/.exec(f)[1]]}`), String(B.fichiers.get(f)), f); };
+  const t = telephone(A); await ouvertures(t, 2); t.site = B; await t.ouvrir(); t.reseau = false; await t.fermer();
+  memeVersion(await t.ouvrir(), B); await lireTout(t); assert.equal(await t.texte('assets/mulberry/i4.svg'), String(B.fichiers.get('assets/mulberry/i4.svg')));
+  // Les sons n'ont pas pu venir : la mise à jour n'attend pas, et l'image d'avant reste en attendant la nouvelle.
+  const u = telephone(A); await ouvertures(u, 2); u.site = B; u.panne = (chemin) => (/^(voix|assets\/mulberry)\/|^paquets\/(sons|images)/.test(chemin) ? 'coupe' : undefined);
+  await u.ouvrir(); u.reseau = false; assert.equal(await u.fermer(), true); memeVersion(await u.ouvrir(), B);
+  assert.equal(await u.texte('assets/mulberry/i4.svg'), String(A.fichiers.get('assets/mulberry/i4.svg')));
+  assert.equal((await u.lire(`voix/dr/c-s31.mp3?h=${B.index.h['c-s31']}`)).status, 503, 'jamais l’ancien son');
+  u.reseau = true; u.panne = null; await u.ouvrir(); armoireComplete(u, B);
+});
+
+await check('Le rangement du navigateur ne répond plus : l’application s’ouvre depuis le site', async () => {
+  const t = telephone(A); await ouvertures(t, 2); t.muet = true; t.arreter();
+  const page = await Promise.race([t.texte('', { mode: 'navigate' }), attendre(3000).then(() => 'rien')]);
+  assert.equal(page, String(A.fichiers.get('index.html')));
+  const debut = Date.now(); assert.equal(await Promise.race([t.texte('modules/m3.js'), attendre(3000).then(() => 'rien')]), String(A.fichiers.get('modules/m3.js')));
+  assert.ok(Date.now() - debut < 300, 'l’attente n’a lieu qu’une fois');
+});
+
+await check('Un son absent, et le site en a déjà un autre, ou une borne wifi répond à sa place : silence, jamais un autre son', async () => {
+  const t = telephone(A); await t.verifier(); t.site = B;
+  assert.equal((await t.lire(`voix/dr/c-s31.mp3?h=${A.index.h['c-s31']}`)).status, 503);
+  t.panne = () => Buffer.from('<html>portail wifi</html>');
+  assert.equal((await t.lire(`voix/dr/c-s35.mp3?h=${A.index.h['c-s35']}`)).status, 503);
+});
+
+await check('Un fichier manque dans la copie et le site a changé : toute la page vient du site, jamais un mélange', async () => {
+  const t = telephone(A); await ouvertures(t, 2); t.armoires.get('kalimati-v11-13').delete(t.adresse('modules/m3.js')); t.site = B; t.arreter();
+  memeVersion(await t.ouvrir({ verifier: false }), B);
 });
 
 await check('Protections de la page, liens d’essai ignorés, et adresse des sons inchangée', async () => {

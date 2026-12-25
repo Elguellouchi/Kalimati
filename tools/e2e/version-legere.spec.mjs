@@ -25,7 +25,8 @@ test.beforeAll(async ({}, info) => {
     ecrire('style.css', `${lire('style.css')}\n/* changé */`);
   });
   const ancienne = publier(`ancienne-${process.pid}`, { source: ancienneVersion(AVANT, path.join(os.tmpdir(), `kalimati-${AVANT}-${process.pid}`)) });
-  dossiers = { legere, suivante, ancienne };
+  const cassee = versionSuivante(legere, `cassee-${process.pid}`, '99.0', (lire, ecrire) => ecrire('app.js', 'throw new Error("version cassée, pour l’essai");'));
+  dossiers = { legere, suivante, ancienne, cassee };
 });
 test.afterAll(() => { for (const dossier of Object.values(dossiers || {})) fs.rmSync(dossier, { recursive: true, force: true }); });
 test.beforeEach(async ({ browser, contextOptions }, info) => {
@@ -38,7 +39,7 @@ test.afterEach(async () => { await contexte?.close(); await site?.fermer(); cont
 const ouvrir = async () => { const page = await contexte.newPage(); await page.goto(site.url); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
 const version = (page) => page.evaluate(() => document.querySelector('meta[name="kalimati-version"]').content);
 const demandes = () => site.demandes.map(({ chemin }) => chemin);
-const complet = async (page) => { await expect.poll(() => page.evaluate(async () => Boolean(await (await caches.open('kalimati-medias')).match('./paquets/complet'))), { timeout: 120_000, intervals: [500] }).toBe(true); };
+const complet = async (page) => { await expect.poll(() => page.evaluate(async () => Boolean(await (await caches.open('kalimati-medias')).match('./paquets/complet'))).catch(() => false), { timeout: 120_000, intervals: [500] }).toBe(true); };
 // Passer en arrière-plan, comme sur un téléphone : la version prête prend la place, et la page se recharge toute seule.
 const masquer = (page) => page.evaluate(() => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
@@ -114,6 +115,19 @@ test('mise à jour : seuls les fichiers changés arrivent, sans rechargement pen
   expect(await page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)))).toEqual(['kalimati-v99-1']);
 });
 
+test('une version publiée qui ne démarre pas : recharger la page suffit à recevoir la correction', async () => {
+  let page = await ouvrir(); await complet(page); await page.close();
+  site.dossier = dossiers.cassee; page = await ouvrir(); await attendrePrete(page); await page.close();
+  page = await contexte.newPage(); await page.goto(site.url);
+  await expect.poll(() => version(page).catch(() => ''), { timeout: 20_000 }).toBe('v99.0');
+  site.dossier = dossiers.suivante;
+  // La famille touche « Réessayer » : la correction s'installe, puis prend la place au rechargement suivant.
+  await page.reload(); await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())?.update().catch(() => {}); }).catch(() => {});
+  await attendrePrete(page); await page.reload();
+  await expect.poll(() => version(page).catch(() => ''), { timeout: 20_000 }).toBe('v99.1');
+  await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 20_000 });
+});
+
 test('une famille en 11.12 : elle passe à la version légère sans redemander ses sons, son dossier est là', async () => {
   site.dossier = dossiers.ancienne;
   let page = await ouvrir();
@@ -122,14 +136,14 @@ test('une famille en 11.12 : elle passe à la version légère sans redemander s
   site.dossier = dossiers.legere; site.zero();
   page = await ouvrir(); await attendrePrete(page);
   await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.13, première ouverture :', site.demandes.length);
-  await masquer(page);
-  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller && document.querySelector('meta[name="kalimati-version"]').content).catch(() => ''), { timeout: 30_000 }).toBe('v11.13');
-  await complet(page);
+  // Fermer puis rouvrir, sans passer par l'arrière-plan : la version prête prend la place avant l'ouverture.
+  await page.close(); page = await ouvrir(); await complet(page);
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)).join()).catch(() => ''), { timeout: 60_000 }).toBe('kalimati-v11-13');
+  expect(await version(page)).toBe('v11.13');
   const apres = await site.compte({ calme: 2000 }); console.log('de la 11.12 à la 11.13, en tout :', JSON.stringify(apres));
   expect(demandes().filter((d) => /^voix\/.*\.mp3$|^paquets\/(sons|images)/.test(d)), 'aucun son, aucune image').toEqual([]);
   expect(await carte(page, 'e2e-famille')).toBe('Carte de la famille');
   await uneSeuleVersion(page, dossiers.legere);
-  expect(await page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)))).toEqual(['kalimati-v11-13']);
   await page.close(); site.zero(); page = await ouvrir(); await site.compte({ calme: 1500 });
   expect(demandes().length, demandes().join(' ')).toBeLessThanOrEqual(3);
 });

@@ -86,6 +86,11 @@ export async function installMainWorkerFixture(page, source, label = 'main') {
   const cleanup = () => rmSync(fixturePath, { force: true });
   writeFileSync(fixturePath, source);
   try {
+    // Le vrai sw.js ne s'installe pas pendant cet essai : il prendrait la place de celui qu'on étudie à l'ouverture suivante (11.13).
+    await page.addInitScript(() => {
+      const register = navigator.serviceWorker.register.bind(navigator.serviceWorker);
+      navigator.serviceWorker.register = (url, options) => (new URL(url, location.href).pathname === '/sw.js' ? Promise.reject(new TypeError('sw.js mis de côté pour cet essai')) : register(url, options));
+    });
     await page.goto('/');
     await page.evaluate(async (url) => {
       await navigator.serviceWorker.register(url, { scope: '/' });
