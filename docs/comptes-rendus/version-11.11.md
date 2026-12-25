@@ -80,7 +80,7 @@ Mots et formes coupés, mesurés dans deux navigateurs (Safari puis Chrome) :
 | Amazigh, 6 écritures | 1 120 à 1 132 chacune | 141 à 157 / 123 à 144 | 0 / 0 |
 | 8 autres langues | 1 028 chacune | 84 à 92 / 67 à 74 | 0 / 0 |
 
-- **Ce qui reste :** à 320 points de large, une ou deux formes par langue dépassent la barre de quelques points (« نشرب شوكولا سخون »). Le mot est entier, mais il faut faire glisser la barre. À 360 points et plus, tout tient.
+- **Ce qui reste :** à 320 points de large, deux formes dépassent la barre, de 4 à 7 points : « نشرب شوكولا سخون » en darija, et « Unuɣen ittmussun » (dessin animé) en amazigh zgh quand les deux écritures sont affichées. Le mot est entier, mais il faut faire glisser la barre. À 360 points et plus, tout tient.
 - **Pas mesuré :** 320 points avec le bouton de la deuxième langue. Il reste alors très peu de place pour les mots.
 - **Conséquence :** une carte plus large laisse voir un peu moins de cartes à la fois. La barre montre toujours le dernier mot.
 - Essais : `tools/test-mot-entier.mjs`, `tools/e2e/mot-entier.spec.mjs` (il écrit ces nombres à chaque passage).
