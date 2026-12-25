@@ -50,12 +50,12 @@ jobs:
           path: /tmp/images
           retention-days: 7
   reveil:
-    if: ${{ contains(github.event.head_commit.message, '[reveil]') }}
+    if: ${{ contains(github.event.head_commit.message, '[tout]') }}
     # Le vrai Safari d'iPhone, dans le simulateur d'Apple. Le site reste sur la machine d'essai.
     strategy:
       fail-fast: false
       matrix:
-        commit: [a242d8d, 3ab5eaf]
+        commit: [f6612da]
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -74,6 +74,7 @@ jobs:
         env:
           COMMIT: ${{ matrix.commit }}
   trace:
+    if: ${{ contains(github.event.head_commit.message, '[coupure]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -97,6 +98,7 @@ jobs:
           MODE: ${{ matrix.mode }}
           COUPE: ${{ matrix.coupe }}
   safari-coupure:
+    if: ${{ contains(github.event.head_commit.message, '[coupure]') }}
     # Le vrai Safari d'iPhone, dans le simulateur d'Apple. Le site reste sur la machine d'essai.
     runs-on: macos-latest
     timeout-minutes: 45
@@ -113,3 +115,24 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b | tail -2
       - run: node tools/e2e/zz-simulateur-coupure.mjs
+  course:
+    # Les essais de la version légère, répétés : un raté rare se verrait ici.
+    if: ${{ contains(github.event.head_commit.message, '[tout]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-webkit]
+        lot: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/version-legere.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=4 --retries=0 --workers=1
