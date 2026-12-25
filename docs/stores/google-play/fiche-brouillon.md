@@ -11,7 +11,7 @@ Règle : aucun mot « soigne », « diagnostic », « thérapie », « validé m
 | Champ | Limite Google | Proposition |
 |---|---|---|
 | Nom de l'appli | 30 | **Kalimati Autisme** (16) — même nom qu'Apple et que le compte. Choix final à Aziz. |
-| Description courte | 80 | Images qui parlent, en français, darija et arabe. Gratuit, sans compte. (73) |
+| Description courte | 80 | Images qui parlent, en français, darija et arabe. Sans compte, sans publicité. (78) — sans « Gratuit » : l'aide Google (page « Add preview assets », 9866151) demande d'éviter le prix dans la description courte. |
 | Catégorie | — | Éducation |
 | E-mail | — | contact@kalimati.ma |
 | Site | — | https://www.kalimati.ma |
@@ -45,7 +45,7 @@ VIE PRIVÉE
 • Marche sans internet.
 • Les espaces adultes sont protégés par un cadenas.
 
-Kalimati est gratuit, sans achat intégré.
+Kalimati est gratuit, sans achat intégré. (Description longue : la règle Google sur les métadonnées, page 9898842, interdit le prix dans le titre, l'icône et le nom du développeur, pas dans la description.)
 Kalimati est un outil de communication. Il ne remplace pas l'avis d'un professionnel.
 
 Différence avec Apple : « et dans sa sauvegarde iCloud si elle est allumée » devient « Elles ne partent pas dans la sauvegarde Google »,
@@ -80,7 +80,7 @@ Reprendre la description arabe de FICHE_APP_STORE_11.07.md, en remplaçant la li
 ## 3. Fichiers préparés (dossier google-play/)
 - icone-512-google.png : 512 × 512, PNG avec transparence (RVBA), 17 Ko. Google : « PNG 32 bits (avec canal alpha) », 1 024 Ko au plus.
 - presentation-A.png et presentation-B.png : 1024 × 500, sans transparence (deux propositions).
-- Captures téléphone : captures-google/android-phone/fr et /ar, 1030 × 1830 (rapport 1,78, sous 2). L'image 01 montre le numéro de version : à refaire quand la version sera choisie.
+- Captures téléphone : captures-google/android-phone/fr et /ar, 1030 × 1830 (rapport 1,78 ; Google accepte jusqu'à 2,3 selon la page anglaise, « le double » selon l'ancienne page française). L'image 01 ne montre pas le numéro de version à cette taille (vérifié en français et en arabe le 25 décembre). L'image 02 sera à refaire quand le mot coupé « jouer au trampol.. » sera corrigé dans l'application.
 
 ## 4. Clé d'envoi — proposition (aide Google, réponse 9842756)
 - Deux clés : la clé de signature de l'appli est gardée par Google (« Signature d'application Play », recommandée, créée par Google au premier envoi) ;
@@ -88,3 +88,10 @@ Reprendre la description arabe de FICHE_APP_STORE_11.07.md, en remplaçant la li
 - Qui la crée : Aziz (ou moi sur son oui), une seule fois, avec keytool.
 - Où la garder : deux copies chez Aziz (coffre de mots de passe + clé USB), et dans les secrets GitHub du projet (comme la clé Apple) pour que la machine GitHub signe le paquet. Le mot de passe ne s'écrit jamais dans le code ni dans le chat.
 - Si elle est perdue ou volée : l'appli n'est pas perdue. Aziz crée une nouvelle clé, puis dans la Play Console : « Gérer la signature d'application Play » → « Demander la réinitialisation de la clé d'importation », avec le certificat PEM.
+
+## Images de présentation (mise à jour 25 décembre, 11 h)
+
+- presentation-A.png et presentation-B.png : sans « Gratuit » (mot cité par Google parmi ceux à éviter : « Free »). B dit « Sans compte · sans publicité ».
+- A : quatre cartes entières, alignées en 2 × 2 (Trampoline, Ballon, Musique, Balançoire), prises dans la capture 11.10.
+- Les deux : nom, phrase et cartes à au moins 112 px des bords gauche et droit, et 57 px du haut et du bas. Google ne donne pas ses zones coupées en chiffres (seulement un dessin) : marge choisie large par prudence.
+- Versions arabes : presentation-A-AR-a-faire-relire.png (« كلماتي » / « صور تتكلّم ») et presentation-B-AR-a-faire-relire.png (« يلمس صورة، فينطق التطبيق الكلمة. » / « بدون حساب · بدون إعلانات »). Arabe classique, à faire relire par un natif.
