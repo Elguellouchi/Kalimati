@@ -111,7 +111,7 @@
 :root .top .strip-cards .card.small > .visual,
 .strip-cards button.card .visual { flex: 0 1 26px; width: 26px; height: auto; min-height: 20px; --vs: 26px; }
 :root .top .strip-cards .card.small .label,
-.strip-cards button.card .label { flex: none; padding-top: 0; font-size: 9px; line-height: 1.1; max-height: none; }
+.strip-cards button.card .label { flex: none; position: relative; z-index: 1; padding-top: 1px; font-size: 9px; line-height: 1.1; max-height: none; }
 /* 11.11 : deux lignes choisies par modules/mot-entier.js. La barre glisse de côté : un mot n'y a jamais de points de suspension. */
 .card.small .label.entier { display: block; }
 .card.small .label .ligne { display: block; white-space: nowrap; }

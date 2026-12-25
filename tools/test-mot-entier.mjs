@@ -57,6 +57,8 @@ assert.match(regle(style, '.model-line .card.small'), /width: min-content;[\s\S]
 assert.match(carte, /border-radius: 9px !important/, 'coins peu ronds dans la barre, sur tous les écrans');
 // 11.12 : la bande de couleur (4 points) reste entière au-dessus de l'image, même quand le mot prend deux lignes.
 assert.match(carte, /padding: 4px 2px 2px/); assert.match(regle(coque, ':root .top .strip-cards .card.small > .visual,'), /flex: 0 1 26px;[\s\S]*height: auto/, 'l’image cède la place, elle ne monte pas sur la bande');
+// Le haut des lettres arabes (« أ ») et des majuscules accentuées touche l'image : le mot passe devant elle, jamais derrière son carré clair.
+assert.match(regle(coque, ':root .top .strip-cards .card.small .label,'), /position: relative; z-index: 1;/);
 assert.equal((coque.match(/\.strip-cards \.card\.small \{[^}]*padding/g) || []).length, 0, 'aucune autre règle ne reprend cette marge');
 ok('Chaque carte de la barre a la largeur de son mot, à hauteur égale');
 console.log('test-mot-entier : OK'); process.exit(0);
