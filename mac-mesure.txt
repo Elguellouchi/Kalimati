@@ -1,0 +1,67 @@
+
+Running 4 tests using 1 worker
+
+MOTS COUPÉS français : 2487 mots et formes, avant 195, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 575, 11.11 597, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 572, 11.11 573, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS darija, lettres arabes : 1813 mots et formes, avant 6, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 85, 11.11 92, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 235, 11.11 236, maintenant 0, image la plus petite 24 points, carte la plus large 61 sur 70 points, plus larges que la barre 0
+MOTS COUPÉS darija, lettres latines : 1846 mots et formes, avant 75, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 294, 11.11 306, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 574, 11.11 574, maintenant 0, image la plus petite 24 points, carte la plus large 73 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS arabe : 1015 mots et formes, avant 1, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 30, 11.11 32, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 86, 11.11 87, maintenant 0, image la plus petite 24 points, carte la plus large 55 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS amazigh shi, deux écritures : 1131 mots et formes, avant 156, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 225, 11.11 193, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 202, 11.11 279, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS amazigh tzm, deux écritures : 1132 mots et formes, avant 157, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 230, 11.11 196, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 203, 11.11 280, maintenant 0, image la plus petite 24 points, carte la plus large 80 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS amazigh rif, deux écritures : 1120 mots et formes, avant 150, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 209, 11.11 178, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 191, 11.11 268, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS amazigh zgh, deux écritures : 1131 mots et formes, avant 159, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 229, 11.11 195, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 202, 11.11 279, maintenant 0, image la plus petite 24 points, carte la plus large 87 sur 81 points, plus larges que la barre 1, dépassent : Unuɣen ittmussunⵓⵏⵓⵖⵏ ⵉⵜⵜⵎⵓⵙⵙⵓⵏ
+MOTS COUPÉS amazigh zgh, lettres latines : 1131 mots et formes, avant 156, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 207, 11.11 177, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 0, 11.11 104, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS amazigh zgh, tifinagh : 1130 mots et formes, avant 166, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 215, 11.11 186, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 0, 11.11 100, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+  ✓  1 [iphone-13-safari-reel] › tools/e2e/mot-entier.spec.mjs:96:3 › mot entier a — à 320 points de large, la barre de Parler ne coupe aucun mot : français ; darija, lettres arabes ; darija, lettres latines ; arabe ; amazigh shi, deux écritures ; amazigh tzm, deux écritures ; amazigh rif, deux écritures ; amazigh zgh, deux écritures ; amazigh zgh, lettres latines ; amazigh zgh, tifinagh (1.6m)
+MOTS COUPÉS français : 2487 mots et formes, avant 195, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 575, 11.11 597, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 572, 11.11 573, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 121 points, plus larges que la barre 0
+MOTS COUPÉS darija, lettres arabes : 1813 mots et formes, avant 6, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 85, 11.11 92, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 235, 11.11 236, maintenant 0, image la plus petite 24 points, carte la plus large 61 sur 110 points, plus larges que la barre 0
+MOTS COUPÉS darija, lettres latines : 1846 mots et formes, avant 75, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 294, 11.11 306, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 574, 11.11 574, maintenant 0, image la plus petite 24 points, carte la plus large 73 sur 121 points, plus larges que la barre 0
+MOTS COUPÉS arabe : 1015 mots et formes, avant 1, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 30, 11.11 32, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 86, 11.11 87, maintenant 0, image la plus petite 24 points, carte la plus large 55 sur 121 points, plus larges que la barre 0
+MOTS COUPÉS amazigh shi, deux écritures : 1131 mots et formes, avant 156, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 225, 11.11 193, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 202, 11.11 279, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 121 points, plus larges que la barre 0
+MOTS COUPÉS amazigh tzm, deux écritures : 1132 mots et formes, avant 157, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 230, 11.11 196, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 203, 11.11 280, maintenant 0, image la plus petite 24 points, carte la plus large 80 sur 121 points, plus larges que la barre 0
+MOTS COUPÉS amazigh rif, deux écritures : 1120 mots et formes, avant 150, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 209, 11.11 179, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 191, 11.11 268, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 121 points, plus larges que la barre 0
+MOTS COUPÉS amazigh zgh, deux écritures : 1131 mots et formes, avant 159, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 229, 11.11 195, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 202, 11.11 279, maintenant 0, image la plus petite 24 points, carte la plus large 87 sur 121 points, plus larges que la barre 0
+MOTS COUPÉS amazigh zgh, lettres latines : 1131 mots et formes, avant 156, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 207, 11.11 177, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 0, 11.11 104, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 121 points, plus larges que la barre 0
+MOTS COUPÉS amazigh zgh, tifinagh : 1130 mots et formes, avant 166, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 215, 11.11 186, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 0, 11.11 100, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 121 points, plus larges que la barre 0
+  ✓  2 [iphone-13-safari-reel] › tools/e2e/mot-entier.spec.mjs:96:3 › mot entier a — à 360 points de large, la barre de Parler ne coupe aucun mot : français ; darija, lettres arabes ; darija, lettres latines ; arabe ; amazigh shi, deux écritures ; amazigh tzm, deux écritures ; amazigh rif, deux écritures ; amazigh zgh, deux écritures ; amazigh zgh, lettres latines ; amazigh zgh, tifinagh (1.7m)
+MOTS COUPÉS anglais : 1028 mots et formes, avant 86, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 145, 11.11 154, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 75, 11.11 76, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS espagnol : 1028 mots et formes, avant 89, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 149, 11.11 158, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 76, 11.11 77, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS allemand : 1028 mots et formes, avant 92, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 154, 11.11 164, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 78, 11.11 79, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS italien : 1028 mots et formes, avant 92, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 153, 11.11 162, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 76, 11.11 77, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS portugais : 1028 mots et formes, avant 89, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 150, 11.11 161, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 79, 11.11 81, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS néerlandais : 1028 mots et formes, avant 92, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 150, 11.11 161, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 76, 11.11 77, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS turc : 1028 mots et formes, avant 91, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 151, 11.11 160, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 75, 11.11 76, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+MOTS COUPÉS chinois : 1028 mots et formes, avant 84, en 11.11 0, après 0, lettres rongées par le coin rond : 11.10 141, 11.11 150, maintenant 0 (0 au plus strict), bande de couleur cachée : 11.10 71, 11.11 72, maintenant 0, image la plus petite 24 points, carte la plus large 76 sur 81 points, plus larges que la barre 0
+  ✓  3 [iphone-13-safari-reel] › tools/e2e/mot-entier.spec.mjs:96:3 › mot entier b — à 320 points de large, la barre de Parler ne coupe aucun mot : anglais ; espagnol ; allemand ; italien ; portugais ; néerlandais ; turc ; chinois (1.5m)
+  ✘  4 [iphone-13-safari-reel] › tools/e2e/mot-entier.spec.mjs:118:1 › mot entier c — « Je veux jouer au trampoline », touché pour de vrai : mot entier, visible, grille à la même place, mots rapides entiers (52.1s)
+
+
+  1) [iphone-13-safari-reel] › tools/e2e/mot-entier.spec.mjs:118:1 › mot entier c — « Je veux jouer au trampoline », touché pour de vrai : mot entier, visible, grille à la même place, mots rapides entiers 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for locator('main .grid button.card[data-card-id="c-base-je-veux"]')
+        - locator resolved to <button class="card" type="button" aria-label="Je veux · بغيت" data-card-id="c-base-je-veux">…</button>
+
+
+      125 |     const lieu = `${width} × ${height}`;
+      126 |     const hauteurs = () => page.evaluate(() => [Math.round(document.querySelector('.top').getBoundingClientRect().height), Math.round(document.querySelector('.phrase').getBoundingClientRect().height)]);
+    > 127 |     await page.locator('main .grid button.card[data-card-id="c-base-je-veux"]').click();
+          |                                                                                 ^
+      128 |     await expect(page.locator('#strip-cards button.card')).toHaveCount(1);
+      129 |     const une = await hauteurs();
+      130 |     await page.locator('.talk-cat').filter({ hasText: 'Jouer' }).first().click();
+        at /Users/runner/work/Kalimati/Kalimati/tools/e2e/mot-entier.spec.mjs:127:81
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/mot-entier-mot-entier-c-—--3d387--place-mots-rapides-entiers-iphone-13-safari-reel/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/mot-entier-mot-entier-c-—--3d387--place-mots-rapides-entiers-iphone-13-safari-reel/error-context.md
+
+  Slow test file: [iphone-13-safari-reel] › tools/e2e/mot-entier.spec.mjs (5.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [iphone-13-safari-reel] › tools/e2e/mot-entier.spec.mjs:118:1 › mot entier c — « Je veux jouer au trampoline », touché pour de vrai : mot entier, visible, grille à la même place, mots rapides entiers 
+  3 passed (6.0m)

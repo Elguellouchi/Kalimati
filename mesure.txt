@@ -1,0 +1,26 @@
+== /tmp/images/serveur-11.11.log
+127.0.0.1 - - [25/Dec/2026 14:46:23] "GET /mesure?fr 402 pts | barre Je veux=32/32 jouer au trampoline=49/49 | tif barre  | tif grille  | rayon 20px
+FINI Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1 HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 14:48:48] "GET /mesure?fr 402 pts | barre Je veux=32/32 jouer au trampoline=49/49 | tif barre  | tif grille  | rayon 20px
+zgh 402 pts | barre riɣⵔⵉⵖ=15/15 Trambulinⵜⵔⴰⵎⴱⵓⵍⵉⵏ=45/45 | tif barre ⵔⵉⵖ=15/15 ⵜⵔⴰⵎⴱⵓⵍⵉⵏ=38/38 | tif grille ⵜⵔⴰⵎⴱⵓⵍⵉⵏ=63/74 ⵜⴰⴽⵓⵔⵜ=45/48 ⵜⴰⴼⵍⵡⵉⵜ=53/53 | rayon 20px
+FINI Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1 HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 14:49:13] "GET /mesure?drar 402 pts | barre بغيت=20/20 نلعب ف الترامبولين=41/41 | tif barre  | tif grille  | rayon 20px
+ar 402 pts | barre أريد=15/15 ترامبولين=35/35 | tif barre  | tif grille  | rayon 20px
+FINI Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1 HTTP/1.1" 404 -
+
+== /tmp/images/serveur-11.12a.log
+127.0.0.1 - - [25/Dec/2026 14:49:32] "GET /mesure?fr 402 pts | barre Je veux=32/32 jouer au trampoline=49/49 | tif barre  | tif grille  | rayon 9px
+zgh 402 pts | barre riɣⵔⵉⵖ=15/15 Trambulinⵜⵔⴰⵎⴱⵓⵍⵉⵏ=45/45 | tif barre ⵔⵉⵖ=15/15 ⵜⵔⴰⵎⴱⵓⵍⵉⵏ=38/38 | tif grille ⵜⵔⴰⵎⴱⵓⵍⵉⵏ=63/74 ⵜⴰⴽⵓⵔⵜ=45/48 ⵜⴰⴼⵍⵡⵉⵜ=53/53 | rayon 9px
+FINI Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1 HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 14:50:00] "GET /mesure?drar 402 pts | barre بغيت=20/20 نلعب ف الترامبولين=41/41 | tif barre  | tif grille  | rayon 9px
+ar 402 pts | barre أريد=15/15 ترامبولين=35/35 | tif barre  | tif grille  | rayon 9px
+FINI Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1 HTTP/1.1" 404 -
+
+== /tmp/images/serveur-11.12b.log
+127.0.0.1 - - [25/Dec/2026 14:50:18] "GET /mesure?fr 402 pts | barre Je veux=32/32 jouer au trampoline=49/49 | tif barre  | tif grille  | rayon 9px
+zgh 402 pts | barre riɣⵔⵉⵖ=15/15 Trambulinⵜⵔⴰⵎⴱⵓⵍⵉⵏ=45/45 | tif barre ⵔⵉⵖ=15/15 ⵜⵔⴰⵎⴱⵓⵍⵉⵏ=38/38 | tif grille ⵜⵔⴰⵎⴱⵓⵍⵉⵏ=63/74 ⵜⴰⴽⵓⵔⵜ=45/48 ⵜⴰⴼⵍⵡⵉⵜ=53/53 | rayon 9px
+FINI Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1 HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 14:50:36] "GET /mesure?drar 402 pts | barre بغيت=20/20 نلعب ف الترامبولين=41/41 | tif barre  | tif grille  | rayon 9px
+ar 402 pts | barre أريد=15/15 ترامبولين=35/35 | tif barre  | tif grille  | rayon 9px
+FINI Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1 HTTP/1.1" 404 -
+
