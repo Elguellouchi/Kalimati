@@ -41,4 +41,9 @@ async function parcours(titre, etapes) {
 await ouvrir('http://127.0.0.1:9/'); await pause(20000);
 await parcours('appareil neuf en 11.13', [['première ouverture', B], ['réouverture', B], ['réouverture', B], ['mise à jour, 1re', C], ['mise à jour, 2e', C], ['mise à jour, 3e', C]]);
 await parcours('famille en 11.12', [['première ouverture en 11.12', A], ['réouverture en 11.12', A], ['passage à la 11.13, 1re', B], ['2e', B], ['3e', B], ['4e', B]]);
+// Les écrans, en petit, dans le journal : le seul endroit que je peux lire.
+for (const f of fs.readdirSync('/tmp/images').filter((x) => x.endsWith('.png')).sort()) {
+  const petit = `/tmp/images/${f}.jpg`; execFileSync('sips', ['-Z', '420', '-s', 'format', 'jpeg', '-s', 'formatOptions', '45', `/tmp/images/${f}`, '--out', petit], { stdio: 'ignore' });
+  const b = fs.readFileSync(petit).toString('base64'); console.log(`IMAGE ${f} ${b.length}`); for (let i = 0; i < b.length; i += 4000) console.log(`IMG:${b.slice(i, i + 4000)}`);
+}
 process.exit(0);
