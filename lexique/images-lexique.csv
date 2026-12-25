@@ -17,7 +17,7 @@ w-manger-oignon;Oignon;mulberry/onion.svg;;repris;juste;
 w-manger-concombre;Concombre;mulberry/cucumber.svg;;repris;juste;
 w-manger-olive;Olive;mulberry/olives.svg;;repris;juste;
 w-manger-legumes;Légumes;mulberry/vegetables.svg;;repris;juste;
-w-manger-viande;Viande;mulberry/beef.svg;;remplace;juste;Avant : ressemblait à du porc et à des saucisses.
+w-manger-viande;Viande;kalimati/lx-viande.svg;;remplace;juste;Avant : ressemblait à du porc et à des saucisses.
 w-manger-poisson;Poisson;mulberry/fish.svg;;repris;juste;
 w-manger-beurre;Beurre;mulberry/butter.svg;;repris;juste;
 w-manger-sucre;Sucre;mulberry/sugar_white.svg;;repris;juste;
@@ -83,7 +83,7 @@ w-animaux-singe;Singe;emoji/1F412.svg;🐒;repris;juste;
 w-animaux-chameau;Chameau;mulberry/camel.svg;;repris;juste;
 w-animaux-souris;Souris;emoji/1F42D.svg;🐭;repris;juste;
 w-animaux-serpent;Serpent;mulberry/snake.svg;;repris;juste;
-w-animaux-tortue;Tortue;mulberry/turtle.svg;;repris;juste;
+w-animaux-tortue;Tortue;mulberry/tortoise.svg;🐢;remplace;juste;Avant : une tortue de mer.
 w-animaux-papillon;Papillon;mulberry/butterfly.svg;;repris;juste;
 w-animaux-abeille;Abeille;mulberry/bee_honey.svg;;repris;juste;
 w-animaux-fourmi;Fourmi;mulberry/ant.svg;;repris;juste;
@@ -107,8 +107,8 @@ w-lieux-magasin;Magasin;mulberry/shop_2.svg;;repris;juste;
 w-lieux-rue;Rue;kalimati/lx-rue.svg;;repris;juste;
 w-lieux-ville;Ville;emoji/1F3D9.svg;🏙️;repris;juste;
 w-temps-aujourd-hui;Aujourd'hui;mulberry/today.svg;;repris;juste;
-w-temps-demain;Demain;mulberry/tomorrow.svg;;repris;juste;
-w-temps-hier;Hier;mulberry/yesterday.svg;;repris;juste;
+w-temps-demain;Demain;kalimati/lx-demain.svg;;remplace;douteux;Un soleil est un jour. La flèche va au jour d'après. Avant : des soleils trop petits.
+w-temps-hier;Hier;kalimati/lx-hier.svg;;remplace;douteux;La flèche va au jour d'avant. Avant : des soleils trop petits.
 w-temps-matin;Matin;emoji/1F305.svg;🌅;repris;juste;
 w-temps-soir;Soir;emoji/1F306.svg;🌆;repris;juste;
 w-temps-nuit;Nuit;mulberry/night.svg;;repris;juste;
@@ -119,16 +119,16 @@ w-nature-lune;Lune;mulberry/moon.svg;;repris;juste;
 w-nature-etoile;Étoile;mulberry/star.svg;;repris;juste;
 w-nature-pluie;Pluie;mulberry/rain.svg;;repris;juste;
 w-nature-arbre;Arbre;mulberry/tree.svg;;repris;juste;
-w-decrire-beau;Beau;kalimati/lx-beau.svg;;remplace;juste;Avant : cheveux jaune vif.
+w-decrire-beau;Beau;kalimati/lx-beau.svg;;remplace;douteux;Un garçon souriant et bien habillé, avec des étoiles. Avant : un visage neutre.
 w-decrire-bon;Bon;mulberry/good.svg;;repris;juste;
 w-decrire-nouveau;Nouveau;kalimati/lx-neuf.svg;;remplace;juste;Avant : un cadeau, comme « Cadeau ».
 w-decrire-propre;Propre;kalimati/lx-propre.svg;;remplace;juste;Avant : une pile d'assiettes.
 w-decrire-sale;Sale;mulberry/dirty.svg;;repris;juste;
 w-decrire-lourd;Lourd;kalimati/lx-lourd.svg;;remplace;juste;Avant : peu lisible en petit.
-w-decrire-long;Long;mulberry/long.svg;;repris;juste;
-w-decrire-court;Court;mulberry/short.svg;;repris;juste;
-w-decrire-rapide;Rapide;emoji/1F407.svg;🐇;repris;juste;
-w-decrire-lent;Lent;emoji/1F422.svg;🐢;repris;juste;
+w-decrire-long;Long;kalimati/lx-long.svg;;remplace;juste;Avant : des barres et une règle.
+w-decrire-court;Court;kalimati/lx-court.svg;;remplace;juste;Avant : une personne petite.
+w-decrire-rapide;Rapide;kalimati/lx-rapide.svg;🏎️;remplace;juste;Avant : un lapin, comme « Lapin ».
+w-decrire-lent;Lent;emoji/1F422.svg;🐢;repris;douteux;Une tortue, comme « Tortue ».
 w-decrire-plein;Plein;mulberry/full.svg;;repris;juste;
 w-decrire-vide;Vide;mulberry/empty.svg;;repris;juste;
 w-actions-marcher;Marcher;mulberry/walk___to.svg;;repris;juste;
@@ -140,7 +140,7 @@ w-actions-sortir;Sortir;mulberry/go_out_2___to.svg;;remplace;juste;Avant : se co
 w-actions-fermer;Fermer;mulberry/close_door___to.svg;;repris;juste;
 w-actions-prendre;Prendre;mulberry/take___to.svg;;repris;juste;
 w-actions-voir;Voir;emoji/1F441.svg;👁️;repris;juste;
-w-actions-parler;Parler;mulberry/talk_1___to.svg;;repris;juste;
+w-actions-parler;Parler;kalimati/lx-parler.svg;;remplace;juste;Avant : un visage sans parole.
 w-actions-chanter;Chanter;mulberry/sing___to.svg;;repris;juste;
 w-actions-danser;Danser;mulberry/dance_3___to.svg;;remplace;juste;Avant : deux silhouettes peu lisibles.
 w-actions-pleurer;Pleurer;emoji/1F62D.svg;😭;repris;juste;
@@ -156,12 +156,12 @@ w-base-peut-etre;Peut-être;emoji/1F914.svg;🤔;repris;juste;
 w-base-bien-sur;Bien sûr;emoji/2705.svg;✅;repris;douteux;Une coche verte.
 w-base-plus;Plus;emoji/2795.svg;➕;repris;juste;
 w-base-moins;Moins;emoji/2796.svg;➖;repris;juste;
-w-base-tout;Tout;mulberry/whole.svg;;repris;juste;
+w-base-tout;Tout;mulberry/whole.svg;;repris;douteux;Un rond plein, avec une flèche qui en fait le tour.
 w-base-rien;Rien;mulberry/empty.svg;;repris;douteux;Un verre vide, comme « Vide ».
-w-base-ici;Ici;emoji/1F4CD.svg;📍;repris;juste;
+w-base-ici;Ici;kalimati/lx-ici.svg;;remplace;juste;Avant : une punaise de carte.
 w-base-la-bas;Là-bas;kalimati/lx-la-bas.svg;;repris;juste;
 w-base-vite;Vite;mulberry/fast_2.svg;;repris;juste;
-w-base-doucement;Doucement;emoji/1F40C.svg;🐌;repris;juste;
+w-base-doucement;Doucement;emoji/1F40C.svg;🐌;repris;douteux;Un escargot, comme « Escargot ».
 w-base-assez;Assez;mulberry/enough.svg;;repris;juste;
 w-base-trop;Trop;kalimati/lx-trop.svg;;repris;juste;
 w-base-regarde;Regarde;mulberry/look___to.svg;;repris;juste;
@@ -169,7 +169,7 @@ w-base-ecoute;Écoute;mulberry/hear___to.svg;;repris;juste;
 w-base-viens;Viens;mulberry/come___to.svg;;repris;juste;
 w-base-partons;Partons;mulberry/go___to.svg;;repris;juste;
 w-base-c-est-a-moi;C'est à moi;kalimati/lx-mon.svg;;repris;juste;
-w-base-a-toi;À toi;kalimati/lx-ton.svg;;repris;juste;
+w-base-a-toi;À toi;kalimati/lx-ton.svg;;repris;douteux;Le doigt pointé vers toi, et une balle.
 w-base-encore-une-fois;Encore une fois;emoji/1F501.svg;🔁;repris;juste;
 w-base-je-ne-sais-pas;Je ne sais pas;emoji/1F937.svg;🤷;repris;juste;
 w-base-je-ne-veux-pas;Je ne veux pas;emoji/1F645.svg;🙅;repris;juste;
@@ -182,14 +182,14 @@ w-base-combien;Combien ?;mulberry/how_many.svg;;repris;juste;
 w-base-ou;Où ?;mulberry/where.svg;;repris;juste;
 w-base-lequel;Lequel ?;mulberry/which.svg;;repris;juste;
 w-base-moi-aussi;Moi aussi;kalimati/lx-moi-aussi.svg;;repris;juste;
-w-base-toi;Toi;emoji/1FAF5.svg;🫵;repris;juste;
+w-base-toi;Toi;emoji/1FAF5.svg;🫵;repris;douteux;Un doigt pointé vers toi. On peut y voir un poing.
 w-base-lui;Lui;kalimati/lx-lui.svg;;repris;juste;
 w-base-elle;Elle;kalimati/lx-elle.svg;;repris;juste;
 w-base-nous;Nous;kalimati/lx-nous.svg;;repris;juste;
-w-base-vous;Vous;kalimati/lx-vous.svg;;repris;juste;
+w-base-vous;Vous;kalimati/lx-vous.svg;;repris;douteux;Deux personnes et le doigt pointé vers toi.
 w-base-ils;Ils;kalimati/lx-ils.svg;;repris;juste;
 w-base-mon;Mon;kalimati/lx-mon.svg;;repris;juste;
-w-base-ton;Ton;kalimati/lx-ton.svg;;repris;juste;
+w-base-ton;Ton;kalimati/lx-ton.svg;;repris;douteux;Le doigt pointé vers toi, et une balle.
 w-base-son;Son;kalimati/lx-son.svg;;repris;juste;
 w-base-celui-ci;Celui-ci;kalimati/lx-celui-ci.svg;;repris;juste;
 w-base-celui-la;Celui-là;kalimati/lx-celui-la.svg;;repris;juste;
@@ -247,7 +247,7 @@ w-corps-c-ur;Cœur;emoji/2764.svg;❤️;repris;juste;
 w-corps-cou;Cou;mulberry/neck.svg;;repris;juste;
 w-corps-epaule;Épaule;mulberry/shoulder.svg;;repris;juste;
 w-corps-ongle;Ongle;mulberry/fingernail.svg;;repris;juste;
-w-corps-front;Front;kalimati/lx-front.svg;;repris;juste;
+w-corps-front;Front;kalimati/lx-front.svg;;remplace;juste;Avant : la flèche touchait les cheveux.
 w-corps-joue;Joue;mulberry/cheek.svg;;repris;juste;
 w-corps-menton;Menton;mulberry/chin.svg;;repris;juste;
 w-metiers-boucher;Boucher;kalimati/lx-boucher.svg;;remplace;juste;Avant : la viande ressemblait à du porc.
@@ -379,8 +379,8 @@ w-manger-gingembre;Gingembre;emoji/1FADA.svg;🫚;repris;juste;
 w-manger-cumin;Cumin;kalimati/lx-cumin.svg;;remplace;juste;Avant : graines illisibles.
 w-manger-poivre;Poivre;mulberry/pepper_mill.svg;;repris;juste;
 w-manger-cannelle;Cannelle;kalimati/lx-cannelle.svg;;repris;juste;
-w-manger-huile;Huile;mulberry/cooking_oil.svg;;repris;juste;
-w-manger-vinaigre;Vinaigre;mulberry/vinegar.svg;;repris;juste;
+w-manger-huile;Huile;kalimati/lx-huile.svg;;remplace;juste;Avant : un petit cuisinier illisible à côté de la bouteille.
+w-manger-vinaigre;Vinaigre;kalimati/lx-vinaigre.svg;;remplace;douteux;Une bouteille claire à côté d'une salade. Avant : une bouteille rouge, comme « Ketchup ».
 w-manger-ketchup;Ketchup;mulberry/sauce_tomato.svg;;repris;juste;
 w-manger-farine;Farine;mulberry/flour_plain.svg;;repris;juste;
 w-manger-semoule;Semoule;kalimati/lx-semoule.svg;;repris;juste;
@@ -513,7 +513,7 @@ w-actions-tomber;Tomber;mulberry/fall_over___to.svg;;repris;juste;
 w-actions-se-lever;Se lever;mulberry/get_up___to.svg;;repris;juste;
 w-actions-se-coucher;Se coucher;emoji/1F6CC.svg;🛌;repris;juste;
 w-actions-rever;Rêver;mulberry/dream___to.svg;;repris;juste;
-w-actions-sourire;Sourire;mulberry/smile___to.svg;;repris;juste;
+w-actions-sourire;Sourire;emoji/1F60A.svg;😊;remplace;juste;Avant : une bouche, comme « Bouche ».
 w-actions-crier;Crier;mulberry/shout___to.svg;;repris;juste;
 w-actions-chuchoter;Chuchoter;mulberry/whisper___to.svg;;repris;juste;
 w-actions-compter;Compter;mulberry/count___to.svg;;repris;juste;
@@ -534,8 +534,8 @@ w-actions-saluer;Saluer;emoji/1F44B.svg;👋;repris;juste;
 w-actions-embrasser;Embrasser;emoji/1F618.svg;😘;repris;juste;
 w-actions-caliner;Câliner;mulberry/hug___to.svg;;repris;juste;
 w-actions-consoler;Consoler;emoji/1FAC2.svg;🫂;repris;juste;
-w-decrire-gros;Gros;mulberry/fat.svg;;repris;juste;
-w-decrire-mince;Mince;mulberry/thin.svg;;repris;juste;
+w-decrire-gros;Gros;mulberry/fat.svg;;repris;douteux;Une personne grosse à côté d'une mince. Est-ce blessant ?
+w-decrire-mince;Mince;mulberry/thin.svg;;repris;douteux;Une personne mince à côté d'une grosse. Est-ce blessant ?
 w-decrire-haut;Haut;emoji/2B06.svg;⬆️;repris;juste;
 w-decrire-bas;Bas;emoji/2B07.svg;⬇️;repris;juste;
 w-decrire-large;Large;kalimati/lx-large.svg;;repris;juste;
@@ -547,7 +547,7 @@ w-decrire-triangle;Triangle;emoji/1F53A.svg;🔺;repris;juste;
 w-decrire-leger;Léger;emoji/1FAB6.svg;🪶;repris;juste;
 w-decrire-tiede;Tiède;kalimati/lx-tiede.svg;;repris;douteux;Un thermomètre entre le froid et le feu.
 w-decrire-doux;Doux;kalimati/lx-doux.svg;;remplace;juste;Avant : un oreiller, comme « Oreiller ».
-w-decrire-dur;Dur;emoji/1FAA8.svg;🪨;remplace;juste;Avant : une scène peu lisible.
+w-decrire-dur;Dur;emoji/1FAA8.svg;🪨;remplace;douteux;Une pierre, comme « Pierre ». Avant : une scène peu lisible.
 w-decrire-mou;Mou;mulberry/squeeze___to.svg;;repris;juste;
 w-decrire-rugueux;Rugueux;kalimati/lx-rugueux.svg;;remplace;juste;Avant : trois petites vagues.
 w-decrire-lisse;Lisse;mulberry/smooth.svg;;repris;juste;
@@ -556,13 +556,13 @@ w-decrire-glissant;Glissant;mulberry/slippery.svg;;repris;juste;
 w-decrire-neuf;Neuf;kalimati/lx-neuf.svg;;remplace;juste;Avant : des étoiles seules.
 w-decrire-vieux;Vieux;mulberry/old_object.svg;;repris;juste;
 w-decrire-jeune;Jeune;mulberry/young.svg;;repris;juste;
-w-decrire-joli;Joli;kalimati/lx-jolie.svg;;remplace;juste;Avant : cheveux jaune vif.
+w-decrire-joli;Joli;kalimati/lx-jolie.svg;;remplace;douteux;Une fille souriante, une fleur dans les cheveux. Avant : un visage neutre.
 w-decrire-laid;Laid;mulberry/ugly.svg;;repris;douteux;Un visage caricaturé. Est-ce blessant ?
 w-decrire-mauvais;Mauvais;mulberry/bad.svg;;repris;juste;
 w-decrire-gentil;Gentil;mulberry/good_person.svg;;repris;juste;
 w-decrire-mechant;Méchant;kalimati/lx-mechant.svg;;remplace;douteux;Une personne et un pouce vers le bas. Avant : un diable.
-w-decrire-drole;Drôle;mulberry/funny_laugh.svg;;repris;juste;
-w-decrire-serieux;Sérieux;emoji/1F610.svg;😐;repris;juste;
+w-decrire-drole;Drôle;emoji/1F92A.svg;🤪;remplace;douteux;Une grimace pour faire rire. Avant : quelqu'un qui rit, pas quelqu'un de drôle.
+w-decrire-serieux;Sérieux;emoji/1F610.svg;😐;repris;douteux;Un visage qui ne sourit pas.
 w-decrire-bruyant;Bruyant;mulberry/loud.svg;;repris;juste;
 w-decrire-silencieux;Silencieux;mulberry/quiet.svg;;repris;juste;
 w-decrire-fort;Fort;mulberry/strong.svg;;repris;juste;
@@ -570,13 +570,13 @@ w-decrire-faible;Faible;kalimati/lx-faible.svg;;nouveau;douteux;Une personne ass
 w-decrire-fache;Fâché;mulberry/angry_man.svg;;repris;juste;
 w-decrire-malade;Malade;emoji/1F912.svg;🤒;repris;juste;
 w-decrire-en-forme;En forme;mulberry/healthy.svg;;repris;juste;
-w-decrire-mouille;Mouillé;mulberry/wet.svg;;repris;juste;
-w-decrire-sec;Sec;mulberry/dry.svg;;repris;juste;
-w-decrire-humide;Humide;emoji/1F4A7.svg;💧;repris;juste;
+w-decrire-mouille;Mouillé;kalimati/lx-mouille.svg;;remplace;juste;Avant : des gouttes trop petites, on lisait « Sec ».
+w-decrire-sec;Sec;kalimati/lx-sec.svg;;remplace;juste;Avant : presque le même dessin que « Mouillé ».
+w-decrire-humide;Humide;kalimati/lx-humide.svg;;remplace;juste;Avant : une goutte d'eau seule.
 w-decrire-sombre;Sombre;kalimati/lx-obscurite.svg;;remplace;juste;Avant : des yeux dans le noir, qui font peur.
 w-decrire-clair;Clair;mulberry/bright_room.svg;;repris;juste;
 w-decrire-lumineux;Lumineux;mulberry/bright.svg;;repris;juste;
-w-decrire-colore;Coloré;emoji/1F308.svg;🌈;repris;juste;
+w-decrire-colore;Coloré;kalimati/lx-colore.svg;;remplace;juste;Avant : un arc-en-ciel, comme « Arc-en-ciel ».
 w-decrire-dore;Doré;kalimati/lx-rond-or.svg;;repris;juste;
 w-decrire-argente;Argenté;kalimati/lx-rond-argent.svg;;repris;juste;
 w-emotions-colere;Colère;emoji/1F621.svg;😡;repris;juste;
@@ -604,7 +604,7 @@ w-emotions-patience;Patience;emoji/23F3.svg;⏳;repris;douteux;Un sablier, comme
 w-besoins-faim;Faim;mulberry/hungry.svg;;repris;juste;
 w-besoins-soif;Soif;mulberry/thirsty.svg;;repris;juste;
 w-besoins-sommeil;Sommeil;emoji/1F971.svg;🥱;repris;juste;
-w-besoins-repos;Repos;mulberry/rest___to.svg;;repris;juste;
+w-besoins-repos;Repos;mulberry/relax_3___to.svg;;remplace;juste;Avant : un visage, comme « Calme ».
 w-besoins-pipi;Pipi;mulberry/need_toilet.svg;;repris;juste;
 w-besoins-caca;Caca;emoji/1F4A9.svg;💩;repris;juste;
 w-besoins-proprete;Propreté;mulberry/clean_hands.svg;;repris;juste;
@@ -620,14 +620,14 @@ w-besoins-compagnie;Compagnie;kalimati/lx-compagnie.svg;;remplace;juste;Avant : 
 w-besoins-aide;Aide;mulberry/help___to.svg;;repris;juste;
 w-besoins-attention;Attention;emoji/26A0.svg;⚠️;repris;juste;
 w-besoins-encouragement;Encouragement;kalimati/lx-encouragement.svg;;remplace;douteux;Une maman, un pouce levé et un enfant. Avant : un porte-voix.
-w-besoins-pause;Pause;emoji/23F8.svg;⏸️;repris;juste;
-w-besoins-promenade;Promenade;emoji/1F6B6.svg;🚶;repris;juste;
+w-besoins-pause;Pause;kalimati/lx-pause.svg;⏸️;remplace;douteux;Deux barres, comme sur le bouton « Pause » en haut de l'écran. Avant : deux traits fins.
+w-besoins-promenade;Promenade;kalimati/lx-promenade.svg;;remplace;juste;Avant : une silhouette, comme « Marcher ».
 w-besoins-air;Air;emoji/1F4A8.svg;💨;repris;juste;
 w-hygiene-shampoing;Shampoing;mulberry/shampoo.svg;;repris;juste;
 w-hygiene-dentifrice;Dentifrice;mulberry/toothpaste.svg;;repris;juste;
 w-hygiene-brosse-a-dents;Brosse à dents;mulberry/toothbrush.svg;;repris;juste;
 w-hygiene-eponge;Éponge;mulberry/sponge.svg;;repris;juste;
-w-hygiene-gant;Gant;kalimati/lx-gant.svg;;remplace;douteux;Un gant de toilette. « قفاز », est-ce plutôt un gant pour la main ? Avant : un carré de tissu.
+w-hygiene-gant;Gant;kalimati/lx-gant.svg;;remplace;douteux;Un gant pour se laver. Ou plutôt un gant pour le froid ? Avant : un carré de tissu.
 w-hygiene-peigne;Peigne;mulberry/comb.svg;;repris;juste;
 w-hygiene-brosse;Brosse;mulberry/hairbrush.svg;;repris;juste;
 w-hygiene-papier-toilette;Papier toilette;mulberry/toilet_roll.svg;;repris;juste;
@@ -763,9 +763,9 @@ w-ecole-resume;Résumé;kalimati/lx-resume.svg;;nouveau;douteux;Une grande page 
 w-ecole-vacances;Vacances;mulberry/beach.svg;;repris;juste;
 w-temps-midi;Midi;kalimati/lx-t-midi.svg;;repris;juste;
 w-temps-minuit;Minuit;kalimati/lx-t-minuit.svg;;repris;juste;
-w-temps-apres-midi;Après-midi;mulberry/afternoon.svg;;repris;juste;
-w-temps-avant-hier;Avant-hier;kalimati/lx-t-avant-hier.svg;;repris;juste;
-w-temps-apres-demain;Après-demain;kalimati/lx-t-apres-demain.svg;;repris;juste;
+w-temps-apres-midi;Après-midi;mulberry/afternoon.svg;;repris;douteux;Un soleil qui descend.
+w-temps-avant-hier;Avant-hier;kalimati/lx-t-avant-hier.svg;;repris;douteux;La flèche recule de deux jours.
+w-temps-apres-demain;Après-demain;kalimati/lx-t-apres-demain.svg;;repris;douteux;La flèche avance de deux jours.
 w-temps-lundi;Lundi;kalimati/lx-j-lundi.svg;;repris;douteux;Sept cases, une seule en couleur. C'est un code à apprendre.
 w-temps-mardi;Mardi;kalimati/lx-j-mardi.svg;;repris;douteux;Sept cases, une seule en couleur. C'est un code à apprendre.
 w-temps-mercredi;Mercredi;kalimati/lx-j-mercredi.svg;;repris;douteux;Sept cases, une seule en couleur. C'est un code à apprendre.
@@ -794,7 +794,7 @@ w-temps-seconde;Seconde;emoji/23F1.svg;⏱️;repris;juste;
 w-temps-mois;Mois;mulberry/calendar_month.svg;;repris;juste;
 w-temps-annee;Année;kalimati/lx-t-annee.svg;;repris;douteux;Douze cases, une par mois. C'est un code à apprendre.
 w-temps-anniversaire;Anniversaire;emoji/1F382.svg;🎂;repris;juste;
-w-temps-fete;Fête;emoji/1F389.svg;🎉;repris;douteux;Des confettis. « عيد » fait-il plutôt penser à l'Aïd ?
+w-temps-fete;Fête;emoji/1F389.svg;🎉;repris;douteux;Des confettis. Ou plutôt une image de l'Aïd ?
 w-nature-ciel;Ciel;emoji/1F324.svg;🌤️;repris;juste;
 w-nature-nuage;Nuage;emoji/2601.svg;☁️;repris;juste;
 w-nature-vent;Vent;emoji/1F32C.svg;🌬️;repris;juste;
@@ -859,7 +859,7 @@ w-lieux-banque;Banque;mulberry/bank.svg;;repris;juste;
 w-lieux-poste;Poste;kalimati/lx-poste.svg;;repris;juste;
 w-lieux-mairie;Mairie;kalimati/lx-mairie.svg;;repris;juste;
 w-lieux-commissariat;Commissariat;kalimati/lx-commissariat.svg;;repris;juste;
-w-lieux-caserne;Caserne;kalimati/lx-caserne.svg;;repris;douteux;Une caserne de pompiers. « القشلة », est-ce plutôt la caserne des soldats ?
+w-lieux-caserne;Caserne;kalimati/lx-caserne.svg;;repris;douteux;Des pompiers. Ou plutôt des soldats ?
 w-lieux-musee;Musée;emoji/1F3DB.svg;🏛️;repris;juste;
 w-lieux-cinema;Cinéma;emoji/1F3AC.svg;🎬;repris;juste;
 w-lieux-restaurant;Restaurant;kalimati/lx-restaurant.svg;;repris;juste;
