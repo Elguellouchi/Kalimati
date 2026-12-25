@@ -1814,6 +1814,7 @@ summary .audio-help-btn.tiny { margin-inline-start: 6px; vertical-align: middle;
 .card .label .label-tif { display: block; font-size: .82em; font-weight: 600; line-height: 1.15; opacity: .9; }
 .card.small .label.amz { display: flex; flex-direction: column; align-items: center; }
 .card.small .label .label-tif { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+:is(#strip-cards, .model-line) .card.small .label .label-tif { width: max-content; max-width: none; overflow: visible; } /* 11.12 : la carte a la largeur du mot. Safari réduisait la ligne en tifinagh à presque rien. */
 
 /* v10.9 (lot A) : aide douce avant l'erreur, démo muette 2,5 s, mode calme. Zéro rouge (ocre, vert maison). */
 .choice.choice-hint { transform: scale(1.06); transition: transform .45s ease, border-color .35s ease, box-shadow .35s ease; }
