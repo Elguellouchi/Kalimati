@@ -51,9 +51,12 @@ ok('La ligne « Je montre » suit la même règle');
 const coque = lu('css/lot-i-coque.css'); const style = lu('style.css');
 const regle = (feuille, debut) => { const i = feuille.indexOf(debut); assert.ok(i >= 0, `règle absente : ${debut}`); return feuille.slice(i, feuille.indexOf('}', i)); };
 const carte = regle(coque, ':root .top .strip-cards .card.small,'); assert.match(carte, /\n {2}width: min-content;/); assert.match(carte, /min-width: 46px;/); assert.doesNotMatch(carte, /max-width/); assert.match(carte, /height: 52px;/);
-const telephone = regle(style, ':root .top #strip-cards > .card {'); assert.match(telephone, /[ {]width: min-content !important/); assert.match(telephone, /min-width: 50px !important/); assert.match(telephone, /height: 54px !important/); assert.doesNotMatch(telephone, /[ {]width: 50px/);
+const telephone = regle(style, ':root .top #strip-cards > .card'); assert.match(telephone, /[ {]width: min-content !important/); assert.match(telephone, /min-width: 50px !important/); assert.match(telephone, /height: 54px !important/); assert.doesNotMatch(telephone, /[ {]width: 50px/);
 assert.match(regle(style, '.model-line .card.small'), /width: min-content;[\s\S]*min-width: 76px/);
 // 11.12 : le mot va jusqu'au bord de sa carte. Des coins de 20 points mangeaient le bas de la première et de la dernière lettre (« trampoline »).
-assert.match(regle(style, ':root .top #strip-cards > .card.small'), /border-radius: 9px !important/, 'coins peu ronds dans la barre, sur tous les écrans');
+assert.match(carte, /border-radius: 9px !important/, 'coins peu ronds dans la barre, sur tous les écrans');
+// 11.12 : la bande de couleur (4 points) reste entière au-dessus de l'image, même quand le mot prend deux lignes.
+assert.match(carte, /padding: 4px 2px 2px/); assert.match(regle(coque, ':root .top .strip-cards .card.small > .visual,'), /flex: 0 1 26px;[\s\S]*height: auto/, 'l’image cède la place, elle ne monte pas sur la bande');
+assert.equal((coque.match(/\.strip-cards \.card\.small \{[^}]*padding/g) || []).length, 0, 'aucune autre règle ne reprend cette marge');
 ok('Chaque carte de la barre a la largeur de son mot, à hauteur égale');
 console.log('test-mot-entier : OK'); process.exit(0);

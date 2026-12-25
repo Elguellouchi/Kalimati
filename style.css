@@ -1894,7 +1894,6 @@ summary, .dash-section > summary, .beta-fb-details summary { min-height: 44px; p
 .card .label { font-size: clamp(15px, 3.8vw, 22px); overflow-wrap: anywhere; }
 .card .sub { font-size: clamp(12px, 2.6vw, 14px); }
 .card.small { width: 76px; height: 84px; }
-:root .top #strip-cards > .card.small { border-radius: 9px !important; } /* 11.12 : le mot va jusqu'au bord. Avec des coins de 20 points, le bas de la première et de la dernière lettre était caché. */
 .model-line .card.small { width: min-content; min-width: 76px; } /* 11.11 : « Je montre », même règle que la barre de phrase */
 .card.small > .visual { --vs: 38px; }
 .card.small > .emoji { font-size: 30px; }
