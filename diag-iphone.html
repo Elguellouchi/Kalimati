@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contrôle</title>
+<!-- Contrôle seulement, jamais dans main : la vraie barre de Parler dans le Safari du simulateur d'Apple. -->
+<style>html,body{margin:0;background:#fff}iframe{border:0;width:100vw;height:210px;display:block;margin-bottom:6px;border-bottom:2px solid red}pre{font:10px/1.3 monospace;margin:0;white-space:pre-wrap}</style>
+<body><div id="z"></div><pre id="m">attente</pre>
+<script type="module">
+const q = new URLSearchParams(location.search); const LANGUES = { fr: ['fr', {}], drar: ['dr', { darijaScript: 'arabe' }], ar: ['ar', {}], zgh: ['zgh', { amazighScript: 'both' }] };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms)); const m = document.getElementById('m');
+const attendre = async (f, n = 200) => { for (let i = 0; i < n; i += 1) { const v = f(); if (v) return v; await pause(100); } throw new Error('absent : ' + f); };
+m.textContent = '';
+for (const nom of (q.get('l') || 'fr,zgh').split(',')) { try {
+  const [lang, autres] = LANGUES[nom]; const db = await import('./db.js'); await db.setSetting('lang', lang); for (const [k, v] of Object.entries(autres)) await db.setSetting(k, v);
+  const f = document.createElement('iframe'); f.src = './'; document.getElementById('z').append(f); const D = () => f.contentDocument;
+  (await attendre(() => D()?.querySelector('.home-grid .tile-talk'))).click(); await pause(500);
+  (await attendre(() => D().querySelector('main .grid button.card[data-card-id="c-base-je-veux"]'))).click(); await pause(400);
+  (await attendre(() => D().querySelectorAll('.talk-cat')[3])).click(); await pause(500);
+  (await attendre(() => D().querySelectorAll('main .grid button.card')[3])); D().querySelectorAll('main .grid button.card')[0].click(); await pause(400);
+  await D().fonts.ready; await pause(400); f.contentWindow.scrollTo(0, 0);
+  const lire = (s) => [...D().querySelectorAll(s)].slice(0, 3).map((e) => { const r = D().createRange(); r.selectNodeContents(e); return `${e.textContent}=${r.getBoundingClientRect().width.toFixed(0)}/${e.getBoundingClientRect().width.toFixed(0)}`; }).join(' ');
+  m.textContent += `${nom} ${D().documentElement.clientWidth} pts | barre ${lire('#strip-cards .label')} | tif barre ${lire('#strip-cards .label-tif')} | tif grille ${lire('main .grid .label-tif')} | rayon ${getComputedStyle(D().querySelector('#strip-cards .card')).borderRadius}\n`;
+} catch (e) { m.textContent += `${nom} ERREUR ${e.message}\n`; } }
+m.textContent += 'FINI ' + navigator.userAgent; fetch('/mesure?' + encodeURIComponent(m.textContent)).catch(() => {});
+</script></body></html>

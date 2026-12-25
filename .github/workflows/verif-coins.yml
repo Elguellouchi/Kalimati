@@ -1,31 +1,44 @@
 name: Images de la barre de Parler
-# Branche de contrôle, jamais à fusionner : mesure la barre et range des images agrandies dans une branche à part.
+# Branche de contrôle, jamais à fusionner : la vraie barre dans le Safari du simulateur d'Apple, images rangées dans une branche à part.
 on:
   push:
     branches: [verif-coins-11.12]
 permissions:
   contents: write
 jobs:
-  barre:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps webkit chromium
-      - name: Diagnostic tifinagh
+      - name: Simulateur
         run: |
           mkdir -p /tmp/images
-          fc-list | grep -ciE "tifinagh|dejavu" || true
-          fc-list ":lang=ber" | head; fc-list ":charset=2d53" | head
-          (IMAGES=/tmp/images npx playwright test tools/e2e/diag-tifinagh.spec.mjs --project=iphone-13-safari-reel --project=pixel-5-chromium --reporter=list 2>&1; fc-list ":charset=2d53"; echo "--- 2d4f"; fc-list ":charset=2d4f") | tee /tmp/images/mesure.txt || true
+          xcrun simctl list devices available | grep -E "iPhone|--" | head -30
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x) for k in sorted(d) for x in d[k] if 'iPhone' in x['name']]; print(l[-1][1]['udid']); print(l[-1][0], l[-1][1]['name'], file=sys.stderr)")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b | tail -2
+      - name: Trois versions
+        run: |
+          port=8110
+          for v in 11.11:98c9b5e 11.12a:0317d30 11.12b:075c434; do
+            port=$((port+1)); d=/tmp/v$port; git worktree add -f $d "${v#*:}"; cp diag-iphone.html $d/
+            (cd $d && python3 -m http.server $port --bind 127.0.0.1 > /tmp/images/serveur-${v%%:*}.log 2>&1 &)
+          done
+          sleep 3
+          xcrun simctl openurl "$UDID" "http://127.0.0.1:8111/diag-iphone.html?l=fr"; sleep 60
+          port=8110
+          for v in 11.11 11.12a 11.12b; do port=$((port+1)); for l in fr,zgh drar,ar; do
+            xcrun simctl openurl "$UDID" "http://127.0.0.1:$port/diag-iphone.html?l=$l"
+            for i in $(seq 1 45); do sleep 2; [ "$(grep -c 'FINI' /tmp/images/serveur-$v.log)" -ge "$( [ $l = fr,zgh ] && echo 1 || echo 2 )" ] && break; done; sleep 2
+            xcrun simctl io "$UDID" screenshot "/tmp/images/$v-${l/,/-}.png"
+          done; done
+          for f in /tmp/images/serveur-*.log; do echo "== $f"; grep mesure "$f" | python3 -c "import sys,urllib.parse; print(urllib.parse.unquote(sys.stdin.read()))"; done | tee /tmp/images/mesure.txt
+          rm -f /tmp/images/serveur-*.log
       - name: Ranger les images
+        if: always()
         run: |
           cd /tmp/images && git init -q -b "images-barre-${GITHUB_RUN_NUMBER}"
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
