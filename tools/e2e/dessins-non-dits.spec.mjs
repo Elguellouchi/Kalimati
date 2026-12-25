@@ -73,7 +73,10 @@ test('Parler dans les 15 langues : aucun bouton ne montre deux fois le même des
       await relever(lang, 'lieux');
     }
   }
-  await ouvrirParler(page, 'fr'); await unlockParent(page); await relever('fr', 'mode adulte');
+  for (const lang of ['fr', 'dr']) {
+    await ouvrirParler(page, lang, { darijaScript: 'arabe' }); await unlockParent(page); await relever(lang, 'mode adulte');
+    await page.locator('.explore-toggle').click(); await relever(lang, 'mode adulte, « Explorer » allumé');
+  }
   console.log(`${lus} boutons lus, ${doubles.length} avec un dessin en double${doubles.length ? ` : ${[...new Set(doubles)].join(' | ')}` : ''}`);
   expect(doubles).toEqual([]);
 });
