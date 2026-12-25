@@ -145,16 +145,19 @@ jobs:
       fail-fast: false
       matrix:
         commit: [e14fbbb, ea4ab2d]
-        lot: [1, 2]
+        lot: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: git checkout -q ${{ matrix.commit }}
+      - run: |
+          cp tools/e2e/zz-ciel.spec.mjs /tmp/ciel.mjs
+          git checkout -q ${{ matrix.commit }}
+          cp /tmp/ciel.mjs tools/e2e/zz-ciel.spec.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tools/e2e/lot-l-design.spec.mjs --project=iphone-13-safari-reel --reporter=list -g "L3-d" --repeat-each=25 --retries=0
+      - run: npx playwright test tools/e2e/zz-ciel.spec.mjs --project=iphone-13-safari-reel --reporter=list --repeat-each=40 --retries=0
