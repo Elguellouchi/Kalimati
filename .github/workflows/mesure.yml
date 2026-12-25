@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        commit: [a242d8d]
+        commit: [a242d8d, 3ab5eaf]
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -72,3 +72,28 @@ jobs:
       - run: node tools/e2e/zz-reveil.mjs
         env:
           COMMIT: ${{ matrix.commit }}
+  course:
+    # Les deux essais qui ont échoué une fois, répétés, avant et après correction.
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-webkit]
+        commit: [a242d8d, 3ab5eaf]
+        essai: ['ne démarre pas|rouvrir aussitôt', 'coupé au milieu']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          cp tools/e2e/version-legere.spec.mjs /tmp/essai.mjs
+          git checkout -q ${{ matrix.commit }}
+          cp /tmp/essai.mjs tools/e2e/version-legere.spec.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/version-legere.spec.mjs --project=${{ matrix.projet }} --reporter=list -g "${{ matrix.essai }}" --repeat-each=10 --retries=0 --workers=1
