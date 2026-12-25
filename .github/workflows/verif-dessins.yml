@@ -1,0 +1,17 @@
+name: Vérif dessins non dits
+on: { push: { branches: [verif-dessins-non-dits] } }
+permissions: { contents: read }
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { code: [avec, sans] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - if: matrix.code == 'sans'
+        run: git checkout e14fbbb -- speech.js modules/texte-dit.js
+      - run: npx playwright test tools/e2e/dessins-non-dits.spec.mjs --trace off
