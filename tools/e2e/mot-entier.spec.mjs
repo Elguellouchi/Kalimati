@@ -4,7 +4,22 @@
 import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, visibleCards } from './support.mjs';
 
+// 11.12 : la carte a des coins ronds, et tout ce qui dépasse du rond est caché. Au bout d'une deuxième ligne, le bas d'une lettre pouvait y passer.
+// `pied` : où l'on regarde, en part de la hauteur du texte (0,26 : la ligne où posent les lettres ; 0,1 : le bas d'un « p » ou d'un « g »).
+const lettresRongees = () => {
+  window.lettresRongees = (carte, pied) => {
+    const style = getComputedStyle(carte); const bord = parseFloat(style.borderBottomWidth); const rayon = Math.max(0, parseFloat(style.borderBottomLeftRadius) - bord); const c = carte.getBoundingClientRect();
+    const zone = document.createRange(); zone.selectNodeContents(carte.querySelector('.label'));
+    return [...zone.getClientRects()].filter((r) => r.width > 0.5).some((r) => {
+      const bas = c.bottom - bord - (r.bottom - pied * r.height); if (bas >= rayon) return false;
+      const retrait = rayon - Math.sqrt(Math.max(0, rayon ** 2 - (rayon - bas) ** 2));
+      return r.left - (c.left + bord) < retrait - 0.5 || (c.right - bord) - r.right < retrait - 0.5;
+    });
+  };
+};
+
 test.beforeEach(async ({ page }, testInfo) => {
+  await page.addInitScript(lettresRongees);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   if (testInfo.project.name === SANS_CACHES) await page.addInitScript(disableOfflineCache);
 });
@@ -64,10 +79,14 @@ const mesurer = (page, lang) => page.evaluate(async (code) => {
     const interligne = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.1;
     return large || hauts.length > 2 || (!mot.classList.contains('amz') && boite.height + 2 < hauts.length * interligne) || boite.bottom > carte.getBoundingClientRect().bottom + 1;
   };
-  const compter = (avant) => { barre.replaceChildren(...poser(avant)); const cartesPosees = [...barre.children]; return { coupes: cartesPosees.filter(coupe).map((c) => c.querySelector('.label').textContent), depassent: cartesPosees.filter((c) => c.offsetWidth > place).map((c) => c.querySelector('.label').textContent), larges: Math.max(...cartesPosees.map((c) => c.offsetWidth)), hauteurs: [...new Set(cartesPosees.map((c) => c.offsetHeight))] }; };
+  const PIED = 0.26; const QUEUE = 0.1;
+  const compter = (avant) => { barre.replaceChildren(...poser(avant)); const cartesPosees = [...barre.children]; return { rongees: cartesPosees.filter((c) => window.lettresRongees(c, avant ? PIED : QUEUE)).map((c) => c.querySelector('.label').textContent), coupes: cartesPosees.filter(coupe).map((c) => c.querySelector('.label').textContent), depassent: cartesPosees.filter((c) => c.offsetWidth > place).map((c) => c.querySelector('.label').textContent), larges: Math.max(...cartesPosees.map((c) => c.offsetWidth)), hauteurs: [...new Set(cartesPosees.map((c) => c.offsetHeight))] }; };
   const ancien = document.createElement('style'); // les cartes d'avant la 11.11
-  ancien.textContent = '@media (min-width: 601px) { :root .top #strip-cards > .card.small { width: 46px !important; min-width: 0 !important; } } @media (max-width: 600px) { :root .top #strip-cards > .card.small { width: 50px !important; min-width: 0 !important; } } :root .top .strip-cards .card.small .label:not(.amz) { max-height: 2.6em; }';
-  document.head.append(ancien); const avant = compter(true); ancien.remove(); const apres = compter(false);
+  ancien.textContent = '@media (min-width: 601px) { :root .top #strip-cards > .card.small { width: 46px !important; min-width: 0 !important; } } @media (max-width: 600px) { :root .top #strip-cards > .card.small { width: 50px !important; min-width: 0 !important; } } :root .top .strip-cards .card.small .label:not(.amz) { max-height: 2.6em; } :root .top #strip-cards > .card.small { border-radius: 20px !important; }';
+  const coins = document.createElement('style'); coins.textContent = ':root .top #strip-cards > .card.small { border-radius: 20px !important; }'; // les cartes de la 11.11
+  document.head.append(ancien); const avant = compter(true); ancien.remove();
+  document.head.append(coins); barre.replaceChildren(...poser(false)); avant.rongees = [...barre.children].filter((c) => window.lettresRongees(c, PIED)).map((c) => c.querySelector('.label').textContent); coins.remove();
+  const apres = compter(false);
   return { mots: textes.size, place, avant, apres };
 }, lang);
 
@@ -80,9 +99,10 @@ for (const [i, moitie] of [ECRITURES.slice(0, 10), ECRITURES.slice(10)].entries(
     for (const [nom, lang, reglages] of moitie) {
       await ouvrir(page, lang, reglages);
       const { mots, place, avant, apres } = await mesurer(page, lang);
-      console.log(`MOTS COUPÉS ${nom} : ${mots} mots et formes, avant ${avant.coupes.length}, après ${apres.coupes.length}, carte la plus large ${apres.larges} sur ${place} points, plus larges que la barre ${apres.depassent.length}${apres.coupes.length ? `, restent : ${apres.coupes.slice(0, 12).join(' | ')}` : ''}${apres.depassent.length ? `, dépassent : ${apres.depassent.slice(0, 8).join(' | ')}` : ''}`);
+      console.log(`MOTS COUPÉS ${nom} : ${mots} mots et formes, avant ${avant.coupes.length}, après ${apres.coupes.length}, lettres rongées par le coin rond : avant ${avant.rongees.length}, après ${apres.rongees.length}, carte la plus large ${apres.larges} sur ${place} points, plus larges que la barre ${apres.depassent.length}${apres.coupes.length ? `, restent : ${apres.coupes.slice(0, 12).join(' | ')}` : ''}${apres.depassent.length ? `, dépassent : ${apres.depassent.slice(0, 8).join(' | ')}` : ''}`);
       expect(mots, nom).toBeGreaterThan(900);
       expect.soft(apres.coupes, `${nom} : mots coupés`).toEqual([]);
+      expect.soft(apres.rongees, `${nom} : lettres rongées par le coin rond de la carte`).toEqual([]);
       // À 360 points, chaque mot tient dans la barre. À 320, une ou deux formes dépassent de quelques points : la barre glisse, le mot reste entier.
       if (largeur >= 360) expect.soft(apres.depassent, `${nom} : mots plus larges que la barre`).toEqual([]);
       else { expect.soft(apres.depassent.length, `${nom} : mots plus larges que la barre à 320 points : ${apres.depassent.join(' | ')}`).toBeLessThanOrEqual(2); expect.soft(apres.larges - place, nom).toBeLessThanOrEqual(10); }
@@ -111,10 +131,12 @@ test('mot entier c — « Je veux jouer au trampoline », touché pour de vrai :
     const vu = await page.evaluate(() => {
       const depasse = (mot) => { const zone = document.createRange(); zone.selectNodeContents(mot); const m = mot.getBoundingClientRect(); return [...zone.getClientRects()].some((r) => r.right > m.right + 1 || r.left < m.left - 1); };
       return { lignes: [...document.querySelectorAll('#strip-cards button.card:last-child .ligne')].map((l) => l.textContent), coupes: [...document.querySelectorAll('#strip-cards .label, .rail-cards .label')].filter((mot) => mot.getClientRects().length && depasse(mot)).map((mot) => mot.textContent),
+        rongees: [...document.querySelectorAll('#strip-cards button.card, .rail-cards button.card')].filter((carte) => carte.getClientRects().length && window.lettresRongees(carte, 0.1)).map((carte) => carte.querySelector('.label').textContent),
         boutons: [...document.querySelectorAll('#strip .strip-btn')].filter((b) => b.getClientRects().length).map((b) => Math.min(b.offsetWidth, b.offsetHeight)), deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
     expect.soft(vu.lignes, lieu).toEqual(['jouer au', 'trampoline']);
     expect.soft(vu.coupes, `${lieu} : mots coupés dans la barre et les mots rapides`).toEqual([]);
+    expect.soft(vu.rongees, `${lieu} : lettres rongées par le coin rond d’une carte`).toEqual([]);
     expect.soft(Math.min(...vu.boutons), `${lieu} : boutons d’au moins 44 points`).toBeGreaterThanOrEqual(44);
     expect.soft(vu.deborde, `${lieu} : rien ne dépasse de l’écran`).toBeLessThanOrEqual(1);
   }
