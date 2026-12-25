@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { FILES } from '../site-files.mjs';
+test.use({ serviceWorkers: 'allow' });
 const md5 = (octets) => createHash('md5').update(octets).digest('hex');
 test('en ligne — la version 11.11 est servie partout', async ({ page, request }) => {
   await page.goto('/');
