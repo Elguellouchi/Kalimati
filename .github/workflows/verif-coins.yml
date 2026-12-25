@@ -24,19 +24,31 @@ jobs:
         run: |
           port=8110
           for v in 11.11:98c9b5e 11.12a:0317d30 11.12b:075c434; do
-            port=$((port+1)); d=/tmp/v$port; git worktree add -f $d "${v#*:}"; cp diag-iphone.html $d/
+            port=$((port+1)); d=/tmp/v$port; git worktree add -f $d "${v#*:}"; cp diag-iphone.html $d/; rm -f $d/sw.js
             (cd $d && python3 -m http.server $port --bind 127.0.0.1 > /tmp/images/serveur-${v%%:*}.log 2>&1 &)
           done
           sleep 3
-          xcrun simctl openurl "$UDID" "http://127.0.0.1:8111/diag-iphone.html?l=fr"; sleep 60
+          ouvrir() { for n in 1 2 3 4 5 6; do xcrun simctl openurl "$UDID" "$1" && return 0; sleep 20; done; return 0; }
+          ouvrir "http://127.0.0.1:8111/diag-iphone.html?l=fr"; sleep 75; xcrun simctl io "$UDID" screenshot /tmp/images/premier.png || true
           port=8110
           for v in 11.11 11.12a 11.12b; do port=$((port+1)); for l in fr,zgh drar,ar; do
-            xcrun simctl openurl "$UDID" "http://127.0.0.1:$port/diag-iphone.html?l=$l"
-            for i in $(seq 1 45); do sleep 2; [ "$(grep -c 'FINI' /tmp/images/serveur-$v.log)" -ge "$( [ $l = fr,zgh ] && echo 1 || echo 2 )" ] && break; done; sleep 2
+            avant=$(grep -c 'FINI' /tmp/images/serveur-$v.log || true); ouvrir "http://127.0.0.1:$port/diag-iphone.html?l=$l"
+            for i in $(seq 1 60); do sleep 2; n=$(grep -c 'FINI' /tmp/images/serveur-$v.log || true); [ "$n" -gt "$avant" ] && break; done; sleep 2
             xcrun simctl io "$UDID" screenshot "/tmp/images/$v-${l/,/-}.png"
           done; done
           for f in /tmp/images/serveur-*.log; do echo "== $f"; grep mesure "$f" | python3 -c "import sys,urllib.parse; print(urllib.parse.unquote(sys.stdin.read()))"; done | tee /tmp/images/mesure.txt
-          rm -f /tmp/images/serveur-*.log
+          for f in /tmp/images/serveur-*.log; do tail -40 "$f" > "$f.txt"; rm -f "$f"; done
+      - uses: actions/setup-node@v4
+        if: always()
+        with:
+          node-version: 22
+          cache: npm
+      - name: Safari de Mac
+        if: always()
+        run: |
+          npm ci && npx playwright install webkit
+          IMAGES=/tmp/images npx playwright test tools/e2e/diag-tifinagh.spec.mjs --project=iphone-13-safari-reel --reporter=list 2>&1 | tee /tmp/images/mac.txt || true
+          npx playwright test tools/e2e/mot-entier.spec.mjs --project=iphone-13-safari-reel --reporter=list 2>&1 | tee /tmp/images/mac-mesure.txt || true
       - name: Ranger les images
         if: always()
         run: |
