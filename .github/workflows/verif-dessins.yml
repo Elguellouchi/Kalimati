@@ -15,9 +15,5 @@ jobs:
       - run: npx playwright install --with-deps webkit chromium
       - if: matrix.code == 'sans'
         run: git checkout 670ed53 -- modules
-      - run: echo "images déjà prises"
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Images du bouton Oups, contrôle ${GITHUB_RUN_NUMBER}"
-          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
       - if: always()
         run: npx playwright test tools/e2e/dessins-non-dits.spec.mjs --trace off
