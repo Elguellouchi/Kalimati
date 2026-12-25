@@ -1,13 +1,17 @@
 name: Vérification du site en ligne
 on:
   push:
-    branches: [verif-11.11-en-ligne]
+    branches: [verif-11.12-en-ligne]
 permissions:
-  contents: read
+  contents: write
 jobs:
   en-ligne:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-safari-reel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,6 +21,16 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps webkit chromium
       - run: curl -sS -o /dev/null -D - https://kalimati-three.vercel.app/ | tr -d '\r' | grep -iE '^HTTP|mitigated|x-vercel|retry'
-      - run: npx playwright test -c playwright.enligne.config.js tools/e2e/en-ligne.spec.mjs tools/e2e/lot-am-espaces.spec.mjs tools/e2e/lot-u-profils.spec.mjs tools/e2e/mot-entier.spec.mjs --project=iphone-13-safari-reel
+      - name: Essais sur le site
+        run: npx playwright test -c playwright.enligne.config.js tools/e2e/en-ligne.spec.mjs tools/e2e/lot-am-espaces.spec.mjs tools/e2e/lot-u-profils.spec.mjs tools/e2e/mot-entier.spec.mjs --project=${{ matrix.projet }} --reporter=list
+      - name: Images agrandies de la barre, prises sur le site
+        if: always()
+        run: |
+          mkdir -p /tmp/images
+          IMAGES=/tmp/images npx playwright test -c playwright.enligne.config.js tools/e2e/images-barre.spec.mjs --project=${{ matrix.projet }} --reporter=list
+          cd /tmp/images && git init -q -b "images-en-ligne-${GITHUB_RUN_NUMBER}-${{ matrix.projet }}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Images de la barre de Parler sur le site, contrôle ${GITHUB_RUN_NUMBER}"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "images-en-ligne-${GITHUB_RUN_NUMBER}-${{ matrix.projet }}"
       - if: always()
         run: curl -sS -o /tmp/a.html -D - https://kalimati-three.vercel.app/ | tr -d '\r' | grep -iE '^HTTP|mitigated|x-vercel|retry'; head -c 300 /tmp/a.html

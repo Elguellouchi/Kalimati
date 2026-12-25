@@ -95,21 +95,23 @@
   min-width: 46px;
   height: 52px;
   min-height: 0;
-  padding: 2px;
+  padding: 4px 2px 2px; /* 11.12 : sous la bande de couleur (4 points). L'image d'une carte à deux lignes montait dessus. */
   border: 1.5px solid var(--line);
+  border-radius: 9px !important; /* 11.12 : le mot va jusqu'au bord. Avec des coins de 20 points, le bas de la première et de la dernière lettre était caché. */
   background: var(--surface-low, var(--bg));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 0;
   box-shadow: none;
 }
 
+/* 11.12 : l'image garde 26 points sur une ligne, et cède un ou deux points à la deuxième ligne du mot. */
 :root .top .strip-cards .card.small > .visual,
-.strip-cards button.card .visual { width: 26px; height: 26px; --vs: 26px; }
+.strip-cards button.card .visual { flex: 0 1 26px; width: 26px; height: auto; min-height: 20px; --vs: 26px; }
 :root .top .strip-cards .card.small .label,
-.strip-cards button.card .label { font-size: 9px; line-height: 1.1; max-height: none; }
+.strip-cards button.card .label { flex: none; position: relative; z-index: 1; padding-top: 1px; font-size: 9px; line-height: 1.1; max-height: none; }
 /* 11.11 : deux lignes choisies par modules/mot-entier.js. La barre glisse de côté : un mot n'y a jamais de points de suspension. */
 .card.small .label.entier { display: block; }
 .card.small .label .ligne { display: block; white-space: nowrap; }
@@ -673,10 +675,7 @@ body .parent-mode-banner-icon svg { width: 17px; height: 17px; }
     min-height: 44px;
   }
 
-  :root .top .strip-cards .card.small {
-    padding: 2px;
-    border-width: 1.5px;
-  }
+  :root .top .strip-cards .card.small { border-width: 1.5px; }
 
   :root .top .strip-cards .card.small > .visual { --vs: 26px; }
   :root .top .strip-cards .card.small .label { font-size: 9px; }

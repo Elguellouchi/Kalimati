@@ -5,11 +5,11 @@ import { readFile, readdir } from 'node:fs/promises';
 import { FILES } from '../site-files.mjs';
 test.use({ serviceWorkers: 'allow' });
 const md5 = (octets) => createHash('md5').update(octets).digest('hex');
-test('en ligne — la version 11.11 est servie partout', async ({ page, request }) => {
+test('en ligne — la version 11.12 est servie partout', async ({ page, request }) => {
   await page.goto('/');
-  await expect(page.locator('meta[name="kalimati-version"]')).toHaveAttribute('content', 'v11.11');
-  await expect(page.getByText(/Kalimati v11\.11/)).toBeVisible();
-  expect(await (await request.get('/sw.js')).text()).toContain("CACHE_VERSION = 'v11-11'");
+  await expect(page.locator('meta[name="kalimati-version"]')).toHaveAttribute('content', 'v11.12');
+  await expect(page.getByText(/Kalimati v11\.12/)).toBeVisible();
+  expect(await (await request.get('/sw.js')).text()).toContain("CACHE_VERSION = 'v11-12'");
   for (const f of ['modules/cabinet-psy.js', 'modules/cabinet-ortho.js', 'modules/plan-famille.js', 'css/lot-am-espaces.css', 'modules/textes-ar-12.js', 'modules/ortho-sons.js', 'modules/compte-messages.js', 'modules/mot-entier.js']) expect((await request.get(`/${f}`)).status(), f).toBe(200);
 });
 test('en ligne — trois phrases en darija sont lues en entier', async ({ page }) => {
@@ -25,7 +25,7 @@ test('en ligne — trois phrases en darija sont lues en entier', async ({ page }
   for (const r of lues.out) { expect(r.erreur, JSON.stringify(r)).toBeUndefined(); expect(Math.abs(r.fin - r.duree)).toBeLessThan(0.3); }
 });
 
-test('en ligne — le code, les styles et les textes servis sont, octet pour octet, ceux de la 11.11 essayée', async ({ request }, info) => {
+test('en ligne — le code, les styles et les textes servis sont, octet pour octet, ceux de la 11.12 essayée', async ({ request }, info) => {
   test.skip(info.project.name !== 'pixel-5-chromium', 'une seule fois suffit');
   test.setTimeout(300_000);
   const noms = [...FILES];
@@ -37,15 +37,15 @@ test('en ligne — le code, les styles et les textes servis sont, octet pour oct
   console.log(`FICHIERS EN LIGNE : ${lus} lus, ${differents.length} différents ${differents.slice(0, 10).join(', ')}`);
   expect(differents).toEqual([]);
 });
-test('en ligne — sans internet, la 11.11 s’ouvre encore et dit une phrase', async ({ page, context }, info) => {
+test('en ligne — sans internet, la 11.12 s’ouvre encore et dit une phrase', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'pixel-5-chromium', 'Safari simulé ne sait pas couper internet avec un cache');
   test.setTimeout(240_000);
   await page.goto('/');
   let avant = -1;
-  await expect.poll(async () => { const n = await page.evaluate(async () => (await caches.has('kalimati-v11-11')) ? (await (await caches.open('kalimati-v11-11')).keys()).length : 0); const stable = n > 100 && n === avant; avant = n; return stable && await page.evaluate(() => Boolean(navigator.serviceWorker.controller)); }, { timeout: 180_000, intervals: [3000] }).toBe(true);
+  await expect.poll(async () => { const n = await page.evaluate(async () => (await caches.has('kalimati-v11-12')) ? (await (await caches.open('kalimati-v11-12')).keys()).length : 0); const stable = n > 100 && n === avant; avant = n; return stable && await page.evaluate(() => Boolean(navigator.serviceWorker.controller)); }, { timeout: 180_000, intervals: [3000] }).toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText(/Kalimati v11\.11/)).toBeVisible();
+  await expect(page.getByText(/Kalimati v11\.12/)).toBeVisible();
   await page.getByRole('button', { name: /^Parler/ }).first().click();
   await page.locator('main .grid button.card[data-card-id="c-base-je-veux"]').click();
   await page.locator('.talk-cat').filter({ hasText: 'Jouer' }).first().click();
