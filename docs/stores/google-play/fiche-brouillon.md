@@ -95,3 +95,11 @@ Reprendre la description arabe de FICHE_APP_STORE_11.07.md, en remplaçant la li
 - A : quatre cartes entières, alignées en 2 × 2 (Trampoline, Ballon, Musique, Balançoire), prises dans la capture 11.10.
 - Les deux : nom, phrase et cartes à au moins 112 px des bords gauche et droit, et 57 px du haut et du bas. Google ne donne pas ses zones coupées en chiffres (seulement un dessin) : marge choisie large par prudence.
 - Versions arabes : presentation-A-AR-a-faire-relire.png (« كلماتي » / « صور تتكلّم ») et presentation-B-AR-a-faire-relire.png (« يلمس صورة، فينطق التطبيق الكلمة. » / « بدون حساب · بدون إعلانات »). Arabe classique, à faire relire par un natif.
+
+## Choix d'Aziz (25 décembre, 10 h 58)
+
+- Bannière retenue : **B**, sa réponse « Bannière B ».
+  - Français : presentation-B.png.
+  - Arabe : presentation-B-AR-a-faire-relire.png, à faire relire par un natif avant tout envoi.
+- La bannière A reste dans le dossier, mais elle n'est pas utilisée.
+- Rien n'est envoyé à Google. La suite attend la version avec les corrections.
