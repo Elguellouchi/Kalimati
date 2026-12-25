@@ -101,6 +101,7 @@ export function telephone(depart, { place = Infinity } = {}) {
   function lancer(source) {
     const ouvrier = { source, ecoute: {}, travaux: new Set(), mort: false, ne: Date.now() };
     const garde = (x) => { const p = Promise.resolve(x).catch(() => {}).finally(() => ouvrier.travaux.delete(p)); ouvrier.travaux.add(p); };
+    ouvrier.garde = garde;
     // Un ouvrier arrêté par le téléphone ne touche plus à rien : ses demandes et ses copies restent sans réponse.
     // « reveil » : après un redémarrage, les copies ne répondent qu'au bout de ce temps (vieux téléphone, application fermée depuis longtemps).
     const vivant = (fn) => async (...a) => { if (ouvrier.mort || (t.muet && fn !== demander)) return new Promise(() => {}); if (t.reveil && fn !== demander) await attendre(ouvrier.ne + t.reveil - Date.now()); const r = await fn(...a); return ouvrier.mort ? new Promise(() => {}) : r; };
@@ -118,7 +119,7 @@ export function telephone(depart, { place = Infinity } = {}) {
         location: lieu, navigator: { onLine: true }, skipWaiting() {}, clients: { claim: async () => {} },
         registration: {
           get installing() { return t.enCours ? {} : null; }, get waiting() { return t.attente ? {} : null; },
-          get active() { return t.actif && { postMessage: (data) => { const { actif } = t; queueMicrotask(() => actif.ecoute.message?.({ data, waitUntil: () => {} })); } }; } },
+          get active() { return t.actif && { postMessage: (data) => { const { actif } = t; queueMicrotask(() => { if (!actif.mort) actif.ecoute.message?.({ data, waitUntil: actif.garde }); }); } }; } },
         addEventListener: (type, fn) => { ouvrier.ecoute[type] = fn; },
       },
     };
