@@ -107,6 +107,35 @@ test('appareil neuf : moins de cent demandes, chaque son identique à l’octet 
   expect(dure, 'le lecteur du navigateur lit le son de la copie').toBeGreaterThan(0.1);
 });
 
+// La voix validée par Aziz pour « آه غلطت » doit jouer, prise dans un paquet, et jamais la voix du téléphone (défaut trouvé sur son iPhone le 25/12/2026).
+test('darija : « آه غلطت » joue le son validé, sorti d’un paquet : première ouverture, réouverture, sans internet', async () => {
+  const ID = 'dit-cc9e1702'; const FICHIER = `voix/dr/${ID}.mp3`; const attendu = createHash('sha256').update(fs.readFileSync(new URL(`../../${FICHIER}`, import.meta.url))).digest('hex');
+  await contexte.addInitScript(() => {
+    window.telephone = []; window.joues = []; window.lus = [];
+    const faux = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, addEventListener() {}, removeEventListener() {}, speak(u) { if (u.text.trim()) window.telephone.push(u.text); setTimeout(() => u.onend?.(), 0); } };
+    Object.defineProperty(window, 'speechSynthesis', { value: faux, configurable: true });
+    const demander = window.fetch; window.fetch = async (adresse, ...reste) => { const r = await demander.call(window, adresse, ...reste); const u = String(adresse?.url || adresse); if (/\.mp3/.test(u)) window.lus.push(u); return r; };
+    const partir = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function start(...a) { if (this.buffer?.duration > 0.05) window.joues.push(['tampon', this.buffer.duration]); return partir.apply(this, a); };
+    const jouer = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function play() { window.joues.push(['lecteur', this.src]); return jouer.call(this); };
+  });
+  const toucher = async (page, quand) => {
+    await page.locator(HOME_TILE_TALK).dispatchEvent('click'); const bouton = page.locator('.rail-chip').filter({ visible: true, hasText: '🙈' }); await expect(bouton).toHaveCount(1);
+    await page.evaluate(() => { window.telephone.length = 0; window.joues.length = 0; }); await bouton.click();
+    const lu = await page.evaluate(async (id) => { const h = (await (await fetch('voix/index.json')).json()).h[id]; const octets = await (await fetch(`voix/dr/${id}.mp3?h=${h}`)).arrayBuffer(); const o = octets.slice(0); const duree = (await new (window.AudioContext || window.webkitAudioContext)().decodeAudioData(o)).duration;
+      return { duree, empreinte: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', octets)), (x) => x.toString(16).padStart(2, '0')).join('') }; }, ID);
+    expect(lu.empreinte, `${quand} : le son validé, à l’octet près`).toBe(attendu);
+    await expect.poll(() => page.evaluate(({ id, duree }) => window.joues.some(([sorte, quoi]) => (sorte === 'lecteur' ? quoi.includes(id) : Math.abs(quoi - duree) < 0.002)), { id: ID, duree: lu.duree }), { timeout: 15_000, message: `${quand} : le son part` }).toBe(true);
+    await page.waitForTimeout(1000); expect(await page.evaluate(() => window.telephone), `${quand} : la voix du téléphone se tait`).toEqual([]);
+  };
+  const darija = (page) => page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); await db.setSetting('lang', 'dr'); await db.setSetting('darijaScript', 'arabe'); });
+  let page = await ouvrir(); await darija(page); await page.reload(); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 30_000 });
+  await complet(page); await toucher(page, 'première ouverture');
+  expect(demandes().filter((d) => d === FICHIER), 'jamais demandé seul : il vient d’un paquet').toEqual([]);
+  await page.close(); page = await ouvrir(); await toucher(page, 'réouverture');
+  expect(demandes().filter((d) => d === FICHIER)).toEqual([]);
+  await page.close(); site.panne = () => 'coupe'; page = await ouvrir(); await toucher(page, 'sans internet');
+});
+
 // Type iPhone, une page rechargée pendant que le service worker démarre le prive souvent de son installation. Trois fois, pour tomber dessus.
 for (const fois of [1, 2, 3]) {
   test(`première visite rechargée aussitôt (${fois}) : l’application s’ouvre sans longue attente ; navigateur fermé puis rouvert, la copie se fait`, async () => {

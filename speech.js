@@ -16,7 +16,7 @@ import { playVoiceBuffer, playBlobBuffer, stopVoiceBuffer, bufferReady, decodeVo
 import { direDansOrdre, viderFile, estBravo, prolonger, surSonBloque, COUPE } from './modules/file-voix.js'; // Lot AF : un son après l'autre, le mot puis le bravo
 import { nativeTtsAvailable, nativeSpeak, nativeStopSpeaking } from './modules/native-bridge.js'; // Lot V : voix de l'appli iOS / Android
 import { scriptRuns, spokenWord, darijaOf } from './modules/word-lang.js'; // Lot AD : chaque écriture a sa voix
-import { noteDe } from './modules/texte-dit.js'; // Lot AL : la langue des textes traduits
+import { noteDe, sansDessins } from './modules/texte-dit.js'; // Lot AL : la langue des textes traduits, sans leurs dessins
 import { morceauxDarija, nomsDuProfil } from './modules/morceaux-darija.js'; // Lot AF : la vraie voix, phrase entière ou morceaux
 import { cardCatalog, setCardCatalog, findCardForTarget } from './modules/carte-du-mot.js';
 import { APP_VERSION } from './modules/version.js';
@@ -196,10 +196,10 @@ async function direTexte(dit, { lang: demandee, rate = RATE, enFrancais = false,
   const { words, demande } = enFrancais || duParent ? { words: dit, demande: demandee } : langueDite(dit, demandee, child);
   const arabe = wantsArabic(child) && !enFrancais;
   const lang = arabe && demande === 'fr' ? undefined : demande;
-  const text = lang === 'fr' ? words : arabicText(words, child);
+  const traduit = lang === 'fr' ? words : arabicText(words, child), text = sansDessins(traduit); // seule porte vers la voix du téléphone : elle décrirait le dessin
   // Lot AE : un nombre seul n'a pas de lettres ; en darija et en arabe, il est dit par la voix arabe.
   const plain = wantsArabic(child) && !LETTRE_LATINE.test(text);
-  const runs = child === 'dr' && lang !== 'fr' && darijaFile(text) ? [{ text, lang: 'ar' }] : scriptRuns(text, lang || (text !== words || plain ? 'ar' : 'fr'));
+  const runs = child === 'dr' && lang !== 'fr' && darijaFile(text) ? [{ text, lang: 'ar' }] : scriptRuns(text, lang || (traduit !== words || plain ? 'ar' : 'fr'));
   if (!runs.length) return speakOne(text, lang || (wantsArabic(child) ? 'ar' : 'fr'), rate);
   for (const run of runs) {
     if (arabe && run.lang === 'fr' && !duParent && !texteDuParent(run.text)) { noterFrancais(run.text, child); continue; }
@@ -329,7 +329,7 @@ export function recordingFor(card, lang) {
 let defaultVoices = { fr: {}, dr: {} };
 // Lot AE : un texte darija déjà enregistré garde sa vraie voix partout (consigne, réponse, liste), pas seulement sur sa carte.
 let darijaByText = new Map();
-const bareText = (text) => String(text || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
+const bareText = (text) => sansDessins(text || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
 // Lot AF : même mot, autre façon de l'écrire (أ إ آ ا · ى ي · point d'exclamation) : c'est le même son.
 const looseText = (text) => bareText(text).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
 // Lot AF : l'adresse d'un son porte son empreinte. Un son refait change d'adresse : l'ancien, gardé
@@ -343,7 +343,7 @@ const voiceFile = (lang, id) => {
 // ne prend jamais le son d'une autre voyelle, ni une lettre seule celui d'une syllabe (« ز » / « زَ »).
 let darijaExact = new Map();
 const VOYELLES = /[\u064B-\u0652]/;
-const exactText = (text) => String(text || '').replace(/[\u0640.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
+const exactText = (text) => sansDessins(text || '').replace(/[\u0640.,!?:;«»…،؛؟"]/g, ' ').replace(/\s+/g, ' ').trim();
 const darijaFile = (text) => {
   const exact = darijaExact.get(exactText(text));
   if (exact) return voiceFile('dr', exact);
