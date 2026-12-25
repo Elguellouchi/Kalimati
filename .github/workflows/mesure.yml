@@ -136,3 +136,25 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
       - run: npx playwright test tools/e2e/version-legere.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=4 --retries=0 --workers=1
+  ciel:
+    # Un essai rouge une fois, sans rapport apparent : répété sur la 11.12 et sur la 11.13.
+    if: ${{ contains(github.event.head_commit.message, '[ciel]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        commit: [e14fbbb, ea4ab2d]
+        lot: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git checkout -q ${{ matrix.commit }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tools/e2e/lot-l-design.spec.mjs --project=iphone-13-safari-reel --reporter=list -g "L3-d" --repeat-each=25 --retries=0
