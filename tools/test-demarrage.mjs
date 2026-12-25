@@ -12,14 +12,15 @@ let count = 0;
 async function check(nom, fn) { await fn(); count += 1; console.log(`✅ ${nom}`); }
 const calme = async () => { for (let i = 0; i < 40; i += 1) await Promise.resolve(); };
 
-function page({ groupe = true, controleur = false, sansSw = false, sansCopies = false, native = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false } = {}) {
-  const p = { scripts: [], inscriptions: [], recharge: 0, copies: 0, heure: 0, minuteurs: [] };
+function page({ groupe = true, controleur = false, sansSw = false, sansCopies = false, native = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false } = {}) {
+  const p = { scripts: [], inscriptions: [], recharge: 0, copies: 0, medias: 0, messages: [], heure: 0, minuteurs: [] };
   const ecouteurs = {};
   const ouvrier = (state) => { const o = { state, suite: null, addEventListener: (type, fn) => { o.suite = fn; }, devient: (nouveau) => { o.state = nouveau; o.suite?.(); } }; return o; };
   p.ouvrier = ouvrier('installing');
   const inscription = avant === 'actif' ? { active: ouvrier('activated'), installing: null } : { active: null, installing: p.ouvrier };
   const sw = {
     controller: controleur ? {} : null, addEventListener: (type, fn) => { ecouteurs[type] = fn; },
+    getRegistration: () => (muette ? new Promise(() => {}) : Promise.resolve({ active: ouvrier('activated'), waiting: prete ? { postMessage: (message) => p.messages.push(message.type) } : null })),
     register: async (...a) => { p.inscriptions.push(a); if (refus) throw new Error('refusé'); return inscription; },
   };
   p.prend = async () => { sw.controller = {}; ecouteurs.controllerchange?.(); await calme(); };
@@ -39,7 +40,7 @@ function page({ groupe = true, controleur = false, sansSw = false, sansCopies = 
     location: { reload: () => { p.recharge += 1; } },
     document: { createElement: (nom) => ({ nom }), body: { appendChild: (s) => p.scripts.push(s) }, querySelector: () => ({ content: 'v1' }) },
   };
-  if (!sansCopies) contexte.caches = { match: async (adresse) => { p.lu = adresse; return { text: async () => `<meta name="kalimati-version" content="${versionCopie}">` }; }, keys: async () => ['autre', 'kalimati-v9'], open: async (nom) => ({ keys: async () => Array.from({ length: nom === 'autre' ? 0 : p.copies }) }) };
+  if (!sansCopies) contexte.caches = { match: async (adresse) => { p.lu = adresse; return { text: async () => `<meta name="kalimati-version" content="${versionCopie}">` }; }, keys: () => (muette ? new Promise(() => {}) : Promise.resolve(['autre', 'kalimati-v9', 'kalimati-medias'])), open: async (nom) => ({ keys: async () => Array.from({ length: { 'kalimati-v9': p.copies, 'kalimati-medias': p.medias }[nom] || 0 }) }) };
   if (native) contexte.Capacitor = { isNativePlatform: () => true };
   contexte.window = contexte; contexte.self = contexte;
   const source = lire('modules/demarrage.js');
@@ -49,8 +50,8 @@ function page({ groupe = true, controleur = false, sansSw = false, sansCopies = 
   return p;
 }
 
-await check('Site sans paquets, application des stores, visite suivante, hors ligne, vieux navigateur : ouverture immédiate, rien d’inscrit', async () => {
-  for (const cas of [{ groupe: false }, { native: true }, { controleur: true }, { enLigne: false }, { sansSw: true }, { sansCopies: true }]) {
+await check('Site sans paquets, application des stores, hors ligne, vieux navigateur : ouverture immédiate, rien d’inscrit', async () => {
+  for (const cas of [{ groupe: false }, { groupe: false, controleur: true, prete: true }, { native: true }, { enLigne: false }, { sansSw: true }, { sansCopies: true }]) {
     const p = page(cas); assert.ok(p.ouverte(), JSON.stringify(cas)); assert.equal(p.inscriptions.length, 0, JSON.stringify(cas));
   }
 });
@@ -79,6 +80,21 @@ await check('Aucun signe en 8 secondes : ouverture ; réseau lent mais qui avanc
 await check('Le site change entre la page et ses paquets : la page se relit, jamais deux versions', async () => {
   const p = page({ versionCopie: 'v2' }); await calme(); await p.prend();
   assert.equal(p.recharge, 1); assert.equal(p.scripts.length, 0); assert.equal(p.lu, './');
+});
+await check('Visite suivante : ouverture tout de suite ; si une nouvelle version attend, elle prend la place avant l’ouverture, une seule fois', async () => {
+  const rien = page({ controleur: true }); await calme(); assert.ok(rien.ouverte()); assert.equal(rien.inscriptions.length, 0); assert.deepEqual(rien.messages, []);
+  // Une version qui ne démarre plus ne demande jamais à être remplacée : « Réessayer » doit suffire à recevoir la correction.
+  const prete = page({ controleur: true, prete: true }); await calme();
+  assert.deepEqual(prete.messages, ['SKIP_WAITING']); assert.equal(prete.ouverte(), false);
+  await prete.prend(); assert.equal(prete.recharge, 1); await prete.passe(60000); assert.equal(prete.scripts.length, 0); assert.equal(prete.recharge, 1);
+  const sourde = page({ controleur: true, prete: true }); await sourde.passe(5000); assert.ok(sourde.ouverte(), 'elle ne prend pas la place : l’application s’ouvre quand même'); await sourde.prend(); assert.equal(sourde.recharge, 0);
+  const bloquee = page({ controleur: true, muette: true }); await bloquee.passe(1500); assert.ok(bloquee.ouverte(), 'le navigateur ne répond pas : l’application s’ouvre');
+});
+await check('Rangement du navigateur muet, installation finie sans prendre la page, attente sans fin : l’application s’ouvre toujours', async () => {
+  const muette = page({ muette: true }); await muette.passe(9000); assert.ok(muette.ouverte());
+  const finie = page(); await finie.passe(1000); finie.ouvrier.devient('activated'); await finie.passe(2000); assert.ok(finie.ouverte());
+  const sons = page(); await sons.passe(1000); for (let i = 0; i < 5; i += 1) { sons.medias += 100; await sons.passe(2000); } assert.ok(sons.ouverte(), 'les sons qui arrivent ne comptent pas comme un signe');
+  const sansFin = page(); for (let i = 0; i < 30; i += 1) { sansFin.copies += 1; await sansFin.passe(5000); } assert.ok(sansFin.ouverte(), 'deux minutes au plus');
 });
 await check('index.html passe par ce fichier, et seulement par lui ; il est dans la copie hors ligne', async () => {
   const html = lire('index.html');

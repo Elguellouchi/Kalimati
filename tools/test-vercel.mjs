@@ -72,7 +72,7 @@ const cacheDe = (chemin, recherche = '') => {
 for (const base of ['/', '/essai/']) {
   assert.equal(cacheDe(`${base}voix/dr/c-pain.mp3`, '?h=0123abcd'), 'public, max-age=31536000, immutable', base);
   assert.equal(cacheDe(`${base}assets/mulberry/pain.svg`), 'public, max-age=86400', base);
-  for (const chemin of ['app.js', 'modules/version.js', 'style.css', 'css/lot-i-coque.css', 'voix/dr/c-pain.mp3', 'voix/index.json', 'assets/manifest.json', 'contenu/mot-semaine.json', 'paquets/liste-0123.json', 'decouvrir/index.html']) assert.ok([null, 'no-cache'].includes(cacheDe(base + chemin, '?v=v11.13')), chemin);
+  for (const chemin of ['app.js', 'modules/version.js', 'style.css', 'css/lot-i-coque.css', 'voix/dr/c-pain.mp3', 'voix/index.json', 'assets/manifest.json', 'assets/mulberry/index.json', 'assets/emoji/index.json', 'contenu/mot-semaine.json', 'paquets/liste-0123.json', 'decouvrir/index.html']) assert.ok([null, 'no-cache'].includes(cacheDe(base + chemin, '?v=v11.13')), chemin);
 }
 
 console.log('test-vercel : OK');

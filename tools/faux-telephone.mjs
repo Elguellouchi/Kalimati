@@ -51,11 +51,13 @@ export function petitSite({ version = 'v11-13', change = null, leger = true, dos
 }
 
 // ---------- Le téléphone ----------
+// Les attentes de sw.js, raccourcies : presque rien, sauf les limites que le téléphone d'essai ne doit atteindre que si rien ne répond vraiment.
+const ATTENTES = { 4000: 400, 15000: 800, 45000: 3000 };
 class Quota extends Error { constructor() { super('Quota exceeded'); this.name = 'QuotaExceededError'; } }
 
 export function telephone(depart, { place = Infinity } = {}) {
   const armoires = new Map(); // nom → Map(adresse → { corps, entetes })
-  const t = { site: depart, armoires, place, demandes: [], reseau: true, panne: null, actif: null, attente: null, installations: 0 };
+  const t = { site: depart, armoires, place, refus: null, muet: false, demandes: [], reseau: true, panne: null, actif: null, attente: null, installations: 0 };
   const connus = new Map([[depart.point, depart]]);
   const poids = () => { let n = 0; for (const a of armoires.values()) for (const { corps } of a.values()) n += corps.length + 40; return n; };
   t.poids = poids;
@@ -69,6 +71,7 @@ export function telephone(depart, { place = Infinity } = {}) {
       match: async (cle, options) => rendre(trouver(a, cle, options)),
       put: async (cle, reponse) => {
         if (reponse.status === 206) throw new TypeError('206 refusé');
+        if (t.refus) throw t.refus(adresseDe(cle));
         const corps = Buffer.from(await reponse.arrayBuffer()); const u = adresseDe(cle);
         if (poids() - (a.get(u)?.corps.length ?? -40) + corps.length > t.place) throw new Quota();
         a.set(u, { corps, entetes: Object.fromEntries(reponse.headers) });
@@ -99,12 +102,12 @@ export function telephone(depart, { place = Infinity } = {}) {
     const ouvrier = { source, ecoute: {}, travaux: new Set(), mort: false };
     const garde = (x) => { const p = Promise.resolve(x).catch(() => {}).finally(() => ouvrier.travaux.delete(p)); ouvrier.travaux.add(p); };
     // Un ouvrier arrêté par le téléphone ne touche plus à rien : ses demandes et ses copies restent sans réponse.
-    const vivant = (fn) => async (...a) => { if (ouvrier.mort) return new Promise(() => {}); const r = await fn(...a); return ouvrier.mort ? new Promise(() => {}) : r; };
+    const vivant = (fn) => async (...a) => { if (ouvrier.mort || (t.muet && fn !== demander)) return new Promise(() => {}); const r = await fn(...a); return ouvrier.mort ? new Promise(() => {}) : r; };
     const proteger = (a) => Object.fromEntries(Object.entries(a).map(([k, fn]) => [k, vivant(fn)]));
     const lieu = new URL(`${SITE}/${t.site.dossier}sw.js`);
     const contexte = {
       URL, Response, Headers, Request: class extends Request { constructor(cle, o) { super(typeof cle === 'string' ? new URL(cle, lieu).href : cle, o); } }, Promise, console, crypto: webcrypto, Uint8Array, TextDecoder, TextEncoder, Map, Set, JSON, Array,
-      setTimeout: (fn, ms) => setTimeout(() => { if (!ouvrier.mort) fn(); }, Math.min(ms, 30)), clearTimeout, Date,
+      setTimeout: (fn, ms) => { const m = setTimeout(() => { if (!ouvrier.mort) fn(); }, ATTENTES[ms] ?? Math.min(ms, 30)); m.unref?.(); return m; }, clearTimeout, Date,
       fetch: vivant(demander),
       caches: {
         open: vivant(async (nom) => proteger(armoire(nom))), has: vivant(async (nom) => armoires.has(nom)), keys: vivant(async () => [...armoires.keys()]), delete: vivant(async (nom) => armoires.delete(nom)),
@@ -112,10 +115,13 @@ export function telephone(depart, { place = Infinity } = {}) {
       },
       self: {
         location: lieu, navigator: { onLine: true }, skipWaiting() {}, clients: { claim: async () => {} },
-        registration: { get active() { return t.actif && { postMessage: (data) => { const { actif } = t; queueMicrotask(() => actif.ecoute.message?.({ data, waitUntil: () => {} })); } }; } },
+        registration: {
+          get installing() { return t.enCours ? {} : null; }, get waiting() { return t.attente ? {} : null; },
+          get active() { return t.actif && { postMessage: (data) => { const { actif } = t; queueMicrotask(() => actif.ecoute.message?.({ data, waitUntil: () => {} })); } }; } },
         addEventListener: (type, fn) => { ouvrier.ecoute[type] = fn; },
       },
     };
+    ouvrier.lieu = contexte.self;
     vm.runInNewContext(source, contexte, { filename: 'sw.js' });
     ouvrier.evenement = async (type) => { const attendus = []; ouvrier.ecoute[type]?.({ waitUntil: (p) => attendus.push(p) }); await Promise.all(attendus); };
     ouvrier.repondre = async (adresse, { mode = 'cors', range = null, cache = 'default' } = {}) => {
