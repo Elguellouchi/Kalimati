@@ -159,7 +159,7 @@ test('L U-e2e f — cadenas refermé juste après le toucher : aucune fenêtre d
     await page.waitForTimeout(2500);
     await expect(page.locator('dialog[open], .brief-overlay, [data-fenetre], .about-me-overlay')).toHaveCount(0);
   };
-  for (const bouton of ['#wizard-btn', '.profile-home-door[data-dest="resume"]', '.carnet-quick-btn']) {
+  for (const bouton of ['#wizard-btn', '.profile-home-door[data-dest="resume"]', '.period-home-open', '.period-home-tips']) {
     await toucherPuisFermer(bouton);
     await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
   }

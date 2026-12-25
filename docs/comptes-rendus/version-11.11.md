@@ -51,7 +51,7 @@ Demande d'Aziz, le 25/12 à 09:54 : « Oui, les 11 ». Ce sont les 8 défauts im
 ## Tests lancés et résultat
 - Nouveau : `tools/test-relecture-11.11.mjs`, 183 contrôles. Les 11 parties échouent sur la 11.10 et passent sur la 11.11.
 - `npm test` : 151 contrôles sur 151.
-- Navigateurs : `lot-u-profils` f ferme aussi le cadenas sur le carnet et sur une carte ; `lot-am-espaces` c lit la phrase du n° 1. Résultat dans le rapport de la branche.
+- Navigateurs : `lot-u-profils` f ferme aussi le cadenas sur les objectifs, les fiches conseils et une carte ; `lot-am-espaces` c lit la phrase du n° 1. Résultat dans le rapport de la branche.
 - Échanges entre versions, avec le vrai code de chacune : fiches de la 11.10 lues en 11.11, fiches de la 11.11 lues en 11.10 et en 11.07, plans de la 11.10 lus en 11.11, plan court lu en 11.07.
 - Essais existants adaptés, sans rien enlever : les numéros de version ; deux essais lisaient un journal trop court pour comparer ou une phrase relue ; un essai ouvrait des fenêtres d'adulte sans cadenas ouvert ; le nom du fichier du plan.
 
