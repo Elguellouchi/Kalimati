@@ -1,0 +1,41 @@
+name: Images de la barre de Parler
+# Branche de contrôle, jamais à fusionner : mesure la barre et range des images agrandies dans une branche à part.
+on:
+  push:
+    branches: [verif-coins-11.12]
+permissions:
+  contents: write
+jobs:
+  barre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Images, version par version
+        run: |
+          mkdir -p /tmp/images
+          for v in 11.10:3990b7b 11.11:98c9b5e 11.12:origin/coins-barre-11.12; do
+            rm -rf /tmp/v; git worktree add -f /tmp/v "${v#*:}"; ln -s "$PWD/node_modules" /tmp/v/node_modules
+            cp tools/e2e/images-barre.spec.mjs /tmp/v/tools/e2e/
+            (cd /tmp/v && IMAGES=/tmp/images/${v%%:*} npx playwright test tools/e2e/images-barre.spec.mjs --project=iphone-13-safari-reel --project=pixel-5-chromium --reporter=list) || true
+            git worktree remove --force /tmp/v
+          done
+          find /tmp/images -type f | wc -l
+      - name: Mesure
+        id: mesure
+        continue-on-error: true
+        run: npx playwright test tools/e2e/mot-entier.spec.mjs --project=iphone-13-safari-reel --project=pixel-5-chromium --reporter=list 2>&1 | tee /tmp/images/mesure.txt
+      - name: Ranger les images
+        run: |
+          cd /tmp/images && git init -q -b "images-barre-${GITHUB_RUN_NUMBER}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Images de la barre de Parler, contrôle ${GITHUB_RUN_NUMBER}"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "images-barre-${GITHUB_RUN_NUMBER}"
