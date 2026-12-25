@@ -69,7 +69,7 @@ Aucun.
 ## Mise en ligne
 - Aziz, le 24/12 à 13:58 : « Applique les espaces et publie les ». Site seulement. L'application iPhone reste en 11.07, pour son envoi à Apple.
 - La 11.09 part de la 11.08 en ligne : ses sons, sa liste de sons et ses mesures n'ont pas bougé.
-- Tant que l'application iPhone est en 11.07, elle n'a pas les deux espaces. Un plan envoyé par un psychologue ou une orthophoniste s'y ouvre avec le message « plan trop récent ». Sur le site, tout marche.
+- Tant que l'application iPhone est en 11.07, elle n'a pas les deux espaces. Un plan envoyé par un psychologue ou une orthophoniste ne s'y ouvre pas : la famille lit « Ce fichier n'est pas un plan Kalimati valide » (corrigé le 25/12 : ce compte rendu annonçait « plan trop récent », c'était faux). Sur le site, tout marche.
 - Copie de secours : branche `sauvegarde-main-avant-11.09`.
 
 ## Questions pour Aziz

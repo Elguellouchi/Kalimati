@@ -97,6 +97,9 @@ export const BRIEF_TEXT = {
   homeCardEmpty: t('Aucun objectif choisi pour cette période.', 'Ma kayn 7ta hadaf mkhtar l had l-fatra.', 'ما كاين حتى هدف مختار لهاد الفترة.', 'لا هدف مختار لهذه الفترة.'),
   homeCardTips: t('Fiches épinglées', 'Btaye9 m3all9in', 'بطاقات معلقة', 'بطاقات مثبتة'),
   planSend: t('Envoyer un plan à la famille', 'Sifto khitta l l-3aila', 'صيفطو خطة للعائلة', 'إرسال خطة إلى العائلة'),
+  // 11.11 : l'iPhone en 11.07 n'ouvre pas un plan avec soutien, exercice ou date.
+  planVersion: t('Ce plan s’ouvre avec Kalimati 11.09 ou plus récent. Sur iPhone, la famille a peut-être une version plus ancienne : demandez-lui de mettre l’application à jour.', 'Had l-khitta kat7ell b Kalimati 11.09 wla jdad mennha. F l-iPhone, y9der tkoun 3end l-3aila nouskha 9dima: goulou liha tjedded t-tatbi9.', 'هاد الخطة كتحل بكلماتي 11.09 ولا جدد منها. فالآيفون، يقدر تكون عند العائلة نسخة قديمة: قولو ليها تجدّد التطبيق.', 'تُفتح هذه الخطة بكلماتي 11.09 أو أحدث. على آيفون، قد تكون لدى العائلة نسخة أقدم: اطلبوا منها تحديث التطبيق.'),
+  planShort: t('Envoyer un plan court, qui s’ouvre partout : objectifs et conseils seulement', 'Sifto khitta 9sira, kat7ell f kolchi: ghir l-ahdaf w n-nasa2i7', 'صيفطو خطة قصيرة كتحل فكلشي: غير الأهداف والنصائح', 'إرسال خطة قصيرة تُفتح في كل الأجهزة: الأهداف والنصائح فقط'),
   planSent: t('Plan préparé. Partagez-le avec la famille.', 'L-khitta wajda. Charkouha m3a l-3aila.', 'الخطة واجدة. شاركوها مع العائلة.', 'الخطة جاهزة. شاركوها مع العائلة.'),
   planNoGoal: t('Choisissez d’abord un objectif de période.', 'Khtarou awwel hadaf l-fatra.', 'ختارو أولا هدف الفترة.', 'اختاروا أولاً هدف الفترة.'),
   planReceive: t('J’ai reçu un plan', 'Tawassalt b khitta', 'توصلت بخطة', 'تلقيت خطة'),

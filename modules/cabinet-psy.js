@@ -3,14 +3,14 @@
 // API exportée : bilanPsy, comportementsTab.
 // État partagé : aucun. La lecture du psychologue est rangée dans le dossier (record.pro.lectures), sur cet appareil seulement.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, sans code de dossier.
-// Tests : tools/test-lot-am.mjs, tools/e2e/lot-am-espaces.spec.mjs.
+// Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs, tools/e2e/lot-am-espaces.spec.mjs.
 // L'application compte ; elle ne dit jamais pourquoi un comportement arrive. Cette lecture appartient au psychologue.
 import { h, dayKey } from './util.js';
 import { SETTING_EVENTS, ANTECEDENTS, BEHAVIORS, CONSEQUENCES, REPLACEMENTS, FUNCTIONS_SEAT } from './ex-abc.js';
 import { MOMENTS, LIEUX } from './fiche-detail.js';
 import { shortDay } from './followup-schema.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { barresSemaines, choixGarde, comparaison, comparaisonCourte, essaisPlan, ligneBilan, paires, partieRepliee, pastilles, sansDetail, semaineEnCours } from './cabinet-espaces.js';
+import { PAS_ENCORE, barresSemaines, choixGarde, comparaison, comparaisonCourte, essaisPlan, ligneBilan, paires, partieRepliee, pastilles, sansDetail, semaineEnCours } from './cabinet-espaces.js';
 
 const nomDe = (liste, id) => liste.find((item) => item.id === id)?.label || id;
 const lignesDe = (liste, comptes, max = 6) => Object.entries(comptes).sort((a, b) => b[1] - a[1]).slice(0, max).map(([id, n]) => [nomDe(liste, id), n]);
@@ -31,12 +31,12 @@ export function duree(secondes) {
 export function bilanPsy(card) {
   const detail = card.abc.detail;
   if (!detail) return null;
-  const { maintenant: m, avant: a } = detail;
+  const { maintenant: m, avant: a, compare } = detail;
   return h('dl', { class: 'esp-bilan' },
-    ligneBilan('Moments détaillés dans le journal ABC', m.n, m.n ? `sur ${pluriel(m.jours, 'jour', 'jours')}` : '', comparaison(m.n, a.n)),
-    ligneBilan('Message utilisé à la place', m.n ? `${m.remplace} fois sur ${m.n}` : '—', '', a.n ? `Les 28 jours d’avant : ${a.remplace} fois sur ${a.n}` : ''),
-    ligneBilan('Moments difficiles notés au carnet', m.carnet, '', comparaison(m.carnet, a.carnet)),
-    ligneBilan('Nuits difficiles notées', m.nuits, '', comparaison(m.nuits, a.nuits)),
+    ligneBilan('Moments détaillés dans le journal ABC', m.n, m.n ? `sur ${pluriel(m.jours, 'jour', 'jours')}` : '', comparaison(m.n, a.n, compare.abc)),
+    ligneBilan('Message utilisé à la place', m.n ? `${m.remplace} fois sur ${m.n}` : '—', '', compare.abc && a.n ? `Les 28 jours d’avant : ${a.remplace} fois sur ${a.n}` : ''),
+    ligneBilan('Moments difficiles notés au carnet', m.carnet, '', comparaison(m.carnet, a.carnet, compare.carnet)),
+    ligneBilan('Nuits difficiles notées', m.nuits, '', comparaison(m.nuits, a.nuits, compare.carnet)),
     essaisPlan(detail.plan));
 }
 
@@ -69,12 +69,12 @@ function maLecture(record, id, garderPro) {
     etat);
 }
 
-function unComportement(row, record, garderPro, ouvert) {
+function unComportement(row, record, garderPro, ouvert, compare) {
   const force = row.force.map((n, i) => [NOMS_FORCE[i], n]).filter(([, n]) => n);
   const famille = lignesDe(FUNCTIONS_SEAT, row.famille);
   return h('details', { class: 'card-box esp-comportement', 'data-comportement': row.id, open: ouvert },
     h('summary', { class: 'esp-tete' }, h('h3', {}, nomDe(BEHAVIORS, row.id)), h('strong', { class: 'esp-nombre' }, `${row.n} fois`)),
-    h('p', { class: 'note' }, `${row.avantN} fois les 28 jours d’avant : ${comparaisonCourte(row.n, row.avantN)}.`),
+    compare.abc ? h('p', { class: 'note' }, `${row.avantN} fois les 28 jours d’avant : ${comparaisonCourte(row.n, row.avantN)}.`) : null,
     row.n ? h('div', { class: 'esp-trois' },
       h('div', {}, h('h4', {}, 'Juste avant'), pastilles(lignesDe(ANTECEDENTS, row.juste))),
       h('div', {}, h('h4', {}, 'Juste après'), pastilles(lignesDe(CONSEQUENCES, row.apres))),
@@ -90,21 +90,22 @@ function unComportement(row, record, garderPro, ouvert) {
 export function comportementsTab({ record, card, garderPro }) {
   const detail = card.abc.detail;
   if (!detail) return [sansDetail('psy')];
-  const { semaines, comportements, moments, lieux, maintenant: m, avant: a } = detail;
+  const { semaines, comportements, moments, lieux, maintenant: m, avant: a, compare } = detail;
   return [
     h('p', { class: 'note esp-regle' }, 'Ces nombres viennent des notes de la famille, sur 28 jours. Ils décrivent. Ils ne prouvent pas une cause.'),
+    compare.abc || !comportements.length ? null : h('p', { class: 'note' }, PAS_ENCORE),
     semaines.length ? h('section', { class: 'card-box' }, barresSemaines({
       titre: 'Moments difficiles par semaine',
       semaines: semaines.map((row) => row.week),
       series: [{ nom: 'Moments notés', classe: 'b', valeurs: semaines.map((row) => row.n) }, { nom: 'Message utilisé à la place', classe: 'a', valeurs: semaines.map((row) => row.remplace) }],
       reperes: card.brief?.marks || [], enCours: semaineEnCours(card),
     })) : null,
-    ...(comportements.length ? comportements.map((row, i) => unComportement(row, record, garderPro, i === 0))
+    ...(comportements.length ? comportements.map((row, i) => unComportement(row, record, garderPro, i === 0, compare))
       : [h('section', { class: 'card-box' }, h('p', {}, 'Aucun moment difficile n’a été détaillé par la famille sur 56 jours.'), h('p', { class: 'note' }, 'Cela ne veut pas dire qu’il n’y en a pas eu.'))]),
     partieRepliee('🌙 Sommeil et santé, à côté',
       h('dl', { class: 'esp-bilan' },
-        ligneBilan('Nuits difficiles notées', m.nuits, '', `Les 28 jours d’avant : ${a.nuits}`),
-        ligneBilan('Notes de santé', m.sante, '', `Les 28 jours d’avant : ${a.sante}`)),
+        ligneBilan('Nuits difficiles notées', m.nuits, '', compare.carnet ? `Les 28 jours d’avant : ${a.nuits}` : comparaison(m.nuits, a.nuits, false)),
+        ligneBilan('Notes de santé', m.sante, '', compare.carnet ? `Les 28 jours d’avant : ${a.sante}` : comparaison(m.sante, a.sante, false))),
       h('p', { class: 'note' }, 'Une nuit difficile ne dit pas à elle seule comment sera le lendemain.')),
     partieRepliee('🕐 Quand et où',
       h('div', { class: 'esp-trois' },

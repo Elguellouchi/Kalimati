@@ -1,6 +1,6 @@
 // word-of-week.js — Mot de la semaine (L7-01 à L7-09).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : util.js (dayKey).
+// Dépendances : util.js (dayKey), compte-messages.js (messages et relectures).
 // API exportée : cleanSheet, parseContent, visibleSheets, pickSheet, nextSheet, weekBounds, countWeek, weekSummary, videoProblemForWeek, CONTENT_URL…
 // État partagé : aucun.
 // Journal erreurs : aucun.
@@ -10,6 +10,7 @@
 // compte les mots du journal et prépare les réponses parent. Il est testé par
 // tools/test-word-of-week.mjs. L'écran lui-même vit dans modules/word-week-screen.js.
 import { dayKey } from './util.js';
+import { trierMessages } from './compte-messages.js';
 
 export const CONTENT_URL = './contenu/mot-semaine.json';
 export const WORD_OF_WEEK_KEY = 'wordOfWeekId';
@@ -82,8 +83,8 @@ export function weekBounds(date = new Date()) {
 export function countWeek(entries, wordId, bounds = weekBounds()) {
   let shown = 0;
   let said = 0;
-  for (const entry of Array.isArray(entries) ? entries : []) {
-    if (!entry || !Array.isArray(entry.wordIds) || !entry.wordIds.includes(wordId)) continue;
+  for (const entry of trierMessages(entries).messages) { // 11.11 : relire la phrase avec ▶ ne dit pas le mot une deuxième fois
+    if (!entry.wordIds.includes(wordId)) continue;
     if (typeof entry.day !== 'string' || entry.day < bounds.startDay || entry.day > bounds.endDay) continue;
     if (entry.source === 'modele') shown += 1;
     else if (entry.source === 'enfant') said += 1;

@@ -3,8 +3,8 @@
 // API exportée : TEXTES (texte français, texte arabe, et texte darija quand il est différent ; {0}, {1}… = morceaux variables).
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-ag-francais.mjs, tools/test-lot-am.mjs.
-// Textes du professionnel : arabe classique dans les deux langues. Textes de la famille : arabe et darija. À faire relire par une personne de langue maternelle.
+// Tests : tools/test-lot-ag-francais.mjs, tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs.
+// Textes du professionnel : arabe classique dans les deux langues (et darija depuis la 11.11). Textes de la famille : arabe et darija. À faire relire par une personne de langue maternelle.
 export const TEXTES = [
   // Les deux espaces (cabinet-espaces.js, cabinet.js)
   ['Espace Psy', 'فضاء الأخصائي النفسي'],
@@ -28,6 +28,14 @@ export const TEXTES = [
   ['plus maintenant', 'أكثر الآن'], ['moins maintenant', 'أقل الآن'], ['à peu près autant maintenant', 'تقريبا نفس العدد الآن'],
   ['trop peu de notes pour comparer', 'الملاحظات قليلة جدا للمقارنة'],
   ['pas de comparaison possible', 'المقارنة غير ممكنة'],
+  // 11.11 : corrections de la relecture
+  ['Pas encore de comparaison : il faut 56 jours de notes.', 'لا توجد مقارنة بعد: يلزم 56 يوما من الملاحظات.', 'مازال ما كايناش المقارنة: خاص 56 يوم ديال التسجيل.'],
+  ["Par jour utilisé : {0} messages de l'enfant.", 'رسائل الطفل في كل يوم استعمال: {0}.', 'الرسائل ديال الطفل فكل نهار ديال الاستعمال: {0}.'],
+  ['Dans cette fiche, une phrase relue avec ▶ compte aussi comme un message. Une nouvelle fiche ne la comptera plus.', 'في هذه الورقة، الجملة المعادة بزر ▶ تُحسب أيضا كرسالة. الورقة الجديدة لن تحسبها.', 'فهاد الورقة، الجملة اللي تعاودات ب ▶ كتحسب حتى هي رسالة. الورقة الجديدة ما غاديش تحسبها.'],
+  ["Relire une phrase avec ▶ juste après l'avoir faite n'ajoute pas de message.", 'إعادة الجملة بزر ▶ مباشرة بعد تكوينها لا تضيف رسالة.', 'إلا تعاودات الجملة ب ▶ نيشان من بعد ما تصاوبات، ما كتزيدش رسالة.'],
+  ["La langue de la famille n'est pas connue. En français, l'atelier n'a pas le son /f/. En darija, il n'a pas le son /p/. En arabe classique, il n'a pas encore de sons.", 'لغة الأسرة غير معروفة. في الفرنسية، لا يوجد الصوت /f/ في الورشة. في الدارجة، لا يوجد الصوت /p/. في العربية الفصحى، لا توجد أصوات بعد.', 'اللغة ديال العائلة ما معروفاش. فالفرنسية، الورشة ما فيهاش الصوت /f/. فالدارجة، ما فيهاش الصوت /p/. فالعربية الفصحى، مازال ما فيها حتى صوت.'],
+  ["Cette famille utilise l'arabe classique. L'atelier Articulation n'y est pas encore ouvert : aucun son ne peut être proposé.", 'هذه الأسرة تستعمل العربية الفصحى. ورشة النطق غير مفتوحة بعد فيها: لا يمكن اقتراح أي صوت.', 'هاد العائلة كتستعمل العربية الفصحى. ورشة النطق مازال ما تحلاتش فيها: ما يمكنش نقترحو حتى صوت.'],
+  ["Ce son n'a pas de mot dans l'atelier, dans la langue de la famille. Choisissez-en un autre.", 'هذا الصوت ليست له كلمة في الورشة بلغة الأسرة. اختاروا صوتا آخر.', 'هاد الصوت ما عندو حتى كلمة فالورشة باللغة ديال العائلة. ختارو صوت آخر.'],
   ["La fiche reçue n'a pas ce détail", 'الورقة المستلمة لا تحتوي على هذه التفاصيل'],
   ["La famille choisit pour qui est la fiche. Demandez-lui de toucher « Psychologue » dans Progrès › Partage avec le thérapeute, puis d'envoyer une nouvelle fiche.", 'الأسرة تختار لمن هذه الورقة. اطلبوا منها الضغط على «الأخصائي النفسي» في التقدم › المشاركة مع الأخصائي، ثم إرسال ورقة جديدة.'],
   ["La famille choisit pour qui est la fiche. Demandez-lui de toucher « Orthophoniste » dans Progrès › Partage avec le thérapeute, puis d'envoyer une nouvelle fiche.", 'الأسرة تختار لمن هذه الورقة. اطلبوا منها الضغط على «أخصائي النطق» في التقدم › المشاركة مع الأخصائي، ثم إرسال ورقة جديدة.'],
@@ -97,7 +105,7 @@ export const TEXTES = [
   ["La famille a arrêté le journal « Mots dits ». Les messages ne sont donc pas comptés : ce n'est pas un zéro.", 'أوقفت الأسرة سجل الكلمات. لذلك لا تُحسب الرسائل: هذا لا يعني صفرا.'],
   ['🙋 Demander', '🙋 الطلب'], ['✋ Refuser', '✋ الرفض'], ['👉 Commenter', '👉 التعليق'], ['❓ Questionner', '❓ السؤال'], ['👋 Saluer, remercier', '👋 التحية والشكر'],
   ['Adjectifs', 'صفات'], ['Mots sociaux', 'كلمات اجتماعية'],
-  ['Mot entier', 'الكلمة كاملة'],
+  ['Syllabe ou mot', 'مقطع أو كلمة', 'مقطع ولا كلمة'],
   ['Chargement des mots…', 'جار تحميل الكلمات…'],
   ["La famille n'a pas joint la liste des mots.", 'الأسرة لم ترفق لائحة الكلمات.'],
   ["Mot d'une version plus récente", 'كلمة من نسخة أحدث'],

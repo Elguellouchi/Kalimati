@@ -2,10 +2,10 @@
 // Rôle : listes fermées, contrôle, et textes en français, darija (deux écritures) et arabe. Module pur : ni écran, ni base, ni réseau.
 // Dépendances : fiche-detail.js (listes d'identifiants).
 // API exportée : PRO_PLANS_KEY, PRO_ANSWERS_KEY, MESSAGES, AIDES_AVANT, AIDES_APRES, FOIS, MINUTES, REVOIR_SEMAINES, JOURS_OBSERVES, MAX_MOTS, PLAN_PRO_TEXT,
-//   planProT, lirePlanPro, planProVide, garderReponse, normalizePlansPro, normalizeReponsesPro, finObservation.
+//   planProT, lirePlanPro, planProVide, dateAVenir, garderReponse, normalizePlansPro, normalizeReponsesPro, debutDuPlan, finObservation, jourDeReception, rangerPlan.
 // État partagé : aucun. Réglages IndexedDB « proPlans » (un plan par professionnel) et « proPlanAnswers » (oui / un peu / pas aujourd'hui).
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-am.mjs.
+// Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs.
 // Aucun texte libre : des identifiants connus seulement. Les jours sans réponse ne sont jamais montrés comme un manque.
 import { COMPORTEMENTS, PLACES_SON, REPONSES_PLAN, ROLES_PRO, SONS, decaler } from './fiche-detail.js';
 
@@ -36,6 +36,7 @@ export const PLAN_PRO_TEXT = {
   mots: t('Les mots à montrer en parlant : {liste}', 'L-kelmat li nwerriwhom w 7na kanhedrou: {liste}', 'الكلمات اللي نوريوهم وحنا كنهضرو: {liste}', 'الكلمات التي نشير إليها ونحن نتكلم: {liste}'),
   son: t('Le son {son} ({place}) : {fois} fois par semaine, {min} minutes', 'L-7erf {son} ({place}): {fois} merrat f simana, {min} d9aye9', 'الحرف {son} ({place}): {fois} مرات فالسيمانة، {min} دقايق', 'الحرف {son} ({place}): {fois} مرات في الأسبوع، {min} دقائق'),
   son_ou: t('L’exercice est dans Jeux › Atelier Orthophonie › Articulation, avec un adulte.', 'T-temrin kayn f L3ab › Wrcha dyal lhdra › N-notq, m3a chi wa7ed kbir.', 'التمرين كاين فلعب › ورشة النطق › النطق، مع شي واحد كبير.', 'التمرين موجود في ألعاب › ورشة الأرطوفونيا › النطق، مع شخص بالغ.'),
+  son_sans: t('Kalimati n’a pas encore cet exercice dans cette langue. Demandez à l’orthophoniste comment le faire à la maison.', 'Had t-temrin mazal ma kaynch f Kalimati b had l-logha. Sewlou l-akhissa2i dyal n-notq kifach tdirouh f ddar.', 'هاد التمرين مازال ما كاينش فكلماتي بهاد اللغة. سولو أخصائي النطق كيفاش تديروه فالدار.', 'هذا التمرين غير متوفر بعد في كلماتي بهذه اللغة. اسألوا أخصائي النطق كيف تقومون به في المنزل.'), // 11.11
   place_debut: t('au début du mot', 'f lewel dyal l-kelma', 'فاللول ديال الكلمة', 'في أول الكلمة'),
   place_milieu: t('au milieu du mot', 'f west l-kelma', 'فوسط الكلمة', 'في وسط الكلمة'),
   place_fin: t('à la fin du mot', 'f lekher dyal l-kelma', 'فاللخر ديال الكلمة', 'في آخر الكلمة'),
@@ -114,21 +115,61 @@ export function lirePlanPro(role, raw, { strict = false } = {}) {
     if (mots.length) out.mots = mots;
     const son = lireSon(source.son); if (son) out.son = son;
   }
-  if (Object.keys(out).length && jourValide(source.revoir)) out.revoir = source.revoir; // une date seule n'est pas un plan
+  // 11.11 : la date est toujours gardée. Avant, elle disparaissait sans un mot quand elle accompagnait seulement des objectifs ou des conseils.
+  if (jourValide(source.revoir)) out.revoir = source.revoir;
   return out;
 }
-export const planProVide = (role, raw) => !Object.keys(lirePlanPro(role, raw)).length;
-export const finObservation = (plan) => (plan?.pro?.observer && jourValide(plan.day) ? decaler(plan.day, JOURS_OBSERVES) : null);
+// « Vide » : aucun soutien ni exercice. Une date de rendez-vous seule n'est pas un plan : elle ne part qu'avec autre chose.
+// Une date passée n'a plus rien à dire : elle ne s'affiche plus, et ne part plus dans un plan gardé longtemps.
+export const dateAVenir = (pro, aujourdhui) => (jourValide(pro?.revoir) && pro.revoir >= aujourdhui ? pro.revoir : null);
+export const planProVide = (role, raw) => !Object.keys(lirePlanPro(role, raw)).some((cle) => cle !== 'revoir');
+
+// 11.11 : le plan commence le jour où la famille l'accepte (« recu »), pas le jour où le professionnel l'a préparé.
+// Un plan accepté avant la 11.11 n'a pas ce jour : son compte ne change pas.
+export const debutDuPlan = (plan) => (jourValide(plan?.recu) ? plan.recu : (jourValide(plan?.day) ? plan.day : null));
+export const finObservation = (plan) => (plan?.pro?.observer && debutDuPlan(plan) ? decaler(debutDuPlan(plan), JOURS_OBSERVES) : null);
 
 // ---------- Ce que la famille garde : un plan par professionnel ----------
+// 11.11 : un objectif ou un conseil n'a qu'un propriétaire. Avant, le plan de l'orthophoniste recopiait ceux du psychologue et les prenait pour lui.
+// Une famille qui a déjà ce mélange : il revient au plan le plus ancien, celui qui l'a donné le premier.
+function unSeulProprietaire(plans) {
+  const [premier, second] = ROLES_PRO.filter((role) => plans[role]).sort((a, b) => (plans[a].day < plans[b].day ? -1 : 1));
+  if (!second || plans[premier].day === plans[second].day) return plans;
+  const sans = (cle) => plans[second][cle].filter((id) => !plans[premier][cle].includes(id));
+  return { ...plans, [second]: { ...plans[second], focus: sans('focus'), pinned: sans('pinned') } };
+}
+
 export function normalizePlansPro(raw) {
   const out = {};
   for (const role of ROLES_PRO) {
     const plan = objet(raw)?.[role];
     if (!objet(plan) || !jourValide(plan.day)) continue;
     const ids = (value) => (Array.isArray(value) ? value : []).filter((id) => typeof id === 'string' && id.length <= 40).slice(0, 3);
-    out[role] = { day: plan.day, focus: ids(plan.focus), pinned: ids(plan.pinned), pro: lirePlanPro(role, plan.pro) };
+    out[role] = { day: plan.day, focus: ids(plan.focus), pinned: ids(plan.pinned), pro: lirePlanPro(role, plan.pro), ...(jourValide(plan.recu) ? { recu: plan.recu } : {}) };
   }
+  return unSeulProprietaire(out);
+}
+
+// Le même fichier ouvert une deuxième fois garde son premier jour : les 14 jours ne recommencent pas.
+const memePlan = (garde, plan, par) => Boolean(garde?.recu) && garde.day === plan.day && JSON.stringify(garde.pro) === JSON.stringify(lirePlanPro(par, plan.pro));
+export const jourDeReception = (garde, plan, par, aujourdhui) => (memePlan(garde, plan, par) ? garde.recu : aujourdhui);
+
+// Range le plan reçu à côté de celui de l'autre professionnel. `avant` : les objectifs et conseils actifs chez la famille juste avant ce plan.
+export function rangerPlan(gardes, plan, { par, avant = { focus: [], pinned: [] }, aujourdhui }) {
+  const plans = normalizePlansPro(gardes);
+  if (!ROLES_PRO.includes(par)) return plans;
+  const role = ROLES_PRO.find((un) => un !== par);
+  const [mien, autre] = [plans[par], plans[role]];
+  const recus = { focus: plan.focus.map((item) => item.goalId), pinned: [...plan.pinned] };
+  const aLAutre = (cle, id) => Boolean(autre?.[cle].includes(id)) && avant[cle].includes(id); // déjà en cours, et donné par l'autre : il reste à lui
+  // Une liste vide ne touche à rien chez la famille (plan-file.js) : les objectifs déjà donnés restent à ce professionnel.
+  const miens = (cle) => (recus[cle].length ? recus[cle].filter((id) => !aLAutre(cle, id)) : mien?.[cle] || []);
+  // Des objectifs seuls (avec ou sans date) ne retirent pas le soutien ou l'exercice que ce professionnel avait déjà donné.
+  const pro = lirePlanPro(par, plan.pro);
+  const suite = planProVide(par, pro) && mien && !planProVide(par, mien.pro) ? { day: mien.day, pro: { ...mien.pro, ...pro }, ...(mien.recu ? { recu: mien.recu } : {}) }
+    : { day: plan.day, pro, recu: jourDeReception(mien, plan, par, aujourdhui) };
+  const out = { ...plans, [par]: { ...suite, focus: miens('focus'), pinned: miens('pinned') } };
+  if (autre) out[role] = { ...autre, focus: autre.focus.filter((id) => !out[par].focus.includes(id)), pinned: autre.pinned.filter((id) => !out[par].pinned.includes(id)) };
   return out;
 }
 

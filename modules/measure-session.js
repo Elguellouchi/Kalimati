@@ -1,12 +1,13 @@
 // measure-session.js — logique des séances de mesure (validation, démarrage, fin, abandon, résumés, séries et CSV), sans DOM.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ../db.js ; ./error-log.js (import dynamique).
+// Dépendances : ../db.js, ./compte-messages.js ; ./error-log.js (import dynamique).
 // API exportée : MEASURE_TYPES, MEASURE_ACTIVITIES, MEASURE_PLACES, isMeasureSessionId, validateMeasureSession, getActiveMeasureSession, getActiveMeasureSessionId, onMeasureSessionChange, initMeasureSession, startMeasureSession, finishMeasureSession, abandonMeasureSession, setMeasureSessionAside, measureCountsFrozen, plannedEndOf, measureSessionIsLate, calculateMeasureSummary, buildMeasureSessionSeries, findBaselineInterventionBoundary, buildMeasureSessionsCsv.
 // État partagé : la séance en cours (mémoire vive) et ses abonnés.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (import dynamique, cas attrapés).
-// Tests : tools/test-measure-session.mjs, tools/test-i18n-csv.mjs, tools/e2e/measure-session.spec.mjs.
+// Tests : tools/test-measure-session.mjs, tools/test-i18n-csv.mjs, tools/test-relecture-11.11.mjs, tools/e2e/measure-session.spec.mjs.
 
 import * as db from '../db.js';
+import { trierMessages } from './compte-messages.js';
 // Journal chargé à la demande : ce module est importé par backup.js dans Node (sans DOM).
 const journal = (detail) => import('./error-log.js')
   .then(({ LOG_TYPES, logDiagnostic }) => logDiagnostic(LOG_TYPES.JS_RUNTIME, detail, { module: 'modules/measure-session.js', sev: 'warn' }))
@@ -186,40 +187,33 @@ export async function setMeasureSessionAside(session, aside, options = {}) {
 export const plannedEndOf = (session) => session.startTs + session.plannedMin * 60000;
 export const measureSessionIsLate = (session, now = Date.now()) => now - session.startTs > session.plannedMin * 90000;
 
+// 11.11 : `net` faux = la règle d'avant, où relire la phrase avec ▶ ajoutait un message. Elle sert seulement à reconnaître une séance comptée ainsi.
+function countSession(valid, entries, endTs, net) {
+  const own = (Array.isArray(entries) ? entries : []).filter((entry) => entry && entry.session === valid.id && Array.isArray(entry.wordIds)
+    && Number.isFinite(entry.ts) && entry.ts >= valid.startTs && entry.ts <= endTs);
+  const kept = net ? trierMessages(own).messages : own;
+  const child = kept.filter((entry) => entry.source === 'enfant');
+  return {
+    messagesEnfant: child.length,
+    messagesModele: kept.filter((entry) => entry.source === 'modele').length,
+    motsDifferentsEnfant: new Set(child.flatMap((entry) => entry.wordIds)).size,
+  };
+}
+
 export function calculateMeasureSummary(session, entries, options = {}) {
   const valid = validateMeasureSession(session);
   if (!valid) return { messagesEnfant: 0, messagesModele: 0, motsDifferentsEnfant: 0, dureeReelleSec: 0 };
   // R1 : une séance terminée garde ses comptes figés. Effacer le journal ne la remet jamais à zéro.
   if (measureCountsFrozen(valid)) {
-    return {
-      messagesEnfant: valid.messagesEnfant,
-      messagesModele: valid.messagesModele,
-      motsDifferentsEnfant: valid.motsDifferentsEnfant,
-      dureeReelleSec: valid.dureeReelleSec,
-    };
+    const frozen = { messagesEnfant: valid.messagesEnfant, messagesModele: valid.messagesModele, motsDifferentsEnfant: valid.motsDifferentsEnfant, dureeReelleSec: valid.dureeReelleSec };
+    // 11.11 : le journal a encore toutes ses lignes (l'ancien compte retombe juste) : elle suit la même règle que les nouvelles. Sinon, son nombre reste.
+    const old = countSession(valid, entries, valid.endTs ?? valid.startTs, false);
+    const same = old.messagesEnfant === frozen.messagesEnfant && old.messagesModele === frozen.messagesModele;
+    return same ? { ...frozen, ...countSession(valid, entries, valid.endTs ?? valid.startTs, true) } : frozen;
   }
   const now = Number.isFinite(options.now) ? options.now : Date.now();
   const endTs = valid.endTs ?? now;
-  let messagesEnfant = 0;
-  let messagesModele = 0;
-  const distinctWords = new Set();
-  for (const entry of Array.isArray(entries) ? entries : []) {
-    if (!entry || entry.session !== valid.id) continue;
-    if (!Number.isFinite(entry.ts) || entry.ts < valid.startTs || entry.ts > endTs) continue;
-    if (!Array.isArray(entry.wordIds)) continue;
-    if (entry.source === 'enfant') {
-      messagesEnfant += 1;
-      for (const wordId of entry.wordIds) distinctWords.add(wordId);
-    } else if (entry.source === 'modele') {
-      messagesModele += 1;
-    }
-  }
-  return {
-    messagesEnfant,
-    messagesModele,
-    motsDifferentsEnfant: distinctWords.size,
-    dureeReelleSec: Math.max(0, Math.round((endTs - valid.startTs) / 1000)),
-  };
+  return { ...countSession(valid, entries, endTs, true), dureeReelleSec: Math.max(0, Math.round((endTs - valid.startTs) / 1000)) };
 }
 
 export function buildMeasureSessionSeries(sessions, entries, options = {}) {

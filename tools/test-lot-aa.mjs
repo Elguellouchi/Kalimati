@@ -123,7 +123,7 @@ for (const token of ['hubActionsRow', "'hub-import'", "'hub-avs'", "'hub-bilan'"
 }
 const cabinet = read('modules/cabinet.js');
 assert.match(cabinet, /hubActionsRow\(\{ onImport: \(\) => go\(\{ name: 'import' \}\), onAvs: \(\) => go\(\{ name: 'avs' \}\), onBilan: \(\) => printReport\(patients\) \}\)/);
-assert.match(cabinet, /planPanel\(\{ code: record\.code, latest \}\)/);
+assert.match(cabinet, /planPanel\(\{ code: record\.code, latest, langue \}\)/); // 11.11 : la langue de la famille décide des sons proposés
 assert.match(cabinet, /'data-lotaa': 'fiche-import'/);
 assert.match(cabinet, /go\(\{ name: 'import', code: record\.code \}\)/);
 assert.match(cabinet, /await forgetPlanDraft\(record\.code\)/);
@@ -318,15 +318,15 @@ for (const file of ['./css/lot-aa-plan.css', './modules/cabinet-hub-actions.js',
   assert.ok(sw.includes(`'${file}'`), `${file} dans le précache`);
 }
 assert.ok(read('index.html').includes('css/lot-aa-plan.css'), 'feuille de style du plan chargée');
-assert.equal(APP_VERSION, 'v11.10');
-assert.equal(CACHE_VERSION, 'kalimati-v11-10');
-assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-10');
-assert.match(sw, /const CACHE_VERSION = 'v11-10';/);
-assert.equal(JSON.parse(raw('package.json')).version, '11.10');
+assert.equal(APP_VERSION, 'v11.11');
+assert.equal(CACHE_VERSION, 'kalimati-v11-11');
+assert.equal(TRIAL_CACHE_VERSION, 'kalimati-essai-v11-11');
+assert.match(sw, /const CACHE_VERSION = 'v11-11';/);
+assert.equal(JSON.parse(raw('package.json')).version, '11.11');
 const testCmd = JSON.parse(raw('package.json')).scripts.test;
 assert.ok(testCmd.includes('node tools/test-lot-aa.mjs'));
 assert.ok(testCmd.indexOf('tools/test-lot-aa.mjs') < testCmd.indexOf('audit-zero-red.mjs'));
 assert.match(read('modules/pro-cabinet.js'), /proSignUp/);
-ok('L AA-14 — tests branchés, fichiers précachés, version 11.10 alignée, tailles respectées');
+ok('L AA-14 — tests branchés, fichiers précachés, version 11.11 alignée, tailles respectées');
 
 console.log(`✅ Lot AA : ${passed} paquets de contrôles réussis.`);

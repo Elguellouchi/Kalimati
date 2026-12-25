@@ -169,6 +169,7 @@ export async function openAboutMeEditor(lang = 'fr') {
   // Lecture ratée (déjà notée par readAboutMe) : la fenêtre s'ouvre sans aucune case, donc rien ne peut être effacé.
   const values = await readAboutMe().catch(() => null);
   opening = false;
+  if (!document.body.classList.contains('parent')) return null; // 11.11 : cadenas refermé pendant la lecture
   const overlay = h('div', { class: 'about-me-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': lotLText('aboutMe', lang) });
   const trigger = document.activeElement;
   let closeOverlay = () => overlay.remove();

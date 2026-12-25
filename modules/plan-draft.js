@@ -5,11 +5,11 @@
 // API exportée : DRAFTS_KEY, MAX_DRAFTS, normalizeDrafts, draftFor, setDraft, removeDraft, listsForPlan.
 // État partagé : aucun (réglage IndexedDB « cabinetPlanDrafts », lu et écrit par cabinet-plan-picker.js).
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-aa.mjs.
+// Tests : tools/test-lot-aa.mjs, tools/test-relecture-11.11.mjs.
 
 import { CODE_RE } from './followup-schema.js';
 import { normalizeFocus, normalizePinned, MAX_FOCUS, MAX_PINNED } from './focus-goals.js';
-import { lirePlanPro, planProVide } from './plan-pro.js';
+import { lirePlanPro } from './plan-pro.js';
 import { ROLES_PRO } from './fiche-detail.js';
 
 export const DRAFTS_KEY = 'cabinetPlanDrafts';
@@ -28,7 +28,8 @@ const activePinnedOf = (raw) => {
 
 // Lot AM : ce que chaque professionnel ajoute au plan ({ psy: …, ortho: … }). Rien si rien n'est choisi : un ancien brouillon reste identique.
 const proOf = (raw) => {
-  const pro = Object.fromEntries(ROLES_PRO.filter((role) => !planProVide(role, raw?.[role])).map((role) => [role, lirePlanPro(role, raw[role])]));
+  // 11.11 : une date « Refaire le point » choisie seule est gardée aussi ; elle partira avec le premier objectif.
+  const pro = Object.fromEntries(ROLES_PRO.map((role) => [role, lirePlanPro(role, raw?.[role])]).filter(([, choix]) => Object.keys(choix).length));
   return Object.keys(pro).length ? { pro } : {};
 };
 

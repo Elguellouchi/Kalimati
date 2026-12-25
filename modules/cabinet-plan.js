@@ -6,7 +6,7 @@
 // API exportée : sendPlanButton, planImportBox.
 // État partagé : réglages IndexedDB « focusGoals » et « pinnedTips ».
 // Journal erreurs : LOG_TYPES.JS_RUNTIME, sans donnée personnelle.
-// Tests : tools/test-lot-x.mjs, tools/test-lot-al-a07.mjs, tools/e2e/lot-x-outils-pro.spec.mjs.
+// Tests : tools/test-lot-x.mjs, tools/test-lot-al-a07.mjs, tools/test-relecture-11.11.mjs, tools/e2e/lot-x-outils-pro.spec.mjs.
 
 import * as db from '../db.js';
 import { h, dayKey } from './util.js';
@@ -14,14 +14,14 @@ import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { deliverBackup } from '../backup.js';
 import { FOCUS_KEY, PINNED_KEY, activeFocus, activePinned } from './focus-goals.js';
-import { buildPlan, readPlan, planFileName, applyPlanLists } from './plan-file.js';
+import { PLAN_VERSION_PRO, buildPlan, readPlan, planFileName, roleDuNom, applyPlanLists } from './plan-file.js';
 import { tipById, tipText } from './tips-cards.js';
 import { briefT } from './brief-i18n.js';
 import { GOALS } from './goals.js';
 import { goalTitle } from './section-i18n.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { arabicText } from './ecran-arabe.js';
-import { PRO_PLANS_KEY, normalizePlansPro, planProT, planProVide } from './plan-pro.js';
+import { PRO_PLANS_KEY, jourDeReception, normalizePlansPro, planProT, planProVide } from './plan-pro.js';
 import { ROLES_PRO } from './fiche-detail.js';
 import { garderPlanPro, lignesDuPlan } from './plan-famille.js';
 import { chargerMotsConnus } from './mots-connus.js';
@@ -68,43 +68,46 @@ export function sendPlanButton({ code, latest = null, lang = 'fr', onStatus = nu
   const t = (key, vars) => briefT(key, lang, getDarijaScript(), vars);
   const status = h('p', { class: 'note plan-status', role: 'status' });
   const report = (text) => { status.textContent = text; if (onStatus) onStatus(text); };
-  const button = h('button', {
-    type: 'button', class: 'pro-btn pro-btn--ghost cab-plan-send', 'data-lotx': 'plan-send',
-    onclick: async () => {
-      let focus = null;
-      let pinned = null;
-      let par = null; // Lot AM : l'espace ouvert (psy ou ortho), et ce que ce professionnel ajoute
-      let pro = null;
-      if (typeof getLists === 'function') {
-        const lists = getLists();
-        if (lists && typeof lists === 'object') {
-          focus = Array.isArray(lists.focus) ? lists.focus : [];
-          pinned = Array.isArray(lists.pinned) ? lists.pinned : [];
-          par = lists.par || null;
-          pro = lists.pro || null;
-        }
-      }
-      if (!Array.isArray(focus)) {
-        const brief = latest?.brief || null;
-        focus = Array.isArray(brief?.focus) ? brief.focus : [];
-        pinned = Array.isArray(brief?.pinned) ? brief.pinned : [];
-      }
-      if (!Array.isArray(pinned)) pinned = [];
-      if (!focus.length && !pinned.length && planProVide(par, pro)) { report(t('planNoGoal')); return; }
-      try {
-        const day = dayKey();
-        const plan = buildPlan({ focus, pinned, day, par, pro });
-        const name = planFileName(code, day);
-        const file = new File([JSON.stringify(plan, null, 2)], name, { type: 'application/json;charset=utf-8' });
-        const outcome = await deliverBackup(file, { title: arabicText('Plan Kalimati') }); // A07-51 : plus « Sauvegarde Kalimati »
-        report(outcome === 'cancelled' ? '' : t('planSent'));
-      } catch (error) {
-        warn('plan_send_failed', error);
-        report(t('planSendError'));
-      }
-    },
-  }, t('planSend'));
-  return h('div', { class: 'cab-plan-box' }, button, status);
+  // Ce qui partirait maintenant. Lot AM : `par` = l'espace ouvert (psy ou ortho), `pro` = ce que ce professionnel ajoute.
+  const choix = () => {
+    const lists = typeof getLists === 'function' ? getLists() : null;
+    if (lists && typeof lists === 'object') {
+      return { focus: Array.isArray(lists.focus) ? lists.focus : [], pinned: Array.isArray(lists.pinned) ? lists.pinned : [], par: lists.par || null, pro: lists.pro || null };
+    }
+    const brief = latest?.brief || null;
+    return { focus: Array.isArray(brief?.focus) ? brief.focus : [], pinned: Array.isArray(brief?.pinned) ? brief.pinned : [], par: null, pro: null };
+  };
+  const envoyer = async ({ court = false } = {}) => {
+    const { focus, pinned, par, pro } = choix();
+    if (!focus.length && !pinned.length && planProVide(par, pro)) { report(t('planNoGoal')); return; }
+    try {
+      const day = dayKey();
+      const plan = buildPlan({ focus, pinned, day, par, pro: court ? null : pro });
+      const name = planFileName(code, day, par);
+      const file = new File([JSON.stringify(plan, null, 2)], name, { type: 'application/json;charset=utf-8' });
+      const outcome = await deliverBackup(file, { title: arabicText('Plan Kalimati') }); // A07-51 : plus « Sauvegarde Kalimati »
+      report(outcome === 'cancelled' ? '' : t('planSent'));
+    } catch (error) {
+      warn('plan_send_failed', error);
+      report(t('planSendError'));
+    }
+  };
+  const button = h('button', { type: 'button', class: 'pro-btn pro-btn--ghost cab-plan-send', 'data-lotx': 'plan-send', onclick: () => envoyer() }, t('planSend'));
+  // 11.11 : l'application iPhone en 11.07 refuse ce plan (« pas un plan Kalimati valide »), et elle ne peut plus être changée.
+  // Le professionnel est donc prévenu ici, et peut envoyer un plan plus court que toutes les versions ouvrent.
+  const court = h('button', { type: 'button', class: 'btn ghost tiny cab-plan-court', onclick: () => envoyer({ court: true }) }, t('planShort'));
+  const note = h('div', { class: 'cab-plan-version', hidden: true }, h('p', { class: 'note' }, t('planVersion')), court);
+  const box = h('div', { class: 'cab-plan-box' }, button, note, status);
+  const relire = () => {
+    const { focus, pinned, par, pro } = choix();
+    let demande = false;
+    try { demande = buildPlan({ focus, pinned, day: dayKey(), par, pro }).v === PLAN_VERSION_PRO; } catch (error) { warn('plan_note_failed', error); }
+    note.hidden = !demande;
+    court.hidden = !(focus.length || pinned.length);
+  };
+  box.addEventListener('plan-change', relire); // le panneau de préparation le dit à chaque choix
+  relire();
+  return box;
 }
 
 // ---------- Famille (hub parent) : « J'ai reçu un plan » ----------
@@ -123,12 +126,13 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
   // Lot AM : `toutGarder` = la famille ajoute ce plan sans retirer ce qui est déjà là (par exemple le plan de l'autre professionnel).
   const apply = async (toutGarder = false) => {
     if (!pending) return;
-    const { plan, garder } = pending;
+    const { plan, par, garder } = pending;
     const ts = Date.now();
+    const avant = { focus: [], pinned: [] }; // 11.11 : ce qui était en cours juste avant ce plan, pour savoir de qui vient chaque objectif
     try {
-      await db.updateSetting(FOCUS_KEY, (local) => applyPlanLists(local, [], plan, { ts, garder: toutGarder ? 'tout' : garder }).focus);
-      await db.updateSetting(PINNED_KEY, (local) => applyPlanLists([], local, plan, { ts, garder: toutGarder ? 'tout' : garder }).pinned);
-      if (plan.par) await garderPlanPro(plan);
+      await db.updateSetting(FOCUS_KEY, (local) => { avant.focus = activeFocus(local).map((item) => item.goalId); return applyPlanLists(local, [], plan, { ts, garder: toutGarder ? 'tout' : garder }).focus; });
+      await db.updateSetting(PINNED_KEY, (local) => { avant.pinned = activePinned(local).map((item) => item.tipId); return applyPlanLists([], local, plan, { ts, garder: toutGarder ? 'tout' : garder }).pinned; });
+      if (par) await garderPlanPro(plan, { par, avant });
       clearPreview();
       status.textContent = t('planApplied');
       announcePlanChange();
@@ -143,7 +147,10 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
   const examine = async (plan, fileName) => {
     const [localFocus, localPinned, therapistCode, ownCode, plansPro] = await db.getSettings([FOCUS_KEY, PINNED_KEY, 'followupTherapistCode', 'followupCode', PRO_PLANS_KEY]);
     // Lot AM : le plan de l'orthophoniste ne retire plus les objectifs venus du psychologue, et l'inverse.
-    const autre = plan.par ? normalizePlansPro(plansPro)[ROLES_PRO.find((role) => role !== plan.par)] : null;
+    // 11.11 : un plan d'objectifs seuls dit qui l'envoie dans son nom ; sans ce nom, il est lu comme avant.
+    const par = plan.par || roleDuNom(fileName);
+    const gardes = normalizePlansPro(plansPro);
+    const autre = par ? gardes[ROLES_PRO.find((role) => role !== par)] : null;
     const garder = autre ? { focus: autre.focus, pinned: autre.pinned } : null;
     const sortants = (choix) => {
       const next = applyPlanLists(localFocus, localPinned, plan, { ts: Date.now(), garder: choix });
@@ -157,7 +164,8 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
     const { goalsOut, tipsOut } = sortants(garder);
     const sansPerte = sortants('tout');
     return {
-      plan, garder, goalsOut, tipsOut,
+      plan, par, garder, goalsOut, tipsOut,
+      recu: par ? jourDeReception(gardes[par], plan, par, dayKey()) : null, // les 14 jours partent d'aujourd'hui, pas du jour où le plan a été préparé
       peutToutGarder: Boolean(goalsOut.length || tipsOut.length) && !sansPerte.goalsOut.length && !sansPerte.tipsOut.length,
       mots: plan.pro?.mots ? await chargerMotsConnus() : null,
       planCode: (CODE_IN_NAME.exec(String(fileName || '').toUpperCase())?.[0] || '').replace('KALI-XXXX', ''), // XXXX : nom de secours, pas un code
@@ -166,8 +174,8 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
   };
 
   const drawPreview = () => {
-    const { plan, goalsOut, tipsOut, planCode, childCode, mots, peutToutGarder } = pending;
-    const lignes = plan.par ? lignesDuPlan({ role: plan.par, day: plan.day, pro: plan.pro }, { lang: currentLang, mots }) : [];
+    const { plan, par, recu, goalsOut, tipsOut, planCode, childCode, mots, peutToutGarder } = pending;
+    const lignes = plan.par ? lignesDuPlan({ role: plan.par, day: plan.day, recu, pro: plan.pro }, { lang: currentLang, mots }) : [];
     const script = getDarijaScript();
     const removed = [...goalsOut.map((id) => goalTitleOf(id, currentLang)), ...tipsOut.map((id) => tipTitleOf(id, currentLang, script))];
     const otherChild = Boolean(planCode && childCode && planCode !== childCode);
@@ -193,7 +201,7 @@ export function planImportBox({ lang = null, onChanged = null } = {}) {
     preview.replaceChildren(
       h('h4', {}, briefT('planReceiveTitle', currentLang, script)),
       h('p', { class: 'note' }, briefT('planFrom', currentLang, script, { day: plan.day })),
-      plan.par ? h('div', { class: 'plan-preview-pro', 'data-role': plan.par }, h('p', { class: 'plan-pro-cle' }, planProT(`titre_${plan.par}`, currentLang, script)), h('ul', {}, lignes.map((ligne) => h('li', {}, ligne)))) : null,
+      par ? h('div', { class: 'plan-preview-pro', 'data-role': par }, h('p', { class: 'plan-pro-cle' }, planProT(`titre_${par}`, currentLang, script)), lignes.length ? h('ul', {}, lignes.map((ligne) => h('li', {}, ligne))) : null) : null,
       otherChild ? h('p', { class: 'note plan-other-child', role: 'status' }, t('planOtherChild', { code: planCode, own: childCode })) : null,
       planCode ? null : h('p', { class: 'note' }, t('planNoChild')),
       h('p', { class: 'note' }, briefT('planPreviewFocus', currentLang, script)),

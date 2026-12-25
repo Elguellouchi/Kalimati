@@ -1,18 +1,19 @@
 // plan-famille.js — Lot AM (v11.09) : chez la famille, ce que le psychologue et l'orthophoniste ont ajouté à leur plan.
 // Rôle : le même texte dans l'aperçu du plan reçu et sur l'accueil adulte ; une question par jour et par plan (« Oui / Un peu / Pas aujourd'hui »).
-// Dépendances : db.js, util.js, languages.js, error-log.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-mots-arabe.js, deux-touchers.js, visuals.js, data.js.
+// Dépendances : db.js, util.js, languages.js, error-log.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-mots-arabe.js, ortho-sons.js, deux-touchers.js, visuals.js, data.js.
 // API exportée : lignesDuPlan, garderPlanPro, remplirPlansPro.
 // État partagé : réglages « proPlans » et « proPlanAnswers ». Journal erreurs : LOG_TYPES.JS_RUNTIME, sans donnée personnelle.
-// Tests : tools/test-lot-am.mjs, tools/e2e/lot-am-espaces.spec.mjs.
+// Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs, tools/e2e/lot-am-espaces.spec.mjs.
 // Jamais de rouge, de série de jours, ni de rappel : un jour sans réponse ne se voit nulle part.
 import * as db from '../db.js';
 import { h, dayKey } from './util.js';
 import { getDarijaScript } from './languages.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
-import { PRO_PLANS_KEY, PRO_ANSWERS_KEY, finObservation, garderReponse, normalizePlansPro, normalizeReponsesPro, planProT, planProVide } from './plan-pro.js';
+import { PRO_PLANS_KEY, PRO_ANSWERS_KEY, dateAVenir, finObservation, garderReponse, normalizePlansPro, normalizeReponsesPro, planProT, planProVide, rangerPlan } from './plan-pro.js';
 import { REPONSES_PLAN, ROLES_PRO } from './fiche-detail.js';
 import { chargerMotsConnus, nomDuMot } from './mots-connus.js';
 import { nomDuSon } from './ortho-mots-arabe.js';
+import { sonsTravailles } from './ortho-sons.js';
 import { deuxTouchers } from './deux-touchers.js';
 import { renderVisual } from './visuals.js';
 import { visualKeyOf } from '../data.js';
@@ -36,7 +37,7 @@ async function vignettes(role, pro, { mots, langue }) {
 const langueDe = (lang) => (['dr', 'ar'].includes(lang) ? lang : 'fr');
 
 // Les phrases du plan, dans la langue de l'écran. `mots` : la table de mots-connus.js, seulement utile à l'orthophoniste.
-export function lignesDuPlan({ role, day, pro }, { lang = 'fr', mots = null, aujourdhui = dayKey() } = {}) {
+export function lignesDuPlan({ role, day, recu, pro }, { lang = 'fr', mots = null, aujourdhui = dayKey() } = {}) {
   const langue = langueDe(lang);
   const script = getDarijaScript();
   const t = (cle, vars) => planProT(cle, langue, script, vars);
@@ -47,28 +48,25 @@ export function lignesDuPlan({ role, day, pro }, { lang = 'fr', mots = null, auj
     if (pro.message) out.push(t('message', { mot: t(`msg_${pro.message}`) }), t('message_note'));
     if (pro.avant) out.push(t('avant', { liste: enListe('av', pro.avant) }));
     if (pro.apres) out.push(t('apres', { liste: enListe('ap', pro.apres) }));
-    const fin = finObservation({ day, pro });
+    const fin = finObservation({ day, recu, pro });
     if (fin) out.push(aujourdhui <= fin ? t('observer', { jour: jourMois(fin), quoi: t(`obs_${pro.observer}`) }) : t('observer_fini'));
   } else {
     const noms = (pro.mots || []).map((id) => nomDuMot(mots, id, langue, script)).filter(Boolean);
     if (noms.length) out.push(t('mots', { liste: noms.join(' · ') }));
-    if (pro.son) out.push(t('son', { son: nomDuSon(pro.son.son, langue), place: t(`place_${pro.son.place}`), fois: pro.son.fois, min: pro.son.min }), t('son_ou'));
+    if (pro.son) out.push(t('son', { son: nomDuSon(pro.son.son, langue), place: t(`place_${pro.son.place}`), fois: pro.son.fois, min: pro.son.min }), t(sonsTravailles(langue).includes(pro.son.son) ? 'son_ou' : 'son_sans')); // 11.11 : jamais un chemin vers un exercice absent
   }
-  if (pro.revoir) out.push(t('revoir', { jour: jourMois(pro.revoir) }));
+  if (dateAVenir(pro, aujourdhui)) out.push(t('revoir', { jour: jourMois(pro.revoir) }));
   return out;
 }
 
-// Le plan reçu remplace celui du même professionnel ; celui de l'autre ne bouge pas.
-export const garderPlanPro = (plan) => db.updateSetting(PRO_PLANS_KEY, (gardes) => ({
-  ...normalizePlansPro(gardes),
-  [plan.par]: { day: plan.day, focus: plan.focus.map((item) => item.goalId), pinned: [...plan.pinned], pro: plan.pro },
-}));
+// Le plan reçu remplace celui du même professionnel ; celui de l'autre ne bouge pas. `par` : lu dans le plan ou dans le nom du fichier.
+export const garderPlanPro = (plan, { par = plan.par, avant } = {}) => db.updateSetting(PRO_PLANS_KEY, (gardes) => rangerPlan(gardes, plan, { par, avant, aujourdhui: dayKey() }));
 
 async function carteDuPlan(role, plan, { lang, mots, reponse, redessiner }) {
   const script = getDarijaScript();
   const t = (cle, vars) => planProT(cle, lang, script, vars);
   const today = dayKey();
-  const [resume, ...reste] = lignesDuPlan({ role, day: plan.day, pro: plan.pro }, { lang, mots });
+  const [resume, ...reste] = lignesDuPlan({ role, day: plan.day, recu: plan.recu, pro: plan.pro }, { lang, mots });
   const etat = h('p', { class: 'note plan-pro-etat', role: 'status' }, '');
   const boutons = REPONSES_PLAN.map((id) => h('button', {
     type: 'button', class: 'plan-pro-reponse', 'data-reponse': id, 'aria-pressed': String(reponse === id),
@@ -99,7 +97,7 @@ async function carteDuPlan(role, plan, { lang, mots, reponse, redessiner }) {
     images,
     reste.length ? h('ul', { class: 'plan-pro-lignes' }, reste.map((ligne) => h('li', {}, ligne))) : null,
     noter,
-    h('div', { class: 'plan-pro-jour', role: 'group', 'aria-labelledby': question },
+    planProVide(role, plan.pro) ? etat : h('div', { class: 'plan-pro-jour', role: 'group', 'aria-labelledby': question }, // une date seule : rien à faire chaque jour, donc aucune question
       h('p', { id: question, class: 'plan-pro-question' }, t('question')), h('div', { class: 'plan-pro-reponses' }, boutons), etat),
     retirer);
 }
@@ -111,7 +109,7 @@ export async function remplirPlansPro(box, { lang = 'fr' } = {}) {
     const [bruts, reponses] = await db.getSettings([PRO_PLANS_KEY, PRO_ANSWERS_KEY]);
     const plans = normalizePlansPro(bruts);
     const gardees = normalizeReponsesPro(reponses);
-    const roles = ROLES_PRO.filter((role) => plans[role] && !planProVide(role, plans[role].pro));
+    const roles = ROLES_PRO.filter((role) => plans[role] && (!planProVide(role, plans[role].pro) || dateAVenir(plans[role].pro, dayKey())));
     const mots = plans.ortho?.pro?.mots?.length ? await chargerMotsConnus() : null;
     box.replaceChildren(...await Promise.all(roles.map((role) => carteDuPlan(role, plans[role], {
       lang: langue, mots, reponse: gardees[role]?.[dayKey()] || null, redessiner: () => remplirPlansPro(box, { lang }),

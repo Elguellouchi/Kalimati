@@ -1,7 +1,7 @@
 name: Vérification du site en ligne
 on:
   push:
-    branches: [verif-11.10-en-ligne]
+    branches: [verif-11.11-en-ligne]
 permissions:
   contents: read
 jobs:
@@ -16,4 +16,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit chromium
-      - run: npx playwright test -c playwright.enligne.config.js tools/e2e/en-ligne.spec.mjs tools/e2e/lot-am-espaces.spec.mjs tools/e2e/lot-u-profils.spec.mjs
+      - run: npx playwright test -c playwright.enligne.config.js tools/e2e/en-ligne.spec.mjs tools/e2e/lot-am-espaces.spec.mjs tools/e2e/lot-u-profils.spec.mjs tools/e2e/mot-entier.spec.mjs

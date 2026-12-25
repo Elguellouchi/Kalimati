@@ -176,6 +176,9 @@ test('L AM-e2e c — le plan revient : le psychologue et l’orthophoniste ajout
   await expect(panneau.locator('.esp-case[data-id="bruit"]')).toBeDisabled(); // deux au plus
   await panneau.getByLabel('À noter dans le journal pendant 14 jours').selectOption('refusal');
   const envoyer = async () => { const attente = page.waitForEvent('download'); await panneau.locator('.cab-plan-send').click(); return JSON.parse(readFileSync(await (await attente).path(), 'utf8')); };
+  // 11.11 : le professionnel sait que ce plan ne s'ouvre pas dans une ancienne version.
+  await expect(panneau.locator('.cab-plan-version')).toContainText('Ce plan s’ouvre avec Kalimati 11.09 ou plus récent.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1); // rien ne dépasse du téléphone
   const planPsy = await envoyer();
   expect(planPsy).toMatchObject({ v: 2, par: 'psy', pro: { message: 'break', avant: ['petits_pas', 'choix'], observer: 'refusal' } });
 
@@ -278,7 +281,8 @@ test('L AM-e2e e — une famille qui commence : pas de dessin vide, pas de compa
     await expect(page.locator('.pro-banner--soft')).toHaveText('Vous suivez un enfant à plusieurs ? Le mode équipe s’active dans Réseau, jamais par défaut.');
   }
   await importer(page, fiche);
-  await expect(page.locator('.esp-bref')).toContainText('trop peu de notes pour comparer');
+  await expect(page.locator('.esp-bref')).toContainText('pas de comparaison possible'); // 11.11 : rien à comparer avant 56 jours de notes
+  await expect(page.locator('.esp-bref')).not.toContainText('que les 28 jours d’avant');
   await onglet(page, 'Comportements').click();
   await expect(page.locator('.esp-graphe')).toContainText('Rien de noté depuis le');
   await expect(page.locator('.screen.cabinet')).toContainText('Cela ne veut pas dire qu’il n’y en a pas eu.');

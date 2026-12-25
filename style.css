@@ -1894,6 +1894,7 @@ summary, .dash-section > summary, .beta-fb-details summary { min-height: 44px; p
 .card .label { font-size: clamp(15px, 3.8vw, 22px); overflow-wrap: anywhere; }
 .card .sub { font-size: clamp(12px, 2.6vw, 14px); }
 .card.small { width: 76px; height: 84px; }
+.model-line .card.small { width: min-content; min-width: 76px; } /* 11.11 : « Je montre », même règle que la barre de phrase */
 .card.small > .visual { --vs: 38px; }
 .card.small > .emoji { font-size: 30px; }
 .card.small .label { font-size: 12.5px; }
@@ -2804,7 +2805,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   :root .top :is(#btn-back, #btn-clear, #btn-lang, #btn-twin, #toilet, #calm, #lock) { min-width: 0; }
   /* La barre des mots rapides : plus de marge réservée au 🌈, six cartes sur une ligne. */
   .talk-rail { padding: 6px 8px; gap: 8px; }
-  .talk-rail .rail-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; overflow: visible; flex: 1 1 100%; }
+  .talk-rail .rail-cards { display: grid; grid-template-columns: repeat(6, minmax(min-content, 1fr)); /* 11.11 : « Attends » en entier sur un petit téléphone */ gap: 8px; overflow: visible; flex: 1 1 100%; }
   .talk-rail .card.small.quick-card { width: auto; min-width: 0; max-width: 100%; height: 60px; padding: 2px; border-width: 3px; overflow: hidden; }
   .talk-rail .card.small.quick-card > .visual { --vs: 26px; }
   .talk-rail .card.small.quick-card .label { font-size: 11px; }
@@ -2853,7 +2854,7 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
   /* Temps du verbe et phrase entendue : une seule ligne qui défile de côté. */
   .morph-slot { padding: 2px 8px 2px; }
   /* v10.70 (lot design A) : un seul retrait bas, porté par body. Pas de double inset. */
-  :root .top #strip-cards > .card { width: 50px !important; height: 54px !important; min-width: 0 !important; min-height: 0 !important; }
+  :root .top #strip-cards > .card { width: min-content !important; min-width: 50px !important; height: 54px !important; min-height: 0 !important; } /* 11.11 : la largeur du mot, jamais un mot coupé */
   /* Coach de conjugaison : temps et phrase sur une seule ligne. */
   .coach { flex-direction: row; align-items: center; gap: 6px; }
   .coach-row { flex: none; gap: 4px; }

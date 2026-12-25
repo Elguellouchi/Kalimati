@@ -150,8 +150,9 @@ export function cabinetScreen({ parent = false, onClose = null } = {}) {
   // Lot AL (A07-10) : le plan en préparation reste le même d'un toucher à l'autre, jusqu'à ce qu'une nouvelle fiche arrive.
   const plans = new Map(); // code du dossier → { cle, panneau }
   const planOf = (record, latest) => {
-    const cle = JSON.stringify(latest);
-    if (plans.get(record.code)?.cle !== cle) plans.set(record.code, { cle, panneau: planPanel({ code: record.code, latest }) });
+    const langue = cardDeLEspace(record, 'ortho')?.ortho.detail.langue || null; // 11.11 : la toute dernière fiche peut être pour le psychologue
+    const cle = JSON.stringify([latest, langue]);
+    if (plans.get(record.code)?.cle !== cle) plans.set(record.code, { cle, panneau: planPanel({ code: record.code, latest, langue }) });
     return plans.get(record.code).panneau;
   };
 

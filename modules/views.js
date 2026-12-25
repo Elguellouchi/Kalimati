@@ -630,6 +630,7 @@ export function createViews(app) { installerMissingVisual();
     const original = card ? { ...card } : null;
     // v10.69 : le module éditeur arrive au moment où l'adulte ouvre l'éditeur, pas au démarrage.
     const { openEditor } = await import('../editor.js');
+    if (!state.parent) return; // 11.11 : le cadenas s'est refermé pendant le chargement ; l'écran est à l'enfant
     openEditor(card ? { ...card, photo: before } : null, {
       defaultCat: state.cat,
       amazighLang: isAmazighLang(state.lang) ? state.lang : null, // v10.7 : ligne « voix amazighe » dans l'éditeur
