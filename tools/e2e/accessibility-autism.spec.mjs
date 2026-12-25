@@ -41,10 +41,10 @@ async function startSeeded(page, { rows = 2, theme = null, shortcuts = null } = 
     }, { count: rows * 4, chosen: shortcuts });
     await route.continue();
   };
-  await page.route('**/modules/demarrage.js', handler);
+  await page.route('**/app.js', handler);
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
-  await page.unroute('**/modules/demarrage.js', handler);
+  await page.unroute('**/app.js', handler);
 }
 
 async function openParentBar(page) {

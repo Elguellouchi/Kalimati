@@ -145,6 +145,7 @@ for (const [profil, portes] of Object.entries(PORTES)) {
 
 // 11.10 : une fenêtre d'adulte met un instant à se charger. Cadenas refermé pendant ce temps, elle s'ouvrait par-dessus l'écran de l'enfant.
 test('L U-e2e f — cadenas refermé juste après le toucher : aucune fenêtre d’adulte ne s’ouvre', async ({ page }) => {
+  test.setTimeout(90_000); // cinq appuis de 3 s et leurs attentes : 43 s sur une machine rapide, la limite de 45 s tombait au hasard (rouge le 25/12/2026)
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openTalkGrid(page);
   await page.evaluate(async () => {

@@ -180,7 +180,7 @@ function expectNeutralMedia(snapshot) {
 }
 
 async function seedInstalledCards(page, { calm = false } = {}) {
-  await page.route('**/modules/demarrage.js', async (route) => {
+  await page.route('**/app.js', async (route) => {
     await page.evaluate(async (withCalm) => {
       const db = await import('/db.js');
       const cards = Array.from({ length: 3 }, (_, index) => ({
@@ -534,7 +534,6 @@ test('Lot 9 — une détection indisponible n’empêche pas le thème Doux et r
   // Depuis la v10.79, le thème ne dépend plus de cette détection (theme-boot.js, needsDetection = false).
   // Ce test garde la promesse : si quelqu'un la rebranche et qu'elle échoue, l'écran doit rester visible, en Doux.
   await observeTheme(page);
-  await page.addInitScript(disableOfflineCache); // sinon db.js vient de la copie de l'appareil, et le fichier de l'essai n'est jamais lu
   await page.route('**/db.js', async (route) => {
     const response = await route.fetch();
     const source = await response.text();

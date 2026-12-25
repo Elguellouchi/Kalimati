@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { fairePaquets } from './paquets.mjs';
+import { BALISE, fairePaquets } from './paquets.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://app.test';
@@ -21,8 +21,8 @@ export function petitSite({ version = 'v11-13', change = null, leger = true, dos
   const fichiers = new Map(); const point = version.replaceAll('-', '.').replace('.', '.');
   const poser = (nom, corps) => fichiers.set(nom, Buffer.from(corps));
   const noms = Array.from({ length: modules }, (_, i) => `modules/m${i}.js`);
-  poser('index.html', `<meta name="kalimati-version" content="${point}"><p>page</p>`);
-  poser('app.js', `app ${point}`); poser('style.css', 'style'); poser('modules/demarrage.js', 'const GROUPE = false;'); poser('icons/icon-192.png', 'icone');
+  poser('index.html', `<meta name="kalimati-version" content="${point}"><p>page</p>${BALISE}`);
+  poser('app.js', `app ${point}`); poser('style.css', 'style'); poser('modules/demarrage.js', 'demarrage'); poser('icons/icon-192.png', 'icone');
   for (const nom of noms) poser(nom, `${nom} : ${'x'.repeat(300)}`);
   for (let i = 0; i < images; i += 1) poser(`assets/mulberry/i${i}.svg`, `<svg>${i}${'y'.repeat(200)}</svg>`);
   poser('assets/emoji/e.svg', '<svg>e</svg>');

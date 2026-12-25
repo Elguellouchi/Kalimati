@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { BALISE, BALISE_LEGERE } from './paquets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lire = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -12,7 +13,7 @@ let count = 0;
 async function check(nom, fn) { await fn(); count += 1; console.log(`✅ ${nom}`); }
 const calme = async () => { for (let i = 0; i < 40; i += 1) await Promise.resolve(); };
 
-function page({ groupe = true, controleur = false, sansSw = false, sansCopies = false, native = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false, lente = 0, arrivee = 'navigate', vieux = false, reponse = { version: 'v1' } } = {}) {
+function page({ controleur = false, sansSw = false, sansCopies = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false, lente = 0, arrivee = 'navigate', vieux = false, reponse = { version: 'v1' } } = {}) {
   const p = { scripts: [], inscriptions: [], recharge: 0, copies: 0, medias: 0, messages: [], questions: [], heure: 0, minuteurs: [] };
   const ecouteurs = {};
   const ouvrier = (state) => { const o = { state, suite: null, addEventListener: (type, fn) => { o.suite = fn; }, devient: (nouveau) => { o.state = nouveau; o.suite?.(); } }; return o; };
@@ -42,17 +43,14 @@ function page({ groupe = true, controleur = false, sansSw = false, sansCopies = 
     document: { documentElement: p.racine = { dataset: {} }, createElement: (nom) => ({ nom }), body: { appendChild: (s) => p.scripts.push(s) }, querySelector: () => ({ content: 'v1' }) },
   };
   if (!sansCopies) contexte.caches = { match: async (adresse) => { p.lu = adresse; return { text: async () => `<meta name="kalimati-version" content="${versionCopie}">` }; }, keys: () => (muette ? new Promise(() => {}) : Promise.resolve(['autre', 'kalimati-v9', 'kalimati-medias'])), open: async (nom) => ({ keys: async () => Array.from({ length: { 'kalimati-v9': p.copies, 'kalimati-medias': p.medias }[nom] || 0 }) }) };
-  if (native) contexte.Capacitor = { isNativePlatform: () => true };
   contexte.window = contexte; contexte.self = contexte;
-  const source = lire('modules/demarrage.js');
-  assert.equal(source.split('const GROUPE = false;').length, 2, 'écrit une seule fois : tools/paquets.mjs le change à la publication');
-  vm.runInNewContext(groupe ? source.replace('const GROUPE = false;', 'const GROUPE = true;') : source, contexte);
+  vm.runInNewContext(lire('modules/demarrage.js'), contexte);
   p.ouverte = () => { assert.ok(p.scripts.length <= 1, 'app.js une seule fois'); return p.scripts.length === 1 && p.scripts[0].nom === 'script' && p.scripts[0].type === 'module' && p.scripts[0].src === 'app.js'; };
   return p;
 }
 
-await check('Site sans paquets, application des stores, hors ligne, vieux navigateur : ouverture immédiate, rien d’inscrit', async () => {
-  for (const cas of [{ groupe: false }, { groupe: false, controleur: true, prete: true }, { native: true }, { enLigne: false }, { sansSw: true }, { sansCopies: true }]) {
+await check('Hors ligne, vieux navigateur : ouverture immédiate, rien d’inscrit', async () => {
+  for (const cas of [{ enLigne: false }, { sansSw: true }, { sansCopies: true }]) {
     const p = page(cas); assert.ok(p.ouverte(), JSON.stringify(cas)); assert.equal(p.inscriptions.length, 0, JSON.stringify(cas));
   }
 });
@@ -114,10 +112,10 @@ await check('Rangement du navigateur muet, installation finie sans prendre la pa
   const sons = page(); await sons.passe(1000); for (let i = 0; i < 5; i += 1) { sons.medias += 100; await sons.passe(2000); } assert.ok(sons.ouverte(), 'les sons qui arrivent ne comptent pas comme un signe');
   const sansFin = page(); for (let i = 0; i < 30; i += 1) { sansFin.copies += 1; await sansFin.passe(5000); } assert.ok(sansFin.ouverte(), 'deux minutes au plus');
 });
-await check('index.html passe par ce fichier, et seulement par lui ; il est dans la copie hors ligne', async () => {
+await check('Ce fichier ne sert que sur le site publié ; dans le dépôt et l’application des stores, app.js part directement, comme en 11.12', async () => {
   const html = lire('index.html');
-  assert.match(html, /<script src="boot-guard\.js"><\/script>\n {2}<script type="module" src="modules\/demarrage\.js"><\/script>\n<\/body>/);
-  assert.doesNotMatch(html, /src="app\.js"/);
+  assert.equal(html.split(BALISE).length, 2); assert.ok(html.endsWith(`<script src="boot-guard.js"></script>\n  ${BALISE}\n</body>\n</html>\n`)); assert.doesNotMatch(html, /demarrage/);
+  assert.match(BALISE_LEGERE, /type="module"/, 'type « module », comme app.js : WebKit n’exécute pas toujours un script ordinaire après un rechargement immédiat');
   assert.match(lire('sw.js'), /'\.\/modules\/demarrage\.js'/);
 });
 

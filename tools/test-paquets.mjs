@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { fairePaquets, verifierPaquets } from './paquets.mjs';
+import { BALISE, BALISE_LEGERE, fairePaquets, verifierPaquets } from './paquets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sha = (corps) => createHash('sha256').update(corps).digest('hex');
@@ -98,12 +98,17 @@ try {
   const refaire = (index = { fr: { a: 'A' }, hf: { a: sha('son a').slice(0, 8) }, dr: {}, h: {} }) => {
     fs.rmSync(petit, { recursive: true, force: true });
     ecrire('sw.js', "const EMPREINTE = '';\nconst FILES = [\n  './', './index.html', './app.js', './modules/demarrage.js',\n];\n");
-    ecrire('index.html', 'page'); ecrire('app.js', 'app'); ecrire('modules/demarrage.js', 'const GROUPE = false;');
+    ecrire('index.html', `page ${BALISE}`); ecrire('app.js', 'app'); ecrire('modules/demarrage.js', 'demarrage');
     ecrire('voix/index.json', JSON.stringify(index)); ecrire('voix/fr/a.mp3', 'son a'); ecrire('assets/manifest.json', JSON.stringify({ mulberry: ['mulberry/x.svg'], kalimati: [], emoji: [] })); ecrire('assets/mulberry/x.svg', '<svg/>');
   };
   await check('Un son qui n’est pas celui de voix/index.json arrête la publication', () => {
     refaire({ fr: { a: 'A' }, hf: { a: '00000000' }, dr: {}, h: {} });
     assert.throws(() => fairePaquets(petit), /voix\/fr\/a\.mp3/);
+  });
+  await check('La page publiée passe par modules/demarrage.js ; une page sans la balise attendue arrête la publication', () => {
+    refaire(); fairePaquets(petit); const page = fs.readFileSync(path.join(petit, 'index.html'), 'utf8'); assert.equal(page, `page ${BALISE_LEGERE}`);
+    refaire(); ecrire('index.html', 'page'); assert.throws(() => fairePaquets(petit), /balise/);
+    const vraie = fs.readFileSync(path.join(site, 'index.html'), 'utf8'); assert.ok(vraie.includes(BALISE_LEGERE)); assert.ok(!vraie.includes(BALISE));
   });
   await check('Un paquet abîmé, une liste changée ou un fichier modifié après coup arrêtent la publication', () => {
     refaire(); fairePaquets(petit); verifierPaquets(petit);

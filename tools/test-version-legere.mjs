@@ -409,7 +409,7 @@ await check('Même numéro publié deux fois, page rouverte avant le changement 
 await check('Une 11.12 qui attendait prend la place pendant l’installation : rien ne se dit fini à tort', async () => {
   const sw = ancienSw(); const t = telephone(petitSite({ version: 'v11-11', leger: false, sw })); await t.ouvrir(); await t.fini();
   t.site = petitSite({ version: 'v11-12', leger: false, sw }); await t.ouvrir(); await t.fini(); await attendre(10); assert.ok(t.attente);
-  t.site = A; let lacher; t.panne = (chemin) => (/^paquets\/code/.test(chemin) ? new Promise((r) => { lacher = r; }) : undefined);
+  t.site = A; let lacher; t.panne = (chemin) => (/^(paquets\/code|app\.js)/.test(chemin) ? new Promise((r) => { lacher = r; }) : undefined);
   const douze = t.attente; const enCours = t.verifier(); while (!lacher) await attendre(5);
   t.actif.mort = true; t.actif = douze; t.attente = null; await douze.evenement('activate');
   t.panne = null; lacher(); assert.equal(await enCours, 'raté', 'la copie a été effacée : l’installation ne se dit pas réussie');
