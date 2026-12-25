@@ -20,5 +20,6 @@ for (const [nom, lang, reglages] of LANGUES) test(`images ${nom}`, async ({ page
     await page.waitForTimeout(600);
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.top .phrase').screenshot({ path: `${process.env.IMAGES}/${info.project.name.slice(0, 6)}-${nom}-${largeur}.png` });
+    if (nom === 'amazigh-zgh' && largeur === 390) { await page.evaluate(() => { const b = document.getElementById('strip-cards'); const p = b.parentElement; const s = b.nextSibling; b.remove(); void p.offsetHeight; p.insertBefore(b, s); }); await page.waitForTimeout(300); await page.locator('.top .phrase').screenshot({ path: `${process.env.IMAGES}/${info.project.name.slice(0, 6)}-${nom}-repose-${largeur}.png` }); }
   }
 });
