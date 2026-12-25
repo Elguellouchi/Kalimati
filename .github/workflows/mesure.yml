@@ -1,0 +1,26 @@
+name: Mesure des demandes au site
+# Branche de contrôle, jamais à fusionner. Tout tourne sur la machine d'essai : aucun accès au site en ligne.
+on:
+  push:
+    branches: [mesure-version-legere]
+permissions:
+  contents: read
+jobs:
+  navigateurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/zz-mesure.spec.mjs --project=${{ matrix.projet }} --reporter=list
