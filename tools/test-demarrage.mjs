@@ -13,7 +13,7 @@ let count = 0;
 async function check(nom, fn) { await fn(); count += 1; console.log(`✅ ${nom}`); }
 const calme = async () => { for (let i = 0; i < 40; i += 1) await Promise.resolve(); };
 
-function page({ controleur = false, sansSw = false, sansCopies = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false, lente = 0, arrivee = 'navigate', vieux = false, reponse = { version: 'v1' } } = {}) {
+function page({ controleur = false, sansSw = false, sansCopies = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false, lente = 0, arrivee = 'navigate', vieux = false, enCours = '', reponse = { version: 'v1' } } = {}) {
   const p = { scripts: [], inscriptions: [], recharge: 0, copies: 0, medias: 0, messages: [], questions: [], heure: 0, minuteurs: [] };
   const ecouteurs = {};
   const ouvrier = (state) => { const o = { state, suite: null, addEventListener: (type, fn) => { o.suite = fn; }, devient: (nouveau) => { o.state = nouveau; o.suite?.(); } }; return o; };
@@ -21,7 +21,7 @@ function page({ controleur = false, sansSw = false, sansCopies = false, enLigne 
   const inscription = avant === 'actif' ? { active: ouvrier('activated'), installing: null } : { active: null, installing: p.ouvrier };
   const sw = {
     controller: controleur ? { postMessage: ({ type }, [port]) => { p.questions.push(type); if (reponse) Promise.resolve().then(() => port.autre.onmessage?.({ data: reponse })); } } : null, addEventListener: (type, fn) => { ecouteurs[type] = fn; },
-    getRegistration: () => new Promise((resolve) => { const dire = () => resolve({ active: ouvrier('activated'), waiting: prete ? { postMessage: (message) => p.messages.push(message.type) } : null }); if (lente) contexte.setTimeout(dire, lente); else if (!muette) dire(); }),
+    getRegistration: () => new Promise((resolve) => { const dire = () => resolve(!controleur ? (enCours ? { active: null, installing: { postMessage: ({ type }, [port]) => { p.questions.push(type); if (enCours !== 'muet') Promise.resolve().then(() => port.autre.onmessage?.({ data: { version: '', commencee: enCours === 'commencee' } })); } } } : undefined) : { active: ouvrier('activated'), waiting: prete ? { postMessage: (message) => p.messages.push(message.type) } : null }); if (lente) contexte.setTimeout(dire, lente); else if (!muette) dire(); }),
     register: async (...a) => { p.inscriptions.push(a); if (refus) throw new Error('refusé'); return inscription; },
   };
   p.prend = async () => { sw.controller = sw.controller || {}; ecouteurs.controllerchange?.(); await calme(); };
@@ -76,6 +76,13 @@ await check('Aucun signe en 8 secondes : ouverture ; réseau lent mais qui avanc
   assert.equal(lent.ouverte(), false, '63 secondes, mais les paquets arrivent');
   await lent.passe(15000); assert.ok(lent.ouverte(), 'plus rien n’arrive');
 });
+await check('Première visite rechargée aussitôt, type iPhone : l’installation ne commencera jamais ; ouverture après une seconde, pas huit', async () => {
+  const morte = page({ enCours: 'jamais', arrivee: 'reload' }); await morte.passe(900); assert.equal(morte.ouverte(), false, 'elle allait peut-être commencer');
+  await morte.passe(200); assert.deepEqual(morte.questions, ['VERSION']); assert.ok(morte.ouverte());
+  for (const enCours of ['commencee', 'muet']) { // elle travaille, ou le téléphone est lent à la réveiller : on attend ses paquets
+    const p = page({ enCours, arrivee: 'reload' }); await p.passe(5000); assert.equal(p.ouverte(), false, enCours); await p.prend(); assert.ok(p.ouverte(), enCours);
+  }
+});
 await check('Le site change entre la page et ses paquets : la page se relit, jamais deux versions', async () => {
   const p = page({ versionCopie: 'v2' }); await calme(); await p.prend();
   assert.equal(p.recharge, 1); assert.equal(p.scripts.length, 0); assert.equal(p.lu, './');
@@ -115,7 +122,7 @@ await check('Rangement du navigateur muet, installation finie sans prendre la pa
 await check('Ce fichier ne sert que sur le site publié ; dans le dépôt et l’application des stores, app.js part directement, comme en 11.12', async () => {
   const html = lire('index.html');
   assert.equal(html.split(BALISE).length, 2); assert.ok(html.endsWith(`<script src="boot-guard.js"></script>\n  ${BALISE}\n</body>\n</html>\n`)); assert.doesNotMatch(html, /demarrage/);
-  assert.match(BALISE_LEGERE, /type="module"/, 'type « module », comme app.js : WebKit n’exécute pas toujours un script ordinaire après un rechargement immédiat');
+  assert.match(BALISE_LEGERE, /type="module"/, 'type « module », comme app.js : la page est entièrement lue avant');
   assert.match(lire('sw.js'), /'\.\/modules\/demarrage\.js'/);
 });
 

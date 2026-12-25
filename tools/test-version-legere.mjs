@@ -33,7 +33,14 @@ const B = petitSite({ version: 'v11-14', change: (f, poser) => { poser('app.js',
 const ancienSw = () => fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'); // sans empreinte, il travaille comme en 11.12
 const famille = async (options) => { const vieux = petitSite({ version: 'v11-12', leger: false, sw: ancienSw() }); const t = telephone(vieux, options); await t.ouvrir(); await t.fini(); await attendre(5); return t; };
 
-const versionServie = async (t) => { let reponse = null; const attendus = []; t.actif.ecoute.message({ data: { type: 'VERSION' }, ports: [{ postMessage: (x) => { reponse = x; } }], waitUntil: (p) => attendus.push(p) }); await Promise.all(attendus); return { ...reponse }; };
+const versionServie = async (t) => { let reponse = null; const attendus = []; t.actif.ecoute.message({ data: { type: 'VERSION' }, ports: [{ postMessage: (x) => { reponse = x; } }], waitUntil: (p) => attendus.push(p) }); await Promise.all(attendus); return { version: reponse.version }; };
+
+await check('Le service worker sait dire si son installation a commencé : type iPhone, une page rechargée aussitôt peut l’en priver pour toujours', async () => {
+  const dire = (ouvrier) => { let reponse = null; ouvrier.ecoute.message({ data: { type: 'VERSION' }, ports: [{ postMessage: (x) => { reponse = x; } }], waitUntil() {} }); return reponse.commencee; };
+  const t = telephone(A); const installation = t.verifier(); while (!t.enCours) await attendre(1);
+  assert.equal(dire(t.enCours), true); await installation;
+  t.arreter(); assert.equal(dire(t.actif), false, 'réveillé, sans installation');
+});
 
 await check('Installée après l’ouverture (premier essai raté) : les sons et les images se rangent sans attendre la prochaine ouverture', async () => {
   const t = telephone(A); await t.verifier(); await attendre(1);

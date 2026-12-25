@@ -226,7 +226,9 @@ async function warmOptionalAssets(cache) {
   return missing;
 }
 
+let commencee = false; // type iPhone, une page rechargée aussitôt peut priver un service worker de son installation, pour toujours (modules/demarrage.js)
 self.addEventListener('install', (event) => {
+  commencee = true;
   if (EMPREINTE) { event.waitUntil(installerLeger()); return; }
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
@@ -253,7 +255,7 @@ self.addEventListener('message', (event) => {
     else prendreLaPlace();
   }
   // modules/demarrage.js : la page ouverte vient-elle bien d'ici ? La version de la dernière page donnée ; la nôtre, si l'on vient de prendre la place.
-  if (event.data && event.data.type === 'VERSION' && EMPREINTE) event.ports[0].postMessage({ version: pageVersion.replace(/-/g, '.') });
+  if (event.data && event.data.type === 'VERSION' && EMPREINTE) event.ports[0].postMessage({ version: pageVersion.replace(/-/g, '.'), commencee });
   if (event.data && event.data.type === 'REMPLIR') event.waitUntil(remplir());
   if (event.data && event.data.type === 'PLACE_PLEINE') copieLue = Promise.resolve({ entiere: true, oui: false });
 });

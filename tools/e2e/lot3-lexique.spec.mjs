@@ -113,7 +113,7 @@ async function openTalkCategory(page, category = CATEGORY.id) {
 async function seedBeforeApp(page, seed, argument) {
   let seeded = false;
   let seedResult = null;
-  await page.route('**/app.js', async (route) => {
+  await page.route('**/modules/demarrage.js', async (route) => {
     if (!seeded) {
       seedResult = await page.evaluate(seed, argument);
       seeded = true;
