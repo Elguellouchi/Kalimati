@@ -1,0 +1,80 @@
+
+Running 2 tests using 1 worker
+
+DIAG pixel-
+main .grid .label-tif : ⵔⵉⵖ | 24.2 | 12.3px 600 rgb(47, 42, 37) o=0.9 ff="Nunito Sans", "Atkinson Hyperlegible Next", "Noto Sans Tifinagh", system-ui, sans-serif | ⵔ2d54=9.2 ⵉ2d49=6.2 ⵖ2d56=8.2
+#strip-cards .label-tif : ⵔⵉⵖ | 14.5 | 7.38px 600 rgb(47, 42, 37) o=0.9 ff="Nunito Sans", "Atkinson Hyperlegible Next", "Noto Sans Tifinagh", system-ui, sans-serif | ⵔ2d54=5.2 ⵉ2d49=4.2 ⵖ2d56=5.2
+polices : Nunito Sans 400 unloaded ; Nunito Sans 600 700 loaded ; Nunito Sans 800 900 loaded ; Atkinson Hyperlegible Next 400 loaded ; Atkinson Hyperlegible Next 600 900 loaded ; Noto Sans Tifinagh 400 900 loaded
+app : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Noto seule : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Noto 600 : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Noto 800 : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+app 600 : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+app 800 : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Nunito puis Noto : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Noto puis Nunito : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+sans-serif : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+app sans espacement : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : app :  165.6 | ⵜ2d5c=12.3 ⵔ2d54=17.3 ⴰ2d30=11.3 ⵎ2d4e=12.3 ⴱ2d31=17.3 ⵓ2d53=10.3 ⵍ2d4d=12.3 ⵉ2d49=12.3 ⵏ2d4f=6.3  20=6.3 ⵓ2d53=10.3 ⵏ2d4f=6.3 ⵓ2d53=10.3 ⵖ2d56=15.3 ⵏ2d4f=6.3
+après : Noto seule :  165.1 | ⵜ2d5c=12.3 ⵔ2d54=17.3 ⴰ2d30=11.3 ⵎ2d4e=12.3 ⴱ2d31=17.3 ⵓ2d53=10.3 ⵍ2d4d=12.3 ⵉ2d49=12.3 ⵏ2d4f=6.3  20=5.8 ⵓ2d53=10.3 ⵏ2d4f=6.3 ⵓ2d53=10.3 ⵖ2d56=15.3 ⵏ2d4f=6.3
+après : Noto 600 :  165.1 | ⵜ2d5c=12.3 ⵔ2d54=17.3 ⴰ2d30=11.3 ⵎ2d4e=12.3 ⴱ2d31=17.3 ⵓ2d53=10.3 ⵍ2d4d=12.3 ⵉ2d49=12.3 ⵏ2d4f=6.3  20=5.8 ⵓ2d53=10.3 ⵏ2d4f=6.3 ⵓ2d53=10.3 ⵖ2d56=15.3 ⵏ2d4f=6.3
+après : Noto 800 :  165.1 | ⵜ2d5c=12.3 ⵔ2d54=17.3 ⴰ2d30=11.3 ⵎ2d4e=12.3 ⴱ2d31=17.3 ⵓ2d53=10.3 ⵍ2d4d=12.3 ⵉ2d49=12.3 ⵏ2d4f=6.3  20=5.8 ⵓ2d53=10.3 ⵏ2d4f=6.3 ⵓ2d53=10.3 ⵖ2d56=15.3 ⵏ2d4f=6.3
+après : app 600 :  165.6 | ⵜ2d5c=12.3 ⵔ2d54=17.3 ⴰ2d30=11.3 ⵎ2d4e=12.3 ⴱ2d31=17.3 ⵓ2d53=10.3 ⵍ2d4d=12.3 ⵉ2d49=12.3 ⵏ2d4f=6.3  20=6.3 ⵓ2d53=10.3 ⵏ2d4f=6.3 ⵓ2d53=10.3 ⵖ2d56=15.3 ⵏ2d4f=6.3
+après : app 800 :  165.6 | ⵜ2d5c=12.3 ⵔ2d54=17.3 ⴰ2d30=11.3 ⵎ2d4e=12.3 ⴱ2d31=17.3 ⵓ2d53=10.3 ⵍ2d4d=12.3 ⵉ2d49=12.3 ⵏ2d4f=6.3  20=6.3 ⵓ2d53=10.3 ⵏ2d4f=6.3 ⵓ2d53=10.3 ⵖ2d56=15.3 ⵏ2d4f=6.3
+après : Nunito puis Noto :  165.6 | ⵜ2d5c=12.3 ⵔ2d54=17.3 ⴰ2d30=11.3 ⵎ2d4e=12.3 ⴱ2d31=17.3 ⵓ2d53=10.3 ⵍ2d4d=12.3 ⵉ2d49=12.3 ⵏ2d4f=6.3  20=6.3 ⵓ2d53=10.3 ⵏ2d4f=6.3 ⵓ2d53=10.3 ⵖ2d56=15.3 ⵏ2d4f=6.3
+après : Noto puis Nunito :  165.6 | ⵜ2d5c=12.3 ⵔ2d54=17.3 ⴰ2d30=11.3 ⵎ2d4e=12.3 ⴱ2d31=17.3 ⵓ2d53=10.3 ⵍ2d4d=12.3 ⵉ2d49=12.3 ⵏ2d4f=6.3  20=6.3 ⵓ2d53=10.3 ⵏ2d4f=6.3 ⵓ2d53=10.3 ⵖ2d56=15.3 ⵏ2d4f=6.3
+après : sans-serif :  201.7 | ⵜ2d5c=17.3 ⵔ2d54=20.3 ⴰ2d30=14.3 ⵎ2d4e=14.3 ⴱ2d31=20.3 ⵓ2d53=14.3 ⵍ2d4d=16.3 ⵉ2d49=14.3 ⵏ2d4f=6.3  20=6.4 ⵓ2d53=14.3 ⵏ2d4f=6.3 ⵓ2d53=14.3 ⵖ2d56=17.3 ⵏ2d4f=6.3
+après : app sans espacement :  346.0 | ⵜ2d5c=12.0 ⵔ2d54=17.0 ⴰ2d30=11.0 ⵎ2d4e=13.0 ⴱ2d31=17.0 ⵓ2d53=10.0 ⵍ2d4d=12.0 ⵉ2d49=12.0 ⵏ2d4f=6.0  20=0.0 ⵓ2d53=10.0 ⵏ2d4f=6.0 ⵓ2d53=10.0 ⵖ2d56=15.0 ⵏ2d4f=6.0
+  ✓  1 [pixel-5-chromium] › tools/e2e/diag-tifinagh.spec.mjs:4:1 › diagnostic tifinagh (4.9s)
+DIAG iphone
+main .grid .label-tif : ⵔⵉⵖ | 24.6 | 12.3px 600 rgb(47, 42, 37) o=0.9 ff=Nunito Sans, Atkinson Hyperlegible Next, Noto Sans Tifinagh, system-ui, sans-serif | ⵔ2d54=0.5 ⵉ2d49=0.0 ⵖ2d56=0.0
+#strip-cards .label-tif : ⵔⵉⵖ | 0.0 | 7.38px 600 rgb(47, 42, 37) o=0.9 ff=Nunito Sans, Atkinson Hyperlegible Next, Noto Sans Tifinagh, system-ui, sans-serif | ⵔ2d54=0.0 ⵉ2d49=0.0 ⵖ2d56=0.0
+polices : Nunito Sans 400 unloaded ; Nunito Sans 600 700 loaded ; Nunito Sans 800 900 loaded ; Atkinson Hyperlegible Next 400 loaded ; Atkinson Hyperlegible Next 600 900 loaded ; Noto Sans Tifinagh 400 900 loaded
+app : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Noto seule : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Noto 600 : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Noto 800 : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+app 600 : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+app 800 : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Nunito puis Noto : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+Noto puis Nunito : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+sans-serif : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+app sans espacement : 0.0 | ⵜ2d5c=0.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : app :  5.9 | ⵜ2d5c=6.0 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : Noto seule :  7.2 | ⵜ2d5c=7.3 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : Noto 600 :  7.2 | ⵜ2d5c=7.3 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : Noto 800 :  7.2 | ⵜ2d5c=7.3 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : app 600 :  6.2 | ⵜ2d5c=6.9 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : app 800 :  6.4 | ⵜ2d5c=6.5 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : Nunito puis Noto :  5.9 | ⵜ2d5c=6.2 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : Noto puis Nunito :  5.9 | ⵜ2d5c=6.2 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : sans-serif :  7.2 | ⵜ2d5c=7.9 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+après : app sans espacement :  5.7 | ⵜ2d5c=6.3 ⵔ2d54=0.0 ⴰ2d30=0.0 ⵎ2d4e=0.0 ⴱ2d31=0.0 ⵓ2d53=0.0 ⵍ2d4d=0.0 ⵉ2d49=0.0 ⵏ2d4f=0.0  20=0.0 ⵓ2d53=0.0 ⵏ2d4f=0.0 ⵓ2d53=0.0 ⵖ2d56=0.0 ⵏ2d4f=0.0
+  ✓  2 [iphone-13-safari-reel] › tools/e2e/diag-tifinagh.spec.mjs:4:1 › diagnostic tifinagh (7.0s)
+
+  2 passed (17.7s)
+/usr/share/fonts/truetype/freefont/FreeSansOblique.ttf: FreeSans:style=Oblique,наклонен,cursiva,kurzíva,kursiv,Πλάγια,Kursivoitu,Italique,Dőlt,Corsivo,Cursief,kursywa,Itálico,oblic,Курсив,İtalik,huruf miring,похилий,Ležeče,slīpraksts,pasvirasis,nghiêng,Etzana,तिरछा,বাঁকা
+/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf: DejaVu Sans:style=Book
+/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf: FreeSans:style=Bold Oblique,получерен наклонен,negreta cursiva,tučné kurzíva,fed kursiv,Fett-Kursiv,Έντονη Πλάγια,Negrita Cursiva,Lihavoitu Kursivoi,Gras Italique,Félkövér dőlt,Grassetto Corsivo,Vet Cursief,Halvfet Kursiv,Pogrubiona kursywa,Negrito Itálico,gros oblic,Полужирный Курсив,Tučná kurzíva,Fet Kursiv,Kalın İtalik,huruf tebal miring,жирний похилий,polkrepko ležeče,treknais slīpraksts,pusjuodis pasvirasis,nghiêng đậm,Lodi etzana,धृष्ट-तिरछा
+/usr/share/fonts/opentype/unifont/unifont_jp.otf: Unifont\-JP:style=Regular
+/usr/share/fonts/truetype/freefont/FreeSansBold.ttf: FreeSans:style=Bold,получерен,negreta,tučné,fed,Fett,Έντονα,Negrita,Lihavoitu,Gras,Félkövér,Grassetto,Vet,Halvfet,Pogrubiony,Negrito,gros,Полужирный,Fet,Kalın,huruf tebal,жирний,Krepko,treknraksts,pusjuodis,đậm,Lodia,धृष्ट,സ്പഷ്ട,ठळक,बाक्लो
+/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf: DejaVu Sans:style=Bold
+/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf: DejaVu Sans,DejaVu Sans Condensed:style=Condensed,Book
+/usr/share/fonts/opentype/unifont/unifont_sample.otf: Unifont Sample:style=Regular
+/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf: DejaVu Sans,DejaVu Sans Condensed:style=Condensed Bold,Bold
+/usr/share/fonts/opentype/unifont/unifont.otf: Unifont:style=Regular
+/usr/share/fonts/opentype/unifont/unifont_jp_sample.otf: Unifont Sample:style=Regular
+/usr/share/fonts/truetype/freefont/FreeSans.ttf: FreeSans:style=Regular,нормален,Normal,obyčejné,Mittel,µεσαία,Normaali,Normál,Medio,Gemiddeld,Odmiana Zwykła,Обычный,Normálne,menengah,прямій,Navadno,vidējs,normalusis,vừa,Arrunta,सामान्य,সাধারণ,സാധാരണ,साधारण
+--- 2d4f
+/usr/share/fonts/truetype/freefont/FreeSansOblique.ttf: FreeSans:style=Oblique,наклонен,cursiva,kurzíva,kursiv,Πλάγια,Kursivoitu,Italique,Dőlt,Corsivo,Cursief,kursywa,Itálico,oblic,Курсив,İtalik,huruf miring,похилий,Ležeče,slīpraksts,pasvirasis,nghiêng,Etzana,तिरछा,বাঁকা
+/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf: DejaVu Sans:style=Book
+/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf: FreeSans:style=Bold Oblique,получерен наклонен,negreta cursiva,tučné kurzíva,fed kursiv,Fett-Kursiv,Έντονη Πλάγια,Negrita Cursiva,Lihavoitu Kursivoi,Gras Italique,Félkövér dőlt,Grassetto Corsivo,Vet Cursief,Halvfet Kursiv,Pogrubiona kursywa,Negrito Itálico,gros oblic,Полужирный Курсив,Tučná kurzíva,Fet Kursiv,Kalın İtalik,huruf tebal miring,жирний похилий,polkrepko ležeče,treknais slīpraksts,pusjuodis pasvirasis,nghiêng đậm,Lodi etzana,धृष्ट-तिरछा
+/usr/share/fonts/opentype/unifont/unifont_jp.otf: Unifont\-JP:style=Regular
+/usr/share/fonts/truetype/freefont/FreeSansBold.ttf: FreeSans:style=Bold,получерен,negreta,tučné,fed,Fett,Έντονα,Negrita,Lihavoitu,Gras,Félkövér,Grassetto,Vet,Halvfet,Pogrubiony,Negrito,gros,Полужирный,Fet,Kalın,huruf tebal,жирний,Krepko,treknraksts,pusjuodis,đậm,Lodia,धृष्ट,സ്പഷ്ട,ठळक,बाक्लो
+/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf: DejaVu Sans:style=Bold
+/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf: DejaVu Sans,DejaVu Sans Condensed:style=Condensed,Book
+/usr/share/fonts/opentype/unifont/unifont_sample.otf: Unifont Sample:style=Regular
+/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf: DejaVu Sans,DejaVu Sans Condensed:style=Condensed Bold,Bold
+/usr/share/fonts/opentype/unifont/unifont.otf: Unifont:style=Regular
+/usr/share/fonts/opentype/unifont/unifont_jp_sample.otf: Unifont Sample:style=Regular
+/usr/share/fonts/truetype/freefont/FreeSans.ttf: FreeSans:style=Regular,нормален,Normal,obyčejné,Mittel,µεσαία,Normaali,Normál,Medio,Gemiddeld,Odmiana Zwykła,Обычный,Normálne,menengah,прямій,Navadno,vidējs,normalusis,vừa,Arrunta,सामान्य,সাধারণ,സാധാരണ,साधारण
