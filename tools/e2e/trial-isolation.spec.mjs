@@ -460,12 +460,21 @@ test('G0 — un worker principal v10.45 déjà actif met encore /essai/ dans son
     expect(before.length).toBeGreaterThan(0);
 
     await openTrialTalkGrid(page);
-    await expect.poll(() => trialController(page)).toMatch(/\/essai\/sw\.js$/);
-    await expect.poll(async () => (await cacheEntries(page, HISTORICAL_CACHE))
-      .some((url) => new URL(url).pathname.startsWith('/essai/'))).toBe(true);
-    const after = await cacheEntries(page, HISTORICAL_CACHE);
+    // Le nouveau worker principal prend sa place dès que celui de l'essai tient la page, et il efface ce cache (0,2 à 0,8 s après) :
+    // on lit donc ses entrées et sa présence d'un seul coup, avant de vérifier la prise de main.
+    let historique = null;
+    await expect.poll(async () => {
+      historique = await page.evaluate(async (name) => {
+        if (!(await caches.has(name))) return null;
+        const cles = await (await caches.open(name)).keys();
+        return { urls: cles.map((request) => request.url), present: await caches.has(name) };
+      }, HISTORICAL_CACHE);
+      return Boolean(historique?.urls.some((url) => new URL(url).pathname.startsWith('/essai/')));
+    }).toBe(true);
+    const after = historique.urls;
     expect(after.length).toBeGreaterThan(before.length);
-    expect(await page.evaluate((name) => caches.has(name), HISTORICAL_CACHE)).toBe(true);
+    expect(historique.present).toBe(true);
+    await expect.poll(() => trialController(page)).toMatch(/\/essai\/sw\.js$/);
     expect(await trialCacheName(page)).toBe(TRIAL_CACHE);
     console.log(`G0 reproduit : ${after.length - before.length} entrées /essai/ ajoutées au cache v10.45 avant la prise de main du worker d’essai.`);
   } finally {
