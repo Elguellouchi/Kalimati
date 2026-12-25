@@ -115,6 +115,13 @@ test('mise à jour : seuls les fichiers changés arrivent, sans rechargement pen
   expect(await page.evaluate(async () => (await caches.keys()).filter((nom) => /^kalimati-v/.test(nom)))).toEqual(['kalimati-v99-1']);
 });
 
+test('fermer puis rouvrir aussitôt, pendant que la nouvelle version prend la place : la page et son code sont de la même version', async () => {
+  let page = await ouvrir(); await complet(page); await page.close();
+  site.dossier = dossiers.suivante; page = await ouvrir(); await attendrePrete(page); await page.close(); page = await ouvrir();
+  await expect.poll(() => version(page).catch(() => ''), { timeout: 20_000 }).toBe('v99.1');
+  await uneSeuleVersion(page, dossiers.suivante);
+});
+
 test('une version publiée qui ne démarre pas : recharger la page suffit à recevoir la correction', async () => {
   let page = await ouvrir(); await complet(page); await page.close();
   site.dossier = dossiers.cassee; page = await ouvrir(); await attendrePrete(page); await page.close();
