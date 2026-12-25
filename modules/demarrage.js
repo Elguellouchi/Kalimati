@@ -5,7 +5,8 @@
 // laisserait jamais entrer sa correction, puisque c'est l'application ouverte qui lui fait signe (modules/app-update.js).
 // GROUPE vaut « true » seulement sur le site publié avec ses paquets (tools/paquets.mjs l'écrit). Partout ailleurs (application iPhone et Android,
 // essais, ancien site), l'application s'ouvre tout de suite, comme avant. Au moindre doute aussi : jamais d'écran vide à cause de cette attente.
-// Fichier ordinaire, pas un module : il doit passer avant app.js. Dépendances : aucune. API exportée : aucune. État partagé : aucun.
+// Chargé comme app.js l'était en 11.12, par une balise de type « module » : après un rechargement immédiat, WebKit n'exécutait pas toujours un script
+// ordinaire (mesuré le 25/12/2026), et l'application ne partait jamais. Dépendances : aucune. API exportée : aucune. État partagé : aucun.
 // Journal erreurs : aucun (l'application n'est pas encore là) ; boot-guard.js montre « Réessayer » après 10 secondes, comme avant.
 // Tests : tools/test-demarrage.mjs, tools/e2e/version-legere.spec.mjs.
 (() => {

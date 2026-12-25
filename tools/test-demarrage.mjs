@@ -116,7 +116,7 @@ await check('Rangement du navigateur muet, installation finie sans prendre la pa
 });
 await check('index.html passe par ce fichier, et seulement par lui ; il est dans la copie hors ligne', async () => {
   const html = lire('index.html');
-  assert.match(html, /<script src="boot-guard\.js"><\/script>\n {2}<script src="modules\/demarrage\.js"><\/script>\n<\/body>/);
+  assert.match(html, /<script src="boot-guard\.js"><\/script>\n {2}<script type="module" src="modules\/demarrage\.js"><\/script>\n<\/body>/);
   assert.doesNotMatch(html, /src="app\.js"/);
   assert.match(lire('sw.js'), /'\.\/modules\/demarrage\.js'/);
 });
