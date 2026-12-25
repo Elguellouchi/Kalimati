@@ -33,7 +33,7 @@ lacks('modules/app-update.js', /Actualiser maintenant|set(?:Timeout|Interval)\s*
 for (const name of ['Element', 'DocumentFragment', 'Document']) globalThis[name] = class {};
 globalThis.Node = class {};
 
-function updateHarness() {
+function updateHarness({ controleur = false } = {}) {
   let visibility = 'visible';
   let reloads = 0;
   const messages = [];
@@ -50,6 +50,7 @@ function updateHarness() {
     configurable: true,
     value: {
       serviceWorker: {
+        controller: controleur ? {} : null,
         register: async () => registration,
         addEventListener: (type, listener) => workerListeners.set(type, listener),
       },
@@ -65,8 +66,8 @@ function updateHarness() {
   };
 }
 
-async function startHarness() {
-  const harness = updateHarness();
+async function startHarness(options) {
+  const harness = updateHarness(options);
   const { startAppUpdateWatch } = await import(`${pathToFileURL(path.join(ROOT, 'modules/app-update.js')).href}?test=${Date.now()}-${Math.random()}`);
   startAppUpdateWatch();
   await new Promise((resolve) => { setImmediate(resolve); }); // l'inscription (promesse) est terminée, quel que soit le nombre d'étapes
@@ -95,6 +96,15 @@ async function startHarness() {
   app.setVisibility('hidden');
   app.fireDocument();
   assert.equal(app.reloads(), 1, 'le rechargement différé a lieu au prochain passage en arrière-plan');
+}
+
+// Une autre fenêtre, ou le navigateur, a changé la version pendant l'usage : la page le sait, et se recharge au prochain passage en arrière-plan.
+{
+  const app = await startHarness({ controleur: true }); app.registration.waiting = null;
+  app.fireController(); assert.equal(app.reloads(), 0, 'jamais pendant l’usage');
+  app.setVisibility('hidden'); app.fireDocument(); assert.equal(app.reloads(), 1);
+  const premiere = await startHarness(); premiere.registration.waiting = null; // première installation : la page n'avait pas de service worker, rien ne change pour elle
+  premiere.fireController(); premiere.setVisibility('hidden'); premiere.fireDocument(); assert.equal(premiere.reloads(), 0);
 }
 
 // 2 bis. Version légère (11.13) : revenir dans l'application ne redemande pas sw.js à chaque fois. Le navigateur le relit déjà à l'ouverture ;

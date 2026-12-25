@@ -252,6 +252,10 @@ self.addEventListener('message', (event) => {
     if (event.data.seul) event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((pages) => (pages.length < 2 ? prendreLaPlace() : null)));
     else prendreLaPlace();
   }
+  // modules/demarrage.js : la page ouverte est-elle bien de la version qui répond ? « copie » : c'est la copie de l'appareil qui l'ouvre, pas le site.
+  if (event.data && event.data.type === 'VERSION' && EMPREINTE) {
+    event.waitUntil(copieUtilisable().then(({ oui }) => event.ports[0].postMessage({ version: CACHE_VERSION.replace(/-/g, '.'), copie: oui && !muette })));
+  }
   if (event.data && event.data.type === 'PLACE_PLEINE') copieLue = Promise.resolve({ entiere: true, oui: false });
 });
 

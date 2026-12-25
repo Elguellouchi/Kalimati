@@ -27,10 +27,19 @@
   if (!GROUPE || !ouvriers || !window.caches || window.Capacitor) { ouvrir(); return; }
 
   if (ouvriers.controller) {
-    ouvriers.addEventListener('controllerchange', () => { if (!faite) { faite = true; window.location.reload(); } });
+    const maVersion = document.querySelector('meta[name="kalimati-version"]').content;
+    let relue = false;
+    const relire = () => { if (!relue) { relue = true; faite = true; window.location.reload(); } };
+    // Tant que le premier écran n'est pas là, un changement de version relit la page. Ensuite, c'est modules/app-update.js, en arrière-plan.
+    ouvriers.addEventListener('controllerchange', () => { if (!document.documentElement.dataset.kalimatiStarted) relire(); });
+    // Le navigateur a pu changer de version juste après avoir donné cette page (application fermée puis rouverte aussitôt).
+    const question = new MessageChannel();
+    const reponse = new Promise((resolve) => { question.port1.onmessage = ({ data }) => resolve(data); setTimeout(() => resolve(null), 500); });
+    ouvriers.controller.postMessage({ type: 'VERSION' }, [question.port2]);
     let demandee = false;
     setTimeout(() => { if (!demandee) ouvrir(); }, 1000); // le navigateur ne répond pas
-    ouvriers.getRegistration().then((inscription) => {
+    Promise.all([ouvriers.getRegistration(), reponse]).then(([inscription, servie]) => {
+      if (servie && servie.copie && servie.version !== maVersion) { relire(); return; }
       if (faite || !inscription || !inscription.waiting) { ouvrir(); return; }
       demandee = true;
       inscription.waiting.postMessage({ type: 'SKIP_WAITING', seul: true }); // seulement si aucune autre fenêtre de Kalimati n'est ouverte

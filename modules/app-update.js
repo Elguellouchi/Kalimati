@@ -36,8 +36,9 @@ export function startAppUpdateWatch() {
     navigator.serviceWorker.getRegistrations?.().then((regs) => regs.forEach((reg) => reg.unregister())).catch((error) => noter('service_worker_remove_failed', error));
     return;
   }
+  let avait = Boolean(navigator.serviceWorker.controller); // sinon, premier changement = première installation : la page est déjà la bonne
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!applying) return;
+    if (!applying && !avait) { avait = true; return; }
     applying = false;
     if (document.visibilityState === 'hidden') location.reload();
     else reloadPending = true;

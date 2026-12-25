@@ -12,18 +12,18 @@ let count = 0;
 async function check(nom, fn) { await fn(); count += 1; console.log(`✅ ${nom}`); }
 const calme = async () => { for (let i = 0; i < 40; i += 1) await Promise.resolve(); };
 
-function page({ groupe = true, controleur = false, sansSw = false, sansCopies = false, native = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false } = {}) {
-  const p = { scripts: [], inscriptions: [], recharge: 0, copies: 0, medias: 0, messages: [], heure: 0, minuteurs: [] };
+function page({ groupe = true, controleur = false, sansSw = false, sansCopies = false, native = false, enLigne = true, avant = null, versionCopie = 'v1', refus = false, prete = false, muette = false, reponse = { version: 'v1', copie: true } } = {}) {
+  const p = { scripts: [], inscriptions: [], recharge: 0, copies: 0, medias: 0, messages: [], questions: [], heure: 0, minuteurs: [] };
   const ecouteurs = {};
   const ouvrier = (state) => { const o = { state, suite: null, addEventListener: (type, fn) => { o.suite = fn; }, devient: (nouveau) => { o.state = nouveau; o.suite?.(); } }; return o; };
   p.ouvrier = ouvrier('installing');
   const inscription = avant === 'actif' ? { active: ouvrier('activated'), installing: null } : { active: null, installing: p.ouvrier };
   const sw = {
-    controller: controleur ? {} : null, addEventListener: (type, fn) => { ecouteurs[type] = fn; },
+    controller: controleur ? { postMessage: ({ type }, [port]) => { p.questions.push(type); if (reponse) Promise.resolve().then(() => port.autre.onmessage?.({ data: reponse })); } } : null, addEventListener: (type, fn) => { ecouteurs[type] = fn; },
     getRegistration: () => (muette ? new Promise(() => {}) : Promise.resolve({ active: ouvrier('activated'), waiting: prete ? { postMessage: (message) => p.messages.push(message.type) } : null })),
     register: async (...a) => { p.inscriptions.push(a); if (refus) throw new Error('refusé'); return inscription; },
   };
-  p.prend = async () => { sw.controller = {}; ecouteurs.controllerchange?.(); await calme(); };
+  p.prend = async () => { sw.controller = sw.controller || {}; ecouteurs.controllerchange?.(); await calme(); };
   // L'horloge : `passe` fait avancer le temps, minuterie par minuterie.
   p.passe = async (ms) => {
     await calme();
@@ -37,8 +37,9 @@ function page({ groupe = true, controleur = false, sansSw = false, sansCopies = 
   const contexte = {
     navigator: navigateur, Date: { now: () => p.heure }, Promise,
     setTimeout: (fn, ms) => { p.minuteurs.push({ fn, quand: p.heure + ms }); },
+    MessageChannel: class { constructor() { this.port1 = {}; this.port2 = { autre: this.port1 }; } },
     location: { reload: () => { p.recharge += 1; } },
-    document: { createElement: (nom) => ({ nom }), body: { appendChild: (s) => p.scripts.push(s) }, querySelector: () => ({ content: 'v1' }) },
+    document: { documentElement: p.racine = { dataset: {} }, createElement: (nom) => ({ nom }), body: { appendChild: (s) => p.scripts.push(s) }, querySelector: () => ({ content: 'v1' }) },
   };
   if (!sansCopies) contexte.caches = { match: async (adresse) => { p.lu = adresse; return { text: async () => `<meta name="kalimati-version" content="${versionCopie}">` }; }, keys: () => (muette ? new Promise(() => {}) : Promise.resolve(['autre', 'kalimati-v9', 'kalimati-medias'])), open: async (nom) => ({ keys: async () => Array.from({ length: { 'kalimati-v9': p.copies, 'kalimati-medias': p.medias }[nom] || 0 }) }) };
   if (native) contexte.Capacitor = { isNativePlatform: () => true };
@@ -87,8 +88,16 @@ await check('Visite suivante : ouverture tout de suite ; si une nouvelle version
   const prete = page({ controleur: true, prete: true }); await calme();
   assert.deepEqual(prete.messages, ['SKIP_WAITING']); assert.equal(prete.ouverte(), false);
   await prete.prend(); assert.equal(prete.recharge, 1); await prete.passe(60000); assert.equal(prete.scripts.length, 0); assert.equal(prete.recharge, 1);
-  const sourde = page({ controleur: true, prete: true }); await sourde.passe(5000); assert.ok(sourde.ouverte(), 'elle ne prend pas la place : l’application s’ouvre quand même'); await sourde.prend(); assert.equal(sourde.recharge, 0);
+  const sourde = page({ controleur: true, prete: true }); await sourde.passe(5000); assert.ok(sourde.ouverte(), 'elle ne prend pas la place : l’application s’ouvre quand même'); sourde.racine.dataset.kalimatiStarted = '1'; await sourde.prend(); assert.equal(sourde.recharge, 0);
   const bloquee = page({ controleur: true, muette: true }); await bloquee.passe(1500); assert.ok(bloquee.ouverte(), 'le navigateur ne répond pas : l’application s’ouvre');
+});
+await check('La version change pendant l’ouverture : la page se relit avant que l’application parte, jamais une page d’une version avec le code d’une autre', async () => {
+  const change = page({ controleur: true, reponse: { version: 'v2', copie: true } }); await calme(); assert.equal(change.recharge, 1); assert.equal(change.scripts.length, 0);
+  // La copie n'ouvre pas l'application en ce moment (téléphone plein…) : la page vient du site, sa version est différente, c'est normal. Relire tournerait en rond.
+  const duSite = page({ controleur: true, reponse: { version: 'v2', copie: false } }); await calme(); assert.equal(duSite.recharge, 0); assert.ok(duSite.ouverte());
+  const ancien = page({ controleur: true, reponse: null }); await calme(); assert.equal(ancien.ouverte(), false); await ancien.passe(600); assert.ok(ancien.ouverte(), 'une 11.12 ne connaît pas la question : une demi-seconde, puis ouverture');
+  const juste = page({ controleur: true }); await calme(); assert.ok(juste.ouverte()); await juste.prend(); assert.equal(juste.recharge, 1, 'le changement arrive avant le premier écran');
+  const enUsage = page({ controleur: true }); await calme(); enUsage.racine.dataset.kalimatiStarted = '1'; await enUsage.prend(); assert.equal(enUsage.recharge, 0, 'pendant l’usage : jamais de rechargement ici');
 });
 await check('Rangement du navigateur muet, installation finie sans prendre la page, attente sans fin : l’application s’ouvre toujours', async () => {
   const muette = page({ muette: true }); await muette.passe(9000); assert.ok(muette.ouverte());

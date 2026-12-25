@@ -370,6 +370,12 @@ await check('Changement demandé à l’ouverture : seulement si aucune autre fe
   }
 });
 
+await check('« Quelle version sers-tu ? » : la bonne réponse, et dit quand la page vient du site', async () => {
+  const demander = async (t) => { let reponse = null; const attendus = []; t.actif.ecoute.message({ data: { type: 'VERSION' }, ports: [{ postMessage: (x) => { reponse = x; } }], waitUntil: (p) => attendus.push(p) }); await Promise.all(attendus); return { ...reponse }; };
+  const t = telephone(A); await ouvertures(t, 2); assert.deepEqual(await demander(t), { version: 'v11.13', copie: true });
+  t.site = B; t.refus = () => new TypeError('disque plein'); await ouvertures(t, 1); assert.deepEqual(await demander(t), { version: 'v11.13', copie: false });
+});
+
 await check('Le navigateur efface la copie du code : elle se refait toute seule, et le hors ligne revient', async () => {
   for (const perdue of ['tout', 'la liste seule']) {
     const t = telephone(A); await ouvertures(t, 2);
