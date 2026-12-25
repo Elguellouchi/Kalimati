@@ -64,6 +64,9 @@ async function seedDays(page, days) {
 }
 
 async function shot(page, testInfo, lang, name) {
+  // Google Play : le numéro de version (« Kalimati v11.12 · … », views-home.js:178) se voit sur l'accueil des tablettes.
+  // On le cache sans déplacer le reste de l'écran, pour ne pas montrer une version qui sera vite dépassée.
+  await page.addStyleTag({ content: '.app-version { visibility: hidden !important; }' });
   const dir = path.join(OUT, testInfo.project.name, lang);
   mkdirSync(dir, { recursive: true });
   await page.waitForTimeout(600);
