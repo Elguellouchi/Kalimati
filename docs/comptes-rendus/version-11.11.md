@@ -67,7 +67,7 @@ Trouvé après, sur une image de la fiche Google : « jouer au trampol… ». Ce
 - **Cause 2 :** sur un téléphone de 320 points de large, les boutons laissaient 54 points aux mots, et 30 en darija.
 - **Pourquoi c'est important :** sur un téléphone de moins de 800 points de haut, le cadre « Ta phrase » est caché. Le mot entier n'était écrit nulle part.
 - **Maintenant :** la carte prend la largeur de son mot, sur deux lignes au plus, à la même hauteur. La grille ne descend pas. Sous 380 points, les boutons se rapprochent et gardent 44 points.
-- **Même règle :** la ligne « Je montre », et les six mots rapides (« Attends » était coupé sur un petit téléphone).
+- **Même règle :** la ligne « Je montre », et les six mots rapides. D'après le calcul des largeurs, « Attends » dépassait sa carte de quelques points à 375 points de large.
 
 Mots et formes coupés, mesurés dans deux navigateurs (Safari puis Chrome) :
 
