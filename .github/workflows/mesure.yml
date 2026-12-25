@@ -237,8 +237,8 @@ jobs:
       fail-fast: false
       matrix:
         projet: [iphone-13-webkit]
-        mode: [ephemere, persistant]
-        lot: [1, 2, 3, 4, 5]
+        mode: [ephemere, ephemere2]
+        lot: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
         with:

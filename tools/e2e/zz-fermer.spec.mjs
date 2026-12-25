@@ -5,7 +5,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { ouvrirSite, publier, versionSuivante } from './site-compteur.mjs';
 const TOURS = 10; let versions;
-test.beforeAll(({}, info) => { info.setTimeout(400_000); const p = process.pid; const base = publier(`f-${p}`); versions = [base]; for (let n = 1; n <= TOURS; n += 1) versions.push(versionSuivante(base, `f${n}-${p}`, `90.${n + 9}`)); });
+const tracer = (lire, ecrire) => {
+  const mettre = (avant, apres) => { const t = String(lire('sw.js')); if (!t.includes(avant)) throw new Error(`trace impossible ${avant}`); ecrire('sw.js', t.replace(avant, () => apres)); };
+  if (String(lire('sw.js')).includes('zz-note')) return;
+  mettre("self.addEventListener('activate', (event) => {", `const zzId = Math.random().toString(36).slice(2, 6); const zz = (q) => { fetch('zz-note?' + encodeURIComponent('SW ' + zzId + ' ' + CACHE_VERSION + ' ' + q)).catch(() => {}); };
+zz('réveillé'); let zzVus = 0;
+self.addEventListener('fetch', (e) => { if ((zzVus += 1) < 6) zz('fetch ' + e.request.mode + ' ' + new URL(e.request.url).pathname); });
+self.addEventListener('activate', (event) => {
+  zz('activate reçu');`);
+  mettre("event.waitUntil(self.clients.claim()); remplir();", "event.waitUntil(self.clients.claim().then(() => zz('claim fini'), (e) => zz('claim raté ' + e))); remplir();");
+};
+test.beforeAll(({}, info) => { info.setTimeout(400_000); const p = process.pid; const base = publier(`f-${p}`); versions = [base]; for (let n = 1; n <= TOURS; n += 1) versions.push(versionSuivante(base, `f${n}-${p}`, `90.${n + 9}`, tracer)); });
 test.afterAll(() => { for (const d of versions || []) fs.rmSync(d, { recursive: true, force: true }); });
 const borne = (p, ms, sinon) => Promise.race([p.catch((e) => `erreur ${String(e).split('\n')[0].slice(0, 120)}`), new Promise((r) => { setTimeout(() => r(sinon), ms); })]);
 test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
@@ -16,7 +26,7 @@ test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
   for (let n = 1; n <= TOURS; n += 1) {
     site.dossier = versions[n]; await page.close(); page = await ctx.newPage(); await page.goto(site.url); await expect(tuile(page)).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 60_000, intervals: [200] }).toBe(true);
-    await site.compte({ calme: [8000, 8000, 5000, 12000, 8000][n % 5], max: 60_000 });
+    await site.compte({ calme: 8000, max: 60_000 });
     await page.evaluate(async () => { for (const k of await caches.keys()) await (await caches.open(k)).keys(); await navigator.storage?.estimate?.(); }); site.zero();
     await page.close(); page = await ctx.newPage(); const t = Date.now(); const suite = []; const dire = (q) => suite.push(`${Date.now() - t} ${q}`);
     page.on('framenavigated', (f) => { if (f === page.mainFrame()) dire('page reçue'); }); page.on('domcontentloaded', () => dire('page lue')); page.on('load', () => dire('page chargée')); page.on('requestfailed', (r) => dire(`raté ${r.url().slice(-40)} ${r.failure()?.errorText}`));
@@ -24,7 +34,8 @@ test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
     const vu = await expect(tuile(page)).toBeVisible({ timeout: 25_000 }).then(() => true, () => false); const duree = Date.now() - t; temps.push(duree); await borne(arrivee, 3000, '');
     if (vu && suite.some((s) => s.endsWith('goto fini'))) continue;
     rates += 1; const etat = await borne(page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return JSON.stringify({ pret: document.readyState, v: document.querySelector('meta[name=kalimati-version]')?.content, scripts: document.scripts.length, ouverte: document.documentElement.dataset.kalimatiStarted, tenue: navigator.serviceWorker.controller?.state, installe: r?.installing?.state, attend: r?.waiting?.state, actif: r?.active?.state }); }), 4000, 'ne répond pas');
-    console.log(`FERMER raté ${process.env.MODE} ${info.repeatEachIndex}.${n} vu=${vu} ${duree} ms | ${suite.join(' ; ')} | ${etat} | site : ${site.demandes.map((d) => `${d.chemin} ${d.code} ${d.quand - t}`).join(' ; ').slice(0, 500)}`);
+    console.log(`FERMER raté ${process.env.MODE} ${info.repeatEachIndex}.${n} vu=${vu} ${duree} ms | ${suite.join(' ; ')} | ${etat} | site : ${site.demandes.map((d) => (d.chemin === 'zz-note' ? `${decodeURIComponent(d.recherche.slice(1))} ${d.quand - t}` : `${d.chemin} ${d.code} ${d.quand - t}`)).join(' ; ').slice(0, 1800)}`);
+    await page.waitForTimeout(20_000); console.log(`FERMER   20 s plus tard : ${await borne(tuile(page).isVisible().then(String), 3000, 'ne répond pas')} ; rechargée : ${await borne(page.reload({ timeout: 15_000 }).then(() => expect(tuile(page)).toBeVisible({ timeout: 10_000 })).then(() => 'ouverte'), 26_000, 'jamais')}`);
     const autre = await ctx.newPage(); const t2 = Date.now(); const la = await borne(autre.goto(site.url, { timeout: 20_000 }).then(() => expect(tuile(autre)).toBeVisible({ timeout: 20_000 })).then(() => 'ouverte'), 45_000, 'jamais'); console.log(`FERMER   une autre page : ${la} en ${Date.now() - t2} ms ; la première ensuite : ${await borne(tuile(page).isVisible().then(String), 3000, 'ne répond pas')}`);
     await borne(page.close(), 5000, ''); page = autre; if (la !== 'ouverte') break;
   }
