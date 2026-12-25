@@ -26,7 +26,7 @@ Mesurées sur un site local qui compte comme l'hébergeur, dans de vrais navigat
 
 Type Android, l'écart vient de l'accueil : il demande parfois une dizaine de sons avant l'arrivée des paquets.
 
-Dans le Safari de l'iPhone simulé d'Apple (iPhone 17, iOS 26.5) : 89 à la première ouverture, 2 à une réouverture, 6 à une mise à jour.
+Dans le Safari de l'iPhone simulé d'Apple (iPhone 17, iOS 26.5) : 89 à la première ouverture, 2 ou 3 à une réouverture, 6 à une mise à jour.
 
 Une mise à jour qui change beaucoup de sons ou d'images coûte plus : un paquet pour 12 sons manquants ou plus, sinon une demande par son.
 
@@ -46,12 +46,16 @@ Une mise à jour qui change beaucoup de sons ou d'images coûte plus : un paquet
 - Réseau coupé au milieu, fichier coupé en deux, site en panne, site très lent, borne wifi qui répond à la place du site.
 - Téléphone plein, un peu ou tout à fait. Les autres sons restent, et l'appareil n'est jamais bloqué sur une vieille version.
 - Copie effacée par le navigateur, en entier ou en partie. Elle se refait toute seule.
-- Une version publiée qui ne démarre pas. Toucher « Réessayer » suffit à recevoir la correction.
+- Une version publiée qui ne démarre pas. La correction arrive toute seule, ou en touchant « Réessayer ». Type Android, il faut parfois le toucher deux fois : le navigateur tarde, sans raison visible.
 - Deux publications sous le même numéro, le site qui change au même moment, plusieurs fenêtres.
 - Passage depuis la 11.12, et depuis des versions plus anciennes. Le dossier de l'enfant est toujours là.
 - Liens d'essai, pages Découvrir, voix amazighes, invitation par lien.
 
-Une deuxième relecture, faite exprès pour casser la première écriture, a trouvé 11 défauts. Les mesures en ont montré un douzième : fermer puis rouvrir très vite mélangeait deux versions. Les 12 sont corrigés, et chacun a son essai.
+Une deuxième relecture, faite exprès pour casser la première écriture, a trouvé 11 défauts. Les mesures en ont montré deux autres :
+- Fermer puis rouvrir très vite pouvait mélanger deux versions.
+- Un téléphone lent à se réveiller redemandait tout au site. Vu sur l'iPhone simulé d'Apple : 308 demandes avant, 3 après.
+
+Les 13 sont corrigés, et chacun a son essai.
 
 ## Tests lancés et résultat
 @@TESTS@@
@@ -64,5 +68,6 @@ Une deuxième relecture, faite exprès pour casser la première écriture, a tro
 
 ## Pas vérifié
 - Un vrai téléphone, tenu en main.
+- La navigation privée sur iPhone, après une coupure en pleine installation. Le navigateur d'essai y perd la copie : l'application s'ouvre, mais redemande tout au site.
 - Le vrai compteur de l'hébergeur. Les nombres viennent d'un site local.
 - La page ouverte dans Instagram, Facebook ou WhatsApp.
