@@ -144,20 +144,30 @@ for (const [profil, portes] of Object.entries(PORTES)) {
 }
 
 // 11.10 : une fenêtre d'adulte met un instant à se charger. Cadenas refermé pendant ce temps, elle s'ouvrait par-dessus l'écran de l'enfant.
-test('L U-e2e f — cadenas refermé juste après le toucher : l’assistant et le résumé ne s’ouvrent pas', async ({ page }) => {
+test('L U-e2e f — cadenas refermé juste après le toucher : aucune fenêtre d’adulte ne s’ouvre', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openTalkGrid(page);
   await page.evaluate(() => globalThis.KalimatiStorage.setItem('usageProfile', 'psy'));
   await page.goto('/');
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
-  for (const bouton of ['#wizard-btn', '.profile-home-door[data-dest="resume"]']) {
+  const toucherPuisFermer = async (bouton) => {
     await unlockParent(page);
-    await expect(page.locator(bouton)).toBeAttached();
+    await expect(page.locator(bouton).first()).toBeAttached();
     await page.waitForTimeout(1700); // le cadenas ne se referme pas dans la seconde et demie qui suit son ouverture
     await page.evaluate((cible) => { document.querySelector(cible).click(); document.getElementById('lock').click(); }, bouton);
     await expect(page.locator('body')).not.toHaveClass(/\bparent\b/);
     await page.waitForTimeout(2500);
-    await expect(page.locator('dialog[open], .brief-overlay, [data-fenetre]')).toHaveCount(0);
+    await expect(page.locator('dialog[open], .brief-overlay, [data-fenetre], .about-me-overlay')).toHaveCount(0);
+  };
+  for (const bouton of ['#wizard-btn', '.profile-home-door[data-dest="resume"]', '.carnet-quick-btn']) {
+    await toucherPuisFermer(bouton);
     await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
   }
+  // 11.11 : la même chose pour une carte de la grille. Cadenas ouvert, « Modifier la carte » s'ouvre toujours.
+  await page.locator('.home-grid .tile-talk').click();
+  const carte = 'main .grid button.card';
+  await toucherPuisFermer(carte);
+  await unlockParent(page);
+  await visibleCards(page).first().click();
+  await expect(page.locator('#editor')).toBeVisible();
 });

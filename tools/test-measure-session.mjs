@@ -362,7 +362,7 @@ await check('R1 — la fin fige les comptes dans la fiche et le journal effacé 
   );
   const entries = [
     makeEntry({ session: id, ts: start + 60000, source: 'enfant', wordIds: ['w-eau', 'w-pain'] }),
-    makeEntry({ session: id, ts: start + 120000, source: 'enfant', wordIds: ['w-eau'], mode: 'phrase' }),
+    makeEntry({ session: id, ts: start + 240000, source: 'enfant', wordIds: ['w-eau'], mode: 'phrase' }), // 11.11 : trois minutes après le toucher, c'est un nouveau message
     makeEntry({ session: id, ts: start + 180000, source: 'modele', wordIds: ['w-eau'] }),
   ];
   const finished = await finishMeasureSession({ notes: '', endTs: start + 600000 }, { entries, storage });

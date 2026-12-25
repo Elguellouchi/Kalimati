@@ -410,6 +410,7 @@ export function openBriefScreen(options = {}) {
 async function showBriefScreen({ lang = null, onClose = null } = {}) {
   const prevFocus = document.activeElement;
   const currentLang = await resolveLang(lang);
+  if (!document.body.classList.contains('parent')) return null; // 11.11 : cadenas refermé pendant la lecture
   const script = getDarijaScript();
   const t = (key, vars) => briefT(key, currentLang, script, vars);
   const overlay = h('div', {

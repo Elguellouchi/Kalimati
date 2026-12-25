@@ -1,6 +1,6 @@
 // ex-ortho.js — Atelier Orthophonie : six onglets (parcours, masque, articulation, phrases, situations, sons).
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, ui-icons.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, voice-mask.js, ortho-mots-arabe.js…
+// Dépendances : db.js, util.js, ui-icons.js, speech.js, media.js, capteurs.js, aba.js, widgets.js, voice-mask.js, ortho-mots-arabe.js, ortho-sons.js…
 // API exportée : logOrtho, orthoScreen, dttcWorkshop, sonsTravailles, PHONEMES, FUNCTIONS.
 // État partagé : aucun.
 // Journal erreurs : essai ou voix non enregistrés (JS_RUNTIME).
@@ -29,7 +29,10 @@ import { choiceBoard, modeTabs, autoNext } from './widgets.js';
 import { voixDeLEnfant } from './widgets-jeux.js';
 import { voiceMaskWorkshop } from './voice-mask.js';
 import { orthoPathWorkshop } from './ortho-path.js';
-import { articulationMontree, nomDuSon, PLACES, CIBLES_DARIJA, CIBLES_ARABE, PAIRES_AR } from './ortho-mots-arabe.js'; // 11.07 (réponses 33, 34, 35)
+import { articulationMontree, nomDuSon, PLACES, PAIRES_AR } from './ortho-mots-arabe.js'; // 11.07 (réponses 33, 34, 35)
+import { PHONEMES, banque, sonsTravailles } from './ortho-sons.js';
+
+export { PHONEMES, sonsTravailles };
 
 // ---------- Journal ----------
 export function logOrtho(fields) {
@@ -75,25 +78,7 @@ const darijaEcrite = (item) => (getDarijaScript() === 'latin' ? item.dr : item.a
 function shake(el) { el.classList.remove('shake-soft'); void el.offsetWidth; el.classList.add('shake-soft'); }
 
 // ---------- Atelier 1 : DTTC ----------
-export const PHONEMES = ['/p/', '/b/', '/m/', '/t/', '/k/', '/ʃ/', '/s/', '/r/', '/l/', '/f/'];
-const T = (phoneme, level, fr, emoji) => ({ phoneme, level, fr, emoji, lang: 'fr' });
-// Niveau 1 : syllabe CV ; 2 : mot court ; 3 : mot plus complexe.
-const TARGETS_FR = [
-  T('/p/', 1, 'pa', '👄'), T('/p/', 2, 'papa', '👨'), T('/p/', 2, 'pomme', '🍎'), T('/p/', 3, 'pantalon', '👖'),
-  T('/b/', 1, 'ba', '👄'), T('/b/', 2, 'bébé', '👶'), T('/b/', 2, 'ballon', '⚽'), T('/b/', 3, 'banane', '🍌'),
-  T('/m/', 1, 'ma', '👄'), T('/m/', 2, 'maman', '👩'), T('/m/', 2, 'maison', '🏠'), T('/m/', 3, 'musique', '🎵'),
-  T('/t/', 1, 'ta', '👄'), T('/t/', 2, 'tasse', '🍵'), T('/t/', 2, 'tortue', '🐢'), T('/t/', 3, 'tomate', '🍅'),
-  T('/k/', 1, 'ka', '👄'), T('/k/', 2, 'café', '☕'), T('/k/', 2, 'canard', '🦆'), T('/k/', 3, 'camion', '🚚'),
-  T('/ʃ/', 1, 'cha', '👄'), T('/ʃ/', 2, 'chat', '🐱'), T('/ʃ/', 2, 'chaussure', '👟'), T('/ʃ/', 3, 'chocolat', '🍫'),
-  T('/s/', 1, 'sa', '👄'), T('/s/', 2, 'sac', '🎒'), T('/s/', 2, 'soleil', '☀️'), T('/s/', 3, 'salade', '🥗'),
-  T('/r/', 1, 'ra', '👄'), T('/r/', 2, 'riz', '🍚'), T('/r/', 2, 'robot', '🤖'), T('/r/', 3, 'radio', '📻'),
-  T('/l/', 1, 'la', '👄'), T('/l/', 2, 'lit', '🛏️'), T('/l/', 2, 'lapin', '🐰'), T('/l/', 3, 'lunettes', '👓'),
-];
-// 11.07 (réponse 34) : en darija, la lettre au début, au milieu, puis à la fin du mot (ortho-mots-arabe.js). « خبز » pour /k/, « طوموبيل »
-// pour /t/ et « صافي » pour /s/ ne commençaient pas par ce son. Les essais déjà notés avec les anciens mots restent dans le dossier.
-const banque = (lang) => (lang === 'dr' ? CIBLES_DARIJA : (lang === 'ar' ? CIBLES_ARABE : TARGETS_FR));
-// Les sons que l'atelier propose dans cette langue : le dossier montre ceux-là, et ceux qui ont déjà des essais.
-export const sonsTravailles = (lang) => (articulationMontree(lang) ? PHONEMES.filter((p) => banque(lang).some((t) => t.phoneme === p)) : []);
+// Les sons, les mots et leurs places sont dans ortho-sons.js (11.11) : le cabinet et le plan de la famille lisent la même liste.
 const STEPS = [[1, '① Ensemble, lentement'], [2, '② Je répète tout de suite'], [3, '③ Je répète après 3 s'], [4, '④ Je dis sans aide']];
 const LEVELS = [[1, 'Syllabe'], [2, 'Mot court'], [3, 'Mot long']];
 const NIVEAUX_AR = [[1, 'Syllabe'], ...PLACES.map((p) => [p.level, p.court])];
@@ -214,7 +199,7 @@ export function dttcWorkshop(ctx) {
           notice = 'La voix n’a pas pu être gardée (place du téléphone ?).';
         }
       }
-      if (!await noter({ protocol: 'dttc', target: word, phoneme: target.phoneme, step: s.step, result, latencyMs: byVoice ? latency : null, recordingId, spontaneous: s.step === 4, ...(target.place ? { position: target.place } : {}) }, warning)) return false;
+      if (!await noter({ protocol: 'dttc', target: word, phoneme: target.phoneme, step: s.step, result, latencyMs: byVoice ? latency : null, recordingId, spontaneous: s.step === 4, ...(target.place || target.position ? { position: target.place || target.position } : {}) }, warning)) return false;
       if (mine !== turn) return true; // écran quitté, ou autre mot choisi, pendant l'écriture
       if (result === 'exact') playClap();
       s.index += 1;

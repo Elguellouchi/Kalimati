@@ -39,7 +39,7 @@ const ts = (jour, heure) => new Date(`${jour}T${String(heure).padStart(2, '0')}:
   assert.deepEqual([...D.CONTEXTES].sort(), ids(ABC.SETTING_EVENTS).sort());
   assert.deepEqual([...D.REMPLACEMENTS].sort(), ids(ABC.REPLACEMENTS).filter((id) => id !== 'none').sort());
   assert.deepEqual(D.LECTURES, ids(ABC.FUNCTIONS_SEAT));
-  const ortho = lire('modules/ex-ortho.js');
+  const ortho = lire('modules/ex-ortho.js') + lire('modules/ortho-sons.js'); // 11.11 : les sons ont leur propre fichier
   for (const id of D.SITUATIONS) assert.ok(new RegExp(`id: '${id}'`).test(ortho), `situation ${id}`);
   for (const son of D.SONS) assert.ok(ortho.includes(son) || lire('modules/ortho-mots-arabe.js').includes(son), `son ${son}`);
   ok('L AM-01 — comportements, situations et sons : les mêmes listes que le journal ABC et l’atelier Orthophonie');
@@ -98,6 +98,7 @@ const dit = (jour, wordIds, source = 'enfant') => ({ id: `u-${1700000000000 + ra
 const entrees = [
   dit(il(0), ['c-boire-eau']), dit(il(0), ['w-boire-eau']), dit(il(0), ['c-base-je-veux', 'c-boire-eau']), dit(il(1), ['c-base-encore'], 'modele'), dit(il(1), ['perso-1']), dit(il(2), ['c-manger-pain']),
   dit(il(40), ['c-boire-eau']), dit(il(41), ['c-base-non']),
+  dit(il(60), ['c-base-non']), // 11.11 : la famille notait déjà avant les deux périodes ; sans cela, rien n'est comparé
 ];
 const orthoLogs = [
   { day: il(1), protocol: 'dttc', phoneme: '/m/', position: 'debut', result: 'exact' }, { day: il(1), protocol: 'dttc', phoneme: '/m/', position: 'debut', result: 'fail' },
@@ -229,7 +230,7 @@ focus[0].freq = FOCUS_FREQ[0]; focus[0].place = FOCUS_PLACE[0];
 
 // ---------- 7. Règles d'Aziz, lues dans le code ----------
 {
-  const nouveaux = ['fiche-detail', 'fiche-famille', 'plan-pro', 'plan-famille', 'mots-connus', 'cabinet-espaces', 'cabinet-psy', 'cabinet-ortho', 'cabinet-plan-ajout', 'cabinet-echelle', 'cabinet-feuille'];
+  const nouveaux = ['fiche-detail', 'fiche-famille', 'plan-pro', 'plan-famille', 'mots-connus', 'cabinet-espaces', 'cabinet-psy', 'cabinet-ortho', 'cabinet-plan-ajout', 'cabinet-echelle', 'cabinet-feuille', 'ortho-sons', 'compte-messages'];
   const sw = lire('sw.js');
   for (const nom of nouveaux) {
     const code = lire(`modules/${nom}.js`);

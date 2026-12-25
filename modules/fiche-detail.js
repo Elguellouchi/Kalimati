@@ -1,14 +1,15 @@
 // fiche-detail.js — Lot AM (v11.09) : le détail joint à la fiche, pour l'Espace Psy et pour l'Espace orthophoniste.
 // Rôle : compter (chez la famille), puis relire champ par champ (chez le professionnel). Module pur : ni écran, ni base, ni réseau.
-// Dépendances : brief-data.js (semaines), carnet.js (comptes du carnet).
+// Dépendances : brief-data.js (semaines), carnet.js (comptes du carnet), compte-messages.js (messages et relectures).
 // API exportée : COMPORTEMENTS, AVANT, APRES, CONTEXTES, REMPLACEMENTS, MOMENTS, LIEUX, FONCTIONS_MOTS, SITUATIONS, TYPES_MOTS, SONS, PLACES_SON,
 //   REPONSES_PLAN, ROLES_PRO, detailPsy, detailOrtho, lireDetailPsy, lireDetailOrtho, comptePlan, comparer.
 // État partagé : aucun. Journal erreurs : aucun.
-// Tests : tools/test-lot-am.mjs.
+// Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs.
 // Règle : des nombres, des semaines et des identifiants connus. Jamais d'heure exacte, de texte libre, de prénom, ni de mot ajouté par la famille.
 // Le détail est rangé DANS « abc » et « ortho » : un ancien cabinet l'ignore, et le serveur n'a rien de nouveau à apprendre.
 import { weekKeyOfDay } from './brief-data.js';
 import { tagCountsOf } from './carnet.js';
+import { trierMessages } from './compte-messages.js';
 
 export const ROLES_PRO = ['psy', 'ortho'];
 // Mêmes identifiants que le journal ABC (ex-abc.js) et l'atelier Orthophonie (ex-ortho.js) ; le test vérifie qu'ils restent les mêmes.
@@ -64,6 +65,12 @@ const huitSemaines = (day) => [...new Set(Array.from({ length: SEMAINES }, (_, i
 export const bornes = (day) => ({ debut: decaler(day, -(PERIODE - 1)), fin: day, avantDebut: decaler(day, -(2 * PERIODE - 1)), avantFin: decaler(day, -PERIODE) });
 const quand = (item, b) => (item.day >= b.debut && item.day <= b.fin ? 'maintenant' : (item.day >= b.avantDebut && item.day <= b.avantFin ? 'avant' : null));
 
+// 11.11 : comparer n'a de sens que si la famille notait déjà pendant TOUTE la période d'avant. Sinon l'installation de l'application se lisait
+// comme une hausse. Chaque carnet a son propre début : le journal ABC, le carnet de tous les jours, les mots dits.
+const notaitDeja = (lignes, b) => liste(lignes).some((ligne) => ligne && !ligne.deleted && jourOuNul(ligne.day) && ligne.day <= b.avantDebut);
+// Une fiche faite avant la 11.11 ne le dit pas : sans rien avant, on ne compare pas ; sinon elle se lit comme avant.
+const lireCompare = (value, sinon) => (typeof value === 'boolean' ? value : sinon);
+
 // « plus », « autant », « moins » : des mots, jamais une note. Sous 3 de chaque côté, on ne compare pas.
 export function comparer(maintenant, avant, { minimum = 3 } = {}) {
   if (maintenant === null || avant === null || maintenant === undefined || avant === undefined) return 'inconnu';
@@ -73,9 +80,10 @@ export function comparer(maintenant, avant, { minimum = 3 } = {}) {
   return ecart > 0 ? 'plus' : 'moins';
 }
 
-// Réponses de la famille « Avez-vous pu faire le plan aujourd'hui ? », depuis le jour du plan. Les jours sans réponse ne sont pas comptés.
+// Réponses de la famille « Avez-vous pu faire le plan aujourd'hui ? », depuis le jour où elle a reçu ce plan (11.11 ; avant, le jour où il a été préparé).
+// Les jours sans réponse ne sont pas comptés.
 export function comptePlan(plan, reponses, day) {
-  const depuis = jourOuNul(plan?.day);
+  const depuis = jourOuNul(plan?.recu) || jourOuNul(plan?.day);
   if (!depuis) return null;
   const out = { depuis, oui: 0, peu: 0, non: 0 };
   for (const [jour, reponse] of Object.entries(objet(reponses))) {
@@ -139,6 +147,7 @@ export function detailPsy({ abcLogs = [], carnet = [], plan = null, reponses = n
     avant: { n: avant.length, jours: new Set(avant.map((log) => log.day)).size, remplace: avant.filter(remplace).length, carnet: la.moment_difficile, nuits: la.sommeil_dur, sante: la.sante },
     comportements: COMPORTEMENTS.map((id) => comportementDe(id, maintenant, avant)),
     moments, lieux,
+    compare: { abc: notaitDeja(logs, b), carnet: notaitDeja(carnet, b) },
     ...(compte ? { plan: compte } : {}),
   });
 }
@@ -163,7 +172,9 @@ export function lireDetailPsy(raw) {
       remplace: comptes(row.remplace, REMPLACEMENTS), famille: comptes(row.famille, LECTURES),
     }];
   }).sort((a, b) => b.n - a.n || COMPORTEMENTS.indexOf(a.id) - COMPORTEMENTS.indexOf(b.id));
-  return { v: 1, semaines, maintenant: periodePsy(raw.maintenant), avant: periodePsy(raw.avant), comportements, moments: comptes(raw.moments, MOMENTS), lieux: comptes(raw.lieux, LIEUX), ...lirePlan(raw.plan) };
+  const avant = periodePsy(raw.avant);
+  const compare = { abc: lireCompare(raw.compare?.abc, avant.n > 0), carnet: lireCompare(raw.compare?.carnet, avant.carnet + avant.nuits + avant.sante > 0) };
+  return { v: 1, semaines, maintenant: periodePsy(raw.maintenant), avant, compare, comportements, moments: comptes(raw.moments, MOMENTS), lieux: comptes(raw.lieux, LIEUX), ...lirePlan(raw.plan) };
 }
 
 // ---------- Espace orthophoniste ----------
@@ -178,9 +189,10 @@ function periodeOrtho(entrees, mots) {
 
 export function detailOrtho({ entrees = [], seances = [], orthoLogs = [], mots = new Map(), journal = true, avecMots = true, langue = '', plan = null, reponses = null, day }) {
   const b = bornes(day);
-  const lignes = liste(entrees).filter((e) => e && jourOuNul(e.day) && e.day <= day && Array.isArray(e.wordIds));
+  const toutes = liste(entrees).filter((e) => e && jourOuNul(e.day) && e.day <= day && Array.isArray(e.wordIds));
+  // 11.11 : une phrase relue avec ▶ n'ajoute ni message ni mot (compte-messages.js).
+  const { messages: lignes, phrases: phrasesDites } = trierMessages(toutes);
   const maintenant = lignes.filter((e) => quand(e, b) === 'maintenant');
-  const enfant = maintenant.filter((e) => e.source === 'enfant');
   const canon = (id) => mots.get(id)?.id || id;
   const fonctions = {}; const comptesMots = new Map(); const types = {};
   for (const e of maintenant) {
@@ -193,10 +205,11 @@ export function detailOrtho({ entrees = [], seances = [], orthoLogs = [], mots =
   }
   for (const { role } of comptesMots.values()) if (TYPES_MOTS.includes(role)) plus(types, role);
   const connus = [...comptesMots].filter(([, mot]) => !mot.famille);
-  // « Nouveau » n'a de sens que si le journal existait déjà avant ces 28 jours.
-  const dejaDits = new Set(lignes.filter((e) => e.source === 'enfant' && e.day < b.debut).flatMap((e) => e.wordIds.map(canon)));
+  // « Nouveau » n'a de sens que si le journal existait déjà avant ces 28 jours, et depuis assez longtemps (11.11).
+  const compare = notaitDeja(toutes, b);
+  const dejaDits = new Set(toutes.filter((e) => e.source === 'enfant' && e.day < b.debut).flatMap((e) => e.wordIds.map(canon)));
   const nouveaux = [...comptesMots.keys()].filter((id) => !dejaDits.has(id));
-  const phrases = enfant.filter((e) => e.mode === 'phrase').map((e) => e.wordIds.length);
+  const phrases = phrasesDites.filter((e) => e.source === 'enfant' && quand(e, b) === 'maintenant').map((e) => e.wordIds.length); // deux images au moins
   const notes = liste(orthoLogs).filter((log) => log && jourOuNul(log.day) && log.day <= day && log.day >= b.avantDebut); // 56 jours : on ne travaille pas un son tous les jours
   const situations = {}; const sons = new Map();
   for (const log of notes) {
@@ -210,14 +223,14 @@ export function detailOrtho({ entrees = [], seances = [], orthoLogs = [], mots =
   }
   const compte = comptePlan(plan, reponses, day);
   return lireDetailOrtho({
-    v: 1, journal: journal === true, langue,
+    v: 1, journal: journal === true, langue, compare, sansRelecture: true,
     semaines: huitSemaines(day).map((week) => ({ week, ...periodeOrtho(lignes.filter((e) => weekKeyOfDay(e.day) === week), mots) })),
     maintenant: periodeOrtho(maintenant, mots),
     avant: periodeOrtho(lignes.filter((e) => quand(e, b) === 'avant'), mots),
     fonctions, situations, types,
     mots: {
       famille: comptesMots.size - connus.length,
-      nouveaux: dejaDits.size ? nouveaux.length : null,
+      nouveaux: compare && dejaDits.size ? nouveaux.length : null,
       top: avecMots ? connus.sort((x, y) => y[1].n - x[1].n || (x[0] < y[0] ? -1 : 1)).slice(0, MOTS_MAX).map(([id, mot]) => ({ id, n: mot.n })) : [],
     },
     phrases: { n: phrases.length, moyenne: moyenne(phrases), max: phrases.length ? Math.max(...phrases) : null },
@@ -253,14 +266,17 @@ export function lireDetailOrtho(raw) {
   });
   const phrases = objet(raw.phrases);
   const n = ent(phrases.n);
+  const avant = lirePeriodeOrtho(raw.avant);
+  const compare = lireCompare(raw.compare, avant.enfant + avant.adulte > 0);
   return {
-    v: 1, journal: raw.journal === true, langue: LANGUES.includes(raw.langue) ? raw.langue : null,
+    v: 1, journal: raw.journal === true, langue: LANGUES.includes(raw.langue) ? raw.langue : null, compare,
+    sansRelecture: raw.sansRelecture === true, // faux : fiche d'avant la 11.11, où une phrase relue avec ▶ comptait comme un message
     semaines: liste(raw.semaines).slice(-SEMAINES).flatMap((row) => (row && WEEK_RE.test(String(row.week)) ? [{ week: row.week, ...lirePeriodeOrtho(row), jours: ent(row.jours, 7) }] : [])),
-    maintenant: lirePeriodeOrtho(raw.maintenant), avant: lirePeriodeOrtho(raw.avant),
+    maintenant: lirePeriodeOrtho(raw.maintenant), avant,
     fonctions: paires(raw.fonctions, FONCTIONS_MOTS, ['enfant', 'adulte']),
     situations: paires(raw.situations, SITUATIONS, ['seul', 'aide']),
     types: comptes(raw.types, TYPES_MOTS),
-    mots: { famille: ent(mots.famille, 9999), nouveaux: mots.nouveaux === null || mots.nouveaux === undefined ? null : ent(mots.nouveaux, 9999), top: [...top].map(([id, nombre]) => ({ id, n: nombre })) },
+    mots: { famille: ent(mots.famille, 9999), nouveaux: !compare || mots.nouveaux === null || mots.nouveaux === undefined ? null : ent(mots.nouveaux, 9999), top: [...top].map(([id, nombre]) => ({ id, n: nombre })) },
     phrases: { n, moyenne: n ? nombreOuNul(phrases.moyenne, 64) : null, max: n ? nombreOuNul(phrases.max, 64) : null },
     sons, mesures, ...lirePlan(raw.plan),
   };

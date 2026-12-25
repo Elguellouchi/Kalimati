@@ -440,7 +440,7 @@ test('L X-e2e g — cabinet : importer une fiche avec résumé et envoyer un pla
   const pending = page.waitForEvent('download');
   await page.locator('.cab-plan-send').click();
   const download = await pending;
-  expect(download.suggestedFilename()).toMatch(/^plan-KALI-7Q4M-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^plan-KALI-7Q4M-\d{4}-\d{2}-\d{2}-(psy|ortho)\.json$/);
   const plan = JSON.parse(readFileSync(await download.path(), 'utf8'));
   expect(plan.kind).toBe('kalimati-plan');
   expect(plan.focus).toEqual([{ goalId: 'D.1', freq: '1_jour', place: 'maison', since: today }]);

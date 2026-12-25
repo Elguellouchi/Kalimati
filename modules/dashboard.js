@@ -192,7 +192,7 @@ function weeklyTrendChart(all) {
 // Le chiffre est le nombre de mots dits par l'enfant (source « enfant ») depuis lundi.
 // La courbe verte s'arrête à aujourd'hui, la semaine dernière (lundi → dimanche) est en gris clair derrière.
 function weekCard(logs, lang) {
-  const { mots: weekNumber, avant: lastNumber, parJour: thisWeek, parJourAvant: previousWeek, recul } = semaineDesMots(logs, dayKey());
+  const { mots: weekNumber, avant: lastNumber, parJour: thisWeek, parJourAvant: previousWeek, recul, comparable } = semaineDesMots(logs, dayKey());
   const diff = weekNumber - lastNumber;
   const plural = (n) => (n > 1 ? 's' : '');
   const compare = diff > 0
@@ -223,7 +223,7 @@ function weekCard(logs, lang) {
     h('p', { class: 'week-line' },
       h('strong', { class: 'week-number' }, formatNumber(weekNumber, lang)),
       h('span', {}, ` mot${plural(weekNumber)} dit${plural(weekNumber)} cette semaine`)),
-    h('p', { class: 'week-compare' }, compare),
+    comparable ? h('p', { class: 'week-compare' }, compare) : null, // 11.11 : la semaine dernière n'était pas encore notée en entier
     h('div', { class: 'week-chart' },
       svgNode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Mots dits par l’enfant cette semaine, depuis lundi">
         <polyline class="week-last" points="${greyLine}" fill="none" stroke="#C9C9C4" stroke-width="2" stroke-linejoin="round"/>

@@ -91,7 +91,7 @@ function writeWord(list, { id, tag, day, who }, text) {
 
 // Lot AL (A21-40) : une fenêtre d'adulte (carnet, objectifs, fiches). Deux touchers n'en ouvrent qu'une, Échap la ferme.
 // `avantFermer()` garde ce qui est encore tapé ; s'il rend false, la fenêtre reste ouverte une fois pour montrer le message.
-// Rend { overlay, close, quitter, deja } : close() ferme tout de suite, quitter() garde d'abord la saisie.
+// Rend { overlay, close, quitter, deja } : close() ferme tout de suite, quitter() garde d'abord la saisie. `deja` : rien à dessiner (déjà ouverte, ou cadenas fermé).
 export function fenetreAdulte({ cls, nom, label, lang, avantFermer = null, surFond = true }) {
   const existing = document.querySelector(`[data-fenetre="${nom}"]`);
   if (existing) {
@@ -100,6 +100,8 @@ export function fenetreAdulte({ cls, nom, label, lang, avantFermer = null, surFo
   }
   const prevFocus = document.activeElement;
   const overlay = h('div', { class: cls, role: 'dialog', 'aria-modal': 'true', 'aria-label': label, dir: dirOf(lang), 'data-fenetre': nom });
+  // 11.11 : la langue est lue avant d'ouvrir. Si le cadenas s'est refermé pendant ce temps, l'écran est à l'enfant : rien ne s'ouvre.
+  if (!document.body.classList.contains('parent')) return { overlay, close: () => {}, quitter: () => {}, deja: true };
   let refused = false;
   const onHide = () => { if (document.hidden && avantFermer) void avantFermer(); }; // application quittée : le mot tapé est gardé
   const close = () => {

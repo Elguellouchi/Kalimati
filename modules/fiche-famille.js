@@ -12,7 +12,7 @@ import { validateUtteranceLogEntry } from './utterance-log.js';
 import { resolveWordCards } from './utterance-stats.js';
 import { validateMeasureSession, calculateMeasureSummary } from './measure-session.js';
 import { detailPsy, detailOrtho } from './fiche-detail.js';
-import { PRO_PLANS_KEY, PRO_ANSWERS_KEY, normalizePlansPro, normalizeReponsesPro } from './plan-pro.js';
+import { PRO_PLANS_KEY, PRO_ANSWERS_KEY, normalizePlansPro, normalizeReponsesPro, planProVide } from './plan-pro.js';
 import { dayKey } from './util.js';
 
 export const FICHE_POUR_KEY = 'ficheFor';
@@ -80,8 +80,10 @@ export async function detailsPourLaFiche({ pour, avecMots = true, abcLogs, ortho
   const [plansBruts, reponsesBrutes, langue] = await db.getSettings([PRO_PLANS_KEY, PRO_ANSWERS_KEY, 'lang']);
   const plans = normalizePlansPro(plansBruts);
   const reponses = normalizeReponsesPro(reponsesBrutes);
+  // 11.11 : des objectifs seuls ne posent pas de question par jour ; les réponses d'un ancien plan ne sont pas comptées pour eux.
+  const quiQuestionne = (role) => (plans[role] && !planProVide(role, plans[role].pro) ? plans[role] : null);
   const out = {};
-  if (choix !== 'ortho') out.psy = detailPsy({ abcLogs, carnet, plan: plans.psy, reponses: reponses.psy, day });
-  if (choix !== 'psy') out.ortho = await detailsOrtho({ avecMots, orthoLogs, plan: plans.ortho, reponses: reponses.ortho, langue, day });
+  if (choix !== 'ortho') out.psy = detailPsy({ abcLogs, carnet, plan: quiQuestionne('psy'), reponses: reponses.psy, day });
+  if (choix !== 'psy') out.ortho = await detailsOrtho({ avecMots, orthoLogs, plan: quiQuestionne('ortho'), reponses: reponses.ortho, langue, day });
   return out;
 }

@@ -2,17 +2,17 @@
 // Rôle : Lot X — petit fichier « plan » entre le cabinet et la famille (objectifs de période + fiches).
 // Version : v10.93 (Lot X, L X-14) ; v11.09 (Lot AM) : version 2 du plan, seulement quand un professionnel ajoute un soutien ou un exercice.
 // Dépendances : goals.js, focus-goals.js, tips-cards.js, plan-pro.js, fiche-detail.js, util.js (dates).
-// API exportée : PLAN_KIND, PLAN_VERSION, PLAN_VERSION_PRO, buildPlan, readPlan, planFileName, applyPlanLists.
+// API exportée : PLAN_KIND, PLAN_VERSION, PLAN_VERSION_PRO, buildPlan, readPlan, planFileName, roleDuNom, applyPlanLists.
 // État partagé : aucun.
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-x.mjs, tools/test-lot-al-a18.mjs.
+// Tests : tools/test-lot-x.mjs, tools/test-lot-al-a18.mjs, tools/test-relecture-11.11.mjs.
 // Aucun texte libre n'est accepté : uniquement des identifiants vérifiés (objectif, fréquence, lieu, fiche).
 
 import { GOALS } from './goals.js';
 import { FOCUS_FREQ, FOCUS_PLACE, MAX_FOCUS, MAX_PINNED, normalizeFocus, normalizePinned, activeFocus, activePinned } from './focus-goals.js';
 import { TIP_IDS } from './tips-cards.js';
 import { addDays, dayKey } from './util.js';
-import { lirePlanPro, planProVide } from './plan-pro.js';
+import { lirePlanPro, planProVide, dateAVenir } from './plan-pro.js';
 import { ROLES_PRO } from './fiche-detail.js';
 
 export const PLAN_KIND = 'kalimati-plan';
@@ -38,7 +38,9 @@ export function buildPlan({ focus = [], pinned = [], day, par = null, pro = null
     .map((item) => item.tipId)
     .filter((id) => TIPS.has(id))
     .slice(0, MAX_PINNED);
-  if (ROLES_PRO.includes(par) && !planProVide(par, pro)) return { kind: PLAN_KIND, v: PLAN_VERSION_PRO, day, par, focus: focusOut, pinned: pinnedOut, pro: lirePlanPro(par, pro) };
+  // 11.11 : une date « Refaire le point » compte comme un ajout, dès qu'il y a un objectif ou un conseil avec elle.
+  const ajout = ROLES_PRO.includes(par) ? lirePlanPro(par, dateAVenir(pro, day) ? pro : { ...pro, revoir: undefined }) : {};
+  if (Object.keys(ajout).length && (!planProVide(par, ajout) || focusOut.length || pinnedOut.length)) return { kind: PLAN_KIND, v: PLAN_VERSION_PRO, day, par, focus: focusOut, pinned: pinnedOut, pro: ajout };
   return { kind: PLAN_KIND, v: PLAN_VERSION, day, focus: focusOut, pinned: pinnedOut };
 }
 
@@ -82,11 +84,15 @@ export function readPlan(input) {
   return { kind: PLAN_KIND, v: PLAN_VERSION, day: raw.day, focus, pinned };
 }
 
-export function planFileName(code, day) {
+// 11.11 : le nom dit aussi quel professionnel envoie le plan. Un plan d'objectifs seuls reste en version 1, que tous les téléphones lisent :
+// il ne peut rien porter de plus à l'intérieur. Sans ce nom, il enlevait les objectifs de l'autre professionnel.
+export function planFileName(code, day, par = null) {
   const cleanCode = /^KALI-[A-HJ-NP-Z2-9]{4}$/.test(String(code || '')) ? String(code) : 'KALI-XXXX';
   const cleanDay = validDay(day) ? day : dayKey(); // Lot AL (A11-36) : le jour du téléphone, pas celui de Londres
-  return `plan-${cleanCode}-${cleanDay}.json`;
+  return `plan-${cleanCode}-${cleanDay}${ROLES_PRO.includes(par) ? `-${par}` : ''}.json`;
 }
+// Les téléphones renomment un fichier reçu deux fois : « …-ortho (1).json », « …-ortho-1.json ».
+export const roleDuNom = (name) => /^plan-KALI-[A-Z0-9]{4}-\d{4}-\d{2}-\d{2}-(psy|ortho)(?![a-z])/i.exec(String(name || ''))?.[1].toLowerCase() || null;
 
 // Applique un plan aux réglages locaux : il remplace les actifs, avec suppressions douces pour la synchro.
 // Lot AL (A18-18) : une liste vide dans le plan ne touche à rien. Une fiche conseil envoyée seule n'enlève plus les objectifs en cours.

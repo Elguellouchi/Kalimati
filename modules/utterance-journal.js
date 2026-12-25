@@ -401,7 +401,8 @@ export function utteranceJournalScreen(nav) {
       h('h3', {}, 'Exporter la période'),
       h('div', { class: 'utterance-export-actions' }, csvButton, pdfButton),
       exportStatus),
-    h('div', { class: 'utterance-section' }, h('h3', {}, 'Résumé de la période'), counts),
+    h('div', { class: 'utterance-section' }, h('h3', {}, 'Résumé de la période'), counts,
+      h('p', { class: 'note' }, 'Relire une phrase avec ▶ juste après l’avoir faite n’ajoute pas de message.')), // 11.11
     h('div', { class: 'utterance-columns' },
       h('section', { class: 'utterance-panel' }, h('h3', {}, 'Mots les plus dits — enfant'), childTop),
       h('section', { class: 'utterance-panel' }, h('h3', {}, 'Mots les plus dits — modèle'), modelTop),

@@ -28,7 +28,7 @@
 // Tests : tools/test-lot-al-a02.mjs, tools/test-lot-al-a04.mjs, tools/test-lexique.mjs.
 import { mergeCarnet } from './carnet.js';
 import { normalizeFocus, normalizePinned, mergeById as mergeFocusById } from './focus-goals.js';
-import { normalizeFollowup } from './followup-schema.js';
+import { completerDetails, normalizeFollowup } from './followup-schema.js';
 import { GRID_SIZES } from './grid-layout.js';
 import { LANGS } from './languages.js';
 
@@ -226,7 +226,8 @@ const MAX_SNAPSHOTS = 400;
 function cleanSnapshots(record) {
   const byDay = new Map();
   for (const raw of Array.isArray(record && record.snapshots) ? record.snapshots : []) {
-    try { const card = normalizeFollowup(raw); byDay.set(card.day, card); } catch { continue; /* fiche illisible : laissée de côté, les autres sont gardées */ }
+    // 11.11 : deux fiches du même jour (une pour le psychologue, une pour l'orthophoniste) se complètent, comme à la réception (followup-schema.js).
+    try { const card = normalizeFollowup(raw); byDay.set(card.day, completerDetails(card, byDay.get(card.day))); } catch { continue; /* fiche illisible : laissée de côté, les autres sont gardées */ }
   }
   return byDay;
 }
@@ -236,8 +237,8 @@ export function fusionnerFiches(local, recu) {
   if (!readable(recu)) return readable(local) ? local : null;
   const snapshots = cleanSnapshots(recu);
   const base = readable(local) ? local : null;
-  // Les fiches du téléphone sont gardées telles quelles ; celles du fichier ne remplissent que les jours absents.
-  for (const card of (base && Array.isArray(base.snapshots) ? base.snapshots : [])) if (card && card.day) snapshots.set(card.day, card);
+  // Les fiches du téléphone sont gardées ; celles du fichier remplissent les jours absents et, le même jour, le détail que la fiche du téléphone n'a pas.
+  for (const card of (base && Array.isArray(base.snapshots) ? base.snapshots : [])) if (card && card.day) snapshots.set(card.day, completerDetails(card, snapshots.get(card.day)));
   const list = [...snapshots.values()].sort((a, b) => String(a.day).localeCompare(String(b.day))).slice(-MAX_SNAPSHOTS);
   const days = [base && base.createdDay, recu.createdDay].filter(filled).sort();
   const updated = [base && base.updatedDay, recu.updatedDay].filter(filled).sort();

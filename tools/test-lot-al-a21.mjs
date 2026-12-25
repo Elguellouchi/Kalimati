@@ -55,7 +55,7 @@ const egal = (x, s) => {
 const def = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
 def('window', globalThis); def('Node', Node); def('Element', Element); def('HTMLElement', Element); def('DocumentFragment', class extends Node {}); def('Document', class {});
 Object.assign(globalThis, ecouteurs());
-const body = new Element('body');
+const body = new Element('body'); body.className = 'parent'; // cadenas ouvert : une fenêtre d'adulte ne s'ouvre plus sans lui (11.11)
 def('document', Object.assign(ecouteurs(), { body, documentElement: new Element('html'), head: new Element('head'), hidden: false, visibilityState: 'visible', activeElement: null, createElement: (t) => new Element(t), createElementNS: (n, t) => new Element(t), createTextNode: texteDe, importNode: (n) => n, createTreeWalker: () => ({ nextNode: () => null }), querySelector: (s) => body.querySelector(s), querySelectorAll: (s) => body.querySelectorAll(s), getElementById: () => null }));
 def('DOMParser', class { parseFromString() { const svg = new Element('svg'); svg.nodeName = 'svg'; return { documentElement: svg, querySelector: () => null }; } });
 def('MutationObserver', class { observe() {} disconnect() {} takeRecords() { return []; } }); def('NodeFilter', {});

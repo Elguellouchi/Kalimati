@@ -5,7 +5,7 @@
 //   tips-cards.js, brief-i18n.js, plan-draft.js, cabinet-plan.js, cabinet-plan-ajout.js, cabinet-espaces.js, section-i18n.js (titres des objectifs).
 // API exportée : planPanel, forgetPlanDraft, movePlanDraft.
 // État partagé : réglage IndexedDB « cabinetPlanDrafts ». Journal : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-aa.mjs, tools/test-lot-al-a07.mjs, tools/e2e/lot-aa-manques.spec.mjs.
+// Tests : tools/test-lot-aa.mjs, tools/test-lot-al-a07.mjs, tools/test-relecture-11.11.mjs, tools/e2e/lot-aa-manques.spec.mjs.
 // Aucun texte libre : seulement des objectifs, fréquences, lieux et fiches connus.
 
 import * as db from '../db.js';
@@ -39,7 +39,8 @@ const dayOfStamp = (stamp) => {
 };
 const variantOf = (lang, script) => (lang === 'ar' ? 'ar' : (lang === 'dr' ? (script === 'latin' ? 'dr' : 'dr-ar') : 'fr'));
 
-export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
+// `langue` : celle de la famille, lue dans sa dernière fiche pour l'orthophoniste (cabinet.js). Elle décide des sons proposés.
+export function planPanel({ code, latest = null, lang = 'fr', langue = latest?.ortho?.detail?.langue || null } = {}) {
   const script = getDarijaScript();
   const t = (key, vars) => briefT(key, lang, script, vars);
   const variant = variantOf(lang, script);
@@ -190,6 +191,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
   };
 
   const paint = () => {
+    sendBox.dispatchEvent(new Event('plan-change')); // 11.11 : la note sous « Envoyer » suit chaque choix
     if (state.busy) {
       body.replaceChildren(skeleton(2, t('planPrepare')));
       return;
@@ -260,7 +262,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
       state.source === 'draft' && fromFiche().source === 'fiche'
         ? h('button', { type: 'button', class: 'btn ghost tiny cab-plan-again', 'data-lotaa': 'plan-fiche-again', onclick: takeFiche }, t('planFicheAgain'))
         : null,
-      ajoutDuPlan({ role: espaceOuvert(), pro: state.pro[espaceOuvert()] || {}, changer: changerPro }), // Lot AM : d'abord ce qui est propre au métier
+      ajoutDuPlan({ role: espaceOuvert(), pro: state.pro[espaceOuvert()] || {}, changer: changerPro, langue }), // Lot AM : d'abord ce qui est propre au métier
       h('h4', {}, t('periodTitle')),
       h('div', { class: 'cab-plan-list' }, selected.length
         ? selected
@@ -293,7 +295,7 @@ export function planPanel({ code, latest = null, lang = 'fr' } = {}) {
       state.pro = draft?.pro || {};
       state.busy = false;
       loaded = true;
-      if (expanded) paint();
+      if (expanded) paint(); else sendBox.dispatchEvent(new Event('plan-change'));
     } catch (error) {
       warn('plan_draft_read_failed', error);
       state.busy = false;

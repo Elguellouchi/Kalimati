@@ -176,6 +176,8 @@ test('L AM-e2e c — le plan revient : le psychologue et l’orthophoniste ajout
   await expect(panneau.locator('.esp-case[data-id="bruit"]')).toBeDisabled(); // deux au plus
   await panneau.getByLabel('À noter dans le journal pendant 14 jours').selectOption('refusal');
   const envoyer = async () => { const attente = page.waitForEvent('download'); await panneau.locator('.cab-plan-send').click(); return JSON.parse(readFileSync(await (await attente).path(), 'utf8')); };
+  // 11.11 : le professionnel sait que ce plan ne s'ouvre pas dans une ancienne version.
+  await expect(panneau.locator('.cab-plan-version')).toContainText('Ce plan s’ouvre avec Kalimati 11.09 ou plus récent.');
   const planPsy = await envoyer();
   expect(planPsy).toMatchObject({ v: 2, par: 'psy', pro: { message: 'break', avant: ['petits_pas', 'choix'], observer: 'refusal' } });
 

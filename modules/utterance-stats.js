@@ -1,12 +1,13 @@
 // utterance-stats.js — comptes du journal « Mots dits » : totaux, mots fréquents, non-dits, semaines et CSV.
 // v10.62 : en-tête de documentation ajouté.
-// Dépendances : ./intl-format.js, ./utterance-log.js, ./languages.js, ./lot-l-i18n.js, ./phrase-enfant.js, ./error-log.js.
+// Dépendances : ./intl-format.js, ./utterance-log.js, ./compte-messages.js, ./languages.js, ./lot-l-i18n.js, ./phrase-enfant.js, ./error-log.js.
 // API exportée : periodBounds, resolveWordCards, functionsReadable, weeklyUtteranceBars, calculateUtteranceStats, utteranceExportRows, buildUtteranceCsv.
 // État partagé : aucun.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (journal_phrase_failed, sans aucun mot).
-// Tests : tools/test-i18n-csv.mjs, tools/test-utterance-log.mjs.
+// Tests : tools/test-i18n-csv.mjs, tools/test-utterance-log.mjs, tools/test-relecture-11.11.mjs.
 import { localeFor } from './intl-format.js';
 import { validateUtteranceLogEntry } from './utterance-log.js';
+import { trierMessages } from './compte-messages.js';
 import { cardWord, formatDarijaText, getDarijaScript } from './languages.js';
 import { LOT_L_TEXT, lotLText } from './lot-l-i18n.js';
 import { phraseDesCartes } from './phrase-enfant.js';
@@ -132,11 +133,9 @@ function tallyPeriod(periodEntries, resolved) {
   const counts = new Map();
   const functions = Object.fromEntries(FUNCTION_ORDER.map((name) => [name, 0]));
   let cards = 0;
-  let phrases = 0;
   let occurrences = 0;
   for (const entry of periodEntries) {
     if (entry.mode === 'carte') cards += 1;
-    else phrases += 1;
     for (const wordId of entry.wordIds) {
       counts.set(wordId, (counts.get(wordId) || 0) + 1);
       const { fonction } = wordDetails(wordId, resolved);
@@ -144,7 +143,7 @@ function tallyPeriod(periodEntries, resolved) {
       occurrences += 1;
     }
   }
-  return { counts, functions, cards, phrases, occurrences };
+  return { counts, functions, cards, occurrences };
 }
 
 function topWordsOf(counts, resolved, byLabel) {
@@ -169,17 +168,19 @@ function unusedWordsOf(sourceEntries, endDay, cutoffDay, resolved, byLabel) {
 }
 
 function summarizeSource(entries, source, startDay, endDay, cutoffDay, resolved, lang = 'fr') {
+  // 11.11 : les messages d'abord. Une phrase relue avec ▶ n'ajoute ni message ni mot ; la ligne « Phrases » dit combien ont été faites.
+  const inPeriod = (entry) => (startDay === null || entry.day >= startDay) && entry.day <= endDay;
   const sourceEntries = entries.filter((entry) => entry.source === source);
-  const periodEntries = sourceEntries.filter((entry) => (
-    (startDay === null || entry.day >= startDay) && entry.day <= endDay
-  ));
+  const sorted = trierMessages(sourceEntries);
+  const periodEntries = sorted.messages.filter(inPeriod);
+  const phrases = sorted.phrases.filter(inPeriod).length;
   const previousIds = new Set();
   if (startDay) {
     for (const entry of sourceEntries) {
       if (entry.day < startDay) for (const wordId of entry.wordIds) previousIds.add(wordId);
     }
   }
-  const { counts, functions, cards, phrases, occurrences } = tallyPeriod(periodEntries, resolved);
+  const { counts, functions, cards, occurrences } = tallyPeriod(periodEntries, resolved);
   const newWords = [...counts.keys()].filter((wordId) => !previousIds.has(wordId)).length;
   const byLabel = labelSorter(resolved, lang);
   return {
@@ -201,7 +202,7 @@ export function weeklyUtteranceBars(entries, date = new Date()) {
   const weekday = currentMonday.getDay();
   currentMonday.setDate(currentMonday.getDate() + (weekday === 0 ? -6 : 1 - weekday));
   const monday = dayKey(currentMonday);
-  const childEntries = entries.filter((entry) => entry.source === 'enfant');
+  const childEntries = trierMessages(entries.filter((entry) => entry.source === 'enfant')).messages;
 
   return Array.from({ length: 8 }, (_, index) => {
     const startDay = shiftDay(monday, -7 * (7 - index));

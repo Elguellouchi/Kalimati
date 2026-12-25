@@ -1,14 +1,15 @@
 // cabinet-plan-ajout.js — Lot AM (v11.09) : dans le plan pour la famille, ce que le psychologue ou l'orthophoniste ajoute aux objectifs et aux fiches conseils.
-// Dépendances : util.js, plan-pro.js, fiche-detail.js, mots-connus.js, error-log.js.
+// Dépendances : util.js, plan-pro.js, fiche-detail.js, mots-connus.js, ortho-sons.js, error-log.js.
 // API exportée : ajoutDuPlan.
 // État partagé : aucun (le panneau du plan garde les choix, plan-draft.js les range).
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (table des mots illisible).
-// Tests : tools/test-lot-am.mjs, tools/e2e/lot-am-espaces.spec.mjs.
+// Tests : tools/test-lot-am.mjs, tools/test-relecture-11.11.mjs, tools/e2e/lot-am-espaces.spec.mjs.
 // Aucun champ libre envoyé : des choix dans des listes fermées. La case de recherche sert à trouver un mot, son texte ne part pas.
 import { h, dayKey } from './util.js';
-import { AIDES_APRES, AIDES_AVANT, FOIS, JOURS_OBSERVES, MAX_AIDES, MAX_MOTS, MESSAGES, MINUTES, REVOIR_SEMAINES, planProT } from './plan-pro.js';
+import { AIDES_APRES, AIDES_AVANT, FOIS, JOURS_OBSERVES, MAX_AIDES, MAX_MOTS, MESSAGES, MINUTES, REVOIR_SEMAINES, dateAVenir, planProT } from './plan-pro.js';
 import { COMPORTEMENTS, PLACES_SON, SONS, decaler } from './fiche-detail.js';
 import { chargerMotsConnus, nomDuMot } from './mots-connus.js';
+import { placesDuSon, sonsTravailles } from './ortho-sons.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 
 const texte = (cle) => planProT(cle);
@@ -38,7 +39,7 @@ function cases(titre, ids, prefixe, choisies, changer) {
 
 const choixRevoir = (pro, changer) => {
   const options = [['', 'Sans date'], ...REVOIR_SEMAINES.map((n) => [n, `Dans ${n} semaines`])];
-  const jour = pro.revoir;
+  const jour = dateAVenir(pro, dayKey());
   if (jour) options.splice(1, 0, ['garde', `Fixé au ${jour.slice(8)}/${jour.slice(5, 7)}`]);
   return liste('Refaire le point', options, jour ? 'garde' : '', (value) => {
     if (value !== 'garde') changer({ revoir: value ? decaler(dayKey(), 7 * Number(value)) : undefined });
@@ -88,24 +89,42 @@ function motsAMontrer(pro, changer) {
   return box;
 }
 
-function ajoutOrtho(pro, changer) {
+// 11.11 : seulement les sons et les places qui ont des mots dans l'atelier de la famille. Sa langue est dans la dernière fiche ; sans fiche, tout est proposé, avec une note.
+function sonATravailler(pro, changer, langue) {
   const son = pro.son || null;
-  const changerSon = (morceau) => changer({ son: { son: SONS[0], place: 'debut', fois: 3, min: 5, ...son, ...morceau } });
+  const sons = langue ? sonsTravailles(langue) : SONS;
+  const absent = Boolean(son) && !sons.includes(son.son); // un choix gardé avant : montré tel qu'il est, jamais caché
+  const changerSon = (morceau) => changer({ son: { son: sons[0], place: 'debut', fois: 3, min: 5, ...son, ...morceau } });
+  const choisirSon = (un) => {
+    const places = langue ? placesDuSon(un, langue) : PLACES_SON;
+    changerSon({ son: un, ...(son && !places.includes(son.place) ? { place: places[0] } : {}) });
+  };
+  const places = son ? [...new Set([...(langue && !absent ? placesDuSon(son.son, langue) : PLACES_SON), son.place])] : [];
+  const note = (texteDeLaNote) => h('p', { class: 'note esp-son-note' }, texteDeLaNote);
+  return [
+    sons.length || son ? liste('Son à travailler', [['', 'Aucun'], ...[...sons, ...(absent ? [son.son] : [])].map((un) => [un, un])], son?.son, (un) => (un ? choisirSon(un) : changer({ son: undefined }))) : null,
+    langue ? null : note('La langue de la famille n’est pas connue. En français, l’atelier n’a pas le son /f/. En darija, il n’a pas le son /p/. En arabe classique, il n’a pas encore de sons.'),
+    langue && !sons.length ? note('Cette famille utilise l’arabe classique. L’atelier Articulation n’y est pas encore ouvert : aucun son ne peut être proposé.') : null,
+    langue && sons.length && absent ? note('Ce son n’a pas de mot dans l’atelier, dans la langue de la famille. Choisissez-en un autre.') : null,
+    son ? h('div', { class: 'esp-choix-grille' },
+      liste('Place du son', places.map((id) => [id, majuscule(texte(`place_${id}`))]), son.place, (place) => changerSon({ place })),
+      liste('Fois par semaine', FOIS.map((n) => [n, String(n)]), son.fois, (fois) => changerSon({ fois: Number(fois) })),
+      liste('Minutes', MINUTES.map((n) => [n, String(n)]), son.min, (min) => changerSon({ min: Number(min) }))) : null,
+  ];
+}
+
+function ajoutOrtho(pro, changer, langue) {
   return [
     h('h4', {}, '🗣️ Exercice à la maison'),
     motsAMontrer(pro, changer),
-    liste('Son à travailler', [['', 'Aucun'], ...SONS.map((un) => [un, un])], son?.son, (un) => (un ? changerSon({ son: un }) : changer({ son: undefined }))),
-    son ? h('div', { class: 'esp-choix-grille' },
-      liste('Place du son', PLACES_SON.map((id) => [id, majuscule(texte(`place_${id}`))]), son.place, (place) => changerSon({ place })),
-      liste('Fois par semaine', FOIS.map((n) => [n, String(n)]), son.fois, (fois) => changerSon({ fois: Number(fois) })),
-      liste('Minutes', MINUTES.map((n) => [n, String(n)]), son.min, (min) => changerSon({ min: Number(min) }))) : null,
+    ...sonATravailler(pro, changer, langue),
     h('p', { class: 'note' }, 'Trois petites séances par semaine aident plus qu’une longue.'),
   ];
 }
 
-// `pro` : les choix de ce professionnel. `changer(morceau)` : le panneau garde le nouveau choix et se redessine.
-export function ajoutDuPlan({ role, pro = {}, changer }) {
+// `pro` : les choix de ce professionnel. `changer(morceau)` : le panneau garde le nouveau choix et se redessine. `langue` : celle de la famille, si une fiche la dit.
+export function ajoutDuPlan({ role, pro = {}, changer, langue = null }) {
   return h('div', { class: 'esp-ajout', 'data-role': role },
-    ...(role === 'psy' ? ajoutPsy(pro, changer) : ajoutOrtho(pro, changer)),
+    ...(role === 'psy' ? ajoutPsy(pro, changer) : ajoutOrtho(pro, changer, langue)),
     choixRevoir(pro, changer));
 }

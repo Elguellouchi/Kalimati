@@ -91,7 +91,9 @@ export async function mergeServerCard(record, card, serverSig = null) {
     if (sameCard(localSig, signature)) {
       if (!card.brief || local.brief) return { record, imported: false, inSync: true };
     } else if (!serverCardWins(local, card, { localSig, serverSig: signature, knownSig: record.synced?.[card.day] })) {
-      return { record, imported: false, inSync: false };
+      // 11.11 : la fiche du téléphone gagne, mais elle reprend le détail de l'autre métier que seul le serveur avait. Elle lui sera renvoyée complète.
+      const complete = completerDetails(local, card);
+      return { record: complete === local ? record : { ...record, snapshots: record.snapshots.map((snap) => (snap === local ? complete : snap)) }, imported: false, inSync: false };
     }
   }
   const next = mergeSnapshotIntoRecord(record, lacksBrief ? { ...card, brief: local.brief } : card);
