@@ -52,16 +52,20 @@ test('Parler dans les 15 langues : chaque mot rapide et chaque question sont dit
   let touches = 0; let avecDessin = 0;
   for (const lang of ['fr', 'dr', 'ar', 'en', 'es', 'de', 'it', 'pt', 'nl', 'tr', 'zh', 'shi', 'tzm', 'rif', 'zgh']) {
     await ouvrirParler(page, lang, { darijaScript: 'arabe' });
-    const deplier = () => page.evaluate(() => { document.querySelector('.talk-adult').open = true; }); // les questions sont dans « Options adultes », refermées après chaque question
-    await deplier();
-    const nombre = await page.locator('.rail-chip, .ask-pill').filter({ visible: true }).count();
-    expect(nombre, lang).toBeGreaterThan(0);
-    for (let i = 0; i < nombre; i += 1) {
-      await deplier();
-      const bouton = page.locator('.rail-chip, .ask-pill').filter({ visible: true }).nth(i);
+    // Sur un grand écran, les quatre questions sont dans « Options adultes », qui se referme après chaque question : on le rouvre à chaque fois.
+    const boutons = [];
+    for (const sorte of ['.ask-pill', '.rail-chip']) {
+      await page.evaluate(() => { document.querySelector('.talk-adult').open = true; });
+      const nombre = await page.locator(sorte).count();
+      for (let i = 0; i < nombre; i += 1) if (await page.locator(sorte).nth(i).isVisible()) boutons.push(page.locator(sorte).nth(i));
+    }
+    expect(boutons.length, lang).toBeGreaterThan(0);
+    for (const bouton of boutons) {
       const ecrit = await bouton.textContent();
-      await page.evaluate(() => { window.recuParLaVoix.length = 0; });
-      await bouton.click();
+      await expect(async () => {
+        await page.evaluate(() => { document.querySelector('.talk-adult').open = true; window.recuParLaVoix.length = 0; });
+        await bouton.click({ timeout: 1_500 });
+      }).toPass({ timeout: 15_000 });
       const recu = () => page.evaluate(() => [...window.recuParLaVoix]);
       // En français, quatre questions ne sont pas écrites et dites avec les mêmes mots ; en darija, un son enregistré peut dire tout ou un morceau.
       if (['fr', 'dr'].includes(lang)) await page.waitForTimeout(700); else await expect.poll(async () => (await recu()).join(' '), { message: lang }).toBe(commeDit(ecrit));
