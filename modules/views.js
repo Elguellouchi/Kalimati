@@ -163,7 +163,7 @@ export function createViews(app) { installerMissingVisual();
   function exploreActive() { return exploreUntil > Date.now(); }
   // Lot AL (A08-54) : seuls le contour de la grille, le bouton et la note changent. Avant, toute la page était
   // redessinée et effaçait ce que le parent était en train d'écrire dans les outils adulte.
-  const exploreText = (on) => (on ? `⏹ ${clinicT('exploreOn', state.lang)}` : `👁️ ${clinicT('explore', state.lang)}`);
+  const exploreText = (on) => (on ? `⏹ ${clinicT('exploreOn', state.lang)}` : clinicT('explore', state.lang)); // le texte porte déjà son 👁️
   function paintExplore() {
     const on = exploreActive();
     document.querySelector('.talk .grid')?.classList.toggle('exploring', on);

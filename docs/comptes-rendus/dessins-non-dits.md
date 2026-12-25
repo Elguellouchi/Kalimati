@@ -13,6 +13,7 @@ Le dessin est écrit dans le texte du bouton (« آه غلطت 🙈 »). L'appli
 - `speech.js` : la seule porte vers la voix du téléphone enlève les dessins, et la recherche d'un son ne les compte plus. Le fichier reste à 800 lignes.
 - Aucun son ne change.
 - « Oups » et « C'est une blague » : le dessin écrit à la fin du texte est enlevé dans les 15 langues, français compris, au masculin et au féminin. Le bouton montrait « 🙈 آه غلطت 🙈 », il montre « 🙈 آه غلطت ». Les mots n'ont pas changé.
+- Un seul autre bouton de Parler montrait deux fois son dessin : « 👁️ 👁️ Explorer 30 s », en mode adulte seulement, dans toutes les langues. Il n'en montre plus qu'un.
 - Par rapport au premier essai de correction : un nombre avec un dessin (« 3 🍎 ») garde la voix française, et une étape écrite par la famille avec un dessin reste dite en darija.
 
 ## Les cas voisins
