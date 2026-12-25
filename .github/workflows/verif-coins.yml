@@ -19,20 +19,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit chromium
-      - name: Images, version par version
+      - name: Diagnostic tifinagh
         run: |
           mkdir -p /tmp/images
-          for v in 11.10:3990b7b 11.11:98c9b5e 11.12:origin/coins-barre-11.12; do
-            rm -rf /tmp/v; git worktree add -f /tmp/v "${v#*:}"; ln -s "$PWD/node_modules" /tmp/v/node_modules
-            cp tools/e2e/images-barre.spec.mjs /tmp/v/tools/e2e/
-            (cd /tmp/v && IMAGES=/tmp/images/${v%%:*} npx playwright test tools/e2e/images-barre.spec.mjs --project=iphone-13-safari-reel --project=pixel-5-chromium --reporter=list) || true
-            git worktree remove --force /tmp/v
-          done
-          find /tmp/images -type f | wc -l
-      - name: Mesure
-        id: mesure
-        continue-on-error: true
-        run: npx playwright test tools/e2e/mot-entier.spec.mjs --project=iphone-13-safari-reel --project=pixel-5-chromium --reporter=list 2>&1 | tee /tmp/images/mesure.txt
+          fc-list | grep -ciE "tifinagh|dejavu" || true
+          fc-list ":lang=ber" | head; fc-list ":charset=2d53" | head
+          (IMAGES=/tmp/images npx playwright test tools/e2e/diag-tifinagh.spec.mjs --project=iphone-13-safari-reel --project=pixel-5-chromium --reporter=list 2>&1; fc-list ":charset=2d53"; echo "--- 2d4f"; fc-list ":charset=2d4f") | tee /tmp/images/mesure.txt || true
       - name: Ranger les images
         run: |
           cd /tmp/images && git init -q -b "images-barre-${GITHUB_RUN_NUMBER}"
