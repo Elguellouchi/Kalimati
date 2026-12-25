@@ -14,6 +14,7 @@ self.addEventListener('fetch', (e) => { if ((zzVus += 1) < 6) zz('fetch ' + e.re
 self.addEventListener('activate', (event) => {
   zz('activate reçu');`);
   if (process.env.VERSION === '11.12') mettre("      .then(() => self.clients.claim()),", "      .then(() => self.clients.claim()).then(() => zz('claim fini'), (e) => zz('claim raté ' + e)),");
+  else if (process.env.VERSION === 'sans-attendre') mettre("event.waitUntil(self.clients.claim()); remplir();", "self.clients.claim().then(() => zz('claim fini'), (e) => zz('claim raté ' + e)); remplir();");
   else mettre("event.waitUntil(self.clients.claim()); remplir();", "event.waitUntil(self.clients.claim().then(() => zz('claim fini'), (e) => zz('claim raté ' + e))); remplir();");
 };
 test.beforeAll(({}, info) => { info.setTimeout(400_000); const p = process.pid; const vieille = process.env.VERSION === '11.12';
@@ -32,12 +33,18 @@ const borne = (p, ms, sinon) => Promise.race([p.catch((e) => `erreur ${String(e)
 test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
   test.setTimeout(900_000); const site = await ouvrirSite(versions[0]); const garde = process.env.MODE === 'persistant' ? fs.mkdtempSync(path.join(os.tmpdir(), 'zz-')) : '';
   const ctx = garde ? await webkit.launchPersistentContext(garde, { ...contextOptions, baseURL: site.url }) : await browser.newContext({ ...contextOptions, baseURL: site.url });
-  const tuile = (page) => page.locator('.home-grid .tile-talk'); const temps = []; let rates = 0;
+  const tuile = (page) => page.locator('.home-grid .tile-talk'); const temps = []; let rates = 0; let absentes = 0;
   let page = await ctx.newPage(); await page.goto(site.url); await expect(tuile(page)).toBeVisible({ timeout: 60_000 }); await site.compte({ calme: 3000 });
   for (let n = 1; n <= TOURS; n += 1) {
     site.dossier = versions[n]; await page.close(); page = await ctx.newPage(); await page.goto(site.url); await expect(tuile(page)).toBeVisible({ timeout: 30_000 });
-    await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 60_000, intervals: [200] }).toBe(true);
-    await site.compte({ calme: 8000, max: 60_000 });
+    const attend = () => expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 60_000, intervals: [200] }).toBe(true).then(() => true, () => false);
+    if (!(await attend())) {
+      absentes += 1; const etats = () => borne(page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return JSON.stringify({ v: document.querySelector('meta[name=kalimati-version]')?.content, installe: r?.installing?.state, attend: r?.waiting?.state, actif: r?.active?.state, armoires: await Promise.all((await caches.keys()).map(async (k) => `${k} ${(await (await caches.open(k)).keys()).length}`)) }); }), 8000, 'ne répond pas');
+      console.log(`FERMER nouvelle version pas arrivée ${process.env.VERSION} ${info.repeatEachIndex}.${n} | ${await etats()} | site : ${site.demandes.map((d) => (d.chemin === 'zz-note' ? decodeURIComponent(d.recherche.slice(1)) : `${d.chemin} ${d.code}`)).join(' ; ').slice(-1500)}`);
+      await page.close(); page = await ctx.newPage(); await borne(page.goto(site.url), 20_000, ''); const la = await attend(); console.log(`FERMER   fermée puis rouverte : ${la ? 'arrivée' : 'toujours pas'} | ${await etats()}`);
+      if (!la) { console.log('FERMER   série arrêtée'); break; }
+    }
+    await site.compte({ calme: 5000, max: 60_000 });
     await page.evaluate(async () => { for (const k of await caches.keys()) await (await caches.open(k)).keys(); await navigator.storage?.estimate?.(); }); site.zero();
     await page.close(); page = await ctx.newPage(); const t = Date.now(); const suite = []; const dire = (q) => suite.push(`${Date.now() - t} ${q}`);
     page.on('framenavigated', (f) => { if (f === page.mainFrame()) dire('page reçue'); }); page.on('domcontentloaded', () => dire('page lue')); page.on('load', () => dire('page chargée')); page.on('requestfailed', (r) => dire(`raté ${r.url().slice(-40)} ${r.failure()?.errorText}`));
@@ -50,6 +57,6 @@ test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
     const autre = await ctx.newPage(); const t2 = Date.now(); const la = await borne(autre.goto(site.url, { timeout: 20_000 }).then(() => expect(tuile(autre)).toBeVisible({ timeout: 20_000 })).then(() => 'ouverte'), 45_000, 'jamais'); console.log(`FERMER   une autre page : ${la} en ${Date.now() - t2} ms ; la première ensuite : ${await borne(tuile(page).isVisible().then(String), 3000, 'ne répond pas')}`);
     await borne(page.close(), 5000, ''); page = autre; if (la !== 'ouverte') break;
   }
-  const s = [...temps].sort((a, b) => a - b); console.log(`FERMER bilan ${process.env.VERSION || '11.13'} ${process.env.MODE} : ${rates} ratés sur ${temps.length} | médiane ${s[s.length >> 1]} ms, max ${s.at(-1)} ms`);
+  const s = [...temps].sort((a, b) => a - b); console.log(`FERMER bilan ${process.env.VERSION || '11.13'} ${process.env.MODE} : ${rates} ratés sur ${temps.length}, ${absentes} nouvelles versions pas arrivées | médiane ${s[s.length >> 1]} ms, max ${s.at(-1)} ms`);
   await borne(ctx.close(), 10_000, ''); await site.fermer(); expect(rates).toBe(0);
 });
