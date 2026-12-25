@@ -161,3 +161,26 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps webkit
       - run: npx playwright test tools/e2e/zz-ciel.spec.mjs --project=iphone-13-safari-reel --reporter=list --repeat-each=10 --retries=0
+  publie:
+    if: ${{ contains(github.event.head_commit.message, '[publie]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['11.12', '11.13']
+        projet: [iphone-13-webkit, pixel-5-chromium]
+        lot: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/zz-publie.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=5 --retries=0 --workers=1
+        env:
+          VERSION: ${{ matrix.version }}
