@@ -4,10 +4,10 @@
 //   - anglais, espagnol… : « Choose a sticker. » partait à la voix française, et une consigne restée en français à la voix anglaise.
 // Les fonctions de traduction (tx, exTx, clinicT…) notent ici ce qu'elles viennent de rendre ; speech.js le relit pour choisir la voix.
 // Dépendances : languages.js (écriture de la darija).
-// API exportée : noter, noteDe, enLettresArabes.
+// API exportée : noter, noteDe, enLettresArabes, sansDessins.
 // État partagé : les 1 500 derniers textes traduits (en mémoire seulement, jamais enregistrés).
 // Journal erreurs : aucun.
-// Tests : tools/test-lot-al-a03.mjs.
+// Tests : tools/test-lot-al-a03.mjs, tools/test-dessins-non-dits.mjs.
 import { getDarijaScript, setDarijaScript, isExtraLang } from './languages.js';
 
 const NOTES_MAX = 1500;
@@ -45,3 +45,12 @@ export function noteDe(texte) {
   const jumeau = note.jumeau ? String(enLettresArabes(note.jumeau) || '') : '';
   return { lang: note.lang, mots: note.mots, jumeau: /[\u0600-\u06FF]/.test(jumeau) ? jumeau : '' };
 }
+
+// Un dessin ne se dit pas. Collé au texte (« آه غلطت 🙈 »), il empêchait de trouver le son enregistré, et la voix du téléphone
+// décrivait le singe. Les degrés, les formules (ﷺ) et les lettres liées ne sont pas des dessins : ils restent.
+const DESSINS = /(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u2190-\u21FF\u25A0-\u25FF\u2600-\u2775\u2794-\u27BF\u2B00-\u2BFF][\u{1F3FB}-\u{1F3FF}\uFE0E\uFE0F\u20E3\u200D\u{E0020}-\u{E007F}]*)+/gu;
+export const sansDessins = (texte) => {
+  const brut = String(texte ?? '');
+  const reste = brut.replace(DESSINS, ' ').replace(/[\uFE0E\uFE0F\u20E3]/g, ''); // « 3️⃣ » garde son chiffre
+  return reste === brut ? brut : reste.replace(/\s+/g, ' ').trim();
+};
