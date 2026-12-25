@@ -29,12 +29,16 @@ test.beforeAll(async ({}, info) => {
   dossiers = { legere, suivante, ancienne, cassee };
 });
 test.afterAll(() => { for (const dossier of Object.values(dossiers || {})) fs.rmSync(dossier, { recursive: true, force: true }); });
-test.beforeEach(async ({ browser, contextOptions }, info) => {
+// Un navigateur avec une vraie mémoire, comme sur un téléphone. En navigation privée (la mémoire habituelle des essais), WebKit oublie ce qu'une
+// installation interrompue avait rangé, et refuse de le ranger de nouveau (mesuré le 25/12/2026) : l'application s'ouvre alors depuis le site.
+let memoire = '';
+test.beforeEach(async ({ playwright, browserName, contextOptions }, info) => {
   test.skip(!PROJETS.includes(info.project.name), 'un type iPhone et un type Android suffisent');
   site = await ouvrirSite(dossiers.legere);
-  contexte = await browser.newContext({ ...contextOptions, baseURL: site.url });
+  memoire = fs.mkdtempSync(path.join(os.tmpdir(), 'kalimati-memoire-'));
+  contexte = await playwright[browserName].launchPersistentContext(memoire, { ...contextOptions, baseURL: site.url });
 });
-test.afterEach(async () => { await contexte?.close(); await site?.fermer(); contexte = null; site = null; });
+test.afterEach(async () => { await contexte?.close(); await site?.fermer(); if (memoire) fs.rmSync(memoire, { recursive: true, force: true }); contexte = null; site = null; memoire = ''; });
 
 const ouvrir = async () => { const page = await contexte.newPage(); await page.goto(site.url); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 60_000 }); return page; };
 const version = (page) => page.evaluate(() => document.querySelector('meta[name="kalimati-version"]').content);
