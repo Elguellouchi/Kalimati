@@ -59,6 +59,8 @@ assert.match(carte, /border-radius: 9px !important/, 'coins peu ronds dans la ba
 assert.match(carte, /padding: 4px 2px 2px/); assert.match(regle(coque, ':root .top .strip-cards .card.small > .visual,'), /flex: 0 1 26px;[\s\S]*height: auto/, 'l’image cède la place, elle ne monte pas sur la bande');
 // Le haut des lettres arabes (« أ ») et des majuscules accentuées touche l'image : le mot passe devant elle, jamais derrière son carré clair.
 assert.match(regle(coque, ':root .top .strip-cards .card.small .label,'), /position: relative; z-index: 1;/);
+// Amazigh en deux écritures : la ligne en tifinagh garde toute sa largeur. Safari la réduisait à presque rien, dans la barre et dans « Je montre ».
+assert.match(regle(style, ':is(#strip-cards, .model-line) .card.small .label .label-tif'), /width: max-content; max-width: none; overflow: visible/);
 assert.equal((coque.match(/\.strip-cards \.card\.small \{[^}]*padding/g) || []).length, 0, 'aucune autre règle ne reprend cette marge');
 ok('Chaque carte de la barre a la largeur de son mot, à hauteur égale');
 console.log('test-mot-entier : OK'); process.exit(0);
