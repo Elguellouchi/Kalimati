@@ -1,0 +1,6 @@
+Dessins de Kalimati
+===================
+Les fichiers « lx-*.svg » sont faits pour les mots du lexique de Kalimati (Lots AL et AN).
+Beaucoup assemblent, coupent ou recolorent des images de Mulberry Symbols (Steve Lee, https://mulberrysymbols.org,
+CC BY-SA 4.0) et d'OpenMoji (HfG Schwäbisch Gmünd et contributeurs, https://openmoji.org, CC BY-SA 4.0).
+Même licence pour tous : CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/

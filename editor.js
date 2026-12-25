@@ -35,6 +35,7 @@ export const languesDeVoix = ({ lang = 'fr', autre = null, amazigh = null, card 
 let langues = languesDeVoix();
 const voiceLangs = () => langues;
 import { suggestDarija } from './modules/darija-lexicon.js';
+import { imageDuMot } from './modules/visuals.js';
 
 const dialog = document.getElementById('editor');
 const MAX_LIGNE = 200;
@@ -128,6 +129,8 @@ const showError = (text) => { $('#ed-error').textContent = text; };
 
 function renderPhoto(draft) {
   const box = $('#ed-photo');
+  const dessin = imageDuMot(draft); // Lot AN : le dessin que montre la grille ; l'emoji choisi par la famille passe avant
+  const sansPhoto = () => (dessin ? h('img', { alt: '', src: dessin }) : h('span', { class: 'emoji' }, draft.emoji || '🖼️'));
   if (draft.photo) {
     const url = URL.createObjectURL(draft.photo);
     const img = h('img', { alt: '', src: url });
@@ -137,12 +140,12 @@ function renderPhoto(draft) {
       URL.revokeObjectURL(url);
       noter('editor_photo_unreadable');
       if (!img.isConnected) return;
-      box.replaceChildren(h('span', { class: 'emoji' }, draft.emoji || '🖼️'));
+      box.replaceChildren(sansPhoto());
       showError('Cette photo ne peut pas être lue. Essayez-en une autre.');
     };
     box.replaceChildren(img);
   } else {
-    box.replaceChildren(h('span', { class: 'emoji' }, draft.emoji || '🖼️'));
+    box.replaceChildren(sansPhoto());
   }
   $('#ed-video-state').textContent = draft.video ? '✅ vidéo enregistrée' : '';
 }

@@ -142,7 +142,7 @@ function clinicHub(ctx) {
 
 // ---------- Outils partagés ----------
 function visualOf(card) {
-  return renderVisual({ visualKey: visualKeyOf(card), emoji: card.emoji || '❔', label: card.fr }, { button: false });
+  return renderVisual({ visualKey: visualKeyOf(card), emoji: card.emoji || '❔', label: card.fr, gram: card.gram, lexicon: card.lexicon, wordId: card.wordId || card.id }, { button: false });
 }
 
 const sayBravo = () => speak('Bravo !');

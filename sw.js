@@ -130,7 +130,7 @@ const FILES = [
   './modules/cabinet-espaces.js', './modules/cabinet-psy.js', './modules/cabinet-ortho.js', './modules/cabinet-plan-ajout.js', './modules/cabinet-echelle.js', './modules/cabinet-feuille.js',
   // v9.14 : voix des 7 Amis (Shimmer)
   './voix/dr/ami-nour-1.mp3', './voix/dr/ami-nour-2.mp3', './voix/dr/ami-fennou-1.mp3', './voix/dr/ami-fennou-2.mp3', './voix/dr/ami-fakroun-1.mp3', './voix/dr/ami-fakroun-2.mp3', './voix/dr/ami-hmama-1.mp3', './voix/dr/ami-hmama-2.mp3', './voix/dr/ami-jmimla-1.mp3', './voix/dr/ami-jmimla-2.mp3', './voix/dr/ami-mchicha-1.mp3', './voix/dr/ami-mchicha-2.mp3', './voix/dr/ami-bouma-1.mp3', './voix/dr/ami-bouma-2.mp3', './voix/fr/ami-nour-1.mp3', './voix/fr/ami-nour-2.mp3', './voix/fr/ami-fennou-1.mp3', './voix/fr/ami-fennou-2.mp3', './voix/fr/ami-fakroun-1.mp3', './voix/fr/ami-fakroun-2.mp3', './voix/fr/ami-hmama-1.mp3', './voix/fr/ami-hmama-2.mp3', './voix/fr/ami-jmimla-1.mp3', './voix/fr/ami-jmimla-2.mp3', './voix/fr/ami-mchicha-1.mp3', './voix/fr/ami-mchicha-2.mp3', './voix/fr/ami-bouma-1.mp3', './voix/fr/ami-bouma-2.mp3',
-  './assets/manifest.json', './assets/mulberry/index.json', './assets/emoji/index.json', './assets/darija-lexicon.json',
+  './assets/manifest.json', './assets/images-mots.json', './modules/images-mots.js', './assets/mulberry/index.json', './assets/emoji/index.json', './assets/darija-lexicon.json',
   './assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2', './assets/fonts/AtkinsonHyperlegibleNext-Bold.woff2',
   './assets/fonts/NunitoSans-400.woff2', './assets/fonts/NunitoSans-700.woff2', './assets/fonts/NunitoSans-800.woff2',
   './assets/amis/nour.svg', './assets/amis/mchicha.svg', './assets/amis/bouma.svg',
@@ -183,13 +183,14 @@ async function voiceFiles() {
 
 const VOICE_LIST = `./voix/index.json?v=${CACHE_VERSION.replace('-', '.')}`;
 // Lot AF : le téléphone arrête souvent le travail de fond avant la fin. À chaque ouverture, les sons
-// qui manquent encore sont redemandés, six à la fois.
+// qui manquent encore sont redemandés, six à la fois. Lot AN : les images aussi, et d'abord (elles sont légères). Avant,
+// elles n'étaient demandées qu'à l'installation, toutes ensemble : une image perdue ce jour-là manquait hors ligne.
 let filling = null;
 function fillVoices() {
   filling = filling || (async () => {
     const cache = await caches.open(CACHE);
     const have = new Set((await cache.keys()).map((r) => r.url));
-    const missing = (await voiceFiles()).filter((f) => !have.has(new URL(f, self.location.href).href));
+    const missing = [...await assetFiles(), ...await voiceFiles()].filter((f) => !have.has(new URL(f, self.location.href).href));
     const next = async () => { while (missing.length) { const f = missing.shift(); await cache.add(new Request(f, { cache: 'no-cache' })).catch(() => {}); } };
     await Promise.all(Array.from({ length: 6 }, next));
   })().catch(() => {}).finally(() => { filling = null; });
@@ -234,7 +235,7 @@ self.addEventListener('install', (event) => {
     await cache.addAll([...new Set(FILES)].map((file) => new Request(file, { cache: 'no-cache' })));
     await cache.add(new Request(VOICE_LIST, { cache: 'no-cache' })).catch(() => {});
     const missing = await warmOptionalAssets(cache);
-    missing.filter((file) => !file.startsWith('./voix/')).forEach((file) => cache.add(file).catch(() => {}));
+    missing.filter((file) => file.startsWith('./assets/fonts/')).forEach((file) => cache.add(file).catch(() => {}));
     fillVoices();
     // L1-08 : pas de skipWaiting à l'installation ; l'application demande l'activation en arrière-plan.
   })());

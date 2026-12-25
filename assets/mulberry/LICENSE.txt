@@ -8,6 +8,7 @@ This work is licensed under the Creative Commons Attribution-Share Alike License
 
 To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/
 
-Modified file
--------------
+Modified files
+--------------
 tap_closed.svg: made for Kalimati from "tap.svg" (Mulberry Symbols, Steve Lee). The water drops were removed. Same licence: CC BY-SA 4.0.
+half.svg: the font stored inside the file was removed; "1/2" is written with the font of the phone (Lot AN). Same licence: CC BY-SA 4.0.

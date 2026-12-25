@@ -247,6 +247,7 @@ const CREDITS = [
   ['Police Atkinson Hyperlegible Next', 'Braille Institute, projet Atkinson Hyperlegible Next', 'SIL Open Font License 1.1', 'https://github.com/googlefonts/atkinson-hyperlegible-next'],
   ['Pictogrammes Mulberry Symbols', 'Steve Lee', 'CC BY-SA 4.0', 'https://mulberrysymbols.org'],
   ['Émojis OpenMoji', 'HfG Schwäbisch Gmünd et contributeurs', 'CC BY-SA 4.0', 'https://openmoji.org'],
+  ['Dessins de Kalimati', 'Kalimati, d’après Mulberry Symbols et OpenMoji', 'CC BY-SA 4.0', ''], // Lot AN
   ['Icônes Lucide', 'Lucide Icons et contributeurs', 'ISC', 'https://lucide.dev'],
   ['Lexique darija (DODa)', 'Aissam Outchakoucht et Hamza Es-Samaali', 'CC BY-NC 4.0 (usage non commercial)', 'https://github.com/darija-open-dataset/dataset'],
   ['Pictogrammes ARASAAC (en ligne, au choix)', 'Sergio Palao, Gouvernement d’Aragon', 'CC BY-NC-SA 4.0', 'https://arasaac.org'],
@@ -267,7 +268,7 @@ export function aboutBox() {
       h('p', { class: 'note' }, 'Les images et la police sont rangées dans l’application : elles marchent sans internet.'),
       h('ul', { class: 'credits' }, CREDITS.map(([what, who, licence, url]) => h('li', {},
         h('strong', {}, what), ' : ', who, '. ', licence ? ['Licence :', ' ', licence, '.'] : null, url ? [' ', h('a', { href: url, target: '_blank', rel: 'noopener' }, 'Site')] : null))),
-      h('p', { class: 'note' }, 'Modifications : pictogrammes et émojis seulement choisis et affichés dans les cartes, sauf le « robinet fermé » de Mulberry, modifié (gouttes d’eau retirées). Les images sous CC BY-SA restent partageables aux mêmes conditions.'),
+      h('p', { class: 'note' }, 'Modifications : pictogrammes et émojis seulement choisis et affichés dans les cartes, sauf le « robinet fermé » de Mulberry, modifié (gouttes d’eau retirées), et les dessins de Kalimati : beaucoup assemblent ou recolorent des images de Mulberry et d’OpenMoji (« chaton », « marché », « stade »…). Les images sous CC BY-SA restent partageables aux mêmes conditions.'),
       h('p', { class: 'note' }, 'Le lexique darija vient d’un jeu de données ouvert. Faites-le relire par une personne qui parle darija.'),
       h('p', { class: 'note' }, ARASAAC_CREDIT)));
 }

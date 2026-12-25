@@ -46,7 +46,7 @@ const nonNote = () => {
 const cardLabel = (card, ctx) => h('span', { class: 'label' }, cardWord(card, ctx.lang));
 function cardImage(card) {
   const key = visualKeyOf(card);
-  const item = { visualKey: key, emoji: card.emoji || '📷', label: card.fr, gram: card.gram, lexicon: card.lexicon };
+  const item = { visualKey: key, emoji: card.emoji || '📷', label: card.fr, gram: card.gram, lexicon: card.lexicon, wordId: card.wordId || card.id };
   if (!card.photo || hasPhoto(key)) return renderVisual(item); // une photo mise avec 📷 passe en premier
   const img = photoVisual(URL.createObjectURL(card.photo), { key, item });
   img.onload = () => URL.revokeObjectURL(img.src);

@@ -55,6 +55,14 @@ export const OPENMOJI_LICENSE = Object.freeze({
   url: 'https://openmoji.org',
   notice: 'https://creativecommons.org/licenses/by-sa/4.0/',
 });
+// Lot AN : dessins faits pour Kalimati (assets/kalimati). Beaucoup assemblent des images de Mulberry et d'OpenMoji : même licence.
+export const KALIMATI_LICENSE = Object.freeze({
+  type: 'CC BY-SA 4.0',
+  author: 'Kalimati + Steve Lee (Mulberry Symbols) + OpenMoji',
+  source: 'Kalimati',
+  url: 'https://www.kalimati.ma',
+  notice: 'https://creativecommons.org/licenses/by-sa/4.0/',
+});
 export const OBF_USAGE_NOTE = 'Usage non commercial. Les pictogrammes ARASAAC (CC BY-NC-SA, Sergio Palao) '
   + 'et les images Mulberry / OpenMoji (CC BY-SA) gardent la licence indiquée sur chaque image.';
 

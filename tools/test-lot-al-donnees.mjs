@@ -316,10 +316,14 @@ const MUETS = new Exceptions('mots sans son', ['ختي / خويا', ...TEXTES_AT
   const code = (e) => [...e].map((c) => c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).filter((c) => c !== 'FE0F').join('-');
   for (const [e, f] of Object.entries(emoji)) { cite(`emoji ${e}`, `assets/emoji/${f}`); if (code(e) !== f.replace('.svg', '').split('-').filter((c) => c !== 'FE0F').join('-')) fautes.push(`emoji ${e} : montre ${f}`); }
   for (const o of Object.values(mulberry)) for (const [k, f] of Object.entries(o)) cite(`mulberry ${k}`, `assets/mulberry/${f}`);
+  // Lot AN : assets/images-mots.json donne un dessin à chaque mot du lexique. Même règle : le dessin existe, et il est gardé hors ligne.
+  const mots = json('assets/images-mots.json');
+  for (const [k, v] of Object.entries(mots)) { const f = v.split('|')[0]; cite(`mot ${k}`, `assets/${f}`); if (!liste.includes(f)) fautes.push(`mot ${k} : ${f} absent de assets/manifest.json`); }
   for (const f of liste) cite('assets/manifest.json', `assets/${f}`);
   if (new Set(liste).size !== liste.length) fautes.push('assets/manifest.json : fichier cité deux fois');
   const SANS_USAGE = new Exceptions('images orphelines', ['ball.svg', 'bubble_mixture.svg', 'drink_cold.svg']); // rangées, plus montrées : à décider
-  const utiles = { emoji: new Set(Object.values(emoji)), mulberry: new Set(Object.values(mulberry).flatMap((o) => Object.values(o))) };
+  const utiles = { emoji: new Set(Object.values(emoji)), mulberry: new Set(Object.values(mulberry).flatMap((o) => Object.values(o))), kalimati: new Set() };
+  for (const f of [...Object.values(mulberry).flatMap((o) => Object.values(o)).filter((x) => x.startsWith('../')).map((x) => x.slice(3)), ...Object.values(mots).map((v) => v.split('|')[0])]) utiles[f.split('/')[0]].add(f.split('/')[1]);
   for (const [d, vus] of Object.entries(utiles)) for (const f of dossier(`assets/${d}/`).filter((x) => x.endsWith('.svg'))) { passees += 1; if (!vus.has(f) && !SANS_USAGE.a(f)) fautes.push(`assets/${d}/${f} : aucune entrée ne la montre`); }
   const SANS_IMAGE = new Exceptions('emojis sans image', ['👨‍👩‍👧', '🐾', '🔨']); // dessinés par le téléphone : à décider
   for (const x of [...LEXIQUE.words, ...LEXIQUE.categories]) { passees += 1; if (!emoji[x.emoji] && !SANS_IMAGE.a(x.emoji)) fautes.push(`${x.wordId || x.id} : ${x.emoji} n’a pas d’image`); }

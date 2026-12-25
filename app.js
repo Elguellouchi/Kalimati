@@ -106,7 +106,7 @@ function photoUrl(card) {
 // Image d'une carte : photo mise dans la carte, sinon photo / illustration partagée (visualKey), sinon emoji.
 function cardVisual(card) {
   const key = visualKeyOf(card);
-  const item = { visualKey: key, emoji: card.emoji || '❔', label: card.fr, gram: card.gram, lexicon: card.lexicon };
+  const item = { visualKey: key, emoji: card.emoji || '❔', label: card.fr, gram: card.gram, lexicon: card.lexicon, wordId: card.wordId || card.id };
   // Une photo partagée (éditeur, « Nos vraies photos », miroir magique) passe toujours en premier.
   const url = hasPhoto(key) ? null : photoUrl(card);
   // Maquette X05 : une image illisible ne casse jamais la carte (voir visuals.js).

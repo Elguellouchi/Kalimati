@@ -2,10 +2,10 @@
 // Rôle : branchement dans le panneau parent — boutons Exporter (.obf / .obz) et Importer une grille (format ouvert).
 // Version : v10.63 (Lot 13) — images libres seulement, aucun envoi réseau, erreurs calmes écrites au journal.
 // Dépendances : ../db.js, ../backup.js, ../data.js, ../media.js, obf.js, carte-partagee.js, imported-grids.js, aba.js, error-log.js,
-//   lexique-rules.js, languages.js, db-fallback.js, ecran-arabe.js, util.js.
+//   lexique-rules.js, languages.js, db-fallback.js, ecran-arabe.js, images-mots.js, util.js.
 // API exportée : createObfUi (setupObfBar, registerSavedGrids) ; pose app.registerSavedGrids et app.importedGridBox.
 // État partagé : state.parent, state.cards, state.cat, state.cols, state.lang (via l'objet app).
-// Journal erreurs : LOG_TYPES.JS_RUNTIME. Tests : tools/test-lot-al-a18.mjs, tools/e2e/obf.spec.mjs.
+// Journal erreurs : LOG_TYPES.JS_RUNTIME. Tests : tools/test-lot-al-a18.mjs, tools/test-lot-an.mjs, tools/e2e/obf.spec.mjs.
 import * as db from '../db.js';
 import { deliverBackup } from '../backup.js';
 import { visualKeyOf } from '../data.js';
@@ -14,6 +14,7 @@ import { profile } from './aba.js';
 import { nomsPrives, sansPrenom } from './carte-partagee.js';
 import { isFallbackMode } from './db-fallback.js';
 import { arabicText } from './ecran-arabe.js';
+import { cleDuLexique, dessinDuMot } from './images-mots.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import {
   addImportedGrids, catalogueEnvoi, catalogueRecu, demander, grilleTexte, importedGridBox, refreshImportedGrids, uniqueGridName,
@@ -21,14 +22,16 @@ import {
 import { LANGS, categoryName } from './languages.js';
 import { allCategories } from './lexique-rules.js';
 import {
-  ARASAAC_LICENSE, ID_GRILLE, MULBERRY_LICENSE, OPENMOJI_LICENSE, OBF_MAX_FILE_BYTES,
+  ARASAAC_LICENSE, ID_GRILLE, KALIMATI_LICENSE, MULBERRY_LICENSE, OPENMOJI_LICENSE, OBF_MAX_FILE_BYTES,
   buildObfBoard, buildObzBytes, cardsFromBoard, imageDuBouton, isExportableImageSource, langueDesCartes, langueDuFichier, obfText, readObfFile,
   serializeObf, slugKey,
 } from './obf.js';
 import { dayKey } from './util.js';
 
+const MOTS_INDEX = './assets/images-mots.json'; // Lot AN : un dessin par mot du lexique
 const MULBERRY_INDEX = './assets/mulberry/index.json';
 const EMOJI_INDEX = './assets/emoji/index.json';
+const licenceDuDessin = (fichier) => (fichier.startsWith('kalimati/') ? KALIMATI_LICENSE : fichier.startsWith('emoji/') ? OPENMOJI_LICENSE : MULBERRY_LICENSE);
 const PAGES_MAX = 30; // un classeur de 200 pages ferait 200 onglets
 const CARTES_MAX = 2000;
 const compte = (n) => `${n} carte${n > 1 ? 's' : ''}`;
@@ -88,9 +91,9 @@ export function createObfUi(app) {
   async function loadAssets() {
     if (!assetsPromise) {
       assetsPromise = (async () => {
-        const [mulberry, emoji] = await Promise.all([loadJson(MULBERRY_INDEX), loadJson(EMOJI_INDEX)]);
-        if (!mulberry || !emoji) assetsPromise = null; // Lot AL (A18-30) : l'export suivant réessaie
-        return { mulberry: mulberry || { words: {}, emoji: {} }, emoji: emoji || {} };
+        const [mulberry, emoji, mots] = await Promise.all([loadJson(MULBERRY_INDEX), loadJson(EMOJI_INDEX), loadJson(MOTS_INDEX)]);
+        if (!mulberry || !emoji || !mots) assetsPromise = null; // Lot AL (A18-30) : l'export suivant réessaie
+        return { mulberry: mulberry || { words: {}, emoji: {} }, emoji: emoji || {}, mots: mots || {} };
       })();
     }
     return assetsPromise;
@@ -130,10 +133,18 @@ export function createObfUi(app) {
       const mot = slugKey(card.fr); // même ordre que visuals.js (libreSources) : le fichier montre le dessin que l'enfant voit
       const nu = String(card.emoji || '').replace(/\uFE0F/g, '');
       const { words = {}, emoji = {} } = assets.mulberry;
-      const mulberryFile = words[`${mot}|${card.emoji}`] || words[mot] || emoji[card.emoji] || emoji[nu];
+      const cle = cleDuLexique(card, mot);
+      const duMot = dessinDuMot(assets.mots, cle, card.emoji); // Lot AN : le dessin du mot d'abord
+      if (duMot) {
+        const bytes = await fetchAsset(`./assets/${duMot.fichier}`);
+        if (bytes) return { key: `mot:${duMot.fichier}`, mime: 'image/svg+xml', bytes, license: licenceDuDessin(duMot.fichier) };
+      }
+      const choixFamille = !duMot && Boolean(cle) && Object.hasOwn(assets.mots || {}, cle); // l'emoji choisi par la famille passe avant (réponse 61 d'Aziz)
+      const mulberryFile = (!choixFamille && (words[`${mot}|${card.emoji}`] || words[mot])) || emoji[card.emoji] || emoji[nu];
       if (mulberryFile) {
         const bytes = await fetchAsset(`./assets/mulberry/${mulberryFile}`);
-        if (bytes) return { key: `mulberry:${mulberryFile}`, mime: 'image/svg+xml', bytes, license: MULBERRY_LICENSE };
+        // Lot AN : « ../kalimati/… » et « ../emoji/… » sortaient avec le nom de l'auteur de Mulberry.
+        if (bytes) return { key: `mulberry:${mulberryFile}`, mime: 'image/svg+xml', bytes, license: licenceDuDessin(mulberryFile.startsWith('../') ? mulberryFile.slice(3) : `mulberry/${mulberryFile}`) };
       }
       const emojiFile = assets.emoji?.[card.emoji] || assets.emoji?.[nu];
       if (emojiFile) {

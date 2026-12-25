@@ -39,7 +39,7 @@ const PERMIS = [
   [/^(?:\w*Error|UnhandledRejection|Content-Type|Bearer 5|MacIntel|Mac|TextToSpeech|Haptics|Filesystem|Share|AES-GCM|PBKDF2|HKDF|fr-FR|\w+[A-Z]+15:.*)$/, '*', 'mot technique'],
   [/^(?:code;jour;|switch scan réglage|places modifiées sans|Stockage du journal|liste du site|5\/Kalimati\/|\^|aeiouy|400 5px)/, '*', 'journal des erreurs, export, recherche dans le code'],
   [/^(?:Kalimati|Sergio Palao|Mulberry Symbols|OpenMoji|English|Español|Deutsch|Italiano|Português|Nederlands|Türkçe|hello|Azul|fr)$/, '*', 'nom propre, ou nom d’une langue écrit dans cette langue'],
-  [/^(?:Pictogrammes : Sergio Palao|Licence MIT)/, '*', 'mention légale avec des noms propres'],
+  [/^(?:Pictogrammes : Sergio Palao|Licence MIT|Kalimati \+ Steve Lee \(Mulberry Symbols\) \+ OpenMoji$)/, '*', 'mention légale avec des noms propres'],
   [/^(?:Schlosser|Drysdale)/, 'modules/word-of-week.js', 'titre d’une étude, en anglais partout'],
   [/^(?:Daba: 5|Kmelt: 5|Akhir ssimana f 5)/, '*', 'darija en lettres latines, seulement si le parent choisit cette écriture'],
   // Règles de la phrase française : le code prend un autre chemin en darija et en arabe (inArabic, wantsArabic).

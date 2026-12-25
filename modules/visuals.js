@@ -1,10 +1,10 @@
 // visuals.js — Système visuel unifié.
 // v10.62 : en-tête LCode-20 ajouté (Lot 17).
-// Dépendances : db.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js.
+// Dépendances : db.js, util.js, media.js, arasaac.js, emoji-skin-tone.js, error-log.js, net-fetch.js, images-mots.js.
 // API exportée : loadVisuals, setVisualStyle, keyFor, renderVisual, setVisual, clearVisual, openPhotoPickerModal, fillWithArasaac, VISUAL_STYLES, getVisualStyle…
 // État partagé : photos de la famille (adresses en mémoire), style d'images choisi, listes d'images libres.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME.
-// Tests : tools/test-lot-al-a11.mjs et les e2e généraux.
+// Tests : tools/test-lot-al-a11.mjs, tools/test-lot-an.mjs et les e2e généraux.
 // Système visuel unifié. Chaque image de l'application a une clé stable (visualKey).
 // Ordre d'affichage : 1) vraie photo mise par le parent (store visual_overrides) ;
 // 2) grande illustration (émotions, personnes, objets de B.1) ; 3) emoji en grand, remplaçable en 1 clic.
@@ -15,6 +15,7 @@ import { searchPictograms, downloadPictogram, ARASAAC_CREDIT } from './arasaac.j
 import { emojiForItem, getEmojiSkinTone } from './emoji-skin-tone.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { fetchWithTimeout } from './net-fetch.js';
+import { cleDuLexique, dessinDuMot } from './images-mots.js';
 
 const PHOTO_MAX_SIDE = 800;
 const photos = new Map(); // visualKey → URL de la photo
@@ -28,8 +29,8 @@ export const VISUAL_STYLES = [
   { id: 'system', label: '📱 Émojis du téléphone' },
 ];
 let visualStyle = 'mulberry';
-let libre = { mulberry: { words: {}, emoji: {} }, emoji: {} };
-const LISTES = { mulberry: './assets/mulberry/index.json', emoji: './assets/emoji/index.json' };
+let libre = { mulberry: { words: {}, emoji: {} }, emoji: {}, mots: {} };
+const LISTES = { mulberry: './assets/mulberry/index.json', emoji: './assets/emoji/index.json', mots: './assets/images-mots.json' }; // Lot AN : « mots », un dessin par mot du lexique
 const listesLues = new Set();
 
 async function loadJson(nom) {
@@ -120,18 +121,26 @@ export async function setVisualStyle(style) {
 
 // Images libres possibles pour une case, dans l'ordre (chaque image absente passe à la suivante).
 function libreSources(box) {
-  if (visualStyle === 'system') return [];
-  const emoji = box.dataset.emoji || '';
+  // Lot AN : le dessin du mot passe avant tout. Un mot qu'aucun emoji ne dit juste le montre dans les trois styles d'images.
+  const mot = dessinDuMot(libre.mots, box.dataset.mot, box.dataset.emoji);
+  const seulDessin = Boolean(mot && !mot.emoji);
+  // Réponse 61 d'Aziz : l'emoji choisi par la famille gagne aussi sur les 291 mots que Mulberry connaît par leur nom (« Chien » en 🦮).
+  const choixFamille = !mot && Boolean(box.dataset.mot) && Object.hasOwn(libre.mots, box.dataset.mot);
+  if (visualStyle === 'system' && !seulDessin) return [];
+  const emoji = mot?.emoji || box.dataset.emoji || '';
   const renderedEmoji = box.dataset.renderedEmoji || emoji;
   const plain = renderedEmoji.replace(/️/g, '');
   const person = box.dataset.gram === 'person' || box.dataset.role === 'person';
-  const exactOnly = person && getEmojiSkinTone() !== 'default' && /\p{Emoji_Modifier_Base}/u.test(renderedEmoji);
+  const exactOnly = !seulDessin && person && getEmojiSkinTone() !== 'default' && /\p{Emoji_Modifier_Base}/u.test(renderedEmoji);
   const sources = [];
-  if (visualStyle === 'mulberry') {
+  if (mot && !exactOnly && (seulDessin || visualStyle === 'mulberry' || mot.fichier.startsWith('emoji/'))) {
+    sources.push({ src: `./assets/${mot.fichier}`, cls: mot.fichier.startsWith('emoji/') ? 'visual-moji' : 'visual-picto' });
+    if (visualStyle === 'system') return sources;
+  } else if (visualStyle === 'mulberry') {
     const file = exactOnly
       ? libre.mulberry.emoji[renderedEmoji] || libre.mulberry.emoji[plain]
       // Lot AE : « mot|emoji » d'abord, pour les mots à deux sens (« lit » : meuble ou verbe lire).
-      : libre.mulberry.words[`${box.dataset.word}|${emoji}`] || libre.mulberry.words[box.dataset.word] || libre.mulberry.emoji[emoji] || libre.mulberry.emoji[emoji.replace(/️/g, '')];
+      : (!choixFamille && (libre.mulberry.words[`${box.dataset.word}|${emoji}`] || libre.mulberry.words[box.dataset.word])) || libre.mulberry.emoji[emoji] || libre.mulberry.emoji[emoji.replace(/️/g, '')];
     if (file) sources.push({ src: `./assets/mulberry/${file}`, cls: 'visual-picto' });
   }
   const moji = exactOnly ? libre.emoji[renderedEmoji] || libre.emoji[plain] : libre.emoji[emoji] || libre.emoji[emoji.replace(/️/g, '')];
@@ -141,6 +150,12 @@ function libreSources(box) {
 
 // Lot AE : première image libre d'un mot, pour les dessins des jeux (images-jeux.js) ; null = garder l'emoji.
 export const freePicture = (emoji, word = '') => libreSources({ dataset: { emoji, word: slugKey(word) } })[0]?.src || null;
+
+// Lot AN : le dessin d'une carte du lexique, pour l'aperçu de l'éditeur ; null = montrer l'emoji de la carte.
+export function imageDuMot(card) {
+  const dessin = dessinDuMot(libre.mots, cleDuLexique(card, slugKey(card.fr || '')), card.emoji);
+  return dessin ? `./assets/${dessin.fichier}` : null;
+}
 
 function libreImage(box, sources) {
   const [first, ...rest] = sources;
@@ -314,7 +329,7 @@ function fill(box) {
   const key = box.dataset.vkey;
   const url = photos.get(key);
   const keep = [...box.children].filter((c) => c.classList.contains('photo-btn'));
-  const emoji = box.dataset.emoji || '';
+  const emoji = dessinDuMot(libre.mots, box.dataset.mot, box.dataset.emoji)?.emoji || box.dataset.emoji || '';
   box.dataset.renderedEmoji = emojiForItem({ emoji, gram: box.dataset.gram, lexicon: { role: box.dataset.role } });
   let content;
   const fallback = () => {
@@ -341,13 +356,15 @@ function fill(box) {
   box.replaceChildren(content, ...keep);
 }
 
-// item : { visualKey | vkey, emoji, label | fr, gram, lexicon.role }. Options : button (📷 visible en mode parent), cls.
+// item : { visualKey | vkey, emoji, label | fr, gram, lexicon, wordId }. Options : button (📷 visible en mode parent), cls.
 export function renderVisual(item, { button = true, cls = '' } = {}) {
   const key = keyFor(item);
+  const word = slugKey(item.label || item.fr || '');
   const box = h('span', { class: `visual ${cls}`.trim(), dataset: {
     vkey: key,
     emoji: item.emoji || '',
-    word: slugKey(item.label || item.fr || ''),
+    word,
+    mot: cleDuLexique(item, word), // Lot AN : le mot du lexique, pour montrer son dessin
     gram: item.gram || '',
     role: item.lexicon?.role || '',
   } });
@@ -460,7 +477,8 @@ export function openPhotoPickerModal(visualKey, label, onSaved) {
     emoji: source ? source.dataset.emoji : '',
     label: source ? source.dataset.word : '',
     gram: source ? source.dataset.gram : '',
-    lexicon: { role: source ? source.dataset.role : '' },
+    lexicon: { role: source ? source.dataset.role : '', owned: Boolean(source?.dataset.mot) },
+    wordId: source?.dataset.mot ? `w-${source.dataset.mot}` : '',
   }, { button: false, cls: 'picker-preview' });
   const save = async (blob, origin) => {
     await setVisual(visualKey, blob, { source: origin, label });

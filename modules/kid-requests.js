@@ -230,7 +230,7 @@ export function openRequestCard(kind, from = null) {
     },
   },
   h('div', { class: 'kid-request-visual', 'aria-hidden': 'true' },
-    card ? renderVisual({ visualKey: card.visualKey, emoji: card.emoji, label: card.fr, gram: card.gram, lexicon: card.lexicon }, { button: false })
+    card ? renderVisual({ visualKey: card.visualKey, emoji: card.emoji, label: card.fr, gram: card.gram, lexicon: card.lexicon, wordId: card.wordId || card.id }, { button: false })
       : h('span', { class: 'kid-request-emoji' }, request.emoji)),
   h('p', { class: 'kid-request-word' }, word),
   under === word ? null : h('p', { class: 'kid-request-sub', dir: wordDir(under), lang: 'ar' }, under),
