@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { BALISE, BALISE_LEGERE } from './paquets.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,7 +25,7 @@ try {
   assert.doesNotMatch(home, /<script/i);
   for (const rel of ['docs', 'supabase', 'tools', 'AGENTS.md', 'package.json', 'vercel.json', 'essai/docs', 'essai/supabase', 'essai/tools', 'essai/baseline-test.log', 'essai/AGENTS.md']) assert.ok(!has(preview, rel), `ne doit pas être publié : ${rel}`);
   // La CSP de l'application n'est pas modifiée par la publication.
-  assert.equal(fs.readFileSync(path.join(preview, 'essai/index.html'), 'utf8'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n'));
+  assert.equal(fs.readFileSync(path.join(preview, 'essai/index.html'), 'utf8'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n').replace(BALISE, BALISE_LEGERE));
 } finally { fs.rmSync(preview, { recursive: true, force: true }); }
 
 // 2. Production (après le oui d'Aziz seulement) : l'appli à la racine, sans dossier essai.

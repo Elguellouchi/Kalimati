@@ -34,7 +34,6 @@ export function versionSuivante(dossier, nom, point, change = () => {}) {
   const remplacer = (rel, ...paires) => ecrire(rel, paires.reduce((texte, [avant, apres]) => texte.replace(avant, apres), lire(rel).toString('utf8')));
   const tiret = `v${point.replaceAll('.', '-')}`;
   remplacer('sw.js', [/const EMPREINTE = '[^']*'/, "const EMPREINTE = ''"], [/const CACHE_VERSION = '[^']*'/, `const CACHE_VERSION = '${tiret}'`]);
-  remplacer('modules/demarrage.js', ['const GROUPE = true;', 'const GROUPE = false;']);
   remplacer('modules/version.js', [/v\d+\.\d+(?=')/, `v${point}`], [/kalimati-v[\d-]+/, `kalimati-${tiret}`], [/kalimati-essai-v[\d-]+/, `kalimati-essai-${tiret}`]);
   remplacer('index.html', [/(name="kalimati-version" content=")[^"]+/, `$1v${point}`]);
   change(lire, ecrire);

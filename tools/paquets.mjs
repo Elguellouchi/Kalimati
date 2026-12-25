@@ -7,15 +7,16 @@
 //   Aucun son n'est réencodé. « .txt » pour le code et les images : l'hébergeur les compresse en route, puis le téléphone retrouve les mêmes octets.
 // - paquets/liste-<empreinte>.json : l'empreinte de chaque fichier publié et le contenu de chaque paquet ;
 // - dans sw.js, l'empreinte de cette liste (EMPREINTE). Un seul fichier changé change donc sw.js : le téléphone voit toujours qu'il y a du nouveau ;
-// - dans modules/demarrage.js, GROUPE = true : à la première visite, l'application attend ses paquets au lieu de demander 300 fichiers.
+// - dans index.html, la balise d'app.js devient celle de modules/demarrage.js : l'application attend ses paquets au lieu de demander 300 fichiers.
 // Les fichiers restent aussi publiés un par un : pour les mises à jour où peu de choses changent, et pour les navigateurs sans service worker.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SANS = "const EMPREINTE = '';";
 const AVEC = /const EMPREINTE = '([0-9a-f]{16})';/;
-const DEMARRAGE = 'modules/demarrage.js';
+export const BALISE = '<script type="module" src="app.js"></script>';
+export const BALISE_LEGERE = '<script type="module" src="modules/demarrage.js"></script>';
 const TIFINAGH = 'assets/fonts/NotoSansTifinagh-Regular.woff2';
 // À partir de combien de fichiers manquants le téléphone prend le paquet entier. Un paquet de sons pèse 1 Mo : pour quelques sons, un par un coûte
 // moins cher à la famille (forfait) ; au-delà, le paquet coûte moins de demandes.
@@ -42,7 +43,9 @@ export function fairePaquets(dossier) {
   if (!sw.includes(SANS)) return null; // une ancienne version (branche essai) : publiée telle quelle
   if (sw.split(SANS).length !== 2) throw new Error('EMPREINTE écrite deux fois dans sw.js');
   rmSync(join(dossier, 'paquets'), { recursive: true, force: true });
-  if (existsSync(join(dossier, DEMARRAGE))) writeFileSync(join(dossier, DEMARRAGE), lire(DEMARRAGE).toString('utf8').replace('const GROUPE = false;', 'const GROUPE = true;'));
+  const page = lire('index.html').toString('utf8').replace(BALISE_LEGERE, BALISE); // un dossier déjà publié se refait à l'identique
+  if (page.split(BALISE).length !== 2) throw new Error("la balise d'app.js n'est pas une seule fois dans index.html");
+  writeFileSync(join(dossier, 'index.html'), page.replace(BALISE, BALISE_LEGERE));
 
   const fichiers = {}; const sons = {};
   const voix = JSON.parse(lire('voix/index.json')); const marques = { fr: voix.hf || {}, dr: voix.h || {} };
