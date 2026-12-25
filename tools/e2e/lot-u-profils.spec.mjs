@@ -147,7 +147,12 @@ for (const [profil, portes] of Object.entries(PORTES)) {
 test('L U-e2e f — cadenas refermé juste après le toucher : aucune fenêtre d’adulte ne s’ouvre', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openTalkGrid(page);
-  await page.evaluate(() => globalThis.KalimatiStorage.setItem('usageProfile', 'psy'));
+  await page.evaluate(async () => {
+    globalThis.KalimatiStorage.setItem('usageProfile', 'psy');
+    // Un objectif en cours : sans lui, l'accueil adulte ne montre ni « Objectifs » ni « Fiches conseils ».
+    const { setSetting } = await import(new URL('db.js', location.href).href);
+    await setSetting('focusGoals', [{ goalId: 'D.1', freq: '1_jour', place: 'maison', since: '2026-12-01', updatedAt: Date.now() }]);
+  });
   await page.goto('/');
   await expect(page.locator('.home-grid .tile-talk')).toBeVisible();
   const toucherPuisFermer = async (bouton) => {
