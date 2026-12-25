@@ -16,7 +16,8 @@ test('fermer puis rouvrir', async ({ browser, contextOptions }, info) => {
   for (let n = 1; n <= TOURS; n += 1) {
     site.dossier = versions[n]; await page.close(); page = await ctx.newPage(); await page.goto(site.url); await expect(tuile(page)).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 60_000, intervals: [200] }).toBe(true);
-    await page.waitForTimeout([0, 300, 1000, 3000, 8000][n % 5]); site.zero();
+    await site.compte({ calme: [8000, 8000, 5000, 12000, 8000][n % 5], max: 60_000 });
+    await page.evaluate(async () => { for (const k of await caches.keys()) await (await caches.open(k)).keys(); await navigator.storage?.estimate?.(); }); site.zero();
     await page.close(); page = await ctx.newPage(); const t = Date.now(); const suite = []; const dire = (q) => suite.push(`${Date.now() - t} ${q}`);
     page.on('framenavigated', (f) => { if (f === page.mainFrame()) dire('page reçue'); }); page.on('domcontentloaded', () => dire('page lue')); page.on('load', () => dire('page chargée')); page.on('requestfailed', (r) => dire(`raté ${r.url().slice(-40)} ${r.failure()?.errorText}`));
     const arrivee = page.goto(site.url).then(() => dire('goto fini'), (e) => dire(`goto ${String(e).split('\n')[0].slice(0, 90)}`));
