@@ -35,6 +35,12 @@ const famille = async (options) => { const vieux = petitSite({ version: 'v11-12'
 
 const versionServie = async (t) => { let reponse = null; const attendus = []; t.actif.ecoute.message({ data: { type: 'VERSION' }, ports: [{ postMessage: (x) => { reponse = x; } }], waitUntil: (p) => attendus.push(p) }); await Promise.all(attendus); return { ...reponse }; };
 
+await check('Installée après l’ouverture (premier essai raté) : les sons et les images se rangent sans attendre la prochaine ouverture', async () => {
+  const t = telephone(A); await t.verifier(); await attendre(1);
+  assert.ok(t.actif.travaux.size, 'le téléphone sait que ce travail est en cours : sinon il l’arrête au bout de quelques secondes');
+  await t.actif.fini(); armoireComplete(t, A); assert.ok(t.copie('paquets/complet', MEDIAS));
+});
+
 await check('Appareil neuf : quelques paquets, pas un fichier à la fois ; tout est gardé, identique', async () => {
   const t = telephone(A);
   assert.equal(await t.verifier(), 'installé');

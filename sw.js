@@ -254,6 +254,7 @@ self.addEventListener('message', (event) => {
   }
   // modules/demarrage.js : la page ouverte vient-elle bien d'ici ? La version de la dernière page donnée ; la nôtre, si l'on vient de prendre la place.
   if (event.data && event.data.type === 'VERSION' && EMPREINTE) event.ports[0].postMessage({ version: pageVersion.replace(/-/g, '.') });
+  if (event.data && event.data.type === 'REMPLIR') event.waitUntil(remplir());
   if (event.data && event.data.type === 'PLACE_PLEINE') copieLue = Promise.resolve({ entiere: true, oui: false });
 });
 
@@ -264,7 +265,8 @@ const CACHE_SPACE = TRIAL ? /^kalimati-essai-v\d/ : /^kalimati-v\d/;
 
 self.addEventListener('activate', (event) => {
   // Version légère : rien n'est effacé ici. Les sons et les images de l'ancienne copie sont d'abord rangés (remplir), en arrière-plan.
-  if (EMPREINTE) { event.waitUntil(self.clients.claim()); remplir(); return; }
+  // Attendre ce rangement ici bloquerait l'ouverture ; ne rien annoncer laisserait le téléphone nous arrêter en plein travail. On se l'écrit à soi-même.
+  if (EMPREINTE) { event.waitUntil(self.clients.claim()); remplir(); self.registration.active?.postMessage({ type: 'REMPLIR' }); return; }
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && CACHE_SPACE.test(k) && !k.startsWith(AMAZIGH_VOICES)).map((k) => caches.delete(k))))
