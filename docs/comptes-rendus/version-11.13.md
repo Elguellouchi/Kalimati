@@ -36,6 +36,10 @@ Une mise à jour qui change beaucoup de sons ou d'images coûte plus : un paquet
 - Les fichiers restent aussi publiés un par un, pour les petites mises à jour et les vieux navigateurs.
 - Dans le dépôt et dans l'application iPhone et Android, rien de tout cela n'est actif. L'empreinte est vide, et la page lance l'application comme en 11.12. Seule la publication du site change ces deux lignes.
 
+## La vitesse d'ouverture
+- Réseau ordinaire imité (un dixième de seconde par fichier), application déjà installée : 6 secondes en 11.12, environ 1 seconde en 11.13.
+- Sur l'iPhone simulé d'Apple, avec un site sans aucun délai : 5,5 secondes en 11.12, 8,7 secondes en 11.13. Cette machine est lente, et sa mémoire se réveille lentement. Sur un vieux téléphone relié à un très bon réseau, l'ouverture peut donc être plus lente qu'avant. À regarder sur un vrai téléphone.
+
 ## Les sons
 - Aucun son n'est réencodé ni modifié.
 - 3 443 sons datés sur 3 443 sont identiques, à l'octet près, à ceux du dépôt. C'est vérifié à chaque publication, et la publication s'arrête au premier écart.
@@ -64,7 +68,7 @@ Les 14 sont corrigés.
 - `tools/e2e/version-legere.spec.mjs`, dans les deux navigateurs, répété : 240 essais sur 240.
 - 44 pannes glissées exprès dans `sw.js` : les 44 sont vues par les contrôles.
 - Page rechargée aussitôt, type iPhone : 1 350 fois, aucun raté. Sur les 450 chronométrées, l'application est là en 2 secondes au plus.
-- iPhone simulé d'Apple (iPhone 17, iOS 26.5) : 89 demandes à la première ouverture, 2 ou 3 à une réouverture, 7 à une mise à jour. 3 443 sons relus, tous bons. Coupure en pleine installation et réveil lent : réussis.
+- iPhone simulé d'Apple (iPhone 17, iOS 26.5) : 89 demandes à la première ouverture, 2 ou 3 à une réouverture, 7 à une mise à jour. 3 443 sons relus, tous bons. Coupure en pleine installation et réveil lent : réussis. 14 réouvertures de chaque version, tour à tour sur la même machine : l'accueil arrive chaque fois.
 - L'application iPhone et Android : mêmes fichiers qu'en 11.12, sauf le numéro, `app-update.js`, `sw.js` et `demarrage.js`. Les deux derniers n'y servent pas. Les deux applications se fabriquent sans erreur.
 
 ## Ce qu'il faut savoir avant de publier
@@ -82,7 +86,8 @@ Type iPhone, dans le navigateur d'essai. Il faut fermer la page et la rouvrir da
 - Piste, non vérifiée : dans `activate` de `sw.js`, ne plus attendre la fin de `clients.claim()`.
 
 ## Pas vérifié
-- Un vrai téléphone, tenu en main.
+- Un vrai téléphone, tenu en main, et d'abord le temps d'ouverture.
+- Sur l'iPhone simulé, une réouverture sur une machine très lente n'a donné aucun signe pendant 20 secondes, une seule fois. Je pense que la machine était seulement lente : une autre fois, la page y est arrivée après 20 secondes. Pas revu en 14 réouvertures.
 - La navigation privée sur iPhone, après une coupure en pleine installation. Le navigateur d'essai y perd la copie : l'application s'ouvre, mais redemande tout au site.
 - Le vrai compteur de l'hébergeur. Les nombres viennent d'un site local.
 - La page ouverte dans Instagram, Facebook ou WhatsApp.
