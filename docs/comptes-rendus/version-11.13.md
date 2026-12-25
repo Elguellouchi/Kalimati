@@ -51,11 +51,13 @@ Une mise à jour qui change beaucoup de sons ou d'images coûte plus : un paquet
 - Passage depuis la 11.12, et depuis des versions plus anciennes. Le dossier de l'enfant est toujours là.
 - Liens d'essai, pages Découvrir, voix amazighes, invitation par lien.
 
-Une deuxième relecture, faite exprès pour casser la première écriture, a trouvé 11 défauts. Les mesures en ont montré deux autres :
+Une deuxième relecture, faite exprès pour casser la première écriture, a trouvé 11 défauts. Les mesures et les essais répétés en ont montré trois autres :
 - Fermer puis rouvrir très vite pouvait mélanger deux versions.
-- Un téléphone lent à se réveiller redemandait tout au site. Vu sur l'iPhone simulé d'Apple : 308 demandes avant, 3 après.
+- Un téléphone lent à se réveiller redemandait tout au site. Vu sur l'iPhone simulé d'Apple : 308 demandes avant, 2 ou 3 après.
 
-Les 13 sont corrigés, et chacun a son essai.
+- Type iPhone, juste après un rechargement immédiat, l'application ne partait pas, environ une fois sur cent. Elle part maintenant comme en 11.12.
+
+Les 14 sont corrigés.
 
 ## Tests lancés et résultat
 @@TESTS@@
