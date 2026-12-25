@@ -26,7 +26,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
+      - run: npx playwright install --with-deps webkit chromium
       - name: Prendre les captures
         run: npx playwright test -c tools/store-shots/playwright.config.mjs
       - name: Ranger les captures dans la branche captures-stores

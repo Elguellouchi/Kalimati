@@ -19,6 +19,11 @@ export default defineConfig({
       use: { ...devices['iPhone 14 Pro Max'], browserName: 'webkit', viewport: { width: 430, height: 932 }, deviceScaleFactor: 3 },
     },
     {
+      // Google Play : le grand côté doit faire moins du double du petit. 412 × 732 en 2,5 = 1030 × 1830 (rapport 1,78).
+      name: 'android-phone',
+      use: { ...devices['Pixel 7'], browserName: 'chromium', viewport: { width: 412, height: 732 }, deviceScaleFactor: 2.5 },
+    },
+    {
       name: 'ipad-13',
       use: { ...devices['iPad Pro 11'], browserName: 'webkit', viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2 },
     },
