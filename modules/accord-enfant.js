@@ -61,7 +61,7 @@ const FRANCAIS = {
   'Je fais seul': ['Je fais seul', 'Je fais seule'],
   'Où je suis allé': ['Où je suis allé', 'Où je suis allée'],
   'Ce que j’ai mangé, où je suis allé, ce que j’ai aimé.': ['Ce que j’ai mangé, où je suis allé, ce que j’ai aimé.', 'Ce que j’ai mangé, où je suis allée, ce que j’ai aimé.'],
-  'Oups, je me suis trompé ! 🙈': ['Oups, je me suis trompé ! 🙈', 'Oups, je me suis trompée ! 🙈'],
+  'Oups, je me suis trompé !': ['Oups, je me suis trompé !', 'Oups, je me suis trompée !'],
 };
 export const accordFrancais = (mot) => choisir(FRANCAIS[mot]) ?? mot;
 
