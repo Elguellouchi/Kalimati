@@ -3071,6 +3071,9 @@ body.calm-mode .auto-next-bar > span { animation: auto-next-fill var(--t, 2s) li
 }
 .lexicon-badge { position: absolute; top: 8px; inset-inline-end: 4px; z-index: 2; max-width: calc(100% - 8px); padding: 2px 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700; line-height: 1.05; text-align: end; }
 .card:has(.badge.video) .lexicon-badge { top: 38px; }
+/* Lot AN : sur un téléphone, « Brouillon » couvrait tout le dessin des petites cartes de la grille. Il n'en reste que la pastille ;
+   le mot entier est toujours lu par le lecteur d'écran, et reste écrit dans la liste des mots et sur les grands écrans. */
+@media (max-width: 600px) { .grid .card .lexicon-badge { top: 4px; inset-inline-end: 3px; width: 20px; height: 18px; padding: 2px 3px; overflow: hidden; white-space: nowrap; text-align: start; border-radius: 9px; } }
 .lexicon-badge[data-status="brouillon"] { background: #F1F1F1; color: #444; }
 .lexicon-badge[data-status="relu-langue"] { background: #FFF3D6; color: #6B4E00; }
 .lexicon-badge[data-status="relu-clinique"] { background: #E2F4EB; color: #176B62; }
