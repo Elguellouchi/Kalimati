@@ -80,6 +80,7 @@ jobs:
       fail-fast: false
       matrix:
         projet: [pixel-5-chromium]
+        lot: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,4 +91,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
-      - run: npx playwright test tools/e2e/zz-trace.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=16 --retries=0 --workers=1
+      - run: npx playwright test tools/e2e/zz-trace.spec.mjs --project=${{ matrix.projet }} --reporter=list --repeat-each=8 --retries=0 --workers=1
