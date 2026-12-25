@@ -46,7 +46,7 @@ Une mise à jour qui change beaucoup de sons ou d'images coûte plus : un paquet
 - Réseau coupé au milieu, fichier coupé en deux, site en panne, site très lent, borne wifi qui répond à la place du site.
 - Téléphone plein, un peu ou tout à fait. Les autres sons restent, et l'appareil n'est jamais bloqué sur une vieille version.
 - Copie effacée par le navigateur, en entier ou en partie. Elle se refait toute seule.
-- Une version publiée qui ne démarre pas. La correction arrive toute seule, ou en touchant « Réessayer ». Type Android, il faut parfois le toucher deux fois : le navigateur tarde, sans raison visible.
+- Une version publiée qui ne démarre pas. La correction arrive toute seule, ou en touchant « Réessayer ». Type Android, il faut souvent le toucher deux fois : c'est le navigateur qui tarde. En 11.12, une fois suffisait.
 - Deux publications sous le même numéro, le site qui change au même moment, plusieurs fenêtres.
 - Passage depuis la 11.12, et depuis des versions plus anciennes. Le dossier de l'enfant est toujours là.
 - Liens d'essai, pages Découvrir, voix amazighes, invitation par lien.

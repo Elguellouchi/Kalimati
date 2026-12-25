@@ -140,8 +140,8 @@ test('une version publiée qui ne démarre pas : « Réessayer » suffit à rece
   page = await contexte.newPage(); await page.goto(site.url);
   await expect.poll(() => version(page).catch(() => ''), { timeout: 20_000 }).toBe('v99.0');
   site.dossier = dossiers.suivante;
-  // La famille touche « Réessayer » : la correction s'installe, puis prend la place au rechargement suivant. Environ une fois sur dix, Chromium accepte
-  // l'ordre mais attend encore, alors que l'ancienne version n'a plus aucun travail (mesuré le 25/12/2026) : il change au deuxième rechargement.
+  // La famille touche « Réessayer » : la correction s'installe, puis prend la place au rechargement suivant. Souvent, Chromium accepte
+  // l'ordre mais attend encore, alors que l'ancienne version n'a plus aucun travail (mesuré le 25/12/2026, 8 fois sur 12) : il change au deuxième.
   await page.reload(); await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())?.update().catch(() => {}); }).catch(() => {});
   await attendrePrete(page); await page.reload();
   const corrigee = (timeout) => expect.poll(() => version(page).catch(() => ''), { timeout }).toBe('v99.1');
