@@ -756,7 +756,7 @@ w-ecole-recreation;Récréation;mulberry/break_time_2.svg;;repris;juste;
 w-ecole-cantine;Cantine;mulberry/dinner_lady_1a.svg;;repris;juste;
 w-ecole-bibliotheque;Bibliothèque;mulberry/bookcase.svg;;repris;juste;
 w-ecole-surveillant;Surveillant;kalimati/lx-surveillant.svg;;nouveau;douteux;Un homme en cravate devant l'école.
-w-ecole-sortie-scolaire;Sortie scolaire;kalimati/lx-sortie-scolaire.svg;;repris;juste;
+w-ecole-sortie-scolaire;Sortie scolaire;kalimati/lx-sortie-scolaire.svg;;remplace;juste;Avant : le car roulait vers l'école.
 w-ecole-ardoise;Ardoise;kalimati/lx-ardoise.svg;;remplace;juste;Avant : peu lisible en petit.
 w-ecole-dictionnaire;Dictionnaire;mulberry/dictionary.svg;;repris;juste;
 w-ecole-resume;Résumé;kalimati/lx-resume.svg;;nouveau;douteux;Une grande page devient une petite page.
