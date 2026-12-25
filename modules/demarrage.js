@@ -33,7 +33,8 @@
     // Tant que le premier écran n'est pas là, un changement de version relit la page. Ensuite, c'est modules/app-update.js, en arrière-plan.
     ouvriers.addEventListener('controllerchange', () => { if (!document.documentElement.dataset.kalimatiStarted) relire(); });
     // Le navigateur a pu changer de version juste après avoir donné cette page (application fermée puis rouverte aussitôt). Une seule relecture.
-    const dejaRelue = window.performance.getEntriesByType('navigation').some(({ type }) => type === 'reload');
+    const { performance: mesures } = window; // Safari 13 et 14 ne connaissent que l'ancienne façon de le dire
+    const dejaRelue = mesures.getEntriesByType('navigation').some(({ type }) => type === 'reload') || Boolean(mesures.navigation && mesures.navigation.type === 1);
     const question = new MessageChannel();
     const reponse = new Promise((resolve) => { question.port1.onmessage = ({ data }) => resolve(data); setTimeout(() => resolve(null), 500); });
     ouvriers.controller.postMessage({ type: 'VERSION' }, [question.port2]);
