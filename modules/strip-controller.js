@@ -12,6 +12,7 @@ import { COUPE, sayCards, sayNaturalSentence, setCardCatalog, stopSpeaking, unlo
 import { clearConfirmNeeded, echoPracticeEnabled, suggestionsFor } from './aac-plus.js';
 import { isFallbackMode } from './db-fallback.js';
 import { TROP_VITE_MS } from './deux-touchers.js';
+import { ecrireEnEntier } from './mot-entier.js';
 import { wantsArabic } from './ecran-arabe.js';
 import { LOG_TYPES, logDiagnostic } from './error-log.js';
 import { logOrtho } from './ex-ortho.js';
@@ -146,6 +147,7 @@ export function createStripController(app) {
       // v10.40 (Lot 2.3) : chinois, « 一 » + « 苹果 » s'écrit « 一个苹果 » (classificateur glissé).
       const clf = zhClassifierAt(state.strip, i);
       if (clf && lab) { fillLabel(lab, `${clf}${label(item.card, item.lang)}`, item.lang); lab.classList.add('inflected'); }
+      ecrireEnEntier(lab); // 11.11 : « jouer au trampoline », jamais « jouer au trampol… »
       return el;
     });
     renderMorphSlot();
@@ -402,7 +404,7 @@ export function createStripController(app) {
     if (!line) return;
     if (!state.parent) state.model = state.model.filter((item) => passesChildFilter(item.card));
     line.replaceChildren(h('span', { class: 'suggest-label' }, '🧑‍🏫 Je montre :'),
-      ...state.model.map((item) => cardElement(item.card, { small: true, lang: item.lang })),
+      ...state.model.map((item) => { const el = cardElement(item.card, { small: true, lang: item.lang }); ecrireEnEntier(el.querySelector('.label')); return el; }),
       state.model.length ? h('button', { type: 'button', class: 'strip-btn play', 'aria-label': 'Redire', onclick: () => {
         const speaking = sayCards(state.model);
         if (!state.parent && !isFallbackMode()) recordUtterance({ cards: state.model.map((item) => item.card), source: 'modele', mode: 'phrase', lang: state.lang, page: 'phrase', temps: getTense() });

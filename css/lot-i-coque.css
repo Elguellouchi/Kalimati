@@ -91,7 +91,9 @@
 :root .top .strip-cards .card.small,
 .strip-cards button.card {
   flex: none;
-  width: 46px;
+  width: min-content; /* 11.11 : la largeur du mot. À largeur fixe, « trampoline » était coupé. La hauteur ne change pas : la grille reste à sa place. */
+  min-width: 46px;
+  max-width: 100%;
   height: 52px;
   min-height: 0;
   padding: 2px;
@@ -108,7 +110,10 @@
 :root .top .strip-cards .card.small > .visual,
 .strip-cards button.card .visual { width: 26px; height: 26px; --vs: 26px; }
 :root .top .strip-cards .card.small .label,
-.strip-cards button.card .label { font-size: 9px; line-height: 1.1; }
+.strip-cards button.card .label { font-size: 9px; line-height: 1.1; max-height: none; }
+/* 11.11 : deux lignes choisies par modules/mot-entier.js. Points de suspension seulement si un mot dépasse toute la barre. */
+.card.small .label.entier { display: block; }
+.card.small .label .ligne { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .strip-cards button.card .sub { display: none; }
 
 /* Les trois boutons de la carte : rond, 44 px, un seul vert plein. */
