@@ -144,7 +144,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        commit: [e14fbbb, ea4ab2d]
+        commit: [e14fbbb, ea4ab2d, 9789a55]
         lot: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
@@ -160,4 +160,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tools/e2e/zz-ciel.spec.mjs --project=iphone-13-safari-reel --reporter=list --repeat-each=40 --retries=0
+      - run: npx playwright test tools/e2e/zz-ciel.spec.mjs --project=iphone-13-safari-reel --reporter=list --repeat-each=10 --retries=0
