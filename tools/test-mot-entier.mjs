@@ -19,6 +19,11 @@ for (const [texte, attendu] of [
 for (const texte of ['Boucles d\'oreilles à maman', 'nchreb chokola skhoun', 'Ma yga wad ici', 'A B C D E F G H']) {
   const lignes = deuxLignes(texte); assert.equal(lignes.join(' ').replace(/- /g, '-'), texte, `« ${texte} » : aucune lettre perdue`); assert.equal(lignes.length, 2);
 }
+// En amazigh, la feuille de style écrit tout sur une ligne : deux mots longs suffisent pour passer à deux lignes.
+assert.deepEqual(deuxLignes('Unuɣen ittmussun', 2), ['Unuɣen', 'ittmussun']); assert.equal(deuxLignes('Tanemmirt', 2), null);
+const { ecrireEnEntier } = await import('../modules/mot-entier.js'); const { h } = await import('../modules/util.js');
+const amazigh = h('span', { class: 'label amz' }, 'Unuɣen ittmussun'); ecrireEnEntier(amazigh); assert.equal(amazigh.querySelectorAll('.ligne').length, 2);
+const francais = h('span', { class: 'label' }, 'Boucles d’oreilles'); ecrireEnEntier(francais); assert.equal(francais.querySelectorAll('.ligne').length, 0, 'ailleurs, le navigateur passe seul à la ligne');
 ok('Un groupe de trois mots ou plus est réparti sur deux lignes');
 
 // 2. La barre, dans la vraie application.

@@ -11,10 +11,11 @@ import { h } from './util.js';
 const COURT = 8; // jusqu'à huit lettres, une seule ligne suffit dans la plus petite carte
 
 // Les deux lignes, coupées après un espace ou un trait d'union, la plus longue étant la plus courte possible. null : rien à répartir.
-export function deuxLignes(texte) {
+// `minimum` : à partir de combien de mots.
+export function deuxLignes(texte, minimum = 3) {
   const entier = String(texte || '').trim();
   const morceaux = entier.match(/[^ -]*-+|[^ -]+ */g) || []; // l'espace insécable (« c'est ? ») ne coupe jamais
-  if (entier.length <= COURT || morceaux.length < 3) return null;
+  if (entier.length <= COURT || morceaux.length < minimum) return null;
   let meilleure = null;
   for (let i = 1; i < morceaux.length; i += 1) {
     const lignes = [morceaux.slice(0, i).join('').trim(), morceaux.slice(i).join('').trim()];
@@ -27,7 +28,7 @@ export function deuxLignes(texte) {
 // Répartit le mot déjà écrit. Le texte reste le même, espace compris : la voix, le journal et les lecteurs d'écran n'y voient aucune différence.
 export function ecrireEnEntier(label) {
   if (!label || label.children.length) return; // amazigh en deux écritures : déjà deux lignes
-  const lignes = deuxLignes(label.textContent);
+  const lignes = deuxLignes(label.textContent, label.classList.contains('amz') ? 2 : 3); // en amazigh, le navigateur ne passe pas seul à la ligne (style.css)
   if (!lignes) return;
   const espace = label.textContent.trim() === lignes.join('') ? '' : ' ';
   label.classList.add('entier');
