@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        commit: [f6612da]
+        commit: [cfb8863]
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -144,7 +144,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        commit: [e14fbbb, ea4ab2d, 9789a55]
+        commit: [cfb8863]
         lot: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
@@ -168,8 +168,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['11.12', '11.13']
-        projet: [iphone-13-webkit, pixel-5-chromium]
+        version: ['11.13']
+        projet: [iphone-13-webkit]
         lot: [1, 2]
     steps:
       - uses: actions/checkout@v4
