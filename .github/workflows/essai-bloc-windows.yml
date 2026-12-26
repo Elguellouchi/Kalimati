@@ -73,6 +73,17 @@ jobs:
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas gh-reprise
 
+      - name: Ce que le faux GitHub CLI a reçu (tailles et signes, sans le contenu)
+        shell: bash
+        run: |
+          T="$(cygpath -m "$RUNNER_TEMP")"
+          f="$T/faux-gh/ANDROID_UPLOAD_KEYSTORE_BASE64"
+          echo "Clé : $(wc -c < "$f") octets ; 4 premiers : $(head -c 4 "$f" | od -An -tx1) ; 4 derniers : $(tail -c 4 "$f" | od -An -tx1)"
+          echo "  hors base64 et retours à la ligne : $(tr -d 'A-Za-z0-9+/=\r\n' < "$f" | wc -c) octets"
+          f="$T/faux-gh/ANDROID_UPLOAD_KEYSTORE_PASSWORD"
+          echo "Mot de passe : $(wc -c < "$f") octets (20 attendus) ; 2 derniers : $(tail -c 2 "$f" | od -An -tx1)"
+          echo "  hors lettres et chiffres : $(tr -d 'A-Za-z0-9' < "$f" | wc -c) octets"
+
       - name: Fabriquer le fichier .aab (pas encore signé)
         shell: bash
         run: |
