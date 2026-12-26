@@ -1,0 +1,64 @@
+name: Essais du déménagement
+# Branche de contrôle, jamais à fusionner. Tout tourne sur la machine d'essai : aucun accès au site en ligne, ni à Vercel, ni à Cloudflare.
+on:
+  push:
+    branches: [mesure-cloudflare]
+permissions:
+  contents: read
+jobs:
+  demenagement:
+    if: ${{ contains(github.event.head_commit.message, '[demenagement]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/demenagement-cloudflare.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0
+  pieges:
+    if: ${{ contains(github.event.head_commit.message, '[pieges]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/zz-pieges.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0
+  iphone:
+    if: ${{ contains(github.event.head_commit.message, '[iphone]') }}
+    # Le vrai Safari d'iPhone, dans le simulateur d'Apple. Le site reste sur la machine d'essai.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Démarrer l'iPhone
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x) for k in sorted(d) for x in d[k] if 'iPhone' in x['name']]; print(l[-1][1]['udid']); print(l[-1][0], l[-1][1]['name'], file=sys.stderr)")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b | tail -2
+      - run: node tools/e2e/zz-cloudflare-iphone.mjs
