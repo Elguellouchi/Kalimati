@@ -443,7 +443,7 @@ export const TEXTES = [
   ["Je fais seule","أفعل بمفردي","كندير بوحدي"],
   ["Où je suis allée","أين ذهبت؟","فين مشيت"],
   ["Ce que j'ai mangé, où je suis allée, ce que j'ai aimé.","ماذا أكلت، أين ذهبت، ماذا أحببت","شنو كليت، فين مشيت، وشنو عجبني"],
-  ["Oups, je me suis trompée ! 🙈","أوه، أخطأت 🙈","آه غلطت 🙈"],
+  ["Oups, je me suis trompée !","أوه، أخطأت","آه غلطت"],
   ["☀️ Réveillée et bien","☀️ نشاط وراحة","☀️ فايقة ومزيانة"],
   ["🌋 Réveillée et énervée","🌋 نشاط وانزعاج","🌋 فايقة ومقلقة"],
   ["🌿 Posée et bien","🌿 هدوء وراحة","🌿 مرتاحة ومزيانة"],

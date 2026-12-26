@@ -12,7 +12,7 @@ const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const VOICE = './voix/fr/carte-test.mp3';
 const SECOND_VOICE = './voix/fr/carte-test-2.mp3';
 const VOICE_INDEX = './voix/index.json';
-const VOICE_LIST = './voix/index.json?v=v11.12'; // Lot AF : la liste des voix de cette version
+const VOICE_LIST = './voix/index.json?v=v11.13'; // Lot AF : la liste des voix de cette version
 const IMAGE = './assets/mulberry/carte-test.svg';
 const SECOND_IMAGE = './assets/mulberry/carte-test-2.svg';
 const MISSING_IMAGE = './assets/emoji/image-manquante.svg';
@@ -148,11 +148,11 @@ assert.equal(copying.copies.find((copy) => copy.file === VOICE).response, cached
 assert.equal(copying.copies.find((copy) => copy.file === SECOND_VOICE).response, cachedSecondVoice, 'la seconde voix vient aussi de l’ancien cache');
 assert.equal(copying.copies.find((copy) => copy.file === IMAGE).response, cachedImage, 'l’image vient de l’ancien cache sans nouveau téléchargement');
 assert.equal(copying.copies.find((copy) => copy.file === SECOND_IMAGE).response, cachedSecondImage, 'la seconde image vient aussi de l’ancien cache');
-assert.deepEqual([...new Set(copying.opened)], ['kalimati-v11-12'], 'le worker principal installe seulement le cache de sa version');
+assert.deepEqual([...new Set(copying.opened)], ['kalimati-v11-13'], 'le worker principal installe seulement le cache de sa version');
 
 const trialInstalling = runInstall({ pathname: '/Kalimati/essai/sw.js' });
 await trialInstalling.install;
-assert.deepEqual([...new Set(trialInstalling.opened)], ['kalimati-essai-v11-12'], 'le worker d’essai installe seulement son cache séparé');
+assert.deepEqual([...new Set(trialInstalling.opened)], ['kalimati-essai-v11-13'], 'le worker d’essai installe seulement son cache séparé');
 
 const fallbackDownloads = [];
 const fallback = runInstall({
@@ -212,9 +212,9 @@ function activateWorker(pathname, keys) {
 }
 
 const mainKeys = [
-  'kalimati-v11-12',
+  'kalimati-v11-13',
   'kalimati-v10-46',
-  'kalimati-essai-v11-12',
+  'kalimati-essai-v11-13',
   'kalimati-essai-v10-46',
   'kalimati-amazigh-voices-fr',
   'autre-cache',
@@ -223,9 +223,9 @@ const main = await activateWorker('/Kalimati/sw.js', mainKeys);
 assert.deepEqual(main.deleted, ['kalimati-v10-46'], 'la version principale conserve le cache d’essai, les voix amazighes et les caches étrangers');
 
 const trialKeys = [
-  'kalimati-essai-v11-12',
+  'kalimati-essai-v11-13',
   'kalimati-essai-v10-46',
-  'kalimati-v11-12',
+  'kalimati-v11-13',
   'kalimati-v10-46',
   'kalimati-essai-amazigh-voices-fr',
   'autre-cache',

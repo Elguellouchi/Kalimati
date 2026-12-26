@@ -33,7 +33,7 @@ lacks('modules/app-update.js', /Actualiser maintenant|set(?:Timeout|Interval)\s*
 for (const name of ['Element', 'DocumentFragment', 'Document']) globalThis[name] = class {};
 globalThis.Node = class {};
 
-function updateHarness() {
+function updateHarness({ controleur = false } = {}) {
   let visibility = 'visible';
   let reloads = 0;
   const messages = [];
@@ -50,6 +50,7 @@ function updateHarness() {
     configurable: true,
     value: {
       serviceWorker: {
+        controller: controleur ? {} : null,
         register: async () => registration,
         addEventListener: (type, listener) => workerListeners.set(type, listener),
       },
@@ -65,8 +66,8 @@ function updateHarness() {
   };
 }
 
-async function startHarness() {
-  const harness = updateHarness();
+async function startHarness(options) {
+  const harness = updateHarness(options);
   const { startAppUpdateWatch } = await import(`${pathToFileURL(path.join(ROOT, 'modules/app-update.js')).href}?test=${Date.now()}-${Math.random()}`);
   startAppUpdateWatch();
   await new Promise((resolve) => { setImmediate(resolve); }); // l'inscription (promesse) est terminée, quel que soit le nombre d'étapes
@@ -95,6 +96,33 @@ async function startHarness() {
   app.setVisibility('hidden');
   app.fireDocument();
   assert.equal(app.reloads(), 1, 'le rechargement différé a lieu au prochain passage en arrière-plan');
+}
+
+// Une autre fenêtre, ou le navigateur, a changé la version pendant l'usage : la page le sait, et se recharge au prochain passage en arrière-plan.
+{
+  const app = await startHarness({ controleur: true }); app.registration.waiting = null;
+  app.fireController(); assert.equal(app.reloads(), 0, 'jamais pendant l’usage');
+  app.setVisibility('hidden'); app.fireDocument(); assert.equal(app.reloads(), 1);
+  const premiere = await startHarness(); premiere.registration.waiting = null; // première installation : la page n'avait pas de service worker, rien ne change pour elle
+  premiere.fireController(); premiere.setVisibility('hidden'); premiere.fireDocument(); assert.equal(premiere.reloads(), 0);
+}
+
+// 2 bis. Version légère (11.13) : revenir dans l'application ne redemande pas sw.js à chaque fois. Le navigateur le relit déjà à l'ouverture ;
+// une application laissée ouverte regarde une fois par heure. Une recherche ratée (pas de réseau) est refaite au retour suivant.
+{
+  const vraie = Date.now; let heure = vraie(); Date.now = () => heure;
+  try {
+    const app = await startHarness(); app.registration.waiting = null;
+    let recherches = 0; let echec = false;
+    app.registration.update = async () => { recherches += 1; if (echec) throw new TypeError('pas de réseau'); };
+    const revenir = async () => { app.fireDocument(); await new Promise((resolve) => { setImmediate(resolve); }); };
+    for (let i = 0; i < 20; i += 1) { heure += 60000; await revenir(); }
+    assert.equal(recherches, 0, 'vingt retours en vingt minutes : aucune demande');
+    heure += 41 * 60000; await revenir(); await revenir();
+    assert.equal(recherches, 1, 'une heure après : une recherche, une seule');
+    echec = true; heure += 61 * 60000; await revenir(); await revenir();
+    assert.equal(recherches, 3, 'une recherche ratée est refaite au retour suivant');
+  } finally { Date.now = vraie; }
 }
 
 // 3. Le réseau ne peut plus bloquer indéfiniment une ouverture.

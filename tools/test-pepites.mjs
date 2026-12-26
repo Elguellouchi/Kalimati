@@ -41,8 +41,8 @@ assert.ok(railSrc.includes("class: 'rail-help'") && railSrc.indexOf('rail-help')
 has('style.css', /\.rail-cards \{[^}]*overflow-x: auto/, 'les cartes rapides seules peuvent défiler');
 has('style.css', /^\.rail-help \{ display: flex;/m, 'la règle des mots qui réparent doit exister');
 lacks('style.css', /\.rail-help \{[^}]*overflow/, 'les mots qui réparent ne défilent jamais hors écran');
-has('modules/clinic-i18n.js', /quickOups: 'Oups, je me suis trompé ! 🙈'/, 'le mot qui répare doit être en français');
-has('modules/clinic-i18n-dr.js', /'quickOups': '.*🙈'/, 'le mot qui répare doit être en darija');
+has('modules/clinic-i18n.js', /quickOups: 'Oups, je me suis trompé !'/, 'le mot qui répare doit être en français, sans dessin : le bouton le pose déjà devant');
+has('modules/clinic-i18n-dr.js', /'quickOups': '[^'🙈]+'/, 'le mot qui répare doit être en darija, sans dessin');
 // Un toucher d’aide ne doit jamais effacer ce que l’enfant a déjà posé.
 has('app.js', /const sayPill = \(key, fr\) => \{\s*unlockAudio\(\); stopSpeaking\(\);/, 'les pastilles d’aide parlent sans vider la phrase');
 
