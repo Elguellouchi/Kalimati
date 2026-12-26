@@ -100,3 +100,15 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
       - run: npx playwright test tools/e2e/zz-en-ligne.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0
+  etag:
+    if: ${{ contains(github.event.head_commit.message, '[etag]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/e2e/zz-etag.mjs

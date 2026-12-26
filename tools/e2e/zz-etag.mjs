@@ -1,0 +1,12 @@
+// Contrôle (jamais à fusionner) : chez Cloudflare, un fichier déjà connu est-il renvoyé en entier, ou « inchangé » (304) ? Et combien pèse une réouverture ?
+import fs from 'node:fs'; import https from 'node:https'; import { publierCloudflare } from './site-qui-demenage.mjs';
+const { host } = new URL(fs.readFileSync(new URL('./zz-adresse.txt', import.meta.url), 'utf8').trim()); if (!/^[a-z0-9.-]+\.pages\.dev$/.test(host)) throw new Error('adresse refusée');
+const agent = new https.Agent({ keepAlive: true, maxSockets: 8 });
+const lire = (chemin, headers = {}) => new Promise((ok, non) => { https.get({ host, path: chemin, agent, headers: { 'accept-encoding': 'gzip, deflate, br', ...headers } }, (r) => { let n = 0; r.on('data', (c) => { n += c.length; }); r.on('end', () => ok({ code: r.statusCode, e: r.headers, n })); }).on('error', non); });
+const dossier = publierCloudflare('zz-etag'); const sw = fs.readFileSync(`${dossier}/sw.js`, 'utf8');
+const code = ['/', ...new Set([.../const FILES = \[([\s\S]*?)\n\];/.exec(sw)[1].matchAll(/'\.\/([^']+)'/g)].map((m) => `/${m[1]}`)), '/sw.js', '/voix/index.json'];
+for (const c of ['/', '/index.html', '/app.js', '/sw.js', '/style.css', '/modules/version.js', '/voix/index.json', '/voix/dr/c-base-encore.mp3', '/assets/manifest.json', '/manifest.webmanifest']) { const a = await lire(c); console.log('LIGNE etag', c, a.code, a.e['content-encoding'] || 'brut', a.n, 'octets | etag', a.e.etag || 'AUCUN', '| cache', a.e['cf-cache-status'] || '-', '| last-modified', a.e['last-modified'] || '-'); if (a.e.etag) { const b = await lire(c, { 'if-none-match': a.e.etag }); console.log('LIGNE      redemandé :', b.code, b.n, 'octets'); } const d = await lire(c, { 'accept-encoding': 'identity' }); console.log('LIGNE      sans compression : etag', d.e.etag || 'AUCUN'); }
+let premier = 0; let ensuite = 0; const codes = {}; let sans = 0; const suite = [...code];
+await Promise.all(Array.from({ length: 8 }, async () => { while (suite.length) { const c = suite.shift(); const a = await lire(c); premier += a.n; if (!a.e.etag) sans += 1; const b = await lire(c, a.e.etag ? { 'if-none-match': a.e.etag } : {}); ensuite += b.n; codes[b.code] = (codes[b.code] || 0) + 1; } }));
+console.log(`LIGNE ${code.length} fichiers de code : première fois ${Math.round(premier / 1000)} ko, redemandés ${Math.round(ensuite / 1000)} ko, codes ${JSON.stringify(codes)}, sans etag : ${sans}`);
+process.exit(0);
