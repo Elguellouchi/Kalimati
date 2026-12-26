@@ -1,5 +1,5 @@
 // Garde l'application disponible sans internet.
-const CACHE_VERSION = 'v11-13';
+const CACHE_VERSION = 'v11-14';
 // Version légère (11.13). Vide dans le dépôt : ce fichier travaille alors comme jusqu'à la 11.12 (un fichier, une demande). À la publication,
 // tools/paquets.mjs y écrit l'empreinte de la liste des fichiers publiés : voir « Version légère » plus bas.
 const EMPREINTE = '';

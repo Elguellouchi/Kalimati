@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BALISE, BALISE_LEGERE } from './paquets.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,7 +24,7 @@ try {
   assert.doesNotMatch(home, /<script/i);
   for (const rel of ['docs', 'supabase', 'tools', 'AGENTS.md', 'package.json', 'vercel.json', 'essai/docs', 'essai/supabase', 'essai/tools', 'essai/baseline-test.log', 'essai/AGENTS.md']) assert.ok(!has(preview, rel), `ne doit pas être publié : ${rel}`);
   // La CSP de l'application n'est pas modifiée par la publication.
-  assert.equal(fs.readFileSync(path.join(preview, 'essai/index.html'), 'utf8'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n').replace(BALISE, BALISE_LEGERE));
+  assert.equal(fs.readFileSync(path.join(preview, 'essai/index.html'), 'utf8'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n'));
 } finally { fs.rmSync(preview, { recursive: true, force: true }); }
 
 // 2. Production (après le oui d'Aziz seulement) : l'appli à la racine, sans dossier essai.
@@ -73,7 +72,7 @@ const cacheDe = (chemin, recherche = '') => {
 for (const base of ['/', '/essai/']) {
   assert.equal(cacheDe(`${base}voix/dr/c-pain.mp3`, '?h=0123abcd'), 'public, max-age=31536000, immutable', base);
   assert.equal(cacheDe(`${base}assets/mulberry/pain.svg`), 'public, max-age=86400', base);
-  for (const chemin of ['app.js', 'modules/version.js', 'style.css', 'css/lot-i-coque.css', 'voix/dr/c-pain.mp3', 'voix/index.json', 'assets/manifest.json', 'assets/mulberry/index.json', 'assets/emoji/index.json', 'contenu/mot-semaine.json', 'paquets/liste-0123.json', 'decouvrir/index.html']) assert.ok([null, 'no-cache'].includes(cacheDe(base + chemin, '?v=v11.13')), chemin);
+  for (const chemin of ['app.js', 'modules/version.js', 'style.css', 'css/lot-i-coque.css', 'voix/dr/c-pain.mp3', 'voix/index.json', 'assets/manifest.json', 'assets/mulberry/index.json', 'assets/emoji/index.json', 'contenu/mot-semaine.json', 'paquets/liste-0123.json', 'decouvrir/index.html']) assert.ok([null, 'no-cache'].includes(cacheDe(base + chemin, '?v=v11.14')), chemin);
 }
 
 console.log('test-vercel : OK');
