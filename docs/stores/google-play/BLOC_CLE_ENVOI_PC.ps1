@@ -19,7 +19,11 @@
     $psi.RedirectStandardInput = $true
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
+    # Windows écrit un BOM au démarrage si la console est en UTF-8 : on la met en UTF-8 sans BOM le temps de l'appel.
+    $consoleAvant = $null
+    try { $consoleAvant = [Console]::InputEncoding; [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     try { $proc = [Diagnostics.Process]::Start($psi) } catch { return @{ Code = -1; Texte = "$_" } }
+    finally { if ($consoleAvant) { try { [Console]::InputEncoding = $consoleAvant } catch { } } }
     $tOut = $proc.StandardOutput.ReadToEndAsync()
     $tErr = $proc.StandardError.ReadToEndAsync()
     $flux = $proc.StandardInput.BaseStream

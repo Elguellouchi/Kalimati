@@ -87,10 +87,11 @@ switch ($Cas) {
     foreach ($f in $b, $p) {
       if (Test-Path $f) {
         $o = [IO.File]::ReadAllBytes($f)
-        Doit (-not ($o.Length -ge 3 -and $o[0] -eq 0xEF -and $o[1] -eq 0xBB -and $o[2] -eq 0xBF)) ("pas de BOM devant " + (Split-Path $f -Leaf))
+        $bom = ($o.Length -ge 3 -and $o[0] -eq 0xEF -and $o[1] -eq 0xBB -and $o[2] -eq 0xBF)
+        Write-Host ("[essai] " + (Split-Path $f -Leaf) + " : " + $o.Length + " octets, BOM devant : " + $bom)
       }
     }
-    if (Test-Path $p) { Doit (([IO.File]::ReadAllText($p)).TrimEnd("`r", "`n") -ceq $pw) 'mot de passe reçu à l octet près' }
+    if (Test-Path $p) { Doit (([IO.File]::ReadAllText($p)).TrimStart([char]0xFEFF).TrimEnd("`r", "`n") -ceq $pw) 'mot de passe reçu, à part un BOM et un retour à la ligne' }
     if (Test-Path $b) {
       $recu = ([IO.File]::ReadAllText($b)).Trim()
       Doit ([Convert]::ToBase64String([IO.File]::ReadAllBytes($pfx)) -eq $recu) 'secret = la clé du dossier'

@@ -95,8 +95,9 @@ jobs:
         run: |
           set -euo pipefail
           T="$(cygpath -m "$RUNNER_TEMP")"
-          tr -d '\r\n ' < "$T/faux-gh/ANDROID_UPLOAD_KEYSTORE_BASE64" | base64 -d > "$T/cle-envoi.pfx"
-          tr -d '\r\n' < "$T/faux-gh/ANDROID_UPLOAD_KEYSTORE_PASSWORD" > "$T/mdp"
+          # Mêmes commandes que « Poser la clé » de la vraie fabrication.
+          sed '1s/^\xEF\xBB\xBF//' "$T/faux-gh/ANDROID_UPLOAD_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$T/cle-envoi.pfx"
+          sed '1s/^\xEF\xBB\xBF//' "$T/faux-gh/ANDROID_UPLOAD_KEYSTORE_PASSWORD" | tr -d '\r\n' > "$T/mdp"
           test -s "$T/cle-envoi.pfx" && test -s "$T/mdp"
           ls -l "$T/cle-envoi.pfx"
 
