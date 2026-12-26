@@ -68,7 +68,9 @@ async function copie(page, dossier) {
   return new Set(gardes.map(([nom]) => nom)).size;
 }
 const TOUT = 4400; // code, sons et images : l'application marche alors entièrement sans internet
-const complete = (page) => expect.poll(() => page.evaluate(async () => { let n = 0; for (const nom of await caches.keys()) if (/^kalimati-(v\d|medias)/.test(nom)) n += (await (await caches.open(nom)).keys()).length; return n; }).catch(() => 0), { timeout: 200_000, intervals: [1000] }).toBeGreaterThan(TOUT);
+// Tout est là, et l'ancienne version a fini d'être rangée : une seule armoire de code reste.
+const complete = (page) => expect.poll(() => page.evaluate(async (tout) => { const noms = (await caches.keys()).filter((nom) => /^kalimati-(v\d|medias)/.test(nom)); let n = 0; for (const nom of noms) n += (await (await caches.open(nom)).keys()).length;
+  return n > tout && noms.filter((nom) => /^kalimati-v\d/.test(nom)).length === 1; }, TOUT).catch(() => false), { timeout: 200_000, intervals: [1000] }).toBe(true);
 // Un son des cartes, lu par morceaux, comme l'iPhone le demande. La liste des sons est demandée comme le fait speech.js.
 const sonParMorceaux = (page) => page.evaluate(async () => {
   const { APP_VERSION } = await import(new URL('modules/version.js', location.href).href);
@@ -89,6 +91,12 @@ async function rouvrirJusquA(site, attendue) {
     await page.close(); page = await ouvrir(site);
   }
   expect(await version(page)).toBe(attendue);
+  return page;
+}
+// Un fichier de l'ancienne version, arrivé en retard, peut refaire son armoire juste après le rangement. Elle ne sert plus ; l'ouverture suivante la range.
+async function rouvrirEtRanger(site, derniere) {
+  await site.repos(); await derniere.close();
+  const page = await ouvrir(site); expect(await version(page)).toBe(numero); await complete(page); await site.repos();
   return page;
 }
 
@@ -126,7 +134,7 @@ test('famille installée depuis Vercel : arrêt de Vercel, certificat en attente
   expect(recharges, 'aucun rechargement pendant l’usage').toBe(0);
   console.log(`${numero}, première ouverture après le déménagement : ${site.demandes.length} demandes`);
   await page.close();
-  page = await rouvrirJusquA(site, numero); await complete(page); await site.repos();
+  page = await rouvrirEtRanger(site, await rouvrirJusquA(site, numero));
   expect(await base(page), 'après plusieurs ouvertures').toEqual(DOSSIER);
   expect(site.demandes.filter(({ code }) => code >= 300 && code !== 304)).toEqual([]);
   expect(await copie(page, apres)).toBeGreaterThan(TOUT); await page.close();
@@ -140,7 +148,7 @@ test('pendant le changement d’adresse, les deux hébergeurs répondent tour à
   let page = await ouvrir(site); await complete(page); await site.repos(); await base(page, 'remplir', '4'); await page.close();
   site.hebergeur = (...demande) => { tour += 1; return (tour % 2 ? un : deux)(...demande); };
   for (let fois = 0; fois < 3; fois += 1) { page = await ouvrir(site); await parler(page); expect(await base(page)).toEqual(DOSSIER); await site.repos(1500); await page.close(); }
-  site.hebergeur = deux; page = await rouvrirJusquA(site, numero); await complete(page); await site.repos();
+  site.hebergeur = deux; page = await rouvrirJusquA(site, numero); expect(await base(page)).toEqual(DOSSIER); page = await rouvrirEtRanger(site, page);
   expect(await base(page)).toEqual(DOSSIER); expect(await copie(page, apres)).toBeGreaterThan(TOUT);
 });
 
@@ -150,7 +158,7 @@ test('Vercel s’arrête pendant une première installation : Cloudflare la term
   let page = await ouvrir(site); await expect.poll(() => reste, { timeout: 120_000 }).toBeLessThan(0); await site.repos();
   expect(await base(page, 'remplir', '4')).toEqual(DOSSIER); await copie(page, avant); await page.close();
   site.hebergeur = cloudflare(apres);
-  page = await rouvrirJusquA(site, numero); await complete(page); await site.repos();
+  page = await rouvrirEtRanger(site, await rouvrirJusquA(site, numero));
   expect(await copie(page, apres)).toBeGreaterThan(TOUT); expect(await base(page)).toEqual(DOSSIER); await page.close();
   site.hebergeur = muet; page = await ouvrir(site); await parler(page);
 });

@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 // Lot Vercel : la liste des fichiers publiés vit dans site-files.mjs (partagée avec build-vercel.mjs).
 import { FILES, DIRS, checkSite, isPublished, requireSource } from './site-files.mjs';
+import { fairePaquets } from './paquets.mjs';
 const TEXT_FILE = /\.(?:html?|js|mjs|css|json|webmanifest|svg|xml|txt|csv)$/i;
 
 function option(name) {
@@ -79,6 +80,7 @@ try {
     for (const name of files) await copyAllowed(resolve(source, name), resolve(destination, name));
     for (const name of dirs) await copyAllowed(resolve(source, name), resolve(destination, name), true);
     await checkSite(destination);
+    fairePaquets(destination); // version légère (11.13) ; une ancienne branche, sans EMPREINTE dans sw.js, est publiée telle quelle
   }
   await writeFile(resolve(staging, '.nojekyll'), '');
   if (await exists(out)) {

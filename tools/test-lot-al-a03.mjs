@@ -150,7 +150,7 @@ if (MODE === 'lecteur') {
   vider(); await S.speak('1'); await S.speak('Bravo !'); assert.deepEqual(entendu, ['dr/w-nombres-un', 'dr/w-base-bravo']);
   setDarijaScript('arabe'); setActiveLang('en');
   vider(); const anglais = tx('gamesTitle', 'en'); await S.speak(anglais); await S.sayWordIn('mot-inconnu-du-lexique', 'en');
-  assert.deepEqual(entendu, [`tel:en-GB:${anglais}`, 'tel:fr-FR:mot-inconnu-du-lexique']);
+  assert.match(anglais, /^🎮 /); assert.deepEqual(entendu, [`tel:en-GB:${anglais.slice(3)}`, 'tel:fr-FR:mot-inconnu-du-lexique']);
   const { pickVoice } = await import('../modules/voix-telephone.js');
   assert.deepEqual(['pt', 'zh', 'ar', 'fr'].map((l) => pickVoice(l).name), ['Joana', 'Tingting', 'Majed', 'Thomas'], 'A03-41');
   ok('A03-30, 31, 41 — darija latine en voix darija, anglais en voix anglaise, français en voix française');

@@ -16,6 +16,9 @@ const noter = (code, error) => logDiagnostic(LOG_TYPES.JS_RUNTIME, `${code}:${er
 let registration = null;
 let applying = false;
 let reloadPending = false;
+// Version légère (11.13) : chaque recherche est une demande au site. Le navigateur en fait une à l'ouverture ; ensuite, une par heure suffit.
+const RECHERCHE_MS = 3600000;
+let derniereRecherche = Date.now();
 
 function activateWaiting() {
   if (!registration?.waiting || applying) return;
@@ -33,8 +36,9 @@ export function startAppUpdateWatch() {
     navigator.serviceWorker.getRegistrations?.().then((regs) => regs.forEach((reg) => reg.unregister())).catch((error) => noter('service_worker_remove_failed', error));
     return;
   }
+  let avait = Boolean(navigator.serviceWorker.controller); // sinon, premier changement = première installation : la page est déjà la bonne
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!applying) return;
+    if (!applying && !avait) { avait = true; return; }
     applying = false;
     if (document.visibilityState === 'hidden') location.reload();
     else reloadPending = true;
@@ -46,7 +50,9 @@ export function startAppUpdateWatch() {
     registration = reg;
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        if (navigator.onLine !== false) reg.update().catch((error) => noter('service_worker_update_failed', error));
+        if (navigator.onLine === false || Date.now() - derniereRecherche < RECHERCHE_MS) return;
+        derniereRecherche = Date.now();
+        reg.update().catch((error) => { derniereRecherche = 0; noter('service_worker_update_failed', error); });
         return;
       }
       if (reloadPending) {
