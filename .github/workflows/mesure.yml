@@ -49,6 +49,10 @@ jobs:
     # Le vrai Safari d'iPhone, dans le simulateur d'Apple. Le site reste sur la machine d'essai.
     runs-on: macos-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: [1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,6 +66,8 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b | tail -2
       - run: node tools/e2e/zz-cloudflare-iphone.mjs
+        env:
+          LOT: ${{ matrix.lot }}
   enligne:
     if: ${{ contains(github.event.head_commit.message, '[enligne]') }}
     # L'adresse provisoire de Cloudflare (….pages.dev), jamais app.kalimati.ma ni Vercel.
