@@ -1,6 +1,8 @@
 # Version 11.13 — demander beaucoup moins de fichiers au site
 
-**Préparée seulement, sur la branche `version-legere-11.13`.** Rien n'est publié. Aziz n'a pas encore dit oui pour publier.
+**Aziz a dit oui le 26 décembre 2026 à 23 h 04** (« Oui pour la 11.13 ») : le site app.kalimati.ma, puis TestFlight. Rien n'est envoyé à Apple pour examen.
+
+Le site est chez Cloudflare depuis le même jour (`docs/comptes-rendus/demenagement-cloudflare.md`). Les demandes n'y sont plus comptées. La version légère garde son intérêt : une ouverture demande un seul fichier au lieu de 300.
 
 ## Deux choses dans cette version
 - **Le bouton « آه غلطت » :** il joue de nouveau le son choisi par Aziz. Avant, le petit singe collé au texte faisait parler la voix du téléphone.
@@ -138,7 +140,7 @@ Type iPhone, dans le navigateur d'essai. Il faut fermer la page et la rouvrir da
 - **« Nouvelle version pas arrivée » était une fausse alerte.** Dans les 35 cas relevés, 5 en 11.12 et 30 en 11.13, la nouvelle version était déjà installée ou en train de l'être. À la réouverture suivante, elle était là chaque fois.
 
 ## Pas vérifié
-- Un vrai téléphone, tenu en main, et d'abord le temps d'ouverture. Un lien d'essai privé est prêt, à la demande d'Aziz, jusqu'au 26 décembre à 22 h 20. La version légère y est active. Son essai est attendu.
+- Un vrai téléphone, tenu en main, et d'abord le temps d'ouverture. Le lien d'essai privé s'est terminé le 26 décembre à 22 h 20, sans retour d'Aziz.
 - Sur l'iPhone simulé, une réouverture sur une machine très lente n'a donné aucun signe pendant 20 secondes, une seule fois. Je pense que la machine était seulement lente : une autre fois, la page y est arrivée après 20 secondes. Pas revu en 14 réouvertures.
 - La navigation privée sur iPhone, après une coupure en pleine installation. Le navigateur d'essai y perd la copie : l'application s'ouvre, mais redemande tout au site.
 - Le vrai compteur de l'hébergeur. Les nombres viennent d'un site local.
