@@ -1,0 +1,38 @@
+# Réglage de Cloudflare Pages (voir tools/build-cloudflare.mjs) : les mêmes protections que vercel.json, comparées par tools/test-cloudflare.mjs.
+# Strict-Transport-Security : Vercel l'ajoute de lui-même sur une adresse à soi ; ici, il faut l'écrire.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()
+  Strict-Transport-Security: max-age=63072000
+
+# Toujours revérifiés : c'est par eux qu'une nouvelle version arrive.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/decouvrir/index.html
+  Cache-Control: no-cache
+/decouvrir/ar/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/essai/
+  Cache-Control: no-cache
+/essai/index.html
+  Cache-Control: no-cache
+/essai/sw.js
+  Cache-Control: no-cache
+/essai/manifest.webmanifest
+  Cache-Control: no-cache
+
+# Pas de règle pour garder longtemps les sons ou les images : chez Cloudflare, une demande « est-ce que ça a changé ? » ne coûte rien. Et un son sans sa
+# marque (?h=…) ne doit jamais être figé : Cloudflare ne regarde pas la fin de l'adresse, il ne saurait pas faire la différence.
+
+# La deuxième adresse du projet ne doit pas apparaître dans les moteurs de recherche.
+https://:projet.pages.dev/*
+  X-Robots-Tag: noindex

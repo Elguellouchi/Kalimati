@@ -1,0 +1,9 @@
+# Réglage de Cloudflare Pages (voir tools/build-cloudflare.mjs). Une ligne par page du site.
+# Sans ces lignes, Cloudflare répond à « /index.html » par un renvoi vers « / ». Le téléphone garderait ce renvoi pour l'ouverture sans internet,
+# et le navigateur refuse d'ouvrir une page gardée ainsi : écran vide. « 200 » : la page est servie directement, sans renvoi.
+/index.html / 200
+/decouvrir/index.html /decouvrir/ 200
+/decouvrir/ar/index.html /decouvrir/ar/ 200
+/essai/index.html /essai/ 200
+/essai/decouvrir/index.html /essai/decouvrir/ 200
+/essai/decouvrir/ar/index.html /essai/decouvrir/ar/ 200
