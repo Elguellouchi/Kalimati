@@ -40,7 +40,7 @@ const base = (page, quoi, valeur) => page.evaluate(async ([action, donnee]) => {
   if (action === 'remplir') {
     const [modele] = await db.getAllCards();
     await db.putCard({ ...modele, id: 'e2e-famille', fr: 'Carte de la famille', photo: null, audios: {}, hidden: false });
-    await db.addTrial({ id: 'e2e-essai', goalId: 'B.1', result: 'ok', prompt: 'none', item: 'x', ts: 1766700000000, meta: {} });
+    await db.addTrial({ id: 'e2e-essai', goalId: 'B.1', result: 'plus', prompt: null, item: 'x', ts: 1766700000000, day: '2025-12-25', week: '2025-W52', meta: {} });
     await db.setSetting('emojiSkinTone', donnee);
   }
   return { carte: (await db.getAllCards()).find((c) => c.id === 'e2e-famille')?.fr, essai: (await db.getAllTrials()).some((t) => t.id === 'e2e-essai'), teinte: await db.getSetting('emojiSkinTone') };
