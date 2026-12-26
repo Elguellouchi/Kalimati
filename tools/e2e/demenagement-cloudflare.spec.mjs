@@ -68,7 +68,9 @@ async function copie(page, dossier) {
   return new Set(gardes.map(([nom]) => nom)).size;
 }
 const TOUT = 4400; // code, sons et images : l'application marche alors entièrement sans internet
-const complete = (page) => expect.poll(() => page.evaluate(async () => { let n = 0; for (const nom of await caches.keys()) if (/^kalimati-(v\d|medias)/.test(nom)) n += (await (await caches.open(nom)).keys()).length; return n; }).catch(() => 0), { timeout: 200_000, intervals: [1000] }).toBeGreaterThan(TOUT);
+// Tout est là, et l'ancienne version a fini d'être rangée : une seule armoire de code reste.
+const complete = (page) => expect.poll(() => page.evaluate(async (tout) => { const noms = (await caches.keys()).filter((nom) => /^kalimati-(v\d|medias)/.test(nom)); let n = 0; for (const nom of noms) n += (await (await caches.open(nom)).keys()).length;
+  return n > tout && noms.filter((nom) => /^kalimati-v\d/.test(nom)).length === 1; }, TOUT).catch(() => false), { timeout: 200_000, intervals: [1000] }).toBe(true);
 // Un son des cartes, lu par morceaux, comme l'iPhone le demande. La liste des sons est demandée comme le fait speech.js.
 const sonParMorceaux = (page) => page.evaluate(async () => {
   const { APP_VERSION } = await import(new URL('modules/version.js', location.href).href);
