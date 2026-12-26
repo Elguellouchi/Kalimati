@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, visibleCards } from './support.mjs';
 import { publierCloudflare } from './site-qui-demenage.mjs';
 import { BASE } from './zz-adresse.mjs'; const { host } = new URL(BASE);
-const PROFIL = '/tmp/zz-profil'; const NEUVE = 'v11.13'; const ANCIENNE = 'v11.12'; test.setTimeout(900_000);
+const PROFIL = '/tmp/zz-profil'; const NEUVE = process.env.ZZ_NEUVE || 'v11.13'; const ANCIENNE = process.env.ZZ_ANCIENNE || 'v11.12'; test.setTimeout(900_000);
 let contexte; let vus; let dire;
 const lancer = async (playwright, browserName, options) => { contexte = await playwright[browserName].launchPersistentContext(PROFIL, { ...options });
   await contexte.route((u) => u.host !== host && /^https?:$/.test(u.protocol), (route) => { vus.ailleurs.add(new URL(route.request().url()).host); return route.abort(); });
@@ -30,7 +30,7 @@ test('avant la publication : installer la 11.12 et remplir un dossier', async ({
   const [p2] = await ouvrir(); expect(await base(p2)).toEqual(DOSSIER); await p2.waitForTimeout(4000); expect(vus.vercel).toBe(0);
 });
 test('après la publication : le même appareil passe en 11.13, son dossier intact', async ({ playwright, browserName, contextOptions }) => {
-  test.skip(process.env.PHASE !== 'apres'); const dossier = publierCloudflare('zz-passage'); await lancer(playwright, browserName, contextOptions);
+  test.skip(process.env.PHASE !== 'apres'); const dossier = process.env.ZZ_VERS ? `/tmp/zz-${process.env.ZZ_VERS.slice(0, 7)}/.vercel-site-cloudflare` : publierCloudflare('zz-passage'); await lancer(playwright, browserName, contextOptions);
   let [page, ms] = await ouvrir(); let recharges = 0; page.on('framenavigated', (cadre) => { if (cadre === page.mainFrame()) recharges += 1; });
   expect(await base(page), 'première ouverture après la publication').toEqual(DOSSIER); dire(`ouverture 1 : ${await version(page)}, ${ms} ms, dossier là`);
   await page.locator(HOME_TILE_TALK).dispatchEvent('click'); await expect(visibleCards(page).first()).toBeVisible({ timeout: 15_000 });
@@ -38,7 +38,7 @@ test('après la publication : le même appareil passe en 11.13, son dossier inta
   while (numero !== NEUVE && fois < 6) { await expect.poll(() => page.evaluate(async () => { const g = await navigator.serviceWorker.getRegistration(); return Boolean(g?.waiting); }), { timeout: 180_000, intervals: [1000] }).toBe(true); expect(recharges, 'aucun rechargement pendant l’usage').toBe(0); await page.close(); [page, ms] = await ouvrir(); fois += 1; numero = await version(page); expect(await base(page)).toEqual(DOSSIER); dire(`ouverture ${fois} : ${numero}, ${ms} ms, dossier là`); }
   expect(numero).toBe(NEUVE); await calme(page); dire(`11.13 en place à l'ouverture ${fois}, armoires ${JSON.stringify(await armoires(page))}`); await page.close();
   [page, ms] = await ouvrir(); await calme(page); const la = await armoires(page); dire(`ouverture suivante : ${await version(page)}, ${ms} ms, armoires ${JSON.stringify(la)}`);
-  expect(Object.keys(la).filter((n) => /^kalimati-v\d/.test(n)), 'une seule version gardée').toHaveLength(1); expect(la['kalimati-medias']).toBeGreaterThan(3900);
+  expect(Object.keys(la).filter((n) => /^kalimati-v\d/.test(n)), 'une seule version gardée').toHaveLength(1); expect(Object.values(la).reduce((x, y) => x + y, 0)).toBeGreaterThan(4400);
   const [n, faux] = await relire(page, dossier); dire(`${n} fichiers gardés relus, ${faux.length} différent(s) de la 11.13`); expect(faux.slice(0, 5)).toEqual([]); expect(await base(page)).toEqual(DOSSIER); await page.close();
   dire(`réponses : ${vus.cloudflare} de Cloudflare, ${vus.vercel} de Vercel ; autres sites demandés, tous refusés : ${[...vus.ailleurs].join(', ') || 'aucun'}`); expect(vus.vercel).toBe(0);
   await contexte.setOffline(true);

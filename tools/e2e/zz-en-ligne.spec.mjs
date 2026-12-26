@@ -29,7 +29,7 @@ test('adresse provisoire : première ouverture, réouverture, sans internet', as
 test('adresse provisoire, sans copie sur le téléphone : les sons se lisent directement depuis Cloudflare', async ({ browser, contextOptions, browserName }, info) => {
   const contexte = await browser.newContext({ ...contextOptions, serviceWorkers: 'block' }); const vus = { cloudflare: 0, vercel: 0, ailleurs: new Set() }; await surveiller(contexte, vus);
   const page = await contexte.newPage(); await page.goto(BASE); await expect(page.locator(HOME_TILE_TALK)).toBeVisible({ timeout: 90_000 });
-  const lus = await page.evaluate(async () => { const { h } = await (await fetch('voix/index.json?v=v11.12')).json(); const sortie = { tenue: Boolean(navigator.serviceWorker?.controller) };
+  const lus = await page.evaluate(async () => { const { h } = await (await fetch('voix/index.json?v=v11.13')).json(); const sortie = { tenue: Boolean(navigator.serviceWorker?.controller) };
     for (const id of Object.keys(h).filter((_, i) => i % 600 === 3)) { const u = `voix/dr/${id}.mp3?h=${h[id]}`;
       const lecteur = await new Promise((ok) => { const s = new Audio(u); s.onloadedmetadata = () => ok(Math.round(s.duration * 100) / 100); s.onerror = () => ok(`erreur ${s.error?.code}`); s.load(); setTimeout(() => ok('rien'), 15000); });
       const decode = await fetch(u).then((r) => r.arrayBuffer()).then((o) => new (window.AudioContext || window.webkitAudioContext)().decodeAudioData(o)).then((b) => Math.round(b.duration * 100) / 100, (e) => String(e)); sortie[id] = [lecteur, decode]; } return sortie; });
