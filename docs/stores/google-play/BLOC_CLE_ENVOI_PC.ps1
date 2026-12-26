@@ -23,12 +23,12 @@
     $tOut = $proc.StandardOutput.ReadToEndAsync()
     $tErr = $proc.StandardError.ReadToEndAsync()
     $flux = $proc.StandardInput.BaseStream
+    # Si GitHub CLI s'arrête sans lire (refus), l'écriture échoue : on garde seulement sa réponse.
     if ($PSBoundParameters.ContainsKey('Entree')) {
       $octets = [Text.Encoding]::ASCII.GetBytes($Entree)
-      $flux.Write($octets, 0, $octets.Length)
-      $flux.Flush()
+      try { $flux.Write($octets, 0, $octets.Length); $flux.Flush() } catch { }
     }
-    $flux.Close()
+    try { $flux.Close() } catch { }
     $proc.WaitForExit()
     return @{ Code = $proc.ExitCode; Texte = ($tOut.Result + $tErr.Result) }
   }
