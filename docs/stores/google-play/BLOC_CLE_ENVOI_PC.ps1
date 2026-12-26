@@ -7,20 +7,30 @@
   $dossier = Join-Path $HOME 'Kalimati-cle-android'
   $pfx     = Join-Path $dossier 'kalimati-cle-envoi.pfx'
 
-  # Appelle GitHub CLI sans que ses messages arrêtent le bloc.
+  # Appelle GitHub CLI directement, sans le tuyau de PowerShell : ses messages n'arrêtent pas le bloc,
+  # et le texte envoyé arrive tel quel (le tuyau de Windows PowerShell peut ajouter un BOM invisible).
   function Appel-Gh {
     param([string[]]$Arguments, [string]$Entree)
-    $avant = $ErrorActionPreference
-    $encAvant = $OutputEncoding
-    $ErrorActionPreference = 'Continue'
-    # Sans cela, Windows PowerShell peut ajouter trois signes invisibles (BOM) devant le texte envoyé.
-    $OutputEncoding = New-Object System.Text.UTF8Encoding $false
-    try {
-      if ($PSBoundParameters.ContainsKey('Entree')) { $sortie = $Entree | & gh @Arguments 2>&1 }
-      else { $sortie = & gh @Arguments 2>&1 }
-      $code = $LASTEXITCODE
-    } finally { $ErrorActionPreference = $avant; $OutputEncoding = $encAvant }
-    return @{ Code = $code; Texte = (($sortie | ForEach-Object { "$_" }) -join "`n") }
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = (Get-Command gh | Select-Object -First 1).Source
+    $psi.Arguments = ($Arguments | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardInput = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    try { $proc = [Diagnostics.Process]::Start($psi) } catch { return @{ Code = -1; Texte = "$_" } }
+    $tOut = $proc.StandardOutput.ReadToEndAsync()
+    $tErr = $proc.StandardError.ReadToEndAsync()
+    $flux = $proc.StandardInput.BaseStream
+    if ($PSBoundParameters.ContainsKey('Entree')) {
+      $octets = [Text.Encoding]::ASCII.GetBytes($Entree)
+      $flux.Write($octets, 0, $octets.Length)
+      $flux.Flush()
+    }
+    $flux.Close()
+    $proc.WaitForExit()
+    return @{ Code = $proc.ExitCode; Texte = ($tOut.Result + $tErr.Result) }
   }
   function Texte-Clair([Security.SecureString]$s) {
     $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
