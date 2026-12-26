@@ -1,0 +1,114 @@
+name: Essai du bloc Windows (clé Google Play)
+
+# Fait tourner le vrai texte du bloc à coller dans Windows PowerShell 5.1, avec une clé jetable.
+# Seuls les questions à l'écran, le navigateur, le presse-papiers et GitHub CLI sont imités.
+# La clé faite par Windows, reçue par le faux GitHub CLI, passe ensuite par la même signature
+# et les mêmes vérifications que la vraie clé. Rien de jetable ne reste à la fin.
+on:
+  push:
+    branches: [android-aab-signe-11.12]
+    paths:
+      - 'docs/stores/google-play/BLOC_CLE_ENVOI_PC.ps1'
+      - '.github/essai-bloc-windows/**'
+      - '.github/scripts/signer-aab.sh'
+      - '.github/workflows/essai-bloc-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bloc:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      ATTENDU_PAQUET: ma.kalimati.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Mot de passe jetable
+        shell: powershell
+        run: |
+          $c = [char[]]'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+          $pw = -join (1..20 | ForEach-Object { $c | Get-Random })
+          Write-Host "::add-mask::$pw"
+          Set-Content -Path (Join-Path $env:RUNNER_TEMP 'mdp-essai.txt') -Value $pw -Encoding ASCII -NoNewline
+          $PSVersionTable.PSVersion
+
+      - name: Cas 1 - mots de passe différents
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas mdp-differents
+      - name: Cas 2 - mot de passe trop court
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas mdp-trop-court
+      - name: Cas 3 - GitHub CLI absent (clé créée, page GitHub)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas gh-absent
+      - name: Cas 4 - clé déjà là, réponse N
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas cle-deja-la-non
+      - name: Cas 5 - clé déjà là, mauvais mot de passe
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas reprise-faux-mdp
+      - name: Cas 6 - GitHub CLI pas connecté
+        shell: powershell
+        run: |
+          Remove-Item -Recurse -Force (Join-Path $HOME 'Kalimati-cle-android')
+          powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas gh-pas-connecte
+      - name: Cas 7 - GitHub refuse un secret
+        shell: powershell
+        run: |
+          Remove-Item -Recurse -Force (Join-Path $HOME 'Kalimati-cle-android')
+          powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas gh-refus
+      - name: Cas 8 - reprise avec GitHub CLI connecté (même clé)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github\essai-bloc-windows\essai.ps1 -Cas gh-reprise
+
+      - name: Fabriquer le fichier .aab (pas encore signé)
+        shell: bash
+        run: |
+          cd mobile && npm ci && npm run build:www && npx cap sync android
+          cd android && ./gradlew.bat bundleRelease --no-daemon --stacktrace
+
+      - name: Poser la clé reçue par le faux GitHub CLI (même trajet que la vraie)
+        shell: bash
+        run: |
+          set -euo pipefail
+          T="$(cygpath -m "$RUNNER_TEMP")"
+          tr -d '\r\n ' < "$T/faux-gh/ANDROID_UPLOAD_KEYSTORE_BASE64" | base64 -d > "$T/cle-envoi.pfx"
+          tr -d '\r\n' < "$T/faux-gh/ANDROID_UPLOAD_KEYSTORE_PASSWORD" > "$T/mdp"
+          test -s "$T/cle-envoi.pfx" && test -s "$T/mdp"
+          ls -l "$T/cle-envoi.pfx"
+
+      - name: Signer, effacer la clé, puis vérifier (script de la vraie fabrication)
+        shell: bash
+        env:
+          KS_FILE: ${{ runner.temp }}/cle-envoi.pfx
+          KS_PW_FILE: ${{ runner.temp }}/mdp
+          AAB: mobile/android/app/build/outputs/bundle/release/app-release.aab
+        run: bash .github/scripts/signer-aab.sh
+
+      - name: Effacer tout ce qui est jetable
+        if: always()
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'
+          Remove-Item -Recurse -Force (Join-Path $HOME 'Kalimati-cle-android') -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force (Join-Path $env:RUNNER_TEMP 'faux-gh') -ErrorAction SilentlyContinue
+          foreach ($f in 'mdp-essai.txt', 'cle-envoi.pfx', 'mdp') { Remove-Item -Force (Join-Path $env:RUNNER_TEMP $f) -ErrorAction SilentlyContinue }
+          Remove-Item -Force 'mobile\android\app\build\outputs\bundle\release\app-release.aab' -ErrorAction SilentlyContinue
+          Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -like '*Kalimati*' } | ForEach-Object { Remove-Item -Path ('Cert:\CurrentUser\My\' + $_.Thumbprint) -DeleteKey; Write-Host "Clé restée dans Windows, enlevée : $($_.Thumbprint)" }
+          Write-Host "Restes :"
+          Test-Path (Join-Path $HOME 'Kalimati-cle-android')
+          Test-Path (Join-Path $env:RUNNER_TEMP 'faux-gh')
+          Test-Path (Join-Path $env:RUNNER_TEMP 'cle-envoi.pfx')
+          Test-Path 'mobile\android\app\build\outputs\bundle\release\app-release.aab'

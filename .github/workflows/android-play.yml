@@ -18,6 +18,7 @@ on:
     branches: [android-aab-signe-11.12]
     paths:
       - '.github/workflows/android-play.yml'
+      - '.github/scripts/signer-aab.sh'
       - 'mobile/**'
   workflow_dispatch:
     inputs:
@@ -39,7 +40,6 @@ jobs:
     timeout-minutes: 45
     env:
       ATTENDU_PAQUET: ma.kalimati.app
-      BUNDLETOOL_VERSION: '1.18.1'
     steps:
       - uses: actions/checkout@v4
 
@@ -109,65 +109,15 @@ jobs:
           fi
           test -s "$KS" || { echo "::error::Le secret ANDROID_UPLOAD_KEYSTORE_BASE64 ne donne pas de fichier."; exit 1; }
 
-      - name: Signer le fichier .aab
-        id: signe
-        run: |
-          set -euo pipefail
-          KS="$RUNNER_TEMP/cle-envoi.pfx"
-          export KS_PW="$(cat "$RUNNER_TEMP/mdp")"
-          echo "::add-mask::$KS_PW"
-          if ! keytool -list -keystore "$KS" -storetype PKCS12 -storepass:env KS_PW > "$RUNNER_TEMP/liste.txt" 2>&1; then
-            echo "::error::La clé ne s'ouvre pas : mot de passe faux, ou fichier abîmé en le copiant dans GitHub."
-            exit 1
-          fi
-          # Le nom de l'entrée est lu dans le fichier : rien à recopier à la main.
-          ALIAS="$(keytool -list -v -keystore "$KS" -storetype PKCS12 -storepass:env KS_PW 2>/dev/null \
-                   | awk -F': ' '/^Alias name:/{a=$2} /^Entry type: PrivateKeyEntry/{print a; exit}')"
-          test -n "$ALIAS" || { echo "::error::Aucune clé privée dans le fichier."; exit 1; }
-          AAB="mobile/android/app/build/outputs/bundle/release/app-release.aab"
-          test -s "$AAB"
-          jarsigner -keystore "$KS" -storetype PKCS12 -storepass:env KS_PW \
-            -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" "$ALIAS" > /dev/null
-          # Empreinte publique du certificat (pas un secret) : la même s'affiche dans la Play Console.
-          FP="$(keytool -list -v -keystore "$KS" -storetype PKCS12 -storepass:env KS_PW -alias "$ALIAS" 2>/dev/null \
-                | awk '/SHA256:/{print $2; exit}')"
-          echo "empreinte=$FP" >> "$GITHUB_OUTPUT"
-          echo "Empreinte SHA-256 du certificat d'envoi : $FP"
-
-      - name: Vérifier la signature, le nom et le numéro
+      - name: Signer, effacer la clé, puis vérifier le fichier
         id: verif
         env:
-          EMPREINTE: ${{ steps.signe.outputs.empreinte }}
-        run: |
-          set -euo pipefail
-          AAB="mobile/android/app/build/outputs/bundle/release/app-release.aab"
-          # Sans « -strict » : un certificat fait maison (auto-signé, sans horodatage) est normal pour Google Play.
-          jarsigner -verify "$AAB" 2>&1 | tee "$RUNNER_TEMP/verif.txt"
-          grep -q "^jar verified" "$RUNNER_TEMP/verif.txt"
-          if grep -qi "unsigned entries" "$RUNNER_TEMP/verif.txt"; then echo "::error::Des parties du fichier ne sont pas signées."; exit 1; fi
-          # Le certificat qui a signé est bien celui de la clé posée.
-          CERT_FP="$(keytool -printcert -jarfile "$AAB" | awk '/SHA256:/{print $2; exit}')"
-          echo "Certificat lu dans le fichier : $CERT_FP"
-          [ "$CERT_FP" = "$EMPREINTE" ] || { echo "::error::Le fichier n'est pas signé par la clé posée."; exit 1; }
-          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" \
-            "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
-          java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle="$AAB" > /dev/null
-          M="$(java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle="$AAB")"
-          PAQ="$(printf '%s' "$M" | grep -o 'package="[^"]*"' | head -1 | cut -d'"' -f2)"
-          VC="$(printf '%s' "$M" | grep -o 'android:versionCode="[^"]*"' | head -1 | cut -d'"' -f2)"
-          VN="$(printf '%s' "$M" | grep -o 'android:versionName="[^"]*"' | head -1 | cut -d'"' -f2)"
-          TS="$(printf '%s' "$M" | grep -o 'android:targetSdkVersion="[^"]*"' | head -1 | cut -d'"' -f2)"
-          echo "Nom : $PAQ · numéro : $VC · version : $VN · Android visé : $TS"
-          [ "$PAQ" = "$ATTENDU_PAQUET" ] || { echo "::error::Nom inattendu : $PAQ"; exit 1; }
-          [ -n "$VC" ] && [ -n "$VN" ]
-          if printf '%s' "$M" | grep -q 'com.google.android.gms.permission.AD_ID'; then
-            echo "::error::Le fichier demande l'identifiant publicitaire (AD_ID)."; exit 1
-          fi
-          printf '%s\n' "$M" | grep -o 'android:name="android.permission[^"]*"' | sort -u
-          {
-            echo "paquet=$PAQ"; echo "numero=$VC"; echo "version=$VN"; echo "cible=$TS"
-          } >> "$GITHUB_OUTPUT"
-          ls -l "$AAB"
+          KS_FILE: ${{ runner.temp }}/cle-envoi.pfx
+          KS_PW_FILE: ${{ runner.temp }}/mdp
+          AAB: mobile/android/app/build/outputs/bundle/release/app-release.aab
+        # Le script efface la clé et le mot de passe juste après la signature,
+        # avant de télécharger bundletool (empreinte SHA-256 vérifiée).
+        run: bash .github/scripts/signer-aab.sh
 
       - name: Effacer la clé de la machine
         if: always()
@@ -212,5 +162,5 @@ jobs:
             echo "- Numéro (versionCode) : ${{ steps.verif.outputs.numero }}"
             echo "- Version : ${{ steps.verif.outputs.version }}"
             echo "- Android visé : ${{ steps.verif.outputs.cible }}"
-            echo "- Empreinte SHA-256 du certificat d'envoi : ${{ steps.signe.outputs.empreinte }}"
+            echo "- Empreinte SHA-256 du certificat d'envoi : ${{ steps.verif.outputs.empreinte }}"
           } >> "$GITHUB_STEP_SUMMARY"
