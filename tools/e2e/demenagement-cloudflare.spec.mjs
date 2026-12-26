@@ -93,6 +93,12 @@ async function rouvrirJusquA(site, attendue) {
   expect(await version(page)).toBe(attendue);
   return page;
 }
+// Un fichier de l'ancienne version, arrivé en retard, peut refaire son armoire juste après le rangement. Elle ne sert plus ; l'ouverture suivante la range.
+async function rouvrirEtRanger(site, derniere) {
+  await site.repos(); await derniere.close();
+  const page = await ouvrir(site); expect(await version(page)).toBe(numero); await complete(page); await site.repos();
+  return page;
+}
 
 test('appareil neuf, chez Cloudflare : tout arrive, puis tout marche sans internet, même par /index.html', async () => {
   const site = await adresse(cloudflare(apres));
@@ -128,7 +134,7 @@ test('famille installée depuis Vercel : arrêt de Vercel, certificat en attente
   expect(recharges, 'aucun rechargement pendant l’usage').toBe(0);
   console.log(`${numero}, première ouverture après le déménagement : ${site.demandes.length} demandes`);
   await page.close();
-  page = await rouvrirJusquA(site, numero); await complete(page); await site.repos();
+  page = await rouvrirEtRanger(site, await rouvrirJusquA(site, numero));
   expect(await base(page), 'après plusieurs ouvertures').toEqual(DOSSIER);
   expect(site.demandes.filter(({ code }) => code >= 300 && code !== 304)).toEqual([]);
   expect(await copie(page, apres)).toBeGreaterThan(TOUT); await page.close();
@@ -142,9 +148,7 @@ test('pendant le changement d’adresse, les deux hébergeurs répondent tour à
   let page = await ouvrir(site); await complete(page); await site.repos(); await base(page, 'remplir', '4'); await page.close();
   site.hebergeur = (...demande) => { tour += 1; return (tour % 2 ? un : deux)(...demande); };
   for (let fois = 0; fois < 3; fois += 1) { page = await ouvrir(site); await parler(page); expect(await base(page)).toEqual(DOSSIER); await site.repos(1500); await page.close(); }
-  site.hebergeur = deux; page = await rouvrirJusquA(site, numero); expect(await base(page)).toEqual(DOSSIER); await site.repos(); await page.close();
-  // Un fichier de l'ancienne version, arrivé en retard, peut refaire son armoire juste après le rangement. Elle ne sert plus ; l'ouverture suivante la range.
-  page = await ouvrir(site); expect(await version(page)).toBe(numero); await complete(page); await site.repos();
+  site.hebergeur = deux; page = await rouvrirJusquA(site, numero); expect(await base(page)).toEqual(DOSSIER); page = await rouvrirEtRanger(site, page);
   expect(await base(page)).toEqual(DOSSIER); expect(await copie(page, apres)).toBeGreaterThan(TOUT);
 });
 
@@ -154,7 +158,7 @@ test('Vercel s’arrête pendant une première installation : Cloudflare la term
   let page = await ouvrir(site); await expect.poll(() => reste, { timeout: 120_000 }).toBeLessThan(0); await site.repos();
   expect(await base(page, 'remplir', '4')).toEqual(DOSSIER); await copie(page, avant); await page.close();
   site.hebergeur = cloudflare(apres);
-  page = await rouvrirJusquA(site, numero); await complete(page); await site.repos();
+  page = await rouvrirEtRanger(site, await rouvrirJusquA(site, numero));
   expect(await copie(page, apres)).toBeGreaterThan(TOUT); expect(await base(page)).toEqual(DOSSIER); await page.close();
   site.hebergeur = muet; page = await ouvrir(site); await parler(page);
 });
