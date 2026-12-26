@@ -69,9 +69,10 @@ async function copie(page, dossier) {
 }
 const TOUT = 4400; // code, sons et images : l'application marche alors entièrement sans internet
 const complete = (page) => expect.poll(() => page.evaluate(async () => { let n = 0; for (const nom of await caches.keys()) if (/^kalimati-(v\d|medias)/.test(nom)) n += (await (await caches.open(nom)).keys()).length; return n; }).catch(() => 0), { timeout: 200_000, intervals: [1000] }).toBeGreaterThan(TOUT);
-// Un son des cartes, lu par morceaux, comme l'iPhone le demande.
+// Un son des cartes, lu par morceaux, comme l'iPhone le demande. La liste des sons est demandée comme le fait speech.js.
 const sonParMorceaux = (page) => page.evaluate(async () => {
-  const { h } = await (await fetch('voix/index.json')).json(); const [id, marque] = Object.entries(h)[0]; const url = `voix/dr/${id}.mp3?h=${marque}`;
+  const { APP_VERSION } = await import(new URL('modules/version.js', location.href).href);
+  const { h } = await (await fetch(`voix/index.json?v=${APP_VERSION}`)).json(); const [id, marque] = Object.entries(h)[0]; const url = `voix/dr/${id}.mp3?h=${marque}`;
   const morceau = await fetch(url, { headers: { Range: 'bytes=10-19' } });
   const duree = await new Promise((resolve) => { const son = new Audio(url); son.onloadedmetadata = () => resolve(son.duration); son.onerror = () => resolve(0); son.load(); });
   return { code: morceau.status, octets: (await morceau.arrayBuffer()).byteLength, joue: duree > 0.1 };
