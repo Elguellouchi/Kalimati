@@ -62,3 +62,35 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b | tail -2
       - run: node tools/e2e/zz-cloudflare-iphone.mjs
+  enligne:
+    if: ${{ contains(github.event.head_commit.message, '[enligne]') }}
+    # L'adresse provisoire de Cloudflare (….pages.dev), jamais app.kalimati.ma ni Vercel.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/e2e/zz-en-ligne.mjs
+  enligne-navigateurs:
+    if: ${{ contains(github.event.head_commit.message, '[enligne]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/zz-en-ligne.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0
