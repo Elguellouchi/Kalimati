@@ -142,7 +142,9 @@ test('pendant le changement d’adresse, les deux hébergeurs répondent tour à
   let page = await ouvrir(site); await complete(page); await site.repos(); await base(page, 'remplir', '4'); await page.close();
   site.hebergeur = (...demande) => { tour += 1; return (tour % 2 ? un : deux)(...demande); };
   for (let fois = 0; fois < 3; fois += 1) { page = await ouvrir(site); await parler(page); expect(await base(page)).toEqual(DOSSIER); await site.repos(1500); await page.close(); }
-  site.hebergeur = deux; page = await rouvrirJusquA(site, numero); await complete(page); await site.repos();
+  site.hebergeur = deux; page = await rouvrirJusquA(site, numero); expect(await base(page)).toEqual(DOSSIER); await site.repos(); await page.close();
+  // Un fichier de l'ancienne version, arrivé en retard, peut refaire son armoire juste après le rangement. Elle ne sert plus ; l'ouverture suivante la range.
+  page = await ouvrir(site); expect(await version(page)).toBe(numero); await complete(page); await site.repos();
   expect(await base(page)).toEqual(DOSSIER); expect(await copie(page, apres)).toBeGreaterThan(TOUT);
 });
 
