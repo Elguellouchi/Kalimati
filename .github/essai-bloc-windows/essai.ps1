@@ -84,6 +84,13 @@ switch ($Cas) {
     Doit ($avant -ne '' -and $avant -eq $apres) 'aucune deuxième clé'
     $b = Join-Path $capt 'ANDROID_UPLOAD_KEYSTORE_BASE64'; $p = Join-Path $capt 'ANDROID_UPLOAD_KEYSTORE_PASSWORD'
     Doit ((Test-Path $b) -and (Test-Path $p)) 'deux secrets reçus par le faux gh'
+    foreach ($f in $b, $p) {
+      if (Test-Path $f) {
+        $o = [IO.File]::ReadAllBytes($f)
+        Doit (-not ($o.Length -ge 3 -and $o[0] -eq 0xEF -and $o[1] -eq 0xBB -and $o[2] -eq 0xBF)) ("pas de BOM devant " + (Split-Path $f -Leaf))
+      }
+    }
+    if (Test-Path $p) { Doit (([IO.File]::ReadAllText($p)).TrimEnd("`r", "`n") -ceq $pw) 'mot de passe reçu à l octet près' }
     if (Test-Path $b) {
       $recu = ([IO.File]::ReadAllText($b)).Trim()
       Doit ([Convert]::ToBase64String([IO.File]::ReadAllBytes($pfx)) -eq $recu) 'secret = la clé du dossier'

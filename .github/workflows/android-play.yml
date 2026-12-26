@@ -90,8 +90,8 @@ jobs:
           KS="$RUNNER_TEMP/cle-envoi.pfx"
           if [ "$MODE" = "vrai" ]; then
             # Même chemin que la clé d'Aziz : un texte base64 (avec ou sans retours à la ligne) remis en fichier.
-            printf '%s' "$KS_B64" | tr -d '\r\n ' | base64 -d > "$KS"
-            printf '%s' "$KS_PW_SECRET" | tr -d '\r\n' > "$RUNNER_TEMP/mdp"
+            printf '%s' "$KS_B64" | sed '1s/^\xEF\xBB\xBF//' | tr -d '\r\n ' | base64 -d > "$KS"
+            printf '%s' "$KS_PW_SECRET" | sed '1s/^\xEF\xBB\xBF//' | tr -d '\r\n' > "$RUNNER_TEMP/mdp"
           else
             # Clé jetable, faite comme celle du PC d'Aziz : un fichier PKCS12 (.pfx), une seule entrée, un mot de passe.
             PW="$(openssl rand -hex 24)"

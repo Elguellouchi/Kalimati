@@ -11,12 +11,15 @@
   function Appel-Gh {
     param([string[]]$Arguments, [string]$Entree)
     $avant = $ErrorActionPreference
+    $encAvant = $OutputEncoding
     $ErrorActionPreference = 'Continue'
+    # Sans cela, Windows PowerShell peut ajouter trois signes invisibles (BOM) devant le texte envoyé.
+    $OutputEncoding = New-Object System.Text.UTF8Encoding $false
     try {
       if ($PSBoundParameters.ContainsKey('Entree')) { $sortie = $Entree | & gh @Arguments 2>&1 }
       else { $sortie = & gh @Arguments 2>&1 }
       $code = $LASTEXITCODE
-    } finally { $ErrorActionPreference = $avant }
+    } finally { $ErrorActionPreference = $avant; $OutputEncoding = $encAvant }
     return @{ Code = $code; Texte = (($sortie | ForEach-Object { "$_" }) -join "`n") }
   }
   function Texte-Clair([Security.SecureString]$s) {

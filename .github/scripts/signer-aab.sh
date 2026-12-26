@@ -35,14 +35,14 @@ if ! keytool -list -keystore "$KS_FILE" -storetype PKCS12 -storepass:env KS_PW >
 fi
 # Le nom de l'entrée est lu dans le fichier : rien à recopier à la main.
 ALIAS="$(keytool -list -v -keystore "$KS_FILE" -storetype PKCS12 -storepass:env KS_PW 2>/dev/null \
-         | tr -d '\r' | awk -F': ' '/^Alias name:/{a=$2} /^Entry type: PrivateKeyEntry/{print a; exit}')"
+         | tr -d '\r' | awk -F': ' '/^Alias name:/{a=$2} /^Entry type: PrivateKeyEntry/{if(!d){print a; d=1}}')"
 [ -n "$ALIAS" ] || { echo "::error::Aucune clé privée dans le fichier."; exit 1; }
 echo "Entrée trouvée dans la clé : $ALIAS"
 test -s "$AAB"
 jarsigner -keystore "$KS_FILE" -storetype PKCS12 -storepass:env KS_PW \
   -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" "$ALIAS" > /dev/null
 EMPREINTE="$(keytool -list -v -keystore "$KS_FILE" -storetype PKCS12 -storepass:env KS_PW -alias "$ALIAS" 2>/dev/null \
-             | tr -d '\r' | awk '/SHA256:/{print $2; exit}')"
+             | tr -d '\r' | awk '/SHA256:/{if(!d){print $2; d=1}}')"
 [ -n "$EMPREINTE" ]
 # La clé ne sert plus : elle est effacée AVANT tout téléchargement.
 effacer_cle
@@ -56,7 +56,7 @@ tr -d '\r' < "$TMPD/verif.txt" > "$TMPD/verif2.txt" && mv "$TMPD/verif2.txt" "$T
 grep -q "^jar verified" "$TMPD/verif.txt" || { cat "$TMPD/verif.txt"; echo "::error::Signature non reconnue."; exit 1; }
 if grep -qi "unsigned entries" "$TMPD/verif.txt"; then echo "::error::Des parties du fichier ne sont pas signées."; exit 1; fi
 echo "jar verified."
-CERT_FP="$(keytool -printcert -jarfile "$AAB" | tr -d '\r' | awk '/SHA256:/{print $2; exit}')"
+CERT_FP="$(keytool -printcert -jarfile "$AAB" | tr -d '\r' | awk '/SHA256:/{if(!d){print $2; d=1}}')"
 echo "Certificat lu dans le fichier : $CERT_FP"
 [ "$CERT_FP" = "$EMPREINTE" ] || { echo "::error::Le fichier n'est pas signé par la clé posée."; exit 1; }
 
@@ -65,10 +65,10 @@ curl -fsSL -o "$BT" "https://github.com/google/bundletool/releases/download/${BU
 echo "${BUNDLETOOL_SHA256}  $BT" | sha256sum -c - > /dev/null || { echo "::error::bundletool n'a pas l'empreinte attendue."; exit 1; }
 java -jar "$BT" validate --bundle="$AAB" > /dev/null
 M="$(java -jar "$BT" dump manifest --bundle="$AAB" | tr -d '\r')"
-PAQ="$(printf '%s' "$M" | grep -o 'package="[^"]*"' | head -1 | cut -d'"' -f2)"
-VC="$(printf '%s' "$M" | grep -o 'android:versionCode="[^"]*"' | head -1 | cut -d'"' -f2)"
-VN="$(printf '%s' "$M" | grep -o 'android:versionName="[^"]*"' | head -1 | cut -d'"' -f2)"
-TS="$(printf '%s' "$M" | grep -o 'android:targetSdkVersion="[^"]*"' | head -1 | cut -d'"' -f2)"
+PAQ="$(printf '%s' "$M" | grep -o 'package="[^"]*"' | sed -n 1p | cut -d'"' -f2)"
+VC="$(printf '%s' "$M" | grep -o 'android:versionCode="[^"]*"' | sed -n 1p | cut -d'"' -f2)"
+VN="$(printf '%s' "$M" | grep -o 'android:versionName="[^"]*"' | sed -n 1p | cut -d'"' -f2)"
+TS="$(printf '%s' "$M" | grep -o 'android:targetSdkVersion="[^"]*"' | sed -n 1p | cut -d'"' -f2)"
 echo "Nom : $PAQ · numéro : $VC · version : $VN · Android visé : $TS"
 [ "$PAQ" = "$ATTENDU_PAQUET" ] || { echo "::error::Nom inattendu : $PAQ"; exit 1; }
 [ -n "$VC" ] && [ -n "$VN" ]
