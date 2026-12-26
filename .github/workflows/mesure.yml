@@ -70,7 +70,7 @@ jobs:
           LOT: ${{ matrix.lot }}
   enligne:
     if: ${{ contains(github.event.head_commit.message, '[enligne]') }}
-    # L'adresse provisoire de Cloudflare (….pages.dev), jamais app.kalimati.ma ni Vercel.
+    # app.kalimati.ma, sur le « Oui, vérifie » d'Aziz (26/12, 14 h 54), une fois passée chez Cloudflare. Jamais Vercel : l'étape « qui répond » arrête tout.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -80,8 +80,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node tools/e2e/zz-qui-repond.mjs
       - run: node tools/e2e/zz-en-ligne.mjs
   enligne-navigateurs:
+    needs: enligne
     if: ${{ contains(github.event.head_commit.message, '[enligne]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -99,6 +101,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: node tools/e2e/zz-qui-repond.mjs
       - run: npx playwright test tools/e2e/zz-en-ligne.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0
   etag:
     if: ${{ contains(github.event.head_commit.message, '[etag]') }}
