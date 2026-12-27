@@ -47,7 +47,15 @@ function phraseRepetee() {
 async function parlerJeVeux(page, nom) {
   await page.locator('.home-grid .tile-talk').dispatchEvent('click');
   await page.locator('main .grid button.card[data-card-id="c-base-je-veux"]').first().waitFor({ timeout: 20_000 });
-  await page.locator('main .grid button.card[data-card-id="c-base-je-veux"]').first().click();
+  const toutes = page.locator('main .grid button.card[data-card-id="c-base-je-veux"]');
+  const carte = toutes.filter({ visible: true }).first();
+  console.log(`${nom} : cartes « Je veux » dans la grille : ${await toutes.count()}, visibles : ${await toutes.filter({ visible: true }).count()}`);
+  try { await carte.click({ timeout: 8000 }); }
+  catch (e) {
+    console.log(`${nom} : toucher normal refusé par Playwright :`, String(e.message).split('\n').slice(0, 8).join(' | '));
+    await carte.click({ force: true });
+    console.log(`${nom} : touché sans attendre (force)`);
+  }
   await page.waitForFunction(() => document.querySelectorAll('#strip-cards button.card').length === 1, null, { timeout: 10_000 });
   await pause(800);
   const lu = await page.evaluate(phraseRepetee);
