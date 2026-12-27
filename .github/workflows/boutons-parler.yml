@@ -1,0 +1,26 @@
+name: Boutons de l'écran Parler
+# Branche de contrôle, jamais à fusionner. Tout tourne sur la machine d'essai : aucun accès au site en ligne.
+on: { push: { branches: [essai-parler], paths: ['tools/e2e/zz-boutons.spec.mjs'] } }
+permissions: { contents: write }
+jobs:
+  boutons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { code: [avant, apres], projet: [iphone-13-webkit, pixel-5-chromium] } }
+    env: { SORTIE: /tmp/tout, CODE: "${{ matrix.code }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: matrix.code == 'avant'
+        run: git checkout 7c605b8 -- css modules style.css
+      - run: npm ci && mkdir -p /tmp/tout && npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/zz-boutons.spec.mjs --project=${{ matrix.projet }} --reporter=line --workers=3 --fully-parallel
+      - if: always()
+        run: |
+          B="sortie-parler-boutons-${GITHUB_RUN_NUMBER}-${{ matrix.code }}-${{ matrix.projet }}"
+          cd /tmp/tout && git init -q -b "$B"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Boutons de Parler, contrôle ${GITHUB_RUN_NUMBER}"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$B"
