@@ -1,7 +1,7 @@
 // mot-entier.js — 11.11 : le mot d'une petite image (barre de Parler, « Je montre ») est écrit en entier, sur deux lignes au plus.
 // Rôle : choisir où passer à la ligne quand il y a trois mots ou plus (« jouer au » puis « trampoline »). La feuille de style donne ensuite à la
 //   carte la largeur de sa plus longue ligne (css/lot-i-coque.css). Avant, toutes les cartes avaient la même largeur, et le mot était coupé.
-//   Sur un téléphone de moins de 800 points de haut, le cadre « Ta phrase » est caché : la barre est le seul endroit où l'enfant voit sa phrase.
+//   La barre est le seul endroit où l'enfant voit sa phrase, sur tous les écrans (11.15 : le cadre « Ta phrase » n'existe plus).
 // Dépendances : util.js (h).
 // API exportée : deuxLignes, ecrireEnEntier.
 // État partagé : aucun. Journal erreurs : aucun.

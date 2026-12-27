@@ -188,7 +188,7 @@ globalThis.fetch = async (url) => { try { return new Response(read(String(url).r
 
 // ---------- 6. La bande de phrase ----------
 const { createStripController } = await import('../modules/strip-controller.js');
-for (const id of ['strip', 'strip-cards', 'btn-lang', 'btn-play', 'btn-back', 'btn-clear', 'morph-slot', 'suggest-row', 'talk-sub', 'talk-phrase']) creer(id);
+for (const id of ['strip', 'strip-cards', 'btn-lang', 'btn-play', 'btn-back', 'btn-clear', 'morph-slot', 'suggest-row', 'talk-sub']) creer(id);
 {
   const el = (id) => idDe.get(id);
   const state = { strip: [], playing: -1, lang: 'en', parent: false, cards: base, space: 'talk', modeling: false, model: [], talkMode: 'coach', onlyReviewed: false, amazighScript: 'both', twin: null };
@@ -204,7 +204,7 @@ for (const id of ['strip', 'strip-cards', 'btn-lang', 'btn-play', 'btn-back', 'b
 
   poser(...mots('en', 'c-base-je-veux', 'c-manger-pain'));
   assert.equal(coach().some((n) => n.classList.contains('coach-tense')), false, 'pas de bouton Hier / Après sans effet en anglais (A08-10)');
-  assert.match(el('talk-phrase').textContent, /YOUR SENTENCE.*Say the sentence.*Clear/);
+  assert.equal(texteParler('direPhrase', 'en'), 'Say the sentence');
   dits.length = 0;
   await coach().find((n) => n.classList.contains('coach-sentence')).onclick();
   assert.equal(dits.length, 1); assert.match(dits[0], /^en-GB\|/);
@@ -229,7 +229,12 @@ for (const id of ['strip', 'strip-cards', 'btn-lang', 'btn-play', 'btn-back', 'b
 
   state.lang = 'fr'; state.strip = [];
   poser(...mots('fr', 'c-personnes-maman', 'c-actions-manger'));
-  assert.match(el('talk-phrase').textContent, /« manger » → « mange »/, 'la vraie forme dans la vraie phrase (A08-14)');
+  assert.match(el('strip-cards').textContent, /Maman\s*mange$/, 'la vraie forme dans la vraie phrase (A08-14)');
+  // 11.15 : la barre dit déjà « Maman mange ». Le bouton du coach ne l'écrit pas une deuxième fois ; il l'écrit quand la phrase dit plus.
+  const coachDit = () => coach().find((n) => n.classList.contains('coach-sentence')).textContent;
+  assert.equal(coachDit(), '🔊 Dire la phrase');
+  state.strip = []; poser(...mots('fr', 'c-base-je-veux', 'c-manger-pain', 'c-jouer-dessin-anime')); assert.equal(coachDit(), '🔊 Je veux manger du pain et regarder le dessin animé', 'le « et » n’est pas dans la barre');
+  state.strip = []; poser(...mots('fr', 'c-personnes-maman', 'c-actions-manger'));
   setTense('past'); el('btn-back').onclick(); el('btn-back').onclick();
   assert.equal(getTense(), 'present', 'phrase vide : retour au présent (A19-15)');
   poser(...mots('fr', 'c-actions-manger')); setTense('past'); bande.renderStrip();
@@ -237,8 +242,8 @@ for (const id of ['strip', 'strip-cards', 'btn-lang', 'btn-play', 'btn-back', 'b
   setTense('present');
   state.strip = []; poser(...mots('fr', 'c-base-s-il-te-plait'));
   assert.equal(el('suggest-row').children.some((n) => n.dataset.cardId === 'c-base-s-il-te-plait'), false, 'un mot posé n’est pas reproposé (A08-19)');
-  state.parent = true; el('talk-sub').dataset.vide = '1'; bande.renderTalkPhrase();
-  const vide = el('talk-sub').textContent; el('talk-sub').dataset.vide = ''; bande.renderTalkPhrase();
+  state.parent = true; el('talk-sub').dataset.vide = '1'; bande.renderTalkSub();
+  const vide = el('talk-sub').textContent; el('talk-sub').dataset.vide = ''; bande.renderTalkSub();
   assert.notEqual(el('talk-sub').textContent, vide, 'dossier vide : son message reste (A08-55)');
   ok('A08-14, A08-19, A08-55, A19-15, A19-16 — accord, suggestions et sous-titre justes');
 }

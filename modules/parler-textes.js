@@ -7,7 +7,6 @@
 // Journal erreurs : aucun.
 // Tests : tools/test-lot-al-a08.mjs.
 export const TEXTES_PARLER = {
-  taPhrase: { fr: 'TA PHRASE', en: 'YOUR SENTENCE', es: 'TU FRASE', de: 'DEIN SATZ', it: 'LA TUA FRASE', pt: 'A TUA FRASE', nl: 'JOUW ZIN', tr: 'CÜMLEN', zh: '你的句子' },
   direPhrase: { fr: 'Dire la phrase', en: 'Say the sentence', es: 'Decir la frase', de: 'Satz sagen', it: 'Dire la frase', pt: 'Dizer a frase', nl: 'Zin zeggen', tr: 'Cümleyi söyle', zh: '说出句子' },
   effacer: { fr: 'Effacer', en: 'Clear', es: 'Borrar', de: 'Löschen', it: 'Cancella', pt: 'Apagar', nl: 'Wissen', tr: 'Sil', zh: '清除', ar: 'مسح', dr: 'مسح' },
   // Lot AL (C02-18) : ces deux textes étaient écrits en français dans les feuilles de style, sans traduction possible.

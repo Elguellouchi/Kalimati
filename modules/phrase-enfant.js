@@ -1,6 +1,6 @@
 // phrase-enfant.js — 11.07 (réponse 52) : la phrase de l'enfant, une seule écriture partout (« Je veux manger du pain »).
 // Avant : la bande montrait « Je veux · manger du pain », le cadre écrivait « Je veux Pain » et le journal « Je veux | Pain ».
-// La bande, le cadre « Ta phrase », le dossier orthophonique, la feuille imprimée et le ▶ passent maintenant par ici.
+// La bande, la pastille du coach, le dossier orthophonique, la feuille imprimée et le ▶ passent maintenant par ici.
 // Dépendances : morphology.js (accords), languages.js (écriture de la darija, langues), texte-dit.js (lettres arabes pour la voix).
 // API exportée : elider, motsDeLaPhrase, phraseEcrite, phraseDesCartes, formesDites.
 // État partagé : aucun.

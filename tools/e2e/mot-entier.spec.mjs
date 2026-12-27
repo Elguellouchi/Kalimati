@@ -1,5 +1,5 @@
-// 11.11 : dans la barre de Parler, chaque mot est écrit en entier. Le grand cadre « Ta phrase » est caché sur un téléphone court : la barre est alors
-// le seul endroit où l'enfant voit sa phrase. Tous les mots de Kalimati et leurs formes sont posés, langue par langue, et mesurés dans le navigateur.
+// 11.11 : dans la barre de Parler, chaque mot est écrit en entier. La barre est le seul endroit où l'enfant voit sa phrase
+// (11.15 : le grand cadre « Ta phrase » est retiré, voir parler-une-phrase.spec.mjs). Tous les mots de Kalimati et leurs formes sont posés, langue par langue, et mesurés dans le navigateur.
 // Le journal du test donne le nombre de mots coupés avec les cartes d'avant (toutes la même largeur) et avec celles d'aujourd'hui.
 import { test, expect } from '@playwright/test';
 import { HOME_TILE_TALK, SANS_CACHES, disableOfflineCache, visibleCards } from './support.mjs';

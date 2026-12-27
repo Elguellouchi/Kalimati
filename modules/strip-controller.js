@@ -4,7 +4,7 @@
 // strip-controller.js — bande de phrase : rendu des cartes, conjugaison affichée, suggestions et lecture.
 // v10.62 : en-tête de documentation ajouté.
 // Dépendances : ../speech.js, ./aac-plus.js, ./db-fallback.js, ./deux-touchers.js, ./ecran-arabe.js, ./error-log.js, ./ex-ortho.js, ./languages.js, ./morphology.js, ./lexique-rules.js, ./parler-textes.js, ./phrase-enfant.js, ./talk-modes.js, ./tap-engine.js, ./twin-language.js, ./utterance-log.js, ./util.js.
-// API exportée : createStripController (renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkPhrase, setupStrip).
+// API exportée : createStripController (renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkSub, setupStrip).
 // État partagé : state.strip, state.playing, state.lang, state.parent, state.cards, state.space, state.modeling, state.model, state.talkMode, state.onlyReviewed, state.amazighScript, state.twin.
 // Journal erreurs : LOG_TYPES.JS_RUNTIME (phrase non calculée, mesure non gardée).
 // Tests : tools/test-utterance-log.mjs, tools/test-mode-etude.mjs (lecture de source), tools/test-lot-al-a08.mjs.
@@ -24,7 +24,7 @@ import { texteParler } from './parler-textes.js';
 import { elider, motsDeLaPhrase, phraseEcrite } from './phrase-enfant.js';
 import { showsCoach, showsHints } from './talk-modes.js';
 import { TAP_COOLDOWN_MS } from './tap-engine.js';
-import { motChoisi, twinOf, twinSwap } from './twin-language.js';
+import { twinOf, twinSwap } from './twin-language.js';
 import { recordUtterance } from './utterance-log.js';
 import { h } from './util.js';
 
@@ -44,7 +44,6 @@ export function createStripController(app) {
   const showEchoCue = (...args) => app.showEchoCue(...args);
   const state = app.state;
   const tappableCard = (...args) => app.tappableCard(...args);
-  const cardVisual = (...args) => app.cardVisual(...args);
   // ---------- Bande de phrase (chaque mot garde sa langue : code-switching) ----------
   // v9.13 : le moteur hors-ligne (modules/morphology.js) conjugue et accorde la phrase. En français, en darija
   // et (v10.7) dans les 4 variétés amazighes (phrase affichée seulement : pas de voix du téléphone en amazigh).
@@ -52,7 +51,6 @@ export function createStripController(app) {
   // dans la langue de l'enfant, sans repli français.
   const morphLangOk = (strip) => strip.length > 0 && strip.every((item) => item.lang === 'fr' || item.lang === 'dr' || isAmazighLang(item.lang) || isExtraLang(item.lang));
   const stripAmazighLang = () => state.strip.find((item) => isAmazighLang(item.lang))?.lang || (isAmazighLang(state.lang) ? state.lang : null);
-  const choisieAussi = (lang) => motChoisi(state.twin, lang, state.lang); // 11.07 (réponse 55) : ce mot reste dans l'autre langue choisie
   const passesChildFilter = (card) => state.parent || cardPassesReviewFilter(card, { onlyReviewed: state.onlyReviewed });
   function pruneStripForReview() {
     const playing = state.playing;
@@ -174,67 +172,23 @@ export function createStripController(app) {
     const talk = document.querySelector('.talk');
     if (talk) talk.classList.toggle('has-phrase', state.strip.length > 0);
     renderSuggestions();
-    renderTalkPhrase();
+    renderTalkSub();
     refreshTenseHints();
   }
 
-  // Lot I (E03) : la phrase en cours, en grand sous le titre de Parler. Cette fonction
-  // est appelée à chaque changement de la bande (ajout, retrait, effacement), donc
-  // l’affichage suit immédiatement le toucher. Les deux boutons ne font que toucher
-  // ceux de la bande du haut : aucune logique en double, « Effacer » garde son annulation.
-  function renderTalkPhrase() {
+  // Le sous-titre de Parler. 11.15 : le grand cadre « Ta phrase » (Lot I, E03), rempli ici, est retiré : la barre du haut montre déjà la phrase,
+  // ▶ et ✕, sur tous les écrans. Le cadre l'écrivait une deuxième fois et prenait la place des mots à choisir.
+  function renderTalkSub() {
     const sub = document.getElementById('talk-sub');
-    if (sub) {
-      // Lot J (X09) : le sous-titre suit la langue de l’interface, y compris en arabe et en darija.
-      const count = state.strip.length;
-      // Lot AL (A08-55) : un dossier vide garde son message « grille vide » en mode adulte (data-vide, posé par views.js).
-      sub.textContent = state.parent
-        ? ui(sub.dataset.vide === '1' ? 'gridEmpty' : 'talkHintAdult', state.lang)
-        : count
-          ? ui(count > 1 ? 'talkHintWords' : 'talkHintWord', state.lang).replace('{n}', formatNumber(count, state.lang))
-          : ui('talkHintIdle', state.lang);
-    }
-    const panel = document.getElementById('talk-phrase');
-    if (!panel) return;
-    if (state.parent || !state.strip.length) {
-      panel.hidden = true;
-      panel.replaceChildren();
-      return;
-    }
-    panel.hidden = false;
-    // 11.07 (réponse 52) : le cadre écrit la même phrase que la bande et que la voix.
-    const inflected = stripInflection();
-    const formes = motsDeLaPhrase(state.strip, inflected, label);
-    panel.replaceChildren(
-      h('p', { class: 'talk-phrase-kicker' }, texteParler('taPhrase', state.lang)),
-      h('div', { class: 'talk-phrase-row' },
-        h('div', { class: 'talk-phrase-cards' }, state.strip.map((item, i) => h('span', { class: 'talk-phrase-mini', 'aria-hidden': 'true' },
-          cardVisual(item.card), h('span', { class: 'label', translate: choisieAussi(item.lang) ? 'no' : null }, formes[i])))),
-        h('p', { class: 'talk-phrase-text', dir: 'auto', translate: state.strip.some((item) => choisieAussi(item.lang)) ? 'no' : null }, `« ${phraseEcrite(state.strip, inflected, label)} »`)),
-      h('div', { class: 'talk-phrase-actions' },
-        h('button', { type: 'button', class: 'btn primary talk-phrase-say', onclick: () => document.getElementById('btn-play')?.click() },
-          h('span', { 'aria-hidden': 'true' }, '🔊'), ` ${texteParler('direPhrase', state.lang)}`),
-        h('button', { type: 'button', class: 'btn ghost talk-phrase-clear', onclick: () => document.getElementById('btn-clear')?.click() },
-          h('span', { 'aria-hidden': 'true' }, '↩'), ` ${texteParler('effacer', state.lang)}`)),
-      accordBlock());
-  }
-
-  // Maquette E03 : sous la phrase, l’accord réellement appliqué par le moteur, quand il y en a un.
-  // La forme affichée vient de inflectStrip (aucune conjugaison écrite à la main).
-  // Lot AL (A08-14) : la forme est lue dans la vraie phrase (« Maman mange », pas « je mange »).
-  function accordBlock() {
-    if (state.lang !== 'fr' || !state.strip.length) return null;
-    const index = state.strip.map((entry) => entry.card.gram === 'verb').lastIndexOf(true);
-    if (index < 0 || state.strip[index].lang !== 'fr') return null;
-    const shown = elider(stripInflection()?.tokens?.[index]?.displayLabel);
-    const base = label(state.strip[index].card, 'fr').trim();
-    if (!shown || !base || shown.toLowerCase() === base.toLowerCase()) return null;
-    return h('div', { class: 'talk-accord' },
-      h('span', { class: 'talk-accord-badge', 'aria-hidden': 'true' }, 'abc'),
-      h('div', { class: 'talk-accord-text' },
-        h('b', {}, `« ${base.toLowerCase()} » → « ${shown.toLowerCase()} »`),
-        h('small', {}, 'La forme du mot dans cette phrase')),
-      h('span', { class: 'talk-accord-chip' }, 'accord'));
+    if (!sub) return;
+    // Lot J (X09) : le sous-titre suit la langue de l’interface, y compris en arabe et en darija.
+    const count = state.strip.length;
+    // Lot AL (A08-55) : un dossier vide garde son message « grille vide » en mode adulte (data-vide, posé par views.js).
+    sub.textContent = state.parent
+      ? ui(sub.dataset.vide === '1' ? 'gridEmpty' : 'talkHintAdult', state.lang)
+      : count
+        ? ui(count > 1 ? 'talkHintWords' : 'talkHintWord', state.lang).replace('{n}', formatNumber(count, state.lang))
+        : ui('talkHintIdle', state.lang);
   }
 
   // v10.19 : conjugaison visible là où l'enfant parle. Un verbe de la grille montre
@@ -274,6 +228,12 @@ export function createStripController(app) {
     rif: [['past', '⏪ Iḍennaḍ'], ['present', '⏺ Luxa'], ['future', '⏩ Deffir']],
     tzm: [['past', '⏪ Iḍelli'], ['present', '⏺ Dɣi'], ['future', '⏩ Deffir']],
     zgh: [['past', '⏪ Iḍelli'], ['present', '⏺ Dɣi'], ['future', '⏩ Deffir']],
+  };
+
+  // 11.15 : ce bouton n'écrit la phrase que si elle dit plus que la barre (« … et regarder le dessin animé »). Pareille, elle serait à l'écran deux fois.
+  const texteDuCoach = (main, inflected, dessin) => {
+    const pareil = (texte) => String(texte || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    return pareil(main) === pareil(motsDeLaPhrase(state.strip, inflected, label).join(' ')) ? `🔊 ${texteParler('direPhrase', state.lang)}` : `${dessin} ${main}`;
   };
 
   // v10.19 : barre « Quand ? » repensée : trois grands moments et la phrase naturelle
@@ -333,7 +293,7 @@ export function createStripController(app) {
     if (compact) {
       return h('div', { class: 'coach coach-inline' },
         h('button', { type: 'button', class: 'coach-sentence', title: 'Écouter la phrase', onclick: speakCoach },
-          h('strong', {}, `⏰ ${main}`)),
+          h('strong', {}, texteDuCoach(main, inflected, '⏰'))),
         // Lot AL (A19-15) : la phrase est à « Hier » ou « Après » : un bouton pour revenir à maintenant.
         useful && getTense() !== 'present' ? tenseButton(tenses.find(([code]) => code === 'present')) : null);
     }
@@ -342,9 +302,13 @@ export function createStripController(app) {
         h('span', { class: 'coach-icon', 'aria-hidden': 'true', title: 'Quand ?' }, '⏰'),
         h('div', { class: 'coach-tenses', role: 'group', 'aria-label': 'Choisir le moment' }, tenses.map(tenseButton))) : null,
       h('button', { type: 'button', class: 'coach-sentence', title: 'Écouter la phrase', onclick: speakCoach },
-        h('strong', {}, `🔊 ${main}`),
+        h('strong', {}, texteDuCoach(main, inflected, '🔊')),
         sub && sub !== `FR · ${main}` ? h('small', {}, sub) : null));
   }
+
+  // Un téléphone, tenu droit ou de côté (11.15) : mêmes règles que css/lot-i-accueil-parler.css, section « Téléphone tenu de côté ».
+  const ecranTelephone = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 600px), (max-width: 1000px) and (max-height: 500px)') : null);
 
   // v9.13 : barre « ⏪ Hier / ⏺ Maintenant / ⏩ Après » + aperçu de la phrase complète,
   // sous la bande. v10.19 : elle devient le coach de conjugaison de la page Parler.
@@ -354,9 +318,7 @@ export function createStripController(app) {
     // Lot K (K1) : une nouvelle vue Parler remplace la précédente ; on retire l'ancienne pastille.
     document.querySelectorAll('.talk-cats > .coach-inline').forEach((el) => el.remove());
     const show = morphLangOk(state.strip) && ['talk', 'home'].includes(state.space) && !state.modeling && showsCoach(state.talkMode);
-    const phoneTalk = state.space === 'talk' && !state.parent
-      && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      && window.matchMedia('(max-width: 600px)').matches;
+    const phoneTalk = state.space === 'talk' && !state.parent && Boolean(ecranTelephone()?.matches);
     const bar = show ? coachBar({ compact: phoneTalk }) : null;
     const cats = phoneTalk && bar ? document.querySelector('.talk-cats') : null;
     if (cats) {
@@ -427,6 +389,7 @@ export function createStripController(app) {
   }
 
   function setupStrip() {
+    ecranTelephone()?.addEventListener?.('change', renderMorphSlot); // 11.15 : téléphone tourné pendant une phrase, la pastille change de place tout de suite
     $('#btn-play').onclick = async () => {
       if (alreadyReading()) return;
       // Lot 8 (L8-03) : Parler ne donne aucune récompense — la communication n'est jamais un jeu.
@@ -484,5 +447,5 @@ export function createStripController(app) {
     if (twinBtn) twinBtn.onclick = () => { const next = twinSwap(state.twin, state.lang); if (next && next !== state.lang) setLang(next); };
   }
 
-  return { renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkPhrase, setupStrip };
+  return { renderStrip, tenseHintFor, refreshTenseHints, renderMorphSlot, renderSuggestions, renderModel, renderTalkSub, setupStrip };
 }

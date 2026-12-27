@@ -488,9 +488,6 @@ export function createViews(app) { installerMissingVisual();
         type: 'button', class: 'pro-round talk-search-jump', 'aria-label': 'Chercher un mot',
         onclick: () => { adultTools.open = true; requestAnimationFrame(() => searchInput.focus()); },
       }, svgNode(SEARCH_SVG)) : null);
-    // Lot I (E03) : la phrase en cours s’affiche en grand. Le contenu est rempli par
-    // strip-controller à chaque changement de la bande, donc il suit le toucher d’une carte.
-    const phrasePanel = h('section', { class: 'talk-phrase', id: 'talk-phrase', 'aria-label': 'Ta phrase', hidden: true });
     // Maquette E04 : sous la grille, trois compteurs réels pour l’adulte. Rien n’est estimé :
     // « relu » vient du statut lexique, « masqué » de la carte, « sans voix » de l’absence de son.
     const statusRow = state.parent ? (() => {
@@ -520,7 +517,7 @@ export function createViews(app) { installerMissingVisual();
     const view = h('div', { class: `talk${state.modeling ? ' modeling' : ''}${noPhrase ? '' : ' has-phrase'}${rail ? ' has-rail' : ''}` },
       // Maquette E02 : les suggestions se lisent sous la grille, pas avant. L’ordre DOM compte
       // aussi pour la navigation au clavier : Tab depuis les familles tombe sur la première carte.
-      talkHead, phrasePanel, fallbackNoticeElement(), friend, starterRow, placeView || tabs, boardHead, grammarBar, board);
+      talkHead, fallbackNoticeElement(), friend, starterRow, placeView || tabs, boardHead, grammarBar, board);
     // Lot 1, L1-06 : les voix des cartes visibles partent en pré-chargement, jamais pendant le rendu.
     // Les mp3 livrés n'existent qu'en français et en darija ; les autres langues passent par la voix du téléphone.
     const visibleCards = [...starterCards, ...quickCards, ...(placeView ? [] : boardCards.filter(visibleFor))];
@@ -550,8 +547,7 @@ export function createViews(app) { installerMissingVisual();
       renderSuggestions();
       app.renderMorphSlot?.(); // Lot AL (A08-12) : la pastille « ⏰ phrase » se pose sur les nouveaux onglets
       renderModel();
-      // E03 : la vue vient d’être posée ; on remplit la phrase en cours si elle existe déjà.
-      app.renderTalkPhrase?.();
+      app.renderTalkSub?.(); // la vue vient d’être posée : le sous-titre compte les mots déjà choisis
       refreshTenseHints();
       centerActiveTab();
     });

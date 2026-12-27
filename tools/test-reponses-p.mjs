@@ -53,12 +53,13 @@ essai(9, '« En colère » = مقلق, « Calme » = هادي ; écrits et dits 
 });
 
 // ---------- 52. La phrase de l'enfant ----------
-essai(52, '« Je veux manger du pain » dans la bande, le cadre, le journal, la feuille et la voix', async () => {
+essai(52, '« Je veux manger du pain » dans la bande, une seule fois à l’écran, dans le journal, la feuille et la voix', async () => {
   await langue('fr'); (magasins.utterance_logs || magasins.utteranceLogs)?.clear();
   await jeVeuxDuPain();
-  assert.match(document.getElementById('talk-phrase').textContent, /« Je veux manger du pain »/);
   assert.equal(textes('.label', document.getElementById('strip-cards')).join(' '), 'Je veux manger du pain');
-  assert.equal(textes('.talk-phrase-cards .label', document.getElementById('talk-phrase')).join(' '), 'Je veux manger du pain');
+  // 11.15 : la phrase n'est écrite nulle part ailleurs, ni sous le titre, ni dans la barre des temps (le bouton dit « Dire la phrase »).
+  const ailleurs = () => `${vue.textContent} ${document.getElementById('morph-slot').textContent}`;
+  assert.equal(state.talkMode, 'coach'); assert.doesNotMatch(ailleurs(), /manger du pain/); assert.match(ailleurs(), /🔊 Dire la phrase/);
   document.getElementById('btn-play').click(); await dodo(500);
   const journal = await M('utterance-log'); await journal.flushUtteranceLogs();
   const { getAllUtteranceLogs } = await import('../db.js'); const lignes = await getAllUtteranceLogs();
@@ -70,7 +71,7 @@ essai(52, '« Je veux manger du pain » dans la bande, le cadre, le journal, la 
   const ancienne = { ...lignes.find((l) => l.mode === 'phrase') }; delete ancienne.temps; const avant = JSON.stringify(ancienne);
   assert.equal(utteranceExportRows([ancienne], { period: 'all', cards: state.cards }).length, 1); assert.equal(JSON.stringify(ancienne), avant);
   await langue('dr'); await jeVeuxDuPain();
-  assert.match(document.getElementById('talk-phrase').textContent, /بغيت ناكل الخبز/);
+  assert.equal(textes('.label', document.getElementById('strip-cards')).join(' '), 'بغيت ناكل الخبز'); assert.doesNotMatch(ailleurs(), /ناكل الخبز/);
   const dit = await ecouter(() => document.getElementById('btn-play').click(), 700);
   assert.equal(dit.join(' '), 'بغيت ناكل الخبز', 'la voix dit la phrase écrite'); assert.ok(entendu.every((e) => e.par === 'son'));
 });
@@ -183,6 +184,7 @@ essai(60, 'téléphone : « Oups, je me suis trompé » seul sous la grille, san
   const montre = (l, h) => ['.oups-ligne', '.talk-rail'].map((s) => { const el = vue.querySelector(s); return Boolean(el) && affichage(el, l, h) !== 'none'; });
   for (const [l, h] of [[375, 553], [390, 664], [390, 844], [430, 932]]) assert.deepEqual(montre(l, h), [true, false], `${l} × ${h}`);
   assert.deepEqual(montre(820, 1180), [false, true], 'tablette : la barre complète, comme avant');
+  assert.deepEqual(montre(874, 402), [true, false], '11.15, téléphone tenu de côté : comme debout');
   const ligne = vue.querySelector('.oups-ligne'); assert.equal(ligne.querySelectorAll('button').length, 1);
   assert.equal(ligne.parentElement, vue.querySelector('.grid').parentElement, 'sous la grille, hors de la grille');
   await toucher('base', 'c-base-je-veux'); const avant = state.strip.length;
