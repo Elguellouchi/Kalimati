@@ -769,6 +769,186 @@
 554.25,
 554.585
 ]
+},
+"tzm__papa-c.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "conte3.opus",
+"coupe": [
+500.08,
+500.325
+]
+},
+"tzm__sous-c.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.725,
+53.0
+]
+},
+"tzm__sous-d.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+88.015,
+88.31
+]
+},
+"tzm__sous-e.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte2.opus",
+"coupe": [
+228.21,
+228.52
+]
+},
+"zgh__sous-c.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.725,
+53.0
+]
+},
+"zgh__sous-d.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+88.015,
+88.31
+]
+},
+"zgh__laver.mp3": {
+"parler": "zgh",
+"fr": "Laver",
+"mot": "ⵙⵙⵉⵔⴷ",
+"source": "cv_40180048.mp3",
+"coupe": [
+0.975,
+1.35
+]
+},
+"zgh__dormir.mp3": {
+"parler": "zgh",
+"fr": "Dormir",
+"mot": "ⴳⵏ",
+"source": "cv_40173402.mp3",
+"coupe": [
+2.83,
+3.06
+]
+},
+"zgh__ecouter-a.mp3": {
+"parler": "zgh",
+"fr": "Écouter",
+"mot": "ⵙⵙⴼⵍⴷ",
+"source": "cv_40156305.mp3",
+"coupe": [
+0.7,
+1.06
+]
+},
+"zgh__ecouter-b.mp3": {
+"parler": "zgh",
+"fr": "Écouter",
+"mot": "ⵙⵙⴼⵍⴷ",
+"source": "tosd_1706.wav",
+"coupe": [
+0.885,
+1.212
+]
+},
+"zgh__courir.mp3": {
+"parler": "zgh",
+"fr": "Courir",
+"mot": "ⴰⵣⵣⵍ",
+"source": "tosd_1641.wav",
+"coupe": [
+9.945,
+10.19
+]
+},
+"zgh__changer.mp3": {
+"parler": "zgh",
+"fr": "Changer",
+"mot": "ⵙⵏⴼⵍ",
+"source": "cv_40039257.mp3",
+"coupe": [
+0.625,
+1.03
+]
+},
+"zgh__couper.mp3": {
+"parler": "zgh",
+"fr": "Couper",
+"mot": "ⴱⴱⵉ",
+"source": "tosd_1252.wav",
+"coupe": [
+0.25,
+0.64
+]
+},
+"zgh__ecrire.mp3": {
+"parler": "zgh",
+"fr": "Écrire",
+"mot": "ⴰⵔⴰ",
+"source": "tosd_10.wav",
+"coupe": [
+0.235,
+0.395
+]
+},
+"zgh__boire.mp3": {
+"parler": "zgh",
+"fr": "Boire",
+"mot": "ⵙⵓ",
+"source": "tosd_791.wav",
+"coupe": [
+0.99,
+1.185
+]
+},
+"zgh__puits-b.mp3": {
+"parler": "zgh",
+"fr": "Puits",
+"mot": "ⴰⵏⵓ",
+"source": "tosd_1546.wav",
+"coupe": [
+0.852,
+1.07
+]
+},
+"shi__ecouter-c.mp3": {
+"parler": "shi",
+"fr": "Écouter",
+"mot": "ⵙⴼⵍⴷ",
+"source": "cv_40156305.mp3",
+"coupe": [
+0.7,
+1.06
+]
+},
+"shi__ecouter-d.mp3": {
+"parler": "shi",
+"fr": "Écouter",
+"mot": "ⵙⴼⵍⴷ",
+"source": "tosd_1706.wav",
+"coupe": [
+0.885,
+1.212
+]
 }
 },
 "mots_possibles": {
