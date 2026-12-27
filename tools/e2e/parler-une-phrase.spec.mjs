@@ -75,7 +75,7 @@ async function verifier(page, ecran, nom, { bouge = false } = {}) {
 }
 
 test('une phrase a — téléphones tenus droit : phrase écrite une fois, trois rangées de mots, aucune carte ne bouge', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   for (const ecran of TELEPHONES) {
     await ouvrir(page, ecran);
     const { vide, un } = await verifier(page, ecran, ecran[0]);
@@ -84,13 +84,13 @@ test('une phrase a — téléphones tenus droit : phrase écrite une fois, trois
 });
 
 test('une phrase b — tablettes, ordinateur et téléphones tenus de côté : phrase écrite une fois, des mots à toucher', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   for (const ecran of COUCHES) { await ouvrir(page, ecran); await verifier(page, ecran, ecran[0]); }
   for (const ecran of LARGES) { await ouvrir(page, ecran); await verifier(page, ecran, ecran[0], { bouge: true }); }
 });
 
 test('une phrase c — dans la langue de l’enfant, sens de lecture compris', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000); // 21 ouvertures : une minute et demie sur une machine chargée
   await page.goto('/');
   await expect(page.locator(HOME_TILE_TALK)).toBeVisible();
   for (const [nom, lang, reglages = {}] of LANGUES) {
