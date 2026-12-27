@@ -4,10 +4,10 @@ R = pathlib.Path(__file__).resolve().parent.parent; U = R / 'ucla'; B = 'https:/
 J = json.loads((U / 'journal.json').read_text('utf-8'))
 for n in ('tzm_word-list_1973_01', 'tzm_conversation_1980_01'):
     f = U / (n + '.mp3')
-    p = subprocess.run(['curl', '-sSL', '--fail', '--max-time', '300', '-A', 'telechargement-ponctuel/1.0', B + n + '.mp3', '-o', str(f)], capture_output=True, text=True); time.sleep(8)
-    J[B + n + '.mp3'] = p.stderr[-200:] if p.returncode else f.stat().st_size
-    if p.returncode: f.unlink(missing_ok=True); continue
-    if f.read_bytes()[:7] == b'version': J[n + '.mp3 début'] = f.read_text()[:200]; f.unlink(); continue
+    g = pathlib.Path('/tmp/ucla/Language/TZM') / (n + '.mp3')  # dépôt officiel de l'université : github.com/ucla-humanities/uclaphoneticsarchive.github.io
+    J['dépôt officiel, ' + n + '.mp3'] = g.stat().st_size if g.exists() else 'absent'
+    if not g.exists() or g.read_bytes()[:7] == b'version': continue
+    f.write_bytes(g.read_bytes())
     k = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-ac', '1', '-ar', '24000', '-c:a', 'libopus', '-b:a', '56k', str(U / (n + '.opus'))], capture_output=True, text=True)
     J[n] = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration,bit_rate:stream=sample_rate,channels', '-of', 'json', str(f)], capture_output=True, text=True).stdout; f.unlink()
 (U / 'journal.json').write_text(json.dumps(J, ensure_ascii=False, indent=1), 'utf-8'); print(J, flush=True)
@@ -37,4 +37,3 @@ for n in ('tzm_word-list_1973_01', 'tzm_conversation_1980_01'):
             S = sp[k:k + len(m)]; k += len(m); Q.append([num, qui, b, m, round(S[0].start * .02, 2), round(S[-1].end * .02, 2), round(float(np.mean([s.score for s in S])), 3)])
         res[n]['mots'] = Q; print(n, len(Q), float(np.mean([x[6] for x in Q])), flush=True)
 (R / 'ucla_reperes.json').write_text(json.dumps(res, ensure_ascii=False), 'utf-8')
-# relancé : l'envoi du résultat avait croisé un autre envoi
