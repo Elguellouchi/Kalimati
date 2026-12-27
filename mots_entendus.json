@@ -1,0 +1,1838 @@
+{
+"shi__c-base-je-veux__phrase.mp3": {
+"parler": "shi",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "tosd_1333",
+"attendu_lettres": "righ",
+"entendu": "ra",
+"rang": 12,
+"sur": 103,
+"ecart": -10.82,
+"premiers": [
+"ⴷ",
+"ⴰⵔⴰ",
+"ⵙⵓ"
+],
+"mms_shi": "rya"
+},
+"shi__c-base-non__phrase.mp3": {
+"parler": "shi",
+"fr": "Non",
+"mot": "ⵓⵀⵓ",
+"source": "cv_40135628",
+"attendu_lettres": "uhu",
+"entendu": "uho",
+"rang": 1,
+"sur": 103,
+"ecart": 6.77,
+"premiers": [
+"ⵓⵀⵓ",
+"ⵙⵓ",
+"ⵖ"
+],
+"mms_shi": "uhu"
+},
+"shi__c-base-attends__phrase.mp3": {
+"parler": "shi",
+"fr": "Attends",
+"mot": "ⵇⵇⵍ",
+"source": "cv_40135616",
+"attendu_lettres": "qql",
+"entendu": "qel",
+"rang": 1,
+"sur": 103,
+"ecart": 4.18,
+"premiers": [
+"ⵇⵇⵍ",
+"ⴳⵏ",
+"ⴷ"
+],
+"mms_shi": "ql"
+},
+"shi__c-base-aide-moi__phrase.mp3": {
+"parler": "shi",
+"fr": "Aide-moi",
+"mot": "ⴰⵡⵙ-ⵉⵢⵉ",
+"source": "cv_40165505",
+"attendu_lettres": "awsiyi",
+"entendu": "nausi",
+"rang": 1,
+"sur": 103,
+"ecart": 3.02,
+"premiers": [
+"ⴰⵡⵙ-ⵉⵢⵉ",
+"ⴰⵏⵓ",
+"ⵎⴰⵏⵉ"
+],
+"mms_shi": "naεusi"
+},
+"shi__c-base-j-ai-mal__phrase.mp3": {
+"parler": "shi",
+"fr": "J'ai mal",
+"mot": "ⵉⵏⵖⴰ-ⵉⵢⵉ",
+"source": "cv_40038468",
+"attendu_lettres": "inghaiyi",
+"entendu": "ingayibe",
+"rang": 1,
+"sur": 103,
+"ecart": 9.31,
+"premiers": [
+"ⵉⵏⵖⴰ-ⵉⵢⵉ",
+"ⵉⴳⵔ",
+"ⵉⵔⵖⴰ"
+],
+"mms_shi": "inġayyib"
+},
+"shi__c-manger--uf__phrase.mp3": {
+"parler": "shi",
+"fr": "Œuf",
+"mot": "ⵜⴰⴳⵍⴰⵢⵜ",
+"source": "cv_40140127",
+"attendu_lettres": "taglayt",
+"entendu": "ceglec",
+"rang": 1,
+"sur": 103,
+"ecart": 3.66,
+"premiers": [
+"ⵜⴰⴳⵍⴰⵢⵜ",
+"ⵖ",
+"ⵜⵉⵙⵍⵉⵜ"
+],
+"mms_shi": "taglit"
+},
+"shi__c-boire-eau__phrase.mp3": {
+"parler": "shi",
+"fr": "Eau",
+"mot": "ⴰⵎⴰⵏ",
+"source": "cv_38267088",
+"attendu_lettres": "aman",
+"entendu": "aman",
+"rang": 1,
+"sur": 103,
+"ecart": 7.27,
+"premiers": [
+"ⴰⵎⴰⵏ",
+"ⴷⴰⵏⵓⵏ",
+"ⵎⴰⵏⵉ"
+],
+"mms_shi": "taman"
+},
+"shi__c-jouer-musique__phrase.mp3": {
+"parler": "shi",
+"fr": "Musique",
+"mot": "ⴰⵥⴰⵡⴰⵏ",
+"source": "cv_40105807",
+"attendu_lettres": "azawan",
+"entendu": "nazawan",
+"rang": 1,
+"sur": 103,
+"ecart": 8.07,
+"premiers": [
+"ⴰⵥⴰⵡⴰⵏ",
+"ⴰⵣⵓⵍ",
+"ⴰⵏⵓ"
+],
+"mms_shi": "naẓawan"
+},
+"shi__c-actions-donner__phrase.mp3": {
+"parler": "shi",
+"fr": "Donne-moi",
+"mot": "ⴼⴽ-ⵉⵢⵉ",
+"source": "tosd_258",
+"attendu_lettres": "fkiyi",
+"entendu": "fkiyit",
+"rang": 1,
+"sur": 103,
+"ecart": 9.08,
+"premiers": [
+"ⴼⴽ-ⵉⵢⵉ",
+"ⴼ",
+"ⴷ"
+],
+"mms_shi": "fk‐iyit"
+},
+"shi__c-actions-ouvrir__phrase.mp3": {
+"parler": "shi",
+"fr": "Ouvrir",
+"mot": "ⵕⵥⵎ",
+"source": "tosd_603",
+"attendu_lettres": "rzm",
+"entendu": "rzim",
+"rang": 1,
+"sur": 103,
+"ecart": 3.32,
+"premiers": [
+"ⵕⵥⵎ",
+"ⵔⵙⵎ",
+"ⴰⵔⴰ"
+],
+"mms_shi": "rẓn"
+},
+"shi__c-personnes-papa__phrase.mp3": {
+"parler": "shi",
+"fr": "Papa",
+"mot": "ⴱⴰⴱⴰ",
+"source": "cv_40102774",
+"attendu_lettres": "baba",
+"entendu": "bebe",
+"rang": 2,
+"sur": 103,
+"ecart": -0.7,
+"premiers": [
+"ⴱⴱⵉ",
+"ⴱⴰⴱⴰ",
+"ⴷ"
+],
+"mms_shi": "babi"
+},
+"shi__c-personnes-maman__phrase.mp3": {
+"parler": "shi",
+"fr": "Maman",
+"mot": "ⵉⵎⵎⵉ",
+"source": "tosd_1292",
+"attendu_lettres": "immi",
+"entendu": "limit",
+"rang": 1,
+"sur": 103,
+"ecart": 6.15,
+"premiers": [
+"ⵉⵎⵎⵉ",
+"ⴷ",
+"ⴱⴱⵉ"
+],
+"mms_shi": "limit"
+},
+"shi__c-personnes-maitresse__phrase.mp3": {
+"parler": "shi",
+"fr": "Maîtresse",
+"mot": "ⵜⴰⵙⵍⵎⴰⴷⵜ",
+"source": "cv_38251016",
+"attendu_lettres": "taslmadt",
+"entendu": "tslmt",
+"rang": 1,
+"sur": 103,
+"ecart": 4.14,
+"premiers": [
+"ⵜⴰⵙⵍⵎⴰⴷⵜ",
+"ⵜⵉⵙⵍⵉⵜ",
+"ⵔⵙⵎ"
+],
+"mms_shi": "taslmat"
+},
+"shi__c-personnes-mamie__phrase.mp3": {
+"parler": "shi",
+"fr": "Mamie",
+"mot": "ⵊⴷⴷⴰ",
+"source": "tosd_1600",
+"attendu_lettres": "jdda",
+"entendu": "njda",
+"rang": 1,
+"sur": 103,
+"ecart": 5.2,
+"premiers": [
+"ⵊⴷⴷⴰ",
+"ⵊⴷⴷⵉ",
+"ⴷⴷⵓ"
+],
+"mms_shi": "zdda"
+},
+"shi__c-decrire-grand__phrase.mp3": {
+"parler": "shi",
+"fr": "Grand",
+"mot": "ⵉⵎⵇⵇⵓⵔ",
+"source": "cv_41847021",
+"attendu_lettres": "imqqur",
+"entendu": "emqor",
+"rang": 1,
+"sur": 103,
+"ecart": 2.7,
+"premiers": [
+"ⵉⵎⵇⵇⵓⵔ",
+"ⵉⴳⵔ",
+"ⴰⵏⵓ"
+],
+"mms_shi": "imqqur"
+},
+"shi__c-decrire-rouge__phrase.mp3": {
+"parler": "shi",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "tosd_922",
+"attendu_lettres": "azggwagh",
+"entendu": "nazggwag",
+"rang": 1,
+"sur": 103,
+"ecart": 13.69,
+"premiers": [
+"ⴰⵣⴳⴳⵯⴰⵖ",
+"ⴰⵥⴰⵡⴰⵏ",
+"ⴰⵣⴳⵣⴰⵡ"
+],
+"mms_shi": "nazggwaġ"
+},
+"shi__c-decrire-vert__phrase.mp3": {
+"parler": "shi",
+"fr": "Vert",
+"mot": "ⴰⵣⴳⵣⴰⵡ",
+"source": "tosd_622",
+"attendu_lettres": "azgzaw",
+"entendu": "azgzawt",
+"rang": 1,
+"sur": 103,
+"ecart": 12.17,
+"premiers": [
+"ⴰⵣⴳⵣⴰⵡ",
+"ⴰⵣⵣⵍ",
+"ⴰⵥⴰⵡⴰⵏ"
+],
+"mms_shi": "yazgzawt"
+},
+"shi__c-decrire-chaud__phrase.mp3": {
+"parler": "shi",
+"fr": "Chaud",
+"mot": "ⵉⵔⵖⴰ",
+"source": "tosd_1011",
+"attendu_lettres": "irgha",
+"entendu": "irgab",
+"rang": 1,
+"sur": 103,
+"ecart": 11.84,
+"premiers": [
+"ⵉⵔⵖⴰ",
+"ⴰⵔⴰ",
+"ⵕⵥⵎ"
+],
+"mms_shi": "irġat"
+},
+"shi__c-lieux-dehors__phrase.mp3": {
+"parler": "shi",
+"fr": "Dehors",
+"mot": "ⴱⵕⵕⴰ",
+"source": "tosd_1428",
+"attendu_lettres": "brra",
+"entendu": "berra",
+"rang": 1,
+"sur": 103,
+"ecart": 10.71,
+"premiers": [
+"ⴱⵕⵕⴰ",
+"ⴱⴰⵀⵔⴰ",
+"ⴰⵔⴰ"
+],
+"mms_shi": "brra"
+},
+"shi__c-base-s-il-te-plait__phrase.mp3": {
+"parler": "shi",
+"fr": "S'il te plaît",
+"mot": "ⵄⴰⴼⴰⴽ",
+"source": "tosd_827",
+"attendu_lettres": "'afak",
+"entendu": "kafk",
+"rang": 2,
+"sur": 103,
+"ecart": -0.46,
+"premiers": [
+"ⴼ",
+"ⵄⴰⴼⴰⴽ",
+"ⴷ"
+],
+"mms_shi": "kkεfak"
+},
+"shi__c-base-merci__phrase.mp3": {
+"parler": "shi",
+"fr": "Merci",
+"mot": "ⵜⴰⵏⵎⵎⵉⵔⵜ",
+"source": "cv_38267036",
+"attendu_lettres": "tanmmirt",
+"entendu": "tchanmyers",
+"rang": 1,
+"sur": 103,
+"ecart": 12.39,
+"premiers": [
+"ⵜⴰⵏⵎⵎⵉⵔⵜ",
+"ⵜⴰⵎⵎⵏⵜ",
+"ⵜⴰⵣⴰⵔⵜ"
+],
+"mms_shi": "tanmmirs"
+},
+"shi__c-base-ou-est-__phrase.mp3": {
+"parler": "shi",
+"fr": "Où est ?",
+"mot": "ⵎⴰⵏⵉ",
+"source": "tosd_745",
+"attendu_lettres": "mani",
+"entendu": "meni",
+"rang": 1,
+"sur": 103,
+"ecart": 2.69,
+"premiers": [
+"ⵎⴰⵏⵉ",
+"ⴰⵎⴰⵏ",
+"ⵉⵎⵎⵉ"
+],
+"mms_shi": "i‐mani"
+},
+"shi__c-actions-lire__phrase.mp3": {
+"parler": "shi",
+"fr": "Lire",
+"mot": "ⵖⵔ",
+"source": "tosd_997",
+"attendu_lettres": "ghr",
+"entendu": "grt",
+"rang": 1,
+"sur": 103,
+"ecart": 5.69,
+"premiers": [
+"ⵖⵔ",
+"ⵖ",
+"ⵉⴳⵔ"
+],
+"mms_shi": "ġrt"
+},
+"shi__c-decrire-beaucoup__phrase.mp3": {
+"parler": "shi",
+"fr": "Beaucoup",
+"mot": "ⴱⴰⵀⵔⴰ",
+"source": "tosd_900",
+"attendu_lettres": "bahra",
+"entendu": "behra",
+"rang": 1,
+"sur": 103,
+"ecart": 7.56,
+"premiers": [
+"ⴱⴰⵀⵔⴰ",
+"ⴱⵕⵕⴰ",
+"ⵖⵔ"
+],
+"mms_shi": "bahra"
+},
+"shi__c-decrire-un-peu__phrase.mp3": {
+"parler": "shi",
+"fr": "Un peu",
+"mot": "ⵉⵎⵉⴽⴽ",
+"source": "tosd_219",
+"attendu_lettres": "imikk",
+"entendu": "timik",
+"rang": 1,
+"sur": 103,
+"ecart": 10.74,
+"premiers": [
+"ⵉⵎⵉⴽⴽ",
+"ⵉⵎⵎⵉ",
+"ⵔⵎⵉⵖ"
+],
+"mms_shi": "timikk"
+},
+"shi__c-rural-atay__phrase.mp3": {
+"parler": "shi",
+"fr": "Thé à la menthe",
+"mot": "ⴰⵜⴰⵢ",
+"source": "tosd_1447",
+"attendu_lettres": "atay",
+"entendu": "gateyb",
+"rang": 1,
+"sur": 103,
+"ecart": 13.3,
+"premiers": [
+"ⴰⵜⴰⵢ",
+"ⵖ",
+"ⴳⵏ"
+],
+"mms_shi": "ġataym"
+},
+"shi__c-rural-anu__phrase.mp3": {
+"parler": "shi",
+"fr": "Puits",
+"mot": "ⴰⵏⵓ",
+"source": "tosd_1638",
+"attendu_lettres": "anu",
+"entendu": "lnw",
+"rang": 1,
+"sur": 103,
+"ecart": 3.19,
+"premiers": [
+"ⴰⵏⵓ",
+"ⵙⵓ",
+"ⴳⵏ"
+],
+"mms_shi": "lanu"
+},
+"shi__c-rural-tafunast__phrase.mp3": {
+"parler": "shi",
+"fr": "Vache",
+"mot": "ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"source": "cv_40038293",
+"attendu_lettres": "tafunast",
+"entendu": "tafunest",
+"rang": 1,
+"sur": 103,
+"ecart": 19.21,
+"premiers": [
+"ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
+"ⵜⴰⴽⵓⵔⵜ"
+],
+"mms_shi": "tafunast"
+},
+"shi__c-rural-tayazidt__phrase.mp3": {
+"parler": "shi",
+"fr": "Poule",
+"mot": "ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
+"source": "tosd_607",
+"attendu_lettres": "tafullust",
+"entendu": "daefullust",
+"rang": 1,
+"sur": 103,
+"ecart": 16.43,
+"premiers": [
+"ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
+"ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"ⵜⴰⴽⵓⵔⵜ"
+],
+"mms_shi": "itafullust"
+},
+"shi__c-rural-ssug__phrase.mp3": {
+"parler": "shi",
+"fr": "Souk (Marché)",
+"mot": "ⵙⵙⵓⵇ",
+"source": "cv_40080491",
+"attendu_lettres": "ssuq",
+"entendu": "assug",
+"rang": 1,
+"sur": 103,
+"ecart": 3.17,
+"premiers": [
+"ⵙⵙⵓⵇ",
+"ⵙⵓ",
+"ⴰⵏⵓ"
+],
+"mms_shi": "ssuq"
+},
+"zgh__c-base-je-veux__phrase.mp3": {
+"parler": "zgh",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "tosd_1333",
+"attendu_lettres": "righ",
+"entendu": "ra",
+"rang": 14,
+"sur": 104,
+"ecart": -10.82,
+"premiers": [
+"ⴷ",
+"ⴰⵔⴰ",
+"ⴳ"
+],
+"mms_shi": "rya"
+},
+"zgh__c-base-oui__phrase.mp3": {
+"parler": "zgh",
+"fr": "Oui",
+"mot": "ⵢⴰⵀ",
+"source": "tosd_941",
+"attendu_lettres": "yah",
+"entendu": "ye",
+"rang": 1,
+"sur": 104,
+"ecart": 3.81,
+"premiers": [
+"ⵢⴰⵀ",
+"ⴷ",
+"ⴳ"
+],
+"mms_shi": "ya"
+},
+"zgh__c-base-aide-moi__phrase.mp3": {
+"parler": "zgh",
+"fr": "Aide-moi",
+"mot": "ⴰⵡⵙ-ⵉⵢⵉ",
+"source": "cv_40165505",
+"attendu_lettres": "awsiyi",
+"entendu": "nausi",
+"rang": 1,
+"sur": 104,
+"ecart": 3.02,
+"premiers": [
+"ⴰⵡⵙ-ⵉⵢⵉ",
+"ⴰⵏⵓ",
+"ⴰⵏⵉⵍⵉ"
+],
+"mms_shi": "naεusi"
+},
+"zgh__c-manger-pain__phrase.mp3": {
+"parler": "zgh",
+"fr": "Pain",
+"mot": "ⴰⵖⵔⵓⵎ",
+"source": "cv_38267282",
+"attendu_lettres": "aghrum",
+"entendu": "tagrum",
+"rang": 1,
+"sur": 104,
+"ecart": 7.69,
+"premiers": [
+"ⴰⵖⵔⵓⵎ",
+"ⵖⵔ",
+"ⵉⴳⵔ"
+],
+"mms_shi": "taġru"
+},
+"zgh__c-manger-pomme__phrase.mp3": {
+"parler": "zgh",
+"fr": "Pomme",
+"mot": "ⵜⴰⴷⴼⴼⵓⵢⵜ",
+"source": "cv_40097564",
+"attendu_lettres": "tadffuyt",
+"entendu": "tadfuyt",
+"rang": 1,
+"sur": 104,
+"ecart": 11.32,
+"premiers": [
+"ⵜⴰⴷⴼⴼⵓⵢⵜ",
+"ⵜⴰⵣⴳⵓⵜ",
+"ⵜⴰⴽⵓⵔⵜ"
+],
+"mms_shi": "itad‐ffuyt"
+},
+"zgh__c-manger--uf__phrase.mp3": {
+"parler": "zgh",
+"fr": "Œuf",
+"mot": "ⵜⴰⴳⵍⴰⵢⵜ",
+"source": "cv_40140127",
+"attendu_lettres": "taglayt",
+"entendu": "ceglec",
+"rang": 1,
+"sur": 104,
+"ecart": 3.28,
+"premiers": [
+"ⵜⴰⴳⵍⴰⵢⵜ",
+"ⴳ",
+"ⴰⵖⵉ"
+],
+"mms_shi": "taglit"
+},
+"zgh__c-boire-eau__phrase.mp3": {
+"parler": "zgh",
+"fr": "Eau",
+"mot": "ⴰⵎⴰⵏ",
+"source": "cv_38267088",
+"attendu_lettres": "aman",
+"entendu": "aman",
+"rang": 1,
+"sur": 104,
+"ecart": 7.41,
+"premiers": [
+"ⴰⵎⴰⵏ",
+"ⵎⴰⵏⵉ",
+"ⴰⵏⵓ"
+],
+"mms_shi": "taman"
+},
+"zgh__c-jouer-musique__phrase.mp3": {
+"parler": "zgh",
+"fr": "Musique",
+"mot": "ⴰⵥⴰⵡⴰⵏ",
+"source": "cv_40105807",
+"attendu_lettres": "azawan",
+"entendu": "nazawan",
+"rang": 1,
+"sur": 104,
+"ecart": 8.07,
+"premiers": [
+"ⴰⵥⴰⵡⴰⵏ",
+"ⴰⵣⵓⵍ",
+"ⵏⴹⵓ"
+],
+"mms_shi": "naẓawan"
+},
+"zgh__c-actions-donner__phrase.mp3": {
+"parler": "zgh",
+"fr": "Donne-moi",
+"mot": "ⴼⴽ-ⵉⵢⵉ",
+"source": "tosd_258",
+"attendu_lettres": "fkiyi",
+"entendu": "fkiyit",
+"rang": 1,
+"sur": 104,
+"ecart": 10.79,
+"premiers": [
+"ⴼⴽ-ⵉⵢⵉ",
+"ⴷ",
+"ⴳ"
+],
+"mms_shi": "fk‐iyit"
+},
+"zgh__c-personnes-papa__phrase.mp3": {
+"parler": "zgh",
+"fr": "Papa",
+"mot": "ⴱⴰⴱⴰ",
+"source": "cv_40102774",
+"attendu_lettres": "baba",
+"entendu": "bebe",
+"rang": 2,
+"sur": 104,
+"ecart": -0.7,
+"premiers": [
+"ⴱⴱⵉ",
+"ⴱⴰⴱⴰ",
+"ⴷ"
+],
+"mms_shi": "babi"
+},
+"zgh__c-personnes-maman__phrase.mp3": {
+"parler": "zgh",
+"fr": "Maman",
+"mot": "ⵉⵎⵎⴰ",
+"source": "tosd_250",
+"attendu_lettres": "imma",
+"entendu": "yimmem",
+"rang": 1,
+"sur": 104,
+"ecart": 6.05,
+"premiers": [
+"ⵉⵎⵎⴰ",
+"ⴰⵎⴰⵏ",
+"ⵉⵎⴷⴰ"
+],
+"mms_shi": "yimma"
+},
+"zgh__c-personnes-maitresse__phrase.mp3": {
+"parler": "zgh",
+"fr": "Maîtresse",
+"mot": "ⵜⴰⵙⵍⵎⴰⴷⵜ",
+"source": "cv_38251016",
+"attendu_lettres": "taslmadt",
+"entendu": "tslmt",
+"rang": 1,
+"sur": 104,
+"ecart": 4.14,
+"premiers": [
+"ⵜⴰⵙⵍⵎⴰⴷⵜ",
+"ⵜⵉⵙⵍⵉⵜ",
+"ⵉⵚⵎⵎⵉⴹ"
+],
+"mms_shi": "taslmat"
+},
+"zgh__c-decrire-petit__phrase.mp3": {
+"parler": "zgh",
+"fr": "Petit",
+"mot": "ⴰⵎⵥⵥⵢⴰⵏ",
+"source": "cv_40118238",
+"attendu_lettres": "amzzyan",
+"entendu": "zamziyin",
+"rang": 1,
+"sur": 104,
+"ecart": 2.37,
+"premiers": [
+"ⴰⵎⵥⵥⵢⴰⵏ",
+"ⴰⵎⴰⵏ",
+"ⴰⵥⴰⵡⴰⵏ"
+],
+"mms_shi": "ẓamẓiyn"
+},
+"zgh__c-decrire-rouge__phrase.mp3": {
+"parler": "zgh",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "tosd_922",
+"attendu_lettres": "azggwagh",
+"entendu": "nazggwag",
+"rang": 1,
+"sur": 104,
+"ecart": 13.69,
+"premiers": [
+"ⴰⵣⴳⴳⵯⴰⵖ",
+"ⴰⵥⴰⵡⴰⵏ",
+"ⵜⴰⵣⴳⵓⵜ"
+],
+"mms_shi": "nazggwaġ"
+},
+"zgh__c-decrire-vert__phrase.mp3": {
+"parler": "zgh",
+"fr": "Vert",
+"mot": "ⴰⵣⴳⵣⴰⵡ",
+"source": "tosd_622",
+"attendu_lettres": "azgzaw",
+"entendu": "azgzawt",
+"rang": 1,
+"sur": 104,
+"ecart": 12.17,
+"premiers": [
+"ⴰⵣⴳⵣⴰⵡ",
+"ⴰⵣⵣⵍ",
+"ⴰⵥⴰⵡⴰⵏ"
+],
+"mms_shi": "yazgzawt"
+},
+"zgh__c-decrire-chaud__phrase.mp3": {
+"parler": "zgh",
+"fr": "Chaud",
+"mot": "ⵉⵔⵖⴰ",
+"source": "cv_40957126",
+"attendu_lettres": "irgha",
+"entendu": "yrghak",
+"rang": 1,
+"sur": 104,
+"ecart": 6.06,
+"premiers": [
+"ⵉⵔⵖⴰ",
+"ⴰⵔⴰ",
+"ⴽⵉⴳⴰⵏ"
+],
+"mms_shi": "irġat"
+},
+"zgh__c-lieux-dehors__phrase.mp3": {
+"parler": "zgh",
+"fr": "Dehors",
+"mot": "ⴱⵕⵕⴰ",
+"source": "tosd_1428",
+"attendu_lettres": "brra",
+"entendu": "berra",
+"rang": 1,
+"sur": 104,
+"ecart": 10.87,
+"premiers": [
+"ⴱⵕⵕⴰ",
+"ⴰⵔⴰ",
+"ⴱⴰⴱⴰ"
+],
+"mms_shi": "brra"
+},
+"zgh__c-lieux-maison__phrase.mp3": {
+"parler": "zgh",
+"fr": "Maison",
+"mot": "ⵜⴰⴷⴷⴰⵔⵜ",
+"source": "tosd_322",
+"attendu_lettres": "taddart",
+"entendu": "tddert",
+"rang": 1,
+"sur": 104,
+"ecart": 13.57,
+"premiers": [
+"ⵜⴰⴷⴷⴰⵔⵜ",
+"ⵜⴰⵣⴰⵔⵜ",
+"ⵜⴰⵔⴷⴰ"
+],
+"mms_shi": "tddart"
+},
+"zgh__c-lieux-voiture__phrase.mp3": {
+"parler": "zgh",
+"fr": "Voiture",
+"mot": "ⵜⵉⵀⵉⵔⵉⵜ",
+"source": "tosd_954",
+"attendu_lettres": "tihirit",
+"entendu": "tihirit",
+"rang": 1,
+"sur": 104,
+"ecart": 19.68,
+"premiers": [
+"ⵜⵉⵀⵉⵔⵉⵜ",
+"ⵜⵉⵙⵍⵉⵜ",
+"ⵜⵓⵔⵜⵉⵜ"
+],
+"mms_shi": "tihirit"
+},
+"zgh__c-lieux-parc__phrase.mp3": {
+"parler": "zgh",
+"fr": "Parc",
+"mot": "ⵜⵓⵔⵜⵉⵜ",
+"source": "tosd_242",
+"attendu_lettres": "turtit",
+"entendu": "turtit",
+"rang": 1,
+"sur": 104,
+"ecart": 14.95,
+"premiers": [
+"ⵜⵓⵔⵜⵉⵜ",
+"ⵜⴰⴽⵓⵔⵜ",
+"ⵙⵓ"
+],
+"mms_shi": "turt‐it"
+},
+"zgh__c-lieux-ecole__phrase.mp3": {
+"parler": "zgh",
+"fr": "École",
+"mot": "ⵜⵉⵏⵎⵍ",
+"source": "tosd_736",
+"attendu_lettres": "tinml",
+"entendu": "tinmel",
+"rang": 1,
+"sur": 104,
+"ecart": 22.45,
+"premiers": [
+"ⵜⵉⵏⵎⵍ",
+"ⵙⵏⴼⵍ",
+"ⵉⵎⵎⴰ"
+],
+"mms_shi": "tinml"
+},
+"zgh__c-base-ou-est-__phrase.mp3": {
+"parler": "zgh",
+"fr": "Où est ?",
+"mot": "ⵎⴰⵏⵉ",
+"source": "tosd_745",
+"attendu_lettres": "mani",
+"entendu": "meni",
+"rang": 1,
+"sur": 104,
+"ecart": 2.69,
+"premiers": [
+"ⵎⴰⵏⵉ",
+"ⴰⵎⴰⵏ",
+"ⴰⵏⵓ"
+],
+"mms_shi": "i‐mani"
+},
+"zgh__c-actions-lire__phrase.mp3": {
+"parler": "zgh",
+"fr": "Lire",
+"mot": "ⵖⵔ",
+"source": "tosd_997",
+"attendu_lettres": "ghr",
+"entendu": "grt",
+"rang": 1,
+"sur": 104,
+"ecart": 5.49,
+"premiers": [
+"ⵖⵔ",
+"ⴳ",
+"ⵉⴳⵔ"
+],
+"mms_shi": "ġrt"
+},
+"zgh__c-actions-regarder__phrase.mp3": {
+"parler": "zgh",
+"fr": "Regarder",
+"mot": "ⵙⵎⵓⵇⵇⵍ",
+"source": "tosd_1660",
+"attendu_lettres": "smuqql",
+"entendu": "smuqt",
+"rang": 1,
+"sur": 104,
+"ecart": 5.46,
+"premiers": [
+"ⵙⵎⵓⵇⵇⵍ",
+"ⵙⵓ",
+"ⴰⵣⵓⵍ"
+],
+"mms_shi": "assmuqd"
+},
+"zgh__c-decrire-beaucoup__phrase.mp3": {
+"parler": "zgh",
+"fr": "Beaucoup",
+"mot": "ⴽⵉⴳⴰⵏ",
+"source": "tosd_1429",
+"attendu_lettres": "kigan",
+"entendu": "kigen",
+"rang": 1,
+"sur": 104,
+"ecart": 12.56,
+"premiers": [
+"ⴽⵉⴳⴰⵏ",
+"ⴳⵏ",
+"ⵉⴳⵔ"
+],
+"mms_shi": "kigan"
+},
+"zgh__c-decrire-un-peu__phrase.mp3": {
+"parler": "zgh",
+"fr": "Un peu",
+"mot": "ⵉⵎⵉⴽⴽ",
+"source": "tosd_219",
+"attendu_lettres": "imikk",
+"entendu": "timik",
+"rang": 1,
+"sur": 104,
+"ecart": 12.5,
+"premiers": [
+"ⵉⵎⵉⴽⴽ",
+"ⵜⵉⵏⵎⵍ",
+"ⵕⵎⵉⵖ"
+],
+"mms_shi": "timikk"
+},
+"zgh__c-rural-atay__phrase.mp3": {
+"parler": "zgh",
+"fr": "Thé à la menthe",
+"mot": "ⴰⵜⴰⵢ",
+"source": "tosd_1447",
+"attendu_lettres": "atay",
+"entendu": "gateyb",
+"rang": 1,
+"sur": 104,
+"ecart": 12.49,
+"premiers": [
+"ⴰⵜⴰⵢ",
+"ⴳ",
+"ⴳⵏ"
+],
+"mms_shi": "ġataym"
+},
+"zgh__c-rural-anu__phrase.mp3": {
+"parler": "zgh",
+"fr": "Puits",
+"mot": "ⴰⵏⵓ",
+"source": "tosd_1638",
+"attendu_lettres": "anu",
+"entendu": "lnw",
+"rang": 2,
+"sur": 104,
+"ecart": -1.23,
+"premiers": [
+"ⵔⵏⵓ",
+"ⴰⵏⵓ",
+"ⵙⵓ"
+],
+"mms_shi": "lanu"
+},
+"zgh__c-rural-aghyul__phrase.mp3": {
+"parler": "zgh",
+"fr": "Âne",
+"mot": "ⴰⵖⵢⵓⵍ",
+"source": "cv_40126746",
+"attendu_lettres": "aghyul",
+"entendu": "ragayul",
+"rang": 1,
+"sur": 104,
+"ecart": 7.96,
+"premiers": [
+"ⴰⵖⵢⵓⵍ",
+"ⴰⵣⵓⵍ",
+"ⵓⵔⴰⵔ"
+],
+"mms_shi": "raġayul"
+},
+"zgh__c-rural-tafunast__phrase.mp3": {
+"parler": "zgh",
+"fr": "Vache",
+"mot": "ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"source": "cv_40038293",
+"attendu_lettres": "tafunast",
+"entendu": "tafunest",
+"rang": 1,
+"sur": 104,
+"ecart": 19.21,
+"premiers": [
+"ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
+"ⵜⴰⴽⵓⵔⵜ"
+],
+"mms_shi": "tafunast"
+},
+"zgh__c-rural-tayazidt__phrase.mp3": {
+"parler": "zgh",
+"fr": "Poule",
+"mot": "ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
+"source": "tosd_607",
+"attendu_lettres": "tafullust",
+"entendu": "daefullust",
+"rang": 1,
+"sur": 104,
+"ecart": 16.43,
+"premiers": [
+"ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
+"ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"ⵜⴰⴽⵓⵔⵜ"
+],
+"mms_shi": "itafullust"
+},
+"zgh__c-rural-ssug__phrase.mp3": {
+"parler": "zgh",
+"fr": "Souk (Marché)",
+"mot": "ⴰⴳⴰⴷⴰⵣ",
+"source": "cv_41891210",
+"attendu_lettres": "agadaz",
+"entendu": "negediz",
+"rang": 1,
+"sur": 104,
+"ecart": 10.67,
+"premiers": [
+"ⴰⴳⴰⴷⴰⵣ",
+"ⴰⵖⵉ",
+"ⴽⵉⴳⴰⵏ"
+],
+"mms_shi": "ngadaz"
+},
+"tzm__c-base-je-veux__phrase.mp3": {
+"parler": "tzm",
+"fr": "Je veux",
+"mot": "ⵔⵉⵖ",
+"source": "cv_43372142",
+"attendu_lettres": "righ",
+"entendu": "eryegh",
+"rang": 1,
+"sur": 99,
+"ecart": 6.16,
+"premiers": [
+"ⵔⵉⵖ",
+"ⴳ",
+"ⴼⵔⵃⵖ"
+],
+"mms_shi": "iriyġ"
+},
+"tzm__c-lieux-maison__phrase.mp3": {
+"parler": "tzm",
+"fr": "Maison",
+"mot": "ⵜⴰⴷⴷⴰⵔⵜ",
+"source": "cv_42737588",
+"attendu_lettres": "taddart",
+"entendu": "saddars",
+"rang": 1,
+"sur": 99,
+"ecart": 8.51,
+"premiers": [
+"ⵜⴰⴷⴷⴰⵔⵜ",
+"ⵜⴰⵣⴰⵔⵜ",
+"ⵙⵙⵉⵔⴷ"
+],
+"mms_shi": "tadart"
+},
+"tzm__c-base-ou-est-__phrase.mp3": {
+"parler": "tzm",
+"fr": "Où est ?",
+"mot": "ⵎⴰⵏⵉ",
+"source": "cv_40071307",
+"attendu_lettres": "mani",
+"entendu": "maniz",
+"rang": 1,
+"sur": 99,
+"ecart": 12.21,
+"premiers": [
+"ⵎⴰⵏⵉ",
+"ⴰⵎⴰⵏ",
+"ⴰⵏⵓ"
+],
+"mms_shi": "manis"
+},
+"tzm__c-rural-tazart__phrase.mp3": {
+"parler": "tzm",
+"fr": "Figues",
+"mot": "ⵜⴰⵣⴰⵔⵜ",
+"source": "cv_42737736",
+"attendu_lettres": "tazart",
+"entendu": "tazzart",
+"rang": 1,
+"sur": 99,
+"ecart": 7.73,
+"premiers": [
+"ⵜⴰⵣⴰⵔⵜ",
+"ⵜⴰⴷⴷⴰⵔⵜ",
+"ⵜⴰⴽⵓⵔⵜ"
+],
+"mms_shi": "tazzart"
+},
+"tzm__c-decrire-beaucoup__phrase.mp3": {
+"parler": "tzm",
+"fr": "Beaucoup",
+"mot": "ⴽⵉⴳⴰⵏ",
+"source": "cv_42737664",
+"attendu_lettres": "kigan",
+"entendu": "seyen",
+"rang": 2,
+"sur": 99,
+"ecart": -0.65,
+"premiers": [
+"ⴳⵏ",
+"ⴽⵉⴳⴰⵏ",
+"ⵙⵓ"
+],
+"mms_shi": "šaya"
+},
+"tzm__c-decrire-rouge__phrase.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "cv_41616796",
+"attendu_lettres": "azggwagh",
+"entendu": "azgar",
+"rang": 1,
+"sur": 99,
+"ecart": 0.99,
+"premiers": [
+"ⴰⵣⴳⴳⵯⴰⵖ",
+"ⵜⴰⵣⴰⵔⵜ",
+"ⵉⴳⵔ"
+],
+"mms_shi": "azggwaġ"
+},
+"tzm__c-decrire-jaune__matin.mp3": {
+"parler": "tzm",
+"fr": "Jaune",
+"mot": "ⴰⵡⵔⴰⵖ",
+"source": "enregistrement du matin",
+"attendu_lettres": "awragh",
+"entendu": "aeurag",
+"rang": 1,
+"sur": 99,
+"ecart": 8.82,
+"premiers": [
+"ⴰⵡⵔⴰⵖ",
+"ⴰⵔⴰ-ⴷ",
+"ⴰⴷⵔⴰⵔ"
+],
+"mms_shi": "a‐ur‐aġ"
+},
+"tzm__c-manger-pomme__matin.mp3": {
+"parler": "tzm",
+"fr": "Pomme",
+"mot": "ⵜⵜⴼⴼⴰⵃ",
+"source": "enregistrement du matin",
+"attendu_lettres": "ttffah",
+"entendu": "tfe",
+"rang": 7,
+"sur": 99,
+"ecart": -6.61,
+"premiers": [
+"ⴷ",
+"ⴰⵜⴰⵢ",
+"ⵙⵓ"
+],
+"mms_shi": "tffa"
+},
+"tzm__c-rural-tamment__matin.mp3": {
+"parler": "tzm",
+"fr": "Miel",
+"mot": "ⵜⴰⵎⵎⵏⵜ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tammnt",
+"entendu": "tament",
+"rang": 1,
+"sur": 99,
+"ecart": 11.21,
+"premiers": [
+"ⵜⴰⵎⵎⵏⵜ",
+"ⴰⵎⴰⵏ",
+"ⵎⴰⵏⵉ"
+],
+"mms_shi": "samn‐t"
+},
+"tzm__c-rural-tafunast__matin.mp3": {
+"parler": "tzm",
+"fr": "Vache",
+"mot": "ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tafunast",
+"entendu": "safunst",
+"rang": 1,
+"sur": 99,
+"ecart": 17.92,
+"premiers": [
+"ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"ⵙⴼⵍⴷ",
+"ⵜⴰⵎⵎⵏⵜ"
+],
+"mms_shi": "safun‐ast"
+},
+"tzm__c-rural-tayazidt__matin.mp3": {
+"parler": "tzm",
+"fr": "Poule",
+"mot": "ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tafullust",
+"entendu": "tafullust",
+"rang": 1,
+"sur": 99,
+"ecart": 15.4,
+"premiers": [
+"ⵜⴰⴼⵓⵍⵍⵓⵙⵜ",
+"ⵜⴰⴼⵓⵏⴰⵙⵜ",
+"ⵜⴰⴽⵓⵔⵜ"
+],
+"mms_shi": "safullust"
+},
+"tzm__c-rural-ikerri__matin.mp3": {
+"parler": "tzm",
+"fr": "Mouton",
+"mot": "ⴰⵃⵓⵍⵉ",
+"source": "enregistrement du matin",
+"attendu_lettres": "ahuli",
+"entendu": "ahori",
+"rang": 1,
+"sur": 99,
+"ecart": 6.9,
+"premiers": [
+"ⴰⵃⵓⵍⵉ",
+"ⴰⵔⵓ",
+"ⴰⵜⴰⵢ"
+],
+"mms_shi": "aḥuεi"
+},
+"tzm__c-decrire-froid__matin.mp3": {
+"parler": "tzm",
+"fr": "Froid",
+"mot": "ⵉⵇⵔⴼ",
+"source": "enregistrement du matin",
+"attendu_lettres": "iqrf",
+"entendu": "iqqref",
+"rang": 1,
+"sur": 99,
+"ecart": 14.84,
+"premiers": [
+"ⵉⵇⵔⴼ",
+"ⵉⴳⵔ",
+"ⵇⵇⵍ"
+],
+"mms_shi": "iqrf"
+},
+"tzm__c-decrire-rouge__matin.mp3": {
+"parler": "tzm",
+"fr": "Rouge",
+"mot": "ⴰⵣⴳⴳⵯⴰⵖ",
+"source": "enregistrement du matin",
+"attendu_lettres": "azggwagh",
+"entendu": "zgeag",
+"rang": 1,
+"sur": 99,
+"ecart": 5.52,
+"premiers": [
+"ⴰⵣⴳⴳⵯⴰⵖ",
+"ⴳ",
+"ⵖⵔ"
+],
+"mms_shi": "azggwaġ"
+},
+"tzm__c-base-non__matin.mp3": {
+"parler": "tzm",
+"fr": "Non",
+"mot": "ⵓⵀⵓ",
+"source": "enregistrement du matin",
+"attendu_lettres": "uhu",
+"entendu": "ho",
+"rang": 2,
+"sur": 99,
+"ecart": -0.48,
+"premiers": [
+"ⴳ",
+"ⵓⵀⵓ",
+"ⵙⵓ"
+],
+"mms_shi": "ġu"
+},
+"tzm__c-boire-eau__matin.mp3": {
+"parler": "tzm",
+"fr": "Eau",
+"mot": "ⴰⵎⴰⵏ",
+"source": "enregistrement du matin",
+"attendu_lettres": "aman",
+"entendu": "amn",
+"rang": 1,
+"sur": 99,
+"ecart": 7.64,
+"premiers": [
+"ⴰⵎⴰⵏ",
+"ⵎⴰⵏⵉ",
+"ⴳⵏ"
+],
+"mms_shi": "aman"
+},
+"tzm__c-lieux-voiture__matin.mp3": {
+"parler": "tzm",
+"fr": "Voiture",
+"mot": "ⵟⵟⵓⵏⵓⴱⵉⵍ",
+"source": "enregistrement du matin",
+"attendu_lettres": "ttunubil",
+"entendu": "tonubil",
+"rang": 1,
+"sur": 99,
+"ecart": 9.84,
+"premiers": [
+"ⵟⵟⵓⵏⵓⴱⵉⵍ",
+"ⴰⵏⵓ",
+"ⴹⴰⵏⵓⵏ"
+],
+"mms_shi": "ṭṭunubil"
+},
+"tzm__c-decrire-petit__matin.mp3": {
+"parler": "tzm",
+"fr": "Petit",
+"mot": "ⵉⵎⵥⵥⵉ",
+"source": "enregistrement du matin",
+"attendu_lettres": "imzzi",
+"entendu": "imezziy",
+"rang": 1,
+"sur": 99,
+"ecart": 12.46,
+"premiers": [
+"ⵉⵎⵥⵥⵉ",
+"ⵉⵎⵎⴰ",
+"ⵉⵎⵉⴽ"
+],
+"mms_shi": "imẓẓi"
+},
+"tzm__c-rural-anu__matin.mp3": {
+"parler": "tzm",
+"fr": "Puits",
+"mot": "ⴰⵏⵓ",
+"source": "enregistrement du matin",
+"attendu_lettres": "anu",
+"entendu": "ano",
+"rang": 1,
+"sur": 99,
+"ecart": 5.7,
+"premiers": [
+"ⴰⵏⵓ",
+"ⴳⵏ",
+"ⵎⴰⵏⵉ"
+],
+"mms_shi": "anu"
+},
+"tzm__c-manger-pain__matin.mp3": {
+"parler": "tzm",
+"fr": "Pain",
+"mot": "ⴰⵖⵔⵓⵎ",
+"source": "enregistrement du matin",
+"attendu_lettres": "aghrum",
+"entendu": "akarom",
+"rang": 1,
+"sur": 99,
+"ecart": 1.84,
+"premiers": [
+"ⴰⵖⵔⵓⵎ",
+"ⴰⵔⵓ",
+"ⵔⵙⵎ"
+],
+"mms_shi": "aġrum"
+},
+"tzm__c-rural-aghyul__matin.mp3": {
+"parler": "tzm",
+"fr": "Âne",
+"mot": "ⴰⵖⵢⵓⵍ",
+"source": "enregistrement du matin",
+"attendu_lettres": "aghyul",
+"entendu": "agyun",
+"rang": 1,
+"sur": 99,
+"ecart": 7.14,
+"premiers": [
+"ⴰⵖⵢⵓⵍ",
+"ⴳⵏ",
+"ⴰⵖⵓ"
+],
+"mms_shi": "aġ‐yur"
+},
+"tzm__c-rural-taghatt__matin.mp3": {
+"parler": "tzm",
+"fr": "Chèvre",
+"mot": "ⵜⴰⵖⴰⵟⵟ",
+"source": "enregistrement du matin",
+"attendu_lettres": "taghatt",
+"entendu": "teggat",
+"rang": 1,
+"sur": 99,
+"ecart": 4.27,
+"premiers": [
+"ⵜⴰⵖⴰⵟⵟ",
+"ⴳ",
+"ⴷ"
+],
+"mms_shi": "tġġaṭṭ"
+},
+"tzm__c-base-bonjour__matin.mp3": {
+"parler": "tzm",
+"fr": "Bonjour",
+"mot": "ⵙⴰⵍⴰⵎ",
+"source": "enregistrement du matin",
+"attendu_lettres": "salam",
+"entendu": "salam",
+"rang": 1,
+"sur": 99,
+"ecart": 18.37,
+"premiers": [
+"ⵙⴰⵍⴰⵎ",
+"ⴱⵙⵍⴰⵎⴰ",
+"ⵙⴼⵍⴷ"
+],
+"mms_shi": "salam"
+},
+"tzm__c-decrire-chaud__matin.mp3": {
+"parler": "tzm",
+"fr": "Chaud",
+"mot": "ⵉⵃⵎⴰ",
+"source": "enregistrement du matin",
+"attendu_lettres": "ihma",
+"entendu": "ehma",
+"rang": 1,
+"sur": 99,
+"ecart": 7.33,
+"premiers": [
+"ⵉⵃⵎⴰ",
+"ⵉⵎⵎⴰ",
+"ⵚⴰⵃⵃⴰ"
+],
+"mms_shi": "iḥma"
+},
+"shi__c-rural-tala__matin.mp3": {
+"parler": "shi",
+"fr": "Source d'eau",
+"mot": "ⴰⵖⴱⴰⵍⵓ",
+"source": "enregistrement du matin",
+"attendu_lettres": "aghbalu",
+"entendu": "arbelo",
+"rang": 1,
+"sur": 103,
+"ecart": 8.16,
+"premiers": [
+"ⴰⵖⴱⴰⵍⵓ",
+"ⴰⵔⴰ",
+"ⴰⵣⵓⵍ"
+],
+"mms_shi": "aġbalu"
+},
+"shi__c-rural-adrar__matin.mp3": {
+"parler": "shi",
+"fr": "Montagne",
+"mot": "ⴰⴷⵔⴰⵔ",
+"source": "enregistrement du matin",
+"attendu_lettres": "adrar",
+"entendu": "edrer",
+"rang": 1,
+"sur": 103,
+"ecart": 14.6,
+"premiers": [
+"ⴰⴷⵔⴰⵔ",
+"ⵓⵔⴰⵔ",
+"ⴰⵔⴰ"
+],
+"mms_shi": "adrar"
+},
+"shi__c-rural-tazart__matin.mp3": {
+"parler": "shi",
+"fr": "Figues",
+"mot": "ⵜⴰⵣⴰⵔⵜ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tazart",
+"entendu": "tazr",
+"rang": 1,
+"sur": 103,
+"ecart": 8.46,
+"premiers": [
+"ⵜⴰⵣⴰⵔⵜ",
+"ⵖⵔ",
+"ⵛⵛ"
+],
+"mms_shi": "tazar"
+},
+"shi__c-manger-pain__matin.mp3": {
+"parler": "shi",
+"fr": "Pain",
+"mot": "ⴰⵖⵔⵓⵎ",
+"source": "enregistrement du matin",
+"attendu_lettres": "aghrum",
+"entendu": "agrum",
+"rang": 1,
+"sur": 103,
+"ecart": 10.49,
+"premiers": [
+"ⴰⵖⵔⵓⵎ",
+"ⴰⵖⵓ",
+"ⵉⴳⵔ"
+],
+"mms_shi": "aġrum"
+},
+"shi__c-lieux-maison__matin.mp3": {
+"parler": "shi",
+"fr": "Maison",
+"mot": "ⵜⵉⴳⵎⵎⵉ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tigmmi",
+"entendu": "tigimmi",
+"rang": 1,
+"sur": 103,
+"ecart": 16.05,
+"premiers": [
+"ⵜⵉⴳⵎⵎⵉ",
+"ⵉⵎⵎⵉ",
+"ⵉⴽⵎⵎⵍ"
+],
+"mms_shi": "tigmmi"
+},
+"shi__c-rural-aghyul__matin.mp3": {
+"parler": "shi",
+"fr": "Âne",
+"mot": "ⴰⵖⵢⵓⵍ",
+"source": "enregistrement du matin",
+"attendu_lettres": "aghyul",
+"entendu": "agyoel",
+"rang": 1,
+"sur": 103,
+"ecart": 10.39,
+"premiers": [
+"ⴰⵖⵢⵓⵍ",
+"ⴰⵣⵓⵍ",
+"ⴰⵖⵓ"
+],
+"mms_shi": "aġ‐yul"
+},
+"shi__c-base-bonjour__matin.mp3": {
+"parler": "shi",
+"fr": "Bonjour",
+"mot": "ⴰⵣⵓⵍ",
+"source": "enregistrement du matin",
+"attendu_lettres": "azul",
+"entendu": "azul",
+"rang": 1,
+"sur": 103,
+"ecart": 7.66,
+"premiers": [
+"ⴰⵣⵓⵍ",
+"ⴰⵣⵣⵍ",
+"ⵙⵓ"
+],
+"mms_shi": "azul"
+},
+"rif__c-actions-dormir__matin.mp3": {
+"parler": "rif",
+"fr": "Dormir",
+"mot": "ⵟⵟⵚ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tts",
+"entendu": "ittiz",
+"rang": 1,
+"sur": 92,
+"ecart": 6.29,
+"premiers": [
+"ⵟⵟⵚ",
+"ⴰⵟⵟⴰⵙ",
+"ⴷⵉ"
+],
+"mms_shi": "tts"
+},
+"rif__c-boire-eau__matin.mp3": {
+"parler": "rif",
+"fr": "Eau",
+"mot": "ⴰⵎⴰⵏ",
+"source": "enregistrement du matin",
+"attendu_lettres": "aman",
+"entendu": "emen",
+"rang": 1,
+"sur": 92,
+"ecart": 11.4,
+"premiers": [
+"ⴰⵎⴰⵏ",
+"ⵎⴰⵏⵉ",
+"ⵢⵎⵎⴰ"
+],
+"mms_shi": "aman"
+},
+"rif__c-actions-manger__matin.mp3": {
+"parler": "rif",
+"fr": "Manger",
+"mot": "ⵛⵛ",
+"source": "enregistrement du matin",
+"attendu_lettres": "shsh",
+"entendu": "ish",
+"rang": 4,
+"sur": 92,
+"ecart": -5.46,
+"premiers": [
+"ⵅ",
+"ⵙⵓ",
+"ⵙⵔ"
+],
+"mms_shi": "š"
+},
+"rif__c-besoins-dormir__matin.mp3": {
+"parler": "rif",
+"fr": "Dormir",
+"mot": "ⵟⵟⵚ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tts",
+"entendu": "ittiz",
+"rang": 1,
+"sur": 92,
+"ecart": 6.29,
+"premiers": [
+"ⵟⵟⵚ",
+"ⴰⵟⵟⴰⵙ",
+"ⴷⵉ"
+],
+"mms_shi": "tts"
+},
+"rif__c-actions-boire__matin.mp3": {
+"parler": "rif",
+"fr": "Boire",
+"mot": "ⵙⵓ",
+"source": "enregistrement du matin",
+"attendu_lettres": "su",
+"entendu": "su",
+"rang": 1,
+"sur": 92,
+"ecart": 8.24,
+"premiers": [
+"ⵙⵓ",
+"ⵙⵔ",
+"ⵙⵙⵓⵇ"
+],
+"mms_shi": "ssu"
+},
+"rif__c-personnes-maman__matin.mp3": {
+"parler": "rif",
+"fr": "Maman",
+"mot": "ⵢⵎⵎⴰ",
+"source": "enregistrement du matin",
+"attendu_lettres": "ymma",
+"entendu": "yimmi",
+"rang": 1,
+"sur": 92,
+"ecart": 4.85,
+"premiers": [
+"ⵢⵎⵎⴰ",
+"ⵉⵃⵎⴰ",
+"ⴰⵎⴰⵏ"
+],
+"mms_shi": "yimm"
+},
+"zgh__c-base-merci__matin.mp3": {
+"parler": "zgh",
+"fr": "Merci",
+"mot": "ⵜⴰⵏⵎⵎⵉⵔⵜ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tanmmirt",
+"entendu": "tenimbert",
+"rang": 1,
+"sur": 104,
+"ecart": 20.16,
+"premiers": [
+"ⵜⴰⵏⵎⵎⵉⵔⵜ",
+"ⵜⵉⵀⵉⵔⵉⵜ",
+"ⵜⴰⵎⵎⵏⵜ"
+],
+"mms_shi": "tanmmirt"
+},
+"zgh__c-rural-adrar__matin.mp3": {
+"parler": "zgh",
+"fr": "Montagne",
+"mot": "ⴰⴷⵔⴰⵔ",
+"source": "enregistrement du matin",
+"attendu_lettres": "adrar",
+"entendu": "edrer",
+"rang": 1,
+"sur": 104,
+"ecart": 17.54,
+"premiers": [
+"ⴰⴷⵔⴰⵔ",
+"ⵓⵔⴰⵔ",
+"ⴰⵔⴰ"
+],
+"mms_shi": "adrar"
+},
+"zgh__c-actions-ouvrir__matin.mp3": {
+"parler": "zgh",
+"fr": "Ouvrir",
+"mot": "ⵕⵥⵎ",
+"source": "enregistrement du matin",
+"attendu_lettres": "rzm",
+"entendu": "arazin",
+"rang": 1,
+"sur": 104,
+"ecart": 7.81,
+"premiers": [
+"ⵕⵥⵎ",
+"ⴰⵔⴰ",
+"ⴰⵣⵣⵍ"
+],
+"mms_shi": "rẓn"
+},
+"zgh__c-base-attends__matin.mp3": {
+"parler": "zgh",
+"fr": "Attends",
+"mot": "ⵇⵇⵍ",
+"source": "enregistrement du matin",
+"attendu_lettres": "qql",
+"entendu": "kel",
+"rang": 1,
+"sur": 104,
+"ecart": 1.34,
+"premiers": [
+"ⵇⵇⵍ",
+"ⴳ",
+"ⴳⵏ"
+],
+"mms_shi": "ql"
+},
+"zgh__c-base-non__matin.mp3": {
+"parler": "zgh",
+"fr": "Non",
+"mot": "ⵓⵀⵓ",
+"source": "enregistrement du matin",
+"attendu_lettres": "uhu",
+"entendu": "uho",
+"rang": 1,
+"sur": 104,
+"ecart": 6.41,
+"premiers": [
+"ⵓⵀⵓ",
+"ⵙⵓ",
+"ⴳ"
+],
+"mms_shi": "uhu"
+},
+"zgh__c-rural-tazart__matin.mp3": {
+"parler": "zgh",
+"fr": "Figues",
+"mot": "ⵜⴰⵣⴰⵔⵜ",
+"source": "enregistrement du matin",
+"attendu_lettres": "tazart",
+"entendu": "tazarts",
+"rang": 1,
+"sur": 104,
+"ecart": 16.21,
+"premiers": [
+"ⵜⴰⵣⴰⵔⵜ",
+"ⵜⴰⴷⴷⴰⵔⵜ",
+"ⵜⴰⴽⵓⵔⵜ"
+],
+"mms_shi": "tazars"
+},
+"zgh__c-rural-iger__matin.mp3": {
+"parler": "zgh",
+"fr": "Champs / Jardin",
+"mot": "ⵉⴳⵔ",
+"source": "enregistrement du matin",
+"attendu_lettres": "igr",
+"entendu": "iger",
+"rang": 1,
+"sur": 104,
+"ecart": 12.51,
+"premiers": [
+"ⵉⴳⵔ",
+"ⵖⵔ",
+"ⴳ"
+],
+"mms_shi": "igr"
+},
+"zgh__c-base-bonjour__matin.mp3": {
+"parler": "zgh",
+"fr": "Bonjour",
+"mot": "ⴰⵣⵓⵍ",
+"source": "enregistrement du matin",
+"attendu_lettres": "azul",
+"entendu": "azul",
+"rang": 1,
+"sur": 104,
+"ecart": 4.99,
+"premiers": [
+"ⴰⵣⵓⵍ",
+"ⴰⵣⵣⵍ",
+"ⵙⵓ"
+],
+"mms_shi": "azul"
+},
+"zgh__c-base-encore__matin.mp3": {
+"parler": "zgh",
+"fr": "Encore",
+"mot": "ⵔⵏⵓ",
+"source": "enregistrement du matin",
+"attendu_lettres": "rnu",
+"entendu": "rno",
+"rang": 1,
+"sur": 104,
+"ecart": 4.52,
+"premiers": [
+"ⵔⵏⵓ",
+"ⴰⵏⵓ",
+"ⴰⵔⴰ"
+],
+"mms_shi": "rnu"
+}
+}
