@@ -1,0 +1,9 @@
+{
+ "robots": "HTTP 404",
+ "https://archive.phonetics.ucla.edu/Language/TZM/tzm_word-list_1973_01.html": 5396,
+ "https://archive.phonetics.ucla.edu/Language/TZM/tzm_word-list_1973_01.wav": 133,
+ "tzm_word-list_1973_01 début reçu": "b'version https://git-lfs.github.com/spec/v1\\noid sha256:4869c5bd6cf8b76a4cba81247b64a4de14bde0bd0e4ea401902f7578fe15f2ca\\nsize 17673428\\n'",
+ "https://archive.phonetics.ucla.edu/Language/TZM/tzm_conversation_1980_01.html": 31435,
+ "https://archive.phonetics.ucla.edu/Language/TZM/tzm_conversation_1980_01.wav": 133,
+ "tzm_conversation_1980_01 début reçu": "b'version https://git-lfs.github.com/spec/v1\\noid sha256:fd2f954703260555148b78ef6b79f7825a489ece92fd7dbb33ebdf57d1802be6\\nsize 56203982\\n'"
+}
