@@ -22,10 +22,26 @@ La demande d'Aziz, le 27 décembre 2026, avec une image de son iPhone : « Quand
 ## Rangées de mots visibles
 Mesurées dans de vrais navigateurs, type iPhone et type Android : 18 langues et écritures, 4 thèmes clairs et sombres. Une rangée coupée compte pour sa partie visible.
 
-@@TABLEAU@@
+| Écran | 11.13 : rien, « Je veux », longue phrase | 11.15 : rien, « Je veux », longue phrase |
+|---|---|---|
+| **iPhone d'Aziz, 402 × 874** | 3,5 puis **1,6** puis 1,3 | 3,7 puis **3,7** puis 3,7 |
+| iPhone 13, 390 × 844 | 3,5 puis 1,5 puis 1,2 | 3,7 puis 3,7 puis 3,7 |
+| Grand iPhone, 440 × 956 | 3,9 puis 2,1 puis 1,9 | 4 puis 4 puis 4 |
+| Grand Android, 412 × 915 | 4 puis 2,3 puis 2 | 4 puis 4 puis 4 |
+| iPhone SE, 375 × 667 | 3 puis 3 puis 3 | 3 puis 3 puis 3 |
+| iPhone, barres de Safari, 390 × 664 | 3,1 puis 3,2 puis 3,2 | 3,2 puis 3,2 puis 3,2 |
+| Petit Android, 360 × 640 | 2,8 puis 2,9 puis 2,9 | 3 puis 3 puis 3 |
+| Petit iPhone, 320 × 568 | 2,4 puis 2,6 puis 2,6 | 2,6 puis 2,6 puis 2,6 |
+| iPhone d'Aziz tenu de côté, 874 × 402 | 0 puis 0 puis 0 | 2,1 puis 2,1 puis 2,1 |
+| iPhone SE tenu de côté, 667 × 375 | 0 puis 0 puis 0 | 2,1 puis 2,1 puis 2,1 |
+| iPad, 820 × 1180 | 0,4 puis 1,5 puis 1,3 | 0,4 puis 2,6 puis 2,6 |
+| iPad mini, 744 × 1133 | 0,5 puis 1,4 puis 1,2 | 0,5 puis 2,6 puis 2,6 |
+| iPad couché, 1180 × 820 | 0,4 puis 0,1 puis 0 | 0,7 puis 1,6 puis 1,6 |
+| Ordinateur, 1280 × 800 | 0,5 puis 0,2 puis 0,1 | 0,8 puis 1,7 puis 1,7 |
 
 - iPad et ordinateur, avant le premier mot : les six grands mots du départ prennent encore la place de la grille. Rien n'a changé là.
-- Texte plus grand, 2, 3 ou 5 colonnes : le premier mot n'enlève plus rien non plus.
+- Texte plus grand, 2, 3 ou 5 colonnes : le premier mot n'enlève plus rien non plus. Avec 2 colonnes, l'iPhone d'Aziz passe de 0,8 à 1,8 rangée.
+- Phrase répétée ailleurs à l'écran : 662 lectures sur 1 095 en 11.13, 0 sur 1 140 en 11.15.
 
 ## Ce que le cadre montrait seul, et où c'est maintenant
 - **La phrase entière** (« Je veux manger du pain et regarder le dessin animé ») : sur le bouton 🔊, quand elle dit plus que la barre. Le « et » n'est pas sur les cartes. Sur téléphone, ce bouton est au bout de la ligne des familles de mots.
@@ -60,6 +76,8 @@ Restent, vus pendant ce travail et pas changés :
 2. Sur iPad et ordinateur, la grille remonte au premier mot, quand les six grands mots du départ s'en vont.
 3. Sur iPad couché, on voit une rangée entière et demie : les mots rapides du bas en couvrent une partie.
 4. Le message « Pas d'Internet » n'existe qu'en français et en arabe. En amazigh, « Pause » et « Aide » sont aussi en français.
+5. En amazigh et en portugais, sur téléphone, le mot du bouton Toilettes est plus large que le bouton.
+6. Les images de Parler sur la fiche App Store (iPhone et iPad) montrent encore le cadre. À refaire avec cette version.
 
 ## Tests lancés et résultat
 @@TESTS@@
