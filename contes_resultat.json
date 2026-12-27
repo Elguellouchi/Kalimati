@@ -1,0 +1,118 @@
+{
+ "conte1.oga": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/Atlas-tale-1.oga",
+  "octets": 587998,
+  "fiche": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "opus",
+     "sample_rate": "48000",
+     "channels": 1
+    }
+   ],
+   "format": {
+    "duration": "251.782167",
+    "bit_rate": "18682"
+   }
+  }
+ },
+ "conte2.oga": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/Atlas-tale-2.oga",
+  "octets": 788988,
+  "fiche": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "opus",
+     "sample_rate": "48000",
+     "channels": 1
+    }
+   ],
+   "format": {
+    "duration": "341.182167",
+    "bit_rate": "18500"
+   }
+  }
+ },
+ "conte3.oga": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/Atlas-tale-3.oga",
+  "octets": 1590914,
+  "fiche": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "opus",
+     "sample_rate": "48000",
+     "channels": 1
+    }
+   ],
+   "format": {
+    "duration": "678.462167",
+    "bit_rate": "18759"
+   }
+  }
+ },
+ "conte4.oga": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/Atlas-tale-4.oga",
+  "octets": 298229,
+  "fiche": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "opus",
+     "sample_rate": "48000",
+     "channels": 1
+    }
+   ],
+   "format": {
+    "duration": "126.702167",
+    "bit_rate": "18830"
+   }
+  }
+ },
+ "seagull.mp3": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/2-The-Seagull-Read-by-Mohamed-Amine-Benamraoui.mp3",
+  "octets": 1835707,
+  "fiche": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 1
+    }
+   ],
+   "format": {
+    "duration": "158.144396",
+    "bit_rate": "92862"
+   }
+  }
+ },
+ "conte1.pdf": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/TALE-1-The-Witty-Shepheard-proofread.docx.pdf",
+  "octets": 40061
+ },
+ "conte2.pdf": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/TALE-2-Mlalija-the-Orphaned-Princess-proofread.docx1_.pdf",
+  "octets": 45392
+ },
+ "conte3.pdf": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/TALE-3-Fawdent-the-Unwanted-Sister-proofread.docx.pdf",
+  "octets": 61307
+ },
+ "conte4.pdf": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/TALE-4-Zadraqa-the-Ruling-Bird-proofread.docx.pdf",
+  "octets": 33643
+ },
+ "seagull.pdf": {
+  "adresse": "https://mulosige.soas.ac.uk/wp-content/uploads/2021/03/2-The-Seagull-El-Oualid-Mimoun.pdf",
+  "octets": 956747
+ },
+ "licence": "CC BY 4.0. Attribution demandée : auteur, titre, et « Multilingual Locals and Significant Geographies: for a new approach to world literature funded by the European Research Council ». Pages : https://mulosige.soas.ac.uk/tamazight-tales/ et https://mulosige.soas.ac.uk/the-seagull/"
+}
