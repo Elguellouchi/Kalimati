@@ -1,0 +1,38 @@
+name: Mesure de l'écran Parler
+# Branche de contrôle, jamais à fusionner. Tout tourne sur la machine d'essai : aucun accès au site en ligne.
+on: { push: { branches: [mesure-parler] } }
+permissions: { contents: write }
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [avant]
+        projet: [iphone-13-webkit, pixel-5-chromium]
+        quoi: [langues-a, langues-b, reglages]
+    env: { SORTIE: /tmp/sortie, CODE: "${{ matrix.code }}", QUOI: "${{ matrix.quoi }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && mkdir -p /tmp/sortie
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: npx playwright test tools/e2e/zz-place-des-mots.spec.mjs --project=${{ matrix.projet }} --reporter=line --workers=4 --fully-parallel
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "sortie-${{ matrix.code }}-${{ matrix.projet }}-${{ matrix.quoi }}", path: /tmp/sortie, retention-days: 7 }
+  ranger:
+    needs: mesure
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/tout, merge-multiple: true }
+      - run: |
+          cd /tmp/tout && git init -q -b "sortie-parler-${GITHUB_RUN_NUMBER}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Mesures de Parler, contrôle ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "sortie-parler-${GITHUB_RUN_NUMBER}"
