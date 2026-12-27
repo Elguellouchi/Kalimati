@@ -4,6 +4,14 @@
 
 Le site est chez Cloudflare depuis le même jour (`docs/comptes-rendus/demenagement-cloudflare.md`). Les demandes n'y sont plus comptées. La version légère garde son intérêt : une ouverture demande un seul fichier au lieu de 300.
 
+## Publication (27 décembre 2026)
+- **Site app.kalimati.ma : 0 h 15**, commit `ed9ce1a`. 5 069 adresses comparées, 0 écart.
+- Appareils vides, types iPhone et Android : première ouverture, réouverture, sans internet, sons.
+- De la 11.12 à la 11.13 sur le vrai site : un passage type iPhone et six types Android. Dossier intact, 4 537 fichiers gardés tous justes, une seule version à la fin.
+- « آه غلطت » sur le vrai site, sur les deux types : le son choisi joue, la voix du téléphone se tait, sans internet aussi.
+- **Un raté, expliqué :** un appareil en 11.12, ouvert 7 secondes après la publication, est resté sans accueil. Rejoué sur une imitation : si un serveur de Cloudflare donne encore l'ancienne version, un fichier neuf manque. « Réessayer » s'affiche au bout de 10 secondes et suffit, le dossier est là (types iPhone et Android). Une fois en 11.13, l'application s'ouvre depuis sa copie : elle ne risque plus cela.
+- Pas vérifié : un vrai téléphone, et le journal de fabrication de Cloudflare.
+
 ## Deux choses dans cette version
 - **Le bouton « آه غلطت » :** il joue de nouveau le son choisi par Aziz. Avant, le petit singe collé au texte faisait parler la voix du téléphone.
 - **Le site plus léger :** beaucoup moins de fichiers demandés à l'hébergeur. C'est l'essentiel de ce compte rendu.

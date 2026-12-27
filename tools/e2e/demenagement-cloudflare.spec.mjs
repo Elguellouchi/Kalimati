@@ -10,6 +10,7 @@ import { HOME_TILE_TALK, unlockParent, visibleCards } from './support.mjs';
 import { arrete, cloudflare, muet, ouvrirAdresse, publierCloudflare, publierVercel, vercel } from './site-qui-demenage.mjs';
 
 const CHEZ_VERCEL = 'e14fbbb'; // la 11.12, telle que les familles l'ont reçue de Vercel
+const ANCIENNE = 'v11.12';
 const PROJETS = ['iphone-13-webkit', 'pixel-5-chromium'];
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
@@ -84,6 +85,14 @@ const parler = async (page) => {
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('main .grid button.card img')].filter((i) => i.offsetParent).every((i) => i.naturalWidth > 0)), { timeout: 15_000 }).toBe(true);
 };
 // Si Cloudflare sert une version plus récente que celle du téléphone, elle prend la place toute seule en deux ou trois ouvertures.
+// Deux versions répondent en même temps : l'accueil, ou au moins le bouton « Réessayer ». Jamais une page sans issue. Même version des deux côtés : l'accueil, toujours.
+async function ouvrirOuReessayer(site) {
+  const page = await contexte.newPage(); await page.goto(site.url); const aide = page.locator('#boot-help button');
+  await expect(page.locator(HOME_TILE_TALK).or(aide).first(), 'ni accueil, ni « Réessayer »').toBeVisible({ timeout: 60_000 });
+  page.accueil = await page.locator(HOME_TILE_TALK).isVisible(); console.log(`deux versions à la fois : ${page.accueil ? 'accueil' : '« Réessayer »'}`);
+  if (numero === ANCIENNE) expect(page.accueil).toBe(true);
+  return page;
+}
 async function rouvrirJusquA(site, attendue) {
   let page = await ouvrir(site);
   for (let fois = 0; fois < 4 && await version(page) !== attendue; fois += 1) {
@@ -147,9 +156,21 @@ test('pendant le changement d’adresse, les deux hébergeurs répondent tour à
   const site = await adresse(un);
   let page = await ouvrir(site); await complete(page); await site.repos(); await base(page, 'remplir', '4'); await page.close();
   site.hebergeur = (...demande) => { tour += 1; return (tour % 2 ? un : deux)(...demande); };
-  for (let fois = 0; fois < 3; fois += 1) { page = await ouvrir(site); await parler(page); expect(await base(page)).toEqual(DOSSIER); await site.repos(1500); await page.close(); }
+  for (let fois = 0; fois < 3; fois += 1) { page = await ouvrirOuReessayer(site); if (page.accueil) { await parler(page); expect(await base(page)).toEqual(DOSSIER); } await site.repos(1500); await page.close(); }
   site.hebergeur = deux; page = await rouvrirJusquA(site, numero); expect(await base(page)).toEqual(DOSSIER); page = await rouvrirEtRanger(site, page);
   expect(await base(page)).toEqual(DOSSIER); expect(await copie(page, apres)).toBeGreaterThan(TOUT);
+});
+
+// Vu le 27/12/2026 sur le vrai site : un appareil en 11.12, ouvert sept secondes après la publication de la 11.13, n'a jamais montré l'accueil.
+// Le serveur donnait la page neuve, et encore l'ancien code : un fichier neuf manquait. L'essai au-dessus ne tombait dessus que par hasard.
+test('à l’instant d’une publication, page neuve et code ancien : « Réessayer » s’affiche et suffit, le dossier est là', async () => {
+  const [ancien, neuf] = [vercel(avant), cloudflare(apres)]; const site = await adresse(ancien);
+  let page = await ouvrir(site); await complete(page); await site.repos(); await base(page, 'remplir', '4'); await page.close();
+  site.hebergeur = (chemin, ...reste) => (/^\/(index\.html)?(\?|$)/.test(chemin) ? neuf : ancien)(chemin, ...reste);
+  page = await ouvrirOuReessayer(site); site.hebergeur = neuf;
+  if (!page.accueil) { await page.locator('#boot-help button').click(); await expect(page.locator(HOME_TILE_TALK), 'après « Réessayer »').toBeVisible({ timeout: 30_000 }); }
+  expect(await base(page)).toEqual(DOSSIER); await site.repos(); await page.close();
+  page = await rouvrirJusquA(site, numero); expect(await base(page)).toEqual(DOSSIER); page = await rouvrirEtRanger(site, page); expect(await copie(page, apres)).toBeGreaterThan(TOUT);
 });
 
 test('Vercel s’arrête pendant une première installation : Cloudflare la termine, sans rien garder de faux', async () => {
