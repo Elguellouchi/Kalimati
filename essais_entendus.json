@@ -1938,5 +1938,225 @@
 "ⵜⴰⵣⴰⵔⵜ",
 "ⵜⵉⵙⵍⵉⵜ"
 ]
+},
+"shi__jouer-b.mp3": {
+"parler": "shi",
+"fr": "Jouer",
+"mot": "ⵓⵔⴰⵔ",
+"source": "cv_40378257.mp3",
+"coupe": [
+0.875,
+1.133
+],
+"attendu_lettres": "urar",
+"entendu": "surat",
+"rang": 1,
+"sur": 103,
+"ecart": 3.65,
+"premiers": [
+"ⵓⵔⴰⵔ",
+"ⴰⵔⴰ",
+"ⵓⵔⵜⵉ"
+]
+},
+"tzm__dormir-c.mp3": {
+"parler": "tzm",
+"fr": "Dormir",
+"mot": "ⴳⵏ",
+"source": "conte4.opus",
+"coupe": [
+11.438,
+11.655
+],
+"attendu_lettres": "gn",
+"entendu": "tegin",
+"rang": 1,
+"sur": 99,
+"ecart": 1.58,
+"premiers": [
+"ⴳⵏ",
+"ⴽⵉⴳⴰⵏ",
+"ⵉⴳⵔ"
+]
+},
+"tzm__dormir-d.mp3": {
+"parler": "tzm",
+"fr": "Dormir",
+"mot": "ⴳⵏ",
+"source": "conte4.opus",
+"coupe": [
+11.438,
+11.7
+],
+"attendu_lettres": "gn",
+"entendu": "tegina",
+"rang": 1,
+"sur": 99,
+"ecart": 1.07,
+"premiers": [
+"ⴳⵏ",
+"ⵉⴳⵔ",
+"ⵉⵃⵎⴰ"
+]
+},
+"tzm__sous-f.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.725,
+52.97
+],
+"attendu_lettres": "ddaw",
+"entendu": "dau",
+"rang": 1,
+"sur": 99,
+"ecart": 0.94,
+"premiers": [
+"ⴷⴷⴰⵡ",
+"ⴷ",
+"ⵏⴹⵓ"
+]
+},
+"tzm__sous-g.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.77,
+52.985
+],
+"attendu_lettres": "ddaw",
+"entendu": "dau",
+"rang": 1,
+"sur": 99,
+"ecart": 0.22,
+"premiers": [
+"ⴷⴷⴰⵡ",
+"ⴰⵜⴰⵢ",
+"ⴷ"
+]
+},
+"tzm__sous-h.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+88.03,
+88.285
+],
+"attendu_lettres": "ddaw",
+"entendu": "tau",
+"rang": 3,
+"sur": 99,
+"ecart": -2.86,
+"premiers": [
+"ⴰⵜⴰⵢ",
+"ⴷ",
+"ⴷⴷⴰⵡ"
+]
+},
+"zgh__sous-f.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.725,
+52.97
+],
+"attendu_lettres": "ddaw",
+"entendu": "dau",
+"rang": 1,
+"sur": 103,
+"ecart": 1.52,
+"premiers": [
+"ⴷⴷⴰⵡ",
+"ⵏⴹⵓ",
+"ⵉⵎⴷⴰ"
+]
+},
+"zgh__sous-g.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.77,
+52.985
+],
+"attendu_lettres": "ddaw",
+"entendu": "dau",
+"rang": 1,
+"sur": 103,
+"ecart": 0.22,
+"premiers": [
+"ⴷⴷⴰⵡ",
+"ⴰⵜⴰⵢ",
+"ⵏⴹⵓ"
+]
+},
+"zgh__sous-h.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+88.03,
+88.285
+],
+"attendu_lettres": "ddaw",
+"entendu": "tau",
+"rang": 2,
+"sur": 103,
+"ecart": -2.86,
+"premiers": [
+"ⴰⵜⴰⵢ",
+"ⴷⴷⴰⵡ",
+"ⵏⴹⵓ"
+]
+},
+"shi__sous-c.mp3": {
+"parler": "shi",
+"fr": "Sous",
+"mot": "ⴷⴷⵓ",
+"source": "cv_40038457.mp3",
+"coupe": [
+2.33,
+2.505
+],
+"attendu_lettres": "ddu",
+"entendu": "dim",
+"rang": 2,
+"sur": 103,
+"ecart": -1.05,
+"premiers": [
+"ⴷ",
+"ⴷⴷⵓ",
+"ⵙⵓ"
+]
+},
+"shi__sous-d.mp3": {
+"parler": "shi",
+"fr": "Sous",
+"mot": "ⴷⴷⵓ",
+"source": "cv_40038457.mp3",
+"coupe": [
+2.36,
+2.515
+],
+"attendu_lettres": "ddu",
+"entendu": "du",
+"rang": 2,
+"sur": 103,
+"ecart": -0.72,
+"premiers": [
+"ⴷ",
+"ⴷⴷⵓ",
+"ⵙⵓ"
+]
 }
 }
