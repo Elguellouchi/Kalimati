@@ -18,8 +18,8 @@ jobs:
       - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
       - name: Dépôt officiel de l'université (public), deux fichiers seulement
         run: |
-          GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 --filter=blob:none --sparse https://github.com/ucla-humanities/uclaphoneticsarchive.github.io /tmp/ucla
-          cd /tmp/ucla; GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout set Language/TZM; ls -la Language/TZM; git lfs install --local; git lfs pull --include='Language/TZM/tzm_word-list_1973_01.mp3,Language/TZM/tzm_conversation_1980_01.mp3' || true; ls -la Language/TZM/*.mp3
+          GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/ucla-humanities/uclaphoneticsarchive.github.io /tmp/ucla
+          cd /tmp/ucla; ls -la Language/TZM; git lfs install --local; timeout 300 git lfs pull --include='Language/TZM/tzm_word-list_1973_01.mp3,Language/TZM/tzm_conversation_1980_01.mp3' || true; ls -la Language/TZM/*.mp3
       - run: python3 -u outils/ucla.py
       - if: always()
         run: |
