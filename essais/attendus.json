@@ -489,6 +489,286 @@
 0.07,
 0.6
 ]
+},
+"rif__sous.mp3": {
+"parler": "rif",
+"fr": "Sous",
+"mot": "ⵙⴰⴷⵓ",
+"source": "seagull.opus",
+"coupe": [
+22.905,
+23.15
+]
+},
+"rif__beaucoup.mp3": {
+"parler": "rif",
+"fr": "Beaucoup",
+"mot": "ⴰⵟⵟⴰⵙ",
+"source": "seagull.opus",
+"coupe": [
+70.67,
+71.035
+]
+},
+"rif__dans.mp3": {
+"parler": "rif",
+"fr": "Dans",
+"mot": "ⴷⵉ",
+"source": "seagull.opus",
+"coupe": [
+38.38,
+38.5
+]
+},
+"rif__regarder-a.mp3": {
+"parler": "rif",
+"fr": "Regarder",
+"mot": "ⵅⵣⴰⵔ",
+"source": "seagull.opus",
+"coupe": [
+132.04,
+132.36
+]
+},
+"rif__regarder-b.mp3": {
+"parler": "rif",
+"fr": "Regarder",
+"mot": "ⵅⵣⴰⵔ",
+"source": "seagull.opus",
+"coupe": [
+152.555,
+152.84
+]
+},
+"rif__attends.mp3": {
+"parler": "rif",
+"fr": "Attends",
+"mot": "ⵔⴰⵊⴰ",
+"source": "seagull.opus",
+"coupe": [
+49.56,
+49.875
+]
+},
+"rif__changer.mp3": {
+"parler": "rif",
+"fr": "Changer",
+"mot": "ⴱⴷⴷⵔ",
+"source": "seagull.opus",
+"coupe": [
+153.865,
+154.145
+]
+},
+"tzm__papa-a.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "conte3.opus",
+"coupe": [
+498.11,
+498.34
+]
+},
+"tzm__papa-b.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "conte3.opus",
+"coupe": [
+502.09,
+502.33
+]
+},
+"tzm__non.mp3": {
+"parler": "tzm",
+"fr": "Non",
+"mot": "ⵓⵀⵓ",
+"source": "conte3.opus",
+"coupe": [
+501.385,
+501.7
+]
+},
+"tzm__dehors.mp3": {
+"parler": "tzm",
+"fr": "Dehors",
+"mot": "ⴱⵔⵔⴰ",
+"source": "conte2.opus",
+"coupe": [
+72.05,
+72.42
+]
+},
+"tzm__sous-a.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte2.opus",
+"coupe": [
+228.205,
+228.45
+]
+},
+"tzm__sous-b.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+116.035,
+116.285
+]
+},
+"tzm__un-peu-a.mp3": {
+"parler": "tzm",
+"fr": "Un peu",
+"mot": "ⵉⵎⵉⴽ",
+"source": "conte2.opus",
+"coupe": [
+11.79,
+12.1
+]
+},
+"tzm__un-peu-b.mp3": {
+"parler": "tzm",
+"fr": "Un peu",
+"mot": "ⵉⵎⵉⴽ",
+"source": "conte3.opus",
+"coupe": [
+656.635,
+656.935
+]
+},
+"tzm__couper-a.mp3": {
+"parler": "tzm",
+"fr": "Couper",
+"mot": "ⴱⴱⵉ",
+"source": "conte4.opus",
+"coupe": [
+103.36,
+103.555
+]
+},
+"tzm__couper-b.mp3": {
+"parler": "tzm",
+"fr": "Couper",
+"mot": "ⴱⴱⵉ",
+"source": "conte4.opus",
+"coupe": [
+105.72,
+105.955
+]
+},
+"tzm__donne.mp3": {
+"parler": "tzm",
+"fr": "Donne-moi",
+"mot": "ⴼⴽ-ⵉⵢⵉ",
+"source": "conte4.opus",
+"coupe": [
+47.42,
+47.69
+]
+},
+"tzm__dormir-b.mp3": {
+"parler": "tzm",
+"fr": "Dormir",
+"mot": "ⴳⵏ",
+"source": "conte4.opus",
+"coupe": [
+11.475,
+11.655
+]
+},
+"tzm__fini-a.mp3": {
+"parler": "tzm",
+"fr": "Fini",
+"mot": "ⵙⴰⴼⵉ",
+"source": "conte2.opus",
+"coupe": [
+290.53,
+290.865
+]
+},
+"tzm__fini-b.mp3": {
+"parler": "tzm",
+"fr": "Fini",
+"mot": "ⵙⴰⴼⵉ",
+"source": "conte3.opus",
+"coupe": [
+137.935,
+138.335
+]
+},
+"tzm__fini-c.mp3": {
+"parler": "tzm",
+"fr": "Fini",
+"mot": "ⵙⴰⴼⵉ",
+"source": "conte3.opus",
+"coupe": [
+673.185,
+673.475
+]
+},
+"tzm__maman-a.mp3": {
+"parler": "tzm",
+"fr": "Maman",
+"mot": "ⵉⵎⵎⴰ",
+"source": "conte3.opus",
+"coupe": [
+54.178,
+54.48
+]
+},
+"tzm__maman-b.mp3": {
+"parler": "tzm",
+"fr": "Maman",
+"mot": "ⵉⵎⵎⴰ",
+"source": "conte2.opus",
+"coupe": [
+255.67,
+255.935
+]
+},
+"zgh__papa-a.mp3": {
+"parler": "zgh",
+"fr": "Papa",
+"mot": "ⴱⴰⴱⴰ",
+"source": "conte3.opus",
+"coupe": [
+113.875,
+114.19
+]
+},
+"zgh__papa-b.mp3": {
+"parler": "zgh",
+"fr": "Papa",
+"mot": "ⴱⴰⴱⴰ",
+"source": "conte3.opus",
+"coupe": [
+126.35,
+126.69
+]
+},
+"tzm__encore-diy-a.mp3": {
+"parler": "tzm",
+"fr": "Encore",
+"mot": "ⴷⵉⵖ",
+"source": "conte2.opus",
+"coupe": [
+64.86,
+65.075
+]
+},
+"tzm__encore-diy-b.mp3": {
+"parler": "tzm",
+"fr": "Encore",
+"mot": "ⴷⵉⵖ",
+"source": "conte3.opus",
+"coupe": [
+554.25,
+554.585
+]
 }
 },
 "mots_possibles": {
