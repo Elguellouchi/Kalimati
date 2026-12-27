@@ -11,12 +11,12 @@
 "attendu_lettres": "dagh",
 "entendu": "dag",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 8.35,
 "premiers": [
 "ⴷⴰⵖ",
 "ⴷ",
-"ⴷⴷⵓ"
+"ⵢⴰⵀ"
 ]
 },
 "shi__laver-a.mp3": {
@@ -50,7 +50,7 @@
 ],
 "attendu_lettres": "ssird",
 "entendu": "sr",
-"rang": 7,
+"rang": 6,
 "sur": 103,
 "ecart": -3.46,
 "premiers": [
@@ -91,12 +91,12 @@
 "attendu_lettres": "snfl",
 "entendu": "isnfed",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 7.52,
 "premiers": [
 "ⵙⵏⴼⵍ",
 "ⵙⴼⵍⴷ",
-"ⵉⵚⵎⵎⵉⴹ"
+"ⵜⵉⵙⵍⵉⵜ"
 ]
 },
 "zgh__content.mp3": {
@@ -111,7 +111,7 @@
 "attendu_lettres": "mmrgh",
 "entendu": "mre",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 0.44,
 "premiers": [
 "ⵎⵎⵔⵖ",
@@ -131,7 +131,7 @@
 "attendu_lettres": "azrwal",
 "entendu": "azrwal",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 13.98,
 "premiers": [
 "ⴰⵥⵕⵡⴰⵍ",
@@ -151,7 +151,7 @@
 "attendu_lettres": "ikrm",
 "entendu": "ekrim",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 11.63,
 "premiers": [
 "ⵉⴽⵔⵎ",
@@ -171,12 +171,12 @@
 "attendu_lettres": "tinml",
 "entendu": "tinmel",
 "rang": 1,
-"sur": 104,
-"ecart": 17.25,
+"sur": 103,
+"ecart": 14.12,
 "premiers": [
 "ⵜⵉⵏⵎⵍ",
-"ⵉⴽⵎⵎⵍ",
-"ⵉⵎⵎⵉ"
+"ⵙⵏⴼⵍ",
+"ⵉⴽⵎⵎⵍ"
 ]
 },
 "shi__regarder.mp3": {
@@ -191,7 +191,7 @@
 "attendu_lettres": "smuqql",
 "entendu": "smuqit",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 0.93,
 "premiers": [
 "ⵙⵎⵓⵇⵇⵍ",
@@ -216,7 +216,7 @@
 "premiers": [
 "ⵙⴼⵍⴷ",
 "ⵙⵙⴼⵍⴷ",
-"ⴼ"
+"ⵙⵏⴼⵍ"
 ]
 },
 "shi__ecouter-b.mp3": {
@@ -251,7 +251,7 @@
 "attendu_lettres": "iggi",
 "entendu": "tigi",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 1.57,
 "premiers": [
 "ⵉⴳⴳⵉ",
@@ -271,7 +271,7 @@
 "attendu_lettres": "zzit",
 "entendu": "zizm",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 0.59,
 "premiers": [
 "ⵣⵣⵉⵜ",
@@ -312,11 +312,11 @@
 "entendu": "iwdar",
 "rang": 1,
 "sur": 103,
-"ecart": 1.36,
+"ecart": 3.54,
 "premiers": [
 "ⵓⵔⴰⵔ",
-"ⴷ",
-"ⴰⵔⴰ"
+"ⴰⵔⴰ",
+"ⴰⴷⵔⴰⵔ"
 ]
 },
 "shi__jouer.mp3": {
@@ -351,12 +351,12 @@
 "attendu_lettres": "akhatar",
 "entendu": "laxeter",
 "rang": 1,
-"sur": 104,
-"ecart": 6.76,
+"sur": 103,
+"ecart": 5.87,
 "premiers": [
 "ⴰⵅⴰⵜⴰⵔ",
-"ⴰⵎⴰⴹⴰⵕ",
-"ⴰⵜⴰⵢ"
+"ⴰⴽⴷ",
+"ⴰⵎⴰⴹⴰⵕ"
 ]
 },
 "zgh__avec.mp3": {
@@ -371,7 +371,7 @@
 "attendu_lettres": "akd",
 "entendu": "naken",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 0.88,
 "premiers": [
 "ⴰⴽⴷ",
@@ -392,10 +392,10 @@
 "entendu": "tk",
 "rang": 24,
 "sur": 103,
-"ecart": -7.43,
+"ecart": -5.88,
 "premiers": [
-"ⴷ",
 "ⴳ",
+"ⴰⴽⴷ",
 "ⴳⵏ"
 ]
 },
@@ -450,7 +450,7 @@
 ],
 "attendu_lettres": "khf",
 "entendu": "",
-"rang": 28,
+"rang": 29,
 "sur": 99,
 "ecart": -3.86,
 "premiers": [
@@ -536,7 +536,7 @@
 "premiers": [
 "ⴱⴱⵉ",
 "ⴷ",
-"ⴼ"
+"ⵙⵓ"
 ]
 },
 "shi__ecrire-a.mp3": {
@@ -610,13 +610,13 @@
 ],
 "attendu_lettres": "ddu",
 "entendu": "zut",
-"rang": 2,
+"rang": 3,
 "sur": 103,
-"ecart": -0.89,
+"ecart": -1.0,
 "premiers": [
+"ⵣⵣⵉⵜ",
 "ⴷ",
-"ⴷⴷⵓ",
-"ⵙⵓ"
+"ⴷⴷⵓ"
 ]
 },
 "shi__sous-b.mp3": {
@@ -692,11 +692,11 @@
 "entendu": "yezli",
 "rang": 1,
 "sur": 103,
-"ecart": 1.0,
+"ecart": 0.18,
 "premiers": [
 "ⴰⵣⵣⵍ",
-"ⵉⵎⵥⵥⵉ",
-"ⵜⵉⵙⵍⵉⵜ"
+"ⵣⵣⵉⵜ",
+"ⵉⵎⵥⵥⵉ"
 ]
 },
 "shi__champs.mp3": {
@@ -731,12 +731,12 @@
 "attendu_lettres": "abghrir",
 "entendu": "abgrer",
 "rang": 1,
-"sur": 104,
-"ecart": 4.82,
+"sur": 103,
+"ecart": 7.88,
 "premiers": [
 "ⴰⴱⵖⵔⵉⵔ",
-"ⵍⴱⵖⵔⵉⵔ",
-"ⴱⵕⵕⴰ"
+"ⴱⵕⵕⴰ",
+"ⴰⴷⵔⴰⵔ"
 ]
 },
 "shi__manger.mp3": {
@@ -750,13 +750,13 @@
 ],
 "attendu_lettres": "ishsh",
 "entendu": "dich",
-"rang": 10,
+"rang": 11,
 "sur": 104,
 "ecart": -7.0,
 "premiers": [
 "ⵔⵉⵖ",
 "ⴷ",
-"ⵖ"
+"ⴷⴰⵖ"
 ]
 },
 "tzm__bleu.mp3": {
@@ -771,7 +771,7 @@
 "attendu_lettres": "azgza",
 "entendu": "azgza",
 "rang": 1,
-"sur": 100,
+"sur": 99,
 "ecart": 11.73,
 "premiers": [
 "ⴰⵣⴳⵣⴰ",
@@ -831,7 +831,7 @@
 "attendu_lettres": "aki'awnrbbi",
 "entendu": "akaavarabbi",
 "rang": 3,
-"sur": 100,
+"sur": 99,
 "ecart": -3.18,
 "premiers": [
 "ⴱⴱⵉ",
@@ -871,7 +871,7 @@
 "attendu_lettres": "aghu",
 "entendu": "agop",
 "rang": 1,
-"sur": 104,
+"sur": 103,
 "ecart": 4.9,
 "premiers": [
 "ⴰⵖⵓ",
@@ -1130,7 +1130,7 @@
 ],
 "attendu_lettres": "bba",
 "entendu": "mten",
-"rang": 16,
+"rang": 17,
 "sur": 99,
 "ecart": -4.78,
 "premiers": [
@@ -1330,13 +1330,13 @@
 ],
 "attendu_lettres": "fkiyi",
 "entendu": "tfi",
-"rang": 29,
+"rang": 30,
 "sur": 100,
-"ecart": -3.43,
+"ecart": -4.15,
 "premiers": [
+"ⵙⴰⴼⵉ",
 "ⴷ",
-"ⴱⴱⵉ",
-"ⴰⵜⴰⵢ"
+"ⴱⴱⵉ"
 ]
 },
 "tzm__dormir-b.mp3": {
@@ -1371,7 +1371,7 @@
 "attendu_lettres": "safi",
 "entendu": "sfy",
 "rang": 1,
-"sur": 100,
+"sur": 99,
 "ecart": 4.25,
 "premiers": [
 "ⵙⴰⴼⵉ",
@@ -1391,7 +1391,7 @@
 "attendu_lettres": "safi",
 "entendu": "safit",
 "rang": 1,
-"sur": 100,
+"sur": 99,
 "ecart": 7.8,
 "premiers": [
 "ⵙⴰⴼⵉ",
@@ -1411,7 +1411,7 @@
 "attendu_lettres": "safi",
 "entendu": "safit",
 "rang": 1,
-"sur": 100,
+"sur": 99,
 "ecart": 11.22,
 "premiers": [
 "ⵙⴰⴼⵉ",
@@ -1470,7 +1470,7 @@
 ],
 "attendu_lettres": "baba",
 "entendu": "ezeze",
-"rang": 8,
+"rang": 7,
 "sur": 103,
 "ecart": -5.36,
 "premiers": [
@@ -1490,13 +1490,13 @@
 ],
 "attendu_lettres": "baba",
 "entendu": "ezeze",
-"rang": 3,
+"rang": 2,
 "sur": 103,
 "ecart": -3.74,
 "premiers": [
 "ⴰⵣⵣⵍ",
-"ⴷ",
-"ⴱⴰⴱⴰ"
+"ⴱⴰⴱⴰ",
+"ⵕⵥⵎ"
 ]
 },
 "tzm__encore-diy-a.mp3": {
@@ -1537,6 +1537,406 @@
 "ⴷⵉⵖ",
 "ⵔⵉⵖ",
 "ⴷ"
+]
+},
+"tzm__papa-c.mp3": {
+"parler": "tzm",
+"fr": "Papa",
+"mot": "ⴱⴱⴰ",
+"source": "conte3.opus",
+"coupe": [
+500.08,
+500.325
+],
+"attendu_lettres": "bba",
+"entendu": "sen",
+"rang": 13,
+"sur": 99,
+"ecart": -4.02,
+"premiers": [
+"ⴰⵎⴰⵏ",
+"ⴷ",
+"ⴰⵜⴰⵢ"
+]
+},
+"tzm__sous-c.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.725,
+53.0
+],
+"attendu_lettres": "ddaw",
+"entendu": "dauz",
+"rang": 3,
+"sur": 99,
+"ecart": -0.46,
+"premiers": [
+"ⵏⴹⵓ",
+"ⴷ",
+"ⴷⴷⴰⵡ"
+]
+},
+"tzm__sous-d.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+88.015,
+88.31
+],
+"attendu_lettres": "ddaw",
+"entendu": "teuz",
+"rang": 5,
+"sur": 99,
+"ecart": -3.29,
+"premiers": [
+"ⴰⵜⴰⵢ",
+"ⴷ",
+"ⵏⴹⵓ"
+]
+},
+"tzm__sous-e.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte2.opus",
+"coupe": [
+228.21,
+228.52
+],
+"attendu_lettres": "ddaw",
+"entendu": "tevy",
+"rang": 2,
+"sur": 99,
+"ecart": -2.14,
+"premiers": [
+"ⴰⵜⴰⵢ",
+"ⴷⴷⴰⵡ",
+"ⵏⴹⵓ"
+]
+},
+"zgh__sous-c.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.725,
+53.0
+],
+"attendu_lettres": "ddaw",
+"entendu": "dauz",
+"rang": 2,
+"sur": 103,
+"ecart": -0.46,
+"premiers": [
+"ⵏⴹⵓ",
+"ⴷⴷⴰⵡ",
+"ⵉⵎⴷⴰ"
+]
+},
+"zgh__sous-d.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+88.015,
+88.31
+],
+"attendu_lettres": "ddaw",
+"entendu": "teuz",
+"rang": 5,
+"sur": 103,
+"ecart": -3.29,
+"premiers": [
+"ⴰⵜⴰⵢ",
+"ⵏⴹⵓ",
+"ⵙⵓ"
+]
+},
+"zgh__laver.mp3": {
+"parler": "zgh",
+"fr": "Laver",
+"mot": "ⵙⵙⵉⵔⴷ",
+"source": "cv_40180048.mp3",
+"coupe": [
+0.975,
+1.35
+],
+"attendu_lettres": "ssird",
+"entendu": "asir",
+"rang": 1,
+"sur": 103,
+"ecart": 1.63,
+"premiers": [
+"ⵙⵙⵉⵔⴷ",
+"ⴰⵔⴰ",
+"ⵙⵓ"
+]
+},
+"zgh__dormir.mp3": {
+"parler": "zgh",
+"fr": "Dormir",
+"mot": "ⴳⵏ",
+"source": "cv_40173402.mp3",
+"coupe": [
+2.83,
+3.06
+],
+"attendu_lettres": "gn",
+"entendu": "ugun",
+"rang": 1,
+"sur": 103,
+"ecart": 5.87,
+"premiers": [
+"ⴳⵏ",
+"ⴽⵉⴳⴰⵏ",
+"ⴳ"
+]
+},
+"zgh__ecouter-a.mp3": {
+"parler": "zgh",
+"fr": "Écouter",
+"mot": "ⵙⵙⴼⵍⴷ",
+"source": "cv_40156305.mp3",
+"coupe": [
+0.7,
+1.06
+],
+"attendu_lettres": "ssfld",
+"entendu": "sfel",
+"rang": 1,
+"sur": 103,
+"ecart": 3.16,
+"premiers": [
+"ⵙⵙⴼⵍⴷ",
+"ⵙⵏⴼⵍ",
+"ⵙⵓ"
+]
+},
+"zgh__ecouter-b.mp3": {
+"parler": "zgh",
+"fr": "Écouter",
+"mot": "ⵙⵙⴼⵍⴷ",
+"source": "tosd_1706.wav",
+"coupe": [
+0.885,
+1.212
+],
+"attendu_lettres": "ssfld",
+"entendu": "yesfelu",
+"rang": 1,
+"sur": 103,
+"ecart": 0.16,
+"premiers": [
+"ⵙⵙⴼⵍⴷ",
+"ⵙⵓ",
+"ⵙⵏⴼⵍ"
+]
+},
+"zgh__courir.mp3": {
+"parler": "zgh",
+"fr": "Courir",
+"mot": "ⴰⵣⵣⵍ",
+"source": "tosd_1641.wav",
+"coupe": [
+9.945,
+10.19
+],
+"attendu_lettres": "azzl",
+"entendu": "yezli",
+"rang": 1,
+"sur": 103,
+"ecart": 0.48,
+"premiers": [
+"ⴰⵣⵣⵍ",
+"ⴰⵏⵉⵍⵉ",
+"ⵜⵉⵙⵍⵉⵜ"
+]
+},
+"zgh__changer.mp3": {
+"parler": "zgh",
+"fr": "Changer",
+"mot": "ⵙⵏⴼⵍ",
+"source": "cv_40039257.mp3",
+"coupe": [
+0.625,
+1.03
+],
+"attendu_lettres": "snfl",
+"entendu": "isnfed",
+"rang": 1,
+"sur": 103,
+"ecart": 10.03,
+"premiers": [
+"ⵙⵏⴼⵍ",
+"ⵉⵚⵎⵎⵉⴹ",
+"ⵙⵙⴼⵍⴷ"
+]
+},
+"zgh__couper.mp3": {
+"parler": "zgh",
+"fr": "Couper",
+"mot": "ⴱⴱⵉ",
+"source": "tosd_1252.wav",
+"coupe": [
+0.25,
+0.64
+],
+"attendu_lettres": "bbi",
+"entendu": "bi",
+"rang": 1,
+"sur": 103,
+"ecart": 8.76,
+"premiers": [
+"ⴱⴱⵉ",
+"ⴳ",
+"ⵙⵓ"
+]
+},
+"zgh__ecrire.mp3": {
+"parler": "zgh",
+"fr": "Écrire",
+"mot": "ⴰⵔⴰ",
+"source": "tosd_10.wav",
+"coupe": [
+0.235,
+0.395
+],
+"attendu_lettres": "ara",
+"entendu": "eret",
+"rang": 1,
+"sur": 103,
+"ecart": 9.73,
+"premiers": [
+"ⴰⵔⴰ",
+"ⴳ",
+"ⴰⵎⴰⵏ"
+]
+},
+"zgh__boire.mp3": {
+"parler": "zgh",
+"fr": "Boire",
+"mot": "ⵙⵓ",
+"source": "tosd_791.wav",
+"coupe": [
+0.99,
+1.185
+],
+"attendu_lettres": "su",
+"entendu": "su",
+"rang": 1,
+"sur": 103,
+"ecart": 7.5,
+"premiers": [
+"ⵙⵓ",
+"ⵓⵀⵓ",
+"ⵏⴹⵓ"
+]
+},
+"zgh__puits-b.mp3": {
+"parler": "zgh",
+"fr": "Puits",
+"mot": "ⴰⵏⵓ",
+"source": "tosd_1546.wav",
+"coupe": [
+0.852,
+1.07
+],
+"attendu_lettres": "anu",
+"entendu": "menu",
+"rang": 1,
+"sur": 103,
+"ecart": 1.29,
+"premiers": [
+"ⴰⵏⵓ",
+"ⵎⴰⵏⵉ",
+"ⵔⵏⵓ"
+]
+},
+"shi__ecouter-c.mp3": {
+"parler": "shi",
+"fr": "Écouter",
+"mot": "ⵙⴼⵍⴷ",
+"source": "cv_40156305.mp3",
+"coupe": [
+0.7,
+1.06
+],
+"attendu_lettres": "sfld",
+"entendu": "sfel",
+"rang": 1,
+"sur": 103,
+"ecart": 5.49,
+"premiers": [
+"ⵙⴼⵍⴷ",
+"ⵙⵏⴼⵍ",
+"ⵙⵓ"
+]
+},
+"shi__ecouter-d.mp3": {
+"parler": "shi",
+"fr": "Écouter",
+"mot": "ⵙⴼⵍⴷ",
+"source": "tosd_1706.wav",
+"coupe": [
+0.885,
+1.212
+],
+"attendu_lettres": "sfld",
+"entendu": "yesfelu",
+"rang": 1,
+"sur": 103,
+"ecart": 2.2,
+"premiers": [
+"ⵙⴼⵍⴷ",
+"ⵙⵓ",
+"ⵙⵏⴼⵍ"
+]
+},
+"tzm__encore-b.mp3": {
+"parler": "tzm",
+"fr": "Encore",
+"mot": "ⵣⴰⵢⴷ",
+"source": "conte3.opus",
+"coupe": [
+78.015,
+78.27
+],
+"attendu_lettres": "zayd",
+"entendu": "zait",
+"rang": 1,
+"sur": 99,
+"ecart": 5.56,
+"premiers": [
+"ⵣⴰⵢⴷ",
+"ⴰⵜⴰⵢ",
+"ⴷ"
+]
+},
+"tzm__encore-c.mp3": {
+"parler": "tzm",
+"fr": "Encore",
+"mot": "ⵣⴰⵢⴷ",
+"source": "conte3.opus",
+"coupe": [
+505.8,
+506.1
+],
+"attendu_lettres": "zayd",
+"entendu": "ezait",
+"rang": 1,
+"sur": 99,
+"ecart": 5.89,
+"premiers": [
+"ⵣⴰⵢⴷ",
+"ⵜⴰⵣⴰⵔⵜ",
+"ⵜⵉⵙⵍⵉⵜ"
 ]
 }
 }
