@@ -22,4 +22,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config pull.rebase true
-          git add mots_entendus.json; git commit -m "Contrôle des mots découpés [skip ci]" && for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 5; done
+          git add mots_entendus.json; git commit -m "Contrôle des mots découpés [skip ci]" && for i in 1 2 3 4 5; do git fetch -q --depth 20 origin amazigh-enregistrements && git rebase -q FETCH_HEAD && git push -q origin HEAD:amazigh-enregistrements && break; sleep 5; done

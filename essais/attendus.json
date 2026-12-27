@@ -999,6 +999,86 @@
 11.438,
 11.7
 ]
+},
+"tzm__sous-f.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.725,
+52.97
+]
+},
+"tzm__sous-g.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.77,
+52.985
+]
+},
+"tzm__sous-h.mp3": {
+"parler": "tzm",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+88.03,
+88.285
+]
+},
+"zgh__sous-f.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.725,
+52.97
+]
+},
+"zgh__sous-g.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+52.77,
+52.985
+]
+},
+"zgh__sous-h.mp3": {
+"parler": "zgh",
+"fr": "Sous",
+"mot": "ⴷⴷⴰⵡ",
+"source": "conte4.opus",
+"coupe": [
+88.03,
+88.285
+]
+},
+"shi__sous-c.mp3": {
+"parler": "shi",
+"fr": "Sous",
+"mot": "ⴷⴷⵓ",
+"source": "cv_40038457.mp3",
+"coupe": [
+2.33,
+2.505
+]
+},
+"shi__sous-d.mp3": {
+"parler": "shi",
+"fr": "Sous",
+"mot": "ⴷⴷⵓ",
+"source": "cv_40038457.mp3",
+"coupe": [
+2.36,
+2.515
+]
 }
 },
 "mots_possibles": {
