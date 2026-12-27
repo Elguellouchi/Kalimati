@@ -12,7 +12,7 @@ def get(url, tries=4, maxi=60):
         if p.returncode == 0:
             return p.stdout, ''
         err = p.stderr.decode()[-160:]; m = re.search(r'retry-after=(\d+)', err)
-        attente = min(int(m.group(1)) + 2, 180) if m else (30 * (i + 1) if '429' in err else 4 * (i + 1))
+        attente = min(int(m.group(1)) + 5, 900) if m else (30 * (i + 1) if '429' in err else 4 * (i + 1))
         print('   essai', i + 1, err.replace('\n', ' '), 'attente', attente, url[:110], flush=True)
         if i + 1 < tries: time.sleep(attente)
     raise RuntimeError(err)
@@ -49,7 +49,7 @@ def un(x):
             if ancien.exists() and hashlib.sha1(ancien.read_bytes()).hexdigest() == info.get('sha1'):
                 data = ancien.read_bytes()
             else:
-                data, _ = get(url); time.sleep(8)
+                data, _ = get(url); time.sleep(20)
             if hashlib.sha1(data).hexdigest() != info.get('sha1'): raise RuntimeError('fichier différent de celui de Commons')
         elif 'datasets-server' in url:
             row = json.loads(get(url)[0])['rows'][0]
