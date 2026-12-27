@@ -31,11 +31,7 @@ async function ouvrir() {
   await page.waitForLoadState('domcontentloaded');
   return page;
 }
-const db = (page, corps, arg) => page.evaluate(async ({ corps, arg }) => {
-  const d = await import(new URL('db.js', location.href).href);
-  return (new Function('db', 'arg', `return (async () => { ${corps} })()`))(d, arg);
-}, { corps, arg });
-
+// La page interdit le code fabriqué à la volée (règle de sécurité « script-src 'self' ») : chaque lecture est une vraie fonction.
 // Comme tools/e2e/parler-une-phrase.spec.mjs : la phrase de la barre, écrite ailleurs à l'écran ?
 function phraseRepetee() {
   const visible = (el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight; };
@@ -69,21 +65,22 @@ try {
   await pause(3000);
   photo('11.12-premiere-ouverture');
   // Premier démarrage passé par la base (pas par les écrans), puis un enfant inventé : une carte à lui, un réglage, une phrase dite.
-  await db(page, `await db.setSettings({ onboardingDone: true, onboardingPending: false }); await db.writesDone(); return true;`);
+  await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); await db.setSettings({ onboardingDone: true, onboardingPending: false }); await db.writesDone(); });
   await page.reload();
   await page.locator('.home-grid .tile-talk').waitFor({ timeout: 60_000 });
   const versionAvant = (await page.locator('.app-version').first().textContent()).trim();
   note(/11\.12/.test(versionAvant), '11.12 installée', versionAvant);
-  const avant = await db(page, `
+  await page.evaluate(async () => {
+    const db = await import(new URL('db.js', location.href).href);
     const base = await db.getCard('c-base-je-veux');
     await db.putCard({ ...base, id: 'c-essai-enfant', essai: 'dossier-de-Yanis-11.12' });
     await db.setSetting('essaiDossier', 'Yanis, enfant inventé, 11.12');
     await db.writesDone();
-    return { cartes: (await db.getAllCards()).length, journal: (await db.getAllUtteranceLogs()).length };`);
+  });
   const lu1112 = await parlerJeVeux(page, '11.12-parler-je-veux');
   await page.locator('#btn-play').click().catch(() => {});
   await pause(1500);
-  const avant2 = await db(page, `await db.writesDone(); return { cartes: (await db.getAllCards()).length, journal: (await db.getAllUtteranceLogs()).length };`);
+  const avant2 = await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); await db.writesDone(); return { cartes: (await db.getAllCards()).length, journal: (await db.getAllUtteranceLogs()).length }; });
   console.log('Avant la mise à jour :', JSON.stringify(avant2), '· 11.12, « Je veux » écrit ailleurs :', lu1112.repetee.length, 'fois');
 
   // 2. La 11.15 par-dessus, sans rien effacer.
@@ -95,10 +92,12 @@ try {
   photo('11.15-accueil-apres-mise-a-jour');
   const versionApres = (await page.locator('.app-version').first().textContent()).trim();
   note(/11\.15/.test(versionApres), 'la 11.15 s’ouvre sur l’accueil, sans premier démarrage', versionApres);
-  const apres = await db(page, `
+  const apres = await page.evaluate(async () => {
+    const db = await import(new URL('db.js', location.href).href);
     const carte = await db.getCard('c-essai-enfant');
-    return { reglage: await db.getSetting('essaiDossier'), carte: carte?.essai || null, fait: await db.getSetting('onboardingDone'),
-             cartes: (await db.getAllCards()).length, journal: (await db.getAllUtteranceLogs()).length };`);
+    return { reglage: await db.getSetting('essaiDossier'), carte: (carte && carte.essai) || null, fait: await db.getSetting('onboardingDone'),
+             cartes: (await db.getAllCards()).length, journal: (await db.getAllUtteranceLogs()).length };
+  });
   note(apres.reglage === 'Yanis, enfant inventé, 11.12', 'dossier gardé : réglage de l’enfant', String(apres.reglage));
   note(apres.carte === 'dossier-de-Yanis-11.12', 'dossier gardé : carte de l’enfant', String(apres.carte));
   note(apres.cartes >= avant2.cartes, 'dossier gardé : nombre de cartes', `${avant2.cartes} avant, ${apres.cartes} après`);
@@ -117,7 +116,7 @@ try {
   const luAvion = await parlerJeVeux(page, '11.15-mode-avion-parler');
   note(luAvion.bande.length === 1 && luAvion.repetee.length === 0, 'mode avion : Parler s’ouvre et « Je veux » s’écrit une fois', `navigator.onLine=${horsLigne}`);
   note(luAvion.images > 0 && luAvion.imagesCassees === 0, 'mode avion : images des cartes affichées', `${luAvion.images} images, ${luAvion.imagesCassees} cassées`);
-  const apresAvion = await db(page, `return await db.getSetting('essaiDossier');`);
+  const apresAvion = await page.evaluate(async () => { const db = await import(new URL('db.js', location.href).href); return db.getSetting('essaiDossier'); });
   note(apresAvion === 'Yanis, enfant inventé, 11.12', 'mode avion : dossier toujours là');
 } catch (e) {
   note(false, 'déroulé de l’essai', String(e && e.message || e).split('\n')[0]);
