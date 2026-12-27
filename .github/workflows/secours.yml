@@ -1,0 +1,48 @@
+name: Passages d'une version à l'autre
+# Branche de contrôle, jamais à fusionner. Tout tourne sur la machine d'essai, sur une imitation de Cloudflare : aucun accès au site en ligne.
+on:
+  push:
+    branches: [essai-secours]
+permissions:
+  contents: read
+jobs:
+  passage:
+    name: ${{ matrix.p.ancienne }} vers ${{ matrix.p.neuve }}, ${{ matrix.projet }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ZZ_DE: ${{ matrix.p.de }}
+      ZZ_VERS: ${{ matrix.p.vers }}
+      ZZ_ANCIENNE: ${{ matrix.p.ancienne }}
+      ZZ_NEUVE: ${{ matrix.p.neuve }}
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [pixel-5-chromium, iphone-13-webkit]
+        p:
+          - { de: ed9ce1a13c81865ee414259c57dfc2139329d8f0, ancienne: v11.13, vers: c0d46db764b511de0723d625a95f7b97e72973b4, neuve: v11.15 }
+          - { de: c0d46db764b511de0723d625a95f7b97e72973b4, ancienne: v11.15, vers: c3f735919de4dfbd4cd3c19cf7679864f55b9bdb, neuve: v11.16 }
+          - { de: c0d46db764b511de0723d625a95f7b97e72973b4, ancienne: v11.15, vers: 9ffbb7c684fdee4f6d15c0b30761afd3d626d0e2, neuve: v11.17 }
+          - { de: ed9ce1a13c81865ee414259c57dfc2139329d8f0, ancienne: v11.13, vers: c3f735919de4dfbd4cd3c19cf7679864f55b9bdb, neuve: v11.16 }
+          - { de: c3f735919de4dfbd4cd3c19cf7679864f55b9bdb, ancienne: v11.16, vers: 9ffbb7c684fdee4f6d15c0b30761afd3d626d0e2, neuve: v11.17 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.projet == 'pixel-5-chromium' && 'chromium' || 'webkit' }}
+      - run: (node tools/e2e/zz-serveur.mjs > /tmp/serveur.txt 2>&1 &) ; for i in $(seq 1 90); do grep -q PRÊT /tmp/serveur.txt && break; sleep 2; done; cat /tmp/serveur.txt; grep -q PRÊT /tmp/serveur.txt
+      - name: avant
+        run: npx playwright test tools/e2e/zz-passage.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0
+        env: { PHASE: avant }
+      - run: touch /tmp/zz-bascule && node tools/e2e/zz-attendre.mjs
+      - name: apres
+        run: npx playwright test tools/e2e/zz-passage.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0
+        env: { PHASE: apres }
+      - name: son
+        run: npx playwright test tools/e2e/zz-passage.spec.mjs --project=${{ matrix.projet }} --reporter=list --retries=0
+        env: { PHASE: son }
